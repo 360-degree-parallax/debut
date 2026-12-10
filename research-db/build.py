@@ -176,7 +176,7 @@ def load_refs(records):
                     miss = [e for e in cell.get('ev', []) if e not in recids]
                     if miss:
                         err.append(f"{c['ref']}.{k}: 없는 근거 id {miss[:3]}")
-                d[k] = cell
+                d['markets_cell' if k == 'markets' else k] = cell  # index의 markets 목록은 그대로 둠
             d['filled'] = True
     return refs, err
 
