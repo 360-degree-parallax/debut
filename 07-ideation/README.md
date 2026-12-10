@@ -84,7 +84,7 @@ RES 조사 ─▶ FND 근거 카드 ─▶ OPP 기회 ─▶ IDEA(PROD·GTM·SCN
 ### data/concepts.csv + con-NN.md (콘셉트 안)
 `con_id,name,one_liner,idea_ids,skeleton_cover,target,core_fantasy,player_role,core_loop,first_product,main_risks,exp_ids,status`
 - `skeleton_cover`: 6칸(VIS·MKT·IDOL·VN·TYC·CHAT)을 각각 어떤 IDEA로 채웠는지. 빈칸이 있으면 콘셉트 아님.
-- con-NN.md: 한 장 설명(타깃 · 판타지 · 루프 · 첫 상품 · 숏드라마 훅 · 위험 · 검증 실험).
+- 설명 문서: 비교 단계에서는 [concepts.md](concepts.md) 한 장에 모아 비교하고, 고른 안만 con-NN.md로 나눈다(타깃 · 판타지 · 루프 · 첫 상품 · 숏드라마 훅 · 위험 · 검증 실험).
 
 ## 5. 진행 순서 (제안)
 1. **FND 뽑기**: 원문 대조가 끝난 RES부터 근거 카드로 옮긴다(대조 전 RES는 `verified=대조 전`).
