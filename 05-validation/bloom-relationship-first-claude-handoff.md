@@ -18,12 +18,12 @@
 ## 3. 이전 작업 파일 (이 브랜치 기준)
 - [프블 용어와 팬덤](../04-scenario/bloom-format-and-fandom-terms-draft.md) 228ec2ea
 - [서바이벌 방송 구조 v0.2](../04-scenario/bloom-survival-format-v02.md) 67fa278e
-- [경연 규칙 후속 조사](../01-market-research/bloom-survival-rules-followup-draft.md) 190d97fc
-- [방송 서사·편집·합숙](../01-market-research/bloom-survival-narrative-editing-draft.md) f2247497
-- [오가닉 유입 포지셔닝](../01-market-research/bloom-organic-acquisition-positioning-draft.md) 4200863
-- [플레이 동기/전환](../01-market-research/bloom-player-motivation-conversion-draft.md) 84b77d1
+- [경연 규칙 후속 조사](../01-market-research/res-055-survival-rules.md) 190d97fc
+- [방송 서사·편집·합숙](../01-market-research/res-056-survival-narrative.md) f2247497
+- [오가닉 유입 포지셔닝](../01-market-research/res-057-organic-acquisition.md) 4200863
+- [플레이 동기/전환](../01-market-research/res-057-player-motivation.md) 84b77d1
 - [관계 중심 육성극 및 24인 필수 조건](../04-scenario/bloom-relationship-first-design-draft.md) 30075fd
-- [잭 잔느 초기 조사](../01-market-research/jack-jeanne-benchmark-draft.md) d44f941
+- [잭 잔느 초기 조사](../01-market-research/res-058-jack-jeanne-codex.md) d44f941
 - 기존 RES-007/022/032/033/034/046/050/051/052와 RES-026(Gate A) 재사용. 이미 있는 숫자는 다시 수집하지 않는다.
 
 ## 4. Claude 작업 지시 (순차)

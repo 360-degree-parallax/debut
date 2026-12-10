@@ -1,4 +1,5 @@
 # 프블 P0 후속 조사 — 방송 서사·편집·합숙 콘텐츠
+> **RES-056** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `bloom-survival-narrative-editing-draft.md`). 원문 대조: [res-055-057-verification.md](res-055-057-verification.md)
 2026-12-11 KST | Codex | 번호 없는 탐색 초안 (Claude 번호 배정 대기). 기존 확정안 수정 없음.
 연동: RES-046(기간/회차), RES-052(베리드 스타즈), RES-007(데못죽), RES-051(폰 시스템), RES-029(공식 서사/분기). 기존 브랜치 190d97fc0bc0de750d440bea591130838971fd4a의 research-db/research-db.csv, STATUS.md와 04-scenario/bloom-survival-format-v02.md 재사용; 기존 숫자 신규 표본에 포함하지 않음.
 

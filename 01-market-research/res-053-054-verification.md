@@ -1,7 +1,7 @@
 # RES-053 · RES-054 원문 대조 결과
 
 대조일: 2026-12-10 · 대조자: Claude (Codex 초안 조사자와 다른 세션)
-대상 초안: [junik-ip-realism-draft.md](junik-ip-realism-draft.md)(RES-053) · [junik-webgame-playtest-draft.md](junik-webgame-playtest-draft.md)(RES-054). 두 초안 파일은 고치지 않음.
+대상 초안: [res-053-junik-ip.md](res-053-junik-ip.md)(RES-053) · [res-054-junik-webgame.md](res-054-junik-webgame.md)(RES-054). 두 초안 파일은 고치지 않음.
 근거 CSV: [res-053-junik-ip.csv](data/res-053-junik-ip.csv)(31행) · [res-054-junik-webgame.csv](data/res-054-junik-webgame.csv)(20행)
 
 원문 대조 결과 (RES-053): 확인 23 / 수정 6 / 삭제 0 / 미확인 2 (대상 31) — 이 중 초안에 없던 추가 관측 3줄(R053-003·004·020)은 '확인'으로 셈. 초안 주장만 세면 확인 20 / 수정 6 / 삭제 0 / 미확인 2 (대상 28).

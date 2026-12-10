@@ -1,4 +1,5 @@
 # DEBUT — 오가닉 유입과 연습생 플레이 간 적합성
+> **RES-057** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `bloom-organic-acquisition-positioning-draft.md`). 원문 대조: [res-055-057-verification.md](res-055-057-verification.md)
 2026-12-11 KST | Codex | 가설 초안, 확정 아님 | RES 번호 Claude 배정 전
 ## 문제
 직캠 팬덤 ≠ 연습생 육성 플레이어. 최애를 보고 유입한 사용자가 다른 연습생(경쟁자)으로 활동한다는 역할 간극. 조회·팬덤 ≠ 게임 이용·결제.

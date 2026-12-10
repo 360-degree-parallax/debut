@@ -1,4 +1,5 @@
 # 가상아이돌 김준익 — IP·팬덤 하이퍼리얼리즘 레퍼런스
+> **RES-053** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `junik-ip-realism-draft.md`). 원문 대조: [res-053-054-verification.md](res-053-054-verification.md)
 작성 Codex | 2026-12-11 KST | 번호 미배정·탐색 초안 (Claude 번호 배정 및 원문 대조 필요)
 
 ## 1. 결론

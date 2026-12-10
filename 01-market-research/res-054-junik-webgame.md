@@ -1,4 +1,5 @@
 # 가상아이돌 김준익 웹게임 — 직접 플레이 탐색
+> **RES-054** — Codex 탐색 초안. 2026-12-10 Claude가 번호를 붙이고 파일 이름을 바꿈(옛 이름 `junik-webgame-playtest-draft.md`). 원문 대조: [res-053-054-verification.md](res-053-054-verification.md)
 Codex | 2026-12-11 KST | 번호 미배정·부분 완료 | [게임](https://junik.netlify.app/) · [작가 공지](https://www.postype.com/@31hp22/post/21140331)
 
 ## 1. 결론

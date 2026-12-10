@@ -2,7 +2,7 @@
 
 작성: Claude(수집 Sonnet) · 기준일 2026-12-10 · 상태: 부분 완료(공식 시스템 페이지 접근 불가, 직접 플레이 없음)
 근거 CSV: [data/res-058-jack-jeanne-b.csv](data/res-058-jack-jeanne-b.csv) (R058B-001~070, 70행, doc_section 'P0-2 초반 구조')
-참고 초안: [jack-jeanne-benchmark-draft.md](jack-jeanne-benchmark-draft.md) §5 (Codex, 대조 전)
+참고 초안: [res-058-jack-jeanne-codex.md](res-058-jack-jeanne-codex.md) §5 (Codex, 대조 전)
 이 문서는 관측과 근거표만 둔다. 결론·DEBUT 시사점은 메인이 쓴다.
 
 ## 1. 방법과 막힌 곳

@@ -1,6 +1,6 @@
 # RES-055·056·057 원문 대조 결과
 
-- 대상 문서: [RES-055 초안](bloom-survival-rules-followup-draft.md) · [RES-056 초안](bloom-survival-narrative-editing-draft.md) · [RES-057 초안 둘](bloom-player-motivation-conversion-draft.md) + [오가닉 초안](bloom-organic-acquisition-positioning-draft.md)
+- 대상 문서: [RES-055 초안](res-055-survival-rules.md) · [RES-056 초안](res-056-survival-narrative.md) · [RES-057 초안 둘](res-057-player-motivation.md) + [오가닉 초안](res-057-organic-acquisition.md)
 - 근거 CSV(이번에 새로 만듦): [RES-055](data/res-055-survival-rules.csv)(17행) · [RES-056](data/res-056-survival-narrative.csv)(15행) · [RES-057](data/res-057-player-motivation.csv)(8행). 초안 4개는 고치지 않음
 - 대조일: 2026-12-10 · 대조자: Claude 서브(조사자와 다른 세션)
 - 방법: 인용된 공개 페이지를 하나씩 열어 봄(curl 요청 사이 약 2초, 받은 파일은 `python3 -I`로 읽음). 로그인·가입·결제 안 함. 값·날짜·주체·범위를 원문과 대조. 표의 한 줄 = CSV 한 행.
@@ -79,7 +79,7 @@
 
 원문 대조 결과: 확인 4 / 수정 3 / 삭제 0 / 미확인 1 (대상 8)
 
-오가닉 초안(`bloom-organic-acquisition-positioning-draft.md`)은 새 사실 주장이 없고 기존 DB 값만 다시 적음. 30개 가설 배분(12+9+6+3=30)은 초안이 "실증 수치 아님"이라 밝힌 가설이라 대조 대상 아님. 초안 §7 제품 제안·§8 검증 설계도 설계.
+오가닉 초안(`res-057-organic-acquisition.md`)은 새 사실 주장이 없고 기존 DB 값만 다시 적음. 30개 가설 배분(12+9+6+3=30)은 초안이 "실증 수치 아님"이라 밝힌 가설이라 대조 대상 아님. 초안 §7 제품 제안·§8 검증 설계도 설계.
 
 | # | 항목 | 위치 | 판정 | 원문에서 본 것 | 고칠 것 |
 |---|---|---|---|---|---|
