@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | Erosion | 3화, 합 27분 | 4화 100코인 | 4~7화 총 350코인 | https://watchcliff.com/en/work/work-003215 |
 | COVER | 1화 3:30 + 별도 티저 | 2화 90코인 | 3화도 90코인 | https://watchcliff.com/en/work/work-sarap2 |
-| Two much to handle | 1~13화, 합 28:55 | 14화 30코인 | 14~19화 총 200코인, 20화 공개 예정 표기 | https://watchcliff.com/en/work/two-much-to-handle |
+| Two much to handle | 1~13화, 합 28:35 | 14화 30코인 | 14~19화 총 200코인, 20화 공개 예정 표기 | https://watchcliff.com/en/work/two-much-to-handle |
 | Blank Space | 2화, 합 18:07 | 3화 30코인 | 유튜브판에 약 2분 미공개 장면 추가한 확장판 | https://watchcliff.com/en/work/work-07qquv |
 | It's me | 일부 무료 | 회차별 상이 | 별도 일상/대체세계(AU) 특전, 일부 30코인 | https://watchcliff.com/en/work/it-s-me |
 | Minh Ai Core Exclusive | 5화 전부 무료 | 없음 | 외부 유입, 리디 연결 | https://watchcliff.com/en/work/minhaicore |
