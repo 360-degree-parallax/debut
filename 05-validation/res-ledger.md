@@ -27,7 +27,7 @@
 | RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
 | RES-027 | 지불 가치·CLIFF 가격 | 원문 대조 완료(확인 13·수정 3) — Blank Space 3화는 50코인 유료 확장판(4·5화 무료) = '본편 무료 + 확장판 유료' 방식. 가격 구조가 몇 주 안에 바뀜 | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) · [대조](../01-market-research/res-027-verification.md) |
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
-| RES-029 | 공식 서사 vs 개인 분기 | 탐색 완료, 대조 전 (대상 20·CSV 73행·리뷰 1,500건 자기 검수) — 공유 본편 + 개인 층 분리가 주류, 정사가 '내 관계 자리'를 흔들 때 반발 최대, AI 채팅 불만은 캐붕보다 기억 | Claude | [res-029](../01-market-research/res-029-canon-vs-personal.md) |
+| RES-029 | 공식 서사 vs 개인 분기 | 원문 대조 완료(확인 10·수정 3·미확인 7) — LADS 59%는 'Valko 언급' 비율(정사 변경이 관계를 흔든다는 해석과 분리), -68%는 발표 전부터 하락 → 멤버 구성 고정 근거 약~중. 기억 > 캐붕 방향은 재현 | Claude | [res-029](../01-market-research/res-029-canon-vs-personal.md) · [대조](../01-market-research/res-029-verification.md) |
 | RES-030 | 4개 시장 크기(한·일·대만·미국) | 원문 대조 완료(확인 22·수정 5·미확인 8) — 7억·7.5억 모두 원문 값(연감이 2025 Q1 값을 고친 것으로 보임, 둔화 결론 유지), WEBTOON 10-K 일치, 오토메 대만 0.15·한국 0.06억 달러로 소폭 하향(순서 같음) | Claude | [res-030](../01-market-research/res-030-market-size-4-markets.md) · [대조](../01-market-research/res-030-verification.md) |
 | RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
 | RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
@@ -39,7 +39,7 @@
 | RES-038 | 해외 여성향 시장 | 원문 대조 완료(확인 24·수정 5) — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) · [대조](../01-market-research/res-038-verification.md) |
 | RES-043 | 4개 시장 소재 수용성 | 원문 대조 완료(확인 23·수정 4·미확인 11) — 일본 창작자 설문은 프리랜서 연맹 표본, Pew는 73%가 AI 도움 일부 허용, '2.5D=무대극으로 읽힘'은 추론이라 강→중 | Claude | [res-043](../01-market-research/res-043-cross-market-acceptance.md) · [대조](../01-market-research/res-043-verification.md) |
 | RES-044 | 4개 시장 채널·유료 광고 | 원문 대조 완료(확인 30·수정 6·미확인 5) — 번역 소재에 더빙 포함·6월엔 현지 제작이 추월(자막 전략 근거 약해짐), 대만 숏폼 하루 여러 번 = 시청자 중 63.7% | Claude | [res-044](../01-market-research/res-044-channels-ad-costs.md) · [대조](../01-market-research/res-044-verification.md) |
-| RES-045 | 4개 시장 웹 결제·가격·법·현지화 | 일부 완료, 대조 전 (CSV 56줄, A45·B4·C4·D2·U1, 법률 자문 아님) — Stripe 한·대만 미지원, Paddle은 코인·데이팅 금지, 미국 뉴욕·캘리포니아 AI 동반자법이 가장 큰 막힘 | Claude | [res-045](../01-market-research/res-045-payments-law-localization.md) |
+| RES-045 | 4개 시장 웹 결제·가격·법·현지화 | 원문 대조 완료(확인 20·수정 4·미확인 10, 법률 자문 아님) — 결제 경로 모두 확인. 한국 AI기본법 과태료 최소 1년 유예, 대만 영업세 기준 60만(2025-04-07), 대만 7일 해지는 미리보기 있으면 제외, 뉴욕 Article 48은 '연령 확인 도입'이 법 문장에 가까움 | Claude | [res-045](../01-market-research/res-045-payments-law-localization.md) · [대조](../01-market-research/res-045-verification.md) |
 | RES-046 | 데뷔까지 기간 레퍼런스: 데못죽·아이돌 웹소설 시간 제한, 한국 아이돌 서바이벌 방송(회차·주·인원·데뷔 인원) | 진행 중(Sonnet 수집 → Claude 판단) | Claude | — |
 | RES-047 | BL 문법 시장 크기: 한국·일본·대만·미국 BL 웹소설·웹툰·드라마·게임·AI BL 숏드라마 규모와 여성 소비 비중 | 진행 중(Sonnet 수집 → Claude 판단) | Claude | — |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
