@@ -1,7 +1,7 @@
 # DEBUT — 프로젝트 기획 지식베이스
-2026-12-10 · v0.3 · 1인 운영 · 여성향 · 독립 웹게임으로 바로 검증 · 앱 출시는 최종 목표 후보 · 시장조사 RES-011~020 · 프론티아 경쟁작 조사
+2026-12-10 · v0.4 · 1인 운영 · 여성향 · 2.5D 세미리얼 · 독립 웹게임으로 바로 검증 · 앱 출시는 최종 목표 후보
 
-여성향 K-POP 오리지널 IP(AI로 만든 미형 남성 캐릭터, 화풍은 3안 비교로 결정)를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
+여성향 2.5D 세미리얼 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
 
 ## 읽는 순서
 1. [프로젝트 정의](00-overview/project-vision.md) / [통합 3C](00-overview/3c-summary.md) / [기획 리뷰 2026-12-10](00-overview/review-2026-12-10.md)
@@ -12,12 +12,30 @@
 6. [검증 백로그](05-validation/hypothesis-backlog.md) / [실험 설계](05-validation/experiment-design.md) / [매출 모델](05-validation/revenue-model.md)
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
-## 프론티아 경쟁작 조사 (2026-12-10)
-- [공개 인기 랭킹 105개 표본](01-market-research/frontia-ranking-2026-12-10.md)
-- [프롤로그·본편 7개 심층 분석](01-market-research/frontia-prologue-benchmarks.md)
-- [리뷰·3C 인사이트](01-market-research/frontia-review-insights.md)
-- 매출 순위 비공개; 나머지 98개 상세 미분석. 자체 프롤로그 기획 제외.
-- 프론티아는 MVP 플랫폼이 아니라 경쟁 참고(DEC-007 폐기).
+## 시장조사 목록 (RES)
+완료한 조사. 번호가 없는 옛 문서(market-landscape · idol-webnovels)는 RES-001~010을 담음. 계획만 있는 번호는 [조사 계획](05-validation/research-plan-2026-12-10.md).
+| ID | 주제 | 문서 | 쓴 곳 |
+|---|---|---|---|
+| RES-011 | 실사형 AI·가상 아이돌 팬 반응 | [res-011](01-market-research/res-011-ai-idol-reception.md) | Claude, 원문 대조 |
+| RES-012 | 활자돌·웹툰 팬의 실사화 수용 | [res-012](01-market-research/res-012-webnovel-live-action.md) | Claude, 원문 대조 |
+| RES-013 | 팬 채널과 반응 형식 | [res-013](01-market-research/res-013-fan-channels.md) | Claude, 원문 대조 |
+| RES-014 | 사전 등록·초기 전환 벤치마크 | [res-014](01-market-research/res-014-preregistration-benchmarks.md) | Claude, 원문 대조 |
+| RES-015 | 법·약관 점검(법률 자문 아님) | [res-015](01-market-research/res-015-legal-terms.md) | Claude, 원문 대조 |
+| RES-016 | 경쟁: 유월 | [res-016](01-market-research/res-016-yuwol.md) | Claude |
+| RES-017 | 해외 실사형 AI 채팅(여성 대상) | [res-017](01-market-research/res-017-global-realistic-ai-chat.md) | Claude, 원문 대조 |
+| RES-018 | 경쟁: 러브앤딥스페이스 | [res-018](01-market-research/res-018-love-and-deepspace.md) | Claude, 원문 대조 |
+| RES-019 | 경쟁: 포니(Phonie) | [res-019](01-market-research/res-019-phonie.md) | Claude |
+| RES-020 | 반실사 미형 인스타 계정 IP·웹드라마 | [res-020](01-market-research/res-020-semi-real-insta-ip.md) | Claude |
+| RES-021 | 2.5D 캐릭터 IP·AI 숏드라마(밍아이코어·CLIFF·muuo:23) | [res-021](01-market-research/res-021-2p5d-character-ip.md) | Codex |
+| RES-025 | 댓글 애착·유료화·웹 육성 경쟁작 | [res-025](01-market-research/res-025-fan-attachment-followup.md) | Codex |
+| RES-027 | CLIFF 무료·유료 회차 구조 | [res-027](01-market-research/res-027-cliff-paywall-benchmarks.md) | Codex |
+| RES-033 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
+| RES-034 | 프론티아 프롤로그·본편 7개 | [frontia-prologue](01-market-research/frontia-prologue-benchmarks.md) | Codex |
+| RES-035 | 프론티아 리뷰·3C 인사이트 | [frontia-review](01-market-research/frontia-review-insights.md) | Codex |
+
+- 번호 정리(2026-12-10): Codex 계획의 RES-019·020은 Claude 문서와 겹쳐 RES-031·032로 옮김. Codex 가설 EXP-009~011은 EXP-012~014로 옮김.
+- 프론티아는 MVP 플랫폼이 아니라 경쟁 참고(DEC-007 폐기). 활동 수치는 매출이 아님.
+- 전략 재평가: [strategy-update](00-overview/strategy-update-2026-12-10.md) · 리뷰: [review](00-overview/review-2026-12-10.md) · [매출 모델](05-validation/revenue-model.md)
 
 ## 정보 규약
 - FACT: 출처 또는 사용자 제공 정보로 확인. 시장 수치는 과거 조사 스냅샷.
