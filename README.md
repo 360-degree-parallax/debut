@@ -1,7 +1,7 @@
 # DEBUT — 프로젝트 기획 지식베이스
-2026-12-10 · v0.2 · 프론티아 공개 경쟁작 조사 추가
+2026-12-10 · v0.3 · 2.5D 캐릭터 IP 및 추가 시장조사
 
-실사형 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
+2.5D 세미리얼 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
 
 ## 읽는 순서
 1. [프로젝트 정의](00-overview/project-vision.md) / [통합 3C](00-overview/3c-summary.md)
@@ -17,6 +17,14 @@
 - [프롤로그·본편 7개 심층 분석](01-market-research/frontia-prologue-benchmarks.md)
 - [리뷰·3C 인사이트](01-market-research/frontia-review-insights.md)
 - 매출 순위 비공개; 나머지 98개 상세 미분석. 자체 프롤로그 기획 제외.
+
+## 2026-12-10 전략 및 신규 조사
+- [최신 전략/3C 재평가](00-overview/strategy-update-2026-12-10.md)
+- [2.5D 캐릭터 IP 및 AI 숏드라마](01-market-research/res-021-2p5d-character-ip.md)
+- [댓글 애착·유료화·웹 육성 경쟁작](01-market-research/res-025-fan-attachment-followup.md)
+- [추가 조사 RES-019~030 및 실험](05-validation/research-plan-2026-12-10.md)
+- [Claude 조사 종합 리뷰](00-overview/review-2026-12-10.md) / [수익 모델](05-validation/revenue-model.md)
+- Claude 원문 RES-011~018은 market-research에 보존. 과거 실사 방향은 최신 DEC-002로 대체.
 
 ## 정보 규약
 - FACT: 출처 또는 사용자 제공 정보로 확인. 시장 수치는 과거 조사 스냅샷.
