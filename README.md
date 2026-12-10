@@ -35,6 +35,7 @@
 | RES-027 | CLIFF 무료·유료 회차 구조 | [res-027](01-market-research/res-027-cliff-paywall-benchmarks.md) | Codex |
 | RES-022 | 육성×연애×군상극 구조 비교 | [res-022](01-market-research/res-022-structure-comparison.md) | Claude |
 | RES-024 | 프롤로그(첫 화) 성과별 비교 | [res-024](01-market-research/res-024-prologue-benchmarks.md) | Claude |
+| RES-029 | 공식 서사 vs 개인 분기 | [res-029](01-market-research/res-029-canon-vs-personal.md) | Claude |
 | RES-030 | 4개 시장 크기 | [res-030](01-market-research/res-030-market-size-4-markets.md) | Claude |
 | RES-031 | 실패·중단한 여성향 IP·서비스 | [res-031](01-market-research/res-031-failed-ip.md) | Claude |
 | RES-043 | 4개 시장 소재 수용성 | [res-043](01-market-research/res-043-cross-market-acceptance.md) | Claude |

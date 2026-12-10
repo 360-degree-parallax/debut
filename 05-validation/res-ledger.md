@@ -27,7 +27,7 @@
 | RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
 | RES-027 | 지불 가치·CLIFF 가격 | 일부 완료(공개 상품) | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) |
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
-| RES-029 | 공식 서사 vs 개인 분기 | 진행 중 | Claude | 계획 |
+| RES-029 | 공식 서사 vs 개인 분기 | 탐색 완료, 대조 전 (대상 20·CSV 73행·리뷰 1,500건 자기 검수) — 공유 본편 + 개인 층 분리가 주류, 정사가 '내 관계 자리'를 흔들 때 반발 최대, AI 채팅 불만은 캐붕보다 기억 | Claude | [res-029](../01-market-research/res-029-canon-vs-personal.md) |
 | RES-030 | 4개 시장 크기(한·일·대만·미국) | 일부 완료, 대조 전 (CSV 55행·출처 24, A13·B32·C1·D7·U2) — 웹 결제 비중·대만 대부분 빈칸, 스토어·산업 매출이라 DEBUT 웹 TAM 아님 | Claude | [res-030](../01-market-research/res-030-market-size-4-markets.md) |
 | RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
 | RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
