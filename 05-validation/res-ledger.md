@@ -20,7 +20,7 @@
 | RES-019 | 경쟁: 포니 | 원문 대조 완료(확인 31·수정 2·미확인 1) — '출석 잉크만으로 끝까지'는 회사 주장(검증 불가) | Claude | [res-019](../01-market-research/res-019-phonie.md) · [대조](../01-market-research/res-019-verification.md) |
 | RES-020 | 반실사 미형 인스타 IP·웹드라마 | 완료 | Claude | [res-020](../01-market-research/res-020-semi-real-insta-ip.md) |
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마 | 일부 완료(IG 전수 미완) | Codex(+Claude 뮤오) | [res-021](../01-market-research/res-021-2p5d-character-ip.md) |
-| RES-022 | 육성×연애×군상극 비교 | 탐색 완료, 대조 전 (39작품·리뷰 1,007건 자기 검수) | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) |
+| RES-022 | 육성×연애×군상극 비교 | 원문 대조 완료(확인 35·수정 12·미확인 5) — 유형 이중 코딩 73%(κ0.61, 블라인드 아님), 리뷰 κ0.75~1.00. 군상극 근거 '약~중'으로 낮춤, (c) 돈 불만 25%→약 12%(언급 25%), (b) 성공 사례 없음 | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) · [대조](../01-market-research/res-022-verification.md) |
 | RES-023 | 직접 경쟁 UX(포니·프론티아·크랙·제타 등) | 일부(공개 설명만, 실제 플레이 미실행) | — | 계획 |
 | RES-024 | 프롤로그 성과·실패 | 탐색 완료(상 10·중 12·하 20 + 참고 7, 글로벌판, 코딩 1인) — 원문 대조 전 | Claude | [res-024](../01-market-research/res-024-prologue-benchmarks.md) |
 | RES-025 | 팬덤 행동·댓글 애착 | 일부 완료(정성) | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) |
