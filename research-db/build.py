@@ -181,6 +181,76 @@ def load_refs(records):
     return refs, err
 
 
+CHR_ENUM = {'cast_tier': 'chr_tier', 'final_result': 'chr_result', 'archetype': 'chr_archetype',
+            'narrative_function': 'chr_function', 'arc_type': 'chr_arc', 'layer_gap': 'chr_gap'}
+CHR_REAL_NA = ('private_self', 'desire', 'fear', 'value', 'contradiction', 'habit', 'camera_gap', 'layer_gap')
+
+
+def load_chars(records):
+    """인물 DB(RES-059): chars/cards/*.jsonl + relations-*.csv + events-*.csv. 칸 값·근거·관계 양끝 검사."""
+    err, chars = [], []
+    base = os.path.join(OUT, 'chars')
+    if not os.path.isdir(base):
+        return chars, [], [], err
+    recids = {r['id'] for r in records}
+    for p in sorted(glob.glob(os.path.join(base, 'cards', '*.jsonl'))):
+        fn = os.path.basename(p)
+        for i, line in enumerate(open(p, encoding='utf-8'), 1):
+            if not line.strip():
+                continue
+            try:
+                c = json.loads(line)
+            except Exception as e:
+                err.append(f'chars/{fn}:{i} JSON 오류 {e}')
+                continue
+            cid = c.get('chr', '')
+            for k, cell in c.items():
+                if not isinstance(cell, dict):
+                    continue
+                vs = cell.get('v')
+                if k in CHR_ENUM:
+                    vl = vs if isinstance(vs, list) else [vs]
+                    bad = [v for v in vl if v not in TAX.get(CHR_ENUM[k], [])]
+                    if bad:
+                        err.append(f'{cid}.{k}: 목록에 없는 값 {bad}')
+                if k == 'skills' and isinstance(vs, dict):
+                    bad = [v for v in vs.values() if v not in TAX.get('chr_skill', [])]
+                    if bad:
+                        err.append(f'{cid}.skills: 목록에 없는 값 {bad}')
+                if cell.get('g') and cell['g'] not in GRADES:
+                    err.append(f"{cid}.{k}: 등급 '{cell['g']}'")
+                miss = [e for e in cell.get('ev', []) if e not in recids]
+                if miss:
+                    err.append(f'{cid}.{k}: 없는 근거 id {miss[:3]}')
+            if c.get('reality') == '실제':
+                for k in CHR_REAL_NA:
+                    v = (c.get(k) or {}).get('v') if isinstance(c.get(k), dict) else c.get(k)
+                    if v not in (None, '', '해당 없음'):
+                        err.append(f'{cid}.{k}: 실제 인물은 해당 없음이어야 함')
+            c['file'] = fn
+            chars.append(c)
+    seen = collections.Counter(c.get('chr') for c in chars)
+    err += [f'{k}: 인물 id 중복' for k, v in seen.items() if v > 1]
+    ids = set(seen)
+    rels, evts = [], []
+    for p in sorted(glob.glob(os.path.join(base, 'relations-*.csv'))):
+        for r in rd(p):
+            if r.get('type') not in TAX.get('chr_rel', []):
+                err.append(f"{r.get('rel_id')}: 관계 종류 '{r.get('type')}'")
+            for e in ('from', 'to'):
+                if r.get(e) not in ids:
+                    err.append(f"{r.get('rel_id')}: 없는 인물 {r.get(e)}")
+            rels.append(r)
+    for p in sorted(glob.glob(os.path.join(base, 'events-*.csv'))):
+        for r in rd(p):
+            if r.get('type') not in TAX.get('chr_event', []):
+                err.append(f"{r.get('evt_id')}: 사건 종류 '{r.get('type')}'")
+            if r.get('chr') not in ids:
+                err.append(f"{r.get('evt_id')}: 없는 인물 {r.get('chr')}")
+            evts.append(r)
+    return chars, rels, evts, err
+
+
 def ledger():
     st = {}
     p = os.path.join(ROOT, '05-validation/res-ledger.md')
@@ -268,16 +338,22 @@ def main():
 
     refs, rerr = load_refs(records)
     err += rerr
+    chars, rels, evts, cerr = load_chars(records)
+    err += cerr
     db = dict(research=research, records=records, findings=findings, refs=refs,
               counts=dict(research=len(research), records=len(records), findings=len(findings),
                           numbers=sum(r['kind'] == '수치' for r in records),
                           notes=sum(r['kind'] == '정성' for r in records), refs=len(refs),
                           refs_main=sum(1 for x in refs if x.get('main') == 'Y'),
-                          refs_filled=sum(1 for x in refs if x.get('filled'))))
+                          refs_filled=sum(1 for x in refs if x.get('filled')),
+                          chars=len(chars), rels=len(rels), events=len(evts)))
     with open(os.path.join(OUT, 'research-db.json'), 'w', encoding='utf-8') as f:
         f.write('{"counts":' + json.dumps(db['counts'], ensure_ascii=False) + ',\n"research":[\n')
         f.write(',\n'.join(json.dumps(x, ensure_ascii=False) for x in research))
         f.write('],\n"refs":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in refs))
+        f.write('],\n"chars":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in chars))
+        f.write('],\n"rels":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in rels))
+        f.write('],\n"events":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in evts))
         f.write('],\n"findings":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in findings))
         f.write('],\n"records":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in records) + ']}\n')
     # 한 DB: 레퍼런스 · 조사 · 발견 · 빈칸 · 관측값을 같은 표의 행으로
@@ -290,6 +366,9 @@ def main():
         for x in refs:
             w.writerow(['레퍼런스', x['ref'], x['name'], cv(x.get('summary')), x['ref'], '', ';'.join(x['markets']),
                         '', x['type'], '칸 채움' if x.get('filled') else ('주요' if x.get('main') == 'Y' else '기본'), ''])
+        for c in chars:
+            w.writerow(['인물', c.get('chr', ''), c.get('name', ''), cv(c.get('archetype')) + (' / ' + cv(c.get('narrative_function')) if c.get('narrative_function') else ''),
+                        c.get('work', ''), 'RES-059', '', '', c.get('reality', ''), cv(c.get('final_result')), c.get('work_name', '')])
         for d in research:
             w.writerow(['조사', d['res'], d['topic'], d['summary'], '', d['res'], '', d.get('best_grade', ''), '',
                         d['status'], d['doc']])
@@ -312,6 +391,7 @@ def main():
     gr = collections.Counter(r['grade'] or '없음' for r in records)
     L = ['# 시장조사 DB 상태 (생성 파일, 직접 고치지 않음)', '',
          '`python3 research-db/build.py`가 만듦. 찾기: `python3 research-db/find.py 낱말`. 웹페이지: `research-db/index.html`.', '',
+         f"- 인물 {len(chars)}명 · 관계 {len(rels)} · 사건 {len(evts)} (RES-059)",
          f"- 조사 {len(research)}개 · 관측값 {len(records)}줄(수치 {db['counts']['numbers']} · 정성 {db['counts']['notes']}) · 발견(FND) {len(findings)}장",
          '- 시장: ' + ' · '.join(f'{k} {v}' for k, v in mk.most_common()),
          '- 등급: ' + ' · '.join(f'{k} {v}' for k, v in sorted(gr.items())), '',
@@ -324,7 +404,7 @@ def main():
     wk = collections.Counter(w.split(': ', 1)[1].split(' ')[0] if ': ' in w else w for w in warn)
     L += [f'- 경고 묶음: {k} {v}건' for k, v in wk.most_common(10)]
     open(os.path.join(OUT, 'STATUS.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
-    print(f"조사 {len(research)} · 관측값 {len(records)} (수치 {db['counts']['numbers']} · 정성 {db['counts']['notes']}) · FND {len(findings)} · 오류 {len(err)} · 경고 {len(warn)}")
+    print(f"인물 {len(chars)} · 관계 {len(rels)} · 사건 {len(evts)} · 조사 {len(research)} · 관측값 {len(records)} (수치 {db['counts']['numbers']} · 정성 {db['counts']['notes']}) · FND {len(findings)} · 오류 {len(err)} · 경고 {len(warn)}")
     for e in err[:20]:
         print('오류', e)
     return 1 if err else 0

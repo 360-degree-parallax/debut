@@ -691,6 +691,120 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 레퍼런스,REF-0690,한국만화영상진흥원 유통 통계,,REF-0690,,KR,,통계·보고서,기본,
 레퍼런스,REF-0691,함반(AI 드라마 계정),,REF-0691,,KR,,기타,기본,
 레퍼런스,REF-0692,베리드 스타즈(Buried Stars),가상 아이돌 오디션 결승 생방송 중 건물이 무너져 결승 5인이 갇히는 한국 미스터리 어드벤처. 게임 속 SNS '페이터'.,REF-0692,,KR;JP;글로벌,,게임,칸 채움,
+인물,CHR-0600,장하오,센터형 · 에이스 / 주인공 · 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0601,성한빈,센터형 · 리더형 / 주인공 · 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0602,석매튜,언더독 · 센터형 / 주인공 · 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0603,리키,에이스 / 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0604,박건욱,모름 / 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0605,김태래,모름 / 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0606,김규빈,모름 / 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0607,김지웅,모름 / 조력자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0608,한유진,모름 / 경쟁자,REF-0049,RES-059,,,실제,데뷔,BOYS PLANET
+인물,CHR-0609,이회택,에이스 / 경쟁자,REF-0049,RES-059,,,실제,결승 탈락,BOYS PLANET
+인물,CHR-0610,케이타,모름 / 희생,REF-0049,RES-059,,,실제,결승 탈락,BOYS PLANET
+인물,CHR-0611,이다을,모름 / 희생,REF-0049,RES-059,,,실제,2차 탈락,BOYS PLANET
+인물,CHR-0612,금준현,언더독 / 경쟁자,REF-0049,RES-059,,,실제,결승 탈락,BOYS PLANET
+인물,CHR-0613,나캠든,언더독 / 희생,REF-0049,RES-059,,,실제,결승 탈락,BOYS PLANET
+인물,CHR-0614,제이,에이스 / 희생,REF-0049,RES-059,,,실제,결승 탈락,BOYS PLANET
+인물,CHR-0200,이규혁,센터형 · 미스터리형 / 조력자 · 비밀 보유자,REF-0692,RES-059,,,가상,모름,베리드 스타즈(Buried Stars)
+인물,CHR-0201,민주영,귀환자 / 경쟁자 · 비밀 보유자,REF-0692,RES-059,,,가상,모름,베리드 스타즈(Buried Stars)
+인물,CHR-0202,오인하,냉소형 · 미스터리형 / 경쟁자 · 비밀 보유자,REF-0692,RES-059,,,가상,모름,베리드 스타즈(Buried Stars)
+인물,CHR-0203,한도윤,논란형 · 아티스트형 / 주인공 · 관찰자,REF-0692,RES-059,,,가상,모름,베리드 스타즈(Buried Stars)
+인물,CHR-0204,서혜성,막내형 · 논란형 / 경쟁자 · 장애물,REF-0692,RES-059,,,가상,모름,베리드 스타즈(Buried Stars)
+인물,CHR-0205,장세일,분위기 메이커형 / 조력자 · 관찰자,REF-0692,RES-059,,,가상,해당 없음,베리드 스타즈(Buried Stars)
+인물,CHR-0206,신승연,리더형 / 모름,REF-0692,RES-059,,,가상,해당 없음,베리드 스타즈(Buried Stars)
+인물,CHR-0207,정체 불명 인물(위키 「??」),미스터리형 / 비밀 보유자,REF-0692,RES-059,,,가상,해당 없음,베리드 스타즈(Buried Stars)
+인물,CHR-0208,페이터 협박 계정(익명),미스터리형 / 장애물,REF-0692,RES-059,,,가상,해당 없음,베리드 스타즈(Buried Stars)
+인물,CHR-0209,이규혁의 아버지,모름 / 거울,REF-0692,RES-059,,,가상,해당 없음,베리드 스타즈(Buried Stars)
+인물,CHR-0001,박문대(류건우),언더독 · 귀환자 / 주인공,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0002,류청우,리더형 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0003,배세진(이세진A),귀환자 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0004,이세진(큰세진·이세진B),모름 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0005,선아현,아티스트형 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0006,김래빈,아티스트형 · 막내형 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0007,차유진(Eugene Ignacio Cha),센터형 · 분위기 메이커형 / 모름,REF-0018,RES-059,,,가상,데뷔,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0008,청려(신재현),귀환자 · 미스터리형 / 비밀 보유자 · 거울,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0009,채율,모름 / 모름,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0010,신오,모름 / 모름,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0011,주단,모름 / 모름,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0012,비한(최태준),모름 / 모름,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0013,회운,모름 / 모름,REF-0018,RES-059,,,가상,해당 없음,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0014,최원길,모름 / 모름,REF-0018,RES-059,,,가상,모름,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0015,적태성,모름 / 모름,REF-0018,RES-059,,,가상,모름,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0016,권희승,모름 / 모름,REF-0018,RES-059,,,가상,모름,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0017,영린,모름 / 모름,REF-0018,RES-059,,,가상,모름,데뷔 못 하면 죽는 병 걸림(데못죽)
+인물,CHR-0500,양정원(Jungwon),언더독 · 에이스 / 주인공,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0501,제이(Jay),리더형 · 귀환자 / 경쟁자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0502,제이크(Jake),귀환자 · 언더독 / 경쟁자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0503,니키(Ni-Ki),센터형 · 귀환자 / 경쟁자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0504,이희승(Heeseung),리더형 · 에이스 / 조력자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0505,박성훈(Sunghoon),에이스 / 경쟁자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0506,김선우(Sunoo),센터형 · 언더독 / 주인공 · 경쟁자,REF-0052,RES-059,,,실제,데뷔,Mnet I-LAND (2020)
+인물,CHR-0507,케이(K),에이스 · 리더형 / 조력자 · 희생,REF-0052,RES-059,,,실제,결승 탈락,Mnet I-LAND (2020)
+인물,CHR-0508,다니엘(Daniel),귀환자 · 언더독 / 경쟁자 · 희생,REF-0052,RES-059,,,실제,결승 탈락,Mnet I-LAND (2020)
+인물,CHR-0509,타키(Taki),언더독 · 귀환자 / 희생,REF-0052,RES-059,,,실제,2차 탈락,Mnet I-LAND (2020)
+인물,CHR-0510,한빈(Hanbin),언더독 / 경쟁자,REF-0052,RES-059,,,실제,2차 탈락,Mnet I-LAND (2020)
+인물,CHR-0511,이건우(Geonu),귀환자 / 희생,REF-0052,RES-059,,,실제,2차 탈락,Mnet I-LAND (2020)
+인물,CHR-0512,김윤원(Kim Yoon-won),언더독 / 희생,REF-0052,RES-059,,,실제,중도 하차,Mnet I-LAND (2020)
+인물,CHR-0513,김태용(Kim Tae-yong),언더독 / 희생,REF-0052,RES-059,,,실제,1차 탈락,Mnet I-LAND (2020)
+인물,CHR-0514,최세온(Choi Se-on),센터형 / 희생,REF-0052,RES-059,,,실제,1차 탈락,Mnet I-LAND (2020)
+인물,CHR-0300,立花 希佐 (Kisa Tachibana),언더독 · 미스터리형 / 주인공 · 비밀 보유자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0301,高科 更文 (Sakafumi Takashina),센터형 · 분위기 메이커형 / 조력자 · 관찰자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0302,睦実 介,에이스 / 조력자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0303,根地 黒門,리더형 · 아티스트형 / 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0304,白田 美ツ騎,에이스 · 냉소형 / 조력자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0305,織巻 寿々,분위기 메이커형 · 막내형 / 조력자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0306,世長 創司郎,언더독 / 비밀 보유자 · 조력자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0307,鳳 京士,라이벌 · 냉소형 / 경쟁자 · 장애물,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0308,海堂 岳信,리더형 · 에이스 / 경쟁자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0309,菅知 聖治,에이스 / 경쟁자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0310,加斎 中,분위기 메이커형 · 막내형 / 관찰자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0311,長山 登一,막내형 / 관찰자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0312,ダンテ 軍平,모름 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0313,忍成 司,리더형 · 에이스 / 경쟁자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0314,御法川 基絃,에이스 / 경쟁자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0315,忍成 稀,막내형 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0316,宇城 由樹,분위기 메이커형 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0317,鳥牧 英太,미스터리형 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0318,一ノ前 衣音,아티스트형 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0319,田中右 宙為,에이스 · 센터형 / 경쟁자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0320,紙屋 写,아티스트형 / 관찰자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0321,百無 客人,에이스 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0322,江西 錄朗,모름 / 비밀 보유자 · 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0323,長山 山門,모름 / 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0324,丹頂 ミドリ,모름 / 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0325,箍子 数弥,모름 / 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0326,中座 秋吏,미스터리형 / 비밀 보유자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0327,茜 あお,모름 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0328,茂成 秀吾,모름 / 멘토,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0329,安西 アキカ,모름 / 조력자,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0330,オナカ,모름 / 모름,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0331,立花 継希,에이스 · 미스터리형 / 거울,JACK JEANNE,RES-059,,,가상,해당 없음,"JACK JEANNE (잭 잔느, ジャックジャンヌ)"
+인물,CHR-0100,김준익,에이스 · 언더독 / 주인공 · 거울,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0101,최바다,분위기 메이커형 / 조력자,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0102,매튜,아티스트형 / 조력자,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0103,고승범,리더형 / 조력자,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0104,박현규,센터형 / 모름,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0105,신지용,분위기 메이커형 / 모름,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0106,이재휘,막내형 / 모름,김준익,RES-059,,,가상,데뷔,가상아이돌 김준익
+인물,CHR-0107,해준(소희),모름 / 주인공 · 관찰자,김준익,RES-059,,,가상,해당 없음,가상아이돌 김준익
+인물,CHR-0108,시아,모름 / 모름,김준익,RES-059,,,가상,모름,가상아이돌 김준익
+인물,CHR-0109,소속사 실장(이름 모름),모름 / 모름,김준익,RES-059,,,가상,모름,가상아이돌 김준익
+인물,CHR-0400,강다니엘,언더독 · 센터형 / 주인공 · 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0401,박지훈,센터형 · 라이벌 / 경쟁자 · 주인공,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0402,이대휘,센터형 · 에이스 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0403,김재환,언더독 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0404,옹성우,분위기 메이커형 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0405,박우진,언더독 · 에이스 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0406,라이관린,센터형 / 경쟁자 · 희생,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0407,윤지성,언더독 / 조력자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0408,황민현,귀환자 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0409,배진영,센터형 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0410,하성운,귀환자 · 언더독 / 경쟁자,REF-0058,RES-059,,,실제,데뷔,PRODUCE 101 시즌2
+인물,CHR-0411,김종현,귀환자 · 에이스 / 경쟁자 · 희생,REF-0058,RES-059,,,실제,결승 탈락,PRODUCE 101 시즌2
+인물,CHR-0412,정세운,아티스트형 / 희생,REF-0058,RES-059,,,실제,결승 탈락,PRODUCE 101 시즌2
+인물,CHR-0413,김사무엘,귀환자 · 에이스 / 희생,REF-0058,RES-059,,,실제,결승 탈락,PRODUCE 101 시즌2
+인물,CHR-0414,장문복,귀환자 / 희생,REF-0058,RES-059,,,실제,3차 탈락,PRODUCE 101 시즌2
 조사,RES-001,월간아이돌,육성 모바일 수요,,RES-001,,A,,"원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), Fandom Tycoon 404, 웹 직접 경쟁작은 CENTER·PLAYORA 둘",01-market-research/market-landscape.md
 조사,RES-001~010,,,,RES-001~010,,,,,
 조사,RES-002,월간엔터,10만+ 다운로드,,RES-002,,A,,"원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), Fandom Tycoon 404, 웹 직접 경쟁작은 CENTER·PLAYORA 둘",01-market-research/market-landscape.md
@@ -3086,6 +3200,82 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R030-053,미국 게임 소비 지출,게임 소비자 지출: 60700000000 USD,REF-0203,RES-030,US,B,수치,콘텐츠 523억·하드웨어 54억·주변기기 29.5억. 모바일만 값은 이 페이지에 없음,https://www.theesa.com/2026-data/
 관측값,R030-054,미국 게임 플레이어,여성 비중: 47 %,REF-0203,RES-030,US,B,수치,"2026판은 46%라는 보도(미확인). 모바일 이용: 여성 86% vs 남성 77%, PC: 38% vs 51%",https://www.theesa.com/wp-content/uploads/2025/06/2025-Essential-Facts-Booklet-05-30-25-RGB.pdf
 관측값,R030-055,대만 웹툰·웹소설·숏드라마·AI 채팅,시장 규모: ,REF-0588,RES-030,TW,U,정성,Cloudflare 확인 화면으로 막힘. 우회 안 함,https://stat.moc.gov.tw/Research_Download.aspx?idno=1190
+관측값,R031X-001,Meta AI 캐릭터 계정(Liv·Carter 등),status: EOS(회사가 계정 삭제) 상태,,RES-031,US,B,정성,삭제 시점은 기사 날짜 전후로만 확인. 계정 자체는 못 엶(삭제됨),https://www.nbcnews.com/tech/social-media/meta-ai-insta-shuts-character-instagram-fb-accounts-user-outcry-rcna186177
+관측값,R031X-002,Meta AI 캐릭터 계정(Liv·Carter 등),"start: 2023-09 Connect에서 시험 공개, 계정은 2023 후반부터 날짜",,RES-031,US,B,수치,"Meta 설명 ""a test we launched at Connect in 2023""",https://www.nbcnews.com/tech/social-media/meta-ai-insta-shuts-character-instagram-fb-accounts-user-outcry-rcna186177
+관측값,R031X-003,Meta AI 캐릭터 계정(Liv·Carter 등),stated_end_reason: 차단 기능에 버그가 있어 계정을 제거한다(Meta 대변인) 문장,,RES-031,US,B,정성,"회사 설명. 이용자 반발(""creepy and unnecessary"")과의 인과는 미확인",https://www.nbcnews.com/tech/social-media/meta-ai-insta-shuts-character-instagram-fb-accounts-user-outcry-rcna186177
+관측값,R031X-004,Meta AI 캐릭터 계정(Liv·Carter 등),follower_peak:  명,,RES-031,US,U,수치,기사에 팔로워 수 없음,https://www.nbcnews.com/tech/social-media/meta-ai-insta-shuts-character-instagram-fb-accounts-user-outcry-rcna186177
+관측값,R031X-005,"りんな(rinna, AI 캐릭터)","status: 휴식(전 SNS 무기한 휴지, 2025-10-29부터) 상태",,RES-031,JP,B,수치,공식 X 발표를 기사로 읽음. 공식 X 원문은 열지 않음,https://kai-you.net/article/93699
+관측값,R031X-006,"りんな(rinna, AI 캐릭터)",start: 2015 연도,,RES-031,JP,B,수치,LINE 대화 AI로 시작(Microsoft 일본),https://kai-you.net/article/93699
+관측값,R031X-007,"りんな(rinna, AI 캐릭터)","stated_end_reason: ""주변이 많이 변했다. 보호자와 이야기했다. 이건 끝이 아니다""(캐릭터 본인 말투, 운영사 설명 아님) 문장",,RES-031,JP,B,정성,구체 사유 없음. rinna 주식회사의 별도 발표는 못 찾음,https://kai-you.net/article/93699
+관측값,R031X-008,"りんな(rinna, AI 캐릭터)",follower_peak:  명,,RES-031,JP,U,수치,기사에 수치 없음,https://kai-you.net/article/93699
+관측값,R031X-009,"로지(Rozy, 가상인간)",revenue_2021: 18억(로커스엑스 발표) 원,,RES-031,KR,B,수치,회사 발표 값. 광고·모델 계약 매출로 서술. RES-011에 있는 사례를 재사용하고 이 수치는 신규,https://byline.network/2023/10/16-316
+관측값,R031X-010,"로지(Rozy, 가상인간)",revenue_2022: 40억(로커스엑스 발표) 원,,RES-031,KR,B,수치,회사 발표 값,https://byline.network/2023/10/16-316
+관측값,R031X-011,"로지(Rozy, 가상인간)",revenue_2023: 2021년 수준으로 하락(수치 없음) 서술,,RES-031,KR,B,정성,"""원년 수준""이라는 기사 표현. 숫자 없음",https://byline.network/2023/10/16-316
+관측값,R031X-012,"로지(Rozy, 가상인간)","stated_reason: 매물설에 대해 ""매물로 내놓은 적 없다, 모델 계약 계속, 투자 유치 진행 중""(운영사) 문장",,RES-031,KR,B,정성,활동이 뜸해졌다는 기사 서술. 마지막 게시일은 못 확인(Instagram 로그인 필요),https://byline.network/2023/10/16-316
+관측값,R031X-013,"로지(Rozy, 가상인간)",monetization: 광고·모델 계약(2021 신한라이프 광고 첫 출연). 굿즈 언급 없음 서술,,RES-031,KR,B,정성,,https://byline.network/2023/10/16-316
+관측값,R031X-014,위니(크래프톤 가상인간),"status_report: 상태 명시 없음(기사는 ""게임사 가상인간이 개점휴업""이라는 묶음 서술에 포함) 서술",,RES-031,KR,B,정성,헤럴드경제 기사 서술. 팔로워 수·마지막 게시일은 본문에 없음,https://v.daum.net/v/20241025204146861
+관측값,R031X-015,위니(크래프톤 가상인간),monetization: 게임 밖 스포츠·패션·엔터 협업 서술,,RES-031,KR,B,정성,,https://v.daum.net/v/20241025204146861
+관측값,R031X-016,리나(넷마블 가상인간),status_report: 완전히 사라진 상태(기사 서술) 서술,,RES-031,KR,B,정성,헤럴드경제 기사 서술. 팔로워 수·마지막 게시일은 본문에 없음,https://v.daum.net/v/20241025204146861
+관측값,R031X-017,리나(넷마블 가상인간),"monetization: 연예기획사 전속 계약, 패션 매거진 커버 모델 서술",,RES-031,KR,B,정성,,https://v.daum.net/v/20241025204146861
+관측값,R031X-018,"한유아(스마일게이트 가상인간, RES-031 재사용)",status_report: 대중 관심에서 멀어짐(기사 서술) 서술,,RES-031,KR,B,정성,헤럴드경제 기사 서술. 팔로워 수·마지막 게시일은 본문에 없음,https://v.daum.net/v/20241025204146861
+관측값,R031X-019,"한유아(스마일게이트 가상인간, RES-031 재사용)","monetization: YG 계약, 음원·MV 공개, 음료 광고 모델 서술",,RES-031,KR,B,정성,,https://v.daum.net/v/20241025204146861
+관측값,R031X-020,위니(크래프톤 가상인간),stated_reason: 익명 업계 관계자: 시장 성장을 기대해 개발비를 많이 썼으나 관심이 멀어져 개점휴업. 기사 해석: 식상함·친밀한 소통 어려움 문장,,RES-031,KR,B,정성,익명 발언과 기자 해석이 섞임. 운영사 공식 발언 아님,https://v.daum.net/v/20241025204146861
+관측값,R031X-021,"김래아(Reah Keem, LG전자 가상인간)",status: 근황 모름. 2025년 이후 활동 보도 못 찾음(최근 보도는 과거 사례로만 언급) 서술,,RES-031,KR,D,정성,검색 요약만 봄. Instagram 로그인 필요라 마지막 게시일 확인 못 함,https://techradar.com/news/lgs-virtual-human-is-a-singer-now-welcome-to-the-mind-bending-world-of-reah-keem
+관측값,R031X-022,"김래아(Reah Keem, LG전자 가상인간)",monetization: 2022 Mystic Story 소속 음악 활동(음반 계획) 서술,,RES-031,KR,D,정성,검색 요약. 원문 대조 전,https://techradar.com/news/lgs-virtual-human-is-a-singer-now-welcome-to-the-mind-bending-world-of-reah-keem
+관측값,R031X-023,"柳夜熙(Liu Yexi, 抖音 가상 인플루언서)",follower_peak: 4000000 이상(기사 시점 2021-11-09 전후) 명,,RES-031,CN,B,수치,"기사는 날짜 없이 ""400만 돌파""라고만 씀. 영상 2개만 올린 시점",https://www.36kr.com/p/1477542738473475
+관측값,R031X-024,"柳夜熙(Liu Yexi, 抖音 가상 인플루언서)",follower_peak_alt: 4500000 이상(2021-11-11) 명,,RES-031,CN,D,수치,검색 요약만 봄,https://news.pedaily.cn/202111/481223.shtml
+관측값,R031X-025,"柳夜熙(Liu Yexi, 抖音 가상 인플루언서)","stated_plan: 운영사 创壹 대표: 제작 주기가 길어 보름 1편 업데이트, 브랜드 제안이 이미 와 있으나 2~3개월 안정화 뒤 협업 고려 문장",,RES-031,CN,B,정성,2021년 계획 발언. 이후 실제 이행은 못 확인,https://www.36kr.com/p/1477542738473475
+관측값,R031X-026,"柳夜熙(Liu Yexi, 抖音 가상 인플루언서)",current_followers: NA(2026 현재 값·마지막 게시일 못 확인) 명,,RES-031,CN,U,수치,抖音 계정 미열람. 2023년 이후 기사 못 찾음,https://www.36kr.com/p/1477542738473475
+관측값,R031X-027,AYAYI(燃麦科技 超写实数字人),"current_followers: 약 120000(기사 2024-03, 데뷔 약 3년 뒤) 명",,RES-031,CN,B,수치,小红书 계정은 직접 못 엶. 기사 값,https://sspai.com/post/87195
+관측값,R031X-028,AYAYI(燃麦科技 超写实数字人),"follower_early: 64000(2021 초기, 첫 노트 9.8만 좋아요) 명",,RES-031,CN,D,수치,검색 요약. 2021-07 기사 제목 기준,https://hznews.hangzhou.com.cn/jingji/content/2021-07/06/content_8001316.htm
+관측값,R031X-029,AYAYI(燃麦科技 超写实数字人),"activity: 2024년 초 이후 게시 드묾, 영향력 약화, 3-8 여성의 날 게시물이 게임 팬 비판을 받음(기사 서술) 서술",,RES-031,CN,B,정성,기사 평가. 정체/종료 단정 없음,https://sspai.com/post/87195
+관측값,R031X-030,AYAYI(燃麦科技 超写实数字人),"monetization: 2022-05 colored contact lens 협업(상호작용 395만, 매출 약 100만 위안), 2022-10 알리마마 전시, 2023-05 Dyson 광고, NFT 연계 서술",,RES-031,CN,B,정성,수치는 기사가 인용한 회사·브랜드 발표로 추정. 원 발표 대조 안 함,https://sspai.com/post/87195
+관측값,R031X-031,imma(Aww Inc. 가상 모델),"follower_early: 350000 이상(Instagram), 250000 이상(TikTok) 명",,RES-031,JP,B,수치,기사 안에 측정 날짜 없음. 게시일 기준,https://www.wipo.int/web/wipo-magazine/articles/digital-influencers-herald-a-new-era-of-branding-42382
+관측값,R031X-032,imma(Aww Inc. 가상 모델),current_followers: 376099 명,,RES-031,JP,C,수치,creatordb 집계 페이지(제3자). Instagram 직접 열람은 로그인 필요라 못 함,https://creatordb.app/creatorstats/imma.gram/
+관측값,R031X-033,imma(Aww Inc. 가상 모델),follower_change_365d: -1880 (-0.5%) 명,,RES-031,JP,C,수치,같은 집계의 365일 변화. 90일 값과 같아 집계 방식 제한 가능,https://creatordb.app/creatorstats/imma.gram/
+관측값,R031X-034,imma(Aww Inc. 가상 모델),last_post: 약 9일 전(약 2026-11-22) 날짜,,RES-031,JP,C,수치,집계 페이지의 상대 표기에서 계산,https://creatordb.app/creatorstats/imma.gram/
+관측값,R031X-035,imma(Aww Inc. 가상 모델),"monetization: Lenovo 브랜드 영상, PUMA 협업, 패럴림픽 폐회식 출연, 자체 가상 패션(게임 스킨·NFT) 계획 서술",,RES-031,JP,B,정성,2021 기준. 이후 매출 모름,https://www.wipo.int/web/wipo-magazine/articles/digital-influencers-herald-a-new-era-of-branding-42382
+관측값,R031X-036,Noonoouri(가상 인플루언서·가수),current_followers: 451697 명,,RES-031,글로벌,C,수치,"creatordb 값. 같은 페이지의 ""459K 합계""와 다름",https://creatordb.app/creatorstats/noonoouri/
+관측값,R031X-037,Noonoouri(가상 인플루언서·가수),follower_change_365d: -6595 (-1.5%) 명,,RES-031,글로벌,C,수치,,https://creatordb.app/creatorstats/noonoouri/
+관측값,R031X-038,Noonoouri(가상 인플루언서·가수),last_post: 약 20일 전(약 2026-11-11) 날짜,,RES-031,글로벌,C,수치,상대 표기에서 계산,https://creatordb.app/creatorstats/noonoouri/
+관측값,R031X-039,Noonoouri(가상 인플루언서·가수),follower_2023: 400000 이상(2023-09 보도) 명,,RES-031,글로벌,D,수치,검색 요약. Warner Music 음반 계약(2023-09) 시점,https://hypebeast.com/2023/9/warner-music-signs-record-deal-ai-generated-popstar-noonoouri-artificial-intelligence
+관측값,R031X-040,Shudu Gram(가상 모델),current_followers: 234941 명,,RES-031,글로벌,C,수치,,https://creatordb.app/creatorstats/shudu.gram/
+관측값,R031X-041,Shudu Gram(가상 모델),follower_change_365d: -846 (-0.4%) 명,,RES-031,글로벌,C,수치,,https://creatordb.app/creatorstats/shudu.gram/
+관측값,R031X-042,Shudu Gram(가상 모델),last_post: 약 1개월 전 서술,,RES-031,글로벌,C,정성,정확한 날짜 없음,https://creatordb.app/creatorstats/shudu.gram/
+관측값,R031X-043,Shudu Gram(가상 모델),"follower_early: 100000(2018, 위키가 인용한 Business Insider) 명",,RES-031,글로벌,C,수치,위키 인용 재인용,https://creatordb.app/creatorstats/shudu.gram/
+관측값,R031X-044,FN Meka(AI 래퍼 캐릭터),"follower_peak: 약 10000000(TikTok, 2021) 명",,RES-031,US,C,수치,위키 서술. 원 기사 대조 안 함,https://en.wikipedia.org/wiki/FN_Meka
+관측값,R031X-045,FN Meka(AI 래퍼 캐릭터),"status: EOS(Capitol이 계약 9일 만에 해지, 2022-08-23) 상태",,RES-031,US,C,수치,,https://en.wikipedia.org/wiki/FN_Meka
+관측값,R031X-046,FN Meka(AI 래퍼 캐릭터),"stated_end_reason: Capitol: ""형평성과 제작 과정에 대해 충분히 묻지 않고 계약했다"". 반발 내용은 인종 고정관념·AI 주장 과장(제작사가 후에 ""궁금증을 만들려던 말""이라 인정) 문장",,RES-031,US,C,정성,회사 성명을 위키가 옮김,https://en.wikipedia.org/wiki/FN_Meka
+관측값,R031X-047,FN Meka(AI 래퍼 캐릭터),"monetization: Capitol 음반 계약, 가상 아이템·NFT(2021 NFT 1건 $6,432) 서술",,RES-031,US,C,정성,,https://en.wikipedia.org/wiki/FN_Meka
+관측값,R031X-048,"华智冰(Hua Zhibing, 칭화대 가상 학생)",follower_early: 약 10000(공개 1개월 미만) 명,,RES-031,CN,D,수치,검색 요약. 2021 값 하나뿐,https://globaltimes.cn/page/202106/1225392.shtml
+관측값,R031X-049,"华智冰(Hua Zhibing, 칭화대 가상 학생)",current_followers: NA(2021년 이후 근황 못 찾음) 명,,RES-031,CN,U,수치,,https://globaltimes.cn/page/202106/1225392.shtml
+관측값,R031X-050,Mia Zelu(AI 생성 인플루언서),follower_peak: 150000 이상(윔블던 화제 직후) 명,,RES-031,글로벌,B,수치,측정일 기사에 없음. 검색 요약은 160000~169000(D),https://www.ibtimes.co.uk/wimbledon-it-girl-mia-zelu-isnt-real-ai-influencer-fools-150k-fans-sports-star-fake-1738138
+관측값,R031X-051,Mia Zelu(AI 생성 인플루언서),follower_alt: 약 165000~169000(2025-07~08) 명,,RES-031,글로벌,D,수치,검색 요약,https://www.tennis.com/news/articles/ai-influencer-mia-zelu-went-viral-wimbledon-artificial-intelligence-social-media
+관측값,R031X-052,Mia Zelu(AI 생성 인플루언서),"operator: 제작자 익명, 공식 성명 없음. 자기소개란에 AI 표기를 사후 추가 서술",,RES-031,글로벌,B,정성,,https://www.ibtimes.co.uk/wimbledon-it-girl-mia-zelu-isnt-real-ai-influencer-fools-150k-fans-sports-star-fake-1738138
+관측값,R031X-053,Mia Zelu(AI 생성 인플루언서),current_followers: NA(2026 현재 값 못 확인) 명,,RES-031,글로벌,U,수치,Instagram 로그인 필요,https://www.ibtimes.co.uk/wimbledon-it-girl-mia-zelu-isnt-real-ai-influencer-fools-150k-fans-sports-star-fake-1738138
+관측값,R031X-054,Tilly Norwood(Particle6/Xicoia AI 배우),follower: 50000(2025-10-03) 명,,RES-031,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Tilly_Norwood
+관측값,R031X-055,Tilly Norwood(Particle6/Xicoia AI 배우),"status: 운영 중. 2025-07 첫 콩트, 2025-10 Mint Mobile 광고(조롱 소재), 2026-03 뮤직비디오, 2026-07 영화 발표(개발 중), 2026-09 인터뷰 영상 서술",,RES-031,글로벌,C,정성,,https://en.wikipedia.org/wiki/Tilly_Norwood
+관측값,R031X-056,Tilly Norwood(Particle6/Xicoia AI 배우),"reception: SAG-AFTRA·Equity 비난, WME·Gersh는 계약 안 한다고 밝힘. 제작사는 제작비 90% 절감 주장 서술",,RES-031,글로벌,C,정성,제작비 90%는 회사 주장,https://en.wikipedia.org/wiki/Tilly_Norwood
+관측값,R031X-057,The Velvet Sundown(AI 밴드),"peak_listeners: 1000000 이상(월간 청취자, 2025-07) 명",,RES-031,글로벌,C,수치,위키가 인용한 보도 값,https://en.wikipedia.org/wiki/The_Velvet_Sundown
+관측값,R031X-058,The Velvet Sundown(AI 밴드),"disclosure: Deezer 탐지로 AI 판정, 소개문을 ""synthetic music project""로 고침(2025-07) 서술",,RES-031,글로벌,C,정성,현재 청취자·최근 발매일은 못 확인,https://en.wikipedia.org/wiki/The_Velvet_Sundown
+관측값,R031X-059,Lu do Magalu(Magazine Luiza),"follower_2022: Facebook 약 15000000 · YouTube 2600000 이상 · X 1300000(합계 약 55000000, 기사 안에서 53000000과도 표기) 명",,RES-031,기타,B,수치,플랫폼 합산이라 Instagram 수와 비교 불가. 2003 제작,https://forbes.com.br/forbes-tech/2022/05/por-que-a-lu-do-magalu-tornou-se-a-maior-influenciadora-virtual-do-mundo/
+관측값,R031X-060,Lu do Magalu(Magazine Luiza),"follower_2026: 약 8500000(Instagram, 랭킹 글 인용) 명",,RES-031,기타,D,수치,검색 요약. 열람 못 함,https://www.favikon.com/blog/who-is-lu-do-magalu
+관측값,R031X-061,Lu do Magalu(Magazine Luiza),"earnings: 2024년 2500000달러 이상(보도, 출처 미확인) 달러",,RES-031,기타,D,수치,검색 요약. 원문 못 엶,https://www.favikon.com/blog/who-is-lu-do-magalu
+관측값,R031X-062,Aitana López(The Clueless),current_followers: 약 403000 명,,RES-031,기타,C,수치,creatordb 제목 값,https://creatordb.app/creatorstats/fit_aitana/
+관측값,R031X-063,Aitana López(The Clueless),current_followers_wiki: 391000 명,,RES-031,기타,C,수치,위키 상자 값(갱신일 2026-05-11). 문서에 출처·홍보 어조 경고 표시,https://en.wikipedia.org/wiki/Aitana_L%C3%B3pez
+관측값,R031X-064,Aitana López(The Clueless),follower_early: 122000~200000(2023~2024 보도) 명,,RES-031,기타,D,수치,검색 요약. 보도마다 다름,https://www.euronews.com/next/2024/03/22/meet-the-first-spanish-ai-model-earning-up-to-10000-per-month
+관측값,R031X-065,Aitana López(The Clueless),"monetization: Fanvue 구독, 브랜드 협업(Amazon·Razer 등). 월 최대 약 1만 유로는 에이전시 주장 보도 서술",,RES-031,기타,C,정성,수익 수치는 검증 안 됨,https://en.wikipedia.org/wiki/Aitana_L%C3%B3pez
+관측값,R031X-066,"Lil Miquela(Brud, RES-020 재사용 + 신규 관측)","current_followers: 3300000(TikTok, 인증 계정), 좋아요 48900000, 영상 220개 명",,RES-031,US,A,수치,TikTok 공개 HTML 표시값. 마지막 게시일은 못 읽음. Instagram은 로그인 리다이렉트(302)로 막힘,https://www.tiktok.com/@lilmiquela
+관측값,R031X-067,"Lil Miquela(Brud, RES-020 재사용 + 신규 관측)","activity: 채널 소개문에 신곡 ""Prototype (feat. John Liwag)"" 홍보. 위키는 2026 싱글, 2025 NMDP 캠페인 기재 서술",,RES-031,US,A,정성,"소개문은 관측, 날짜는 위키(C)",https://www.youtube.com/@lilmiquela
+관측값,R031X-068,"Lil Miquela(Brud, RES-020 재사용 + 신규 관측)",follower_trend: 2018-04 약 900000 → 상자 값 2300000(날짜 없음) 명,,RES-031,US,C,수치,,https://en.wikipedia.org/wiki/Lil_Miquela
+관측값,R031X-069,Xania Monet(AI R&B 아티스트),"monetization: Hallwood Media와 300만 달러 계약(Billboard 2025-09-16 인용), 앨범 2026-01-09 발매 서술",,RES-031,US,C,정성,청취자 수 못 확인. 가수 Kehlani 비판 있음,https://en.wikipedia.org/wiki/Xania_Monet
+관측값,R031X-070,PLAVE · 이터니티(RES-011 재사용),"reuse: PLAVE 초동 125만(미니 4집), 이터니티는 2021~ 활동 중. 이 조사에서 다시 모으지 않음 서술",,RES-031,KR,B,정성,RES-011 값을 그대로 가리킴(재사용),https://sbsstar.net/article/N1008527059/plave-caligo-pt-2-sells-125-million-first-week-sets-new-career-high
+관측값,R031X-071,Instagram 공식·브랜드 계정 전반(Lil Miquela 등),block: 로그인 없이 302 리다이렉트(팔로워·마지막 게시일 못 읽음) 상태,,RES-031,글로벌,U,정성,우회하지 않음. 직접 확인: 계정 페이지를 로그인한 브라우저로 열기,https://www.instagram.com/lilmiquela/
+관측값,R031X-072,TikTok 소규모·미인증 계정(noonoouri·shudu.gram·imma.gram·fit_aitana 등),block: 같은 이름의 계정이 열렸으나 값이 0~45로 공식 계정이 아닌 동명 계정으로 보여 사용 안 함 상태,,RES-031,글로벌,U,정성,공식 여부는 인증 표시(Lil Miquela만 인증)로만 판단,https://www.tiktok.com/@lilmiquela
+관측값,R031X-073,YouTube 채널(lilmiquela·noonoouri·imma),block: 채널 HTML에서 본 채널의 구독자 수를 확정 못 읽음(추천 채널 값과 섞임) 상태,,RES-031,글로벌,U,정성,구독자 수는 NA로 둠,https://www.youtube.com/@lilmiquela
+관측값,R031X-074,Magalu Instagram(creatordb),"block: creatordb ""magalu""는 브랜드 계정(약 10만, 변화 0)이라 Lu 값이 아님. 사용 안 함 상태",,RES-031,기타,U,정성,,https://www.favikon.com/blog/who-is-lu-do-magalu
+관측값,R031X-075,Neural Viz(AI 시리즈 채널),block: 신뢰할 출처를 못 찾아 조사에서 뺌(검색 결과 무관) 상태,,RES-031,US,U,정성,,https://www.favikon.com/blog/who-is-lu-do-magalu
+관측값,R031X-076,Meta 계정 삭제(Liv)·柳夜熙 抖音 현재 계정,"block: Meta 캐릭터 계정은 삭제됨, 抖音는 열람 시도 안 함(로그인·앱 필요) 상태",,RES-031,글로벌,U,정성,,https://www.nbcnews.com/tech/social-media/meta-ai-insta-shuts-character-instagram-fb-accounts-user-outcry-rcna186177
 관측값,R031-001,ドリフェス!(ドリフェス!R),service_status: EOS(서비스 종료) 상태,REF-0554,RES-031,JP,B,정성,개인 운영 여성향 앱 정보 블로그 목록(2025-07 갱신). 공식 공지와 날짜 대조 안 함. 종료 사유 안 적힘,https://www.girls-ap.com/idol_womens-apps/
 관측값,R031-002,スタレボ(STAR REVOLUTION 88星座のアイドル革命),service_status: EOS(서비스 종료) 상태,REF-0549,RES-031,JP,B,정성,개인 운영 여성향 앱 정보 블로그 목록(2025-07 갱신). 공식 공지와 날짜 대조 안 함. 종료 사유 안 적힘,https://www.girls-ap.com/idol_womens-apps/
 관측값,R031-003,魔王さまをプロデュース～七つの大罪 for GIRLS～,service_status: EOS(서비스 종료) 상태,REF-0564,RES-031,JP,B,정성,개인 운영 여성향 앱 정보 블로그 목록(2025-07 갱신). 공식 공지와 날짜 대조 안 함. 종료 사유 안 적힘,https://www.girls-ap.com/idol_womens-apps/
@@ -6451,6 +6641,11 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R059-ILAND-100,최세온(Choi Se-on),theme_song_part5: 주제곡 미션 5파트를 맡음,,RES-059,KR,B,정성,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-101,최세온(Choi Se-on),final12_demote_and_elimination: 파이널12 미션에서 그라운드로 내려간 뒤 글로벌 투표 승격 6명에 들지 못해 7화에서 탈락,,RES-059,KR,B,정성,위키 결과표의 칸 색(HTML 스타일)과 본문으로 읽음. 방송 화면 직접 대조 안 함. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-102,최세온(Choi Se-on),dropout_vote_reason: 방출 투표에서 김윤원을 지목한 이유를 밝힘(4화),,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
+관측값,R059-JACKJEANNE-001,JACK JEANNE,cast_tier 핵심 인원 수: 7 명,,RES-059,JP,B,수치,RES-058 A의 Famitsu 기준 값(R058A-339·340)을 그대로 세어 옮김. '핵심' 판정은 이 기준과 사용자 지시(주인공+공략 6인),
+관측값,R059-JACKJEANNE-002,JACK JEANNE,cast_tier 주요·서브·단역 분류 규칙: 주요 = 핵심 7 밖에서 반 대표(海堂·忍成司·田中右)·주인공 입학 설정의 출발점(中座·立花継希)·핵심 후보였던 鳳. 서브 = Famitsu 서브 24 중 나머지. 단역 = 음성 없는 동물 1(オナカ),,RES-059,JP,D,정성,[해석] 공식이 '주요'를 따로 나눈 것이 아니라 반 대표 구도(R058A-350)와 소개문 비중으로 분류함. 등장 화수·분량은 모름,
+관측값,R059-JACKJEANNE-003,JACK JEANNE,순위 칸 해당 없음 근거: 서바이벌이 아님. 연 5회 공연마다 클래스상(4개 반 순위)과 개인상(금·은·동)만 있고 탈락·데뷔 구조는 소개에 없음,,RES-059,JP,B,정성,start_rank·final_result는 해당 없음으로 둠. 개인 순위의 실제 결과는 유료 본편이라 읽지 않음,
+관측값,R059-JACKJEANNE-004,JACK JEANNE,"값이 위키·정리글(Renote)에만 있는 칸: 加斎 中의 반·학년, 田中右 宙為의 학년, 立花 継希의 Quartz 출신 표기. 모두 Renote D라 카드에서 D로 둠",,RES-059,JP,D,정성,RES-058 A 인물 표에서 Renote만 근거인 값. 단독 근거로 쓰지 않음. 값 자체는 공식 소개문과 대조 못함,
+관측값,R059-JACKJEANNE-005,JACK JEANNE,공식 캐릭터 프로필 열람: NA(302로 broccoli.co.jp 재개 안내 페이지로 이동),,RES-059,JP,U,정성,RES-058에서 이미 막힘을 확인했고 이번 조사에서 다시 시도하지 않음. 직접 확인: 브라우저로 jackjeanne.com 재개 여부 확인 또는 web.archive.org 보존본(이 환경에서는 연결 불가),https://jackjeanne.com/character/
 관측값,R059-junik-001,가상아이돌 김준익,agency: 트루퍼즈는 대형기획사 프라임엔터 산하 레이블 케이원 소속. 프라임은 아이돌을 처음 냈고 선배·후배 그룹이 없음(작가 답변).,,RES-059,KR,A,정성,작가가 2022-01에 쓴 작중 설정 답변. 이후 본편에서 바뀌었는지 모름.,https://www.postype.com/@31hp22/post/11712124
 관측값,R059-junik-002,가상아이돌 김준익,"roster: 7인조 멤버 키 순서 설명에 이름이 나온 7명: 최바다, 박현규, 고승범, 김준익, 신지용, 매튜, 이재휘.",,RES-059,KR,A,정성,작가 Q&A 본문 직접 확인. 글 안에 아직 만화에 안 나온 멤버가 있다고 적음(2022-01 시점).,https://www.postype.com/@31hp22/post/11712124
 관측값,R059-junik-003,가상아이돌 김준익,"height_class: 키 구분(작가 답변): 거대 바다·현규, 커 보임 승범·준익, 큰 편 지용·매튜, 작음 재휘. 수치는 공개 안 함.",,RES-059,KR,A,정성,깔창 없는 실제 신장이라는 설정 설명. 숫자 없음.,https://www.postype.com/@31hp22/post/11712124
