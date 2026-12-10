@@ -1,7 +1,7 @@
 # RES 번호 장부 (단일 기준)
 
-관리: Claude (AGENTS.md 「RES 번호 관리」). 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
-마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036` 확인.
+관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
+마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
 **다음 새 번호: RES-043**
 
@@ -31,12 +31,12 @@
 | RES-030 | 접근 가능한 시장 | 예약 — RES-029 다음 | Claude | 계획 |
 | RES-031 | 실패·중단 여성향 IP | 완료(게임 33·버추얼 8·대조 8, 확장 묶음 미실행) | Claude | [res-031](../01-market-research/res-031-failed-ip.md) |
 | RES-032 | 여성향 결제 동기 | 완료(App Store 리뷰 500건, Google Play·커뮤니티 미포함) | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) |
-| RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 예약 — Codex 진행 예정. RES-032 데이터 재사용, 리뷰 중복 집계 금지 | Codex | [지시서](research-handoff-res-031-038.md) |
+| RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 탐색 완료 — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 완료(전환 수치는 대부분 비공개) | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) |
-| RES-035 | 인기·비인기 캐릭터 요인 | 보류(Gate A 뒤) | — | 지시서 |
+| RES-035 | 인기·비인기 캐릭터 요인 | 탐색 완료 — 캐릭터 96개, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) |
 | RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
-| RES-037 | 여가시간·세션 경쟁 | 보류(Gate A 뒤) | — | 지시서 |
-| RES-038 | 해외 여성향 시장 | 보류(국내 검증 뒤) | — | 지시서 |
+| RES-037 | 여가시간·세션 경쟁 | 탐색 완료 — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) |
+| RES-038 | 해외 여성향 시장 | 탐색 완료 — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 완료 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
 | RES-041 | 프론티아 리뷰·3C | 완료 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) |

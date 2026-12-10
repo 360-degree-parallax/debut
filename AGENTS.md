@@ -7,3 +7,6 @@
 - 다른 AI는 Claude가 지정한 번호로만 결과 파일을 생성한다. 기존 번호 보완은 동일 RES의 후속 문서 또는 기존 문서 업데이트로 처리하며 새 번호를 발급하지 않는다.
 - 기존 RES-001~038 등의 번호는 확정/예약/충돌 상태를 Claude가 점검한다. 기존 문서를 임의로 재번호화·삭제하지 않는다. 충돌 발견 시 양쪽 파일을 보존하고 Claude에게 조정 요청한다.
 - 다른 AI에게 조사를 맡길 때도 이 규칙을 포함한다. Claude와 직접 통신할 수 없는 환경에서는 사용자에게 전달할 인계 문구/번호 없는 제안서를 제공한다.
+
+## 시장조사 품질 기준
+- 모든 시장조사는 [05-validation/research-quality-standard.md](05-validation/research-quality-standard.md)를 따른다(근거 등급 A·B·C·D·U, 숫자 종류, MD 10단, 공통 CSV 헤더, 원문 대조, 체크리스트). Codex 방법론 원문은 01-market-research/codex-research-methodology.md.
