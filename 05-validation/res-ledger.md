@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
-**다음 새 번호: RES-064**
+**다음 새 번호: RES-075**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -58,11 +58,23 @@
 | RES-061 | 게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님 | 수집 끝 · 결론 [res-061](../01-market-research/res-061-title-check.md) — 상표는 막혀서 0건 확인(사람이 KIPRIS로), DEBUT·BLOOM은 너무 흔함, BLUV는 성인 커뮤니티 앱과 표기 겹침 | Claude(수집 Sonnet) | 결정 장부 2026-12-11 브랜드 |
 | RES-062 | 인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류 | 원문 대조 끝(확인 99·수정 2·미확인 16) · [결론](../01-market-research/res-062-p1-cases.md) | Claude(수집 Sonnet) | DEC-031 · RES-049 · 059 |
 | RES-063 | 등장인물 수와 제작 규모 — 비교작 인물 수 · 팀 · 기간 · 글 분량 · 보이스, 1인·소규모 사례(24인 설계 감당 가능성 근거) | 원문 대조 끝(확인 30·수정 7·삭제 1·미확인 20) · [결론](../01-market-research/res-063-cast-production-scale.md) | Claude(수집 Sonnet) | DEC-032 · RES-052 · 058 |
+| RES-064 | 작가 집필형 스토리와 AI 채팅의 혼합 상품 구조·소비자 반응 (추가 코어 P0-1) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-023 · 029 · 051 · 017 |
+| RES-065 | 게임 본편과 AI 채팅의 복합 과금 구조·가격 민감도 (P0-2) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-027 · 032 · 045 |
+| RES-066 | AI 캐릭터 채팅의 토큰 원가와 사용자별 단위 경제성 (P0-3) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-028 |
+| RES-067 | AI 캐릭터 장기 기억 · 성격 유지 · 게임 상태 연동 · 품질 평가 방법 (P0-4) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-051 · 023 |
+| RES-068 | 가변 등장인물 구성과 작가 집필형 서사의 양립 사례 (P0-5) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-063 · 055 · 052 |
+| RES-069 | 복수 엔딩·가변 세계관의 팬덤 형성 사례 (P1-7) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-029 |
+| RES-070 | 독립 유료 웹게임의 사업적 성공·실패 사례 (P1-8) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-045 · 054 |
+| RES-071 | 탈락자·비주류 캐릭터의 팬덤 지속성 (P1-11, 실제 인물은 그룹·프로그램 단위 사실만) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-035 · 059 · 062 |
+| RES-072 | 여성향 게임의 다회차 플레이 동기 (P1-13) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-057 · 058 |
+| RES-073 | 웹게임 첫 결제·무료 체험 UX (P1-14) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-024 · 014 · 045 · 058 |
+| RES-074 | AI 캐릭터 채팅 서비스의 운영 실패와 가격·기억 관련 이탈 사례 (P1-15) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-031 · 017 · 023 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
 | RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 원문 대조 완료(확인 18·수정 5·미확인 1) — 1만 미만 36행 누락(여성 전용 14→22), CH ENT.는 남성 역대 22위. 성별 필터 = '그 성별에게 인기 순' | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) · [대조](../01-market-research/res-042-verification.md) |
 
 ## 번호 이력
+- 2026-12-11: 「DEBUT 추가 코어 시장조사 지시서」(24개 주제) 번호 배정. 새 번호 RES-064~074(P0 5개 + P1 6개). 기존 조사와 겹치는 P1 4개는 후속 보완으로 처리: P1-6 UGC·결과 공유 → RES-057 후속(`res-057-ext-ugc-sharing`), P1-9 1~5인 팀 경제성 → RES-028 후속(`res-028-ext-small-team-vn`), P1-10 연재 주기·리텐션 → RES-036 후속(`res-036-ext-release-cadence`), P1-12 인기 편차 운영 → RES-035 후속(`res-035-ext-popularity-gap-ops`). P2 9개(16~24)는 미착수·번호 미발급(16 메신저 UX는 RES-051 후속 예정).
 - 2026-12-10 Claude: Codex 초안 7개에 번호를 붙이고 이름 변경 — junik-ip-realism-draft → res-053-junik-ip · junik-webgame-playtest-draft → res-054-junik-webgame · bloom-survival-rules-followup-draft → res-055-survival-rules · bloom-survival-narrative-editing-draft → res-056-survival-narrative · bloom-player-motivation-conversion-draft → res-057-player-motivation · bloom-organic-acquisition-positioning-draft → res-057-organic-acquisition · jack-jeanne-benchmark-draft → res-058-jack-jeanne-codex. 본문은 그대로, 머리에 번호 줄만 추가. 인계 문서의 링크도 새 이름으로 고침.
 - 2026-12-10: Codex 계획의 RES-019·020 → RES-031·032로 옮겼다가, 지시서가 031~038을 쓰면서 지시서 RES-033에 합침. 프론티아 문서 RES-033~035 → RES-039~041. 프론티아 여성향 분석 RES-036 → RES-042. Codex 가설 EXP-009~011 → EXP-012~014.
