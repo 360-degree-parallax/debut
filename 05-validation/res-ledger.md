@@ -29,8 +29,8 @@
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
 | RES-029 | 공식 서사 vs 개인 분기 | 예약 — RES-022 다음 | Claude | 계획 |
 | RES-030 | 접근 가능한 시장 | 예약 — RES-029 다음 | Claude | 계획 |
-| RES-031 | 실패·중단 여성향 IP | 완료(게임 33·버추얼 8·대조 8, 확장 묶음 미실행) | Claude | [res-031](../01-market-research/res-031-failed-ip.md) |
-| RES-032 | 여성향 결제 동기 | 완료(App Store 리뷰 500건, Google Play·커뮤니티 미포함) | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) |
+| RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
+| RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 원문 대조 완료(확인 24·수정 4·미확인 11) — 수치 사례는 모두 유료 광고 주장, 자연 유입 전환 수치 없음 | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) · [대조](../01-market-research/res-034-verification.md) |
 | RES-035 | 인기·비인기 캐릭터 요인 | 원문 대조 완료(확인 13·수정 5·미확인 4) — 캐릭터 96개, 미성년 분리 필요, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) · [대조](../01-market-research/res-035-verification.md) |
