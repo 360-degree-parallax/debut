@@ -22,6 +22,7 @@
 - [최신 전략/3C 재평가](00-overview/strategy-update-2026-12-10.md)
 - [2.5D 캐릭터 IP 및 AI 숏드라마](01-market-research/res-021-2p5d-character-ip.md)
 - [댓글 애착·유료화·웹 육성 경쟁작](01-market-research/res-025-fan-attachment-followup.md)
+- [CLIFF 무료·유료 회차 및 확장판 비교](01-market-research/res-027-cliff-paywall-benchmarks.md)
 - [추가 조사 RES-019~030 및 실험](05-validation/research-plan-2026-12-10.md)
 - [Claude 조사 종합 리뷰](00-overview/review-2026-12-10.md) / [수익 모델](05-validation/revenue-model.md)
 - Claude 원문 RES-011~018은 market-research에 보존. 과거 실사 방향은 최신 DEC-002로 대체.
