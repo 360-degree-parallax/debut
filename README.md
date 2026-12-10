@@ -13,6 +13,7 @@
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
 ## 시장조사 목록 (RES)
+번호 발급·상태는 [RES 번호 장부](05-validation/res-ledger.md)가 기준.
 완료한 조사. 번호가 없는 옛 문서(market-landscape · idol-webnovels)는 RES-001~010을 담음. 계획만 있는 번호는 [조사 계획](05-validation/research-plan-2026-12-10.md).
 | ID | 주제 | 문서 | 쓴 곳 |
 |---|---|---|---|
@@ -29,6 +30,8 @@
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마(밍아이코어·CLIFF·muuo:23) | [res-021](01-market-research/res-021-2p5d-character-ip.md) | Codex |
 | RES-025 | 댓글 애착·유료화·웹 육성 경쟁작 | [res-025](01-market-research/res-025-fan-attachment-followup.md) | Codex |
 | RES-027 | CLIFF 무료·유료 회차 구조 | [res-027](01-market-research/res-027-cliff-paywall-benchmarks.md) | Codex |
+| RES-034 | 숏폼→유료 외부 서비스 전환 | [res-034](01-market-research/res-034-shortform-conversion.md) | Codex |
+| RES-036 | IP 콘텐츠 수명·장기 운영 | [res-036](01-market-research/res-036-ip-lifecycle.md) | Codex |
 | RES-039 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
 | RES-040 | 프론티아 프롤로그·본편 7개 | [frontia-prologue](01-market-research/frontia-prologue-benchmarks.md) | Codex |
 | RES-041 | 프론티아 리뷰·3C 인사이트 | [frontia-review](01-market-research/frontia-review-insights.md) | Codex |

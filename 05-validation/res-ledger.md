@@ -1,0 +1,46 @@
+# RES 번호 장부 (단일 기준)
+
+관리: Claude (AGENTS.md 「RES 번호 관리」). 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
+마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036` 확인.
+
+**다음 새 번호: RES-043**
+
+상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
+| ID | 주제 | 상태 | 담당 | 문서 |
+|---|---|---|---|---|
+| RES-001~010 | 초기 레퍼런스(월간아이돌·프론티아·플레이브·데못죽·더 루키 등) | 완료 | 초기 | [market-landscape](../01-market-research/market-landscape.md) · [idol-webnovels](../01-market-research/idol-webnovels.md) |
+| RES-011 | 실사형 AI·가상 아이돌 팬 반응 | 완료(원문 대조) | Claude | [res-011](../01-market-research/res-011-ai-idol-reception.md) |
+| RES-012 | 활자돌·웹툰 팬의 실사화 수용 | 완료(원문 대조) | Claude | [res-012](../01-market-research/res-012-webnovel-live-action.md) |
+| RES-013 | 팬 채널과 반응 형식 | 완료(원문 대조) | Claude | [res-013](../01-market-research/res-013-fan-channels.md) |
+| RES-014 | 사전 등록·초기 전환 벤치마크 | 완료(원문 대조) | Claude | [res-014](../01-market-research/res-014-preregistration-benchmarks.md) |
+| RES-015 | 법·약관 점검 | 완료(원문 대조) | Claude | [res-015](../01-market-research/res-015-legal-terms.md) |
+| RES-016 | 경쟁: 유월 | 완료 | Claude | [res-016](../01-market-research/res-016-yuwol.md) |
+| RES-017 | 해외 실사형 AI 채팅 | 완료(원문 대조) | Claude | [res-017](../01-market-research/res-017-global-realistic-ai-chat.md) |
+| RES-018 | 경쟁: 러브앤딥스페이스 | 완료(원문 대조) | Claude | [res-018](../01-market-research/res-018-love-and-deepspace.md) |
+| RES-019 | 경쟁: 포니 | 완료 | Claude | [res-019](../01-market-research/res-019-phonie.md) |
+| RES-020 | 반실사 미형 인스타 IP·웹드라마 | 완료 | Claude | [res-020](../01-market-research/res-020-semi-real-insta-ip.md) |
+| RES-021 | 2.5D 캐릭터 IP·AI 숏드라마 | 일부 완료(IG 전수 미완) | Codex(+Claude 뮤오) | [res-021](../01-market-research/res-021-2p5d-character-ip.md) |
+| RES-022 | 육성×연애×군상극 비교 | 예약(미실행) | — | [계획](research-plan-2026-12-10.md) |
+| RES-023 | 직접 경쟁 UX(포니·프론티아·크랙·제타 등) | 일부(공개 설명만, 실제 플레이 미실행) | — | 계획 |
+| RES-024 | 프롤로그 성과·실패(상/중/하 각 20) | 예약(미실행). RES-040이 7개 선행 | — | 계획 |
+| RES-025 | 팬덤 행동·댓글 애착 | 일부 완료(정성) | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) |
+| RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
+| RES-027 | 지불 가치·CLIFF 가격 | 일부 완료(공개 상품) | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) |
+| RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
+| RES-029 | 공식 서사 vs 개인 분기 | 예약(미실행) | — | 계획 |
+| RES-030 | 접근 가능한 시장 | 예약(미실행) | — | 계획 |
+| RES-031 | 실패·중단 여성향 IP | 진행 중 | Claude | res-031-failed-ip.md (작성 중) |
+| RES-032 | 여성향 결제 동기 | 진행 중 | Claude | res-032-willingness-to-pay.md (작성 중) |
+| RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 예약 — RES-032 끝난 뒤, 그 데이터 재사용 | 미배정 | [지시서](research-handoff-res-031-038.md) |
+| RES-034 | 숏폼→유료 외부 서비스 전환 | 완료(전환 수치는 대부분 비공개) | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) |
+| RES-035 | 인기·비인기 캐릭터 요인 | 보류(Gate A 뒤) | — | 지시서 |
+| RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
+| RES-037 | 여가시간·세션 경쟁 | 보류(Gate A 뒤) | — | 지시서 |
+| RES-038 | 해외 여성향 시장 | 보류(국내 검증 뒤) | — | 지시서 |
+| RES-039 | 프론티아 공개 랭킹(한국판) | 완료 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) |
+| RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
+| RES-041 | 프론티아 리뷰·3C | 완료 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) |
+| RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 완료 | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) |
+
+## 번호 이력
+- 2026-12-10: Codex 계획의 RES-019·020 → RES-031·032로 옮겼다가, 지시서가 031~038을 쓰면서 지시서 RES-033에 합침. 프론티아 문서 RES-033~035 → RES-039~041. 프론티아 여성향 분석 RES-036 → RES-042. Codex 가설 EXP-009~011 → EXP-012~014.
