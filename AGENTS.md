@@ -10,7 +10,7 @@
   python3 research-db/find.py --fnd 가격                # 발견 카드
   python3 research-db/find.py --gap                    # 빈칸(모름·관측값 없는 조사)
   ```
-- 웹페이지: `research-db/index.html`(같은 폴더의 `research-db.json`을 읽음). 요약·빈칸·검사 결과: [research-db/STATUS.md](research-db/STATUS.md).
+- 웹페이지: https://claude.ai/artifact/HNkHjVMu6N1sxjgkyhkTic (Claude 아티팩트, 처음엔 소유자만 봄; slug `849b83e4-e220-4477-89c5-1dc9fd54a78d`). 원본은 `research-db/index.html` + `research-db.json`. DB를 다시 만들면 같은 slug로 두 파일을 다시 게시한다. 요약·빈칸·검사 결과: [research-db/STATUS.md](research-db/STATUS.md).
 - 인용할 때는 RES 번호와 등급을 같이 적는다. 등급이 낮거나(C·D·U) 원문 대조 전인 줄은 결론의 단독 근거로 쓰지 않는다.
 - DB는 생성 파일이다. `research-db.json`·`research-db.csv`·`STATUS.md`를 직접 고치지 않는다. 원본(`01-market-research/data/*.csv`, `00-overview/data/res-importance.csv`, `05-validation/res-ledger.md`, `07-ideation/data/findings.csv`)을 고친 뒤 `python3 research-db/build.py`를 돌리고 함께 커밋한다(오류가 있으면 1로 끝남).
 - 새 조사는 공통 CSV 헤더로 `01-market-research/data/`에 넣는다. 숫자뿐 아니라 정성 관찰도 한 줄씩(`value`에 짧은 문장, `kind`=정성) 넣는다.

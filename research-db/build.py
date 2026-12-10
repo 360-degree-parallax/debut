@@ -57,7 +57,7 @@ def kind(value, given=''):
 
 def resid(v, fallback):
     m = re.search(r'RES-\d{3}(?:[~\-]\d{3})?', v or '')
-    return m.group(0) if m else fallback
+    return m.group(0).replace('RES-001-010', 'RES-001~010') if m else fallback
 
 
 def common(r, fn, fallback):
