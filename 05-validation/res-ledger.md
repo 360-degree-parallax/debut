@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
-**다음 새 번호: RES-043**
+**다음 새 번호: RES-046**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -28,7 +28,7 @@
 | RES-027 | 지불 가치·CLIFF 가격 | 일부 완료(공개 상품) | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) |
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
 | RES-029 | 공식 서사 vs 개인 분기 | 예약 — RES-022 다음 | Claude | 계획 |
-| RES-030 | 접근 가능한 시장 | 예약 — RES-029 다음 | Claude | 계획 |
+| RES-030 | 접근 가능한 시장 — **한국·일본·대만·미국**별 크기(여성향 게임·AI 채팅·숏드라마·웹소설/웹툰), 한국 먼저 | 예약 — 범위 넓힘(DEC-019) | Claude | 계획 |
 | RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
 | RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
@@ -37,6 +37,9 @@
 | RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
 | RES-037 | 여가시간·세션 경쟁 | 원문 대조 완료(확인 10·수정 6·미확인 3) — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) · [대조](../01-market-research/res-037-verification.md) |
 | RES-038 | 해외 여성향 시장 | 원문 대조 완료(확인 24·수정 5) — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) · [대조](../01-market-research/res-038-verification.md) |
+| RES-043 | 4개 시장 소재 수용성: 같은 소재(K팝 아이돌·2.5D·AI 캐릭터·여성향)가 일본·대만·미국에서 받아들여지나(AI 반감, K팝 호감, 여성향 장르 문법) | 예약(DEC-019) | Claude | — |
+| RES-044 | 4개 시장 채널·유료 광고: 숏폼 플랫폼 이용, 공개된 광고 단가(CPM·CPI) 범위, 숏드라마 광고 관행 | 예약(DEC-019) | Claude | — |
+| RES-045 | 4개 시장 웹 결제·가격·법·현지화: 결제 수단, 가격대, AI 고지·연령·게임 등급·확률형 규제, 번역·자막 비용 | 예약(DEC-019) | Claude | — |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
 | RES-041 | 프론티아 리뷰·3C | 완료 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) |
