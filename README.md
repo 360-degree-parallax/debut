@@ -16,7 +16,7 @@
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
 ## 시장조사 목록 (RES)
-번호 발급·상태는 [RES 번호 장부](05-validation/res-ledger.md), 조사 방법은 [공통 품질 기준](05-validation/research-quality-standard.md)이 기준.
+**어떤 RES가 중요한지·어디에 쓰는지는 [RES 전체 분석](00-overview/res-analysis-2026-12-10.md)**. 번호 발급·상태는 [RES 번호 장부](05-validation/res-ledger.md), 조사 방법은 [공통 품질 기준](05-validation/research-quality-standard.md)이 기준.
 완료한 조사. 번호가 없는 옛 문서(market-landscape · idol-webnovels)는 RES-001~010을 담음. 계획만 있는 번호는 [조사 계획](05-validation/research-plan-2026-12-10.md).
 | ID | 주제 | 문서 | 쓴 곳 |
 |---|---|---|---|
