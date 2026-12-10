@@ -1,0 +1,115 @@
+evt_id,chr,work,when,type,rank_before,rank_after,image_change,relation_change,grade,ev
+E-boysplanet-zhanghao-ep1,CHR-0600,REF-0049,Ep1(2023-02-02),첫 평가,NA,7위,NA,NA,B,R059-boysplanet-023
+E-boysplanet-zhanghao-ep5,CHR-0600,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,7위,5위,NA,NA,B,R059-boysplanet-023;R059-boysplanet-014
+E-boysplanet-zhanghao-ep8,CHR-0600,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,5위,2위,NA,NA,B,R059-boysplanet-023;R059-boysplanet-015
+E-boysplanet-zhanghao-ep11,CHR-0600,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,2위,2위,NA,NA,B,R059-boysplanet-023;R059-boysplanet-013
+E-boysplanet-zhanghao-ep12,CHR-0600,REF-0049,Ep12 결승(2023-04-20),순위 발표,2위,1위,NA,NA,B,R059-boysplanet-023;R059-boysplanet-010
+E-boysplanet-zhanghao-debut,CHR-0600,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,1위,데뷔,NA,NA,B,R059-boysplanet-023;R059-boysplanet-009
+E-boysplanet-hanbin-ep1,CHR-0601,REF-0049,Ep1(2023-02-02),첫 평가,NA,1위,NA,NA,B,R059-boysplanet-025
+E-boysplanet-hanbin-ep5,CHR-0601,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,1위,1위,NA,NA,B,R059-boysplanet-025;R059-boysplanet-014
+E-boysplanet-hanbin-ep8,CHR-0601,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,1위,1위,NA,NA,B,R059-boysplanet-025;R059-boysplanet-015
+E-boysplanet-hanbin-ep11,CHR-0601,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,1위,1위,NA,NA,B,R059-boysplanet-025;R059-boysplanet-013
+E-boysplanet-hanbin-ep12,CHR-0601,REF-0049,Ep12 결승(2023-04-20),순위 발표,1위,2위,NA,NA,B,R059-boysplanet-025;R059-boysplanet-010
+E-boysplanet-hanbin-debut,CHR-0601,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,2위,데뷔,NA,NA,B,R059-boysplanet-025;R059-boysplanet-009
+E-boysplanet-matthew-ep1,CHR-0602,REF-0049,Ep1(2023-02-02),첫 평가,NA,32위,NA,NA,B,R059-boysplanet-027
+E-boysplanet-matthew-ep5,CHR-0602,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,32위,2위,NA,NA,B,R059-boysplanet-027;R059-boysplanet-014
+E-boysplanet-matthew-ep8,CHR-0602,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,2위,4위,NA,NA,B,R059-boysplanet-027;R059-boysplanet-015
+E-boysplanet-matthew-ep11,CHR-0602,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,4위,9위,NA,NA,B,R059-boysplanet-027;R059-boysplanet-013
+E-boysplanet-matthew-ep12,CHR-0602,REF-0049,Ep12 결승(2023-04-20),순위 발표,9위,3위,NA,NA,B,R059-boysplanet-027;R059-boysplanet-010
+E-boysplanet-matthew-debut,CHR-0602,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,3위,데뷔,NA,NA,B,R059-boysplanet-027;R059-boysplanet-009
+E-boysplanet-ricky-ep1,CHR-0603,REF-0049,Ep1(2023-02-02),첫 평가,NA,12위,NA,NA,B,R059-boysplanet-029
+E-boysplanet-ricky-ep5,CHR-0603,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,12위,12위,NA,NA,B,R059-boysplanet-029;R059-boysplanet-014
+E-boysplanet-ricky-ep8,CHR-0603,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,12위,14위,NA,NA,B,R059-boysplanet-029;R059-boysplanet-015
+E-boysplanet-ricky-ep11,CHR-0603,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,14위,8위,NA,NA,B,R059-boysplanet-029;R059-boysplanet-013
+E-boysplanet-ricky-ep12,CHR-0603,REF-0049,Ep12 결승(2023-04-20),순위 발표,8위,4위,NA,NA,B,R059-boysplanet-029;R059-boysplanet-010
+E-boysplanet-ricky-debut,CHR-0603,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,4위,데뷔,NA,NA,B,R059-boysplanet-029;R059-boysplanet-009
+E-boysplanet-gunwook-ep1,CHR-0604,REF-0049,Ep1(2023-02-02),첫 평가,NA,15위,NA,NA,B,R059-boysplanet-031
+E-boysplanet-gunwook-ep5,CHR-0604,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,15위,10위,NA,NA,B,R059-boysplanet-031;R059-boysplanet-014
+E-boysplanet-gunwook-ep8,CHR-0604,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,10위,9위,NA,NA,B,R059-boysplanet-031;R059-boysplanet-015
+E-boysplanet-gunwook-ep11,CHR-0604,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,9위,12위,NA,NA,B,R059-boysplanet-031;R059-boysplanet-013
+E-boysplanet-gunwook-ep12,CHR-0604,REF-0049,Ep12 결승(2023-04-20),순위 발표,12위,5위,NA,NA,B,R059-boysplanet-031;R059-boysplanet-010
+E-boysplanet-gunwook-debut,CHR-0604,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,5위,데뷔,NA,NA,B,R059-boysplanet-031;R059-boysplanet-009
+E-boysplanet-taerae-ep1,CHR-0605,REF-0049,Ep1(2023-02-02),첫 평가,NA,9위,NA,NA,B,R059-boysplanet-033
+E-boysplanet-taerae-ep5,CHR-0605,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,9위,11위,NA,NA,B,R059-boysplanet-033;R059-boysplanet-014
+E-boysplanet-taerae-ep8,CHR-0605,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,11위,7위,NA,NA,B,R059-boysplanet-033;R059-boysplanet-015
+E-boysplanet-taerae-ep11,CHR-0605,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,7위,4위,NA,NA,B,R059-boysplanet-033;R059-boysplanet-013
+E-boysplanet-taerae-ep12,CHR-0605,REF-0049,Ep12 결승(2023-04-20),순위 발표,4위,6위,NA,NA,B,R059-boysplanet-033;R059-boysplanet-010
+E-boysplanet-taerae-debut,CHR-0605,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,6위,데뷔,NA,NA,B,R059-boysplanet-033;R059-boysplanet-009
+E-boysplanet-gyubin-ep1,CHR-0606,REF-0049,Ep1(2023-02-02),첫 평가,NA,5위,NA,NA,B,R059-boysplanet-035
+E-boysplanet-gyubin-ep5,CHR-0606,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,5위,6위,NA,NA,B,R059-boysplanet-035;R059-boysplanet-014
+E-boysplanet-gyubin-ep8,CHR-0606,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,6위,6위,NA,NA,B,R059-boysplanet-035;R059-boysplanet-015
+E-boysplanet-gyubin-ep11,CHR-0606,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,6위,7위,NA,NA,B,R059-boysplanet-035;R059-boysplanet-013
+E-boysplanet-gyubin-ep12,CHR-0606,REF-0049,Ep12 결승(2023-04-20),순위 발표,7위,7위,NA,NA,B,R059-boysplanet-035;R059-boysplanet-010
+E-boysplanet-gyubin-debut,CHR-0606,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,7위,데뷔,NA,NA,B,R059-boysplanet-035;R059-boysplanet-009
+E-boysplanet-jiwoong-ep1,CHR-0607,REF-0049,Ep1(2023-02-02),첫 평가,NA,2위,NA,NA,B,R059-boysplanet-037
+E-boysplanet-jiwoong-ep5,CHR-0607,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,2위,3위,NA,NA,B,R059-boysplanet-037;R059-boysplanet-014
+E-boysplanet-jiwoong-ep8,CHR-0607,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,3위,5위,NA,NA,B,R059-boysplanet-037;R059-boysplanet-015
+E-boysplanet-jiwoong-ep11,CHR-0607,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,5위,3위,NA,NA,B,R059-boysplanet-037;R059-boysplanet-013
+E-boysplanet-jiwoong-ep12,CHR-0607,REF-0049,Ep12 결승(2023-04-20),순위 발표,3위,8위,NA,NA,B,R059-boysplanet-037;R059-boysplanet-010
+E-boysplanet-jiwoong-debut,CHR-0607,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,8위,데뷔,NA,NA,B,R059-boysplanet-037;R059-boysplanet-009
+E-boysplanet-yujin-ep1,CHR-0608,REF-0049,Ep1(2023-02-02),첫 평가,NA,3위,NA,NA,B,R059-boysplanet-039
+E-boysplanet-yujin-ep5,CHR-0608,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,3위,4위,NA,NA,B,R059-boysplanet-039;R059-boysplanet-014
+E-boysplanet-yujin-ep8,CHR-0608,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,4위,3위,NA,NA,B,R059-boysplanet-039;R059-boysplanet-015
+E-boysplanet-yujin-ep11,CHR-0608,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,3위,5위,NA,NA,B,R059-boysplanet-039;R059-boysplanet-013
+E-boysplanet-yujin-ep12,CHR-0608,REF-0049,Ep12 결승(2023-04-20),순위 발표,5위,9위,NA,NA,B,R059-boysplanet-039;R059-boysplanet-010
+E-boysplanet-yujin-debut,CHR-0608,REF-0049,2023-04-20 데뷔조 확정 · 2023-07-10 데뷔,데뷔,9위,데뷔,NA,NA,B,R059-boysplanet-039;R059-boysplanet-009
+E-boysplanet-hoetaek-ep1,CHR-0609,REF-0049,Ep1(2023-02-02),첫 평가,NA,6위,NA,NA,B,R059-boysplanet-041
+E-boysplanet-hoetaek-ep5,CHR-0609,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,6위,7위,NA,NA,B,R059-boysplanet-041;R059-boysplanet-014
+E-boysplanet-hoetaek-ep8,CHR-0609,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,7위,11위,NA,NA,B,R059-boysplanet-041;R059-boysplanet-015
+E-boysplanet-hoetaek-ep11,CHR-0609,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,11위,10위,NA,NA,B,R059-boysplanet-041;R059-boysplanet-013
+E-boysplanet-hoetaek-ep12out,CHR-0609,REF-0049,Ep12 결승(2023-04-20),탈락,10위,탈락(최종 13위),NA,NA,B,R059-boysplanet-041
+E-boysplanet-keita-ep1,CHR-0610,REF-0049,Ep1(2023-02-02),첫 평가,NA,14위,NA,NA,B,R059-boysplanet-043
+E-boysplanet-keita-ep5,CHR-0610,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,14위,8위,NA,NA,B,R059-boysplanet-043;R059-boysplanet-014
+E-boysplanet-keita-ep8,CHR-0610,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,8위,8위,NA,NA,B,R059-boysplanet-043;R059-boysplanet-015
+E-boysplanet-keita-ep11,CHR-0610,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,8위,6위,NA,NA,B,R059-boysplanet-043;R059-boysplanet-013
+E-boysplanet-keita-ep12out,CHR-0610,REF-0049,Ep12 결승(2023-04-20),탈락,6위,탈락(최종 12위),NA,NA,B,R059-boysplanet-043
+E-boysplanet-daeul-ep1,CHR-0611,REF-0049,Ep1(2023-02-02),첫 평가,NA,4위,NA,NA,B,R059-boysplanet-045
+E-boysplanet-daeul-ep5,CHR-0611,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,4위,13위,NA,NA,B,R059-boysplanet-045;R059-boysplanet-014
+E-boysplanet-daeul-ep8out,CHR-0611,REF-0049,Ep8 2차 발표(2023-03-23),탈락,46위,탈락(최종 47위),NA,NA,B,R059-boysplanet-045
+E-boysplanet-junhyeon-ep1,CHR-0612,REF-0049,Ep1(2023-02-02),첫 평가,NA,31위,NA,NA,B,R059-boysplanet-047
+E-boysplanet-junhyeon-ep5,CHR-0612,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,31위,14위,NA,NA,B,R059-boysplanet-047;R059-boysplanet-014
+E-boysplanet-junhyeon-ep8,CHR-0612,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,14위,10위,NA,NA,B,R059-boysplanet-047;R059-boysplanet-015
+E-boysplanet-junhyeon-ep11,CHR-0612,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,10위,16위,NA,NA,B,R059-boysplanet-047;R059-boysplanet-013
+E-boysplanet-junhyeon-ep12out,CHR-0612,REF-0049,Ep12 결승(2023-04-20),탈락,16위,탈락(최종 14위),NA,NA,B,R059-boysplanet-047
+E-boysplanet-kamden-ep1,CHR-0613,REF-0049,Ep1(2023-02-02),첫 평가,NA,82위,NA,NA,B,R059-boysplanet-049
+E-boysplanet-kamden-ep5,CHR-0613,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,82위,31위,NA,NA,B,R059-boysplanet-049;R059-boysplanet-014
+E-boysplanet-kamden-ep8,CHR-0613,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,31위,20위,NA,NA,B,R059-boysplanet-049;R059-boysplanet-015
+E-boysplanet-kamden-ep11,CHR-0613,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,20위,18위,NA,NA,B,R059-boysplanet-049;R059-boysplanet-013
+E-boysplanet-kamden-ep12out,CHR-0613,REF-0049,Ep12 결승(2023-04-20),탈락,18위,탈락(최종 17위),NA,NA,B,R059-boysplanet-049
+E-boysplanet-jay-ep1,CHR-0614,REF-0049,Ep1(2023-02-02),첫 평가,NA,30위,NA,NA,B,R059-boysplanet-051
+E-boysplanet-jay-ep5,CHR-0614,REF-0049,Ep5 1차 발표(2023-03-02),순위 발표,30위,9위,NA,NA,B,R059-boysplanet-051;R059-boysplanet-014
+E-boysplanet-jay-ep8,CHR-0614,REF-0049,Ep8 2차 발표(2023-03-23),순위 발표,9위,12위,NA,NA,B,R059-boysplanet-051;R059-boysplanet-015
+E-boysplanet-jay-ep11,CHR-0614,REF-0049,Ep11 3차 발표(2023-04-13),순위 발표,12위,13위,NA,NA,B,R059-boysplanet-051;R059-boysplanet-013
+E-boysplanet-jay-ep12out,CHR-0614,REF-0049,Ep12 결승(2023-04-20),탈락,13위,탈락(최종 10위),NA,NA,B,R059-boysplanet-051
+E-boysplanet-matthew-ep1star,CHR-0602,REF-0049,Ep1(2023-02-02),기타,NA,"32위(실시간, 21시 기준)","스타 레벨 테스트 3스타, 마스터 칭찬(기사)",NA,B,R059-boysplanet-020
+E-boysplanet-hanbin-center,CHR-0601,REF-0049,Ep3(2023-02-16),파트·센터 경쟁,1위,1위,K그룹 센터·전체 킬링파트 지정,NA,B,R059-boysplanet-004
+E-boysplanet-zhanghao-center,CHR-0600,REF-0049,Ep3(2023-02-16),파트·센터 경쟁,7위,7위,G그룹 센터 지정,NA,B,R059-boysplanet-004
+E-boysplanet-hoetaek-fancam1,CHR-0609,REF-0049,Ep3(2023-02-16),직캠·클립 화제,6위,6위,K그룹 직캠 조회 1위로 팀원을 먼저 고름(위키 줄거리),NA,B,R059-boysplanet-021;R059-boysplanet-005
+E-boysplanet-kamden-ep3,CHR-0613,REF-0049,"Ep3(2023-02-16 방송, 기사 2023-02-17)",논란 보도,37위,37위,그룹 배틀 Back Door G팀 장면이 논란이라고 보도됨(시비 판단 안 함),리키 등 팀원과 소통 어려움을 인터뷰,B,R059-boysplanet-018
+E-boysplanet-taerae-gbattle,CHR-0605,REF-0049,Ep4(2023-02-23),혜택·면제,NA,NA,"Back Door K팀 배틀 우승 → 엠카 특별무대. K그룹 승리로 1차 발표 10,000점 혜택",NA,B,R059-boysplanet-005
+E-boysplanet-yujin-gbattle,CHR-0608,REF-0049,Ep4(2023-02-23),혜택·면제,NA,NA,"Back Door K팀 배틀 우승 → 엠카 특별무대. K그룹 승리로 1차 발표 10,000점 혜택",NA,B,R059-boysplanet-005
+E-boysplanet-junhyeon-gbattle,CHR-0612,REF-0049,Ep4(2023-02-23),혜택·면제,NA,NA,"Back Door K팀 배틀 우승 → 엠카 특별무대. K그룹 승리로 1차 발표 10,000점 혜택",NA,B,R059-boysplanet-005
+E-boysplanet-jiwoong-gbattle,CHR-0607,REF-0049,Ep4(2023-02-23),혜택·면제,NA,NA,"Back Door K팀 배틀 우승 → 엠카 특별무대. K그룹 승리로 1차 발표 10,000점 혜택",NA,B,R059-boysplanet-005
+E-boysplanet-junhyeon-ep6,CHR-0612,REF-0049,"Ep6(2023-03-09, 기사 2023-03-10)",직캠·클립 화제,12위,12위,"깡 무대로 ""만능 연습생""이라고 소개됨(기사)",NA,B,R059-boysplanet-019
+E-boysplanet-zhanghao-ep6benefit,CHR-0600,REF-0049,Ep7(2023-03-16),혜택·면제,4위,2위(Ep8),"듀얼 포지션 Tomboy 우승 100,000점 + 팀 최고 순위자 150,000점",NA,B,R059-boysplanet-006
+E-boysplanet-gyubin-ep7benefit,CHR-0606,REF-0049,Ep7(2023-03-16),혜택·면제,6위,6위,"듀얼 포지션 보컬&댄스 우승팀 100,000점 + 팀 최고 순위자 150,000점",NA,B,R059-boysplanet-006;R059-boysplanet-056
+E-boysplanet-matthew-ep7benefit,CHR-0602,REF-0049,Ep7(2023-03-16),혜택·면제,3위,4위(Ep8),"Love Killa 우승팀 팀원 100,000점",NA,B,R059-boysplanet-006;R059-boysplanet-054
+E-boysplanet-yujin-ep7benefit,CHR-0608,REF-0049,Ep7(2023-03-16),혜택·면제,2위,3위(Ep8),"LAW 우승팀 팀원 100,000점",NA,B,R059-boysplanet-006;R059-boysplanet-055
+E-boysplanet-hanbin-ep7benefit,CHR-0601,REF-0049,Ep7(2023-03-16),혜택·면제,1위,1위,"Tomboy 우승팀 팀원 100,000점",NA,B,R059-boysplanet-006;R059-boysplanet-053
+E-boysplanet-hanbin-ep8clip,CHR-0601,REF-0049,Ep8(2023-03-23),리더 갈등,1위,1위,"공식 클립 제목이 ""리더와 서브 리더의 충돌?!""로 소개",석매튜와 클립 제목에서 대비,A,R059-boysplanet-016
+E-boysplanet-matthew-ep8clip,CHR-0602,REF-0049,Ep8(2023-03-23),리더 갈등,3위,4위,"공식 클립 제목이 ""성한빈 vs 석매튜""로 소개",성한빈과 클립 제목에서 대비,A,R059-boysplanet-016
+E-boysplanet-matthew-ep9,CHR-0602,REF-0049,Ep9(2023-03-30),파트·센터 경쟁,4위,4위,Say My Name 팀에서 파트 교체 제안을 받고 놀람. 서브보컬2에서는 존재감이 없을까 걱정한다는 취지로 인터뷰(기사),"한유진 킬링파트 추천, 유승언 메인보컬 양보와 한 장면",B,R059-boysplanet-017
+E-boysplanet-jiwoong-ep9,CHR-0607,REF-0049,Ep9(2023-03-30),파트·센터 경쟁,5위,5위,파트 교체를 제안한 팀원으로 보도,NA,B,R059-boysplanet-017
+E-boysplanet-yujin-ep9,CHR-0608,REF-0049,Ep9(2023-03-30),파트·센터 경쟁,3위,3위,Say My Name 팀원들이 킬링파트에 추천,NA,B,R059-boysplanet-017
+E-boysplanet-zhanghao-ep10,CHR-0600,REF-0049,Ep10(2023-04-06),혜택·면제,2위,2위,"Over Me 팀 우승, 팀 내 1위(852점)로 추가 혜택",NA,B,R059-boysplanet-007
+E-boysplanet-jay-ep10,CHR-0614,REF-0049,Ep10(2023-04-06),혜택·면제,12위,13위(Ep11),"Over Me 우승팀 팀원 200,000점·엠카 무대",NA,B,R059-boysplanet-007;R059-boysplanet-058
+E-boysplanet-matthew-ep11kp,CHR-0602,REF-0049,Ep11(2023-04-13),파트·센터 경쟁,9위,9위,최종 미션 Jelly Pop 임시 킬링파트(시청자 투표로 결정),NA,B,R059-boysplanet-013
+E-boysplanet-hanbin-ep11kp,CHR-0601,REF-0049,Ep11(2023-04-13),파트·센터 경쟁,1위,1위,최종 미션 Hot Summer 임시 킬링파트,NA,B,R059-boysplanet-013
+E-boysplanet-zhanghao-ep12kp,CHR-0600,REF-0049,Ep12(2023-04-20),파트·센터 경쟁,2위,1위,팀 킬링파트를 석매튜 대신 맡음,석매튜와 킬링파트 교체,B,R059-boysplanet-012
+E-boysplanet-matthew-ep12kp,CHR-0602,REF-0049,Ep12(2023-04-20),파트·센터 경쟁,9위,3위,킬링파트를 장하오에게 넘김. 최종 3위,장하오와 교체,B,R059-boysplanet-012
+E-boysplanet-zhanghao-ep12first,CHR-0600,REF-0049,Ep12(2023-04-20),순위 발표,2위(Ep11),1위,"처음으로 성한빈을 넘어 1위. ""첫 외국인 1위"" 서술(위키)",한빈과 1위 경합,B,R059-boysplanet-012;R059-boysplanet-011
+E-boysplanet-matthew-ninth,CHR-0602,REF-0049,Ep11(2023-04-13),순위 발표,4위,9위,9위 후보 이회택과 경합해 9위 확정,NA,B,R059-boysplanet-013
+E-boysplanet-hoetaek-ninth,CHR-0609,REF-0049,Ep11(2023-04-13),순위 발표,11위,10위,"9위 후보로 호명됐으나 석매튜가 9위, 본인은 10위",NA,B,R059-boysplanet-013;R059-boysplanet-041
+E-boysplanet-gunwook-ninth,CHR-0604,REF-0049,Ep8(2023-03-23),순위 발표,11위,9위,9위 후보 3명(이회택·금준현 포함) 중 9위 확정,NA,B,R059-boysplanet-015
+E-boysplanet-jay-ninth,CHR-0614,REF-0049,Ep5(2023-03-02),순위 발표,8위(Ep2),9위,9위 후보 3명(김태래·박건욱) 중 9위 확정,NA,B,R059-boysplanet-014
+E-boysplanet-yujin-finale-md,CHR-0608,REF-0049,Ep12(2023-04-20),순위 발표,5위,9위,"마지막 9번째로 호명, 기사 제목에 9위 병기",NA,B,R059-boysplanet-011;R059-boysplanet-010

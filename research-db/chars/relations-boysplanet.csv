@@ -1,0 +1,15 @@
+rel_id,work,from,to,type,public_frame,actual,start,end,change_event,grade,ev
+R-boysplanet-hanbin-matthew-prior,REF-0049,CHR-0601,CHR-0602,전 소속 동기,1화 기사가 두 사람이 과거 같은 소속사(큐브엔터테인먼트)에서 연습했다고 소개,해당 없음,2023-02-02,2023-04-20,E-boysplanet-matthew-ep1,B,R059-boysplanet-020
+R-boysplanet-hanbin-matthew-ep8,REF-0049,CHR-0601,CHR-0602,갈등,"공식 클립 제목이 ""브로맨스 가득했던 리더와 서브 리더의 충돌?!""로 소개(Ep8)",해당 없음,2023-03-23,2023-04-20,E-boysplanet-hanbin-ep8clip,A,R059-boysplanet-016
+R-boysplanet-hanbin-zhanghao-rival,REF-0049,CHR-0601,CHR-0600,라이벌,K그룹 센터 대 G그룹 센터로 시작해 결승에서 1위 후보 둘로 호명됨(Ep12 서술),해당 없음,2023-02-16,2023-04-20,E-boysplanet-zhanghao-ep12,B,R059-boysplanet-004;R059-boysplanet-012
+R-boysplanet-matthew-zhanghao-kp,REF-0049,CHR-0602,CHR-0600,라이벌,결승 팀 킬링파트를 석매튜 대신 장하오가 맡음(Ep12),해당 없음,2023-04-13,2023-04-20,E-boysplanet-matthew-ep12kp,B,R059-boysplanet-013;R059-boysplanet-012
+R-boysplanet-zhanghao-ricky-yuehua,REF-0049,CHR-0600,CHR-0603,동료,같은 소속사(위에화) 참가자,해당 없음,2023-02-02,2023-04-20,,B,R059-boysplanet-024;R059-boysplanet-030
+R-boysplanet-zhanghao-gyubin-yuehua,REF-0049,CHR-0600,CHR-0606,동료,같은 소속사(위에화) 참가자. K·G 그룹은 다름,해당 없음,2023-02-02,2023-04-20,,B,R059-boysplanet-024;R059-boysplanet-036
+R-boysplanet-gyubin-yujin-yuehua,REF-0049,CHR-0606,CHR-0608,동료,같은 소속사(위에화) K그룹 참가자. 둘 다 데뷔 9인,해당 없음,2023-02-02,2023-04-20,,B,R059-boysplanet-036;R059-boysplanet-040
+R-boysplanet-taerae-yujin-backdoor,REF-0049,CHR-0605,CHR-0608,동료,"그룹 배틀 Back Door K팀 팀원, 배틀 우승·엠카 특별무대",해당 없음,2023-02-16,2023-02-23,E-boysplanet-taerae-gbattle,B,R059-boysplanet-005;R059-boysplanet-061
+R-boysplanet-jiwoong-junhyeon-backdoor,REF-0049,CHR-0607,CHR-0612,동료,"그룹 배틀 Back Door K팀 팀원, 배틀 우승·엠카 특별무대",해당 없음,2023-02-16,2023-02-23,E-boysplanet-junhyeon-gbattle,B,R059-boysplanet-005;R059-boysplanet-057;R059-boysplanet-066
+R-boysplanet-jiwoong-hanbin-sms,REF-0049,CHR-0607,CHR-0601,동료,Say My Name 팀 팀원. 김지웅의 교체 제안과 성한빈의 요청이 같은 방향으로 이어진 장면,해당 없음,2023-03-30,2023-03-30,E-boysplanet-jiwoong-ep9,B,R059-boysplanet-017
+R-boysplanet-kamden-ricky-backdoorG,REF-0049,CHR-0613,CHR-0603,동료,"그룹 배틀 Back Door G팀. 리키가 나캠든을 리더로 추천, 나캠든이 선발됨(기사)",해당 없음,2023-02-16,2023-02-17,E-boysplanet-kamden-ep3,B,R059-boysplanet-018
+R-boysplanet-hoetaek-jay-lmr,REF-0049,CHR-0609,CHR-0614,라이벌,K vs G 그룹 배틀에서 같은 곡(Love Me Right)의 K팀 메인보컬 대 G팀 메인보컬,해당 없음,2023-02-16,2023-02-23,E-boysplanet-hoetaek-ep3,B,R059-boysplanet-063;R059-boysplanet-058
+R-boysplanet-zhanghao-jay-overme,REF-0049,CHR-0600,CHR-0614,동료,아티스트 배틀 우승팀 Over Me 팀원,해당 없음,2023-04-06,2023-04-06,E-boysplanet-zhanghao-ep10,B,R059-boysplanet-007;R059-boysplanet-058;R059-boysplanet-064
+R-boysplanet-zhanghao-keita-kill,REF-0049,CHR-0600,CHR-0610,동료,K vs G 그룹 배틀 G팀 Kill This Love 팀원(메인보컬 · 메인랩),해당 없음,2023-02-16,2023-02-23,,B,R059-boysplanet-064;R059-boysplanet-059
