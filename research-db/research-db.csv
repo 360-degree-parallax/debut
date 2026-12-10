@@ -751,6 +751,8 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-057,플레이 동기 · 오가닉 유입 적합성 (`bloom-player-motivation-conversion-draft.md` + `bloom-organic-acquisition-positioning-draft.md`),,,RES-057,,,,"예약 — Codex 탐색 초안(가설 위주), 원문 대조 전 · DB 미등록",
 조사,RES-058,"잭 잔느(JACK JEANNE) 핵심 벤치마크 — 인계 P0-1~3(캐릭터·관계망, 프롤로그~첫 공연, 리뷰 동기)도 이 번호로 이어서 (`jack-jeanne-benchmark-draft.md`)",,,RES-058,,,,"예약 — Codex 초기 조사, 원문 대조 전 · DB 미등록",
 조사,RES-059,캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`),,,RES-059,,,,예약 — 스키마 검토 중(수집 전),
+조사,RES-060,"반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과",,,RES-060,,,,수집 중,
+조사,RES-061,"게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님",,,RES-061,,,,수집 중,
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0002,"성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 7","성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).",,RES-032,,C,TYC;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0003,"리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹","리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹소설 서사 39/100, 여성향 게임 소유 36·관계 33·서사 32(/100).",,RES-032,,C,VN;CHAT;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1425722238/sortby=mostrecent/json
@@ -5562,47 +5564,46 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R058B-028,JACK JEANNE,"공연별 연습 일정(신인공연): 신인공연 연습: 5/4(노래), 5/7(댄스). 이후 여름 3회, 가을 3회, 겨울 3회, 최종은 루트별",,RES-058,글로벌,C,정성,공략 작성자 기록. 영문판 기준,https://otomekitten.com/jack-jeanne-complete-instructional-guide/
 관측값,R058B-029,JACK JEANNE,첫 선택 시점·종류: 첫 일요일(4/5)에 질문 선택지가 나옴(예: 배역이 어떻게 정해지는지 / 어떻게 훈련할지 / 묻지 않음). 이어서 월~금 레슨 선택,,RES-058,글로벌,C,정성,공략 작성자 기록(영문판). 선택지 문구 전체는 옮기지 않음. 공식 자료로 확인 못 함,https://otomekitten.com/2023/06/03/jack-jeanne-suzu-orimaki-walkthrough
 관측값,R058B-030,JACK JEANNE,선택지와 친밀도: 공통 루트 선택지 중 특정 인물의 친밀도 장면으로 이어지는 선택이 따로 표시됨(공략에서 하트로 표시),,RES-058,글로벌,C,정성,공략 작성자 기록,https://otomekitten.com/2023/06/03/jack-jeanne-suzu-orimaki-walkthrough
-관측값,R058B-031,JACK JEANNE,틀린 답 처벌(커뮤니티 일화): 공략 사이트 설명상 선택 자체보다 능력치·친밀도 이벤트 조건이 중요,,RES-058,글로벌,C,정성,일화. 선택지 중 어느 것이 결정적인지는 확인 못함,https://ladiesgamers.com/jack-jeanne-review/
-관측값,R058B-032,JACK JEANNE,"평일 레슨: 평일에 6가지 레슨 중 하나를 골라 경험치를 얻고, 일정 값이 차면 해당 능력치가 오름. 6능력 = 정신·독해·가창·무용·매력·표현 가지",,RES-058,JP,B,수치,,https://dengekionline.com/articles/71667/
-관측값,R058B-033,JACK JEANNE,체력(실패 조건): 레슨 1회마다 체력 10 감소. 0에서 레슨하면 실패 가능 → 「쉬기」로 회복. 휴일에 쉬면 회복량이 평일보다 큼,,RES-058,JP,B,수치,체력 10은 매체 기술,https://dengekionline.com/articles/71667/
-관측값,R058B-034,JACK JEANNE,"체력 최대값: 최대 체력 100, 평일 훈련마다 10 소모. 0이면 실패 가능성 높음",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
-관측값,R058B-035,JACK JEANNE,레슨 자동 반복: R 버튼으로 다음 휴일까지 같은 레슨을 자동 반복해 플레이 시간을 줄임,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-036,JACK JEANNE,주간 계획 자동화: 월요일에 한 주 계획을 자동 실행. 체력 때문에 1주 반~2주에 한 번 휴식 필요,,RES-058,글로벌,B,정성,리뷰어 개인 평가 포함,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
-관측값,R058B-037,JACK JEANNE,공연 평가와 능력치: 능력치를 일정 이상 올리면 공연에서 학년 내 개인상(금·은·동)을 받을 수 있음. 개인상이 최종공연 주연의 전제로 소개됨,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-038,JACK JEANNE,난이도(매체 기술): 공략 기자는 공략 대상 중심으로 균형 있게 키워도 금상 수준까지 여유 있게 올랐다고 서술. 난이도는 높지 않다는 평가,,RES-058,JP,B,정성,매체 기자 개인 경험,https://dengekionline.com/articles/71667/
-관측값,R058B-039,JACK JEANNE,"예상 순위 알림: 교사가 정해진 날(4/28, 6/30, 9/22, 11/23)에 현재 능력치 기준 개인상 예상 순위를 알려 줌. 겨울 공연 전 금상 예상이 없으면 이전 세이브로 돌아가라고 권하는 공략",,RES-058,글로벌,C,정성,공략 작성자 권고(영문판). 공식 자료 아님,https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-040,JACK JEANNE,육성 반복 피로(리뷰어): 능력치·친밀도·체력을 맞추는 일이 「잡무」처럼 느껴졌다고 평가. 선택 후 로그가 지워져 대사 되돌려 보기 불편,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
-관측값,R058B-041,JACK JEANNE,"주말 교류 구조: 학교 평일은 레슨, 주말은 외출해 인물을 만나는 지도 화면에서 지금 만날 수 있는 인물·이벤트를 확인",,RES-058,글로벌,B,정성,영문판 리뷰,https://www.rpgfan.com/review/jack-jeanne/
-관측값,R058B-042,JACK JEANNE,"이벤트 표시 조건: 공략 대상의 친밀도, 필요 능력치, 발생 시기를 모두 만족하면 인물 옆에 「!」 이벤트 표시. 필요 수치는 메뉴 캐릭터 화면에서 확인",,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-043,JACK JEANNE,휴일 외출 범위: 휴일에는 Quartz 외에 다른 반 인물도 만날 수 있음. 이야기가 진행되면 휴일에도 능력치 올리기·리듬 연습이 가능,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-044,JACK JEANNE,「!」 표시 의미(리뷰어): 인물 옆 느낌표 = 본 루트 시작 전 친밀도 이벤트. CG가 붙음,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://ladiesgamers.com/jack-jeanne-review/
-관측값,R058B-045,JACK JEANNE,"인물별 능력치 대응: 달리기=정신(Suzu), 공부=독해(Soshiro), 보이스=가창(Mitsuki), 무용(Fumi), 매력(Kai), 연기=표현(Neji). 튜토리얼과 색으로 안내된다고 설명",,RES-058,글로벌,B,정성,영문판 표기 기준. 매체 공략,https://www.siliconera.com/how-to-get-good-jack-jeanne-character-route-endings/
-관측값,R058B-046,JACK JEANNE,신인공연 이후 해금: 첫 공연(신인공연) 뒤에 주말 활동 「Mona Star School」이 열려 능력치를 더 올릴 수 있음. 선택 사항,,RES-058,글로벌,C,정성,공략 작성자·YAT 일치. 영문판 기준,https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-047,JACK JEANNE,"공연 파트 조작: 공연은 대부분 인물들의 연기를 보는 구간이고, 노래·댄스 두 종류의 리듬 게임으로 공연을 돕는 구조. 난이도 선택 가능. 반 순위(클래스상)와 개인상에 모두 영향",,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-048,JACK JEANNE,리듬 도움 요소: 특수 노트를 놓치지 않으면 친밀도 높은 인물의 스킬 지원을 받음,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
-관측값,R058B-049,JACK JEANNE,리듬 난이도·평가: 난이도 3단계. 어느 난이도든 등급이 중요. 연기 순위(평가)와 겨울 공연 최고 등급이 연애 엔딩 조건 중 하나라고 서술,,RES-058,글로벌,B,정성,리뷰어 설명(영문판). 공식 자료로는 확인 못 함,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
-관측값,R058B-050,JACK JEANNE,공연 구조와 리듬 부분: 공연 때마다 리듬 게임(노래·댄스)이 필수. 긴 이야기 장면 사이를 끊는 역할. 난이도 조절 가능. 높은 점수가 있어야 가장 좋은 장면을 봄,,RES-058,글로벌,B,정성,리뷰어 개인 평가 포함,https://www.rpgfan.com/review/jack-jeanne/
-관측값,R058B-051,JACK JEANNE,리듬 연습: 첫 플레이에서는 연습 장면이 필수. 이후 건너뛸 수 있음. 클리어 후 갤러리에서 연습·다른 난이도 가능,,RES-058,글로벌,C,정성,공략 작성자 기록(영문판),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-052,JACK JEANNE,"작품 안의 공연 5회 구성: 신인공연, 여름, 가을, 겨울, 졸업(최종) 공연. 공연마다 앞서 주별 컷신이 쌓임 회",,RES-058,글로벌,B,수치,,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
-관측값,R058B-053,JACK JEANNE,"신인공연 이후 전개: 신인공연 후 주인공이 주목받고, 다른 반이 전과를 제안. 반장은 다음 공연 개인상을 못 받으면 전과시키겠다고 선언",,RES-058,JP,B,정성,줄거리 요약,https://www.famitsu.com/news/202103/25216554.html
-관측값,R058B-054,JACK JEANNE,결과가 엔딩에 미치는 영향: 엔딩은 해당 인물 능력치(30)·해당 시기 공연 순위·친밀도 선택 조합. 최상 엔딩은 레벨 30 + 높은 공연 평가가 필요하다고 설명,,RES-058,글로벌,B,정성,영문판 매체 공략. 정확한 컷라인은 공식 자료 없음,https://www.siliconera.com/how-to-get-good-jack-jeanne-character-route-endings/
-관측값,R058B-055,JACK JEANNE,공통 루트 → 개인 루트 전환: 공통 루트가 약 80%. 개인 루트는 겨울 공연 직후 12/25부터. 그 전에 능력치 20~30 필요,,RES-058,글로벌,C,정성,공략 작성자 기록(영문판),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-056,JACK JEANNE,"회상·갤러리: 한 번 본 공연은 갤러리에서 리듬 부분을 다시 하고, CG·공연 영상·대본·히스토리를 다시 볼 수 있음. 스토리 맵 없음. 읽은 문장은 자동 스킵 가능",,RES-058,글로벌,B,정성,영문판 리뷰,https://www.rpgfan.com/review/jack-jeanne/
-관측값,R058B-057,JACK JEANNE,갤러리 공연 영상: 갤러리에서 공연 영상을 보면 한 번 클리어 후 다시 리듬을 하지 않아도 됨,,RES-058,글로벌,B,정성,영문판 리뷰,https://www.siliconera.com/REVIEW-JACK-JEANNE-IS-MY-NEW-FAVORITE-SWITCH-OTOME-GAME/
-관측값,R058B-058,JACK JEANNE,2회차 스킵: 첫 플레이 후 읽은 부분만 건너뛰는 기능이 열려 다른 인물 루트를 도는 데 유용하다고 서술. 비선택 엔딩 2종(선/악)도 있음,,RES-058,글로벌,C,정성,영문판 리뷰(개인 블로그),https://lilithia.net/jack-jeanne-otome
-관측값,R058B-059,JACK JEANNE,루트 수: 루트는 7개(공략 대상 6 + 주인공 단독). 정해진 순서 없음 개,,RES-058,글로벌,C,수치,공략 작성자 기록. 엔딩 총수 20종 이상이라는 초안 기록은 원문 대조 못함(NA),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-060,JACK JEANNE,2회차 이월 요소: 클리어 후 리듬 섹션이 갤러리에 열림. 2회차 이후 「Jack Jeanne」 난이도가 갤러리에서만 해금,,RES-058,글로벌,C,정성,공략 작성자 기록. 레벨·친밀도 이월은 확인 못함(NA),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
-관측값,R058B-061,JACK JEANNE,"초반 속도(리뷰어): 처음엔 약간 느리고, 첫 공연 이후 이야기가 굴러가기 시작했다고 평가. 공통 루트가 80~90%로 길어 한 번에 오래 하기 힘들었다고 서술",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://ladiesgamers.com/jack-jeanne-review/
-관측값,R058B-062,JACK JEANNE,"일상 반복 vs 공연: 일상 반복은 지루한 때가 있었지만, 공연 날이 가까워지면 다시 몰입. 공연 직전 세이브를 불러 공연을 다시 봄",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
-관측값,R058B-063,JACK JEANNE,공통 루트 길이와 속도: 공통 루트가 학년의 약 80%. 연애 중심이면 매우 느림. 한 인물과의 관계가 늦여름에 이미 최대치가 되어 몇 달 정체됐다고 서술,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
-관측값,R058B-064,JACK JEANNE,초반 페이스: 일상 훈련이 반복되어도 정기 스토리 구간이 자주 있어 페이스가 좋다고 평가. 공연이 가까워지면 극의 인물에 몰입,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.siliconera.com/REVIEW-JACK-JEANNE-IS-MY-NEW-FAVORITE-SWITCH-OTOME-GAME/
-관측값,R058B-065,JACK JEANNE,진입 장벽(리듬): 리듬 게임에 익숙해지는 데 시간이 걸렸으나 익숙해진 뒤에는 좋은 추가 요소로 평가. 스토리 장면이 길어 리듬이 완급 역할,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.rpgfan.com/review/jack-jeanne/
-관측값,R058B-066,JACK JEANNE,"리듬 중 주의 분산(매체 기자): 댄스는 3D 모델, 노래는 영상에 시선이 가서 실패할 뻔했다고 서술",,RES-058,JP,B,정성,매체 기자 개인 경험,https://dengekionline.com/articles/71667/
-관측값,R058B-067,JACK JEANNE,반복·환경 불만: 로딩이 길고 저장·친밀도·옵션 확인마다 검은 화면 대기. 안 맞는 독자에게는 로맨스가 거의 없는 점이 아쉬움,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
-관측값,R058B-068,JACK JEANNE,플레이 시간(HLTB 인용 표시): Rushed 25 / Main 35 / Completionist 40 시간,,RES-058,글로벌,C,수치,공식 수치 아님. 사이트가 How Long to Beat 값이라고 표시. HLTB 원본 페이지는 JS 필요로 열지 못함. 전체 게임 기준이며 첫 공연까지 시간은 모름,https://nextquest.dev/games/jack-jeanne
-관측값,R058B-069,JACK JEANNE,첫 공연(신인공연)까지 소요 시간: 공식·리뷰어·집계 어디에서도 확인 못 함,,RES-058,글로벌,U,수치,"모름. 게임 속 기간(4/5~5/31, 약 8주)과 실제 세션 시간은 다름",https://nextquest.dev/games/jack-jeanne
-관측값,R058B-070,JACK JEANNE,판매량(회사 발표 재인용): 2024-02-12 기준 전 세계 10만 본 이상(플랫폼별 분해 없음) 본,,RES-058,글로벌,C,수치,위키가 퍼블리셔 트윗을 인용. 모바일 무료 이용자와 구매자의 비율은 모름,https://en.wikipedia.org/wiki/Jack_Jeanne
-관측값,R058B-071,JACK JEANNE,공식 사이트 system·manual 페이지: 2026-12-10 접속 시 302로 브로콜리 「웹사이트 공개 재개 안내」(2026-12-01자) 페이지로 이동. 재개 사이트 목록에 jackjeanne.com 없음. 공식 시스템·매뉴얼 원문은 읽지 못함,,RES-058,JP,U,정성,초안의 시스템·매뉴얼 항목(D)은 이번에도 원문 대조 못함. 사이트 복구 후 재확인 필요,https://jackjeanne.com/system/
+관측값,R058B-031,JACK JEANNE,"평일 레슨: 평일에 6가지 레슨 중 하나를 골라 경험치를 얻고, 일정 값이 차면 해당 능력치가 오름. 6능력 = 정신·독해·가창·무용·매력·표현 가지",,RES-058,JP,B,수치,,https://dengekionline.com/articles/71667/
+관측값,R058B-032,JACK JEANNE,체력(실패 조건): 레슨 1회마다 체력 10 감소. 0에서 레슨하면 실패 가능 → 「쉬기」로 회복. 휴일에 쉬면 회복량이 평일보다 큼,,RES-058,JP,B,수치,체력 10은 매체 기술,https://dengekionline.com/articles/71667/
+관측값,R058B-033,JACK JEANNE,"체력 최대값: 최대 체력 100, 평일 훈련마다 10 소모. 0이면 실패 가능성 높음",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
+관측값,R058B-034,JACK JEANNE,레슨 자동 반복: R 버튼으로 다음 휴일까지 같은 레슨을 자동 반복해 플레이 시간을 줄임,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-035,JACK JEANNE,주간 계획 자동화: 월요일에 한 주 계획을 자동 실행. 체력 때문에 1주 반~2주에 한 번 휴식 필요,,RES-058,글로벌,B,정성,리뷰어 개인 평가 포함,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
+관측값,R058B-036,JACK JEANNE,공연 평가와 능력치: 능력치를 일정 이상 올리면 공연에서 학년 내 개인상(금·은·동)을 받을 수 있음. 개인상을 받을 만큼 활약하지 못하면 최종공연 주연은 어렵다고 서술,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-037,JACK JEANNE,난이도(매체 기술): 공략 기자는 공략 대상 중심으로 균형 있게 키워도 금상 수준까지 여유 있게 올랐다고 서술. 난이도는 높지 않다는 평가,,RES-058,JP,B,정성,매체 기자 개인 경험,https://dengekionline.com/articles/71667/
+관측값,R058B-038,JACK JEANNE,"예상 순위 알림: 교사가 정해진 날(4/28, 6/30, 9/22, 11/23)에 현재 능력치 기준 개인상 예상 순위를 알려 줌. 겨울 공연 전 금상 예상이 없으면 이전 세이브로 돌아가라고 권하는 공략",,RES-058,글로벌,C,정성,공략 작성자 권고(영문판). 공식 자료 아님,https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-039,JACK JEANNE,육성 반복 피로(리뷰어): 능력치·친밀도·체력을 맞추는 일이 「잡무」처럼 느껴졌다고 평가. 선택 후 로그가 지워져 대사 되돌려 보기 불편,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
+관측값,R058B-040,JACK JEANNE,"주말 교류 구조: 학교 평일은 레슨, 주말은 외출해 인물을 만나는 지도 화면에서 지금 만날 수 있는 인물·이벤트를 확인",,RES-058,글로벌,B,정성,영문판 리뷰,https://www.rpgfan.com/review/jack-jeanne/
+관측값,R058B-041,JACK JEANNE,"이벤트 표시 조건: 공략 대상의 친밀도, 필요 능력치, 발생 시기를 모두 만족하면 인물 옆에 「!」 이벤트 표시. 필요 수치는 메뉴 캐릭터 화면에서 확인",,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-042,JACK JEANNE,휴일 외출 범위: 휴일에는 Quartz 외에 다른 반 인물도 만날 수 있음. 이야기가 진행되면 휴일에도 능력치 올리기·리듬 연습이 가능,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-043,JACK JEANNE,「!」 표시 의미(리뷰어): 인물 옆 느낌표 = 본 루트 시작 전 친밀도 이벤트. CG가 붙음,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://ladiesgamers.com/jack-jeanne-review/
+관측값,R058B-044,JACK JEANNE,"인물별 능력치 대응: 달리기=정신(Suzu), 공부=독해(Soshiro), 보이스=가창(Mitsuki), 무용(Fumi), 매력(Kai), 연기=표현(Neji). 튜토리얼과 색으로 안내된다고 설명",,RES-058,글로벌,B,정성,영문판 표기 기준. 매체 공략,https://www.siliconera.com/how-to-get-good-jack-jeanne-character-route-endings/
+관측값,R058B-045,JACK JEANNE,신인공연 이후 해금: 첫 공연(신인공연) 뒤에 주말 활동 「Mona Star School」이 열려 능력치를 더 올릴 수 있음. 선택 사항,,RES-058,글로벌,C,정성,공략 작성자·YAT 일치. 영문판 기준,https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-046,JACK JEANNE,"공연 파트 조작: 공연은 대부분 인물들의 연기를 보는 구간이고, 노래·댄스 두 종류의 리듬 게임으로 공연을 돕는 구조. 난이도 선택 가능. 반 순위(클래스상)와 개인상에 모두 영향",,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-047,JACK JEANNE,리듬 도움 요소: 특수 노트를 놓치지 않으면 친밀도 높은 인물의 스킬 지원을 받음,,RES-058,JP,B,정성,,https://dengekionline.com/articles/71667/
+관측값,R058B-048,JACK JEANNE,"리듬 난이도·평가: 메인 스토리 리듬은 난이도 3단계(해금되는 4번째 난이도도 있음). 공연은 등급으로 평가되고, 연애 엔딩 조건 중 하나가 겨울 공연 최고 등급이라고 서술",,RES-058,글로벌,B,정성,리뷰어 설명(영문판). 공식 자료로는 확인 못 함,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
+관측값,R058B-049,JACK JEANNE,공연 구조와 리듬 부분: 공연 때마다 리듬 게임(노래·댄스)이 필수. 긴 이야기 장면 사이를 끊는 역할. 난이도 조절 가능. 높은 점수가 있어야 가장 좋은 장면을 봄,,RES-058,글로벌,B,정성,리뷰어 개인 평가 포함,https://www.rpgfan.com/review/jack-jeanne/
+관측값,R058B-050,JACK JEANNE,리듬 연습: 첫 플레이에서는 연습 장면이 필수. 이후 건너뛸 수 있음. 클리어 후 갤러리에서 연습·다른 난이도 가능,,RES-058,글로벌,C,정성,공략 작성자 기록(영문판),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-051,JACK JEANNE,"작품 안의 공연 5회 구성: 신인공연, 여름, 가을, 겨울, 졸업(최종) 공연. 공연마다 앞서 주별 컷신이 쌓임 회",,RES-058,글로벌,B,수치,,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
+관측값,R058B-052,JACK JEANNE,"신인공연 이후 전개: 신인공연 후 주인공이 주목받고, 다른 반이 전과를 제안. 반장은 다음 공연 개인상을 못 받으면 전과시키겠다고 선언",,RES-058,JP,B,정성,줄거리 요약,https://www.famitsu.com/news/202103/25216554.html
+관측값,R058B-053,JACK JEANNE,결과가 엔딩에 미치는 영향: 엔딩은 해당 인물 능력치(30)·해당 시기 공연 순위·친밀도 선택 조합. 최상 엔딩은 레벨 30 + 높은 공연 평가가 필요하다고 설명,,RES-058,글로벌,B,정성,영문판 매체 공략. 정확한 컷라인은 공식 자료 없음,https://www.siliconera.com/how-to-get-good-jack-jeanne-character-route-endings/
+관측값,R058B-054,JACK JEANNE,공통 루트 → 개인 루트 전환: 공통 루트가 약 80%. 개인 루트는 겨울 공연 직후 12/25부터. 그 전에 능력치 20~30 필요,,RES-058,글로벌,C,정성,공략 작성자 기록(영문판),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-055,JACK JEANNE,"회상·갤러리: 한 번 본 공연은 갤러리에서 리듬 부분을 다시 하고, CG·공연 영상·대본·히스토리를 다시 볼 수 있음. 스토리 맵 없음. 읽은 문장은 자동 스킵 가능",,RES-058,글로벌,B,정성,영문판 리뷰,https://www.rpgfan.com/review/jack-jeanne/
+관측값,R058B-056,JACK JEANNE,갤러리 공연 영상: 갤러리에서 공연 영상을 보면 한 번 클리어 후 다시 리듬을 하지 않아도 됨,,RES-058,글로벌,B,정성,영문판 리뷰,https://www.siliconera.com/REVIEW-JACK-JEANNE-IS-MY-NEW-FAVORITE-SWITCH-OTOME-GAME/
+관측값,R058B-057,JACK JEANNE,2회차 스킵: 첫 플레이 후 읽은 부분만 건너뛰는 기능이 열려 다른 인물 루트를 도는 데 유용하다고 서술. 연애 상대를 고르지 않으면 주인공 단독 엔딩(좋음·나쁨 2종)이 있다고 서술,,RES-058,글로벌,C,정성,영문판 리뷰(개인 블로그),https://lilithia.net/jack-jeanne-otome
+관측값,R058B-058,JACK JEANNE,루트 수: 루트는 7개(공략 대상 6 + 주인공 단독). 정해진 순서 없음 개,,RES-058,글로벌,C,수치,공략 작성자 기록. 엔딩 총수 20종 이상이라는 초안 기록은 원문 대조 못함(NA),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-059,JACK JEANNE,2회차 이월 요소: 클리어 후 리듬 섹션이 갤러리에 열림. 2회차 이후 「Jack Jeanne」 난이도가 갤러리에서만 해금,,RES-058,글로벌,C,정성,공략 작성자 기록. 레벨·친밀도 이월은 확인 못함(NA),https://otomekitten.com/jack-jeanne-complete-instructional-guide/
+관측값,R058B-060,JACK JEANNE,"초반 속도(리뷰어): 처음엔 약간 느리고, 첫 공연 이후 이야기가 굴러가기 시작했다고 평가. 공통 루트가 80~90%로 길어 한 번에 오래 하기 힘들었다고 서술",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://ladiesgamers.com/jack-jeanne-review/
+관측값,R058B-061,JACK JEANNE,"일상 반복 vs 공연: 일상 반복은 지루한 때가 있었지만, 공연 날이 가까워지면 다시 몰입. 공연 직전 세이브를 불러 공연을 다시 봄",,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
+관측값,R058B-062,JACK JEANNE,공통 루트 길이와 속도: 공통 루트가 학년의 약 80%. 연애 중심이면 매우 느림. 한 인물과의 관계가 늦여름에 이미 최대치가 되어 몇 달 정체됐다고 서술,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.nintendoworldreport.com/review/64383/jack-jeanne-switch-review
+관측값,R058B-063,JACK JEANNE,초반 페이스: 일상 훈련이 반복되어도 정기 스토리 구간이 자주 있어 페이스가 좋다고 평가. 공연이 가까워지면 극의 인물에 몰입,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.siliconera.com/REVIEW-JACK-JEANNE-IS-MY-NEW-FAVORITE-SWITCH-OTOME-GAME/
+관측값,R058B-064,JACK JEANNE,진입 장벽(리듬): 리듬 게임에 익숙해지는 데 시간이 걸렸으나 익숙해진 뒤에는 좋은 추가 요소로 평가. 스토리 장면이 길어 리듬이 완급 역할,,RES-058,글로벌,B,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://www.rpgfan.com/review/jack-jeanne/
+관측값,R058B-065,JACK JEANNE,"리듬 중 주의 분산(매체 기자): 댄스는 3D 모델, 노래는 영상에 시선이 가서 실패할 뻔했다고 서술",,RES-058,JP,B,정성,매체 기자 개인 경험,https://dengekionline.com/articles/71667/
+관측값,R058B-066,JACK JEANNE,반복·환경 불만: 로딩이 길고 저장·친밀도·옵션 확인마다 검은 화면 대기. 안 맞는 독자에게는 로맨스가 거의 없는 점이 아쉬움,,RES-058,글로벌,C,정성,리뷰어 개인 평가·자기선택 표본. 플레이 환경(Switch 영문판 등)이 다를 수 있음,https://yattatachi.com/jack-jeanne-otome-visual-novel-review
+관측값,R058B-067,JACK JEANNE,플레이 시간(HLTB 인용 표시): Rushed 25 / Main 35 / Completionist 40 시간,,RES-058,글로벌,C,수치,공식 수치 아님. 사이트가 How Long to Beat 값이라고 표시. HLTB 원본 페이지는 JS 필요로 열지 못함. 전체 게임 기준이며 첫 공연까지 시간은 모름,https://nextquest.dev/games/jack-jeanne
+관측값,R058B-068,JACK JEANNE,첫 공연(신인공연)까지 소요 시간: ,,RES-058,글로벌,U,수치,"모름: 공식·리뷰어·집계 어디에도 없음. 게임 속 기간(4/5~5/31, 약 8주)과 실제 세션 시간은 다름",https://nextquest.dev/games/jack-jeanne
+관측값,R058B-069,JACK JEANNE,판매량(회사 발표 재인용): 2024-02-12 기준 전 세계 10만 본 이상(플랫폼별 분해 없음) 본,,RES-058,글로벌,C,수치,위키가 퍼블리셔 트윗을 인용. 모바일 무료 이용자와 구매자의 비율은 모름,https://en.wikipedia.org/wiki/Jack_Jeanne
+관측값,R058B-070,JACK JEANNE,공식 사이트 system·manual 페이지: 2026-12-10 접속 시 302로 브로콜리 「웹사이트 공개 재개 안내」(2026-12-01자) 페이지로 이동. 재개 사이트 목록에 jackjeanne.com 없음. 공식 시스템·매뉴얼 원문은 읽지 못함,,RES-058,JP,U,정성,초안의 시스템·매뉴얼 항목(D)은 이번에도 원문 대조 못함. 사이트 복구 후 재확인 필요,https://jackjeanne.com/system/
 관측값,R058C-001,ジャックジャンヌ(Jack Jeanne),app_store_avg_rating: 4.82759 점(5점 만점),,RES-058,JP,A,수치,공개 조회 값. 평가 수 전체 기준이며 리뷰 본문 수와 다름. 무료 앱(앱 내 구매로 전체 해금),https://itunes.apple.com/lookup?id=1658271223&country=jp
 관측값,R058C-002,ジャックジャンヌ(Jack Jeanne),app_store_rating_count: 377 개,,RES-058,JP,A,수치,별점만 남긴 평가 포함. 조회 시점 값. 일본 스토어만. 최신 버전 1.0.4(2025-01-21)도 같은 377·4.82759로 표시,https://itunes.apple.com/lookup?id=1658271223&country=jp
 관측값,R058C-003,ジャックジャンヌ(Jack Jeanne),google_play_rating: 4.8 점(5점 만점),,RES-058,JP,A,수치,페이지 표시값만 기록. 리뷰 본문은 수집 안 함. 표시 평점은 반올림값,https://play.google.com/store/apps/details?id=jp.co.broccoli.jackjeanne&hl=ja
