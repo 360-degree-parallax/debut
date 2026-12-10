@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
-**다음 새 번호: RES-059**
+**다음 새 번호: RES-060**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -53,6 +53,7 @@
 | RES-056 | 서바이벌 방송 서사 · 편집 · 합숙 콘텐츠 (`bloom-survival-narrative-editing-draft.md`) | 예약 — Codex 탐색 초안, 원문 대조 전 · DB 미등록 | Codex → Claude 검수 | RES-046 · 052 · 007 |
 | RES-057 | 플레이 동기 · 오가닉 유입 적합성 (`bloom-player-motivation-conversion-draft.md` + `bloom-organic-acquisition-positioning-draft.md`) | 예약 — Codex 탐색 초안(가설 위주), 원문 대조 전 · DB 미등록 | Codex → Claude 검수 | RES-007 · 022 · 032 · 026 |
 | RES-058 | 잭 잔느(JACK JEANNE) 핵심 벤치마크 — 인계 P0-1~3(캐릭터·관계망, 프롤로그~첫 공연, 리뷰 동기)도 이 번호로 이어서 (`jack-jeanne-benchmark-draft.md`) | 예약 — Codex 초기 조사, 원문 대조 전 · DB 미등록 | Claude(수집 Sonnet) | 2026-12-11 관계 중심 방향 · RES-032 |
+| RES-059 | 캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`) | 예약 — 스키마 검토 중(수집 전) | Claude(수집 Sonnet) | DEC-032 · 인계 P0-4 · RES-052 · 053 · 058 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
