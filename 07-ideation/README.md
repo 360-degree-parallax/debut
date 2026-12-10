@@ -14,6 +14,7 @@ RES 조사 ─▶ FND 근거 카드 ─▶ OPP 기회 ─▶ IDEA(PROD·GTM·SCN
 | 접두 | 뜻 | 형식 | 예 | 파일 | 새로/기존 |
 |---|---|---|---|---|---|
 | RES | 시장조사 | RES-001 | RES-032 | 01-market-research/ | 기존 |
+| **CST** | 설계 제약: 조사에서 나온 지켜야 할 조건(H 필수 · S 강한 신호) | CST-H01 | CST-H01 | constraints.md | **새로** |
 | **FND** | 근거 카드: RES에서 뽑은 사실 1개 | FND-0001 | FND-0001 | data/findings.csv | **새로** |
 | **OPP** | 기회·문제 정의("어떻게 하면 ~할까") | OPP-001 | OPP-001 | data/opportunities.csv | **새로** |
 | PROD | 제품 아이디어(VN·타이쿤·채팅·상품) | PROD-001 | PROD-006 | data/ideas.csv | 기존 번호 이어 씀 |
@@ -88,7 +89,7 @@ RES 조사 ─▶ FND 근거 카드 ─▶ OPP 기회 ─▶ IDEA(PROD·GTM·SCN
 1. **FND 뽑기**: 원문 대조가 끝난 RES부터 근거 카드로 옮긴다(대조 전 RES는 `verified=대조 전`).
 2. **OPP 만들기**: 골격 6칸 × 퍼널 단계별로 기회를 묶는다.
 3. **IDEA 내기**: 칸마다 여러 안. 기존 PROD·GTM·SCN 옮겨 오기.
-4. **CON 묶기**: 2~3개 콘셉트 안으로 조합해 비교.
+4. **CON 묶기**: 2~3개 콘셉트 안으로 조합해 비교. 먼저 [설계 제약](constraints.md)으로 거른다(필수 CST-H를 어기면 콘셉트 아님).
 5. **고르기**: 사용자 선택 → DEC. 고른 안의 검증은 EXP로.
 
 ## 6. 예시 (형식 확인용, 실제 데이터 아님 — FND만 실제 조사에서 뽑음)
