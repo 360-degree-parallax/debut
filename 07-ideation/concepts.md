@@ -1,6 +1,6 @@
 # 콘셉트 안 3개 (CON-01~03) — 비교용 초안
 
-작성: Claude, 2026-12-10. 상태: **안(사용자 선택 전)**. 근거 사슬: [설계 제약](constraints.md) → [기회 OPP](data/opportunities.csv) → [아이디어 IDEA](data/ideas.csv) → 여기. 표 데이터는 [concepts.csv](data/concepts.csv).
+작성: Claude, 2026-12-10. 상태: **비교 끝 — 사용자가 CON-01·02를 합친 [CON-04](con-04.md)를 고름(CON-03은 사건으로 흡수)**. 근거 사슬: [설계 제약](constraints.md) → [기회 OPP](data/opportunities.csv) → [아이디어 IDEA](data/ideas.csv) → 여기. 표 데이터는 [concepts.csv](data/concepts.csv).
 세 안 모두 확정 골격 6칸(VIS·MKT·IDOL·VN·TYC·CHAT)을 채우고 필수 제약 CST-H01~H06을 지킨다. 다른 점은 **"플레이어가 누구이고, 무엇을 키우며, 무엇에 돈을 내나"**.
 라벨: [사실] 근거 카드 · [해석] Claude 판단.
 
