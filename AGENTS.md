@@ -1,5 +1,20 @@
 # DEBUT 협업 규칙
 
+## 시장조사 DB 먼저 보기 — 사용자 확정 (2026-12-10)
+- 시장·경쟁작·가격·법·채널 같은 사실이 필요하면 **새로 조사하거나 문서를 통째로 읽기 전에 시장조사 DB부터 찾는다.** 이미 있는 숫자를 다시 모으지 않는다.
+  ```bash
+  python3 research-db/find.py BL 일본                  # 낱말
+  python3 research-db/find.py --market JP --grade A,B 매출
+  python3 research-db/find.py --kind 정성 프롤로그       # 정성 관찰
+  python3 research-db/find.py --res RES-030            # 조사 하나(요약 · 관측값 · FND)
+  python3 research-db/find.py --fnd 가격                # 발견 카드
+  python3 research-db/find.py --gap                    # 빈칸(모름·관측값 없는 조사)
+  ```
+- 웹페이지: `research-db/index.html`(같은 폴더의 `research-db.json`을 읽음). 요약·빈칸·검사 결과: [research-db/STATUS.md](research-db/STATUS.md).
+- 인용할 때는 RES 번호와 등급을 같이 적는다. 등급이 낮거나(C·D·U) 원문 대조 전인 줄은 결론의 단독 근거로 쓰지 않는다.
+- DB는 생성 파일이다. `research-db.json`·`research-db.csv`·`STATUS.md`를 직접 고치지 않는다. 원본(`01-market-research/data/*.csv`, `00-overview/data/res-importance.csv`, `05-validation/res-ledger.md`, `07-ideation/data/findings.csv`)을 고친 뒤 `python3 research-db/build.py`를 돌리고 함께 커밋한다(오류가 있으면 1로 끝남).
+- 새 조사는 공통 CSV 헤더로 `01-market-research/data/`에 넣는다. 숫자뿐 아니라 정성 관찰도 한 줄씩(`value`에 짧은 문장, `kind`=정성) 넣는다.
+
 ## RES 번호 관리 — 사용자 확정 (2026-12-10)
 - 신규 RES 번호 발급·예약·중복 조정은 Claude 전담. 다른 AI(ChatGPT, Codex 등)는 번호를 자체 발급하거나 다음 번호를 추정하지 않는다.
 - 새 조사 주제는 번호 없는 제목/slug, 목적, 범위, 우선순위, 기존 RES 연동을 제안하여 Claude에 인계한다. 필요하면 번호 없는 작업 초안으로 저장한다.

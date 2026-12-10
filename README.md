@@ -6,6 +6,9 @@
 
 여성향 2.5D 세미리얼 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
 
+## 시장조사 DB
+조사 문서의 숫자와 정성 관찰을 한곳에 모은 DB입니다. 모든 줄에 근거 등급과 출처가 붙어 있습니다. 찾기는 `python3 research-db/find.py 낱말`, 웹페이지는 `research-db/index.html`, 상태는 [research-db/STATUS.md](research-db/STATUS.md)에서 봅니다. 원본 CSV를 고친 뒤 `python3 research-db/build.py`로 다시 만듭니다.
+
 ## 읽는 순서
 1. [프로젝트 정의](00-overview/project-vision.md) / [통합 3C](00-overview/3c-summary.md) / [기획 리뷰 2026-12-10](00-overview/review-2026-12-10.md)
 2. [시장 조사](01-market-research/market-landscape.md) / [아이돌 웹소설](01-market-research/idol-webnovels.md) / [출처](01-market-research/sources.md)
