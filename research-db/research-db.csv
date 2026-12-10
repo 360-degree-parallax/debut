@@ -753,6 +753,7 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-059,캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`),,,RES-059,,,,예약 — 스키마 검토 중(수집 전),
 조사,RES-060,"반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과",,,RES-060,,,,수집 중,
 조사,RES-061,"게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님",,,RES-061,,,,수집 중,
+조사,RES-062,"인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류",,,RES-062,,,,수집 중,
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0002,"성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 7","성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).",,RES-032,,C,TYC;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0003,"리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹","리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹소설 서사 39/100, 여성향 게임 소유 36·관계 33·서사 32(/100).",,RES-032,,C,VN;CHAT;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1425722238/sortby=mostrecent/json

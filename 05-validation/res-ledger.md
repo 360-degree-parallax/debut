@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
-**다음 새 번호: RES-062**
+**다음 새 번호: RES-063**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -56,6 +56,7 @@
 | RES-059 | 캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`) | 예약 — 스키마 검토 중(수집 전) | Claude(수집 Sonnet) | DEC-032 · 인계 P0-4 · RES-052 · 053 · 058 |
 | RES-060 | 반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과 | 수집 중 | Claude(수집 Sonnet) | DEC-032 · RES-022 · 032 · 058 |
 | RES-061 | 게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님 | 수집 중 | Claude(수집 Sonnet) | 결정 장부 2026-12-11 브랜드 |
+| RES-062 | 인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류 | 수집 중 | Claude(수집 Sonnet) | DEC-031 · RES-049 · 059 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
