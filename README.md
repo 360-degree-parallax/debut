@@ -1,5 +1,5 @@
 # DEBUT — 프로젝트 기획 지식베이스
-2026-12-10 · v0.1 · 기존 대화 및 시장조사 기반 (추가 조사 없음)
+2026-12-10 · v0.2 · 프론티아 공개 경쟁작 조사 추가
 
 실사형 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
 
@@ -11,6 +11,12 @@
 5. [시나리오 3C](04-scenario/3c-analysis.md) / [시나리오 아이디어](04-scenario/scenario-ideas.md)
 6. [검증 백로그](05-validation/hypothesis-backlog.md) / [실험 설계](05-validation/experiment-design.md)
 7. [결정 기록](06-decisions/decision-log.md) / [로드맵](06-decisions/roadmap.md)
+
+## 프론티아 경쟁작 조사 (2026-12-10)
+- [공개 인기 랭킹 105개 표본](01-market-research/frontia-ranking-2026-12-10.md)
+- [프롤로그·본편 7개 심층 분석](01-market-research/frontia-prologue-benchmarks.md)
+- [리뷰·3C 인사이트](01-market-research/frontia-review-insights.md)
+- 매출 순위 비공개; 나머지 98개 상세 미분석. 자체 프롤로그 기획 제외.
 
 ## 정보 규약
 - FACT: 출처 또는 사용자 제공 정보로 확인. 시장 수치는 과거 조사 스냅샷.
