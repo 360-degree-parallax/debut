@@ -836,7 +836,7 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-028,제작 경제성,직접 기록으로만,,RES-028,,NA,,예약(직접 제작 기록 필요),
 조사,RES-029,공식 서사 vs 개인 분기,조사 중,,RES-029,,NA,,"원문 대조 완료(확인 10·수정 3·미확인 7) — LADS 59%는 'Valko 언급' 비율(정사 변경이 관계를 흔든다는 해석과 분리), -68%는 발표 전부터 하락 → 멤버 구성 고정 근거 약~중. 기억 > 캐붕 방향은 재현",
 조사,RES-030,접근 가능한 시장,예약,,RES-030,,NA,,"원문 대조 완료(확인 22·수정 5·미확인 8) — 7억·7.5억 모두 원문 값(연감이 2025 Q1 값을 고친 것으로 보임, 둔화 결론 유지), WEBTOON 10-K 일치, 오토메 대만 0.15·한국 0.06억 달러로 소폭 하향(순서 같음)",
-조사,RES-031,실패·중단 여성향 IP,"종료 중앙값 약 23개월, 콘텐츠 따라 커지는 비용",,RES-031,,B,,원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행,01-market-research/res-031-failed-ip.md
+조사,RES-031,실패·중단 여성향 IP,"종료 중앙값 약 23개월, 콘텐츠 따라 커지는 비용",,RES-031,,B,,원문 대조 완료(확인 29·수정 6·미확인 12) · 확장 묶음 수집·결론 끝(원문 대조 전) — [결론 ⑪](../01-market-research/res-031-failed-ip.md),01-market-research/res-031-failed-ip.md
 조사,RES-032,결제 동기,"돈은 관계·서사, 성취 19/500, 예측 불가 과금에 불만",,RES-032,,C,,원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한,01-market-research/res-032-willingness-to-pay.md
 조사,RES-033,소비층 교집합,"분야별 동기 분포, 개인 교집합 0",,RES-033,,C,,"원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증",01-market-research/res-033-audience-overlap.md
 조사,RES-034,숏폼→외부 전환,전환 수치는 유료 광고 주장뿐,,RES-034,,B,,"원문 대조 완료(확인 24·수정 4·미확인 11) — 수치 사례는 모두 유료 광고 주장, 자연 유입 전환 수치 없음",01-market-research/res-034-shortform-conversion.md
@@ -863,12 +863,12 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-055,프블 서바이벌 규칙 후속 (`res-055-survival-rules.md`),,,RES-055,,,,"원문 대조 끝(확인 13·수정 2·미확인 2) — 킬링파트 환산식 · 매일경제 베네핏 미확인, I-LAND는 '글로벌 시청자 투표' · [res-055-057-verification](../01-market-research/res-055-057-verification.md)",
 조사,RES-056,서바이벌 방송 서사 · 편집 · 합숙 콘텐츠 (`res-056-survival-narrative.md`),,,RES-056,,,,"원문 대조 끝(확인 11·수정 1·미확인 3) — 그룹배틀 논란 핵심은 국적·언어 반응, 박우진 갤 글은 용어집 · [res-055-057-verification](../01-market-research/res-055-057-verification.md)",
 조사,RES-057,플레이 동기 · 오가닉 유입 적합성 (`res-057-player-motivation.md` + `res-057-organic-acquisition.md`),,,RES-057,,,,"원문 대조 끝(확인 4·수정 3·미확인 1, 재사용 6 일치) — Next Star는 15주(100일 아님), SDT 관계성은 연구 4만 · [res-055-057-verification](../01-market-research/res-055-057-verification.md)",
-조사,RES-058,"잭 잔느(JACK JEANNE) 핵심 벤치마크 — 인계 P0-1~3(캐릭터·관계망, 프롤로그~첫 공연, 리뷰 동기)도 이 번호로 이어서 (`res-058-jack-jeanne-codex.md`)",,,RES-058,,,,"예약 — Codex 초기 조사, 원문 대조 전 · DB 미등록",
-조사,RES-059,캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`),,,RES-059,,,,예약 — 스키마 검토 중(수집 전),
+조사,RES-058,"잭 잔느(JACK JEANNE) 핵심 벤치마크 — 인계 P0-1~3(캐릭터·관계망, 프롤로그~첫 공연, 리뷰 동기)도 이 번호로 이어서 (`res-058-jack-jeanne-codex.md`)",,,RES-058,,,,원문 대조 끝(A 확인 93·수정 4·미확인 2 / B 13 / C 재계산 일치) · [결론](../01-market-research/res-058-jack-jeanne.md),
+조사,RES-059,캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`),,,RES-059,,,,카드 114 · 원문 대조 끝(확인 117·수정 8·미확인 3) · 이중 코딩 · [결론](../01-market-research/res-059-character-db.md),
 조사,RES-060,"반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과",,,RES-060,,,,수집 중,
 조사,RES-061,"게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님",,,RES-061,,,,"수집 끝 · 결론 [res-061](../01-market-research/res-061-title-check.md) — 상표는 막혀서 0건 확인(사람이 KIPRIS로), DEBUT·BLOOM은 너무 흔함, BLUV는 성인 커뮤니티 앱과 표기 겹침",
 조사,RES-062,"인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류",,,RES-062,,,,수집 중,
-조사,RES-063,"등장인물 수와 제작 규모 — 비교작 인물 수 · 팀 · 기간 · 글 분량 · 보이스, 1인·소규모 사례(24인 설계 감당 가능성 근거)",,,RES-063,,,,수집 중,
+조사,RES-063,"등장인물 수와 제작 규모 — 비교작 인물 수 · 팀 · 기간 · 글 분량 · 보이스, 1인·소규모 사례(24인 설계 감당 가능성 근거)",,,RES-063,,,,원문 대조 끝(확인 30·수정 7·삭제 1·미확인 20) · [결론](../01-market-research/res-063-cast-production-scale.md),
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0002,"성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 7","성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).",,RES-032,,C,TYC;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0003,"리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹","리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹소설 서사 39/100, 여성향 게임 소유 36·관계 33·서사 32(/100).",,RES-032,,C,VN;CHAT;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1425722238/sortby=mostrecent/json
