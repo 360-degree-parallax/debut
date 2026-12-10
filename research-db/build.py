@@ -8,7 +8,7 @@
   07-ideation/data/findings.csv      발견(FND)
 만들어지는 곳(직접 고치지 않음):
   research-db/research-db.json      웹페이지와 찾기 도구가 읽음
-  research-db/research-db.csv       관측값 한 표
+  research-db/research-db.csv       한 DB 표(행 = 레퍼런스 · 조사 · 발견 · 빈칸 · 관측값, row_type 칸)
   research-db/STATUS.md             요약 · 빈칸 · 검사 결과
 쓰는 법:  python3 research-db/build.py          (검사 오류가 있으면 1로 끝남)
 """
@@ -280,11 +280,33 @@ def main():
         f.write('],\n"refs":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in refs))
         f.write('],\n"findings":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in findings))
         f.write('],\n"records":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in records) + ']}\n')
+    # 한 DB: 레퍼런스 · 조사 · 발견 · 빈칸 · 관측값을 같은 표의 행으로
+    def cv(c):
+        v = c.get('v') if isinstance(c, dict) else ''
+        return ' · '.join(map(str, v)) if isinstance(v, list) else str(v or '')
     with open(os.path.join(OUT, 'research-db.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f, lineterminator='\n')
-        w.writerow(FIELDS)
+        w.writerow(['row_type', 'id', 'name', 'value', 'ref', 'res', 'market', 'grade', 'kind', 'status', 'source'])
+        for x in refs:
+            w.writerow(['레퍼런스', x['ref'], x['name'], cv(x.get('summary')), x['ref'], '', ';'.join(x['markets']),
+                        '', x['type'], '칸 채움' if x.get('filled') else ('주요' if x.get('main') == 'Y' else '기본'), ''])
+        for d in research:
+            w.writerow(['조사', d['res'], d['topic'], d['summary'], '', d['res'], '', d.get('best_grade', ''), '',
+                        d['status'], d['doc']])
+        for fd in findings:
+            w.writerow(['발견', fd['fnd'], fd['text'][:60], fd['text'], '', fd['res'], '', fd['grade'], fd.get('skeleton', ''),
+                        fd['verified'], fd.get('url', '')])
+        for x in refs:
+            g = (x.get('gaps') or {}).get('v') if isinstance(x.get('gaps'), dict) else None
+            for i, t in enumerate(g if isinstance(g, list) else ([g] if g else [])):
+                if t and t not in ('모름', '없음', '해당 없음'):
+                    w.writerow(['빈칸', f"{x['ref']}#{i + 1}", x['name'], t, x['ref'], '', ';'.join(x['markets']), 'U', '', '', ''])
+        for d in research:
+            if not d['records'] and d['doc']:
+                w.writerow(['빈칸', f"{d['res']}#관측값", d['topic'], '관측값을 아직 행으로 안 옮김', '', d['res'], '', 'U', '', d['status'], d['doc']])
         for r in records:
-            w.writerow([r[k] for k in FIELDS])
+            w.writerow(['관측값', r['id'], r['entity'], (r['metric'] + ': ' if r['metric'] else '') + r['value'] + (' ' + r['unit'] if r['unit'] else ''),
+                        r['ref'], r['res'], r['market'], r['grade'], r['kind'], r['limits'], r['url']])
 
     mk = collections.Counter(r['market'] for r in records)
     gr = collections.Counter(r['grade'] or '없음' for r in records)

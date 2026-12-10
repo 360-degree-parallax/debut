@@ -51,7 +51,9 @@ h1{margin:0;font-size:28px;line-height:1.4;font-weight:700;letter-spacing:-.02em
 .row .rt{font-size:15px;font-weight:700;line-height:1.45}
 .row .rt .u{font-weight:500;color:var(--t2);font-size:13px;margin-left:3px}
 .row .rm{font-size:12px;color:var(--t2)}
-.row .rb{display:flex;gap:4px;align-items:start;flex-wrap:wrap;justify-content:flex-end;grid-row:1/3;grid-column:3}
+.row .rb{display:flex;gap:4px;align-items:start;flex-wrap:wrap;justify-content:flex-end;grid-row:1/3;grid-column:3;max-width:min(260px,40vw)}
+@media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr)}.row .rb{grid-row:auto;grid-column:2;justify-content:flex-start;max-width:none}.row .rm{grid-column:2}}
+.g.gN{background:var(--surface);color:var(--t3)}
 .more{display:block;width:100%;padding:12px;font-size:14px;font-weight:600;color:var(--t2);border-top:1px solid var(--line)}
 .more:hover{background:var(--hover)}
 .g{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;font-size:13px;font-weight:800}
@@ -109,11 +111,7 @@ table.t tr[aria-selected=true] td{background:var(--dark)}
 <body>
 <nav class="topnav" aria-label="메뉴" id="nav">
  <span class="wm">DEBUT</span>
- <a href="#refs">레퍼런스</a>
- <a href="#records">관측값</a>
- <a href="#research">조사</a>
- <a href="#findings">발견 FND</a>
- <a href="#gaps">빈칸</a>
+ <a href="#" aria-current="page">시장조사 DB</a>
 </nav>
 <div class="wrap">
  <h1>시장조사 DB</h1>
@@ -121,9 +119,11 @@ table.t tr[aria-selected=true] td{background:var(--dark)}
  <div class="dbtabs" id="tabs"></div>
  <div class="dbfilter" id="filter">
   <input type="search" id="q" placeholder="낱말로 찾기 (예: BL 일본 · 프롤로그 · 가격)" aria-label="찾기">
+  <select id="fm" aria-label="시장"><option value="">시장 전체</option></select>
   <select id="fg" aria-label="근거 등급"><option value="">등급 전체</option><option value="AB">A·B만</option><option>A</option><option>B</option><option>C</option><option>D</option><option>U</option></select>
   <select id="fk" aria-label="종류"><option value="">수치·정성</option><option>수치</option><option>정성</option></select>
   <select id="fr" aria-label="조사"><option value="">조사 전체</option></select>
+  <select id="rt" aria-label="레퍼런스 종류" class="rx"><option value="">레퍼런스 종류 전체</option></select>
   <select id="rf" aria-label="출발 포맷" class="rx"><option value="">출발 포맷 전체</option></select>
   <select id="rp" aria-label="주인공" class="rx"><option value="">주인공 전체</option></select>
   <select id="rl" aria-label="관계 문법" class="rx"><option value="">관계 문법 전체</option></select>
@@ -133,7 +133,7 @@ table.t tr[aria-selected=true] td{background:var(--dark)}
  </div>
  <div class="dbgrid">
   <div><p class="status" id="cnt"></p><div id="list"></div></div>
-  <aside class="dbside idle" id="side" aria-live="polite"><p class="empty">줄을 누르면 자세히 보여요</p></aside>
+  <aside class="dbside idle" id="side" aria-live="polite"><p class="empty">행을 누르면 자세히 보여요</p></aside>
  </div>
  <p class="foot">원본은 저장소의 <code>01-market-research/data/*.csv</code> · 조사 원장 · FND 표. <code>python3 research-db/build.py</code>로 다시 만듭니다. 등급은 조사 문서의 판정이고, 원문 대조 전인 조사는 상태에 적혀 있습니다.</p>
 </div>
@@ -149,56 +149,56 @@ const MK=['KR','JP','US','TW','CN','글로벌','기타','NA'];
 const ML={KR:'한국',JP:'일본',US:'미국',TW:'대만',CN:'중국','글로벌':'글로벌','기타':'기타',NA:'시장 무관'};
 const ORD={A:0,B:1,C:2,D:3,U:4};
 let db=null,shown=60,sel=null,view=[];
-const st={m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:'filled'};
+const st={ty:'',m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:'filled'};
 const gchip=g=>`<span class="g g${G.includes(g)?g:'X'}" title="근거 등급 ${esc(g||'?')}">${esc(g||'?')}</span>`;
-const page=()=>['refs','records','research','findings','gaps'].includes(location.hash.slice(1))?location.hash.slice(1):'refs';
 const words=()=>st.q.toLowerCase().split(/\s+/).filter(Boolean);
 const link=u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,80))}</a>`:esc(u||'출처 URL 없음');
 const num=v=>/^-?\d{4,}(\.\d+)?$/.test(v)?Number(v).toLocaleString('ko-KR'):v;
 const res=id=>db.research.find(d=>d.res===id)||{res:id,topic:'',status:'',summary:'',doc:''};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
-function save(){try{localStorage.setItem('debut-rdb2',JSON.stringify(st))}catch(e){}}
+function save(){try{localStorage.setItem('debut-rdb3',JSON.stringify(st))}catch(e){}}
 function gOK(g){return !st.g||(st.g==='AB'?g==='A'||g==='B':g===st.g)}
 
+const TY=['레퍼런스','조사','발견','빈칸','관측값'];
+const TC={'레퍼런스':'on','조사':'','발견':'','빈칸':'warn','관측값':''};
+let ROWS=[];
+function mkRows(){
+ const R=[];
+ for(const d of db.refs){const res=[...new Set(db.records.filter(r=>r.ref===d.ref).map(r=>r.res))];d._res=res;
+  R.push({ty:'레퍼런스',key:d.ref,attr:'ref',o:d,title:d.name,markets:d.markets,res,grade:'',
+   meta:`${d.ref} · ${d.type} · ${d.markets.join('·')||'—'} · 근거 ${d.n}줄${known(d.summary)?' · '+vv(d.summary).slice(0,90):''}`,
+   tags:[['start_format',''],['protagonist_custom',''],['relation','on'],['bm','']].map(([k,c])=>known(d[k])?[vv(d[k]),c]:null).filter(Boolean).concat(d.filled?[]:[['기본만','']]),
+   sortk:(d.filled?0:1)*1e6-d.n});
+  const g=d.gaps&&d.gaps.v;for(const [i,x] of (Array.isArray(g)?g:g?[g]:[]).entries()){if(!x||/^(모름|없음|해당 없음)$/.test(x))continue;
+   R.push({ty:'빈칸',key:d.ref+'#'+i,attr:'gap',o:{text:x,ref:d.ref,name:d.name,res},title:x,markets:d.markets,res,grade:'U',meta:`${d.ref} ${d.name}의 빈칸`,tags:[],sortk:0})}}
+ for(const d of db.research){R.push({ty:'조사',key:d.res,attr:'res',o:d,title:`${d.res} ${d.topic}`,markets:[...new Set(db.records.filter(r=>r.res===d.res).map(r=>r.market))],res:[d.res],grade:d.best_grade||'',meta:`${(d.status||'—').slice(0,70)} · 관측값 ${d.records} · FND ${d.findings}`,tags:d.records?[]:[['관측값 없음','warn']],sortk:0});
+  if(!d.records&&d.doc)R.push({ty:'빈칸',key:'res#'+d.res,attr:'res',o:d,title:`${d.res} ${d.topic} — 관측값을 아직 행으로 안 옮김`,markets:[],res:[d.res],grade:'U',meta:d.doc,tags:[],sortk:1})}
+ for(const f of db.findings)R.push({ty:'발견',key:f.fnd,attr:'fnd',o:f,title:f.text,markets:[],res:[f.res],grade:f.grade,meta:`${f.fnd} · ${f.res} · ${f.skeleton||''}`,tags:[[f.verified,f.verified==='확인'?'on':f.verified==='수정 반영'?'':'warn']],sortk:0});
+ for(const r of db.records){const short=r.kind==='수치'?num(r.value)+(r.unit?' '+r.unit:''):(r.value.length>110?r.value.slice(0,110)+'…':r.value);
+  R.push({ty:'관측값',key:r.id,attr:'id',o:r,title:short,markets:[r.market],res:[r.res],grade:r.grade,kind:r.kind,meta:`${r.entity}${r.metric?' · '+r.metric:''}`,tags:[[r.res,''],[ML[r.market]||r.market,'']].concat(r.kind==='정성'?[['정성','on']]:[]).concat(/미확인/.test(r.limits)?[['대조 미확인','warn']]:[]),sortk:ORD[r.grade]??5})}
+ for(const x of R)x._t=(x.ty+' '+x.title+' '+x.meta+' '+x.res.join(' ')+' '+(x.attr==='ref'?JSON.stringify(x.o):x.attr==='id'?x.o._t:'')).toLowerCase();
+ ROWS=R;
+}
 function tabs(){
- const c={};for(const r of db.records)c[r.market]=(c[r.market]||0)+1;
- $('#tabs').innerHTML=`<button data-m="" aria-pressed="${!st.m}">전체<small>${db.records.length.toLocaleString()}</small></button>`+MK.filter(m=>c[m]).map(m=>`<button data-m="${esc(m)}" aria-pressed="${st.m===m}">${esc(ML[m])}<small>${c[m].toLocaleString()}</small></button>`).join('');
+ const c={};for(const x of ROWS)c[x.ty]=(c[x.ty]||0)+1;
+ $('#tabs').innerHTML=`<button data-ty="" aria-pressed="${!st.ty}">전체<small>${ROWS.length.toLocaleString()}</small></button>`+TY.filter(t=>c[t]).map(t=>`<button data-ty="${esc(t)}" aria-pressed="${st.ty===t}">${esc(t)}<small>${c[t].toLocaleString()}</small></button>`).join('');
 }
-function rowRec(r){
- const u=r.unit?`<span class="u">${esc(r.unit)}</span>`:'';
- const v=r.kind==='수치'?`${esc(num(r.value))}${u}`:esc(r.value.length>110?r.value.slice(0,110)+'…':r.value);
- return `<button class="row" data-id="${esc(r.id)}" aria-selected="${sel===r.id}">${gchip(r.grade)}
- <span class="rt">${v}</span>
- <span class="rb"><span class="tag">${esc(r.res)}</span><span class="tag hide-s">${esc(ML[r.market]||r.market)}</span>${r.kind==='정성'?'<span class="tag on">정성</span>':''}${/미확인/.test(r.limits)?'<span class="tag warn">대조 미확인</span>':''}</span>
- <span class="rm">${esc(r.entity)}${r.metric?' · '+esc(r.metric):''}</span></button>`;
-}
-function records(){
+function refOK(d){return (!st.t||d.type===st.t)&&(!st.f||has(d,'start_format',st.f))&&(!st.p||has(d,'protagonist_custom',st.p))&&(!st.l||has(d,'relation',st.l))&&(!st.b||has(d,'bm',st.b))&&(st.c!=='filled'||d.filled)&&(st.c!=='main'||d.main==='Y')}
+const refF=()=>st.t||st.f||st.p||st.l||st.b;
+function list(){
  const ws=words();
- view=db.records.filter(r=>(!st.m||r.market===st.m)&&gOK(r.grade)&&(!st.k||r.kind===st.k)&&(!st.r||r.res===st.r)&&ws.every(w=>r._t.includes(w)));
- view.sort((a,b)=>(ORD[a.grade]??5)-(ORD[b.grade]??5));
- $('#cnt').textContent=`${view.length.toLocaleString()}줄 · 등급 높은 순`;
- $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(rowRec).join('')}${view.length>shown?`<button class="more" id="more">더 보기 (${(view.length-shown).toLocaleString()}줄 남음)</button>`:''}</div>`:'<p class="empty">조건에 맞는 줄이 없어요</p>';
+ view=ROWS.filter(x=>(!st.ty||x.ty===st.ty)&&(!st.m||x.markets.includes(st.m))&&(!st.g||gOK(x.grade))&&(!st.k||x.kind===st.k)&&(!st.r||x.res.includes(st.r))
+  &&(x.ty==='레퍼런스'?refOK(x.o):!refF())&&ws.every(w=>x._t.includes(w)));
+ view.sort((a,b)=>(TY.indexOf(a.ty)-TY.indexOf(b.ty))||(a.sortk-b.sortk));
+ const c={};for(const x of view)c[x.ty]=(c[x.ty]||0)+1;
+ $('#cnt').textContent=`${view.length.toLocaleString()}행`+(st.ty?'':' · '+TY.filter(t=>c[t]).map(t=>`${t} ${c[t].toLocaleString()}`).join(' · '));
+ $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(x=>`<button class="row" data-${x.attr}="${esc(x.key)}" aria-selected="${sel===x.key}">${x.grade?gchip(x.grade):'<span class="g gN" title="등급 없음(레퍼런스)">·</span>'}<span class="rt">${esc(x.title)}</span><span class="rb"><span class="tag ${TC[x.ty]}">${esc(x.ty)}</span>${x.tags.slice(0,4).map(([v,c])=>`<span class="tag ${c} hide-s">${esc(v)}</span>`).join('')}</span><span class="rm">${esc(x.meta)}</span></button>`).join('')}${view.length>shown?`<button class="more" id="more">더 보기 (${(view.length-shown).toLocaleString()}행 남음)</button>`:''}</div>`:'<p class="empty">조건에 맞는 행이 없어요. 초기화해 보세요</p>';
 }
-function research(){
- const ws=words();
- const rs=db.research.filter(d=>ws.every(w=>(d.res+' '+d.topic+' '+d.summary+' '+d.status).toLowerCase().includes(w)));
- $('#cnt').textContent=`조사 ${rs.length}개 · 누르면 요약과 등급 분포`;
- $('#list').innerHTML=`<div class="tscroll"><table class="t"><thead><tr><th>RES</th><th>주제</th><th class="hide-s">상태</th><th>관측값</th><th>FND</th></tr></thead><tbody>${rs.map(d=>`<tr data-res="${esc(d.res)}" aria-selected="${sel===d.res}"><td style="white-space:nowrap"><b>${esc(d.res)}</b></td><td>${esc(d.topic)}</td><td class="hide-s">${esc((d.status||'—').slice(0,40))}</td><td class="n">${d.records||'<span class="tag no">없음</span>'}</td><td class="n">${d.findings}</td></tr>`).join('')}</tbody></table></div>`;
+function showGap(key){
+ const x=ROWS.find(y=>y.attr==='gap'&&y.key===key);if(!x)return;sel=key;const g=x.o;
+ side(head(`빈칸 · ${esc(g.ref)}`,esc(g.text))+`<div class="dsec"><dl class="kv"><dt>레퍼런스</dt><dd><button class="btn" data-ref="${esc(g.ref)}">${esc(g.name)}</button></dd><dt>관련 조사</dt><dd>${esc(g.res.join(', ')||'—')}</dd></dl><p class="desc">아직 근거가 없는 칸이에요. 다음 조사 대상입니다.</p></div>`);mark();
 }
-function findings(){
- const ws=words();
- view=db.findings.filter(f=>(!st.r||f.res===st.r)&&gOK(f.grade)&&ws.every(w=>(f.fnd+' '+f.res+' '+f.text).toLowerCase().includes(w)));
- $('#cnt').textContent=`발견 카드 ${view.length}장 · 아이데이션에 쓰는 사실 한 줄`;
- $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(f=>`<button class="row" data-fnd="${esc(f.fnd)}" aria-selected="${sel===f.fnd}">${gchip(f.grade)}<span class="rt" style="font-weight:600;font-size:14px">${esc(f.text)}</span><span class="rb"><span class="tag">${esc(f.fnd)}</span><span class="tag ${f.verified==='확인'?'on':f.verified==='수정 반영'?'':'warn'}">${esc(f.verified)}</span></span><span class="rm">${esc(f.res)} · ${esc(f.skeleton)}</span></button>`).join('')}${view.length>shown?`<button class="more" id="more">더 보기</button>`:''}</div>`:'<p class="empty">맞는 카드가 없어요</p>';
-}
-function gaps(){
- view=db.records.filter(r=>(r.grade==='U'||r.grade==='D'||/미확인/.test(r.limits))&&(!st.m||r.market===st.m)&&(!st.r||r.res===st.r)&&words().every(w=>r._t.includes(w)));
- view.sort((a,b)=>(ORD[b.grade]??5)-(ORD[a.grade]??5));
- const none=db.research.filter(d=>!d.records&&d.doc);
- $('#cnt').textContent=`모름(U) · 약함(D) · 원문 대조 미확인 ${view.length}줄 — 다음 조사 후보${none.length?` · 관측값 없는 조사 ${none.length}개`:''}`;
- $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(rowRec).join('')}${view.length>shown?`<button class="more" id="more">더 보기 (${view.length-shown}줄 남음)</button>`:''}</div>`:'<p class="empty">빈칸이 없어요</p>';
-}
-function side(html){const s=$('#side');s.classList.toggle('idle',!html);s.innerHTML=html||'<p class="empty">줄을 누르면 자세히 보여요</p>';s.scrollTop=0}
+function side(html){const s=$('#side');s.classList.toggle('idle',!html);s.innerHTML=html||'<p class="empty">행을 누르면 자세히 보여요</p>';s.scrollTop=0}
 const head=(meta,title)=>`<div class="dhead"><div><div class="rm">${meta}</div><h2>${title}</h2></div><button class="close" id="close" aria-label="닫기">×</button></div>`;
 function showRec(id){
  const r=db.records.find(x=>x.id===id);if(!r)return;sel=id;
@@ -243,25 +243,11 @@ const SECS=[['A. 기본',[['genre','장르'],['markets_cell','시장'],['platfor
 ['E. 판단',[['take','가져올 것'],['avoid','피할 것'],['links','연결'],['gaps','빈칸']]]];
 const vv=c=>!c?'':Array.isArray(c.v)?c.v.join(' · '):String(c.v??'');
 const known=c=>{const v=vv(c);return v&&!/^(모름|해당 없음)$/.test(v)};
-function rtabs(){
- const c={};for(const d of db.refs)c[d.type]=(c[d.type]||0)+1;
- const ts=Object.keys(c).sort((a,b)=>c[b]-c[a]);
- $('#tabs').innerHTML=`<button data-t="" aria-pressed="${!st.t}">전체<small>${db.refs.length}</small></button>`+ts.map(t=>`<button data-t="${esc(t)}" aria-pressed="${st.t===t}">${esc(t)}<small>${c[t]}</small></button>`).join('');
-}
 function opts(id,key,label){
  const set=new Map();for(const d of db.refs){const c=d[key];if(!c)continue;for(const v of (Array.isArray(c.v)?c.v:[c.v]))if(v&&!/^(모름|해당 없음)$/.test(v))set.set(v,(set.get(v)||0)+1)}
  $(id).innerHTML=`<option value="">${label}</option>`+[...set].sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<option value="${esc(v)}">${esc(v)} (${n})</option>`).join('');
 }
 const has=(d,k,v)=>{const c=d[k];if(!c)return false;return (Array.isArray(c.v)?c.v:[c.v]).includes(v)};
-function refs(){
- const ws=words();
- view=db.refs.filter(d=>(!st.t||d.type===st.t)&&(!st.m||d.markets.includes(st.m))&&(!st.f||has(d,'start_format',st.f))&&(!st.p||has(d,'protagonist_custom',st.p))&&(!st.l||has(d,'relation',st.l))&&(!st.b||has(d,'bm',st.b))&&(st.c!=='filled'||d.filled)&&(st.c!=='main'||d.main==='Y')&&ws.every(w=>(d._t||(d._t=JSON.stringify(d).toLowerCase())).includes(w)));
- view.sort((a,b)=>(b.filled-a.filled)||(b.n-a.n));
- $('#cnt').textContent=`레퍼런스 ${view.length}개 · 칸 채운 ${db.refs.filter(d=>d.filled).length} / 주요 ${db.refs.filter(d=>d.main==='Y').length} / 전체 ${db.refs.length}`;
- $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(d=>{
-  const tg=[['start_format',''],['protagonist_custom',''],['relation','on'],['bm','']].map(([k,c])=>known(d[k])?`<span class="tag ${c}">${esc(vv(d[k]))}</span>`:'').join('');
-  return `<button class="row" data-ref="${esc(d.ref)}" aria-selected="${sel===d.ref}" style="grid-template-columns:minmax(0,1fr) auto"><span class="rt">${esc(d.name)}</span><span class="rb" style="grid-column:2">${tg||(d.filled?'':'<span class="tag">기본만</span>')}</span><span class="rm" style="grid-column:1/-1">${esc(d.type)} · ${esc(d.markets.join('·')||'—')} · 근거 ${d.n}줄${known(d.summary)?' · '+esc(vv(d.summary).slice(0,90)):''}</span></button>`}).join('')}${view.length>shown?`<button class="more" id="more">더 보기 (${view.length-shown}개 남음)</button>`:''}</div>`:'<p class="empty">조건에 맞는 레퍼런스가 없어요. 「주요·기본 모두」로 넓혀 보세요</p>';
-}
 function cellHtml(d,k,c){
  if(!c)return '<span class="desc">—</span>';
  if(k==='scale'&&Array.isArray(c)){return c.map(x=>`<div>${gchip(x.g)} <b>${esc(num(String(x.value)))}</b> ${esc(x.unit||'')} <span class="desc">${esc(x.metric||'')}${x.date?' · '+esc(x.date):''}</span></div>`).join('')||'—'}
@@ -280,16 +266,13 @@ function showRef(id){
  (recs.length?`<div class="dsec"><h3>관측값 전체 <i>${recs.length}줄</i></h3><div class="mini">${recs.slice(0,80).map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div></div>`:''));
  mark();
 }
-function mark(){for(const e of document.querySelectorAll('[aria-selected]'))e.setAttribute('aria-selected',String((e.dataset.ref||e.dataset.id||e.dataset.res||e.dataset.fnd)===sel))}
+function mark(){for(const e of document.querySelectorAll('[aria-selected]'))e.setAttribute('aria-selected',String((e.dataset.ref||e.dataset.id||e.dataset.res||e.dataset.fnd||e.dataset.gap)===sel))}
 function render(){
- if(!db)return;const p=page();
- for(const a of document.querySelectorAll('#nav a'))a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
- $('#tabs').style.display=p==='research'||p==='findings'?'none':'flex';
- $('#fg').style.display=p==='records'||p==='findings'?'':'none';
- $('#fk').style.display=p==='records'?'':'none';
- $('#fr').style.display=p==='records'||p==='findings'||p==='gaps'?'':'none';
- for(const e of document.querySelectorAll('.rx'))e.style.display=p==='refs'?'':'none';
- if(p==='refs')rtabs();else tabs();({refs,records,research,findings,gaps})[p]();
+ if(!db)return;
+ const ty=st.ty;
+ $('#fk').style.display=!ty||ty==='관측값'?'':'none';
+ for(const e of document.querySelectorAll('.rx'))e.style.display=!ty||ty==='레퍼런스'?'':'none';
+ tabs();list();
 }
 function apply(){shown=60;save();render()}
 async function load(){
@@ -299,37 +282,39 @@ async function load(){
  return JSON.parse(await new Blob(parts).text());
 }
 $('#q').addEventListener('input',e=>{st.q=e.target.value;apply()});
-for(const [id,k] of [['#fg','g'],['#fk','k'],['#fr','r']])$(id).addEventListener('change',e=>{st[k]=e.target.value;apply()});
+for(const [id,k] of [['#fm','m'],['#fg','g'],['#fk','k'],['#fr','r'],['#rt','t']])$(id).addEventListener('change',e=>{st[k]=e.target.value;apply()});
 for(const [id,k] of [['#rf','f'],['#rp','p'],['#rl','l'],['#rb','b'],['#rc','c']])$(id).addEventListener('change',e=>{st[k]=e.target.value;apply()});
-$('#reset').addEventListener('click',()=>{Object.assign(st,{m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:''});for(const id of ['#q','#fg','#fk','#fr','#rf','#rp','#rl','#rb','#rc'])$(id).value='';apply()});
+$('#reset').addEventListener('click',()=>{Object.assign(st,{ty:'',m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:''});for(const id of ['#q','#fm','#fg','#fk','#fr','#rt','#rf','#rp','#rl','#rb','#rc'])$(id).value='';apply()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,tr');if(!t)return;
  if(t.id==='more'){shown+=60;render();return}
  if(t.id==='close'){side('');sel=null;mark();return}
- if(t.dataset.t!==undefined&&t.closest('#tabs')){st.t=t.dataset.t;apply();return}
- if(t.dataset.m!==undefined&&t.closest('#tabs')){st.m=t.dataset.m;apply();return}
+ if(t.dataset.ty!==undefined&&t.closest('#tabs')){st.ty=t.dataset.ty;apply();return}
+ if(t.dataset.gap){showGap(t.dataset.gap);return}
  if(t.dataset.ref){showRef(t.dataset.ref);return}
  if(t.dataset.ev){const b=$('#ev-'+t.dataset.ev);if(b){b.hidden=!b.hidden;t.textContent=b.hidden?t.dataset.lab:'근거 접기'}return}
  if(t.id==='cite'){const r=db.records.find(x=>x.id===t.dataset.id);const s=`${r.entity} — ${r.metric}: ${r.value}${r.unit?' '+r.unit:''} [${r.res}, 등급 ${r.grade||'?'}, ${r.vtype||r.kind}] ${r.url||'출처 URL 없음'}`;navigator.clipboard.writeText(s).then(()=>toast('인용을 복사했어요'),()=>toast('복사가 막혔어요'));return}
- if(t.dataset.filterRes){st.r=t.dataset.filterRes;$('#fr').value=st.r;save();if(location.hash!=='#records')location.hash='records';else apply();return}
+ if(t.dataset.filterRes){st.r=t.dataset.filterRes;st.ty='관측값';$('#fr').value=st.r;apply();return}
  if(t.dataset.id){showRec(t.dataset.id);return}
  if(t.dataset.fnd){showFnd(t.dataset.fnd);return}
- if(t.dataset.res&&t.tagName==='TR'){showRes(t.dataset.res)}
+ if(t.dataset.res){showRes(t.dataset.res)}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#side').classList.contains('idle')){side('');sel=null;mark()}});
-addEventListener('hashchange',()=>{shown=60;sel=null;side('');render()});
 load().then(d=>{
  db=d;for(const r of db.records)r._t=(r.res+' '+r.entity+' '+r.platform+' '+r.category+' '+r.metric+' '+r.value+' '+r.unit+' '+r.limits).toLowerCase();
  const c=db.counts;
- $('#desc').innerHTML=`조사 문서의 숫자와 정성 관찰을 한곳에 모았어요. 레퍼런스 <b>${(c.refs||0).toLocaleString()}</b>개(칸 채운 ${c.refs_filled||0}) · 관측값 <b>${c.records.toLocaleString()}</b>줄(수치 ${c.numbers.toLocaleString()} · 정성 ${c.notes.toLocaleString()}) · 조사 <b>${c.research}</b>개 · 발견 카드 <b>${c.findings}</b>장. 모든 줄에 근거 등급과 출처가 붙어 있어요.`;
- $('#fr').innerHTML+=db.research.filter(d=>d.records).map(d=>`<option value="${esc(d.res)}">${esc(d.res)} ${esc(d.topic.slice(0,20))}</option>`).join('');
- db.refs=db.refs||[];opts('#rf','start_format','출발 포맷 전체');opts('#rp','protagonist_custom','주인공 고정/커스텀 전체');opts('#rl','relation','관계 문법 전체');opts('#rb','bm','과금 전체');
+ $('#desc').innerHTML=`레퍼런스 · 조사 · 발견 · 빈칸 · 관측값을 한 DB의 행으로 모았어요. 레퍼런스 <b>${(c.refs||0).toLocaleString()}</b>개(칸 채운 ${c.refs_filled||0}) · 관측값 <b>${c.records.toLocaleString()}</b>줄(수치 ${c.numbers.toLocaleString()} · 정성 ${c.notes.toLocaleString()}) · 조사 <b>${c.research}</b>개 · 발견 카드 <b>${c.findings}</b>장. 모든 줄에 근거 등급과 출처가 붙어 있어요.`;
+ $('#fm').innerHTML+=MK.map(m=>`<option value="${esc(m)}">${esc(ML[m])}</option>`).join('');
+ $('#fr').innerHTML+=db.research.map(d=>`<option value="${esc(d.res)}">${esc(d.res)} ${esc(d.topic.slice(0,20))}</option>`).join('');
+ db.refs=db.refs||[];{const c={};for(const d of db.refs)c[d.type]=(c[d.type]||0)+1;$('#rt').innerHTML+=Object.keys(c).sort((a,b)=>c[b]-c[a]).map(t=>`<option value="${esc(t)}">${esc(t)} (${c[t]})</option>`).join('')}
+ opts('#rf','start_format','출발 포맷 전체');opts('#rp','protagonist_custom','주인공 고정/커스텀 전체');opts('#rl','relation','관계 문법 전체');opts('#rb','bm','과금 전체');
  $('#rc').innerHTML='<option value="">주요·기본 모두</option><option value="filled">칸 채운 것만</option><option value="main">주요만</option>';
  if(!db.refs.some(d=>d.filled))st.c='';
- try{Object.assign(st,JSON.parse(localStorage.getItem('debut-rdb2')||'{}'))}catch(e){}
- $('#q').value=st.q;$('#fg').value=st.g;$('#fk').value=st.k;$('#fr').value=st.r;$('#rf').value=st.f;$('#rp').value=st.p;$('#rl').value=st.l;$('#rb').value=st.b;$('#rc').value=st.c;
+ try{Object.assign(st,JSON.parse(localStorage.getItem('debut-rdb3')||'{}'))}catch(e){}
+ mkRows();
+ $('#q').value=st.q;$('#fm').value=st.m;$('#rt').value=st.t;$('#fg').value=st.g;$('#fk').value=st.k;$('#fr').value=st.r;$('#rf').value=st.f;$('#rp').value=st.p;$('#rl').value=st.l;$('#rb').value=st.b;$('#rc').value=st.c;
  render();
- if(innerWidth>900&&view[0])page()==='refs'?showRef(view[0].ref):page()==='records'&&showRec(view[0].id);
+ if(innerWidth>900&&view[0]){const x=view[0];x.attr==='ref'?showRef(x.key):x.attr==='id'?showRec(x.key):x.attr==='res'?showRes(x.key):x.attr==='fnd'?showFnd(x.key):showGap(x.key)}
 }).catch(e=>{$('#desc').textContent=e.message+' 같은 폴더에 research-db.json이 있어야 해요.'});
 }
 </script>
