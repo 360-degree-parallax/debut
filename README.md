@@ -39,6 +39,7 @@
 | RES-031 | 실패·중단한 여성향 IP·서비스 | [res-031](01-market-research/res-031-failed-ip.md) | Claude |
 | RES-043 | 4개 시장 소재 수용성 | [res-043](01-market-research/res-043-cross-market-acceptance.md) | Claude |
 | RES-044 | 4개 시장 채널·광고비 | [res-044](01-market-research/res-044-channels-ad-costs.md) | Claude |
+| RES-045 | 4개 시장 결제·법·현지화 | [res-045](01-market-research/res-045-payments-law-localization.md) | Claude |
 | RES-032 | 여성향 결제 동기(리뷰 500건) | [res-032](01-market-research/res-032-willingness-to-pay.md) | Claude |
 | RES-033 | 소비층 교집합(탐색) | [res-033](01-market-research/res-033-audience-overlap.md) | Codex |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | [res-034](01-market-research/res-034-shortform-conversion.md) | Codex |
