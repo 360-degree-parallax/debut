@@ -17,7 +17,7 @@
 | RES-039 | 프론티아 공개 인기 랭킹 105개 표본 | — | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) | 완료(Codex) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | — | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) | 완료(Codex) |
 | RES-041 | 프론티아 리뷰·3C 인사이트 | — | [frontia-review](../01-market-research/frontia-review-insights.md) | 완료(Codex) |
-| RES-042 | 프론티아 상위작 여성향 여부 | — | 공개 랭킹(실사/2D × 남성/여성 인기 × 역대/월간) | 진행 중(Claude) |
+| RES-042 | 프론티아 상위작 여성향 여부 | — | [res-042](../01-market-research/res-042-frontia-female-orientation.md) | 완료(Claude, 글로벌판) |
 ## Gate A 3주
 W1: 경쟁 제품 직접 체험/고객 인터뷰/가격/프롤로그 비교.
 W2: 동일 캐릭터 콘셉트·역할·스타일 비교. 2.5D 고정 방향 내 스타일 차이 검증.

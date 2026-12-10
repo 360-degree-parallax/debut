@@ -32,6 +32,7 @@
 | RES-039 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
 | RES-040 | 프론티아 프롤로그·본편 7개 | [frontia-prologue](01-market-research/frontia-prologue-benchmarks.md) | Codex |
 | RES-041 | 프론티아 리뷰·3C 인사이트 | [frontia-review](01-market-research/frontia-review-insights.md) | Codex |
+| RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | [res-042](01-market-research/res-042-frontia-female-orientation.md) | Claude |
 
 - 번호 정리(2026-12-10, 2차): Codex 지시서 [RES-031~038](05-validation/research-handoff-res-031-038.md)이 main에 먼저 올라가 그 번호를 그대로 씀. 프론티아 문서 3개는 RES-039~041, 프론티아 상위작 여성향 분석은 RES-042로 옮김. Codex 계획의 옛 RES-019·020(여성향 세그먼트·플레이어 역할)은 지시서 RES-033에 합침. Codex 가설 EXP-009~011은 EXP-012~014.
 - 지시서 RES-031~038: 전 항목 미실행(2026-12-10). 통합 DB 목표 수치는 장기 상한이며 아직 착수 안 함.
