@@ -55,7 +55,7 @@
 | RES-058 | 잭 잔느(JACK JEANNE) 핵심 벤치마크 — 인계 P0-1~3(캐릭터·관계망, 프롤로그~첫 공연, 리뷰 동기)도 이 번호로 이어서 (`res-058-jack-jeanne-codex.md`) | 예약 — Codex 초기 조사, 원문 대조 전 · DB 미등록 | Claude(수집 Sonnet) | 2026-12-11 관계 중심 방향 · RES-032 |
 | RES-059 | 캐릭터 분석 DB — 데못죽 · 김준익 · 베리드 스타즈 · 잭 잔느 · 실제 아이돌 서바이벌 참가자(방송 캐릭터만) (`res-059-character-db-schema.md`) | 예약 — 스키마 검토 중(수집 전) | Claude(수집 Sonnet) | DEC-032 · 인계 P0-4 · RES-052 · 053 · 058 |
 | RES-060 | 반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과 | 수집 중 | Claude(수집 Sonnet) | DEC-032 · RES-022 · 032 · 058 |
-| RES-061 | 게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님 | 수집 중 | Claude(수집 Sonnet) | 결정 장부 2026-12-11 브랜드 |
+| RES-061 | 게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님 | 수집 끝 · 결론 [res-061](../01-market-research/res-061-title-check.md) — 상표는 막혀서 0건 확인(사람이 KIPRIS로), DEBUT·BLOOM은 너무 흔함, BLUV는 성인 커뮤니티 앱과 표기 겹침 | Claude(수집 Sonnet) | 결정 장부 2026-12-11 브랜드 |
 | RES-062 | 인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류 | 수집 중 | Claude(수집 Sonnet) | DEC-031 · RES-049 · 059 |
 | RES-063 | 등장인물 수와 제작 규모 — 비교작 인물 수 · 팀 · 기간 · 글 분량 · 보이스, 1인·소규모 사례(24인 설계 감당 가능성 근거) | 수집 중 | Claude(수집 Sonnet) | DEC-032 · RES-052 · 058 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
