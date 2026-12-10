@@ -13,6 +13,6 @@ DECISION(2026-12-10): 여성향으로 좁힌다. 아래 고객은 모두 여성 
 ## Competitor (INSIGHT)
 월간아이돌: 경영 루프 / 프린세스 메이커: 제한기간·스탯·엔딩 / 앙스타: 캐릭터·시즌·수집 / 프론티아: AI 서사·자유 입력 / Idol Manager: 산업 리스크 / 러브앤딥스페이스: 여성향 3D 실사풍 1:1 연애([RES-018](../01-market-research/res-018-love-and-deepspace.md)) / 유월: 실사형 AI 로맨스 시뮬레이션([RES-016](../01-market-research/res-016-yuwol.md)).
 ## Company (FACT → INSIGHT)
-실사형 캐릭터, 영상, 콘티, AI 채팅, BX, 웹 제작을 하나의 IP 에셋 파이프라인으로 결합. 게임 엔진 개발보다 콘텐츠 제작·검증에서 강점.
+AI 생성 미형 캐릭터(화풍 3안 비교 중), 영상, 콘티, AI 채팅, BX, 웹 제작을 하나의 IP 에셋 파이프라인으로 결합. 게임 엔진 개발보다 콘텐츠 제작·검증에서 강점.
 ## Output
 서사형 육성 MVP → 팬덤/수집 → 독립 웹 방치형 시스템. 관련 [아이디어](product-ideas.md).
