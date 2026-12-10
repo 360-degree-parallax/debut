@@ -29,7 +29,7 @@
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
 | RES-029 | 공식 서사 vs 개인 분기 | 예약(미실행) | — | 계획 |
 | RES-030 | 접근 가능한 시장 | 예약(미실행) | — | 계획 |
-| RES-031 | 실패·중단 여성향 IP | 진행 중 | Claude | res-031-failed-ip.md (작성 중) |
+| RES-031 | 실패·중단 여성향 IP | 완료(게임 33·버추얼 8·대조 8, 확장 묶음 미실행) | Claude | [res-031](../01-market-research/res-031-failed-ip.md) |
 | RES-032 | 여성향 결제 동기 | 진행 중 | Claude | res-032-willingness-to-pay.md (작성 중) |
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 예약 — RES-032 끝난 뒤, 그 데이터 재사용 | 미배정 | [지시서](research-handoff-res-031-038.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 완료(전환 수치는 대부분 비공개) | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) |

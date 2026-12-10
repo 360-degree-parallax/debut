@@ -30,6 +30,7 @@
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마(밍아이코어·CLIFF·muuo:23) | [res-021](01-market-research/res-021-2p5d-character-ip.md) | Codex |
 | RES-025 | 댓글 애착·유료화·웹 육성 경쟁작 | [res-025](01-market-research/res-025-fan-attachment-followup.md) | Codex |
 | RES-027 | CLIFF 무료·유료 회차 구조 | [res-027](01-market-research/res-027-cliff-paywall-benchmarks.md) | Codex |
+| RES-031 | 실패·중단한 여성향 IP·서비스 | [res-031](01-market-research/res-031-failed-ip.md) | Claude |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | [res-034](01-market-research/res-034-shortform-conversion.md) | Codex |
 | RES-036 | IP 콘텐츠 수명·장기 운영 | [res-036](01-market-research/res-036-ip-lifecycle.md) | Codex |
 | RES-039 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
