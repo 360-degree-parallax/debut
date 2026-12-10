@@ -17,8 +17,8 @@ RES-017,해외 AI 채팅,A,CHAT;BM,대조,B,"여성은 이야기·관계 구매,
 RES-027,CLIFF 과금,A,BM;VN;MKT,전,A,무료 본편 뒤 30~100코인,01-market-research/res-027-cliff-paywall-benchmarks.md
 RES-007,데못죽,A,IDOL;VN,일부,B,"메인 레퍼런스, 그림체 굿즈 수익",01-market-research/market-landscape.md
 RES-009,더 루키,A,IDOL;VN;TYC,일부,A,가장 가까운 아이돌 육성 인터랙티브,01-market-research/market-landscape.md
-RES-022,육성×연애×군상극,S후보,VN;TYC;CHAT,진행,NA,조사 중,NA
-RES-029,공식 서사 vs 개인 분기,A후보,VN;CHAT,예약,NA,예약,NA
+RES-022,육성×연애×군상극,S후보,VN;TYC;CHAT,탐색(대조 전),B,큰 공개 신호는 공략형·군상극에 몰림. 제안: 군상극 뼈대+데뷔 목표 판+AI 채팅 최애 관계(루트 없음),01-market-research/res-022-structure-comparison.md
+RES-029,공식 서사 vs 개인 분기,A후보,VN;CHAT,진행,NA,조사 중,NA
 RES-012,활자돌 실사화,B,IDOL;VIS,대조,B,"실사 드라마 1~4%, 그림체 굿즈",01-market-research/res-012-webnovel-live-action.md
 RES-014,사전 등록 벤치마크,B,MKT;OPS,대조,B,"300 하한·1,000 충분",01-market-research/res-014-preregistration-benchmarks.md
 RES-020,반실사 인스타 IP,B,VIS;MKT,전,B,"3D 만화풍 상승, 이야기 몰입 우선",01-market-research/res-020-semi-real-insta-ip.md

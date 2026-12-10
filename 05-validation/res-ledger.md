@@ -20,14 +20,14 @@
 | RES-019 | 경쟁: 포니 | 완료 | Claude | [res-019](../01-market-research/res-019-phonie.md) |
 | RES-020 | 반실사 미형 인스타 IP·웹드라마 | 완료 | Claude | [res-020](../01-market-research/res-020-semi-real-insta-ip.md) |
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마 | 일부 완료(IG 전수 미완) | Codex(+Claude 뮤오) | [res-021](../01-market-research/res-021-2p5d-character-ip.md) |
-| RES-022 | 육성×연애×군상극 비교 | 진행 중 | Claude | [계획](research-plan-2026-12-10.md) |
+| RES-022 | 육성×연애×군상극 비교 | 탐색 완료, 대조 전 (39작품·리뷰 1,007건 자기 검수) | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) |
 | RES-023 | 직접 경쟁 UX(포니·프론티아·크랙·제타 등) | 일부(공개 설명만, 실제 플레이 미실행) | — | 계획 |
 | RES-024 | 프롤로그 성과·실패 | 탐색 완료(상 10·중 12·하 20 + 참고 7, 글로벌판, 코딩 1인) — 원문 대조 전 | Claude | [res-024](../01-market-research/res-024-prologue-benchmarks.md) |
 | RES-025 | 팬덤 행동·댓글 애착 | 일부 완료(정성) | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) |
 | RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
 | RES-027 | 지불 가치·CLIFF 가격 | 일부 완료(공개 상품) | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) |
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
-| RES-029 | 공식 서사 vs 개인 분기 | 예약 — RES-022 다음 | Claude | 계획 |
+| RES-029 | 공식 서사 vs 개인 분기 | 진행 중 | Claude | 계획 |
 | RES-030 | 접근 가능한 시장 — **한국·일본·대만·미국**별 크기(여성향 게임·AI 채팅·숏드라마·웹소설/웹툰), 한국 먼저 | 예약 — 범위 넓힘(DEC-019) | Claude | 계획 |
 | RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
 | RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
