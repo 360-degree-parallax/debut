@@ -29,11 +29,12 @@
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마(밍아이코어·CLIFF·muuo:23) | [res-021](01-market-research/res-021-2p5d-character-ip.md) | Codex |
 | RES-025 | 댓글 애착·유료화·웹 육성 경쟁작 | [res-025](01-market-research/res-025-fan-attachment-followup.md) | Codex |
 | RES-027 | CLIFF 무료·유료 회차 구조 | [res-027](01-market-research/res-027-cliff-paywall-benchmarks.md) | Codex |
-| RES-033 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
-| RES-034 | 프론티아 프롤로그·본편 7개 | [frontia-prologue](01-market-research/frontia-prologue-benchmarks.md) | Codex |
-| RES-035 | 프론티아 리뷰·3C 인사이트 | [frontia-review](01-market-research/frontia-review-insights.md) | Codex |
+| RES-039 | 프론티아 공개 인기 랭킹 105개 | [frontia-ranking](01-market-research/frontia-ranking-2026-12-10.md) | Codex |
+| RES-040 | 프론티아 프롤로그·본편 7개 | [frontia-prologue](01-market-research/frontia-prologue-benchmarks.md) | Codex |
+| RES-041 | 프론티아 리뷰·3C 인사이트 | [frontia-review](01-market-research/frontia-review-insights.md) | Codex |
 
-- 번호 정리(2026-12-10): Codex 계획의 RES-019·020은 Claude 문서와 겹쳐 RES-031·032로 옮김. Codex 가설 EXP-009~011은 EXP-012~014로 옮김.
+- 번호 정리(2026-12-10, 2차): Codex 지시서 [RES-031~038](05-validation/research-handoff-res-031-038.md)이 main에 먼저 올라가 그 번호를 그대로 씀. 프론티아 문서 3개는 RES-039~041, 프론티아 상위작 여성향 분석은 RES-042로 옮김. Codex 계획의 옛 RES-019·020(여성향 세그먼트·플레이어 역할)은 지시서 RES-033에 합침. Codex 가설 EXP-009~011은 EXP-012~014.
+- 지시서 RES-031~038: 전 항목 미실행(2026-12-10). 통합 DB 목표 수치는 장기 상한이며 아직 착수 안 함.
 - 프론티아는 MVP 플랫폼이 아니라 경쟁 참고(DEC-007 폐기). 활동 수치는 매출이 아님.
 - 전략 재평가: [strategy-update](00-overview/strategy-update-2026-12-10.md) · 리뷰: [review](00-overview/review-2026-12-10.md) · [매출 모델](05-validation/revenue-model.md)
 
