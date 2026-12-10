@@ -6858,3 +6858,149 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R062A-040,직캠 조회수를 팬덤 지표로 읽는 분석,기사의 해석: 조회수를 팬덤 규모를 가늠하는 지표로 보고 최종 우승 가능성에 관심,,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 언론 해석. 투표와의 통계 분석 아님,https://www.tenasia.co.kr/article/2017051932604
 관측값,R062A-041,화제성 조사 측정 항목,"굿데이터코퍼레이션 화제성 구성: 온라인 뉴스·블로그·커뮤니티·SNS·동영상 조회수 기반, 프듀2가 비드라마 9주 연속 1위",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 화제성은 투표와 별개 지표. 직캠 단독 항목 아님,https://www.tenasia.co.kr/article/2017061587754
 관측값,R062A-042,직캠·클립의 투표·팬덤 유입 효과 연구,직접 다룬 학술 논문: 찾지 못함. 검색 요약에 팬덤 플랫폼·팬카페 형성·팬덤 충성도 논문이 있었으나 직캠·투표는 변수가 아님,,RES-062,기타,U,정성,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). RISS·DBpia·KCI 직접 검색 필요(이번엔 못 함). 검색 요약만 본 koreascience JAKO202209834561537 등은 D, 초록 미확인",
+관측값,R062B-001,프로듀스101 시즌2 팬덤,총공 정의(보도 설명): 디시인사이드 팬 갤러리 은어. 다른 가수 갤러리에 해당 가수 노래·영상을 봤다는 인증을 남기는 활동,,RES-062,KR,B,정성,팬 개인 사례 인용 기사. 이름은 수집하지 않음. 조직 공지·가이드 원문은 못 봄,https://www.wikitree.co.kr/articles/304808
+관측값,R062B-002,프로듀스101 시즌2 팬덤,"팬 개인 활동 사례(보도): 갤러리 순회 인증, 가족 계정까지 써서 투표, 직캠 반복 재생(조회수로 TOP100 노림), 대중교통 광고 비용 부담. 다른 팬덤의 '보은' 투표를 기대한다고 함",,RES-062,KR,B,정성,기사에 나온 팬 몇 명의 이야기라 대표성 없음,https://www.wikitree.co.kr/articles/304808
+관측값,R062B-003,프로듀스101 시즌2 팬덤,팬덤 간 갈등·평론가 해석(보도): 순위 변동 뒤 제작진 비난·팬덤 간 갈등을 전함. 평론가는 정치 팬덤과 비슷하다고 보고 편집·제작 구조가 과몰입을 키운다고 지적,,RES-062,KR,B,정성,평론가 해석은 [해석]. 소속사가 악플 조치를 예고했다는 서술 있음,https://www.wikitree.co.kr/articles/304808
+관측값,R062B-004,프로듀스101 시즌2,"투표 방식: 스마트폰 앱·문자, 계정당 하루 1표 제한",,RES-062,KR,B,정성,기사 서술. 이 기사에는 '총공'이라는 낱말·팬 연합 가이드 언급 없음,https://www.koreatimes.co.kr/lifestyle/trends/20170629/produce-101-creates-new-fandom-culture
+관측값,R062B-005,프로듀스101 시즌2,최종회 1위 득표: 1580000 표,,RES-062,KR,B,수치,기사 표기 '약 158만 표'. 득표수는 방송 공개값이고 이 시즌 이후 조작 수사 대상(RES-050 재사용),https://www.koreatimes.co.kr/lifestyle/trends/20170629/produce-101-creates-new-fandom-culture
+관측값,R062B-006,프로듀스101 시즌2,투표자 연령대 비중(20대/30대/10대): 39/30/10 %,,RES-062,KR,B,수치,기사에 출처 표기 없이 비중만 제시. 표본 규모·집계 주체 모름,https://www.koreatimes.co.kr/lifestyle/trends/20170629/produce-101-creates-new-fandom-culture
+관측값,R062B-007,프로듀스101 시즌2,팬 서포트 광고: 팬이 번화가·지하철역 대형 광고를 직접 비용 부담. 선거 캠페인과 비슷하다고 서술,,RES-062,KR,B,정성,광고 건수·비용 수치 없음,https://www.koreatimes.co.kr/lifestyle/trends/20170629/produce-101-creates-new-fandom-culture
+관측값,R062B-008,프로듀스101 시즌2,방송사 대응: KBS가 과열 팬덤의 부작용을 줄일 방법을 고민 중이라고 전함,,RES-062,KR,B,정성,실제 조치 내용은 기사에 없음,https://www.koreatimes.co.kr/lifestyle/trends/20170629/produce-101-creates-new-fandom-culture
+관측값,R062B-009,프로듀스48,"투표 구조(보너스 표): 그룹 배틀 승리 팀 1인당 1,000표, 포지션 배틀 곡 승자 5,000표·종합 승자 100,000표 등 보너스 표 규칙",,RES-062,KR,B,정성,위키백과(영문) 원문. 방송사 공식 확인 안 함. 온라인 투표의 해외 참여 가능 여부는 문서 안에서 서술이 엇갈림,https://en.wikipedia.org/wiki/Produce_48
+관측값,R062B-010,프로듀스48,최종 1위 득표 / 12위 득표: 338366 / 221273 표,,RES-062,KR,B,수치,위키 표 값. 회차별 총 투표 수는 위키에 없음(별도 보도의 '2755만' 수치는 검색 요약만 봐서 미사용),https://en.wikipedia.org/wiki/Produce_48
+관측값,R062B-011,프로듀스48,"조작 수사 결과(보도 서술): 경찰 수사가 프로듀스 시리즈 전체로 확대, 제작진 구속, 최종 20위 순위가 녹화 전에 정해졌다고 경찰이 밝힘",,RES-062,KR,B,정성,이미 RES-050이 다룸 → 재사용. 새 수집 아님,https://en.wikipedia.org/wiki/Produce_48
+관측값,R062B-012,보이즈 플래닛(2023),파이널 투표 총량: 9398916 표,,RES-062,글로벌,B,수치,"위키백과(영문). 1차(4/13~19) 8,177,501표 + 2차 생방송(표 2배) 1,221,415표. 표 수 ≠ 사람 수",https://en.wikipedia.org/wiki/Boys_Planet
+관측값,R062B-013,보이즈 플래닛(2023),투표 감사: 외부 회계법인(삼일PwC)이 집계~결과를 감사했다고 서술,,RES-062,글로벌,B,정성,감사 보고서 원문은 못 봄,https://en.wikipedia.org/wiki/Boys_Planet
+관측값,R062B-014,보이즈 플래닛(2023),"투표 규칙: 참가자 개인 단위 투표, 한 표를 K그룹·G그룹에 절반씩 반영",,RES-062,글로벌,B,정성,팬 연합 총공 공지·가이드는 이 조사에서 못 찾음(커뮤니티 접근 안 함),https://en.wikipedia.org/wiki/Boys_Planet
+관측값,R062B-015,퀸덤2,"경연 점수의 스트리밍 규칙(제작진 해명): '퀸덤2 공식 플레이리스트' 기준, 계정당 하루 1회만 인정, 곡 여러 개 가능·중복 불가",,RES-062,글로벌,B,정성,제작진 서면 입장을 소개한 보도. 팬덤이 이 규칙에 맞춰 어떻게 움직였는지는 이 문서에 없음,https://soompi.com/article/1529338wpp/mnet-responds-to-queendom-2-manipulation-allegations
+관측값,R062B-016,퀸덤2,결과 발표 뒤 이의 제기와 대응 시점: 결선(2022-06-02) 다음 날 방송 순위와 Spotify 순위가 다르다는 의혹 → 제작진이 하루 안에 서면 해명,,RES-062,글로벌,B,정성,의혹의 옳고 그름은 판단하지 않음,https://soompi.com/article/1529338wpp/mnet-responds-to-queendom-2-manipulation-allegations
+관측값,R062B-017,멜론 차트 개편,집계 방식 변경: 24Hits와 1시간 이용량을 50:50으로 합산한 TOP100. 1시간에 한 곡 집계,,RES-062,KR,B,정성,개편 날짜가 기사에 없음. 기사 게재일만 확인,https://www.tenasia.co.kr/article/2021081174374
+관측값,R062B-018,멜론 차트 개편,"총공 관련 보도: 집계 간격이 짧아져 반복 재생(스밍 총공)이 다시 순위에 반영될 수 있게 됐고, 개편 직후 팬덤 경쟁 과열이 시작됐다고 보도",,RES-062,KR,B,정성,기사 해석. 계정당 24시간 1회만 인정하던 24Hits는 반복 재생이 안 잡혔다고 서술,https://www.tenasia.co.kr/article/2021081174374
+관측값,R062B-019,멜론 차트 개편,음소거 재생 집계 제외(검색 요약): 멜론·서클차트가 음소거 재생 집계를 멈춘다는 보도 제목만 확인,,RES-062,KR,D,정성,본문이 비어 읽히지 않음. 검색 요약만. 단독 근거 금지,https://www.digitalmusicnews.com/2023/08/25/circle-chart-melon-muted-streams/
+관측값,R062B-020,뉴진스 팬덤(공식 팬클럽 일부),행동 형태·메시지: 일부 팬이 LED 트럭을 용산 본사 앞에 보내 '소속사와 대화가 필요하다'는 취지 문구를 띄움,,RES-062,KR,B,정성,트럭 대수·모금액은 기사에 없음,https://www.koreatimes.co.kr/entertainment/k-pop/20250328/newjeans-fans-divided-as-protest-trucks-call-for-reconciliation-with-agency
+관측값,R062B-021,뉴진스 팬덤(공식 팬클럽 일부),팬덤 내 반응: 트럭을 반대하는 대규모 팬 집단('Team Bunnies')이 멤버 결정을 지지하며 '버니즈' 명칭 사용 자제를 요청했다고 보도,,RES-062,KR,B,정성,반응의 규모 수치 없음,https://www.koreatimes.co.kr/entertainment/k-pop/20250328/newjeans-fans-divided-as-protest-trucks-call-for-reconciliation-with-agency
+관측값,R062B-022,뉴진스 팬덤(공식 팬클럽 일부),소속사 반응: 트럭에 대한 소속사 반응은 기사에 없음(활동 중단 선언에 아쉬움 표명만 서술),,RES-062,KR,B,정성,없다고 확인된 것이 아니라 이 기사에 없음,https://www.koreatimes.co.kr/entertainment/k-pop/20250328/newjeans-fans-divided-as-protest-trucks-call-for-reconciliation-with-agency
+관측값,R062B-023,BTS 팬덤(일부),"행동 형태: 근조화환·전광판 트럭을 본사 앞에 설치(전 금요일부터), X 해시태그 'South Korea Apologize to BTS'가 K-pop 카테고리 트렌드에 오름(일요일)",,RES-062,KR,B,정성,조직 주체는 기사에 안 나옴. 트렌드 순위·게시물 수는 없음,https://www.koreaherald.com/view.php?ud=20240506050106
+관측값,R062B-024,BTS 팬덤(일부),소속사 대응: 하이브는 보도자료로 의혹을 부인하고 악성 루머 유포에 강경 법적 대응을 예고(일요일),,RES-062,KR,B,정성,의혹 사실 여부는 판단하지 않음,https://www.koreaherald.com/view.php?ud=20240506050106
+관측값,R062B-025,BTS 팬덤(일부),"청원: 문화체육관광부에 청원 제출(목요일), 부처가 한국콘텐츠진흥원에 전달 예정",,RES-062,KR,B,정성,서명 수는 기사에 없음,https://www.koreaherald.com/view.php?ud=20240506050106
+관측값,R062B-026,TXT 팬덤(일부),행동 형태: 일부 팬이 트럭으로 그룹·개인 활동 지원을 요구하는 문구를 띄움. 멤버 해외 일정 직전이라 팬덤 내에서 시점 논쟁,,RES-062,KR,B,정성,트럭 대수·모금액 없음,https://sports.khan.co.kr/en/article/202608041532007
+관측값,R062B-027,TXT 팬덤(일부),"팬덤 분열과 해시태그: 지지 쪽은 '요구가 합리적', 반대 쪽은 시점이 멤버 활동에 해롭다며 멤버 보호 취지 해시태그 사용. 소속사 입장은 기사에 없음",,RES-062,KR,B,정성,양쪽 규모 수치 없음,https://sports.khan.co.kr/en/article/202608041532007
+관측값,R062B-028,K-pop 팬덤 시위(트럭→근조화환),트럭 시위의 평가: 최근 수년간 항의의 기본 방식이 됐고 일상화되어 초기만큼 파급력이 줄었다고 기사가 평가,,RES-062,KR,B,정성,기사 해석 [해석],https://www.dailian.co.kr/news/view/1615164
+관측값,R062B-029,K-pop 팬덤 시위(트럭→근조화환),"모금 규모(공지 인용): 1차 시위는 모금 개시 20분 만에 159% 달성, 2차는 600만 원 모여 근조업체 70곳 계약",,RES-062,KR,B,수치,팬 공지를 기자가 인용. 어느 팬덤인지 이 조사에서는 쓰지 않음. 모금 건 날짜가 다른 보도와 어긋남(notes 참고),https://www.dailian.co.kr/news/view/1615164
+관측값,R062B-030,K-pop 팬덤 시위(트럭→근조화환),"전문가 해석: 평론가는 특정 멤버 중심 개별 팬덤의 영향력 증가를 배경으로 꼽고, 사실관계가 불명확할 때 도덕 기준으로 먼저 결론 내리는 방식은 위험하다고 지적",,RES-062,KR,B,정성,[해석]. 시위가 멤버 탈퇴에 영향을 줬는지는 단정 어렵다는 시각도 소개,https://www.dailian.co.kr/news/view/1615164
+관측값,R062B-031,현역가왕3(MBN),"제작진 경고: 일부 출연자가 불법 응원 투표를 부추겨 투표 수·규칙·방송 내용이 방송 전에 퍼진다고 제작진이 우려 표명, 모니터링하겠다고 함",,RES-062,KR,B,정성,트로트 경연이라 아이돌 서바이벌과 구조 다름. 투표 수치 없음,https://sports.khan.co.kr/en/article/202603031452007
+관측값,R062B-032,K-pop 팬덤 해시태그 점령,행동 형태: 팬들이 특정 해시태그와 경찰 영상 제보 앱에 팬캠·움짤을 몰아 올려 도배했다고 보도(앱은 '기술 문제'로 중단 안내),,RES-062,US,B,정성,정치·사회 사안이라 DEBUT 맥락과 거리 있음. 게시물 수 없음. 팬 조직 경로는 기사에 없음,https://www.mic.com/p/k-pop-stans-are-drowning-out-white-supremacist-hashtags-online-22955757
+관측값,R062B-033,LOONA 팬덤,보이콧 형태(검색 요약): 팬 연합('LOONA Union')이 2022-12-08부터 앨범·굿즈·티켓 구매 중단을 선언,,RES-062,글로벌,D,정성,"원문 403(접근 차단, 우회 안 함). 검색 요약만 봄. 직접 확인 필요",https://www.allkpop.com/article/2022/12/pre-orders-for-loonas-new-album-drop-by-more-than-98-after-fans-boycott-against-blockberry-creative
+관측값,R062B-034,LOONA 팬덤,"예약 판매량 비교(검색 요약): 첫 20시간 93건 vs 직전 앨범 5,098건(약 98% 감소라는 보도) 건",,RES-062,글로벌,D,수치,한 매장·팬 통계 계정 수치라는 서술. 검색 요약만 봄. 단독 근거 금지,https://www.allkpop.com/article/2022/12/pre-orders-for-loonas-new-album-drop-by-more-than-98-after-fans-boycott-against-blockberry-creative
+관측값,R062B-035,LOONA 팬덤,"소속사 반응(검색 요약): 처음엔 부인, 이후 1월 앨범 발매 연기 발표('컴백이 무의미')라는 요약",,RES-062,글로벌,D,정성,정확한 날짜 모름. 검색 요약만 봄,https://www.allkpop.com/article/2022/12/pre-orders-for-loonas-new-album-drop-by-more-than-98-after-fans-boycott-against-blockberry-creative
+관측값,R062B-036,EXO-CBX(엑소 첸백시),계기(시간순): 2016-07-29 콘서트에서 세 멤버 영상 'Reservoir Idols' → 08-23 드라마 OST 'For You' → 유닛 추측 → 10-05 소속사 확정,,RES-062,KR,B,정성,위키 서술. 팬 추측 규모 수치 없음,https://en.wikipedia.org/wiki/Exo-CBX
+관측값,R062B-037,EXO-CBX(엑소 첸백시),공식 활용: 티저 'EXO's first unit'을 공식 채널에 공개하고 10-31 미니앨범 발매·음악방송 데뷔 무대 예고. 소속사는 '다른 스타일의 음악'이라 설명,,RES-062,KR,B,정성,굿즈 활용은 확인 못 함,https://www.koreatimes.co.kr/amp/lifestyle/people-events/20161025/exo-returns-in-unit-group
+관측값,R062B-038,EXO-CBX(엑소 첸백시),데뷔 EP 국내 판매량(가온 연말 인용): 303389 장,,RES-062,KR,B,수치,위키가 가온 연말 자료를 인용. 원자료는 못 봄. 앨범 구매 ≠ 조합 선호의 증거,https://en.wikipedia.org/wiki/Exo-CBX
+관측값,R062B-039,EXO-CBX(엑소 첸백시),반대·아쉬움 반응(검색 요약): 유닛 구성에 대한 질문(보컬 위주 구성에 특정 멤버가 없는 이유)과 시상식 성적 아쉬움 서술,,RES-062,기타,D,정성,검색 요약만 봄. 개인팬 반발이 아니라 구성 질문 수준일 수 있음. 원문 대조 전,https://www.fimela.com/entertainment/read/2651952/belum-berjaya-exo-cbx-masih-jadi-bayang-bayang-exo
+관측값,R062B-040,NCT DOJAEJUNG,"계기: 2022-10 NCT 127 콘서트에서 세 멤버가 유닛으로 먼저 소개(곡 'Can We Go Back'), 가요대전에서도 같은 곡 무대",,RES-062,KR,B,정성,'팬이 요구했다'는 근거는 못 찾음. 공식이 먼저 무대로 시험했다는 서술만 확인,https://en.wikipedia.org/wiki/NCT_DoJaeJung
+관측값,R062B-041,NCT DOJAEJUNG,"공식 활용: 2023-03 소속사가 NCT 새 유닛 데뷔 확정, 2023-04-17 미니앨범 'Perfume' 발매",,RES-062,KR,B,정성,발표 정확한 일자는 위키에 월만 표기,https://en.wikipedia.org/wiki/NCT_DoJaeJung
+관측값,R062B-042,NCT DOJAEJUNG,데뷔 EP 판매량: 843659 장,,RES-062,KR,B,수치,위키 인용. 'SM 데뷔 앨범 중 최고'라는 서술. 원자료 못 봄. 조합 선호 ≠ 앨범 판매 원인,https://en.wikipedia.org/wiki/NCT_DoJaeJung
+관측값,R062B-043,NCT DOJAEJUNG,서클 앨범차트 최고 순위: 2 위,,RES-062,KR,B,수치,위키 인용,https://en.wikipedia.org/wiki/NCT_DoJaeJung
+관측값,R062B-044,알파드라이브원 멤버 2인(팬덤 호칭 조합),투표명·결과: '아이돌 케미 맛집' 투표에서 한 그룹 내 멤버 2인 조합이 1위,,RES-062,KR,B,정성,주최는 플랫폼 UPICK. 투표 참여 방식(무료 표·유료 표)과 중복 투표 규칙은 기사에 없음,https://sports.khan.co.kr/article/202604290629003
+관측값,R062B-045,알파드라이브원 멤버 2인(팬덤 호칭 조합),1위 득표: 18015075 표,,RES-062,KR,B,수치,표 수 ≠ 사람 수. 플랫폼 내부 집계를 기사가 인용,https://sports.khan.co.kr/article/202604290629003
+관측값,R062B-046,알파드라이브원 멤버 2인(팬덤 호칭 조합),1위 혜택: 홍대입구역 공항철도 디지털 사이니지 광고 송출,,RES-062,KR,B,정성,광고 집행 여부는 확인 안 함,https://sports.khan.co.kr/article/202604290629003
+관측값,R062B-047,KO1KEYZ 멤버 2인,"투표명·결과: 'Idol Chemistry Hotspot' 2026-09-08~21, 1위 조합 선정. 예선(X)에서 12팀이 결승 진출. 득표수는 기사에 없음",,RES-062,KR,B,정성,득표수 NA,https://sports.khan.co.kr/en/article/202609230038007
+관측값,R062B-048,UPICK 케미 투표(여러 그룹 조합 후보),"후보 구성: 결승 후보는 2인 조합 위주지만 3인 조합(한 그룹 내)도 포함. 1위에게 사이니지 광고, 팬이 응원 영상을 만들 수 있다고 안내",,RES-062,KR,B,정성,전 회차 1위가 이번 후보에 다시 오름 → 같은 조합이 반복 상위일 수 있음(표본 1건),https://sports.khan.co.kr/en/article/202609161456007
+관측값,R062B-049,보이즈 II 플래닛 참가자 2인(듀오 무대),계기: 방송 안 '스타 레벨 테스트' 듀오 무대의 사전 공개 클립(2025-07-14)이 화제가 되어 팬이 빠르게 생겼다고 보도,,RES-062,글로벌,B,정성,무대 실력 화제이고 관계성 소비가 아님. 순위 결과는 기사에 없음. 기사 표시 '21.5M'은 조회수인지 불명 → NA,https://www.pinkvilla.com/entertainment/boys-ii-planet-who-are-leo-and-sangwon-know-about-ex-bighit-trainee-a-members-going-viral-for-covering-enhypen-1393748
+관측값,R062B-050,보이즈 II 플래닛 참가자 2인(듀오 무대),공식 활용: 클립과 사진은 방송사(Mnet) 제공 자료,,RES-062,글로벌,B,정성,방송 밖 굿즈·유닛 확장은 못 찾음,https://www.pinkvilla.com/entertainment/boys-ii-planet-who-are-leo-and-sangwon-know-about-ex-bighit-trainee-a-members-going-viral-for-covering-enhypen-1393748
+관측값,R062B-051,ILLIT 모카,"휴식 형태·시점: 2026-04 첫 휴식 후 05 복귀, 06-19 두 번째 휴식 시작, 약 5개월 뒤 11-27 복귀 발표",,RES-062,KR,B,정성,"타 보도는 '일부 일정만 참여'로 전함(검색 요약, D). 이 기사에는 그 언급 없음",https://www.koreatimes.co.kr/entertainment/k-pop/20261127/illits-moka-announces-return-after-5-month-health-hiatus
+관측값,R062B-052,ILLIT 모카,"공식 대응 형태: 소속사가 치료·회복 중이었다고 설명, 점진적 복귀·본인 속도. 본인 Weverse 감사 글, 멤버가 수상 소감(11-15)에서 복귀 언급",,RES-062,KR,B,정성,팬 반응 수치 없음,https://www.koreatimes.co.kr/entertainment/k-pop/20261127/illits-moka-announces-return-after-5-month-health-hiatus
+관측값,R062B-053,ITZY 리아,휴식 형태·시점: 2023-09 휴식 발표(불안 장애 진단) → 앨범 2장 활동·월드투어 불참 → 2024-07 5주년 라이브로 첫 등장,,RES-062,KR,B,정성,휴식 시작 정확한 일자는 기사에 없음,https://tribune.net.ph/2024/07/08/itzys-lia-returns-from-hiatus
+관측값,R062B-054,ITZY 리아,"복귀 방식: 기존 스케줄·촬영에는 불참, 정식 복귀는 하반기 신보부터. 소속사는 증상이 크게 호전됐다고 발표",,RES-062,KR,B,정성,복귀 후 순위·판매는 이 조사에서 못 봄,https://tribune.net.ph/2024/07/08/itzys-lia-returns-from-hiatus
+관측값,R062B-055,트와이스 정연,휴식 형태·시점: 2020-10 첫 휴식(앨범 활동 불참) 후 약 3개월 뒤 2021-01 시상식 무대 복귀 → 2021-08-19 소속사가 무기한 휴식 공지,,RES-062,KR,B,정성,이후 복귀 시점은 이 기사에 없음 → 모름,https://www.koreatimes.co.kr/entertainment/k-pop/20210819/twices-jeongyeon-to-halt-group-act-again-due-to-mental-health-issues
+관측값,R062B-056,강다니엘,"휴식과 복귀 방식: 건강 악화·불안 증상으로 2019년 활동 중단 → 2020-03 솔로 미니앨범 'CYAN'으로 복귀, 방송 출연(2020-03-25)에서 근황 발언",,RES-062,KR,B,정성,음반·차트 지표는 기사에 없음 → NA,https://view.asiae.co.kr/en/article/2020032522041762070
+관측값,R062B-057,더보이즈 선우,보도된 범주: 스태프 대하는 태도 논란(영상이 X에서 확산),,RES-062,KR,B,정성,시비 판단 안 함. 영상 내용 서술은 기사 요약,https://www.koreajoongangdaily.com/entertainment/the-boyz-agency-apologizes-after-sunwoo-criticized-for-alleged-impolite-behavior/12392013
+관측값,R062B-058,더보이즈 선우,공식 대응 형태·시점: 영상 확산 후 소속사가 4/13 저녁 보도자료로 관리 소홀을 사과하고 재발 방지·악성 댓글 법적 대응 예고. 본인은 팬 플랫폼에 글(사과 표현 없음),,RES-062,KR,B,정성,이후 지표·복귀는 기사에 없음 → 모름,https://www.koreajoongangdaily.com/entertainment/the-boyz-agency-apologizes-after-sunwoo-criticized-for-alleged-impolite-behavior/12392013
+관측값,R062B-059,엑스디너리 히어로즈 준한,보도된 범주: 팬 채팅 플랫폼에서의 발언 논란(인종 관련 서술),,RES-062,KR,B,정성,발언 내용은 옮기지 않음. 시비 판단 안 함,https://www.koreatimes.co.kr/entertainment/k-pop/20250701/xdinary-heroes-jun-han-apologizes-for-racial-eugenic-comments
+관측값,R062B-060,엑스디너리 히어로즈 준한,공식 대응 형태: 본인 서면 사과(공식 SNS)와 소속사 사과·교육 강화 약속. 활동 중단 등 징계는 기사에 없음,,RES-062,KR,B,정성,이후 지표는 못 봄 → 모름,https://www.koreatimes.co.kr/entertainment/k-pop/20250701/xdinary-heroes-jun-han-apologizes-for-racial-eugenic-comments
+관측값,R062B-061,알파드라이브원 건우,"공식 대응 형태·시점: 소속사가 4/8 과거 발언 의혹이 사실임을 인정하고 본인과 함께 사과, 활동 중단·그룹 일정 제외, 그룹은 7인 체제 유지",,RES-062,KR,B,정성,발언 내용 옮기지 않음. 복귀 정보 없음. 같은 건을 다룬 Dailian(2026-02-28 표기)와 날짜가 어긋남 → 보도 날짜 표기 신뢰 낮음,https://kbizoom.com/kim-geonwoo-controversy-alpha-drive-one-hiatus-after-debut-issue/
+관측값,R062B-062,알파드라이브원 건우,"팬덤 반응: 두 달간 응원이 줄었다고 서술, 일부 팬은 해명을 요구하는 트럭 시위",,RES-062,KR,B,정성,규모·수치 없음,https://kbizoom.com/kim-geonwoo-controversy-alpha-drive-one-hiatus-after-debut-issue/
+관측값,R062B-063,스트릿 월드 파이터: 디렉터스 워(Mnet),보도된 범주: 티저 인터뷰 편집이 오해를 부른다는 지적(출연 아닌 인물이 티저에 나왔다는 취지의 본인 SNS 글),,RES-062,KR,B,정성,편집 의도 여부는 판단하지 않음. 오디션 출연자 이미지 변화가 아닌 티저 건,https://www.koreatimes.co.kr/entertainment/shows-dramas/20260427/mnets-credibility-on-trial-again-over-street-world-fighter-editing-controversy
+관측값,R062B-064,스트릿 월드 파이터: 디렉터스 워(Mnet),"공식 대응 형태·시점: 티저 공개 후 영상 삭제, '오해 소지 인정, 조작 의도 없음, 앞으로 주의' 입장(한국일보에 전달). 삭제 날짜 불명",,RES-062,KR,B,정성,시청률·반응 수치 없음,https://www.koreatimes.co.kr/entertainment/shows-dramas/20260427/mnets-credibility-on-trial-again-over-street-world-fighter-editing-controversy
+관측값,R062B-065,쇼미더머니 시즌6(Mnet),보도된 범주와 대응: 탈락자 예고편·심사위원 발언 편집을 출연자가 SNS로 비판했다고 전함. 출연자 1인의 사과 영상은 탈락 확정 뒤 방송됐다고 보도. 제작진 별도 입장은 기사에 없음,,RES-062,KR,B,정성,이미지 변화·이후 인지도는 기사에 없음. 개인 병역 관련 서술은 옮기지 않음,https://weekly.khan.co.kr/article/201707241652341
+관측값,R062B-066,퀸덤2(Mnet),"공식 대응 형태·시점: 결선 다음 날 제작진 서면 해명(점수 산정 방식 공개, 집계 확인 주체 언급)",,RES-062,글로벌,B,정성,의혹의 옳고 그름은 판단하지 않음. 이후 시청·팬 반응 지표는 못 봄,https://soompi.com/article/1529338wpp/mnet-responds-to-queendom-2-manipulation-allegations
+관측값,R062B-067,프로듀스 X 101·시리즈 조작,재사용: RES-050이 이미 정리(수사·판결·해체·이미지 영향 서술). 새 수집 없음,,RES-062,KR,B,정성,재사용. 형사 사건 포함이라 B3 표본에는 세지 않음,https://en.wikipedia.org/wiki/Mnet_vote_manipulation_investigation
+관측값,R062B-068,Alliance for My Idol: Analyzing the K-pop Fandom Collaboration Network,"연구 초록(CHI'19 LBW): DCinside 팬 활동 대규모 데이터로 '팬덤 협력 네트워크' 분석: 팬덤끼리 서로 돕는 협력이 흔하고 호혜가 기본이지만 두 팬덤 간 협력량은 자주 불균형이며, 소수 팬덤이 큰 역할",,RES-062,KR,B,정성,초록·서론만 읽음(PDF 앞 3쪽). 표본 규모·기간은 확인 안 함,https://ji1kang.github.io/resources/chi19lbw.pdf
+관측값,R062B-069,"Let's Influence Algorithms Together(Xiao 외, CHI'25)","연구 초록: 핵심 팬이 일반 팬 수백만 명을 움직여 알고리즘에 집단 행동을 하는 과정 2년 민족지. 설득 수사법, 알고리즘에 대한 공동 이해 형성, 플랫폼·문화 간 적응",,RES-062,NA,B,정성,초록 페이지만 읽음. 연구 대상이 K-pop 팬인지 초록에 명시 안 됨 → 모름,https://arxiv.org/abs/2409.10670
+관측값,R062B-070,"Let's Influence Algorithms Together(Xiao 외, CHI'25)","표본: 핵심 팬 43명(+일반 팬 집단), 일반 팬 15명 인터뷰(검색 요약) 명",,RES-062,NA,B,수치,"15명 인터뷰는 검색 요약 정보, 초록 페이지에는 43명만 확인",https://arxiv.org/abs/2409.10670
+관측값,R062B-071,K-Pop Fandom and Political Activism in Thailand's 2020 Student Uprising,연구 초록(IJoC 18): 팬덤 운영 방식과 디지털 숙련·정서적 팬 실천이 정치 참여로 옮겨 간 과정을 추적,,RES-062,기타,B,정성,발행 연도만 확인(월일 모름). 정치 사안이라 DEBUT 맥락과 거리 있음,https://ijoc.org/index.php/ijoc/article/download/22257/4848
+관측값,R062B-072,K-POP 성장의 핵심 동력으로서의 Proactive Fandom에 관한 이론화 연구,"연구 초록(경영학연구 55권 1호): 'Proactive Fan'을 조율된 집단행동을 하는 별개 팬덤 유형으로 개념화, '목적지향적 공식화'로 조직화와 정서적 헌신의 상충을 푼다고 주장",,RES-062,글로벌,B,정성,초록만 읽음. 표본 정보 없음. 학술지 등재 여부 모름,https://scholarworks.sogang.ac.kr/item/047c1434-e383-4bcf-8cc3-37b395be9e32
+관측값,R062B-073,Fandom culture in South Korea(위키),"총공 관련 서술: 팬덤이 스트리밍 팀을 꾸리고 음원 사이트 계정을 수백 개 만든 사례, 지하철 광고 건수를 인기 척도로 쓴다는 서술",,RES-062,KR,C,정성,위키가 '출처 보강 필요' 표시. 인용 출처 대조 전,https://en.wikipedia.org/wiki/Fandom_culture_in_South_Korea
+관측값,R062B-074,Singh(대학 학부 글) Shipping male idols in K-pop,검색 요약: 기획사가 shipping 문화를 이용해 팬 서사에 맞는 콘텐츠를 만든다는 주장과 퀴어성 상품화 우려,,RES-062,글로벌,D,정성,학부 포트폴리오 글. 검색 요약만 봄. 단독 근거 금지,https://edspace.american.edu/atrium/portfolio-item/singh-sophie-shipping-male-idols-in-k-pop
+관측값,R062B-075,이우석(2022) 팬덤과 아티스트 관계(대중음악 30호),검색 요약: 오늘날 K-pop 팬덤이 스타와 상호 고무하는 파트너십을 맺는다고 분석(준사회적 상호작용 출발),,RES-062,KR,D,정성,검색 요약만 봄. 저자·학술지 정보도 요약 기준. 원문 대조 전,https://easc.osu.edu/sites/default/files/2024-09/Wonseok_Lee2022.pdf
+관측값,R063-001,Buried Stars,"team_size: 10 명(여럿, '10여 명')",,RES-063,KR,B,수치,RES-052 재사용(디지털데일리 인터뷰 보도). 개발사 라르고 기준. 공식 크레딧 아님,01-market-research/res-052-part-b-notes.md
+관측값,R063-002,Buried Stars,"cast_named: 7 명(참가자 5 + 스태프 2, 정체불명 1명 별도)",,RES-063,KR,B,수치,"RES-052 재사용(위키 서술, 출처 대조 안 함). 정체불명 인물은 수에 안 넣음",01-market-research/res-052-part-b-notes.md
+관측값,R063-003,Buried Stars,voice: ,,RES-063,글로벌,U,정성,이번 조사에서 보이스 유무를 확인하지 않음. 모름,https://store.steampowered.com/app/1025960/BURIED_STARS/
+관측값,R063-004,Buried Stars,"release_model: 단건 구매(Steam 정가 39.99달러, 2021-11-29)",,RES-063,글로벌,A,정성,RES-052 재사용. 표시값은 접속 환경 기준,https://store.steampowered.com/app/1025960/BURIED_STARS/
+관측값,R063-005,JACK JEANNE,"dev_period: 4.5 년(기획 제안 2016년 여름~발매 2021-03, '4년 반 가까이')",,RES-063,JP,B,수치,파미통 기사(2021-02-25)를 직접 열어 확인. RES-058에서 D였던 값을 B로 올림. 제작사 발언인지 기자 서술인지 구분 안 됨,https://www.famitsu.com/news/202102/25214569.html
+관측값,R063-006,JACK JEANNE,"script_volume: 20 권 이상(일반 소설로 환산, 메인+서브 시나리오 합)",,RES-063,JP,B,수치,기사 서술. 환산 기준(글자 수) 미기재. 개발자 직접 단어 수 아님,https://www.famitsu.com/news/202102/25214569.html
+관측값,R063-007,JACK JEANNE,endings: 20 종 이상,,RES-063,JP,B,수치,기사 서술. 정확한 총수 없음. RES-058은 '루트 7개(6명+주인공 단독)'를 따로 C로 적음,https://www.famitsu.com/news/202102/25214569.html
+관측값,R063-008,JACK JEANNE,standing_art_characters: 30 명분(표정 차분 있는 입 그림),,RES-063,JP,B,수치,입 그림이 있는 인원 수이지 이름 있는 인물 총수는 아님,https://www.famitsu.com/news/202102/25214569.html
+관측값,R063-009,JACK JEANNE,route_count: 7 루트(6명+주인공 단독),,RES-063,JP,C,수치,RES-058 재사용. 대조 전. 엔딩 총수는 모름이라고 적혀 있음,01-market-research/res-058-jack-jeanne-codex.md
+관측값,R063-010,JACK JEANNE,"key_staff: 원작·시나리오·세계관·캐릭터 디자인 이시다 스이, 이벤트 일러스트 160장 이상 직접 작화, SD 일러스트 별도 작가 1명",,RES-063,JP,B,정성,총 인원 수는 기사에 없음(모름),https://www.famitsu.com/news/202102/25214569.html
+관측값,R063-011,JACK JEANNE,"voice: 있음(모바일에도 보이스 유지, 보이스 ON/OFF 가능)",,RES-063,JP,A,정성,RES-058 재사용(회사 공지). 풀보이스 여부는 모름,https://www.broccoli.co.jp/_broccoli/wp-content/uploads/2024/05/230317_jj.pdf
+관측값,R063-012,JACK JEANNE,"release_model: Switch 패키지/DL 단건 → 모바일 1,200엔 단건(첫 공연까지 무료), 육성 파트 삭제",,RES-063,JP,A,정성,RES-058 재사용,https://www.broccoli.co.jp/_broccoli/wp-content/uploads/2024/05/230317_jj.pdf
+관측값,R063-013,I Was a Teenage Exocolonist,script_words: 600000 단어(약),,RES-063,글로벌,B,수치,"Game Developer 기사(스폰서 표기, 2023-02-16)에 개발자 본인이 쓴 글에서 인용한 값으로 보임. 정확한 집계 방식 모름",https://www.gamedeveloper.com/business/-i-was-a-teenage-exocolonist-turns-life-experiences-into-a-card-game
+관측값,R063-014,I Was a Teenage Exocolonist,writers: 2 명(디자이너·코더·리드 작가 1 + 공동 작가 1),,RES-063,글로벌,B,수치,그림·음악 인원은 기사에 없음. 위키는 아티스트 1명 표기. 총 인원은 모름,https://www.gamedeveloper.com/business/-i-was-a-teenage-exocolonist-turns-life-experiences-into-a-card-game
+관측값,R063-015,I Was a Teenage Exocolonist,dev_period: 2017년 개발 시작 → 2022-08-25 출시(약 5년),,RES-063,글로벌,C,수치,위키 서술. 시작 시점 정의가 개발자 표현인지 모름,https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-016,I Was a Teenage Exocolonist,"cast_named: 27 명(이 중 연애 가능 10, 구할 수 있는 인물 7)",,RES-063,글로벌,C,수치,"위키 서술, 원문 대조 안 함",https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-017,I Was a Teenage Exocolonist,events: 800 개 이벤트(조건 분기 수천 개),,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-018,I Was a Teenage Exocolonist,endings: 29 종,,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-019,I Was a Teenage Exocolonist,voice: ,,RES-063,글로벌,U,정성,위키에 언급 없음. 확인 못 함,https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-020,I Was a Teenage Exocolonist,"release_model: 단건 구매(퍼블리셔 Finji, PC·Switch·PS)",,RES-063,글로벌,C,정성,가격은 확인 안 함,https://en.wikipedia.org/wiki/I_Was_a_Teenage_Exocolonist
+관측값,R063-021,Citizen Sleeper,"team_size: 1 명(1인 스튜디오 Jump Over The Age, 캐릭터 그림은 외부 작가 1명)",,RES-063,글로벌,C,수치,위키 서술. 음악 등 외부 협업 인원은 모름,https://en.wikipedia.org/wiki/Citizen_Sleeper
+관측값,R063-022,Citizen Sleeper,"post_release_content: 무료 DLC 3편(Flux 2022-07, Refuge 2022-10, Purge 2023-03)",,RES-063,글로벌,C,정성,위키 서술. 추가 인물 수는 모름,https://en.wikipedia.org/wiki/Citizen_Sleeper
+관측값,R063-023,Citizen Sleeper,endings: ,,RES-063,글로벌,U,정성,'여러 엔딩'만 적혀 있고 총수 모름. 렘·미나 줄거리만 4갈래,https://en.wikipedia.org/wiki/Citizen_Sleeper
+관측값,R063-024,Citizen Sleeper,script_words: ,,RES-063,글로벌,U,정성,검색·위키 모두 단어 수 없음. 모름,https://en.wikipedia.org/wiki/Citizen_Sleeper
+관측값,R063-025,Our Life: Beginnings & Always,script_words: 397000 단어,REF-0497,RES-063,글로벌,A,수치,Steam 상품 설명(개발사 GB Patch Games 표기). 플레이 시간 16~24시간,https://store.steampowered.com/app/1129190/Our_Life_Beginnings__Always/
+관측값,R063-026,Our Life: Beginnings & Always,"romance_targets: 1 명(Cove Holden, 주인공은 맞춤형)",REF-0497,RES-063,글로벌,A,수치,공략 대상 1명으로 글 분량이 큼. 이름 있는 조연 수는 모름,https://store.steampowered.com/app/1129190/Our_Life_Beginnings__Always/
+관측값,R063-027,Our Life: Beginnings & Always,voice: 풀보이스 아님(이름 음성 확장 DLC만 무료로 있음),REF-0497,RES-063,글로벌,A,정성,DLC 내용 설명은 페이지에 없음,https://store.steampowered.com/app/1129190/Our_Life_Beginnings__Always/
+관측값,R063-028,Our Life: Beginnings & Always,"release_model: 기본 무료 + DLC 9종(무료~8.99달러, 전체 42.92달러)",REF-0497,RES-063,글로벌,A,정성,표시값은 2026-12-10 접속 기준. 개발 인원·기간은 모름,https://store.steampowered.com/app/1129190/Our_Life_Beginnings__Always/
+관측값,R063-029,Our Life: Beginnings & Always,team_size: ,REF-0497,RES-063,글로벌,U,정성,개발사 GB Patch Games. 인원·기간 공개 자료 못 찾음. 모름,https://store.steampowered.com/app/1129190/Our_Life_Beginnings__Always/
+관측값,R063-030,Idol Manager,"credited_staff: 디자이너 2(1명은 프로그래머, 1명은 작가) + 아티스트 1 + 작곡가 2 명",REF-0024,RES-063,글로벌,C,수치,위키 크레딧 서술. 취미 시간에 작업한 팀이라는 개발자 발언은 검색 요약에서만 봄(D). 총 인원 모름,https://en.wikipedia.org/wiki/Idol_Manager
+관측값,R063-031,Idol Manager,"release_model: 단건 구매(Steam 2021-07-26, 정가 19.99달러, 할인가 9.99 표시)",REF-0024,RES-063,글로벌,A,정성,RES-022에서도 9.99달러 관측. 아이돌 수는 페이지에 없음(모름),https://store.steampowered.com/app/821880/Idol_Manager/
+관측값,R063-032,Idol Manager,cast_named: ,REF-0024,RES-063,글로벌,U,정성,상품 페이지·위키 모두 아이돌 수 없음. 모름,https://store.steampowered.com/app/821880/Idol_Manager/
+관측값,R063-033,Date Everything!,romance_targets: 100 명(라비시 에디션 +2),,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Date_Everything!
+관측값,R063-034,Date Everything!,script_words: 1200000 단어 이상,,RES-063,글로벌,C,수치,위키 서술. 개발사 발언인지 모름,https://en.wikipedia.org/wiki/Date_Everything!
+관측값,R063-035,Date Everything!,voice_lines: 70000 줄 이상(출연 배우 100명 이상),,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Date_Everything!
+관측값,R063-036,Date Everything!,"pitch_period: 약 4 년(시제품 제작과 퍼블리셔 설득에 쓴 기간, 2022 Team17 계약)",,RES-063,글로벌,C,수치,전체 개발 기간이 아님. 출시 2025-06-17,https://en.wikipedia.org/wiki/Date_Everything!
+관측값,R063-037,Date Everything!,"studio_headcount: 50 이상 명(스튜디오 전체, 2025-06 보도자료)",,RES-063,글로벌,D,수치,검색 결과 요약에서만 봄(원문 열람 못 함). 이 게임 한 편의 인원이 아님. 게임 단독 인원은 모름,https://www.gamedeveloper.com/press-release/team17-digital-and-sassy-chap-games-announce-partnership-to-publish-sandbox-dating-sim-date-everything-
+관측값,R063-038,Hatoful Boyfriend,team_size: 1(기술 작업 대부분) + 보조 1 명,,RES-063,JP,C,수치,위키 서술. 도진 서클 PigeoNation 원작. 2014 리메이크는 Mediatonic,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-039,Hatoful Boyfriend,dev_period: 약 7 개월,,RES-063,JP,C,수치,위키 서술. 대부분 이야기 쓰기에 씀,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-040,Hatoful Boyfriend,"romance_targets: 8 명(원작), 리메이크 +2 = 10",,RES-063,JP,C,수치,위키 서술,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-041,Hatoful Boyfriend,endings: 13 종(리메이크 14),,RES-063,JP,C,수치,위키 서술,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-042,Hatoful Boyfriend,voice: 게임 본편은 보이스 없음(드라마 CD만),,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-043,Hatoful Boyfriend,"release_model: 무료 체험판(2011-07) → 유료 Plus → 완전판, 2014 리메이크",,RES-063,JP,C,정성,가격 모름. 단계 확장 사례,https://en.wikipedia.org/wiki/Hatoful_Boyfriend
+관측값,R063-044,Monster Prom,"credited_staff: 디렉터·디자이너·작가 1, 프로그래머 1, 아티스트 1, 작가 2, 작곡가 1 명",,RES-063,글로벌,C,수치,위키 크레딧. 총 인원 모름. 개발 기간도 모름(킥스타터 완료 2016-11 → 출시 2018-04 사이),https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R063-045,Monster Prom,romance_targets: 6 명(출시) → 2019 확장으로 8,,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R063-046,Monster Prom,"endings: 47 종 이상 시크릿 엔딩(이벤트 1,300개 이상)",,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R063-047,Monster Prom,post_release_content: Second Term(2019-02): 새 연애 대상 2명·엔딩·보이스 추가 / XXL 묶음,,RES-063,글로벌,C,정성,위키 서술. 보이스는 일부만,https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R063-048,Stardew Valley,team_size: 1 명(그림·음악·효과음 포함 혼자),,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Stardew_Valley
+관측값,R063-049,Stardew Valley,dev_period: 약 5 년(출시 2016-02-26),,RES-063,글로벌,C,수치,위키 서술,https://en.wikipedia.org/wiki/Stardew_Valley
+관측값,R063-050,Stardew Valley,romance_targets: 12 명(성별 무관 결혼 가능),,RES-063,글로벌,C,수치,위키 서술. 이름 있는 주민 총수는 안 적힘(모름),https://en.wikipedia.org/wiki/Stardew_Valley
+관측값,R063-051,Stardew Valley,voice: ,,RES-063,글로벌,U,정성,확인 안 함. 모름,https://en.wikipedia.org/wiki/Stardew_Valley
+관측값,R063-052,Persona 5,"dev_period: 5 년(예비 작업 2008~, 본 개발은 Catherine(2011) 뒤)",,RES-063,JP,C,수치,위키 서술,https://en.wikipedia.org/wiki/Persona_5
+관측값,R063-053,Persona 5,team_size: 40 → 70 명(본 개발 중. 기획 15·프로그래머 15·디자이너 30~45),,RES-063,JP,C,수치,"위키 서술, 출처 대조 안 함",https://en.wikipedia.org/wiki/Persona_5
+관측값,R063-054,Persona 5,confidant_count: ,,RES-063,JP,U,정성,위키에서 총수를 못 찾음. 모름,https://en.wikipedia.org/wiki/Persona_5
+관측값,R063-055,Persona 5,"voice: 있음(영어 더빙, 일본어 더빙은 무료 DLC. 주인공은 말 없음)",,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Persona_5
+관측값,R063-056,Persona 5,"release_model: 단건 구매 + 유료 의상·페르소나 DLC, 개선판 Royal(2019)",,RES-063,JP,C,정성,가격 모름,https://en.wikipedia.org/wiki/Persona_5
+관측값,R063-057,A3!,cast_named: 25 명(4개 극단 각 6명 + 이즈미),REF-0162,RES-063,JP,C,수치,위키 서술. 출시 시점 인원 모름(후속 추가 여부 확인 못 함),https://en.wikipedia.org/wiki/A3!
+관측값,R063-058,A3!,release_model: ,REF-0162,RES-063,JP,U,정성,위키에 과금 방식 없음. 일반적으로 가챠로 알려졌으나 이번에 확인 못 함. 모름. 출시 2017-01-27,https://en.wikipedia.org/wiki/A3!
+관측값,R063-059,A3!,voice: 있음(인물마다 일본어 성우),REF-0162,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/A3!
+관측값,R063-060,Ensemble Stars!,cast_named: ,,RES-063,JP,U,정성,위키 기준 현재 약 64명 나열이나 2015 출시 시점 인원은 모름. 추가 시기 구분 없음,https://en.wikipedia.org/wiki/Ensemble_Stars!
+관측값,R063-061,Ensemble Stars!,"post_release_content: 유닛 추가(ALKALOID·Crazy:B 2019-11 발표, 이후 MELLOW DEAR US), 2020 재출시",,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Ensemble_Stars!
+관측값,R063-062,Ensemble Stars!,"release_model: 가챠(2015-04-28 출시, '라이프 시뮬레이션 가챠')",,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Ensemble_Stars!
+관측값,R063-063,Ensemble Stars!,"developer: Cacalia Studio 개발, Happy Elements 배급",,RES-063,JP,C,정성,인원 모름,https://en.wikipedia.org/wiki/Ensemble_Stars!
+관측값,R063-064,IDOLiSH7,idols: 16 명(IDOLiSH7 7 + TRIGGER 3 + Re:vale 2 + ZOOL 4),REF-0100,RES-063,JP,C,수치,"위키 서술. 2015-08 출시 때는 일부만이고 Re:vale는 2장, ZOOL은 3장에서 추가됨(위키)",https://en.wikipedia.org/wiki/Idolish7
+관측값,R063-065,IDOLiSH7,"post_release_content: Re:vale 2장, ZOOL 3장에서 추가",REF-0100,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Idolish7
+관측값,R063-066,IDOLiSH7,voice: 있음(인물마다 성우),REF-0100,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Idolish7
+관측값,R063-067,Uta no Prince-sama,"route_count: 7 개 주요 줄기(처음 3개 열림, All Star는 4개)",REF-0541,RES-063,JP,C,수치,위키 서술. 총 인물 수는 안 적힘(모름),https://en.wikipedia.org/wiki/Uta_no_Prince-sama
+관측값,R063-068,Uta no Prince-sama,release_model: 콘솔 단건 시리즈(2010~) → 모바일 리듬 가챠(Shining Live 2017),REF-0541,RES-063,JP,C,정성,가격 모름,https://en.wikipedia.org/wiki/Uta_no_Prince-sama
+관측값,R063-069,Uta no Prince-sama,voice: 있음(STARISH·Quartet Night 성우 명시),REF-0541,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Uta_no_Prince-sama
+관측값,R063-070,Princess Maker 2,endings: 74 종,,RES-063,JP,C,수치,위키 서술. 1993 출시 개발사 Gainax. 인원 모름,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R063-071,Princess Maker 2,"post_release_content: 리메이크(Refine 2004, Regeneration 2024), 추가 인물 여부 모름",,RES-063,JP,C,정성,위키 서술,https://en.wikipedia.org/wiki/Princess_Maker_2
