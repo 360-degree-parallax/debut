@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'research-db')
 GRADES = {'A', 'B', 'C', 'D', 'U'}
 VTYPES = {'관측', '보도', '추정', '계산', '자기보고', '회사주장'}
-FIELDS = ['id', 'res', 'kind', 'entity', 'market', 'platform', 'category', 'metric', 'value', 'unit',
+FIELDS = ['id', 'ref', 'res', 'kind', 'entity', 'market', 'platform', 'category', 'metric', 'value', 'unit',
           'denom', 'grade', 'vtype', 'otype', 'url', 'pub', 'obs', 'limits', 'file']
 NUM = re.compile(r'^[-+~약]?\s*[\d,]*\.?\d+\s*[%+]?$')
 
@@ -70,7 +70,7 @@ def common(r, fn, fallback):
     raw = na(r.get('market') or r.get('region'))
     if raw and market(raw) in ('기타', '글로벌') and raw not in ('글로벌', '기타'):
         extra['market_raw'] = raw
-    return dict(id=r.get('record_id', ''), res=resid(r.get('research_id'), fallback),
+    return dict(ref='', id=r.get('record_id', ''), res=resid(r.get('research_id'), fallback),
                 kind=kind(r.get('value'), r.get('kind')), entity=na(r.get('entity')),
                 market=market(r.get('market') or r.get('region')), platform=na(r.get('platform')),
                 category=na(r.get('category')) or na(r.get('category_detail')), metric=na(r.get('metric')),
@@ -83,7 +83,7 @@ def common(r, fn, fallback):
 
 def blank(fn, res, i, **kw):
     d = {k: '' for k in FIELDS}
-    d.update(id=f'{res.lower()}-{i:04d}', res=res, file=fn, market='NA', extra={})
+    d.update(id=f'{res.lower()}-{i:04d}', res=res, file=fn, market='NA', extra={}, ref='')
     d.update(kw)
     d['kind'] = kind(d['value'], kw.get('kind', ''))
     return d
@@ -117,6 +117,68 @@ def odd(rows, fn, res):
                              category='해외 사례', metric='근거', kind='정성', value=r['evidence'],
                              url=r['source'], grade='B', vtype='보도', otype='문서'))
     return out
+
+
+TAX = json.load(open(os.path.join(OUT, 'taxonomy.json'), encoding='utf-8'))
+ENUM = {'type': 'type', 'genre': 'genre', 'markets': 'market', 'status': 'status', 'start_format': 'start_format',
+        'protagonist_who': 'protagonist_who', 'protagonist_custom': 'protagonist_custom',
+        'protagonist_gender': 'protagonist_gender', 'pov': 'pov', 'failure': 'failure', 'cast_shape': 'cast_shape',
+        'relation': 'relation', 'intensity': 'intensity', 'late_game': 'late_game', 'bm': 'bm', 'ai_use': 'ai_use',
+        'channels': 'channel'}
+
+
+def load_refs(records):
+    """레퍼런스: refs/index.csv(목록) + refs/cards/*.jsonl(칸). 관측값에 ref id를 붙임."""
+    err = []
+    idx = os.path.join(OUT, 'refs', 'index.csv')
+    if not os.path.exists(idx):
+        return [], err
+    refs, by_alias = [], {}
+    for r in rd(idx):
+        al = [a.strip() for a in r['aliases'].split(' | ') if a.strip()]
+        d = dict(ref=r['ref_id'], name=r['name'], aliases=al, type=r['type'], main=r['main'],
+                 markets=[m for m in r['markets'].split(';') if m], n=0, filled=False)
+        if r['type'] not in TAX['type']:
+            err.append(f"{r['ref_id']}: 종류 '{r['type']}'")
+        refs.append(d)
+        for a in al:
+            by_alias[a] = d
+    for rec in records:
+        d = by_alias.get(rec['entity'])
+        rec['ref'] = d['ref'] if d else ''
+        if d:
+            d['n'] += 1
+    ids = {d['ref']: d for d in refs}
+    recids = {r['id'] for r in records}
+    for p in sorted(glob.glob(os.path.join(OUT, 'refs', 'cards', '*.jsonl'))):
+        for i, line in enumerate(open(p, encoding='utf-8'), 1):
+            if not line.strip():
+                continue
+            try:
+                c = json.loads(line)
+            except Exception as e:
+                err.append(f'{os.path.basename(p)}:{i} JSON 오류 {e}')
+                continue
+            d = ids.get(c.get('ref'))
+            if not d:
+                err.append(f"{os.path.basename(p)}:{i} 모르는 ref {c.get('ref')}")
+                continue
+            for k, cell in c.items():
+                if k in ('ref', 'name'):
+                    continue
+                if isinstance(cell, dict) and k in ENUM:
+                    vs = cell.get('v')
+                    vs = vs if isinstance(vs, list) else [vs]
+                    bad = [v for v in vs if v not in TAX[ENUM[k]]]
+                    if bad:
+                        err.append(f"{c['ref']}.{k}: 목록에 없는 값 {bad}")
+                if isinstance(cell, dict):
+                    miss = [e for e in cell.get('ev', []) if e not in recids]
+                    if miss:
+                        err.append(f"{c['ref']}.{k}: 없는 근거 id {miss[:3]}")
+                d[k] = cell
+            d['filled'] = True
+    return refs, err
 
 
 def ledger():
@@ -204,13 +266,18 @@ def main():
     research = sorted(research.values(), key=lambda d: d['res'])
     no_data = [d['res'] for d in research if not d['records'] and d['doc']]
 
-    db = dict(research=research, records=records, findings=findings,
+    refs, rerr = load_refs(records)
+    err += rerr
+    db = dict(research=research, records=records, findings=findings, refs=refs,
               counts=dict(research=len(research), records=len(records), findings=len(findings),
                           numbers=sum(r['kind'] == '수치' for r in records),
-                          notes=sum(r['kind'] == '정성' for r in records)))
+                          notes=sum(r['kind'] == '정성' for r in records), refs=len(refs),
+                          refs_main=sum(1 for x in refs if x.get('main') == 'Y'),
+                          refs_filled=sum(1 for x in refs if x.get('filled'))))
     with open(os.path.join(OUT, 'research-db.json'), 'w', encoding='utf-8') as f:
         f.write('{"counts":' + json.dumps(db['counts'], ensure_ascii=False) + ',\n"research":[\n')
         f.write(',\n'.join(json.dumps(x, ensure_ascii=False) for x in research))
+        f.write('],\n"refs":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in refs))
         f.write('],\n"findings":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in findings))
         f.write('],\n"records":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in records) + ']}\n')
     with open(os.path.join(OUT, 'research-db.csv'), 'w', newline='', encoding='utf-8') as f:

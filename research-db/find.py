@@ -7,6 +7,9 @@
   python3 research-db/find.py --res RES-030           # 조사 하나: 요약 + 관측값 + FND
   python3 research-db/find.py --gap                   # 빈칸(U 등급 · 관측값 없는 조사)
   python3 research-db/find.py --fnd 아이돌             # 발견(FND)에서 찾기
+  python3 research-db/find.py --ref REF-0001          # 레퍼런스 카드(칸 전부 + 근거 줄)
+  python3 research-db/find.py --refs --type 게임 BL    # 레퍼런스 목록 찾기
+  python3 research-db/find.py --ent "포니"             # 대상 이름이 정확히 같은 관측값 전부(id 포함)
 """
 import argparse, json, os, sys
 
@@ -33,8 +36,43 @@ def main():
     a.add_argument('--market'); a.add_argument('--grade'); a.add_argument('--kind')
     a.add_argument('--res'); a.add_argument('--gap', action='store_true')
     a.add_argument('--fnd', nargs='*'); a.add_argument('--limit', type=int, default=40)
+    a.add_argument('--ref'); a.add_argument('--refs', action='store_true'); a.add_argument('--type')
+    a.add_argument('--ent', action='append')
     o = a.parse_args()
     db = load()
+
+    if o.ent:
+        rs = [r for r in db['records'] if r['entity'] in o.ent]
+        for r in rs:
+            print(r['id'] + ' ' + line(r))
+        print(f'— {len(rs)}줄')
+        return
+
+    if o.refs:
+        ws = [w.lower() for w in o.words]
+        rs = [d for d in db.get('refs', []) if (not o.type or d['type'] == o.type)
+              and all(w in json.dumps(d, ensure_ascii=False).lower() for w in ws)]
+        for d in rs[:o.limit]:
+            print(f"{d['ref']} [{d['type']} · 관측 {d['n']} · {'칸 채움' if d.get('filled') else ('주요' if d['main'] == 'Y' else '기본')}] {d['name']}")
+        print(f'— {len(rs)}개')
+        return
+
+    if o.ref:
+        d = next((x for x in db.get('refs', []) if x['ref'] == o.ref.upper()), None)
+        if not d:
+            sys.exit('없는 ref')
+        print(f"{d['ref']} {d['name']} ({d['type']}) 다른 이름: {', '.join(d['aliases'])}")
+        for k, v in d.items():
+            if isinstance(v, dict):
+                val = v.get('v')
+                val = ', '.join(map(str, val)) if isinstance(val, list) else val
+                print(f"  {k}: {val} [{v.get('g', '')}]" + (f"  ⚠ {v['note']}" if v.get('note') else ''))
+            elif isinstance(v, list) and k not in ('aliases', 'markets'):
+                print(f'  {k}:')
+                for x in v:
+                    print('    - ' + (json.dumps(x, ensure_ascii=False) if isinstance(x, dict) else str(x)))
+        print(f"  근거 관측값 {d['n']}줄: python3 research-db/find.py --ent \"{d['aliases'][0]}\"")
+        return
 
     if o.fnd is not None:
         ws = [w.lower() for w in o.fnd + o.words]
