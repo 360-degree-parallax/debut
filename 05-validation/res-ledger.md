@@ -33,9 +33,9 @@
 | RES-032 | 여성향 결제 동기 | 완료(App Store 리뷰 500건, Google Play·커뮤니티 미포함) | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) |
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 완료(전환 수치는 대부분 비공개) | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) |
-| RES-035 | 인기·비인기 캐릭터 요인 | 탐색 완료 — 캐릭터 96개, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) |
+| RES-035 | 인기·비인기 캐릭터 요인 | 원문 대조 완료(확인 13·수정 5·미확인 4) — 캐릭터 96개, 미성년 분리 필요, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) · [대조](../01-market-research/res-035-verification.md) |
 | RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
-| RES-037 | 여가시간·세션 경쟁 | 탐색 완료 — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) |
+| RES-037 | 여가시간·세션 경쟁 | 원문 대조 완료(확인 10·수정 6·미확인 3) — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) · [대조](../01-market-research/res-037-verification.md) |
 | RES-038 | 해외 여성향 시장 | 원문 대조 완료(확인 24·수정 5) — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) · [대조](../01-market-research/res-038-verification.md) |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 완료 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
