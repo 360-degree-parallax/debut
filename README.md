@@ -1,6 +1,6 @@
 # DEBUT — 프로젝트 기획 지식베이스
 
-> **지금 단계: 기본 시나리오·콘셉트 확정(2026-12-11).** [시나리오 기준안](04-scenario/scenario-baseline.md)과 [결정 기록](06-decisions/decision-log.md)이 최신 기준. 세부 제품 기획·퍼널·일정·매출 모델은 초안(DEC-018).
+> **지금 단계: 기본 시나리오·콘셉트 및 세계관 핵심 명칭 확정(2026-12-11).** [시나리오 기준안](04-scenario/scenario-baseline.md)과 [결정 기록](06-decisions/decision-log.md)이 최신 기준. 세부 제품 기획·퍼널·일정·매출 모델은 초안(DEC-018).
 
 2026-12-10 · v0.4 · 1인 운영 · 여성향 · 2.5D 세미리얼 · 독립 웹게임으로 바로 검증 · 앱 출시는 최종 목표 후보
 
@@ -14,7 +14,7 @@
 2. [시장 조사](01-market-research/market-landscape.md) / [아이돌 웹소설](01-market-research/idol-webnovels.md) / [출처](01-market-research/sources.md)
 3. [제품 3C](02-product/3c-analysis.md) / [제품 아이디어](02-product/product-ideas.md)
 4. [GTM 3C](03-gtm/3c-analysis.md) / [마케팅 아이디어](03-gtm/marketing-ideas.md)
-5. [확정 시나리오 기준안](04-scenario/scenario-baseline.md) / [시나리오 3C](04-scenario/3c-analysis.md) / [시나리오 아이디어](04-scenario/scenario-ideas.md)
+5. [확정 시나리오 기준안](04-scenario/scenario-baseline.md) / [세계관·고유명사](04-scenario/world-baseline.md) / [시나리오 3C](04-scenario/3c-analysis.md) / [시나리오 아이디어](04-scenario/scenario-ideas.md)
 6. [검증 백로그](05-validation/hypothesis-backlog.md) / [실험 설계](05-validation/experiment-design.md) / [매출 모델](05-validation/revenue-model.md)
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
