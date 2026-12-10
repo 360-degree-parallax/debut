@@ -1,6 +1,6 @@
 # RES-041 원문 대조 결과
 
-원문 대조 결과: 확인 9 / 수정 0 / 삭제 0 / 미확인 8 (대상 17)
+원문 대조 결과: 확인 11 / 수정 0 / 삭제 0 / 미확인 6 (대상 17)
 
 - 대상 문서: [frontia-review-insights.md](frontia-review-insights.md) (CSV 없음)
 - 대조일: 2026-12-10 · 대조자: Claude

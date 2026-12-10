@@ -8,7 +8,7 @@
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
 |---|---|---|---|---|
-| RES-001~010 | 초기 레퍼런스(월간아이돌·프론티아·플레이브·데못죽·더 루키 등) | 완료 | 초기 | [market-landscape](../01-market-research/market-landscape.md) · [idol-webnovels](../01-market-research/idol-webnovels.md) |
+| RES-001~010 | 초기 레퍼런스(월간아이돌·프론티아·플레이브·데못죽·더 루키 등) | 원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), Fandom Tycoon 404, 웹 직접 경쟁작은 CENTER·PLAYORA 둘 | 초기 | [market-landscape](../01-market-research/market-landscape.md) · [idol-webnovels](../01-market-research/idol-webnovels.md) · [대조](../01-market-research/res-001-010-verification.md) |
 | RES-011 | 실사형 AI·가상 아이돌 팬 반응 | 완료(원문 대조) | Claude | [res-011](../01-market-research/res-011-ai-idol-reception.md) |
 | RES-012 | 활자돌·웹툰 팬의 실사화 수용 | 완료(원문 대조) | Claude | [res-012](../01-market-research/res-012-webnovel-live-action.md) |
 | RES-013 | 팬 채널과 반응 형식 | 완료(원문 대조) | Claude | [res-013](../01-market-research/res-013-fan-channels.md) |
@@ -23,9 +23,9 @@
 | RES-022 | 육성×연애×군상극 비교 | 원문 대조 완료(확인 35·수정 12·미확인 5) — 유형 이중 코딩 73%(κ0.61, 블라인드 아님), 리뷰 κ0.75~1.00. 군상극 근거 '약~중'으로 낮춤, (c) 돈 불만 25%→약 12%(언급 25%), (b) 성공 사례 없음 | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) · [대조](../01-market-research/res-022-verification.md) |
 | RES-023 | 직접 경쟁 UX(포니·프론티아·크랙·제타 등) | 일부(공개 설명만, 실제 플레이 미실행) | — | 계획 |
 | RES-024 | 프롤로그 성과·실패 | 탐색 완료(상 10·중 12·하 20 + 참고 7, 글로벌판, 코딩 1인) — 원문 대조 전 | Claude | [res-024](../01-market-research/res-024-prologue-benchmarks.md) |
-| RES-025 | 팬덤 행동·댓글 애착 | 일부 완료(정성) | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) |
+| RES-025 | 팬덤 행동·댓글 애착 | 원문 대조 완료(확인 5·수정 3·미확인 9) — 댓글 관측은 제3자 미러(imginn)라 D, 근거 강도 '약' | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) · [대조](../01-market-research/res-025-verification.md) |
 | RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
-| RES-027 | 지불 가치·CLIFF 가격 | 일부 완료(공개 상품) | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) |
+| RES-027 | 지불 가치·CLIFF 가격 | 원문 대조 완료(확인 13·수정 3) — Blank Space 3화는 50코인 유료 확장판(4·5화 무료) = '본편 무료 + 확장판 유료' 방식. 가격 구조가 몇 주 안에 바뀜 | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) · [대조](../01-market-research/res-027-verification.md) |
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
 | RES-029 | 공식 서사 vs 개인 분기 | 탐색 완료, 대조 전 (대상 20·CSV 73행·리뷰 1,500건 자기 검수) — 공유 본편 + 개인 층 분리가 주류, 정사가 '내 관계 자리'를 흔들 때 반발 최대, AI 채팅 불만은 캐붕보다 기억 | Claude | [res-029](../01-market-research/res-029-canon-vs-personal.md) |
 | RES-030 | 4개 시장 크기(한·일·대만·미국) | 일부 완료, 대조 전 (CSV 55행·출처 24, A13·B32·C1·D7·U2) — 웹 결제 비중·대만 대부분 빈칸, 스토어·산업 매출이라 DEBUT 웹 TAM 아님. 내부 모순: 2026 Q1 7.5억을 +20%로 적었으나 7.0→7.5억은 약 +7%(대조 때 확인) | Claude | [res-030](../01-market-research/res-030-market-size-4-markets.md) |
@@ -34,7 +34,7 @@
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 원문 대조 완료(확인 24·수정 4·미확인 11) — 수치 사례는 모두 유료 광고 주장, 자연 유입 전환 수치 없음 | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) · [대조](../01-market-research/res-034-verification.md) |
 | RES-035 | 인기·비인기 캐릭터 요인 | 원문 대조 완료(확인 13·수정 5·미확인 4) — 캐릭터 96개, 미성년 분리 필요, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) · [대조](../01-market-research/res-035-verification.md) |
-| RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
+| RES-036 | IP 콘텐츠 수명·장기 운영 | 원문 대조 일부(확인 14·수정 5·미확인 6) — CSV 집계는 모두 맞음, 행 원문 대조는 403으로 못 함, Urlebird 등급 B→C/D | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) · [대조](../01-market-research/res-036-verification.md) |
 | RES-037 | 여가시간·세션 경쟁 | 원문 대조 완료(확인 10·수정 6·미확인 3) — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) · [대조](../01-market-research/res-037-verification.md) |
 | RES-038 | 해외 여성향 시장 | 원문 대조 완료(확인 24·수정 5) — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) · [대조](../01-market-research/res-038-verification.md) |
 | RES-043 | 4개 시장 소재 수용성 | 일부 완료, 대조 전 (CSV 54행·출처 28, A25·B23) — 대만 녹색(잠정)·미국 노랑·일본 노랑(빨강 쪽), 막히는 곳은 'AI 티' | Claude | [res-043](../01-market-research/res-043-cross-market-acceptance.md) |
@@ -42,7 +42,7 @@
 | RES-045 | 4개 시장 웹 결제·가격·법·현지화 | 일부 완료, 대조 전 (CSV 56줄, A45·B4·C4·D2·U1, 법률 자문 아님) — Stripe 한·대만 미지원, Paddle은 코인·데이팅 금지, 미국 뉴욕·캘리포니아 AI 동반자법이 가장 큰 막힘 | Claude | [res-045](../01-market-research/res-045-payments-law-localization.md) |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
-| RES-041 | 프론티아 리뷰·3C | 완료 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) |
+| RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
 | RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 완료 | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) |
 
 ## 번호 이력
