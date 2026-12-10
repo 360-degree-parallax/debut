@@ -36,6 +36,7 @@
 | RES-022 | 육성×연애×군상극 구조 비교 | [res-022](01-market-research/res-022-structure-comparison.md) | Claude |
 | RES-024 | 프롤로그(첫 화) 성과별 비교 | [res-024](01-market-research/res-024-prologue-benchmarks.md) | Claude |
 | RES-031 | 실패·중단한 여성향 IP·서비스 | [res-031](01-market-research/res-031-failed-ip.md) | Claude |
+| RES-044 | 4개 시장 채널·광고비 | [res-044](01-market-research/res-044-channels-ad-costs.md) | Claude |
 | RES-032 | 여성향 결제 동기(리뷰 500건) | [res-032](01-market-research/res-032-willingness-to-pay.md) | Claude |
 | RES-033 | 소비층 교집합(탐색) | [res-033](01-market-research/res-033-audience-overlap.md) | Codex |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | [res-034](01-market-research/res-034-shortform-conversion.md) | Codex |
