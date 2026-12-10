@@ -22,7 +22,7 @@
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마 | 원문 대조 완료(확인 29·수정 4·미확인 4) — muuo:23은 노래 목소리도 AI, 밍아이코어·CLIFF는 AI BL 로맨스 시장(비연애 아이돌 수요 근거로 쓰지 않음). IG 전수 미완 | Codex(+Claude 뮤오) | [res-021](../01-market-research/res-021-2p5d-character-ip.md) · [대조](../01-market-research/res-021-verification.md) |
 | RES-022 | 육성×연애×군상극 비교 | 원문 대조 완료(확인 35·수정 12·미확인 5) — 유형 이중 코딩 73%(κ0.61, 블라인드 아님), 리뷰 κ0.75~1.00. 군상극 근거 '약~중'으로 낮춤, (c) 돈 불만 25%→약 12%(언급 25%), (b) 성공 사례 없음 | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) · [대조](../01-market-research/res-022-verification.md) |
 | RES-023 | 직접 경쟁 UX(포니·프론티아·크랙·제타 등) | 일부(공개 설명만, 실제 플레이 미실행) | — | 계획 |
-| RES-024 | 프롤로그 성과·실패 | 탐색 완료(상 10·중 12·하 20 + 참고 7, 글로벌판, 코딩 1인) — 원문 대조 전 | Claude | [res-024](../01-market-research/res-024-prologue-benchmarks.md) |
+| RES-024 | 프롤로그 성과·실패 | 원문 대조 완료(확인 17·수정 6·미확인 1) — 목표 명시 고친 값 상 7/10·중 5/12·하 5/20, HeyRoro 연애 리얼리티 6편을 빼면 차이 사라짐 → 근거 '약~중'. 재코딩 87%(κ0.71, 맹검 아님) | Claude | [res-024](../01-market-research/res-024-prologue-benchmarks.md) · [대조](../01-market-research/res-024-verification.md) |
 | RES-025 | 팬덤 행동·댓글 애착 | 원문 대조 완료(확인 5·수정 3·미확인 9) — 댓글 관측은 제3자 미러(imginn)라 D, 근거 강도 '약' | Codex | [res-025](../01-market-research/res-025-fan-attachment-followup.md) · [대조](../01-market-research/res-025-verification.md) |
 | RES-026 | 숏폼→게임 15편 실험 | 예약(실험, Gate A) | — | 계획 |
 | RES-027 | 지불 가치·CLIFF 가격 | 원문 대조 완료(확인 13·수정 3) — Blank Space 3화는 50코인 유료 확장판(4·5화 무료) = '본편 무료 + 확장판 유료' 방식. 가격 구조가 몇 주 안에 바뀜 | Codex | [res-027](../01-market-research/res-027-cliff-paywall-benchmarks.md) · [대조](../01-market-research/res-027-verification.md) |
@@ -41,9 +41,9 @@
 | RES-044 | 4개 시장 채널·유료 광고 | 탐색 완료, 대조 전 (CSV 83행·출처 18) — CPM은 벤더 값만(C·D), 한국·대만 CPI 없음 | Claude | [res-044](../01-market-research/res-044-channels-ad-costs.md) |
 | RES-045 | 4개 시장 웹 결제·가격·법·현지화 | 일부 완료, 대조 전 (CSV 56줄, A45·B4·C4·D2·U1, 법률 자문 아님) — Stripe 한·대만 미지원, Paddle은 코인·데이팅 금지, 미국 뉴욕·캘리포니아 AI 동반자법이 가장 큰 막힘 | Claude | [res-045](../01-market-research/res-045-payments-law-localization.md) |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
-| RES-040 | 프론티아 프롤로그·본편 7개 | 완료 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) |
+| RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
-| RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 완료 | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) |
+| RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 원문 대조 완료(확인 18·수정 5·미확인 1) — 1만 미만 36행 누락(여성 전용 14→22), CH ENT.는 남성 역대 22위. 성별 필터 = '그 성별에게 인기 순' | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) · [대조](../01-market-research/res-042-verification.md) |
 
 ## 번호 이력
 - 2026-12-10: Codex 계획의 RES-019·020 → RES-031·032로 옮겼다가, 지시서가 031~038을 쓰면서 지시서 RES-033에 합침. 프론티아 문서 RES-033~035 → RES-039~041. 프론티아 여성향 분석 RES-036 → RES-042. Codex 가설 EXP-009~011 → EXP-012~014.
