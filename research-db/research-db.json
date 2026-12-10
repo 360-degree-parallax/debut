@@ -1,4 +1,4 @@
-{"counts":{"research": 49, "records": 3400, "findings": 181, "numbers": 2502, "notes": 898},
+{"counts":{"research": 50, "records": 3400, "findings": 181, "numbers": 2502, "notes": 898},
 "research":[
 {"res": "RES-001", "topic": "월간아이돌", "importance": "B", "skeleton": "TYC;IDOL", "best_grade": "A", "summary": "육성 모바일 수요", "doc": "01-market-research/market-landscape.md", "status": "원문 대조 완료(확인 18·수정 5·미확인 3) — 웹소설 조회 수 고침(망나니 PD 9,992만 등), Fandom Tycoon 404, 웹 직접 경쟁작은 CENTER·PLAYORA 둘", "records": 2, "findings": 0},
 {"res": "RES-001~010", "topic": "", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "", "records": 11, "findings": 0},
@@ -48,7 +48,8 @@
 {"res": "RES-045", "topic": "4개 시장 웹 결제·가격·법·현지화", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "원문 대조 완료(확인 20·수정 4·미확인 10, 법률 자문 아님) — 결제 경로 모두 확인. 한국 AI기본법 과태료 최소 1년 유예, 대만 영업세 기준 60만(2025-04-07), 대만 7일 해지는 미리보기 있으면 제외, 뉴욕 Article 48은 '연령 확인 도입'이 법 문장에 가까움", "records": 56, "findings": 8},
 {"res": "RES-046", "topic": "데뷔까지 기간 레퍼런스: 데못죽·아이돌 웹소설 시간 제한, 한국 아이돌 서바이벌 방송(회차·주·인원·데뷔 인원)", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "수집 끝(원문 대조 전)", "records": 60, "findings": 0},
 {"res": "RES-047", "topic": "BL 문법 시장 크기: 한국·일본·대만·미국 BL 웹소설·웹툰·드라마·게임·AI BL 숏드라마 규모와 여성 소비 비중", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "수집 끝(원문 대조 전)", "records": 56, "findings": 0},
-{"res": "RES-048", "topic": "아이돌 육성 게임의 데뷔 뒤 콘텐츠·과금 구조: 월간 아이돌 외 4~6개", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "수집 끝(원문 대조 전), 메인 판단 7장", "records": 107, "findings": 0}],
+{"res": "RES-048", "topic": "아이돌 육성 게임의 데뷔 뒤 콘텐츠·과금 구조: 월간 아이돌 외 4~6개", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "수집 끝(원문 대조 전), 메인 판단 7장", "records": 107, "findings": 0},
+{"res": "RES-049", "topic": "팀 대항 재기 서바이벌(킹덤·로드 투 킹덤·피크타임 등) 구조 · 7년 계약과 재계약·해체 사례", "importance": "", "skeleton": "", "best_grade": "", "summary": "", "doc": "", "status": "진행 중(Sonnet 수집 → Claude 판단)", "records": 0, "findings": 0}],
 "findings":[
 {"fnd": "FND-0001", "res": "RES-032", "text": "결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.", "grade": "C", "verified": "수정 반영", "skeleton": "BM", "funnel": "첫 결제", "motive": "NA", "risk": "NA", "direction": "중립", "url": "https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json"},
 {"fnd": "FND-0002", "res": "RES-032", "text": "성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).", "grade": "C", "verified": "확인", "skeleton": "TYC;BM", "funnel": "첫 결제", "motive": "성취", "risk": "NA", "direction": "반대", "url": "https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json"},
