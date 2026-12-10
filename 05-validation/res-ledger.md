@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-10 — main, `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지) 확인.
 
-**다음 새 번호: RES-063**
+**다음 새 번호: RES-064**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -29,7 +29,7 @@
 | RES-028 | 제작 경제성(시간·원가) | 예약(직접 제작 기록 필요) | — | 계획 |
 | RES-029 | 공식 서사 vs 개인 분기 | 원문 대조 완료(확인 10·수정 3·미확인 7) — LADS 59%는 'Valko 언급' 비율(정사 변경이 관계를 흔든다는 해석과 분리), -68%는 발표 전부터 하락 → 멤버 구성 고정 근거 약~중. 기억 > 캐붕 방향은 재현 | Claude | [res-029](../01-market-research/res-029-canon-vs-personal.md) · [대조](../01-market-research/res-029-verification.md) |
 | RES-030 | 4개 시장 크기(한·일·대만·미국) | 원문 대조 완료(확인 22·수정 5·미확인 8) — 7억·7.5억 모두 원문 값(연감이 2025 Q1 값을 고친 것으로 보임, 둔화 결론 유지), WEBTOON 10-K 일치, 오토메 대만 0.15·한국 0.06억 달러로 소폭 하향(순서 같음) | Claude | [res-030](../01-market-research/res-030-market-size-4-markets.md) · [대조](../01-market-research/res-030-verification.md) |
-| RES-031 | 실패·중단 여성향 IP | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
+| RES-031 | 실패·중단 여성향 IP (2026-12-10 확장 묶음 'AI 크리에이터 성장 정체' 수집 중, 같은 번호) | 원문 대조 완료(확인 29·수정 6·미확인 12) — 확장 묶음 미실행 | Claude | [res-031](../01-market-research/res-031-failed-ip.md) · [대조](../01-market-research/res-031-verification.md) |
 | RES-032 | 여성향 결제 동기 | 원문 대조 완료(확인 25·수정 5·미확인 3) — 이중 코딩 n=40: 구매 70%(κ0.43)·동기 65%·불만 27.5%. 구매·불만 수는 하한 | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) · [대조](../01-market-research/res-032-verification.md) |
 | RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 원문 대조 완료(확인 24·수정 4·미확인 11) — 수치 사례는 모두 유료 광고 주장, 자연 유입 전환 수치 없음 | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) · [대조](../01-market-research/res-034-verification.md) |
@@ -57,6 +57,7 @@
 | RES-060 | 반증: 관계 중심 남자 아이돌 육성극은 팔리나 — 서비스 종료·축소 사례, 생존 비교, 육성 노역 비판, 단건형 성과 | 수집 중 | Claude(수집 Sonnet) | DEC-032 · RES-022 · 032 · 058 |
 | RES-061 | 게임 정식 제목 후보 겹침 확인(DEBUT · PROJECT : BLOOM · BLOOM · BLUV) — 스토어 · 상표 공개 검색, 법률 판단 아님 | 수집 중 | Claude(수집 Sonnet) | 결정 장부 2026-12-11 브랜드 |
 | RES-062 | 인계 P1 — 직캠 확산 · 순위 역전 · 총공 · 팬덤 조합 · 논란 후 회복의 실제 사례(보도 사실만, 시비 판단 없음). P2(잭 잔느 굿즈·IP)는 사용자 지시로 보류 | 수집 중 | Claude(수집 Sonnet) | DEC-031 · RES-049 · 059 |
+| RES-063 | 등장인물 수와 제작 규모 — 비교작 인물 수 · 팀 · 기간 · 글 분량 · 보이스, 1인·소규모 사례(24인 설계 감당 가능성 근거) | 수집 중 | Claude(수집 Sonnet) | DEC-032 · RES-052 · 058 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
