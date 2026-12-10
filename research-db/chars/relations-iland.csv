@@ -1,7 +1,7 @@
 rel_id,work,from,to,type,public_frame,actual,start,end,change_event,grade,ev
-R-iland-001,REF-0052,CHR-0507,CHR-0500,보호,1위 아이랜더가 면제권을 동료에게 쓴 장면,해당 없음,4화,4화,E-iland-ex(4화 면제권),B,R059-ILAND-071;R059-ILAND-003
-R-iland-002,REF-0052,CHR-0500,CHR-0509,라이벌,동점 후보 중 한 명만 남는 규칙(면제권의 비용),해당 없음,4화,4화,타키 그라운드 이동,B,R059-ILAND-083;R059-ILAND-024
-R-iland-003,REF-0052,CHR-0507,CHR-0509,동료,면제권 때문에 동료가 방출되자 눈물로 사과·재회를 약속한 장면,해당 없음,4화,4화,방출 뒤 방송 장면,B,R059-ILAND-072;R059-ILAND-083
+R-iland-001,REF-0052,CHR-0507,CHR-0500,보호,1위 아이랜더가 면제권을 동료에게 쓴 장면,해당 없음,4화,4화,E-iland-026,B,R059-ILAND-071;R059-ILAND-003
+R-iland-002,REF-0052,CHR-0500,CHR-0509,라이벌,동점 후보 중 한 명만 남는 규칙(면제권의 비용),해당 없음,4화,4화,E-iland-028,B,R059-ILAND-083;R059-ILAND-024
+R-iland-003,REF-0052,CHR-0507,CHR-0509,동료,면제권 때문에 동료가 방출되자 눈물로 사과·재회를 약속한 장면,해당 없음,4화,4화,E-iland-028,B,R059-ILAND-072;R059-ILAND-083
 R-iland-004,REF-0052,CHR-0504,CHR-0503,동료,리더가 센터(1파트)를 넘겨 준 장면,해당 없음,2~3화,3화,주제곡 센터 교환,B,R059-ILAND-052;R059-ILAND-046
 R-iland-005,REF-0052,CHR-0501,CHR-0503,동료,그라운더 공동 리더,해당 없음,4화,4화,NA,B,R059-ILAND-033;R059-ILAND-047
 R-iland-006,REF-0052,CHR-0509,CHR-0511,라이벌,유닛 면제 규칙으로 한 명이 남고 다른 한 명이 탈락,해당 없음,8화,8화,건우 탈락,B,R059-ILAND-085;R059-ILAND-094;R059-ILAND-005

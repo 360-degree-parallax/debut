@@ -6289,17 +6289,17 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R059-ILAND-061,박성훈(Sunghoon),"final_global_vote: 108만8413표, 글로벌 투표 6위(글로벌이 고른 마지막 데뷔 멤버) 표",,RES-059,KR,B,수치,,https://www.xportsnews.com/article/1327129
 관측값,R059-ILAND-062,박성훈(Sunghoon),concept_test_leader: 콘셉트 테스트에서 김선우와 함께 팀 리더로 지명,,RES-059,KR,B,정성,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-063,박성훈(Sunghoon),debut: ENHYPEN 데뷔 2020-11-30 날짜,,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
-관측값,R059-ILAND-064,김선우(Sunoo),dropout_vote_ep4: 방출 투표 8표로 세 번째 방출자로 호명되어 그라운드로 이동. 투표한 이희승·케이 등의 발언이 방송됨,,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
+관측값,R059-ILAND-064,김선우(Sunoo),dropout_vote_ep4: 방출 투표 8표로 세 번째 방출자로 호명되어 그라운드로 이동. 투표자 발언이 방송됨,,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
 관측값,R059-ILAND-065,김선우(Sunoo),part1_global_vote_back: 파이널12 글로벌 투표(그라운드 16명 중 6명 승격) 1위 264만8265표. 12명 확정 투표에서도 1위 108만7503표 표,,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-066,김선우(Sunoo),"part2_rank_path: 파트2 순위: 1위(7화) → 5위(8화) → 1위(10화) → 3위(11화) → 최종 글로벌 8위, 프로듀서 선택으로 7번째 데뷔 위",,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-067,김선우(Sunoo),concept_test_first: 콘셉트 테스트 앞 미니 미션에서 1위로 선곡·팀 구성권을 얻음,,RES-059,KR,B,정성,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-068,김선우(Sunoo),final_global_vote_and_producer_pick: 글로벌 투표 93만5771표(8위). 프로듀서의 선택으로 마지막 데뷔 멤버. '연속 1위'였다가 글로벌 선택이 아닌 프로듀서 선택으로 데뷔했다고 보도 표,,RES-059,KR,B,수치,,https://www.xportsnews.com/article/1327129
 관측값,R059-ILAND-069,김선우(Sunoo),final_remark_summary: 소감에서 실력이 부족해 좋은 평가를 못 받았다고 말하고 더 노력하겠다고 함(요약),,RES-059,KR,B,정성,,https://www.tenasia.co.kr/article/2020091974424
 관측값,R059-ILAND-070,김선우(Sunoo),debut: ENHYPEN 데뷔 2020-11-30 날짜,,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
-관측값,R059-ILAND-071,케이(K),dropout_exemption_use: 팀워크 테스트 개인 최고점 88점으로 면제권을 얻어 양정원에게 사용. 그 결과 동점이던 타키가 그라운드로 방출됨. 사용 이유로 양정원이 실력과 태도 면에서 존중할 수 있어 돕고 싶었다고 말함(요약),,RES-059,KR,B,정성,,https://www.xportsnews.com/article/1301473
+관측값,R059-ILAND-071,케이(K),dropout_exemption_use: 팀워크 테스트 개인 최고점 88점으로 면제권을 얻어 양정원에게 사용. 그 결과 동점이던 타키가 그라운드로 방출됨. 사용 이유로 양정원이 실력과 생각 면에서 존중할 수 있어 돕고 싶었다고 말함(요약),,RES-059,KR,B,정성,,https://www.xportsnews.com/article/1301473
 관측값,R059-ILAND-072,케이(K),exemption_scene: 타키가 방출되자 케이가 눈물을 보이며 사과하고 꼭 돌아오라고 말하는 장면이 방송됨,,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399516
 관측값,R059-ILAND-073,케이(K),broadcast_evaluation_dance: 댄스 총대 중간점검에서 비가 춤출 때 표정이 좋다고 평함(요약),,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
-관측값,R059-ILAND-074,케이(K),part2_rank_path: 파트2 순위: 5위(7화) → 4위 → 6위 → 1위(11화) → 최종 글로벌 7위권 밖(8위 확정) 위,,RES-059,KR,B,수치,위키 표는 최종 8위. 글로벌 투표 94만6046표로 7번째였으나 프로듀서 선택이 한 자리를 가져가 탈락. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
+관측값,R059-ILAND-074,케이(K),part2_rank_path: 파트2 순위: 5위(7화) → 4위 → 6위 → 1위(11화) → 최종 8위 위,,RES-059,KR,B,수치,위키 표는 최종 8위. 글로벌 투표 94만6046표로 7번째였으나 프로듀서 선택이 한 자리를 가져가 탈락. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-075,케이(K),concept_test_first: 콘셉트 테스트 본 미션 1위,,RES-059,KR,B,정성,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-076,케이(K),final_elimination: 파이널 생방송에서 탈락(9명 중 8위). 소감으로 계속 음악을 하고 싶다고 말함(요약),,RES-059,KR,B,정성,,https://www.xportsnews.com/article/1327074
 관측값,R059-ILAND-077,케이(K),"after_program: &TEAM 데뷔 2022-12-07(Hybe Labels Japan, 케이·EJ·타키·니콜라스) 날짜",,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
@@ -6322,40 +6322,40 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R059-ILAND-094,이건우(Geonu),bts_test_elimination: BTS 테스트 개인 11위(60점). 12위 타키가 유닛 면제를 받아 대신 탈락 위,,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-095,이건우(Geonu),after_program: Just B 데뷔 2021-06-30(Bluedot Entertainment) 날짜,,RES-059,KR,B,수치,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-096,김윤원(Kim Yoon-won),dropout_vote_ep4: 방출 투표 11표로 첫 번째 방출자로 호명되어 그라운드로 이동. 최세온이 지목 이유를 밝힘,,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
-관측값,R059-ILAND-097,김윤원(Kim Yoon-won),withdrawal: 5화에 발목 부상 악화로 스스로 하차(위키 서술),,RES-059,KR,B,정성,방송이 보여 준 하차 사실만 기록. 부상 세부는 적지 않음. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
+관측값,R059-ILAND-097,김윤원(Kim Yoon-won),withdrawal: 5화에 부상 악화로 스스로 하차(위키 서술),,RES-059,KR,B,정성,방송이 보여 준 하차 사실만 기록. 부상 세부는 적지 않음. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-098,김태용(Kim Tae-yong),dropout_vote_ep4: 방출 투표 10표로 두 번째 방출자로 호명되어 그라운드로 이동. 이건우가 이유를 밝힘,,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
 관측값,R059-ILAND-099,김태용(Kim Tae-yong),part1_elimination: 파이널12 확정 뒤 7화에서 탈락(위키 결과표),,RES-059,KR,B,정성,위키 결과표의 칸 색(HTML 스타일)과 본문으로 읽음. 방송 화면 직접 대조 안 함. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-100,최세온(Choi Se-on),theme_song_part5: 주제곡 미션 5파트를 맡음,,RES-059,KR,B,정성,위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-101,최세온(Choi Se-on),final12_demote_and_elimination: 파이널12 미션에서 그라운드로 내려간 뒤 글로벌 투표 승격 6명에 들지 못해 7화에서 탈락,,RES-059,KR,B,정성,위키 결과표의 칸 색(HTML 스타일)과 본문으로 읽음. 방송 화면 직접 대조 안 함. 위키백과 서술. 방송사 공식 확인 안 함. 대조한 기사가 없는 칸은 위키만 근거.,https://en.wikipedia.org/wiki/I-Land
 관측값,R059-ILAND-102,최세온(Choi Se-on),dropout_vote_reason: 방출 투표에서 김윤원을 지목한 이유를 밝힘(4화),,RES-059,KR,B,정성,,https://www.osen.co.kr/article/G1111399512
-관측값,R060-001,アイドルマスター SideM(모바게 소셜게임판),종료일: 2023-01-05 날짜,,RES-060,JP,B,수치,위키는 2014-07-17 재개 전 서버 문제로 중단이 있었다고 적음. 시작일은 위키(2차). 요약기를 거친 읽기,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-002,アイドルマスター SideM(모바게 소셜게임판),서비스 시작일: 2014-02-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/アイドルマスター_SideM
-관측값,R060-003,アイドルマスター SideM(모바게 소셜게임판),종료 발표일: 2022-11-04 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-004,アイドルマスター SideM(모바게 소셜게임판),종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-005,アイドルマスター SideM(모바게 소셜게임판),운영 기간: 106.2 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-006,アイドルマスター SideM(모바게 소셜게임판),장르·BM: 공식 장르명 '드라마틱 아이돌 육성 카드게임'(기사 원문 요약) / BM: 소셜 카드게임(가챠 여부는 기사에 없음 → 모름),,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-007,アイドルマスター SideM(모바게 소셜게임판),회사·보도가 말한 종료 이유: 이유 공개 안 함. 운영 문구: 이야기 등 콘텐츠를 남길 방법을 검토 중이라고만 말함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://game.watch.impress.co.jp/docs/news/1453170.html
-관측값,R060-008,アイドルマスター SideM LIVE ON ST@GE!,종료일: 2021-08-31 날짜,REF-0631,RES-060,JP,B,수치,종료일은 위키 기준(2021-08-31). 발표 기사에는 종료일이 없음. 검색 요약에는 '8월 말'이라는 다른 기사도 있었으나 원문 못 열음,https://gamebiz.jp/news/284329
-관측값,R060-009,アイドルマスター SideM LIVE ON ST@GE!,서비스 시작일: 2017-08-30 날짜,REF-0631,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/アイドルマスター_SideM
-관측값,R060-010,アイドルマスター SideM LIVE ON ST@GE!,종료 발표일: 2020-12-18 날짜,REF-0631,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://gamebiz.jp/news/284329
-관측값,R060-011,アイドルマスター SideM LIVE ON ST@GE!,종료 발표~종료 사이: 8.4 개월,REF-0631,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://gamebiz.jp/news/284329
-관측값,R060-012,アイドルマスター SideM LIVE ON ST@GE!,운영 기간: 48.0 개월,REF-0631,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://gamebiz.jp/news/284329
-관측값,R060-013,アイドルマスター SideM LIVE ON ST@GE!,장르·BM: 모름(위키는 '앱게임'으로만 적음. 리듬 여부 미확인) / BM: 모름,REF-0631,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://gamebiz.jp/news/284329
-관측값,R060-014,アイドルマスター SideM LIVE ON ST@GE!,"회사·보도가 말한 종료 이유: 이유 공개 안 함. 2021-01부터 운영 축소, 복각 이벤트 중심이라고만 발표(보도)",REF-0631,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://gamebiz.jp/news/284329
-관측값,R060-015,アイドルマスター SideM GROWING STARS,종료일: 2023-07-31 날짜,,RES-060,JP,B,수치,"2023-04부터 축소 운영, 05부터 이벤트·스토리 기본 갱신 중단. 발표일은 유튜브 생방송 04-04(KAI-YOU)이고 PocketGamer는 04-07 보도. 이유 부분 일부는 유료 기사라 못 읽음",https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-016,アイドルマスター SideM GROWING STARS,서비스 시작일: 2021-10-06 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://kai-you.net/article/86422
-관측값,R060-017,アイドルマスター SideM GROWING STARS,종료 발표일: 2023-04-04 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-018,アイドルマスター SideM GROWING STARS,종료 발표~종료 사이: 3.9 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-019,アイドルマスター SideM GROWING STARS,운영 기간: 21.8 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-020,アイドルマスター SideM GROWING STARS,장르·BM: 스토리+리듬(영문 기사: 리듬+노벨) / BM: 가챠 요소 있음(영문 기사). 기본무료 추정이나 확인 못 함,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-021,アイドルマスター SideM GROWING STARS,회사·보도가 말한 종료 이유: 회사 발언(보도): 반다이남코 담당자가 '소셜게임에서 벗어나는 형태가 된다'고 말함. 영문 기사는 '다양한 요인'이라고만 전함. 구체 이유는 공개 안 함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://www.famitsu.com/news/202304/04298545.html
-관측값,R060-022,うたの☆プリンスさまっ♪ Shining Live,종료일: 2023-12-26 날짜,,RES-060,JP,B,수치,운영 약 6년 4개월은 보도 표기. 시작일 기사 기재,https://dengekionline.com/articles/208176/
-관측값,R060-023,うたの☆プリンスさまっ♪ Shining Live,서비스 시작일: 2017-08-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://dengekionline.com/articles/208176/
-관측값,R060-024,うたの☆プリンスさまっ♪ Shining Live,종료 발표일: 2023-10-26 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://dengekionline.com/articles/208176/
-관측값,R060-025,うたの☆プリンスさまっ♪ Shining Live,종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://dengekionline.com/articles/208176/
-관측값,R060-026,うたの☆プリンスさまっ♪ Shining Live,운영 기간: 75.9 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://dengekionline.com/articles/208176/
-관측값,R060-027,うたの☆プリンスさまっ♪ Shining Live,장르·BM: 리듬 액션(기사 원문) / BM: 유상 아이템(プリズム·각종 티켓) 판매. 미사용분 환불 안내. 가챠 여부는 기사에 없음,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://dengekionline.com/articles/208176/
-관측값,R060-028,うたの☆プリンスさまっ♪ Shining Live,회사·보도가 말한 종료 이유: 이유 공개 안 함. 공지 문구: '誠に勝手ながら…サービスを終了させていただくこととなりました'. 같은 날 콘텐츠를 옮긴 Switch판 개발 중이라고 발표,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://dengekionline.com/articles/208176/
+관측값,R060-001,アイドルマスター SideM(모바게 소셜게임판),종료일: 2023-01-05 날짜,,RES-060,JP,B,수치,위키는 2014-07-17 재개 전 서버 문제로 중단이 있었다고 적음. 시작일은 위키(2차). 요약기를 거친 읽기 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-002,アイドルマスター SideM(모바게 소셜게임판),서비스 시작일: 2014-02-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイドルマスター_SideM
+관측값,R060-003,アイドルマスター SideM(모바게 소셜게임판),종료 발표일: 2022-11-04 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-004,アイドルマスター SideM(모바게 소셜게임판),종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-005,アイドルマスター SideM(모바게 소셜게임판),운영 기간: 106.2 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-006,アイドルマスター SideM(모바게 소셜게임판),장르·BM: 공식 장르명 '드라마틱 아이돌 육성 카드게임'(기사 원문 요약) / BM: 소셜 카드게임(가챠 여부는 기사에 없음 → 모름),,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-007,アイドルマスター SideM(모바게 소셜게임판),회사·보도가 말한 종료 이유: 이유 공개 안 함. 운영 문구: 이야기 등 콘텐츠를 남길 방법을 검토 중이라고만 말함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1453170.html
+관측값,R060-008,アイドルマスター SideM LIVE ON ST@GE!,종료일: 2021-08-31 날짜,REF-0631,RES-060,JP,B,수치,종료일은 위키 기준(2021-08-31). 발표 기사에는 종료일이 없음. 검색 요약에는 '8월 말'이라는 다른 기사도 있었으나 원문 못 열음 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-009,アイドルマスター SideM LIVE ON ST@GE!,서비스 시작일: 2017-08-30 날짜,REF-0631,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイドルマスター_SideM
+관측값,R060-010,アイドルマスター SideM LIVE ON ST@GE!,종료 발표일: 2020-12-18 날짜,REF-0631,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-011,アイドルマスター SideM LIVE ON ST@GE!,종료 발표~종료 사이: 8.4 개월,REF-0631,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-012,アイドルマスター SideM LIVE ON ST@GE!,운영 기간: 48.0 개월,REF-0631,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-013,アイドルマスター SideM LIVE ON ST@GE!,장르·BM: 모름(위키는 '앱게임'으로만 적음. 리듬 여부 미확인) / BM: 모름,REF-0631,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-014,アイドルマスター SideM LIVE ON ST@GE!,"회사·보도가 말한 종료 이유: 이유 공개 안 함. 2021-01부터 운영 축소, 복각 이벤트 중심이라고만 발표(보도)",REF-0631,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-014은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/284329
+관측값,R060-015,アイドルマスター SideM GROWING STARS,종료일: 2023-07-31 날짜,,RES-060,JP,B,수치,"2023-04부터 축소 운영, 05부터 이벤트·스토리 기본 갱신 중단. 발표일은 유튜브 생방송 04-04(KAI-YOU)이고 PocketGamer는 04-07 보도. 이유 부분 일부는 유료 기사라 못 읽음 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬]",https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-016,アイドルマスター SideM GROWING STARS,서비스 시작일: 2021-10-06 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://kai-you.net/article/86422
+관측값,R060-017,アイドルマスター SideM GROWING STARS,종료 발표일: 2023-04-04 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-018,アイドルマスター SideM GROWING STARS,종료 발표~종료 사이: 3.9 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-019,アイドルマスター SideM GROWING STARS,운영 기간: 21.8 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-020,アイドルマスター SideM GROWING STARS,장르·BM: 스토리+리듬(영문 기사: 리듬+노벨) / BM: 가챠 요소 있음(영문 기사). 기본무료 추정이나 확인 못 함,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-021,アイドルマスター SideM GROWING STARS,회사·보도가 말한 종료 이유: 회사 발언(보도): 반다이남코 담당자가 '소셜게임에서 벗어나는 형태가 된다'고 말함. 영문 기사는 '다양한 요인'이라고만 전함. 구체 이유는 공개 안 함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-023은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.famitsu.com/news/202304/04298545.html
+관측값,R060-022,うたの☆プリンスさまっ♪ Shining Live,종료일: 2023-12-26 날짜,,RES-060,JP,B,수치,운영 약 6년 4개월은 보도 표기. 시작일 기사 기재 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-023,うたの☆プリンスさまっ♪ Shining Live,서비스 시작일: 2017-08-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-024,うたの☆プリンスさまっ♪ Shining Live,종료 발표일: 2023-10-26 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-025,うたの☆プリンスさまっ♪ Shining Live,종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-026,うたの☆プリンスさまっ♪ Shining Live,운영 기간: 75.9 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-027,うたの☆プリンスさまっ♪ Shining Live,장르·BM: 리듬 액션(기사 원문) / BM: 유상 아이템(プリズム·각종 티켓) 판매. 미사용분 환불 안내. 가챠 여부는 기사에 없음,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
+관측값,R060-028,うたの☆プリンスさまっ♪ Shining Live,회사·보도가 말한 종료 이유: 이유 공개 안 함. 공지 문구: '誠に勝手ながら…サービスを終了させていただくこととなりました'. 같은 날 콘텐츠를 옮긴 Switch판 개발 중이라고 발표,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-022은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/208176/
 관측값,R060-029,アルゴナビス from BanG Dream! AAside,종료일: 2022-01-31 날짜,,RES-060,JP,B,수치,시작일은 검색 요약만 보고 원문을 못 확인(D). 발표일은 기사가 인용한 공식 게시일,https://dengekionline.com/articles/109496/
 관측값,R060-030,アルゴナビス from BanG Dream! AAside,서비스 시작일: 2021-01-14 날짜,,RES-060,JP,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인,https://dengekionline.com/articles/109496/
 관측값,R060-031,アルゴナビス from BanG Dream! AAside,종료 발표일: 2021-11-22 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://dengekionline.com/articles/109496/
@@ -6363,70 +6363,70 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R060-033,アルゴナビス from BanG Dream! AAside,운영 기간: 12.5 개월,,RES-060,JP,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://dengekionline.com/articles/109496/
 관측값,R060-034,アルゴナビス from BanG Dream! AAside,장르·BM: 리듬 게임(기사 원문) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://dengekionline.com/articles/109496/
 관측값,R060-035,アルゴナビス from BanG Dream! AAside,회사·보도가 말한 종료 이유: 이유 공개 안 함. 공지 문구: '突然の報告となってしまいましたこと、深くお詫び申し上げます',,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://dengekionline.com/articles/109496/
-관측값,R060-036,Readyyy!(セガ),종료일: 2019-06-28 날짜,REF-0505,RES-060,JP,B,수치,다이아 구매 중지는 검색 요약만(D). 남성 아이돌 게임이라는 점은 기사 요약에 직접 안 나옴(캐릭터 성별 확인 못 함),https://gamebiz.jp/news/237276
-관측값,R060-037,Readyyy!(セガ),서비스 시작일: 2019-02-01 날짜,REF-0505,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://gamebiz.jp/news/237276
-관측값,R060-038,Readyyy!(セガ),종료 발표일: 2019-04-26 날짜,REF-0505,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://gamebiz.jp/news/237276
-관측값,R060-039,Readyyy!(セガ),종료 발표~종료 사이: 2.1 개월,REF-0505,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://gamebiz.jp/news/237276
-관측값,R060-040,Readyyy!(セガ),운영 기간: 4.8 개월,REF-0505,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://gamebiz.jp/news/237276
-관측값,R060-041,Readyyy!(セガ),장르·BM: 아이돌 육성 스마트폰 게임(기사·위키) / BM: 유상 다이아 판매(발표일에 신규 구매 중지). 가챠 여부 모름,REF-0505,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://gamebiz.jp/news/237276
-관측값,R060-042,Readyyy!(セガ),회사·보도가 말한 종료 이유: 회사가 밝힌 이유(보도 인용): 'お客様にご満足いただけるサービスの提供が困難な状況のため',REF-0505,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://gamebiz.jp/news/237276
-관측값,R060-043,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,종료일: 2020-04-30 날짜,,RES-060,JP,B,수치,"2018-03-01 S&P에서 MAGES.로 운영 이관, 2019-05-20 '쾌감*エブリディ'로 개명(위키). 위키 앞쪽 10만 자만 읽음",https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-044,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,서비스 시작일: 2017-06-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-045,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음,https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-046,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,운영 기간: 34.1 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-047,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,장르·BM: 음악 게임(리듬+어드벤처 요소) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-048,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,회사·보도가 말한 종료 이유: 이유 공개 안 함(위키 본문에 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://ja.wikipedia.org/wiki/B-PROJECT
-관측값,R060-049,ツキノパラダイス。,종료일: 2020-02-05 날짜,,RES-060,JP,B,수치,시작일은 안드로이드판 기준. 발표일은 4Gamer 페이지 요약에 적힌 2019-12-06 기사. 요약기 경유,https://gamebiz.jp/news/255636
-관측값,R060-050,ツキノパラダイス。,서비스 시작일: 2017-04-26 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://www.4gamer.net/games/344/G034460/
-관측값,R060-051,ツキノパラダイス。,종료 발표일: 2019-12-06 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://gamebiz.jp/news/255636
-관측값,R060-052,ツキノパラダイス。,종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://gamebiz.jp/news/255636
-관측값,R060-053,ツキノパラダイス。,운영 기간: 33.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://gamebiz.jp/news/255636
-관측값,R060-054,ツキノパラダイス。,장르·BM: 리듬/댄스(4Gamer 태그에 '육성'도 붙음) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://gamebiz.jp/news/255636
-관측값,R060-055,ツキノパラダイス。,회사·보도가 말한 종료 이유: 이유 공개 안 함(4Gamer 페이지·Social Game Info 묶음 기사 모두 이유 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://gamebiz.jp/news/255636
-관측값,R060-056,DYNAMIC CHORD JAM&JOIN!!!,종료일: 2019-04-18 날짜,,RES-060,JP,B,수치,위키(2차)만. 원문 대조 전,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-057,DYNAMIC CHORD JAM&JOIN!!!,서비스 시작일: 2018-08-09 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-058,DYNAMIC CHORD JAM&JOIN!!!,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-059,DYNAMIC CHORD JAM&JOIN!!!,운영 기간: 8.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-060,DYNAMIC CHORD JAM&JOIN!!!,장르·BM: 육성 시뮬레이션(위키: 라이브하우스 직원이 남성 밴드 4그룹을 지원) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-061,DYNAMIC CHORD JAM&JOIN!!!,회사·보도가 말한 종료 이유: 이유 공개 안 함. 위키: 구독 서비스 '彼コレクション'에서 재배포하기 전에 종료가 결정됐고 재배포는 되지 않음,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
-관측값,R060-062,アイ★チュウ Étoile Stage,종료일: 2021-06-30 날짜,,RES-060,JP,B,수치,위키(2차)만. 기간 14개월. 원문 대조 전,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-063,アイ★チュウ Étoile Stage,서비스 시작일: 2020-04-30 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-064,アイ★チュウ Étoile Stage,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-065,アイ★チュウ Étoile Stage,운영 기간: 14.0 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-066,アイ★チュウ Étoile Stage,장르·BM: 모름(본작은 연애·리듬·어드벤처) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-067,アイ★チュウ Étoile Stage,회사·보도가 말한 종료 이유: 이유 공개 안 함(위키에 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-068,アイ★チュウ(본작),종료일: 2020-07-06 날짜,,RES-060,JP,B,수치,완전 종료가 아니라 오프라인 이행이라 '종료'와 구분. 안드로이드판 시작일,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-069,アイ★チュウ(본작),서비스 시작일: 2015-06-26 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-070,アイ★チュウ(본작),종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-071,アイ★チュウ(본작),운영 기간: 60.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-072,アイ★チュウ(본작),장르·BM: 연애·리듬·어드벤처(위키) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-073,アイ★チュウ(본작),회사·보도가 말한 종료 이유: 온라인 서비스 종료 후 오프라인판으로 이행(위키). 이유 공개 안 함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://ja.wikipedia.org/wiki/アイ★チュウ
-관측값,R060-074,IDOL FANTASY(스퀘어에닉스),종료일: 2019-05-09 날짜,,RES-060,JP,B,수치,캐릭터가 남성 아이돌인지 기사에서 확인 못 함(모름). 시작일은 검색 요약만(D),https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-075,IDOL FANTASY(스퀘어에닉스),서비스 시작일: 2018-07-18 날짜,,RES-060,JP,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-076,IDOL FANTASY(스퀘어에닉스),종료 발표일: 2019-02-07 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-077,IDOL FANTASY(스퀘어에닉스),종료 발표~종료 사이: 3.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-078,IDOL FANTASY(스퀘어에닉스),운영 기간: 9.7 개월,,RES-060,JP,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-079,IDOL FANTASY(스퀘어에닉스),장르·BM: 판타지×아이돌 육성 게임(기사 원문) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-080,IDOL FANTASY(스퀘어에닉스),"회사·보도가 말한 종료 이유: 이유 공개 안 함. 일부 기능 오프라인판 예정, 플레이 데이터는 이어받지 않음",,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://www.appbank.net/2019/02/07/iphone-application/1704327.php
-관측값,R060-081,スタレボ☆彡 88星座のアイドル革命,종료일: 2018-06-28 날짜,,RES-060,JP,B,수치,남성 아이돌인지 기사에 명시 없음(캐릭터 이름·성우로 추정만). 시작일은 검색 요약만(D),https://gamebiz.jp/news/213768
-관측값,R060-082,スタレボ☆彡 88星座のアイドル革命,서비스 시작일: 2017-10-31 날짜,,RES-060,JP,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인,https://gamebiz.jp/news/213768
-관측값,R060-083,スタレボ☆彡 88星座のアイドル革命,종료 발표일: 2018-06-22 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음,https://gamebiz.jp/news/213768
-관측값,R060-084,スタレボ☆彡 88星座のアイドル革命,종료 발표~종료 사이: 0.2 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44,https://gamebiz.jp/news/213768
-관측값,R060-085,スタレボ☆彡 88星座のアイドル革命,운영 기간: 7.9 개월,,RES-060,JP,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,https://gamebiz.jp/news/213768
-관측값,R060-086,スタレボ☆彡 88星座のアイドル革命,장르·BM: 아이돌 육성형 스마트폰 게임(기사 원문) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://gamebiz.jp/news/213768
-관측값,R060-087,スタレボ☆彡 88星座のアイドル革命,회사·보도가 말한 종료 이유: 이유 공개 안 함. 발표 6일 뒤 종료. 같은 날 미니앨범 4개월 연속 발매를 '다음 전개'로 발표,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://gamebiz.jp/news/213768
-관측값,R060-088,スターリィパレット(DMM GAMES),종료일:  날짜,REF-0550,RES-060,JP,U,수치,종료일 모름(NA). 2021-01 프로젝트 재시동 보도는 검색 요약만,https://www.4gamer.net/games/441/G044157/
-관측값,R060-089,スターリィパレット(DMM GAMES),서비스 시작일: 2018-11-21 날짜,REF-0550,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://www.4gamer.net/games/441/G044157/
-관측값,R060-090,スターリィパレット(DMM GAMES),종료 발표일:  날짜,REF-0550,RES-060,JP,U,수치,NA는 출처에서 못 찾음,https://www.4gamer.net/games/441/G044157/
-관측값,R060-091,スターリィパレット(DMM GAMES),"장르·BM: 리듬/댄스·어드벤처(4Gamer 태그, 여성향·미남). 남성 캐릭터 성우진 / BM: 모름",REF-0550,RES-060,JP,B,정성,BM은 확인한 것만 적음,https://www.4gamer.net/games/441/G044157/
-관측값,R060-092,スターリィパレット(DMM GAMES),회사·보도가 말한 종료 이유: 이유 모름. 4Gamer 페이지에 '서비스 종료' 표기만 있고 날짜·공지 없음,REF-0550,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음,https://www.4gamer.net/games/441/G044157/
-관측값,R060-093,BTS WORLD(넷마블),종료일: 2023-12-26 날짜,REF-0140,RES-060,글로벌,B,수치,실존 아티스트 IP라 가상 캐릭터 게임과 다름. 발표일 09-05는 검색 요약. 종료일은 PocketGamer.biz(12-26)·검색 요약(PST 12-25)이 표기 차이,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-094,BTS WORLD(넷마블),서비스 시작일: 2019-06-26 날짜,REF-0140,RES-060,글로벌,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기,https://game.watch.impress.co.jp/docs/news/1192614.html
-관측값,R060-095,BTS WORLD(넷마블),종료 발표일: 2023-09-05 날짜,REF-0140,RES-060,글로벌,B,수치,NA는 출처에서 못 찾음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-096,BTS WORLD(넷마블),종료 발표~종료 사이: 3.7 개월,REF-0140,RES-060,글로벌,B,수치,발표일·종료일 날짜 차 ÷30.44,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-097,BTS WORLD(넷마블),운영 기간: 54.0 개월,REF-0140,RES-060,글로벌,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-098,BTS WORLD(넷마블),장르·BM: 스토리텔링형 육성(플레이어가 BTS 매니저). 실존 아티스트 IP / BM: 기본 무료·아이템 과금(출시 기사),REF-0140,RES-060,글로벌,B,정성,BM은 확인한 것만 적음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-099,BTS WORLD(넷마블),"회사·보도가 말한 종료 이유: 이유 공개 안 함. 다운로드·인앱 구매는 2023-09-05 중단. 기자 평가: 홍콩 1위로 출시했으나 장기 플레이로 이어지지 못했다(해석, 회사 발언 아님)",REF-0140,RES-060,글로벌,B,정성,이유 칸 외의 원인 추정은 하지 않음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-036,Readyyy!(セガ),종료일: 2019-06-28 날짜,REF-0505,RES-060,JP,B,수치,다이아 구매 중지는 검색 요약만(D). 남성 아이돌 게임이라는 점은 기사 요약에 직접 안 나옴(캐릭터 성별 확인 못 함) [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-037,Readyyy!(セガ),서비스 시작일: 2019-02-01 날짜,REF-0505,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-038,Readyyy!(セガ),종료 발표일: 2019-04-26 날짜,REF-0505,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-039,Readyyy!(セガ),종료 발표~종료 사이: 2.1 개월,REF-0505,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-040,Readyyy!(セガ),운영 기간: 4.8 개월,REF-0505,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-041,Readyyy!(セガ),장르·BM: 아이돌 육성 스마트폰 게임(기사·위키) / BM: 유상 다이아 판매(발표일에 신규 구매 중지). 가챠 여부 모름,REF-0505,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-042,Readyyy!(セガ),회사·보도가 말한 종료 이유: 회사가 밝힌 이유(보도 인용): 'お客様にご満足いただけるサービスの提供が困難な状況のため',REF-0505,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-006은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/237276
+관측값,R060-043,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,종료일: 2020-04-30 날짜,,RES-060,JP,B,수치,"2018-03-01 S&P에서 MAGES.로 운영 이관, 2019-05-20 '쾌감*エブリディ'로 개명(위키). 위키 앞쪽 10만 자만 읽음 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬]",https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-044,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,서비스 시작일: 2017-06-28 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-045,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-046,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,운영 기간: 34.1 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-047,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,장르·BM: 음악 게임(리듬+어드벤처 요소) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-048,B-PROJECT 무적*デンジャラス / 쾌감*エブリディ,회사·보도가 말한 종료 이유: 이유 공개 안 함(위키 본문에 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-011은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/B-PROJECT
+관측값,R060-049,ツキノパラダイス。,종료일: 2020-02-05 날짜,,RES-060,JP,B,수치,시작일은 안드로이드판 기준. 발표일은 4Gamer 페이지 요약에 적힌 2019-12-06 기사. 요약기 경유 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-050,ツキノパラダイス。,서비스 시작일: 2017-04-26 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/344/G034460/
+관측값,R060-051,ツキノパラダイス。,종료 발표일: 2019-12-06 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-052,ツキノパラダイス。,종료 발표~종료 사이: 2.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-053,ツキノパラダイス。,운영 기간: 33.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-054,ツキノパラダイス。,장르·BM: 리듬/댄스(4Gamer 태그에 '육성'도 붙음) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-055,ツキノパラダイス。,회사·보도가 말한 종료 이유: 이유 공개 안 함(4Gamer 페이지·Social Game Info 묶음 기사 모두 이유 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-010은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/255636
+관측값,R060-056,DYNAMIC CHORD JAM&JOIN!!!,종료일: 2019-04-18 날짜,,RES-060,JP,B,수치,위키(2차)만. 원문 대조 전 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-057,DYNAMIC CHORD JAM&JOIN!!!,서비스 시작일: 2018-08-09 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-058,DYNAMIC CHORD JAM&JOIN!!!,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-059,DYNAMIC CHORD JAM&JOIN!!!,운영 기간: 8.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-060,DYNAMIC CHORD JAM&JOIN!!!,장르·BM: 육성 시뮬레이션(위키: 라이브하우스 직원이 남성 밴드 4그룹을 지원) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-061,DYNAMIC CHORD JAM&JOIN!!!,회사·보도가 말한 종료 이유: 이유 공개 안 함. 위키: 구독 서비스 '彼コレクション'에서 재배포하기 전에 종료가 결정됐고 재배포는 되지 않음,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-004은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/DYNAMIC_CHORD
+관측값,R060-062,アイ★チュウ Étoile Stage,종료일: 2021-06-30 날짜,,RES-060,JP,B,수치,위키(2차)만. 기간 14개월. 원문 대조 전 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-063,アイ★チュウ Étoile Stage,서비스 시작일: 2020-04-30 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-064,アイ★チュウ Étoile Stage,종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-065,アイ★チュウ Étoile Stage,운영 기간: 14.0 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-066,アイ★チュウ Étoile Stage,장르·BM: 모름(본작은 연애·리듬·어드벤처) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-067,アイ★チュウ Étoile Stage,회사·보도가 말한 종료 이유: 이유 공개 안 함(위키에 없음),,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-013은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-068,アイ★チュウ(본작),종료일: 2020-07-06 날짜,,RES-060,JP,B,수치,완전 종료가 아니라 오프라인 이행이라 '종료'와 구분. 안드로이드판 시작일 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-069,アイ★チュウ(본작),서비스 시작일: 2015-06-26 날짜,,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-070,アイ★チュウ(본작),종료 발표일:  날짜,,RES-060,JP,U,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-071,アイ★チュウ(본작),운영 기간: 60.3 개월,,RES-060,JP,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-072,アイ★チュウ(본작),장르·BM: 연애·리듬·어드벤처(위키) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-073,アイ★チュウ(본작),회사·보도가 말한 종료 이유: 온라인 서비스 종료 후 오프라인판으로 이행(위키). 이유 공개 안 함,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-020은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイ★チュウ
+관측값,R060-074,IDOL FANTASY(스퀘어에닉스),종료일: 2019-05-09 날짜,,RES-060,JP,B,수치,캐릭터가 남성 아이돌인지 기사에서 확인 못 함(모름). 시작일은 검색 요약만(D) [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-075,IDOL FANTASY(스퀘어에닉스),서비스 시작일: 2018-07-18 날짜,,RES-060,JP,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-076,IDOL FANTASY(스퀘어에닉스),종료 발표일: 2019-02-07 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-077,IDOL FANTASY(스퀘어에닉스),종료 발표~종료 사이: 3.0 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-078,IDOL FANTASY(스퀘어에닉스),운영 기간: 9.7 개월,,RES-060,JP,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-079,IDOL FANTASY(스퀘어에닉스),장르·BM: 판타지×아이돌 육성 게임(기사 원문) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-080,IDOL FANTASY(스퀘어에닉스),"회사·보도가 말한 종료 이유: 이유 공개 안 함. 일부 기능 오프라인판 예정, 플레이 데이터는 이어받지 않음",,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-005은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.appbank.net/2019/02/07/iphone-application/1704327.php
+관측값,R060-081,スタレボ☆彡 88星座のアイドル革命,종료일: 2018-06-28 날짜,,RES-060,JP,B,수치,남성 아이돌인지 기사에 명시 없음(캐릭터 이름·성우로 추정만). 시작일은 검색 요약만(D) [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-082,スタレボ☆彡 88星座のアイドル革命,서비스 시작일: 2017-10-31 날짜,,RES-060,JP,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-083,スタレボ☆彡 88星座のアイドル革命,종료 발표일: 2018-06-22 날짜,,RES-060,JP,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-084,スタレボ☆彡 88星座のアイドル革命,종료 발표~종료 사이: 0.2 개월,,RES-060,JP,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-085,スタレボ☆彡 88星座のアイドル革命,운영 기간: 7.9 개월,,RES-060,JP,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-086,スタレボ☆彡 88星座のアイドル革命,장르·BM: 아이돌 육성형 스마트폰 게임(기사 원문) / BM: 모름,,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-087,スタレボ☆彡 88星座のアイドル革命,회사·보도가 말한 종료 이유: 이유 공개 안 함. 발표 6일 뒤 종료. 같은 날 미니앨범 4개월 연속 발매를 '다음 전개'로 발표,,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-002은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://gamebiz.jp/news/213768
+관측값,R060-088,スターリィパレット(DMM GAMES),종료일:  날짜,REF-0550,RES-060,JP,U,수치,종료일 모름(NA). 2021-01 프로젝트 재시동 보도는 검색 요약만 [재사용 대상: RES-031 R031-007은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/441/G044157/
+관측값,R060-089,スターリィパレット(DMM GAMES),서비스 시작일: 2018-11-21 날짜,REF-0550,RES-060,JP,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-007은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/441/G044157/
+관측값,R060-090,スターリィパレット(DMM GAMES),종료 발표일:  날짜,REF-0550,RES-060,JP,U,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-007은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/441/G044157/
+관측값,R060-091,スターリィパレット(DMM GAMES),"장르·BM: 리듬/댄스·어드벤처(4Gamer 태그, 여성향·미남). 남성 캐릭터 성우진 / BM: 모름",REF-0550,RES-060,JP,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-007은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/441/G044157/
+관측값,R060-092,スターリィパレット(DMM GAMES),회사·보도가 말한 종료 이유: 이유 모름. 4Gamer 페이지에 '서비스 종료' 표기만 있고 날짜·공지 없음,REF-0550,RES-060,JP,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-007은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://www.4gamer.net/games/441/G044157/
+관측값,R060-093,BTS WORLD(넷마블),종료일: 2023-12-26 날짜,REF-0140,RES-060,글로벌,B,수치,실존 아티스트 IP라 가상 캐릭터 게임과 다름. 발표일 09-05는 검색 요약. 종료일은 PocketGamer.biz(12-26)·검색 요약(PST 12-25)이 표기 차이 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-094,BTS WORLD(넷마블),서비스 시작일: 2019-06-26 날짜,REF-0140,RES-060,글로벌,B,수치,시작일 출처가 종료 출처와 다를 수 있음. 위키·기사 표기 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://game.watch.impress.co.jp/docs/news/1192614.html
+관측값,R060-095,BTS WORLD(넷마블),종료 발표일: 2023-09-05 날짜,REF-0140,RES-060,글로벌,B,수치,NA는 출처에서 못 찾음 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-096,BTS WORLD(넷마블),종료 발표~종료 사이: 3.7 개월,REF-0140,RES-060,글로벌,B,수치,발표일·종료일 날짜 차 ÷30.44 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-097,BTS WORLD(넷마블),운영 기간: 54.0 개월,REF-0140,RES-060,글로벌,B,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-098,BTS WORLD(넷마블),장르·BM: 스토리텔링형 육성(플레이어가 BTS 매니저). 실존 아티스트 IP / BM: 기본 무료·아이템 과금(출시 기사),REF-0140,RES-060,글로벌,B,정성,BM은 확인한 것만 적음 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-099,BTS WORLD(넷마블),"회사·보도가 말한 종료 이유: 이유 공개 안 함. 다운로드·인앱 구매는 2023-09-05 중단. 기자 평가: 홍콩 1위로 출시했으나 장기 플레이로 이어지지 못했다(해석, 회사 발언 아님)",REF-0140,RES-060,글로벌,B,정성,이유 칸 외의 원인 추정은 하지 않음 [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
 관측값,R060-100,BTS Universe Story(넷마블),종료일: 2023-09-22 날짜,,RES-060,글로벌,D,수치,PocketGamer.biz는 '9월 22일 종료'만 적고 연도 없음. 2023은 검색 요약(팬 위키·TV Tropes)으로 추정 → D. 발표일도 팬 위키 요약,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
 관측값,R060-101,BTS Universe Story(넷마블),서비스 시작일: 2020-09-24 날짜,,RES-060,글로벌,D,수치,시작일 출처가 종료 출처와 다를 수 있음. 검색 요약만 보고 원문 미확인,https://www.4gamer.net/games/524/G052400/20200924027/
 관측값,R060-102,BTS Universe Story(넷마블),종료 발표일: 2023-08-23 날짜,,RES-060,글로벌,D,수치,NA는 출처에서 못 찾음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
@@ -6434,16 +6434,16 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R060-104,BTS Universe Story(넷마블),운영 기간: 35.9 개월,,RES-060,글로벌,D,수치,시작일·종료일 날짜 차 ÷30.44. 시작일 등급이 낮으면 이 값도 낮게 봄,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
 관측값,R060-105,BTS Universe Story(넷마블),"장르·BM: 모름(상호작용 스토리 게임으로 소개됨, 원문 미확인) / BM: 모름",,RES-060,글로벌,D,정성,BM은 확인한 것만 적음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
 관측값,R060-106,BTS Universe Story(넷마블),회사·보도가 말한 종료 이유: 이유 공개 안 함(확인 못 함),,RES-060,글로벌,D,정성,이유 칸 외의 원인 추정은 하지 않음,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
-관측값,R060-107,アイドリッシュセブン,서비스 시작일: 2015-08-20 날짜,,RES-060,JP,B,수치,리듬 게임. 2026-08-20 11주년 보도는 검색 요약만,https://dengekionline.com/article/202507/46662
-관측값,R060-108,アイドリッシュセブン,누적 다운로드(원작 앱): 7000000 이상 회,,RES-060,JP,B,수치,"누적 다운로드는 매출이 아님. 2026 기사에는 '600만 초과'라는 다른 표기도 검색 요약에 있음(원문 미확인, 기준 차이 가능)",https://dengekionline.com/article/202507/46662
-관측값,R060-109,アイドリッシュセブン,운영 기간(관측일까지): 135.7 개월,,RES-060,JP,B,수치,종료 공지 없음을 확인한 것이 아니라 보도·검색에서 종료 보도를 못 찾은 상태. 2025-08 10주년 행사는 보도,https://dengekionline.com/article/202507/46662
-관측값,R060-110,あんさんぶるスターズ!! Music,App Store 매출(톱세일즈) 순위: 1 위,,RES-060,JP,B,수치,2022-03-25 하루 값. 2주년 기념 날. 기간 평균 순위 아님,https://dengekionline.com/articles/125688/
-관측값,R060-111,あんさんぶるスターズ!! Music,서비스 시작일: 2020-03-15 날짜,,RES-060,JP,B,수치,리듬 게임. 원작 육성형 'あんさんぶるスターズ!'는 2015-04-28(안드로이드)·2015-05-01(iOS)에 시작(위키). Basic·Music 모두 2020-03-15,https://dengekionline.com/articles/125688/
-관측값,R060-112,あんさんぶるスターズ!! (Basic 계열),App Store 게임 매출 순위(기념 판매 효과): 4 위,,RES-060,JP,B,수치,"2020-06-29 오전 9시 시점, 5주년 기념 세트 판매일. 기사가 어느 앱인지 'Music'이라 적는지 불명확하고 5주년이면 Basic 계열일 가능성(미확인)",https://gamebiz.jp/news/270181
+관측값,R060-107,アイドリッシュセブン,서비스 시작일: 2015-08-20 날짜,,RES-060,JP,B,수치,리듬 게임. 2026-08-20 11주년 보도는 검색 요약만 [재사용 대상: RES-031 R031-047은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/article/202507/46662
+관측값,R060-108,アイドリッシュセブン,누적 다운로드(원작 앱): 7000000 이상 회,,RES-060,JP,B,수치,"누적 다운로드는 매출이 아님. 2026 기사에는 '600만 초과'라는 다른 표기도 검색 요약에 있음(원문 미확인, 기준 차이 가능) [재사용 대상: RES-031 R031-047은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬]",https://dengekionline.com/article/202507/46662
+관측값,R060-109,アイドリッシュセブン,운영 기간(관측일까지): 135.7 개월,,RES-060,JP,B,수치,종료 공지 없음을 확인한 것이 아니라 보도·검색에서 종료 보도를 못 찾은 상태. 2025-08 10주년 행사는 보도 [재사용 대상: RES-031 R031-047은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/article/202507/46662
+관측값,R060-110,あんさんぶるスターズ!! Music,App Store 매출(톱세일즈) 순위: 1 위,,RES-060,JP,B,수치,2022-03-25 하루 값. 2주년 기념 날. 기간 평균 순위 아님 [재사용 대상: RES-031 R031-046은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/125688/
+관측값,R060-111,あんさんぶるスターズ!! Music,서비스 시작일: 2020-03-15 날짜,,RES-060,JP,B,수치,리듬 게임. 원작 육성형 'あんさんぶるスターズ!'는 2015-04-28(안드로이드)·2015-05-01(iOS)에 시작(위키). Basic·Music 모두 2020-03-15 [재사용 대상: RES-031 R031-046은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://dengekionline.com/articles/125688/
+관측값,R060-112,あんさんぶるスターズ!! (Basic 계열),App Store 게임 매출 순위(기념 판매 효과): 4 위,,RES-060,JP,B,수치,"2020-06-29 오전 9시 시점, 5주년 기념 세트 판매일. 기사가 어느 앱인지 'Music'이라 적는지 불명확하고 5주년이면 Basic 계열일 가능성(미확인) [재사용 대상: RES-031 R031-046은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬]",https://gamebiz.jp/news/270181
 관측값,R060-113,A3!(에이스리),누적 다운로드: 7500000 돌파 회,,RES-060,JP,B,수치,위키가 4Gamer 2021-07-09 기사를 인용. 위키 경유 2차. 현재 값 아님,https://ja.wikipedia.org/wiki/A3!
 관측값,R060-114,A3!(에이스리),서비스 시작일: 2017-01-27 날짜,,RES-060,JP,B,수치,'이케멘 배우 육성 게임'(위키 표기). 2026-03-13 서비스 3333일 돌파 공지는 검색 요약만(D),https://ja.wikipedia.org/wiki/A3!
-관측값,R060-115,アイドルマスター SideM(모바게 소셜게임판),운영 기간(2014-02-28~2023-01-05): 106.2 개월,,RES-060,JP,B,수치,중간 중단 있음(위키). 이 작품은 종료 사례이면서 가장 오래 버틴 사례이기도 함,https://ja.wikipedia.org/wiki/アイドルマスター_SideM
-관측값,R060-116,BTS WORLD,매체 평가: 출시 순위와 장기 플레이: 홍콩 무료 앱 1위로 출시했으나 장기 플레이로 이어지지 못했다고 적음,REF-0140,RES-060,글로벌,B,정성,기자 평가이며 수치 근거는 기사에 없음(매출·DL 수치 없음). 실존 아티스트 IP,http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
+관측값,R060-115,アイドルマスター SideM(모바게 소셜게임판),운영 기간(2014-02-28~2023-01-05): 106.2 개월,,RES-060,JP,B,수치,중간 중단 있음(위키). 이 작품은 종료 사례이면서 가장 오래 버틴 사례이기도 함 [재사용 대상: RES-031 R031-017은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],https://ja.wikipedia.org/wiki/アイドルマスター_SideM
+관측값,R060-116,BTS WORLD,매체 평가: 출시 순위와 장기 플레이: 홍콩 무료 앱 1위로 출시했으나 장기 플레이로 이어지지 못했다고 적음,REF-0140,RES-060,글로벌,B,정성,기자 평가이며 수치 근거는 기사에 없음(매출·DL 수치 없음). 실존 아티스트 IP [재사용 대상: RES-031 R031-033은 상태만 적음. 이 행은 날짜·이유·기간 칸을 보탬],http://www.pocketgamer.biz/bts-fail-to-top-the-mobile-charts-with-bts-world/
 관측값,R060-117,アイドルマスター シャイニーカラーズ Song for Prism,리뉴얼 이유(개발자 발언): 육성(프로듀스)과 리듬을 따로 즐기고 싶다는 의견이 앱 내 설문에서 많아 두 파트를 분리. 육성 없이 '연습 노트'로 레벨을 올려 리듬에 편성 가능,,RES-060,JP,B,정성,여성 아이돌 게임이라 대상이 다름(비교 참고용). 설문 수치는 기사에 없음. 육성 부담 경감이라고 직접 말한 곳은 없음,https://www.famitsu.com/article/202502/34745
 관측값,R060-118,学園アイドルマスター,리뷰 평: 반복 플레이가 '지루하지 않은' 이유: 목표 설정의 짜임과 캐릭터 매력 덕이라는 취지(ITmedia 리뷰),,RES-060,JP,D,정성,"검색 요약만 봄, 원문 미확인. 여성 아이돌 게임. 반례 후보로만",https://nlab.itmedia.co.jp/cont/articles/3379095/amp/
 관측값,R060-119,Idol Manager,리뷰 평: 반복: 소셜 대사가 반복적이고 경영에서 눈을 떼게 한다는 리뷰 한 건(GeekTyrant),REF-0024,RES-060,글로벌,D,정성,검색 요약만. 여성 아이돌 경영 게임. 남성 아이돌 아님,https://www.geektyrant.com/news/review-idol-manager-promises-you-a-dark-comedy-and-delivers-a-game-that-feels-impossible
@@ -6452,3 +6452,45 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R060-122,조사 한계,중국 남성 아이돌 육성·관계 게임 종료 사례: 이번 조사에서 검색하지 못함(미수행),,RES-060,NA,U,정성,직접 확인 방법: 각 작품 공식 공지·스토어 페이지,
 관측값,R060-123,조사 한계,공식 종료 공지 원문: 공식 사이트·앱 공지는 한 건도 직접 열지 못함. 모두 언론·위키 경유(요약기를 거친 읽기). 공식 공지 URL은 직접 확인 필요,,RES-060,NA,U,정성,직접 확인 방법: 각 작품 공식 공지·스토어 페이지,
 관측값,R060-124,조사 한계,단건 구매형(비가챠) 남성 아이돌/연예계 관계 게임 성과: 잭 잔느·베리드 스타즈 외에 판매량·평가를 확인한 작품은 B-PROJECT 流星*ファンタジア Switch판 한 건뿐,,RES-060,NA,U,정성,직접 확인 방법: 각 작품 공식 공지·스토어 페이지,
+관측값,R062A-001,EXID 위아래(하니 직캠),직캠 촬영 시점: 2014-10-08(행사 무대로 보도) 일자,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 조회수·게시 주체 기사에 없음. 영상 별칭 '하니 레전드 영상'. 인과: 시점만 겹침(기사는 직캠 덕분인지 묻는 제목),https://www.tenasia.co.kr/article/2014112599334
+관측값,R062A-002,EXID 위아래(하니 직캠),"확산 경로(보도): 온라인 커뮤니티와 SNS에서 퍼짐. 발매 약 3개월 뒤에도 100위권, 실시간 최고 28위",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 인과: 시점만 겹침. 발매 8월,https://www.tenasia.co.kr/article/2014112599334
+관측값,R062A-003,EXID 위아래(하니 직캠),음원 차트 순위(12-03 23시 멜론 실시간): 4 위,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 기사는 직캠이 재조명의 발단이라고 서술(팬이 찍은 영상, 게시자 미상, 조회수 없음). 인과: 보도가 연결 지음. 엠넷차트 1위 경험 언급",https://www.tenasia.co.kr/article/2014120529504
+관측값,R062A-004,EXID 위아래(하니 직캠),"차트 단계(보도): 11-17 100위권 재진입 → 약 1주 내 10위권(5~6위 유지) → 11-28 엠넷 실시간 1위 → 12-05~06 음악방송 출연마다 한 계단씩 상승, 12-06 이후 2위",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 직캠은 재진입 전 SNS에서 화제라고 서술(조회수·게시일 없음). 멜론 등 다른 차트는 이 기사에 없음. 인과: 보도가 연결 지음,https://www.tenasia.co.kr/article/2014121076654
+관측값,R062A-005,EXID 위아래(하니 직캠),공식 행동(같은 기간): 11-21 공식 페이스북에 멜론 10위 안이면 선물 약속 게시,,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 차트 상승과 공식 프로모션이 겹침. 직캠 단독 효과 분리 불가(해석),https://www.tenasia.co.kr/article/2014112599334
+관측값,R062A-006,EXID 위아래(하니 직캠) 후속 정리,직캠 게시 주체·경로(칼럼 정리): 팬이 하니를 집중 촬영한 직캠이 화제 → SNS 등으로 확산. 역주행 표현이 이 사례로 보편화됐다고 서술,,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 칼럼(필자 해석 포함). 당시 데뷔 3년차·인지도 낮은 상태로 서술,https://www.mt.co.kr/article/2026071014477248113
+관측값,R062A-007,브레이브걸스 롤린,편집 영상 조회수(03-03 08시): 4000000+ 회,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 영상=유튜버 '비디터'가 02-24 올린 댓글 모음 편집(군부대 위문 무대+댓글). 팬 직캠 아님(편집). 인과: 보도가 연결 지음,https://news.tf.co.kr/read/ogmeta/1845980.htm
+관측값,R062A-008,브레이브걸스 롤린,"차트 순위(03-03 08시): 지니·벅스 실시간 1위, 플로 2위, 멜론 24Hits 13위",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 차트별 기준이 다름(실시간 vs 24시간 누적). 인과: 보도가 연결 지음(커뮤니티 확산이 상승을 키웠다고 서술),https://news.tf.co.kr/read/ogmeta/1845980.htm
+관측값,R062A-009,브레이브걸스 롤린,"차트·방송 단계(보도): 지니 3월 3일부터 1위 유지, 멜론 24Hits 2-28 첫 진입→3-05 2위→3-11부터 1위",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 음악방송 1위는 다른 검색 요약에 03-14 SBS 인기가요로 나오나 원문 미확인(D),https://v.daum.net/v/csjWL6sMs3?f=p
+관측값,R062A-010,윤종신 좋니(딩고 세로 라이브 클립),클립 조회수: 33000000+ 회,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 측정 시점 기사에 없음. 영상=채널 공식 세로 라이브 클립(직캠 아님, 공식 클립 사례). 발매 한 달여 뒤 8월 중순 음원 1위로 서술. 인과: 보도가 연결 지음",https://v.daum.net/v/csjWL6sMs3?f=p
+관측값,R062A-011,비 깡 커버 영상,확산 경로(보도): 팬 커버 영상(유튜브 채널) → 댓글창 놀이 → 2020년 멜론 100위 내 재진입. 조회수 기사에 없음,,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 편집·커버형. 인과: 보도가 연결 지음(수치 없음),https://v.daum.net/v/csjWL6sMs3?f=p
+관측값,R062A-012,리센느 러브 어택(멤버 개인 채널·쇼트폼),멜론 TOP100 순위(7-08 기준): 1 위,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 계기=멤버 개인 유튜브 채널 콘텐츠와 쇼트폼, 팬 자발 확산(칼럼). 조회수 없음. 칼럼이라 필자 해석 포함",https://www.mt.co.kr/article/2026071014477248113
+관측값,R062A-013,프로듀스101 S2 직캠(네이버TV),직캠 조회수 김사무엘(05-19 18시): 4090000 회,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 같은 표에서 박지훈 386만 · 강다니엘 367만 · 박우진 168만 · 강동호 153만 · 이대휘 131만. 공식(방송사) 게시. 박지훈·강다니엘은 공개 하루 만에 200만 넘음,https://www.tenasia.co.kr/article/2017051932604
+관측값,R062A-014,프로듀스101 S2 직캠(네이버TV),"직캠 조회수와 순위 언급 연결: 박지훈 386만: 국민 프로듀서 투표 최다 1위 기록, 강다니엘 367만: 5주차 투표 2위로 급등. 기사는 조회수를 팬덤 규모 지표로 봄",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 인과: 시점만 겹침(기사는 조회수가 순위를 올렸다고 쓰지 않음),https://www.tenasia.co.kr/article/2017051932604
+관측값,R062A-015,프로듀스101 S2 직캠(네이버TV) 김사무엘,직캠 조회수 도달 속도: 공개 약 14일 만에 1000만 돌파,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 측정 기준일 없음. 기사는 직캠이 인기 척도라 서술, 특정 순위 반영은 언급 없음. 인과: 보도 연결 없음. 직캠은 방송 금요일 후 다음 화요일 네이버TV 공개",https://www.tenasia.co.kr/article/2017061587754
+관측값,R062A-016,프로듀스101 S2 강다니엘 2017 직캠 재소환,직캠 조회수(05-23 11시): 19000000 회,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 2017 영상이 X101 방송 시기에 재소환. 6일 만에 1000만이라고 서술. 측정 플랫폼 명시 없음. 현 연습생 직캠이 네이버TV 100위 안인 가운데 1위로 보도,https://twig24.com/news/entertainments/broadcasting/2019/05/23/20190523500053
+관측값,R062A-017,프로듀스101 S2 강다니엘 2017 직캠 재소환,네이버TV 순위(05-29 15시): 1 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 대상=2017-06-06 콘셉트 평가 개인 직캠. 같은 달 23일자 댄스 포지션 직캠도 1위. 기사는 단일 원인을 명시하지 않음. 인과: 시점만 겹침(2019 방송 시기),https://twig24.com/news/entertainments/broadcasting/2019/05/29/20190529500106
+관측값,R062A-018,프로듀스X101 눈맞춤 직캠,"네이버TV 직캠 조회수 순위(05-21 15시): 1위 김요한, 2위 김민규, 3위 송형준, 4위 이은상, 5위 김우석",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 조회수 수치 없음. 방송사가 공개한 그룹 배틀 1대1 눈맞춤 직캠. 같은 시기 기사는 100위 안 다수 진입으로 서술,https://twig24.com/news/entertainments/broadcasting/2019/05/21/20190521500103
+관측값,R062A-019,프로듀스101 S2 강다니엘 순위 상승(직캠 언급 여부),"상승 요인으로 언급된 것: '나야 나' 무대·'열어줘' 무대(팀 1위, 개인 현장 평가 1위)·네이버 블로그 만화. 직캠은 언급 없음",,RES-062,KR,B,정성,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 인과: 보도 연결 없음(직캠). 필자 칼럼. 5위(첫 발표)에서 1위로, 1위 차는 약 10만 표→결승 44만 표 이상으로 서술",https://www.gqkorea.co.kr/?p=89329
+관측값,R062A-020,EXID 위아더나잇(2018 직캠),"직캠 확산 서술: 멤버 채널에 직접 찍은 직캠이 올라와 커뮤니티 중심 확산, 12월 음원 1위라는 검색 요약",,RES-062,KR,D,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 검색 결과 요약만 봄. 근거 원문 URL 확인 못 함(표시 URL은 다른 기사). 단독 근거 금지,
+관측값,R062A-021,프로듀스48 미야자키 미호,실시간 집계 순위(08-07 10시): 2차 발표 27위 → 실시간 3위 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 보도된 변화 24계단. 규칙: 2차 뒤 투표 방식이 1인 12명 선택→2명 선택으로 변경. 커뮤니티 '미호 살리기' 글과 연결하나 확정 아님('시사'). 인과: 보도가 연결 지음(약함),https://twig24.com/news/entertainments/broadcasting/2018/08/07/20180807500107
+관측값,R062A-022,프로듀스48 미야자키 미호,"실시간 등수 상승폭: 26계단 상승, 1위(방송 9회 발표) 계단",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 같은 기자·다른 날 집계라 08-07(3위)과 값 다름. 집계 방식·원인 기사에 없음(팀 무대 소개만). 방송 발표값,https://sports.khan.co.kr/article/201808111004003
+관측값,R062A-023,프로듀스48 미야자키 미호,"에피소드별 순위(위키 표, 화살표로 환산): Ep8 25(환산) → Ep9 1 → Ep11 2 → 최종 12위권 밖 위",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 위키 표는 상위 12만 게재. 25위는 24계단 상승에서 역산. 최종 순위 정확값 미확인,https://en.wikipedia.org/wiki/Produce_48
+관측값,R062A-024,프로듀스48 강혜원,"에피소드별 순위(위키 표, 환산): Ep5 25(환산) → Ep8 3 → Ep9 3 → Ep11 4 → 최종 8 위",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 22계단 상승에서 역산. 직전 사건은 이 자료에 없음(미확인). 같은 시기 투표 규칙: Ep6 곡 승자 5천표 · 부문 승자 10만표 보너스,https://en.wikipedia.org/wiki/Produce_48
+관측값,R062A-025,프로듀스48 한초원,순위 흐름(2차 발표): 3주차 88위 → 4주차 47위 → 2차 9위. 보컬&랩 포지션 1위로 베네핏 10만 5000표 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 보도에 따르면 보너스 표가 상승 구간과 겹침. 인과: 보도가 연결 지음(베네핏). 방송 발표값,https://twig24.com/news/entertainments/broadcasting/2018/08/04/20180804500009
+관측값,R062A-026,프로듀스48 안유진,에피소드별 순위(위키 표): Ep1~5 2 → Ep8 4 → Ep9 10 → 3차 발표 14(뉴스) → 최종 5 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 3차 14위는 twig24 2018-08-25 기사(충격 서술). 위키 Ep11 14는 환산. 하락 직전 사건 이 자료에 없음,https://en.wikipedia.org/wiki/Produce_48
+관측값,R062A-027,프로듀스48 최종 라이브,"최종 순위 상승(Ep11→Ep12): 조유리 18→3, 최예나 16→4, 김채원 19→10 위",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 위키 표에서 상승폭으로 환산. 규칙: Ep12 최종 상위 12는 국제 온라인 투표+현장 투표. 직전 사건 없음(미확인),https://en.wikipedia.org/wiki/Produce_48
+관측값,R062A-028,프로듀스101 S2 강다니엘,상위 11 순위(위키 표): Ep5 5 → Ep6 2 → Ep8 8 → Ep9 1 → Ep10 1 → 최종 1 위,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). Ep9 득표 100,205(현장), Ep10 828,148, 최종 1,578,837. Ep10 콘셉트 평가 1위 베네핏 100,000표. 투표 11명→2명(3차)→1명(결승) 선택",https://en.wikipedia.org/wiki/Produce_101_season_2
+관측값,R062A-029,프로듀스101 S2 박지훈,상위 11 순위(위키 표): Ep1~3 1 → Ep4(현장) 9 → Ep5 1 → Ep8 3 → Ep9(현장) 8 → Ep10 2 → 최종 2 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 현장 투표 회차(Ep4·Ep9)와 온라인 합산 회차에서 순위 차가 큼. 보도 사건 미확인,https://en.wikipedia.org/wiki/Produce_101_season_2
+관측값,R062A-030,프로듀스101 S2 김종현,순위(위키 표): Ep6 1 → Ep8 1 → Ep10 7 → 최종 11위 안 없음(탈락) 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 탈락 시점은 이 자료에 명시 없음(추정). 상위권에서 데뷔 못 한 사례,https://en.wikipedia.org/wiki/Produce_101_season_2
+관측값,R062A-031,프로듀스101 S2 규칙,"베네핏·투표 규칙: Ep6 부문 승자 10만표·그룹 승자 1만표, Ep7 그룹 승자 +1만점·부문 승자 +10만점, Ep9 콘셉트 곡 승자팀 +2만점, Ep10 1위 +10만표. 한국 번호만, 투표 선택 수 11→2→1",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 위키 요약. 표 수만으로 순위가 뒤집힐 만한 크기 비교는 해석,https://en.wikipedia.org/wiki/Produce_101_season_2
+관측값,R062A-032,프로듀스101 S2 현장 투표 회차,Ep4 현장 1위: 박우담 1위 → 이후 상위 11 목록에 없음 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 현장 투표 1위와 이후 순위 불일치 사례. 탈락 시점 명시 없음,https://en.wikipedia.org/wiki/Produce_101_season_2
+관측값,R062A-033,프로듀스X101 이진혁,순위(위키 표): Ep8 2(+9) → Ep11 3 → 최종 14(데뷔 못 함) 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 위키는 투표 조작 판결 영향 언급. 이 행은 방송 발표값. 직전 사건은 이 자료에 없음(조승연 11회 상승은 별도 검색에서도 원인 확인 못 함),https://en.wikipedia.org/wiki/Produce_X_101
+관측값,R062A-034,프로듀스X101 조승연·이한결,순위(위키 표): 조승연: Ep11 6(+11) → 최종 5. 이한결: 10위 밖 → 최종 7 위,,RES-062,KR,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 방송 발표값. 조작 판결 영향 있음을 위키가 언급(범위 미확인). 규칙: Ep3 승팀 3천표, Ep6 부문 승자 10만표, Ep10 승자 투표 ×500",https://en.wikipedia.org/wiki/Produce_X_101
+관측값,R062A-035,프로듀스X101 남도현·송형준,순위(위키 표): 남도현 Ep1 37(환산)→Ep2 4→최종 8. 송형준 Ep1 9→Ep2 10→Ep6 2→최종 4. 이은상 Ep2 2→Ep11 9→최종 X 위,,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 방송 발표값. 이은상의 X는 누적 투표 기준 11번째 자리로 서술. 직전 사건 미확인,https://en.wikipedia.org/wiki/Produce_X_101
+관측값,R062A-036,프로듀스101 S1 순위 흐름,"상위 11 순위(위키 표): 전소미 1→2(Ep5)→1(Ep10, 최종 858,333표). 김세정 Ep5 1→Ep10 2→최종 2. 김청하 Ep10 +8→5, 최종 4. 주결경 Ep8 +13 위",,RES-062,KR,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 표는 일부 회차 열만 표시. 현장 투표 Ep4 2위 황수연은 최종 진출 못 함. 직전 사건 미확인,https://en.wikipedia.org/wiki/Produce_101_(South_Korean_TV_series)
+관측값,R062A-037,걸스플래닛999 카와구치 유리나,"순위·점수(위키): Ep5 P1 4,446,387점 → 이후 탈락 점",,RES-062,글로벌,B,수치,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 한국·해외 투표 약 50:50. 탈락 시점 명시 없음. 위키 표 일부 깨짐 경고,https://en.wikipedia.org/wiki/Girls_Planet_999
+관측값,R062A-038,걸스플래닛999 신샤오팅,순위 변화(위키): P1 다수 → 중간 스페셜 라이브 순위 P16(-15) → 최종 9위로 데뷔. 김채현 P1(+10)로 최종 1위 위,,RES-062,글로벌,B,수치,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 결승 라이브 투표 2배 규칙. 점수 최종 1위 1,081,182 / 9위 700,663. 직전 사건 미확인",https://en.wikipedia.org/wiki/Girls_Planet_999
+관측값,R062A-039,직캠 효과 일반 정리(업계 기사),"직캠 역주행 사례 정리: EXID 위아래(팬 유튜브 직캠, 알고리즘 공유), 롤린(위문 공연 영상) 사례. 기사에 조회수·확산 날짜 없음",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 정리 기사. 직캠→투표 효과 수치 없음,https://news.tf.co.kr/read/ogmeta/2339823.htm
+관측값,R062A-040,직캠 조회수를 팬덤 지표로 읽는 분석,기사의 해석: 조회수를 팬덤 규모를 가늠하는 지표로 보고 최종 우승 가능성에 관심,,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 언론 해석. 투표와의 통계 분석 아님,https://www.tenasia.co.kr/article/2017051932604
+관측값,R062A-041,화제성 조사 측정 항목,"굿데이터코퍼레이션 화제성 구성: 온라인 뉴스·블로그·커뮤니티·SNS·동영상 조회수 기반, 프듀2가 비드라마 9주 연속 1위",,RES-062,KR,B,정성,WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). 화제성은 투표와 별개 지표. 직캠 단독 항목 아님,https://www.tenasia.co.kr/article/2017061587754
+관측값,R062A-042,직캠·클립의 투표·팬덤 유입 효과 연구,직접 다룬 학술 논문: 찾지 못함. 검색 요약에 팬덤 플랫폼·팬카페 형성·팬덤 충성도 논문이 있었으나 직캠·투표는 변수가 아님,,RES-062,기타,U,정성,"WebFetch 요약 경유로 읽음(원문 전문 대조는 아님). RISS·DBpia·KCI 직접 검색 필요(이번엔 못 함). 검색 요약만 본 koreascience JAKO202209834561537 등은 D, 초록 미확인",
