@@ -68,6 +68,7 @@ RES 조사 ─▶ FND 근거 카드 ─▶ OPP 기회 ─▶ IDEA(PROD·GTM·SCN
 
 ### data/opportunities.csv (기회)
 `opp_id,question,fnd_ids,skeleton,funnel,motive,priority,status,note`
+- `priority`: 높음 · 중 · 낮음(Claude 판단, 근거 강도 × 골격 핵심 여부).
 - `question`: "어떻게 하면 ~할까" 한 문장. 예: 육성(성취)은 결제 동기로 약하다(FND) → "어떻게 하면 타이쿤 요소가 관계·서사 결제로 이어질까".
 
 ### data/ideas.csv (아이디어)
