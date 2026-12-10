@@ -31,7 +31,7 @@
 | RES-030 | 접근 가능한 시장 | 예약 — RES-029 다음 | Claude | 계획 |
 | RES-031 | 실패·중단 여성향 IP | 완료(게임 33·버추얼 8·대조 8, 확장 묶음 미실행) | Claude | [res-031](../01-market-research/res-031-failed-ip.md) |
 | RES-032 | 여성향 결제 동기 | 완료(App Store 리뷰 500건, Google Play·커뮤니티 미포함) | Claude | [res-032](../01-market-research/res-032-willingness-to-pay.md) |
-| RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 탐색 완료 — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) |
+| RES-033 | 소비층 교집합(+여성향 세그먼트·플레이어 역할) | 원문 대조 완료(확인 6·수정 1) — RES-032 리뷰 500건 재사용(신규 0), 개인 교집합 미검증 | Codex | [res-033](../01-market-research/res-033-audience-overlap.md) · [대조](../01-market-research/res-033-verification.md) |
 | RES-034 | 숏폼→유료 외부 서비스 전환 | 완료(전환 수치는 대부분 비공개) | Codex | [res-034](../01-market-research/res-034-shortform-conversion.md) |
 | RES-035 | 인기·비인기 캐릭터 요인 | 탐색 완료 — 캐릭터 96개, 인과 미검증 | Codex | [res-035](../01-market-research/res-035-character-hit-factors.md) |
 | RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
