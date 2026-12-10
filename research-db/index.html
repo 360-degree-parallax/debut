@@ -53,6 +53,12 @@ h1{margin:0;font-size:28px;line-height:1.4;font-weight:700;letter-spacing:-.02em
 .row .rm{font-size:12px;color:var(--t2)}
 .row .rb{display:flex;gap:4px;align-items:start;flex-wrap:wrap;justify-content:flex-end;grid-row:1/3;grid-column:3;max-width:min(260px,40vw)}
 @media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr)}.row .rb{grid-row:auto;grid-column:2;justify-content:flex-start;max-width:none}.row .rm{grid-column:2}}
+.evl{font-size:12px;color:var(--t3);padding:2px 0;margin-top:2px;text-decoration:underline;text-underline-offset:2px}
+.evl:hover{color:var(--t2)}
+.dsec.low h3{font-size:12px;color:var(--t3);font-weight:600}
+.dsec.low h3 i{font-weight:500}
+[hidden]{display:none!important}
+.kv dd .g{width:18px;height:18px;font-size:10px;border-radius:5px;vertical-align:1px;margin-left:2px}
 .g.gN{background:var(--surface);color:var(--t3)}
 .more{display:block;width:100%;padding:12px;font-size:14px;font-weight:600;color:var(--t2);border-top:1px solid var(--line)}
 .more:hover{background:var(--hover)}
@@ -255,15 +261,15 @@ function cellHtml(d,k,c){
  const v=Array.isArray(c.v)?c.v.map(esc).join('<br>'):esc(c.v??'');
  const ev=(c.ev||[]).filter(Boolean);const id=d.ref+'-'+k;
  const recs=ev.map(e=>db.records.find(r=>r.id===e)).filter(Boolean);
- return `<div class="${/^(모름|해당 없음)$/.test(vv(c))?'desc':''}">${v} ${c.g?gchip(c.g):''}</div>${c.note?`<div class="desc" style="font-size:12px">⚠ ${esc(c.note)}</div>`:''}${recs.length?`<button class="btn" style="height:26px;margin-top:4px" data-ev="${esc(id)}" data-lab="근거 ${recs.length}줄">근거 ${recs.length}줄</button><div class="mini" id="ev-${esc(id)}" hidden>${recs.map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div>`:''}`;
+ return `<div class="${/^(모름|해당 없음)$/.test(vv(c))?'desc':''}">${v} ${c.g?gchip(c.g):''}</div>${c.note?`<div class="desc" style="font-size:12px">⚠ ${esc(c.note)}</div>`:''}${recs.length?`<button class="evl" data-ev="${esc(id)}" data-lab="근거 ${recs.length}줄">근거 ${recs.length}줄</button><div class="mini" id="ev-${esc(id)}" hidden>${recs.map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div>`:''}`;
 }
 function showRef(id){
  const d=db.refs.find(x=>x.ref===id);if(!d)return;sel=id;
  const body=d.filled?SECS.map(([h,fs])=>`<div class="dsec"><h3>${h}</h3><dl class="kv">${fs.map(([k,l])=>`<dt>${l}</dt><dd>${cellHtml(d,k,d[k])}</dd>`).join('')}</dl></div>`).join(''):`<div class="dsec"><p class="desc" style="margin:0">아직 기본 칸만 있어요. 칸 채우기는 요청할 때 합니다.</p></div>`;
  const recs=db.records.filter(r=>r.ref===id);
  side(head(`${esc(d.ref)} · ${esc(d.type)} · ${esc(d.markets.join('·'))}`,esc(d.name))+
- `<div class="dsec"><dl class="kv"><dt>다른 이름</dt><dd>${esc(d.aliases.join(' · '))}</dd><dt>근거</dt><dd>관측값 ${recs.length}줄 · 조사 ${esc([...new Set(recs.map(r=>r.res))].join(', '))}</dd></dl></div>`+body+
- (recs.length?`<div class="dsec"><h3>관측값 전체 <i>${recs.length}줄</i></h3><div class="mini">${recs.slice(0,80).map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div></div>`:''));
+ body+
+ (recs.length?`<div class="dsec low"><h3>근거 <i>관측값 ${recs.length}줄 · 조사 ${esc([...new Set(recs.map(r=>r.res))].join(', '))}</i></h3><button class="evl" data-ev="${esc(d.ref)}-all" data-lab="관측값 ${recs.length}줄 펼치기">관측값 ${recs.length}줄 펼치기</button><div class="mini" id="ev-${esc(d.ref)}-all" hidden>${recs.slice(0,80).map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div></div>`:''));
  mark();
 }
 function mark(){for(const e of document.querySelectorAll('[aria-selected]'))e.setAttribute('aria-selected',String((e.dataset.ref||e.dataset.id||e.dataset.res||e.dataset.fnd||e.dataset.gap)===sel))}
@@ -292,7 +298,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.ty!==undefined&&t.closest('#tabs')){st.ty=t.dataset.ty;apply();return}
  if(t.dataset.gap){showGap(t.dataset.gap);return}
  if(t.dataset.ref){showRef(t.dataset.ref);return}
- if(t.dataset.ev){const b=$('#ev-'+t.dataset.ev);if(b){b.hidden=!b.hidden;t.textContent=b.hidden?t.dataset.lab:'근거 접기'}return}
+ if(t.dataset.ev){const b=$('#ev-'+t.dataset.ev);if(b){b.hidden=!b.hidden;t.textContent=b.hidden?t.dataset.lab:'접기'}return}
  if(t.id==='cite'){const r=db.records.find(x=>x.id===t.dataset.id);const s=`${r.entity} — ${r.metric}: ${r.value}${r.unit?' '+r.unit:''} [${r.res}, 등급 ${r.grade||'?'}, ${r.vtype||r.kind}] ${r.url||'출처 URL 없음'}`;navigator.clipboard.writeText(s).then(()=>toast('인용을 복사했어요'),()=>toast('복사가 막혔어요'));return}
  if(t.dataset.filterRes){st.r=t.dataset.filterRes;st.ty='관측값';$('#fr').value=st.r;apply();return}
  if(t.dataset.id){showRec(t.dataset.id);return}
