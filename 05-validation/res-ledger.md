@@ -37,7 +37,7 @@
 | RES-036 | IP 콘텐츠 수명·장기 운영 | 일부 완료(177/300~500 게시물) | Codex | [res-036](../01-market-research/res-036-ip-lifecycle.md) |
 | RES-037 | 여가시간·세션 경쟁 | 원문 대조 완료(확인 10·수정 6·미확인 3) — 공개 자료 15개, 실측 없음 | Codex | [res-037](../01-market-research/res-037-session-competition.md) · [대조](../01-market-research/res-037-verification.md) |
 | RES-038 | 해외 여성향 시장 | 원문 대조 완료(확인 24·수정 5) — 시장별 20개(고유 19) | Codex | [res-038](../01-market-research/res-038-overseas-market.md) · [대조](../01-market-research/res-038-verification.md) |
-| RES-043 | 4개 시장 소재 수용성: 같은 소재(K팝 아이돌·2.5D·AI 캐릭터·여성향)가 일본·대만·미국에서 받아들여지나(AI 반감, K팝 호감, 여성향 장르 문법) | 예약(DEC-019) | Claude | — |
+| RES-043 | 4개 시장 소재 수용성 | 일부 완료, 대조 전 (CSV 54행·출처 28, A25·B23) — 대만 녹색(잠정)·미국 노랑·일본 노랑(빨강 쪽), 막히는 곳은 'AI 티' | Claude | [res-043](../01-market-research/res-043-cross-market-acceptance.md) |
 | RES-044 | 4개 시장 채널·유료 광고 | 탐색 완료, 대조 전 (CSV 83행·출처 18) — CPM은 벤더 값만(C·D), 한국·대만 CPI 없음 | Claude | [res-044](../01-market-research/res-044-channels-ad-costs.md) |
 | RES-045 | 4개 시장 웹 결제·가격·법·현지화: 결제 수단, 가격대, AI 고지·연령·게임 등급·확률형 규제, 번역·자막 비용 | 예약(DEC-019) | Claude | — |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |

@@ -37,6 +37,7 @@
 | RES-024 | 프롤로그(첫 화) 성과별 비교 | [res-024](01-market-research/res-024-prologue-benchmarks.md) | Claude |
 | RES-030 | 4개 시장 크기 | [res-030](01-market-research/res-030-market-size-4-markets.md) | Claude |
 | RES-031 | 실패·중단한 여성향 IP·서비스 | [res-031](01-market-research/res-031-failed-ip.md) | Claude |
+| RES-043 | 4개 시장 소재 수용성 | [res-043](01-market-research/res-043-cross-market-acceptance.md) | Claude |
 | RES-044 | 4개 시장 채널·광고비 | [res-044](01-market-research/res-044-channels-ad-costs.md) | Claude |
 | RES-032 | 여성향 결제 동기(리뷰 500건) | [res-032](01-market-research/res-032-willingness-to-pay.md) | Claude |
 | RES-033 | 소비층 교집합(탐색) | [res-033](01-market-research/res-033-audience-overlap.md) | Codex |
