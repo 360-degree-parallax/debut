@@ -14,10 +14,10 @@
 | RES-013 | 팬 채널과 반응 형식 | 완료(원문 대조) | Claude | [res-013](../01-market-research/res-013-fan-channels.md) |
 | RES-014 | 사전 등록·초기 전환 벤치마크 | 완료(원문 대조) | Claude | [res-014](../01-market-research/res-014-preregistration-benchmarks.md) |
 | RES-015 | 법·약관 점검 | 완료(원문 대조) | Claude | [res-015](../01-market-research/res-015-legal-terms.md) |
-| RES-016 | 경쟁: 유월 | 완료 | Claude | [res-016](../01-market-research/res-016-yuwol.md) |
+| RES-016 | 경쟁: 유월 | 원문 대조 완료(확인 33·수정 4·미확인 3) — 무료는 1화만, 한 스토리 약 3.0만~3.6만 원으로 상향, 업데이트 16번 | Claude | [res-016](../01-market-research/res-016-yuwol.md) · [대조](../01-market-research/res-016-verification.md) |
 | RES-017 | 해외 실사형 AI 채팅 | 완료(원문 대조) | Claude | [res-017](../01-market-research/res-017-global-realistic-ai-chat.md) |
 | RES-018 | 경쟁: 러브앤딥스페이스 | 완료(원문 대조) | Claude | [res-018](../01-market-research/res-018-love-and-deepspace.md) |
-| RES-019 | 경쟁: 포니 | 완료 | Claude | [res-019](../01-market-research/res-019-phonie.md) |
+| RES-019 | 경쟁: 포니 | 원문 대조 완료(확인 31·수정 2·미확인 1) — '출석 잉크만으로 끝까지'는 회사 주장(검증 불가) | Claude | [res-019](../01-market-research/res-019-phonie.md) · [대조](../01-market-research/res-019-verification.md) |
 | RES-020 | 반실사 미형 인스타 IP·웹드라마 | 완료 | Claude | [res-020](../01-market-research/res-020-semi-real-insta-ip.md) |
 | RES-021 | 2.5D 캐릭터 IP·AI 숏드라마 | 일부 완료(IG 전수 미완) | Codex(+Claude 뮤오) | [res-021](../01-market-research/res-021-2p5d-character-ip.md) |
 | RES-022 | 육성×연애×군상극 비교 | 탐색 완료, 대조 전 (39작품·리뷰 1,007건 자기 검수) | Claude | [res-022](../01-market-research/res-022-structure-comparison.md) |
