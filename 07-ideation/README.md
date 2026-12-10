@@ -21,13 +21,13 @@ RES 조사 ─▶ FND 근거 카드 ─▶ OPP 기회 ─▶ IDEA(PROD·GTM·SCN
 | **OPP** | 기회·문제 정의("어떻게 하면 ~할까") | OPP-001 | OPP-001 | data/opportunities.csv | **새로** |
 | PROD | 제품 아이디어(VN·타이쿤·채팅·상품) | PROD-001 | PROD-006 | data/ideas.csv | 기존 번호 이어 씀 |
 | GTM | 마케팅·유입 아이디어 | GTM-001 | GTM-009 | data/ideas.csv | 기존 번호 이어 씀 |
-| SCN | 시나리오·세계관·캐릭터 아이디어 | SCN-001 | SCN-006 | data/ideas.csv | 기존 번호 이어 씀 |
+| SCN | 시나리오 아이디어 — **2026-12-10 사용자 지시로 SCN-001~021 전부 삭제**(git 기록에만 남음). 확정 시나리오는 [04-scenario/scenario-baseline.md](../04-scenario/scenario-baseline.md) | — | — | — | 발급 중단 |
 | **CON** | 콘셉트 안: 아이디어 묶음 하나 | CON-01 | CON-01 | data/concepts.csv + con-NN.md | **새로** |
 | EXP | 검증 가설·실험 | EXP-001 | EXP-015 | 05-validation/hypothesis-backlog.md | 기존 |
 | DEC | 결정 | DEC-001 | DEC-019 | 06-decisions/decision-log.md | 기존 |
 
 - 번호 발급은 RES와 같이 Claude가 [장부](../05-validation/res-ledger.md)에서 한다(아래 「다음 번호」 표를 장부에 추가).
-- 기존 PROD-001~005 · GTM-001~008 · SCN-001~005는 지우지 않고 ideas.csv로 옮기며 상태를 「후보(옛)」로 둔다.
+- 기존 PROD-001~005 · GTM-001~008 는 지우지 않고 ideas.csv로 옮기며 상태를 「후보(옛)」로 둔다.
 
 ## 3. 라벨 (분류 값)
 값은 여기 적힌 것만 쓴다. 새 값이 필요하면 이 표에 먼저 추가한다.

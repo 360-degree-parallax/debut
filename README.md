@@ -14,7 +14,7 @@
 2. [시장 조사](01-market-research/market-landscape.md) / [아이돌 웹소설](01-market-research/idol-webnovels.md) / [출처](01-market-research/sources.md)
 3. [제품 3C](02-product/3c-analysis.md) / [제품 아이디어](02-product/product-ideas.md)
 4. [GTM 3C](03-gtm/3c-analysis.md) / [마케팅 아이디어](03-gtm/marketing-ideas.md)
-5. [확정 시나리오 기준안](04-scenario/scenario-baseline.md) / [세계관·고유명사](04-scenario/world-baseline.md) / [시나리오 3C](04-scenario/3c-analysis.md) / [시나리오 아이디어](04-scenario/scenario-ideas.md)
+5. [확정 시나리오 기준안](04-scenario/scenario-baseline.md) / [세계관·고유명사](04-scenario/world-baseline.md) / [시나리오 3C](04-scenario/3c-analysis.md)
 6. [검증 백로그](05-validation/hypothesis-backlog.md) / [실험 설계](05-validation/experiment-design.md) / [매출 모델](05-validation/revenue-model.md)
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
