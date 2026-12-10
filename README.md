@@ -24,6 +24,7 @@
 - [댓글 애착·유료화·웹 육성 경쟁작](01-market-research/res-025-fan-attachment-followup.md)
 - [CLIFF 무료·유료 회차 및 확장판 비교](01-market-research/res-027-cliff-paywall-benchmarks.md)
 - [추가 조사 RES-019~030 및 실험](05-validation/research-plan-2026-12-10.md)
+- [AI 병렬 조사 지시서 RES-031~038](05-validation/research-handoff-res-031-038.md)
 - [Claude 조사 종합 리뷰](00-overview/review-2026-12-10.md) / [수익 모델](05-validation/revenue-model.md)
 - Claude 원문 RES-011~018은 market-research에 보존. 과거 실사 방향은 최신 DEC-002로 대체.
 
