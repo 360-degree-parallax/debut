@@ -2,6 +2,7 @@
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
 import tasksJson from '../../data/tasks.json';
 import handJson from '../../data/hand.json';
+import activityJson from '../../data/activity.json';
 import type { Rules } from './config';
 import { buildEvent, growthAmount, mergeEffects, type Effects } from './effects';
 export { growthAmount };
@@ -41,15 +42,19 @@ export interface TaskDef {
   nocheck?: boolean;
   /** 데뷔 뒤 확률로 붙는 덤 효과(다 같이 외출 → 목격담). 확률은 rules hand.outingRisk. */
   risk?: { after: 'debut'; effects: Effects; note: string };
+  /** 활동기 일정 · 준비 카드(data/activity.json, 엔진은 activity.ts). */
+  act?: Record<string, unknown>;
 }
 
 export const TASKS: TaskDef[] = (tasksJson as unknown as { tasks: TaskDef[] }).tasks;
 export const AREAS: string[] = [...new Set(TASKS.map((t) => t.area))];
 /** 하루 카드의 고정 메뉴(data/hand.json fixed). 업무 목록(TASKS · AREAS)에는 안 들어감. */
 export const FIXED_TASKS: TaskDef[] = (handJson as unknown as { fixed: TaskDef[] }).fixed;
+/** 활동기 일정 · 준비 카드(data/activity.json tasks). 업무 목록(TASKS · AREAS)에는 안 들어감. */
+export const ACT_TASKS: TaskDef[] = (activityJson as unknown as { tasks: TaskDef[] }).tasks;
 
 export function taskDef(id: string): TaskDef | undefined {
-  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id);
+  return TASKS.find((t) => t.id === id) ?? FIXED_TASKS.find((t) => t.id === id) ?? ACT_TASKS.find((t) => t.id === id);
 }
 export function approachOf(t: TaskDef, id: string): Approach | undefined {
   return t.approaches.find((a) => a.id === id);

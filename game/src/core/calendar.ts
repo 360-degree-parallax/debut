@@ -3,7 +3,8 @@
 import type { Rules } from './config';
 import type { Mode } from './model';
 
-export interface Calendar { comebacks: number[]; day0Weekday: number }
+/** prepStart: 컴백일 → 준비 시작일(준비 중 미루기로 준비가 길어진 경우만, activity.ts). */
+export interface Calendar { comebacks: number[]; day0Weekday: number; prepStart?: Record<string, number> }
 
 /** 0 = 월 … 6 = 일. */
 export const weekday = (day: number, cal: Calendar) => (((day + cal.day0Weekday) % 7) + 7) % 7;
@@ -11,7 +12,7 @@ export const weekStartOf = (day: number, cal: Calendar) => day - weekday(day, ca
 
 export function modeOn(day: number, cal: Calendar, R: Rules): Mode {
   const { prepDays, activeDays } = R.offseason.calendar;
-  return cal.comebacks.some((c) => day >= c - prepDays && day < c + activeDays) ? 'active' : 'offseason';
+  return cal.comebacks.some((c) => day >= Math.min(c - prepDays, cal.prepStart?.[c] ?? Infinity) && day < c + activeDays) ? 'active' : 'offseason';
 }
 
 /** day 이후(포함) 가장 가까운 컴백일. 없으면 null. */

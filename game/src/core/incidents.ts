@@ -107,6 +107,13 @@ const lowestCore = (s: GameState) => s.members.reduce((a, b) => (coreAvg(b) < co
 const lowestStamina = (s: GameState) => s.members.reduce((a, b) => (b.state.stamina < a.state.stamina ? b : a));
 const topAllure = (s: GameState) => s.members.reduce((a, b) => (b.skills.allure + b.skills.stage > a.skills.allure + a.skills.stage ? b : a));
 
+/** 활동기 4주 중인가(activity.ts가 맞춘 단계). */
+const live = (s: GameState) => s.activity?.phase === 'live';
+/** 오늘 포함 최근 사흘 중 사녹(새벽 출근) 날 수. */
+const prerecStreak = (s: GameState) => [0, 1, 2].filter((k) => s.activity?.sched[s.day - k]?.am?.task === 'act_prerec').length;
+/** 보이는 코어 팬 수(activity.ts fansOf와 같은 식). */
+const coreFans = (s: GameState) => s.members.reduce((a, m) => a + (s.activity?.core[m.id] ?? 0), 0) * RULES.activity.fans.perCore;
+
 /** 지금 시기: 데뷔일이 정해졌고 그날이 지났으면 post. */
 export function periodOf(st: GameState): IncidentPeriod {
   const d = st.company.debutDay;
@@ -201,6 +208,14 @@ const TRIGGERS: Record<string, Trigger> = {
     return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
   },
   name_search: (st, rng, t) => byMember(null, (m) => m.state.mental < (t.soft ?? 0))(st, rng, t),
+  // ── 활동기 그늘(DEC-085 §5): 활동 단계는 activity.ts가 맞춘 st.activity.phase, 문턱은 rules activity.incidents ──
+  ceo_fansign_more: (st, rng, t) => byGroup(() => false, live)(st, rng, t),
+  ceo_prerec_streak: (st, rng, t) => byGroup(() => false, (s) => live(s) && prerecStreak(s) >= RULES.activity.incidents.prerecStreak)(st, rng, t),
+  ceo_diet_order: (st, rng, t) => groupToMember((s) => s.activity?.phase === 'prep' || live(s), topAllure)(st, rng, t),
+  ceo_overseas_add: (st, rng, t) => byGroup(() => false, live)(st, rng, t),
+  act_sasaeng_cam: (st, rng, t) => groupToMember((s) => live(s) && coreFans(s) >= RULES.activity.incidents.sasaengCore)(st, rng, t),
+  act_schedule_cancel: (st, rng, t) => byMember((m) => live(st) && m.state.stamina <= RULES.activity.incidents.cancelStamina, null)(st, rng, t),
+  act_fan_obsess: (st, rng, t) => byMember(null, (m) => live(st) && m.state.mental < RULES.activity.incidents.obsessMental)(st, rng, t),
 };
 export const TRIGGER_IDS = Object.keys(TRIGGERS);
 

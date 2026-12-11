@@ -1,4 +1,5 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
+import type { ActivityState } from './activity';
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 import type { ChatState } from './chat-model';
 
@@ -297,7 +298,7 @@ export interface GameState {
   /** 안 뽑은 후보 · 데뷔조에서 빠진 연습생 = 다른 회사로 간 사람(데뷔 뒤 라이벌 기사용, 지금은 저장만) */
   otherCompany?: OtherTrainee[];
   /** 이 판의 달력. 없으면 fixture 달력. 창업 판은 데뷔 때 정함 */
-  calendar?: { comebacks: number[]; day0Weekday: number } | null;
+  calendar?: { comebacks: number[]; day0Weekday: number; prepStart?: Record<string, number> } | null;
   /** 하루 업무 카드 손패(DEC-078). 없으면 처음 쓸 때 만듦 */
   hand?: HandState | null;
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
@@ -306,6 +307,8 @@ export interface GameState {
   feed?: FeedState | null;
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
+  /** 활동기 순환(DEC-085, activity.ts). 없으면 데뷔 뒤 처음 쓸 때 만듦(저장 5판 선택 칸) */
+  activity?: ActivityState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
@@ -343,7 +346,9 @@ export interface HandCard {
 export type SlotPick =
   | { type: 'card'; card: string; approach: string | null }
   | { type: 'practice' }
-  | { type: 'rest'; approach: 'dorm' | 'one' | 'out'; member: string | null };
+  | { type: 'rest'; approach: 'dorm' | 'one' | 'out'; member: string | null }
+  /** 활동기 고정 일정(activity.ts)이 잠근 칸. 방식(출퇴근길 · 대면/영상통화 등)만 바꿀 수 있음 */
+  | { type: 'fixed'; task: string; approach: string; members: string[]; time: string; label: string };
 export interface HandState {
   day: number; // 마지막으로 카드를 받은 날
   seq: number;

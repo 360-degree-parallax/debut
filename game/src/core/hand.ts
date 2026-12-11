@@ -5,6 +5,7 @@
 // 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
 import handJson from '../../data/hand.json';
 import type { Rules } from './config';
+import { activityMorning, isLocked } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { forceIncident, incidentDef } from './incidents';
 import { IDOL_TYPES, idolMargin } from './idol';
@@ -257,6 +258,7 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   h.slots = { am: null, pm: null };
   h.played = {};
   drawCards(st, first ? R.hand.draw.firstDay : R.hand.draw.perDay, R);
+  activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   return note;
 }
 
@@ -301,14 +303,14 @@ export function defaultApproach(st: GameState, task: string, prefer: string | nu
 export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
   const h = handOf(st);
   const c = cardOf(st, uid);
-  if (!planning(st) || !c) return false;
+  if (!planning(st) || !c || isLocked(st, slot)) return false;
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };
   return true;
 }
 
 export function placeFixed(st: GameState, slot: SlotId, pick: SlotPick): boolean {
-  if (!planning(st) || pick.type === 'card') return false;
+  if (!planning(st) || pick.type === 'card' || pick.type === 'fixed' || isLocked(st, slot)) return false;
   handOf(st).slots[slot] = pick.type === 'rest' ? { ...pick } : { type: 'practice' };
   return true;
 }
@@ -317,6 +319,12 @@ export function placeFixed(st: GameState, slot: SlotId, pick: SlotPick): boolean
 export function setApproach(st: GameState, slot: SlotId, approach: string, R: Rules, member?: string | null): boolean {
   const p = handOf(st).slots[slot];
   if (!planning(st) || !p) return false;
+  if (p.type === 'fixed') { // 고정 일정: 방식(출퇴근길 · 대면/영상통화 등)만
+    const a = taskDef(p.task)?.approaches.find((x) => x.id === approach);
+    if (!a || !approachOpen(st, a, R)) return false;
+    p.approach = approach;
+    return true;
+  }
   if (p.type === 'card') {
     if (!featureOpen(st, 'approach', R)) return false;
     const c = cardOf(st, p.card);
@@ -334,12 +342,13 @@ export function setApproach(st: GameState, slot: SlotId, approach: string, R: Ru
 }
 
 export function clearSlot(st: GameState, slot: SlotId): void {
-  if (planning(st)) handOf(st).slots[slot] = null;
+  if (planning(st) && !isLocked(st, slot)) handOf(st).slots[slot] = null;
 }
 
 /** 칸이 실제로 걸 업무(빈 칸 = 연습 맡기기). 못 거는 칸(멤버 없음 등)은 null. */
 export function slotOrder(st: GameState, slot: SlotId, R: Rules): { task: string; approach: string; members: string[]; card?: HandCard } | null {
   const p = st.hand?.slots[slot] ?? null;
+  if (p?.type === 'fixed') return { task: p.task, approach: p.approach, members: p.members };
   if (p?.type === 'card') {
     const c = cardOf(st, p.card);
     if (c) {
@@ -364,7 +373,7 @@ export function startHandDay(st: GameState, R: Rules): boolean {
   for (const slot of SLOTS) {
     let o = slotOrder(st, slot, R)!;
     let err = enqueue(st, o.task, o.approach, o.members, R);
-    if (err && o.task !== PRACTICE_TASK && err !== '시간') {
+    if (err && o.task !== PRACTICE_TASK && err !== '시간' && h.slots[slot]?.type !== 'fixed') {
       o = { task: PRACTICE_TASK, approach: 'routine', members: [] };
       err = enqueue(st, o.task, o.approach, o.members, R);
     }

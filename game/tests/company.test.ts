@@ -5,6 +5,7 @@ import {
   answerTier, chooseCut, financeOptions, fixedPerMonth, freshOps, loanPerMonth, monthlyIncome, opinionFactor, takeFinance, tierUpCheck,
 } from '../src/core/company';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
+import { ensureActivity } from '../src/core/activity';
 import { endDay } from '../src/core/day';
 import { revenueOf, sumOf } from '../src/core/ledger';
 import type { GameState } from '../src/core/model';
@@ -187,22 +188,26 @@ describe('목표 장부 — 데뷔 뒤', () => {
     st.group = { ...st.group, popularity: 99, fandom: 99, opinion: 99 };
     for (const g of GOALS.filter((x) => x.phase === 'post')) expect(goalMet(st, g, R), g.id).toBe(false);
   });
-  it('인기 · 팬덤 문턱: 음방 출연 → 1위 후보 → 1위 · 팬덤 단계', () => {
+  it('음방 · 1위 후보 · 1위 · 연말 시상은 인기 문턱이 아니라 활동 기록으로(DEC-085) · 팬덤 단계는 문턱', () => {
     const st = debuted();
-    st.group = { ...st.group, popularity: 0, fandom: 0, opinion: 50 };
-    expect(goalMet(st, goal('music_show'), R)).toBe(false);
-    st.group.popularity = C.goalNeeds['music_show']!.popularity!;
+    st.group = { ...st.group, popularity: 99, fandom: 99, opinion: 99 };
+    for (const id of ['music_show', 'first_nominee', 'music_show_win', 'year_award']) expect(goalMet(st, goal(id), R), id).toBe(false);
+    const a = ensureActivity(st, R, F)!;
+    a.stats.shows = 1;
     expect(goalMet(st, goal('music_show'), R)).toBe(true);
     expect(goalMet(st, goal('first_nominee'), R)).toBe(false);
-    st.group.popularity = 75; st.group.fandom = 45;
+    a.stats.nominees = 1;
     expect(goalMet(st, goal('first_nominee'), R)).toBe(true);
+    expect(goalMet(st, goal('music_show_win'), R)).toBe(false);
+    a.stats.wins = 1;
+    expect(goalMet(st, goal('music_show_win'), R)).toBe(true);
+    a.awards.push({ year: 0, day: 1, award: '한빛 가요제', prize: null, seen: true });
+    expect(goalMet(st, goal('year_award'), R)).toBe(false);
+    a.awards.push({ year: 0, day: 1, award: 'V 어워즈', prize: '신인상', seen: true });
+    expect(goalMet(st, goal('year_award'), R)).toBe(true);
+    st.group = { ...st.group, fandom: 45 };
     expect(goalMet(st, goal('fans_2'), R)).toBe(true);
     expect(goalMet(st, goal('fans_3'), R)).toBe(false);
-    expect(goalMet(st, goal('music_show_win'), R)).toBe(false);
-    st.group.fandom = 70; st.group.opinion = 30;
-    expect(goalMet(st, goal('music_show_win'), R)).toBe(false); // 여론이 나쁘면 1위 못 함
-    st.group.opinion = 60;
-    expect(goalMet(st, goal('music_show_win'), R)).toBe(true);
   });
   it('아무도 무너지지 않기: 데뷔 뒤 정한 날 수 · 무너지면 처음부터', () => {
     const st = debuted();
@@ -224,13 +229,14 @@ describe('목표 장부 — 데뷔 뒤', () => {
   });
   it('처음 이룬 날을 한 번만 적고, 목표 글에 숨김 낱말 · 숫자 문턱이 없다', () => {
     const st = debuted();
-    st.group.popularity = 50;
+    st.group.fandom = 50;
     st.day = 10;
     judgeGoals(st, R);
-    const at = st.goals!['music_show'];
+    const at = st.goals!['fans_1'];
+    expect(at).toBe(10);
     st.day = 20;
     judgeGoals(st, R);
-    expect(st.goals!['music_show']).toBe(at);
+    expect(st.goals!['fans_1']).toBe(at);
     const labels = (nbJson.goals as { label: string }[]).map((g) => g.label).join(' ');
     for (const w of ['인기', '팬덤 ' + C.goalNeeds['fans_1']!.fandom, '신임', '성향', '실리', '명분']) expect(labels).not.toContain(w);
   });

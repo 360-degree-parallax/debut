@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
-//       회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭).
+//       회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산.
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -148,9 +148,13 @@ for (const [w, h] of SIZES) {
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)
   await dev(page, '멤버1 체력 10(사건 시험)');
   const choice = (t) => page.locator('.choices .choice', { hasText: t }).first();
-  await choice('연습 맡기기').click();
-  await choice('연습 맡기기').click();
-  await choice('하루 시작').click();
+  // 빈 칸을 연습 맡기기로 채우고 하루 시작(활동기 · 고정 일정으로 칸 수가 날마다 다름)
+  for (let i = 0; i < 4 && !(await choice('하루 시작').count()); i++) {
+    if (await choice('연습 맡기기').count()) await choice('연습 맡기기').click({ timeout: 5000 });
+    else if (await page.locator('.choices .choice:not([disabled])').count()) await page.locator('.choices .choice:not([disabled])').first().click({ timeout: 5000 });
+    await page.waitForTimeout(80);
+  }
+  await choice('하루 시작').click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) { await dev(page, '즉시 진행'); }
   await rec(await page.locator('.modal.urgent').count() ? '사건 창' : '사건 창(안 열림)');
   // 월말 노트북
@@ -166,6 +170,15 @@ for (const [w, h] of SIZES) {
     await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
     await rec('노트북 회사 손익');
   }
+  // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
+  await dev(page, '활동 첫날로');
+  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
+  await dev(page, '활동 한 주 넘기기');
+  await rec(await page.locator('.modal .act-rank').count() ? '순위 카드' : '순위 카드(안 열림)');
+  if (await page.locator('.act-ok').count()) await page.locator('.act-ok').click();
+  await dev(page, '활동 끝까지(결산)');
+  await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   if (errs.length) rows.push({ size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
 }

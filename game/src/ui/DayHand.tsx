@@ -10,10 +10,12 @@ import { approachOpen, taskChance, taskDef } from '../core/tasks';
 import { OPENING_TEXT } from '../core/opening';
 import { act, guideToday, R } from '../game';
 import { arcToday, roomName, waitingCount as chatWaiting } from '../core/chat';
+import { ActivityHead, ComebackPlan } from './Activity';
+import { slotStageChance } from '../core/activity';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-interface Choice { key: string; label: string; sub?: string; meta?: string; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back'; disabled?: boolean; on: () => void }
+interface Choice { key: string; label: string; sub?: string; meta?: string; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked'; disabled?: boolean; on: () => void }
 
 const names = (s: GameState, ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 const left = (s: GameState, c: HandCard) => (c.expires <= s.day ? '오늘까지' : c.expires === s.day + 1 ? '내일까지' : `${c.expires - s.day + 1}일 남음`);
@@ -59,6 +61,11 @@ function slotSummary(s: GameState, slot: SlotId): string {
   if (!o) return '연습 맡기기';
   const t = taskDef(o.task)!;
   const a = t.approaches.find((x) => x.id === o.approach);
+  const fx = s.hand?.slots[slot];
+  if (fx?.type === 'fixed') { // 활동 고정 일정(DEC-085): 시간 · 이름 · 무대 가능성
+    const sp = slotStageChance(s, o.task, R);
+    return `${fx.time.slice(0, 5)} ${fx.label}${t.approaches.length > 1 ? ` · ${a?.label}` : ''}${sp !== null ? ` ${sp}%` : ''}`;
+  }
   const who = o.members.length ? ` — ${names(s, o.members)}` : '';
   if (t.nocheck) return `${t.name}${t.id.startsWith('rest') ? ` · ${a?.label}` : ''}${who}`;
   const p = taskChance(s, o, R);
@@ -95,7 +102,8 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   if (planning && h) {
     const am = h.slots.am, pm = h.slots.pm;
     const p0 = sub0 ? h.slots[sub0.slot] : null;
-    const sub = sub0 && p0 && ((p0.type === 'card' && sub0.step === 'approach' && apprOpen) || p0.type === 'rest') ? sub0 : null;
+    const sub = sub0 && p0 && ((p0.type === 'card' && sub0.step === 'approach' && apprOpen) || p0.type === 'rest' || p0.type === 'fixed') ? sub0 : null;
+    const locked = (x: SlotId) => h.slots[x]?.type === 'fixed';
     const cur: SlotId | null = sub ? sub.slot : !am ? 'am' : !pm ? 'pm' : null;
     if (sub) {
       const p = h.slots[sub.slot];
@@ -112,6 +120,17 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
+      } else if (p?.type === 'fixed') {
+        const t = taskDef(p.task)!;
+        prompt = `「${p.label}」, 어떻게 할까.`;
+        list = t.approaches.map((a) => {
+          const open = approachOpen(s, a, R);
+          return {
+            key: a.id, label: a.label + (a.id === p.approach ? ' · 지금' : ''), disabled: !open,
+            meta: open ? undefined : needText(a.need),
+            on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
+          };
+        });
       } else if (p?.type === 'rest' && sub.step === 'approach') {
         prompt = '어떻게 쉬게 할까.';
         list = HAND_DATA.rest.map((r) => ({
@@ -123,9 +142,11 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
         prompt = '누구를 빼 줄까.';
         list = s.members.map((m) => ({ key: m.id, label: m.name, on: () => { run((x) => act.hand.approach(x, sub.slot, 'one', m.id)); setSub(null); } }));
       }
-      list.push({ key: 'back', kind: 'back', label: '다시 고르기', on: () => { run((x) => act.hand.clear(x, sub.slot)); setSub(null); } });
+      list.push(p?.type === 'fixed'
+        ? { key: 'back', kind: 'back', label: '돌아가기', on: () => setSub(null) }
+        : { key: 'back', kind: 'back', label: '다시 고르기', on: () => { run((x) => act.hand.clear(x, sub.slot)); setSub(null); } });
     } else if (cur) {
-      prompt = cur === 'am' ? '오전에 무엇을 할까.' : `오전은 ${slotSummary(s, 'am')}. 오후에는?`;
+      prompt = cur === 'am' ? '오전에 무엇을 할까.' : locked('am') ? '오후에 무엇을 할까.' : `오전은 ${slotSummary(s, 'am')}. 오후에는?`;
       const used = new Set(SLOTS.map((x) => h.slots[x]).flatMap((p) => (p?.type === 'card' ? [p.card] : [])));
       const cards = h.cards.filter((c) => !used.has(c.uid));
       list = cards.map((c) => {
@@ -140,21 +161,21 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
         { key: 'practice', kind: 'fixed', label: '연습 맡기기', sub: '트레이너에게 그룹 루틴을 맡긴다. 고르게 조금씩 · 체력이 든다.', on: () => run((x) => act.hand.fixed(x, cur, { type: 'practice' })) },
         { key: 'rest', kind: 'fixed', label: '쉬게 하기', sub: '숙소에서 · 한 명만 · 다 같이 외출 중에서 고른다.', on: () => { run((x) => act.hand.fixed(x, cur, { type: 'rest', approach: 'dorm', member: null })); setSub({ slot: cur, step: 'approach' }); } },
       );
+      for (const x of SLOTS) if (locked(x)) list.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${slotSummary(s, x)}`, sub: '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
       const rl = rerollsLeft(s, R);
       if (featureOpen(s, 'reroll', R) && h.cards.some((c) => c.kind !== 'urgent')) {
         list.push({ key: 'reroll', kind: 'back', label: `다시 뽑기 (오늘 ${rl}/${rerollLimit(s, R)})`, sub: '급한 일이 아닌 카드를 버리고 새로 받는다.', disabled: rl <= 0, on: () => run((x) => act.hand.reroll(x)) });
       }
-      if (cur === 'pm') links.push({ key: 'back', label: '오전 다시 고르기', on: () => run((x) => act.hand.clear(x, 'am')) });
+      if (cur === 'pm' && !locked('am')) links.push({ key: 'back', label: '오전 다시 고르기', on: () => run((x) => act.hand.clear(x, 'am')) });
+      else if (cur === 'pm' && (taskDef(slotOrder(s, 'am', R)?.task ?? '')?.approaches.length ?? 0) > 1) links.push({ key: 'ap-am', label: '오전 방식 바꾸기', on: () => setSub({ slot: 'am', step: 'approach' }) });
     } else {
       prompt = `오전은 ${slotSummary(s, 'am')}. 오후는 ${slotSummary(s, 'pm')}.`;
-      list = [
-        { key: 'go', kind: 'go', label: '하루 시작', on: () => run((x) => act.hand.start(x)) },
-        { key: 'am', kind: 'back', label: '오전 다시 고르기', on: () => run((x) => act.hand.clear(x, 'am')) },
-        { key: 'pm', kind: 'back', label: '오후 다시 고르기', on: () => run((x) => act.hand.clear(x, 'pm')) },
-      ];
-      if (apprOpen) for (const slot of SLOTS) {
+      list = [{ key: 'go', kind: 'go', label: '하루 시작', on: () => run((x) => act.hand.start(x)) }];
+      for (const slot of SLOTS) {
         const p = h.slots[slot];
-        if (p && p.type !== 'practice') list.splice(1 + SLOTS.indexOf(slot), 0, { key: `ap-${slot}`, kind: 'back', label: `${SLOT_NAME[slot]} 방식 바꾸기`, on: () => setSub({ slot, step: 'approach' }) });
+        const multi = p?.type === 'fixed' && (taskDef(p.task)?.approaches.length ?? 0) > 1;
+        if (multi || (apprOpen && p && p.type !== 'practice' && p.type !== 'fixed')) list.push({ key: `ap-${slot}`, kind: 'back', label: `${SLOT_NAME[slot]} 방식 바꾸기`, on: () => setSub({ slot, step: 'approach' }) });
+        if (!locked(slot)) list.push({ key: slot, kind: 'back', label: `${SLOT_NAME[slot]} 다시 고르기`, on: () => run((x) => act.hand.clear(x, slot)) });
       }
     }
     if (openCount) links.push({ key: 'chat', label: `답할 연락 ${openCount}건 — 채팅 보기`, on: goChat });
@@ -175,6 +196,8 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   return (
     <div class="scene">
       {guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
+      {planning && <ActivityHead s={s} />}
+      {planning && !sub0 && s.activity?.phase === 'prep' && <ComebackPlan s={s} run={run} withLine={false} />}
       {planning && text}
       {tips && planning && <button class="link" onClick={() => run((x) => act.skipTips(x))}>안내 건너뛰기(모든 기능 열기)</button>}
       {prompt && <p class="scene-q">{prompt}</p>}
