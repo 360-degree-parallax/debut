@@ -14,6 +14,10 @@ import {
 import type { CastRoute, ManagerGender } from './core/model';
 import type { TaskResult } from './core/tasks';
 import {
+  SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, reroll, setApproach, slotTakenByIncident, startHandDay,
+} from './core/hand';
+import type { SlotId, SlotPick } from './core/model';
+import {
   addSlot, chooseOffIncident, continueWeek, ensureWeek, nextWeek, removeSlot, setPreset, shiftMix, startWeek, type WeekHooks,
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
@@ -27,8 +31,9 @@ const MAX_RESULTS = 80;
 
 export function newTestGame(seed = 20261211): GameState {
   const st = newGame(seed, F.memberIds, R, F);
-  st.briefing = ['첫날 아침이다. 업무를 고르고, 방식을 정해 큐에 건다.', `${st.checkpoint.name}까지 ${st.checkpoint.day}일.`];
+  st.briefing = ['첫날 아침이다. 손패에서 카드를 골라 오전 · 오후 칸에 넣는다.', `${st.checkpoint.name}까지 ${st.checkpoint.day}일.`];
   for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 첫 한줄평 저장
+  handMorning(st);
   return st;
 }
 
@@ -81,13 +86,13 @@ function pushCard(st: GameState, card: ResultCard) {
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot) {
-  const text = resultText(st, r);
+  const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
-    title: r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name,
-    approach: r.approach.label, text, roll: r.roll, changes: diff(before, snapshot(st, R)),
+    title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
+    approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes: diff(before, snapshot(st, R)),
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
   });
 }
@@ -117,6 +122,13 @@ function onIdol(st: GameState, changes: IdolChange[]) {
     else if (!now && was) idolNews.push(`${name} — 「${was}」 소리가 뜸해졌다.`);
     else idolNews.push(`${name}의 평판이 조금 달라졌다.`);
   }
+}
+
+/** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 뉴스 한 줄, 미룬 급한 일은 브리핑 한 줄. */
+function handMorning(st: GameState) {
+  const n = ensureHand(st, R);
+  st.briefing.push(...n.lines);
+  n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
 }
 
 let monthNews: string[] = [];
@@ -185,9 +197,21 @@ export const act = {
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => startRun(st),
-  tick: (st: GameState, minutes: number) => advance(st, minutes, R, hooks),
-  finishAll: (st: GameState) => finishAll(st, R, hooks),
-  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); },
+  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); return r; },
+  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); return r; },
+  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); handMorning(st); },
+  // ── 하루 업무 카드(DEC-078) ──
+  hand: {
+    ensure: (st: GameState) => handMorning(st),
+    place: (st: GameState, slot: SlotId, uid: string) => placeCard(st, slot, uid, R),
+    fixed: (st: GameState, slot: SlotId, pick: SlotPick) => placeFixed(st, slot, pick),
+    approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
+    clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
+    reroll: (st: GameState) => reroll(st, R),
+    start: (st: GameState) => startHandDay(st, R),
+    devRedraw: (st: GameState) => devRedraw(st, R),
+    devUrgent: (st: GameState) => devUrgent(st, R),
+  },
   weekPreset: (st: GameState, p: RoutinePreset) => setPreset(st, p),
   weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
   weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),

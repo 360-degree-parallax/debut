@@ -93,6 +93,10 @@ export interface TaskOrder {
   task: string; // data/tasks.json id
   approach: string; // 접근 방식 id
   members: string[];
+  /** 하루 카드 칸(DEC-078)으로 건 업무: 칸 시간으로 고정 · 어느 칸인지 · 어느 카드였는지 */
+  minutes?: number;
+  slot?: SlotId;
+  card?: string;
 }
 
 export type Channel = 'dm' | 'group' | 'mail' | 'news' | 'system';
@@ -289,9 +293,39 @@ export interface GameState {
   otherCompany?: OtherTrainee[];
   /** 이 판의 달력. 없으면 fixture 달력. 창업 판은 데뷔 때 정함 */
   calendar?: { comebacks: number[]; day0Weekday: number } | null;
+  /** 하루 업무 카드 손패(DEC-078). 없으면 처음 쓸 때 만듦 */
+  hand?: HandState | null;
 }
 
 export type ManagerGender = 'f' | 'm';
+
+/** 하루 업무 카드(DEC-078, con-05-task-cards). 엔진은 hand.ts. 저장 4판에 선택 칸으로 붙음(옛 4판도 그대로 읽힘). */
+export type SlotId = 'am' | 'pm';
+export type CardKind = 'urgent' | 'grow' | 'chance';
+export interface HandCard {
+  uid: string;
+  kind: CardKind;
+  task: string; // data/tasks.json id
+  approach: string | null; // 카드가 권하는 방식(없으면 처음 열린 방식)
+  members: string[];
+  reason: string; // 왜 지금인지 한 줄(숫자 없음)
+  need: string | null; // 급한 일이면 data/hand.json urgent id
+  day: number; // 들어온 날
+  expires: number; // 이 날까지 쓸 수 있음
+}
+/** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out). */
+export type SlotPick =
+  | { type: 'card'; card: string; approach: string | null }
+  | { type: 'practice' }
+  | { type: 'rest'; approach: 'dorm' | 'one' | 'out'; member: string | null };
+export interface HandState {
+  day: number; // 마지막으로 카드를 받은 날
+  seq: number;
+  cards: HandCard[];
+  rerolls: number; // 오늘 쓴 다시 뽑기
+  slots: Record<SlotId, SlotPick | null>;
+  played: Partial<Record<SlotId, HandCard>>; // 오늘 칸에 걸어 손패에서 뺀 카드(사건이 칸을 쓰면 되돌림)
+}
 
 /** 캐스팅 길(DEC-077): 길거리 · 오디션 · 방출 연습생. */
 export type CastRoute = 'street' | 'audition' | 'released';
