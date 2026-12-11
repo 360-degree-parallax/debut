@@ -295,6 +295,23 @@ export interface GameState {
   calendar?: { comebacks: number[]; day0Weekday: number } | null;
   /** 하루 업무 카드 손패(DEC-078). 없으면 처음 쓸 때 만듦 */
   hand?: HandState | null;
+  /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
+  ops?: CompanyOps;
+}
+
+/** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
+export interface CompanyMonth { month: number; day: number; income: Record<string, number>; spend: Record<string, number>; net: number; tier: string; opinion: number }
+export type CompanyOffer = { kind: 'tier'; to: string } | { kind: 'restructure' } | { kind: 'invest' };
+export interface CompanyOps {
+  plus: number; // 회사 월 손익 연속 플러스 달
+  bestPlus: number;
+  minus: number; // 월말 잔고 마이너스 연속 달
+  offer: CompanyOffer | null;
+  cuts: Record<string, number>; // 구조조정: 고정비 분류 → 배율
+  loan: { perMonth: number; left: number } | null;
+  invested: boolean;
+  lastBreak: number | null; // 멤버가 마지막으로 무너진 날
+  history: CompanyMonth[];
 }
 
 export type ManagerGender = 'f' | 'm';

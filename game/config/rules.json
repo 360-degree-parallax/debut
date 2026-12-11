@@ -306,10 +306,30 @@
           "연습실": 10000,
           "숙소": 10000,
           "사무실 · 차량": 5000
+        },
+        "중소": {
+          "연습실": 25000,
+          "숙소": 25000,
+          "사무실 · 차량": 12500
+        },
+        "중견": {
+          "연습실": 60000,
+          "숙소": 60000,
+          "사무실 · 차량": 30000
+        },
+        "대형": {
+          "연습실": 150000,
+          "숙소": 150000,
+          "사무실 · 차량": 75000
+        },
+        "공룡": {
+          "연습실": 350000,
+          "숙소": 350000,
+          "사무실 · 차량": 175000
         }
       },
       "status": "가안",
-      "source": "07-ideation/con-05-manager-company.md §15-4 체급마다 매달 고정비(설계 예시 신생 2천만). 게임 돈 단위(시작 잔고 300만 · 행사 40~60만)에 맞춰 하루 2.5만(한 달 약 70만)으로 줄임. 체급이 오르면 칸을 더함"
+      "source": "07-ideation/con-05-manager-company.md §15-4 체급마다 매달 고정비(설계 예시 신생 2천만). 게임 돈 단위(시작 잔고 300만 · 행사 40~60만)에 맞춰 하루 2.5만(한 달 약 70만)으로 줄임. 체급이 오르면 칸을 더함. 중소~공룡은 §15-4 설계 예시 비율(2천만 : 5천만 : 1.2억 : 3억 : 7억 = 1 : 2.5 : 6 : 15 : 35)을 신생 하루 2.5만에 곱함"
     },
     "lessonPerMemberDay": {
       "value": 5000,
@@ -706,6 +726,222 @@
       "value": true,
       "status": "가안",
       "source": "07-ideation/con-05-task-cards.md §1 — 급한 사건이 칸 시작 때 열리면 그 칸은 사건 대응으로 씀(넣은 카드는 손패로 돌아감)"
+    }
+  },
+  "company": {
+    "_about": "회사 운영(월 단위 수입 · 활동비 · 체급 · 구조조정 · 대출/투자 · 데뷔 뒤 목표). 엔진은 src/core/company.ts. 돈 단위는 notebook과 같음(시작 잔고 300만 · 신생 고정비 한 달 약 70만).",
+    "tiers": {
+      "value": [
+        "신생",
+        "중소",
+        "중견",
+        "대형",
+        "공룡"
+      ],
+      "status": "확정",
+      "source": "DEC-058 체급 다섯 단 이름 · 순서"
+    },
+    "income": {
+      "value": {
+        "music": {
+          "base": 50000,
+          "perPopularity": 8000,
+          "perFandom": 4000
+        },
+        "event": {
+          "base": 0,
+          "perPopularity": 6000,
+          "perFandom": 0
+        },
+        "goods": {
+          "base": 0,
+          "perPopularity": 0,
+          "perFandom": 10000,
+          "minFandom": 20
+        }
+      },
+      "status": "가안",
+      "source": "게임 설계값(근거 없음). 데뷔 뒤 월말에 한 번: 분류마다 (base + 인기 × perPopularity + 팬덤 × perFandom) × 여론 배율 × 체급 배율. 굿즈는 팬덤이 minFandom 이상일 때만. 인기 30 · 팬덤 20 · 여론 50(신생)이면 한 달 약 75만 = 고정비 + 활동비와 비슷하게 맞춤. 데뷔한 달은 데뷔 뒤 날 수만큼만"
+    },
+    "opinionFactor": {
+      "value": {
+        "mid": 50,
+        "perPoint": 0.01,
+        "min": 0.5,
+        "max": 1.5
+      },
+      "status": "가안",
+      "source": "게임 설계값. 여론 배율 = 1 + (여론 − mid) × perPoint, min~max로 자름. 음원 · 행사에만(굿즈는 팬덤 지갑이라 안 받음)"
+    },
+    "tierIncome": {
+      "value": {
+        "신생": 1,
+        "중소": 2.2,
+        "중견": 5,
+        "대형": 12,
+        "공룡": 28
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 체급이 여는 일정(케이블 → 지상파 음방 · 광고 · 콘서트). 고정비 비율(1 : 2.5 : 6 : 15 : 35)보다 조금 낮게 → 승급하면 더 벌어야 플러스(고정비 압박)"
+    },
+    "activityPerMonth": {
+      "value": {
+        "신생": 150000,
+        "중소": 375000,
+        "중견": 900000,
+        "대형": 2250000,
+        "공룡": 5250000
+      },
+      "status": "가안",
+      "source": "con-05-opening §4 회사 장부 · §15-4. 데뷔 뒤 활동비(헤어 · 메이크업 · 스타일링 · 촬영) 한 달 값, 데뷔한 달은 날 수만큼. 체급 비율은 고정비와 같음"
+    },
+    "tierUp": {
+      "value": [
+        {
+          "to": "중소",
+          "plusMonths": 3,
+          "opinionMin": 50,
+          "opinionMonths": 1,
+          "fixedMonths": 0,
+          "goals": [
+            "first_black"
+          ]
+        },
+        {
+          "to": "중견",
+          "plusMonths": 6,
+          "opinionMin": 60,
+          "opinionMonths": 1,
+          "fixedMonths": 0,
+          "goals": [
+            "music_show_win"
+          ]
+        },
+        {
+          "to": "대형",
+          "plusMonths": 0,
+          "opinionMin": 60,
+          "opinionMonths": 6,
+          "fixedMonths": 6,
+          "goals": [
+            "music_show_win",
+            "year_award"
+          ]
+        },
+        {
+          "to": "공룡",
+          "plusMonths": 0,
+          "opinionMin": 75,
+          "opinionMonths": 6,
+          "fixedMonths": 12,
+          "goals": [
+            "year_award"
+          ]
+        }
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 오르는 조건 표(잔고 · 평판 · 성과). 평판 = 여론으로 읽음(보통 50 · 좋음 60 · 아주 좋음 75 가안). plusMonths = 회사 월 손익 연속 플러스 달, fixedMonths = 잔고 ≥ 지금 체급 고정비 n달치, goals = 목표 장부 id(모두). 1위 3회 · 연말 업계 평가 · 해외 성과는 아직 셀 기능이 없어 목표 id로 대신. 한 번 오르면 안 내려감"
+    },
+    "tierDelay": {
+      "value": {
+        "money": 1,
+        "people": 0,
+        "face": -1
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 승급 미루기: 돈 쪽 대표는 신임 +, 체면 쪽은 −. 돈 · 사람 · 체면 점수로 넣어 notebook ceoTrustChange로 계산"
+    },
+    "restructure": {
+      "value": {
+        "minusMonths": 2,
+        "releasePlusMonths": 3,
+        "options": [
+          {
+            "id": "room",
+            "label": "연습실 하나 닫기",
+            "cat": "연습실",
+            "scale": 0.5
+          },
+          {
+            "id": "dorm",
+            "label": "숙소 줄이기",
+            "cat": "숙소",
+            "scale": 0.6
+          },
+          {
+            "id": "staff",
+            "label": "스태프 한 칸 비우기",
+            "cat": "사무실 · 차량",
+            "scale": 0.5
+          }
+        ]
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 잔고가 바닥나면 — 체급은 안 내려가고 잔고 마이너스 minusMonths달 연속이면 구조조정(셋 중 하나, 그 분류 고정비 × scale). 다시 releasePlusMonths달 연속 플러스면 풀림. 답하지 않고 다음 월말이 오면 첫 안"
+    },
+    "finance": {
+      "value": {
+        "loan": {
+          "amount": 3000000,
+          "months": 12,
+          "interestPct": 10,
+          "belowFixedMonths": 2
+        },
+        "invest": {
+          "amount": 10000000,
+          "minusMonths": 4,
+          "styleTo": "실리",
+          "trust": -3
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 마이너스 4달 → 투자 · 인수(대표 성향이 돈 쪽으로). 대출은 잔고가 고정비 belowFixedMonths달치 아래일 때 한 번에 하나, 원금 + 이자를 months달 나눠 월말에 갚음. 모두 게임 설계값(stub)"
+    },
+    "goalNeeds": {
+      "value": {
+        "music_show": {
+          "popularity": 10
+        },
+        "first_nominee": {
+          "popularity": 45,
+          "fandom": 30
+        },
+        "music_show_win": {
+          "popularity": 70,
+          "fandom": 55,
+          "opinion": 50
+        },
+        "fans_1": {
+          "fandom": 20
+        },
+        "fans_2": {
+          "fandom": 40
+        },
+        "fans_3": {
+          "fandom": 70
+        },
+        "plus_3": {
+          "plusMonths": 3
+        },
+        "no_breakdown": {
+          "days": 84
+        }
+      },
+      "status": "가안",
+      "source": "DEC-050 목표 장부 · con-05-opening §4(1위 · 흑자 · 체급). 음방 · 1위 후보 · 1위는 아직 음방 기능이 없어 데뷔 뒤 인기 · 팬덤 · 여론 문턱으로 대신(음방 기능이 오면 교체). no_breakdown = 데뷔 뒤 이 날 수 동안 아무도 무너지지 않음"
+    },
+    "breakdown": {
+      "value": {
+        "stamina": 10,
+        "mental": 10
+      },
+      "status": "가안",
+      "source": "멤버가 '무너짐' = 밤 정산 때 체력이나 멘탈이 이 값 미만(목표 장부 「아무도 무너지지 않기」). notebook ceoScore.peopleDanger(25)보다 낮게 = 위태로움보다 한 단계 더"
+    },
+    "keepHistory": {
+      "value": 12,
+      "status": "가안",
+      "source": "회사 월 기록은 최근 12달만 저장(저장 크기)"
     }
   }
 }

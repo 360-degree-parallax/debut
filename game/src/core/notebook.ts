@@ -6,6 +6,7 @@ import nbJson from '../../data/notebook.json';
 import tasksJson from '../../data/tasks.json';
 import type { Rules } from './config';
 import { buildEvent, type Effects } from './effects';
+import { noteBreakdown, runCompanyMonth } from './company';
 import { applyEvent, type Delta } from './events';
 import { observationLine, type IdolChange } from './idol';
 import { ensureLedger, freshLedger, revenueOf, sumOf, won } from './ledger';
@@ -16,7 +17,8 @@ import type {
 import { hashStr } from './rng';
 import { render } from '../text/josa';
 
-interface GoalDef { id: string; label: string; kind: 'debut' | 'trainees' | 'incident' | 'black' | 'none'; phase: 'pre' | 'post' }
+export type GoalKind = 'debut' | 'trainees' | 'incident' | 'black' | 'stat' | 'plusStreak' | 'noBreakdown' | 'tier' | 'none';
+export interface GoalDef { id: string; label: string; kind: GoalKind; phase: 'pre' | 'post'; tier?: string }
 const NB = nbJson as unknown as {
   goals: GoalDef[];
   ceoQuestion: Record<CeoStyle, string[]>;
@@ -82,10 +84,15 @@ export function chargeDaily(st: GameState, R: Rules): void {
   ensureLedger(st);
   const N = R.notebook;
   const deltas: Delta[] = [];
-  for (const [cat, v] of Object.entries(N.fixedCostPerDay[st.company.tier] ?? {})) if (v) deltas.push({ kind: 'company', key: 'balance', by: -v, cat });
+  const cuts = st.ops?.cuts ?? {}; // 구조조정(company.ts)
+  for (const [cat, v0] of Object.entries(N.fixedCostPerDay[st.company.tier] ?? {})) {
+    const v = Math.round(v0 * (cuts[cat] ?? 1));
+    if (v) deltas.push({ kind: 'company', key: 'balance', by: -v, cat });
+  }
   const lessons = trainedToday(st).length * N.lessonPerMemberDay;
   if (lessons) deltas.push({ kind: 'company', key: 'balance', by: -lessons, cat: '레슨' });
   if (deltas.length) apply(st, `fx${st.day}`, 'fixed_cost', deltas, R);
+  if (isDebuted(st)) noteBreakdown(st, R); // 목표 「아무도 무너지지 않기」
 }
 
 // ── 정산서(§15-2) ──────────────────────────────────
@@ -230,20 +237,49 @@ function ceoLines(st: GameState, R: Rules, book: MonthReport['book'], L: NonNull
   ];
 }
 
-// ── 목표 장부(DEC-050 첫 판) ───────────────────────
+// ── 목표 장부(DEC-050) ────────────────────────────
+export const GOALS: GoalDef[] = NB.goals;
+
+/** 목표 하나를 지금 이뤘는지(순수 판정). 데뷔 뒤 목표는 데뷔 전엔 늘 false. 문턱은 rules company.goalNeeds. */
+export function goalMet(st: GameState, g: GoalDef, R: Rules): boolean {
+  const debuted = isDebuted(st);
+  if (g.phase === 'post' && !debuted) return false;
+  const need = R.company.goalNeeds[g.id] ?? {};
+  switch (g.kind) {
+    case 'debut': return debuted;
+    case 'trainees': return st.members.length >= R.notebook.trainees;
+    case 'incident': return st.incidents.some((i) => i.status === 'done') || !!st.week?.incidents.some((i) => i.status === 'done');
+    case 'black': return Object.values(st.settle ?? {}).some((t) => t.black);
+    case 'stat': {
+      const keys = ['popularity', 'fandom', 'opinion'] as const;
+      return keys.some((k) => need[k] !== undefined) && keys.every((k) => need[k] === undefined || st.group[k] >= need[k]!);
+    }
+    case 'plusStreak': return (st.ops?.bestPlus ?? 0) >= (need.plusMonths ?? Infinity);
+    case 'noBreakdown': {
+      const since = Math.max(st.company.debutDay ?? 0, (st.ops?.lastBreak ?? -Infinity) + 1);
+      return st.day - since >= (need.days ?? Infinity);
+    }
+    case 'tier': {
+      const T = R.company.tiers;
+      return !!g.tier && T.indexOf(st.company.tier) >= T.indexOf(g.tier) && T.indexOf(g.tier) >= 0;
+    }
+    default: return false;
+  }
+}
+
+/** 지금 이룬 목표 id(처음 이룬 날 기록 포함). */
+export function judgeGoals(st: GameState, R: Rules): Set<string> {
+  st.goals ??= {};
+  for (const g of GOALS) if (st.goals[g.id] === undefined && goalMet(st, g, R)) st.goals[g.id] = st.day;
+  return new Set(Object.keys(st.goals));
+}
+
 /** 지금 목표 상태. 처음 이룬 날을 st.goals에 적고, 그날이 보고서 날이면 「이번 달」. 정산서를 고른 뒤 다시 부름. */
 function goalsNow(st: GameState, R: Rules, repDay: number): MonthReport['goals'] {
-  st.goals ??= {};
+  judgeGoals(st, R);
   const debuted = isDebuted(st);
-  const solvedIncident = st.incidents.some((i) => i.status === 'done') || !!st.week?.incidents.some((i) => i.status === 'done');
-  const black = Object.values(st.settle ?? {}).some((t) => t.black);
   const n = R.notebook.trainees;
-  return NB.goals.map((g) => {
-    const met = g.kind === 'debut' ? debuted
-      : g.kind === 'trainees' ? st.members.length >= n
-        : g.kind === 'incident' ? solvedIncident
-          : g.kind === 'black' ? black : false;
-    if (met && st.goals![g.id] === undefined) st.goals![g.id] = st.day;
+  return GOALS.map((g) => {
     const at = st.goals![g.id];
     const label = g.kind === 'trainees' ? `${g.label.replace('{n}', String(n))} (지금 ${st.members.length}명)` : g.label;
     return { id: g.id, label, done: at !== undefined, locked: g.phase === 'post' && !debuted, fresh: at !== undefined && at >= repDay };
@@ -259,6 +295,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (prev) closeNotebook(st, R); // 못 닫고 넘어간 달(주간 모드 등)은 덮기로 마감
   const L = ensureLedger(st); // 이달 장부(아래에서 새 장부로 바꿔도 이 참조로 읽음)
   const month = Math.floor(st.day / R.idol.monthDays) + 1;
+  const opsNotes = runCompanyMonth(st, R, month, judgeGoals(st, R)); // 데뷔 뒤 수입 · 활동비 · 체급 · 구조조정(company.ts)
   const book: MonthReport['book'] = { out: { ...L.out }, in: { ...L.in }, start: L.start.balance, end: st.company.balance, days: Math.max(1, st.day - L.from) };
   const rep: MonthReport = {
     month, day: st.day, book, sheets: null,
@@ -284,6 +321,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
       if (!s.deductions.some((d) => d.flagged)) finalizeSheet(st, rep, s, R); // 고를 것이 없으면 바로 마감
     }
   } else rep.notes.push(...found.map((f) => f.text));
+  rep.notes.push(...opsNotes);
   // 이달의 아이돌
   rep.idol = st.members.map((m) => {
     const c = changes.find((x) => x.member === m.id);
