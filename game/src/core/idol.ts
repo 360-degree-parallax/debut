@@ -124,7 +124,7 @@ function newTrack(m: Member, day: number): IdolTrack {
   };
 }
 
-function ensureTrack(st: GameState, m: Member, R: Rules): IdolTrack {
+export function ensureTrack(st: GameState, m: Member, R: Rules): IdolTrack {
   let tr = st.idol[m.id];
   if (!tr) {
     tr = newTrack(m, st.day);

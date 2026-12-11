@@ -39,6 +39,23 @@ export interface Rules {
   /** 아이돌 유형 판정(DEC-074, 가안). */
   idol: { monthDays: number; keepMargin: number; confirmMonths: number; replaceGap: number; windowDays: number };
   offseason: OffseasonRules;
+  opening: OpeningRules;
+}
+
+/** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
+export interface OpeningRules {
+  unlocks: Record<'street' | 'queue' | 'audition' | 'approach' | 'released' | 'incident' | 'social', number>;
+  routeShares: Record<'street' | 'audition' | 'released', number>;
+  street: { minutes: number; energy: number; cost: number; scoutXp: number; sizeShift: [number, number]; skillBelowCeiling: [number, number] };
+  audition: { fee: number; energy: number; count: [number, number]; scoutXp: number; skillBelowCeiling: [number, number] };
+  released: { minutes: number; energy: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
+  traineeCap: number;
+  debutTeamSize: number;
+  checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
+  extension: { days: number; trustPenalty: number };
+  prologueAptBonus: number;
+  scoutWindow: number[];
+  debutComebackOffset: number;
 }
 
 /** 공백기 주간 모드(DEC-059, con-05-offseason-rules 가안). */
@@ -84,6 +101,7 @@ export const RULES: Rules = {
     windowDays: v(r.idol.windowDays),
   },
   offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
+  opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

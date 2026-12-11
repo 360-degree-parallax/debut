@@ -20,7 +20,7 @@ const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
 export function DevPanel(p: {
   s: GameState; run: (f: (s: GameState) => unknown) => void;
-  speed: number; setSpeed: (n: number) => void; reset: () => void;
+  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void;
 }) {
   const { s, run } = p;
   const name = (id: string) => s.members.find((m) => m.id === id)?.name ?? id;
@@ -38,6 +38,7 @@ export function DevPanel(p: {
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
+        <button class="ghost" onClick={p.quick}>빠른 시작(시험 멤버)</button>
       </div>
       <table>
         <thead><tr><th>멤버</th><th>{AXIS_LABEL.rapport}·{AXIS_LABEL.chemi}·{AXIS_LABEL.guard}</th><th>유형/단계</th><th>{AXIS_LABEL.loyal}</th><th>포텐</th><th>센스</th><th>기질</th><th>화법</th></tr></thead>
@@ -70,6 +71,12 @@ export function DevPanel(p: {
       <p class="small">꼬리표: {s.tags.map((t) => `${TAG_LABEL[t.tag]}(${name(t.subject.split('|')[0]!)}→${t.target === 'manager' ? '매니저' : name(t.target.split('|')[1] ?? t.target)})`).join(', ') || '없음'}</p>
       <p class="small">기억 {s.memories.length}개: {s.memories.slice(-8).map((m) => `${name(m.owner)}:${m.tag}[${m.status}]`).join(', ')}</p>
       <p class="small">매니저 숨김: 자질 {Object.entries(s.manager.apt).map(([k, v]) => `${k}${v}`).join(' ')} · 양심 {f1(s.manager.conscience)} · 열린 사건 {s.incidents.filter((i) => i.status === 'open').map((i) => i.id).join(', ') || '없음'}</p>
+      {s.opening && (
+        <p class="small">창업: {s.opening.stage} · 평가 {s.opening.step} · 연장 {s.opening.extensions} · 데뷔일 {String(s.company.debutDay)}
+          {' '}· 남은 후보 {Object.entries(s.opening.pools).map(([r, l]) => `${r} ${l.length}`).join(' / ')}
+          {' '}· 후보 포텐 {s.opening.offers.map((c) => `${c.member.name}(${c.member.potential.size}${c.member.potential.lean.length ? '·' + c.member.potential.lean.join('+') : ''})`).join(', ') || '없음'}
+          {' '}· 다른 회사 {s.otherCompany?.length ?? 0}명</p>
+      )}
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
   );

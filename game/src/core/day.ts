@@ -1,12 +1,13 @@
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
-import { modeOn } from './calendar';
+import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories } from './memory';
+import { featureOpen, openingNight } from './opening';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify } from './relations';
 import { snapshot, type Snapshot } from './report';
@@ -19,6 +20,8 @@ export interface Hooks {
   onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
   /** 월말 아이돌 유형 판정에서 프로필이 바뀐 멤버(브리핑 연결은 game.ts). */
   onIdol?: (st: GameState, changes: IdolChange[]) => void;
+  /** 창업 판 밤 정산 줄(놓친 후보 · 월말 · 데뷔 평가). */
+  onOpening?: (st: GameState, lines: string[]) => void;
 }
 
 export function queueMinutes(st: GameState): number {
@@ -35,7 +38,8 @@ export function enqueue(st: GameState, task: string, approach: string, members: 
   if (!approachOpen(st, a, R)) return '잠김';
   if (members.length !== t.arity) return '인원';
   if (new Set(members).size !== members.length) return '중복 인원';
-  if (queueMinutes(st) + taskMinutes({ task, approach }) > R.workdayMinutes) return '시간';
+  const used = st.minute - R.dayStartMinute; // 창업 판: 오늘 캐스팅에 쓴 시간
+  if (used + queueMinutes(st) + taskMinutes({ task, approach }) > R.workdayMinutes) return '시간';
   const n = st.queue.length + st.processed.filter((p) => p.startsWith(`d${st.day}:`)).length;
   st.queue.push({ uid: `q${n}`, task, approach, members: [...members] });
   st.phase = 'queue';
@@ -95,7 +99,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       applyEvent(st, res.event, R);
       out.push(res);
       hooks.onTask?.(st, res, before);
-      withRng(st, (rng) => checkIncidents(st, rng, 1, R));
+      if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }
   }
@@ -116,6 +120,7 @@ export function skillAverage(st: GameState): number {
 /** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
+  if (st.opening?.stage === 'debutPick' || st.opening?.stage === 'prologue') return; // 데뷔조를 고르기 전 · 프롤로그 중엔 날짜가 안 감
   expireDue(st, R, hooks, true);
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // 공백기 날은 그룹 루틴(week.ts)이 체력 · 멘탈을 정함 — 밤 회복을 겹쳐 주지 않음(§3 중복 금지)
@@ -133,7 +138,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   const idleHours = (R.workdayMinutes - worked) / 60;
   st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour));
   st.day += 1;
-  st.mode = modeOn(st.day, F.calendar, R); // 하루 ↔ 주 전환은 달력으로(DEC-059)
+  st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
   reclassify(st, R);
@@ -143,7 +148,10 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   st.minute = R.dayStartMinute;
   st.phase = 'morning';
   const cp = st.checkpoint;
-  if (!cp.done && st.day >= cp.day) {
+  if (st.opening) {
+    const lines = openingNight(st, R, F); // 창업 판: 월말 두 번 + 데뷔 평가(DEC-077)
+    if (lines.length) hooks.onOpening?.(st, lines);
+  } else if (!cp.done && st.day >= cp.day) {
     const avg = skillAverage(st);
     const target = F.checkpoint.skillTarget;
     cp.done = true;
@@ -154,7 +162,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const changes = evaluateMonth(st, R);
     if (changes.length) hooks.onIdol?.(st, changes);
   }
-  if (st.mode === 'active') withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
+  if (st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
 }
 
 /**

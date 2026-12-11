@@ -19,3 +19,20 @@ export function nextComeback(day: number, cal: Calendar): number | null {
   const later = cal.comebacks.filter((c) => c >= day);
   return later.length ? Math.min(...later) : null;
 }
+
+/** 이 판의 달력: 판에 저장된 것(창업 판은 데뷔 때 정함) → 없으면 기본(fixture) 달력. */
+export function calOf(st: { calendar?: Calendar | null }, F: { calendar: Calendar }): Calendar {
+  return st.calendar ?? F.calendar;
+}
+
+/**
+ * 그날 모드. 창업 판은 데뷔 전엔 늘 하루 모드(DEC-077: 데뷔까지 매일 운영, 가안),
+ * 데뷔 뒤부터 달력(첫 컴백 = 데뷔 활동)을 따른다.
+ */
+export function modeFor(
+  st: { calendar?: Calendar | null; opening?: unknown; company: { debutDay?: number | null } },
+  day: number, F: { calendar: Calendar }, R: Rules,
+): Mode {
+  if (st.opening && st.company.debutDay == null) return 'active';
+  return modeOn(day, calOf(st, F), R);
+}

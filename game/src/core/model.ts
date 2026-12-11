@@ -1,7 +1,7 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 
-export const SAVE_VERSION = 3; // 3: 실력 7축(DEC-074). 이전 판은 이어 쓰지 않음(새 판)
+export const SAVE_VERSION = 4; // 4: 창업 시작 흐름(DEC-076 · 077) — opening · otherCompany · calendar · company.debutDay. 3은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -208,9 +208,14 @@ export interface GameState {
     xp: Record<string, number>; // 세부 기술 15 경험치 → 단계 0~3 (가안, manager-company §9-3)
     apt: Record<string, number>; // 자질 머리 · 말발 · 감성 · 배짱 0~100 (가안, §10-2)
     conscience: number; // 양심 0~100, 숨김 (가안, §10-2)
+    gender?: ManagerGender | null; // DEC-045: 플레이어가 고름. 빠른 시작(시험 멤버)은 null
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
-  company: { name: string; balance: number; trust: number; tier: string; ceoStyle: string }; // 잔고(DEC-058) · 신임(이름 가안, C1)
+  company: {
+    name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
+    /** 데뷔한 날(DEC-077). 데뷔 전 = null. 빠른 시작(시험 멤버)은 0(이미 데뷔한 팀으로 봄). 월말 노트북도 이 이름을 씀 */
+    debutDay?: number | null;
+  };
   members: Member[];
   rel: {
     mgr: Record<string, MgrRel>;
@@ -234,6 +239,49 @@ export interface GameState {
   textPicks: Record<string, { key: string; id: string }>; // 한줄평 선택 저장
   briefing: string[]; // 다음 아침 브리핑 줄(글 엔진이 채움)
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
+  /** 창업 시작 흐름(opening.ts). 빠른 시작 · 옛 저장은 null */
+  opening?: OpeningState | null;
+  /** 안 뽑은 후보 · 데뷔조에서 빠진 연습생 = 다른 회사로 간 사람(데뷔 뒤 라이벌 기사용, 지금은 저장만) */
+  otherCompany?: OtherTrainee[];
+  /** 이 판의 달력. 없으면 fixture 달력. 창업 판은 데뷔 때 정함 */
+  calendar?: { comebacks: number[]; day0Weekday: number } | null;
+}
+
+export type ManagerGender = 'f' | 'm';
+
+/** 캐스팅 길(DEC-077): 길거리 · 오디션 · 방출 연습생. */
+export type CastRoute = 'street' | 'audition' | 'released';
+export const CAST_ROUTES: CastRoute[] = ['street', 'audition', 'released'];
+
+/** 후보 카드 하나. member는 숨김 값까지 다 뽑아 둔 것 — 화면은 공개 함수(opening.ts candidateView)만 씀. */
+export interface Candidate {
+  member: Member;
+  route: CastRoute;
+  day: number;
+  /** 포텐 범위 창의 위치(0~1, 실력마다). 새로고침해도 같은 범위가 보이게 저장 */
+  win: Record<SkillId, number>;
+}
+
+export interface OtherTrainee {
+  id: string;
+  name: string;
+  route: CastRoute | null; // 데뷔조에서 빠진 연습생이면 들어온 길
+  day: number;
+  why: '거절' | '놓침' | '데뷔조 탈락';
+}
+
+export type OpeningStage = 'prologue' | 'play' | 'debutPick' | 'done';
+export interface OpeningState {
+  stage: OpeningStage;
+  /** 길마다 아직 안 나온 후보 id(시드로 섞은 순서) */
+  pools: Record<CastRoute, string[]>;
+  offers: Candidate[]; // 오늘 본 후보(그날 밤까지 정해야 함)
+  joined: Record<string, CastRoute>; // 연습생 id → 들어온 길
+  /** 튜토리얼 건너뛰기: 기능 · 길을 첫날부터 모두 엶 */
+  skipTips: boolean;
+  /** 지금 몇 번째 평가인지(rules opening.checkpoints 순서). 마지막 = 데뷔 평가 */
+  step: number;
+  extensions: number; // 데뷔 평가 연장 횟수
 }
 
 export function pairKey(a: string, b: string): string {

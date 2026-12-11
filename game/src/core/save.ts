@@ -2,7 +2,12 @@
 import { SAVE_VERSION, type GameState } from './model';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
-  // 예: 1: (s) => ({ ...s, version: 2, newField: 기본값 }),
+  // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
+  3: (s) => ({
+    ...s, version: 4, opening: null, otherCompany: [], calendar: null,
+    company: { ...s.company, debutDay: s.company?.debutDay ?? 0 },
+    manager: { ...s.manager, gender: s.manager?.gender ?? null },
+  }),
 };
 
 export function serialize(st: GameState): string {

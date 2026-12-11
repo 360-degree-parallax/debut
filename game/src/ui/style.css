@@ -191,6 +191,35 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
   .modal-card { width: 100%; border-radius: 14px 14px 0 0; max-height: 88vh; padding-bottom: env(safe-area-inset-bottom); }
 }
 
+/* 창업 시작 흐름: 프롤로그 · 캐스팅 · 데뷔조 (DEC-076 · 077) */
+main.solo { display: block; max-width: 560px; margin: 16px auto 0; }
+.prologue p { margin: 8px 0; }
+.pro-chat { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 16px; }
+.pro-bubble { align-self: flex-start; max-width: 85%; background: #f0f0f3; border-radius: 12px 12px 12px 4px; padding: 8px 12px; animation: drop-in .3s ease-out both; }
+.pro-bubble .who { display: block; font-size: 11px; color: var(--muted); }
+.pro-field { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; font-size: 13px; color: #444; }
+.pro-field input { font: inherit; font-size: 16px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; }
+button.big { min-height: 44px; padding: 9px 14px; font-size: 14px; }
+.casting { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.route { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; min-height: 44px; }
+.route:not(:disabled):hover { border-color: var(--accent); background: var(--new); }
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
+.cand { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; animation: drop-in .26s ease-out both; }
+.cand-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.cand-head b { font-size: 16px; }
+.cand-skills { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; }
+.cand-skills .axg.core { font-size: 13.5px; }
+.cand-skills .ax b { font-variant-numeric: tabular-nums; }
+.cand-pot { list-style: none; padding: 0; margin: 8px 0 4px; font-size: 13px; }
+.cand-pot li { padding: 1px 0; }
+.cand-temper { margin: 6px 0; font-size: 13px; color: #444; }
+.cand-hurt { color: #b26a00; margin: 4px 0; }
+.cand .row button { flex: 1; }
+.cand.pick { display: flex; flex-direction: column; gap: 3px; text-align: left; min-height: 56px; cursor: pointer; }
+.cand.pick.on { border-color: var(--accent); background: var(--new); }
+.debut-pick p { margin: 6px 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
