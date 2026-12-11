@@ -23,6 +23,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
+import { answerTroll, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import { memberMessages, resultText } from './text/lines';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 
@@ -103,6 +104,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes: diff(before, snapshot(st, R)),
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
   });
+  feedOnTask(st, R, r); // SNS 신호(DEC-087)
 }
 
 function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
@@ -116,6 +118,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
+  feedOnIncident(st, R, r.def.id, r.incident.members); // SNS 신호(DEC-087)
 }
 
 let idolNews: string[] = [];
@@ -146,8 +149,9 @@ const hooks: Hooks = { onTask, onIncident, onIdol, onOpening, onMonth: (_st, rep
 function endDayWithBriefing(st: GameState) {
   const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
+  const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
   endDay(st, R, F, hooks);
-  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews];
+  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines];
   idolNews = [];
   openingNews = [];
   monthNews = [];
@@ -243,6 +247,14 @@ export const act = {
   /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   closeNotebook: (st: GameState) => closeNotebook(st, R),
+  // ── SNS(DEC-087): 공식 글 · 멤버 글 검수 · 악플 대응 · 팬 계정 즐겨찾기 ──
+  feed: {
+    post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => postOfficial(st, R, photo, tone, time),
+    review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
+    troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
+    fav: (st: GameState, fan: string) => toggleFav(st, R, fan),
+    seen: (st: GameState) => seenFeed(st),
+  },
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);

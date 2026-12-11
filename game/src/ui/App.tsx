@@ -20,6 +20,8 @@ import { MonthBook } from './MonthBook';
 import { openReport } from '../core/notebook';
 import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
+import { FeedNotes, NewsPane } from './Feed';
+import { feedBadge } from '../core/feed';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
@@ -109,7 +111,7 @@ export function App() {
   const urgent = open.find((i) => i.blocking);
   const unread = s.inbox.filter((m) => !m.read).length;
   const unreadIn = (chs: readonly string[]) => s.inbox.filter((m) => !m.read && chs.includes(m.channel)).length;
-  const count: Record<Tab, number> = { today: 0, chat: unreadIn(CHAT_CH), news: unreadIn(NEWS_CH), note: 0, me: 0 };
+  const count: Record<Tab, number> = { today: 0, chat: unreadIn(CHAT_CH), news: unreadIn(NEWS_CH) + feedBadge(s), note: 0, me: 0 };
   void unread; void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -147,7 +149,7 @@ export function App() {
       <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
       <main class="tabbed">
         <Phone s={s} run={run} choose={choose} chans={CHAT_CH} title="채팅 · LINK" pane="pane-chat" />
-        <Phone s={s} run={run} choose={choose} chans={NEWS_CH} title="소식" pane="pane-news" />
+        <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
         <aside>
           <ManagerPanel s={s} />
@@ -668,6 +670,7 @@ function Notebook({ s }: { s: GameState }) {
           <li key={label}><span class="muted small">{label}</span><br />{pickOneLiner(s, sub, R, false)?.text}</li>
         ))}
       </ul>}
+      <FeedNotes s={s} />
     </section>
   );
 }

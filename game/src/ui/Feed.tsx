@@ -1,0 +1,222 @@
+// 소식 탭(DEC-080 · DEC-087): 위 칸 버튼 메일 · 기사 · PULSE · BUZZ. 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
+// 숨김 값(팬 계정 마음 · 관계 숫자)은 여기서 쓰지 않음. 좋아요 · 추천 수는 게임 성적이라 보임(멤버별 순위표는 없음).
+// 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
+import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import {
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedBadge, feedOpen, hotView, keywordsView, moments, officialLeft, pulseView, tasksView, timeOpen,
+  type DraftChoice, type TaskView, type TimeId, type ToneId, type TrollChoice,
+} from '../core/feed';
+import type { GameState } from '../core/model';
+import { act, R } from '../game';
+import './feed.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+type Seg = 'mail' | 'news' | 'pulse' | 'buzz';
+type Inbox = (chans: readonly ('mail' | 'news' | 'system')[]) => ComponentChildren;
+
+const fmtN = (n: number) => n.toLocaleString('ko-KR');
+const won = (n: number) => `${Math.round(n / 10000).toLocaleString('ko-KR')}만원`;
+
+/** 소식 탭 전체. inbox = 메일 · 기사 목록(App의 업무폰 목록을 그대로 씀). */
+export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; inbox: Inbox; unread: (chs: readonly string[]) => number }) {
+  const [seg, setSeg] = useState<Seg>('mail');
+  const open = feedOpen(s, R);
+  const segs: [Seg, string, number][] = [
+    ['mail', '메일', unread(['mail', 'system'])],
+    ['news', '기사', unread(['news'])],
+    ...(open ? ([['pulse', 'PULSE', feedBadge(s)], ['buzz', 'BUZZ', 0]] as [Seg, string, number][]) : []),
+  ];
+  const cur = open || seg === 'mail' || seg === 'news' ? seg : 'mail';
+  return (
+    <section class="pane pane-news newspane">
+      <div class="seg" role="tablist" aria-label="소식">
+        {segs.map(([k, label, n]) => (
+          <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} onClick={() => setSeg(k)}>
+            {label}{n ? <i aria-label={`${n}건`}>{n}</i> : null}
+          </button>
+        ))}
+      </div>
+      <div class="seg-body">
+        {cur === 'mail' && inbox(['mail', 'system'])}
+        {cur === 'news' && inbox(['news'])}
+        {cur === 'pulse' && <Pulse s={s} run={run} />}
+        {cur === 'buzz' && <Buzz s={s} />}
+      </div>
+    </section>
+  );
+}
+
+// ── PULSE ─────────────────────────────────────────
+function Pulse({ s, run }: { s: GameState; run: Run }) {
+  const [mode, setMode] = useState<'list' | 'post' | 'fans'>('list');
+  const left = officialLeft(s, R);
+  const tasks = tasksView(s);
+  const badge = s.feed?.badge ?? 0;
+  if (mode === 'post') return <PostFlow s={s} run={run} done={() => setMode('list')} />;
+  if (mode === 'fans') return <Fans s={s} run={run} back={() => setMode('list')} />;
+  const posts = pulseView(s, R);
+  return (
+    <div class="pulse">
+      <div class="feed-head">
+        <button class="primary" disabled={!left} onClick={() => setMode('post')}>올리기(남은 {left})</button>
+        <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정{badge ? <i>{badge}</i> : null}</button>
+      </div>
+      <ul class="feed-list">
+        {tasks.map((t) => <li key={t.uid}><TaskCard t={t} run={run} s={s} /></li>)}
+        {posts.length === 0 && <li class="muted small">아직 올라온 글이 없다.</li>}
+        {posts.map((p) => (
+          <li key={p.id} class={`post k-${p.kind}`}>
+            <div class="post-head"><b>{p.author}</b><span class="ptag">{p.tag}</span><span class="when">{p.when}</span></div>
+            {p.photo && <div class="photo">{p.photo}</div>}
+            <p class="ptext">{p.text}</p>
+            {p.scheduled
+              ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
+              : <div class="pcount"><span>좋아요 <b class="num">{fmtN(p.likes)}</b></span><span>댓글 <b class="num">{fmtN(p.comments)}</b></span>{p.frozen && <span class="muted">마감</span>}</div>}
+            {p.lines.length > 0 && <ul class="plines">{p.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+            {p.similar > 0 && <div class="similar">비슷한 댓글 {fmtN(p.similar)}개</div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
+function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
+  const [resp, setResp] = useState<TrollChoice | null>(null);
+  if (t.kind === 'draft') {
+    return (
+      <div class="ftask">
+        <div class="post-head"><b>검수 요청 — {t.member}</b></div>
+        <p class="ptext">「{t.text}」</p>
+        <div class="ftask-opts">
+          {(['ok', 'fix', 'block'] as DraftChoice[]).map((c) => (
+            <button key={c} onClick={() => run((x) => act.feed.review(x, t.uid, c))}>{DRAFT_LABEL[c]}</button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const cost = R.feed.troll.legalCost;
+  return (
+    <div class="ftask urgent">
+      <div class="post-head"><b>{t.why} 대응 — {t.member}</b></div>
+      <p class="ptext">{t.text}</p>
+      {!resp ? (
+        <div class="ftask-opts">
+          {(['ignore', 'notice', 'report', 'legal'] as TrollChoice[]).map((c) => (
+            <button key={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
+              {TROLL_LABEL[c]}{c === 'legal' ? ` · ${won(cost)}` : ''}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p class="small">「{TROLL_LABEL[resp]}」 — {t.member}에게 알릴까?</p>
+          <div class="ftask-opts">
+            <button onClick={() => run((x) => act.feed.troll(x, t.uid, resp, true))}>알린다</button>
+            <button onClick={() => run((x) => act.feed.troll(x, t.uid, resp, false))}>알리지 않는다</button>
+            <button class="ghost" onClick={() => setResp(null)}>다시 고르기</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 공식 글 올리기: 사진 → 톤 → 시각, 장면 문법(선택지 세로 목록). */
+function PostFlow({ s, run, done }: { s: GameState; run: Run; done: () => void }) {
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [tone, setTone] = useState<ToneId | null>(null);
+  const ms = moments(s);
+  const T = R.feed;
+  const step = !photo ? 0 : !tone ? 1 : 2;
+  const q = ['오늘 찍힌 사진 중 어느 것을 올릴까?', '어떤 말투로 쓸까?', '언제 올릴까?'][step];
+  const list: { key: string; label: string; sub?: string; disabled?: boolean; on: () => void }[] =
+    step === 0 ? ms.map((m) => ({ key: m.key, label: m.label, on: () => setPhoto(m.key) }))
+    : step === 1 ? (Object.keys(T.tone) as ToneId[]).map((k) => ({ key: k, label: T.tone[k].label, on: () => setTone(k) }))
+    : (Object.keys(T.times) as TimeId[]).map((k) => ({
+        key: k, label: T.times[k].label, sub: timeOpen(s, R, k) ? undefined : '이미 지났다', disabled: !timeOpen(s, R, k),
+        on: () => run((x) => { if (!act.feed.post(x, photo!, tone!, k)) done(); }),
+      }));
+  return (
+    <div class="postflow">
+      <div class="pf-steps">
+        <span class={step === 0 ? 'on' : ''}>사진</span><span class={step === 1 ? 'on' : ''}>톤</span><span class={step === 2 ? 'on' : ''}>시각</span>
+      </div>
+      <p class="pf-q">{q}</p>
+      <ol class="pf-choices">
+        {list.map((c, i) => (
+          <li key={c.key}>
+            <button class="pf-choice" disabled={c.disabled} onClick={c.on}>
+              <span class="c-no" aria-hidden="true">{i + 1}</span>
+              <span class="c-body"><span class="c-label">{c.label}</span>{c.sub && <span class="c-sub">{c.sub}</span>}</span>
+            </button>
+          </li>
+        ))}
+        <li><button class="pf-choice back" onClick={() => (step === 0 ? done() : step === 1 ? setPhoto(null) : setTone(null))}>
+          <span class="c-no" aria-hidden="true">←</span><span class="c-body"><span class="c-label">{step === 0 ? '그만두기' : '뒤로'}</span></span>
+        </button></li>
+      </ol>
+    </div>
+  );
+}
+
+function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
+  const fans = fansView(s, R);
+  return (
+    <div class="fans">
+      <div class="feed-head"><button onClick={back}>← 피드</button><span class="muted small">즐겨찾기한 계정이 달라지면 알림 · 수첩에 남음</span></div>
+      <ul class="feed-list">
+        {fans.map((f) => (
+          <li key={f.id} class="fan">
+            <div class="post-head">
+              <b>{f.nick}</b><span class="ptag">{f.type}</span>
+              <button class={`fav ${f.fav ? 'on' : ''}`} aria-pressed={f.fav} onClick={() => run((x) => act.feed.fav(x, f.id))}>{f.fav ? '즐겨찾기 됨' : '즐겨찾기'}</button>
+            </div>
+            <div class="small">{f.status}</div>
+            {f.last && <div class="small muted">최근 글: {f.last}</div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ── BUZZ ──────────────────────────────────────────
+function Buzz({ s }: { s: GameState }) {
+  const hot = hotView(s, R);
+  const kw = keywordsView(s, R);
+  return (
+    <div class="buzz">
+      <div class="kw-row" aria-label="실시간 키워드">
+        <span class="kw-title">실시간</span>
+        {kw.map((w, i) => <span key={w} class="kw"><b class="num">{i + 1}</b>{w}</span>)}
+      </div>
+      <h3 class="hot-title">핫게</h3>
+      <table class="hot">
+        <thead><tr><th class="num">#</th><th>말머리</th><th>제목</th><th class="num">추천</th></tr></thead>
+        <tbody>
+          {hot.length === 0 && <tr><td colSpan={4} class="muted">아직 글이 없다.</td></tr>}
+          {hot.map((h, i) => (
+            <tr key={h.id}><td class="num">{i + 1}</td><td><span class={`htag t-${h.tag}`}>{h.tag}</span></td><td>{h.title}</td><td class="num">{fmtN(h.up)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="small muted buzz-note">팬들의 해석이라 사실과 다를 수 있다.</p>
+    </div>
+  );
+}
+
+/** 수첩 한 칸: 즐겨찾기 팬 계정 변화. */
+export function FeedNotes({ s }: { s: GameState }) {
+  const notes = (s.feed?.notes ?? []).slice(-6).reverse();
+  if (!notes.length) return null;
+  return (
+    <>
+      <h2>팬 계정 메모</h2>
+      <ul class="oneliners">{notes.map((n, i) => <li key={i}><span class="muted small">DAY {n.day + 1}</span><br />{n.text}</li>)}</ul>
+    </>
+  );
+}

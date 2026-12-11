@@ -2,6 +2,7 @@
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
+import type { FeedRules } from './feed';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -47,6 +48,8 @@ export interface Rules {
   hand: HandRules;
   /** 회사 운영 · 데뷔 뒤 목표(manager-company §15-4, 가안). 엔진은 company.ts. */
   company: CompanyRules;
+  /** SNS · 팬 반응(DEC-087, con-05-sns 가안). 엔진은 feed.ts. */
+  feed: FeedRules;
 }
 
 export interface NotebookRules {
@@ -147,6 +150,7 @@ export const RULES: Rules = {
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
+  feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
 };
 
