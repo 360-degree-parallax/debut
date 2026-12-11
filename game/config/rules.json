@@ -1235,5 +1235,170 @@
       "status": "가안",
       "source": "게임 설계값. 저장에 남기는 개수"
     }
+  },
+  "chat": {
+    "_about": "LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, con-05-chat.md). 엔진은 src/core/chat.ts, 글은 data/chat.json. 값은 모두 가안",
+    "quota": {
+      "value": [
+        4,
+        6
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §1 — 하루 선연락 4~6건(사건 · 잡연락 · 매니저 먼저 톡 제외)"
+    },
+    "replyable": {
+      "value": [
+        2,
+        3
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §1 — 그중 답할 것 2~3, 나머지는 읽기만"
+    },
+    "perPerson": {
+      "value": 2,
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 — 한 사람 하루 최대 2건(사건 제외)"
+    },
+    "groupPerDay": {
+      "value": 1,
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4 — 단톡 잡담 엿보기는 하루 1번(몫 안)"
+    },
+    "templateRest": {
+      "value": 7,
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 — 같은 틀은 7일 쉼"
+    },
+    "drawShare": {
+      "value": {
+        "morning": 2,
+        "slot": 1
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 — 아침 · 칸 끝 · 밤 세 번 뽑기. 아침 2 · 칸 끝마다 1 · 밤은 남은 몫"
+    },
+    "junkPerDay": {
+      "value": [
+        0,
+        2
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4-3 — 잡연락 하루 0~2건(몫과 따로)"
+    },
+    "propensity": {
+      "value": {
+        "talk": 1.0,
+        "chemi": 0.6,
+        "motivation": 0.4,
+        "rapport": 0.6,
+        "guard": -0.8,
+        "min": 0.15
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 · voice-card §2 — 말수 · 케미 · 의욕 · 라포가 높을수록, 가드가 높을수록 드물게. 점수 = 1 + Σ 무게 × (값−50)/50"
+    },
+    "timeWeight": {
+      "value": {
+        "day": {
+          "day": 1.2,
+          "night": 0,
+          "any": 1
+        },
+        "night": {
+          "day": 0.3,
+          "night": 2,
+          "any": 1
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 — 낮엔 업무 · 짧은 톡, 밤엔 솔직한 톡 · 사진 · 단톡 잡담"
+    },
+    "kindWeight": {
+      "value": {
+        "member": 1,
+        "group": 0.5,
+        "outsider": 0.5
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §2 — 계기 무리 무게. 멤버 한 명 몫 = 선연락 성향 × member × (1 + 0.5 × 특정 계기 수), 단톡 · 바깥 무리는 이 값 하나(틀 수와 상관없음)"
+    },
+    "first": {
+      "value": {
+        "perDay": 2,
+        "fade": 0.5
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4 — 매니저 먼저 톡 하루 2번(통화 포함). 같은 멤버에게 연달아 보내면 날마다 효과 × fade"
+    },
+    "arc": {
+      "value": {
+        "gap": [
+          2,
+          4
+        ],
+        "startP": 0.35,
+        "firstDay": 5,
+        "restDays": 3
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §3 — 사연 3~5화, 하나만 열림, 화 사이 2~4일. firstDay = 사연이 처음 열릴 수 있는 날, restDays = 사연 끝난 뒤 쉼"
+    },
+    "ignore": {
+      "value": {
+        "halfDayMinutes": 720,
+        "rapport": -1,
+        "readOkRapport": -0.5,
+        "repeatDays": 5,
+        "repeatCount": 2
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §5 — 읽씹: 반나절 지나면 서운한 멤버는 라포 −1, 읽음만 확인하면 괜찮은 멤버는 안 읽었을 때만 −0.5. repeatDays일 안에 repeatCount번이면 기억 태그 답_없음"
+    },
+    "bond": {
+      "value": {
+        "ignoreStrain": 1,
+        "hurtStrain": 2,
+        "warmRelief": 1,
+        "nightRelief": 0.25,
+        "warn1": 3,
+        "warn2": 5,
+        "close": 7,
+        "reopenRapport": 75
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4-3 불가역 단절 — 무시 · 상처 주는 답이 쌓이면(warn1 답이 짧아짐 → warn2 상태 메시지 비움 → close 사적 LINK 닫힘). 경고는 늘 닫힘보다 하루 먼저"
+    },
+    "call": {
+      "value": {
+        "perDay": 1,
+        "nightFrom": 1320,
+        "p": 0.3,
+        "mentalLow": 35,
+        "urgentMental": 15,
+        "fromDay": 6
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4-2 통화 규칙 — 하루 최대 1통, 밤(22시~) 또는 긴급(멘탈 바닥). 창업 판은 fromDay째부터(DEC-086 톡 → PULSE → 통화 순)"
+    },
+    "typing": {
+      "value": {
+        "baseMs": 1600,
+        "perStage": -250,
+        "perWarn": 400,
+        "minMs": 300
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §4-3 — 관계가 오르면 '입력 중…'이 짧아짐(화면 연출 시간)"
+    },
+    "keepDays": {
+      "value": 14,
+      "status": "가안",
+      "source": "저장 크기 — 지난 대화는 14일만 보관(다시 읽기)"
+    },
+    "effectScale": {
+      "value": 1,
+      "status": "가안",
+      "source": "07-ideation/con-05-chat.md §3 — 톡 효과 배율(작게)"
+    }
   }
 }

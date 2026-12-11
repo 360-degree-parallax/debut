@@ -1,0 +1,279 @@
+// 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」 · 걸려 온 전화.
+// 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  CHAT, absNow, arrived, callOpen, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+} from '../core/chat';
+import type { ChatLine, ChatThread } from '../core/chat-model';
+import { incidentDef, optionOpen } from '../core/incidents';
+import type { GameState, Incident, Message } from '../core/model';
+import { faceOf, type FaceView } from '../core/opening';
+import { hashStr } from '../core/rng';
+import { act, R } from '../game';
+import { DotFace } from './Opening';
+import './chat.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+type Choose = (inc: Incident, opt: string) => void;
+
+const hhmm = (at: number) => `${String(Math.floor((at % 1440) / 60) % 24).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
+const dayLabel = (s: GameState, at: number) => {
+  const d = Math.floor(at / 1440);
+  return d === s.day ? '' : d === s.day - 1 ? '어제 ' : `DAY ${d + 1} `;
+};
+const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id);
+const faceFor = (id: string): FaceView => faceOf(hashStr(id));
+
+/** 통화 표정(가안): 입 모양 · 눈물 한 칸만 바꿈. */
+function withMood(f: FaceView, mood: string): FaceView {
+  const rows = f.rows.map((r) => [...r]);
+  if (mood === 'smile') { rows[8] = rows[8]!.map((c, i) => (i >= 4 && i <= 7 ? '4' : c === '4' ? '1' : c)); rows[7]![4] = '4'; rows[7]![7] = '4'; }
+  if (mood === 'down' || mood === 'cry') { rows[8] = rows[8]!.map((c) => (c === '4' ? '1' : c)); rows[9]![5] = '4'; rows[9]![6] = '4'; }
+  if (mood === 'cry') rows[6]![4] = '3';
+  return { ...f, rows: rows.map((r) => r.join('')) };
+}
+
+/** 채팅 탭에 붙는 숫자: 안 읽은 톡 + 답 기다리는 사건 연락 + 울리는 전화. */
+export function chatBadge(s: GameState): number {
+  const inbox = s.inbox.filter((m) => !m.read && (m.channel === 'dm' || m.channel === 'group')).length;
+  return inbox + unreadCount(s) + (ringing(s) ? 1 : 0);
+}
+/** '오늘' 장면 링크에 쓰는 답할 연락 수(사건 + 톡). */
+export { waitingCount as chatWaiting } from '../core/chat';
+
+interface RoomItem { id: string; name: string; last: number; preview: string; unread: number; status: string | null; dot: boolean; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk' }
+
+function rooms(s: GameState): RoomItem[] {
+  const threads = (s.chat?.threads ?? []).filter((t) => arrived(s, t));
+  const map = new Map<string, RoomItem>();
+  const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
+    const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, dot: false, closed: false, kind };
+    if (at >= r.last) { r.last = at; r.preview = text; }
+    if (unread) r.unread++;
+    map.set(id, r);
+  };
+  for (const m of s.members) touch(m.id, 'member', -1, '', false);
+  for (const t of threads) {
+    const l = t.lines.filter((x) => x.at <= absNow(s) || arrived(s, x)).at(-1) ?? t.lines[0]!;
+    const kind = t.room === 'group' ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
+    if (kind === 'member' && !isMember(s, t.room)) continue;
+    touch(t.room, kind, l.at, lineText(l), !t.read);
+  }
+  for (const m of s.inbox) {
+    if (m.channel !== 'dm' && m.channel !== 'group') continue;
+    const room = m.channel === 'group' ? 'group' : m.from;
+    if (room !== 'group' && !isMember(s, room)) continue;
+    touch(room, room === 'group' ? 'group' : 'member', m.day * 1440 + m.minute, m.text, !m.read);
+  }
+  for (const r of map.values()) {
+    if (r.kind !== 'member') continue;
+    const p = profileOf(s, r.id);
+    r.status = p ? p.status : null;
+    r.dot = !!p && !p.seen;
+    r.closed = isClosed(s, r.id);
+  }
+  const order = { member: 0, group: 1, outsider: 2, junk: 3 };
+  return [...map.values()].sort((a, b) => order[a.kind] - order[b.kind] || b.last - a.last);
+}
+
+const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.text}` : l.kind === 'voice' ? `음성메모 · ${l.text}` : l.text);
+
+export function Chat({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
+  const [room, setRoom] = useState<string | null>(null);
+  const [send, setSend] = useState<string | null>(null); // 먼저 보내기: 고른 종류
+  const open = chatOpen(s, R);
+  if (room) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
+  const list = rooms(s);
+  const left = firstLeft(s, R);
+  const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
+  const kinds = CHAT.first.kinds.filter((k) => k.id !== 'call' || callOpen(s, R));
+  const callUsed = s.chat?.callDay === s.day;
+  return (
+    <section class="phone pane pane-chat chat">
+      <div class="chat-top">
+        <h2>LINK</h2>
+        {open && <button class="chat-send" disabled={left <= 0} onClick={() => setSend(send ? null : '')}>먼저 보내기(남은 {left})</button>}
+      </div>
+      {send !== null && (
+        <div class="chat-sheet" role="group" aria-label="먼저 보내기">
+          {send === ''
+            ? <>
+                <p class="muted small">무엇을 보낼까</p>
+                <div class="chat-chips">{kinds.map((k) => <button key={k.id} disabled={k.id === 'call' && callUsed} onClick={() => setSend(k.id)}>{k.label}</button>)}</div>
+              </>
+            : <>
+                <p class="muted small">{CHAT.first.kinds.find((k) => k.id === send)?.label} — 누구에게</p>
+                <div class="chat-chips">
+                  {s.members.map((m) => (
+                    <button key={m.id} onClick={() => { run((x) => act.chat.first(x, m.id, send)); setSend(null); setRoom(m.id); }}>{m.name}</button>
+                  ))}
+                  <button class="ghost" onClick={() => setSend('')}>뒤로</button>
+                </div>
+              </>}
+        </div>
+      )}
+      {later && (
+        <p class="chat-later">
+          {roomName(s, later.member)}에게 다시 걸기로 했다.
+          <button onClick={() => run((x) => act.chat.answer(x))}>다시 걸기</button>
+        </p>
+      )}
+      <ul class="chat-rooms">
+        {!open && list.every((r) => r.last < 0) && <li class="muted small chat-empty">아직 연락이 없다.</li>}
+        {list.filter((r) => r.kind !== 'junk').map((r) => <RoomRow key={r.id} r={r} onOpen={() => setRoom(r.id)} />)}
+        {list.filter((r) => r.kind === 'junk').map((r) => (
+          <li key={r.id} class="chat-junk"><button onClick={() => setRoom(r.id)}><span>잡연락</span><span class="muted small">{r.preview}</span></button></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
+  return (
+    <li>
+      <button class={`chat-room ${r.unread ? 'has-new' : ''}`} onClick={onOpen}>
+        <span class="chat-ava">{r.kind === 'member' ? <DotFace face={faceFor(r.id)} size={32} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
+          {r.dot && <b class="chat-dot" aria-label="프로필이 바뀜" />}</span>
+        <span class="chat-meta">
+          <span class="chat-name">{r.name}</span>
+          {r.kind === 'member' && <span class={`chat-status ${r.status ? '' : 'empty'}`}>{r.closed ? '' : r.status || ' '}</span>}
+          <span class="chat-prev">{r.preview || ' '}</span>
+        </span>
+        {r.unread > 0 && <i class="chat-badge" aria-label={`안 읽음 ${r.unread}`}>{r.unread}</i>}
+      </button>
+    </li>
+  );
+}
+
+interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; thread?: ChatThread; msg?: Message; folded?: boolean }
+
+function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void }) {
+  const [showFolded, setShowFolded] = useState(false);
+  const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t));
+  const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
+  const out: Bubble[] = [];
+  let folded = 0;
+  for (const t of threads) {
+    const hideFrom = typing?.id === t.id ? t.lines.length - typing.hide : Infinity;
+    const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
+    if (isFolded) folded++;
+    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, thread: t, folded: isFolded }); });
+  }
+  for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
+  out.sort((a, b) => a.at - b.at);
+  const waiting = threads.find((t) => t.status === 'wait' && t.kind !== 'call');
+  const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
+  const name = roomName(s, room);
+  const prof = isMember(s, room) ? profileOf(s, room) : undefined;
+  const closed = isMember(s, room) && isClosed(s, room);
+  // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)
+  const fresh = unreadCount(s, room) + msgs.filter((m) => !m.read && !m.incident).length + (prof && !prof.seen ? 1 : 0);
+  useEffect(() => {
+    if (fresh) run((x) => { act.chat.read(x, room); for (const m of x.inbox) if (!m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)) m.read = true; });
+  }, [room, fresh]);
+  useEffect(() => { logRef.current?.scrollTo?.({ top: logRef.current.scrollHeight }); }, [out.length, typing?.id]);
+  useEffect(() => {
+    if (!typing) return;
+    const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
+    const id = setTimeout(() => setTyping(null), ms);
+    return () => clearTimeout(id);
+  }, [typing?.id, typing?.hide]);
+  const reply = (t: ChatThread, opt: string) => {
+    const before = t.lines.length;
+    run((x) => act.chat.reply(x, t.id, opt));
+    const after = s.chat?.threads.find((x) => x.id === t.id);
+    const added = after ? after.lines.slice(before).filter((l) => l.from !== 'manager').length : 0;
+    if (added) setTyping({ id: t.id, hide: added });
+  };
+  const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  return (
+    <section class="phone pane pane-chat chat chat-in">
+      <div class="chat-bar">
+        <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
+        <span class="chat-title"><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</span>
+      </div>
+      <div class="chat-log" ref={logRef}>
+        {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
+        {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
+        {out.map((b) => <BubbleView key={b.key} s={s} b={b} />)}
+        {typing && <div class="bub them typing" aria-live="polite"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div>}
+        {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
+      </div>
+      {(opts.length > 0 || incs.length > 0) && (
+        <div class="chat-opts">
+          {incs.map((inc) => (
+            <div key={inc.uid} class="chat-inc">
+              <span class="muted small">{incidentDef(inc.id)?.title}</span>
+              {incidentDef(inc.id)!.options.map((o) => (
+                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>{o.label}</button>
+              ))}
+            </div>
+          ))}
+          {waiting && opts.map((o) => (
+            <button key={o.id} class={`chat-opt ${o.line ? 'line' : ''}`} onClick={() => reply(waiting, o.id)}>{o.label}</button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function BubbleView({ s, b }: { s: GameState; b: Bubble }) {
+  if (b.kind === 'note' || b.from === 'system' && !b.msg) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span></p>;
+  const mine = b.from === 'manager';
+  const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
+  return (
+    <div class={`bub ${mine ? 'me' : 'them'} ${b.folded ? 'folded' : ''}`}>
+      {!mine && <span class="chat-who">{who}</span>}
+      {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+      {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
+      <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>
+      <span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span>
+    </div>
+  );
+}
+
+/** 걸려 온 전화(밤 · 위기에만, 하루 최대 1통): 도트 얼굴 + 짧은 대화 + 받기 / 나중에 걸기 / 안 받기. 다른 창이 없을 때만 뜸. */
+export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
+  const ring = ringing(s);
+  const live = liveCall(s);
+  const c = live ?? ring;
+  if (!c) return null;
+  const def = CHAT.calls.find((d) => d.id === c.script);
+  const name = roomName(s, c.member);
+  const t = live ? s.chat?.threads.find((x) => x.id === live.thread) : undefined;
+  return (
+    <div class="modal call-modal" role="dialog" aria-modal="true" aria-label={`${name} 전화`}>
+      <div class="modal-card call-card">
+        <div class="call-face"><DotFace face={withMood(faceFor(c.member), live ? def?.face ?? 'flat' : 'flat')} size={96} /></div>
+        <p class="call-name"><b>{name}</b><span>{live ? '통화 중' : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
+        {t && <div class="call-lines">{t.lines.filter((l) => l.kind !== 'note').map((l, i) => <p key={i} class={l.from === 'manager' ? 'me' : ''}>{l.text}</p>)}</div>}
+        <div class="call-acts">
+          {ring && <>
+            <button class="primary" onClick={() => run((x) => act.chat.answer(x))}>받기</button>
+            <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>
+            <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>
+          </>}
+          {live && callOptions(s).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}</button>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 수첩 '들은 것': 멤버 · 바깥 인물 · 잡연락이 흘린 조각(교차 언급). 최근 것부터. */
+export function HeardNotes({ s }: { s: GameState }) {
+  const list = (s.chat?.heard ?? []).slice(-12).reverse();
+  if (!list.length) return null;
+  return (
+    <>
+      <h2>들은 것</h2>
+      <ul class="heard">
+        {list.map((h, i) => <li key={i}><span class="muted small">{h.from} · {dayLabel(s, h.day * 1440) || '오늘'}</span><br />{h.text}</li>)}
+      </ul>
+    </>
+  );
+}

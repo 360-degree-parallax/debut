@@ -272,11 +272,11 @@ describe('양 · 라이벌 · 숨김 · 저장', () => {
     expect(st.feed!.signals.some((s) => s.kind === 'rival')).toBe(true);
   });
 
-  it('저장 판 번호를 올리지 않고 feed가 그대로 이어짐', () => {
+  it('feed 때문에 저장 판 번호를 올리지 않고 그대로 이어짐', () => {
     const st = newTestGame(22);
     for (let i = 0; i < 4; i++) day(st);
     act.feed.post(st, 'group', 'plain', 'night');
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
     const back = deserialize(serialize(st));
     expect(back.feed).toEqual(st.feed);
     const old = JSON.parse(serialize(st)); delete old.feed;

@@ -6,6 +6,7 @@ import { endDay } from '../src/core/day';
 import { applyEvent } from '../src/core/events';
 import { sumOf } from '../src/core/ledger';
 import type { GameState, MonthReport } from '../src/core/model';
+import { SAVE_VERSION } from '../src/core/model';
 import {
   CEO_STYLES, buildMonthReport, ceoTrustChange, chooseSettle, closeNotebook, openReport, pendingSheets, seedCeoStyle,
 } from '../src/core/notebook';
@@ -247,7 +248,7 @@ describe('숨김 · 저장', () => {
     delete old.company.debutDay;
     old.version = 3;
     const back = deserialize(JSON.stringify(old));
-    expect(back.version).toBe(5);
+    expect(back.version).toBe(SAVE_VERSION); // 옛 판은 변환 사슬로 지금 판까지
     toMonthEnd(back);
     expect(openReport(back)).toBeDefined();
   });

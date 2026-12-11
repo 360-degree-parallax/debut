@@ -21,6 +21,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
       checkpoint: pick ? { ...s.checkpoint, day: s.day + 1, done: false, result: null } : s.checkpoint,
     };
   },
+  // 5 → 6: LINK 채팅 선연락(DEC-084). 채팅 칸은 비워 둠 → 처음 쓸 때 오늘부터 만듦(chat.ts ensureChat). 지난 연락(inbox)은 그대로
+  5: (s) => ({ ...s, version: 6, chat: null }),
 };
 
 export function serialize(st: GameState): string {
