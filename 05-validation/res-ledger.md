@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-11 — main(1539bcb까지), `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지), `codex/junik-reference-2026-12-11`(044993f까지) 확인.
 
-**다음 새 번호: RES-077**
+**다음 새 번호: RES-078**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -73,12 +73,14 @@
 | RES-075 | 텀블벅 게임·비주얼노벨 펀딩 시장(여성향·BL·아이돌 육성·군상극·AI 활용, 2022~2026) — 성과 분포·리워드·상세페이지·정책·프블 펀딩안 (`res-075-tumblbug-games`) | **결론 · 부분 완료**(텀블벅 숫자 A 직접 수집 · 기사·정책 독립 대조 전 · 상세페이지 시각 분석 미실시) · [결론](../01-market-research/res-075-tumblbug-games.md) | Claude(수집 Sonnet) | 새 주제(DB·장부·모든 브랜치에 텀블벅 조사 없음 확인) · RES-028 · RES-045 · RES-073 · DEC-009 · DEC-012 |
 | RES-075 후속 | 텀블벅 리워드 상세(디지털 굿즈 · 한정 혜택 · 제작량 · 일정 · 가격 · 원가 가설) (Codex 인계 5번, P1) | 예약(미실행, Codex 창작 기획) — 정책·실제 수치는 RES-075 출처를 따름. BM V5 잠정 리워드(LINK 대화권 포함)와 RES-075 제안(첫 펀딩은 대화권 제외, 텀블벅 문의 후)이 충돌 → 문의 답 받은 뒤 정함 | Codex | [BM V5](../02-product/bloom-bm-pricing.md) · [인계](claude-production-handoff-2026-12-11.md) · RES-075 · 065 |
 | RES-076 | 업적 시스템 — 스토리·육성·관계 게임의 업적 구조, Steam 달성률 분포, 모바일·웹 칭호·도감·배지, 업적 효과 연구와 부작용 (`res-076-achievement-system`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | 새 주제(find.py 업적 3줄뿐) · RES-025(CENTER 업적 152) · RES-072(Steam 달성률) · RES-057 · RES-069 |
+| RES-077 | K-POP 남자 아이돌 공개 스타일링 · 취향 레퍼런스 — NCT 127 · DREAM · WayV · RIIZE · CORTIS · Stray Kids · SEVENTEEN · ATEEZ · TXT · ENHYPEN의 공개 화보 · 공항 · 연습실 · 인터뷰에서 옷차림(실루엣 · 소재 · 색 · 레이어링 · 액세서리)과 본인이 말한 취향만 (`res-077-idol-styling`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | 새 주제(find.py 패션 · 사복 0줄) · 24인 패션 · 취향 스키마(04-scenario) · RES-059 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
 | RES-042 | 프론티아 상위작 여성향 여부(글로벌판) | 원문 대조 완료(확인 18·수정 5·미확인 1) — 1만 미만 36행 누락(여성 전용 14→22), CH ENT.는 남성 역대 22위. 성별 필터 = '그 성별에게 인기 순' | Claude | [res-042](../01-market-research/res-042-frontia-female-orientation.md) · [대조](../01-market-research/res-042-verification.md) |
 
 ## 번호 이력
+- 2026-12-11: 사용자 요청 「24인 패션 및 취향 스키마 고도화」(실제 아이돌 공개 스타일링 참고)에 RES-077 발급. find.py '패션' · '사복' · '취향'에 스타일링 관측 없음, 장부 · main(d8f38d4) · codex 브랜치에 같은 주제 없음 확인. 실제 인물은 옷차림 · 공개 발언 취향만, 얼굴 · 체형 · 성격 · 사생활 금지.
 - 2026-12-11: 사용자 요청 「업적 시스템 시장조사하고 기획」에 RES-076 발급. find.py '업적' 3줄 · '도전과제' 0줄, 장부 · main(5fea7e5까지) · codex 브랜치에 업적 조사 없음 확인 → 새 번호.
 - 2026-12-11: Codex 추가 요청 반영(main 2049cf5~1539bcb). ① 인계 문서([claude-production-handoff](claude-production-handoff-2026-12-11.md)) — 역할 정정: Codex = 창작 기획, Claude = 기술 구현 · RES 번호는 계속 Claude. 조사성 항목 2개만 번호 처리, 나머지(캐릭터 24인 · 12주 시나리오 · 회차 상품 · LINK 대화 콘텐츠 · 마케팅 콘텐츠)는 창작 기획이라 번호 없음. ② 캐릭터챗 기억 조사 초안 → 주제가 RES-067(장기 기억·성격 유지·게임 상태 연동)과 겹쳐 새 번호 없이 **RES-067 후속**. 파일 이름은 Codex가 main에서 계속 고칠 수 있게 그대로 둠. ③ 텀블벅 리워드 상세 → **RES-075 후속**(예약). ④ BM V5([bloom-bm-pricing](../02-product/bloom-bm-pricing.md))는 결정 문서라 번호 없음. '향후 진행'의 원가 스트레스 테스트는 RES-066 후속 후보, 펀딩 정책은 RES-075 §3-9 문의 목록에 있음. 다음 새 번호는 그대로 RES-076.
 - 2026-12-11: 사용자 지시 「텀블벅 게임·비주얼노벨 펀딩 시장조사」에 RES-075 발급. find.py "텀블벅" 0줄, 장부·main·codex 브랜치 2개에 텀블벅 조사 없음 확인 → 새 번호.
