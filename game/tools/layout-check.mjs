@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
-//       회사 제안(승급 · 구조조정 · 투자) · 사건 창 · 월말 노트북(회사 손익 탭).
+//       회사 제안(승급 · 구조조정 · 투자) · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭).
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -19,7 +19,7 @@ const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [128
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -80,6 +80,17 @@ for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   await rec(await page.locator('.cand').count() ? '보충 후보 카드' : '보충 후보 카드(안 열림)');
   await dev(page, '빠른 시작(시험 멤버)');
+  // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
+  const closeUrgent = async () => {
+    for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+      const opt = page.locator('.modal .opt:not([disabled])');
+      const ok = page.locator('.modal button.primary');
+      if (await opt.count()) await opt.first().click();
+      else if (await ok.count()) await ok.first().click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(250);
+    }
+  };
+  for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); }
   for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
@@ -98,6 +109,25 @@ for (const [w, h] of SIZES) {
     if (await page.locator('.modal .co-scene').count()) await page.locator(`.modal ${pick}`).first().click();
     await page.waitForTimeout(60);
   }
+  // 소식 탭: PULSE(목록) · 올리기(사진 → 톤 → 시각) · 팬 계정 · BUZZ(핫게 · 키워드)
+  await page.locator('.mtabs button', { hasText: '소식' }).click();
+  await page.locator('.newspane .seg button', { hasText: 'PULSE' }).click();
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.pulse .feed-list').count() ? '소식 PULSE' : 'PULSE(안 열림)');
+  await page.locator('.pulse .feed-head button.primary').click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.postflow').count() ? '올리기(사진)' : '올리기(안 열림)');
+  await page.locator('.pf-choice').first().click();
+  await rec('올리기(톤)');
+  await page.locator('.pf-choice').first().click();
+  await rec('올리기(시각)');
+  await page.locator('.pf-choice:not([disabled]):not(.back)').last().click();
+  await page.waitForTimeout(60);
+  await page.locator('.pulse .feed-head button', { hasText: '팬 계정' }).click();
+  await rec(await page.locator('.fans').count() ? '팬 계정' : '팬 계정(안 열림)');
+  await page.locator('.newspane .seg button', { hasText: 'BUZZ' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)
   await dev(page, '멤버1 체력 10(사건 시험)');

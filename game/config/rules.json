@@ -998,5 +998,242 @@
       "status": "가안",
       "source": "회사 월 기록은 최근 12달만 저장(저장 크기)"
     }
+  },
+  "feed": {
+    "_about": "SNS · 팬 반응(DEC-087, con-05-sns). PULSE(공개) · BUZZ(팬 커뮤니티) · 팬 계정 8. 엔진은 src/core/feed.ts, 글 틀은 data/feed.json. 숫자는 상태에서 계산(난수 아님). 모두 가안.",
+    "perDay": {
+      "value": {
+        "min": 3,
+        "max": 8,
+        "official": 1,
+        "member": [
+          0,
+          3
+        ],
+        "fan": [
+          2,
+          4
+        ]
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §5 — PULSE 하루 3~8글(공식 1 · 멤버 0~3 · 팬 2~4)"
+    },
+    "hot": {
+      "value": 5,
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §3 — 핫게 5"
+    },
+    "keywords": {
+      "value": [
+        3,
+        5
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §3 — 실시간 키워드 3~5"
+    },
+    "followers": {
+      "value": {
+        "base": 40,
+        "perFandom": 120,
+        "perPopularity": 60
+      },
+      "status": "가안",
+      "source": "게임 설계값(근거 없음). 공식 계정 팔로워 = base + 팬덤 × perFandom + 인기 × perPopularity. 시험 시작(인기 5 · 팬덤 3) ≈ 700명, 팬덤 30이면 수천 명 — 신인은 작게(RES-088 최상위 팬덤 수치를 옮기지 않음)"
+    },
+    "likeRate": {
+      "value": {
+        "official": 0.18,
+        "member": 0.26,
+        "fan": 0.05
+      },
+      "status": "가안",
+      "source": "게임 설계값. 팔로워 중 좋아요를 누르는 비율(글 종류별). 멤버 본인 글이 가장 높게"
+    },
+    "commentRate": {
+      "value": 0.03,
+      "status": "가안",
+      "source": "게임 설계값. 댓글 = 좋아요 × 비율. 위버스 글 1건당 댓글 약 2.4건(RES-088, 회사 주장)은 규모가 달라 비율만 낮게 잡음"
+    },
+    "times": {
+      "value": {
+        "morning": {
+          "minute": 480,
+          "mult": 0.8,
+          "label": "아침"
+        },
+        "evening": {
+          "minute": 1140,
+          "mult": 1.2,
+          "label": "저녁"
+        },
+        "night": {
+          "minute": 1380,
+          "mult": 1.0,
+          "label": "밤"
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §1 · §5 — 올리는 시각 셋. 저녁이 가장 많이 봄(가안)"
+    },
+    "opinionMult": {
+      "value": {
+        "mid": 50,
+        "perPoint": 0.012,
+        "min": 0.4,
+        "max": 1.6
+      },
+      "status": "가안",
+      "source": "게임 설계값. 여론 배율 = 1 + (여론 − mid) × perPoint, min~max"
+    },
+    "heat": {
+      "value": {
+        "perSignal": 0.08,
+        "max": 1.6
+      },
+      "status": "가안",
+      "source": "게임 설계값. 그날 화제 배율 = 1 + 그날 사건 신호 수 × perSignal(최대 max)"
+    },
+    "tone": {
+      "value": {
+        "bright": {
+          "mult": 1.1,
+          "label": "밝게"
+        },
+        "plain": {
+          "mult": 1.0,
+          "label": "담백하게"
+        },
+        "update": {
+          "mult": 0.95,
+          "label": "근황"
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §1 — 글 톤 셋. 배율은 가안"
+    },
+    "tired": {
+      "value": {
+        "stamina": 35,
+        "mental": 35,
+        "mult": 0.85
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §1 — 지친 멤버(체력 · 멘탈이 문턱 아래) 사진은 걱정 댓글 · 반응 배율"
+    },
+    "curve": {
+      "value": {
+        "hours": 24,
+        "power": 4
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §2 — 공개 직후 몰리고 하루 뒤 식음: 보이는 수 = 최종 × (1 − (1 − 지난시간/hours)^power), hours 지나면 고정"
+    },
+    "buzz": {
+      "value": {
+        "base": 3,
+        "perFandom": 5,
+        "perPopularity": 2,
+        "tag": {
+          "응원": 1.0,
+          "분석": 0.8,
+          "밈": 1.3,
+          "비판": 0.9,
+          "정보": 0.7
+        },
+        "criticPerOpinion": 0.02
+      },
+      "status": "가안",
+      "source": "게임 설계값. 추천 수 = (base + 팬덤 × perFandom + 인기 × perPopularity) × 말머리 배율 × 화제. 비판 글은 여론이 낮을수록 1 + (50 − 여론) × criticPerOpinion 배"
+    },
+    "official": {
+      "value": {
+        "good": {
+          "fandom": 0.3,
+          "popularity": 0.2
+        },
+        "tiredBright": {
+          "opinion": -1
+        },
+        "tiredUpdate": {
+          "opinion": 0.5
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §1 — 공식 글 효과(가안). 지친 멤버를 밝게 올리면 여론 −, 근황으로 솔직하게면 조금 +"
+    },
+    "review": {
+      "value": {
+        "draftEveryDays": 2,
+        "okRapport": 1,
+        "okChemi": 1,
+        "fixGuard": 1,
+        "blockGuard": 3,
+        "blockGuardPerRecent": 1,
+        "blockMotivation": -4,
+        "censorBlocks": 3,
+        "censorWindow": 14,
+        "censorOpinion": -1,
+        "riskyOpinion": -2,
+        "riskyMental": -3
+      },
+      "status": "가안",
+      "source": "DEC-087 멤버 글 검수 — 자주 막으면 가드 ↑ · 「회사가 검열한다」 BUZZ, 그대로 두면 가끔 사고. 값은 가안"
+    },
+    "troll": {
+      "value": {
+        "startDay": 5,
+        "everyDays": 6,
+        "opinionBelow": 45,
+        "popularityAtLeast": 12,
+        "ignoreOpinion": -1,
+        "noticeOpinion": 1,
+        "reportEnergy": 4,
+        "legalCost": 600000,
+        "legalEnergy": 12,
+        "legalOpinion": 2,
+        "legalMental": 3,
+        "tellMental": -6,
+        "tellRapport": 2,
+        "findAfterDays": 5,
+        "foundMental": -10,
+        "foundGuard": 4
+      },
+      "status": "가안",
+      "source": "DEC-087 악플 · 루머 대응. 법적 대응 비용 · 기간은 미정(con-05-sns §9-2) — 가안"
+    },
+    "fans": {
+      "value": {
+        "moodStart": 55,
+        "core": 70,
+        "quiet": 35,
+        "away": 15,
+        "lifeEvery": 9,
+        "lifeDays": [
+          2,
+          4
+        ],
+        "drift": 0.1
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-sns.md §4 — 팬 계정 8의 숨은 마음(0~100). 문턱 아래면 조용함 · 탈덕, 관찰자는 core 넘으면 입덕. 자기 생활(알바 · 시험) 때문에 lifeDays일 조용해지기도 함. 밤마다 drift만큼 시작값 쪽으로"
+    },
+    "rival": {
+      "value": {
+        "debutDay": 20,
+        "everyDays": 4
+      },
+      "status": "가안",
+      "source": "DEC-089 라이벌 그룹(셀렉에서 못 고른 사람이 다른 회사로 데뷔). 데뷔 소식 날 · 비교 글 간격은 가안"
+    },
+    "keep": {
+      "value": {
+        "posts": 80,
+        "buzz": 60,
+        "signals": 60,
+        "notes": 20
+      },
+      "status": "가안",
+      "source": "게임 설계값. 저장에 남기는 개수"
+    }
   }
 }

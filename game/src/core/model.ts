@@ -301,6 +301,8 @@ export interface GameState {
   hand?: HandState | null;
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
   ops?: CompanyOps;
+  /** SNS · 팬 반응(DEC-087, feed.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 저장 판 번호를 올리지 않음) */
+  feed?: FeedState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
@@ -425,3 +427,62 @@ export function pairKey(a: string, b: string): string {
 }
 
 export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+
+// ── SNS · 팬 반응(DEC-087, con-05-sns). 엔진은 feed.ts. 숫자(좋아요 · 추천)는 올린 때 상태로 계산해 둔 최종값 + 시간 곡선. ──
+export type PostKind = 'official' | 'member' | 'fan';
+export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
+export interface FeedPost {
+  id: string;
+  at: number; // 올린 절대 게임 분(day*1440+minute)
+  kind: PostKind;
+  author: string; // 'official' | 멤버 id | 팬 계정 id
+  photo: string | null; // 사진 칸 한 줄 묘사
+  text: string;
+  likes: number; // 최종값(곡선 끝)
+  comments: number;
+  lines: string[]; // 대표 댓글 3줄
+  signal: string | null; // 이 글을 만든 신호 id
+}
+export interface BuzzPost { id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }
+/** 팬 계정 NPC. mood는 숨김(화면 · 글에 숫자로 안 나감). */
+export type FanStage = 'core' | 'steady' | 'quiet' | 'away';
+export interface FanAccount { id: string; mood: number; stage: FanStage; busyUntil: number | null; busyWhy: number; fav: boolean; lastDay: number | null }
+/** 사건 신호: 같은 사건이 PULSE(공개) · BUZZ(해석) · LINK(사적)에 다르게 남게 하는 공통 기록. 채팅 엔진은 link 줄을 읽음. */
+export interface FeedSignal {
+  id: string;
+  day: number;
+  minute: number;
+  kind: string; // data/feed.json buzz · keywords의 on 값
+  members: string[];
+  pulse: string | null; // 공개 쪽에 남은 한 줄
+  buzz: string | null; // 팬 해석 쪽 제목
+  link: string | null; // 사적 채널(LINK)용 한 줄 씨앗 — 채팅 엔진이 쓸지 정함
+}
+/** 매니저가 답할 일: 멤버 글 검수 · 악플 대응. */
+export interface FeedTask {
+  uid: string;
+  kind: 'draft' | 'troll';
+  member: string;
+  day: number;
+  item: number; // data/feed.json drafts · trolls 순번
+  status: 'open' | 'done';
+  chosen: string | null;
+}
+export interface FeedState {
+  seq: number;
+  salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
+  posts: FeedPost[];
+  buzz: BuzzPost[];
+  fans: FanAccount[];
+  officialDay: number | null; // 공식 글을 올린 마지막 날(하루 1번)
+  blocks: number[]; // 멤버 글을 막은 날들
+  tasks: FeedTask[];
+  hidden: { member: string; day: number; findDay: number; uid: string }[]; // 알리지 않은 악플(나중에 멤버가 직접 봄)
+  signals: FeedSignal[];
+  notes: { day: number; text: string; fan: string }[]; // 즐겨찾기 계정 변화(수첩 줄)
+  badge: number; // 안 본 즐겨찾기 계정 변화
+  lastNight: number | null; // 밤 글을 만든 마지막 날
+  lastDraft: number | null;
+  lastTroll: number | null;
+  rival: { name: string; members: string[]; debuted: number | null; last: number | null } | null;
+}
