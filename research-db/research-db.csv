@@ -900,7 +900,7 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-090,"연말 시상식 · 명절 특집 일정 — 연말 가요 시상식 · 가요제의 달 · 주차 · 후보 기준 · 상 갈래, 명절 아이돌 운동대회 · 특집 예능의 시기 · 섭외 · 부상 보도. 연례 행사(DEC-093) 근거 (`res-090-annual-events`)",,,RES-090,,,,"수집 끝(2026-12-11, 42줄 B39 · C1 · U2, 원문 대조 전)",
 조사,RES-091,육성 · 매니저 게임 엔딩 구조 — 육성 시뮬 · 매니지먼트 · 아이돌 게임의 플레이 기간(년 · 턴) · 엔딩 갈래 수 · 갈리는 조건 · 회차 플레이 · 계속하기. 구조만 (`res-091-sim-endings`),,,RES-091,,,,"수집 끝(2026-12-11, 50줄 A5 · B27 · C7 · D3 · U8, 원문 대조 전)",
 조사,RES-092,"신인 그룹 해외 활동 구조 — 일본 데뷔(시기 · 방식 · 싱글/앨범) · 첫 쇼케이스 투어 · 해외 팬 비중이 데뷔 뒤 몇 달 · 몇 년에 오는지, 해외 일정이 국내 활동과 어떻게 겹치는지 (`res-092-overseas`)",,,RES-092,,,,"수집 끝(2026-12-11, 103줄 B95 · U8, 원문 대조 전)",
-조사,RES-093,"콘서트 · 팬미팅 규모 — 첫 팬미팅 → 단독 콘서트 → 투어의 공연장 크기 · 회차 · 표값 · 걸린 기간, 수익 · 비용 구조(공개 보도 · 공시) (`res-093-concert-fanmeeting`)",,,RES-093,,,,수집 중(2026-12-11),
+조사,RES-093,"콘서트 · 팬미팅 규모 — 첫 팬미팅 → 단독 콘서트 → 투어의 공연장 크기 · 회차 · 표값 · 걸린 기간, 수익 · 비용 구조(공개 보도 · 공시) (`res-093-concert-fanmeeting`)",,,RES-093,,,,"수집 끝(2026-12-11, 76줄 A19 · B50 · C2 · D4 · U1, 원문 대조 전, 표본이 대형사 쪽으로 치우침)",
 조사,RES-094,"아이돌 숙소 · 생활 — 숙소 방 배정 · 생활 규칙 · 휴대폰 · 연애 금지 · 독립 시기 · 생활비, 공개 인터뷰 · 보도에서 본 구조 (`res-094-dorm-life`)",,,RES-094,,,,"수집 끝(2026-12-11, 44줄 A7 · B28 · C9, 원문 대조 전)",
 조사,RES-095,"웹 텍스트 · 육성 게임 출시 · 수익 모델 — 가격(유료 · 무료 + 결제 · 광고), 무료로 주는 범위, 판매 채널(Steam · itch.io · 웹 · 모바일), 한국 인디 텍스트 게임 사례 (`res-095-release-model`)",,,RES-095,,,,"수집 끝(2026-12-11, 57줄 A52 · D2 · U3, Steam appdetails 공개 JSON 사용 — 품질 기준 3장 확인 필요, 원문 대조 전)",
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
@@ -10003,6 +10003,82 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R092-101,K팝 일반,NA (모름: 일본 데뷔에 필요한 현지 레이블 계약 조건·일본어 곡 수는 이번 조사에서 못 찾음),,RES-092,글로벌,U,정성,검색·기사에 계약 조건 서술 없음. 레이블 이름만 일부 그룹에서 확인,https://en.wikipedia.org/wiki/Seventeen_discography
 관측값,R092-102,K팝 일반,overseas_fan_share: NA (모름: 신인 그룹 해외 팬 비중 보도를 확인하지 못함) %,,RES-092,글로벌,U,정성,검색 결과에 SM·하이브·JYP 해외 비중 제목만 있고 본문에서 숫자를 못 찾음,https://heraldk.com/?p=2514772
 관측값,R092-103,K팝 일반,overseas_vs_comeback_overlap: NA (모름: 해외 일정과 국내 컴백이 겹친 방식은 이번에 확인 못 함),,RES-092,글로벌,U,정성,위키 본문에 컴백 주간 해외 일정 정보 없음. 다음 조사: 음악방송 출연 기록과 투어 날짜 대조,https://www.musicbusinessworldwide.com/k-pop-in-crisis-around-93m-albums-were-sold-in-south-korea-in-2024-23m-fewer-than-in-2023
+관측값,R093-001,TWICE,first_fanmeeting: 2017-10-14 경희대 평화의전당,,RES-093,KR,C,정성,부산일보 제목이 「첫 팬미팅」임을 확인. 날짜·장소는 팬 위키(breezewiki.discard.no/kpop/wiki/ONCE_Begins) 서술이라 C. 원문 대조 전,https://mobile.busan.com/view/busan/view.php?code=20170920000103
+관측값,R093-002,TWICE,months_debut_to_first_fanmeeting: 23.8 개월,,RES-093,KR,C,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://mobile.busan.com/view/busan/view.php?code=20170920000103
+관측값,R093-003,TWICE,"first_concert: 2017-02-17 SK올림픽핸드볼경기장(3회, 약 15,000)",,RES-093,KR,B,정성,"위키 표의 관객 수. 3회 합계로 보임. 공식 확인 안 함. 위키 관객 15,000",https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
+관측값,R093-004,TWICE,months_debut_to_first_concert: 16.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
+관측값,R093-005,SEVENTEEN,"first_fanmeeting: 2017-02-10 잠실실내체육관(3회, 20,000)",,RES-093,KR,B,정성,위키 표. 관객 수는 3회 합계로 보임,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-006,SEVENTEEN,months_debut_to_first_fanmeeting: 20.6 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-007,SEVENTEEN,"first_concert: 2015-12-24 용산아트홀(3일, 3,200)",,RES-093,KR,B,정성,"위키 표. 앙코르 2016-02-13 SK올림픽핸드볼경기장 7,000. 위키 관객 3,200",https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-008,SEVENTEEN,months_debut_to_first_concert: 7.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-009,SEVENTEEN,"first_tour_start: 2016-07-30 Shining Diamonds Tour 17회 47,000명(서울 잠실 14,000)",,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-010,SEVENTEEN,months_debut_to_first_tour: 14.2 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-011,Stray Kids,first_fanmeeting: 2021-02-20 V LIVE(Beyond Live) 온라인,,RES-093,KR,B,정성,첫 대면 팬미팅은 2022-02-12~13 올림픽홀(2nd). 이 줄은 온라인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-012,Stray Kids,months_debut_to_first_fanmeeting: 34.9 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-013,Stray Kids,first_concert: 2019-11-23 올림픽홀,,RES-093,KR,B,정성,관객 수 위키 표에 없음(—). 장소는 ETNews 리뷰로 교차 확인 https://www.etnews.com/20191124000057,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-014,Stray Kids,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-015,TXT,first_fanmeeting: 2020-03-07 블루스퀘어 아이마켓홀(2회),,RES-093,KR,B,정성,위키 표. 팬라이브 이름,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-016,TXT,months_debut_to_first_fanmeeting: 12.1 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-017,TXT,"first_concert: 2022-07-02 잠실실내체육관(2회, 10,267)",,RES-093,KR,B,정성,"위키 표. 첫 월드투어 Act: Lovesick 시작. 위키 관객 10,267",https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-018,TXT,months_debut_to_first_concert: 39.9 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-019,ENHYPEN,first_fanmeeting: 2021-02-06 블루스퀘어 마스터카드홀+온라인,,RES-093,KR,B,정성,첫 팬미팅 EN-Connect. 온라인 병행,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-020,ENHYPEN,months_debut_to_first_fanmeeting: 2.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-021,ENHYPEN,"first_concert: 2022-09-17 SK올림픽핸드볼경기장(2회, 8,000)",,RES-093,KR,B,정성,"위키 표. Manifesto World Tour 첫 서울. 위키 관객 8,000",https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-022,ENHYPEN,months_debut_to_first_concert: 21.6 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-023,aespa,first_fanmeeting: 2022-07-30 SK올림픽핸드볼경기장,,RES-093,KR,B,정성,첫 팬미팅 My Synk. Aespa,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-024,aespa,months_debut_to_first_fanmeeting: 20.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-025,aespa,"first_tour_start: 2023-02-25 Synk: Hyper Line(31회, 20회 기준 관객 256,000)",,RES-093,KR,B,정성,첫 서울 장소는 읽은 범위에서 못 찾음(NA). 관객은 20/31회분,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-026,aespa,months_debut_to_first_tour: 27.3 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-027,ITZY,first_fanmeeting: 2022-04-09 예스24 라이브홀(대면+온라인),,RES-093,KR,D,정성,웹 검색 요약만 봄. 원문 안 읽음. 단독 결론 금지,https://www.tenasia.co.kr/article/2022041166614
+관측값,R093-028,ITZY,months_debut_to_first_fanmeeting: 37.8 개월,,RES-093,KR,D,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://www.tenasia.co.kr/article/2022041166614
+관측값,R093-029,ITZY,"first_concert: 2022-08-06 SK올림픽핸드볼경기장(2회, 10,000)",,RES-093,KR,B,정성,"위키 표. Checkmate World Tour. 그 전 2019-11-02 쇼케이스 투어(자카르타 등 해외 컨벤션홀)가 먼저였음. 위키 관객 10,000",https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-030,ITZY,months_debut_to_first_concert: 41.8 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-031,ITZY,first_tour_start: 2019-11-02 쇼케이스 투어 「Itzy? Itzy!」 자카르타 JCC 플레너리홀 시작(해외 컨벤션홀·극장),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-032,ITZY,months_debut_to_first_tour: 8.6 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-033,ATEEZ,first_fanmeeting: 2024-07-06 잠실실내체육관(2회),,RES-093,KR,B,정성,"첫 서울 팬미팅. 목록 앞부분 읽음, 더 이른 서울 팬미팅은 없음으로 보이나 확정 아님",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-034,ATEEZ,months_debut_to_first_fanmeeting: 68.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-035,ATEEZ,"first_concert: 2020-02-08 서울 올림픽홀(2회, 5,000)",,RES-093,KR,B,정성,"첫 서울 콘서트(The Fellowship: Map The Treasure 첫 장). 그 전 The Expedition Tour 2019-03-15은 해외 소극장(로스앤젤레스 Globe Theater 등)만. 위키 관객 5,000",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-036,ATEEZ,months_debut_to_first_concert: 15.5 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-037,ATEEZ,first_tour_start: 2019-03-15 The Expedition Tour 해외 소극장 투어(로스앤젤레스 Globe Theater 등 18개 도시),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-038,ATEEZ,months_debut_to_first_tour: 4.7 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-039,TREASURE,first_fanmeeting: 2021-10-02 올림픽홀,,RES-093,KR,B,정성,웹 가져오기 요약으로 읽음. 원문 대조 전,https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R093-040,TREASURE,months_debut_to_first_fanmeeting: 13.8 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R093-041,TREASURE,first_concert: 2022-04-09 올림픽홀(2회),,RES-093,KR,B,정성,위키 표. 관객 수 없음,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-042,TREASURE,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-043,TREASURE,first_tour_start: 2022-11-12 Hello Tour 28회,,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-044,TREASURE,months_debut_to_first_tour: 27.2 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-045,ZEROBASEONE,first_fanmeeting: 2023-08-15 고척스카이돔(1회),,RES-093,KR,B,정성,위키 표 「Fan concerts」. 오디션 출신이라 데뷔 때 팬덤이 이미 큼,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-046,ZEROBASEONE,months_debut_to_first_fanmeeting: 1.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-047,ZEROBASEONE,first_tour_start: 2024-09-20 Timeless World(14회),,RES-093,KR,B,정성,서울 시작 장소는 못 찾음. 위키 각주는 조선비즈 「9월 서울서 첫 투어」,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-048,ZEROBASEONE,months_debut_to_first_tour: 14.4 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-049,KSPO DOME(올림픽체조경기장),capacity_stated: 14594 명,,RES-093,KR,A,수치,한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
+관측값,R093-050,KSPO DOME(올림픽체조경기장),capacity_spec: 15000 석,,RES-093,KR,A,수치,"같은 페이지에 14,594명과 15,000석이 함께 적힘. 한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
+관측값,R093-051,티켓링크 라이브 아레나(구 SK올림픽핸드볼경기장),capacity_spec: 5003 석,,RES-093,KR,A,수치,구 이름과 같은 시설인지는 위키·보도(ITZY 등)의 「SK올림픽핸드볼경기장」과 이름 이어짐을 해석한 것. 페이지 본문에 구 이름은 확인 안 함,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030900
+관측값,R093-052,올림픽홀,capacity_spec: 2432 석,,RES-093,KR,A,수치,"같은 페이지 소개문엔 고정 2,452석 + 스탠딩 700석이라고도 적힘(두 문구 차이 약 20석)",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031000
+관측값,R093-053,블루스퀘어 우리WON뱅킹홀,capacity_seated: 1379 석,,RES-093,KR,A,수치,TEMPEST 공지의 「Blue Square SOL Travel Hall」과 같은 홀로 보이나 이름 바뀜을 확인 안 함. 홀 이름은 시기마다 다름(마스터카드홀 → SOL트래블홀 → 우리WON뱅킹홀),https://www.bluesquare.kr/pages/intro/fac.php
+관측값,R093-054,블루스퀘어 우리은행홀,capacity_seated: 1766 석,,RES-093,KR,A,수치,아이돌 콘서트보다 뮤지컬용,https://www.bluesquare.kr/pages/intro/fac.php
+관측값,R093-055,우리금융아트홀,capacity_seated: 1184 석,,RES-093,KR,A,수치,뮤지컬 전문 공연장,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031100
+관측값,R093-056,인스파이어 아레나,capacity_stated: 15000 명,,RES-093,KR,A,수치,"운영사 페이지 아님(인천시 소개). 무대 배치에 따라 12,000~15,000이라는 2차 서술도 있음(미확인)",https://www.incheon.go.kr/culture/CU020901/view?fcltySn=68
+관측값,R093-057,고척스카이돔,capacity_baseball: 16744 석,,RES-093,KR,B,수치,야구 좌석 기준. 콘서트 때 그라운드 스탠딩을 더하면 달라짐. 서울시설공단 공식 값은 못 찾음(NA),https://en.wikipedia.org/wiki/Gocheok_Sky_Dome
+관측값,R093-058,잠실실내체육관,capacity_basketball: 11069 석,,RES-093,KR,B,수치,"농구 기준. 콘서트는 약 6,000~8,000석(헤이팝 서술, 미확인). 공식 값 못 찾음",https://en.wikipedia.org/wiki/Jamsil_Arena
+관측값,R093-059,잠실실내체육관,"concert_capacity_range: 약 6,000~8,000 석",,RES-093,KR,D,정성,검색 요약만 봄. 원문 안 읽음. 단독 결론 금지. 본 조사에서 확인 못 한 공식 수용 수치,https://heypop.kr/n/92182
+관측값,R093-060,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_standard: 154000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/aespa/notice/27716?hl=ko
+관측값,R093-061,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_premium: 198000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/aespa/notice/27716?hl=ko
+관측값,R093-062,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_general: 165000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/treasure/notice/29355?hl=ko
+관측값,R093-063,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_vip_soundcheck: 198000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/treasure/notice/29355?hl=ko
+관측값,R093-064,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_1st: 132000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
+관측값,R093-065,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_2nd: 121000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
+관측값,R093-066,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_general: 143000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
+관측값,R093-067,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_R: 154000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/p1harmony/notice/27834
+관측값,R093-068,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_S: 132000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/p1harmony/notice/27834
+관측값,R093-069,JYP엔터테인먼트,q2_2025_concert_revenue: 620 억 원,,RES-093,KR,A,수치,회사 실적 노트(공시 전 IR 자료). 스트레이 키즈 월드투어 반영. 직접 읽음. 사업보고서 수치와는 별도,https://www.jype.com/board/ir-data/o486guua
+관측값,R093-070,JYP엔터테인먼트,q2_2025_total_revenue: 2158 억 원,,RES-093,KR,A,수치,회사 실적 노트. 영업이익 529억 원(+466.3%),https://www.jype.com/board/ir-data/o486guua
+관측값,R093-071,JYP엔터테인먼트,q2_2025_concert_share: 28.7 %,,RES-093,KR,B,수치,분기 하나라 연간 비중 아님. 공연이 큰 분기에 치우침(전년 같은 분기는 큰 활동이 없어 낮은 기저),https://www.jype.com/board/ir-data/o486guua
+관측값,R093-072,하이브,2025_concert_segment_revenue: 7639 억 원,,RES-093,KR,B,수치,웹 가져오기 도구 요약으로 읽음. 뉴시스 기사. 사업보고서(DART) 원문 대조 전,https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-073,하이브,2025_consolidated_revenue: 26499 억 원,,RES-093,KR,B,수치,같은 기사. 영업이익이 줄어 매출이 곧 이익은 아님,https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-074,하이브,2025_concert_share: 28.8 %,,RES-093,KR,B,수치,기사에 비중 없음. 직접 계산. 공연 부문 정의(MD·광팬 제외 여부) 확인 못 함,https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-075,JYP·하이브·SM·YG,concert_cost_structure: ,,RES-093,KR,U,정성,DART 사업보고서 원문을 직접 읽지 못함(검색·접수번호 확인 못 함). 공연 비용(대관·무대·인건·해외 프로모터 몫) 구조는 모름,https://dart.fss.or.kr/
+관측값,R093-076,JYP엔터테인먼트,2023_operating_profit: 1694 억 원,,RES-093,KR,D,수치,제목만 봄. 단독 결론 금지,https://www.asiae.co.kr/en/article/2024030717174243494
 관측값,R094-001,연습생 실태(2010 조사),trainees_per_agency: 약 100 명,,RES-094,KR,A,수치,2010년 조사를 2011년 토론회에서 발표한 값. 15년 전 자료. 대형사 위주일 수 있음. 페이지 본문을 요약 도구로 읽음,https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
 관측값,R094-002,연습생 실태(2010 조사),trainee_period_avg: 14.57 개월,,RES-094,KR,A,수치,같은 보도자료. 준비 기간 평균은 16.30개월. 현재와 다를 수 있음,https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
 관측값,R094-003,연습생 실태(2010 조사),trainee_contract_length_avg: 4.22 년,,RES-094,KR,A,수치,계약을 안 맺는 경우도 일부 있다고 적힘. 데뷔 후 계약은 대부분 7년(표준계약서),https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
