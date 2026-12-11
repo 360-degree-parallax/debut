@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && vitest run && node tools/check-config.mjs",
-    "sync-data": "node tools/sync-data.mjs"
+    "sync-data": "node tools/sync-data.mjs",
+    "build-play": "tsc --noEmit && vite build --outDir ../play --emptyOutDir"
   },
   "dependencies": {
     "preact": "^11.3.0"

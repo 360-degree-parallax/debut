@@ -12,6 +12,8 @@ npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data �
 ```
 
 ## 웹페이지
+플레이 주소(GitHub Pages): https://360-degree-parallax.github.io/debut/play/ — main에 합쳐져야 뜸. 게임을 고치면 `npm run build-play`로 저장소 맨 위 `play/`를 다시 만들어 같이 커밋.
+
 https://claude.ai/artifact/XeQ9t2U7A7ZgBMjpUvZ8G7 (Claude 아티팩트, 처음엔 소유자만 봄; slug `f82af2a9-2d89-46bd-b7fd-bc83ca207358`). 주소 끝에 `#dev`를 붙이면 개발자 도구. 다시 올릴 때는 `npm run build` 뒤 `dist/` 파일을 같은 slug로 게시.
 
 ## 지금 되는 것 (v0.2, 2026-12-11)
