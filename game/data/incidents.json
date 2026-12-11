@@ -1,6 +1,7 @@
 {
-  "_about": "사건 · 연락(선택지) 22종. 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터). 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
+  "_about": "사건 · 연락(선택지) 39종(대표 지시 9 포함). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
   "status": "가안",
+  "familyGap": { "대표 지시": 9, "_source": "manager-company §15-1 대표 지시 월 1~2번 — 같은 묶음 사건은 마지막으로 열린 날부터 이 날수 동안 다시 안 열림(가안)" },
   "incidents": [
     {
       "id": "sick", "side": "멤버", "channel": "dm", "title": "아프다는 톡", "blocking": true, "deadline": 60, "cooldown": 6,
@@ -125,8 +126,8 @@
       ]
     },
     {
-      "id": "ceo_order", "side": "회사", "channel": "mail", "title": "대표 메일: 급한 촬영", "blocking": false, "deadline": 180, "cooldown": 8,
-      "t": { "day": 4, "p": 0.03 },
+      "id": "ceo_order", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 급한 촬영", "blocking": false, "deadline": 180, "cooldown": 8,
+      "t": { "day": 4, "p": 0.02, "ceo": { "실리": 1.5, "인정": 0.5, "명분": 1 } },
       "text": "대표: 거래처에서 내일 오전 광고 촬영을 넣어 달라고 합니다. {그룹} 전원, 연습 빼고 갑시다.",
       "default": { "fixed": "accept" },
       "options": [
@@ -245,6 +246,216 @@
         { "id": "other", "label": "준비된 다른 멤버를 추천한다", "need": { "network": 1 }, "effects": { "co.balance": 300000, "group.popularity": 2.5, "all.grow@variety": 0.3, "co.trust": 1 }, "reply": null },
         { "id": "miss", "label": "일정이 안 된다고 거절한다", "effects": { "m.motivation": -3, "co.trust": -0.5 }, "reply": null }
       ]
+    },
+    {
+      "id": "ceo_extra_gig", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 행사 추가", "blocking": false, "deadline": 240, "cooldown": 10,
+      "t": {"period": "post", "p": 0.003, "ceo": {"실리": 1.8, "인정": 0.4, "명분": 1}},
+      "text": "대표: 이번 주말에 지방 행사 두 개 더 잡았어요. {그룹} 쉬는 날 하루 빼면 되죠?",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 넣는다", "effects": {"co.balance": 600000, "co.trust": 2, "all.stamina": -10, "all.mental": -3, "me.conscience": -1, "cmem:일정_강행:2:u": 1}, "reply": null},
+        {"id": "adjust", "label": "하나만 받자고 조율한다", "need": {"coord": 1}, "check": {"skill": "negotiate", "apt": "talk", "mod": 5}, "success": {"co.balance": 300000, "co.trust": 1, "all.stamina": -4}, "fail": {"co.balance": 300000, "co.trust": -1, "all.stamina": -6}, "reply": null},
+        {"id": "refuse", "label": "쉬는 날은 못 뺀다고 거절한다", "effects": {"co.trust": -4, "all.rapport": 1, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "받아 두고 몰래 쉬는 순서를 짠다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.balance": 600000, "co.trust": 1, "all.stamina": -4, "me.energy": -6}, "fail": {"co.balance": 600000, "co.trust": -3, "all.stamina": -8, "me.energy": -6}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안"
+    },
+    {
+      "id": "ceo_push_one", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 한 명 밀어주기", "blocking": false, "deadline": 300, "cooldown": 14,
+      "t": {"period": "post", "p": 0.003, "ceo": {"실리": 1.2, "인정": 0.4, "명분": 1.8}},
+      "text": "대표: 다음 활동은 {이름} 위주로 갑시다. 직캠도 화보도 {이름:으로/로} 몰아요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 몰아준다", "effects": {"group.popularity": 1.5, "co.trust": 2, "m.motivation": 3, "others.motivation": -4, "opair.battle": 2, "opair.crack": 1.5, "me.conscience": -1}, "reply": null},
+        {"id": "adjust", "label": "화보만 몰고 파트는 나누자고 한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 0}, "success": {"group.popularity": 1, "co.trust": 1, "opair.crack": 0.5}, "fail": {"co.trust": -1, "opair.battle": 1.5}, "reply": null},
+        {"id": "refuse", "label": "팀 균형이 먼저라고 거절한다", "effects": {"co.trust": -3, "others.rapport": 1, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "알겠다고 하고 몰래 고르게 나눈다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"all.motivation": 2, "group.popularity": 0.5}, "fail": {"co.trust": -4, "m.motivation": -3, "cmem:활동_제한:1": 1}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안"
+    },
+    {
+      "id": "ceo_private", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 폰 검사", "blocking": false, "deadline": 300, "cooldown": 20,
+      "t": {"day": 5, "p": 0.003, "ceo": {"실리": 0.8, "인정": 0.6, "명분": 1.8}},
+      "text": "대표: 요즘 애들 폰 한 번씩 보세요. {이름} 개인 계정이 따로 있다는 말이 돌던데.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "폰을 확인한다", "effects": {"co.trust": 2, "m.guard": 6, "m.rapport": -3, "m.mental": -4, "me.conscience": -2, "mem:사생활_침해:3:u": 1}, "reply": "…네. 여기요."},
+        {"id": "adjust", "label": "직접 물어보고 정리해서 보고한다", "check": {"skill": "mind", "apt": "feel", "mod": 0}, "success": {"co.trust": 1, "m.guard": -1, "m.rapport": 1, "mem:비밀_보호:2": 1}, "fail": {"co.trust": -1, "m.guard": 3}, "reply": "물어봐 주셔서 다행이에요"},
+        {"id": "refuse", "label": "사생활은 안 건드리겠다고 한다", "effects": {"co.trust": -4, "me.conscience": 2}, "reply": null},
+        {"id": "secret", "label": "확인했다고만 보고한다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "m.rapport": 1, "mem:비밀_보호:2": 1}, "fail": {"co.trust": -5, "m.guard": 3}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안"
+    },
+    {
+      "id": "ceo_sponsor", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 협찬", "blocking": false, "deadline": 300, "cooldown": 14,
+      "t": {"period": "post", "p": 0.003, "ceo": {"실리": 1.8, "인정": 0.5, "명분": 0.8}},
+      "text": "대표: 다이어트 보조제 협찬 들어왔어요. {그룹} 단체 사진이랑 먹어 본 후기 올려 주세요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 받는다", "effects": {"co.balance": 800000, "co.trust": 2, "group.opinion": -2, "all.loyal": -0.5, "me.conscience": -1, "cmem:광고_강요:2": 1}, "reply": null},
+        {"id": "adjust", "label": "후기는 빼고 사진만 하자고 한다", "need": {"negotiate": 1}, "check": {"skill": "negotiate", "apt": "talk", "mod": 0}, "success": {"co.balance": 500000, "co.trust": 1}, "fail": {"co.balance": 300000, "co.trust": -1, "group.opinion": -1}, "reply": null},
+        {"id": "refuse", "label": "멤버 건강 문제로 거절한다", "effects": {"co.trust": -4, "group.opinion": 0.5, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "받되 먹지는 말라고 따로 말한다", "effects": {"co.balance": 800000, "co.trust": 2, "group.opinion": -2, "all.rapport": 1, "me.conscience": -0.5}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안"
+    },
+    {
+      "id": "ceo_settle_delay", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 정산서 미루기", "blocking": false, "deadline": 300, "cooldown": 21,
+      "t": {"period": "post", "p": 0.003, "ceo": {"실리": 1.6, "인정": 0.5, "명분": 1}},
+      "text": "대표: 이번 달 정산서는 다음 달에 같이 보여 줍시다. 애들이 물으면 적당히 말해 두고요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 미룬다", "effects": {"co.trust": 2, "all.guard": 2, "all.loyal": -1, "me.conscience": -1, "cmem:정산_지연:2:u": 1}, "reply": null},
+        {"id": "adjust", "label": "날짜를 정해 두고 미루자고 한다", "need": {"negotiate": 1}, "check": {"skill": "office", "apt": "head", "mod": 0}, "success": {"co.trust": 1, "all.guard": 0.5}, "fail": {"co.trust": -1, "all.guard": 1.5}, "reply": null},
+        {"id": "refuse", "label": "약속한 날 보여 주겠다고 한다", "effects": {"co.trust": -3, "all.loyal": 1, "all.rapport": 0.5, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "멤버들에게 사정을 먼저 말해 둔다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "all.guard": -1, "all.rapport": 1}, "fail": {"co.trust": -4, "all.guard": 1}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · 정산 공개(§15-2)"
+    },
+    {
+      "id": "ceo_rest_order", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 쉬게 하라", "blocking": false, "deadline": 300, "cooldown": 14,
+      "t": {"soft": 55, "p": 0.004, "ceo": {"실리": 0.3, "인정": 2, "명분": 0.6}},
+      "text": "대표: 애들 얼굴이 안 좋던데요. 이번 주에 하루는 다 같이 쉬게 하세요. 일정은 알아서 맞추고요.",
+      "default": {"fixed": "adjust"},
+      "options": [
+        {"id": "follow", "label": "하루를 통째로 비운다", "effects": {"all.stamina": 12, "all.mental": 4, "co.balance": -300000, "co.trust": 2, "group.popularity": -0.5, "cmem:휴식_보장:1": 1}, "reply": null},
+        {"id": "adjust", "label": "반나절씩 나눠 쉬게 한다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"all.stamina": 8, "all.mental": 2, "co.trust": 1}, "fail": {"all.stamina": 4, "me.energy": -5}, "reply": null},
+        {"id": "refuse", "label": "지금은 쉴 때가 아니라고 한다", "effects": {"co.trust": -3, "all.stamina": -3, "all.motivation": -2}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · 인정 = 쉬게 하라는데 일정이 꽉 참"
+    },
+    {
+      "id": "ceo_award_push", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 무대는 무조건", "blocking": true, "deadline": 120, "cooldown": 21,
+      "t": {"period": "post", "soft": 40, "p": 0.004, "ceo": {"실리": 1, "인정": 0.3, "명분": 2}},
+      "text": "대표: 시상식 무대는 무조건 갑니다. {이름} 아픈 건 무대 끝나고 봅시다.",
+      "default": {"by": "grit", "high": "follow", "low": "refuse"},
+      "options": [
+        {"id": "follow", "label": "그대로 세운다", "effects": {"group.popularity": 2, "co.trust": 2, "m.stamina": -12, "m.mental": -4, "m.guard": 3, "me.conscience": -2, "mem:회사편_들음:2:u": 1}, "reply": "…할 수 있어요"},
+        {"id": "adjust", "label": "동선을 줄여 무대만 하게 한다", "need": {"route": 1}, "check": {"skill": "route", "apt": "feel", "mod": 0}, "success": {"group.popularity": 1.5, "co.trust": 1, "m.stamina": -5, "mem:위기_보호:1": 1}, "fail": {"m.stamina": -9}, "reply": null},
+        {"id": "refuse", "label": "병원이 먼저라고 한다", "effects": {"co.trust": -4, "m.stamina": 10, "m.rapport": 2, "me.conscience": 1, "mem:위기_보호:2": 1}, "reply": "고마워요, 매니저님"}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · 명분 = 시상식 일정 강행"
+    },
+    {
+      "id": "ceo_trainee_warn", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 정리 경고", "blocking": false, "deadline": 300, "cooldown": 20,
+      "t": {"period": "pre", "day": 10, "p": 0.006, "ceo": {"실리": 1.8, "인정": 0.4, "명분": 1}},
+      "text": "대표: {이름} 실력이 이대로면 다음 달엔 정리합시다. 본인한테 미리 말해 두세요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 전한다", "effects": {"co.trust": 2, "m.motivation": 3, "m.mental": -8, "m.guard": 4, "mem:회사편_들음:2:u": 1}, "reply": "…알겠어요. 더 할게요"},
+        {"id": "adjust", "label": "한 번 더 기회를 달라고 한다", "check": {"skill": "office", "apt": "talk", "mod": 0}, "success": {"m.motivation": 2, "mem:위기_보호:2": 1}, "fail": {"co.trust": -2}, "reply": null},
+        {"id": "refuse", "label": "지금 말하면 무너진다고 거절한다", "effects": {"co.trust": -3, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "말 대신 개인 연습을 늘려 준다", "effects": {"m.grow": 1, "m.stamina": -6, "me.energy": -5}, "reply": null}
+      ],
+      "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · DEC-077 데뷔 평가"
+    },
+    {
+      "id": "alone_practice", "side": "멤버", "channel": "system", "title": "불 꺼진 연습실", "blocking": false, "deadline": 180, "cooldown": 7, "selfTrain": true,
+      "t": {"soft": 55, "p": 0.02},
+      "text": "밤 열한 시. 연습실 불이 아직 켜져 있다. {이름:이/가} 혼자 거울 앞에 서 있다.",
+      "default": {"fixed": "pass"},
+      "options": [
+        {"id": "stay", "label": "같이 남아 봐 준다", "check": {"skill": "coach", "apt": "feel", "mod": 5}, "success": {"m.grow": 1, "m.chemi": 2, "me.energy": -6, "mem:고민_공감:1": 1}, "fail": {"m.grow": 0.5, "me.energy": -6}, "reply": null},
+        {"id": "home", "label": "이제 들어가 자라고 한다", "effects": {"m.stamina": 6, "m.motivation": -2, "m.rapport": 0.5}, "reply": "네, 조금만 더 하고요"},
+        {"id": "pass", "label": "모른 척 지나간다", "effects": {"m.grow": 0.5, "m.stamina": -6}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안 · 노력캐(자발 연습) 기록"
+    },
+    {
+      "id": "eval_eve", "side": "멤버", "channel": "dm", "title": "평가 전날 밤", "blocking": false, "deadline": 240, "cooldown": 20,
+      "t": {"period": "pre", "soft": 24, "p": 0.06},
+      "text": "매니저님, 저 이번 평가에서 떨어지면 어떡해요",
+      "default": {"fixed": "cheer"},
+      "options": [
+        {"id": "cheer", "label": "잘하고 있다고 말해 준다", "effects": {"m.mental": 4, "m.motivation": 2}, "reply": "…네. 믿어 볼게요"},
+        {"id": "check", "label": "마지막으로 같이 점검한다", "check": {"skill": "coach", "apt": "head", "mod": 0}, "success": {"m.grow": 0.5, "m.mental": 3, "mem:고민_공감:2": 1}, "fail": {"m.mental": -2, "me.energy": -4}, "reply": "지금 연습실로 갈게요"},
+        {"id": "honest", "label": "부족한 점을 솔직하게 말한다", "effects": {"m.motivation": 3, "m.mental": -4, "m.guard": 1}, "reply": "알아요. 저도"}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안 · DEC-077 월말 평가"
+    },
+    {
+      "id": "parent_call", "side": "멤버", "channel": "system", "title": "부모님 전화", "blocking": false, "deadline": 240, "cooldown": 25,
+      "t": {"period": "pre", "day": 6, "p": 0.012},
+      "text": "{이름} 어머니께 전화가 왔다. 데뷔는 정말 되는 거냐고, 밥은 잘 먹느냐고 묻는다.",
+      "default": {"fixed": "policy"},
+      "options": [
+        {"id": "honest", "label": "있는 그대로 말씀드린다", "check": {"skill": "mind", "apt": "talk", "mod": 0}, "success": {"m.loyal": 2, "m.mental": 2, "mem:약속_이행:1": 1}, "fail": {"m.mental": -2}, "reply": null},
+        {"id": "promise", "label": "꼭 된다고 말씀드린다", "effects": {"m.mental": 3, "me.conscience": -1, "mem:빈_약속:2:u": 1}, "reply": null},
+        {"id": "policy", "label": "회사 방침이라 말씀드리기 어렵다고 한다", "effects": {"m.guard": 2, "m.loyal": -0.5}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "dorm_snack", "side": "쌍", "channel": "dm", "title": "새벽 편의점", "blocking": false, "deadline": 120, "cooldown": 10, "pair": true,
+      "t": {"soft": 45, "p": 0.012},
+      "text": "새벽 두 시, 숙소 앞 편의점. {이름A:과/와} {이름B:이/가} 컵라면을 들고 얼어붙었다.",
+      "default": {"fixed": "blind"},
+      "options": [
+        {"id": "join", "label": "같이 한 그릇 먹는다", "effects": {"pair.combi": 2, "m.chemi": 1.5, "m.stamina": -2, "pmem:상호_도움:1": 1}, "reply": "매니저님도 드실래요?"},
+        {"id": "diet", "label": "식단 이야기를 꺼낸다", "effects": {"m.guard": 1.5, "pair.combi": 0.5}, "reply": "…죄송해요"},
+        {"id": "blind", "label": "못 본 척 지나간다", "effects": {"pair.combi": 1}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "skip_meal", "side": "멤버", "channel": "system", "title": "거른 점심", "blocking": false, "deadline": 180, "cooldown": 8,
+      "t": {"soft": 45, "p": 0.02},
+      "text": "{이름:이/가} 점심을 또 걸렀다. 물병만 들고 연습실 구석에 앉아 있다.",
+      "default": {"fixed": "rule"},
+      "options": [
+        {"id": "eat", "label": "같이 밥 먹으러 나간다", "effects": {"m.stamina": 6, "m.chemi": 1.5, "me.energy": -3, "mem:식사_동행:1": 1}, "reply": null},
+        {"id": "trainer", "label": "트레이너에게 식단을 다시 짜 달라고 한다", "check": {"skill": "health", "apt": "head", "mod": 0}, "success": {"m.stamina": 5, "m.mental": 1}, "fail": {"m.stamina": -2}, "reply": null},
+        {"id": "rule", "label": "회사 기준대로 하라고 둔다", "effects": {"m.stamina": -4, "m.guard": 2}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "birthday", "side": "멤버", "channel": "system", "title": "자정의 생일", "blocking": false, "deadline": 180, "cooldown": 120,
+      "t": {"day": 3, "p": 0.006},
+      "text": "곧 자정이다. 오늘이 {이름} 생일인데 다들 바빠서 아무도 모르는 것 같다.",
+      "default": {"fixed": "later"},
+      "options": [
+        {"id": "party", "label": "케이크를 사서 깜짝 파티를 연다", "effects": {"m.chemi": 2, "m.rapport": 1.5, "all.motivation": 2, "co.balance": -50000, "me.energy": -4, "mem:생일_챙김:2": 1}, "reply": null},
+        {"id": "msg", "label": "축하 톡만 보낸다", "effects": {"m.rapport": 0.5, "mem:생일_챙김:1": 1}, "reply": null},
+        {"id": "later", "label": "일정 끝나고 챙기기로 한다", "effects": {"m.mental": -1}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안 · 회사 기억 태그 생일_챙김(manager-company)"
+    },
+    {
+      "id": "hair_shop", "side": "현장", "channel": "system", "title": "새벽 숍", "blocking": false, "deadline": 60, "cooldown": 8,
+      "t": {"period": "post", "soft": 50, "p": 0.02},
+      "text": "새벽 다섯 시 헤어숍. {이름:이/가} 의자에 앉은 채 고개를 떨구고 졸고 있다. 다음 순서다.",
+      "default": {"fixed": "wake"},
+      "options": [
+        {"id": "swap", "label": "순서를 뒤로 바꿔 준다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"m.stamina": 6, "mem:휴식_보장:1": 1}, "fail": {"m.stamina": 2, "me.energy": -3}, "reply": null},
+        {"id": "blanket", "label": "담요를 덮어 주고 스태프에게 양해를 구한다", "effects": {"m.stamina": 4, "m.chemi": 1, "me.energy": -3}, "reply": null},
+        {"id": "wake", "label": "깨운다", "effects": {"m.stamina": -2, "group.popularity": 0.3}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "after_stage", "side": "현장", "channel": "system", "title": "무대가 끝난 대기실", "blocking": false, "deadline": 90, "cooldown": 6,
+      "t": {"period": "post", "p": 0.08},
+      "text": "무대가 끝났다. 대기실 구석에서 {이름:이/가} 말없이 이어폰 줄만 만지고 있다.",
+      "default": {"fixed": "next"},
+      "options": [
+        {"id": "sit", "label": "옆에 앉아 기다린다", "effects": {"m.mental": 4, "m.chemi": 2, "mem:고민_공감:1": 1}, "reply": "…조금만 이렇게 있을게요"},
+        {"id": "praise", "label": "잘했다고 크게 말해 준다", "effects": {"m.motivation": 3, "m.rapport": 1}, "reply": "진짜요?"},
+        {"id": "next", "label": "다음 일정을 알려 준다", "effects": {"m.mental": -2, "group.popularity": 0.3}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "name_search", "side": "멤버", "channel": "system", "title": "새벽의 검색창", "blocking": false, "deadline": 180, "cooldown": 10,
+      "t": {"period": "post", "soft": 45, "p": 0.02},
+      "text": "새벽 세 시. {이름:이/가} 아직 깨어 있다. 자기 이름을 검색한 화면이 슬쩍 보였다.",
+      "default": {"fixed": "leave"},
+      "options": [
+        {"id": "phone", "label": "폰은 내일 아침까지 맡기자고 한다", "check": {"skill": "mind", "apt": "feel", "mod": 0}, "success": {"m.mental": 5, "mem:위기_보호:1": 1}, "fail": {"m.guard": 3, "m.mental": -2}, "reply": null},
+        {"id": "read", "label": "좋은 댓글만 같이 골라 읽는다", "effects": {"m.mental": 3, "m.chemi": 1.5, "me.energy": -3}, "reply": null},
+        {"id": "leave", "label": "모른 척 둔다", "effects": {"m.mental": -4}, "reply": null}
+      ],
+      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
     }
   ]
 }

@@ -1,10 +1,10 @@
 // 사건 처리 파이프라인: 중복 검사 → 값 1회 반영(0~100) → 접점 기록 → 기억 생성/해결 → 재분류 → 꼬리표.
 // 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
 import type { Rules } from './config';
-import { noteGrowth, noteTraining } from './idol';
+import { noteActivity, noteGrowth, noteTraining } from './idol';
 import { noteMoney } from './ledger';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
-import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type SkillId } from './model';
+import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type Roll, type SkillId } from './model';
 import { reclassify } from './relations';
 import { evaluateTags } from './tags';
 
@@ -35,6 +35,9 @@ export interface GameEvent {
   resolve?: { owner?: string; tags: string[]; targets?: string[] }[];
   rivalry?: { from: string; to: string }[];
   log?: string;
+  /** 업무 판정 · 맡은 멤버(있으면). 아이돌 성장 유형의 활동 기록에 씀 */
+  roll?: Roll;
+  actors?: string[];
 }
 
 export interface ApplyResult { applied: boolean; changed: number }
@@ -94,6 +97,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
   }
   // 아이돌 유형: 연습 업무(area '실력')를 한 날. 대상 = 이 사건에서 값이 바뀐 멤버
   noteTraining(st, ev.kind, ev.deltas.flatMap((d) => ('member' in d ? [d.member] : [])), ev.day, R);
+  if (ev.roll && ev.actors?.length) noteActivity(st, ev.kind, ev.actors, ev.roll, ev.day, R);
   for (const c of ev.contacts) {
     if (c.kind === 'mgr') {
       const rel = st.rel.mgr[c.member];

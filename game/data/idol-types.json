@@ -1,5 +1,5 @@
 {
-  "_about": "아이돌 유형(DEC-074). 경쟁력 유형 23종 + 성장 유형 16종. 조건 op: each = 축마다 min 이상, avg = 축 평균 min 이상. 모든 조건 AND. priority 높을수록 먼저. 숫자는 플레이어 화면에 내보내지 않음. enabled:false = 기록 미구현 → 비표시.",
+  "_about": "아이돌 유형(DEC-074). 경쟁력 유형 23종 + 성장 유형 16종. 조건 op: each = 축마다 min 이상, avg = 축 평균 min 이상. 모든 조건 AND. priority 높을수록 먼저. 숫자는 플레이어 화면에 내보내지 않음. enabled:false = 기록 미구현 → 비표시. 성장 유형 kind = 계산 방식(idol.ts), badge:false = 수첩 관찰 문구(line)만. actAreas = 실제 활동으로 세는 업무 영역(멤버를 정해 맡긴 판정만).",
   "status": "가안",
   "source": "07-ideation/con-05-idol-types-proposal.md §2 · §3 · §4 (DEC-074)",
   "axes": [
@@ -281,8 +281,17 @@
       "id": "GROW-03",
       "name": "노력캐",
       "family": "성장",
-      "enabled": false,
-      "note": "자발 수행 기록 미구현"
+      "enabled": true,
+      "kind": "effort",
+      "badge": true,
+      "event": false,
+      "order": 2.6,
+      "params": {
+        "minTrainDays": 12,
+        "minSelfDays": 4
+      },
+      "rule": "최근 28일 연습한 날>=12, 스스로 남아 연습한 날(사건 '불 꺼진 연습실')>=4. 숨은 근성은 읽지 않음",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안"
     },
     {
       "id": "GROW-04",
@@ -302,29 +311,71 @@
       "id": "GROW-06",
       "name": "실전파",
       "family": "성장",
-      "enabled": false,
-      "note": "기대 판정 대비 결과 기록 미구현"
+      "enabled": true,
+      "kind": "clutch",
+      "badge": true,
+      "event": false,
+      "order": 2.3,
+      "params": {
+        "minActs": 4,
+        "minDiff": 0.5
+      },
+      "rule": "최근 28일 실제 활동(현장 · 대외 · 여론 업무, 멤버 지정)>=4건, 등급 점수(대성공 3 · 성공 2 · 실패 1 · 대실패 0) − 기대 점수 평균>=0.5",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안 · 기획 '+1 등급'을 등급 점수 평균 차이 0.5로 옮김(4단 척도에서 +1 평균은 거의 대성공만이라 너무 드묾)"
     },
     {
       "id": "GROW-07",
       "name": "미완성에이스",
       "family": "성장",
-      "enabled": false,
-      "note": "기대 대비 결과 기록 미구현. 부정 힌트 → 배지 아님"
+      "enabled": true,
+      "kind": "unfinished",
+      "badge": false,
+      "event": false,
+      "order": 10,
+      "params": {
+        "minCore": 70,
+        "minActs": 4,
+        "maxDiff": -0.5
+      },
+      "rule": "본업 평균>=70, 최근 28일 실제 활동>=4건, 등급 점수 − 기대 점수 평균<=-0.5",
+      "line": "연습실에선 누구보다 잘하는데, 밖에 나가면 그만큼이 안 나온다. 현장 감을 익힐 때다.",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안 · 부정 힌트라 수첩 문구만"
     },
     {
       "id": "GROW-08",
       "name": "저평가주",
       "family": "성장",
-      "enabled": false,
-      "note": "개인 노출 기록 미구현. 부정 힌트 → 배지 아님"
+      "enabled": true,
+      "kind": "overlooked",
+      "badge": false,
+      "event": false,
+      "order": 11,
+      "params": {
+        "minAvg": 70,
+        "minGroup": 3,
+        "minMedian": 2,
+        "ratio": 0.5
+      },
+      "rule": "7축 평균>=70, 최근 28일 개인 활동 수가 그룹 가운데값의 절반 이하(멤버 3명 이상 · 가운데값>=2건일 때만)",
+      "line": "실력은 충분한데 밖에 내보낸 일이 적다. 이 멤버를 아는 사람이 아직 많지 않다.",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안 · 부정 힌트라 수첩 문구만"
     },
     {
       "id": "GROW-09",
       "name": "독기캐",
       "family": "성장",
-      "enabled": false,
-      "note": "실패 기록 집계 미구현"
+      "enabled": true,
+      "kind": "grit",
+      "badge": true,
+      "event": false,
+      "order": 3.5,
+      "params": {
+        "minFails": 2,
+        "minTrainAfter": 6,
+        "minGain": 3
+      },
+      "rule": "최근 28일 실제 활동 실패(실패 · 대실패)>=2건, 첫 실패 뒤 연습한 날>=6, 한 축 성장>=3",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안"
     },
     {
       "id": "GROW-10",
@@ -372,14 +423,24 @@
         "maxGain": 1
       },
       "rule": "최근 28일 연습한 날>=12, 모든 축 성장<1(연습 축 기록이 없어 7축 전체로 봄)",
-      "note": "수첩 관찰 문구만. 배지 아님"
+      "note": "수첩 관찰 문구만. 배지 아님",
+      "line": "연습은 빠짐없이 나오는데 요즘 실력이 제자리걸음이다. 방식을 바꿔 볼 때일지도."
     },
     {
       "id": "GROW-13",
       "name": "재발견",
       "family": "성장",
-      "enabled": false,
-      "note": "높은 성과 기록 미구현"
+      "enabled": true,
+      "kind": "rediscover",
+      "badge": true,
+      "event": true,
+      "order": 1.5,
+      "params": {
+        "minPrevActs": 4,
+        "minGreat": 3
+      },
+      "rule": "직전 28일 실제 활동>=4건에 대성공 0, 최근 28일 대성공>=3건. 사건성: 바로 표시, 다음 월말 미달이면 해제",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 — 수치 가안"
     },
     {
       "id": "GROW-14",
@@ -402,5 +463,10 @@
       "enabled": false,
       "note": "명칭 미정(후보). 개인 반응 기록 미구현"
     }
+  ],
+  "actAreas": [
+    "현장",
+    "대외",
+    "여론"
   ]
 }
