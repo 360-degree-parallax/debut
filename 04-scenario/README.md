@@ -6,9 +6,10 @@
 ## 1. 확정 기준 — 먼저 읽기
 | 문서 | 무엇 | 근거 |
 |---|---|---|
-| [scenario-baseline](scenario-baseline.md) | 기본 시나리오 · 콘셉트 | DEC-017 · 021~031 |
-| [world-baseline](world-baseline.md) | 세계관 · 고유명사(PROJECT : BLOOM · BLUV) | 사용자 확정 2026-12-11 |
-| [season-continuity-baseline](season-continuity-baseline.md) | 시즌제 연속성 · 유저 플로우 | 사용자 승인 2026-12-11 |
+| [scenario-baseline-v2-manager](scenario-baseline-v2-manager.md) | **본편 기본 시나리오 v2 — 매니저판(신생 기획사 창업기)** | DEC-076 |
+| [scenario-baseline](scenario-baseline.md) | 옛 기본 시나리오(빙의 연습생 · 서바이벌) — 서바이벌 이벤트용 보류 | DEC-075 · 076 |
+| [world-baseline](world-baseline.md) | 세계관 · 고유명사(BLOOM · BLUV는 이벤트용 보류, PULSE · LINK · BUZZ 유지) | 사용자 확정 2026-12-11 · DEC-076 |
+| [season-continuity-baseline](season-continuity-baseline.md) | 시즌제 연속성 · 유저 플로우(S1은 v2로 바뀜) | 사용자 승인 2026-12-11 · DEC-076 |
 | [bloom-cast-v5-names-appearance-claude](bloom-cast-v5-names-appearance-claude.md) | 24인 이름 · 외형 원칙 | DEC-035 · 036 |
 | [bloom-class-uniform-system-v1](bloom-class-uniform-system-v1.md) | 레벨 L1~L4 · 모노크롬 연습복 · 실버 견장 | 사용자 재픽스 · DEC-038 |
 | [bloom-cast-uniform-styling-claude](bloom-cast-uniform-styling-claude.md) | 연습복 착용 규칙 · 24인 조합 | DEC-038 |
