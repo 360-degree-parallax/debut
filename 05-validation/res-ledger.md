@@ -69,7 +69,7 @@
 | RES-072 | 여성향 게임의 다회차 플레이 동기 (P1-13) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-057 · 058 |
 | RES-073 | 웹게임 첫 결제·무료 체험 UX (P1-14) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-024 · 014 · 045 · 058 |
 | RES-074 | AI 캐릭터 채팅 서비스의 운영 실패와 가격·기억 관련 이탈 사례 (P1-15) | 탐색 초안 수집(2026-12-11, 시간 제한 약 8분) — 메인 검수·원문 대조 전 | Claude(수집 Sonnet) | RES-031 · 017 · 023 |
-| RES-075 | 텀블벅 게임·비주얼노벨 펀딩 시장(여성향·BL·아이돌 육성·군상극·AI 활용, 2022~2026) — 성과 분포·리워드·상세페이지·정책·프블 펀딩안 (`res-075-tumblbug-games`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | 새 주제(DB·장부·모든 브랜치에 텀블벅 조사 없음 확인) · RES-028 · RES-045 · RES-073 · DEC-009 · DEC-012 |
+| RES-075 | 텀블벅 게임·비주얼노벨 펀딩 시장(여성향·BL·아이돌 육성·군상극·AI 활용, 2022~2026) — 성과 분포·리워드·상세페이지·정책·프블 펀딩안 (`res-075-tumblbug-games`) | **결론 · 부분 완료**(텀블벅 숫자 A 직접 수집 · 기사·정책 독립 대조 전 · 상세페이지 시각 분석 미실시) · [결론](../01-market-research/res-075-tumblbug-games.md) | Claude(수집 Sonnet) | 새 주제(DB·장부·모든 브랜치에 텀블벅 조사 없음 확인) · RES-028 · RES-045 · RES-073 · DEC-009 · DEC-012 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
