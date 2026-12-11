@@ -1,0 +1,37 @@
+/* 시험판 화면: 업무 문서처럼 건조하게(devices.md §3-5). 디자인 고도화는 P1 뒤. */
+:root { --fg: #1d1d1f; --muted: #8a8a8e; --line: #e4e4e7; --accent: #2f6fed; --bg: #f6f6f7; --card: #fff; --new: #eef4ff; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--fg); background: var(--bg); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+header { display: flex; gap: 12px; align-items: baseline; padding: 8px 4px 16px; border-bottom: 1px solid var(--line); }
+header .clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+main { display: grid; grid-template-columns: 320px 1fr 340px; gap: 16px; margin-top: 16px; }
+@media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+h2 { font-size: 14px; margin: 4px 0 10px; }
+h2 + h2, ul + h2, ol + h2, .card + h2 { margin-top: 18px; }
+.muted { color: var(--muted); font-weight: normal; }
+.small { font-size: 13px; }
+button { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+button.on { border-color: var(--accent); color: var(--accent); background: var(--new); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; }
+button.ghost { border-color: transparent; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.tabs i { font-style: normal; background: #e5484d; color: #fff; border-radius: 9px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
+ul, ol { padding-left: 18px; margin: 6px 0; }
+.msgs { list-style: none; padding: 0; max-height: 70vh; overflow: auto; }
+.msgs li { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.msgs li.new { background: var(--new); }
+.msgs .who { font-size: 12px; font-weight: 600; }
+.bubble { margin-top: 2px; }
+.brief li, .results li { margin: 4px 0; }
+.queue li { margin: 4px 0; }
+.err { color: #c62828; font-size: 13px; }
+.card { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.oneliners { list-style: none; padding: 0; }
+.oneliners li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.dev { margin-top: 16px; background: #fffbea; border-color: #f2d675; }
+.dev table { border-collapse: collapse; font-size: 12px; margin: 8px 0; width: 100%; }
+.dev th, .dev td { border: 1px solid #eadfa8; padding: 3px 6px; text-align: left; }

@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
+import { advanceDays, endDay, enqueue, finishAll, startRun } from '../src/core/day';
+import { applyEvent, type GameEvent } from '../src/core/events';
+import { addMemory, expireMemories, usableMemories } from '../src/core/memory';
+import { pairKey, type GameState } from '../src/core/model';
+import { band3, decayOneDay, hiLo, loyalStep, stage } from '../src/core/relations';
+import { clone, deserialize, serialize } from '../src/core/save';
+import { ROSTER, newGame, seedToPotential } from '../src/core/setup';
+import { Rng } from '../src/core/rng';
+
+const ids = F.memberIds;
+const fresh = (seed = 7) => newGame(seed, ids, R, F);
+
+function allAxesInRange(st: GameState): boolean {
+  const vals: number[] = [];
+  for (const r of Object.values(st.rel.mgr)) vals.push(r.rapport, r.chemi, r.guard);
+  for (const r of Object.values(st.rel.pairs)) vals.push(r.combi, r.battle, r.crack);
+  vals.push(...Object.values(st.rel.loyal));
+  for (const m of st.members) vals.push(...Object.values(m.skills), ...Object.values(m.state));
+  return vals.every((v) => v >= 0 && v <= 100 && Number.isFinite(v));
+}
+
+function playDay(st: GameState) {
+  const [a, b, c] = ids as [string, string, string];
+  enqueue(st, 'schedule', [a], R, F);
+  enqueue(st, 'jointPractice', [b, c], R, F);
+  enqueue(st, 'mediation', [a, b], R, F);
+  startRun(st, F);
+  finishAll(st, R, F);
+  endDay(st, R, F);
+}
+
+describe('새 게임', () => {
+  it('인원 수는 정해져 있지 않다(1·3·5명)', () => {
+    for (const n of [1, 3, 5]) {
+      const st = newGame(1, ROSTER.slice(0, n).map((x) => x.id), R, F);
+      expect(st.members).toHaveLength(n);
+      expect(Object.keys(st.rel.pairs)).toHaveLength((n * (n - 1)) / 2);
+    }
+  });
+  it('관계 시작값은 모두 같다(인물별 개인화 없음, DEC-060)', () => {
+    const st = fresh();
+    const set = new Set(Object.values(st.rel.mgr).map((r) => `${r.rapport}/${r.chemi}/${r.guard}`));
+    expect(set.size).toBe(1);
+  });
+  it('하트 미정은 null(0이 아님)', () => {
+    const st = fresh();
+    for (const r of Object.values(st.rel.mgr)) expect(r.heart).toBeNull();
+  });
+  it('포텐 씨앗 계산이 DEC-065 표와 같다', () => {
+    const by = (id: string) => seedToPotential(ROSTER.find((x) => x.id === id)!.seed, R);
+    expect(by('T02')).toEqual({ size: '큼', lean: ['vocal', 'dance'] });
+    expect(by('T01')).toEqual({ size: '보통', lean: [] });
+    expect(by('T20')).toEqual({ size: '작음', lean: [] });
+    expect(by('T09')).toEqual({ size: '큼', lean: ['rap'] });
+    const sizes: Record<string, number> = {};
+    for (const s of ROSTER) { const k = seedToPotential(s.seed, R).size; sizes[k] = (sizes[k] ?? 0) + 1; }
+    expect(sizes).toEqual({ 보통: 15, 큼: 6, 작음: 3 });
+  });
+  it('시작 실력은 포텐 아래', () => {
+    const st = fresh();
+    for (const m of st.members) for (const k of ['vocal', 'dance', 'rap', 'charm'] as const) {
+      expect(m.skills[k]).toBeLessThanOrEqual(m.potential.ceiling[k]);
+    }
+  });
+});
+
+describe('사건', () => {
+  const ev = (st: GameState, id = 'e1'): GameEvent => ({
+    id, day: st.day, minute: 600, kind: 'test',
+    deltas: [{ kind: 'mgr', member: ids[0]!, axis: 'rapport', by: 5 }],
+    contacts: [], memories: [{ owner: ids[0]!, targets: ['manager'], targetType: 'manager', tag: '약속_이행', importance: 2 }],
+  });
+  it('같은 사건 두 번 → 두 번째 변화 0', () => {
+    const st = fresh();
+    const before = st.rel.mgr[ids[0]!]!.rapport;
+    expect(applyEvent(st, ev(st), R).applied).toBe(true);
+    const after1 = clone(st);
+    const r2 = applyEvent(st, ev(st), R);
+    expect(r2).toEqual({ applied: false, changed: 0 });
+    expect(st).toEqual(after1);
+    expect(st.rel.mgr[ids[0]!]!.rapport).toBe(before + 5);
+    expect(st.memories).toHaveLength(1);
+  });
+  it('값은 0~100을 넘지 않는다(무작위 사건 1만 번)', () => {
+    const st = fresh();
+    const rng = new Rng(99);
+    const axes = ['rapport', 'chemi', 'guard'] as const;
+    const paxes = ['combi', 'battle', 'crack'] as const;
+    for (let i = 0; i < 10000; i++) {
+      const m = ids[rng.int(0, ids.length - 1)]!;
+      const [a, b] = [ids[0]!, ids[1]!];
+      applyEvent(st, {
+        id: `r${i}`, day: st.day, minute: 0, kind: 'rand', contacts: [], memories: [],
+        deltas: [
+          { kind: 'mgr', member: m, axis: axes[rng.int(0, 2)]!, by: rng.range(-30, 30) },
+          { kind: 'pair', a, b, axis: paxes[rng.int(0, 2)]!, by: rng.range(-30, 30) },
+          { kind: 'loyal', member: m, by: rng.range(-30, 30) },
+          { kind: 'state', member: m, stat: 'mental', by: rng.range(-30, 30) },
+        ],
+      }, R);
+    }
+    expect(allAxesInRange(st)).toBe(true);
+  });
+});
+
+describe('분류', () => {
+  it('고저 히스테리시스: 최초 50, 이후 55/45', () => {
+    expect(hiLo(50, undefined, R.hiLo)).toBe(true);
+    expect(hiLo(49.9, undefined, R.hiLo)).toBe(false);
+    expect(hiLo(50, false, R.hiLo)).toBe(false); // 이전 낮음 유지
+    expect(hiLo(55, false, R.hiLo)).toBe(true);
+    expect(hiLo(45, true, R.hiLo)).toBe(true); // 이전 높음 유지
+    expect(hiLo(44.99, true, R.hiLo)).toBe(false);
+  });
+  it('3띠 경계 29.99/30/69.99/70', () => {
+    const e = R.guardCrackBands;
+    expect([29.99, 30, 69.99, 70].map((v) => band3(v, e))).toEqual(['낮음', '보통', '보통', '높음']);
+  });
+  it('로열 5단계 · 단계 0~4', () => {
+    expect([0, 19.9, 20, 59, 80, 100].map((v) => loyalStep(v, R.loyalBands))).toEqual(['이탈', '이탈', '고민', '유보', '정착', '정착']);
+    const rel = { rapport: 100, chemi: 100, guard: 0, heart: null, high: null, lastContact: { rapport: 0, chemi: 0 } };
+    expect(stage(rel, R.stageWidth)).toBe(4);
+    expect(stage({ ...rel, rapport: 0, chemi: 0, guard: 100 }, R.stageWidth)).toBe(0);
+  });
+});
+
+describe('자연 변동(DEC-069)', () => {
+  it('무접점 기간 안에는 그대로, 지나면 하루씩, 하한에서 멈춤', () => {
+    const st = fresh();
+    const rel = st.rel.mgr[ids[0]!]!;
+    rel.chemi = 31;
+    for (let d = 1; d <= 14; d++) decayOneDay(st, d, R);
+    expect(rel.chemi).toBe(31);
+    for (let d = 15; d <= 100; d++) decayOneDay(st, d, R);
+    expect(rel.chemi).toBe(30);
+  });
+  it('하한 아래 값은 자동으로 오르지 않는다', () => {
+    const st = fresh();
+    const rel = st.rel.mgr[ids[0]!]!;
+    rel.rapport = 20; // 라포 하한 50보다 낮음
+    for (let d = 1; d <= 200; d++) decayOneDay(st, d, R);
+    expect(rel.rapport).toBe(20);
+  });
+  it('가드 · 크랙 · 로열은 자연 변동 없음', () => {
+    const st = fresh();
+    const g = st.rel.mgr[ids[0]!]!.guard;
+    const c = st.rel.pairs[pairKey(ids[0]!, ids[1]!)]!.crack;
+    const l = st.rel.loyal[ids[0]!];
+    for (let d = 1; d <= 365; d++) decayOneDay(st, d, R);
+    expect(st.rel.mgr[ids[0]!]!.guard).toBe(g);
+    expect(st.rel.pairs[pairKey(ids[0]!, ids[1]!)]!.crack).toBe(c);
+    expect(st.rel.loyal[ids[0]!]).toBe(l);
+  });
+});
+
+describe('기억', () => {
+  it('미해결은 만료되지 않고, 해결 뒤 기간이 지나면 만료(기록은 남음)', () => {
+    const st = fresh();
+    addMemory(st, 'x', 0, { owner: ids[0]!, targets: [ids[1]!], targetType: 'pair', tag: '숙소_마찰', importance: 1, unresolved: true });
+    addMemory(st, 'y', 0, { owner: ids[0]!, targets: [ids[1]!], targetType: 'pair', tag: '합동_성공', importance: 1 });
+    expireMemories(st, 100, R);
+    expect(st.memories.map((m) => m.status)).toEqual(['unresolved', 'expired']);
+    expect(usableMemories(st, ids[0]!, ids[1]!).map((m) => m.tag)).toEqual(['숙소_마찰']);
+  });
+  it('남의 기억은 쓰지 않음(인지 범위)', () => {
+    const st = fresh();
+    addMemory(st, 'x', 0, { owner: ids[0]!, targets: ['manager'], targetType: 'manager', tag: '비밀_보호', importance: 2 });
+    expect(usableMemories(st, ids[1]!, 'manager')).toHaveLength(0);
+  });
+});
+
+describe('하루 · 저장', () => {
+  it('하루 루프가 돌고 업무가 사건으로 남는다', () => {
+    const st = fresh();
+    playDay(st);
+    expect(st.day).toBe(1);
+    expect(st.phase).toBe('morning');
+    expect(st.processed.filter((p) => p.startsWith('d0:'))).toHaveLength(3);
+    expect(allAxesInRange(st)).toBe(true);
+  });
+  it('업무 시간 초과 · 인원 틀림은 막는다', () => {
+    const st = fresh();
+    expect(enqueue(st, 'schedule', [ids[0]!, ids[1]!], R, F)).toBe('인원');
+    for (let i = 0; i < 4; i++) expect(enqueue(st, 'jointPractice', [ids[0]!, ids[1]!], R, F)).toBeNull();
+    expect(enqueue(st, 'jointPractice', [ids[0]!, ids[1]!], R, F)).toBe('시간');
+  });
+  it('저장 → 불러오기 → 같은 입력이면 같은 결과', () => {
+    const a = fresh(42);
+    playDay(a);
+    const b = deserialize(serialize(a));
+    playDay(a); playDay(b);
+    expect(serialize(b)).toBe(serialize(a));
+  });
+  it('7일 한 번에 = 하루씩 7번(같은 사건 순서)', () => {
+    const base = fresh(3);
+    const evs: GameEvent[][] = Array.from({ length: 7 }, (_, i) => [{
+      id: `w${i}`, day: base.day + i, minute: 600, kind: 'week',
+      deltas: [{ kind: 'pair', a: ids[0]!, b: ids[1]!, axis: 'crack', by: 3 }],
+      contacts: [{ kind: 'pair', a: ids[0]!, b: ids[1]!, axis: 'combi' }], memories: [],
+    }]);
+    const batch = clone(base);
+    advanceDays(batch, 7, R, F, evs);
+    const seq = clone(base);
+    for (let i = 0; i < 7; i++) advanceDays(seq, 1, R, F, [evs[i]!]);
+    expect(serialize(seq)).toBe(serialize(batch));
+    expect(batch.day).toBe(7);
+  });
+  it('같은 시드면 같은 판, 다른 시드면 다른 판', () => {
+    const a = fresh(5), b = fresh(5), c = fresh(6);
+    for (let i = 0; i < 5; i++) { playDay(a); playDay(b); playDay(c); }
+    expect(serialize(a)).toBe(serialize(b));
+    expect(serialize(a)).not.toBe(serialize(c));
+  });
+});

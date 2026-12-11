@@ -1,0 +1,59 @@
+// 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
+import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
+import type { GameState } from '../core/model';
+import { band3, loyalStep, mgrType, pairType, stage } from '../core/relations';
+import { act, R } from '../game';
+
+const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
+
+export function DevPanel(p: {
+  s: GameState; run: (f: (s: GameState) => unknown) => void;
+  speed: number; setSpeed: (n: number) => void; reset: () => void;
+}) {
+  const { s, run } = p;
+  const name = (id: string) => s.members.find((m) => m.id === id)?.name ?? id;
+  return (
+    <section class="dev">
+      <h2>개발자 도구 <span class="muted">(플레이어에게 안 보임)</span></h2>
+      <div class="row">
+        <button onClick={() => run((x) => act.finishAll(x))} disabled={s.phase !== 'running'}>즉시 진행</button>
+        <button onClick={() => run((x) => { if (x.phase === 'running') act.finishAll(x); act.endDay(x); })}>하루 넘기기</button>
+        <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) { if (x.phase === 'running') act.finishAll(x); act.endDay(x); } })}>7일 넘기기</button>
+        <span>시계 배속:</span>
+        {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
+        <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
+      </div>
+      <table>
+        <thead><tr><th>멤버</th><th>{AXIS_LABEL.rapport}·{AXIS_LABEL.chemi}·{AXIS_LABEL.guard}</th><th>유형/단계</th><th>{AXIS_LABEL.loyal}</th><th>포텐</th><th>센스</th><th>기질</th><th>화법</th></tr></thead>
+        <tbody>
+          {s.members.map((m) => {
+            const r = s.rel.mgr[m.id]!;
+            return (
+              <tr key={m.id}>
+                <td>{m.name}</td>
+                <td>{f1(r.rapport)} · {f1(r.chemi)} · {f1(r.guard)} {r.heart === null ? '(하트 비활성)' : ''}</td>
+                <td>{mgrType(r)} / 가드 {band3(r.guard, R.guardCrackBands)} / 단계 {stage(r, R.stageWidth)}</td>
+                <td>{f1(s.rel.loyal[m.id] ?? 0)} {loyalStep(s.rel.loyal[m.id] ?? 0, R.loyalBands)}</td>
+                <td>{m.potential.size} {m.potential.lean.map((k) => SKILL_LABEL[k]).join('+') || '올라운더'}</td>
+                <td>{m.sense}</td>
+                <td>{(Object.keys(TEMPER_LABEL) as (keyof typeof TEMPER_LABEL)[]).map((k) => `${TEMPER_LABEL[k]}${m.temper[k]}`).join(' ')}</td>
+                <td>{(Object.keys(SPEECH_LABEL) as (keyof typeof SPEECH_LABEL)[]).map((k) => `${SPEECH_LABEL[k]}${m.speech[k]}`).join(' ')}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>쌍</th><th>{AXIS_LABEL.combi}·{AXIS_LABEL.battle}·{AXIS_LABEL.crack}</th><th>유형</th></tr></thead>
+        <tbody>
+          {Object.entries(s.rel.pairs).map(([k, r]) => (
+            <tr key={k}><td>{name(r.a)} · {name(r.b)}</td><td>{f1(r.combi)} · {f1(r.battle)} · {f1(r.crack)}</td><td>{pairType(r)} / 크랙 {band3(r.crack, R.guardCrackBands)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="small">꼬리표: {s.tags.map((t) => `${TAG_LABEL[t.tag]}(${name(t.subject.split('|')[0]!)}→${t.target === 'manager' ? '매니저' : name(t.target.split('|')[1] ?? t.target)})`).join(', ') || '없음'}</p>
+      <p class="small">기억 {s.memories.length}개: {s.memories.slice(-8).map((m) => `${name(m.owner)}:${m.tag}[${m.status}]`).join(', ')}</p>
+      <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
+    </section>
+  );
+}

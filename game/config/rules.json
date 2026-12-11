@@ -1,0 +1,95 @@
+{
+  "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
+  "relations": {
+    "decay": {
+      "value": {
+        "rapport": { "graceDays": 30, "perDay": 0.10, "floor": 50 },
+        "chemi":   { "graceDays": 14, "perDay": 0.20, "floor": 30 },
+        "combi":   { "graceDays": 21, "perDay": 0.15, "floor": 40 },
+        "battle":  { "graceDays": 14, "perDay": 0.30, "floor": 0 }
+      },
+      "status": "확정",
+      "source": "DEC-069 · 07-ideation/con-05-relations-decay.md (가드 · 하트 · 크랙 · 로열은 자연 변동 0)"
+    },
+    "hiLo": {
+      "value": { "first": 50, "up": 55, "down": 45 },
+      "status": "가안",
+      "source": "con-05-relations-bands.md — 최초 50 이상 높음, 이후 55 이상 높음 · 45 미만 낮음"
+    },
+    "guardCrackBands": {
+      "value": { "mid": 30, "high": 70 },
+      "status": "가안",
+      "source": "con-05-relations-bands.md — 낮음 [0,30) · 보통 [30,70) · 높음 [70,100]"
+    },
+    "loyalBands": {
+      "value": [20, 40, 60, 80],
+      "status": "가안",
+      "source": "con-05-relations-bands.md — 이탈 · 고민 · 유보 · 잔류 · 정착(이름은 DEC-071 확정)"
+    },
+    "stageWidth": {
+      "value": 20,
+      "status": "가안",
+      "source": "DEC-056 식 S=clamp((라포+케미-가드)/2), 단계 0~4. 경계 20 폭은 bands.md 가안"
+    },
+    "tags": {
+      "value": {
+        "reliance":  { "on": { "chemiMin": 70, "mentalMax": 35 }, "off": { "chemiBelow": 55, "mentalAtLeast": 55 } },
+        "wariness":  { "on": { "guardMin": 70, "memoryTag": "회사편_들음" }, "off": { "guardBelow": 50 } },
+        "soloRival": { "windowDays": 30, "minActs": 3 },
+        "nemesis":   { "on": { "battleMin": 70, "crackMin": 70 }, "off": { "battleBelow": 50, "crackBelow": 50 } }
+      },
+      "status": "가안",
+      "source": "이름 DEC-070 확정 · 문턱은 con-05-relations-tags.md 가안"
+    }
+  },
+  "memory": {
+    "lifetimeDays": {
+      "value": { "1": 7, "2": 30, "3": 180, "4": null },
+      "status": "가안",
+      "source": "con-05-relations-memory.md — 인상 7 · 경험 30 · 기억 180 · 각인 영구"
+    }
+  },
+  "member": {
+    "bandEdges": {
+      "value": { "mid": 30, "high": 70 },
+      "status": "가안",
+      "source": "con-05-voice-card-rules.md §1 — 기질 · 상태 [0,30) · [30,70) · [70,100]"
+    },
+    "potentialSize": {
+      "value": { "작음": 60, "보통": 70, "큼": 80, "아주 큼": 90 },
+      "status": "가안",
+      "source": "DEC-064 크기+기울기 · 값은 con-05-member-potential.md §9-7 가안"
+    },
+    "potentialLean": {
+      "value": { "leanPlus": [15, 25], "otherMinus": [5, 15] },
+      "status": "가안",
+      "source": "con-05-member-potential.md §9-7 ① C안"
+    },
+    "seedSizeRule": {
+      "value": { "smallMax": 10, "normalMax": 13, "bigMax": 15 },
+      "status": "가안",
+      "source": "DEC-065 · member-potential §10 계산 규칙 [제안]"
+    },
+    "growth": {
+      "value": { "basePerSlot": 4, "senseRef": 50, "charmFactor": 0.3 },
+      "status": "가안",
+      "source": "member-potential §9-7 ③ 단순 모델 · 매력은 타고남 쪽(DEC-063) 계수는 가안"
+    }
+  },
+  "contract": {
+    "years": { "value": 5, "status": "확정", "source": "DEC-057 — 데뷔조 같은 날 만료, 5년" }
+  },
+  "time": {
+    "workdayMinutes": {
+      "value": 840,
+      "status": "가안",
+      "source": "con-05-day-loop.md §1-3 하루 업무 시간 약 14시간"
+    },
+    "dayStartMinute": { "value": 480, "status": "가안", "source": "아침 8시 시작(가안)" },
+    "realMsPerGameHour": {
+      "value": 60000,
+      "status": "가안",
+      "source": "con-05-day-loop.md §1-2 게임 1시간 = 실제 1분"
+    }
+  }
+}

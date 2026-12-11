@@ -1,0 +1,168 @@
+{
+  "_about": "시험 전용 값. 제품 값이 아님(관계 공통 시작값 · 사건 변화량 · 업무 시간은 결정 자료 대기). 결정되면 config/로 옮기고 여기서 지움.",
+  "status": "시험전용",
+  "memberIds": [
+    "T06",
+    "T07",
+    "T03"
+  ],
+  "relationStart": {
+    "manager": {
+      "rapport": 50,
+      "chemi": 40,
+      "guard": 35
+    },
+    "pair": {
+      "combi": 50,
+      "battle": 30,
+      "crack": 20
+    },
+    "company": {
+      "loyal": 55
+    }
+  },
+  "memberStart": {
+    "skillBelowCeiling": [
+      25,
+      45
+    ],
+    "sense": [
+      30,
+      80
+    ],
+    "temper": [
+      10,
+      90
+    ],
+    "speech": [
+      10,
+      90
+    ],
+    "state": {
+      "stamina": 70,
+      "mental": 60,
+      "motivation": 65
+    }
+  },
+  "manager": {
+    "energy": 100,
+    "fame": 10,
+    "comps": {
+      "schedule": 2,
+      "care": 2,
+      "training": 2,
+      "external": 1,
+      "insight": 1
+    }
+  },
+  "group": {
+    "name": "시험조",
+    "popularity": 5,
+    "fandom": 3,
+    "opinion": 50
+  },
+  "company": {
+    "name": "시험 회사",
+    "balance": 0,
+    "tier": "신생",
+    "ceoStyle": "실리"
+  },
+  "tasks": {
+    "schedule": {
+      "minutes": 60,
+      "success": {
+        "rapport": 2.0,
+        "guard": -1.0,
+        "memory": [
+          "일정_조정",
+          1
+        ]
+      },
+      "partial": {
+        "rapport": 0.5
+      },
+      "fail": {
+        "rapport": -1.5,
+        "memory": [
+          "일정_누락",
+          2
+        ]
+      },
+      "odds": {
+        "base": 0.45,
+        "comp": "schedule",
+        "perComp": 0.08,
+        "axis": "rapport",
+        "axisWeight": 0.004
+      }
+    },
+    "jointPractice": {
+      "minutes": 180,
+      "success": {
+        "combi": 2.0,
+        "battle": 1.0,
+        "memory": [
+          "합동_성공",
+          2
+        ],
+        "growthSlots": 1
+      },
+      "partial": {
+        "combi": 0.5,
+        "battle": 1.0,
+        "growthSlots": 1
+      },
+      "fail": {
+        "combi": -1.5,
+        "crack": 2.0,
+        "memory": [
+          "숙소_마찰",
+          1
+        ],
+        "growthSlots": 0.5
+      },
+      "staminaCost": 12,
+      "odds": {
+        "base": 0.4,
+        "comp": "training",
+        "perComp": 0.07,
+        "axis": "combi",
+        "axisWeight": 0.005,
+        "crackPenalty": 0.004,
+        "lowStamina": 30
+      },
+      "skill": "dance"
+    },
+    "mediation": {
+      "minutes": 120,
+      "success": {
+        "crack": -4.0,
+        "rapportBoth": 1.5,
+        "memory": [
+          "갈등_해소",
+          3
+        ]
+      },
+      "partial": {
+        "crack": -1.5
+      },
+      "fail": {
+        "crack": 1.0,
+        "rapportBoth": -1.0
+      },
+      "odds": {
+        "base": 0.3,
+        "comp": "insight",
+        "perComp": 0.1,
+        "axis": "rapport",
+        "axisWeight": 0.005,
+        "crackPenalty": 0.003
+      },
+      "needsCrackAtLeast": 0
+    }
+  },
+  "dailyRecovery": {
+    "stamina": 15,
+    "mental": 2
+  }
+}
