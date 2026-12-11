@@ -1,0 +1,68 @@
+// 멤버 프로필 사실 값(DEC-092). 손으로 넣는 값은 여기와 roster-seeds.json(이름 · 나이 · 포지션)뿐.
+// 숨김 값(기질 · 화법 · 포텐 숫자 · 관계 숫자)은 여기 두지 않는다. 이 파일 값은 화면에 보여도 된다.
+import profileJson from '../../data/roster-profile.json';
+
+/** 등장 경로 — 처음 만난 길. 셀렉 면접 · 첫 대화 재료(con-05-character-schema §2-6). */
+export const ORIGINS = ['오디션', '길거리', 'SNS', '추천', '이적', '재도전'] as const;
+export type Origin = (typeof ORIGINS)[number];
+
+/** 데뷔 뒤 정하는 팀 안 역할(포지션 세분). 데뷔 전엔 비어 있음. */
+export type PartRank = '메인' | '리드' | '서브';
+export interface TeamRole {
+  leader: boolean;
+  center: boolean;
+  parts: Partial<Record<'vocal' | 'dance' | 'rap', PartRank>>;
+  visual: boolean;
+}
+
+export interface MemberProfile {
+  id: string;
+  stageName: string | null; // 활동명. null = 본명으로 활동
+  birthday: string | null; // 'MM-DD'. 생일 사건 · 팬 생카 재료
+  hometown: string | null; // 고향(시 · 도). 명절 · 귀성 · 사투리 재료
+  nationality: string; // ISO 2글자. 기본 'KR'
+  languages: string[] | null; // 할 줄 아는 말. 외국인 멤버 · 해외 활동 재료
+  height: number | null; // cm. 무대 동선 · 의상 재료(판정에 안 씀)
+  hobbies: string[]; // 취미. 단톡 잡담 · 사진 조각 · 휴일 카드 재료
+  specialty: string | null; // 특기(무대 실력 말고). 예능 카드 · 개인기 재료
+  origin: Origin | null; // 등장 경로
+  likes: string[]; // 좋아하는 것. 선물 · 위로 카드가 맞으면 효과 ↑(가안)
+  dislikes: string[]; // 싫어하는 것. 잘못 고르면 효과 ↓(가안)
+  portrait: string | null; // 도트 그림 키. 그림이 없으면 이름 첫 글자
+}
+
+const RAW = (profileJson as { members: MemberProfile[] }).members;
+const BY_ID = new Map(RAW.map((p) => [p.id, p]));
+export const PROFILES: readonly MemberProfile[] = RAW;
+
+export function profileOf(id: string): MemberProfile | undefined {
+  return BY_ID.get(id);
+}
+
+/** 오늘(월 · 일)이 생일인 멤버 id. 달력 엔진이 생일 사건을 띄울 때 씀. */
+export function birthdaysOn(month: number, day: number, ids: readonly string[]): string[] {
+  const key = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return ids.filter((id) => BY_ID.get(id)?.birthday === key);
+}
+
+/** 개인 SNS 핸들(데뷔 뒤 PULSE 계정). 활동명이 있으면 활동명, 없으면 id. */
+export function snsHandle(p: MemberProfile, group: string): string {
+  const base = (p.stageName ?? p.id).toLowerCase().replace(/\s+/g, '');
+  return `@${group.toLowerCase().replace(/\s+/g, '')}_${base}`;
+}
+
+/** 형식 검사: 빈 값은 통과, 넣은 값만 형식을 본다. 오류 문장 목록을 돌려준다. */
+export function checkProfile(p: MemberProfile): string[] {
+  const err: string[] = [];
+  if (p.birthday !== null) {
+    const m = /^(\d{2})-(\d{2})$/.exec(p.birthday);
+    const mo = Number(m?.[1] ?? 0), d = Number(m?.[2] ?? 0);
+    if (!m || mo < 1 || mo > 12 || d < 1 || d > 31) err.push(`${p.id} 생일 형식 MM-DD`);
+  }
+  if (!/^[A-Z]{2}$/.test(p.nationality)) err.push(`${p.id} 국적은 대문자 2글자`);
+  if (p.height !== null && (p.height < 150 || p.height > 200)) err.push(`${p.id} 키 150~200`);
+  if (p.origin !== null && !ORIGINS.includes(p.origin)) err.push(`${p.id} 등장 경로 값`);
+  const overlap = p.likes.filter((x) => p.dislikes.includes(x));
+  if (overlap.length) err.push(`${p.id} 좋아함 · 싫어함 겹침`);
+  return err;
+}
