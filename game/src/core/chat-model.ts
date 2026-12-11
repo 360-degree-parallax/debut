@@ -1,0 +1,84 @@
+// LINK 채팅 상태 타입(con-05-chat.md · DEC-084 · 086 · 088). 엔진은 chat.ts, 글은 data/chat.json.
+// 저장 6판에 GameState.chat으로 붙음(옛 판은 null → 처음 쓸 때 만듦).
+
+/** 말풍선 한 줄. at = 절대 게임 분(day*1440+minute). from = 멤버 id | 'manager' | 바깥 인물 방 id | 'system'. */
+export interface ChatLine {
+  at: number;
+  from: string;
+  text: string;
+  /** 형식: 사진(한 줄 묘사 + 파일 이름) · 음성메모(길이 + 받아 적은 글) · 삭제된 메시지 · 알림(읽음 · 부재중 등) */
+  kind?: 'photo' | 'voice' | 'deleted' | 'note';
+  meta?: string;
+}
+
+export type ThreadKind = 'member' | 'group' | 'outsider' | 'junk' | 'first' | 'call' | 'arc';
+/** wait = 답 기다림 · done = 끝남 · ignored = 답 없이 지나감(읽씹) · read = 읽기만 하는 연락 */
+export type ThreadStatus = 'wait' | 'done' | 'ignored' | 'read';
+
+export interface ChatThread {
+  id: string; // 결정적: c날.뽑기:틀:사람
+  kind: ThreadKind;
+  room: string; // 멤버 id | 'group' | 바깥 방(ceo · senior · family:T03 …) | 'junk'
+  tpl: string;
+  members: string[]; // 걸린 멤버(효과 대상)
+  at: number; // 도착 시각(절대 게임 분)
+  lines: ChatLine[];
+  turn: number; // 답을 기다리는 줄기 번호. 끝나면 -1
+  status: ThreadStatus;
+  read: boolean;
+  chosen: string[]; // 고른 답 id(다시 읽기만, 바꿀 수 없음)
+  vars: Record<string, string>;
+  arc?: { id: string; part: number };
+}
+
+export interface ChatCall {
+  id: string;
+  member: string;
+  script: string;
+  at: number;
+  /** ring = 울리는 중 · live = 받음(선택 남음) · later = 나중에 걸기 · missed = 부재중 · done = 끝 */
+  status: 'ring' | 'live' | 'later' | 'missed' | 'done';
+  urgent: boolean;
+  thread: string | null; // 통화 기록이 들어간 대화 id
+}
+
+export interface ChatArc {
+  id: string;
+  member: string;
+  other: string | null; // 둘의 오해 사연이면 상대 멤버
+  part: number; // 다음에 올 화(0부터)
+  next: number; // 다음 화가 올 수 있는 날
+  score: number; // 답 결(+ 다가감 · − 밀어냄) → 끝 갈래
+  vars: Record<string, string>;
+}
+
+export interface ChatProfile { status: string; photo: string; day: number; seen: boolean }
+
+export interface ChatState {
+  day: number; // 오늘 몫을 정한 날
+  quota: number;
+  count: number; // 오늘 들어온 선연락(몫 안)
+  replyable: number; // 그중 답할 것
+  maxReply: number;
+  per: Record<string, number>; // 사람 → 오늘 받은 수
+  draws: string[]; // 오늘 마친 뽑기(morning · slot0 · night …)
+  junkPlan: number[]; // 오늘 잡연락 도착 시각
+  firstLeft: number; // 매니저 먼저 톡 남은 수
+  callDay: number; // 마지막 통화가 있었던 날
+  threads: ChatThread[];
+  used: Record<string, number>; // 틀 → 마지막으로 쓴 날
+  topics: Record<string, { topic: string; day: number }[]>; // 멤버 → 최근 이틀 주제
+  firstLog: Record<string, number[]>; // 멤버 → 매니저가 먼저 보낸 날
+  ignored: Record<string, number[]>; // 멤버 → 읽씹된 날
+  sulk: Record<string, boolean>; // 다음 톡 말투가 서운함
+  strain: Record<string, number>; // 단절 누적(숨김)
+  warn: Record<string, { lv: number; day: number }>;
+  closed: Record<string, number>; // 사적 LINK를 닫은 날
+  arc: ChatArc | null;
+  arcsDone: string[];
+  arcRest: number; // 이 날부터 새 사연
+  call: ChatCall | null;
+  profiles: Record<string, ChatProfile>;
+  heard: { day: number; from: string; about: string; text: string }[];
+  seq: number;
+}

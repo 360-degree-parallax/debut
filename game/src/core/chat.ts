@@ -1,0 +1,939 @@
+// LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 07-ideation/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
+// 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
+// 멤버 선연락 성향 × 계기 무게 × 시간대로 점수를 매기고 그날 몫(4~6)만 시각 도장을 찍어 넣는다. 사건 · 잡연락 · 매니저 먼저 톡은 몫과 따로.
+// 답은 줄기마다 2~3개 + 늘 '선 긋기' 하나. 효과는 작게(라포 · 가드 · 의욕 · 멘탈 + 기억 태그), 숫자는 글에 안 나옴.
+// 읽씹은 멤버마다 기대 답 속도로 갈리고(벌 없음) · 반복되면 답_없음 · 무시 · 상처가 쌓이면 미리 신호(짧은 답 → 상태 메시지 비움) 뒤 사적 LINK를 닫음.
+// 값은 config/rules.json chat(가안), 글은 data/chat.json(가안).
+import chatJson from '../../data/chat.json';
+import type { ChatRules, Rules } from './config';
+import type { ChatArc, ChatCall, ChatLine, ChatProfile, ChatState, ChatThread, ThreadKind } from './chat-model';
+import { buildEvent, type Effects } from './effects';
+import { applyEvent } from './events';
+import { hasBlocking } from './incidents';
+import { CORE_SKILLS, type GameState, type Member, type SpeechId } from './model';
+import { featureOpen } from './opening';
+import { band3, stage } from './relations';
+import { Rng, hashStr } from './rng';
+import { render } from '../text/josa';
+import { voiceCard } from '../text/voice';
+
+// ── 데이터 타입 ─────────────────────────────────────
+export type Style = 'f' | 'd' | 'e' | 'p'; // 격식 · 직설 · 표현 · 유희 변형(화법 축, 이름은 화면에 안 나옴)
+export type Variants = string | Partial<Record<Style, string>>;
+export type Band = 'low' | 'mid' | 'high';
+export interface Cond {
+  stamina?: Band; mental?: Band; motivation?: Band; talk?: Band; swing?: Band; guard?: Band;
+  rapport?: 'high' | 'low'; chemi?: 'high' | 'low';
+  stage?: number; // 관계 단계 이상
+  mem?: string; // 이 기억 태그(매니저 대상, 활성 · 미해결)가 있을 때
+  pair?: 'combi' | 'crack'; // 이 멤버와 높은 쌍이 있을 때(상대 = {상대})
+  slot?: 'great' | 'bad'; // 오늘 이 멤버 칸 결과
+  period?: 'pre' | 'post';
+  other?: boolean; // 다른 회사로 간 연습생이 있을 때({친구})
+  minDay?: number;
+  ceo?: string[]; // 숨은 대표 성향(글에 이름 안 나옴)
+  pick?: 'any' | 'lowCore' | 'highCore' | 'tired'; // 바깥 인물: 누구 얘기를 할지
+  money?: boolean; // 돈 걱정(정산 손해 또는 잔고 바닥)
+}
+export interface Reply { id?: string; label: string; say?: Variants; eff?: Record<string, number | string>; tone?: 'line' | 'hurt' | 'warm'; arc?: number }
+export interface Turn { replies: Reply[] }
+export interface Tpl {
+  id: string; trig: 'state' | 'slot' | 'memory' | 'pair' | 'life' | 'outsider'; topic: string;
+  role?: string; when?: Cond; time?: 'day' | 'night' | 'any'; w?: number;
+  fmt?: 'text' | 'photo' | 'voice' | 'deleted'; meta?: string; open: Variants; turns?: Turn[];
+  heard?: { about: 'self' | 'other' | 'friend' | 'pick'; text: string };
+  status?: string; // 사연 화: 프로필 한 줄
+}
+export interface GroupTpl {
+  id: string; cast: number; when?: Cond; time?: 'day' | 'night' | 'any'; w?: number;
+  lines: [string, string][];
+  join: { label: string; good: { lines: [string, string][]; eff?: Record<string, number> }; bad: { lines: [string, string][]; eff?: Record<string, number> } };
+  heard?: { text: string };
+}
+export interface ArcDef {
+  id: string; pair?: boolean; start: Cond; parts: Tpl[];
+  end: { good: { say: Variants; eff?: Record<string, number | string> }; bad: { say: Variants; eff?: Record<string, number | string> } };
+}
+export interface CallDef { id: string; when?: Cond; urgent?: boolean; face: string; lines: Variants[]; choices: Reply[]; missed: Variants }
+export interface JunkDef { id: string; kind: string; from: string; text: string; heard?: string }
+export interface FirstKind { id: string; label: string; text: string; eff: Record<string, number> }
+interface ChatData {
+  status: string;
+  rooms: Record<string, string>;
+  lineDefault: Reply[];
+  sulk: Variants;
+  templates: Tpl[];
+  outsiders: Tpl[];
+  group: GroupTpl[];
+  arcs: ArcDef[];
+  calls: CallDef[];
+  junk: JunkDef[];
+  first: { kinds: FirstKind[]; replies: Record<string, Record<'good' | 'flat' | 'cool', Variants>>; mgrCall: string };
+  missedFollow: Record<Expect, Variants>;
+  profiles: { pools: Record<string, string[]>; photos: Record<string, string[]> };
+  notes: Record<string, string>;
+}
+export const CHAT = chatJson as unknown as ChatData;
+export type Expect = 'late_ok' | 'half' | 'read_ok';
+const STYLES: Style[] = ['f', 'd', 'e', 'p'];
+const SPEECH_STYLE: Record<SpeechId, Style> = { formal: 'f', direct: 'd', express: 'e', play: 'p' };
+
+// ── 작은 도구 ───────────────────────────────────────
+const C = (R: Rules): ChatRules => R.chat;
+export const absNow = (st: GameState) => st.day * 1440 + st.minute;
+const dayOf = (at: number) => Math.floor(at / 1440);
+const member = (st: GameState, id: string) => st.members.find((m) => m.id === id);
+const nameOf = (st: GameState, id: string) => member(st, id)?.name ?? '';
+const pickW = <T>(rng: Rng, xs: T[], w: (x: T) => number): T | undefined => {
+  const ws = xs.map(w);
+  const tot = ws.reduce((a, b) => a + b, 0);
+  if (tot <= 0) return undefined;
+  let r = rng.next() * tot;
+  for (let i = 0; i < xs.length; i++) { r -= ws[i]!; if (r <= 0) return xs[i]; }
+  return xs[xs.length - 1];
+};
+const coreAvg = (m: Member) => CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length;
+
+function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
+  const rng = new Rng(st.rng);
+  const out = f(rng);
+  st.rng = rng.state;
+  return out;
+}
+
+export function freshChat(st: GameState): ChatState {
+  return {
+    day: -1, quota: 0, count: 0, replyable: 0, maxReply: 0, per: {}, draws: [], junkPlan: [], firstLeft: 0, callDay: -1,
+    threads: [], used: {}, topics: {}, firstLog: {}, ignored: {}, sulk: {}, strain: {}, warn: {}, closed: {},
+    arc: null, arcsDone: [], arcRest: 0, call: null, profiles: {}, heard: [], seq: 0,
+  };
+}
+export function ensureChat(st: GameState): ChatState {
+  if (!st.chat) st.chat = freshChat(st);
+  return st.chat;
+}
+
+/** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086), 공백기 주간 모드는 쉼. */
+export function chatOpen(st: GameState, R: Rules): boolean {
+  return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'incident', R);
+}
+export function callOpen(st: GameState, R: Rules): boolean {
+  if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
+  if (st.opening && st.opening.stage !== 'done' && !st.opening.skipTips) return st.day >= C(R).call.fromDay;
+  return true;
+}
+
+// ── 숨은 값 → 조건 · 성향(글에 안 나옴) ─────────────
+const bandOf = (v: number, R: Rules): Band => ({ 낮음: 'low', 보통: 'mid', 높음: 'high' } as const)[band3(v, R.bandEdges)];
+const guardBand = (v: number, R: Rules): Band => ({ 낮음: 'low', 보통: 'mid', 높음: 'high' } as const)[band3(v, R.guardCrackBands)];
+
+/** 선연락 성향: 말수 · 케미 · 의욕 · 라포가 높을수록, 가드가 높을수록 드물게(voice-card §2). */
+export function propensity(st: GameState, m: Member, R: Rules): number {
+  const P = C(R).propensity;
+  const rel = st.rel.mgr[m.id];
+  if (!rel) return 0;
+  const n = (v: number) => (v - 50) / 50;
+  const s = 1 + P.talk * n(m.temper.talk) + P.chemi * n(rel.chemi) + P.motivation * n(m.state.motivation) + P.rapport * n(rel.rapport) + P.guard * n(rel.guard);
+  return Math.max(P.min, s);
+}
+
+/** 기대 답 속도(§5): 늦어도 괜찮음 · 반나절 지나면 서운함 · 읽음만 확인하면 괜찮음. */
+export function expectOf(st: GameState, m: Member, R: Rules): Expect {
+  const rel = st.rel.mgr[m.id];
+  const guard = guardBand(rel?.guard ?? 50, R);
+  const swing = bandOf(m.temper.swing, R);
+  const rapHigh = rel?.high?.rapport ?? false;
+  if (guard === 'high' || (swing === 'low' && !rapHigh)) return 'late_ok';
+  if (swing === 'high' || (rapHigh && swing === 'mid' && (rel?.high?.chemi ?? false))) return 'half';
+  return 'read_ok';
+}
+
+/** 그 멤버의 말 변형(화법 축 중 가장 센 쪽, 공식 말높이면 격식). */
+export function styleOf(st: GameState, m: Member, R: Rules): Style {
+  const card = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
+  if (card.register === '합쇼') return 'f';
+  const best = (Object.keys(m.speech) as SpeechId[]).filter((k) => k !== 'formal').reduce((a, k) => (m.speech[k] > m.speech[a] ? k : a), 'direct' as SpeechId);
+  return SPEECH_STYLE[best];
+}
+
+/** 관계대로 바뀌는 타자 속도(화면 '입력 중…' 연출 시간, ms). 가까워질수록 짧아지고 멀어지면(경고) 길어짐. */
+export function typingMs(st: GameState, id: string, R: Rules): number {
+  const T = C(R).typing;
+  const rel = st.rel.mgr[id];
+  if (!rel) return T.baseMs;
+  const lv = st.chat?.warn[id]?.lv ?? 0;
+  return Math.max(T.minMs, T.baseMs + T.perStage * stage(rel, R.stageWidth) + T.perWarn * lv);
+}
+
+function variant(v: Variants, style: Style, seed: string): string {
+  if (typeof v === 'string') return v;
+  const order: Style[] = [style, ...STYLES.filter((s) => s !== style)];
+  const own = v[style];
+  if (own) return own;
+  const keys = order.filter((s) => v[s]);
+  return v[keys[hashStr(seed) % keys.length]!] ?? '';
+}
+
+/** 글 채우기 + 말투(짧게 · 웃음). 칸이 비면 중립으로 칸만 뺌. 여러 말풍선은 '|'로 나눔. */
+function voice(st: GameState, who: string | null, v: Variants, vars: Record<string, string>, seed: string, R: Rules): string[] {
+  const m = who ? member(st, who) : undefined;
+  const style = m ? styleOf(st, m, R) : 'd';
+  const raw = variant(v, style, seed);
+  const all = { 그룹: st.group.name, 회사: st.company.name, ...vars };
+  const text = render(raw, all) ?? raw.replace(/\{[^}]*\}/g, '');
+  let parts = text.split('|').map((x) => x.trim()).filter(Boolean);
+  if (m) {
+    const card = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
+    const lv = st.chat?.warn[m.id]?.lv ?? 0;
+    if ((card.short || lv >= 1) && parts.length > 1) parts = parts.slice(0, 1); // 말수 낮음 · 단절 신호 → 한 줄
+    if (lv >= 1) parts = parts.map((p) => p.replace(/\s*(ㅎㅎ|ㅋㅋ|!+)$/, '').replace(/!/g, '.'));
+  }
+  return parts;
+}
+
+// ── 조건 ───────────────────────────────────────────
+interface Ctx { slotGrade?: Record<string, 'great' | 'bad'> }
+function pairPartner(st: GameState, id: string, axis: 'combi' | 'crack', R: Rules): string | null {
+  let best: string | null = null, bv = -1;
+  for (const p of Object.values(st.rel.pairs)) {
+    if (p.a !== id && p.b !== id) continue;
+    const v = p[axis];
+    const ok = axis === 'combi' ? (p.high?.combi ?? false) : band3(v, R.guardCrackBands) !== '낮음';
+    if (ok && v > bv) { bv = v; best = p.a === id ? p.b : p.a; }
+  }
+  return best;
+}
+const isPost = (st: GameState) => typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+const moneyWorry = (st: GameState, id: string) => (st.settle?.[id]?.pnl ?? 0) < 0 || st.company.balance < 0;
+
+/** 멤버 조건. 맞으면 채울 칸(상대 · 친구), 아니면 null. */
+function memberCond(st: GameState, m: Member, c: Cond | undefined, R: Rules, ctx: Ctx): Record<string, string> | null {
+  const vars: Record<string, string> = { 이름: m.name };
+  if (!c) return vars;
+  const rel = st.rel.mgr[m.id];
+  if (!rel) return null;
+  for (const k of ['stamina', 'mental', 'motivation'] as const) if (c[k] && bandOf(m.state[k], R) !== c[k]) return null;
+  if (c.talk && bandOf(m.temper.talk, R) !== c.talk) return null;
+  if (c.swing && bandOf(m.temper.swing, R) !== c.swing) return null;
+  if (c.guard && guardBand(rel.guard, R) !== c.guard) return null;
+  if (c.rapport && (rel.high?.rapport ?? false) !== (c.rapport === 'high')) return null;
+  if (c.chemi && (rel.high?.chemi ?? false) !== (c.chemi === 'high')) return null;
+  if (c.stage !== undefined && stage(rel, R.stageWidth) < c.stage) return null;
+  if (c.mem && !st.memories.some((x) => x.owner === m.id && x.tag === c.mem && (x.status === 'active' || x.status === 'unresolved'))) return null;
+  if (c.slot && ctx.slotGrade?.[m.id] !== c.slot) return null;
+  if (c.period && (c.period === 'post') !== isPost(st)) return null;
+  if (c.minDay !== undefined && st.day < c.minDay) return null;
+  if (c.money && !moneyWorry(st, m.id)) return null;
+  if (c.pair) {
+    const o = pairPartner(st, m.id, c.pair, R);
+    if (!o) return null;
+    vars['상대'] = nameOf(st, o);
+    vars['_other'] = o;
+  }
+  if (c.other) {
+    const list = st.otherCompany ?? [];
+    if (!list.length) return null;
+    const f = list[hashStr(m.id + st.day) % list.length]!;
+    vars['친구'] = f.name;
+  }
+  return vars;
+}
+
+/** 바깥 인물 · 단톡 조건(그룹 단위). 누구 얘기인지(pick)를 골라 칸을 채움. */
+function groupCond(st: GameState, c: Cond | undefined, R: Rules): Record<string, string> | null {
+  const vars: Record<string, string> = {};
+  if (!c) return vars;
+  if (c.period && (c.period === 'post') !== isPost(st)) return null;
+  if (c.minDay !== undefined && st.day < c.minDay) return null;
+  if (c.ceo && !c.ceo.includes(st.company.ceoStyle || '실리')) return null;
+  if (c.other) {
+    const list = st.otherCompany ?? [];
+    if (!list.length) return null;
+    vars['친구'] = list[hashStr('o' + st.day) % list.length]!.name;
+  }
+  if (c.money && st.company.balance >= 0) return null;
+  if (c.pick && st.members.length) {
+    const ms = st.members;
+    const who = c.pick === 'lowCore' ? ms.reduce((a, b) => (coreAvg(b) < coreAvg(a) ? b : a))
+      : c.pick === 'highCore' ? ms.reduce((a, b) => (coreAvg(b) > coreAvg(a) ? b : a))
+      : c.pick === 'tired' ? ms.reduce((a, b) => (b.state.stamina < a.state.stamina ? b : a))
+      : ms[hashStr('p' + st.day) % ms.length]!;
+    if (c.pick === 'tired' && bandOf(who.state.stamina, R) === 'high') return null;
+    vars['이름'] = who.name;
+    vars['_member'] = who.id;
+  }
+  if (c.pair) {
+    const pairs = Object.values(st.rel.pairs).filter((p) => (c.pair === 'combi' ? p.high?.combi : band3(p.crack, R.guardCrackBands) !== '낮음'));
+    if (!pairs.length) return null;
+    const p = pairs[hashStr('g' + st.day) % pairs.length]!;
+    vars['A'] = nameOf(st, p.a); vars['B'] = nameOf(st, p.b); vars['_a'] = p.a; vars['_b'] = p.b;
+  }
+  return vars;
+}
+
+const timeOk = (t: Tpl['time'], now: 'day' | 'night') => !t || t === 'any' || t === now;
+
+// ── 하루 몫 · 뽑기 ─────────────────────────────────
+function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
+  const X = C(R);
+  // 지난날 남은 답: 읽씹 처리 · 울리던 통화는 부재중
+  settleOverdue(st, R, true);
+  if (ch.call && (ch.call.status === 'ring' || ch.call.status === 'later') && dayOf(ch.call.at) < st.day) missCall(st, R);
+  if (ch.call?.status === 'live' && dayOf(ch.call.at) < st.day) { // 받고 끝맺지 않은 통화는 그냥 끊김
+    const t = ch.threads.find((x) => x.id === ch.call!.thread);
+    if (t) { t.turn = -1; t.status = 'done'; }
+    ch.call.status = 'done';
+  }
+  for (const id of Object.keys(ch.strain)) ch.strain[id] = Math.max(0, ch.strain[id]! - X.bond.nightRelief);
+  ch.day = st.day;
+  ch.quota = rng.int(X.quota[0], X.quota[1]);
+  ch.maxReply = rng.int(X.replyable[0], X.replyable[1]);
+  ch.count = 0; ch.replyable = 0; ch.per = {}; ch.draws = []; ch.firstLeft = X.first.perDay;
+  const nj = rng.int(X.junkPerDay[0], X.junkPerDay[1]);
+  ch.junkPlan = Array.from({ length: nj }, () => st.day * 1440 + rng.int(9 * 60, 23 * 60));
+  // 오래된 대화 정리(다시 읽기는 keepDays일까지)
+  ch.threads = ch.threads.filter((t) => dayOf(t.at) > st.day - X.keepDays);
+  ch.heard = ch.heard.slice(-30);
+  // 닫힌 LINK: 라포가 크게 오르면(큰 사건 · 직접 만남으로) 다시 열림
+  for (const [id, d] of Object.entries(ch.closed)) {
+    if ((st.rel.mgr[id]?.rapport ?? 0) >= X.bond.reopenRapport && d < st.day) {
+      delete ch.closed[id];
+      ch.strain[id] = X.bond.warn1 - 1;
+      ch.warn[id] = { lv: 1, day: st.day };
+    }
+  }
+}
+
+interface Cand { kind: ThreadKind; tpl: Tpl | GroupTpl; who: string | null; room: string; vars: Record<string, string>; w: number; reply: boolean }
+
+function gather(st: GameState, ch: ChatState, now: 'day' | 'night', R: Rules, ctx: Ctx): Cand[] {
+  const X = C(R);
+  const out: Cand[] = [];
+  const rest = (id: string) => (ch.used[id] ?? -999) > st.day - X.templateRest;
+  for (const m of st.members) {
+    if (ch.closed[m.id] !== undefined || (ch.per[m.id] ?? 0) >= X.perPerson) continue;
+    const pr = propensity(st, m, R);
+    const recent = (ch.topics[m.id] ?? []).filter((x) => x.day >= st.day - 1);
+    for (const t of CHAT.templates) {
+      if (rest(t.id) || !timeOk(t.time, now)) continue;
+      if (recent.some((x) => x.topic === t.topic)) continue; // 같은 주제 이틀 연속 없음
+      const vars = memberCond(st, m, t.when, R, ctx);
+      if (!vars) continue;
+      out.push({ kind: 'member', tpl: t, who: m.id, room: m.id, vars, w: (t.w ?? 1) * pr * X.kindWeight.member * X.timeWeight[now][t.time ?? 'any'], reply: !!t.turns?.length });
+    }
+  }
+  if (featureOpen(st, 'social', R) && st.members.length >= 2) {
+    for (const g of CHAT.group) {
+      if (rest(g.id) || !timeOk(g.time, now) || st.members.length < Math.min(g.cast, 2)) continue;
+      const vars = groupCond(st, g.when, R);
+      if (!vars) continue;
+      // 배역: 조건 쌍이 있으면 A · B, 나머지는 시드 순서로
+      const ids = st.members.map((m) => m.id).filter((id) => id !== vars['_a'] && id !== vars['_b']);
+      const cast = [vars['_a'], vars['_b']].filter(Boolean) as string[];
+      for (const id of ids.sort((a, b) => hashStr(a + g.id + st.day) - hashStr(b + g.id + st.day))) if (cast.length < g.cast) cast.push(id);
+      if (cast.length < 2) continue;
+      ['A', 'B', 'C', 'D'].forEach((k, i) => { if (cast[i]) { vars[k] = nameOf(st, cast[i]!); vars[`_${k}`] = cast[i]!; } });
+      vars['_cast'] = cast.join('+');
+      out.push({ kind: 'group', tpl: g, who: null, room: 'group', vars, w: (g.w ?? 1) * X.kindWeight.group * X.timeWeight[now][g.time ?? 'any'], reply: false });
+    }
+  }
+  for (const t of CHAT.outsiders) {
+    if (rest(t.id) || !timeOk(t.time, now)) continue;
+    const vars = groupCond(st, t.when, R);
+    if (!vars) continue;
+    let room = t.role ?? 'ceo';
+    if (room === 'family' || room === 'friend') {
+      const id = vars['_member'] ?? st.members[hashStr(t.id + st.day) % st.members.length]!.id;
+      vars['이름'] = nameOf(st, id); vars['_member'] = id;
+      room = `${room}:${id}`;
+    }
+    if ((ch.per[room] ?? 0) >= X.perPerson) continue;
+    out.push({ kind: 'outsider', tpl: t, who: null, room, vars, w: (t.w ?? 1) * X.kindWeight.outsider * X.timeWeight[now][t.time ?? 'any'], reply: !!t.turns?.length });
+  }
+  // 무게 고르기: 사람 한 명(또는 단톡 · 바깥 무리)의 몫은 틀 수와 상관없이 정함 — 틀이 많은 무리가 몰리지 않게.
+  // 멤버 몫 = 선연락 성향 × (1 + 0.5 × 지금 상태 · 칸 결과 · 기억 · 사이 계기 수), 단톡 · 바깥 = 무리 무게.
+  const groups = new Map<string, Cand[]>();
+  for (const c of out) { const k = c.kind === 'member' ? `m:${c.who}` : c.kind; groups.set(k, [...(groups.get(k) ?? []), c]); }
+  for (const [k, list] of groups) {
+    const sum = list.reduce((a, c) => a + c.w, 0);
+    let total: number;
+    if (k.startsWith('m:')) {
+      const m = member(st, k.slice(2))!;
+      const specific = list.filter((c) => (c.tpl as Tpl).trig !== 'life').length;
+      total = propensity(st, m, R) * X.kindWeight.member * (1 + 0.5 * specific);
+    } else total = k === 'group' ? X.kindWeight.group : X.kindWeight.outsider;
+    for (const c of list) c.w = sum > 0 ? (c.w / sum) * total : 0;
+  }
+  return out;
+}
+
+function stamp(st: GameState, rng: Rng, when: string): number {
+  const base = st.day * 1440;
+  if (when === 'night') return base + rng.int(Math.min(Math.max(st.minute, 22 * 60), 23 * 60 + 50), 23 * 60 + 50);
+  if (when === 'morning') return absNow(st) + rng.int(0, 6 * 60);
+  if (when === 'now') return absNow(st);
+  return absNow(st) + rng.int(5, 90);
+}
+
+function lineFrom(st: GameState, t: Tpl, who: string | null, room: string, vars: Record<string, string>, at: number, seed: string, R: Rules): ChatLine[] {
+  const from = who ?? room;
+  const texts = voice(st, who, t.open, vars, seed, R);
+  if (t.fmt === 'deleted') return [{ at, from, text: CHAT.notes.deleted!, kind: 'deleted' }];
+  if (t.fmt === 'photo') return [{ at, from, text: texts[0] ?? '', kind: 'photo', meta: t.meta }, ...texts.slice(1).map((x) => ({ at, from, text: x }))];
+  if (t.fmt === 'voice') return [{ at, from, text: texts.join(' '), kind: 'voice', meta: t.meta }];
+  return texts.map((x, i) => ({ at: at + i, from, text: x }));
+}
+
+function addHeard(st: GameState, ch: ChatState, from: string, about: string, text: string, vars: Record<string, string>) {
+  const t = render(text, { 그룹: st.group.name, 회사: st.company.name, ...vars }) ?? text.replace(/\{[^}]*\}/g, '');
+  if (!ch.heard.some((h) => h.text === t && h.day === st.day)) ch.heard.push({ day: st.day, from, about, text: t });
+}
+
+export const roomName = (st: GameState, room: string): string => {
+  if (st.members.some((m) => m.id === room)) return nameOf(st, room);
+  const [k, id] = room.split(':') as [string, string | undefined];
+  const n = CHAT.rooms[k] ?? k;
+  return id ? render(n, { 이름: nameOf(st, id) || '멤버' }) ?? n : n;
+};
+
+function makeThread(st: GameState, ch: ChatState, c: Cand, at: number, R: Rules, arc?: { id: string; part: number }): ChatThread {
+  const id = `c${st.day}.${ch.seq++}:${c.tpl.id}:${c.room}`;
+  const vars = Object.fromEntries(Object.entries(c.vars).filter(([k]) => !k.startsWith('_') || k === '_other' || k === '_member' || k === '_cast'));
+  const t: ChatThread = {
+    id, kind: arc ? 'arc' : c.kind, room: c.room, tpl: c.tpl.id, members: [], at, lines: [], turn: -1, status: 'read', read: false, chosen: [], vars, arc,
+  };
+  if (c.kind === 'group') {
+    const g = c.tpl as GroupTpl;
+    const cast = (c.vars['_cast'] ?? '').split('+').filter(Boolean);
+    t.members = cast;
+    const who = (k: string) => c.vars[`_${k}`] ?? cast[0]!;
+    g.lines.forEach(([k, text], i) => {
+      const from = who(k);
+      for (const x of voice(st, from, text, c.vars, `${id}|${i}`, R)) t.lines.push({ at: at + i * 2, from, text: x });
+    });
+    t.turn = 0; t.status = 'wait'; // 끼어들기 / 그냥 보기(답 안 해도 서운함 없음)
+    if (g.heard) addHeard(st, ch, 'group', c.vars['A'] ?? '', g.heard.text, c.vars);
+  } else {
+    const tp = c.tpl as Tpl;
+    t.members = c.who ? [c.who] : c.vars['_member'] ? [c.vars['_member']] : [];
+    if (c.who && ch.sulk[c.who] && c.kind !== 'outsider') {
+      for (const x of voice(st, c.who, CHAT.sulk, c.vars, id + 's', R)) t.lines.push({ at, from: c.who, text: x });
+      delete ch.sulk[c.who];
+    }
+    t.lines.push(...lineFrom(st, tp, c.who, c.room, c.vars, at + t.lines.length, id, R));
+    if (tp.turns?.length) { t.turn = 0; t.status = 'wait'; }
+    if (tp.heard) {
+      const about = tp.heard.about === 'other' ? c.vars['상대'] ?? '' : tp.heard.about === 'friend' ? c.vars['친구'] ?? '' : c.vars['이름'] ?? '';
+      addHeard(st, ch, roomName(st, c.room), about, tp.heard.text, c.vars);
+    }
+    if (c.who && c.kind !== 'outsider') ch.topics[c.who] = [...(ch.topics[c.who] ?? []).filter((x) => x.day >= st.day - 1), { topic: tp.topic, day: st.day }];
+  }
+  ch.used[c.tpl.id] = st.day;
+  ch.threads.push(t);
+  return t;
+}
+
+/** 사연(3~5화): 하나만 열림. 조건이 맞으면 확률로 열고, 화 사이 2~4일. 다음 화는 아침 뽑기에 먼저 들어감. */
+function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread | null {
+  const A = C(R).arc;
+  if (!ch.arc) {
+    if (st.day < A.firstDay || st.day < ch.arcRest || rng.next() >= A.startP) return null;
+    const opts: { def: ArcDef; m: Member; vars: Record<string, string> }[] = [];
+    for (const def of CHAT.arcs) {
+      if (ch.arcsDone.includes(def.id)) continue;
+      for (const m of st.members) {
+        if (ch.closed[m.id] !== undefined) continue;
+        const vars = memberCond(st, m, def.start, R, {});
+        if (vars && (!def.pair || vars['_other'])) opts.push({ def, m, vars });
+      }
+    }
+    const o = pickW(rng, opts, ({ m }) => propensity(st, m, R));
+    if (!o) return null;
+    ch.arc = { id: o.def.id, member: o.m.id, other: o.vars['_other'] ?? null, part: 0, next: st.day, score: 0, vars: Object.fromEntries(Object.entries(o.vars).filter(([k]) => !k.startsWith('_'))) };
+  }
+  const a = ch.arc;
+  if (a.next > st.day || ch.threads.some((t) => t.arc?.id === a.id && t.status === 'wait')) return null;
+  const def = CHAT.arcs.find((d) => d.id === a.id);
+  const m = member(st, a.member);
+  if (!def || !m || ch.closed[m.id] !== undefined) { ch.arc = null; return null; }
+  const part = def.parts[a.part]!;
+  const vars = { ...a.vars, 이름: m.name, ...(a.other ? { 상대: nameOf(st, a.other) } : {}) };
+  const t = makeThread(st, ch, { kind: 'member', tpl: part, who: m.id, room: m.id, vars, w: 1, reply: !!part.turns?.length }, stamp(st, rng, 'morning'), R, { id: a.id, part: a.part });
+  a.next = Infinity; // 이 화가 끝나면 다음 날짜를 정함
+  ch.per[m.id] = (ch.per[m.id] ?? 0) + 1;
+  ch.count++;
+  if (t.status === 'wait') ch.replyable++;
+  return t;
+}
+
+/** 아침 · 칸 끝 · 밤 뽑기 한 번. when: morning · slot · night. 이미 한 뽑기는 다시 안 함(새로고침 재추첨 없음). */
+export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: Rules, ctx: Ctx = {}, key?: string): ChatThread[] {
+  if (!chatOpen(st, R)) return [];
+  const ch = ensureChat(st);
+  return withRng(st, (rng) => {
+    if (ch.day !== st.day) newDay(st, ch, rng, R);
+    const k = key ?? when;
+    if (ch.draws.includes(k)) return [];
+    ch.draws.push(k);
+    const X = C(R);
+    const out: ChatThread[] = [];
+    if (when === 'morning') { const a = arcStep(st, ch, rng, R); if (a) out.push(a); }
+    const share = when === 'night' ? ch.quota - ch.count : Math.min(ch.quota - ch.count, when === 'morning' ? X.drawShare.morning : X.drawShare.slot);
+    const now = when === 'night' ? 'night' : 'day';
+    let cands = gather(st, ch, now, R, ctx);
+    for (let n = 0; n < share && cands.length; n++) {
+      const needReply = ch.replyable < ch.maxReply;
+      const pool = cands.filter((c) => (needReply || !c.reply) && (!c.who || (ch.per[c.who] ?? 0) < X.perPerson)
+        && (ch.per[c.room] ?? 0) < (c.room === 'group' ? X.groupPerDay : X.perPerson));
+      // 답할 것이 몫(2~3)에 못 미치면 답할 것을 먼저
+      const want = ch.replyable < Math.min(2, ch.maxReply) ? pool.filter((c) => c.reply) : pool;
+      const c = pickW(rng, want.length ? want : pool, (x) => x.w);
+      if (!c) break;
+      const t = makeThread(st, ch, c, stamp(st, rng, when === 'morning' && ch.count === 0 ? 'now' : when), R);
+      out.push(t);
+      ch.count++;
+      if (t.status === 'wait' && t.kind !== 'group') ch.replyable++;
+      ch.per[c.room] = (ch.per[c.room] ?? 0) + 1;
+      cands = cands.filter((x) => x.tpl.id !== c.tpl.id && !(c.who && x.who === c.who && ((ch.per[c.who] ?? 0) >= X.perPerson || (x.tpl as Tpl).topic === (c.tpl as Tpl).topic)));
+    }
+    if (when === 'morning') for (const at of ch.junkPlan) out.push(junk(st, ch, rng, at));
+    if (when === 'night' || when === 'slot') { const c = maybeCall(st, ch, rng, R, when); if (c) out.push(...c); }
+    refreshProfiles(st, R);
+    return out;
+  });
+}
+
+function junk(st: GameState, ch: ChatState, rng: Rng, at: number): ChatThread {
+  const free = CHAT.junk.filter((j) => (ch.used[j.id] ?? -999) <= st.day - 7);
+  const j = free[rng.int(0, Math.max(0, free.length - 1))] ?? CHAT.junk[0]!;
+  ch.used[j.id] = st.day;
+  const vars = { 그룹: st.group.name, 회사: st.company.name, 이름: st.members[rng.int(0, st.members.length - 1)]?.name ?? '' };
+  const text = render(j.text, vars) ?? j.text;
+  const t: ChatThread = { id: `c${st.day}.${ch.seq++}:${j.id}:junk`, kind: 'junk', room: 'junk', tpl: j.id, members: [], at, lines: [{ at, from: 'junk', text, meta: j.from }], turn: -1, status: 'read', read: false, chosen: [], vars: {} };
+  if (j.heard) addHeard(st, ch, j.from, '', j.heard, vars);
+  ch.threads.push(t);
+  return t;
+}
+
+// ── 답하기 ─────────────────────────────────────────
+/** 그 줄기에서 고를 답: 데이터 답 2~3개 + 선 긋기(없으면 기본 하나를 붙임). 단톡은 끼어들기 / 그냥 보기. */
+export function threadOptions(st: GameState, t: ChatThread): { id: string; label: string; line: boolean }[] {
+  if (t.status !== 'wait' || t.turn < 0) return [];
+  if (t.kind === 'group') {
+    const g = CHAT.group.find((x) => x.id === t.tpl);
+    return g ? [{ id: 'join', label: g.join.label, line: false }, { id: 'watch', label: CHAT.notes.watch!, line: true }] : [];
+  }
+  const turn = tplOf(t)?.turns?.[t.turn];
+  if (!turn) return [];
+  const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
+  if (!list.some((x) => x.line)) {
+    const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
+    list.push({ id: 'line', label: d.label, line: true });
+  }
+  return list;
+}
+const fill = (st: GameState, s: string, vars: Record<string, string>) => render(s, { 그룹: st.group.name, 회사: st.company.name, ...vars }) ?? s.replace(/\{[^}]*\}/g, '');
+
+export function tplOf(t: ChatThread): Tpl | undefined {
+  if (t.arc) return CHAT.arcs.find((a) => a.id === t.arc!.id)?.parts[t.arc.part];
+  if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
+  return CHAT.templates.find((x) => x.id === t.tpl);
+}
+
+/** 짧은 효과 키 → 효과 사전. r 라포 · c 케미 · g 가드 · mo 의욕 · me 멘탈 · st 체력 · trust 신임 · tag 기억 태그. */
+const KEY: Record<string, string> = { r: 'm.rapport', c: 'm.chemi', g: 'm.guard', mo: 'm.motivation', me: 'm.mental', st: 'm.stamina', trust: 'co.trust', combi: 'pair.combi', crack: 'pair.crack' };
+function toEffects(eff: Record<string, number | string> | undefined, scale: number): Effects {
+  const out: Effects = {};
+  for (const [k, v] of Object.entries(eff ?? {})) {
+    if (k === 'tag' && typeof v === 'string') out[`mem:${v}:1`] = 1;
+    else if (k === 'tag2' && typeof v === 'string') out[`mem:${v}:2`] = 1;
+    else if (typeof v === 'number' && KEY[k]) out[KEY[k]!] = (out[KEY[k]!] ?? 0) + v * scale;
+  }
+  return out;
+}
+
+/** 효과 반영(사건 한 번 = 반영 한 번, id로 중복 막음). 쌍 축(콤비 · 크랙)은 그 멤버와 상대 사이에만. */
+function applyChatEffects(st: GameState, evId: string, members: string[], eff: Effects, R: Rules, other?: string): void {
+  const own: Effects = {}, pair: Effects = {};
+  for (const [k, v] of Object.entries(eff)) (k.startsWith('pair.') ? pair : own)[k] = v;
+  if (Object.keys(own).length) applyEvent(st, buildEvent(st, { id: evId, day: st.day, minute: st.minute, kind: 'chat' }, own, { members, scale: 1 }, R), R);
+  if (Object.keys(pair).length && other && members[0]) {
+    applyEvent(st, buildEvent(st, { id: `${evId}#pair`, day: st.day, minute: st.minute, kind: 'chat' }, pair, { members: [members[0], other], scale: 1 }, R), R);
+  }
+}
+
+/** 단절 누적 → 경고(짧은 답 → 상태 메시지 비움) → 닫힘. 닫힘은 2단 경고가 하루 전에 나간 뒤에만. */
+function bump(st: GameState, id: string, by: number, R: Rules): void {
+  const ch = ensureChat(st);
+  const B = C(R).bond;
+  if (ch.closed[id] !== undefined) return;
+  const s = Math.max(0, (ch.strain[id] ?? 0) + by);
+  ch.strain[id] = s;
+  const w = ch.warn[id] ?? { lv: 0, day: -1 };
+  if (s >= B.close && w.lv >= 2 && w.day < st.day) {
+    ch.closed[id] = st.day;
+    applyChatEffects(st, `chat:close:${id}:${st.day}`, [id], { 'mem:연락_닫음:3': 1 }, R);
+  } else if (s >= B.warn2 && w.lv < 2) ch.warn[id] = { lv: 2, day: st.day };
+  else if (s >= B.warn1 && w.lv < 1) ch.warn[id] = { lv: 1, day: st.day };
+  else if (s < B.warn1 - 1 && w.lv > 0) ch.warn[id] = { lv: 0, day: st.day }; // 다정한 답이 쌓이면 신호가 풀림
+}
+
+/** 답 고르기. 고른 답은 바꿀 수 없음(다시 읽기만). 잘못된 요청이면 false. */
+export function replyChat(st: GameState, threadId: string, optId: string, R: Rules): boolean {
+  const ch = ensureChat(st);
+  const t = ch.threads.find((x) => x.id === threadId);
+  if (!t || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t)) return false;
+  const opts = threadOptions(st, t);
+  const o = opts.find((x) => x.id === optId);
+  if (!o) return false;
+  t.read = true;
+  const at = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0) + 1;
+  const scale = C(R).effectScale;
+  const evId = `chat:${t.id}:${t.turn}:${optId}`;
+  if (t.kind === 'group') {
+    const g = CHAT.group.find((x) => x.id === t.tpl)!;
+    t.chosen.push(optId);
+    if (optId === 'watch') t.lines.push({ at, from: 'system', text: CHAT.notes.seen!, kind: 'note' });
+    else {
+      t.lines.push({ at, from: 'manager', text: fill(st, g.join.label, t.vars) });
+      const chem = t.members.reduce((a, id) => a + (st.rel.mgr[id]?.chemi ?? 50), 0) / Math.max(1, t.members.length);
+      const good = (hashStr(evId) % 100) < chem + 20; // 케미가 높을수록 끼어들어도 분위기가 살아남(결정적)
+      const b = good ? g.join.good : g.join.bad;
+      const cast = Object.fromEntries(['A', 'B', 'C', 'D'].map((k, i) => [k, t.members[i] ?? t.members[0]!]));
+      b.lines.forEach(([k, text], i) => { const from = cast[k] ?? t.members[0]!; for (const x of voice(st, from, text, t.vars, evId + i, R)) t.lines.push({ at: at + 1 + i, from, text: x }); });
+      applyChatEffects(st, evId, t.members, toEffects(b.eff, scale), R);
+    }
+    t.turn = -1; t.status = 'done';
+    return true;
+  }
+  const tp = tplOf(t)!;
+  const turn = tp.turns![t.turn]!;
+  const idx = turn.replies.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
+  const r: Reply = idx >= 0 ? turn.replies[idx]! : CHAT.lineDefault.find((d) => d.label === o.label) ?? CHAT.lineDefault[0]!;
+  t.chosen.push(optId);
+  t.lines.push({ at, from: 'manager', text: o.label });
+  const who = t.kind === 'outsider' ? null : t.members[0] ?? null;
+  const from = who ?? t.room;
+  const say = r.say ?? (o.line ? CHAT.lineDefault[0]!.say : undefined);
+  if (say) voice(st, who, say, t.vars, evId, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from, text: x }));
+  applyChatEffects(st, evId, t.members, toEffects(r.eff, scale), R, t.vars['_other']);
+  if (who && t.kind !== 'outsider') {
+    if (r.tone === 'hurt') bump(st, who, C(R).bond.hurtStrain, R);
+    else if (r.tone === 'warm' || (!o.line && r.tone !== 'line')) bump(st, who, -C(R).bond.warmRelief, R);
+  }
+  if (t.arc && ch.arc && ch.arc.id === t.arc.id) ch.arc.score += r.arc ?? (r.tone === 'hurt' ? -2 : o.line ? -1 : 1);
+  t.turn += 1;
+  if (t.turn >= tp.turns!.length) finishThread(st, t, R);
+  return true;
+}
+
+function finishThread(st: GameState, t: ChatThread, R: Rules): void {
+  t.turn = -1;
+  if (t.status === 'wait') t.status = 'done';
+  const ch = ensureChat(st);
+  if (!t.arc || !ch.arc || ch.arc.id !== t.arc.id) return;
+  const a = ch.arc;
+  const def = CHAT.arcs.find((d) => d.id === a.id)!;
+  a.part += 1;
+  if (a.part >= def.parts.length) {
+    const end = a.score >= 0 ? def.end.good : def.end.bad;
+    const at = (t.lines.at(-1)?.at ?? absNow(st)) + 1;
+    voice(st, a.member, end.say, t.vars, `${t.id}:end`, R).forEach((x, i) => t.lines.push({ at: at + i, from: a.member, text: x }));
+    applyChatEffects(st, `chat:arc:${a.id}:end`, [a.member], toEffects(end.eff, C(R).effectScale), R, a.other ?? undefined);
+    ch.arcsDone.push(a.id);
+    ch.arc = null;
+    ch.arcRest = st.day + C(R).arc.restDays;
+    return;
+  }
+  const [lo, hi] = C(R).arc.gap;
+  a.next = st.day + lo + (hashStr(t.id) % (hi - lo + 1));
+}
+
+// ── 읽음 · 읽씹 ─────────────────────────────────────
+export const arrived = (st: GameState, t: { at: number }) => t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day);
+
+/** 방을 열면 도착한 것을 읽음으로. 프로필 점도 지움. */
+export function readRoom(st: GameState, room: string): void {
+  const ch = ensureChat(st);
+  for (const t of ch.threads) if (t.room === room && arrived(st, t)) t.read = true;
+  if (ch.profiles[room]) ch.profiles[room]!.seen = true;
+}
+
+/** 답 기다리는 연락이 지나감(읽씹). force = 하루 끝. 멤버의 기대 답 속도로 갈림 — 벌이 아니라 다음 말투 · 작은 라포. */
+export function settleOverdue(st: GameState, R: Rules, force = false): number {
+  const ch = st.chat;
+  if (!ch) return 0;
+  const I = C(R).ignore;
+  let n = 0;
+  for (const t of ch.threads) {
+    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t)) continue;
+    const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
+    const m = who ? member(st, who) : undefined;
+    const late = absNow(st) - t.at;
+    const ex = m ? expectOf(st, m, R) : 'late_ok';
+    const overdue = force ? dayOf(t.at) < st.day : ex === 'half' && late >= I.halfDayMinutes;
+    if (!overdue) continue;
+    t.status = t.kind === 'group' ? 'done' : 'ignored';
+    if (t.kind === 'group') { t.turn = -1; continue; }
+    n++;
+    if (t.arc) { if (ch.arc?.id === t.arc.id) ch.arc.score -= 1; finishThread(st, t, R); }
+    else t.turn = -1;
+    if (!m) continue;
+    const id = m.id;
+    let dr = 0, strain = 0;
+    if (ex === 'half') { dr = I.rapport; strain = C(R).bond.ignoreStrain; ch.sulk[id] = true; }
+    else if (ex === 'read_ok') { if (!t.read) { dr = I.readOkRapport; strain = C(R).bond.ignoreStrain / 2; } }
+    else strain = C(R).bond.ignoreStrain / 2;
+    const days = (ch.ignored[id] ??= []);
+    days.push(st.day);
+    ch.ignored[id] = days.filter((d) => d > st.day - I.repeatDays);
+    const eff: Effects = dr ? { 'm.rapport': dr } : {};
+    if (ch.ignored[id]!.length >= I.repeatCount) eff['mem:답_없음:1'] = 1;
+    applyChatEffects(st, `chat:ignore:${t.id}`, [id], eff, R);
+    if (strain) bump(st, id, strain, R);
+  }
+  return n;
+}
+
+// ── 매니저가 먼저 톡(하루 2번, 통화 포함) ───────────
+export function firstLeft(st: GameState, R: Rules): number {
+  const ch = st.chat;
+  if (!ch || ch.day !== st.day) return C(R).first.perDay;
+  return ch.firstLeft;
+}
+
+/** 매니저가 먼저 보냄. kind = hi(안부) · praise(칭찬) · yesterday(어제 일) · plan(일정 알림) · call(전화 걸기). */
+export function sendFirst(st: GameState, to: string, kind: string, R: Rules): ChatThread | null {
+  if (!chatOpen(st, R)) return null;
+  const ch = ensureChat(st);
+  if (ch.day !== st.day) withRng(st, (rng) => newDay(st, ch, rng, R));
+  const m = member(st, to);
+  const k = CHAT.first.kinds.find((x) => x.id === kind);
+  if (!m || !k || ch.firstLeft <= 0) return null;
+  if (kind === 'call' && (ch.callDay === st.day || !callOpen(st, R) || ch.call?.status === 'ring' || ch.call?.status === 'live')) return null;
+  ch.firstLeft -= 1;
+  const at = absNow(st);
+  const id = `c${st.day}.${ch.seq++}:first-${kind}:${to}`;
+  const vars = { 이름: m.name };
+  // 같은 멤버에게 연달아 보낸 날 수만큼 효과가 줄어듦
+  const log = (ch.firstLog[to] ??= []);
+  let streak = 0;
+  for (let d = st.day - 1; log.includes(d); d--) streak++;
+  if (!log.includes(st.day)) log.push(st.day);
+  ch.firstLog[to] = log.filter((d) => d > st.day - 14);
+  const scale = C(R).effectScale * Math.pow(C(R).first.fade, streak);
+  const t: ChatThread = { id, kind: kind === 'call' ? 'call' : 'first', room: to, tpl: `first-${kind}`, members: [to], at, lines: [], turn: -1, status: 'done', read: true, chosen: [kind], vars };
+  if (kind !== 'call') t.lines.push({ at, from: 'manager', text: fill(st, k.text, vars) });
+  if (ch.closed[to] !== undefined) {
+    t.lines.push({ at: at + 1, from: 'system', text: CHAT.notes.unread!, kind: 'note' });
+    ch.threads.push(t);
+    return t;
+  }
+  const rel = st.rel.mgr[to]!;
+  const reaction: 'good' | 'flat' | 'cool' = guardBand(rel.guard, R) === 'high' ? 'cool'
+    : bandOf(m.state.mental, R) === 'low' || bandOf(m.state.stamina, R) === 'low' ? 'flat' : 'good';
+  if (kind === 'call') {
+    ch.callDay = st.day;
+    const script = CHAT.calls.find((c) => c.id === CHAT.first.mgrCall)!;
+    t.lines.push({ at, from: 'system', text: CHAT.notes.mgrCall!, kind: 'note' });
+    script.lines.forEach((v, i) => voice(st, to, v, vars, `${id}:${i}`, R).forEach((x) => t.lines.push({ at: at + 1 + i, from: to, text: x })));
+  }
+  voice(st, to, CHAT.first.replies[kind]![reaction], vars, id, R).forEach((x, i) => t.lines.push({ at: at + 20 + i, from: to, text: x }));
+  const eff = toEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
+  applyChatEffects(st, `chat:${id}`, [to], eff, R);
+  bump(st, to, -C(R).bond.warmRelief * (streak ? 0.5 : 1), R);
+  ch.threads.push(t);
+  return t;
+}
+
+// ── 통화(하루 최대 1통, 밤 또는 긴급) ───────────────
+function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot' | 'night'): ChatThread[] | null {
+  const K = C(R).call;
+  if (!callOpen(st, R) || ch.callDay === st.day || hasBlocking(st)) return null;
+  const urgentOnly = when === 'slot';
+  const opts: { def: CallDef; m: Member; w: number; urgent: boolean }[] = [];
+  for (const m of st.members) {
+    if (ch.closed[m.id] !== undefined) continue;
+    const urgent = m.state.mental <= K.urgentMental;
+    if (urgentOnly && !urgent) continue;
+    for (const def of CHAT.calls) {
+      if (def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
+      if (!memberCond(st, m, def.when, R, {})) continue;
+      const low = m.state.mental <= K.mentalLow;
+      opts.push({ def, m, urgent, w: propensity(st, m, R) * (low || urgent ? 2 : 1) });
+    }
+  }
+  if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
+  const o = pickW(rng, opts.filter((x) => !urgentOnly || x.urgent), (x) => x.w);
+  if (!o) return null;
+  ch.callDay = st.day;
+  const at = when === 'night' ? st.day * 1440 + Math.max(st.minute, K.nightFrom) + rng.int(0, 90) : absNow(st) + rng.int(5, 30);
+  ch.call = { id: `call${st.day}:${o.m.id}`, member: o.m.id, script: o.def.id, at, status: 'ring', urgent: o.urgent, thread: null };
+  return [];
+}
+
+export const ringing = (st: GameState): ChatCall | null => {
+  const c = st.chat?.call;
+  return c && c.status === 'ring' && arrived(st, c) ? c : null;
+};
+export const liveCall = (st: GameState): ChatCall | null => (st.chat?.call?.status === 'live' ? st.chat.call : null);
+
+/** 받기: 도트 얼굴 + 4~8줄이 대화에 들어가고 선택이 남음. later면 '나중에 걸기'를 다시 거는 것. */
+export function answerCall(st: GameState, R: Rules): boolean {
+  const ch = st.chat;
+  const c = ch?.call;
+  if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
+  const def = CHAT.calls.find((d) => d.id === c.script)!;
+  const m = member(st, c.member);
+  if (!m) return false;
+  const at = Math.max(absNow(st), c.at);
+  const vars = { 이름: m.name };
+  const t: ChatThread = { id: `${c.id}:talk`, kind: 'call', room: c.member, tpl: def.id, members: [c.member], at, lines: [{ at, from: 'system', text: CHAT.notes.callIn!, kind: 'note' }], turn: 0, status: 'wait', read: true, chosen: [], vars };
+  def.lines.forEach((v, i) => voice(st, c.member, v, vars, `${c.id}:${i}`, R).forEach((x) => t.lines.push({ at: at + 1 + i, from: c.member, text: x })));
+  ch.threads.push(t);
+  c.status = 'live';
+  c.thread = t.id;
+  return true;
+}
+
+export function callOptions(st: GameState): { id: string; label: string }[] {
+  const c = liveCall(st);
+  const def = c && CHAT.calls.find((d) => d.id === c.script);
+  return def ? def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label })) : [];
+}
+
+export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
+  const ch = st.chat;
+  const c = liveCall(st);
+  if (!ch || !c) return false;
+  const def = CHAT.calls.find((d) => d.id === c.script)!;
+  const idx = def.choices.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
+  const r = def.choices[idx];
+  const t = ch.threads.find((x) => x.id === c.thread);
+  if (!r || !t) return false;
+  const at = (t.lines.at(-1)?.at ?? absNow(st)) + 1;
+  t.lines.push({ at, from: 'manager', text: r.label });
+  if (r.say) voice(st, c.member, r.say, t.vars, `${c.id}:end`, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from: c.member, text: x }));
+  t.lines.push({ at: at + 5, from: 'system', text: CHAT.notes.callEnd!, kind: 'note' });
+  t.chosen.push(optId);
+  t.turn = -1; t.status = 'done';
+  applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], toEffects(r.eff, C(R).effectScale), R);
+  if (r.tone === 'hurt') bump(st, c.member, C(R).bond.hurtStrain, R);
+  else bump(st, c.member, -C(R).bond.warmRelief, R);
+  c.status = 'done';
+  return true;
+}
+
+/** 나중에 걸기: 다음 칸 시작 전까지 다시 걸 수 있음(그 전에 안 걸면 부재중). */
+export function laterCall(st: GameState): boolean {
+  const c = st.chat?.call;
+  if (!c || c.status !== 'ring') return false;
+  c.status = 'later';
+  return true;
+}
+
+/** 안 받기 → 부재중 → 잠시 뒤 톡 한 줄(멤버마다 다른 뜻). */
+export function declineCall(st: GameState, R: Rules): boolean {
+  const c = st.chat?.call;
+  if (!c || (c.status !== 'ring' && c.status !== 'later')) return false;
+  missCall(st, R);
+  return true;
+}
+
+function missCall(st: GameState, R: Rules): void {
+  const ch = st.chat!;
+  const c = ch.call!;
+  const m = member(st, c.member);
+  c.status = 'missed';
+  if (!m) return;
+  const at = Math.max(c.at, Math.min(absNow(st), c.at + 60));
+  const ex = expectOf(st, m, R);
+  const t: ChatThread = { id: `${c.id}:missed`, kind: 'call', room: c.member, tpl: c.script, members: [c.member], at, lines: [{ at, from: 'system', text: CHAT.notes.missed!, kind: 'note' }], turn: -1, status: 'read', read: false, chosen: [], vars: { 이름: m.name } };
+  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  ch.threads.push(t);
+  if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }
+  if (c.urgent) applyChatEffects(st, `chat:${c.id}:missed`, [c.member], { 'm.mental': -2 }, R);
+}
+
+/** 칸이 새로 시작될 때: '나중에 걸기'로 미룬 통화는 부재중. */
+export function expireLaterCall(st: GameState, R: Rules): void {
+  const c = st.chat?.call;
+  if (c && c.status === 'later') missCall(st, R);
+}
+
+// ── 프로필(상태 메시지 · 사진) ──────────────────────
+function profileNow(st: GameState, m: Member, R: Rules): { status: string; photo: string } {
+  const ch = ensureChat(st);
+  const P = CHAT.profiles;
+  const pickOf = (pool: string, seed: string) => { const xs = P.pools[pool] ?? ['']; return xs[hashStr(seed) % xs.length] ?? ''; };
+  const photoOf = (pool: string, seed: string) => { const xs = P.photos[pool] ?? P.photos['plain'] ?? ['']; return xs[hashStr(seed) % xs.length] ?? ''; };
+  const wk = Math.floor(st.day / 4);
+  if (ch.closed[m.id] !== undefined || (ch.warn[m.id]?.lv ?? 0) >= 2) return { status: '', photo: '' }; // 비는 것도 신호
+  if (ch.arc?.member === m.id) {
+    const part = CHAT.arcs.find((a) => a.id === ch.arc!.id)?.parts[Math.max(0, ch.arc.part - 1)];
+    if (part?.status && ch.arc.part > 0) return { status: part.status, photo: photoOf('arc', m.id + ch.arc.id) };
+  }
+  let pool = 'plain';
+  if (bandOf(m.state.stamina, R) === 'low') pool = 'tired';
+  else if (bandOf(m.state.mental, R) === 'low') pool = 'down';
+  else if (bandOf(m.state.motivation, R) === 'high') pool = 'fired';
+  else if (st.memories.some((x) => x.owner === m.id && x.targets.includes('manager') && x.status === 'active' && st.day - x.learnedDay <= 3)) pool = 'mem';
+  return { status: pickOf(pool, `${m.id}:${pool}:${wk}`), photo: photoOf(pool, `${m.id}:${wk}`) };
+}
+
+export function refreshProfiles(st: GameState, R: Rules): void {
+  const ch = ensureChat(st);
+  for (const m of st.members) {
+    const now = profileNow(st, m, R);
+    const was = ch.profiles[m.id];
+    if (!was) ch.profiles[m.id] = { ...now, day: st.day, seen: true };
+    else if (was.status !== now.status || was.photo !== now.photo) ch.profiles[m.id] = { ...now, day: st.day, seen: false };
+  }
+}
+export const profileOf = (st: GameState, id: string): ChatProfile | undefined => st.chat?.profiles[id];
+
+// ── 화면이 읽는 요약 ────────────────────────────────
+export const isClosed = (st: GameState, id: string) => st.chat?.closed[id] !== undefined;
+/** 답할 연락 수(도착한 것만, 단톡 잡담 제외). */
+export function waitingCount(st: GameState): number {
+  return (st.chat?.threads ?? []).filter((t) => t.status === 'wait' && t.kind !== 'group' && t.kind !== 'call' && arrived(st, t)).length;
+}
+export function unreadCount(st: GameState, room?: string): number {
+  return (st.chat?.threads ?? []).filter((t) => !t.read && arrived(st, t) && t.room !== 'junk' && (!room || t.room === room)).length;
+}
+/** 오늘 들어온 사연 화(장면 위 한 줄 알림). */
+export function arcToday(st: GameState): ChatThread | undefined {
+  return (st.chat?.threads ?? []).find((t) => t.arc && dayOf(t.at) === st.day && arrived(st, t) && !t.read);
+}
+
+/** 한 번 '맥박': 아침 뽑기 · 밤 뽑기 · 반나절 읽씹 처리. 게임 층이 틱마다 부름(뽑기는 날마다 한 번씩만). */
+export function chatPulse(st: GameState, R: Rules): void {
+  if (!chatOpen(st, R)) return;
+  if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
+  drawChat(st, 'morning', R);
+  if (st.phase === 'night') drawChat(st, 'night', R);
+  settleOverdue(st, R);
+}
+
+/** 칸(업무)이 끝났을 때: 칸 결과 계기로 뽑기 한 번 + 미룬 통화 정리. */
+export function chatAfterSlot(st: GameState, members: string[], grade: string, uid: string, R: Rules): void {
+  if (!chatOpen(st, R)) return;
+  expireLaterCall(st, R);
+  const g = grade === 'great' ? 'great' : grade === 'fail' || grade === 'botch' ? 'bad' : null;
+  const slotGrade = g ? Object.fromEntries(members.map((id) => [id, g])) as Record<string, 'great' | 'bad'> : {};
+  drawChat(st, 'morning', R);
+  drawChat(st, 'slot', R, { slotGrade }, `slot:${uid}`);
+}
+
+/** 개발자 도구: 지금 첫 멤버에게서 전화가 걸려 오게(하루 1통 제한은 무시). */
+export function devCall(st: GameState, R: Rules): void {
+  const m = st.members[0];
+  if (!m) return;
+  const ch = ensureChat(st);
+  if (ch.day !== st.day) withRng(st, (rng) => newDay(st, ch, rng, R));
+  const def = CHAT.calls.find((c) => c.id === 'call_cant_sleep')!;
+  ch.callDay = st.day;
+  ch.call = { id: `call${st.day}:${m.id}:dev${ch.seq++}`, member: m.id, script: def.id, at: absNow(st), status: 'ring', urgent: false, thread: null };
+}
+
+export type { ChatArc, ChatCall, ChatLine, ChatProfile, ChatState, ChatThread };

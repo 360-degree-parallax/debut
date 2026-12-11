@@ -20,6 +20,7 @@ import { MonthBook } from './MonthBook';
 import { openReport } from '../core/notebook';
 import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
+import { Chat, HeardNotes, IncomingCall, chatBadge } from './Chat';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
@@ -109,7 +110,7 @@ export function App() {
   const urgent = open.find((i) => i.blocking);
   const unread = s.inbox.filter((m) => !m.read).length;
   const unreadIn = (chs: readonly string[]) => s.inbox.filter((m) => !m.read && chs.includes(m.channel)).length;
-  const count: Record<Tab, number> = { today: 0, chat: unreadIn(CHAT_CH), news: unreadIn(NEWS_CH), note: 0, me: 0 };
+  const count: Record<Tab, number> = { today: 0, chat: chatBadge(s), news: unreadIn(NEWS_CH), note: 0, me: 0 };
   void unread; void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -146,7 +147,7 @@ export function App() {
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
       <main class="tabbed">
-        <Phone s={s} run={run} choose={choose} chans={CHAT_CH} title="채팅 · LINK" pane="pane-chat" />
+        <Chat s={s} run={run} choose={choose} />
         <Phone s={s} run={run} choose={choose} chans={NEWS_CH} title="소식" pane="pane-news" />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
         <aside>
@@ -175,11 +176,11 @@ export function App() {
         ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
             <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
           </Modal>
-        : urgent && (
-          <Modal urgent>
+        : urgent
+        ? <Modal urgent>
             <IncidentCard s={s} inc={urgent} choose={choose} modal />
           </Modal>
-        )}
+        : <IncomingCall s={s} run={run} />}
     </div>
   );
 }
@@ -662,6 +663,7 @@ function Notebook({ s }: { s: GameState }) {
         </div>
       ))}
       {s.members.length === 0 && <p class="muted">아직 연습생이 없다.</p>}
+      <HeardNotes s={s} />
       {featureOpen(s, 'social', R) && <h2>관계 한줄평</h2>}
       {featureOpen(s, 'social', R) && <ul class="oneliners">
         {subjects(s).map(({ label, s: sub }) => (

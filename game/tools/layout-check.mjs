@@ -1,6 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 사건 창 · 월말 노트북.
+// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 채팅 방 · 전화 창 · 통화 중 · 사건 창 · 월말 노트북.
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -18,7 +18,7 @@ const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [128
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .chat-rooms, .chat-log, .chat-opts, .call-lines')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -78,6 +78,22 @@ for (const [w, h] of SIZES) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
+  }
+  // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
+  await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  await page.locator('.chat-room').first().click();
+  await page.waitForTimeout(120);
+  await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
+  await page.locator('.chat-back').click();
+  await dev(page, '전화 걸려 오게(채팅 시험)');
+  await page.waitForTimeout(350);
+  await rec(await page.locator('.call-modal').count() ? '전화 창' : '전화 창(안 열림)');
+  if (await page.locator('.call-acts button.primary').count()) {
+    await page.locator('.call-acts button.primary').click();
+    await page.waitForTimeout(350);
+    await rec(await page.locator('.call-lines').count() ? '통화 중' : '통화 중(안 열림)');
+    await page.locator('.call-acts .chat-opt').first().click();
+    await page.waitForTimeout(80);
   }
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)

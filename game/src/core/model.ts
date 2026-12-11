@@ -1,7 +1,8 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
+import type { ChatState } from './chat-model';
 
-export const SAVE_VERSION = 5; // 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 6; // 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -301,6 +302,8 @@ export interface GameState {
   hand?: HandState | null;
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
   ops?: CompanyOps;
+  /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
+  chat?: ChatState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */

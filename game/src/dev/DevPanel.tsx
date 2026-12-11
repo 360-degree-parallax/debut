@@ -7,6 +7,7 @@ import { act, R } from '../game';
 import { openReport } from '../core/notebook';
 import { handActive } from '../core/hand';
 import { selectSkew } from '../core/opening';
+import { devCall } from '../core/chat';
 
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
@@ -48,6 +49,7 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { x.manager.xp.negotiate = (x.manager.xp.negotiate ?? 0) + 6; })}>협상 경험 +6</button>
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devCall(x, R))}>전화 걸려 오게(채팅 시험)</button>
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}

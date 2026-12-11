@@ -47,6 +47,30 @@ export interface Rules {
   hand: HandRules;
   /** 회사 운영 · 데뷔 뒤 목표(manager-company §15-4, 가안). 엔진은 company.ts. */
   company: CompanyRules;
+  /** LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, 가안). 엔진은 chat.ts. */
+  chat: ChatRules;
+}
+
+/** 채팅(con-05-chat.md). 값은 모두 가안. */
+export interface ChatRules {
+  quota: [number, number];
+  replyable: [number, number];
+  perPerson: number;
+  groupPerDay: number;
+  templateRest: number;
+  drawShare: { morning: number; slot: number };
+  junkPerDay: [number, number];
+  propensity: { talk: number; chemi: number; motivation: number; rapport: number; guard: number; min: number };
+  timeWeight: Record<'day' | 'night', Record<'day' | 'night' | 'any', number>>;
+  kindWeight: { member: number; group: number; outsider: number };
+  first: { perDay: number; fade: number };
+  arc: { gap: [number, number]; startP: number; firstDay: number; restDays: number };
+  ignore: { halfDayMinutes: number; rapport: number; readOkRapport: number; repeatDays: number; repeatCount: number };
+  bond: { ignoreStrain: number; hurtStrain: number; warmRelief: number; nightRelief: number; warn1: number; warn2: number; close: number; reopenRapport: number };
+  call: { perDay: number; nightFrom: number; p: number; mentalLow: number; urgentMental: number; fromDay: number };
+  typing: { baseMs: number; perStage: number; perWarn: number; minMs: number };
+  keepDays: number;
+  effectScale: number;
 }
 
 export interface NotebookRules {
@@ -148,6 +172,7 @@ export const RULES: Rules = {
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
+  chat: Object.fromEntries(Object.entries(r.chat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ChatRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

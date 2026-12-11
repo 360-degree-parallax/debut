@@ -23,6 +23,9 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
+import {
+  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
+} from './core/chat';
 import { memberMessages, resultText } from './text/lines';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 
@@ -35,6 +38,7 @@ export function newTestGame(seed = 20261211): GameState {
   st.briefing = ['첫날 아침이다. 손패에서 카드를 골라 오전 · 오후 칸에 넣는다.', `${st.checkpoint.name}까지 ${st.checkpoint.day}일.`];
   for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 첫 한줄평 저장
   handMorning(st);
+  chatPulse(st, R);
   return st;
 }
 
@@ -97,6 +101,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
+  chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
@@ -208,10 +213,21 @@ export const act = {
   pass: (st: GameState, id: string) => passCandidate(st, id),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => startRun(st),
-  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); return r; },
-  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); return r; },
-  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); handMorning(st); },
+  start: (st: GameState) => { startRun(st); chatPulse(st, R); },
+  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
+  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
+  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); handMorning(st); chatPulse(st, R); },
+  // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
+  chat: {
+    pulse: (st: GameState) => chatPulse(st, R),
+    read: (st: GameState, room: string) => readRoom(st, room),
+    reply: (st: GameState, thread: string, opt: string) => replyChat(st, thread, opt, R),
+    first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
+    answer: (st: GameState) => answerCall(st, R),
+    later: (st: GameState) => laterCall(st),
+    decline: (st: GameState) => declineCall(st, R),
+    callChoose: (st: GameState, opt: string) => chooseCall(st, opt, R),
+  },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
     ensure: (st: GameState) => handMorning(st),
@@ -220,7 +236,7 @@ export const act = {
     approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
     clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
     reroll: (st: GameState) => reroll(st, R),
-    start: (st: GameState) => startHandDay(st, R),
+    start: (st: GameState) => { const e = startHandDay(st, R); chatPulse(st, R); return e; },
     devRedraw: (st: GameState) => devRedraw(st, R),
     devUrgent: (st: GameState) => devUrgent(st, R),
   },

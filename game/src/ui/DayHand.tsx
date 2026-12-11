@@ -9,6 +9,7 @@ import { featureOpen } from '../core/opening';
 import { approachOpen, taskChance, taskDef } from '../core/tasks';
 import { OPENING_TEXT } from '../core/opening';
 import { act, guideToday, R } from '../game';
+import { arcToday, roomName, waitingCount as chatWaiting } from '../core/chat';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -75,7 +76,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   const h = s.hand;
   const planning = s.phase === 'morning' || s.phase === 'queue';
   const apprOpen = featureOpen(s, 'approach', R);
-  const openCount = s.incidents.filter((i) => i.status === 'open' && !i.blocking).length;
+  const openCount = s.incidents.filter((i) => i.status === 'open' && !i.blocking).length + chatWaiting(s); // 사건 연락 + 답 기다리는 톡(LINK)
   const tips = s.opening && !s.opening.skipTips && s.opening.stage !== 'done' && Object.values(R.opening.unlocks).some((d) => d > s.day);
 
   // 글: 브리핑 3~4문장, 나머지는 「자세히」
@@ -157,6 +158,8 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
       }
     }
     if (openCount) links.push({ key: 'chat', label: `답할 연락 ${openCount}건 — 채팅 보기`, on: goChat });
+    const arc = arcToday(s);
+    if (arc) links.push({ key: 'arc', label: `${roomName(s, arc.room)}에게서 긴 톡이 왔다`, on: goChat });
   } else if (s.phase === 'running' && s.running) {
     const slot = s.running.order.slot;
     const t = taskDef(s.running.order.task);

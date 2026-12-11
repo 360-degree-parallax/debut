@@ -7,6 +7,7 @@ import { ensureHand, placeFixed, startHandDay, slotTakenByIncident } from '../sr
 import { chooseIncident, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
 import { SPEECH_LABEL, TEMPER_LABEL } from '../src/core/labels';
 import { CORE_SKILLS, SKILLS, type GameState } from '../src/core/model';
+import { SAVE_VERSION } from '../src/core/model';
 import {
   SELECT_QUESTIONS, askQuestion, buildWeekReport, candidateView, castRoute, closeWeekReport, confirmTeam, featureOpen,
   finishPrologue, newOpeningGame, openWeekReport, openingNight, passCandidate, perceived, potentialRange, routeBlock,
@@ -435,7 +436,7 @@ describe('같은 시드 + 같은 행동 = 같은 판 · 저장', () => {
     const v3: Record<string, any> = { ...st, version: 3, company: { ...st.company } };
     delete v3.opening; delete v3.otherCompany; delete v3.calendar; delete v3.company.debutDay;
     const back = deserialize(JSON.stringify(v3));
-    expect(back.version).toBe(5);
+    expect(back.version).toBe(SAVE_VERSION); // 옛 판은 변환 사슬로 지금 판까지
     expect(back.company.debutDay).toBe(0);
     expect(back.opening).toBeNull();
     endDay(back, R, F);
@@ -459,7 +460,7 @@ describe('같은 시드 + 같은 행동 = 같은 판 · 저장', () => {
     delete v4.opening.select; delete v4.opening.weekStart; delete v4.opening.weekReport;
     v4.checkpoint = { day: v4.day, name: '데뷔 평가', done: true, result: '통과' };
     const back = deserialize(JSON.stringify(v4));
-    expect(back.version).toBe(5);
+    expect(back.version).toBe(SAVE_VERSION); // 옛 판은 변환 사슬로 지금 판까지
     expect(back.opening!.stage).toBe('play');
     expect(back.opening!.select).toBeNull();
     expect(back.checkpoint.done).toBe(false);
