@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-11 — main(1539bcb까지), `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지), `codex/junik-reference-2026-12-11`(044993f까지) 확인.
 
-**다음 새 번호: RES-078**
+**다음 새 번호: RES-079**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -74,6 +74,7 @@
 | RES-075 후속 | 텀블벅 리워드 상세(디지털 굿즈 · 한정 혜택 · 제작량 · 일정 · 가격 · 원가 가설) (Codex 인계 5번, P1) | 예약(미실행, Codex 창작 기획) — 정책·실제 수치는 RES-075 출처를 따름. BM V5 잠정 리워드(LINK 대화권 포함)와 RES-075 제안(첫 펀딩은 대화권 제외, 텀블벅 문의 후)이 충돌 → 문의 답 받은 뒤 정함 | Codex | [BM V5](../02-product/bloom-bm-pricing.md) · [인계](claude-production-handoff-2026-12-11.md) · RES-075 · 065 |
 | RES-076 | 업적 시스템 — 스토리·육성·관계 게임의 업적 구조, Steam 달성률 분포, 모바일·웹 칭호·도감·배지, 업적 효과 연구와 부작용 (`res-076-achievement-system`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | 새 주제(find.py 업적 3줄뿐) · RES-025(CENTER 업적 152) · RES-072(Steam 달성률) · RES-057 · RES-069 |
 | RES-077 | K-POP 남자 아이돌 공개 스타일링 · 취향 레퍼런스 — NCT 127 · DREAM · WayV · RIIZE · CORTIS · Stray Kids · SEVENTEEN · ATEEZ · TXT · ENHYPEN의 공개 화보 · 공항 · 연습실 · 인터뷰에서 옷차림(실루엣 · 소재 · 색 · 레이어링 · 액세서리)과 본인이 말한 취향만 (`res-077-idol-styling`) | 수집 끝 · 원문 대조 전(2026-12-11, 222행 A196·B24·D2, 활용: `04-scenario/bloom-cast-fashion-taste-schema-claude.md`) | Claude(수집 Sonnet) | 새 주제(find.py 패션 · 사복 0줄) · 24인 패션 · 취향 스키마(04-scenario) · RES-059 |
+| RES-078 | 아이돌 서바이벌 웹소설·웹툰의 첫 평가 · 등급 발표 서사와 독자 반응 — 「데못죽」 작중 서바이벌(아이돌 주식회사) 구조 · 평가 장치 · 여론, 「가상아이돌 김준익」 보강. 구조만 참고, 장면 · 대사 복제 금지 (`res-078-survival-first-eval`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | RES-059(인물 카드) · RES-053(김준익) · RES-012 · 등급 시스템 v1 · 첫 평가 서사(04-scenario) |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
@@ -87,3 +88,4 @@
 - 2026-12-11: 「DEBUT 추가 코어 시장조사 지시서」(24개 주제) 번호 배정. 새 번호 RES-064~074(P0 5개 + P1 6개). 기존 조사와 겹치는 P1 4개는 후속 보완으로 처리: P1-6 UGC·결과 공유 → RES-057 후속(`res-057-ext-ugc-sharing`), P1-9 1~5인 팀 경제성 → RES-028 후속(`res-028-ext-small-team-vn`), P1-10 연재 주기·리텐션 → RES-036 후속(`res-036-ext-release-cadence`), P1-12 인기 편차 운영 → RES-035 후속(`res-035-ext-popularity-gap-ops`). P2 9개(16~24)는 미착수·번호 미발급(16 메신저 UX는 RES-051 후속 예정).
 - 2026-12-10 Claude: Codex 초안 7개에 번호를 붙이고 이름 변경 — junik-ip-realism-draft → res-053-junik-ip · junik-webgame-playtest-draft → res-054-junik-webgame · bloom-survival-rules-followup-draft → res-055-survival-rules · bloom-survival-narrative-editing-draft → res-056-survival-narrative · bloom-player-motivation-conversion-draft → res-057-player-motivation · bloom-organic-acquisition-positioning-draft → res-057-organic-acquisition · jack-jeanne-benchmark-draft → res-058-jack-jeanne-codex. 본문은 그대로, 머리에 번호 줄만 추가. 인계 문서의 링크도 새 이름으로 고침.
 - 2026-12-10: Codex 계획의 RES-019·020 → RES-031·032로 옮겼다가, 지시서가 031~038을 쓰면서 지시서 RES-033에 합침. 프론티아 문서 RES-033~035 → RES-039~041. 프론티아 여성향 분석 RES-036 → RES-042. Codex 가설 EXP-009~011 → EXP-012~014.
+- 2026-12-11: 사용자 요청 「첫 평가 등급 확정 + 서사, 데못죽 나무위키 아주 세게 참고 · 여론 참고 · 준익 보강」에 RES-078 발급. 장부 · main(6cb3158) · codex 브랜치에 같은 주제 없음 확인. 나무위키는 403이라 우회하지 않음.
