@@ -1,6 +1,6 @@
 // 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
-import type { GameState } from '../core/model';
+import { SKILLS, type GameState } from '../core/model';
 import { band3, loyalStep, mgrType, pairType, stage } from '../core/relations';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
@@ -33,6 +33,7 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) nextDay(x); })}>7일 넘기기</button>
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
+        <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>

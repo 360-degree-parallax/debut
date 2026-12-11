@@ -5,7 +5,8 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { GRADE_NAME, chance, chanceWord } from '../core/judge';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { COMPETENCES, SKILL_NAME, competenceLevel, needText, skillLevel } from '../core/manager';
-import type { Change, GameState, Incident, ResultCard } from '../core/model';
+import { idolBadge } from '../core/idol';
+import { SKILL_GROUPS, type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
 import { band3 } from '../core/relations';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
@@ -21,8 +22,23 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
 const fmtWon = (v: number) => `${Math.round(v).toLocaleString('ko-KR')}원`;
+/** 잔고를 만원 단위로 짧게: 1,234만원 · +18만원 · +3.5만원 · 만원 아래는 원. */
+export const fmtMan = (v: number, sign = false) => {
+  const pre = sign && v > 0 ? '+' : '';
+  const a = Math.abs(v);
+  if (a < 10000) return `${pre}${Math.round(v).toLocaleString('ko-KR')}원`;
+  const man = a >= 100000 ? Math.round(v / 10000) : Math.round(v / 1000) / 10;
+  return `${pre}${man.toLocaleString('ko-KR')}만원`;
+};
+/** 움직임 줄이기 설정이면 연출 없이 바로. */
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
+const seen = new Set<string>();
+type Tab = 'phone' | 'today' | 'note' | 'me';
+const TABS: [Tab, string][] = [['phone', '업무폰'], ['today', '오늘'], ['note', '수첩'], ['me', '나']];
 const fmtHours = (min: number) => (min < 60 ? `${min}분` : min % 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min / 60}시간`);
 type Run = (f: (s: GameState) => unknown) => void;
+type Choose = (inc: Incident, opt: string) => void;
 
 function load(): GameState {
   try {
@@ -36,16 +52,27 @@ export function App() {
   const st = useRef<GameState>(load());
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
+  const [tab, setTab] = useState<Tab>('today');
+  const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
+  const revealRef = useRef<typeof reveal>(null);
+  revealRef.current = reveal;
   const redraw = () => {
     st.current.lastReal = Date.now();
     try { localStorage.setItem(KEY, serialize(st.current)); } catch { /* 저장 못 하는 환경이면 이번 창에서만 진행 */ }
     setN((n) => n + 1);
   };
   const run: Run = (f) => { f(st.current); redraw(); };
+  /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 화면은 그 결과 카드를 주사위 연출로 보여 줄 뿐. */
+  const choose: Choose = (inc, opt) => run((x) => {
+    const r = act.choose(x, inc.uid, opt);
+    const c = r ? x.results[x.results.length - 1] : undefined;
+    if (c) { seen.add(c.id); setReveal({ id: c.id, urgent: inc.blocking }); }
+  });
 
   // 실제 시계: 시험판은 게임 1시간 = 실제 3초(DEC-073). 창을 닫았다 열면 지난 만큼 따라잡음.
   useEffect(() => {
     const s = st.current;
+    if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
     if (s.phase === 'running' && s.lastReal) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
@@ -53,7 +80,7 @@ export function App() {
     redraw();
     let acc = 0;
     const id = setInterval(() => {
-      if (st.current.phase !== 'running') return;
+      if (st.current.phase !== 'running' || revealRef.current) return; // 결과를 보는 동안은 시계를 멈춤
       acc += (250 * speed) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(); }
@@ -63,44 +90,80 @@ export function App() {
 
   const s = st.current;
   const cpLeft = s.checkpoint.day - s.day;
+  const open = s.incidents.filter((i) => i.status === 'open');
+  const urgent = open.find((i) => i.blocking);
+  const unread = s.inbox.filter((m) => !m.read).length;
+  const count: Record<Tab, number> = { phone: unread, today: open.length, note: 0, me: 0 };
+  const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   return (
-    <div class="wrap">
+    <div class={`wrap tab-${tab}`}>
       <header>
-        <b>DEBUT</b> <span class="muted">시험판 · 시험 멤버 3명 · 값은 모두 가안</span>
+        <b>DEBUT</b> <span class="muted hide-m">시험판 · 시험 멤버 3명 · 값은 모두 가안</span>
         <span class="hdr-stat">기력 <Bar v={s.manager.energy} /></span>
-        <span class="hdr-stat">잔고 {fmtWon(s.company.balance)}</span>
+        <span class="hdr-stat">잔고 {fmtMan(s.company.balance)}</span>
         <span class="hdr-stat">{s.checkpoint.done ? s.checkpoint.name + ' 끝' : `${s.checkpoint.name} D-${cpLeft}`}</span>
         <span class="clock">{fmtDay(s.day)} {fmtTime(s.minute)}</span>
       </header>
       <main>
-        <Phone s={s} run={run} />
-        <Today s={s} run={run} />
+        <Phone s={s} run={run} choose={choose} />
+        <Today s={s} run={run} choose={choose} />
         <aside>
           <ManagerPanel s={s} />
           <Notebook s={s} />
         </aside>
       </main>
-      {DEV && <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { st.current = newTestGame(Date.now() % 1e9); redraw(); }} />}
+      {DEV && <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { st.current = newTestGame(Date.now() % 1e9); seen.clear(); setReveal(null); redraw(); }} />}
+      <nav class="mtabs" aria-label="화면">
+        {TABS.map(([t, label]) => (
+          <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); scrollTo(0, 0); }}>
+            {label}{count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
+          </button>
+        ))}
+      </nav>
+      {revealCard
+        ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
+            <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
+          </Modal>
+        : urgent && (
+          <Modal urgent>
+            <IncidentCard s={s} inc={urgent} choose={choose} modal />
+          </Modal>
+        )}
     </div>
   );
 }
 
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '시스템';
 
-function Bar({ v, max = 100 }: { v: number; max?: number }) {
+/** plain: 낮아도 빨갛게 하지 않음(실력처럼 낮은 게 위험 신호가 아닌 값). */
+function Bar({ v, max = 100, plain }: { v: number; max?: number; plain?: boolean }) {
   const p = Math.max(0, Math.min(100, (v / max) * 100));
-  return <span class={`bar ${p < 30 ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
+  return <span class={`bar ${p < 30 && !plain ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
+}
+
+function Modal({ urgent, onClose, children }: { urgent?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
+  useEffect(() => {
+    if (!onClose) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div class={`modal ${urgent ? 'urgent' : ''}`} role="dialog" aria-modal="true">
+      <div class="modal-card">{children}</div>
+    </div>
+  );
 }
 
 // ── 업무폰 ─────────────────────────────────────────
 const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', '뉴스']] as const;
 
-function Phone({ s, run }: { s: GameState; run: Run }) {
+function Phone({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
   const [tab, setTab] = useState<(typeof CH)[number][0]>('dm');
   const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse();
   const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
-    <section class="phone">
+    <section class="phone pane pane-phone">
       <h2>업무폰 · LINK</h2>
       <div class="tabs">
         {CH.map(([c, label]) => (
@@ -116,7 +179,7 @@ function Phone({ s, run }: { s: GameState; run: Run }) {
             <li key={m.id} class={m.read ? '' : 'new'}>
               <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} {fmtTime(m.minute)}</span></div>
               <div class="bubble">{m.text}</div>
-              {inc && inc.status === 'open' && <Options s={s} inc={inc} run={run} compact />}
+              {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
               {inc && inc.status !== 'open' && (
                 <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
               )}
@@ -128,7 +191,7 @@ function Phone({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-function Options({ s, inc, run, compact }: { s: GameState; inc: Incident; run: Run; compact?: boolean }) {
+function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; choose: Choose; compact?: boolean }) {
   const def = incidentDef(inc.id)!;
   return (
     <div class={`opts ${compact ? 'compact' : ''}`}>
@@ -136,10 +199,10 @@ function Options({ s, inc, run, compact }: { s: GameState; inc: Incident; run: R
         const open = optionOpen(s, o, R);
         const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
         return (
-          <button key={o.id} disabled={!open} onClick={() => run((x) => act.choose(x, inc.uid, o.id))}>
-            {o.label}
-            {open && p !== null && <span class="pct"> {SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
-            {!open && <span class="lock"> {needText(o.need)}</span>}
+          <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
+            <span>{o.label}</span>
+            {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
+            {!open && <span class="lock">{needText(o.need)}</span>}
           </button>
         );
       })}
@@ -148,16 +211,16 @@ function Options({ s, inc, run, compact }: { s: GameState; inc: Incident; run: R
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run }: { s: GameState; run: Run }) {
+function Today({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
   const open = s.incidents.filter((i) => i.status === 'open');
-  const blocking = open.filter((i) => i.blocking);
+  const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
+  const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
   return (
-    <section class="today">
-      {open.length > 0 && (
+    <section class="today pane pane-today">
+      {light.length > 0 && (
         <div class="incidents">
-          {blocking.length > 0 && s.phase === 'running' && <p class="stop">급한 연락이 와서 시계가 멈췄다. 답해야 다시 흐른다.</p>}
-          {open.map((inc) => <IncidentCard key={inc.uid} s={s} inc={inc} run={run} />)}
+          {light.map((inc) => <IncidentCard key={inc.uid} s={s} inc={inc} choose={choose} />)}
         </div>
       )}
       {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
@@ -169,26 +232,27 @@ function Today({ s, run }: { s: GameState; run: Run }) {
           <button class="primary" onClick={() => run((x) => act.endDay(x))}>하루 마치기</button>
         </>
       )}
-      {s.phase !== 'morning' && s.phase !== 'queue' && (
+      {showResults && (
         <>
           <h2>오늘 결과 <span class="muted">{today.length}건</span></h2>
-          {today.length === 0 ? <p class="muted">아직 끝난 업무가 없다.</p> : today.map((c) => <Card key={c.id} c={c} />)}
+          {today.length === 0 ? <p class="muted">아직 끝난 업무가 없다.</p> : today.map((c) => <Card key={c.id} c={c} s={s} />)}
         </>
       )}
     </section>
   );
 }
 
-function IncidentCard({ s, inc, run }: { s: GameState; inc: Incident; run: Run }) {
+function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; choose: Choose; modal?: boolean }) {
   const def = incidentDef(inc.id)!;
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = inc.deadline - s.day * 1440;
   return (
-    <div class={`inc ${inc.blocking ? 'urgent' : ''}`}>
+    <div class={`inc ${inc.blocking ? 'urgent' : ''} ${modal ? 'in-modal' : ''}`}>
+      {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
         <span class="muted small"> · {dl >= 1440 ? '내일' : fmtTime(dl)}까지</span></div>
       <p class="inc-text">{msg?.text}</p>
-      <Options s={s} inc={inc} run={run} />
+      <Options s={s} inc={inc} choose={choose} />
     </div>
   );
 }
@@ -298,27 +362,6 @@ function Running({ s }: { s: GameState }) {
   );
 }
 
-function Card({ c }: { c: ResultCard }) {
-  return (
-    <div class={`rcard g-${c.roll?.grade ?? 'none'}`}>
-      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{fmtTime(c.minute)}</span></div>
-      {c.roll && (
-        <div class="dice">
-          {c.roll.skill ? `${SKILL_NAME[c.roll.skill]} 판정 · ` : ''}주사위 <b>{c.roll.roll}</b> / 기준 {c.roll.target} → <b class="grade">{GRADE_NAME[c.roll.grade]}</b>
-        </div>
-      )}
-      <p>{c.text}</p>
-      {c.changes.length > 0 && <div class="chips">{c.changes.map((x) => <ChangeChip key={x.label} x={x} />)}</div>}
-      {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
-    </div>
-  );
-}
-
-function ChangeChip({ x }: { x: Change }) {
-  const v = x.unit === '원' ? `${x.by > 0 ? '+' : ''}${Math.round(x.by).toLocaleString('ko-KR')}원` : `${x.by > 0 ? '+' : ''}${x.by}`;
-  return <span class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {v}</span>;
-}
-
 const ERR_TEXT: Record<string, string> = {
   시간: '오늘 업무 시간(14시간)을 넘어요. 큐에서 하나를 빼세요.',
   인원: '이 업무의 인원 수와 고른 멤버 수가 달라요.',
@@ -327,16 +370,135 @@ const ERR_TEXT: Record<string, string> = {
   잠김: '이 방식은 기술 단계가 모자라요.',
 };
 
-// ── 오른쪽: 매니저 · 멤버 ─────────────────────────
+
+// ── 결과 카드 · 주사위 연출 ─────────────────────────
+// 주사위 값은 엔진이 이미 굴린 것(c.roll). 화면은 숫자를 빠르게 바꾸다 그 값에 멈출 뿐, 난수를 만들지 않는다.
+const DICE_MS = 900; // 사건 선택
+const DICE_SHORT_MS = 450; // 업무 결과
+
+function Dice({ roll, ms, onDone }: { roll: Roll; ms: number; onDone?: () => void }) {
+  const instant = REDUCED || ms <= 0;
+  const [shown, setShown] = useState(instant ? roll.roll : 1);
+  const [done, setDone] = useState(instant);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    if (instant) { doneRef.current?.(); return; }
+    let alive = true, i = 0, timer = 0;
+    const t0 = performance.now();
+    const step = () => {
+      if (!alive) return;
+      const el = performance.now() - t0;
+      if (el >= ms) { setShown(roll.roll); setDone(true); doneRef.current?.(); return; }
+      i++;
+      setShown(((roll.roll * 37 + i * 53) % 100) + 1); // 보여 주기용 숫자(정해진 순서)
+      const p = el / ms;
+      timer = window.setTimeout(step, 28 + 150 * p * p); // 점점 느려지다 멈춤
+    };
+    step();
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
+  const ok = roll.roll <= roll.target;
+  return (
+    <div class={`dice ${done ? `done g-${roll.grade}` : 'rolling'}`}>
+      <span class="die" aria-hidden={!done}>{shown}</span>
+      <div class="dice-body">
+        <div class="dice-track" aria-hidden="true">
+          <span class="zone" style={{ width: `${roll.target}%` }} />
+          <span class="mark" style={{ left: `${Math.min(100, Math.max(0, shown))}%` }} />
+        </div>
+        <div class="dice-text">
+          {roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정 · ` : ''}기준 {roll.target} 이하면 성공
+          {done && <> · <b>{roll.roll}</b> {ok ? '≤' : '>'} {roll.target} → <b class="grade">{GRADE_NAME[roll.grade]}</b></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 결과 카드. 처음 보는 카드면 짧은 주사위 연출 뒤 본문이 열림. */
+function Card({ c, s }: { c: ResultCard; s: GameState }) {
+  const [fresh] = useState(() => !seen.has(c.id));
+  const [open, setOpen] = useState(!fresh || !c.roll || REDUCED);
+  useEffect(() => { seen.add(c.id); }, []);
+  return (
+    <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
+      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{fmtTime(c.minute)}</span></div>
+      {c.roll && <Dice roll={c.roll} ms={fresh ? DICE_SHORT_MS : 0} onDone={() => setOpen(true)} />}
+      {open && <CardBody c={c} s={s} />}
+    </div>
+  );
+}
+
+function CardBody({ c, s }: { c: ResultCard; s: GameState }) {
+  return (
+    <div class="rc-body">
+      <p>{c.text}</p>
+      <ChangeRows changes={c.changes} s={s} />
+      {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
+    </div>
+  );
+}
+
+/** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
+function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
+  const [open, setOpen] = useState(!c.roll || REDUCED);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (open) btn.current?.focus(); }, [open]);
+  return (
+    <div class={`rcard reveal ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
+      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}</div>
+      {c.roll && <Dice roll={c.roll} ms={DICE_MS} onDone={() => setOpen(true)} />}
+      {open && (
+        <>
+          <CardBody c={c} s={s} />
+          <button ref={btn} class="primary wide" onClick={onClose}>확인</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
+const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
+const chipText = (x: Change, label: string) => `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
+
+/** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */
+function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
+  if (changes.length === 0) return null;
+  const rows: { who: string; items: { x: Change; label: string }[] }[] = [];
+  const put = (who: string, x: Change, label: string) => {
+    let r = rows.find((y) => y.who === who);
+    if (!r) rows.push((r = { who, items: [] }));
+    r.items.push({ x, label });
+  };
+  for (const m of s.members) for (const x of changes) if (x.label.startsWith(m.name + ' ')) put(m.name, x, x.label.slice(m.name.length + 1));
+  const used = new Set(rows.flatMap((r) => r.items.map((i) => i.x)));
+  for (const x of changes) if (!used.has(x) && MGR_LABEL.test(x.label)) put('나', x, x.label);
+  for (const x of changes) if (!used.has(x) && !MGR_LABEL.test(x.label)) put('그룹 · 회사', x, x.label);
+  return (
+    <div class="chrows">
+      {rows.map((r) => (
+        <div key={r.who} class="chrow">
+          <span class="chwho">{r.who}</span>
+          <span class="chips">{r.items.map(({ x, label }) => <span key={label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{chipText(x, label)}</span>)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+// ── 나 · 멤버 수첩 ─────────────────────────────────
 function ManagerPanel({ s }: { s: GameState }) {
   return (
-    <section class="mgr">
+    <section class="mgr pane pane-me">
       <h2>나 · 매니저 <span class="muted small">역량 이름 · 단계는 가안</span></h2>
       {COMPETENCES.map((c) => {
         const lv = competenceLevel(s, c.id, R);
         return (
           <div key={c.id} class="comp">
-            <div><b>{c.name}</b> <span class="lv">{'●'.repeat(lv)}{'○'.repeat(5 - lv)}</span></div>
+            <div><b>{c.name}</b> <span class="lv" aria-label={`${lv}단계`}>{'●'.repeat(lv)}{'○'.repeat(5 - lv)}</span></div>
             <div class="small">
               {c.skills.map(([id, n]) => {
                 const sl = skillLevel(s, id, R);
@@ -348,7 +510,8 @@ function ManagerPanel({ s }: { s: GameState }) {
         );
       })}
       <h2>회사 · 그룹</h2>
-      <div class="small">잔고 {fmtWon(s.company.balance)} · 신임(가안) <Bar v={s.company.trust} /></div>
+      <div class="small">잔고 {fmtMan(s.company.balance)} <span class="muted">({fmtWon(s.company.balance)})</span></div>
+      <div class="small">신임(가안) <Bar v={s.company.trust} /></div>
       <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /> 여론 <Bar v={s.group.opinion} /></div>
       {s.checkpoint.result && <p class="small"><b>{s.checkpoint.name}</b>: {s.checkpoint.result}</p>}
     </section>
@@ -359,15 +522,25 @@ const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
 
 function Notebook({ s }: { s: GameState }) {
   return (
-    <section class="notebook">
+    <section class="notebook pane pane-note">
       <h2>멤버 수첩</h2>
       {s.members.map((m) => (
-        <div class="card" key={m.id}>
-          <b>{m.name}</b>
-          <div class="muted small">
-            {(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[]).map((k) => `${SKILL_LABEL[k]} ${Math.round(m.skills[k])}`).join(' · ')}
+        <div class="card member" key={m.id}>
+          <div class="mhead"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</div>
+          <Badges s={s} id={m.id} />
+          <div class="axes">
+            {SKILL_GROUPS.map((g) => (
+              <div key={g.name} class="axg">
+                <span class="axg-name">{g.name}</span>
+                <span class="axg-list">
+                  {g.skills.map((k) => (
+                    <span key={k} class="ax"><span class="ax-l">{SKILL_LABEL[k]}</span><Bar v={m.skills[k]} plain /></span>
+                  ))}
+                </span>
+              </div>
+            ))}
           </div>
-          <div class="small">
+          <div class="small state">
             {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => `${STATE_LABEL[k]} ${WORD[band3(m.state[k], R.bandEdges)]}`).join(' · ')}
           </div>
         </div>
@@ -379,5 +552,25 @@ function Notebook({ s }: { s: GameState }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** 아이돌 유형 배지(DEC-074): 대표 · 보조 · 성장. 대표가 없으면 '성장 중'만. 문턱 숫자는 보이지 않음. */
+function Badges({ s, id }: { s: GameState; id: string }) {
+  const p = s.idol[id]?.profile;
+  const main = p?.main ? idolBadge(p.main) : undefined;
+  if (!main) return <div class="badges"><span class="badge none">성장 중</span></div>;
+  const list = [['대표', main], ['보조', p?.sub ? idolBadge(p.sub) : undefined], ['성장', p?.growth ? idolBadge(p.growth) : undefined]] as const;
+  return (
+    <div class="badges">
+      {list.map(([role, b]) => b && (
+        <span key={role} class={`badge ${b.top ? 'top' : ''}`} title={`${role} · ${b.family}`}>
+          <span class="b-role">{role}</span>
+          {b.top && <svg class="star" viewBox="0 0 24 24" role="img" aria-label="최고 유형"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>}
+          <b>{b.name}</b>
+          <span class="b-fam">{b.family}</span>
+        </span>
+      ))}
+    </div>
   );
 }
