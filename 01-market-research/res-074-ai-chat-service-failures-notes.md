@@ -1,5 +1,6 @@
 # RES-074 AI 캐릭터 채팅 서비스의 운영 실패와 가격·기억 관련 이탈 사례 — 탐색 초안
 2026-12-11 | 수집 Sonnet | 상태: 탐색 초안 — 메인 검수·원문 대조 전 | 조사 시간 약 8분 | 실제 상품 체험 안 함
+> **결론: [res-074-ai-chat-service-failures.md](res-074-ai-chat-service-failures.md)** · [원문 대조](res-074-verification.md) — 이 노트의 §6 초안은 결론 문서가 대체한다.
 
 연동: RES-031(계정 사례는 재수집 안 함) · RES-017 · RES-023. 원자료: [data/res-074-ai-chat-service-failures.csv](data/res-074-ai-chat-service-failures.csv) (15행, 전부 검색 요약만 봄 = D 등급, 원문 대조 전).
 
