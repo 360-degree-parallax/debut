@@ -29,7 +29,7 @@
 - 가설 H1: 같은 소재가 세 시장 모두에서 "언어만 바꾸면" 통한다.
   - 반박 증거: (a) 그 시장 여성이 한국 콘텐츠를 거의 안 봄 (b) AI 생성 캐릭터에 조직적 반발·플랫폼 금지 (c) 여성향 장르 문법이 한국 아이돌 기획사 설정과 안 맞음 (d) 2.5D·반실사 그림체가 거부됨 (e) 한국·AI 아이돌 콘텐츠의 해외 실패 사례.
 - 가설 H2: 막히는 곳이 있다면 "K팝"보다 "AI"다.
-- 관련 RES(재사용, 다시 모으지 않음): [RES 분석](../00-overview/res-analysis-2026-12-10.md) · [011](res-011-ai-idol-reception.md) · [012](res-012-webnovel-live-action.md) · [013](res-013-fan-channels.md) · [017](res-017-global-realistic-ai-chat.md) · [018](res-018-love-and-deepspace.md) · [020](res-020-semi-real-insta-ip.md) · [021](res-021-2p5d-character-ip.md) · [033](res-033-audience-overlap.md)+[대조](res-033-verification.md) · [035](res-035-character-hit-factors.md) · [038](res-038-overseas-market.md)+[대조](res-038-verification.md)
+- 관련 RES(재사용, 다시 모으지 않음): [RES 분석](../00-overview/research-integrated-2026-12-11.md) · [011](res-011-ai-idol-reception.md) · [012](res-012-webnovel-live-action.md) · [013](res-013-fan-channels.md) · [017](res-017-global-realistic-ai-chat.md) · [018](res-018-love-and-deepspace.md) · [020](res-020-semi-real-insta-ip.md) · [021](res-021-2p5d-character-ip.md) · [033](res-033-audience-overlap.md)+[대조](res-033-verification.md) · [035](res-035-character-hit-factors.md) · [038](res-038-overseas-market.md)+[대조](res-038-verification.md)
 - 포함: 2023년 이후 공개 자료. 여성·여성향·K콘텐츠·AI 창작물 태도·플랫폼 정책. 일본어·중국어 원문 포함.
 - 제외: 시장 크기, 광고비, 결제·법률, 중국 본토 시장.
 

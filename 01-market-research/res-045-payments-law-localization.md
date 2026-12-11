@@ -193,7 +193,7 @@
 - S31 Google Cloud Translation 요금 https://cloud.google.com/translate/pricing (A)
 - S32 크몽 번역(검색 요약) https://kmong.com/gig/60577 (D)
 - S33 크라우드웍스 성우 단가(2025-05-21 갱신) https://crowdworks.jp/times/know-how/7106/ (C)
-- 재사용: [RES-015](res-015-legal-terms.md) · [RES-016](res-016-yuwol.md) · [RES-027](res-027-cliff-paywall-benchmarks.md) · [RES-032](res-032-willingness-to-pay.md) · [RES-038](res-038-overseas-market.md) · [RES 전체 분석](../00-overview/res-analysis-2026-12-10.md)
+- 재사용: [RES-015](res-015-legal-terms.md) · [RES-016](res-016-yuwol.md) · [RES-027](res-027-cliff-paywall-benchmarks.md) · [RES-032](res-032-willingness-to-pay.md) · [RES-038](res-038-overseas-market.md) · [RES 전체 분석](../00-overview/research-integrated-2026-12-11.md)
 
 ### 제출 전 체크리스트
 - [x] 결정과 이어짐(결제 경로·첫 상품·연령 게이트) · [x] 번호 RES-045, 파일명 일치

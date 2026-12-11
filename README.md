@@ -11,7 +11,7 @@
 
 ## 읽는 순서
 1. [프로젝트 정의](00-overview/project-vision.md) / [통합 3C](00-overview/3c-summary.md) / [기획 리뷰 2026-12-10](00-overview/review-2026-12-10.md)
-2. [시장 조사](01-market-research/market-landscape.md) / [아이돌 웹소설](01-market-research/idol-webnovels.md) / [출처](01-market-research/sources.md)
+2. **[시장조사 통합본](00-overview/research-integrated-2026-12-11.md)** — RES-001~078 한 줄 결론 / [시장 조사](01-market-research/market-landscape.md) / [아이돌 웹소설](01-market-research/idol-webnovels.md) / [출처](01-market-research/sources.md)
 3. [제품 3C](02-product/3c-analysis.md) / [제품 아이디어](02-product/product-ideas.md)
 4. [GTM 3C](03-gtm/3c-analysis.md) / [마케팅 아이디어](03-gtm/marketing-ideas.md)
 5. **[통합 기준본](00-overview/current-baseline-2026-12-11.md)** — 전면 수정 전 스냅샷 / [시나리오 문서 지도](04-scenario/README.md) — 확정 · 가안 · 옛 버전 구분 / [확정 시나리오 기준안](04-scenario/scenario-baseline.md) / [세계관·고유명사](04-scenario/world-baseline.md)
@@ -19,7 +19,7 @@
 7. [결정 기록](06-decisions/decision-log.md) / [1인 PM 일정표](06-decisions/roadmap.md)
 
 ## 시장조사 목록 (RES)
-**전체 목록 · 상태 · 문서 링크는 [RES 번호 장부](05-validation/res-ledger.md) 하나만 기준**으로 둔다(RES-001~078, 다음 RES-079). 어떤 RES가 중요한지는 [RES 전체 분석](00-overview/res-analysis-2026-12-10.md), 조사 방법은 [공통 품질 기준](05-validation/research-quality-standard.md). 숫자 찾기는 시장조사 DB(`python3 research-db/find.py`).
+**전체 목록 · 상태 · 문서 링크는 [RES 번호 장부](05-validation/res-ledger.md) 하나만 기준**으로 둔다(RES-001~078, 다음 RES-079). 어떤 RES가 중요한지는 [시장조사 통합본](00-overview/research-integrated-2026-12-11.md), 조사 방법은 [공통 품질 기준](05-validation/research-quality-standard.md). 숫자 찾기는 시장조사 DB(`python3 research-db/find.py`).
 - 프론티아는 MVP 플랫폼이 아니라 경쟁 참고(DEC-007 폐기). 활동 수치는 매출이 아님.
 - 전략 재평가: [strategy-update](00-overview/strategy-update-2026-12-10.md) · 리뷰: [review](00-overview/review-2026-12-10.md) · [매출 모델](05-validation/revenue-model.md)
 

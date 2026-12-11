@@ -170,7 +170,7 @@
 - S16 [Google Ads — Updates to AI labeling requirements (July 2026)](https://support.google.com/adspolicy/answer/17257106?hl=en)
 - S17 [ppc.land — Sensor Tower 미국 숏드라마 68%](https://ppc.land/ads-drive-68-of-us-short-drama-app-downloads-sensor-tower-finds/) (원문 접근 불가, D)
 - S18 [Moloco — ReelShort 사례](https://www.moloco.com/case-studies/reelshort) (RES-034 재사용)
-- 재사용 문서: [RES-013](res-013-fan-channels.md) · [RES-014](res-014-preregistration-benchmarks.md) · [RES-015](res-015-legal-terms.md) · [RES-020](res-020-semi-real-insta-ip.md) · [RES-034](res-034-shortform-conversion.md) · [RES-034 대조](res-034-verification.md) · [RES-036](res-036-ip-lifecycle.md) · [RES 전체 분석](../00-overview/res-analysis-2026-12-10.md)
+- 재사용 문서: [RES-013](res-013-fan-channels.md) · [RES-014](res-014-preregistration-benchmarks.md) · [RES-015](res-015-legal-terms.md) · [RES-020](res-020-semi-real-insta-ip.md) · [RES-034](res-034-shortform-conversion.md) · [RES-034 대조](res-034-verification.md) · [RES-036](res-036-ip-lifecycle.md) · [RES 전체 분석](../00-overview/research-integrated-2026-12-11.md)
 
 **자기 검수 기록 (원문 다시 맞춤, 다른 조사자 대조 아님)**: 확인 약 30(원문 표에서 다시 본 값) / 수정 1(대만 TikTok·PTT 표와 본문 엇갈림 → 표 값) / 삭제 1(일본 SNS CPM 엔화 범위, 원문에 없음) / 미확인 3(미국 숏드라마 68%, 대만 LINE 2,200만, 국내 대행사 원화 CPM).
 
