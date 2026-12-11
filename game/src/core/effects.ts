@@ -103,12 +103,14 @@ export function buildEvent(
   return { ...base, deltas, contacts, memories, resolve, rivalry };
 }
 
-/** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리. 매혹은 타고남 쪽(DEC-063 · 074) 계수. */
+/** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리 × 의욕(manager-company §8-1). 매혹은 타고남 쪽(DEC-063 · 074) 계수. */
 export function growthAmount(st: GameState, memberId: string, skill: SkillId, slots: number, R: Rules): number {
   const m = st.members.find((x) => x.id === memberId);
   if (!m) return 0;
   const G = R.growth;
   const gap = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
   const f = G.innateFactor[skill] ?? 1;
-  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f;
+  const mf = G.motivationFactor;
+  const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;
+  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot;
 }

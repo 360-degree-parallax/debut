@@ -159,10 +159,28 @@
         "senseRef": 50,
         "innateFactor": {
           "allure": 0.3
+        },
+        "motivationFactor": {
+          "at0": 0.6,
+          "at100": 1.4
         }
       },
       "status": "가안",
-      "source": "member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안"
+      "source": "member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안"
+    },
+    "stateDrift": {
+      "value": {
+        "mental": {
+          "toward": 55,
+          "rate": 0.12
+        },
+        "motivation": {
+          "toward": 50,
+          "rate": 0.08
+        }
+      },
+      "status": "가안",
+      "source": "manager-company §8-1 — 멘탈은 주 단위 · 의욕은 달 단위로 움직임. 밤마다 기준값 쪽으로 남은 거리 × rate만큼 돌아감(멘탈 · 의욕이 100에 붙지 않게). 2026-12-11 밸런스 시뮬(tests/balance.test.ts)로 맞춘 값"
     }
   },
   "contract": {
@@ -232,6 +250,26 @@
       },
       "status": "가안",
       "source": "대성공 = 성공 효과 × 1.5, 대실패 = 실패 효과 × 1.5"
+    },
+    "energyRecovery": {
+      "value": {
+        "perIdleHour": 3
+      },
+      "status": "가안",
+      "source": "manager-company §10-4 — 휴일 없이 일만 하면 기력 바닥. 밤 회복 = fixtures dailyRecovery.energy + 업무를 안 건 시간 1시간마다 이만큼. 빽빽한 날은 덜 회복(밸런스 시뮬로 맞춤)"
+    }
+  },
+  "incidents": {
+    "limits": {
+      "value": {
+        "perDay": 4,
+        "softPerDay": 2,
+        "sameIdPerDay": 1,
+        "recentDays": 7,
+        "recentPenalty": 1
+      },
+      "status": "가안",
+      "source": "day-loop §1-5 양 조절(같은 종류는 묶음) — 하루 새 사건 최대 perDay, 가벼운(확률) 사건 최대 softPerDay, 같은 사건은 하루 sameIdPerDay번. 문턱 사건이 먼저, 같은 무리 안에서는 최근 recentDays일 안에 열린 횟수 n마다 가중치 1/(1+recentPenalty×n). 2026-12-11 밸런스 시뮬로 맞춤"
     }
   }
 }

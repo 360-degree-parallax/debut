@@ -1,4 +1,4 @@
-// 업무 16개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
+// 업무 18개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
 import tasksJson from '../../data/tasks.json';
 import type { Rules } from './config';

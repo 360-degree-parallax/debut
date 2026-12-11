@@ -1,5 +1,5 @@
 {
-  "_about": "업무 16개(8영역 × 2). status 가안: 영역 · 예는 day-loop §1-4, 기술 · 자질은 manager-company §9-3 · §10(가안, M1 대기), 맞바꿈은 §10-3. 수치는 모두 가안. 효과 키는 src/core/effects.ts 설명 참고.",
+  "_about": "업무 18개(8영역, 실력 · 여론은 3개). 새 실력 축(DEC-074)은 현장 · 대외 · 여론 업무 성공과 예능 · 무대 연습에서 grow@축으로 자람(매혹은 타고남 쪽이라 적게, DEC-063). 개인 연습은 반복이라 의욕이 조금 깎임(manager-company §8-1). status 가안: 영역 · 예는 day-loop §1-4, 기술 · 자질은 manager-company §9-3 · §10(가안, M1 대기), 맞바꿈은 §10-3. 수치는 모두 가안. 효과 키는 src/core/effects.ts 설명 참고.",
   "status": "가안",
   "tasks": [
     {
@@ -47,8 +47,8 @@
       ]
     },
     {
-      "id": "train_solo", "area": "실력", "name": "개인 연습 배분", "arity": 1, "minutes": 120, "skill": "coach", "apt": "head", "energy": 3,
-      "success": { "m.grow": 1.2, "m.stamina": -10 },
+      "id": "train_solo", "area": "실력", "name": "개인 연습 배분", "arity": 1, "minutes": 120, "skill": "coach", "apt": "head", "energy": 2,
+      "success": { "m.grow": 1.2, "m.stamina": -10, "m.motivation": -1.5 },
       "fail": { "m.grow": 0.5, "m.stamina": -12, "m.motivation": -3 },
       "text": { "success": "{이름:은/는} 배분한 시간대로 연습했다.", "fail": "{이름:은/는} 연습실에 있었지만 진도가 안 나갔다.", "great": "{이름:은/는} 막히던 구간을 넘었다.", "botch": "{이름:은/는} 무리하다 발목을 삐끗했다." },
       "approaches": [
@@ -67,6 +67,18 @@
         { "id": "order", "label": "파트 순서를 정해 준다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
         { "id": "free", "label": "둘이 알아서", "mod": -5, "grow": "dance", "always": { "pair.combi": 0.5 } },
         { "id": "pairing", "label": "약점끼리 짝 맞추기", "mod": 15, "need": { "coach": 2 }, "grow": "weakest" }
+      ]
+    },
+    {
+      "id": "train_variety", "area": "실력", "name": "예능 · 무대 연습", "arity": 1, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3,
+      "success": { "m.grow": 1, "m.stamina": -7, "m.motivation": 2 },
+      "fail": { "m.grow": 0.4, "m.stamina": -7, "m.mental": -3 },
+      "text": { "success": "{이름:은/는} 카메라 앞에서 하는 연습을 마쳤다. 조금 덜 굳었다.", "fail": "{이름:은/는} 카메라 앞에서 계속 웃음이 터졌다. 진도가 안 나갔다.", "great": "{이름:이/가} 즉석에서 던진 말에 트레이너까지 웃었다.", "botch": "{이름:은/는} 녹화 연습 도중 말이 막혀 한참 서 있었다." },
+      "approaches": [
+        { "id": "drill", "label": "예능 순발력", "mod": 0, "grow": "variety" },
+        { "id": "camera", "label": "카메라 · 무대 장악", "mod": 0, "grow": "stage" },
+        { "id": "talk", "label": "팬 앞 말하기", "mod": 5, "grow": "comm", "scale": 0.8 },
+        { "id": "concept", "label": "콘셉트 · 표정 잡기", "mod": 10, "need": { "coach": 2 }, "grow": "allure", "scale": 1.3 }
       ]
     },
     {
@@ -92,8 +104,8 @@
       ]
     },
     {
-      "id": "field_escort", "area": "현장", "name": "현장 동행", "arity": 1, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 10,
-      "success": { "group.popularity": 1.5, "m.rapport": 2, "m.stamina": -8, "mem:위기_보호:1": 1 },
+      "id": "field_escort", "area": "현장", "name": "현장 동행", "arity": 1, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 8,
+      "success": { "group.popularity": 1.5, "m.rapport": 2, "m.stamina": -8, "m.motivation": 1.5, "m.grow@stage": 0.6, "m.grow@variety": 0.3, "mem:위기_보호:1": 1 },
       "fail": { "group.popularity": 0.3, "m.stamina": -12, "m.mental": -4 },
       "text": { "success": "{이름:의} 단독 스케줄에 동행했다. 현장이 매끄럽게 돌았다.", "fail": "{이름:의} 스케줄이 두 시간 밀렸다. 대기실이 없었다.", "great": "제작진이 {이름:을/를} 다음 회차에도 부르고 싶다고 했다.", "botch": "이동 차량이 늦었다. {이름:은/는} 리허설을 놓쳤다." },
       "approaches": [
@@ -103,8 +115,8 @@
       ]
     },
     {
-      "id": "field_shoot", "area": "현장", "name": "그룹 촬영 관리", "arity": 0, "minutes": 300, "skill": "route", "apt": "nerve", "energy": 10,
-      "success": { "group.popularity": 2, "group.fandom": 1.5, "all.stamina": -10, "co.balance": 400000 },
+      "id": "field_shoot", "area": "현장", "name": "그룹 촬영 관리", "arity": 0, "minutes": 300, "skill": "route", "apt": "nerve", "energy": 8,
+      "success": { "group.popularity": 1.5, "group.fandom": 1.5, "all.stamina": -10, "all.grow@variety": 0.4, "all.grow@stage": 0.2, "co.balance": 400000 },
       "fail": { "group.popularity": 0.5, "all.stamina": -14, "all.mental": -3, "co.balance": 200000 },
       "text": { "success": "{그룹} 자체 콘텐츠 촬영. 분량이 넉넉히 나왔다.", "fail": "{그룹} 촬영이 늦게 끝났다. 멤버들 얼굴에 피곤이 그대로 찍혔다.", "great": "촬영 중 나온 장면 하나가 벌써 팬들 사이에 돈다.", "botch": "장비 문제로 반나절을 날렸다. 재촬영이 잡혔다." },
       "approaches": [
@@ -114,7 +126,7 @@
       ]
     },
     {
-      "id": "ext_meeting", "area": "대외", "name": "섭외 미팅", "arity": 0, "minutes": 180, "skill": "network", "apt": "talk", "energy": 8,
+      "id": "ext_meeting", "area": "대외", "name": "섭외 미팅", "arity": 0, "minutes": 180, "skill": "network", "apt": "talk", "energy": 6,
       "success": { "group.popularity": 1, "co.balance": 600000, "co.trust": 2 },
       "fail": { "co.trust": -1 },
       "text": { "success": "지역 행사 무대 하나를 잡았다.", "fail": "미팅은 했지만 다른 팀으로 넘어갔다.", "great": "케이블 예능 고정 코너 제안이 들어왔다.", "botch": "약속 시간을 착각했다. 담당 PD가 기다리다 갔다." },
@@ -156,6 +168,18 @@
         { "id": "explain", "label": "사실관계 해명", "mod": 0 },
         { "id": "silent", "label": "침묵하고 지켜봄", "mod": 20, "scale": 0.3 },
         { "id": "preempt", "label": "선제 대응", "mod": 10, "need": { "press": 2 }, "scale": 1.5 }
+      ]
+    },
+    {
+      "id": "pr_fan", "area": "여론", "name": "팬 소통 방송", "arity": 1, "minutes": 90, "skill": "press", "apt": "talk", "energy": 4,
+      "success": { "m.grow@comm": 1, "m.grow@allure": 0.6, "group.fandom": 1, "group.opinion": 0.5, "m.motivation": 3, "m.stamina": -5 },
+      "fail": { "m.grow@comm": 0.3, "m.mental": -5, "group.opinion": -1, "m.stamina": -5 },
+      "text": { "success": "{이름:의} 개인 라이브. 댓글 창이 끝까지 따뜻했다.", "fail": "{이름:의} 라이브. 대답이 자꾸 짧아져 분위기가 식었다.", "great": "{이름:이/가} 팬 이름을 하나하나 불러 줬다. 다시 보기가 돈다.", "botch": "{이름:이/가} 라이브에서 한 말이 잘려 돌기 시작했다." },
+      "approaches": [
+        { "id": "live", "label": "자유롭게 라이브", "mod": 0 },
+        { "id": "qna", "label": "질문을 미리 골라 주기", "mod": 10, "scale": 0.8, "always": { "me.energy": -2 } },
+        { "id": "letter", "label": "영상 편지만", "mod": 15, "minutes": -30, "scale": 0.6 },
+        { "id": "concept", "label": "콘셉트를 잡아 주기", "mod": 5, "need": { "plan": 1 }, "scale": 1.4 }
       ]
     },
     {

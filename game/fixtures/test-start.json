@@ -86,9 +86,10 @@
     "ceoStyle": "실리"
   },
   "dailyRecovery": {
-    "stamina": 15,
-    "mental": 2,
-    "energy": 20
+    "stamina": 18,
+    "mental": 0,
+    "energy": 10,
+    "_note": "2026-12-11 밸런스: 체력 15 → 18(연습만 하면 아프다는 톡이 사건의 절반 가까이를 차지해서). 멘탈 +2/일이 100에 붙게 해서 0으로(대신 rules stateDrift로 기준값 쪽 회복). 기력 20 → 10 + 쉰 시간 보너스(rules energyRecovery) — 업무를 꽉 채우면 기력이 조금씩 빠짐. 근거: tests/balance.test.ts"
   },
   "prototype": {
     "realMsPerGameHour": 3000,
@@ -97,7 +98,7 @@
   "checkpoint": {
     "day": 27,
     "name": "첫 월말 평가",
-    "skillTarget": 45,
-    "_note": "시험값: 멤버 본업 평균(보컬 · 댄스 · 래핑)이 기준 이상이면 통과"
+    "skillTarget": 47,
+    "_note": "시험값: 멤버 본업 평균(보컬 · 댄스 · 래핑)이 기준 이상이면 통과. 2026-12-11 45 → 47: 시작 평균 약 35, 27일 뒤 연습 위주 약 51 · 섞어서 약 43 · 현장 위주 약 35(시드 8개 시뮬) → 연습 위주는 아슬하게 통과, 섞으면 아슬하게 미달. 근거: tests/balance.test.ts"
   }
 }

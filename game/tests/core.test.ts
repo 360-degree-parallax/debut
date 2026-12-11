@@ -260,8 +260,8 @@ describe('판정(DEC-073)', () => {
     st.manager.xp.coord = 10;
     expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
   });
-  it('업무 16개 · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
-    expect(TASKS).toHaveLength(16);
+  it('업무 18개 · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
+    expect(TASKS).toHaveLength(18);
     const st = fresh();
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
     for (const t of TASKS) for (const a of t.approaches) {
@@ -317,10 +317,11 @@ describe('사건 · 연락', () => {
     }
   });
   it('잠긴 선택지는 고를 수 없다', () => {
-    const st = fresh(11);
-    st.day = 5;
-    let inc;
-    for (let s = 0; s < 200 && !inc; s++) inc = checkIncidents(st, new Rng(s)).find((i) => i.id === 'settle_q');
+    const base = fresh(11);
+    base.day = 5;
+    let inc, st = base;
+    // 하루 상한이 있으니 시드마다 새 판에서 연다
+    for (let s = 0; s < 400 && !inc; s++) { st = clone(base); inc = checkIncidents(st, new Rng(s)).find((i) => i.id === 'settle_q'); }
     expect(inc).toBeTruthy();
     expect(chooseIncident(st, inc!.uid, 'audit', new Rng(1), R)).toBeNull();
     expect(chooseIncident(st, inc!.uid, 'explain', new Rng(1), R)).not.toBeNull();
