@@ -213,3 +213,19 @@ game/
 - `<html data-theme="dark|light">`. 고르기는 「나」 탭 「화면: 시스템 · 다크 · 라이트」. 기기 설정이라 게임 저장이 아니라 `localStorage` `debut-theme`(시스템이면 키 없음 → `prefers-color-scheme`, 기본 다크).
 - 첫 그림 전에 `index.html` 안 짧은 스크립트가 같은 규칙으로 붙임(깜빡임 없음) · `<meta name="theme-color">`도 바꿈. 규칙을 바꾸면 `theme.ts`와 둘 다 고친다.
 - 색은 `tokens.css` 변수만: `--t-*`(업무폰 틀) · `--p-*`(종이 면 카드 · 모달 · 소식 · 셀렉). 테마마다 값 한 벌, 본문 글자는 면 위 4.5:1 이상(주석에 계산값). 다른 CSS 파일에 색 값을 직접 쓰지 않는다.
+
+## 19. 시험 플레이 기록 — `src/core/playlog.ts` (2026-12-11)
+| 항목 | 내용 |
+|---|---|
+| 어디에 | 엔진: 형식 · 고리 버퍼 · 내보내기(DOM 없음). 화면 층 `src/ui/playlog-store.ts`가 `localStorage` `debut-playlog`(끄기 `debut-playlog-off`)에 둠. **게임 저장과 따로** — 저장 글이 커지지 않고 저장 옮기기에 기록이 섞이지 않음. 새 판(저장 없음 · 개발자 새 판 · 빠른 시작)이면 기록도 새로, 저장 불러오기는 같은 기록에 `load` 한 줄 |
+| 모으는 길 | `game.ts`의 `act`를 통째로 감쌈(`logged`): 행동마다 `setPlayLogSink`로 한 줄. 시계(`tick`) · 자동 뽑기(`chat.pulse` · `hand.ensure` · `feed.seen` · `chat.read`)는 안 적음. 화면은 App이 `screenOf`(맨 위 창 > 탭)가 바뀔 때 한 줄. 기록이 판을 바꾸지 않음(시험) |
+| 한 줄 | `{i 순번, s 기록 시작부터 실제 초, d 날, m 분, p 단계(prologue · select · trainee(-week) · gap(-week) · prep · live), k act/screen/day/new/load, a 행동 경로 · 화면 이름, x 고른 id들, r 보이는 결과, dev?}`. `r` = 잔고 `bal` · 기력 `en` · 멤버 수 `n` · 열린 연락 `open` + 결과 등급 `g` · 새로 열린 사건 `opened` · 답한 사건 `inc` · 카드 업무 `card` · 막힘 `err` · 결과 한 줄 `say` |
+| 숨김 | `dev` 칸(신임 · 대표 성향 · 체급 · 그룹 인기/팬덤/여론 · 멤버 상태 바닥 · 앨범 완성도 · 난수)은 개발자 모드일 때만 적음. `exportPlayLog`는 기본으로 `dev`를 뺌 |
+| 크기 | `PLAYLOG_CAP` 3,000줄. 넘으면 오래된 줄부터 버리고 `dropped`에 셈 |
+| 내보내기 | `{game:"DEBUT", kind:"playlog", format:1, seed, started, exported, dev, cap, dropped, entries}` JSON(파일 · 글 복사 같음) |
+| 요약 | `node tools/playlog-report.mjs 기록.json [--idle 초]`: 기록 요약 · 어디서 멈췄나 · 단계별 시간(손 뗀 틈은 300초까지만) · 화면별 방문 · 고른 것 분포 · 행동 종류(막힘) · 본 사건. 시험 `tests/playlog.test.ts`(fixture `fixtures/playlog-sample.json`, 다시 만들기 `PLAYLOG_FIXTURE=1`) |
+
+## 20. 회사 돈 균형 · 1년 시뮬 (2026-12-11)
+- `tests/year-sim.ts`: debut-sim(셀렉 → 데뷔 평가) 뒤 같은 판을 활동 순환으로 이어 돌림(하루 = 손패, 공백기 = 주 루틴). 회사 제안 · 대출 · 투자에 정해진 규칙으로 답함. 표: `tests/year-sim.print.test.ts`(`YEAR_SIM` · `YEAR_SIM_DAYS` · `YEAR_SIM_OUT`) → `tools/year-report.mjs`.
+- 새 값 둘: `company.workIncome`(업무 · 사건 · 공백기 행동이 버는 돈 배율, `events.ts`에서 분류 없는 + 잔고 변화에 곱함) · `activity.settle.debutProduction`(데뷔 앨범 제작비 배율, `activity.ts` 쇼케이스). 나머지는 값만 바꿈(활동비 · 앨범 단가 · 제작비 · 데뷔 앨범 공제).
+- 지킴이 `tests/money-balance.test.ts`(시드 30 × 방식 셋 · 470일). 결과 · 남은 문제: `docs/balance-report-2026-12-11.md`.

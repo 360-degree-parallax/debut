@@ -22,7 +22,7 @@ L.push('### 1. 달마다 잔고(중앙값, 게임 달 끝)', '');
 const months = Math.max(...runs.map((r) => r.balanceByMonth.length));
 row('달(날)', ...STYLES.map(([, n]) => n));
 row('---', ...STYLES.map(() => '---'));
-for (let m = 0; m < months; m++) row(`${m + 1}달(~${(m + 1) * 28 - 1}일)`, ...STYLES.map(([s]) => `${man(med(by(s).map((r) => r.balanceByMonth[m])))} (${man(q(by(s).map((r) => r.balanceByMonth[m]), 0.25))}~${man(q(by(s).map((r) => r.balanceByMonth[m]), 0.75))})`));
+for (let m = 0; m < months; m++) if (runs.some((r) => r.balanceByMonth[m] !== undefined && r.balanceByMonth[m] !== null)) row(`${m + 1}달(~${(m + 1) * 28 - 1}일)`, ...STYLES.map(([s]) => `${man(med(by(s).map((r) => r.balanceByMonth[m])))} (${man(q(by(s).map((r) => r.balanceByMonth[m]), 0.25))}~${man(q(by(s).map((r) => r.balanceByMonth[m]), 0.75))})`));
 
 L.push('', '### 2. 돈 사건 · 흑자', '');
 row('방식', '데뷔한 판', '데뷔 날(중앙)', '첫 회사 월 흑자(데뷔 뒤 몇째 달, 중앙)', '첫 정산 흑자(데뷔 뒤 달, 중앙 · 본 판)', '대출 판', '투자 판', '구조조정 판', '승급 판', '잔고 < 0 밤(중앙 · 최대)');

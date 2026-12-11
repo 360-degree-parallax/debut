@@ -47,7 +47,7 @@ function companyAnswers(st: GameState, style: Style, run: YearRun): void {
 
 const PRESET: Record<Style, 'recover' | 'balance' | 'focus'> = { practice: 'focus', mixed: 'balance', field: 'focus' };
 
-function playWeek(st: GameState, style: Style): void {
+function playWeek(st: GameState, style: Style, seen: () => void): void {
   ensureWeek(st, R, F);
   const w = st.week;
   if (!w) return;
@@ -62,6 +62,7 @@ function playWeek(st: GameState, style: Style): void {
     chooseOffIncident(st, inc.uid, offIncidentDef(inc.id)!.options[0]!.id, R);
     continueWeek(st, R, F);
   }
+  seen(); // 공백기 주 사건은 nextWeek 전에 셈
   if (st.week?.phase === 'summary') nextWeek(st, R, F);
   if (st.week && st.week.phase === 'summary') st.week = null;
 }
@@ -94,7 +95,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
   const seen = new Set<string>();
   const countIncidents = () => {
     for (const i of st.incidents) if (!seen.has(i.uid)) { seen.add(i.uid); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; }
-    for (const i of st.week?.incidents ?? []) { const k = `w:${st.week!.start}:${i.uid}`; if (!seen.has(k)) { seen.add(k); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; } }
+    for (const i of st.week?.incidents ?? []) { const k = `w:${st.week!.start}:${st.week!.days[0]}:${i.uid}`; if (!seen.has(k)) { seen.add(k); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; } }
   };
   const monthEnd = (day: number) => { run.balanceByMonth[Math.floor(day / R.idol.monthDays)] = st.company.balance; };
   for (let g = 0; g < until * 2 && st.day < until; g++) {
@@ -104,7 +105,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
     companyAnswers(st, style, run);
     answer(st, policy, run.errors, true);
     if (st.mode === 'offseason' && st.opening?.stage !== 'play') {
-      playWeek(st, style);
+      playWeek(st, style, countIncidents);
       if (st.day === day0) { st.week = null; st.phase = 'night'; endDay(st, R, F); }
     } else {
       if (st.week) st.week = null;
