@@ -1,6 +1,6 @@
 # BLOOM 24인 V5 — 확정 이름 · 외형 설정 (Claude)
 2026-12-11 | 이름: **사용자 확정**(DEC-034 · DEC-035). 외형: **Claude 가안 — 사용자 검토 전, 이미지 제작 전.**
-기반: [V1 24인](bloom-cast-season1-v1.md)(나이 · 역할) · [V4](bloom-core-cast-redesign-v4.md)(2.5D 방향 · 핵심 5인 색) · [V4 검토](bloom-core5-review-claude-2026-12-11.md)(외형 보강 원칙) · 이름 아이데이션(삭제, git 8eaad31) · DEC-033(주인공 = 편집팀 출신)
+기반: [V1 24인](../00-overview/current-baseline-2026-12-11.md)(나이 · 역할) · [V4](../00-overview/current-baseline-2026-12-11.md)(2.5D 방향 · 핵심 5인 색) · [V4 검토](bloom-core5-review-claude-2026-12-11.md)(외형 보강 원칙) · 이름 아이데이션(삭제, git 8eaad31) · DEC-033(주인공 = 편집팀 출신)
 복제 금지: 실제 아이돌 · 배우 얼굴, 데못죽 · 김준익 인물의 외형 · 동물 이미지(햄스터 · 토끼 · 곰 · 사슴 · 고양이는 쓰지 않음).
 
 ## 1. 확정 이름 (영어 예명 없음)

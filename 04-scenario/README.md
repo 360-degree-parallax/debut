@@ -35,18 +35,14 @@
 | [bloom-fandom-ecosystem-v1](bloom-fandom-ecosystem-v1.md) · [bloom-format-and-fandom-terms-draft](bloom-format-and-fandom-terms-draft.md) | 팬군 · 팬덤 용어 | 가안 |
 | [bloom-training-wear-sdf-reference-draft](bloom-training-wear-sdf-reference-draft.md) | 연습복 레퍼런스(SDF) | 참고 |
 
-## 3. 옛 버전 — 아직 살아 있는 데이터가 있어 남김
-- 지운 옛 버전(2026-12-11): 이름 아이데이션(git 8eaad31) · 시나리오 3C(BLOOM 이전 초안). git 기록에서 볼 수 있음.
-| 문서 | 아직 유효한 것 | 대체된 것 |
-|---|---|---|
-| [bloom-cast-season1-v1](bloom-cast-season1-v1.md) | 인물 ID(T01~T24) · 능력치 · 시드 순위 · 나이 | 이름 · 예명 → V5 이름(DEC-035) |
-| [bloom-core-cast-redesign-v4](bloom-core-cast-redesign-v4.md) | 핵심 5인 캐릭터성 방향 | 예명 · 외형 → V5(DEC-035 · 036) |
-| [bloom-core-cast-redesign-v3](bloom-core-cast-redesign-v3.md) | 인물 ID · 사건 골격(V4가 유지) | V4 → V5 |
+## 3. 통합 기준본 · 지운 옛 버전
+- **[통합 기준본](../00-overview/current-baseline-2026-12-11.md)**: 전면 수정 전 스냅샷. 24인 통합표(이름 · 나이 · 시드 · 능력치 · 난이도 층 · 레벨 · 방 · 이력 · 욕망) · 핵심 5인 성격 · 데뷔 난이도 · V1 12화 플롯 · 지급복 5종.
+- 지운 옛 버전(2026-12-11, git 기록에 있음): 24인 V1 · 핵심 5인 V3 · V4 · 이름 아이데이션 · 시나리오 3C · 레퍼런스 이미지 전부(`visual-references/`).
 
 ## 4. 인계서 · 참고 자료
 - 인계서: [패션 · 라이프스타일](bloom-fashion-lifestyle-claude-handoff.md) · [주인공 미스터리](bloom-protagonist-mystery-claude-handoff.md)(Codex → Claude, 미스터리 12화 구조는 아직 안 함)
 - [kpop-fandom-naming-reference](kpop-fandom-naming-reference.md): 팬덤명 229행
-- `data/` · `visual-references/`: 원자료 · 화면 레퍼런스 이미지(공개 페이지 캡처, 외부 공개 금지)
+- `data/`: 원자료
 
 ## 열린 결정
 - 탈락 주차 3·6·9 / 4·7·9 · 이름 겹침(혁 셋 · 준 셋) · 주인공 원래 몸 이력(DEC-029)

@@ -1,5 +1,5 @@
 # BLOOM 핵심 5인 V4 검토 — 데못죽 반영도 · 캐릭터성 · 외형 (Claude)
-2026-12-11 | Claude 검토 · 사용자 요청("데못죽을 강하게 반영해야 하는데 캐릭터성과 외형이 약하다") | 대상: Codex [V4](bloom-core-cast-redesign-v4.md) · [V3](bloom-core-cast-redesign-v3.md) · [V2 스키마](bloom-core-relationships-schema-v2.md) · [V1 24인](bloom-cast-season1-v1.md)
+2026-12-11 | Claude 검토 · 사용자 요청("데못죽을 강하게 반영해야 하는데 캐릭터성과 외형이 약하다") | 대상: Codex [V4](../00-overview/current-baseline-2026-12-11.md) · [V3](../00-overview/current-baseline-2026-12-11.md) · [V2 스키마](bloom-core-relationships-schema-v2.md) · [V1 24인](../00-overview/current-baseline-2026-12-11.md)
 성격: **검토와 제안만.** Codex 원문은 고치지 않는다. 창작 확정은 사용자 · Codex.
 근거: RES-059 데못죽 카드(대부분 팬 위키 C · 일부 B, 본문 미열람) · RES-059 김준익 카드(작가 답변 A) · RES-059 결론. 아래 "데못죽은 이렇다"는 이 근거와 일반적인 작품 이해이며, 원작 장면 · 대사를 옮기지 않는다.
 

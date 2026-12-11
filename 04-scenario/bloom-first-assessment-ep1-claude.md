@@ -4,7 +4,7 @@
 - 기준:
   - [등급 시스템 v1](bloom-class-uniform-system-v1.md): L1~L4 · 실버 견장 · 자기 예상 → 개인 무대 → 결과 → 견장
   - [운영 규칙 v1](bloom-survival-production-rules-v1.md) EP1: 24인 개인 평가 · 60~90초 무대 · 전문가 상대 순위
-  - [V1 능력치 · 시드 순위](bloom-cast-season1-v1.md)
+  - [V1 능력치 · 시드 순위](../00-overview/current-baseline-2026-12-11.md)
   - 근거 조사 RES-078
 - 등급 시스템 문서의 "T01~24 초기 레벨은 Claude 첫 평가 서사에서 확정"을 채운다.
 

@@ -1,6 +1,6 @@
 # BLOOM 나머지 19인 캐릭터 시트 (T06~T24 · Claude)
 2026-12-11 | **Claude 가안 — 사용자 검토 전.** 이름(DEC-034 · 035) · 외형 원칙(DEC-036)은 확정. 이 문서의 이력 · 욕망 · 판돈 · 비밀 · 말투 · 아크는 가안.
-기반: [V1 24인](bloom-cast-season1-v1.md)(나이 · 초기 순위 · 스탯 · 욕망과 결함 · 고정 과거 쌍) · [V2 스키마](bloom-core-relationships-schema-v2.md) · [밸런스 v1](bloom-growth-relationship-balance-v1.md)(난이도 B · C · D) · [외형 상세](bloom-cast-v5-appearance-detail-claude.md) · [특징 스키마](bloom-cast-v5-feature-schema-claude.md) · [V4 검토](bloom-core5-review-claude-2026-12-11.md)(밖 이력 · 판돈 시험)
+기반: [V1 24인](../00-overview/current-baseline-2026-12-11.md)(나이 · 초기 순위 · 스탯 · 욕망과 결함 · 고정 과거 쌍) · [V2 스키마](bloom-core-relationships-schema-v2.md) · [밸런스 v1](bloom-growth-relationship-balance-v1.md)(난이도 B · C · D) · [외형 상세](bloom-cast-v5-appearance-detail-claude.md) · [특징 스키마](bloom-cast-v5-feature-schema-claude.md) · [V4 검토](bloom-core5-review-claude-2026-12-11.md)(밖 이력 · 판돈 시험)
 관계도: [24인 관계도](bloom-relationship-map-claude.md)
 
 ## 0. 쓰는 법
