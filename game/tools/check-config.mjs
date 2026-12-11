@@ -27,6 +27,10 @@ const opn = JSON.parse(readFileSync(new URL('../data/opening.json', import.meta.
 if (!ok.has(opn.status)) errs.push('data/opening.json: status 없음/틀림');
 const feed = JSON.parse(readFileSync(new URL('../data/feed.json', import.meta.url), 'utf8'));
 if (!ok.has(feed.status)) errs.push('data/feed.json: status 없음/틀림');
+for (const f of ['bonds', 'naming']) {
+  const j = JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
+  if (!ok.has(j.status)) errs.push(`data/${f}.json: status 없음/틀림`);
+}
 try { execFileSync('node', [new URL('./sync-data.mjs', import.meta.url).pathname, '--check'], { stdio: 'inherit' }); }
 catch { errs.push('데이터 사본이 원본과 다름'); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

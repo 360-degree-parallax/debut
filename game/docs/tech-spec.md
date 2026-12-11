@@ -204,7 +204,7 @@ game/
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
 | 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
 | 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
-| 화면 | 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 사건 창 · 월말 노트북 |
+| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 |
 | 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
@@ -213,3 +213,19 @@ game/
 - `<html data-theme="dark|light">`. 고르기는 「나」 탭 「화면: 시스템 · 다크 · 라이트」. 기기 설정이라 게임 저장이 아니라 `localStorage` `debut-theme`(시스템이면 키 없음 → `prefers-color-scheme`, 기본 다크).
 - 첫 그림 전에 `index.html` 안 짧은 스크립트가 같은 규칙으로 붙임(깜빡임 없음) · `<meta name="theme-color">`도 바꿈. 규칙을 바꾸면 `theme.ts`와 둘 다 고친다.
 - 색은 `tokens.css` 변수만: `--t-*`(업무폰 틀) · `--p-*`(종이 면 카드 · 모달 · 소식 · 셀렉). 테마마다 값 한 벌, 본문 글자는 면 위 4.5:1 이상(주석에 계산값). 다른 CSS 파일에 색 값을 직접 쓰지 않는다.
+
+## 19. 멤버 프로필 놀이 · 이름 짓기 — `src/core/bonds.ts` · `src/core/naming.ts` (DEC-092 · DEC-091)
+| 항목 | 내용 |
+|---|---|
+| 프로필 사실 값 | `data/roster-profile.json`(24인 가안) · `profile.ts`(`profileOf` · `birthdaysOn` · `giftReaction` · `GIFT_TAGS`). 판정에 안 씀 |
+| 달력(가안) | 게임 날짜에 실제 날짜가 없어 rules `profile.calendar`로 정함: 0일째 = 1월 1일(화면 요일 목요일과 맞음), 한 해 364일(활동기 시상식 해와 같게, 해 끝 12-31은 건너뜀). `dateOf(day)` |
+| 생일 사건 | 아침(`act.endDay`)에 `birthdayMorning`: 오늘 생일인 멤버마다 브리핑 한 줄 + 단톡 사건 `birthday`(깜짝 파티 준비 · 축하 톡만 · 바빠서 못 챙김, `forceIncident`). 한 해 한 번(`st.bonds.birthdays`). 못 챙기면(시한 지남 포함) 기억 태그 `생일_잊음` → 채팅 `mem_bday_forgot`이 나중에 꺼냄. 데뷔 뒤엔 팬 생일 카페(`feedBirthday`: BUZZ 신호 + 팬 PULSE 글). 무작위 발생은 없앰(조건 함수는 주사위만 굴리고 버림 — 난수 흐름 유지) |
+| 프로필 화면 | 수첩 멤버 이름을 누르면 카드: 도트 얼굴 · 이름 · 나이(있으면) · 생일 · 고향 · 할 줄 아는 말 · 키 · 취미 · 특기 · 처음 만난 길 · 알아낸 좋아함/싫어함 · 팀 역할(정하는 기능은 아직 없음). 값은 `profileView`만 — 숨김 값 · 모르는 좋아함/싫어함 없음(시험이 막음) |
+| 선물 | 프로필 카드 「선물하기」(`giveGift`): 낱말 16개 중 하나, 3만원 · 하루 1번 · 같은 멤버 7일 뒤(rules `profile.gift`). 반응 +1 라포 · 멘탈 ↑ / 0 조금 / −1 ↓. +1 · −1이면 그 낱말을 알아냄(`st.bonds.known`) → 프로필 · 수첩 한 줄 |
+| 채팅 끼움 칸 | `chat.ts` 멤버 조건이 `profileVars`를 붙임: {취미}(날마다 하나) · {특기} · {고향} · {좋아함} · {싫어함}(아직 모르는 것 먼저). 새 틀: `lf_hobby` · `lf_hobby_photo` · `lf_specialty` · `lf_home_food` · 힌트 `lk_like` · `dk_dislike`(방을 읽으면 알아냄, `discoverFromChat`) · `mem_bday_forgot` |
+| 회사 이름 | 창업 판은 짓기 전 말(rules `naming.placeholder`). 프롤로그 셋째 장면: 대표 「아직 못 정했어」 → 보기 3(world-baseline 가안) + 직접 쓰기 → `company.name` |
+| 그룹 이름 | 데뷔 평가 통과 다음 아침 `openGroupVote`: 대표 1 + 멤버 2가 후보(`data/naming.json` pool 가안), 멤버마다 한 표(시드로 갈림) → 단톡에 말풍선 + 답해야 닫히는 장면. 고르거나 직접 씀(`nameGroup`) → `group.name`. 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 최다표면 전원 의욕 +1(가안). 팬덤명은 나중 |
+| 이름 검사 | `cleanName`: 앞뒤 공백 빼고 가운데 공백은 하나, 1~12글자. 꺾쇠 · 중괄호 · 대괄호 · 세로줄 · 역슬래시 · 백틱 · 제어 문자 · 주소는 막음(글 칸 `{}` · 말풍선 나눔 기호와 겹치지 않게) |
+| 글 칸 | `{회사}` = `company.name`, `{그룹}` = `group.name`(채팅 · 소식 · 사건 · 활동기가 이미 읽음) |
+| 저장 | `st.bonds` · `st.naming` 선택 칸(판 번호 6 그대로, 없으면 처음 쓸 때 만듦) |
+

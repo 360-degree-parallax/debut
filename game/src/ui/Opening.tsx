@@ -8,6 +8,7 @@ import {
   type CastBlock, type FaceView,
 } from '../core/opening';
 import { act, R } from '../game';
+import { NAMING_TEXT, cleanName } from '../core/naming';
 import './opening.css';
 import './company.css';
 
@@ -18,9 +19,13 @@ const hours = (min: number) => (min % 60 ? `${Math.floor(min / 60)}시간 ${min 
 // ── 프롤로그 ───────────────────────────────────────
 export function Prologue({ run }: { run: Run }) {
   const P = OPENING_TEXT.prologue;
-  const [step, setStep] = useState(0); // 0 톡 → 1 사무실 · 이름 → 2 질문
+  const [step, setStep] = useState(0); // 0 톡 → 1 사무실 · 이름 → 2 회사 이름(DEC-091) → 3 질문
   const [name, setName] = useState('');
   const [gender, setGender] = useState<ManagerGender | null>(null);
+  const [co, setCo] = useState('');
+  const [coErr, setCoErr] = useState<string | null>(null);
+  const C = NAMING_TEXT.company;
+  const coOk = () => { const c = cleanName(co, R); if (!c.ok) { setCoErr(c.error); return; } setCo(c.name); setCoErr(null); setStep(3); };
   return (
     <section class="prologue">
       {step === 0 && (
@@ -53,11 +58,29 @@ export function Prologue({ run }: { run: Run }) {
       )}
       {step === 2 && (
         <>
+          <h2>회사 이름</h2>
+          {C.ceo.map((t, i) => <p key={i}>{t}</p>)}
+          <div class="pro-picks" role="group" aria-label="보기 이름">
+            {C.suggestions.map((n) => (
+              <button key={n} class={`pro-pick ${co === n ? 'on' : ''}`} aria-pressed={co === n} onClick={() => { setCo(n); setCoErr(null); }}>{n}</button>
+            ))}
+          </div>
+          <label class="pro-field">
+            <span>직접 쓰기</span>
+            <input value={co} maxLength={R.naming.maxLen + 4} placeholder="회사 이름" onInput={(e) => { setCo((e.target as HTMLInputElement).value); setCoErr(null); }} />
+          </label>
+          {coErr && <p class="err small" role="alert">{coErr}</p>}
+          <button class="primary big" disabled={!co.trim()} onClick={coOk}>이 이름으로 한다</button>
+        </>
+      )}
+      {step === 3 && (
+        <>
           <h2>대표</h2>
+          <p class="muted small">{C.after.replace('{회사}', co)}</p>
           <p>{P.question}</p>
           <div class="opts">
             {P.answers.map((a) => (
-              <button key={a.id} class="opt big" onClick={() => run((x) => act.prologue(x, name, gender!, a.id))}>{a.label}</button>
+              <button key={a.id} class="opt big" onClick={() => run((x) => { act.nameCompany(x, co); act.prologue(x, name, gender!, a.id); })}>{a.label}</button>
             ))}
           </div>
         </>

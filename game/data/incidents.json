@@ -410,16 +410,16 @@
       "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
     },
     {
-      "id": "birthday", "side": "멤버", "channel": "system", "title": "자정의 생일", "blocking": false, "deadline": 180, "cooldown": 120,
+      "id": "birthday", "side": "멤버", "channel": "group", "title": "생일", "blocking": false, "deadline": 600, "cooldown": 300,
       "t": {"day": 3, "p": 0.006},
-      "text": "곧 자정이다. 오늘이 {이름} 생일인데 다들 바빠서 아무도 모르는 것 같다.",
+      "text": "오늘이 {이름} 생일이다. 단톡은 아직 조용하다. 다들 바빠서 모르는 것 같다.",
       "default": {"fixed": "later"},
       "options": [
-        {"id": "party", "label": "케이크를 사서 깜짝 파티를 연다", "effects": {"m.chemi": 2, "m.rapport": 1.5, "all.motivation": 2, "co.balance": -50000, "me.energy": -4, "mem:생일_챙김:2": 1}, "reply": null},
-        {"id": "msg", "label": "축하 톡만 보낸다", "effects": {"m.rapport": 0.5, "mem:생일_챙김:1": 1}, "reply": null},
-        {"id": "later", "label": "일정 끝나고 챙기기로 한다", "effects": {"m.mental": -1}, "reply": null}
+        {"id": "party", "label": "깜짝 파티를 준비한다", "effects": {"m.chemi": 2, "m.rapport": 1.5, "m.mental": 3, "all.motivation": 2, "co.balance": -50000, "me.energy": -4, "mem:생일_챙김:2": 1}, "reply": "헐 이거 다 준비하신 거예요? 진짜 고마워요"},
+        {"id": "msg", "label": "축하 톡만 보낸다", "effects": {"m.rapport": 0.5, "m.mental": 1, "mem:생일_챙김:1": 1}, "reply": "고마워요 매니저님"},
+        {"id": "later", "label": "바빠서 못 챙긴다", "effects": {"m.mental": -2, "m.rapport": -0.5, "mem:생일_잊음:2": 1}, "reply": null}
       ],
-      "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안 · 회사 기억 태그 생일_챙김(manager-company)"
+      "source": "DEC-092 생일 사건(con-05-character-schema §2-6 ①) · DEC-083 무대 아래 — 생일 날짜(roster-profile.json)에만 아침에 열림(bonds.ts birthdayMorning, 한 해 한 번). t.p는 열기에 안 씀(난수 흐름 유지용). 수치 가안 · 회사 기억 태그 생일_챙김 · 못 챙기면 생일_잊음(채팅 mem_bday_forgot이 기억함)"
     },
     {
       "id": "hair_shop", "side": "현장", "channel": "system", "title": "새벽 숍", "blocking": false, "deadline": 60, "cooldown": 8,

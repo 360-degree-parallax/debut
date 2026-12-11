@@ -3,6 +3,8 @@ import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
 import type { FeedRules } from './feed';
+import type { ProfileRules } from './bonds';
+import type { NamingRules } from './naming';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -52,6 +54,10 @@ export interface Rules {
   feed: FeedRules;
   /** LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, 가안). 엔진은 chat.ts. */
   chat: ChatRules;
+  /** 멤버 프로필 놀이(DEC-092, 가안). 엔진은 bonds.ts. */
+  profile: ProfileRules;
+  /** 회사명 · 그룹명 짓기(DEC-091, 가안). 엔진은 naming.ts. */
+  naming: NamingRules;
   /** 활동기 순환(DEC-085 · DEC-090, 가안). 엔진은 activity.ts. */
   activity: ActivityRules;
 }
@@ -209,6 +215,8 @@ export const RULES: Rules = {
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
   chat: Object.fromEntries(Object.entries(r.chat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ChatRules,
+  profile: Object.fromEntries(Object.entries(r.profile).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ProfileRules,
+  naming: Object.fromEntries(Object.entries(r.naming).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as NamingRules,
   activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,
 };
 
