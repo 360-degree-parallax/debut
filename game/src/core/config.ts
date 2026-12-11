@@ -96,6 +96,8 @@ export interface OpeningRules {
   extension: { days: number; trustPenalty: number };
   prologueAptBonus: number;
   scoutWindow: number[];
+  /** 보충 후보 한 명에게 물을 수 있는 면접 질문 수(길마다). */
+  castQuestions: Record<'street' | 'audition' | 'released', number>;
   debutComebackOffset: number;
   /** 7일째 대표 첫 주 보고. */
   weekReport: { day: number; trustScale: number; trustMax: number; busyCards: number; stateBands: { low: number; high: number } };

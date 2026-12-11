@@ -9,12 +9,11 @@ import { skillLevel, meetsNeed } from './manager';
 import { applyEvent } from './events';
 import { addMemory } from './memory';
 import {
-  CAST_ROUTES, CORE_SKILLS, SKILLS, SKILL_GROUPS, SPEECHES, TEMPERS, clamp,
+  CAST_ROUTES, CORE_SKILLS, SKILLS, SPEECHES, TEMPERS, clamp,
   type CastRoute, type Candidate, type GameState, type ManagerGender, type Member, type OpeningState, type SelectCand,
   type SkillId, type SpeechId, type TemperId, type WeekReport,
 } from './model';
 import { ceoStyleOf, ceoTrustChange } from './notebook';
-import { band3 } from './relations';
 import { Rng, hashStr } from './rng';
 import { POTENTIAL_SIZES, ROSTER, castMember, joinMember, newGame, removeMember } from './setup';
 import { taskDef, taskMinutes } from './tasks';
@@ -143,8 +142,11 @@ function trueAxis(m: Member, axis: string): number {
   return m.skills[axis as SkillId] ?? 50;
 }
 
+/** 셀렉 후보 · 보충 후보 공통: 숨김 값을 가진 사람 + 얼굴 시드 + 어긋남. */
+type Seen = Pick<SelectCand, 'member' | 'face' | 'tilt' | 'tiltW'>;
+
 /** 매니저 눈에 보인 값(숨김, 글을 고르는 데만 씀). 면접이라 잘 보이려는 쪽(bias) + 시드 어긋남. */
-export function perceived(st: GameState, c: SelectCand, axis: string, R: Rules, impression = false): number {
+export function perceived(st: GameState, c: Seen, axis: string, R: Rules, impression = false): number {
   const S = R.opening.select;
   const skew = selectSkew(st, R) + (impression ? S.skew.impressionExtra : 0);
   const t = (impression ? c.tiltW[axis] : c.tilt[axis]) ?? 0;
@@ -158,7 +160,7 @@ const bandOf = (v: number, R: Rules): 'low' | 'mid' | 'high' => {
 };
 
 /** 첫인상 단어 3~4개: 눈에 띄는(50에서 먼) 축부터. 진짜 기질과 조금 어긋남. */
-export function impressionWords(st: GameState, c: SelectCand, R: Rules): string[] {
+export function impressionWords(st: GameState, c: Seen, R: Rules): string[] {
   const [lo, hi] = R.opening.select.words;
   const ranked = SELECT_AXES
     .map((a) => ({ a, v: perceived(st, c, a, R, true) }))
@@ -168,7 +170,7 @@ export function impressionWords(st: GameState, c: SelectCand, R: Rules): string[
 }
 
 /** 면접 답: 읽는 축의 띠로 문장 틀 하나 + 화법이 가장 두드러진 쪽의 몸짓 한 줄. 숫자 없음. */
-export function answerText(st: GameState, c: SelectCand, qId: string, R: Rules): string {
+export function answerText(st: GameState, c: Seen, qId: string, R: Rules): string {
   const q = SEL.questions.find((x) => x.id === qId)!;
   const key = `${c.face}:${qId}`;
   let line: string;
@@ -396,15 +398,44 @@ export function passCandidate(st: GameState, id: string): boolean {
 }
 
 // ── 후보 카드(화면에 보이는 것만) ───────────────────
+/**
+ * 보충 후보도 셀렉과 같은 규칙(DEC-081): 도트 얼굴 · 첫인상 단어 · 몇 개 안 되는 면접 답만. 실력 · 포텐 숫자는 없음.
+ * 얼굴 시드와 어긋남은 후보 id로 정함(난수를 쓰지 않아 저장 모양이 그대로) — 같은 사람은 늘 같은 얼굴 · 같은 인상.
+ */
+export function castSeen(c: Candidate): Seen {
+  const id = c.member.id;
+  const t = (k: string, w: string) => Math.round(((hashStr(`cast:${w}:${id}:${k}`) % 201) / 100 - 1) * 100) / 100;
+  return {
+    member: c.member, face: hashStr(`cast:face:${id}`) % 1_000_000,
+    tilt: Object.fromEntries([...SELECT_AXES, ...CORE_SKILLS].map((k) => [k, t(k, 'a')])),
+    tiltW: Object.fromEntries(SELECT_AXES.map((k) => [k, t(k, 'w')])),
+  };
+}
+
+/** 이 후보에게 물을 수 있는 남은 질문 수(길마다, rules opening.castQuestions). */
+export const castQuestionsLeft = (c: Candidate, R: Rules): number => Math.max(0, (R.opening.castQuestions[c.route] ?? 0) - (c.asked?.length ?? 0));
+
+export type CastAskBlock = '없는 후보' | '없는 질문' | '질문권' | '이미 물음';
+/** 보충 후보에게 면접 질문 하나(길마다 몇 번만). 시간 · 기력은 안 씀(만난 자리에서 묻는 것). */
+export function askCandidate(st: GameState, id: string, qId: string, R: Rules): CastAskBlock | null {
+  const c = st.opening?.offers.find((x) => x.member.id === id);
+  if (!c) return '없는 후보';
+  if (!SEL.questions.some((q) => q.id === qId)) return '없는 질문';
+  if (castQuestionsLeft(c, R) <= 0) return '질문권';
+  if (c.asked?.some((a) => a.q === qId)) return '이미 물음';
+  (c.asked ??= []).push({ q: qId, text: answerText(st, castSeen(c), qId, R) });
+  return null;
+}
+
 export interface CandidateView {
   id: string;
   name: string;
-  age: number | null;
   route: CastRoute;
   routeHint: string;
-  skills: { group: string; items: { skill: SkillId; value: number }[] }[];
-  potential: { skill: SkillId; text: string }[]; // 「보통 ~ 큼」
-  temperHint: string;
+  face: FaceView;
+  words: string[];
+  answers: { q: string; label: string; text: string }[];
+  left: number; // 남은 질문 수
   hurt: boolean;
 }
 
@@ -431,27 +462,14 @@ export function rangeText([lo, hi]: [number, number]): string {
   return lo === hi ? POTENTIAL_SIZES[lo]! : `${POTENTIAL_SIZES[lo]} ~ ${POTENTIAL_SIZES[hi]}`;
 }
 
-/** 기질 힌트 한 줄: 두드러진(낮음 · 높음 띠) 기질 두 개까지만 말로. 숫자는 내보내지 않음. */
-export function temperHint(m: Member, R: Rules): string {
-  const H = OPENING_TEXT.temperHints as Record<TemperId, { low: string; high: string }>;
-  const picks = TEMPERS
-    .map((t) => ({ t, v: m.temper[t], b: band3(m.temper[t], R.bandEdges) }))
-    .filter((x) => x.b !== '보통')
-    .sort((a, b) => Math.abs(b.v - 50) - Math.abs(a.v - 50))
-    .slice(0, 2);
-  if (!picks.length) return OPENING_TEXT.temperUnknown;
-  return picks.map((x) => (x.b === '높음' ? H[x.t].high : H[x.t].low)).join(' · ') + '.';
-}
-
 export function candidateView(st: GameState, c: Candidate, R: Rules): CandidateView {
-  const m = c.member;
-  const scout = skillLevel(st, 'scout', R);
+  const seen = castSeen(c);
   return {
-    id: m.id, name: m.name, age: m.age, route: c.route,
+    id: c.member.id, name: c.member.name, route: c.route,
     routeHint: (OPENING_TEXT.routeHint as Record<CastRoute, string>)[c.route],
-    skills: SKILL_GROUPS.map((g) => ({ group: g.name, items: g.skills.map((k) => ({ skill: k, value: Math.round(m.skills[k]) })) })),
-    potential: CORE_SKILLS.map((k) => ({ skill: k, text: rangeText(potentialRange(m.potential.ceiling[k], c.win[k], scout, R)) })),
-    temperHint: temperHint(m, R),
+    face: faceOf(seen.face), words: impressionWords(st, seen, R),
+    answers: (c.asked ?? []).map((a) => ({ q: a.q, label: SEL.questions.find((x) => x.id === a.q)?.label ?? '', text: a.text })),
+    left: castQuestionsLeft(c, R),
     hurt: c.route === 'released',
   };
 }

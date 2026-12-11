@@ -6,10 +6,11 @@ import { won } from '../core/ledger';
 import { pendingSheets } from '../core/notebook';
 import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
 import { act } from '../game';
+import { CompanyBook } from './Company';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Tab = 'book' | 'settle' | 'ceo' | 'idol' | 'goals';
-const TABS: [Tab, string][] = [['book', '회사 장부'], ['settle', '정산서'], ['ceo', '대표 보고'], ['idol', '이달의 아이돌'], ['goals', '목표 장부']];
+type Tab = 'book' | 'company' | 'settle' | 'ceo' | 'idol' | 'goals';
+const TABS: [Tab, string][] = [['book', '회사 장부'], ['company', '회사 손익'], ['settle', '정산서'], ['ceo', '대표 보고'], ['idol', '이달의 아이돌'], ['goals', '목표 장부']];
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
 
 export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
@@ -30,6 +31,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
       </div>
       <div class="mb-body" role="tabpanel">
         {tab === 'book' && <Book rep={rep} />}
+        {tab === 'company' && <CompanyBook s={s} />}
         {tab === 'settle' && <Settle s={s} rep={rep} run={run} />}
         {tab === 'ceo' && <Ceo rep={rep} />}
         {tab === 'idol' && <Idols s={s} rep={rep} />}

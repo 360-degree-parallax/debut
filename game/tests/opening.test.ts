@@ -6,9 +6,9 @@ import { endDay, finishAll, queueMinutes, enqueue } from '../src/core/day';
 import { ensureHand, placeFixed, startHandDay, slotTakenByIncident } from '../src/core/hand';
 import { chooseIncident, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
 import { SPEECH_LABEL, TEMPER_LABEL } from '../src/core/labels';
-import { CORE_SKILLS, SKILLS, type GameState } from '../src/core/model';
+import { CORE_SKILLS, type GameState } from '../src/core/model';
 import {
-  SELECT_QUESTIONS, askQuestion, buildWeekReport, candidateView, castRoute, closeWeekReport, confirmTeam, featureOpen,
+  SELECT_QUESTIONS, askCandidate, askQuestion, buildWeekReport, candidateView, castRoute, closeWeekReport, confirmTeam, featureOpen,
   finishPrologue, newOpeningGame, openWeekReport, openingNight, passCandidate, perceived, potentialRange, routeBlock,
   selectSkew, selectView, selectViews, signCandidate, skipTips, togglePick, weekReportText,
 } from '../src/core/opening';
@@ -341,13 +341,56 @@ describe('보충 캐스팅 세 길(빈자리 채우기)', () => {
     expect(others).toEqual([[a!.member.id, '거절'], [b!.member.id, '놓침']]);
   });
 
-  it('보충 후보 카드: 포텐은 말 범위, 기질은 한 줄 — 숫자 없음', () => {
-    const st = withVacancy(4);
-    const [c] = castRoute(st, 'street', R, F);
-    const v = candidateView(st, c!, R);
-    for (const p of v.potential) expect(p.text).not.toMatch(/\d/);
-    expect(v.temperHint).not.toMatch(/\d/);
-    expect(v.skills.flatMap((g) => g.items.map((x) => x.skill))).toEqual(SKILLS);
+  it('보충 후보 카드도 셀렉과 같은 규칙: 도트 얼굴 · 첫인상 단어 · 면접 답뿐 — 숫자 · 포텐 · 숨김 값 없음', () => {
+    const labels = [...Object.values(TEMPER_LABEL), ...Object.values(SPEECH_LABEL), '포텐', '그릇', '실력'];
+    for (const seed of [5, 6, 7, 8]) {
+      const st = withVacancy(2, seed);
+      st.manager.xp.network = R.skillLevels[0]!;
+      const got = [...castRoute(st, 'street', R, F), ...castRoute(st, 'released', R, F)];
+      expect(got).toHaveLength(2);
+      for (const c of got) for (const q of SELECT_QUESTIONS) askCandidate(st, c.member.id, q.id, R);
+      for (const c of st.opening!.offers) {
+        const v = candidateView(st, c, R);
+        expect(Object.keys(v).sort()).toEqual(['answers', 'face', 'hurt', 'id', 'left', 'name', 'route', 'routeHint', 'words']);
+        const text = [v.name, v.routeHint, ...v.words, ...v.answers.flatMap((a) => [a.label, a.text])].join('\n');
+        expect(text).not.toMatch(/\d|\{|\}/);
+        for (const l of labels) expect(text).not.toContain(l);
+        const json = JSON.stringify({ ...v, face: null });
+        for (const hidden of ['temper', 'speech', 'potential', 'ceiling', 'skills', 'sense', 'tilt', 'member', 'state', 'age', 'win']) expect(json).not.toContain(hidden);
+        expect(v.words.length).toBeGreaterThanOrEqual(S.words[0]);
+        expect(v.words.length).toBeLessThanOrEqual(S.words[1]);
+        expect(v.face.rows).toHaveLength(12);
+        expect(v.answers).toHaveLength(O.castQuestions[c.route]);
+        expect(v.left).toBe(0);
+      }
+    }
+  });
+
+  it('보충 후보 면접: 길마다 질문 수 · 같은 질문 한 번 · 같은 판이면 같은 얼굴 · 단어 · 답', () => {
+    const play = () => {
+      const st = withVacancy(2, 9);
+      const got = castRoute(st, 'audition', R, F);
+      return { st, got };
+    };
+    const { st, got } = play();
+    const a = got[0]!.member.id;
+    expect(O.castQuestions.audition).toBeGreaterThanOrEqual(1);
+    expect(askCandidate(st, a, 'why', R)).toBeNull();
+    expect(askCandidate(st, a, 'why', R)).toBe('이미 물음');
+    expect(askCandidate(st, a, 'nope', R)).toBe('없는 질문');
+    expect(askCandidate(st, 'nobody', 'why', R)).toBe('없는 후보');
+    for (const q of SELECT_QUESTIONS) askCandidate(st, a, q.id, R);
+    expect(st.opening!.offers[0]!.asked).toHaveLength(O.castQuestions.audition);
+    expect(askCandidate(st, a, SELECT_QUESTIONS.find((q) => !st.opening!.offers[0]!.asked!.some((x) => x.q === q.id))!.id, R)).toBe('질문권');
+    const again = play();
+    askCandidate(again.st, a, 'why', R);
+    const v1 = candidateView(st, st.opening!.offers[0]!, R), v2 = candidateView(again.st, again.st.opening!.offers[0]!, R);
+    expect(v2.face).toEqual(v1.face);
+    expect(v2.words).toEqual(v1.words);
+    expect(v2.answers[0]).toEqual(v1.answers[0]);
+    // 저장 · 불러오기 뒤에도 같음(새 칸 asked는 선택 칸이라 저장 판 번호 그대로)
+    const back = deserialize(serialize(st));
+    expect(candidateView(back, back.opening!.offers[0]!, R)).toEqual(v1);
   });
 
   it('발굴 단계가 오르면 범위가 좁아지고, 늘 참값을 담음', () => {
