@@ -1,0 +1,293 @@
+{
+ "_about": "24인 이름(DEC-034·035) + 포텐 씨앗(DEC-065, 보·댄·랩·매 1~5). 원본: 07-ideation/con-05-member-potential.md §10. 나이 · 포지션 사실 데이터는 아직 없음(null).",
+ "members": [
+  {
+   "id": "T01",
+   "name": "표승재",
+   "seed": {
+    "vocal": 3,
+    "dance": 3,
+    "rap": 2,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T02",
+   "name": "진태건",
+   "seed": {
+    "vocal": 4,
+    "dance": 4,
+    "rap": 2,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T03",
+   "name": "남도하",
+   "seed": {
+    "vocal": 2,
+    "dance": 4,
+    "rap": 2,
+    "charm": 5
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T04",
+   "name": "탁이현",
+   "seed": {
+    "vocal": 5,
+    "dance": 2,
+    "rap": 3,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T05",
+   "name": "지강우",
+   "seed": {
+    "vocal": 3,
+    "dance": 3,
+    "rap": 3,
+    "charm": 5
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T06",
+   "name": "신동혁",
+   "seed": {
+    "vocal": 2,
+    "dance": 5,
+    "rap": 3,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T07",
+   "name": "한지율",
+   "seed": {
+    "vocal": 5,
+    "dance": 3,
+    "rap": 1,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T08",
+   "name": "윤상길",
+   "seed": {
+    "vocal": 4,
+    "dance": 4,
+    "rap": 3,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T09",
+   "name": "염재오",
+   "seed": {
+    "vocal": 2,
+    "dance": 3,
+    "rap": 5,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T10",
+   "name": "채이든",
+   "seed": {
+    "vocal": 3,
+    "dance": 2,
+    "rap": 2,
+    "charm": 5
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T11",
+   "name": "윤경원",
+   "seed": {
+    "vocal": 5,
+    "dance": 3,
+    "rap": 1,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T12",
+   "name": "오세빈",
+   "seed": {
+    "vocal": 3,
+    "dance": 4,
+    "rap": 2,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T13",
+   "name": "최원석",
+   "seed": {
+    "vocal": 3,
+    "dance": 5,
+    "rap": 3,
+    "charm": 2
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T14",
+   "name": "문준영",
+   "seed": {
+    "vocal": 4,
+    "dance": 3,
+    "rap": 3,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T15",
+   "name": "고민석",
+   "seed": {
+    "vocal": 4,
+    "dance": 2,
+    "rap": 2,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T16",
+   "name": "장무혁",
+   "seed": {
+    "vocal": 2,
+    "dance": 4,
+    "rap": 3,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T17",
+   "name": "황인성",
+   "seed": {
+    "vocal": 2,
+    "dance": 5,
+    "rap": 2,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T18",
+   "name": "여준서",
+   "seed": {
+    "vocal": 3,
+    "dance": 3,
+    "rap": 2,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T19",
+   "name": "박기태",
+   "seed": {
+    "vocal": 3,
+    "dance": 3,
+    "rap": 4,
+    "charm": 2
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T20",
+   "name": "안준희",
+   "seed": {
+    "vocal": 2,
+    "dance": 3,
+    "rap": 2,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T21",
+   "name": "맹지후",
+   "seed": {
+    "vocal": 2,
+    "dance": 2,
+    "rap": 4,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T22",
+   "name": "윤진혁",
+   "seed": {
+    "vocal": 2,
+    "dance": 4,
+    "rap": 1,
+    "charm": 3
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T23",
+   "name": "이서강",
+   "seed": {
+    "vocal": 4,
+    "dance": 2,
+    "rap": 1,
+    "charm": 2
+   },
+   "age": null,
+   "position": null
+  },
+  {
+   "id": "T24",
+   "name": "이범진",
+   "seed": {
+    "vocal": 2,
+    "dance": 2,
+    "rap": 3,
+    "charm": 4
+   },
+   "age": null,
+   "position": null
+  }
+ ]
+}

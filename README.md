@@ -6,6 +6,9 @@
 
 여성향 2.5D 세미리얼 K-POP 오리지널 IP를 숏폼 웹드라마로 발견하고, AI 플레이드라마와 육성 시뮬레이션으로 경험하는 프로젝트.
 
+## 게임 시험판 플레이
+**▶ [지금 플레이](https://360-degree-parallax.github.io/debut/play/)** — 매니저 텍스트 게임 시험판(v0.2, 값은 모두 가안). 주소 끝에 `#dev`를 붙이면 개발자 도구. 코드는 [`game/`](game/README.md), 플레이 파일은 `play/`(`cd game && npm run build-play`로 다시 만듦).
+
 ## 시장조사 DB
 조사 문서의 숫자와 정성 관찰을 한곳에 모은 DB입니다. 모든 줄에 근거 등급과 출처가 붙어 있습니다. 찾기는 `python3 research-db/find.py 낱말`, 웹페이지는 https://claude.ai/artifact/HNkHjVMu6N1sxjgkyhkTic (원본 `research-db/index.html`), 상태는 [research-db/STATUS.md](research-db/STATUS.md)에서 봅니다. 원본 CSV를 고친 뒤 `python3 research-db/build.py`로 다시 만듭니다.
 

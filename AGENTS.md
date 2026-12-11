@@ -33,3 +33,10 @@
 - **Haiku(기계적인 일)**: 여러 줄 표 갱신, 링크 생존 확인, CSV 형식 검사, 단순 옮기기.
 - 새 조사는 두 단계: Sonnet이 근거 CSV·근거표 → 메인이 읽고 결론·시사점을 씀. 결론을 바꾸는 대조 수정은 메인이 원문을 다시 본다.
 - 짧은 커밋·장부 한 줄 수정은 메인이 바로 한다(맡기는 지시가 더 비쌈).
+
+## 게임 개발 (`game/`) — 2026-12-11
+- 코드는 `game/`(TypeScript · Vite · Preact · Vitest). 사양 `game/docs/tech-spec.md`, 돌리는 법 `game/README.md`.
+- 엔진(`game/src/core`)은 화면 · 브라우저 API를 쓰지 않는다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 플레이어 화면에 내보내지 않는다.
+- 값은 `config/rules.json`(확정/가안, 값마다 status · source)과 `fixtures/`(시험 전용)로 나눈다. 미정 값을 코드에 박지 않는다. DEC가 바뀌면 같은 커밋에서 config도 고친다.
+- 커밋 전에 `cd game && npm run check`.
+

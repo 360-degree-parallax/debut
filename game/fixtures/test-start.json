@@ -1,0 +1,103 @@
+{
+  "_about": "시험 전용 값. 제품 값이 아님(관계 공통 시작값 · 사건 변화량 · 업무 시간은 결정 자료 대기). 결정되면 config/로 옮기고 여기서 지움.",
+  "status": "시험전용",
+  "memberIds": [
+    "T06",
+    "T07",
+    "T03"
+  ],
+  "relationStart": {
+    "manager": {
+      "rapport": 50,
+      "chemi": 40,
+      "guard": 35
+    },
+    "pair": {
+      "combi": 50,
+      "battle": 30,
+      "crack": 20
+    },
+    "company": {
+      "loyal": 55
+    }
+  },
+  "memberStart": {
+    "skillBelowCeiling": [
+      25,
+      45
+    ],
+    "sense": [
+      30,
+      80
+    ],
+    "temper": [
+      10,
+      90
+    ],
+    "speech": [
+      10,
+      90
+    ],
+    "state": {
+      "stamina": 70,
+      "mental": 60,
+      "motivation": 65
+    }
+  },
+  "manager": {
+    "energy": 100,
+    "fame": 10,
+    "xp": {
+      "route": 4,
+      "coord": 4,
+      "speed": 0,
+      "health": 0,
+      "mind": 4,
+      "mediate": 0,
+      "coach": 4,
+      "plan": 0,
+      "scout": 0,
+      "negotiate": 0,
+      "press": 0,
+      "network": 0,
+      "observe": 0,
+      "sense": 0,
+      "office": 0
+    },
+    "apt": {
+      "head": 50,
+      "talk": 50,
+      "feel": 55,
+      "nerve": 45
+    },
+    "conscience": 60
+  },
+  "group": {
+    "name": "시험조",
+    "popularity": 5,
+    "fandom": 3,
+    "opinion": 50
+  },
+  "company": {
+    "name": "시험 회사",
+    "balance": 3000000,
+    "trust": 50,
+    "tier": "신생",
+    "ceoStyle": "실리"
+  },
+  "dailyRecovery": {
+    "stamina": 15,
+    "mental": 2,
+    "energy": 20
+  },
+  "prototype": {
+    "realMsPerGameHour": 3000,
+    "_note": "DEC-073: 시험판만 게임 1시간 = 실제 3초"
+  },
+  "checkpoint": {
+    "day": 27,
+    "name": "첫 월말 평가",
+    "skillTarget": 45,
+    "_note": "시험값: 멤버 실력 평균(보컬·댄스·래핑·매력)이 기준 이상이면 통과"
+  }
+}

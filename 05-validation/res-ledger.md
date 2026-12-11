@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-11 — main(1539bcb까지), `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지), `codex/junik-reference-2026-12-11`(044993f까지) 확인.
 
-**다음 새 번호: RES-079**
+**다음 새 번호: RES-083**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
@@ -75,6 +75,12 @@
 | RES-076 | 업적 시스템 — 스토리·육성·관계 게임의 업적 구조, Steam 달성률 분포, 모바일·웹 칭호·도감·배지, 업적 효과 연구와 부작용 (`res-076-achievement-system`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | 새 주제(find.py 업적 3줄뿐) · RES-025(CENTER 업적 152) · RES-072(Steam 달성률) · RES-057 · RES-069 |
 | RES-077 | K-POP 남자 아이돌 공개 스타일링 · 취향 레퍼런스 — NCT 127 · DREAM · WayV · RIIZE · CORTIS · Stray Kids · SEVENTEEN · ATEEZ · TXT · ENHYPEN의 공개 화보 · 공항 · 연습실 · 인터뷰에서 옷차림(실루엣 · 소재 · 색 · 레이어링 · 액세서리)과 본인이 말한 취향만 (`res-077-idol-styling`) | 수집 끝 · 원문 대조 전(2026-12-11, 222행 A196·B24·D2, 활용: `04-scenario/bloom-cast-fashion-taste-schema-claude.md`) | Claude(수집 Sonnet) | 새 주제(find.py 패션 · 사복 0줄) · 24인 패션 · 취향 스키마(04-scenario) · RES-059 |
 | RES-078 | 아이돌 서바이벌 웹소설·웹툰의 첫 평가 · 등급 발표 서사와 독자 반응 — 「데못죽」 작중 서바이벌(아이돌 주식회사) 구조 · 평가 장치 · 여론, 「가상아이돌 김준익」 보강. 구조만 참고, 장면 · 대사 복제 금지 (`res-078-survival-first-eval`) | 결론(2026-12-11) · 원문 대조 전 | Claude(수집 Sonnet) | RES-059(인물 카드) · RES-053(김준익) · RES-012 · 등급 시스템 v1 · 첫 평가 서사(04-scenario) |
+| RES-079 | 월간 아이돌 · 월간 엔터테인먼트 심층 — 매니저 시점 육성 경영 구조(월 단위 일정 · 능력치 · 계약 · 사건 · 과금 · 리뷰 반응). 구조만 참고 (`res-079-monthly-idol`) | 수집 끝 · 원문 대조 전(2026-12-11, 116행 A30·B6·C77·D1·U2, 앱스토어 리뷰 600건 집계 · 구글플레이 리뷰 표본 못 모음 · [노트](../01-market-research/res-079-monthly-idol-notes.md)) | Claude(수집 Sonnet) | RES-001 · RES-002 · RES-048 · DEC-041 |
+| RES-080 | 프로젝트 문 「로보토미 코퍼레이션」 · 「림버스 컴퍼니」 — 관리 루프 · 위험 · 정신력 · 수칙 · 서사 전달 · 판매 · 반응. 구조만 참고, 설정 · 인물 · 그림 복제 금지 (`res-080-projectmoon`) | 보류(2026-12-11, 사용자 「이거 보류」 — 공포·괴담 방향 보류, 수집 중단 · 파일 없음) | Claude(수집 Sonnet) | DEC-041 |
+| RES-081 | 괴담류(규칙 괴담 등) · 성좌류(「전지적 독자 시점」 등) 웹소설 장르 문법과 독자 반응 — 수칙 · 관찰자 후원 · 간접 메시지 구조. 구조만 참고 (`res-081-rules-horror-constellation`) | 보류(2026-12-11, 사용자 「이거 보류」 — 공포·괴담 방향 보류, 수집 중단 · 파일 없음) | Claude(수집 Sonnet) | RES-078 · DEC-041 |
+| RES-082 | 텍스트 웹게임의 현실적 시각화 레퍼런스 — 도트 + 텍스트 · 화면이 현실 물건인 게임 · 매니저 경영 데이터 화면 · 웹 텍스트 포맷의 UX 구조(VA-11 Hall-A · Papers, Please · Football Manager · 베리드 스타즈 등). 스크린샷은 저장소에 올리지 않음, 구조만 참고 (`res-082-ux-visual-refs`) | 수집 끝(2026-12-11) · 메모 `01-market-research/res-082-ux-visual-refs-notes.md` | Claude | DEC-044 · DEC-045 · RES-052 · RES-079 |
+| RES-083 | 진행형 텍스트 웹게임 포맷 — 「서울 2033」 등 텍스트 웹게임의 화면 구성 · 턴/시간 구조 · 선택지 · 글 로그 · 상태창 · 저장 · 회차, 그리고 게임 속 SNS · 메신저가 쌓였다가 몰아보는 피드 구조(미스틱 메신저 · Lifeline 류). 구조만 참고 (`res-083-text-webgame-format`) | 수집 끝 · 원문 대조 전(2026-12-11) · A 101행 · B 36행 · 메모 `res-083-text-webgame-format-a/b-notes.md` | Claude(수집 Sonnet) | DEC-046 · RES-070 · RES-082 |
+| RES-084 | 경영 시뮬레이션의 운영자(플레이어) 역량 · 회사 지표 구조 — 역량 항목 · 단계 · 성장 방식 · 역량이 여는 선택지, 회사 지표(평판 · 돈 · 신임 · 등급) · 노출 방식 · 실패 조건. 아이돌 · 연예(Idol Manager · 아이돌마스터 · Hollywood Animal 등)와 일반 경영(Football Manager · Motorsport Manager · Two Point Hospital · 게임 발전국 · This Is the Police 등). 구조만 참고 (`res-084-manager-skill-company-metrics`) | 수집 끝 · 원문 대조 전(2026-12-11) · A 70행 · B 63행 · 기획 반영 [con-05-manager-company](../07-ideation/con-05-manager-company.md) | Claude(수집 Sonnet) | RES-079 · RES-003 · CON-05 Day 루프 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
@@ -89,3 +95,7 @@
 - 2026-12-10 Claude: Codex 초안 7개에 번호를 붙이고 이름 변경 — junik-ip-realism-draft → res-053-junik-ip · junik-webgame-playtest-draft → res-054-junik-webgame · bloom-survival-rules-followup-draft → res-055-survival-rules · bloom-survival-narrative-editing-draft → res-056-survival-narrative · bloom-player-motivation-conversion-draft → res-057-player-motivation · bloom-organic-acquisition-positioning-draft → res-057-organic-acquisition · jack-jeanne-benchmark-draft → res-058-jack-jeanne-codex. 본문은 그대로, 머리에 번호 줄만 추가. 인계 문서의 링크도 새 이름으로 고침.
 - 2026-12-10: Codex 계획의 RES-019·020 → RES-031·032로 옮겼다가, 지시서가 031~038을 쓰면서 지시서 RES-033에 합침. 프론티아 문서 RES-033~035 → RES-039~041. 프론티아 여성향 분석 RES-036 → RES-042. Codex 가설 EXP-009~011 → EXP-012~014.
 - 2026-12-11: 사용자 요청 「첫 평가 등급 확정 + 서사, 데못죽 나무위키 아주 세게 참고 · 여론 참고 · 준익 보강」에 RES-078 발급. 장부 · main(6cb3158) · codex 브랜치에 같은 주제 없음 확인. 나무위키는 403이라 우회하지 않음.
+- 2026-12-11: 사용자 전면 수정 지시(DEC-041) 「로보토미 코퍼레이션 · 림버스 컴퍼니 · 괴담류 · 성좌류로 참고자료 수정, 주인공은 매니저, 월간 아이돌 크게 참고」에 RES-079~081 발급. main(5c1036d) · codex 브랜치에 같은 주제 없음 확인.
+- 2026-12-11: 사용자 요청 「어떤 느낌인지 ux 사진 좀 모아서 설명」에 RES-082 발급. 스크린샷은 Steam 공개 스토어 API(appdetails)의 공식 스크린샷만, 세션 작업 폴더에만 둠.
+- 2026-12-11: 사용자 요청 「서울 2033 같은 텍스트 웹게임처럼 · SNS는 쌓여서 몰아보는 형태 · 실제 텍스트 웹게임 포맷 디깅」에 RES-083 발급. find.py '2033' · '반지하' 0줄, RES-070은 사업 · 매출 쪽이라 포맷 조사와 겹치지 않음 → 새 번호.
+- 2026-12-11: 사용자 요청 「매니저 역량부터 기획, 회사 지표랑, 비슷한 게임들 참고」에 RES-084 발급. find.py 'Football Manager' · 'Two Point' · '게임 발전국' · '평판' 관련 관측 없음(Idol Manager는 RES-003에 가격 · 리뷰 수만) → 새 번호.

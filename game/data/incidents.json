@@ -1,0 +1,75 @@
+{
+  "_about": "사건 · 연락(선택지). 발생 조건은 src/core/incidents.ts의 같은 id 함수. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 수치는 가안. blocking=true면 시계가 멈춤.",
+  "status": "가안",
+  "incidents": [
+    {
+      "id": "sick", "channel": "dm", "title": "아프다는 톡", "blocking": true, "deadline": 60, "cooldown": 4,
+      "text": "매니저님, 저 오늘 몸이 좀 안 좋아요. 연습 빠져도 될까요?",
+      "default": { "by": "grit", "high": "endure", "low": "rest" },
+      "options": [
+        { "id": "rest", "label": "오늘은 쉬어", "effects": { "m.stamina": 18, "m.rapport": 1.5, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "감사해요. 푹 쉴게요" },
+        { "id": "clinic", "label": "병원 같이 가자", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 15, "m.chemi": 2, "me.energy": -8, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 6, "me.energy": -8 }, "reply": "네, 같이 가 주시면 좋겠어요" },
+        { "id": "endure", "label": "조금만 버텨 보자", "effects": { "m.stamina": -8, "m.guard": 3, "me.conscience": -2, "group.popularity": 0.5 }, "reply": "알겠어요" }
+      ]
+    },
+    {
+      "id": "late_night", "channel": "dm", "title": "새벽 톡", "blocking": false, "deadline": 180, "cooldown": 5,
+      "text": "자요? 그냥요. 잠이 안 와서요",
+      "default": { "fixed": "ignore" },
+      "options": [
+        { "id": "call", "label": "전화한다", "check": { "skill": "mind", "apt": "feel", "mod": 5 }, "success": { "m.mental": 10, "m.chemi": 3, "me.energy": -6, "mem:고민_공감:2": 1 }, "fail": { "m.mental": 3, "me.energy": -6 }, "reply": "목소리 들으니까 좀 낫네요" },
+        { "id": "tomorrow", "label": "내일 얘기하자", "effects": { "m.mental": -2, "m.chemi": 0.5 }, "reply": "네 내일 봬요" },
+        { "id": "ignore", "label": "읽고 답하지 않는다", "effects": { "m.mental": -5, "m.guard": 2 }, "reply": null }
+      ]
+    },
+    {
+      "id": "skip_practice", "channel": "mail", "title": "트레이너 메일: 연습 불참", "blocking": false, "deadline": 240, "cooldown": 5,
+      "text": "트레이너: {이름} 씨가 이번 주 두 번 연습에 늦거나 빠졌습니다. 확인 부탁드립니다.",
+      "default": { "fixed": "ignore" },
+      "options": [
+        { "id": "ask", "label": "따로 불러 이유를 묻는다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.motivation": 12, "m.rapport": 1.5 }, "fail": { "m.motivation": 3, "m.guard": 1 }, "reply": "사실 요즘 좀 지쳤어요" },
+        { "id": "penalty", "label": "벌점을 준다", "effects": { "m.motivation": -4, "m.guard": 3, "co.trust": 1, "mem:공개_질책:2": 1 }, "reply": "죄송합니다" },
+        { "id": "ignore", "label": "모른 척한다", "effects": { "m.motivation": -3 }, "reply": null }
+      ]
+    },
+    {
+      "id": "group_silence", "channel": "group", "title": "단톡이 조용하다", "blocking": false, "deadline": 240, "cooldown": 6, "pair": true,
+      "text": "단톡방. 공지에 {이름A:과/와} {이름B}만 답이 없다. 읽음 숫자가 줄지 않는다.",
+      "default": { "fixed": "watch" },
+      "options": [
+        { "id": "group", "label": "단톡에서 정리한다", "check": { "skill": "mediate", "apt": "talk", "mod": -5 }, "success": { "pair.crack": -3, "all.rapport": 0.5 }, "fail": { "pair.crack": 2, "mem:공개_질책:1": 1 }, "reply": "네" },
+        { "id": "dm", "label": "둘에게 따로 연락한다", "check": { "skill": "mediate", "apt": "feel", "mod": 5 }, "success": { "pair.crack": -4, "m.chemi": 1, "me.energy": -4 }, "fail": { "pair.crack": 1, "me.energy": -4 }, "reply": "알겠어요. 얘기해 볼게요" },
+        { "id": "watch", "label": "지켜본다", "effects": { "pair.crack": 1.5 }, "reply": null }
+      ]
+    },
+    {
+      "id": "guard_check", "channel": "dm", "title": "일정 근거를 묻는 톡", "blocking": false, "deadline": 120, "cooldown": 6,
+      "text": "매니저님, 내일 일정 회사에서 정한 거 맞아요? 근거 자료 받을 수 있을까요",
+      "default": { "fixed": "brush" },
+      "options": [
+        { "id": "send", "label": "자료를 보내 준다", "effects": { "m.guard": -3, "m.rapport": 1, "me.energy": -3 }, "reply": "확인했습니다" },
+        { "id": "brush", "label": "그냥 하라고 한다", "effects": { "m.guard": 3, "m.rapport": -1, "mem:회사편_들음:2:u": 1 }, "reply": "네." }
+      ]
+    },
+    {
+      "id": "opinion_drop", "channel": "news", "title": "기사 알림 · 모니터링 급증", "blocking": true, "deadline": 120, "cooldown": 7,
+      "text": "기사 알림: 「{그룹}, 연습생 시절 태도 논란… 커뮤니티 글 확산」 · 모니터링: 부정 반응 급증",
+      "default": { "fixed": "none" },
+      "options": [
+        { "id": "statement", "label": "해명문을 낸다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 8 }, "fail": { "group.opinion": -3 }, "reply": null },
+        { "id": "none", "label": "대응하지 않는다", "effects": { "group.opinion": -2 }, "reply": null },
+        { "id": "sns_off", "label": "멤버 SNS를 잠시 쉬게 한다", "effects": { "group.opinion": 2, "group.fandom": -1, "all.motivation": -4, "cmem:활동_제한:1": 1 }, "reply": null }
+      ]
+    },
+    {
+      "id": "settle_q", "channel": "dm", "title": "정산 질문", "blocking": false, "deadline": 240, "cooldown": 10,
+      "text": "매니저님 이번 달 정산 언제 나와요? 저희 아직 마이너스예요?",
+      "default": { "fixed": "company" },
+      "options": [
+        { "id": "explain", "label": "구조를 설명해 준다", "effects": { "m.rapport": 1, "m.guard": -1, "me.energy": -3 }, "reply": "아 그렇구나… 알겠어요" },
+        { "id": "audit", "label": "내역을 같이 대조한다", "need": { "negotiate": 1 }, "check": { "skill": "negotiate", "apt": "head", "mod": 10 }, "success": { "m.loyal": 2, "m.rapport": 2, "m.guard": -2, "mem:약속_이행:2": 1 }, "fail": { "m.rapport": 0.5, "me.energy": -5 }, "reply": "같이 봐 주셔서 고마워요" },
+        { "id": "company", "label": "회사에 물어보라고 한다", "effects": { "m.guard": 2, "m.loyal": -1 }, "reply": "네…" }
+      ]
+    }
+  ]
+}

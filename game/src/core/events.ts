@@ -1,0 +1,108 @@
+// 사건 처리 파이프라인: 중복 검사 → 값 1회 반영(0~100) → 접점 기록 → 기억 생성/해결 → 재분류 → 꼬리표.
+// 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
+import type { Rules } from './config';
+import { addMemory, resolveMemories, type MemorySpec } from './memory';
+import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis } from './model';
+import { reclassify } from './relations';
+import { evaluateTags } from './tags';
+
+export type Delta =
+  | { kind: 'mgr'; member: string; axis: MgrAxis; by: number }
+  | { kind: 'pair'; a: string; b: string; axis: PairAxis; by: number }
+  | { kind: 'loyal'; member: string; by: number }
+  | { kind: 'skill'; member: string; skill: 'vocal' | 'dance' | 'rap' | 'charm'; by: number }
+  | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number }
+  | { kind: 'group'; key: 'popularity' | 'fandom' | 'opinion'; by: number }
+  | { kind: 'company'; key: 'balance' | 'trust'; by: number }
+  | { kind: 'manager'; key: 'energy' | 'conscience'; by: number }
+  | { kind: 'xp'; skill: string; by: number };
+
+/** 접점: 그 축에 의미 있는 경험이 있었음(자연 변동 시계를 되돌림). */
+export type Contact =
+  | { kind: 'mgr'; member: string; axis: 'rapport' | 'chemi' }
+  | { kind: 'pair'; a: string; b: string; axis: 'combi' | 'battle' };
+
+export interface GameEvent {
+  id: string; // 결정적: 날짜 + 종류 + 당사자 + 원인
+  day: number;
+  minute: number;
+  kind: string;
+  deltas: Delta[];
+  contacts: Contact[];
+  memories: MemorySpec[];
+  resolve?: { owner?: string; tags: string[]; targets?: string[] }[];
+  rivalry?: { from: string; to: string }[];
+  log?: string;
+}
+
+export interface ApplyResult { applied: boolean; changed: number }
+
+export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult {
+  if (st.processed.includes(ev.id)) return { applied: false, changed: 0 };
+  let changed = 0;
+  for (const d of ev.deltas) {
+    if (d.kind === 'mgr') {
+      const rel = st.rel.mgr[d.member];
+      if (!rel) continue;
+      const nv = clamp(rel[d.axis] + d.by);
+      if (nv !== rel[d.axis]) changed++;
+      rel[d.axis] = nv;
+    } else if (d.kind === 'pair') {
+      const rel = st.rel.pairs[pairKey(d.a, d.b)];
+      if (!rel) continue;
+      const nv = clamp(rel[d.axis] + d.by);
+      if (nv !== rel[d.axis]) changed++;
+      rel[d.axis] = nv;
+    } else if (d.kind === 'loyal') {
+      const cur = st.rel.loyal[d.member];
+      if (cur === undefined) continue;
+      st.rel.loyal[d.member] = clamp(cur + d.by);
+      changed++;
+    } else if (d.kind === 'skill') {
+      const m = st.members.find((x) => x.id === d.member);
+      if (!m) continue;
+      // 포텐(천장)을 넘지 않음(트임 사건 제외 — 아직 없음)
+      m.skills[d.skill] = Math.min(m.potential.ceiling[d.skill], clamp(m.skills[d.skill] + d.by));
+      changed++;
+    } else if (d.kind === 'state') {
+      const m = st.members.find((x) => x.id === d.member);
+      if (!m) continue;
+      m.state[d.stat] = clamp(m.state[d.stat] + d.by);
+      changed++;
+    } else if (d.kind === 'group') {
+      st.group[d.key] = clamp(st.group[d.key] + d.by);
+      changed++;
+    } else if (d.kind === 'company') {
+      // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
+      st.company[d.key] = d.key === 'balance' ? Math.round(st.company.balance + d.by) : clamp(st.company.trust + d.by);
+      changed++;
+    } else if (d.kind === 'manager') {
+      st.manager[d.key] = clamp(st.manager[d.key] + d.by);
+      changed++;
+    } else if (d.kind === 'xp') {
+      st.manager.xp[d.skill] = (st.manager.xp[d.skill] ?? 0) + d.by;
+      changed++;
+    }
+  }
+  for (const c of ev.contacts) {
+    if (c.kind === 'mgr') {
+      const rel = st.rel.mgr[c.member];
+      if (rel) rel.lastContact[c.axis] = Math.max(rel.lastContact[c.axis], ev.day);
+    } else {
+      const rel = st.rel.pairs[pairKey(c.a, c.b)];
+      if (rel) rel.lastContact[c.axis] = Math.max(rel.lastContact[c.axis], ev.day);
+    }
+  }
+  for (const m of ev.memories) addMemory(st, ev.id, ev.day, m);
+  for (const { owner, tags, targets } of ev.resolve ?? []) {
+    resolveMemories(st, ev.day, (m) =>
+      tags.includes(m.tag) && (!owner || m.owner === owner) && (!targets || targets.every((t) => m.targets.includes(t))),
+    );
+  }
+  for (const r of ev.rivalry ?? []) st.rivalry.push({ from: r.from, to: r.to, day: ev.day, eventId: ev.id });
+  reclassify(st, R);
+  evaluateTags(st, ev.day, R);
+  if (ev.log) st.log.push({ day: ev.day, minute: ev.minute, eventId: ev.id, text: ev.log });
+  st.processed.push(ev.id);
+  return { applied: true, changed };
+}

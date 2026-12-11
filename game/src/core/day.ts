@@ -1,0 +1,152 @@
+// 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
+// 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
+// 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
+import type { Fixture, Rules } from './config';
+import { applyEvent, type GameEvent } from './events';
+import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
+import { expireMemories } from './memory';
+import { clamp, SKILLS, type GameState, type TaskOrder } from './model';
+import { decayOneDay, reclassify } from './relations';
+import { snapshot, type Snapshot } from './report';
+import { Rng } from './rng';
+import { evaluateTags } from './tags';
+import { approachOf, approachOpen, resolveTask, taskDef, taskMinutes, type TaskResult } from './tasks';
+
+export interface Hooks {
+  onTask?: (st: GameState, r: TaskResult, before: Snapshot) => void;
+  onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
+}
+
+export function queueMinutes(st: GameState): number {
+  return st.queue.reduce((a, o) => a + taskMinutes(o), 0);
+}
+
+export type QueueError = '인원' | '시간' | '단계' | '중복 인원' | '잠김' | '없는 업무';
+
+export function enqueue(st: GameState, task: string, approach: string, members: string[], R: Rules): QueueError | null {
+  if (st.phase !== 'morning' && st.phase !== 'queue') return '단계';
+  const t = taskDef(task);
+  const a = t && approachOf(t, approach);
+  if (!t || !a) return '없는 업무';
+  if (!approachOpen(st, a, R)) return '잠김';
+  if (members.length !== t.arity) return '인원';
+  if (new Set(members).size !== members.length) return '중복 인원';
+  if (queueMinutes(st) + taskMinutes({ task, approach }) > R.workdayMinutes) return '시간';
+  const n = st.queue.length + st.processed.filter((p) => p.startsWith(`d${st.day}:`)).length;
+  st.queue.push({ uid: `q${n}`, task, approach, members: [...members] });
+  st.phase = 'queue';
+  return null;
+}
+
+export function dequeue(st: GameState, uid: string): void {
+  if (st.phase !== 'queue') return;
+  st.queue = st.queue.filter((o) => o.uid !== uid);
+  if (st.queue.length === 0) st.phase = 'morning';
+}
+
+export function startRun(st: GameState): void {
+  if (st.phase !== 'queue' && st.phase !== 'morning') return;
+  st.phase = 'running';
+  startNext(st);
+}
+
+function startNext(st: GameState): void {
+  const next = st.queue.shift();
+  if (!next) { st.running = null; st.phase = 'night'; return; }
+  st.running = { order: next, startedAt: st.minute, endsAt: st.minute + taskMinutes(next) };
+}
+
+function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
+  const rng = new Rng(st.rng);
+  const out = f(rng);
+  st.rng = rng.state;
+  return out;
+}
+
+function expireDue(st: GameState, R: Rules, hooks: Hooks, force = false) {
+  const before = snapshot(st, R);
+  const res = withRng(st, (rng) => expireIncidents(st, rng, R, force));
+  for (const r of res) hooks.onIncident?.(st, r, before);
+}
+
+/**
+ * 게임 시간을 minutes만큼 흘린다. 끝난 업무는 판정 → 사건 반영 → 문턱 사건 검사.
+ * 급한 사건이 열려 있으면 멈춘다(남은 분은 버림 — 화면 시계도 멈춤).
+ */
+export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks = {}): TaskResult[] {
+  const out: TaskResult[] = [];
+  let left = minutes;
+  while (st.phase === 'running' && st.running && left > 0) {
+    if (hasBlocking(st)) break;
+    const dl = nextDeadline(st);
+    const endAbs = st.day * 1440 + st.running.endsAt;
+    const target = Math.min(endAbs, dl ?? Infinity);
+    const step = Math.max(0, Math.min(target - nowAbs(st), left));
+    st.minute += step;
+    left -= step;
+    if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
+    if (st.minute >= st.running.endsAt) {
+      const before = snapshot(st, R);
+      const res = withRng(st, (rng) => resolveTask(st, st.running!.order, st.minute, rng, R));
+      applyEvent(st, res.event, R);
+      out.push(res);
+      hooks.onTask?.(st, res, before);
+      withRng(st, (rng) => checkIncidents(st, rng));
+      startNext(st);
+    }
+  }
+  return out;
+}
+
+/** 남은 큐를 모두 끝냄(개발용 즉시 진행). 급한 사건이 열리면 거기서 멈춤. */
+export function finishAll(st: GameState, R: Rules, hooks: Hooks = {}): TaskResult[] {
+  return advance(st, 24 * 60, R, hooks);
+}
+
+export function skillAverage(st: GameState): number {
+  const all = st.members.flatMap((m) => SKILLS.map((k) => m.skills[k]));
+  return all.reduce((a, b) => a + b, 0) / Math.max(1, all.length);
+}
+
+/** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
+export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
+  if (st.phase === 'running') return;
+  expireDue(st, R, hooks, true);
+  for (const m of st.members) {
+    m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
+    m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
+  }
+  st.manager.energy = clamp(st.manager.energy + F.dailyRecovery.energy);
+  st.day += 1;
+  decayOneDay(st, st.day, R);
+  expireMemories(st, st.day, R);
+  reclassify(st, R);
+  evaluateTags(st, st.day, R);
+  st.queue = [];
+  st.running = null;
+  st.minute = R.dayStartMinute;
+  st.phase = 'morning';
+  const cp = st.checkpoint;
+  if (!cp.done && st.day >= cp.day) {
+    const avg = skillAverage(st);
+    const target = F.checkpoint.skillTarget;
+    cp.done = true;
+    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 실력 평균 ${avg.toFixed(1)} / 기준 ${target}`;
+  }
+  withRng(st, (rng) => checkIncidents(st, rng));
+}
+
+/**
+ * 여러 날을 한 번에(공백기 주 = 7). 날마다 그날 사건을 먼저 반영하고 정산.
+ * eventsByDay[i]는 i번째 날(시작 day + i)의 사건들.
+ */
+export function advanceDays(st: GameState, n: number, R: Rules, F: Fixture, eventsByDay: GameEvent[][] = []): void {
+  for (let i = 0; i < n; i++) {
+    for (const ev of eventsByDay[i] ?? []) applyEvent(st, ev, R);
+    if (st.phase === 'running') { finishAll(st, R); expireDue(st, R, {}, true); finishAll(st, R); }
+    if (st.phase === 'running') { st.queue = []; st.running = null; st.phase = 'night'; }
+    endDay(st, R, F);
+  }
+}
+
+export type { TaskOrder };
