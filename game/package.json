@@ -11,7 +11,9 @@
     "check": "tsc --noEmit && vitest run && node tools/check-config.mjs",
     "sync-data": "node tools/sync-data.mjs",
     "build-play": "tsc --noEmit && vite build --outDir ../play --emptyOutDir",
-    "build-release": "tsc --noEmit && vite build --mode release"
+    "build-release": "tsc --noEmit && vite build --mode release",
+    "check-layout": "npm run build && node tools/check-layout.mjs",
+    "check-all": "npm run check && npm run check-layout"
   },
   "dependencies": {
     "preact": "^11.3.0"
