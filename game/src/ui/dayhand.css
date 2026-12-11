@@ -59,18 +59,17 @@
 .is-scene .g-fail .grade { color: var(--t-warn); }
 .is-scene .g-botch .grade { color: var(--t-bad); }
 .is-scene .ch { font-family: var(--font-num); }
-.is-scene .ch.up { background: rgba(122, 217, 154, .12); color: var(--t-good); }
-.is-scene .ch.down { background: rgba(255, 138, 122, .12); color: var(--t-bad); }
+.is-scene .ch.up { background: var(--t-good-soft); color: var(--t-good); }
+.is-scene .ch.down { background: var(--t-urgent-soft); color: var(--t-bad); }
 .is-scene .rel-note { color: var(--t-grow); }
 /* 장면 아래 캐스팅(창업 첫 주)은 예전 종이 면 그대로 */
-.is-scene > section, .is-scene .casting { color: #1d1d1f; }
+.is-scene > section, .is-scene .casting { color: var(--p-text); }
 
 @media (prefers-reduced-motion: reduce) {
   .scene-progress span { transition: none; }
 }
-.is-scene .casting { background: #fff; color: #1d1d1f; border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); }
+.is-scene .casting { background: var(--p-surface); color: var(--p-text); border: 1px solid var(--p-line); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); }
 .is-scene .rc-head .small { display: none; } /* 장면에서는 시계 숫자를 숨김(오전 · 오후로 충분) */
-.is-scene.pane-today { color-scheme: dark; }
 
 /* 한 화면(DEC-082): 높이에 따라 글씨 · 간격을 줄임 */
 .scene { --fs-scene: clamp(14px, 1.6vh + 4px, 17px); --pad-c: clamp(5px, 1.1vh, 12px); padding: clamp(8px, 1.6vh, 16px) var(--sp-1) var(--sp-2); }

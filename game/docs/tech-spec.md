@@ -202,8 +202,14 @@ game/
 | 항목 | 내용 |
 |---|---|
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
+| 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
 | 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
 | 화면 | 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 사건 창 · 월말 노트북 |
-| 출력 | 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
+| 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
+
+## 18. 화면 테마 — 다크 · 라이트 (`src/ui/theme.ts` · `ThemeSwitch.tsx` · `tokens.css`)
+- `<html data-theme="dark|light">`. 고르기는 「나」 탭 「화면: 시스템 · 다크 · 라이트」. 기기 설정이라 게임 저장이 아니라 `localStorage` `debut-theme`(시스템이면 키 없음 → `prefers-color-scheme`, 기본 다크).
+- 첫 그림 전에 `index.html` 안 짧은 스크립트가 같은 규칙으로 붙임(깜빡임 없음) · `<meta name="theme-color">`도 바꿈. 규칙을 바꾸면 `theme.ts`와 둘 다 고친다.
+- 색은 `tokens.css` 변수만: `--t-*`(업무폰 틀) · `--p-*`(종이 면 카드 · 모달 · 소식 · 셀렉). 테마마다 값 한 벌, 본문 글자는 면 위 4.5:1 이상(주석에 계산값). 다른 CSS 파일에 색 값을 직접 쓰지 않는다.

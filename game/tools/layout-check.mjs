@@ -2,7 +2,9 @@
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
 //       회사 제안(승급 · 구조조정 · 투자) · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭).
-// Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
+// 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
+// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
+// Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 
@@ -15,6 +17,9 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [1280, 800]];
+const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
+const SHOTS = process.env.LAYOUT_SHOTS;
+if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 
 async function measure(page) {
   return page.evaluate(() => {
@@ -36,16 +41,22 @@ async function dev(page, label) {
 
 const rows = [];
 const browser = await chromium.launch();
-for (const [w, h] of SIZES) {
+for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 720, hasTouch: w < 720 });
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto(URL_ + '?dev');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate((t) => { localStorage.clear(); localStorage.setItem('debut-theme', t); }, theme);
   await page.reload();
   await page.waitForTimeout(200);
-  const rec = async (name) => rows.push({ size: `${w}×${h}`, name, ...(await measure(page)) });
+  const got = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (got !== theme) errs.push(`테마가 ${theme}가 아니라 ${got}`);
+  let shot = 0;
+  const rec = async (name) => {
+    rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
+    if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
+  };
   await rec('프롤로그');
   // 프롤로그 → 데뷔조 셀렉(DEC-081)
   await page.locator('.prologue button.primary').click();
@@ -150,14 +161,18 @@ for (const [w, h] of SIZES) {
     await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
     await rec('노트북 회사 손익');
   }
-  if (errs.length) rows.push({ size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
+  if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
 }
 await browser.close();
 
 const bad = rows.filter((r) => !r.w || !r.h);
-console.log('| 크기 | 화면 | 가로 | 세로 | 안에서 스크롤 |');
-console.log('|---|---|---|---|---|');
-for (const r of rows) console.log(`| ${r.size} | ${r.name} | ${r.w ? 'OK' : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
-console.log(bad.length ? `\n안 맞는 화면 ${bad.length}곳` : '\n모든 화면 통과');
+console.log('| 테마 | 크기 | 화면 | 가로 | 세로 | 안에서 스크롤 |');
+console.log('|---|---|---|---|---|---|');
+for (const r of rows) console.log(`| ${r.theme} | ${r.size} | ${r.name} | ${r.w ? 'OK' : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
+for (const t of THEMES) {
+  const n = rows.filter((r) => r.theme === t).length, b = bad.filter((r) => r.theme === t).length;
+  console.log(`${t}: 화면 ${n}개 중 ${b ? `안 맞는 곳 ${b}` : '모두 통과'}`);
+}
+console.log(bad.length ? `\n안 맞는 화면 ${bad.length}곳` : '\n모든 화면 통과(테마 ' + THEMES.join(' · ') + ')');
 process.exit(bad.length ? 1 : 0);

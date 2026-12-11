@@ -4,55 +4,129 @@
  * - 실존 OS · 메신저(iOS · 안드로이드 · 카카오톡 · 인스타그램)와 닮지 않게: 상태줄은 '업무 티커' 한 줄(시계 · 배터리 배치 없음),
  *   아이콘은 자체 도형(각진 마름모 · 잘린 모서리), 기본 파랑 · 노랑 · 그라데이션을 쓰지 않음.
  * - 숫자는 고정폭(--font-num). 대비: 본문 글자는 바탕 · 면 위에서 4.5:1 이상(주석의 값은 계산값).
- * 화면 코드는 이 변수만 쓴다. 예전 화면(style.css)은 밝은 종이 면 그대로 두고 바탕만 어둡게 — 그 안 글자는 진한 색이라 읽힘.
+ * 화면 테마 두 벌: <html data-theme="dark|light">(theme.ts · index.html 안 짧은 스크립트가 붙임, 기본 = 기기 설정 따름).
+ *   --t-* = 업무폰 틀(상태줄 · 장면 · 아래 탭), --p-* = 예전 종이 면(카드 · 모달 · 소식 · 셀렉). 화면 CSS는 이 변수만 쓴다.
+ *   --p-* 바탕 · 글자는 --t-*와 같은 값을 가리킴(다크 = 어두운 카드, 라이트 = 흰 카드). 연한 이름표 색만 따로.
  */
-:root {
+/* ── 다크(기본) ── 대비는 면(--t-surface #171b22) 기준 */
+:root, :root[data-theme="dark"] {
   color-scheme: dark;
   /* 바탕 · 면 */
   --t-bg: #0e1116;          /* 바탕 */
-  --t-surface: #171b22;     /* 알림 카드 면 */
-  --t-surface-2: #1f252e;   /* 눌림 · 겹친 면 */
+  --t-surface: #171b22;     /* 알림 카드 면 · 종이 면 */
+  --t-surface-2: #1f252e;   /* 눌림 · 겹친 면 · 칩 */
   --t-surface-3: #2a313c;   /* 버튼 면 */
   --t-line: #303845;        /* 구분선 */
   --t-line-strong: #46505f;
   /* 글자 */
-  --t-text: #eceff4;        /* 본문: 바탕 대비 16.4:1 · 면 대비 15.0:1 */
+  --t-text: #eceff4;        /* 본문: 바탕 대비 16.4:1 · 면 대비 15.0:1 · 버튼 면 대비 11.4:1 */
   --t-text-2: #b4bccb;      /* 보조: 면 대비 9.0:1 */
-  --t-muted: #8f99a9;       /* 흐린 글: 면 대비 6.0:1 · 면2 대비 5.4:1 */
+  --t-muted: #8f99a9;       /* 흐린 글: 면 대비 6.0:1 · 면2 대비 5.4:1 · 버튼 면 대비 4.6:1 */
   /* 강조 하나 */
   --t-accent: #5fe0bf;      /* 민트: 면 대비 10.6:1 */
   --t-accent-ink: #062a21;  /* 강조 위 글자: 9.5:1 */
-  --t-accent-soft: rgba(95, 224, 191, .14);
+  --t-accent-soft: rgba(95, 224, 191, .14); /* 이 위 본문 10.9:1 · 민트 7.7:1 */
   /* 카드 갈래(글자 이름표와 같이 씀) */
-  --t-urgent: #ff8a7a;      /* 급한 일: 면 대비 7.5:1 */
+  --t-urgent: #ff8a7a;      /* 급한 일: 면 대비 7.5:1 · 연한 면 위 5.9:1 */
+  --t-urgent-ink: #2a0b06;  /* 급한 색 위 글자(알림 숫자): 8.0:1 */
   --t-urgent-soft: rgba(255, 138, 122, .14);
-  --t-grow: #c3a8ff;        /* 키우기: 면 대비 8.5:1 */
+  --t-grow: #c3a8ff;        /* 키우기: 면 대비 8.5:1 · 연한 면 위 6.5:1 */
   --t-grow-soft: rgba(195, 168, 255, .14);
-  --t-chance: #f5c96a;      /* 기회: 면 대비 11.1:1 */
+  --t-chance: #f5c96a;      /* 기회: 면 대비 11.1:1 · 연한 면 위 8.1:1 */
   --t-chance-soft: rgba(245, 201, 106, .14);
   /* 판정 결과 */
-  --t-good: #7ad99a;
+  --t-good: #7ad99a;        /* 면 대비 10.0:1 · 연한 면 위 7.4:1 */
+  --t-good-soft: rgba(122, 217, 154, .14);
   --t-bad: #ff8a7a;
   --t-warn: #f5c96a;
+  /* 종이 면 연한 이름표: 테두리(글자 색은 위 갈래 색) */
+  --p-official-line: rgba(95, 224, 191, .4);
+  --p-member-line: rgba(195, 168, 255, .4);
+  --p-urgent-line: rgba(255, 138, 122, .45);
+  --p-good-line: rgba(122, 217, 154, .4);
+  --p-warn-line: rgba(245, 201, 106, .45);
+  --p-scrim: rgba(0, 0, 0, .6);   /* 모달 뒤 가림막 */
+  --p-face-bg: #aab2be;           /* 도트 얼굴 뒤 바탕: 검은 머리 · 밝은 피부가 다 보이게 중간 밝기 */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px rgba(0, 0, 0, .35);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 40px rgba(0, 0, 0, .5);
+}
+/* ── 라이트 ── 대비는 면(--t-surface #ffffff) 기준. 민트는 글자로 읽히게 진하게 */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --t-bg: #f4f5f7;          /* 바탕 */
+  --t-surface: #ffffff;     /* 카드 면 · 종이 면 */
+  --t-surface-2: #eef0f3;   /* 눌림 · 겹친 면 · 칩 */
+  --t-surface-3: #e2e5ea;   /* 막대 바탕 */
+  --t-line: #dde1e6;
+  --t-line-strong: #b9c0ca;
+  --t-text: #14171c;        /* 본문: 면 대비 18.0:1 · 바탕 대비 16.5:1 */
+  --t-text-2: #3f4652;      /* 보조: 면 대비 9.5:1 */
+  --t-muted: #5f6773;       /* 흐린 글: 면 대비 5.7:1 · 바탕 대비 5.2:1 · 면2 대비 5.0:1 */
+  --t-accent: #0e6b55;      /* 진한 민트: 면 대비 6.5:1 · 연한 면 위 5.6:1 */
+  --t-accent-ink: #ffffff;  /* 강조 위 글자: 6.5:1 */
+  --t-accent-soft: #e3f3ee; /* 이 위 본문 15.7:1 */
+  --t-urgent: #b3261e;      /* 급한 일: 면 대비 6.5:1 · 연한 면 위 5.9:1 */
+  --t-urgent-ink: #ffffff;  /* 6.5:1 */
+  --t-urgent-soft: #fff1f0;
+  --t-grow: #6a3fc4;        /* 키우기: 면 대비 6.7:1 · 연한 면 위 5.8:1 */
+  --t-grow-soft: #f1ecff;
+  --t-chance: #8a5a00;      /* 기회: 면 대비 5.9:1 · 연한 면 위 5.4:1 */
+  --t-chance-soft: #fff4dc;
+  --t-good: #1d7a45;        /* 면 대비 5.4:1 · 연한 면 위 4.8:1 */
+  --t-good-soft: #e8f5ee;
+  --t-bad: #b3261e;
+  --t-warn: #8a5a00;
+  --p-official-line: #a9dccb;
+  --p-member-line: #d3c6f5;
+  --p-urgent-line: #f2c3b9;
+  --p-good-line: #b6dcc5;
+  --p-warn-line: #f0c36d;
+  --p-scrim: rgba(20, 20, 24, .32);
+  --p-face-bg: #e9e9ee;
+  --shadow-1: 0 1px 2px rgba(20, 23, 28, .06), 0 4px 12px rgba(20, 23, 28, .06);
+  --shadow-2: 0 12px 40px rgba(20, 23, 28, .18);
+}
+:root {
+  /* 종이 면(--p-*): 테마마다 틀과 같은 값을 가리킴 */
+  --p-bg: var(--t-bg);
+  --p-surface: var(--t-surface);
+  --p-surface-2: var(--t-surface-2);
+  --p-text: var(--t-text);
+  --p-text-2: var(--t-text-2);
+  --p-muted: var(--t-muted);
+  --p-line: var(--t-line);
+  --p-line-strong: var(--t-line-strong);
+  --p-accent: var(--t-accent);
+  --p-accent-ink: var(--t-accent-ink);
+  --p-accent-soft: var(--t-accent-soft);
+  /* 이름표: 공식(민트) · 멤버(보라) · 급한 · 좋음 · 나쁨 · 주의 */
+  --p-official: var(--t-accent);  --p-official-bg: var(--t-accent-soft);
+  --p-member: var(--t-grow);      --p-member-bg: var(--t-grow-soft);
+  --p-urgent: var(--t-urgent);    --p-urgent-bg: var(--t-urgent-soft);
+  --p-good: var(--t-good);        --p-good-bg: var(--t-good-soft);
+  --p-bad: var(--t-bad);          --p-bad-bg: var(--t-urgent-soft);   --p-bad-line: var(--p-urgent-line);
+  --p-warn: var(--t-warn);        --p-warn-bg: var(--t-chance-soft);
   /* 글꼴 */
   --font-body: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   --font-num: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'D2Coding', Menlo, Consolas, monospace;
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px;
   --lh: 1.55;
-  /* 간격 · 모서리 · 그림자 */
+  /* 간격 · 모서리 */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
   --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-cut: 14px; /* --r-cut = 잘린 모서리 크기 */
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px rgba(0, 0, 0, .35);
-  --shadow-2: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 40px rgba(0, 0, 0, .5);
   --focus: 0 0 0 2px var(--t-bg), 0 0 0 4px var(--t-accent);
   --tap: 40px; /* 누르는 칸 최소 높이 */
-  /* 예전 화면 변수: 종이 면(밝은 카드)은 그대로, 흐린 글자만 대비를 올림(#6b6b72 = 흰 면 대비 5.3:1) */
-  --muted: #6b6b72;
+  /* 예전 화면 변수(style.css)는 종이 면 토큰을 가리킴 */
+  --fg: var(--p-text); --muted: var(--p-muted); --line: var(--p-line); --accent: var(--p-accent);
+  --bg: var(--p-bg); --card: var(--p-surface); --new: var(--p-accent-soft);
 }
+/* 버튼 면: 다크는 카드보다 한 단 밝게(본문 13.4:1 · 흐린 글 5.4:1), 라이트는 흰 면 */
+:root, :root[data-theme="dark"] { --p-btn: var(--t-surface-2); }
+:root[data-theme="light"] { --p-btn: var(--t-surface); }
 
 body { background: var(--t-bg); color: var(--t-text); font-family: var(--font-body); }
-/* 예전 화면의 밝은 면(section · 모달 · 개발자 도구) 안은 진한 글자로 */
-section, .modal-card { color: #1d1d1f; color-scheme: light; } /* 종이 면 안의 기본 버튼 · 입력도 밝은 모양으로 */
+/* 예전 화면의 종이 면(section · 모달 · 개발자 도구): 테마의 종이 글자색 */
+section, .modal-card { color: var(--p-text); }
 :focus-visible { outline: none; box-shadow: var(--focus); }
 .num, .t-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
@@ -95,7 +169,7 @@ main.tabbed .pane { display: none; margin-bottom: var(--sp-3); min-width: 0; }
 main.tabbed .msgs { max-height: none; }
 .tab-today main.tabbed { overflow: hidden; padding: 0 10px; }
 .tab-today main.tabbed .pane-today { height: 100%; margin: 0; overflow-y: auto; }
-.savebox .filebtn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; cursor: pointer; background: #fff; position: relative; }
+.savebox .filebtn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; cursor: pointer; background: var(--p-btn); color: var(--p-text); position: relative; }
 .savebox .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .savebox .filebtn:focus-within { box-shadow: var(--focus); }
 /* 가로 잘림 없게: 긴 글 · 칩 줄은 줄바꿈 */
@@ -107,7 +181,7 @@ main.tabbed .msgs { max-height: none; }
 
 /* ── 개발자 도구: 떠 있는 서랍(?dev에서만) ── */
 .devdock { position: fixed; bottom: calc(64px + env(safe-area-inset-bottom)); right: 4px; z-index: 70; }
-.devdock > summary { list-style: none; cursor: pointer; font: 700 11px var(--font-num); padding: 4px 8px; border-radius: var(--r-sm); background: #3a3000; color: #ffe27a; }
+.devdock > summary { list-style: none; cursor: pointer; font: 700 11px var(--font-num); padding: 4px 8px; border-radius: var(--r-sm); background: var(--t-chance-soft); color: var(--t-chance); border: 1px solid var(--p-warn-line); }
 .devdock > summary::-webkit-details-marker { display: none; }
 .devdock[open] > .dev { position: fixed; left: 4px; right: 4px; top: 8px; bottom: 96px; overflow: auto; margin: 0; z-index: 70; box-shadow: var(--shadow-2); }
 
@@ -124,7 +198,7 @@ main.tabbed .msgs { max-height: none; }
   clip-path: polygon(30% 0, 100% 0, 100% 70%, 70% 100%, 0 100%, 0 30%); }
 .mtabs button.on { color: var(--t-accent); background: var(--t-accent-soft); }
 .mtabs button.on::before { opacity: 1; }
-.mtabs i { position: absolute; top: 4px; left: calc(50% + 8px); font-style: normal; font-family: var(--font-num); font-size: 11px; line-height: 16px; min-width: 16px; padding: 0 4px; background: var(--t-urgent); color: #2a0b06; border-radius: 8px; }
+.mtabs i { position: absolute; top: 4px; left: calc(50% + 8px); font-style: normal; font-family: var(--font-num); font-size: 11px; line-height: 16px; min-width: 16px; padding: 0 4px; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 8px; }
 @media (max-width: 720px) {
   .sbar .sb-note, .sbar .brand { display: none; }
   .sbar { gap: 2px 4px; padding: 6px 8px; }
@@ -133,5 +207,14 @@ main.tabbed .msgs { max-height: none; }
   .sb-energy i { width: 6px; }
 }
 /* 모달(사건 · 노트북)은 화면 안에서만 */
-.modal-card { max-height: calc(100dvh - 24px); overflow: auto; }
+.modal-card { max-height: calc(100dvh - 24px); overflow: auto; border: 1px solid var(--p-line); } /* 다크에서 바탕과 갈리게 테두리 */
 @media (max-width: 720px) { .modal-card { max-height: 92dvh; } }
+
+/* 「나」 탭 화면 테마 칸(ThemeSwitch.tsx): 작은 세그먼트 셋 */
+.themebox { padding-top: 10px; padding-bottom: 10px; }
+.themebox p { margin: 6px 0 0; }
+.theme-row { display: flex; align-items: center; gap: 10px; }
+.theme-label { flex: none; font-size: var(--fs-sm); font-weight: 700; }
+.theme-seg { flex: 1; display: flex; gap: 2px; padding: 2px; max-width: 320px; background: var(--p-bg); border: 1px solid var(--p-line); border-radius: 8px; }
+.theme-seg button { flex: 1; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--p-muted); font-weight: 600; }
+.theme-seg button.on { background: var(--p-accent-soft); color: var(--p-accent); box-shadow: inset 0 0 0 1px var(--p-official-line); }
