@@ -30,6 +30,9 @@ export interface Rules {
   workdayMinutes: number;
   dayStartMinute: number;
   realMsPerGameHour: number;
+  skillLevels: number[];
+  judge: { base: number; perLevel: number; aptWeight: number; lowEnergy: [number, number][]; relWeight: number; greatShare: number; botchShare: number; min: number; max: number };
+  gradeScale: Record<'great' | 'success' | 'fail' | 'botch', number>;
 }
 
 export const RULES: Rules = {
@@ -49,6 +52,9 @@ export const RULES: Rules = {
   workdayMinutes: v(r.time.workdayMinutes),
   dayStartMinute: v(r.time.dayStartMinute),
   realMsPerGameHour: v(r.time.realMsPerGameHour),
+  skillLevels: v(r.manager.skillLevels),
+  judge: v(r.manager.judge),
+  gradeScale: v(r.manager.gradeScale),
 };
 
 /** 시험 전용 값(제품 값 아님). */

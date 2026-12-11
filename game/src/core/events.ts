@@ -11,7 +11,11 @@ export type Delta =
   | { kind: 'pair'; a: string; b: string; axis: PairAxis; by: number }
   | { kind: 'loyal'; member: string; by: number }
   | { kind: 'skill'; member: string; skill: 'vocal' | 'dance' | 'rap' | 'charm'; by: number }
-  | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number };
+  | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number }
+  | { kind: 'group'; key: 'popularity' | 'fandom' | 'opinion'; by: number }
+  | { kind: 'company'; key: 'balance' | 'trust'; by: number }
+  | { kind: 'manager'; key: 'energy' | 'conscience'; by: number }
+  | { kind: 'xp'; skill: string; by: number };
 
 /** 접점: 그 축에 의미 있는 경험이 있었음(자연 변동 시계를 되돌림). */
 export type Contact =
@@ -64,6 +68,19 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       const m = st.members.find((x) => x.id === d.member);
       if (!m) continue;
       m.state[d.stat] = clamp(m.state[d.stat] + d.by);
+      changed++;
+    } else if (d.kind === 'group') {
+      st.group[d.key] = clamp(st.group[d.key] + d.by);
+      changed++;
+    } else if (d.kind === 'company') {
+      // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
+      st.company[d.key] = d.key === 'balance' ? Math.round(st.company.balance + d.by) : clamp(st.company.trust + d.by);
+      changed++;
+    } else if (d.kind === 'manager') {
+      st.manager[d.key] = clamp(st.manager[d.key] + d.by);
+      changed++;
+    } else if (d.kind === 'xp') {
+      st.manager.xp[d.skill] = (st.manager.xp[d.skill] ?? 0) + d.by;
       changed++;
     }
   }

@@ -47,13 +47,30 @@
   "manager": {
     "energy": 100,
     "fame": 10,
-    "comps": {
-      "schedule": 2,
-      "care": 2,
-      "training": 2,
-      "external": 1,
-      "insight": 1
-    }
+    "xp": {
+      "route": 4,
+      "coord": 4,
+      "speed": 0,
+      "health": 0,
+      "mind": 4,
+      "mediate": 0,
+      "coach": 4,
+      "plan": 0,
+      "scout": 0,
+      "negotiate": 0,
+      "press": 0,
+      "network": 0,
+      "observe": 0,
+      "sense": 0,
+      "office": 0
+    },
+    "apt": {
+      "head": 50,
+      "talk": 50,
+      "feel": 55,
+      "nerve": 45
+    },
+    "conscience": 60
   },
   "group": {
     "name": "시험조",
@@ -63,106 +80,24 @@
   },
   "company": {
     "name": "시험 회사",
-    "balance": 0,
+    "balance": 3000000,
+    "trust": 50,
     "tier": "신생",
     "ceoStyle": "실리"
   },
-  "tasks": {
-    "schedule": {
-      "minutes": 60,
-      "success": {
-        "rapport": 2.0,
-        "guard": -1.0,
-        "memory": [
-          "일정_조정",
-          1
-        ]
-      },
-      "partial": {
-        "rapport": 0.5
-      },
-      "fail": {
-        "rapport": -1.5,
-        "memory": [
-          "일정_누락",
-          2
-        ]
-      },
-      "odds": {
-        "base": 0.45,
-        "comp": "schedule",
-        "perComp": 0.08,
-        "axis": "rapport",
-        "axisWeight": 0.004
-      }
-    },
-    "jointPractice": {
-      "minutes": 180,
-      "success": {
-        "combi": 2.0,
-        "battle": 1.0,
-        "memory": [
-          "합동_성공",
-          2
-        ],
-        "growthSlots": 1
-      },
-      "partial": {
-        "combi": 0.5,
-        "battle": 1.0,
-        "growthSlots": 1
-      },
-      "fail": {
-        "combi": -1.5,
-        "crack": 2.0,
-        "memory": [
-          "숙소_마찰",
-          1
-        ],
-        "growthSlots": 0.5
-      },
-      "staminaCost": 12,
-      "odds": {
-        "base": 0.4,
-        "comp": "training",
-        "perComp": 0.07,
-        "axis": "combi",
-        "axisWeight": 0.005,
-        "crackPenalty": 0.004,
-        "lowStamina": 30
-      },
-      "skill": "dance"
-    },
-    "mediation": {
-      "minutes": 120,
-      "success": {
-        "crack": -4.0,
-        "rapportBoth": 1.5,
-        "memory": [
-          "갈등_해소",
-          3
-        ]
-      },
-      "partial": {
-        "crack": -1.5
-      },
-      "fail": {
-        "crack": 1.0,
-        "rapportBoth": -1.0
-      },
-      "odds": {
-        "base": 0.3,
-        "comp": "insight",
-        "perComp": 0.1,
-        "axis": "rapport",
-        "axisWeight": 0.005,
-        "crackPenalty": 0.003
-      },
-      "needsCrackAtLeast": 0
-    }
-  },
   "dailyRecovery": {
     "stamina": 15,
-    "mental": 2
+    "mental": 2,
+    "energy": 20
+  },
+  "prototype": {
+    "realMsPerGameHour": 3000,
+    "_note": "DEC-073: 시험판만 게임 1시간 = 실제 3초"
+  },
+  "checkpoint": {
+    "day": 27,
+    "name": "첫 월말 평가",
+    "skillTarget": 45,
+    "_note": "시험값: 멤버 실력 평균(보컬·댄스·래핑·매력)이 기준 이상이면 통과"
   }
 }

@@ -4,6 +4,7 @@ import { addMemory, resolveMemories } from '../src/core/memory';
 import { pairKey, type GameState } from '../src/core/model';
 import { reclassify } from '../src/core/relations';
 import { newGame } from '../src/core/setup';
+import { incidentDef } from '../src/core/incidents';
 import { act, newTestGame } from '../src/game';
 import { josa, render } from '../src/text/josa';
 import { ONELINERS, cellOf, pickOneLiner, type Subject } from '../src/text/oneliners';
@@ -98,15 +99,20 @@ describe('한줄평 87개', () => {
   it('플레이어 글에 숫자 · 꼬리표 이름 · 끼움 칸이 남지 않는다', () => {
     const st = newTestGame();
     for (let d = 0; d < 10; d++) {
-      act.enqueue(st, 'schedule', [ids[0]]);
-      act.enqueue(st, 'jointPractice', [ids[1], ids[2]]);
-      act.enqueue(st, 'mediation', [ids[0], ids[2]]);
+      act.enqueue(st, 'sched_coord', 'consult', [ids[0]]);
+      act.enqueue(st, 'train_joint', 'order', [ids[1], ids[2]]);
+      act.enqueue(st, 'rel_mediate', 'apart', [ids[0], ids[2]]);
+      act.enqueue(st, 'field_shoot', 'tight', []);
       act.start(st);
-      act.finishAll(st);
+      for (let g = 0; g < 20 && st.phase === 'running'; g++) {
+        act.finishAll(st);
+        for (const i of st.incidents.filter((x) => x.status === 'open')) act.choose(st, i.uid, incidentDef(i.id)!.options[0]!.id);
+      }
       act.endDay(st);
     }
     const texts = [
-      ...st.log.map((l) => l.text), ...st.inbox.map((m) => m.text),
+      ...st.log.map((l) => l.text), ...st.inbox.map((m) => m.text), ...st.results.map((c) => c.text),
+      ...st.results.flatMap((c) => c.relationNotes),
       ...ONELINERS.map((l) => pickOneLiner(st, l.target === 'pair' ? { target: 'pair', a: ids[0], b: ids[1] } : { target: l.target, member: ids[0] } as Subject, R, false)!.text),
     ];
     for (const t of texts) {

@@ -1,7 +1,7 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2; // 2: 업무 16 · 판정 · 사건(v0.2). 1은 이어 쓰지 않음(새 판)
 
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'charm';
 export const SKILLS: SkillId[] = ['vocal', 'dance', 'rap', 'charm'];
@@ -81,12 +81,12 @@ export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
   uid: string; // 큐 안에서 유일
-  kind: TaskKind;
+  task: string; // data/tasks.json id
+  approach: string; // 접근 방식 id
   members: string[];
 }
-export type TaskKind = 'schedule' | 'jointPractice' | 'mediation';
 
-export type Channel = 'dm' | 'group' | 'system';
+export type Channel = 'dm' | 'group' | 'mail' | 'news' | 'system';
 export interface Message {
   id: string; // 사건 id 기반(재추첨 없음)
   day: number;
@@ -96,6 +96,38 @@ export interface Message {
   to: string; // 'manager' | 'group'
   text: string;
   read: boolean;
+  incident?: string; // 선택지가 달린 연락이면 사건 uid
+}
+
+/** 판정 기록(DEC-073: 성공률 · 주사위를 보여 줌). */
+export type Grade = 'great' | 'success' | 'fail' | 'botch';
+export interface Roll { target: number; roll: number; grade: Grade; skill: string | null }
+
+/** 화면에 보일 변화(관계 숫자는 넣지 않음). */
+export interface Change { label: string; by: number; unit?: string }
+
+export interface ResultCard {
+  id: string;
+  day: number;
+  minute: number;
+  title: string;
+  approach: string | null;
+  text: string;
+  roll: Roll | null;
+  changes: Change[];
+  relationNotes: string[];
+}
+
+export interface Incident {
+  uid: string; // 사건 id + 날짜 + 대상
+  id: string; // data/incidents.json id
+  members: string[];
+  day: number;
+  minute: number;
+  deadline: number; // 절대 게임 분(day*1440+minute)
+  blocking: boolean;
+  status: 'open' | 'done' | 'expired';
+  chosen: string | null;
 }
 
 export interface LogEntry { day: number; minute: number; eventId: string; text: string }
@@ -107,9 +139,16 @@ export interface GameState {
   minute: number; // 0~1439
   mode: Mode;
   phase: Phase;
-  manager: { name: string; energy: number; fame: number; comps: Record<string, number> };
+  manager: {
+    name: string;
+    energy: number; // 기력 0~100 (DEC-051)
+    fame: number; // 명성 (DEC-051)
+    xp: Record<string, number>; // 세부 기술 15 경험치 → 단계 0~3 (가안, manager-company §9-3)
+    apt: Record<string, number>; // 자질 머리 · 말발 · 감성 · 배짱 0~100 (가안, §10-2)
+    conscience: number; // 양심 0~100, 숨김 (가안, §10-2)
+  };
   group: { name: string; popularity: number; fandom: number; opinion: number };
-  company: { name: string; balance: number; tier: string; ceoStyle: string };
+  company: { name: string; balance: number; trust: number; tier: string; ceoStyle: string }; // 잔고(DEC-058) · 신임(이름 가안, C1)
   members: Member[];
   rel: {
     mgr: Record<string, MgrRel>;
@@ -121,7 +160,11 @@ export interface GameState {
   rivalry: RivalAct[];
   processed: string[]; // 처리한 사건 id
   queue: TaskOrder[];
-  running: { order: TaskOrder; endsAt: number } | null;
+  running: { order: TaskOrder; startedAt: number; endsAt: number } | null;
+  incidents: Incident[];
+  cooldown: Record<string, number>; // 사건 id:대상 → 다시 열릴 수 있는 날
+  results: ResultCard[];
+  checkpoint: { day: number; name: string; done: boolean; result: string | null };
   inbox: Message[];
   log: LogEntry[];
   textPicks: Record<string, { key: string; id: string }>; // 한줄평 선택 저장

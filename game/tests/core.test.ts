@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
-import { advanceDays, endDay, enqueue, finishAll, startRun } from '../src/core/day';
+import { advance, advanceDays, endDay, enqueue, finishAll, skillAverage, startRun } from '../src/core/day';
+import { checkIncidents, chooseIncident, expireIncidents, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
+import { chance, gradeOf } from '../src/core/judge';
+import { TASKS, approachOpen, taskChance } from '../src/core/tasks';
 import { applyEvent, type GameEvent } from '../src/core/events';
 import { addMemory, expireMemories, usableMemories } from '../src/core/memory';
 import { pairKey, type GameState } from '../src/core/model';
@@ -21,13 +24,26 @@ function allAxesInRange(st: GameState): boolean {
   return vals.every((v) => v >= 0 && v <= 100 && Number.isFinite(v));
 }
 
+/** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지 진행. */
+export function runOut(st: GameState) {
+  for (let guard = 0; guard < 50 && st.phase === 'running'; guard++) {
+    finishAll(st, R);
+    for (const inc of openIncidents(st).filter((i) => i.blocking)) {
+      const opt = incidentDef(inc.id)!.options.find((o) => optionOpen(st, o, R))!;
+      const rng = new Rng(st.rng);
+      chooseIncident(st, inc.uid, opt.id, rng, R);
+      st.rng = rng.state;
+    }
+  }
+}
+
 function playDay(st: GameState) {
   const [a, b, c] = ids as [string, string, string];
-  enqueue(st, 'schedule', [a], R, F);
-  enqueue(st, 'jointPractice', [b, c], R, F);
-  enqueue(st, 'mediation', [a, b], R, F);
-  startRun(st, F);
-  finishAll(st, R, F);
+  enqueue(st, 'sched_coord', 'consult', [a], R);
+  enqueue(st, 'train_joint', 'order', [b, c], R);
+  enqueue(st, 'rel_mediate', 'apart', [a, b], R);
+  startRun(st);
+  runOut(st);
   endDay(st, R, F);
 }
 
@@ -178,13 +194,14 @@ describe('하루 · 저장', () => {
     expect(st.day).toBe(1);
     expect(st.phase).toBe('morning');
     expect(st.processed.filter((p) => p.startsWith('d0:'))).toHaveLength(3);
+    expect(st.manager.xp.coord).toBeGreaterThan(F.manager.xp.coord);
     expect(allAxesInRange(st)).toBe(true);
   });
   it('업무 시간 초과 · 인원 틀림은 막는다', () => {
     const st = fresh();
-    expect(enqueue(st, 'schedule', [ids[0]!, ids[1]!], R, F)).toBe('인원');
-    for (let i = 0; i < 4; i++) expect(enqueue(st, 'jointPractice', [ids[0]!, ids[1]!], R, F)).toBeNull();
-    expect(enqueue(st, 'jointPractice', [ids[0]!, ids[1]!], R, F)).toBe('시간');
+    expect(enqueue(st, 'sched_coord', 'notify', [ids[0]!, ids[1]!], R)).toBe('인원');
+    for (let i = 0; i < 4; i++) expect(enqueue(st, 'train_joint', 'order', [ids[0]!, ids[1]!], R)).toBeNull();
+    expect(enqueue(st, 'train_joint', 'order', [ids[0]!, ids[1]!], R)).toBe('시간');
   });
   it('저장 → 불러오기 → 같은 입력이면 같은 결과', () => {
     const a = fresh(42);
@@ -212,5 +229,109 @@ describe('하루 · 저장', () => {
     for (let i = 0; i < 5; i++) { playDay(a); playDay(b); playDay(c); }
     expect(serialize(a)).toBe(serialize(b));
     expect(serialize(a)).not.toBe(serialize(c));
+  });
+});
+
+describe('판정(DEC-073)', () => {
+  it('4단계 경계: 대성공 ≤ 목표×0.2, 성공 ≤ 목표, 대실패는 위쪽 20%', () => {
+    expect(gradeOf(60, 12, R)).toBe('great');
+    expect(gradeOf(60, 13, R)).toBe('success');
+    expect(gradeOf(60, 60, R)).toBe('success');
+    expect(gradeOf(60, 61, R)).toBe('fail');
+    expect(gradeOf(60, 92, R)).toBe('fail');
+    expect(gradeOf(60, 93, R)).toBe('botch');
+  });
+  it('성공 가능성은 5~95, 기술 단계 · 기력이 반영된다', () => {
+    const st = fresh();
+    const lo = chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R);
+    st.manager.xp.press = 20;
+    const hi = chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R);
+    expect(hi - lo).toBe(3 * R.judge.perLevel);
+    st.manager.energy = 10;
+    expect(chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R)).toBeLessThan(hi);
+    expect(chance(st, { skill: 'press', apt: 'talk', mod: -500 }, R)).toBe(R.judge.min);
+    expect(chance(st, { skill: 'press', apt: 'talk', mod: 500 }, R)).toBe(R.judge.max);
+  });
+  it('기술이 모자라면 접근 방식이 잠기고 큐에 못 넣는다', () => {
+    const st = fresh();
+    const backup = TASKS.find((t) => t.id === 'sched_coord')!.approaches.find((a) => a.id === 'backup')!;
+    expect(approachOpen(st, backup, R)).toBe(false);
+    expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBe('잠김');
+    st.manager.xp.coord = 10;
+    expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
+  });
+  it('업무 16개 · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
+    expect(TASKS).toHaveLength(16);
+    const st = fresh();
+    st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
+    for (const t of TASKS) for (const a of t.approaches) {
+      const members = (ids as string[]).slice(0, t.arity);
+      const p = taskChance(st, { task: t.id, approach: a.id, members }, R);
+      expect(p).toBeGreaterThanOrEqual(R.judge.min);
+      expect(p).toBeLessThanOrEqual(R.judge.max);
+      const s2 = clone(st);
+      expect(enqueue(s2, t.id, a.id, members, R)).toBeNull();
+      startRun(s2);
+      runOut(s2);
+      expect(s2.phase).toBe('night');
+      expect(allAxesInRange(s2)).toBe(true);
+    }
+  });
+});
+
+describe('사건 · 연락', () => {
+  it('문턱을 넘으면 열리고, 같은 대상은 쿨다운 동안 다시 안 열림', () => {
+    const st = fresh();
+    st.members[0]!.state.stamina = 10;
+    const rng = new Rng(1);
+    const a = checkIncidents(st, rng);
+    expect(a.map((i) => i.id)).toEqual(['sick']);
+    expect(st.inbox.at(-1)!.incident).toBe(a[0]!.uid);
+    a[0]!.status = 'done';
+    expect(checkIncidents(st, rng).filter((i) => i.id === 'sick')).toHaveLength(0);
+  });
+  it('급한 사건이 열려 있으면 시계가 멈추고, 답하면 다시 간다', () => {
+    const st = fresh();
+    enqueue(st, 'sched_coord', 'notify', [ids[0]!], R);
+    startRun(st);
+    st.members[1]!.state.stamina = 5;
+    checkIncidents(st, new Rng(2));
+    const m0 = st.minute;
+    advance(st, 30, R);
+    expect(st.minute).toBe(m0);
+    const inc = openIncidents(st)[0]!;
+    expect(chooseIncident(st, inc.uid, 'rest', new Rng(3), R)).not.toBeNull();
+    advance(st, 30, R);
+    expect(st.minute).toBe(m0 + 30);
+  });
+  it('시한이 지나면 기질대로 멤버가 정한다(근성 높음 → 버팀)', () => {
+    for (const [grit, expected] of [[80, 'endure'], [20, 'rest']] as const) {
+      const st = fresh();
+      st.members[0]!.temper.grit = grit;
+      st.members[0]!.state.stamina = 10;
+      checkIncidents(st, new Rng(4));
+      st.minute += 120;
+      const r = expireIncidents(st, new Rng(5), R);
+      expect(r[0]!.option.id).toBe(expected);
+      expect(r[0]!.incident.status).toBe('expired');
+    }
+  });
+  it('잠긴 선택지는 고를 수 없다', () => {
+    const st = fresh(11);
+    st.day = 5;
+    let inc;
+    for (let s = 0; s < 200 && !inc; s++) inc = checkIncidents(st, new Rng(s)).find((i) => i.id === 'settle_q');
+    expect(inc).toBeTruthy();
+    expect(chooseIncident(st, inc!.uid, 'audit', new Rng(1), R)).toBeNull();
+    expect(chooseIncident(st, inc!.uid, 'explain', new Rng(1), R)).not.toBeNull();
+  });
+});
+
+describe('평가일', () => {
+  it('평가일에 한 번 판정하고 결과를 남긴다', () => {
+    const st = fresh();
+    for (let d = 0; d < F.checkpoint.day; d++) endDay(st, R, F);
+    expect(st.checkpoint.done).toBe(true);
+    expect(st.checkpoint.result).toContain(skillAverage(st).toFixed(1));
   });
 });

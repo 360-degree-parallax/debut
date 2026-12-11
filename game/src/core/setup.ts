@@ -62,10 +62,16 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
   });
   const st: GameState = {
     version: SAVE_VERSION, rng: rng.state, day: 0, minute: R.dayStartMinute, mode: 'active', phase: 'morning',
-    manager: { name: '매니저', energy: F.manager.energy, fame: F.manager.fame, comps: { ...F.manager.comps } },
+    manager: {
+      name: '매니저', energy: F.manager.energy, fame: F.manager.fame,
+      xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
+    },
     group: { ...F.group }, company: { ...F.company },
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
-    memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null, inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
+    memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
+    incidents: [], cooldown: {}, results: [],
+    checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
+    inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
   };
   const S = F.relationStart;
   for (const m of members) {

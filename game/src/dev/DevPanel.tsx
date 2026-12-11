@@ -2,7 +2,19 @@
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
 import type { GameState } from '../core/model';
 import { band3, loyalStep, mgrType, pairType, stage } from '../core/relations';
+import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
+
+/** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
+function runOut(x: GameState) {
+  for (let g = 0; g < 50 && x.phase === 'running'; g++) {
+    act.finishAll(x);
+    for (const i of x.incidents.filter((y) => y.status === 'open' && y.blocking)) {
+      act.choose(x, i.uid, incidentDef(i.id)!.options.find((o) => optionOpen(x, o, R))!.id);
+    }
+  }
+}
+const nextDay = (x: GameState) => { if (x.phase === 'morning' || x.phase === 'queue') act.start(x); runOut(x); act.endDay(x); };
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
@@ -17,8 +29,10 @@ export function DevPanel(p: {
       <h2>개발자 도구 <span class="muted">(플레이어에게 안 보임)</span></h2>
       <div class="row">
         <button onClick={() => run((x) => act.finishAll(x))} disabled={s.phase !== 'running'}>즉시 진행</button>
-        <button onClick={() => run((x) => { if (x.phase === 'running') act.finishAll(x); act.endDay(x); })}>하루 넘기기</button>
-        <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) { if (x.phase === 'running') act.finishAll(x); act.endDay(x); } })}>7일 넘기기</button>
+        <button onClick={() => run(nextDay)}>하루 넘기기</button>
+        <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) nextDay(x); })}>7일 넘기기</button>
+        <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
+        <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
@@ -53,6 +67,7 @@ export function DevPanel(p: {
       </table>
       <p class="small">꼬리표: {s.tags.map((t) => `${TAG_LABEL[t.tag]}(${name(t.subject.split('|')[0]!)}→${t.target === 'manager' ? '매니저' : name(t.target.split('|')[1] ?? t.target)})`).join(', ') || '없음'}</p>
       <p class="small">기억 {s.memories.length}개: {s.memories.slice(-8).map((m) => `${name(m.owner)}:${m.tag}[${m.status}]`).join(', ')}</p>
+      <p class="small">매니저 숨김: 자질 {Object.entries(s.manager.apt).map(([k, v]) => `${k}${v}`).join(' ')} · 양심 {f1(s.manager.conscience)} · 열린 사건 {s.incidents.filter((i) => i.status === 'open').map((i) => i.id).join(', ') || '없음'}</p>
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
   );
