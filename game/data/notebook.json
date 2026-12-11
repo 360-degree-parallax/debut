@@ -1,7 +1,7 @@
 {
   "_about": "월말 노트북 가안 데이터(con-05-opening §4). 돈 분류 · 목표 장부 · 대표 반응 글. 숫자는 config/rules.json notebook. 대표 성향 이름은 글에 쓰지 않는다(첫 질문으로만 드러남, manager-company §15-1).",
   "status": "가안",
-  "source": "07-ideation/con-05-opening.md §4 · con-05-manager-company.md §15-1 · §15-2 · DEC-050 · §15-4(체급 · 회사 손익). 데뷔 뒤 목표 문턱은 config/rules.json company.goalNeeds",
+  "source": "07-ideation/con-05-opening.md §4 · con-05-manager-company.md §15-1 · §15-2 · DEC-050 · §15-4(체급 · 회사 손익). 데뷔 뒤 목표 문턱은 config/rules.json company.goalNeeds, kind activity(음방 출연 · 1위 후보 · 1위 · 연말 시상)는 활동 기록(src/core/activity.ts, DEC-085)",
   "spendCategory": {
     "rel_meal": "회식",
     "field_escort": "차량",
@@ -20,18 +20,18 @@
     { "id": "debut", "label": "데뷔", "kind": "debut", "phase": "pre" },
     { "id": "trainees", "label": "데뷔조 {n}명 꾸리기", "kind": "trainees", "phase": "pre" },
     { "id": "first_incident", "label": "첫 사건 해결", "kind": "incident", "phase": "pre" },
-    { "id": "music_show", "label": "첫 음방 출연", "kind": "stat", "phase": "post" },
+    { "id": "music_show", "label": "첫 음방 출연", "kind": "activity", "phase": "post" },
     { "id": "fans_1", "label": "팬덤이 생김", "kind": "stat", "phase": "post" },
     { "id": "first_black", "label": "첫 흑자", "kind": "black", "phase": "post" },
     { "id": "no_breakdown", "label": "석 달 동안 아무도 무너지지 않기", "kind": "noBreakdown", "phase": "post" },
     { "id": "plus_3", "label": "회사 3달 연속 흑자", "kind": "plusStreak", "phase": "post" },
-    { "id": "first_nominee", "label": "첫 1위 후보", "kind": "stat", "phase": "post" },
+    { "id": "first_nominee", "label": "첫 1위 후보", "kind": "activity", "phase": "post" },
     { "id": "fans_2", "label": "팬덤이 단단해짐", "kind": "stat", "phase": "post" },
     { "id": "tier_2", "label": "체급 「중소」", "kind": "tier", "phase": "post", "tier": "중소" },
-    { "id": "music_show_win", "label": "음방 1위", "kind": "stat", "phase": "post" },
+    { "id": "music_show_win", "label": "음방 1위", "kind": "activity", "phase": "post" },
     { "id": "fans_3", "label": "큰 팬덤", "kind": "stat", "phase": "post" },
     { "id": "tier_3", "label": "체급 「중견」", "kind": "tier", "phase": "post", "tier": "중견" },
-    { "id": "year_award", "label": "연말 시상", "kind": "none", "phase": "post" }
+    { "id": "year_award", "label": "연말 시상", "kind": "activity", "phase": "post" }
   ],
   "ceoQuestion": {
     "실리": ["그래서 얼마 남았어?", "돈 얘기부터 하자. 이번 달 얼마 썼어?"],

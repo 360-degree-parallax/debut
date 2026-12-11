@@ -17,6 +17,7 @@ import { Casting, Prologue, Selection, WeekBook } from './Opening';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
+import { ActivityOverlay, MemberLayers } from './Activity';
 import { openReport } from '../core/notebook';
 import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
@@ -175,11 +176,12 @@ export function App() {
         ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
             <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
           </Modal>
-        : urgent && (
+        : urgent ? (
           <Modal urgent>
             <IncidentCard s={s} inc={urgent} choose={choose} modal />
           </Modal>
-        )}
+        )
+        : <ActivityOverlay s={s} run={run} />}
     </div>
   );
 }
@@ -659,6 +661,7 @@ function Notebook({ s }: { s: GameState }) {
           <div class="small state">
             {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => `${STATE_LABEL[k]} ${WORD[band3(m.state[k], R.bandEdges)]}`).join(' · ')}
           </div>
+          <MemberLayers s={s} id={m.id} />
         </div>
       ))}
       {s.members.length === 0 && <p class="muted">아직 연습생이 없다.</p>}

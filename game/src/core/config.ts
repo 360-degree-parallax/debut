@@ -47,6 +47,36 @@ export interface Rules {
   hand: HandRules;
   /** 회사 운영 · 데뷔 뒤 목표(manager-company §15-4, 가안). 엔진은 company.ts. */
   company: CompanyRules;
+  /** 활동기 순환(DEC-085 · DEC-090, 가안). 엔진은 activity.ts. */
+  activity: ActivityRules;
+}
+
+type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
+type Range = [number, number];
+/** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
+export interface ActivityRules {
+  cycle: { firstGapDays: number; cycleDaysByTier: Record<string, number>; minLeadDays: number };
+  shift: {
+    days: number; maxPerCycle: number; trustCost: { pull: number; push: number };
+    accept: Record<string, { pull: number; push: number }>; brokenPushBonus: number; minDaysBeforeComeback: number;
+  };
+  prep: {
+    fixedDays: number[]; fixedSlot: 'am' | 'pm'; cardChance: number; albumBase: number; albumPerCore: number; debutAlbumBonus: number;
+    albumGrade: Grades; bands: { low: number; high: number };
+  };
+  live: { musicShows: Range; fansign: Range; variety: Range; restDay: Range; prerecSeatByTier: Record<string, number>; prerecPerNetwork: number };
+  stage: { base: number; core: number; stage: number; album: number; stamina: number; prerecMod: number; showcaseMod: number; min: number; max: number; pts: Grades };
+  fans: {
+    pubGain: Grades; centerBonus: number; commCore: number; varietyTalk: number; gapDecayPerWeek: number;
+    start: { pub: Range; core: Range }; perCore: number; perPubSq: number;
+  };
+  ranking: {
+    music: number; album: number; broadcast: number; vote: number; musicWeek: number[]; albumWeek: number[]; tierBoost: Record<string, number>;
+    rivalSpread: number; rivalComebackChance: number; rivalOffFactor: number; easyNomineeRank: number;
+  };
+  settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; musicBands: { low: number; high: number } };
+  award: { yearDays: number; day: number; rookieYears: number; spread: number; score: { nominee: number; win: number; perShow: number; per1000Fans: number; bestRankTop10: number } };
+  incidents: { prerecStreak: number; obsessMental: number; cancelStamina: number; sasaengCore: number };
 }
 
 export interface NotebookRules {
@@ -148,6 +178,7 @@ export const RULES: Rules = {
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
+  activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

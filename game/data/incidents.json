@@ -1,5 +1,5 @@
 {
-  "_about": "사건 · 연락(선택지) 39종(대표 지시 9 포함). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
+  "_about": "사건 · 연락(선택지) 46종(대표 지시 13 포함, 활동기 그늘 7 — DEC-085). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
   "status": "가안",
   "familyGap": { "대표 지시": 9, "_source": "manager-company §15-1 대표 지시 월 1~2번 — 같은 묶음 사건은 마지막으로 열린 날부터 이 날수 동안 다시 안 열림(가안)" },
   "incidents": [
@@ -456,6 +456,93 @@
         {"id": "leave", "label": "모른 척 둔다", "effects": {"m.mental": -4}, "reply": null}
       ],
       "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
+    },
+    {
+      "id": "ceo_fansign_more", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 팬싸 한 번 더", "blocking": false, "deadline": 300, "cooldown": 14,
+      "t": {"period": "post", "p": 0.03, "ceo": {"실리": 2, "인정": 0.4, "명분": 1}},
+      "text": "대표: 이번 주 팬사인회 한 번 더 잡읍시다. 응모는 앨범 열 장부터로 걸고요. 다들 그렇게 해요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "그대로 잡는다", "effects": {"co.balance": 800000, "co.trust": 2, "all.stamina": -6, "group.opinion": -1.5, "group.fandom": 0.5, "me.conscience": -1, "cmem:팬_줄세우기:2:u": 1}, "reply": null},
+        {"id": "adjust", "label": "횟수만 받고 응모 조건은 빼자고 한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 0}, "success": {"co.balance": 400000, "co.trust": 1, "all.stamina": -4, "group.opinion": 0.5}, "fail": {"co.balance": 400000, "co.trust": -1, "all.stamina": -4, "group.opinion": -0.5}, "reply": null},
+        {"id": "refuse", "label": "팬들 지갑으로 줄 세우는 건 안 된다고 한다", "effects": {"co.trust": -3, "group.opinion": 0.5, "me.conscience": 1}, "reply": null},
+        {"id": "secret", "label": "받아 두고 영상통화 팬싸로 바꿔 부담을 줄인다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.balance": 400000, "co.trust": 1, "all.stamina": -2}, "fail": {"co.trust": -3, "all.stamina": -4}, "reply": null}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "ceo_prerec_streak", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 사녹은 다 간다", "blocking": false, "deadline": 240, "cooldown": 7,
+      "t": {"period": "post", "p": 0.08, "ceo": {"실리": 1, "인정": 0.5, "명분": 2}},
+      "text": "대표: 이번 주 사녹 자리 들어온 거 전부 받았어요. 새벽 출근 며칠만 더 버팁시다. 얼굴 비추는 게 다예요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "버틴다", "effects": {"co.trust": 2, "all.stamina": -8, "all.mental": -3, "me.energy": -4, "cmem:일정_강행:2:u": 1}, "reply": null},
+        {"id": "adjust", "label": "가장 지친 멤버 하나만 빼 달라고 한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 0}, "success": {"co.trust": 0.5, "all.stamina": -3}, "fail": {"co.trust": -1, "all.stamina": -6}, "reply": null},
+        {"id": "refuse", "label": "일정을 줄이자고 한다", "effects": {"co.trust": -3, "all.stamina": 4, "all.rapport": 1}, "reply": null},
+        {"id": "secret", "label": "대기실에서 몰래 교대로 재운다", "check": {"skill": "route", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "all.stamina": 3, "me.energy": -6}, "fail": {"co.trust": -2, "me.energy": -6}, "reply": null}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "ceo_diet_order", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 관리 지시", "blocking": false, "deadline": 300, "cooldown": 21,
+      "t": {"period": "post", "p": 0.015, "ceo": {"실리": 1, "인정": 0.3, "명분": 2}},
+      "text": "대표: {이름} 요즘 화면에 좀 부어 보이던데요. 활동 끝날 때까지 식단 관리 시키세요. 체중은 매일 보고하고요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "지시대로 전한다", "effects": {"co.trust": 2, "m.stamina": -8, "m.mental": -6, "m.guard": 2, "me.conscience": -2, "mem:관리_지시:3:u": 1}, "reply": "…알겠어요."},
+        {"id": "adjust", "label": "누그러뜨려서 전한다", "check": {"skill": "mind", "apt": "feel", "mod": 0}, "success": {"co.trust": 1, "m.mental": -2}, "fail": {"m.mental": -4, "m.guard": 1}, "reply": "네, 신경 쓸게요"},
+        {"id": "refuse", "label": "전하지 않고 막는다", "effects": {"co.trust": -4, "m.rapport": 1, "me.conscience": 2}, "reply": null},
+        {"id": "talk", "label": "본인과 먼저 이야기해 본다", "need": {"mind": 1}, "effects": {"co.trust": -1, "m.chemi": 2, "m.mental": 1}, "reply": "사실 저도 신경 쓰였어요. 같이 정해 주실래요?"}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "ceo_overseas_add", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 해외 행사 끼워 넣기", "blocking": false, "deadline": 300, "cooldown": 21,
+      "t": {"period": "post", "p": 0.02, "ceo": {"실리": 2, "인정": 0.5, "명분": 1.2}},
+      "text": "대표: 활동 중간에 해외 행사 두 개 넣었어요. 새벽 비행기로 갔다가 다음 날 음방 바로 가면 돼요.",
+      "default": {"fixed": "follow"},
+      "options": [
+        {"id": "follow", "label": "둘 다 받는다", "effects": {"co.balance": 1200000, "co.trust": 2, "all.stamina": -12, "all.mental": -3, "group.popularity": 1, "cmem:일정_강행:2:u": 1}, "reply": null},
+        {"id": "adjust", "label": "하나만 받자고 조율한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 5}, "success": {"co.balance": 600000, "co.trust": 1, "all.stamina": -5}, "fail": {"co.balance": 600000, "co.trust": -1, "all.stamina": -8}, "reply": null},
+        {"id": "refuse", "label": "활동 중엔 못 간다고 한다", "effects": {"co.trust": -4, "all.rapport": 1}, "reply": null}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "act_sasaeng_cam", "side": "팬", "channel": "news", "title": "출근길 금지 촬영", "blocking": false, "deadline": 240, "cooldown": 14,
+      "t": {"period": "post", "p": 0.03},
+      "text": "출근길에서 몰래 찍은 사진이 돌기 시작했다. {이름}의 숙소 가는 길까지 짐작된다는 글이 붙었다.",
+      "default": {"fixed": "notice"},
+      "options": [
+        {"id": "guard", "label": "경호를 붙인다", "effects": {"co.balance": -400000, "m.mental": 2, "m.rapport": 1}, "reply": null},
+        {"id": "notice", "label": "금지 촬영 공지를 올린다", "check": {"skill": "press", "apt": "head", "mod": 0}, "success": {"group.opinion": 1, "m.mental": 1}, "fail": {"group.opinion": -1, "m.mental": -2}, "reply": null},
+        {"id": "route", "label": "동선을 매일 바꾼다", "effects": {"me.energy": -6, "m.mental": 2, "all.stamina": -2}, "reply": null}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "act_schedule_cancel", "side": "현장", "channel": "dm", "title": "오늘 무대, 설 수 있을까", "blocking": true, "deadline": 120, "cooldown": 7,
+      "t": {"period": "post"},
+      "text": "매니저님… 오늘 무대 못 설 것 같아요. 다리에 힘이 안 들어가요. 근데 오늘 오는 팬분들 멀리서 오신다던데.",
+      "default": {"by": "grit", "high": "go", "low": "cancel"},
+      "options": [
+        {"id": "cancel", "label": "오늘 일정을 취소한다", "effects": {"m.stamina": 22, "m.rapport": 1.5, "group.opinion": -1, "group.fandom": -1, "co.trust": -1.5, "mem:휴식_보장:2": 1}, "reply": "죄송해요… 기다린 팬분들한테도요"},
+        {"id": "go", "label": "버텨 보자고 한다", "effects": {"m.stamina": -6, "m.mental": -5, "co.trust": 1, "mem:무리_강요:2:u": 1}, "reply": "…네, 해 볼게요"},
+        {"id": "partial", "label": "무대만 서고 나머지는 뺀다", "check": {"skill": "coord", "apt": "head", "mod": 0}, "success": {"m.stamina": 8, "group.fandom": -0.3}, "fail": {"m.stamina": 2, "group.opinion": -1}, "reply": "무대는 할게요. 고마워요"}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "act_fan_obsess", "side": "멤버", "channel": "system", "title": "반응만 보는 밤", "blocking": false, "deadline": 300, "cooldown": 10,
+      "t": {"period": "post", "p": 0.04},
+      "text": "{이름:이/가} 새벽 세 시까지 반응 글을 넘기고 있다. 대기실에서도 폰만 본다.",
+      "default": {"by": "stubborn", "high": "leave", "low": "phone"},
+      "options": [
+        {"id": "phone", "label": "폰을 잠깐 맡기자고 한다", "effects": {"m.mental": 4, "m.guard": 2, "m.rapport": -0.5}, "reply": "…오늘만이에요"},
+        {"id": "together", "label": "같이 보면서 좋은 글만 짚어 준다", "effects": {"m.chemi": 2, "m.mental": 2, "me.energy": -4}, "reply": "이건 좀 웃기네요"},
+        {"id": "leave", "label": "그냥 둔다", "effects": {"m.mental": -4}, "reply": null}
+      ],
+      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     }
   ]
 }

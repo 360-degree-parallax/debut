@@ -1,6 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 사건 창 · 월말 노트북.
+// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 사건 창 · 월말 노트북 · 활동 하루 · 순위 카드 · 활동 결산.
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -97,6 +97,15 @@ for (const [w, h] of SIZES) {
   }
   await dev(page, '월말로 건너뛰기');
   await rec(await page.locator('.modal.wide').count() ? '월말 노트북' : '월말 노트북(안 열림)');
+  // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
+  await dev(page, '활동 첫날로');
+  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
+  await dev(page, '활동 한 주 넘기기');
+  await rec(await page.locator('.modal .act-rank').count() ? '순위 카드' : '순위 카드(안 열림)');
+  if (await page.locator('.act-ok').count()) await page.locator('.act-ok').click();
+  await dev(page, '활동 끝까지(결산)');
+  await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   if (errs.length) rows.push({ size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
 }

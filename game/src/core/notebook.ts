@@ -17,7 +17,7 @@ import type {
 import { hashStr } from './rng';
 import { render } from '../text/josa';
 
-export type GoalKind = 'debut' | 'trainees' | 'incident' | 'black' | 'stat' | 'plusStreak' | 'noBreakdown' | 'tier' | 'none';
+export type GoalKind = 'debut' | 'trainees' | 'incident' | 'black' | 'stat' | 'plusStreak' | 'noBreakdown' | 'tier' | 'activity' | 'none';
 export interface GoalDef { id: string; label: string; kind: GoalKind; phase: 'pre' | 'post'; tier?: string }
 const NB = nbJson as unknown as {
   goals: GoalDef[];
@@ -262,6 +262,15 @@ export function goalMet(st: GameState, g: GoalDef, R: Rules): boolean {
     case 'tier': {
       const T = R.company.tiers;
       return !!g.tier && T.indexOf(st.company.tier) >= T.indexOf(g.tier) && T.indexOf(g.tier) >= 0;
+    }
+    case 'activity': { // 활동 기록(activity.ts, DEC-085): 음방 출연 · 1위 후보 · 1위 · 연말 시상
+      const a = st.activity;
+      if (!a) return false;
+      if (g.id === 'music_show') return a.stats.shows > 0;
+      if (g.id === 'first_nominee') return a.stats.nominees > 0;
+      if (g.id === 'music_show_win') return a.stats.wins > 0;
+      if (g.id === 'year_award') return a.awards.some((x) => x.prize !== null);
+      return false;
     }
     default: return false;
   }

@@ -7,14 +7,21 @@ import { act, R } from '../game';
 import { openReport } from '../core/notebook';
 import { handActive } from '../core/hand';
 import { selectSkew } from '../core/opening';
+import { markSeen, pendingActivity } from '../core/activity';
 
+/** 급한 사건에 첫 번째 열린 선택지로 답함. */
+function answerUrgent(x: GameState) {
+  for (let g = 0; g < 5; g++) {
+    const open = x.incidents.filter((y) => y.status === 'open' && y.blocking);
+    if (!open.length) return;
+    for (const i of open) act.choose(x, i.uid, incidentDef(i.id)!.options.find((o) => optionOpen(x, o, R))!.id);
+  }
+}
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
   for (let g = 0; g < 50 && x.phase === 'running'; g++) {
     act.finishAll(x);
-    for (const i of x.incidents.filter((y) => y.status === 'open' && y.blocking)) {
-      act.choose(x, i.uid, incidentDef(i.id)!.options.find((o) => optionOpen(x, o, R))!.id);
-    }
+    answerUrgent(x);
   }
 }
 const nextDay = (x: GameState) => {
@@ -24,6 +31,19 @@ const nextDay = (x: GameState) => {
   runOut(x);
   act.endDay(x);
 };
+
+/** 활동기 시험: 월말 노트북 · 공백 주를 알아서 넘기며 하루씩. stop이 참이면 멈춤. */
+function actUntil(x: GameState, stop: (x: GameState) => boolean, max = 200) {
+  for (let i = 0; i < max && !stop(x); i++) {
+    answerUrgent(x);
+    if (openReport(x)) act.closeNotebook(x);
+    if (x.mode === 'offseason') { x.week = null; if (x.phase !== 'morning' && x.phase !== 'queue') runOut(x); act.endDay(x); }
+    else nextDay(x);
+  }
+  answerUrgent(x);
+  if (openReport(x)) act.closeNotebook(x);
+}
+const liveDay = (x: GameState) => x.activity?.phase === 'live' && x.mode !== 'offseason';
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
@@ -44,6 +64,9 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) nextDay(x); })}>7일 넘기기</button>
         <button disabled={s.mode === 'offseason'} onClick={() => run((x) => { for (let i = 0; i < 400 && x.mode !== 'offseason'; i++) nextDay(x); })}>공백기로 건너뛰기</button>
         <button onClick={() => run((x) => { if (openReport(x)) act.closeNotebook(x); for (let i = 0; i < 40 && !openReport(x); i++) nextDay(x); })}>월말로 건너뛰기</button>
+        <button onClick={() => run((x) => { markSeen(x, 'rank'); markSeen(x, 'settle'); actUntil(x, liveDay); markSeen(x, 'rank'); })}>활동 첫날로</button>
+        <button onClick={() => run((x) => { markSeen(x, 'rank'); const d = x.day; actUntil(x, (y) => y.day >= d + 7 || (y.day > d && pendingActivity(y)?.kind === 'rank'), 8); })}>활동 한 주 넘기기</button>
+        <button onClick={() => run((x) => { const n = x.activity?.records.length ?? 0; actUntil(x, (y) => (y.activity?.records.length ?? 0) > n); markSeen(x, 'rank'); })}>활동 끝까지(결산)</button>
         <button onClick={() => run((x) => { x.company.debutDay = x.day; })}>{typeof s.company.debutDay === 'number' ? `데뷔일 DAY ${s.company.debutDay + 1}(다시: 오늘로)` : '데뷔일 = 오늘(정산서 시험)'}</button>
         <button onClick={() => run((x) => { x.manager.xp.negotiate = (x.manager.xp.negotiate ?? 0) + 6; })}>협상 경험 +6</button>
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
