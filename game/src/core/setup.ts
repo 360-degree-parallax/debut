@@ -6,6 +6,7 @@ import {
   SAVE_VERSION, SKILLS, SPEECHES, TEMPERS, pairKey,
   type GameState, type Member, type PotentialSize, type SeedKey, type SkillId,
 } from './model';
+import { initIdol } from './idol';
 import { reclassify } from './relations';
 import { Rng } from './rng';
 
@@ -89,5 +90,6 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
     st.rel.pairs[pairKey(a, b)] = { a, b, ...S.pair, high: null, lastContact: { combi: 0, battle: 0 } };
   }
   reclassify(st, R);
+  initIdol(st, R); // 처음 공개 프로필은 지금 값으로 바로 1회(DEC-074)
   return st;
 }

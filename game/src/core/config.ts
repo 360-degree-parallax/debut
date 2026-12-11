@@ -33,6 +33,8 @@ export interface Rules {
   skillLevels: number[];
   judge: { base: number; perLevel: number; aptWeight: number; lowEnergy: [number, number][]; relWeight: number; greatShare: number; botchShare: number; min: number; max: number };
   gradeScale: Record<'great' | 'success' | 'fail' | 'botch', number>;
+  /** 아이돌 유형 판정(DEC-074, 가안). */
+  idol: { monthDays: number; keepMargin: number; confirmMonths: number; replaceGap: number; windowDays: number };
 }
 
 export const RULES: Rules = {
@@ -55,6 +57,13 @@ export const RULES: Rules = {
   skillLevels: v(r.manager.skillLevels),
   judge: v(r.manager.judge),
   gradeScale: v(r.manager.gradeScale),
+  idol: {
+    monthDays: v(r.idol.monthDays),
+    keepMargin: v(r.idol.keepMargin),
+    confirmMonths: v(r.idol.confirmMonths),
+    replaceGap: v(r.idol.replaceGap),
+    windowDays: v(r.idol.windowDays),
+  },
 };
 
 /** 시험 전용 값(제품 값 아님). */

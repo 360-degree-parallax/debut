@@ -233,5 +233,32 @@
       "status": "가안",
       "source": "대성공 = 성공 효과 × 1.5, 대실패 = 실패 효과 × 1.5"
     }
+  },
+  "idol": {
+    "monthDays": {
+      "value": 28,
+      "status": "가안",
+      "source": "07-ideation/con-05-idol-types-proposal.md §3 월말 스냅샷 — 한 달 = 게임 28일, 월말 = day % 28 == 27(첫 월말 평가 날과 같음)"
+    },
+    "keepMargin": {
+      "value": 5,
+      "status": "가안",
+      "source": "07-ideation/con-05-idol-types-proposal.md §3 유지 중인 유형은 진입 문턱(평균 문턱 포함)보다 5 낮게"
+    },
+    "confirmMonths": {
+      "value": 2,
+      "status": "가안",
+      "source": "07-ideation/con-05-idol-types-proposal.md §3 신규는 2회 연속 월말 충족 시 확정, 유지 중은 2회 연속 미달 시 해제"
+    },
+    "replaceGap": {
+      "value": 5,
+      "status": "가안",
+      "source": "07-ideation/con-05-idol-types-proposal.md §3 같은 priority 대표 교체 = 초과폭 차이 5 이상이 2회 연속"
+    },
+    "windowDays": {
+      "value": 28,
+      "status": "가안",
+      "source": "07-ideation/con-05-idol-types-proposal.md §4 성장 유형 관측 창 28일(게임 날짜, 모드 무관)"
+    }
   }
 }
