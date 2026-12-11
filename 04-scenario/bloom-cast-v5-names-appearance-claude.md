@@ -101,6 +101,7 @@
 
 ## 6. 상세 외형
 - 인물별 얼굴 · 표식 · 표정 · 목소리: [외형 상세](bloom-cast-v5-appearance-detail-claude.md)
+- 방송 라벨 · 화제 클립 · 팬 별명 · 무대 위 변화 · 팬아트 과장점: [특징 스키마](bloom-cast-v5-feature-schema-claude.md)
 
 ## 7. 다음
 - 사용자 검토 → 고칠 인물 표시.
