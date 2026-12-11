@@ -28,6 +28,8 @@ export type IncidentPeriod = 'pre' | 'post';
 export interface IncidentDef {
   id: string;
   side?: string; // 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장(분류만)
+  /** 기사 대응(DEC-093 · press.ts): scandal 스캔들 · past 과거 발굴 · slip SNS 실언. 선택지는 덮기 · 밝히기 · 기다리기 */
+  press?: 'scandal' | 'past' | 'slip';
   family?: string; // 묶음(분류만). '대표 지시' = 대표가 회사 이익과 멤버를 맞바꾸라고 하는 사건
   source?: string; // 근거 문서(가안 값의 출처)
   channel: Channel;
@@ -218,6 +220,9 @@ const TRIGGERS: Record<string, Trigger> = {
   act_sasaeng_cam: (st, rng, t) => groupToMember((s) => live(s) && coreFans(s) >= RULES.activity.incidents.sasaengCore)(st, rng, t),
   act_schedule_cancel: (st, rng, t) => byMember((m) => live(st) && m.state.stamina <= RULES.activity.incidents.cancelStamina, null)(st, rng, t),
   act_fan_obsess: (st, rng, t) => byMember(null, (m) => live(st) && m.state.mental < RULES.activity.incidents.obsessMental)(st, rng, t),
+  // ── DEC-093: 엔진이 직접 여는 사건(저절로는 안 열림) — 운동대회 부상(annual.ts) · 탈퇴 뒤 빈자리(exit.ts) ──
+  sports_injury: () => [],
+  exit_after: () => [],
 };
 export const TRIGGER_IDS = Object.keys(TRIGGERS);
 

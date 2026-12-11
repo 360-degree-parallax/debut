@@ -202,7 +202,7 @@ describe('목표 장부는 활동 기록으로', () => {
     playUntil(st, RA.award.day + 1);
     const a = st.activity!;
     expect(a.awards.map((x) => x.award)).toEqual(ACT_DATA.awards.map((x) => x.name));
-    for (const x of a.awards) expect([null, '신인상']).toContain(x.prize);
+    for (const x of a.awards) expect([null, '신인상', '인기상']).toContain(x.prize); // DEC-093: 인기상 추가
     expect(goalMet(st, goal('year_award'), R)).toBe(a.awards.some((x) => x.prize));
   });
 });

@@ -11,6 +11,9 @@ import { ensureOps, nextTier } from '../core/company';
 import { removeMember } from '../core/setup';
 import { devCall } from '../core/chat';
 import { markSeen, pendingActivity } from '../core/activity';
+import { devOpenExit } from '../core/exit';
+import { devAnnual } from '../core/annual';
+import { forceIncident } from '../core/incidents';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
 function answerUrgent(x: GameState) {
@@ -87,6 +90,10 @@ export function DevPanel(p: {
           if (x.members.length >= R.opening.debutTeamSize) removeMember(x, x.members[x.members.length - 1]!.id);
           act.cast(x, 'street');
         })}>보충 후보 시험(한 명 빼고 길거리)</button>
+        <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'sports', R))}>운동대회 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'masked', R))}>복면 예능 시험</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
@@ -134,6 +141,7 @@ export function DevPanel(p: {
         <p class="small">셀렉 숨김(어긋남 폭 {selectSkew(s, R)}): {s.opening.select.cands.map((c) => `${c.member.name}(${c.member.potential.size} · ${(Object.keys(TEMPER_LABEL) as (keyof typeof TEMPER_LABEL)[]).map((k) => `${TEMPER_LABEL[k]}${c.member.temper[k]}`).join(' ')})`).join(', ')}</p>
       )}
       {s.opening?.weekReport && <p class="small">첫 주 보고 숨김: 신임 {s.opening.weekReport.trustBy}</p>}
+      {s.life && <p class="small">DEC-093 숨김: 바닥 날 {Object.entries(s.life.low).filter(([, v]) => v).map(([id, v]) => `${name(id)} ${v}/${s.life!.signals[id] ?? 0}신호`).join(', ') || '없음'} · 약한 고리 {Object.entries(s.life.weak).map(([id, v]) => `${name(id)} ${v}`).join(', ') || '없음'} · 기사 {s.life.press.map((c) => `${c.kind}:${c.choice}${c.truth ? '(사실)' : ''}${c.resurfaced ? '·터짐' : ''}`).join(', ') || '없음'}</p>}
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
   );

@@ -4,6 +4,7 @@ import type { ActivityState } from './activity';
 import type { ChatState } from './chat-model';
 import type { BondState } from './bonds';
 import type { NamingState } from './naming';
+import type { LifeState } from './life';
 
 export const SAVE_VERSION = 6; // 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
@@ -315,6 +316,8 @@ export interface GameState {
   bonds?: BondState | null;
   /** 회사명 · 그룹명 짓기(DEC-091, naming.ts)(선택 칸 — 판 번호 그대로) */
   naming?: NamingState | null;
+  /** 탈퇴 · 기사 대응 · 연례 행사(DEC-093, life.ts). 없으면 처음 쓸 때 만듦(저장 6판 선택 칸) */
+  life?: LifeState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */

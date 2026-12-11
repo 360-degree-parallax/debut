@@ -12,7 +12,7 @@ import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R, subjects } from '../game';
-import { featureOpen, inOpening, openWeekReport } from '../core/opening';
+import { castStage, featureOpen, inOpening, openWeekReport } from '../core/opening';
 import { Casting, Prologue, Selection, WeekBook } from './Opening';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
@@ -33,6 +33,8 @@ import { Chat, HeardNotes, IncomingCall, chatBadge } from './Chat';
 import { KnownLine, ProfileCard } from './Profile';
 import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
+import { LifeOverlay, PressNote } from './Life';
+import { pendingLife } from '../core/life-night';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -204,6 +206,7 @@ export function App() {
         ? <Modal urgent>
             <IncidentCard s={s} inc={urgent} choose={choose} modal />
           </Modal>
+        : pendingLife(s) ? <LifeOverlay s={s} run={run} />
         : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : <IncomingCall s={s} run={run} />}
     </div>
   );
@@ -303,7 +306,7 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
     return (
       <section class="today pane pane-today is-scene">
         <DayHand s={s} run={run} goChat={goChat} />
-        {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
+        {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
         {today.length > 0 && (
           <>
             <h2>오늘 있었던 일</h2>
@@ -321,7 +324,7 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
         </div>
       )}
       {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
-      {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
+      {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
       {s.phase === 'running' && s.running && <Running s={s} />}
       {s.phase === 'night' && (
         <>
@@ -350,6 +353,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
         <span class="muted small"> · {dl >= 1440 ? '내일' : fmtTime(dl)}까지</span></div>
       <p class="inc-text">{msg?.text}</p>
+      <PressNote s={s} inc={inc} />
       <Options s={s} inc={inc} choose={choose} />
     </div>
   );

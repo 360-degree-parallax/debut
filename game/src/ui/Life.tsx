@@ -1,0 +1,113 @@
+// 탈퇴 대화 · 기사 대응 안내 · 명절 운동대회 · 복면 노래 예능 장면(DEC-093).
+// 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
+import { useState } from 'preact/hooks';
+import { annualView, type AnnualScene } from '../core/annual';
+import { exitView } from '../core/exit';
+import { pendingLife } from '../core/life-night';
+import { won } from '../core/ledger';
+import type { GameState, Incident } from '../core/model';
+import { pressHint } from '../core/press';
+import { act, R } from '../game';
+import './life.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+
+/** App이 다른 모달이 없을 때 그림. 없으면 null. */
+export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
+  const p = pendingLife(s);
+  if (!p) return null;
+  return (
+    <div class="modal wide" role="dialog" aria-modal="true">
+      <div class="modal-card life-card">
+        {p.kind === 'exit' ? <ExitScene s={s} run={run} /> : <Annual key={sceneKey(p)} s={s} sc={p} run={run} />}
+      </div>
+    </div>
+  );
+}
+
+const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
+
+function ExitScene({ s, run }: { s: GameState; run: Run }) {
+  const v = exitView(s, R);
+  if (!v) return null;
+  return (
+    <div class="life-exit">
+      <p class="life-kicker">{v.name} · 따로 보자는 연락</p>
+      <h2 class="life-title">{v.title}</h2>
+      <p class="life-say">{v.open}</p>
+      <ul class="life-reasons">{v.reasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
+      {v.lines.map((t, i) => <p key={i} class="life-line">{t}</p>)}
+      {v.step === 'talk' && (
+        <div class="opts life-opts">
+          {v.talk.map((o) => <button key={o.id} class="opt" onClick={() => run((x) => act.life.talk(x, o.id))}><span>{o.label}</span></button>)}
+        </div>
+      )}
+      {v.step === 'money' && (
+        <>
+          {v.intro && <p class="hint life-hint">{v.intro}</p>}
+          <div class="opts life-opts">
+            {v.money.map((o) => (
+              <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
+                <span>{o.label}</span>
+                {o.cost !== null && <span class="pct">매달 {won(o.cost)}</span>}
+                {o.block && <span class="lock">{o.block}</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
+    </div>
+  );
+}
+
+function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
+  const v = annualView(s, sc, R);
+  const [pick, setPick] = useState<string[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const toggle = (id: string) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-(v.pick?.max ?? 1))));
+  const answer = (id: string) => run((x) => {
+    let e: string | null = null;
+    if (sc.kind === 'sportsInvite') e = act.life.sports(x, sc.e.key, id === 'go' ? pick : []);
+    else if (sc.kind === 'maskedOffer') e = act.life.masked(x, sc.s.id, id === 'go' ? pick : []);
+    else if (sc.kind === 'maskedLeak') act.life.leak(x, sc.s.id, id as 'hush' | 'ignore' | 'tease');
+    else act.life.seen(x, sc);
+    setErr(e);
+  });
+  return (
+    <div class={`life-annual k-${sc.kind}`}>
+      <p class="life-kicker">{v.kicker}</p>
+      <h2 class="life-title">{v.title}</h2>
+      {v.lines.map((t, i) => <p key={i} class="life-line">{t}</p>)}
+      {v.hint && <p class="hint life-hint">{v.hint}</p>}
+      {v.pick && (
+        <div class="life-pick" role="group" aria-label={`멤버 고르기(최대 ${v.pick.max}명)`}>
+          {v.pick.members.map((m) => (
+            <button key={m.id} class={`life-chip ${pick.includes(m.id) ? 'on' : ''}`} aria-pressed={pick.includes(m.id)} onClick={() => toggle(m.id)}>
+              <b>{m.name}</b>{m.note && <small>{m.note}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+      {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
+      <div class="life-acts">
+        {v.choices.map((c, i) => (
+          <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>{c.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 기사 대응 사건 카드 위: 세 길의 바로 · 나중(글) + 덮기 비용. */
+export function PressNote({ s, inc }: { s: GameState; inc: Incident }) {
+  const h = pressHint(s, inc.id, R);
+  if (!h) return null;
+  return (
+    <div class="press-note">
+      <p class="press-kind">{h.kind} · 덮기 · 밝히기 · 기다리기</p>
+      <ul>{h.lines.map((l) => <li key={l.id}>{l.text}</li>)}</ul>
+      <p class="small muted">덮는 데 {won(h.cost)}{h.money ? '' : ' — 잔고가 모자라 인맥을 쓴다'}</p>
+    </div>
+  );
+}

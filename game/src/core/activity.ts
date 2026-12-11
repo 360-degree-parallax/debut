@@ -18,11 +18,13 @@ import { ceoStyleOf } from './notebook';
 import { Rng, hashStr } from './rng';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
+import { LIFE_TEXT } from './life';
+import { addSignal, feedOpen } from './feed';
 
 // ── 데이터 ──────────────────────────────────────────
 export interface ActMeta { stage?: boolean; showcase?: boolean; prerec?: boolean; fansign?: boolean; variety?: boolean; album?: number; albumBy?: SkillId; pub?: number; core?: number }
 interface ShowDef { id: string; name: string; station: string; weekday: number; seat: number; easyNominee?: boolean; vanta?: boolean }
-interface AwardDef { id: string; name: string; station: string; rookieNeed: number; mainNeed: number }
+interface AwardDef { id: string; name: string; station: string; rookieNeed: number; mainNeed: number; popNeed?: number }
 interface RivalDef { id: string; name: string; base: number; grow: number }
 interface ActData {
   shows: ShowDef[]; awards: AwardDef[]; variety: { id: string; label: string; time: string }[]; rivals: RivalDef[];
@@ -59,7 +61,13 @@ export interface CycleRecord {
   music: 'low' | 'mid' | 'high'; opinion: 'up' | 'flat' | 'down'; producer: string;
   next: number | null; closed: boolean;
 }
-export interface AwardResult { year: number; day: number; award: string; prize: string | null; seen: boolean }
+export interface AwardResult {
+  year: number; day: number; award: string; prize: string | null; seen: boolean;
+  /** 받은 상 전부(신인상 · 인기상 · 본상, DEC-093). 옛 저장은 없음 → prize 하나로 읽음 */
+  prizes?: string[];
+  /** 멤버 반응 글(못 받았을 때 · 받았을 때 한 줄) */
+  lines?: string[];
+}
 export interface ActivityState {
   seed: number;
   cycle: number; // 지금(또는 마지막) 활동 번호. 1 = 첫 활동(데뷔)
@@ -557,21 +565,34 @@ export function resultLine(rec: Pick<CycleRecord, 'win' | 'debut'>): string {
 // ── 연말 시상식 ────────────────────────────────────
 function judgeAwards(st: GameState, a: ActivityState, R: Rules): AwardResult[] {
   const W = A(R).award;
+  const P = R.life.awards; // 인기상(DEC-093): 팬 수 · 인기
   const y = a.year;
   const sc = W.score;
   const score = y.nominee * sc.nominee + y.win * sc.win + y.shows * sc.perShow + (y.fans / 1000) * sc.per1000Fans + y.top10 * sc.bestRankTop10;
+  const f = fansOf(a, st, R);
+  const pop = ((f.core + f.light) / 1000) * P.per1000Fans + st.group.popularity * P.perPopularity;
   const rookie = yearOf(st.day, R) - yearOf(st.company.debutDay ?? 0, R) < W.rookieYears || st.day - (st.company.debutDay ?? 0) < W.yearDays;
+  const [kRookie, kPop, kMain] = LIFE_TEXT.awards.kinds as [string, string, string];
   const out: AwardResult[] = [];
   for (const aw of ACT_DATA.awards) {
     const rng = rngOf(a, 'award', y.year, aw.id);
     const s = score * (1 - W.spread + 2 * W.spread * rng.next());
-    const prize = rookie ? (s >= aw.rookieNeed ? '신인상' : null) : s >= aw.mainNeed ? '본상' : null;
-    const r: AwardResult = { year: y.year, day: st.day, award: aw.name, prize, seen: false };
+    const ps = pop * (1 - P.spread + 2 * P.spread * rng.next());
+    const prizes: string[] = [];
+    if (rookie && s >= aw.rookieNeed) prizes.push(kRookie);
+    if (aw.popNeed !== undefined && ps >= aw.popNeed) prizes.push(kPop);
+    if (!rookie && s >= aw.mainNeed) prizes.push(kMain); // 첫 해는 신인상 계열, 그 뒤 본상 계열
+    const prize = prizes[0] ?? null;
+    const who = st.members.length ? st.members[rng.int(0, st.members.length - 1)]!.id : undefined;
+    const X = LIFE_TEXT.awards;
+    const lines = who ? [fill(st, prizes.length ? X.win : X.lose[rng.int(0, X.lose.length - 1)]!, [who])] : [];
+    const r: AwardResult = { year: y.year, day: st.day, award: aw.name, prize, prizes, lines, seen: false };
     out.push(r);
     a.awards.push(r);
     const L = ACT_DATA.lines;
-    news(st, fill(st, prize ? L.award! : L.awardNone!, [], { 시상식: `「${aw.name}」`, 상: prize ?? '' }), `award${y.year}.${aw.id}`);
+    news(st, fill(st, prize ? L.award! : L.awardNone!, [], { 시상식: `「${aw.name}」`, 상: prizes.join(' · ') }), `award${y.year}.${aw.id}`);
   }
+  if (feedOpen(st, R)) addSignal(st, R, out.some((r) => r.prize) ? 'award_win' : 'award_none', []);
   return out;
 }
 

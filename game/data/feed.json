@@ -522,6 +522,116 @@
       "on": "great",
       "tag": "정보",
       "title": "{이름} {무대} 직캠 올라옴"
+    },
+    {
+      "on": "exit_face",
+      "tag": "분석",
+      "title": "요즘 {이름} 표정 괜찮은 거 맞음?"
+    },
+    {
+      "on": "exit_face",
+      "tag": "응원",
+      "title": "{이름} 요즘 힘들어 보여서 응원 글 남김"
+    },
+    {
+      "on": "exit_leave",
+      "tag": "정보",
+      "title": "{그룹} {이름} 탈퇴 공지 정리"
+    },
+    {
+      "on": "exit_leave",
+      "tag": "비판",
+      "title": "{이름} 탈퇴, 회사는 뭐 했냐"
+    },
+    {
+      "on": "exit_leave",
+      "tag": "응원",
+      "title": "{이름} 어디서든 응원할게"
+    },
+    {
+      "on": "exit_stay",
+      "tag": "응원",
+      "title": "{이름} 요즘 다시 웃는다"
+    },
+    {
+      "on": "press_resurface",
+      "tag": "비판",
+      "title": "「덮었다」 이거 진짜면 {회사} 선 넘었다"
+    },
+    {
+      "on": "press_resurface",
+      "tag": "분석",
+      "title": "{그룹} 지난 기사 내려간 시점 정리"
+    },
+    {
+      "on": "press_reveal",
+      "tag": "분석",
+      "title": "{그룹} 입장문 읽어 봄, 생각보다 솔직함"
+    },
+    {
+      "on": "press_reveal",
+      "tag": "비판",
+      "title": "사과는 했는데 마음이 식는다"
+    },
+    {
+      "on": "press_wait_grow",
+      "tag": "비판",
+      "title": "{그룹} 쪽 왜 아무 말이 없음?"
+    },
+    {
+      "on": "press_wait_calm",
+      "tag": "응원",
+      "title": "{이름} 기사 그냥 지나가는 듯, 다들 진정"
+    },
+    {
+      "on": "sports_medal",
+      "tag": "밈",
+      "title": "명절 운동대회 {이름} 메달 장면 무한 반복 중"
+    },
+    {
+      "on": "sports_medal",
+      "tag": "응원",
+      "title": "{이름} 운동하는 거 처음 보는데 멋있다"
+    },
+    {
+      "on": "sports_last",
+      "tag": "밈",
+      "title": "{그룹} 운동대회 꼴찌인데 표정이 웃김"
+    },
+    {
+      "on": "sports_hurt",
+      "tag": "비판",
+      "title": "운동대회에서 {이름} 다친 거 보셨어요? 걱정됨"
+    },
+    {
+      "on": "masked_leak",
+      "tag": "정보",
+      "title": "가면 노래 대결 그 목소리 {그룹} {이름} 같은데"
+    },
+    {
+      "on": "masked_reveal",
+      "tag": "정보",
+      "title": "가면 속 주인공이 {이름}? 소름"
+    },
+    {
+      "on": "masked_reveal",
+      "tag": "분석",
+      "title": "{이름} 라이브 실력 재평가 글"
+    },
+    {
+      "on": "masked_reveal",
+      "tag": "응원",
+      "title": "{이름} 노래 이 정도였어? 입덕함"
+    },
+    {
+      "on": "award_win",
+      "tag": "응원",
+      "title": "{그룹} 시상식 수상 소감 보고 울었다"
+    },
+    {
+      "on": "award_none",
+      "tag": "응원",
+      "title": "상 못 받아도 올해 {그룹} 최고였다"
     }
   ],
   "keywords": {
@@ -542,7 +652,16 @@
     "overwork": "{그룹} 일정",
     "rival_debut": "{라이벌} 데뷔",
     "rival": "{라이벌} 비교",
-    "idle": "{그룹}"
+    "idle": "{그룹}",
+    "exit_face": "{이름} 표정",
+    "exit_leave": "{이름} 탈퇴",
+    "press_resurface": "덮었다",
+    "press_reveal": "{그룹} 입장",
+    "sports_medal": "{이름} 메달",
+    "sports_hurt": "{이름} 부상",
+    "masked_leak": "가면 목소리",
+    "masked_reveal": "{이름} 가면",
+    "award_win": "{그룹} 수상"
   },
   "trolls": [
     {
@@ -580,6 +699,11 @@
     "rival": "팬들이 {라이벌}과 비교하는 글이 돈다",
     "great": "{이름}, 오늘 직캠 반응이 좋다",
     "botch": "{이름}, 오늘 실수가 글로 돈다",
-    "birthday": "{이름}, 팬들이 연 생일 카페 사진을 봤다"
+    "birthday": "{이름}, 팬들이 연 생일 카페 사진을 봤다",
+    "exit_face": "{이름}, 요즘 표정 이야기가 도는 걸 봤을지도 모른다",
+    "exit_leave": "남은 멤버들이 빈자리 이야기를 피한다",
+    "press_resurface": "{이름}, 덮였던 기사가 다시 도는 걸 봤다",
+    "sports_medal": "{이름}, 메달 짤 반응을 신기해한다",
+    "masked_reveal": "{이름}, 공개 회차 반응을 몰래 찾아본다"
   }
 }

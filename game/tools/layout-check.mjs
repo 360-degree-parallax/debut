@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산.
+//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
@@ -104,7 +104,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(250);
     }
   };
-  for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); }
+  // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화)이 저절로 뜨면 쉼 · 확인으로 닫음
+  const closeLife = async () => {
+    for (let i = 0; i < 8 && (await page.locator('.modal .life-card').count()); i++) {
+      const opt = page.locator('.modal .life-exit .opt:not([disabled])');
+      if (await opt.count()) await opt.first().click(); // 붙잡는 쪽(멤버가 줄지 않게)
+      else if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
+      else await page.locator('.modal .life-acts button:not([disabled])').last().click();
+      await page.waitForTimeout(80);
+    }
+  };
+  for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
   for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
@@ -209,21 +219,48 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const ok = page.locator('.modal button.primary.wide');
     if (await ok.count()) await ok.click();
   }
-  await dev(page, '월말로 건너뛰기');
+  await dev(page, '월말로 건너뛰기'); await closeLife();
   await rec(await page.locator('.modal.wide').count() ? '월말 노트북' : '월말 노트북(안 열림)');
   if (await page.locator('.mb-tabs button', { hasText: '회사 손익' }).count()) {
     await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
     await rec('노트북 회사 손익');
   }
   // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
-  await dev(page, '활동 첫날로');
+  await dev(page, '활동 첫날로'); await closeLife();
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
-  await dev(page, '활동 한 주 넘기기');
+  await dev(page, '활동 한 주 넘기기'); await closeLife();
   await rec(await page.locator('.modal .act-rank').count() ? '순위 카드' : '순위 카드(안 열림)');
   if (await page.locator('.act-ok').count()) await page.locator('.act-ok').click();
-  await dev(page, '활동 끝까지(결산)');
+  await dev(page, '활동 끝까지(결산)'); await closeLife();
   await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
+  // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
+  await dev(page, '탈퇴 대화 시험');
+  await rec(await page.locator('.modal .life-exit').count() ? '탈퇴 대화' : '탈퇴 대화(안 열림)');
+  for (let i = 0; i < 3 && (await page.locator('.modal .life-exit .opt:not([disabled])').count()); i++) {
+    await page.locator('.modal .life-exit .opt:not([disabled])').last().click();
+    await page.waitForTimeout(60);
+    if (i === 0 && (await page.locator('.modal .life-exit .life-hint').count())) await rec('탈퇴 대화(계약 조건)');
+  }
+  await rec(await page.locator('.modal .life-exit .life-ok').count() ? '탈퇴 대화(결과)' : '탈퇴 대화(결과 안 보임)');
+  if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
+  await dev(page, '기사 대응 시험');
+  await rec(await page.locator('.modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
+  if (await page.locator('.modal.urgent .opt:not([disabled])').count()) {
+    await page.locator('.modal.urgent .opt:not([disabled])').last().click();
+    await page.waitForTimeout(150);
+    const ok = page.locator('.modal button.primary.wide');
+    if (await ok.count()) await ok.first().click();
+  }
+  await dev(page, '운동대회 시험');
+  await rec(await page.locator('.modal .k-sportsInvite').count() ? '운동대회 초대' : '운동대회(안 열림)');
+  if (await page.locator('.modal .life-acts button').count()) await page.locator('.modal .life-acts button').last().click();
+  await dev(page, '복면 예능 시험');
+  await rec(await page.locator('.modal .k-maskedOffer').count() ? '복면 예능 섭외' : '복면 예능(안 열림)');
+  if (await page.locator('.modal .life-chip').count()) {
+    await page.locator('.modal .life-chip').first().click();
+    await rec('복면 예능(멤버 고름)');
+  }
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
 }

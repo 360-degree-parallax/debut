@@ -31,6 +31,10 @@ import { memberMessages, resultText } from './text/lines';
 import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
 import { groupVoteDue, nameCompany, nameGroup, openGroupVote, startNaming } from './core/naming';
 import { argText } from './core/playlog';
+import { closeExit, exitMoney, exitTalk } from './core/exit';
+import { pressOnIncident } from './core/press';
+import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
+import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
@@ -128,6 +132,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
   });
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
   feedOnIncident(st, R, r.def.id, r.incident.members); // SNS 신호(DEC-087)
+  pressOnIncident(st, R, r.incident, r.option.id); // 기사 대응: 덮기 · 밝히기 · 기다리기(DEC-093)
 }
 
 let idolNews: string[] = [];
@@ -160,7 +165,7 @@ function endDayWithBriefing(st: GameState) {
   const cpWas = st.checkpoint.done;
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
   endDay(st, R, F, hooks);
-  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines];
+  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];
   idolNews = [];
   openingNews = [];
   monthNews = [];
@@ -186,7 +191,7 @@ const weekHooks: WeekHooks = {
 
 function weekDoneBriefing(st: GameState) {
   if (st.mode === 'active') {
-    st.briefing = ['공백기가 끝났다. 오늘부터 컴백 준비 — 다시 하루 단위로 돌아간다.'];
+    st.briefing = ['공백기가 끝났다. 오늘부터 컴백 준비 — 다시 하루 단위로 돌아간다.', ...takeLifeBrief(st)];
     if (!st.checkpoint.done) st.briefing.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
   }
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
@@ -280,6 +285,16 @@ export const act = logged({
     later: (st: GameState) => laterCall(st),
     decline: (st: GameState) => declineCall(st, R),
     callChoose: (st: GameState, opt: string) => chooseCall(st, opt, R),
+  },
+  // ── 탈퇴 대화 · 연례 행사(DEC-093) ──
+  life: {
+    talk: (st: GameState, answer: string) => exitTalk(st, answer, R),
+    money: (st: GameState, kind: string) => exitMoney(st, kind, R),
+    closeExit: (st: GameState) => closeExit(st),
+    sports: (st: GameState, key: string, members: string[]) => answerSports(st, key, members, R),
+    masked: (st: GameState, id: string, members: string[]) => answerMasked(st, id, members, R),
+    leak: (st: GameState, id: string, choice: 'hush' | 'ignore' | 'tease') => answerLeak(st, id, choice, R),
+    seen: (st: GameState, sc: AnnualScene) => seenAnnual(st, sc),
   },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
