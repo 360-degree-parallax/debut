@@ -292,9 +292,13 @@ export function minutesLeft(st: GameState, R: Rules): number {
 export type CastBlock = '닫힘' | '단계' | '시간' | '기력' | '잔고' | '기술' | '후보 없음' | '빈자리 없음' | '오늘 후보';
 
 /** 길을 지금 쓸 수 있나. null이면 가능. */
+/** 캐스팅 단계: 연습생기, 또는 데뷔 뒤 탈퇴로 빈자리가 생겼을 때(DEC-093, life.refill). */
+export const castStage = (st: GameState, R: Rules): boolean =>
+  st.opening?.stage === 'play' || (st.opening?.stage === 'done' && !!st.life?.refill && st.members.length < R.opening.debutTeamSize);
+
 export function routeBlock(st: GameState, route: CastRoute, R: Rules): CastBlock | null {
   const o = st.opening;
-  if (!o || o.stage !== 'play') return '닫힘';
+  if (!o || !castStage(st, R)) return '닫힘';
   if (!featureOpen(st, route, R)) return '닫힘';
   if (st.phase !== 'morning' && st.phase !== 'queue') return '단계';
   if (o.pools[route].length === 0) return '후보 없음';
@@ -368,7 +372,7 @@ export type SignBlock = '없는 후보' | '빈자리 없음' | '단계';
 /** 후보를 연습생으로 들임. 방출 연습생은 상처 기억 하나를 갖고 옴. */
 export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): SignBlock | null {
   const o = st.opening;
-  if (!o || o.stage !== 'play') return '단계';
+  if (!o || (o.stage !== 'play' && !(o.stage === 'done' && o.offers.some((x) => x.member.id === id)))) return '단계';
   const c = o.offers.find((x) => x.member.id === id);
   if (!c) return '없는 후보';
   if (st.members.length >= R.opening.debutTeamSize) return '빈자리 없음';
@@ -489,7 +493,7 @@ const allCoreAverage = (st: GameState) => topCoreAverage(st, st.members.length);
  */
 export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const o = st.opening;
-  if (!o || o.stage !== 'play') return [];
+  if (!o || (o.stage !== 'play' && !o.offers.length)) return [];
   const lines: string[] = [];
   for (const c of o.offers) {
     (st.otherCompany ??= []).push({ id: c.member.id, name: c.member.name, route: c.route, day: c.day, why: '놓침' });

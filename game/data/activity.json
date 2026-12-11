@@ -10,8 +10,8 @@
     { "id": "sunday_live", "name": "선데이 하이라이트", "station": "한빛방송", "weekday": 6, "seat": 0, "note": "가안 보충 음방(DEC-091 표에 없음)" }
   ],
   "awards": [
-    { "id": "v_awards", "name": "V 어워즈", "station": "VANTA 계열", "rookieNeed": 230, "mainNeed": 420, "note": "연말 가장 큰 시상식(DEC-091)" },
-    { "id": "hanbit_festa", "name": "한빛 가요제", "station": "한빛방송", "rookieNeed": 170, "mainNeed": 320, "note": "연말 가요제(DEC-091)" }
+    { "id": "v_awards", "name": "V 어워즈", "station": "VANTA 계열", "rookieNeed": 230, "mainNeed": 420, "popNeed": 70, "note": "연말 가장 큰 시상식(DEC-091)" },
+    { "id": "hanbit_festa", "name": "한빛 가요제", "station": "한빛방송", "rookieNeed": 170, "mainNeed": 320, "popNeed": 50, "note": "연말 가요제(DEC-091)" }
   ],
   "variety": [
     { "id": "radio", "label": "라디오 「한밤의 주파수」", "time": "21:00 라디오 생방" },

@@ -2,6 +2,7 @@
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
 import { activityNight, resolveOrder } from './activity';
+import { lifeNight } from './life-night';
 import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
@@ -128,6 +129,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
   expireDue(st, R, hooks, true);
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
+  lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // 공백기 날은 그룹 루틴(week.ts)이 체력 · 멘탈을 정함 — 밤 회복을 겹쳐 주지 않음(§3 중복 금지)
   const off = st.mode === 'offseason';

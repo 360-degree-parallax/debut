@@ -1,0 +1,31 @@
+/* 탈퇴 대화 · 기사 대응 · 연례 행사 장면(Life.tsx). 색은 tokens.css 변수(--p-* 종이 면)만. */
+.life-card { padding: 16px 18px; border-top: 4px solid var(--p-line-strong); }
+.life-card .life-exit { border: 0; }
+.life-kicker { margin: 0; font-size: var(--fs-xs, 12px); color: var(--p-muted); }
+.life-title { margin: 2px 0 8px; font-size: 20px; color: var(--p-text); }
+.life-say { margin: 0 0 6px; font-weight: 700; color: var(--p-text); line-height: 1.5; }
+.life-reasons { margin: 0 0 8px; padding: 0 0 0 1.1em; color: var(--p-text-2); line-height: 1.5; }
+.life-reasons li { margin: 2px 0; }
+.life-line { margin: 4px 0; color: var(--p-text); line-height: 1.5; overflow-wrap: anywhere; }
+.life-hint { margin-top: 6px; }
+.life-opts { display: grid; gap: 6px; margin-top: 8px; }
+.life-opts .opt { min-height: 44px; flex-wrap: wrap; }
+.life-opts .opt .lock { flex-basis: 100%; white-space: normal; }
+.life-ok { min-height: 44px; margin-top: 10px; }
+.life-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.life-chip { display: flex; flex-direction: column; align-items: flex-start; min-height: 44px; padding: 6px 10px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-surface); color: var(--p-text); text-align: left; }
+.life-chip small { color: var(--p-muted); font-size: 12px; }
+.life-chip.on { border-color: var(--p-accent); background: var(--p-accent-soft); }
+.life-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.life-acts button { flex: 1 1 140px; min-height: 44px; }
+
+/* 기사 대응 사건 카드 위 안내 */
+.press-note { margin: 6px 0 8px; padding: 8px 10px; border-left: 3px solid var(--p-warn-line); background: var(--p-warn-bg); border-radius: 6px; }
+.press-note p { margin: 0 0 4px; }
+.press-kind { font-weight: 700; color: var(--p-text); font-size: 13px; }
+.press-note ul { margin: 0 0 4px; padding-left: 1.1em; font-size: 13px; color: var(--p-text-2); line-height: 1.45; }
+
+@media (max-width: 400px) {
+  .life-card { padding: 14px 14px 18px; }
+  .life-title { font-size: 18px; }
+}

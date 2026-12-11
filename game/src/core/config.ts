@@ -3,6 +3,7 @@ import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
 import type { FeedRules } from './feed';
+import type { LifeRules } from './life';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -54,6 +55,8 @@ export interface Rules {
   chat: ChatRules;
   /** 활동기 순환(DEC-085 · DEC-090, 가안). 엔진은 activity.ts. */
   activity: ActivityRules;
+  /** 탈퇴 · 기사 대응 · 연례 행사(DEC-093, 가안). 엔진은 life.ts · exit.ts · press.ts · annual.ts. */
+  life: LifeRules;
 }
 
 /** 채팅(con-05-chat.md). 값은 모두 가안. */
@@ -210,6 +213,7 @@ export const RULES: Rules = {
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
   chat: Object.fromEntries(Object.entries(r.chat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ChatRules,
   activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,
+  life: Object.fromEntries(Object.entries(r.life).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LifeRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

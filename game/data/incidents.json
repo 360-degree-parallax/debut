@@ -1,5 +1,5 @@
 {
-  "_about": "사건 · 연락(선택지) 46종(대표 지시 13 포함, 활동기 그늘 7 — DEC-085). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
+  "_about": "사건 · 연락(선택지) 48종(운동대회 부상 · 탈퇴 뒤 빈자리 2종은 엔진이 직접 엶, DEC-093)(대표 지시 13 포함, 활동기 그늘 7 — DEC-085). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
   "status": "가안",
   "familyGap": { "대표 지시": 9, "_source": "manager-company §15-1 대표 지시 월 1~2번 — 같은 묶음 사건은 마지막으로 열린 날부터 이 날수 동안 다시 안 열림(가안)" },
   "incidents": [
@@ -181,36 +181,36 @@
       ]
     },
     {
-      "id": "live_slip", "side": "팬", "channel": "news", "title": "라이브 방송 말실수", "blocking": false, "deadline": 180, "cooldown": 8,
+      "id": "live_slip", "press": "slip", "side": "팬", "channel": "news", "title": "라이브 방송 말실수", "blocking": false, "deadline": 180, "cooldown": 8,
       "t": { "day": 2, "soft": 35, "p": 0.025 },
       "text": "모니터링: 어젯밤 {이름:의} 개인 라이브에서 한 농담이 잘려서 돌고 있다. 「태도」라는 말이 붙기 시작했다.",
-      "default": { "fixed": "none" },
+      "default": { "fixed": "wait" },
       "options": [
-        { "id": "notice", "label": "회사 이름으로 사과 공지", "effects": { "group.opinion": 2, "m.mental": -3, "co.trust": -0.5 }, "reply": null },
-        { "id": "self", "label": "본인이 직접 해명하게 돕는다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 4, "group.fandom": 0.5, "m.grow@comm": 0.6, "m.chemi": 1.5 }, "fail": { "group.opinion": -3, "m.mental": -6 }, "reply": "제가 직접 말하는 게 맞는 것 같아요" },
-        { "id": "none", "label": "조용히 지나가길 기다린다", "effects": { "group.opinion": -2.5, "m.mental": -2 }, "reply": null }
+        { "id": "cover", "label": "덮는다 — 돈 · 인맥으로 기사를 내린다", "effects": {}, "reply": null },
+        { "id": "reveal", "label": "밝힌다 — 사과 · 해명을 낸다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 1 }, "fail": { "group.opinion": -1, "m.mental": -2 }, "reply": "제가 직접 사과할게요" },
+        { "id": "wait", "label": "기다린다 — 아무것도 하지 않는다", "effects": {}, "reply": null }
       ]
     },
     {
-      "id": "opinion_drop", "side": "기사", "channel": "news", "title": "기사 알림 · 모니터링 급증", "blocking": true, "deadline": 120, "cooldown": 7,
+      "id": "opinion_drop", "press": "past", "side": "기사", "channel": "news", "title": "기사 알림 · 모니터링 급증", "blocking": true, "deadline": 120, "cooldown": 7,
       "t": { "hard": 40, "soft": 15, "p": 0.012 },
       "text": "기사 알림: 「{그룹}, 연습생 시절 태도 논란… 커뮤니티 글 확산」 · 모니터링: 부정 반응 급증",
-      "default": { "fixed": "none" },
+      "default": { "fixed": "wait" },
       "options": [
-        { "id": "statement", "label": "해명문을 낸다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 8 }, "fail": { "group.opinion": -3 }, "reply": null },
-        { "id": "none", "label": "대응하지 않는다", "effects": { "group.opinion": -4, "all.mental": -3 }, "reply": null },
-        { "id": "sns_off", "label": "멤버 SNS를 잠시 쉬게 한다", "effects": { "group.opinion": 2, "group.fandom": -1, "all.motivation": -4, "cmem:활동_제한:1": 1 }, "reply": null }
+        { "id": "cover", "label": "덮는다 — 돈 · 인맥으로 기사를 내린다", "effects": {}, "reply": null },
+        { "id": "reveal", "label": "밝힌다 — 사과 · 해명을 낸다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 1 }, "fail": { "group.opinion": -1, "m.mental": -2 }, "reply": null },
+        { "id": "wait", "label": "기다린다 — 아무것도 하지 않는다", "effects": {}, "reply": null }
       ]
     },
     {
-      "id": "rumor_article", "side": "기사", "channel": "news", "title": "기사 알림: 열애설", "blocking": true, "deadline": 90, "cooldown": 14,
+      "id": "rumor_article", "press": "scandal", "side": "기사", "channel": "news", "title": "기사 알림: 열애설", "blocking": true, "deadline": 90, "cooldown": 14,
       "t": { "soft": 18, "p": 0.015 },
-      "text": "기사 알림: 「{그룹} {이름}, 동네 카페에서 포착… 열애설」 · 사진 속 상대는 같은 학교 친구라고 한다.",
-      "default": { "fixed": "none" },
+      "text": "기사 알림: 「{그룹} {이름}, 동네 카페에서 포착… 열애설」 · 사진 속 상대가 누구인지는 아직 모른다.",
+      "default": { "fixed": "wait" },
       "options": [
-        { "id": "ask_first", "label": "본인에게 먼저 묻는다", "effects": { "m.rapport": 2, "m.guard": -1, "me.energy": -4, "group.opinion": -1, "mem:비밀_보호:2": 1 }, "reply": "친구 맞아요. 먼저 물어봐 주셔서 다행이에요" },
-        { "id": "deny", "label": "바로 부인 기사를 낸다", "check": { "skill": "press", "apt": "nerve", "mod": 0 }, "success": { "group.opinion": 3, "group.popularity": 1 }, "fail": { "group.opinion": -4, "m.guard": 2, "mem:책임_전가:1": 1 }, "reply": null },
-        { "id": "none", "label": "대응하지 않는다", "effects": { "group.opinion": -2, "m.mental": -5, "group.popularity": 0.5 }, "reply": null }
+        { "id": "cover", "label": "덮는다 — 돈 · 인맥으로 기사를 내린다", "effects": {}, "reply": null },
+        { "id": "reveal", "label": "밝힌다 — 사과 · 해명을 낸다", "check": { "skill": "press", "apt": "talk", "mod": 0 }, "success": { "group.opinion": 1 }, "fail": { "group.opinion": -1, "m.mental": -2 }, "reply": "제가 먼저 말씀드렸어야 했어요" },
+        { "id": "wait", "label": "기다린다 — 아무것도 하지 않는다", "effects": {}, "reply": null }
       ]
     },
     {
@@ -543,6 +543,28 @@
         {"id": "leave", "label": "그냥 둔다", "effects": {"m.mental": -4}, "reply": null}
       ],
       "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+    },
+    {
+      "id": "sports_injury", "side": "현장", "channel": "dm", "title": "운동대회에서 다쳤어요", "blocking": true, "deadline": 120, "cooldown": 3,
+      "source": "DEC-093 · con-05-activity §8-1 운동대회 다침 위험(그늘). RES-090 R090-032 · 034 부상 구조. 엔진이 직접 엶(annual.ts), 저절로는 안 열림",
+      "text": "매니저님, 발목이 좀 부었어요. 내일 일정 괜찮을까요?",
+      "default": { "by": "grit", "high": "push", "low": "rest" },
+      "options": [
+        { "id": "clinic", "label": "지금 병원에 데려간다", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 12, "m.rapport": 2, "me.energy": -8, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 5, "me.energy": -8 }, "reply": "같이 와 주셔서 덜 무서워요" },
+        { "id": "rest", "label": "며칠 일정을 빼고 쉬게 한다", "effects": { "m.stamina": 15, "m.rapport": 1, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "죄송해요. 빨리 나을게요" },
+        { "id": "push", "label": "다음 일정은 그대로 간다", "effects": { "m.stamina": -6, "m.mental": -4, "m.guard": 3, "me.conscience": -2 }, "reply": "…네" }
+      ]
+    },
+    {
+      "id": "exit_after", "side": "멤버", "channel": "group", "title": "빈자리", "blocking": false, "deadline": 600, "cooldown": 7,
+      "source": "DEC-093 · con-05-activity §5-1 못 잡으면: 남은 멤버 관계 사건. 엔진이 직접 엶(exit.ts), 저절로는 안 열림",
+      "text": "단톡방 인원이 하나 줄었다. 아무도 먼저 말을 꺼내지 않는다.",
+      "default": { "fixed": "wait" },
+      "options": [
+        { "id": "gather", "label": "다 같이 모여 이야기한다", "effects": { "all.mental": 4, "all.motivation": 3, "all.rapport": 1, "me.energy": -6 }, "reply": null },
+        { "id": "each", "label": "한 명씩 따로 만난다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "all.mental": 6, "all.rapport": 2, "me.energy": -12 }, "fail": { "all.mental": 2, "me.energy": -12 }, "reply": null },
+        { "id": "wait", "label": "일정으로 바쁘게 지나가게 둔다", "effects": { "all.mental": -3, "all.guard": 1 }, "reply": null }
+      ]
     }
   ]
 }

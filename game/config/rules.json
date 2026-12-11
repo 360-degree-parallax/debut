@@ -1619,5 +1619,219 @@
       "status": "가안",
       "source": "07-ideation/con-05-activity.md §5 그늘 사건 문턱: 사녹 대기 연속 n일, 팬 반응 과몰입 = 활동 중 멘탈 이 값 아래, 일정 취소 = 활동 중 체력 이 값 아래, 금지 촬영 = 코어 팬 수 이 값 이상"
     }
+  },
+  "life": {
+    "_about": "탈퇴 · 기사 대응 · 연례 행사(DEC-093). 엔진은 src/core/life.ts · exit.ts · press.ts · annual.ts. 값은 모두 가안",
+    "exit": {
+      "value": {
+        "bottom": 25,
+        "rapportBelow": 45,
+        "days": 21,
+        "signalAt": [
+          0.33,
+          0.6,
+          0.85
+        ],
+        "recoverPerDay": 2,
+        "weakFactor": 0.6,
+        "minDays": 7,
+        "talk": {
+          "fit": 0.8,
+          "near": 0.4,
+          "wrong": 0.1,
+          "perAptPoint": 0.004,
+          "perMindLevel": 0.05,
+          "max": 0.95
+        },
+        "talkWin": {
+          "rapport": 4,
+          "motivation": 15,
+          "mental": 10
+        },
+        "promise": {
+          "days": 21,
+          "margin": 10,
+          "breakRapport": -3,
+          "keepRapport": 2
+        },
+        "money": {
+          "chance": 0.85,
+          "perHold": 0.35,
+          "months": 6,
+          "cost": {
+            "share": 400000,
+            "rest": 250000,
+            "solo": 150000
+          },
+          "stay": {
+            "share": {
+              "motivation": 8
+            },
+            "rest": {
+              "stamina": 15,
+              "mental": 10
+            },
+            "solo": {
+              "motivation": 12
+            }
+          }
+        },
+        "leave": {
+          "fandom": -3,
+          "popularity": -2,
+          "opinion": -3,
+          "teamMotivation": -8,
+          "teamMental": -5
+        }
+      },
+      "status": "가안",
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §5-1 탈퇴 장치: 의욕 또는 멘탈이 bottom 미만 + 라포 rapportBelow 미만인 날이 days일 쌓이면(바닥이 아닌 날은 recoverPerDay씩 줄어듦) 「할 얘기 있어요」. 그 전에 신호 세 번(days × signalAt: 채팅 조용 · 연습 빠짐 · BUZZ 표정). 약속을 어기거나 돈으로 잡으면 다음 위기는 days × weakFactor(최소 minDays). 대화 성공률 = 맞는 답 fit · 다른 맞는 답 near · 틀린 답 wrong + (말발 − 50) × perAptPoint + 마음 단계 × perMindLevel(최대 max). 약속 = days일 뒤 의욕 · 멘탈이 bottom + margin 이상이면 지킴. 돈 = 계약 조건(월 cost, months달, 장부 「계약 조건」), 받아들일 확률 chance − 전에 돈으로 잡은 횟수 × perHold. 나가면 leave(그룹 · 남은 멤버). 숫자 근거 없음(R086-069 구조만, RES-089 계약 구조)"
+    },
+    "press": {
+      "value": {
+        "truth": {
+          "scandal": 0.35,
+          "past": 0.5,
+          "slip": 0.85
+        },
+        "cover": {
+          "cost": 3000000,
+          "trust": -3,
+          "energy": -10,
+          "guard": 4
+        },
+        "resurface": {
+          "after": 10,
+          "chancePerDay": 0.02,
+          "window": 120,
+          "opinion": -12,
+          "fandom": -3,
+          "guard": 3,
+          "mental": -8
+        },
+        "reveal": {
+          "true": {
+            "popularity": -3,
+            "fandom": 1.5,
+            "opinion": 2,
+            "rapport": 3,
+            "mental": -3
+          },
+          "false": {
+            "opinion": 6,
+            "popularity": 0.5,
+            "rapport": 1
+          }
+        },
+        "wait": {
+          "days": 3,
+          "trueDrift": -3,
+          "falseDrift": 2,
+          "fandomRef": 60,
+          "defend": 0.6
+        }
+      },
+      "status": "가안",
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §5-2 기사 대응: 스캔들 · 과거 발굴 · SNS 실언 기사(사건 rumor_article · opinion_drop · live_slip). 사실일 확률 truth(숨김). 덮기 = 돈 cost(모자라면 인맥: 신임 · 기력), 멤버 가드 +guard, 덮은 기록 → after일 뒤부터 window일 안에 날마다 chancePerDay로 다시 터짐(resurface: 여론 · 팬덤 · 가드 · 멘탈). 밝히기 = 사실이면 라이트 팬(인기) ↓ · 코어(팬덤) ↑ · 라포 ↑, 아니면 해명이 바로 이김. 기다리기 = days일 동안 여론이 혼자 흘러감(사실이면 trueDrift, 아니면 falseDrift, 팬덤이 fandomRef에 가까울수록 defend만큼 덜 빠짐). 돈으로 손해 없이 지우는 길 없음(R086-068 구조만)"
+    },
+    "sports": {
+      "value": {
+        "days": [
+          35,
+          263
+        ],
+        "leadDays": 10,
+        "skipChance": 0.15,
+        "minTeam": 2,
+        "pickMax": 2,
+        "rounds": [
+          45,
+          55,
+          65
+        ],
+        "weight": {
+          "stamina": 0.5,
+          "motivation": 0.5
+        },
+        "luck": 30,
+        "medal": {
+          "gold": {
+            "fandom": 2,
+            "popularity": 2,
+            "motivation": 12
+          },
+          "silver": {
+            "fandom": 1.5,
+            "popularity": 1.5,
+            "motivation": 8
+          },
+          "bronze": {
+            "fandom": 1,
+            "popularity": 1,
+            "motivation": 5
+          }
+        },
+        "last": {
+          "motivation": -8
+        },
+        "injury": {
+          "stamina": 35,
+          "chance": 0.45,
+          "base": 0.03,
+          "staminaHit": -15
+        }
+      },
+      "status": "가안",
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §8-1 명절 운동대회: 해마다(활동 award.yearDays 기준) days 두 날(설 · 추석, RES-090 R090-029 시기 구조) · leadDays일 전에 초대 · skipChance로 그해는 안 열림(R090-030 · 035 끊긴 해) · 데뷔 뒤 · 멤버 minTeam명 이상. 1~pickMax명 고르거나 거절. 3판: 체력 × weight + 의욕 × weight + 주사위(±luck/2)가 판마다 rounds 문턱을 넘으면 이김. 3승 금 · 2승 은 · 1승 동 · 0승 꼴찌. 체력이 injury.stamina 미만이면 chance로 다침(아니면 base), 다치면 체력 staminaHit + 부상 사건(R090-032 · 034 부상 구조)"
+    },
+    "masked": {
+      "value": {
+        "minGap": 90,
+        "chancePerDay": 0.04,
+        "answerDays": 3,
+        "leadDays": 4,
+        "airLag": 7,
+        "pickMax": 2,
+        "rounds": [
+          40,
+          52,
+          62,
+          72
+        ],
+        "luck": 20,
+        "gain": {
+          "popularityPerRound": 1.5,
+          "reveal": 3,
+          "opinion": 1
+        },
+        "leak": {
+          "base": 0.2,
+          "perTalk": 0.005,
+          "hush": {
+            "guard": 2,
+            "factor": 0.9
+          },
+          "ignore": {
+            "factor": 0.75
+          },
+          "tease": {
+            "factor": 0.5,
+            "popularity": 1,
+            "trust": -1
+          }
+        }
+      },
+      "status": "가안",
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §8-1 복면 노래 예능: 데뷔 뒤 공백기(활동 gap)에 날마다 chancePerDay로 섭외(지난 섭외에서 minGap일 뒤), answerDays일 안에 답. leadDays일 뒤 녹화 → 라운드 4(RES-090 R090-038 · 039: 듀엣 → 솔로 → 솔로 → 가왕전 구조): 보컬(숨김) + 주사위(±luck/2) ≥ rounds 문턱이면 다음 라운드. 탈락한 라운드에서 가면을 벗음. airLag일 뒤 공개 회차: 인기(라이트 팬) + 라운드마다 popularityPerRound + reveal, BUZZ 화제. 녹화 뒤 정체가 샐 수 있음(base + (말수 − 50) × perTalk, 숨김) → 비밀 유지 사건(입단속 · 모른 척 · 먼저 흘리기, 공개 효과 × factor)"
+    },
+    "awards": {
+      "value": {
+        "per1000Fans": 3,
+        "perPopularity": 1,
+        "spread": 0.12
+      },
+      "status": "가안",
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §8-1 연말 시상식 상 3종(신인상 · 인기상 · 본상 계열, RES-090 B: 인기상은 투표 비중이 큼). 인기상 점수 = 팬(코어 + 라이트) 1000명마다 per1000Fans + 그룹 인기 × perPopularity, × (1 ± spread), 시상식마다 popNeed(data/activity.json awards) 이상이면 받음. 신인상 · 본상은 활동 award 점수 그대로"
+    }
   }
 }
