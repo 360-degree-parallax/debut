@@ -83,7 +83,9 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
       if (d.key === 'balance') {
         const was = st.company.balance;
-        st.company.balance = Math.round(was + d.by);
+        // 업무 · 사건 · 공백기 행동이 버는 돈(분류 없는 +)은 company.workIncome 배율(가안, 회사 돈 균형)
+        const by = d.by > 0 && !d.cat ? d.by * (R.company.workIncome ?? 1) : d.by;
+        st.company.balance = Math.round(was + by);
         noteMoney(st, st.company.balance - was, d.cat, ev.kind); // 회사 장부(월말 노트북)
       } else st.company.trust = clamp(st.company.trust + d.by);
       changed++;

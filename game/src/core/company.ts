@@ -27,6 +27,8 @@ export interface CompanyRules {
   goalNeeds: Record<string, Partial<Record<'popularity' | 'fandom' | 'opinion' | 'plusMonths' | 'days', number>>>;
   breakdown: { stamina: number; mental: number };
   keepHistory: number;
+  /** 업무 · 사건 · 공백기 행동이 버는 돈 배율(분류 없는 + 잔고 변화, events.ts). 없으면 1. */
+  workIncome?: number;
 }
 
 /** 장부 분류 이름(화면에 보임). */

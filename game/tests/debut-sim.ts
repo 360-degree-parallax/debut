@@ -14,7 +14,7 @@ export type Style = 'practice' | 'mixed' | 'field';
 export const STYLE_NAME: Record<Style, string> = { practice: '연습 위주', mixed: '섞기', field: '현장 위주' };
 
 export interface Checkpoint { day: number; name: string; avg: number; target: number; pass: boolean }
-export interface DebutRun { seed: number; style: Style; checks: Checkpoint[]; debutPass: boolean; debutDay: number | null; errors: string[] }
+export interface DebutRun { seed: number; style: Style; checks: Checkpoint[]; debutPass: boolean; debutDay: number | null; errors: string[]; state?: GameState; policy?: Rng }
 
 const coreAvg = (st: GameState) => {
   const a = st.members.map((m) => CORE_SKILLS.reduce((s, k) => s + m.skills[k], 0) / CORE_SKILLS.length).sort((x, y) => y - x).slice(0, R.opening.debutTeamSize);
@@ -24,7 +24,7 @@ const minState = (st: GameState) => Math.min(...st.members.map((m) => Math.min(m
 const avgStamina = (st: GameState) => st.members.reduce((a, m) => a + m.state.stamina, 0) / Math.max(1, st.members.length);
 
 /** 칸 하나에 무엇을 넣을지. 급한 일 카드는 셋 다 먼저(그대로 두면 사건이 됨). */
-function pickSlot(st: GameState, style: Style, slot: SlotId, used: Set<string>, policy: Rng): void {
+export function pickSlot(st: GameState, style: Style, slot: SlotId, used: Set<string>, policy: Rng): void {
   const cards = (st.hand?.cards ?? []).filter((c) => !used.has(c.uid));
   const take = (c: HandCard | undefined) => { if (!c) return false; used.add(c.uid); return placeCard(st, slot, c.uid, R); };
   const urgent = cards.find((c) => c.kind === 'urgent');
@@ -53,7 +53,7 @@ function pickSlot(st: GameState, style: Style, slot: SlotId, used: Set<string>, 
   placeFixed(st, slot, { type: 'practice' });
 }
 
-function answer(st: GameState, policy: Rng, errors: string[], all: boolean) {
+export function answer(st: GameState, policy: Rng, errors: string[], all: boolean) {
   for (const inc of openIncidents(st)) {
     if (!inc.blocking && !all) continue;
     const opts = incidentDef(inc.id)!.options.filter((o) => optionOpen(st, o, R));
@@ -65,7 +65,7 @@ function answer(st: GameState, policy: Rng, errors: string[], all: boolean) {
 }
 
 /** 창업 판 하나를 데뷔 평가(첫 결과)까지. 셀렉은 policy로 8명 중 5명을 섞어 고름(면접 없이 = 운). */
-export function simulateDebut(style: Style, seed: number, maxDay = 140): DebutRun {
+export function simulateDebut(style: Style, seed: number, maxDay = 140, keep = false): DebutRun {
   const st = newOpeningGame(seed, R, F);
   const policy = new Rng((seed * 2654435761) ^ 0x3c3c);
   const errors: string[] = [];
@@ -99,7 +99,9 @@ export function simulateDebut(style: Style, seed: number, maxDay = 140): DebutRu
     }
     if (checks.some((c) => defs.find((d) => c.name.startsWith(d.name))?.debut)) break;
   }
-  return { seed, style, checks, debutPass: st.opening?.stage === 'done', debutDay: st.company.debutDay ?? null, errors };
+  const run: DebutRun = { seed, style, checks, debutPass: st.opening?.stage === 'done', debutDay: st.company.debutDay ?? null, errors };
+  if (keep) { run.state = st; run.policy = policy; }
+  return run;
 }
 
 export interface PassTable { style: Style; n: number; rates: number[]; avgs: [number, number, number][] }

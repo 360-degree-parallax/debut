@@ -24,6 +24,8 @@ import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
+import { PlayLogBox } from './PlayLogBox';
+import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyPanel, CompanyScene, companyOffer } from './Company';
 import { FeedNotes, NewsPane } from './Feed';
 import { feedBadge } from '../core/feed';
@@ -63,6 +65,7 @@ type Choose = (inc: Incident, opt: string) => void;
 
 /** 불러오기 실패 알림(한 번만 보여 줌). */
 let loadNote: string | null = null;
+let loadedFresh = false; // 저장이 없어 새 판으로 시작(플레이 기록도 새로)
 function load(): GameState {
   try {
     const t = localStorage.getItem(KEY);
@@ -71,11 +74,13 @@ function load(): GameState {
     console.warn('저장 불러오기 실패, 새로 시작', e);
     loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
   }
+  loadedFresh = true;
   return newStoryGame();
 }
 
 export function App() {
   const st = useRef<GameState>(load());
+  useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [tab, setTab] = useState<Tab>('today');
@@ -115,6 +120,8 @@ export function App() {
   }, [speed]);
 
   const s = st.current;
+  const screen = screenOf(s, tab);
+  useEffect(() => logScreen(st.current, screen), [screen]);
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
@@ -128,7 +135,7 @@ export function App() {
   const dev = DEV && (
     <details class="devdock">
       <summary>DEV</summary>
-      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => resetTo(newStoryGame(Date.now() % 1e9))} quick={() => resetTo(newTestGame(Date.now() % 1e9))} />
+      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
   if (s.opening?.stage === 'prologue') {
@@ -163,8 +170,9 @@ export function App() {
         <aside>
           <ManagerPanel s={s} />
           <CompanyPanel s={s} run={run} />
-          <SaveBox s={s} load={(g) => resetTo(g)} />
+          <SaveBox s={s} load={(g) => { playLogLoaded(g); resetTo(g); }} />
           <ThemeSwitch />
+          <PlayLogBox s={s} dev={DEV} />
           <Notebook s={s} run={run} />
         </aside>
       </main>

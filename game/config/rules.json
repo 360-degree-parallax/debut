@@ -345,13 +345,13 @@
     },
     "deductions": {
       "value": {
-        "debutAlbum": 600000,
+        "debutAlbum": 300000,
         "costume": 50000,
         "dormShare": 0.5,
         "lessonShare": 1
       },
       "status": "가안",
-      "source": "07-ideation/con-05-manager-company.md §15-2 공제(앨범 · 레슨 · 의상 · 숙소). 예시 데뷔 앨범 −900만을 게임 돈 단위로 줄여 첫 정산 1인 60만. 숙소는 절반, 레슨은 전부 멤버 부담으로 잡힘"
+      "source": "07-ideation/con-05-manager-company.md §15-2 공제(앨범 · 레슨 · 의상 · 숙소). 예시 데뷔 앨범 −900만을 게임 돈 단위로 줄임. 숙소는 절반, 레슨은 전부 멤버 부담으로 잡힘. 2026-12-11 회사 돈 균형(tests/year-sim.ts · tests/money-balance.test.ts, 시드 30 × 방식 셋 470일): debutAlbum 60만 → 30만. 60만이면 섞기 첫 정산 흑자가 데뷔 뒤 약 11달(3번째 활동 결산)로 밀림, 30만이면 2번째 활동(첫 컴백) 결산인 약 6.4달. 실제는 흑자까지 몇 년(RES-089, 보도 · 구조만 참고)이지만 게임은 닿을 수 있는 호를 고름"
     },
     "suspects": {
       "value": [
@@ -841,14 +841,14 @@
     },
     "activityPerMonth": {
       "value": {
-        "신생": 150000,
-        "중소": 375000,
-        "중견": 900000,
-        "대형": 2250000,
-        "공룡": 5250000
+        "신생": 400000,
+        "중소": 1000000,
+        "중견": 2400000,
+        "대형": 6000000,
+        "공룡": 14000000
       },
       "status": "가안",
-      "source": "con-05-opening §4 회사 장부 · §15-4. 데뷔 뒤 활동비(헤어 · 메이크업 · 스타일링 · 촬영) 한 달 값, 데뷔한 달은 날 수만큼. 체급 비율은 고정비와 같음"
+      "source": "con-05-opening §4 회사 장부 · §15-4. 데뷔 뒤 활동비(헤어 · 메이크업 · 스타일링 · 촬영) 한 달 값, 데뷔한 달은 날 수만큼. 체급 비율은 고정비와 같음. 2026-12-11 회사 돈 균형(tests/year-sim.ts · tests/money-balance.test.ts, 시드 30 × 방식 셋 470일): 모두 × 2.67(신생 15만 → 40만). 섞기의 공백기 달 손익이 크게 남지 않게(나머지는 company.workIncome · activity.settle과 함께 맞춤). 신생 · 중소만 시뮬로 봄, 중견 위는 비율만"
     },
     "tierUp": {
       "value": [
@@ -985,6 +985,11 @@
       "value": 12,
       "status": "가안",
       "source": "회사 월 기록은 최근 12달만 저장(저장 크기)"
+    },
+    "workIncome": {
+      "value": 0.35,
+      "status": "가안",
+      "source": "회사 돈 균형(2026-12-11). 업무 · 사건 · 공백기 행동이 버는 돈(분류 없는 + 잔고 변화, src/core/events.ts)에 곱함. 1이면 현장 위주 플레이가 데뷔 전에 4천만 넘게 모음(tests/year-sim.ts 시드 30 × 방식 셋: 데뷔 날 잔고 중앙 연습 75만 · 섞기 779만 · 현장 4,268만, 데뷔 1년 뒤 섞기 5,287만). 0.35로 섞기 데뷔 날 약 200만대 · 1년 뒤 약 2천만대로. 재는 법: YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false"
     }
   },
   "feed": {
@@ -1576,21 +1581,22 @@
       "value": {
         "albumPerCore": 15,
         "fansignAlbum": 0.04,
-        "albumPrice": 2500,
+        "albumPrice": 2000,
         "productionByTier": {
-          "신생": 1500000,
-          "중소": 3500000,
-          "중견": 8000000,
-          "대형": 20000000,
-          "공룡": 45000000
+          "신생": 4000000,
+          "중소": 8000000,
+          "중견": 18000000,
+          "대형": 45000000,
+          "공룡": 100000000
         },
+        "debutProduction": 0.375,
         "musicBands": {
           "low": 25,
           "high": 45
         }
       },
       "status": "가안",
-      "source": "07-ideation/con-05-activity.md §4 활동 결산(노트북 한 장): 앨범 판매 = 팀 코어팬 합 × albumPerCore × (0.5 + 앨범/100) + 팬싸 수 × 코어 팬 수 × fansignAlbum. 판매 × albumPrice(유통 · 수수료 뺀 회사 몫)가 결산 날 들어옴(장부 '앨범'), 앨범 제작비는 쇼케이스 날 나감(장부 '앨범 제작', 체급별). 음원 글은 4주 음원 점수 평균의 bands. 회사 월 수입(company income)은 그대로 — 앨범만 따로"
+      "source": "07-ideation/con-05-activity.md §4 활동 결산(노트북 한 장): 앨범 판매 = 팀 코어팬 합 × albumPerCore × (0.5 + 앨범/100) + 팬싸 수 × 코어 팬 수 × fansignAlbum. 판매 × albumPrice(유통 · 수수료 뺀 회사 몫)가 결산 날 들어옴(장부 '앨범'), 앨범 제작비는 쇼케이스 날 나감(장부 '앨범 제작', 체급별, 데뷔 앨범은 × debutProduction = 연습생 기간 대표가 미리 낸 몫을 뺀 나머지). 음원 글은 4주 음원 점수 평균의 bands. 회사 월 수입(company income)은 그대로 — 앨범만 따로. 2026-12-11 회사 돈 균형(tests/year-sim.ts · tests/money-balance.test.ts, 시드 30 × 방식 셋 470일): albumPrice 2,500 → 2,000 · 제작비 신생 150만 → 400만(중소 350만 → 800만, 중견 위는 비슷한 배율, 시뮬 안 함) · debutProduction 0.375(데뷔 앨범은 150만 그대로). 전에는 앨범 한 장이 제작비의 3~7배라 섞기가 데뷔 1년 뒤 5천만 넘게 모음 → 지금 약 2천만대, 데뷔 앨범 때 잔고가 바닥나는 판은 연습 위주만"
     },
     "award": {
       "value": {
