@@ -1,5 +1,5 @@
 // 한 화면 검사를 한 번에: 빌드된 dist를 미리보기로 띄우고 layout-check를 돌린 뒤 끈다.
-// 쓰는 법: npm run check-layout  (빌드 포함). 실패하면 1로 끝남 → CI가 잡음.
+// 쓰는 법: npm run check-layout  (빌드 포함, 다크 · 라이트 두 바퀴). 실패하면 1로 끝남 → CI가 잡음.
 import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 

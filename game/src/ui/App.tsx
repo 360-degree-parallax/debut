@@ -23,6 +23,7 @@ import { openReport } from '../core/notebook';
 import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
 import { SaveBox } from './SaveBox';
+import { ThemeSwitch } from './ThemeSwitch';
 import { CompanyPanel, CompanyScene, companyOffer } from './Company';
 import { FeedNotes, NewsPane } from './Feed';
 import { feedBadge } from '../core/feed';
@@ -160,6 +161,7 @@ export function App() {
           <ManagerPanel s={s} />
           <CompanyPanel s={s} run={run} />
           <SaveBox s={s} load={(g) => resetTo(g)} />
+          <ThemeSwitch />
           <Notebook s={s} />
         </aside>
       </main>
