@@ -1,0 +1,366 @@
+{
+  "status": "proposal",
+  "initial": {
+    "manager": {
+      "rapport": 50,
+      "chemistry": 30,
+      "guard": 20,
+      "heart": null
+    },
+    "pair": {
+      "combi": 40,
+      "battle": 25,
+      "crack": 0
+    },
+    "company": {
+      "royal": 60
+    }
+  },
+  "decay": {
+    "rapport": {
+      "graceDays": 30,
+      "daily": -0.1,
+      "floor": 50
+    },
+    "chemistry": {
+      "graceDays": 14,
+      "daily": -0.2,
+      "floor": 30
+    },
+    "combi": {
+      "graceDays": 21,
+      "daily": -0.15,
+      "floor": 40
+    },
+    "battle": {
+      "graceDays": 14,
+      "daily": -0.3,
+      "floor": 0
+    },
+    "guard": {
+      "daily": 0
+    },
+    "heart": {
+      "daily": 0
+    },
+    "crack": {
+      "daily": 0
+    },
+    "royal": {
+      "daily": 0
+    }
+  },
+  "bands": {
+    "initialHigh": 50,
+    "enterHigh": 55,
+    "exitHighBelow": 45,
+    "guardCrack": [
+      30,
+      70
+    ],
+    "royal": [
+      20,
+      40,
+      60,
+      80
+    ],
+    "stage": [
+      20,
+      40,
+      60,
+      80
+    ]
+  },
+  "repeat": {
+    "windowDays": 7,
+    "multipliers": [
+      1,
+      0.5,
+      0.25,
+      0
+    ],
+    "onlyRoutinePositive": true
+  },
+  "events": [
+    {
+      "id": "schedule_adjust",
+      "target": "manager",
+      "tier": "routine",
+      "delta": {
+        "rapport": 2
+      },
+      "memory": "일정_조정"
+    },
+    {
+      "id": "promise_kept",
+      "target": "manager",
+      "tier": "routine",
+      "delta": {
+        "rapport": 3
+      },
+      "memory": "약속_이행"
+    },
+    {
+      "id": "opportunity_secured",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "rapport": 6
+      },
+      "memory": "기회_확보"
+    },
+    {
+      "id": "crisis_protection",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "rapport": 7,
+        "guard": -4
+      },
+      "memory": "위기_보호"
+    },
+    {
+      "id": "schedule_missed",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "rapport": -5,
+        "guard": 3
+      },
+      "memory": "일정_누락"
+    },
+    {
+      "id": "work_promise_broken",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "rapport": -7,
+        "guard": 8
+      },
+      "memory": "업무_약속위반"
+    },
+    {
+      "id": "blame_shift",
+      "target": "manager",
+      "tier": "critical",
+      "delta": {
+        "rapport": -10,
+        "guard": 12
+      },
+      "memory": "책임_전가"
+    },
+    {
+      "id": "meal",
+      "target": "manager",
+      "tier": "routine",
+      "delta": {
+        "chemistry": 2
+      },
+      "memory": "식사_동행"
+    },
+    {
+      "id": "empathy",
+      "target": "manager",
+      "tier": "routine",
+      "delta": {
+        "chemistry": 3
+      },
+      "memory": "고민_공감"
+    },
+    {
+      "id": "boundary_respected",
+      "target": "manager",
+      "tier": "routine",
+      "delta": {
+        "guard": -2
+      },
+      "memory": "거절_존중"
+    },
+    {
+      "id": "secret_disclosed",
+      "target": "manager",
+      "tier": "critical",
+      "delta": {
+        "chemistry": -8,
+        "guard": 15
+      },
+      "memory": "비밀_누설"
+    },
+    {
+      "id": "privacy_intrusion",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "chemistry": -5,
+        "guard": 10
+      },
+      "memory": "사생활_침해"
+    },
+    {
+      "id": "apology_repair",
+      "target": "manager",
+      "tier": "major",
+      "delta": {
+        "guard": -6
+      },
+      "memory": "사과_이행"
+    },
+    {
+      "id": "joint_success",
+      "target": "pair",
+      "tier": "routine",
+      "delta": {
+        "combi": 3
+      },
+      "memory": "합동_성공"
+    },
+    {
+      "id": "help",
+      "target": "pair",
+      "tier": "routine",
+      "delta": {
+        "combi": 2
+      },
+      "memory": "상호_도움"
+    },
+    {
+      "id": "fair_competition",
+      "target": "pair",
+      "tier": "routine",
+      "delta": {
+        "battle": 3
+      },
+      "memory": "공정_경쟁"
+    },
+    {
+      "id": "credit_recognized",
+      "target": "pair",
+      "tier": "routine",
+      "delta": {
+        "combi": 2
+      },
+      "memory": "공로_인정"
+    },
+    {
+      "id": "role_avoidance",
+      "target": "pair",
+      "tier": "major",
+      "delta": {
+        "combi": -5,
+        "crack": 5
+      },
+      "memory": "역할_회피"
+    },
+    {
+      "id": "credit_theft",
+      "target": "pair",
+      "tier": "critical",
+      "delta": {
+        "combi": -8,
+        "crack": 12
+      },
+      "memory": "공로_침해"
+    },
+    {
+      "id": "room_conflict",
+      "target": "pair",
+      "tier": "major",
+      "delta": {
+        "combi": -3,
+        "crack": 6
+      },
+      "memory": "숙소_마찰"
+    },
+    {
+      "id": "conflict_repair",
+      "target": "pair",
+      "tier": "major",
+      "delta": {
+        "crack": -6,
+        "combi": 2
+      },
+      "memory": "갈등_해소"
+    },
+    {
+      "id": "competition_resolved",
+      "target": "pair",
+      "tier": "major",
+      "delta": {
+        "battle": -6
+      },
+      "memory": null
+    },
+    {
+      "id": "activity_support",
+      "target": "company",
+      "tier": "routine",
+      "delta": {
+        "royal": 3
+      },
+      "memory": "활동_지원"
+    },
+    {
+      "id": "rest_guaranteed",
+      "target": "company",
+      "tier": "routine",
+      "delta": {
+        "royal": 2
+      },
+      "memory": "휴식_보장"
+    },
+    {
+      "id": "settlement_corrected",
+      "target": "company",
+      "tier": "major",
+      "delta": {
+        "royal": 5
+      },
+      "memory": "정산_정정"
+    },
+    {
+      "id": "contract_improved",
+      "target": "company",
+      "tier": "major",
+      "delta": {
+        "royal": 7
+      },
+      "memory": "계약_개선"
+    },
+    {
+      "id": "settlement_hidden",
+      "target": "company",
+      "tier": "critical",
+      "delta": {
+        "royal": -12
+      },
+      "memory": "정산_숨김"
+    },
+    {
+      "id": "forced_ad",
+      "target": "company",
+      "tier": "major",
+      "delta": {
+        "royal": -7
+      },
+      "memory": "광고_강요"
+    },
+    {
+      "id": "vacation_revoked",
+      "target": "company",
+      "tier": "major",
+      "delta": {
+        "royal": -6
+      },
+      "memory": "휴가_뺏김"
+    },
+    {
+      "id": "loss_reported",
+      "target": "company",
+      "tier": "routine",
+      "delta": {
+        "royal": 0
+      },
+      "memory": "정산_마이너스"
+    }
+  ]
+}
