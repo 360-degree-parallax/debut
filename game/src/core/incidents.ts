@@ -200,7 +200,9 @@ const TRIGGERS: Record<string, Trigger> = {
   parent_call: (st, rng, t) => groupToMember(() => true)(st, rng, t),
   dorm_snack: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
   skip_meal: (st, rng, t) => byMember(null, (m) => m.state.stamina < (t.soft ?? 0))(st, rng, t),
-  birthday: (st, rng, t) => groupToMember(() => true)(st, rng, t),
+  // 생일(DEC-092): 무작위로 열지 않음 — 생일 날짜 아침에 bonds.ts birthdayMorning이 forceIncident로 엶(한 해 한 번).
+  // 주사위는 예전처럼 한 번 굴리고 버림(난수 흐름을 그대로 둬 옛 시드 · 밸런스 시뮬 결과가 바뀌지 않게)
+  birthday: (st, rng, t) => { groupToMember(() => true)(st, rng, t); return []; },
   hair_shop: (st, rng, t) => byMember(null, (m) => m.state.stamina < (t.soft ?? 0))(st, rng, t),
   after_stage: (st, rng, t) => {
     const who = lastFieldMembers(st);

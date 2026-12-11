@@ -244,6 +244,19 @@ export function feedOnIncident(st: GameState, R: Rules, incidentId: string, memb
   if (kind) addSignal(st, R, kind, members.slice(0, 2));
 }
 
+/** 멤버 생일(bonds.ts birthdayMorning, DEC-092): 팬 생일 카페 — BUZZ 신호 + 팬 계정 PULSE 글 하나. */
+export function feedBirthday(st: GameState, R: Rules, member: string, photo: string, text: string): void {
+  if (!feedOpen(st, R)) return;
+  if (!addSignal(st, R, 'birthday', [member], text)) return;
+  const fs = ensureFeed(st, R);
+  const a = fs.fans.find((x) => x.stage === 'core' || x.stage === 'steady') ?? fs.fans[0];
+  if (!a) return;
+  addPost(st, R, {
+    at: st.day * 1440 + st.minute, kind: 'fan', author: a.id, photo, text,
+    likes: likesFor(st, R, 'fan', 1.3), lines: hpick(D.comments.fan!, `${a.id}|bday|${st.day}`).map((l) => fill(l, vars(st, member))), signal: `birthday:d${st.day}:${member}`,
+  });
+}
+
 // ── ① 공식 글 올리기(하루 1번) ──────────────────────────
 export interface Moment { key: string; label: string; member: string | null }
 

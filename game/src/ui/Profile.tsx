@@ -1,0 +1,101 @@
+// 명단 프로필 카드(DEC-092) · 선물 고르기. 엔진(core/bonds.ts)의 profileView · giftBlock만 읽는다.
+// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)과 아직 모르는 좋아함 · 싫어함은 보여 주지 않음.
+import { useEffect, useState } from 'preact/hooks';
+import { giftBlock, knownOf, profileView, type GiftBlock, type GiftResult } from '../core/bonds';
+import { won } from '../core/ledger';
+import type { GameState } from '../core/model';
+import { faceOf } from '../core/opening';
+import { GIFT_TAGS } from '../core/profile';
+import { hashStr } from '../core/rng';
+import { act, R } from '../game';
+import { DotFace } from './Opening';
+import './people.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+
+const BLOCK_TEXT: Record<GiftBlock, string> = {
+  '없는 멤버': '지금은 못 줌',
+  '없는 선물': '없는 선물',
+  '오늘 다 씀': '오늘은 이미 선물했다',
+  '며칠 뒤': '얼마 전에 줬다. 며칠 뒤에',
+  잔고: '잔고가 모자람',
+};
+
+/** 수첩 멤버 카드 아래 한 줄: 알아낸 좋아함 · 싫어함(없으면 안 보임). */
+export function KnownLine({ s, id }: { s: GameState; id: string }) {
+  const k = knownOf(s, id);
+  if (!k.likes.length && !k.dislikes.length) return null;
+  return (
+    <div class="small pf-known">
+      {k.likes.length > 0 && <span>좋아함 {k.likes.join(' · ')}</span>}
+      {k.dislikes.length > 0 && <span>싫어함 {k.dislikes.join(' · ')}</span>}
+    </div>
+  );
+}
+
+export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string; run: Run; onClose: () => void }) {
+  const [gift, setGift] = useState(false);
+  const [res, setRes] = useState<GiftResult | null>(null);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  const v = profileView(s, id);
+  if (!v) return null;
+  const block = giftBlock(s, id, R);
+  const give = (tag: string) => run((x) => {
+    const r = act.gift(x, id, tag);
+    if (typeof r !== 'string') { setRes(r); setGift(false); }
+  });
+  const rows: [string, string | null][] = [
+    ['나이', v.age !== null ? `${v.age}살` : null],
+    ['생일', v.birthday],
+    ['고향', v.hometown],
+    ['할 줄 아는 말', v.languages.join(' · ') || null],
+    ['키', v.height !== null ? `${v.height}cm` : null],
+    ['취미', v.hobbies.join(' · ') || null],
+    ['특기', v.specialty],
+    ['처음 만난 길', v.origin],
+    ['팀 역할', v.roles.join(' · ') || null],
+  ];
+  return (
+    <div class="modal pf-modal" role="dialog" aria-modal="true" aria-label={`${v.name} 프로필`}>
+      <div class="modal-card pf-card">
+        <div class="pf-head">
+          <DotFace face={faceOf(hashStr(id))} size={56} />
+          <div><b class="pf-name">{v.name}</b><span class="muted small">프로필</span></div>
+          <button class="ghost pf-x" onClick={onClose} aria-label="닫기">닫기</button>
+        </div>
+        {!gift && (
+          <>
+            <dl class="pf-facts">
+              {rows.filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}
+              <div><dt>좋아함</dt><dd>{v.likes.length ? v.likes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
+              <div><dt>싫어함</dt><dd>{v.dislikes.length ? v.dislikes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
+            </dl>
+            {res && (
+              <div class="pf-res" role="status">
+                <p>{res.text}</p>
+                {res.learned && <p class="small muted">{res.learned}</p>}
+              </div>
+            )}
+            <div class="pf-acts">
+              <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small">{won(R.profile.gift.cost)}</span></button>
+              {block && <span class="muted small">{BLOCK_TEXT[block]}</span>}
+            </div>
+          </>
+        )}
+        {gift && (
+          <div class="pf-gift">
+            <p class="small">무엇을 줄까. 한 번에 {won(R.profile.gift.cost)}.</p>
+            <div class="pf-tags">
+              {GIFT_TAGS.map((t) => <button key={t} class="pf-tag" disabled={!!giftBlock(s, id, R, t)} onClick={() => give(t)}>{t}</button>)}
+            </div>
+            <button class="ghost" onClick={() => setGift(false)}>뒤로</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

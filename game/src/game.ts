@@ -23,11 +23,13 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
 } from './core/chat';
 import { memberMessages, resultText } from './text/lines';
+import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
+import { groupVoteDue, nameCompany, nameGroup, openGroupVote, startNaming } from './core/naming';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
@@ -46,6 +48,7 @@ export function newTestGame(seed = 20261211): GameState {
 /** 창업 판(DEC-076 · 077): 멤버 0명 · 프롤로그부터. */
 export function newStoryGame(seed = Date.now() % 1e9): GameState {
   const st = newOpeningGame(seed, R, F);
+  startNaming(st, R); // 회사 · 그룹 이름은 플레이어가 지음(DEC-091)
   st.briefing = [];
   return st;
 }
@@ -220,11 +223,21 @@ export const act = {
   start: (st: GameState) => { startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
-  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); handMorning(st); chatPulse(st, R); },
+  endDay: (st: GameState) => {
+    endDayWithBriefing(st); ensureWeek(st, R, F);
+    st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
+    handMorning(st); chatPulse(st, R);
+    if (groupVoteDue(st)) openGroupVote(st, R); // 데뷔 다음 날 단톡 그룹명 투표(DEC-091)
+  },
+  // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──
+  gift: (st: GameState, member: string, tag: string) => giveGift(st, member, tag, R),
+  nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
+  nameGroup: (st: GameState, pick: number | string) => nameGroup(st, pick, R),
+  openGroupVote: (st: GameState) => openGroupVote(st, R),
   // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
   chat: {
     pulse: (st: GameState) => chatPulse(st, R),
-    read: (st: GameState, room: string) => readRoom(st, room),
+    read: (st: GameState, room: string) => { readRoom(st, room); return discoverFromChat(st); }, // 힌트 톡을 읽으면 좋아함 · 싫어함을 알아냄
     reply: (st: GameState, thread: string, opt: string) => replyChat(st, thread, opt, R),
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),

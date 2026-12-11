@@ -7,6 +7,7 @@
 import chatJson from '../../data/chat.json';
 import type { ChatRules, Rules } from './config';
 import type { ChatArc, ChatCall, ChatLine, ChatProfile, ChatState, ChatThread, ThreadKind } from './chat-model';
+import { profileVars } from './bonds';
 import { buildEvent, type Effects } from './effects';
 import { applyEvent } from './events';
 import { hasBlocking } from './incidents';
@@ -208,7 +209,7 @@ const moneyWorry = (st: GameState, id: string) => (st.settle?.[id]?.pnl ?? 0) < 
 
 /** 멤버 조건. 맞으면 채울 칸(상대 · 친구), 아니면 null. */
 function memberCond(st: GameState, m: Member, c: Cond | undefined, R: Rules, ctx: Ctx): Record<string, string> | null {
-  const vars: Record<string, string> = { 이름: m.name };
+  const vars: Record<string, string> = { 이름: m.name, ...profileVars(st, m.id) }; // 취미 · 특기 · 고향 · 좋아함/싫어함 힌트(DEC-092)
   if (!c) return vars;
   const rel = st.rel.mgr[m.id];
   if (!rel) return null;

@@ -1619,5 +1619,71 @@
       "status": "가안",
       "source": "07-ideation/con-05-activity.md §5 그늘 사건 문턱: 사녹 대기 연속 n일, 팬 반응 과몰입 = 활동 중 멘탈 이 값 아래, 일정 취소 = 활동 중 체력 이 값 아래, 금지 촬영 = 코어 팬 수 이 값 이상"
     }
+  },
+  "profile": {
+    "_about": "멤버 프로필 놀이(DEC-092): 생일 사건 · 선물 · 좋아함/싫어함 알아내기. 엔진은 src/core/bonds.ts, 글은 data/bonds.json. 값은 모두 가안",
+    "calendar": {
+      "value": {
+        "startMonth": 1,
+        "startDay": 1,
+        "yearDays": 364
+      },
+      "status": "가안",
+      "source": "게임 달력에 실제 날짜가 없어 정함: 0일째 = 1월 1일(화면 요일 목요일과 맞음), 한 해 = 364일(활동기 시상식 해 activity.award.yearDays와 같게). 날짜 계산은 365일 달력, 해 끝의 하루(12-31)는 건너뜀 — 12-31 생일 멤버 없음"
+    },
+    "birthday": {
+      "value": {
+        "fanCafeAfterDebut": true
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-character-schema.md §2-6 ① 생일 사건: 생일 아침 브리핑 + 단톡 사건(data/incidents.json birthday: 깜짝 파티 · 축하 톡만 · 바빠서 못 챙김, 한 해 한 번). 팬 생카(BUZZ · PULSE)는 데뷔 뒤에만"
+    },
+    "gift": {
+      "value": {
+        "cost": 30000,
+        "perDay": 1,
+        "sameMemberDays": 7,
+        "like": {
+          "rapport": 2,
+          "mental": 2
+        },
+        "plain": {
+          "rapport": 0.5,
+          "mental": 0
+        },
+        "dislike": {
+          "rapport": -1,
+          "mental": -1
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-character-schema.md §2-6 ④ 선물 카드: 수첩 「선물하기」 1번 = 3만원, 하루 1번, 같은 멤버는 7일 뒤. giftReaction +1(좋아함) · 0 · −1(싫어함)마다 라포 · 멘탈 변화. +1 · −1이면 그 낱말을 알아냄"
+    }
+  },
+  "naming": {
+    "_about": "회사명 · 그룹명 짓기(DEC-091). 엔진은 src/core/naming.ts, 글은 data/naming.json. 값은 모두 가안",
+    "maxLen": {
+      "value": 12,
+      "status": "가안",
+      "source": "DEC-091 이름 칸: 앞뒤 공백을 빼고 1~12글자(매니저 이름 칸과 같게)"
+    },
+    "placeholder": {
+      "value": {
+        "company": "우리 회사",
+        "group": "데뷔조"
+      },
+      "status": "가안",
+      "source": "이름을 짓기 전 글 칸({회사} · {그룹})에 들어가는 말. 회사는 프롤로그에서, 그룹은 데뷔 단톡 투표에서 바뀜"
+    },
+    "vote": {
+      "value": {
+        "proposerRapport": 1,
+        "ceoTrust": 1,
+        "majorityMotivation": 1,
+        "members": 3
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-debut-album.md §1-1 2일 단톡 그룹명 투표: 대표 1 + 멤버 2가 후보를 냄, 멤버 표가 갈림. 고른 후보를 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 표가 가장 많은 후보면 전원 의욕 +1(직접 쓰면 효과 없음)"
+    }
   }
 }

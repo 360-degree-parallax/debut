@@ -28,6 +28,9 @@ import { CompanyPanel, CompanyScene, companyOffer } from './Company';
 import { FeedNotes, NewsPane } from './Feed';
 import { feedBadge } from '../core/feed';
 import { Chat, HeardNotes, IncomingCall, chatBadge } from './Chat';
+import { KnownLine, ProfileCard } from './Profile';
+import { GroupVoteScene } from './Naming';
+import { groupVoteOpen } from '../core/naming';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -162,7 +165,7 @@ export function App() {
           <CompanyPanel s={s} run={run} />
           <SaveBox s={s} load={(g) => resetTo(g)} />
           <ThemeSwitch />
-          <Notebook s={s} />
+          <Notebook s={s} run={run} />
         </aside>
       </main>
       {dev}
@@ -181,6 +184,8 @@ export function App() {
         ? <Modal wide>
             <WeekBook s={s} rep={week1} run={run} />
           </Modal>
+        : groupVoteOpen(s)
+        ? <GroupVoteScene s={s} run={run} />
         : companyOffer(s)
         ? <CompanyScene s={s} run={run} />
         : revealCard
@@ -623,13 +628,15 @@ function ManagerPanel({ s }: { s: GameState }) {
 
 const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
 
-function Notebook({ s }: { s: GameState }) {
+function Notebook({ s, run }: { s: GameState; run: Run }) {
+  const [prof, setProf] = useState<string | null>(null); // 명단 프로필 카드(DEC-092)
   return (
     <section class="notebook pane pane-note">
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
       <h2>{s.opening && s.company.debutDay == null ? '연습생 수첩' : '멤버 수첩'}</h2>
       {s.members.map((m) => (
         <div class="card member" key={m.id}>
-          <div class="mhead"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</div>
+          <div class="mhead"><button class="m-name" aria-label={`${m.name} 프로필 보기`} onClick={() => setProf(m.id)}>{m.name}</button>{m.position && <span class="muted small">{m.position}</span>}</div>
           <Badges s={s} id={m.id} />
           <div class="axes">
             {SKILL_GROUPS.map((g) => (
@@ -646,6 +653,7 @@ function Notebook({ s }: { s: GameState }) {
           <div class="small state">
             {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => `${STATE_LABEL[k]} ${WORD[band3(m.state[k], R.bandEdges)]}`).join(' · ')}
           </div>
+          <KnownLine s={s} id={m.id} />
           <MemberLayers s={s} id={m.id} />
         </div>
       ))}

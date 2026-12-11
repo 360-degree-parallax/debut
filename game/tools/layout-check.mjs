@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
-//       회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산.
+// 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
+//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
@@ -63,6 +63,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.pro-field input').fill('한결');
   await page.locator('.pro-field button', { hasText: '여성' }).click();
   await page.locator('.prologue button.primary').click();
+  await rec(await page.locator('.pro-pick').count() ? '회사 이름 짓기' : '회사 이름(안 열림)'); // DEC-091
+  await page.locator('.pro-pick').first().click();
+  await page.locator('.prologue button.primary').click();
   await page.locator('.prologue .opt').first().click();
   await page.waitForTimeout(100);
   await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');
@@ -113,6 +116,24 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sv-paste button').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
+  // 명단 프로필 카드 · 선물 고르기(DEC-092)
+  await page.locator('.mtabs button', { hasText: '수첩' }).click();
+  await page.locator('.m-name').first().click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.pf-card').count() ? '프로필 카드' : '프로필 카드(안 열림)');
+  if (await page.locator('.pf-acts button.primary:not([disabled])').count()) {
+    await page.locator('.pf-acts button.primary').click();
+    await rec(await page.locator('.pf-tags').count() ? '선물 고르기' : '선물 고르기(안 열림)');
+    await page.locator('.pf-tag:not([disabled])').first().click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.pf-res').count() ? '선물 반응' : '선물 반응(안 보임)');
+  } else await rec('선물 고르기(잠김)');
+  if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  // 데뷔 단톡 그룹명 투표(DEC-091)
+  await dev(page, '그룹명 투표 시험');
+  await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
+  if (await page.locator('.nm-cand').count()) await page.locator('.nm-cand').first().click();
+  await page.waitForTimeout(60);
   // 회사 제안 장면 셋
   for (const [k, pick] of [['승급', '.co-choice.go'], ['구조조정', '.co-choice'], ['투자', '.co-choice >> nth=-1']]) {
     await dev(page, `회사 제안: ${k}`);
