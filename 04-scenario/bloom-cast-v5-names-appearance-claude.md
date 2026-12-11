@@ -103,6 +103,7 @@
 - 인물별 얼굴 · 표식 · 표정 · 목소리: [외형 상세](bloom-cast-v5-appearance-detail-claude.md)
 - 방송 라벨 · 화제 클립 · 팬 별명 · 무대 위 변화 · 팬아트 과장점: [특징 스키마](bloom-cast-v5-feature-schema-claude.md)
 - 19인 시트(이력 · 판돈 · 비밀 · 말투 · 아크): [19인 시트](bloom-cast-19-sheets-claude.md) · 관계: [24인 관계도](bloom-relationship-map-claude.md)
+- 패션 · 취향(장르 · 시그니처 · 6벌 의상 · 생활 · 선물 · 장면 훅): [24인 패션 · 취향 스키마](bloom-cast-fashion-taste-schema-claude.md) (근거 RES-077)
 
 ## 7. 다음
 - 사용자 검토 → 고칠 인물 표시.
