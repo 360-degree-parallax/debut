@@ -75,9 +75,9 @@ describe('27일 자동 진행', () => {
 });
 
 describe('사건 데이터', () => {
-  it('18~22종 · 조건 함수가 모두 있음 · 쪽이 고르게', () => {
-    expect(INCIDENTS.length).toBeGreaterThanOrEqual(18);
-    expect(INCIDENTS.length).toBeLessThanOrEqual(22);
+  it('30~45종(사건 더 추가, 2026-12-11 사용자 선택 ⑥) · 조건 함수가 모두 있음 · 쪽이 고르게', () => {
+    expect(INCIDENTS.length).toBeGreaterThanOrEqual(30);
+    expect(INCIDENTS.length).toBeLessThanOrEqual(45);
     expect([...TRIGGER_IDS].sort()).toEqual(INCIDENTS.map((d) => d.id).sort());
     const sides = new Set(INCIDENTS.map((d) => d.side));
     for (const s of ['멤버', '쌍', '회사', '팬', '기사', '현장']) expect(sides.has(s)).toBe(true);
