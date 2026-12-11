@@ -1,0 +1,43 @@
+// 회사 돈 균형 지킴이(2026-12-11, 값은 config 가안): 창업 → 데뷔 → 활동 순환을 470일까지(tests/year-sim.ts), 시드 30 × 방식 셋.
+// 목표: 섞기는 첫 정산 흑자가 2번째 활동(첫 컴백) 결산 무렵(데뷔 뒤 5~7.5달) · 회사가 쉽게 부자가 되지 않음 · 파산 위험은 한쪽으로 치우친 플레이만.
+// 표는 YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false, 보고서는 docs/balance-report-2026-12-11.md.
+import { describe, expect, it } from 'vitest';
+import { moneySummary, simulateYear, type YearRun } from './year-sim';
+import type { Style } from './debut-sim';
+
+const SEEDS = Array.from({ length: 30 }, (_, i) => 100 + i * 7);
+const runs = new Map<Style, YearRun[]>((['practice', 'mixed', 'field'] as Style[]).map((s) => [s, SEEDS.map((seed) => simulateYear(s, seed, 470))]));
+const med = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v[Math.floor(v.length / 2)]!; };
+const MAN = 10000;
+
+describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
+  it('오류 없이 돎 · 거의 모든 판이 데뷔', () => {
+    for (const [s, rs] of runs) {
+      for (const r of rs) expect(r.errors, `${s} ${r.seed}`).toEqual([]);
+      expect(rs.filter((r) => r.debutDay !== null).length, s).toBeGreaterThanOrEqual(24);
+    }
+  });
+  it('섞기: 첫 정산 흑자는 데뷔 뒤 5~7.5달(중앙) · 대부분 1년 안', () => {
+    const m = moneySummary(runs.get('mixed')!);
+    const fb = m.firstBlackMonths;
+    expect(med(fb)).toBeGreaterThanOrEqual(5);
+    expect(med(fb)).toBeLessThanOrEqual(7.5);
+    expect(fb.filter((x) => x <= 12).length / m.debuted).toBeGreaterThanOrEqual(0.8);
+  });
+  it('섞기: 잔고가 바닥나지 않고(대출 판 20% 이하 · 투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,000만)', () => {
+    const rs = runs.get('mixed')!;
+    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeLessThanOrEqual(0.2);
+    expect(rs.filter((r) => r.money.invest).length).toBe(0);
+    expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
+    expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
+  });
+  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 5,000만 이하)', () => {
+    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(5000 * MAN);
+  });
+  it('연습 위주(바깥일을 거의 안 잡음)는 빠듯함 — 대출은 받지만 투자(4달 바닥)까지 가는 판은 20% 이하', () => {
+    const rs = runs.get('practice')!;
+    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeGreaterThanOrEqual(0.5);
+    expect(rs.filter((r) => r.money.invest).length / rs.length).toBeLessThanOrEqual(0.2);
+    expect(med(rs.map((r) => r.endBalance))).toBeLessThan(med(runs.get('mixed')!.map((r) => r.endBalance)));
+  });
+});

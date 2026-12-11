@@ -164,7 +164,7 @@ describe('주간 순위 · 결산', () => {
     expect(rec.fans.core + rec.fans.light).toBeGreaterThan(0);
     expect(rec.gain.core + rec.gain.light).toBeGreaterThan(0);
     expect(rec.revenue).toBe(rec.albumSales * RA.settle.albumPrice);
-    expect(rec.production).toBe(RA.settle.productionByTier['신생']);
+    expect(rec.production).toBe(Math.round(RA.settle.productionByTier['신생']! * (rec.debut ? RA.settle.debutProduction ?? 1 : 1))); // 데뷔 앨범은 배율
     expect(st.reports?.some((r) => r.book.in['앨범'] || r.book.out['앨범 제작']) || (st.ledger!.in['앨범'] ?? 0) > 0 || (st.ledger!.out['앨범 제작'] ?? 0) > 0).toBe(true);
     // 모달 차례: 안 본 순위 → 결산
     expect(pendingActivity(st)?.kind).toBe('rank');

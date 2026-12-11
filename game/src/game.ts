@@ -28,6 +28,7 @@ import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
 } from './core/chat';
 import { memberMessages, resultText } from './text/lines';
+import { argText } from './core/playlog';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
@@ -188,7 +189,42 @@ function weekDoneBriefing(st: GameState) {
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
 }
 
-export const act = {
+// ── 시험 플레이 기록(core/playlog.ts · ui/playlog-store.ts) ──
+// act의 모든 행동을 감싸 한 줄씩 넘김(화면 층이 받아 localStorage에 둠). 시계 · 자동 뽑기처럼 저절로 도는 것은 빼고 기록.
+export interface PlayLogCall { path: string; args: string[]; extra: Record<string, string | number | boolean | string[]> }
+let logSink: ((st: GameState, call: PlayLogCall) => void) | null = null;
+export function setPlayLogSink(f: typeof logSink): void { logSink = f; }
+const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen']);
+
+function logged<T extends object>(obj: T, pre = ''): T {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const path = pre + k;
+    if (typeof v === 'function' && !NOLOG.has(path)) {
+      out[k] = (st: GameState, ...rest: unknown[]) => {
+        if (!logSink) return (v as (...a: unknown[]) => unknown)(st, ...rest);
+        const nRes = st.results.length, before = new Set(st.incidents.map((i) => i.uid));
+        const extra: PlayLogCall['extra'] = {};
+        if (path === 'choose' && typeof rest[0] === 'string') { const inc = st.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
+        if (path === 'weekChoose' && typeof rest[0] === 'string') { const inc = st.week?.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
+        if (path === 'hand.place' && typeof rest[1] === 'string') { const c = st.hand?.cards.find((x) => x.uid === rest[1]); if (c) { extra.card = c.task; extra.cardKind = c.kind; } }
+        const ret = (v as (...a: unknown[]) => unknown)(st, ...rest);
+        const fresh = st.results.slice(nRes);
+        if (fresh.length) extra.g = fresh.map((c) => c.roll?.grade ?? '-');
+        const opened = st.incidents.filter((i) => !before.has(i.uid)).map((i) => i.id);
+        if (opened.length) extra.opened = opened;
+        if (typeof ret === 'string') extra.say = ret.slice(0, 40); // 막힌 까닭 또는 결과 한 줄(행동마다 뜻이 다름)
+        else if (ret === false || (ret === null && path === 'choose')) extra.err = 'no'; // 아무것도 안 됨
+        logSink(st, { path, args: argText(rest), extra });
+        return ret;
+      };
+    } else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = logged(v as object, `${path}.`);
+    else out[k] = v;
+  }
+  return out as T;
+}
+
+export const act = logged({
   // ── 창업 시작 흐름 ──
   prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => {
     const ok = finishPrologue(st, name, gender, answer, R);
@@ -279,4 +315,5 @@ export const act = {
     if (r) onIncident(st, r, before);
     return r;
   },
-};
+});
+

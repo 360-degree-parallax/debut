@@ -101,7 +101,7 @@ export interface ActivityRules {
     music: number; album: number; broadcast: number; vote: number; musicWeek: number[]; albumWeek: number[]; tierBoost: Record<string, number>;
     rivalSpread: number; rivalComebackChance: number; rivalOffFactor: number; easyNomineeRank: number;
   };
-  settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; musicBands: { low: number; high: number } };
+  settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; debutProduction?: number; musicBands: { low: number; high: number } };
   award: { yearDays: number; day: number; rookieYears: number; spread: number; score: { nominee: number; win: number; perShow: number; per1000Fans: number; bestRankTop10: number } };
   incidents: { prerecStreak: number; obsessMental: number; cancelStamina: number; sasaengCore: number };
 }

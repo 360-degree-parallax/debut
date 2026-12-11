@@ -1,6 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
+// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
@@ -113,6 +113,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sv-paste button').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
+  // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
+  const logBox = page.locator('.logbox');
+  if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');
+  else {
+    await logBox.locator('button', { hasText: '기록 지우기' }).click();
+    await page.waitForTimeout(60);
+    await rec(await logBox.locator('.sv-confirm').count() ? '나 플레이 기록(지우기 확인)' : '나 플레이 기록(확인 안 열림)');
+    await logBox.locator('.sv-confirm button', { hasText: '그만두기' }).click();
+    await logBox.locator('.theme-seg button', { hasText: '끔' }).click();
+    await logBox.locator('.theme-seg button', { hasText: '켬' }).click();
+  }
   // 회사 제안 장면 셋
   for (const [k, pick] of [['승급', '.co-choice.go'], ['구조조정', '.co-choice'], ['투자', '.co-choice >> nth=-1']]) {
     await dev(page, `회사 제안: ${k}`);

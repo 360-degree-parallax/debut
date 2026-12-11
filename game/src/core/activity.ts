@@ -385,7 +385,8 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   const ev2 = buildEvent(st, base, mergeEffects(appr.always, { 'me.energy': -def.energy }), { members: order.members, scale: 1 }, R);
   ev.deltas.push(...ev2.deltas);
   if (meta.showcase && a && !a.production) {
-    const cost = A(R).settle.productionByTier[st.company.tier] ?? 0;
+    const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)
+    const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1));
     if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
     a.production = cost;
   }
