@@ -6,7 +6,7 @@ import { chance, gradeOf } from '../src/core/judge';
 import { TASKS, approachOpen, taskChance } from '../src/core/tasks';
 import { applyEvent, type GameEvent } from '../src/core/events';
 import { addMemory, expireMemories, usableMemories } from '../src/core/memory';
-import { pairKey, type GameState } from '../src/core/model';
+import { SKILLS, pairKey, type GameState } from '../src/core/model';
 import { band3, decayOneDay, hiLo, loyalStep, stage } from '../src/core/relations';
 import { clone, deserialize, serialize } from '../src/core/save';
 import { ROSTER, newGame, seedToPotential } from '../src/core/setup';
@@ -76,7 +76,7 @@ describe('새 게임', () => {
   });
   it('시작 실력은 포텐 아래', () => {
     const st = fresh();
-    for (const m of st.members) for (const k of ['vocal', 'dance', 'rap', 'charm'] as const) {
+    for (const m of st.members) for (const k of SKILLS) {
       expect(m.skills[k]).toBeLessThanOrEqual(m.potential.ceiling[k]);
     }
   });

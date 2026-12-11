@@ -4,26 +4,30 @@ import rosterJson from '../../data/roster-seeds.json';
 import type { Fixture, Rules } from './config';
 import {
   SAVE_VERSION, SKILLS, SPEECHES, TEMPERS, pairKey,
-  type GameState, type Member, type PotentialSize, type SkillId,
+  type GameState, type Member, type PotentialSize, type SeedKey, type SkillId,
 } from './model';
 import { reclassify } from './relations';
 import { Rng } from './rng';
 
-export interface RosterSeed { id: string; name: string; seed: Record<SkillId, number>; age: number | null; position: string | null }
+export interface RosterSeed { id: string; name: string; seed: Record<SeedKey, number>; age: number | null; position: string | null }
 export const ROSTER: RosterSeed[] = (rosterJson as { members: RosterSeed[] }).members;
 
+const SEED_KEYS: SeedKey[] = ['vocal', 'dance', 'rap', 'charm'];
+/** 씨앗 칸 → 7축(DEC-074 가안): 매력 씨앗은 매혹으로, 장악 · 예능 · 소통은 기울기 없음. */
+const SEED_TO_SKILL: Record<SeedKey, SkillId> = { vocal: 'vocal', dance: 'dance', rap: 'rap', charm: 'allure' };
+
 /** DEC-065 계산 규칙(가안 경계). */
-export function seedToPotential(seed: Record<SkillId, number>, R: Rules): { size: PotentialSize; lean: SkillId[] } {
-  const sum = SKILLS.reduce((a, k) => a + seed[k], 0);
+export function seedToPotential(seed: Record<SeedKey, number>, R: Rules): { size: PotentialSize; lean: SkillId[] } {
+  const sum = SEED_KEYS.reduce((a, k) => a + seed[k], 0);
   const r = R.seedSizeRule;
   const size: PotentialSize = sum <= r.smallMax ? '작음' : sum <= r.normalMax ? '보통' : sum <= r.bigMax ? '큼' : '아주 큼';
-  const vals = SKILLS.map((k) => seed[k]);
+  const vals = SEED_KEYS.map((k) => seed[k]);
   const max = Math.max(...vals);
-  const lean = max >= 4 ? SKILLS.filter((k) => seed[k] === max).slice(0, 2) : [];
+  const lean = max >= 4 ? SEED_KEYS.filter((k) => seed[k] === max).slice(0, 2).map((k) => SEED_TO_SKILL[k]) : [];
   return { size, lean };
 }
 
-/** DEC-064: 크기 + 기울기 → 실력마다 천장 4개. */
+/** DEC-064 · 074: 크기 + 기울기 → 실력마다 천장 7개. */
 export function expandPotential(size: PotentialSize, lean: SkillId[], rng: Rng, R: Rules): Record<SkillId, number> {
   const base = R.potentialSize[size] ?? 70;
   const out = {} as Record<SkillId, number>;
@@ -69,7 +73,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
     group: { ...F.group }, company: { ...F.company },
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
-    incidents: [], cooldown: {}, results: [],
+    incidents: [], cooldown: {}, results: [], idol: {},
     checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
     inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
   };

@@ -157,10 +157,12 @@
       "value": {
         "basePerSlot": 4,
         "senseRef": 50,
-        "charmFactor": 0.3
+        "innateFactor": {
+          "allure": 0.3
+        }
       },
       "status": "가안",
-      "source": "member-potential §9-7 ③ 단순 모델 · 매력은 타고남 쪽(DEC-063) 계수는 가안"
+      "source": "member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안"
     }
   },
   "contract": {

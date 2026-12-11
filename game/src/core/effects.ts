@@ -5,7 +5,7 @@
 import type { Rules } from './config';
 import type { Contact, Delta, GameEvent } from './events';
 import type { MemorySpec } from './memory';
-import type { GameState, SkillId } from './model';
+import { SKILLS, type GameState, type SkillId } from './model';
 
 export type Effects = Record<string, number>;
 
@@ -26,7 +26,7 @@ export function mergeEffects(...list: (Effects | undefined)[]): Effects {
 
 function weakest(st: GameState, id: string): SkillId {
   const m = st.members.find((x) => x.id === id)!;
-  const ks: SkillId[] = ['vocal', 'dance', 'rap'];
+  const ks: SkillId[] = SKILLS;
   return ks.reduce((a, k) => (m.potential.ceiling[k] - m.skills[k] > m.potential.ceiling[a] - m.skills[a] ? k : a), ks[0]!);
 }
 
@@ -53,7 +53,10 @@ export function buildEvent(
       deltas.push({ kind: 'mgr', member: id, axis: key as 'rapport', by: v });
       if (key !== 'guard') contacts.push({ kind: 'mgr', member: id, axis: key as 'rapport' });
     } else if (key === 'loyal') deltas.push({ kind: 'loyal', member: id, by: v });
-    else if (key === 'grow') {
+    else if (key.startsWith('grow@')) {
+      const skill = key.slice(5) as SkillId; // 정해진 축으로 성장: m.grow@stage
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R) });
+    } else if (key === 'grow') {
       const skill = ctx.grow === 'weakest' || !ctx.grow ? weakest(st, id) : ctx.grow;
       deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R) });
     }
@@ -100,12 +103,12 @@ export function buildEvent(
   return { ...base, deltas, contacts, memories, resolve, rivalry };
 }
 
-/** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리. 매력은 타고남 쪽(DEC-063) 계수. */
+/** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리. 매혹은 타고남 쪽(DEC-063 · 074) 계수. */
 export function growthAmount(st: GameState, memberId: string, skill: SkillId, slots: number, R: Rules): number {
   const m = st.members.find((x) => x.id === memberId);
   if (!m) return 0;
   const G = R.growth;
   const gap = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
-  const f = skill === 'charm' ? G.charmFactor : 1;
+  const f = G.innateFactor[skill] ?? 1;
   return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f;
 }

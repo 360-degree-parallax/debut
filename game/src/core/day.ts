@@ -5,7 +5,7 @@ import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories } from './memory';
-import { clamp, SKILLS, type GameState, type TaskOrder } from './model';
+import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify } from './relations';
 import { snapshot, type Snapshot } from './report';
 import { Rng } from './rng';
@@ -103,8 +103,9 @@ export function finishAll(st: GameState, R: Rules, hooks: Hooks = {}): TaskResul
   return advance(st, 24 * 60, R, hooks);
 }
 
+/** 본업(보컬 · 댄스 · 래핑) 평균. 첫 월말 평가 기준(시험값). */
 export function skillAverage(st: GameState): number {
-  const all = st.members.flatMap((m) => SKILLS.map((k) => m.skills[k]));
+  const all = st.members.flatMap((m) => CORE_SKILLS.map((k) => m.skills[k]));
   return all.reduce((a, b) => a + b, 0) / Math.max(1, all.length);
 }
 
@@ -131,7 +132,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const avg = skillAverage(st);
     const target = F.checkpoint.skillTarget;
     cp.done = true;
-    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 실력 평균 ${avg.toFixed(1)} / 기준 ${target}`;
+    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
   }
   withRng(st, (rng) => checkIncidents(st, rng));
 }

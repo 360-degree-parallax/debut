@@ -2,7 +2,7 @@
 // 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
 import type { Rules } from './config';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
-import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis } from './model';
+import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type SkillId } from './model';
 import { reclassify } from './relations';
 import { evaluateTags } from './tags';
 
@@ -10,7 +10,7 @@ export type Delta =
   | { kind: 'mgr'; member: string; axis: MgrAxis; by: number }
   | { kind: 'pair'; a: string; b: string; axis: PairAxis; by: number }
   | { kind: 'loyal'; member: string; by: number }
-  | { kind: 'skill'; member: string; skill: 'vocal' | 'dance' | 'rap' | 'charm'; by: number }
+  | { kind: 'skill'; member: string; skill: SkillId; by: number }
   | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number }
   | { kind: 'group'; key: 'popularity' | 'fandom' | 'opinion'; by: number }
   | { kind: 'company'; key: 'balance' | 'trust'; by: number }

@@ -1,10 +1,19 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 
-export const SAVE_VERSION = 2; // 2: 업무 16 · 판정 · 사건(v0.2). 1은 이어 쓰지 않음(새 판)
+export const SAVE_VERSION = 3; // 3: 실력 7축(DEC-074). 이전 판은 이어 쓰지 않음(새 판)
 
-export type SkillId = 'vocal' | 'dance' | 'rap' | 'charm';
-export const SKILLS: SkillId[] = ['vocal', 'dance', 'rap', 'charm'];
+// 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
+export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
+export const SKILLS: SkillId[] = ['vocal', 'dance', 'rap', 'stage', 'variety', 'allure', 'comm'];
+export const CORE_SKILLS: SkillId[] = ['vocal', 'dance', 'rap'];
+export const SKILL_GROUPS: { name: string; skills: SkillId[] }[] = [
+  { name: '본업', skills: ['vocal', 'dance', 'rap'] },
+  { name: '현장력', skills: ['stage', 'variety'] },
+  { name: '스타성', skills: ['allure', 'comm'] },
+];
+/** 24인 씨앗(DEC-065)은 4칸(보 · 댄 · 랩 · 매력). */
+export type SeedKey = 'vocal' | 'dance' | 'rap' | 'charm';
 
 export type TemperId = 'talk' | 'grit' | 'swing' | 'stubborn'; // 말수 · 근성 · 기복 · 고집 (DEC-061)
 export const TEMPERS: TemperId[] = ['talk', 'grit', 'swing', 'stubborn'];
@@ -130,6 +139,19 @@ export interface Incident {
   chosen: string | null;
 }
 
+/** 아이돌 유형(DEC-074). 프로필에 보이는 것은 profile만. id는 data/idol-types.json. */
+export interface IdolProfile { main: string | null; sub: string | null; growth: string | null }
+export interface IdolTrack {
+  profile: IdolProfile;
+  valid: string[]; // 지금 유지 중인 경쟁력 유형
+  enter: Record<string, number>; // 연속 진입 월말 수
+  miss: Record<string, number>; // 연속 유지 미달 월말 수
+  challenge: { id: string; n: number } | null; // 같은 priority 교체 도전
+  snaps: { day: number; skills: Record<SkillId, number> }[]; // 월말 실력 스냅샷(처음 포함)
+  growDays: number[]; // 실력이 오른 날
+  trainDays: number[]; // 연습한 날
+}
+
 export interface LogEntry { day: number; minute: number; eventId: string; text: string }
 
 export interface GameState {
@@ -162,6 +184,7 @@ export interface GameState {
   queue: TaskOrder[];
   running: { order: TaskOrder; startedAt: number; endsAt: number } | null;
   incidents: Incident[];
+  idol: Record<string, IdolTrack>; // 멤버 id → 유형 추적
   cooldown: Record<string, number>; // 사건 id:대상 → 다시 열릴 수 있는 날
   results: ResultCard[];
   checkpoint: { day: number; name: string; done: boolean; result: string | null };

@@ -4,7 +4,7 @@ export const AXIS_LABEL = {
   combi: '콤비', battle: '배틀', crack: '크랙', loyal: '로열',
 } as const; // DEC-056
 
-export const SKILL_LABEL = { vocal: '보컬', dance: '댄스', rap: '래핑', charm: '매력' } as const; // DEC-052
+export const SKILL_LABEL = { vocal: '보컬', dance: '댄스', rap: '래핑', stage: '장악', variety: '예능', allure: '매혹', comm: '소통' } as const; // DEC-051 · 074
 export const TEMPER_LABEL = { talk: '말수', grit: '근성', swing: '기복', stubborn: '고집' } as const; // DEC-061
 export const SPEECH_LABEL = { formal: '격식', direct: '직설', express: '표현', play: '유희' } as const; // DEC-072
 export const STATE_LABEL = { stamina: '체력', mental: '멘탈', motivation: '의욕' } as const; // DEC-052

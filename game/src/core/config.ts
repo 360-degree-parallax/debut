@@ -25,7 +25,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; charmFactor: number };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>> };
   contractYears: number;
   workdayMinutes: number;
   dayStartMinute: number;
