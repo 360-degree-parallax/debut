@@ -6,7 +6,9 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
 import { openReport } from '../core/notebook';
 import { handActive } from '../core/hand';
-import { selectSkew } from '../core/opening';
+import { selectSkew, skipTips } from '../core/opening';
+import { ensureOps, nextTier } from '../core/company';
+import { removeMember } from '../core/setup';
 
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
@@ -25,6 +27,8 @@ const nextDay = (x: GameState) => {
   act.endDay(x);
 };
 
+/** 창업 판 · 연습 단계 · 아침이면 보충 후보 시험 가능. */
+const x0 = (s: GameState) => s.opening?.stage === 'play' && (s.phase === 'morning' || s.phase === 'queue');
 const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
 export function DevPanel(p: {
@@ -49,6 +53,14 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
+        <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'tier', to: nextTier(x.company.tier, R.company) ?? '중소' }; })}>회사 제안: 승급</button>
+        <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'restructure' }; })}>회사 제안: 구조조정</button>
+        <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
+        <button disabled={!x0(s)} onClick={() => run((x) => {
+          skipTips(x);
+          if (x.members.length >= R.opening.debutTeamSize) removeMember(x, x.members[x.members.length - 1]!.id);
+          act.cast(x, 'street');
+        })}>보충 후보 시험(한 명 빼고 길거리)</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>

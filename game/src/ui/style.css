@@ -208,12 +208,10 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: 14px; }
 .cand { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; animation: drop-in .26s ease-out both; }
 .cand-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
 .cand-head b { font-size: 16px; }
-.cand-skills { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; }
-.cand-skills .axg.core { font-size: 13.5px; }
-.cand-skills .ax b { font-variant-numeric: tabular-nums; }
-.cand-pot { list-style: none; padding: 0; margin: 8px 0 4px; font-size: 13px; }
-.cand-pot li { padding: 1px 0; }
-.cand-temper { margin: 6px 0; font-size: 13px; color: #444; }
+.cand-who { margin-bottom: 6px; align-items: flex-start; }
+.cand-who .cand-head { margin-bottom: 2px; }
+.cand-qa { max-height: 9.5em; margin: 4px 0; }
+.cand-left { flex-basis: 100%; }
 .cand-hurt { color: #b26a00; margin: 4px 0; }
 .cand .row button { flex: 1; }
 .cand.pick { display: flex; flex-direction: column; gap: 3px; text-align: left; min-height: 56px; cursor: pointer; }

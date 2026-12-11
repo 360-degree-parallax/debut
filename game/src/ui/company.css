@@ -1,0 +1,26 @@
+/* 회사 운영 장면 · 노트북 회사 손익 · 나 탭 회사 살림 · 저장 칸. 한 화면(DEC-082): 장면은 modal-card 안에서만 스크롤. */
+.co-card { border-top: 4px solid #3b3b44; }
+.co-scene { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.co-scene h2 { margin: 0; font-size: 16px; }
+.co-scene p { margin: 0; }
+.co-kicker { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.co-bubble { background: #f0f0f3; border-radius: 12px 12px 12px 4px; padding: 8px 12px; line-height: 1.6; }
+.co-choices { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 4px; }
+.co-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; text-align: left;
+  padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: inherit; font-size: 14px; }
+.co-choice:hover { background: var(--new); }
+.co-choice.go b { color: var(--accent); }
+.co-choice .small { color: #555; }
+.co-panel .co-open { margin-top: 8px; min-height: 40px; }
+.co-table th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.co-table th.num { text-align: right; }
+.sv-paste { margin: 4px 0; }
+.sv-paste summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.sv-paste textarea { display: block; width: 100%; font: 12px/1.4 ui-monospace, monospace; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; margin: 4px 0; max-height: 120px; }
+.sv-confirm { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; background: var(--new); }
+.sv-confirm p { margin: 2px 0; }
+.sv-edited { color: #b26a00; }
+/* 보충 캐스팅(오늘 장면 안의 흰 카드): 장면 글자색(밝은 글자)을 물려받지 않게 종이 면 색으로 */
+.casting .route, .casting .cand, .casting .cand button:not(.primary) { color: #1d1d1f; }
+.casting .cand .chip { background: #f0f0f3; color: #444; }
+.casting .cand .muted { color: #6b6b72; }

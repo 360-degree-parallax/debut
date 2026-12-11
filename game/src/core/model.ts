@@ -359,6 +359,8 @@ export interface Candidate {
   day: number;
   /** 포텐 범위 창의 위치(0~1, 실력마다). 새로고침해도 같은 범위가 보이게 저장 */
   win: Record<SkillId, number>;
+  /** 보충 후보 면접 답(셀렉과 같은 규칙, 길마다 몇 번만). 없으면 아직 안 물음 — 옛 저장도 그대로 읽힘 */
+  asked?: { q: string; text: string }[];
 }
 
 export interface OtherTrainee {

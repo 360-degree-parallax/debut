@@ -1,15 +1,15 @@
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
-// 셀렉 후보는 selectView(도트 얼굴 · 첫인상 단어 · 면접 답)로만, 보충 후보는 candidateView(말 범위 · 기질 힌트)로만 받는다.
+// 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
 import { useState } from 'preact/hooks';
-import { SKILL_LABEL } from '../core/labels';
-import { SKILL_NAME, needText } from '../core/manager';
+import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type ManagerGender, type WeekReport } from '../core/model';
 import {
-  OPENING_TEXT, SELECT_QUESTIONS, candidateView, featureOpen, minutesLeft, routeBlock, selectViews, weekReportText,
+  OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, minutesLeft, routeBlock, selectViews, weekReportText,
   type CastBlock, type FaceView,
 } from '../core/opening';
 import { act, R } from '../game';
 import './opening.css';
+import './company.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const won = (v: number) => (v >= 10000 ? `${Math.round(v / 10000).toLocaleString('ko-KR')}만원` : `${v.toLocaleString('ko-KR')}원`);
@@ -113,7 +113,7 @@ export function Casting({ s, run }: { s: GameState; run: Run }) {
       {o.offers.length > 0 && (
         <>
           <h3>만난 후보 <span class="muted">오늘 밤까지 정해야 한다. 안 정하면 다른 회사로 간다.</span></h3>
-          <p class="hint">{OPENING_TEXT.potentialLabel}(클 수 있는 끝)은 {SKILL_NAME.scout} 기술이 오를수록 좁게 보인다.</p>
+          <p class="hint">실력은 겉으로 안 보인다. 첫인상과 몇 마디 답으로 정한다.</p>
           <div class="cands">
             {o.offers.map((c) => <CandidateCard key={c.member.id} s={s} run={run} id={c.member.id} />)}
           </div>
@@ -127,25 +127,29 @@ function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
   const c = s.opening!.offers.find((x) => x.member.id === id)!;
   const v = candidateView(s, c, R);
   const full = s.members.length >= R.opening.debutTeamSize;
-  const label = OPENING_TEXT.potentialLabel;
+  const asked = new Set(v.answers.map((a) => a.q));
   return (
     <div class="cand">
-      <div class="cand-head">
-        <b>{v.name}</b>
-        <span class="muted small">{v.age !== null ? `${v.age}살` : '나이 모름'} · {v.routeHint}</span>
+      <div class="sel-who cand-who">
+        <DotFace face={v.face} size={48} />
+        <div>
+          <div class="cand-head"><b>{v.name}</b><span class="muted small">{v.routeHint}</span></div>
+          <div class="sel-chips">{v.words.map((w) => <span key={w} class="chip">{w}</span>)}</div>
+        </div>
       </div>
-      <div class="cand-skills">
-        {v.skills.map((g) => (
-          <div key={g.group} class={`axg ${g.group === '본업' ? 'core' : ''}`}>
-            <span class="axg-name">{g.group}</span>
-            <span class="axg-list">{g.items.map((x) => <span key={x.skill} class="ax"><span class="ax-l">{SKILL_LABEL[x.skill]}</span> <b>{x.value}</b></span>)}</span>
+      {v.answers.length > 0 && (
+        <ul class="sel-qa cand-qa">
+          {v.answers.map((a) => <li key={a.q}><span class="q">{a.label}</span><span class="a">{a.text}</span></li>)}
+        </ul>
+      )}
+      {v.left > 0
+        ? <div class="sel-qs" aria-label={`질문 ${v.left}번 남음`}>
+            <span class="muted small cand-left">물어볼 수 있는 것 {v.left === 1 ? '하나' : v.left === 2 ? '둘' : '셋'}</span>
+            {SELECT_QUESTIONS.filter((q) => !asked.has(q.id)).map((q) => (
+              <button key={q.id} class="sel-q" onClick={() => run((x) => askCandidate(x, id, q.id, R))}>{q.label}</button>
+            ))}
           </div>
-        ))}
-      </div>
-      <ul class="cand-pot">
-        {v.potential.map((p) => <li key={p.skill}>{SKILL_LABEL[p.skill]} {label}: <b>{p.text}</b></li>)}
-      </ul>
-      <p class="cand-temper">{v.temperHint}</p>
+        : <p class="muted small">더 물을 틈은 없다.</p>}
       {v.hurt && <p class="small cand-hurt">전 소속사 이야기를 꺼내면 표정이 굳는다.</p>}
       <div class="row">
         <button class="primary big" disabled={full} onClick={() => run((x) => act.sign(x, id))}>데뷔조에 넣는다</button>

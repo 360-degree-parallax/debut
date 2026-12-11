@@ -20,10 +20,12 @@ import { MonthBook } from './MonthBook';
 import { openReport } from '../core/notebook';
 import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
+import { SaveBox } from './SaveBox';
+import { CompanyPanel, CompanyScene, companyOffer } from './Company';
 
 const KEY = 'debut-save';
-// 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
-const DEV = new URLSearchParams(location.search).has('dev') || location.hash === '#dev';
+// 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
+const DEV = import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev');
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -151,6 +153,7 @@ export function App() {
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
         <aside>
           <ManagerPanel s={s} />
+          <CompanyPanel s={s} run={run} />
           <SaveBox s={s} load={(g) => resetTo(g)} />
           <Notebook s={s} />
         </aside>
@@ -171,6 +174,8 @@ export function App() {
         ? <Modal wide>
             <WeekBook s={s} rep={week1} run={run} />
           </Modal>
+        : companyOffer(s)
+        ? <CompanyScene s={s} run={run} />
         : revealCard
         ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
             <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
@@ -580,31 +585,6 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
 
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──
-function SaveBox({ s, load: onLoad }: { s: GameState; load: (g: GameState) => void }) {
-  const [msg, setMsg] = useState<string | null>(null);
-  const exportSave = () => {
-    const url = URL.createObjectURL(new Blob([serialize(s)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = `debut-day${s.day + 1}.json`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  const importSave = async (f: File | undefined) => {
-    if (!f) return;
-    try { onLoad(deserialize(await f.text())); setMsg('불러왔다.'); } catch { setMsg('이 파일은 불러올 수 없다.'); }
-  };
-  return (
-    <section class="pane pane-me savebox">
-      <h2>저장</h2>
-      <p class="small muted">자동으로 저장된다. 다른 기기로 옮기거나 따로 보관하려면 파일로 받는다.</p>
-      <div class="row">
-        <button onClick={exportSave}>저장 파일 받기</button>
-        <label class="filebtn">저장 파일 불러오기<input type="file" accept="application/json,.json" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} /></label>
-      </div>
-      {msg && <p class="small">{msg}</p>}
-    </section>
-  );
-}
-
 // ── 나 · 멤버 수첩 ─────────────────────────────────
 function ManagerPanel({ s }: { s: GameState }) {
   return (

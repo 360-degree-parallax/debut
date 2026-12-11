@@ -1,6 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 사건 창 · 월말 노트북.
+// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 ·
+//       회사 제안(승급 · 구조조정 · 투자) · 사건 창 · 월말 노트북(회사 손익 탭).
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -73,11 +74,29 @@ for (const [w, h] of SIZES) {
   await dev(page, '7일 넘기기');
   await rec(await page.locator('.modal .wbook').count() ? '첫 주 보고' : '첫 주 보고(안 열림)');
   if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
+  // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
+  await dev(page, '보충 후보 시험');
+  if (await page.locator('.cand .sel-q').count() && !(await page.locator('.modal').count())) await page.locator('.cand .sel-q').first().click();
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.cand').count() ? '보충 후보 카드' : '보충 후보 카드(안 열림)');
   await dev(page, '빠른 시작(시험 멤버)');
   for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
+  }
+  // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
+  await page.locator('.sv-paste summary').click();
+  await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
+  await page.locator('.sv-paste button').click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
+  // 회사 제안 장면 셋
+  for (const [k, pick] of [['승급', '.co-choice.go'], ['구조조정', '.co-choice'], ['투자', '.co-choice >> nth=-1']]) {
+    await dev(page, `회사 제안: ${k}`);
+    await rec(await page.locator('.modal .co-scene').count() ? `회사 제안(${k})` : `회사 제안(${k}, 안 열림)`);
+    if (await page.locator('.modal .co-scene').count()) await page.locator(`.modal ${pick}`).first().click();
+    await page.waitForTimeout(60);
   }
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)
@@ -97,6 +116,10 @@ for (const [w, h] of SIZES) {
   }
   await dev(page, '월말로 건너뛰기');
   await rec(await page.locator('.modal.wide').count() ? '월말 노트북' : '월말 노트북(안 열림)');
+  if (await page.locator('.mb-tabs button', { hasText: '회사 손익' }).count()) {
+    await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
+    await rec('노트북 회사 손익');
+  }
   if (errs.length) rows.push({ size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
 }
