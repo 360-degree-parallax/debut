@@ -85,7 +85,7 @@ body { overflow-x: hidden; }
 }
 .wrap.app > header.sbar { flex: none; margin: 0; border-radius: 0; border-width: 0 0 1px; }
 .wrap.app > main { flex: 1 1 auto; min-height: 0; min-width: 0; margin: 0; padding: 8px 10px; overflow-y: auto; overflow-x: hidden; }
-.wrap.app > main.solo { display: block; }
+.wrap.app > main.solo { display: block; width: 100%; max-width: 560px; margin: 0 auto; padding: 12px; }
 /* 탭 다섯 한 장씩(DEC-080): 휴대폰 · PC 같은 구조. 넘치면 가운데 칸 하나만 안에서 스크롤 */
 main.tabbed { display: block; }
 main.tabbed aside { display: contents; }
