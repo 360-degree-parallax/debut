@@ -192,7 +192,7 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
 }
 
 /* 창업 시작 흐름: 프롤로그 · 캐스팅 · 데뷔조 (DEC-076 · 077) */
-main.solo { display: block; max-width: 560px; margin: 16px auto 0; }
+main.solo { display: block; max-width: 560px; margin: 16px auto 0; padding: 0 12px; } /* 휴대폰에서 .wrap 여백이 0이라 안쪽 여백을 따로 줌(가로 잘림 고침) */
 .prologue p { margin: 8px 0; }
 .pro-chat { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 16px; }
 .pro-bubble { align-self: flex-start; max-width: 85%; background: #f0f0f3; border-radius: 12px 12px 12px 4px; padding: 8px 12px; animation: drop-in .3s ease-out both; }
