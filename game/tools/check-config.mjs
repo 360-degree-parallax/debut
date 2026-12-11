@@ -21,6 +21,8 @@ const off = JSON.parse(readFileSync(new URL('../data/offseason.json', import.met
 if (!ok.has(off.status)) errs.push('data/offseason.json: status 없음/틀림');
 const nb = JSON.parse(readFileSync(new URL('../data/notebook.json', import.meta.url), 'utf8'));
 if (!ok.has(nb.status)) errs.push('data/notebook.json: status 없음/틀림');
+const opn = JSON.parse(readFileSync(new URL('../data/opening.json', import.meta.url), 'utf8'));
+if (!ok.has(opn.status)) errs.push('data/opening.json: status 없음/틀림');
 try { execFileSync('node', [new URL('./sync-data.mjs', import.meta.url).pathname, '--check'], { stdio: 'inherit' }); }
 catch { errs.push('데이터 사본이 원본과 다름'); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

@@ -3,7 +3,7 @@
 // 주 전체 효과를 미리 주지 않는다. 관계는 사건(events.ts)으로만, 자연 변동은 advanceDays로 하루씩.
 // 화면 · 브라우저 API를 쓰지 않는다.
 import offJson from '../../data/offseason.json';
-import { modeOn, nextComeback, weekday, weekStartOf } from './calendar';
+import { calOf, modeOn, nextComeback, weekday, weekStartOf, type Calendar } from './calendar';
 import type { Fixture, Rules } from './config';
 import { advanceDays } from './day';
 import { buildEvent, growthAmount, type Effects } from './effects';
@@ -94,7 +94,7 @@ export interface WeekHooks {
   relationLines?: (st: GameState, w: WeekState) => string[];
 }
 
-type Cal = Fixture['calendar'];
+type Cal = Calendar;
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -137,10 +137,10 @@ export function routineKind(w: Pick<WeekState, 'preset'>, day: number, cal: Cal,
 export function openWeek(st: GameState, R: Rules, F: Fixture): void {
   const prev = st.week;
   if (st.mode !== 'offseason') { st.week = null; return; }
-  const days = offDaysFrom(st.day, F.calendar, R);
+  const days = offDaysFrom(st.day, calOf(st, F), R);
   if (!days.length) { st.week = null; return; }
   st.week = {
-    start: weekStartOf(st.day, F.calendar), days,
+    start: weekStartOf(st.day, calOf(st, F)), days,
     budget: weekBudget(st.manager.energy, days.length, R),
     dutyRequired: days.length >= R.offseason.managerSlots.dutyMinDays, dutyExcused: false,
     preset: prev?.preset ?? 'balance',
@@ -302,7 +302,7 @@ export function stepWeekDay(st: GameState, R: Rules, F: Fixture, hooks: WeekHook
 function runRoutine(st: GameState, d: number, R: Rules, F: Fixture): void {
   const w = st.week!;
   const O = R.offseason;
-  const kind = routineKind(w, d, F.calendar, R);
+  const kind = routineKind(w, d, calOf(st, F), R);
   const done: Record<string, 'P' | 'R' | 'r'> = {};
   for (const m of st.members) {
     const deltas: Delta[] = [];
@@ -367,7 +367,7 @@ function candidates(st: GameState, def: OffIncidentDef, R: Rules, F: Fixture): s
   const c = def.when;
   if (c.preset && w.preset !== c.preset) return [];
   if (c.energyMax !== undefined && st.manager.energy > c.energyMax) return [];
-  if (c.noComeback && nextComeback(st.day, F.calendar) !== null) return [];
+  if (c.noComeback && nextComeback(st.day, calOf(st, F)) !== null) return [];
   if (c.afterBranch && !w.slots.some((s) => s.status === 'done' && actionDef(s.action)?.branch === c.afterBranch)) return [];
   if (c.afterAction && !w.slots.some((s) => s.status === 'done' && s.action === c.afterAction)) return [];
   if (c.contractSeasonDays !== undefined && st.day < R.contractYears * 365 - c.contractSeasonDays) return [];
@@ -534,12 +534,12 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
     return `${def.title}${who}: ${opt?.label ?? '답 없음'}${i.status === 'auto' ? ' (주간 처리)' : ''}`;
   });
   const next: string[] = [];
-  if (modeOn(st.day, F.calendar, R) === 'active') next.push('이제부터 컴백 준비 — 하루 단위로 돌아간다.');
+  if (modeOn(st.day, calOf(st, F), R) === 'active') next.push('이제부터 컴백 준비 — 하루 단위로 돌아간다.');
   else {
-    const days = offDaysFrom(st.day, F.calendar, R);
+    const days = offDaysFrom(st.day, calOf(st, F), R);
     next.push(`다음 주 공백기 ${days.length}일 · 매니저 칸 ${weekBudget(st.manager.energy, days.length, R)}개(기력 기준)`);
   }
-  const cb = nextComeback(st.day, F.calendar);
+  const cb = nextComeback(st.day, calOf(st, F));
   if (cb !== null) next.push(`컴백까지 ${cb - st.day}일.`);
   else next.push('다음 컴백 날짜는 아직 없다.');
   const cp = st.checkpoint;

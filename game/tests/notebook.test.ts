@@ -13,7 +13,8 @@ import { clone, deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
 import { simulate, balanced } from './sim';
 
-const fresh = (seed = 7) => newGame(seed, F.memberIds, R, F);
+/** 데뷔 전 판(시험 멤버 판은 debutDay 0 = 이미 데뷔로 시작하므로 비움). 데뷔 뒤를 보는 시험은 debutDay를 직접 넣음. */
+const fresh = (seed = 7) => { const st = newGame(seed, F.memberIds, R, F); st.company.debutDay = null; return st; };
 const M = R.idol.monthDays;
 /** 업무 없이 날만 넘김(밤 정산 · 고정비 · 월말). */
 function days(st: GameState, n: number) { for (let i = 0; i < n; i++) endDay(st, R, F); }

@@ -502,5 +502,142 @@
       "status": "가안",
       "source": "07-ideation/con-05-offseason-rules.md §13 주당 일반 1 · 중요 1 상한 · 같은 대상 28일 재발 금지. 확률은 data/offseason.json p(B-05 검증 전 가안), rateScale은 시험용 배율"
     }
+  },
+  "opening": {
+    "unlocks": {
+      "value": {
+        "street": 0,
+        "queue": 1,
+        "audition": 1,
+        "approach": 2,
+        "released": 2,
+        "incident": 3,
+        "social": 4
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2 — 첫 주에 날마다 기능 하나(DEC-077 ①: 캐스팅 길도 하루 하나씩). 값 = 열리는 날(0 = DAY 1)"
+    },
+    "routeShares": {
+      "value": {
+        "street": 10,
+        "audition": 10,
+        "released": 4
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2-1 — 24인(DEC-035)을 길마다 나눔. 누가 어느 길인지는 판마다 시드로 섞음"
+    },
+    "street": {
+      "value": {
+        "minutes": 180,
+        "energy": 8,
+        "cost": 30000,
+        "scoutXp": 1,
+        "sizeShift": [
+          -1,
+          1
+        ],
+        "skillBelowCeiling": [
+          35,
+          55
+        ]
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2-1 길거리 — 외출 업무, 후보 1명. 싸고 실력 낮음 · 포텐이 넓게 흩어짐(크기 −1 ~ +1칸)"
+    },
+    "audition": {
+      "value": {
+        "fee": 500000,
+        "energy": 15,
+        "count": [
+          3,
+          4
+        ],
+        "scoutXp": 2,
+        "skillBelowCeiling": [
+          25,
+          45
+        ]
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2-1 오디션 — 하루를 다 씀 · 대관비 · 3~4명 중 고름"
+    },
+    "released": {
+      "value": {
+        "minutes": 120,
+        "energy": 6,
+        "need": {
+          "network": 1
+        },
+        "networkXp": 1,
+        "skillBelowCeiling": [
+          10,
+          25
+        ],
+        "memoryTag": "방출_상처",
+        "memoryImportance": 3
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2-1 방출 연습생 — 대외 · 인맥 기술 필요, 실력 높음, 상처 기억 하나(태그 '방출_상처'는 새 가안 이름: 기억 사전 회사 쪽에 맞는 것이 없음)"
+    },
+    "traineeCap": {
+      "value": 8,
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §3 — 신생 숙소 기준 연습생 최대 8명"
+    },
+    "debutTeamSize": {
+      "value": 5,
+      "status": "확정",
+      "source": "DEC-022 · DEC-077 ② — 데뷔조 5명 고정"
+    },
+    "checkpoints": {
+      "value": [
+        {
+          "day": 27,
+          "name": "첫 월말 평가",
+          "target": 45
+        },
+        {
+          "day": 55,
+          "name": "둘째 월말 평가",
+          "target": 52
+        },
+        {
+          "day": 83,
+          "name": "데뷔 평가",
+          "target": 58,
+          "debut": true
+        }
+      ],
+      "status": "가안",
+      "source": "DEC-077 ③ 창업 ~ 데뷔 3달(월말 두 번 + 데뷔 평가) · 날짜는 한 달 = 28일(idol.monthDays). 기준(target)은 본업 평균 가안 — 월말은 연습생 전원, 데뷔 평가는 본업 평균 상위 5명. 2026-12-11 대충 맞춤: 오디션으로 6명 · 본업 개인 연습 위주 83일 자동 진행(시드 6개) → 27일 전원 45~51, 55일 52~58, 83일 상위 5명 59~65. 연습 위주면 아슬하게 통과하게 45 · 52 · 58"
+    },
+    "extension": {
+      "value": {
+        "days": 28,
+        "trustPenalty": 10
+      },
+      "status": "가안",
+      "source": "DEC-077 ③ 데뷔 평가를 못 넘으면 한 달 연장 + 신임 −. 깎는 양은 가안"
+    },
+    "prologueAptBonus": {
+      "value": 5,
+      "status": "가안",
+      "source": "07-ideation/con-05-opening.md §2 프롤로그 — 대답 말투로 매니저 자질 하나 +(자질은 0~100이라 '한 칸' = 5로 둠)"
+    },
+    "scoutWindow": {
+      "value": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-member-potential.md §2 · §9-7 ② — 발굴 단계(0~3)마다 포텐 범위가 덮는 말 칸 수 − 1(작음 · 보통 · 큼 · 아주 큼 네 칸). 높을수록 좁음"
+    },
+    "debutComebackOffset": {
+      "value": 0,
+      "status": "가안",
+      "source": "데뷔 = 첫 활동기로 봄: 데뷔일 + 0일을 첫 컴백으로 달력에 넣음 → 그 활동이 끝나야 첫 공백기(공백기 규칙 §1 달력)"
+    }
   }
 }

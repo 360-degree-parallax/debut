@@ -11,7 +11,9 @@ import { band3 } from '../core/relations';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
-import { act, newTestGame, R, subjects } from '../game';
+import { act, newStoryGame, newTestGame, R, subjects } from '../game';
+import { featureOpen, inOpening } from '../core/opening';
+import { Casting, DebutPick, Prologue } from './Opening';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
@@ -43,12 +45,17 @@ const fmtHours = (min: number) => (min < 60 ? `${min}분` : min % 60 ? `${Math.f
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
+/** 불러오기 실패 알림(한 번만 보여 줌). */
+let loadNote: string | null = null;
 function load(): GameState {
   try {
     const t = localStorage.getItem(KEY);
     if (t) return deserialize(t);
-  } catch (e) { console.warn('저장 불러오기 실패, 새로 시작', e); }
-  return newTestGame();
+  } catch (e) {
+    console.warn('저장 불러오기 실패, 새로 시작', e);
+    loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
+  }
+  return newStoryGame();
 }
 
 export function App() {
@@ -98,11 +105,24 @@ export function App() {
   const unread = s.inbox.filter((m) => !m.read).length;
   const count: Record<Tab, number> = { phone: unread, today: open.length, note: 0, me: 0 };
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
+  const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
+  const dev = DEV && <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => resetTo(newStoryGame(Date.now() % 1e9))} quick={() => resetTo(newTestGame(Date.now() % 1e9))} />;
+  if (s.opening?.stage === 'prologue') {
+    return (
+      <div class="wrap">
+        <header><b>DEBUT</b> <span class="muted">시험판 · 값은 모두 가안</span></header>
+        {loadNote && <p class="hint">{loadNote}</p>}
+        <main class="solo"><Prologue run={run} /></main>
+        {dev}
+      </div>
+    );
+  }
+  const head = s.opening && s.company.debutDay == null ? `연습생 ${s.members.length}명` : `멤버 ${s.members.length}명`;
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   return (
     <div class={`wrap tab-${tab}`}>
       <header>
-        <b>DEBUT</b> <span class="muted hide-m">시험판 · 시험 멤버 3명 · 값은 모두 가안</span>
+        <b>DEBUT</b> <span class="muted hide-m">시험판 · {head} · 값은 모두 가안</span>
         <span class="hdr-stat">기력 <Bar v={s.manager.energy} /></span>
         <span class="hdr-stat">잔고 {fmtMan(s.company.balance)}</span>
         <span class="hdr-stat">{s.checkpoint.done ? s.checkpoint.name + ' 끝' : `${s.checkpoint.name} D-${cpLeft}`}</span>
@@ -116,7 +136,7 @@ export function App() {
           <Notebook s={s} />
         </aside>
       </main>
-      {DEV && <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { st.current = newTestGame(Date.now() % 1e9); seen.clear(); setReveal(null); redraw(); }} />}
+      {dev}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => (
           <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); scrollTo(0, 0); }}>
@@ -168,13 +188,14 @@ const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', 
 
 function Phone({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
   const [tab, setTab] = useState<(typeof CH)[number][0]>('dm');
+  const chs = CH.filter(([c]) => c !== 'group' || featureOpen(s, 'social', R)); // 첫 주: 단톡은 넷째 날부터
   const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse();
   const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
     <section class="phone pane pane-phone">
       <h2>업무폰 · LINK</h2>
       <div class="tabs">
-        {CH.map(([c, label]) => (
+        {chs.map(([c, label]) => (
           <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}{unread(c) ? <i>{unread(c)}</i> : null}</button>
         ))}
         <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident) m.read = true; }))}>모두 읽음</button>
@@ -231,9 +252,17 @@ function Today({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
           {light.map((inc) => <IncidentCard key={inc.uid} s={s} inc={inc} choose={choose} />)}
         </div>
       )}
-      {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
+      {s.opening?.stage === 'debutPick' ? <DebutPick s={s} run={run} /> : (
+        <>
+          {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
+          {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
+          {(s.phase === 'morning' || s.phase === 'queue') && !featureOpen(s, 'queue', R) && (
+            <button class="primary big" onClick={() => run((x) => { act.start(x); act.endDay(x); })}>하루 마치기</button>
+          )}
+        </>
+      )}
       {s.phase === 'running' && s.running && <Running s={s} />}
-      {s.phase === 'night' && (
+      {s.phase === 'night' && s.opening?.stage !== 'debutPick' && (
         <>
           <h2>밤 정산</h2>
           {open.length > 0 && <p class="hint">답하지 않은 연락은 밤에 멤버가 알아서 정한다.</p>}
@@ -272,17 +301,34 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
   const [pick, setPick] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const t = taskDef(taskId)!;
-  const appr = t.approaches.find((a) => a.id === apprId) ?? null;
-  const used = queueMinutes(s);
+  const apprOpen = featureOpen(s, 'approach', R); // 첫 주: 방식 고르기는 셋째 날부터, 그 전엔 기본 방식
+  const effAppr = apprOpen ? apprId : (t.approaches.find((a) => approachOpen(s, a, R))?.id ?? null);
+  const appr = t.approaches.find((a) => a.id === effAppr) ?? null;
+  const used = queueMinutes(s) + (s.minute - R.dayStartMinute); // 캐스팅에 쓴 시간 포함
   const toggle = (id: string) => { setErr(null); setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-Math.max(1, t.arity)))); };
   const chooseTask = (x: TaskDef) => { setTaskId(x.id); setApprId(null); setPick((p) => (x.arity ? p.slice(-x.arity) : [])); setErr(null); };
   const ready = appr && pick.length === t.arity;
-  const add = () => run((x) => { const e = act.enqueue(x, taskId, apprId!, pick); setErr(e); if (!e) setApprId(null); });
-
-  return (
+  const add = () => run((x) => { const e = act.enqueue(x, taskId, effAppr!, pick); setErr(e); if (!e) setApprId(null); });
+  const tips = s.opening && !s.opening.skipTips && s.opening.stage !== 'done' && Object.values(R.opening.unlocks).some((d) => d > s.day);
+  const brief = (
     <>
       <h2>아침 브리핑</h2>
       <ul class="brief">{s.briefing.map((b, i) => <li key={i}>{b}</li>)}</ul>
+      {tips && <button class="ghost" onClick={() => run((x) => act.skipTips(x))}>안내 건너뛰기(모든 기능 열기)</button>}
+    </>
+  );
+  if (!featureOpen(s, 'queue', R)) {
+    return (
+      <>
+        {brief}
+        <p class="hint">업무 큐는 내일 열린다. 오늘은 사람을 구하는 날.</p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {brief}
 
       <h2>업무 고르기 <span class="muted">오늘 {fmtHours(used)} / {R.workdayMinutes / 60}시간</span></h2>
       <div class="tabs areas">
@@ -306,8 +352,8 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
         </>
       )}
 
-      <h3>어떻게</h3>
-      <div class="approaches">
+      {apprOpen && <h3>어떻게</h3>}
+      {apprOpen && <div class="approaches">
         {t.approaches.map((a) => {
           const openA = approachOpen(s, a, R);
           const p = taskChance(s, { task: t.id, approach: a.id, members: pick.length === t.arity ? pick : [] }, R);
@@ -321,11 +367,11 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             </button>
           );
         })}
-      </div>
+      </div>}
       <p class="hint">
         {!appr ? '방식을 고르세요. 성공 가능성은 내 기술 단계 · 자질 · 기력 · 멤버와의 사이로 정해진다.'
           : pick.length < t.arity ? `멤버를 ${t.arity - pick.length}명 더 고르세요.`
-            : `${t.name} · ${appr.label}${pick.length ? ' — ' + pick.map((id) => nameOf(s, id)).join(' · ') : ''}. 「큐에 넣기」를 누르세요.`}
+            : `${t.name}${apprOpen ? ' · ' + appr.label : ''}${pick.length ? ' — ' + pick.map((id) => nameOf(s, id)).join(' · ') : ''}. 「큐에 넣기」를 누르세요.`}
       </p>
       <button class="primary" disabled={!ready} onClick={add}>큐에 넣기</button>
       {err && <p class="err">못 넣음: {ERR_TEXT[err] ?? err}</p>}
@@ -338,7 +384,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             <li key={o.uid}>
               <b>{d.name}</b> · {d.approaches.find((a) => a.id === o.approach)?.label}
               {o.members.length > 0 && <> — {o.members.map((id) => nameOf(s, id)).join(' · ')}</>}
-              <span class="muted small"> {taskChance(s, o, R)}% · {fmtHours(taskMinutes(o))}</span>
+              <span class="muted small"> {apprOpen ? `${taskChance(s, o, R)}% · ` : ''}{fmtHours(taskMinutes(o))}</span>
               <button class="ghost" onClick={() => run((x) => act.dequeue(x, o.uid))}>빼기</button>
             </li>
           );
@@ -531,7 +577,7 @@ const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
 function Notebook({ s }: { s: GameState }) {
   return (
     <section class="notebook pane pane-note">
-      <h2>멤버 수첩</h2>
+      <h2>{s.opening && s.company.debutDay == null ? '연습생 수첩' : '멤버 수첩'}</h2>
       {s.members.map((m) => (
         <div class="card member" key={m.id}>
           <div class="mhead"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</div>
@@ -553,12 +599,13 @@ function Notebook({ s }: { s: GameState }) {
           </div>
         </div>
       ))}
-      <h2>관계 한줄평</h2>
-      <ul class="oneliners">
+      {s.members.length === 0 && <p class="muted">아직 연습생이 없다.</p>}
+      {featureOpen(s, 'social', R) && <h2>관계 한줄평</h2>}
+      {featureOpen(s, 'social', R) && <ul class="oneliners">
         {subjects(s).map(({ label, s: sub }) => (
           <li key={label}><span class="muted small">{label}</span><br />{pickOneLiner(s, sub, R, false)?.text}</li>
         ))}
-      </ul>
+      </ul>}
     </section>
   );
 }

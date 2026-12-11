@@ -44,11 +44,19 @@ export function expandPotential(size: PotentialSize, lean: SkillId[], rng: Rng, 
   return out;
 }
 
-export function castMember(seed: RosterSeed, rng: Rng, R: Rules, F: Fixture): Member {
-  const { size, lean } = seedToPotential(seed.seed, R);
+export const POTENTIAL_SIZES: PotentialSize[] = ['작음', '보통', '큼', '아주 큼'];
+
+/** 캐스팅 길마다 다른 점(창업 판, rules opening): 시작 실력이 천장에서 얼마나 아래인지 · 포텐 크기를 몇 칸 옮길지. */
+export interface CastOpts { skillBelowCeiling?: [number, number]; sizeShift?: number }
+
+export function castMember(seed: RosterSeed, rng: Rng, R: Rules, F: Fixture, opts: CastOpts = {}): Member {
+  const base = seedToPotential(seed.seed, R);
+  const lean = base.lean;
+  const si = Math.max(0, Math.min(POTENTIAL_SIZES.length - 1, POTENTIAL_SIZES.indexOf(base.size) + (opts.sizeShift ?? 0)));
+  const size = POTENTIAL_SIZES[si]!;
   const ceiling = expandPotential(size, lean, rng, R);
   const skills = {} as Record<SkillId, number>;
-  const [lo, hi] = F.memberStart.skillBelowCeiling as [number, number];
+  const [lo, hi] = opts.skillBelowCeiling ?? (F.memberStart.skillBelowCeiling as [number, number]);
   for (const k of SKILLS) skills[k] = Math.max(5, Math.round(ceiling[k] - rng.range(lo, hi)));
   const draw = (range: number[]) => Math.round(rng.range(range[0] as number, range[1] as number));
   const temper = Object.fromEntries(TEMPERS.map((t) => [t, draw(F.memberStart.temper)])) as Member['temper'];
@@ -74,13 +82,14 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
       name: '매니저', energy: F.manager.energy, fame: F.manager.fame,
       xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
     },
-    group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: null }, // 대표 성향은 시드로(숨김)
+    group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: 0 }, // 대표 성향은 시드로(숨김) · 빠른 시작 = 이미 데뷔한 시험 팀
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
     incidents: [], week: null, cooldown: {}, results: [], idol: {},
     checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
     inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
     reports: [], settle: {}, goals: {},
+    opening: null, otherCompany: [], calendar: null,
   };
   const S = F.relationStart;
   for (const m of members) {
@@ -97,4 +106,25 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
   initIdol(st, R); // 처음 공개 프로필은 지금 값으로 바로 1회(DEC-074)
   st.ledger = freshLedger(st); // 월말 노트북 회사 장부
   return st;
+}
+
+/** 판 중간에 멤버 하나를 들임(창업 판 캐스팅): 매니저 · 회사 · 기존 멤버와의 관계를 시작값(주입)으로. */
+export function joinMember(st: GameState, m: Member, R: Rules, F: Fixture): void {
+  const S = F.relationStart;
+  st.rel.mgr[m.id] = { ...S.manager, heart: m.heartEligible ? 0 : null, high: null, lastContact: { rapport: st.day, chemi: st.day } };
+  st.rel.loyal[m.id] = S.company.loyal;
+  for (const o of st.members) {
+    st.rel.pairs[pairKey(o.id, m.id)] = { a: o.id < m.id ? o.id : m.id, b: o.id < m.id ? m.id : o.id, ...S.pair, high: null, lastContact: { combi: st.day, battle: st.day } };
+  }
+  st.members.push(m);
+  reclassify(st, R);
+}
+
+/** 멤버를 판에서 뺌(데뷔조 탈락): 관계 · 유형 추적도 지움. 기억 기록은 남김. */
+export function removeMember(st: GameState, id: string): void {
+  st.members = st.members.filter((m) => m.id !== id);
+  delete st.rel.mgr[id];
+  delete st.rel.loyal[id];
+  for (const k of Object.keys(st.rel.pairs)) if (k.split('|').includes(id)) delete st.rel.pairs[k];
+  delete st.idol[id];
 }
