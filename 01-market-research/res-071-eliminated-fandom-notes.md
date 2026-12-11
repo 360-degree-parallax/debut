@@ -16,27 +16,31 @@
 | EVNNE | Boys Planet | 소속사 3곳 합의 프로젝트 그룹 | 2023-09 데뷔, 2025-12 2명 탈퇴 후 이어짐(추정) | 계약 만료로 일부 탈퇴 | D |
 | Drippin | 프로듀스 X 101 | 탈락 연습생이 소속사 팀에 합류 | 모름 | 모름 | D |
 | X1(대조) | 프로듀스 X 101 상위 11명 | 최종 데뷔조 | 약 6개월 | 투표 조작 사건 | D |
-| 바이나인·원어스 | 못 찾음(시간 부족) | — | — | — | U |
+| EVNNE 판매 | Boys Planet | 데뷔 첫 주 243,747장, 2025-08 누적 100만 장 돌파 보도 | — | — | D |
+| 믹스나인 최종 9인(불발) | 믹스나인 | 데뷔 취소(2018-05) | 0 | 활동 기간 조건 이견 | D |
+| 바이나인·원어스 | 못 찾음 | — | — | — | U |
 
 ## 3. 관측과 출처
-모두 검색 스니펫만 본 값(D). 원문은 열지 않음. CSV 12행(R071-001~012).
+2라운드(09:01 KST): JBJ·Rainz·EVNNE 날짜(위키 원문 B), X1·믹스나인·Radiant Tale(보도 원문 B) 확인. EVNNE 첫 주 판매는 allkpop 403이라 D 유지. 나머지는 스니펫(D). CSV 15행(R071-001~015).
 - [사실, D] JBJ: 2017-10-18 데뷔, 2018-04-30 해체. 멤버 수 6·7명으로 출처가 다름. https://en.wikipedia.org/wiki/JBJ_(band)
 - [사실, D] JBJ 멤버 일부는 이후 솔로 또는 듀오로 활동을 이어감.
 - [사실, D] Rainz: 2017-10-12 데뷔, 2018-10 활동 종료 발표(날짜 10-14/10-28 엇갈림). https://www.allkpop.com/article/2018/10/produce-101-group-rainz-announces-end-of-activities
-- [사실, D] EVNNE: 2023-08-03 발표, 2023-09-18 데뷔, 2025-12 2명 탈퇴. https://en.wikipedia.org/wiki/Evnne
-- [사실, D] X1: 2020-01-06 해체(대조). https://www.koreatimes.co.kr/amp/entertainment/k-pop/20200107/x1-disbands-following-mnets-vote-fixing-scandal
-- [사실, D] 가상 작품: Radiant Tale Fanfare 팬디스크에 새 루트(요청 때문인지는 모름). https://www.siliconera.com/aksys-otome-game-radiant-tale-fanfare-release-date-set/
+- [사실, D] EVNNE: 2023-08-03 발표, 2023-09-19 데뷔(위키; 보도 스니펫은 09-18), 2025-12 2명 탈퇴. https://en.wikipedia.org/wiki/Evnne
+- [사실, D] X1: 2020-01-07 해체 발표(대조, 코리아타임스 원문). https://www.koreatimes.co.kr/amp/entertainment/k-pop/20200107/x1-disbands-following-mnets-vote-fixing-scandal
+- [사실, D] 가상 작품: Radiant Tale Fanfare 기사 원문은 서브 인물 새 루트를 말하지 않음(정정, B). https://www.siliconera.com/aksys-otome-game-radiant-tale-fanfare-release-date-set/
 - [사실, D] 개인 개발 VN이 다음 루트를 팬 투표로 정함. https://hizor-games.itch.io/uni/devlog/903128/poll-for-next-route-to-be-completed-underway
 
 ## 4. 성공 사례 · 실패 사례 · 반례
 - 이어진 쪽: EVNNE는 데뷔 2년 넘게 그룹 이름을 유지함(D, 완전 확인 아님). 한계: 이어짐의 이유는 모름.
+- [사실, D] EVNNE 첫 주 243,747장(Hanteo 보도), 누적 100만 장 보도. 비교 기준 없음.
+- 데뷔 못 한 쪽: 믹스나인 최종 9인은 계약 조건 이견으로 데뷔 취소(탈락자 아님, 반례).
 - 빨리 끝난 쪽: JBJ(약 7개월), Rainz(약 1년). [해석] 둘 다 계약 기간이 끝나면 함께 끝남.
 - 반례: X1은 탈락자가 아니라 상위권인데 6개월에 끝남. 상위 진입이 지속을 보장하지 않음.
 - 가상 쪽: 하위 캐릭터 굿즈·콘텐츠 축소 사례는 못 찾음.
 
 ## 5. 막힌 곳 · 모름
-- 초동·팬덤 규모 수치는 하나도 못 모음. 모름.
-- 바이나인(불발)·원어스는 검색 안 함(시간).
+- 초동은 EVNNE만 확인(D). JBJ·Rainz는 모름.
+- 바이나인·원어스는 검색했으나 못 찾음. JBJ·Rainz 초동 수치도 못 찾음.
 - 오토메 팬디스크가 팬 요청으로 만들어졌다는 근거 못 찾음. 인기 투표 하위 캐릭터 축소 사례 못 찾음.
 - 위키 원문·보도 원문 대조 전.
 
@@ -46,3 +50,9 @@
 - [제안 초안] 기존 기획에서 바꿀 만한 것: 후속 루트·확장을 처음부터 일정에 넣을지 판단.
 - [제안 초안] 프로토타입 검증 실험: 비중이 낮은 연습생 2~3명에게 LINK 대화만 열어 반응 비교.
 - [제안 초안] 권장안과 신뢰도: 하(스니펫만, 수치 없음). 원문 대조와 추가 조사 필요.
+
+## 7. 3라운드 추가(09:02 KST, 원문 확인)
+- [사실, B] Drippin: 2020-10-28 데뷔, 프로듀스 X 101 출연자로 이뤄짐, 활동 중(위키). 이전 팬위키 줄 대체.
+- [사실, B] ONEUS: 2019-01-09 데뷔, 일부 멤버 서바이벌 경력, 2026-02 새 소속사 계약 뒤 5명 활동(위키). 탈락 여부는 위키에 없음.
+- [사실, B] Hakuoki 리메이크 2편: 조연이던 인물이 자기 루트를 얻음(위키). 팬 요청 근거는 없음. Radiant Tale Fanfare 줄은 위 정정대로 팬디스크 근거 아님.
+- D 유지: R071-003(JBJ95 위키 404), R071-015(allkpop 403).
