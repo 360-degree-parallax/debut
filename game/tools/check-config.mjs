@@ -17,6 +17,8 @@ function walk(o, path) {
 walk(rules, '');
 const fx = JSON.parse(readFileSync(new URL('../fixtures/test-start.json', import.meta.url), 'utf8'));
 if (fx.status !== '시험전용') errs.push('fixtures/test-start.json: status가 시험전용이 아님');
+const off = JSON.parse(readFileSync(new URL('../data/offseason.json', import.meta.url), 'utf8'));
+if (!ok.has(off.status)) errs.push('data/offseason.json: status 없음/틀림');
 try { execFileSync('node', [new URL('./sync-data.mjs', import.meta.url).pathname, '--check'], { stdio: 'inherit' }); }
 catch { errs.push('데이터 사본이 원본과 다름'); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

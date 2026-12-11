@@ -7,6 +7,7 @@ import {
   type GameState, type Member, type PotentialSize, type SeedKey, type SkillId,
 } from './model';
 import { initIdol } from './idol';
+import { modeOn } from './calendar';
 import { reclassify } from './relations';
 import { Rng } from './rng';
 
@@ -66,7 +67,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
     return castMember(s, rng, R, F);
   });
   const st: GameState = {
-    version: SAVE_VERSION, rng: rng.state, day: 0, minute: R.dayStartMinute, mode: 'active', phase: 'morning',
+    version: SAVE_VERSION, rng: rng.state, day: 0, minute: R.dayStartMinute, mode: modeOn(0, F.calendar, R), phase: 'morning',
     manager: {
       name: '매니저', energy: F.manager.energy, fame: F.manager.fame,
       xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
@@ -74,7 +75,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
     group: { ...F.group }, company: { ...F.company },
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
-    incidents: [], cooldown: {}, results: [], idol: {},
+    incidents: [], week: null, cooldown: {}, results: [], idol: {},
     checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
     inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
   };

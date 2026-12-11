@@ -7,6 +7,10 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import type { TaskResult } from './core/tasks';
+import {
+  addSlot, chooseOffIncident, continueWeek, ensureWeek, nextWeek, removeSlot, setPreset, shiftMix, startWeek, type WeekHooks,
+} from './core/week';
+import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
 import { memberMessages, resultText } from './text/lines';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
@@ -103,13 +107,43 @@ function endDayWithBriefing(st: GameState) {
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
 }
 
+// ── 공백기 주간 모드(DEC-059) ──
+const weekHooks: WeekHooks = {
+  card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
+  relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
+};
+
+function weekDoneBriefing(st: GameState) {
+  if (st.mode === 'active') {
+    st.briefing = ['공백기가 끝났다. 오늘부터 컴백 준비 — 다시 하루 단위로 돌아간다.'];
+    if (!st.checkpoint.done) st.briefing.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
+  }
+  for (const { s } of subjects(st)) pickOneLiner(st, s, R);
+}
+
 export const act = {
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => startRun(st),
   tick: (st: GameState, minutes: number) => advance(st, minutes, R, hooks),
   finishAll: (st: GameState) => finishAll(st, R, hooks),
-  endDay: (st: GameState) => endDayWithBriefing(st),
+  endDay: (st: GameState) => { endDayWithBriefing(st); ensureWeek(st, R, F); },
+  weekPreset: (st: GameState, p: RoutinePreset) => setPreset(st, p),
+  weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
+  weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),
+  weekRemove: (st: GameState, uid: string) => removeSlot(st, uid),
+  /** 계획 확정 → 날짜 순서로 하루씩. 중요 사건이면 멈춤. force = 회사 의무 경고를 보고도 실행. */
+  weekRun: (st: GameState, force = false) => {
+    const err = startWeek(st, R, force);
+    if (!err) continueWeek(st, R, F, weekHooks);
+    return err;
+  },
+  weekChoose: (st: GameState, uid: string, opt: string) => {
+    const ok = chooseOffIncident(st, uid, opt, R, weekHooks);
+    if (ok) continueWeek(st, R, F, weekHooks);
+    return ok;
+  },
+  weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) weekDoneBriefing(st); },
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);

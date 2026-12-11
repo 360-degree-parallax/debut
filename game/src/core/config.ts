@@ -38,6 +38,19 @@ export interface Rules {
   gradeScale: Record<'great' | 'success' | 'fail' | 'botch', number>;
   /** 아이돌 유형 판정(DEC-074, 가안). */
   idol: { monthDays: number; keepMargin: number; confirmMonths: number; replaceGap: number; windowDays: number };
+  offseason: OffseasonRules;
+}
+
+/** 공백기 주간 모드(DEC-059, con-05-offseason-rules 가안). */
+export interface OffseasonRules {
+  calendar: { prepDays: number; activeDays: number };
+  routinePresets: Record<'recover' | 'balance' | 'focus', { practice: number; pattern: string }>;
+  practiceMix: Record<string, number>;
+  practice: { slotsPerDay: number; stamina: number; minStamina: number; staminaRef: number };
+  rest: { stamina: number; mentalPerDay: number; mentalWeekCap: number };
+  managerSlots: { bands: [number, number][]; dutyMinDays: number; dutyPenalty: number };
+  managerDailyEnergy: number;
+  incidents: { perWeek: { normal: number; major: number }; sameTargetDays: number; rateScale: number };
 }
 
 export const RULES: Rules = {
@@ -70,6 +83,7 @@ export const RULES: Rules = {
     replaceGap: v(r.idol.replaceGap),
     windowDays: v(r.idol.windowDays),
   },
+  offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

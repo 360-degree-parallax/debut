@@ -152,6 +152,46 @@ export interface IdolTrack {
   trainDays: number[]; // 연습한 날
 }
 
+/** 공백기 한 주(DEC-059). 계획 → 실행(날짜 순서로 하루씩) → 주말 묶음. 엔진은 week.ts. */
+export type RoutinePreset = 'recover' | 'balance' | 'focus';
+export type ActionBranch = 'personal' | 'social' | 'romance' | 'company';
+export interface WeekSlot {
+  uid: string;
+  action: string; // data/offseason.json actions id
+  target: string[]; // 멤버 id 0~2
+  days: number[]; // 배정된 날짜(2칸 행동은 2일, 결과는 마지막 날 한 번)
+  status: 'planned' | 'done' | 'cancelled' | 'skipped';
+  grade: Grade | null;
+}
+export interface OffIncident {
+  uid: string;
+  id: string; // data/offseason.json incidents id
+  members: string[];
+  day: number;
+  major: boolean;
+  status: 'open' | 'done' | 'auto';
+  chosen: string | null;
+}
+export interface WeekSection { key: string; title: string; lines: string[] }
+export interface WeekState {
+  start: number; // 그 주 월요일(게임 날짜)
+  days: number[]; // 이번 주 공백기 날짜(부분 주면 일부)
+  budget: number; // 매니저 행동 칸
+  dutyRequired: boolean; // 회사 1칸 의무
+  dutyExcused: boolean; // 사건 대응으로 회사 일정이 취소됨(불가항력)
+  preset: RoutinePreset;
+  mix: Record<SkillId, number>; // 연습 비중 %(10 단위, 합 100)
+  slots: WeekSlot[];
+  seq: number;
+  phase: 'plan' | 'running' | 'paused' | 'summary';
+  drawn: number[]; // 사건 추첨을 마친 날짜
+  incidents: OffIncident[];
+  pending: string | null; // 답을 기다리는 중요 사건 uid
+  routine: { day: number; done: Record<string, 'P' | 'R' | 'r'> }[]; // r = 체력이 낮아 연습 대신 휴식
+  before: { skills: Record<string, Record<SkillId, number>>; stamina: Record<string, number>; mental: Record<string, number>; trust: number } | null;
+  summary: WeekSection[] | null;
+}
+
 export interface LogEntry { day: number; minute: number; eventId: string; text: string }
 
 export interface GameState {
@@ -184,6 +224,7 @@ export interface GameState {
   queue: TaskOrder[];
   running: { order: TaskOrder; startedAt: number; endsAt: number } | null;
   incidents: Incident[];
+  week: WeekState | null; // 공백기 주간 모드일 때만(활동기 null)
   idol: Record<string, IdolTrack>; // 멤버 id → 유형 추적
   cooldown: Record<string, number>; // 사건 id:대상 → 다시 열릴 수 있는 날
   results: ResultCard[];
