@@ -1,5 +1,5 @@
 # DEBUT 게임 — 기술 사양 (아이데이션 · 첫 개발 기준)
-작성: Claude, 2026-12-11. 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안].**
+작성: Claude, 2026-12-11. 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10 이후는 2026-12-11 구현 기준(코드와 맞춤).**
 근거: [개발 착수 인계](../../05-validation/codex-handoff-development-con05-2026-12-11.md)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`07-ideation/con-05-relations-*.md`).
 
 ## 0. 한 줄
@@ -14,7 +14,7 @@
 | P0-3 | 글 엔진: 한줄평 87개 · 조사 · 목소리 카드 계산 | 29셀 모두 fallback · 숫자 노출 0 · 미인지 기억 누출 0 |
 | P0-4 | 최소 화면: 아침 브리핑 → 업무 큐 → 결과 → 밤 정산 → 다음 날 | 브라우저에서 1일 → 7일, 새로고침해도 같은 상태 |
 - 테스트 멤버 3명은 **시험용**이다. 데뷔조 인원 결정이 아니다(S2 미정).
-- 하지 않음: 서바이벌 편입 · 본편 · 연애 개인 스토리 · 결제 · AI 채팅 · 빙의(DEC-068 보류). 5명 · 12주 고정도 하지 않는다.
+- 하지 않음: 서바이벌 편입 · 본편 · 연애 개인 스토리 · 결제 · AI 채팅 · 빙의(DEC-068 보류). (5명 고정은 DEC-077로 확정되어 §10 셀렉이 따름. 12주 고정은 하지 않음.)
 
 ## 2. 기술 선택 [제안]
 | 칸 | 안 | 까닭 |
@@ -30,24 +30,29 @@
 ## 3. 폴더
 ```
 game/
-  docs/            기술 사양 · 값 분류표 · 개발 기록
-  config/          값 파일(JSON). 값마다 status(확정|승인대기|가안|시험전용) · source(DEC/문서)
-  data/            글 데이터(한줄평 87개 등) — 원본은 07-ideation/data, 동기화 도구로 복사
+  docs/            기술 사양 · 기획 대조(plan-gap)
+  config/          rules.json: 값마다 status(확정|가안|…) · source
+  data/            글 · 틀 데이터(한줄평 · 업무 · 사건 · 손패 · 셀렉 · 노트북 · 유형 · 시즌오프 · 후보 씨앗)
   src/core/        엔진(화면 · 브라우저 API 사용 금지)
-    time.ts        게임 날짜 · 활동기/공백기 · 하루/주 진행
-    rng.ts         시드 난수
-    model.ts       멤버 · 그룹 · 회사 · 매니저 · 관계 · 기억 타입
-    relations.ts   관계 변화 · 자연 변동 · 유형/띠/단계 · 꼬리표
-    memory.ts      기억 태그 생성 · 해결 · 만료
-    events.ts      사건 처리 파이프라인(스냅샷 → 판정 → 1회 반영 → 기억 → 재분류 → 후속 큐)
-    tasks.ts       업무 큐(시험용 3종: 일정 조율 · 합동 연습 · 갈등 중재)
-    day.ts         아침 → 큐 → 결과 → 밤 정산
-    save.ts        직렬화 · 버전 · 변환
-  src/text/        조사 · 한줄평 선택 · 목소리 카드
-  src/ui/          화면(엔진 상태를 읽어 그리기만)
-  src/dev/         개발자 도구(숨김 값 보기 · 날짜 넘기기) — 플레이어 빌드에서 빠짐
+    model.ts       타입 · SAVE_VERSION       rng.ts        시드 난수
+    config.ts      규칙 · 시험 fixture 불러오기
+    calendar.ts    게임 날짜 · 활동기/공백기    day.ts        하루 루프(큐 · 진행 · 밤)
+    week.ts        공백기 주간                 tasks.ts      업무 · 방식 · 판정 입력
+    judge.ts       d100 판정                  effects.ts    효과 문자열 → 변화
+    events.ts      사건 처리 파이프라인        incidents.ts  사건 · 연락(§13)
+    relations.ts   관계 · 유형 · 꼬리표         memory.ts     기억 태그
+    manager.ts     매니저 역량 · 기술          idol.ts       아이돌 유형(§14)
+    opening.ts     창업 시작 · 셀렉(§11)       hand.ts       하루 손패(§10)
+    company.ts     회사 운영 월말(§12)         notebook.ts   월말 노트북
+    ledger.ts      장부                       report.ts     보고
+    save.ts        직렬화 · 변환 · 내보내기(§15)  setup.ts      새 판
+    labels.ts · tags.ts
+  src/text/        조사(josa) · 한줄평 · 목소리 카드
+  src/ui/          화면(App · Opening · DayHand · MonthBook · Week · StatusBar · tokens.css)
+  src/dev/         개발자 도구(DevPanel, #dev)
+  tools/           check-config.mjs · sync-data.mjs · layout-check.mjs(§17)
   tests/           Vitest
-  fixtures/        시험용 멤버 · 시작값(제품 값 아님)
+  fixtures/        시험용 값(test-start.json)
 ```
 
 ## 4. 값 세 층 — 확정과 임시값을 섞지 않기
@@ -99,3 +104,106 @@ game/
 | 승인 · DEC 대기 항목 | DEC-069(자연 변동률) · 070(꼬리표 이름) · 071(쌍 유형 · 로열 5단계 이름) · 072(화법 4축)로 등록 |
 | 미정 값 | 시험용 임시값(`fixtures/`, `status: "시험전용"`), 결정 자료가 오면 교체 |
 | 작업 분담 | 뼈대는 Claude. 이후 분담은 진행하며 정함 |
+
+## 10. 하루 손패 — `src/core/hand.ts` (DEC-078)
+기준 문서: 07-ideation/con-05-task-cards.md §6. 값: `config/rules.json` hand · `data/hand.json`(모두 가안).
+| 항목 | 내용 |
+|---|---|
+| 입력 | `GameState`(`st.hand`: day · seq · cards · rerolls · slots · played), `Rules` |
+| 출력 | 손패 카드(`HandCard`: kind 급한 일/키우기/기회 · task · approach · members · reason · need · expires), 칸 채움, 큐에 걸린 업무, 아침 알림(`MorningNote` lines · news) |
+| 쓸 수 있나 | `handActive`: 첫 주에 업무 큐가 열린 뒤(`featureOpen('queue')`) · 활동기 하루 모드. 공백기 주간(DEC-059)은 안 씀 |
+| 아침 | `ensureHand`: 그날 처음이면 시한 지난 카드 정리 → 새 카드. 첫날 3장 · 이후 하루 2장 · 최대 5장. 같은 날 다시 불러도 새로 안 받음 |
+| 급한 일 | `urgentNeeds`: 지표가 사건 문턱 + 여유(`urgentMargin`) 안이면 카드. 정산은 데뷔 뒤 손익 마이너스 멤버. 시한은 틀마다 1~2일 |
+| 키우기 · 기회 | 키우기 = 약한 축 · 유형 직전(`nearGap`) · 포텐까지 남은 폭(`gapMin`) · 짝 연습(`pairMin`). 기회 = 5틀. 시한 키우기 3일 · 기회 2일 |
+| 꽉 찼을 때 | 가장 오래된 키우기부터 밀림. 급한 일은 남음 |
+| 시한 지남 | 급한 일: 아직 선 너머면 그 사건을 `forceIncident`로 바로 엶(사건 해금 전엔 미룸 글만). 기회: 소식 기사 한 줄. 키우기: 조용히 삭제 |
+| 다시 뽑기 | `reroll`: 급한 일이 아닌 카드를 버리고 같은 수만큼 새로. 하루 `base` 1 + 일정 역량 `scheduleLevel` 3단계면 +1. 해금 전(첫 주 0~2일)엔 0 |
+| 칸 | `placeCard` · `placeFixed`(연습 맡기기 · 쉬게 하기 방식 dorm/one/out) · `setApproach`(방식 해금 전엔 기본 방식만) · `clearSlot` |
+| 하루 시작 | `startHandDay`: 두 칸을 큐에 걸음. 칸에 건 카드는 손패에서 빠짐. 못 거는 칸 = 연습 맡기기 |
+| 사건이 칸을 씀 | `slotTakenByIncident`(`incidentUsesSlot`): 급한 사건이 칸 시작에 열리면 그 칸을 사건 대응으로 쓰고 카드는 손패로 돌려놓음. 결과 카드 한 장 |
+| 숨김 | 카드 글에 숫자 · 관계 · 포텐 값을 넣지 않음 |
+| 개발용 | `devRedraw` · `devUrgent` |
+- 카드 한 장 = 칸 시간(240분)만큼 업무 하나를 큐에 거는 것. 판정 · 효과 · 결과 카드는 기존 `day.ts` 그대로.
+- 안 고른 칸의 남는 시간에 따로 주는 효과는 없다.
+
+## 11. 창업 시작 · 데뷔조 셀렉 — `src/core/opening.ts` (DEC-076 · 077 · 081)
+기준 문서: 07-ideation/con-05-opening.md §2-2. 값: `config/rules.json` opening · `data/opening.json`.
+| 항목 | 내용 |
+|---|---|
+| 새 판 | `newOpeningGame(seed, R, F)`: 멤버 0명 · 프롤로그. 후보 8명을 시드로 뽑고(`makeSelectCand`) 나머지 씨앗은 길마다 보충 풀로 나눔(`routeShares`) |
+| 단계 | `stage`: prologue → select → play → done. 셀렉 전에는 `featureOpen`이 모두 닫힘 |
+| 프롤로그 | `finishPrologue(name, gender, answer)`: 이름 · 성별 · 대답 하나(자질 +`prologueAptBonus`) |
+| 셀렉 입력 | `askQuestion(id, qId)`: 질문권 3번을 8명이 나눠 씀. 막힘 사유 = 단계 · 없는 후보 · 없는 질문 · 질문권 · 이미 물음. `togglePick(id)`: 5명까지 고르기 · 빼기 |
+| 셀렉 출력 | `selectViews` → `SelectView`: 이름 · 도트 얼굴(`faceOf(seed)`, 12×12) · 첫인상 단어 · 받은 면접 답 · 골랐는지. **포텐 · 실력 · 기질 · 화법 값은 내보내지 않음** |
+| 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 눈치(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
+| 첫인상 · 답 | `impressionWords`: 50에서 먼 축부터 3~4개. `answerText`: 읽는 축의 띠(낮음 42 미만 · 높음 58 이상)로 문장 틀 + 화법 몸짓 한 줄 |
+| 확정 | `confirmTeam`: 5명이 연습생으로 들어옴. 나머지는 `st.otherCompany`에 「셀렉 탈락」으로 기록. 이때 `weekStart`(날 · 잔고) 저장. 막힘 = 단계 · 인원 |
+| 기능 해금 | `featureOpen(st, f)` · `unlockedToday`. 날 = `unlocks`: 큐 1 · 방식 2 · 다시 뽑기 3 · 사건 3 · 사회(관계 · 단톡) 4 · 보충 캐스팅 5. `skipTips`면 모두 열림 |
+| 보충 캐스팅 | `routeBlock` · `castRoute` · `signCandidate` · `passCandidate`: 빈자리가 있을 때만. 길마다 시간 · 기력 · 잔고 · 기술 조건. 방출 연습생은 상처 기억 하나를 갖고 옴. 오늘 못 정한 후보는 밤에 떠남 |
+| 7일째 보고 | `buildWeekReport`(`weekReport.day` 6, 한 번) · `openWeekReport` · `closeWeekReport` · `weekReportText`. 신임 변화는 월말 식 × `trustScale`, 최대 `trustMax`. 화면엔 글만 |
+| 밤 | `openingNight`: 안 정한 후보 떠남 → 첫 주 보고 → 평가. 월말 평가(27 · 55일)는 연습생 전체 본업 평균 ≥ 기준이면 통과(통과해도 안 해도 다음으로) |
+| 데뷔 평가 | 83일. `topCoreAverage(5)` ≥ 기준이면 통과 → `finishDebut`(데뷔일 · 첫 활동기 달력). 미달이거나 5명 미만이면 `extension.days` 28일 연장 + 신임 −`trustPenalty`. 끝에서 다시 고르지 않음 |
+| 옛 판 | 셀렉 전 저장에서 연습생이 5명보다 많으면 `finishDebut`가 본업 합 상위 5명만 남김 |
+- 평가 기준(45 · 52 · 58)은 시험값, 재조정 중. [확인 필요] 확정 값.
+- 멤버가 데뷔조에서 빠지는 장치(탈퇴 · 해지)는 아직 없음.
+
+## 12. 회사 운영 — `src/core/company.ts`
+값: `config/rules.json` company(가안, 체급 이름만 확정). 월말에 한 번 부른다.
+| 항목 | 내용 |
+|---|---|
+| 입력 | `GameState`, `Rules`, 월(`month`), 이룬 목표 id 집합(`goalsDone`) |
+| 순수 계산 | `monthlyIncome`(음원 · 행사 · 굿즈 = base + 인기 · 팬덤 × 단가, 굿즈는 팬덤 `minFandom` 이상, × 체급 배율 `tierIncome` × 여론 배율 `opinionFactor`) · `fixedPerMonth`(체급 고정비 × 구조조정 배율) · `tierUpCheck`(다음 체급 조건 + 못 채운 것 글) |
+| 월말 | `runCompanyMonth`: 데뷔 뒤 수입 − 활동비(`activityPerMonth`) − 대출 상환 → 월 손익 → 연속 플러스 · 잔고 마이너스 달 기록 → 승급 제안 · 구조조정 · 투자 제안. 줄 글을 돌려줌 |
+| 승급 | 조건 = 연속 플러스 달 · 여론 · 고정비 감당 달 · 목표(`tierUp`). `answerTier(accept)`: 미루면 대표 성향 점수(`tierDelay`)에 따라 신임 변화. 체급은 한 번 오르면 안 내려감 |
+| 구조조정 | 잔고 마이너스가 이어지면. `cutOptions` · `chooseCut`: 연습실 0.5 · 숙소 0.6 · 스태프 0.5배 |
+| 돈 구하기 | `financeOptions` · `takeFinance('loan'|'invest')` · `declineOffer`. 대출 300만 원 · 12달 · 이자 10%, 투자 1,000만 원(대표 성향을 돈 쪽으로, 숨김 값) |
+| 밤 | `noteBreakdown`: 체력 · 멘탈이 `breakdown` 미만이면 무너짐 기록(목표 「무너짐 없이 84일」) |
+| 숨김 | 대표 성향 이름은 글에 쓰지 않음 |
+
+## 13. 사건 — `src/core/incidents.ts` (게이트 · 묶음 간격)
+데이터: `data/incidents.json`(39종, 가안).
+- **시기 게이트** `t.period`: `pre`(데뷔 전) · `post`(데뷔 뒤) · 없으면 둘 다. `periodOf(st)` = 데뷔일(`company.debutDay`)이 정해졌고 그날이 지났으면 post. `periodOk`가 검사.
+- **대표 성향 게이트** `t.ceo`: 성향(실리 · 인정 · 명분)별 확률 배율을 `p`에 곱함. 없는 성향 1, 0이면 안 열림. `ceoScale`이 읽음. 대표 지시 묶음 9종이 쓴다.
+- **묶음 간격** `family` + `familyGap`(데이터 파일 맨 위, `_`로 시작하는 키는 설명): 같은 묶음이 마지막으로 열린 날부터 gap일 안에는 다시 안 열림(`familyResting`). 지금 「대표 지시」 9일. 후보를 고른 뒤에도 같은 묶음 후보를 뺌.
+- 하루 상한 등: rules `incidents.limits`(하루 4 · 가벼운 것 2 · 같은 사건 1 · 최근 7일 · 최근 벌점 1).
+- `forceIncident(st, id, members)`: 손패의 미룬 급한 일이 사건을 바로 엶.
+- 대표 지시 9종 중 데뷔 전에 열리는 것: `ceo_trainee_warn`(pre) + 시기 없는 3종(`ceo_order` · `ceo_private` · `ceo_rest_order`). 나머지 5종은 post.
+
+## 14. 아이돌 유형 — `src/core/idol.ts` (DEC-074)
+데이터: `data/idol-types.json`(경쟁력 유형 23종 · 성장 유형 16종 · 가안), rules `idol`(월 28일 · 유지 여유 5 · 확정 2달 · 교체 간격 5 · 창 28일).
+| 항목 | 내용 |
+|---|---|
+| 입력 | 실력 7축 · 활동 기록(업무 · 자기 연습 · 성공 · 대성공) |
+| 출력 | 멤버마다 프로필(유형 이름표 · 성장 배지) · 수첩 관찰 문장(`observationLine`) · `idolBadge(id)` |
+| 규칙 | 조건 `each`(축마다 이상) · `avg`(평균 이상)의 AND, `priority` 높은 것 먼저, 같은 가족(본업 · 현장력 · 스타성)에서 고름. `enabled: false`는 안 보임 |
+| 판정 시점 | `initIdol`(새 판 1회) · `evaluateMonth`(월말) |
+| 성장 | `noteGrowth` · `noteTraining` · `noteSelfTraining` · `noteActivity`가 기록. 부정 힌트(정체 · 미완 · 묻힘)는 배지 없이 수첩 글만 |
+| 숨김 | 포텐 · 센스 · 기질 · 화법은 읽지 않음. 문턱 숫자는 글에 안 나감 |
+| 효과 | 표시만. 성장 · 판정 보너스 없음 |
+
+## 15. 저장 — `src/core/save.ts`
+| 항목 | 내용 |
+|---|---|
+| `SAVE_VERSION` | **5**(`model.ts`). 3: 실력 7축 · 4: 월말 노트북 + 창업 시작 · 5: 데뷔조 셀렉 |
+| `serialize` · `deserialize` · `clone` | JSON 글 ↔ 판. 불러올 때 버전이 낮으면 `MIGRATIONS`를 차례로 거침. 번호가 없거나 더 새 버전이면 오류 |
+| 변환 3→4 | `opening` null · `otherCompany` [] · `calendar` null · `debutDay`(없으면 0 = 이미 데뷔한 팀) · 매니저 성별 null |
+| 변환 4→5 | 끝의 데뷔조 고르기(`debutPick`) 단계를 없앰: 그 단계였으면 `play`로 돌리고 평가를 다음 날 밤으로 다시 돌림(통과하면 본업 상위 5명으로 바로 데뷔). `select` · `weekStart` · `weekReport`는 빈 값 |
+| `exportSave(st)` | 판 → 글 한 덩어리. 봉투 `{game:"DEBUT", format, version, sum, state}`. `sum` = 판 JSON 해시 8자리 |
+| `importSave(text)` | 글 → `{ok:true, state, edited, from, notes}` 또는 `{ok:false, error}`. 봉투 없이 저장 JSON만 와도 받음(검사합 없음 → edited false). 오류: 빈 글 · 읽을 수 없음 · 다른 게임 · 형식 번호 없음/더 새 형식(`EXPORT_FORMAT` 1) · 내용 없음 · 더 새 버전 · 너무 옛 버전 · 변환 중 멈춤 · 빠진 부분 |
+| 빠진 부분 검사 | 날짜 · 시각(0~1439) · 난수 · 멤버 · 회사(잔고 · 신임) · 그룹(인기 · 팬덤 · 여론) · 매니저(기력) · 관계 · 처리한 사건. 한국어 이름으로 알림 |
+| 검사합 | 손으로 고친 흔적만 알림(`edited`). 막지 않음 |
+| 화면 층 | 글을 파일 · 클립보드로 옮기는 일은 화면이 함(엔진은 DOM 없음) |
+
+## 16. 시험 fixture · 값 상태
+- 시험용 값은 `fixtures/test-start.json`만(멤버 3명 · 관계 시작값 · 시험판 속도). 창업 판은 fixture의 멤버를 쓰지 않음(옛 시작은 개발자 도구 「빠른 시작」 · 테스트).
+- `npm run check` = 타입 검사 + Vitest + `tools/check-config.mjs`(status 없는 값 차단).
+
+## 17. 화면 검사 — `tools/layout-check.mjs` (DEC-082)
+| 항목 | 내용 |
+|---|---|
+| 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
+| 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
+| 화면 | 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 사건 창 · 월말 노트북 |
+| 출력 | 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
+| 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
+- 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
