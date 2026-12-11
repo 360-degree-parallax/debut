@@ -1,0 +1,11 @@
+rel_id,work,from,to,type,public_frame,actual,start,end,change_event,grade,ev
+R-demot-001,REF-0018,CHR-0006,CHR-0007,동료,모름,사소한 일로 자주 다투지만 서로 신뢰하는 친구(래빈 서술 기준),모름,모름,NA,C,R059-DEMOT-024
+R-demot-002,REF-0018,CHR-0002,CHR-0001,가족,테스타 리더와 멤버,류청우는 류건우(문대 몸에 들어온 정신)의 먼 친척이라고 위키에 적힘,모름,모름,NA,C,R059-DEMOT-011
+R-demot-003,REF-0018,CHR-0008,CHR-0001,거울,모름,둘 다 회귀한 사람. 청려는 빙의가 아니라 본인 [스포],모름,모름,NA,D,R059-DEMOT-050
+R-demot-004,REF-0018,CHR-0003,CHR-0004,기타,경연 중 '이세진 A·B'로 구분된 동명이인,같은 팀 멤버. 데뷔 뒤 배세진이 성을 바꿔 구분이 사라짐,경연 중,데뷔 뒤,E-demot-019,C,R059-DEMOT-010
+R-demot-005,REF-0018,CHR-0008,CHR-0009,동료,같은 그룹 뷔틱 멤버,모름,모름,모름,NA,C,R059-DEMOT-014
+R-demot-006,REF-0018,CHR-0008,CHR-0010,동료,같은 그룹 뷔틱 멤버,모름,모름,모름,NA,C,R059-DEMOT-014
+R-demot-007,REF-0018,CHR-0008,CHR-0011,동료,같은 그룹 뷔틱 멤버,모름,모름,모름,NA,C,R059-DEMOT-014
+R-demot-008,REF-0018,CHR-0012,CHR-0008,동료,뷔틱 전 멤버와 현 리더,모름,모름,탈퇴(시점 모름),NA,C,R059-DEMOT-014
+R-demot-009,REF-0018,CHR-0013,CHR-0008,동료,뷔틱 전 멤버와 현 리더,모름,모름,탈퇴(시점 모름),NA,C,R059-DEMOT-014
+R-demot-010,REF-0018,CHR-0004,CHR-0014,기타,2화 1차 심사 구간에 같이 나옴,관계 모름,2화,모름,NA,C,R059-DEMOT-043

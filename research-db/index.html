@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEBUT 시장조사 DB</title>
+<meta name="claude:search" content="A searchable market-research database for a K-pop story game: numbers and qualitative observations with evidence grades A to U, market, and source links. Market tabs, filters and a list on the left; a detail panel on the right shows the full record, its research and related findings. Clean Korean product UI with Pretendard type, like a planning case database.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE work: the same planning-DB tool as planning/db.html and the creator rough tool
+   IDEA a case database: tabs, filters, list on the left, detail panel on the right
+   PICTURE the list itself; each row leads with its grade chip and value
+   COLOUR shared tokens from planning/site/app.css: white, soft surface, one blue accent; grade chips green→red
+   TYPE Pretendard Variable, 15px body, 28px title
+   LAYOUT topnav → title → market tabs → filters → list + sticky side panel; under 900px the panel becomes a full sheet */
+:root{--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;color-scheme:light dark;--bg:light-dark(#ffffff,#16181c);--surface:light-dark(#f6f8fa,#1e2126);--t1:light-dark(rgba(22,29,39,.88),rgba(255,255,255,.88));--t2:light-dark(rgba(19,30,44,.72),rgba(255,255,255,.68));--t3:light-dark(rgba(19,30,44,.62),rgba(255,255,255,.52));--line:light-dark(rgba(2,34,76,.09),rgba(255,255,255,.10));--line2:light-dark(rgba(2,34,76,.16),rgba(255,255,255,.18));--hover:light-dark(rgba(5,39,84,.05),rgba(255,255,255,.06));--dark:light-dark(#e8f0ff,#1f2e4d);--ondark:light-dark(#1f5fd6,#a9c8ff);--accent:light-dark(#2d71f7,#5b93ff);--ok:light-dark(#0f8a5f,#4fd1a1);--ok-soft:light-dark(#e6f6ef,#173229);--no:light-dark(#c4323f,#ff8a94);--no-soft:light-dark(#fdecee,#3a1d21);--warn:light-dark(#8a5a00,#ffcf70);--warn-soft:light-dark(#fff5e0,#3a2f17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--t1);font:500 15px/1.65 var(--font);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topnav{position:sticky;top:0;z-index:19;display:flex;align-items:center;gap:4px;padding:0 24px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
+.topnav .wm{font-size:16px;font-weight:800;margin-right:14px;white-space:nowrap}
+.topnav a{display:flex;align-items:center;height:48px;padding:0 14px;font-size:15px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
+.topnav a:hover{color:var(--t2)}
+.topnav a[aria-current=page]{color:var(--t1);border-color:var(--accent)}
+.topnav a small{font-weight:500;margin-left:5px;color:var(--t3)}
+.wrap{max-width:1600px;margin:0 auto;padding:28px 40px 80px}
+h1{margin:0;font-size:28px;line-height:1.4;font-weight:700;letter-spacing:-.02em}
+.desc{margin:6px 0 0;font-size:15px;color:var(--t2)}
+.desc b{color:var(--t1)}
+.dbtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.dbtabs button{height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;font-size:14px;font-weight:600;color:var(--t2)}
+.dbtabs button[aria-pressed=true]{background:var(--dark);border-color:transparent;color:var(--ondark)}
+.dbtabs button small{font-weight:500;opacity:.7;margin-left:4px}
+.dbfilter{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.dbfilter select,.dbfilter input{height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px}
+.dbfilter input{flex:1 1 240px;max-width:360px}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-size:13px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.dbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,44%);gap:20px;margin-top:12px;align-items:start}
+.status{font-size:13px;color:var(--t2);margin:0 0 8px}
+.dblist{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--hover)}
+.row[aria-selected=true]{background:var(--dark)}
+.row .g{grid-row:1/3}
+.row .rt{font-size:15px;font-weight:700;line-height:1.45}
+.row .rt .u{font-weight:500;color:var(--t2);font-size:13px;margin-left:3px}
+.row .rm{font-size:12px;color:var(--t2)}
+.row .rb{display:flex;gap:4px;align-items:start;flex-wrap:wrap;justify-content:flex-end;grid-row:1/3;grid-column:3;max-width:min(260px,40vw)}
+@media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr)}.row .rb{grid-row:auto;grid-column:2;justify-content:flex-start;max-width:none}.row .rm{grid-column:2}}
+.evl{font-size:12px;color:var(--t3);padding:2px 0;margin-top:2px;text-decoration:underline;text-underline-offset:2px}
+.evl:hover{color:var(--t2)}
+.dsec.low h3{font-size:12px;color:var(--t3);font-weight:600}
+.dsec.low h3 i{font-weight:500}
+[hidden]{display:none!important}
+.kv dd .g{width:18px;height:18px;font-size:10px;border-radius:5px;vertical-align:1px;margin-left:2px}
+.g.gN{background:var(--surface);color:var(--t3)}
+.more{display:block;width:100%;padding:12px;font-size:14px;font-weight:600;color:var(--t2);border-top:1px solid var(--line)}
+.more:hover{background:var(--hover)}
+.g{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;font-size:13px;font-weight:800}
+.gA{background:var(--ok-soft);color:var(--ok)}.gB{background:var(--dark);color:var(--ondark)}.gC{background:var(--surface);color:var(--t2)}.gD{background:var(--warn-soft);color:var(--warn)}.gU,.gX{background:var(--no-soft);color:var(--no)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--surface);color:var(--t2);white-space:nowrap}
+.tag.on{background:var(--dark);color:var(--ondark)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.no{background:var(--no-soft);color:var(--no)}
+.dbside{position:sticky;top:64px;border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 84px);overflow:auto}
+.dbside .empty{padding:24px 16px;color:var(--t2);font-size:14px}
+.dhead{display:flex;gap:12px;align-items:start;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.dhead .rm{font-size:12px;color:var(--t2)}
+.dhead h2{margin:4px 0 0;font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
+.dhead .close{display:none;margin-left:auto;width:40px;height:40px;border-radius:8px;place-items:center;font-size:22px}
+.dsec{padding:14px 18px;border-bottom:1px solid var(--line)}
+.dsec:last-child{border-bottom:0}
+.dsec h3{margin:0 0 8px;font-size:14px;font-weight:700}
+.dsec h3 i{font-style:normal;font-size:12px;font-weight:600;color:var(--t3);margin-left:6px}
+.big{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.big small{font-size:15px;font-weight:600;color:var(--t2);margin-left:4px}
+.qual{font-size:17px;font-weight:700;line-height:1.55}
+dl.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+dl.kv dt{color:var(--t3);font-weight:600}
+dl.kv dd{margin:0}
+.lim{margin:0;padding:10px 12px;border-radius:8px;background:var(--warn-soft);font-size:14px}
+.mini{display:grid;gap:2px}
+.mini button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;text-align:left;padding:7px 8px;border-radius:8px;font-size:13px}
+.mini button:hover{background:var(--hover)}
+.mini .g{width:22px;height:22px;font-size:11px;border-radius:5px}
+.fnd{margin:0 0 8px;padding:10px 12px;border-radius:8px;background:var(--surface);font-size:14px}
+.fnd b{font-size:12px;color:var(--t3);margin-right:6px}
+.cov{display:grid;gap:6px;margin:4px 0 2px}
+.crow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:13px}
+.cbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface)}
+.cbar i{display:block;height:100%}
+.crow em{font-style:normal;text-align:right;color:var(--t2);font-variant-numeric:tabular-nums}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t th{font-size:12px;font-weight:700;color:var(--t2);background:var(--surface)}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr{cursor:pointer}
+table.t tr:hover td{background:var(--hover)}
+table.t tr[aria-selected=true] td{background:var(--dark)}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.foot{margin-top:28px;font-size:13px;color:var(--t3)}
+.foot code{font-size:12px;background:var(--surface);border-radius:5px;padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:50;transform:translate(-50%,8px);padding:12px 16px;border-radius:8px;background:#333840;color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.dbgrid{grid-template-columns:minmax(0,1fr) 400px}}
+@media(max-width:900px){.wrap{padding:20px 16px 64px}.topnav{padding:0 12px}.dbgrid{grid-template-columns:1fr}.dbside{position:fixed;inset:0;z-index:40;border:0;border-radius:0;max-height:none;background:var(--bg)}.dbside.idle{display:none}.dhead .close{display:grid}}
+@media(max-width:640px){h1{font-size:24px}.row{grid-template-columns:28px minmax(0,1fr)}.row .rb{grid-row:auto;grid-column:2;justify-content:flex-start}.dbfilter select{flex:1 1 40%}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="메뉴" id="nav">
+ <span class="wm">DEBUT</span>
+ <a href="#" aria-current="page">시장조사 DB</a>
+</nav>
+<div class="wrap">
+ <h1>시장조사 DB</h1>
+ <p class="desc" id="desc">데이터를 불러오는 중…</p>
+ <div class="dbtabs" id="tabs"></div>
+ <div class="dbfilter" id="filter">
+  <input type="search" id="q" placeholder="낱말로 찾기 (예: BL 일본 · 프롤로그 · 가격)" aria-label="찾기">
+  <select id="fm" aria-label="시장"><option value="">시장 전체</option></select>
+  <select id="fg" aria-label="근거 등급"><option value="">등급 전체</option><option value="AB">A·B만</option><option>A</option><option>B</option><option>C</option><option>D</option><option>U</option></select>
+  <select id="fk" aria-label="종류"><option value="">수치·정성</option><option>수치</option><option>정성</option></select>
+  <select id="fr" aria-label="조사"><option value="">조사 전체</option></select>
+  <select id="rt" aria-label="레퍼런스 종류" class="rx"><option value="">레퍼런스 종류 전체</option></select>
+  <select id="rf" aria-label="출발 포맷" class="rx"><option value="">출발 포맷 전체</option></select>
+  <select id="rp" aria-label="주인공" class="rx"><option value="">주인공 전체</option></select>
+  <select id="rl" aria-label="관계 문법" class="rx"><option value="">관계 문법 전체</option></select>
+  <select id="rb" aria-label="과금" class="rx"><option value="">과금 전체</option></select>
+  <select id="rc" aria-label="채움" class="rx"><option value="">주요·기본 모두</option><option value="filled">칸 채운 것만</option><option value="main">주요만</option></select>
+  <button class="btn" id="reset">초기화</button>
+ </div>
+ <div class="dbgrid">
+  <div><p class="status" id="cnt"></p><div id="list"></div></div>
+  <aside class="dbside idle" id="side" aria-live="polite"><p class="empty">행을 누르면 자세히 보여요</p></aside>
+ </div>
+ <p class="foot">원본은 저장소의 <code>01-market-research/data/*.csv</code> · 조사 원장 · FND 표. <code>python3 research-db/build.py</code>로 다시 만듭니다. 등급은 조사 문서의 판정이고, 원문 대조 전인 조사는 상태에 적혀 있습니다.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=['A','B','C','D','U'];
+const GL={A:'원문·공식',B:'보도·2차',C:'추정·계산·리뷰',D:'약함',U:'모름'};
+const GC={A:'var(--ok)',B:'var(--accent)',C:'var(--t3)',D:'var(--warn)',U:'var(--no)'};
+const MK=['KR','JP','US','TW','CN','글로벌','기타','NA'];
+const ML={KR:'한국',JP:'일본',US:'미국',TW:'대만',CN:'중국','글로벌':'글로벌','기타':'기타',NA:'시장 무관'};
+const ORD={A:0,B:1,C:2,D:3,U:4};
+let db=null,shown=60,sel=null,view=[];
+const st={ty:'',m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:'filled'};
+const gchip=g=>`<span class="g g${G.includes(g)?g:'X'}" title="근거 등급 ${esc(g||'?')}">${esc(g||'?')}</span>`;
+const words=()=>st.q.toLowerCase().split(/\s+/).filter(Boolean);
+const link=u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,80))}</a>`:esc(u||'출처 URL 없음');
+const num=v=>/^-?\d{4,}(\.\d+)?$/.test(v)?Number(v).toLocaleString('ko-KR'):v;
+const res=id=>db.research.find(d=>d.res===id)||{res:id,topic:'',status:'',summary:'',doc:''};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function save(){try{localStorage.setItem('debut-rdb3',JSON.stringify(st))}catch(e){}}
+function gOK(g){return !st.g||(st.g==='AB'?g==='A'||g==='B':g===st.g)}
+
+const TY=['레퍼런스','인물','조사','발견','빈칸','관측값'];
+const TC={'레퍼런스':'on','인물':'on','조사':'','발견':'','빈칸':'warn','관측값':''};
+let ROWS=[];
+function mkRows(){
+ const R=[];
+ for(const d of db.refs){const res=[...new Set(db.records.filter(r=>r.ref===d.ref).map(r=>r.res))];d._res=res;
+  R.push({ty:'레퍼런스',key:d.ref,attr:'ref',o:d,title:d.name,markets:d.markets,res,grade:'',
+   meta:`${d.ref} · ${d.type} · ${d.markets.join('·')||'—'} · 근거 ${d.n}줄${known(d.summary)?' · '+vv(d.summary).slice(0,90):''}`,
+   tags:[['start_format',''],['protagonist_custom',''],['relation','on'],['bm','']].map(([k,c])=>known(d[k])?[vv(d[k]),c]:null).filter(Boolean).concat(d.filled?[]:[['기본만','']]),
+   sortk:(d.filled?0:1)*1e6-d.n});
+  const g=d.gaps&&d.gaps.v;for(const [i,x] of (Array.isArray(g)?g:g?[g]:[]).entries()){if(!x||/^(모름|없음|해당 없음)$/.test(x))continue;
+   R.push({ty:'빈칸',key:d.ref+'#'+i,attr:'gap',o:{text:x,ref:d.ref,name:d.name,res},title:x,markets:d.markets,res,grade:'U',meta:`${d.ref} ${d.name}의 빈칸`,tags:[],sortk:0})}}
+ for(const c of (db.chars||[])){const fr=vv(c.final_result);
+  R.push({ty:'인물',key:c.chr,attr:'chr',o:c,title:c.name,markets:[],res:['RES-059'],grade:'',
+   meta:`${c.chr} · ${c.work_name||c.work} · ${c.reality}${known(c.cast_tier)?' · '+vv(c.cast_tier):''}${known(c.broadcast_image)?' · '+vv(c.broadcast_image).slice(0,70):''}`,
+   tags:[[c.work_name||c.work,''],...(known(c.archetype)?[[vv(c.archetype),'on']]:[]),...(fr&&!/^(모름|해당 없음)$/.test(fr)?[[fr,'']]:[])],sortk:0})}
+ for(const d of db.research){R.push({ty:'조사',key:d.res,attr:'res',o:d,title:`${d.res} ${d.topic}`,markets:[...new Set(db.records.filter(r=>r.res===d.res).map(r=>r.market))],res:[d.res],grade:d.best_grade||'',meta:`${(d.status||'—').slice(0,70)} · 관측값 ${d.records} · FND ${d.findings}`,tags:d.records?[]:[['관측값 없음','warn']],sortk:0});
+  if(!d.records&&d.doc)R.push({ty:'빈칸',key:'res#'+d.res,attr:'res',o:d,title:`${d.res} ${d.topic} — 관측값을 아직 행으로 안 옮김`,markets:[],res:[d.res],grade:'U',meta:d.doc,tags:[],sortk:1})}
+ for(const f of db.findings)R.push({ty:'발견',key:f.fnd,attr:'fnd',o:f,title:f.text,markets:[],res:[f.res],grade:f.grade,meta:`${f.fnd} · ${f.res} · ${f.skeleton||''}`,tags:[[f.verified,f.verified==='확인'?'on':f.verified==='수정 반영'?'':'warn']],sortk:0});
+ for(const r of db.records){const short=r.kind==='수치'?num(r.value)+(r.unit?' '+r.unit:''):(r.value.length>110?r.value.slice(0,110)+'…':r.value);
+  R.push({ty:'관측값',key:r.id,attr:'id',o:r,title:short,markets:[r.market],res:[r.res],grade:r.grade,kind:r.kind,meta:`${r.entity}${r.metric?' · '+r.metric:''}`,tags:[[r.res,''],[ML[r.market]||r.market,'']].concat(r.kind==='정성'?[['정성','on']]:[]).concat(/미확인/.test(r.limits)?[['대조 미확인','warn']]:[]),sortk:ORD[r.grade]??5})}
+ for(const x of R)x._t=(x.ty+' '+x.title+' '+x.meta+' '+x.res.join(' ')+' '+((x.attr==='ref'||x.attr==='chr')?JSON.stringify(x.o):x.attr==='id'?x.o._t:'')).toLowerCase();
+ ROWS=R;
+}
+function tabs(){
+ const c={};for(const x of ROWS)c[x.ty]=(c[x.ty]||0)+1;
+ $('#tabs').innerHTML=`<button data-ty="" aria-pressed="${!st.ty}">전체<small>${ROWS.length.toLocaleString()}</small></button>`+TY.filter(t=>c[t]).map(t=>`<button data-ty="${esc(t)}" aria-pressed="${st.ty===t}">${esc(t)}<small>${c[t].toLocaleString()}</small></button>`).join('');
+}
+function refOK(d){return (!st.t||d.type===st.t)&&(!st.f||has(d,'start_format',st.f))&&(!st.p||has(d,'protagonist_custom',st.p))&&(!st.l||has(d,'relation',st.l))&&(!st.b||has(d,'bm',st.b))&&(st.c!=='filled'||d.filled)&&(st.c!=='main'||d.main==='Y')}
+const refF=()=>st.t||st.f||st.p||st.l||st.b;
+function list(){
+ const ws=words();
+ view=ROWS.filter(x=>(!st.ty||x.ty===st.ty)&&(!st.m||x.markets.includes(st.m))&&(!st.g||gOK(x.grade))&&(!st.k||x.kind===st.k)&&(!st.r||x.res.includes(st.r))
+  &&(x.ty==='레퍼런스'?refOK(x.o):!refF())&&ws.every(w=>x._t.includes(w)));
+ view.sort((a,b)=>(TY.indexOf(a.ty)-TY.indexOf(b.ty))||(a.sortk-b.sortk));
+ const c={};for(const x of view)c[x.ty]=(c[x.ty]||0)+1;
+ $('#cnt').textContent=`${view.length.toLocaleString()}행`+(st.ty?'':' · '+TY.filter(t=>c[t]).map(t=>`${t} ${c[t].toLocaleString()}`).join(' · '));
+ $('#list').innerHTML=view.length?`<div class="dblist">${view.slice(0,shown).map(x=>`<button class="row" data-${x.attr}="${esc(x.key)}" aria-selected="${sel===x.key}">${x.grade?gchip(x.grade):'<span class="g gN" title="등급 없음(레퍼런스)">·</span>'}<span class="rt">${esc(x.title)}</span><span class="rb"><span class="tag ${TC[x.ty]}">${esc(x.ty)}</span>${x.tags.slice(0,4).map(([v,c])=>`<span class="tag ${c} hide-s">${esc(v)}</span>`).join('')}</span><span class="rm">${esc(x.meta)}</span></button>`).join('')}${view.length>shown?`<button class="more" id="more">더 보기 (${(view.length-shown).toLocaleString()}행 남음)</button>`:''}</div>`:'<p class="empty">조건에 맞는 행이 없어요. 초기화해 보세요</p>';
+}
+function showGap(key){
+ const x=ROWS.find(y=>y.attr==='gap'&&y.key===key);if(!x)return;sel=key;const g=x.o;
+ side(head(`빈칸 · ${esc(g.ref)}`,esc(g.text))+`<div class="dsec"><dl class="kv"><dt>레퍼런스</dt><dd><button class="btn" data-ref="${esc(g.ref)}">${esc(g.name)}</button></dd><dt>관련 조사</dt><dd>${esc(g.res.join(', ')||'—')}</dd></dl><p class="desc">아직 근거가 없는 칸이에요. 다음 조사 대상입니다.</p></div>`);mark();
+}
+function side(html){const s=$('#side');s.classList.toggle('idle',!html);s.innerHTML=html||'<p class="empty">행을 누르면 자세히 보여요</p>';s.scrollTop=0}
+const head=(meta,title)=>`<div class="dhead"><div><div class="rm">${meta}</div><h2>${title}</h2></div><button class="close" id="close" aria-label="닫기">×</button></div>`;
+function showRec(id){
+ const r=db.records.find(x=>x.id===id);if(!r)return;sel=id;
+ const d=res(r.res);
+ const sib=db.records.filter(x=>x.res===r.res&&x.id!==r.id&&x.entity===r.entity).slice(0,8);
+ const fs=db.findings.filter(f=>f.res===r.res).slice(0,4);
+ const extra=Object.entries(r.extra||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+ side(head(`${esc(r.res)} · ${esc(ML[r.market]||r.market)} · ${esc(r.kind)}`,esc(r.entity)+(r.metric?' — '+esc(r.metric):''))+
+ `<div class="dsec">${r.kind==='수치'?`<div class="big">${esc(num(r.value))}<small>${esc(r.unit)}</small></div>`:`<div class="qual">${esc(r.value)}</div>`}${r.denom?`<p class="desc">분모: ${esc(r.denom)}</p>`:''}</div>
+ <div class="dsec"><h3>근거 ${gchip(r.grade)} <i>${esc(GL[r.grade]||'')}</i></h3><dl class="kv"><dt>숫자 종류</dt><dd>${esc(r.vtype||'—')}</dd><dt>관측 방식</dt><dd>${esc(r.otype||'—')}</dd><dt>발행</dt><dd>${esc(r.pub||'—')}</dd><dt>관측</dt><dd>${esc(r.obs||'—')}</dd><dt>분류</dt><dd>${esc(r.category||'—')}</dd><dt>플랫폼</dt><dd>${esc(r.platform||'—')}</dd><dt>출처</dt><dd>${link(r.url)}</dd>${extra}</dl>
+ <p style="margin:12px 0 0"><button class="btn" id="cite" data-id="${esc(r.id)}">인용 복사</button></p></div>
+ ${r.limits?`<div class="dsec"><h3>한계</h3><p class="lim">${esc(r.limits)}</p></div>`:''}
+ <div class="dsec"><h3>조사 ${esc(r.res)} <i>${esc(d.status||'')}</i></h3><p style="margin:0 0 4px"><b>${esc(d.topic)}</b></p>${d.summary?`<p class="desc" style="margin:0">${esc(d.summary)}</p>`:''}${d.doc?`<p class="desc" style="margin:6px 0 0">문서: <code>${esc(d.doc)}</code></p>`:''}<p style="margin:10px 0 0"><button class="btn" data-filter-res="${esc(r.res)}">이 조사만 보기</button></p></div>
+ ${sib.length?`<div class="dsec"><h3>같은 대상의 다른 줄 <i>${esc(r.entity)}</i></h3><div class="mini">${sib.map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(x.value.slice(0,80))}</b> ${esc(x.unit)}</span></button>`).join('')}</div></div>`:''}
+ ${fs.length?`<div class="dsec"><h3>이 조사에서 나온 발견</h3>${fs.map(f=>`<p class="fnd"><b>${esc(f.fnd)}</b>${esc(f.text)}</p>`).join('')}</div>`:''}`);
+ mark();
+}
+function showRes(id){
+ const d=res(id);sel=id;
+ const rs=db.records.filter(r=>r.res===id);
+ const by={};for(const r of rs)by[r.market]=(by[r.market]||{n:0,A:0,B:0,C:0,D:0,U:0}),by[r.market].n++,G.includes(r.grade)&&by[r.market][r.grade]++;
+ const fs=db.findings.filter(f=>f.res===id);
+ side(head(`${esc(id)} · 중요도 ${esc(d.importance||'—')}`,esc(d.topic))+
+ `<div class="dsec"><dl class="kv"><dt>상태</dt><dd>${esc(d.status||'—')}</dd><dt>요약</dt><dd>${esc(d.summary||'—')}</dd><dt>문서</dt><dd><code>${esc(d.doc||'—')}</code></dd><dt>관측값</dt><dd>${rs.length}줄 (수치 ${rs.filter(r=>r.kind==='수치').length} · 정성 ${rs.filter(r=>r.kind==='정성').length})</dd></dl>
+ ${rs.length?`<p style="margin:12px 0 0"><button class="btn" data-filter-res="${esc(id)}">관측값 보기</button></p>`:''}</div>
+ ${rs.length?`<div class="dsec"><h3>시장별 근거 등급</h3><div class="cov">${MK.filter(m=>by[m]).map(m=>{const x=by[m];return `<div class="crow"><span>${esc(ML[m])}</span><div class="cbar">${G.map(g=>x[g]?`<i style="width:${x[g]/x.n*100}%;background:${GC[g]}" title="${g} ${x[g]}"></i>`:'').join('')}</div><em>${x.n}</em></div>`}).join('')}</div><p class="desc" style="font-size:12px">${G.map(g=>`<span style="color:${GC[g]}">■</span> ${g} ${GL[g]}`).join(' · ')}</p></div>`:''}
+ ${fs.length?`<div class="dsec"><h3>발견 카드 <i>${fs.length}장</i></h3>${fs.slice(0,12).map(f=>`<p class="fnd"><b>${esc(f.fnd)}</b>${esc(f.text)}</p>`).join('')}</div>`:''}`);
+ mark();
+}
+function showFnd(id){
+ const f=db.findings.find(x=>x.fnd===id);if(!f)return;sel=id;const d=res(f.res);
+ side(head(`${esc(f.fnd)} · ${esc(f.res)}`,esc(f.text))+
+ `<div class="dsec"><dl class="kv"><dt>등급</dt><dd>${gchip(f.grade)}</dd><dt>원문 대조</dt><dd>${esc(f.verified)}</dd><dt>방향</dt><dd>${esc(f.direction||'—')}</dd><dt>뼈대</dt><dd>${esc(f.skeleton||'—')}</dd><dt>퍼널</dt><dd>${esc(f.funnel||'—')}</dd><dt>동기</dt><dd>${esc(f.motive||'—')}</dd><dt>위험</dt><dd>${esc(f.risk||'—')}</dd><dt>출처</dt><dd>${link(f.url)}</dd></dl></div>
+ <div class="dsec"><h3>조사 ${esc(f.res)}</h3><p style="margin:0"><b>${esc(d.topic)}</b></p><p style="margin:10px 0 0"><button class="btn" data-filter-res="${esc(f.res)}">이 조사의 관측값</button></p></div>`);
+ mark();
+}
+
+const SECS=[['A. 기본',[['genre','장르'],['markets_cell','시장'],['platforms','플랫폼'],['released','출시·방영'],['status','상태'],['summary','한 줄 요약'],['why','왜 봤나']]],
+['B. 이야기·포맷',[['start_format','출발 포맷'],['protagonist_who','주인공'],['protagonist_custom','고정/커스텀'],['protagonist_gender','주인공 성별'],['pov','시점'],['goal','첫 목표'],['time_limit','시한'],['failure','실패 처리'],['cast_size','주요 인물 수'],['cast_shape','인물 모양'],['cast_ages','나이'],['relation','관계 문법'],['intensity','수위'],['loop','핵심 루프'],['structure','이야기 구조'],['late_game','후반·데뷔 뒤'],['hook','첫 장면 훅']]],
+['C. 사업',[['bm','과금 모델'],['price','가격'],['free_scope','무료 범위'],['ai_use','AI 사용'],['channels','채널']]],
+['D. 성과·반응',[['scale','규모'],['likes','좋아하는 점'],['complaints','불만']]],
+['E. 판단',[['take','가져올 것'],['avoid','피할 것'],['links','연결'],['gaps','빈칸']]]];
+const vv=c=>!c?'':Array.isArray(c.v)?c.v.join(' · '):String(c.v??'');
+const known=c=>{const v=vv(c);return v&&!/^(모름|해당 없음)$/.test(v)};
+function opts(id,key,label){
+ const set=new Map();for(const d of db.refs){const c=d[key];if(!c)continue;for(const v of (Array.isArray(c.v)?c.v:[c.v]))if(v&&!/^(모름|해당 없음)$/.test(v))set.set(v,(set.get(v)||0)+1)}
+ $(id).innerHTML=`<option value="">${label}</option>`+[...set].sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<option value="${esc(v)}">${esc(v)} (${n})</option>`).join('');
+}
+const has=(d,k,v)=>{const c=d[k];if(!c)return false;return (Array.isArray(c.v)?c.v:[c.v]).includes(v)};
+function cellHtml(d,k,c){
+ if(!c)return '<span class="desc">—</span>';
+ if(k==='scale'&&Array.isArray(c)){return c.map(x=>`<div>${gchip(x.g)} <b>${esc(num(String(x.value)))}</b> ${esc(x.unit||'')} <span class="desc">${esc(x.metric||'')}${x.date?' · '+esc(x.date):''}</span></div>`).join('')||'—'}
+ if(Array.isArray(c))return c.map(x=>esc(typeof x==='object'?JSON.stringify(x):x)).join('<br>');
+ const v=Array.isArray(c.v)?c.v.map(esc).join('<br>'):esc(c.v??'');
+ const ev=(c.ev||[]).filter(Boolean);const id=d.ref+'-'+k;
+ const recs=ev.map(e=>db.records.find(r=>r.id===e)).filter(Boolean);
+ return `<div class="${/^(모름|해당 없음)$/.test(vv(c))?'desc':''}">${v} ${c.g?gchip(c.g):''}</div>${c.note?`<div class="desc" style="font-size:12px">⚠ ${esc(c.note)}</div>`:''}${recs.length?`<button class="evl" data-ev="${esc(id)}" data-lab="근거 ${recs.length}줄">근거 ${recs.length}줄</button><div class="mini" id="ev-${esc(id)}" hidden>${recs.map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div>`:''}`;
+}
+function showRef(id){
+ const d=db.refs.find(x=>x.ref===id);if(!d)return;sel=id;
+ const body=d.filled?SECS.map(([h,fs])=>`<div class="dsec"><h3>${h}</h3><dl class="kv">${fs.map(([k,l])=>`<dt>${l}</dt><dd>${cellHtml(d,k,d[k])}</dd>`).join('')}</dl></div>`).join(''):`<div class="dsec"><p class="desc" style="margin:0">아직 기본 칸만 있어요. 칸 채우기는 요청할 때 합니다.</p></div>`;
+ const recs=db.records.filter(r=>r.ref===id);
+ side(head(`${esc(d.ref)} · ${esc(d.type)} · ${esc(d.markets.join('·'))}`,esc(d.name))+
+ body+
+ (recs.length?`<div class="dsec low"><h3>근거 <i>관측값 ${recs.length}줄 · 조사 ${esc([...new Set(recs.map(r=>r.res))].join(', '))}</i></h3><button class="evl" data-ev="${esc(d.ref)}-all" data-lab="관측값 ${recs.length}줄 펼치기">관측값 ${recs.length}줄 펼치기</button><div class="mini" id="ev-${esc(d.ref)}-all" hidden>${recs.slice(0,80).map(x=>`<button data-id="${esc(x.id)}">${gchip(x.grade)}<span>${esc(x.metric)}: <b>${esc(String(x.value).slice(0,90))}</b> ${esc(x.unit)}</span></button>`).join('')}</div></div>`:''));
+ mark();
+}
+
+const CSECS=[['식별·비중',[['group','소속'],['cast_tier','서사 비중'],['exposure','노출 근거']]],
+['실력·결과',[['skills','능력'],['position','포지션'],['start_rank','시작 순위'],['final_result','결과']]],
+['이미지 층',[['broadcast_image','방송·공개 이미지'],['private_self','실제 성격'],['fandom_image','팬덤 이미지'],['agency_expectation','소속사 기대'],['layer_gap','층 어긋남']]],
+['내면',[['desire','욕망'],['fear','공포'],['value','가치관'],['contradiction','모순']]],
+['언행',[['speech','말투'],['habit','습관'],['camera_gap','카메라 앞뒤']]],
+['서사',[['archetype','원형'],['narrative_function','이야기 속 기능'],['arc_type','변화 곡선'],['conflict_trigger','갈등 계기'],['signature_event','대표 사건'],['after','이후']]]];
+function showChr(id){
+ const c=(db.chars||[]).find(x=>x.chr===id);if(!c)return;sel=id;
+ const nm=i=>{const x=db.chars.find(y=>y.chr===i);return x?x.name:i};
+ const cell=(k,v)=>{if(k==='skills'&&v&&v.v&&typeof v.v==='object'&&!Array.isArray(v.v)){const e=Object.entries(v.v).filter(([a,b])=>!/^(모름|해당 없음)$/.test(b));return (e.length?e.map(([a,b])=>`${esc(a)} ${esc(b)}`).join(' · '):'<span class="desc">모름</span>')+(v.g?' '+gchip(v.g):'')+(v.note?`<div class="desc" style="font-size:12px">⚠ ${esc(v.note)}</div>`:'')}return cellHtml({ref:c.chr},k,v)};
+ const body=CSECS.map(([h,fs])=>`<div class="dsec"><h3>${h}</h3><dl class="kv">${fs.map(([k,l])=>`<dt>${l}</dt><dd>${cell(k,c[k])}</dd>`).join('')}</dl></div>`).join('');
+ const rl=(db.rels||[]).filter(r=>r.from===id||r.to===id);
+ const ev=(db.events||[]).filter(r=>r.chr===id);
+ side(head(`${esc(c.chr)} · ${esc(c.work_name||c.work)} · ${esc(c.reality)}`,esc(c.name))+body+
+ (rl.length?`<div class="dsec"><h3>관계 <i>${rl.length}</i></h3><div class="mini">${rl.map(r=>{const o=r.from===id?r.to:r.from;return `<button data-chr="${esc(o)}">${gchip(r.grade||'U')}<span><b>${esc(r.type)}</b> · ${esc(nm(o))}${r.public_frame?' — '+esc(r.public_frame.slice(0,70)):''}${r.change_event?' · 변화: '+esc(r.change_event.slice(0,40)):''}</span></button>`}).join('')}</div></div>`:'')+
+ (ev.length?`<div class="dsec"><h3>사건 <i>${ev.length}</i></h3><div class="mini">${ev.slice(0,40).map(r=>`<button data-id="${esc((r.ev||'').split(';')[0])}">${gchip(r.grade||'U')}<span>${esc(r.when)} · <b>${esc(r.type)}</b>${r.rank_before||r.rank_after?` ${esc(r.rank_before||'?')}→${esc(r.rank_after||'?')}`:''}${r.image_change?' · '+esc(r.image_change.slice(0,50)):''}</span></button>`).join('')}</div></div>`:'')+
+ `<div class="dsec low"><p class="desc" style="margin:0">본 범위: ${esc(c.sources||'—')}${(c.unknown||[]).length?'<br>못 채운 칸: '+esc(c.unknown.join(', ')):''}</p></div>`);
+ mark();
+}
+function mark(){for(const e of document.querySelectorAll('[aria-selected]'))e.setAttribute('aria-selected',String((e.dataset.ref||e.dataset.chr||e.dataset.id||e.dataset.res||e.dataset.fnd||e.dataset.gap)===sel))}
+function render(){
+ if(!db)return;
+ const ty=st.ty;
+ $('#fk').style.display=!ty||ty==='관측값'?'':'none';
+ for(const e of document.querySelectorAll('.rx'))e.style.display=!ty||ty==='레퍼런스'?'':'none';
+ tabs();list();
+}
+function apply(){shown=60;save();render()}
+async function load(){
+ const r=await fetch('research-db.json');if(!r.ok)throw new Error('research-db.json을 찾지 못했어요');
+ const rd=r.body.getReader(),parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#desc').textContent=`데이터 받는 중… ${(got/1048576).toFixed(1)} MB`}
+ return JSON.parse(await new Blob(parts).text());
+}
+$('#q').addEventListener('input',e=>{st.q=e.target.value;apply()});
+for(const [id,k] of [['#fm','m'],['#fg','g'],['#fk','k'],['#fr','r'],['#rt','t']])$(id).addEventListener('change',e=>{st[k]=e.target.value;apply()});
+for(const [id,k] of [['#rf','f'],['#rp','p'],['#rl','l'],['#rb','b'],['#rc','c']])$(id).addEventListener('change',e=>{st[k]=e.target.value;apply()});
+$('#reset').addEventListener('click',()=>{Object.assign(st,{ty:'',m:'',q:'',g:'',k:'',r:'',t:'',f:'',p:'',l:'',b:'',c:''});for(const id of ['#q','#fm','#fg','#fk','#fr','#rt','#rf','#rp','#rl','#rb','#rc'])$(id).value='';apply()});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,tr');if(!t)return;
+ if(t.id==='more'){shown+=60;render();return}
+ if(t.id==='close'){side('');sel=null;mark();return}
+ if(t.dataset.ty!==undefined&&t.closest('#tabs')){st.ty=t.dataset.ty;apply();return}
+ if(t.dataset.gap){showGap(t.dataset.gap);return}
+ if(t.dataset.ref){showRef(t.dataset.ref);return}
+ if(t.dataset.chr){showChr(t.dataset.chr);return}
+ if(t.dataset.ev){const b=$('#ev-'+t.dataset.ev);if(b){b.hidden=!b.hidden;t.textContent=b.hidden?t.dataset.lab:'접기'}return}
+ if(t.id==='cite'){const r=db.records.find(x=>x.id===t.dataset.id);const s=`${r.entity} — ${r.metric}: ${r.value}${r.unit?' '+r.unit:''} [${r.res}, 등급 ${r.grade||'?'}, ${r.vtype||r.kind}] ${r.url||'출처 URL 없음'}`;navigator.clipboard.writeText(s).then(()=>toast('인용을 복사했어요'),()=>toast('복사가 막혔어요'));return}
+ if(t.dataset.filterRes){st.r=t.dataset.filterRes;st.ty='관측값';$('#fr').value=st.r;apply();return}
+ if(t.dataset.id){showRec(t.dataset.id);return}
+ if(t.dataset.fnd){showFnd(t.dataset.fnd);return}
+ if(t.dataset.res){showRes(t.dataset.res)}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#side').classList.contains('idle')){side('');sel=null;mark()}});
+load().then(d=>{
+ db=d;for(const r of db.records)r._t=(r.res+' '+r.entity+' '+r.platform+' '+r.category+' '+r.metric+' '+r.value+' '+r.unit+' '+r.limits).toLowerCase();
+ const c=db.counts;
+ $('#desc').innerHTML=`레퍼런스 · 인물 · 조사 · 발견 · 빈칸 · 관측값을 한 DB의 행으로 모았어요. 레퍼런스 <b>${(c.refs||0).toLocaleString()}</b>개(칸 채운 ${c.refs_filled||0}) · 인물 <b>${c.chars||0}</b>명 · 관측값 <b>${c.records.toLocaleString()}</b>줄(수치 ${c.numbers.toLocaleString()} · 정성 ${c.notes.toLocaleString()}) · 조사 <b>${c.research}</b>개 · 발견 카드 <b>${c.findings}</b>장. 모든 줄에 근거 등급과 출처가 붙어 있어요.`;
+ $('#fm').innerHTML+=MK.map(m=>`<option value="${esc(m)}">${esc(ML[m])}</option>`).join('');
+ $('#fr').innerHTML+=db.research.map(d=>`<option value="${esc(d.res)}">${esc(d.res)} ${esc(d.topic.slice(0,20))}</option>`).join('');
+ db.refs=db.refs||[];{const c={};for(const d of db.refs)c[d.type]=(c[d.type]||0)+1;$('#rt').innerHTML+=Object.keys(c).sort((a,b)=>c[b]-c[a]).map(t=>`<option value="${esc(t)}">${esc(t)} (${c[t]})</option>`).join('')}
+ opts('#rf','start_format','출발 포맷 전체');opts('#rp','protagonist_custom','주인공 고정/커스텀 전체');opts('#rl','relation','관계 문법 전체');opts('#rb','bm','과금 전체');
+ $('#rc').innerHTML='<option value="">주요·기본 모두</option><option value="filled">칸 채운 것만</option><option value="main">주요만</option>';
+ if(!db.refs.some(d=>d.filled))st.c='';
+ try{Object.assign(st,JSON.parse(localStorage.getItem('debut-rdb3')||'{}'))}catch(e){}
+ mkRows();
+ $('#q').value=st.q;$('#fm').value=st.m;$('#rt').value=st.t;$('#fg').value=st.g;$('#fk').value=st.k;$('#fr').value=st.r;$('#rf').value=st.f;$('#rp').value=st.p;$('#rl').value=st.l;$('#rb').value=st.b;$('#rc').value=st.c;
+ render();
+ if(innerWidth>900&&view[0]){const x=view[0];x.attr==='ref'?showRef(x.key):x.attr==='chr'?showChr(x.key):x.attr==='id'?showRec(x.key):x.attr==='res'?showRes(x.key):x.attr==='fnd'?showFnd(x.key):showGap(x.key)}
+}).catch(e=>{$('#desc').textContent=e.message+' 같은 폴더에 research-db.json이 있어야 해요.'});
+}
+</script>
+</body>
+</html>

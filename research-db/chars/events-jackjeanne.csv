@@ -1,0 +1,15 @@
+evt_id,chr,work,when,type,rank_before,rank_after,image_change,relation_change,grade,ev
+E-jackjeanne-001,CHR-0300,JACK JEANNE,프롤로그(입학 전),혜택·면제,NA,NA,교장이 특례로 입학시험 참가를 허락. 조건은 성별 숨김과 최종공연 주연,교장 中座와 비밀·조건을 공유,B,R058B-019;R058B-018
+E-jackjeanne-002,CHR-0300,JACK JEANNE,프롤로그(입학 시험),첫 평가,NA,NA,입학 오디션에 합격(몇 달 뒤 합격 통지),NA,C,R058B-020;R058B-021
+E-jackjeanne-003,CHR-0300,JACK JEANNE,반 배정,기타,NA,NA,4개 반 중 Quartz에 배정,Quartz 동기들과 만남,B,R058B-021;R058B-022
+E-jackjeanne-004,CHR-0300,JACK JEANNE,신인공연 준비,파트·센터 경쟁,NA,NA,신인공연 주역(아르잔느)에 곧바로 발탁,동기 일부와 불협화음,B,R058B-023;R058A-004
+E-jackjeanne-005,CHR-0300,JACK JEANNE,신인공연 결과,순위 발표,NA,NA,체험판이 끝나는 지점. 클래스상·개인상 결과 발표(내용은 모름),결과 뒤 다른 반이 전과를 제안,B,R058B-017;R058A-332
+E-jackjeanne-006,CHR-0300,JACK JEANNE,신인공연 직후,기타,NA,NA,다른 반(Onyx·Rhodonite)이 재능을 인정해 전과를 권함. 반장이 다음 공연 개인상을 못 받으면 전과시킨다고 선언(어느 반장인지는 모름),타 반과의 관계 변화,B,R058B-052;R058A-351
+E-jackjeanne-007,CHR-0300,JACK JEANNE,여름공연,기타,NA,NA,이번에는 잭 역을 맡음,NA,B,R058A-004
+E-jackjeanne-008,CHR-0309,JACK JEANNE,시기 모름(소개문),기타,NA,NA,海堂의 권유로 잭에서 잔느로 전향해 아르잔느가 됨,海堂과 멘토 관계,B,R058A-093;R058A-094;R058A-100
+E-jackjeanne-009,CHR-0305,JACK JEANNE,신인공연,기타,NA,NA,잭 에이스를 맡음,NA,B,R058A-054
+E-jackjeanne-010,CHR-0306,JACK JEANNE,입학 시점의 배역,기타,NA,NA,잭 지망으로 입학했으나 잔느로 호명됨,NA,B,R058A-064
+E-jackjeanne-011,CHR-0331,JACK JEANNE,졸업 후(작품 이전),기타,NA,NA,졸업 뒤 玉阪座에 입단했다가 실종,동생 希佐가 입학 동기로 이어받음,B,R058A-313;R058A-314
+E-jackjeanne-012,CHR-0301,JACK JEANNE,1학년 시절(작품 이전),기타,NA,NA,継希와 짝으로 무대에 섬,NA,B,R058A-020;R058A-019
+E-jackjeanne-013,CHR-0307,JACK JEANNE,제작 단계(작중 아님),기타,NA,NA,핵심 6인 후보였으나 織巻로 교체됐다는 제작 증언,NA,B,R058A-365
+E-jackjeanne-014,CHR-0326,JACK JEANNE,작품 이전,기타,NA,NA,18대 玉阪比女彦를 襲名,NA,B,R058A-264

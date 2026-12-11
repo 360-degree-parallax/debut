@@ -12,6 +12,7 @@
 - 성스러운 아이돌: https://series.naver.com/novel/detail.series?productNo=4433040
 - 망할 운명의 걸그룹: https://moabom.kr/contents/contents-c-25916
 - 상냥돌: https://page.kakao.com/content/63443968
+- (아래 프론티아 링크 4개는 경쟁 참고용. 프론티아 MVP는 2026-12-10 폐기)
 - 프론티아 앱: https://play.google.com/store/apps/details?gl=KR&hl=ko&id=ai.frontia.app
 - 프론티아 수익화: https://help.frontia.ai/ko/help/getting-started/can-i-earn-money
 - 프론티아 웹/앱 기능: https://help.frontia.ai/ko/help/getting-started/web-vs-app

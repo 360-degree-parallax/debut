@@ -1,0 +1,65 @@
+evt_id,chr,work,when,type,rank_before,rank_after,image_change,relation_change,grade,ev
+E-iland-001,CHR-0500,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-009
+E-iland-002,CHR-0501,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-010
+E-iland-003,CHR-0502,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-011
+E-iland-004,CHR-0503,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-012
+E-iland-005,CHR-0504,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-013
+E-iland-006,CHR-0505,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-014
+E-iland-007,CHR-0506,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land→그라운드(12명 상한),동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-015
+E-iland-008,CHR-0507,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-016
+E-iland-009,CHR-0508,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-017
+E-iland-010,CHR-0509,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land→그라운드(12명 상한),동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-018
+E-iland-011,CHR-0510,REF-0052,1화 입장 테스트,첫 평가,NA,그라운드,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-019
+E-iland-012,CHR-0511,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-020
+E-iland-013,CHR-0512,REF-0052,1화 입장 테스트,첫 평가,NA,그라운드,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-021
+E-iland-014,CHR-0513,REF-0052,1화 입장 테스트,첫 평가,NA,그라운드,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-022
+E-iland-015,CHR-0514,REF-0052,1화 입장 테스트,첫 평가,NA,I-Land,동료 손들기 득표로 첫 자리 정해짐,NA,B,R059-ILAND-023
+E-iland-016,CHR-0504,REF-0052,2~3화 주제곡 미션,파트·센터 경쟁,1파트(리더),센터를 니키에게 양보,센터를 양보한 리더,니키와 센터 교환,B,R059-ILAND-052
+E-iland-017,CHR-0503,REF-0052,2~3화 주제곡 미션,파트·센터 경쟁,NA,센터(1파트),센터를 받음,이희승 양보,B,R059-ILAND-046
+E-iland-018,CHR-0501,REF-0052,3화 주제곡 미션 결과,순위 발표,I-Land,Ground,평균 59점 규칙으로 6명 이동 중 한 명,NA,C,R059-ILAND-032
+E-iland-019,CHR-0502,REF-0052,3화 주제곡 미션 결과,순위 발표,I-Land,Ground,평균 59점 규칙으로 6명 이동 중 한 명,NA,C,R059-ILAND-039
+E-iland-020,CHR-0503,REF-0052,3화 주제곡 미션 결과,순위 발표,I-Land,Ground,평균 59점 규칙으로 6명 이동 중 한 명,NA,C,R059-ILAND-047
+E-iland-021,CHR-0508,REF-0052,3화 주제곡 미션 결과,순위 발표,I-Land,Ground,평균 59점 규칙으로 6명 이동 중 한 명,NA,C,R059-ILAND-078
+E-iland-022,CHR-0500,REF-0052,4화 팀워크 테스트 방출 투표,순위 발표,I-Land,방출 후보(5표),방출 위기,NA,B,R059-ILAND-024;R059-ILAND-025
+E-iland-023,CHR-0506,REF-0052,4화 팀워크 테스트 방출 투표,탈락,I-Land,Ground,방출 투표 8표,NA,B,R059-ILAND-064;R059-ILAND-004
+E-iland-024,CHR-0512,REF-0052,4화 팀워크 테스트 방출 투표,탈락,I-Land,Ground,방출 투표 11표(첫 호명),투표 이유 발언이 방송됨,B,R059-ILAND-096;R059-ILAND-102
+E-iland-025,CHR-0513,REF-0052,4화 팀워크 테스트 방출 투표,탈락,I-Land,Ground,방출 투표 10표,투표 이유 발언이 방송됨,B,R059-ILAND-098
+E-iland-026,CHR-0507,REF-0052,4화 팀워크 테스트,혜택·면제,I-Land 1위(88점),면제권 획득·사용,면제권으로 동료를 구한 1위,"양정원 보호, 타키는 대가",B,R059-ILAND-071;R059-ILAND-003;R059-ILAND-004
+E-iland-027,CHR-0500,REF-0052,4화 면제권 수혜,혜택·면제,방출 후보,I-Land 잔류,면제권으로 잔류,K의 보호를 받음,B,R059-ILAND-024;R059-ILAND-071
+E-iland-028,CHR-0509,REF-0052,4화 면제권의 대가,혜택·면제,"I-Land(75점, 양정원과 동점)",Ground,케이 눈물 장면이 방송됨,K와 미안·재회 약속 장면,B,R059-ILAND-083;R059-ILAND-072
+E-iland-029,CHR-0501,REF-0052,4화 충원,순위 발표,Ground,I-Land,그라운드에서 돌아옴,NA,B,R059-ILAND-034
+E-iland-030,CHR-0502,REF-0052,4화 충원,순위 발표,Ground,I-Land,그라운드에서 돌아옴,NA,B,R059-ILAND-040
+E-iland-031,CHR-0512,REF-0052,5화,기타,Ground,하차,스스로 하차,NA,C,R059-ILAND-097
+E-iland-032,CHR-0511,REF-0052,6화 파이널12 미션,순위 발표,I-Land,Ground → 글로벌 4위 복귀,내려갔다 돌아옴,NA,C,R059-ILAND-093
+E-iland-033,CHR-0514,REF-0052,6화 파이널12 미션,순위 발표,I-Land,Ground,입장 최고 득표 후 내려감,NA,C,R059-ILAND-101
+E-iland-034,CHR-0506,REF-0052,6화 파이널12 글로벌 투표,순위 발표,Ground,I-Land(파이널12),글로벌 1위로 복귀,NA,B,R059-ILAND-065
+E-iland-035,CHR-0508,REF-0052,6화 파이널12 글로벌 투표,순위 발표,Ground,I-Land(파이널12),글로벌 2위로 복귀,NA,B,R059-ILAND-079
+E-iland-036,CHR-0503,REF-0052,6화 파이널12 글로벌 투표,순위 발표,Ground,I-Land(파이널12),글로벌 3위로 복귀,NA,B,R059-ILAND-048
+E-iland-037,CHR-0509,REF-0052,6화 파이널12 글로벌 투표,순위 발표,Ground,I-Land(파이널12),글로벌 5위로 복귀,NA,B,R059-ILAND-084
+E-iland-038,CHR-0510,REF-0052,6화 파이널12 글로벌 투표,순위 발표,Ground,I-Land(파이널12),글로벌 6위로 복귀,NA,B,R059-ILAND-088
+E-iland-039,CHR-0514,REF-0052,7화,탈락,Ground,탈락,파트1 마지막 탈락,NA,C,R059-ILAND-101
+E-iland-040,CHR-0513,REF-0052,7화,탈락,Ground,탈락,파트1 마지막 탈락,NA,C,R059-ILAND-099
+E-iland-041,CHR-0509,REF-0052,8화 BTS 테스트,혜택·면제,12위(개인 최하점 57),잔류(유닛 면제),개인 최하점인데 유닛 덕에 잔류,이건우가 대신 탈락,B,R059-ILAND-085;R059-ILAND-005
+E-iland-042,CHR-0511,REF-0052,8화 BTS 테스트,탈락,11위,탈락,유닛 면제 규칙의 대가,타키 면제로 대신 탈락,B,R059-ILAND-094;R059-ILAND-005
+E-iland-043,CHR-0504,REF-0052,9~10화 케미 테스트,첫 평가,NA,1위 선곡·유닛 권한(위키 서술),1위 권한,NA,C,R059-ILAND-042
+E-iland-044,CHR-0502,REF-0052,9~10화 케미 테스트,혜택·면제,NA,마지막 24시간 득표 2배(위키 각주),1순위 혜택,NA,C,R059-ILAND-042
+E-iland-045,CHR-0506,REF-0052,11화 콘셉트 테스트 미니 미션,파트·센터 경쟁,NA,1위: 선곡·팀 구성권,선곡권,NA,B,R059-ILAND-067
+E-iland-046,CHR-0507,REF-0052,11화 콘셉트 테스트,순위 발표,4~6위권,1위,콘셉트 1위,NA,B,R059-ILAND-075;R059-ILAND-074
+E-iland-047,CHR-0509,REF-0052,10~11화,탈락,11위(10화),탈락(케미 글로벌 11위),파트2 탈락,NA,C,R059-ILAND-086
+E-iland-048,CHR-0510,REF-0052,11화 콘셉트 테스트,탈락,4위(10화),10위 탈락,순위 급락 후 탈락,NA,B,R059-ILAND-090;R059-ILAND-089
+E-iland-049,CHR-0507,REF-0052,12화 파이널,탈락,글로벌 7위(94만6046표),탈락(최종 8위),프로듀서 선택에 자리를 내줌,김선우 선택,B,R059-ILAND-076;R059-ILAND-074;R059-ILAND-006
+E-iland-050,CHR-0508,REF-0052,12화 파이널,탈락,8위(11화),탈락(9위),파이널 탈락,NA,B,R059-ILAND-082
+E-iland-051,CHR-0500,REF-0052,12화 파이널,데뷔,9위(11화),글로벌 1위,순위 최저에서 1위로,NA,B,R059-ILAND-027
+E-iland-052,CHR-0501,REF-0052,12화 파이널,데뷔,6위(11화),글로벌 2위,NA,NA,B,R059-ILAND-036
+E-iland-053,CHR-0502,REF-0052,12화 파이널,데뷔,7위(11화),글로벌 3위,NA,NA,B,R059-ILAND-043
+E-iland-054,CHR-0503,REF-0052,12화 파이널,데뷔,2위(11화),글로벌 4위,NA,NA,B,R059-ILAND-049
+E-iland-055,CHR-0504,REF-0052,12화 파이널,데뷔,4위(11화),글로벌 5위,NA,NA,B,R059-ILAND-057
+E-iland-056,CHR-0505,REF-0052,12화 파이널,데뷔,5위(11화),글로벌 6위,NA,NA,B,R059-ILAND-061
+E-iland-057,CHR-0506,REF-0052,12화 파이널,데뷔,3위(11화),"글로벌 8위, 프로듀서 선택으로 데뷔",글로벌 선택이 아닌 프로듀서 선택,글로벌 7위 케이 자리,B,R059-ILAND-068;R059-ILAND-006
+E-iland-058,CHR-0500,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-031
+E-iland-059,CHR-0501,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-038
+E-iland-060,CHR-0502,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-045
+E-iland-061,CHR-0503,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-051
+E-iland-062,CHR-0504,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-058
+E-iland-063,CHR-0505,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-063
+E-iland-064,CHR-0506,REF-0052,2020-11-30,데뷔,NA,ENHYPEN 데뷔,NA,NA,B,R059-ILAND-070

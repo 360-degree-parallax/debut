@@ -1,6 +1,8 @@
 # DEBUT 추가 시장조사 실행 지시서 — RES-031~038
 2026-12-10 KST / 상태: 전 항목 미실행(조사 지시서). 다른 AI에게 독립적으로 할당 가능.
 
+> 번호 주의(Claude, 2026-12-10): 「기존 연동」 칸의 RES-019·020은 Codex 옛 계획 번호(여성향 세그먼트·플레이어 역할)를 뜻함. 지금 RES-019 = 포니, RES-020 = 반실사 미형 인스타 IP. 프론티아 문서는 RES-039~041.
+
 ## 공통 컨텍스트
 DEBUT은 여성향 2.5D 세미리얼 오리지널 K팝 아이돌 IP. 숏폼 웹드라마→독립 웹 기반 선택형 서사·육성→개인 AI 대화/외전 결합을 검증한다. 완전 실사 및 실제 아이돌 사칭은 방향에서 제외. 1인 AI 이미지/영상 제작, 여성향 중심. 연애·BL 채택, 캐릭터 수, 역할, 가격 등은 미정. 경쟁작 성공을 DEBUT의 성공 증거로 단정 금지.
 착수 전 읽기: README, 00-overview/strategy-update-2026-12-10.md, 06-decisions/decision-log.md, 05-validation/research-plan-2026-12-10.md, 해당 기존 RES. planning 저장소(https://github.com/360-degree-parallax/planning)의 3C overlap, Fit, Why not yet, anti-opinion, JTBD, ICE, experiment-rules 참고. 기존 조사 재수집보다 미검증 항목 보완.

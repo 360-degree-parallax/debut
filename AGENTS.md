@@ -1,9 +1,35 @@
 # DEBUT 협업 규칙
 
+## 시장조사 DB 먼저 보기 — 사용자 확정 (2026-12-10)
+- 시장·경쟁작·가격·법·채널 같은 사실이 필요하면 **새로 조사하거나 문서를 통째로 읽기 전에 시장조사 DB부터 찾는다.** 이미 있는 숫자를 다시 모으지 않는다.
+  ```bash
+  python3 research-db/find.py BL 일본                  # 낱말
+  python3 research-db/find.py --market JP --grade A,B 매출
+  python3 research-db/find.py --kind 정성 프롤로그       # 정성 관찰
+  python3 research-db/find.py --res RES-030            # 조사 하나(요약 · 관측값 · FND)
+  python3 research-db/find.py --fnd 가격                # 발견 카드
+  python3 research-db/find.py --gap                    # 빈칸(모름·관측값 없는 조사)
+  ```
+- 웹페이지: https://claude.ai/artifact/HNkHjVMu6N1sxjgkyhkTic (Claude 아티팩트, 처음엔 소유자만 봄; slug `849b83e4-e220-4477-89c5-1dc9fd54a78d`). 원본은 `research-db/index.html` + `research-db.json`. DB를 다시 만들면 같은 slug로 두 파일을 다시 게시한다. 요약·빈칸·검사 결과: [research-db/STATUS.md](research-db/STATUS.md).
+- 인용할 때는 RES 번호와 등급을 같이 적는다. 등급이 낮거나(C·D·U) 원문 대조 전인 줄은 결론의 단독 근거로 쓰지 않는다.
+- DB는 생성 파일이다. `research-db.json`·`research-db.csv`·`STATUS.md`를 직접 고치지 않는다. 원본(`01-market-research/data/*.csv`, `00-overview/data/res-importance.csv`, `05-validation/res-ledger.md`, `07-ideation/data/findings.csv`)을 고친 뒤 `python3 research-db/build.py`를 돌리고 함께 커밋한다(오류가 있으면 1로 끝남).
+- 새 조사는 공통 CSV 헤더로 `01-market-research/data/`에 넣는다. 숫자뿐 아니라 정성 관찰도 한 줄씩(`value`에 짧은 문장, `kind`=정성) 넣는다.
+
 ## RES 번호 관리 — 사용자 확정 (2026-12-10)
 - 신규 RES 번호 발급·예약·중복 조정은 Claude 전담. 다른 AI(ChatGPT, Codex 등)는 번호를 자체 발급하거나 다음 번호를 추정하지 않는다.
 - 새 조사 주제는 번호 없는 제목/slug, 목적, 범위, 우선순위, 기존 RES 연동을 제안하여 Claude에 인계한다. 필요하면 번호 없는 작업 초안으로 저장한다.
-- Claude는 main 및 진행 중인 모든 관련 브랜치의 실제 파일·예약된 계획·작업 중인 번호를 확인한 후 단일 번호 장부에 예약하고 승인 번호를 전달한다. 번호 장부를 최신 상태로 유지한다.
+- Claude는 main 및 진행 중인 모든 관련 브랜치의 실제 파일·예약된 계획·작업 중인 번호를 확인한 후 단일 번호 장부([05-validation/res-ledger.md](05-validation/res-ledger.md))에 예약하고 승인 번호를 전달한다. 번호 장부를 최신 상태로 유지한다.
 - 다른 AI는 Claude가 지정한 번호로만 결과 파일을 생성한다. 기존 번호 보완은 동일 RES의 후속 문서 또는 기존 문서 업데이트로 처리하며 새 번호를 발급하지 않는다.
 - 기존 RES-001~038 등의 번호는 확정/예약/충돌 상태를 Claude가 점검한다. 기존 문서를 임의로 재번호화·삭제하지 않는다. 충돌 발견 시 양쪽 파일을 보존하고 Claude에게 조정 요청한다.
 - 다른 AI에게 조사를 맡길 때도 이 규칙을 포함한다. Claude와 직접 통신할 수 없는 환경에서는 사용자에게 전달할 인계 문구/번호 없는 제안서를 제공한다.
+
+## 시장조사 품질 기준
+- 모든 시장조사는 [05-validation/research-quality-standard.md](05-validation/research-quality-standard.md)를 따른다(근거 등급 A·B·C·D·U, 숫자 종류, MD 10단, 공통 CSV 헤더, 원문 대조, 체크리스트). Codex 방법론 원문은 01-market-research/codex-research-methodology.md.
+
+## 모델 분담 — 사용자 확정 (2026-12-10)
+판단·기획은 Claude 메인(오케스트레이터)이 모두 한다. 단순한 일만 싼 모델에 맡겨 토큰을 아낀다.
+- **메인(판단·기획)**: 조사 범위·질문 설계, 결론·해석·우리 서비스 시사점, 근거 등급 판단, 결정(DEC), RES 번호, 종합 문서, 아이데이션, 하위 결과 검수.
+- **Sonnet(틀대로 하는 일)**: 공개 페이지 수집·CSV 채우기, 원문 대조(링크 열고 판정 표), 이중 코딩 표본, 집계 재계산, 정해진 틀의 문서 초안.
+- **Haiku(기계적인 일)**: 여러 줄 표 갱신, 링크 생존 확인, CSV 형식 검사, 단순 옮기기.
+- 새 조사는 두 단계: Sonnet이 근거 CSV·근거표 → 메인이 읽고 결론·시사점을 씀. 결론을 바꾸는 대조 수정은 메인이 원문을 다시 본다.
+- 짧은 커밋·장부 한 줄 수정은 메인이 바로 한다(맡기는 지시가 더 비쌈).
