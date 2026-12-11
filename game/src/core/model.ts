@@ -1,7 +1,7 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 
-export const SAVE_VERSION = 4; // 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 3은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 5; // 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -345,21 +345,56 @@ export interface OtherTrainee {
   name: string;
   route: CastRoute | null; // 데뷔조에서 빠진 연습생이면 들어온 길
   day: number;
-  why: '거절' | '놓침' | '데뷔조 탈락';
+  why: '거절' | '놓침' | '데뷔조 탈락' | '셀렉 탈락';
 }
 
-export type OpeningStage = 'prologue' | 'play' | 'debutPick' | 'done';
+/** 창업 흐름 단계: 프롤로그 → 데뷔조 셀렉(DEC-081) → 연습생기 → 데뷔(done). 옛 'debutPick'은 저장 5판에서 없앰. */
+export type OpeningStage = 'prologue' | 'select' | 'play' | 'done';
+
+/** 셀렉 후보(DEC-081). member는 숨김 값까지 다 뽑아 둔 것 — 화면은 opening.ts selectView만 씀. */
+export interface SelectCand {
+  member: Member;
+  face: number; // 도트 얼굴 시드(가안)
+  /** 면접 답의 어긋남(−1~1, 기질 · 화법 · 본업 축마다). 저장해 두어 새로고침해도 같은 답 */
+  tilt: Record<string, number>;
+  /** 첫인상 단어의 어긋남(−1~1) */
+  tiltW: Record<string, number>;
+}
+export interface SelectState {
+  cands: SelectCand[];
+  picked: string[]; // 데뷔조로 고른 후보 id(최대 5)
+  asked: { cand: string; q: string; text: string }[]; // 쓴 질문권과 받은 답(글)
+  left: number; // 남은 질문권
+}
+
+/** 7일째 대표 첫 주 보고(노트북 미니). 숫자는 횟수만, 상태는 말로, 신임 변화는 글로. */
+export interface WeekReport {
+  day: number;
+  counts: { practice: number; rest: number; cards: number };
+  states: { member: string; word: string }[];
+  ceo: string;
+  mood: 'up' | 'flat' | 'down';
+  trustBy: number; // 숨김(화면은 mood 글만)
+  closed: boolean;
+}
+
 export interface OpeningState {
   stage: OpeningStage;
-  /** 길마다 아직 안 나온 후보 id(시드로 섞은 순서) */
+  /** 길마다 아직 안 나온 후보 id(시드로 섞은 순서). 캐스팅 세 길은 보충용(DEC-081) */
   pools: Record<CastRoute, string[]>;
   offers: Candidate[]; // 오늘 본 후보(그날 밤까지 정해야 함)
-  joined: Record<string, CastRoute>; // 연습생 id → 들어온 길
+  joined: Record<string, CastRoute>; // 보충으로 들어온 연습생 id → 들어온 길(셀렉 멤버는 없음)
   /** 튜토리얼 건너뛰기: 기능 · 길을 첫날부터 모두 엶 */
   skipTips: boolean;
   /** 지금 몇 번째 평가인지(rules opening.checkpoints 순서). 마지막 = 데뷔 평가 */
   step: number;
   extensions: number; // 데뷔 평가 연장 횟수
+  /** 데뷔조 셀렉(DEC-081). 고르고 나면 null */
+  select?: SelectState | null;
+  /** 셀렉을 마친 날 · 그때 잔고(첫 주 보고 돈 줄) */
+  weekStart?: { day: number; balance: number } | null;
+  /** 7일째 대표 첫 주 보고 */
+  weekReport?: WeekReport | null;
 }
 
 export function pairKey(a: string, b: string): string {

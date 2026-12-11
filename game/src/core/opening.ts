@@ -1,20 +1,23 @@
-// 창업 시작 흐름(DEC-076 · 077, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
-// 프롤로그 → 첫 주(날마다 기능 하나) · 캐스팅 세 길 → 월말 두 번 → 데뷔 평가 → 데뷔조 5명.
-// 후보의 숨김 값(포텐 숫자 · 기질 · 화법)은 candidateView가 말로만 바꿔 내보낸다.
+// 창업 시작 흐름(DEC-076 · 077 · 081, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
+// 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
+// 캐스팅 세 길은 보충용(빈자리 채우기). 숨김 값(포텐 · 실력 · 기질 · 화법)은 selectView · candidateView가 말로만 바꿔 내보낸다.
 import openingJson from '../../data/opening.json';
 import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { ensureTrack } from './idol';
 import { skillLevel, meetsNeed } from './manager';
+import { applyEvent } from './events';
 import { addMemory } from './memory';
 import {
-  CAST_ROUTES, CORE_SKILLS, SKILLS, SKILL_GROUPS, TEMPERS, clamp,
-  type CastRoute, type Candidate, type GameState, type ManagerGender, type Member, type OpeningState, type SkillId, type TemperId,
+  CAST_ROUTES, CORE_SKILLS, SKILLS, SKILL_GROUPS, SPEECHES, TEMPERS, clamp,
+  type CastRoute, type Candidate, type GameState, type ManagerGender, type Member, type OpeningState, type SelectCand,
+  type SkillId, type SpeechId, type TemperId, type WeekReport,
 } from './model';
+import { ceoStyleOf, ceoTrustChange } from './notebook';
 import { band3 } from './relations';
-import { Rng } from './rng';
+import { Rng, hashStr } from './rng';
 import { POTENTIAL_SIZES, ROSTER, castMember, joinMember, newGame, removeMember } from './setup';
-import { taskMinutes } from './tasks';
+import { taskDef, taskMinutes } from './tasks';
 import { render } from '../text/josa';
 
 export const OPENING_TEXT = openingJson;
@@ -27,13 +30,17 @@ function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   return out;
 }
 
-/** 시드로 24인을 섞어 길마다 나눔(누가 어느 길로 오는지는 판마다 다름). */
-function splitPools(rng: Rng, R: Rules): Record<CastRoute, string[]> {
-  const ids = ROSTER.map((x) => x.id);
-  for (let i = ids.length - 1; i > 0; i--) {
+function shuffled(rng: Rng, ids: string[]): string[] {
+  const out = [...ids];
+  for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
-    [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+    [out[i], out[j]] = [out[j]!, out[i]!];
   }
+  return out;
+}
+
+/** 셀렉 후보를 뺀 나머지를 보충용 길마다 나눔(누가 어느 길로 오는지는 판마다 다름). */
+function splitPools(ids: string[], R: Rules): Record<CastRoute, string[]> {
   const out = {} as Record<CastRoute, string[]>;
   let at = 0;
   for (const r of CAST_ROUTES) { out[r] = ids.slice(at, at + R.opening.routeShares[r]); at += R.opening.routeShares[r]; }
@@ -41,13 +48,33 @@ function splitPools(rng: Rng, R: Rules): Record<CastRoute, string[]> {
   return out;
 }
 
-/** 창업 판: 멤버 0명 · 프롤로그부터. 데뷔 전에는 하루 모드만. */
+const SELECT_AXES: string[] = [...TEMPERS, ...SPEECHES];
+
+/** 셀렉 후보 한 명: 숨김 값을 다 뽑고, 면접 · 첫인상 어긋남(−1~1)과 얼굴 시드를 저장. */
+function makeSelectCand(id: string, rng: Rng, R: Rules, F: Fixture): SelectCand {
+  const seed = ROSTER.find((x) => x.id === id)!;
+  const member = castMember(seed, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling });
+  const axes = [...SELECT_AXES, ...CORE_SKILLS];
+  const tilt = Object.fromEntries(axes.map((k) => [k, Math.round(rng.range(-1, 1) * 100) / 100]));
+  const tiltW = Object.fromEntries(SELECT_AXES.map((k) => [k, Math.round(rng.range(-1, 1) * 100) / 100]));
+  return { member, face: rng.int(0, 1e6), tilt, tiltW };
+}
+
+/** 창업 판: 멤버 0명 · 프롤로그부터. 대표가 모아 둔 후보 8명(DEC-081)은 처음에 정함. 데뷔 전에는 하루 모드만. */
 export function newOpeningGame(seed: number, R: Rules, F: Fixture): GameState {
   const st = newGame(seed, [], R, F);
   st.company = { ...st.company, debutDay: null };
+  const S = R.opening.select;
+  const { cands, pools } = withRng(st, (rng) => {
+    const ids = shuffled(rng, ROSTER.map((x) => x.id));
+    const pick = ids.slice(0, S.count);
+    return { cands: pick.map((id) => makeSelectCand(id, rng, R, F)), pools: splitPools(ids.slice(S.count), R) };
+  });
   st.opening = {
-    stage: 'prologue', pools: withRng(st, (rng) => splitPools(rng, R)), offers: [], joined: {},
+    stage: 'prologue', pools, offers: [], joined: {},
     skipTips: false, step: 0, extensions: 0,
+    select: { cands, picked: [], asked: [], left: S.questions },
+    weekStart: null, weekReport: null,
   };
   st.otherCompany = [];
   st.calendar = null;
@@ -61,13 +88,15 @@ export const inOpening = (st: GameState): st is GameState & { opening: OpeningSt
 
 /** 기능이 열렸나(첫 주 하루 하나씩). 창업 판이 아니거나 건너뛰기면 늘 열림. */
 export function featureOpen(st: GameState, f: Feature, R: Rules): boolean {
-  if (!st.opening || st.opening.skipTips) return true;
+  if (!st.opening) return true;
+  if (st.opening.stage === 'prologue' || st.opening.stage === 'select') return false; // 셀렉 전엔 아무것도 안 열림
+  if (st.opening.skipTips) return true;
   return st.day >= R.opening.unlocks[f];
 }
 
 /** 오늘 새로 열린 기능(아침 브리핑 한 줄씩). */
 export function unlockedToday(st: GameState, R: Rules): Feature[] {
-  if (!st.opening || st.opening.skipTips || st.opening.stage === 'done') return [];
+  if (!st.opening || st.opening.skipTips || st.opening.stage !== 'play') return [];
   return (Object.entries(R.opening.unlocks) as [Feature, number][]).filter(([, d]) => d === st.day).map(([f]) => f);
 }
 
@@ -80,12 +109,175 @@ export function finishPrologue(st: GameState, name: string, gender: ManagerGende
   st.manager.name = name.trim().slice(0, 12) || '매니저';
   st.manager.gender = gender;
   st.manager.apt[a.apt] = clamp((st.manager.apt[a.apt] ?? 50) + R.opening.prologueAptBonus);
-  o.stage = 'play';
+  o.stage = o.select ? 'select' : 'play';
   return true;
 }
 
 export function skipTips(st: GameState): void {
   if (st.opening) st.opening.skipTips = true;
+}
+
+// ── 데뷔조 셀렉(DEC-081) ────────────────────────────
+type SelectText = {
+  words: Record<string, { low: string[]; high: string[] }>;
+  questions: { id: string; label: string; reads: string }[];
+  answers: Record<string, Record<'low' | 'mid' | 'high', string[]>>;
+  practice: { skill: Record<string, string> } & Record<'low' | 'mid' | 'high', string[]>;
+  manner: Record<SpeechId, string[]>;
+};
+const SEL = OPENING_TEXT.select as unknown as SelectText;
+export const SELECT_QUESTIONS = SEL.questions.map((q) => ({ id: q.id, label: q.label }));
+
+const pickBy = <T>(list: T[], key: string): T => list[hashStr(key) % list.length]!;
+
+/** 어긋남 폭: 발굴 + 눈치(관찰) 단계가 높을수록 작음(가안). */
+export function selectSkew(st: GameState, R: Rules): number {
+  const K = R.opening.select.skew;
+  const lv = skillLevel(st, 'scout', R) + skillLevel(st, 'observe', R);
+  return Math.max(K.floor, K.base - lv * K.perLevel);
+}
+
+function trueAxis(m: Member, axis: string): number {
+  if ((TEMPERS as string[]).includes(axis)) return m.temper[axis as TemperId];
+  if ((SPEECHES as string[]).includes(axis)) return m.speech[axis as SpeechId];
+  return m.skills[axis as SkillId] ?? 50;
+}
+
+/** 매니저 눈에 보인 값(숨김, 글을 고르는 데만 씀). 면접이라 잘 보이려는 쪽(bias) + 시드 어긋남. */
+export function perceived(st: GameState, c: SelectCand, axis: string, R: Rules, impression = false): number {
+  const S = R.opening.select;
+  const skew = selectSkew(st, R) + (impression ? S.skew.impressionExtra : 0);
+  const t = (impression ? c.tiltW[axis] : c.tilt[axis]) ?? 0;
+  const bias = CORE_SKILLS.includes(axis as SkillId) ? 0 : S.bias[axis] ?? 0;
+  return clamp(trueAxis(c.member, axis) + bias + t * skew);
+}
+
+const bandOf = (v: number, R: Rules): 'low' | 'mid' | 'high' => {
+  const B = R.opening.select.answerBands;
+  return v < B.low ? 'low' : v > B.high ? 'high' : 'mid';
+};
+
+/** 첫인상 단어 3~4개: 눈에 띄는(50에서 먼) 축부터. 진짜 기질과 조금 어긋남. */
+export function impressionWords(st: GameState, c: SelectCand, R: Rules): string[] {
+  const [lo, hi] = R.opening.select.words;
+  const ranked = SELECT_AXES
+    .map((a) => ({ a, v: perceived(st, c, a, R, true) }))
+    .sort((x, y) => Math.abs(y.v - 50) - Math.abs(x.v - 50) || x.a.localeCompare(y.a));
+  const n = lo + (hashStr(`w:${c.member.id}:${c.face}`) % (hi - lo + 1));
+  return ranked.slice(0, n).map(({ a, v }) => pickBy(SEL.words[a]![v >= 50 ? 'high' : 'low'], `${c.face}:${a}`));
+}
+
+/** 면접 답: 읽는 축의 띠로 문장 틀 하나 + 화법이 가장 두드러진 쪽의 몸짓 한 줄. 숫자 없음. */
+export function answerText(st: GameState, c: SelectCand, qId: string, R: Rules): string {
+  const q = SEL.questions.find((x) => x.id === qId)!;
+  const key = `${c.face}:${qId}`;
+  let line: string;
+  if (q.reads === 'core') {
+    const best = [...CORE_SKILLS].sort((a, b) => perceived(st, c, b, R) - perceived(st, c, a, R))[0]!;
+    const tpl = pickBy(SEL.practice[bandOf(perceived(st, c, 'grit', R), R)], key);
+    line = render(tpl, { 실력: SEL.practice.skill[best]! }) ?? tpl;
+  } else {
+    line = pickBy(SEL.answers[qId]![bandOf(perceived(st, c, q.reads, R), R)], key);
+  }
+  const top = [...SPEECHES].sort((a, b) => perceived(st, c, b, R) - perceived(st, c, a, R))[0]!;
+  return `「${line}」 ${pickBy(SEL.manner[top], key)}`;
+}
+
+/** 얼굴 칸(12×12) — 0 빈칸 · 1 피부 · 2 머리 · 3 눈 · 4 입 · 5 볼 · 6 옷. 그림이 없어 시드로 만든 임시 도트(가안). */
+export interface FaceView { rows: string[]; colors: string[] }
+export function faceOf(seed: number): FaceView {
+  const F = OPENING_TEXT.face as unknown as { skin: string[]; hair: string[]; shirt: string[]; eye: string; mouth: string; cheek: string };
+  const h = (k: string) => hashStr(`${seed}:${k}`);
+  const g: number[][] = Array.from({ length: 12 }, () => Array(12).fill(0));
+  const set = (r: number, c: number, v: number) => { if (r >= 0 && r < 12 && c >= 0 && c < 12) g[r]![c] = v; };
+  for (let r = 2; r <= 9; r++) for (let c = 2; c <= 9; c++) if (!((r === 2 || r === 9) && (c === 2 || c === 9))) set(r, c, 1); // 얼굴
+  set(10, 5, 1); set(10, 6, 1); // 목
+  for (let c = 2; c <= 9; c++) set(11, c, 6); // 옷
+  const len = h('len') % 4; // 0 짧음 · 1 옆머리 · 2 긴 머리 · 3 묶음
+  const bang = 1 + (h('bang') % 3); // 앞머리 깊이
+  for (let c = 3; c <= 8; c++) set(0, c, 2);
+  for (let c = 2; c <= 9; c++) set(1, c, 2);
+  for (let r = 2; r < 2 + bang; r++) for (let c = 2; c <= 9; c++) if (r < 4 || (c + r + bang) % 3 !== 0) set(r, c, 2);
+  const side = [4, 6, 10, 3][len]!;
+  for (let r = 2; r <= side; r++) { set(r, 1, 2); set(r, 10, 2); }
+  if (len === 3) { set(0, 10, 2); set(1, 11, 2); set(0, 11, 2); }
+  const eyeGap = h('eye') % 2; // 눈 사이
+  const ey = 5 + (bang >= 3 ? 0 : h('ey') % 2);
+  set(ey, 4 - eyeGap, 3); set(ey, 7 + eyeGap, 3);
+  if (h('ew') % 3 === 0) { set(ey, 5 - eyeGap, 3); set(ey, 6 + eyeGap, 3); }
+  const my = 8;
+  const mw = h('mouth') % 3;
+  if (mw === 0) set(my, 5, 4); else if (mw === 1) { set(my, 5, 4); set(my, 6, 4); } else { set(my, 4, 4); set(my + 0, 7, 4); set(my, 5, 4); set(my, 6, 4); }
+  if (h('cheek') % 2) { set(7, 3, 5); set(7, 8, 5); }
+  return {
+    rows: g.map((r) => r.join('')),
+    colors: ['transparent', pickBy(F.skin, `${seed}s`), pickBy(F.hair, `${seed}h`), F.eye, F.mouth, F.cheek, pickBy(F.shirt, `${seed}c`)],
+  };
+}
+
+/** 셀렉 화면에 보이는 것만: 이름 · 도트 얼굴 · 첫인상 단어 · 받은 면접 답 · 골랐는지. 포텐 · 실력 · 기질 · 화법 값은 없음. */
+export interface SelectView {
+  id: string;
+  name: string;
+  face: FaceView;
+  words: string[];
+  answers: { q: string; label: string; text: string }[];
+  picked: boolean;
+}
+export function selectView(st: GameState, c: SelectCand, R: Rules): SelectView {
+  const sel = st.opening!.select!;
+  return {
+    id: c.member.id, name: c.member.name, face: faceOf(c.face), words: impressionWords(st, c, R),
+    answers: sel.asked.filter((a) => a.cand === c.member.id).map((a) => ({ q: a.q, label: SEL.questions.find((x) => x.id === a.q)?.label ?? '', text: a.text })),
+    picked: sel.picked.includes(c.member.id),
+  };
+}
+export const selectViews = (st: GameState, R: Rules): SelectView[] => (st.opening?.select?.cands ?? []).map((c) => selectView(st, c, R));
+
+export type AskBlock = '단계' | '없는 후보' | '없는 질문' | '질문권' | '이미 물음';
+/** 면접 질문권 하나를 씀(8명 공통 3번). 같은 후보에게 같은 질문은 한 번. */
+export function askQuestion(st: GameState, id: string, qId: string, R: Rules): AskBlock | null {
+  const sel = st.opening?.stage === 'select' ? st.opening.select : null;
+  if (!sel) return '단계';
+  const c = sel.cands.find((x) => x.member.id === id);
+  if (!c) return '없는 후보';
+  if (!SEL.questions.some((q) => q.id === qId)) return '없는 질문';
+  if (sel.left <= 0) return '질문권';
+  if (sel.asked.some((a) => a.cand === id && a.q === qId)) return '이미 물음';
+  sel.asked.push({ cand: id, q: qId, text: answerText(st, c, qId, R) });
+  sel.left -= 1;
+  return null;
+}
+
+/** 데뷔조에 넣기 · 빼기(5명까지). */
+export function togglePick(st: GameState, id: string, R: Rules): boolean {
+  const sel = st.opening?.stage === 'select' ? st.opening.select : null;
+  if (!sel || !sel.cands.some((c) => c.member.id === id)) return false;
+  if (sel.picked.includes(id)) { sel.picked = sel.picked.filter((x) => x !== id); return true; }
+  if (sel.picked.length >= R.opening.debutTeamSize) return false;
+  sel.picked.push(id);
+  return true;
+}
+
+export type TeamBlock = '단계' | '인원';
+/** 데뷔조 확정: 고른 5명이 연습생으로 들어오고, 나머지는 떠남(다른 회사로). 돌려주는 값 = 장면 글. */
+export function confirmTeam(st: GameState, R: Rules, F: Fixture): { error: TeamBlock | null; lines: string[] } {
+  const o = st.opening;
+  const sel = o?.stage === 'select' ? o.select : null;
+  if (!o || !sel) return { error: '단계', lines: [] };
+  if (sel.picked.length !== R.opening.debutTeamSize) return { error: '인원', lines: [] };
+  const L = OPENING_TEXT.select;
+  const team = sel.cands.filter((c) => sel.picked.includes(c.member.id));
+  const rest = sel.cands.filter((c) => !sel.picked.includes(c.member.id));
+  for (const c of team) { joinMember(st, c.member, R, F); ensureTrack(st, c.member, R); }
+  for (const c of rest) (st.otherCompany ??= []).push({ id: c.member.id, name: c.member.name, route: null, day: st.day, why: '셀렉 탈락' });
+  const names = team.map((c) => c.member.name).join(' · ');
+  const lines = [L.picked.replace('{이름들}', names), ...(rest.length ? [L.left.replace('{n}', String(rest.length))] : []), ...L.firstDay];
+  st.log.push({ day: st.day, minute: st.minute, eventId: `select:${st.day}`, text: lines[0]! });
+  o.stage = 'play';
+  o.select = null;
+  o.weekStart = { day: st.day, balance: st.company.balance };
+  return { error: null, lines };
 }
 
 // ── 캐스팅 ─────────────────────────────────────────
@@ -95,7 +287,7 @@ export function minutesLeft(st: GameState, R: Rules): number {
   return R.workdayMinutes - (st.minute - R.dayStartMinute) - queued;
 }
 
-export type CastBlock = '닫힘' | '단계' | '시간' | '기력' | '잔고' | '기술' | '후보 없음' | '정원' | '오늘 후보';
+export type CastBlock = '닫힘' | '단계' | '시간' | '기력' | '잔고' | '기술' | '후보 없음' | '빈자리 없음' | '오늘 후보';
 
 /** 길을 지금 쓸 수 있나. null이면 가능. */
 export function routeBlock(st: GameState, route: CastRoute, R: Rules): CastBlock | null {
@@ -104,7 +296,7 @@ export function routeBlock(st: GameState, route: CastRoute, R: Rules): CastBlock
   if (!featureOpen(st, route, R)) return '닫힘';
   if (st.phase !== 'morning' && st.phase !== 'queue') return '단계';
   if (o.pools[route].length === 0) return '후보 없음';
-  if (st.members.length >= R.opening.traineeCap) return '정원';
+  if (st.members.length >= R.opening.debutTeamSize) return '빈자리 없음'; // 보충용(DEC-081): 데뷔조 5명이 차 있으면 안 씀
   const C = R.opening;
   const left = minutesLeft(st, R);
   if (route === 'audition') {
@@ -141,7 +333,7 @@ function draw(st: GameState, route: CastRoute, n: number, R: Rules, F: Fixture):
   return out;
 }
 
-/** 길에 나가 후보를 만남. 돌려주는 값 = 새 후보(막히면 빈 배열). */
+/** 길에 나가 후보를 만남(보충용). 돌려주는 값 = 새 후보(막히면 빈 배열). */
 export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture): Candidate[] {
   if (routeBlock(st, route, R)) return [];
   const C = R.opening;
@@ -169,7 +361,7 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   return draw(st, route, n, R, F);
 }
 
-export type SignBlock = '없는 후보' | '정원' | '단계';
+export type SignBlock = '없는 후보' | '빈자리 없음' | '단계';
 
 /** 후보를 연습생으로 들임. 방출 연습생은 상처 기억 하나를 갖고 옴. */
 export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): SignBlock | null {
@@ -177,7 +369,7 @@ export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): 
   if (!o || o.stage !== 'play') return '단계';
   const c = o.offers.find((x) => x.member.id === id);
   if (!c) return '없는 후보';
-  if (st.members.length >= R.opening.traineeCap) return '정원';
+  if (st.members.length >= R.opening.debutTeamSize) return '빈자리 없음';
   o.offers = o.offers.filter((x) => x !== c);
   const m = c.member;
   joinMember(st, m, R, F);
@@ -274,18 +466,19 @@ export function topCoreAverage(st: GameState, n: number): number {
 const allCoreAverage = (st: GameState) => topCoreAverage(st, st.members.length);
 
 /**
- * endDay가 날짜를 넘긴 뒤 부름. 그날 안 정한 후보는 다른 회사로, 평가일이면 평가.
+ * endDay가 날짜를 넘긴 뒤 부름. 그날 안 정한 후보는 다른 회사로, 7일째면 첫 주 보고, 평가일이면 평가.
  * 돌려주는 값 = 아침 브리핑 줄.
  */
 export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const o = st.opening;
-  if (!o || o.stage === 'done' || o.stage === 'prologue') return [];
+  if (!o || o.stage !== 'play') return [];
   const lines: string[] = [];
   for (const c of o.offers) {
     (st.otherCompany ??= []).push({ id: c.member.id, name: c.member.name, route: c.route, day: c.day, why: '놓침' });
     lines.push(render(OPENING_TEXT.lines.missed, { 이름: c.member.name }) ?? '');
   }
   o.offers = [];
+  buildWeekReport(st, R); // 7일째 아침: 대표 첫 주 보고(한 번)
   const cp = st.checkpoint;
   const C = R.opening;
   const def = C.checkpoints[Math.min(o.step, C.checkpoints.length - 1)]!;
@@ -302,19 +495,19 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     if (next) st.checkpoint = { day: next.day + o.extensions * C.extension.days, name: next.name, done: false, result: null };
     return lines;
   }
-  // 데뷔 평가
+  // 데뷔 평가: 고른 데뷔조가 통과하는지만(DEC-081). 끝에서 다시 고르지 않음
   const need = C.debutTeamSize;
   const short = st.members.length < need;
   const avg = topCoreAverage(st, need);
   const pass = !short && avg >= def.target;
   cp.done = true;
   cp.result = short
-    ? `미달 — 연습생 ${st.members.length}명(데뷔조 ${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 상위 ${need}명 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
+    ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
+    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
   lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
-    o.stage = 'debutPick';
-    lines.push(L.debutPass.replace('{n}', String(need)));
+    finishDebut(st, R, F);
+    lines.push(L.debutPass.replace('{n}', String(need)), L.debutDone);
     return lines;
   }
   o.extensions++;
@@ -324,26 +517,94 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   return lines;
 }
 
-export type DebutBlock = '단계' | '인원' | '없는 연습생';
-
-/** 데뷔조 고르기: 정확히 5명(DEC-077). 나머지는 회사를 떠남(다른 회사로). 달력은 데뷔 = 첫 활동기. */
-export function pickDebut(st: GameState, ids: string[], R: Rules, F: Fixture): DebutBlock | null {
-  const o = st.opening;
-  if (!o || o.stage !== 'debutPick') return '단계';
-  const uniq = [...new Set(ids)];
-  if (uniq.length !== R.opening.debutTeamSize) return '인원';
-  if (!uniq.every((id) => st.members.some((m) => m.id === id))) return '없는 연습생';
-  for (const m of st.members.filter((x) => !uniq.includes(x.id))) {
-    (st.otherCompany ??= []).push({ id: m.id, name: m.name, route: o.joined[m.id] ?? null, day: st.day, why: '데뷔조 탈락' });
-    removeMember(st, m.id);
+/**
+ * 데뷔: 데뷔일 · 달력(데뷔 = 첫 활동기). 데뷔조는 셀렉으로 이미 정함.
+ * 옛 저장(셀렉 전 판)에서 연습생이 5명보다 많으면 본업 평균 상위 5명만 남기고 나머지는 떠남.
+ */
+function finishDebut(st: GameState, R: Rules, F: Fixture): void {
+  const o = st.opening!;
+  const n = R.opening.debutTeamSize;
+  if (st.members.length > n) {
+    const core = (m: Member) => CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0);
+    const keep = [...st.members].sort((a, b) => core(b) - core(a)).slice(0, n).map((m) => m.id);
+    for (const m of st.members.filter((x) => !keep.includes(x.id))) {
+      (st.otherCompany ??= []).push({ id: m.id, name: m.name, route: o.joined[m.id] ?? null, day: st.day, why: '데뷔조 탈락' });
+      removeMember(st, m.id);
+    }
+    const gone = (id: string) => !keep.includes(id) && id !== 'manager' && id !== 'company';
+    for (const i of st.incidents) if (i.status === 'open' && i.members.some(gone)) i.status = 'done';
+    st.tags = st.tags.filter((t) => !t.subject.split('|').some(gone) && !gone(t.target));
+    st.queue = st.queue.filter((q) => !q.members.some(gone));
   }
-  const gone = (id: string) => !uniq.includes(id) && id !== 'manager' && id !== 'company';
-  for (const i of st.incidents) if (i.status === 'open' && i.members.some(gone)) { i.status = 'done'; }
-  st.tags = st.tags.filter((t) => !t.subject.split('|').some(gone) && !gone(t.target));
-  st.queue = st.queue.filter((q) => !q.members.some(gone));
   o.stage = 'done';
   st.company.debutDay = st.day;
   st.calendar = { comebacks: [st.day + R.opening.debutComebackOffset], day0Weekday: F.calendar.day0Weekday };
   st.mode = modeFor(st, st.day, F, R);
-  return null;
+}
+
+// ── 7일째 대표 첫 주 보고 ─────────────────────────────
+type WeekText = {
+  counts: string; state: Record<'low' | 'mid' | 'high', string>;
+  ceo: Record<string, Record<'up' | 'flat' | 'down', string[]>>;
+  trust: Record<'up' | 'flat' | 'down', string>;
+};
+const WK = OPENING_TEXT.weekReport as unknown as WeekText;
+
+/** 그 기간 업무 횟수(연습 맡기기 · 쉬기 · 카드 업무). processed id = d{날}:{업무}.{방식}:{멤버}:{큐}. */
+export function weekCounts(st: GameState, from: number, to: number): WeekReport['counts'] {
+  const out = { practice: 0, rest: 0, cards: 0 };
+  for (const p of st.processed) {
+    const m = /^d(\d+):([a-z_]+)\./.exec(p);
+    if (!m) continue;
+    const day = Number(m[1]);
+    if (day < from || day >= to || !taskDef(m[2]!)) continue;
+    if (m[2] === 'practice_group') out.practice++;
+    else if (m[2]!.startsWith('rest_')) out.rest++;
+    else out.cards++;
+  }
+  return out;
+}
+
+/** 7일째 아침(rules opening.weekReport.day)에 한 번. 신임 변화는 작게(월말 식 × trustScale), 화면엔 글만. */
+export function buildWeekReport(st: GameState, R: Rules): WeekReport | null {
+  const o = st.opening;
+  const W = R.opening.weekReport;
+  if (!o || o.stage !== 'play' || o.weekReport || st.day !== W.day) return null;
+  const from = o.weekStart?.day ?? 0;
+  const counts = weekCounts(st, from, st.day);
+  const band = (v: number) => (v < W.stateBands.low ? 'low' : v >= W.stateBands.high ? 'high' : 'mid');
+  const states = st.members.map((m) => ({ member: m.id, word: WK.state[band(Math.min(m.state.stamina, m.state.mental, m.state.motivation))] }));
+  // 점수(−1~1): 돈 · 사람 · 일(체면 줄 자리)
+  const C = R.notebook.ceoScore;
+  const fixedDay = Object.values(R.notebook.fixedCostPerDay[st.company.tier] ?? {}).reduce((a, b) => a + b, 0);
+  const net = st.company.balance - (o.weekStart?.balance ?? st.company.balance);
+  const money = Math.max(-1, Math.min(1, Math.round((net + fixedDay * (st.day - from)) / C.moneyUnit)));
+  const avg = st.members.reduce((a, m) => a + (m.state.stamina + m.state.mental + m.state.motivation) / 3, 0) / Math.max(1, st.members.length);
+  const people = avg >= C.peopleHigh ? 1 : avg < C.peopleLow ? -1 : 0;
+  const face = counts.cards >= W.busyCards ? 1 : counts.cards === 0 ? -1 : 0;
+  const style = ceoStyleOf(st);
+  const raw = ceoTrustChange(style, { money, people, face }, R) * W.trustScale;
+  const trustBy = Math.round(Math.max(-W.trustMax, Math.min(W.trustMax, raw)) * 10) / 10;
+  const mood = trustBy >= 0.5 ? 'up' : trustBy <= -0.5 ? 'down' : 'flat';
+  if (trustBy) {
+    applyEvent(st, { id: `week1:ceo`, day: st.day, minute: st.minute, kind: 'ceo_week', deltas: [{ kind: 'company', key: 'trust', by: trustBy }], contacts: [], memories: [] }, R);
+  }
+  const ceo = pickBy(WK.ceo[style]![mood], `week:${st.day}:${style}`);
+  o.weekReport = { day: st.day, counts, states, ceo, mood, trustBy, closed: false };
+  return o.weekReport;
+}
+
+export const openWeekReport = (st: GameState): WeekReport | null => (st.opening?.weekReport && !st.opening.weekReport.closed ? st.opening.weekReport : null);
+export function closeWeekReport(st: GameState): void {
+  if (st.opening?.weekReport) st.opening.weekReport.closed = true;
+}
+
+/** 첫 주 보고 화면 글(숫자는 횟수만). */
+export function weekReportText(st: GameState, rep: WeekReport): { counts: string; states: { name: string; word: string }[]; ceo: string; trust: string } {
+  return {
+    counts: WK.counts.replace('{practice}', String(rep.counts.practice)).replace('{rest}', String(rep.counts.rest)).replace('{cards}', String(rep.counts.cards)),
+    states: rep.states.map((x) => ({ name: st.members.find((m) => m.id === x.member)?.name ?? '', word: x.word })).filter((x) => x.name),
+    ceo: rep.ceo,
+    trust: WK.trust[rep.mood],
+  };
 }

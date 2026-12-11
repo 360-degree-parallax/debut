@@ -1,0 +1,47 @@
+/* 데뷔조 셀렉(DEC-081) · 첫 주 안내 · 7일째 보고. 한 화면(DEC-082): 셀렉은 머리 · 목록 · 아래 버튼이 100dvh 안에, 넘치면 목록만 안에서 스크롤. */
+.wrap.app.solo-wrap > main.sel-main { display: flex; flex-direction: column; overflow: hidden; padding: 8px 10px; }
+.select { margin: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 10px); padding: clamp(8px, 1.6vh, 14px) clamp(10px, 3vw, 16px); }
+.sel-head { flex: none; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sel-head h2 { margin: 0; font-size: 17px; }
+.sel-count { margin-left: auto; font-size: 13px; color: #444; }
+.sel-count b { font-family: var(--font-num); }
+.sel-intro { flex: none; }
+.sel-intro p { margin: 0 0 2px; font-size: clamp(13px, 1.2vh + 5px, 15px); line-height: 1.5; }
+.sel-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 2px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
+.sel-card { width: 100%; height: 100%; display: flex; align-items: flex-start; gap: 8px; text-align: left; padding: clamp(5px, 1vh, 9px) 8px; border-radius: 8px; background: #fafafb; }
+.sel-card.on { border-color: #1f8f74; box-shadow: inset 3px 0 0 #1f8f74; background: #effaf6; }
+.sel-card .dotface { flex: none; background: #e9e9ee; border-radius: 4px; }
+.sel-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sel-body b { font-size: 14px; }
+.sel-mark { color: #1f7a63; font-size: 12px; font-weight: 600; }
+.sel-words { font-size: 12px; color: #555; line-height: 1.4; overflow-wrap: anywhere; }
+.sel-asked { font-size: 11px; color: #6b6b72; }
+.sel-detail { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 8px); }
+.sel-back { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: #1f7a63; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.sel-who { flex: none; display: flex; gap: 10px; align-items: center; }
+.sel-who .dotface { background: #e9e9ee; border-radius: 6px; flex: none; }
+.sel-name { font-size: 17px; }
+.sel-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.sel-qa { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sel-qa li { padding: 6px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
+.sel-qa .q { font-size: 12px; color: #6b6b72; }
+.sel-qa .a { font-size: 14px; line-height: 1.5; }
+.sel-qs { flex: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.sel-q { font-size: 12.5px; min-height: 34px; padding: 3px 10px; border-radius: 16px; text-align: left; }
+@media (max-width: 400px) { .sel-qs { display: grid; grid-template-columns: 1fr 1fr; } .sel-q { padding: 3px 8px; } }
+.sel-detail button.wide { margin-top: 0; }
+.sel-foot { flex: none; }
+.sel-foot .hint { margin: 0 0 4px; }
+.sel-foot button.wide { margin-top: 0; }
+@media (max-height: 680px) { .sel-intro p + p { display: none; } }
+
+/* 첫 주 한 줄 안내 카드 */
+.guide { display: flex; gap: 8px; align-items: baseline; margin: 0 0 8px; padding: 6px 10px; border-left: 2px solid var(--t-accent); background: var(--t-accent-soft); color: var(--t-text); font-size: var(--fs-sm); line-height: 1.5; }
+.guide-tag { flex: none; font-size: var(--fs-xs); font-weight: 700; color: var(--t-accent); }
+
+/* 7일째 대표 첫 주 보고(월말 노트북 모양) */
+.wbook .mb-body { min-height: 0; }
+.wbook .mb-body p { margin: 4px 0; }
+.wbook .wb-states { margin: 0; }
+.wbook .wb-states li { padding: 4px 0; }

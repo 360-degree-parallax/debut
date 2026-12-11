@@ -18,7 +18,7 @@
   "notRevenue": ["아낀 돈"],
   "goals": [
     { "id": "debut", "label": "데뷔", "kind": "debut", "phase": "pre" },
-    { "id": "trainees", "label": "연습생 {n}명 모으기", "kind": "trainees", "phase": "pre" },
+    { "id": "trainees", "label": "데뷔조 {n}명 꾸리기", "kind": "trainees", "phase": "pre" },
     { "id": "first_incident", "label": "첫 사건 해결", "kind": "incident", "phase": "pre" },
     { "id": "first_black", "label": "첫 흑자", "kind": "black", "phase": "post" },
     { "id": "music_show_win", "label": "음방 1위", "kind": "none", "phase": "post" },

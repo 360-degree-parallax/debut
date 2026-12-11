@@ -247,7 +247,7 @@ describe('숨김 · 저장', () => {
     delete old.company.debutDay;
     old.version = 3;
     const back = deserialize(JSON.stringify(old));
-    expect(back.version).toBe(4);
+    expect(back.version).toBe(5);
     toMonthEnd(back);
     expect(openReport(back)).toBeDefined();
   });
