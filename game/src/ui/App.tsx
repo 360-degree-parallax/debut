@@ -106,7 +106,7 @@ function Today({ s, run }: { s: GameState; run: (f: (s: GameState) => unknown) =
   const [pick, setPick] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const need = taskArity(kind);
-  const toggle = (id: string) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-need)));
+  const toggle = (id: string) => { setErr(null); setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-need))); };
   const used = queueMinutes(s, F);
   const add = () => run((x) => { const e = act.enqueue(x, kind, pick); setErr(e); if (!e) setPick([]); });
   const todayLog = s.log.filter((l) => l.day === s.day);
@@ -120,7 +120,7 @@ function Today({ s, run }: { s: GameState; run: (f: (s: GameState) => unknown) =
           <h2>업무 큐 짜기 <span class="muted">{Math.round(used / 6) / 10} / {R.workdayMinutes / 60}시간</span></h2>
           <div class="row">
             {(Object.keys(TASK_LABEL) as TaskKind[]).map((k) => (
-              <button class={k === kind ? 'on' : ''} onClick={() => { setKind(k); setPick([]); }}>
+              <button class={k === kind ? 'on' : ''} onClick={() => { setKind(k); setPick((p) => p.slice(-taskArity(k))); setErr(null); }}>
                 {TASK_LABEL[k]} <span class="muted">{taskMinutes(k, F) / 60}h · {taskArity(k)}명</span>
               </button>
             ))}
@@ -131,7 +131,12 @@ function Today({ s, run }: { s: GameState; run: (f: (s: GameState) => unknown) =
             ))}
             <button class="primary" disabled={pick.length !== need} onClick={add}>큐에 넣기</button>
           </div>
-          {err && <p class="err">못 넣음: {err}</p>}
+          <p class="hint">
+            {pick.length < need
+              ? `${TASK_LABEL[kind]}: 멤버를 ${need - pick.length}명 더 고르세요 (${need}명 업무).`
+              : `${TASK_LABEL[kind]} — ${pick.map((id) => nameOf(s, id)).join(' · ')}. 「큐에 넣기」를 누르세요.`}
+          </p>
+          {err && <p class="err">못 넣음: {ERR_TEXT[err] ?? err}</p>}
           <ol class="queue">
             {s.queue.map((o) => (
               <li key={o.uid}>
@@ -169,6 +174,13 @@ function ResultList({ items }: { items: string[] }) {
   if (!items.length) return <p class="muted">아직 끝난 업무가 없다.</p>;
   return <ul class="results">{items.map((t, i) => <li key={i}>{t}</li>)}</ul>;
 }
+
+const ERR_TEXT: Record<string, string> = {
+  시간: '오늘 업무 시간(14시간)을 넘어요. 큐에서 하나를 빼세요.',
+  인원: '이 업무의 인원 수와 고른 멤버 수가 달라요.',
+  '중복 인원': '같은 멤버를 두 번 골랐어요.',
+  단계: '업무가 이미 진행 중이에요.',
+};
 
 const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
 

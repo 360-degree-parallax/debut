@@ -35,3 +35,4 @@ ul, ol { padding-left: 18px; margin: 6px 0; }
 .dev { margin-top: 16px; background: #fffbea; border-color: #f2d675; }
 .dev table { border-collapse: collapse; font-size: 12px; margin: 8px 0; width: 100%; }
 .dev th, .dev td { border: 1px solid #eadfa8; padding: 3px 6px; text-align: left; }
+.hint { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
