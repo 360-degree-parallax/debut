@@ -35,14 +35,13 @@
 | [bloom-fandom-ecosystem-v1](bloom-fandom-ecosystem-v1.md) · [bloom-format-and-fandom-terms-draft](bloom-format-and-fandom-terms-draft.md) | 팬군 · 팬덤 용어 | 가안 |
 | [bloom-training-wear-sdf-reference-draft](bloom-training-wear-sdf-reference-draft.md) | 연습복 레퍼런스(SDF) | 참고 |
 
-## 3. 옛 버전 — 일부만 유효
+## 3. 옛 버전 — 아직 살아 있는 데이터가 있어 남김
+- 지운 옛 버전(2026-12-11): 이름 아이데이션(git 8eaad31) · 시나리오 3C(BLOOM 이전 초안). git 기록에서 볼 수 있음.
 | 문서 | 아직 유효한 것 | 대체된 것 |
 |---|---|---|
 | [bloom-cast-season1-v1](bloom-cast-season1-v1.md) | 인물 ID(T01~T24) · 능력치 · 시드 순위 · 나이 | 이름 · 예명 → V5 이름(DEC-035) |
 | [bloom-core-cast-redesign-v4](bloom-core-cast-redesign-v4.md) | 핵심 5인 캐릭터성 방향 | 예명 · 외형 → V5(DEC-035 · 036) |
 | [bloom-core-cast-redesign-v3](bloom-core-cast-redesign-v3.md) | 인물 ID · 사건 골격(V4가 유지) | V4 → V5 |
-| [bloom-names-ideation-claude-2026-12-11](bloom-names-ideation-claude-2026-12-11.md) | 이름 후보 기록 | 확정 이름은 V5(DEC-034 → 035) |
-| [3c-analysis](3c-analysis.md) | — | BLOOM 이전 초안(DEC-018) |
 
 ## 4. 인계서 · 참고 자료
 - 인계서: [패션 · 라이프스타일](bloom-fashion-lifestyle-claude-handoff.md) · [주인공 미스터리](bloom-protagonist-mystery-claude-handoff.md)(Codex → Claude, 미스터리 12화 구조는 아직 안 함)
