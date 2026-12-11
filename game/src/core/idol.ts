@@ -7,7 +7,7 @@
 import idolJson from '../../data/idol-types.json';
 import tasksJson from '../../data/tasks.json';
 import type { Rules } from './config';
-import { SKILLS, SKILL_GROUPS, type GameState, type IdolProfile, type IdolTrack, type Member, type SkillId } from './model';
+import { CORE_SKILLS, SKILLS, SKILL_GROUPS, type GameState, type Grade, type IdolAct, type IdolProfile, type IdolTrack, type Member, type Roll, type SkillId } from './model';
 
 export type IdolFamily = '본업' | '현장력' | '스타성';
 export interface IdolCond { axes: SkillId[]; op: 'each' | 'avg'; min: number }
@@ -21,7 +21,9 @@ export interface IdolType {
   top?: boolean; // 아이돌의정석: 화면이 무지개 테두리 + 별
   note?: string;
 }
-export type GrowthKind = 'rise' | 'awaken' | 'reversal' | 'plateau';
+export type GrowthKind =
+  | 'rise' | 'awaken' | 'reversal' | 'effort' | 'clutch' | 'rediscover' | 'grit' // 배지
+  | 'plateau' | 'unfinished' | 'overlooked'; // 수첩 관찰 문구만(부정 힌트)
 export interface GrowthType {
   id: string;
   name: string;
@@ -32,19 +34,25 @@ export interface GrowthType {
   event?: boolean; // 사건성: 바로 표시, 다음 월말 미달이면 해제
   order?: number; // 성장 유형끼리 앞설 순서(작을수록 먼저)
   params?: Record<string, number>;
+  line?: string; // 수첩 관찰 문구(badge false). 숫자 · 문턱 없이
   note?: string;
 }
 
-const DATA = idolJson as unknown as { types: IdolType[]; growth: GrowthType[] };
+const DATA = idolJson as unknown as { types: IdolType[]; growth: GrowthType[]; actAreas: string[] };
 export const IDOL_TYPES: IdolType[] = DATA.types;
 export const GROWTH_TYPES: GrowthType[] = DATA.growth;
 /** 판정에 쓰는 경쟁력 유형(기록이 없는 킬링파트장인 등은 뺌). */
 const ACTIVE = IDOL_TYPES.filter((t) => t.enabled);
 /** 배지로 보일 수 있는 성장 유형(정체기 같은 관찰 문구는 뺌). */
 const GROWTH_BADGES = GROWTH_TYPES.filter((g) => g.enabled && g.badge && g.kind).sort((a, b) => (a.order ?? 9) - (b.order ?? 9));
-const PLATEAU = GROWTH_TYPES.find((g) => g.enabled && g.kind === 'plateau');
+/** 수첩 관찰 문구(배지 아님): 정체기 → 미완성에이스 → 저평가주 순서. */
+const NOTES = GROWTH_TYPES.filter((g) => g.enabled && !g.badge && g.kind).sort((a, b) => (a.order ?? 9) - (b.order ?? 9));
+const TASK_LIST = (tasksJson as unknown as { tasks: { id: string; area: string }[] }).tasks;
 /** 연습 업무(area '실력') id. 이 업무를 한 날 = 연습한 날. */
-const TRAIN_TASKS = new Set((tasksJson as unknown as { tasks: { id: string; area: string }[] }).tasks.filter((t) => t.area === '실력').map((t) => t.id));
+const TRAIN_TASKS = new Set(TASK_LIST.filter((t) => t.area === '실력').map((t) => t.id));
+/** 실제 활동 업무(현장 · 대외 · 여론 등, data actAreas). 멤버를 정해 맡긴 판정만 기록. */
+const ACT_TASKS = new Set(TASK_LIST.filter((t) => DATA.actAreas.includes(t.area)).map((t) => t.id));
+const GRADE_SCORE: Record<Grade, number> = { great: 3, success: 2, fail: 1, botch: 0 };
 
 export interface IdolChange { member: string; before: IdolProfile; after: IdolProfile }
 
@@ -145,7 +153,7 @@ export function initIdol(st: GameState, R: Rules): void {
 
 // ---- 성장 관측(28일 창) ----
 
-interface Window { gain: Skills; prevGain: Skills | null; growDays: number }
+interface Window { gain: Skills; prevGain: Skills | null; growDays: number; day: number; W: number }
 
 /** 최근 창 = 창 안 가장 이른 스냅샷 → 지금, 직전 창 = 그 앞 스냅샷 → 창 시작. */
 function observe(m: Member, tr: IdolTrack, day: number, W: number): Window | null {
@@ -158,8 +166,22 @@ function observe(m: Member, tr: IdolTrack, day: number, W: number): Window | nul
     gain: diff(m.skills, base.skills),
     prevGain: prev ? diff(base.skills, prev.skills) : null,
     growDays: tr.growDays.filter((d) => d >= day - W && d < day).length,
+    day, W,
   };
 }
+
+/** 판정 하나의 기대 등급 점수(대성공 3 · 성공 2 · 실패 1 · 대실패 0). 식은 judge.gradeOf와 같은 칸 나눔. */
+export function expectedScore(target: number, R: Rules): number {
+  const J = R.judge;
+  const t = Math.max(0, Math.min(100, target));
+  const great = Math.min(t, Math.max(1, Math.round(t * J.greatShare)));
+  const botch = Math.min(100 - t, Math.max(1, Math.round((100 - t) * J.botchShare)));
+  return (3 * great + 2 * (t - great) + 1 * (100 - t - botch)) / 100;
+}
+
+const inWin = (d: number, from: number, to: number) => d >= from && d < to;
+const actsIn = (tr: IdolTrack, from: number, to: number): IdolAct[] => (tr.acts ?? []).filter((a) => inWin(a.d, from, to));
+const meanDiff = (acts: IdolAct[]) => acts.reduce((a, x) => a + x.g - x.x, 0) / acts.length;
 
 function growthMet(g: GrowthType, m: Member, tr: IdolTrack, w: Window): boolean {
   const p = g.params ?? {};
@@ -176,6 +198,32 @@ function growthMet(g: GrowthType, m: Member, tr: IdolTrack, w: Window): boolean 
       const nowTop = Math.max(...skills.map((k) => m.skills[k]));
       return skills.some((k) => first[k] < firstTop && w.gain[k] >= p.minGain! && nowTop - m.skills[k] <= p.nearTop!);
     });
+  }
+  const from = w.day - w.W;
+  if (g.kind === 'effort') {
+    // 노력캐: 연습한 날이 많고, 그중 스스로 남은 날이 있음(숨은 근성은 읽지 않음)
+    const trained = tr.trainDays.filter((d) => inWin(d, from, w.day)).length;
+    const self = (tr.selfDays ?? []).filter((d) => inWin(d, from, w.day)).length;
+    return trained >= p.minTrainDays! && self >= p.minSelfDays!;
+  }
+  if (g.kind === 'clutch') {
+    // 실전파: 실제 활동에서 기대보다 좋은 결과가 이어짐
+    const acts = actsIn(tr, from, w.day);
+    return acts.length >= p.minActs! && meanDiff(acts) >= p.minDiff!;
+  }
+  if (g.kind === 'rediscover') {
+    // 재발견: 직전 창엔 활동이 있어도 대성공이 없다가, 최근 창에 대성공이 몰림
+    const prev = actsIn(tr, from - w.W, from);
+    const now = actsIn(tr, from, w.day);
+    return prev.length >= p.minPrevActs! && !prev.some((a) => a.g === 3) && now.filter((a) => a.g === 3).length >= p.minGreat!;
+  }
+  if (g.kind === 'grit') {
+    // 독기캐: 실패한 뒤 연습을 이어 가 실제로 오름
+    const fails = actsIn(tr, from, w.day).filter((a) => a.g <= 1);
+    if (fails.length < p.minFails!) return false;
+    const first = Math.min(...fails.map((a) => a.d));
+    const after = tr.trainDays.filter((d) => d > first && d < w.day).length;
+    return after >= p.minTrainAfter! && Math.max(...SKILLS.map((k) => w.gain[k])) >= p.minGain!;
   }
   return false;
 }
@@ -233,6 +281,8 @@ export function evaluateMonth(st: GameState, R: Rules): IdolChange[] {
     const keepFrom = st.day - 2 * I.windowDays;
     tr.growDays = tr.growDays.filter((d) => d >= keepFrom);
     tr.trainDays = tr.trainDays.filter((d) => d >= keepFrom);
+    if (tr.selfDays) tr.selfDays = tr.selfDays.filter((d) => d >= keepFrom);
+    if (tr.acts) tr.acts = tr.acts.filter((a) => a.d >= keepFrom);
     const growth = GROWTH_BADGES.find((g) => tr.valid.includes(g.id))?.id ?? null;
     tr.profile = { ...pickMainSub(tr, v, R), growth };
     const after = { ...tr.profile };
@@ -262,6 +312,22 @@ export function noteTraining(st: GameState, kind: string, memberIds: string[], d
   }
 }
 
+/** 스스로 연습한 날(사건 selfTrain이 열릴 때). */
+export function noteSelfTraining(st: GameState, memberId: string, day: number): void {
+  const tr = st.idol?.[memberId];
+  if (tr) addDay((tr.selfDays ??= []), day);
+}
+
+/** 실제 활동 업무(actAreas)의 판정 결과. 맡은 멤버마다 등급 점수 · 기대 점수를 남김. */
+export function noteActivity(st: GameState, kind: string, memberIds: string[], roll: Roll, day: number, R: Rules): void {
+  if (!ACT_TASKS.has(kind)) return;
+  const x = Math.round(expectedScore(roll.target, R) * 100) / 100;
+  for (const id of new Set(memberIds)) {
+    const m = st.members.find((y) => y.id === id);
+    if (m) (ensureTrack(st, m, R).acts ??= []).push({ d: day, g: GRADE_SCORE[roll.grade], x });
+  }
+}
+
 // ---- 화면용 ----
 
 /** 배지 이름 · 계열. top = 아이돌의정석(무지개 테두리 + 별). 배지가 아닌 id면 undefined. */
@@ -273,21 +339,44 @@ export function idolBadge(id: string): { name: string; family: IdolFamily | '성
   return undefined;
 }
 
+/** 관찰 문구 조건 하나. 창 = 최근 W일. */
+function noteMet(g: GrowthType, st: GameState, m: Member, tr: IdolTrack, W: number): boolean {
+  const p = g.params ?? {};
+  const from = st.day - W;
+  if (g.kind === 'plateau') {
+    // 정체기: 최근 창에 연습한 날이 많은데 모든 축이 거의 그대로(연습 축 기록이 없어 7축 전체로 봄)
+    const trained = tr.trainDays.filter((d) => inWin(d, from, st.day)).length;
+    if (trained < p.minTrainDays!) return false;
+    const base = [...tr.snaps].reverse().find((s) => s.day <= from); // 창 하나를 다 덮는 가장 최근 스냅샷
+    return !!base && SKILLS.every((k) => m.skills[k] - base.skills[k] < p.maxGain!);
+  }
+  if (g.kind === 'unfinished') {
+    // 미완성에이스: 본업은 높은데 실제 활동에선 기대보다 결과가 덜 나옴
+    const core = CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length;
+    const acts = actsIn(tr, from, st.day);
+    return core >= p.minCore! && acts.length >= p.minActs! && meanDiff(acts) <= p.maxDiff!;
+  }
+  if (g.kind === 'overlooked') {
+    // 저평가주: 7축 평균은 높은데 개인 활동 기회가 그룹 가운데값의 일부만
+    if (st.members.length < p.minGroup!) return false;
+    const avg = SKILLS.reduce((a, k) => a + m.skills[k], 0) / SKILLS.length;
+    if (avg < p.minAvg!) return false;
+    const counts = st.members.map((x) => { const t = st.idol[x.id]; return t ? actsIn(t, from, st.day).length : 0; }).sort((a, b) => a - b);
+    const mid = counts.length % 2 ? counts[(counts.length - 1) / 2]! : (counts[counts.length / 2 - 1]! + counts[counts.length / 2]!) / 2;
+    return mid >= p.minMedian! && actsIn(tr, from, st.day).length <= mid * p.ratio!;
+  }
+  return false;
+}
+
 /**
- * 매니저 수첩 한 줄(정체기 같은 관찰). 숫자 · 문턱은 넣지 않음. 없으면 null.
- * 정체기: 최근 창에 연습한 날이 많은데 모든 축이 거의 그대로(연습 축 기록이 없어 7축 전체로 봄).
+ * 매니저 수첩 한 줄(정체기 · 미완성에이스 · 저평가주 같은 관찰). 숫자 · 문턱은 넣지 않음. 없으면 null.
+ * 배지가 아니라 부정 힌트라서 수첩 문구로만(기획 §4).
  */
 export function observationLine(st: GameState, memberId: string, R?: Rules): string | null {
   const m = st.members.find((x) => x.id === memberId);
   const tr = st.idol[memberId];
-  if (!m || !tr || !PLATEAU) return null;
+  if (!m || !tr) return null;
   const W = R?.idol.windowDays ?? 28;
-  const p = PLATEAU.params ?? {};
-  const trained = tr.trainDays.filter((d) => d >= st.day - W && d < st.day).length;
-  if (trained < p.minTrainDays!) return null;
-  // 창 하나를 다 덮는 가장 최근 스냅샷과 비교
-  const base = [...tr.snaps].reverse().find((s) => s.day <= st.day - W);
-  if (!base) return null;
-  const flat = SKILLS.every((k) => m.skills[k] - base.skills[k] < p.maxGain!);
-  return flat ? '연습은 빠짐없이 나오는데 요즘 실력이 제자리걸음이다. 방식을 바꿔 볼 때일지도.' : null;
+  const g = NOTES.find((x) => noteMet(x, st, m, tr, W));
+  return g?.line ?? null;
 }

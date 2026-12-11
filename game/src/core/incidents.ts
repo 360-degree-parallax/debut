@@ -6,8 +6,9 @@ import { RULES, type Rules } from './config';
 import { buildEvent, type Effects } from './effects';
 import { applyEvent, type GameEvent } from './events';
 import { rollCheck } from './judge';
+import { noteSelfTraining } from './idol';
 import { meetsNeed } from './manager';
-import { CORE_SKILLS, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
+import { CORE_SKILLS, type CeoStyle, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
 import type { Rng } from './rng';
 import { render } from '../text/josa';
 
@@ -22,9 +23,13 @@ export interface IncidentOption {
   reply: string | null;
 }
 
+export type IncidentPeriod = 'pre' | 'post';
+
 export interface IncidentDef {
   id: string;
   side?: string; // 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장(분류만)
+  family?: string; // 묶음(분류만). '대표 지시' = 대표가 회사 이익과 멤버를 맞바꾸라고 하는 사건
+  source?: string; // 근거 문서(가안 값의 출처)
   channel: Channel;
   title: string;
   blocking: boolean;
@@ -32,14 +37,25 @@ export interface IncidentDef {
   cooldown: number; // 일
   pair?: boolean;
   /** 발생 조건 숫자(가안). hard = 문턱, soft = 가벼운 조건, p = 확률, day = 며칠째부터. 뜻은 TRIGGERS의 같은 id. */
-  t?: { hard?: number; soft?: number; p?: number; day?: number; stamina?: number };
+  t?: {
+    hard?: number; soft?: number; p?: number; day?: number; stamina?: number;
+    /** 시기: pre = 데뷔 전, post = 데뷔 뒤. 없으면 둘 다. */
+    period?: IncidentPeriod;
+    /** 숨은 대표 성향별 확률 배율(p에 곱함). 없는 성향은 1, 0이면 안 열림. */
+    ceo?: Partial<Record<CeoStyle, number>>;
+  };
   weight?: number;
+  /** 이 사건이 열리면 대상 멤버가 스스로 연습한 날로 셈(아이돌 성장 유형 노력캐 기록). */
+  selfTrain?: boolean;
   text: string;
   default: { by: 'talk' | 'grit' | 'swing' | 'stubborn'; high: string; low: string } | { fixed: string };
   options: IncidentOption[];
 }
 
-export const INCIDENTS: IncidentDef[] = (incidentsJson as unknown as { incidents: IncidentDef[] }).incidents;
+const DATA = incidentsJson as unknown as { incidents: IncidentDef[]; familyGap?: Record<string, number> };
+export const INCIDENTS: IncidentDef[] = DATA.incidents;
+/** 묶음(family) → 마지막으로 열린 날부터 다시 열리기까지 날수(가안). '_'로 시작하는 키는 설명. */
+export const FAMILY_GAP: Record<string, number> = Object.fromEntries(Object.entries(DATA.familyGap ?? {}).filter(([k]) => !k.startsWith('_')));
 export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id);
 
 export const absMin = (day: number, minute: number) => day * 1440 + minute;
@@ -87,6 +103,36 @@ const groupToMember = (soft: (st: GameState) => boolean, sel?: (st: GameState) =
 const coreAvg = (m: Member) => CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length;
 const guardOf = (st: GameState, m: Member) => st.rel.mgr[m.id]?.guard ?? 0;
 const H = (t: NonNullable<IncidentDef['t']>) => t.hard ?? Infinity;
+const lowestCore = (s: GameState) => s.members.reduce((a, b) => (coreAvg(b) < coreAvg(a) ? b : a));
+const lowestStamina = (s: GameState) => s.members.reduce((a, b) => (b.state.stamina < a.state.stamina ? b : a));
+const topAllure = (s: GameState) => s.members.reduce((a, b) => (b.skills.allure + b.skills.stage > a.skills.allure + a.skills.stage ? b : a));
+
+/** 지금 시기: 데뷔일이 정해졌고 그날이 지났으면 post. */
+export function periodOf(st: GameState): IncidentPeriod {
+  const d = st.company.debutDay;
+  return typeof d === 'number' && st.day >= d ? 'post' : 'pre';
+}
+/** 시기 조건을 통과하는가. */
+export const periodOk = (st: GameState, t: NonNullable<IncidentDef['t']>) => !t.period || t.period === periodOf(st);
+/** 숨은 대표 성향에 따른 확률 배율. 성향이 비었으면(옛 저장) 실리로 봄. */
+export function ceoScale(st: GameState, t: NonNullable<IncidentDef['t']>): number {
+  if (!t.ceo) return 1;
+  const style = (st.company.ceoStyle || '실리') as CeoStyle;
+  return t.ceo[style] ?? 1;
+}
+/** 같은 묶음 사건이 최근 gap일 안에 열렸으면 쉼. */
+export function familyResting(st: GameState, def: IncidentDef): boolean {
+  const gap = def.family ? FAMILY_GAP[def.family] : undefined;
+  if (!gap) return false;
+  return st.incidents.some((i) => i.day > st.day - gap && incidentDef(i.id)?.family === def.family);
+}
+/** 시기 · 대표 성향을 반영한 발생 조건(p만 바뀜). 안 열리면 null. */
+export function gateTrigger(st: GameState, t: NonNullable<IncidentDef['t']>): NonNullable<IncidentDef['t']> | null {
+  if (!periodOk(st, t)) return null;
+  const k = ceoScale(st, t);
+  if (k <= 0) return null;
+  return k === 1 || t.p === undefined ? t : { ...t, p: t.p * k };
+}
 
 /** 방금 끝난 업무가 현장 업무면 그 멤버(그룹 업무면 아무나). processed 끝 = 방금 반영한 업무 사건 id. */
 function lastFieldMembers(st: GameState): string[] | null {
@@ -131,6 +177,30 @@ const TRIGGERS: Record<string, Trigger> = {
     return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
   },
   variety_offer: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
+  // ── 대표 지시(회사 이익 ↔ 멤버). 확률은 t.ceo 배율로 대표 성향마다 다름 ──
+  ceo_extra_gig: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
+  ceo_push_one: (st, rng, t) => groupToMember((s) => s.members.length >= 2, topAllure)(st, rng, t),
+  ceo_private: (st, rng, t) => groupToMember(() => true)(st, rng, t),
+  ceo_sponsor: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
+  ceo_settle_delay: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
+  ceo_rest_order: (st, rng, t) => byGroup(() => false, (s) => s.members.some((m) => m.state.stamina < (t.soft ?? 0)))(st, rng, t),
+  ceo_award_push: (st, rng, t) => groupToMember((s) => lowestStamina(s).state.stamina < (t.soft ?? 0), lowestStamina)(st, rng, t),
+  ceo_trainee_warn: (st, rng, t) => groupToMember((s) => s.members.length >= 2, lowestCore)(st, rng, t),
+  // ── 무대 아래(DEC-083): 매니저만 보는 얼굴 ──
+  alone_practice: (st, rng, t) => byMember(null, (m) => m.state.motivation >= (t.soft ?? 100))(st, rng, t),
+  // 월말 평가 며칠 전(soft = 달 안 날짜 하한)
+  eval_eve: (st, rng, t) => groupToMember((s) => s.day % RULES.idol.monthDays >= (t.soft ?? Infinity), lowestCore)(st, rng, t),
+  parent_call: (st, rng, t) => groupToMember(() => true)(st, rng, t),
+  dorm_snack: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
+  skip_meal: (st, rng, t) => byMember(null, (m) => m.state.stamina < (t.soft ?? 0))(st, rng, t),
+  birthday: (st, rng, t) => groupToMember(() => true)(st, rng, t),
+  hair_shop: (st, rng, t) => byMember(null, (m) => m.state.stamina < (t.soft ?? 0))(st, rng, t),
+  after_stage: (st, rng, t) => {
+    const who = lastFieldMembers(st);
+    if (!who || !st.members.length || !roll(rng, t.p)) return [];
+    return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
+  },
+  name_search: (st, rng, t) => byMember(null, (m) => m.state.mental < (t.soft ?? 0))(st, rng, t),
 };
 export const TRIGGER_IDS = Object.keys(TRIGGERS);
 
@@ -150,6 +220,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   };
   st.incidents.push(inc);
   st.cooldown[k] = st.day + def.cooldown;
+  if (def.selfTrain) for (const id of members) noteSelfTraining(st, id, st.day);
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
@@ -174,8 +245,8 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
   const cands: { def: IncidentDef; c: Candidate }[] = [];
   for (const def of INCIDENTS) {
     const trig = TRIGGERS[def.id];
-    const t = def.t ?? {};
-    if (!trig || st.day < (t.day ?? 0)) continue;
+    const t = gateTrigger(st, def.t ?? {});
+    if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def)) continue;
     if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
     for (const c of trig(st, rng, t)) {
       const k = keyOf(def.id, c.members);
@@ -198,7 +269,10 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     nToday++;
     opened.push(inc);
     recent.push(inc);
-    for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.def.id === def.id) cands.splice(i, 1);
+    for (let i = cands.length - 1; i >= 0; i--) {
+      const d = cands[i]!.def;
+      if (d.id === def.id || (def.family && d.family === def.family && FAMILY_GAP[def.family])) cands.splice(i, 1);
+    }
   }
   return opened;
 }

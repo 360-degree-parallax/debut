@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay, type Hooks } from '../src/core/day';
 import { applyEvent } from '../src/core/events';
-import { evaluateMonth, GROWTH_TYPES, IDOL_TYPES, idolBadge, initIdol, observationLine, type IdolChange } from '../src/core/idol';
+import { evaluateMonth, expectedScore, GROWTH_TYPES, IDOL_TYPES, idolBadge, initIdol, observationLine, type IdolChange } from '../src/core/idol';
+import { forceIncident } from '../src/core/incidents';
 import { SKILLS, type GameState, type SkillId } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
@@ -41,11 +42,23 @@ describe('아이돌 유형 데이터', () => {
     for (const t of IDOL_TYPES) for (const c of t.conds) for (const a of c.axes) expect(SKILLS).toContain(a);
     expect(IDOL_TYPES.find((t) => t.id === 'IDOL-23')!.enabled).toBe(false);
   });
-  it('성장 유형은 떡상주 · 각성캐 · 반전캐만 배지, 정체기는 관찰 문구, 나머지는 꺼짐', () => {
+  it('성장 유형: 기록으로 계산되는 7종만 배지, 부정 힌트 3종은 관찰 문구, 나머지는 꺼짐', () => {
     const on = GROWTH_TYPES.filter((g) => g.enabled && g.badge).map((g) => g.name).sort();
-    expect(on).toEqual(['각성캐', '떡상주', '반전캐'].sort());
-    expect(GROWTH_TYPES.find((g) => g.name === '정체기')!.badge).toBe(false);
-    expect(GROWTH_TYPES.find((g) => g.name === '화제의 신예')!.enabled).toBe(false);
+    expect(on).toEqual(['각성캐', '떡상주', '반전캐', '노력캐', '실전파', '독기캐', '재발견'].sort());
+    const notes = GROWTH_TYPES.filter((g) => g.enabled && !g.badge).map((g) => g.name).sort();
+    expect(notes).toEqual(['정체기', '미완성에이스', '저평가주'].sort());
+    for (const g of GROWTH_TYPES.filter((x) => x.enabled && !x.badge)) {
+      expect(g.line, g.name).toBeTruthy();
+      expect(g.line!, g.name).not.toMatch(/\d/);
+    }
+    // 발굴 · 연습 효율 · 개인 반응 · 트임 기록이 아직 없음 → 꺼짐. 화제의 신예는 이름 미정
+    const off = GROWTH_TYPES.filter((g) => !g.enabled).map((g) => g.name).sort();
+    expect(off).toEqual(['숨은보석', '재능캐', '대기만성', '입덕 부정기', '포텐 폭발', '화제의 신예'].sort());
+    // 켜진 성장 유형은 모두 계산 방식(kind) · 숫자(params)가 있음
+    for (const g of GROWTH_TYPES.filter((x) => x.enabled)) {
+      expect(g.kind, g.name).toBeTruthy();
+      expect(Object.keys(g.params ?? {}).length, g.name).toBeGreaterThan(0);
+    }
   });
   it('배지: 아이돌의정석만 top, 정체기는 배지 아님', () => {
     expect(idolBadge('IDOL-05')).toEqual({ name: '아이돌의정석', family: '본업', top: true });
@@ -235,6 +248,104 @@ describe('성장 유형', () => {
     expect(line).not.toMatch(/\d/);
     track(st).trainDays = [30, 31];
     expect(observationLine(st, id(st), R)).toBeNull();
+  });
+});
+
+describe('성장 유형: 활동 · 자발 기록', () => {
+  const act = (d: number, g: number, x = 1.6) => ({ d, g, x });
+  it('기대 점수: 성공 가능성이 높을수록 크고 0~3 안', () => {
+    const lo = expectedScore(20, R), mid = expectedScore(50, R), hi = expectedScore(90, R);
+    expect(lo).toBeLessThan(mid);
+    expect(mid).toBeLessThan(hi);
+    for (const v of [lo, mid, hi]) { expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(3); }
+  });
+  it('노력캐: 연습한 날이 많고 스스로 남은 날이 있으면 2회 연속으로 확정', () => {
+    const st = newGame(3, one, R, F);
+    setSkills(st, all(40));
+    initIdol(st, R);
+    track(st).trainDays = Array.from({ length: 13 }, (_, i) => 5 + i);
+    track(st).selfDays = [6, 8, 10, 12];
+    monthEnd(st, 1);
+    expect(track(st).profile.growth).toBeNull();
+    track(st).trainDays.push(...Array.from({ length: 13 }, (_, i) => 30 + i));
+    track(st).selfDays!.push(31, 33, 35, 37);
+    monthEnd(st, 2);
+    expect(track(st).profile.growth).toBe('GROW-03');
+  });
+  it('노력캐: 스스로 남은 날이 모자라면 아님', () => {
+    const st = newGame(3, one, R, F);
+    setSkills(st, all(40));
+    initIdol(st, R);
+    track(st).trainDays = [...Array.from({ length: 13 }, (_, i) => 5 + i), ...Array.from({ length: 13 }, (_, i) => 30 + i)];
+    track(st).selfDays = [6, 31];
+    monthEnd(st, 1);
+    monthEnd(st, 2);
+    expect(track(st).profile.growth).toBeNull();
+  });
+  it('실전파: 활동에서 기대보다 좋은 결과가 두 달 이어짐', () => {
+    const st = newGame(3, one, R, F);
+    setSkills(st, all(40));
+    initIdol(st, R);
+    track(st).acts = [act(3, 3), act(5, 3), act(8, 2), act(12, 3)];
+    monthEnd(st, 1);
+    track(st).acts!.push(act(30, 3), act(33, 3), act(36, 2), act(40, 2));
+    monthEnd(st, 2);
+    expect(track(st).profile.growth).toBe('GROW-06');
+  });
+  it('재발견: 직전 창에 대성공 없음 → 최근 창 대성공 셋이면 바로 표시, 다음 달 미달이면 해제', () => {
+    const st = newGame(3, one, R, F);
+    setSkills(st, all(40));
+    initIdol(st, R);
+    monthEnd(st, 1);
+    track(st).acts = [act(30, 2), act(32, 1), act(35, 2), act(40, 1), act(58, 3), act(60, 3), act(62, 3)];
+    monthEnd(st, 2); // 27~55: 직전 창 없음
+    expect(track(st).profile.growth).not.toBe('GROW-13');
+    monthEnd(st, 3); // 55~83: 직전 창(27~55)에 대성공 0, 최근 창 대성공 3
+    expect(track(st).profile.growth).toBe('GROW-13');
+    monthEnd(st, 4);
+    expect(track(st).profile.growth).not.toBe('GROW-13');
+  });
+  it('독기캐: 실패 두 번 뒤 연습을 이어 가 한 축이 오름', () => {
+    const st = newGame(3, one, R, F);
+    setSkills(st, all(40));
+    initIdol(st, R);
+    track(st).acts = [act(2, 1), act(4, 0)];
+    track(st).trainDays = [5, 6, 7, 8, 9, 10];
+    setAxis(st, 'dance', 44);
+    monthEnd(st, 1);
+    track(st).acts!.push(act(30, 1), act(31, 1));
+    track(st).trainDays.push(32, 33, 34, 35, 36, 37);
+    setAxis(st, 'dance', 48);
+    monthEnd(st, 2);
+    expect(track(st).profile.growth).toBe('GROW-09');
+  });
+  it('미완성에이스 · 저평가주는 배지가 아니라 수첩 문구(숫자 없음)', () => {
+    const st = newGame(3, F.memberIds, R, F);
+    for (let i = 0; i < st.members.length; i++) setSkills(st, all(75), i);
+    initIdol(st, R);
+    st.day = 40;
+    const [a, b, c] = st.members.map((m) => m.id) as [string, string, string];
+    st.idol[a]!.acts = [act(20, 0, 2), act(22, 1, 2), act(25, 0, 2), act(30, 1, 2)];
+    const un = observationLine(st, a, R);
+    expect(un).toBe(GROWTH_TYPES.find((g) => g.id === 'GROW-07')!.line);
+    st.idol[b]!.acts = [act(20, 2), act(22, 2), act(24, 2)];
+    st.idol[c]!.acts = [];
+    expect(observationLine(st, c, R)).toBe(GROWTH_TYPES.find((g) => g.id === 'GROW-08')!.line);
+    expect(observationLine(st, b, R)).toBeNull();
+    expect(st.idol[a]!.profile.growth).toBeNull();
+  });
+  it('기록 연결: 현장 업무 판정은 활동으로, 연습 업무는 아님, 불 꺼진 연습실은 자발 연습으로', () => {
+    const st = newGame(3, one, R, F);
+    initIdol(st, R);
+    const mid = id(st);
+    const base = { day: 5, minute: 600, contacts: [], memories: [], deltas: [], actors: [mid] };
+    applyEvent(st, { ...base, id: 'a1', kind: 'field_escort', roll: { target: 60, roll: 5, grade: 'great', skill: 'route' } }, R);
+    applyEvent(st, { ...base, id: 'a1', kind: 'field_escort', roll: { target: 60, roll: 5, grade: 'great', skill: 'route' } }, R); // 같은 사건 두 번 = 한 번
+    applyEvent(st, { ...base, id: 'a2', kind: 'train_solo', roll: { target: 60, roll: 90, grade: 'fail', skill: 'coach' } }, R);
+    expect(track(st).acts).toHaveLength(1);
+    expect(track(st).acts![0]!.g).toBe(3);
+    expect(forceIncident(st, 'alone_practice', [mid])).toBeTruthy();
+    expect(track(st).selfDays).toEqual([st.day]);
   });
 });
 

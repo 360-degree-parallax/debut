@@ -154,7 +154,11 @@ export interface IdolTrack {
   snaps: { day: number; skills: Record<SkillId, number> }[]; // 월말 실력 스냅샷(처음 포함)
   growDays: number[]; // 실력이 오른 날
   trainDays: number[]; // 연습한 날
+  selfDays?: number[]; // 스스로 연습한 날(사건 selfTrain, 노력캐)
+  acts?: IdolAct[]; // 실제 활동(현장 · 대외 · 여론 업무) 판정 기록 — 실전파 · 재발견 · 독기캐 · 관찰 문구
 }
+/** 활동 한 번: 날 · 등급 점수(대성공 3 · 성공 2 · 실패 1 · 대실패 0) · 그 판정의 기대 점수. */
+export interface IdolAct { d: number; g: number; x: number }
 
 /** 공백기 한 주(DEC-059). 계획 → 실행(날짜 순서로 하루씩) → 주말 묶음. 엔진은 week.ts. */
 export type RoutinePreset = 'recover' | 'balance' | 'focus';

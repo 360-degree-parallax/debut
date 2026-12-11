@@ -110,6 +110,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   ev.contacts.push(...ev2.contacts);
   ev.memories.push(...ev2.memories);
   // 매니저 경험: 대성공 2 · 그 밖 1 (+ 접근 방식 보너스). 대실패에서도 배운다(가안)
+  if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? 2 : 1) + (appr.xp ?? 0) });
   let note: string | undefined;
   if (def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
