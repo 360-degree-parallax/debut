@@ -11,7 +11,8 @@ import { pickOneLiner } from '../text/oneliners';
 import { DevPanel } from '../dev/DevPanel';
 
 const KEY = 'debut-save';
-const DEV = new URLSearchParams(location.search).has('dev');
+// 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
+const DEV = new URLSearchParams(location.search).has('dev') || location.hash === '#dev';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -29,7 +30,11 @@ export function App() {
   const st = useRef<GameState>(load());
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const redraw = () => { st.current.lastReal = Date.now(); localStorage.setItem(KEY, serialize(st.current)); setN((n) => n + 1); };
+  const redraw = () => {
+    st.current.lastReal = Date.now();
+    try { localStorage.setItem(KEY, serialize(st.current)); } catch { /* 저장 못 하는 환경이면 이번 창에서만 진행 */ }
+    setN((n) => n + 1);
+  };
   const run = (f: (s: GameState) => unknown) => { f(st.current); redraw(); };
 
   // 실제 시계: 게임 1시간 = 실제 1분(가안). 창을 닫았다 열면 지난 만큼 따라잡음(지금 큐 끝까지).

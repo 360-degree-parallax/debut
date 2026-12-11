@@ -1,5 +1,5 @@
 /* 시험판 화면: 업무 문서처럼 건조하게(devices.md §3-5). 디자인 고도화는 P1 뒤. */
-:root { --fg: #1d1d1f; --muted: #8a8a8e; --line: #e4e4e7; --accent: #2f6fed; --bg: #f6f6f7; --card: #fff; --new: #eef4ff; }
+:root { color-scheme: light; --fg: #1d1d1f; --muted: #8a8a8e; --line: #e4e4e7; --accent: #2f6fed; --bg: #f6f6f7; --card: #fff; --new: #eef4ff; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.55 -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--fg); background: var(--bg); }
 .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }

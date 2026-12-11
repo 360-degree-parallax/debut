@@ -11,6 +11,9 @@ npm run build        # dist/ 정적 파일
 npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data 복사
 ```
 
+## 웹페이지
+https://claude.ai/artifact/XeQ9t2U7A7ZgBMjpUvZ8G7 (Claude 아티팩트, 처음엔 소유자만 봄; slug `f82af2a9-2d89-46bd-b7fd-bc83ca207358`). 주소 끝에 `#dev`를 붙이면 개발자 도구. 다시 올릴 때는 `npm run build` 뒤 `dist/` 파일을 같은 slug로 게시.
+
 ## 지금 되는 것 (2026-12-11)
 - 하루 루프: 아침 브리핑 → 업무 큐 짜기 → 진행(게임 1시간 = 실제 1분) → 밤 정산 → 다음 날. 브라우저에 자동 저장, 창을 닫았다 열면 지난 시간만큼 따라잡음.
 - 시험 업무 3종: 일정 조율 · 합동 연습 · 갈등 중재 → 관계 변화 · 기억 · 꼬리표 · 멤버 톡 · 결과 줄.
