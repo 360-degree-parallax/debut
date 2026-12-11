@@ -56,7 +56,7 @@
 
 - 화면 = 현실 물건(DEC-046): [con-05-devices.md](con-05-devices.md)
 - 메인 진행 — 프린세스 메이커식 그룹(가안): [con-05-main-loop-pm.md](con-05-main-loop-pm.md)
-- 캐릭터 스키마(글 베리에이션용, 가안): [con-05-character-schema.md](con-05-character-schema.md)
+- 3급 글 스키마(공통 문장 틀 + 캐릭터 끼움, 가안): [con-05-character-schema.md](con-05-character-schema.md)
 
 ## 7. 정할 것
 - 연애 개인 스토리를 가진 인물은 누구 · 몇 명인가
