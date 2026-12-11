@@ -1,5 +1,6 @@
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SAVE_VERSION, type GameState } from './model';
+import { hashStr } from './rng';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
@@ -28,4 +29,81 @@ export function deserialize(text: string): GameState {
 
 export function clone(st: GameState): GameState {
   return structuredClone(st);
+}
+
+// ── 저장 내보내기 · 가져오기(글 한 덩어리) ─────────────
+// 화면 층이 이 글을 파일 · 클립보드로 옮긴다(여기는 DOM 없음). 검사합은 손으로 고친 흔적을 알리는 표시일 뿐, 막지 않는다.
+
+/** 내보내기 글 형식 번호(게임 저장 버전 SAVE_VERSION과 따로). */
+export const EXPORT_FORMAT = 1;
+const EXPORT_TAG = 'DEBUT';
+
+interface ExportEnvelope { game: string; format: number; version: number; sum: string; state: unknown }
+
+const sumOf = (state: unknown) => hashStr(JSON.stringify(state)).toString(16).padStart(8, '0');
+
+/** 지금 판 → 내보내기 글(버전 · 검사합이 붙은 JSON). */
+export function exportSave(st: GameState): string {
+  const state = JSON.parse(serialize(st)) as unknown;
+  const env: ExportEnvelope = { game: EXPORT_TAG, format: EXPORT_FORMAT, version: st.version, sum: sumOf(state), state };
+  return JSON.stringify(env);
+}
+
+export type ImportResult =
+  | { ok: true; state: GameState; edited: boolean; from: number; notes: string[] }
+  | { ok: false; error: string };
+
+const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'object' && !Array.isArray(x);
+const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+
+/** 변환 뒤 판이 엔진이 돌 수 있는 모양인지. 빠진 칸 이름(한국어)을 돌려줌. */
+function missingParts(s: Record<string, any>): string[] {
+  const out: string[] = [];
+  if (!isNum(s.day) || s.day < 0) out.push('날짜');
+  if (!isNum(s.minute) || s.minute < 0 || s.minute > 1439) out.push('시각');
+  if (!isNum(s.rng)) out.push('난수');
+  if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string')) out.push('멤버');
+  if (!isObj(s.company) || !isNum(s.company.balance) || !isNum(s.company.trust)) out.push('회사');
+  if (!isObj(s.group) || !['popularity', 'fandom', 'opinion'].every((k) => isNum(s.group[k]))) out.push('그룹');
+  if (!isObj(s.manager) || !isNum(s.manager.energy)) out.push('매니저');
+  if (!isObj(s.rel) || !isObj(s.rel.mgr) || !isObj(s.rel.pairs)) out.push('관계');
+  if (!Array.isArray(s.processed)) out.push('처리한 사건');
+  return out;
+}
+
+/**
+ * 내보내기 글 → 판. 형식 · 버전을 보고 옛 판은 변환 함수로 바꿔 씀.
+ * 내보내기 봉투 없이 저장 JSON(브라우저 저장 그대로)만 와도 받는다(검사합 없음 → edited false).
+ * edited = 검사합이 안 맞음(손으로 고친 흔적). 막지 않고 표시만.
+ */
+export function importSave(text: string): ImportResult {
+  const t = (text ?? '').trim();
+  if (!t) return { ok: false, error: '저장 글이 비어 있습니다.' };
+  let raw: unknown;
+  try { raw = JSON.parse(t); } catch { return { ok: false, error: '저장 글을 읽을 수 없습니다. 글이 잘렸거나 다른 글이 섞였는지 확인해 주세요.' }; }
+  if (!isObj(raw)) return { ok: false, error: '이 게임의 저장 글이 아닙니다.' };
+  let state: unknown, edited = false;
+  const notes: string[] = [];
+  if ('game' in raw || 'format' in raw) {
+    if (raw.game !== EXPORT_TAG) return { ok: false, error: '이 게임의 저장 글이 아닙니다.' };
+    if (!isNum(raw.format)) return { ok: false, error: '저장 글 형식 번호가 없습니다.' };
+    if (raw.format > EXPORT_FORMAT) return { ok: false, error: '더 새 판 게임에서 내보낸 저장입니다. 게임을 새로 고친 뒤 다시 불러 주세요.' };
+    if (!isObj(raw.state)) return { ok: false, error: '저장 글에 게임 내용이 없습니다.' };
+    state = raw.state;
+    edited = raw.sum !== sumOf(state) || raw.version !== raw.state.version;
+  } else state = raw;
+  if (!isObj(state)) return { ok: false, error: '이 게임의 저장 글이 아닙니다.' };
+  if (!isNum(state.version)) return { ok: false, error: '저장 버전이 없습니다.' };
+  const from = state.version;
+  if (from > SAVE_VERSION) return { ok: false, error: `더 새 버전의 저장(${from}판)입니다. 게임을 새로 고친 뒤 다시 불러 주세요.` };
+  if (from < SAVE_VERSION && !MIGRATIONS[from]) return { ok: false, error: `너무 옛 버전의 저장(${from}판)이라 이어 할 수 없습니다.` };
+  let st: GameState;
+  try { st = deserialize(JSON.stringify(state)); } catch (e) {
+    return { ok: false, error: `저장을 바꾸다 멈췄습니다: ${e instanceof Error ? e.message : String(e)}` };
+  }
+  const miss = missingParts(st as unknown as Record<string, any>);
+  if (miss.length) return { ok: false, error: `저장 내용이 빠졌습니다(${miss.join(' · ')}).` };
+  if (from < SAVE_VERSION) notes.push(`옛 저장(${from}판)을 지금 판(${SAVE_VERSION}판)으로 바꿨습니다.`);
+  if (edited) notes.push('내보낸 뒤 손으로 고친 흔적이 있습니다.');
+  return { ok: true, state: st, edited, from, notes };
 }

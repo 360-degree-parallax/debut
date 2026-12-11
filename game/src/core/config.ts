@@ -1,6 +1,7 @@
 // config/rules.json에서 값만 꺼낸다. 엔진은 이 모양의 객체를 주입받는다(테스트에서 바꿔 끼우기 쉽게).
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
+import type { CompanyRules } from './company';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -44,6 +45,8 @@ export interface Rules {
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
+  /** 회사 운영 · 데뷔 뒤 목표(manager-company §15-4, 가안). 엔진은 company.ts. */
+  company: CompanyRules;
 }
 
 export interface NotebookRules {
@@ -136,6 +139,7 @@ export const RULES: Rules = {
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
+  company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */
