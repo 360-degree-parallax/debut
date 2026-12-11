@@ -1,5 +1,6 @@
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { RULES, TEST_FIXTURE } from './core/config';
+import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { pairKey, type GameState, type ResultCard } from './core/model';
@@ -86,14 +87,27 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
 }
 
-const hooks: Hooks = { onTask, onIncident };
+let idolNews: string[] = [];
+function onIdol(st: GameState, changes: IdolChange[]) {
+  for (const c of changes) {
+    const name = st.members.find((m) => m.id === c.member)?.name ?? c.member;
+    const now = c.after.main ? idolBadge(c.after.main)?.name : undefined;
+    const was = c.before.main ? idolBadge(c.before.main)?.name : undefined;
+    if (now && now !== was) idolNews.push(`${name} — 요즘 「${now}」 소리를 듣는다.`);
+    else if (!now && was) idolNews.push(`${name} — 「${was}」 소리가 뜸해졌다.`);
+    else idolNews.push(`${name}의 평판이 조금 달라졌다.`);
+  }
+}
+
+const hooks: Hooks = { onTask, onIncident, onIdol };
 
 /** 밤 정산 → 다음 날. 한줄평 셀이 바뀐 관계 하나 · 연락 · 평가일을 아침 브리핑에. */
 function endDayWithBriefing(st: GameState) {
   const doneToday = st.log.filter((l) => l.day === st.day).length;
   const cpWas = st.checkpoint.done;
   endDay(st, R, F, hooks);
-  const lines: string[] = [];
+  const lines: string[] = [...idolNews];
+  idolNews = [];
   if (!cpWas && st.checkpoint.done) lines.push(`${st.checkpoint.name}: ${st.checkpoint.result}`);
   const changed = relationNotes(st, null);
   if (changed[0]) lines.push(`관계 변화 — ${changed[0]}`);
