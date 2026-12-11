@@ -299,6 +299,111 @@
       "source": "07-ideation/con-05-idol-types-proposal.md §4 성장 유형 관측 창 28일(게임 날짜, 모드 무관)"
     }
   },
+  "notebook": {
+    "fixedCostPerDay": {
+      "value": {
+        "신생": {
+          "연습실": 10000,
+          "숙소": 10000,
+          "사무실 · 차량": 5000
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-4 체급마다 매달 고정비(설계 예시 신생 2천만). 게임 돈 단위(시작 잔고 300만 · 행사 40~60만)에 맞춰 하루 2.5만(한 달 약 70만)으로 줄임. 체급이 오르면 칸을 더함"
+    },
+    "lessonPerMemberDay": {
+      "value": 5000,
+      "status": "가안",
+      "source": "con-05-opening §4 회사 장부 '레슨' — 연습 업무를 한 멤버 한 명 · 하루마다 외부 강사비. 공백기 루틴 연습은 아직 안 받음"
+    },
+    "split": {
+      "value": {
+        "member": 0.3
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-2 예시 배분 회사 7 : 멤버 3. 계약 배분 다섯 단(9:1~5:5, DEC-057 표)은 계약 기능 때"
+    },
+    "deductions": {
+      "value": {
+        "debutAlbum": 600000,
+        "costume": 50000,
+        "dormShare": 0.5,
+        "lessonShare": 1
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-2 공제(앨범 · 레슨 · 의상 · 숙소). 예시 데뷔 앨범 −900만을 게임 돈 단위로 줄여 첫 정산 1인 60만. 숙소는 절반, 레슨은 전부 멤버 부담으로 잡힘"
+    },
+    "suspects": {
+      "value": [
+        {
+          "id": "car",
+          "label": "차량 유지비",
+          "amount": 40000,
+          "need": 0
+        },
+        {
+          "id": "dinner",
+          "label": "회사 회식비",
+          "amount": 30000,
+          "need": 1
+        },
+        {
+          "id": "office",
+          "label": "사무실 비품",
+          "amount": 20000,
+          "need": 2
+        }
+      ],
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-2 정산 대조 — 회사가 내야 할 돈이 멤버 공제에 섞임. need = 대외-협상 단계가 이 이상이면 「회사가 낼 돈 같음」 표시(낮으면 안 보임, 직접 열어 보는 업무는 후속)"
+    },
+    "settleReact": {
+      "value": {
+        "minusMotivation": -3,
+        "longMinusMonths": 3,
+        "longMinusLoyal": -2,
+        "firstBlackLoyal": 6,
+        "fixLoyal": 2,
+        "soloBlackCrack": 2,
+        "fuseFindPct": 15,
+        "foundGuard": 8
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-2 멤버 반응 — 마이너스 달마다 의욕 −, 3달 넘으면 로열 −(정산_마이너스), 첫 흑자 로열 + 크게, 혼자 흑자 크랙 +, 덮은 공제를 멤버가 알아내면 가드 + 크게(정산_숨김). 알아낼 확률 = 덮은 횟수 × fuseFindPct %(월말마다)"
+    },
+    "ceoWeights": {
+      "value": {
+        "main": 2,
+        "other": 0.5
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-1 신임 변화 = 대표 성향 줄 ×2 + 다른 두 줄 ×0.5 (con-05-opening §4 그대로)"
+    },
+    "ceoScore": {
+      "value": {
+        "moneyUnit": 300000,
+        "peopleHigh": 62,
+        "peopleLow": 45,
+        "peopleDanger": 25,
+        "faceUp": 2,
+        "faceBig": 6,
+        "opinionLow": 40,
+        "max": 2
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-manager-company.md §15-1 돈 · 사람 · 체면 점수(−2~+2). 돈 = 이달 손익 − 예산(데뷔 전은 고정비만큼 쓰는 것이 예산), moneyUnit마다 1점. 사람 = 멤버 체력 · 멘탈 · 의욕 평균(높음 +1 · 낮음 −1, 위험한 아이가 있으면 −1). 체면 = 인기 + 팬덤 + 여론/2 변화(faceUp +1 · faceBig +2 · 떨어지면 −1, 여론 낮으면 −1)"
+    },
+    "keepReports": {
+      "value": 6,
+      "status": "가안",
+      "source": "월말 보고는 최근 6달만 저장(저장 크기)"
+    },
+    "trainees": {
+      "value": 5,
+      "status": "확정",
+      "source": "DEC-077 · DEC-022 데뷔조 5명 — 목표 장부 「연습생 5명」"
+    }
+  },
   "offseason": {
     "calendar": {
       "value": {

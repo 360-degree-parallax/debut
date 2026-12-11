@@ -2,6 +2,7 @@
 // 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
 import type { Rules } from './config';
 import { noteGrowth, noteTraining } from './idol';
+import { noteMoney } from './ledger';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
 import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type SkillId } from './model';
 import { reclassify } from './relations';
@@ -14,7 +15,7 @@ export type Delta =
   | { kind: 'skill'; member: string; skill: SkillId; by: number }
   | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number }
   | { kind: 'group'; key: 'popularity' | 'fandom' | 'opinion'; by: number }
-  | { kind: 'company'; key: 'balance' | 'trust'; by: number }
+  | { kind: 'company'; key: 'balance' | 'trust'; by: number; cat?: string } // cat = 장부 분류(없으면 사건 종류로)
   | { kind: 'manager'; key: 'energy' | 'conscience'; by: number }
   | { kind: 'xp'; skill: string; by: number };
 
@@ -77,7 +78,11 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       changed++;
     } else if (d.kind === 'company') {
       // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
-      st.company[d.key] = d.key === 'balance' ? Math.round(st.company.balance + d.by) : clamp(st.company.trust + d.by);
+      if (d.key === 'balance') {
+        const was = st.company.balance;
+        st.company.balance = Math.round(was + d.by);
+        noteMoney(st, st.company.balance - was, d.cat, ev.kind); // 회사 장부(월말 노트북)
+      } else st.company.trust = clamp(st.company.trust + d.by);
       changed++;
     } else if (d.kind === 'manager') {
       st.manager[d.key] = clamp(st.manager[d.key] + d.by);

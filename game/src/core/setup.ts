@@ -10,6 +10,8 @@ import { initIdol } from './idol';
 import { modeOn } from './calendar';
 import { reclassify } from './relations';
 import { Rng } from './rng';
+import { seedCeoStyle } from './notebook';
+import { freshLedger } from './ledger';
 
 export interface RosterSeed { id: string; name: string; seed: Record<SeedKey, number>; age: number | null; position: string | null }
 export const ROSTER: RosterSeed[] = (rosterJson as { members: RosterSeed[] }).members;
@@ -72,12 +74,13 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
       name: '매니저', energy: F.manager.energy, fame: F.manager.fame,
       xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
     },
-    group: { ...F.group }, company: { ...F.company },
+    group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: null }, // 대표 성향은 시드로(숨김)
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
     incidents: [], week: null, cooldown: {}, results: [], idol: {},
     checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
     inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
+    reports: [], settle: {}, goals: {},
   };
   const S = F.relationStart;
   for (const m of members) {
@@ -92,5 +95,6 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
   }
   reclassify(st, R);
   initIdol(st, R); // 처음 공개 프로필은 지금 값으로 바로 1회(DEC-074)
+  st.ledger = freshLedger(st); // 월말 노트북 회사 장부
   return st;
 }

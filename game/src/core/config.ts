@@ -39,6 +39,24 @@ export interface Rules {
   /** 아이돌 유형 판정(DEC-074, 가안). */
   idol: { monthDays: number; keepMargin: number; confirmMonths: number; replaceGap: number; windowDays: number };
   offseason: OffseasonRules;
+  /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
+  notebook: NotebookRules;
+}
+
+export interface NotebookRules {
+  fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
+  lessonPerMemberDay: number;
+  split: { member: number };
+  deductions: { debutAlbum: number; costume: number; dormShare: number; lessonShare: number };
+  suspects: { id: string; label: string; amount: number; need: number }[];
+  settleReact: {
+    minusMotivation: number; longMinusMonths: number; longMinusLoyal: number; firstBlackLoyal: number;
+    fixLoyal: number; soloBlackCrack: number; fuseFindPct: number; foundGuard: number;
+  };
+  ceoWeights: { main: number; other: number };
+  ceoScore: { moneyUnit: number; peopleHigh: number; peopleLow: number; peopleDanger: number; faceUp: number; faceBig: number; opinionLow: number; max: number };
+  keepReports: number;
+  trainees: number;
 }
 
 /** 공백기 주간 모드(DEC-059, con-05-offseason-rules 가안). */
@@ -84,6 +102,7 @@ export const RULES: Rules = {
     windowDays: v(r.idol.windowDays),
   },
   offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
+  notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

@@ -4,6 +4,7 @@ import { SKILLS, type GameState } from '../core/model';
 import { band3, loyalStep, mgrType, pairType, stage } from '../core/relations';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
+import { openReport } from '../core/notebook';
 
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
@@ -32,6 +33,9 @@ export function DevPanel(p: {
         <button onClick={() => run(nextDay)}>하루 넘기기</button>
         <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) nextDay(x); })}>7일 넘기기</button>
         <button disabled={s.mode === 'offseason'} onClick={() => run((x) => { for (let i = 0; i < 400 && x.mode !== 'offseason'; i++) nextDay(x); })}>공백기로 건너뛰기</button>
+        <button onClick={() => run((x) => { if (openReport(x)) act.closeNotebook(x); for (let i = 0; i < 40 && !openReport(x); i++) nextDay(x); })}>월말로 건너뛰기</button>
+        <button onClick={() => run((x) => { x.company.debutDay = x.day; })}>{typeof s.company.debutDay === 'number' ? `데뷔일 DAY ${s.company.debutDay + 1}(다시: 오늘로)` : '데뷔일 = 오늘(정산서 시험)'}</button>
+        <button onClick={() => run((x) => { x.manager.xp.negotiate = (x.manager.xp.negotiate ?? 0) + 6; })}>협상 경험 +6</button>
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
@@ -70,6 +74,7 @@ export function DevPanel(p: {
       <p class="small">꼬리표: {s.tags.map((t) => `${TAG_LABEL[t.tag]}(${name(t.subject.split('|')[0]!)}→${t.target === 'manager' ? '매니저' : name(t.target.split('|')[1] ?? t.target)})`).join(', ') || '없음'}</p>
       <p class="small">기억 {s.memories.length}개: {s.memories.slice(-8).map((m) => `${name(m.owner)}:${m.tag}[${m.status}]`).join(', ')}</p>
       <p class="small">매니저 숨김: 자질 {Object.entries(s.manager.apt).map(([k, v]) => `${k}${v}`).join(' ')} · 양심 {f1(s.manager.conscience)} · 열린 사건 {s.incidents.filter((i) => i.status === 'open').map((i) => i.id).join(', ') || '없음'}</p>
+      <p class="small">월말 숨김: 대표 성향 {s.company.ceoStyle} · 정산 {Object.entries(s.settle ?? {}).map(([id, t]) => `${name(id)} 손익${t.pnl} 마이너스${t.minus}달 뇌관${t.fuse}${t.black ? ' 흑자' : ''}`).join(' / ') || '없음'}</p>
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
   );

@@ -1,7 +1,7 @@
 // 도메인 모델. 화면 · 브라우저 API를 쓰지 않는다.
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 
-export const SAVE_VERSION = 3; // 3: 실력 7축(DEC-074). 이전 판은 이어 쓰지 않음(새 판)
+export const SAVE_VERSION = 4; // 3: 실력 7축(DEC-074). 4: 월말 노트북(새 칸은 모두 선택 — 3판은 그대로 이어 씀)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -192,6 +192,45 @@ export interface WeekState {
   summary: WeekSection[] | null;
 }
 
+/** 월말 노트북(con-05-opening §4). 엔진은 notebook.ts. 새 칸은 모두 선택(저장 4판, 3판도 그대로 읽힘). */
+export type CeoStyle = '실리' | '인정' | '명분'; // DEC-058, 숨김
+export type ReportLineKey = 'money' | 'people' | 'face'; // 돈 · 사람 · 체면(§15-1)
+/** 이달 돈 흐름(분류별) + 달 시작 값. 월말 보고를 만들면 새로 시작. */
+export interface Ledger {
+  from: number; // 이 장부를 연 날
+  out: Record<string, number>; // 분류 → 나간 돈(양수)
+  in: Record<string, number>; // 분류 → 들어온 돈
+  start: { balance: number; popularity: number; fandom: number; opinion: number };
+}
+export interface Deduction { id: string; label: string; amount: number; suspect: boolean; flagged: boolean; fixed: boolean }
+/** 정산서 한 장(멤버 한 명). 손익 = 몫 − 공제 − 지난달까지 못 갚은 돈. */
+export interface SettleSheet {
+  member: string;
+  revenue: number; // 이달 그룹 매출
+  share: number; // 내 몫 × 배분
+  deductions: Deduction[];
+  carried: number; // 지난달까지 못 갚은 돈(양수)
+  result: number; // 이번 달 손익(누적). 음수 = 다음 달로 넘어감
+  paid: number; // 입금한 돈(흑자일 때)
+  choice: 'fix' | 'cover' | null; // 바로잡기 · 덮기. 의심 항목이 안 보이면 null로 바로 끝남
+  done: boolean;
+  notes: string[]; // 멤버 반응(글)
+}
+export interface ReportLine { key: ReportLineKey; title: string; text: string; score: number }
+export interface MonthReport {
+  month: number; // 1부터
+  day: number;
+  book: { out: Record<string, number>; in: Record<string, number>; start: number; end: number; days: number };
+  sheets: SettleSheet[] | null; // 데뷔 전 null
+  ceo: { lines: ReportLine[]; trustBy: number; question: string; reply: string };
+  idol: { member: string; before: IdolProfile; after: IdolProfile; note: string | null }[];
+  goals: { id: string; label: string; done: boolean; locked: boolean; fresh: boolean }[];
+  notes: string[]; // 그 밖의 한 줄(덮은 공제가 들킴 등)
+  closed: boolean;
+}
+/** 멤버 손익(두 주머니 중 멤버 쪽, §15-2). pnl 음수 = 못 갚은 돈. fuse = 덮은 횟수(뇌관). */
+export interface SettleTrack { pnl: number; months: number; minus: number; black: boolean; fuse: number }
+
 export interface LogEntry { day: number; minute: number; eventId: string; text: string }
 
 export interface GameState {
@@ -210,7 +249,7 @@ export interface GameState {
     conscience: number; // 양심 0~100, 숨김 (가안, §10-2)
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
-  company: { name: string; balance: number; trust: number; tier: string; ceoStyle: string }; // 잔고(DEC-058) · 신임(이름 가안, C1)
+  company: { name: string; balance: number; trust: number; tier: string; ceoStyle: string; debutDay?: number | null }; // 잔고(DEC-058) · 신임(이름 가안, C1) · 대표 성향(숨김) · 데뷔일(없으면 데뷔 전)
   members: Member[];
   rel: {
     mgr: Record<string, MgrRel>;
@@ -234,6 +273,11 @@ export interface GameState {
   textPicks: Record<string, { key: string; id: string }>; // 한줄평 선택 저장
   briefing: string[]; // 다음 아침 브리핑 줄(글 엔진이 채움)
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
+  // ── 월말 노트북(저장 4판, 모두 선택) ──
+  ledger?: Ledger;
+  reports?: MonthReport[]; // 최근 몇 달만
+  settle?: Record<string, SettleTrack>;
+  goals?: Record<string, number>; // 목표 id → 처음 이룬 날
 }
 
 export function pairKey(a: string, b: string): string {

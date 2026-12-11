@@ -1,0 +1,48 @@
+{
+  "_about": "월말 노트북 가안 데이터(con-05-opening §4). 돈 분류 · 목표 장부 · 대표 반응 글. 숫자는 config/rules.json notebook. 대표 성향 이름은 글에 쓰지 않는다(첫 질문으로만 드러남, manager-company §15-1).",
+  "status": "가안",
+  "source": "07-ideation/con-05-opening.md §4 · con-05-manager-company.md §15-1 · §15-2 · DEC-050",
+  "spendCategory": {
+    "rel_meal": "회식",
+    "field_escort": "차량",
+    "budget_cut": "연습실",
+    "_default": "기타"
+  },
+  "incomeCategory": {
+    "budget_cut": "아낀 돈",
+    "field_shoot": "행사 · 출연",
+    "ext_meeting": "행사 · 출연",
+    "ext_fee": "행사 · 출연",
+    "_default": "행사 · 출연"
+  },
+  "notRevenue": ["아낀 돈"],
+  "goals": [
+    { "id": "debut", "label": "데뷔", "kind": "debut", "phase": "pre" },
+    { "id": "trainees", "label": "연습생 {n}명 모으기", "kind": "trainees", "phase": "pre" },
+    { "id": "first_incident", "label": "첫 사건 해결", "kind": "incident", "phase": "pre" },
+    { "id": "first_black", "label": "첫 흑자", "kind": "black", "phase": "post" },
+    { "id": "music_show_win", "label": "음방 1위", "kind": "none", "phase": "post" },
+    { "id": "tier_2", "label": "체급 「중소」", "kind": "none", "phase": "post" },
+    { "id": "year_award", "label": "연말 시상", "kind": "none", "phase": "post" }
+  ],
+  "ceoQuestion": {
+    "실리": ["그래서 얼마 남았어?", "돈 얘기부터 하자. 이번 달 얼마 썼어?"],
+    "인정": ["다친 애는 없고?", "애들은 괜찮아? 밥은 잘 먹고?"],
+    "명분": ["밖에선 우리 얘기 좀 해?", "다른 회사 애들은 벌써 기사 나던데."]
+  },
+  "ceoReply": {
+    "up": ["이번 달은 됐어. 이대로 가.", "생각보다 괜찮네."],
+    "flat": ["알았어. 계속해 봐.", "그래. 다음 달에 다시 보자."],
+    "down": ["다음 달엔 다르게 가져와.", "이건 좀 아니다. 다시 생각해 봐."]
+  },
+  "lineTitle": { "money": "남은 돈", "people": "아이들 상태", "face": "밖의 평가" },
+  "react": {
+    "minus": "{이름:은/는} 정산서를 한참 들여다봤다. 아직 마이너스다.",
+    "longMinus": "{이름:이/가} 「언제까지 마이너스예요?」라고 물었다.",
+    "firstBlack": "{이름:이/가} 첫 흑자다. 단톡이 시끄럽다.",
+    "blackChat": "{이름}: 나 정산 들어왔어!! 진짜 처음이야",
+    "fixed": "{이름:이/가} 고쳐진 정산서를 보고 고개를 끄덕였다.",
+    "covered": "정산서는 그대로 나갔다.",
+    "found": "{이름:이/가} 지난 정산서의 이상한 공제를 알아챘다. 눈빛이 차갑다."
+  }
+}
