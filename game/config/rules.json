@@ -526,25 +526,62 @@
   "opening": {
     "unlocks": {
       "value": {
-        "street": 0,
         "queue": 1,
-        "audition": 1,
         "approach": 2,
-        "released": 2,
+        "reroll": 3,
         "incident": 3,
-        "social": 4
+        "social": 4,
+        "street": 5,
+        "audition": 5,
+        "released": 5
       },
       "status": "가안",
-      "source": "07-ideation/con-05-opening.md §2 — 첫 주에 날마다 기능 하나(DEC-077 ①: 캐스팅 길도 하루 하나씩). 값 = 열리는 날(0 = DAY 1)"
+      "source": "DEC-081 · 07-ideation/con-05-opening.md §2 — 0일(DAY 1) 데뷔조 셀렉 → 1일 손패 + 고정 2(연습 맡기기 · 쉬게 하기) → 2일 방식 → 3일 다시 뽑기 · 연락(채팅) → 4일 단톡 · 관계 → 5일 캐스팅 세 길(보충용: 빈자리가 있을 때만). 값 = 열리는 날(0 = DAY 1)"
     },
     "routeShares": {
       "value": {
-        "street": 10,
-        "audition": 10,
+        "street": 6,
+        "audition": 6,
         "released": 4
       },
       "status": "가안",
-      "source": "07-ideation/con-05-opening.md §2-1 — 24인(DEC-035)을 길마다 나눔. 누가 어느 길인지는 판마다 시드로 섞음"
+      "source": "07-ideation/con-05-opening.md §2-1 · DEC-081 — 셀렉 후보 8명을 뺀 16명을 보충용 길마다 나눔. 누가 어느 길인지는 판마다 시드로 섞음"
+    },
+    "select": {
+      "value": {
+        "count": 8,
+        "questions": 3,
+        "skillBelowCeiling": [
+          25,
+          45
+        ],
+        "words": [
+          3,
+          4
+        ],
+        "skew": {
+          "base": 22,
+          "perLevel": 4,
+          "floor": 4,
+          "impressionExtra": 10
+        },
+        "bias": {
+          "talk": 0,
+          "grit": 10,
+          "swing": -8,
+          "stubborn": -8,
+          "formal": 6,
+          "direct": 0,
+          "express": 0,
+          "play": -4
+        },
+        "answerBands": {
+          "low": 42,
+          "high": 58
+        }
+      },
+      "status": "가안",
+      "source": "DEC-081 · con-05-opening §2 — 후보 8명 · 질문권 3번(8명에게 나눠 씀). 시작 실력은 오디션과 같은 폭. 첫인상 단어 3~4개. 어긋남(skew) = 기본 − (발굴 단계 + 눈치-관찰 단계) × perLevel, 아래 한도 floor. 첫인상은 면접 답보다 impressionExtra만큼 더 어긋남. bias = 면접이라 잘 보이려는 쪽(근성 +, 기복 · 고집 −, 격식 +, 유희 −). 답 띠 경계 low · high(인지한 값 기준)"
     },
     "street": {
       "value": {
@@ -599,15 +636,10 @@
       "status": "가안",
       "source": "07-ideation/con-05-opening.md §2-1 방출 연습생 — 대외 · 인맥 기술 필요, 실력 높음, 상처 기억 하나(태그 '방출_상처'는 새 가안 이름: 기억 사전 회사 쪽에 맞는 것이 없음)"
     },
-    "traineeCap": {
-      "value": 8,
-      "status": "가안",
-      "source": "07-ideation/con-05-opening.md §3 — 신생 숙소 기준 연습생 최대 8명"
-    },
     "debutTeamSize": {
       "value": 5,
       "status": "확정",
-      "source": "DEC-022 · DEC-077 ② — 데뷔조 5명 고정"
+      "source": "DEC-022 · DEC-077 ② · DEC-081 — 데뷔조 5명 고정. 보충 캐스팅도 5명까지만(빈자리 채우기)"
     },
     "checkpoints": {
       "value": [
@@ -658,6 +690,20 @@
       "value": 0,
       "status": "가안",
       "source": "데뷔 = 첫 활동기로 봄: 데뷔일 + 0일을 첫 컴백으로 달력에 넣음 → 그 활동이 끝나야 첫 공백기(공백기 규칙 §1 달력)"
+    },
+    "weekReport": {
+      "value": {
+        "day": 6,
+        "trustScale": 0.5,
+        "trustMax": 2,
+        "busyCards": 3,
+        "stateBands": {
+          "low": 45,
+          "high": 65
+        }
+      },
+      "status": "가안",
+      "source": "con-05-opening §2 옛 표 7일 '대표에게 첫 주 보고'(노트북 미니 보고 · 대표 반응 한 줄). day = 보고가 열리는 날(6 = DAY 7). 신임 변화 = 월말 식(대표 성향 줄 ×2 + 다른 줄 ×0.5, notebook.ceoWeights) × trustScale, ±trustMax로 자름(작게). 점수: 돈 = 셀렉 뒤 잔고 변화 − 고정비 예산(ceoScore.moneyUnit) · 사람 = 멤버 상태 평균(ceoScore.peopleHigh/Low) · 일 = 카드 업무 busyCards 이상 +1, 0이면 −1. stateBands = 상태 말(낮음 · 보통 · 좋음) 경계"
     }
   },
   "hand": {

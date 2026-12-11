@@ -9,6 +9,18 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     company: { ...s.company, debutDay: s.company?.debutDay ?? 0 },
     manager: { ...s.manager, gender: s.manager?.gender ?? null },
   }),
+  // 4 → 5: 데뷔조 셀렉(DEC-081). 끝의 데뷔조 고르기('debutPick')를 없앰 → 다음 밤에 데뷔 평가를 다시 돌려
+  // 통과하면 본업 평균 상위 5명으로 바로 데뷔(opening.ts finishDebut). 셀렉 · 첫 주 보고 칸은 빈 값.
+  4: (s) => {
+    const o = s.opening;
+    if (!o) return { ...s, version: 5 };
+    const pick = o.stage === 'debutPick';
+    return {
+      ...s, version: 5,
+      opening: { ...o, stage: pick ? 'play' : o.stage, select: null, weekStart: null, weekReport: null },
+      checkpoint: pick ? { ...s.checkpoint, day: s.day + 1, done: false, result: null } : s.checkpoint,
+    };
+  },
 };
 
 export function serialize(st: GameState): string {

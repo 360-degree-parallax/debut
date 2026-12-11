@@ -9,7 +9,8 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
-  OPENING_TEXT, castRoute, finishPrologue, newOpeningGame, passCandidate, pickDebut, signCandidate, skipTips, unlockedToday,
+  OPENING_TEXT, askQuestion, castRoute, closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
+  togglePick, unlockedToday,
 } from './core/opening';
 import type { CastRoute, ManagerGender } from './core/model';
 import type { TaskResult } from './core/tasks';
@@ -44,10 +45,17 @@ export function newStoryGame(seed = Date.now() % 1e9): GameState {
   return st;
 }
 
-/** 오늘 열린 기능 안내(첫 주). */
-function unlockLines(st: GameState): string[] {
+/** 오늘 열린 기능 안내(첫 주) — 장면 위 한 줄 안내 카드로 보임(브리핑에 넣지 않음). */
+export function guideToday(st: GameState): string[] {
   const L = OPENING_TEXT.unlockLines as Record<string, string>;
   return unlockedToday(st, R).map((f) => L[f]!).filter(Boolean);
+}
+
+/** 첫 주 아침 장면 한 줄(서울 2033식). 없는 날은 빈 배열. */
+function dayScene(st: GameState): string[] {
+  if (st.opening?.stage !== 'play') return [];
+  const t = (OPENING_TEXT.days as Record<string, string>)[String(st.day)];
+  return t ? [t] : [];
 }
 
 export function subjects(st: GameState): { label: string; s: Subject; who: string[] }[] {
@@ -136,10 +144,10 @@ const hooks: Hooks = { onTask, onIncident, onIdol, onOpening, onMonth: (_st, rep
 
 /** 밤 정산 → 다음 날. 한줄평 셀이 바뀐 관계 하나 · 연락 · 평가일을 아침 브리핑에. */
 function endDayWithBriefing(st: GameState) {
-  const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:')).length;
+  const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
   endDay(st, R, F, hooks);
-  const lines: string[] = [...monthNews, ...openingNews, ...unlockLines(st), ...idolNews];
+  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews];
   idolNews = [];
   openingNews = [];
   monthNews = [];
@@ -150,9 +158,9 @@ function endDayWithBriefing(st: GameState) {
   if (open) lines.push(`답해야 할 연락 ${open}건.`);
   const unread = st.inbox.filter((m) => !m.read && !m.incident).length;
   if (unread) lines.push(`안 읽은 톡 ${unread}건.`);
-  lines.push(doneToday ? `어제 업무 ${doneToday}건을 마쳤다.` : '어제는 업무 없이 지나갔다.');
+  if (st.day > 1 || !st.opening) lines.push(doneToday ? `어제 업무 ${doneToday}건을 마쳤다.` : '어제는 업무 없이 지나갔다.'); // 창업 첫날(인사만)은 뺌
   if (!st.checkpoint.done) lines.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
-  if (st.opening?.stage === 'play' && st.members.length === 0) lines.push('아직 연습생이 없다. 사람부터 구하자.');
+  if (st.opening?.stage === 'play' && st.members.length < R.opening.debutTeamSize) lines.push(`데뷔조에 빈자리가 ${R.opening.debutTeamSize - st.members.length}개 있다. 캐스팅으로 채운다.`);
   st.briefing = lines;
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
 }
@@ -175,10 +183,22 @@ export const act = {
   // ── 창업 시작 흐름 ──
   prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => {
     const ok = finishPrologue(st, name, gender, answer, R);
-    if (ok) st.briefing = [OPENING_TEXT.prologue.after, ...unlockLines(st), `${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`];
+    if (ok) st.briefing = [OPENING_TEXT.prologue.after];
     return ok;
   },
-  skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능과 캐스팅 길이 열렸다.'); },
+  // ── 데뷔조 셀렉(DEC-081) ──
+  ask: (st: GameState, id: string, q: string) => askQuestion(st, id, q, R),
+  togglePick: (st: GameState, id: string) => togglePick(st, id, R),
+  confirmTeam: (st: GameState) => {
+    const r = confirmTeam(st, R, F);
+    if (!r.error) {
+      st.briefing = r.lines;
+      for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 새 관계의 첫 한줄평 저장
+    }
+    return r.error;
+  },
+  closeWeekReport: (st: GameState) => closeWeekReport(st),
+  skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능이 열렸다.'); },
   cast: (st: GameState, route: CastRoute) => castRoute(st, route, R, F),
   sign: (st: GameState, id: string) => {
     const e = signCandidate(st, id, R, F);
@@ -186,14 +206,6 @@ export const act = {
     return e;
   },
   pass: (st: GameState, id: string) => passCandidate(st, id),
-  debut: (st: GameState, ids: string[]) => {
-    const e = pickDebut(st, ids, R, F);
-    if (!e) {
-      st.briefing = [OPENING_TEXT.lines.debutDone];
-      for (const { s } of subjects(st)) pickOneLiner(st, s, R);
-    }
-    return e;
-  },
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => startRun(st),

@@ -12,13 +12,13 @@ import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R, subjects } from '../game';
-import { featureOpen, inOpening } from '../core/opening';
-import { Casting, DebutPick, Prologue } from './Opening';
+import { featureOpen, inOpening, openWeekReport } from '../core/opening';
+import { Casting, Prologue, Selection, WeekBook } from './Opening';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
 import { openReport } from '../core/notebook';
-import { DayHand, useHandMode } from './DayHand';
+import { DayHand, FirstDay, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
 
 const KEY = 'debut-save';
@@ -130,8 +130,18 @@ export function App() {
       </div>
     );
   }
+  if (s.opening?.stage === 'select') {
+    return (
+      <div class="wrap app solo-wrap">
+        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">DAY 1 · 출근 첫날</span></header>
+        <main class="solo sel-main"><Selection s={s} run={run} /></main>
+        {dev}
+      </div>
+    );
+  }
   const head = s.opening && s.company.debutDay == null ? `연습생 ${s.members.length}명` : `멤버 ${s.members.length}명`;
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
+  const week1 = openWeekReport(s); // 7일째 대표 첫 주 보고
   return (
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
@@ -156,6 +166,10 @@ export function App() {
       {report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
+          </Modal>
+        : week1
+        ? <Modal wide>
+            <WeekBook s={s} rep={week1} run={run} />
           </Modal>
         : revealCard
         ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
@@ -256,6 +270,10 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
   const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
+  // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
+  if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
+    return <section class="today pane pane-today is-scene"><FirstDay s={s} run={run} /></section>;
+  }
   if (useHandMode(s)) {
     return (
       <section class="today pane pane-today is-scene">
@@ -277,17 +295,10 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
           {light.map((inc) => <IncidentCard key={inc.uid} s={s} inc={inc} choose={choose} />)}
         </div>
       )}
-      {s.opening?.stage === 'debutPick' ? <DebutPick s={s} run={run} /> : (
-        <>
-          {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
-          {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
-          {(s.phase === 'morning' || s.phase === 'queue') && !featureOpen(s, 'queue', R) && (
-            <button class="primary big" onClick={() => run((x) => { act.start(x); act.endDay(x); })}>하루 마치기</button>
-          )}
-        </>
-      )}
+      {(s.phase === 'morning' || s.phase === 'queue') && <Planner s={s} run={run} />}
+      {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
       {s.phase === 'running' && s.running && <Running s={s} />}
-      {s.phase === 'night' && s.opening?.stage !== 'debutPick' && (
+      {s.phase === 'night' && (
         <>
           <h2>밤 정산</h2>
           {open.length > 0 && <p class="hint">답하지 않은 연락은 밤에 멤버가 알아서 정한다.</p>}

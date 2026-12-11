@@ -56,9 +56,9 @@ function fill(st: GameState, tpl: string, members: string[], extra: Record<strin
 const pickText = (rng: Rng, xs: string[]) => xs[rng.int(0, xs.length - 1)] ?? '';
 const keyOf = (task: string, members: string[]) => `${task}:${[...members].sort().join('+')}`;
 
-/** 쓸 수 있는 손패 모드인가: 첫 주에 업무 큐가 열린 뒤 · 활동기 하루 모드. 공백기 주간(DEC-059)은 그대로 둠. */
+/** 쓸 수 있는 손패 모드인가: 첫 주에 업무 큐가 열린 뒤 · 활동기 하루 모드. 공백기 주간(DEC-059)은 그대로 둠. 셀렉 전엔 닫힘(featureOpen). */
 export function handActive(st: GameState, R: Rules): boolean {
-  return featureOpen(st, 'queue', R) && st.mode === 'active' && !st.week && st.opening?.stage !== 'debutPick' && st.opening?.stage !== 'prologue';
+  return featureOpen(st, 'queue', R) && st.mode === 'active' && !st.week;
 }
 
 function emptyHand(): HandState {
@@ -265,7 +265,8 @@ export function rerollLimit(st: GameState, R: Rules): number {
   const X = R.hand.reroll;
   return X.base + (competenceLevel(st, 'schedule', R) >= X.scheduleLevel ? X.bonus : 0);
 }
-export const rerollsLeft = (st: GameState, R: Rules) => Math.max(0, rerollLimit(st, R) - (st.hand?.rerolls ?? 0));
+/** 남은 다시 뽑기. 첫 주에는 다시 뽑기가 열리기 전(rules opening.unlocks.reroll)엔 0. */
+export const rerollsLeft = (st: GameState, R: Rules) => (featureOpen(st, 'reroll', R) ? Math.max(0, rerollLimit(st, R) - (st.hand?.rerolls ?? 0)) : 0);
 
 /** 급한 일이 아닌 카드를 모두 버리고 같은 수만큼 새로(키우기 · 기회만). 칸에 넣은 카드도 버림. */
 export function reroll(st: GameState, R: Rules): boolean {

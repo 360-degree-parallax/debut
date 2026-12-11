@@ -124,7 +124,7 @@ export function skillAverage(st: GameState): number {
 /** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
-  if (st.opening?.stage === 'debutPick' || st.opening?.stage === 'prologue') return; // 데뷔조를 고르기 전 · 프롤로그 중엔 날짜가 안 감
+  if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
   expireDue(st, R, hooks, true);
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // 공백기 날은 그룹 루틴(week.ts)이 체력 · 멘탈을 정함 — 밤 회복을 겹쳐 주지 않음(§3 중복 금지)

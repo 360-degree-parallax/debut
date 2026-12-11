@@ -18,7 +18,7 @@
   "notRevenue": ["아낀 돈", "대출", "투자"],
   "goals": [
     { "id": "debut", "label": "데뷔", "kind": "debut", "phase": "pre" },
-    { "id": "trainees", "label": "연습생 {n}명 모으기", "kind": "trainees", "phase": "pre" },
+    { "id": "trainees", "label": "데뷔조 {n}명 꾸리기", "kind": "trainees", "phase": "pre" },
     { "id": "first_incident", "label": "첫 사건 해결", "kind": "incident", "phase": "pre" },
     { "id": "music_show", "label": "첫 음방 출연", "kind": "stat", "phase": "post" },
     { "id": "fans_1", "label": "팬덤이 생김", "kind": "stat", "phase": "post" },

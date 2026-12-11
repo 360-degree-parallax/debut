@@ -7,7 +7,8 @@ import { needText } from '../core/manager';
 import type { GameState, HandCard, SlotId } from '../core/model';
 import { featureOpen } from '../core/opening';
 import { approachOpen, taskChance, taskDef } from '../core/tasks';
-import { act, R } from '../game';
+import { OPENING_TEXT } from '../core/opening';
+import { act, guideToday, R } from '../game';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -139,7 +140,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
         { key: 'rest', kind: 'fixed', label: '쉬게 하기', sub: '숙소에서 · 한 명만 · 다 같이 외출 중에서 고른다.', on: () => { run((x) => act.hand.fixed(x, cur, { type: 'rest', approach: 'dorm', member: null })); setSub({ slot: cur, step: 'approach' }); } },
       );
       const rl = rerollsLeft(s, R);
-      if (h.cards.some((c) => c.kind !== 'urgent')) {
+      if (featureOpen(s, 'reroll', R) && h.cards.some((c) => c.kind !== 'urgent')) {
         list.push({ key: 'reroll', kind: 'back', label: `다시 뽑기 (오늘 ${rl}/${rerollLimit(s, R)})`, sub: '급한 일이 아닌 카드를 버리고 새로 받는다.', disabled: rl <= 0, on: () => run((x) => act.hand.reroll(x)) });
       }
       if (cur === 'pm') links.push({ key: 'back', label: '오전 다시 고르기', on: () => run((x) => act.hand.clear(x, 'am')) });
@@ -167,8 +168,10 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
 
   const r = s.running;
   const pct = r ? Math.min(100, ((s.minute - r.startedAt) / Math.max(1, r.endsAt - r.startedAt)) * 100) : 0;
+  const guide = planning ? guideToday(s) : [];
   return (
     <div class="scene">
+      {guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
       {planning && text}
       {tips && planning && <button class="link" onClick={() => run((x) => act.skipTips(x))}>안내 건너뛰기(모든 기능 열기)</button>}
       {prompt && <p class="scene-q">{prompt}</p>}
@@ -176,6 +179,18 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
       {r && <div class="scene-progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>}
       {list.length > 0 && <Choices list={list} />}
       {planning && h && !h.cards.length && !sub0 && <p class="scene-hint">손패가 비었다. 고정 메뉴로 하루를 채울 수 있다.</p>}
+    </div>
+  );
+}
+
+/** 창업 첫날(DEC-081): 데뷔조 셀렉 직후. 짧은 장면 + 「첫날을 마친다」 하나. */
+export function FirstDay({ s, run }: { s: GameState; run: Run }) {
+  const T = OPENING_TEXT.select;
+  const lines = s.briefing.length ? s.briefing : T.firstDay;
+  return (
+    <div class="scene">
+      <div class="scene-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+      <Choices list={[{ key: 'end', kind: 'go', label: T.endFirstDay, on: () => run((x) => { act.start(x); act.endDay(x); }) }]} />
     </div>
   );
 }

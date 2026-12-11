@@ -6,6 +6,7 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
 import { openReport } from '../core/notebook';
 import { handActive } from '../core/hand';
+import { selectSkew } from '../core/opening';
 
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
@@ -91,6 +92,10 @@ export function DevPanel(p: {
           {' '}· 후보 포텐 {s.opening.offers.map((c) => `${c.member.name}(${c.member.potential.size}${c.member.potential.lean.length ? '·' + c.member.potential.lean.join('+') : ''})`).join(', ') || '없음'}
           {' '}· 다른 회사 {s.otherCompany?.length ?? 0}명</p>
       )}
+      {s.opening?.select && (
+        <p class="small">셀렉 숨김(어긋남 폭 {selectSkew(s, R)}): {s.opening.select.cands.map((c) => `${c.member.name}(${c.member.potential.size} · ${(Object.keys(TEMPER_LABEL) as (keyof typeof TEMPER_LABEL)[]).map((k) => `${TEMPER_LABEL[k]}${c.member.temper[k]}`).join(' ')})`).join(', ')}</p>
+      )}
+      {s.opening?.weekReport && <p class="small">첫 주 보고 숨김: 신임 {s.opening.weekReport.trustBy}</p>}
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
   );

@@ -79,18 +79,26 @@ export interface HandRules {
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
 export interface OpeningRules {
-  unlocks: Record<'street' | 'queue' | 'audition' | 'approach' | 'released' | 'incident' | 'social', number>;
+  unlocks: Record<'queue' | 'approach' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
   routeShares: Record<'street' | 'audition' | 'released', number>;
+  /** 데뷔조 셀렉(DEC-081). */
+  select: {
+    count: number; questions: number; skillBelowCeiling: [number, number]; words: [number, number];
+    skew: { base: number; perLevel: number; floor: number; impressionExtra: number };
+    bias: Record<string, number>;
+    answerBands: { low: number; high: number };
+  };
   street: { minutes: number; energy: number; cost: number; scoutXp: number; sizeShift: [number, number]; skillBelowCeiling: [number, number] };
   audition: { fee: number; energy: number; count: [number, number]; scoutXp: number; skillBelowCeiling: [number, number] };
   released: { minutes: number; energy: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
-  traineeCap: number;
   debutTeamSize: number;
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
   extension: { days: number; trustPenalty: number };
   prologueAptBonus: number;
   scoutWindow: number[];
   debutComebackOffset: number;
+  /** 7일째 대표 첫 주 보고. */
+  weekReport: { day: number; trustScale: number; trustMax: number; busyCards: number; stateBands: { low: number; high: number } };
 }
 
 /** 공백기 주간 모드(DEC-059, con-05-offseason-rules 가안). */

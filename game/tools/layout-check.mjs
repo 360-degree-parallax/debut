@@ -1,5 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
+// 화면: 프롤로그 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작) 탭 다섯 · 사건 창 · 월말 노트북.
 // Playwright가 필요(전역 설치도 찾음). 결과: 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -17,7 +18,7 @@ const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [128
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -45,6 +46,33 @@ for (const [w, h] of SIZES) {
   await page.waitForTimeout(200);
   const rec = async (name) => rows.push({ size: `${w}×${h}`, name, ...(await measure(page)) });
   await rec('프롤로그');
+  // 프롤로그 → 데뷔조 셀렉(DEC-081)
+  await page.locator('.prologue button.primary').click();
+  await page.locator('.pro-field input').fill('한결');
+  await page.locator('.pro-field button', { hasText: '여성' }).click();
+  await page.locator('.prologue button.primary').click();
+  await page.locator('.prologue .opt').first().click();
+  await page.waitForTimeout(100);
+  await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');
+  await page.locator('.sel-card').first().click();
+  for (const q of ['왜 아이돌', '힘들 때', '요즘 무슨']) await page.locator('.sel-q', { hasText: q }).click();
+  await page.locator('.sel-detail button.wide').click(); // 데뷔조에 넣는다
+  await rec('셀렉 면접');
+  await page.locator('.sel-back').click();
+  for (let i = 1; i < 5; i++) {
+    await page.locator('.sel-card').nth(i).click();
+    await page.locator('.sel-detail button.wide').click();
+    await page.locator('.sel-back').click();
+  }
+  await page.locator('.sel-foot button.primary').click();
+  await page.waitForTimeout(100);
+  await rec(await page.locator('.scene').count() ? '첫날' : '첫날(안 열림)');
+  await page.locator('.choices .choice').first().click(); // 첫날을 마친다
+  await page.waitForTimeout(80);
+  await rec('첫 손패(DAY 2)');
+  await dev(page, '7일 넘기기');
+  await rec(await page.locator('.modal .wbook').count() ? '첫 주 보고' : '첫 주 보고(안 열림)');
+  if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
   await dev(page, '빠른 시작(시험 멤버)');
   for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
     await page.locator('.mtabs button', { hasText: t }).click();
