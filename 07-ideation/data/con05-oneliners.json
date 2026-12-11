@@ -1,0 +1,843 @@
+[
+  {
+    "id": "T3-REL-MGR-001",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 조율을 편하게 받아들이는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-002",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 외 대화에도 비교적 거침이 없는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-003",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_낮음",
+    "memory_any": [
+      "일정_조정"
+    ],
+    "text": "{이름:은/는} 일정을 조정해 준 기록이 있는 만큼 협의가 원활한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-004",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무상 신뢰는 높지만 민감한 결정에는 신중한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-005",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 편하게 지내는 편이지만 사적인 선은 남겨 두는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-006",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_보통",
+    "memory_any": [
+      "약속_이행"
+    ],
+    "text": "{이름:은/는} 약속을 지킨 기록이 있으나 민감한 협의에는 신중한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-007",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 협력은 가능하나 중요한 결정에는 방어적인 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-008",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 친밀감과 별개로 사적인 접근에는 조심스러운 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-009",
+    "target": "manager",
+    "state": "유대",
+    "band": "가드_높음",
+    "memory_any": [
+      "업무_약속위반"
+    ],
+    "text": "{이름:은/는} 업무 약속 위반 기록이 있어 협의 시 확인이 필요한 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-010",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 판단을 존중하며 실무 협의에 열린 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-011",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 사적인 친밀감보다는 편안한 업무 관계에 가깝다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-012",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_낮음",
+    "memory_any": [
+      "공정_배분"
+    ],
+    "text": "{이름:은/는} 공정한 배분 기록이 있으며 실무 신뢰가 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-013",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 역량은 인정하지만 결정 과정은 확인하려는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-014",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 공적인 대화는 무난하지만 개인적인 교류에는 신중하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-015",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_보통",
+    "memory_any": [
+      "기회_확보"
+    ],
+    "text": "{이름:은/는} 기회를 확보해 준 기록이 있으나 개인적 거리는 남아 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-016",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 능력에 대한 평가와 결정에 대한 경계가 공존한다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-017",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 공적 예의를 유지하되 사적 접근에는 방어적인 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-018",
+    "target": "manager",
+    "state": "존중",
+    "band": "가드_높음",
+    "memory_any": [
+      "책임_전가"
+    ],
+    "text": "{이름:은/는} 책임 전가 기록이 있어 업무상 신뢰와 별개로 주의가 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-019",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 개인적인 친밀감에 비해 업무 신뢰는 아직 낮은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-020",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 사적인 대화에는 비교적 쉽게 응할 수 있는 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-021",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_낮음",
+    "memory_any": [
+      "식사_동행"
+    ],
+    "text": "{이름:은/는} 함께 식사한 기록이 있으며 개인적 교류에는 열린 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-022",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 개인적 친밀감과 업무 판단을 별개로 두는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-023",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 가까운 관계지만 민감한 이야기는 망설이는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-024",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_보통",
+    "memory_any": [
+      "고민_공감"
+    ],
+    "text": "{이름:은/는} 고민에 공감한 기록이 있으나 민감한 대화에는 신중하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-025",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 개인적 친밀감에 비해 업무 제안을 받아들이기 어려운 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-026",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 정서적 거리는 가깝지만 사적인 접근에도 경계가 높다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-027",
+    "target": "manager",
+    "state": "애착",
+    "band": "가드_높음",
+    "memory_any": [
+      "사생활_침해"
+    ],
+    "text": "{이름:은/는} 사생활 침해 기록이 있어 친밀감과 별개로 거리 조절이 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-028",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 필수 업무 위주로 협의하는 편이며 큰 경계는 없다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-029",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_낮음",
+    "memory_any": [],
+    "text": "{이름:은/는} 개인적인 교류에 적극적이지 않지만 거리감은 무난하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-030",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_낮음",
+    "memory_any": [
+      "거절_존중"
+    ],
+    "text": "{이름:은/는} 거절을 존중한 기록이 있어 사적 교류를 서두를 필요는 없다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-031",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 제안을 쉽게 신뢰하기보다는 확인하려는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-032",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_보통",
+    "memory_any": [],
+    "text": "{이름:은/는} 필요한 대화 외의 교류에는 다소 소극적인 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-033",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_보통",
+    "memory_any": [
+      "일정_누락"
+    ],
+    "text": "{이름:은/는} 일정 누락 기록이 있어 업무 내용을 명확히 안내할 필요가 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-034",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 업무 신뢰가 낮아 협의 자체에 방어적인 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-035",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_높음",
+    "memory_any": [],
+    "text": "{이름:은/는} 개인적인 접근을 부담스럽게 받아들일 가능성이 큰 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-MGR-036",
+    "target": "manager",
+    "state": "무관심",
+    "band": "가드_높음",
+    "memory_any": [
+      "공개_질책"
+    ],
+    "text": "{이름:은/는} 공개 질책 기록이 있어 사적 접근보다 업무상 거리 유지가 우선이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-001",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡과 경쟁 의식이 모두 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-002",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 서로를 의식하면서도 함께 지내는 데 큰 부담은 없는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-003",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_낮음",
+    "memory_any": [
+      "합동_성공"
+    ],
+    "text": "{이름A}, {이름B}: 합동 활동 성공 기록이 있으며 협업과 경쟁이 함께 유지된다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-004",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡은 좋지만 경쟁 상황에서는 조율이 필요한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-005",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 가까운 만큼 사소한 긴장에도 주의가 필요한 조합이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-006",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_보통",
+    "memory_any": [
+      "공로_인정"
+    ],
+    "text": "{이름A}, {이름B}: 공로 인정 기록이 있으나 경쟁 상황에서는 조율이 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-007",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 역량은 높지만 경쟁이 갈등으로 번질 위험이 크다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-008",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 서로에 대한 관심은 높으나 관계의 긴장도 큰 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-009",
+    "target": "pair",
+    "state": "골든 듀오",
+    "band": "크랙_높음",
+    "memory_any": [
+      "공로_침해"
+    ],
+    "text": "{이름A}, {이름B}: 공로 침해 기록이 있어 높은 협업 호흡과 별개로 조율이 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-010",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 경쟁보다 협업 호흡이 두드러지는 조합이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-011",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 함께 지내는 데 비교적 부담이 적은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-012",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_낮음",
+    "memory_any": [
+      "상호_도움"
+    ],
+    "text": "{이름A}, {이름B}: 서로 도운 기록이 있으며 경쟁보다 협력 관계에 가깝다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-013",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업은 원활한 편이나 불편 요소를 조율할 필요가 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-014",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 가까운 관계에서도 일상적인 마찰에 주의가 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-015",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_보통",
+    "memory_any": [
+      "숙소_마찰"
+    ],
+    "text": "{이름A}, {이름B}: 숙소 마찰 기록이 있으나 협업 호흡은 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-016",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡에 비해 관계의 긴장이 큰 조합이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-017",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 경쟁 의식은 낮지만 편안하게 지내기 어려운 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-018",
+    "target": "pair",
+    "state": "소울메이트",
+    "band": "크랙_높음",
+    "memory_any": [
+      "약속_위반"
+    ],
+    "text": "{이름A}, {이름B}: 약속 위반 기록이 있어 협업과 별개로 관계 조율이 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-019",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡보다 서로에 대한 경쟁 의식이 강한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-020",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 함께 어울리기보다는 서로를 의식하는 관계에 가깝다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-021",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_낮음",
+    "memory_any": [
+      "공정_경쟁"
+    ],
+    "text": "{이름A}, {이름B}: 공정하게 경쟁한 기록이 있으며 협업보다 경쟁 성향이 강하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-022",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 경쟁 의식이 높아 공동 업무에서 역할 조율이 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-023",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 서로를 의식하는 정도에 비해 일상 교류는 편하지 않은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-024",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_보통",
+    "memory_any": [
+      "파트_뺏김"
+    ],
+    "text": "{이름A}, {이름B}: 파트 배정 관련 피해 기록이 있어 경쟁 상황에 주의가 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-025",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 경쟁 의식과 갈등 위험이 모두 높아 협업이 어려운 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-026",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 서로를 강하게 의식하면서도 긴장이 큰 관계다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-027",
+    "target": "pair",
+    "state": "라이벌",
+    "band": "크랙_높음",
+    "memory_any": [
+      "공로_침해"
+    ],
+    "text": "{이름A}, {이름B}: 공로 침해 기록이 있어 경쟁 구도가 갈등으로 번질 위험이 크다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-028",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡과 경쟁 의식 모두 아직 낮은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-029",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_낮음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 필요한 교류 위주로 무난하게 지낼 수 있는 조합이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-030",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_낮음",
+    "memory_any": [
+      "상호_도움"
+    ],
+    "text": "{이름A}, {이름B}: 상호 도움 기록은 있으나 전반적으로 업무 중심 관계다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-031",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 공동 업무 시 역할을 명확히 나누는 것이 적합한 조합이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-032",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_보통",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 개인적인 친밀감은 낮고 일상 교류에도 다소 긴장이 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-033",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_보통",
+    "memory_any": [
+      "역할_회피"
+    ],
+    "text": "{이름A}, {이름B}: 역할 회피 기록이 있어 공동 업무의 분담을 확인할 필요가 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-034",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 협업 호흡이 낮고 마찰 위험이 높아 공동 업무에 주의가 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-035",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_높음",
+    "memory_any": [],
+    "text": "{이름A}, {이름B}: 서로에 대한 관심은 적지만 관계의 긴장은 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-PAIR-036",
+    "target": "pair",
+    "state": "비즈니스",
+    "band": "크랙_높음",
+    "memory_any": [
+      "숙소_마찰"
+    ],
+    "text": "{이름A}, {이름B}: 숙소 마찰 기록이 있어 일상 공간 배치에 주의가 필요하다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-001",
+    "target": "company",
+    "state": "이탈",
+    "band": "로열_이탈",
+    "memory_any": [],
+    "text": "{이름:은/는} 현 소속사에서 활동을 이어갈 의향이 매우 낮은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-002",
+    "target": "company",
+    "state": "이탈",
+    "band": "로열_이탈",
+    "memory_any": [],
+    "text": "{이름:은/는} 장기적으로 회사에 남을 가능성을 낮게 볼 필요가 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-003",
+    "target": "company",
+    "state": "이탈",
+    "band": "로열_이탈",
+    "memory_any": [
+      "정산_숨김"
+    ],
+    "text": "{이름:은/는} 정산 정보 은폐 기록이 있으며 회사에 남을 의향도 매우 낮다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-004",
+    "target": "company",
+    "state": "고민",
+    "band": "로열_고민",
+    "memory_any": [],
+    "text": "{이름:은/는} 현 소속사에서의 활동 지속에 확신이 낮은 상태다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-005",
+    "target": "company",
+    "state": "고민",
+    "band": "로열_고민",
+    "memory_any": [],
+    "text": "{이름:은/는} 회사를 떠나는 선택도 고려할 가능성이 있는 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-006",
+    "target": "company",
+    "state": "고민",
+    "band": "로열_고민",
+    "memory_any": [
+      "활동_제한"
+    ],
+    "text": "{이름:은/는} 활동 제한 기록이 있으며 현 소속사 잔류 의향은 낮은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-007",
+    "target": "company",
+    "state": "유보",
+    "band": "로열_유보",
+    "memory_any": [],
+    "text": "{이름:은/는} 향후 회사의 운영에 따라 활동 지속 의향이 달라질 수 있다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-008",
+    "target": "company",
+    "state": "유보",
+    "band": "로열_유보",
+    "memory_any": [],
+    "text": "{이름:은/는} 현 소속사에 남을지에 대한 태도는 아직 유동적인 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-009",
+    "target": "company",
+    "state": "유보",
+    "band": "로열_유보",
+    "memory_any": [
+      "정산_마이너스"
+    ],
+    "text": "{이름:은/는} 정산 손실 기록이 있으며 현 소속사 잔류 의향은 유동적이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-010",
+    "target": "company",
+    "state": "잔류",
+    "band": "로열_잔류",
+    "memory_any": [],
+    "text": "{이름:은/는} 현 소속사에서 활동을 이어가는 쪽에 비교적 긍정적이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-011",
+    "target": "company",
+    "state": "잔류",
+    "band": "로열_잔류",
+    "memory_any": [],
+    "text": "{이름:은/는} 회사를 옮기기보다는 현 소속을 유지할 의향이 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-012",
+    "target": "company",
+    "state": "잔류",
+    "band": "로열_잔류",
+    "memory_any": [
+      "활동_지원"
+    ],
+    "text": "{이름:은/는} 활동 지원 기록이 있으며 현 소속사 잔류 의향도 높은 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-013",
+    "target": "company",
+    "state": "정착",
+    "band": "로열_정착",
+    "memory_any": [],
+    "text": "{이름:은/는} 현 소속사에서 장기 활동을 이어갈 의향이 매우 높다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-014",
+    "target": "company",
+    "state": "정착",
+    "band": "로열_정착",
+    "memory_any": [],
+    "text": "{이름:은/는} 소속을 유지하려는 성향이 뚜렷한 편이다.",
+    "weight": 1
+  },
+  {
+    "id": "T3-REL-COM-015",
+    "target": "company",
+    "state": "정착",
+    "band": "로열_정착",
+    "memory_any": [
+      "계약_개선"
+    ],
+    "text": "{이름:은/는} 계약 개선 기록이 있으며 장기 잔류 의향이 매우 높은 편이다.",
+    "weight": 1
+  }
+]
