@@ -79,6 +79,7 @@
 | RES-080 | 프로젝트 문 「로보토미 코퍼레이션」 · 「림버스 컴퍼니」 — 관리 루프 · 위험 · 정신력 · 수칙 · 서사 전달 · 판매 · 반응. 구조만 참고, 설정 · 인물 · 그림 복제 금지 (`res-080-projectmoon`) | 보류(2026-12-11, 사용자 「이거 보류」 — 공포·괴담 방향 보류, 수집 중단 · 파일 없음) | Claude(수집 Sonnet) | DEC-041 |
 | RES-081 | 괴담류(규칙 괴담 등) · 성좌류(「전지적 독자 시점」 등) 웹소설 장르 문법과 독자 반응 — 수칙 · 관찰자 후원 · 간접 메시지 구조. 구조만 참고 (`res-081-rules-horror-constellation`) | 보류(2026-12-11, 사용자 「이거 보류」 — 공포·괴담 방향 보류, 수집 중단 · 파일 없음) | Claude(수집 Sonnet) | RES-078 · DEC-041 |
 | RES-082 | 텍스트 웹게임의 현실적 시각화 레퍼런스 — 도트 + 텍스트 · 화면이 현실 물건인 게임 · 매니저 경영 데이터 화면 · 웹 텍스트 포맷의 UX 구조(VA-11 Hall-A · Papers, Please · Football Manager · 베리드 스타즈 등). 스크린샷은 저장소에 올리지 않음, 구조만 참고 (`res-082-ux-visual-refs`) | 수집 끝(2026-12-11) · 메모 `01-market-research/res-082-ux-visual-refs-notes.md` | Claude | DEC-044 · DEC-045 · RES-052 · RES-079 |
+| RES-083 | 진행형 텍스트 웹게임 포맷 — 「서울 2033」 등 텍스트 웹게임의 화면 구성 · 턴/시간 구조 · 선택지 · 글 로그 · 상태창 · 저장 · 회차, 그리고 게임 속 SNS · 메신저가 쌓였다가 몰아보는 피드 구조(미스틱 메신저 · Lifeline 류). 구조만 참고 (`res-083-text-webgame-format`) | 수집 중(2026-12-11) | Claude(수집 Sonnet) | DEC-046 · RES-070 · RES-082 |
 | RES-039 | 프론티아 공개 랭킹(한국판) | 원문 대조 일부(확인 8·수정 3·미확인 6) — 이 환경에선 글로벌판만 열려 한국판 수치 미확인 | Codex | [frontia-ranking](../01-market-research/frontia-ranking-2026-12-10.md) · [대조](../01-market-research/res-039-verification.md) |
 | RES-040 | 프론티아 프롤로그·본편 7개 | 원문 대조 완료(확인 19·수정 2·미확인 2) — 수치는 한국판 값(34/35 일치), 판 표시 필요 | Codex | [frontia-prologue](../01-market-research/frontia-prologue-benchmarks.md) · [대조](../01-market-research/res-040-verification.md) |
 | RES-041 | 프론티아 리뷰·3C | 원문 대조 완료(확인 11·미확인 6) — 불만 표 8개는 보이는 댓글로 확인 못 함, '상태값 관리가 차별화' 근거 약~중 | Codex | [frontia-review](../01-market-research/frontia-review-insights.md) · [대조](../01-market-research/res-041-verification.md) |
@@ -95,3 +96,4 @@
 - 2026-12-11: 사용자 요청 「첫 평가 등급 확정 + 서사, 데못죽 나무위키 아주 세게 참고 · 여론 참고 · 준익 보강」에 RES-078 발급. 장부 · main(6cb3158) · codex 브랜치에 같은 주제 없음 확인. 나무위키는 403이라 우회하지 않음.
 - 2026-12-11: 사용자 전면 수정 지시(DEC-041) 「로보토미 코퍼레이션 · 림버스 컴퍼니 · 괴담류 · 성좌류로 참고자료 수정, 주인공은 매니저, 월간 아이돌 크게 참고」에 RES-079~081 발급. main(5c1036d) · codex 브랜치에 같은 주제 없음 확인.
 - 2026-12-11: 사용자 요청 「어떤 느낌인지 ux 사진 좀 모아서 설명」에 RES-082 발급. 스크린샷은 Steam 공개 스토어 API(appdetails)의 공식 스크린샷만, 세션 작업 폴더에만 둠.
+- 2026-12-11: 사용자 요청 「서울 2033 같은 텍스트 웹게임처럼 · SNS는 쌓여서 몰아보는 형태 · 실제 텍스트 웹게임 포맷 디깅」에 RES-083 발급. find.py '2033' · '반지하' 0줄, RES-070은 사업 · 매출 쪽이라 포맷 조사와 겹치지 않음 → 새 번호.
