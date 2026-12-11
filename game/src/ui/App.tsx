@@ -14,6 +14,8 @@ import { DevPanel } from '../dev/DevPanel';
 import { act, newTestGame, R, subjects } from '../game';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
+import { MonthBook } from './MonthBook';
+import { openReport } from '../core/notebook';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
@@ -96,6 +98,7 @@ export function App() {
   const unread = s.inbox.filter((m) => !m.read).length;
   const count: Record<Tab, number> = { phone: unread, today: open.length, note: 0, me: 0 };
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
+  const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   return (
     <div class={`wrap tab-${tab}`}>
       <header>
@@ -121,7 +124,11 @@ export function App() {
           </button>
         ))}
       </nav>
-      {revealCard
+      {report
+        ? <Modal wide>
+            <MonthBook s={s} rep={report} run={run} />
+          </Modal>
+        : revealCard
         ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
             <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
           </Modal>
@@ -142,7 +149,7 @@ function Bar({ v, max = 100, plain }: { v: number; max?: number; plain?: boolean
   return <span class={`bar ${p < 30 && !plain ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
 }
 
-function Modal({ urgent, onClose, children }: { urgent?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
+function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
   useEffect(() => {
     if (!onClose) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -150,7 +157,7 @@ function Modal({ urgent, onClose, children }: { urgent?: boolean; onClose?: () =
     return () => removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div class={`modal ${urgent ? 'urgent' : ''}`} role="dialog" aria-modal="true">
+    <div class={`modal ${urgent ? 'urgent' : ''} ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
       <div class="modal-card">{children}</div>
     </div>
   );

@@ -7,6 +7,8 @@ import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories } from './memory';
+import { buildMonthReport, chargeDaily } from './notebook';
+import type { MonthReport } from './model';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify } from './relations';
 import { snapshot, type Snapshot } from './report';
@@ -19,6 +21,8 @@ export interface Hooks {
   onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
   /** 월말 아이돌 유형 판정에서 프로필이 바뀐 멤버(브리핑 연결은 game.ts). */
   onIdol?: (st: GameState, changes: IdolChange[]) => void;
+  /** 월말 노트북 보고서가 만들어짐(화면은 노트북을 열고, 닫을 때까지 기다림). */
+  onMonth?: (st: GameState, rep: MonthReport) => void;
 }
 
 export function queueMinutes(st: GameState): number {
@@ -132,6 +136,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
   const idleHours = (R.workdayMinutes - worked) / 60;
   st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour));
+  chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
   st.day += 1;
   st.mode = modeOn(st.day, F.calendar, R); // 하루 ↔ 주 전환은 달력으로(DEC-059)
   decayOneDay(st, st.day, R);
@@ -153,6 +158,8 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if (st.day % R.idol.monthDays === R.idol.monthDays - 1) {
     const changes = evaluateMonth(st, R);
     if (changes.length) hooks.onIdol?.(st, changes);
+    const rep = buildMonthReport(st, R, changes); // 월말 노트북(con-05-opening §4)
+    if (rep) hooks.onMonth?.(st, rep);
   }
   if (st.mode === 'active') withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
 }

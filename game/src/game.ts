@@ -3,6 +3,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
+import { chooseSettle, closeNotebook } from './core/notebook';
 import { pairKey, type GameState, type ResultCard } from './core/model';
 import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
@@ -99,15 +100,17 @@ function onIdol(st: GameState, changes: IdolChange[]) {
   }
 }
 
-const hooks: Hooks = { onTask, onIncident, onIdol };
+let monthNews: string[] = [];
+const hooks: Hooks = { onTask, onIncident, onIdol, onMonth: (_st, rep) => { monthNews.push(`${rep.month}달째 월말 — 노트북에 이달 보고서가 올라왔다.`); } };
 
 /** 밤 정산 → 다음 날. 한줄평 셀이 바뀐 관계 하나 · 연락 · 평가일을 아침 브리핑에. */
 function endDayWithBriefing(st: GameState) {
   const doneToday = st.log.filter((l) => l.day === st.day).length;
   const cpWas = st.checkpoint.done;
   endDay(st, R, F, hooks);
-  const lines: string[] = [...idolNews];
+  const lines: string[] = [...monthNews, ...idolNews];
   idolNews = [];
+  monthNews = [];
   if (!cpWas && st.checkpoint.done) lines.push(`${st.checkpoint.name}: ${st.checkpoint.result}`);
   const changed = relationNotes(st, null);
   if (changed[0]) lines.push(`관계 변화 — ${changed[0]}`);
@@ -158,6 +161,9 @@ export const act = {
     return ok;
   },
   weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) weekDoneBriefing(st); },
+  /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
+  settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
+  closeNotebook: (st: GameState) => closeNotebook(st, R),
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);

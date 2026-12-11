@@ -3,6 +3,7 @@ import { SAVE_VERSION, type GameState } from './model';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 예: 1: (s) => ({ ...s, version: 2, newField: 기본값 }),
+  3: (s) => ({ ...s, version: 4 }), // 월말 노트북 칸은 모두 선택 — 없으면 엔진이 처음 쓸 때 만듦
 };
 
 export function serialize(st: GameState): string {
