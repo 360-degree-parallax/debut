@@ -2,12 +2,12 @@
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
 // 사건 문장은 그대로 연락(Message)으로 들어간다. 문장 채우기는 여기서(이름 · 그룹만, 조사 엔진 사용).
 import incidentsJson from '../../data/incidents.json';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { buildEvent, type Effects } from './effects';
 import { applyEvent, type GameEvent } from './events';
 import { rollCheck } from './judge';
 import { meetsNeed } from './manager';
-import type { Channel, GameState, Incident, Member, Roll } from './model';
+import { CORE_SKILLS, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
 import type { Rng } from './rng';
 import { render } from '../text/josa';
 
@@ -24,12 +24,16 @@ export interface IncidentOption {
 
 export interface IncidentDef {
   id: string;
+  side?: string; // 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장(분류만)
   channel: Channel;
   title: string;
   blocking: boolean;
   deadline: number; // 분
   cooldown: number; // 일
   pair?: boolean;
+  /** 발생 조건 숫자(가안). hard = 문턱, soft = 가벼운 조건, p = 확률, day = 며칠째부터. 뜻은 TRIGGERS의 같은 id. */
+  t?: { hard?: number; soft?: number; p?: number; day?: number; stamina?: number };
+  weight?: number;
   text: string;
   default: { by: 'talk' | 'grit' | 'swing' | 'stubborn'; high: string; low: string } | { fixed: string };
   options: IncidentOption[];
@@ -41,25 +45,94 @@ export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id);
 export const absMin = (day: number, minute: number) => day * 1440 + minute;
 export const nowAbs = (st: GameState) => absMin(st.day, st.minute);
 
-/** 문턱을 넘은 멤버 전원, 아니면 조건에 맞는 멤버 하나를 확률 p로(가벼운 사건이 가끔 섞이게). 시험값, 가안. */
-const memberTrigger = (hard: (m: Member) => boolean, p: number, soft: (m: Member) => boolean) =>
-  (st: GameState, rng: Rng): string[][] => {
-    const hit = st.members.filter(hard);
-    if (hit.length) return hit.map((m) => [m.id]);
-    const c = st.members.filter(soft);
-    if (!c.length || rng.next() > p) return [];
-    return [[c[rng.int(0, c.length - 1)]!.id]];
+/** 후보: 대상 멤버(0~2명) + 문턱(hard)인지 가벼운 것(soft)인지. */
+export interface Candidate { members: string[]; hard: boolean }
+type Trigger = (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>) => Candidate[];
+
+const pick = <T>(rng: Rng, xs: T[]): T => xs[rng.int(0, xs.length - 1)]!;
+const roll = (rng: Rng, p: number | undefined) => p !== undefined && rng.next() < p;
+
+/** 문턱을 넘은 멤버 전원(hard), 없으면 가벼운 조건의 멤버 하나를 확률 p로(soft). */
+const byMember = (hard: ((m: Member) => boolean) | null, soft: ((m: Member) => boolean) | null) =>
+  (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>): Candidate[] => {
+    const hit = hard ? st.members.filter(hard) : [];
+    if (hit.length) return hit.map((m) => ({ members: [m.id], hard: true }));
+    const c = soft ? st.members.filter(soft) : [];
+    if (!c.length || !roll(rng, t.p)) return [];
+    return [{ members: [pick(rng, c).id], hard: false }];
   };
 
-const TRIGGERS: Record<string, (st: GameState, rng: Rng) => string[][]> = {
-  sick: (st) => st.members.filter((m) => m.state.stamina <= 25).map((m) => [m.id]),
-  late_night: memberTrigger((m) => m.state.mental <= 30, 0.05, (m) => m.state.mental < 80),
-  skip_practice: memberTrigger((m) => m.state.motivation <= 30, 0.04, (m) => m.state.motivation < 70),
-  group_silence: (st) => Object.values(st.rel.pairs).filter((p) => p.crack >= 55).map((p) => [p.a, p.b]),
-  guard_check: (st, rng) => memberTrigger((m) => (st.rel.mgr[m.id]?.guard ?? 0) >= 65, 0.04, (m) => (st.rel.mgr[m.id]?.guard ?? 0) >= 35)(st, rng),
-  opinion_drop: (st) => (st.group.opinion <= 40 ? [[]] : []),
-  settle_q: (st, rng) => (st.day < 3 ? [] : memberTrigger(() => false, 0.05, () => true)(st, rng)),
+/** 쌍 버전: 문턱을 넘은 쌍 전원, 없으면 가벼운 조건의 쌍 하나를 확률 p로. */
+const byPair = (hard: ((p: PairRel) => boolean) | null, soft: ((p: PairRel) => boolean) | null) =>
+  (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>): Candidate[] => {
+    const pairs = Object.values(st.rel.pairs);
+    const hit = hard ? pairs.filter(hard) : [];
+    if (hit.length) return hit.map((p) => ({ members: [p.a, p.b], hard: true }));
+    const c = soft ? pairs.filter(soft) : [];
+    if (!c.length || !roll(rng, t.p)) return [];
+    const p = pick(rng, c);
+    return [{ members: rng.next() < 0.5 ? [p.a, p.b] : [p.b, p.a], hard: false }];
+  };
+
+/** 그룹 전체(대상 멤버 없음). */
+const byGroup = (hard: (st: GameState) => boolean, soft: (st: GameState) => boolean) =>
+  (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>): Candidate[] =>
+    hard(st) ? [{ members: [], hard: true }] : soft(st) && roll(rng, t.p) ? [{ members: [], hard: false }] : [];
+
+/** 그룹 조건이 맞으면 멤버 하나를 골라(sel이 있으면 그 멤버). */
+const groupToMember = (soft: (st: GameState) => boolean, sel?: (st: GameState) => Member) =>
+  (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>): Candidate[] =>
+    st.members.length && soft(st) && roll(rng, t.p) ? [{ members: [(sel ? sel(st) : pick(rng, st.members)).id], hard: false }] : [];
+
+const coreAvg = (m: Member) => CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length;
+const guardOf = (st: GameState, m: Member) => st.rel.mgr[m.id]?.guard ?? 0;
+const H = (t: NonNullable<IncidentDef['t']>) => t.hard ?? Infinity;
+
+/** 방금 끝난 업무가 현장 업무면 그 멤버(그룹 업무면 아무나). processed 끝 = 방금 반영한 업무 사건 id. */
+function lastFieldMembers(st: GameState): string[] | null {
+  const last = st.processed.at(-1);
+  const m = last && /^d(\d+):(field_[a-z_]+)\.[a-z_]+:([^:]*):/.exec(last);
+  if (!m || Number(m[1]) !== st.day) return null;
+  return m[3] ? m[3].split('+') : [];
+}
+
+// 사건 id → 발생 조건. 숫자는 data/incidents.json의 t(가안).
+const TRIGGERS: Record<string, Trigger> = {
+  sick: (st, rng, t) => byMember((m) => m.state.stamina <= H(t), null)(st, rng, t),
+  late_night: (st, rng, t) => byMember((m) => m.state.mental <= H(t), (m) => m.state.mental < (t.soft ?? 0))(st, rng, t),
+  skip_practice: (st, rng, t) => byMember((m) => m.state.motivation <= H(t), (m) => m.state.motivation < (t.soft ?? 0))(st, rng, t),
+  guard_check: (st, rng, t) => byMember((m) => guardOf(st, m) >= H(t), (m) => guardOf(st, m) >= (t.soft ?? 100))(st, rng, t),
+  settle_q: (st, rng, t) => byMember(null, () => true)(st, rng, t),
+  // 의욕이 넘치는데 체력은 바닥: 혼자 밤 연습(과로)
+  night_practice: (st, rng, t) => byMember(
+    (m) => m.state.motivation >= H(t) && m.state.stamina <= (t.stamina ?? 0),
+    (m) => m.state.motivation >= (t.soft ?? 100) && m.state.stamina <= (t.stamina ?? 0) + 15,
+  )(st, rng, t),
+  family_call: (st, rng, t) => byMember(null, (m) => m.state.mental < (t.soft ?? 0))(st, rng, t),
+  // 인기가 조금 붙으면 비교 글: 본업 평균이 가장 낮은 멤버
+  compare_post: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100), (s) => s.members.reduce((a, b) => (coreAvg(b) < coreAvg(a) ? b : a)))(st, rng, t),
+  group_silence: (st, rng, t) => byPair((p) => p.crack >= H(t), (p) => p.crack >= (t.soft ?? 100))(st, rng, t),
+  part_dispute: (st, rng, t) => byPair(null, (p) => p.battle >= (t.soft ?? 100))(st, rng, t),
+  duo_request: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
+  ceo_order: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
+  budget_cut: (st, rng, t) => byGroup((s) => s.company.balance < H(t), (s) => s.company.trust < (t.soft ?? 0))(st, rng, t),
+  mgr_burnout: (st, rng, t) => byGroup((s) => s.manager.energy <= H(t), () => false)(st, rng, t),
+  fan_letter: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),
+  sasaeng: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),
+  live_slip: (st, rng, t) => byMember(null, (m) => m.skills.comm < (t.soft ?? 0))(st, rng, t),
+  opinion_drop: (st, rng, t) => byGroup((s) => s.group.opinion <= H(t), (s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
+  rumor_article: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
+  // 칭찬 반응: 장악 + 매혹이 가장 높은 멤버
+  good_review: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100), (s) => s.members.reduce((a, b) => (b.skills.stage + b.skills.allure > a.skills.stage + a.skills.allure ? b : a)))(st, rng, t),
+  // 현장 업무 직후에만
+  stage_mishap: (st, rng, t) => {
+    const who = lastFieldMembers(st);
+    if (!who || !st.members.length || !roll(rng, t.p)) return [];
+    return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
+  },
+  variety_offer: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
 };
+export const TRIGGER_IDS = Object.keys(TRIGGERS);
 
 const keyOf = (id: string, members: string[]) => `${id}:${[...members].sort().join('+')}`;
 
@@ -69,34 +142,69 @@ export function fillText(st: GameState, text: string, members: string[]): string
   return render(text, vars) ?? text.replace(/\{[^}]*\}/g, '');
 }
 
-/** 문턱을 넘은 사건을 연다. 한 번에 최대 max개. 열린 것은 돌려준다. */
-export function checkIncidents(st: GameState, rng: Rng, max = 1): Incident[] {
+function openOne(st: GameState, def: IncidentDef, members: string[], hard: boolean): Incident {
+  const k = keyOf(def.id, members);
+  const inc: Incident = {
+    uid: `i${st.day}.${st.minute}${hard ? 'h' : ''}:${k}`, id: def.id, members, day: st.day, minute: st.minute,
+    deadline: nowAbs(st) + def.deadline, blocking: def.blocking, status: 'open', chosen: null,
+  };
+  st.incidents.push(inc);
+  st.cooldown[k] = st.day + def.cooldown;
+  const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
+  st.inbox.push({
+    id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
+    text: fillText(st, def.text, members), read: false, incident: inc.uid,
+  });
+  return inc;
+}
+
+/**
+ * 조건이 맞은 사건 중 하나를 연다(한 번에 최대 max개). 문턱(hard) 후보가 가벼운(soft) 후보보다 먼저.
+ * 같은 무리 안에서는 가중치로 뽑는다: 최근 며칠 안에 자주 열린 사건일수록 덜 뽑힘(한 사건이 몰리지 않게).
+ * 하루 상한(전체 · 가벼운 것 · 같은 사건)은 config incidents(가안).
+ */
+export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULES): Incident[] {
+  const L = R.incidents;
   const opened: Incident[] = [];
+  const today = st.incidents.filter((i) => i.day === st.day);
+  const recent = st.incidents.filter((i) => i.day > st.day - L.recentDays);
+  let nToday = today.length;
+  let softToday = today.filter((i) => !isHard(i)).length;
+  if (nToday >= L.perDay) return opened;
+  const cands: { def: IncidentDef; c: Candidate }[] = [];
   for (const def of INCIDENTS) {
-    if (opened.length >= max) break;
     const trig = TRIGGERS[def.id];
-    if (!trig) continue;
-    for (const members of trig(st, rng)) {
-      const k = keyOf(def.id, members);
+    const t = def.t ?? {};
+    if (!trig || st.day < (t.day ?? 0)) continue;
+    if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
+    for (const c of trig(st, rng, t)) {
+      const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
-      const inc: Incident = {
-        uid: `i${st.day}.${st.minute}:${k}`, id: def.id, members, day: st.day, minute: st.minute,
-        deadline: nowAbs(st) + def.deadline, blocking: def.blocking, status: 'open', chosen: null,
-      };
-      st.incidents.push(inc);
-      st.cooldown[k] = st.day + def.cooldown;
-      const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
-      st.inbox.push({
-        id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
-        text: fillText(st, def.text, members), read: false, incident: inc.uid,
-      });
-      opened.push(inc);
-      break;
+      cands.push({ def, c });
     }
+  }
+  while (opened.length < max && nToday < L.perDay) {
+    const hard = cands.filter((x) => x.c.hard);
+    const pool = hard.length ? hard : softToday < L.softPerDay ? cands : [];
+    if (!pool.length) break;
+    const w = pool.map(({ def }) => (def.weight ?? 1) / (1 + L.recentPenalty * recent.filter((i) => i.id === def.id).length));
+    let r = rng.next() * w.reduce((a, b) => a + b, 0);
+    let idx = 0;
+    while (idx < pool.length - 1 && (r -= w[idx]!) > 0) idx++;
+    const { def, c } = pool[idx]!;
+    const inc = openOne(st, def, c.members, c.hard);
+    if (!c.hard) softToday++;
+    nToday++;
+    opened.push(inc);
+    recent.push(inc);
+    for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.def.id === def.id) cands.splice(i, 1);
   }
   return opened;
 }
+
+/** 문턱으로 열린 사건인지(uid에 표시: i날.분h:…). 하루 가벼운 사건 수를 셀 때 씀. */
+const isHard = (i: Incident) => /^i\d+\.\d+h:/.test(i.uid);
 
 export const openIncidents = (st: GameState) => st.incidents.filter((i) => i.status === 'open');
 export const hasBlocking = (st: GameState) => st.incidents.some((i) => i.status === 'open' && i.blocking);

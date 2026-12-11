@@ -91,7 +91,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       applyEvent(st, res.event, R);
       out.push(res);
       hooks.onTask?.(st, res, before);
-      withRng(st, (rng) => checkIncidents(st, rng));
+      withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }
   }
@@ -113,11 +113,19 @@ export function skillAverage(st: GameState): number {
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   expireDue(st, R, hooks, true);
+  // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   for (const m of st.members) {
     m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
     m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
+    for (const k of ['mental', 'motivation'] as const) {
+      const d = R.stateDrift[k];
+      m.state[k] = clamp(m.state[k] + (d.toward - m.state[k]) * d.rate);
+    }
   }
-  st.manager.energy = clamp(st.manager.energy + F.dailyRecovery.energy);
+  // 매니저 기력: 기본 회복 + 업무를 안 건 시간만큼 더(빽빽한 날은 덜 회복)
+  const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
+  const idleHours = (R.workdayMinutes - worked) / 60;
+  st.manager.energy = clamp(st.manager.energy + F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour);
   st.day += 1;
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
@@ -134,7 +142,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     cp.done = true;
     cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
   }
-  withRng(st, (rng) => checkIncidents(st, rng));
+  withRng(st, (rng) => checkIncidents(st, rng, 1, R));
 }
 
 /**

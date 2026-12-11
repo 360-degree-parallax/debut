@@ -25,7 +25,10 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>> };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number } };
+  stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
+  energyRecovery: { perIdleHour: number };
+  incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number };
   contractYears: number;
   workdayMinutes: number;
   dayStartMinute: number;
@@ -48,6 +51,9 @@ export const RULES: Rules = {
   potentialLean: v(r.member.potentialLean),
   seedSizeRule: v(r.member.seedSizeRule),
   growth: v(r.member.growth),
+  stateDrift: v(r.member.stateDrift),
+  energyRecovery: v(r.manager.energyRecovery),
+  incidents: v(r.incidents.limits),
   contractYears: v(r.contract.years),
   workdayMinutes: v(r.time.workdayMinutes),
   dayStartMinute: v(r.time.dayStartMinute),
