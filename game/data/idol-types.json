@@ -1,0 +1,406 @@
+{
+  "_about": "아이돌 유형(DEC-074). 경쟁력 유형 23종 + 성장 유형 16종. 조건 op: each = 축마다 min 이상, avg = 축 평균 min 이상. 모든 조건 AND. priority 높을수록 먼저. 숫자는 플레이어 화면에 내보내지 않음. enabled:false = 기록 미구현 → 비표시.",
+  "status": "가안",
+  "source": "07-ideation/con-05-idol-types-proposal.md §2 · §3 · §4 (DEC-074)",
+  "axes": [
+    "vocal",
+    "dance",
+    "rap",
+    "stage",
+    "variety",
+    "allure",
+    "comm"
+  ],
+  "types": [
+    {
+      "id": "IDOL-01",
+      "name": "믿듣멤",
+      "family": "본업",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-02",
+      "name": "춤선천재",
+      "family": "본업",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["dance"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-03",
+      "name": "힙합수저",
+      "family": "본업",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["rap"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-04",
+      "name": "황금밸런스",
+      "family": "본업",
+      "priority": 3,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal", "dance", "rap"], "op": "each", "min": 75 }
+      ]
+    },
+    {
+      "id": "IDOL-05",
+      "name": "아이돌의정석",
+      "family": "본업",
+      "priority": 5,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal", "dance", "rap", "stage", "variety", "allure", "comm"], "op": "each", "min": 75 }
+      ],
+      "top": true
+    },
+    {
+      "id": "IDOL-06",
+      "name": "무대 체질",
+      "family": "현장력",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["stage"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-07",
+      "name": "직캠 강자",
+      "family": "현장력",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["dance"], "op": "each", "min": 75 },
+        { "axes": ["stage"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-08",
+      "name": "무대 천재",
+      "family": "현장력",
+      "priority": 4,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal", "dance", "rap"], "op": "avg", "min": 75 },
+        { "axes": ["stage"], "op": "each", "min": 90 }
+      ]
+    },
+    {
+      "id": "IDOL-09",
+      "name": "예능 치트키",
+      "family": "현장력",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["variety"], "op": "each", "min": 85 }
+      ]
+    },
+    {
+      "id": "IDOL-10",
+      "name": "카메라 천재",
+      "family": "현장력",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["stage"], "op": "each", "min": 80 },
+        { "axes": ["allure"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-11",
+      "name": "방송 에이스",
+      "family": "현장력",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["variety"], "op": "each", "min": 75 },
+        { "axes": ["comm"], "op": "each", "min": 75 }
+      ]
+    },
+    {
+      "id": "IDOL-12",
+      "name": "실전 에이스",
+      "family": "현장력",
+      "priority": 3,
+      "enabled": true,
+      "conds": [
+        { "axes": ["stage"], "op": "each", "min": 80 },
+        { "axes": ["variety"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-13",
+      "name": "입덕 요정",
+      "family": "스타성",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["allure"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-14",
+      "name": "타고난 스타",
+      "family": "스타성",
+      "priority": 3,
+      "enabled": true,
+      "conds": [
+        { "axes": ["allure"], "op": "each", "min": 90 }
+      ]
+    },
+    {
+      "id": "IDOL-15",
+      "name": "팬잘알",
+      "family": "스타성",
+      "priority": 1,
+      "enabled": true,
+      "conds": [
+        { "axes": ["comm"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-16",
+      "name": "코어 수집가",
+      "family": "스타성",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["allure"], "op": "each", "min": 75 },
+        { "axes": ["comm"], "op": "each", "min": 85 }
+      ]
+    },
+    {
+      "id": "IDOL-17",
+      "name": "대중픽",
+      "family": "스타성",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["variety"], "op": "each", "min": 80 },
+        { "axes": ["allure"], "op": "each", "min": 75 }
+      ]
+    },
+    {
+      "id": "IDOL-18",
+      "name": "최애 제조기",
+      "family": "스타성",
+      "priority": 4,
+      "enabled": true,
+      "conds": [
+        { "axes": ["allure", "comm", "stage"], "op": "each", "min": 85 }
+      ]
+    },
+    {
+      "id": "IDOL-19",
+      "name": "팬덤 핵심",
+      "family": "스타성",
+      "priority": 3,
+      "enabled": true,
+      "conds": [
+        { "axes": ["comm"], "op": "each", "min": 90 },
+        { "axes": ["allure"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-20",
+      "name": "라이브 괴물",
+      "family": "본업",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal"], "op": "each", "min": 85 },
+        { "axes": ["dance"], "op": "each", "min": 75 }
+      ]
+    },
+    {
+      "id": "IDOL-21",
+      "name": "음원 치트키",
+      "family": "본업",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["vocal"], "op": "each", "min": 80 },
+        { "axes": ["rap"], "op": "each", "min": 80 }
+      ]
+    },
+    {
+      "id": "IDOL-22",
+      "name": "퍼포먼스 에이스",
+      "family": "본업",
+      "priority": 2,
+      "enabled": true,
+      "conds": [
+        { "axes": ["dance"], "op": "each", "min": 80 },
+        { "axes": ["rap"], "op": "each", "min": 75 }
+      ]
+    },
+    {
+      "id": "IDOL-23",
+      "name": "킬링파트장인",
+      "family": "본업",
+      "priority": 3,
+      "enabled": false,
+      "conds": [],
+      "note": "본업 최고축>=90 · 최고축-나머지 본업 평균>=20 · 파트 성공 기록>=3건(최근 28일). 파트 기록이 아직 없어 판정에서 뺌(기획 §3)"
+    }
+  ],
+  "growth": [
+    {
+      "id": "GROW-01",
+      "name": "숨은보석",
+      "family": "성장",
+      "enabled": false,
+      "note": "발굴로 포텐 범위가 확인된 경우만. 발굴 기록 미구현"
+    },
+    {
+      "id": "GROW-02",
+      "name": "떡상주",
+      "family": "성장",
+      "enabled": true,
+      "kind": "rise",
+      "badge": true,
+      "event": false,
+      "order": 2,
+      "params": {
+        "minGain": 5,
+        "minGrowDays": 4
+      },
+      "rule": "최근 28일 7축 중 최대 성장>=5, 성장한 날>=4일"
+    },
+    {
+      "id": "GROW-03",
+      "name": "노력캐",
+      "family": "성장",
+      "enabled": false,
+      "note": "자발 수행 기록 미구현"
+    },
+    {
+      "id": "GROW-04",
+      "name": "재능캐",
+      "family": "성장",
+      "enabled": false,
+      "note": "연습 효율 관측 기록 미구현"
+    },
+    {
+      "id": "GROW-05",
+      "name": "대기만성",
+      "family": "성장",
+      "enabled": false,
+      "note": "발굴 기록 미구현"
+    },
+    {
+      "id": "GROW-06",
+      "name": "실전파",
+      "family": "성장",
+      "enabled": false,
+      "note": "기대 판정 대비 결과 기록 미구현"
+    },
+    {
+      "id": "GROW-07",
+      "name": "미완성에이스",
+      "family": "성장",
+      "enabled": false,
+      "note": "기대 대비 결과 기록 미구현. 부정 힌트 → 배지 아님"
+    },
+    {
+      "id": "GROW-08",
+      "name": "저평가주",
+      "family": "성장",
+      "enabled": false,
+      "note": "개인 노출 기록 미구현. 부정 힌트 → 배지 아님"
+    },
+    {
+      "id": "GROW-09",
+      "name": "독기캐",
+      "family": "성장",
+      "enabled": false,
+      "note": "실패 기록 집계 미구현"
+    },
+    {
+      "id": "GROW-10",
+      "name": "각성캐",
+      "family": "성장",
+      "enabled": true,
+      "kind": "awaken",
+      "badge": true,
+      "event": true,
+      "order": 1,
+      "params": {
+        "minGain": 5,
+        "ratio": 2,
+        "minPrevGain": 1,
+        "minGrowDays": 4
+      },
+      "rule": "최근 28일 한 축 성장>=5, 직전 28일 같은 축 성장(>=1)의 2배 이상, 성장한 날>=4일. 사건성: 바로 표시, 다음 월말 미달이면 해제"
+    },
+    {
+      "id": "GROW-11",
+      "name": "반전캐",
+      "family": "성장",
+      "enabled": true,
+      "kind": "reversal",
+      "badge": true,
+      "event": false,
+      "order": 3,
+      "params": {
+        "minGain": 5,
+        "nearTop": 5
+      },
+      "rule": "처음 계열 최고축이 아닌 축의 최근 28일 성장>=5, 그 축이 지금 계열 최고축과 5점 이내"
+    },
+    {
+      "id": "GROW-12",
+      "name": "정체기",
+      "family": "성장",
+      "enabled": true,
+      "kind": "plateau",
+      "badge": false,
+      "event": false,
+      "order": 9,
+      "params": {
+        "minTrainDays": 12,
+        "maxGain": 1
+      },
+      "rule": "최근 28일 연습한 날>=12, 모든 축 성장<1(연습 축 기록이 없어 7축 전체로 봄)",
+      "note": "수첩 관찰 문구만. 배지 아님"
+    },
+    {
+      "id": "GROW-13",
+      "name": "재발견",
+      "family": "성장",
+      "enabled": false,
+      "note": "높은 성과 기록 미구현"
+    },
+    {
+      "id": "GROW-14",
+      "name": "입덕 부정기",
+      "family": "성장",
+      "enabled": false,
+      "note": "개인 반응 기록 미구현"
+    },
+    {
+      "id": "GROW-15",
+      "name": "포텐 폭발",
+      "family": "성장",
+      "enabled": false,
+      "note": "트임 사건 미구현"
+    },
+    {
+      "id": "GROW-16",
+      "name": "화제의 신예",
+      "family": "성장",
+      "enabled": false,
+      "note": "명칭 미정(후보). 개인 반응 기록 미구현"
+    }
+  ]
+}

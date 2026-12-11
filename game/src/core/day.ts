@@ -3,6 +3,7 @@
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
+import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories } from './memory';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
@@ -15,6 +16,8 @@ import { approachOf, approachOpen, resolveTask, taskDef, taskMinutes, type TaskR
 export interface Hooks {
   onTask?: (st: GameState, r: TaskResult, before: Snapshot) => void;
   onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
+  /** 월말 아이돌 유형 판정에서 프로필이 바뀐 멤버(브리핑 연결은 game.ts). */
+  onIdol?: (st: GameState, changes: IdolChange[]) => void;
 }
 
 export function queueMinutes(st: GameState): number {
@@ -141,6 +144,11 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const target = F.checkpoint.skillTarget;
     cp.done = true;
     cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
+  }
+  // 아이돌 유형 월말 판정(DEC-074). 첫 월말 = 27일째(첫 월말 평가와 같은 날)
+  if (st.day % R.idol.monthDays === R.idol.monthDays - 1) {
+    const changes = evaluateMonth(st, R);
+    if (changes.length) hooks.onIdol?.(st, changes);
   }
   withRng(st, (rng) => checkIncidents(st, rng, 1, R));
 }
