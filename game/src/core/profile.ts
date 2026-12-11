@@ -31,7 +31,10 @@ export interface MemberProfile {
   portrait: string | null; // 도트 그림 키. 그림이 없으면 이름 첫 글자
 }
 
-const RAW = (profileJson as { members: MemberProfile[] }).members;
+const DATA = profileJson as { members: MemberProfile[]; giftTags: string[] };
+const RAW = DATA.members;
+/** 선물 · 좋아함 · 싫어함이 쓰는 낱말 목록. 선물 카드가 같은 낱말을 씀. */
+export const GIFT_TAGS: readonly string[] = DATA.giftTags;
 const BY_ID = new Map(RAW.map((p) => [p.id, p]));
 export const PROFILES: readonly MemberProfile[] = RAW;
 
@@ -62,7 +65,15 @@ export function checkProfile(p: MemberProfile): string[] {
   if (!/^[A-Z]{2}$/.test(p.nationality)) err.push(`${p.id} 국적은 대문자 2글자`);
   if (p.height !== null && (p.height < 150 || p.height > 200)) err.push(`${p.id} 키 150~200`);
   if (p.origin !== null && !ORIGINS.includes(p.origin)) err.push(`${p.id} 등장 경로 값`);
+  for (const t of [...p.likes, ...p.dislikes]) if (!GIFT_TAGS.includes(t)) err.push(`${p.id} 선물 낱말 밖: ${t}`);
   const overlap = p.likes.filter((x) => p.dislikes.includes(x));
   if (overlap.length) err.push(`${p.id} 좋아함 · 싫어함 겹침`);
   return err;
+}
+
+/** 선물 반응(가안): 좋아함 +1 · 싫어함 -1 · 나머지 0. 숫자 효과는 rules에서 곱한다. */
+export function giftReaction(p: MemberProfile, tag: string): -1 | 0 | 1 {
+  if (p.likes.includes(tag)) return 1;
+  if (p.dislikes.includes(tag)) return -1;
+  return 0;
 }

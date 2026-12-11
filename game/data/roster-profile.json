@@ -1,365 +1,626 @@
 {
- "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). null = 아직 안 정함. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음.",
+ "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음.",
  "members": [
   {
    "id": "T01",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "03-14",
+   "hometown": "서울",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 176,
+   "hobbies": [
+    "영상 편집",
+    "필름 카메라"
+   ],
+   "specialty": "표정 따라 하기",
+   "origin": "오디션",
+   "likes": [
+    "커피",
+    "문구"
+   ],
+   "dislikes": [
+    "향수"
+   ],
    "portrait": null
   },
   {
    "id": "T02",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "11-02",
+   "hometown": "부산",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko",
+    "ja"
+   ],
+   "height": 181,
+   "hobbies": [
+    "새벽 러닝",
+    "요리"
+   ],
+   "specialty": "한 번 들은 안무 외우기",
+   "origin": "이적",
+   "likes": [
+    "고기",
+    "영양제"
+   ],
+   "dislikes": [
+    "단것"
+   ],
    "portrait": null
   },
   {
    "id": "T03",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "06-21",
+   "hometown": "제주",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 183,
+   "hobbies": [
+    "사진 찍히기 연습",
+    "바다 수영"
+   ],
+   "specialty": "한쪽 눈썹만 올리기",
+   "origin": "길거리",
+   "likes": [
+    "과일",
+    "모자"
+   ],
+   "dislikes": [
+    "매운 음식"
+   ],
    "portrait": null
   },
   {
    "id": "T04",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "01-09",
+   "hometown": "대전",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 177,
+   "hobbies": [
+    "작곡",
+    "오래된 음반 모으기"
+   ],
+   "specialty": "절대음감 흉내",
+   "origin": "오디션",
+   "likes": [
+    "음악 장비",
+    "커피"
+   ],
+   "dislikes": [
+    "게임"
+   ],
    "portrait": null
   },
   {
    "id": "T05",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "08-30",
+   "hometown": "인천",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 179,
+   "hobbies": [
+    "사람 이름 외우기",
+    "보드게임"
+   ],
+   "specialty": "즉석 MC",
+   "origin": "추천",
+   "likes": [
+    "게임",
+    "고기"
+   ],
+   "dislikes": [
+    "책"
+   ],
    "portrait": null
   },
   {
    "id": "T06",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "04-17",
+   "hometown": "대구",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 180,
+   "hobbies": [
+    "스트레칭",
+    "신발 끈 바꾸기"
+   ],
+   "specialty": "백덤블링",
+   "origin": "이적",
+   "likes": [
+    "운동화",
+    "영양제"
+   ],
+   "dislikes": [
+    "인형"
+   ],
    "portrait": null
   },
   {
    "id": "T07",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "12-24",
+   "hometown": "경기 성남",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 172,
+   "hobbies": [
+    "뜨개질",
+    "필사"
+   ],
+   "specialty": "고음 유지 오래 하기",
+   "origin": "이적",
+   "likes": [
+    "손편지",
+    "단것"
+   ],
+   "dislikes": [
+    "매운 음식"
+   ],
    "portrait": null
   },
   {
    "id": "T08",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "02-28",
+   "hometown": "광주",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko",
+    "ja"
+   ],
+   "height": 178,
+   "hobbies": [
+    "낚시",
+    "옛날 무대 다시 보기"
+   ],
+   "specialty": "라면 물 눈대중",
+   "origin": "재도전",
+   "likes": [
+    "커피",
+    "책"
+   ],
+   "dislikes": [
+    "모자"
+   ],
    "portrait": null
   },
   {
    "id": "T09",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "10-05",
+   "hometown": "경기 안산",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 175,
+   "hobbies": [
+    "가사 노트",
+    "농구"
+   ],
+   "specialty": "빠르게 말하기",
+   "origin": "길거리",
+   "likes": [
+    "음악 장비",
+    "모자"
+   ],
+   "dislikes": [
+    "향수"
+   ],
    "portrait": null
   },
   {
    "id": "T10",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "05-12",
+   "hometown": "서울",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 182,
+   "hobbies": [
+    "대본 읽기",
+    "향 모으기"
+   ],
+   "specialty": "즉석 우는 연기",
+   "origin": "추천",
+   "likes": [
+    "향수",
+    "과일"
+   ],
+   "dislikes": [
+    "고기"
+   ],
    "portrait": null
   },
   {
    "id": "T11",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "09-19",
+   "hometown": "전북 전주",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 176,
+   "hobbies": [
+    "뮤지컬 관람",
+    "손글씨"
+   ],
+   "specialty": "발성 없이 큰 소리",
+   "origin": "오디션",
+   "likes": [
+    "책",
+    "손편지"
+   ],
+   "dislikes": [
+    "게임"
+   ],
    "portrait": null
   },
   {
    "id": "T12",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "07-07",
+   "hometown": "경기 수원",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 174,
+   "hobbies": [
+    "칭찬 메모 모으기",
+    "편의점 신상"
+   ],
+   "specialty": "웃음 참기 실패",
+   "origin": "SNS",
+   "likes": [
+    "단것",
+    "인형"
+   ],
+   "dislikes": [
+    "커피"
+   ],
    "portrait": null
   },
   {
    "id": "T13",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "03-03",
+   "hometown": "강원 춘천",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 180,
+   "hobbies": [
+    "자세 교정",
+    "등산"
+   ],
+   "specialty": "남 안무 고쳐 주기",
+   "origin": "이적",
+   "likes": [
+    "영양제",
+    "운동화"
+   ],
+   "dislikes": [
+    "단것"
+   ],
    "portrait": null
   },
   {
    "id": "T14",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "01-27",
+   "hometown": "서울",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko",
+    "en"
+   ],
+   "height": 178,
+   "hobbies": [
+    "영어 팟캐스트",
+    "스케이트보드"
+   ],
+   "specialty": "영어 통역",
+   "origin": "추천",
+   "likes": [
+    "커피",
+    "모자"
+   ],
+   "dislikes": [
+    "과일"
+   ],
    "portrait": null
   },
   {
    "id": "T15",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "06-02",
+   "hometown": "경남 창원",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 173,
+   "hobbies": [
+    "가계부",
+    "중고 거래"
+   ],
+   "specialty": "싼 맛집 찾기",
+   "origin": "재도전",
+   "likes": [
+    "고기",
+    "문구"
+   ],
+   "dislikes": [
+    "향수"
+   ],
    "portrait": null
   },
   {
    "id": "T16",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "11-23",
+   "hometown": "충북 청주",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 184,
+   "hobbies": [
+    "재활 운동",
+    "축구 보기"
+   ],
+   "specialty": "팔굽혀펴기 오래 하기",
+   "origin": "오디션",
+   "likes": [
+    "영양제",
+    "고기"
+   ],
+   "dislikes": [
+    "책"
+   ],
    "portrait": null
   },
   {
    "id": "T17",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "08-08",
+   "hometown": "부산",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 177,
+   "hobbies": [
+    "댄스 영상 분석",
+    "배틀 구경"
+   ],
+   "specialty": "프리스타일",
+   "origin": "길거리",
+   "likes": [
+    "운동화",
+    "음악 장비"
+   ],
+   "dislikes": [
+    "식물"
+   ],
    "portrait": null
   },
   {
    "id": "T18",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "04-01",
+   "hometown": "경기 고양",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 179,
+   "hobbies": [
+    "커버 영상 찍기",
+    "조명 만지기"
+   ],
+   "specialty": "한 번에 찍기",
+   "origin": "SNS",
+   "likes": [
+    "모자",
+    "과일"
+   ],
+   "dislikes": [
+    "손편지"
+   ],
    "portrait": null
   },
   {
    "id": "T19",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "12-05",
+   "hometown": "경북 포항",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 175,
+   "hobbies": [
+    "화분 키우기",
+    "후배 밥 사기"
+   ],
+   "specialty": "다른 사람 파트 다 외우기",
+   "origin": "재도전",
+   "likes": [
+    "식물",
+    "커피"
+   ],
+   "dislikes": [
+    "게임"
+   ],
    "portrait": null
   },
   {
    "id": "T20",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "02-14",
+   "hometown": "충남 천안",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 171,
+   "hobbies": [
+    "청소",
+    "일기"
+   ],
+   "specialty": "사과 문자 빨리 쓰기",
+   "origin": "오디션",
+   "likes": [
+    "손편지",
+    "단것"
+   ],
+   "dislikes": [
+    "매운 음식"
+   ],
    "portrait": null
   },
   {
    "id": "T21",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "09-29",
+   "hometown": "울산",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 176,
+   "hobbies": [
+    "샘플 소리 녹음",
+    "이상한 과자 찾기"
+   ],
+   "specialty": "입으로 비트",
+   "origin": "SNS",
+   "likes": [
+    "음악 장비",
+    "단것"
+   ],
+   "dislikes": [
+    "운동화"
+   ],
    "portrait": null
   },
   {
    "id": "T22",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "07-26",
+   "hometown": "전남 목포",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 174,
+   "hobbies": [
+    "혼자 영화 보기",
+    "퍼즐"
+   ],
+   "specialty": "거울 없이 동작 맞추기",
+   "origin": "길거리",
+   "likes": [
+    "게임",
+    "인형"
+   ],
+   "dislikes": [
+    "모자"
+   ],
    "portrait": null
   },
   {
    "id": "T23",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "05-30",
+   "hometown": "경기 의정부",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 178,
+   "hobbies": [
+    "화음 연구",
+    "라디오 듣기"
+   ],
+   "specialty": "아무 노래 화음 얹기",
+   "origin": "추천",
+   "likes": [
+    "책",
+    "식물"
+   ],
+   "dislikes": [
+    "게임"
+   ],
    "portrait": null
   },
   {
    "id": "T24",
    "stageName": null,
-   "birthday": null,
-   "hometown": null,
+   "birthday": "10-18",
+   "hometown": "서울",
    "nationality": "KR",
-   "languages": null,
-   "height": null,
-   "hobbies": [],
-   "specialty": null,
-   "origin": null,
-   "likes": [],
-   "dislikes": [],
+   "languages": [
+    "ko"
+   ],
+   "height": 180,
+   "hobbies": [
+    "거울 셀카",
+    "운동화 모으기"
+   ],
+   "specialty": "허세 성대모사",
+   "origin": "오디션",
+   "likes": [
+    "운동화",
+    "향수"
+   ],
+   "dislikes": [
+    "손편지"
+   ],
    "portrait": null
   }
+ ],
+ "giftTags": [
+  "커피",
+  "단것",
+  "매운 음식",
+  "고기",
+  "과일",
+  "운동화",
+  "모자",
+  "향수",
+  "책",
+  "게임",
+  "음악 장비",
+  "문구",
+  "식물",
+  "인형",
+  "영양제",
+  "손편지"
  ]
 }
