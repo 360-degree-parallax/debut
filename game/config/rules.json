@@ -233,5 +233,106 @@
       "status": "가안",
       "source": "대성공 = 성공 효과 × 1.5, 대실패 = 실패 효과 × 1.5"
     }
+  },
+  "offseason": {
+    "calendar": {
+      "value": {
+        "prepDays": 42,
+        "activeDays": 28
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 하루 모드, 나머지 = 주간 모드. 주는 월~일(DEC-059 확정은 '공백기 = 주 단위'뿐)"
+    },
+    "routinePresets": {
+      "value": {
+        "recover": {
+          "practice": 2,
+          "pattern": "RPRRPRR"
+        },
+        "balance": {
+          "practice": 4,
+          "pattern": "PPRPPRR"
+        },
+        "focus": {
+          "practice": 5,
+          "pattern": "PPPRPPR"
+        }
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §10-1 프리셋 회복 2/5 · 균형 4/3 · 집중 5/2. 요일 배치(pattern, 월~일, P 연습 · R 휴식)는 게임 가안"
+    },
+    "practiceMix": {
+      "value": {
+        "vocal": 20,
+        "dance": 20,
+        "rap": 10,
+        "stage": 20,
+        "variety": 10,
+        "allure": 10,
+        "comm": 10
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §10-1 4축 30/30/20/20을 7축(DEC-074)으로 넓힌 게임 가안. 합 100, 10% 단위"
+    },
+    "practice": {
+      "value": {
+        "slotsPerDay": 0.25,
+        "stamina": -5,
+        "minStamina": 25,
+        "staminaRef": 50,
+        "motivBase": 0.5,
+        "motivRef": 200
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §10-2 — 연습 1일 = growthAmount(basePerSlot 4) × 0.25 = 기초량 1 × 비중 × 상태효율. 상태효율 = min(1, 체력/50) × (0.5 + 의욕/200). 체력 25 미만은 연습 대신 휴식, 연습일 체력 -5"
+    },
+    "rest": {
+      "value": {
+        "stamina": 9,
+        "mentalPerDay": 1,
+        "mentalWeekCap": 5
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §10-2 휴식 1일 체력 +9 · 주말 멘탈 +1/휴식일, 주간 기본 기여 최대 +5"
+    },
+    "managerSlots": {
+      "value": {
+        "bands": [
+          [
+            0,
+            2
+          ],
+          [
+            25,
+            3
+          ],
+          [
+            50,
+            4
+          ]
+        ],
+        "dutyMinDays": 4,
+        "dutyPenalty": -2
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §11-1 주 시작 기력 0~24: 2칸 · 25~49: 3칸 · 50 이상: 4칸(5칸 조건은 아직 안 넣음). 부분 주 ceil(칸 × 공백기 일수/7). 공백기 4일 이상인 주는 회사 1칸 의무, 어기면 신임 -2"
+    },
+    "managerDailyEnergy": {
+      "value": 5,
+      "status": "가안",
+      "source": "게임 가안 — 공백기 하루 기력 회복(활동기 밤 회복 시험값 대신). 기획 원문에 없는 값"
+    },
+    "incidents": {
+      "value": {
+        "perWeek": {
+          "normal": 1,
+          "major": 1
+        },
+        "sameTargetDays": 28,
+        "rateScale": 1
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-offseason-rules.md §13 주당 일반 1 · 중요 1 상한 · 같은 대상 28일 재발 금지. 확률은 data/offseason.json p(B-05 검증 전 가안), rateScale은 시험용 배율"
+    }
   }
 }

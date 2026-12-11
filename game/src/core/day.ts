@@ -1,6 +1,7 @@
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
+import { modeOn } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
@@ -113,12 +114,15 @@ export function skillAverage(st: GameState): number {
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   expireDue(st, R, hooks, true);
-  for (const m of st.members) {
+  // 공백기 날은 그룹 루틴(week.ts)이 체력 · 멘탈을 정함 — 밤 회복을 겹쳐 주지 않음(§3 중복 금지)
+  const off = st.mode === 'offseason';
+  if (!off) for (const m of st.members) {
     m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
     m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
   }
-  st.manager.energy = clamp(st.manager.energy + F.dailyRecovery.energy);
+  st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy));
   st.day += 1;
+  st.mode = modeOn(st.day, F.calendar, R); // 하루 ↔ 주 전환은 달력으로(DEC-059)
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
   reclassify(st, R);
@@ -134,7 +138,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     cp.done = true;
     cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
   }
-  withRng(st, (rng) => checkIncidents(st, rng));
+  if (st.mode === 'active') withRng(st, (rng) => checkIncidents(st, rng)); // 공백기 사건은 week.ts가 따로
 }
 
 /**

@@ -12,6 +12,7 @@ import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type Task
 import { DevPanel } from '../dev/DevPanel';
 import { act, newTestGame, R, subjects } from '../game';
 import { pickOneLiner } from '../text/oneliners';
+import { Week } from './Week';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
@@ -74,7 +75,7 @@ export function App() {
       </header>
       <main>
         <Phone s={s} run={run} />
-        <Today s={s} run={run} />
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} />}
         <aside>
           <ManagerPanel s={s} />
           <Notebook s={s} />
