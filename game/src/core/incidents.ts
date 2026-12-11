@@ -273,3 +273,16 @@ export function nextDeadline(st: GameState): number | null {
   const ds = openIncidents(st).map((i) => i.deadline);
   return ds.length ? Math.min(...ds) : null;
 }
+
+/**
+ * 미룬 급한 일(하루 카드, DEC-078)이 사건으로 커짐. 확률 없이 바로 연다(문턱 사건으로 셈).
+ * 이미 열려 있거나 쉬는 기간(cooldown)이면 열지 않음 → null.
+ */
+export function forceIncident(st: GameState, id: string, members: string[]): Incident | null {
+  const def = incidentDef(id);
+  if (!def) return null;
+  const k = keyOf(def.id, members);
+  if ((st.cooldown[k] ?? -1) > st.day) return null;
+  if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) return null;
+  return openOne(st, def, members, true);
+}

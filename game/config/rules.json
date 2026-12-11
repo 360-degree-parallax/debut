@@ -639,5 +639,73 @@
       "status": "가안",
       "source": "데뷔 = 첫 활동기로 봄: 데뷔일 + 0일을 첫 컴백으로 달력에 넣음 → 그 활동이 끝나야 첫 공백기(공백기 규칙 §1 달력)"
     }
+  },
+  "hand": {
+    "_about": "하루 업무 카드(DEC-078). 하루 = 오전 · 오후 두 칸 + 고정 2 + 손패. 엔진은 src/core/hand.ts, 카드 틀 · 문장은 data/hand.json. 모두 가안.",
+    "slotMinutes": {
+      "value": {
+        "am": 240,
+        "pm": 240
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §5 — 카드 한 장 = 그 칸 시간(오전 4시간 · 오후 4시간)"
+    },
+    "draw": {
+      "value": {
+        "perDay": 2,
+        "firstDay": 3,
+        "max": 5
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §0 · §2 — 매일 2장 · 최대 5장. 첫날 3장은 고를 거리를 주려고 둔 가안"
+    },
+    "expireDays": {
+      "value": {
+        "grow": 3,
+        "chance": 2
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §2 — 키우기 3일 · 기회 2일. 급한 일 1~2일은 data/hand.json urgent days"
+    },
+    "urgentMargin": {
+      "value": {
+        "stamina": 15,
+        "mental": 12,
+        "motivation": 12,
+        "guard": 12,
+        "crack": 12,
+        "opinion": 8
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §2 — 급한 일 = 사건 문턱(data/incidents.json t.hard)을 이만큼 앞당긴 선. 넘으면 카드, 안 하고 시한이 지나 아직 선 너머면 그 사건이 열림"
+    },
+    "grow": {
+      "value": {
+        "nearGap": 6,
+        "gapMin": 25,
+        "pairMin": 45
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §2 키우기 — 유형 진입까지 남은 폭(nearGap 이하) · 포텐까지 남은 폭(gapMin 이상) · 합동 연습 카드가 나오는 콤비 하한"
+    },
+    "reroll": {
+      "value": {
+        "base": 1,
+        "bonus": 1,
+        "scheduleLevel": 3
+      },
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §0 · §2 — 다시 뽑기 하루 1번, 일정 역량 단계 3부터 2번"
+    },
+    "outingRisk": {
+      "value": 0.15,
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §4 A안 ③ — 데뷔 뒤 다 같이 외출의 목격담 확률(여론 −, 효과량은 data/hand.json)"
+    },
+    "incidentUsesSlot": {
+      "value": true,
+      "status": "가안",
+      "source": "07-ideation/con-05-task-cards.md §1 — 급한 사건이 칸 시작 때 열리면 그 칸은 사건 대응으로 씀(넣은 카드는 손패로 돌아감)"
+    }
   }
 }

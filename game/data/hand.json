@@ -1,0 +1,79 @@
+{
+  "_about": "하루 업무 카드(DEC-078, 07-ideation/con-05-task-cards.md). 고정 메뉴(연습 맡기기 · 쉬게 하기 방식 셋)는 업무(TaskDef)와 같은 모양으로 fixed에, 손패 카드 틀 · 이유 문장은 urgent · grow · chance에. 숫자(문턱 여유 · 시한 · 장 수 · 다시 뽑기)는 config/rules.json hand. 효과량 · 문장은 모두 가안. 문장에 숫자를 넣지 않는다(숨김 값 보호). {이름} · {이름A} · {이름B} · {축}은 글 엔진이 채움.",
+  "status": "가안",
+  "fixed": [
+    {
+      "id": "practice_group", "area": "고정", "name": "연습 맡기기", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "energy": 2, "nocheck": true,
+      "success": { "all.grow@vocal": 0.3, "all.grow@dance": 0.3, "all.grow@rap": 0.3, "all.grow@stage": 0.15, "all.grow@variety": 0.15, "all.grow@comm": 0.15, "all.stamina": -8, "all.motivation": -0.5 },
+      "fail": {},
+      "text": { "success": "트레이너에게 맡긴 그룹 연습이 끝났다. 고르게 조금씩 늘었다.", "great": "트레이너에게 맡긴 그룹 연습이 끝났다.", "fail": "트레이너에게 맡긴 그룹 연습이 끝났다.", "botch": "트레이너에게 맡긴 그룹 연습이 끝났다." },
+      "approaches": [{ "id": "routine", "label": "루틴대로", "mod": 0 }]
+    },
+    {
+      "id": "rest_dorm", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
+      "success": { "all.stamina": 9, "all.mental": 3, "me.energy": 4 },
+      "fail": {},
+      "text": { "success": "다들 숙소에서 쉬었다. 거실에 늦게까지 TV 소리가 났다.", "great": "다들 숙소에서 쉬었다.", "fail": "다들 숙소에서 쉬었다.", "botch": "다들 숙소에서 쉬었다." },
+      "approaches": [{ "id": "dorm", "label": "숙소에서 쉬기", "mod": 0 }]
+    },
+    {
+      "id": "rest_one", "area": "고정", "name": "쉬게 하기", "arity": 1, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
+      "success": { "m.stamina": 22, "m.mental": 8, "m.rapport": 2, "others.motivation": -1, "opair.crack": 1.5, "me.energy": 4 },
+      "fail": {},
+      "text": { "success": "{이름:만} 반나절 빼 줬다. 연습실에서 누가 '왜 쟤만'이라고 중얼거렸다.", "great": "{이름:만} 반나절 빼 줬다.", "fail": "{이름:만} 반나절 빼 줬다.", "botch": "{이름:만} 반나절 빼 줬다." },
+      "approaches": [{ "id": "one", "label": "한 명 빼 주기", "mod": 0 }]
+    },
+    {
+      "id": "rest_out", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
+      "success": { "all.mental": 10, "all.motivation": 3, "all.stamina": 3, "all.chemi": 1.5, "co.balance": -300000, "me.energy": 4 },
+      "fail": {},
+      "risk": { "after": "debut", "effects": { "group.opinion": -3 }, "note": "외출 사진이 목격담으로 커뮤니티에 돌았다." },
+      "text": { "success": "다 같이 바람을 쐬고 왔다. 돌아오는 차 안이 시끄러웠다.", "great": "다 같이 바람을 쐬고 왔다.", "fail": "다 같이 바람을 쐬고 왔다.", "botch": "다 같이 바람을 쐬고 왔다." },
+      "approaches": [{ "id": "out", "label": "다 같이 외출", "mod": 0 }]
+    }
+  ],
+  "rest": [
+    { "id": "dorm", "task": "rest_dorm", "label": "숙소에서 쉬기", "who": "다 같이", "note": "돈 안 듦 · 조금 회복" },
+    { "id": "one", "task": "rest_one", "label": "한 명 빼 주기", "who": "한 명", "note": "그 멤버는 크게 회복 · 다른 멤버는 서운함" },
+    { "id": "out", "task": "rest_out", "label": "다 같이 외출", "who": "다 같이", "note": "멘탈 · 케미 회복 · 돈 듦 · 데뷔 뒤엔 목격담 위험" }
+  ],
+  "urgent": [
+    { "id": "stamina", "incident": "sick", "metric": "stamina", "dir": "low", "task": "sched_rest", "approach": "half", "days": 1,
+      "reason": ["{이름:이/가} 요즘 계단을 천천히 오른다.", "{이름}의 목소리가 아침마다 갈라진다."] },
+    { "id": "mental", "incident": "late_night", "metric": "mental", "dir": "low", "task": "care_talk", "approach": "listen", "days": 2,
+      "reason": ["{이름:이/가} 밤늦게까지 불을 켜 둔다.", "{이름:이/가} 밥을 깨작거린다."] },
+    { "id": "motivation", "incident": "skip_practice", "metric": "motivation", "dir": "low", "task": "sched_coord", "approach": "consult", "days": 2,
+      "reason": ["{이름:이/가} 연습실에 늦게 나타난다.", "트레이너가 {이름} 얘기를 꺼냈다."] },
+    { "id": "guard", "incident": "guard_check", "metric": "guard", "dir": "high", "task": "sched_coord", "approach": "consult", "days": 2,
+      "reason": ["{이름:이/가} 일정표를 오래 들여다본다.", "{이름:은/는} 요즘 대답이 짧다."] },
+    { "id": "crack", "incident": "group_silence", "metric": "crack", "dir": "high", "task": "rel_mediate", "approach": "apart", "days": 2,
+      "reason": ["{이름A:과/와} {이름B} 사이에 말이 없다.", "{이름A:이/가} {이름B} 쪽을 안 본다."] },
+    { "id": "opinion", "incident": "opinion_drop", "metric": "opinion", "dir": "low", "task": "pr_statement", "approach": "explain", "days": 1,
+      "reason": ["커뮤니티 분위기가 심상치 않다.", "기사 댓글이 한쪽으로 쏠린다."] },
+    { "id": "settle", "incident": "settle_q", "metric": "settle", "dir": "low", "task": "care_talk", "approach": "listen", "days": 2,
+      "reason": ["{이름:이/가} 정산서를 접었다 폈다 한다.", "{이름:이/가} 돈 얘기를 꺼내려다 만다."] }
+  ],
+  "grow": {
+    "taskBySkill": {
+      "vocal": ["train_solo", "vocal"], "dance": ["train_solo", "dance"], "rap": ["train_solo", "rap"],
+      "stage": ["train_variety", "camera"], "variety": ["train_variety", "drill"], "comm": ["train_variety", "talk"], "allure": ["pr_fan", "live"]
+    },
+    "weak": ["{이름:은/는} {축:이/가} 아직 약하다.", "{이름}의 {축}에서 자꾸 걸린다."],
+    "near": ["{이름:은/는} 「{유형}」 소리까지 조금 남았다."],
+    "gap": ["{이름}에게서 아직 덜 꺼낸 {축:이/가} 보인다.", "트레이너가 {이름}의 {축:을/를} 아깝다고 했다."],
+    "pair": { "task": "train_joint", "approach": "order", "reason": ["{이름A:과/와} {이름B}, 같이 맞춰 보면 둘 다 늘 것 같다."] }
+  },
+  "chance": [
+    { "task": "field_escort", "approach": "route", "pick": "stage", "reason": ["음악방송 대기실 자리가 하나 났다. {이름:을/를} 데려가 볼까."] },
+    { "task": "field_shoot", "approach": "breaks", "reason": ["자체 콘텐츠 촬영 날짜가 비었다.", "화보 촬영 스튜디오가 하루 비었다."] },
+    { "task": "ext_meeting", "approach": "small", "reason": ["지역 행사 담당자가 미팅을 청했다.", "대학 축제 섭외 담당자 번호를 받았다."] },
+    { "task": "ext_fee", "approach": "accept", "reason": ["출연 제안이 왔다. 출연료 칸이 아직 비어 있다."] },
+    { "task": "pr_fan", "approach": "qna", "pick": "comm", "reason": ["팬 카페에 {이름} 라이브를 기다리는 글이 늘었다."] }
+  ],
+  "lines": {
+    "chanceLost": "「{업무}」 건은 다른 회사가 가져갔다.",
+    "urgentLost": "「{업무}」{대상} 일을 미뤘다. 일이 커질 수 있다.",
+    "slotByIncident": "{칸}은 「{사건}」 대응으로 썼다.",
+    "cardBack": "「{업무}」 카드는 손패로 돌아왔다."
+  }
+}

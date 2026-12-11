@@ -1,0 +1,430 @@
+// 하루 업무 카드(DEC-078, 07-ideation/con-05-task-cards.md). 화면 · 브라우저 API를 쓰지 않는다.
+// 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 고정 메뉴(연습 맡기기 · 쉬게 하기).
+// 안에서는 카드 한 장 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
+// 손패: 아침마다 새 카드(급한 일 · 키우기 · 기회), 최대 장 수 · 시한 · 다시 뽑기는 config hand(가안).
+// 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
+import handJson from '../../data/hand.json';
+import type { Rules } from './config';
+import { dequeue, enqueue, startRun } from './day';
+import { forceIncident, incidentDef } from './incidents';
+import { IDOL_TYPES, idolMargin } from './idol';
+import { SKILL_LABEL } from './labels';
+import { competenceLevel } from './manager';
+import {
+  SKILLS, type CardKind, type GameState, type HandCard, type HandState, type Member, type ResultCard,
+  type SkillId, type SlotId, type SlotPick,
+} from './model';
+import { featureOpen } from './opening';
+import { Rng } from './rng';
+import { approachOpen, taskDef, taskMinutes } from './tasks';
+import { render } from '../text/josa';
+
+interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
+interface ChanceTpl { task: string; approach: string; pick?: SkillId; reason: string[] }
+interface HandData {
+  rest: { id: 'dorm' | 'one' | 'out'; task: string; label: string; who: string; note: string }[];
+  urgent: UrgentTpl[];
+  grow: {
+    taskBySkill: Record<SkillId, [string, string]>;
+    weak: string[]; near: string[]; gap: string[];
+    pair: { task: string; approach: string; reason: string[] };
+  };
+  chance: ChanceTpl[];
+  lines: Record<'chanceLost' | 'urgentLost' | 'slotByIncident' | 'cardBack', string>;
+}
+export const HAND_DATA = handJson as unknown as HandData;
+export const SLOTS: SlotId[] = ['am', 'pm'];
+export const SLOT_NAME: Record<SlotId, string> = { am: '오전', pm: '오후' };
+export const KIND_NAME: Record<CardKind, string> = { urgent: '급한 일', grow: '키우기', chance: '기회' };
+export const PRACTICE_TASK = 'practice_group';
+
+/** 카드 묶음(멤버 이름을 채운 글). */
+interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; need: string | null; days: number; weight: number }
+
+function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
+  const rng = new Rng(st.rng);
+  const out = f(rng);
+  st.rng = rng.state;
+  return out;
+}
+
+const nm = (st: GameState, id?: string) => (id ? st.members.find((m) => m.id === id)?.name ?? '' : '');
+function fill(st: GameState, tpl: string, members: string[], extra: Record<string, string> = {}): string {
+  const vars = { 이름: nm(st, members[0]), 이름A: nm(st, members[0]), 이름B: nm(st, members[1]), ...extra };
+  return render(tpl, vars) ?? tpl.replace(/\{[^}]*\}/g, '').trim();
+}
+const pickText = (rng: Rng, xs: string[]) => xs[rng.int(0, xs.length - 1)] ?? '';
+const keyOf = (task: string, members: string[]) => `${task}:${[...members].sort().join('+')}`;
+
+/** 쓸 수 있는 손패 모드인가: 첫 주에 업무 큐가 열린 뒤 · 활동기 하루 모드. 공백기 주간(DEC-059)은 그대로 둠. */
+export function handActive(st: GameState, R: Rules): boolean {
+  return featureOpen(st, 'queue', R) && st.mode === 'active' && !st.week && st.opening?.stage !== 'debutPick' && st.opening?.stage !== 'prologue';
+}
+
+function emptyHand(): HandState {
+  return { day: -1, seq: 0, cards: [], rerolls: 0, slots: { am: null, pm: null }, played: {} };
+}
+export function handOf(st: GameState): HandState {
+  if (!st.hand) st.hand = emptyHand();
+  return st.hand;
+}
+
+// ── 급한 일: 사건 문턱 가까이 간 지표 ───────────────────────
+const hardOf = (incident: string) => incidentDef(incident)?.t?.hard;
+
+/** 급한 일 선을 넘은 것들(가장 급한 것 먼저). 숫자는 고르는 데만 씀. */
+export function urgentNeeds(st: GameState, R: Rules): { tpl: UrgentTpl; members: string[]; severity: number }[] {
+  const out: { tpl: UrgentTpl; members: string[]; severity: number }[] = [];
+  const M = R.hand.urgentMargin;
+  for (const tpl of HAND_DATA.urgent) {
+    const hard = hardOf(tpl.incident);
+    const margin = M[tpl.metric] ?? 10;
+    if (tpl.metric === 'settle') {
+      if (typeof st.company.debutDay !== 'number' || !st.settle) continue;
+      for (const m of st.members) if ((st.settle[m.id]?.pnl ?? 0) < 0) out.push({ tpl, members: [m.id], severity: 0.5 });
+      continue;
+    }
+    if (hard === undefined) continue;
+    const line = tpl.dir === 'low' ? hard + margin : hard - margin;
+    const sev = (v: number) => (tpl.dir === 'low' ? (line - v) / margin : (v - line) / margin);
+    if (tpl.metric === 'stamina' || tpl.metric === 'mental' || tpl.metric === 'motivation') {
+      const k = tpl.metric;
+      for (const m of st.members) { const s = sev(m.state[k]); if (s >= 0) out.push({ tpl, members: [m.id], severity: s }); }
+    } else if (tpl.metric === 'guard') {
+      for (const m of st.members) { const s = sev(st.rel.mgr[m.id]?.guard ?? 0); if (s >= 0) out.push({ tpl, members: [m.id], severity: s }); }
+    } else if (tpl.metric === 'crack') {
+      for (const p of Object.values(st.rel.pairs)) { const s = sev(p.crack); if (s >= 0) out.push({ tpl, members: [p.a, p.b], severity: s }); }
+    } else if (tpl.metric === 'opinion') {
+      const s = sev(st.group.opinion);
+      if (s >= 0) out.push({ tpl, members: [], severity: s });
+    }
+  }
+  return out.sort((a, b) => b.severity - a.severity);
+}
+
+/** 그 급한 일이 아직 선 너머인가(시한이 지났을 때 사건으로 키울지). */
+function stillUrgent(st: GameState, card: HandCard, R: Rules): boolean {
+  return urgentNeeds(st, R).some((n) => n.tpl.id === card.need && keyOf(n.tpl.task, n.members) === keyOf(card.task, card.members));
+}
+
+function urgentCands(st: GameState, R: Rules, rng: Rng): Cand[] {
+  return urgentNeeds(st, R).map(({ tpl, members, severity }) => ({
+    kind: 'urgent' as const, task: tpl.task, approach: tpl.approach, members, need: tpl.id, days: tpl.days,
+    reason: fill(st, pickText(rng, tpl.reason), members), weight: 1 + severity,
+  }));
+}
+
+// ── 키우기: 약한 축 · 유형 직전 · 포텐까지 많이 남은 축 · 짝 연습 ─────
+function growCard(st: GameState, R: Rules, m: Member, skill: SkillId, text: string, weight: number, extra: Record<string, string> = {}): Cand {
+  const [task, approach] = HAND_DATA.grow.taskBySkill[skill];
+  return {
+    kind: 'grow', task, approach, members: [m.id], need: null, days: R.hand.expireDays.grow, weight,
+    reason: fill(st, text, [m.id], { 축: SKILL_LABEL[skill], ...extra }),
+  };
+}
+
+function growCands(st: GameState, R: Rules, rng: Rng): Cand[] {
+  const G = R.hand.grow;
+  const out: Cand[] = [];
+  const D = HAND_DATA.grow;
+  for (const m of st.members) {
+    const weak = SKILLS.reduce((a, k) => (m.skills[k] < m.skills[a] ? k : a), SKILLS[0]!);
+    out.push(growCard(st, R, m, weak, pickText(rng, D.weak), 1));
+    // 유형 직전: 지금 대표가 아닌 유형 중 문턱까지 nearGap 안. 가장 모자란 축을 연습
+    const v = Object.fromEntries(SKILLS.map((k) => [k, Math.round(m.skills[k])])) as Record<SkillId, number>;
+    const main = st.idol[m.id]?.profile.main;
+    let best: { name: string; skill: SkillId; margin: number } | null = null;
+    for (const t of IDOL_TYPES) {
+      if (!t.enabled || t.id === main) continue;
+      const mg = idolMargin(t, v);
+      if (mg >= 0 || mg < -G.nearGap) continue;
+      const axis = t.conds.flatMap((c) => c.axes).reduce((a, k) => (v[k] < v[a] ? k : a));
+      if (!best || mg > best.margin) best = { name: t.name, skill: axis, margin: mg };
+    }
+    if (best) out.push(growCard(st, R, m, best.skill, pickText(rng, D.near), 1.5, { 유형: best.name }));
+    // 포텐까지 많이 남은 축(숨김 값 → 글로만)
+    const gapK = SKILLS.reduce((a, k) => (m.potential.ceiling[k] - m.skills[k] > m.potential.ceiling[a] - m.skills[a] ? k : a), SKILLS[0]!);
+    if (gapK !== weak && m.potential.ceiling[gapK] - m.skills[gapK] >= G.gapMin) out.push(growCard(st, R, m, gapK, pickText(rng, D.gap), 1));
+  }
+  // 짝 연습: 콤비가 하한 이상인 쌍 중 가장 높은 쌍
+  const pairs = Object.values(st.rel.pairs).filter((p) => p.combi >= G.pairMin).sort((a, b) => b.combi - a.combi);
+  const p = pairs[0];
+  if (p) out.push({ kind: 'grow', task: D.pair.task, approach: D.pair.approach, members: [p.a, p.b], need: null, days: R.hand.expireDays.grow, weight: 1, reason: fill(st, pickText(rng, D.pair.reason), [p.a, p.b]) });
+  return out;
+}
+
+// ── 기회: 섭외 · 행사 · 촬영 · 돈 버는 일 ─────────────────
+function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
+  const out: Cand[] = [];
+  for (const c of HAND_DATA.chance) {
+    const t = taskDef(c.task);
+    if (!t) continue;
+    let members: string[] = [];
+    if (t.arity === 1) {
+      if (!st.members.length) continue;
+      const k = c.pick;
+      members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
+    } else if (t.arity === 2) continue;
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: 1, reason: fill(st, pickText(rng, c.reason), members) });
+  }
+  return out;
+}
+
+function candsOf(st: GameState, kind: CardKind, R: Rules, rng: Rng): Cand[] {
+  return kind === 'urgent' ? urgentCands(st, R, rng) : kind === 'grow' ? growCands(st, R, rng) : chanceCands(st, R, rng);
+}
+
+function pickWeighted(rng: Rng, xs: Cand[]): Cand | undefined {
+  if (!xs.length) return undefined;
+  let r = rng.next() * xs.reduce((a, c) => a + c.weight, 0);
+  for (const c of xs) if ((r -= c.weight) <= 0) return c;
+  return xs[xs.length - 1];
+}
+
+function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
+  const card: HandCard = {
+    uid: `h${st.day}.${h.seq++}`, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
+    reason: c.reason, need: c.need, day: st.day, expires: st.day + Math.max(1, c.days) - 1,
+  };
+  h.cards.push(card);
+  // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일은 밀지 않음
+  while (h.cards.length > R.hand.draw.max) {
+    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card) ?? h.cards.find((x) => x.kind === 'chance' && x !== card);
+    if (!drop) break;
+    h.cards.splice(h.cards.indexOf(drop), 1);
+  }
+  return card;
+}
+
+/**
+ * n장 뽑기. 급한 일이 있으면 1장은 급한 일(allowUrgent), 나머지는 키우기 · 기회 중 손패에 적은 쪽.
+ * 같은 업무 + 같은 멤버 카드는 두 장 두지 않음. 후보가 없으면 덜 뽑힘(연습생 0명이어도 오류 없음).
+ */
+export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgent?: boolean; exclude?: Set<string> } = {}): HandCard[] {
+  const h = handOf(st);
+  const out: HandCard[] = [];
+  const allowUrgent = opts.allowUrgent ?? true;
+  withRng(st, (rng) => {
+    for (let i = 0; i < n; i++) {
+      const has = new Set(h.cards.map((c) => keyOf(c.task, c.members)));
+      const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task);
+      const order: CardKind[] = [];
+      if (i === 0 && allowUrgent) order.push('urgent');
+      const g = h.cards.filter((c) => c.kind === 'grow').length, ch = h.cards.filter((c) => c.kind === 'chance').length;
+      const first: CardKind = g < ch ? 'grow' : ch < g ? 'chance' : rng.next() < 0.5 ? 'grow' : 'chance';
+      order.push(first, first === 'grow' ? 'chance' : 'grow');
+      let picked: Cand | undefined;
+      for (const kind of order) {
+        picked = pickWeighted(rng, candsOf(st, kind, R, rng).filter(ok));
+        if (picked) break;
+      }
+      if (!picked) break;
+      if (picked.kind === 'urgent' && h.cards.length >= R.hand.draw.max && h.cards.every((c) => c.kind === 'urgent')) break;
+      out.push(addCard(st, h, picked, R));
+    }
+  });
+  return out;
+}
+
+// ── 아침: 시한 지난 카드 정리 + 새 카드 ─────────────────
+export interface MorningNote { lines: string[]; news: string[] }
+
+/** 오늘 처음이면 시한 지난 카드를 치우고 새 카드를 받음. 이미 받았으면 아무것도 안 함. */
+export function ensureHand(st: GameState, R: Rules): MorningNote {
+  const note: MorningNote = { lines: [], news: [] };
+  if (!handActive(st, R)) return note;
+  const h = handOf(st);
+  if (h.day === st.day) return note;
+  const first = h.day < 0;
+  for (const c of [...h.cards]) {
+    if (c.expires >= st.day) continue;
+    h.cards.splice(h.cards.indexOf(c), 1);
+    const name = taskDef(c.task)?.name ?? c.task;
+    if (c.kind === 'chance') note.news.push(fill(st, HAND_DATA.lines.chanceLost, c.members, { 업무: name }));
+    if (c.kind === 'urgent') {
+      const who = c.members.length ? ` — ${c.members.map((id) => nm(st, id)).join(' · ')}` : '';
+      note.lines.push(fill(st, HAND_DATA.lines.urgentLost, c.members, { 업무: name, 대상: who }));
+      // 미룬 급한 일: 아직 선 너머면 그 사건이 바로 열림(첫 주 사건이 열리기 전엔 미룸만)
+      const inc = HAND_DATA.urgent.find((u) => u.id === c.need)?.incident;
+      if (inc && featureOpen(st, 'incident', R) && stillUrgent(st, c, R)) {
+        const def = incidentDef(inc);
+        forceIncident(st, inc, def?.pair || c.members.length ? c.members : []);
+      }
+    }
+  }
+  h.day = st.day;
+  h.rerolls = 0;
+  h.slots = { am: null, pm: null };
+  h.played = {};
+  drawCards(st, first ? R.hand.draw.firstDay : R.hand.draw.perDay, R);
+  return note;
+}
+
+// ── 다시 뽑기 ────────────────────────────────────────
+export function rerollLimit(st: GameState, R: Rules): number {
+  const X = R.hand.reroll;
+  return X.base + (competenceLevel(st, 'schedule', R) >= X.scheduleLevel ? X.bonus : 0);
+}
+export const rerollsLeft = (st: GameState, R: Rules) => Math.max(0, rerollLimit(st, R) - (st.hand?.rerolls ?? 0));
+
+/** 급한 일이 아닌 카드를 모두 버리고 같은 수만큼 새로(키우기 · 기회만). 칸에 넣은 카드도 버림. */
+export function reroll(st: GameState, R: Rules): boolean {
+  const h = handOf(st);
+  if (!planning(st) || rerollsLeft(st, R) <= 0) return false;
+  const gone = h.cards.filter((c) => c.kind !== 'urgent');
+  if (!gone.length) return false;
+  const exclude = new Set(gone.map((c) => keyOf(c.task, c.members)));
+  h.cards = h.cards.filter((c) => c.kind === 'urgent');
+  for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && !h.cards.some((c) => c.uid === p.card)) h.slots[s] = null; }
+  h.rerolls++;
+  drawCards(st, gone.length, R, { allowUrgent: false, exclude });
+  return true;
+}
+
+// ── 칸 채우기 ────────────────────────────────────────
+const planning = (st: GameState) => st.phase === 'morning' || st.phase === 'queue';
+
+export function cardOf(st: GameState, uid: string): HandCard | undefined {
+  return st.hand?.cards.find((c) => c.uid === uid);
+}
+
+/** 카드의 기본 방식: 권하는 방식이 열려 있으면 그것, 아니면 처음 열린 방식. */
+export function defaultApproach(st: GameState, task: string, prefer: string | null, R: Rules): string | null {
+  const t = taskDef(task);
+  if (!t) return null;
+  const p = prefer ? t.approaches.find((a) => a.id === prefer) : undefined;
+  if (p && approachOpen(st, p, R)) return p.id;
+  return t.approaches.find((a) => approachOpen(st, a, R))?.id ?? null;
+}
+
+export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
+  const h = handOf(st);
+  const c = cardOf(st, uid);
+  if (!planning(st) || !c) return false;
+  for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
+  h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };
+  return true;
+}
+
+export function placeFixed(st: GameState, slot: SlotId, pick: SlotPick): boolean {
+  if (!planning(st) || pick.type === 'card') return false;
+  handOf(st).slots[slot] = pick.type === 'rest' ? { ...pick } : { type: 'practice' };
+  return true;
+}
+
+/** 방식 고르기. 첫 주 '방식' 기능이 열리기 전에는 기본 방식만. */
+export function setApproach(st: GameState, slot: SlotId, approach: string, R: Rules, member?: string | null): boolean {
+  const p = handOf(st).slots[slot];
+  if (!planning(st) || !p) return false;
+  if (p.type === 'card') {
+    if (!featureOpen(st, 'approach', R)) return false;
+    const c = cardOf(st, p.card);
+    const a = c && taskDef(c.task)?.approaches.find((x) => x.id === approach);
+    if (!a || !approachOpen(st, a, R)) return false;
+    p.approach = approach;
+    return true;
+  }
+  if (p.type === 'rest' && HAND_DATA.rest.some((r) => r.id === approach)) {
+    p.approach = approach as 'dorm' | 'one' | 'out';
+    p.member = approach === 'one' ? (member ?? p.member ?? st.members[0]?.id ?? null) : null;
+    return true;
+  }
+  return false;
+}
+
+export function clearSlot(st: GameState, slot: SlotId): void {
+  if (planning(st)) handOf(st).slots[slot] = null;
+}
+
+/** 칸이 실제로 걸 업무(빈 칸 = 연습 맡기기). 못 거는 칸(멤버 없음 등)은 null. */
+export function slotOrder(st: GameState, slot: SlotId, R: Rules): { task: string; approach: string; members: string[]; card?: HandCard } | null {
+  const p = st.hand?.slots[slot] ?? null;
+  if (p?.type === 'card') {
+    const c = cardOf(st, p.card);
+    if (c) {
+      const appr = featureOpen(st, 'approach', R) ? p.approach ?? defaultApproach(st, c.task, c.approach, R) : defaultApproach(st, c.task, c.approach, R);
+      if (appr) return { task: c.task, approach: appr, members: c.members, card: c };
+    }
+  }
+  if (p?.type === 'rest') {
+    const r = HAND_DATA.rest.find((x) => x.id === p.approach)!;
+    if (r.id !== 'one') return { task: r.task, approach: r.id, members: [] };
+    const who = p.member && st.members.some((m) => m.id === p.member) ? p.member : st.members[0]?.id;
+    if (who) return { task: r.task, approach: r.id, members: [who] };
+  }
+  return { task: PRACTICE_TASK, approach: 'routine', members: [] };
+}
+
+/** 「하루 시작」: 두 칸을 큐에 걸고 시작. 칸에 건 카드는 손패에서 빠짐. 못 거는 칸은 연습 맡기기로. */
+export function startHandDay(st: GameState, R: Rules): boolean {
+  if (!planning(st)) return false;
+  const h = handOf(st);
+  for (const o of [...st.queue]) dequeue(st, o.uid); // 예전 큐가 남아 있으면 비움
+  for (const slot of SLOTS) {
+    let o = slotOrder(st, slot, R)!;
+    let err = enqueue(st, o.task, o.approach, o.members, R);
+    if (err && o.task !== PRACTICE_TASK && err !== '시간') {
+      o = { task: PRACTICE_TASK, approach: 'routine', members: [] };
+      err = enqueue(st, o.task, o.approach, o.members, R);
+    }
+    if (err) continue; // 하루를 통째로 쓴 날(오디션 등)
+    const q = st.queue[st.queue.length - 1]!;
+    q.minutes = R.hand.slotMinutes[slot];
+    q.slot = slot;
+    if (o.card) {
+      q.card = o.card.uid;
+      h.played[slot] = o.card;
+      h.cards = h.cards.filter((c) => c.uid !== o.card!.uid);
+    }
+  }
+  startRun(st);
+  return true;
+}
+
+/**
+ * 급한 사건이 칸 시작 때 열리면 그 칸은 사건 대응으로 씀(config hand.incidentUsesSlot, 가안).
+ * 넣었던 카드는 손패로 돌아감. advance 뒤마다 부름(game.ts tick). 결과 카드 하나를 남김.
+ */
+export function slotTakenByIncident(st: GameState, R: Rules): ResultCard | null {
+  const r = st.running;
+  if (!R.hand.incidentUsesSlot || st.phase !== 'running' || !r?.order.slot) return null;
+  if (st.minute !== r.startedAt || st.minute <= R.dayStartMinute) return null;
+  const inc = st.incidents.find((i) => i.status === 'open' && i.blocking && i.day === st.day && i.minute === st.minute);
+  if (!inc) return null;
+  const slot = r.order.slot;
+  const h = handOf(st);
+  const back = h.played[slot];
+  const lines = [fill(st, HAND_DATA.lines.slotByIncident, [], { 칸: SLOT_NAME[slot], 사건: incidentDef(inc.id)?.title ?? '' })];
+  if (back) {
+    if (!h.cards.some((c) => c.uid === back.uid)) h.cards.push(back);
+    delete h.played[slot];
+    lines.push(fill(st, HAND_DATA.lines.cardBack, [], { 업무: taskDef(back.task)?.name ?? back.task }));
+  }
+  const next = st.queue.shift();
+  st.running = next ? { order: next, startedAt: st.minute, endsAt: st.minute + taskMinutes(next) } : null;
+  if (!next) st.phase = 'night';
+  const card: ResultCard = {
+    id: `d${st.day}:slot-${slot}:${inc.uid}`, day: st.day, minute: st.minute, title: `${SLOT_NAME[slot]} · 사건 대응`,
+    approach: null, text: lines.join(' '), roll: null, changes: [], relationNotes: [],
+  };
+  st.results.push(card);
+  return card;
+}
+
+// ── 개발자 도구 ──────────────────────────────────────
+/** 손패를 비우고 새로 뽑음(개발용). */
+export function devRedraw(st: GameState, R: Rules): void {
+  const h = handOf(st);
+  h.cards = [];
+  h.slots = { am: null, pm: null };
+  drawCards(st, R.hand.draw.firstDay, R);
+}
+
+/** 첫 멤버 체력을 급한 일 선 안으로 내리고 급한 일 카드를 받음(개발용). 멤버가 없으면 여론으로. */
+export function devUrgent(st: GameState, R: Rules): HandCard | null {
+  const hard = hardOf('sick') ?? 22;
+  const m = st.members[0];
+  if (m) m.state.stamina = Math.min(m.state.stamina, hard + Math.floor(R.hand.urgentMargin.stamina! / 2));
+  else st.group.opinion = Math.min(st.group.opinion, (hardOf('opinion_drop') ?? 40) + 2);
+  return drawCards(st, 1, R).find((c) => c.kind === 'urgent') ?? null;
+}

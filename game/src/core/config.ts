@@ -42,6 +42,8 @@ export interface Rules {
   /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
   notebook: NotebookRules;
   opening: OpeningRules;
+  /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
+  hand: HandRules;
 }
 
 export interface NotebookRules {
@@ -58,6 +60,18 @@ export interface NotebookRules {
   ceoScore: { moneyUnit: number; peopleHigh: number; peopleLow: number; peopleDanger: number; faceUp: number; faceBig: number; opinionLow: number; max: number };
   keepReports: number;
   trainees: number;
+}
+
+/** 하루 업무 카드(DEC-078). 엔진은 hand.ts. */
+export interface HandRules {
+  slotMinutes: { am: number; pm: number };
+  draw: { perDay: number; firstDay: number; max: number };
+  expireDays: { grow: number; chance: number };
+  urgentMargin: Record<string, number>;
+  grow: { nearGap: number; gapMin: number; pairMin: number };
+  reroll: { base: number; bonus: number; scheduleLevel: number };
+  outingRisk: number;
+  incidentUsesSlot: boolean;
 }
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
@@ -120,6 +134,7 @@ export const RULES: Rules = {
   },
   offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
+  hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
 };
 

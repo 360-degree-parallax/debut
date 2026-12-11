@@ -5,6 +5,7 @@ import { band3, loyalStep, mgrType, pairType, stage } from '../core/relations';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
 import { openReport } from '../core/notebook';
+import { handActive } from '../core/hand';
 
 /** 급한 사건은 첫 번째 열린 선택지로 답하며 끝까지. */
 function runOut(x: GameState) {
@@ -15,7 +16,13 @@ function runOut(x: GameState) {
     }
   }
 }
-const nextDay = (x: GameState) => { if (x.phase === 'morning' || x.phase === 'queue') act.start(x); runOut(x); act.endDay(x); };
+const nextDay = (x: GameState) => {
+  if (x.phase === 'morning' || x.phase === 'queue') {
+    if (handActive(x, R)) { act.hand.ensure(x); act.hand.start(x); } else act.start(x); // 손패 모드: 고른 칸(빈 칸 = 연습 맡기기)대로
+  }
+  runOut(x);
+  act.endDay(x);
+};
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
@@ -30,6 +37,8 @@ export function DevPanel(p: {
       <h2>개발자 도구 <span class="muted">(플레이어에게 안 보임)</span></h2>
       <div class="row">
         <button onClick={() => run((x) => act.finishAll(x))} disabled={s.phase !== 'running'}>즉시 진행</button>
+        <button disabled={!handActive(s, R)} onClick={() => run((x) => act.hand.devRedraw(x))}>손패 새로 뽑기</button>
+        <button disabled={!handActive(s, R)} onClick={() => run((x) => act.hand.devUrgent(x))}>급한 일 만들기</button>
         <button onClick={() => run(nextDay)}>하루 넘기기</button>
         <button onClick={() => run((x) => { for (let i = 0; i < 7; i++) nextDay(x); })}>7일 넘기기</button>
         <button disabled={s.mode === 'offseason'} onClick={() => run((x) => { for (let i = 0; i < 400 && x.mode !== 'offseason'; i++) nextDay(x); })}>공백기로 건너뛰기</button>

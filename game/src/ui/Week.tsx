@@ -28,7 +28,7 @@ export function Week({ s, run }: { s: GameState; run: Run }) {
   const w = s.week!;
   const first = w.days[0]!, last = w.days[w.days.length - 1]!;
   return (
-    <section class="today week">
+    <section class="today week pane pane-today">
       <h2>공백기 한 주 <span class="muted small">{dayName(first)} ~ {dayName(last)} · {w.days.length}일{w.days.length < 7 ? ' (부분 주)' : ''}</span></h2>
       {w.phase === 'plan' && <Plan s={s} w={w} run={run} />}
       {w.phase === 'paused' && <Paused s={s} w={w} run={run} />}

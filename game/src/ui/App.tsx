@@ -18,6 +18,8 @@ import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
 import { openReport } from '../core/notebook';
+import { DayHand, useHandMode } from './DayHand';
+import { StatusBar } from './StatusBar';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨)
@@ -39,8 +41,11 @@ export const fmtMan = (v: number, sign = false) => {
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
-type Tab = 'phone' | 'today' | 'note' | 'me';
-const TABS: [Tab, string][] = [['phone', '업무폰'], ['today', '오늘'], ['note', '수첩'], ['me', '나']];
+// 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
+type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
+const TABS: [Tab, string][] = [['today', '오늘'], ['chat', '채팅'], ['news', '소식'], ['note', '수첩'], ['me', '나']];
+const CHAT_CH = ['dm', 'group'] as const;
+const NEWS_CH = ['mail', 'news', 'system'] as const;
 const fmtHours = (min: number) => (min < 60 ? `${min}분` : min % 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min / 60}시간`);
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -103,14 +108,22 @@ export function App() {
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
   const unread = s.inbox.filter((m) => !m.read).length;
-  const count: Record<Tab, number> = { phone: unread, today: open.length, note: 0, me: 0 };
+  const unreadIn = (chs: readonly string[]) => s.inbox.filter((m) => !m.read && chs.includes(m.channel)).length;
+  const count: Record<Tab, number> = { today: 0, chat: unreadIn(CHAT_CH), news: unreadIn(NEWS_CH), note: 0, me: 0 };
+  void unread; void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
-  const dev = DEV && <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => resetTo(newStoryGame(Date.now() % 1e9))} quick={() => resetTo(newTestGame(Date.now() % 1e9))} />;
+  // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
+  const dev = DEV && (
+    <details class="devdock">
+      <summary>DEV</summary>
+      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => resetTo(newStoryGame(Date.now() % 1e9))} quick={() => resetTo(newTestGame(Date.now() % 1e9))} />
+    </details>
+  );
   if (s.opening?.stage === 'prologue') {
     return (
-      <div class="wrap">
-        <header><b>DEBUT</b> <span class="muted">시험판 · 값은 모두 가안</span></header>
+      <div class="wrap app solo-wrap">
+        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">시험판 · 값은 모두 가안</span></header>
         {loadNote && <p class="hint">{loadNote}</p>}
         <main class="solo"><Prologue run={run} /></main>
         {dev}
@@ -120,19 +133,15 @@ export function App() {
   const head = s.opening && s.company.debutDay == null ? `연습생 ${s.members.length}명` : `멤버 ${s.members.length}명`;
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   return (
-    <div class={`wrap tab-${tab}`}>
-      <header>
-        <b>DEBUT</b> <span class="muted hide-m">시험판 · {head} · 값은 모두 가안</span>
-        <span class="hdr-stat">기력 <Bar v={s.manager.energy} /></span>
-        <span class="hdr-stat">잔고 {fmtMan(s.company.balance)}</span>
-        <span class="hdr-stat">{s.checkpoint.done ? s.checkpoint.name + ' 끝' : `${s.checkpoint.name} D-${cpLeft}`}</span>
-        <span class="clock">{fmtDay(s.day)} {fmtTime(s.minute)}</span>
-      </header>
-      <main>
-        <Phone s={s} run={run} choose={choose} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} />}
+    <div class={`wrap app tab-${tab}`}>
+      <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
+      <main class="tabbed">
+        <Phone s={s} run={run} choose={choose} chans={CHAT_CH} title="채팅 · LINK" pane="pane-chat" />
+        <Phone s={s} run={run} choose={choose} chans={NEWS_CH} title="소식" pane="pane-news" />
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
         <aside>
           <ManagerPanel s={s} />
+          <SaveBox s={s} load={(g) => resetTo(g)} />
           <Notebook s={s} />
         </aside>
       </main>
@@ -184,21 +193,22 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
 }
 
 // ── 업무폰 ─────────────────────────────────────────
-const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', '뉴스']] as const;
+const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', '기사'], ['system', '알림']] as const;
+type Ch = (typeof CH)[number][0];
 
-function Phone({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
-  const [tab, setTab] = useState<(typeof CH)[number][0]>('dm');
-  const chs = CH.filter(([c]) => c !== 'group' || featureOpen(s, 'social', R)); // 첫 주: 단톡은 넷째 날부터
+function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run; choose: Choose; chans: readonly Ch[]; title: string; pane: string }) {
+  const [tab, setTab] = useState<Ch>(chans[0]!);
+  const chs = CH.filter(([c]) => chans.includes(c) && (c !== 'group' || featureOpen(s, 'social', R))); // 첫 주: 단톡은 넷째 날부터
   const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse();
   const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
-    <section class="phone pane pane-phone">
-      <h2>업무폰 · LINK</h2>
+    <section class={`phone pane ${pane}`}>
+      <h2>{title}</h2>
       <div class="tabs">
         {chs.map(([c, label]) => (
           <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}{unread(c) ? <i>{unread(c)}</i> : null}</button>
         ))}
-        <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident) m.read = true; }))}>모두 읽음</button>
+        <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident && chans.includes(m.channel as Ch)) m.read = true; }))}>모두 읽음</button>
       </div>
       <ul class="msgs">
         {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
@@ -240,11 +250,26 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
+function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Choose; goChat: () => void }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
   const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
+  // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
+  if (useHandMode(s)) {
+    return (
+      <section class="today pane pane-today is-scene">
+        <DayHand s={s} run={run} goChat={goChat} />
+        {inOpening(s) && s.opening.stage === 'play' && s.phase !== 'running' && <Casting s={s} run={run} />}
+        {today.length > 0 && (
+          <>
+            <h2>오늘 있었던 일</h2>
+            {today.map((c) => <Card key={c.id} c={c} s={s} />)}
+          </>
+        )}
+      </section>
+    );
+  }
   return (
     <section class="today pane pane-today">
       {light.length > 0 && (
@@ -542,6 +567,32 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
   );
 }
 
+
+// ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──
+function SaveBox({ s, load: onLoad }: { s: GameState; load: (g: GameState) => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const exportSave = () => {
+    const url = URL.createObjectURL(new Blob([serialize(s)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `debut-day${s.day + 1}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const importSave = async (f: File | undefined) => {
+    if (!f) return;
+    try { onLoad(deserialize(await f.text())); setMsg('불러왔다.'); } catch { setMsg('이 파일은 불러올 수 없다.'); }
+  };
+  return (
+    <section class="pane pane-me savebox">
+      <h2>저장</h2>
+      <p class="small muted">자동으로 저장된다. 다른 기기로 옮기거나 따로 보관하려면 파일로 받는다.</p>
+      <div class="row">
+        <button onClick={exportSave}>저장 파일 받기</button>
+        <label class="filebtn">저장 파일 불러오기<input type="file" accept="application/json,.json" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} /></label>
+      </div>
+      {msg && <p class="small">{msg}</p>}
+    </section>
+  );
+}
 
 // ── 나 · 멤버 수첩 ─────────────────────────────────
 function ManagerPanel({ s }: { s: GameState }) {

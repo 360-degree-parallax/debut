@@ -1,5 +1,5 @@
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
-// 키: m.<값>(대상 멤버) · all.<값>(전원) · pair.<콤비|배틀|크랙> · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
+// 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
 //     mem:태그:중요도[:u](대상 → 매니저) · pmem:…(쌍 서로) · cmem:…(→ 회사) · resolve:태그 · rival(1 한쪽 · 2 서로) · m.grow(연습 칸)
 // 기질(DEC-061): 근성이 높을수록 의욕이 덜 깎이고, 기복이 클수록 멘탈이 크게 흔들림.
 import type { Rules } from './config';
@@ -93,6 +93,10 @@ export function buildEvent(
     const [scope, key] = k.split('.') as [string, string];
     if (scope === 'm') for (const id of ctx.members) memberDelta(id, key, v);
     else if (scope === 'all') for (const id of all) memberDelta(id, key, v);
+    else if (scope === 'others') for (const id of all) { if (!ctx.members.includes(id)) memberDelta(id, key, v); }
+    else if (scope === 'opair' && a) {
+      for (const id of all) if (!ctx.members.includes(id)) deltas.push({ kind: 'pair', a, b: id, axis: key as 'crack', by: v });
+    }
     else if (scope === 'pair' && a && b) {
       deltas.push({ kind: 'pair', a, b, axis: key as 'combi', by: v });
       if (key !== 'crack') contacts.push({ kind: 'pair', a, b, axis: key as 'combi' });

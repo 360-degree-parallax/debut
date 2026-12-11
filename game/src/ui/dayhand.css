@@ -1,0 +1,84 @@
+/* 오늘 장면(DEC-080): 글 위주 · 테두리 · 그림자 최소. 색은 tokens.css 변수만. */
+.pane-today.is-scene { background: transparent; border: 0; padding: 0; color: var(--t-text); }
+.scene { padding: var(--sp-4) var(--sp-1) var(--sp-3); }
+.scene-text p { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.7; color: var(--t-text); }
+.scene-q { margin: var(--sp-4) 0 var(--sp-3); font-size: var(--fs-lg); font-weight: 700; color: var(--t-text); line-height: 1.6; }
+.scene-hint { color: var(--t-muted); font-size: var(--fs-sm); }
+.scene .link, .pane-today.is-scene .link { background: none; border: 0; padding: 4px 0; min-height: 0; color: var(--t-accent); font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.scene-progress { height: 3px; background: var(--t-surface-3); margin: 0 0 var(--sp-3); }
+.scene-progress span { display: block; height: 100%; background: var(--t-accent); transition: width .25s linear; }
+
+/* 선택지: 굵은 줄 세로 목록(번호 = PC 단축키) */
+.choices { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--t-line); }
+.choices li { border-bottom: 1px solid var(--t-line); }
+.choice {
+  display: flex; align-items: flex-start; gap: var(--sp-3); width: 100%; min-height: 48px; text-align: left;
+  padding: var(--sp-3) var(--sp-1); background: transparent; border: 0; border-radius: 0; color: var(--t-text); font: inherit; font-size: var(--fs-md); cursor: pointer;
+}
+.choice:not(:disabled):hover { background: var(--t-surface); }
+.choice:not(:disabled):active { background: var(--t-surface-2); }
+.choice:disabled { opacity: 1; color: var(--t-muted); cursor: default; }
+.c-no { flex: none; width: 22px; padding-top: 1px; font-family: var(--font-num); font-size: var(--fs-sm); color: var(--t-muted); }
+.c-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.c-label { font-weight: 700; }
+.c-sub { font-size: var(--fs-sm); color: var(--t-text-2); line-height: 1.5; }
+.c-meta { flex: none; padding-top: 2px; font-family: var(--font-num); font-size: var(--fs-sm); color: var(--t-accent); white-space: nowrap; }
+.choice:disabled .c-meta { color: var(--t-warn); font-family: var(--font-body); }
+.choice.k-back .c-label { font-weight: 500; color: var(--t-text-2); }
+.choice.k-go .c-label { color: var(--t-accent); font-size: var(--fs-lg); }
+.choice.k-fixed .c-label::after { content: ' · 고정'; font-weight: 400; font-size: var(--fs-xs); color: var(--t-muted); }
+
+/* 카드 갈래: 글자 이름표 + 자체 도형(색만으로 구분하지 않음) */
+.kind { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; }
+.kind i { display: inline-block; width: 9px; height: 9px; background: currentColor; }
+.kind.k-urgent { color: var(--t-urgent); }
+.kind.k-urgent i { clip-path: polygon(50% 0, 100% 100%, 0 100%); }      /* 세모 */
+.kind.k-grow { color: var(--t-grow); }
+.kind.k-grow i { clip-path: polygon(0 100%, 0 40%, 50% 0, 100% 40%, 100% 100%); } /* 집 모양 화살 */
+.kind.k-chance { color: var(--t-chance); }
+.kind.k-chance i { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } /* 마름모 */
+.choice.k-urgent { box-shadow: inset 2px 0 0 var(--t-urgent); }
+
+/* 장면 안 결과 카드: 예전 카드를 어두운 글 톤으로 */
+.is-scene h2 { color: var(--t-muted); font-size: var(--fs-sm); font-weight: 600; margin: var(--sp-5) 0 var(--sp-2); }
+.is-scene .muted { color: var(--t-muted); }
+.is-scene .rcard { border: 0; border-left: 2px solid var(--t-line-strong); border-radius: 0; padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; color: var(--t-text); background: transparent; }
+.is-scene .rcard.g-great, .is-scene .rcard.g-success { border-left-color: var(--t-good); }
+.is-scene .rcard.g-fail { border-left-color: var(--t-warn); }
+.is-scene .rcard.g-botch { border-left-color: var(--t-bad); }
+.is-scene .chip { background: var(--t-surface-2); color: var(--t-text-2); }
+.is-scene .die { background: var(--t-surface); border-color: var(--t-line-strong); color: var(--t-text); font-family: var(--font-num); }
+.is-scene .dice-text, .is-scene .chwho { color: var(--t-text-2); }
+.is-scene .dice-track { background: var(--t-surface-3); }
+.is-scene .dice-track .zone { background: var(--t-accent-soft); border-right-color: var(--t-accent); }
+.is-scene .dice-track .mark { background: var(--t-text); }
+.is-scene .dice.done.g-great .die, .is-scene .dice.done.g-success .die { color: var(--t-good); border-color: var(--t-good); background: var(--t-surface); }
+.is-scene .dice.done.g-fail .die { color: var(--t-warn); border-color: var(--t-warn); background: var(--t-surface); }
+.is-scene .dice.done.g-botch .die { color: var(--t-bad); border-color: var(--t-bad); background: var(--t-surface); }
+.is-scene .g-great .grade, .is-scene .g-success .grade { color: var(--t-good); }
+.is-scene .g-fail .grade { color: var(--t-warn); }
+.is-scene .g-botch .grade { color: var(--t-bad); }
+.is-scene .ch { font-family: var(--font-num); }
+.is-scene .ch.up { background: rgba(122, 217, 154, .12); color: var(--t-good); }
+.is-scene .ch.down { background: rgba(255, 138, 122, .12); color: var(--t-bad); }
+.is-scene .rel-note { color: var(--t-grow); }
+/* 장면 아래 캐스팅(창업 첫 주)은 예전 종이 면 그대로 */
+.is-scene > section, .is-scene .casting { color: #1d1d1f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-progress span { transition: none; }
+}
+.is-scene .casting { background: #fff; color: #1d1d1f; border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); }
+.is-scene .rc-head .small { display: none; } /* 장면에서는 시계 숫자를 숨김(오전 · 오후로 충분) */
+.is-scene.pane-today { color-scheme: dark; }
+
+/* 한 화면(DEC-082): 높이에 따라 글씨 · 간격을 줄임 */
+.scene { --fs-scene: clamp(14px, 1.6vh + 4px, 17px); --pad-c: clamp(5px, 1.1vh, 12px); padding: clamp(8px, 1.6vh, 16px) var(--sp-1) var(--sp-2); }
+.scene-text p { font-size: var(--fs-scene); line-height: 1.6; margin-bottom: clamp(2px, .8vh, 8px); }
+.scene-q { font-size: var(--fs-scene); margin: clamp(6px, 1.4vh, 16px) 0 clamp(4px, 1vh, 12px); }
+.scene-links { margin: -4px 0 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.choice { min-height: 44px; padding: var(--pad-c) var(--sp-1); font-size: clamp(14px, 1.2vh + 5px, 15px); }
+.c-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.c-label { overflow-wrap: anywhere; }
+@media (max-height: 760px) { .c-sub { -webkit-line-clamp: 1; } .kind { font-size: 11px; } }
+.c-meta { white-space: normal; text-align: right; max-width: 40%; }
