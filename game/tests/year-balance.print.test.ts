@@ -1,7 +1,7 @@
 // 1년 전체 밸런스 시뮬 표 찍기(평소엔 건너뜀). YEAR_BAL=시드 수 npx vitest run tests/year-balance.print.test.ts --silent=false
 // YEAR_BAL_STRATS=train,care(쉼표로 전략 고르기) · YEAR_BAL_OUT=파일이면 판마다 결과 JSON을 씀(보고서 표 만들기용).
 import { expect, it } from 'vitest';
-import { ensureChat } from '../src/core/chat';
+import { ARC_WAIT, ensureChat } from '../src/core/chat';
 import { deserialize, serialize } from '../src/core/save';
 import { newStoryGame } from '../src/game';
 import { simulateYear, STRATS, type Strat, type YearRun } from './year-balance-sim';
@@ -27,11 +27,10 @@ it.skipIf(!ENV.YEAR_BAL)('1년 밸런스 시뮬', async () => {
   }
 }, 3600000);
 
-// 시뮬 중 발견(고치지 않음, 보고서 참고): 사연(arc) 한 화를 내보낼 때 arc.next = Infinity(chat.ts arcStep)로 두는데, 저장(JSON)을 거치면 null이 된다.
-// 불러온 뒤 `a.next > st.day`가 false(null → 0)라 「화 사이 간격 기다림」이 풀린다. 고친 뒤 .skip을 빼면 통과해야 함.
-it.skip('REPRO: 저장 → 불러오기 뒤 chat.arc.next가 Infinity로 남아야 한다', () => {
+// 시뮬 중 발견 · 고침: 예전엔 arc.next = Infinity라 저장 뒤 null이 되어 화 사이 기다림이 풀렸음 → ARC_WAIT(큰 유한 수) + null도 기다림으로 읽음
+it('사연 기다림 표시(ARC_WAIT)는 저장 → 불러오기 뒤에도 그대로', () => {
   const st = newStoryGame(1);
-  ensureChat(st).arc = { id: 'x', member: 'T01', other: null, part: 0, next: Infinity, score: 0, vars: {} };
+  ensureChat(st).arc = { id: 'x', member: 'T01', other: null, part: 0, next: ARC_WAIT, score: 0, vars: {} };
   const back = deserialize(serialize(st));
-  expect(back.chat!.arc!.next).toBe(Infinity);
+  expect(back.chat!.arc!.next).toBe(ARC_WAIT);
 });

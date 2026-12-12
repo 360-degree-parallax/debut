@@ -80,6 +80,8 @@ interface ChatData {
 }
 export const CHAT = chatJson as unknown as ChatData;
 export type Expect = 'late_ok' | 'half' | 'read_ok';
+/** 사연 화 사이 「이 화가 끝날 때까지 기다림」 표시(저장해도 그대로인 큰 수) */
+export const ARC_WAIT = Number.MAX_SAFE_INTEGER;
 const STYLES: Style[] = ['f', 'd', 'e', 'p'];
 const SPEECH_STYLE: Record<SpeechId, Style> = { formal: 'f', direct: 'd', express: 'e', play: 'p' };
 
@@ -462,14 +464,15 @@ function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread |
     ch.arc = { id: o.def.id, member: o.m.id, other: o.vars['_other'] ?? null, part: 0, next: st.day, score: 0, vars: Object.fromEntries(Object.entries(o.vars).filter(([k]) => !k.startsWith('_'))) };
   }
   const a = ch.arc;
-  if (a.next > st.day || ch.threads.some((t) => t.arc?.id === a.id && t.status === 'wait')) return null;
+  // 화가 끝나길 기다리는 중 = ARC_WAIT. 예전 저장은 Infinity가 JSON에서 null로 바뀌어 있으니 null도 기다림으로 읽음
+  if ((a.next ?? ARC_WAIT) > st.day || ch.threads.some((t) => t.arc?.id === a.id && t.status === 'wait')) return null;
   const def = CHAT.arcs.find((d) => d.id === a.id);
   const m = member(st, a.member);
   if (!def || !m || ch.closed[m.id] !== undefined) { ch.arc = null; return null; }
   const part = def.parts[a.part]!;
   const vars = { ...a.vars, 이름: m.name, ...(a.other ? { 상대: nameOf(st, a.other) } : {}) };
   const t = makeThread(st, ch, { kind: 'member', tpl: part, who: m.id, room: m.id, vars, w: 1, reply: !!part.turns?.length }, stamp(st, rng, 'morning'), R, { id: a.id, part: a.part });
-  a.next = Infinity; // 이 화가 끝나면 다음 날짜를 정함
+  a.next = ARC_WAIT; // 이 화가 끝나면 다음 날짜를 정함(Infinity는 저장하면 null이 되어 못 씀)
   ch.per[m.id] = (ch.per[m.id] ?? 0) + 1;
   ch.count++;
   if (t.status === 'wait') ch.replyable++;
