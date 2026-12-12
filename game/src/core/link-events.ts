@@ -3,6 +3,7 @@
 // 앞 장면을 정리한 날 + 간격(rules link.gap)이 되면 다음 장면이 아침(톡) · 밤(전화) 뽑기에서 한 통씩 들어옴. 하루에 이 틀은 perDay통만(전화는 하루 1통 상한 안).
 // 조건은 실제 상태에서만(날 · 팀원 · 한 업무 · 고른 답 · 공개 글 …, 아래 test). 조건이 안 맞는 가지는 건너뛰고, 기다려야 하는 조건(req)은 reqGive일 넘게 안 맞으면 그 장면만 건너뜀.
 // 숨김 값(라포 · 가드 …)은 조건에 읽지도 글에 내지도 않음. 효과는 작은 묶음(rules link.fx)만. 글은 Codex 것 그대로, 줄 나누기와 표정(mood)만.
+import { feedLinkReaction } from './feed';
 import linkJson from '../../data/link-events.json';
 import type { Rules } from './config';
 import { CHAT, absNow, applyChatEffects, arrived, ensureChat, roomTail, toEffects, type Tpl } from './chat';
@@ -20,6 +21,7 @@ export type LkLine = [string, string, string?, { kind?: 'photo' | 'deleted'; met
 export interface LkOpt {
   id: string; label: string; fx?: string; if?: string[];
   lines?: LkLine[];
+  pulse?: { text: string; lines: string[] };
   /** 다른 방에 따로 들어오는 읽기 전용 줄(단톡 · 다른 사람 방) */
   to?: { room: string; lines: LkLine[] }[];
 }
@@ -124,14 +126,29 @@ export function test(st: GameState, R: Rules, c: string, ev?: LkEvState): boolea
       const es = b ? L?.ev[a!] : ev;
       return !!es && vals.split('|').includes(es.picks[b ?? a!] ?? '');
     }
+    case 'changedVerse':
+      return !!st.song?.record && !!st.song.keepUsed && st.processed.includes(`song:parts:${st.song.openedDay}:changed`);
+    case 'vocals': {
+      const weeks = new Map<number, Set<string>>();
+      for (const row of st.processed) {
+        const match = /^d(\d+):train_solo\.vocal:([^:]+):/.exec(row);
+        if (!match || Number(match[1]) > st.day) continue;
+        const week = Math.floor(Number(match[1]) / 7);
+        const heard = weeks.get(week) ?? new Set<string>();
+        for (const id of match[2]!.split('+')) heard.add(id);
+        if (arg.split('+').every(id => heard.has(id))) return true;
+        weeks.set(week, heard);
+      }
+      return false;
+    }
     case 'task': return taskCount(st, arg) > 0;
     case 'tasks': { const [id, n] = arg.split('>='); return taskCount(st, id!) >= Number(n); }
     case 'sjrole': return st.seungjae?.shootRole === arg;
     case 'song': return arg === 'arranged' ? !!st.song?.arrange : arg === 'take' ? (st.song?.takes?.length ?? 0) > 0 : arg === 'picked' ? !!st.song?.picked : false;
     case 'songcast': return !!st.song?.record?.cast.includes(arg); // 공개된 곡에 실제로 선 사람
     case 'songtake': return !!st.song?.takes?.includes(arg);
-    case 'feed': return arg === 'official' ? !!st.feed?.posts.some((p) => p.author === 'official') : arg === 'rival' ? !!st.feed?.rival : false;
-    case 'feedline': return !!st.feed?.posts.some((p) => p.lines.some((l) => l.includes(arg)));
+    case 'feed': return arg === 'official' ? !!st.feed?.posts.some((p) => p.at <= absNow(st) && p.author === 'official') : arg === 'rival' ? !!st.feed?.rival : false;
+    case 'feedline': return !!st.feed?.posts.some((p) => p.at <= absNow(st) && p.lines.some((l) => l.includes(arg)));
     case 'joint': { const ns = arg.split('+').map((id) => nameOf(st, id)); return st.results.some((r) => ns.every((n) => n && r.title.includes(n))); }
     case 'praise2': return praiseBoth(st);
     case 'rule': return !!LR(R).hold[arg];
@@ -277,12 +294,13 @@ export function lkReply(st: GameState, t: ChatThread, optId: string, R: Rules): 
   const f = beatOf(eid, bid);
   const es = st.link?.ev[eid];
   const o = f?.b.opts?.find((x) => x.id === optId);
-  if (!f || !es || !o) return false;
+  if (!f || !es || !o || t.status !== 'wait' || es.wait !== t.id) return false;
   const at = nextAt(st, t);
   t.chosen.push(optId);
   t.lines.push({ at, from: 'manager', text: o.label });
   t.lines.push(...build(st, es, o.lines ?? [], at + 1));
   (o.to ?? []).forEach((x, i) => addTo(st, es, `${t.id}:to${i}:${optId}`, x.room, x.lines, at + 1, f.e, f.b));
+  if (o.pulse) feedLinkReaction(st, R, o.pulse.text, o.pulse.lines);
   applyFx(st, R, f.e, f.b, o);
   t.turn = -1; t.status = 'done';
   lkSync(st, R);

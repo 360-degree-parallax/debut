@@ -262,7 +262,9 @@ export function setParts(st: GameState, d: PartDraft, R: Rules): string | null {
   if (g.arrange === 'revised') {
     for (const id of new Set([g.ending!, g.extra].filter((x): x is string => !!x))) deltas.push({ kind: 'state', member: id, stat: 'mental', by: -mental(m(id), C.pressure.split) });
   } else deltas.push({ kind: 'state', member: g.ending!, stat: 'mental', by: -mental(m(g.ending!), C.pressure.original) });
-  apply(st, `song:parts:${g.openedDay}`, deltas, R);
+  // 배정 시점의 추천과 다를 때만 표시. 이후 역할이 바뀌어도 판정을 되돌리지 않는다.
+  const changed = g.firstVerse !== recommendParts(st).firstVerse;
+  apply(st, `song:parts:${g.openedDay}${changed ? ':changed' : ''}`, deltas, R);
   g.stage = 'take';
   return null;
 }
