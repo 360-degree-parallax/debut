@@ -743,6 +743,13 @@ export function firstReplyRepeats(st: GameState, to: string, kind: string, R: Ru
   return own === last;
 }
 
+/** 이 방에서 시각 t 바로 뒤(같은 분 이후)에 멤버가 처음 한 말. 없으면 null. */
+function nextMemberText(st: GameState, to: string, after: number): string | null {
+  let best: { at: number; text: string } | null = null;
+  for (const t of st.chat?.threads ?? []) if (t.room === to) for (const l of t.lines) if (l.from === to && l.kind !== 'note' && l.at > after && (!best || l.at < best.at)) best = { at: l.at, text: l.text };
+  return best?.text ?? null;
+}
+
 /** 이 방에서 멤버가 마지막으로 한 말(같은 답을 연달아 하지 않게). 없으면 null. */
 function lastMemberText(st: GameState, to: string, before = absNow(st)): string | null {
   let best: { at: number; text: string } | null = null;
@@ -902,7 +909,8 @@ function missCall(st: GameState, R: Rules): void {
   const t: ChatThread = { id: `${c.id}:missed`, kind: 'call', room: c.member, tpl: c.script, members: [c.member], at, lines: [{ at, from: 'system', text: CHAT.notes.missed!, kind: 'note' }], turn: -1, status: 'read', read: false, chosen: [], vars: { 이름: m.name } };
   // 놓친 전화 뒤 한마디: 이 방에서 바로 앞에 한 말과 같으면 되풀이하지 않고 건너뜀
   const prevSaid = lastMemberText(st, c.member, at + 10);
-  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  const nextSaid = nextMemberText(st, c.member, at + 10);
+  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }
   if (c.urgent) applyChatEffects(st, `chat:${c.id}:missed`, [c.member], { 'm.mental': -2 }, R);
