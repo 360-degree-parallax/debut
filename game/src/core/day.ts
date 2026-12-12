@@ -167,7 +167,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   // 매니저 기력: 활동기는 기본 회복 + 업무를 안 건 시간만큼 더, 공백기는 하루 고정값
   const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
   const idleHours = (R.workdayMinutes - worked) / 60;
-  st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour));
+  st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : R.energyRecovery.nightlyBase + idleHours * R.energyRecovery.perIdleHour));
   familiarNight(st, R); // DEC-120 익숙함 회복(날짜가 넘어가기 전)
   chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
   debtNight(st, R); // DEC-128 돈 압박: 마이너스 밤 수 · 대표 경고 · 둘째 단계

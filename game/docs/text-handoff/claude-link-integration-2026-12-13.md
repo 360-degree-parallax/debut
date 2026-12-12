@@ -33,3 +33,9 @@ Codex의 LINK 대본 6개(`codex-link-*-2026-12-12.md`)를 게임에 넣은 결�
 - EP02 b1 팬아트 줄에 수영복 입은 캐릭터가 나온다(운동 맥락, 선정적 아님, 나이 미정 — `roster-seeds.json` age null). 그대로 두고 검수 표시.
 - 실제 인물 · 단체 · 회사 이름, 숨은 값 낱말, 성적 맥락은 시험(`link-events.test.ts` · `text-sweep`)과 눈검수로 없음 확인.
 - 단톡 장면은 `featureOpen('social')`이 열려야 나온다.
+
+## 확인 기록 (2026-12-12 기술 빚 점검)
+
+- 「미룬 것」의 EP05 줄은 낡음: `link.hold.ceoPast`는 지금 `true`(2026-12-13 사용자 확정, rules.json)라 EP05 b1~b3은 켜져 있다. 다만 데이터에 EP05 b4 · b5(데뷔 예정 알림 · 메일 답)는 아직 없다(알림 · 메일 연결 설계 필요).
+- 나머지 「미룬 것」은 모두 새 설계(방송 장면 · PULSE 예약 · 메일 · 후속 가지)가 필요해 데이터만으로 못 켠다. 승재 제작 역할 `cast_candidate` · `deferred` 가지는 LINK 장면이 없다.
+- 화면 검사는 `?dev&seed=12345`로 같은 판에서 시작한다(App.tsx 개발 모드 전용 `?seed=`).

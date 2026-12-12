@@ -96,7 +96,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(URL_ + '?dev');
+  await page.goto(URL_ + '?dev&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
   await page.evaluate((t) => { localStorage.clear(); localStorage.setItem('debut-theme', t); }, theme);
   await page.reload();
   await page.waitForTimeout(200);
