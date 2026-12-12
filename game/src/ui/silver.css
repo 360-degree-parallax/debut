@@ -20,14 +20,16 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .sb-energy i { transform: none; border-radius: 1px; }
 .sb-energy i.on { background: var(--t-text-2); }
 .wrap.app .mtabs { background: var(--t-bg); }
-.mtabs button { border-radius: 0; font-weight: var(--fw-medium); letter-spacing: var(--ls-label); }
+.mtabs button { border-radius: 0; font-weight: var(--fw-medium); letter-spacing: .02em; }
 .mtabs button.on { background: transparent; color: var(--t-text); font-weight: var(--fw-bold); box-shadow: inset 0 2px 0 var(--t-text); }
 .mtabs button::before { clip-path: none; border-radius: 3px; }
 
 /* 작은 구역 이름표(TODAY 같은 느낌): 글자 간격 */
 .today-head .goal { letter-spacing: var(--ls-title); }
 .today-head .goal > b { color: var(--t-text); }
-.kind { letter-spacing: var(--ls-label); }
+.kind { letter-spacing: var(--ls-tag); }
+/* T2 묶음 머리: 실버 이름표 결(넓은 자간) */
+.is-scene h2, .nb-body h2, .nb-detail h3, .nb-relbox h3 { letter-spacing: var(--ls-tag); }
 
 /* 오늘: 멤버 얼굴 카드 줄 */
 .faces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 160px); gap: 5px; justify-content: center; overflow: visible; }
@@ -48,7 +50,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .slot.empty { border-color: var(--t-line-strong); }
 .slot.on { box-shadow: none; border-radius: 12px; }
 .slot-cost b, .slot-warn { color: var(--t-accent); }
-.slot-name { letter-spacing: var(--ls-label); }
+.slot-name { letter-spacing: var(--ls-tag); }
 
 /* 업무 카드(DEC-101) · 직접 일정 잡기 목록: 수집 카드 느낌 — 면 + 가는 줄 + 둥근 모서리, 종류 · 출처 · 마감은 작은 자간 글자, 제목은 굵게 */
 .choices { border-top: 0; display: grid; gap: 6px; }
@@ -56,14 +58,14 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .choices li:has(.k-go) { border: 0; background: none; overflow: visible; }
 .choice { padding: var(--pad-c) var(--sp-3); }
 .choice.k-go { padding: var(--pad-c) var(--sp-3); margin: 0; }
-.choice .kind { margin-top: 2px; font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); text-transform: none; }
+.choice .kind { font-size: var(--fs-2xs); letter-spacing: var(--ls-caps); text-transform: uppercase; }
 .choice .kind-tag { letter-spacing: .04em; color: var(--t-muted); }
 .choice .kind.k-urgent .kind-tag { color: var(--t-accent); }
 .kind.k-program { color: var(--t-muted); }
-.c-label { font-weight: var(--fw-bold); letter-spacing: -.005em; }
+.c-label { font-weight: var(--fw-heavy); letter-spacing: -.005em; }
 .choice.k-program .c-label { font-weight: var(--fw-bold); }
 .c-who { color: var(--t-text-2); }
-.c-who em { letter-spacing: var(--ls-label); color: var(--t-muted); }
+.c-who em { letter-spacing: var(--ls-tag); color: var(--t-muted); }
 .c-note { color: var(--t-text-2); }
 
 /* 선택지: 주 선택지 하나만 포일 */
@@ -98,8 +100,8 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .nb-mcard .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
 .nb-dname .dotface { width: 192px; height: 192px; max-width: 100%; border: var(--foil-w) solid transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
-.nb-mname b, .pf-name { font-weight: var(--fw-bold); }
-.nb-dname .pf-name { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
+.nb-mname b, .pf-name { font-weight: var(--fw-heavy); }
+.nb-dname .pf-name { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .axes .bar .track, .peek-skills .track { background: var(--t-surface-3); border-radius: 3px; }
 .axes .bar .fill { background: var(--foil); border-radius: 3px; }
 .nb-rlabel, .me-area .lv, .comp .lv { color: var(--t-text-2); }
