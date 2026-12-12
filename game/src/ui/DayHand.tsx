@@ -1,7 +1,7 @@
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
 import { useEffect, useState } from 'preact/hooks';
-import { HAND_DATA, KIND_NAME, PRACTICE_TASK, SLOT_NAME, SLOTS, cardOf, defaultApproach, handActive, previewOrder, rerollLimit, rerollsLeft, slotOrder, slotPlans, type SlotPlan } from '../core/hand';
+import { CAT_NAME, HAND_DATA, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME, chanceWord } from '../core/judge';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
@@ -23,10 +23,9 @@ import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
-interface Choice { key: string; label: string; sub?: string; fx?: string; meta?: string; tag?: string; prev?: TaskPreview | null; note?: string | null; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked'; disabled?: boolean; on: () => void }
+interface Choice { key: string; label: string; cat?: string; origin?: string; deadline?: string; who?: string; sub?: string; fx?: string; meta?: string; tag?: string; prev?: TaskPreview | null; note?: string | null; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked' | 'program'; disabled?: boolean; on: () => void }
 
 const names = (s: GameState, ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name ?? id).join(' · ');
-const left = (s: GameState, c: HandCard) => (c.expires <= s.day ? '오늘까지' : c.expires === s.day + 1 ? '내일까지' : `${c.expires - s.day + 1}일 남음`);
 
 /** 손패 모드면 장면을 그림. 아니면 null(예전 화면이 그림). */
 export function useHandMode(s: GameState): boolean {
@@ -52,8 +51,9 @@ function Choices({ list }: { list: Choice[] }) {
           <button class={`choice ${c.kind ? `k-${c.kind}` : ''}`} disabled={c.disabled} onClick={c.on}>
             <span class="c-no" aria-hidden="true">{i + 1}</span>
             <span class="c-body">
-              {c.kind && c.kind in KIND_NAME && <span class={`kind k-${c.kind}`}><i aria-hidden="true" />{KIND_NAME[c.kind as HandCard['kind']]}{c.tag && <em class="kind-tag"> · {c.tag}</em>}</span>}
+              {c.cat && <span class={`kind k-${c.kind ?? 'program'}`}><i aria-hidden="true" />{c.cat}{c.origin && <em class="kind-tag"> · {c.origin}</em>}{c.deadline && <em class="kind-tag"> · {c.deadline}</em>}</span>}
               <span class="c-label">{c.label}</span>
+              {c.who && <span class="c-who"><em>{HAND_DATA.ui.who}</em> {c.who}</span>}
               {c.sub && <span class="c-sub">{c.sub}</span>}
               {c.prev && <Prev p={c.prev} />}
               <Fx text={c.fx} />
@@ -247,9 +247,11 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   // 방식 · 멤버 고르기 중인 칸 · 고를 칸 · 멤버 상세(화면 상태만 — 엔진 결과와 상관없음)
   const [sub0, setSub] = useState<{ slot: SlotId; step: 'approach' | 'member' } | null>(null);
   const [target, setTarget] = useState<SlotId | null>(null);
+  // 직접 일정 잡기: 목록을 연 칸 · 대상을 고르는 중인 프로그램(화면 상태만)
+  const [prog, setProg] = useState<{ slot: SlotId; id: string | null; picked: string[] } | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
   const [more, setMore] = useState(false);
-  useEffect(() => { setSub(null); setTarget(null); setPeek(null); }, [s.day]);
+  useEffect(() => { setSub(null); setTarget(null); setPeek(null); setProg(null); }, [s.day]);
   const h = s.hand;
   const planning = s.phase === 'morning' || s.phase === 'queue';
   const apprOpen = featureOpen(s, 'approach', R);
@@ -274,14 +276,47 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
     plans = slotPlans(s, R);
     const am = h.slots.am, pm = h.slots.pm;
     const p0 = sub0 ? h.slots[sub0.slot] : null;
-    const sub = sub0 && p0 && ((p0.type === 'card' && sub0.step === 'approach' && apprOpen) || p0.type === 'rest' || p0.type === 'fixed') ? sub0 : null;
+    const sub = sub0 && p0 && (((p0.type === 'card' || p0.type === 'program') && sub0.step === 'approach' && apprOpen) || p0.type === 'rest' || p0.type === 'fixed') ? sub0 : null;
     const locked = (x: SlotId) => h.slots[x]?.type === 'fixed';
     const tgt = target && !locked(target) ? target : null;
     const cur: SlotId | null = sub ? sub.slot : tgt ?? (!am ? 'am' : !pm ? 'pm' : null);
-    if (sub) {
+    const pg = prog && !locked(prog.slot) ? prog : null;
+    if (pg) {
+      const progs = programsFor(s, R);
+      const def = pg.id ? progs.find((x) => x.id === pg.id) : undefined;
+      const place = (d: ProgramView, members: string[]) => {
+        run((x) => act.hand.program(x, pg.slot, d.id, members));
+        setProg(null);
+        if (d.task === 'rest_dorm') setSub({ slot: pg.slot, step: 'approach' });
+        else if (apprOpen && d.task !== 'practice_group' && (taskDef(d.task)?.approaches.length ?? 0) > 1) setSub({ slot: pg.slot, step: 'approach' });
+      };
+      if (def && def.arity > 0) {
+        prompt = pg.picked.length ? HAND_DATA.ui.pickTwo : HAND_DATA.ui.pickOne;
+        list = s.members.filter((m) => !pg.picked.includes(m.id)).map((m) => ({
+          key: m.id, label: m.name,
+          on: () => {
+            const picked = [...pg.picked, m.id];
+            if (picked.length >= def.arity) place(def, picked); else setProg({ ...pg, picked });
+          },
+        }));
+        list.push({ key: 'back', kind: 'back', label: '돌아가기', on: () => setProg({ slot: pg.slot, id: null, picked: [] }) });
+      } else {
+        prompt = HAND_DATA.ui.programAsk;
+        list = progs.map((d) => {
+          const o = d.arity === 0 ? { task: d.task, approach: defaultApproach(s, d.task, d.approach, R) ?? d.approach, members: [] as string[] } : null;
+          return {
+            key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.ok ? HAND_DATA.programNote[d.id] : HAND_DATA.ui.noMember, disabled: !d.ok,
+            fx: o ? taskHint(s, d.task, o.approach, [], R) : undefined,
+            prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: o && !taskDef(d.task)?.nocheck ? `${previewOrder(s, o, R, pg.slot)?.chance ?? 0}%` : undefined,
+            on: () => (d.arity === 0 ? place(d, []) : setProg({ slot: pg.slot, id: d.id, picked: [] })),
+          };
+        });
+        list.push({ key: 'back', kind: 'back', label: '돌아가기', on: () => setProg(null) });
+      }
+    } else if (sub) {
       const p = h.slots[sub.slot];
-      if (p?.type === 'card' && sub.step === 'approach') {
-        const c = cardOf(s, p.card)!;
+      if ((p?.type === 'card' || p?.type === 'program') && sub.step === 'approach') {
+        const c = p.type === 'card' ? cardOf(s, p.card)! : { task: p.task, approach: null as string | null, members: p.members };
         const t = taskDef(c.task)!;
         prompt = `「${t.name}」, 어떻게 할까.`;
         list = t.approaches.map((a) => {
@@ -334,15 +369,12 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
         const ap = defaultApproach(s, c.task, c.approach, R); // 방식 해금 전에도 기본 방식으로 미리 보기
         const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, cur) : null;
         return {
-          key: c.uid, kind: c.kind, tag: left(s, c), label: `${t?.name ?? c.task}${c.members.length ? ` — ${names(s, c.members)}` : ''}`,
-          sub: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), prev: pv, meta: pv?.chance != null ? `${pv.chance}%` : undefined,
+          key: c.uid, kind: c.kind, cat: CAT_NAME[catOf(c.task)], origin: HAND_DATA.origin[originOf(c)], deadline: cardLeft(s, c), label: t ? cardTitle(c) : c.task,
+          who: c.members.length ? names(s, c.members) : undefined, sub: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), prev: pv, meta: pv?.chance != null ? `${pv.chance}%` : undefined,
           on: () => { run((x) => act.hand.place(x, cur, c.uid)); done(); if (apprOpen) setSub({ slot: cur, step: 'approach' }); },
         };
       });
-      list.push(
-        { key: 'practice', kind: 'fixed', label: '연습 맡기기', sub: '트레이너에게 그룹 루틴을 맡긴다. 고르게 조금씩 · 체력이 든다.', prev: previewOrder(s, { task: PRACTICE_TASK, approach: 'routine', members: [] }, R, cur), on: () => { run((x) => act.hand.fixed(x, cur, { type: 'practice' })); done(); } },
-        { key: 'rest', kind: 'fixed', label: '쉬게 하기', sub: '숙소에서 · 한 명만 · 다 같이 외출 중에서 고른다.', prev: previewOrder(s, { task: HAND_DATA.rest[0]!.task, approach: HAND_DATA.rest[0]!.id, members: [] }, R, cur), on: () => { run((x) => act.hand.fixed(x, cur, { type: 'rest', approach: 'dorm', member: null })); done(); setSub({ slot: cur, step: 'approach' }); } },
-      );
+      list.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: cur, id: null, picked: [] }); } });
       for (const x of SLOTS) if (locked(x)) list.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${slotSummary(s, x)}`, sub: '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
       const rl = rerollsLeft(s, R);
       if (featureOpen(s, 'reroll', R) && h.cards.some((c) => c.kind !== 'urgent')) {
@@ -403,7 +435,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {r && <div class="scene-progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>}
           {list.length > 0 && <Choices list={list} />}
-          {planning && h && !h.cards.length && !sub0 && <p class="scene-hint">손패가 비었다. 고정 메뉴로 하루를 채울 수 있다.</p>}
+          {planning && h && !h.cards.length && !sub0 && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
         </>
       )}
     </div>

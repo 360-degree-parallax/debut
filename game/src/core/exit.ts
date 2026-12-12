@@ -232,7 +232,7 @@ function dropMember(st: GameState, id: string): void {
     st.hand.cards = st.hand.cards.filter((c) => !c.members.includes(id));
     for (const k of ['am', 'pm'] as const) {
       const s = st.hand.slots[k];
-      if (s && ((s.type === 'rest' && s.member === id) || (s.type === 'fixed' && s.members.includes(id)))) st.hand.slots[k] = null;
+      if (s && ((s.type === 'rest' && s.member === id) || ((s.type === 'fixed' || s.type === 'program') && s.members.includes(id)))) st.hand.slots[k] = null;
       if (s?.type === 'card' && !st.hand.cards.some((c) => c.uid === s.card)) st.hand.slots[k] = null;
     }
   }

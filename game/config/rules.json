@@ -800,6 +800,38 @@
       },
       "status": "가안",
       "source": "DEC-100 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4 — 아침 위험 1~2줄(기력 30 · 잔고 100만 아래), 결과 변화 위 3개, 실력 누적은 최근 7일, 평가 7일 전부터 내일 목표 = 평가 준비, 강한 연출 = 첫 방송 · 첫 현장(처음 하는 업무) · 평가일 · 데뷔 무대 · 급한 일"
+    },
+    "programs": {
+      "value": {
+        "debutPrep": [
+          { "id": "practice", "task": "practice_group", "approach": "routine" },
+          { "id": "solo", "task": "train_solo", "approach": "vocal" },
+          { "id": "meal", "task": "rel_meal", "approach": "corp" },
+          { "id": "talk", "task": "care_talk", "approach": "listen" },
+          { "id": "rest", "task": "rest_dorm", "approach": "dorm" }
+        ],
+        "activity": [
+          { "id": "practice", "task": "practice_group", "approach": "routine" },
+          { "id": "camera", "task": "train_variety", "approach": "camera" },
+          { "id": "meal", "task": "rel_meal", "approach": "corp" },
+          { "id": "talk", "task": "care_talk", "approach": "listen" },
+          { "id": "rest", "task": "rest_dorm", "approach": "dorm" }
+        ],
+        "offseason": [
+          { "id": "practice", "task": "practice_group", "approach": "routine" },
+          { "id": "joint", "task": "train_joint", "approach": "order" },
+          { "id": "meal", "task": "rel_meal", "approach": "corp" },
+          { "id": "talk", "task": "care_talk", "approach": "listen" },
+          { "id": "rest", "task": "rest_dorm", "approach": "dorm" }
+        ]
+      },
+      "status": "가안",
+      "source": "DEC-101 · 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md §3 — 직접 일정 잡기: 시기(데뷔 준비 · 활동기 · 공백기)마다 기본 프로그램 5개(트레이닝 · 케어 · 교류 중심, 늘 고를 수 있음). 연습 맡기기(practice) · 쉬게 하기(rest)도 여기 있음. 어떤 프로그램을 넣을지는 가안"
+    },
+    "when": {
+      "value": { "weakBehind": 5 },
+      "status": "가안",
+      "source": "DEC-101 — 조건 카드가 오는 조건. weakBehind = 키우기 카드(약한 축)는 그 축이 멤버 평균보다 이만큼 뒤처질 때만. 옛 DEC-078에서는 늘 한 장씩 나왔음"
     }
   },
   "company": {

@@ -159,9 +159,15 @@ export interface HandRules {
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;
   incidentUsesSlot: boolean;
+  /** 직접 일정 잡기(DEC-101): 시기마다 기본 프로그램. practice · rest는 연습 맡기기 · 쉬게 하기 */
+  programs: Record<ProgramPeriod, ProgramDef[]>;
+  /** 조건 카드가 오는 조건(DEC-101, 가안) */
+  when: { weakBehind: number };
   /** 오늘 화면 보기(DEC-100 P0-2 · P0-4, 가안). 엔진은 today.ts */
   view?: HandViewRules;
 }
+export type ProgramPeriod = 'debutPrep' | 'activity' | 'offseason';
+export interface ProgramDef { id: string; task: string; approach: string }
 export interface HandViewRules { risks: number; topChanges: number; lowEnergy: number; lowBalance: number; goalSoonDays: number; gainDays: number; strongFirst: string[] }
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */

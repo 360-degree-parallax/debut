@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       오늘(멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
@@ -147,6 +147,21 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
     if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
   } else await rec('오늘 멤버 얼굴(없음)');
+  // 직접 일정 잡기(DEC-101): 카드 겉(종류 · 대상 · 제목) · 기본 프로그램 목록 · 대상 고르기
+  const progRow = page.locator('.choices .choice.k-program', { hasText: '직접 일정 잡기' });
+  if (await progRow.count()) {
+    await rec(await page.locator('.choice .c-who').count() ? '오늘 카드 겉(종류 · 대상 · 제목)' : '오늘 카드 겉(오늘 들어온 카드 없음)');
+    await progRow.first().click();
+    await page.waitForTimeout(60);
+    const nProg = await page.locator('.choices .choice.k-program').count();
+    await rec(nProg >= 3 && nProg <= 5 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~5개가 아님)`);
+    if (nProg > 1) {
+      await page.locator('.choices .choice.k-program').nth(1).click(); // 대상이 있는 프로그램이면 멤버 고르기
+      await page.waitForTimeout(60);
+      await rec('직접 일정 잡기 · 다음 단계');
+    }
+    for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
+  } else await rec('직접 일정 잡기(고정 일정이 칸을 잠금 · 안 보임)');
   if (await page.locator('.slots .slot:not(.locked)').count() > 1) {
     await page.locator('.slots .slot').nth(1).click();
     await page.waitForTimeout(60);
@@ -272,12 +287,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let i = 0; i < 8 && !(await page.locator('.chat-first').count()); i++) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (!(await o.count())) { await page.waitForTimeout(400); continue; }
+    await closeUrgent(); await closeLife(); // 사건 · 생활 창이 떠 있으면 먼저 닫음
     await o.first().click();
     await page.waitForTimeout(1600);
   }
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
   if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
+  for (let i = 0; i < 4 && (await page.locator('.modal').count()); i++) { // 떠 있는 창(보고 · 사건 등)은 확인으로 닫음
+    const ok = page.locator('.modal button.primary, .modal .opt:not([disabled])');
+    if (await ok.count()) await ok.first().click({ timeout: 2000 }).catch(() => {}); else await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  }
   if (await page.locator('.chat-first .chat-opt:not([disabled])').count()) {
     await page.locator('.chat-first .chat-opt:not([disabled])').first().click();
     await page.waitForTimeout(1600);
@@ -310,7 +331,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '멤버1 체력 10(사건 시험)');
   const choice = (t) => page.locator('.choices .choice', { hasText: t }).first();
   // 빈 칸을 연습 맡기기로 채우고 하루 시작(활동기 · 고정 일정으로 칸 수가 날마다 다름)
-  for (let i = 0; i < 4 && !(await choice('하루 시작').count()); i++) {
+  for (let i = 0; i < 10 && !(await choice('하루 시작').count()); i++) {
     if (await choice('연습 맡기기').count()) await choice('연습 맡기기').click({ timeout: 5000 });
     else if (await page.locator('.choices .choice:not([disabled])').count()) await page.locator('.choices .choice:not([disabled])').first().click({ timeout: 5000 });
     await page.waitForTimeout(80);

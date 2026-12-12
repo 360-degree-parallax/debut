@@ -354,6 +354,8 @@ export type ManagerGender = 'f' | 'm';
 /** 하루 업무 카드(DEC-078, con-05-task-cards). 엔진은 hand.ts. 저장 4판에 선택 칸으로 붙음(옛 4판도 그대로 읽힘). */
 export type SlotId = 'am' | 'pm';
 export type CardKind = 'urgent' | 'grow' | 'chance';
+/** 카드 종류 6(DEC-101). 분류 라벨일 뿐 새 능력치 아님. 저장하지 않고 업무 id로 찾음(hand.ts catOf). */
+export type CardCat = 'training' | 'producing' | 'schedule' | 'care' | 'connect' | 'management';
 export interface HandCard {
   uid: string;
   kind: CardKind;
@@ -366,12 +368,16 @@ export interface HandCard {
   expires: number; // 이 날까지 쓸 수 있음
   /** 결과 후속 대응 카드면 그 결과 기록 id(followup.ts, 선택 칸) */
   follow?: string;
+  /** 카드 겉의 상황 제목(DEC-101). 옛 카드에는 없음 → 업무 이름으로 보임(선택 칸) */
+  title?: string;
 }
-/** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out). */
+/** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out) · 직접 일정 잡기의 기본 프로그램(DEC-101). */
 export type SlotPick =
   | { type: 'card'; card: string; approach: string | null }
   | { type: 'practice' }
   | { type: 'rest'; approach: 'dorm' | 'one' | 'out'; member: string | null }
+  /** 직접 일정 잡기(DEC-101): 기본 프로그램 id(rules hand.programs) · 업무 · 방식 · 대상. 연습 · 쉬게 하기는 위의 두 모양으로 둠 */
+  | { type: 'program'; id: string; task: string; approach: string | null; members: string[] }
   /** 활동기 고정 일정(activity.ts)이 잠근 칸. 방식(출퇴근길 · 대면/영상통화 등)만 바꿀 수 있음 */
   | { type: 'fixed'; task: string; approach: string; members: string[]; time: string; label: string };
 export interface HandState {
