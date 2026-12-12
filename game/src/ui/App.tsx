@@ -170,7 +170,7 @@ export function App() {
   };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
-  const sit = situationOf(s);
+  const sit = situationOf(s, !chatLocked, want);
   useEffect(() => bgmSituation(sit), [sit]); // 배경음: 상황이 바뀔 때만(탭을 옮겨도 곡은 그대로)
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');

@@ -1,16 +1,30 @@
+import { newStoryGame } from '../src/game';
+import cfg from '../data/bgm.json';
 // 배경음 순수 부분: 상황 → 곡, 없는 곡 대체, 형식 고르기, 크기 보정.
 import { describe, expect, it } from 'vitest';
-import { clamp01, formatOrder, indexTracks, trackFor } from '../src/ui/bgm';
+import { clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
 
 describe('bgm', () => {
-  const have = new Set(['debut-bgm-main']);
-  it('곡이 하나뿐이면 모든 상황이 같은 곡(바뀌지 않음)', () => {
-    for (const s of ['title', 'home', 'practice', 'night', 'tense'] as const) expect(trackFor(s, have)).toBe('debut-bgm-main');
+  it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
+    const names = Object.keys(cfg.map) as Array<keyof typeof cfg.map>;
+    expect(names).toHaveLength(12);
+    for (const name of names) {
+      expect(trackFor(name, new Set(names))).toBe(name);
+      expect(trackFor(name, new Set(['home']))).toBe('home');
+      expect(trackFor(name, new Set(['title']))).toBe('title');
+    }
   });
-  it('전용 곡이 있으면 그 곡, 없으면 home, 그것도 없으면 기본 곡', () => {
-    expect(trackFor('night', new Set(['night', 'home']))).toBe('night');
-    expect(trackFor('night', new Set(['home']))).toBe('home');
-    expect(trackFor('tense', new Set(['home', 'debut-bgm-main']))).toBe('home');
+  it('실행 중인 업무별로 전환하고 밤에는 야간 곡', () => {
+    const s = newStoryGame(42);
+    s.opening = undefined;
+    s.phase = 'running';
+    for (const [task, song] of Object.entries({ train_team4: 'practice', care_leave: 'rest', field_shoot: 'field', co_report: 'report', song_rehearsal: 'stage' })) {
+      s.running = { order: { task, uid: 'test', approach: 'order', members: [] }, startedAt: 0, endsAt: 60 };
+      expect(situationOf(s, false)).toBe(song);
+    }
+    s.running = null;
+    s.phase = 'night';
+    expect(situationOf(s, false)).toBe('night');
   });
   it('곡이 하나도 없으면 null(조용히)', () => {
     expect(trackFor('home', new Set())).toBeNull();

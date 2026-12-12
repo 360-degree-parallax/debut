@@ -4,10 +4,10 @@
 // 이음새 없는 반복: Web Audio(decodeAudioData + loop). 못 쓰면 <audio loop>.
 import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
-import { morningKinds } from '../core/morning';
+import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
 
-export type Situation = 'title' | 'home' | 'practice' | 'night' | 'tense';
+export type Situation = keyof typeof bgmJson.map;
 interface Loop { samples: number; rate: number }
 interface Cfg { volume: number; fadeMs: number; fallback: string[]; map: Record<Situation, string[]>; loops: Record<string, Record<string, Loop>> }
 const CFG = bgmJson as unknown as Cfg;
@@ -38,15 +38,27 @@ export function formatOrder(t: { ogg?: string; mp3?: string }, canOgg: boolean):
   if (t.mp3) out.push({ fmt: 'mp3', file: t.mp3 });
   return out;
 }
-/** 게임 상태 → 상황. 첫 장면 · 선택 → title, 사건 · 평가 → tense, 업무 중 → practice, 밤 → night, 나머지 home. */
-export function situationOf(s: GameState): Situation {
+/** 실제로 앞에 뜬 창을 우선하고, 일반 탭 이동은 곡을 바꾸지 않는다. */
+export function situationOf(s: GameState, chatOpen = true, want: MorningKind | null = null): Situation {
   const o = s.opening?.stage;
   if (o === 'prologue' || o === 'select') return 'title';
-  const k = morningKinds(s, false);
-  if (k.includes('incident') || k.includes('evaluation')) return 'tense';
-  if (s.phase === 'running') return 'practice';
-  if (s.phase === 'night') return 'night';
-  return 'home';
+  const { modal } = pickMorning(morningKinds(s, chatOpen), want);
+  switch (modal) {
+    case 'incident': return 'tense';
+    case 'call': return 'call';
+    case 'evaluation': return 'evaluation';
+    case 'report': case 'ledger': return 'report';
+    case 'meeting': case 'offer': return 'meeting';
+  }
+  if (s.phase === 'running') {
+    const task = s.running?.order.task ?? '';
+    if (/^(song_rehearsal|act_showcase|act_live|act_prerec)/.test(task)) return 'stage';
+    if (/^(care_|sched_rest|rel_)/.test(task)) return 'rest';
+    if (/^(field_|ext_|pr_|act_)/.test(task)) return 'field';
+    if (/^(co_|sched_coord)/.test(task)) return 'report';
+    return 'practice';
+  }
+  return s.phase === 'night' ? 'night' : 'home';
 }
 
 // ── 설정 ──
@@ -106,8 +118,11 @@ function load(name: string): Promise<AudioBuffer | null> {
       }
       return null;
     })();
-    buffers.set(name, p);
   }
+  // 디코딩한 스테레오 음원은 한 곡에 약 40MB. 최근 두 곡만 유지.
+  buffers.delete(name);
+  buffers.set(name, p);
+  if (buffers.size > 2) buffers.delete(buffers.keys().next().value!);
   return p;
 }
 function loopEnd(name: string, buf: AudioBuffer): number | null {
