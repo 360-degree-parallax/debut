@@ -585,7 +585,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-081 · con-05-opening §2 — 후보 8명 · 질문권 3번(8명에게 나눠 씀). 시작 실력은 오디션과 같은 폭. 첫인상 단어 3~4개. 어긋남(skew) = 기본 − (발굴 단계 + 눈치-관찰 단계) × perLevel, 아래 한도 floor. 첫인상은 면접 답보다 impressionExtra만큼 더 어긋남. bias = 면접이라 잘 보이려는 쪽(근성 +, 기복 · 고집 −, 격식 +, 유희 −). 답 띠 경계 low · high(인지한 값 기준)"
+      "source": "DEC-081 · con-05-opening §2 — 후보 8명 · 질문권 3번(8명에게 나눠 씀). 시작 실력은 오디션과 같은 폭. 첫인상 단어 3~4개. 어긋남(skew) = 기본 − (발굴 단계 + 통찰력-관찰 단계) × perLevel, 아래 한도 floor. 첫인상은 면접 답보다 impressionExtra만큼 더 어긋남. bias = 면접이라 잘 보이려는 쪽(근성 +, 기복 · 고집 −, 격식 +, 유희 −). 답 띠 경계 low · high(인지한 값 기준)"
     },
     "street": {
       "value": {
@@ -776,7 +776,7 @@
         "scheduleLevel": 3
       },
       "status": "가안",
-      "source": "07-ideation/con-05-task-cards.md §0 · §2 — 다시 뽑기 하루 1번, 일정 역량 단계 3부터 2번"
+      "source": "07-ideation/con-05-task-cards.md §0 · §2 — 다시 뽑기 하루 1번, 운영력 단계 3부터 2번"
     },
     "outingRisk": {
       "value": 0.15,
@@ -1587,12 +1587,12 @@
           "공룡": 1.6
         },
         "rivalSpread": 0.15,
-        "rivalComebackChance": 0.3,
+        "rivalComebackChance": 0.4,
         "rivalOffFactor": 0.6,
         "easyNomineeRank": 4
       },
       "status": "가안",
-      "source": "07-ideation/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤. DEC-094(2026-12-12): rivalComebackChance 0.4 → 0.3 — 1년 안 첫 1위가 섞기 약 6/30 → 약 10/30(「가끔」 20~40% 목표)"
+      "source": "07-ideation/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤. DEC-094(2026-12-12): rivalComebackChance 0.4 → 0.3 — 1년 안 첫 1위가 섞기 약 6/30 → 약 10/30(「가끔」 20~40% 목표) 2026-12-12 손질 3: 결과 후속 사건(P0-3) 합친 뒤 섞기 첫 1위가 17/30으로 늘어 0.3 → 0.4로 되돌림(섞기 첫 1위 10/30 · 연말 상 8/30)"
     },
     "settle": {
       "value": {

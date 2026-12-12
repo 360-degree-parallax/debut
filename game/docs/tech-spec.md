@@ -119,7 +119,7 @@ game/
 | 키우기 · 기회 | 키우기 = 약한 축 · 유형 직전(`nearGap`) · 포텐까지 남은 폭(`gapMin`) · 짝 연습(`pairMin`). 기회 = 5틀. 시한 키우기 3일 · 기회 2일 |
 | 꽉 찼을 때 | 가장 오래된 키우기부터 밀림. 급한 일은 남음 |
 | 시한 지남 | 급한 일: 아직 선 너머면 그 사건을 `forceIncident`로 바로 엶(사건 해금 전엔 미룸 글만). 기회: 소식 기사 한 줄. 키우기: 조용히 삭제 |
-| 다시 뽑기 | `reroll`: 급한 일이 아닌 카드를 버리고 같은 수만큼 새로. 하루 `base` 1 + 일정 역량 `scheduleLevel` 3단계면 +1. 해금 전(첫 주 0~2일)엔 0 |
+| 다시 뽑기 | `reroll`: 급한 일이 아닌 카드를 버리고 같은 수만큼 새로. 하루 `base` 1 + 운영력(내부 id `schedule`) 역량 `scheduleLevel` 3단계면 +1. 해금 전(첫 주 0~2일)엔 0 |
 | 칸 | `placeCard` · `placeFixed`(연습 맡기기 · 쉬게 하기 방식 dorm/one/out) · `setApproach`(방식 해금 전엔 기본 방식만) · `clearSlot` |
 | 하루 시작 | `startHandDay`: 두 칸을 큐에 걸음. 칸에 건 카드는 손패에서 빠짐. 못 거는 칸 = 연습 맡기기 |
 | 사건이 칸을 씀 | `slotTakenByIncident`(`incidentUsesSlot`): 급한 사건이 칸 시작에 열리면 그 칸을 사건 대응으로 쓰고 카드는 손패로 돌려놓음. 결과 카드 한 장 |
@@ -137,7 +137,7 @@ game/
 | 프롤로그 | `finishPrologue(name, gender, answer)`: 이름 · 성별 · 대답 하나(자질 +`prologueAptBonus`) |
 | 셀렉 입력 | `askQuestion(id, qId)`: 질문권 3번을 8명이 나눠 씀. 막힘 사유 = 단계 · 없는 후보 · 없는 질문 · 질문권 · 이미 물음. `togglePick(id)`: 5명까지 고르기 · 빼기 |
 | 셀렉 출력 | `selectViews` → `SelectView`: 이름 · 얼굴(`faceSpec(id)`, §11-1) · 첫인상 단어 · 받은 면접 답 · 골랐는지. **포텐 · 실력 · 기질 · 화법 값은 내보내지 않음** |
-| 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 눈치(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
+| 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 통찰력(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
 | 첫인상 · 답 | `impressionWords`: 50에서 먼 축부터 3~4개. `answerText`: 읽는 축의 띠(낮음 42 미만 · 높음 58 이상)로 문장 틀 + 화법 몸짓 한 줄 |
 | 확정 | `confirmTeam`: 5명이 연습생으로 들어옴. 나머지는 `st.otherCompany`에 「셀렉 탈락」으로 기록. 이때 `weekStart`(날 · 잔고) · `firstLook`(셀렉 때 본 첫인상 단어) · `baseline`(공개 실력 7축, 첫 주 보고 성장 기준) 저장. 막힘 = 단계 · 인원(두 번째 확정 = 단계, 아무것도 안 바뀜) |
 | 기능 해금 | `featureOpen(st, f)` · `unlockedToday`. 날 = `unlocks`: 큐 1 · 방식 2 · 다시 뽑기 3 · 사건 3 · 사회(관계 · 단톡) 4 · 보충 캐스팅 5. `skipTips`면 모두 열림 |
