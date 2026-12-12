@@ -1,5 +1,5 @@
-import { Studio, StudioScene, StudioLog } from './Studio';
-import { available } from '../core/studio';
+import { StudioCall, Studio, StudioScene, StudioLog } from './Studio';
+import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
 import { runSceneOf } from './Npc';
@@ -351,6 +351,7 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
 
 /** 진행 중: 장면 약 300px 폭 가득 · 전신 2배 · 아래에 무엇을 하는지 · 진행 막대 · 끝난 칸의 결과. 엔진 결과는 건드리지 않음. */
 function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => void; run: Run }) {
+  if(pendingCheckIn(s))return <StudioCall s={s} run={run} onPick={onPick}/>;
   const v = runView(s, R);
   if (!v) return null;
   const night = nightView(s, R);

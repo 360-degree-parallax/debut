@@ -98,7 +98,11 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     if (hasBlocking(st)) break;
     const dl = nextDeadline(st);
     const endAbs = st.day * 1440 + st.running.endsAt;
-    const target = Math.min(endAbs, dl ?? Infinity);
+    // 주간표에서 연락을 받으면 건너뛰기와 앱 복귀도 같은 시점에 멈춘다.
+    const c=st.studio?.checkIn;
+    const stop=c&&c.day===st.day&&!c.answer?c.at:Infinity;
+    if(st.minute>=stop)break;
+    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop);
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;

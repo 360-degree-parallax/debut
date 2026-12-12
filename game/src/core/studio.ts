@@ -12,7 +12,10 @@ const cfg = settings.studio.value;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'>;
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
+type CheckIn={day:number;at:number;job:Job;answer?:'yes'|'no';uid?:string;done?:boolean};
 export type StudioState = {
+  checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
+  moments?:{day:number;index:number}[];
   week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];
 };
@@ -59,14 +62,15 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
   const plan=ST.plans[w.goal]?.[d];
+  const canSolo=programsFor(s,R).some(p=>p.task==='train_solo'&&p.ok);
   const main=plan==='휴식'?rest():w.goal===3&&focus?focus.job:
-    (d===1||w.goal===3)&&member?solo(member.id):routine();
+    (d===1||w.goal===3)&&member&&canSolo?solo(member.id):routine();
   w.jobs=[main];
   if(d===3&&route(w)===0)w.jobs=[routine()];
   if(d===2&&w.goal===0)w.jobs=[routine()];
   if(d===5&&w.receipts.some(x=>x.note==='세 명 연습본'||x.note==='준희가 잘린 영상'))w.jobs=[rest()];
   const booked=w.calendar[d];
-  if(booked&&!dilemma(s,w)&&!(d===3&&route(w)===0)&&booked.members.every(id=>group(s).includes(id)))w.jobs=[booked];
+  if(booked&&(booked.task!=='train_solo'||canSolo)&&!dilemma(s,w)&&!(d===3&&route(w)===0)&&booked.members.every(id=>group(s).includes(id)))w.jobs=[booked];
   if(firstJoint(s,R))w.jobs=[];
   return w;
 }
@@ -115,9 +119,35 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   }
   return '';
 }
+// 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
+function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
+  if(w.checkIn||!w.week||dilemma(s,w)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
+  const job=[routine(),{task:'care_talk',approach:'listen',members:['T03']},rest(),solo('T01')][w.goal];
+  if(!job||w.jobs.some(j=>j.task==='care_leave'||(w.goal!==0&&j.task===job.task&&j.members.join()===job.members.join())))return;
+  if(issue(s,{...w,jobs:[...w.jobs,job]},R))return;
+  return {day:s.day,at:s.minute+Math.min(cfg.interruptAfter,Math.floor(taskMinutes(w.jobs[0]!)/2)),job};
+}
+export function pendingCheckIn(s:GameState){
+  const c=s.studio?.checkIn;
+  return s.phase==='running'&&c&&c.day===s.day&&!c.answer&&s.minute>=c.at?c:undefined;
+}
+export function answerCheckIn(s:GameState,R:Rules,accept:boolean){
+  const c=pendingCheckIn(s),w=s.studio;
+  if(!c||!w||!s.running)return false;
+  if(accept){
+    const start=elapsed(w.jobs),j=c.job;
+    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+    const used=[s.running.order,...s.queue].some(q=>q.slot===slot);
+    const uid='extra-'+s.day;
+    s.queue.push({...j,uid,...(used?{}:{slot})});
+    w.jobs.push(j);c.uid=uid;
+  }
+  c.answer=accept?'yes':'no';
+  return true;
+}
 /** 검증은 복제한 큐에서 끝내고, 모든 일정이 유효할 때만 제안을 소모한다.
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
-export function launch(s:GameState,w:StudioState,R:Rules){
+export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   if(issue(s,w,R))return false;
   const trial={...s,queue:[] as TaskOrder[]};
   const hand=s.hand!;
@@ -126,13 +156,15 @@ export function launch(s:GameState,w:StudioState,R:Rules){
     const start=elapsed(trial.queue);
     if(enqueue(trial,j.task,j.approach,j.members,R))return false;
     const order=trial.queue.at(-1)!;
-    const slot=start<R.hand.slotMinutes.am?'am':'pm';
+    const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
   }
+  const checkIn=interactive?checkInFor(s,w,R):w.checkIn;
+  const baseline=w.baseline??Object.fromEntries(s.members.map(m=>[m.id,{vocal:m.skills.vocal,dance:m.skills.dance,rap:m.skills.rap}]));
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
-  s.studio=structuredClone({...w,started:s.day});
+  s.studio=structuredClone({...w,checkIn,baseline,started:s.day});
   s.queue=trial.queue;s.phase='queue';
   return true;
 }
@@ -150,8 +182,18 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     else if((d===2&&c===1)||d===5)note='넷이 끝까지 나온 영상';
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';
   }
+  if(w.checkIn?.day===s.day&&w.checkIn.uid===r.order.uid){
+    w.checkIn.done=true;
+    if(w.goal===0)note='네 명 합동 촬영 완료';
+  }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
   settle(s,w,R);
+  if(w.week>0&&!dilemma(s,w)&&!w.moments?.some(x=>x.day===s.day)){
+    const index=ST.pairs.findIndex((p,i)=>!w.moments?.some(x=>x.index===i)&&
+      !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&
+      w.receipts.reduce((n,x)=>n+(x.day===s.day&&x.parallel[p.a]===p.mode&&x.parallel[p.b]===p.mode?x.minutes:0),0)>=cfg.pairMinutes);
+    if(index>=0)(w.moments??=[]).push({day:s.day,index});
+  }
 }
 export const energyCost=(s:GameState,jobs:Job[],R:Rules)=>jobs.reduce((n,j)=>n+(previewOrder(s,j,R)?.energy??0),0);
 

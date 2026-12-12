@@ -155,3 +155,58 @@ for(const answer of ['lesson','talk','later'])it('LINK는 다음 편성일에 �
  play(n,plan);expect(n.studio!.requests?.[0]?.answer).toBe(answer);
  expect(n.chat!.threads.filter(t=>t.tpl==='studio:T01')).toHaveLength(2);
 });
+
+import {tutPick,type TutSlot} from '../src/core/tutscene';
+import {LINK_THREAD} from '../src/core/fixed4';
+import {openWeekReport} from '../src/core/opening';
+for(const link of ['time','front','none'])it('첫 주 대본과 미리 정한 일정 · '+link,()=>{
+ let s=newStoryGame(13);
+ act.tut.gender(s,'f');act.tut.choose(s,'d1.pro-b','nerve');act.tut.finishPrologue(s);
+ act.t4.next(s);act.tut.nameManager(s,'한결');act.tut.choose(s,'d1.greet','B');act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.t4.done(s,false);
+ const seen:string[]=[];
+ function drain(slot:Exclude<TutSlot,'intro'|'prologue'>){
+  for(let i=0;i<25;i++){
+   const v=tutPick(s,R,slot);if(!v)return;
+   if(v.choice&&!v.choice.picked)act.tut.choose(s,v.id,v.choice.options[0]!.id);
+   expect(act.tut.done(s,v.id)).toBe(true);seen.push(v.id);
+  }
+  throw Error('장면이 끝나지 않음');
+ }
+ for(let d=0;d<7;d++){
+  ensureHand(s,R);drain('morning');
+  expect(available(s,R),'DAY '+(d+1)).toBe(true);
+  const w=draft(s,R);
+  if(!d)w.calendar={2:{...solo,members:['T20']},3:practice,4:{task:'rest_dorm',approach:'dorm',members:[]},5:practice,6:practice};
+  if(d<2)w.jobs=[firstJoint(s,R)!.job];else expect(w.jobs[0]).toEqual(w.calendar[d]);
+  play(s,w);
+  if(d===6){expect(openWeekReport(s)).toBeTruthy();drain('report')}
+  drain('night');
+  if(d===1&&link!=='none'){expect(act.t4.openLink(s)).toBe('T20');expect(act.chat.reply(s,LINK_THREAD,link)).toBe(true)}
+  if(d<6){for(const i of s.incidents)i.status='done';if(s.chat)s.chat.call=null;act.endDay(s);s=deserialize(serialize(s))}
+ }
+ expect(seen).toEqual(expect.arrayContaining(['d3.files','d4.morning','d5.office','d6.pick']));
+ expect(s.studio!.receipts).toHaveLength(7);
+});
+
+import {pendingCheckIn,answerCheckIn} from '../src/core/studio';
+for(const goal of [0,1,2,3])for(const accept of [true,false])it('주간 목표 '+goal+' 중간 연락 저장과 답변 '+accept,()=>{
+ let s=setup(),w=draft(s,R,goal);w.jobs=[practice];
+ expect(launch(s,w,R,true)).toBe(true);act.start(s);act.finishAll(s);
+ expect(pendingCheckIn(s)).toBeTruthy();
+ const at=s.minute;
+ s=deserialize(serialize(s));act.tick(s,1440);expect(s.minute).toBe(at);
+ expect(answerCheckIn(s,R,accept)).toBe(true);expect(answerCheckIn(s,R,accept)).toBe(false);
+ expect(s.queue.length).toBe(accept?1:0);
+ for(let i=0;i<10&&s.phase==='running';i++){for(const x of s.incidents)x.status='done';if(s.chat)s.chat.call=null;act.finishAll(s)}
+ expect(s.phase).toBe('night');
+ expect(s.studio!.receipts.length).toBe(accept?2:1);
+ expect(!!s.studio!.checkIn?.done).toBe(accept);
+ expect(s.studio!.baseline?.T01).toBeDefined();
+});
+it('시간이 없으면 연락이 일정을 덮지 않는다',()=>{
+ const s=setup(),w=draft(s,R);w.jobs=[practice,practice];expect(launch(s,w,R,true)).toBe(true);expect(s.studio!.checkIn).toBeUndefined();
+});
+it('같은 시간에 보컬을 맞춘 두 사람의 기록은 한 번만 남는다',()=>{
+ const s=setup(),w=draft(s,R);w.jobs=[solo,solo];w.duties={T01:'vocal',T03:'vocal'};play(s,w);
+ expect(s.studio!.moments).toEqual([{day:7,index:0}]);
+});

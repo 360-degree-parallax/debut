@@ -31,3 +31,15 @@
 .st-scene button[data-action=phone] i{animation-duration:2.4s}
 .st-scene button[data-action=vocal] i{animation-duration:2s}
 .st-scene button[data-action=vocal]:nth-child(even) i{animation-delay:-.5s}
+.st-days{align-items:stretch}
+.st-book{font-weight:bold;border-top:1px solid currentColor;margin:4px 3px 0;padding-top:2px}
+.studio .st-days button:disabled:has(.st-book){opacity:.85}
+.st-call.studio{padding:16px;margin:12px 0}
+.st-call button small{margin-top:5px;font-weight:bold}
+.st-growth{padding:12px;background:var(--t-surface);border-radius:10px}
+.st-growth div{display:flex;gap:10px;justify-content:space-between;padding-top:7px;font-size:12px}
+.st-growth div b{flex:none}
+.st-growth span{text-align:right}
+@media(prefers-reduced-motion:no-preference){.st-growth div{animation:weekly-rise .35s ease-out both}.st-growth div:nth-of-type(2){animation-delay:.08s}.st-growth div:nth-of-type(3){animation-delay:.16s}.st-growth div:nth-of-type(4){animation-delay:.24s}}
+@keyframes weekly-rise{from{opacity:0;transform:translateY(5px)}}
+.st-moment{font-size:14px;line-height:1.6;word-break:keep-all}
