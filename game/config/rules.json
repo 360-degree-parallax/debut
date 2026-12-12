@@ -595,6 +595,18 @@
       "status": "가안",
       "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
     },
+    "drill": {
+      "value": {
+        "days": 7,
+        "slot": "am",
+        "task": "train_team4",
+        "approach": "order",
+        "time": "10:00",
+        "closeMargin": 2
+      },
+      "status": "가안",
+      "source": "DEC-119 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. 첫째 · 둘째 달 월말 평가(데뷔 평가 아님)가 미달이면 평가 날부터 days일 동안 slot 칸이 보충 연습(task = 네 명 합동 연습, 대상 = 담당 네 명 · 기본 방식 approach)으로 잠겨 바뀌지 않음(오후는 그대로). 대표 신임은 안 바뀜 · 연장은 데뷔 평가만. time = 칸에 보이는 시각. closeMargin = 평가 대표 한마디 「아슬아슬」 폭(통과 · 미달 모두 기준과 평균 차이가 이 값 이하, 점)"
+    },
     "routeShares": {
       "value": {
         "street": 6,

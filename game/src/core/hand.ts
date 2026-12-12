@@ -5,6 +5,7 @@
 // 카드 종류 6(트레이닝 · 프로듀싱 · 스케줄 · 케어 · 교류 · 매니지먼트)은 분류 라벨일 뿐 — 업무 id로 찾음(catOf), 저장하지 않음.
 // 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
 import handJson from '../../data/hand.json';
+import morningJson from '../../data/morning.json';
 import tutorialJson from '../../data/tutorial.json';
 import type { ProgramDef, ProgramPeriod, Rules } from './config';
 import { activityMorning, isLocked, slotStageChance } from './activity';
@@ -18,7 +19,7 @@ import {
   SKILLS, type CardCat, type CardKind, type GameState, type HandCard, type HandState, type Member, type ResultCard,
   type SkillId, type SlotId, type SlotPick,
 } from './model';
-import { featureOpen } from './opening';
+import { drillOn, featureOpen } from './opening';
 import { Rng } from './rng';
 import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
@@ -310,7 +311,23 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   const guarded = st.opening?.flow === 'fixed4' && R.opening.fixed4.cardDays.includes(st.day);
   drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R, guarded ? { noTask: JOINT_TASK } : {});
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
+  drillMorning(st, R); // 월말 미달 특별 훈련 주간: 오전 칸 잠금(DEC-119)
   return note;
+}
+
+/**
+ * 특별 훈련 주간(DEC-119, 새 저장만): 주간 안의 아침마다 rules opening.drill.slot 칸을 보충 연습(고정 일정 모양)으로 잠금.
+ * 잠긴 칸은 고르기 · 비우기 · 대체가 안 됨(placeCard · placeProgram · placeFixed · clearSlot이 isLocked를 봄). 이미 다른 고정 일정이 있으면 그대로 둠.
+ * 대상 = 담당 네 명(모자라면 잠그지 않음). 기본 방식은 rules, 방식 바꾸기만 가능(고정 일정 공통).
+ */
+export function drillMorning(st: GameState, R: Rules): void {
+  const h = st.hand;
+  const D = R.opening.drill;
+  const t = taskDef(D.task);
+  if (!h || !t || !drillOn(st) || isLocked(st, D.slot) || st.members.length < t.arity) return;
+  const members = st.members.slice(0, t.arity).map((m) => m.id);
+  const label = morningJson.drill.label;
+  h.slots[D.slot] = { type: 'fixed', task: D.task, approach: defaultApproach(st, D.task, D.approach, R) ?? t.approaches[0]!.id, members, time: D.time, label, drill: true };
 }
 
 /**

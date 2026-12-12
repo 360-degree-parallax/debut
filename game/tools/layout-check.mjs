@@ -187,6 +187,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
   if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
   await adv();
+  await page.locator('.t4-intro .choices .choice').first().click(); // → 그룹 이름 짓기(DEC-117)
+  await page.waitForTimeout(80);
+  await adv();
+  await rec(await page.locator('.t4-intro[data-step="name"]').count() ? '그룹 이름 짓기' : '그룹 이름 짓기(안 열림)');
+  await inView('그룹 이름 짓기', '.t4-name button.primary');
+  if (await page.locator('.t4-name input').count()) {
+    await page.locator('.t4-name input').fill('시험팀');
+    await page.locator('.t4-name button.primary').click();
+    await page.waitForTimeout(80);
+    await rec(await page.locator('.t4-name-card').count() ? '그룹 이름 결과' : '그룹 이름 결과(안 보임)');
+  }
   await page.locator('.t4-intro .choices .choice').first().click(); // 오늘 일정 열기
   await page.waitForTimeout(100);
   await closeUrgent0();
