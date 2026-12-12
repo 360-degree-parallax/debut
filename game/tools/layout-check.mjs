@@ -33,7 +33,11 @@ async function measure(page) {
     const inner = [...document.querySelectorAll('main, .pane-today, .faces, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log, .nb-body')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
-    return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
+    // 눌림 칸(선택지 · 카드 버튼) 안 글이 칸 밖으로 넘치면(자식 아래쪽이 칸 아래보다 2px 넘게 처짐) 겹침으로 본다
+    const clip = [...document.querySelectorAll('.chat-opt, .choice, .ti-member, .nb-mcard, .sel-open')]
+      .filter((b) => b.offsetParent !== null && b.scrollHeight > b.clientHeight + 1)
+      .map((b) => b.className.split(' ')[0]);
+    return { clip, w: d.scrollWidth <= d.clientWidth && !clip.length, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
   });
 }
 
@@ -155,7 +159,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec(await page.locator('.team-intro .ti-member').count() === 5 ? '첫날 팀 소개 카드' : '첫날(팀 카드 안 보임)');
   await page.locator('.ti-member.nudge').click(); // 첫 상호작용: 짚어 준 멤버 프로필
-  await page.waitForTimeout(60);
+  await page.waitForTimeout(340);
   await rec(await page.locator('.pf-card').count() ? '첫날 프로필(팀 카드에서)' : '첫날 프로필(안 열림)');
   if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
   if (await page.locator('.ti-member.nudge').count()) errs.push('프로필을 열어도 유도가 안 끝남');
@@ -456,6 +460,47 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('채팅 방(보낸 뒤)');
   }
   await page.locator('.chat-back').click();
+  // 채팅 여러 번(3일 × 방 3 × 먼저 보내기 3): 말풍선 · 선택지 겹침, 버튼 밖 글 넘침(measure의 clip), 같은 글 연속, 방 목록 복귀
+  {
+    const lastTxt = { dup: [] };
+    for (let day = 0; day < 3; day++) {
+      for (let r = 0; r < 3; r++) {
+        await closeUrgent(); await closeLife();
+        await page.locator('.mtabs button', { hasText: '채팅' }).click();
+        const room = page.locator('.chat-room').nth(r);
+        if (!(await room.count())) break;
+        await room.click();
+        await page.waitForTimeout(100);
+        for (let k = 0; k < 3; k++) {
+          const o = page.locator('.chat-first .chat-opt:not([disabled]), .chat-opts:not(.chat-first) .chat-opt:not([disabled])').first();
+          if (!(await o.count())) break;
+          await closeUrgent(); await closeLife();
+          await o.click({ timeout: 5000 }).catch(() => {});
+          await page.waitForTimeout(1500);
+        }
+        await rec(`채팅 여러 번(${day + 1}일째 · 방 ${r + 1})`);
+        // 같은 사람이 같은 글을 바로 이어 보냈나(말풍선 글 연속 비교)
+        const txts = await page.locator('.brow .txt').allInnerTexts();
+        for (let i = 1; i < txts.length; i++) if (txts[i] === txts[i - 1] && txts[i].length > 4) lastTxt.dup.push(txts[i]);
+        // 말풍선끼리 · 선택지와 겹침(세로 범위가 서로 파고듦)
+        const hit = await page.evaluate(() => {
+          const bs = [...document.querySelectorAll('.chat-log .brow')].map((e) => e.getBoundingClientRect());
+          for (let i = 1; i < bs.length; i++) if (bs[i].top < bs[i - 1].bottom - 1) return 'bubble';
+          const log = document.querySelector('.chat-log'), opts = document.querySelector('.chat-opts');
+          if (log && opts && log.getBoundingClientRect().bottom > opts.getBoundingClientRect().top + 1) return 'opts';
+          return '';
+        });
+        if (hit) errs.push(`채팅 여러 번: ${hit === 'bubble' ? '말풍선끼리' : '말풍선 칸이 선택지와'} 겹침 (${day + 1}일째 · 방 ${r + 1})`);
+        await closeUrgent(); await closeLife();
+        await page.locator('.chat-back').click();
+        if (!(await page.locator('.chat-room').first().isVisible())) errs.push(`채팅 여러 번: 방에서 뒤로 가도 방 목록이 안 보임 (${day + 1}일째 · 방 ${r + 1})`);
+      }
+      await page.locator('.mtabs button', { hasText: '오늘' }).click();
+      await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
+    }
+    if (lastTxt.dup.length) errs.push(`채팅 여러 번: 같은 글이 연달아 나옴 「${lastTxt.dup[0]}」 외 ${lastTxt.dup.length - 1}건`);
+    await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  }
   if (!(await page.locator('.chat-left').count())) errs.push('방 목록 위 「먼저 보내기 · 오늘 남은」 줄이 없음');
   await dev(page, '전화 걸려 오게(채팅 시험)');
   await page.waitForTimeout(350);
@@ -564,7 +609,7 @@ await browser.close();
 const bad = rows.filter((r) => !r.w || !r.h);
 console.log('| 테마 | 크기 | 화면 | 가로 | 세로 | 안에서 스크롤 |');
 console.log('|---|---|---|---|---|---|');
-for (const r of rows) console.log(`| ${r.theme} | ${r.size} | ${r.name} | ${r.w ? 'OK' : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
+for (const r of rows) console.log(`| ${r.theme} | ${r.size} | ${r.name} | ${r.w ? 'OK' : r.clip?.length ? `글 넘침 ${r.clip.join(',')}` : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
 for (const t of THEMES) {
   const n = rows.filter((r) => r.theme === t).length, b = bad.filter((r) => r.theme === t).length;
   console.log(`${t}: 화면 ${n}개 중 ${b ? `안 맞는 곳 ${b}` : '모두 통과'}`);

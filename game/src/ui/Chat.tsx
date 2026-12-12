@@ -181,8 +181,8 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
       <div class="chat-log" ref={logRef}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
-        {out.map((b) => <BubbleView key={b.key} s={s} b={b} />)}
-        {typing && <div class="bub them typing" aria-live="polite"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div>}
+        {out.map((b, i) => <BubbleView key={b.key} s={s} b={b} prev={out[i - 1]} next={out[i + 1]} />)}
+        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
       {(opts.length > 0 || incs.length > 0) && (
@@ -218,17 +218,27 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
   );
 }
 
-function BubbleView({ s, b }: { s: GameState; b: Bubble }) {
-  if (b.kind === 'note' || b.from === 'system' && !b.msg) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span></p>;
+const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
+
+/** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
+function BubbleView({ s, b, prev, next }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble }) {
+  if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span></p>;
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
+  const head = !prev || isNote(prev) || prev.from !== b.from;
+  const tail = !next || isNote(next) || next.from !== b.from;
+  const time = tail ? <span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span> : null;
   return (
-    <div class={`bub ${mine ? 'me' : 'them'} ${b.folded ? 'folded' : ''}`}>
-      {!mine && <span class="chat-who">{who}</span>}
-      {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
-      {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-      <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>
-      <span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span>
+    <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
+      {mine && time}
+      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <MemberFace id={b.from} size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      <div class={`bub ${mine ? 'me' : 'them'}`}>
+        {!mine && head && <span class="chat-who">{who}</span>}
+        {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
+        <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>
+      </div>
+      {!mine && time}
     </div>
   );
 }

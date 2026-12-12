@@ -31,12 +31,11 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .kind { letter-spacing: .1em; }
 
 /* 오늘: 멤버 얼굴 카드 줄 */
-.faces { gap: 6px; }
-.faces { justify-content: center; }
-.faces li { flex: 0 1 auto; min-width: 0; }
-.face { width: auto; }
+.faces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 160px); gap: 5px; justify-content: center; overflow: visible; }
+.faces li { min-width: 0; }
+.face { width: 100%; }
 .face { padding: 0; border-radius: 9px; gap: 0; overflow: hidden; align-items: stretch; text-align: left; }
-.face .dotface { width: 64px; height: 64px; display: block; background: var(--t-surface-2); border-radius: 0; object-fit: cover; }
+.face .dotface { width: 100%; height: auto; aspect-ratio: 1; display: block; background: var(--t-surface-2); border-radius: 0; object-fit: cover; }
 .face-name { font-size: 12px; font-weight: 700; padding: 3px 5px 0; }
 .face-bands { padding: 3px 5px 5px; }
 .face:hover { background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
@@ -93,10 +92,11 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 
 /* 수첩: 멤버 카드(포일) · 상세 얼굴(포일) */
 .nb-tabs button.on, .nb-seg button.on, .theme-seg button.on { background: transparent; color: var(--t-text); box-shadow: inset 0 -2px 0 var(--t-text); border-radius: 0; }
-.nb-mcard { border-radius: 12px; padding: 10px; gap: 12px; align-items: center; min-height: 64px; }
+.nb-mcard { border-radius: 12px; padding: 0; gap: 12px; align-items: stretch; min-height: 96px; overflow: clip; }
+.nb-mcard .nb-mtext { padding: 8px 12px 8px 0; justify-content: center; }
 .nb-dname { flex-wrap: wrap; }
 .nb-mcard .dotface, .nb-dname .dotface { border-radius: 7px; background: var(--t-surface-2); }
-.nb-mcard .dotface { width: 96px; height: 96px; }
+.nb-mcard .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
 .nb-dname .dotface { width: 192px; height: 192px; max-width: 100%; border: var(--foil-w) solid transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mname b, .pf-name { font-weight: 900; }
@@ -116,9 +116,8 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
  * 얼굴 원본 96px → 96 · 48(1/2) · 64 · 192(2배) / 전신 원본 64px → 64 · 128(2배) · 좁으면 32 */
 .dotface, .dotface.portrait, .roster-pixel { image-rendering: pixelated; }
 .roster-pixel-frame .dotface { width: 100%; height: 100%; }
-/* 오늘 얼굴 줄: 64 (좁으면 56 → 48) */
-@media (max-width: 379px) { .face .dotface { width: 56px; height: 56px; } .faces { gap: 4px; } }
-@media (max-width: 339px) { .face .dotface { width: 48px; height: 48px; } .faces { gap: 2px; } }
+/* 오늘 얼굴 줄: 줄 폭을 같은 폭 열로 꽉 채움(한 장 최대 160) */
+@media (max-width: 339px) { .faces { gap: 3px; } }
 /* 일정 칸 · 오늘 멤버: 전신 64, 폰에서는 한 줄에 칸 하나(칸이 커져도 됨) */
 .roster-pixel-body { --roster-pixel-size: 64px; }
 @media (max-width: 360px) { .roster-pixel-body { --roster-pixel-size: 64px; } }
@@ -130,8 +129,14 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .run-faces:has(li:nth-child(3)) .run-sprite { --roster-pixel-size: 64px; }
 .run-faces li { column-gap: 10px; }
 /* 선발: 목록 64 · 고른 칸 48 · 상세/면접 192(키 큰 폰) 아니면 96 */
-.roster-pixel-list { --roster-pixel-size: 64px; }
-.sel-open .dotface { width: 64px; height: 64px; }
+.sel-open { padding: 0 8px 0 0; gap: 10px; align-items: stretch; overflow: clip; border-radius: 8px 0 0 8px; }
+.sel-row { overflow: clip; }
+.sel-open .sel-body { padding: clamp(4px, .9vh, 8px) 0; justify-content: center; }
+.sel-open .dotface { width: 64px; height: auto; min-height: 64px; align-self: stretch; border-radius: 0; object-fit: cover; }
+.roster-pixel-list { position: relative; width: 64px; height: auto; min-height: 64px; align-self: stretch; border-radius: 0; }
+.roster-pixel-list > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.roster-pixel { object-fit: cover; object-position: 50% 20%; }
+.roster-pixel-detail { border-radius: 0; }
 .sel-slot .dotface, .sel-slot.empty i { width: 48px; height: 48px; }
 .roster-pixel-detail { --roster-pixel-size: 96px; }
 .cand-who .dotface, .sel-who .dotface { width: 96px; height: 96px; }
@@ -143,11 +148,17 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .roster-pixel-list, .roster-pixel-detail { background: var(--t-surface-2); }
 @media (max-height: 700px) { .sel-slot .dotface, .sel-slot.empty i { width: 32px; height: 32px; } }
 /* 첫날 팀 소개 카드 96 */
-.ti-member .dotface { width: 96px; height: 96px; }
-.ti-member { min-height: 108px; }
+.ti-member { min-height: 96px; padding: 0 8px 0 0; align-items: stretch; overflow: clip; }
+.ti-member .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
+.ti-member .ti-body { padding: 6px 0; justify-content: center; }
+/* 프로필 카드(첫날 팀 소개에서 열 때도): 누르는 칸 44 */
+.pf-x, .pf-acts button, .pf-gift button { min-height: 44px; }
 /* 채팅: 방 목록 48 · 전화 192(키 큰 폰) 아니면 96 */
-.chat-ava { width: 48px; height: 48px; }
-.chat-ava .dotface { width: 48px; height: 48px; }
+.chat-room { padding: 0 8px 0 0; align-items: stretch; min-height: 64px; }
+.chat-ava { width: 64px; height: auto; align-self: stretch; border-radius: 0; }
+.chat-ava .dotface { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.chat-meta { justify-content: center; padding: 6px 0; }
+.chat-dot { z-index: 1; top: 3px; right: 3px; }
 .call-face .dotface { width: 96px; height: 96px; }
 @media (min-height: 760px) and (min-width: 360px) { .call-face .dotface { width: 192px; height: 192px; } }
 /* 결과 변화 줄 얼굴: 주간 · 월간 보고 48, 오늘 장면 안은 32 */
@@ -178,3 +189,49 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .mtabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .mtabs i.pxi { position: static; background: currentColor; color: inherit; border-radius: 0; padding: 0; min-width: 0; line-height: 0; font-size: 0; }
 .seg .pxi { width: 16px; height: 16px; margin-right: 4px; }
+
+/* 초상 확대(얼굴 쪽): 96px 원본은 둘레가 비어(그림은 x 17~78 · y 2~94) 칸에 넣으면 여백이 남음 →
+ * object-view-box로 그림 안쪽 창만 보여 칸을 채움(점 얼굴 DotFace는 확대 안 함). 값은 칸 크기별 변수 하나:
+ * --face-zoom 배율 · --face-y 위에서 얼마나 붙일지(0=맨 위 · 1=맨 아래) */
+:root { --face-zoom: 1.35; --face-y: .1; }
+.dotface.portrait, .roster-pixel {
+  --face-k: calc(1 - 1 / var(--face-zoom));
+  object-view-box: inset(calc(var(--face-k) * 100% * var(--face-y)) calc(var(--face-k) * 50%) calc(var(--face-k) * 100% * (1 - var(--face-y))) calc(var(--face-k) * 50%));
+}
+/* 작은 칸(48 이하 · 얼굴 줄 좁은 폭)은 얼굴만 더 크게, 큰 상세(192)는 어깨까지 */
+.chat-ava, .bav, .sel-slot, .chwho, .peek-head, .roster-pixel-list { --face-zoom: 1.5; --face-y: .08; }
+.nb-dname, .roster-pixel-detail, .cand-who, .sel-who, .call-face { --face-zoom: 1.2; --face-y: .1; }
+/* 전신(일정 칸 · 진행 중): 상반신 쪽으로(발은 잘려도 됨) */
+.roster-pixel-body, .run-sprite { --face-zoom: 1.5; --face-y: .1; }
+
+/* 상태 줄: 폰 폭에서도 한 줄(360까지). 안 들어가면 글자 · 간격만 줄임 */
+@media (max-width: 480px) {
+  header.sbar { flex-wrap: nowrap; gap: 0; padding: 6px 6px; }
+  .sbar .sb-cell { padding: 2px 4px; gap: 3px; font-size: clamp(10px, 3vw, 12px); flex: 0 1 auto; min-width: 0; }
+  .sbar .sb-dday { padding: 2px 5px; margin-right: 3px; }
+  .sbar .pxi { margin-right: 2px; }
+  .sb-energy { gap: 1px; }
+  .sb-energy i { width: 4px; }
+}
+@media (max-width: 359px) { .sbar .sb-cell .pxi { display: none; } }
+
+/* 채팅: 선택지 버튼이 눌려 글이 넘치지 않게(높이는 글만큼, 목록이 스크롤) · 이름표 · 위 여백 */
+.chat-opts > *, .chat-opt, .chat-inc > * { flex: none; }
+.chat-opt { height: auto; min-height: 56px; line-height: 1.35; padding: 8px 12px; }
+.chat-opt .fx { margin-top: 3px; line-height: 1.4; }
+.chat-opts { max-height: 46%; }
+.chat-inc { display: flex; flex-direction: column; gap: 6px; }
+.chat-log { padding-top: 12px; }
+.chat-log > * { flex: none; }
+.chat-fold { min-height: 32px; margin-top: 2px; }
+.chat-junk button > span:first-child { flex: none; white-space: nowrap; min-width: 3.6em; }
+.chat-room .chat-badge { align-self: center; }
+
+/* 채팅방: 내(매니저) 말풍선은 강조색 면 + 강조 위 글자(다크 9.5:1 · 라이트 6.5:1) */
+.bub.me .txt { background: var(--t-accent); color: var(--t-accent-ink); border: 0; }
+
+/* 아래 탭 바: 여유 있게(전체 높이 약 70) · 아이폰 홈 막대 · 본문은 flex라 탭 바 위에서 끝남 */
+.wrap.app .mtabs { padding: 8px 6px calc(12px + env(safe-area-inset-bottom)); }
+.mtabs button { min-height: 52px; padding: 4px 2px 2px; }
+.devdock { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.devdock[open] > .dev { bottom: calc(120px + env(safe-area-inset-bottom)); }
