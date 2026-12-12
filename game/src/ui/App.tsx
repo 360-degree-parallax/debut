@@ -50,6 +50,8 @@ import { groupVoteOpen } from '../core/naming';
 import { LifeOverlay, PressNote } from './Life';
 import { pendingLife } from '../core/life-night';
 import { ConceptMeeting, RoleMeeting } from './Team';
+import { SongWork } from './SongWork';
+import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
 import { Clock, Dur, Num, Pct } from './num';
@@ -220,7 +222,7 @@ export function App() {
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
-    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
+    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     : lifeAct;
   return (
     <div class={`wrap app tab-${tab}`}>
@@ -256,6 +258,8 @@ export function App() {
         ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
         : roleMeetingOpen(s)
         ? <RoleMeeting s={s} run={run} />
+        : songMeetingOpen(s)
+        ? <SongWork s={s} run={run} />
         : groupVoteOpen(s)
         ? <GroupVoteScene s={s} run={run} />
         : conceptMeetingOpen(s)

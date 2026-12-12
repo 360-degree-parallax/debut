@@ -2,7 +2,7 @@
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
@@ -484,6 +484,48 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
   if (await page.locator('.nm-cand').count()) await page.locator('.nm-cand').first().click();
   await page.waitForTimeout(60);
+  // 데뷔곡 제작(song.ts): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 정리 → 첫 결산(관찰 · 가져갈 것 하나)
+  await dev(page, '데뷔곡 제작 시험');
+  await rec(await page.locator('[data-step="demo"]').count() ? '데뷔곡 데모 회의(대화)' : '데뷔곡 데모(안 열림)');
+  if (await page.locator('.song-opt').count()) {
+    await rec('데뷔곡 데모 회의(후보)');
+    await page.locator('.song-opt', { hasText: '유리 바닥' }).click();
+    await rec('데뷔곡 데모 회의(고름)');
+    await page.locator('.song-ok').click();
+    await page.waitForTimeout(80);
+    await rec(await page.locator('[data-step="arrange"]').count() ? '데뷔곡 편곡 확인(대화)' : '데뷔곡 편곡(안 열림)');
+    await rec('데뷔곡 편곡 확인(원안 · 수정)');
+    await page.locator('.song-opt').nth(1).click();
+    await rec('데뷔곡 편곡 확인(수정 고름)');
+    await page.locator('.song-ok').click();
+    await page.waitForTimeout(80);
+    if (await page.locator('.modal .tm-roles').count()) { // 이어서 기존 역할 회의
+      await rec('데뷔곡 → 역할 회의');
+      const rowsS = page.locator('.tm-roles .tm-row');
+      await rowsS.nth(0).locator('.tm-chip').first().click();
+      await rowsS.nth(1).locator('.tm-chip').nth(1).click();
+      for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsS.nth(i).locator('.tm-chip').nth(i - 2).click();
+      await page.locator('.tm-roles .tm-ok').click();
+      await page.waitForTimeout(80);
+    } else errs.push('편곡 뒤 역할 회의가 안 열림');
+    await rec(await page.locator('.song-card[data-step="parts"]').count() ? '데뷔곡 곡 파트' : '데뷔곡 곡 파트(안 열림)');
+    if (await page.locator('.song-card[data-step="parts"]').count()) {
+      if (!(await page.locator('.song-card .tm-row').count() === 3)) errs.push('수정안(화음)인데 함께 부르는 사람 줄이 없음');
+      await page.locator('.song-card .tm-ok').click();
+      await page.waitForTimeout(80);
+      await rec(await page.locator('.song-card[data-step="summary"]').count() ? '데뷔곡 제작 정리' : '데뷔곡 정리(안 열림)');
+      await page.locator('.song-card .tm-ok').click();
+      await page.waitForTimeout(80);
+    }
+    await dev(page, '데뷔곡 첫 결산 시험');
+    await rec(await page.locator('.song-card[data-step="review"]').count() ? '데뷔곡 첫 결산' : '데뷔곡 첫 결산(안 열림)');
+    if (await page.locator('.song-card[data-step="review"]').count()) {
+      await page.locator('.song-card .song-opt').first().click();
+      await rec('데뷔곡 첫 결산(고름)');
+      await page.locator('.song-card .tm-ok').click();
+      await page.waitForTimeout(80);
+    }
+  }
   // 데뷔 역할 회의 · 콘셉트 회의(DEC-095): 리더 · 센터 · 파트 → 이번 곡 센터(파트 다시 나누기) → 단톡 · 카드 → 타이틀곡 → 결과
   await dev(page, '역할 회의 시험');
   await rec(await page.locator('.modal .tm-roles').count() ? '역할 회의' : '역할 회의(안 열림)');

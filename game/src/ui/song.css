@@ -1,0 +1,21 @@
+/* 데뷔곡 제작 화면(song.ts). 토큰만 씀(tokens.css). VnStage 안 선택지 칸 · 역할 회의와 같은 카드. */
+.song-pick { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); }
+.song-pick h2, .song-card h2 { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-tight); }
+.song-opts { display: grid; gap: 6px; }
+.song-opt { display: grid; gap: 3px; width: 100%; min-height: 48px; padding: 8px 10px; text-align: left; border: 1px solid var(--t-line); border-radius: 12px; background: var(--t-surface-2); color: var(--t-text); font-size: var(--fs-xs); line-height: 1.35; }
+.song-opt b { font-size: var(--fs-sm); }
+.song-opt.on { border-color: var(--t-accent); background: var(--t-accent-soft); }
+.song-opt:disabled { opacity: .55; }
+.song-row { display: block; }
+.song-row i { font-style: normal; color: var(--t-muted); margin-right: 6px; font-size: var(--fs-xs); }
+.song-ok { min-height: 48px; }
+.song-dl { display: grid; gap: 6px; margin: 0; }
+.song-dl > div { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--p-line); }
+.song-dl dt { color: var(--p-muted); font-size: var(--fs-sm); }
+.song-dl dd { margin: 0; font-size: var(--fs-md); text-align: right; }
+.song-obs { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--p-surface-2); }
+.song-obs p { margin: 0; font-size: var(--fs-md); line-height: 1.5; }
+.song-fan i { display: block; font-style: normal; }
+.song-keep-head { margin: 4px 0 0; }
+.song-card .song-opt { background: var(--p-surface); border-color: var(--p-line); color: var(--p-text); }
+.song-card .song-opt.on { border-color: var(--p-accent); background: var(--p-accent-soft); }

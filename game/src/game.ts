@@ -45,10 +45,12 @@ import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles,
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
+import { chooseArrange, closeSummary, devOpenReview, devOpenSong, keepOne, pickDemo, setParts, songHoldsRoles, songMorning, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
-  if (roleMeetingDue(st)) openRoleMeeting(st);
+  songMorning(st, R); // 데뷔곡 제작: 데모 · 편곡이 먼저, 그 뒤 역할 회의(새 저장만 — 곡 상태가 없으면 현행 그대로)
+  if (roleMeetingDue(st) && !songHoldsRoles(st)) openRoleMeeting(st);
   if (conceptDue(st, R)) openConceptMeeting(st, R);
 }
 
@@ -323,13 +325,27 @@ export const act = logged({
   openGroupVote: (st: GameState) => openGroupVote(st, R),
   // ── 팀 역할 · 콘셉트 회의(DEC-095, core/team.ts · core/concept.ts) ──
   team: {
-    roles: (st: GameState, d: RoleDraft) => setRoles(st, d, R),
+    roles: (st: GameState, d: RoleDraft) => { const e = setRoles(st, d, R); if (!e) syncSong(st); return e; },
     center: (st: GameState, center: string, parts: Record<PartAxis, Record<string, PartRank>> | null) => pickCenter(st, center, parts, R),
     concept: (st: GameState, how: 'push' | 'members' | 'ceo', card: string | null) => decideConcept(st, how, card, R),
     title: (st: GameState, id: TitleId) => pickTitle(st, id, R),
     close: (st: GameState) => closeMeeting(st),
     devRoles: (st: GameState) => { const t = ensureTeam(st); t.set = false; openRoleMeeting(st); },
     devConcept: (st: GameState) => devConceptMeeting(st, R),
+  },
+  // ── 데뷔곡 제작(core/song.ts) ──
+  song: {
+    demo: (st: GameState, id: string) => pickDemo(st, id, R),
+    arrange: (st: GameState, how: Arrange) => {
+      const e = chooseArrange(st, how, R);
+      if (!e && songWaitsRoles(st)) openRoleMeeting(st); // 이어서 기존 역할 회의(리더 · 센터 · 파트)
+      return e;
+    },
+    parts: (st: GameState, d: PartDraft) => setParts(st, d, R),
+    summary: (st: GameState) => closeSummary(st),
+    keep: (st: GameState, id: string) => keepOne(st, id, R),
+    devOpen: (st: GameState) => devOpenSong(st, R),
+    devReview: (st: GameState) => devOpenReview(st, R),
   },
   // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
   chat: {
