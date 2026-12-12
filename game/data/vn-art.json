@@ -12,21 +12,21 @@
   },
   "scenes": {
     "scene/day1-intake": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "scene/day2-schedule": {
-      "bg": "practice-room"
+      "bg": "practice-small"
     },
     "scene/day3-approach": {
-      "bg": "practice-room"
+      "bg": "practice-small"
     },
     "scene/day4-link": {},
     "scene/day5-social": {},
     "scene/day6-casting": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "scene/day7-report": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "tut/office": {
       "bg": "ilshin-office"
@@ -35,31 +35,31 @@
       "bg": "practice-small"
     },
     "prologue/office": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "prologue/company": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "prologue/question": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "intro/door": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "intro/greet": {
-      "bg": "practice-room"
+      "bg": "practice-small"
     },
     "intro/name": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "intro/named": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "eval/pass": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "eval/fail": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "exit/talk": {
       "bg": "dorm-rooftop"
@@ -86,7 +86,7 @@
       "bg": "recording-booth"
     },
     "song/arrange": {
-      "bg": "practice-room"
+      "bg": "practice-small"
     },
     "song/take": {
       "bg": "recording-booth"
