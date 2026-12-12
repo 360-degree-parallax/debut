@@ -6,7 +6,6 @@
 .newspane .seg { flex: none; display: flex; gap: 2px; padding: 2px; background: var(--p-bg); border-radius: 8px; margin-bottom: 8px; }
 .newspane .seg button { flex: 1; min-height: var(--tap); border: 0; background: transparent; border-radius: 6px; font-weight: var(--fw-medium); color: var(--p-muted); position: relative; padding: 4px 2px; }
 .newspane .seg button.on { background: var(--p-btn); color: var(--p-accent); box-shadow: inset 0 0 0 1px var(--p-line-strong); }
-.newspane .seg i, .feed-head i { font-style: normal; font-family: var(--font-num); font-size: var(--fs-2xs); background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 8px; padding: 0 5px; margin-left: 4px; }
 .seg-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 /* 메일 · 기사: 업무폰 목록을 그대로 넣되 겉 칸은 지움 */
 .seg-body > .phone { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; border: 0; padding: 0; margin: 0 !important; background: transparent; }

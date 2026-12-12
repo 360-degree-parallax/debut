@@ -63,7 +63,6 @@
 .wrap.app .contact { width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 12px; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: var(--fs-md); color: var(--t-text); background: var(--t-surface); cursor: pointer; }
 .contact-text { flex: 1; min-width: 0; }
 .wrap.app .contact .pxi { width: 24px; height: 24px; margin: 6px; color: var(--t-text-2); }
-.badge-n { font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 1px 7px; border-radius: 999px; background: var(--t-accent); color: var(--t-accent-ink); }
 .wf2 .scene-links { margin: 0 0 4px; }
 .wf2 .brief { margin: 0 0 8px; }
 .wf2 .brief summary { min-height: 44px; display: flex; align-items: center; font-size: var(--fs-sm); color: var(--t-text-2); cursor: pointer; }

@@ -232,7 +232,6 @@ main.tabbed .msgs { max-height: none; }
   clip-path: polygon(30% 0, 100% 0, 100% 70%, 70% 100%, 0 100%, 0 30%); }
 .mtabs button.on { color: var(--t-accent); background: var(--t-accent-soft); }
 .mtabs button.on::before { opacity: 1; }
-.mtabs i { position: absolute; top: 4px; left: calc(50% + 8px); font-style: normal; font-family: var(--font-num); font-size: var(--fs-2xs); line-height: 16px; min-width: 16px; padding: 0 4px; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 8px; }
 @media (max-width: 720px) {
   .sbar .sb-note { display: none; }
   .sbar { gap: 2px 4px; padding: 6px 8px; }
@@ -276,3 +275,4 @@ main.tabbed .msgs { max-height: none; }
   opacity: .68;
   cursor: not-allowed;
 }
+.sfx-vol { flex: 1; max-width: 320px; min-height: 44px; margin: 0; accent-color: var(--p-accent); }

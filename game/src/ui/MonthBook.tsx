@@ -1,8 +1,11 @@
 // 월말 노트북(con-05-opening §4). 월말 밤에 열리고, 닫아야 다음 날로 간다. 수첩(멤버 수첩, App.tsx Notebook)과 다른 것.
 // 숨김 값(대표 성향 이름 · 관계 숫자 · 점수 · 신임 변화량)은 보여 주지 않는다. 엔진이 만든 글과 돈 숫자만.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { play } from './sfx';
 import { idolBadge } from '../core/idol';
 import { Money } from './num';
+import { BadgeMark } from './BadgeMark';
+import { settleBadge } from './badges';
 import { blackPair, pendingSheets } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
 import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
@@ -17,6 +20,7 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
   const pending = pendingSheets(rep);
   const [tab, setTab] = useState<Tab>(pending ? 'settle' : 'book');
+  useEffect(() => { play('page'); }, []); // 노트북이 열릴 때 한 번
   return (
     <div class="mbook">
       <div class="mb-head">
@@ -79,6 +83,8 @@ function Book({ rep }: { rep: MonthReport }) {
 }
 
 function Settle({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
+  const has = !!rep.sheets;
+  useEffect(() => { if (!has) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [has]); // 정산 숫자가 보일 때 한 번(탭을 열 때)
   if (!rep.sheets) return <p class="muted">데뷔 전이라 정산서가 없다. 연습생은 손익이 없다.</p>;
   return (
     <>

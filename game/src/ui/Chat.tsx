@@ -18,7 +18,10 @@ import { MemberFace, PreloadArt } from './Face';
 import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
+import { BadgeMark } from './BadgeMark';
+import { roomBadge, type Badge } from './badges';
 import { graphemes, perChar, typingOn } from './typing';
+import { play } from './sfx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -28,21 +31,16 @@ const dayLabel = (s: GameState, at: number) => {
   return d === s.day ? '' : d === s.day - 1 ? '어제 ' : `DAY ${d + 1} `;
 };
 const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id);
-/** 채팅 탭에 붙는 숫자: 안 읽은 톡 + 답 기다리는 사건 연락 + 울리는 전화. */
-export function chatBadge(s: GameState): number {
-  const inbox = s.inbox.filter((m) => !m.read && (m.channel === 'dm' || m.channel === 'group')).length;
-  return inbox + unreadCount(s) + (ringing(s) ? 1 : 0);
-}
 /** '오늘' 장면 링크에 쓰는 답할 연락 수(사건 + 톡). */
 export { waitingCount as chatWaiting } from '../core/chat';
 
-interface RoomItem { id: string; name: string; last: number; preview: string; unread: number; status: string | null; dot: boolean; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk' }
+interface RoomItem { id: string; name: string; last: number; preview: string; unread: number; status: string | null; dot: boolean; badge: Badge; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk' }
 
 function rooms(s: GameState): RoomItem[] {
   const threads = (s.chat?.threads ?? []).filter((t) => arrived(s, t));
   const map = new Map<string, RoomItem>();
   const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
-    const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, dot: false, closed: false, kind };
+    const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, dot: false, badge: null, closed: false, kind };
     if (at >= r.last) { r.last = at; r.preview = text; }
     if (unread) r.unread++;
     map.set(id, r);
@@ -67,6 +65,7 @@ function rooms(s: GameState): RoomItem[] {
     r.dot = !!p && !p.seen;
     r.closed = isClosed(s, r.id);
   }
+  for (const r of map.values()) r.badge = roomBadge(s, r.id, r.unread);
   const order = { member: 0, group: 1, outsider: 2, junk: 3 };
   return [...map.values()].sort((a, b) => order[a.kind] - order[b.kind] || b.last - a.last);
 }
@@ -163,6 +162,20 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     if (fresh) run((x) => { act.chat.read(x, room); for (const m of x.inbox) if (!m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)) m.read = true; });
   }, [room, fresh]);
   useEffect(() => { logRef.current?.scrollTo?.({ top: logRef.current.scrollHeight }); }, [out.length, typing?.id]);
+  // 효과음: 방을 연 시점의 말풍선은 기록만(연 기록 · 접힌 대화는 소리 없음), 그 뒤 새로 생긴 멤버 말풍선마다 한 번
+  const heard = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const seen = heard.current;
+    const keys = out.filter((b) => !isNote(b) && !b.folded).map((b) => b.key);
+    if (!seen) { heard.current = new Set(keys); return; }
+    let fresh = false;
+    for (const b of out) {
+      if (isNote(b) || b.folded || seen.has(b.key)) continue;
+      seen.add(b.key);
+      if (b.from !== 'manager' && b.from !== 'system') fresh = true;
+    }
+    if (fresh) play('receive');
+  }, [out.map((b) => b.key).join('|')]);
   useEffect(() => {
     if (!typing) return;
     const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
@@ -177,6 +190,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
   const reply = (t: ChatThread, opt: string) => {
+    play('send');
     const before = t.lines.length;
     run((x) => act.chat.reply(x, t.id, opt));
     const after = s.chat?.threads.find((x) => x.id === t.id);
@@ -188,6 +202,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
   const sendFirst = (kind: string) => {
+    play('send');
     let id: string | null = null;
     run((x) => { id = act.chat.first(x, room, kind)?.id ?? null; });
     const t = id ? s.chat?.threads.find((x) => x.id === id) : undefined;
@@ -224,7 +239,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
               {incidentDef(inc.id)!.options.map((o) => (
-                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>
+                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => { play('send'); choose(inc, o.id); }}>
                   {o.label}<Fx text={optionHint(s, o, inc.members, R)} />
                 </button>
               ))}

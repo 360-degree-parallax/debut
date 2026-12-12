@@ -6,7 +6,7 @@ import { featureOpen } from '../core/opening';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedBadge, feedOpen, feedUnread, hotView, moments, officialLeft, pulseView, tasksView, timeOpen, trendsView,
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, moments, officialLeft, pulseView, tasksView, timeOpen, trendsView,
   type DraftChoice, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState } from '../core/model';
@@ -14,6 +14,8 @@ import { act, R } from '../game';
 import './feed.css';
 import { Album } from './pulse/Album';
 import { Money, Num } from './num';
+import { BadgeMark } from './BadgeMark';
+import { fansBadge, newsSegBadges, type Badge } from './badges';
 import { store } from './pulse/store';
 import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
 

@@ -43,6 +43,7 @@ import { ConceptMeeting, RoleMeeting } from './Team';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
 import { Clock, Dur, Num, Pct } from './num';
+import { play } from './sfx';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -379,6 +380,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
   const def = incidentDef(inc.id)!;
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = inc.deadline - s.day * 1440;
+  useEffect(() => { if (modal) play('notify'); }, [modal, inc.uid]);
   return (
     <div class={`inc ${inc.blocking ? 'urgent' : ''} ${modal ? 'in-modal' : ''}`}>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}

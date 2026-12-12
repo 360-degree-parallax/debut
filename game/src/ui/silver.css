@@ -111,7 +111,6 @@ button.primary { background: var(--t-text); color: var(--t-bg); border-color: va
 button.on, .nb-seg button.on { border-color: var(--t-text); }
 
 /* 채팅: 안 읽음 · 답 필요는 따뜻한 강조 하나 */
-.mtabs i, .nb-tabs i, .tabs i { background: var(--t-accent); color: var(--t-accent-ink); }
 
 /* 도트 · 픽셀 그림: 늘 각지게. 크기는 휴대폰 게임 기준으로 크게, 원본 배율은 되도록 정수.
  * 얼굴 원본 96px → 96 · 48(1/2) · 64 · 192(2배) / 전신 원본 64px → 64 · 128(2배) · 좁으면 32 */
@@ -223,7 +222,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .chat-log > * { flex: none; }
 .chat-fold { min-height: 32px; margin-top: 2px; }
 .chat-junk button > span:first-child { flex: none; white-space: nowrap; min-width: 3.6em; }
-.chat-room .chat-badge { align-self: center; }
 
 /* 채팅방: 내(매니저) 말풍선은 강조색 면 + 강조 위 글자(다크 9.5:1 · 라이트 6.5:1) */
 .bub.me .txt { background: var(--t-accent); color: var(--t-accent-ink); border: 0; }

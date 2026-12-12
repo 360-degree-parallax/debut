@@ -7,7 +7,6 @@
 .nb-tabs { flex: none; display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }
 .nb-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: var(--fs-md); }
 .nb-tabs button.on { color: var(--accent); background: var(--new); font-weight: var(--fw-medium); }
-.nb-tabs i { font-style: normal; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 9px; padding: 0 6px; font-size: var(--fs-2xs); margin-left: 4px; vertical-align: 1px; }
 .nb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px; }
 .nb-body > section { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; margin: 0; }
 .nb-body > section:first-child { border-top: 0; }

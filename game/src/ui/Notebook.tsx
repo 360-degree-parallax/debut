@@ -1,13 +1,14 @@
 // 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
 import { useState } from 'preact/hooks';
-import { followPending } from '../core/followup';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
 import { featureOpen } from '../core/opening';
 import { R } from '../game';
 import { MemberLayers } from './Activity';
 import { HeardNotes } from './Chat';
+import { BadgeMark } from './BadgeMark';
+import { followBadge } from './badges';
 import { MemberFace } from './Face';
 import { FeedNotes } from './Feed';
 import { runSceneOf } from './Npc';
@@ -74,7 +75,6 @@ export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: 
   const [pickedTab, setTab] = useState<NbTab>('member');
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
-  const open = followPending(s).length;
   return (
     <section class="notebook pane pane-note nb">
       <nav class="nb-tabs" role="tablist" aria-label="수첩">

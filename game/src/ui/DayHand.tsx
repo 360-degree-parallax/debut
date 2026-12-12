@@ -26,6 +26,8 @@ import { MemberFace } from './Face';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 import { Num, Pct } from './num';
+import { play } from './sfx';
+import { BadgeMark } from './BadgeMark';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
@@ -373,6 +375,8 @@ function RunStage({ s, onPick }: { s: GameState; onPick: (id: string) => void })
 /** 밤: 마지막 칸 장면 · 칸마다 결과 도장 + 변화 줄 · 반응 한 줄 · 내일 목표. 주 버튼은 호출하는 쪽. */
 function NightStage({ s, onPick }: { s: GameState; onPick: (id: string) => void }) {
   const v = nightView(s, R);
+  const best = v.rows.some((r) => r.grade === 'great') ? 'great' : v.rows.some((r) => r.grade === 'success') ? 'success' : v.rows.some((r) => r.grade === 'fail' || r.grade === 'botch') ? 'fail' : null;
+  useEffect(() => { if (best) play(best); }, [s.day, best]); // 결과 카드가 보일 때 하루에 한 번(가장 좋은 등급 기준)
   const last = [...v.rows].reverse().find((r) => r.slot)?.slot;
   const o = last ? slotOrder(s, last, R) : null;
   const src = o ? sceneOfTask(o.task) : sceneOfTask(PRACTICE_TASK);
@@ -442,6 +446,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
       const progs = programsFor(s, R);
       const def = pg.id ? progs.find((x) => x.id === pg.id) : undefined;
       const place = (d: ProgramView, members: string[]) => {
+        play('select');
         run((x) => act.hand.program(x, pg.slot, d.id, members));
         setProg(null);
         setTarget(null);
@@ -558,7 +563,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
     setCatF('all');
     setTarget(p.slot);
   };
-  const placeSel = (slot: SlotId, uid: string) => { run((x) => act.hand.place(x, slot, uid)); setTarget(null); setPickUid(null); if (apprOpen) setSub({ slot, step: 'approach' }); };
+  const placeSel = (slot: SlotId, uid: string) => { play('select'); run((x) => act.hand.place(x, slot, uid)); setTarget(null); setPickUid(null); if (apprOpen) setSub({ slot, step: 'approach' }); };
 
   const guide = planning ? guideToday(s) : [];
   const handPlan = !!(planning && h);
@@ -617,7 +622,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           {after}
         </div>
-        <MainBar label={H.startDay} kind="go" onClick={() => run((x) => act.hand.start(x))} />
+        <MainBar label={H.startDay} kind="go" onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
       </div>
     );
   } else if (s.phase === 'running' && s.running) {
@@ -630,7 +635,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}
         </div>
-        <MainBar label={H.endDay} kind="go" note={openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined} onClick={() => run((x) => act.endDay(x))} />
+        <MainBar label={H.endDay} kind="go" note={openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined} onClick={() => { play('tap'); run((x) => act.endDay(x)); }} />
       </div>
     );
   } else {

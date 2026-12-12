@@ -39,7 +39,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-status { font-size: var(--fs-xs); color: var(--t-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-status.empty { color: var(--t-muted); }
 .chat-prev { font-size: var(--fs-sm); color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-badge, .chat-room .chat-badge { flex: none; font-style: normal; font-family: var(--font-num); font-size: var(--fs-2xs); line-height: 18px; min-width: 18px; padding: 0 5px; text-align: center; border-radius: 9px; background: var(--t-urgent); color: #2a0b06; }
+
 .chat-junk button { width: 100%; display: flex; gap: 8px; align-items: baseline; padding: 10px 8px; border: 0; background: transparent; color: var(--t-muted); text-align: left; cursor: pointer; }
 .chat-junk button span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
