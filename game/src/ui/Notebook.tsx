@@ -158,7 +158,7 @@ function RelTab({ s }: { s: GameState }) {
   if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
   const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
   const members = s.members;
-  const cells = pairCells(s);
+  const cells = pairCells(s, R);
   const cellOf = (a: string, b: string) => cells.find((c) => c.key === (a < b ? `${a}|${b}` : `${b}|${a}`));
   const detail: RelDetail | null = !sel ? null
     : group === 'pair' ? (() => { const [a, b] = sel.split('|'); return a && b ? pairDetail(s, a, b, R) : null; })()

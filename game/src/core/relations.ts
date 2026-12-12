@@ -29,9 +29,32 @@ export function mgrType(rel: MgrRel): string {
   const h = rel.high ?? { rapport: false, chemi: false };
   return MGR_TYPE[key(h.rapport, h.chemi)];
 }
-export function pairType(rel: PairRel): string {
+function hasMutualSupport(rel: PairRel, st: Pick<GameState, 'day' | 'memories'>, R: Rules): boolean {
+  const earliest = st.day - R.soulmate.windowDays + 1;
+  const evidence = new Map<string, { day: number; tag: string; a: boolean; b: boolean }>();
+  for (const m of st.memories) {
+    if (m.targetType !== 'pair' || m.eventDay < earliest || m.eventDay > st.day || m.learnedDay > st.day) continue;
+    if (m.tag !== '상호_도움' && m.tag !== '갈등_해소') continue;
+    const a = m.owner === rel.a && m.targets.includes(rel.b);
+    const b = m.owner === rel.b && m.targets.includes(rel.a);
+    if (!a && !b) continue;
+    const id = JSON.stringify([m.eventId, m.eventDay, m.tag]);
+    const prev = evidence.get(id);
+    evidence.set(id, { day: m.eventDay, tag: m.tag, a: a || !!prev?.a, b: b || !!prev?.b });
+  }
+  const mutual = [...evidence.values()].filter((event) => event.a && event.b);
+  return mutual.some((event) => event.tag === '상호_도움') &&
+    new Set(mutual.map((event) => event.day)).size >= R.soulmate.mutualDays;
+}
+
+export function pairType(rel: PairRel, st: Pick<GameState, 'day' | 'memories'>, R: Rules): string {
   const h = rel.high ?? { combi: false, battle: false };
-  return PAIR_TYPE[key(h.combi, h.battle)];
+  const type = key(h.combi, h.battle);
+  if (type !== 'hl') return PAIR_TYPE[type];
+  if (rel.combi < R.soulmate.combiMin || !hasMutualSupport(rel, st, R)) {
+    return PAIR_TYPE.ll;
+  }
+  return PAIR_TYPE.hl;
 }
 export function loyalStep(v: number, edges: number[]): (typeof LOYAL_STEPS)[number] {
   let i = 0;
