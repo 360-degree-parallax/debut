@@ -1,0 +1,17 @@
+/* 상태줄 한 줄(와이어프레임 v2 DEC-108): D-day 칩 · 날짜 · 잔고 · 기력 칸 막대. 360px 아래에서도 꺾이지 않음(날짜 칸만 줄임표). silver.css는 건드리지 않고 .sb2로 이김. */
+header.sbar.sb2 { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; height: 44px; padding: 0 14px; box-sizing: border-box; font-size: 13px; overflow: hidden; }
+.sb2 .sb-note { flex: none; color: var(--t-muted); font-size: var(--fs-xs); }
+.sb2 .sb-chip { flex: none; padding: 2px 8px; border: 1px solid var(--t-accent); border-radius: 6px; color: var(--t-accent); font-weight: 700; white-space: nowrap; line-height: 1.4; }
+.sb2 .sb-chip b { color: inherit; font-family: var(--font-num); }
+.sb2 .sb-date { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-text); }
+.sb2 .sb-date b { color: var(--t-text); font-family: var(--font-num); }
+.sb2 .sb-money { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--t-text); }
+.sb2 .sb-money b { font-family: var(--font-num); color: var(--t-text); }
+.sb2 .sb-money .pxi, .sb2 .sb-en .pxi { margin: 0; vertical-align: 0; }
+.sb2 .sb-en { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--t-text-2); }
+.sb2 .sb-bars { display: inline-flex; gap: 2px; align-items: center; }
+.sb2 .sb-bars i { display: block; width: 6px; height: 12px; border-radius: 1px; transform: none; background: var(--t-surface-3); }
+.sb2 .sb-bars i.on { background: var(--t-text); }
+.sb2 .sb-bars.low i.on { background: var(--t-urgent); }
+@media (max-width: 359px) { header.sbar.sb2 { gap: 6px; padding: 0 10px; font-size: 12px; } }
+@media (min-width: 720px) { .sb2 .sb-goal { display: inline; } }

@@ -1,26 +1,29 @@
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
-import { RunScene, runSceneOf } from './Npc';
+import { runSceneOf } from './Npc';
+import { hasArt } from '../art';
 import { useEffect, useState } from 'preact/hooks';
-import { CAT_NAME, HAND_DATA, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
+import type { ComponentChildren } from 'preact';
+import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME, chanceWord } from '../core/judge';
+import { render } from '../text/josa';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
 import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, rankChanges, runView, todayGoal, todayRisks } from '../core/today';
 import type { TaskPreview } from '../core/tasks';
 import { needText } from '../core/manager';
-import type { GameState, HandCard, SlotId } from '../core/model';
+import type { Change, GameState, HandCard, Grade, SlotId } from '../core/model';
 import { featureOpen } from '../core/opening';
 import { approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
-import { arcToday, roomName, waitingCount as chatWaiting } from '../core/chat';
+import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
 import { ActivityHead, ComebackPlan } from './Activity';
 import { slotStageChance } from '../core/activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
 import { MemberFace } from './Face';
-import { RosterPixel } from './RosterPixel';
+import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -35,8 +38,9 @@ export function useHandMode(s: GameState): boolean {
 }
 
 /** 선택지 세로 목록. PC는 1~9 키로 고름. */
-function Choices({ list }: { list: Choice[] }) {
+function Choices({ list, keys = true, numbered = true }: { list: Choice[]; keys?: boolean; numbered?: boolean }) {
   useEffect(() => {
+    if (!keys) return;
     const k = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       const n = Number(e.key);
@@ -45,13 +49,13 @@ function Choices({ list }: { list: Choice[] }) {
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
-  }, [list]);
+  }, [list, keys]);
   return (
-    <ol class="choices">
+    <ol class={`choices ${numbered ? '' : 'plain'}`}>
       {list.map((c, i) => (
         <li key={c.key}>
           <button class={`choice ${c.kind ? `k-${c.kind}` : ''}`} disabled={c.disabled} onClick={c.on}>
-            <span class="c-no" aria-hidden="true">{i + 1}</span>
+            {numbered && <span class="c-no" aria-hidden="true">{i + 1}</span>}
             <span class="c-body">
               {c.cat && <span class={`kind k-${c.kind ?? 'program'}`}><i aria-hidden="true" />{c.cat}{c.origin && <em class="kind-tag"> · {c.origin}</em>}{c.deadline && <em class="kind-tag"> · {c.deadline}</em>}</span>}
               <span class="c-label">{c.label}</span>
@@ -69,21 +73,6 @@ function Choices({ list }: { list: Choice[] }) {
   );
 }
 
-function slotSummary(s: GameState, slot: SlotId): string {
-  const o = slotOrder(s, slot, R);
-  if (!o) return '연습 맡기기';
-  const t = taskDef(o.task)!;
-  const a = t.approaches.find((x) => x.id === o.approach);
-  const fx = s.hand?.slots[slot];
-  if (fx?.type === 'fixed') { // 활동 고정 일정(DEC-085): 시간 · 이름 · 무대 가능성
-    const sp = slotStageChance(s, o.task, R);
-    return `${fx.time.slice(0, 5)} ${fx.label}${t.approaches.length > 1 ? ` · ${a?.label}` : ''}${sp !== null ? ` ${sp}%` : ''}`;
-  }
-  const who = o.members.length ? ` — ${names(s, o.members)}` : '';
-  if (t.nocheck) return `${t.name}${t.id.startsWith('rest') ? ` · ${a?.label}` : ''}${who}`;
-  const p = previewOrder(s, o, R, slot)?.chance ?? 0;
-  return `${t.name}${who} · ${a?.label} ${p}%`;
-}
 
 // ── 미리 보기 줄(DEC-100 P0-2): 공개 역량 기여 · 기력 · 보이는 효과 폭 · 자라는 축 · 관계 닿음 ──
 const FX_NAME: Record<string, string> = { stamina: '체력', mental: '멘탈', motivation: '의욕', energy: '기력', balance: '잔고', trust: '신임', popularity: '인기', fandom: '팬덤', opinion: '여론' };
@@ -107,41 +96,8 @@ export function Prev({ p }: { p: TaskPreview }) {
   return <span class="c-prev">{items.map((t) => <i key={t}>{t}</i>)}</span>;
 }
 
-/** 위: 목표(평가 이름 · D-day · 공개 본업 평균/기준) + 위험 1~2줄. */
-function TodayHead({ s }: { s: GameState }) {
-  const g = todayGoal(s, R);
-  const risks = todayRisks(s, R);
-  return (
-    <div class="today-head">
-      <p class="goal">
-        <b>{g.done ? `${g.name} 끝` : `${g.name} D-${g.left}`}</b>
-        {g.avg !== null && g.target !== null && <span class={`goal-avg ${g.avg >= g.target ? 'ok' : ''}`}>본업 평균 <b>{g.avg}</b> / 기준 {g.target}</span>}
-      </p>
-      {risks.map((r) => <p key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</p>)}
-    </div>
-  );
-}
 
 const BAND_WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
-/** 멤버 얼굴 줄: 누르면 상세(상태 띠 · 실력 · 최근 누적), 돌아가기로 고르던 화면으로. */
-function FaceStrip({ s, on, open }: { s: GameState; on: (id: string) => void; open: string | null }) {
-  const chips = memberChips(s, R);
-  if (!chips.length) return null;
-  return (
-    <ul class="faces" aria-label="멤버 상태">
-      {chips.map((c) => (
-        <li key={c.id}>
-          <button class={`face ${c.low ? 'low' : ''} ${open === c.id ? 'on' : ''}`} aria-pressed={open === c.id}
-            aria-label={`${c.name} — ${STATE_KEYS.map((k) => `${STATE_LABEL[k]} ${BAND_WORD[c.bands[k]]}`).join(', ')}`} onClick={() => on(c.id)}>
-            <MemberFace id={c.id} size={28} />
-            <span class="face-name">{c.name}</span>
-            <span class="face-bands" aria-hidden="true">{STATE_KEYS.map((k) => <i key={k} class={`b-${c.bands[k]}`} title={STATE_LABEL[k]} />)}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () => void }) {
   const c = memberChips(s, R).find((x) => x.id === id);
@@ -163,39 +119,80 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
   );
 }
 
+
+
+// ── 와이어프레임 v2(DEC-108) 조각 ───────────────────────────
+const H = HAND_DATA.home;
+const fmt = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
+const PRACTICE_SCENE = 'scene/practice-room.png';
+const sceneOfTask = (task: string): string | null => runSceneOf(task, taskDef(task)?.area ?? '') ?? (hasArt(PRACTICE_SCENE) ? PRACTICE_SCENE : null);
+const placeOf = (src: string | null): string => H.places[(src ?? PRACTICE_SCENE).replace(/^scene\//, '').replace(/\.png$/, '')] ?? H.places['practice-room']!;
+/** 대상 멤버를 따로 안 고르는 팀 업무(연습 맡기기 · 다 같이 쉬기 · 외출) */
+const teamTask = (task: string) => task === PRACTICE_TASK || task === 'rest_dorm' || task === 'rest_out';
+/** 업무 대상 멤버 id: 고른 멤버, 없으면 팀 업무일 때 모두, 아니면 없음. */
+const whoIds = (s: GameState, task: string, members: string[]): string[] => (members.length ? members : teamTask(task) ? s.members.map((m) => m.id) : []);
+const whoText = (s: GameState, ids: string[]): string => {
+  const f = s.members.find((m) => m.id === ids[0])?.name ?? '';
+  return ids.length > 1 ? `${f} ${fmt(H.more, { n: String(ids.length - 1) })}` : f;
+};
+const heroMembers = (s: GameState, ids: string[]) => (ids.length ? ids : s.members.map((m) => m.id)).flatMap((id) => { const m = s.members.find((x) => x.id === id); return m ? [{ id: m.id, name: m.name }] : []; });
+/** 미리 보기 → 효과 칩(+ 초록 · − 빨강, 이름만 · 숫자 없음). 보이는 지표 · 자라는 축만. */
+const chipFx = (p: TaskPreview | null): FxChip[] => {
+  const out: FxChip[] = [];
+  const add = (c: FxChip) => { if (!out.some((x) => x.text === c.text && x.kind === c.kind)) out.push(c); };
+  if (!p) return out;
+  for (const g of p.grows) add({ kind: 'up', text: SKILL_LABEL[g] });
+  if (p.energy) add({ kind: 'down', text: FX_NAME.energy! });
+  for (const e of p.effects) {
+    if (e.key === 'energy' && p.energy && e.lo === -p.energy && e.hi === -p.energy) continue;
+    const text = `${WHO_NAME[e.who] ?? ''}${FX_NAME[e.key] ?? e.key}`.trim();
+    if (e.lo >= 0 && e.hi > 0) add({ kind: 'up', text });
+    else if (e.hi <= 0 && e.lo < 0) add({ kind: 'down', text });
+  }
+  if (p.bond) add({ kind: 'neutral', text: '관계' });
+  if (p.risk) add({ kind: 'warn', text: '덤 위험' });
+  return out.slice(0, 6);
+};
+
 const CONFLICT_TEXT = { energy: '기력 모자람', sameMember: '같은 멤버 연달아', shift: '오전 결과로 바뀔 수 있음' } as const;
-/** 오전 · 오후 칸: 칸마다 무엇 · 가능성 · 기력 · 충돌. 누르면 그 칸을 고르거나 바꿈(잠긴 칸은 방식만). */
-function SlotRows({ s, plans, target, pending, on }: { s: GameState; plans: SlotPlan[]; target: SlotId | null; pending?: SlotId; on: (p: SlotPlan) => void }) {
+
+/** ① 오전 · 오후 두 타일. 고른 칸 = 은박 테두리 · 얼굴 56 · 업무 · 대상 · 성공 %, 빈 칸 = 점선 「+ 카드 고르기」. */
+function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: SlotPlan) => void }) {
   return (
-    <ol class="slots">
+    <ol class="tiles">
       {plans.map((p) => {
-        const t = p.order ? taskDef(p.order.task) : undefined;
-        const wholeTeam = p.kind === 'practice' || (p.kind === 'rest' && p.order?.approach !== 'one');
-        const members = p.kind !== 'empty' && p.slot !== pending && p.order
-          ? s.members.filter((m) => wholeTeam || p.order?.members.includes(m.id))
-          : [];
-        const label = p.kind === 'empty' ? '비었음' : t?.name;
+        const slot = SLOT_NAME[p.slot];
+        if (p.kind === 'empty' || !p.order) {
+          return (
+            <li key={p.slot}>
+              <button type="button" class="tile empty" onClick={() => on(p)} aria-label={`${slot} ${H.pickCard}`}>
+                <span class="tile-slot">{slot}</span>
+                <span class="tile-plus" aria-hidden="true">+</span>
+                <span class="tile-cta">{H.pickCard}</span>
+                <small>{H.emptyTile}</small>
+              </button>
+            </li>
+          );
+        }
+        const t = taskDef(p.order.task);
+        const fx = s.hand?.slots[p.slot];
+        const ids = whoIds(s, p.order.task, p.order.members);
+        const appr = t?.approaches.find((a) => a.id === p.order!.approach)?.label;
+        const title = fx?.type === 'fixed' ? fx.label : t?.name ?? p.order.task;
+        const chance = p.preview?.chance ?? null;
         return (
           <li key={p.slot}>
-            <button class={`slot ${p.kind === 'empty' ? 'empty' : ''} ${target === p.slot ? 'on' : ''} ${p.locked ? 'locked' : ''}`} onClick={() => on(p)} aria-pressed={target === p.slot}>
-              <span class="slot-name">{SLOT_NAME[p.slot]}</span>
-              <span class="slot-body">
-                <span class="slot-what">{label}{p.kind === 'empty' && <em> · 그대로면 연습 맡기기</em>}{p.locked && <em> · 고정</em>}</span>
-                {members.length > 0 && <span class="roster-slot-members">
-                  {members.map((m) => (
-                    <span key={m.id} class="roster-slot-member">
-                      <span class="roster-pixel-frame roster-pixel-body">
-                        <RosterPixel id={m.id} kind="fullbody" fallback={<span aria-hidden="true">{m.name[0]}</span>} />
-                      </span>
-                      <span>{m.name}</span>
-                    </span>
-                  ))}
-                </span>}
-                {p.kind !== 'empty' && p.preview && (
-                  <span class="slot-cost">{p.preview.chance !== null && <b>{p.preview.chance}%</b>}{p.preview.energy ? ` 기력 −${p.preview.energy}` : ''}{` · ${p.preview.minutes / 60}시간`}
-                    {p.conflicts.map((c) => <em key={c} class="slot-warn">{CONFLICT_TEXT[c]}</em>)}</span>
-                )}
+            <button type="button" class={`tile filled ${p.locked ? 'locked' : ''}`} onClick={() => on(p)} aria-label={`${slot} ${title}`}>
+              <span class="tile-slot">{slot}{fx?.type === 'fixed' && ` · ${fx.time.slice(0, 5)}`}{p.locked && ` · ${H.locked}`}</span>
+              <span class="tile-main">
+                {ids[0] ? <FaceCrop id={ids[0]} size={56} /> : <FacePh label={CAT_NAME[catOf(p.order.task)]} size={56} />}
+                <span class="tile-txt"><b>{title}</b>{ids.length > 0 && <span class="tile-who">{whoText(s, ids)}</span>}</span>
               </span>
+              <span class="tile-foot">
+                {chance !== null ? <span>{H.success} <b>{chance}%</b></span> : <span class="muted">{appr}</span>}
+                {chance !== null && appr && <em>{appr}</em>}
+              </span>
+              {p.conflicts.length > 0 && <span class="tile-warn">{p.conflicts.map((c) => <em key={c}>{CONFLICT_TEXT[c]}</em>)}</span>}
             </button>
           </li>
         );
@@ -204,73 +201,207 @@ function SlotRows({ s, plans, target, pending, on }: { s: GameState; plans: Slot
   );
 }
 
-/** 진행 중(P0-4): 오전 · 오후 줄 · 지금 멤버 얼굴 · 무엇을 하는지 · 관찰 한 줄 · 진행 막대. 엔진 결과는 건드리지 않음. */
-function RunPanel({ s }: { s: GameState }) {
-  const v = runView(s, R);
-  if (!v) return null;
-  const chips = memberChips(s, R).filter((c) => v.members.includes(c.id));
-  const scene = runSceneOf(v.task, v.area);
-  const actors = v.members.length ? v.members : s.members.map((m) => m.id); // 대상 없는 고정 일정(연습 맡기기 · 다 같이 쉬기)은 팀 모두
+/** 연락 한 줄: 답 기다리는 멤버 둥근 얼굴 · 글 · 수 → 채팅 탭. */
+function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; count: number }) {
+  const mem = new Set(s.members.map((m) => m.id));
+  const nm = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
+  const rows: { key: string; text: string; id?: string; n?: number }[] = [];
+  const arc = arcToday(s);
+  if (arc) rows.push({ key: 'arc', text: fmt(H.arc, { 이름: roomName(s, arc.room) }), id: mem.has(arc.room) ? arc.room : undefined });
+  if (count > 0) {
+    const th = (s.chat?.threads ?? []).filter((t) => t.status === 'wait' && t.kind !== 'group' && t.kind !== 'call' && arrived(s, t) && mem.has(t.room));
+    const f = th[0];
+    rows.push({ key: 'wait', n: count, id: f?.room, text: !f ? H.waitOther : th.length > 1 ? fmt(H.waitMany, { 이름: nm(f.room), n: String(th.length - 1) }) : fmt(H.waitOne, { 이름: nm(f.room) }) });
+  }
+  if (!rows.length) return null;
   return (
-    <div class={`run ${v.strong ? 'strong' : 'quick'}`}>
-      {scene && actors.length > 0 && <RunScene src={scene} members={actors} />}
-      <ol class="timeline">
-        {v.timeline.map((t) => (
-          <li key={t.slot} class={`tl-${t.state} ${t.grade ? `g-${t.grade}` : ''}`}>
-            <span>{SLOT_NAME[t.slot]}</span><b>{t.name}</b>
-            <em>{t.state === 'done' ? (t.grade ? GRADE_NAME[t.grade] : '끝') : t.state === 'now' ? '하는 중' : '다음'}</em>
-          </li>
-        ))}
-      </ol>
-      <p class="run-what"><b>{v.name}</b>{v.approach && <span> · {v.approach}</span>}{v.area && <span class="run-area">{v.area}</span>}</p>
-      {chips.length > 0 && (
-        <ul class={`run-faces ${scene ? 'has-scene' : ''}`}>
-          {chips.map((c) => (
-            <li key={c.id}><span class="roster-pixel-frame run-sprite"><RosterPixel id={c.id} kind="fullbody" fallback={<MemberFace id={c.id} size={v.strong ? 40 : 28} />} /></span><span>{c.name}</span>
-              <small>{STATE_KEYS.map((k) => `${STATE_LABEL[k]} ${BAND_WORD[c.bands[k]]}`).join(' · ')}</small></li>
+    <ul class="contacts">
+      {rows.map((r) => (
+        <li key={r.key}>
+          <button type="button" class="contact" onClick={goChat}>
+            {r.id ? <FaceCrop id={r.id} size={36} round /> : <i class="pxi" data-i="tab-link" aria-hidden="true" />}
+            <span class="contact-text">{r.text}</span>
+            {r.n ? <b class="badge-n" aria-label={`${r.n}건`}>{r.n}</b> : null}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface CardRow { c: HandCard; cat: string; catId: string; origin: string; left: string; title: string; ids: string[]; who: string; chance: number | null; chips: FxChip[]; reason?: string; fx: string; note: string | null }
+
+/** ② 업무 카드 목록: 거르기 칩 · 카드(얼굴 72 · 종류 · 출처 · 마감 · 제목 · 대상 · 성공 + 막대 · 효과 칩). 고른 카드 은박 · 설명은 고른 카드만 펼침. */
+function PickCards({ rows, sel, setSel, filter, setFilter }: { rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void }) {
+  const cats = [...new Map(rows.map((r) => [r.catId, r.cat])).entries()];
+  const shown = filter === 'all' ? rows : rows.filter((r) => r.catId === filter);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const n = Number(e.key);
+      const r = n >= 1 && n <= 9 ? shown[n - 1] : undefined;
+      if (r) { e.preventDefault(); setSel(r.c.uid); }
+    };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [shown.map((r) => r.c.uid).join()]);
+  return (
+    <>
+      {cats.length > 1 && (
+        <ul class="fchips" aria-label={H.filterLabel}>
+          {[['all', H.filterAll!] as [string, string], ...cats].map(([id, name]) => (
+            <li key={id}><button type="button" class={`fchip ${filter === id ? 'on' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}><span>{name}</span></button></li>
           ))}
         </ul>
       )}
-      {v.line && <p class="run-line">{v.line}</p>}
+      <ol class="wcards">
+        {shown.map((r) => {
+          const on = sel === r.c.uid;
+          return (
+            <li key={r.c.uid}>
+              <button type="button" class={`wcard k-${r.c.kind} ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setSel(r.c.uid)}>
+                {r.ids[0] ? <FaceCrop id={r.ids[0]} size={72} badge={r.ids.length > 1 ? fmt(H.more, { n: String(r.ids.length - 1) }) : undefined} /> : <FacePh label={r.cat} size={72} />}
+                <span class="wc-body">
+                  <span class="wc-meta"><span>{r.cat} · {r.origin}</span><span class="wc-left">{r.left}</span></span>
+                  <b class="wc-title">{r.title}</b>
+                  {r.who && <span class="wc-who">{r.who}</span>}
+                  {r.chance !== null && (
+                    <span class="wc-chance"><b>{r.chance}%</b><span class="bar2" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, r.chance))}%` }} /></span></span>
+                  )}
+                  <Chips chips={r.chips} />
+                  {!r.chips.length && r.fx && !on && <span class="fx one">{r.fx}</span>}
+                  {on && (r.reason || r.fx || r.note) && (
+                    <span class="wc-more">
+                      {r.reason && <span class="wc-reason">{r.reason}</span>}
+                      <Fx text={r.fx} />
+                      {r.note && <span class="c-note">{r.note}</span>}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+// ── ③ 진행 · 결과 ───────────────────────────────────────
+const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
+const firstSentence = (t: string | undefined): string => {
+  const f = (t ?? '').trim().split(/(?<=[.!?])\s/)[0] ?? '';
+  return f.length > 70 ? `${f.slice(0, 68)}…` : f;
+};
+/** 변화 줄 = 둥근 얼굴 40 · 이름 · 무엇 · +/−. 멤버 아닌 변화(나 · 그룹 · 회사)는 얼굴 자리에 첫 글자. */
+function ChangeLines({ s, changes, more }: { s: GameState; changes: Change[]; more: number }) {
+  return (
+    <ul class="chl">
+      {changes.map((x, i) => {
+        const m = s.members.find((y) => x.label.startsWith(`${y.name} `));
+        const who = m ? m.name : MGR_LABEL.test(x.label) ? '나' : '그룹 · 회사';
+        const what = m ? x.label.slice(m.name.length + 1) : x.label;
+        return (
+          <li key={`${x.label}${i}`}>
+            {m ? <FaceCrop id={m.id} size={40} round /> : <FacePh label={who} size={40} round />}
+            <b class="chl-who">{who}</b>
+            <span class="chl-what">{m ? what : who === '나' ? what : what}</span>
+            <b class={`chl-by ${x.by > 0 ? 'up' : 'down'}`}>{x.unit === '원' ? `${sg(x.by)}원` : sg(x.by)}</b>
+          </li>
+        );
+      })}
+      {more > 0 && <li class="chl-more">{fmt(H.more, { n: String(more) })}</li>}
+    </ul>
+  );
+}
+
+/** 결과 도장 카드(대성공 · 성공 · 실패, 명조 24) + 변화 줄. 장면과 겹치지 않게 호출하는 쪽이 구분선 뒤 18px을 띄움. */
+function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof nightView>['rows'] }) {
+  if (!rows.length) return null;
+  return (
+    <ol class="rblocks">
+      {rows.map((r) => {
+        const card = s.results.find((c) => c.id === r.id);
+        const desc = firstSentence(card?.text);
+        return (
+          <li key={r.id} class={`rblock ${r.grade ? `g-${r.grade}` : 'g-none'}`}>
+            <div class="stamp">
+              <span class="st-slot">{r.slot ? `${SLOT_NAME[r.slot]} · ` : ''}{r.title.split(' — ')[0]}</span>
+              <b class="st-grade">{r.grade ? GRADE_NAME[r.grade as Grade] : '끝'}</b>
+              {desc && <span class="st-desc">{desc}</span>}
+            </div>
+            <ChangeLines s={s} changes={r.top} more={r.more} />
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** 진행 중: 장면 약 300px 폭 가득 · 전신 2배 · 아래에 무엇을 하는지 · 진행 막대 · 끝난 칸의 결과. 엔진 결과는 건드리지 않음. */
+function RunStage({ s, onPick }: { s: GameState; onPick: (id: string) => void }) {
+  const v = runView(s, R);
+  if (!v) return null;
+  const night = nightView(s, R);
+  const src = runSceneOf(v.task, v.area);
+  const ids = v.members.length ? v.members : s.members.map((m) => m.id); // 대상 없는 고정 일정(연습 맡기기 · 다 같이 쉬기)은 팀 모두
+  const chip = v.slot ? fmt(H.runChip, { 칸: SLOT_NAME[v.slot], 업무: v.name }) : v.name;
+  const r = s.running!;
+  const pct = Math.min(100, ((s.minute - r.startedAt) / Math.max(1, r.endsAt - r.startedAt)) * 100);
+  return (
+    <div class={`run ${v.strong ? 'strong' : 'quick'}`}>
+      <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} />
+      <div class="scene-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
+      <div class="run-info">
+        <p class="run-what"><b>{v.name}</b>{v.area && <span class="run-area">{v.area}</span>}</p>
+        {v.line && <p class="run-line">{v.line}</p>}
+        <ol class="timeline">
+          {v.timeline.map((t) => (
+            <li key={t.slot} class={`tl-${t.state} ${t.grade ? `g-${t.grade}` : ''}`}>
+              <span>{SLOT_NAME[t.slot]}</span><b>{t.name}</b>
+              <em>{t.state === 'done' ? (t.grade ? GRADE_NAME[t.grade] : '끝') : t.state === 'now' ? '하는 중' : '다음'}</em>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {night.rows.length > 0 && <div class="rzone"><ResultBlocks s={s} rows={night.rows} /></div>}
     </div>
   );
 }
 
-/** 밤(P0-4): 두 칸 결과 · 중요한 반응/위험/기회 한 줄 · 내일 목표 하나. */
-function NightPanel({ s }: { s: GameState }) {
+/** 밤: 마지막 칸 장면 · 칸마다 결과 도장 + 변화 줄 · 반응 한 줄 · 내일 목표. 주 버튼은 호출하는 쪽. */
+function NightStage({ s, onPick }: { s: GameState; onPick: (id: string) => void }) {
   const v = nightView(s, R);
+  const last = [...v.rows].reverse().find((r) => r.slot)?.slot;
+  const o = last ? slotOrder(s, last, R) : null;
+  const src = o ? sceneOfTask(o.task) : sceneOfTask(PRACTICE_TASK);
+  const ids = o ? whoIds(s, o.task, o.members) : [];
   return (
     <div class="night">
-      {v.rows.length > 0 && (
-        <ol class="night-rows">
-          {v.rows.map((r) => (
-            <li key={r.id} class={r.grade ? `g-${r.grade}` : ''}>
-              <span class="nr-slot">{r.slot ? SLOT_NAME[r.slot] : ''}</span>
-              <span class="nr-body"><b>{r.title}</b>{r.grade && <em class="grade"> {GRADE_NAME[r.grade]}</em>}
-                <span class="nr-ch">{r.top.map((c) => <i key={c.label} class={c.by > 0 ? 'up' : 'down'}>{c.label} {c.unit === '원' ? sg(c.by) + '원' : sg(c.by)}</i>)}{r.more > 0 && <i class="more">외 {r.more}</i>}</span></span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {v.note && <p class="night-note">{v.note}</p>}
-      <p class="night-goal"><span>내일</span>{v.goal.text}</p>
+      <Hero tall src={src} members={heroMembers(s, ids)} chip={placeOf(src)} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} />
+      <div class="rzone"><ResultBlocks s={s} rows={v.rows} /></div>
+      <div class="night-tail">
+        {v.note && <p class="night-note">{v.note}</p>}
+        <p class="night-goal"><span>내일</span>{v.goal.text}</p>
+      </div>
     </div>
   );
 }
 
 /** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
-export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: Run; goChat: () => void; openApproach?: string | null }) {
+export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState; run: Run; goChat: () => void; openApproach?: string | null; after?: ComponentChildren }) {
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
-  // 방식 · 멤버 고르기 중인 칸 · 고를 칸 · 멤버 상세(화면 상태만 — 엔진 결과와 상관없음)
+  // 방식 · 멤버 고르는 중인 칸 · 카드 목록을 연 칸 · 멤버 상세(화면 상태만 — 엔진 결과와 상관없이)
   const [sub0, setSub] = useState<{ slot: SlotId; step: 'approach' | 'member' } | null>(null);
   const [target, setTarget] = useState<SlotId | null>(null);
   // 직접 일정 잡기: 목록을 연 칸 · 대상을 고르는 중인 프로그램(화면 상태만)
   const [prog, setProg] = useState<{ slot: SlotId; id: string | null; picked: string[] } | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
-  const [more, setMore] = useState(false);
-  useEffect(() => { setSub(null); setTarget(null); setPeek(null); setProg(null); }, [s.day]);
+  const [pickUid, setPickUid] = useState<string | null>(null);
+  const [catF, setCatF] = useState('all');
+  useEffect(() => { setSub(null); setTarget(null); setPeek(null); setProg(null); setPickUid(null); setCatF('all'); }, [s.day]);
   const h = s.hand;
   const planning = s.phase === 'morning' || s.phase === 'queue';
   const apprOpen = featureOpen(s, 'approach', R);
@@ -286,28 +417,25 @@ export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: R
     if (apprOpen) setSub({ slot, step: 'approach' });
   }, [openApproach]);
 
-  // 글: 브리핑 3~4문장, 나머지는 「자세히」
+  // 글: 브리핑은 접어 둠(「오늘 아침 소식」)
   const lines = s.briefing.length ? s.briefing : ['조용한 아침이다.'];
-  const shown = more ? lines : lines.slice(0, 3);
-  const text = (
-    <div class="scene-text">
-      {shown.map((l, i) => <p key={i}>{l}</p>)}
-      {lines.length > 3 && <button class="link" onClick={() => setMore(!more)}>{more ? '접기' : `자세히 (${lines.length - 3}줄 더)`}</button>}
-    </div>
-  );
 
+  // 하위 화면 하나(방식 · 멤버 · 직접 일정 잡기)는 선택지 목록, 카드 목록은 ② 카드 화면, 그 밖은 ① 홈
   let prompt = '';
   let list: Choice[] = [];
+  let subBack: (() => void) | null = null;
   let plans: SlotPlan[] = [];
+  let cur: SlotId | null = null;
+  let pickRows: CardRow[] = [];
+  let extras: Choice[] = [];
   const links: { key: string; label: string; on: () => void }[] = []; // 선택지 줄을 줄이려고 글 옆 작은 링크로
+  const locked = (x: SlotId) => h?.slots[x]?.type === 'fixed';
   if (planning && h) {
     plans = slotPlans(s, R);
-    const am = h.slots.am, pm = h.slots.pm;
+    const am = h.slots.am;
     const p0 = sub0 ? h.slots[sub0.slot] : null;
     const sub = sub0 && p0 && (((p0.type === 'card' || p0.type === 'program') && sub0.step === 'approach' && apprOpen) || p0.type === 'rest' || p0.type === 'fixed') ? sub0 : null;
-    const locked = (x: SlotId) => h.slots[x]?.type === 'fixed';
     const tgt = target && !locked(target) ? target : null;
-    const cur: SlotId | null = sub ? sub.slot : tgt ?? (!am ? 'am' : !pm ? 'pm' : null);
     const pg = prog && !locked(prog.slot) ? prog : null;
     if (pg) {
       const progs = programsFor(s, R);
@@ -315,6 +443,7 @@ export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: R
       const place = (d: ProgramView, members: string[]) => {
         run((x) => act.hand.program(x, pg.slot, d.id, members));
         setProg(null);
+        setTarget(null);
         if (d.task === 'rest_dorm') setSub({ slot: pg.slot, step: 'approach' });
         else if (apprOpen && d.task !== 'practice_group' && (taskDef(d.task)?.approaches.length ?? 0) > 1) setSub({ slot: pg.slot, step: 'approach' });
       };
@@ -327,7 +456,7 @@ export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: R
             if (picked.length >= def.arity) place(def, picked); else setProg({ ...pg, picked });
           },
         }));
-        list.push({ key: 'back', kind: 'back', label: '돌아가기', on: () => setProg({ slot: pg.slot, id: null, picked: [] }) });
+        subBack = () => setProg({ slot: pg.slot, id: null, picked: [] });
       } else {
         prompt = HAND_DATA.ui.programAsk;
         list = progs.map((d) => {
@@ -339,8 +468,9 @@ export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: R
             on: () => (d.arity === 0 ? place(d, []) : setProg({ slot: pg.slot, id: d.id, picked: [] })),
           };
         });
-        list.push({ key: 'back', kind: 'back', label: '돌아가기', on: () => setProg(null) });
+        subBack = () => setProg(null);
       }
+      list.push({ key: 'back', kind: 'back', label: '돌아가기', on: subBack });
     } else if (sub) {
       const p = h.slots[sub.slot];
       if ((p?.type === 'card' || p?.type === 'program') && sub.step === 'approach') {
@@ -382,91 +512,134 @@ export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: R
         prompt = '누구를 빼 줄까.';
         list = s.members.map((m) => ({ key: m.id, label: m.name, on: () => { run((x) => act.hand.approach(x, sub.slot, 'one', m.id)); setSub(null); } }));
       }
+      subBack = () => setSub(null);
       list.push(p?.type === 'fixed'
         ? { key: 'back', kind: 'back', label: '돌아가기', on: () => setSub(null) }
         : { key: 'back', kind: 'back', label: '다시 고르기', on: () => { run((x) => act.hand.clear(x, sub.slot)); setSub(null); } });
-    } else if (cur) {
+    } else if (tgt) {
+      cur = tgt;
       const filled = !!h.slots[cur];
-      prompt = filled ? `${SLOT_NAME[cur]}을 바꾼다. 무엇으로 할까.`
-        : cur === 'am' ? '오전에 무엇을 할까.' : locked('am') || !am ? '오후에 무엇을 할까.' : `오전은 ${slotSummary(s, 'am')}. 오후에는?`;
       const used = new Set(SLOTS.map((x) => h.slots[x]).flatMap((p) => (p?.type === 'card' ? [p.card] : [])));
-      const cards = h.cards.filter((c) => !used.has(c.uid));
-      const done = () => { setTarget(null); };
-      list = cards.map((c) => {
-        const t = taskDef(c.task);
+      pickRows = h.cards.filter((c) => !used.has(c.uid)).map((c) => {
         const ap = defaultApproach(s, c.task, c.approach, R); // 방식 해금 전에도 기본 방식으로 미리 보기
-        const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, cur) : null;
+        const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, tgt) : null;
+        const ids = whoIds(s, c.task, c.members);
         return {
-          key: c.uid, kind: c.kind, cat: CAT_NAME[catOf(c.task)], origin: HAND_DATA.origin[originOf(c)], deadline: cardLeft(s, c), label: t ? cardTitle(c) : c.task,
-          who: c.members.length ? names(s, c.members) : undefined, sub: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), prev: pv, meta: pv?.chance != null ? `${pv.chance}%` : undefined,
-          on: () => { run((x) => act.hand.place(x, cur, c.uid)); done(); if (apprOpen) setSub({ slot: cur, step: 'approach' }); },
+          c, cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
+          ids, who: whoText(s, ids), chance: pv?.chance ?? null, chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
         };
       });
-      list.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: cur, id: null, picked: [] }); } });
-      for (const x of SLOTS) if (locked(x)) list.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${slotSummary(s, x)}`, sub: '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
+      extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });
+      for (const x of SLOTS) if (locked(x)) extras.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${h.slots[x]?.type === 'fixed' ? (h.slots[x] as { label: string }).label : ''}`, sub: '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
       const rl = rerollsLeft(s, R);
       if (featureOpen(s, 'reroll', R) && h.cards.some((c) => c.kind !== 'urgent')) {
-        list.push({ key: 'reroll', kind: 'back', label: `다시 뽑기 (오늘 ${rl}/${rerollLimit(s, R)})`, sub: '급한 일이 아닌 카드를 버리고 새로 받는다.', disabled: rl <= 0, on: () => run((x) => act.hand.reroll(x)) });
+        extras.push({ key: 'reroll', kind: 'back', label: `다시 뽑기 (오늘 ${rl}/${rerollLimit(s, R)})`, sub: '급한 일이 아닌 카드를 버리고 새로 받는다.', disabled: rl <= 0, on: () => run((x) => act.hand.reroll(x)) });
       }
-      if (filled) list.push({ key: 'clear', kind: 'back', label: `${SLOT_NAME[cur]} 비우기`, on: () => { run((x) => act.hand.clear(x, cur)); done(); } });
-      if (tgt) list.push({ key: 'keep', kind: 'back', label: '그대로 두기', on: done });
-      else if (cur === 'pm' && am && !locked('am')) links.push({ key: 'back', label: '오전 다시 고르기', on: () => setTarget('am') });
-      else if (cur === 'pm' && (taskDef(slotOrder(s, 'am', R)?.task ?? '')?.approaches.length ?? 0) > 1) links.push({ key: 'ap-am', label: '오전 방식 바꾸기', on: () => setSub({ slot: 'am', step: 'approach' }) });
+      if (filled) extras.push({ key: 'clear', kind: 'back', label: `${SLOT_NAME[tgt]} 비우기`, on: () => { run((x) => act.hand.clear(x, tgt)); setTarget(null); } });
     } else {
-      prompt = `오전은 ${slotSummary(s, 'am')}. 오후는 ${slotSummary(s, 'pm')}.`;
-      list = [{ key: 'go', kind: 'go', label: '하루 시작', sub: plans.some((p) => p.conflicts.includes('shift')) ? '오후 가능성은 오전 결과(기력 · 경험 · 사이)에 따라 달라질 수 있다.' : undefined, on: () => run((x) => act.hand.start(x)) }];
+      // ① 홈 아래 작은 링크: 방식 바꾸기 · 안내 건너뛰기
       for (const slot of SLOTS) {
         const p = h.slots[slot];
         const multi = p?.type === 'fixed' && (taskDef(p.task)?.approaches.length ?? 0) > 1;
-        if (multi || (apprOpen && p && p.type !== 'practice' && p.type !== 'fixed')) list.push({ key: `ap-${slot}`, kind: 'back', label: `${SLOT_NAME[slot]} 방식 바꾸기`, on: () => setSub({ slot, step: 'approach' }) });
-        if (!locked(slot)) list.push({ key: slot, kind: 'back', label: `${SLOT_NAME[slot]} 다시 고르기`, on: () => setTarget(slot) });
+        if (multi || (apprOpen && p && p.type !== 'practice' && p.type !== 'fixed')) links.push({ key: `ap-${slot}`, label: `${SLOT_NAME[slot]} 방식 바꾸기`, on: () => setSub({ slot, step: 'approach' }) });
       }
+      void am;
     }
-    if (openCount) links.push({ key: 'chat', label: `답할 연락 ${openCount}건 — 채팅 보기`, on: goChat });
-    const arc = arcToday(s);
-    if (arc) links.push({ key: 'arc', label: `${roomName(s, arc.room)}에게서 긴 톡이 왔다`, on: goChat });
-  } else if (s.phase === 'running' && s.running) {
-    const slot = s.running.order.slot;
-    const t = taskDef(s.running.order.task);
-    prompt = slot ? `${SLOT_NAME[slot]} — ${t?.name ?? ''}${s.running.order.members.length ? `(${names(s, s.running.order.members)})` : ''} 중.` : '일하는 중.';
+    if (tips) links.push({ key: 'tips', label: '안내 건너뛰기(모든 기능 열기)', on: () => run((x) => act.skipTips(x)) });
   } else if (s.phase === 'night') {
-    prompt = '하루가 저문다.';
-    list = [{ key: 'end', kind: 'go', label: '하루 마치기', sub: openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined, on: () => run((x) => act.endDay(x)) }];
     for (const f of followPending(s)) if (f.what === 'dm') links.push({ key: `fu-${f.id}`, label: f.label, on: goChat }); // 미처리 후속 톡(P0-3) — 강제 아님
   }
   const onSlot = (p: SlotPlan) => {
     setPeek(null);
     if (p.locked) { if ((taskDef(p.order?.task ?? '')?.approaches.length ?? 0) > 1) setSub({ slot: p.slot, step: 'approach' }); return; }
     setSub(null);
-    setTarget(target === p.slot ? null : p.slot);
+    setPickUid(null);
+    setCatF('all');
+    setTarget(p.slot);
   };
+  const placeSel = (slot: SlotId, uid: string) => { run((x) => act.hand.place(x, slot, uid)); setTarget(null); setPickUid(null); if (apprOpen) setSub({ slot, step: 'approach' }); };
 
-  const r = s.running;
-  const pct = r ? Math.min(100, ((s.minute - r.startedAt) / Math.max(1, r.endsAt - r.startedAt)) * 100) : 0;
   const guide = planning ? guideToday(s) : [];
-  const handPlan = planning && h;
-  return (
-    <div class="scene">
-      {guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-      {planning && <ActivityHead s={s} />}
-      {handPlan && <TodayHead s={s} />}
-      {(handPlan || s.phase === 'night') && <FaceStrip s={s} open={peek} on={(id) => setPeek(peek === id ? null : id)} />}
-      {peek && (handPlan || s.phase === 'night') ? <MemberPeek s={s} id={peek} onBack={() => setPeek(null)} /> : (
-        <>
+  const handPlan = !!(planning && h);
+  const goal = todayGoal(s, R);
+  const homeView = handPlan && !list.length && !cur;
+  const cardView = handPlan && !!cur;
+  const subView = handPlan && list.length > 0;
+
+  // ── 화면 ──
+  let body;
+  if (peek && (handPlan || s.phase === 'night' || s.phase === 'running')) {
+    body = <div class="wf-pad"><MemberPeek s={s} id={peek} onBack={() => setPeek(null)} /></div>;
+  } else if (subView) {
+    body = (
+      <div class="wf-sub">
+        <PickHead title={prompt} back={H.back} onBack={subBack ?? (() => setSub(null))} />
+        <div class="wf-pad"><Choices list={list} /></div>
+      </div>
+    );
+  } else if (cardView && cur) {
+    const shownRows = catF === 'all' ? pickRows : pickRows.filter((r) => r.catId === catF);
+    const sel = shownRows.find((r) => r.c.uid === pickUid)?.c.uid ?? shownRows[0]?.c.uid ?? null;
+    body = (
+      <div class="wf-cards">
+        <PickHead title={fmt(H.pickHead, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
+        <div class="wf-pad">
+          {pickRows.length > 0 ? <PickCards rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          <Choices list={extras} keys={false} numbered={false} />
+        </div>
+        <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
+      </div>
+    );
+  } else if (homeView) {
+    const first = plans.find((p) => p.kind !== 'empty' && p.order);
+    const src = first?.order ? sceneOfTask(first.order.task) : sceneOfTask(PRACTICE_TASK);
+    const actorIds = [...new Set(plans.flatMap((p) => (p.kind !== 'empty' && p.order ? whoIds(s, p.order.task, p.order.members) : [])))];
+    const place = placeOf(src);
+    const chip = !goal.done && goal.left > 0 ? `${place} · ${fmt(H.placeGoal, { 평가: goal.name, n: String(goal.left) })}` : place;
+    body = (
+      <div class="wf-home">
+        <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
+        <div class="wf-pad">
           {planning && !sub0 && s.activity?.phase === 'prep' && <ComebackPlan s={s} run={run} withLine={false} />}
-          {planning && text}
-          {tips && planning && <button class="link" onClick={() => run((x) => act.skipTips(x))}>안내 건너뛰기(모든 기능 열기)</button>}
-          {handPlan && <SlotRows s={s} plans={plans} pending={sub0?.slot} target={sub0?.slot ?? (target && !plans.find((p) => p.slot === target)?.locked ? target : null)} on={onSlot} />}
-          {s.phase === 'running' && <RunPanel s={s} />}
-          {s.phase === 'night' && <NightPanel s={s} />}
-          {prompt && <p class="scene-q">{prompt}</p>}
+          <div class="home-titlerow">
+            <h1 class="home-title">{H.title}</h1>
+            {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
+          </div>
+          <Tiles s={s} plans={plans} on={onSlot} />
+          {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
+          <Contacts s={s} goChat={goChat} count={openCount} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
-          {r && <div class="scene-progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>}
-          {list.length > 0 && <Choices list={list} />}
-          {planning && h && !h.cards.length && !sub0 && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
-        </>
-      )}
+          <details class="brief">
+            <summary>{H.brief}</summary>
+            <div class="scene-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+          </details>
+          {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          {after}
+        </div>
+        <MainBar label={H.startDay} kind="go" onClick={() => run((x) => act.hand.start(x))} />
+      </div>
+    );
+  } else if (s.phase === 'running' && s.running) {
+    body = <div class="wf-run"><RunStage s={s} onPick={setPeek} /><div class="wf-pad wf-after">{after}</div></div>;
+  } else if (s.phase === 'night') {
+    body = (
+      <div class="wf-night">
+        <NightStage s={s} onPick={setPeek} />
+        <div class="wf-pad wf-after">
+          {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
+          {after}
+        </div>
+        <MainBar label={H.endDay} kind="go" note={openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined} onClick={() => run((x) => act.endDay(x))} />
+      </div>
+    );
+  } else {
+    body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;
+  }
+  return (
+    <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
+      {guide.length > 0 && <div class="wf-pad">{guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}</div>}
+      {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
+      {body}
     </div>
   );
 }
-

@@ -22,6 +22,7 @@ import { ActivityOverlay } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode } from './DayHand';
+import { HAND_DATA } from '../core/hand';
 import { gainDays, rankChanges, recentGain } from '../core/today';
 import { StatusBar } from './StatusBar';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -329,14 +330,15 @@ function Today({ s, run, choose, goChat, goFw }: { s: GameState; run: Run; choos
     return (
       <section class="today pane pane-today is-scene">
         <FirstWeek s={s} run={run} go={goFw} />
-        <DayHand s={s} run={run} goChat={goChat} />
-        {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
-        {today.length > 0 && (
-          <>
-            <h2>오늘 있었던 일</h2>
-            {today.map((c) => <Card key={c.id} c={c} s={s} />)}
-          </>
-        )}
+        <DayHand s={s} run={run} goChat={goChat} after={<>
+          {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
+          {today.length > 0 && (
+            <details class="more-results">
+              <summary>{HAND_DATA.home.resultMore} ({today.length})</summary>
+              {today.map((c) => <Card key={c.id} c={c} s={s} />)}
+            </details>
+          )}
+        </>} />
       </section>
     );
   }
