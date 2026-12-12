@@ -3,7 +3,7 @@
 import tasksJson from '../../data/tasks.json';
 import handJson from '../../data/hand.json';
 import activityJson from '../../data/activity.json';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { buildEvent, growthAmount, mergeEffects, type Effects } from './effects';
 export { growthAmount };
 import type { GameEvent } from './events';
@@ -12,6 +12,7 @@ import { meetsNeed, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
 import { taskFamiliarity, type Familiar } from './raising';
+import { paidKindCost, paidSuccess, type PaidKind } from './support-state';
 
 export interface Approach {
   id: string;
@@ -41,6 +42,8 @@ export interface TaskDef {
   fail: Effects;
   text: Record<Grade, string>;
   approaches: Approach[];
+  /** DEC-129 돈으로 사는 업무(외부 레슨 · 병원 동행 · 짧은 휴가 · 회식): 종류 표시. 효과 · 돈은 rules.json support가 불러올 때 채움(아래). */
+  paid?: PaidKind;
   /** 판정 없이 성공 효과만(고정 메뉴: 연습 맡기기 · 쉬게 하기, DEC-078). */
   nocheck?: boolean;
   /** 데뷔 뒤 확률로 붙는 덤 효과(다 같이 외출 → 목격담). 확률은 rules hand.outingRisk. */
@@ -50,6 +53,13 @@ export interface TaskDef {
 }
 
 export const TASKS: TaskDef[] = (tasksJson as unknown as { tasks: TaskDef[] }).tasks;
+// DEC-129: 돈으로 사는 업무는 숫자를 rules.json support에서 채움(값은 한 곳). 돈은 접근 방식 always에 붙여 판정 결과와 상관없이 나가게 함.
+for (const t of TASKS) {
+  if (!t.paid) continue;
+  Object.assign(t.success, paidSuccess(t.paid, RULES));
+  if (t.paid === 'lesson') t.energy = RULES.support.lesson.managerEnergy;
+  for (const a of t.approaches) a.always = mergeEffects(a.always, { 'co.balance': -paidKindCost(t.paid, RULES) });
+}
 export const AREAS: string[] = [...new Set(TASKS.map((t) => t.area))];
 /** 하루 카드의 고정 메뉴(data/hand.json fixed). 업무 목록(TASKS · AREAS)에는 안 들어감. */
 export const FIXED_TASKS: TaskDef[] = (handJson as unknown as { fixed: TaskDef[] }).fixed;

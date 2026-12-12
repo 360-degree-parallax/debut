@@ -27,6 +27,7 @@ import { CORE_SKILLS, SKILLS, type GameState, type HandCard, type SlotId } from 
 import { Rng } from '../src/core/rng';
 import { previewOrder, slotOrder } from '../src/core/hand';
 import { approachOpen, taskDef } from '../src/core/tasks';
+import { paidKindCost } from '../src/core/support-state';
 import { ACTIONS, actionDef, actionLock, offIncidentDef, offOptionOpen, targetCount } from '../src/core/week';
 
 export type Strat = 'random' | 'goal' | 'train' | 'care' | 'balanced' | 'asks' | 'spam' | 'combo' | 'bfirst' | 'trainad';
@@ -36,7 +37,16 @@ export const STRAT_NAME: Record<Strat, string> = {
 };
 
 export const TRAIN = new Set(['train_solo', 'train_joint', 'train_team4', 'train_variety', 'practice_group', 'train_drill']);
-export const CARE = new Set(['sched_rest', 'rest_dorm', 'rest_one', 'rest_out', 'care_clinic', 'care_talk', 'rel_meal', 'sched_coord', 'rel_mediate']);
+export const CARE = new Set(['sched_rest', 'rest_dorm', 'rest_one', 'rest_out', 'care_clinic', 'care_leave', 'care_dinner', 'care_talk', 'rel_meal', 'sched_coord', 'rel_mediate']);
+/** DEC-129 돈으로 사는 일(외부 레슨 · 병원 동행 · 짧은 휴가 · 회식) */
+export const PAID = new Set(['lesson_ext', 'care_clinic', 'care_leave', 'care_dinner']);
+/** DEC-129 시뮬 플레이어: 잔고가 이 값을 넘을 때만 돈으로 사는 일을 고름(완충). 균형 · 무작위 · 요청 · 조합은 BUFFER(고정비 약 11달치 — 앨범 제작비 같은 큰 지출이 와도 안 내려가게), 훈련 위주(돈 압박엔 응함)는 가난한 편이라 BUFFER_ADAPT */
+export const BUFFER = 8_000_000;
+export const BUFFER_ADAPT = 2_000_000;
+/** DEC-129 짧은 휴가 · 병원은 값이 작고 무너짐을 막는 일이라 잔고가 이만큼만 넘으면 삼 */
+export const BUFFER_CARE = 1_000_000;
+/** DEC-129 시뮬 플레이어의 레슨 예산: 28일에 이만큼까지(월 수입 약 75만 안에서 쓰는 사람 흉내) */
+export const LESSONS_PER_MONTH = 4;
 export const FIELD = new Set(['field_escort', 'field_shoot', 'pr_fan', 'pr_monitor', 'pr_statement', 'ext_meeting', 'ext_fee', 'co_report', 'co_ceo']);
 export const MONEYISH = new Set(['ext_meeting', 'ext_fee', 'field_shoot', 'co_report', 'co_ceo']);
 export const POP_TASKS = new Set(['field_escort', 'field_shoot', 'ext_meeting']); // 인기가 오르는 업무(tasks.json group.popularity)
@@ -73,6 +83,8 @@ export interface YearRun {
   group: { popularity: number; fandom: number; opinion: number };
   goalsDone: string[];
   press: { limitedDays: number; warned: boolean; bored: number; maxBored: number; paidChosen: number; paidOffered: number };
+  /** DEC-129 돈으로 산 것: 쓴 돈 합 · 횟수(업무 id별) */
+  support: { spent: number; count: Record<string, number> };
   wins: number; nominee: number; shows: number; awards: number;
   trust: number;
   rel: { rapport: number; chemi: number; guard: number }; // 해 끝 멤버 평균 라포 · 케미 · 경계(숨은 값, 보고서용)
@@ -115,7 +127,7 @@ function scanRanges(st: GameState, out: string[]): void {
   if (!Number.isFinite(st.company.balance)) out.push(`company.balance=${st.company.balance}`);
 }
 
-type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string> };
+type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[] };
 
 // ── 보조: 칸 고르기 ───────────────────────────────────────
 const tiredNow = (st: GameState) => {
@@ -159,7 +171,9 @@ function planFor(ctx: Ctx, o: Opt): Plan {
   const arity = o.prog?.arity ?? 0;
   const def = taskDef(o.task);
   const ids = st.members.map((m) => m.id);
-  const openAppr = def ? def.approaches.filter((a) => approachOpen(st, a, R)) : [];
+  const debutedNow = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+  // DEC-129 레슨: 데뷔 전에는 평가에 드는 본업 3축(보컬 · 댄스 · 래핑)만 삼(보이는 목표 줄)
+  const openAppr = def ? def.approaches.filter((a) => approachOpen(st, a, R) && (o.task !== 'lesson_ext' || debutedNow || (CORE_SKILLS as string[]).includes(a.grow ?? ''))) : [];
   if (ctx.strat === 'random') {
     const pool = [...ids];
     const members = arity >= ids.length ? ids : Array.from({ length: arity }, () => pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!);
@@ -210,7 +224,7 @@ function place(ctx: Ctx, slot: SlotId, o: Opt, taken: Set<string>): boolean {
   if (o.kind === 'card' && o.card) { ok = act.hand.place(st, slot, o.card.uid); if (ok) { taken.add(o.card.uid); const k = `${o.card.kind}:${o.card.task}`; ctx.run.chosen[k] = (ctx.run.chosen[k] ?? 0) + 1; if (o.card.title === PRESSURE_TEXT.card.title) ctx.run.press.paidChosen++; } }
   else if (o.kind === 'practice') ok = placeFixed(st, slot, { type: 'practice' });
   else if (o.kind === 'rest') ok = placeFixed(st, slot, { type: 'rest', approach: 'dorm', member: null });
-  else if (o.prog) ok = act.hand.program(st, slot, o.prog.id, plan.members);
+  else if (o.prog) { ok = act.hand.program(st, slot, o.prog.id, plan.members); if (ok && o.task === 'lesson_ext') ctx.lessonDays.push(st.day); }
   if (ok && plan.approach) act.hand.approach(st, slot, plan.approach);
   return ok;
 }
@@ -237,7 +251,7 @@ function famMult(st: GameState, o: Opt): number {
   }
   return worst;
 }
-const growthy = (task: string) => TRAIN.has(task) && task !== 'practice_group';
+const growthy = (task: string) => (TRAIN.has(task) && task !== 'practice_group') || task === 'lesson_ext';
 
 function askBonus(st: GameState, o: Opt): number {
   let b = 0;
@@ -269,6 +283,35 @@ function goalBonus(st: GameState, o: Opt): number {
   }
 }
 
+const rich = (st: GameState, ctx?: Ctx) => st.company.balance > (ctx?.adapt ? BUFFER_ADAPT : BUFFER);
+/** 가장 지친 멤버가 무너짐 선(company.breakdown)에 가까운가 */
+const nearBreak = (st: GameState) => st.members.some((m) => m.state.stamina < R.company.breakdown.stamina + 8 || m.state.mental < R.company.breakdown.mental + 8);
+/** DEC-129 돈으로 사는 일을 고를 수 있는 시뮬 플레이어: 균형 · 요청 · 조합 · 무작위 · 훈련 위주(trainad)가 완충 위일 때만. 고집형 훈련 · 돌봄만 · 목표욕심은 안 삼(이전 판과 비교용). */
+const lessonBudgetLeft = (ctx: Ctx): boolean => ctx.lessonDays.filter((d) => d > ctx.st.day - 28).length < LESSONS_PER_MONTH;
+const canBuy = (ctx: Ctx, o?: Opt): boolean => {
+  if (!(ctx.adapt || ctx.strat === 'balanced' || ctx.strat === 'asks' || ctx.strat === 'combo' || ctx.strat === 'random')) return false;
+  if (o && (o.task === 'care_leave' || o.task === 'care_clinic') && ctx.strat !== 'random') return ctx.st.company.balance > BUFFER_CARE; // 무작위는 완충을 넘을 때만(아무 데나 안 써서 이전 판과 비교가 되게)
+  return rich(ctx.st, ctx) && (!o || o.task !== 'lesson_ext' || lessonBudgetLeft(ctx));
+};
+/** DEC-129 균형: 잔고가 완충을 넘으면 오전에 외부 레슨을 사고, 지쳤거나 무너짐 선이 가까우면 쉬는 것 대신 짧은 휴가 · 병원을 삼. 회식은 의욕이 낮을 때. */
+function paidBalanced(ctx: Ctx, o: Opt, slot: SlotId): number {
+  const st = ctx.st;
+  if (!PAID.has(o.task) || ctx.strat === 'random' || !canBuy(ctx, o)) return 0;
+  if (o.task === 'lesson_ext') return tiredNow(st) || slot === 'pm' ? 0 : 40; // 레슨은 하루 한 번(오전)만
+  if (o.task === 'care_leave') return nearBreak(st) ? 70 : tiredNow(st) ? 12 : 0;
+  if (o.task === 'care_clinic') return nearBreak(st) ? 40 : 0;
+  if (o.task === 'care_dinner') return avg(st.members.map((m) => m.state.motivation)) < 45 ? 30 : 0;
+  return 0;
+}
+/** DEC-129 훈련 위주(돈 압박엔 응함, trainad): 잔고가 넘치면 레슨을 사고(훈련의 연장), 무너짐 선이 가까우면 휴가. 고집형(train)은 안 삼. */
+function paidTrain(ctx: Ctx, o: Opt): number {
+  const st = ctx.st;
+  if (!ctx.adapt || !PAID.has(o.task) || !canBuy(ctx, o)) return 0;
+  if (o.task === 'lesson_ext') return 130;
+  if (o.task === 'care_leave') return nearBreak(st) ? 150 : 0;
+  return 0;
+}
+
 function scoreOpt(ctx: Ctx, slot: SlotId, o: Opt): number {
   const st = ctx.st;
   const tired = tiredNow(st);
@@ -276,11 +319,11 @@ function scoreOpt(ctx: Ctx, slot: SlotId, o: Opt): number {
   const fm = famMult(st, o);
   switch (ctx.strat) {
     case 'spam': return (TRAIN.has(o.task) ? 100 : 0) + (o.task === 'train_solo' ? 30 : growthy(o.task) ? 10 : 0);
-    case 'train': return (ctx.adapt && debtStage(st) === 2 && o.card?.title === PRESSURE_TEXT.card.title ? 140 : 0) + (TRAIN.has(o.task) ? 100 : 0) + (growthy(o.task) ? 20 : 0) * fm + ch * 10 + (o.kind === 'card' ? 2 : 0);
+    case 'train': return paidTrain(ctx, o) + (ctx.adapt && debtStage(st) === 2 && o.card?.title === PRESSURE_TEXT.card.title ? 140 : 0) + (TRAIN.has(o.task) ? 100 : 0) + (growthy(o.task) ? 20 : 0) * fm + ch * 10 + (o.kind === 'card' ? 2 : 0);
     case 'care': return (CARE.has(o.task) ? 100 : 0) + (o.task === 'care_talk' || o.task.startsWith('rest') || o.task === 'sched_rest' ? 10 : 0) + ch * 5;
     case 'goal': return goalBonus(st, o) * (growthy(o.task) ? fm : 1) + ch * 20 + (o.urgent ? 25 : 0) - (tired && !CARE.has(o.task) ? 30 : 0) + (tired && CARE.has(o.task) ? 35 : 0);
     case 'balanced': case 'asks': case 'combo': {
-      let s = ch * 15;
+      let s = ch * 15 + paidBalanced(ctx, o, slot);
       if (o.urgent) s += 60;
       if (tired) s += CARE.has(o.task) ? 70 : -10;
       else if (slot === 'am') s += growthy(o.task) ? 45 * fm : TRAIN.has(o.task) ? 10 : 0;
@@ -319,7 +362,7 @@ function pickHandDay(ctx: Ctx): void {
   if (ctx.strat === 'random' && ctx.pol.next() < 0.3 && act.hand.reroll(st)) { /* 다시 뽑기 */ }
   for (const slot of SLOTS) {
     if (!slotFree(st, slot)) continue;
-    const opts = options(st, taken);
+    const opts = options(st, taken).filter((o) => !PAID.has(o.task) || canBuy(ctx, o)); // DEC-129 돈으로 사는 일은 사는 전략이 부자일 때만(그 밖에는 목록에 없는 것처럼)
     let best: Opt | undefined;
     if (ctx.strat === 'random') best = opts[ctx.pol.int(0, opts.length - 1)];
     else { let bs = -Infinity; for (const o of opts) { const s = scoreOpt(ctx, slot, o) + ctx.pol.next() * 0.01; if (s > bs) { bs = s; best = o; } } }
@@ -519,7 +562,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
@@ -537,7 +580,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
     act.t4.nameGroup(st, '온새미');
     act.t4.done(st, false);
   } catch (e) { run.crash = `시작 ${(e as Error).stack?.split('\n').slice(0, 4).join(' | ')}`; run.ms = Date.now() - t0; return run; }
-  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set() };
+  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set(), lessonDays: [] };
   const seenInc = new Set<string>();
   const seenAsk = new Set<string>();
   const seenFu = new Set<string>();
@@ -570,6 +613,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
             bump(run.tasks, r.def.id, grade);
             run.approaches[`${r.def.id}.${r.approach.id}`] = (run.approaches[`${r.def.id}.${r.approach.id}`] ?? 0) + 1;
             if (r.combo) run.combos[r.combo.id] = (run.combos[r.combo.id] ?? 0) + 1;
+            if (r.def.paid) { run.support.spent += paidKindCost(r.def.paid, R); run.support.count[r.def.id] = (run.support.count[r.def.id] ?? 0) + 1; }
           }
           housekeeping(ctx);
         }

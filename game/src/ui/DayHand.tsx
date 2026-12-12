@@ -4,7 +4,7 @@ import { runSceneOf } from './Npc';
 import { hasArt } from '../art';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
+import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SUPPORT_TEXT, leaveConflict, taskCost, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME } from '../core/judge';
 import { motionOf, valueLine } from '../core/homeview';
 import { GutMeter, MoodRow, StatusBand, gutText } from './HomeBits';
@@ -32,7 +32,7 @@ import { MemberFace } from './Face';
 import { BodySprite } from './BodySprite';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
-import { Num } from './num';
+import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
@@ -517,7 +517,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     const tgt = target && !locked(target) ? target : null;
     const pg = prog && !locked(prog.slot) ? prog : null;
     if (pg) {
-      const progs = programsFor(s, R);
+      const progs = programsFor(s, R, pg.slot);
       const def = pg.id ? progs.find((x) => x.id === pg.id) : undefined;
       const place = (d: ProgramView, members: string[]) => {
         play('select');
@@ -529,22 +529,24 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       };
       if (def && def.arity > 0) {
         prompt = pg.picked.length ? HAND_DATA.ui.pickTwo : HAND_DATA.ui.pickOne;
-        list = s.members.filter((m) => !pg.picked.includes(m.id)).map((m) => ({
-          key: m.id, label: m.name,
+        list = s.members.filter((m) => !pg.picked.includes(m.id)).map((m) => {
+          const busy = leaveConflict(s, R, pg.slot, def.task, [m.id]); // DEC-129 휴가 멤버는 그날 다른 칸에 못 들어감
+          return {
+          key: m.id, label: m.name, disabled: busy, sub: busy ? SUPPORT_TEXT.ui.onLeave : undefined,
           on: () => {
             const picked = [...pg.picked, m.id];
             if (picked.length >= def.arity) place(def, picked); else setProg({ ...pg, picked });
           },
-        }));
+        }; });
         subBack = () => setProg({ slot: pg.slot, id: null, picked: [] });
       } else {
         prompt = HAND_DATA.ui.programAsk;
         list = progs.map((d) => {
           const o = d.arity === 0 ? { task: d.task, approach: defaultApproach(s, d.task, d.approach, R) ?? d.approach, members: [] as string[] } : null;
           return {
-            key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.ok ? HAND_DATA.programNote[d.id] : HAND_DATA.ui.noMember, disabled: !d.ok,
+            key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.why === 'member' ? HAND_DATA.ui.noMember : d.why === 'money' ? SUPPORT_TEXT.ui.noMoney : HAND_DATA.programNote[d.id] ?? SUPPORT_TEXT.programNote[d.id], disabled: !d.ok,
             fx: o ? taskHint(s, d.task, o.approach, [], R) : undefined,
-            prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: o && !taskDef(d.task)?.nocheck ? gutText(previewOrder(s, o, R, pg.slot)?.chance ?? 0) : undefined,
+            prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: d.cost > 0 ? money(d.cost) : o && !taskDef(d.task)?.nocheck ? gutText(previewOrder(s, o, R, pg.slot)?.chance ?? 0) : undefined,
             on: () => (d.arity === 0 ? place(d, []) : setProg({ slot: pg.slot, id: d.id, picked: [] })),
           };
         });
@@ -564,7 +566,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
             fx: taskHint(s, t.id, a.id, c.members, R),
-            meta: open ? gutText(pct) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
+            meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });

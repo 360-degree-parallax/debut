@@ -461,13 +461,31 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await progRow.first().click();
       await page.waitForTimeout(60);
       const nProg = await page.locator('.choices .choice.k-program').count();
-      await rec(nProg >= 3 && nProg <= 5 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~5개가 아님)`);
+      await rec(nProg >= 3 && nProg <= 9 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~9개가 아님)`); // 5개 + DEC-129 레슨 · 케어 4줄(기능이 열린 뒤)
       if (nProg > 1) {
         await page.locator('.choices .choice.k-program').nth(1).click(); // 대상이 있는 프로그램이면 멤버 고르기
         await page.waitForTimeout(60);
         await rec('직접 일정 잡기 · 다음 단계');
       }
       for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
+      // DEC-129 돈으로 사는 일: (카드 목록으로 돌아온 뒤) 직접 일정 잡기 → 레슨 줄(돈 · 설명) → 대상 고르기 → 레슨 방식(축) 고르기
+      if (await progRow.count()) {
+        await progRow.first().click();
+        await page.waitForTimeout(60);
+        const lessonRow = page.locator('.choices .choice.k-program', { hasText: '외부 레슨' });
+        if (await lessonRow.count()) {
+          await rec('직접 일정 잡기 · 레슨 · 케어 줄');
+          await lessonRow.first().click();
+          await page.waitForTimeout(60);
+          await rec('외부 레슨 · 대상 고르기');
+          await page.locator('.choices .choice:not([disabled])').first().click();
+          await page.waitForTimeout(60);
+          if (await page.locator('.choices .choice').count() > 2) await rec('외부 레슨 · 방식(축) 고르기');
+          await page.locator('.choices .choice:not([disabled])').first().click(); // 방식 하나 → 칸이 채워짐
+          await page.waitForTimeout(60);
+          if (await page.locator('.wf-home').count()) await rec('오늘 홈(레슨 칸 채움 · 잔고 줄 미리 보기)');
+        } else for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
+      }
     } else await rec('직접 일정 잡기(고정 일정이 칸을 잠금 · 안 보임)');
     if (await page.locator('.pickback').count()) { await page.locator('.pickback').first().click(); await page.waitForTimeout(40); }
   } else await rec('오늘 칸(고정 일정이 두 칸을 잠금)');

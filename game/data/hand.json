@@ -77,7 +77,7 @@
     "practice_group": "training", "train_solo": "training", "train_joint": "training", "train_team4": "training", "train_drill": "training", "song_rehearsal": "training", "train_variety": "training",
     "field_shoot": "producing",
     "sched_coord": "schedule", "field_escort": "schedule", "ext_meeting": "schedule", "pr_fan": "schedule",
-    "rest_dorm": "care", "rest_one": "care", "rest_out": "care", "sched_rest": "care", "care_clinic": "care", "care_talk": "care",
+    "rest_dorm": "care", "rest_one": "care", "rest_out": "care", "sched_rest": "care", "care_clinic": "care", "care_talk": "care", "lesson_ext": "training", "care_leave": "care", "care_dinner": "connect",
     "rel_meal": "connect", "rel_mediate": "connect",
     "co_report": "management", "co_ceo": "management", "pr_monitor": "management", "pr_statement": "management", "ext_fee": "management",
     "act_prep_concept": "producing", "act_prep_record": "producing", "act_prep_dance": "training", "act_prep_shoot": "producing",

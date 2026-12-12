@@ -50,7 +50,7 @@ describe('선택 전 미리 보기 = 실행 판정', () => {
       const members = ids.slice(0, t.arity);
       const p = previewTask(st, { task: t.id, approach: a.id, members }, R)!;
       const res = resolveTask(st, { uid: 'x', task: t.id, approach: a.id, members }, 600, new Rng(1), R);
-      expect(p.chance).toBe(res.roll.target);
+      expect(p.chance).toBe(t.nocheck ? null : res.roll.target); // DEC-129 돈으로 사는 업무는 판정 없음
       n++;
     }
     expect(n).toBeGreaterThan(30);

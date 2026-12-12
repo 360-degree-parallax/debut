@@ -260,8 +260,8 @@ describe('판정(DEC-073)', () => {
     st.manager.xp.coord = 10;
     expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
   });
-  it('업무 21개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
-    expect(TASKS).toHaveLength(21);
+  it('업무 24개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
+    expect(TASKS).toHaveLength(24);
     const st = fresh();
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
     for (const t of TASKS) for (const a of t.approaches) {

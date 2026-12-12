@@ -43,7 +43,7 @@ describe('직접 일정 잡기 — 기본 프로그램', () => {
     it(`${name}: 3~5개 · 연습 맡기기 · 쉬게 하기 포함 · 늘 고를 수 있음`, () => {
       const st = set(fresh());
       expect(programPeriod(st)).toBe(name);
-      const ps = programsFor(st, R);
+      const ps = programsFor(st, R).filter((p) => !R.support.programs.some((x) => x.id === p.id)); // DEC-129 돈으로 사는 줄은 따로(tests/dec129.test.ts)
       expect(ps.length).toBeGreaterThanOrEqual(3);
       expect(ps.length).toBeLessThanOrEqual(5);
       expect(ps.map((p) => p.task)).toEqual(expect.arrayContaining(['practice_group', 'rest_dorm']));

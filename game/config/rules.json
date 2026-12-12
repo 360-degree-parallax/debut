@@ -2265,10 +2265,10 @@
         "dayRecovery": 1,
         "restExtra": 1,
         "rest": ["rest_dorm", "rest_one", "rest_out", "sched_rest"],
-        "skip": ["train_drill", "practice_group"]
+        "skip": ["train_drill", "practice_group", "lesson_ext"]
       },
       "status": "가안",
-      "source": "DEC-120 ④ 익숙함 — (멤버 · 업무 · 키우는 축)마다 셈 n(접근 방식마다 축이 다른 업무는 축별로: 보컬만 계속이면 익숙, 보컬 → 댄스는 다른 연습. tests/balance.test.ts 시뮬 근거): 성장이 있는 업무를 칸에서 마칠 때마다 +1(최대 cap), 하루가 끝날 때 그 업무를 안 한 날은 −dayRecovery, 그날 쉬는 업무(rest)를 했으면 모든 셈 −restExtra 더. 성장 배율 = mults[min(n, 끝)] (1 · 80 · 60 · 40%). 체력 · 숨김 관계 효과는 안 줄임. skip = 특별 훈련 주간 전용 업무(train_drill) · 연습 맡기기(practice_group, 빈 칸 기본값 · 전원에게 고르게 조금이라 늘 100%, 시뮬 결과 DEC-120) · 활동기 일정은 늘 건너뜀 · DEC-126 (2026-12-12) 시뮬 조정: mults [1,0.8,0.6,0.4] → [1,0.9,0.8,0.65], 훈련반복 탈퇴 12/40 → 4/40, 데뷔 23/40 → 39/40"
+      "source": "DEC-120 ④ 익숙함 — (멤버 · 업무 · 키우는 축)마다 셈 n(접근 방식마다 축이 다른 업무는 축별로: 보컬만 계속이면 익숙, 보컬 → 댄스는 다른 연습. tests/balance.test.ts 시뮬 근거): 성장이 있는 업무를 칸에서 마칠 때마다 +1(최대 cap), 하루가 끝날 때 그 업무를 안 한 날은 −dayRecovery, 그날 쉬는 업무(rest)를 했으면 모든 셈 −restExtra 더. 성장 배율 = mults[min(n, 끝)] (1 · 80 · 60 · 40%). 체력 · 숨김 관계 효과는 안 줄임. skip = 특별 훈련 주간 전용 업무(train_drill) · 연습 맡기기(practice_group, 빈 칸 기본값 · 전원에게 고르게 조금이라 늘 100%, 시뮬 결과 DEC-120) · 활동기 일정은 늘 건너뜀 · DEC-126 (2026-12-12) 시뮬 조정: mults [1,0.8,0.6,0.4] → [1,0.9,0.8,0.65], 훈련반복 탈퇴 12/40 → 4/40, 데뷔 23/40 → 39/40 · DEC-129 (2026-12-12): skip에 외부 레슨(lesson_ext) 추가 = 돈으로 산 레슨은 익숙함 벌이 없음"
     },
     "combo": {
       "value": {
@@ -2394,6 +2394,49 @@
       "value": 5,
       "status": "가안",
       "source": "DEC-128 — 불만 톡을 처음 보낸 뒤 이만큼 날마다 다시 (값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」에서 맞춤)"
+    }
+  },
+  "support": {
+    "_about": "DEC-129 ① 돈을 써서 사는 것: 외부 레슨 · 멤버 케어(병원 동행 · 짧은 휴가 · 회식). 엔진은 src/core/hand.ts(칸 · 돈 막기) · support-state.ts(값 읽기) · tasks.ts(효과 채우기), 업무 틀은 data/tasks.json(paid 표시), 글은 data/support.json(자리글). 모두 가안. 매니저 재량(대표 결재 없음).",
+    "openFeature": {
+      "value": "reroll",
+      "status": "가안",
+      "source": "DEC-129 — 이 기능이 열린 날부터(새 저장 DAY 4, 안내 건너뛰기면 처음부터) 직접 일정 잡기에 레슨 · 케어 줄이 보임. 첫 이틀 튜토리얼 · 첫 주 안내를 건드리지 않으려고 늦춤"
+    },
+    "programs": {
+      "value": [
+        { "id": "lesson", "task": "lesson_ext", "approach": "vocal" },
+        { "id": "clinic", "task": "care_clinic", "approach": "together" },
+        { "id": "leave", "task": "care_leave", "approach": "short" },
+        { "id": "dinner", "task": "care_dinner", "approach": "team" }
+      ],
+      "status": "가안",
+      "source": "DEC-129 · 07-ideation/money-recognition-uses-2026-12-12.md 쓰임 2 · 6 — 직접 일정 잡기(rules hand.programs) 끝에 붙는 줄. 손패 카드가 아니라 늘 고를 수 있는 쪽으로 둠(돈은 사람이 쓰기로 정한 곳에서만 나가야 하므로 운에 맡기지 않음). 병원 동행(care_clinic)은 손패 틀(hand.json)에 한 번도 없어 죽은 카드였음 → 여기서 되살림"
+    },
+    "lesson": {
+      "value": { "cost": 150000, "grow": 1.2, "growMult": 1.5, "stamina": -12, "motivation": 1, "managerEnergy": 1 },
+      "status": "가안",
+      "source": "DEC-129 ② — 외부 레슨 1회(멤버 한 명, 한 칸). cost = 돈(월 수입 약 75만의 1/5, 데뷔 전 시작 잔고 300만의 1/20). 성장 = 개인 연습(train_solo m.grow 1.2)의 growMult(1.5)배, 익숙함 배율을 안 받고 셈에도 안 넣음(rules raising.familiarity.skip). 판정 없이 성공(돈을 낸 일은 운에 안 맡김). 체력 개인 연습 −16보다 가벼움. 매니저 기력 managerEnergy"
+    },
+    "clinic": {
+      "value": { "cost": 100000 },
+      "status": "가안",
+      "source": "DEC-129 ⑥ — 병원 동행 진료비(방식과 상관없이 낸 판). 효과는 data/tasks.json care_clinic 그대로(체력 +15 · 대성공이면 더)"
+    },
+    "leave": {
+      "value": { "cost": 50000, "stamina": 40, "mental": 20, "motivation": 4, "rapport": 1 },
+      "status": "가안",
+      "source": "DEC-129 ⑥ — 짧은 휴가(한 명 한 칸, 판정 없음). 한 명 빼 주기(rest_one 체력 +22 · 멘탈 +8, 돈 안 듦, 다른 멤버 서운함)보다 크게 회복하고 서운함이 없는 대신 휴가비. 같은 날 다른 칸에 그 멤버를 못 넣음"
+    },
+    "dinner": {
+      "value": { "cost": 150000, "motivation": 4, "mental": 4, "chemi": 1.5, "rapport": 0.5 },
+      "status": "가안",
+      "source": "DEC-129 ⑥ — 회식(전원 한 칸, 판정 없음). 의욕 · 멘탈 조금 + 매니저와 관계(숨김) 조금. 전원 외출(rest_out 30만)보다 작게"
+    },
+    "minBalance": {
+      "value": 0,
+      "status": "가안",
+      "source": "DEC-129 — 돈을 쓰고 난 잔고가 이 값 아래로 내려가면 못 고름(비활성 + 이유). 오늘 칸에 이미 걸린 레슨 · 케어 값도 더해서 셈"
     }
   },
   "song": {
