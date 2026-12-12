@@ -254,7 +254,8 @@ function NightPanel({ s }: { s: GameState }) {
   );
 }
 
-export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: () => void }) {
+/** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
+export function DayHand({ s, run, goChat, openApproach }: { s: GameState; run: Run; goChat: () => void; openApproach?: string | null }) {
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -271,6 +272,15 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   const apprOpen = featureOpen(s, 'approach', R);
   const openCount = s.incidents.filter((i) => i.status === 'open' && !i.blocking).length + chatWaiting(s); // 사건 연락 + 답 기다리는 톡(LINK)
   const tips = s.opening && !s.opening.skipTips && s.opening.stage !== 'done' && Object.values(R.opening.unlocks).some((d) => d > s.day);
+
+  useEffect(() => {
+    if (!openApproach || !planning || !h) return;
+    const c = h.cards.find((x) => x.uid === openApproach);
+    const slot = SLOTS.find((x) => !h.slots[x]);
+    if (!c || !slot) return;
+    run((x) => act.hand.place(x, slot, c.uid));
+    if (apprOpen) setSub({ slot, step: 'approach' });
+  }, [openApproach]);
 
   // 글: 브리핑 3~4문장, 나머지는 「자세히」
   const lines = s.briefing.length ? s.briefing : ['조용한 아침이다.'];
