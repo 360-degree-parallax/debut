@@ -10,6 +10,7 @@ import {
 import { act, R } from '../game';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
+import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
 import './opening.css';
 import './company.css';
@@ -236,7 +237,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
             {views.map((c) => (
               <li key={c.id} class={`sel-row ${c.picked ? 'on' : ''}`}>
                 <button class="sel-open" onClick={() => { setOpen(c.id); setErr(null); }} aria-label={`${c.name} 면접 보기`}>
-                  <Face face={c.face} size={40} />
+                  <span class="roster-pixel-frame roster-pixel-list"><RosterPixel id={c.id} kind="portrait" fallback={<Face face={c.face} size={36} />} /></span>
                   <span class="sel-body">
                     <b>{c.name}{c.picked && <span class="sel-mark"> · 데뷔조</span>}</b>
                     <span class="sel-words">{c.words.join(' · ')}</span>
@@ -256,7 +257,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
         <div class="sel-detail">
           <button class="link sel-back" onClick={() => setOpen(null)}>← 여덟 명 다시 보기</button>
           <div class="sel-who">
-            <span class="sel-portrait"><Face face={v.face} size={96} /></span>
+            <span class="roster-pixel-frame roster-pixel-detail"><RosterPixel id={v.id} kind="portrait" fallback={<Face face={v.face} size={64} />} /></span>
             <div>
               <b class="sel-name">{v.name}{v.picked && <span class="sel-mark"> · 데뷔조</span>}</b>
               <div class="sel-chips">{v.words.map((w) => <span key={w} class="chip">{w}</span>)}</div>
