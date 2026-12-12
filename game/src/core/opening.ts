@@ -148,7 +148,7 @@ export const SELECT_QUESTIONS = SEL.questions.map((q) => ({ id: q.id, label: q.l
 
 const pickBy = <T>(list: T[], key: string): T => list[hashStr(key) % list.length]!;
 
-/** 어긋남 폭: 발굴 + 눈치(관찰) 단계가 높을수록 작음(가안). */
+/** 어긋남 폭: 발굴 + 통찰력(관찰) 단계가 높을수록 작음(가안). */
 export function selectSkew(st: GameState, R: Rules): number {
   const K = R.opening.select.skew;
   const lv = skillLevel(st, 'scout', R) + skillLevel(st, 'observe', R);
