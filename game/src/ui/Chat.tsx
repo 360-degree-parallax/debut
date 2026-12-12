@@ -222,13 +222,13 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
       <div class="chat-log" ref={logRef} onClick={() => typeKey && setTypeKey(null)}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
-        {out.map((b, i) => {
+        {out.map((b, i, all) => {
           const d = Math.floor(b.at / 1440);
           const chip = !isNote(b) && b.at >= 0 && (i === 0 || Math.floor(out[i - 1]!.at / 1440) !== d);
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} />
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={all.findIndex((x) => !isNote(x) && x.from === b.from) === i} /* 한 사람 얼굴은 방에서 처음 한 번만 */ />
             </Fragment>
           );
         })}
@@ -272,7 +272,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
-function BubbleView({ s, b, prev, next, typeIt, onTyped }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; typeIt?: boolean; onTyped?: () => void }) {
+function BubbleView({ s, b, prev, next, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
@@ -282,7 +282,7 @@ function BubbleView({ s, b, prev, next, typeIt, onTyped }: { s: GameState; b: Bu
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && time}
-      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <ChatFace id={b.from} mood={b.mood} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <ChatFace id={b.from} mood={b.mood} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
