@@ -21,6 +21,6 @@
 ## 진행 대기
 - 화법 지표 사용자 검토 → Voice Card 통합 가안 → 공통 초기값/밸런스 → 관계 시뮬레이션 → 최종 검수/Spec 이관.
 - 최신 DEC-068: 빙의 전체 보류(DEC-067도 보류). Spec은 최신 기준으로 정리하며 빙의 줄 삽입 금지.
-- 05-validation/codex-instruction-dec059-offseason-2026-12-11.md (후순위, 별도 브랜치)
-- 05-validation/codex-instruction-decision-packets-2026-12-11.md (매니저·회사 미정 결정 자료 M1~M3/C1~C5)
-- 05-validation/codex-instruction-open-items-2026-12-11.md (후순위, codex/open-items): S1 서바이벌 연결(최소 3안, 각 첫 30일), S2 데뷔조 인원, S3 관계/군상극 비중. 각 비교·추천·선택 질문, 빙의 없이. S1→S2→S3 순서. 산출물 con-05-decision-packets-2.md. 후순위 간 상대 순서는 사용자 추후 조정 가능.
+- 05-validation/codex-instruction-dec059-offseason-2026-12-11.md (지움 — git 기록) (후순위, 별도 브랜치)
+- 05-validation/codex-instruction-decision-packets-2026-12-11.md (지움 — git 기록) (매니저·회사 미정 결정 자료 M1~M3/C1~C5)
+- 05-validation/codex-instruction-open-items-2026-12-11.md (지움 — git 기록) (후순위, codex/open-items): S1 서바이벌 연결(최소 3안, 각 첫 30일), S2 데뷔조 인원, S3 관계/군상극 비중. 각 비교·추천·선택 질문, 빙의 없이. S1→S2→S3 순서. 산출물 con-05-decision-packets-2.md. 후순위 간 상대 순서는 사용자 추후 조정 가능.

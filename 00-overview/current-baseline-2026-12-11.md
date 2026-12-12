@@ -10,15 +10,15 @@
 | 영역 | 기준 문서 | 상태 |
 |---|---|---|
 | 프로젝트 정의 | [project-vision](project-vision.md) · [README](../README.md) | 확정(DEC-017) |
-| 시나리오 · 콘셉트 | [scenario-baseline](../04-scenario/scenario-baseline.md) | 확정(DEC-017 · 021~031) |
+| 시나리오 · 콘셉트 | [scenario-baseline](../04-scenario/bloom-archive/scenario-baseline.md) | 확정(DEC-017 · 021~031) |
 | 세계관 · 고유명사(PROJECT : BLOOM · BLUV) | [world-baseline](../04-scenario/world-baseline.md) | 확정 |
 | 시즌제 연속성 | [season-continuity-baseline](../04-scenario/season-continuity-baseline.md) | 확정 |
 | BM · 가격 | [bloom-bm-pricing](../02-product/bloom-bm-pricing.md) | 확정안(V5) |
-| 방송 · 경연 운영 | [production-rules-v1](../04-scenario/bloom-survival-production-rules-v1.md) · [format-v02](../04-scenario/bloom-survival-format-v02.md) | 상세 기획안 |
-| 24인 이름 · 외형 | [V5 이름 · 외형](../04-scenario/bloom-cast-v5-names-appearance-claude.md) · [외형 상세](../04-scenario/bloom-cast-v5-appearance-detail-claude.md) | 이름 확정 · 외형 원칙 확정(DEC-036) |
-| 24인 인물 시트 | [19인 시트](../04-scenario/bloom-cast-19-sheets-claude.md) · [관계도](../04-scenario/bloom-relationship-map-claude.md) | 가안 |
-| 레벨 · 연습복 | [등급 시스템 v1](../04-scenario/bloom-class-uniform-system-v1.md) · [착용 규칙](../04-scenario/bloom-cast-uniform-styling-claude.md) | 확정(DEC-038) |
-| EP1 첫 평가 · 숙소 | [첫 평가](../04-scenario/bloom-first-assessment-ep1-claude.md) · 관계도 §5 | 확정(DEC-039 · 040) |
+| 방송 · 경연 운영 | [production-rules-v1](../04-scenario/bloom-archive/bloom-survival-production-rules-v1.md) · [format-v02](../04-scenario/bloom-archive/bloom-survival-format-v02.md) | 상세 기획안 |
+| 24인 이름 · 외형 | [V5 이름 · 외형](../04-scenario/bloom-archive/bloom-cast-v5-names-appearance-claude.md) · [외형 상세](../04-scenario/bloom-archive/bloom-cast-v5-appearance-detail-claude.md) | 이름 확정 · 외형 원칙 확정(DEC-036) |
+| 24인 인물 시트 | [19인 시트](../04-scenario/bloom-archive/bloom-cast-19-sheets-claude.md) · [관계도](../04-scenario/bloom-archive/bloom-relationship-map-claude.md) | 가안 |
+| 레벨 · 연습복 | [등급 시스템 v1](../04-scenario/bloom-archive/bloom-class-uniform-system-v1.md) · [착용 규칙](../04-scenario/bloom-archive/bloom-cast-uniform-styling-claude.md) | 확정(DEC-038) |
+| EP1 첫 평가 · 숙소 | [첫 평가](../04-scenario/bloom-archive/bloom-first-assessment-ep1-claude.md) · 관계도 §5 | 확정(DEC-039 · 040) |
 | 시나리오 문서 전체 지도 | [04-scenario/README](../04-scenario/README.md) | — |
 
 ## 2. 24인 통합표

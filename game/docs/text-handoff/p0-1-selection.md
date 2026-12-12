@@ -1,7 +1,7 @@
 # 글 인계 — P0-1 데뷔조 셀렉 · 팀 소개 카드 · 첫 주 장면 줄 · 첫 주 보고 (DEC-100, 2026-12-12)
 
 Claude가 코드와 자리(키)만 만들었습니다. 아래 키의 글을 Codex가 씁니다. 다 쓰면 그 묶음의 `"_todo": "codex"`를 지웁니다.
-배경: [플레이테스트 개선안 P0-1](../../../05-validation/codex-playtest-ux-code-improvements-2026-12-12.md) · [첫 7일 설계 §1 · §2 DAY1 · §3](../../../05-validation/codex-first-week-experience-2026-12-12.md).
+배경: 플레이테스트 개선안 P0-1(지움 — git 기록) · 첫 7일 설계 §1 · §2 DAY1 · §3(지움 — git 기록).
 
 ## 공통 규칙
 - 파일은 모두 `game/data/opening.json`입니다.

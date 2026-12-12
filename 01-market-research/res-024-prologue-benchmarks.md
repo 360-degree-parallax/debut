@@ -180,4 +180,4 @@
 ## ⑩ 출처
 - https://frontia.ai/ranking (RES-042 수집 목록, 2026-12-10)
 - 각 작품 상세·프롤로그 미리보기: CSV `source_url` 49개 (https://frontia.ai/episodes/<id>, 2026-12-10 관측)
-- 연결: [RES-040 프롤로그 7개(한국판)](frontia-prologue-benchmarks.md) · [RES-039 랭킹(한국판)](frontia-ranking-2026-12-10.md) · [RES-042 여성향 여부](res-042-frontia-female-orientation.md) · [RES-019 포니](res-019-phonie.md) · [실행 지시서 공통 규칙](../05-validation/research-handoff-res-031-038.md)
+- 연결: [RES-040 프롤로그 7개(한국판)](frontia-prologue-benchmarks.md) · [RES-039 랭킹(한국판)](frontia-ranking-2026-12-10.md) · [RES-042 여성향 여부](res-042-frontia-female-orientation.md) · [RES-019 포니](res-019-phonie.md) · 실행 지시서 공통 규칙(지움 — git 기록)

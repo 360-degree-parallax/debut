@@ -1,6 +1,6 @@
 # RES-031 실패·중단한 여성향 IP 및 서비스
 
-조사일 2026-12-10(KST). 지시서: [RES-031](../05-validation/research-handoff-res-031-038.md). 원자료: [data/res-031-failed-ip.csv](data/res-031-failed-ip.csv) (53행).
+조사일 2026-12-10(KST). 지시서: RES-031(지움 — git 기록). 원자료: [data/res-031-failed-ip.csv](data/res-031-failed-ip.csv) (53행).
 근거 등급: A = 공식 공지를 직접 읽음 · B = 언론·제3자 페이지를 직접 읽음 · C = 검색 요약만 봄(원문 못 엶) · U = 미확인.
 표시: [사실] FACT · [해석] INSIGHT · [가설] HYPOTHESIS · [제안] IDEA · [한계] LIMITATION.
 

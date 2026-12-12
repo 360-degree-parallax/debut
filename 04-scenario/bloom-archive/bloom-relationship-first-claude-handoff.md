@@ -16,14 +16,14 @@
 유입은 캐릭터·선택형 릴스·성장 결과, 결제는 관계·서사·수집 중심 가설. 직캠만으로 게임 유저 전환을 가정하지 않음. 초기 3~5분 미니 경연 및 관계/육성 비중 비교 실험; 24인 설정 전체를 준비하되 초기 플레이 등장 분량은 차등. 1인 제작 제약으로 전원 장편 개별 루트/전 공연 리듬게임/풀보이스를 필수화하지 않는다.
 
 ## 3. 이전 작업 파일 (이 브랜치 기준)
-- [프블 용어와 팬덤](../04-scenario/bloom-format-and-fandom-terms-draft.md) 228ec2ea
-- [서바이벌 방송 구조 v0.2](../04-scenario/bloom-survival-format-v02.md) 67fa278e
-- [경연 규칙 후속 조사](../01-market-research/res-055-survival-rules.md) 190d97fc
-- [방송 서사·편집·합숙](../01-market-research/res-056-survival-narrative.md) f2247497
-- [오가닉 유입 포지셔닝](../01-market-research/res-057-organic-acquisition.md) 4200863
-- [플레이 동기/전환](../01-market-research/res-057-player-motivation.md) 84b77d1
-- [관계 중심 육성극 및 24인 필수 조건](../04-scenario/bloom-relationship-first-design-draft.md) 30075fd
-- [잭 잔느 초기 조사](../01-market-research/res-058-jack-jeanne-codex.md) d44f941
+- [프블 용어와 팬덤](bloom-format-and-fandom-terms-draft.md) 228ec2ea
+- [서바이벌 방송 구조 v0.2](bloom-survival-format-v02.md) 67fa278e
+- [경연 규칙 후속 조사](../../01-market-research/res-055-survival-rules.md) 190d97fc
+- [방송 서사·편집·합숙](../../01-market-research/res-056-survival-narrative.md) f2247497
+- [오가닉 유입 포지셔닝](../../01-market-research/res-057-organic-acquisition.md) 4200863
+- [플레이 동기/전환](../../01-market-research/res-057-player-motivation.md) 84b77d1
+- [관계 중심 육성극 및 24인 필수 조건](bloom-relationship-first-design-draft.md) 30075fd
+- [잭 잔느 초기 조사](../../01-market-research/res-058-jack-jeanne-codex.md) d44f941
 - 기존 RES-007/022/032/033/034/046/050/051/052와 RES-026(Gate A) 재사용. 이미 있는 숫자는 다시 수집하지 않는다.
 
 ## 4. Claude 작업 지시 (순차)

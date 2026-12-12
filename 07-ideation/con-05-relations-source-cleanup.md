@@ -81,12 +81,12 @@
 | T24 | 업무 소통 | 미스터리 루머 추적 |
 
 ## 5. 원본 텍스트 인덱스(보존)
-- [관계도 전체](../04-scenario/bloom-relationship-map-claude.md): §0~7. 28쌍, 19개 첫 접점, 숙소 및 나이 라인, 미스터리 관련 기록. 구 §0의 방향별 관계는 현행 규칙 아님.
-- [핵심 5인 V2](../04-scenario/bloom-core-relationships-schema-v2.md): 10쌍의 상세 방향·생활·사건·경계. 과거 이름은 ID로만 대응. 구 핵심 5인 개인 성격 복원 금지.
-- [19인 시트](../04-scenario/bloom-cast-19-sheets-claude.md): T06~T24의 이력·욕망·공포·모순·비밀·생활·말투·아크·접점·미스터리·LINK 전부 개인화 보류. 서바이벌/빙의/미스터리 관련 칸은 현행 제외.
-- [구 관계 밸런스](../04-scenario/bloom-growth-relationship-balance-v1.md): 12주·구 축·경연 계산은 현행 제외.
+- [관계도 전체](../04-scenario/bloom-archive/bloom-relationship-map-claude.md): §0~7. 28쌍, 19개 첫 접점, 숙소 및 나이 라인, 미스터리 관련 기록. 구 §0의 방향별 관계는 현행 규칙 아님.
+- [핵심 5인 V2](../04-scenario/bloom-archive/bloom-core-relationships-schema-v2.md): 10쌍의 상세 방향·생활·사건·경계. 과거 이름은 ID로만 대응. 구 핵심 5인 개인 성격 복원 금지.
+- [19인 시트](../04-scenario/bloom-archive/bloom-cast-19-sheets-claude.md): T06~T24의 이력·욕망·공포·모순·비밀·생활·말투·아크·접점·미스터리·LINK 전부 개인화 보류. 서바이벌/빙의/미스터리 관련 칸은 현행 제외.
+- [구 관계 밸런스](../04-scenario/bloom-archive/bloom-growth-relationship-balance-v1.md): 12주·구 축·경연 계산은 현행 제외.
 - [통합 기준본](../00-overview/current-baseline-2026-12-11.md): 기존 확정과 폐기 목록 보존.
-- [CON-05 인계](../05-validation/codex-handoff-con05-2026-12-11.md), [결정 로그](../06-decisions/decision-log.md), [매니저·회사 §14](con-05-manager-company.md): 현행 관계 정의의 근거.
+- CON-05 인계(지움 — git 기록), [결정 로그](../06-decisions/decision-log.md), [매니저·회사 §14](con-05-manager-company.md): 현행 관계 정의의 근거.
 
 ## 6. 다음 단계 체크리스트
 - [x] 개인화 관계 자료 분리 및 보류 (28쌍, 19개 구 접점)

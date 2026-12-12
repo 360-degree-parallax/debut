@@ -1,5 +1,5 @@
 # DEBUT 세계관 및 고유명사 — 확정 기준안
-2026-12-11 KST | 사용자 확정. [기본 시나리오](scenario-baseline.md)의 확장. 새 RES/DEC 번호는 발급하지 않음.
+2026-12-11 KST | 사용자 확정. [기본 시나리오](bloom-archive/scenario-baseline.md)의 확장. 새 RES/DEC 번호는 발급하지 않음.
 
 > **2026-12-11 (DEC-075 · 076):** PROJECT : BLOOM · BLUV · 「유지되는 서바이벌 골격」은 서바이벌 이벤트용 보류. 사회 설정 · PULSE · LINK · BUZZ는 본편에도 유지. 본편 기준은 [시나리오 v2](scenario-baseline-v2-manager.md).
 

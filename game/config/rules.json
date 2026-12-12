@@ -889,7 +889,7 @@
         "strongFirst": ["pr_fan", "field_escort", "field_shoot"]
       },
       "status": "가안",
-      "source": "DEC-100 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4 — 아침 위험 1~2줄(기력 30 · 잔고 100만 아래), 결과 변화 위 3개, 실력 누적은 최근 7일, 평가 7일 전부터 내일 목표 = 평가 준비, 강한 연출 = 첫 방송 · 첫 현장(처음 하는 업무) · 평가일 · 데뷔 무대 · 급한 일"
+      "source": "DEC-100 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md (지움 — git 기록) P0-2 · P0-4 — 아침 위험 1~2줄(기력 30 · 잔고 100만 아래), 결과 변화 위 3개, 실력 누적은 최근 7일, 평가 7일 전부터 내일 목표 = 평가 준비, 강한 연출 = 첫 방송 · 첫 현장(처음 하는 업무) · 평가일 · 데뷔 무대 · 급한 일"
     },
     "homeView": {
       "value": {
@@ -926,7 +926,7 @@
         ]
       },
       "status": "가안",
-      "source": "DEC-101 · 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md §3 — 직접 일정 잡기: 시기(데뷔 준비 · 활동기 · 공백기)마다 기본 프로그램 5개(트레이닝 · 케어 · 교류 중심, 늘 고를 수 있음). 연습 맡기기(practice) · 쉬게 하기(rest)도 여기 있음. 어떤 프로그램을 넣을지는 가안"
+      "source": "DEC-101 · 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md (지움 — git 기록) §3 — 직접 일정 잡기: 시기(데뷔 준비 · 활동기 · 공백기)마다 기본 프로그램 5개(트레이닝 · 케어 · 교류 중심, 늘 고를 수 있음). 연습 맡기기(practice) · 쉬게 하기(rest)도 여기 있음. 어떤 프로그램을 넣을지는 가안"
     },
     "when": {
       "value": { "weakBehind": 5 },
@@ -2192,7 +2192,7 @@
     }
   },
   "followup": {
-    "_about": "결과를 후속 사건으로(DEC-100 P0-3 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-3 · codex-first-week-experience-2026-12-12.md §5). 엔진은 src/core/followup.ts, 글은 data/followups.json(자리글, Codex가 씀). 값은 모두 가안",
+    "_about": "결과를 후속 사건으로(DEC-100 P0-3 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md (지움 — git 기록) P0-3 · codex-first-week-experience-2026-12-12.md (지움 — git 기록) §5). 엔진은 src/core/followup.ts, 글은 data/followups.json(자리글, Codex가 씀). 값은 모두 가안",
     "kinds": {
       "value": [
         { "id": "public_botch", "track": "B", "tier": "must", "grades": ["botch"], "tasks": ["pr_fan", "field_escort", "field_shoot", "act_showcase", "act_prerec", "act_live", "act_fansign", "act_variety"] },

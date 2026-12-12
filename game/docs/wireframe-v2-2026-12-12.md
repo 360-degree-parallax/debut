@@ -22,4 +22,4 @@
 ## 적용 순서
 1. ③ 진행 · 결과, ① 오늘 홈, ② 업무 카드 — `DayHand.tsx` · `dayhand.css`(지금 다른 작업과 안 겹침).
 2. ④ LINK 방 · ⑤ 수첩 · ⑥ 상세 — 진행 중인 채팅 · 얼굴 확대 작업과 컨셉 태그 작업이 합쳐진 뒤 같은 원칙으로 맞춤.
-3. 다 합친 뒤 layout-check + 390 · 1363 스크린샷, Codex 검토(`05-validation/codex-review-wireframe-v2-2026-12-12.md`).
+3. 다 합친 뒤 layout-check + 390 · 1363 스크린샷, Codex 검토(`05-validation/codex-review-wireframe-v2-2026-12-12.md` (지움 — git 기록)).

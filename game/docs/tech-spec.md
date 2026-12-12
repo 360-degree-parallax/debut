@@ -1,6 +1,6 @@
 # DEBUT 게임 — 기술 사양 (아이데이션 · 첫 개발 기준)
 작성: Claude, 2026-12-11. 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10 이후는 2026-12-11 구현 기준(코드와 맞춤).**
-근거: [개발 착수 인계](../../05-validation/codex-handoff-development-con05-2026-12-11.md)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`07-ideation/con-05-relations-*.md`).
+근거: 개발 착수 인계(지움 — git 기록)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`07-ideation/con-05-relations-*.md`).
 
 ## 0. 한 줄
 **화면 없이 돌아가는 게임 엔진을 먼저 만들고, 화면은 엔진의 결과를 보여 주기만 한다.** 같은 시드 + 같은 행동이면 언제 다시 돌려도 같은 결과가 나온다.
@@ -329,7 +329,7 @@ game/
 - 하지 않음: 탈퇴 대화 답(맞는 답이 숨김이라 줄을 달면 정답이 드러남) · 회사 제안 · 정산서 바로잡기 · 운동대회 · 복면 섭외(효과가 사전 꼴이 아님) — 다음에 사전 꼴로 바꾸면 붙일 수 있음.
 
 ## 26. 결과를 후속 사건으로 — `src/core/followup.ts` (DEC-100 P0-3)
-기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-3 · codex-first-week-experience-2026-12-12.md §5(세 트랙 A 연습 · B 공개 활동 · C 합동 연습). 값: `config/rules.json` followup · 글: `data/followups.json`(모두 자리글 — Codex가 씀, 키 목록은 [text-handoff/p0-3-followups.md](text-handoff/p0-3-followups.md)). 상태: `GameState.followups`(선택 칸 — 저장 판 6 그대로) · `HandCard.follow`(선택 칸).
+기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md (지움 — git 기록) P0-3 · codex-first-week-experience-2026-12-12.md (지움 — git 기록) §5(세 트랙 A 연습 · B 공개 활동 · C 합동 연습). 값: `config/rules.json` followup · 글: `data/followups.json`(모두 자리글 — Codex가 씀, 키 목록은 [text-handoff/p0-3-followups.md](text-handoff/p0-3-followups.md)). 상태: `GameState.followups`(선택 칸 — 저장 판 6 그대로) · `HandCard.follow`(선택 칸).
 | 항목 | 내용 |
 |---|---|
 | 기록 | `day.ts advance`에서 판정 · 반영이 끝난 바로 뒤(`hooks.onTask` 전) `recordTask` 한 번 — 튜토리얼 해금과 상관없음. 기록 id `sourceEventId` = 업무 사건 id = `ResultCard.id`. 칸: day · members · task · approach · target · actualGrade · publicOutcomeTag(kinds id) · tier · causes(공개 원인) · eligibleChannel(internal 사내만 · link · public) · report · dm · reply · card · resolved · expiry. 보이는 변화(`ResultCard.changes`)와 공개 신호(`FeedSignal`)는 `followView`가 찾아 읽음(따로 저장 안 함). 최근 `keep`(60)건 |
@@ -345,7 +345,7 @@ game/
 - 하지 않음 · [확인 필요]: 합동 연습 성공을 두 멤버 단톡으로(지금은 한 멤버 톡, `{상대}` 칸) · 결과 카드에 후속 상태 표시(오늘 화면 작업과 겹쳐 미룸) · 첫 7일 뒤 선택 대응 톡(지금은 필수만, 칸 결과 톡 `sl_bad_*`가 맡음).
 
 ## 27. 오늘 한 화면 · 미리 보기 · 관찰 · 밤 요약 — `src/core/today.ts` · `tasks.ts previewTask` (DEC-100 P0-2 · P0-4)
-기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4, codex-first-week-experience-2026-12-12.md §3 · §4 · §6. 값: rules `hand.view`(가안). 글: `data/today.json`(자리글, Codex 인계 `docs/text-handoff/p0-2-4-today.md`).
+기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md (지움 — git 기록) P0-2 · P0-4, codex-first-week-experience-2026-12-12.md (지움 — git 기록) §3 · §4 · §6. 값: rules `hand.view`(가안). 글: `data/today.json`(자리글, Codex 인계 `docs/text-handoff/p0-2-4-today.md`).
 | 항목 | 내용 |
 |---|---|
 | 미리 보기 | `previewTask(st, order, R)` 순수 함수(난수 · 상태 변경 없음). 가능성 = `chance(st, checkSpec(def, appr, members))` — `resolveTask`의 `rollCheck`와 같은 식이라 같은 상태면 `roll.target`과 같음. 활동 무대는 `hand.ts previewOrder`가 `stageChance`로 바꿈(`resolveOrder`와 같음, 방식 배율 안 씀). 돌려주는 칸은 `PREVIEW_FIELDS`뿐: 가능성 · 매니저 기술 단계 × perLevel · 기력 · 시간 · 자라는 축 · 효과 폭(체력 · 멘탈 · 의욕 · 기력 · 잔고 · 신임 · 인기 · 팬덤 · 여론, 대성공~대실패 네 결과의 최소~최대, 잔고 +는 workIncome 배율) · bond(관계에 닿는지 참/거짓) · risk(데뷔 뒤 덤). 멘탈 · 의욕은 기질이 크기를 바꾸므로 exact=false → 화면은 방향(↑↓)만. 자질 · 관계 몫 · 포텐 기준 성장량은 안 보냄 |
@@ -361,7 +361,7 @@ game/
 - 데이터 확인(지어내지 않음): 합동 연습 「파트 순서를 정해 준다」(+5) · 「둘이 알아서」(−5)는 보이는 보상 · 비용(댄스 성장 · 체력 · 기력 · 시간)이 같고, 차이는 가능성 10%p와 숨은 몫(m.guard +0.5 / pair.combi +0.5)뿐. 화면은 가능성 + 「관계 영향」 + `appr` 한 줄(Codex)만 보임. 보이는 보상 차이를 새로 넣을지는 제안(가안 결정 필요).
 
 ## 28. 소식 W04 — `src/core/feed.ts` 읽기 도우미 · `src/ui/Feed.tsx` (codex-ui-wireframes §W04)
-기준: 05-validation/codex-ui-wireframes-2026-12-12.md 공통 화면 계약 · W04. 탭 넷(메일 · 기사 · PULSE · BUZZ)과 잠금 정책(PULSE · BUZZ는 `feedOpen` 전엔 안 보임)은 그대로. 새 문장 없음(DEC-100) — 짧은 이름표만, 글이 필요하면 `docs/text-handoff/w04-feed.md`.
+기준: 05-validation/codex-ui-wireframes-2026-12-12.md (지움 — git 기록) 공통 화면 계약 · W04. 탭 넷(메일 · 기사 · PULSE · BUZZ)과 잠금 정책(PULSE · BUZZ는 `feedOpen` 전엔 안 보임)은 그대로. 새 문장 없음(DEC-100) — 짧은 이름표만, 글이 필요하면 `docs/text-handoff/w04-feed.md`.
 | 항목 | 내용 |
 |---|---|
 | 안 읽은 수 | 메일 · 기사 = 받은 편지함 `read: false`(채널별). PULSE = 답할 일(`openTasks`) + 팬 계정 변화(`badge`) + 새 글(`feedUnread().posts`: 올라온 뒤 칸을 연 적 없는 글, 공식 글 · 예약 제외). BUZZ = 새 글(`feedUnread().buzz`, 같은 제목은 하나). 기준은 `FeedState.seen {pulse, buzz}`(절대 게임 분, 옵션 칸 — 옛 저장도 읽힘), 칸을 열고 있는 동안 `act.feed.tab`(`seenTab`)이 갱신(플레이 기록 안 남김). 내비 소식 숫자 = 메일 · 기사 + `feedBadge`(= PULSE + BUZZ) |
@@ -385,7 +385,7 @@ game/
 
 
 ## 30. 업무 카드 개편 — 직접 일정 잡기 · 조건 카드 (DEC-101)
-기준: 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md §1~§4(카드 부분). DEC-078의 고정 메뉴(연습 맡기기 · 쉬게 하기)를 대체. 엔진 `src/core/hand.ts`, 값 `config/rules.json hand.programs · hand.when`(가안), 글 · 표 `data/hand.json`(글 인계 `docs/text-handoff/dec-101-cards.md`), 시험 `tests/cards.test.ts`.
+기준: 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md (지움 — git 기록) §1~§4(카드 부분). DEC-078의 고정 메뉴(연습 맡기기 · 쉬게 하기)를 대체. 엔진 `src/core/hand.ts`, 값 `config/rules.json hand.programs · hand.when`(가안), 글 · 표 `data/hand.json`(글 인계 `docs/text-handoff/dec-101-cards.md`), 시험 `tests/cards.test.ts`.
 | 항목 | 내용 |
 |---|---|
 | 칸 | 오전 · 오후 두 칸 그대로. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램 하나. 안 고른 칸 = 연습 맡기기(그대로). 활동기 고정 일정(잠금) · 공백기 주간(DEC-059) · 첫 주 해금 차례(`featureOpen`)는 그대로 |
@@ -401,7 +401,7 @@ game/
 - 밸런스: 균형 시험(`money-balance` 등)은 30시드 문턱이 얇아 카드 풀을 바꾸면 값이 출렁인다. 기회 카드 네 장(음방 대기실 · 섭외 미팅 · 출연 제안 · 팬 방송)을 모두 데뷔 뒤로 묶으면 연습 위주 대출 · 일정 근거 톡 시험이 깨졌고, 출연 제안만 묶으면 섞기 「첫 1위 · 연말 상」 문턱 하나(다른 담당이 손질 중)만 남았다. 나머지 기회 카드의 조건은 균형 손질 뒤에 다시 묶을 후보.
 
 ## 31. 첫 7일 대화형 튜토리얼 (DEC-100 · Codex 대본)
-Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md`의 DAY 1~7 대화를 말풍선으로 보여 주고, 끝 버튼으로 기존 화면을 연다. 글은 Codex 확정문 그대로(`data/firstweek.json`, 화자는 역할명만).
+Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md` (지움 — git 기록)의 DAY 1~7 대화를 말풍선으로 보여 주고, 끝 버튼으로 기존 화면을 연다. 글은 Codex 확정문 그대로(`data/firstweek.json`, 화자는 역할명만).
 | 파일 | 일 |
 |---|---|
 | `data/firstweek.json` | 장면 `day1-intake` … `day7-report`(`id · day · variants`). 분기 = `phase`(day1 intake/confirmed · day7 open/close) · `when`(조건 이름, `!`로 부정) · `lines[{who,text,when?}]` · `actions[{label,go,when?}]` |

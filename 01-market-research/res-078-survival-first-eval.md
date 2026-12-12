@@ -1,7 +1,7 @@
 # RES-078 아이돌 서바이벌 첫 평가 · 등급 발표 서사 — 결론
 
 - 날짜: 2026-12-11 · 상태: 결론(원문 대조 전) · 쓴 사람: Claude(수집 Sonnet + 사용자 붙여넣기)
-- 쓴 곳: [EP1 첫 평가 확정안](../04-scenario/bloom-first-assessment-ep1-claude.md)
+- 쓴 곳: [EP1 첫 평가 확정안](../04-scenario/bloom-archive/bloom-first-assessment-ep1-claude.md)
 
 ## 결론
 1. **첫 평가 최상위 등급은 늘 나온다. 비율은 7~16%.** [사실 · B]

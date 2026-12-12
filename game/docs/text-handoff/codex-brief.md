@@ -10,7 +10,7 @@ DEBUT(K-POP 매니저 텍스트 게임, 웹)의 **화면 글을 쓰는 일**을 
 ## 1. 먼저 읽을 것 (이 순서로, 통째로 말고 필요한 곳만)
 1. 저장소 맨 위 `AGENTS.md` — 협업 규칙. RES · DEC 번호는 Codex가 만들지 않음.
 2. `game/docs/text-handoff/README.md` — 글 인계 총괄과 영역 문서 목록.
-3. `05-validation/codex-playtest-ux-code-improvements-2026-12-12.md` — 직접 쓴 플레이테스트. 글이 왜 필요한지의 배경.
+3. `05-validation/codex-playtest-ux-code-improvements-2026-12-12.md` (지움 — git 기록) — 직접 쓴 플레이테스트. 글이 왜 필요한지의 배경.
 4. 쓰려는 파일의 `_about` 칸 — 파일마다 키 뜻이 적혀 있음.
 5. 말투 참고: `07-ideation/con-05-chat.md`(LINK 톡), `07-ideation/con-05-character-schema.md`(멤버 · 화법).
 

@@ -95,7 +95,7 @@
 | **합계** | **328** | 48 | 108 | 16 | 130 | 26 |
 
 ## 7. Codex 가안과 조사 연결 (2026-12-11 09:06, 메인 1차 대응 — 결론 아님)
-대상: Codex 「가변 데뷔조 / 작가 집필형 게임 + LINK 설계 가안」(`04-scenario/bloom-variable-roster-link-gameplay-draft.md`, codex/junik-reference-2026-12-11 브랜치 08:57 커밋, 이 브랜치에 합침). 가안은 확정 기획을 바꾸지 않으며, 이 표도 근거가 어디 있는지만 가리킨다.
+대상: Codex 「가변 데뷔조 / 작가 집필형 게임 + LINK 설계 가안」(`04-scenario/bloom-archive/bloom-variable-roster-link-gameplay-draft.md`, codex/junik-reference-2026-12-11 브랜치 08:57 커밋, 이 브랜치에 합침). 가안은 확정 기획을 바꾸지 않으며, 이 표도 근거가 어디 있는지만 가리킨다.
 
 | 가안 절 | 검증이 필요한 주장 | 대응 조사 | 지금까지 근거 |
 |---|---|---|---|

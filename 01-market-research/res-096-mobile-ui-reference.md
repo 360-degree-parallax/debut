@@ -14,7 +14,7 @@
 ## 3. 질문 · 가설 · 반박 · 관련 RES
 - 질문: 모바일 육성 · 경영 · 메신저 게임은 한 화면에 캐릭터 그림 · 버튼 · 수치 · 태그를 어떻게 얹는가. DEBUT(픽셀 초상 96px · 전신 64px · 배경 320×180, 실버 무채색)에 옮길 점은.
 - 반박 증거: 레퍼런스가 일러스트 중심이라 픽셀 UI에는 못 옮김.
-- 관련: RES-019(포니, 메신저 UI) · RES-054(김준익 웹게임 UI) · RES-085 · [bloom-visual-ux-reference-draft](../04-scenario/bloom-visual-ux-reference-draft.md). 겹치는 것은 다시 모으지 않음. 미스틱 메신저는 포니와 겹쳐 1건만.
+- 관련: RES-019(포니, 메신저 UI) · RES-054(김준익 웹게임 UI) · RES-085 · [bloom-visual-ux-reference-draft](../04-scenario/bloom-archive/bloom-visual-ux-reference-draft.md). 겹치는 것은 다시 모으지 않음. 미스틱 메신저는 포니와 겹쳐 1건만.
 - 포함: 우마무스메 · 블루 아카이브 · 샤이니컬러즈 · 앙상블 스타즈 · 카이로소프트 · 스타듀 밸리 · 미스틱 메신저. 제외: 이미지 저장, 로그인 필요 화면.
 
 ## 4. 방법 · 표본
