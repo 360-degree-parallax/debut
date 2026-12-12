@@ -207,3 +207,27 @@
 | `data/tasks.json` | `<업무>.text.success` · `fail` · `great` · `botch` | 칸이 끝난 뒤 결과 한 줄(네 칸 모두 다르게 쓰면 좋음) | (자리글) 결과 한 줄 |
 | `data/hand.json` | `chance[].reason` (새 여섯) | 손패 카드의 「왜 지금인지」 한 줄 | (자리글) 작은 광고 제안이 왔다. 외 다섯 |
 | `data/hand.json` | `titles.chance.<업무>` (새 여섯) | 손패 카드 겉 제목 | (자리글) 작은 광고 제안 외 다섯 |
+## DEC-129 ④ 새 글 자리 (숙소 개선 · 팬 이벤트 · 대표 품의)
+파일 하나입니다: `data/dorm.json`(맨 위 `_todo: codex`). 값이 「(자리글)」인 칸만 채우고, 다 채우면 `_todo`를 지워 주세요. **숫자 · 금액 · 성공 %는 글에 쓰지 않습니다**(돈은 화면이 따로 보여 줍니다). 숨김 값 낱말(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐)과 대표 성향 이름(실리 · 인정 · 명분)도 쓰지 않습니다. 대표 말(`ceo.*`)은 같은 칸 셋이 **성향마다 말투가 달라야** 합니다(돈 계산에 밝은 쪽 · 믿음을 보는 쪽 · 체면을 보는 쪽 — 말투로만 짐작되게, 제작 예산 `data/budget.json`과 같은 방식). 대표 말은 `대표:`로 시작해야 화면에서 말풍선으로 보입니다.
+
+**③ 팬미팅 카드와 구분(사용자 확정):** ③의 손패 업무 `fan_meeting`(`data/tasks.json`)은 **바깥에서 들어온 팬미팅 제안(돈을 번다)**, 이 파일의 `fan.events.host_*`는 **우리가 직접 여는 행사(돈을 쓴다, 대표 결재)**입니다. 이름이 겹쳐 읽히지 않게 「우리가 여는 …」으로 쓰고 「팬미팅」이라는 낱말은 ③ 카드 쪽에 남겨 주세요.
+
+글 방향 메모: 숙소 = 「돈이 계속 나가지만 확실히 쉰다」, 유지비를 못 내면 「한 단계 내려갔다」는 아쉬움. 팬 이벤트 = 팬을 직접 만나는 자리, 컨디션이 나쁘면 반응이 약함. 이유 줄(`reason`)은 숙소 · 팬 이벤트 · (제작 예산은 `budget.json`) 대표 말 뒤에 붙는 한 줄입니다.
+
+| 파일 | 칸(JSON 경로) | 어디에 나오나 | 지금 값(뜻) |
+|---|---|---|---|
+| `data/dorm.json` | `dorm.head` · `dorm.intro` | 「나」→ 회사 탭 숙소 칸 제목 · 설명 | (자리글) 숙소 / 설명 |
+| `data/dorm.json` | `dorm.now` · `dorm.nextHead` · `dorm.upkeepLine` · `dorm.feeLine` | 지금 숙소 · 다음 숙소 · 달마다 유지비 · 올리는 비용의 앞 글자(뒤에 돈이 붙음) | (자리글) 지금 숙소 외 |
+| `data/dorm.json` | `dorm.levels[0..3].name` · `.what` | 단계 이름 · 한 줄 효과(0 = 기본, 1~3 = 올린 단계. 밤 회복 · 지루함이 늦게 옴 · 분위기) | (자리글) 손본 숙소 외 |
+| `data/dorm.json` | `dorm.sendLabel` · `dorm.max` · `dorm.closed` · `dorm.held` · `dorm.noMoney` | 품의 버튼 · 끝 단계 · 데뷔 전 · 보류 중 · 돈 모자람 한 줄 | (자리글) 품의 올리기 외 |
+| `data/dorm.json` | `dorm.ceo.approve · hold · reject.{실리 · 인정 · 명분}` | 숙소 품의 때 대표 말(성향별 말투, 보류 · 반려는 뒤에 `reason`이 붙음) | (자리글) 대표: … |
+| `data/dorm.json` | `dorm.done` | 숙소를 올렸을 때 한 줄 | (자리글) 숙소를 새로 꾸몄다. |
+| `data/dorm.json` | `dorm.drop.note` · `dorm.drop.ceo[0..1]` | 유지비를 못 내 한 단계 내려갔을 때 월말 알림 · 그날 밤 대표 LINK(둘 중 하나가 나감) | (자리글) 유지비를 못 내서 … |
+| `data/dorm.json` | `dorm.result.good` · `dorm.result.bad` | 올린 숙소가 잘됐을 때 월말 알림 한 줄(나쁜 쪽은 자리만, 지금은 내려갈 때 `drop.note`가 대신 나감) | (자리글) 새 숙소에서 … |
+| `data/dorm.json` | `fan.head` · `fan.intro` · `fan.costLine` | 팬 이벤트 칸 제목 · 설명 · 드는 돈 앞 글자 | (자리글) 팬 이벤트 외 |
+| `data/dorm.json` | `fan.events.host_small · host_event · host_big.name` · `.what` | 행사 이름 · 한 줄 설명(소규모는 매니저 재량, 나머지는 대표 결재) | (자리글) 우리가 여는 작은 팬 모임 · 팬 행사 · 대형 팬 행사 |
+| `data/dorm.json` | `fan.sendLabel` · `fan.directLabel` · `fan.gateLocked` · `fan.cooling` · `fan.held` · `fan.noMoney` · `fan.closed` | 버튼(품의 올리기 / 바로 연다) · 인지도가 모자라 잠김 · 얼마 전에 열어 쉬는 중 · 보류 중 · 돈 모자람 · 데뷔 전 | (자리글) 더 알려지면 열 수 있다. 외 |
+| `data/dorm.json` | `fan.ceo.approve · hold · reject.{실리 · 인정 · 명분}` | 팬 이벤트 품의 때 대표 말(성향별 말투) | (자리글) 대표: … |
+| `data/dorm.json` | `fan.direct` | 매니저 재량으로 열 때 맨 앞 한 줄 | (자리글) 매니저 재량으로 연다. |
+| `data/dorm.json` | `fan.done.good · normal · bad` | 이벤트가 끝난 뒤 결과 한 줄(컨디션이 좋았으면 / 보통 / 지쳐서 망함) | (자리글) 팬들이 한목소리로 … |
+| `data/dorm.json` | `reason.money · months · trust` | 숙소 · 팬 이벤트 보류 · 반려 이유 한 줄(잔고 모자람 · 고정비 버틸 날 짧음 · 큰돈을 맡길 믿음 부족). 제작 예산 이유 줄은 `budget.json reason`이 따로 있음 | (자리글) 잔고가 모자란다. 외 둘 |

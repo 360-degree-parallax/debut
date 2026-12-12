@@ -2749,5 +2749,205 @@
       "status": "가안",
       "source": "DEC-129 ② 결산 때 결재받은 보통 · 크게 지출의 결과: 이번 활동 무대 중 성공 이상 비율 ≥ goodRatio 이거나 1위 후보 · 1위가 있었으면 잘됨 → 대표 신임 +trustGood, 후보도 없고 비율 < badRatio면 망함 → 신임 +trustBad(음수), 그 사이는 변화 없음. 한 순환에 한 번"
     }
+  },
+  "dorm": {
+    "_about": "DEC-129 ④ 숙소 개선(0 기본 · 1 · 2 · 3단계). 구입비(한 번) + 매달 유지비가 월말 정산에서 나가는 대신 효과가 큼: 밤 회복 · 지루함 늦춤 · 매달 의욕 · 케미 조금. 유지비를 못 내면 한 단계 내려감. 구입은 대표 결재(품의, 공용 판정 budget.ts ceoApprove). 엔진은 src/core/dorm-state.ts(값 읽기 · 월말) · dorm.ts(품의 · 구입) · dorm-night.ts(밤 알림), 글은 data/dorm.json(자리글). 새 저장(fixed4) · 데뷔 뒤만. 모두 가안.",
+    "levels": {
+      "value": [
+        {
+          "fee": 0,
+          "upkeep": 0,
+          "stamina": 0,
+          "mental": 0,
+          "boredomDays": 0,
+          "motivation": 0,
+          "chemi": 0
+        },
+        {
+          "fee": 1500000,
+          "upkeep": 150000,
+          "stamina": 2,
+          "mental": 1,
+          "boredomDays": 2,
+          "motivation": 0.5,
+          "chemi": 0.2
+        },
+        {
+          "fee": 4000000,
+          "upkeep": 350000,
+          "stamina": 4,
+          "mental": 2,
+          "boredomDays": 4,
+          "motivation": 1,
+          "chemi": 0.4
+        },
+        {
+          "fee": 9000000,
+          "upkeep": 700000,
+          "stamina": 6,
+          "mental": 3,
+          "boredomDays": 7,
+          "motivation": 1.5,
+          "chemi": 0.6
+        }
+      ],
+      "status": "가안",
+      "source": "DEC-129 ④ 07-ideation/money-recognition-uses-2026-12-12.md 쓰임 3 · 사용자 2026-12-12 「유지비가 있는 대신 효과를 크게」. 배열 번호 = 단계(0은 기본, 비용 없음). fee = 올리는 한 번 값(신생 기준), upkeep = 매달 월말 정산에서 나가는 값(신생 기준, 체급 배율 tierMult). stamina · mental = 밤 회복에 더함(기본 체력 +18 · 멘탈 0), boredomDays = 지루함이 시작되는 날 수(rules pressure.boredomDays 7)에 더함, motivation · chemi = 유지비를 낸 달마다 전원에게 한 번 더하는 의욕 · 매니저와 케미(숨김). 신생 월 수입 약 75만 · 고정비 70만 + 활동비 40만 기준으로 1단계 15만(수입의 약 2할), 3단계 70만(중소 체급부터 현실적)"
+    },
+    "tierMult": {
+      "value": {
+        "신생": 1,
+        "중소": 2.2,
+        "중견": 5,
+        "대형": 12,
+        "공룡": 28
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 구입비 · 유지비 · 품의 기준 금액에 곱하는 체급 배율. company.tierIncome과 같은 값(체급이 오르면 수입이 느는 만큼 숙소도 커짐)"
+    },
+    "minAfter": {
+      "value": 0,
+      "status": "가안",
+      "source": "DEC-129 ④ 월말에 유지비를 내고 난 잔고가 이 값 아래로 내려가면 못 낸 것 → 한 단계 내려감(가안, 사용자 2026-12-12 「유지비를 못 내면 한 단계 내려감」)"
+    },
+    "approvalFrom": {
+      "value": 1000000,
+      "status": "가안",
+      "source": "DEC-129 ④ 이 금액(신생 기준, 체급 배율 곱함) 이상의 지출은 대표 결재(품의) · 미만은 매니저 재량. 숙소 구입은 모두 넘고, 팬 이벤트는 소규모만 아래"
+    },
+    "holdDays": {
+      "value": 7,
+      "status": "가안",
+      "source": "DEC-129 ④ 보류된 품의는 이 날 수가 지나야 같은 안을 다시 올릴 수 있음(반려는 바로 다시 올릴 수 있지만 상황이 같으면 같은 답)"
+    },
+    "bias": {
+      "value": {
+        "실리": -0.25,
+        "인정": 0.0,
+        "명분": 0.1
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 대표 성향(숨김)별 숙소 안에 대한 취향 점수(결재 점수에 더함). 실리 = 매달 나가는 유지비에 인색, 명분 = 살림 모양새에 후함. 제작 예산의 style.normal · big과 같은 자리의 값. 화면에 이름 없음, 말투로만 짐작"
+    },
+    "size": {
+      "value": [
+        0,
+        0,
+        -0.1,
+        -0.25
+      ],
+      "status": "가안",
+      "source": "DEC-129 ④ 단계별 규모 점수(결재 점수에 더함, 올리려는 단계 번호로 읽음). 높은 단계일수록 결재가 어려움"
+    },
+    "result": {
+      "value": {
+        "trustGood": [
+          0,
+          0.8,
+          1.5,
+          2.5
+        ],
+        "trustBad": [
+          0,
+          -1,
+          -2,
+          -3
+        ]
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 결과가 대표 신임으로(제작 예산 result와 같은 길): 올린 뒤 유지비를 낸 첫 월말에 그동안 무너진 멤버가 없으면(목표 장부 「아무도 무너지지 않기」와 같은 기록) 잘됨 → 신임 + trustGood[올린 단계]. 유지비를 못 내 내려가면 망함 → 신임 + trustBad[내려가기 전 단계](음수). 한 번 올릴 때마다 한 번."
+    }
+  },
+  "fanEvent": {
+    "_about": "DEC-129 ④ 팬 행사 — 우리가 여는 것(소규모 · 팬 행사 · 대형 팬 행사). 돈을 써서 코어팬(숨김) · 팬덤 · 멤버 의욕을 올림. 금액이 approvalFrom(dorm)를 넘으면 대표 결재(품의, 숙소 · 제작 예산과 같은 판정), 아니면 매니저 재량. 인지도 문(DEC-129 ③ recognition.gates)이 큰 것을 잠금. 손패 카드가 아니라 사무실 화면에서 여는 회사 일(카드 개편과 안 겹침). ③이 넣은 손패 업무 fan_meeting(바깥에서 들어온 팬미팅 제안, 돈을 버는 쪽, 그대로 둠 — 사용자 2026-12-12)과 둘 다 둠: 이쪽은 우리가 열고 돈이 나감(id host_*). 엔진은 src/core/dorm.ts, 글은 data/dorm.json. 모두 가안.",
+    "events": {
+      "value": [
+        {
+          "id": "host_small",
+          "cost": 300000,
+          "gate": "low",
+          "cooldown": 7,
+          "core": 1,
+          "fandom": 0.4,
+          "popularity": 0,
+          "motivation": 2,
+          "stamina": -3,
+          "energy": 0
+        },
+        {
+          "id": "host_event",
+          "cost": 1500000,
+          "gate": "mid",
+          "cooldown": 14,
+          "core": 2.5,
+          "fandom": 1.2,
+          "popularity": 0.3,
+          "motivation": 4,
+          "stamina": -6,
+          "energy": -3
+        },
+        {
+          "id": "host_big",
+          "cost": 5000000,
+          "gate": "high",
+          "cooldown": 28,
+          "core": 5,
+          "fandom": 2.5,
+          "popularity": 0.8,
+          "motivation": 6,
+          "stamina": -10,
+          "energy": -6
+        }
+      ],
+      "status": "가안",
+      "source": "DEC-129 ④ 07-ideation/money-recognition-uses-2026-12-12.md 쓰임 4 · 인지도 문 단계표. cost = 한 번 값(신생 기준, dorm.tierMult 곱함), gate = 열리는 인지도 단계(③ recognition.gates id), cooldown = 같은 이벤트를 다시 열 수 있기까지 날 수(하루 일정을 대신하는 쉼). core = 멤버마다 코어팬(숨김)에 더하는 양(활동 무대의 fansign과 같은 길 · 1 − 코어/130로 줄어듦), fandom · popularity = 그룹 팬덤 · 인기(보이는 값), motivation · stamina = 전원, energy = 매니저 기력. 소규모 30만 · 팬미팅 150만 · 대형 500만(월 수입 75만 기준 약 0.4 · 2 · 6.7달치)"
+    },
+    "mood": {
+      "value": {
+        "good": 60,
+        "bad": 40,
+        "mult": {
+          "good": 1.25,
+          "normal": 1,
+          "bad": 0.5
+        }
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 행사날 멤버 컨디션(체력과 의욕의 평균을 멤버 평균으로, 보이는 값만). 60 이상이면 잘됨(효과 × good), 40 미만이면 망함(효과 × bad, 신임 −), 그 사이는 보통. 지친 멤버를 무대에 세우면 안 된다는 감각(숨김 값 없음)"
+    },
+    "result": {
+      "value": {
+        "trustGood": {
+          "host_small": 0,
+          "host_event": 1,
+          "host_big": 2
+        },
+        "trustBad": {
+          "host_small": 0,
+          "host_event": -1,
+          "host_big": -2
+        }
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 결과가 대표 신임으로: 잘됨 + trustGood, 망함 + trustBad(음수), 보통 변화 없음. 소규모는 매니저 재량이라 신임에 안 닿음(결재받은 큰 지출만 대표가 지켜봄)"
+    },
+    "bias": {
+      "value": {
+        "실리": -0.15,
+        "인정": 0.1,
+        "명분": 0.25
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 대표 성향(숨김)별 팬 이벤트 취향 점수(결재 점수에 더함). 명분 = 팬 앞에 서는 그림에 후함, 실리 = 곧바로 돈이 안 되는 쪽에 인색"
+    },
+    "size": {
+      "value": {
+        "host_small": 0,
+        "host_event": 0,
+        "host_big": -0.2
+      },
+      "status": "가안",
+      "source": "DEC-129 ④ 이벤트별 규모 점수(결재 점수에 더함)"
+    }
   }
 }

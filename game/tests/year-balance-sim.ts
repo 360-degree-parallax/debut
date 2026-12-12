@@ -5,7 +5,8 @@ import { act, F, newStoryGame, R } from '../src/game';
 import { fansOf } from '../src/core/activity';
 import { PRESSURE_TEXT, debtStage } from '../src/core/pressure';
 import { stageNeed } from '../src/core/opening';
-import { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } from '../src/core/company';
+import { dormFee, dormLevel, dormMax, fanCost, fanGateOpen, openFanEvent, upgradeDorm, type FanId } from '../src/core/dorm';
+import { answerTier, chooseCut, cutOptions, ensureOps, financeOptions, fixedPerMonth, takeFinance } from '../src/core/company';
 import { pendingActivity, markSeen } from '../src/core/activity';
 import { fandomNameDue } from '../src/core/fixed4';
 import { placeFixed, programsFor, SLOTS } from '../src/core/hand';
@@ -46,6 +47,14 @@ export const BUFFER = 8_000_000;
 /** DEC-129 ② 시뮬 플레이어: 제작 예산을 보통으로 올리는 잔고 기준(신생 컴백 보통 제작비 700만 + 고정비 몇 달치 완충) */
 export const BUDGET_COMFORT = 12_000_000;
 export const BUFFER_ADAPT = 2_000_000;
+/** DEC-129 ④ 시뮬 플레이어: 숙소를 올리는 잔고 기준(올릴 단계 구입비 + 이만큼 남아야 품의를 올림). 균형 · 요청 · 조합만. 환경 변수 NO_DORM=1이면 숙소 · 팬 이벤트를 안 삼(이전 판과 비교용) */
+export const DORM_COMFORT = 8_000_000;
+/** DEC-129 ④ 시뮬 플레이어: 위 완충은 신생 체급 기준. 체급이 오르면 고정비가 늘어서 모자라니, 큰 지출 뒤에도 고정비 이만큼 달 치는 남겨 둠(체급 · 구조조정 반영) */
+export const COMFORT_MONTHS = 8;
+/** DEC-129 ④ 시뮬 플레이어: 팬미팅 · 소규모는 구입비 + 이만큼 남을 때만, 멤버 평균 체력이 이 값 이상일 때만 */
+export const FAN_COMFORT = 8_000_000;
+export const FAN_MIN_STAMINA = 60;
+const noDorm = (): boolean => !!(globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env?.NO_DORM;
 /** DEC-129 짧은 휴가 · 병원은 값이 작고 무너짐을 막는 일이라 잔고가 이만큼만 넘으면 삼 */
 export const BUFFER_CARE = 1_000_000;
 /** DEC-129 시뮬 플레이어의 레슨 예산: 28일에 이만큼까지(월 수입 약 75만 안에서 쓰는 사람 흉내) */
@@ -96,6 +105,8 @@ export interface YearRun {
   trust: number;
   /** DEC-129 ② 컴백 제작 예산: 올린 단계 · 받은 단계 · 보류 횟수 · 컴백마다 낸 제작비(결산 기록) · 결재 결과 신임 변화 줄 수 */
   budget: { asked: string[]; got: string[]; held: number; production: number[]; plans: { level: string; verdict: string | null; settled: boolean }[] };
+  /** DEC-129 ④ 숙소 · 팬 이벤트: 해 끝 단계 · 올린 품의 수 · 결재/보류/반려 · 올린 횟수 · 못 내서 내려간 횟수 · 유지비 낸 횟수 · 이벤트 연 횟수 · 잘됨 · 망함 */
+  dorm: { level: number; asked: number; approved: number; held: number; rejected: number; ups: number; drops: number; paid: number; fan: Record<string, number>; fanAsked: number; fanGood: number; fanBad: number; upkeep: number };
   rel: { rapport: number; chemi: number; guard: number }; // 해 끝 멤버 평균 라포 · 케미 · 경계(숨은 값, 보고서용)
   stuckDays: number;
   minEnergy: { day: number; week: number }; // 매니저 기력 가장 낮은 값(하루 모드 · 공백기 주 모드 따로)
@@ -136,7 +147,7 @@ function scanRanges(st: GameState, out: string[]): void {
   if (!Number.isFinite(st.company.balance)) out.push(`company.balance=${st.company.balance}`);
 }
 
-type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[] };
+type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[]; dormDay: number };
 
 // ── 보조: 칸 고르기 ───────────────────────────────────────
 const tiredNow = (st: GameState) => {
@@ -397,6 +408,32 @@ function answerIncidents(ctx: Ctx): void {
   }
 }
 
+/** DEC-129 ④ 균형 · 요청 · 조합 시뮬 플레이어: 잔고가 넉넉하면 숙소를 한 단계 올리는 품의를 올리고, 컨디션이 좋을 때 팬 이벤트를 연다. 보류가 걸린 날은 다시 안 올림. */
+function dormAndFans(ctx: Ctx): void {
+  const { st, run } = ctx;
+  if (noDorm() || !(ctx.strat === 'balanced' || ctx.strat === 'asks' || ctx.strat === 'combo')) return;
+  if (!(typeof st.company.debutDay === 'number' && st.day > st.company.debutDay) || st.mode !== 'active') return;
+  if (ctx.dormDay === st.day) return; // 하루에 한 번만 봄(정리 반복 안에서 여러 번 불리므로)
+  ctx.dormDay = st.day;
+  const lv = dormLevel(st);
+  const keep = (base: number): number => Math.max(base, COMFORT_MONTHS * fixedPerMonth(st.company.tier, R, ensureOps(st).cuts));
+  if (lv < dormMax(R) && st.company.balance > dormFee(st, lv + 1, R) + keep(DORM_COMFORT) && st.day >= (st.dorm?.held[`up${lv + 1}`] ?? 0) && st.day - (st.dorm?.since ?? -99) >= 28) {
+    run.dorm.asked++;
+    const r = upgradeDorm(st, R);
+    if (r.verdict === 'approve') run.dorm.approved++; else if (r.verdict === 'hold') run.dorm.held++; else if (r.verdict === 'reject') run.dorm.rejected++;
+  }
+  const mean = st.members.reduce((a, m) => a + m.state.stamina, 0) / Math.max(1, st.members.length);
+  if (mean >= FAN_MIN_STAMINA) {
+    for (const id of ['host_event', 'host_small'] as FanId[]) {
+      if (!fanGateOpen(st, id, R) || st.company.balance < fanCost(st, id, R) + keep(FAN_COMFORT)) continue;
+      if (id === 'host_small' && (st.fanEv?.count.host_small ?? 0) > 0 && st.day - (st.fanEv?.last.host_small ?? -99) < 21) continue; // 소규모는 3주에 한 번 정도
+      run.dorm.fanAsked++;
+      const r = openFanEvent(st, id, R);
+      if (r.ok) { run.dorm.fan[id] = (run.dorm.fan[id] ?? 0) + 1; break; }
+    }
+  }
+}
+
 function companyAnswers(ctx: Ctx): void {
   const { st, run } = ctx;
   const ops = st.ops;
@@ -501,6 +538,7 @@ function housekeeping(ctx: Ctx): void {
     const hasOpen = openIncidents(st).length > 0;
     if (hasOpen) { answerIncidents(ctx); did = true; }
     companyAnswers(ctx);
+    dormAndFans(ctx);
     if (!did) break;
   }
   void run;
@@ -581,7 +619,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, dorm: { level: 0, asked: 0, approved: 0, held: 0, rejected: 0, ups: 0, drops: 0, paid: 0, fan: {}, fanAsked: 0, fanGood: 0, fanBad: 0, upkeep: 0 }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
@@ -599,7 +637,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
     act.t4.nameGroup(st, '온새미');
     act.t4.done(st, false);
   } catch (e) { run.crash = `시작 ${(e as Error).stack?.split('\n').slice(0, 4).join(' | ')}`; run.ms = Date.now() - t0; return run; }
-  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set(), lessonDays: [] };
+  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set(), lessonDays: [], dormDay: -1 };
   const seenInc = new Set<string>();
   const seenAsk = new Set<string>();
   const seenFu = new Set<string>();
@@ -710,6 +748,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   run.group = { ...st.group };
   run.recog = { tier: tierId(st, R), levels: Object.fromEntries(Object.keys(st.recog?.clients ?? {}).map((k) => [k, clientLevel(st, R, k)])), doors: { ...(st.recog?.doors ?? {}) } };
   run.trust = st.company.trust;
+  run.dorm.level = dormLevel(st); run.dorm.ups = st.dorm?.ups ?? 0; run.dorm.drops = st.dorm?.drops ?? 0; run.dorm.paid = st.dorm?.paid ?? 0; run.dorm.fanGood = st.fanEv?.good ?? 0; run.dorm.fanBad = st.fanEv?.bad ?? 0;
   run.goalsDone = Object.keys(st.goals ?? {});
   run.press.bored = st.chat?.threads.filter((t) => t.tpl === 'bored').length ?? 0;
   for (const h of st.ops?.history ?? []) {

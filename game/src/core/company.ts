@@ -6,6 +6,7 @@ import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { ensureLedger, sumOf, won } from './ledger';
 import type { CompanyMonth, CompanyOps, GameState, Ledger, ReportLineKey } from './model';
+import { dormMonth } from './dorm-state';
 import { ceoStyleOf, ceoTrustChange } from './notebook';
 
 export interface IncomeRule { base: number; perPopularity: number; perFandom: number; minFandom?: number }
@@ -143,6 +144,8 @@ export function runCompanyMonth(st: GameState, R: Rules, month: number, goalsDon
     ops.loan.left -= 1;
     if (ops.loan.left <= 0) { ops.loan = null; notes.push('대출을 다 갚았다.'); }
   }
+  // 2b) 숙소 유지비(DEC-129 ④): 못 내면 한 단계 내려감. 이달 손익에 들어감
+  notes.push(...dormMonth(st, R));
   // 3) 이달 회사 손익 · 연속 달
   const net = sumOf(L.in) - sumOf(L.out) - FINANCE_IN.reduce((a, k) => a + (L.in[k] ?? 0), 0); // 빌린 돈 · 투자는 번 돈이 아님
   ops.plus = share > 0 && net > 0 ? ops.plus + 1 : 0;

@@ -492,3 +492,20 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | `co_report` · `co_ceo` | 결재 때 `support.reportDays`(14)일 안에 한 판이면 점수 + (업무 기록 `st.processed`만 봄). 죽은 카드를 「미리 올려 두면 품의가 쉬워짐」으로 이음. 화면에 힌트 한 줄 |
 | 결과 | 결산(`settleCycle`)에서 결재받은 보통 · 크게만 한 번: 무대 성공 이상 비율 ≥ `goodRatio` 또는 1위 후보 → 대표 신임 +(크게가 더 큼), 후보도 없고 비율 < `badRatio` → 신임 −, 사이는 그대로. 브리핑에 한 줄 |
 | 저장 | `SAVE_VERSION` 6 그대로. 새 선택 칸: `ConceptMeeting.budgetOn · extra · budget · budgetHeld`, `ConceptPlan.budget`. 옛 저장은 칸이 없으면 기본 · 단계 없음 |
+
+## 39. 숙소 개선 · 팬 이벤트 · 공용 품의 — `src/core/dorm.ts` · `dorm-state.ts` · `dorm-night.ts` (DEC-129 ④, 2026-12-12)
+기준: `07-ideation/money-recognition-uses-2026-12-12.md` 쓰임 3 · 4 · 「대표 결재(품의) 흐름」. 값 `config/rules.json` `dorm` · `fanEvent`(모두 가안, 출처 DEC-129 ④) · 글 `data/dorm.json`(자리글, Codex). 시험 `tests/dec129d.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 어디서 | 「나」 → 회사 탭의 `DormPanel`(`src/ui/Dorm.tsx`, 숙소 칸 + 팬 이벤트 칸). 손패 카드 · `hand.ts` · `tasks.json`은 안 건드림(카드 개편과 안 겹침). 홈 목표 줄에도 안 나옴. 새 저장(fixed4) · 데뷔 뒤만 열림(`dormOn`). 데뷔 전엔 돈이 안 들어와서 |
+| 숙소 단계 | 0(기본, 공짜) · 1 · 2 · 3(`dorm.levels[n]`). 올릴 때 구입비 1번(신생 150 · 400 · 900만) + 매달 유지비(15 · 35 · 70만). 체급 배율 `dorm.tierMult`(= `company.tierIncome`)를 곱함 |
+| 효과 | 밤 회복 더함(체력 +2 · +4 · +6, 멘탈 +1 · +2 · +3, `day.ts`, 공백기 날도) · 지루함(DEC-128)이 오는 날 수 +2 · +4 · +7(`pressure.ts boredomNight`) · 유지비를 낸 달마다 전원 의욕 +0.5 · +1 · +1.5와 매니저와 케미(숨김) +0.2 · +0.4 · +0.6 |
+| 월말 유지비 | `company.ts runCompanyMonth`가 `dormMonth`를 부름(대출 상환 뒤 · 이달 손익 계산 전, 장부 분류 「숙소 유지비」 — 정산서 「숙소」 공제와 따로). 잔고 − 유지비 < `dorm.minAfter`(0)이면 **못 낸 것**: 이번 달 유지비 없이 한 단계 내려감 + 신임 −(`trustBad`) + 월말 알림 + 밤에 대표 LINK 한 줄(`dorm-night.ts dormNotice`, 한 번). `fixedPerMonth` 호출 쪽(결재)은 숙소 유지비를 고정비에 더해 읽음 |
+| 공용 품의 | `budget.ts ceoApprove(st, {cost, bias, extraFixed})`: 제작 예산의 `budgetVerdict`를 일반화한 것(점수 식 · 기준값 `rules.budget.approve` · 성향 가중 `style` · 보고서/면담 보너스 그대로). `budgetVerdict`는 이제 `ceoApprove`를 부름 — 값 · 결과는 예전과 같음(시험 `dec129b` 18개 변함없음, `dec129d`가 같은 점수인지 재확인). 숙소 · 팬 이벤트는 `bias` = 성향별 취향(`dorm.bias` · `fanEvent.bias`) + 규모(`size`), 숙소는 새 유지비를 `extraFixed`로 넘김 |
+| 품의 기준 | 금액 ≥ `dorm.approvalFrom`(100만, 체급 배율 곱함)이면 대표 결재, 미만은 매니저 재량(잔고만 봄). 숙소는 모두 결재, 팬 이벤트는 소규모만 재량 |
+| 반려 · 보류 | 반려 → 돈 · 단계 그대로, 이유 한 줄(잔고 / 고정비 버틸 날 / 믿음). 보류 → 같은 안이 `dorm.holdDays`(7)일 잠김. 결재 → 돈이 나가고 일이 일어남. 말 = 대표 한 줄 + 이유 한 줄(성향별 말투, 성향 이름 · 점수 · 신임은 화면에 없음). 마지막 말은 `dorm.say` · `fanEv.say`에 남아 다시 열어도 보임 |
+| 팬 행사(우리가 여는 것) | id `host_small` · `host_event` · `host_big`. 소규모 30 · 행사 150 · 대형 500만(체급 배율). 열리는 문 = 인지도 단계(③ `recognition.gates`: low · mid · high). 멤버 코어팬(숨김) · 그룹 팬덤 · 인기 + 전원 의욕 +, 체력 −, 매니저 기력 −. 같은 이벤트는 `cooldown`(7 · 14 · 28일) 뒤에야 다시(하루 일정을 대신하는 쉼). 행사날 멤버 컨디션(체력 · 의욕 평균)으로 잘됨 ×1.25 · 보통 ×1 · 망함 ×0.5 — 잘됨 · 망함이 결재받은 이벤트의 결과로 대표 신임 +/− |
+| ③ `fan_meeting` 카드와 | **둘 다 둠(사용자 확정 2026-12-12).** ③ 손패 업무 `fan_meeting`(자리 카드, 중간 문, 돈 +30만 · 팬덤 +2)은 **바깥에서 들어온 제안 — 돈을 버는 쪽**이고 그대로 둠. 이것(`host_*`, 이름 「우리가 여는 팬 행사」)은 **우리가 열고 돈을 쓰며 대표 품의가 필요한 회사 일**. 이름 · id가 다르고 카드 뽑기(`hand.ts` · `tasks.json`)는 안 건드림 |
+| 결과 → 신임 | 숙소: 올린 뒤 처음 유지비를 낸 월말에 올린 뒤 무너진 멤버가 없으면(`ops.lastBreak`) 신임 +, 못 내서 내려가면 신임 −. 팬 이벤트: 위. 제작 예산 결산(②)과 같은 길(`company.trust`) |
+| 저장 | `SAVE_VERSION` 6 그대로. 새 선택 칸 `GameState.dorm`(단계 · 올린 날 · 판정 여부 · 횟수 · 보류 날 · 알림 · 마지막 말) · `GameState.fanEv`(마지막 연 날 · 횟수 · 보류 · 잘됨/망함 · 마지막 말). 옛 저장은 칸이 없으면 단계 0 · 유지비 0 · 효과 0 |
+| 개발자 도구 | 「숙소 · 팬 이벤트 시험(돈 · 데뷔 채움)」: 새 저장 규칙 · 데뷔 · 잔고 2천만 · 신임 70 · 인기 45(`devDorm`) |
