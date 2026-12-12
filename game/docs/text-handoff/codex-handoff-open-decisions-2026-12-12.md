@@ -49,3 +49,9 @@
 ## Claude가 계속 하는 것
 - BX · 타이포 개선(작업 파일은 [claims.md](../claims.md)에 적음 — 그 파일은 건드리지 말 것).
 - Codex PR 코드 검수 · 합치기 · main 올리기 · DEC · RES 번호.
+
+## E. 그림 요청 — 활동별 전신 모션 (DEC-115 ③, 2026-12-12 추가)
+- 지금 전신은 서 있는 모션(`fullbody/Txx-idle.webp`, 5프레임) 하나뿐. 진행 중 장면에서 활동별로 움직이게 하려면 24명 × 3종이 필요함.
+- 파일: `public/roster/pixel/fullbody/Txx-practice.webp`(춤 연습) · `Txx-stage.webp`(무대 · 노래) · `Txx-rest.webp`(쉬기 · 앉음). 64×64, 기존 idle과 같은 발 위치 · 같은 팔레트, 4~8프레임 반복.
+- 파일이 없으면 코드는 idle로 대신 보여 줌(자동). 일부 멤버만 먼저 넣어도 됨.
+- 신문 기사 줄 태그(`data/hand.json` home.paperTag)는 아직 「(자리글)」 — 글 부탁.
