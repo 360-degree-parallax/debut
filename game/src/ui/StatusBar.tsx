@@ -1,4 +1,4 @@
-// 상태줄 한 줄(DEC-079 · 080): D-day · 요일 · 잔고 · 기력. 실존 OS 상태바 배치(시계 · 배터리)를 따르지 않는 '업무 티커'.
+// 상태줄 한 줄(DEC-079 · 080): 평가 이름(넓은 화면, DEC-100) · D-day · 요일 · 잔고 · 기력. 실존 OS 상태바 배치(시계 · 배터리)를 따르지 않는 '업무 티커'.
 import { calOf, weekday } from '../core/calendar';
 import type { GameState } from '../core/model';
 import { F } from '../game';
@@ -25,7 +25,7 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
     <header class="sbar">
       <span class="brand">DEBUT</span>
       {note && <span class="sb-note">{note}</span>}
-      <span class="sb-cell sb-dday" title={cp.name}>{cp.done ? `${cp.name} 끝` : <>D-<b>{left}</b></>}</span>
+      <span class="sb-cell sb-dday" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span>D-<b>{left}</b></>}</span>
       <span class="sb-cell">DAY <b>{s.day + 1}</b> · {WD[weekday(s.day, calOf(s, F))]} · {partOf(s)}</span>
       <span class="sb-cell">잔고 <b>{man(s.company.balance)}</b></span>
       <span class="sb-cell" aria-label={`기력 ${Math.round(e)}`}>기력 <span class={`sb-energy ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span> <b>{Math.round(e)}</b></span>

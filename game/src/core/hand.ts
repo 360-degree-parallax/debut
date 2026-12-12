@@ -5,7 +5,7 @@
 // 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
 import handJson from '../../data/hand.json';
 import type { Rules } from './config';
-import { activityMorning, isLocked } from './activity';
+import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { forceIncident, incidentDef } from './incidents';
 import { followCards, markCard } from './followup';
@@ -18,7 +18,7 @@ import {
 } from './model';
 import { featureOpen } from './opening';
 import { Rng } from './rng';
-import { approachOpen, taskDef, taskMinutes } from './tasks';
+import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
@@ -428,6 +428,53 @@ export function slotTakenByIncident(st: GameState, R: Rules): ResultCard | null 
   };
   st.results.push(card);
   return card;
+}
+
+// ── 미리 보기 · 칸 계획(DEC-100 P0-2) ──────────────────
+/** 칸에 건 업무의 미리 보기: 실행 때 쓰는 판정(활동 무대는 activity.ts stageChance)과 같은 식. 순수 함수. */
+/** slot을 주면 시간 = 칸 시간(startHandDay가 칸 시간으로 고정 — 업무 · 방식의 원래 시간 차이는 칸 모드에선 안 씀). */
+export function previewOrder(st: GameState, order: { task: string; approach: string; members: string[] }, R: Rules, slot?: SlotId): TaskPreview | null {
+  const p0 = previewTask(st, order, R);
+  const p = p0 && slot ? { ...p0, minutes: R.hand.slotMinutes[slot] } : p0;
+  const sc = slotStageChance(st, order.task, R);
+  if (!p || sc === null) return p;
+  const def = taskDef(order.task)!;
+  const appr = approachOf(def, order.approach) ?? def.approaches[0]!;
+  return { ...p, chance: sc, skill: null, ...previewEffects(st, def, appr, R, false) }; // 무대 판정은 방식 배율을 안 씀(resolveOrder)
+}
+
+/** 칸 하나의 계획: 무엇이 걸렸나 · 미리 보기 · 충돌. 화면이 칸 줄에 그대로 씀(숨김 값 없음). */
+export type SlotConflict = 'energy' | 'sameMember' | 'shift';
+export interface SlotPlan {
+  slot: SlotId;
+  /** empty = 아직 안 고름(그대로 두면 연습 맡기기) */
+  kind: 'empty' | SlotPick['type'];
+  locked: boolean;
+  order: { task: string; approach: string; members: string[] } | null;
+  preview: TaskPreview | null;
+  /** energy = 두 칸 기력이 지금 기력보다 많음 · sameMember = 같은 멤버가 두 칸 연달아 · shift = 오전 결과로 오후 가능성이 달라질 수 있음 */
+  conflicts: SlotConflict[];
+}
+export function slotPlans(st: GameState, R: Rules): SlotPlan[] {
+  const out: SlotPlan[] = SLOTS.map((slot) => {
+    const p = st.hand?.slots[slot] ?? null;
+    const o = slotOrder(st, slot, R);
+    const order = o ? { task: o.task, approach: o.approach, members: o.members } : null;
+    return { slot, kind: p ? p.type : 'empty', locked: isLocked(st, slot), order, preview: order ? previewOrder(st, order, R, slot) : null, conflicts: [] };
+  });
+  const [am, pm] = out as [SlotPlan, SlotPlan];
+  const cost = (x: SlotPlan) => x.preview?.energy ?? 0;
+  if (cost(am) + cost(pm) > st.manager.energy) { am.conflicts.push('energy'); pm.conflicts.push('energy'); }
+  const both = am.order && pm.order ? am.order.members.filter((id) => pm.order!.members.includes(id)) : [];
+  if (both.length && am.kind !== 'empty' && pm.kind !== 'empty') pm.conflicts.push('sameMember');
+  // 오후 가능성: 오전 뒤 기력이 낮은 칸 문턱을 넘거나 · 같은 기술 경험 · 같은 멤버와의 사이가 바뀔 수 있으면 표시
+  if (pm.preview?.check && am.preview) {
+    const after = st.manager.energy - cost(am);
+    const edge = R.judge.lowEnergy.some(([below]) => st.manager.energy >= below && after < below);
+    const sameSkill = !!am.preview.check && am.preview.skill?.id === pm.preview.skill?.id && !!pm.preview.skill;
+    if (edge || sameSkill || (both.length && am.preview.bond)) pm.conflicts.push('shift');
+  }
+  return out;
 }
 
 // ── 개발자 도구 ──────────────────────────────────────

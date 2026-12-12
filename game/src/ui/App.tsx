@@ -24,6 +24,7 @@ import { ActivityOverlay, MemberLayers } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode } from './DayHand';
+import { gainDays, rankChanges, recentGain } from '../core/today';
 import { StatusBar } from './StatusBar';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -537,8 +538,10 @@ function Dice({ roll, ms, onDone }: { roll: Roll; ms: number; onDone?: () => voi
           <span class="mark" style={{ left: `${Math.min(100, Math.max(0, shown))}%` }} />
         </div>
         <div class="dice-text">
-          {roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정 · ` : ''}기준 {roll.target} 이하면 성공
-          {done && <> · <b>{roll.roll}</b> {ok ? '≤' : '>'} {roll.target} → <b class="grade">{GRADE_NAME[roll.grade]}</b></>}
+          {/* 순서(DEC-100 P0-4): 기준 → 굴림 → 단계 → (본문) 결과 */}
+          <span class="d-step d-target">{roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정 · ` : ''}기준 <b>{roll.target}</b> 이하면 성공</span>
+          <span class="d-step d-roll"> · 굴림 <b>{done ? roll.roll : '…'}</b>{done && <> {ok ? '≤' : '>'} {roll.target}</>}</span>
+          {done && <span class="d-step d-grade"> · 단계 <b class="grade">{GRADE_NAME[roll.grade]}</b></span>}
         </div>
       </div>
     </div>
@@ -551,19 +554,22 @@ function Card({ c, s }: { c: ResultCard; s: GameState }) {
   const [open, setOpen] = useState(!fresh || !c.roll || REDUCED);
   useEffect(() => { seen.add(c.id); }, []);
   return (
-    <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
+    <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${c.strong ? 'strong' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
       <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{fmtTime(c.minute)}</span></div>
-      {c.roll && <Dice roll={c.roll} ms={fresh ? DICE_SHORT_MS : 0} onDone={() => setOpen(true)} />}
+      {c.roll && <Dice roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
       {open && <CardBody c={c} s={s} />}
     </div>
   );
 }
 
+/** 결과 본문: 글 → 변화 위 2~3개(실력은 이전 → 이후 · 최근 누적) → 나머지는 펼침(DEC-100 P0-4). */
 function CardBody({ c, s }: { c: ResultCard; s: GameState }) {
+  const { top, rest } = rankChanges(s, c.changes, R.hand.view?.topChanges ?? 3);
   return (
     <div class="rc-body">
       <p>{c.text}</p>
-      <ChangeRows changes={c.changes} s={s} />
+      <ChangeRows changes={top} s={s} />
+      {rest.length > 0 && <details class="ch-more"><summary>변화 {rest.length}개 더</summary><ChangeRows changes={rest} s={s} /></details>}
       {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
     </div>
   );
@@ -590,7 +596,13 @@ function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () =>
 
 const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
 const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
-const chipText = (x: Change, label: string) => `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+/** 실력(from 있음)은 「보컬 41.2 → 41.7 · 7일 +1.3」 — 소수 성장이 정수 막대에서 사라지지 않게. 나머지는 「체력 −6」. */
+const chipText = (x: Change, label: string, s?: GameState) => {
+  if (x.from === undefined) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
+  const g = s ? recentGain(s, x.label, R) : 0;
+  return `${label} ${x.from} → ${r1(x.from + x.by)}${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(g)}` : ''}`;
+};
 
 /** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */
 function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
@@ -610,7 +622,7 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
       {rows.map((r) => (
         <div key={r.who} class="chrow">
           <span class="chwho">{r.id && <MemberFace id={r.id} size={16} />}{r.who}</span>
-          <span class="chips">{r.items.map(({ x, label }) => <span key={label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{chipText(x, label)}</span>)}</span>
+          <span class="chips">{r.items.map(({ x, label }) => <span key={label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{chipText(x, label, s)}</span>)}</span>
         </div>
       ))}
     </div>

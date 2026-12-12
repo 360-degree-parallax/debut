@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
@@ -25,7 +25,7 @@ if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .faces, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -138,6 +138,38 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.chat-back').count()) await page.locator('.chat-back').click();
   await page.locator('.mtabs button', { hasText: '나' }).click();
   await page.waitForTimeout(80);
+  // 오늘 한 화면(DEC-100 P0-2 · P0-4): 멤버 얼굴 → 상세 → 돌아가기 · 오후 칸 먼저 고르기(미리 보기) · 진행 중 · 밤 요약
+  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await closeUrgent(); await closeLife();
+  if (await page.locator('.faces .face').count()) {
+    await page.locator('.faces .face').first().click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
+    if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
+  } else await rec('오늘 멤버 얼굴(없음)');
+  if (await page.locator('.slots .slot:not(.locked)').count() > 1) {
+    await page.locator('.slots .slot').nth(1).click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.c-prev').count() ? '오늘 오후 칸 · 미리 보기' : '오늘 미리 보기(안 보임)');
+  } else await rec('오늘 칸(고정 일정이 한 칸을 잠금)');
+  for (let i = 0; i < 8 && !(await page.locator('.choice.k-go').count()) && (await page.locator('.choices .choice:not([disabled])').count()); i++) {
+    await page.locator('.choices .choice:not([disabled])').first().click();
+    await page.waitForTimeout(60);
+  }
+  if (await page.locator('.choice.k-go').count()) {
+    await page.locator('.choice.k-go').first().click();
+    await page.waitForTimeout(80);
+    await rec(await page.locator('.run').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
+    for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) {
+      await closeUrgent();
+      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+    }
+    await closeUrgent(); await closeLife();
+    await rec(await page.locator('.night').count() ? '오늘 밤 요약' : '오늘 밤 요약(안 보임)');
+    await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
+  } else await rec('오늘 하루 시작(안 보임)');
+  await page.locator('.mtabs button', { hasText: '나' }).click(); // 아래 저장 칸 검사는 나 탭에서
+  await page.waitForTimeout(60);
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');

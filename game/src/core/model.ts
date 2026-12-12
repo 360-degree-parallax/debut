@@ -125,7 +125,8 @@ export type Grade = 'great' | 'success' | 'fail' | 'botch';
 export interface Roll { target: number; roll: number; grade: Grade; skill: string | null }
 
 /** 화면에 보일 변화(관계 숫자는 넣지 않음). */
-export interface Change { label: string; by: number; unit?: string }
+/** from = 바뀌기 전 값(멤버 실력만 — 실력은 보이는 값, DEC-100 P0-4 이전 → 이후). */
+export interface Change { label: string; by: number; unit?: string; from?: number }
 
 export interface ResultCard {
   id: string;
@@ -137,6 +138,10 @@ export interface ResultCard {
   roll: Roll | null;
   changes: Change[];
   relationNotes: string[];
+  /** 하루 칸(오전 · 오후)에 건 업무의 결과면 그 칸(DEC-100 밤 요약) */
+  slot?: SlotId;
+  /** 강한 연출(첫 방송 · 평가일 · 데뷔 무대 · 급한 일, today.ts runStrong) — 주사위를 길게 */
+  strong?: boolean;
 }
 
 export interface Incident {
