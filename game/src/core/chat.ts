@@ -19,6 +19,7 @@ import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
 import { tutTpl } from './fixed4';
+import { sjTpl } from './seungjae';
 import { voiceCard } from '../text/voice';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -551,6 +552,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.arc) return CHAT.arcs.find((a) => a.id === t.arc!.id)?.parts[t.arc.part];
   if (t.tpl.startsWith('alumni:')) return alumniTpl(t); // 떠난 멤버 근황 톡(DEC-098)
   if (t.tpl.startsWith('fu:')) return followTpl(t); // 결과 후속 톡(P0-3, followup.ts)
+  if (t.tpl.startsWith('sj:')) return sjTpl(t); // 표승재 확정 이벤트(seungjae.ts)
   if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
@@ -689,7 +691,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;

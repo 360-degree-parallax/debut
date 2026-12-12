@@ -2306,5 +2306,39 @@
       "status": "가안",
       "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤 — 사용자 확정 2026-12-12: 첫 월요일(DAY 12)부터라 minPartialDays 8 = 부분 주 없음), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤"
     }
+  },
+  "seungjae": {
+    "_about": "표승재(T01) 확정 이벤트 2종 연결(game/data/seungjae-events.json, 호출 위치 = game/docs/text-handoff/seungjae-event-wiring.md). 엔진은 src/core/seungjae.ts, 전달은 LINK 단톡(chat.ts 틀 'sj:'). 값은 모두 가안 — 설계 문서가 때 · 크기를 정하지 않은 자리만 여기 둠",
+    "shoot": {
+      "value": { "task": "field_shoot", "minDay": 5, "members": ["T01", "T02", "T03"] },
+      "status": "가안",
+      "source": "wiring 문서: 「실제 3인 촬영 제안 수락 뒤 · 출연 · 제작 인원을 정하기 전 · T01 · T02 · T03가 팀에 있고 · 신규 저장(첫 담당 4인조)만」. 지금 게임에는 3인 촬영 제안 전용 카드가 없어 가장 가까운 기존 촬영 제안 = 촬영 칸 카드(field_shoot)를 일정 칸에 놓는 때로 읽음(미결, 사용자 확인 필요). minDay 5 = 「첫 주 뒤의 3인 외부 촬영 제안」(first-team-character-bible.md) · opening.fixed4Schedule.offerDay와 같은 날(내부 day 5 = DAY 6)"
+    },
+    "options": {
+      "value": {
+        "shoot": { "eff": { "mo": 3 }, "role": "produce" },
+        "consider_cast": { "eff": { "mo": 2, "r": 1 }, "role": "cast_candidate" },
+        "defer": { "eff": {}, "role": "deferred" },
+        "one_more": { "eff": { "mo": 2, "st": -3 }, "extraTake": true },
+        "review": { "eff": { "r": 1 } }
+      },
+      "status": "가안",
+      "source": "wiring 문서 완료 조건: 촬영을 맡기면 제작 역할만 남기고(출연 후보 · 크레딧 자동 확정 없음), 출연 후보는 자동 확정하지 않으며, 보류는 대기 기록, 테이크 추가는 남은 리허설 시간을 쓰고(체력 st는 그 대신인 작은 값), 기존 테이크 검토는 추가 촬영 없음. 효과 크기(의욕 mo · 라포 r · 체력 st)는 문서에 없어 chat.effectScale 앞의 작은 값으로 가안"
+    },
+    "follow": {
+      "value": {
+        "shoot": { "when": "nextShoot" },
+        "consider_cast": { "when": "fact", "fact": "castTake" },
+        "one_more": { "when": "fact", "fact": "dohaReview", "needs": ["T03"] },
+        "review": { "when": "nextCenterTest" }
+      },
+      "status": "가안",
+      "source": "wiring 문서 「후속은 상태에 맞춰 한 번만」: shoot = 다음 촬영에서 같은 역할을 다시 요청받을 때(다음 촬영 칸), consider_cast = 출연이 확정되고 찍힌 테이크가 있을 때(fact castTake — 출연 확정 흐름이 아직 없어 그 흐름이 sjNote로 알려 줘야 열림), one_more = 도하가 그 테이크를 볼 수 있을 때(fact dohaReview + T03가 팀에 있음), review = 다음 센터 테스트(캐릭터 바이블: 「저 다음 곡 때도 센터 테스트」). defer는 후속 없음"
+    },
+    "followMinDays": {
+      "value": 1,
+      "status": "가안",
+      "source": "후속은 이벤트 당일을 넘긴 뒤에만(같은 날 즉답 직후에 또 말하지 않음). 문서에 날수 없음"
+    }
   }
 }

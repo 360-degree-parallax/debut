@@ -98,6 +98,7 @@ export function DevPanel(p: {
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'live_mistake_vocal', [x.members[0]!.id]); })}>라이브 실수 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { devFollow(x, R); })}>후속 톡 시험</button>
+        <button disabled={!s.members.some((m) => m.id === 'T01')} onClick={() => run((x) => { act.seungjae.centerTake(x, { canRetake: true }); })}>표승재 센터 테이크 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'sports', R))}>운동대회 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'masked', R))}>복면 예능 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAlumni(x, R))}>떠난 멤버 근황 시험</button>

@@ -2,6 +2,7 @@
 import { ensureFixedOffer } from './core/fixed-offer';
 import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
+import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, openLink, recordJoint, syncFixed } from './core/fixed4';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
@@ -18,7 +19,7 @@ import {
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import {
-  SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
+  SLOT_NAME, cardOf, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
 } from './core/hand';
 import { coachOff } from './core/coach';
 import { markAskResultsSeen } from './core/raising';
@@ -172,6 +173,7 @@ function onIdol(st: GameState, changes: IdolChange[]) {
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
   ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
+  sjSync(st, R); // 표승재 이벤트: 고른 답 기록 · 때가 된 후속 한 번
   st.briefing.push(...n.lines);
   n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
 }
@@ -335,7 +337,7 @@ export const act = logged({
   chat: {
     pulse: (st: GameState) => chatPulse(st, R),
     read: (st: GameState, room: string) => { readRoom(st, room); return discoverFromChat(st); }, // 힌트 톡을 읽으면 좋아함 · 싫어함을 알아냄
-    reply: (st: GameState, thread: string, opt: string) => replyChat(st, thread, opt, R),
+    reply: (st: GameState, thread: string, opt: string) => { const r = replyChat(st, thread, opt, R); sjSync(st, R); return r; },
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),
     later: (st: GameState) => { const r = laterCall(st); syncFixed(st, R); return r; },
@@ -355,7 +357,12 @@ export const act = logged({
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
     ensure: (st: GameState) => handMorning(st),
-    place: (st: GameState, slot: SlotId, uid: string) => placeCard(st, slot, uid, R),
+    place: (st: GameState, slot: SlotId, uid: string) => {
+      const task = cardOf(st, uid)?.task; // 촬영 칸 카드를 놓으면 표승재 촬영 이벤트(seungjae.ts)
+      const ok = placeCard(st, slot, uid, R);
+      if (ok && task === R.seungjae.shoot.task) sjOnShootPlaced(st, R);
+      return ok;
+    },
     fixed: (st: GameState, slot: SlotId, pick: SlotPick) => placeFixed(st, slot, pick),
     /** 직접 일정 잡기(DEC-101): 기본 프로그램 id + 대상 멤버 */
     program: (st: GameState, slot: SlotId, id: string, members: string[] = []) => placeProgram(st, slot, id, members, R),
@@ -366,6 +373,8 @@ export const act = logged({
     devRedraw: (st: GameState) => devRedraw(st, R),
     devUrgent: (st: GameState) => devUrgent(st, R),
   },
+  /** 첫 곡 센터 테스트에서 표승재 테이크가 찍힌 직후(데뷔곡 제작 화면이 부름, seungjae.ts) */
+  seungjae: { centerTake: (st: GameState, opts: { canRetake?: boolean } = {}) => sjOnCenterTake(st, R, opts) },
   weekPreset: (st: GameState, p: RoutinePreset) => setPreset(st, p),
   weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
   weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),

@@ -10,6 +10,7 @@ import type { TeamRules } from './team';
 import type { AlumniRules } from './alumni';
 import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
+import type { SeungjaeRules } from './seungjae';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -75,6 +76,8 @@ export interface Rules {
   alumni: AlumniRules;
   /** 결과 후속 사건(DEC-100 P0-3, 가안). 엔진은 followup.ts. */
   followup: FollowRules;
+  /** 표승재(T01) 확정 이벤트 연결(가안). 엔진은 seungjae.ts. */
+  seungjae: SeungjaeRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
   hint: HintRules;
   /** 익숙함 · 조합 보너스 · 주간 요청(DEC-120, 가안). 엔진은 raising.ts. */
@@ -279,6 +282,7 @@ export const RULES: Rules = {
   alumni: Object.fromEntries(Object.entries(r.alumni).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AlumniRules,
   hint: Object.fromEntries(Object.entries(r.hint).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HintRules,
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
+  seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
 };
 
