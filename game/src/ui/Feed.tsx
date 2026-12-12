@@ -25,16 +25,17 @@ type Inbox = (chans: readonly ('mail' | 'news' | 'system')[]) => ComponentChildr
 const SEG_ICON: Record<Seg, string> = { mail: 'news-mail', news: 'news-article', pulse: 'news-pulse', buzz: 'news-buzz' };
 
 /** 소식 탭 전체. inbox = 메일 · 기사 목록(App의 업무폰 목록을 그대로 씀). */
-export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; inbox: Inbox; unread: (chs: readonly string[]) => number }) {
+export function NewsPane({ s, run, inbox, }: { s: GameState; run: Run; inbox: Inbox }) {
   const [seg, setSeg] = useState<Seg>('mail');
   const open = feedOpen(s, R);
   const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
   // 칸별 안 읽은 수: 메일 · 기사 = 받은 편지함의 안 읽은 것 · PULSE = 답할 일 + 팬 계정 변화 + 새 글 · BUZZ = 새 글(실제로 센 값만)
-  const segs: [Seg, string, number][] = [
-    ['mail', '메일', unread(['mail', 'system'])],
-    ['news', '기사', unread(['news'])],
-    ...(open || socialLocked ? ([['pulse', 'PULSE', feedBadge(s) - u.buzz], ['buzz', 'BUZZ', u.buzz]] as [Seg, string, number][]) : []),
+  const bd = newsSegBadges(s); // 답할 일 = 숫자, 새 소식만 = 점(ui/badges.ts)
+  const segs: [Seg, string, Badge][] = [
+    ['mail', '메일', bd.mail],
+    ['news', '기사', bd.news],
+    ...(open || socialLocked ? ([['pulse', 'PULSE', bd.pulse], ['buzz', 'BUZZ', bd.buzz]] as [Seg, string, Badge][]) : []),
   ];
   const cur = open || seg === 'mail' || seg === 'news' ? seg : 'mail';
   // 보고 있는 칸의 새 글은 바로 읽은 것으로(표시값만 바뀜)
@@ -44,9 +45,9 @@ export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; in
   return (
     <section class="pane pane-news newspane">
       <div class="seg" role="tablist" aria-label="소식">
-        {segs.map(([k, label, n]) => (
+        {segs.map(([k, label, b]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => setSeg(k)}>
-            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={R.opening.unlocks.social} /> : n ? <i aria-label={`${n}건`}>{n}</i> : null}
+            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={R.opening.unlocks.social} /> : <BadgeMark b={b} />}
           </button>
         ))}
       </div>
@@ -76,7 +77,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
     <div class="pulse">
       <div class="feed-head">
         <button class="primary" disabled={!left} onClick={() => setMode('post')}>올리기(남은 {left})</button>
-        <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정{badge ? <i>{badge}</i> : null}</button>
+        <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정<BadgeMark b={fansBadge(s)} /></button>
         <button onClick={()=>setAlbum(true)}>사진첩</button>
       </div>
       <ul class="feed-list">

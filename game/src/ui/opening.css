@@ -14,7 +14,7 @@
 .sel-row { display: flex; align-items: stretch; gap: 6px; border-radius: 8px; background: var(--p-btn); border: 1px solid var(--line); }
 .sel-row.on { border-color: var(--p-accent); box-shadow: inset 3px 0 0 var(--p-accent); background: var(--p-accent-soft); }
 .sel-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: clamp(4px, .9vh, 8px) 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; min-height: 48px; }
-.sel-open .dotface, .sel-slot .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
+.sel-open .dotface, .sel-slot .dotface { flex: none; border-radius: 4px; }
 .sel-pick { flex: none; align-self: center; min-width: 64px; min-height: 44px; margin-right: 6px; padding: 0 12px; font-size: var(--fs-md); }
 .sel-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sel-body b { font-size: var(--fs-md); }
@@ -33,14 +33,14 @@
 .sel-detail { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 8px); }
 .sel-back { align-self: flex-start; background: none; border: 0; padding: 2px 0; color: var(--p-accent); text-decoration: underline; text-underline-offset: 3px; font-size: var(--fs-sm); }
 .sel-who { flex: none; display: flex; gap: 10px; align-items: center; }
-.sel-who .dotface { background: var(--p-face-bg); border-radius: 6px; flex: none; }
+.sel-who .dotface { border-radius: 6px; flex: none; }
 .sel-name { font-size: var(--fs-lg); }
 .sel-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .sel-qa { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .sel-qa li { padding: 6px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
 /* 면접: 큰 얼굴 + 말풍선(질문 = 오른쪽 내 말, 답 = 왼쪽 후보 말, 몸짓은 아래 작은 글) */
 .sel-portrait { flex: none; display: block; line-height: 0; }
-.sel-portrait .dotface { width: clamp(64px, 13vh, 112px); height: clamp(64px, 13vh, 112px); background: var(--p-face-bg); border-radius: 8px; object-fit: cover; }
+.sel-portrait .dotface { width: clamp(64px, 13vh, 112px); height: clamp(64px, 13vh, 112px); border-radius: 8px; object-fit: cover; }
 .sel-talk li { border-bottom: 0; gap: 4px; padding: 6px 2px; }
 .sel-bub { margin: 0; max-width: 86%; padding: 6px 10px; border-radius: 12px; font-size: var(--fs-md); line-height: 1.5; overflow-wrap: anywhere; }
 .sel-bub.me { align-self: flex-end; background: var(--p-accent-soft); border: 1px solid var(--p-accent); border-bottom-right-radius: 4px; font-size: var(--fs-sm); }
@@ -77,7 +77,7 @@
 .ti-member { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 8px;
   background: var(--t-surface); border: 1px solid var(--t-line); border-radius: 10px; color: var(--t-text); font: inherit; cursor: pointer; }
 .ti-member:hover { background: var(--t-surface-2); }
-.ti-member .dotface { flex: none; background: var(--p-face-bg); border-radius: 6px; }
+.ti-member .dotface { flex: none; border-radius: 6px; }
 .ti-member.nudge { border-color: var(--t-accent); box-shadow: inset 3px 0 0 var(--t-accent); background: var(--t-accent-soft); }
 .ti-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ti-name { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }

@@ -12,7 +12,7 @@
 /* 얼굴 크롭: 얼굴을 칸 가득(시안 확대 1.4 · 원점 50% 32%) */
 .fcrop { position: relative; display: inline-block; flex: none; overflow: hidden; border-radius: 8px; background: var(--t-surface-2); line-height: 0; vertical-align: middle; }
 .fcrop.round { border-radius: 50%; }
-.wrap.app .fcrop .dotface { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.4); transform-origin: 50% 32%; image-rendering: pixelated; border-radius: 0; background: transparent; }
+.wrap.app .fcrop .dotface { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; border-radius: 0; }
 .fcrop.ph { display: inline-flex; align-items: center; justify-content: center; font-weight: var(--fw-bold); font-size: var(--fs-md); line-height: 1; color: var(--t-text-2); }
 .fbadge { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: var(--fs-2xs); line-height: 16px; padding: 0 5px; border-radius: 6px; background: var(--t-bg); color: var(--t-text); opacity: .92; }
 

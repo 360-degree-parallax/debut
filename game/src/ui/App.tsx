@@ -29,8 +29,9 @@ import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
-import { feedBadge } from '../core/feed';
-import { Chat, IncomingCall, chatBadge } from './Chat';
+import { BadgeMark } from './BadgeMark';
+import { chatTabBadge, mailBadge, newsTabBadge, type Badge } from './badges';
+import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
 import { TutorialLock } from './TutorialLock';
@@ -145,10 +146,8 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const unread = s.inbox.filter((m) => !m.read).length;
-  const unreadIn = (chs: readonly string[]) => s.inbox.filter((m) => !m.read && chs.includes(m.channel)).length;
-  const count: Record<Tab, number> = { today: 0, chat: chatBadge(s), news: unreadIn(NEWS_CH) + feedBadge(s), note: 0, me: 0 };
-  void unread; void open; void cpLeft;
+  const count: Record<Tab, Badge> = { today: null, chat: chatTabBadge(s), news: newsTabBadge(s), note: null, me: null };
+  void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
@@ -183,7 +182,7 @@ export function App() {
       <StatusBar s={s} />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
-        <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
+        <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
@@ -197,7 +196,7 @@ export function App() {
           return (
             <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { setTab(t); scrollTo(0, 0); }}>
               <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}
-              {locked ? <TutorialLock day={R.opening.unlocks.incident} /> : count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
+              {locked ? <TutorialLock day={R.opening.unlocks.incident} /> : <BadgeMark b={count[t]} />}
             </button>
           );
         })}
@@ -264,13 +263,12 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
   // 받은 편지함: 답할 일이 먼저, 그다음 새 것부터(W04)
   const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse()
     .map((m) => ({ m, meta: mailMeta(s, m) })).sort((a, b) => Number(b.meta.answer === 'need') - Number(a.meta.answer === 'need'));
-  const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
     <section class={`phone pane ${pane}`}>
       <h2>{title}</h2>
       <div class="tabs">
         {chs.map(([c, label]) => (
-          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}{unread(c) ? <i>{unread(c)}</i> : null}</button>
+          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}<BadgeMark b={mailBadge(s, [c])} /></button>
         ))}
         <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident && chans.includes(m.channel as Ch)) m.read = true; }))}>모두 읽음</button>
       </div>

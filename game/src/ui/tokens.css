@@ -46,6 +46,8 @@
   --p-good-line: rgba(140, 199, 160, .35);
   --p-warn-line: rgba(214, 193, 140, .4);
   --p-scrim: rgba(0, 0, 0, .6);   /* 모달 뒤 가림막 */
+  --face-backdrop: linear-gradient(135deg, transparent 38%, rgba(255,255,255,.16) 48%, transparent 58%), radial-gradient(rgba(0,0,0,.14) 0.6px, transparent 0.8px), linear-gradient(180deg, #9a9ca3, #b3b5bb); /* 도트 얼굴 뒤 바탕(실버 카드): 위 짙은 회색 → 아래 연한 회색 + 대각 빛 한 줄 + 고운 점. 검은 머리(대비 약 6:1) · 밝은 피부가 다 보이게 중간 밝기 */
+  --face-backdrop-size: 100% 100%, 4px 4px, 100% 100%;
   --p-face-bg: #a7a9af;           /* 도트 얼굴 뒤 바탕: 검은 머리 · 밝은 피부가 다 보이게 중간 밝기 */
   --foil: linear-gradient(135deg, #fbfbfc 0%, #9a9da4 22%, #eef0f3 38%, #74777e 55%, #e3e5e9 72%, #8b8e95 100%); /* 실버 포일 틀(DEC-107): 멤버 카드 · 고른 칸 · 큰 순간에만 */
   --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px rgba(0, 0, 0, .35);
@@ -84,6 +86,7 @@
   --p-warn-line: #e0cf9c;
   --p-scrim: rgba(20, 20, 24, .32);
   --p-face-bg: #dcdcd8;
+  --face-backdrop: linear-gradient(135deg, transparent 38%, rgba(255,255,255,.4) 48%, transparent 58%), radial-gradient(rgba(0,0,0,.08) 0.6px, transparent 0.8px), linear-gradient(180deg, #c3c4c0, #d9d9d5);
   --foil: linear-gradient(135deg, #fbfbfc 0%, #9a9da4 22%, #eef0f3 38%, #74777e 55%, #e3e5e9 72%, #8b8e95 100%);
   --shadow-1: 0 1px 2px rgba(20, 23, 28, .06), 0 4px 12px rgba(20, 23, 28, .06);
   --shadow-2: 0 12px 40px rgba(20, 23, 28, .18);

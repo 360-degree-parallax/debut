@@ -117,7 +117,7 @@ function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
           {r.kind === 'member' && <span class={`chat-status ${r.status ? '' : 'empty'}`}>{r.closed ? '' : r.status || ' '}</span>}
           <span class="chat-prev">{r.preview || ' '}</span>
         </span>
-        {r.unread > 0 && <i class="chat-badge" aria-label={`안 읽음 ${r.unread}`}>{r.unread}</i>}
+        <BadgeMark b={r.badge} />
       </button>
     </li>
   );

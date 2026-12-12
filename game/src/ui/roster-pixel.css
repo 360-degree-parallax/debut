@@ -30,7 +30,8 @@
 }
 .roster-pixel-list,
 .roster-pixel-detail {
-  background: var(--p-face-bg);
+  background: var(--face-backdrop);
+  background-size: var(--face-backdrop-size);
   border-radius: 0.35rem;
   overflow: hidden;
 }

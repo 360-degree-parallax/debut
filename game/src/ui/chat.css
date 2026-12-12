@@ -75,7 +75,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 /* 걸려 온 전화 */
 .call-modal .call-card { padding: 16px; background: var(--t-surface); color: var(--t-text); color-scheme: dark; text-align: center; max-width: 360px; width: calc(100vw - 32px); border: 1px solid var(--t-line); }
 .call-face { display: grid; place-items: center; padding: 8px 0; }
-.call-face .dotface { background: var(--t-surface-2); border-radius: var(--r-md); padding: 6px; }
+.call-face .dotface { border-radius: var(--r-md); padding: 0; }
 .call-name { margin: 4px 0 10px; display: flex; flex-direction: column; gap: 2px; }
 .call-name span { font-size: var(--fs-sm); color: var(--t-muted); }
 .call-lines { text-align: left; max-height: 36dvh; overflow-y: auto; margin-bottom: 10px; }

@@ -26,7 +26,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
       <div class="mb-tabs" role="tablist">
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label}{t === 'settle' && pending ? <i aria-label={`${pending}건`}>{pending}</i> : null}
+            {label}{t === 'settle' && <BadgeMark b={settleBadge(pending)} />}
           </button>
         ))}
       </div>

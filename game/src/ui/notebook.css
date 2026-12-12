@@ -20,8 +20,8 @@
 @media (min-width: 900px) { .nb-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 .nb-mcard { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: var(--tap); padding: 0; overflow: hidden; text-align: left; border-radius: 12px; background: var(--p-surface); color: var(--p-text); }
 .nb-mcard:hover { border-color: var(--accent); }
-.nb-mface { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; line-height: 0; background: var(--p-face-bg); }
-.nb-mface .dotface { display: block; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 0; object-fit: cover; background: var(--p-face-bg); --face-zoom: 1.35; --face-y: .1; }
+.nb-mface { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; line-height: 0; }
+.nb-mface .dotface { display: block; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 0; object-fit: cover; }
 .nb-mtext { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; min-width: 0; }
 .nb-mname { font-size: var(--fs-md); font-weight: var(--fw-heavy); line-height: var(--lh-tight); color: var(--p-text); }
 .nb-sbars { display: flex; flex-direction: column; gap: 4px; }
@@ -40,8 +40,8 @@
 .nb-hero::before { content: ''; position: absolute; inset: -12px; z-index: -1; background: var(--scene, none) center bottom / cover no-repeat; filter: blur(6px) brightness(.6); image-rendering: pixelated; }
 .nb-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; z-index: -1; background: linear-gradient(to bottom, transparent, var(--t-bg, var(--p-surface))); }
 .nb-hero-in { display: flex; gap: 14px; align-items: flex-end; width: 100%; padding: 14px 14px 12px; }
-.nb-dname { flex: none; width: 160px; height: 160px; display: block; --face-zoom: 1.2; --face-y: .1; }
-.nb-dname .dotface { display: block; width: 160px; height: 160px; background: var(--p-face-bg); border-radius: 12px; object-fit: cover; }
+.nb-dname { flex: none; width: 160px; height: 160px; display: block; }
+.nb-dname .dotface { display: block; width: 160px; height: 160px; border-radius: 12px; object-fit: cover; }
 .nb-hero-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; padding-bottom: 4px; }
 .nb-hname { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); color: var(--t-text, var(--p-text)); }
 @media (max-width: 420px) { .nb-hero-in { flex-direction: column; align-items: flex-start; } }

@@ -222,7 +222,7 @@ function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; coun
           <button type="button" class="contact" onClick={goChat}>
             {r.id ? <FaceCrop id={r.id} size={36} round /> : <i class="pxi" data-i="tab-link" aria-hidden="true" />}
             <span class="contact-text">{r.text}</span>
-            {r.n ? <b class="badge-n" aria-label={`${r.n}건`}>{r.n}</b> : null}
+            {r.n ? <BadgeMark b={{ kind: 'action', n: r.n }} /> : null}
           </button>
         </li>
       ))}

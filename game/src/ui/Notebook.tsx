@@ -80,7 +80,7 @@ export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: 
       <nav class="nb-tabs" role="tablist" aria-label="수첩">
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
-            {label}{t === 'rel' && relLocked && <TutorialLock day={R.opening.unlocks.social} />}{t === 'rec' && open > 0 ? <i aria-label={`${open}건`}>{open}</i> : null}
+            {label}{t === 'rel' && relLocked && <TutorialLock day={R.opening.unlocks.social} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
           </button>
         ))}
       </nav>

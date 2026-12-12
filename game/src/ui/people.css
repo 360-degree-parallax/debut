@@ -40,5 +40,5 @@
 /* 얼굴(DEC-100 P0-1): 수첩 멤버 머리 · 결과 카드 멤버 줄 · 그림(portrait)이 있으면 같은 칸에 */
 .dotface.portrait { object-fit: cover; display: inline-block; }
 .notebook .mhead { align-items: center; }
-.notebook .mhead .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
-.chwho .dotface { vertical-align: -3px; margin-right: 4px; background: var(--p-face-bg); border-radius: 2px; }
+.notebook .mhead .dotface { flex: none; border-radius: 4px; }
+.chwho .dotface { vertical-align: -3px; margin-right: 4px; border-radius: 2px; }
