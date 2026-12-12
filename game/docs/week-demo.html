@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>일신기획 · 한 주 운영 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#deded8;color:#21231f;font:14px/1.5 system-ui,sans-serif;letter-spacing:-.04em;word-break:keep-all}main{max-width:448px;min-height:100dvh;margin:auto;background:#f8f7f0;padding:18px 17px;display:flex;flex-direction:column;gap:14px}header,nav,section,footer,.line{display:flex;align-items:center;justify-content:space-between}header b,small,time{font: bold 11px monospace;letter-spacing:.07em}header b{font-size:15px}header span{font-size:12px}button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;background:none;border:0;padding:0}header button{font-size:12px;text-decoration:underline}h1{font-size:24px;margin:0;letter-spacing:-.065em}small{color:#8e502c}nav{gap:4px}nav div{flex:1;background:#e9e8e0;text-align:center;border-radius:5px;padding:6px 0;font-size:11px}time{display:block;font-size:12px;margin-bottom:3px}.now,.go{background:#21231f;color:white}.deadline{background:#eedccc;color:#803c17}figure{margin:0;position:relative;height:155px;background:#252622;overflow:hidden;border-radius:8px}figure>img{width:100%;height:100%;object-fit:cover;object-position:50% 54%;opacity:.78}.cast{position:absolute;inset:0 0 0;display:flex;align-items:flex-end;justify-content:center;gap:2%}.cast img{width:21%;height:84%;object-fit:contain;image-rendering:pixelated;object-position:center bottom}figcaption{position:absolute;top:9px;left:10px;color:white;background:#191c1adc;padding:3px 7px;border-radius:3px;font-size:11px}section{font-size:12px}section span{display:flex;flex-direction:column;align-items:center;flex:1;border-right:1px solid #dad9ce}section span:last-child{border:0}section em{font-style:normal;color:#595d53}.line{font-weight:bold}article{background:#eeeee5;padding:12px 14px;border-left:3px solid #a9ab96;font-size:13px}article b{display:block;margin-bottom:3px}aside{display:grid;gap:6px}.opt{display:flex;text-align:left;align-items:center;gap:12px;padding:10px 12px;border:1px solid #d4d5ca;border-radius:7px;background:#fffefa;min-height:61px}.opt[aria-pressed=true]{background:#fff2d5;border-color:#93531a;box-shadow:inset 0 0 0 1px #93531a}.opt i{font:bold 12px monospace;color:#85532e}.opt span{flex:1}.opt strong{display:block;font-size:15px}.opt em{font:normal 12px/1.45 system-ui;color:#52564f}footer{margin-top:auto;align-items:stretch;gap:8px}footer button{min-height:50px;border-radius:6px;font-weight:700}.go{flex:1}.go:disabled{color:#626358;background:#dfdfd5}.back{width:65px;border:1px solid #bbb}p{margin:0;color:#785029;font-size:13px}
+</style>
+<main></main><script>
+const names=['승재','태건','도하','준희'],codes=['01','02','03','20'],goals=['합동 영상','행사 제안','회복'],plan=[['합동','개인','촬영','휴식','검토','보완','시사'],['답사','개인','촬영','제안','검토','보완','확인'],['휴식','개인','촬영','휴식','검토','보완','점검']];
+let step=0,answers=[],pick=-1;
+function render(){
+let [g,c,d]=answers,G=step===0?pick:g, days=G<0?['준비','개인','촬영','조정','검토','보완','마감']:[...plan[G]];
+let move=step===1?pick:c;if(move>=0){days[2]=['동행','촬영','분반'][move];if(move===0)days[3]='촬영'}
+if(step===3||step===2&&pick>=0)days[5]=['촬영','휴식'][step===2?pick:d];
+let day=[0,2,4,6][step],place=['practice-small','backstage','ilshin-office','practice-small-night'][step],who=step===1?[0]:step===2?[1,3]:[0,1,2,3];
+let title=['이번 주에 뭘 남길까?','승재 녹화가 당겨졌다',c===2?'네 명이 같이 나온 건 없다':'마지막 여덟 박자', '한 주가 끝났다'][step],
+lead=['금요일에 대표와 연습 영상을 보기로 했다. 수요일 두 시에 연습실을 잡아 뒀다.','“매니저님, 저 지금 출발하면 돼요?” 오후 두 시. 방송국이랑 연습실, 둘 다 내가 가기로 한 시간이다.', ['목요일로 옮겨 겨우 한 번 찍었다. 끝에서 준희가 화면 밖으로 반 발 나갔다.','수요일에 두 번 찍었다. 태건은 두 번째가 좋단다. 넷 다 끝까지 나왔다. 준희만 소리를 끄고 제 발을 보고 있다.','승재가 돌아와 세 명이 찍은 영상을 봤다. “내 자리만 비워 두고 한 번 더 찍지 그랬어.”'][c], ''][step],
+opts=[
+[['끝까지 넷이 나온 영상 한 편','월요일 합동 연습 · 목요일 휴식'],['행사 담당자에게 팀 소개','월요일 현장 답사 · 목요일 소개서 발송'],['무리한 일정부터 줄이기','월·목·토 휴식 확보']],
+[['승재와 방송국에 간다','녹화 참여 · 단체 촬영은 목요일로 이동'],['넷이 남아 영상을 찍는다','단체 촬영 유지 · 오늘 녹화는 거절'],['승재만 보내고 셋이 맞춘다','단독 출입 확인됨 · 네 명 영상은 미완성']],
+[['토요일에 넷을 다시 부른다',c===1?'준희가 걸린 부분을 맞춰 본다 · 휴식 감소':c===2?'첫 단체 촬영 · 태건의 휴식이 줄어든다':'끝 동작까지 화면에 담기 · 휴식이 줄어든다'],['쉬기로 한 날은 비워 둔다',c===2?'세 명 영상은 내부 보관 · 합동은 다음 주로':'원본 유지 · 태건은 토요일에 쉰다']],
+[]][step];
+let clip=c!==2||d===0,deal=g===1&&c!==0,rest=g===2&&c!==0&&d===1;
+let full=c===1||d===0; if(step===3){lead=[full?'대표가 재생 바를 끝으로 옮겼다. “여기, 넷이 같이 서는 데부터 다시 틀어 봐.”':clip?'“준희가 어디 갔냐?” 대표가 영상을 멈췄다. 마지막 대형에서 하얀 운동화 끝만 보인다.':'대표가 영상 속 빈자리를 가리켰다. “승재 오면 나한테도 보내 줘.”',deal?'담당자가 팀 소개를 받아 갔다. 일정도 출연료도 아직 정해진 건 없다.':'목요일에 촬영을 하느라 제안서를 마무리하지 못했다. 담당자에게 다음 연락일을 물었다.',rest?'태건이 먼저 연습실 문을 열었다. 오늘은 손목에 테이프를 감지 않았다.':'태건이 가방에서 테이프를 꺼냈다. 다음 연습은 손을 짚는 동작부터 빼기로 했다.'][g];opts=[['연습실',clip?(d===0?'토요일에 넷이 끝까지 나온 영상 확보':full?'수요일 두 번째 영상 채택':'기존 영상 유지 · 마지막에 준희 잘림'):'다음 주 합동 촬영 필요'],['방송국',['매니저 동행 · 현장에서 다음 녹화 조건 확인','이번 녹화 거절 · 다음 출연 미정','승재가 혼자 다녀옴 · 현장 내용 확인 필요'][c]],['다음 주',g===0&&!full?'카메라를 뒤로 옮기고 넷이 다시 촬영':g===1&&!deal?'미완성 제안서부터 정리':d===0?'태건의 연습량 먼저 조정':!clip?'네 명이 비는 시간부터 확인':deal?'행사 담당자 확인 확인':'다음 촬영 전, 넷이 영상 같이 보기']]}
+document.querySelector('main').innerHTML=`<header><b>DEBUT / 02</b><span>일신기획　·　운영 시안</span><button onclick="reset()">처음부터</button></header>
+<div><small>DAY ${8+day}　 /　${step?goals[g]:'WEEK PLAN'}</small><h1>${title}</h1></div>
+<nav>${days.map((v,i)=>`<div class="${day===i?'now':i===4?'deadline':''}"><time>${'월화수목금토일'[i]}</time>${v}</div>`).join('')}</nav>
+<figure><img alt="" src="../public/scene/portrait/${place}.webp"><div class="cast">${who.map(i=>`<img alt="${names[i]}" src="../public/roster/pixel/fullbody/T${codes[i]}.png">`).join('')}</div><figcaption>${['월요일　연습실','수요일　방송국 대기실','금요일　사무실','일요일　주간 기록'][step]}</figcaption></figure>
+<section>${names.map((v,i)=>`<span><b>${v}</b><em>${[[ '녹화 대기','손목 주의','연습 가능','연습 가능'],[ '녹화 요청','연습 가능','촬영 대기','촬영 대기'],[c===1?'녹화 거절':'녹화 완료','휴식 요청','검토 중','검토 중'],[c===1?'녹화 거절':'녹화 완료',d===0?'휴식 필요':'휴식 완료',clip?'촬영 완료':'촬영 대기',clip?'촬영 완료':'촬영 대기']][step][i]}</em></span>`).join('')}</section>
+<article><b>${['금요일 · 대표와 영상 검토','LINK　표승재　13:05','단체 영상 검토',goals[g]+' · '+([full,deal,rest][g]?'목표 달성':'미완료')][step]}</b>${lead}</article>
+<aside>${opts.map(([t,s],i)=>`<${step===3?'div':'button'} class="opt" ${step===3?'':`aria-pressed="${i===pick}" onclick="selectOpt(${i})"`}><i>0${i+1}</i><span><strong>${t}</strong><em>${s}</em></span>${pick===i?'✓':''}</${step===3?'div':'button'}>`).join('')}</aside>
+<p aria-live="polite">${step===1&&pick===0?'목요일 '+plan[G][3]+' 일정이 빠져요.':step===2&&pick===1&&c===2?'금요일에 본 영상은 외부에 보내지 않아요.':step===0?'기본 일정은 자동으로 진행돼요.':step===3?'같은 주를 다른 선택으로 다시 운영할 수 있어요.':''}</p>
+<footer>${step?'<button class="back" onclick="back()">이전</button>':''}<button class="go" ${step!==3&&pick===-1?'disabled':''} onclick="advance()">${['수요일 연락까지 진행','금요일 검토까지 진행','주간 기록 보기','다른 방식으로 운영하기'][step]}　→</button></footer>`
+}
+function selectOpt(i){pick=i;render();document.querySelectorAll('.opt')[i].focus({preventScroll:true})}
+function reset(){step=0;answers=[];pick=-1;render();scrollTo(0,0)}
+function back(){step--;pick=answers.pop();render();scrollTo(0,0)}
+function advance(){if(step===3)return reset();answers.push(pick);step++;pick=-1;render();scrollTo(0,0)}
+render()
+</script></html>

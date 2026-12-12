@@ -71,7 +71,7 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
       id: m.id, name: m.name, position: m.position ?? null, face: faceSpec(m.id),
       greet: (f.script ? tutCardGreet(st, m.id) : null) ?? fill((TEAM_CARD.greet[m.id] ?? TEAM_CARD.greet['default']!)[0]!, m.name),
     })),
-    open: TUT.greet.open, skip: TUT.door.skip,
+    open: st.naming?.group ? TUT.greet.open : TUT.greet.nameGroup, skip: TUT.door.skip,
   };
 }
 

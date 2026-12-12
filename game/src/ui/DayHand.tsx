@@ -51,7 +51,7 @@ export function useHandMode(s: GameState): boolean {
 }
 
 /** 선택지 세로 목록. PC는 1~9 키로 고름. */
-function Choices({ list, keys = true, numbered = true }: { list: Choice[]; keys?: boolean; numbered?: boolean }) {
+function Choices({ list, shared, keys = true, numbered = true }: { list: Choice[]; shared?: Choice; keys?: boolean; numbered?: boolean }) {
   useEffect(() => {
     if (!keys) return;
     const k = (e: KeyboardEvent) => {
@@ -65,6 +65,7 @@ function Choices({ list, keys = true, numbered = true }: { list: Choice[]; keys?
   }, [list, keys]);
   return (
     <ol class={`choices ${numbered ? '' : 'plain'}`}>
+      {shared?.prev && <li class="c-body"><b>공통</b><Prev p={shared.prev} /><Fx text={shared.fx} /></li>}
       {list.map((c, i) => (
         <li key={c.key}>
           <button class={`choice ${c.kind ? `k-${c.kind}` : ''}`} disabled={c.disabled} onClick={c.on}>
@@ -97,7 +98,7 @@ function fxText(e: TaskPreview['effects'][number]): string {
   if (!e.exact) return `${name} ${e.hi <= 0 ? '↓' : e.lo >= 0 ? '↑' : '↕'}`; // 기질이 크기를 바꿈 → 방향만
   return `${name} ${e.lo === e.hi ? sg(e.lo) : `${sg(e.lo)}~${sg(e.hi)}`}`;
 }
-export function Prev({ p }: { p: TaskPreview }) {
+function previewItems(p: TaskPreview) {
   const items: string[] = [];
   if (p.skill && p.skill.level > 0) items.push(`${SKILL_NAME[p.skill.id] ?? p.skill.id} ${p.skill.level}단계 +${p.skill.bonus}`);
   if (p.energy) items.push(`기력 −${p.energy}`);
@@ -105,6 +106,11 @@ export function Prev({ p }: { p: TaskPreview }) {
   for (const e of p.effects) if (e.key !== 'energy' || e.lo !== -p.energy || e.hi !== -p.energy) items.push(fxText(e));
   if (p.bond) items.push('관계 영향');
   if (p.risk) items.push('덤 위험');
+  return items;
+}
+
+export function Prev({ p }: { p: TaskPreview }) {
+  const items = previewItems(p);
   if (!items.length) return null;
   return <span class="c-prev">{items.map((t) => <i key={t}>{t}</i>)}</span>;
 }
@@ -146,6 +152,7 @@ const teamTask = (task: string) => task === PRACTICE_TASK || task === 'rest_dorm
 /** 업무 대상 멤버 id: 고른 멤버, 없으면 팀 업무일 때 모두, 아니면 없음. */
 const whoIds = (s: GameState, task: string, members: string[]): string[] => (members.length ? members : teamTask(task) ? s.members.map((m) => m.id) : []);
 const whoText = (s: GameState, ids: string[]): string => {
+  if (ids.length > 1 && ids.length === s.members.length && s.members.every((m) => ids.includes(m.id))) return H.everyone;
   const f = s.members.find((m) => m.id === ids[0])?.name ?? '';
   return ids.length > 1 ? `${f} ${fmt(H.more, { n: String(ids.length - 1) })}` : f;
 };
@@ -502,6 +509,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
 
   // 하위 화면 하나(방식 · 멤버 · 직접 일정 잡기)는 선택지 목록, 카드 목록은 ② 카드 화면, 그 밖은 ① 홈
   let prompt = '';
+  let shared: Choice | undefined;
   let list: Choice[] = [];
   let subBack: (() => void) | null = null;
   let plans: SlotPlan[] = [];
@@ -565,12 +573,20 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           const pv = previewOrder(s, { task: t.id, approach: a.id, members: c.members }, R, sub.slot);
           const pct = pv?.chance ?? 0;
           return {
-            key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
+            key: a.id, label: a.label + (a.id === c.approach ? ' · 추천' : ''), disabled: !open, kind: undefined,
             fx: taskHint(s, t.id, a.id, c.members, R),
             meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
+        const first = list[0];
+        if (c.task === 'train_team4' && list.length > 1 && first?.prev) {
+          const visible = JSON.stringify(previewItems(first.prev));
+          if (visible !== '[]' && list.every(x => !x.disabled && x.prev && x.fx === first.fx && JSON.stringify(previewItems(x.prev)) === visible)) {
+            shared = first;
+            list = list.map(x => ({ ...x, prev: null, fx: undefined }));
+          }
+        }
       } else if (p?.type === 'fixed') {
         const t = taskDef(p.task)!;
         prompt = `「${p.label}」, 어떻게 할까.`;
@@ -658,7 +674,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     body = (
       <div class="wf-sub">
         <PickHead title={prompt} back={H.back} onBack={subBack ?? (() => setSub(null))} />
-        <div class="wf-pad"><Choices list={list} /></div>
+        <div class="wf-pad"><Choices shared={shared} list={list} /></div>
       </div>
     );
   } else if (cardView && cur) {
@@ -667,7 +683,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     const amO = cur === 'pm' && h?.slots.am ? slotOrder(s, 'am', R) : null; // 오전이 정해졌으면 오후 카드에 조합 배지
     const amRef = amO ? { task: amO.task, approach: amO.approach } : null;
     body = (
-      <div class="wf-cards">
+      <div class="wf-cards" data-auto-pick={sel && sel !== pickUid ? "yes" : "no"}>
         <PickHead title={fmt(H.pickHead, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
         <div class="wf-pad">
           {pickRows.length > 0 ? <PickCards s={s} rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} am={amRef} run={run} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}

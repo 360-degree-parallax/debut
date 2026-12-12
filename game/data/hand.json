@@ -138,7 +138,7 @@
     "success": "성공",
     "more": "외 {n}",
     "everyone": "다 같이",
-    "emptyTile": "비우면 연습을 맡긴다",
+    "emptyTile": "비우면 자동 연습",
     "locked": "고정",
     "waitOne": "{이름:이/가} 답을 기다린다",
     "waitMany": "{이름} 외 {n}명이 답을 기다린다",

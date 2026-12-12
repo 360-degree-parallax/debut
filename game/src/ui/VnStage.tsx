@@ -1,3 +1,4 @@
+import { SignalIcon } from './SignalIcon';
 // 비주얼 노벨 대화 화면(공통, DEC-121 모양): 포토카드 틀(둥근 모서리 · 홀로그램 테두리) 안에 세로 배경 · 말하는 사람 상반신이 틀 아래 선을 뚫고 나옴 ·
 // 대사 · 해설은 틀 아래쪽 글 상자(DEC-127: 멤버 컬러 이름표 · 이어지는 해설은 한 상자로 합침, 큰 일러스트의 얼굴을 안 덮음) · 틀 아래 도트 버튼 묶음(시계 · 로그 · 저장 · 메모 · 메뉴). 탭해서 넘기기 · 타자 효과 · 로그 · 자동 · 건너뛰기는 그대로.
 // 대화형 장면(첫 7일 · 첫 출근 · 사건 창 · 탈퇴 대화 · 평가)이 같이 쓴다. 글 · 선택지 · 효과는 부르는 쪽 것을 그대로 그린다(여기서 새 글을 쓰지 않음).
@@ -260,7 +261,7 @@ export function VnStage(p: VnStageProps) {
                 {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
                 {hasText && (
                   <div class={`vn-box ${isNarr ? 'is-narr' : isMe ? 'is-me' : ''}`} style={mc ? ({ '--vn-c': mc.bg, '--vn-ink': mc.ink } as never) : undefined}>
-                    {plate && <span class="vn-plate">{plate}</span>}
+                    {plate && <span class="vn-plate">{line?.speakerphone && <><SignalIcon name="call-speaker" />스피커폰 · </>}{plate}</span>}
                     <p class="vn-text" aria-hidden="true">{shown}<span class="vn-rest">{rest}</span></p>
                     <p class="vn-sr" aria-live="polite">{shownText}</p>
                     {st.idx < last && (

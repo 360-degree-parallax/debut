@@ -1,3 +1,4 @@
+import { SignalIcon } from './SignalIcon';
 // 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
 // 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
 // 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
@@ -233,7 +234,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
         {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <ChatFace id={room} fallback={<MemberFace id={room} size={40} />} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
-      {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name}이(가) 답을 쓰는 중</p>}
+      {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
       {(opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">
           {incs.map((inc) => (
@@ -323,7 +324,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
       <div class="modal-card call-card">
         {ring && <PreloadArt src={faceSpec(c.member, def?.face ?? 'flat').portrait} />}
         <div class="call-face"><IllustOr id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} className="call-illust" fallback={<MemberFace id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} size={96} />} /></div>
-        <p class="call-name"><b>{name}</b><span>{live ? '통화 중' : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
+        <p class="call-name"><b>{name}</b><span><SignalIcon name={live ? 'call-active' : 'call-incoming'} />{live ? '통화 중'  : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
         {t && <div class="call-lines">{t.lines.filter((l) => l.kind !== 'note').map((l, i) => <p key={i} class={l.from === 'manager' ? 'me' : ''}>{l.text}</p>)}</div>}
         <div class="call-acts">
           {ring && <>
