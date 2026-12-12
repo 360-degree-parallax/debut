@@ -20,8 +20,8 @@ describe('감 띠', () => {
     expect(gutBand(0, R)).toBe('hard');
     expect(GUT_BANDS.map(gutSteps)).toEqual([4, 3, 2, 1]);
   });
-  it('화면 글은 자리글 4개, 숫자 없음', () => {
-    for (const b of GUT_BANDS) expect(HAND_DATA.home.gut[b]).toMatch(/^\(자리글\)$/);
+  it('화면 글은 4개, 비어 있지 않고 숫자 없음', () => {
+    for (const b of GUT_BANDS) { expect(HAND_DATA.home.gut[b]).not.toMatch(/\d|%/); expect(HAND_DATA.home.gut[b].length).toBeGreaterThan(0); }
   });
 });
 

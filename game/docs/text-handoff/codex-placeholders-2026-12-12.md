@@ -30,91 +30,91 @@
 | 1 | `data/tutorial.json` | `coach.start` | (자리글) |
 | 1 | `data/tutorial.json` | `coach.end` | (자리글) |
 | 1 | `data/tutorial.json` | `coach.link` | (자리글) |
-| 2 | `data/hand.json` | `home.paperTag` | (자리글) |
-| 2 | `data/hand.json` | `home.gut.high` | (자리글) |
-| 2 | `data/hand.json` | `home.gut.fair` | (자리글) |
-| 2 | `data/hand.json` | `home.gut.shaky` | (자리글) |
-| 2 | `data/hand.json` | `home.gut.hard` | (자리글) |
-| 2 | `data/raising.json` | `familiarHead.text` | (자리글) 익숙함 |
-| 2 | `data/raising.json` | `familiar.1.text` | (자리글) 조금 익숙해졌다 |
-| 2 | `data/raising.json` | `familiar.2.text` | (자리글) 꽤 익숙해졌다 |
-| 2 | `data/raising.json` | `familiar.3.text` | (자리글) 아주 익숙해졌다 |
-| 2 | `data/raising.json` | `combo.vocal_stage.text` | (자리글) 보컬 연습 뒤 무대 연습, 호흡이 맞았다 |
-| 2 | `data/raising.json` | `combo.practice_rest.text` | (자리글) 연습 뒤 푹 쉬어 회복이 빨랐다 |
-| 2 | `data/raising.json` | `combo.variety_fan.text` | (자리글) 예능 뒤 팬 소통으로 이어졌다 |
-| 2 | `data/raising.json` | `combo.talk_practice.text` | (자리글) 얘기를 나눈 뒤라 연습이 즐거웠다 |
-| 2 | `data/raising.json` | `combo.report_meeting.text` | (자리글) 보고를 마치고 미팅에 나서 말이 잘 통했다 |
-| 2 | `data/raising.json` | `ui.comboLink.text` | (자리글) 조합 |
-| 2 | `data/raising.json` | `ui.askPin.text` | (자리글) 이번 주 요청에 닿는 카드 |
-| 2 | `data/raising.json` | `ui.resultsHead.text` | (자리글) 지난주 요청 결과 |
-| 2 | `data/raising.json` | `ui.resultsClose.text` | (자리글) 확인 |
-| 2 | `data/raising.json` | `ui.prev.text` | (자리글) 이전 면 |
-| 2 | `data/raising.json` | `ui.next.text` | (자리글) 다음 면 |
-| 2 | `data/raising.json` | `ui.dots.text` | (자리글) 지금 면 {n} |
-| 2 | `data/raising.json` | `ui.detail.text` | (자리글) 자세히 |
-| 2 | `data/raising.json` | `ui.detailClose.text` | (자리글) 자세히 닫기 |
-| 2 | `data/raising.json` | `ui.board.text` | (자리글) 카드 판 |
-| 2 | `data/asks.json` | `head.text` | (자리글) 이번 주 요청 |
-| 2 | `data/asks.json` | `labels.ceo.practice.text` | (자리글) 대표의 요청 · 연습 {n}번 |
-| 2 | `data/asks.json` | `labels.ceo.variety.text` | (자리글) 대표의 요청 · 예능 업무 {n}번 |
-| 2 | `data/asks.json` | `labels.ceo.rest.text` | (자리글) 대표의 요청 · 휴식 {n}번 |
-| 2 | `data/asks.json` | `labels.member.practice.text` | (자리글) {이름}의 요청 · 연습 {n}번 |
-| 2 | `data/asks.json` | `labels.member.vocal.text` | (자리글) {이름}의 요청 · 보컬 연습 {n}번 |
-| 2 | `data/asks.json` | `labels.member.dance.text` | (자리글) {이름}의 요청 · 댄스 연습 {n}번 |
-| 2 | `data/asks.json` | `labels.member.variety.text` | (자리글) {이름}의 요청 · 예능 업무 {n}번 |
-| 2 | `data/asks.json` | `labels.member.rest.text` | (자리글) {이름}의 요청 · 휴식 {n}번 |
-| 2 | `data/asks.json` | `labels.member.talk.text` | (자리글) {이름}의 요청 · 대화 {n}번 |
-| 2 | `data/asks.json` | `labels.member.meal.text` | (자리글) {이름}의 요청 · 같이 밥 먹기 {n}번 |
-| 2 | `data/asks.json` | `outcome.reward.ceo.text` | (자리글) 대표가 흡족해했다 |
-| 2 | `data/asks.json` | `outcome.reward.member.text` | (자리글) {이름}이 기뻐했다 |
-| 2 | `data/asks.json` | `outcome.miss.ceo.text` | (자리글) 대표가 아쉬워했다 |
-| 2 | `data/asks.json` | `outcome.miss.member.text` | (자리글) {이름}이 서운해했다 |
-| 3 | `data/morning.json` | `rows.evaluation` | (자리글) 평가 결과가 나왔어요 |
-| 3 | `data/morning.json` | `rows.report` | (자리글) 대표 보고서가 와 있어요 |
-| 3 | `data/morning.json` | `rows.ledger` | (자리글) 월말 노트북이 와 있어요 |
-| 3 | `data/morning.json` | `rows.offer` | (자리글) 회사에서 온 제안이 있어요 |
-| 3 | `data/morning.json` | `rows.meeting` | (자리글) 회의가 잡혀 있어요 |
-| 3 | `data/morning.json` | `eval.target` | (자리글) 기준 |
-| 3 | `data/morning.json` | `eval.avg` | (자리글) 팀 본업 평균 |
-| 3 | `data/morning.json` | `eval.extendHead` | (자리글) 평가 연장 |
-| 3 | `data/morning.json` | `eval.extendDays` | (자리글) {n}일 더 |
-| 3 | `data/morning.json` | `eval.drillHead` | (자리글) 특별 훈련 주간 |
-| 3 | `data/morning.json` | `eval.drillDays` | (자리글) 오늘부터 {n}일 동안 오전은 보충 연습이에요 |
-| 3 | `data/morning.json` | `eval.ceo.pass` | (자리글) 대표 한마디 · 통과 |
-| 3 | `data/morning.json` | `eval.ceo.close` | (자리글) 대표 한마디 · 아슬아슬 |
-| 3 | `data/morning.json` | `eval.ceo.fail` | (자리글) 대표 한마디 · 미달 |
-| 3 | `data/morning.json` | `drill.label` | (자리글) 특별 훈련 |
-| 3 | `data/morning.json` | `drill.lock` | (자리글) 평가 때문에 잡힌 보충 연습이라 바꿀 수 없어요 |
-| 3 | `data/tasks.json` | `tasks[7].text.success` | (자리글) 보충 연습 성공 한 줄 |
-| 3 | `data/tasks.json` | `tasks[7].text.fail` | (자리글) 보충 연습 실패 한 줄 |
-| 3 | `data/tasks.json` | `tasks[7].text.great` | (자리글) 보충 연습 대성공 한 줄 |
-| 3 | `data/tasks.json` | `tasks[7].text.botch` | (자리글) 보충 연습 크게 실패 한 줄 |
-| 3 | `data/today.json` | `appr.train_team4.order` | (자리글) 네 명 합동 연습 · 트레이너가 순서를 짚을 때 숨은 영향 한 줄 |
-| 3 | `data/today.json` | `appr.train_drill.order` | (자리글) 보충 연습 · 트레이너가 순서를 짚을 때 숨은 영향 한 줄 |
-| 3 | `data/today.json` | `appr.train_drill.free` | (자리글) 보충 연습 · 멤버끼리 맞출 때 숨은 영향 한 줄 |
-| 3 | `data/today.json` | `appr.train_team4.free` | (자리글) 네 명 합동 연습 · 멤버끼리 맞출 때 숨은 영향 한 줄 |
-| 4 | `data/feed.json` | `link.team` | (자리글) 네 명이 합동 연습을 마친 날, 팬 글 이야기가 돈다 |
-| 4 | `data/feed.json` | `team.photo` | (자리글) 네 사람 연습 사진 |
-| 4 | `data/feed.json` | `team.post` | (자리글) {그룹} 네 명 합동 연습 반응 글 |
-| 4 | `data/feed.json` | `team.lines[0]` | (자리글) 댓글 하나 |
-| 4 | `data/feed.json` | `team.lines[1]` | (자리글) 댓글 둘 |
-| 4 | `data/feed.json` | `team.lines[2]` | (자리글) 댓글 셋 |
-| 4 | `data/hints.json` | `pieces.team.combi.+.c` | (자리글) 네 사람의 호흡이 {adv}맞고 |
-| 4 | `data/hints.json` | `pieces.team.combi.+.f` | (자리글) 네 사람의 호흡이 {adv}맞을 것 같다 |
-| 4 | `data/hints.json` | `pieces.team.combi.-.c` | (자리글) 네 사람의 호흡이 {adv}흐트러지고 |
-| 4 | `data/hints.json` | `pieces.team.combi.-.f` | (자리글) 네 사람의 호흡이 {adv}흐트러질 것 같다 |
-| 4 | `data/hints.json` | `pieces.team.crack.+.c` | (자리글) 서로 {adv}불편해지고 |
-| 4 | `data/hints.json` | `pieces.team.crack.+.f` | (자리글) 서로 {adv}불편해질 것 같다 |
-| 4 | `data/hints.json` | `pieces.team.crack.-.c` | (자리글) 서로 {adv}풀리고 |
-| 4 | `data/hints.json` | `pieces.team.crack.-.f` | (자리글) 서로 {adv}풀릴 것 같다 |
-| 4 | `data/hints.json` | `pieces.team.battle.+.c` | (자리글) 서로를 {adv}의식하고 |
-| 4 | `data/hints.json` | `pieces.team.battle.+.f` | (자리글) 서로를 {adv}의식할 것 같다 |
+| 2 | `data/hand.json` | `home.paperTag` | (자리글) ✅ 적용 완료(2026-12-12) |
+| 2 | `data/hand.json` | `home.gut.high` | (자리글) ✅ 적용 완료(2026-12-12) |
+| 2 | `data/hand.json` | `home.gut.fair` | (자리글) ✅ 적용 완료(2026-12-12) |
+| 2 | `data/hand.json` | `home.gut.shaky` | (자리글) ✅ 적용 완료(2026-12-12) |
+| 2 | `data/hand.json` | `home.gut.hard` | (자리글) ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `familiarHead.text` | (자리글) 익숙함 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `familiar.1.text` | (자리글) 조금 익숙해졌다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `familiar.2.text` | (자리글) 꽤 익숙해졌다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `familiar.3.text` | (자리글) 아주 익숙해졌다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `combo.vocal_stage.text` | (자리글) 보컬 연습 뒤 무대 연습, 호흡이 맞았다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `combo.practice_rest.text` | (자리글) 연습 뒤 푹 쉬어 회복이 빨랐다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `combo.variety_fan.text` | (자리글) 예능 뒤 팬 소통으로 이어졌다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `combo.talk_practice.text` | (자리글) 얘기를 나눈 뒤라 연습이 즐거웠다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `combo.report_meeting.text` | (자리글) 보고를 마치고 미팅에 나서 말이 잘 통했다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.comboLink.text` | (자리글) 조합 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.askPin.text` | (자리글) 이번 주 요청에 닿는 카드 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.resultsHead.text` | (자리글) 지난주 요청 결과 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.resultsClose.text` | (자리글) 확인 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.prev.text` | (자리글) 이전 면 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.next.text` | (자리글) 다음 면 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.dots.text` | (자리글) 지금 면 {n} ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.detail.text` | (자리글) 자세히 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.detailClose.text` | (자리글) 자세히 닫기 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/raising.json` | `ui.board.text` | (자리글) 카드 판 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `head.text` | (자리글) 이번 주 요청 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.ceo.practice.text` | (자리글) 대표의 요청 · 연습 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.ceo.variety.text` | (자리글) 대표의 요청 · 예능 업무 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.ceo.rest.text` | (자리글) 대표의 요청 · 휴식 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.practice.text` | (자리글) {이름}의 요청 · 연습 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.vocal.text` | (자리글) {이름}의 요청 · 보컬 연습 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.dance.text` | (자리글) {이름}의 요청 · 댄스 연습 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.variety.text` | (자리글) {이름}의 요청 · 예능 업무 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.rest.text` | (자리글) {이름}의 요청 · 휴식 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.talk.text` | (자리글) {이름}의 요청 · 대화 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `labels.member.meal.text` | (자리글) {이름}의 요청 · 같이 밥 먹기 {n}번 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `outcome.reward.ceo.text` | (자리글) 대표가 흡족해했다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `outcome.reward.member.text` | (자리글) {이름}이 기뻐했다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `outcome.miss.ceo.text` | (자리글) 대표가 아쉬워했다 ✅ 적용 완료(2026-12-12) |
+| 2 | `data/asks.json` | `outcome.miss.member.text` | (자리글) {이름}이 서운해했다 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `rows.evaluation` | (자리글) 평가 결과가 나왔어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `rows.report` | (자리글) 대표 보고서가 와 있어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `rows.ledger` | (자리글) 월말 노트북이 와 있어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `rows.offer` | (자리글) 회사에서 온 제안이 있어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `rows.meeting` | (자리글) 회의가 잡혀 있어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.target` | (자리글) 기준 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.avg` | (자리글) 팀 본업 평균 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.extendHead` | (자리글) 평가 연장 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.extendDays` | (자리글) {n}일 더 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.drillHead` | (자리글) 특별 훈련 주간 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.drillDays` | (자리글) 오늘부터 {n}일 동안 오전은 보충 연습이에요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.ceo.pass` | (자리글) 대표 한마디 · 통과 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.ceo.close` | (자리글) 대표 한마디 · 아슬아슬 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `eval.ceo.fail` | (자리글) 대표 한마디 · 미달 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `drill.label` | (자리글) 특별 훈련 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/morning.json` | `drill.lock` | (자리글) 평가 때문에 잡힌 보충 연습이라 바꿀 수 없어요 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/tasks.json` | `tasks[7].text.success` | (자리글) 보충 연습 성공 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/tasks.json` | `tasks[7].text.fail` | (자리글) 보충 연습 실패 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/tasks.json` | `tasks[7].text.great` | (자리글) 보충 연습 대성공 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/tasks.json` | `tasks[7].text.botch` | (자리글) 보충 연습 크게 실패 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/today.json` | `appr.train_team4.order` | (자리글) 네 명 합동 연습 · 트레이너가 순서를 짚을 때 숨은 영향 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/today.json` | `appr.train_drill.order` | (자리글) 보충 연습 · 트레이너가 순서를 짚을 때 숨은 영향 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/today.json` | `appr.train_drill.free` | (자리글) 보충 연습 · 멤버끼리 맞출 때 숨은 영향 한 줄 ✅ 적용 완료(2026-12-12) |
+| 3 | `data/today.json` | `appr.train_team4.free` | (자리글) 네 명 합동 연습 · 멤버끼리 맞출 때 숨은 영향 한 줄 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `link.team` | (자리글) 네 명이 합동 연습을 마친 날, 팬 글 이야기가 돈다 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `team.photo` | (자리글) 네 사람 연습 사진 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `team.post` | (자리글) {그룹} 네 명 합동 연습 반응 글 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `team.lines[0]` | (자리글) 댓글 하나 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `team.lines[1]` | (자리글) 댓글 둘 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/feed.json` | `team.lines[2]` | (자리글) 댓글 셋 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.combi.+.c` | (자리글) 네 사람의 호흡이 {adv}맞고 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.combi.+.f` | (자리글) 네 사람의 호흡이 {adv}맞을 것 같다 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.combi.-.c` | (자리글) 네 사람의 호흡이 {adv}흐트러지고 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.combi.-.f` | (자리글) 네 사람의 호흡이 {adv}흐트러질 것 같다 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.crack.+.c` | (자리글) 서로 {adv}불편해지고 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.crack.+.f` | (자리글) 서로 {adv}불편해질 것 같다 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.crack.-.c` | (자리글) 서로 {adv}풀리고 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.crack.-.f` | (자리글) 서로 {adv}풀릴 것 같다 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.battle.+.c` | (자리글) 서로를 {adv}의식하고 ✅ 적용 완료(2026-12-12) |
+| 4 | `data/hints.json` | `pieces.team.battle.+.f` | (자리글) 서로를 {adv}의식할 것 같다 ✅ 적용 완료(2026-12-12) |
 
-모두 99칸.
+모두 99칸. **2026-12-12 적용 현황**: 위 표에서 ✅ 표시된 79칸은 `game/data/`에 넣음(Claude). 남은 것: `tutorial.json` 21칸(다른 작업이 맡음) · 표 밖 `morning.json` askLine 3칸(DEC-122) · `today.json` song_rehearsal 2칸 · `tasks.json` song_rehearsal 이름 · 방식 · 판정 글 · `expression-alias.json stillArt`.
 
 ## 표 밖에 남은 글 일
 - **튜토리얼 강조 말풍선 7칸**(`tutorial.json coach.*`): 단계마다 무엇을 누르게 하는지는 같은 파일 `coach._notes`에 적혀 있습니다. 강조할 낱말은 `[[낱말]]`로 감싸면 굵게 보입니다. 「건너뛰기」 단추 글도 확인해 주세요.
-- **대사 줄마다 표정(`mood`)**: 대사 줄(`{ "who": "...", "text": "..." }`)에 선택 칸 `"mood": "smile"`을 달면 그 줄부터 말하는 사람의 상반신 일러스트 표정이 바뀝니다. 안 달면 지금처럼 기본(neutral). 달 수 있는 곳: `data/firstweek.json` scenes → variants → lines · `data/opening.json` prologue.office. 쓸 수 있는 값: 공통 표정 `neutral · smile · focus · stern · down · surprise · ok`(+ 얼굴 기분 `flat · base · cry · serious · upset`, 도트 이름 `grin · surprised · tired · pensive · uncertain · objecting · focused`). 사람에게 그 표정 파일이 없으면 자동으로 가까운 파일(없으면 neutral)로 보입니다. 모르는 값을 쓰면 `npm run check`(tools/check-config.mjs)가 오류로 막습니다. 라포 · 가드 같은 숨김 값을 보고 표정을 고르지 않습니다(장면의 분위기만 보고 고름). 일러스트가 있는 사람: 대표(ceo) · T01 · T02 · T03 · T20.
+- **대사 줄마다 표정**: 대화 화면이 줄마다 표정(`mood`)을 읽을 수 있습니다. 첫 주 · 첫 출근 대사에 `mood`(예: smile · surprised)를 달아 주면 상반신 표정이 바뀝니다. 쓸 수 있는 표정 이름은 `data/dialogue-art.json`의 사람별 `expressions`.
 - **처음 「상가 2층」 장면**: 대화 화면으로 바꾸는 중입니다. 내레이션과 대표 말이 한 줄에 섞인 곳은 Claude가 두 줄로 나눕니다(낱말은 그대로). 나뉜 뒤 어색하면 다듬어 주세요.
 - **월요일 아침 창 · 지난주 요청 결과 한 줄**(DEC-122): 곧 `morning.json`에 새 칸이 「(자리글)」로 생깁니다.
 - **멤버 컬러**(`data/member-colors.json`, 지금 가안): 첫 4인 응원봉 색 확정.

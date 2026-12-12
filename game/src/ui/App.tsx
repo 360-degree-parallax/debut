@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
+import { raisingText } from '../core/raising';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
 import { GRADE_NAME, chance } from '../core/judge';
@@ -658,6 +659,7 @@ function CardBody({ c, s }: { c: ResultCard; s: GameState }) {
       <p>{c.text}</p>
       <ChangeRows changes={top} s={s} />
       {rest.length > 0 && <details class="ch-more"><summary>변화 {rest.length}개 더</summary><ChangeRows changes={rest} s={s} /></details>}
+      {c.combo && <p class="rel-note combo-note">{raisingText(c.combo.labelKey)}</p>}
       {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
     </div>
   );

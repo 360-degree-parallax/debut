@@ -1,45 +1,36 @@
 {
   "status": "가안",
   "_todo": "codex",
-  "_about": "DEC-120 ④ 익숙함 · ⑤ 조합 보너스 글(엔진은 src/core/raising.ts). 모든 값은 자리글 — Codex가 씀. combo.<조합 id> = 결과 카드에 붙는 한 줄(vocal_stage 보컬 → 무대감 · practice_rest 연습 → 휴식 · variety_fan 예능 → 팬 소통 · talk_practice 대화 → 연습 · report_meeting 보고 → 미팅), familiar.<1~3> = 카드 익숙함 칸 설명(1 조금 익숙 · 2 익숙 · 3 아주 익숙, 오르는 몫이 줄었다는 뜻), familiarHead = 익숙함 이름. 숫자 · 숨김 값 낱말은 쓰지 않는다",
+  "_about": "DEC-120 ④ 익숙함 · ⑤ 조합 보너스 글(엔진은 src/core/raising.ts). Codex가 채움(2026-12-12). combo.<조합 id> = 결과 카드에 붙는 한 줄(vocal_stage 보컬 → 무대감 · practice_rest 연습 → 휴식 · variety_fan 예능 → 팬 소통 · talk_practice 대화 → 연습 · report_meeting 보고 → 미팅), familiar.<1~3> = 카드 익숙함 칸 설명(1 조금 익숙 · 2 익숙 · 3 아주 익숙, 오르는 몫이 줄었다는 뜻), familiarHead = 익숙함 이름. 숫자 · 숨김 값 낱말은 쓰지 않는다",
   "familiarHead": {
-    "text": "(자리글) 익숙함",
-    "_todo": "codex"
+    "text": "반복 패널티"
   },
   "familiar": {
     "1": {
-      "text": "(자리글) 조금 익숙해졌다",
-      "_todo": "codex"
+      "text": "반복 배치 · 성장량 소폭 감소"
     },
     "2": {
-      "text": "(자리글) 꽤 익숙해졌다",
-      "_todo": "codex"
+      "text": "반복 배치 · 성장량 감소"
     },
     "3": {
-      "text": "(자리글) 아주 익숙해졌다",
-      "_todo": "codex"
+      "text": "반복 배치 · 성장량 크게 감소"
     }
   },
   "combo": {
     "vocal_stage": {
-      "text": "(자리글) 보컬 연습 뒤 무대 연습, 호흡이 맞았다",
-      "_todo": "codex"
+      "text": "무대에서도 연습 때처럼 호흡이 맞았다."
     },
     "practice_rest": {
-      "text": "(자리글) 연습 뒤 푹 쉬어 회복이 빨랐다",
-      "_todo": "codex"
+      "text": "쉬고 나니 다리가 한결 풀렸다."
     },
     "variety_fan": {
-      "text": "(자리글) 예능 뒤 팬 소통으로 이어졌다",
-      "_todo": "codex"
+      "text": "‘오전엔 렌즈만 보고 연습했어요. 지금은 좀 덜 어색하네요.’"
     },
     "talk_practice": {
-      "text": "(자리글) 얘기를 나눈 뒤라 연습이 즐거웠다",
-      "_todo": "codex"
+      "text": "‘아까 그 얘기요. 말로 하니까 설명이 안 됐는데, 여기 한번 봐주세요.’"
     },
     "report_meeting": {
-      "text": "(자리글) 보고를 마치고 미팅에 나서 말이 잘 통했다",
-      "_todo": "codex"
+      "text": "오전에 받은 질문이 또 나왔다. 이번엔 바로 답했다."
     }
   },
   "ui": {
@@ -48,44 +39,34 @@
       "text": "조합"
     },
     "comboLink": {
-      "text": "(자리글) 조합",
-      "_todo": "codex"
+      "text": "조합 보너스가 있는 일정 연결"
     },
     "askPin": {
-      "text": "(자리글) 이번 주 요청에 닿는 카드",
-      "_todo": "codex"
+      "text": "주간 요청 진행에 필요한 일정"
     },
     "resultsHead": {
-      "text": "(자리글) 지난주 요청 결과",
-      "_todo": "codex"
+      "text": "지난주 요청 결과"
     },
     "resultsClose": {
-      "text": "(자리글) 확인",
-      "_todo": "codex"
+      "text": "확인"
     },
     "prev": {
-      "text": "(자리글) 이전 면",
-      "_todo": "codex"
+      "text": "이전 페이지"
     },
     "next": {
-      "text": "(자리글) 다음 면",
-      "_todo": "codex"
+      "text": "다음 페이지"
     },
     "dots": {
-      "text": "(자리글) 지금 면 {n}",
-      "_todo": "codex"
+      "text": "카드 페이지 {n}"
     },
     "detail": {
-      "text": "(자리글) 자세히",
-      "_todo": "codex"
+      "text": "자세히 보기"
     },
     "detailClose": {
-      "text": "(자리글) 자세히 닫기",
-      "_todo": "codex"
+      "text": "상세 닫기"
     },
     "board": {
-      "text": "(자리글) 카드 판",
-      "_todo": "codex"
+      "text": "업무 카드 목록"
     }
   }
 }

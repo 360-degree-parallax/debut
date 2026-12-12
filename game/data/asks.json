@@ -1,76 +1,60 @@
 {
   "status": "가안",
-  "_todo": "codex",
-  "_about": "DEC-120 ⑥ 주간 요청 글(엔진은 src/core/raising.ts). 모든 값은 자리글 — Codex가 씀. 키: labels.<ceo|member>.<요청 종류> = 이번 주 요청 한 줄(칸: {이름} 요청한 멤버(대표 요청이면 없음) · {n} 횟수), outcome.<reward|miss>.<ceo|member> = 주 끝 결과 한 줄(숫자 없이 「기뻐했다 · 서운해했다」 식, 칸: {이름}), head = 요청 목록 제목. 요청 종류: practice 연습 · vocal 보컬 연습 · dance 댄스 연습 · variety 예능 업무 · rest 휴식 · talk 대화 · meal 같이 밥 먹기. 숨김 값 낱말(라포 · 가드 · 케미 …)과 숫자 효과는 쓰지 않는다",
+  "_about": "DEC-120 ⑥ 주간 요청 글(엔진은 src/core/raising.ts). Codex가 채움(2026-12-12). 키: labels.<ceo|member>.<요청 종류> = 이번 주 요청 한 줄(칸: {이름} 요청한 멤버(대표 요청이면 없음) · {n} 횟수), outcome.<reward|miss>.<ceo|member> = 주 끝 결과 한 줄(숫자 없이 「기뻐했다 · 서운해했다」 식, 칸: {이름}), head = 요청 목록 제목. 요청 종류: practice 연습 · vocal 보컬 연습 · dance 댄스 연습 · variety 예능 업무 · rest 휴식 · talk 대화 · meal 같이 밥 먹기. 숨김 값 낱말(라포 · 가드 · 케미 …)과 숫자 효과는 쓰지 않는다",
   "head": {
-    "text": "(자리글) 이번 주 요청",
-    "_todo": "codex"
+    "text": "이번 주 요청"
   },
   "labels": {
     "ceo": {
       "practice": {
-        "text": "(자리글) 대표의 요청 · 연습 {n}번",
-        "_todo": "codex"
+        "text": "대표의 요청 · 연습 {n}번"
       },
       "variety": {
-        "text": "(자리글) 대표의 요청 · 예능 업무 {n}번",
-        "_todo": "codex"
+        "text": "대표의 요청 · 예능 업무 {n}번"
       },
       "rest": {
-        "text": "(자리글) 대표의 요청 · 휴식 {n}번",
-        "_todo": "codex"
+        "text": "대표의 요청 · 휴식 {n}번"
       }
     },
     "member": {
       "practice": {
-        "text": "(자리글) {이름}의 요청 · 연습 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 연습 {n}번"
       },
       "vocal": {
-        "text": "(자리글) {이름}의 요청 · 보컬 연습 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 보컬 연습 {n}번"
       },
       "dance": {
-        "text": "(자리글) {이름}의 요청 · 댄스 연습 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 댄스 연습 {n}번"
       },
       "variety": {
-        "text": "(자리글) {이름}의 요청 · 예능 업무 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 예능 업무 {n}번"
       },
       "rest": {
-        "text": "(자리글) {이름}의 요청 · 휴식 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 휴식 {n}번"
       },
       "talk": {
-        "text": "(자리글) {이름}의 요청 · 대화 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 대화 {n}번"
       },
       "meal": {
-        "text": "(자리글) {이름}의 요청 · 같이 밥 먹기 {n}번",
-        "_todo": "codex"
+        "text": "{이름}의 부탁 · 같이 밥 먹기 {n}번"
       }
     }
   },
   "outcome": {
     "reward": {
       "ceo": {
-        "text": "(자리글) 대표가 흡족해했다",
-        "_todo": "codex"
+        "text": "대표가 씩 웃더니 고개를 끄덕였다."
       },
       "member": {
-        "text": "(자리글) {이름}이 기뻐했다",
-        "_todo": "codex"
+        "text": "{이름} 쪽에서 먼저 고맙다고 했다."
       }
     },
     "miss": {
       "ceo": {
-        "text": "(자리글) 대표가 아쉬워했다",
-        "_todo": "codex"
+        "text": "‘알았어. 이번 주는 한 데까지만 적어 둬.’"
       },
       "member": {
-        "text": "(자리글) {이름}이 서운해했다",
-        "_todo": "codex"
+        "text": "{이름}이 다들 나간 뒤에 물었다. ‘매니저님, 다음 주에 또 부탁드려도 돼요?’"
       }
     }
   }

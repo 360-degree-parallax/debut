@@ -1,6 +1,7 @@
 // 공백기 한 주 화면(DEC-059, con-05-offseason-rules §9): 그룹 루틴 → 매니저 칸 → 실행 → (중요 사건) → 주말 묶음.
 // 엔진 상태를 읽어 그리기만 한다. 관계 숫자 · 기질 · 화법 · 포텐은 쓰지 않음.
 import { optionHint } from '../core/hint';
+import { raisingText } from '../core/raising';
 import { Fx } from './Fx';
 import { useState } from 'preact/hooks';
 import { weekday } from '../core/calendar';
@@ -212,6 +213,7 @@ function WeekCards({ s, w }: { s: GameState; w: WeekState }) {
           {c.roll && <div class="dice">{c.roll.skill ? `${SKILL_NAME[c.roll.skill]} 판정` : '판정'} · <b class="grade">{GRADE_NAME[c.roll.grade]}</b></div>}
           <p>{c.text}</p>
           {c.changes.length > 0 && <div class="chips">{c.changes.map((x) => <span key={x.label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {x.by > 0 ? '+' : ''}{x.unit === '원' ? `${Math.round(x.by).toLocaleString('ko-KR')}원` : x.by}</span>)}</div>}
+          {c.combo && <p class="rel-note combo-note">{raisingText(c.combo.labelKey)}</p>}
           {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
         </div>
       ))}

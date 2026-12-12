@@ -81,11 +81,11 @@
       ]
     },
     {
-      "id": "train_drill", "area": "실력", "name": "보충 연습", "arity": 4, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3, "tutorial": true, "_todo": "codex",
+      "id": "train_drill", "area": "실력", "name": "보충 연습", "arity": 4, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3, "tutorial": true,
       "_note": "특별 훈련 주간 전용(DEC-119, 새 저장만, 사용자 2026-12-12 「가벼운 보충 연습 새로」): 월말 평가 미달 뒤 7일 오전에 잠기는 가벼운 보충 연습. train_team4보다 체력 부담 절반 · 성장 조금 · 쌍 효과 작게. 팀 반응 글(feed team)은 train_team4만이라 안 올라감. 손패에 안 나옴(tutorial). 판정 글은 (자리글) — Codex. 값은 가안.",
       "success": { "m.grow": 0.75, "team.combi": 0.25, "m.stamina": -8 },
       "fail": { "m.grow": 0.5, "m.stamina": -8 },
-      "text": { "success": "(자리글) 보충 연습 성공 한 줄", "fail": "(자리글) 보충 연습 실패 한 줄", "great": "(자리글) 보충 연습 대성공 한 줄", "botch": "(자리글) 보충 연습 크게 실패 한 줄" },
+      "text": { "success": "‘후렴 됐죠? 그다음부터 볼게요.’", "fail": "‘제 파트부터 한 번만 다시요.’", "great": "끝까지 맞자 ‘방금 거 찍었어요?’ 했다.", "botch": "‘잠깐요. 다 다른 데서 들어갔어요.’" },
       "approaches": [
         { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
         { "id": "free", "label": "멤버끼리 먼저 맞춘다", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
