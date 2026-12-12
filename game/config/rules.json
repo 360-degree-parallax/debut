@@ -434,6 +434,21 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-manager-company.md §15-1 돈 · 사람 · 체면 점수(−2~+2). 돈 = 이달 손익 − 예산(데뷔 전은 고정비만큼 쓰는 것이 예산), moneyUnit마다 1점. 사람 = 멤버 체력 · 멘탈 · 의욕 평균(높음 +1 · 낮음 −1, 위험한 아이가 있으면 −1). 체면 = 인기 + 팬덤 + 여론/2 변화(faceUp +1 · faceBig +2 · 떨어지면 −1, 여론 낮으면 −1)"
     },
+    "reportPick": {
+      "value": { "candidatesMax": 6, "count": 3, "positionWeight": [2, 1, 1] },
+      "status": "가안",
+      "source": "DEC-137 월말 결재 보고서: 꼭지 후보 최대 6개 중 3개를 골라 순서를 정함. 첫 꼭지(제목) 가중 2 · 나머지 1"
+    },
+    "reportScore": {
+      "value": { "tone": { "good": 1, "flat": 0, "bad": -1 }, "stampOk": 2, "stampNo": -1 },
+      "status": "가안",
+      "source": "DEC-137 꼭지 점수 = 결과 톤(좋음 +1 · 그저 그럼 0 · 나쁨 −1) × 자리 가중. 합계가 stampOk 이상이면 승인 · stampNo 이하면 반려 · 그 사이 보류"
+    },
+    "reportSpin": {
+      "value": { "bonus": 1, "foundPct": 40, "foundTrust": -2, "nowTrust": 0.5, "foundCapHold": true },
+      "status": "가안",
+      "source": "DEC-137 좋게 포장(그저 그럼 · 나쁨 꼭지만): 점수 +bonus · 올릴 때 신임 +nowTrust(꼭지마다). 다음 달 월말에 꼭지마다 foundPct% 확률로 들통 → 신임 foundTrust · 그달 도장은 보류까지만(foundCapHold). 확률 · 신임은 화면에 안 냄"
+    },
     "keepReports": {
       "value": 6,
       "status": "가안",
