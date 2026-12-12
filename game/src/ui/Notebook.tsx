@@ -10,6 +10,7 @@ import { HeardNotes } from './Chat';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';
 import { MemberFace } from './Face';
+import { BodySprite } from './BodySprite';
 import { FeedNotes } from './Feed';
 import { runSceneOf } from './Npc';
 import { portraitUrl } from './Face';
@@ -132,7 +133,7 @@ function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; ru
       </div>
       <div class="nb-hero" style={scene ? { '--scene': `url("${portraitUrl(scene)}")` } : undefined}>
         <div class="nb-hero-in">
-          <span class="nb-dname"><MemberFace id={id} size={160} /></span>
+          <div class="nb-pics"><span class="nb-dname"><MemberFace id={id} size={160} /></span><BodySprite id={id} scale={2} className="body-stand" /></div>
           <div class="nb-hero-txt">
             <b class="pf-name nb-hname">{card.name}</b>
             {card.position && <span class="muted small">{card.position}</span>}

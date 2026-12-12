@@ -4,6 +4,7 @@ import { hasArt } from '../art';
 import { portraitUrl } from './Face';
 import sceneMap from '../../data/scene-map.json';
 import { MemberFace } from './Face';
+import { BodySprite } from './BodySprite';
 import './npc.css';
 
 export const npcPath = (who: string): string => `roster/pixel/npc/${who}.png`;
@@ -26,16 +27,9 @@ export const sceneArtOf = (scene: string): string | null => { const p = SCENE_AR
 export const npcBodyPath = (who: string): string => `roster/pixel/npc-fullbody/${who}.png`;
 export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
 
-/** 장면에만 움직이는 전신을 쓰고, 동작 줄이기에서는 같은 자리의 원본을 표시. */
+/** 장면 전신: BodySprite 1배(예전과 같은 모양). 정지 그림만 있으면 정지 그림. */
 function SceneSprite({ still, className, style }: { still: string; className: string; style: { left: string; zIndex?: number } }) {
-  const idle = still.replace(/\.png$/, '-idle.webp');
-  if (!hasArt(idle)) return <img class={className} src={portraitUrl(still)} width={64} height={64} alt="" style={style} />;
-  return (
-    <picture class={className} style={style}>
-      <source media="(prefers-reduced-motion: no-preference)" srcSet={portraitUrl(idle)} />
-      <img src={portraitUrl(still)} width={64} height={64} alt="" />
-    </picture>
-  );
+  return <BodySprite still={still} scale={1} className={className} style={style} />;
 }
 
 /** 대화 창 위 장면 칸: 320×180 원본을 폭에 맞춰 cover(아래 맞춤), 아래로 갈수록 면 색으로 어두워짐.

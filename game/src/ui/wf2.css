@@ -136,3 +136,9 @@
 .wf2 .more-results summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--fs-sm); color: var(--t-text-2); }
 
 @media (prefers-reduced-motion: reduce) { .scene-progress span { transition: none; } }
+
+/* 전신 서 있는 모습(BodySprite 2배 = 128px, 정수배만) — 상세 · 멤버 상태 화면 */
+.body-stand { display: block; flex: none; width: 128px; height: 128px; image-rendering: pixelated; line-height: 0; }
+.body-stand img { display: block; width: 128px; height: 128px; image-rendering: pixelated; }
+.peek-stand { margin: 0 auto var(--sp-2); padding: var(--sp-2) 0 0; background: var(--t-surface-2); width: 100%; height: auto; display: flex; justify-content: center; }
+.sel-pics, .nb-pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); min-width: 0; max-width: 100%; }

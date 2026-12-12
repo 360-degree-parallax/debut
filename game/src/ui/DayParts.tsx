@@ -1,7 +1,7 @@
 // 와이어프레임 v2(DEC-108) 공통 조각: 장면 히어로 · 얼굴 크롭 · 효과 칩 · 머리줄 · 아래 고정 주 버튼. 화면 상태 · 엔진을 모름(받은 값만 그림).
 // 숨김 값은 받지도 내지도 않음. 글 고정 문구는 호출하는 쪽이 data/hand.json home에서 가져옴.
 import type { ComponentChildren } from 'preact';
-import { hasArt } from '../art';
+import { BodySprite } from './BodySprite';
 import { MemberFace, portraitUrl } from './Face';
 import './wf2.css';
 
@@ -32,10 +32,7 @@ export function Hero({ src, members, chip, tall, hint, onPick }: { src: string |
       {chip && <span class="hero-chip">{chip}</span>}
       <ul class="hero-who" style={{ '--n': n }}>
         {members.map((m, i) => {
-          const body = `roster/pixel/fullbody/${m.id}.png`;
-          const sprite = hasArt(body)
-            ? <img class="hero-sprite" src={portraitUrl(body)} width={64} height={64} alt="" />
-            : <span class="hero-face"><MemberFace id={m.id} size={96} /></span>;
+          const sprite = <BodySprite id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
           return (
             <li key={m.id} style={{ '--i': i }}>
               {onPick

@@ -23,6 +23,7 @@ import { slotStageChance } from '../core/activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
 import { MemberFace } from './Face';
+import { BodySprite } from './BodySprite';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 import { Num, Pct } from './num';
@@ -108,6 +109,7 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
   if (!c) return null;
   return (
     <div class="peek">
+      <BodySprite id={id} scale={2} className="body-stand peek-stand" />
       <div class="peek-head">
         <MemberFace id={id} size={48} />
         <div><b>{c.name}</b><span class="peek-state">{STATE_KEYS.map((k) => `${STATE_LABEL[k]} ${BAND_WORD[c.bands[k]]}`).join(' · ')}</span></div>
