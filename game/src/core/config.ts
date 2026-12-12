@@ -11,6 +11,7 @@ import type { AlumniRules } from './alumni';
 import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
 import type { SeungjaeRules } from './seungjae';
+import type { SongRules } from './song';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -82,6 +83,8 @@ export interface Rules {
   hint: HintRules;
   /** 익숙함 · 조합 보너스 · 주간 요청(DEC-120, 가안). 엔진은 raising.ts. */
   raising: RaisingRules;
+  /** 데뷔곡 제작(debut-song-production-flow, 가안). 엔진은 song.ts. */
+  song: SongRules;
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */
@@ -284,6 +287,7 @@ export const RULES: Rules = {
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
+  song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

@@ -10,6 +10,7 @@ import { groupVoteOpen } from './naming';
 import { openReport } from './notebook';
 import { askResults } from './raising';
 import { openEval, openWeekReport } from './opening';
+import { songMeetingOpen } from './song';
 import { roleMeetingOpen } from './team';
 
 export type MorningKind = 'incident' | 'call' | 'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting';
@@ -56,7 +57,7 @@ export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
   if (openWeekReport(st)) out.push('report');
   if (openReport(st)) out.push('ledger');
   if (st.ops?.offer) out.push('offer');
-  if (roleMeetingOpen(st) || groupVoteOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
+  if (roleMeetingOpen(st) || songMeetingOpen(st) || groupVoteOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
   return out;
 }
 

@@ -31,7 +31,7 @@ const life = JSON.parse(readFileSync(new URL('../data/life.json', import.meta.ur
 if (!ok.has(life.status)) errs.push('data/life.json: status 없음/틀림');
 const feed = JSON.parse(readFileSync(new URL('../data/feed.json', import.meta.url), 'utf8'));
 if (!ok.has(feed.status)) errs.push('data/feed.json: status 없음/틀림');
-for (const f of ['member-colors', 'asks', 'raising', 'bgm', 'bonds', 'naming', 'concepts', 'alumni', 'followups', 'today', 'tutorial', 'expression-alias']) {
+for (const f of ['member-colors', 'asks', 'raising', 'bgm', 'bonds', 'naming', 'concepts', 'alumni', 'followups', 'today', 'tutorial', 'expression-alias', 'songs']) {
   const j = JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
   if (!ok.has(j.status)) errs.push(`data/${f}.json: status 없음/틀림`);
 }

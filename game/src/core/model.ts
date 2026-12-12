@@ -7,6 +7,7 @@ import type { RaisingState } from './raising';
 import type { NamingState } from './naming';
 import type { LifeState } from './life';
 import type { TeamState } from './team';
+import type { SongState } from './song';
 import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
@@ -340,6 +341,8 @@ export interface GameState {
   raising?: RaisingState | null;
   /** 표승재(T01) 확정 이벤트 기록(seungjae.ts): 본 이벤트 · 고른 답 · 후속 · 알림. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   seungjae?: SeungjaeState | null;
+  /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
+  song?: SongState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
