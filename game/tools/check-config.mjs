@@ -1,6 +1,7 @@
 // config 값마다 status · source가 있는지, fixtures가 시험전용인지, 데이터 사본이 원본과 같은지 검사.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { badMoods } from './mood-check.mjs';
 const ok = new Set(['확정', '승인대기', '가안']);
 const rules = JSON.parse(readFileSync(new URL('../config/rules.json', import.meta.url), 'utf8'));
 const errs = [];
@@ -35,6 +36,7 @@ for (const f of ['member-colors', 'asks', 'raising', 'bgm', 'bonds', 'naming', '
   const j = JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
   if (!ok.has(j.status)) errs.push(`data/${f}.json: status 없음/틀림`);
 }
+errs.push(...badMoods());
 try { execFileSync('node', [new URL('./sync-data.mjs', import.meta.url).pathname, '--check'], { stdio: 'inherit' }); }
 catch { errs.push('데이터 사본이 원본과 다름'); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

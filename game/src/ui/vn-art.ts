@@ -4,6 +4,7 @@
 import artJson from '../../data/vn-art.json';
 import dialogueJson from '../../data/dialogue-art.json';
 import { hasArt } from '../art';
+import { illustFor } from './illust';
 
 export interface DialogueArt {
   backgrounds: Record<string, { name?: string; asset: string }>;
@@ -28,9 +29,11 @@ export function vnBg(key: string | undefined, has: Has = hasArt, cfg: Cfg = CFG)
   return a && has(a) ? a : null;
 }
 export interface VnBust { src: string; /** 도트 상반신(정수배로 키움 · pixelated) */ pixel: boolean }
-/** 상반신: 인덱스의 그 사람 표정 → (없으면) 별칭 → 그 사람 default. 매니저(나) · 해설 · 인덱스에 없는 사람은 null. */
+/** 상반신: ① 큰 일러스트(DEC-123, 줄의 기분 → 공통 이름표 → 그 사람 파일) ② 도트 상반신: 인덱스의 그 사람 표정 → (없으면) 별칭 → 그 사람 default. 매니저(나) · 해설 · 둘 다 없는 사람은 null. */
 export function vnBust(who: string, mood?: string, has: Has = hasArt, cfg: Cfg = CFG): VnBust | null {
   if (!who || who === 'manager') return null;
+  const il = illustFor(who, mood, has);
+  if (il) return { src: il, pixel: false };
   const s = cfg.art.standing[who];
   if (!s) return null;
   const tries = [mood, mood ? cfg.moodAlias[mood] : undefined, s.default];

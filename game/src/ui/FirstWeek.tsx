@@ -29,7 +29,7 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
       chapter={FW.ui.vn.chapterDay.replace('{n}', String(s.day + 1))}
       clock={vnClock(s)}
       cast={cast}
-      lines={v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text }))}
+      lines={v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text, mood: l.mood }))}
       onSkip={done}
       skipClass="fw-skip"
       choices={

@@ -1,10 +1,11 @@
 // 큰 일러스트 한 장. 파일이 없거나 못 불러오면 fallback(도트 얼굴)을 그대로 돌려줌.
-// 움직임 줄이기: 움직이는 WebP는 멈출 수 없어 첫 칸 정지 그림으로 바꿔 보임(still-frame.ts).
+// 움직임 줄이기 · 「그림 움직임 끄기」: 움직이는 WebP는 멈출 수 없어 정지 그림(cutout-web)으로 바꿔 보임(still-frame.ts).
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { portraitUrl } from './Face';
-import { illustFor } from './illust';
+import { faceCrop, illustFor } from './illust';
 import { stillUrl } from './still-frame';
+import { onStillArt, readStillArt, stillArtOn } from './still-art';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 export function useReducedMotion(): boolean {
@@ -19,24 +20,38 @@ export function useReducedMotion(): boolean {
   return r;
 }
 
+/** 기기의 움직임 줄이기 OR 「그림 움직임 끄기」 설정 = 일러스트를 정지 그림으로 보여야 함. */
+export function useStillArt(): boolean {
+  const os = useReducedMotion();
+  const [on, setOn] = useState(() => readStillArt());
+  useEffect(() => { setOn(readStillArt()); return onStillArt(() => setOn(readStillArt())); }, []);
+  return stillArtOn(os, on);
+}
+
+/** 움직이는 그림 경로 → 지금 보일 주소. 정지여야 하면 정지 그림(풀기 전 null · 못 풀면 onFail), 아니면 원래 그림. 대화 · 수첩 · 전화가 같이 씀. */
+export function useArtSrc(src: string | null, onFail?: () => void): { still: boolean; url: string | null } {
+  const still = useStillArt();
+  const [u, setU] = useState<string | null>(null);
+  useEffect(() => {
+    if (!still || !src) { setU(null); return; }
+    let live = true;
+    setU(null);
+    stillUrl(src).then((r) => { if (!live) return; if (r) setU(r); else onFail?.(); });
+    return () => { live = false; };
+  }, [still, src]);
+  return { still, url: still ? u : src ? portraitUrl(src) : null };
+}
+
 /** 이 사람 · 기분의 일러스트 경로(없으면 null). */
 export function useIllust(id: string, mood?: string): string | null {
   return illustFor(id, mood);
 }
 
-/** 일러스트 <img>(칸 크기는 CSS가 미리 잡음). 움직임 줄이기면 첫 칸 정지 그림(풀기 전엔 빈 칸, 못 풀면 onFail). 못 불러오면 onFail. */
+/** 일러스트 <img>(칸 크기는 CSS가 미리 잡음). 정지여야 하면 정지 그림(풀기 전엔 빈 칸, 못 풀면 onFail). 못 불러오면 onFail. */
 export function IllustImg({ src, onFail }: { src: string; onFail?: () => void }) {
-  const reduce = useReducedMotion();
-  const [still, setStill] = useState<string | null>(null);
-  useEffect(() => {
-    if (!reduce) return;
-    let live = true;
-    setStill(null);
-    stillUrl(src).then((u) => { if (!live) return; if (u) setStill(u); else onFail?.(); });
-    return () => { live = false; };
-  }, [reduce, src]);
-  if (reduce) return still ? <img class="illust-img" src={still} alt="" aria-hidden="true" decoding="async" /> : null;
-  return <img class="illust-img" src={portraitUrl(src)} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={onFail} />;
+  const { still, url } = useArtSrc(src, onFail);
+  if (!url) return null;
+  return <img class="illust-img" src={url} alt="" aria-hidden="true" decoding="async" {...(still ? {} : { loading: 'lazy' as const, onError: onFail })} />;
 }
 
 /** 일러스트가 있으면 그것(class 감싼 칸), 없으면 fallback. */
@@ -45,4 +60,12 @@ export function IllustOr({ id, mood, className, fallback }: { id: string; mood?:
   const [bad, setBad] = useState<string | null>(null);
   if (!src || bad === src) return <>{fallback}</>;
   return <span class={`illust ${className ?? ''}`}><IllustImg src={src} onFail={() => setBad(src)} /></span>;
+}
+
+/** 채팅 아바타: 일러스트가 있는 사람은 정지 그림의 얼굴 부분(칸 크기는 부른 쪽 CSS 그대로), 없거나 못 불러오면 fallback(도트 얼굴). */
+export function ChatFace({ id, mood, fallback }: { id: string; mood?: string; fallback: ComponentChildren }) {
+  const c = faceCrop(id, mood);
+  const [bad, setBad] = useState<string | null>(null);
+  if (!c || bad === c.src) return <>{fallback}</>;
+  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setBad(c.src)} /></span>;
 }

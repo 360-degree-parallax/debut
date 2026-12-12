@@ -15,7 +15,7 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
 import { MemberFace, PreloadArt } from './Face';
-import { IllustOr } from './Illust';
+import { ChatFace, IllustOr } from './Illust';
 import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
@@ -110,7 +110,7 @@ function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
   return (
     <li>
       <button class={`chat-room ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={onOpen}>
-        <span class="chat-ava">{r.kind === 'member' ? <MemberFace id={r.id} size={32} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
+        <span class="chat-ava">{r.kind === 'member' ? <ChatFace id={r.id} fallback={<MemberFace id={r.id} size={32} />} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
           {r.dot && <b class="chat-dot" aria-label="프로필이 바뀜" />}</span>
         <span class="chat-meta">
           <span class="chat-name">{r.name}</span>
@@ -214,7 +214,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
         <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
-        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
+        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <ChatFace id={room} fallback={<MemberFace id={room} size={36} />} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
         <span class="chat-title"><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</span>
       </div>
       <div class="chat-log" ref={logRef} onClick={() => typeKey && setTypeKey(null)}>
@@ -230,7 +230,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
             </Fragment>
           );
         })}
-        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <ChatFace id={room} fallback={<MemberFace id={room} size={40} />} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
       {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name}이(가) 답을 쓰는 중</p>}
@@ -280,7 +280,7 @@ function BubbleView({ s, b, prev, next, typeIt, onTyped }: { s: GameState; b: Bu
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && time}
-      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <MemberFace id={b.from} size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <ChatFace id={b.from} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}

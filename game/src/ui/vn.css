@@ -25,6 +25,9 @@
 .vn-bust.back.slot-L { transform: translateX(calc(-50% - 6px)); }
 .vn-bust.back.slot-R { transform: translateX(calc(-50% + 6px)); }
 .vn-bust:not(.vn-bust-px) { height: calc(100% + var(--vn-out, 0px)); object-fit: contain; object-position: 50% 100%; width: auto; }
+/* 큰 일러스트(768×960, DEC-123): 도트보다 훨씬 커서 틀을 덮지 않게 높이를 줄이고 폭 한도를 둠(둘이면 겹쳐 서고 뒤 사람은 어둡게, 혼자면 왼쪽 치우침 없이) */
+.vn-bust.vn-bust-il { image-rendering: auto; height: calc(62% + var(--vn-out, 0px)); max-width: 68%; }
+.vn-bust.vn-bust-il.solo { left: 40%; max-width: 78%; }
 /* 상반신 없는 사람: 틀 안 바닥선에 전신 도트(×3 이하) */
 .vn-actors { position: absolute; left: 0; right: 0; bottom: 6px; height: 0; z-index: 2; }
 .vn-actor { position: absolute; bottom: 0; width: 64px; height: 64px; margin-left: -32px; z-index: 2; line-height: 0; transition: filter .15s; }
