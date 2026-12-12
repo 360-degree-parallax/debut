@@ -10,6 +10,7 @@ import { applyEvent, type Delta } from './events';
 import { won } from './ledger';
 import { clamp, type GameState } from './model';
 import { ceoStyleOf } from './notebook';
+import { dormUpkeep } from './dorm-state';
 import { planFor } from './team';
 import { render } from '../text/josa';
 import {
@@ -42,22 +43,34 @@ export function recentSupport(st: GameState, R: Rules): { report: boolean; ceo: 
 
 export interface Verdict { verdict: BudgetVerdict; why: 'money' | 'months' | 'trust'; score: number }
 
-/** 결재 판정(숨김 점수 포함, 화면으로 내보내지 않음). 기본은 늘 결재. */
-export function budgetVerdict(st: GameState, level: BudgetLevel, R: Rules): Verdict {
-  if (!needsApproval(level)) return { verdict: 'approve', why: 'money', score: 1 };
+/** 공용 결재 입력: cost = 이번에 나가는 돈, bias = 이 안에 대한 대표 취향 점수(성향 · 규모 취향을 부르는 쪽이 더해 줌), extraFixed = 이 일로 매달 늘어나는 고정비. */
+export interface ApproveInput { cost: number; bias: number; extraFixed?: number }
+
+/**
+ * 공용 대표 결재(품의) 판정(숨김 점수 포함, 화면으로 내보내지 않음). 제작 예산 · 숙소 · 팬 이벤트가 같이 씀(DEC-129 ② ④).
+ * 점수 = 성향별 가중 × (남는 달 수 · 신임) + bias + 최근 보고서 · 면담 보너스. 잔고가 cost도 못 채우면 늘 반려.
+ */
+export function ceoApprove(st: GameState, inp: ApproveInput, R: Rules): Verdict {
   const B = R.budget, A = B.approve;
   const style = ceoStyleOf(st) as BudgetStyle;
   const W = B.style[style] ?? B.style['실리'];
-  const left = st.company.balance - productionCostAt(st, level, R);
-  const fixed = Math.max(1, fixedPerMonth(st.company.tier, R, ensureOps(st).cuts));
+  const left = st.company.balance - inp.cost;
+  const fixed = Math.max(1, fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) + dormUpkeep(st, R) + (inp.extraFixed ?? 0));
   const monthsT = clamp((left / fixed - A.monthsMid) / A.monthsSpan, -1, 1);
   const trustT = clamp((st.company.trust - A.trustMid) / A.trustSpan, -1, 1);
   const sup = recentSupport(st, R);
-  const score = W.months * monthsT + W.trust * trustT + (level === 'normal' ? W.normal : W.big)
+  const score = W.months * monthsT + W.trust * trustT + inp.bias
     + (sup.report ? B.support.report : 0) + (sup.ceo ? B.support.ceo : 0);
   const verdict: BudgetVerdict = left < 0 ? 'reject' : score >= A.approveBar ? 'approve' : score >= A.holdBar ? 'hold' : 'reject';
   const why = left < 0 ? 'money' : W.months * monthsT <= W.trust * trustT ? 'months' : 'trust';
   return { verdict, why, score };
+}
+
+/** 제작 예산 결재 판정(ceoApprove 위). 기본은 늘 결재. */
+export function budgetVerdict(st: GameState, level: BudgetLevel, R: Rules): Verdict {
+  if (!needsApproval(level)) return { verdict: 'approve', why: 'money', score: 1 };
+  const W = R.budget.style[ceoStyleOf(st) as BudgetStyle] ?? R.budget.style['실리'];
+  return ceoApprove(st, { cost: productionCostAt(st, level, R), bias: level === 'normal' ? W.normal : W.big }, R);
 }
 
 const ceoLine = (st: GameState, verdict: BudgetVerdict, why: Verdict['why'], level: BudgetLevel): string => {
