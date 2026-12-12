@@ -146,6 +146,7 @@
     "waitOther": "답할 연락이 있다",
     "arc": "{이름}에게서 긴 톡이 왔다",
     "brief": "오늘 아침 소식",
+    "paperTag": "(자리글)",
     "placeGoal": "{평가}까지 {n}일",
     "places": { "practice-room": "연습실", "dorm-lounge": "숙소 거실", "ceo-office": "대표실" },
     "runChip": "{칸} · {업무}",

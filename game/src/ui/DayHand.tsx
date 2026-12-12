@@ -26,6 +26,7 @@ import { MemberFace } from './Face';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 import { Num, Pct } from './num';
+import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
 
@@ -615,10 +616,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
           <Contacts s={s} goChat={goChat} count={openCount} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
-          <details class="brief">
-            <summary>{H.brief}</summary>
-            <div class="scene-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>
-          </details>
+          <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           {after}
         </div>

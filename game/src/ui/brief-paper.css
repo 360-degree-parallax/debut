@@ -1,0 +1,27 @@
+/* 날 사이 신문 한 장(BriefPaper): Pretendard만 · 토큰만 · 접힌 신문 = summary가 제호 */
+.paper { margin: 0 0 8px; container-type: inline-size; font-family: var(--font-body); color: var(--p-text); }
+.paper-mast {
+  min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer; list-style: none; color: var(--p-text-2);
+}
+.paper-mast::-webkit-details-marker { display: none; }
+.paper-label { font-size: var(--fs-xs); font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); line-height: var(--lh-tight); }
+.paper-day { font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-caps); color: var(--t-muted); }
+/* 가는 이중선 */
+.paper-rule { height: 4px; border-top: 1px solid var(--p-line-strong); border-bottom: 1px solid var(--p-line); }
+.paper-body { padding: 12px 0 4px; word-break: keep-all; overflow-wrap: anywhere; }
+.paper-head { margin: 0 0 10px; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); }
+.paper-items { list-style: none; margin: 0; padding: 0; font-size: var(--fs-md); line-height: var(--lh); letter-spacing: var(--ls-body); }
+.paper-items li { margin: 0; padding: 8px 0; border-top: 1px solid var(--p-line); break-inside: avoid; }
+.paper-items li:first-child { border-top: 0; padding-top: 0; }
+.paper-strip { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--p-line-strong); display: grid; gap: 6px; }
+.paper-news { margin: 0; display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--fs-sm); line-height: var(--lh-tight); color: var(--t-text-2); }
+.paper-news > span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.paper-tag {
+  flex: none; padding: 2px 6px; border: 1px solid var(--p-line-strong); border-radius: var(--r-sm);
+  font-size: var(--fs-2xs); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tag); line-height: var(--lh-tight); color: var(--t-muted);
+}
+/* 넓은 칸(≥ 520px): 두 단 + 단 사이 세로선 */
+@container (min-width: 520px) {
+  .paper-items { columns: 2; column-gap: 24px; column-rule: 1px solid var(--p-line); }
+}
