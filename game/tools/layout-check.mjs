@@ -19,10 +19,11 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 // 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
-const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
+const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
+const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .contact, .fchip, .pickback, .hero-m';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .st-call button, .contact, .fchip, .pickback, .hero-m';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -203,6 +204,56 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     return true;
   };
+  // 주간표(Studio, Codex PR #14): DAY 1부터 카드 화면 대신 .studio가 뜸. 기존 편성(.wf-home)은 「기존 편성 열기」 뒤에 남아 있음
+  const isStudio = async () => (await page.locator('.studio .st-go').count()) > 0;
+  const studioBtn = async (name) => { // 하루 시작 버튼이 화면 안에서 눌리는지
+    const b = page.locator('.studio .st-go').first();
+    if (!(await b.count())) { errs.push(`${name}: 오늘 일정 시작 버튼이 없음`); return; }
+    await b.scrollIntoViewIfNeeded();
+    const bb = await b.boundingBox();
+    if (!bb || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 오늘 일정 시작 버튼이 화면 밖`);
+  };
+  // 연락(.st-call): 하루 도중 뜨는 일정 변경 전화. 기록하고 「기존 일정 유지」(둘째 버튼)로 답함
+  const studioCall = async (name) => {
+    if (!(await page.locator('.st-call').count())) return false;
+    await rec(`${name} 연락(일정 변경)`);
+    const bs = page.locator('.st-call button:not([disabled])');
+    await (await bs.count() > 1 ? bs.nth(1) : bs.first()).click();
+    await page.waitForTimeout(80);
+    return true;
+  };
+  // 하루 진행: 급한 사건 · 연락에 답하며 즉시 진행
+  const studioRun = async (name) => {
+    for (let i = 0; i < 6 && ((await page.locator('.run').count()) || (await page.locator('.st-call').count())); i++) {
+      await closeUrgent0();
+      if (await studioCall(name)) continue;
+      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+    }
+    await studioCall(name);
+  };
+  // 주간표에서 하루 채우기: 트레이너 칸(.st-first)이 있으면 그것, 없으면 「직접 일정 잡기」 첫 일정. 그런 뒤 .st-job이 있으면 눌러 확인
+  const studioFill = async (name, nth = 0) => {
+    await rec(`${name}(주간표)`);
+    await studioBtn(name);
+    const first = page.locator('.studio .st-first');
+    if (await first.count()) {
+      await first.nth(Math.min(nth, (await first.count()) - 1)).click();
+      await page.waitForTimeout(60);
+    } else if (!(await page.locator('.studio .st-job').count())) {
+      const tab = page.locator('.studio .st-row button', { hasText: '직접 일정 잡기' });
+      if (await tab.count()) {
+        await tab.first().click(); await page.waitForTimeout(40);
+        const prog = page.locator('.studio .st-box > button:not([disabled])');
+        if (await prog.count()) { await prog.first().click(); await page.waitForTimeout(40); }
+        const put = page.locator('.studio .st-box button', { hasText: '일정에 넣기' });
+        if (await put.count()) { await put.first().click(); await page.waitForTimeout(60); }
+      }
+    }
+    await rec(`${name}(일정 예약됨)`);
+    const job = page.locator('.studio .st-job > button:first-child');
+    if (await job.count()) { await job.first().click(); await page.waitForTimeout(40); await rec(`${name}(일정 확인)`); }
+    await studioBtn(`${name}(예약됨)`);
+  };
   // 새 저장 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → 성별 → SET 2 첫 선택 → 출근
   await rec('프롤로그');
   await adv();
@@ -258,20 +309,29 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(100);
   await closeUrgent0();
   await rec(await page.locator('.t4-note').count() ? '첫 일정' : '첫 일정(안내 안 보임)');
-  await mainBtnVisible('첫 일정');
-  await coachRec(); // 튜토리얼 강조 1단계: 오전 칸
-  await page.locator('.tile:not(.locked)').first().click(); // 오전 칸 → 카드 목록
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.wcard').count() ? '첫 일정 카드(첫 합동 연습)' : '첫 일정 카드(없음)');
-  await coachRec(); // 2~3단계: 카드 고르기 · 넣기
-  await coachTap('card');
-  await page.locator('.mainbtn:not([disabled])').first().click();
-  await page.waitForTimeout(60);
-  await rec('첫 일정(오전만 채움)');
-  await mainBtnVisible('첫 일정(오전만 채움)');
-  await coachRec(); // 4단계: 하루 시작
-  await page.locator('.mainbtn.go').first().click(); // 오후는 비워 둠
-  await page.waitForTimeout(80);
+  if (await isStudio()) {
+    await coachRec();
+    await studioFill('첫 일정', 0);
+    await page.locator('.studio .st-go').first().click();
+    await page.waitForTimeout(80);
+    await studioRun('첫 일정');
+  } else {
+    await mainBtnVisible('첫 일정');
+    await coachRec(); // 튜토리얼 강조 1단계: 오전 칸
+    await page.locator('.tile:not(.locked)').first().click(); // 오전 칸 → 카드 목록
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.wcard').count() ? '첫 일정 카드(첫 합동 연습)' : '첫 일정 카드(없음)');
+    await coachRec(); // 2~3단계: 카드 고르기 · 넣기
+    await coachTap('card');
+    await page.locator('.mainbtn:not([disabled])').first().click();
+    await page.waitForTimeout(60);
+    await rec('첫 일정(오전만 채움)');
+    await mainBtnVisible('첫 일정(오전만 채움)');
+    await coachRec(); // 4단계: 하루 시작
+    await page.locator('.mainbtn.go').first().click(); // 오후는 비워 둠
+    await page.waitForTimeout(80);
+
+  }
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await rec(await page.locator('.t4-rec').count() ? '첫 결과(오늘 기록)' : '첫 결과(기록 안 보임)');
@@ -282,20 +342,30 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await closeUrgent0();
   await rec('DAY 2 아침');
   await tutClear('DAY 2 아침');
-  await coachRec();
-  await page.locator('.tile:not(.locked)').first().click();
-  await page.waitForTimeout(60);
-  await coachRec(); // 카드 고르기(DAY 2는 합동 연습 카드가 첫 칸이 아님)
-  await coachTap('card');
-  await page.locator('.mainbtn:not([disabled])').first().click(); // 카드 놓기 → 방식 고르기 목록
-  await page.waitForTimeout(80);
-  await rec(await page.locator('.choices .choice').count() >= 2 ? 'DAY 2 방식' : 'DAY 2 방식(목록 안 보임)');
-  await coachRec();
-  await page.locator('.choices .choice:not([disabled])').first().click();
-  await page.waitForTimeout(60);
-  await coachRec();
-  await page.locator('.mainbtn.go').first().click();
-  await page.waitForTimeout(80);
+  if (await isStudio()) {
+    await coachRec();
+    await studioFill('DAY 2 방식', 0);
+    await page.locator('.studio .st-go').first().click();
+    await page.waitForTimeout(80);
+    await studioRun('DAY 2');
+  } else {
+    await coachRec();
+    await page.locator('.tile:not(.locked)').first().click();
+    await page.waitForTimeout(60);
+    await coachRec(); // 카드 고르기(DAY 2는 합동 연습 카드가 첫 칸이 아님)
+    await coachTap('card');
+    await page.locator('.mainbtn:not([disabled])').first().click(); // 카드 놓기 → 방식 고르기 목록
+    await page.waitForTimeout(80);
+    await rec(await page.locator('.choices .choice').count() >= 2 ? 'DAY 2 방식' : 'DAY 2 방식(목록 안 보임)');
+    await coachRec();
+    await page.locator('.choices .choice:not([disabled])').first().click();
+    await page.waitForTimeout(60);
+    await coachRec();
+    await page.locator('.mainbtn.go').first().click();
+    await page.waitForTimeout(80);
+    for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
+    await page.waitForTimeout(80);
+  }
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await tutClear('DAY 2 밤');
@@ -325,10 +395,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.mtabs button', { hasText: '스케줄' }).click();
     };
     await dev(page, '압박: 데뷔 목표(인기 줄)');
-    const goalPop = await page.locator('.goal-pop').count();
+    const goalPop = (await page.locator('.goal-pop').count()) || (await page.locator('.goal-lines span', { hasText: '인기' }).count()); // 주간표 홈의 목표 줄은 .goal-pop 클래스 없이 「인기 n / m」 글만 씀
     if (!goalPop) errs.push('압박: 홈 목표 줄에 인기 기준이 안 보임');
     if (!(await page.locator('.goal-door').count())) errs.push('인지도 문: 홈 목표 줄에 「다음 문」 막대가 안 보임');
-    else if ((await page.locator('.goal-door .door-bar').textContent() ?? '').replace(/[▮▯]/g, '')) errs.push('인지도 문: 막대에 칸 말고 다른 글자가 있음(숫자 노출?)');
+    else if (!(await page.locator('.goal-door .st-meter i').count()) || ((await page.locator('.goal-door .st-meter').textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
     await rec(goalPop ? '압박 홈 목표 줄(인기)' : '압박 홈 목표 줄(인기 안 보임)');
     await dev(page, '압박: 대표 경고');
     await room('압박 대표 경고 톡', '.chat-room[data-room=ceo]');
