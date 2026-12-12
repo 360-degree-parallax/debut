@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { play } from './sfx';
 import { idolBadge } from '../core/idol';
-import { Money } from './num';
+import { Money, SettleMoney } from './num';
 import { BadgeMark } from './BadgeMark';
 import { settleBadge } from './badges';
 import { blackPair, pendingSheets } from '../core/notebook';
@@ -112,24 +112,24 @@ function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
   return (
     <div class={`sheet ${canChoose ? 'open' : ''}`}>
       <div class="sheet-head"><b>{nameOf(s, sh.member)}</b>
-        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>손익 <Money v={sh.result} sign /></span></div>
+        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>손익 <SettleMoney v={sh.result} sign /></span></div>
       <table class="mb-table">
         <tbody>
-          <tr><td>내 몫</td><td class="num">+<Money v={sh.share} /></td></tr>
+          <tr><td>내 몫</td><td class="num"><SettleMoney v={sh.share} pre="+" /></td></tr>
           {sh.deductions.map((d) => (
             <tr key={d.id} class={d.fixed ? 'fixed' : d.flagged ? 'flag' : ''}>
               <td>공제 · {d.label}{d.flagged && !d.fixed && <span class="flag-tag">회사가 낼 돈 같음</span>}{d.fixed && <span class="fix-tag">바로잡음</span>}</td>
-              <td class="num">{d.fixed ? <s>−<Money v={d.amount} /></s> : <>−<Money v={d.amount} /></>}</td>
+              <td class="num">{d.fixed ? <s><SettleMoney v={d.amount} pre="−" /></s> : <SettleMoney v={d.amount} pre="−" />}</td>
             </tr>
           ))}
-          {sh.carried > 0 && <tr><td>지난달까지 못 갚은 돈</td><td class="num">−<Money v={sh.carried} /></td></tr>}
+          {sh.carried > 0 && <tr><td>지난달까지 못 갚은 돈</td><td class="num"><SettleMoney v={sh.carried} pre="−" /></td></tr>}
         </tbody>
       </table>
-      {sh.done && sh.paid > 0 && <p class="small">입금 <Money v={sh.paid} /></p>}
+      {sh.done && sh.paid > 0 && <p class="small">입금 <SettleMoney v={sh.paid} /></p>}
       {sh.done && sh.result < 0 && <p class="small muted">마이너스는 다음 달로 넘어간다.</p>}
       {canChoose && (
         <div class="row sheet-act">
-          <button class="primary" onClick={() => run((x) => act.settle(x, sh.member, 'fix'))}>바로잡기 <span class="small">(회사가 <Money v={flagged.reduce((a, d) => a + d.amount, 0)} /> 부담)</span></button>
+          <button class="primary" onClick={() => run((x) => act.settle(x, sh.member, 'fix'))}>바로잡기 <span class="small">(회사가 <SettleMoney v={flagged.reduce((a, d) => a + d.amount, 0)} /> 부담)</span></button>
           <button onClick={() => run((x) => act.settle(x, sh.member, 'cover'))}>덮기</button>
         </div>
       )}

@@ -1,0 +1,54 @@
+/* DEC-135 UX/UI 포스타입 결(P0 · P1). 맨 마지막에 읽혀 앞 규칙을 덮음. 색 · 여백은 tokens.css 토큰만, 글은 안 바꿈.
+   원칙: 상자는 한 겹 · 여백 4/8/12/16/24/32 · 금 면은 다음에 누를 버튼 하나 · 탭은 글자 + 밑줄 · 선택지는 문장 줄 */
+
+/* ── 위 탭: 글자 + 2px 밑줄, 상자 없음 ───── */
+.newspane .seg, .nb-tabs, .mb-tabs { gap: var(--sp-2); padding: 0; margin: 0 0 var(--sp-3); background: transparent; border-radius: 0; border-bottom: 1px solid var(--t-line); }
+.newspane .seg button, .nb-tabs button, .mb-tabs button {
+  min-height: var(--tap); border: 0; border-radius: 0; background: transparent; color: var(--t-muted);
+  font-size: var(--fs-md); font-weight: var(--fw-medium); box-shadow: inset 0 -2px 0 transparent;
+}
+.newspane .seg button.on, .nb-tabs button.on, .mb-tabs button.on {
+  background: transparent; color: var(--t-text); font-weight: var(--fw-bold); box-shadow: inset 0 -2px 0 var(--tab-line);
+}
+.mb-tabs button { padding: var(--sp-2) var(--sp-3); }
+.mb-tabs { gap: var(--sp-1); }
+
+/* 소식 둘째 줄(올리기 · 팬 계정 · 사진첩): 작은 회색 알약 */
+.pulse .feed-head { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.pulse .feed-head button, .pulse .feed-head button.primary { min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 8px; background: var(--t-surface-2); color: var(--t-text); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.pulse .feed-head button:disabled { color: var(--t-muted); }
+
+/* ── 문장 줄(선택지 · 채팅 답 · 하루 카드 고르기) ───── */
+.chat-opts { gap: var(--row-gap); padding: var(--sp-3) 0 var(--sp-4); }
+.chat-opt, .chat-opt.line {
+  align-items: flex-start; text-align: left; min-height: 52px; padding: var(--row-pad); border: 1px solid var(--row-line); border-style: solid;
+  border-radius: 12px; background: var(--t-surface); color: var(--t-text); font-size: var(--fs-md); line-height: 1.4;
+}
+.chat-opt.line { color: var(--t-text-2); }
+.chat-opt:hover:not(:disabled) { border-color: var(--t-line-strong); background: var(--t-surface-2); }
+.chat-opt .fx, .chat-opt .st-reward { margin-top: var(--sp-1); font-size: var(--fs-sm); color: var(--t-muted); }
+.choices { gap: var(--row-gap); }
+.choices li { border: 1px solid var(--row-line); border-radius: 12px; background: var(--t-surface); }
+.choices li:has(.k-go) { border: 0; background: none; }
+.choices .choice { min-height: 52px; padding: var(--row-pad); }
+
+/* ── 프로필 → 멤버 카드: 그림은 카드 폭 100%로 위에 꽉(4:5 자르기, 얼굴이 위로), 글 영역만 안쪽 12px. 카드 높이 같음 · 테두리 1px --t-line 하나(포일 없음) ───── */
+.nb-cards { gap: var(--sp-3); align-items: stretch; }
+.nb-cards > li { display: flex; min-width: 0; }
+.nb-mcard, .nb-mcard:hover { flex: 1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 0; padding: 0; overflow: clip; border: 1px solid var(--t-line); border-radius: 12px; background: var(--t-surface); box-shadow: none; }
+.nb-mcard:hover { background: var(--t-surface-2); }
+.nb-mcard .nb-mface { display: block; flex: none; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; line-height: 0; }
+.nb-mcard .nb-mface .dotface, .nb-mcard .dotface { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 4 / 5; border-radius: 0; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; align-self: auto; border: 0; }
+.nb-mcard .nb-mtext { flex: 1; padding: var(--sp-3); gap: var(--sp-2); justify-content: flex-start; align-items: stretch; }
+.nb-mcard .concept-chips { display: flex; flex-wrap: nowrap; gap: var(--sp-1); min-height: 24px; overflow: hidden; }
+.nb-mcard .concept-chip { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-mcard .nb-mface .illust { display: block; width: 100%; height: 100%; }
+.nb-mcard .nb-mface .illust-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; image-rendering: auto; }
+.nb-mcard .nb-sb { grid-template-columns: 36px 1fr; }
+
+/* 정산서 「1만 원 미만」: 숫자 칸 글자 간격 없이 한 덩어리 */
+.small-money { display: inline; font-family: var(--font-body); white-space: nowrap; letter-spacing: 0; }
+
+/* ── 주 버튼 = 금 면(--t-accent). 한 화면에 「다음에 누를 것」 하나만 쓰는 것은 화면마다 지킴 ───── */
+button.primary, .wrap.app button.primary { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); }
+button.primary .nm small, button.primary small { color: inherit; opacity: .85; }
