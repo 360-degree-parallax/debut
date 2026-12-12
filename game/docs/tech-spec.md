@@ -521,3 +521,8 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | ⑤ 튜토리얼 홍보 일 | 내부 날 4 · 5 · 6(DAY 5~7): 첫 아침에 홍보 카드(`tutPromo.tasks` 중 하나)가 손패에 없으면 `task` 카드 한 장 보장(`ensurePromoCard`, `handMorning`에서; DAY 6 섭외 제안 카드도 같은 목록이라 있으면 새로 안 줌). 안 했으면 홈에 안내 한 줄(`PromoNudge`). 마지막 날(DAY 7)엔 홍보 카드가 손패에 있는데 한 번도 안 했고 칸에도 안 넣었으면 「하루 시작」 버튼이 잠김(`promoGate`, 화면만 — 엔진 시작은 안 막음, 손패에 카드가 없으면 안 잠김). 했는지는 업무 기록(`st.processed`)만 봄 |
 | 개발자 도구 | `devSignpost`: 예보 ↓ · 모의 평가 · 잔고 줄이기 · 잔고 채우기 |
 | 시뮬 | `tests/year-balance-sim.ts`가 예보 칸별 날 수 · 모의 평가 결과 · 대표 알림 수를 `run.sp`로 남김(`SIGNPOST_MOCK=off`면 모의 평가 확인을 안 눌러 카드 효과를 뺌). 결과는 `07-ideation/year-balance-sim-2026-12-12.md` §13 |
+
+### DEC-132 인지도 문 늦추기 (인기 오름 체감)
+- 인기(`group.popularity`)가 바뀌는 길은 `events.ts` 그룹 변화 한 군데뿐이라 거기서 양수 변화에만 배수를 곱함(`recognition-state.ts` `adjustPopularity` · `popGainMult`). 값 `rules.recognition.postDebutGain`(가안, 출처 DEC-132): 인기 구간별 배수 점 `{at, mult}`(오름차순, 사이는 직선) — 0~26 = 1(데뷔 평가 기준 26까지는 그대로), 40 = 0.5, 52~80 = 0.19, 100 = 0.1. 내리는 변화 · 바닥 맞추기(`max(…, 45)` · 목표 도움 12 설정)는 그대로. 문 값(40 · 60 · 80)은 안 바꿈.
+- **데뷔 날짜로 가르지 않음**: 균형 플레이는 데뷔(약 83일) 전에 이미 인기 60~80이라 「데뷔 뒤만」으로는 문이 안 늦춰짐. 대신 26 아래 배수가 1이라 데뷔 평가까지의 속도 · 첫 평가 통과율은 그대로(시뮬 확인).
+- 시험 `tests/dec132.test.ts`. 전 · 후 표와 부작용: `07-ideation/year-balance-sim-2026-12-12.md` §16.

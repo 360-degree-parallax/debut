@@ -5,6 +5,7 @@ import { noteActivity, noteGrowth, noteTraining } from './idol';
 import { noteMoney } from './ledger';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
 import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type Roll, type SkillId } from './model';
+import { adjustPopularity } from './recognition-state';
 import { reclassify } from './relations';
 import { evaluateTags } from './tags';
 
@@ -77,7 +78,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       m.state[d.stat] = clamp(m.state[d.stat] + d.by);
       changed++;
     } else if (d.kind === 'group') {
-      st.group[d.key] = clamp(st.group[d.key] + d.by);
+      st.group[d.key] = clamp(st.group[d.key] + (d.key === 'popularity' ? adjustPopularity(st, R, d.by) : d.by)); // DEC-132
       changed++;
     } else if (d.kind === 'company') {
       // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
