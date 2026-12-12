@@ -16,6 +16,9 @@ import { openEval, openWeekReport } from '../src/core/opening';
 import { askLabel, comboPreview, familiarity, taskFamiliarity, weeklyAsks, type AskView } from '../src/core/raising';
 import { liveCall, ringing } from '../src/core/chat';
 import { pendingAnnual } from '../src/core/annual';
+import { openTasks } from '../src/core/feed';
+import { recommendParts } from '../src/core/song';
+import feedJson from '../data/feed.json';
 import { roleMeetingOpen, roleMeetingDue, PART_AXES } from '../src/core/team';
 import { conceptMeetingOpen, conceptMeetingView } from '../src/core/concept';
 import { CORE_SKILLS, SKILLS, type GameState, type HandCard, type SlotId } from '../src/core/model';
@@ -68,7 +71,9 @@ export interface YearRun {
   goalsDone: string[];
   wins: number; nominee: number; shows: number; awards: number;
   trust: number;
+  rel: { rapport: number; chemi: number; guard: number }; // 해 끝 멤버 평균 라포 · 케미 · 경계(숨은 값, 보고서용)
   stuckDays: number;
+  minEnergy: { day: number; week: number }; // 매니저 기력 가장 낮은 값(하루 모드 · 공백기 주 모드 따로)
   meetingsSkipped: number;
   offered: Record<string, number>; chosen: Record<string, number>; approaches: Record<string, number>; // 카드: '종류:업무' → 손패에 온 횟수 · 고른 횟수 / '업무.방식' → 마친 횟수
   ops: { months: number; plus: number; minus: number; income: Record<string, number>; spend: Record<string, number> };
@@ -293,7 +298,7 @@ function pickHandDay(ctx: Ctx): void {
     const p = st.hand?.slots[slot];
     if (p?.type === 'card') taken.add(p.card);
   }
-  for (const c of st.hand?.cards ?? []) if (!ctx.seenCards.has(c.uid)) { ctx.seenCards.add(c.uid); const k = `${c.kind}:${c.task}`; ctx.run.offered[k] = (ctx.run.offered[k] ?? 0) + 1; }
+  for (const c of st.hand?.cards ?? []) if (!ctx.seenCards.has(c.uid)) { ctx.seenCards.add(c.uid); const k = `${c.kind}:${c.task}`; ctx.run.offered[k] = (ctx.run.offered[k] ?? 0) + 1; if (c.kind === 'urgent' && c.need) { const kn = `need:${c.need}`; ctx.run.offered[kn] = (ctx.run.offered[kn] ?? 0) + 1; } }
   // 고르기 전 상태 기록(선택 폭)
   const free = SLOTS.filter((s) => slotFree(st, s));
   const cards = (st.hand?.cards ?? []).filter((c) => !taken.has(c.uid));
@@ -368,13 +373,29 @@ function housekeeping(ctx: Ctx): void {
     }
     const pa = pendingActivity(st);
     if (pa) { markSeen(st, pa.kind); did = true; }
+    const bestParts = () => {
+      const draft: Record<string, Record<string, string>> = {};
+      for (const ax of PART_AXES) {
+        // 무작위 전략은 메인도 아무나(DEC-126: 모두가 가장 잘하는 멤버를 고르면 「메인의 짐」 라이브 실수는 영영 안 열림)
+        const best = strat === 'random' ? st.members[pol.int(0, st.members.length - 1)]! : [...st.members].sort((a, b) => b.skills[ax] - a.skills[ax])[0]!;
+        draft[ax] = Object.fromEntries(st.members.map((m) => [m.id, m.id === best.id ? '메인' : '서브']));
+      }
+      return draft;
+    };
+    // DEC-125 데뷔곡 제작: 데모 → 편곡 → (역할 회의) → 곡 파트 → 정리 → … → 첫 결산. 예전 시뮬은 이 흐름을 안 풀어 역할 회의가 영영 안 열렸음(→ 라이브 실수 사건 조건 team.set이 늘 거짓).
+    const sg = st.song;
+    if (sg) {
+      let e: string | null = 'x';
+      if (sg.stage === 'demo' && sg.cands[0]) e = act.song.demo(st, sg.cands[0]);
+      else if (sg.stage === 'arrange') e = act.song.arrange(st, strat === 'random' ? (['original', 'revised'] as const)[pol.int(0, 1)]! : 'original');
+      else if (sg.stage === 'parts') e = act.song.parts(st, recommendParts(st));
+      else if (sg.stage === 'summary') e = act.song.summary(st) ? null : 'x';
+      else if (sg.stage === 'review') e = act.song.keep(st, R.song.keepIds[0]!);
+      if (e === null) did = true;
+    }
     if (roleMeetingOpen(st)) {
       const ms = st.members;
-      const draftParts: Record<string, Record<string, string>> = {};
-      for (const ax of PART_AXES) {
-        const best = [...ms].sort((a, b) => b.skills[ax] - a.skills[ax])[0]!;
-        draftParts[ax] = Object.fromEntries(ms.map((m) => [m.id, m.id === best.id ? '메인' : '서브']));
-      }
+      const draftParts = bestParts();
       const center = [...ms].sort((a, b) => b.skills.allure + b.skills.stage - (a.skills.allure + a.skills.stage))[0]!;
       const err = act.team.roles(st, { leader: ms[0]!.id, center: center.id, parts: draftParts as never });
       if (err) run.anomalies.push(`역할 회의 ${err}`);
@@ -384,7 +405,12 @@ function housekeeping(ctx: Ctx): void {
     if (cm) {
       const v = conceptMeetingView(st);
       let e: string | null = null;
-      if (cm.step === 'center') e = act.team.center(st, v?.members.find((m) => m.center)?.id ?? st.members[0]!.id, null);
+      if (cm.step === 'center') {
+        const cid = v?.members.find((m) => m.center)?.id ?? st.members[0]!.id;
+        e = act.team.center(st, cid, null);
+        // DEC-125 뒤: 데뷔곡 제작이 역할 회의를 대신해 파트가 비어 있을 수 있음 → 축마다 가장 잘하는 멤버를 메인으로 채워 다시
+        if (e && e.includes('메인')) e = act.team.center(st, cid, bestParts() as never);
+      }
       else if (cm.step === 'concept') e = act.team.concept(st, strat === 'random' ? (['push', 'members', 'ceo'] as const)[pol.int(0, 2)]! : 'members', v?.cards[0]?.id ?? null);
       else if (cm.step === 'title') e = act.team.title(st, (v?.titles[0]?.id ?? 'ballad') as never);
       else act.team.close(st);
@@ -393,6 +419,15 @@ function housekeeping(ctx: Ctx): void {
     }
     if (groupVoteOpen(st)) { act.nameGroup(st, 0); did = true; }
     if (fandomNameDue(st, R)) { act.t4.nameFandom(st, '별빛'); did = true; }
+    // DEC-126: 멤버 글 검수(SNS 초안). 예전 시뮬은 손대지 않아 늘 자동 「그대로 올림」 → 위험한 글이 여론을 −2씩 깎는 쪽으로 치우쳤음.
+    // 눈여겨보는 플레이어 흉내: 위험한 글은 고쳐서, 아닌 글은 그대로. 무작위 전략은 아무거나.
+    for (const t of openTasks(st)) {
+      if (t.kind !== 'draft') continue;
+      const risky = !!(feedJson as { drafts: { risky?: boolean }[] }).drafts[t.item]?.risky;
+      const c = strat === 'random' ? (['ok', 'fix', 'block'] as const)[pol.int(0, 2)]! : risky ? 'fix' : 'ok';
+      act.feed.review(st, t.uid, c);
+      did = true;
+    }
     const hasOpen = openIncidents(st).length > 0;
     if (hasOpen) { answerIncidents(ctx); did = true; }
     companyAnswers(ctx);
@@ -458,6 +493,8 @@ function playWeek(ctx: Ctx): boolean {
   }
   if (st.week?.phase === 'summary') {
     for (const s of st.week.slots) if (s.status === 'done') bump(run.tasks, `w:${s.action}`, s.grade);
+    // 가벼운 공백기 사건은 멈추지 않고 자동 처리돼 위 paused 루프엔 안 걸림 → 주 요약에서 따로 셈(major는 위에서 이미 셈)
+    for (const i of st.week.incidents) if (!i.major) run.offIncidents[i.id] = (run.offIncidents[i.id] ?? 0) + 1;
     run.days.week += st.week.days.length;
     act.weekNext(st);
   }
@@ -473,7 +510,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, stuckDays: 0, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
@@ -551,6 +588,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
       run.famMax = Math.max(run.famMax, top);
       if (top >= 3) run.famDaysL3 += st.day - day0;
       const s0 = snap(st);
+      { const me = st.mode === 'offseason' ? 'week' : 'day'; run.minEnergy[me] = Math.min(run.minEnergy[me], st.manager.energy); }
       for (const k of ['stamina', 'mental', 'motivation'] as const) { run.lowest[k] = Math.min(run.lowest[k], s0.min[k]); if (s0.min[k] < 30) run.under30[k] += st.day - day0; }
       if (s0.min.stamina < 20 || s0.min.mental < 20) run.statusDays.under20 += st.day - day0;
       if (s0.stamina < 40 || s0.mental < 30) run.statusDays.lowDays += st.day - day0;
@@ -586,6 +624,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   run.endBalance = st.company.balance;
   run.tier = st.company.tier;
   run.atEnd = snap(st);
+  { const rs = st.members.map((m) => st.rel.mgr[m.id]).filter((x): x is NonNullable<typeof x> => !!x); const mean = (k: 'rapport' | 'chemi' | 'guard') => (rs.length ? rs.reduce((a, r) => a + r[k], 0) / rs.length : 0); run.rel = { rapport: mean('rapport'), chemi: mean('chemi'), guard: mean('guard') }; }
   try { run.gradeAtEnd = teamGrade(st, R)?.letter ?? null; } catch { run.gradeAtEnd = null; }
   if (!Number.isFinite(run.minBalance)) run.minBalance = run.endBalance;
   if (!Number.isFinite(run.minBalanceAll)) run.minBalanceAll = run.endBalance;

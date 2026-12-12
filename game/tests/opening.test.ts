@@ -236,7 +236,8 @@ describe('첫 주: 날마다 기능 하나', () => {
 
 describe('7일째 대표 첫 주 보고', () => {
   it('7일째 아침에 한 번: 횟수 · 상태 말 · 대표 한 줄 · 신임은 작게', () => {
-    const st = started(11);
+    // DEC-126: 시드 11 → 12. 성장 · 긴급 카드 값이 바뀌어 시드 11은 5일째에 신임 +2 돌발(대표 요청)이 끼어 5일째 값 비교가 어긋남(동작 변화 아님)
+    const st = started(12);
     pass(st); // 0일(첫날) → 1일
     handDay(st, 'practice'); // 1일
     handDay(st, 'rest', 'practice'); // 2일

@@ -160,7 +160,7 @@
     },
     "growth": {
       "value": {
-        "basePerSlot": 4,
+        "basePerSlot": 9,
         "senseRef": 50,
         "innateFactor": {
           "allure": 0.3
@@ -171,7 +171,7 @@
         }
       },
       "status": "가안",
-      "source": "member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안"
+      "source": "member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
     },
     "stateDrift": {
       "value": {
@@ -822,13 +822,13 @@
       "value": {
         "stamina": 15,
         "mental": 12,
-        "motivation": 12,
-        "guard": 12,
+        "motivation": 7,
+        "guard": 4,
         "crack": 12,
         "opinion": 8
       },
       "status": "가안",
-      "source": "07-ideation/con-05-task-cards.md §2 — 급한 일 = 사건 문턱(data/incidents.json t.hard)을 이만큼 앞당긴 선. 넘으면 카드, 안 하고 시한이 지나 아직 선 너머면 그 사건이 열림"
+      "source": "07-ideation/con-05-task-cards.md §2 — 급한 일 = 사건 문턱(data/incidents.json t.hard)을 이만큼 앞당긴 선. 넘으면 카드, 안 하고 시한이 지나 아직 선 너머면 그 사건이 열림 · DEC-126 (2026-12-12) 시뮬 조정: motivation 12 → 7, guard 12 → 4, 균형에서 아침 칸이 매일 긴급 카드(가드·의욕)에 먹혀 연습 칸이 1일 1칸에 그치던 것을 줄이려고"
     },
     "grow": {
       "value": {
@@ -1967,7 +1967,7 @@
           "after": 10,
           "chancePerDay": 0.02,
           "window": 120,
-          "opinion": -12,
+          "opinion": -8,
           "fandom": -3,
           "guard": 3,
           "mental": -8
@@ -1995,7 +1995,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-093 · 07-ideation/con-05-activity.md §5-2 기사 대응: 스캔들 · 과거 발굴 · SNS 실언 기사(사건 rumor_article · opinion_drop · live_slip). 사실일 확률 truth(숨김). 덮기 = 돈 cost(모자라면 인맥: 신임 · 기력), 멤버 가드 +guard, 덮은 기록 → after일 뒤부터 window일 안에 날마다 chancePerDay로 다시 터짐(resurface: 여론 · 팬덤 · 가드 · 멘탈). 밝히기 = 사실이면 라이트 팬(인기) ↓ · 코어(팬덤) ↑ · 라포 ↑, 아니면 해명이 바로 이김. 기다리기 = days일 동안 여론이 혼자 흘러감(사실이면 trueDrift, 아니면 falseDrift, 팬덤이 fandomRef에 가까울수록 defend만큼 덜 빠짐). 돈으로 손해 없이 지우는 길 없음(R086-068 구조만)"
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §5-2 기사 대응: 스캔들 · 과거 발굴 · SNS 실언 기사(사건 rumor_article · opinion_drop · live_slip). 사실일 확률 truth(숨김). 덮기 = 돈 cost(모자라면 인맥: 신임 · 기력), 멤버 가드 +guard, 덮은 기록 → after일 뒤부터 window일 안에 날마다 chancePerDay로 다시 터짐(resurface: 여론 · 팬덤 · 가드 · 멘탈). 밝히기 = 사실이면 라이트 팬(인기) ↓ · 코어(팬덤) ↑ · 라포 ↑, 아니면 해명이 바로 이김. 기다리기 = days일 동안 여론이 혼자 흘러감(사실이면 trueDrift, 아니면 falseDrift, 팬덤이 fandomRef에 가까울수록 defend만큼 덜 빠짐). 돈으로 손해 없이 지우는 길 없음(R086-068 구조만) · DEC-126 (2026-12-12) 시뮬 조정: resurface.opinion -12 → -8, 여론 하락이 너무 잦고 커서 회복 여지가 없던 것을 줄이려고"
     },
     "sports": {
       "value": {

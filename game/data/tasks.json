@@ -9,7 +9,7 @@
       "text": { "success": "{이름:의} 겹친 일정을 다시 맞췄다. 이젠 어디로 가야 할지 분명하다.", "fail": "{이름:의} 일정이 빠진 채 전달됐다. 확인부터 다시 해야겠다.", "great": "{이름:의} 일정을 빈틈없이 정리했다. 개인 연습 시간까지 확보했다.", "botch": "{이름:이/가} 동시에 다른 곳으로 배정됐다. 급히 사과 전화를 돌렸다." },
       "approaches": [
         { "id": "notify", "label": "정해서 통보만", "mod": 10, "always": { "m.guard": 1 } },
-        { "id": "consult", "label": "본인과 상의해서", "mod": 0, "minutes": 30, "always": { "m.rapport": 0.5, "m.chemi": 0.5 } },
+        { "id": "consult", "label": "본인과 상의해서", "mod": 0, "minutes": 30, "always": { "m.rapport": 0.5, "m.chemi": 0.5, "m.guard": -2 } },
         { "id": "backup", "label": "대체 일정까지 미리 잡기", "mod": 15, "need": { "coord": 2 }, "always": { "m.motivation": 3 } }
       ]
     },
