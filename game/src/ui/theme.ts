@@ -7,21 +7,20 @@ export const THEME_CHOICES: readonly [ThemeChoice, string][] = [['system', '시�
 /** 브라우저 주소창 색(<meta name="theme-color">) = 테마의 바탕(--t-bg) */
 export const THEME_COLOR: Record<Theme, string> = { dark: '#0b0b0c', light: '#f3f3f1' };
 
-type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+type Store = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
-/** 저장된 고르기. 없거나 이상한 값이면 'system' */
+/** 저장된 고르기. 한 번도 안 골랐거나 이상한 값이면 'light'(DEC-135: 라이트 기본). 'system'은 사용자가 직접 고른 값 */
 export function readTheme(store: Store | null | undefined): ThemeChoice {
   try {
     const v = store?.getItem(THEME_KEY);
-    return v === 'dark' || v === 'light' ? v : 'system';
-  } catch { return 'system'; }
+    return v === 'dark' || v === 'light' || v === 'system' ? v : 'light';
+  } catch { return 'light'; }
 }
 
-/** 고르기 저장. 'system'은 키를 지움(기기 설정 따름). 저장이 막혀도 오류를 내지 않음 */
+/** 고르기 저장('system'도 키에 적어 둠: 안 고른 것과 구분). 저장이 막혀도 오류를 내지 않음 */
 export function saveTheme(store: Store | null | undefined, choice: ThemeChoice): void {
   try {
-    if (choice === 'system') store?.removeItem(THEME_KEY);
-    else store?.setItem(THEME_KEY, choice);
+    store?.setItem(THEME_KEY, choice);
   } catch { /* 사생활 보호 모드 등: 이번 창에서만 적용 */ }
 }
 

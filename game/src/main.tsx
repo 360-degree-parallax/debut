@@ -4,7 +4,8 @@ import { App } from './ui/App';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
 import './ui/tokens.css';
-import './ui/silver.css'; /* DEC-107 실버 수집 카드: 맨 마지막에 덮음 */
+import './ui/silver.css'; /* DEC-107 실버 수집 카드 */
+import './ui/uxui.css'; /* DEC-135 UX/UI 포스타입 결: 맨 마지막에 덮음 */
 
 const root = document.getElementById('app')!;
 if (import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('pulseDemo')) {
