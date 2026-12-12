@@ -1,5 +1,10 @@
 # 글 작업 인계 — Codex에게 (DEC-100, 2026-12-12)
 
+> **2026-12-13 폴더 정리 — Codex 먼저 읽기:** 저장소 폴더가 바뀌었습니다. `AGENTS.md` 「폴더 지도」와 `README.md` 「폴더 지도」를 다시 읽고 새 위치에 파일을 만들어 주세요. 시스템 설계서 `07-ideation/con-05-*` → `08-spec/systems/`, 인계 · 지시서 → `09-handoff/`, 에셋 지시서 → `game/docs/assets/`, 화면 · 구조 기획 → `game/docs/plans/`. 끝난 인계 · 검토는 지웁니다(git 기록에 남음).
+>
+> **BGM 출처 표시 부탁:** `public/audio/README.md`의 피아노 음원(Salamander Grand Piano, CC BY 3.0)은 저작자 표시가 필요합니다. 설정 화면 등 게임 안 어딘가에 「음원 출처」 한 줄 글을 써 주세요(자리는 Claude가 만듦).
+
+
 > **Codex는 먼저 [codex-brief.md](codex-brief.md)(지시서)를 읽습니다.**
 
 DEC-100(사용자 확정)에 따라 일을 나눕니다.
