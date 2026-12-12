@@ -4,30 +4,42 @@
 
 [Claude 핸드오프](./codex-placeholders-2026-12-12.md) · [확정 문구](./codex-copy-pilot-review-2026-12-12.md) · [준익 DB S12](https://github.com/360-degree-parallax/junik-ref/blob/main/source/text-junik.md#L489-L498) · [준익 DB S31](https://github.com/360-degree-parallax/junik-ref/blob/main/source/text-junik.md#L1239-L1251)
 
-## 신규 초안 20칸
+## 검토 문구 20칸
+
+사용자 확정 17칸을 보존했다. M12·M18·M19는 재검토 중이다.
 
 | 번호 | `game/data/` 파일 | JSON 경로 | 노출 순간 | 검토 문구 |
 | --- | --- | --- | --- | --- |
-| M01 | `morning.json` | `rows.evaluation` | 아침 목록 · 평가 | 평가 결과 |
-| M02 | `morning.json` | `rows.ledger` | 아침 목록 · 월말 자료 | 월말 노트북 |
-| M03 | `morning.json` | `rows.offer` | 아침 목록 · 회사에서 온 제안 | 회사 제안 |
-| M04 | `morning.json` | `rows.meeting` | 아침 목록 · 바로 열 수 있는 회의 | 회의 안건 |
-| M05 | `morning.json` | `eval.target` | 평가 카드 · 통과선 | 통과 기준 |
-| M06 | `morning.json` | `eval.avg` | 평가 카드 · 현재 팀 평균 | 팀 본업 평균 |
-| M07 | `morning.json` | `eval.extendHead` | 데뷔 평가 미달 · 안내 제목 | 데뷔 평가 연장 |
-| M08 | `morning.json` | `eval.extendDays` | 데뷔 평가 미달 · 재평가까지 남은 기간 | `{n}일 뒤 다시 평가` |
-| M09 | `morning.json` | `eval.drillHead` | 월말 평가 미달 · 안내 제목 | 보충 연습 주간 |
-| M10 | `morning.json` | `eval.drillDays` | 월말 평가 미달 · 보충 연습 기간 | `오늘부터 {n}일간 오전은 보충 연습.` |
-| M11 | `morning.json` | `eval.ceo.pass` | 기준을 여유 있게 넘겼을 때 · 대표 | 좋네. 자, 다음 일정 가져와 봐. |
-| M12 | `morning.json` | `eval.ceo.fail` | 기준을 크게 못 넘겼을 때 · 대표 | 그래, 봤어. 막힌 데부터 보여줘. |
-| M13 | `morning.json` | `drill.label` | 아침에 고정된 연습 카드 이름 | 보충 연습 |
-| M14 | `morning.json` | `drill.lock` | 오전 칸을 바꿀 수 없는 이유 | 평가 뒤 잡힌 고정 일정이에요. |
-| M15 | `tasks.json` | `tasks[7].text.success` | 보충 연습 성공 · 저녁 기록 | ‘후렴 됐죠? 그다음부터 볼게요.’ |
-| M16 | `tasks.json` | `tasks[7].text.great` | 보충 연습 대성공 · 저녁 기록 | 끝까지 맞자 ‘방금 거 찍었어요?’ 했다. |
-| M17 | `tasks.json` | `tasks[7].text.botch` | 보충 연습 크게 실패 · 저녁 기록 | ‘잠깐요. 다 다른 데서 들어갔어요.’ |
-| M18 | `today.json` | `appr.train_team4.order` | 첫 이틀 합동 연습 · 트레이너가 순서를 잡을 때 | 순서는 잡히겠는데, 애들 말은 덜 나오겠다. |
-| M19 | `today.json` | `appr.train_drill.order` | 보충 연습 · 트레이너가 순서를 잡을 때 | 틀린 데는 바로 봐줘도 애들이 말은 아끼겠다. |
-| M20 | `today.json` | `appr.train_drill.free` | 보충 연습 · 멤버끼리 먼저 맞출 때 | 어디서 틀렸는지 서로 얘기해 보겠지. |
+| M01 · 확정 | `morning.json` | `rows.evaluation` | 아침 목록 · 평가 | 평가 결과 |
+| M02 · 확정 | `morning.json` | `rows.ledger` | 아침 목록 · 월말 자료 | 월말 노트북 |
+| M03 · 확정 | `morning.json` | `rows.offer` | 아침 목록 · 회사에서 온 제안 | 회사 제안 |
+| M04 · 확정 | `morning.json` | `rows.meeting` | 아침 목록 · 바로 열 수 있는 회의 | 회의 안건 |
+| M05 · 확정 | `morning.json` | `eval.target` | 평가 카드 · 통과선 | 통과 기준 |
+| M06 · 확정 | `morning.json` | `eval.avg` | 평가 카드 · 현재 팀 평균 | 팀 본업 평균 |
+| M07 · 확정 | `morning.json` | `eval.extendHead` | 데뷔 평가 미달 · 안내 제목 | 데뷔 평가 연장 |
+| M08 · 확정 | `morning.json` | `eval.extendDays` | 데뷔 평가 미달 · 재평가까지 남은 기간 | `{n}일 뒤 다시 평가` |
+| M09 · 확정 | `morning.json` | `eval.drillHead` | 월말 평가 미달 · 안내 제목 | 보충 연습 주간 |
+| M10 · 확정 | `morning.json` | `eval.drillDays` | 월말 평가 미달 · 보충 연습 기간 | `오늘부터 {n}일간 오전은 보충 연습.` |
+| M11 · 확정 | `morning.json` | `eval.ceo.pass` | 기준을 여유 있게 넘겼을 때 · 대표 | 좋네. 자, 다음 일정 가져와 봐. |
+| M12 · 재검토 | `morning.json` | `eval.ceo.fail` | 기준을 크게 못 넘겼을 때 · 대표 | 아래 후보 참조 |
+| M13 · 확정 | `morning.json` | `drill.label` | 아침에 고정된 연습 카드 이름 | 보충 연습 |
+| M14 · 확정 | `morning.json` | `drill.lock` | 오전 칸을 바꿀 수 없는 이유 | 평가 뒤 잡힌 고정 일정이에요. |
+| M15 · 확정 | `tasks.json` | `tasks[7].text.success` | 보충 연습 성공 · 저녁 기록 | ‘후렴 됐죠? 그다음부터 볼게요.’ |
+| M16 · 확정 | `tasks.json` | `tasks[7].text.great` | 보충 연습 대성공 · 저녁 기록 | 끝까지 맞자 ‘방금 거 찍었어요?’ 했다. |
+| M17 · 확정 | `tasks.json` | `tasks[7].text.botch` | 보충 연습 크게 실패 · 저녁 기록 | ‘잠깐요. 다 다른 데서 들어갔어요.’ |
+| M18 · 재검토 | `today.json` | `appr.train_team4.order` | 첫 이틀 합동 연습 · 트레이너가 순서를 잡을 때 | 아래 후보 참조 |
+| M19 · 재검토 | `today.json` | `appr.train_drill.order` | 보충 연습 · 트레이너가 순서를 잡을 때 | 아래 후보 참조 |
+| M20 · 확정 | `today.json` | `appr.train_drill.free` | 보충 연습 · 멤버끼리 먼저 맞출 때 | 어디서 틀렸는지 서로 얘기해 보겠지. |
+
+## M12·M18·M19 재검토 후보
+
+| 번호 | A | B | C |
+| --- | --- | --- | --- |
+| M12 | 자, 한 번 더 보자. 뭐부터 손볼래? | 일단 앉아. 네가 본 얘기부터 해 봐. | 뭐가 제일 안 됐어? 그것부터 보자. |
+| M18 | 첫 박은 맞겠네. 다들 선생님 눈 좀 보겠다. | 카운트 세 주면 처음엔 덜 엇갈리겠지. | 넷 다 선생님 보고 들어가면 첫 동작은 맞겠지. |
+| M19 | 틀린 데는 잡겠다. 질문은 좀 줄겠네. | 다시 돌릴 때마다 어디서 틀렸는지 짚어주겠지. | 한 번 멈추고 보면 아까 놓친 데가 보이겠지. |
+
+세 칸은 후보 중 선택 후 확정한다.
 
 ## 화면에서 확인할 부분
 
