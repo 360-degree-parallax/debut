@@ -20,8 +20,10 @@ import { castVisible } from '../core/fixed-offer';
 import { EvalScene } from './EvalScene';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
-import { Casting, FirstDayTeam, FixedIntro, Prologue, Selection, WeekBook } from './Opening';
+import { Casting, FirstDayTeam, FixedIntro, Prologue, Prologue4, Selection, WeekBook } from './Opening';
+import { TutPlay } from './TutScene';
 import { FirstWeek } from './FirstWeek';
+import { tutPick } from '../core/tutscene';
 import { VnStage } from './VnStage';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { MemberFace } from './Face';
@@ -183,7 +185,7 @@ export function App() {
     return (
       <div class="wrap app solo-wrap">
         {loadNote && <p class="hint">{loadNote}</p>}
-        <main class="solo"><Prologue run={run} /></main>
+        <main class="solo">{s.opening.t4 ? <Prologue4 s={s} run={run} /> : <Prologue run={run} />}</main>
         {dev}
       </div>
     );
@@ -219,7 +221,7 @@ export function App() {
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
-    : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
+    : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
@@ -255,7 +257,7 @@ export function App() {
             <MonthBook s={s} rep={report} run={run} />
           </Modal>
         : week1
-        ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
+        ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
         : roleMeetingOpen(s)
         ? <RoleMeeting s={s} run={run} />
         : songMeetingOpen(s)
@@ -384,6 +386,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo }: { s: GameState; r
     return (
       <section class="today pane pane-today is-scene">
         <FirstWeek s={s} run={run} go={goFw} />
+        <TutPlay s={s} run={run} go={goFw} slot={s.phase === 'night' ? 'night' : 'morning'} />
         <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} after={<>
           {castVisible(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
           {today.length > 0 && (

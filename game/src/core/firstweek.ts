@@ -10,6 +10,7 @@ import type { Rules } from './config';
 import { castStage, featureOpen, isFixed4, teamSize } from './opening';
 import { feedBadge, feedOpen } from './feed';
 import { offer4Card } from './fixed-offer';
+import { fixedOfT } from './tutscene';
 import type { GameState, HandCard } from './model';
 import { approachOpen, taskDef } from './tasks';
 
@@ -115,7 +116,7 @@ export function fwPick(s: GameState, R: Rules): FwView | null {
   const scene = FW.scenes.find((x) => (o.stage === 'select' ? x.day === 0 : x.day === s.day));
   if (!scene) return null;
   // 새 저장(DEC-114): 첫 이틀은 fixed4 튜토리얼 화면이 맡음 → 옛 DAY 1~3 대화는 안 뜸. 보고서 앞 필수 창(modal)도 없음
-  if (isFixed4(s) && !tutorialJson.fwScenes.includes(scene.id)) return null;
+  if (isFixed4(s) && (fixedOfT(s)?.script || !tutorialJson.fwScenes.includes(scene.id))) return null; // 대본(script) 저장은 core/tutscene.ts 장면이 맡음
   const phase = phaseNow(s, scene);
   if (phase === 'none') return null;
   const modal = scene.id === 'day7-report' && phase === 'open';

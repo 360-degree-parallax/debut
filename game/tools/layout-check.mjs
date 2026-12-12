@@ -104,7 +104,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   let shot = 0;
   // 비주얼 노벨 대화(VnStage): 선택지는 마지막 줄 뒤에 뜸 — 「다음」(.fw-next)을 끝까지 눌러 선택지까지 간다(타자 효과는 webdriver에서 꺼짐)
   const adv = async () => {
-    for (let i = 0; i < 12 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
+    for (let i = 0; i < 60 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
   };
   const rec = async (name) => {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
@@ -127,7 +127,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await sec.count())) { errs.push(`${name}: 대화가 안 뜸`); return false; }
     if (expectScene && (await sec.first().getAttribute('data-scene')) !== expectScene) errs.push(`${name}: 장면이 ${expectScene}가 아님`);
     await rec(`${name} 대화(첫 말풍선)`);
-    for (let i = 0; i < 6 && (await page.locator('.fw-next').count()); i++) { await page.locator('.fw-next').click(); await page.waitForTimeout(40); }
+    for (let i = 0; i < 40 && (await page.locator('.fw-next').count()); i++) { await page.locator('.fw-next').click(); await page.waitForTimeout(40); }
     const go = page.locator('.fw-go').first();
     if (!(await go.count())) { errs.push(`${name}: 끝 버튼이 없음`); return false; }
     await go.scrollIntoViewIfNeeded();
@@ -188,12 +188,38 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     return true;
   };
-  await doPrologue('');
+  // 새 저장 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → 성별 → SET 2 첫 선택 → 출근
+  await rec('프롤로그');
+  await adv();
+  await rec('프롤로그 입력');
+  await page.locator('.pro-field button', { hasText: '여성' }).click();
+  await page.locator('.pro-field button.primary').click();
+  await adv();
+  await rec('프롤로그 질문');
+  await page.locator('.fw-acts .choice').first().click();
+  await page.waitForTimeout(60);
+  await adv();
+  await page.locator('.fw-go').first().click(); // 출근한다
+  await page.waitForTimeout(100);
   await adv();
   await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
   await adv();
-  await page.locator('.t4-intro .choices .choice').first().click();
+  await page.locator('.t4-intro .choices .choice').first().click(); // 연습실 문 열기 → 전화(매니저 이름)
   await page.waitForTimeout(80);
+  await adv();
+  await rec(await page.locator('.t4-name input').count() ? '매니저 이름(전화)' : '매니저 이름(안 열림)');
+  await inView('매니저 이름', '.t4-name button.primary');
+  await page.locator('.t4-name input').fill('한결');
+  await page.locator('.t4-name button.primary').click();
+  await page.waitForTimeout(80);
+  await adv();
+  await page.locator('.fw-go').first().click(); // 전화 뒷이야기 → 첫 만남
+  await page.waitForTimeout(80);
+  await adv();
+  await rec('첫 만남 인사 고르기');
+  await page.locator('.fw-acts .choice').first().click();
+  await page.waitForTimeout(60);
+  await adv();
   await rec(await page.locator('.t4-intro .ti-member').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
   await inView('단체 인사', '.t4-intro .choices .choice');
   await page.locator('.t4-intro .ti-member').first().click(); // 프로필은 선택 — 닫으면 같은 화면
@@ -210,6 +236,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.t4-name input').fill('시험팀');
     await page.locator('.t4-name button.primary').click();
     await page.waitForTimeout(80);
+    await adv();
     await rec(await page.locator('.t4-name-card').count() ? '그룹 이름 결과' : '그룹 이름 결과(안 보임)');
   }
   await page.locator('.t4-intro .choices .choice').first().click(); // 오늘 일정 열기

@@ -8,6 +8,7 @@ import { hasBlocking } from './incidents';
 import { liveCall, ringing } from './chat';
 import type { GameState } from './model';
 import { isFixed4 } from './opening';
+import { tutPending } from './tutscene';
 
 export type CoachGuide = 'trainer' | 'senior' | 'ceo';
 /** 단계: place 오전 · 오후에 카드 놓기 · start 하루 시작(DAY 2는 방식 고르기 포함) · end 밤 마치기 · link 첫 LINK 열기 */
@@ -68,6 +69,7 @@ export function coachStep(st: GameState, R: Rules = RULES): CoachStep | null {
   const day = days.indexOf(st.day);
   if (day < 0) return null;
   if (hasBlocking(st) || ringing(st) || liveCall(st)) return null;
+  if (tutPending(st, R)) return null; // 대본 장면이 먼저 — 끝나면 강조
   const planning = st.phase === 'morning' || st.phase === 'queue';
   const h = st.hand;
   if (planning && h && h.day === st.day) {

@@ -137,14 +137,16 @@ describe('정상 경로: 첫 이틀 → DAY 7 보고', () => {
       const ts = st.chat!.threads.filter((t) => t.id === LINK_THREAD);
       expect(ts).toHaveLength(1);
       expect(ts[0]!.room).toBe('T20');
-      expect(ts[0]!.lines.map((l) => l.text)).toEqual(['매니저님, 내일 조금 일찍 가도 될까요?', '제 앞부분만 다시 보고 싶어서요.']);
+      // 둘째 날 저녁 글은 Codex DAY 2 대본(tutorial-scenes.json links.d2) — 첫 줄은 늘 같고 뒤는 조건 줄
+      expect(ts[0]!.lines[0]!.text).toBe('매니저님 저 준희인데요');
+      expect(ts[0]!.lines.some((l) => l.text.includes('내일 저만 일찍 오면 안 돼요?'))).toBe(true);
       expect(linkPrompt(st)).not.toBeNull();
       act.t4.sync(st); act.t4.sync(st);
       expect(st.chat!.threads.filter((t) => t.id === LINK_THREAD)).toHaveLength(1);
       expect(act.t4.openLink(st)).toBe('T20');
       expect(linkPrompt(st)).toBeNull();
       const opts = threadOptions(st, ts[0]!);
-      expect(opts.map((o) => o.label)).toContain('연습실 시간 확인해 볼게.');
+      expect(opts.map((o) => o.label)).toContain('일찍 쓸 수 있는지 내가 물어볼게.');
       expect(act.chat.reply(st, LINK_THREAD, 'time')).toBe(true);
       expect(act.chat.reply(st, LINK_THREAD, 'time')).toBe(false); // 답장은 한 번만
       expect(ts[0]!.lines.some((l) => /확정|예약/.test(l.text))).toBe(false);

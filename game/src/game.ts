@@ -3,7 +3,8 @@ import { ensureFixedOffer } from './core/fixed-offer';
 import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
-import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, openLink, recordJoint, syncFixed } from './core/fixed4';
+import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
+import { PRO_ANSWER, PRO_GENDER, tutChoose, tutDone, tutFlags, tutMarkNamed, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -139,6 +140,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
+  tutTask(st, r.order.task); // 첫 주 대본: 지역 행사 미팅을 열었는지
   recordJoint(st, R, r.order.task, r.approach.id, r.roll.grade, r.event.id); // 첫 이틀 튜토리얼 기록(새 저장만, 결과마다 한 번)
   songRehearsed(st, r.order.task, R); // 데뷔곡 수정안 리허설을 마쳤는지(DEC-125 ②)
   chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기(결과 카드 · 신호 · 후속 기록이 다 정해진 뒤, P0-3)
@@ -261,18 +263,21 @@ function logged<T extends object>(obj: T, pre = ''): T {
   return out as T;
 }
 
+const prologueDo = (st: GameState, name: string, gender: ManagerGender, answer: string): boolean => {
+  const ok = finishPrologue(st, name, gender, answer, R, F);
+  if (ok) st.briefing = [OPENING_TEXT.prologue.after];
+  if (ok && name.trim() && st.opening?.flow === 'fixed4') tutMarkNamed(st); // 이름이 이미 있는 시작(시험 · 옛 흐름)은 이름 칸을 다시 묻지 않음
+  if (ok && st.opening?.flow === 'fixed4') {
+    // 새 저장: 네 명이 이미 배정됨 → 첫 한줄평 저장 · 첫날 손패(첫 합동 연습 카드 보장)
+    for (const { s } of subjects(st)) pickOneLiner(st, s, R);
+    handMorning(st);
+  }
+  return ok;
+};
+
 export const act = logged({
   // ── 창업 시작 흐름 ──
-  prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => {
-    const ok = finishPrologue(st, name, gender, answer, R, F);
-    if (ok) st.briefing = [OPENING_TEXT.prologue.after];
-    if (ok && st.opening?.flow === 'fixed4') {
-      // 새 저장: 네 명이 이미 배정됨 → 첫 한줄평 저장 · 첫날 손패(첫 합동 연습 카드 보장)
-      for (const { s } of subjects(st)) pickOneLiner(st, s, R);
-      handMorning(st);
-    }
-    return ok;
-  },
+  prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => prologueDo(st, name, gender, answer),
   // ── 데뷔조 셀렉(DEC-081) ──
   ask: (st: GameState, id: string, q: string) => askQuestion(st, id, q, R),
   togglePick: (st: GameState, id: string) => togglePick(st, id, R),
@@ -294,6 +299,24 @@ export const act = logged({
     sync: (st: GameState) => syncFixed(st, R),
     openLink: (st: GameState) => openLink(st, R),
     later: (st: GameState) => laterLink(st),
+  },
+  // ── 첫 주 대본(Codex DAY 1~7, core/tutscene.ts) — 고른 답 · 장면 끝 기록만 저장(자원 · 일정은 그대로) ──
+  tut: {
+    gender: (st: GameState, g: ManagerGender) => tutSetGender(st, g),
+    choose: (st: GameState, scene: string, opt: string) => tutChoose(st, scene, opt),
+    done: (st: GameState, scene: string) => tutDone(st, R, scene),
+    nameManager: (st: GameState, name: string) => nameManager(st, name, R),
+    /** 프롤로그 끝: 회사 이름은 일신기획으로 고정, 성별 · SET 2 답은 장면에서 저장해 둔 칸에서 읽음(옛 nerve · head 판정 한 번) */
+    finishPrologue: (st: GameState): boolean => {
+      const fl = tutFlags(st);
+      const gender = fl[PRO_GENDER] === 'm' ? 'm' : 'f';
+      const answer = fl[PRO_ANSWER] === 'head' ? 'head' : 'nerve';
+      if (st.opening?.stage !== 'prologue') return false;
+      nameCompany(st, '일신기획', R);
+      tutSetMarker(st);
+      return prologueDo(st, '', gender, answer);
+    },
+    named: (st: GameState) => tutMarkNamed(st),
   },
   closeWeekReport: (st: GameState) => closeWeekReport(st),
   /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
