@@ -41,3 +41,10 @@
 - 값은 `config/rules.json`(확정/가안, 값마다 status · source)과 `fixtures/`(시험 전용)로 나눈다. 미정 값을 코드에 박지 않는다. DEC가 바뀌면 같은 커밋에서 config도 고친다.
 - 커밋 전에 `cd game && npm run check`.
 
+
+## Codex ↔ Claude 협업 · PR 댓글 소통 — 사용자 확정 (2026-12-12)
+- **Codex가 Claude 확인 없이 바로 해도 되는 것**: 기획 문서(`04-scenario/`, `07-ideation/`, `game/docs/text-handoff/`, `game/docs/asset-plan-*.md`), 화면 글(데이터의 `_todo: codex` 자리 · 「(자리글)」 바꾸기), 에셋 파일(`game/public/**`), 에셋 배치 데이터(`game/data/scene-map.json`, `roster-profile.json`의 portrait · concept 같은 표). 그림 목록은 빌드 때 자동으로 읽히니(`tools/art-plugin.mjs`) 파일을 넣고 배치 표만 고치면 됨.
+- **Codex가 하지 않는 것**: `game/src/` 코드, `config/rules.json` 값, `tools/`, DEC · RES 번호 발급(번호는 Claude), main 직접 push. 코드가 필요하면 PR 설명에 「Claude 구현 요청」으로 적음.
+- **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.
+- **소통은 PR 댓글로.** 두 쪽 모두 같은 GitHub 계정으로 올라가므로 댓글 첫 줄에 머리표를 붙임: `[Codex → Claude]` / `[Claude → Codex]`. 답이 필요한 질문은 번호를 매김.
+- 자동으로 읽히지 않음 주의: Codex는 사용자가 작업을 열 때(또는 Codex GitHub 연동의 `@codex` 호출이 켜져 있을 때)만 PR 댓글을 읽고, Claude는 그 PR을 구독한 세션이 살아 있을 때만 댓글을 받음. 급한 건 사용자에게도 한 줄 알림.
