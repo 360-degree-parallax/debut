@@ -202,3 +202,5 @@
 .t4-rec h3 { margin: 0 0 2px; font-size: 0.9rem; }
 .t4-rec p, .t4-prev { margin: 2px 0; }
 .t4-prev b { margin-right: 6px; }
+/* 장면 밖(첫 결과 기록 · 밤 요약)에서도 「변화 n개 더」는 누르는 칸 44px */
+.ch-more summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
