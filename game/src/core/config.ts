@@ -20,6 +20,7 @@ export interface Rules {
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
   guardCrackBands: { mid: number; high: number };
+  soulmate: { combiMin: number; mutualDays: number; windowDays: number };
   loyalBands: number[];
   stageWidth: number;
   tags: {
@@ -213,6 +214,7 @@ export const RULES: Rules = {
   decay: v(r.relations.decay),
   hiLo: v(r.relations.hiLo),
   guardCrackBands: v(r.relations.guardCrackBands),
+  soulmate: v(r.relations.soulmate),
   loyalBands: v(r.relations.loyalBands),
   stageWidth: v(r.relations.stageWidth),
   tags: v(r.relations.tags),

@@ -38,7 +38,7 @@ describe('한줄평 87개', () => {
     }
   });
 
-  it('모든 셀에 도달하고, 기억이 없으면 기본형(fallback)', () => {
+  it('판정 요건을 갖추면 모든 셀에 도달하고, 기억이 없으면 기본형(fallback)', () => {
     const st = newTestGame();
     const seen = new Set<string>();
     const mgrVals: [number, number, number][] = [];
@@ -50,6 +50,12 @@ describe('한줄평 87개', () => {
       const p = pickOneLiner(st, { target: 'manager', member: ids[0] }, R, false)!;
       seen.add(`manager|${p.cell}`);
       expect(ONELINERS.find((l) => l.id === p.id)!.memory_any).toEqual([]);
+    }
+    st.day = R.soulmate.mutualDays;
+    for (let day = 0; day < R.soulmate.mutualDays; day++) {
+      const eventId = `pair-help-${day}`;
+      addMemory(st, eventId, day, { owner: ids[0], targets: [ids[1]], targetType: 'pair', tag: '상호_도움', importance: 1 });
+      addMemory(st, eventId, day, { owner: ids[1], targets: [ids[0]], targetType: 'pair', tag: '상호_도움', importance: 1 });
     }
     for (const cb of [80, 20]) for (const bt of [80, 20]) for (const cr of [10, 50, 90]) {
       const rel = st.rel.pairs[pairKey(ids[0], ids[1])]!;

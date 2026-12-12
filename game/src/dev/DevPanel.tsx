@@ -130,7 +130,7 @@ export function DevPanel(p: {
         <thead><tr><th>쌍</th><th>{AXIS_LABEL.combi}·{AXIS_LABEL.battle}·{AXIS_LABEL.crack}</th><th>유형</th></tr></thead>
         <tbody>
           {Object.entries(s.rel.pairs).map(([k, r]) => (
-            <tr key={k}><td>{name(r.a)} · {name(r.b)}</td><td>{f1(r.combi)} · {f1(r.battle)} · {f1(r.crack)}</td><td>{pairType(r)} / 크랙 {band3(r.crack, R.guardCrackBands)}</td></tr>
+            <tr key={k}><td>{name(r.a)} · {name(r.b)}</td><td>{f1(r.combi)} · {f1(r.battle)} · {f1(r.crack)}</td><td>{pairType(r, s, R)} / 크랙 {band3(r.crack, R.guardCrackBands)}</td></tr>
           ))}
         </tbody>
       </table>

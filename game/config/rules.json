@@ -36,6 +36,11 @@
       "status": "가안",
       "source": "con-05-relations-bands.md — 최초 50 이상 높음, 이후 55 이상 높음 · 45 미만 낮음"
     },
+    "soulmate": {
+      "value": { "combiMin": 65, "mutualDays": 3, "windowDays": 30 },
+      "status": "가안",
+      "source": "소울메이트 희소화 사용자 요청. 최근 상호 도움·갈등 해소 이력과 높은 호흡이 함께 필요"
+    },
     "guardCrackBands": {
       "value": {
         "mid": 30,
