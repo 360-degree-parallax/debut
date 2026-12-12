@@ -37,3 +37,5 @@
 @media (max-width: 480px) {
   .slots:has(.roster-slot-members) { grid-template-columns: minmax(0, 1fr); }
 }
+/* 공통 얼굴(MemberFace · Face)이 roster-profile portrait 그림을 쓸 때 */
+.dotface.portrait { image-rendering: pixelated; object-fit: cover; object-position: 50% 20%; }
