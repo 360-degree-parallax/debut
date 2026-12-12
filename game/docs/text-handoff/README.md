@@ -52,3 +52,9 @@ cd game && npm install && npm run check   # 글 전체 검사 tests/text-sweep.t
 
 ## 5. 구조 요청 (Codex → Claude)
 - (비어 있음)
+
+## 6. 판정 선택지 답장 (2026-12-12, Codex 검수 반영)
+- 판정이 있는 사건 선택지(`check`)는 성공 · 실패가 같은 `reply`를 씁니다. 답장은 결과를 단정하지 않고 지금 본 것 · 멤버 입장 · 의도로 씁니다.
+- 반영함: `night_practice.coach` · `compare_post.talk` · `group_silence.dm` (Codex 제안 그대로).
+- 다시 봐 주세요(결과를 단정함): `stage_mishap.fix` 「덕분에 무사히 끝났어요」 · `late_night.call` 「목소리 들으니까 좀 낫네요」. 나머지 판정 답장 17개도 같은 기준으로 훑어 주세요.
+- 결과별 답장이 꼭 필요하면 구조 요청(5절)으로 보내 주세요. 일반일 · 활동기 처리 길을 같이 고쳐야 합니다.
