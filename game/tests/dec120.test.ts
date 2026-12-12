@@ -40,12 +40,12 @@ const night = (st: GameState) => { familiarNight(st, R); st.day += 1; };
 
 describe('④ 익숙함', () => {
   it('값은 규칙 표에 있다(가안 · 출처 DEC-120)', () => {
-    expect(RR.familiarity.mults).toEqual([1, 0.8, 0.6, 0.4]);
+    expect(RR.familiarity.mults).toEqual([1, 0.9, 0.8, 0.65]); // DEC-126: [1,0.8,0.6,0.4] → 반복 함정 완화
     const raw = (R as unknown as { raising: unknown }).raising;
     expect(raw).toBeTruthy();
   });
 
-  it('같은 업무를 이어서 하면 성장 배율이 1 · 0.8 · 0.6 · 0.4로 줄고 바닥에서 멈춤', () => {
+  it('같은 업무를 이어서 하면 성장 배율이 1 · 0.9 · 0.8 · 0.65로 줄고(DEC-126) 바닥에서 멈춤', () => {
     const st = fresh();
     const seen: number[] = [];
     for (let i = 0; i < 6; i++) {
@@ -55,7 +55,7 @@ describe('④ 익숙함', () => {
     }
     expect(seen.length).toBeGreaterThanOrEqual(3);
     seen.slice(0, 4).forEach((r, i) => expect(r).toBeCloseTo(RR.familiarity.mults[i]!, 6));
-    expect(familiarity(st, A, 'train_solo', R, 'vocal')).toEqual({ level: 3, mult: 0.4 });
+    expect(familiarity(st, A, 'train_solo', R, 'vocal')).toEqual({ level: 3, mult: 0.65 });
   });
 
   it('멤버마다 · 키우는 축마다 따로 셈(보컬 → 댄스는 다른 연습)', () => {
@@ -92,7 +92,7 @@ describe('④ 익숙함', () => {
     for (const id of ids) expect(familiarity(st, id, 'field_shoot', R).level).toBe(1);
     doTask(st, 'train_solo', 'vocal', [A]);
     doTask(st, 'train_solo', 'vocal', [A]);
-    expect(taskFamiliarity(st, 'train_solo', [A, B], R, 'vocal')).toEqual({ level: 2, mult: 0.6 });
+    expect(taskFamiliarity(st, 'train_solo', [A, B], R, 'vocal')).toEqual({ level: 2, mult: 0.8 });
     expect(taskFamiliarity(st, 'train_solo', [B], R, 'vocal')).toEqual({ level: 0, mult: 1 });
   });
 
@@ -113,12 +113,12 @@ describe('④ 익숙함', () => {
     const st = fresh();
     doTask(st, 'train_solo', 'vocal', [A]);
     const p = previewTask(st, { task: 'train_solo', approach: 'vocal', members: [A] }, R)!;
-    expect(p.familiar).toEqual({ level: 1, mult: 0.8 });
+    expect(p.familiar).toEqual({ level: 1, mult: 0.9 });
     expect(Object.keys(p).every((k) => (PREVIEW_FIELDS as string[]).includes(k))).toBe(true);
     expect(previewTask(st, { task: 'care_talk', approach: 'listen', members: [A] }, R)!.familiar).toBeNull();
     expect(previewTask(st, { task: 'train_drill', approach: 'order', members: ids.slice(0, 4) }, R)?.familiar ?? null).toBeNull();
     const g = previewGrowth(st, { task: 'train_solo', approach: 'vocal', members: [A] }, R);
-    expect(g).toEqual([{ member: A, skill: 'vocal', level: 1, mult: 0.8 }]);
+    expect(g).toEqual([{ member: A, skill: 'vocal', level: 1, mult: 0.9 }]);
     expect(previewGrowth(st, { task: 'rest_dorm', approach: 'dorm', members: [] }, R)).toEqual([]);
     expect(previewGrowth(st, { task: 'practice_group', approach: 'routine', members: [] }, R)).toEqual([]);
   });

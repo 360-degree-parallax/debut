@@ -165,7 +165,7 @@
       "default": { "fixed": "shelf" },
       "options": [
         { "id": "hand", "label": "직접 전해 준다", "effects": { "m.mental": 6, "m.motivation": 5, "m.chemi": 1 }, "reply": "이걸 다 저한테요? 다 읽을게요" },
-        { "id": "video", "label": "답장 영상을 찍자고 한다", "effects": { "m.mental": 3, "m.motivation": 3, "m.grow@comm": 0.8, "group.fandom": 1, "m.stamina": -3, "me.energy": -3 }, "reply": "떨리는데… 해 볼게요" },
+        { "id": "video", "label": "답장 영상을 찍자고 한다", "effects": { "m.mental": 3, "m.motivation": 3, "m.grow@comm": 0.8, "group.fandom": 1, "group.opinion": 0.5, "m.stamina": -3, "me.energy": -3 }, "reply": "떨리는데… 해 볼게요" },
         { "id": "shelf", "label": "나중에 한꺼번에 준다", "effects": { "m.mental": 1 }, "reply": null }
       ]
     },
@@ -192,8 +192,8 @@
       ]
     },
     {
-      "id": "opinion_drop", "press": "past", "side": "기사", "channel": "news", "title": "기사 알림 · 모니터링 급증", "blocking": true, "deadline": 120, "cooldown": 7,
-      "t": { "hard": 40, "soft": 15, "p": 0.012 },
+      "id": "opinion_drop", "press": "past", "side": "기사", "channel": "news", "title": "기사 알림 · 모니터링 급증", "blocking": true, "deadline": 120, "cooldown": 14,
+      "t": { "hard": 40, "soft": 15, "p": 0.006 },
       "text": "기사 알림: 「{그룹}, 연습생 시절 태도 논란… 커뮤니티 글 확산」 · 모니터링: 부정 반응 급증",
       "default": { "fixed": "wait" },
       "options": [
@@ -219,9 +219,9 @@
       "text": "모니터링: {이름:의} 연습 영상 한 컷이 커뮤니티에서 돌고 있다. 「얘 누구야」 댓글이 붙는다.",
       "default": { "fixed": "skip" },
       "options": [
-        { "id": "share", "label": "단톡에 공유한다", "effects": { "all.motivation": 3, "m.mental": 3, "m.motivation": 2 }, "reply": "헐 이거 저예요?" },
+        { "id": "share", "label": "단톡에 공유한다", "effects": { "all.motivation": 3, "m.mental": 3, "m.motivation": 2, "group.opinion": 0.5 }, "reply": "헐 이거 저예요?" },
         { "id": "praise", "label": "본인에게만 칭찬한다", "effects": { "m.motivation": 6, "m.mental": 4, "m.chemi": 1.5, "mem:공로_인정:1": 1 }, "reply": "진짜요? 기분 좋다" },
-        { "id": "use", "label": "다음 콘텐츠에 살린다", "need": { "plan": 1 }, "effects": { "group.popularity": 1.5, "group.fandom": 0.5, "m.grow@stage": 0.5, "m.motivation": 3, "me.energy": -4 }, "reply": null },
+        { "id": "use", "label": "다음 콘텐츠에 살린다", "need": { "plan": 1 }, "effects": { "group.popularity": 1.5, "group.fandom": 0.5, "group.opinion": 1.5, "m.grow@stage": 0.5, "m.motivation": 3, "me.energy": -4 }, "reply": null },
         { "id": "skip", "label": "그냥 넘긴다", "effects": {}, "reply": null }
       ]
     },

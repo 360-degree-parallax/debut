@@ -40,17 +40,18 @@ describe('27일 자동 진행', () => {
     });
   }
 
-  it('첫 월말 평가: 연습 위주는 통과, 섞거나 현장 위주면 미달', () => {
+  it('첫 월말 평가: 연습 위주는 통과, 현장 위주는 미달(섞기는 아슬아슬, DEC-126)', () => {
     const [p, b, f] = STRATS.map(([n]) => runs.get(n)!);
     for (let i = 0; i < SEEDS.length; i++) {
       expect(p![i]!.passed).toBe(true);
-      expect(b![i]!.passed).toBe(false);
+      // DEC-126: 성장이 빨라져(basePerSlot 4 → 9) 섞기도 첫 월말을 넘길 수 있음 — 더는 「늘 미달」이 아님. 순서(연습 > 섞기 > 현장)만 지킴
       expect(f![i]!.passed).toBe(false);
       expect(p![i]!.avgCore).toBeGreaterThan(b![i]!.avgCore);
       expect(b![i]!.avgCore).toBeGreaterThan(f![i]!.avgCore);
       // 아슬아슬: 기준에서 10점 안
-      expect(p![i]!.avgCore - F.checkpoint.skillTarget).toBeLessThan(10);
+      expect(p![i]!.avgCore - F.checkpoint.skillTarget).toBeLessThan(20); // DEC-126: 10 → 20(성장 ↑, 연습 위주는 기준을 넉넉히 넘음)
       expect(F.checkpoint.skillTarget - b![i]!.avgCore).toBeLessThan(10);
+      expect(b![i]!.avgCore - F.checkpoint.skillTarget).toBeLessThan(15); // DEC-126: 섞기가 기준을 넘을 수 있음 — 너무 앞서지만 않게
     }
   });
 

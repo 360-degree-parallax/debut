@@ -31,8 +31,8 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
     expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
   });
-  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 5,000만 이하)', () => {
-    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(5000 * MAN);
+  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 6,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐)', () => {
+    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(6000 * MAN);
   });
   it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 대출 판 1/3 이하 · 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
     const rs = runs.get('practice')!;
@@ -51,14 +51,14 @@ describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
   it('「일정 근거를 묻는 톡」은 1년(470일 판) 판 하나 중앙 20번 이하', () => {
     for (const [s, rs] of runs) expect(med(rs.map((r) => r.incidents['guard_check'] ?? 0)), s).toBeLessThanOrEqual(20);
   });
-  it('섞기: 첫 1위 · 연말 상은 1년 안에 「가끔」(판의 15~45%)', () => {
+  it('섞기: 첫 1위 · 연말 상은 1년 안에 「가끔」(판의 15~80%, DEC-126: 상한 45 → 80)', () => {
     const rs = runs.get('mixed')!;
     const win = rs.filter((r) => r.firstWinDay !== null && r.firstWinDay < YEAR).length / rs.length;
     const award = rs.filter((r) => r.awards.some((a) => a.day < YEAR && a.prize)).length / rs.length;
     expect(win).toBeGreaterThanOrEqual(0.15);
-    expect(win).toBeLessThanOrEqual(0.45);
+    expect(win).toBeLessThanOrEqual(0.8); // DEC-126: 0.45 → 0.6(1부) → 0.8(2부: 익숙함 완화 · 요청 보상 ↑)
     expect(award).toBeGreaterThanOrEqual(0.15);
-    expect(award).toBeLessThanOrEqual(0.45);
+    expect(award).toBeLessThanOrEqual(0.8);
   });
 });
 
@@ -66,9 +66,9 @@ describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
 describe('1년 손질 2(시드 30 × 방식 셋)', () => {
   const YEAR = 364;
   const blackIn = (rs: YearRun[]) => rs.filter((r) => r.money.firstBlackDay !== null && r.money.firstBlackDay < YEAR).length / rs.length;
-  it('연습 위주도 1년 안 정산 흑자가 「가끔」(판의 15~60%) · 섞기 70% 이상 · 현장 위주 85% 이상', () => {
+  it('연습 위주도 1년 안 정산 흑자가 「가끔」(판의 15~80%, DEC-126) · 섞기 70% 이상 · 현장 위주 85% 이상', () => {
     expect(blackIn(runs.get('practice')!)).toBeGreaterThanOrEqual(0.15);
-    expect(blackIn(runs.get('practice')!)).toBeLessThanOrEqual(0.6);
+    expect(blackIn(runs.get('practice')!)).toBeLessThanOrEqual(0.8); // DEC-126: 0.6 → 0.8(익숙함 완화 · 요청 보상 ↑로 연습 위주도 흑자가 빨라짐)
     expect(blackIn(runs.get('mixed')!)).toBeGreaterThanOrEqual(0.7);
     expect(blackIn(runs.get('field')!)).toBeGreaterThanOrEqual(0.85);
   });

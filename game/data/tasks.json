@@ -9,7 +9,7 @@
       "text": { "success": "{이름:의} 겹친 일정을 다시 맞췄다. 이젠 어디로 가야 할지 분명하다.", "fail": "{이름:의} 일정이 빠진 채 전달됐다. 확인부터 다시 해야겠다.", "great": "{이름:의} 일정을 빈틈없이 정리했다. 개인 연습 시간까지 확보했다.", "botch": "{이름:이/가} 동시에 다른 곳으로 배정됐다. 급히 사과 전화를 돌렸다." },
       "approaches": [
         { "id": "notify", "label": "정해서 통보만", "mod": 10, "always": { "m.guard": 1 } },
-        { "id": "consult", "label": "본인과 상의해서", "mod": 0, "minutes": 30, "always": { "m.rapport": 0.5, "m.chemi": 0.5 } },
+        { "id": "consult", "label": "본인과 상의해서", "mod": 0, "minutes": 30, "always": { "m.rapport": 0.5, "m.chemi": 0.5, "m.guard": -2 } },
         { "id": "backup", "label": "대체 일정까지 미리 잡기", "mod": 15, "need": { "coord": 2 }, "always": { "m.motivation": 3 } }
       ]
     },
@@ -48,8 +48,8 @@
     },
     {
       "id": "train_solo", "area": "실력", "name": "개인 연습 배분", "arity": 1, "minutes": 120, "skill": "coach", "apt": "head", "energy": 2,
-      "success": { "m.grow": 1.2, "m.stamina": -10, "m.motivation": -1.5 },
-      "fail": { "m.grow": 0.5, "m.stamina": -12, "m.motivation": -3 },
+      "success": { "m.grow": 1.2, "m.stamina": -16, "m.motivation": -1 },
+      "fail": { "m.grow": 0.5, "m.stamina": -18, "m.motivation": -2 },
       "text": { "success": "{이름:은/는} 정해 둔 연습을 마쳤다. 아까 막혔던 부분이 조금 나아졌다.", "fail": "{이름:은/는} 중간부터 다시 해봤다. 이번에도 같은 데서 멈췄다.", "great": "{이름:은/는} 막히던 구간을 넘었다. 다시 해 봐도 흐름이 끊기지 않았다.", "botch": "{이름:은/는} 구간을 나눠 다시 해 봤다. 마지막 시도에서도 끝까지 이어가지 못했다." },
       "approaches": [
         { "id": "vocal", "label": "보컬 위주", "mod": 0, "grow": "vocal" },
@@ -60,8 +60,8 @@
     },
     {
       "id": "train_joint", "area": "실력", "name": "합동 연습", "arity": 2, "minutes": 180, "skill": "coach", "apt": "feel", "energy": 4,
-      "success": { "m.grow": 1, "pair.combi": 2, "pair.battle": 1, "m.stamina": -12, "pmem:합동_성공:2": 1, "rival": 2 },
-      "fail": { "m.grow": 0.5, "pair.combi": -1.5, "pair.crack": 2, "m.stamina": -12, "pmem:숙소_마찰:1:u": 1, "rival": 1 },
+      "success": { "m.grow": 1, "pair.combi": 2, "pair.battle": 1, "m.stamina": -18, "pmem:합동_성공:2": 1, "rival": 2 },
+      "fail": { "m.grow": 0.5, "pair.combi": -1.5, "pair.crack": 2, "m.stamina": -18, "pmem:숙소_마찰:1:u": 1, "rival": 1 },
       "text": { "success": "{이름A:과/와} {이름B}의 동선이 맞아 들어갔다. 호흡이 한결 편해졌다.", "fail": "{이름A:과/와} {이름B}는 파트 순서에서 자꾸 막혔다. 연습보다 조율에 시간이 갔다.", "great": "{이름A:과/와} {이름B}의 타이밍이 정확히 맞았다. 서로를 확인할 필요도 없었다.", "botch": "{이름A:과/와} {이름B}의 목소리가 높아졌다. 연습 흐름이 끊기고 말만 남았다." },
       "approaches": [
         { "id": "order", "label": "파트 순서를 정해 준다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
@@ -72,8 +72,8 @@
     {
       "id": "train_team4", "area": "실력", "name": "합동 연습(네 명)", "arity": 4, "minutes": 180, "skill": "coach", "apt": "feel", "energy": 5, "tutorial": true,
       "_note": "첫 이틀 튜토리얼 전용(fixed4, DEC-117 · 07-ideation/first-two-days-tutorial-flow.md 화면 3~6): 담당 네 명이 함께 하는 합동 연습. train_joint(2명)의 숫자를 4명용으로 옮김 — 쌍마다 효과는 team.*(대상끼리 모든 쌍, 6쌍이라 train_joint의 pair 값의 절반 가안), 성장 · 체력은 4명 각자. 기억 태그 · 라이벌 효과는 둘 사이 기능이라 뺌. 방식 id order · free는 train_joint와 같음(기록 줄 jointLine이 id로 고름). 판정 글은 tutorial.json 기록 줄(원고 그대로) · 옛 저장의 손패는 이 업무를 만들지 않음.",
-      "success": { "m.grow": 1, "team.combi": 1, "team.battle": 0.5, "m.stamina": -12 },
-      "fail": { "m.grow": 0.5, "team.combi": -0.75, "team.crack": 1, "m.stamina": -12 },
+      "success": { "m.grow": 1, "team.combi": 1, "team.battle": 0.5, "m.stamina": -16 },
+      "fail": { "m.grow": 0.5, "team.combi": -0.75, "team.crack": 1, "m.stamina": -16 },
       "text": { "success": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "fail": "후렴 첫 동작에서 둘이 먼저 들어갔다.", "great": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "botch": "후렴 첫 동작에서 둘이 먼저 들어갔다." },
       "approaches": [
         { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
@@ -83,8 +83,8 @@
     {
       "id": "train_drill", "area": "실력", "name": "보충 연습", "arity": 4, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3, "tutorial": true, "_todo": "codex",
       "_note": "특별 훈련 주간 전용(DEC-119, 새 저장만, 사용자 2026-12-12 「가벼운 보충 연습 새로」): 월말 평가 미달 뒤 7일 오전에 잠기는 가벼운 보충 연습. train_team4보다 체력 부담 절반 · 성장 조금 · 쌍 효과 작게. 팀 반응 글(feed team)은 train_team4만이라 안 올라감. 손패에 안 나옴(tutorial). 판정 글은 (자리글) — Codex. 값은 가안.",
-      "success": { "m.grow": 0.75, "team.combi": 0.25, "m.stamina": -6 },
-      "fail": { "m.grow": 0.5, "m.stamina": -6 },
+      "success": { "m.grow": 0.75, "team.combi": 0.25, "m.stamina": -8 },
+      "fail": { "m.grow": 0.5, "m.stamina": -8 },
       "text": { "success": "(자리글) 보충 연습 성공 한 줄", "fail": "(자리글) 보충 연습 실패 한 줄", "great": "(자리글) 보충 연습 대성공 한 줄", "botch": "(자리글) 보충 연습 크게 실패 한 줄" },
       "approaches": [
         { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
@@ -104,8 +104,8 @@
     },
     {
       "id": "train_variety", "area": "실력", "name": "예능 · 무대 연습", "arity": 1, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3,
-      "success": { "m.grow": 1, "m.stamina": -7, "m.motivation": 2 },
-      "fail": { "m.grow": 0.4, "m.stamina": -7, "m.mental": -3 },
+      "success": { "m.grow": 1, "m.stamina": -10, "m.motivation": 2 },
+      "fail": { "m.grow": 0.4, "m.stamina": -10, "m.mental": -3 },
       "text": { "success": "{이름:은/는} 카메라 앞에서 한결 덜 굳었다. 연습한 반응이 자연스러워졌다.", "fail": "{이름:은/는} 긴장한 듯 웃음을 터뜨렸다. 같은 장면을 다시 맞춰야 했다.", "great": "{이름:이/가} 즉석에서 받아친 말에 트레이너까지 웃었다. 흐름을 살렸다.", "botch": "{이름:은/는} 카메라 앞에서 한참 말을 잇지 못했다. 표정까지 굳어 버렸다." },
       "approaches": [
         { "id": "drill", "label": "예능 순발력", "mod": 0, "grow": "variety" },
