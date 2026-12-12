@@ -28,9 +28,9 @@ describe('일러스트 표정 이름표', () => {
   });
   it('파일이 목록에 없으면 null, 표정 파일만 없으면 neutral로', () => {
     expect(illustFor('T01', 'smile', () => false)).toBeNull();
-    const only = new Set([`${P}T01/idle-web/neutral.webp`]);
-    expect(illustFor('T01', 'down', (p) => only.has(p))).toBe(`${P}T01/idle-web/neutral.webp`);
-    const both = new Set([`${P}T01/idle-web/neutral.webp`, `${P}T01/idle-web/annoyed.webp`]);
-    expect(illustFor('T01', 'down', (p) => both.has(p))).toBe(`${P}T01/idle-web/annoyed.webp`);
+    const only = new Set([`${P}T01/cutout-web/neutral.webp`]);
+    expect(illustFor('T01', 'down', (p) => only.has(p))).toBe(`${P}T01/cutout-web/neutral.webp`);
+    const both = new Set([`${P}T01/cutout-web/neutral.webp`, `${P}T01/cutout-web/annoyed.webp`]);
+    expect(illustFor('T01', 'down', (p) => both.has(p))).toBe(`${P}T01/cutout-web/annoyed.webp`);
   });
 });

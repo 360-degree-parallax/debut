@@ -8,6 +8,7 @@ type Has = (p: string) => boolean;
 /** 정지 그림 경로: ① 움직이는 폴더(motion)를 정지 폴더(still)로 바꾼 같은 이름(`.../idle-web/a.webp` → `.../cutout-web/a.webp`) ② 정지 사본(`x.webp` → `x.still.webp`). 목록에 없으면 null. */
 export function stillSibling(path: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG): string | null {
   if (!/\.webp$/i.test(path) || /\.still\.webp$/i.test(path)) return null;
+  if (cfg.still && cfg.motion === cfg.still && path.includes(`/${cfg.still}/`) && has(path)) return path; // 움직이는 폴더 없이 정지 그림만 쓸 때(2026-12-12): 그 그림이 곧 정지 그림
   if (cfg.still && cfg.motion !== cfg.still) {
     const seg = `/${cfg.motion}/`;
     const i = path.lastIndexOf(seg);

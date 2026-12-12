@@ -32,7 +32,7 @@ describe('표정 이름표 → 실제 파일', () => {
 });
 
 describe('정지 그림 찾기(cutout-web)', () => {
-  const m = 'roster/illustration/standing/T01/idle-web/smile.webp';
+  const m = 'roster/illustration/standing/T01/cutout-web/smile.webp';
   it('움직이는 폴더 → 정지 폴더 같은 이름이 먼저', () => {
     expect(stillSibling(m, has, ALIAS_CFG)).toBe('roster/illustration/standing/T01/cutout-web/smile.webp');
   });
@@ -53,10 +53,10 @@ describe('정지 그림 찾기(cutout-web)', () => {
 
 describe('대화 상반신은 큰 일러스트를 먼저', () => {
   it('일러스트가 있는 사람 · 기분 → pixel:false + 별칭 거침', () => {
-    expect(vnBust('T01', 'down', has)).toEqual({ src: 'roster/illustration/standing/T01/idle-web/annoyed.webp', pixel: false });
-    expect(vnBust('ceo', 'ok', has)?.src).toBe('roster/illustration/standing/ceo/idle-web/permission.webp');
-    expect(vnBust('T20', 'grin', has)?.src).toBe('roster/illustration/standing/T20/idle-web/confident.webp'); // 도트 표정 이름 → smile
-    expect(vnBust('T01', undefined, has)?.src).toMatch(/idle-web\/neutral\.webp$/);
+    expect(vnBust('T01', 'down', has)).toEqual({ src: 'roster/illustration/standing/T01/cutout-web/annoyed.webp', pixel: false });
+    expect(vnBust('ceo', 'ok', has)?.src).toBe('roster/illustration/standing/ceo/cutout-web/permission.webp');
+    expect(vnBust('T20', 'grin', has)?.src).toBe('roster/illustration/standing/T20/cutout-web/confident.webp'); // 도트 표정 이름 → smile
+    expect(vnBust('T01', undefined, has)?.src).toMatch(/cutout-web\/neutral\.webp$/);
     expect(hasBust('T03', has)).toBe(true);
   });
   it('일러스트가 없으면 도트 상반신, 둘 다 없으면 null · 매니저 null', () => {

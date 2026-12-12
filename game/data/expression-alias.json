@@ -1,9 +1,9 @@
 {
   "status": "가안",
   "source": "07-ideation/illustration-placement-2026-12-12.md (DEC-123 표정 고르기 규칙). 파일 이름이 사람마다 달라 공통 표정 이름표로 맞춤. 일러스트가 있는 사람 = 대표 · T01 · T02 · T03 · T20(Codex standing 브랜치). 사용자 확정 전.",
-  "_about": "folder = public 기준 일러스트 폴더 · file = 확장자(webp). common = 공통 이름표 → 사람별 파일 이름(이름표에 없는 사람 · 표정은 neutral). moodMap = 게임의 얼굴 기분(core/face.ts FaceMood · 대화 별칭)을 공통 이름표로. 표정은 장면 · 통화의 기분에서만 고름(숨김 값으로 안 고름). 이름표 밖 값은 neutral. motion = 움직이는 WebP 폴더(idle-web, 768×960 · 20칸) · still = 같은 구도 정지 그림 폴더(cutout-web, 움직임 줄이기 · 그림 움직임 끄기에 씀). 대화 줄 mood에는 공통 이름표 · moodMap 키를 씀(moodMap의 grin · surprised 등은 대화 도트 상반신 표정 이름).",
+  "_about": "folder = public 기준 일러스트 폴더 · file = 확장자(webp). common = 공통 이름표 → 사람별 파일 이름(이름표에 없는 사람 · 표정은 neutral). moodMap = 게임의 얼굴 기분(core/face.ts FaceMood · 대화 별칭)을 공통 이름표로. 표정은 장면 · 통화의 기분에서만 고름(숨김 값으로 안 고름). 이름표 밖 값은 neutral. motion · still = 정지 그림 폴더(cutout-web, 768×960). 2026-12-12 사용자: 움직이는 WebP(idle-web)는 티가 안 나 지우고 멈춘 그림만 씀(방식은 다시 정함). motion 칸은 나중에 움직이는 그림을 다시 쓸 때를 위해 남김. 대화 줄 mood에는 공통 이름표 · moodMap 키를 씀(moodMap의 grin · surprised 등은 대화 도트 상반신 표정 이름).",
   "folder": "roster/illustration/standing/",
-  "motion": "idle-web",
+  "motion": "cutout-web",
   "still": "cutout-web",
   "ext": "webp",
   "people": {
