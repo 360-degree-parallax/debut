@@ -1,14 +1,14 @@
 /* 데뷔 역할 회의 · 콘셉트 회의(DEC-095). 토큰만 씀(tokens.css). */
 .tm-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; color: var(--p-text); }
-.tm-card h2 { margin: 0; font-size: 16px; }
+.tm-card h2 { margin: 0; font-size: var(--fs-md); }
 .tm-card p { margin: 0; }
-.tm-hints { margin: 0; padding: 8px 12px; list-style: none; background: var(--p-surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; }
+.tm-hints { margin: 0; padding: 8px 12px; list-style: none; background: var(--p-surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); line-height: 1.5; }
 .tm-rows { display: flex; flex-direction: column; gap: 8px; }
 .tm-row { display: flex; flex-direction: column; gap: 4px; }
-.tm-label { font-size: 12px; color: var(--p-text-2); font-weight: 600; }
+.tm-label { font-size: var(--fs-xs); color: var(--p-text-2); font-weight: var(--fw-medium); }
 .tm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tm-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-btn); color: var(--p-text); font-size: 14px; }
-.tm-chip small { font-size: 11px; color: var(--p-muted); }
+.tm-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-btn); color: var(--p-text); font-size: var(--fs-sm); }
+.tm-chip small { font-size: var(--fs-2xs); color: var(--p-muted); }
 .tm-chip.on, .tm-chip.r-main { border-color: var(--p-accent); background: var(--p-accent-soft); }
 .tm-chip.r-lead { border-color: var(--p-line-strong); background: var(--p-surface-2); }
 .tm-chip.r-main small, .tm-chip.on small { color: var(--p-accent); }
@@ -20,7 +20,7 @@
 .tm-cards { display: flex; flex-direction: column; gap: 8px; }
 .tm-concept-card { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-surface); }
 .tm-concept-card.ceo { border-color: var(--p-line-strong); }
-.tm-concept-card b { font-size: 15px; }
+.tm-concept-card b { font-size: var(--fs-md); }
 .tm-risk { color: var(--p-warn); }
 .tm-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .tm-tag { font-style: normal; padding: 1px 6px; border-radius: 6px; background: var(--p-surface-2); color: var(--p-text-2); }
@@ -28,5 +28,5 @@
 .tm-push { align-self: flex-start; min-height: 40px; margin-top: 4px; }
 .tm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .tm-acts button { flex: 1 1 140px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.tm-acts small { font-size: 11px; color: var(--p-muted); }
-.tm-lines { margin: 0; padding: 8px 12px; list-style: none; background: var(--p-surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; }
+.tm-acts small { font-size: var(--fs-2xs); color: var(--p-muted); }
+.tm-lines { margin: 0; padding: 8px 12px; list-style: none; background: var(--p-surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); line-height: 1.5; }

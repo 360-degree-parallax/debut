@@ -24,7 +24,7 @@
   padding: 0;
   list-style: none;
 }
-.roster-slot-member { display: grid; justify-items: center; font-size: 0.8rem; }
+.roster-slot-member { display: grid; justify-items: center; font-size: var(--fs-xs); }
 @media (max-width: 360px) {
   .roster-pixel-body { --roster-pixel-size: 40px; }
 }

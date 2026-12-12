@@ -2,7 +2,7 @@
 .pane-today.is-scene { background: transparent; border: 0; padding: 0; color: var(--t-text); }
 .scene { padding: var(--sp-4) var(--sp-1) var(--sp-3); }
 .scene-text p { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.7; color: var(--t-text); }
-.scene-q { margin: var(--sp-4) 0 var(--sp-3); font-size: var(--fs-lg); font-weight: 700; color: var(--t-text); line-height: 1.6; }
+.scene-q { margin: var(--sp-4) 0 var(--sp-3); font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--t-text); line-height: 1.6; }
 .scene-hint { color: var(--t-muted); font-size: var(--fs-sm); }
 .scene .link, .pane-today.is-scene .link { background: none; border: 0; padding: 4px 0; min-height: 0; color: var(--t-accent); font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .scene-progress { height: 3px; background: var(--t-surface-3); margin: 0 0 var(--sp-3); }
@@ -20,21 +20,21 @@
 .choice:disabled { opacity: 1; color: var(--t-muted); cursor: default; }
 .c-no { flex: none; width: 22px; padding-top: 1px; font-family: var(--font-num); font-size: var(--fs-sm); color: var(--t-muted); }
 .c-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.c-label { font-weight: 700; }
+.c-label { font-weight: var(--fw-bold); }
 .c-sub { font-size: var(--fs-sm); color: var(--t-text-2); line-height: 1.5; }
 .c-meta { flex: none; padding-top: 2px; font-family: var(--font-num); font-size: var(--fs-sm); color: var(--t-accent); white-space: nowrap; }
 .choice:disabled .c-meta { color: var(--t-warn); font-family: var(--font-body); }
-.choice.k-back .c-label { font-weight: 500; color: var(--t-text-2); }
+.choice.k-back .c-label { font-weight: var(--fw-medium); color: var(--t-text-2); }
 .choice.k-go .c-label { color: var(--t-accent); font-size: var(--fs-lg); }
-.choice.k-program .c-label { font-weight: 600; }
+.choice.k-program .c-label { font-weight: var(--fw-medium); }
 .kind.k-program { color: var(--t-muted); }
 .kind.k-program i { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }  /* 네모 = 기본 프로그램 */
 .c-who { font-size: var(--fs-sm); color: var(--t-muted); }
 .c-who em { font-style: normal; font-size: var(--fs-xs); margin-right: 4px; }
-.choice.k-fixed .c-label::after { content: ' · 고정'; font-weight: 400; font-size: var(--fs-xs); color: var(--t-muted); }
+.choice.k-fixed .c-label::after { content: ' · 고정'; font-weight: var(--fw-regular); font-size: var(--fs-xs); color: var(--t-muted); }
 
 /* 카드 갈래: 글자 이름표 + 자체 도형(색만으로 구분하지 않음) */
-.kind { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; }
+.kind { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: var(--ls-label); }
 .kind i { display: inline-block; width: 9px; height: 9px; background: currentColor; }
 .kind.k-urgent { color: var(--t-urgent); }
 .kind.k-urgent i { clip-path: polygon(50% 0, 100% 100%, 0 100%); }      /* 세모 */
@@ -45,7 +45,7 @@
 .choice.k-urgent { box-shadow: inset 2px 0 0 var(--t-urgent); }
 
 /* 장면 안 결과 카드: 예전 카드를 어두운 글 톤으로 */
-.is-scene h2 { color: var(--t-muted); font-size: var(--fs-sm); font-weight: 600; margin: var(--sp-5) 0 var(--sp-2); }
+.is-scene h2 { color: var(--t-muted); font-size: var(--fs-sm); font-weight: var(--fw-medium); margin: var(--sp-5) 0 var(--sp-2); }
 .is-scene .muted { color: var(--t-muted); }
 .is-scene .rcard { border: 0; border-left: 2px solid var(--t-line-strong); border-radius: 0; padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; color: var(--t-text); background: transparent; }
 .is-scene .rcard.g-great, .is-scene .rcard.g-success { border-left-color: var(--t-good); }
@@ -84,7 +84,7 @@
 .choice { min-height: 44px; padding: var(--pad-c) var(--sp-1); font-size: clamp(14px, 1.2vh + 5px, 15px); }
 .c-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .c-label { overflow-wrap: anywhere; }
-@media (max-height: 760px) { .c-sub { -webkit-line-clamp: 1; } .kind { font-size: 11px; } }
+@media (max-height: 760px) { .c-sub { -webkit-line-clamp: 1; } .kind { font-size: var(--fs-2xs); } }
 .c-meta { white-space: normal; text-align: right; max-width: 40%; }
 /* 효과 한 줄(DEC-099): 낮은 화면에선 한 줄로 자름 */
 .c-body .fx { margin-top: 0; overflow-wrap: anywhere; }
@@ -104,7 +104,7 @@
 .face:hover { background: var(--t-surface); }
 .face.on { border-color: var(--t-accent); background: var(--t-accent-soft); }
 .face.low .face-name { color: var(--t-warn); }
-.face-name { font-size: 11px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.face-name { font-size: var(--fs-2xs); line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .face-bands { display: flex; gap: 2px; }
 .face-bands i { display: block; width: 10px; height: 4px; background: var(--t-surface-3); }
 .face-bands i.b-보통 { background: var(--t-text-2); }
@@ -128,7 +128,7 @@
 .slot.empty { border-style: dashed; color: var(--t-muted); background: transparent; }
 .slot.on { border-color: var(--t-accent); box-shadow: inset 0 0 0 1px var(--t-accent); }
 .slot.locked { cursor: default; }
-.slot-name { flex: none; font-weight: 700; color: var(--t-text-2); }
+.slot-name { flex: none; font-weight: var(--fw-bold); color: var(--t-text-2); }
 .slot-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .slot-what { overflow-wrap: anywhere; line-height: 1.35; }
 .slot-what em { font-style: normal; color: var(--t-muted); font-size: var(--fs-xs); }
@@ -139,14 +139,14 @@
 .c-prev i { font-style: normal; white-space: nowrap; }
 .c-prev i + i::before { content: '· '; color: var(--t-muted); }
 .c-note { font-size: var(--fs-xs); color: var(--t-grow); }
-.kind-tag { font-style: normal; font-weight: 400; color: var(--t-muted); }
+.kind-tag { font-style: normal; font-weight: var(--fw-regular); color: var(--t-muted); }
 @media (max-width: 359px) { .slots { grid-template-columns: 1fr; } }
 
 /* ── 진행 중 · 밤(DEC-100 P0-4) ── */
 .run { margin: var(--sp-2) 0; }
 .timeline { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 var(--sp-2); padding: 0; }
 .timeline li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 4px 8px; border-left: 2px solid var(--t-line); font-size: var(--fs-sm); color: var(--t-muted); }
-.timeline li b { color: var(--t-text-2); font-weight: 600; overflow-wrap: anywhere; }
+.timeline li b { color: var(--t-text-2); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
 .timeline li em { font-style: normal; font-size: var(--fs-xs); }
 .timeline li.tl-now { border-left-color: var(--t-accent); color: var(--t-accent); }
 .timeline li.tl-now b { color: var(--t-text); }
@@ -160,7 +160,7 @@
 .run-faces li svg { grid-row: span 2; }
 .run-faces small { font-size: var(--fs-xs); color: var(--t-text-2); }
 .run-line { margin: 0; font-size: var(--fs-sm); color: var(--t-text-2); line-height: 1.6; }
-.run.strong .run-what { font-size: var(--fs-lg); font-weight: 700; }
+.run.strong .run-what { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
 .run.strong .run-line { color: var(--t-text); }
 .night { margin: var(--sp-2) 0; }
 .night-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -178,7 +178,7 @@
 .nr-ch i.down { color: var(--t-bad); }
 .night-note { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--t-grow); }
 .night-goal { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); display: flex; gap: 8px; }
-.night-goal span { flex: none; font-weight: 700; color: var(--t-accent); }
+.night-goal span { flex: none; font-weight: var(--fw-bold); color: var(--t-accent); }
 .is-scene .ch-more { margin-top: 4px; font-size: var(--fs-sm); }
 .is-scene .ch-more summary { cursor: pointer; color: var(--t-accent); min-height: 24px; }
 .is-scene .rcard.strong { border-left-width: 4px; }

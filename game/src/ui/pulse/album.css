@@ -3,10 +3,8 @@
   --ink: #edf0f5;
   --mute: #a5afbd;
   color: var(--ink);
-  font:
-    15px/1.55 system-ui,
-    sans-serif;
-  letter-spacing: -0.025em;
+  font: var(--fs-md)/var(--lh) var(--font-body);
+  letter-spacing: var(--ls-body);
   word-break: keep-all;
   overflow: auto;
   min-height: 0;
@@ -34,7 +32,7 @@
   border-radius: 10px;
   padding: 8px 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 .pshelf article {
@@ -48,13 +46,13 @@
   background: #202836;
   color: #d1dfed;
   border-left: 3px solid #b1d2f1;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .pshelf small,
 .psheet p {
   display: block;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .pshelf .pcover {
   width: 100%;
@@ -98,7 +96,7 @@
 .pshelf button[aria-pressed='true'] {
   background: #e2ecfa;
   color: #131823;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 .psheet .paction {
   display: block;
@@ -107,7 +105,7 @@
 }
 .pulse .pulse-address {
   color: var(--p-accent);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   overflow-wrap: anywhere;
   text-align: left;
   width: 100%;
