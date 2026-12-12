@@ -15,7 +15,7 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 
 | 문서 | 영역 | 상태 |
 |---|---|---|
-| [dec-099-hints.md](dec-099-hints.md) | 선택지 아래 효과 한 줄(매니저의 짐작 말투) | **준비됨** — `data/hints.json` 조각 다시 쓰기 |
+| [dec-099-hints.md](dec-099-hints.md) | 선택지 아래 효과 한 줄(매니저의 짐작 말투) | **반영됨**(Codex 2026-12-12, 45쌍) |
 | [p0-1-selection.md](p0-1-selection.md) | 데뷔조 셀렉 · 팀 소개 카드 · 첫 상호작용 안내 · 첫 주 장면 줄 · 첫 주 보고 낱말 | 자리 있음(Codex 차례) |
 | [p0-2-4-today.md](p0-2-4-today.md) | 아침 목표 · 위험 줄 · 진행 중 관찰 줄 · 밤 요약 · 내일 목표 | 자리글 준비됨 · Codex 차례 |
 | [p0-3-followups.md](p0-3-followups.md) | 업무 결과 → 사내 보고 · 멤버 톡 · 다음 날 대응 카드 | 자리글 준비됨 · Codex 차례 |
@@ -28,9 +28,9 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 |---|---|
 | `data/chat.json` | LINK 톡 틀 · 사연 · 단톡 · 통화 · 먼저 보내기 답 |
 | `data/incidents.json` | 사건 제목 · 선택지 · 답 · 결과 줄 |
-| `data/oneliners.json` | 수첩 관계 한 줄 평 |
+| `data/oneliners.json` | 수첩 관계 한 줄 평 — **Codex 다듬음(2026-12-12, 87개)** |
 | `data/feed.json` | PULSE · BUZZ · 기사 |
-| `data/offseason.json` · `hand.json` · `tasks.json` | 공백기 카드 · 업무 카드 · 업무 결과 |
+| `data/offseason.json` · `hand.json` · `tasks.json` | 공백기 카드 · 업무 카드 · 업무 결과 — **tasks.json 결과 18종 Codex 다듬음(2026-12-12)** |
 | `data/opening.json` · `naming.json` · `bonds.json` | 프롤로그 · 이름 짓기 · 프로필 놀이 |
 | `data/activity.json` · `concepts.json` · `life.json` · `alumni.json` | 활동기 · 콘셉트 회의 · 탈퇴/기사/연례 · 떠난 멤버 근황 |
 | `data/notebook.json` · `idol-types.json` | 월말 노트북 · 아이돌 유형 |
