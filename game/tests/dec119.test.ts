@@ -41,7 +41,7 @@ const failMonth = (seed = 7): GameState => { const st = newSave(seed); rig(st, 5
 
 describe('1. 특별 훈련 주간', () => {
   it('값은 규칙 표에 있다(가안 · 출처 DEC-119)', () => {
-    expect(D).toMatchObject({ days: 7, slot: 'am', task: 'train_team4' });
+    expect(D).toMatchObject({ days: 7, slot: 'am', task: 'train_drill' });
     expect(D.closeMargin).toBe(2);
   });
 

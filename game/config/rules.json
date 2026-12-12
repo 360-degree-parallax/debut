@@ -599,13 +599,13 @@
       "value": {
         "days": 7,
         "slot": "am",
-        "task": "train_team4",
+        "task": "train_drill",
         "approach": "order",
         "time": "10:00",
         "closeMargin": 2
       },
       "status": "가안",
-      "source": "DEC-119 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. 첫째 · 둘째 달 월말 평가(데뷔 평가 아님)가 미달이면 평가 날부터 days일 동안 slot 칸이 보충 연습(task = 네 명 합동 연습, 대상 = 담당 네 명 · 기본 방식 approach)으로 잠겨 바뀌지 않음(오후는 그대로). 대표 신임은 안 바뀜 · 연장은 데뷔 평가만. time = 칸에 보이는 시각. closeMargin = 평가 대표 한마디 「아슬아슬」 폭(통과 · 미달 모두 기준과 평균 차이가 이 값 이하, 점)"
+      "source": "DEC-119 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. 첫째 · 둘째 달 월말 평가(데뷔 평가 아님)가 미달이면 평가 날부터 days일 동안 slot 칸이 보충 연습(task = 가벼운 보충 연습 train_drill — 사용자 2026-12-12 「가벼운 보충 연습 새로」, 체력 부담은 합동 연습의 절반, 대상 = 담당 네 명 · 기본 방식 approach)으로 잠겨 바뀌지 않음(오후는 그대로). 대표 신임은 안 바뀜 · 연장은 데뷔 평가만. time = 칸에 보이는 시각. closeMargin = 평가 대표 한마디 「아슬아슬」 폭(통과 · 미달 모두 기준과 평균 차이가 이 값 이하, 점)"
     },
     "routeShares": {
       "value": {

@@ -1,5 +1,5 @@
 {
-  "_about": "업무 19개(8영역, 실력은 합동 연습 네 명 튜토리얼 포함 5개 · 여론은 3개). 새 실력 축(DEC-074)은 현장 · 대외 · 여론 업무 성공과 예능 · 무대 연습에서 grow@축으로 자람(매혹은 타고남 쪽이라 적게, DEC-063). 개인 연습은 반복이라 의욕이 조금 깎임(manager-company §8-1). status 가안: 영역 · 예는 day-loop §1-4, 기술 · 자질은 manager-company §9-3 · §10(가안, M1 대기), 맞바꿈은 §10-3. 수치는 모두 가안. 효과 키는 src/core/effects.ts 설명 참고.",
+  "_about": "업무 20개(8영역, 실력은 합동 연습 네 명 튜토리얼 · 보충 연습 포함 6개 · 여론은 3개). 새 실력 축(DEC-074)은 현장 · 대외 · 여론 업무 성공과 예능 · 무대 연습에서 grow@축으로 자람(매혹은 타고남 쪽이라 적게, DEC-063). 개인 연습은 반복이라 의욕이 조금 깎임(manager-company §8-1). status 가안: 영역 · 예는 day-loop §1-4, 기술 · 자질은 manager-company §9-3 · §10(가안, M1 대기), 맞바꿈은 §10-3. 수치는 모두 가안. 효과 키는 src/core/effects.ts 설명 참고.",
   "status": "가안",
   "tasks": [
     {
@@ -75,6 +75,17 @@
       "success": { "m.grow": 1, "team.combi": 1, "team.battle": 0.5, "m.stamina": -12 },
       "fail": { "m.grow": 0.5, "team.combi": -0.75, "team.crack": 1, "m.stamina": -12 },
       "text": { "success": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "fail": "후렴 첫 동작에서 둘이 먼저 들어갔다.", "great": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "botch": "후렴 첫 동작에서 둘이 먼저 들어갔다." },
+      "approaches": [
+        { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
+        { "id": "free", "label": "멤버끼리 먼저 맞춘다", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
+      ]
+    },
+    {
+      "id": "train_drill", "area": "실력", "name": "보충 연습", "arity": 4, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3, "tutorial": true, "_todo": "codex",
+      "_note": "특별 훈련 주간 전용(DEC-119, 새 저장만, 사용자 2026-12-12 「가벼운 보충 연습 새로」): 월말 평가 미달 뒤 7일 오전에 잠기는 가벼운 보충 연습. train_team4보다 체력 부담 절반 · 성장 조금 · 쌍 효과 작게. 팀 반응 글(feed team)은 train_team4만이라 안 올라감. 손패에 안 나옴(tutorial). 판정 글은 (자리글) — Codex. 값은 가안.",
+      "success": { "m.grow": 0.75, "team.combi": 0.25, "m.stamina": -6 },
+      "fail": { "m.grow": 0.5, "m.stamina": -6 },
+      "text": { "success": "(자리글) 보충 연습 성공 한 줄", "fail": "(자리글) 보충 연습 실패 한 줄", "great": "(자리글) 보충 연습 대성공 한 줄", "botch": "(자리글) 보충 연습 크게 실패 한 줄" },
       "approaches": [
         { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
         { "id": "free", "label": "멤버끼리 먼저 맞춘다", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
