@@ -20,7 +20,7 @@ function Bar({ v, max = 100 }: { v: number; max?: number }) {
   return <span class={`bar ${p < 30 ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
 }
 
-export function MePane({ s, run, load, dev }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean }) {
+export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void }) {
   const [tab, setTab] = useState<MeTab>('home');
   return (
     <section class="mgr pane pane-me me nb">
@@ -37,9 +37,27 @@ export function MePane({ s, run, load, dev }: { s: GameState; run: Run; load: (g
             <ThemeSwitch />
             <SaveBox s={s} load={load} />
             <PlayLogBox s={s} dev={dev} />
+            <ResetBox reset={reset} />
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+/** 처음부터 다시: 두 번 눌러 확정(실수 방지). 지금 판 저장은 지워지니 먼저 내보내기를 권함. */
+function ResetBox({ reset }: { reset: () => void }) {
+  const [ask, setAsk] = useState(false);
+  return (
+    <section class="savebox resetbox">
+      <h2>처음부터 다시</h2>
+      <p class="small muted">지금 판을 지우고 첫날부터 새로 시작한다. 이어 하고 싶으면 위에서 저장을 먼저 내보낸다.</p>
+      {ask
+        ? <div class="row">
+            <button class="danger" onClick={() => { setAsk(false); reset(); }}>지우고 새로 시작</button>
+            <button class="ghost" onClick={() => setAsk(false)}>그만두기</button>
+          </div>
+        : <div class="row"><button class="ghost" onClick={() => setAsk(true)}>초기화</button></div>}
     </section>
   );
 }

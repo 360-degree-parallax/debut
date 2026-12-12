@@ -93,3 +93,6 @@
 .me-money b.neg, .mb-table .neg { color: var(--p-bad); }
 .me-more { min-height: 44px; width: 100%; margin-top: 4px; }
 .nb .goals li { min-height: 44px; }
+
+/* 나 › 설정 › 처음부터 다시(초기화): 확정 버튼만 경고색 */
+.resetbox button.danger { background: var(--p-bad-bg); color: var(--p-bad); border-color: var(--p-bad-line); font-weight: 700; }
