@@ -603,7 +603,10 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     const pass = avg >= def.target;
     cp.done = true;
     cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
-    if (isFixed4(st)) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+    if (isFixed4(st)) {
+      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+      if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
+    }
     else lines.push(`${cp.name}: ${cp.result}`);
     o.step++;
     const next = C.checkpoints[o.step];
@@ -635,6 +638,26 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   st.checkpoint = { day: st.day + C.extension.days, name: `${def.name}(연장 ${o.extensions})`, done: false, result: null };
   return lines;
 }
+
+/**
+ * 특별 훈련 주간 시작(DEC-119, 새 저장만 · 월말 미달만 — 데뷔 평가는 연장 규칙 그대로): 평가 날부터 rules opening.drill.days일.
+ * 같은 평가에 두 번 시작하지 않음(noteEval이 이미 있는 평가면 그 평가 기록 그대로). 대표 신임은 건드리지 않음.
+ */
+function startDrill(st: GameState, R: Rules): void {
+  const o = st.opening!;
+  const D = R.opening.drill;
+  const e = o.evals?.[o.evals.length - 1];
+  if (!e || e.day !== st.day || e.step !== o.step || e.drill) return;
+  const range = { from: st.day, to: st.day + D.days - 1 };
+  o.drill = { ...range, task: D.task };
+  e.drill = range;
+}
+
+/** 지금 날이 특별 훈련 주간인가(새 저장만). */
+export const drillOn = (st: GameState): boolean => {
+  const d = isFixed4(st) ? st.opening?.drill : undefined;
+  return !!d && st.day >= d.from && st.day <= d.to;
+};
 
 /** 평가 장면 기록(새 저장만, DEC-117). 같은 평가(step · 연장 차수 · 날)는 한 번만. 숫자는 공개 값(팀 본업 평균 · 기준). */
 function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>, seen = false): void {

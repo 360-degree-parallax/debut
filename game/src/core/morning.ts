@@ -3,6 +3,7 @@
 // 순수 함수 — 읽기만 하고 아무것도 쓰지 않는다. 글 = data/morning.json. 화면 = ui/App.tsx · ui/EvalScene.tsx.
 import morningJson from '../../data/morning.json';
 import { liveCall, ringing } from './chat';
+import { RULES } from './config';
 import { conceptMeetingOpen } from './concept';
 import type { EvalScene, GameState } from './model';
 import { groupVoteOpen } from './naming';
@@ -17,8 +18,11 @@ export const MORNING_ORDER: readonly MorningKind[] = ['incident', 'call', 'evalu
 export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'report', 'ledger', 'offer', 'meeting'];
 export const MORNING = morningJson as unknown as {
   rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>;
-  eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok', string>;
+  eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok' | 'drillHead' | 'drillDays', string> & { ceo: Record<CeoLineKind, string> };
+  drill: Record<'label' | 'lock', string>;
 };
+/** 평가 대표 한마디 종류(DEC-119): 통과 · 아슬아슬(통과든 미달이든 기준과 평균이 closeMargin 안) · 미달 */
+export type CeoLineKind = 'pass' | 'close' | 'fail';
 
 export interface MorningPick {
   /** 지금 창으로 띄울 것(없으면 null) */
@@ -62,6 +66,16 @@ export interface EvalView {
   rows: { label: string; value: string }[];
   /** 데뷔 평가 미달: 연장 장면(기존 글 opening.json lines.debutFail · debutShort + 연장 일수) */
   extension: { head: string; days: string; short: number } | null;
+  /** DEC-119: 평가 대표 한마디(고른 종류 + 글 key). 화면은 평가 장면이 그림 */
+  ceoLine: { kind: CeoLineKind; text: string };
+  /** DEC-119: 이 평가 미달로 특별 훈련 주간이 시작됐으면(새 저장 월말 미달만) 기간 · 글. 아니면 null */
+  drill: { from: number; to: number; days: number; head: string; text: string } | null;
+}
+
+/** 평가 대표 한마디 종류: |본업 평균 − 기준| ≤ closeMargin(rules opening.drill, 가안)이면 아슬아슬, 아니면 통과 · 미달. 평균은 소수 한 자리로 저장돼 있음. */
+export function ceoLineKind(e: Pick<EvalScene, 'pass' | 'avg' | 'target'>, margin = RULES.opening.drill.closeMargin): CeoLineKind {
+  const gap = Math.round(Math.abs(e.avg - e.target) * 10) / 10;
+  return gap <= margin ? 'close' : e.pass ? 'pass' : 'fail';
 }
 
 /** 평가 카드 내용(공개 값만: 팀 본업 평균 · 기준 · 통과 여부 · 연장 일수). 신임 변화량 · 숨김 값은 안 내보냄. */
@@ -71,5 +85,7 @@ export function evalView(e: EvalScene): EvalView {
     name: e.name, day: e.day, pass: e.pass, stamp: e.pass ? T.pass : T.fail,
     rows: [{ label: T.target, value: String(e.target) }, { label: T.avg, value: e.avg.toFixed(1) }],
     extension: e.extension ? { head: T.extendHead, days: T.extendDays.replace('{n}', String(e.extension.days)), short: e.extension.short } : null,
+    ceoLine: (() => { const kind = ceoLineKind(e); return { kind, text: T.ceo[kind] }; })(),
+    drill: e.drill ? { ...e.drill, days: e.drill.to - e.drill.from + 1, head: T.drillHead, text: T.drillDays.replace('{n}', String(e.drill.to - e.drill.from + 1)) } : null,
   };
 }

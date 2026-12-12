@@ -70,6 +70,8 @@ interface FeedData {
   trolls: { text: string; rumor: boolean }[];
   news: Record<string, string>;
   link: Record<string, string>;
+  /** DEC-119: 네 명 합동 연습 팀 반응 글(새 저장만) */
+  team: { photo: string; post: string; lines: string[] };
 }
 export const FEED_DATA = feedJson as unknown as FeedData;
 const D = FEED_DATA;
@@ -237,6 +239,7 @@ export function feedOnTask(st: GameState, R: Rules, r: TaskResult): void {
   const extra = { 업무: r.def.name };
   const src: FeedSrc = { kind: 'task', id: r.event.id, label: r.def.name }; // 실제 근원(후속 기록 sourceEventId와 같은 id)
   if (id === 'sched_rest' || id.startsWith('rest')) { addSignal(st, R, 'rest', [], null, extra, src); return; }
+  if (id === 'train_team4' && (g === 'great' || g === 'success')) { feedTeam(st, R, who, extra, src); return; } // 네 명 합동 연습 팀 반응(DEC-119)
   if ((id === 'rel_meal' || id === 'train_joint') && (g === 'great' || g === 'success') && who.length === 2) { addSignal(st, R, 'combi', who, null, extra, src); return; }
   if (id === 'rel_mediate' && (g === 'fail' || g === 'botch') && who.length === 2) { addSignal(st, R, 'crack', who, null, extra, src); return; }
   const pub = PUBLIC_AREAS.has(r.def.area) || VARIETY.has(id);
@@ -246,6 +249,23 @@ export function feedOnTask(st: GameState, R: Rules, r: TaskResult): void {
     if (VARIETY.has(id)) addSignal(st, R, 'variety', who, null, extra, src);
     else if (r.def.area === '현장') addSignal(st, R, 'stage', who, null, extra, src);
   } else if (g === 'botch' && r.def.area !== '대외') addSignal(st, R, 'botch', who, null, extra, src);
+}
+
+/**
+ * 네 명 합동 연습 성공(DEC-119, 새 저장 train_team4만): 신호 'team' + 팬 계정 PULSE 글 하나. 신호 id가 날짜별이라 하루 한 번만(두 번째부터 null → 글 없음).
+ * 글 · 댓글은 data/feed.json team(자리글). 숫자 · 숨김 값 없음.
+ */
+function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, string>, src: FeedSrc): void {
+  const sig = addSignal(st, R, 'team', who, null, extra, src);
+  if (!sig) return;
+  const fs = ensureFeed(st, R);
+  const a = fs.fans.find((x) => x.stage === 'core' || x.stage === 'steady') ?? fs.fans[0];
+  if (!a) return;
+  const v = vars(st, null, extra);
+  addPost(st, R, {
+    at: abs(st), kind: 'fan', author: a.id, photo: fill(D.team.photo, v), text: fill(D.team.post, v),
+    likes: likesFor(st, R, 'fan', 1.3), lines: D.team.lines.map((l) => fill(l, v)), signal: sig.id,
+  });
 }
 
 /** 사건 답 뒤(game.ts onIncident). */

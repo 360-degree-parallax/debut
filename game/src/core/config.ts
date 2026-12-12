@@ -182,6 +182,8 @@ export interface OpeningRules {
   fixed4: { cardDays: number[]; cardLifeDays: number; jointTeam: string[]; jointTask: string; linkFrom: string; fandomNameDay: number };
   /** DEC-117(새 저장만): 라이벌 NHF 선데뷔 날 · DAY 6 첫 섭외 제안 카드(날 · 업무 · 방식 · 시한 일수) */
   fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
+  /** DEC-119(새 저장만): 월말 평가 미달 특별 훈련 주간(일 수 · 잠기는 칸 · 업무 · 방식 · 표시 시각) + 평가 대표 한마디 아슬아슬 폭 */
+  drill: { days: number; slot: 'am' | 'pm'; task: string; approach: string; time: string; closeMargin: number };
   routeShares: Record<'street' | 'audition' | 'released', number>;
   /** 데뷔조 셀렉(DEC-081). */
   select: {

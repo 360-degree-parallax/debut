@@ -379,7 +379,7 @@ export type SlotPick =
   /** 직접 일정 잡기(DEC-101): 기본 프로그램 id(rules hand.programs) · 업무 · 방식 · 대상. 연습 · 쉬게 하기는 위의 두 모양으로 둠 */
   | { type: 'program'; id: string; task: string; approach: string | null; members: string[] }
   /** 활동기 고정 일정(activity.ts)이 잠근 칸. 방식(출퇴근길 · 대면/영상통화 등)만 바꿀 수 있음 */
-  | { type: 'fixed'; task: string; approach: string; members: string[]; time: string; label: string };
+  | { type: 'fixed'; task: string; approach: string; members: string[]; time: string; label: string; /** DEC-119: 특별 훈련 주간이 잠근 칸(선택 칸) */ drill?: true };
 export interface HandState {
   day: number; // 마지막으로 카드를 받은 날
   seq: number;
@@ -485,7 +485,11 @@ export interface EvalScene {
   extension: { days: number; trust: number; n: number; short: number } | null;
   /** 카드를 닫았나 */
   seen: boolean;
+  /** DEC-119: 이 평가 미달로 특별 훈련 주간이 시작됐으면 그 기간(선택 칸, 새 저장만) */
+  drill?: { from: number; to: number };
 }
+/** 특별 훈련 주간(DEC-119, 새 저장만): from~to(내부 day, 둘 다 포함) 동안 오전 칸이 task(보충 연습)로 잠김 */
+export interface DrillState { from: number; to: number; task: string }
 
 export interface OpeningState {
   stage: OpeningStage;
@@ -518,6 +522,8 @@ export interface OpeningState {
   offer4?: { day: number; uid: string } | null;
   /** DEC-117(새 저장만): 월말 · 데뷔 평가 장면 기록(평가마다 한 줄, 본 카드는 seen) */
   evals?: EvalScene[];
+  /** DEC-119(새 저장만): 가장 최근 특별 훈련 주간. 없음 = 아직 없음(옛 저장 포함, 선택 칸 → 판 번호 그대로) */
+  drill?: DrillState;
   /** 첫 7일 대화형 튜토리얼(DEC-100, firstweek.ts): 본 장면 키(건너뛰기 · 마지막 버튼 · 닫기). 옛 저장엔 없음 → 기본 분기로 처음부터 */
   fw?: { seen: string[] } | null;
 }

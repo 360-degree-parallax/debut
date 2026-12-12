@@ -16,6 +16,7 @@ import type { Change, GameState, HandCard, Grade, SlotId } from '../core/model';
 import { featureOpen, tipsLeft } from '../core/opening';
 import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
 import { cleanName } from '../core/naming';
+import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
@@ -196,6 +197,7 @@ function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: Slot
                 {ids[0] ? <FaceCrop id={ids[0]} size={56} /> : <FacePh label={CAT_NAME[catOf(p.order.task)]} size={56} />}
                 <span class="tile-txt"><b>{title}</b>{ids.length > 0 && <span class="tile-who">{whoText(s, ids)}</span>}</span>
               </span>
+              {fx?.type === 'fixed' && fx.drill && <small class="muted">{MORNING_TEXT.drill.lock}</small>}
               <span class="tile-foot">
                 {chance !== null ? <span>{H.success} <b><Pct v={chance} /></b></span> : <span class="muted">{appr}</span>}
                 {chance !== null && appr && <em>{appr}</em>}
@@ -626,7 +628,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         };
       });
       extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });
-      for (const x of SLOTS) if (locked(x)) extras.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${h.slots[x]?.type === 'fixed' ? (h.slots[x] as { label: string }).label : ''}`, sub: '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
+      for (const x of SLOTS) if (locked(x)) extras.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${h.slots[x]?.type === 'fixed' ? (h.slots[x] as { label: string }).label : ''}`, sub: (h.slots[x] as { drill?: true }).drill ? MORNING_TEXT.drill.lock : '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
       const rl = rerollsLeft(s, R);
       if (featureOpen(s, 'reroll', R) && h.cards.some((c) => c.kind !== 'urgent')) {
         extras.push({ key: 'reroll', kind: 'back', label: `다시 뽑기 (오늘 ${rl}/${rerollLimit(s, R)})`, sub: '급한 일이 아닌 카드를 버리고 새로 받는다.', disabled: rl <= 0, on: () => run((x) => act.hand.reroll(x)) });
