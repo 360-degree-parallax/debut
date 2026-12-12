@@ -58,13 +58,13 @@ function Choices({ list, keys = true, numbered = true }: { list: Choice[]; keys?
           <button class={`choice ${c.kind ? `k-${c.kind}` : ''}`} disabled={c.disabled} onClick={c.on}>
             {numbered && <span class="c-no" aria-hidden="true">{i + 1}</span>}
             <span class="c-body">
-              {c.cat && <span class={`kind k-${c.kind ?? 'program'}`}><i aria-hidden="true" />{c.cat}{c.origin && <em class="kind-tag"> · {c.origin}</em>}{c.deadline && <em class="kind-tag"> · {c.deadline}</em>}</span>}
               <span class="c-label">{c.label}</span>
               {c.who && <span class="c-who"><em>{HAND_DATA.ui.who}</em> {c.who}</span>}
               {c.sub && <span class="c-sub">{c.sub}</span>}
               {c.prev && <Prev p={c.prev} />}
               <Fx text={c.fx} />
               {c.note && <span class="c-note">{c.note}</span>}
+              {c.cat && <span class={`kind k-${c.kind ?? 'program'}`}><i aria-hidden="true" />{c.cat}{c.origin && <em class="kind-tag"> · {c.origin}</em>}{c.deadline && <em class="kind-tag"> · {c.deadline}</em>}</span>}
             </span>
             {c.meta && <span class="c-meta">{c.meta}</span>}
           </button>
@@ -258,26 +258,30 @@ function PickCards({ rows, sel, setSel, filter, setFilter }: { rows: CardRow[]; 
       <ol class="wcards">
         {shown.map((r) => {
           const on = sel === r.c.uid;
+          const hot = r.c.kind !== 'grow'; // 실제 시한이 있는 일: 급한 일(urgent) · 외부 제안(chance). 키우기는 조용한 메타
           return (
             <li key={r.c.uid}>
               <button type="button" class={`wcard k-${r.c.kind} ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setSel(r.c.uid)}>
                 {r.ids[0] ? <FaceCrop id={r.ids[0]} size={72} badge={r.ids.length > 1 ? fmt(H.more, { n: String(r.ids.length - 1) }) : undefined} /> : <FacePh label={r.cat} size={72} />}
                 <span class="wc-body">
-                  <span class="wc-meta"><span>{r.cat} · {r.origin}</span><span class="wc-left">{r.left}</span></span>
-                  <b class="wc-title">{r.title}</b>
+                  <span class="wc-top">
+                    <b class="wc-title">{r.title}</b>
+                    {hot && <span class={`wc-due k-${r.c.kind}`}>{r.left}</span>}
+                  </span>
                   {r.who && <span class="wc-who">{r.who}</span>}
+                  {r.reason && <span class="wc-reason">{r.reason}</span>}
                   {r.chance !== null && (
                     <span class="wc-chance"><b><Pct v={r.chance} /></b><span class="bar2" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, r.chance))}%` }} /></span></span>
                   )}
                   <Chips chips={r.chips} />
-                  {!r.chips.length && r.fx && !on && <span class="fx one">{r.fx}</span>}
-                  {on && (r.reason || r.fx || r.note) && (
+                  {!r.chips.length && !r.reason && r.fx && !on && <span class="fx one">{r.fx}</span>}
+                  {on && (r.fx || r.note) && (
                     <span class="wc-more">
-                      {r.reason && <span class="wc-reason">{r.reason}</span>}
                       <Fx text={r.fx} />
                       {r.note && <span class="c-note">{r.note}</span>}
                     </span>
                   )}
+                  <span class={`kind wc-kind k-${r.c.kind}`}><i aria-hidden="true" />{r.cat}<em class="kind-tag"> · {r.origin}</em>{!hot && <em class="kind-tag"> · {r.left}</em>}</span>
                 </span>
               </button>
             </li>

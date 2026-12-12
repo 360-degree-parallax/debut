@@ -56,7 +56,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .choices li:has(.k-go) { border: 0; background: none; overflow: visible; }
 .choice { padding: var(--pad-c) var(--sp-3); }
 .choice.k-go { padding: var(--pad-c) var(--sp-3); margin: 0; }
-.choice .kind { font-size: var(--fs-2xs); letter-spacing: var(--ls-label); text-transform: uppercase; }
+.choice .kind { margin-top: 2px; font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); text-transform: none; }
 .choice .kind-tag { letter-spacing: .04em; color: var(--t-muted); }
 .choice .kind.k-urgent .kind-tag { color: var(--t-accent); }
 .kind.k-program { color: var(--t-muted); }
