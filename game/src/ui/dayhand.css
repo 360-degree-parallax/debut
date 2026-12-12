@@ -81,3 +81,6 @@
 .c-label { overflow-wrap: anywhere; }
 @media (max-height: 760px) { .c-sub { -webkit-line-clamp: 1; } .kind { font-size: 11px; } }
 .c-meta { white-space: normal; text-align: right; max-width: 40%; }
+/* 효과 한 줄(DEC-099): 낮은 화면에선 한 줄로 자름 */
+.c-body .fx { margin-top: 0; overflow-wrap: anywhere; }
+@media (max-height: 760px) { .c-body .fx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }

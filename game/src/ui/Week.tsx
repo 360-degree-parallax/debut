@@ -1,5 +1,7 @@
 // 공백기 한 주 화면(DEC-059, con-05-offseason-rules §9): 그룹 루틴 → 매니저 칸 → 실행 → (중요 사건) → 주말 묶음.
 // 엔진 상태를 읽어 그리기만 한다. 관계 숫자 · 기질 · 화법 · 포텐은 쓰지 않음.
+import { optionHint } from '../core/hint';
+import { Fx } from './Fx';
 import { useState } from 'preact/hooks';
 import { weekday } from '../core/calendar';
 import { GRADE_NAME, chance } from '../core/judge';
@@ -172,6 +174,7 @@ function Paused({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           return (
             <button key={o.id} disabled={!open} onClick={() => run((x) => act.weekChoose(x, inc.uid, o.id))}>
               {o.label}{p !== null && <span class="pct"> {SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
+              <Fx text={optionHint(s, o, inc.members, R)} />
             </button>
           );
         })}

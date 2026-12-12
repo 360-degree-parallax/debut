@@ -543,7 +543,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
 
 /** 짧은 효과 키 → 효과 사전. r 라포 · c 케미 · g 가드 · mo 의욕 · me 멘탈 · st 체력 · trust 신임 · tag 기억 태그. */
 const KEY: Record<string, string> = { r: 'm.rapport', c: 'm.chemi', g: 'm.guard', mo: 'm.motivation', me: 'm.mental', st: 'm.stamina', trust: 'co.trust', combi: 'pair.combi', crack: 'pair.crack' };
-function toEffects(eff: Record<string, number | string> | undefined, scale: number): Effects {
+export function toEffects(eff: Record<string, number | string> | undefined, scale: number): Effects {
   const out: Effects = {};
   for (const [k, v] of Object.entries(eff ?? {})) {
     if (k === 'tag' && typeof v === 'string') out[`mem:${v}:1`] = 1;
@@ -703,6 +703,14 @@ export function firstLeft(st: GameState, R: Rules): number {
   return ch.firstLeft;
 }
 
+/** 그 멤버에게 어제까지 며칠 연달아 먼저 보냈나(효과 × fade^n). 화면의 효과 한 줄(hint.ts)도 씀. */
+export function firstStreak(st: GameState, to: string): number {
+  const log = st.chat?.firstLog?.[to] ?? [];
+  let streak = 0;
+  for (let d = st.day - 1; log.includes(d); d--) streak++;
+  return streak;
+}
+
 /** 매니저가 먼저 보냄. kind = hi(안부) · praise(칭찬) · yesterday(어제 일) · plan(일정 알림) · call(전화 걸기). */
 export function sendFirst(st: GameState, to: string, kind: string, R: Rules): ChatThread | null {
   if (!chatOpen(st, R)) return null;
@@ -717,9 +725,8 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   const id = `c${st.day}.${ch.seq++}:first-${kind}:${to}`;
   const vars = { 이름: m.name };
   // 같은 멤버에게 연달아 보낸 날 수만큼 효과가 줄어듦
+  const streak = firstStreak(st, to);
   const log = (ch.firstLog[to] ??= []);
-  let streak = 0;
-  for (let d = st.day - 1; log.includes(d); d--) streak++;
   if (!log.includes(st.day)) log.push(st.day);
   ch.firstLog[to] = log.filter((d) => d > st.day - 14);
   const scale = C(R).effectScale * Math.pow(C(R).first.fade, streak);
