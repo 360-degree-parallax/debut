@@ -164,3 +164,6 @@
 .vn-choices .choices, .vn-choices .opts { gap: 10px; }
 .vn-choices.ov { gap: 10px; padding-left: 20px; padding-right: 20px; }
 .vn-choices .choice .c-meta, .vn-choices .choice small { display: block; margin-top: 4px; }
+/* 대화 선택지 글은 가운데 정렬(2026-12-12 사용자) */
+.vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { text-align: center; justify-content: center; }
+.vn .vn-choices .choice .c-body { align-items: center; text-align: center; }
