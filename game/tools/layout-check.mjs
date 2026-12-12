@@ -22,7 +22,7 @@ const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .tile, .wcard, .mainbtn, .contact, .fchip, .pickback, .hero-m';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
@@ -65,6 +65,10 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
+    if (bar && bar.classList.contains('sb2')) { // 상태줄은 한 줄(꺾임 · 잘림 없음)
+      if (hb.height > 48) probs.push(`상태줄이 꺾임(높이 ${Math.round(hb.height)}px)`);
+      if (bar.scrollWidth > bar.clientWidth + 1) probs.push(`상태줄이 가로로 넘침(${bar.scrollWidth}/${bar.clientWidth})`);
+    }
     if (nb && Math.abs(nb.bottom - innerHeight) > 1) probs.push(`아래 내비가 ${Math.round(nb.bottom - innerHeight)}px 밀림`);
     return probs;
   });
@@ -254,41 +258,66 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: '나' }).click();
   await nbTab('설정');
   await page.waitForTimeout(80);
-  // 오늘 한 화면(DEC-100 P0-2 · P0-4): 멤버 얼굴 → 상세 → 돌아가기 · 오후 칸 먼저 고르기(미리 보기) · 진행 중 · 밤 요약
+  // 오늘(와이어프레임 v2, DEC-108): ① 홈(장면 · 두 타일 · 하루 시작) → 멤버 상세 → ② 카드 목록 · 직접 일정 잡기 → 칸 채우기 → 진행 중 · 밤 결과(③)
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   await closeUrgent(); await closeLife();
-  if (await page.locator('.faces .face').count()) {
-    await page.locator('.faces .face').first().click();
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
-    if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
-  } else await rec('오늘 멤버 얼굴(없음)');
-  // 직접 일정 잡기(DEC-101): 카드 겉(종류 · 대상 · 제목) · 기본 프로그램 목록 · 대상 고르기
-  const progRow = page.locator('.choices .choice.k-program', { hasText: '직접 일정 잡기' });
-  if (await progRow.count()) {
-    await rec(await page.locator('.choice .c-who').count() ? '오늘 카드 겉(종류 · 대상 · 제목)' : '오늘 카드 겉(오늘 들어온 카드 없음)');
-    await progRow.first().click();
-    await page.waitForTimeout(60);
-    const nProg = await page.locator('.choices .choice.k-program').count();
-    await rec(nProg >= 3 && nProg <= 5 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~5개가 아님)`);
-    if (nProg > 1) {
-      await page.locator('.choices .choice.k-program').nth(1).click(); // 대상이 있는 프로그램이면 멤버 고르기
+  await page.waitForTimeout(60);
+  // 주 버튼이 한 화면 안에 보이고 56px인지(아래 고정)
+  const mainBtn = async (name) => {
+    const b = page.locator('.mainbtn').first();
+    if (!(await b.count())) { errs.push(`${name}: 주 버튼이 없음`); return; }
+    const bb = await b.boundingBox();
+    if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 주 버튼이 화면 밖`);
+    else if (bb.height + 0.5 < 56) errs.push(`${name}: 주 버튼 높이 ${Math.round(bb.height)}px(<56)`);
+  };
+  if (await page.locator('.wf-home').count()) {
+    await rec(await page.locator('.hero').count() ? '오늘 홈(장면 · 두 타일)' : '오늘 홈(장면 안 보임)');
+    await mainBtn('오늘 홈');
+    if (await page.locator('.hero-m').count()) {
+      await page.locator('.hero-m').first().click();
       await page.waitForTimeout(60);
-      await rec('직접 일정 잡기 · 다음 단계');
+      await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
+      if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
+    } else await rec('오늘 멤버(장면에 없음)');
+  } else await rec('오늘 홈(안 보임)');
+  // ② 카드 목록: 빈 칸 타일 → 카드(은박 고름) → 주 버튼 · 직접 일정 잡기(DEC-101) · 대상 고르기
+  if (await page.locator('.tile:not(.locked)').count()) {
+    await page.locator('.tile:not(.locked)').last().click();
+    await page.waitForTimeout(60);
+    const nCard = await page.locator('.wcard').count();
+    await rec(nCard ? '오늘 카드 목록(②)' : '오늘 카드 목록(오늘 들어온 카드 없음)');
+    await mainBtn('오늘 카드 목록');
+    if (nCard > 1) { await page.locator('.wcard').nth(1).click(); await page.waitForTimeout(40); await rec('오늘 카드 목록 · 두 번째 고름(펼침)'); }
+    const progRow = page.locator('.choices .choice.k-program', { hasText: '직접 일정 잡기' });
+    if (await progRow.count()) {
+      await progRow.first().click();
+      await page.waitForTimeout(60);
+      const nProg = await page.locator('.choices .choice.k-program').count();
+      await rec(nProg >= 3 && nProg <= 5 ? '직접 일정 잡기 목록' : `직접 일정 잡기 목록(프로그램 ${nProg}개 — 3~5개가 아님)`);
+      if (nProg > 1) {
+        await page.locator('.choices .choice.k-program').nth(1).click(); // 대상이 있는 프로그램이면 멤버 고르기
+        await page.waitForTimeout(60);
+        await rec('직접 일정 잡기 · 다음 단계');
+      }
+      for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
+    } else await rec('직접 일정 잡기(고정 일정이 칸을 잠금 · 안 보임)');
+    if (await page.locator('.pickback').count()) { await page.locator('.pickback').first().click(); await page.waitForTimeout(40); }
+  } else await rec('오늘 칸(고정 일정이 두 칸을 잠금)');
+  // 빈 칸을 모두 채움: 카드가 있으면 고르고 주 버튼, 없으면 직접 일정 잡기 · 방식 고르기는 첫 번째
+  for (let k = 0; k < 3 && (await page.locator('.tile.empty').count()); k++) {
+    await page.locator('.tile.empty').first().click();
+    await page.waitForTimeout(60);
+    if (await page.locator('.wcard').count()) { await page.locator('.mainbtn:not([disabled])').first().click(); }
+    else await page.locator('.choices .choice.k-program').first().click();
+    await page.waitForTimeout(60);
+    for (let i = 0; i < 8 && !(await page.locator('.wf-home').count()) && (await page.locator('.choices .choice:not([disabled])').count()); i++) {
+      await page.locator('.choices .choice:not([disabled])').first().click();
+      await page.waitForTimeout(60);
     }
-    for (let i = 0; i < 2 && (await page.locator('.choices .choice.k-back').count()); i++) { await page.locator('.choices .choice.k-back').first().click(); await page.waitForTimeout(40); }
-  } else await rec('직접 일정 잡기(고정 일정이 칸을 잠금 · 안 보임)');
-  if (await page.locator('.slots .slot:not(.locked)').count() > 1) {
-    await page.locator('.slots .slot').nth(1).click();
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.c-prev').count() ? '오늘 오후 칸 · 미리 보기' : '오늘 미리 보기(안 보임)');
-  } else await rec('오늘 칸(고정 일정이 한 칸을 잠금)');
-  for (let i = 0; i < 8 && !(await page.locator('.choice.k-go').count()) && (await page.locator('.choices .choice:not([disabled])').count()); i++) {
-    await page.locator('.choices .choice:not([disabled])').first().click();
-    await page.waitForTimeout(60);
   }
-  if (await page.locator('.choice.k-go').count()) {
-    await page.locator('.choice.k-go').first().click();
+  if (await page.locator('.wf-home').count() && (await page.locator('.tile.filled').count()) > 1) await rec('오늘 홈(두 칸 채움 · 미리 보기)');
+  if (await page.locator('.mainbtn.go').count()) {
+    await page.locator('.mainbtn.go').first().click();
     await page.waitForTimeout(80);
     await rec(await page.locator('.run').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
     for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) {
@@ -297,6 +326,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
     await closeUrgent(); await closeLife();
     await rec(await page.locator('.night').count() ? '오늘 밤 요약' : '오늘 밤 요약(안 보임)');
+    if (await page.locator('.night').count()) await mainBtn('오늘 밤 요약');
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
   await page.locator('.mtabs button', { hasText: '나' }).click(); // 아래 저장 칸 검사는 나 탭에서
@@ -452,12 +482,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '멤버1 체력 10(사건 시험)');
   const choice = (t) => page.locator('.choices .choice', { hasText: t }).first();
   // 빈 칸을 연습 맡기기로 채우고 하루 시작(활동기 · 고정 일정으로 칸 수가 날마다 다름)
-  for (let i = 0; i < 10 && !(await choice('하루 시작').count()); i++) {
-    if (await choice('연습 맡기기').count()) await choice('연습 맡기기').click({ timeout: 5000 });
+  for (let i = 0; i < 14; i++) {
+    const home = await page.locator('.wf-home').count();
+    if (home && !(await page.locator('.tile.empty').count())) break;
+    if (home) await page.locator('.tile.empty').first().click({ timeout: 5000 });
+    else if (await choice('연습 맡기기').count()) await choice('연습 맡기기').click({ timeout: 5000 });
+    else if (await choice('직접 일정 잡기').count()) await choice('직접 일정 잡기').click({ timeout: 5000 });
     else if (await page.locator('.choices .choice:not([disabled])').count()) await page.locator('.choices .choice:not([disabled])').first().click({ timeout: 5000 });
     await page.waitForTimeout(80);
   }
-  await choice('하루 시작').click({ timeout: 5000 });
+  await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) { await dev(page, '즉시 진행'); }
   await rec(await page.locator('.modal.urgent').count() ? (await page.locator('.modal.urgent .opt .fx').count() ? '사건 창(효과 한 줄)' : '사건 창(효과 한 줄 없음)') : '사건 창(안 열림)');
   // 월말 노트북
