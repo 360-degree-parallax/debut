@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외.
+//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
@@ -229,6 +229,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.call-acts .chat-opt').first().click();
     await page.waitForTimeout(80);
   }
+  // 떠난 멤버 근황(DEC-098): 개발자 시험으로 소식 + 바깥 인물 톡 → 그 방(답 셋)
+  await dev(page, '떠난 멤버 근황 시험');
+  await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  await page.waitForTimeout(80);
+  if (await page.locator('.chat-room[data-room^="alumni:"]').count()) {
+    await page.locator('.chat-room[data-room^="alumni:"]').first().click();
+    await page.waitForTimeout(120);
+    await rec(await page.locator('.chat-opts .chat-opt').count() ? '떠난 멤버 톡' : '떠난 멤버 톡(답 안 보임)');
+    await page.locator('.chat-back').click();
+  } else await rec('떠난 멤버 톡(안 옴)');
   await page.locator('.mtabs button', { hasText: '오늘' }).click();
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)
   await dev(page, '멤버1 체력 10(사건 시험)');
@@ -254,6 +264,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.mb-tabs button', { hasText: '회사 손익' }).count()) {
     await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
     await rec('노트북 회사 손익');
+  }
+  if (await page.locator('.mb-tabs button', { hasText: '목표 장부' }).count()) { // DEC-098 「거쳐 간 사람」
+    await page.locator('.mb-tabs button', { hasText: '목표 장부' }).click();
+    await rec(await page.locator('.mb-body .alumni .al-list li').count() ? '노트북 목표 장부(거쳐 간 사람)' : '노트북 목표 장부(거쳐 간 사람 없음)');
   }
   // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
   await dev(page, '활동 첫날로'); await closeLife();

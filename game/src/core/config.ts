@@ -7,6 +7,7 @@ import type { ProfileRules } from './bonds';
 import type { NamingRules } from './naming';
 import type { LifeRules } from './life';
 import type { TeamRules } from './team';
+import type { AlumniRules } from './alumni';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -67,6 +68,8 @@ export interface Rules {
   life: LifeRules;
   /** 팀 역할 · 콘셉트 회의(DEC-095, 가안). 엔진은 team.ts · concept.ts. */
   team: TeamRules;
+  /** 떠난 멤버 근황(DEC-098, 가안). 엔진은 alumni.ts · alumni-night.ts. */
+  alumni: AlumniRules;
 }
 
 /** 채팅(con-05-chat.md). 값은 모두 가안. */
@@ -228,6 +231,7 @@ export const RULES: Rules = {
   activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,
   life: Object.fromEntries(Object.entries(r.life).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LifeRules,
   team: Object.fromEntries(Object.entries(r.team).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TeamRules,
+  alumni: Object.fromEntries(Object.entries(r.alumni).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AlumniRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

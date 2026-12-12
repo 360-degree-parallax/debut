@@ -132,7 +132,7 @@ export function Chat({ s, run, choose }: { s: GameState; run: Run; choose: Choos
 function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
   return (
     <li>
-      <button class={`chat-room ${r.unread ? 'has-new' : ''}`} onClick={onOpen}>
+      <button class={`chat-room ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={onOpen}>
         <span class="chat-ava">{r.kind === 'member' ? <DotFace face={faceFor(r.id)} size={32} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
           {r.dot && <b class="chat-dot" aria-label="프로필이 바뀜" />}</span>
         <span class="chat-meta">

@@ -16,6 +16,7 @@ import { featureOpen } from './opening';
 import { band3, stage } from './relations';
 import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
+import { alumniTpl } from './alumni-chat';
 import { voiceCard } from '../text/voice';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -393,6 +394,7 @@ function addHeard(st: GameState, ch: ChatState, from: string, about: string, tex
 export const roomName = (st: GameState, room: string): string => {
   if (st.members.some((m) => m.id === room)) return nameOf(st, room);
   const [k, id] = room.split(':') as [string, string | undefined];
+  if (k === 'alumni') return st.alumni?.people.find((p) => p.id === id)?.name ?? '떠난 멤버'; // DEC-098
   const n = CHAT.rooms[k] ?? k;
   return id ? render(n, { 이름: nameOf(st, id) || '멤버' }) ?? n : n;
 };
@@ -537,6 +539,7 @@ const fill = (st: GameState, s: string, vars: Record<string, string>) => render(
 
 export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.arc) return CHAT.arcs.find((a) => a.id === t.arc!.id)?.parts[t.arc.part];
+  if (t.tpl.startsWith('alumni:')) return alumniTpl(t); // 떠난 멤버 근황 톡(DEC-098)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }

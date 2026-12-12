@@ -267,7 +267,7 @@ export const act = logged({
     if (!e) for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 새 관계의 첫 한줄평 저장
     return e;
   },
-  pass: (st: GameState, id: string) => passCandidate(st, id),
+  pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => { startRun(st); chatPulse(st, R); },

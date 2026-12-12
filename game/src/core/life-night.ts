@@ -2,6 +2,7 @@
 import type { Rules } from './config';
 import { annualNight, pendingAnnual, type AnnualScene } from './annual';
 import { exitNight } from './exit';
+import { alumniNight } from './alumni-night';
 import { pressNight } from './press';
 import type { GameState } from './model';
 
@@ -11,6 +12,7 @@ export function lifeNight(st: GameState, R: Rules): void {
   exitNight(st, R);
   pressNight(st, R);
   annualNight(st, R);
+  alumniNight(st, R); // 떠난 멤버 근황(DEC-098)
 }
 
 /** 화면이 띄울 장면 하나: 「할 얘기 있어요」가 먼저, 그다음 연례 행사. */
