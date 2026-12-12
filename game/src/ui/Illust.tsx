@@ -63,9 +63,9 @@ export function IllustOr({ id, mood, className, fallback }: { id: string; mood?:
 }
 
 /** 채팅 아바타: 일러스트가 있는 사람은 정지 그림의 얼굴 부분(칸 크기는 부른 쪽 CSS 그대로), 없거나 못 불러오면 fallback(도트 얼굴). */
-export function ChatFace({ id, mood, fallback }: { id: string; mood?: string; fallback: ComponentChildren }) {
-  const c = faceCrop(id, mood);
+export function ChatFace({ id, mood, fallback, zoom = 1 }: { id: string; mood?: string; fallback: ComponentChildren; /** 이름표 zoom에 곱함(카드처럼 큰 칸은 덜 키움) */ zoom?: number }) {
+  const c = faceCrop(id, mood, undefined, undefined, zoom);
   const [bad, setBad] = useState<string | null>(null);
   if (!c || bad === c.src) return <>{fallback}</>;
-  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setBad(c.src)} /></span>;
+  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style} alt="" aria-hidden="true" decoding="async" onError={() => setBad(c.src)} /></span>;
 }

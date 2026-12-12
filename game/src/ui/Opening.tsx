@@ -19,6 +19,7 @@ import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage, type VnCast, type VnLine } from './VnStage';
 import { RosterPixel } from './RosterPixel';
+import { ChatFace } from './Illust';
 import { ProfileCard } from './Profile';
 import './opening.css';
 import './company.css';
@@ -390,7 +391,7 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
                 {v.members.map((m) => (
                   <li key={m.id}>
                     <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-                      <span class="roster-pixel-frame roster-pixel-list"><RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} /></span>
+                      <span class="roster-pixel-frame roster-pixel-list ti-illust"><ChatFace id={m.id} zoom={0.8} fallback={<RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} />} /></span>
                       <span class="ti-body">
                         <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
                         <span class="ti-greet">{m.greet}</span>

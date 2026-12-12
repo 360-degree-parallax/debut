@@ -33,8 +33,9 @@ export function illustFor(id: string, mood?: string, has: Has = hasArt, cfg: Ali
 }
 
 /** 채팅 아바타용: 정지 그림 경로 + 얼굴 자르기 값(없으면 null). 표정은 이름표 규칙대로(기본 neutral). */
-export function faceCrop(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG): { src: string; style: string } | null {
-  const box = cfg.face?.[id];
+export function faceCrop(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG, zoom = 1): { src: string; style: string } | null {
+  const b0 = cfg.face?.[id];
+  const box = b0 && { ...b0, zoom: b0.zoom * zoom };
   const file = expressionFile(id, mood, cfg);
   if (!box || !file || !cfg.still) return null;
   for (const n of [file, cfg.people[id]?.neutral]) {
