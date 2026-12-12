@@ -263,6 +263,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.newspane .seg button', { hasText: 'BUZZ' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
+  await closeUrgent(); await closeLife();
   // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
   await page.locator('.mtabs button', { hasText: '채팅' }).click();
   await page.locator('.chat-room').first().click();
@@ -278,6 +279,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
   if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
+  await closeUrgent(); await closeLife();
   if (await page.locator('.chat-first .chat-opt:not([disabled])').count()) {
     await page.locator('.chat-first .chat-opt:not([disabled])').first().click();
     await page.waitForTimeout(1600);
