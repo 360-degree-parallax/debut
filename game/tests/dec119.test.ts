@@ -162,7 +162,7 @@ describe('2. 네 명 합동 연습 팀 반응 글', () => {
     expect(st.feed!.signals.some((s) => s.kind === 'team')).toBe(true);
     const p = teamPosts(st)[0]!;
     expect(p.kind).toBe('fan');
-    expect(p.text.startsWith('(자리글)')).toBe(true);
+    expect(p.text.length).toBeGreaterThan(1);
     expect(JSON.stringify(p)).not.toMatch(/신임|라포|케미|가드|포텐/);
     feedOnTask(st, R, result('train_team4', 'great', ids, 2));
     expect(teamPosts(st)).toHaveLength(1);
@@ -202,7 +202,7 @@ describe('3. 평가 대표 한마디(데이터만)', () => {
     const v = evalView(openEval(st)!);
     expect(v.ceoLine.kind).toBe('fail');
     expect(v.ceoLine.text).toBe(MORNING.eval.ceo.fail);
-    for (const k of ['pass', 'close', 'fail'] as const) expect(MORNING.eval.ceo[k].startsWith('(자리글)')).toBe(true);
+    for (const k of ['pass', 'close', 'fail'] as const) expect(MORNING.eval.ceo[k].length).toBeGreaterThan(1);
     const ok = newSave();
     rig(ok, 80);
     skipTo(ok, O.checkpoints[0]!.day);

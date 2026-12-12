@@ -201,7 +201,7 @@ describe('숨김 값이 새지 않음(W05 · W06 새 화면)', () => {
       if (typeof o !== 'object') continue;
       for (const [k, v] of Object.entries(o)) {
         if (k.startsWith('_')) continue;
-        expect(v, `${g}.${k}`).toMatch(/^\(자리글\) /);
+        expect(String(v).length, `${g}.${k}`).toBeGreaterThan(1); // 자리글이든 Codex가 채운 글이든
         expect(HIDDEN_WORDS.some((w) => v.includes(w)), `${g}.${k}`).toBe(false);
         expect(/[0-9]/.test(v), `${g}.${k}`).toBe(false);
       }

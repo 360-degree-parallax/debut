@@ -153,7 +153,7 @@ describe('⑤ 조합 보너스', () => {
     expect(comboPreview(st, 'care_talk', 'train_solo', R)).toMatchObject({ id: 'talk_practice' });
     expect(comboPreview(st, 'co_report', 'ext_meeting', R)).toMatchObject({ id: 'report_meeting' });
     expect(comboPreview(st, 'co_report', 'co_ceo', R)).toBeNull();
-    for (const c of RR.combo.pairs) expect(raisingText(`combo.${c.id}`)).toMatch(/^\(자리글\)/);
+    for (const c of RR.combo.pairs) expect(raisingText(`combo.${c.id}`).length).toBeGreaterThan(1);
   });
 
   it('오전 → 오후 짝이면 오후 결과에 공개 값 보너스(연습 → 휴식 = 체력 더) · 짝이 아니면 없음', () => {
@@ -237,7 +237,7 @@ describe('⑥ 주간 요청', () => {
       expect(x.need).toBeGreaterThanOrEqual(1);
       expect(x.who === 'ceo' || ids.includes(x.who) || a.members.some((m) => m.id === x.who)).toBe(true);
       expect(x.labelKey).toBe(`ask.${x.who === 'ceo' ? 'ceo' : 'member'}.${x.kind}`);
-      expect(askLabel(a, x)).toMatch(/^\(자리글\)/);
+      expect(askLabel(a, x).length).toBeGreaterThan(1);
     }
     expect(asksOf(a)!.end).toBe(a.day + 7);
   });
@@ -306,7 +306,7 @@ describe('⑥ 주간 요청', () => {
     expect(Object.keys(res[0]!).sort()).toEqual(['id', 'kind', 'labelKey', 'ok', 'outcomeKey', 'who']);
     expect(st.processed.some((p) => p.endsWith(':ask:t0'))).toBe(true);
     expect(st.processed.some((p) => p.endsWith(':ask:t1'))).toBe(true);
-    expect(raisingText('ask.reward.ceo')).toMatch(/^\(자리글\)/);
+    expect(raisingText('ask.reward.ceo').length).toBeGreaterThan(1);
     expect(raisingText('ask.miss.member', { 이름: '가온' })).toContain('가온');
     markAskResultsSeen(st);
     expect(askResults(st)).toEqual([]);
@@ -356,7 +356,7 @@ describe('⑥ 주간 요청', () => {
     const { st } = setup([{ who: 'ceo', kind: 'rest', need: 1, done: 0 }]);
     const back = deserialize(serialize(st));
     expect(weeklyAsks(back)).toEqual(weeklyAsks(st));
-    for (const k of RR.asks.kinds) for (const w of k.who) expect(raisingText(`ask.${w}.${k.id}`), k.id).toMatch(/^\(자리글\)/);
+    for (const k of RR.asks.kinds) for (const w of k.who) expect(raisingText(`ask.${w}.${k.id}`).length, k.id).toBeGreaterThan(1);
     expect(raisingText('ask.없는.키')).toBe('ask.없는.키');
   });
 
