@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
-import { raisingText } from '../core/raising';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
 import { GRADE_NAME, chance } from '../core/judge';
@@ -31,15 +30,14 @@ import { FirstWeek } from './FirstWeek';
 import { tutPick } from '../core/tutscene';
 import { VnStage } from './VnStage';
 import { fwPick, type FwTarget } from '../core/firstweek';
-import { MemberFace } from './Face';
 import { Week } from './Week';
+import { ResultBody } from './ResultCard';
 import { MonthBook } from './MonthBook';
 import { ActivityOverlay } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode } from './DayHand';
 import { HAND_DATA } from '../core/hand';
-import { gainDays, rankChanges, recentGain } from '../core/today';
 import { StatusBar } from './StatusBar';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyScene, companyOffer } from './Company';
@@ -71,14 +69,7 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
-/** 잔고를 만원 단위로 짧게: 1,234만원 · +18만원 · +3.5만원 · 만원 아래는 원. */
-export const fmtMan = (v: number, sign = false) => {
-  const pre = sign && v > 0 ? '+' : '';
-  const a = Math.abs(v);
-  if (a < 10000) return `${pre}${Math.round(v).toLocaleString('ko-KR')}원`;
-  const man = a >= 100000 ? Math.round(v / 10000) : Math.round(v / 1000) / 10;
-  return `${pre}${man.toLocaleString('ko-KR')}만원`;
-};
+export { fmtMan } from './num';
 /** 움직임 줄이기 설정이면 연출 없이 바로. */
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
@@ -655,25 +646,13 @@ function Card({ c, s }: { c: ResultCard; s: GameState }) {
   return (
     <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${c.strong ? 'strong' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
       <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small"><Clock min={c.minute} /></span></div>
-      {c.roll && <Dice roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
+      {c.roll && !open && <Dice roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
       {open && <CardBody c={c} s={s} />}
     </div>
   );
 }
 
-/** 결과 본문: 글 → 변화 위 2~3개(실력은 이전 → 이후 · 최근 누적) → 나머지는 펼침(DEC-100 P0-4). */
-function CardBody({ c, s }: { c: ResultCard; s: GameState }) {
-  const { top, rest } = rankChanges(s, c.changes, R.hand.view?.topChanges ?? 3);
-  return (
-    <div class="rc-body">
-      <p>{c.text}</p>
-      <ChangeRows changes={top} s={s} />
-      {rest.length > 0 && <details class="ch-more"><summary>변화 {rest.length}개 더</summary><ChangeRows changes={rest} s={s} /></details>}
-      {c.combo && <p class="rel-note combo-note">{raisingText(c.combo.labelKey)}</p>}
-      {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}
-    </div>
-  );
-}
+const CardBody = ResultBody;
 
 /** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
 function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
@@ -683,7 +662,7 @@ function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () =>
   return (
     <div class={`rcard reveal ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
       <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}</div>
-      {c.roll && <Dice roll={c.roll} ms={DICE_MS} onDone={() => setOpen(true)} />}
+      {c.roll && !open && <Dice roll={c.roll} ms={DICE_MS} onDone={() => setOpen(true)} />}
       {open && (
         <>
           <CardBody c={c} s={s} />
@@ -693,41 +672,5 @@ function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () =>
     </div>
   );
 }
-
-const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
-const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
-
-/** 실력은 획득 점수와 변동 전후를 함께 표시한다. 나머지는 「체력 −6」. */
-const chipText = (x: Change, label: string, s?: GameState) => {
-  if (x.from === undefined) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
-  const g = s ? recentGain(s, x.label, R) : 0;
-  return `${label} ${sgn(points(x.by))} (${points(x.from)} → ${points(x.from+x.by)})${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(points(g))}` : ''}`;
-};
-
-/** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */
-function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
-  if (changes.length === 0) return null;
-  const rows: { who: string; id?: string; items: { x: Change; label: string }[] }[] = [];
-  const put = (who: string, x: Change, label: string, id?: string) => {
-    let r = rows.find((y) => y.who === who);
-    if (!r) rows.push((r = { who, id, items: [] }));
-    r.items.push({ x, label });
-  };
-  for (const m of s.members) for (const x of changes) if (x.label.startsWith(m.name + ' ')) put(m.name, x, x.label.slice(m.name.length + 1), m.id);
-  const used = new Set(rows.flatMap((r) => r.items.map((i) => i.x)));
-  for (const x of changes) if (!used.has(x) && MGR_LABEL.test(x.label)) put('나', x, x.label);
-  for (const x of changes) if (!used.has(x) && !MGR_LABEL.test(x.label)) put('그룹 · 회사', x, x.label);
-  return (
-    <div class="chrows">
-      {rows.map((r) => (
-        <div key={r.who} class="chrow">
-          <span class="chwho">{r.id && <MemberFace id={r.id} size={16} />}{r.who}</span>
-          <span class="chips">{r.items.map(({ x, label }) => <span key={label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{chipText(x, label, s)}</span>)}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──

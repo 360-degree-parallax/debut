@@ -335,6 +335,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await rec(await page.locator('.t4-rec').count() ? '첫 결과(오늘 기록)' : '첫 결과(기록 안 보임)');
+  if (await page.locator('.more-results').count()) { // 결과 카드(DEC-135 P2): 큰 요약 → 한 줄 → 접힌 자세히. 숨김 값 이름이 없어야 함
+    await page.evaluate(() => { document.querySelector('.more-results').open = true; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.dataset.was = e.style.display; e.style.display = 'none'; }); document.querySelector('.more-results').scrollIntoView({ block: 'start' }); }); // 튜토리얼 덮개가 눌림을 막을 수 있어 직접 엶 · 그림용으로 잠깐 가림
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.more-results .rcard .rs').count() ? '결과 카드(요약)' : '결과 카드(요약 없음)');
+    if (await page.locator('.more-results .rs-more > summary').count()) { await page.evaluate(() => { document.querySelector('.more-results .rs-more').open = true; }); await rec('결과 카드(자세히 펼침)'); }
+    const hid = await page.evaluate(() => /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(document.querySelector('.more-results')?.textContent ?? ''));
+    if (hid) errs.push('결과 카드: 숨김 값 이름이 보임');
+    await page.evaluate(() => { document.querySelector('.more-results').open = false; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.style.display = e.dataset.was ?? ''; }); });
+  }
   await tutClear('DAY 1 밤');
   await coachRec(); // 오늘 마치기
   await page.locator('.mainbtn.go').first().click(); // 오늘 마치기

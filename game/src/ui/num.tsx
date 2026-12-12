@@ -62,3 +62,12 @@ export const Clock = ({ min }: { min: number }) => {
 };
 /** 「DAY 3」 날짜(요일은 뒤에 따로). */
 export const DayNo = ({ d }: { d: number }) => <span class="nm">DAY <span class="num">{d}</span></span>;
+
+/** 잔고를 만원 단위로 짧게: 1,234만원 · +18만원 · +3.5만원 · 만원 아래는 원. */
+export const fmtMan = (v: number, sign = false) => {
+  const pre = sign && v > 0 ? '+' : '';
+  const a = Math.abs(v);
+  if (a < 10000) return `${pre}${Math.round(v).toLocaleString('ko-KR')}원`;
+  const man = a >= 100000 ? Math.round(v / 10000) : Math.round(v / 1000) / 10;
+  return `${pre}${man.toLocaleString('ko-KR')}만원`;
+};

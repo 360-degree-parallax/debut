@@ -52,3 +52,37 @@
 /* ── 주 버튼 = 금 면(--t-accent). 한 화면에 「다음에 누를 것」 하나만 쓰는 것은 화면마다 지킴 ───── */
 button.primary, .wrap.app button.primary { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); }
 button.primary .nm small, button.primary small { color: inherit; opacity: .85; }
+
+/* ── DEC-135 P2 결과 카드: 큰 요약 한 덩어리(도장 · 그림 위 +N) → 한 줄 → 접힌 자세히. 상자는 카드 한 겹, 금 면 없음(금 면 = 다음 버튼 하나) ───── */
+.rcard { padding: var(--sp-4); margin: var(--sp-3) 0; }
+.rcard .rc-head { margin-bottom: var(--sp-2); }
+.rc2 { display: flex; flex-direction: column; gap: var(--sp-3); }
+.rs { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
+.rs-stamp { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center; }
+.rs-kind { font-size: var(--fs-xs); color: var(--t-muted); }
+.rs-grade { font-family: var(--font-serif); font-size: var(--fs-3xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); color: var(--t-text); }
+.g-great .rs-grade { color: var(--t-accent); }
+.g-fail .rs-grade { color: var(--t-warn); }
+.g-botch .rs-grade { color: var(--t-bad); }
+.rs-faces { display: grid; gap: var(--sp-3); width: 100%; justify-content: center; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rs-faces.n1 { grid-template-columns: minmax(0, 168px); }
+.rs-face { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); align-items: stretch; }
+.rs-face figcaption { text-align: center; font-size: var(--fs-sm); color: var(--t-muted); }
+.rs-pic { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: var(--t-surface-2); line-height: 0; }
+.rs-pic .dotface { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
+.rs-pic .illust { display: block; width: 100%; height: 100%; }
+.rs-pic .illust-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; image-rendering: auto; }
+.rs-chips { position: absolute; left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-2); display: flex; flex-wrap: wrap; gap: var(--sp-1); justify-content: center; line-height: 1.1; }
+.rs-chip { display: inline-flex; align-items: baseline; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); border-radius: 999px; background: var(--t-surface); border: 1px solid var(--t-line); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.rs-chip b { font-size: var(--fs-xl); font-weight: var(--fw-bold); }
+.rs-chip small { font-size: var(--fs-xs); font-family: var(--font-body); color: var(--t-muted); }
+.rs-chip.up b { color: var(--t-accent); }
+.rs-chip.down b { color: var(--t-muted); }
+.rs-others { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.rs-others .rs-chip { background: transparent; border-color: transparent; }
+.rs-others .rs-chip b { font-size: var(--fs-2xl); }
+.rs-text { margin: 0; font-size: var(--fs-md); line-height: 1.6; color: var(--t-text); }
+.rs-more { margin: 0; }
+.rs-more > summary { cursor: pointer; color: var(--t-muted); font-size: var(--fs-sm); min-height: var(--tap); display: flex; align-items: center; }
+.rs-more[open] > summary { color: var(--t-text-2); }
+.rcard.reveal .primary.wide { margin-top: var(--sp-3); }
