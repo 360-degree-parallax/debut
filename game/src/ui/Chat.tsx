@@ -228,7 +228,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={all.findIndex((x) => !isNote(x) && x.from === b.from) === i} /* 한 사람 얼굴은 방에서 처음 한 번만 */ />
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} /* 얼굴은 말하는 사람이 바뀔 때만(날짜 · 알림 줄은 묶음을 안 끊음, 내가 말하면 끊김) */ />
             </Fragment>
           );
         })}
