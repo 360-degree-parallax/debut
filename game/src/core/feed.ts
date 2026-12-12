@@ -14,6 +14,7 @@ import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, Fee
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { taskDef, type TaskResult } from './tasks';
+import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
 
 export type TimeId = 'morning' | 'evening' | 'night';
@@ -22,6 +23,7 @@ export type DraftChoice = 'ok' | 'fix' | 'block';
 export type TrollChoice = 'ignore' | 'notice' | 'report' | 'legal';
 
 export interface FeedRules {
+  photoInterval: number;
   perDay: { min: number; max: number; official: number; member: [number, number]; fan: [number, number] };
   hot: number;
   keywords: [number, number];
@@ -51,7 +53,7 @@ export interface FeedRules {
 }
 
 interface FanDef {
-  id: string; type: string; nick: string; posts: string[];
+  id: string; type: string; nick: string; handle: string; posts: string[];
   quietLine: string; backLine: string; awayLine: string; coreLine: string;
   life: string[]; moods: Record<string, number>; start?: number;
 }
@@ -363,14 +365,19 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
     }
     return null;
   }
+  const shelf = fs.photoShelf ??= { count: 0, history: [] };
+  shelf.count++;
+  const attachment = cutById(t.cutId);
+  const cut = attachment?.member === m ? attachment : undefined;
+  if (cut && !shelf.history.includes(cut.id)) shelf.history.push(cut.id);
   const fix = choice === 'fix';
   const risky = !fix && d.risky;
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
-  const text = fix ? d.fixed : d.text;
+  const text = cut ? (fix ? cut.fixed ?? cut.caption : cut.caption) : (fix ? d.fixed : d.text);
   const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
   addSignal(st, R, kind, [m], text);
   addPost(st, R, {
-    at: abs(st), kind: 'member', author: m, photo: null, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
+    at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
     lines: hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind,
   });
   const deltas: Delta[] = fix
@@ -558,11 +565,14 @@ export function feedNight(st: GameState, R: Rules): string[] {
     if (fs.lastDraft === null || day - fs.lastDraft >= V.draftEveryDays) {
       fs.lastDraft = day;
       const m = hpick(st.members, `${seedKey(st)}|draft|${day}`);
-      const item = hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % D.drafts.length;
+      const eligible = cuts.filter(c => (!c.afterDebut || st.company.debutDay != null)
+        && (!c.partner || st.members.some(other => other.id === c.partner)));
+      const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
+      const item = cut ? 0 : hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % D.drafts.length;
       const uid = `draft:d${day}:${m.id}`;
-      fs.tasks.push({ uid, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
+      fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${D.drafts[item]!.text}」 (소식 › PULSE에서 검수)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (소식 › PULSE에서 검수)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -581,13 +591,13 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
+export interface PostView { cutId?: string; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
 export interface HotView { id: string; tag: BuzzTag; title: string; up: number; members: string[]; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
 export interface TrendView { word: string; members: string[] }
-export interface FanView { id: string; nick: string; type: string; fav: boolean; status: string; last: string | null }
-export interface TaskView { uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null }
+export interface FanView { id: string; nick: string; handle: string; type: string; fav: boolean; status: string; last: string | null }
+export interface TaskView { cutId?: string; uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null }
 
 const whenOf = (at: number, now: number) => {
   const d = Math.floor((now - at) / 60);
@@ -606,9 +616,9 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   return (st.feed?.posts ?? []).slice().sort((a, b) => b.at - a.at).slice(0, limit).map((p) => {
     const likes = shown(p.likes, p.at, now, R), comments = shown(p.comments, p.at, now, R);
     const author = p.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : p.kind === 'member' ? nameOf(st, p.author) || '멤버' : fanDef(p.author)?.nick ?? '팬 계정';
-    const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬';
+    const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
-      id: p.id, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
+      id: p.id, cutId: p.cutId, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
       lines: comments > 0 ? p.lines.slice(0, Math.min(3, comments)) : [], similar: Math.max(0, comments - 3),
       when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at, ...relOf(st, p.signal),
     };
@@ -685,14 +695,14 @@ export function fansView(st: GameState, R: Rules): FanView[] {
     const def = fanDef(a.id)!;
     const last = fs.posts.slice().reverse().find((p) => p.author === a.id);
     const busy = a.busyUntil !== null && a.busyUntil >= st.day && a.stage !== 'away';
-    return { id: a.id, nick: def.nick, type: def.type, fav: a.fav, status: busy ? `조용함 · ${def.life[a.busyWhy]}` : STATUS[a.stage], last: last?.text ?? null };
+    return { id: a.id, nick: def.nick, handle: def.handle, type: def.type, fav: a.fav, status: busy ? `조용함 · ${def.life[a.busyWhy]}` : STATUS[a.stage], last: last?.text ?? null };
   });
 }
 
 export function tasksView(st: GameState): TaskView[] {
   return openTasks(st).map((t) => {
     const name = nameOf(st, t.member);
-    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, text: D.drafts[t.item]!.text, why: null };
+    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null };
     return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플' };
   });
 }

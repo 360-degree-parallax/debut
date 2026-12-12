@@ -12,6 +12,9 @@ import {
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import './feed.css';
+import { Album } from './pulse/Album';
+import { store } from './pulse/store';
+import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Seg = 'mail' | 'news' | 'pulse' | 'buzz';
@@ -61,6 +64,9 @@ export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; in
 // ── PULSE ─────────────────────────────────────────
 function Pulse({ s, run }: { s: GameState; run: Run }) {
   const [mode, setMode] = useState<'list' | 'post' | 'fans'>('list');
+  const [album, setAlbum] = useState<true | Cut | null>(null);
+  if (album) return <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store}
+    initial={album===true ? undefined : album} close={()=>setAlbum(null)} />;
   const left = officialLeft(s, R);
   const tasks = tasksView(s);
   const badge = s.feed?.badge ?? 0;
@@ -72,6 +78,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
       <div class="feed-head">
         <button class="primary" disabled={!left} onClick={() => setMode('post')}>올리기(남은 {left})</button>
         <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정{badge ? <i>{badge}</i> : null}</button>
+        <button onClick={()=>setAlbum(true)}>사진첩</button>
       </div>
       <ul class="feed-list">
         {tasks.map((t) => <li key={t.uid}><TaskCard t={t} run={run} s={s} /></li>)}
@@ -81,6 +88,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
             <div class="post-head"><b>{p.author}</b><span class="ptag">{p.tag}</span><span class="when">{p.when}</span></div>
             {p.photo && <div class="photo">{p.photo}</div>}
             <p class="ptext">{p.text}</p>
+            {p.cutId && <PhotoAddress id={p.cutId} open={setAlbum} />}
             <Rel members={p.members} src={p.src} />
             {p.scheduled
               ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
@@ -94,6 +102,14 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
+function PhotoAddress({id,open}:{id:string;open:(c:Cut)=>void}){
+  const cut=cutById(id);
+  if(!cut) return null;
+  return <button class="pulse-address" onClick={()=>open(cut)}>
+    {cut.paid?'소장컷':'무료'} · {address(cut)}
+  </button>;
+}
+
 /** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
 function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
   const [resp, setResp] = useState<TrollChoice | null>(null);
@@ -102,6 +118,7 @@ function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
       <div class="ftask">
         <div class="post-head"><b>검수 요청 — {t.member}</b></div>
         <p class="ptext">「{t.text}」</p>
+        {t.cutId && <p>첨부 사진 · {cutById(t.cutId)?.title}　{cutById(t.cutId)?.alt}</p>}
         <div class="ftask-opts">
           {(['ok', 'fix', 'block'] as DraftChoice[]).map((c) => (
             <button key={c} onClick={() => run((x) => act.feed.review(x, t.uid, c))}>{DRAFT_LABEL[c]}</button>
@@ -184,7 +201,7 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
         {fans.map((f) => (
           <li key={f.id} class="fan">
             <div class="post-head">
-              <b>{f.nick}</b><span class="ptag">{f.type}</span>
+              <b>{f.nick}</b><span class="ptag">@{f.handle}</span>
               <button class={`fav ${f.fav ? 'on' : ''}`} aria-pressed={f.fav} onClick={() => run((x) => act.feed.fav(x, f.id))}>{f.fav ? '즐겨찾기 됨' : '즐겨찾기'}</button>
             </div>
             <div class="small">{f.status}</div>
