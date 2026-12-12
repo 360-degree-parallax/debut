@@ -1,0 +1,182 @@
+[
+  {
+    "id": "T3-VOICE-001",
+    "situation": "일정_지연",
+    "intent": "ack",
+    "style": "neutral",
+    "variants": {
+      "polite": "네, {minutes}분 뒤에 맞춰 갈게요.",
+      "formal": "네, {minutes}분 뒤에 맞춰 가겠습니다.",
+      "casual": "응, {minutes}분 뒤에 맞춰 갈게."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-002",
+    "situation": "일정_지연",
+    "intent": "ack",
+    "style": "formal",
+    "variants": {
+      "polite": "변경된 시간에 맞춰 준비할게요.",
+      "formal": "변경된 시간에 맞춰 준비하겠습니다.",
+      "casual": "변경된 시간에 맞춰 준비할게."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-003",
+    "situation": "일정_지연",
+    "intent": "ack",
+    "style": "direct",
+    "variants": {
+      "polite": "{minutes}분 뒤 시작이죠. 맞춰 갈게요.",
+      "formal": "{minutes}분 뒤 시작으로 확인했습니다.",
+      "casual": "{minutes}분 뒤 시작이지. 맞춰 갈게."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-004",
+    "situation": "일정_지연",
+    "intent": "ack",
+    "style": "expressive",
+    "variants": {
+      "polite": "아, 그렇군요! {minutes}분 뒤에 맞춰 갈게요.",
+      "formal": "아, 알겠습니다! 변경된 시간에 맞추겠습니다.",
+      "casual": "아, 그렇구나! {minutes}분 뒤에 갈게."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-005",
+    "situation": "일정_지연",
+    "intent": "ack",
+    "style": "playful",
+    "variants": {
+      "polite": "시간이 조금 생겼네요. 맞춰 갈게요.",
+      "formal": "시간이 조금 생겼군요. 맞춰 가겠습니다.",
+      "casual": "시간이 조금 생겼네. 맞춰 갈게."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-006",
+    "situation": "추가_연습",
+    "intent": "request_retry",
+    "style": "neutral",
+    "variants": {
+      "polite": "한 번 더 맞춰 봐도 될까요?",
+      "formal": "한 차례 더 맞춰 봐도 되겠습니까?",
+      "casual": "한 번 더 맞춰 봐도 될까?"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-007",
+    "situation": "추가_연습",
+    "intent": "request_retry",
+    "style": "formal",
+    "variants": {
+      "polite": "한 차례 더 연습해 봐도 괜찮을까요?",
+      "formal": "한 차례 더 연습해도 괜찮겠습니까?",
+      "casual": "한 차례 더 연습해도 괜찮을까?"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-008",
+    "situation": "추가_연습",
+    "intent": "request_retry",
+    "style": "direct",
+    "variants": {
+      "polite": "한 번만 더 연습하고 싶어요.",
+      "formal": "한 번 더 연습하고 싶습니다.",
+      "casual": "한 번만 더 연습하고 싶어."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-009",
+    "situation": "추가_연습",
+    "intent": "request_retry",
+    "style": "expressive",
+    "variants": {
+      "polite": "아, 한 번만 더 맞춰 보고 싶어요!",
+      "formal": "한 번 더 맞춰 보고 싶습니다!",
+      "casual": "아, 한 번만 더 맞춰 보고 싶어!"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-010",
+    "situation": "추가_연습",
+    "intent": "request_retry",
+    "style": "playful",
+    "variants": {
+      "polite": "아직 한 판 더 남겨 두고 싶어요. 괜찮을까요?",
+      "formal": "한 판 더 남겨 두고 싶습니다. 괜찮겠습니까?",
+      "casual": "한 판 더 남겨 두고 싶어. 괜찮을까?"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-011",
+    "situation": "정산_안내",
+    "intent": "request_detail",
+    "style": "neutral",
+    "variants": {
+      "polite": "공제 내역도 확인할 수 있을까요?",
+      "formal": "공제 내역도 확인할 수 있겠습니까?",
+      "casual": "공제 내역도 확인할 수 있을까?"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-012",
+    "situation": "정산_안내",
+    "intent": "request_detail",
+    "style": "formal",
+    "variants": {
+      "polite": "공제 항목별 내역을 확인하고 싶어요.",
+      "formal": "공제 항목별 내역을 확인하고 싶습니다.",
+      "casual": "공제 항목별 내역을 확인하고 싶어."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-013",
+    "situation": "정산_안내",
+    "intent": "request_detail",
+    "style": "direct",
+    "variants": {
+      "polite": "공제 내역도 보내 주세요.",
+      "formal": "공제 내역도 보내 주시기 바랍니다.",
+      "casual": "공제 내역도 보내 줘."
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-014",
+    "situation": "정산_안내",
+    "intent": "request_detail",
+    "style": "soft",
+    "variants": {
+      "polite": "혹시 공제 내역도 받아 볼 수 있을까요?",
+      "formal": "혹시 공제 내역도 받아 볼 수 있겠습니까?",
+      "casual": "혹시 공제 내역도 받아 볼 수 있을까?"
+    },
+    "weight": 1
+  },
+  {
+    "id": "T3-VOICE-015",
+    "situation": "정산_안내",
+    "intent": "request_detail",
+    "style": "plain",
+    "variants": {
+      "polite": "공제 내역도 보고 싶어요.",
+      "formal": "공제 내역도 보고 싶습니다.",
+      "casual": "공제 내역도 보고 싶어."
+    },
+    "weight": 1
+  }
+]

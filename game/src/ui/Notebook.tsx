@@ -14,6 +14,7 @@ import {
   companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, nbText, pairCells, pairDetail, recordRows,
   type MemberCardView, type RecState, type RelDetail,
 } from './notebook-view';
+import { TutorialLock } from './TutorialLock';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -46,14 +47,16 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 }
 
 export function Notebook({ s, run }: { s: GameState; run: Run }) {
-  const [tab, setTab] = useState<NbTab>('member');
+  const [pickedTab, setTab] = useState<NbTab>('member');
+  const relLocked = !featureOpen(s, 'social', R);
+  const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   const open = followPending(s).length;
   return (
     <section class="notebook pane pane-note nb">
       <nav class="nb-tabs" role="tablist" aria-label="수첩">
         {TABS.map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label}{t === 'rec' && open > 0 ? <i aria-label={`${open}건`}>{open}</i> : null}
+          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
+            {label}{t === 'rel' && relLocked && <TutorialLock day={R.opening.unlocks.social} />}{t === 'rec' && open > 0 ? <i aria-label={`${open}건`}>{open}</i> : null}
           </button>
         ))}
       </nav>
@@ -158,7 +161,7 @@ function RelTab({ s }: { s: GameState }) {
   if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
   const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
   const members = s.members;
-  const cells = pairCells(s);
+  const cells = pairCells(s, R);
   const cellOf = (a: string, b: string) => cells.find((c) => c.key === (a < b ? `${a}|${b}` : `${b}|${a}`));
   const detail: RelDetail | null = !sel ? null
     : group === 'pair' ? (() => { const [a, b] = sel.split('|'); return a && b ? pairDetail(s, a, b, R) : null; })()

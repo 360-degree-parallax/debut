@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEBUT · 오늘 일정 시안</title>
+<style>
+:root{color-scheme:dark;--bg:#17181b;--panel:#25272c;--quiet:#aeb2bb;--ink:#f3f0ed;--line:#41454e;--accent:#dedfe8;font:15px/1.55 Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:clamp(12px,3vw,24px)}h1,h2,h3,p{margin:0}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.brand{font-weight:800;letter-spacing:.15em;font-size:17px}.meta,output{font-variant-numeric:tabular-nums}
+small,.muted{color:var(--quiet)}section{margin-top:18px}h1{font-size:24px;line-height:1.2;margin:14px 0 5px}h2{font-size:15px;margin-bottom:7px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+button{font:inherit;color:inherit;background:#2b2e35;border:1px solid #626671;border-radius:5px;min-height:44px;padding:6px 9px;cursor:pointer;overflow-wrap:anywhere}
+button:focus-visible{outline:2px solid white;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+.slot{text-align:left;min-height:66px;display:grid;align-content:start;gap:3px}.slot[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.slot b{font-size:13px}.slot span{font-size:12px;color:var(--quiet)}
+.stack{display:grid;gap:8px}.card{padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:7px;display:grid;gap:5px}
+.card h3{font-size:17px;line-height:1.3}.card p{line-height:1.4}.card small{font-size:12px}.card .deadline{color:#efc49c}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.row button{font-size:13px}.row .secondary{background:transparent}
+.avatar{width:32px;height:32px;image-rendering:pixelated;object-fit:contain;border-radius:4px;background:#6e727b}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}.primary{background:var(--accent);color:#1c1e24;font-weight:800}
+#outcome{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}#outcome[hidden], [hidden]{display:none!important}
+#context{color:var(--quiet);min-height:1.5em;margin-top:7px}#detail{margin-top:8px;padding-left:10px;border-left:2px solid #6f7481}
+@media(min-width:590px){.stack{grid-template-columns:1fr 1fr}.card{align-content:start}}
+</style>
+<header><b class="brand">DEBUT</b><small class="meta">DAY 12 · 평가 D−2</small></header>
+<main>
+<h1>오늘</h1>
+<p class="muted">내일 팀 리허설 · 점심 이후 트레이너와 방송 리허설 시간이 겹쳐요.</p>
+<section aria-label="일정">
+  <h2>일정 편성</h2><div class="slots" id="slots"></div>
+  <p id="context" aria-live="polite"></p>
+</section>
+<section aria-label="할 일">
+  <h2>선택 가능한 일정</h2>
+  <div class="stack">
+    <article class="card">
+      <small>트레이닝 · 어제 연습의 후속</small><h3>어제 못 넘긴 후렴</h3>
+      <p class="row"><img class="avatar" src="../../public/roster/pixel/portrait/T04.png" width="32" height="32" alt=""><span>탁이현 “후렴만 다시 들어봐 주실 수 있어요?”</span></p>
+      <small>오후 트레이너 동행 또는 저녁 자율 점검</small>
+      <div class="row"><button class="secondary" id="listen">이야기 듣기</button><button data-act="coach">후렴 재연습 배치</button></div>
+    </article>
+    <article class="card">
+      <small>스케줄 · 방송 제작진</small><h3>리허설 대타 문의</h3>
+      <p class="deadline">오늘 답변 · 방송 리허설은 오후 고정</p>
+      <small>수락하면 현장 무대 기회를 얻어요. 넘기면 이번 제안이 닫혀요.</small>
+      <div class="row"><button class="secondary" id="offer">제안 보기</button><button data-act="field">대타 리허설 배치</button></div>
+    </article>
+    <article class="card"><small>직접 일정</small><h3>팀 동선 점검</h3>
+      <p>오전에 팀을 모아 합을 확인해요.</p><div class="row"><button data-act="team">팀 연습 배치</button></div>
+    </article>
+    <article class="card"><small>직접 일정</small><h3>휴식</h3>
+      <p>비워 둔 시간에 회복을 넣어요.</p><div class="row"><button data-act="rest">휴식 배치</button></div>
+    </article>
+  </div>
+  <p id="detail" hidden aria-live="polite"></p>
+</section>
+<div class="actions"><button id="run" class="primary">하루 실행</button><button id="reset">초기화</button></div>
+<section id="outcome" hidden aria-label="밤 결과" aria-live="polite"></section>
+<p><small>플레이 시안 · 아래 결과는 구조 검증용 예시 데이터입니다.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['오전','오후','저녁'];
+const slotState=[null,null,null];
+const options={
+ team:{slots:[0],text:()=> '팀 동선 점검'},
+ coach:{slots:[1,2],text:i=>i===1?'후렴 · 트레이너':'후렴 · 자율'},
+ field:{slots:[1],text:()=> '대타 리허설'},
+ rest:{slots:[0,1,2],text:()=> '휴식'}
+};
+let slot=1;
+function draw(){
+ $('slots').replaceChildren();
+ names.forEach((name,i)=>{
+  const button=document.createElement('button');button.className='slot';button.setAttribute('aria-pressed',String(slot===i));
+  const heading=document.createElement('b');heading.textContent=name;
+  const value=document.createElement('span');value.textContent=slotState[i]?options[slotState[i]].text(i):'미배정';
+  button.append(heading,value);button.onclick=()=>{slot=i;draw();$('context').textContent=name+'에 배치할 일을 고르세요.';$('slots').children[i].focus();};$('slots').append(button);
+ });
+}
+function notify(text){$('context').textContent=text;}
+function put(key){
+ const option=options[key];
+ if(!option.slots.includes(slot)){notify(option.text(option.slots[0])+'은 '+option.slots.map(i=>names[i]).join(' 또는 ')+'에 배치할 수 있어요.');return;}
+ const before=slotState[slot];
+ slotState[slot]=key;
+ if(key!=='rest')for(let i=0;i<slotState.length;i++)if(i!==slot&&slotState[i]===key)slotState[i]=null;
+ draw();$('outcome').hidden=true;notify(names[slot]+'에 '+option.text(slot)+' 배치.'+(before&&before!==key?' 기존 일정은 목록에 남아요.':''));
+}
+document.querySelectorAll('[data-act]').forEach(button=>button.onclick=()=>put(button.dataset.act));
+function details(text){$('detail').textContent=text;$('detail').hidden=false;}
+$('listen').onclick=()=>details('탁이현 “오후엔 선생님한테 짚어 달라고 할 수 있어요. 저녁에 하면 녹음해서 혼자 들어볼게요.”');
+$('offer').onclick=()=>details('제작진 메일 · 오후 현장 리허설에 빈자리가 났어요. 오늘 일정에 배치하면 이번 출연 기회를 잡습니다.');
+$('run').onclick=()=>{
+ const list=$('outcome');list.replaceChildren();
+ const title=document.createElement('h2');title.textContent='밤 결과';list.append(title);
+ const results=[
+  slotState.includes('team')?'팀 동선 점검 완료.':'팀 동선은 점검할 시간이 없었어요.',
+  slotState[1]==='coach'?'이현 · 트레이너와 후렴 진입을 교정했어요. “이제 어디서 숨 쉬는지 알겠어요.”':
+   slotState[2]==='coach'?'이현 · 녹음을 남겼어요. “내일 이 부분만 같이 들어봐 주실래요?”':
+   '이현 · 후렴 점검을 보류했어요.',
+  slotState[1]==='field'?'외부 일정 · 방송 리허설에 참석했어요.':'외부 일정 · 이번 대타 제안은 닫혔어요.',
+  slotState.includes('rest')?'회복 시간을 확보했어요.':'오늘은 회복 시간까지 확보하진 못했어요.'
+ ];
+ for(const t of results){const p=document.createElement('p');p.textContent=t;list.append(p);}
+ list.hidden=false;list.scrollIntoView({block:'nearest'});
+};
+$('reset').onclick=()=>{slotState.fill(null);slot=1;$('detail').hidden=true;$('outcome').hidden=true;draw();notify('오후에 배치할 일을 고르세요.');};
+draw();notify('오후에 배치할 일을 고르세요.');
+</script>
+</html>

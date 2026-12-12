@@ -1,6 +1,8 @@
 // 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
 // 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
 // 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
+import { TutorialLock } from './TutorialLock';
+import { featureOpen } from '../core/opening';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CHAT, absNow, arrived, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
@@ -73,7 +75,8 @@ export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose:
   const [room, setRoom] = useState<string | null>(null);
   useEffect(() => { if (want) setRoom(want.room); }, [want?.n]); // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   const open = chatOpen(s, R);
-  if (room) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
+  const groupLocked = !featureOpen(s, 'social', R);
+  if (room && (room !== 'group' || !groupLocked)) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
   const list = rooms(s);
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
@@ -90,8 +93,9 @@ export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose:
         </p>
       )}
       <ul class="chat-rooms">
+        {groupLocked && <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={R.opening.unlocks.social} /></button></li>}
         {!open && list.every((r) => r.last < 0) && <li class="muted small chat-empty">아직 연락이 없다.</li>}
-        {list.filter((r) => r.kind !== 'junk').map((r) => <RoomRow key={r.id} r={r} onOpen={() => setRoom(r.id)} />)}
+        {list.filter((r) => r.kind !== 'junk' && (!groupLocked || r.kind !== 'group')).map((r) => <RoomRow key={r.id} r={r} onOpen={() => setRoom(r.id)} />)}
         {list.filter((r) => r.kind === 'junk').map((r) => (
           <li key={r.id} class="chat-junk"><button onClick={() => setRoom(r.id)}><span>잡연락</span><span class="muted small">{r.preview}</span></button></li>
         ))}

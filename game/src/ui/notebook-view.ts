@@ -1,7 +1,7 @@
 // 수첩 · 나 화면이 읽는 값(W05 · W06, DEC-102). 화면 층이 쓰는 순수 함수만 — 엔진 상태를 읽고 보이는 값만 내보낸다.
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 만들지 않는다. 새 글은 data/notebook-ui.json(자리글, DEC-100).
 import uiJson from '../../data/notebook-ui.json';
-import type { Rules } from '../core/config';
+import { RULES, type Rules } from '../core/config';
 import { idolBadge, observationLine } from '../core/idol';
 import { followOf, followPending } from '../core/followup';
 import { won } from '../core/ledger';
@@ -128,19 +128,19 @@ const tagView = (s: GameState, tag: { tag: keyof typeof TAG_LABEL; subject: stri
 };
 
 /** 멤버 조합 10쌍(5명이면). 위 삼각 순서 = 멤버 순서. */
-export function pairCells(s: GameState): RelCell[] {
+export function pairCells(s: GameState, R: Rules = RULES): RelCell[] {
   const out: RelCell[] = [];
   for (let i = 0; i < s.members.length; i++) for (let j = i + 1; j < s.members.length; j++) {
     const A = s.members[i]!, B = s.members[j]!, k = pairKey(A.id, B.id);
     const rel = s.rel.pairs[k];
     const tags = s.tags.filter((t) => (t.tag === 'nemesis' && t.subject === k) || (t.tag === 'soloRival' && ((t.subject === A.id && t.target === B.id) || (t.subject === B.id && t.target === A.id)))).map((t) => tagView(s, t));
-    out.push({ key: k, a: A.name, b: B.name, label: rel?.high ? pairType(rel) : null, tags });
+    out.push({ key: k, a: A.name, b: B.name, label: rel?.high ? pairType(rel, s, R) : null, tags });
   }
   return out;
 }
 
 export function pairDetail(s: GameState, a: string, b: string, R: Rules): RelDetail | null {
-  const cell = pairCells(s).find((c) => c.key === pairKey(a, b));
+  const cell = pairCells(s, R).find((c) => c.key === pairKey(a, b));
   if (!cell) return null;
   const subj: Subject = { target: 'pair', a, b };
   return { title: `${cell.a} · ${cell.b}`, label: cell.label, tags: cell.tags, oneLiner: s.rel.pairs[cell.key] ? pickOneLiner(s, subj, R, false)?.text ?? null : null, causes: causes(s, [[a, b], [b, a]]) };

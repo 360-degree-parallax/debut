@@ -35,7 +35,7 @@ export function cellOf(st: GameState, s: Subject, R: Rules): { state: string; ba
     return { state: step, band: `로열_${step}` };
   }
   const rel = st.rel.pairs[pairKey(s.a, s.b)]!;
-  return { state: pairType(rel), band: `크랙_${band3(rel.crack, R.guardCrackBands)}` };
+  return { state: pairType(rel, st, R), band: `크랙_${band3(rel.crack, R.guardCrackBands)}` };
 }
 
 function subjectKey(s: Subject): string {

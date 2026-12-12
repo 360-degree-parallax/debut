@@ -192,7 +192,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await fwStep('DAY 4', 'day4-link')) await page.locator('.fw-go').first().click(); // LINK 열기 → 채팅 탭
   await page.waitForTimeout(80);
   await rec('DAY 4 대화 뒤 채팅');
-  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 7(보고 날) 아침까지
   if (await page.locator('.modal .fw').count()) { await fwStep('DAY 7', 'day7-report'); await page.locator('.fw-go').first().click(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
   await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
@@ -205,7 +205,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '빠른 시작(시험 멤버)');
   // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
-  for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
+  for (const t of ['스케줄', '메세지', '브리핑', '프로필', '사무실']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
@@ -217,7 +217,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
   const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
-  await page.locator('.mtabs button', { hasText: '수첩' }).click();
+  await page.locator('.mtabs button', { hasText: '프로필' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.nb-cards .nb-mcard').count() >= 3 ? '수첩 멤버(카드)' : '수첩 멤버(카드 수 안 맞음)');
   await tap44('수첩 멤버');
@@ -239,7 +239,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('수첩 기록');
   for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
   await tap44('수첩 기록');
-  await page.locator('.mtabs button', { hasText: '나' }).click();
+  await page.locator('.mtabs button', { hasText: '사무실' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
   await page.locator('.me-area').first().click();
@@ -252,18 +252,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('나 설정');
   // P0-3 결과 후속 톡(팬 소통 방송 대실패 → 멤버 톡 · 답 고르기)
   await dev(page, '후속 톡 시험');
-  await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  await page.locator('.mtabs button', { hasText: '메세지' }).click();
   await page.waitForTimeout(80);
   const fuRoom = page.locator('.chat-room').first(); // 후속 톡이 막 들어온 방(가장 최근 멤버 방)
   if (await fuRoom.count()) await fuRoom.click();
   await page.waitForTimeout(80);
   await rec(await page.locator('.chat-opts .chat-opt').count() ? '후속 톡' : '후속 톡(안 열림)');
   if (await page.locator('.chat-back').count()) await page.locator('.chat-back').click();
-  await page.locator('.mtabs button', { hasText: '나' }).click();
+  await page.locator('.mtabs button', { hasText: '사무실' }).click();
   await nbTab('설정');
   await page.waitForTimeout(80);
   // 오늘(와이어프레임 v2, DEC-108): ① 홈(장면 · 두 타일 · 하루 시작) → 멤버 상세 → ② 카드 목록 · 직접 일정 잡기 → 칸 채우기 → 진행 중 · 밤 결과(③)
-  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   await closeUrgent(); await closeLife();
   await page.waitForTimeout(60);
   // 주 버튼이 한 화면 안에 보이고 56px인지(아래 고정)
@@ -333,7 +333,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.night').count()) await mainBtn('오늘 밤 요약');
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
-  await page.locator('.mtabs button', { hasText: '나' }).click(); // 아래 저장 칸 검사는 나 탭에서
+  await page.locator('.mtabs button', { hasText: '사무실' }).click(); // 아래 저장 칸 검사는 나 탭에서
   await page.waitForTimeout(60);
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
@@ -342,7 +342,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
-  await page.locator('.mtabs button', { hasText: '수첩' }).click();
+  await page.locator('.mtabs button', { hasText: '프로필' }).click();
   await nbTab('멤버');
   await page.locator('.nb-mcard').first().click();
   await page.waitForTimeout(60);
@@ -391,7 +391,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
   }
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
-  await page.locator('.mtabs button', { hasText: '나' }).click();
+  await page.locator('.mtabs button', { hasText: '사무실' }).click();
   await nbTab('설정');
   await page.waitForTimeout(60);
   const logBox = page.locator('.logbox');
@@ -412,7 +412,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
   }
   // 소식 탭: PULSE(목록) · 올리기(사진 → 톤 → 시각) · 팬 계정 · BUZZ(핫게 · 키워드)
-  await page.locator('.mtabs button', { hasText: '소식' }).click();
+  await page.locator('.mtabs button', { hasText: '브리핑' }).click();
   await page.locator('.newspane .seg button', { hasText: '메일' }).click();
   await page.waitForTimeout(60);
   await rec('소식 메일');
@@ -438,7 +438,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();
   // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
-  await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  await page.locator('.mtabs button', { hasText: '메세지' }).click();
   await page.locator('.chat-room').first().click();
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
@@ -514,7 +514,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 떠난 멤버 근황(DEC-098): 개발자 시험으로 소식 + 바깥 인물 톡 → 그 방(답 셋)
   await dev(page, '떠난 멤버 근황 시험');
-  await page.locator('.mtabs button', { hasText: '채팅' }).click();
+  await page.locator('.mtabs button', { hasText: '메세지' }).click();
   await page.waitForTimeout(80);
   if (await page.locator('.chat-room[data-room^="alumni:"]').count()) {
     await page.locator('.chat-room[data-room^="alumni:"]').first().click();
@@ -522,7 +522,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.chat-opts .chat-opt').count() ? '떠난 멤버 톡' : '떠난 멤버 톡(답 안 보임)');
     await page.locator('.chat-back').click();
   } else await rec('떠난 멤버 톡(안 옴)');
-  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   // 급한 사건 창: 멤버 체력을 낮춘 뒤 하루 시작 → 오전이 끝나면 아프다는 톡(급한 사건)
   await dev(page, '멤버1 체력 10(사건 시험)');
   const choice = (t) => page.locator('.choices .choice', { hasText: t }).first();
@@ -558,7 +558,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
   await dev(page, '활동 첫날로'); await closeLife();
-  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
   await dev(page, '활동 한 주 넘기기'); await closeLife();
   await rec(await page.locator('.modal .act-rank').count() ? '순위 카드' : '순위 카드(안 열림)');

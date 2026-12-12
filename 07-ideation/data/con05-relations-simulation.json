@@ -1,0 +1,1905 @@
+{
+  "status": "simulation_proposal",
+  "source": "con05-relations-balance.json",
+  "assumptions": "Representative independent manager/member-pair/company records. All scheduled events valid, distinct, successful where applicable; no resource or probability model. Weekly and 30-day repeating schedules; day 0 last contacts. No heart. Decay after graceDays.",
+  "schedules": {
+    "균형형": {
+      "weekly": {
+        "1": [
+          "schedule_adjust",
+          "joint_success"
+        ],
+        "3": [
+          "meal",
+          "fair_competition"
+        ],
+        "5": [
+          "promise_kept",
+          "help",
+          "rest_guaranteed"
+        ],
+        "6": [
+          "empathy"
+        ]
+      },
+      "monthly": {
+        "15": [
+          "opportunity_secured",
+          "activity_support"
+        ]
+      }
+    },
+    "집중형": {
+      "weekly": {
+        "1": [
+          "schedule_adjust",
+          "joint_success"
+        ],
+        "2": [
+          "meal",
+          "empathy"
+        ],
+        "3": [
+          "meal"
+        ],
+        "4": [
+          "empathy"
+        ],
+        "5": [
+          "promise_kept",
+          "fair_competition"
+        ],
+        "6": [
+          "meal",
+          "boundary_respected"
+        ],
+        "7": [
+          "activity_support"
+        ]
+      },
+      "monthly": {
+        "15": [
+          "opportunity_secured"
+        ]
+      }
+    },
+    "실적형": {
+      "weekly": {
+        "1": [
+          "schedule_adjust",
+          "joint_success"
+        ],
+        "3": [
+          "promise_kept",
+          "fair_competition"
+        ],
+        "5": [
+          "schedule_adjust",
+          "joint_success"
+        ],
+        "6": [
+          "activity_support"
+        ]
+      },
+      "monthly": {
+        "15": [
+          "opportunity_secured"
+        ]
+      }
+    },
+    "방치형": {
+      "weekly": {},
+      "monthly": {}
+    },
+    "독단형": {
+      "weekly": {
+        "1": [
+          "schedule_missed",
+          "role_avoidance"
+        ],
+        "3": [
+          "work_promise_broken",
+          "room_conflict"
+        ],
+        "5": [
+          "forced_ad"
+        ]
+      },
+      "monthly": {
+        "15": [
+          "blame_shift",
+          "settlement_hidden",
+          "credit_theft"
+        ]
+      }
+    },
+    "회복형": {
+      "weekly": {
+        "1": [
+          "schedule_adjust",
+          "joint_success"
+        ],
+        "5": [
+          "meal",
+          "rest_guaranteed"
+        ]
+      },
+      "monthly": {},
+      "special": {
+        "7": [
+          "secret_disclosed",
+          "credit_theft",
+          "settlement_hidden"
+        ],
+        "14": [
+          "apology_repair",
+          "conflict_repair",
+          "settlement_corrected"
+        ],
+        "21": [
+          "apology_repair",
+          "conflict_repair"
+        ]
+      }
+    },
+    "공백형": {
+      "weekly": {
+        "3": [
+          "joint_success"
+        ],
+        "6": [
+          "meal",
+          "rest_guaranteed"
+        ]
+      },
+      "monthly": {
+        "15": [
+          "activity_support"
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "균형형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 55,
+            "chemistry": 35,
+            "guard": 20,
+            "heart": null,
+            "combi": 45,
+            "battle": 28,
+            "crack": 0,
+            "royal": 62,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 78,
+            "chemistry": 50,
+            "guard": 20,
+            "heart": null,
+            "combi": 63,
+            "battle": 37,
+            "crack": 0,
+            "royal": 71,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 100,
+            "chemistry": 95,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 64,
+            "crack": 0,
+            "royal": 95,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "rapport": 54,
+          "combi": 82,
+          "chemistry": 97,
+          "royal": 105,
+          "battle": 171
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 55,
+            "chemistry": 35,
+            "guard": 20,
+            "heart": null,
+            "combi": 45,
+            "battle": 28,
+            "crack": 0,
+            "royal": 61.5,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 73.5,
+            "chemistry": 50,
+            "guard": 20,
+            "heart": null,
+            "combi": 62.25,
+            "battle": 37,
+            "crack": 0,
+            "royal": 68.25,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 97,
+            "chemistry": 84.25,
+            "guard": 20,
+            "heart": null,
+            "combi": 89.5,
+            "battle": 64,
+            "crack": 0,
+            "royal": 84.5,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 96,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "rapport": 105,
+          "combi": 145,
+          "chemistry": 164,
+          "battle": 171,
+          "royal": 225
+        }
+      }
+    },
+    "집중형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 55,
+            "chemistry": 38,
+            "guard": 18,
+            "heart": null,
+            "combi": 43,
+            "battle": 28,
+            "crack": 0,
+            "royal": 63,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 78,
+            "chemistry": 53.5,
+            "guard": 12,
+            "heart": null,
+            "combi": 55,
+            "battle": 37,
+            "crack": 0,
+            "royal": 72,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 100,
+            "chemistry": 92,
+            "guard": 0,
+            "heart": null,
+            "combi": 79,
+            "battle": 64,
+            "crack": 0,
+            "royal": 96,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 0,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 0,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "rapport": 54,
+          "royal": 98,
+          "chemistry": 102,
+          "combi": 134,
+          "battle": 173
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 55,
+            "chemistry": 38,
+            "guard": 18,
+            "heart": null,
+            "combi": 43,
+            "battle": 28,
+            "crack": 0,
+            "royal": 62.25,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 73.5,
+            "chemistry": 53.5,
+            "guard": 12,
+            "heart": null,
+            "combi": 55,
+            "battle": 37,
+            "crack": 0,
+            "royal": 69,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 97,
+            "chemistry": 82.82,
+            "guard": 0,
+            "heart": null,
+            "combi": 74.5,
+            "battle": 64,
+            "crack": 0,
+            "royal": 84.75,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 0,
+            "heart": null,
+            "combi": 93.25,
+            "battle": 100,
+            "crack": 0,
+            "royal": 97.5,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 0,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "골든 듀오",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "rapport": 105,
+          "chemistry": 172,
+          "battle": 173,
+          "royal": 203,
+          "combi": 239
+        }
+      }
+    },
+    "실적형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 56,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 44.5,
+            "battle": 28,
+            "crack": 0,
+            "royal": 63,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 78,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 55,
+            "battle": 37,
+            "crack": 0,
+            "royal": 72,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 100,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 80.5,
+            "battle": 64,
+            "crack": 0,
+            "royal": 99,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          }
+        ],
+        "sat": {
+          "rapport": 52,
+          "royal": 97,
+          "combi": 134,
+          "battle": 171
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 56,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 44.5,
+            "battle": 28,
+            "crack": 0,
+            "royal": 62.25,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 73.5,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 55,
+            "battle": 37,
+            "crack": 0,
+            "royal": 69,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 90,
+            "rapport": 97,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 75.68,
+            "battle": 64,
+            "crack": 0,
+            "royal": 86.25,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 93.73,
+            "battle": 100,
+            "crack": 0,
+            "royal": 97.5,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 100,
+            "crack": 0,
+            "royal": 100,
+            "manager": "존중",
+            "pair": "골든 듀오",
+            "stage": 2
+          }
+        ],
+        "sat": {
+          "rapport": 105,
+          "battle": 171,
+          "royal": 202,
+          "combi": 239
+        }
+      }
+    },
+    "방치형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 180,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 0,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 365,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 0,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          }
+        ],
+        "sat": {}
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 180,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 0,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 365,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 0,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          }
+        ],
+        "sat": {}
+      }
+    },
+    "독단형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 38,
+            "chemistry": 30,
+            "guard": 31,
+            "heart": null,
+            "combi": 32,
+            "battle": 25,
+            "crack": 11,
+            "royal": 53,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 30,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 79,
+            "heart": null,
+            "combi": 0,
+            "battle": 20.2,
+            "crack": 61,
+            "royal": 20,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 90,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 2.2,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 180,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 0,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 365,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 0,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          }
+        ],
+        "sat": {
+          "guard": 43,
+          "crack": 45
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 38,
+            "chemistry": 30,
+            "guard": 31,
+            "heart": null,
+            "combi": 32,
+            "battle": 25,
+            "crack": 11,
+            "royal": 53,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 30,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 79,
+            "heart": null,
+            "combi": 0,
+            "battle": 20.2,
+            "crack": 61,
+            "royal": 20,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 90,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 2.2,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 180,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 0,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          },
+          {
+            "day": 365,
+            "rapport": 0,
+            "chemistry": 30,
+            "guard": 100,
+            "heart": null,
+            "combi": 0,
+            "battle": 0,
+            "crack": 100,
+            "royal": 0,
+            "manager": "무관심",
+            "pair": "비즈니스",
+            "stage": 0
+          }
+        ],
+        "sat": {
+          "guard": 43,
+          "crack": 45
+        }
+      }
+    },
+    "회복형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 52,
+            "chemistry": 24,
+            "guard": 35,
+            "heart": null,
+            "combi": 35,
+            "battle": 25,
+            "crack": 12,
+            "royal": 50,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 60,
+            "chemistry": 30,
+            "guard": 23,
+            "heart": null,
+            "combi": 51,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 61,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 76,
+            "chemistry": 48,
+            "guard": 23,
+            "heart": null,
+            "combi": 75,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 79,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 100,
+            "chemistry": 74,
+            "guard": 23,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 3
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 100,
+            "guard": 23,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "combi": 148,
+          "royal": 166,
+          "rapport": 169,
+          "chemistry": 271
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 52,
+            "chemistry": 24,
+            "guard": 35,
+            "heart": null,
+            "combi": 35,
+            "battle": 25,
+            "crack": 12,
+            "royal": 49.5,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 60,
+            "chemistry": 30,
+            "guard": 23,
+            "heart": null,
+            "combi": 51,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 60.5,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 72,
+            "chemistry": 48,
+            "guard": 23,
+            "heart": null,
+            "combi": 71.25,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 74,
+            "manager": "존중",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 88,
+            "chemistry": 70.5,
+            "guard": 23,
+            "heart": null,
+            "combi": 92.25,
+            "battle": 0,
+            "crack": 0,
+            "royal": 89,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 3
+          },
+          {
+            "day": 365,
+            "rapport": 100,
+            "chemistry": 95,
+            "guard": 23,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 4
+          }
+        ],
+        "sat": {
+          "combi": 253,
+          "royal": 327,
+          "rapport": 330
+        }
+      }
+    },
+    "공백형": {
+      "base": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 50,
+            "chemistry": 32,
+            "guard": 20,
+            "heart": null,
+            "combi": 43,
+            "battle": 25,
+            "crack": 0,
+            "royal": 62,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 50,
+            "chemistry": 38,
+            "guard": 20,
+            "heart": null,
+            "combi": 52,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 71,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 50,
+            "chemistry": 56,
+            "guard": 20,
+            "heart": null,
+            "combi": 79,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 95,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 50,
+            "chemistry": 80,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 365,
+            "rapport": 50,
+            "chemistry": 100,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 3
+          }
+        ],
+        "sat": {
+          "royal": 105,
+          "combi": 136,
+          "chemistry": 244
+        }
+      },
+      "cap": {
+        "out": [
+          {
+            "day": 0,
+            "rapport": 50,
+            "chemistry": 30,
+            "guard": 20,
+            "heart": null,
+            "combi": 40,
+            "battle": 25,
+            "crack": 0,
+            "royal": 60,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 7,
+            "rapport": 50,
+            "chemistry": 32,
+            "guard": 20,
+            "heart": null,
+            "combi": 43,
+            "battle": 25,
+            "crack": 0,
+            "royal": 61.5,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 30,
+            "rapport": 50,
+            "chemistry": 38,
+            "guard": 20,
+            "heart": null,
+            "combi": 52,
+            "battle": 20.2,
+            "crack": 0,
+            "royal": 68.25,
+            "manager": "존중",
+            "pair": "비즈니스",
+            "stage": 1
+          },
+          {
+            "day": 90,
+            "rapport": 50,
+            "chemistry": 56,
+            "guard": 20,
+            "heart": null,
+            "combi": 74.5,
+            "battle": 2.2,
+            "crack": 0,
+            "royal": 84.75,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 180,
+            "rapport": 50,
+            "chemistry": 75,
+            "guard": 20,
+            "heart": null,
+            "combi": 93.25,
+            "battle": 0,
+            "crack": 0,
+            "royal": 95.75,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 2
+          },
+          {
+            "day": 365,
+            "rapport": 50,
+            "chemistry": 97,
+            "guard": 20,
+            "heart": null,
+            "combi": 100,
+            "battle": 0,
+            "crack": 0,
+            "royal": 100,
+            "manager": "유대",
+            "pair": "소울메이트",
+            "stage": 3
+          }
+        ],
+        "sat": {
+          "royal": 223,
+          "combi": 241
+        }
+      }
+    }
+  },
+  "headroomAlternative": {
+    "균형형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 51.24,
+          "chemistry": 31.74,
+          "guard": 20,
+          "heart": null,
+          "combi": 41.49,
+          "battle": 26.13,
+          "crack": 0,
+          "royal": 60.4
+        },
+        {
+          "day": 30,
+          "rapport": 57.93,
+          "chemistry": 36.7,
+          "guard": 20,
+          "heart": null,
+          "combi": 46.56,
+          "battle": 29.41,
+          "crack": 0,
+          "royal": 62.16
+        },
+        {
+          "day": 90,
+          "rapport": 70.06,
+          "chemistry": 49.53,
+          "guard": 20,
+          "heart": null,
+          "combi": 56.74,
+          "battle": 38.39,
+          "crack": 0,
+          "royal": 66.46
+        },
+        {
+          "day": 180,
+          "rapport": 82.07,
+          "chemistry": 63.04,
+          "guard": 20,
+          "heart": null,
+          "combi": 68.83,
+          "battle": 49.37,
+          "crack": 0,
+          "royal": 71.87
+        },
+        {
+          "day": 365,
+          "rapport": 93.63,
+          "chemistry": 81.07,
+          "guard": 20,
+          "heart": null,
+          "combi": 84.04,
+          "battle": 65.81,
+          "crack": 0,
+          "royal": 80.21
+        }
+      ],
+      "sat": {}
+    },
+    "집중형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 51.24,
+          "chemistry": 32.76,
+          "guard": 18,
+          "heart": null,
+          "combi": 40.9,
+          "battle": 26.13,
+          "crack": 0,
+          "royal": 60.6
+        },
+        {
+          "day": 30,
+          "rapport": 57.93,
+          "chemistry": 37.79,
+          "guard": 12,
+          "heart": null,
+          "combi": 44.37,
+          "battle": 29.41,
+          "crack": 0,
+          "royal": 62.34
+        },
+        {
+          "day": 90,
+          "rapport": 70.06,
+          "chemistry": 48.72,
+          "guard": 0,
+          "heart": null,
+          "combi": 50.7,
+          "battle": 38.39,
+          "crack": 0,
+          "royal": 66.63
+        },
+        {
+          "day": 180,
+          "rapport": 82.07,
+          "chemistry": 61.66,
+          "guard": 0,
+          "heart": null,
+          "combi": 59.53,
+          "battle": 49.37,
+          "crack": 0,
+          "royal": 72.58
+        },
+        {
+          "day": 365,
+          "rapport": 93.63,
+          "chemistry": 78.72,
+          "guard": 0,
+          "heart": null,
+          "combi": 73.1,
+          "battle": 65.81,
+          "crack": 0,
+          "royal": 81.77
+        }
+      ],
+      "sat": {}
+    },
+    "실적형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 51.48,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 41.34,
+          "battle": 26.13,
+          "crack": 0,
+          "royal": 60.6
+        },
+        {
+          "day": 30,
+          "rapport": 57.91,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 44.35,
+          "battle": 29.41,
+          "crack": 0,
+          "royal": 62.34
+        },
+        {
+          "day": 90,
+          "rapport": 70.21,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 51.04,
+          "battle": 38.39,
+          "crack": 0,
+          "royal": 67.13
+        },
+        {
+          "day": 180,
+          "rapport": 82.14,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 59.75,
+          "battle": 49.37,
+          "crack": 0,
+          "royal": 72.58
+        },
+        {
+          "day": 365,
+          "rapport": 93.62,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 73,
+          "battle": 65.81,
+          "crack": 0,
+          "royal": 81.77
+        }
+      ],
+      "sat": {}
+    },
+    "방치형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 50,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 40,
+          "battle": 25,
+          "crack": 0,
+          "royal": 60
+        },
+        {
+          "day": 30,
+          "rapport": 50,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 40,
+          "battle": 20.2,
+          "crack": 0,
+          "royal": 60
+        },
+        {
+          "day": 90,
+          "rapport": 50,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 40,
+          "battle": 2.2,
+          "crack": 0,
+          "royal": 60
+        },
+        {
+          "day": 180,
+          "rapport": 50,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 40,
+          "battle": 0,
+          "crack": 0,
+          "royal": 60
+        },
+        {
+          "day": 365,
+          "rapport": 50,
+          "chemistry": 30,
+          "guard": 20,
+          "heart": null,
+          "combi": 40,
+          "battle": 0,
+          "crack": 0,
+          "royal": 60
+        }
+      ],
+      "sat": {}
+    },
+    "독단형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 38,
+          "chemistry": 30,
+          "guard": 31,
+          "heart": null,
+          "combi": 32,
+          "battle": 25,
+          "crack": 11,
+          "royal": 53
+        },
+        {
+          "day": 30,
+          "rapport": 0,
+          "chemistry": 30,
+          "guard": 79,
+          "heart": null,
+          "combi": 0,
+          "battle": 20.2,
+          "crack": 61,
+          "royal": 20
+        },
+        {
+          "day": 90,
+          "rapport": 0,
+          "chemistry": 30,
+          "guard": 100,
+          "heart": null,
+          "combi": 0,
+          "battle": 2.2,
+          "crack": 100,
+          "royal": 0
+        },
+        {
+          "day": 180,
+          "rapport": 0,
+          "chemistry": 30,
+          "guard": 100,
+          "heart": null,
+          "combi": 0,
+          "battle": 0,
+          "crack": 100,
+          "royal": 0
+        },
+        {
+          "day": 365,
+          "rapport": 0,
+          "chemistry": 30,
+          "guard": 100,
+          "heart": null,
+          "combi": 0,
+          "battle": 0,
+          "crack": 100,
+          "royal": 0
+        }
+      ],
+      "sat": {
+        "guard": 43,
+        "crack": 45
+      }
+    },
+    "회복형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 50.5,
+          "chemistry": 22.7,
+          "guard": 35,
+          "heart": null,
+          "combi": 32.9,
+          "battle": 25,
+          "crack": 12,
+          "royal": 48.4
+        },
+        {
+          "day": 30,
+          "rapport": 52.46,
+          "chemistry": 25,
+          "guard": 23,
+          "heart": null,
+          "combi": 39.34,
+          "battle": 20.2,
+          "crack": 0,
+          "royal": 52.44
+        },
+        {
+          "day": 90,
+          "rapport": 56.14,
+          "chemistry": 31.49,
+          "guard": 23,
+          "heart": null,
+          "combi": 46.25,
+          "battle": 2.2,
+          "crack": 0,
+          "royal": 56.56
+        },
+        {
+          "day": 180,
+          "rapport": 61.51,
+          "chemistry": 39.89,
+          "guard": 23,
+          "heart": null,
+          "combi": 55.83,
+          "battle": 0,
+          "crack": 0,
+          "royal": 61.88
+        },
+        {
+          "day": 365,
+          "rapport": 70.65,
+          "chemistry": 53.72,
+          "guard": 23,
+          "heart": null,
+          "combi": 70.62,
+          "battle": 0,
+          "crack": 0,
+          "royal": 70.65
+        }
+      ],
+      "sat": {}
+    },
+    "공백형": {
+      "out": [
+        {
+          "day": 7,
+          "rapport": 50,
+          "chemistry": 30.7,
+          "guard": 20,
+          "heart": null,
+          "combi": 40.9,
+          "battle": 25,
+          "crack": 0,
+          "royal": 60.4
+        },
+        {
+          "day": 30,
+          "rapport": 50,
+          "chemistry": 32.76,
+          "guard": 20,
+          "heart": null,
+          "combi": 43.52,
+          "battle": 20.2,
+          "crack": 0,
+          "royal": 62.16
+        },
+        {
+          "day": 90,
+          "rapport": 50,
+          "chemistry": 38.58,
+          "guard": 20,
+          "heart": null,
+          "combi": 50.7,
+          "battle": 2.2,
+          "crack": 0,
+          "royal": 66.47
+        },
+        {
+          "day": 180,
+          "rapport": 50,
+          "chemistry": 45.56,
+          "guard": 20,
+          "heart": null,
+          "combi": 59.53,
+          "battle": 0,
+          "crack": 0,
+          "royal": 71.6
+        },
+        {
+          "day": 365,
+          "rapport": 50,
+          "chemistry": 58.49,
+          "guard": 20,
+          "heart": null,
+          "combi": 72.69,
+          "battle": 0,
+          "crack": 0,
+          "royal": 80.22
+        }
+      ],
+      "sat": {}
+    }
+  }
+}
