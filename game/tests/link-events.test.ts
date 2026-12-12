@@ -50,13 +50,14 @@ const track = (st: GameState) => {
 type Pick = 'first' | 'last' | number;
 const choose = (opts: { id: string }[], pick: Pick) => (pick === 'first' ? opts[0] : pick === 'last' ? opts.at(-1) : opts[Math.min(pick, opts.length - 1)])!;
 /** 하루: 아침 톡 → 답 → 밤 전화 → 받기(또는 놓침) → 고르기. 이 틀이 하루에 보낸 장면 수를 돌려줌. */
-function play(st: GameState, pick: Pick, missCalls = false): { beats: number; calls: number } {
+function play(st: GameState, pick: Pick, missCalls = false, ignoreName = false): { beats: number; calls: number } {
   newDay(st);
   act.chat.pulse(st);
   const n0 = st.link?.today.day === st.day ? st.link.today.n : 0;
   let calls = 0;
   const answerWaiting = () => {
     for (const t of ensureChat(st).threads.filter((x) => x.status === 'wait' && x.kind !== 'call' && !x.tpl.startsWith('tut:'))) {
+      if (ignoreName && t.tpl === "lk:slate:name") continue;
       const o = threadOptions(st, t);
       if (!o.length) continue;
       if (t.tpl.startsWith('lk:')) act.chat.reply(st, t.id, choose(o, pick).id);
@@ -91,8 +92,8 @@ const lkThreads = (st: GameState): ChatThread[] => { track(st); return [...(SEEN
 const allText = (e: LkEvent) => e.beats.flatMap((b) => [...b.lines, ...(b.missed ?? []), ...(b.unread ?? []), ...(b.opts ?? []).flatMap((o) => [...(o.lines ?? []), ...(o.to ?? []).flatMap((x) => x.lines)])]);
 
 describe('데이터', () => {
-  it('사건 22개 · 24개 첫 직원 사건(A~F 18 + G 6) + EP01~06 + 전화/DM 4', () => {
-    expect(LINK.events.map((e) => e.id)).toEqual(['l01', 'l02', 'l04', 'l03', 'g2', 'c', 'f', 'g1', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'g3', 'ep04', 'ep02', 'ep03', 'ep01', 'ep06', 'ep05']);
+  it('사건 24개 · 첫 월말 두 편 + 24개 첫 직원 사건(A~F 18 + G 6) + EP01~06 + 전화/DM 4', () => {
+    expect(LINK.events.map((e) => e.id)).toEqual(['rice', 'slate', 'l01', 'l02', 'l04', 'l03', 'g2', 'c', 'f', 'g1', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'g3', 'ep04', 'ep02', 'ep03', 'ep01', 'ep06', 'ep05']);
     const ids = new Set(LINK.events.map((e) => e.id));
     expect(ids.size).toBe(LINK.events.length);
     for (const g of ['a', 'b', 'c', 'd', 'e', 'f']) expect(LINK.events.find((e) => e.id === g)!.beats.filter((b) => !/b$/.test(b.id) || g === 'e').length).toBeGreaterThanOrEqual(3);
@@ -208,6 +209,15 @@ describe('끝까지', () => {
     for (const pick of ['first', 'last', 1, 2, 0] as Pick[]) {
       const { st } = run(pick, false, 7 + (typeof pick === 'number' ? pick : 0));
       for (const [id, e] of Object.entries(st.link!.ev)) for (const [b, p] of Object.entries(e.picks)) if (p !== 'skip') seen.add(`${id}.${b}`);
+    }
+    // 무응답과 부재중 경로도 게임의 실제 시계를 거쳐 수집한다.
+    for(const ignore of [true,false]){
+      const st=rich(7);st.day=8;
+      for(let day=0;day<40;day++)play(st,'first',!ignore,ignore);
+      for(const id of ['rice','slate']){
+        const e=st.link!.ev[id];
+        if(e)for(const [b,p] of Object.entries(e.picks))if(p!=='skip')seen.add(id+'.'+b);
+      }
     }
     for (const e of LINK.events) {
       if (e.id === 'ep05') continue;
@@ -330,3 +340,14 @@ describe('하루 흐름', () => {
   });
 });
 
+
+for(const [id,lo,hi] of [['rice',14,21],['slate',21,28]] as const){
+  it(id+' 첫 주 금지 · 시작 기간과 네 명 확인',()=>{
+    const s=started(),e=LINK.events.find(x=>x.id===id)!;
+    expect(e.members.slice().sort()).toEqual(['T01','T02','T03','T20']);
+    for(const day of [0,lo-1,lo,hi-1,hi,hi+10]){
+      s.day=day;
+      expect(e.gate.every(c=>lkTest(s,R,c))).toBe(day>=lo&&day<hi);
+    }
+  });
+}
