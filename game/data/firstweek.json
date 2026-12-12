@@ -2,7 +2,7 @@
   "_about": "첫 7일 대화형 튜토리얼 글(DEC-100). 원고 = Codex 05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md(확정, 글은 그대로). 화면 DAY 1~7 = day 0~6. 한 장면 = id · day · variants. 분기마다 phase(day1 intake/confirmed · day7 open/close, 없으면 하루 한 장면) · when(조건 이름, !로 부정, 없으면 기본) · lines[{who, text, when?}] · actions[{label, go, when?}]. 조건 이름과 go 이름은 src/core/firstweek.ts. 분기는 위에서부터 처음 맞는 것. 글에 변수 없음. 대표 성향 이름 · 숨김 값은 쓰지 않음.",
   "status": "확정",
   "roles": { "ceo": "대표", "trainer": "트레이너", "senior": "선배 매니저", "manager": "매니저", "member": "멤버" },
-  "ui": { "next": "다음", "skip": "대화 건너뛰기", "head": "대화" },
+  "ui": { "next": "다음", "skip": "대화 건너뛰기", "head": "대화", "vn": { "log": "로그", "auto": "자동", "skip": "건너뛰기", "close": "닫기", "me": "나", "logHead": "대화 기록" } },
   "scenes": [
     {
       "id": "day1-intake",

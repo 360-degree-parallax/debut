@@ -6,6 +6,8 @@ import { MORNING, evalView } from '../core/morning';
 import type { GameState } from '../core/model';
 import { openEval } from '../core/opening';
 import { act } from '../game';
+import { hasArt } from '../art';
+import { VnStage } from './VnStage';
 import { play } from './sfx';
 import './eval-scene.css';
 
@@ -18,9 +20,15 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   useEffect(() => { if (v) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
   if (!v) return null;
   const ext = v.extension;
+  const scene = 'scene/ceo-office.png';
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label={v.name}>
-      <div class="modal-card">
+    <VnStage
+      label={v.name}
+      modal="wide"
+      bg={hasArt(scene) ? scene : null}
+      art={v.pass ? 'eval/pass' : 'eval/fail'}
+      lines={ext ? [{ who: '', name: '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail }] : []}
+      choices={(
         <div class="evs">
           <p class="evs-head"><b>{v.name}</b><span class="muted small">DAY {v.day + 1}</span></p>
           <div class={`stamp evs-stamp ${v.pass ? 'foil-frame' : 'is-fail'}`}>
@@ -29,15 +37,10 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
           <dl class="evs-rows">
             {v.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
           </dl>
-          {ext && (
-            <div class="evs-ext">
-              <b>{ext.head}</b> <span class="muted">{ext.days}</span>
-              <p>{ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail}</p>
-            </div>
-          )}
+          {ext && <p class="evs-ext"><b>{ext.head}</b> <span class="muted">{ext.days}</span></p>}
           <button class="primary wide" onClick={() => run((x) => act.closeEval(x))}>{MORNING.eval.ok}</button>
         </div>
-      </div>
-    </div>
+      )}
+    />
   );
 }

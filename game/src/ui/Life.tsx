@@ -11,6 +11,7 @@ import { act, R } from '../game';
 import './life.css';
 import { leakHint } from '../core/hint';
 import { Fx } from './Fx';
+import { VnStage } from './VnStage';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -18,13 +19,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingLife(s);
   if (!p) return null;
-  return (
-    <div class="modal wide" role="dialog" aria-modal="true">
-      <div class="modal-card life-card">
-        {p.kind === 'exit' ? <ExitScene s={s} run={run} /> : <Annual key={sceneKey(p)} s={s} sc={p} run={run} />}
-      </div>
-    </div>
-  );
+  return p.kind === 'exit' ? <ExitScene s={s} run={run} /> : <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
 const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
@@ -32,34 +27,42 @@ const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
 function ExitScene({ s, run }: { s: GameState; run: Run }) {
   const v = exitView(s, R);
   if (!v) return null;
+  const member = s.life?.exit?.member ?? '';
+  // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
+  const lines = [v.open, ...v.reasons, ...v.lines].map((text) => ({ who: member, name: v.name, text }));
   return (
-    <div class="life-exit">
-      <p class="life-kicker">{v.name} · 따로 보자는 연락</p>
-      <h2 class="life-title">{v.title}</h2>
-      <p class="life-say">{v.open}</p>
-      <ul class="life-reasons">{v.reasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
-      {v.lines.map((t, i) => <p key={i} class="life-line">{t}</p>)}
-      {v.step === 'talk' && (
-        <div class="opts life-opts">
-          {v.talk.map((o) => <button key={o.id} class="opt" onClick={() => run((x) => act.life.talk(x, o.id))}><span>{o.label}</span></button>)}
+    <VnStage
+      label={v.title}
+      modal="wide"
+      art={`exit/${v.step}`}
+      cast={member ? [{ id: member, kind: 'member' }] : []}
+      lines={lines}
+      banner={<><p class="life-kicker">{v.name} · 따로 보자는 연락</p><h2 class="life-title">{v.title}</h2></>}
+      choices={(
+        <div class="life-exit">
+          {v.step === 'talk' && (
+            <div class="opts life-opts">
+              {v.talk.map((o) => <button key={o.id} class="opt" onClick={() => run((x) => act.life.talk(x, o.id))}><span>{o.label}</span></button>)}
+            </div>
+          )}
+          {v.step === 'money' && (
+            <>
+              {v.intro && <p class="hint life-hint">{v.intro}</p>}
+              <div class="opts life-opts">
+                {v.money.map((o) => (
+                  <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
+                    <span>{o.label}</span>
+                    {o.cost !== null && <span class="pct">매달 <Money v={o.cost} /></span>}
+                    {o.block && <span class="lock">{o.block}</span>}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
         </div>
       )}
-      {v.step === 'money' && (
-        <>
-          {v.intro && <p class="hint life-hint">{v.intro}</p>}
-          <div class="opts life-opts">
-            {v.money.map((o) => (
-              <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
-                <span>{o.label}</span>
-                {o.cost !== null && <span class="pct">매달 <Money v={o.cost} /></span>}
-                {o.block && <span class="lock">{o.block}</span>}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
-    </div>
+    />
   );
 }
 
@@ -77,29 +80,35 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
     setErr(e);
   });
   return (
-    <div class={`life-annual k-${sc.kind}`}>
-      <p class="life-kicker">{v.kicker}</p>
-      <h2 class="life-title">{v.title}</h2>
-      {v.lines.map((t, i) => <p key={i} class="life-line">{t}</p>)}
-      {v.hint && <p class="hint life-hint">{v.hint}</p>}
-      {v.pick && (
-        <div class="life-pick" role="group" aria-label={`멤버 고르기(최대 ${v.pick.max}명)`}>
-          {v.pick.members.map((m) => (
-            <button key={m.id} class={`life-chip ${pick.includes(m.id) ? 'on' : ''}`} aria-pressed={pick.includes(m.id)} onClick={() => toggle(m.id)}>
-              <b>{m.name}</b>{m.note && <small>{m.note}</small>}
-            </button>
-          ))}
+    <VnStage
+      label={v.title}
+      modal="wide"
+      art={`annual/${sc.kind}`}
+      lines={v.lines.map((text) => ({ who: '', name: '', text }))}
+      banner={<><p class="life-kicker">{v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
+      choices={(
+        <div class={`life-annual k-${sc.kind}`}>
+          {v.hint && <p class="hint life-hint">{v.hint}</p>}
+          {v.pick && (
+            <div class="life-pick" role="group" aria-label={`멤버 고르기(최대 ${v.pick.max}명)`}>
+              {v.pick.members.map((m) => (
+                <button key={m.id} class={`life-chip ${pick.includes(m.id) ? 'on' : ''}`} aria-pressed={pick.includes(m.id)} onClick={() => toggle(m.id)}>
+                  <b>{m.name}</b>{m.note && <small>{m.note}</small>}
+                </button>
+              ))}
+            </div>
+          )}
+          {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
+          <div class="life-acts">
+            {v.choices.map((c, i) => (
+              <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
+                {c.label}{sc.kind === 'maskedLeak' && <Fx text={leakHint(s, c.id, sc.s.leak?.member ?? null, R)} />}
+              </button>
+            ))}
+          </div>
         </div>
       )}
-      {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
-      <div class="life-acts">
-        {v.choices.map((c, i) => (
-          <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
-            {c.label}{sc.kind === 'maskedLeak' && <Fx text={leakHint(s, c.id, sc.s.leak?.member ?? null, R)} />}
-          </button>
-        ))}
-      </div>
-    </div>
+    />
   );
 }
 

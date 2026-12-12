@@ -1,0 +1,67 @@
+/* 비주얼 노벨 대화 화면(VnStage). 화면 전체를 덮음 — 아래 탭 · 홈 화면이 안 보임. 색은 tokens.css 변수만(그림 필터 제외). */
+.vn, .modal.vn { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 0; margin: 0; background: var(--t-bg); color: var(--t-text); animation: fade-in .18s ease-out both; outline: none; text-align: left; }
+.vn-tap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; overflow: hidden; }
+/* 큰 그림 칸(4:3): 폭 · 높이는 VnStage가 정함(폭 min(화면, 960), 높이 = 화면 − 96). 글 상자는 이 칸 아래쪽에 겹침 */
+.vn-frame { flex: none; max-width: 100%; position: relative; background: var(--t-bg); }
+.vn-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(to bottom, var(--t-surface-2), var(--t-bg)); }
+.vn-cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vn-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+.vn-actors { position: absolute; left: 0; right: 0; height: 0; }
+.vn-actor { position: absolute; bottom: 0; transform: translateX(-50%); z-index: 2; line-height: 0; image-rendering: pixelated; transition: filter .15s; }
+.vn-actor.on { z-index: 3; transform: translate(-50%, -4px); animation: vn-bob 1.1s steps(1, end) infinite; }
+.vn-actor.dim { z-index: 1; filter: brightness(.55); }
+@keyframes vn-bob { 0%, 100% { transform: translate(-50%, -4px); } 50% { transform: translate(-50%, -6px); } }
+
+.vn-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; justify-content: flex-end; padding: var(--sp-2); pointer-events: none; }
+.vn-top > * { pointer-events: auto; }
+.vn-ctls { display: flex; gap: var(--sp-1); }
+.vn-ctl { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--t-line-strong); border-radius: 10px; background: color-mix(in srgb, var(--t-surface) 80%, transparent); color: var(--t-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.vn-ctl.on { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); }
+.vn-ctl:focus-visible, .vn-next:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+/* 위 안내 줄(급한 연락 · 사건 제목 · 탈퇴 제목) */
+.vn-banner { flex: none; padding: calc(var(--sp-2) + env(safe-area-inset-top)) var(--sp-3) var(--sp-2); border-bottom: 1px solid var(--t-line); background: var(--t-surface); color: var(--t-text); font-size: var(--fs-sm); }
+.vn-banner p, .vn-banner h2 { margin: 0; }
+.vn-banner .stop { color: var(--t-urgent); font-weight: var(--fw-bold); }
+.vn-banner .inc-head, .vn-banner .life-title { color: var(--t-text); font-size: var(--fs-md); }
+.vn-banner .life-kicker, .vn-banner .muted { color: var(--t-text-2); }
+
+/* 선택지: 그림 아래 남는 칸에 세로로 쌓음(길면 안에서 스크롤) */
+.vn-below { flex: 1 1 auto; min-height: 0; width: min(100%, 560px); overflow-y: auto; cursor: default; padding-bottom: env(safe-area-inset-bottom); }
+.vn-choices { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); box-sizing: border-box; }
+.vn-choices > * { flex: none; }
+.vn-choices .choices { margin: 0; border: 0; display: grid; gap: var(--sp-2); }
+.vn-choices .choices li { border: 0; background: none; overflow: visible; }
+.vn-choices .choice, .vn-choices .opt, .vn-choices .life-acts button { width: 100%; min-height: 48px; border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); font-size: var(--fs-lg); line-height: 1.4; text-align: left; box-sizing: border-box; }
+.vn-choices .choice .c-label { color: var(--t-text); font-size: var(--fs-lg); }
+.vn-choices .choice.k-go .c-label { color: var(--t-accent); }
+.vn-choices .choice:disabled, .vn-choices .opt:disabled { color: var(--t-muted); }
+.vn-choices .opts { display: flex; flex-direction: column; gap: var(--sp-2); }
+.vn-choices .opts .opt { padding: var(--sp-3); }
+.vn-choices .hint, .vn-choices .muted { color: var(--t-text-2); }
+.vn-choices .press-note { margin: 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--t-warn); border-radius: 8px; background: var(--t-surface); color: var(--t-text); }
+.vn-choices .press-note * { color: inherit; }
+.vn-choices .press-note .small, .vn-choices .press-note .muted { color: var(--t-text-2); }
+
+/* 글 상자: 그림 아래쪽에 겹친 짧은 반투명 상자(1~2줄). 이름은 위 왼쪽 작은 이름표 */
+.vn-box { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; box-sizing: border-box; min-height: 64px; padding: var(--sp-3) calc(var(--tap) + var(--sp-1)) var(--sp-3) var(--sp-4); background: color-mix(in srgb, var(--t-bg) 82%, transparent); border-top: 2px solid var(--vn-tone); --vn-tone: var(--t-line-strong); }
+.vn-box.tone-0 { --vn-tone: var(--t-accent); } .vn-box.tone-1 { --vn-tone: var(--t-grow); } .vn-box.tone-2 { --vn-tone: var(--t-chance); } .vn-box.tone-3 { --vn-tone: var(--t-good); }
+.vn-plate { position: absolute; left: var(--sp-3); top: 0; transform: translateY(-100%); max-width: calc(100% - var(--sp-5)); padding: 3px var(--sp-3); border-radius: 8px 8px 0 0; background: var(--t-surface); border: 2px solid var(--vn-tone); border-bottom: 0; color: var(--vn-tone); font-size: var(--fs-sm); font-weight: var(--fw-bold); box-sizing: border-box; }
+.vn-box.tone-none .vn-plate { color: var(--t-text-2); }
+.vn-box.is-me .vn-plate { background: var(--t-surface-2); color: var(--t-text-2); font-style: italic; }
+.vn-text { margin: 0; font-size: var(--fs-lg); line-height: 1.5; color: var(--t-text); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+.vn-rest { visibility: hidden; }
+.vn-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vn-next { position: absolute; right: 0; bottom: 0; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--vn-tone); font-size: var(--fs-lg); cursor: pointer; }
+.vn-next.blink span { display: inline-block; animation: vn-blink 1s steps(1, end) infinite; }
+@keyframes vn-blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+
+/* 로그 */
+.vn-log { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--t-bg); }
+.vn-log-head { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--sp-2) + env(safe-area-inset-top)) var(--sp-3) var(--sp-2); border-bottom: 1px solid var(--t-line); }
+.vn-log-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: var(--sp-3); list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); }
+.vn-log-list li { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-md); line-height: 1.6; color: var(--t-text); }
+.vn-log-who { font-size: var(--fs-sm); color: var(--t-accent); }
+.vn-log-who.me { color: var(--t-text-2); }
+
+
+@media (prefers-reduced-motion: reduce) { .vn, .modal.vn { animation: none; } .vn-actor.on, .vn-next.blink span { animation: none; } .vn-actor { transition: none; } }

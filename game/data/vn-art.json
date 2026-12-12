@@ -1,0 +1,52 @@
+{
+  "_about": "대화 화면(VnStage) 큰 그림 자리. 파일은 Codex가 public/vn/ 아래에 넣음 — 파일이 없으면 배경 + 도트 전신으로 보임(코드 변경 없이 파일만 넣으면 바뀜). 후보 순서: 장면--말하는사람-기분 → 장면--말하는사람 → 장면 → speaker/말하는사람-기분 → speaker/말하는사람. 말하는 사람 id = 멤버 id(T01…) 또는 npc id(ceo · trainer · senior). 기분은 지금 쓰지 않음(자리만).",
+  "folder": "vn/",
+  "ext": [
+    "webp",
+    "png"
+  ],
+  "size": {
+    "ratio": "4:3",
+    "px": "1280×960",
+    "alt": "16:9 = 1280×720(화면에서 4:3 칸에 맞춰 잘림)"
+  },
+  "keys": {
+    "scene": [
+      "scene/day1-intake",
+      "scene/day2-schedule",
+      "scene/day3-approach",
+      "scene/day4-link",
+      "scene/day5-report",
+      "scene/day6-report",
+      "scene/day7-report"
+    ],
+    "intro": [
+      "intro/door",
+      "intro/greet",
+      "intro/name",
+      "intro/named"
+    ],
+    "eval": [
+      "eval/pass",
+      "eval/fail"
+    ],
+    "exit": [
+      "exit/talk",
+      "exit/money",
+      "exit/done"
+    ],
+    "annual": [
+      "annual/sportsInvite",
+      "annual/sportsResult",
+      "annual/maskedOffer",
+      "annual/maskedLeak"
+    ],
+    "incident": [
+      "incident/<사건 id>  (data/incidents.json의 id)"
+    ],
+    "speaker": [
+      "speaker/<멤버 id 또는 npc id>",
+      "speaker/<id>-<기분>"
+    ]
+  }
+}

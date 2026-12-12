@@ -14,6 +14,8 @@ import { fixedIntroView } from '../core/fixed4';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
 import { BodySprite } from './BodySprite';
+import { hasArt } from '../art';
+import { VnStage, type VnCast } from './VnStage';
 import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
 import './opening.css';
@@ -363,67 +365,79 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
     run((x) => { const e = act.t4.nameGroup(x, c.name); if (e) setNmErr(e); });
   };
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
+  const T4_BG = 'scene/ceo-office.png';
+  const castIds: VnCast[] = v.step === 'door' ? [{ id: 'ceo', kind: 'npc' }] : s.members.map((m) => ({ id: m.id, kind: 'member' as const }));
+  const lines = [{ who: '', name: '', text: v.narration }, ...v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text }))];
   return (
-    <div class="scene first-day t4-intro" data-step={v.step}>
-      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
-      <div class="scene-text"><p>{v.narration}</p></div>
-      {v.lines.length > 0 && (
-        <ul class="t4-say">{v.lines.map((l, i) => <li key={i}><b>{l.role}</b> {l.text}</li>)}</ul>
-      )}
-      {v.members.length > 0 && (
-        <div class="team-intro" aria-label="담당 네 명">
-          <h2>우리 팀 <span class="muted">{v.members.length}명</span></h2>
-          <ul class="ti-list t4-four">
-            {v.members.map((m) => (
-              <li key={m.id}>
-                <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-                  <span class="roster-pixel-frame roster-pixel-list"><RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} /></span>
-                  <span class="ti-body">
-                    <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
-                    <span class="ti-greet">{m.greet}</span>
-                  </span>
+    <VnStage
+      key={v.step}
+      label={v.narration}
+      class="first-day t4-intro"
+      attrs={{ 'data-step': v.step }}
+      bg={hasArt(T4_BG) ? T4_BG : null}
+      art={`intro/${v.step}`}
+      cast={castIds}
+      lines={lines}
+      choices={(
+        <>
+          {v.members.length > 0 && (
+            <div class="team-intro" aria-label="담당 네 명">
+              <h2>우리 팀 <span class="muted">{v.members.length}명</span></h2>
+              <ul class="ti-list t4-four">
+                {v.members.map((m) => (
+                  <li key={m.id}>
+                    <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
+                      <span class="roster-pixel-frame roster-pixel-list"><RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} /></span>
+                      <span class="ti-body">
+                        <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
+                        <span class="ti-greet">{m.greet}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {v.step === 'name' && v.name && (
+            <label class="pro-field t4-name">
+              <span class="nm-row">
+                <input value={nm} maxLength={v.name.maxLen + 4} placeholder={v.name.placeholder} aria-label={v.name.placeholder}
+                  onInput={(e) => { setNm((e.target as HTMLInputElement).value); setNmErr(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+                <button class="primary" disabled={!nm.trim()} onClick={submit}>{v.name.confirm}</button>
+              </span>
+              {nmErr && <p class="err small" role="alert">{nmErr}</p>}
+            </label>
+          )}
+          {v.step === 'named' && v.name && (
+            <div class="rcard g-none t4-name-card" role="status">
+              <div class="rc-head"><b>{v.name.title}</b></div>
+              <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name.text}</p></div>
+            </div>
+          )}
+          {v.step !== 'name' && (
+            <ol class="choices">
+              <li>
+                <button class="choice k-go" onClick={() => run((x) => (v.step === 'door' ? act.t4.next(x) : act.t4.done(x, false)))}>
+                  <span class="c-no" aria-hidden="true">1</span>
+                  <span class="c-body"><span class="c-label">{v.open}</span></span>
                 </button>
               </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {v.step === 'name' && v.name && (
-        <label class="pro-field t4-name">
-          <span class="nm-row">
-            <input value={nm} maxLength={v.name.maxLen + 4} placeholder={v.name.placeholder} aria-label={v.name.placeholder}
-              onInput={(e) => { setNm((e.target as HTMLInputElement).value); setNmErr(null); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
-            <button class="primary" disabled={!nm.trim()} onClick={submit}>{v.name.confirm}</button>
-          </span>
-          {nmErr && <p class="err small" role="alert">{nmErr}</p>}
-        </label>
-      )}
-      {v.step === 'named' && v.name && (
-        <div class="rcard g-none t4-name-card" role="status">
-          <div class="rc-head"><b>{v.name.title}</b></div>
-          <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name.text}</p></div>
-        </div>
-      )}
-      {v.step !== 'name' && (
-        <ol class="choices">
-          <li>
-            <button class="choice k-go" onClick={() => run((x) => (v.step === 'door' ? act.t4.next(x) : act.t4.done(x, false)))}>
-              <span class="c-no" aria-hidden="true">1</span>
-              <span class="c-body"><span class="c-label">{v.open}</span></span>
-            </button>
-          </li>
-          {(v.step === 'door' || v.step === 'greet') && (
-            <li>
-              <button class="choice k-back" onClick={() => run((x) => act.t4.done(x, true))}>
-                <span class="c-no" aria-hidden="true">2</span>
-                <span class="c-body"><span class="c-label">{v.skip}</span></span>
-              </button>
-            </li>
+              {(v.step === 'door' || v.step === 'greet') && (
+                <li>
+                  <button class="choice k-back" onClick={() => run((x) => act.t4.done(x, true))}>
+                    <span class="c-no" aria-hidden="true">2</span>
+                    <span class="c-body"><span class="c-label">{v.skip}</span></span>
+                  </button>
+                </li>
+              )}
+            </ol>
           )}
-        </ol>
+        </>
       )}
-    </div>
+    >
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+    </VnStage>
   );
 }
 
