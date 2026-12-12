@@ -255,13 +255,14 @@ describe('⑥ 주간 요청', () => {
     expect(copy.rng).toBe(rng);
   });
 
-  it('새 저장: DAY 8(날 7) 전엔 없고, 이후 첫 요청은 주 중간이면 남은 날이 충분할 때만 부분 주로', () => {
+  it('새 저장: DAY 8(날 7) 전엔 없고, 첫 요청은 그 뒤 첫 월요일부터 한 주 통째로(사용자 확정)', () => {
     const st = newSave();
     walk(st, (s) => weeklyAsks(s).length > 0 || s.day > 30, 40);
     const a = asksOf(st);
     expect(a).toBeTruthy();
     expect(a!.start).toBeGreaterThanOrEqual(RR.asks.newSaveStartDay);
-    expect(a!.end - a!.start).toBeGreaterThanOrEqual(RR.asks.minPartialDays);
+    expect(a!.end - a!.start).toBe(7);
+    expect(wd(st, a!.start)).toBe(0);
     expect(wd(st, a!.end)).toBe(0);
     for (const x of weeklyAsks(st)) expect(x.need).toBeLessThanOrEqual(Math.ceil((a!.end - a!.start) / 2));
   });

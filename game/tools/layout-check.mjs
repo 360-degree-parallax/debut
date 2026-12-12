@@ -148,7 +148,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   const doPrologue = async (tag) => {
     await rec(`프롤로그${tag}`);
-    await page.locator('.prologue button.primary').click();
     await page.locator('.pro-field input').fill('한결');
     await page.locator('.pro-field button', { hasText: '여성' }).click();
     await page.locator('.prologue button.primary').click();

@@ -2273,7 +2273,7 @@
     "asks": {
       "value": {
         "newSaveStartDay": 7,
-        "minPartialDays": 4,
+        "minPartialDays": 8,
         "countWeights": [6, 4],
         "kinds": [
           { "id": "practice", "who": ["ceo", "member"], "tasks": ["practice_group", "train_solo", "train_joint", "train_team4"], "need": [2, 3] },
@@ -2294,7 +2294,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤"
+      "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤 — 사용자 확정 2026-12-12: 첫 월요일(DAY 12)부터라 minPartialDays 8 = 부분 주 없음), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤"
     }
   }
 }

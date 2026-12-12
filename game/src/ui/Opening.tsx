@@ -28,7 +28,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 // ── 프롤로그 ───────────────────────────────────────
 export function Prologue({ run }: { run: Run }) {
   const P = OPENING_TEXT.prologue;
-  const [step, setStep] = useState(0); // 0 톡 → 1 사무실 · 이름 → 2 회사 이름(DEC-091) → 3 질문
+  const [step, setStep] = useState(1); // (톡 장면은 뺌, 사용자 2026-12-12) 1 사무실 · 이름 → 2 회사 이름(DEC-091) → 3 질문
   const [name, setName] = useState('');
   const [gender, setGender] = useState<ManagerGender | null>(null);
   const [co, setCo] = useState('');
@@ -37,15 +37,6 @@ export function Prologue({ run }: { run: Run }) {
   const coOk = () => { const c = cleanName(co, R); if (!c.ok) { setCoErr(c.error); return; } setCo(c.name); setCoErr(null); setStep(3); };
   return (
     <section class="prologue">
-      {step === 0 && (
-        <>
-          <h2>업무폰 · LINK <span class="muted">새벽 1:12</span></h2>
-          <div class="pro-chat">
-            {P.talk.map((t, i) => <div key={i} class={`pro-bubble ${npcHas('ceo') ? 'has-npc' : ''}`} style={{ animationDelay: `${i * 0.25}s` }}><NpcFace who="ceo" /><div class="npc-body"><span class="who">대표</span>{t}</div></div>)}
-          </div>
-          <button class="primary big" onClick={() => setStep(1)}>다음 날 아침, 가 본다</button>
-        </>
-      )}
       {step === 1 && (
         <>
           <h2>상가 2층</h2>
