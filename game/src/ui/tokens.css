@@ -146,6 +146,12 @@ body { background: var(--t-bg); color: var(--t-text); font-family: var(--font-bo
 section, .modal-card { color: var(--p-text); }
 :focus-visible { outline: none; box-shadow: var(--focus); }
 .num, .t-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* 제목 체계 v2 (bx-typo-2026-12-12): T1 화면 제목 · T2 묶음 머리 · T3 항목 제목 · K 머리말. --p-*는 --t-*를 가리키므로 업무폰 틀 · 종이 면 모두 같은 색 */
+.t1 { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text, var(--t-text)); }
+.t2 { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--p-muted, var(--t-muted)); margin: var(--sp-5) 0 var(--sp-2); }
+.t2:first-child { margin-top: 0; }
+.t3 { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); color: var(--p-text, var(--t-text)); }
+.k { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--p-muted, var(--t-muted)); letter-spacing: var(--ls-label); }
 
 /* ── 전체 틀: 상태줄(업무 티커) ───────────────────── */
 header.sbar {
