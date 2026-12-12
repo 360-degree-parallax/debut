@@ -1,5 +1,6 @@
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
+import { RunScene, runSceneOf } from './Npc';
 import { useEffect, useState } from 'preact/hooks';
 import { CAT_NAME, HAND_DATA, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME, chanceWord } from '../core/judge';
@@ -208,8 +209,11 @@ function RunPanel({ s }: { s: GameState }) {
   const v = runView(s, R);
   if (!v) return null;
   const chips = memberChips(s, R).filter((c) => v.members.includes(c.id));
+  const scene = runSceneOf(v.task, v.area);
+  const actors = v.members.length ? v.members : s.members.map((m) => m.id); // 대상 없는 고정 일정(연습 맡기기 · 다 같이 쉬기)은 팀 모두
   return (
     <div class={`run ${v.strong ? 'strong' : 'quick'}`}>
+      {scene && actors.length > 0 && <RunScene src={scene} members={actors} />}
       <ol class="timeline">
         {v.timeline.map((t) => (
           <li key={t.slot} class={`tl-${t.state} ${t.grade ? `g-${t.grade}` : ''}`}>
@@ -220,7 +224,7 @@ function RunPanel({ s }: { s: GameState }) {
       </ol>
       <p class="run-what"><b>{v.name}</b>{v.approach && <span> · {v.approach}</span>}{v.area && <span class="run-area">{v.area}</span>}</p>
       {chips.length > 0 && (
-        <ul class="run-faces">
+        <ul class={`run-faces ${scene ? 'has-scene' : ''}`}>
           {chips.map((c) => (
             <li key={c.id}><span class="roster-pixel-frame run-sprite"><RosterPixel id={c.id} kind="fullbody" fallback={<MemberFace id={c.id} size={v.strong ? 40 : 28} />} /></span><span>{c.name}</span>
               <small>{STATE_KEYS.map((k) => `${STATE_LABEL[k]} ${BAND_WORD[c.bands[k]]}`).join(' · ')}</small></li>

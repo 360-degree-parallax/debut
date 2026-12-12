@@ -31,6 +31,8 @@ PR #3 「Claude 확인 요청」에 대한 답. 기준: 지금 브랜치(`claude
 | `roster/pixel/portrait/T01-smile.png` … `T24-down.png` | LINK 통화 창(`Chat.tsx` `.call-face`, 96px). 통화 사연 데이터가 표정을 고름: 무표정 4 · 처짐 2 · 웃음 1 · 울먹 1(`data/chat.json` face) | 최소 24명 × 2(웃음 · 처짐) = 48. 울먹은 처짐 + 눈물 한두 점으로 다음 묶음(24) | 96 × 96 투명 PNG, 지금 증명사진과 같은 틀 · 같은 옷 · 같은 위치(얼굴 부분만 바뀌게) | 지금 증명사진 = 무표정 | Claude: `faceSpec(id, mood)`가 `T01-smile.png`를 먼저 찾고 없으면 무표정 그림 |
 
 ## 묶음 3 — 장면 배경 (우선순위 3, 최소 2장)
+**받은 것 · 연결됨(2026-12-12)**: `practice-room.png` · `dorm-lounge.png` 받음. 연결 끝 — 오늘 화면 진행 중 칸(RunPanel) 위 장면 + 멤버 전신 합성(표 = `data/scene-map.json`, tech-spec §33), 튜토리얼 DAY 2~3 연습실.
+
 | 에셋명 | 표시 화면 · 조건 | 장수 · 변형 | 비율 · 해상도 · 형식 | 기존 재사용 | 구현 선행 작업 |
 |---|---|---|---|---|---|
 | `scene/practice-room.png` | 오늘 화면 진행 중(`DayHand.tsx` RunPanel): 업무 영역 「실력」(개인 연습 · 합동 연습 · 예능 연습)과 칸을 비워 둔 「연습 맡기기」 · 고정 연습 | **1장으로 모두 덮음**(연습 종류 차이는 위에 서는 인물 수 · 글로 보임). 나중에 밤 조명 변형 1 | 320 × 180 PNG. 바닥선 y = 160(인물 발). 인물 서는 띠 x 24~296(전신 64px 다섯 명이 52px 간격, 조금 겹침). 위 40%는 거울 · 창 · 바(벽), 가운데 띠에 소품 두지 않음 | 전신 64px 그대로 위에 얹음 | Claude: RunPanel 위에 배경 칸 + 인물 합성(한 명 = 가운데, 둘 = 좌우, 다섯 = 줄). 움직임 줄이기 설정이면 정지 |
@@ -42,7 +44,7 @@ PR #3 「Claude 확인 요청」에 대한 답. 기준: 지금 브랜치(`claude
 | `icons/kind-training.svg` · `kind-producing.svg` · `kind-schedule.svg` · `kind-care.svg` · `kind-social.svg` · `kind-management.svg` | 오늘 화면 카드 겉 「종류」 이름표 · 직접 일정 잡기 목록 | 6 | 16격자 SVG · currentColor | 카드 개편(DEC-101, 지금 만드는 중) 합친 뒤 Claude가 붙임 |
 
 ## 묶음 5 — 첫 7일 튜토리얼 (사용자 확정 2026-12-12: 얼굴 3 + 대표실)
-**받은 것 · 연결됨(2026-12-12)**: `npc/ceo.png` · `trainer.png` · `senior.png` · `scene/ceo-office.png` 받음. 연결 끝 — 말풍선 얼굴 48px · 오프닝 대표 말풍선 · DAY 1 · DAY 7 대표실 배경(tech-spec §33). **아직 없음**: `scene/practice-room.png`(DAY 2~3, 파일이 생기면 자동으로 뜸).
+**받은 것 · 연결됨(2026-12-12)**: `npc/ceo.png` · `trainer.png` · `senior.png` · `scene/ceo-office.png` 받음. 연결 끝 — 말풍선 얼굴 48px · 오프닝 대표 말풍선 · DAY 1 · DAY 7 대표실 배경(tech-spec §33). `npc-fullbody/ceo · trainer · senior.png`(64×64) 전신도 받음 · 연결(장면 칸에 말하는 사람이 섬). **아직 없음**: `scene/practice-room.png`(DAY 2~3, 파일이 생기면 자동으로 뜸).
 
 튜토리얼 대화(`data/firstweek.json`, `ui/FirstWeek.tsx`)에 나오는 사람은 대표 · 트레이너 · 선배 매니저 · 매니저(나). 연습생 얼굴은 있지만 이 셋의 얼굴은 없음. 장소는 대표실(DAY 1 서류 고르기 · DAY 7 주간 보고)과 연습실(DAY 2~3, 묶음 3과 같은 그림).
 
