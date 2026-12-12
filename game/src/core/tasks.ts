@@ -11,6 +11,7 @@ import { chance, rollCheck, type CheckSpec } from './judge';
 import { meetsNeed, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
+import { taskFamiliarity, type Familiar } from './raising';
 
 export interface Approach {
   id: string;
@@ -91,6 +92,8 @@ export interface TaskResult {
   event: GameEvent;
   /** 덤 효과가 붙었을 때 결과 글 끝에 붙일 한 줄 */
   note?: string;
+  /** DEC-120 ⑤ 붙은 조합 보너스(raising.ts, day.ts가 채움) */
+  combo?: { id: string; labelKey: string };
 }
 
 export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules): TaskResult {
@@ -163,9 +166,11 @@ export interface TaskPreview {
   bond: boolean;
   /** 데뷔 뒤 덤 효과(목격담 등)가 붙을 수 있나 */
   risk: boolean;
+  /** DEC-120 ④ 익숙함(성장 배율 단계 · 배율). 성장이 없는 업무는 null */
+  familiar: Familiar | null;
 }
 /** 미리 보기 칸 이름(시험에서 allowlist 확인용). */
-export const PREVIEW_FIELDS: (keyof TaskPreview)[] = ['task', 'approach', 'name', 'approachLabel', 'open', 'need', 'check', 'chance', 'skill', 'energy', 'minutes', 'grows', 'effects', 'bond', 'risk'];
+export const PREVIEW_FIELDS: (keyof TaskPreview)[] = ['task', 'approach', 'name', 'approachLabel', 'open', 'need', 'check', 'chance', 'skill', 'energy', 'minutes', 'grows', 'effects', 'bond', 'risk', 'familiar'];
 
 const FX_MAP: Record<string, [PreviewKey, PreviewWho]> = {
   'm.stamina': ['stamina', 'member'], 'm.mental': ['mental', 'member'], 'm.motivation': ['motivation', 'member'],
@@ -239,5 +244,6 @@ export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'appr
     minutes: taskMinutes({ task: def.id, approach: appr.id }),
     ...previewEffects(st, def, appr, R),
     risk: !!def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay,
+    familiar: taskFamiliarity(st, def.id, order.members, R, appr.id),
   };
 }
