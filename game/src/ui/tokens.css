@@ -12,77 +12,79 @@
 :root, :root[data-theme="dark"] {
   color-scheme: dark;
   /* 바탕 · 면 */
-  --t-bg: #0e1116;          /* 바탕 */
-  --t-surface: #171b22;     /* 알림 카드 면 · 종이 면 */
-  --t-surface-2: #1f252e;   /* 눌림 · 겹친 면 · 칩 */
-  --t-surface-3: #2a313c;   /* 버튼 면 */
-  --t-line: #303845;        /* 구분선 */
-  --t-line-strong: #46505f;
+  --t-bg: #0b0b0c;          /* 바탕 */
+  --t-surface: #141517;     /* 알림 카드 면 · 종이 면 */
+  --t-surface-2: #1d1e21;   /* 눌림 · 겹친 면 · 칩 */
+  --t-surface-3: #2a2b2f;   /* 버튼 면 */
+  --t-line: #2b2c30;        /* 구분선 */
+  --t-line-strong: #45464c;
   /* 글자 */
-  --t-text: #eceff4;        /* 본문: 바탕 대비 16.4:1 · 면 대비 15.0:1 · 버튼 면 대비 11.4:1 */
-  --t-text-2: #b4bccb;      /* 보조: 면 대비 9.0:1 */
-  --t-muted: #8f99a9;       /* 흐린 글: 면 대비 6.0:1 · 면2 대비 5.4:1 · 버튼 면 대비 4.6:1 */
+  --t-text: #ececee;        /* 본문: 바탕 대비 16.4:1 · 면 대비 15.0:1 · 버튼 면 대비 11.4:1 */
+  --t-text-2: #c2c4c9;      /* 보조: 면 대비 9.0:1 */
+  --t-muted: #9a9ca2;       /* 흐린 글: 면 대비 6.0:1 · 면2 대비 5.4:1 · 버튼 면 대비 4.6:1 */
   /* 강조 하나 */
-  --t-accent: #5fe0bf;      /* 민트: 면 대비 10.6:1 */
-  --t-accent-ink: #062a21;  /* 강조 위 글자: 9.5:1 */
-  --t-accent-soft: rgba(95, 224, 191, .14); /* 이 위 본문 10.9:1 · 민트 7.7:1 */
+  --t-accent: #e9e1c6;      /* 민트: 면 대비 10.6:1 */
+  --t-accent-ink: #14120a;  /* 강조 위 글자: 9.5:1 */
+  --t-accent-soft: rgba(233, 225, 198, .10); /* 이 위 본문 10.9:1 · 민트 7.7:1 */
   /* 카드 갈래(글자 이름표와 같이 씀) */
-  --t-urgent: #ff8a7a;      /* 급한 일: 면 대비 7.5:1 · 연한 면 위 5.9:1 */
+  --t-urgent: #e69a8e;      /* 급한 일: 면 대비 7.5:1 · 연한 면 위 5.9:1 */
   --t-urgent-ink: #2a0b06;  /* 급한 색 위 글자(알림 숫자): 8.0:1 */
-  --t-urgent-soft: rgba(255, 138, 122, .14);
-  --t-grow: #c3a8ff;        /* 키우기: 면 대비 8.5:1 · 연한 면 위 6.5:1 */
-  --t-grow-soft: rgba(195, 168, 255, .14);
-  --t-chance: #f5c96a;      /* 기회: 면 대비 11.1:1 · 연한 면 위 8.1:1 */
-  --t-chance-soft: rgba(245, 201, 106, .14);
+  --t-urgent-soft: rgba(230, 154, 142, .12);
+  --t-grow: #bdb7d4;        /* 키우기: 면 대비 8.5:1 · 연한 면 위 6.5:1 */
+  --t-grow-soft: rgba(189, 183, 212, .12);
+  --t-chance: #d6c18c;      /* 기회: 면 대비 11.1:1 · 연한 면 위 8.1:1 */
+  --t-chance-soft: rgba(214, 193, 140, .12);
   /* 판정 결과 */
-  --t-good: #7ad99a;        /* 면 대비 10.0:1 · 연한 면 위 7.4:1 */
-  --t-good-soft: rgba(122, 217, 154, .14);
-  --t-bad: #ff8a7a;
-  --t-warn: #f5c96a;
+  --t-good: #8cc7a0;        /* 면 대비 10.0:1 · 연한 면 위 7.4:1 */
+  --t-good-soft: rgba(140, 199, 160, .12);
+  --t-bad: #e69a8e;
+  --t-warn: #d6c18c;
   /* 종이 면 연한 이름표: 테두리(글자 색은 위 갈래 색) */
-  --p-official-line: rgba(95, 224, 191, .4);
-  --p-member-line: rgba(195, 168, 255, .4);
-  --p-urgent-line: rgba(255, 138, 122, .45);
-  --p-good-line: rgba(122, 217, 154, .4);
-  --p-warn-line: rgba(245, 201, 106, .45);
+  --p-official-line: rgba(233, 225, 198, .35);
+  --p-member-line: rgba(189, 183, 212, .35);
+  --p-urgent-line: rgba(230, 154, 142, .4);
+  --p-good-line: rgba(140, 199, 160, .35);
+  --p-warn-line: rgba(214, 193, 140, .4);
   --p-scrim: rgba(0, 0, 0, .6);   /* 모달 뒤 가림막 */
-  --p-face-bg: #aab2be;           /* 도트 얼굴 뒤 바탕: 검은 머리 · 밝은 피부가 다 보이게 중간 밝기 */
+  --p-face-bg: #a7a9af;           /* 도트 얼굴 뒤 바탕: 검은 머리 · 밝은 피부가 다 보이게 중간 밝기 */
+  --foil: linear-gradient(135deg, #fbfbfc 0%, #9a9da4 22%, #eef0f3 38%, #74777e 55%, #e3e5e9 72%, #8b8e95 100%); /* 실버 포일 틀(DEC-107): 멤버 카드 · 고른 칸 · 큰 순간에만 */
   --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 6px 18px rgba(0, 0, 0, .35);
   --shadow-2: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 40px rgba(0, 0, 0, .5);
 }
 /* ── 라이트 ── 대비는 면(--t-surface #ffffff) 기준. 민트는 글자로 읽히게 진하게 */
 :root[data-theme="light"] {
   color-scheme: light;
-  --t-bg: #f4f5f7;          /* 바탕 */
+  --t-bg: #f3f3f1;          /* 바탕 */
   --t-surface: #ffffff;     /* 카드 면 · 종이 면 */
-  --t-surface-2: #eef0f3;   /* 눌림 · 겹친 면 · 칩 */
-  --t-surface-3: #e2e5ea;   /* 막대 바탕 */
-  --t-line: #dde1e6;
-  --t-line-strong: #b9c0ca;
-  --t-text: #14171c;        /* 본문: 면 대비 18.0:1 · 바탕 대비 16.5:1 */
-  --t-text-2: #3f4652;      /* 보조: 면 대비 9.5:1 */
-  --t-muted: #5f6773;       /* 흐린 글: 면 대비 5.7:1 · 바탕 대비 5.2:1 · 면2 대비 5.0:1 */
-  --t-accent: #0e6b55;      /* 진한 민트: 면 대비 6.5:1 · 연한 면 위 5.6:1 */
+  --t-surface-2: #eeeeeb;   /* 눌림 · 겹친 면 · 칩 */
+  --t-surface-3: #deded9;   /* 막대 바탕 */
+  --t-line: #dcdcd7;
+  --t-line-strong: #b3b3ad;
+  --t-text: #111113;        /* 본문: 면 대비 18.0:1 · 바탕 대비 16.5:1 */
+  --t-text-2: #3b3c41;      /* 보조: 면 대비 9.5:1 */
+  --t-muted: #5b5c62;       /* 흐린 글: 면 대비 5.7:1 · 바탕 대비 5.2:1 · 면2 대비 5.0:1 */
+  --t-accent: #6b5a1e;      /* 진한 민트: 면 대비 6.5:1 · 연한 면 위 5.6:1 */
   --t-accent-ink: #ffffff;  /* 강조 위 글자: 6.5:1 */
-  --t-accent-soft: #e3f3ee; /* 이 위 본문 15.7:1 */
-  --t-urgent: #b3261e;      /* 급한 일: 면 대비 6.5:1 · 연한 면 위 5.9:1 */
+  --t-accent-soft: #f2edd9; /* 이 위 본문 15.7:1 */
+  --t-urgent: #a5392f;      /* 급한 일: 면 대비 6.5:1 · 연한 면 위 5.9:1 */
   --t-urgent-ink: #ffffff;  /* 6.5:1 */
-  --t-urgent-soft: #fff1f0;
-  --t-grow: #6a3fc4;        /* 키우기: 면 대비 6.7:1 · 연한 면 위 5.8:1 */
-  --t-grow-soft: #f1ecff;
-  --t-chance: #8a5a00;      /* 기회: 면 대비 5.9:1 · 연한 면 위 5.4:1 */
-  --t-chance-soft: #fff4dc;
-  --t-good: #1d7a45;        /* 면 대비 5.4:1 · 연한 면 위 4.8:1 */
-  --t-good-soft: #e8f5ee;
-  --t-bad: #b3261e;
-  --t-warn: #8a5a00;
-  --p-official-line: #a9dccb;
-  --p-member-line: #d3c6f5;
-  --p-urgent-line: #f2c3b9;
-  --p-good-line: #b6dcc5;
-  --p-warn-line: #f0c36d;
+  --t-urgent-soft: #fbefed;
+  --t-grow: #5b4d8f;        /* 키우기: 면 대비 6.7:1 · 연한 면 위 5.8:1 */
+  --t-grow-soft: #f0eef6;
+  --t-chance: #7a5a10;      /* 기회: 면 대비 5.9:1 · 연한 면 위 5.4:1 */
+  --t-chance-soft: #f6f0de;
+  --t-good: #2e6e47;        /* 면 대비 5.4:1 · 연한 면 위 4.8:1 */
+  --t-good-soft: #e9f2ec;
+  --t-bad: #a5392f;
+  --t-warn: #7a5a10;
+  --p-official-line: #d6cba0;
+  --p-member-line: #cfc9e0;
+  --p-urgent-line: #e8c2bc;
+  --p-good-line: #b7d3c1;
+  --p-warn-line: #e0cf9c;
   --p-scrim: rgba(20, 20, 24, .32);
-  --p-face-bg: #e9e9ee;
+  --p-face-bg: #dcdcd8;
+  --foil: linear-gradient(135deg, #fbfbfc 0%, #9a9da4 22%, #eef0f3 38%, #74777e 55%, #e3e5e9 72%, #8b8e95 100%);
   --shadow-1: 0 1px 2px rgba(20, 23, 28, .06), 0 4px 12px rgba(20, 23, 28, .06);
   --shadow-2: 0 12px 40px rgba(20, 23, 28, .18);
 }
@@ -108,6 +110,7 @@
   --p-warn: var(--t-warn);        --p-warn-bg: var(--t-chance-soft);
   /* 글꼴 */
   --font-body: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', Georgia, serif;
   --font-num: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'D2Coding', Menlo, Consolas, monospace;
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px;
   --lh: 1.55;

@@ -222,7 +222,7 @@ function RunPanel({ s }: { s: GameState }) {
       {chips.length > 0 && (
         <ul class="run-faces">
           {chips.map((c) => (
-            <li key={c.id}><MemberFace id={c.id} size={v.strong ? 40 : 28} /><span>{c.name}</span>
+            <li key={c.id}><span class="roster-pixel-frame run-sprite"><RosterPixel id={c.id} kind="fullbody" fallback={<MemberFace id={c.id} size={v.strong ? 40 : 28} />} /></span><span>{c.name}</span>
               <small>{STATE_KEYS.map((k) => `${STATE_LABEL[k]} ${BAND_WORD[c.bands[k]]}`).join(' · ')}</small></li>
           ))}
         </ul>

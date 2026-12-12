@@ -1,0 +1,142 @@
+/* DEC-107 아트 방향 B 「실버 수집 카드」 — 색 토큰은 tokens.css, 여기는 모양만(맨 마지막에 불러와 덮음).
+ * 포일(--foil)은 ① 멤버 얼굴 줄 · 수첩 멤버 카드 · 상세 얼굴 ② 고른 칸 · 주 선택지 ③ 대성공 결과 카드에만. 그 밖에는 쓰지 않음.
+ * 포일 틀 = 2px 투명 테두리 + (안쪽 면 padding-box, 포일 border-box) 두 겹 배경 → 감싸는 요소 없이 CSS만으로. */
+:root { --foil-w: 2px; }
+.foil-frame, .face, .nb-mcard, .slot.on, .choice.k-go, .is-scene .rcard.g-great, .nb-dname .dotface {
+  border: var(--foil-w) solid transparent;
+  background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box;
+}
+
+/* 장면 글(세리프) · 인용 한 줄 · 숫자(모노) */
+.scene-text p, .scene-q, .nb-line, .nb-obs, .oneliners li, .rcard .quote, blockquote { font-family: var(--font-serif); }
+.scene-text p { line-height: 1.75; color: var(--t-text); }
+.scene-q { font-weight: 700; }
+.num, .t-num, .sbar .sb-cell b, .pct, .c-meta, .slot-cost, .c-prev, .nr-ch i, .ch, .die, .lv-n, .peek-skills em { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* 상태줄 · 탭: 단색, 포일 없음 */
+header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-line); }
+.sbar .brand { color: var(--t-text); letter-spacing: .2em; }
+.sbar .sb-dday { clip-path: none; background: transparent; border: 1px solid var(--t-line-strong); color: var(--t-text); }
+.sbar .sb-dday b { color: var(--t-text); }
+.sb-energy i { transform: none; border-radius: 1px; }
+.sb-energy i.on { background: var(--t-text-2); }
+.wrap.app .mtabs { background: var(--t-bg); }
+.mtabs button { border-radius: 0; font-weight: 500; letter-spacing: .02em; }
+.mtabs button.on { background: transparent; color: var(--t-text); font-weight: 700; box-shadow: inset 0 2px 0 var(--t-text); }
+.mtabs button::before { clip-path: none; border-radius: 3px; }
+
+/* 작은 구역 이름표(TODAY 같은 느낌): 글자 간격 */
+.is-scene h2, .nb-body h2, .nb-detail h3, .today-head .goal { letter-spacing: .08em; }
+.today-head .goal > b { color: var(--t-text); }
+.kind { letter-spacing: .1em; }
+
+/* 오늘: 멤버 얼굴 카드 줄 */
+.faces { gap: 6px; }
+.faces { justify-content: center; }
+.faces li { flex: 0 1 auto; min-width: 0; }
+.face { width: auto; }
+.face { padding: 0; border-radius: 9px; gap: 0; overflow: hidden; align-items: stretch; text-align: left; }
+.face .dotface { width: 64px; height: 64px; display: block; background: var(--t-surface-2); border-radius: 0; object-fit: cover; }
+.face-name { font-size: 12px; font-weight: 700; padding: 3px 5px 0; }
+.face-bands { padding: 3px 5px 5px; }
+.face:hover { background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
+.face.on { background: linear-gradient(var(--t-accent-soft), var(--t-accent-soft)), linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; box-shadow: 0 0 0 1px var(--t-accent); }
+.face.low .face-name { color: var(--t-accent); }
+.face-bands i { height: 3px; }
+.face-bands i.b-낮음 { background: var(--t-accent); }
+
+/* 일정 칸: 비면 점선, 고른 칸은 포일 */
+.slot { background: var(--t-surface); border-color: var(--t-line); border-radius: 12px; }
+.slot.empty { border-color: var(--t-line-strong); }
+.slot.on { box-shadow: none; border-radius: 12px; }
+.slot-cost b, .slot-warn { color: var(--t-accent); }
+.slot-name { letter-spacing: .08em; }
+
+/* 선택지: 주 선택지 하나만 포일 */
+.choice { border-radius: 10px; }
+.choice.k-go { margin: 4px 0; padding: var(--pad-c) var(--sp-3); }
+.choice.k-go .c-label { color: var(--t-text); }
+.choice.k-urgent { box-shadow: inset 2px 0 0 var(--t-accent); }
+.choice:not(:disabled):hover { background: var(--t-surface-2); }
+.choice.k-go:not(:disabled):hover { background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
+.c-meta { color: var(--t-text-2); }
+.kind.k-urgent, .kind.k-chance { color: var(--t-accent); }
+.kind.k-grow { color: var(--t-text-2); }
+.risk { color: var(--t-accent); }
+.timeline li.tl-now { color: var(--t-text); border-left-color: var(--t-text); }
+.scene-progress span, .progress span, .bar .fill, .dice-track .zone { background-color: var(--t-text-2); }
+.dice-track .zone { background: var(--t-accent-soft); }
+.scene .link, .pane-today.is-scene .link { color: var(--t-text-2); }
+
+/* 결과 카드: 대성공만 포일 */
+.is-scene .rcard { border-left-color: var(--t-line-strong); }
+.is-scene .rcard.g-great { border-radius: 12px; padding: var(--sp-3); background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; }
+.rcard.reveal.g-great, .modal-card .rcard.reveal.g-great { border-top-color: transparent; }
+.modal-card { border-radius: 14px; }
+.modal-card .rcard.reveal.g-great { box-shadow: inset 0 0 0 2px transparent; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; border: 3px solid transparent; }
+
+/* 수첩: 멤버 카드(포일) · 상세 얼굴(포일) */
+.nb-tabs button.on, .nb-seg button.on, .theme-seg button.on { background: transparent; color: var(--t-text); box-shadow: inset 0 -2px 0 var(--t-text); border-radius: 0; }
+.nb-mcard { border-radius: 12px; padding: 10px; gap: 12px; align-items: center; min-height: 64px; }
+.nb-dname { flex-wrap: wrap; }
+.nb-mcard .dotface, .nb-dname .dotface { border-radius: 7px; background: var(--t-surface-2); }
+.nb-mcard .dotface { width: 96px; height: 96px; }
+.nb-dname .dotface { width: 192px; height: 192px; max-width: 100%; border: var(--foil-w) solid transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
+.nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
+.nb-mname b, .pf-name { font-weight: 900; }
+.nb-dname .pf-name { font-size: 22px; }
+.axes .bar .track, .peek-skills .track { background: var(--t-surface-3); border-radius: 3px; }
+.axes .bar .fill { background: var(--foil); border-radius: 3px; }
+.nb-rlabel, .me-area .lv, .comp .lv { color: var(--t-text-2); }
+.badge.top { background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; }
+.badge .star { fill: var(--t-accent); }
+button.primary { background: var(--t-text); color: var(--t-bg); border-color: var(--t-text); }
+button.on, .nb-seg button.on { border-color: var(--t-text); }
+
+/* 채팅: 안 읽음 · 답 필요는 따뜻한 강조 하나 */
+.mtabs i, .nb-tabs i, .tabs i { background: var(--t-accent); color: var(--t-accent-ink); }
+
+/* 도트 · 픽셀 그림: 늘 각지게. 크기는 휴대폰 게임 기준으로 크게, 원본 배율은 되도록 정수.
+ * 얼굴 원본 96px → 96 · 48(1/2) · 64 · 192(2배) / 전신 원본 64px → 64 · 128(2배) · 좁으면 32 */
+.dotface, .dotface.portrait, .roster-pixel { image-rendering: pixelated; }
+.roster-pixel-frame .dotface { width: 100%; height: 100%; }
+/* 오늘 얼굴 줄: 64 (좁으면 56 → 48) */
+@media (max-width: 379px) { .face .dotface { width: 56px; height: 56px; } .faces { gap: 4px; } }
+@media (max-width: 339px) { .face .dotface { width: 48px; height: 48px; } .faces { gap: 2px; } }
+/* 일정 칸 · 오늘 멤버: 전신 64, 폰에서는 한 줄에 칸 하나(칸이 커져도 됨) */
+.roster-pixel-body { --roster-pixel-size: 64px; }
+@media (max-width: 360px) { .roster-pixel-body { --roster-pixel-size: 64px; } }
+@media (max-width: 480px) { .slots:has(.roster-slot-members) { grid-template-columns: minmax(0, 1fr); } }
+.roster-slot-members { gap: 6px 10px; }
+/* 진행 중: 전신 128(한두 명) · 64(셋 이상) */
+.run-faces li > :first-child { grid-row: span 2; }
+.run-sprite { --roster-pixel-size: 128px; }
+.run-faces:has(li:nth-child(3)) .run-sprite { --roster-pixel-size: 64px; }
+.run-faces li { column-gap: 10px; }
+/* 선발: 목록 64 · 고른 칸 48 · 상세/면접 192(키 큰 폰) 아니면 96 */
+.roster-pixel-list { --roster-pixel-size: 64px; }
+.sel-open .dotface { width: 64px; height: 64px; }
+.sel-slot .dotface, .sel-slot.empty i { width: 48px; height: 48px; }
+.roster-pixel-detail { --roster-pixel-size: 96px; }
+.cand-who .dotface, .sel-who .dotface { width: 96px; height: 96px; }
+.sel-who { flex-wrap: wrap; }
+@media (min-height: 760px) and (min-width: 360px) {
+  .roster-pixel-detail { --roster-pixel-size: 192px; }
+  .cand-who .dotface, .sel-who .dotface { width: 192px; height: 192px; }
+}
+.roster-pixel-list, .roster-pixel-detail { background: var(--t-surface-2); }
+@media (max-height: 700px) { .sel-slot .dotface, .sel-slot.empty i { width: 32px; height: 32px; } }
+/* 첫날 팀 소개 카드 96 */
+.ti-member .dotface { width: 96px; height: 96px; }
+.ti-member { min-height: 108px; }
+/* 채팅: 방 목록 48 · 전화 192(키 큰 폰) 아니면 96 */
+.chat-ava { width: 48px; height: 48px; }
+.chat-ava .dotface { width: 48px; height: 48px; }
+.call-face .dotface { width: 96px; height: 96px; }
+@media (min-height: 760px) and (min-width: 360px) { .call-face .dotface { width: 192px; height: 192px; } }
+/* 결과 변화 줄 얼굴: 주간 · 월간 보고 48, 오늘 장면 안은 32 */
+.chwho .dotface { width: 48px; height: 48px; vertical-align: middle; }
+.is-scene .chwho .dotface { width: 32px; height: 32px; }
+.peek-head .dotface { width: 48px; height: 48px; }
+
+@media (prefers-reduced-motion: reduce) { .face, .nb-mcard, .choice { transition: none; } }

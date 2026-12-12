@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light';
 export const THEME_KEY = 'debut-theme';
 export const THEME_CHOICES: readonly [ThemeChoice, string][] = [['system', '시스템'], ['dark', '다크'], ['light', '라이트']];
 /** 브라우저 주소창 색(<meta name="theme-color">) = 테마의 바탕(--t-bg) */
-export const THEME_COLOR: Record<Theme, string> = { dark: '#0e1116', light: '#f4f5f7' };
+export const THEME_COLOR: Record<Theme, string> = { dark: '#0b0b0c', light: '#f3f3f1' };
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
