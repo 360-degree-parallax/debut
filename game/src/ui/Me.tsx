@@ -126,6 +126,7 @@ function CompanyPage({ s, run }: { s: GameState; run: Run }) {
       <h2 class="t1">회사 · 그룹</h2>
       <p class="hint nb-hint">{nbText('me', 'companyHint')}</p>
       <div class="small">{s.company.name || '회사'} · {s.company.tier}</div>
+      {s.naming?.group && <div class="small">그룹 이름 <b>{s.group.name}</b>{s.naming.fandomName ? <> · 팬덤 이름 <b>{s.naming.fandomName}</b></> : null}</div>}
       <div class="small">신임(가안) <Bar v={s.company.trust} /></div>
       <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /> 여론 <Bar v={s.group.opinion} /></div>
       {s.checkpoint.result && <p class="small"><b>{s.checkpoint.name}</b>: {s.checkpoint.result}</p>}

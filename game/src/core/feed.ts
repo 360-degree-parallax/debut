@@ -117,7 +117,7 @@ function vars(st: GameState, member: string | null, extra: Record<string, string
   const name = member ? nameOf(st, member) : '';
   const group = st.group.name || '우리 팀';
   return {
-    그룹: group, 회사: st.company.name || '회사', 이름: name || group,
+    그룹: group, 팬덤: st.naming?.fandomName || '팬', 회사: st.company.name || '회사', 이름: name || group,
     라이벌: rv?.name ?? D.rivalGroups[0]!, 라이벌회사: D.rivalCompany, 라이벌멤버: rv?.members[0] ?? '그 연습생',
     기자: D.reporter, 무대: hpick(D.shows, `${st.day}|${member ?? ''}`), 업무: '연습', ...extra,
   };

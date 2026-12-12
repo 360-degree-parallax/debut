@@ -14,7 +14,8 @@ import type { TaskPreview } from '../core/tasks';
 import { needText } from '../core/manager';
 import type { Change, GameState, HandCard, Grade, SlotId } from '../core/model';
 import { featureOpen, tipsLeft } from '../core/opening';
-import { fixedMorning, fixedRecord, linkPrompt } from '../core/fixed4';
+import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
+import { cleanName } from '../core/naming';
 import { approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
@@ -398,6 +399,41 @@ function NightStage({ s, onPick }: { s: GameState; onPick: (id: string) => void 
 }
 
 /** 첫 이틀 튜토리얼(DEC-114) 아침 안내: 문서 원고 줄 + 처음 놓을 때 짧은 도움말. 새 저장 · 첫 이틀만. */
+/** 오늘 할 일 한 줄: 팬덤 이름 짓기(DEC-117, DAY 5부터 · 새 저장). 누르면 입력 칸이 열림 — 강제 창이 아님, 안 지어도 하루를 끝낼 수 있음. */
+function FandomTodo({ s, run }: { s: GameState; run: Run }) {
+  const [open, setOpen] = useState(false);
+  const [nm, setNm] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  if (!fandomNameDue(s, R)) return null;
+  const F = TUT.fandom;
+  const submit = () => {
+    const c = cleanName(nm, R);
+    if (!c.ok) { setErr(c.error); return; }
+    run((x) => { const e = act.t4.nameFandom(x, c.name); if (e) setErr(e); });
+  };
+  return (
+    <ul class="contacts fandom-todo">
+      <li>
+        {!open
+          ? <button type="button" class="contact" onClick={() => setOpen(true)}><i class="pxi" data-i="tab-link" aria-hidden="true" /><span class="contact-text">{F.row}</span></button>
+          : (
+            <div class="contact fandom-form">
+              <p class="contact-text">{F.prompt}</p>
+              <span class="nm-row">
+                <input value={nm} maxLength={R.naming.maxLen + 4} placeholder={F.placeholder} aria-label={F.placeholder}
+                  onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+                <button class="primary" disabled={!nm.trim()} onClick={submit}>{F.confirm}</button>
+                <button class="link" onClick={() => setOpen(false)}>{F.later}</button>
+              </span>
+              {err && <p class="err small" role="alert">{err}</p>}
+            </div>
+          )}
+      </li>
+    </ul>
+  );
+}
+
 function FixedMorning({ s }: { s: GameState }) {
   const m = fixedMorning(s, R);
   if (!m || (!m.lines.length && !m.hint)) return null;
@@ -650,6 +686,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after }: { s: Ga
           <Tiles s={s} plans={plans} on={onSlot} />
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
           <Contacts s={s} goChat={goChat} count={openCount} />
+          <FandomTodo s={s} run={run} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
