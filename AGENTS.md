@@ -48,7 +48,11 @@
 ## Codex ↔ Claude 협업 · PR 댓글 소통 — 사용자 확정 (2026-12-12)
 - **Codex가 Claude 확인 없이 바로 해도 되는 것**: 기획 문서(`04-scenario/`, `07-ideation/`, `game/docs/text-handoff/`, `game/docs/asset-plan-*.md`), 화면 글(데이터의 `_todo: codex` 자리 · 「(자리글)」 바꾸기), 에셋 파일(`game/public/**`), 에셋 배치 데이터(`game/data/scene-map.json`, `roster-profile.json`의 portrait · concept 같은 표). 그림 목록은 빌드 때 자동으로 읽히니(`tools/art-plugin.mjs`) 파일을 넣고 배치 표만 고치면 됨.
 - **화면 글(텍스팅)은 전부 Codex** — 사용자 확정 (2026-12-12). 첫 7일 대사 포함. Claude는 글을 쓰지 않고 키 · 「(자리글)」 자리 · 코드 · 검수만. 인계: `game/docs/text-handoff/codex-all-text-2026-12-12.md`.
-- **Codex가 하지 않는 것**: `game/src/` 코드, `config/rules.json` 값, `tools/`, DEC · RES 번호 발급(번호는 Claude), main 직접 push. 코드가 필요하면 PR 설명에 「Claude 구현 요청」으로 적음.
+- **Codex도 코딩함 — Claude와 겹치지 않는 범위에서** — 사용자 확정 (2026-12-12). 기획은 사용자, 코드는 Claude · Codex가 나눠 씀.
+  - 겹침 막기: Codex는 시작 전에 PR(초안 PR도 됨) 설명 맨 위에 **「맡은 범위」**(기능 이름 + 고칠 파일 목록)를 적음. Claude는 열린 Codex PR의 파일을 그 PR이 합쳐질 때까지 고치지 않고, Claude가 작업 중인 파일은 `game/docs/claims.md`(없으면 PR 댓글)에 적어 둠. 공통 파일(`model.ts` · `rules.json` · `main.tsx` · `App.tsx` · `game.ts`)은 둘 다 고칠 수 있지만 몇 줄만, 큰 변경은 PR 댓글로 먼저 알림.
+  - 코드 규칙은 같음: 엔진(`game/src/core`)은 화면 · 브라우저 API 없음, 숨김 값을 화면에 안 냄, 새 값은 `rules.json`에 status · source와 함께(미정 값을 코드에 박지 않음), 예전 저장 파일이 깨지지 않게, 테스트 추가, `npm run check` 통과.
+  - Codex가 여전히 하지 않는 것: `tools/`, DEC · RES 번호 발급(번호는 Claude), main 직접 push.
+  - Claude는 Codex 코드 PR을 검수(`npm run check` · 빌드 · 화면 검사)하고 합쳐 main에 올림. 기획 판단은 하지 않고 코드만 봄(기획은 사용자 몫).
 - **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.
 - **소통은 PR 댓글로.** 두 쪽 모두 같은 GitHub 계정으로 올라가므로 댓글 첫 줄에 머리표를 붙임: `[Codex → Claude]` / `[Claude → Codex]`. 답이 필요한 질문은 번호를 매김.
 - 자동으로 읽히지 않음 주의: Codex는 사용자가 작업을 열 때(또는 Codex GitHub 연동의 `@codex` 호출이 켜져 있을 때)만 PR 댓글을 읽고, Claude는 그 PR을 구독한 세션이 살아 있을 때만 댓글을 받음. 급한 건 사용자에게도 한 줄 알림.
