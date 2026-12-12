@@ -148,7 +148,10 @@ export interface HandRules {
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;
   incidentUsesSlot: boolean;
+  /** 오늘 화면 보기(DEC-100 P0-2 · P0-4, 가안). 엔진은 today.ts */
+  view?: HandViewRules;
 }
+export interface HandViewRules { risks: number; topChanges: number; lowEnergy: number; lowBalance: number; goalSoonDays: number; gainDays: number; strongFirst: string[] }
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
 export interface OpeningRules {

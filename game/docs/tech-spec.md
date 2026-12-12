@@ -302,3 +302,19 @@ game/
 | 숨김 | 화면 글은 `alumniView` · 기사 · PULSE · BUZZ · 톡 글만. 갈 길 id · warm · met · 숨김 값 이름이 없음을 `tests/alumni.test.ts`가 지킴 |
 | 개발용 | DEV 서랍 「떠난 멤버 근황 시험」(`devAlumni`: 떠난 사람이 없으면 남은 24인에서 한 명 만들고, 첫 사람 소식 + 톡을 지금). 화면 검사 `tools/layout-check.mjs` 「떠난 멤버 톡」 · 「노트북 목표 장부(거쳐 간 사람)」 |
 - 하지 않음(DEC-098 범위 밖): 재계약 시즌 · 2기 그룹 · 현장 매니저 · 파산 · 떠난 사람이 돕는 사건(피처링 · 예능 동반) · 떠난 사람이 셀렉 후보로 돌아오기. [확인 필요] 근황 소식이 그룹 여론 · 팬덤 숫자에 영향을 줄지(지금은 글만, 숫자 효과는 톡 답뿐).
+
+## 25. 오늘 한 화면 · 미리 보기 · 관찰 · 밤 요약 — `src/core/today.ts` · `tasks.ts previewTask` (DEC-100 P0-2 · P0-4)
+기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4, codex-first-week-experience-2026-12-12.md §3 · §4 · §6. 값: rules `hand.view`(가안). 글: `data/today.json`(자리글, Codex 인계 `docs/text-handoff/p0-2-4-today.md`).
+| 항목 | 내용 |
+|---|---|
+| 미리 보기 | `previewTask(st, order, R)` 순수 함수(난수 · 상태 변경 없음). 가능성 = `chance(st, checkSpec(def, appr, members))` — `resolveTask`의 `rollCheck`와 같은 식이라 같은 상태면 `roll.target`과 같음. 활동 무대는 `hand.ts previewOrder`가 `stageChance`로 바꿈(`resolveOrder`와 같음, 방식 배율 안 씀). 돌려주는 칸은 `PREVIEW_FIELDS`뿐: 가능성 · 매니저 기술 단계 × perLevel · 기력 · 시간 · 자라는 축 · 효과 폭(체력 · 멘탈 · 의욕 · 기력 · 잔고 · 신임 · 인기 · 팬덤 · 여론, 대성공~대실패 네 결과의 최소~최대, 잔고 +는 workIncome 배율) · bond(관계에 닿는지 참/거짓) · risk(데뷔 뒤 덤). 멘탈 · 의욕은 기질이 크기를 바꾸므로 exact=false → 화면은 방향(↑↓)만. 자질 · 관계 몫 · 포텐 기준 성장량은 안 보냄 |
+| 칸 모드 시간 | 칸에 걸면 시간 = 칸 시간(`startHandDay`가 `q.minutes`로 고정). `previewOrder(…, slot)`은 칸 시간을 돌려줌 → 방식의 「+30분」은 칸 모드에서 보이지 않음(보통 모드 `previewTask`는 업무 시간 그대로). 시험으로 지킴 |
+| 칸 계획 | `slotPlans(st, R)`: 칸마다 kind(empty · card · practice · rest · fixed) · 잠김 · 실제로 걸 주문(`slotOrder`, 빈 칸 = 연습 맡기기) · 미리 보기 · 충돌(energy = 두 칸 기력 > 지금 기력, sameMember, shift = 오전 뒤 기력이 낮음 문턱을 넘거나 · 같은 기술 경험 · 같은 멤버와 사이가 바뀔 수 있음 → 「오후 가능성은 오전 결과에 따라 달라질 수 있다」) |
+| 아침 | `todayGoal`(평가 이름 · 남은 날 · 창업 판이면 공개 본업 평균(전원, 데뷔 평가는 상위 5명) / 기준(연장 완화 포함)) · `todayRisks`(urgentNeeds 중 보이는 지표 + 매니저 기력 · 잔고, 최대 `view.risks`) · `memberChips`(상태 띠 `band3` — 수첩과 같음) · `memberSkills`(실력 7축 + `recentGain`) |
+| 진행 중 | `runView`: 칸 줄(끝남 = 결과 등급 · 지금 · 다음) · 업무 · 영역 · 멤버 · 관찰 줄(`run.obs.<영역>` · 루틴 · 강한 연출, 해시 = 날 · 주문 uid · 진행 3단 → 난수 없음, 같은 상태면 같은 줄). `runStrong`: 평가일 · 급한 일 카드 · 열린 급한 사건 · 이 판 첫 업무 · 처음 하는 `view.strongFirst` 업무 · 처음 하는 활동 무대. 강한 연출은 결과 카드 주사위를 길게(`ResultCard.strong`)만 — 시계 속도(DEC-073)는 그대로 |
+| 결과 | `ResultCard.slot` · `strong`(선택 칸, 판 번호 그대로). `Change.from` = 멤버 실력의 이전 값(`report.ts` snapshot skill 표시). `rankChanges`: 실력 → 상태 → 그룹 · 회사 → 매니저, 위 `view.topChanges`개 + 나머지 펼침. `recentGain`: 같은 변화 이름의 최근 `view.gainDays`일 합(결과 카드에서, 숨김 값 없음). 주사위 글 순서 기준 → 굴림 → 단계 |
+| 밤 | `nightView`: 칸 결과 줄(위 2개 변화) · 한 줄(대실패 → `night.note.botch`, 관계 한줄평이 바뀌었으면 그 줄, 대성공 → `night.note.great`) · `tomorrowGoal`(체력 낮은 멤버 → 평가 임박 → 급한 일 → 가장 낮은 본업). 아침 브리핑 `yesterdayLine`(칸 결과가 없으면 예전 「업무 n건」) |
+| 같은 결과 | 화면은 엔진이 이미 낸 결과만 그림. 연출 건너뛰기 · 탭 바꾸기 · 움직임 줄이기와 상관없이 같음. 시계를 잘게(7분씩) 돌리든 한 번에 끝내든 난수 · 로그 · 실력이 같음(`tests/today.test.ts`) |
+| 화면 | `DayHand.tsx` `TodayHead` · `FaceStrip` · `MemberPeek` · `SlotRows` · `Prev` · `RunPanel` · `NightPanel`. 선택지 몸통 = 이름표 · 이름 · 이유 · 미리 보기 · 숨은 영향 한 줄(`appr.<업무>.<방식>`) 차례 — 아래에 힌트 줄을 더 붙일 수 있음. 상태줄은 넓은 화면에서 평가 이름도 |
+| 시험 | `tests/today.test.ts`: 미리 보기 = 실행 기준(전 업무 · 방식, 게임 층 칸) · 해금 전 기본 방식 · 칸 시간 · 50번 불러도 난수 · 저장 그대로 · allowlist · 합동 연습 순서/알아서 · 팬 방송 방식 차이 · 목표 · 위험 · 진행 · 밤 · 「어제」 줄 · 실력 from · 시계 단위 |
+- 데이터 확인(지어내지 않음): 합동 연습 「파트 순서를 정해 준다」(+5) · 「둘이 알아서」(−5)는 보이는 보상 · 비용(댄스 성장 · 체력 · 기력 · 시간)이 같고, 차이는 가능성 10%p와 숨은 몫(m.guard +0.5 / pair.combi +0.5)뿐. 화면은 가능성 + 「관계 영향」 + `appr` 한 줄(Codex)만 보임. 보이는 보상 차이를 새로 넣을지는 제안(가안 결정 필요).

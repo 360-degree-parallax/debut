@@ -143,6 +143,8 @@ header.sbar {
 .sbar .sb-cell b { color: var(--t-text); font-family: var(--font-num); font-weight: 700; }
 .sbar .sb-dday { margin-left: auto; border-left: 0; background: var(--t-accent-soft); color: var(--t-accent); border-radius: var(--r-sm); clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% - 6px) 100%, 0 100%); }
 .sbar .sb-dday b { color: var(--t-accent); }
+.sbar .sb-goal { font-weight: 600; } /* 평가 이름: 좁은 화면에서는 오늘 장면 위 목표 줄에만(DEC-100) */
+@media (max-width: 719px) { .sbar .sb-goal { display: none; } }
 /* 기력: 칸 4개 막대(자체 모양) */
 .sb-energy { display: inline-flex; gap: 2px; vertical-align: -1px; }
 .sb-energy i { width: 8px; height: 12px; background: var(--t-surface-3); transform: skewX(-12deg); }

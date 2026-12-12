@@ -786,6 +786,19 @@
       "value": true,
       "status": "가안",
       "source": "07-ideation/con-05-task-cards.md §1 — 급한 사건이 칸 시작 때 열리면 그 칸은 사건 대응으로 씀(넣은 카드는 손패로 돌아감)"
+    },
+    "view": {
+      "value": {
+        "risks": 2,
+        "topChanges": 3,
+        "lowEnergy": 30,
+        "lowBalance": 1000000,
+        "goalSoonDays": 7,
+        "gainDays": 7,
+        "strongFirst": ["pr_fan", "field_escort", "field_shoot"]
+      },
+      "status": "가안",
+      "source": "DEC-100 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4 — 아침 위험 1~2줄(기력 30 · 잔고 100만 아래), 결과 변화 위 3개, 실력 누적은 최근 7일, 평가 7일 전부터 내일 목표 = 평가 준비, 강한 연출 = 첫 방송 · 첫 현장(처음 하는 업무) · 평가일 · 데뷔 무대 · 급한 일"
     }
   },
   "company": {

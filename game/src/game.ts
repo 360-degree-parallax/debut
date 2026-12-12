@@ -39,6 +39,7 @@ import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
+import { runStrong, yesterdayLine } from './core/today';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
@@ -116,6 +117,7 @@ function pushCard(st: GameState, card: ResultCard) {
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot) {
+  const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
@@ -125,6 +127,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes: diff(before, snapshot(st, R)),
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
+    ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
 }
@@ -170,6 +173,7 @@ const hooks: Hooks = { onTask, onIncident, onIdol, onOpening, onMonth: (_st, rep
 
 /** 밤 정산 → 다음 날. 한줄평 셀이 바뀐 관계 하나 · 연락 · 평가일을 아침 브리핑에. */
 function endDayWithBriefing(st: GameState) {
+  const yLine = yesterdayLine(st); // 칸 결과 요약(DEC-100) — 없으면 예전 「업무 n건」
   const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
@@ -185,7 +189,8 @@ function endDayWithBriefing(st: GameState) {
   if (open) lines.push(`답해야 할 연락 ${open}건.`);
   const unread = st.inbox.filter((m) => !m.read && !m.incident).length;
   if (unread) lines.push(`안 읽은 톡 ${unread}건.`);
-  if (st.day > 1 || !st.opening) lines.push(doneToday ? `어제 업무 ${doneToday}건을 마쳤다.` : '어제는 업무 없이 지나갔다.'); // 창업 첫날(인사만)은 뺌
+  if (yLine) lines.push(yLine);
+  else if (st.day > 1 || !st.opening) lines.push(doneToday ? `어제 업무 ${doneToday}건을 마쳤다.` : '어제는 업무 없이 지나갔다.'); // 창업 첫날(인사만)은 뺌
   if (!st.checkpoint.done) lines.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
   if (st.opening?.stage === 'play' && st.members.length < R.opening.debutTeamSize) lines.push(`데뷔조에 빈자리가 ${R.opening.debutTeamSize - st.members.length}개 있다. 캐스팅으로 채운다.`);
   st.briefing = lines;

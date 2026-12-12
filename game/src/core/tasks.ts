@@ -8,7 +8,7 @@ import { buildEvent, growthAmount, mergeEffects, type Effects } from './effects'
 export { growthAmount };
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
-import { meetsNeed } from './manager';
+import { meetsNeed, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
 
@@ -124,4 +124,118 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
     note = def.risk.note;
   }
   return { order, def, approach: appr, roll, event: ev, note };
+}
+
+// ── 선택 전 미리 보기(DEC-100 P0-2) ─────────────────────
+// 순수 함수: 난수를 쓰지 않고 상태를 바꾸지 않는다. 화면에 내보내도 되는 칸(allowlist)만 돌려줌.
+// 성공 가능성은 resolveTask와 같은 checkSpec · 방식으로 계산 → 같은 상태면 실행 때 기준(roll.target)과 같다.
+// 숨김: 관계 숫자 · 기질 · 포텐 · 센스 · 자질 · 양심은 넣지 않음. 관계에 닿는지는 bond(참/거짓)로만.
+
+/** 미리 보기에 보일 수 있는 값(보이는 지표만). */
+export type PreviewKey = 'stamina' | 'mental' | 'motivation' | 'energy' | 'balance' | 'trust' | 'popularity' | 'fandom' | 'opinion';
+export type PreviewWho = 'member' | 'all' | 'others' | 'me' | 'group' | 'company';
+/** 효과 폭: 대성공 ~ 대실패 네 결과에서 나올 수 있는 가장 작은 값 ~ 큰 값. exact=false면 기질이 크기를 바꿈 → 방향만 보여 줌. */
+export interface PreviewFx { key: PreviewKey; who: PreviewWho; lo: number; hi: number; exact: boolean }
+export interface TaskPreview {
+  task: string;
+  approach: string;
+  name: string;
+  approachLabel: string;
+  /** 방식이 열려 있나(기술 단계) · 아니면 필요한 단계 */
+  open: boolean;
+  need: Record<string, number> | null;
+  /** 판정이 있나(고정 메뉴는 없음) */
+  check: boolean;
+  /** 성공 가능성 %(판정 없으면 null) */
+  chance: number | null;
+  /** 공개 역량 기여: 매니저 세부 기술 단계 × 단계당 값(자질 · 관계 몫은 숨김이라 뺌) */
+  skill: { id: string; level: number; bonus: number } | null;
+  /** 매니저 기력(결과와 상관없이 드는 몫) */
+  energy: number;
+  /** 업무 시간(분, 칸에 걸면 칸 시간으로 고정) */
+  minutes: number;
+  /** 자랄 수 있는 멤버 실력 축(얼마인지는 숨김 값이라 방향만) */
+  grows: SkillId[];
+  effects: PreviewFx[];
+  /** 관계(숨김)에 닿는 업무 · 방식인가 */
+  bond: boolean;
+  /** 데뷔 뒤 덤 효과(목격담 등)가 붙을 수 있나 */
+  risk: boolean;
+}
+/** 미리 보기 칸 이름(시험에서 allowlist 확인용). */
+export const PREVIEW_FIELDS: (keyof TaskPreview)[] = ['task', 'approach', 'name', 'approachLabel', 'open', 'need', 'check', 'chance', 'skill', 'energy', 'minutes', 'grows', 'effects', 'bond', 'risk'];
+
+const FX_MAP: Record<string, [PreviewKey, PreviewWho]> = {
+  'm.stamina': ['stamina', 'member'], 'm.mental': ['mental', 'member'], 'm.motivation': ['motivation', 'member'],
+  'all.stamina': ['stamina', 'all'], 'all.mental': ['mental', 'all'], 'all.motivation': ['motivation', 'all'],
+  'others.stamina': ['stamina', 'others'], 'others.mental': ['mental', 'others'], 'others.motivation': ['motivation', 'others'],
+  'me.energy': ['energy', 'me'], 'co.balance': ['balance', 'company'], 'co.trust': ['trust', 'company'],
+  'group.popularity': ['popularity', 'group'], 'group.fandom': ['fandom', 'group'], 'group.opinion': ['opinion', 'group'],
+};
+const BOND = /^(m|all|others)\.(rapport|chemi|guard|loyal)$|^(pair|opair)\.|^(mem|pmem|cmem|resolve):|^rival$/;
+const GRADES: Grade[] = ['great', 'success', 'fail', 'botch'];
+
+/** 효과 폭 · 자라는 축 · 관계에 닿는지. scaleByApproach=false면 방식 배율을 안 씀(활동 무대 판정, activity.ts). */
+export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: Rules, scaleByApproach = true): Pick<TaskPreview, 'effects' | 'grows' | 'bond'> {
+  const grades: Grade[] = def.nocheck ? ['success'] : GRADES;
+  const sums = grades.map(() => new Map<string, number>());
+  const grows = new Set<SkillId>();
+  let bond = false;
+  const growOf = (k: string): SkillId[] | null => {
+    const [, key] = k.split('.');
+    if (!key) return null;
+    if (key.startsWith('grow@')) return [key.slice(5) as SkillId];
+    if (key !== 'grow') return null;
+    if (appr.grow && appr.grow !== 'weakest') return [appr.grow];
+    return []; // 가장 약한 축(포텐 기준이라 숨김) → 축 이름 없이
+  };
+  const add = (i: number, eff: Effects, f: number) => {
+    for (const [k, raw] of Object.entries(eff)) {
+      const g = growOf(k);
+      if (g) { g.forEach((x) => grows.add(x)); continue; }
+      if (BOND.test(k)) { bond = true; continue; }
+      const m = FX_MAP[k];
+      if (!m) continue; // me.conscience · forecast 등 숨김
+      let v = raw * f;
+      if (k === 'co.balance' && v > 0) v *= R.company?.workIncome ?? 1; // events.ts와 같은 배율
+      const id = m.join(':');
+      sums[i]!.set(id, (sums[i]!.get(id) ?? 0) + v);
+    }
+  };
+  const fixed = mergeEffects(appr.always, { 'me.energy': -def.energy });
+  grades.forEach((g, i) => {
+    const good = g === 'great' || g === 'success';
+    add(i, good ? def.success : def.fail, R.gradeScale[g] * (scaleByApproach ? appr.scale ?? 1 : 1));
+    add(i, fixed, 1);
+  });
+  if (appr.stubbornGuard) bond = true;
+  const keys = new Set(sums.flatMap((m) => [...m.keys()]));
+  const effects: PreviewFx[] = [...keys].map((id) => {
+    const [key, who] = id.split(':') as [PreviewKey, PreviewWho];
+    const vals = sums.map((m) => m.get(id) ?? 0);
+    const r1 = (x: number) => (Math.abs(x) >= 1000 ? Math.round(x) : Math.round(x * 10) / 10);
+    return { key, who, lo: r1(Math.min(...vals)), hi: r1(Math.max(...vals)), exact: key !== 'mental' && key !== 'motivation' };
+  }).filter((e) => e.lo !== 0 || e.hi !== 0);
+  return { effects, grows: [...grows], bond };
+}
+
+/** 선택 전 미리 보기. 순수 함수(난수 · 상태 변경 없음). 같은 상태 · 같은 주문이면 chance = resolveTask의 roll.target. */
+export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'approach' | 'members'>, R: Rules): TaskPreview | null {
+  const def = taskDef(order.task);
+  const appr = def && approachOf(def, order.approach);
+  if (!def || !appr) return null;
+  const check = !def.nocheck;
+  const spec = checkSpec(def, appr, order.members);
+  const level = check && def.skill ? skillLevel(st, def.skill, R) : 0;
+  const always = appr.always?.['me.energy'] ?? 0;
+  return {
+    task: def.id, approach: appr.id, name: def.name, approachLabel: appr.label,
+    open: approachOpen(st, appr, R), need: appr.need ? { ...appr.need } : null,
+    check, chance: check ? chance(st, spec, R) : null,
+    skill: check && def.skill ? { id: def.skill, level, bonus: level * R.judge.perLevel } : null,
+    energy: Math.max(0, def.energy - always),
+    minutes: taskMinutes({ task: def.id, approach: appr.id }),
+    ...previewEffects(st, def, appr, R),
+    risk: !!def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay,
+  };
 }
