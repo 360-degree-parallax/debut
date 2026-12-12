@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import { absNow, ensureChat, replyChat, threadOptions } from '../src/core/chat';
-import { fixedIntroView, fixedMorning, fixedOf, fixedRecord, linkPrompt, LINK_THREAD } from '../src/core/fixed4';
+import { fandomNameDue, fixedIntroView, fixedMorning, fixedOf, fixedRecord, linkPrompt, LINK_THREAD } from '../src/core/fixed4';
+import { groupVoteDue } from '../src/core/naming';
 import { fwPick } from '../src/core/firstweek';
 import { forceIncident } from '../src/core/incidents';
 import type { GameState } from '../src/core/model';
@@ -11,6 +12,8 @@ import { castRoute, featureOpen, openWeekReport, routeBlock, teamSize, weekRepor
 import { deserialize, serialize } from '../src/core/save';
 import { F, act, newStoryGame } from '../src/game';
 import first from '../data/first-cast.json';
+import { taskDef } from '../src/core/tasks';
+import { buildEvent } from '../src/core/effects';
 
 const TEAM = first.assignment.members;
 const started = (seed: number): GameState => {
@@ -19,9 +22,17 @@ const started = (seed: number): GameState => {
   expect(act.prologue(st, '한결', 'f', 'nerve')).toBe(true);
   return st;
 };
+/** 소개를 끝까지(첫 출근 → 단체 인사 → 그룹 이름 → 오늘 일정, DEC-117). skip = 「안내 건너뛰기」로 감 — 그래도 이름은 지음 */
+const intro = (st: GameState, skip = false, name = '온새미') => {
+  if (!skip) act.t4.next(st);
+  expect(act.t4.done(st, skip)).toBe(true);
+  expect(fixedIntroView(st)!.step).toBe('name');
+  expect(act.t4.nameGroup(st, name)).toBeNull();
+  expect(act.t4.done(st, false)).toBe(true);
+};
 const reload = (st: GameState): GameState => deserialize(serialize(st));
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; if (st.chat) st.chat.call = null; };
-const jointUid = (st: GameState) => st.hand!.cards.find((c) => c.task === 'train_joint')?.uid;
+const jointUid = (st: GameState) => st.hand!.cards.find((c) => c.task === 'train_team4')?.uid;
 /** 오늘 칸에 합동 연습 카드를 놓고 시작해 끝까지(오후 칸은 비워 둘 수 있음). */
 function playDay(st: GameState, opts: { approach?: string; both?: boolean } = {}) {
   const uid = jointUid(st)!;
@@ -60,17 +71,27 @@ describe('새 저장: 고정 4인 배정', () => {
     expect(g.members.map((m) => m.id)).toEqual(TEAM);
     expect(g.members.every((m) => m.greet.length > 0)).toBe(true);
     expect(act.t4.done(st, false)).toBe(true);
+    expect(fixedIntroView(st)!.step).toBe('name'); // DEC-117: 단체 인사 다음은 그룹 이름
+    expect(act.t4.nameGroup(st, '온새미')).toBeNull();
+    expect(fixedIntroView(st)!.step).toBe('named');
+    expect(act.t4.done(st, false)).toBe(true);
     expect(fixedIntroView(st)).toBeNull();
-    expect(JSON.stringify({ ...st, opening: { ...st.opening, t4: null } })).toBe(before);
+    // 기록 · 이름 칸 · 이름 카드 외에는 안 바뀜(자원 · 일정 · 관계)
+    const after = JSON.parse(JSON.stringify({ ...st, opening: { ...st.opening, t4: null }, group: { ...st.group, name: '' }, naming: null, results: [], briefing: [], log: [] }));
+    const base = JSON.parse(before);
+    expect({ ...after, group: base.group, naming: base.naming, results: base.results, briefing: base.briefing, log: base.log }).toEqual(base);
   });
 
   it('안내 건너뛰기: 네 명 그대로, 일정 · 재화 · 해금이 안 바뀐다', () => {
     const st = started(4);
     const snap = JSON.stringify({ m: st.members, b: st.company.balance, e: st.manager.energy, d: st.day, hand: st.hand, skip: st.opening!.skipTips });
     expect(act.t4.done(st, true)).toBe(true);
+    expect(fixedIntroView(st)!.step).toBe('name'); // 건너뛰어도 이름은 지음
     expect(JSON.stringify({ m: st.members, b: st.company.balance, e: st.manager.energy, d: st.day, hand: st.hand, skip: st.opening!.skipTips })).toBe(snap);
     expect(fixedOf(st)!.skipped).toBe(true);
     expect(featureOpen(st, 'approach', R)).toBe(false); // 모든 기능을 여는 skipTips가 아님
+    expect(act.t4.nameGroup(st, '온새미')).toBeNull();
+    act.t4.done(st, false);
     expect(fixedMorning(st, R)!.lines).toEqual([]);
   });
 });
@@ -94,9 +115,9 @@ describe('정상 경로: 첫 이틀 → DAY 7 보고', () => {
   for (const seed of SEEDS) {
     it(`시드 ${seed}`, () => {
       const st = started(seed);
-      act.t4.next(st); act.t4.done(st, false);
+      intro(st);
       // DAY 1: 합동 연습 카드가 한 장 보장 · 한 칸만 채워도 시작
-      expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+      expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
       expect(fixedMorning(st, R)!.hint).toBeTruthy();
       playDay(st);
       const f = fixedOf(st)!;
@@ -107,7 +128,7 @@ describe('정상 경로: 첫 이틀 → DAY 7 보고', () => {
       nextDay(st);
       // DAY 2: 방식 고르기 + 실제 판정 결과
       expect(st.day).toBe(1);
-      expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+      expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
       playDay(st, { approach: seed % 2 ? 'free' : 'order' });
       expect(f.second!.approach).toBe(seed % 2 ? 'free' : 'order');
       expect(f.first!.event).not.toBe(f.second!.event);
@@ -146,7 +167,7 @@ describe('정상 경로: 첫 이틀 → DAY 7 보고', () => {
 describe('건너뛰기 경로: 소개 · LINK 모두 무시', () => {
   it('DAY 3 정상 진입 · DAY 7 보고가 열린다(연락 미응답 · 칸 비움)', () => {
     const st = started(9);
-    act.t4.done(st, true);
+    intro(st, true);
     act.hand.start(st); act.finishAll(st); // 두 칸 모두 비움 → 합동 연습 기록 없이 지나감
     expect(fixedOf(st)!.first).toBeNull();
     nextDay(st);
@@ -168,19 +189,19 @@ describe('건너뛰기 경로: 소개 · LINK 모두 무시', () => {
 describe('저장 후 이어 하기: 세 지점에서 중복이 없다', () => {
   it('① DAY 1 배치 뒤 · ② DAY 2 결과 뒤 · ③ 답장 뒤', () => {
     let st = started(6);
-    act.t4.done(st, false);
+    intro(st);
     const uid = jointUid(st)!;
     act.hand.place(st, 'pm', uid);
     st = reload(st); // ①
     expect(st.hand!.slots.pm).toMatchObject({ type: 'card', card: uid });
     act.hand.ensure(st);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
     act.hand.start(st); act.finishAll(st);
     const first = JSON.stringify(fixedOf(st)!.first);
     st = reload(st);
     nextDay(st);
     act.hand.ensure(st);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
     playDay(st, { approach: 'order' });
     expect(JSON.stringify(fixedOf(st)!.first)).toBe(first); // 첫 결과는 한 번만
     st = reload(st); // ②
@@ -205,7 +226,7 @@ describe('다양한 시드 · 급한 사건 · 빈 칸', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) {
       const st = started(seed);
-      act.t4.done(st, false);
+      intro(st);
       playDay(st);
       const f = fixedOf(st)!;
       const ok = f.first!.grade === 'great' || f.first!.grade === 'success';
@@ -217,7 +238,7 @@ describe('다양한 시드 · 급한 사건 · 빈 칸', () => {
 
   it('급한 사건이 열려 있으면 LINK는 그 정리 뒤에 한 번', () => {
     const st = started(7);
-    act.t4.done(st, false);
+    intro(st);
     playDay(st);
     nextDay(st);
     st.hand!.slots.am = null;
@@ -241,23 +262,23 @@ describe('다양한 시드 · 급한 사건 · 빈 칸', () => {
 
   it('오전만 채우면 시작된다 · 빈 오후 칸은 추가 조작 없이 지나간다', () => {
     const st = started(11);
-    act.t4.done(st, false);
+    intro(st);
     expect(st.hand!.slots.pm).toBeNull();
     playDay(st);
-    expect(st.results.filter((c) => c.day === 0)).toHaveLength(2);
+    expect(st.results.filter((c) => c.day === 0 && c.id !== 't4:name')).toHaveLength(2);
   });
 
   it('첫 합동 연습 카드는 두 날 모두 한 장 · 이미 있으면 더 안 준다', () => {
     const st = started(12);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
     act.hand.ensure(st);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
     // 오늘 놓지 않고 넘겨도 다음 날 한 장
     act.hand.start(st); act.finishAll(st);
     nextDay(st);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
     nextDay(st);
-    expect(st.hand!.cards.filter((c) => c.task === 'train_joint').length).toBeLessThanOrEqual(1);
+    expect(st.hand!.cards.filter((c) => c.task === 'train_team4').length).toBeLessThanOrEqual(1);
   });
 });
 
@@ -312,5 +333,139 @@ describe('옛 저장 호환', () => {
     ensureChat(again);
     expect(absNow(again)).toBeGreaterThan(0);
     expect(replyChat).toBeTypeOf('function');
+  });
+});
+
+describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합동 연습', () => {
+  it('단체 인사 다음에 그룹 이름을 지음: 이름 칸에 들어가고 이름 카드가 남으며 데뷔 뒤 이름 투표는 안 열림', () => {
+    const st = started(3);
+    act.t4.next(st); act.t4.done(st, false);
+    expect(fixedIntroView(st)!.step).toBe('name');
+    expect(st.group.name).toBe(R.naming.placeholder.group);
+    expect(act.t4.nameGroup(st, '   ')).toBeTruthy(); // 빈 이름
+    expect(act.t4.nameGroup(st, 'ㅁ'.repeat(R.naming.maxLen + 1))).toBeTruthy(); // 너무 김
+    expect(act.t4.nameGroup(st, '<b>')).toBeTruthy(); // 기호
+    expect(st.naming!.group).toBe(false);
+    expect(act.t4.nameGroup(st, '  온새미  ')).toBeNull(); // 앞뒤 공백은 뺌
+    expect(st.group.name).toBe('온새미');
+    expect(st.naming!.group).toBe(true);
+    expect(st.results.some((c) => c.id === 't4:name' && c.text.includes('온새미'))).toBe(true);
+    expect(act.t4.nameGroup(st, '다른이름')).toBeTruthy(); // 두 번 짓지 않음
+    expect(st.group.name).toBe('온새미');
+    expect(fixedIntroView(st)!.step).toBe('named');
+    act.t4.done(st, false);
+    expect(fixedIntroView(st)).toBeNull();
+    // 새로고침해도 그대로
+    const again = reload(st);
+    expect(again.group.name).toBe('온새미');
+    expect(again.results.filter((c) => c.id === 't4:name')).toHaveLength(1);
+    // 데뷔 뒤 단톡 투표는 없음
+    again.company.debutDay = again.day;
+    expect(groupVoteDue(again)).toBe(false);
+  });
+
+  it('이름 단계 도중 저장해도 이어서 이름 칸이 열린다', () => {
+    const st = started(4);
+    act.t4.next(st); act.t4.done(st, false);
+    const again = reload(st);
+    expect(fixedIntroView(again)!.step).toBe('name');
+  });
+
+  it('안내 건너뛰기여도 이름은 지어야 오늘 일정으로 간다', () => {
+    const st = started(5);
+    act.t4.done(st, true); // 첫 출근에서 바로 건너뜀
+    expect(fixedOf(st)!.skipped).toBe(true);
+    expect(fixedIntroView(st)!.step).toBe('name');
+    expect(fixedIntroView(st)!.skip).toBe(''); // 이름 단계엔 건너뛰기 버튼이 없음
+    expect(act.t4.nameGroup(st, '늘봄')).toBeNull();
+    act.t4.done(st, false);
+    expect(fixedIntroView(st)).toBeNull();
+    expect(st.group.name).toBe('늘봄');
+  });
+
+  it('팬덤 이름: DAY 5(day 4)부터 한 번 · 안 지어도 하루를 끝낼 수 있고 저장되며 글 변수로 읽힘', () => {
+    const st = started(6);
+    intro(st);
+    expect(fandomNameDue(st, R)).toBe(false);
+    expect(R.opening.fixed4.fandomNameDay).toBe(4);
+    for (let d = 0; d < 4; d++) { clearUrgent(st); act.start(st); act.finishAll(st); clearUrgent(st); nextDay(st); }
+    expect(st.day).toBe(4);
+    expect(fandomNameDue(st, R)).toBe(true);
+    // 안 짓고 하루를 끝냄 — 막지 않음
+    clearUrgent(st); act.start(st); act.finishAll(st); clearUrgent(st);
+    nextDay(st);
+    expect(st.day).toBe(5);
+    expect(fandomNameDue(st, R)).toBe(true); // 줄은 계속 남음
+    expect(act.t4.nameFandom(st, '')).toBeTruthy();
+    expect(act.t4.nameFandom(st, '{팬}')).toBeTruthy();
+    expect(act.t4.nameFandom(st, ' 새벽별 ')).toBeNull();
+    expect(st.naming!.fandomName).toBe('새벽별');
+    expect(act.t4.nameFandom(st, '다른별')).toBeNull(); // 두 번째는 무시
+    expect(st.naming!.fandomName).toBe('새벽별');
+    expect(fandomNameDue(st, R)).toBe(false);
+    expect(reload(st).naming!.fandomName).toBe('새벽별');
+  });
+
+  it('첫 합동 연습 = 네 명 전원: DAY 1 · 2 같은 카드 한 장씩, 중복 없음, 방식 이름이 원고 그대로', () => {
+    for (const seed of SEEDS) {
+      const st = started(seed);
+      intro(st);
+      const cards = st.hand!.cards.filter((c) => c.task === 'train_team4');
+      expect(cards).toHaveLength(1);
+      expect([...cards[0]!.members].sort()).toEqual([...TEAM].sort());
+      expect(st.hand!.cards.filter((c) => c.task === 'train_joint')).toHaveLength(0); // 두 명 합동 카드가 섞이지 않음
+      st.hand = st.hand!; act.hand.ensure(st);
+      expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
+      playDay(st);
+      expect(fixedOf(st)!.first).not.toBeNull();
+      nextDay(st);
+      expect(st.hand!.cards.filter((c) => c.task === 'train_team4')).toHaveLength(1);
+      expect([...st.hand!.cards.find((c) => c.task === 'train_team4')!.members].sort()).toEqual([...TEAM].sort());
+    }
+    const t = taskDef('train_team4')!;
+    expect(t.arity).toBe(4);
+    expect(t.approaches.map((a) => a.label)).toEqual(['트레이너가 순서를 짚는다', '멤버끼리 먼저 맞춘다']);
+  });
+
+  it('네 명 합동 연습 결과: 성공 · 실패 줄이 원고(화면 4)와 맞음', () => {
+    const grades = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const st = started(seed);
+      intro(st);
+      playDay(st);
+      const c = st.results.find((x) => x.title.includes('합동')) ?? st.results.filter((x) => x.id !== 't4:name')[0]!;
+      const ok = fixedRecord(st)!.lines[0]!;
+      grades.add(c.roll?.grade ?? '?');
+      if (c.roll && (c.roll.grade === 'success' || c.roll.grade === 'great')) { expect(ok).toContain('네 사람'); expect(c.text).toContain('네 사람'); }
+      else expect(ok).toContain('둘이 먼저');
+    }
+    expect(grades.size).toBeGreaterThan(1);
+  });
+
+  it('team.* 효과는 대상 네 명의 모든 쌍(6쌍)에 같은 값, 둘이면 pair와 같음', () => {
+    const st = started(2);
+    const base = { id: 'x', day: 0, minute: 0, kind: 'task' as const };
+    const four = buildEvent(st, base, { 'team.combi': 1 }, { members: TEAM, scale: 1 }, R);
+    expect(four.deltas.filter((d) => d.kind === 'pair')).toHaveLength(6);
+    const two = buildEvent(st, base, { 'team.combi': 1 }, { members: TEAM.slice(0, 2), scale: 1 }, R);
+    const pair = buildEvent(st, base, { 'pair.combi': 1 }, { members: TEAM.slice(0, 2), scale: 1 }, R);
+    expect(two.deltas).toEqual(pair.deltas);
+  });
+
+  it('옛 저장: 두 명 합동 연습 그대로, 그룹 이름은 데뷔 뒤 투표, 팬덤 이름 줄 없음', () => {
+    const old = newStoryGame(5, 'select');
+    act.nameCompany(old, '온결엔터'); act.prologue(old, '한결', 'f', 'nerve');
+    for (const c of old.opening!.select!.cands.slice(0, 5)) act.togglePick(old, c.member.id);
+    act.confirmTeam(old);
+    expect(taskDef('train_joint')!.arity).toBe(2);
+    expect(fixedIntroView(old)).toBeNull();
+    expect(fandomNameDue(old, R)).toBe(false);
+    old.day = R.opening.fixed4.fandomNameDay + 1;
+    expect(fandomNameDue(old, R)).toBe(false);
+    expect(act.t4.nameGroup(old, '늘봄')).toBeTruthy(); // 새 흐름 전용
+    expect(old.naming!.group).toBe(false);
+    old.company.debutDay = old.day;
+    expect(groupVoteDue(old)).toBe(true); // 옛 흐름의 데뷔 뒤 이름 투표는 그대로
+    expect(old.hand?.cards.some((c) => c.task === 'train_team4') ?? false).toBe(false);
   });
 });

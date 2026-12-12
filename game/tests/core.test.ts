@@ -265,6 +265,7 @@ describe('판정(DEC-073)', () => {
     const st = fresh();
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
     for (const t of TASKS) for (const a of t.approaches) {
+      if (t.arity > ids.length) continue; // 네 명 합동 연습(튜토리얼 전용)은 fixed4.test에서 네 명으로 시험
       const members = (ids as string[]).slice(0, t.arity);
       const p = taskChance(st, { task: t.id, approach: a.id, members }, R);
       expect(p).toBeGreaterThanOrEqual(R.judge.min);

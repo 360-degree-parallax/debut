@@ -67,7 +67,7 @@ function pieces(eff: Effects, members: string[], R: Rules): Piece[] {
       who = scope === 'others' && !members.length ? 'all' : scope;
       if (scope === 'm' && !members.length) continue; // 대상이 없으면 안 일어남
     }
-    if ((scope === 'pair' || k === 'rival') && members.length < 2) continue;
+    if ((scope === 'pair' || scope === 'team' || k === 'rival') && members.length < 2) continue;
     if (scope === 'opair' && !members.length) continue;
     const def = HINTS.pieces[key];
     const form = def?.[v > 0 ? '+' : '-'];
