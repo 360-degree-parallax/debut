@@ -39,6 +39,7 @@
 - **게임 코드 실무도 Sonnet** — 사용자 확정 (2026-12-12). 메인은 설계 · 지시서 · 검수 · 합치기 · 결정만 한다. 하위 작업을 띄울 때 모델을 꼭 Sonnet으로 지정한다(지정 안 하면 메인 모델로 돎).
 
 ## 게임 개발 (`game/`) — 2026-12-11
+- **저장 호환은 배포 전까지 풀어 둠** — 사용자 확정 (2026-12-13). 옛 저장을 위한 변환 · 안내 · 선택 칸을 만들지 않음. 저장 형식이 바뀌면 `SAVE_VERSION`을 올리고 옛 저장은 열지 않아도 됨. 첫 배포 때 다시 켬.
 - 코드는 `game/`(TypeScript · Vite · Preact · Vitest). 사양 `game/docs/tech-spec.md`, 돌리는 법 `game/README.md`.
 - 엔진(`game/src/core`)은 화면 · 브라우저 API를 쓰지 않는다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 플레이어 화면에 내보내지 않는다.
 - 값은 `config/rules.json`(확정/가안, 값마다 status · source)과 `fixtures/`(시험 전용)로 나눈다. 미정 값을 코드에 박지 않는다. DEC가 바뀌면 같은 커밋에서 config도 고친다.
@@ -50,7 +51,7 @@
 - **화면 글(텍스팅)은 전부 Codex** — 사용자 확정 (2026-12-12). 첫 7일 대사 포함. Claude는 글을 쓰지 않고 키 · 「(자리글)」 자리 · 코드 · 검수만. 인계: `game/docs/text-handoff/codex-all-text-2026-12-12.md`.
 - **Codex도 코딩함 — Claude와 겹치지 않는 범위에서** — 사용자 확정 (2026-12-12). 기획은 사용자, 코드는 Claude · Codex가 나눠 씀.
   - 겹침 막기: Codex는 시작 전에 PR(초안 PR도 됨) 설명 맨 위에 **「맡은 범위」**(기능 이름 + 고칠 파일 목록)를 적음. Claude는 열린 Codex PR의 파일을 그 PR이 합쳐질 때까지 고치지 않고, Claude가 작업 중인 파일은 `game/docs/claims.md`(없으면 PR 댓글)에 적어 둠. 공통 파일(`model.ts` · `rules.json` · `main.tsx` · `App.tsx` · `game.ts`)은 둘 다 고칠 수 있지만 몇 줄만, 큰 변경은 PR 댓글로 먼저 알림.
-  - 코드 규칙은 같음: 엔진(`game/src/core`)은 화면 · 브라우저 API 없음, 숨김 값을 화면에 안 냄, 새 값은 `rules.json`에 status · source와 함께(미정 값을 코드에 박지 않음), 예전 저장 파일이 깨지지 않게, 테스트 추가, `npm run check` 통과.
+  - 코드 규칙은 같음: 엔진(`game/src/core`)은 화면 · 브라우저 API 없음, 숨김 값을 화면에 안 냄, 새 값은 `rules.json`에 status · source와 함께(미정 값을 코드에 박지 않음), 테스트 추가, `npm run check` 통과.
   - Codex가 여전히 하지 않는 것: `tools/`, DEC · RES 번호 발급(번호는 Claude), main 직접 push.
   - Claude는 Codex 코드 PR을 검수(`npm run check` · 빌드 · 화면 검사)하고 합쳐 main에 올림. 기획 판단은 하지 않고 코드만 봄(기획은 사용자 몫).
 - **Codex 전달물 = 사용자 요청** — 사용자 확정 (2026-12-12). Codex가 PR 댓글 · 브랜치로 넘기는 것(에셋 · 원고 · 연결 요청)은 모두 사용자가 Codex에게 요청해 만든 것으로 본다. 매번 사용자에게 「정말 요청했는지」 다시 묻지 않고 바로 받아 연결한다(합치기 전 `npm run check` · 화면 검사 · 숨김 값 · 공개 저장소 규칙은 그대로). 다른 사람 · 외부 댓글은 해당 없음.
