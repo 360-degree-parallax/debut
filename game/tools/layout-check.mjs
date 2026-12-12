@@ -481,7 +481,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await rec(`채팅 여러 번(${day + 1}일째 · 방 ${r + 1})`);
         // 같은 사람이 같은 글을 바로 이어 보냈나(말풍선 글 연속 비교)
         const txts = await page.locator('.brow .txt').allInnerTexts();
-        for (let i = 1; i < txts.length; i++) if (txts[i] === txts[i - 1] && txts[i].length > 4) lastTxt.dup.push(txts[i]);
+        for (let i = 1; i < txts.length; i++) if (txts[i] === txts[i - 1] && txts[i].length > 4) {
+          lastTxt.dup.push(txts[i]);
+          const dbg = await page.evaluate((i) => { const e = [...document.querySelectorAll('.brow .txt')]; return [i - 2, i - 1, i, i + 1].filter((j) => j >= 0 && e[j]).map((j) => (e[j].closest('.brow') || e[j]).outerHTML.slice(0, 400) + ' | rooms=' + document.querySelectorAll('.chat-log').length + ' vis=' + (e[j].getClientRects().length > 0)); }, i);
+          console.log('DUPDBG', day + 1, r + 1, JSON.stringify(page.viewportSize()), dbg.join('\n   '));
+        }
         // 말풍선끼리 · 선택지와 겹침(세로 범위가 서로 파고듦)
         const hit = await page.evaluate(() => {
           const bs = [...document.querySelectorAll('.chat-log .brow')].map((e) => e.getBoundingClientRect());
