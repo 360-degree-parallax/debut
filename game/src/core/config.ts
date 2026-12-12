@@ -135,6 +135,8 @@ export interface ActivityRules {
 }
 
 export interface NotebookRules {
+  skillGrade: { S: number; A: number; B: number; C: number }; // 실력 등급 경계(미만은 D)
+  lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
   split: { member: number };

@@ -119,3 +119,15 @@
 .nb-pline { color: var(--p-text-2); overflow-wrap: anywhere; }
 /* 선물하기(기존 버튼)를 상세 아래에 붙여 둠 — 새 동작 없음 */
 .nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: var(--t-bg, var(--p-surface)); }
+
+/* 실력 7축: 등급 글자 + 막대(숫자 없음). A 이상은 강조색 */
+.nb-sk { display: flex; align-items: center; gap: 6px; width: 96px; }
+.nb-sk-g { min-width: 1.2em; font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--t-text-2, var(--p-text-2)); text-align: center; }
+.nb-sk-t { flex: 1 1 auto; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--t-surface-3, var(--p-surface-2)); }
+.nb-sk-f { display: block; height: 100%; background: var(--t-text-2, var(--p-text-2)); }
+.nb-sk.hi .nb-sk-g { color: var(--t-accent); }
+.nb-sk.hi .nb-sk-f { background: var(--t-accent); }
+
+/* 멤버 상세 아래 고정 줄: 선물하기 · 면담 */
+.nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: var(--p-bg, var(--bg)); }
+.nb-detail .pf-acts button { min-height: 44px; }

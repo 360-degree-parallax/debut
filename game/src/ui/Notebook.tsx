@@ -3,6 +3,7 @@
 import { useState } from 'preact/hooks';
 import { followPending } from '../core/followup';
 import { SKILL_GROUPS, type GameState } from '../core/model';
+import { skillGrade } from '../core/grade';
 import { featureOpen } from '../core/opening';
 import { R } from '../game';
 import { MemberLayers } from './Activity';
@@ -27,12 +28,11 @@ const dayText = (d: number) => `DAY ${d + 1}`;
 const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
 
 /** 체력 · 멘탈 · 의욕 막대(숫자 없음). 35 미만이면 빨강(DEC-108 ⑤). */
-const LOW_BAR = 35;
 function StateBars({ bars }: { bars: MemberCardView['bars'] }) {
   return (
     <span class="nb-sbars">
       {bars.map((b) => (
-        <span key={b.label} class={`nb-sb ${b.pct < LOW_BAR ? 'low' : ''}`}>
+        <span key={b.label} class={`nb-sb ${b.pct < R.notebook.lowBar ? 'low' : ''}`}>
           <span class="nb-sb-l">{b.label}</span>
           <span class="nb-sb-t"><span class="nb-sb-f" style={{ width: `${b.pct}%` }} /></span>
         </span>
@@ -41,9 +41,16 @@ function StateBars({ bars }: { bars: MemberCardView['bars'] }) {
   );
 }
 
-function Bar({ v }: { v: number }) {
+/** 실력 한 축: 등급 글자 + 막대(숫자 없음). A 이상은 강조색. */
+function SkillBar({ v }: { v: number }) {
   const p = Math.max(0, Math.min(100, v));
-  return <span class="bar"><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
+  const g = skillGrade(v, R.notebook.skillGrade);
+  return (
+    <span class={`nb-sk ${g === 'S' || g === 'A' ? 'hi' : ''}`}>
+      <b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
+      <span class="nb-sk-t"><span class="nb-sk-f" style={{ width: `${p}%` }} /></span>
+    </span>
+  );
 }
 
 /** 이미 판정된 유형만(대표 · 보조 · 성장). 판정 전이면 아무것도 안 그림. */
@@ -63,7 +70,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
   );
 }
 
-export function Notebook({ s, run }: { s: GameState; run: Run }) {
+export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: string) => void }) {
   const [pickedTab, setTab] = useState<NbTab>('member');
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
@@ -78,7 +85,7 @@ export function Notebook({ s, run }: { s: GameState; run: Run }) {
         ))}
       </nav>
       <div class="nb-body">
-        {tab === 'member' && <MembersTab s={s} run={run} />}
+        {tab === 'member' && <MembersTab s={s} run={run} goRoom={goRoom} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} />}
       </div>
@@ -87,10 +94,10 @@ export function Notebook({ s, run }: { s: GameState; run: Run }) {
 }
 
 // ── 멤버 ─────────────────────────────────────────
-function MembersTab({ s, run }: { s: GameState; run: Run }) {
+function MembersTab({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: string) => void }) {
   const [pick, setPick] = useState<string | null>(null);
   const cards = memberCards(s, R);
-  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} back={() => setPick(null)} />;
+  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} goRoom={goRoom} back={() => setPick(null)} />;
   if (!cards.length) return <p class="muted">아직 연습생이 없다.</p>;
   return (
     <>
@@ -113,7 +120,7 @@ function MembersTab({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; back: () => void }) {
+function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; run: Run; back: () => void; goRoom?: (id: string) => void }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
   if (!d) return null;
   const { card } = d;
@@ -138,7 +145,7 @@ function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; 
       <StateBars bars={card.bars} />
       {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
       <h3>프로필</h3>
-      <ProfileBody s={s} id={id} run={run} />
+      <ProfileBody s={s} id={id} run={run} talk={goRoom ? () => goRoom(id) : undefined} />
       <KnownLine s={s} id={id} />
       <h3>실력</h3>
       <div class="axes">
@@ -146,7 +153,7 @@ function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; 
           <div key={g.name} class="axg">
             <span class="axg-name">{g.name}</span>
             <span class="axg-list">
-              {g.skills.map((k) => <span key={k.key} class="ax"><span class="ax-l">{k.label}</span><Bar v={k.value} /></span>)}
+              {g.skills.map((k) => <span key={k.key} class="ax"><span class="ax-l">{k.label}</span><SkillBar v={k.value} /></span>)}
             </span>
           </div>
         ))}
