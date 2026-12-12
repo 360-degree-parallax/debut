@@ -127,3 +127,8 @@ main.tabbed .pane-chat.chat { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .chat-wait i { animation: none; } }
 .chat-opt { min-height: 56px; display: flex; flex-direction: column; justify-content: center; font-size: var(--fs-md); }
 .chat-opt .fx { font-size: var(--fs-xs); }
+
+/* 대화 타이핑 효과(typing.ts): 전체 글은 안 보이게 자리만 잡고, 쓴 부분을 위에 겹침 */
+.bub .txt.typed { position: relative; }
+.typed-full { visibility: hidden; }
+.typed-live { position: absolute; inset: 0; padding: inherit; box-sizing: border-box; }

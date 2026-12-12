@@ -243,6 +243,7 @@ main.tabbed .msgs { max-height: none; }
 
 /* 「나」 탭 화면 테마 칸(ThemeSwitch.tsx): 작은 세그먼트 셋 */
 .themebox { padding-top: 10px; padding-bottom: 10px; }
+.themebox .theme-row + .theme-row { margin-top: var(--sp-2); }
 .themebox p { margin: 6px 0 0; }
 .theme-row { display: flex; align-items: center; gap: 10px; }
 .theme-label { flex: none; font-size: var(--fs-sm); font-weight: var(--fw-bold); }

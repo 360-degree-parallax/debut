@@ -18,6 +18,7 @@ import { MemberFace, PreloadArt } from './Face';
 import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
+import { graphemes, perChar, typingOn } from './typing';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -127,6 +128,7 @@ interface Bubble { key: string; at: number; from: string; text: string; kind?: C
 function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void }) {
   const [showFolded, setShowFolded] = useState(false);
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
+  const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t));
   const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
@@ -167,12 +169,21 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     const id = setTimeout(() => setTyping(null), ms);
     return () => clearTimeout(id);
   }, [typing?.id, typing?.hide]);
+  // 탭 · 클릭(말풍선 영역) 또는 Enter/Space로 타이핑을 바로 끝냄
+  useEffect(() => {
+    if (!typeKey) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') setTypeKey(null); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [typeKey]);
   const reply = (t: ChatThread, opt: string) => {
     const before = t.lines.length;
     run((x) => act.chat.reply(x, t.id, opt));
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? after.lines.slice(before).filter((l) => l.from !== 'manager').length : 0;
     if (added) setTyping({ id: t.id, hide: added });
+    const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
+    setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
@@ -190,7 +201,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
         <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
         <span class="chat-title"><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</span>
       </div>
-      <div class="chat-log" ref={logRef}>
+      <div class="chat-log" ref={logRef} onClick={() => typeKey && setTypeKey(null)}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
         {out.map((b, i) => {
@@ -199,7 +210,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} />
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} />
             </Fragment>
           );
         })}
@@ -243,7 +254,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
-function BubbleView({ s, b, prev, next }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble }) {
+function BubbleView({ s, b, prev, next, typeIt, onTyped }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; typeIt?: boolean; onTyped?: () => void }) {
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
@@ -258,10 +269,27 @@ function BubbleView({ s, b, prev, next }: { s: GameState; b: Bubble; prev?: Bubb
         {!mine && head && <span class="chat-who">{who}</span>}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-        <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>
+        {typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
       {!mine && time}
     </div>
+  );
+}
+
+/** 글자(자소)를 하나씩 보임. 전체 글은 aria-label로 바로 읽히고, 아래에 안 보이는 전체 글이 자리를 잡아 줄 바꿈이 흔들리지 않음. */
+function TypedText({ text, done }: { text: string; done?: () => void }) {
+  const g = graphemes(text);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (n >= g.length) { done?.(); return; }
+    const id = setTimeout(() => setN(n + 1), perChar(g.length));
+    return () => clearTimeout(id);
+  }, [n]);
+  return (
+    <span class="txt typed" role="img" aria-label={text}>
+      <span class="typed-full" aria-hidden="true">{text}</span>
+      <span class="typed-live" aria-hidden="true">{g.slice(0, n).join('')}</span>
+    </span>
   );
 }
 
