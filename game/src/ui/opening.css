@@ -113,3 +113,7 @@
 .vn.prologue .vn-choices .pro-pick { flex: 1 1 auto; padding: 0 var(--sp-3); }
 .vn.prologue .vn-choices .err { margin: 0; color: var(--t-warn); }
 .vn.prologue .vn-text, .vn.prologue .vn-sr { margin: 0; }
+/* 단체 인사 카드: 멤버 전신 도트(64px, 정수배 그대로) — 사용자 2026-12-12 */
+.ti-body-px { display: flex; align-items: flex-end; justify-content: center; }
+.ti-body-px > picture, .ti-body-px > img { position: static !important; inset: auto !important; width: 64px !important; height: 64px !important; margin: auto; }
+.ti-body-px img { width: 64px; height: 64px; }

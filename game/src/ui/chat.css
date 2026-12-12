@@ -141,6 +141,3 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-hav, .bav { position: relative; }
 .chat-cropbox { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .chat-crop { position: absolute; max-width: none; display: block; pointer-events: none; }
-/* 단체 인사 카드 얼굴(DEC-123): 칸이 정사각이 아니어도 얼굴 위치가 맞게 — 자르는 상자를 정사각으로 두고 세로 가운데 */
-.ti-illust { overflow: hidden; }
-.ti-illust > .chat-cropbox { inset: auto 0; top: 50%; width: 100%; height: auto; aspect-ratio: 1; transform: translateY(-50%); }
