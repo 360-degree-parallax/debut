@@ -142,3 +142,9 @@
 .body-stand img { display: block; width: 128px; height: 128px; image-rendering: pixelated; }
 .peek-stand { margin: 0 auto var(--sp-2); padding: var(--sp-2) 0 0; background: var(--t-surface-2); width: 100%; height: auto; display: flex; justify-content: center; }
 .sel-pics, .nb-pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); min-width: 0; max-width: 100%; }
+/* 팬덤 이름 짓기 한 줄(DEC-117): 누르면 같은 자리에서 입력 칸이 열림 */
+.wrap.app .contact.fandom-form { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; min-height: 0; }
+.fandom-form .nm-row { flex-wrap: wrap; align-items: center; }
+.fandom-form .nm-row input { flex: 1 1 140px; min-height: 44px; }
+/* 아주 낮은 화면(320×568 등): 장면 그림을 줄여 오전 · 오후 칸이 첫 화면에 들어오게 */
+@media (max-height: 620px) { .hero { height: clamp(108px, 20dvh, 236px); } }
