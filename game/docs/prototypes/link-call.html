@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEBUT LINK 통화 검수</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#18181a;color:#f3f1ed}
+*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:450px}
+header, main, fieldset{display:grid;gap:12px}
+fieldset,section{margin:0;border:1px solid #747475;padding:12px;border-radius:12px;min-width:0}
+fieldset{grid-template-columns:1fr 1fr}fieldset label{display:grid;gap:4px}
+.missing{grid-column:1/-1;display:flex;gap:8px}
+section{text-align:center;background:#28282d}
+button,select{font:inherit;color:inherit;background:#38383e;border:1px solid #888;border-radius:8px;min-height:42px;padding:6px;min-width:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
+.primary{background:#eee;color:#181818;font-weight:700}
+.signal{display:flex;justify-content:space-between;gap:8px;color:#dbd8d8;font-size:.85rem}
+.face{width:96px;height:96px;display:block;margin:10px auto 0;image-rendering:pixelated;background:#69686a;border-radius:8px}
+h1,h2,p{margin:0}h1{font-size:1.15rem}h2{font-size:1.3rem;margin:4px 0 10px}
+#lines{text-align:left;max-height:8rem;overflow:auto;margin-bottom:10px}
+#lines p{background:#37373c;padding:8px;border-radius:6px;margin:4px 0}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#actions .full{grid-column:1/-1}#result{min-height:1.4em}
+[hidden]{display:none!important}
+</style>
+<header>
+<h1>LINK 통화 검수</h1>
+<fieldset>
+<legend>시뮬레이션</legend>
+<label>발신자<select id="person"><option value="T04">탁이현</option><option value="T20">안준희</option><option value="T21">맹지후</option></select></label>
+<label>사연<select id="story"><option value="smile">좋은 소식</option><option value="down">밤 고민</option></select></label>
+<label class="missing"><input type="checkbox" id="missing">표정 파일 누락 재현</label>
+</fieldset>
+</header>
+<main>
+<section id="call" aria-labelledby="caller">
+  <div class="signal"><b>LINK</b><span id="signal" aria-live="polite"></span></div>
+  <img id="face" class="face" width="96" height="96" alt="">
+  <h2 id="caller"></h2>
+  <div id="lines" tabindex="0" hidden></div>
+  <div id="actions"></div>
+</section>
+<p id="result" role="status"></p>
+<button id="reset" hidden>다시 받기</button>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const [person, story, missing, call, signal, face, caller, lines, actions, result, reset] =
+  ['person','story','missing','call','signal','face','caller','lines','actions','result','reset'].map(get);
+const portrait = '../../public/roster/pixel/portrait/';
+let mode = 'ring';
+const scripts = {
+  smile: ['매니저님, 아까 그 구간 다시 해 봤어요.', '이번엔 끝까지 됐어요. 내일 들어보실래요?'],
+  down: ['매니저님, 아직 안 주무세요?', '오늘 연습실에서 들은 말이 계속 생각나서요.', '잠깐만 얘기해도 돼요?']
+};
+function action(label, styles, handler) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.className = styles;
+  button.addEventListener('click', handler);
+  actions.append(button);
+  return button;
+}
+function finish(note) {
+  call.hidden = true;
+  reset.hidden = false;
+  result.textContent = note;
+  reset.focus();
+}
+function draw(focus = false) {
+  call.hidden = false;
+  reset.hidden = true;
+  result.textContent = '';
+  const live = mode === 'live';
+  const base = portrait + person.value + '.png';
+  const mood = missing.checked ? 'missing' : story.value;
+  caller.textContent = person.selectedOptions[0].textContent;
+  signal.textContent = live ? '통화 중' : '전화가 왔어요';
+  face.onerror = () => { face.onerror = null; face.src = base; };
+  face.src = live ? portrait + person.value + '-' + mood + '.png' : base;
+  lines.replaceChildren();
+  lines.hidden = !live;
+  actions.replaceChildren();
+  let first;
+  if (live) {
+    for (const text of scripts[story.value]) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      lines.append(paragraph);
+    }
+    const reply = story.value === 'smile' ? '좋아. 내일 들려줘.' : '응, 지금 얘기해도 돼.';
+    first = action(reply, 'full', () => finish('통화가 끝났어요.'));
+    action('내일 얼굴 보고 얘기하자.', 'full', () => finish('통화가 끝났어요.'));
+  } else {
+    first = action('받기', 'primary full', () => { mode = 'live'; draw(true); });
+    action('나중에 걸기', '', () => finish('나중에 걸기로 했어요.'));
+    action('안 받기', '', () => finish('부재중 전화로 남았어요.'));
+  }
+  if (focus) first.focus();
+}
+for (const input of [person, story, missing]) input.addEventListener('change', () => draw());
+reset.addEventListener('click', () => { mode = 'ring'; draw(true); });
+draw();
+</script>
+</html>
