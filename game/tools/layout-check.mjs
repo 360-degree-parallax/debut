@@ -23,7 +23,7 @@ const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], 
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .st-call button, .contact, .fchip, .pickback, .hero-m';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)

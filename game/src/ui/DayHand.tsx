@@ -706,7 +706,8 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       <StatusBand s={s} />
       <div class="goal-lines">
         {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg)} / 기준 {points(goal.target)}</span>}
-        {goal.pop !== null && goal.popTarget !== null && <span>{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
+        {goal.pop !== null && goal.popTarget !== null && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
+        {goal.pop !== null && <ForecastTag s={s} />}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
       </div>
       <TodoRows rows={todo} />

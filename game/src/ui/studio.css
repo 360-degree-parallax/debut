@@ -56,3 +56,7 @@
 .st-reward{display:block;font-size:12px;font-weight:700;margin-top:6px;line-height:1.5;word-break:keep-all}
 .st-earned{display:flex;gap:5px;flex-wrap:wrap}
 .st-earned span{background:var(--t-surface-3);border:1px solid var(--t-line-strong);border-radius:5px;padding:3px 6px;font-size:12px;font-variant-numeric:tabular-nums}
+
+/* 누르는 칸 44px(화면 검사): 날짜 칸 · 일정 빼기 × */
+.studio .st-days button{min-height:44px}
+.studio .st-job > button + button{min-width:44px;min-height:44px}
