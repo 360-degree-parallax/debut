@@ -52,6 +52,22 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .slot-cost b, .slot-warn { color: var(--t-accent); }
 .slot-name { letter-spacing: .08em; }
 
+/* 업무 카드(DEC-101) · 직접 일정 잡기 목록: 수집 카드 느낌 — 면 + 가는 줄 + 둥근 모서리, 종류 · 출처 · 마감은 작은 자간 글자, 제목은 굵게 */
+.choices { border-top: 0; display: grid; gap: 6px; }
+.choices li { border: 1px solid var(--t-line); border-radius: 12px; background: var(--t-surface); overflow: hidden; }
+.choices li:has(.k-go) { border: 0; background: none; overflow: visible; }
+.choice { padding: var(--pad-c) var(--sp-3); }
+.choice.k-go { padding: var(--pad-c) var(--sp-3); margin: 0; }
+.choice .kind { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.choice .kind-tag { letter-spacing: .04em; color: var(--t-muted); }
+.choice .kind.k-urgent .kind-tag { color: var(--t-accent); }
+.kind.k-program { color: var(--t-muted); }
+.c-label { font-weight: 800; letter-spacing: -.005em; }
+.choice.k-program .c-label { font-weight: 700; }
+.c-who { color: var(--t-text-2); }
+.c-who em { letter-spacing: .08em; color: var(--t-muted); }
+.c-note { color: var(--t-text-2); }
+
 /* 선택지: 주 선택지 하나만 포일 */
 .choice { border-radius: 10px; }
 .choice.k-go { margin: 4px 0; padding: var(--pad-c) var(--sp-3); }
