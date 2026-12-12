@@ -910,7 +910,10 @@ function missCall(st: GameState, R: Rules): void {
   // 놓친 전화 뒤 한마디: 이 방에서 바로 앞에 한 말과 같으면 되풀이하지 않고 건너뜀
   const prevSaid = lastMemberText(st, c.member, at + 10);
   const nextSaid = nextMemberText(st, c.member, at + 10);
-  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  // 하루 안(앞뒤 1440분)에 이 방에서 같은 말을 이미 했으면 건너뜀 — 부재중이 이어질 때 같은 한마디가 연달아 보이던 것
+  const near = new Set<string>();
+  for (const th of ch.threads) if (th.room === c.member) for (const l of th.lines) if (l.from === c.member && Math.abs(l.at - at) < 1440) near.add(l.text);
+  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }
   if (c.urgent) applyChatEffects(st, `chat:${c.id}:missed`, [c.member], { 'm.mental': -2 }, R);
