@@ -48,3 +48,4 @@
 - **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.
 - **소통은 PR 댓글로.** 두 쪽 모두 같은 GitHub 계정으로 올라가므로 댓글 첫 줄에 머리표를 붙임: `[Codex → Claude]` / `[Claude → Codex]`. 답이 필요한 질문은 번호를 매김.
 - 자동으로 읽히지 않음 주의: Codex는 사용자가 작업을 열 때(또는 Codex GitHub 연동의 `@codex` 호출이 켜져 있을 때)만 PR 댓글을 읽고, Claude는 그 PR을 구독한 세션이 살아 있을 때만 댓글을 받음. 급한 건 사용자에게도 한 줄 알림.
+- 지금 상태(2026-12-12 시험): Codex GitHub 연동은 켜져 있어 `@codex`에 봇이 답함. 다만 이 저장소용 Codex 클라우드 환경이 없어 아직 일은 못 함 — 사용자가 Codex 설정(Environments)에서 만들면 `[Claude → Codex]` 댓글에 `@codex`를 붙여 부름. Claude 쪽은 PR 구독으로만 받음(`@claude` 자동 호출 작업은 두지 않음) — Codex PR이 열리면 사용자가 링크를 주거나 Claude가 구독함.
