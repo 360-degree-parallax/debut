@@ -60,3 +60,5 @@
 /* 누르는 칸 44px(화면 검사): 날짜 칸 · 일정 빼기 × */
 .studio .st-days button{min-height:44px}
 .studio .st-job > button + button{min-width:44px;min-height:44px}
+/* 아주 좁은 화면(320): 요일 7칸이 44px보다 좁아짐 → 칸 44px 고정 · 가로로 밀어 봄 */
+@media (max-width:359px){.studio .st-days{gap:2px;overflow-x:auto;scrollbar-width:none}.studio .st-days button{flex:0 0 44px;min-width:44px}}
