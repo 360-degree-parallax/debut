@@ -193,8 +193,8 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
     noise(c, o, t + 0.3, 0.55, 'bandpass', 6500, 9500, 0.07, 2.5, 0.9, 0.08); // 은박 반짝 꼬리
   }],
   fail: [520, (c, o, t) => {
-    tone(c, o, t, N.G3, N.G3 * 0.98, 0.22, 0.2, { attack: 0.02, lp: 700, send: 0.25 });
-    tone(c, o, t + 0.16, N.D3, N.D3 * 0.97, 0.3, 0.22, { attack: 0.03, lp: 600, send: 0.3 });
+    tone(c, o, t, N.G3, N.G3 * 0.98, 0.22, 0.3, { attack: 0.02, lp: 700, send: 0.25 });
+    tone(c, o, t + 0.16, N.D3, N.D3 * 0.97, 0.3, 0.33, { attack: 0.03, lp: 600, send: 0.3 });
   }],
   coin: [300, (c, o, t) => {
     bell(c, o, t, N.A6, { g: 0.17, dec: 0.07, send: 0.25, amps: [1, 0.7, 0.35] });
