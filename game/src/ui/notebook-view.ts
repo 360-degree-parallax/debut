@@ -32,6 +32,8 @@ export interface MemberCardView {
   /** 이미 판정된 유형만(없으면 빈 배열). 대표 · 보조 · 성장 */
   badges: { role: '대표' | '보조' | '성장'; name: string; family: string; top: boolean }[];
   state: { label: string; word: string }[];
+  /** 체력 · 멘탈 · 의욕 막대용 채움 비율(0~100). 숫자는 화면에 안 냄 */
+  bars: { label: string; pct: number }[];
   topSkills: { key: SkillId; label: string; value: number }[];
   /** 컨셉 칩 2개(방송 이미지 · 회사 포지션) */
   concept: string[];
@@ -50,11 +52,12 @@ export function memberCards(s: GameState, R: Rules): MemberCardView[] {
         })
       : [];
     const state = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], word: WORD[band3(m.state[k], R.bandEdges)] }));
+    const bars = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], pct: Math.max(0, Math.min(100, m.state[k])) }));
     const topSkills = [...SKILLS].sort((a, b) => m.skills[b] - m.skills[a] || SKILLS.indexOf(a) - SKILLS.indexOf(b)).slice(0, 2)
       .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) }));
     const pf = profileOf(m.id);
     const profileLine = [pf?.origin ? ORIGIN_LINE[pf.origin] : '', pf?.specialty ? `특기 ${pf.specialty}` : ''].filter(Boolean).join(' · ');
-    return { id: m.id, name: m.name, position: m.position ?? null, badges, state, topSkills, concept: pf ? [...pf.concept] : [], profileLine };
+    return { id: m.id, name: m.name, position: m.position ?? null, badges, state, bars, topSkills, concept: pf ? [...pf.concept] : [], profileLine };
   });
 }
 

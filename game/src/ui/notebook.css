@@ -15,22 +15,37 @@
 /* T2: 글로벌 h2 규칙을 따름 */
 .nb-body h2:first-child { margin-top: 0; }
 
-/* 멤버 카드 */
-.nb-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-.nb-mcard { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: calc(44px + 24px); padding: 10px 12px; text-align: left; border-radius: 10px; background: var(--p-surface); color: var(--p-text); }
+/* 멤버 카드(DEC-108 ⑤): 2열 수집 카드 — 위 정사각 얼굴(카드 폭 꽉) · 이름 T3 · 컨셉 칩 · 체력 · 멘탈 · 의욕 막대(숫자 없음) */
+.nb-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .nb-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+.nb-mcard { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: var(--tap); padding: 0; overflow: hidden; text-align: left; border-radius: 12px; background: var(--p-surface); color: var(--p-text); }
 .nb-mcard:hover { border-color: var(--accent); }
-.nb-mcard .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
-.nb-mtext { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.nb-mname { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.nb-mname b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
-.nb-state, .nb-top { color: var(--p-text-2); }
-.nb-mtext .badges { margin: 2px 0; }
+.nb-mface { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; line-height: 0; background: var(--p-face-bg); }
+.nb-mface .dotface { display: block; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 0; object-fit: cover; background: var(--p-face-bg); --face-zoom: 1.35; --face-y: .1; }
+.nb-mtext { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; min-width: 0; }
+.nb-mname { font-size: var(--fs-md); font-weight: var(--fw-heavy); line-height: var(--lh-tight); color: var(--p-text); }
+.nb-sbars { display: flex; flex-direction: column; gap: 4px; }
+.nb-sb { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; gap: 6px; }
+.nb-sb-l { font-size: var(--fs-2xs); color: var(--p-text-2); }
+.nb-sb-t { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--t-surface-3, var(--p-surface-2)); }
+.nb-sb-f { display: block; height: 100%; border-radius: 3px; background: var(--t-text-2, var(--accent)); }
+.nb-sb.low .nb-sb-f { background: var(--t-bad); }
+.nb-sb.low .nb-sb-l { color: var(--t-bad); }
 
 /* 멤버 상세 */
 .nb-dhead { margin-bottom: 8px; }
 .nb-back, .nb-x { min-height: 44px; padding: 0 14px; }
-.nb-dname { display: flex; gap: 10px; align-items: center; }
-.nb-dname .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
+/* 멤버 상세 위 띠(DEC-108 ⑥, 약 210px): 연습실 장면을 흐리게 깔고 큰 초상(160px · 은박) + 이름 · 컨셉 · 출신 */
+.nb-hero { position: relative; min-height: 210px; margin: 0 -12px 8px; display: flex; align-items: flex-end; overflow: hidden; background: var(--t-surface-2, var(--p-surface-2)); isolation: isolate; }
+.nb-hero::before { content: ''; position: absolute; inset: -12px; z-index: -1; background: var(--scene, none) center bottom / cover no-repeat; filter: blur(6px) brightness(.6); image-rendering: pixelated; }
+.nb-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; z-index: -1; background: linear-gradient(to bottom, transparent, var(--t-bg, var(--p-surface))); }
+.nb-hero-in { display: flex; gap: 14px; align-items: flex-end; width: 100%; padding: 14px 14px 12px; }
+.nb-dname { flex: none; width: 160px; height: 160px; display: block; --face-zoom: 1.2; --face-y: .1; }
+.nb-dname .dotface { display: block; width: 160px; height: 160px; background: var(--p-face-bg); border-radius: 12px; object-fit: cover; }
+.nb-hero-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; padding-bottom: 4px; }
+.nb-hname { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); color: var(--t-text, var(--p-text)); }
+@media (max-width: 420px) { .nb-hero-in { flex-direction: column; align-items: flex-start; } }
+.nb-detail > .nb-sbars { margin: 6px 0; }
 .nb-detail h3 { margin: var(--sp-5) 0 var(--sp-2); padding-top: 8px; border-top: 1px solid var(--line); }
 .nb-detail .pf-facts { margin-top: 4px; }
 .nb-detail .pf-acts, .nb-detail .pf-gift, .nb-detail .pf-res { margin-top: 8px; }
@@ -102,4 +117,5 @@
 .concept-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .concept-chip { max-width: 100%; padding: 1px 8px; border: 1px solid var(--t-line, var(--line)); border-radius: 999px; background: var(--t-surface-2, var(--p-surface)); color: var(--t-text-2, var(--p-text-2)); font-size: var(--fs-xs); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb-pline { color: var(--p-text-2); overflow-wrap: anywhere; }
-.nb-dname + .concept-chips { margin: 4px 0 2px; }
+/* 선물하기(기존 버튼)를 상세 아래에 붙여 둠 — 새 동작 없음 */
+.nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: var(--t-bg, var(--p-surface)); }

@@ -9,6 +9,8 @@ import { MemberLayers } from './Activity';
 import { HeardNotes } from './Chat';
 import { MemberFace } from './Face';
 import { FeedNotes } from './Feed';
+import { runSceneOf } from './Npc';
+import { portraitUrl } from './Face';
 import { ConceptChips, KnownLine, ProfileBody } from './Profile';
 import {
   companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, nbText, pairCells, pairDetail, recordRows,
@@ -23,6 +25,21 @@ type RelGroup = 'mgr' | 'pair' | 'co';
 const TABS: [NbTab, string][] = [['member', '멤버'], ['rel', '관계'], ['rec', '기록']];
 const dayText = (d: number) => `DAY ${d + 1}`;
 const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
+
+/** 체력 · 멘탈 · 의욕 막대(숫자 없음). 35 미만이면 빨강(DEC-108 ⑤). */
+const LOW_BAR = 35;
+function StateBars({ bars }: { bars: MemberCardView['bars'] }) {
+  return (
+    <span class="nb-sbars">
+      {bars.map((b) => (
+        <span key={b.label} class={`nb-sb ${b.pct < LOW_BAR ? 'low' : ''}`}>
+          <span class="nb-sb-l">{b.label}</span>
+          <span class="nb-sb-t"><span class="nb-sb-f" style={{ width: `${b.pct}%` }} /></span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function Bar({ v }: { v: number }) {
   const p = Math.max(0, Math.min(100, v));
@@ -82,14 +99,11 @@ function MembersTab({ s, run }: { s: GameState; run: Run }) {
         {cards.map((c) => (
           <li key={c.id}>
             <button class="nb-mcard" aria-label={`${c.name} 자세히 보기`} onClick={() => setPick(c.id)}>
-              <MemberFace id={c.id} size={40} />
+              <span class="nb-mface"><MemberFace id={c.id} size={160} /></span>
               <span class="nb-mtext">
-                <span class="nb-mname"><b>{c.name}</b>{c.position && <span class="muted small">{c.position}</span>}</span>
+                <b class="nb-mname">{c.name}</b>
                 <ConceptChips words={c.concept} />
-                {c.profileLine && <span class="small nb-pline">{c.profileLine}</span>}
-                <TypeBadges c={c} />
-                <span class="small nb-state">{c.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</span>
-                <span class="small nb-top">{c.topSkills.map((x) => `${x.label} ${x.value}`).join(' · ')}</span>
+                <StateBars bars={c.bars} />
               </span>
             </button>
           </li>
@@ -103,16 +117,26 @@ function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; 
   const d = memberDetail(s, id, R, SKILL_GROUPS);
   if (!d) return null;
   const { card } = d;
+  const scene = runSceneOf('practice_group', '실력');
   return (
     <article class="nb-detail" aria-label={`${card.name} 자세히`}>
       <div class="nb-dhead">
         <button class="nb-back" onClick={back}>멤버 목록</button>
       </div>
-      <div class="mhead nb-dname"><MemberFace id={id} size={56} /><b class="pf-name">{card.name}</b>{card.position && <span class="muted small">{card.position}</span>}</div>
-      <ConceptChips words={card.concept} />
+      <div class="nb-hero" style={scene ? { '--scene': `url("${portraitUrl(scene)}")` } : undefined}>
+        <div class="nb-hero-in">
+          <span class="nb-dname"><MemberFace id={id} size={160} /></span>
+          <div class="nb-hero-txt">
+            <b class="pf-name nb-hname">{card.name}</b>
+            {card.position && <span class="muted small">{card.position}</span>}
+            <ConceptChips words={card.concept} />
+            {card.profileLine && <span class="small nb-pline">{card.profileLine}</span>}
+          </div>
+        </div>
+      </div>
       <TypeBadges c={card} />
-      <div class="small state">{card.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</div>
-      {d.observation && <p class="small nb-obs">{d.observation}</p>}
+      <StateBars bars={card.bars} />
+      {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
       <h3>프로필</h3>
       <ProfileBody s={s} id={id} run={run} />
       <KnownLine s={s} id={id} />
