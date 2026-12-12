@@ -5,6 +5,7 @@ import { fillText } from '../src/core/incidents';
 import type { GameState } from '../src/core/model';
 import { NAMING_TEXT, cleanName, groupVoteDue, groupVoteOpen, openGroupVote, voteCounts } from '../src/core/naming';
 import { deserialize, serialize } from '../src/core/save';
+import { PART_AXES, partsOf, roleMeetingOpen } from '../src/core/team';
 import { act, newStoryGame, newTestGame } from '../src/game';
 
 describe('이름 검사', () => {
@@ -44,14 +45,28 @@ describe('회사 이름(프롤로그)', () => {
   });
 });
 
+/** 데뷔 → 1일 아침(역할 회의만, 투표는 아직) → 역할을 정함 → 2일 아침(투표). con-05-debut-album §1-1. */
+function debutTwoMornings(st: GameState): void {
+  st.company.debutDay = st.day;
+  st.opening!.stage = 'done';
+  st.phase = 'night';
+  act.endDay(st);
+  expect(roleMeetingOpen(st)).toBe(true);
+  expect(groupVoteOpen(st)).toBeNull();
+  const parts = partsOf(st);
+  for (const ax of PART_AXES) parts[ax][st.members[0]!.id] = '메인';
+  expect(act.team.roles(st, { leader: st.members[0]!.id, center: st.members[1]!.id, parts })).toBeNull();
+  expect(groupVoteOpen(st)).toBeNull(); // 같은 날엔 안 열림
+  st.phase = 'night';
+  act.endDay(st);
+  expect(roleMeetingOpen(st)).toBe(false);
+}
+
 describe('그룹 이름(데뷔 단톡 투표)', () => {
-  it('데뷔한 다음 아침에 투표가 열리고 단톡에 대표 · 멤버 말풍선이 남음', () => {
+  it('데뷔 1일 아침은 역할 회의, 2일 아침에 투표가 열리고 단톡에 대표 · 멤버 말풍선이 남음', () => {
     const st = story(6);
     expect(groupVoteDue(st)).toBe(false); // 데뷔 전
-    st.company.debutDay = st.day;
-    st.opening!.stage = 'done';
-    st.phase = 'night';
-    act.endDay(st);
+    debutTwoMornings(st);
     const v = groupVoteOpen(st)!;
     expect(v).not.toBeNull();
     expect(v.cands).toHaveLength(R.naming.vote.members);
@@ -67,8 +82,7 @@ describe('그룹 이름(데뷔 단톡 투표)', () => {
     for (const l of t.lines) expect(l.text).not.toMatch(/[{}]|undefined/);
     // 같은 판 = 같은 후보 · 같은 표
     const st2 = story(6);
-    st2.company.debutDay = st2.day; st2.opening!.stage = 'done'; st2.phase = 'night';
-    act.endDay(st2);
+    debutTwoMornings(st2);
     expect(groupVoteOpen(st2)).toEqual(v);
     // 하루 더 넘겨도 투표는 하나
     expect(openGroupVote(st, R)).toBe(v);

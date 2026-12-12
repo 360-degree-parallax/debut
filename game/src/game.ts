@@ -36,7 +36,7 @@ import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
-import { ensureTeam, openRoleMeeting, roleMeetingDue, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
+import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 
@@ -133,7 +133,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
   const who = r.incident.members[0] ? names(st, [r.incident.members[0]]) : '';
   const text = r.auto
     ? (who ? render(`답이 없어 {이름:이/가} 알아서 정했다: ${r.option.label}.`, { 이름: who }) : null) ?? `답하지 못한 채 지나갔다: ${r.option.label}.`
-    : `「${r.option.label}」`;
+    : `「${r.option.label}」${r.note ? ` ${r.note}` : ''}`;
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute, title: r.def.title + (who ? ` — ${names(st, r.incident.members)}` : ''),
     approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R)),
@@ -277,7 +277,8 @@ export const act = logged({
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); chatPulse(st, R);
-    if (groupVoteDue(st)) openGroupVote(st, R); // 데뷔 다음 날 단톡 그룹명 투표(DEC-091)
+    // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
+    if (groupVoteDue(st) && rolesDoneBefore(st)) openGroupVote(st, R);
     teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)
   },
   // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──

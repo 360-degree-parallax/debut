@@ -1,14 +1,16 @@
 // 팀 역할(DEC-095 A · B, 07-ideation/con-05-debut-album.md §1). 화면 · 브라우저 API를 쓰지 않는다.
 // - 데뷔 역할 회의: 데뷔 평가를 통과한 다음 아침, 매니저 혼자 리더 1 · 센터 1 · 보컬/댄스/랩 파트(메인 · 리드 · 서브)를 정함.
 //   선생님 · 대표 한 줄 평이 힌트(숨은 실력에서 뽑지만 숫자는 안 나감).
-// - 역할이 하는 일(작게, 값은 rules team): 리더 = 대표 지시 사건을 먼저 받음(멘탈 −) · 센터 = 대중 인지 보너스 + 질투 씨앗(크랙) ·
-//   메인 = 그 축 무대 판정 비중 ↑ · 서브 = 의욕이 낮으면 「분량」 서운함 톡(concept.ts teamNight).
+// - 역할이 하는 일(작게, 값은 rules team): 리더 = 대표 지시 사건을 먼저 받음(멘탈 −) · 팀 갈등 사건을 풀면 크랙이 더 줄어듦(teamOnResolve) ·
+//   센터 = 대중 인지 보너스 + 질투 씨앗(크랙) · 메인 = 그 축 무대 판정 비중 ↑, 실력이 팀보다 낮으면 활동기 라이브 실수 사건(liveMissMember) ·
+//   서브 = 의욕이 낮으면 「분량」 서운함 톡(concept.ts teamNight).
+// - 날짜: 데뷔 평가 통과 다음 아침 = 역할 회의, 그다음 아침 = 그룹명 투표(game.ts endDay · rolesDoneBefore).
 // - 곡마다 센터를 다시 고르고, 파트를 다시 나눌 수 있음(콘셉트 회의 첫 단계, concept.ts). 리더 바꾸기는 없음.
 // 이 파일은 다른 엔진(activity · incidents · bonds)이 읽는 작은 도우미만 둔다 — chat · feed를 부르지 않음(고리 import 막기).
 import conceptsJson from '../../data/concepts.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
-import { CORE_SKILLS, clamp, type GameState, type Incident, type Member, type SkillId } from './model';
+import { CORE_SKILLS, clamp, pairKey, type GameState, type Incident, type Member, type SkillId } from './model';
 import type { PartRank, TeamRole } from './profile';
 import { hashStr } from './rng';
 import { render } from '../text/josa';
@@ -24,6 +26,8 @@ export interface TeamRules {
   leader: { ceoOrderMental: number };
   center: { jealousyCrack: number; pickMotivation: number; pickPressure: number; dropMotivation: number };
   sub: { motivationBelow: number; chancePerNight: number; motivation: number };
+  liveMiss: { gap: number; p: number; restDays: number };
+  leaderConflict: { ids: string[]; crack: number; relSpread: number };
   concept: {
     cards: number;
     fit: { skill: number; mood: number; buzz: number; skillSpread: number; buzzDays: number };
@@ -55,6 +59,7 @@ interface ConceptData {
     hints: Record<PartAxis | 'center' | 'leader', string[]>;
     open: string; done: string; leaderOrder: string; sub: string[][];
     centerNew: string; centerOld: string; partUp: string; partDown: string;
+    leaderHelp: string; liveSwap: string;
   };
   meeting: {
     ceoOpen: string; ceoPush: string; producer: string; want: string[];
@@ -144,6 +149,8 @@ export function openRoleMeeting(st: GameState): void {
   t.roleOpen = true;
 }
 export const roleMeetingOpen = (st: GameState) => !!st.team?.roleOpen && st.members.length > 0;
+/** 역할 회의를 어제까지 마쳤나(그룹명 투표는 역할 회의 다음 아침, con-05-debut-album §1-1). 날이 없는 옛 저장은 마친 것으로 봄. */
+export const rolesDoneBefore = (st: GameState) => !!st.team?.set && (st.team.setDay == null || st.team.setDay < st.day);
 
 /** 고르는 중인 판(화면이 들고 있다가 한 번에 넘김). */
 export interface RoleDraft { leader: string | null; center: string | null; parts: Record<PartAxis, Record<string, PartRank>> }
@@ -277,6 +284,73 @@ export function leaderOnIncident(st: GameState, inc: Incident, family: string | 
   if (!st.inbox.some((x) => x.id === mid)) {
     st.inbox.push({ id: mid, day: st.day, minute: st.minute, channel: 'dm', from: id, to: 'manager', text: CONCEPT_DATA.roles.leaderOrder, read: false });
   }
+}
+
+// ── 메인의 짐(라이브 실수) · 리더의 이득(팀 갈등 해결) ────────────
+/** 라이브 실수 사건 id(축마다 하나, data/incidents.json). */
+export const LIVE_MISS_IDS: Record<PartAxis, string> = { vocal: 'live_mistake_vocal', dance: 'live_mistake_dance', rap: 'live_mistake_rap' };
+const LIVE_MISS_AXIS: Record<string, PartAxis> = Object.fromEntries(PART_AXES.map((ax) => [LIVE_MISS_IDS[ax], ax]));
+
+/**
+ * 라이브 실수 후보(incidents.ts TRIGGERS가 부름): 역할을 정했고 · 활동기(live) 중이고 · 최근 restDays일 안에 라이브 실수가 없을 때,
+ * 그 축 메인의 숨은 실력이 나머지 멤버 평균보다 gap 이상 낮으면 그 멤버 id. 아니면 null(난수를 쓰지 않음 → 옛 시드 그대로).
+ */
+export function liveMissMember(st: GameState, ax: PartAxis, R: Rules): string | null {
+  if (!st.team?.set || st.activity?.phase !== 'live' || st.members.length < 2) return null;
+  const L = TEAM(R).liveMiss;
+  const ids = Object.values(LIVE_MISS_IDS);
+  if (st.incidents.some((i) => ids.includes(i.id) && i.day > st.day - L.restDays)) return null;
+  const main = st.members.find((m) => st.team!.roles[m.id]?.parts[ax] === '메인');
+  if (!main) return null;
+  const others = st.members.filter((m) => m.id !== main.id);
+  const avg = others.reduce((s, m) => s + m.skills[ax], 0) / others.length;
+  return avg - main.skills[ax] >= L.gap ? main.id : null;
+}
+
+/** 리더 ↔ 당사자 관계(숨김) → 0~1. 콤비가 높고 크랙이 낮을수록 1에 가까움. */
+function leaderBond(st: GameState, leader: string, members: string[], R: Rules): number {
+  const ps = members.map((id) => st.rel.pairs[pairKey(leader, id)]).filter((p): p is NonNullable<typeof p> => !!p);
+  if (!ps.length) return 0.5;
+  const combi = ps.reduce((s, p) => s + p.combi, 0) / ps.length;
+  const crack = ps.reduce((s, p) => s + p.crack, 0) / ps.length;
+  return clamp(0.5 + (combi - crack) / TEAM(R).leaderConflict.relSpread, 0, 1);
+}
+
+/**
+ * 사건을 매니저가 풀었을 때(incidents.ts settle). 돌려주는 글은 결과 카드에 붙는 한 줄(숫자 · 숨김 값 없음).
+ * - 리더의 이득: 팀 갈등 사건(leaderConflict.ids)에서 크랙이 줄었고 리더가 당사자가 아니면, 크랙 감소를 리더 관계만큼 더 줄임.
+ * - 라이브 실수 「파트를 바꾸자고 한다」(swap): 그 축 메인을 가장 잘하는 다른 멤버와 맞바꿈(파트 다시 나누기 의욕 값 그대로).
+ */
+export function teamOnResolve(st: GameState, inc: Incident, optId: string, deltas: readonly Delta[], auto: boolean, R: Rules): string | null {
+  if (auto || !st.team?.set) return null;
+  const ax = LIVE_MISS_AXIS[inc.id];
+  if (ax) return optId === 'swap' ? swapMain(st, inc, ax, R) : null;
+  const C = TEAM(R).leaderConflict;
+  if (!C.ids.includes(inc.id)) return null;
+  const lead = leaderId(st);
+  if (!lead || inc.members.includes(lead)) return null;
+  const cuts = deltas.filter((d): d is Extract<Delta, { kind: 'pair' }> => d.kind === 'pair' && d.axis === 'crack' && d.by < 0);
+  if (!cuts.length) return null;
+  const k = leaderBond(st, lead, inc.members, R);
+  if (k <= 0) return null;
+  apply(st, `team:leaderHelp:${inc.uid}`, cuts.map((d) => ({ ...d, by: d.by * C.crack * k })), R);
+  return fillT(CONCEPT_DATA.roles.leaderHelp, { 리더: nm(st, lead) });
+}
+
+function swapMain(st: GameState, inc: Incident, ax: PartAxis, R: Rules): string | null {
+  const who = inc.members[0];
+  const t = st.team!;
+  if (!who || t.roles[who]?.parts[ax] !== '메인') return null;
+  const me = st.members.find((m) => m.id === who)!;
+  const others = st.members.filter((m) => m.id !== who && t.roles[m.id]);
+  if (!others.length) return null;
+  const best = topOf(others, (m) => m.skills[ax]);
+  if (best.skills[ax] <= me.skills[ax]) return null;
+  const before = partsOf(st);
+  t.roles[who]!.parts[ax] = t.roles[best.id]!.parts[ax] ?? '서브';
+  t.roles[best.id]!.parts[ax] = '메인';
+  apply(st, `team:liveSwap:${inc.uid}`, partChange(st, before, partsOf(st), R).deltas, R);
+  return fillT(CONCEPT_DATA.roles.liveSwap, { 축: CONCEPT_DATA.roles.axes[ax], 이름: me.name, 새이름: best.name });
 }
 
 /** 이 컴백의 콘셉트 계획(정했으면). */

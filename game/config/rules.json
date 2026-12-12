@@ -1936,6 +1936,16 @@
       "status": "가안",
       "source": "DEC-095 A · con-05-debut-album §1-2 서브 = 의욕이 motivationBelow 아래인 「모두 서브」 멤버(리더 · 센터 아님)가 활동 중 밤마다 chancePerNight로 「분량」 서운함 톡(순환마다 한 번), 의욕 motivation"
     },
+    "liveMiss": {
+      "value": { "gap": 8, "p": 0.02, "restDays": 28 },
+      "status": "가안",
+      "source": "DEC-095 A · con-05-debut-album §1-2 메인의 짐 = 실력이 안 맞으면 라이브 실수 사건(data/incidents.json live_mistake_vocal · dance · rap). 그 축 메인의 숨은 실력이 나머지 멤버 평균보다 gap 이상 낮을 때만, 활동기(live) 중 사건 검사마다 확률 p. 셋 중 하나가 열리면 그룹 전체가 restDays일 쉼(활동기 4주에 한 번 꼴 → 안 맞는 팀 한 해 약 3번, 맞는 팀 0번). 선택지 효과는 incidents.json(가안), 「파트를 바꾸자고 한다」는 그 축 메인을 가장 잘하는 멤버와 바꿈(파트 다시 나누기 값 parts 그대로)"
+    },
+    "leaderConflict": {
+      "value": { "ids": ["group_silence", "part_dispute"], "crack": 0.2, "relSpread": 60 },
+      "status": "가안",
+      "source": "DEC-095 A · con-05-debut-album §1-2 리더의 이득 = 팀 갈등 사건 해결에 +. ids 사건을 매니저가 직접 풀어 크랙이 줄면, 리더가 당사자가 아닐 때 크랙 감소를 × (1 + crack × k)로 더 줄임. k(0~1) = 0.5 + (리더 ↔ 당사자 콤비 평균 − 크랙 평균) ÷ relSpread(숨김, 화면엔 숫자 없이 한 줄만)"
+    },
     "concept": {
       "value": {
         "cards": 3,
