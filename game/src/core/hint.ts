@@ -13,6 +13,7 @@ import { SKILL_NAME } from './manager';
 import type { GameState } from './model';
 import { approachOf, taskDef } from './tasks';
 import { conceptMeetingOpen } from './concept';
+import { lkCallEff } from './link-events';
 import { groupNameEffects, groupVoteOpen } from './naming';
 import { hashStr } from './rng';
 import { josa } from '../text/josa';
@@ -163,6 +164,7 @@ const lineIndex = (t: ChatThread) => hashStr(t.id + t.turn) % CHAT.lineDefault.l
 /** 걸려 온 전화 안의 답. */
 export function callReplyHint(st: GameState, optId: string, R: Rules): string {
   const c = liveCall(st);
+  if (c?.script.startsWith('lk:')) return effectHint(st, toEffects(lkCallEff(st, optId, R), R.chat.effectScale), R, { members: [c.member] }); // LINK 관계 전화(link-events.ts)
   const def = c && CHAT.calls.find((d) => d.id === c.script);
   const r = def?.choices.find((x, i) => (x.id ?? `r${i}`) === optId);
   return c && r ? effectHint(st, toEffects(r.eff, R.chat.effectScale), R, { members: [c.member] }) : '';

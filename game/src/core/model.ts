@@ -341,6 +341,8 @@ export interface GameState {
   raising?: RaisingState | null;
   /** 표승재(T01) 확정 이벤트 기록(seungjae.ts): 본 이벤트 · 고른 답 · 후속 · 알림. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   seungjae?: SeungjaeState | null;
+  /** LINK 관계 사건 · 전화 · 개인톡 진행 기록(link-events.ts, Codex LINK 대본). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  link?: import('./link-events').LinkState | null;
   /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
   song?: SongState | null;
   /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */

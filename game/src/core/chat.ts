@@ -21,6 +21,7 @@ import { followDraw, followTpl } from './followup';
 import { afterLinkReply, tutTpl } from './fixed4';
 import { tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
+import { lkAnswer, lkCallDef, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { voiceCard } from '../text/voice';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -544,7 +545,7 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return [];
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
-  if (!list.some((x) => x.line)) {
+  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:')) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
     list.push({ id: 'line', label: d.label, line: true });
   }
@@ -557,6 +558,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.tpl.startsWith('alumni:')) return alumniTpl(t); // 떠난 멤버 근황 톡(DEC-098)
   if (t.tpl.startsWith('fu:')) return followTpl(t); // 결과 후속 톡(P0-3, followup.ts)
   if (t.tpl.startsWith('sj:')) return sjTpl(t); // 표승재 확정 이벤트(seungjae.ts)
+  if (t.tpl.startsWith('lk:')) return lkTpl(t); // LINK 관계 사건 · 전화 · 개인톡(link-events.ts)
   if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
@@ -575,7 +577,7 @@ export function toEffects(eff: Record<string, number | string> | undefined, scal
 }
 
 /** 효과 반영(사건 한 번 = 반영 한 번, id로 중복 막음). 쌍 축(콤비 · 크랙)은 그 멤버와 상대 사이에만. */
-function applyChatEffects(st: GameState, evId: string, members: string[], eff: Effects, R: Rules, other?: string): void {
+export function applyChatEffects(st: GameState, evId: string, members: string[], eff: Effects, R: Rules, other?: string): void {
   const own: Effects = {}, pair: Effects = {};
   for (const [k, v] of Object.entries(eff)) (k.startsWith('pair.') ? pair : own)[k] = v;
   if (Object.keys(own).length) applyEvent(st, buildEvent(st, { id: evId, day: st.day, minute: st.minute, kind: 'chat' }, own, { members, scale: 1 }, R), R);
@@ -609,6 +611,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const o = opts.find((x) => x.id === optId);
   if (!o) return false;
   t.read = true;
+  if (t.tpl.startsWith('lk:')) return lkReply(st, t, optId, R); // LINK 관계 사건: 응답 줄 · 다른 방 줄 · 장면 정리는 link-events.ts
   const at = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0, roomTail(st, t.room)) + 1;
   const scale = C(R).effectScale;
   const evId = `chat:${t.id}:${t.turn}:${optId}`;
@@ -696,7 +699,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;
@@ -818,6 +821,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   let reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, id, R);
   for (let n = 1; n < 8 && prevReply !== null && reply[0] === prevReply; n++) reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, `${id}~${n}`, R);
   reply.forEach((x, i) => t.lines.push({ at, from: to, text: x }));
+  lkNoteFirst(st, to, kind); // LINK 관계 사건: 같은 칭찬을 두 멤버에게 보낸 기록(EP04)
   const eff = toEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
   applyChatEffects(st, `chat:${id}`, [to], eff, R);
   bump(st, to, -C(R).bond.warmRelief * (streak ? 0.5 : 1), R);
@@ -862,6 +866,7 @@ export function answerCall(st: GameState, R: Rules): boolean {
   const ch = st.chat;
   const c = ch?.call;
   if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
+  if (c.script.startsWith('lk:')) return lkAnswer(st, R); // LINK 관계 전화(link-events.ts)
   const def = CHAT.calls.find((d) => d.id === c.script)!;
   const m = member(st, c.member);
   if (!m) return false;
@@ -875,8 +880,13 @@ export function answerCall(st: GameState, R: Rules): boolean {
   return true;
 }
 
-export function callOptions(st: GameState): { id: string; label: string }[] {
+/** 전화 틀: 일반 전화(chat.json calls) 또는 LINK 관계 전화(link-events.ts, 'lk:'). */
+export const callDefOf = (script: string): { id: string; face: string; choices: { id?: string; label: string }[] } | undefined =>
+  script.startsWith('lk:') ? lkCallDef(script) : CHAT.calls.find((d) => d.id === script);
+
+export function callOptions(st: GameState, R?: Rules): { id: string; label: string }[] {
   const c = liveCall(st);
+  if (c?.script.startsWith('lk:')) return R ? lkCallOptions(st, R) : (lkCallDef(c.script)?.choices ?? []);
   const def = c && CHAT.calls.find((d) => d.id === c.script);
   return def ? def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label })) : [];
 }
@@ -885,6 +895,7 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   const ch = st.chat;
   const c = liveCall(st);
   if (!ch || !c) return false;
+  if (c.script.startsWith('lk:')) return lkChoose(st, optId, R);
   const def = CHAT.calls.find((d) => d.id === c.script)!;
   const idx = def.choices.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
   const r = def.choices[idx];
@@ -934,8 +945,9 @@ function missCall(st: GameState, R: Rules): void {
   // 하루 안(앞뒤 1440분)에 이 방에서 같은 말을 이미 했으면 건너뜀 — 부재중이 이어질 때 같은 한마디가 연달아 보이던 것
   const near = new Set<string>();
   for (const th of ch.threads) if (th.room === c.member) for (const l of th.lines) if (l.from === c.member && Math.abs(l.at - at) < 1440) near.add(l.text);
-  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  if (!c.script.startsWith('lk:')) voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
+  if (c.script.startsWith('lk:')) lkMissed(st, R, c, t); // 부재중 한 줄은 그 장면의 글(link-events.ts)
   if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }
   if (c.urgent) applyChatEffects(st, `chat:${c.id}:missed`, [c.member], { 'm.mental': -2 }, R);
 }
@@ -996,8 +1008,10 @@ export function chatPulse(st: GameState, R: Rules): void {
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
   drawChat(st, 'morning', R);
-  if (st.phase === 'night') drawChat(st, 'night', R);
+  lkDraw(st, R, 'morning'); // LINK 관계 사건: 이어지는 장면 · 새 사건 한 통(link-events.ts)
+  if (st.phase === 'night') { lkDraw(st, R, 'night'); drawChat(st, 'night', R); } // 밤 전화는 일반 전화보다 먼저(하루 1통)
   settleOverdue(st, R);
+  lkSync(st, R);
 }
 
 /** 칸(업무)이 끝났을 때: 칸 결과 계기로 뽑기 한 번 + 미룬 통화 정리. */
