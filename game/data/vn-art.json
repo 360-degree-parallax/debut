@@ -29,10 +29,10 @@
       "bg": "ceo-office"
     },
     "tut/office": {
-      "bg": "ceo-office"
+      "bg": "ilshin-office"
     },
     "tut/practice": {
-      "bg": "practice-room"
+      "bg": "practice-small"
     },
     "prologue/office": {
       "bg": "ceo-office"
@@ -90,6 +90,18 @@
     },
     "song/take": {
       "bg": "recording-booth"
+    },
+    "tut/office-night": {
+      "bg": "ilshin-office-night"
+    },
+    "tut/practice-night": {
+      "bg": "practice-small-night"
+    },
+    "tut/stairs": {
+      "bg": "ilshin-stairs"
+    },
+    "tut/stairs-dusk": {
+      "bg": "ilshin-stairs-dusk"
     }
   },
   "cgCandidates": [

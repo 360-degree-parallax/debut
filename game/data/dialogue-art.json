@@ -21,6 +21,30 @@
     "dorm-rooftop": {
       "name": "숙소 옥상",
       "asset": "scene/portrait/dorm-rooftop.webp"
+    },
+    "ilshin-office": {
+      "name": "일신기획 사무실",
+      "asset": "scene/portrait/ilshin-office.webp"
+    },
+    "ilshin-office-night": {
+      "name": "일신기획 사무실 · 밤",
+      "asset": "scene/portrait/ilshin-office-night.webp"
+    },
+    "ilshin-stairs": {
+      "name": "상가 계단 · 철문",
+      "asset": "scene/portrait/ilshin-stairs.webp"
+    },
+    "ilshin-stairs-dusk": {
+      "name": "상가 계단 · 해질녘",
+      "asset": "scene/portrait/ilshin-stairs-dusk.webp"
+    },
+    "practice-small": {
+      "name": "대관 연습실",
+      "asset": "scene/portrait/practice-small.webp"
+    },
+    "practice-small-night": {
+      "name": "대관 연습실 · 밤",
+      "asset": "scene/portrait/practice-small-night.webp"
     }
   },
   "standing": {

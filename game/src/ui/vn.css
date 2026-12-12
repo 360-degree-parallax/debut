@@ -155,3 +155,7 @@
 /* 사건 선택 줄: 판정 글(.pct)이 길면 버튼 밖으로 삐져나오던 것 — 줄 안에서 줄바꿈 */
 .vn-choices .opts .opt .opt-main { flex: 1; min-width: 0; }
 .vn-choices .opts .opt .pct { flex: none; max-width: 38%; white-space: normal; text-align: right; }
+
+/* 넓은 화면: 세로(9:16) 배경을 가운데 그대로 두고 양옆은 같은 그림을 흐리게 늘려 채움 */
+.vn-bgimg-blur { object-fit: cover; object-position: 50% 50%; filter: blur(22px) brightness(.78) saturate(.9); transform: scale(1.12); }
+.vn-bgimg.is-fit { object-fit: contain; object-position: 50% 50%; }

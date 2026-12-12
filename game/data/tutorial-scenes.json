@@ -34,7 +34,7 @@
    "id": "d1.pro-a",
    "day": 0,
    "slot": "prologue",
-   "art": "tut/office",
+   "art": "tut/stairs",
    "chapter": "일신기획",
    "end": {
     "input": "gender"
@@ -3180,7 +3180,7 @@
    "id": "d7.exit",
    "day": 6,
    "slot": "night",
-   "art": "tut/office",
+   "art": "tut/stairs-dusk",
    "chapter": "DAY 7 · 현관",
    "when": "seen:d1.pro-a&seen:d1.leave",
    "lines": [

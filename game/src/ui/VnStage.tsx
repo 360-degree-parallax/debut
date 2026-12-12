@@ -220,7 +220,8 @@ export function VnStage(p: VnStageProps) {
             <div class="vn-frame" style={{ height: `${lay.frameH}px` }} data-compact={lay.compact ? '1' : undefined}>
               <div class="vn-frame-in">
                 {img?.kind === 'cg' && <img class="vn-cg" src={portraitUrl(img.cg)} alt="" aria-hidden="true" />}
-                {bgOf && <img class="vn-cg vn-bgimg" src={portraitUrl(bgOf)} alt="" aria-hidden="true" />}
+                {bgOf && wide && <img class="vn-cg vn-bgimg-blur" src={portraitUrl(bgOf)} alt="" aria-hidden="true" />}
+                {bgOf && <img class={`vn-cg vn-bgimg ${wide ? 'is-fit' : ''}`} src={portraitUrl(bgOf)} alt="" aria-hidden="true" />}
                 {(!img || (img.kind === 'layer' && !img.bg)) && <div class="vn-bg" style={p.bg ? { backgroundImage: `url("${portraitUrl(p.bg)}")` } : undefined} aria-hidden="true" />}
                 <div class="vn-veil" aria-hidden="true" />
                 {stage && (

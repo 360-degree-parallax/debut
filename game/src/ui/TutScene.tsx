@@ -2,6 +2,7 @@
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
 import type { ComponentChildren } from 'preact';
 import { hasArt } from '../art';
+import { vnPlace } from './vn-art';
 import { fwResolve, type FwGo, type FwTarget } from '../core/firstweek';
 import type { GameState } from '../core/model';
 import { tutPick, type TutView } from '../core/tutscene';
@@ -13,6 +14,10 @@ import './firstweek.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const BG: Record<string, string> = { 'tut/office': 'scene/ceo-office.png', 'tut/practice': 'scene/practice-room.png' };
+/** 밤 장면은 같은 장소의 밤 그림이 있으면 그쪽(vn-art.json `<키>-night`). */
+/** 배경을 먼저 혼자 보여 줄 장면(간판 · 현관). 누가 말하기 전엔 인물을 미리 세우지 않음 — Codex 배경 PR #11 권고. */
+const BG_FIRST = new Set(['d1.pro-a', 'd7.exit']);
+const artFor = (v: { art: string; slot: string }): string => (v.slot === 'night' && vnPlace(`${v.art}-night`) ? `${v.art}-night` : v.art);
 
 /** 이 장면에 서는 사람: 줄에 나오는 멤버(T··) · 그림이 있는 NPC. 매니저 · 전화 상대 · 다 같이는 그림 없음. */
 export function tutCast(v: TutView, s: GameState): VnCast[] {
@@ -51,6 +56,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
     onEnd?.();
     if (t && go) go(t);
   };
+  const art = artFor(v);
   const bgPath = BG[v.art];
   return (
     <VnStage
@@ -59,10 +65,10 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       class={`fw tut ${modal ? 'fw-modal' : ''} ${cls ?? ''}`}
       attrs={{ 'data-scene': v.id, ...(step ? { 'data-step': step } : {}) }}
       bg={bgPath && hasArt(bgPath) ? bgPath : null}
-      art={v.art}
+      art={art}
       chapter={v.chapter}
       clock={vnClock(s)}
-      cast={tutCast(v, s)}
+      cast={BG_FIRST.has(v.id) ? [] : tutCast(v, s)}
       lines={lines}
       controls={controls}
       onSkip={skip}
