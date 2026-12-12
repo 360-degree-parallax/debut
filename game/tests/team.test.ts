@@ -320,7 +320,7 @@ describe('숨김 값 누출 없음 · 데이터 · 저장', () => {
         expect(v).not.toMatch(/undefined|\{[가-힣]/);
       }
       const keys = Object.keys(conceptMeetingView(st)!).sort();
-      expect(keys).toEqual(['axes', 'cards', 'center', 'chat', 'chosen', 'leader', 'lines', 'members', 'membersPick', 'step', 'titles']);
+      expect(keys).toEqual(['axes', 'cards', 'center', 'chat', 'chosen', 'leader', 'lines', 'members', 'membersPick', 'recommendText', 'step', 'titles']);
     }
   });
 

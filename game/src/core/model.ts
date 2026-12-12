@@ -381,6 +381,8 @@ export interface HandCard {
   follow?: string;
   /** 카드 겉의 상황 제목(DEC-101). 옛 카드에는 없음 → 업무 이름으로 보임(선택 칸) */
   title?: string;
+  /** 데뷔곡 수정안 리허설 카드(DEC-125, song.ts): 다시 뽑기 · 꽉 참으로 안 밀림(선택 칸) */
+  song?: boolean;
 }
 /** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out) · 직접 일정 잡기의 기본 프로그램(DEC-101). */
 export type SlotPick =

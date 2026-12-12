@@ -1,4 +1,5 @@
-// 데뷔곡 제작(core/song.ts): 새 저장만 · 후보 고정 · 편곡 한 번 · 역할 회의 뒤 곡 파트 · 공개 기록 한 번 · 첫 결산. 옛 저장은 그대로.
+// 데뷔곡 제작(core/song.ts): 새 저장만 · 셋째 달(데뷔 평가 전) · 후보 고정 · 편곡 한 번(수정이면 리허설 카드 한 장) · 역할 회의 뒤 곡 파트 · 녹음 테이크(표승재 훅) ·
+// 공개 기록 + PULSE 한 번 · 첫 결산 → 첫 컴백 콘셉트 추천. 옛 저장은 그대로.
 import { describe, expect, it } from 'vitest';
 import { RULES as BASE, TEST_FIXTURE as F } from '../src/core/config';
 import { ensureActivity } from '../src/core/activity';
@@ -7,12 +8,18 @@ import { CORE_SKILLS, type GameState } from '../src/core/model';
 import { morningKinds } from '../src/core/morning';
 import { deserialize, serialize } from '../src/core/save';
 import {
-  SONGS, SONG_TEXT, checkParts, chooseArrange, closeSummary, daysLeft, keepOne, needsExtra, openSong, pickDemo, recommendParts,
-  recordCenterTake, releaseSong, reviseLocked, setParts, songDue, songHoldsRoles, songMeetingOpen, songMorning, songView, syncReview, syncSong, songWaitsRoles,
+  SONGS, SONG_TEXT, canRetake, checkParts, chooseArrange, chooseTake, closeSummary, daysLeft, keepOne, needsExtra, openSong, pickDemo, recommendParts,
+  recordCenterTake, releaseSong, reviseLocked, setParts, settleRehearsal, songDue, songHoldsRoles, songMeetingOpen, songMorning, songRehearsed, songView, syncReview, syncSong,
+  songWaitsRoles, takeKeepForConcept,
 } from '../src/core/song';
+import { openConceptMeeting, conceptMeetingView } from '../src/core/concept';
+import { handOf } from '../src/core/hand';
+import { ensureFeed } from '../src/core/feed';
+import { sjDef } from '../src/core/seungjae';
 import { roleMeetingOpen } from '../src/core/team';
 import { act, newStoryGame } from '../src/game';
 import songsJson from '../data/songs.json';
+import rulesJson from '../config/rules.json';
 
 const R = BASE;
 const O = R.opening;
@@ -25,11 +32,9 @@ const newSave = (seed = 7): GameState => {
 const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of CORE_SKILLS) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
 const pass = (st: GameState) => { st.phase = 'night'; act.endDay(st); };
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; if (st.chat) st.chat.call = null; };
-/** 새 저장을 데뷔 평가 통과 아침까지 보냄(본업 90으로 맞춤). */
-const debuted = (seed = 7): GameState => {
-  const st = newSave(seed);
-  rig(st, 90);
-  for (let i = 0; st.day < O.checkpoints[2]!.day; i++) {
+/** 새 저장을 날짜 day의 아침까지 보냄(본업 90으로 맞춤 — 월말 평가를 통과). */
+const runTo = (st: GameState, day: number): GameState => {
+  for (let i = 0; st.day < day; i++) {
     expect(i).toBeLessThan(200);
     clearUrgent(st);
     if (st.opening?.weekReport && !st.opening.weekReport.closed) closeWeekReport(st);
@@ -37,12 +42,19 @@ const debuted = (seed = 7): GameState => {
   }
   return st;
 };
-/** 곡 상태만 있는 판(데뷔 진행 없이): 4인 새 저장 + 데뷔일만 오늘로. */
+/** 셋째 달 첫 아침(곡 제작이 열리는 날). */
+const monthThree = (seed = 7): GameState => { const st = newSave(seed); rig(st, 90); return runTo(st, R.song.openDay); };
+/** 데뷔 평가 통과 아침. */
+const debuted = (seed = 7): GameState => runTo(monthThree(seed), O.checkpoints[2]!.day);
+/** 곡 상태만 있는 판(진행 없이): 4인 새 저장 · 셋째 달 첫날 · 아직 데뷔 전(평가 day 83). */
 const bare = (): GameState => {
   const st = newSave();
-  st.company.debutDay = st.day;
+  st.day = R.song.openDay;
+  st.checkpoint = { day: O.checkpoints[2]!.day, name: O.checkpoints[2]!.name, done: false, result: null };
   return st;
 };
+/** 데뷔한 판처럼 만듦(공개 기록 시험용: 오늘 활동일). */
+const goLive = (st: GameState): void => { st.company.debutDay = st.day; st.calendar = { comebacks: [st.day], day0Weekday: F.calendar.day0Weekday }; st.activity = null; };
 const ids = (st: GameState) => st.members.map((m) => m.id);
 const toParts = (st: GameState, song: string, how: 'original' | 'revised'): void => {
   openSong(st, R);
@@ -53,25 +65,36 @@ const toParts = (st: GameState, song: string, how: 'original' | 'revised'): void
   syncSong(st);
 };
 
-describe('1. 열리는 조건 — 새 저장만', () => {
-  it('데뷔 평가를 통과한 아침에 열리고 데모가 먼저(역할 회의는 붙잡힘)', () => {
-    const st = debuted();
-    expect(st.opening!.stage).toBe('done');
+describe('1. 열리는 조건 — 새 저장 · 셋째 달 첫날부터 · 데뷔 평가 전', () => {
+  it('셋째 달 첫 아침(day 56)에 열리고 그 전에는 없음 · 데모가 먼저(역할 회의는 붙잡힘)', () => {
+    const st = newSave();
+    rig(st, 90);
+    expect(R.song.openDay).toBe(O.checkpoints[1]!.day + 1); // 둘째 월말 평가 다음 날
+    runTo(st, R.song.openDay - 1);
+    expect(st.song).toBeUndefined();
+    expect(songDue(st)).toBe(false);
+    runTo(st, R.song.openDay);
+    expect(st.day).toBe(R.song.openDay);
     expect(st.song).toBeTruthy();
+    expect(st.song!.openedDay).toBe(R.song.openDay);
     expect(st.song!.stage).toBe('demo');
+    expect(typeof st.company.debutDay).not.toBe('number'); // 아직 데뷔 전
     expect(songMeetingOpen(st)).toBe(true);
     expect(songHoldsRoles(st)).toBe(true);
     expect(roleMeetingOpen(st)).toBe(false); // 데모 · 편곡을 마칠 때까지 역할 회의는 안 열림
     expect(morningKinds(st, true)).toContain('meeting');
   });
-  it('옛 저장 · 빠른 시작 판 · 데뷔 전은 열리지 않음(현행 흐름)', () => {
+  it('옛 저장 · 빠른 시작 판 · 다른 시기는 열리지 않음(현행 흐름)', () => {
     const quick = newStoryGame(3, 'select');
-    quick.company.debutDay = quick.day;
+    quick.day = R.song.openDay;
     expect(songDue(quick)).toBe(false);
     const st = newSave();
-    expect(songDue(st)).toBe(false); // 데뷔 전
-    st.company.debutDay = st.day;
+    expect(songDue(st)).toBe(false); // 첫 주
+    st.day = R.song.openDay;
     expect(songDue(st)).toBe(true);
+    st.company.debutDay = st.day;
+    expect(songDue(st)).toBe(false); // 이미 데뷔한 저장(옛 시기)
+    st.company.debutDay = null;
     st.team = { roles: {}, set: true, roleOpen: false, setDay: 0, meeting: null, plans: [], subTold: [] };
     expect(songDue(st)).toBe(false); // 이미 역할을 정한 저장
   });
@@ -82,6 +105,43 @@ describe('1. 열리는 조건 — 새 저장만', () => {
     expect(songMeetingOpen(back)).toBe(false);
     expect(songView(back, R)).toBeNull();
     expect(back.version).toBe(6);
+  });
+  it('옛 시기(데뷔 뒤)에 열린 곡 상태가 있는 저장은 그대로 이어짐 · 새로 안 열림', () => {
+    const st = debuted();
+    expect(typeof st.company.debutDay).toBe('number');
+    const old = structuredClone(st);
+    old.song = { openedDay: old.day, stage: 'arrange', cands: ['station', 'glass'], picked: 'glass', arrange: null, firstVerse: null, ending: null, extra: null, record: null, keep: null };
+    const back = deserialize(serialize(old));
+    expect(back.song!.stage).toBe('arrange');
+    songMorning(back, R);
+    expect(back.song!.stage).toBe('arrange');
+    expect(back.song!.openedDay).toBe(old.song.openedDay);
+    expect(songMeetingOpen(back)).toBe(true);
+    expect(chooseArrange(back, 'original', R)).toBeNull(); // 흐름을 끝까지 갈 수 있음
+    expect(songDue(old)).toBe(false);
+  });
+  it('데뷔 평가 전에 끝까지 마칠 수 있고, 평가는 곡을 채점하지 않음(곡은 공개를 기다림)', () => {
+    const st = monthThree(5);
+    const evalDay = O.checkpoints[2]!.day;
+    expect(daysLeft(st)).toBe(evalDay - st.day);
+    const g = st.song!;
+    expect(act.song.demo(st, g.cands[0]!)).toBeNull();
+    expect(act.song.arrange(st, 'original')).toBeNull();
+    const parts = { vocal: {}, dance: {}, rap: {} } as Record<'vocal' | 'dance' | 'rap', Record<string, '메인' | '리드' | '서브'>>;
+    for (const ax of ['vocal', 'dance', 'rap'] as const) for (const [i, m] of st.members.entries()) parts[ax][m.id] = i === 0 ? '메인' : '서브';
+    expect(act.team.roles(st, { leader: ids(st)[0]!, center: ids(st)[1]!, parts })).toBeNull();
+    expect(act.song.parts(st, recommendParts(st))).toBeNull();
+    expect(act.song.take(st, 'keep')).toBeNull();
+    expect(act.song.summary(st)).toBe(true);
+    expect(st.song!.stage).toBe('ready');
+    expect(st.day).toBeLessThan(evalDay); // 평가 전에 마침
+    expect(songMeetingOpen(st)).toBe(false);
+    runTo(st, evalDay); // 평가 통과 → 데뷔
+    expect(typeof st.company.debutDay).toBe('number');
+    expect(st.song!.stage === 'ready' || st.song!.stage === 'released').toBe(true);
+    expect(st.song!.picked).toBe(g.cands[0]); // 고른 곡이 그대로(기록)
+    songMorning(st, R);
+    if (st.song!.record) expect(st.song!.record.day).toBeGreaterThanOrEqual(st.company.debutDay as number); // 공개 = 데뷔 뒤
   });
 });
 
@@ -110,10 +170,12 @@ describe('2. 데모 후보 · 편곡 한 번', () => {
   it('남은 일정이 모자라면 수정만 잠기고 원안은 늘 열림', () => {
     const st = bare();
     const tight = { ...R, song: { ...R.song, reviseMinDays: 3 } };
-    st.calendar = { comebacks: [st.day + 1], day0Weekday: F.calendar.day0Weekday };
+    st.checkpoint.day = st.day + 1; // 데뷔 평가까지 하루 남음
     expect(daysLeft(st)).toBe(1);
     expect(reviseLocked(st, tight)).toBe(true);
-    expect(reviseLocked(st, R)).toBe(false); // 가안 값 0: 안 잠김
+    expect(reviseLocked(st, R)).toBe(true); // 가안 값 2: 하루 남았으면 수정은 잠김
+    st.checkpoint.day = st.day + R.song.reviseMinDays;
+    expect(reviseLocked(st, R)).toBe(false);
     openSong(st, tight);
     pickDemo(st, st.song!.cands[0]!, tight);
     expect(chooseArrange(st, 'revised', tight)).toBeTruthy();
@@ -122,7 +184,7 @@ describe('2. 데모 후보 · 편곡 한 번', () => {
     expect(st.song!.arrange).toBe('original');
   });
   it('편곡을 정하면 기존 역할 회의가 열리고, 역할을 마치면 곡 파트로(저장해도 같음)', () => {
-    const st = debuted();
+    const st = monthThree();
     const g = st.song!;
     expect(act.song.demo(st, g.cands[0]!)).toBeNull();
     expect(act.song.arrange(st, 'original')).toBeNull();
@@ -182,8 +244,10 @@ describe('3. 곡 파트(첫 소절 · 엔딩 · 함께 부르는 사람)', () =>
     const dropSolo = sb.mental - m0(solo, a!).mental;
     const dropSplit = pb.mental - m0(split, a!).mental;
     expect(dropSolo).toBeGreaterThan(dropSplit);
-    expect(solo.song!.stage).toBe('summary');
+    expect(solo.song!.stage).toBe('take'); // 녹음 · 테이크 다음에 정리
     expect(setParts(solo, { firstVerse: b!, ending: a!, extra: null }, R)).toBeTruthy(); // 한 번뿐
+    expect(chooseTake(solo, 'keep', R)).toBeNull();
+    expect(solo.song!.stage).toBe('summary');
     expect(closeSummary(solo)).toBe(true);
     expect(solo.song!.stage).toBe('ready');
     expect(closeSummary(solo)).toBe(false);
@@ -198,11 +262,13 @@ describe('4. 공개 기록 · 첫 결산', () => {
     toParts(st, song, how);
     const [a, b] = ids(st);
     expect(setParts(st, { firstVerse: a!, ending: b!, extra: song === 'glass' && how === 'revised' ? a! : null }, R)).toBeNull();
+    expect(chooseTake(st, 'keep', R)).toBeNull();
     closeSummary(st);
     return st;
   };
   it('첫 활동일이 되기 전엔 기록하지 않고, 되면 한 번만 기록(불러와도 두 번 안 씀)', () => {
     const st = ready('station', 'original', 80);
+    st.company.debutDay = st.day; // 데뷔는 했지만
     st.calendar = { comebacks: [st.day + 30], day0Weekday: F.calendar.day0Weekday }; // 활동은 한참 뒤
     st.activity = null;
     expect(ensureActivity(st, R)?.phase).not.toBe('live');
@@ -226,7 +292,7 @@ describe('4. 공개 기록 · 첫 결산', () => {
   it('공개 무대가 맞았나는 숨은 실력으로 가르고, 기록에는 칸만 남음(숫자 없음)', () => {
     const hi = ready('glass', 'revised', 90);
     const lo = ready('glass', 'revised', 5);
-    for (const st of [hi, lo]) { st.calendar = { comebacks: [st.day], day0Weekday: F.calendar.day0Weekday }; st.activity = null; songMorning(st, R); }
+    for (const st of [hi, lo]) { goLive(st); songMorning(st, R); }
     expect(hi.song!.record!.landed).toBe(true);
     expect(lo.song!.record!.landed).toBe(false);
     expect(JSON.stringify(hi.song!.record)).not.toMatch(/skill|vocal|dance|85|90/);
@@ -235,8 +301,7 @@ describe('4. 공개 기록 · 첫 결산', () => {
   it('첫 결산: 팬 반응은 맞았을 때만, 흔들렸으면 다음 회의에 쓸 관찰 · 가져갈 것 하나를 고름', () => {
     for (const [skill, landed] of [[90, true], [5, false]] as const) {
       const st = ready('glass', 'revised', skill);
-      st.calendar = { comebacks: [st.day], day0Weekday: F.calendar.day0Weekday };
-      st.activity = null;
+      goLive(st);
       songMorning(st, R);
       // 활동 결산이 안 닫혔으면 아직 결산 단계가 아님
       const a = st.activity!;
@@ -280,7 +345,10 @@ describe('5. 데이터 · 숨김 값', () => {
   });
   it('규칙 값은 모두 status · source가 있음', () => {
     const raw = (R.song as unknown as Record<string, unknown>);
-    expect(Object.keys(raw)).toEqual(expect.arrayContaining(['candidates', 'reviseMinDays', 'pick', 'pressure', 'land', 'keepIds']));
+    expect(Object.keys(raw)).toEqual(expect.arrayContaining(['candidates', 'reviseMinDays', 'pick', 'pressure', 'land', 'keepIds', 'openDay', 'rehearsal', 'take', 'keepConcept', 'pulse']));
+    const rules = rulesJson.song as unknown as Record<string, { status?: string; source?: string }>;
+    for (const [k, v] of Object.entries(rules)) if (!k.startsWith('_')) { expect(v.status, k).toBeTruthy(); expect(v.source, k).toBeTruthy(); }
+    expect(rules.openDay!.status).toBe('가안');
   });
   it('화면 값에 숨김 낱말 · 점수가 없음', () => {
     const st = bare();
@@ -293,7 +361,7 @@ describe('5. 데이터 · 숨김 값', () => {
     expect(text).not.toContain('77');
   });
   it('새 저장 전체 흐름: 데모 → 편곡 → 역할 → 곡 파트 → 정리', () => {
-    const st = debuted(11);
+    const st = monthThree(11);
     const g = st.song!;
     expect(act.song.demo(st, g.cands[1]!)).toBeNull();
     expect(act.song.arrange(st, 'revised')).toBeNull();
@@ -302,7 +370,273 @@ describe('5. 데이터 · 숨김 값', () => {
     expect(act.team.roles(st, { leader: ids(st)[0]!, center: ids(st)[1]!, parts })).toBeNull();
     const rec = recommendParts(st);
     expect(act.song.parts(st, rec)).toBeNull();
+    expect(st.song!.stage).toBe('take');
+    expect(act.song.take(st, 'keep')).toBeNull();
     expect(act.song.summary(st)).toBe(true);
     expect(st.song!.stage).toBe('ready');
+  });
+});
+
+// ── DEC-125 ──────────────────────────────────────────
+/** 곡 파트까지 정한 판(편곡 선택 포함). 날짜는 셋째 달 첫 아침. */
+const atTake = (how: 'original' | 'revised', skill = 80): GameState => {
+  const st = bare();
+  rig(st, skill);
+  openSong(st, R);
+  st.song!.cands = ['glass'];
+  expect(pickDemo(st, 'glass', R)).toBeNull();
+  expect(chooseArrange(st, how, R)).toBeNull();
+  st.team = { roles: {}, set: true, roleOpen: false, setDay: st.day, meeting: null, plans: [], subTold: [] };
+  syncSong(st);
+  const [a, b] = ids(st);
+  expect(setParts(st, { firstVerse: a!, ending: b!, extra: how === 'revised' ? a! : null }, R)).toBeNull();
+  return st;
+};
+const rehearsalCards = (st: GameState) => handOf(st).cards.filter((c) => c.task === R.song.rehearsal.task);
+
+describe('6. 수정안 리허설 카드(DEC-125 ②)', () => {
+  it('수정안을 고르면 손패에 한 장만 들어가고(평가 전 날까지), 원안이면 안 들어감', () => {
+    const rev = bare(); openSong(rev, R); rev.song!.cands = ['glass']; pickDemo(rev, 'glass', R);
+    expect(rehearsalCards(rev)).toHaveLength(0);
+    expect(chooseArrange(rev, 'revised', R)).toBeNull();
+    const cards = rehearsalCards(rev);
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({ song: true, expires: O.checkpoints[2]!.day - R.song.rehearsal.lastDayBeforeEval });
+    expect(cards[0]!.members).toHaveLength(4);
+    expect(rev.song!.rehearsal).toEqual({ by: cards[0]!.expires, done: false, reverted: false });
+    expect(chooseArrange(rev, 'revised', R)).toBeTruthy(); // 한 번뿐
+    songMorning(rev, R); syncSong(rev);
+    expect(rehearsalCards(rev)).toHaveLength(1); // 아침마다 불러도 더 안 만듦
+    const org = bare(); openSong(org, R); org.song!.cands = ['station']; pickDemo(org, 'station', R);
+    expect(chooseArrange(org, 'original', R)).toBeNull();
+    expect(rehearsalCards(org)).toHaveLength(0);
+    expect(org.song!.rehearsal).toBeUndefined();
+  });
+  it('하루 칸 하나를 쓰는 평범한 카드이고 다시 뽑기로 안 버려짐 · 쓰면 리허설 완료 표시', () => {
+    const st = monthThree(9);
+    const g = st.song!;
+    act.song.demo(st, g.cands[0]!);
+    expect(act.song.arrange(st, 'revised')).toBeNull();
+    const card = rehearsalCards(st)[0]!;
+    expect(act.hand.place(st, 'am', card.uid)).toBe(true);
+    expect(handOf(st).slots.am).toMatchObject({ type: 'card', card: card.uid });
+    act.hand.reroll(st); // 다시 뽑기
+    expect(rehearsalCards(st)).toHaveLength(1);
+    expect(st.song!.rehearsal!.done).toBe(false);
+    songRehearsed(st, 'train_team4', R);
+    expect(st.song!.rehearsal!.done).toBe(false); // 다른 업무는 아님
+    songRehearsed(st, R.song.rehearsal.task, R);
+    expect(st.song!.rehearsal!.done).toBe(true);
+  });
+  it('일정에서 실제로 마치면(onTask) 완료로 표시됨', () => {
+    const st = monthThree(9);
+    act.song.demo(st, st.song!.cands[0]!);
+    act.song.arrange(st, 'revised');
+    const card = rehearsalCards(st)[0]!;
+    expect(act.hand.place(st, 'am', card.uid)).toBe(true);
+    act.hand.start(st);
+    for (let i = 0; i < 20 && st.phase === 'running'; i++) { act.finishAll(st); clearUrgent(st); }
+    expect(st.song!.rehearsal!.done).toBe(true);
+  });
+  it('마감까지 안 쓰면 엔딩 멤버 부담이 원안 값으로 돌아감(한 번만) · 썼으면 그대로', () => {
+    const unused = atTake('revised');
+    const used = atTake('revised');
+    songRehearsed(used, R.song.rehearsal.task, R);
+    const end = ids(unused)[1]!;
+    const mental = (s: GameState) => s.members.find((m) => m.id === end)!.state.mental;
+    for (const s of [unused, used]) for (const m of s.members) m.state.mental = 70;
+    settleRehearsal(unused, R); settleRehearsal(used, R); // 마감 전
+    expect(mental(unused)).toBe(70);
+    const by = unused.song!.rehearsal!.by;
+    unused.day = by + 1; used.day = by + 1;
+    settleRehearsal(unused, R); settleRehearsal(used, R);
+    const after = mental(unused);
+    expect(after).toBeLessThan(70);
+    expect(mental(used)).toBe(70);
+    expect(unused.song!.rehearsal!.reverted).toBe(true);
+    settleRehearsal(unused, R); songMorning(unused, R);
+    expect(mental(unused)).toBe(after); // 두 번 안 깎음
+  });
+  it('저장해도 리허설 상태가 유지됨', () => {
+    const st = atTake('revised');
+    const back = deserialize(serialize(st));
+    expect(back.song!.rehearsal).toEqual(st.song!.rehearsal);
+    expect(handOf(back).cards.filter((c) => c.song)).toHaveLength(1);
+  });
+});
+
+describe('7. 녹음 · 테이크 단계(DEC-125 ④)', () => {
+  it('곡 파트 다음이 녹음이고, 테이크 훅(표승재 이벤트 · 출연 · 도하 검토)이 한 번만 불림', () => {
+    const st = atTake('original');
+    expect(st.song!.stage).toBe('take');
+    expect(songMeetingOpen(st)).toBe(true);
+    expect(songView(st, R)!.take).toEqual({ canRetake: true });
+    expect(st.seungjae?.centerTests ?? 0).toBe(0);
+    expect(act.song.take(st, 'keep')).toBeNull();
+    expect(st.song!.takes).toEqual(['T01']);
+    expect(st.song!.stage).toBe('summary');
+    expect(st.seungjae!.centerTests).toBe(1);
+    expect(st.seungjae!.facts).toMatchObject({ castTake: true, dohaReview: true });
+    const def = sjDef('seungjae_center_take')!;
+    expect(st.seungjae!.events[def.id]).toBeTruthy();
+    expect(st.chat!.threads.filter((t) => t.tpl === `sj:${def.id}`)).toHaveLength(1);
+    expect(act.song.take(st, 'keep')).toBeTruthy(); // 한 번뿐
+    expect(st.seungjae!.centerTests).toBe(1);
+  });
+  it('센터는 테이크가 바꾸지 않음(매니저가 따로 정함)', () => {
+    const st = atTake('original');
+    const before = JSON.stringify(st.team!.roles);
+    act.song.take(st, 'keep');
+    expect(JSON.stringify(st.team!.roles)).toBe(before);
+  });
+  it('한 번 더: 시간이 남을 때만 · 엔딩 체력 −(가안) · 공개 무대 보너스는 한 번', () => {
+    const st = atTake('original');
+    const end = ids(st)[1]!;
+    const sta = () => st.members.find((m) => m.id === end)!.state.stamina;
+    for (const m of st.members) m.state.stamina = 80;
+    expect(canRetake(st, R)).toBe(true);
+    expect(act.song.take(st, 'retake')).toBeNull();
+    expect(st.song!.retake).toBe(true);
+    expect(sta()).toBe(80 - R.song.take.retakeStamina);
+    const tight = atTake('original');
+    tight.checkpoint.day = tight.day + R.song.take.retakeMinDays - 1; // 평가 직전
+    expect(songView(tight, R)!.take).toEqual({ canRetake: false });
+    expect(act.song.take(tight, 'retake')).toBeTruthy();
+    expect(tight.song!.stage).toBe('take'); // 막힘 — 단계 그대로
+    expect(tight.seungjae?.centerTests ?? 0).toBe(0); // 훅도 안 불림
+    expect(act.song.take(tight, 'keep')).toBeNull();
+    // 한 번 더 보너스(+2)는 문턱(55) 근처에서만 결과를 바꾸고, 표승재의 「한 번 더」가 겹쳐도 한 번만
+    const mk = (skill: number, retake: boolean, sj: boolean): GameState => {
+      const s = atTake('original', skill);
+      s.song!.retake = retake;
+      if (sj) s.seungjae = { events: {}, shoots: 0, centerTests: 0, shootRole: null, extraTake: true, facts: {} };
+      s.song!.stage = 'ready'; goLive(s); releaseSong(s, R);
+      return s;
+    };
+    expect(R.song.land.bar).toBe(55);
+    expect(R.song.take.retakeBonus).toBe(2);
+    expect(mk(53, false, false).song!.record!.landed).toBe(false);
+    expect(mk(53, true, false).song!.record!.landed).toBe(true); // 보너스로 문턱을 넘음
+    expect(mk(53, false, true).song!.record!.landed).toBe(true); // 표승재 이벤트의 한 번 더도 같은 한 번 더
+    expect(mk(51, true, true).song!.record!.landed).toBe(false); // 둘 다여도 +2 한 번(+4가 아님)
+  });
+  it('T03 없이는 표승재 「한 번 더」가 숨고(canRetake=false), T01이 없으면 훅 자체를 안 부름', () => {
+    const noDoha = atTake('original');
+    noDoha.members = noDoha.members.filter((m) => m.id !== 'T03');
+    expect(act.song.take(noDoha, 'keep')).toBeNull();
+    const th = noDoha.chat!.threads.find((t) => t.tpl === 'sj:seungjae_center_take');
+    expect(JSON.stringify(th?.vars ?? {})).toContain('one_more'); // 숨길 답 목록에 한 번 더
+    expect(noDoha.seungjae!.facts.dohaReview).toBeUndefined();
+    const noSj = atTake('original');
+    noSj.members = noSj.members.filter((m) => m.id !== 'T01');
+    expect(act.song.take(noSj, 'keep')).toBeNull();
+    expect(noSj.song!.takes ?? []).toEqual([]);
+    expect(noSj.seungjae?.centerTests ?? 0).toBe(0);
+  });
+});
+
+describe('8. 첫 결산 keep → 첫 컴백 콘셉트 회의(DEC-125 ③)', () => {
+  const withKeep = (keep: string | null): GameState => {
+    const st = atTake('original');
+    chooseTake(st, 'keep', R);
+    st.song!.keep = keep;
+    st.song!.stage = 'done';
+    st.company.debutDay = st.day;
+    return st;
+  };
+  it('고른 keep이 첫 회의에 대사 한 줄 + 맞는 카드 하나에 추천 표시, 두 번째 회의에는 없음', () => {
+    for (const keep of ['strength', 'problem', 'roles']) {
+      const st = withKeep(keep);
+      const mt = openConceptMeeting(st, R, st.day + 10)!;
+      expect(mt.keep).toBe(keep);
+      const order = R.song.keepConcept[keep]!;
+      expect(mt.recommend).toBe(order.find((id) => mt.cards.includes(id)));
+      expect(mt.cards).toContain(mt.recommend);
+      const th = st.chat!.threads.find((t) => t.id === mt.thread)!;
+      expect(th.lines.some((l) => l.text === `프로듀서: ${SONG_TEXT.concept.keepLine[keep]}`)).toBe(true);
+      const v = conceptMeetingView(st)!;
+      expect(v.cards.filter((c) => c.recommended)).toHaveLength(1);
+      expect(v.recommendText).toBe(SONG_TEXT.concept.recommended);
+      expect(st.song!.keepUsed).toBe(true);
+      st.team!.meeting = null;
+      const mt2 = openConceptMeeting(st, R, st.day + 20)!;
+      expect(mt2.keep).toBeUndefined();
+      expect(conceptMeetingView(st)!.cards.some((c) => c.recommended)).toBe(false);
+    }
+  });
+  it('keep이 없으면 아무것도 안 붙음 · 규칙 목록은 콘셉트 5개를 모두 덮음 · 저장해도 유지', () => {
+    const st = withKeep(null);
+    const mt = openConceptMeeting(st, R, st.day + 10)!;
+    expect(mt.keep).toBeUndefined();
+    expect(takeKeepForConcept(st, mt.cards, R)).toBeNull();
+    const ids5 = ['bright_summer', 'dark_story', 'band_fresh', 'strong_perf', 'dreamy_retro'];
+    for (const l of Object.values(R.song.keepConcept)) expect([...l].sort()).toEqual([...ids5].sort());
+    const st2 = withKeep('roles');
+    openConceptMeeting(st2, R, st2.day + 10);
+    const back = deserialize(serialize(st2));
+    expect(back.team!.meeting!.recommend).toBe(st2.team!.meeting!.recommend);
+    expect(back.song!.keepUsed).toBe(true);
+  });
+});
+
+describe('9. 공개 날 PULSE(DEC-125 ⑤)', () => {
+  const released = (skill: number): GameState => {
+    const st = atTake('revised', skill);
+    chooseTake(st, 'keep', R);
+    closeSummary(st);
+    act.skipTips(st); // 소식 탭 PULSE가 열림
+    goLive(st);
+    return st;
+  };
+  const posts = (st: GameState) => ensureFeed(st, R).posts;
+  it('공개 기록과 같이 공식 글 1 + 맞았으면 팬 글 3(문서 원고 한 줄 포함), 한 번만', () => {
+    const st = released(90);
+    const n0 = posts(st).length;
+    songMorning(st, R);
+    expect(st.song!.record!.landed).toBe(true);
+    const added = posts(st).slice(n0);
+    expect(added.filter((p) => p.kind === 'official')).toHaveLength(1);
+    expect(added.filter((p) => p.kind === 'fan')).toHaveLength(R.song.pulse.fansLanded);
+    expect(added.some((p) => p.text === songsJson.songs[1]!.fan.revised)).toBe(true);
+    expect(added.every((p) => p.text.length > 0 && p.at >= st.day * 1440)).toBe(true);
+    expect(st.song!.posted).toBe(true);
+    songMorning(st, R); releaseSong(st, R);
+    const back = deserialize(serialize(st));
+    songMorning(back, R);
+    expect(posts(st).length).toBe(n0 + 1 + R.song.pulse.fansLanded);
+    expect(posts(back).length).toBe(posts(st).length);
+  });
+  it('흔들렸으면 팬 글이 적고 잘됐다는 글을 안 올림 · 나머지 글은 자리글', () => {
+    const st = released(5);
+    const n0 = posts(st).length;
+    songMorning(st, R);
+    expect(st.song!.record!.landed).toBe(false);
+    const added = posts(st).slice(n0);
+    expect(added.filter((p) => p.kind === 'fan')).toHaveLength(R.song.pulse.fansShaky);
+    expect(added.some((p) => p.text === songsJson.songs[1]!.fan.revised)).toBe(false);
+    for (const p of added) expect(p.text).toContain('(자리글)');
+  });
+  it('데이터는 모두 자리글이고 숨김 낱말 · 숫자가 없음', () => {
+    const j = JSON.stringify([SONG_TEXT.take, SONG_TEXT.rehearsal, SONG_TEXT.concept, SONG_TEXT.pulse]);
+    expect(j.match(/"(?:head|title|reason|post|text|official|photo)":"[^"(]/g) ?? []).toEqual([]);
+    for (const w of ['라포', '가드', '케미', '콤비', '크랙', '기질', '화법', '포텐', '성공률']) expect(j).not.toContain(w);
+  });
+});
+
+describe('10. 옛 저장 · 새 칸 없는 저장', () => {
+  it('새 선택 칸(rehearsal · retake · posted · keepUsed · song 카드 표시)이 없는 곡 상태가 그대로 열리고 끝까지 감', () => {
+    const st = atTake('original');
+    delete (st.song as Partial<typeof st.song>)!.rehearsal;
+    const back = deserialize(serialize(st));
+    expect(back.song!.retake).toBeUndefined();
+    expect(back.song!.rehearsal).toBeUndefined();
+    settleRehearsal(back, R); // 아무 일 없음
+    expect(act.song.take(back, 'keep')).toBeNull();
+    expect(closeSummary(back)).toBe(true);
+    // 옛 시기에 summary에 멈춘 저장
+    const old = deserialize(serialize(atTake('original')));
+    old.song!.stage = 'summary'; delete old.song!.takes;
+    expect(closeSummary(old)).toBe(true);
+    expect(old.song!.stage).toBe('ready');
   });
 });

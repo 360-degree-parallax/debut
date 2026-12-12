@@ -143,6 +143,45 @@ function Parts({ v, run }: { v: SongView; run: Run }) {
   );
 }
 
+/** 녹음 · 테이크 장면(DEC-125 ④): T01 테이크 → 이대로 / 한 번 더. 센터는 여기서 안 정함. */
+function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
+  const K = T.take;
+  const [err, setErr] = useState<string | null>(null);
+  const can = !!v.take?.canRetake;
+  const lines: VnLine[] = [];
+  const cast: VnCast[] = [];
+  for (const l of K.lines) {
+    if (l.who === 'producer') { lines.push({ who: 'producer', name: T.producer, text: l.text }); continue; }
+    const m = s.members.find((x) => x.id === l.who);
+    if (!m) continue;
+    lines.push({ who: m.id, name: m.name, text: l.text });
+    if (!cast.some((c) => c.id === m.id)) cast.push({ id: m.id, kind: 'member' });
+  }
+  return (
+    <VnStage
+      key="song-take"
+      label={K.head}
+      modal="wide"
+      class="song-vn"
+      attrs={{ 'data-step': 'take' }}
+      art="song/take"
+      chapter={v.picked?.title ?? T.chapter}
+      clock={vnClock(s)}
+      cast={cast}
+      lines={lines.length ? lines : [{ who: 'producer', name: T.producer, text: K.centerNote }]}
+      choices={(
+        <div class="song-pick">
+          <div class="song-opts">
+            <Opt on={false} head={K.keepHead} onClick={() => run((x) => setErr(act.song.take(x, 'keep')))} rows={[{ v: K.centerNote }]} />
+            <Opt on={false} head={K.retakeHead} disabled={!can} onClick={() => run((x) => setErr(act.song.take(x, 'retake')))} rows={[{ v: can ? K.retakeNote : K.noRetake }]} />
+          </div>
+          {err && <p class="err small" role="alert">{err}</p>}
+        </div>
+      )}
+    />
+  );
+}
+
 function Summary({ v, run }: { v: SongView; run: Run }) {
   const S = T.summary;
   return (
@@ -157,6 +196,7 @@ function Summary({ v, run }: { v: SongView; run: Run }) {
           {v.extra && <div><dt>{S.extra}</dt><dd>{v.extra}</dd></div>}
         </dl>
         <p class="muted small">{S.note}</p>
+        {v.rehearsalPending && <p class="muted small" data-note="rehearsal">{T.rehearsal.summaryNote}</p>}
         <button class="primary wide tm-ok" onClick={() => run((x) => act.song.summary(x))}>{S.ok}</button>
       </div>
     </div>
@@ -205,6 +245,7 @@ export function SongWork({ s, run }: { s: GameState; run: Run }) {
   if (v.stage === 'demo') return <Demo s={s} v={v} run={run} />;
   if (v.stage === 'arrange' && v.picked) return <Arrange s={s} v={v} run={run} />;
   if (v.stage === 'parts') return <Parts v={v} run={run} />;
+  if (v.stage === 'take') return <Take s={s} v={v} run={run} />;
   if (v.stage === 'summary') return <Summary v={v} run={run} />;
   if (v.stage === 'review') return <Review s={s} v={v} run={run} />;
   return null;

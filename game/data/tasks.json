@@ -92,6 +92,17 @@
       ]
     },
     {
+      "id": "song_rehearsal", "area": "실력", "name": "(자리글) 곡 리허설", "arity": 4, "minutes": 150, "skill": "coach", "apt": "feel", "energy": 4, "_todo": "codex",
+      "_note": "데뷔곡 수정안 리허설(DEC-125 ②, 새 저장 · song.ts가 수정안을 고르면 손패에 한 장 넣음). 손패에 일반으로는 안 나옴(hand.json 목록에 없음). train_team4와 같은 모양(네 명 · 합) — 숫자는 train_drill보다 조금 무겁게 가안. 판정 글 · 방식 이름은 자리글 — Codex.",
+      "success": { "m.grow": 0.75, "team.combi": 0.75, "m.stamina": -8 },
+      "fail": { "m.grow": 0.5, "team.combi": -0.25, "m.stamina": -8 },
+      "text": { "success": "(자리글) 곡 리허설 성공 한 줄", "fail": "(자리글) 곡 리허설 실패 한 줄", "great": "(자리글) 곡 리허설 대성공 한 줄", "botch": "(자리글) 곡 리허설 크게 실패 한 줄" },
+      "approaches": [
+        { "id": "order", "label": "(자리글) 방식 하나", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
+        { "id": "free", "label": "(자리글) 방식 둘", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
+      ]
+    },
+    {
       "id": "train_variety", "area": "실력", "name": "예능 · 무대 연습", "arity": 1, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3,
       "success": { "m.grow": 1, "m.stamina": -7, "m.motivation": 2 },
       "fail": { "m.grow": 0.4, "m.stamina": -7, "m.mental": -3 },

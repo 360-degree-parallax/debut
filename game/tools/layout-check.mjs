@@ -5,7 +5,7 @@
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
-// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
+// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -25,6 +25,7 @@ const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .contact, .fchip, .pickback, .hero-m';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
+const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 
 async function measure(page) {
@@ -116,7 +117,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (o.strict) errs.push(`${name}: 누르는 칸 ${o.small}px(<${TAP}) — ${o.key} 「${o.text}」`);
     }
     if (name.startsWith('탭 ')) for (const p of await fixedBars(page)) errs.push(`${name}: ${p}`);
-    if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
+    if (SHOTS && w === SHOT_W) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
     await adv();
   };
   // 첫 7일 대화(DEC-100): 말풍선을 끝까지 넘기고 끝 버튼이 보이는 곳에 있고 44px 이상인지. 끝 버튼은 누르지 않음(호출한 쪽이 누름)
@@ -484,7 +485,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
   if (await page.locator('.nm-cand').count()) await page.locator('.nm-cand').first().click();
   await page.waitForTimeout(60);
-  // 데뷔곡 제작(song.ts): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 정리 → 첫 결산(관찰 · 가져갈 것 하나)
+  // 데뷔곡 제작(song.ts, 셋째 달): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 녹음 · 테이크(대화 · 그대로/한 번 더) → 정리(리허설 안내) → 첫 결산(관찰 · 가져갈 것 하나) → 콘셉트 회의 추천 표시
   await dev(page, '데뷔곡 제작 시험');
   await rec(await page.locator('[data-step="demo"]').count() ? '데뷔곡 데모 회의(대화)' : '데뷔곡 데모(안 열림)');
   if (await page.locator('.song-opt').count()) {
@@ -513,6 +514,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (!(await page.locator('.song-card .tm-row').count() === 3)) errs.push('수정안(화음)인데 함께 부르는 사람 줄이 없음');
       await page.locator('.song-card .tm-ok').click();
       await page.waitForTimeout(80);
+      await rec(await page.locator('[data-step="take"]').count() ? '데뷔곡 녹음 · 테이크(대화)' : '데뷔곡 녹음(안 열림)');
+      if (await page.locator('[data-step="take"] .song-opt').count() === 2) {
+        await rec('데뷔곡 녹음 · 테이크(그대로 · 한 번 더)');
+        await page.locator('[data-step="take"] .song-opt').first().click();
+        await page.waitForTimeout(80);
+      } else errs.push('녹음 장면에 선택지 둘이 안 보임');
       await rec(await page.locator('.song-card[data-step="summary"]').count() ? '데뷔곡 제작 정리' : '데뷔곡 정리(안 열림)');
       await page.locator('.song-card .tm-ok').click();
       await page.waitForTimeout(80);
@@ -547,6 +554,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.tm-concept .tm-ok').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.tm-cards').count() ? '콘셉트 회의(단톡 · 카드)' : '콘셉트 회의(카드 안 보임)');
+    if (await page.locator('.tm-tag.rec').count() !== 1) errs.push('콘셉트 회의: 첫 결산에서 가져온 추천 표시가 카드 하나에 안 보임');
     await page.locator('.tm-acts button', { hasText: '대표에 맡기기' }).click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.tm-title').count() ? '타이틀곡 고르기' : '타이틀곡(안 보임)');

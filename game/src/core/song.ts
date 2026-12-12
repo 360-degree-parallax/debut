@@ -1,14 +1,18 @@
 // 데뷔곡 제작(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md · debut-preproduction-manager-flow.md).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json song(가안), 글은 data/songs.json(곡 설명은 기획 문서 원고, 나머지 자리글).
-// 흐름(새 저장 · 데뷔 평가를 통과한 아침): ① 데모 회의 — 후보 둘 중 한 곡(후보는 한 번 정하면 다시 뽑지 않음)
+// 시기(DEC-125 ①): 셋째 달 첫 아침(rules song.openDay) — 데뷔 평가 전. 평가는 곡을 채점하지 않아 고른 곡은 기록만 하고, 공개 기록 · 첫 결산은 데뷔 뒤 첫 활동(live)에 붙는다.
+// 흐름(새 저장 · 셋째 달): ① 데모 회의 — 후보 둘 중 한 곡(후보는 한 번 정하면 다시 뽑지 않음)
 //   ② 편곡 확인 — 원안 그대로 / 수정안 한 번(남은 일정이 모자라면 수정만 잠김) ③ 기존 역할 회의(리더 · 센터 · 파트, team.ts) ④ 곡 파트 — 첫 소절 · 엔딩 센터(+ 수정안이 화음이면 함께 부르는 사람)
+//   ④b 녹음 · 테이크(DEC-125 ④) — T01 테이크 → 표승재 센터 테이크 이벤트(game.ts) · 그대로 / 한 번 더
 //   ⑤ 정리 → 첫 활동일에 공개 기록(곡명 · 최종 편곡 · 실제 맡은 사람 · 크레딧) ⑥ 첫 결산 — 관찰 한 줄 + 다음 회의에 가져갈 것 하나.
 // 숨은 값(실력 · 기질)은 공개 무대가 맞았는지(landed) 한 칸만 가름하는 데 쓰고, 숫자는 저장 · 표시하지 않는다.
 // 저장은 선택 칸(st.song) — 없으면 현행 흐름. 번호는 그대로 SAVE_VERSION 6.
 import songsJson from '../../data/songs.json';
 import { ensureActivity } from './activity';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { applyEvent, type Delta } from './events';
+import { feedSongRelease } from './feed';
+import { addSongCard } from './hand';
 import { isFixed4 } from './opening';
 import type { GameState, Member, SkillId } from './model';
 import { hashStr } from './rng';
@@ -21,9 +25,19 @@ export interface SongRules {
   pressure: { original: number; split: number };
   land: { bar: number; reviseBonus: number };
   keepIds: string[];
+  /** 곡 제작을 여는 날(내부 day, 셋째 달 첫날, 가안) */
+  openDay: number;
+  /** 수정안 리허설 카드(업무 · 방식 · 평가 며칠 전까지 쓸 수 있나) */
+  rehearsal: { task: string; approach: string; lastDayBeforeEval: number };
+  /** 녹음 · 테이크 단계: 한 번 더가 열리는 최소 남은 날 · 엔딩 멤버 체력 · 공개 무대 계산 보너스 */
+  take: { retakeMinDays: number; retakeStamina: number; retakeBonus: number };
+  /** 첫 결산 keep → 첫 컴백 콘셉트 추천(카드 3장 중 앞에 있는 id) */
+  keepConcept: Record<string, string[]>;
+  /** 공개 날 PULSE 팬 글 수 */
+  pulse: { fansLanded: number; fansShaky: number; likeMult: { official: number; fan: number } };
 }
 
-export type SongStage = 'demo' | 'arrange' | 'roles' | 'parts' | 'summary' | 'ready' | 'released' | 'review' | 'done';
+export type SongStage = 'demo' | 'arrange' | 'roles' | 'parts' | 'take' | 'summary' | 'ready' | 'released' | 'review' | 'done';
 export type Arrange = 'original' | 'revised';
 /** 공개 기록(숫자 없음): 곡명 · 최종 편곡 · 실제 맡은 사람 · 크레딧 · 공개 무대가 맞았나. */
 export interface SongRecord {
@@ -46,6 +60,14 @@ export interface SongState {
   keep: string | null;
   /** 센터 테이크(엔딩 센터 후보 시험)를 마친 멤버 — recordCenterTake가 남김(선택 칸, 옛 저장은 없음) */
   takes?: string[];
+  /** 수정안 리허설(DEC-125 ②): 카드를 쓸 수 있는 마지막 날 · 리허설을 마쳤나 · 안 써서 부담이 원안 값으로 돌아갔나 */
+  rehearsal?: { by: number; done: boolean; reverted: boolean };
+  /** 녹음 단계에서 「한 번 더」를 골랐나 */
+  retake?: boolean;
+  /** 공개 날 PULSE 글을 올렸나(한 번만) */
+  posted?: boolean;
+  /** keep을 첫 컴백 콘셉트 회의가 이미 받았나(한 번만) */
+  keepUsed?: boolean;
 }
 
 export interface SongDef {
@@ -57,6 +79,7 @@ export interface SongDef {
   shaky: Record<Arrange, string>;
   steady: Record<Arrange, string>;
 }
+interface PulseText { photo: string | null; post: string; lines: string[] }
 interface SongText {
   producer: string; chapter: string;
   demo: { head: string; intro: string[]; lineHead: string; goodHead: string; burdenHead: string; pick: string };
@@ -64,6 +87,10 @@ interface SongText {
   roles: { wait: string };
   parts: { head: string; intro: string; firstVerse: string; ending: string; extra: string; extraHint: string; same: string; recommend: string; ok: string };
   summary: { head: string; song: string; arrange: string; original: string; revised: string; firstVerse: string; ending: string; extra: string; note: string; ok: string };
+  take: { head: string; lines: { who: string; text: string }[]; keepHead: string; retakeHead: string; retakeNote: string; noRetake: string; centerNote: string };
+  rehearsal: { title: string; reason: string; summaryNote: string };
+  concept: { keepLine: Record<string, string>; recommended: string };
+  pulse: { official: PulseText; landed: PulseText[]; shaky: PulseText[] };
   review: { head: string; record: string; credit: string; creditArrange: string; creditSong: string; steady: string; shaky: string; fanHead: string; keepHead: string; keep: Record<string, string>; ok: string };
 }
 const DATA = songsJson as unknown as { songs: SongDef[]; ui: SongText };
@@ -82,17 +109,19 @@ function apply(st: GameState, id: string, deltas: Delta[], R: Rules) {
 
 // ── 열기 ─────────────────────────────────────────────
 /**
- * 열어야 하나: 새 저장(고정 4인) · 데뷔 평가를 통과함 · 아직 곡 상태가 없음 · 역할 회의 전.
- * 옛 저장 · 이미 역할을 정한 저장은 현행 흐름 그대로(상태가 없는 판은 불러와도 아무것도 안 바뀜).
+ * 열어야 하나: 새 저장(고정 4인) · 연습생기 · 셋째 달 첫날(rules song.openDay) 이후 · 아직 데뷔 전 · 아직 곡 상태가 없음 · 역할 회의 전.
+ * 옛 저장(데뷔 뒤 · 이미 역할을 정한 저장 · 옛 시기에 곡 상태를 연 저장)은 현행 흐름 그대로(상태가 없는 판은 불러와도 아무것도 안 바뀜).
+ * 아침 창 하나 규칙은 morning.ts pickMorning이 지킴(다른 창이 먼저면 줄로 남음).
  */
-export function songDue(st: GameState): boolean {
-  return isFixed4(st) && typeof st.company.debutDay === 'number' && !st.song && !st.team?.set && !st.team?.roleOpen && st.members.length > 0;
+export function songDue(st: GameState, R: Rules = RULES): boolean {
+  return isFixed4(st) && st.opening?.stage === 'play' && typeof st.company.debutDay !== 'number' && st.day >= S(R).openDay
+    && !st.song && !st.team?.set && !st.team?.roleOpen && st.members.length > 0;
 }
 
 /** 후보 둘을 시드로 고정해 엶(같은 판 = 같은 후보). 이미 있으면 그대로. 후보가 풀보다 많이 필요하면 풀 전부. */
 export function openSong(st: GameState, R: Rules): SongState {
   if (st.song) return st.song;
-  const seed = `${st.company.name}|${st.members.map((m) => m.id).join(',')}|${st.company.debutDay ?? st.day}`;
+  const seed = `${st.company.name}|${st.members.map((m) => m.id).join(',')}|${st.company.debutDay ?? S(R).openDay}`;
   const pool = [...SONGS].sort((a, b) => hashStr(`${seed}|${a.id}`) - hashStr(`${seed}|${b.id}`));
   st.song = {
     openedDay: st.day, stage: 'demo', cands: pool.slice(0, S(R).candidates).map((x) => x.id),
@@ -105,7 +134,7 @@ export function openSong(st: GameState, R: Rules): SongState {
 export function songMeetingOpen(st: GameState): boolean {
   const g = st.song;
   if (!g || !st.members.length) return false;
-  return g.stage === 'demo' || g.stage === 'arrange' || g.stage === 'parts' || g.stage === 'summary' || g.stage === 'review';
+  return g.stage === 'demo' || g.stage === 'arrange' || g.stage === 'parts' || g.stage === 'take' || g.stage === 'summary' || g.stage === 'review';
 }
 /** 곡 단계가 역할 회의를 붙잡고 있나(데모 · 편곡을 마칠 때까지 역할 회의는 안 엶). */
 export const songHoldsRoles = (st: GameState): boolean => !!st.song && (st.song.stage === 'demo' || st.song.stage === 'arrange');
@@ -121,8 +150,15 @@ export function pickDemo(st: GameState, id: string, R: Rules): string | null {
   return null;
 }
 
-/** 첫 컴백(= 첫 활동)까지 남은 날. 달력이 없으면 0. */
+/**
+ * 남은 날: 데뷔 전(셋째 달)은 데뷔 평가 날까지, 데뷔 뒤는 첫 컴백(= 첫 활동)까지(달력이 없으면 0).
+ * 데뷔 평가를 이미 치렀거나(done) 평가가 없으면 0.
+ */
 export function daysLeft(st: GameState): number {
+  if (typeof st.company.debutDay !== 'number') {
+    const cp = st.checkpoint;
+    return cp && !cp.done ? Math.max(0, cp.day - st.day) : 0;
+  }
   const c = st.calendar?.comebacks;
   if (!c?.length) return 0;
   const next = c.filter((x) => x >= st.day);
@@ -138,8 +174,35 @@ export function chooseArrange(st: GameState, how: Arrange, R: Rules): string | n
   if (how === 'revised' && reviseLocked(st, R)) return '수정은 잠겨 있다.';
   g.arrange = how;
   g.stage = 'roles';
+  if (how === 'revised') addRehearsal(st, R);
   syncSong(st);
   return null;
+}
+
+/** 수정안 리허설 카드 한 장을 손패에 넣음(DEC-125 ②): 평가 전 날까지 쓸 수 있음. 한 번만(원안이면 안 만듦). */
+function addRehearsal(st: GameState, R: Rules): void {
+  const g = st.song;
+  if (!g || g.arrange !== 'revised' || g.rehearsal) return;
+  const C = S(R).rehearsal;
+  const by = Math.max(st.day, (st.checkpoint?.day ?? st.day + 1) - C.lastDayBeforeEval);
+  g.rehearsal = { by, done: false, reverted: false };
+  addSongCard(st, R, { task: C.task, approach: C.approach, members: st.members.slice(0, 4).map((m) => m.id), title: SONG_TEXT.rehearsal.title, reason: SONG_TEXT.rehearsal.reason, expires: by });
+}
+
+/** 리허설 업무를 마쳤을 때(game.ts onTask가 부름). 수정안 리허설이면 표시. */
+export function songRehearsed(st: GameState, task: string, R: Rules): void {
+  const g = st.song;
+  if (g?.rehearsal && !g.rehearsal.done && task === S(R).rehearsal.task) g.rehearsal.done = true;
+}
+
+/** 마감 뒤에도 리허설을 안 썼으면 엔딩 멤버 부담을 원안 값으로(차이만큼 한 번 더). 아침마다 불러도 한 번. */
+export function settleRehearsal(st: GameState, R: Rules): void {
+  const g = st.song;
+  const h = g?.rehearsal;
+  if (!g || !h || h.done || h.reverted || !g.ending || st.day <= h.by) return;
+  h.reverted = true;
+  const C = S(R).pressure;
+  apply(st, `song:revert:${g.openedDay}`, [{ kind: 'state', member: g.ending, stat: 'mental', by: -mental(st.members.find((x) => x.id === g.ending), C.original - C.split) }], R);
 }
 
 /** 역할 회의를 마쳤으면 곡 파트 단계로. 불러온 저장 · 아침마다 불러도 같은 결과. */
@@ -200,9 +263,34 @@ export function setParts(st: GameState, d: PartDraft, R: Rules): string | null {
     for (const id of new Set([g.ending!, g.extra].filter((x): x is string => !!x))) deltas.push({ kind: 'state', member: id, stat: 'mental', by: -mental(m(id), C.pressure.split) });
   } else deltas.push({ kind: 'state', member: g.ending!, stat: 'mental', by: -mental(m(g.ending!), C.pressure.original) });
   apply(st, `song:parts:${g.openedDay}`, deltas, R);
+  g.stage = 'take';
+  return null;
+}
+
+// ── ④b 녹음 · 테이크(DEC-125 ④) ──────────────────────
+/** 한 번 더 찍을 시간이 남았나(데뷔 평가까지 남은 날 ≥ rules song.take.retakeMinDays). */
+export const canRetake = (st: GameState, R: Rules): boolean => daysLeft(st) >= S(R).take.retakeMinDays;
+/** 표승재 센터 테이크 이벤트에 넘길 canRetake: 시간이 남고 도하(T03)가 팀에 있음(「한 번 더」 후속이 도하를 부름). */
+export const sjCanRetake = (st: GameState, R: Rules): boolean => canRetake(st, R) && isMember(st, 'T03');
+
+/**
+ * 녹음 장면의 한 번 결정: 이 테이크로 간다 / 한 번 더 찍는다(시간이 남을 때만 · 엔딩 멤버 체력 −).
+ * T01이 팀에 있으면 그의 테이크를 기록함(recordCenterTake · 한 번만). 센터는 바꾸지 않음(센터는 매니저가 따로 정함).
+ * 호출한 쪽(game.ts)이 이어서 표승재 이벤트 훅을 부름. 오류 글 또는 null.
+ */
+export function chooseTake(st: GameState, how: 'keep' | 'retake', R: Rules): string | null {
+  const g = st.song;
+  if (!g || g.stage !== 'take') return '지금은 녹음 단계가 아니다.';
+  if (how === 'retake' && !canRetake(st, R)) return '한 번 더 찍을 시간이 없다.';
+  if (isMember(st, SJ_ID)) recordCenterTake(st, SJ_ID);
+  if (how === 'retake') {
+    g.retake = true;
+    if (g.ending) apply(st, `song:retake:${g.openedDay}`, [{ kind: 'state', member: g.ending, stat: 'stamina', by: -S(R).take.retakeStamina }], R);
+  }
   g.stage = 'summary';
   return null;
 }
+const SJ_ID = 'T01';
 
 /** 정리 카드를 닫음 → 공개를 기다림(첫 활동일에 기록). */
 export function closeSummary(st: GameState): boolean {
@@ -220,7 +308,8 @@ function landedOf(st: GameState, g: SongState, R: Rules): boolean {
   if (!who.length) return false;
   const avg = who.reduce((a, m) => a + m.skills[d.check.axis], 0) / who.length;
   const L = S(R).land;
-  return avg + (g.arrange === 'revised' ? L.reviseBonus : 0) >= L.bar;
+  const retook = g.retake || !!st.seungjae?.extraTake; // 「한 번 더」: 녹음 장면 선택 · 표승재 이벤트 답 — 둘 다여도 한 번
+  return avg + (g.arrange === 'revised' ? L.reviseBonus : 0) + (retook ? S(R).take.retakeBonus : 0) >= L.bar;
 }
 
 /**
@@ -236,7 +325,23 @@ export function releaseSong(st: GameState, R: Rules): boolean {
     cast: st.members.map((m) => m.id), credit: { arrange: g.arrange === 'revised' }, landed: landedOf(st, g, R),
   };
   g.stage = 'released';
+  postRelease(st, R);
   return true;
+}
+
+/** 공개 날 PULSE(DEC-125 ⑤): 공식 글 1 + 팬 글. 맞았으면 팬 글 맞음 쪽, 흔들렸으면 흔들림 쪽(잘됐다고 말하지 않음). 한 번만. */
+export function postRelease(st: GameState, R: Rules): number {
+  const g = st.song;
+  const rec = g?.record;
+  if (!g || !rec || g.posted) return 0;
+  g.posted = true;
+  const P = SONG_TEXT.pulse;
+  const C = S(R).pulse;
+  const d = songDef(rec.song);
+  const own = rec.landed ? d?.fan[rec.arrange] : undefined; // 문서 원고가 있는 곡 팬 한 줄은 첫 맞음 글로
+  const base = rec.landed ? P.landed.slice(0, C.fansLanded) : P.shaky.slice(0, C.fansShaky);
+  const fans = base.map((x, i) => ({ photo: x.photo, text: i === 0 && own && !own.includes('(자리글)') ? own : x.post, lines: x.lines }));
+  return feedSongRelease(st, R, { 곡: d?.title ?? '' }, C.likeMult, { photo: P.official.photo, text: P.official.post, lines: P.official.lines }, fans);
 }
 
 /** 첫 활동 결산을 닫았으면(기록이 있고 모두 닫힘) 첫 결산 단계로. 아침마다 불러도 같은 결과. */
@@ -249,8 +354,9 @@ export function syncReview(st: GameState): void {
 
 /** 한 아침에 곡 쪽이 할 일(역할 → 파트, 공개 기록, 결산 단계). */
 export function songMorning(st: GameState, R: Rules): void {
-  if (songDue(st)) openSong(st, R);
+  if (songDue(st, R)) openSong(st, R);
   syncSong(st);
+  settleRehearsal(st, R);
   releaseSong(st, R);
   syncReview(st);
 }
@@ -281,6 +387,20 @@ export function keepOne(st: GameState, id: string, R: Rules): string | null {
   return null;
 }
 
+// ── ⑥b 첫 컴백 콘셉트 회의로 이어 받기(DEC-125 ③) ─────
+/**
+ * 첫 결산에서 고른 keep을 첫 컴백 콘셉트 회의가 한 번 받음(concept.ts openConceptMeeting이 부름).
+ * 돌려주는 값: 대사 한 줄(글) · 회의 카드 중 추천 하나(rules song.keepConcept 순서에서 앞선 카드). keep이 없거나 이미 받았으면 null.
+ */
+export function takeKeepForConcept(st: GameState, cards: string[], R: Rules): { keep: string; line: string; recommend: string | null } | null {
+  const g = st.song;
+  if (!g || !g.keep || g.keepUsed) return null;
+  g.keepUsed = true;
+  const order = S(R).keepConcept[g.keep] ?? [];
+  const recommend = order.find((id) => cards.includes(id)) ?? null;
+  return { keep: g.keep, line: SONG_TEXT.concept.keepLine[g.keep] ?? '', recommend };
+}
+
 // ── 화면용 값(숫자 · 숨김 값 없음) ────────────────────
 export interface SongView {
   stage: SongStage;
@@ -293,6 +413,10 @@ export interface SongView {
   recommend: PartDraft;
   firstVerse: string; ending: string; extra: string;
   record: SongRecord | null;
+  /** 녹음 장면: 한 번 더가 열려 있나 · 장면 줄 */
+  take: { canRetake: boolean } | null;
+  /** 수정안 리허설이 아직 안 끝났나(정리 카드 안내용 · 숫자 없음) */
+  rehearsalPending: boolean;
   /** 첫 결산 글: 맞았나에 따른 관찰 한 줄 · 맞았을 때만 팬 반응 · 보기 */
   review: { landed: boolean; observation: string; fan: string | null; keep: { id: string; text: string }[] } | null;
 }
@@ -312,6 +436,8 @@ export function songView(st: GameState, R: Rules): SongView | null {
     recommend: recommendParts(st),
     firstVerse: nm(st, g.firstVerse), ending: nm(st, g.ending), extra: nm(st, g.extra),
     record: rec,
+    take: g.stage === 'take' ? { canRetake: canRetake(st, R) } : null,
+    rehearsalPending: !!g.rehearsal && !g.rehearsal.done && !g.rehearsal.reverted,
     review: rec && rd ? {
       landed: rec.landed,
       observation: rec.landed ? rd.steady[rec.arrange] : rd.shaky[rec.arrange],
@@ -326,7 +452,17 @@ export function devOpenSong(st: GameState, R: Rules): void {
   st.song = null;
   const t = ensureTeam(st);
   t.set = false; t.roleOpen = false;
+  if (daysLeft(st) < Math.max(S(R).reviseMinDays, S(R).take.retakeMinDays)) { // 시험판: 수정 · 한 번 더가 잠기지 않게 남은 날을 만듦(개발자 도구만)
+    const left = st.day + 27;
+    if (typeof st.company.debutDay === 'number') st.calendar = { comebacks: [left], day0Weekday: st.calendar?.day0Weekday ?? 0 };
+    else st.checkpoint = { ...st.checkpoint, day: left, done: false };
+  }
   openSong(st, R);
+}
+/** 개발자 도구: 곡 파트가 정해져 있으면 녹음 단계로 되돌림(시험). */
+export function devOpenTake(st: GameState): void {
+  const g = st.song;
+  if (g?.firstVerse && g.ending) g.stage = 'take';
 }
 /** 개발자 도구: 첫 결산 단계를 바로 엶(기록 · 맞음은 지금 팀으로 계산). */
 export function devOpenReview(st: GameState, R: Rules, landed: boolean | null = null): void {
