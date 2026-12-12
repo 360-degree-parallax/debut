@@ -1,6 +1,6 @@
 // 얼굴 그리기(DEC-100 P0-1). 얼굴 값은 core/face.ts faceSpec(id)만 씀 — 모든 화면에서 같은 사람 = 같은 얼굴.
 // 그림(portrait)이 있으면 <img>, 없거나 못 불러오면 도트 얼굴.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import './roster-pixel.css';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
@@ -19,11 +19,29 @@ export function DotFace({ face, size = 36 }: { face: FaceView; size?: number }) 
 /** 얼굴 하나: 그림이 있으면 그림(오류면 도트로), 없으면 도트. */
 export function Face({ face, size = 36 }: { face: FaceSpec; size?: number }) {
   const [broken, setBroken] = useState<string | null>(null);
-  if (face.portrait && broken !== face.portrait) {
-    const src = face.portrait;
+  // 표정 그림이 바뀔 때 깜빡임 없게: 새 그림을 미리 받은 뒤에 바꿈(그동안 앞 그림 유지, 칸 크기는 그대로).
+  const want = face.portrait;
+  const [shown, setShown] = useState<string | null>(want);
+  useEffect(() => {
+    if (want === shown) return;
+    if (!want) { setShown(null); return; }
+    let live = true;
+    const im = new Image();
+    im.onload = im.onerror = () => { if (live) setShown(want); };
+    im.src = portraitUrl(want);
+    return () => { live = false; };
+  }, [want, shown]);
+  const src = shown && want ? shown : want;
+  if (src && broken !== src) {
     return <img class="dotface portrait" src={portraitUrl(src)} width={size} height={size} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
   }
   return <DotFace face={face} size={size} />;
+}
+
+/** 통화가 걸려 올 때 앞으로 쓸 표정 그림을 미리 받아 둠(받은 뒤 바뀔 때 깜빡임 없게). 화면에는 아무것도 안 그림. */
+export function PreloadArt({ src }: { src: string | null }) {
+  useEffect(() => { if (src) new Image().src = portraitUrl(src); }, [src]);
+  return null;
 }
 
 /** 멤버 id로 얼굴. 화면은 되도록 이것을 씀. */

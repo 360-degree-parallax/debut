@@ -24,6 +24,8 @@ PR #3 「Claude 확인 요청」에 대한 답. 기준: 지금 브랜치(`claude
 | `icons/news-mail.svg` · `news-article.svg` · `news-pulse.svg` · `news-buzz.svg` | 소식 탭 안 네 칸(`Feed.tsx`), 메일 · 기사 목록 줄, 오늘 화면 알림 줄 | 4 | 같음 | 없음 | Claude: 소식 칸 · 알림 줄에 붙임 |
 
 ## 묶음 2 — 통화 표정 (우선순위 2, 최소 48장)
+**받은 것 · 연결됨(2026-12-12)**: T04 · T20 · T21 `-smile` · `-down` 6장 받음. 연결 끝 — `faceSpec`이 `virtual:art` 목록(`tools/art-plugin.mjs`)에서 파일을 찾아 있는 멤버만 표정이 바뀌고 없으면 무표정. 나머지 멤버는 파일을 `public/roster/pixel/portrait/`에 넣고 다시 빌드만(tech-spec §33). 울먹 = down 그림.
+
 | 에셋명 | 표시 화면 · 조건 | 장수 · 변형 | 비율 · 해상도 · 형식 | 기존 재사용 | 구현 선행 작업 |
 |---|---|---|---|---|---|
 | `roster/pixel/portrait/T01-smile.png` … `T24-down.png` | LINK 통화 창(`Chat.tsx` `.call-face`, 96px). 통화 사연 데이터가 표정을 고름: 무표정 4 · 처짐 2 · 웃음 1 · 울먹 1(`data/chat.json` face) | 최소 24명 × 2(웃음 · 처짐) = 48. 울먹은 처짐 + 눈물 한두 점으로 다음 묶음(24) | 96 × 96 투명 PNG, 지금 증명사진과 같은 틀 · 같은 옷 · 같은 위치(얼굴 부분만 바뀌게) | 지금 증명사진 = 무표정 | Claude: `faceSpec(id, mood)`가 `T01-smile.png`를 먼저 찾고 없으면 무표정 그림 |
@@ -40,6 +42,8 @@ PR #3 「Claude 확인 요청」에 대한 답. 기준: 지금 브랜치(`claude
 | `icons/kind-training.svg` · `kind-producing.svg` · `kind-schedule.svg` · `kind-care.svg` · `kind-social.svg` · `kind-management.svg` | 오늘 화면 카드 겉 「종류」 이름표 · 직접 일정 잡기 목록 | 6 | 16격자 SVG · currentColor | 카드 개편(DEC-101, 지금 만드는 중) 합친 뒤 Claude가 붙임 |
 
 ## 묶음 5 — 첫 7일 튜토리얼 (사용자 확정 2026-12-12: 얼굴 3 + 대표실)
+**받은 것 · 연결됨(2026-12-12)**: `npc/ceo.png` · `trainer.png` · `senior.png` · `scene/ceo-office.png` 받음. 연결 끝 — 말풍선 얼굴 48px · 오프닝 대표 말풍선 · DAY 1 · DAY 7 대표실 배경(tech-spec §33). **아직 없음**: `scene/practice-room.png`(DAY 2~3, 파일이 생기면 자동으로 뜸).
+
 튜토리얼 대화(`data/firstweek.json`, `ui/FirstWeek.tsx`)에 나오는 사람은 대표 · 트레이너 · 선배 매니저 · 매니저(나). 연습생 얼굴은 있지만 이 셋의 얼굴은 없음. 장소는 대표실(DAY 1 서류 고르기 · DAY 7 주간 보고)과 연습실(DAY 2~3, 묶음 3과 같은 그림).
 
 | 에셋명 | 표시 화면 · 조건 | 장수 · 변형 | 비율 · 해상도 · 형식 | 기존 재사용 | 구현 선행 작업 |

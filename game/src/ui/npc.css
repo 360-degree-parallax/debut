@@ -1,0 +1,8 @@
+/* NPC 얼굴 · 장면 배경. 색은 tokens.css 변수만(다크 · 라이트 둘 다). 움직임 없음(정지 그림). */
+.npc-face { flex: none; width: 48px; height: 48px; image-rendering: pixelated; border-radius: var(--r-md); background: var(--t-surface-2); }
+.scene-art { position: relative; width: 100%; height: clamp(72px, 16dvh, 150px); margin: 0 0 var(--sp-2); background-size: cover; background-position: 50% 40%; background-repeat: no-repeat; image-rendering: pixelated; border-radius: var(--r-md); overflow: hidden; }
+.scene-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, var(--scene-fade, var(--t-bg)) 100%); }
+/* 오프닝 LINK 「대표」 말풍선 · 7일째 보고서 대표 한 줄: 얼굴이 있으면 왼쪽에 */
+.pro-bubble.has-npc { display: flex; gap: 8px; align-items: flex-start; }
+.pro-bubble .npc-body { min-width: 0; flex: 1; }
+.ceo-msg.has-npc { display: flex; gap: 8px; align-items: flex-start; }

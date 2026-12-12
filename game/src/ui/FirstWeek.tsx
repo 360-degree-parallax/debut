@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { FW, fwPick, fwResolve, type FwTarget, type FwView } from '../core/firstweek';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
+import { NpcFace, SceneArt, npcHas, sceneArtOf } from './Npc';
 import './firstweek.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -19,11 +20,15 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
   const done = () => run((x) => act.fw.seen(x, v.key));
   return (
     <section class={`fw ${v.modal ? 'fw-modal' : ''}`} aria-label={FW.ui.head} data-scene={v.scene} data-variant={v.variant}>
+      {sceneArtOf(v.scene) && <SceneArt src={sceneArtOf(v.scene)!} />}
       <ol class="fw-log" aria-live="polite">
         {v.lines.slice(0, shown).map((l, i) => (
-          <li key={i} class={`fw-b w-${l.who} ${l.who === 'manager' ? 'me' : ''}`}>
-            <span class="fw-who">{l.role}</span>
-            <p>{l.text}</p>
+          <li key={i} class={`fw-b w-${l.who} ${l.who === 'manager' ? 'me' : ''} ${npcHas(l.who) ? 'has-face' : ''}`}>
+            <NpcFace who={l.who} size={48} />
+            <div class="fw-body">
+              <span class="fw-who">{l.role}</span>
+              <p>{l.text}</p>
+            </div>
           </li>
         ))}
       </ol>
