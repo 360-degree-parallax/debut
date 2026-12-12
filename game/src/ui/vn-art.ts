@@ -49,3 +49,7 @@ export function vnImage(key: string | undefined, speaker: string | null, mood?: 
   const bust = speaker ? vnBust(speaker, mood, has, cfg) : null;
   return bg || bust ? { kind: 'layer', bg, bust } : null;
 }
+/** 장면 키의 장소 id(연습실 등). 정해진 게 없으면 null. 조명 · 반짝임을 켤지 정할 때 씀. */
+export const vnPlace = (key: string | undefined, cfg: Cfg = CFG): string | null => (key ? cfg.scenes[key]?.bg ?? null : null);
+/** 이 사람은 상반신 그림이 있는가(기분 상관없이 default로) */
+export const hasBust = (who: string, has: Has = hasArt, cfg: Cfg = CFG): boolean => !!vnBust(who, undefined, has, cfg);

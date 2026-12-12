@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cgName, vnBust, vnImage } from '../src/ui/vn-art';
-import { activeSpeaker, chunkMax, chunkText, spriteScale, stripSpeaker, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
+import colorsJson from '../data/member-colors.json';
+import { activeSpeaker, bubbleSide, contrast, inkFor, isStagePlace, memberColor, pairSlots, vnLayout, chunkMax, chunkText, spriteScale, stripSpeaker, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
 
 describe('splitSentences', () => {
   it('문장 끝에서 끊는다', () => {
@@ -130,5 +131,86 @@ describe('vn-art: dialogue-art 인덱스 + 통그림', () => {
     expect(vnImage('scene/c', 'ceo', undefined, only('n/ceo/neutral.png'), cfg)).toEqual({ kind: 'layer', bg: null, bust: { src: 'n/ceo/neutral.png', pixel: true } });
     expect(vnImage('scene/a', 'ceo', undefined, none, cfg)).toBeNull();
     expect(vnImage(undefined, null, undefined, none, cfg)).toBeNull();
+  });
+});
+
+describe('멤버 컬러 · 글자색 대비(DEC-121)', () => {
+  it('data/member-colors.json: 가안 · 출처 DEC-121 · 모든 값이 #rrggbb', () => {
+    const j = colorsJson as unknown as { status: string; source: string; colors: Record<string, string>; neutral: string; fallback: string[] };
+    expect(j.status).toBe('가안');
+    expect(j.source).toBe('DEC-121');
+    const all = [...Object.values(j.colors), j.neutral, ...j.fallback];
+    for (const c of all) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+    for (const id of ['T01', 'T02', 'T03', 'T20', 'ceo']) expect(j.colors[id]).toBeTruthy();
+  });
+  it('inkFor: 어떤 바탕이든 글자 대비 4.5:1 이상(색 표 전체 + 극단값)', () => {
+    const j = colorsJson as unknown as { colors: Record<string, string>; fallback: string[] };
+    for (const bg of [...Object.values(j.colors), ...j.fallback, '#000000', '#ffffff', '#808080', '#777777', '#767676', '#ff0000', '#00ff00', '#0000ff', '#ffff00']) {
+      expect(contrast(bg, inkFor(bg))).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(inkFor('#000000')).toBe('#ffffff');
+    expect(inkFor('#ffff00')).toBe('#000000');
+  });
+  it('memberColor: 표 값 · 없는 id는 같은 id면 같은 fallback · 매니저 · 해설은 null', () => {
+    const cfg = { colors: { A: '#112233' }, neutral: '#888888', fallback: ['#111111', '#eeeeee', '#336699'] };
+    expect(memberColor('A', cfg)).toEqual({ bg: '#112233', ink: '#ffffff' });
+    expect(memberColor('Z9', cfg)).toEqual(memberColor('Z9', cfg));
+    expect(cfg.fallback).toContain(memberColor('Z9', cfg)!.bg);
+    expect(memberColor('manager', cfg)).toBeNull();
+    expect(memberColor('', cfg)).toBeNull();
+  });
+});
+
+describe('두 사람 배치 · 틀 크기 · 말풍선 쪽', () => {
+  const ln = (...w: string[]) => w.map((who) => ({ who, text: 'x' }));
+  it('말한 순서대로 왼쪽 → 오른쪽, 앞뒤만 바뀌고 자리는 고정', () => {
+    const lines = ln('A', 'B', 'A', 'B');
+    expect(pairSlots(lines, 0)).toEqual({ L: 'A', R: null, front: 'A' });
+    expect(pairSlots(lines, 1)).toEqual({ L: 'A', R: 'B', front: 'B' });
+    expect(pairSlots(lines, 2)).toEqual({ L: 'A', R: 'B', front: 'A' });
+    expect(pairSlots(lines, 3)).toEqual({ L: 'A', R: 'B', front: 'B' });
+  });
+  it('매니저 · 해설 줄은 배치를 안 바꿈, 그림 없는 사람은 건너뜀', () => {
+    const lines = ln('A', 'manager', '', 'X', 'B');
+    expect(pairSlots(lines, 3, (w) => w !== 'X')).toEqual({ L: 'A', R: null, front: 'A' });
+    expect(pairSlots(lines, 4, (w) => w !== 'X')).toEqual({ L: 'A', R: 'B', front: 'B' });
+  });
+  it('셋째 사람은 직전에 말한 사람 자리는 두고 다른 쪽 자리를 이어받음', () => {
+    expect(pairSlots(ln('A', 'B', 'C'), 2)).toEqual({ L: 'C', R: 'B', front: 'C' });
+    expect(pairSlots(ln('B', 'A', 'C'), 2)).toEqual({ L: 'C', R: 'A', front: 'C' });
+  });
+  it('말풍선: 왼쪽 사람 → 오른쪽 위, 오른쪽 사람 → 왼쪽 위', () => {
+    expect(bubbleSide('L')).toBe('right');
+    expect(bubbleSide('R')).toBe('left');
+    expect(bubbleSide(null)).toBe('right');
+  });
+  it('vnLayout: 390×844 = 상반신 ×2 · 틀 폭 366 · 높이 ≈ 58% · 아래로 35%', () => {
+    const r = vnLayout({ vw: 390, vh: 844, reserved: 22 + 16 + 60, bust: true });
+    expect(r.wide).toBe(false);
+    expect(r.frameW).toBe(366);
+    expect(r.k).toBe(2);
+    expect(r.out).toBe(Math.round(512 * 0.35));
+    expect(r.frameH).toBeLessThanOrEqual(Math.round(0.58 * 844));
+  });
+  it('vnLayout: 320×568 = ×1, 틀은 남는 세로 안, 몸이 틀 폭을 넘지 않음', () => {
+    const r = vnLayout({ vw: 320, vh: 568, reserved: 98, bust: true });
+    expect(r.k).toBe(1);
+    expect(r.frameH).toBeGreaterThanOrEqual(170);
+    expect(r.frameH + r.out + 98).toBeLessThanOrEqual(568 + 1);
+  });
+  it('vnLayout: 넓은 화면은 틀 최대 520 · 상반신 없으면 k=0 · out=0', () => {
+    const w = vnLayout({ vw: 1363, vh: 800, reserved: 38, bust: true });
+    expect(w.wide).toBe(true);
+    expect(w.frameW).toBe(520);
+    expect(w.k).toBeGreaterThanOrEqual(1);
+    const n = vnLayout({ vw: 390, vh: 844, reserved: 98, bust: false });
+    expect(n.k).toBe(0);
+    expect(n.out).toBe(0);
+  });
+  it('조명 · 반짝임은 연습실 · 무대 · 대기실만', () => {
+    expect(isStagePlace('practice-room')).toBe(true);
+    expect(isStagePlace('backstage')).toBe(true);
+    expect(isStagePlace('ceo-office')).toBe(false);
+    expect(isStagePlace(null)).toBe(false);
   });
 });
