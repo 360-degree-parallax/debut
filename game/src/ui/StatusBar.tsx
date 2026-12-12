@@ -23,7 +23,6 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
   const cells = Math.ceil(e / 25);
   return (
     <header class="sbar">
-      <span class="brand">DEBUT</span>
       {note && <span class="sb-note">{note}</span>}
       <span class="sb-cell sb-dday" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span>D-<b>{left}</b></>}</span>
       <span class="sb-cell">DAY <b>{s.day + 1}</b> · {WD[weekday(s.day, calOf(s, F))]} · {partOf(s)}</span>

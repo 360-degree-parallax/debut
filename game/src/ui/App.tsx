@@ -144,7 +144,6 @@ export function App() {
   if (s.opening?.stage === 'prologue') {
     return (
       <div class="wrap app solo-wrap">
-        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">시험판 · 값은 모두 가안</span></header>
         {loadNote && <p class="hint">{loadNote}</p>}
         <main class="solo"><Prologue run={run} /></main>
         {dev}
@@ -154,18 +153,17 @@ export function App() {
   if (s.opening?.stage === 'select') {
     return (
       <div class="wrap app solo-wrap">
-        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">DAY 1 · 출근 첫날</span></header>
+        <header class="sbar"><span class="sb-note">DAY 1 · 출근 첫날</span></header>
         <main class="solo sel-main"><Selection s={s} run={run} /></main>
         {dev}
       </div>
     );
   }
-  const head = s.opening && s.company.debutDay == null ? `연습생 ${s.members.length}명` : `멤버 ${s.members.length}명`;
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   const week1 = openWeekReport(s); // 7일째 대표 첫 주 보고
   return (
     <div class={`wrap app tab-${tab}`}>
-      <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
+      <StatusBar s={s} />
       <main class="tabbed">
         <Chat s={s} run={run} choose={choose} />
         <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
