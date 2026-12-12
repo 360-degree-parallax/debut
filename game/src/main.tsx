@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { Album } from './ui/pulse/Album';
 import { App } from './ui/App';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
 import './ui/tokens.css';
 import './ui/silver.css'; /* DEC-107 실버 수집 카드: 맨 마지막에 덮음 */

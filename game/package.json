@@ -16,7 +16,8 @@
     "check-all": "npm run check && npm run check-layout"
   },
   "dependencies": {
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "pretendard": "^1.3.9"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

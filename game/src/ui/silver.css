@@ -15,7 +15,6 @@
 
 /* 상태줄 · 탭: 단색, 포일 없음 */
 header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-line); }
-.sbar .brand { color: var(--t-text); letter-spacing: .2em; }
 .sbar .sb-dday { clip-path: none; background: transparent; border: 1px solid var(--t-line-strong); color: var(--t-text); }
 .sbar .sb-dday b { color: var(--t-text); }
 .sb-energy i { transform: none; border-radius: 1px; }
