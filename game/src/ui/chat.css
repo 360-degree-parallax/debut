@@ -132,3 +132,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .bub .txt.typed { position: relative; }
 .typed-full { visibility: hidden; }
 .typed-live { position: absolute; inset: 0; padding: inherit; box-sizing: border-box; }
+
+/* 전화 일러스트(DEC-123): 있으면 상단 가득 상반신, 없으면 도트 얼굴 칸 그대로. 칸 높이를 미리 잡아 흔들리지 않음. */
+.call-face .call-illust { display: block; width: 100%; height: clamp(200px, 36vh, 320px); -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+.call-face .call-illust .illust-img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block; }
