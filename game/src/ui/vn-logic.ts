@@ -3,7 +3,7 @@
 
 import colorsJson from '../../data/member-colors.json';
 
-export interface VnLine { who: string; name?: string; text: string; mood?: string }
+export interface VnLine { speakerphone?: boolean; who: string; name?: string; text: string; mood?: string }
 
 /** 문장 끝(. ! ? … 뒤 공백 · 줄바꿈)에서 끊고, max줄을 넘으면 이웃 문장을 묶어 max줄로 맞춤. 빈 글은 []. */
 export function splitSentences(text: string, max = 3): string[] {
