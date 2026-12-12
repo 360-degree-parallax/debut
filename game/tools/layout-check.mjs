@@ -148,12 +148,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   const doPrologue = async (tag) => {
     await rec(`프롤로그${tag}`);
+    await adv(); // 비주얼 노벨: 줄을 끝까지 넘겨야 입력 칸 · 버튼이 뜸
+    await rec(`프롤로그 입력${tag}`);
     await page.locator('.pro-field input').fill('한결');
     await page.locator('.pro-field button', { hasText: '여성' }).click();
     await page.locator('.prologue button.primary').click();
+    await adv();
     await rec(await page.locator('.pro-pick').count() ? `회사 이름 짓기${tag}` : `회사 이름(안 열림)${tag}`); // DEC-091
     await page.locator('.pro-pick').first().click();
     await page.locator('.prologue button.primary').click();
+    await adv();
+    await rec(`프롤로그 질문${tag}`);
     await page.locator('.prologue .opt').first().click();
     await page.waitForTimeout(100);
   };

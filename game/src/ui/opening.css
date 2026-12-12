@@ -99,3 +99,17 @@
 .t4-say li { margin: 4px 0; }
 .t4-say b { margin-right: 6px; }
 .t4-four .ti-greet { display: block; }
+
+/* 프롤로그(비주얼 노벨): 입력 칸 · 버튼은 VnStage 선택지 칸(.vn-choices, 세로로 스크롤)에 뜬다. 색은 대화 화면 토큰(--t-*). */
+.vn.prologue .vn-choices .pro-field { margin: 0; gap: 4px; color: var(--t-text-2); font-size: var(--fs-sm); }
+.vn.prologue .vn-choices .pro-field input { min-height: 48px; width: 100%; box-sizing: border-box; border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); font-size: var(--fs-lg); }
+.vn.prologue .vn-choices .pro-field input::placeholder { color: var(--t-muted); }
+.vn.prologue .pro-gender { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.vn.prologue .vn-choices .pro-gender button, .vn.prologue .vn-choices .pro-pick, .vn.prologue .vn-choices > button { min-height: 48px; border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); font-size: var(--fs-lg); }
+.vn.prologue .vn-choices .pro-gender button.on, .vn.prologue .vn-choices .pro-pick.on { border-color: var(--t-accent); box-shadow: inset 0 0 0 1px var(--t-accent); color: var(--t-accent); font-weight: var(--fw-bold); }
+.vn.prologue .vn-choices > button.primary { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-bg); font-weight: var(--fw-bold); }
+.vn.prologue .vn-choices > button:disabled { background: var(--t-surface); border-color: var(--t-line-strong); color: var(--t-muted); font-weight: inherit; }
+.vn.prologue .vn-choices .pro-picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.vn.prologue .vn-choices .pro-pick { flex: 1 1 auto; padding: 0 var(--sp-3); }
+.vn.prologue .vn-choices .err { margin: 0; color: var(--t-warn); }
+.vn.prologue .vn-text, .vn.prologue .vn-sr { margin: 0; }
