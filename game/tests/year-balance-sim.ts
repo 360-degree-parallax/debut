@@ -454,11 +454,11 @@ function housekeeping(ctx: Ctx): void {
   for (let g = 0; g < 30; g++) {
     let did = false;
     if (openEval(st)) { act.closeEval(st); did = true; }
-    if (mockOpen(st, R)) { // DEC-131 모의 평가: 확인하면 모자란 쪽 추천 카드 1장(SIGNPOST_MOCK=off면 안 눌러 이 효과를 뺌 — 효과 비교용)
+    if (mockOpen(st, R)) { // DEC-131 모의 평가: 확인하면 모자란 쪽 주간표 목표 강조(A1부터 카드 없음 — 이 시뮬은 강조를 따르지 않음, SIGNPOST_MOCK=off면 안 눌러 이 효과를 뺌 — 효과 비교용)
       const m = mockOpen(st, R)!;
       const sp = (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 });
       if (ENV_MOCK_OFF) st.signpost!.mock[m.key]!.seen = st.day; else closeMock(st, R);
-      sp.mock = { day: m.day, avg: m.avg, pop: m.pop, card: !!st.signpost!.mock[m.key]!.card };
+      sp.mock = { day: m.day, avg: m.avg, pop: m.pop, card: false };
       did = true;
     }
     if (openWeekReport(st)) { act.closeWeekReport(st); did = true; }

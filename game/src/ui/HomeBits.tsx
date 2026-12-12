@@ -48,11 +48,11 @@ export function StatusBand({ s }: { s: GameState }) {
           return (
             <li key={m.id}>
               <span class="sb-nm">{m.name}</span>
-              <span class="sb-track" role="img" aria-label={`${m.name} ${points(v)}`}>
+              <span class="sb-track" role="img" aria-label={`${m.name} ${points(v, R)}`}>
                 <span style={{ width: `${Math.max(2, Math.min(100, v))}%` }} />
                 {g && <em style={{ left: `${Math.min(100, g.target)}%` }} />}
               </span>
-              <span class="sb-v">{points(v)}</span>
+              <span class="sb-v">{points(v, R)}</span>
             </li>
           );
         })}

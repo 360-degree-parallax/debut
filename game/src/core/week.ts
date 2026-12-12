@@ -357,7 +357,7 @@ function doAction(st: GameState, s: WeekSlot, R: Rules, hooks: WeekHooks): void 
   s.grade = roll?.grade ?? null;
   const good = !roll || roll.grade === 'great' || roll.grade === 'success';
   const text = fillText(st, good ? def.text.success : def.text.fail, s.target);
-  hooks.card?.(st, { id, day: d, minute: st.minute, title, approach: BRANCH_LABEL[def.branch], text, roll, changes: diff(before, snapshot(st, R)) }, s.target);
+  hooks.card?.(st, { id, day: d, minute: st.minute, title, approach: BRANCH_LABEL[def.branch], text, roll, changes: diff(before, snapshot(st, R), R) }, s.target);
 }
 
 // ── 공백기 사건(§13) ────────────────────────────────
@@ -455,7 +455,7 @@ function settleOff(st: GameState, inc: OffIncident, optId: string, rng: Rng, R: 
   hooks.card?.(st, {
     id: ev.id, day: st.day, minute: st.minute, title, approach: auto ? '주간 처리' : opt.label,
     text: auto ? `이번 주 안에 정리됐다: ${opt.label}.` : `「${opt.label}」${roll ? ` — ${GRADE_NAME[roll.grade]}` : ''}`,
-    roll, changes: diff(before, snapshot(st, R)),
+    roll, changes: diff(before, snapshot(st, R), R),
   }, inc.members);
   return true;
 }
@@ -515,7 +515,7 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
     const ups = SKILLS.map((k) => ({ k, by: m.skills[k] - (b?.skills[m.id]?.[k] ?? m.skills[k]) }))
       .filter((x) => x.by >= 0.05).sort((a, c) => c.by - a.by).slice(0, 3);
     const subs = w.routine.filter((r) => r.done[m.id] === 'r').length;
-    const parts = [ups.length ? ups.map((x) => `${SKILL_LABEL[x.k]} ${signed(points(x.by))}`).join(' · ') : '실력 변화 없음'];
+    const parts = [ups.length ? ups.map((x) => `${SKILL_LABEL[x.k]} ${signed(points(x.by, R))}`).join(' · ') : '실력 변화 없음'];
     if (b) parts.push(`체력 ${Math.round(b.stamina[m.id] ?? 0)} → ${Math.round(m.state.stamina)}`);
     if (subs) parts.push(`체력이 낮아 연습 대신 쉼 ${subs}일`);
     routine.push(`${m.name}: ${parts.join(' · ')}`);

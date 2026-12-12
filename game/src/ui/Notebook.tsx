@@ -51,7 +51,7 @@ function SkillBar({ v }: { v: number }) {
   const g = skillGrade(v, R.notebook.skillGrade);
   return (
     <span class={`nb-sk ${g === 'S' || g === 'A' ? 'hi' : ''}`}>
-      <span class="num">{points(v)}</span><b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
+      <span class="num">{points(v, R)}</span><b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
       <span class="nb-sk-t"><span class="nb-sk-f" style={{ width: `${p}%` }} /></span>
     </span>
   );
@@ -181,7 +181,7 @@ function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; ru
       {d.growth === null ? <p class="muted small">기록 없음</p> : d.growth.items.length === 0 ? <p class="muted small">{dayText(d.growth.sinceDay)} 이후 변화 없음</p> : (
         <>
           <p class="muted small">{dayText(d.growth.sinceDay)}부터</p>
-          <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {points(x.before)} → {points(x.after)}</li>)}</ul>
+          <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {points(x.before, R)} → {points(x.after, R)}</li>)}</ul>
         </>
       )}
       <MemberLayers s={s} id={id} />

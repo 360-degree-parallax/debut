@@ -7,11 +7,11 @@ import { conceptMeetingOpen, decideConcept, openConceptMeeting, pickCenter, pick
 import { fixedPerMonth } from '../src/core/company';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { CORE_SKILLS, type GameState } from '../src/core/model';
-import { closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, openEval, togglePick } from '../src/core/opening';
+import { closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, openEval, openWeekReport, togglePick } from '../src/core/opening';
 import { boredomNight, ensurePressure } from '../src/core/pressure';
 import { deserialize, serialize } from '../src/core/save';
 import {
-  closeMock, ensurePromoCard, ensureSignpost, forecastBucket, forecastView, mockOpen, mockView, popGoal, popRate, promoDone, promoGate, promoNudge,
+  ceoDownCooldown, closeMock, ensureSignpost, forecastBucket, forecastView, mockOpen, mockRecommend, mockView, popGoal, popRate, promoDone, promoPoint, promoReserve,
   savingActive, signpostAfterConcept, signpostNight, SIGNPOST_TEXT,
 } from '../src/core/signpost';
 import { PART_AXES, centerId, partsOf, type RoleDraft } from '../src/core/team';
@@ -64,6 +64,8 @@ describe('값 · 글', () => {
     expect(S.forecast.tightRatio).toBeLessThan(S.forecast.upRatio);
     expect(S.ceoDown.days).toBe(5);
     expect(S.ceoDown.cooldown).toBe(14);
+    expect(rulesJson.signpost.ceoDown.source).toContain('DEC-134');
+    expect(S.mock).toMatchObject({ popGoal: 1, skillGoal: 0 });
     expect(S.mock.daysBefore).toBe(10);
   });
   it('⑥ 인기 목표 26 · 압박 세기는 그대로', () => {
@@ -152,10 +154,30 @@ describe('② 대표 · 멤버 알림', () => {
     }
     expect(days.length).toBeGreaterThanOrEqual(1);
     expect(days[0]! - start).toBeLessThanOrEqual(S.ceoDown.days + S.forecast.minSpanDays + 2);
-    if (days.length > 1) expect(days[1]! - days[0]!).toBeGreaterThanOrEqual(S.ceoDown.cooldown);
+    if (days.length > 1) expect(days[1]! - days[0]!).toBeGreaterThanOrEqual(ceoDownCooldown(st, R));
     const t = ceoThreads(st, 'forecast-down')[0]!;
     expect(t.room).toBe('ceo');
     expect(t.lines[0]!.text).toBe(SIGNPOST_TEXT.ceo.down[0]);
+  });
+  it('DEC-134 ⑤ 쉬는 날수는 데뷔 평가를 연장할 때마다 길어짐: 14 → 21 → 28(상한 28)', () => {
+    const st = newSave();
+    const at = (n: number) => { st.opening!.extensions = n; return ceoDownCooldown(st, R); };
+    expect([0, 1, 2, 3, 6].map(at)).toEqual([14, 21, 28, 28, 28]);
+    expect(S.ceoDown).toMatchObject({ cooldown: 14, step: 7, max: 28 });
+    expect(rulesJson.signpost.ceoDown).toMatchObject({ status: '가안' });
+  });
+  it('쉬는 날수 안에서는 다시 안 보내고, 연장하면 같은 간격이어도 더 오래 쉼', () => {
+    const st = newSave();
+    st.day = 60;
+    const down = () => { goalAt(st, 40, 10, 0); st.phase = 'night'; signpostNight(st, R); st.day += 1; };
+    for (let i = 0; i < S.ceoDown.days; i++) down();
+    expect(ceoThreads(st, 'forecast-down')).toHaveLength(1);
+    const first = ensureSignpost(st).ceoDay!;
+    st.opening!.extensions = 2; // 28일 쉼
+    while (st.day < first + 27) down();
+    expect(ceoThreads(st, 'forecast-down')).toHaveLength(1); // 14일이 지나도 28일 안에서는 조용
+    while (st.day < first + 29) down();
+    expect(ceoThreads(st, 'forecast-down')).toHaveLength(2);
   });
   it('날 수가 안 차거나 ↓가 끊기면 안 보냄(카운트 0으로)', () => {
     const st = newSave();
@@ -203,7 +225,7 @@ describe('③ 모의 평가', () => {
     skipTo(st, mockDay, (s) => { s.group.popularity = pop; });
     return st;
   };
-  it('데뷔 평가 10일 전 아침에 열림 · 인기 모자라면 홍보 카드 1장 · 한 번만', () => {
+  it('데뷔 평가 10일 전 아침에 열림 · 인기 모자라면 외부 일정 주 추천(카드 없음) · 한 번만', () => {
     const st = upToMock(2, 80);
     const m = mockOpen(st, R)!;
     expect(st.day).toBe(debutEval.day - S.mock.daysBefore);
@@ -213,34 +235,33 @@ describe('③ 모의 평가', () => {
     expect(v.rows.map((r) => r.text)).toEqual([SIGNPOST_TEXT.mock.pass, SIGNPOST_TEXT.mock.short]); // 통과 / 모자람만
     expect(JSON.stringify(v.rows)).not.toMatch(/[0-9]/);
     act.hand.ensure(st);
-    const card = closeMock(st, R)!;
-    expect(card.task).toBe(S.mock.popTask);
-    expect(card.title).toBe(SIGNPOST_TEXT.mock.card.pop.title);
-    expect(st.hand!.cards.some((c) => c.uid === card.uid)).toBe(true);
-    expect(card.expires).toBeLessThan(debutEval.day);
+    expect(mockRecommend(st, R)).toBeNull(); // 아직 안 봄 → 강조 없음
+    const cards = st.hand!.cards.length;
+    expect(closeMock(st, R)).toBe('pop');
+    expect(st.hand!.cards.length).toBe(cards); // 손패에 카드를 넣지 않음
+    expect(mockRecommend(st, R)).toEqual({ goal: S.mock.popGoal, kind: 'pop' });
     expect(mockOpen(st, R)).toBeNull();
-    expect(closeMock(st, R)).toBeNull(); // 다시 눌러도 카드 안 늘어남
+    expect(closeMock(st, R)).toBeNull(); // 다시 눌러도 그대로
+    expect(mockRecommend(st, R)!.goal).toBe(1);
     skipTo(st, st.day + 3, (s) => { s.group.popularity = 2; });
     expect(mockOpen(st, R)).toBeNull(); // 같은 평가 차례에는 다시 안 열림
+    expect(mockRecommend(st, R)).not.toBeNull(); // 평가 날까지 강조 유지
   });
-  it('본업이 모자라면 훈련 카드 · 둘 다 되면 카드 없음 · 둘 다 모자라면 인기 먼저', () => {
+  it('본업이 모자라면 합동 영상 주 추천 · 둘 다 되면 추천 없음 · 둘 다 모자라면 인기 먼저', () => {
     const a = upToMock(60, 10);
     expect(mockOpen(a, R)).toMatchObject({ avg: false, pop: true });
-    act.hand.ensure(a);
-    expect(closeMock(a, R)!.task).toBe(S.mock.skillTask);
+    expect(closeMock(a, R)).toBe('skill');
+    expect(mockRecommend(a, R)).toEqual({ goal: S.mock.skillGoal, kind: 'skill' });
     const b = upToMock(60, 80);
     expect(mockOpen(b, R)).toMatchObject({ avg: true, pop: true });
-    act.hand.ensure(b);
-    const before = b.hand!.cards.length;
     expect(closeMock(b, R)).toBeNull();
-    expect(b.hand!.cards.length).toBe(before);
+    expect(mockRecommend(b, R)).toBeNull();
     const c = upToMock(0, 10);
-    act.hand.ensure(c);
-    expect(closeMock(c, R)!.task).toBe(S.mock.popTask);
+    expect(closeMock(c, R)).toBe('pop');
+    expect(mockRecommend(c, R)!.goal).toBe(S.mock.popGoal);
   });
   it('연장된 재평가 앞에서도 한 번 더(평가 차례마다)', () => {
     const st = upToMock(2, 80);
-    act.hand.ensure(st);
     closeMock(st, R);
     st.opening!.extensions = 1;
     st.checkpoint.day = st.day + S.mock.daysBefore + 1;
@@ -350,92 +371,42 @@ describe('④ 큰 예산 저금 막대 · 회의 잠금', () => {
   });
 });
 
-describe('⑤ 튜토리얼 홍보 일', () => {
+describe('⑤ 튜토리얼 홍보 일(A1: 주간표 예약)', () => {
   const P = S.tutPromo;
-  const morningOf = (day: number) => { const st = newSave(); skipTo(st, day); act.hand.ensure(st); return st; };
-  it('DAY 5(내부 4) 아침에 홍보 카드가 손패에 보장됨 · 이미 있으면 새로 안 줌', () => {
-    const st = morningOf(P.days[0]!);
-    const has = st.hand!.cards.filter((c) => P.tasks.includes(c.task));
-    expect(has.length).toBeGreaterThanOrEqual(1);
-    expect(promoNudge(st, R)).toBe(SIGNPOST_TEXT.promo.nudge);
-    expect(ensurePromoCard(st, R)).toBe(false); // 두 번째 부름은 안 줌
-    expect(st.hand!.cards.filter((c) => P.tasks.includes(c.task)).length).toBe(has.length);
-    expect(st.signpost!.promo!.given).toBe(P.days[0]);
+  it('규칙에 카드 · 잠금 값이 없고, 글 자리는 예약 이름표 · 대표 한 줄', () => {
+    expect(P).not.toHaveProperty('cardDays');
+    expect(SIGNPOST_TEXT.promo).toHaveProperty('ceoPoint');
+    expect(SIGNPOST_TEXT.promo).toHaveProperty('reserve');
+    expect(SIGNPOST_TEXT.promo).not.toHaveProperty('gate');
+    expect(SIGNPOST_TEXT.promo).not.toHaveProperty('card');
   });
-  it('마지막 날(DAY 7)에는 홍보 일을 안 하면 하루 시작이 잠김 · 칸에 넣거나 이미 했으면 풀림', () => {
-    const st = morningOf(P.days[0]!);
-    expect(promoGate(st, R)).toBeNull(); // 첫날은 잠그지 않음
-    const last = P.days[P.days.length - 1]!;
-    skipTo(st, last);
-    for (const c of st.hand!.cards) c.expires = 0;
-    st.signpost!.promo = { given: P.days[0] };
+  it('새 저장만 예약이 있고, 옛 저장 · 시험 판은 없음', () => {
+    const st = newSave();
+    expect(promoReserve(st, R)).toEqual({ day: P.days[0], task: P.task, approach: P.approach });
+    expect(promoReserve(oldSave(), R)).toBeNull();
+  });
+  it('홍보 일을 마쳤나는 업무 기록만 봄', () => {
+    const st = newSave();
+    expect(promoDone(st, R)).toBe(false);
+    st.processed.push(`d${P.days[0]}:${P.task}.${P.approach}::q`);
+    expect(promoDone(st, R)).toBe(true);
+  });
+  it('7일째 보고 날: 홍보 일을 안 했으면 대표가 한 줄 짚고, 했으면 말 없음 · 옛 저장도 없음', () => {
+    const st = newSave();
+    skipTo(st, P.days[P.days.length - 1]!);
     act.hand.ensure(st);
-    // 손패에 홍보 카드가 없으면(갇힘 방지) 안 잠김
-    expect(promoGate(st, R)).toBeNull();
-    // 카드를 하나 쥐고 있으면 잠김
-    const card = { uid: 'x1', kind: 'chance' as const, task: P.task, approach: P.approach, members: [], reason: '', need: null, day: st.day, expires: st.day + 2 };
-    st.hand!.cards.push(card);
-    expect(promoGate(st, R)).toBe(SIGNPOST_TEXT.promo.gate);
-    expect(act.hand.place(st, 'am', 'x1')).toBe(true);
-    expect(promoGate(st, R)).toBeNull();
-    act.hand.clear(st, 'am');
-    expect(promoGate(st, R)).toBe(SIGNPOST_TEXT.promo.gate);
-    st.processed.push(`d${P.days[0]}:${P.task}.${P.approach}::q`); // 앞서 한 번 했음
-    expect(promoDone(st, R)).toBe(true);
-    expect(promoGate(st, R)).toBeNull();
-    expect(promoNudge(st, R)).toBeNull();
+    expect(openWeekReport(st)).not.toBeNull();
+    expect(promoPoint(st, R)).toBe(SIGNPOST_TEXT.promo.ceoPoint);
+    st.processed.push(`d${P.days[0]}:${P.task}.${P.approach}::q`);
+    expect(promoPoint(st, R)).toBeNull();
+    const old = oldSave();
+    skipTo(old, P.days[P.days.length - 1]!);
+    expect(promoPoint(old, R)).toBeNull();
   });
-  it('보장 카드를 실제로 칸에 넣고 하루를 돌리면 업무 기록이 남고 인기가 오름(홍보 일을 했다고 읽힘)', () => {
-    const st = morningOf(P.days[0]!);
-    const pop0 = st.group.popularity;
-    const card = st.hand!.cards.find((c) => P.tasks.includes(c.task))!;
-    expect(act.hand.place(st, 'am', card.uid)).toBe(true);
+  it('하루 시작을 막는 것이 없음 — 안 해도 DAY 7을 시작할 수 있음', () => {
+    const st = newSave();
+    skipTo(st, P.days[P.days.length - 1]!);
+    act.hand.ensure(st);
     expect(act.hand.start(st)).toBe(true);
-    for (let i = 0; i < 20 && st.phase === 'running'; i++) { act.finishAll(st); clearUrgent(st); }
-    expect(promoDone(st, R)).toBe(true);
-    expect(promoNudge(st, R)).toBeNull();
-    expect(st.group.popularity).toBeGreaterThanOrEqual(pop0);
-  });
-  it('첫 이틀 · 다른 날에는 아무 일 없음 · 옛 저장도 없음', () => {
-    const st = morningOf(2);
-    expect(promoNudge(st, R)).toBeNull();
-    expect(st.signpost?.promo).toBeUndefined();
-    const old = oldSave();
-    skipTo(old, P.days[0]!);
-    act.hand.ensure(old);
-    expect(promoNudge(old, R)).toBeNull();
-    expect(promoGate(old, R)).toBeNull();
-    expect(old.signpost).toBeUndefined();
-  });
-});
-
-describe('저장 · 옛 저장', () => {
-  it('저장 → 불러오기: signpost 칸이 그대로 · 예보도 같음', () => {
-    const st = newSave();
-    st.day = 60;
-    goalAt(st, 20, 10, 0);
-    signpostNight(st, R);
-    signpostAfterConcept(st, R);
-    const back = deserialize(serialize(st));
-    expect(back.signpost).toEqual(st.signpost);
-    expect(forecastBucket(back, R)).toBe(forecastBucket(st, R));
-  });
-  it('signpost 칸이 없는 새 저장(DEC-130까지)도 열림: 예보 · 막대 · 모의 평가 모두 조용히 빈 값', () => {
-    const st = newSave();
-    skipTo(st, 12);
-    delete (st as { signpost?: unknown }).signpost;
-    const back = deserialize(serialize(st));
-    expect(back.signpost).toBeUndefined();
-    expect(forecastView(back, R)).toBeNull();
-    expect(mockOpen(back, R)).toBeNull();
-    expect(() => pass(back)).not.toThrow();
-    expect(back.signpost!.pop.length).toBe(1); // 처음 쓸 때 만들어짐
-  });
-  it('옛 저장(셀렉 흐름): 밤마다 돌아도 signpost를 만들지 않음', () => {
-    const old = oldSave();
-    skipTo(old, 15);
-    expect(old.signpost).toBeUndefined();
-    expect(forecastView(old, R)).toBeNull();
-    expect(mockOpen(old, R)).toBeNull();
   });
 });

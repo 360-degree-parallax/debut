@@ -57,7 +57,7 @@ it('대표 결재가 찾는 업무 ID와 후속 카드 소모를 보존한다',(
 });
 it('승재 분기 3개와 목표 4개, 재촬영 유무를 저장해도 기록이 분리된다',()=>{
  for(let g=0;g<4;g++)for(let c=0;c<3;c++)for(let redo=0;redo<2;redo++){
- let s=setup(9);const w=draft(s,R,g);chooseRoute(s,w,c);play(s,w);
+ let s=setup(9);const w=draft(s,R,g);chooseRoute(s,w,c,R);play(s,w);
  for(const day of [10,11,12,13]){const prev=deserialize(serialize(s)).studio;s=setup(day);s.studio=prev;const d=draft(s,R);if(day===12)d.jobs=redo?[practice]:[{task:'rest_dorm',approach:'dorm',members:[]}];play(s,d)}
  if(g===0)expect(summary(s.studio!).includes('달성')).toBe(!!redo||c===1);
  expect(s.studio!.routes[2]).toBe(c);
@@ -102,7 +102,7 @@ it('4주를 연속으로 진행해 고정 일정 복귀와 저장, 주간 기록
   expect(s.day).toBe(day);
   if(available(s,R)){
     const w=draft(s,R,Math.floor(day/7)%4);
-    if(day===9)chooseRoute(s,w,seed%3);
+    if(day===9)chooseRoute(s,w,seed%3,R);
     play(s,w);
   }else{
    expect(act.hand.start(s)).toBe(true);
@@ -211,7 +211,8 @@ it('같은 시간에 보컬을 맞춘 두 사람의 기록은 한 번만 남는�
  expect(s.studio!.moments).toEqual([{day:7,index:0}]);
 });
 
-import {points,gain,rewardHint,displayChange} from '../src/core/points';
+import {points as pts,gain as gn,rewardHint,displayChange as dc} from '../src/core/points';
+const points=(v:number)=>pts(v,R),gain=(a:number,b:number)=>gn(a,b,R),displayChange=(c:{from?:number;by:number})=>dc(c,R);
 import {activity,ST} from '../src/core/studio';
 it('실력은 천 점 단위, 체력과 비용은 기존 단위',()=>{
  expect(points(100)).toBe(1000);
@@ -227,10 +228,10 @@ it('사건의 성공 보상에는 실력만 표시하고 숨김 값은 생략',(
 it('개별 활동 기본값과 직접 지정, 여섯 조합',()=>{
  const s=setup(),w=draft(s,R);
  for(const m of s.members)m.state.stamina=80;
- expect(activity(s,w,talk,'T02')).toBe('dance');
- expect(activity(s,w,talk,'T03')).toBe('vocal');
+ expect(activity(s,w,talk,'T02',R)).toBe('dance');
+ expect(activity(s,w,talk,'T03',R)).toBe('vocal');
  w.duties.T02='rest';
- expect(activity(s,w,talk,'T02')).toBe('rest');
+ expect(activity(s,w,talk,'T02',R)).toBe('rest');
  expect(new Set(ST.pairs.map(p=>[p.a,p.b].sort().join())).size).toBe(6);
 });
 

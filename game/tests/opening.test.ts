@@ -254,7 +254,7 @@ describe('7일째 대표 첫 주 보고', () => {
     expect(rep.counts.practice).toBeGreaterThanOrEqual(3);
     expect(Math.abs(rep.trustBy)).toBeLessThanOrEqual(O.weekReport.trustMax);
     expect(st.company.trust).toBeCloseTo(trust5 + rep.trustBy, 5);
-    const t = weekReportText(st, rep);
+    const t = weekReportText(st, rep, R);
     expect(t.states).toHaveLength(5);
     for (const x of t.states) expect(x.word).not.toMatch(/\d/);
     expect(t.ceo).not.toMatch(/\d/);

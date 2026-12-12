@@ -1,5 +1,4 @@
 import data from '../../data/studio-scenes.json';
-import settings from '../../config/rules.json';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import type {Mode,StudioState} from './studio';
@@ -8,7 +7,6 @@ import {applyEvent,type Delta} from './events';
 import {growthAmount} from './effects';
 import {familiarity} from './raising';
 
-const cfg=settings.studio.value;
 export type Request={id:string;day:number;end?:number;answer?:'lesson'|'talk'|'later';reunion?:number};
 export function reunionText(request:Request){
   return request.answer&&data.find(x=>x.id===request.id)?.returnScene[request.answer];
@@ -23,6 +21,7 @@ function send(s:GameState,id:string,text:string){
     lines:[{at,from:id,text}],turn:-1,status:'read',read:false,chosen:[],vars:{}});
 }
 export function settle(s:GameState,w:StudioState,R:Rules){
+  const cfg=R.studio;
   const r=w.receipts.at(-1)!;
   const deltas:Delta[]=[];
   const active:Record<string,Mode>={};

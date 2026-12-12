@@ -40,8 +40,7 @@ import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
-import { ForecastTag, PromoNudge } from './Signpost';
-import { promoGate } from '../core/signpost';
+import { ForecastTag } from './Signpost';
 import { CardBoard, type CardRow } from './CardBoard';
 import { raisingText } from '../core/raising';
 
@@ -327,7 +326,7 @@ function ChangeLines({ s, changes, more }: { s: GameState; changes: Change[]; mo
             {m ? <FaceCrop id={m.id} size={40} round /> : <FacePh label={who} size={40} round />}
             <b class="chl-who">{who}</b>
             <span class="chl-what">{m ? what : who === '나' ? what : what}</span>
-            <b class={`chl-by ${x.by > 0 ? 'up' : 'down'}`}>{x.unit === '원' ? `${sg(x.by)}원` : sg(displayChange(x))}</b>
+            <b class={`chl-by ${x.by > 0 ? 'up' : 'down'}`}>{x.unit === '원' ? `${sg(x.by)}원` : sg(displayChange(x, R))}</b>
           </li>
         );
       })}
@@ -494,7 +493,6 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   const [prog, setProg] = useState<{ slot: SlotId; id: string | null; picked: string[] } | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
   const [pickUid, setPickUid] = useState<string | null>(null);
-  const [classic, setClassic] = useState(-1);
   const [catF, setCatF] = useState('all');
   useEffect(() => { setSub(null); setTarget(null); setPeek(null); setProg(null); setPickUid(null); setCatF('all'); }, [s.day]);
   const h = s.hand;
@@ -701,18 +699,17 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
       </div>
     );
-  } else if (homeView && available(s,R) && classic !== s.day) {
+  } else if (homeView && available(s,R)) {
     body = <div class="wf-home"><div class="wf-pad">
       <StatusBand s={s} />
       <div class="goal-lines">
-        {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg)} / 기준 {points(goal.target)}</span>}
+        {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg, R)} / 기준 {points(goal.target, R)}</span>}
         {goal.pop !== null && goal.popTarget !== null && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
-        {goal.pop !== null && <ForecastTag s={s} />}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
       </div>
       <TodoRows rows={todo} />
       <Contacts s={s} goChat={goChat} count={openCount} />
-      <Studio key={s.day} s={s} run={run} onPick={setPeek} classic={()=>setClassic(s.day)} />
+      <Studio key={s.day} s={s} run={run} onPick={setPeek} />
       <FandomTodo s={s} run={run} />
       <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
       {after}
@@ -731,15 +728,13 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           <div class="home-titlerow">
             <h1 class="home-title">{H.title}</h1>
             <span class="goal-lines">
-              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg)}</b> / 기준 {points(goal.target)}</span>}
+              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg, R)}</b> / 기준 {points(goal.target, R)}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
               {goal.pop !== null && <ForecastTag s={s} />}
             </span>
           </div>
-          <PromoNudge s={s} />
           <FixedMorning s={s} />
-          {available(s,R) && <button class="st-return" onClick={()=>setClassic(-1)}>주간 운영으로 돌아가기</button>}
           <Tiles s={s} plans={plans} on={onSlot} />
           {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
@@ -751,7 +746,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           {after}
         </div>
-        <MainBar label={H.startDay} kind="go" disabled={!!promoGate(s, R)} note={promoGate(s, R) ?? undefined} onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
+        <MainBar label={H.startDay} kind="go" onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
       </div>
     );
   } else if (s.phase === 'running' && s.running) {

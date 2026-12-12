@@ -1,12 +1,13 @@
-import settings from '../../config/rules.json';
+import type { Rules } from './config';
 import { SKILL_LABEL } from './labels';
 import type { SkillId } from './model';
 import type { Effects } from './effects';
 
 // 저장과 판정은 원래 단위. 두 표시값의 차이가 획득 점수다.
-export const points=(v:number)=>Math.round(v*settings.studio.value.pointScale);
-export const gain=(before:number,after:number)=>points(after)-points(before);
-export const displayChange=(c:{from?:number;by:number})=>c.from===undefined?c.by:points(c.by);
+type Scale=Pick<Rules,'studio'>;
+export const points=(v:number,R:Scale)=>Math.round(v*R.studio.pointScale);
+export const gain=(before:number,after:number,R:Scale)=>points(after,R)-points(before,R);
+export const displayChange=(c:{from?:number;by:number},R:Scale)=>c.from===undefined?c.by:points(c.by,R);
 
 export function rewardHint(o:{check?:unknown;effects?:Effects;success?:Effects;fail?:Effects}){
   const describe=(eff:Effects={})=>{

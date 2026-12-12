@@ -1,5 +1,7 @@
 // DEC-129 ④ 숙소 개선 · 팬 이벤트 · 대표 품의(「나」 → 회사 칸 아래). 엔진(core/dorm.ts)이 준 글 · 돈만 그림. 결재 점수 · 신임 · 대표 성향은 안 보임.
-import { dormView, fanView } from '../core/dorm';
+import { DORM_TEXT, dormView, fanView } from '../core/dorm';
+import { handActive } from '../core/hand';
+import { isFixed4 } from '../core/opening';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import './dorm.css';
@@ -20,6 +22,7 @@ export function DormPanel({ s, run }: { s: GameState; run: Run }) {
   const v = dormView(s, R);
   const f = fanView(s, R);
   const go = v.closed === null;
+  const inSchedule = isFixed4(s) && handActive(s, R); // A1: 하루 단위 때는 팬 행사를 주간표 일정 한 칸으로 잡음(공백기 주간 모드는 A2 전까지 여기서)
   return (
     <>
       <section class="dm-sec" aria-label={v.head}>
@@ -48,7 +51,7 @@ export function DormPanel({ s, run }: { s: GameState; run: Run }) {
         <p class="hint">{f.closed ?? f.intro}</p>
         <ul class="dm-fans">
           {f.events.map((e) => {
-            const off = !!f.closed || e.locked || e.cooling || e.held;
+            const off = !!f.closed || e.locked || e.cooling || e.held || inSchedule;
             const why = e.locked ? e.lockText : e.cooling ? e.coolText : e.held ? e.heldText : '';
             return (
               <li key={e.id}>
@@ -56,6 +59,7 @@ export function DormPanel({ s, run }: { s: GameState; run: Run }) {
                 <span class="small">{e.what}</span>
                 <span class="small">{e.costLabel} {e.cost}</span>
                 {why && <span class="muted small">{why}</span>}
+                {inSchedule && !why && <span class="muted small">{DORM_TEXT.fan.inSchedule}</span>}
                 <button class="dm-go" disabled={off} onClick={() => run((x) => act.dorm.fan(x, e.id))}>{e.label}</button>
               </li>
             );

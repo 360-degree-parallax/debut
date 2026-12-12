@@ -114,6 +114,23 @@ const cooling = (st: GameState, id: FanId, R: Rules): boolean => {
   const last = st.fanEv?.last[id];
   return typeof last === 'number' && st.day - last < fanRule(id, R).cooldown;
 };
+/**
+ * A1(DEC-133): 주간표에서 이 팬 행사를 일정 한 칸으로 잡을 수 있나. 잡을 수 있으면 '', 아니면 이유(화면 글은 DORM_TEXT.fan의 같은 낱말).
+ * 대표 결재(품의)는 행사를 여는 때 판정함 — 여기서는 문 · 쉬는 날 · 보류 · (결재 필요 없는 금액이면) 잔고만 봄.
+ */
+export function fanBlock(st: GameState, id: FanId, R: Rules = RULES): string {
+  const T = DORM_TEXT.fan;
+  if (!dormOn(st) || !FAN_IDS.includes(id)) return T.closed;
+  if (!fanGateOpen(st, id, R)) return T.gateLocked;
+  if (cooling(st, id, R)) return T.cooling;
+  if (st.day < (st.fanEv?.held[id] ?? 0)) return T.held;
+  const cost = fanCost(st, id, R);
+  if (!needsApprovalCost(st, cost, R) && st.company.balance - cost < R.support.minBalance) return T.noMoney;
+  return '';
+}
+/** 일정 한 칸으로 잡은 팬 행사가 있는 칸(업무)의 id. 팬 행사는 이 업무 하나 + 방식(= 행사 id)으로 주간표에 올라감. */
+export const FAN_TASK = 'fan_host';
+
 /** 행사날 멤버 컨디션(체력 · 의욕의 평균, 보이는 값만). */
 const moodNow = (st: GameState): number => (st.members.length ? st.members.reduce((a, m) => a + (m.state.stamina + m.state.motivation) / 2, 0) / st.members.length : 0);
 

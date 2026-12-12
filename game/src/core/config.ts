@@ -94,6 +94,8 @@ export interface Rules {
   recognition: RecognitionRules;
   /** DEC-131 목표 미리 알기(가안). 엔진은 signpost.ts. */
   signpost: SignpostRules;
+  /** 주간 운영(Studio, game/docs/plans/studio.md). 가안. */
+  studio: StudioRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -267,6 +269,14 @@ export interface OffseasonRules {
   incidents: { perWeek: { normal: number; major: number }; sameTargetDays: number; rateScale: number };
 }
 
+/** 주간 운영 값(rules.json studio). leadByGoal = 주간 목표마다 중심 멤버 id(빈 칸 = 없음). */
+export interface StudioRules {
+  firstDay: number; recordingDay: number; parallelMinutes: number; pointScale: number; parallelGrowth: number; eventGrowth: number; eventRate: number;
+  specialRate: number; specialEnergy: number; specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
+  parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; interruptAfter: number; pairMinutes: number; repeatLimit: number;
+  independentAfter: number; archiveWeeks: number; leadByGoal: string[];
+}
+
 export const RULES: Rules = {
   decay: v(r.relations.decay),
   hiLo: v(r.relations.hiLo),
@@ -323,6 +333,7 @@ export const RULES: Rules = {
   song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
+  studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
 };
 

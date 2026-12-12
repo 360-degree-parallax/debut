@@ -47,13 +47,13 @@ import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import { submitBudget, type BudgetLevel } from './core/budget';
-import { openFanEvent, upgradeDorm, type FanId } from './core/dorm';
+import { FAN_TASK, openFanEvent, upgradeDorm, type FanId } from './core/dorm';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
 import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
 import { sjNote } from './core/seungjae';
-import { closeMock, ensurePromoCard } from './core/signpost';
+import { closeMock } from './core/signpost';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
@@ -134,16 +134,17 @@ const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find(
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   recordStudio(st, r, R);
-  const changes=diff(before,snapshot(st,R));
+  const changes=diff(before,snapshot(st,R),R);
   const contact=st.studio?.checkIn;
   if(contact?.day===st.day&&contact.uid===r.order.uid){
-    const lead=st.members.find(m=>m.id===['T20','T03','','T01'][st.studio!.goal])?.name??'';
+    const lead=st.members.find(m=>m.id===R.studio.leadByGoal[st.studio!.goal])?.name??'';
     contact.earned=changes.filter(x=>x.from!==undefined||/ (체력|멘탈|의욕)$/.test(x.label))
       .sort((a,b)=>Number(b.label.startsWith(lead))-Number(a.label.startsWith(lead)))
-      .map(x=>x.label+' '+(x.by>0?'+':'')+displayChange(x));
+      .map(x=>x.label+' '+(x.by>0?'+':'')+displayChange(x, R));
   }
   const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
-  const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
+  const fan = r.order.task === FAN_TASK ? openFanEvent(st, r.order.approach as FanId, R) : null; // A1: 주간표에 잡은 팬 행사 — 돈 · 효과 · 대표 결재는 여기서(DEC-129 ④), 결재 말은 결과 글 끝에
+  const text = resultText(st, r) + (r.note ? ` ${r.note}` : '') + (fan ? ` ${fan.lines.join(' ')}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
   pushCard(st, {
@@ -167,7 +168,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     : `「${r.option.label}」${r.note ? ` ${r.note}` : ''}`;
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute, title: r.def.title + (who ? ` — ${names(st, r.incident.members)}` : ''),
-    approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R)),
+    approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R), R),
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
@@ -193,7 +194,6 @@ function onIdol(st: GameState, changes: IdolChange[]) {
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
   ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
-  ensurePromoCard(st, R); // DEC-131 튜토리얼 DAY 5~7: 홍보 일 카드 보장
   sjSync(st, R); // 표승재 이벤트: 고른 답 기록 · 때가 된 후속 한 번
   st.briefing.push(...n.lines);
   n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
