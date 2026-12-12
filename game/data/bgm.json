@@ -1,0 +1,17 @@
+{
+  "status": "가안",
+  "source": "사용자 2026-12-12: 기본 켜짐 · 작게 · 설정에 끄기와 크기. 트랙 이름 · 상황 매핑은 가안",
+  "volume": 0.25,
+  "fadeMs": 600,
+  "fallback": ["home", "debut-bgm-main"],
+  "map": {
+    "title": ["title", "debut-bgm-main"],
+    "home": ["home", "debut-bgm-main"],
+    "practice": ["practice", "home", "debut-bgm-main"],
+    "night": ["night", "home", "debut-bgm-main"],
+    "tense": ["tense", "home", "debut-bgm-main"]
+  },
+  "loops": {
+    "debut-bgm-main": { "ogg": { "samples": 3413333, "rate": 48000 } }
+  }
+}
