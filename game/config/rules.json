@@ -1700,6 +1700,49 @@
       "source": "07-ideation/con-05-debut-album.md §1-1 2일 단톡 그룹명 투표: 대표 1 + 멤버 2가 후보를 냄, 멤버 표가 갈림. 고른 후보를 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 표가 가장 많은 후보면 전원 의욕 +1(직접 쓰면 효과 없음)"
     }
   },
+  "alumni": {
+    "_about": "떠난 멤버 근황(DEC-098, 07-ideation/con-05-next-gen.md §3). 엔진은 src/core/alumni.ts · alumni-night.ts, 글은 data/alumni.json. 값은 모두 가안",
+    "timing": {
+      "value": { "firstNews": [30, 60], "every": [60, 120], "perDayMax": 1 },
+      "status": "가안",
+      "source": "DEC-098 · con-05-next-gen §3 떠난 사람 근황이 이어짐. 첫 소식 = 떠난 뒤 firstNews일(시드), 그다음 every일마다. 하루에 perDayMax명까지(밀린 사람은 다음 날)"
+    },
+    "track": {
+      "value": { "others": 4 },
+      "status": "가안",
+      "source": "보낸 후보 · 놓친 후보(잠깐 본 사람)는 처음 others명까지만 따라감. 탈퇴 · 셀렉에서 안 뽑음 · 데뷔조에서 빠짐은 모두"
+    },
+    "paths": {
+      "value": {
+        "mid": 50, "min": 0.15,
+        "base": { "solo": 1, "actor": 1, "retire": 0.8, "rival": 0.8 },
+        "solo": { "core": 0.05, "allure": 0.02 },
+        "actor": { "variety": 0.04, "allure": 0.03, "talk": 0.015 },
+        "retire": { "mental": 0.05, "motivation": 0.04 },
+        "rival": { "stubborn": 0.02, "rapport": 0.04, "guard": 0.03, "trainee": 0.6 }
+      },
+      "status": "가안",
+      "source": "con-05-next-gen §3 표: 솔로 = 실력 높음(본업 평균 · 매혹), 배우 · 예능 = 특기 · 매혹(예능 · 매혹 · 말수), 라이벌 회사 = 회사와 사이 나쁨(라포 낮음 · 가드 높음 · 고집) + 다른 회사로 간 연습생 trainee, 은퇴 = 멘탈 · 의욕 바닥. 무게 = base + 계수 × (값 − mid 위 · 아래 만큼), 최소 min. 떠날 때 한 번 시드로 뽑고 숨김"
+    },
+    "warm": {
+      "value": { "rapport": 60 },
+      "status": "가안",
+      "source": "떠날 때 라포가 이 값 이상이면 「사이 좋게 헤어짐」(숨김) → 톡이 더 자주(link.warmBonus)"
+    },
+    "link": {
+      "value": {
+        "chance": 0.2, "warmBonus": 0.2, "retireBonus": 0.25, "minGap": 90, "globalGap": 28, "arriveMinute": 690,
+        "effects": { "miss": { "mental": 2, "motivation": 0 }, "spur": { "motivation": 3, "mental": -1 } }
+      },
+      "status": "가안",
+      "source": "DEC-098 · DEC-089 바깥 인물 모양. 소식이 나는 날 chance(+ 사이 좋게 헤어짐 warmBonus, 은퇴 retireBonus: 「몇 달에 한 번 근황 톡」)로 LINK 톡 한 통, 같은 사람 minGap일 · 전체 globalGap일 간격, 함께 지낸 멤버가 남아 있을 때만. 다음 날 arriveMinute(분)에 도착. 답 하나: 그리움(miss, 함께 지낸 멤버 멘탈 +) · 자극(spur, 의욕 + · 멘탈 −) · 읽기만(효과 없음)"
+    },
+    "pulse": {
+      "value": { "likes": 0.6 },
+      "status": "가안",
+      "source": "근황 PULSE 글(팬 계정이 퍼 옴)의 좋아요 배율(팬 계정 글 기준 × likes)"
+    }
+  },
   "life": {
     "_about": "탈퇴 · 기사 대응 · 연례 행사(DEC-093). 엔진은 src/core/life.ts · exit.ts · press.ts · annual.ts. 값은 모두 가안",
     "exit": {

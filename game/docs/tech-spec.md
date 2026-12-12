@@ -207,7 +207,7 @@ game/
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
 | 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
 | 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
-| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 |
+| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) |
 | 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
@@ -287,3 +287,18 @@ game/
 | 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 그룹명 투표 → 콘셉트 회의 → 회사 제안). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 라이브 실수 글 · 리더 도움 한 줄 · 파트 바꿈 한 줄도 같은 누출 검사. 프로필 카드 「팀 역할」 = `roleWords` |
 | 개발용 | DEV 서랍 「역할 회의 시험」 · 「콘셉트 회의 시험」(`devConceptMeeting`: 지금 컴백으로 다시 엶) · 「라이브 실수 시험」(멤버1 보컬 실수 창, `tools/layout-check.mjs`도 이 창을 잼), 숨김 줄(콘셉트 맞음) |
 - 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기.
+
+## 24. 떠난 멤버 근황 — `src/core/alumni.ts` · `alumni-night.ts` · `alumni-chat.ts` (DEC-098)
+기준: 07-ideation/con-05-next-gen.md §3(DEC-098은 「떠난 멤버 근황」만 확정). 값: `config/rules.json` alumni · 글: `data/alumni.json`(모두 가안). 상태: `GameState.alumni`(선택 칸 — 저장 판 6 그대로, 옛 판은 처음 쓸 때 `otherCompany` · `life.left`에서 이름만으로 채움). 밤: `life-night.ts lifeNight` 끝에 `alumniNight`(공백기 주간도 같은 길). 난수는 `alumni.seed` + id · 날짜(게임 난수 안 건드림).
+| 항목 | 내용 |
+|---|---|
+| 기록 | 떠나는 순간 `noteAlumni(st, R, members, why, met)`: `exit.ts leave`(탈퇴, met = 남은 멤버) · `opening.ts confirmTeam`(셀렉에서 안 뽑음, met = 고른 5명) · `passCandidate`(보낸 후보) · `openingNight`(놓친 후보) · `finishDebut`(데뷔조에서 빠짐, met = 남는 멤버). 보낸 · 놓친 후보는 `track.others`(4)명까지만. 같은 id는 한 번만 |
+| 숨은 갈 길 | `pathWeights`: base(솔로 1 · 배우 1 · 은퇴 0.8 · 라이벌 0.8) + 계수 × (값 − 50 위/아래). 솔로 = 본업 평균 · 매혹, 배우(예능) = 예능 · 매혹 · 말수, 은퇴 = 멘탈 · 의욕 바닥, 라이벌 = 고집 + (탈퇴면) 라포 낮음 · 가드 높음, 다른 회사로 간 연습생은 + `trainee`. 최소 `min`. 떠날 때 한 번 시드로 뽑고 값은 버림. `warm` = 떠날 때 라포 ≥ 60(숨김) |
+| 소식 간격 | 첫 소식 = 떠난 날 + `firstNews`(30~60)일, 그다음 `every`(60~120)일마다. 하루 `perDayMax`(1)명, 밀린 사람은 다음 날 |
+| 소식 한 번 | `alumniNews`: 소식 탭 기사 한 줄(id `alumni:사람:n`) + PULSE 팬 계정 글(`feed.ts feedAlumni`, 좋아요 × `pulse.likes`, 대표 댓글 3줄) + BUZZ 한 글. 글은 갈 길 · 단계(소식 수, 마지막 단계는 되풀이)마다. 은퇴는 「~라는 이야기가 들린다」처럼 기자 없이 |
+| 라이벌과 이어짐 | 이미 있는 라이벌 명단(`feed.rival.members` · `activity.nova.members`)에 이름이 있으면 첫 소식 때 갈 길 = 라이벌(feed · activity와 같은 이야기). 그 그룹이 데뷔했으면 `group` = 그룹 이름 → 데뷔 소식, 그 뒤 최근 7일 음방 순위 카드 상위 3에 그 그룹이 있으면 순위 소식. 명단에 없는 라이벌 길 = 「노바 레이블 연습생」 소식 |
+| LINK 톡 | 소식 날 `chance` 0.2(+ warm 0.2 · 은퇴 0.25)로 바깥 인물 톡 한 통(방 `alumni:id`, `chat.ts roomName`이 이름을 씀). 같은 사람 `minGap` 90일 · 전체 `globalGap` 28일, 함께 지낸 멤버가 남아 있고 채팅이 열려 있을 때만. 다음 날 11:30 도착. 틀은 `alumni-chat.ts alumniTpl`(`chat.ts tplOf`가 tpl `alumni:`를 넘김) — 답 셋: 그리움(함께 지낸 멤버 멘탈 +2) · 자극(의욕 +3 · 멘탈 −1) · 읽기만(효과 없음). 효과 크기는 만들 때 rules에서 `thread.vars._eff`로. 답은 `replyChat` 그대로, 안 답하면 읽씹(바깥 인물이라 벌 없음) |
+| 목표 장부 | 월말 노트북 「목표 장부」 탭 아래 「거쳐 간 사람」(`alumniView` → `MonthBook.tsx Alumni`): 이름 · DAY n · 어떻게(탈퇴 · 셀렉에서 안 뽑음 · 보낸 후보 · 놓친 후보 · 데뷔조에서 빠짐) · 지금(첫 소식 뒤에만: 솔로 가수 · 배우 · 예능 · 연예계를 떠남 · 노바 레이블 연습생 / 노바 레이블 · 그룹). 소식 전엔 「아직 소식 없음」 |
+| 숨김 | 화면 글은 `alumniView` · 기사 · PULSE · BUZZ · 톡 글만. 갈 길 id · warm · met · 숨김 값 이름이 없음을 `tests/alumni.test.ts`가 지킴 |
+| 개발용 | DEV 서랍 「떠난 멤버 근황 시험」(`devAlumni`: 떠난 사람이 없으면 남은 24인에서 한 명 만들고, 첫 사람 소식 + 톡을 지금). 화면 검사 `tools/layout-check.mjs` 「떠난 멤버 톡」 · 「노트북 목표 장부(거쳐 간 사람)」 |
+- 하지 않음(DEC-098 범위 밖): 재계약 시즌 · 2기 그룹 · 현장 매니저 · 파산 · 떠난 사람이 돕는 사건(피처링 · 예능 동반) · 떠난 사람이 셀렉 후보로 돌아오기. [확인 필요] 근황 소식이 그룹 여론 · 팬덤 숫자에 영향을 줄지(지금은 글만, 숫자 효과는 톡 답뿐).

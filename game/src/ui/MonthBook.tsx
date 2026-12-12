@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { idolBadge } from '../core/idol';
 import { won } from '../core/ledger';
 import { blackPair, pendingSheets } from '../core/notebook';
+import { alumniView } from '../core/alumni-night';
 import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
 import { act } from '../game';
 import { CompanyBook } from './Company';
@@ -35,7 +36,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
         {tab === 'settle' && <Settle s={s} rep={rep} run={run} />}
         {tab === 'ceo' && <Ceo rep={rep} />}
         {tab === 'idol' && <Idols s={s} rep={rep} />}
-        {tab === 'goals' && <Goals rep={rep} />}
+        {tab === 'goals' && <><Goals rep={rep} /><Alumni s={s} /></>}
         {rep.notes.map((n) => <p key={n} class="mb-note">{n}</p>)}
       </div>
       <div class="mb-foot">
@@ -163,6 +164,28 @@ function Idols({ s, rep }: { s: GameState; rep: MonthReport }) {
         );
       })}
     </ul>
+  );
+}
+
+/** 목표 장부 「거쳐 간 사람」(DEC-098): 이름 · 떠난 날 · 어떻게 · 지금(소식이 난 뒤에만). 숨은 갈 길은 alumniView가 거름. */
+function Alumni({ s }: { s: GameState }) {
+  const v = alumniView(s);
+  return (
+    <div class="alumni">
+      <b class="al-title">{v.title}</b>
+      {v.rows.length === 0 ? <p class="muted small">{v.empty}</p> : (
+        <ul class="goals al-list">
+          {v.rows.map((r) => (
+            <li key={r.id} class={r.seen ? 'done' : ''}>
+              <span class="al-name">{r.name}</span>
+              <span class="muted small">{r.left}</span>
+              <span class={`al-now ${r.seen ? '' : 'muted'}`}>{r.now}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {v.rows.some((r) => !r.seen) && <p class="muted small">{v.hint}</p>}
+    </div>
   );
 }
 

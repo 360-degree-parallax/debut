@@ -13,6 +13,7 @@ import { devCall } from '../core/chat';
 import { markSeen, pendingActivity } from '../core/activity';
 import { devOpenExit } from '../core/exit';
 import { devAnnual } from '../core/annual';
+import { devAlumni } from '../core/alumni-night';
 import { forceIncident } from '../core/incidents';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
@@ -97,6 +98,7 @@ export function DevPanel(p: {
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'live_mistake_vocal', [x.members[0]!.id]); })}>라이브 실수 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'sports', R))}>운동대회 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'masked', R))}>복면 예능 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devAlumni(x, R))}>떠난 멤버 근황 시험</button>
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>

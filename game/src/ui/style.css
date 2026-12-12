@@ -259,6 +259,11 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: 14px; }
 .goals .gmark { width: 20px; text-align: center; color: var(--muted); }
 .goals li.done .gmark { color: var(--p-good); font-weight: 700; }
 .goals li.locked { color: var(--muted); }
+.alumni { margin-top: 14px; }
+.al-title { display: block; font-size: 14px; margin-bottom: 2px; }
+.goals.al-list li { flex-wrap: wrap; gap: 2px 8px; }
+.al-name { font-weight: 600; }
+.al-now { margin-left: auto; font-size: 13px; }
 .mb-foot { margin-top: 12px; }
 .mb-foot button { min-height: 44px; }
 @media (max-width: 720px) {

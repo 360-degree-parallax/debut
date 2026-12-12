@@ -258,6 +258,15 @@ export function feedBirthday(st: GameState, R: Rules, member: string, photo: str
   });
 }
 
+/** 떠난 멤버 근황(DEC-098, alumni-night.ts): 팬 계정이 퍼 온 PULSE 글 하나(좋아요 × mult) + BUZZ 글 하나. 글은 부르는 쪽이 만듦. */
+export function feedAlumni(st: GameState, R: Rules, key: string, photo: string | null, text: string, lines: string[], mult: number, buzz: { tag: BuzzTag; title: string } | null): void {
+  if (!feedOpen(st, R)) return;
+  const fs = ensureFeed(st, R);
+  const a = hpick(fs.fans, `${seedKey(st)}|alumni|${key}`);
+  if (a) addPost(st, R, { at: abs(st), kind: 'fan', author: a.id, photo, text, likes: likesFor(st, R, 'fan', mult), lines, signal: null });
+  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null);
+}
+
 /** 콘셉트 티저(DEC-095, concept.ts): 공식 PULSE 글 하나(좋아요 × mult) + BUZZ 글 하나. 글은 부르는 쪽이 만듦. */
 export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[], mult: number, buzz: { tag: BuzzTag; title: string } | null): void {
   if (!feedOpen(st, R)) return;

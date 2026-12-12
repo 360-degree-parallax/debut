@@ -6,6 +6,7 @@ import type { BondState } from './bonds';
 import type { NamingState } from './naming';
 import type { LifeState } from './life';
 import type { TeamState } from './team';
+import type { AlumniState } from './alumni';
 
 export const SAVE_VERSION = 6; // 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
@@ -321,6 +322,8 @@ export interface GameState {
   life?: LifeState | null;
   /** 팀 역할 · 콘셉트 회의(DEC-095, team.ts · concept.ts). 데뷔 역할 회의 전엔 없음(선택 칸 — 판 번호 그대로 6) */
   team?: TeamState | null;
+  /** 떠난 멤버 근황(DEC-098, alumni.ts): 떠난 사람 · 숨은 갈 길 · 소식 날짜. 없으면 처음 떠날 때 만듦(선택 칸 — 판 번호 그대로 6) */
+  alumni?: AlumniState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */

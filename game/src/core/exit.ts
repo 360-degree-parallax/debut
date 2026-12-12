@@ -10,6 +10,7 @@ import { addMemory } from './memory';
 import { skillLevel } from './manager';
 import { CORE_SKILLS, type GameState, type Member } from './model';
 import { removeMember } from './setup';
+import { noteAlumni } from './alumni';
 import {
   L, LIFE_TEXT, apply, brief, ensureLife, lifeRng, nameOf, newsLine, say,
   type ExitCase, type LifeState, type MoneyKind,
@@ -214,6 +215,8 @@ function leave(st: GameState, life: LifeState, ex: ExitCase, R: Rules): void {
     { kind: 'group', key: 'fandom', by: E.fandom }, { kind: 'group', key: 'popularity', by: E.popularity }, { kind: 'group', key: 'opinion', by: E.opinion },
     ...others.flatMap((o) => [{ kind: 'state' as const, member: o, stat: 'motivation' as const, by: E.teamMotivation }, { kind: 'state' as const, member: o, stat: 'mental' as const, by: E.teamMental }]),
   ]);
+  const gone = st.members.find((m) => m.id === id);
+  if (gone) noteAlumni(st, R, [gone], 'exit', others); // 떠난 멤버 근황(DEC-098): 숨은 갈 길은 떠나는 지금 값으로
   dropMember(st, id);
   life.left.push({ member: id, name, day: st.day });
   life.refill = true;

@@ -18,6 +18,7 @@ import { Rng, hashStr } from './rng';
 import { POTENTIAL_SIZES, ROSTER, castMember, joinMember, newGame, removeMember } from './setup';
 import { taskDef, taskMinutes } from './tasks';
 import { render } from '../text/josa';
+import { noteAlumni } from './alumni';
 
 export const OPENING_TEXT = openingJson;
 export type Feature = keyof Rules['opening']['unlocks'];
@@ -273,6 +274,7 @@ export function confirmTeam(st: GameState, R: Rules, F: Fixture): { error: TeamB
   const rest = sel.cands.filter((c) => !sel.picked.includes(c.member.id));
   for (const c of team) { joinMember(st, c.member, R, F); ensureTrack(st, c.member, R); }
   for (const c of rest) (st.otherCompany ??= []).push({ id: c.member.id, name: c.member.name, route: null, day: st.day, why: '셀렉 탈락' });
+  noteAlumni(st, R, rest.map((c) => c.member), 'select', team.map((c) => c.member.id)); // 떠난 멤버 근황(DEC-098)
   const names = team.map((c) => c.member.name).join(' · ');
   const lines = [L.picked.replace('{이름들}', names), ...(rest.length ? [L.left.replace('{n}', String(rest.length))] : []), ...L.firstDay];
   st.log.push({ day: st.day, minute: st.minute, eventId: `select:${st.day}`, text: lines[0]! });
@@ -392,12 +394,13 @@ export function signCandidate(st: GameState, id: string, R: Rules, F: Fixture): 
 }
 
 /** 후보를 보냄 → 다른 회사로. */
-export function passCandidate(st: GameState, id: string): boolean {
+export function passCandidate(st: GameState, id: string, R?: Rules): boolean {
   const o = st.opening;
   const c = o?.offers.find((x) => x.member.id === id);
   if (!o || !c) return false;
   o.offers = o.offers.filter((x) => x !== c);
   (st.otherCompany ??= []).push({ id, name: c.member.name, route: c.route, day: st.day, why: '거절' });
+  if (R) noteAlumni(st, R, [c.member], 'pass', []); // 떠난 멤버 근황(DEC-098)
   return true;
 }
 
@@ -499,6 +502,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     (st.otherCompany ??= []).push({ id: c.member.id, name: c.member.name, route: c.route, day: c.day, why: '놓침' });
     lines.push(render(OPENING_TEXT.lines.missed, { 이름: c.member.name }) ?? '');
   }
+  noteAlumni(st, R, o.offers.map((c) => c.member), 'miss', []); // 떠난 멤버 근황(DEC-098)
   o.offers = [];
   buildWeekReport(st, R); // 7일째 아침: 대표 첫 주 보고(한 번)
   const cp = st.checkpoint;
@@ -558,6 +562,7 @@ function finishDebut(st: GameState, R: Rules, F: Fixture): void {
     const keep = [...st.members].sort((a, b) => core(b) - core(a)).slice(0, n).map((m) => m.id);
     for (const m of st.members.filter((x) => !keep.includes(x.id))) {
       (st.otherCompany ??= []).push({ id: m.id, name: m.name, route: o.joined[m.id] ?? null, day: st.day, why: '데뷔조 탈락' });
+      noteAlumni(st, R, [m], 'cut', keep); // 떠난 멤버 근황(DEC-098)
       removeMember(st, m.id);
     }
     const gone = (id: string) => !keep.includes(id) && id !== 'manager' && id !== 'company';
