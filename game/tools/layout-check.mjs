@@ -105,7 +105,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   let shot = 0;
   // 비주얼 노벨 대화(VnStage): 선택지는 마지막 줄 뒤에 뜸 — 「다음」(.fw-next)을 끝까지 눌러 선택지까지 간다(타자 효과는 webdriver에서 꺼짐)
   const adv = async () => {
-    for (let i = 0; i < 60 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
+    for (let i = 0; i < 150 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
   };
   const rec = async (name) => {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
@@ -165,10 +165,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(100);
   };
   // 대본 장면(Codex DAY 1~7, TutScene): 장면마다 첫 화면을 재고 끝까지 넘겨 닫는다(고르기가 있으면 첫 답). 끝 버튼이 다른 탭으로 보내면 스케줄로 돌아옴
+  const seenTut = new Set();
   const tutClear = async (name) => {
-    for (let i = 0; i < 12 && (await page.locator('.fw.tut').count()); i++) {
+    await page.waitForTimeout(200);
+    for (let i = 0; i < 40 && (await page.locator('.fw.tut').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
       const id = await page.locator('.fw.tut').first().getAttribute('data-scene');
-      await rec(`${name} 대본(${id})`);
+      if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
+      await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       const go = page.locator('.fw.tut .fw-go').first();
       if (!(await go.count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
       await go.click();
@@ -282,10 +285,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.fw-go').first().click(); // 전화 뒷이야기 → 첫 만남
   await page.waitForTimeout(80);
   await adv();
-  await rec('첫 만남 인사 고르기');
-  await page.locator('.fw-acts .choice').first().click();
-  await page.waitForTimeout(60);
-  await adv();
+  if (await page.locator('.fw-acts .choice').count()) { // Codex DAY 1 대본(#17)부터 첫 만남 인사 고르기가 없을 수 있음 — 있으면 찍고 고름
+    await rec('첫 만남 인사 고르기');
+    await page.locator('.fw-acts .choice').first().click();
+    await page.waitForTimeout(60);
+    await adv();
+  }
   await rec(await page.locator('.t4-intro .ti-member').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
   await inView('단체 인사', '.t4-intro .choices .choice');
   await page.locator('.t4-intro .ti-member').first().click(); // 프로필은 선택 — 닫으면 같은 화면
@@ -305,8 +310,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await adv();
     await rec(await page.locator('.t4-name-card').count() ? '그룹 이름 결과' : '그룹 이름 결과(안 보임)');
   }
-  await page.locator('.t4-intro .choices .choice').first().click(); // 오늘 일정 열기
-  await page.waitForTimeout(100);
+  // 그룹 이름 뒤: Codex DAY 1 대본(#17)부터 촬영 갈래 · 첫 합동 장면이 끼어 있음 → 첫 선택지로 넘기며 오늘 일정까지
+  for (let i = 0; i < 8 && !(await page.locator('.studio, .tile').count()); i++) {
+    await adv();
+    const c = page.locator('.t4-intro .choices .choice');
+    if (!(await c.count())) break;
+    await c.first().click(); // 마지막은 오늘 일정 열기
+    await page.waitForTimeout(100);
+  }
   await closeUrgent0();
   await rec(await page.locator('.t4-note').count() ? '첫 일정' : '첫 일정(안내 안 보임)');
   if (await isStudio()) {
@@ -345,8 +356,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.evaluate(() => { document.querySelector('.more-results').open = false; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.style.display = e.dataset.was ?? ''; }); });
   }
   await tutClear('DAY 1 밤');
+  for (let i = 0; i < 20 && !(await page.locator('.fw.tut').count()); i++) await page.waitForTimeout(150); await tutClear('DAY 1 밤'); // 첫날 밤 장면(d1.night)은 조금 늦게 열림(Codex DAY 1 · #17)
   await coachRec(); // 오늘 마치기
-  await page.locator('.mainbtn.go').first().click(); // 오늘 마치기
+  for (let k = 0; ; k++) { // 오늘 마치기 — 첫날 밤 장면(d1.night)이 버튼 위에 늦게 뜨면 그 대본을 넘기고 다시(Codex DAY 1 · #17)
+    try { await page.locator('.mainbtn.go').first().click({ timeout: 4000 }); break; } catch (e) { if (k >= 8) throw e; await tutClear('DAY 1 밤'); for (let j = 0; j < 30 && (await page.locator('.vn .chat-opt:not([disabled])').count()); j++) { if (j === 0) await rec('DAY 1 밤 LINK(' + ((await page.locator('.vn[role=dialog]').first().getAttribute('data-scene')) ?? '') + ')'); await page.locator('.vn .chat-opt:not([disabled])').first().click(); await page.waitForTimeout(80); } }
+  }
   await page.waitForTimeout(100);
   await closeUrgent0();
   await rec('DAY 2 아침');
@@ -379,7 +393,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   await tutClear('DAY 2 밤');
   await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
-  await inView('DAY 2 LINK', '.t4-link .choices .choice');
+  if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
   await coachRec();
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
