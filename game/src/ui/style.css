@@ -178,8 +178,8 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
   .pane { display: none; }
   .tab-phone .pane-phone, .tab-today .pane-today, .tab-note .pane-note, .tab-me .pane-me { display: block; }
   .msgs { max-height: none; }
-  button { min-height: 40px; padding: 8px 12px; font-size: 14px; }
-  .opts.compact .opt { min-height: 40px; padding: 6px 10px; font-size: 13px; }
+  button { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+  .opts.compact .opt { min-height: 44px; padding: 6px 10px; font-size: 13px; }
   .tasks { grid-template-columns: 1fr; }
   .bar .track { width: 44px; }
   .dev { margin: 10px; }

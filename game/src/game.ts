@@ -23,7 +23,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
 } from './core/chat';
@@ -139,7 +139,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
-  feedOnIncident(st, R, r.def.id, r.incident.members); // SNS 신호(DEC-087)
+  feedOnIncident(st, R, r.def.id, r.incident.members, r.incident.uid); // SNS 신호(DEC-087)
   pressOnIncident(st, R, r.incident, r.option.id); // 기사 대응: 덮기 · 밝히기 · 기다리기(DEC-093)
 }
 
@@ -212,7 +212,7 @@ function weekDoneBriefing(st: GameState) {
 export interface PlayLogCall { path: string; args: string[]; extra: Record<string, string | number | boolean | string[]> }
 let logSink: ((st: GameState, call: PlayLogCall) => void) | null = null;
 export function setPlayLogSink(f: typeof logSink): void { logSink = f; }
-const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen']);
+const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen', 'feed.tab']);
 
 function logged<T extends object>(obj: T, pre = ''): T {
   const out: Record<string, unknown> = {};
@@ -357,6 +357,7 @@ export const act = logged({
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),
     seen: (st: GameState) => seenFeed(st),
+    tab: (st: GameState, tab: 'pulse' | 'buzz') => seenTab(st, tab), // 칸을 열었음(안 읽은 글 세기, W04)
   },
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);

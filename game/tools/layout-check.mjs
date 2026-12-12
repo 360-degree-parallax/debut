@@ -17,7 +17,11 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
-const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [1280, 800]];
+// 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
+const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
+const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
+// 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
@@ -32,6 +36,39 @@ async function measure(page) {
   });
 }
 
+/** 보이는 눌림 요소 중 작은 쪽이 TAP 미만인 것. strict = STRICT에 걸린 것. */
+async function tapScan(page) {
+  return page.evaluate(([TAP, STRICT]) => {
+    const sel = 'button, a[href], summary, [role=tab], [role=button], input:not([type=hidden]), select, textarea, label.filebtn';
+    const out = [];
+    for (const el of document.querySelectorAll(sel)) {
+      if (el.disabled || el.closest('.devdock')) continue; // 개발자 서랍은 시험용
+      const st = getComputedStyle(el);
+      if (st.visibility === 'hidden' || st.display === 'none' || st.pointerEvents === 'none') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 2 || r.height <= 2) continue; // 안 보이게 숨긴 칸(파일 선택 입력 등)
+      const small = Math.min(r.width, r.height);
+      if (small + 0.5 >= TAP) continue;
+      const cls = (el.className && String(el.className).split(' ').filter(Boolean)[0]) || '';
+      out.push({ key: `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}`, text: (el.textContent ?? '').trim().slice(0, 12), small: Math.round(small), strict: el.matches(STRICT) });
+    }
+    return out;
+  }, [TAP, STRICT]);
+}
+
+/** 위 줄(.sbar)과 아래 내비(.mtabs)가 제자리인지(내비가 보이는 화면 크기에서만). */
+async function fixedBars(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector('header.sbar'), nav = document.querySelector('.mtabs');
+    const nb = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect() : null;
+    const hb = bar ? bar.getBoundingClientRect() : null;
+    const probs = [];
+    if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
+    if (nb && Math.abs(nb.bottom - innerHeight) > 1) probs.push(`아래 내비가 ${Math.round(nb.bottom - innerHeight)}px 밀림`);
+    return probs;
+  });
+}
+
 async function dev(page, label) {
   const dock = page.locator('details.devdock');
   if (!(await dock.evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
@@ -41,6 +78,7 @@ async function dev(page, label) {
 }
 
 const rows = [];
+const tapAll = new Map(); // key → { n, min, screens:Set, strict }
 const browser = await chromium.launch();
 for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 720, hasTouch: w < 720 });
@@ -58,6 +96,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
     const fxBad = await page.evaluate(() => [...document.querySelectorAll('.fx')].map((e) => e.textContent ?? '').filter((t) => /[0-9]/.test(t)));
     if (fxBad.length) errs.push(`${name}: 효과 한 줄에 숫자 — ${fxBad[0]}`);
+    for (const o of await tapScan(page)) {
+      const cur = tapAll.get(o.key) ?? { n: 0, min: 999, screens: new Set(), strict: false, text: o.text };
+      cur.n++; cur.min = Math.min(cur.min, o.small); cur.screens.add(name); cur.strict ||= o.strict;
+      tapAll.set(o.key, cur);
+      if (o.strict) errs.push(`${name}: 누르는 칸 ${o.small}px(<${TAP}) — ${o.key} 「${o.text}」`);
+    }
+    if (name.startsWith('탭 ')) for (const p of await fixedBars(page)) errs.push(`${name}: ${p}`);
     if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
   };
   await rec('프롤로그');
@@ -246,6 +291,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 소식 탭: PULSE(목록) · 올리기(사진 → 톤 → 시각) · 팬 계정 · BUZZ(핫게 · 키워드)
   await page.locator('.mtabs button', { hasText: '소식' }).click();
+  await page.locator('.newspane .seg button', { hasText: '메일' }).click();
+  await page.waitForTimeout(60);
+  await rec('소식 메일');
+  await page.locator('.newspane .seg button', { hasText: '기사' }).click();
+  await page.waitForTimeout(60);
+  await rec('소식 기사');
   await page.locator('.newspane .seg button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(80);
   await rec(await page.locator('.pulse .feed-list').count() ? '소식 PULSE' : 'PULSE(안 열림)');
@@ -396,4 +447,8 @@ for (const t of THEMES) {
   console.log(`${t}: 화면 ${n}개 중 ${b ? `안 맞는 곳 ${b}` : '모두 통과'}`);
 }
 console.log(bad.length ? `\n안 맞는 화면 ${bad.length}곳` : '\n모든 화면 통과(테마 ' + THEMES.join(' · ') + ')');
+// 누르는 칸 44px 보고(strict에 걸린 것은 위에서 이미 실패로 셈)
+const tapRows = [...tapAll.entries()].sort((a, b) => b[1].n - a[1].n);
+console.log(`\n누르는 칸 ${TAP}px 미달(작은 쪽, 모든 화면 합): ${tapRows.length ? tapRows.length + '종' : '없음'}`);
+for (const [k, v] of tapRows.slice(0, 40)) console.log(`- ${v.strict ? '[실패] ' : ''}${k} 「${v.text}」 최소 ${v.min}px · ${v.n}번 · ${[...v.screens].slice(0, 3).join(' / ')}`);
 process.exit(bad.length ? 1 : 0);
