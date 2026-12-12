@@ -57,14 +57,15 @@ function playerTexts(st: GameState): string[] {
 const HIDDEN = /말수|근성|기복|고집|격식|직설|표현|유희|라포|케미|가드|포텐|센스|로열|성향|실리|명분|인정|undefined|NaN|\{|\}/;
 
 describe('채팅 데이터(가안)', () => {
-  it('첫 분량: 일반 틀 60↑ · 단톡 15 · 바깥 15↑ · 사연 5 · 잡연락 10 · 통화 8', () => {
+  it('첫 분량: 일반 틀 60↑ · 단톡 15 · 바깥 15↑ · 사연 5 · 잡연락 10 · 기본 통화 8 + 주간 촬영 1', () => {
     expect(CHAT.status).toBe('가안');
     expect(CHAT.templates.length).toBeGreaterThanOrEqual(60);
     expect(CHAT.group.length).toBeGreaterThanOrEqual(15);
     expect(CHAT.outsiders.length).toBeGreaterThanOrEqual(15);
     expect(CHAT.arcs.length).toBe(5);
     expect(CHAT.junk.length).toBe(10);
-    expect(CHAT.calls.length).toBe(8);
+    expect(CHAT.calls.filter(c=>c.id!=='studio_frame')).toHaveLength(8);
+    expect(CHAT.calls.filter(c=>c.id==='studio_frame')).toHaveLength(1);
     for (const a of CHAT.arcs) expect(a.parts.length, a.id).toBeGreaterThanOrEqual(3), expect(a.parts.length, a.id).toBeLessThanOrEqual(5);
     for (const g of CHAT.group) expect(g.lines.length, g.id).toBeGreaterThanOrEqual(4), expect(g.lines.length, g.id).toBeLessThanOrEqual(8);
     for (const c of CHAT.calls.filter((x) => x.id !== CHAT.first.mgrCall)) expect(c.lines.length, c.id).toBeGreaterThanOrEqual(4), expect(c.lines.length).toBeLessThanOrEqual(8);
