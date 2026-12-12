@@ -12,7 +12,7 @@ import { applyEvent } from './events';
 import { addMemory } from './memory';
 import {
   CAST_ROUTES, CORE_SKILLS, SKILLS, SPEECHES, TEMPERS, clamp,
-  type CastRoute, type Candidate, type FixedState, type GameState, type ManagerGender, type Member, type OpeningFlow, type OpeningState, type SelectCand,
+  type CastRoute, type Candidate, type EvalScene, type FixedState, type GameState, type ManagerGender, type Member, type OpeningFlow, type OpeningState, type SelectCand,
   type SkillId, type SpeechId, type TemperId, type WeekGrowth, type WeekReport,
 } from './model';
 import { ceoStyleOf, ceoTrustChange } from './notebook';
@@ -603,7 +603,8 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     const pass = avg >= def.target;
     cp.done = true;
     cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
-    lines.push(`${cp.name}: ${cp.result}`);
+    if (isFixed4(st)) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+    else lines.push(`${cp.name}: ${cp.result}`);
     o.step++;
     const next = C.checkpoints[o.step];
     if (next) st.checkpoint = { day: next.day + o.extensions * C.extension.days, name: next.name, done: false, result: null };
@@ -619,17 +620,39 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
     : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
-  lines.push(`${cp.name}: ${cp.result}`);
+  const fixed = isFixed4(st);
+  if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
+    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null }, true); // 통과는 데뷔 흐름이 이어 보여 줌(카드 없음)
     finishDebut(st, R, F);
     lines.push(L.debutPass.replace('{n}', String(need)), L.debutDone);
     return lines;
   }
   o.extensions++;
   st.company.trust = clamp(st.company.trust - C.extension.trustPenalty);
-  lines.push(short ? L.debutShort.replace('{n}', String(need - st.members.length)) : L.debutFail);
+  if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: { days: C.extension.days, trust: C.extension.trustPenalty, n: o.extensions, short: short ? need - st.members.length : 0 } }); // 한 줄 대신 연장 장면
+  else lines.push(short ? L.debutShort.replace('{n}', String(need - st.members.length)) : L.debutFail);
   st.checkpoint = { day: st.day + C.extension.days, name: `${def.name}(연장 ${o.extensions})`, done: false, result: null };
   return lines;
+}
+
+/** 평가 장면 기록(새 저장만, DEC-117). 같은 평가(step · 연장 차수 · 날)는 한 번만. 숫자는 공개 값(팀 본업 평균 · 기준). */
+function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>, seen = false): void {
+  const o = st.opening!;
+  const list = (o.evals ??= []);
+  if (list.some((x) => x.step === e.step && x.day === e.day)) return;
+  list.push({ ...e, avg: Math.round(e.avg * 10) / 10, seen });
+}
+
+/** 아직 안 본 평가 장면(가장 오래된 것). 새 저장만 — 옛 저장 · 기록 없음 = null. */
+export const openEval = (st: GameState): EvalScene | null => (isFixed4(st) ? st.opening?.evals?.find((e) => !e.seen) ?? null : null);
+
+/** 평가 장면 카드를 닫음. 돌려주는 값 = 닫을 것이 있었나. */
+export function closeEval(st: GameState): boolean {
+  const e = openEval(st);
+  if (!e) return false;
+  e.seen = true;
+  return true;
 }
 
 /** 연장한 데뷔 평가 기준(DEC-094): 연장 한 번마다 ease만큼 낮춤, 최대 easeMax. 값은 rules opening.extension(가안). */

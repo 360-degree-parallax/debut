@@ -208,6 +208,24 @@ function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: Slot
   );
 }
 
+/** 오늘 할 일 줄(DEC-117, 새 저장): 아침 창이 겹친 날 창 하나만 띄우고 나머지를 여기 줄로 — 누르면 그 창이 열림. */
+export interface TodoRow { key: string; text: string; on: () => void }
+function TodoRows({ rows }: { rows?: TodoRow[] }) {
+  if (!rows?.length) return null;
+  return (
+    <ul class="contacts todo-rows">
+      {rows.map((r) => (
+        <li key={r.key}>
+          <button type="button" class="contact" onClick={r.on}>
+            <i class="pxi" data-i="tab-notebook" aria-hidden="true" />
+            <span class="contact-text">{r.text}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** 연락 한 줄: 답 기다리는 멤버 둥근 얼굴 · 글 · 수 → 채팅 탭. */
 function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; count: number }) {
   const mem = new Set(s.members.map((m) => m.id));
@@ -430,7 +448,7 @@ function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room
 }
 
 /** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
-export function DayHand({ s, run, goChat, goRoom, openApproach, after }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren }) {
+export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren; todo?: TodoRow[] }) {
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -649,6 +667,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after }: { s: Ga
           <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
+          <TodoRows rows={todo} />
           <Contacts s={s} goChat={goChat} count={openCount} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
@@ -665,6 +684,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after }: { s: Ga
       <div class="wf-night">
         <NightStage s={s} onPick={setPeek} />
         <div class="wf-pad wf-after">
+          <TodoRows rows={todo} />
           <FixedNight s={s} run={run} goRoom={goRoom} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}

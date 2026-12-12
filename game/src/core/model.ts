@@ -470,6 +470,23 @@ export interface WeekGrowth {
   items: { skill: SkillId; before: number; after: number }[]; // 많이 오른 것부터, 바뀐 것만(비면 = 변화 없음)
 }
 
+/** 월말 · 데뷔 평가 장면(DEC-117, fixed4만): 공개 값만 — 팀 본업 평균 · 기준 · 통과 여부. 숨김 값 없음. */
+export interface EvalScene {
+  /** rules opening.checkpoints 순서(0 시작) */
+  step: number;
+  name: string;
+  day: number;
+  pass: boolean;
+  /** 본업 평균(팀, 소수 한 자리) · 기준 */
+  avg: number;
+  target: number;
+  debut: boolean;
+  /** 데뷔 평가 미달: 연장 일수 · 대표 신임 감소(rules opening.extension) */
+  extension: { days: number; trust: number; n: number; short: number } | null;
+  /** 카드를 닫았나 */
+  seen: boolean;
+}
+
 export interface OpeningState {
   stage: OpeningStage;
   /** 길마다 아직 안 나온 후보 id(시드로 섞은 순서). 캐스팅 세 길은 보충용(DEC-081) */
@@ -497,6 +514,10 @@ export interface OpeningState {
   flow?: OpeningFlow;
   /** 첫 이틀 튜토리얼 기록(flow 'fixed4'만, 선택 칸) */
   t4?: FixedState | null;
+  /** DEC-117(새 저장만): DAY 6 첫 외부 섭외 제안 카드를 손패에 보장해 준 기록(날 · 카드 uid) — 다시 불러도 한 번만 */
+  offer4?: { day: number; uid: string } | null;
+  /** DEC-117(새 저장만): 월말 · 데뷔 평가 장면 기록(평가마다 한 줄, 본 카드는 seen) */
+  evals?: EvalScene[];
   /** 첫 7일 대화형 튜토리얼(DEC-100, firstweek.ts): 본 장면 키(건너뛰기 · 마지막 버튼 · 닫기). 옛 저장엔 없음 → 기본 분기로 처음부터 */
   fw?: { seen: string[] } | null;
 }

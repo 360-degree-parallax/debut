@@ -1,0 +1,43 @@
+// 월말 · 데뷔 평가 장면(DEC-117, 새 저장만): A급 도장 카드(얇은 은박 2px) — 통과 · 미달 도장 + 기준 대 팀 본업 평균(공개 값만).
+// 데뷔 평가 미달이면 같은 카드에 연장 장면(기존 글 opening.json lines.debutFail · debutShort). 숨김 값 · 신임 변화량은 안 보임.
+import { useEffect } from 'preact/hooks';
+import openingJson from '../../data/opening.json';
+import { MORNING, evalView } from '../core/morning';
+import type { GameState } from '../core/model';
+import { openEval } from '../core/opening';
+import { act } from '../game';
+import { play } from './sfx';
+import './eval-scene.css';
+
+const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
+type Run = (f: (s: GameState) => unknown) => void;
+
+export function EvalScene({ s, run }: { s: GameState; run: Run }) {
+  const e = openEval(s);
+  const v = e ? evalView(e) : null;
+  useEffect(() => { if (v) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
+  if (!v) return null;
+  const ext = v.extension;
+  return (
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label={v.name}>
+      <div class="modal-card">
+        <div class="evs">
+          <p class="evs-head"><b>{v.name}</b><span class="muted small">DAY {v.day + 1}</span></p>
+          <div class={`stamp evs-stamp ${v.pass ? 'foil-frame' : 'is-fail'}`}>
+            <b class="st-grade">{v.stamp}</b>
+          </div>
+          <dl class="evs-rows">
+            {v.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+          </dl>
+          {ext && (
+            <div class="evs-ext">
+              <b>{ext.head}</b> <span class="muted">{ext.days}</span>
+              <p>{ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail}</p>
+            </div>
+          )}
+          <button class="primary wide" onClick={() => run((x) => act.closeEval(x))}>{MORNING.eval.ok}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

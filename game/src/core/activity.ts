@@ -16,6 +16,7 @@ import { skillLevel } from './manager';
 import { CORE_SKILLS, SKILLS, clamp, type GameState, type Grade, type HandCard, type Member, type Roll, type SkillId, type SlotId, type TaskOrder } from './model';
 import { ceoStyleOf } from './notebook';
 import { Rng, hashStr } from './rng';
+import { fixedRival } from './rival';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
@@ -145,8 +146,10 @@ export function fansOf(a: ActivityState, st: GameState, R: Rules): { core: numbe
   return { core, light: Math.round(p * p * F.perPubSq) };
 }
 
-function makeNova(st: GameState, seed: number): ActivityState['nova'] {
+function makeNova(st: GameState, seed: number, R: Rules): ActivityState['nova'] {
   const D = ACT_DATA.novaGroup;
+  const fx = fixedRival(st, R); // 새 저장(DEC-117): NHF가 우리보다 먼저 — 정해진 명단 · 날
+  if (fx) return { name: D.name, label: D.label, members: fx.members, debut: fx.debut };
   const ours = new Set(st.members.map((m) => m.id));
   const other = (st.otherCompany ?? []).filter((o) => o.why === '셀렉 탈락' || o.why === '데뷔조 탈락');
   const names = other.map((o) => o.name);
@@ -175,7 +178,7 @@ export function ensureActivity(st: GameState, R: Rules, F: Fixture = TEST_FIXTUR
       seed, cycle: 0, comeback: null, phase: 'gap', started: null, album: 0, pub, core, marks, sched: {}, stages: [], ranks: [],
       fansigns: 0, shows: 0, startFans: { core: 0, light: 0 }, startOpinion: st.group.opinion, production: 0, shifts: 0, lastEnd: null,
       records: [], stats: { shows: 0, bestRank: null, nominees: 0, wins: 0 },
-      year: { year: yearOf(st.day, R), nominee: 0, win: 0, shows: 0, top10: 0, fans: 0 }, awards: [], nova: makeNova(st, seed),
+      year: { year: yearOf(st.day, R), nominee: 0, win: 0, shows: 0, top10: 0, fans: 0 }, awards: [], nova: makeNova(st, seed, R),
     };
   }
   const a = st.activity;
@@ -607,8 +610,17 @@ function judgeAwards(st: GameState, a: ActivityState, R: Rules): AwardResult[] {
   return out;
 }
 
+/** 새 저장: NHF 데뷔 날(또는 그 뒤 처음 밤)에 데뷔 소식을 한 번만(같은 id가 있으면 다시 안 냄 — 이어하기 · 다시 부르기 안전). 옛 저장은 아무것도 안 함. */
+export function rivalDebutNews(st: GameState, R: Rules): boolean {
+  const fx = fixedRival(st, R);
+  if (!fx || st.day < fx.debut || st.inbox.some((m) => m.id.endsWith(':act:nova'))) return false;
+  news(st, ACT_DATA.lines.novaDebut!, 'nova');
+  return true;
+}
+
 /** 밤 정산(day.ts endDay, 날짜가 넘어가기 전): 주간 순위 · 결산 · 공백기 식음 · 연말 시상식 · 세 겹 갱신. */
 export function activityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
+  rivalDebutNews(st, R); // 새 저장: NHF가 우리 데뷔 전에 먼저 데뷔(DEC-117)
   const a = ensureActivity(st, R, F);
   if (!a) return;
   if (st.day === a.nova.debut) news(st, ACT_DATA.lines.novaDebut!, 'nova');

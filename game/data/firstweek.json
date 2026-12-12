@@ -113,6 +113,15 @@
       "day": 5,
       "variants": [
         {
+          "id": "fixed4-visit",
+          "when": "fixed4",
+          "lines": [
+            { "who": "senior", "text": "섭외 연락 왔으면 날짜부터 봐. 시기는 네 편이 아니거든." },
+            { "who": "senior", "text": "다 받으라는 뜻은 아니야. 내일 연습까지 보고 결정해." }
+          ],
+          "actions": [{ "label": "제안 확인하기", "go": "offer" }]
+        },
+        {
           "id": "vacancy",
           "when": "vacancy",
           "lines": [

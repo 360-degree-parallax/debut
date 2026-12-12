@@ -582,6 +582,17 @@
       "status": "가안",
       "source": "DEC-114 · first-two-days-tutorial-flow.md — cardDays: 첫 합동 연습(train_joint) 카드를 하루 한 장 보장하는 날(day 0 · 1, 이미 손패에 있거나 칸에 놓았으면 더 주지 않음). cardLifeDays: 보장 카드 시한 일수. jointPair: 두 멤버 합동 연습 카드의 대상(둘째 날 결과 줄이 승재 · 도하라서 T01 · T03, 가안). linkFrom: 둘째 날 저녁 첫 LINK를 보내는 멤버(안준희)"
     },
+    "fixed4Schedule": {
+      "value": {
+        "novaDebutDay": 48,
+        "offerDay": 5,
+        "offerTask": "ext_meeting",
+        "offerApproach": "small",
+        "offerLifeDays": 8
+      },
+      "status": "가안",
+      "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
+    },
     "routeShares": {
       "value": {
         "street": 6,

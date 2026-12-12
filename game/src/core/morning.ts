@@ -1,0 +1,75 @@
+// 아침 창 하나(DEC-117, 새 저장만): 한 아침에 창이 여러 개 겹치면 가장 급한 하나만 창(modal)으로, 나머지는 홈 「오늘 할 일」 줄로.
+// 순서: 사건 · 전화 > 평가 장면 > 보고서(첫 주 · 대표) > 장부(월말 노트북) > 제안(회사) > 회의(역할 · 그룹명 · 콘셉트).
+// 순수 함수 — 읽기만 하고 아무것도 쓰지 않는다. 글 = data/morning.json. 화면 = ui/App.tsx · ui/EvalScene.tsx.
+import morningJson from '../../data/morning.json';
+import { liveCall, ringing } from './chat';
+import { conceptMeetingOpen } from './concept';
+import type { EvalScene, GameState } from './model';
+import { groupVoteOpen } from './naming';
+import { openReport } from './notebook';
+import { openEval, openWeekReport } from './opening';
+import { roleMeetingOpen } from './team';
+
+export type MorningKind = 'incident' | 'call' | 'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting';
+/** 급한 순서(앞이 먼저). */
+export const MORNING_ORDER: readonly MorningKind[] = ['incident', 'call', 'evaluation', 'report', 'ledger', 'offer', 'meeting'];
+/** 줄로 내릴 수 있는 것(사건 · 전화는 늘 창). */
+export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'report', 'ledger', 'offer', 'meeting'];
+export const MORNING = morningJson as unknown as {
+  rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>;
+  eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok', string>;
+};
+
+export interface MorningPick {
+  /** 지금 창으로 띄울 것(없으면 null) */
+  modal: MorningKind | null;
+  /** 홈 「오늘 할 일」 줄로 내릴 것(급한 순) */
+  rows: MorningKind[];
+}
+
+/**
+ * 겹친 것 중 창 하나를 고름. want = 사용자가 줄을 눌러 먼저 열기로 한 것(있고 실제로 열려 있을 때만 그 하나가 창).
+ * 사건 · 전화는 want보다 늘 먼저(급한 연락은 시계를 세움).
+ */
+export function pickMorning(present: Iterable<MorningKind>, want: MorningKind | null = null): MorningPick {
+  const have = new Set(present);
+  const ordered = MORNING_ORDER.filter((k) => have.has(k));
+  const rows = (except: MorningKind | null) => ordered.filter((k) => k !== except && ROW_KINDS.includes(k));
+  const urgent = ordered.find((k) => k === 'incident' || k === 'call');
+  if (urgent) return { modal: urgent, rows: rows(null) };
+  const modal = want && ROW_KINDS.includes(want) && have.has(want) ? want : ordered[0] ?? null;
+  return { modal, rows: rows(modal) };
+}
+
+/** 지금 열려 있는 것들. chatOpen = 전화가 울릴 수 있는 탭이 열렸나(메세지 탭 잠금 아님). */
+export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
+  const out: MorningKind[] = [];
+  if (st.incidents.some((i) => i.status === 'open' && i.blocking)) out.push('incident');
+  if (chatOpen && (ringing(st) || liveCall(st))) out.push('call');
+  if (openEval(st)) out.push('evaluation');
+  if (openWeekReport(st)) out.push('report');
+  if (openReport(st)) out.push('ledger');
+  if (st.ops?.offer) out.push('offer');
+  if (roleMeetingOpen(st) || groupVoteOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
+  return out;
+}
+
+export interface EvalView {
+  name: string;
+  day: number;
+  pass: boolean;
+  stamp: string;
+  rows: { label: string; value: string }[];
+  /** 데뷔 평가 미달: 연장 장면(기존 글 opening.json lines.debutFail · debutShort + 연장 일수) */
+  extension: { head: string; days: string; short: number } | null;
+}
+
+/** 평가 카드 내용(공개 값만: 팀 본업 평균 · 기준 · 통과 여부 · 연장 일수). 신임 변화량 · 숨김 값은 안 내보냄. */
+export function evalView(e: EvalScene): EvalView {
+  const T = MORNING.eval;
+  return {
+    name: e.name, day: e.day, pass: e.pass, stamp: e.pass ? T.pass : T.fail,
+    rows: [{ label: T.target, value: String(e.target) }, { label: T.avg, value: e.avg.toFixed(1) }],
+    extension: e.extension ? { head: T.extendHead, days: T.extendDays.replace('{n}', String(e.extension.days)), short: e.extension.short } : null,
+  };
+}
