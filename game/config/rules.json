@@ -1060,6 +1060,11 @@
     }
   },
   "feed": {
+    "photoInterval": {
+      "value": 10,
+      "status": "가안",
+      "source": "PULSE 멤버 사진과 유료 해금 · 멤버 발행 10건 중 최대 한 장, 무료부터 번갈아 편성. 미제작 시 건너뜀."
+    },
     "_about": "SNS · 팬 반응(DEC-087, con-05-sns). PULSE(공개) · BUZZ(팬 커뮤니티) · 팬 계정 8. 엔진은 src/core/feed.ts, 글 틀은 data/feed.json. 숫자는 상태에서 계산(난수 아님). 모두 가안.",
     "perDay": {
       "value": {

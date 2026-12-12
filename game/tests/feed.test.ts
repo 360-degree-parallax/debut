@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import {
-  addSignal, curve, ensureFeed, fansView, feedBadge, feedNight, feedSignals, followers, hotView, keywordsView, moments, officialLeft,
+  fanDef, addSignal, curve, ensureFeed, fansView, feedBadge, feedNight, feedSignals, followers, hotView, keywordsView, moments, officialLeft,
   openTasks, pulseView, tasksView, notesView, type DraftChoice, type TrollChoice,
 } from '../src/core/feed';
 import { incidentDef } from '../src/core/incidents';
@@ -219,7 +219,7 @@ describe('④ 팬 계정', () => {
     expect(['quiet', 'away']).toContain(critic.stage);
     expect(st.feed!.badge).toBeGreaterThan(0);
     expect(feedBadge(st)).toBeGreaterThanOrEqual(st.feed!.badge);
-    expect(notesView(st).some((n) => n.text.includes('할 말은 함'))).toBe(true);
+    expect(notesView(st).some((n) => n.text.includes(fanDef('fan_critic')!.nick))).toBe(true);
     act.feed.seen(st);
     expect(st.feed!.badge).toBe(0);
   });

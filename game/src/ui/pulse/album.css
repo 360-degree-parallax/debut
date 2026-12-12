@@ -1,0 +1,120 @@
+.pshelf,
+.psheet {
+  --ink: #edf0f5;
+  --mute: #a5afbd;
+  color: var(--ink);
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+  overflow: auto;
+  min-height: 0;
+}
+.pshelf {
+  padding: 14px;
+  background: #111319;
+  flex: 1;
+}
+.pshelf header,
+.psheet header,
+.pshelf nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pshelf button,
+.psheet button {
+  min-height: 42px;
+  background: #242932;
+  color: var(--ink);
+  border: 1px solid #38404c;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pshelf article {
+  margin: 14px 0;
+  border-top: 1px solid #3b424c;
+  padding: 18px 0 0;
+}
+.pshelf aside {
+  padding: 14px;
+  margin: 14px 0 18px;
+  background: #202836;
+  color: #d1dfed;
+  border-left: 3px solid #b1d2f1;
+  font-size: 13px;
+}
+.pshelf small,
+.psheet p {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.pshelf .pcover {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.pshelf .pcover img {
+  width: 22%;
+  image-rendering: pixelated;
+}
+.psheet {
+  margin: auto;
+  background: #15181f;
+  border: 1px solid #454f60;
+  padding: 20px;
+  border-radius: 18px;
+  width: min(380px, 90vw);
+  max-height: 90dvh;
+  box-sizing: border-box;
+}
+.psheet::backdrop {
+  background: #050608cf;
+}
+.psheet figure {
+  background: linear-gradient(135deg, #d1d4dc, #808899);
+  margin: 8px 0;
+  border-radius: 10px;
+  text-align: center;
+}
+.psheet img {
+  width: 100%;
+  max-height: 42dvh;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+}
+.psheet .paction,
+.pshelf button[aria-pressed='true'] {
+  background: #e2ecfa;
+  color: #131823;
+  font-weight: 700;
+}
+.psheet .paction {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.pulse .pulse-address {
+  color: var(--p-accent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  width: 100%;
+}
+#app > .pshelf {
+  max-width: 440px;
+  margin: auto;
+  height: 100dvh;
+  box-sizing: border-box;
+}
