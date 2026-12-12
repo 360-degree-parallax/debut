@@ -7,7 +7,7 @@ import hintsJson from '../../data/hints.json';
 import type { Rules } from './config';
 import type { Effects } from './effects';
 import { mergeEffects } from './effects';
-import { CHAT, arrived, callOpen, chatOpen, firstLeft, firstStreak, isClosed, liveCall, toEffects, tplOf } from './chat';
+import { CHAT, arrived, callOpen, chatOpen, firstLeft, firstReplyRepeats, firstStreak, isClosed, liveCall, sentFirstToday, toEffects, tplOf } from './chat';
 import type { ChatThread } from './chat-model';
 import { SKILL_NAME } from './manager';
 import type { GameState } from './model';
@@ -193,7 +193,7 @@ export function firstChoices(st: GameState, room: string, R: Rules): { left: num
   const callReady = firstCallReady(st, R);
   return {
     left,
-    kinds: CHAT.first.kinds.map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
+    kinds: CHAT.first.kinds.filter((k) => k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
   };
 }
 
