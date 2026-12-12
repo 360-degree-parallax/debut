@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEBUT 데뷔까지 유저 흐름</title>
+<meta name="claude:search" content="K-pop 매니저 게임 DEBUT의 첫 출근부터 데뷔 무대까지 84일 유저 흐름도. 지금 흐름과 새 흐름을 같은 시간 막대 위에 나란히 놓고, 첫 주 하루별 단계와 고를 결정을 보여 준다. 타임라인 · 플로우차트 · 기획 문서 형태.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0e0f12);--card:light-dark(#ffffff,#17191e);--ink:light-dark(#121316,#ececef);--mut:light-dark(#5d616b,#9a9ea8);--line:light-dark(#d9dadd,#2a2d34);--silver:light-dark(#8c9099,#c9ccd2);--acc:light-dark(#d2185b,#ff4f8e);--bad:light-dark(#9a5b00,#f0a13a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip;letter-spacing:-.01em}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:0 0 12px;letter-spacing:-.03em;font-weight:800}
+h2{font-size:24px;line-height:1.2;margin:48px 0 14px;letter-spacing:-.02em}
+p.lead{font-size:17px;color:var(--mut);max-width:62ch;margin:0 0 26px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px}
+.lane{margin-bottom:18px}
+.lane b{display:block;font-size:14px;margin-bottom:52px}
+.bw{margin:0 44px}
+.bar{position:relative;height:118px;border-top:2px solid var(--silver)}
+.mk{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:84px;text-align:center}
+.mk i{display:block;width:12px;height:12px;border-radius:50%;background:var(--silver);margin-top:-7px}
+.mk.s i{background:var(--acc);width:16px;height:16px;margin-top:-9px}
+.mk.bad i{background:var(--bad)}
+.mk span{font-size:12px;line-height:1.25;margin-top:6px}
+.mk em{font-style:normal;font-size:11px;color:var(--mut)}
+.mk.up{flex-direction:column-reverse;top:auto;bottom:calc(100% - 2px)}
+.mk.up i{margin:0 0 -7px}
+.mk.up span{margin:0 0 6px}
+.gap{position:absolute;top:14px;height:20px;border-radius:4px;background:repeating-linear-gradient(45deg,transparent 0 5px,color-mix(in srgb,var(--bad) 35%,transparent) 5px 10px)}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding-top:2px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.d{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.d h3{margin:0 0 6px;font-size:15px}
+.d p{margin:0;font-size:13px;line-height:1.45}
+.d .u{display:inline-block;margin-top:8px;font-size:12px;color:var(--acc);font-weight:700}
+@media(max-width:860px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.mk span{font-size:11px}.mk{width:64px}}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rules div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.rules strong{display:block;font-size:30px;line-height:1;margin-bottom:6px;color:var(--acc)}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.r{color:var(--acc);font-weight:700}
+.scroll{overflow-x:auto}
+.vl{display:none}
+.vl ol{list-style:none;margin:0 0 12px;padding:0 0 0 18px;border-left:2px solid var(--silver)}
+.vl li{position:relative;padding:4px 0 10px 8px;font-size:14px}
+.vl li::before{content:"";position:absolute;left:-26px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--silver)}
+.vl li.s::before{background:var(--acc)}.vl li.bad::before{background:var(--bad)}
+.vl li em{font-style:normal;color:var(--mut);font-size:12px;margin-right:6px}
+.vl b{display:block;margin:8px 0 8px;font-size:14px}
+@media(max-width:760px){.tl,.note{display:none}.vl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}}
+footer{margin-top:40px;font-size:13px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>데뷔까지 84일, 빈 3주를 채우고 데뷔 준비를 데뷔 앞으로</h1>
+<p class="lead">지금은 첫 6일에 기능이 하루 하나씩 열리고, 그 뒤 데뷔까지는 월말 평가 두 번뿐이다. 그룹 이름과 역할 회의는 데뷔 무대 뒤에 온다. 새 흐름은 첫 주에 하루 하나, 그 뒤에는 주마다 하나씩 정해진 일을 둔다.</p>
+
+<div class="tl" id="tl"></div>
+<div class="vl" id="vl"></div>
+<p class="note">빗금 = 정해진 일이 없는 구간. 분홍 점 = 큰 순간(S급). 위에 붙은 이름은 같은 날 겹친 일.</p>
+
+<h2>첫 주: 하루에 새로운 것 하나</h2>
+<div class="wk" id="wk"></div>
+
+<h2>화면 규칙 셋</h2>
+<div class="rules">
+<div><strong>1개</strong>아침 창은 하루 한 개. 나머지는 홈의 「오늘 할 일」 줄로 내린다.</div>
+<div><strong>주 1회+</strong>한 주에 새 사건 하나 이상. 쓸 일이 없는 해금은 만들지 않는다.</div>
+<div><strong>8탭</strong>하루 기본 경로는 8탭 이하: 카드 두 장, 시작, 결과, 마치기.</div>
+</div>
+
+<h2>고를 것 다섯</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>질문</th><th>추천</th><th>다른 안</th></tr></thead><tbody id="dec"></tbody></table></div>
+
+<footer>근거: DEC-114 첫 이틀 · DEC-115 키우기 수준 1차 · DEC-116 데뷔조 4명 · RES-098 세 게임 비교 · 코드 지도(2026-12-12). 날짜의 「쯤」은 가안이다. 문서: 07-ideation/flow-to-debut-2026-12-12.md</footer>
+</main>
+<script>
+{
+const now=[[4,'첫 주: 해금 6개가 하루씩 · DAY 6 빈 해금',0,0,1],[28,'평가 한 줄'],[56,'평가 한 줄'],[84,'데뷔 평가'],[85,'데뷔 무대 + 이름 + 역할',1,1]];
+const nw=[[4,'첫 주: 하루 하나(아래)'],[14,'섭외 수행',0,1],[21,'첫 면담'],[28,'월말 평가 장면',0,1],[35,'그룹 이름',1],[42,'역할 회의',0,1],[49,'NHF 먼저 데뷔'],[56,'월말 평가',0,1],[58,'데모·콘셉트'],[65,'곡 수정',0,1],[72,'센터·파트'],[77,'녹음·뮤비',0,1],[84,'데뷔조 확정',1],[85,'데뷔 무대',1,1]];
+const pct=d=>((d-1)/84*100).toFixed(2)+'%';
+const lane=(t,a,gaps)=>`<div class="lane"><b>${t}</b><div class="bw"><div class="bar">${(gaps||[]).map(([s,e])=>`<div class="gap" style="left:${pct(s)};width:calc(${pct(e)} - ${pct(s)})"></div>`).join('')}${a.map(([d,l,s,up,bad])=>`<div class="mk${s?' s':''}${up?' up':''}${bad?' bad':''}" style="left:${pct(d)}"><i></i><span>${l}<br><em>DAY ${d}</em></span></div>`).join('')}</div></div></div>`;
+document.getElementById('tl').innerHTML=lane('지금',now,[[8,27],[29,55],[57,83]])+lane('새 흐름',nw)+'<div class="ax bw"><span>DAY 1</span><span>첫 달 DAY 28</span><span>둘째 달 DAY 56</span><span>DAY 84 데뷔</span></div>';
+const li=a=>'<ol>'+a.map(([d,l,s,up,bad])=>`<li class="${s?'s':''}${bad?' bad':''}"><em>DAY ${d}</em>${l}</li>`).join('')+'</ol>';
+document.getElementById('vl').innerHTML=`<div><b>지금</b>${li(now)}</div><div><b>새 흐름</b>${li(nw)}</div>`;
+const wk=[['DAY 1','첫 출근 → 4명 인사 → 첫 합동 연습 한 칸 → 첫 결과','스케줄 · D-83'],['DAY 2','방식 고르기 → 결과 → 저녁 안준희 LINK','방식 · 메세지'],['DAY 3','어제 결과에서 이어진 카드 · 다시 뽑기','다시 뽑기 · 미리보기'],['DAY 4','첫 작은 사건(연습실 시간 겹침 같은 것)','사건 창'],['DAY 5','승재 편집본 → 단톡 · PULSE 첫 팬 반응','단톡 · 브리핑 · 관계'],['DAY 6','선배 방문 + 첫 외부 섭외 제안','섭외 카드'],['DAY 7','대표 첫 주 보고 한 장: 변화 1 · 다음 목표 1','주간 목표']];
+document.getElementById('wk').innerHTML=wk.map(([d,t,u])=>`<div class="d"><h3>${d}</h3><p>${t}</p><span class="u">열림: ${u}</span></div>`).join('');
+const dec=[['A','그룹 이름을 데뷔 전(DAY 35 쯤)으로 당길까','당김: 이름 있는 팀으로 두 달을 보내야 팬 호칭 · PULSE가 산다','지금처럼 데뷔 뒤'],['B','라이벌 NHF를 우리보다 먼저(DAY 49 쯤) 데뷔시킬까','먼저: 「쟤네는 벌써」가 둘째 달 동기','지금처럼 우리 뒤 14일'],['C','DAY 6 캐스팅 자리를 무엇으로','첫 외부 섭외 제안','비우고 보고를 하루 당김'],['D','곡 제작(P1)을 셋째 달에 넣을까','넣음: 데뷔곡이 있어야 데뷔 무대가 선다','곡 없이 데뷔, 첫 컴백부터'],['E','월말 평가를 장면으로','A급 도장 카드 장면','지금처럼 밤 한 줄']];
+document.getElementById('dec').innerHTML=dec.map(([a,b,c,d])=>`<tr><td>${a}</td><td>${b}</td><td class="r">${c}</td><td>${d}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
