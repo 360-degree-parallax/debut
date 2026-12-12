@@ -202,8 +202,10 @@ function wire(): void {
 // 프롤로그의 화면 내부 단계는 GameState가 바뀌지 않아도 전환된다.
 const introMusic = new Map<string, Situation>([
   ['d1.pro-a', 'title'], ['d1.pro-b', 'home'],
-  ['d1.door', 'rest'], ['d1.call', 'rest'], ['d1.call-b', 'rest'], ['d1.greet', 'rest'],
-  ['d1.name', 'meeting'], ['d1.named', 'meeting'],
+  ['d1.door', 'rest'], ['d1.call', 'rest'], ['d1.call-b', 'rest'], ['d1.meet', 'rest'],
+  ['d1.name', 'meeting'], ['d1.named', 'meeting'], ['d1.greet', 'meeting'],
+  ['d1.rehearsal', 'practice'], ['d1.night', 'practice'], ['d1.leave', 'report'],
+  ['d1.dm', 'night'], ['d1.group', 'night'],
 ]);
 export function introCue(scene: string): Situation | undefined {
   return introMusic.get(scene);

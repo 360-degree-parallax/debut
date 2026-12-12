@@ -98,9 +98,13 @@ export function VnStage(p: VnStageProps) {
     root.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
-    const f = () => setVp({ w: innerWidth, h: innerHeight });
+    // 휴대폰 글자판이 열리면 높이만 줄어듦 → 그대로 따르면 틀이 작아져 상반신이 사라짐. 글자 칸에 초점이 있는 동안 높이 줄어듦은 무시
+    const typingNow = () => !!(document.activeElement as HTMLElement | null)?.matches?.('input, textarea, [contenteditable="true"]');
+    const f = () => setVp((v) => (innerWidth === v.w && innerHeight < v.h && typingNow() ? v : { w: innerWidth, h: innerHeight }));
+    const out = () => setTimeout(f, 300); // 글자판이 닫힌 뒤 실제 높이로
     addEventListener('resize', f);
-    return () => removeEventListener('resize', f);
+    document.addEventListener('focusout', out);
+    return () => { removeEventListener('resize', f); document.removeEventListener('focusout', out); };
   }, []);
   const hasCh = atEnd && !!p.choices;
   useEffect(() => { // 큰 판(입력 · 카드 · 팀 소개 · 곡 · 회의)이 들어 있지 않고 버튼이 있으면 가운데 덮개

@@ -31,6 +31,18 @@ export function Money({ v, sign = false }: { v: number; sign?: boolean }) {
   const p = moneyParts(v, sign);
   return <span class="nm"><span class="num">{p.sign}{p.num}</span><small>{p.unit}</small></span>;
 }
+/** 정산서 작은 금액(DEC-135): 0 < |금액| < 1만 원이면 「1만 원 미만」으로 묶음(부호 뜻은 유지: 「−1만 원 미만」). 표시 전용, 엔진 값은 그대로. pre = 앞에 붙일 부호(없으면 sign 규칙) */
+export const SMALL_MONEY_TEXT = '1만 원 미만';
+export function settleMoneyText(v: number, sign = false, pre?: string): string | null {
+  const a = Math.abs(Math.round(v));
+  if (a === 0 || a >= 10000) return null;
+  return `${pre ?? signOf(v, sign)}${SMALL_MONEY_TEXT}`;
+}
+export function SettleMoney({ v, sign = false, pre }: { v: number; sign?: boolean; pre?: string }) {
+  const t = settleMoneyText(v, sign, pre);
+  if (t) return <span class="nm small-money">{t}</span>;
+  return <>{pre}<Money v={pre === undefined ? v : Math.abs(v)} sign={pre === undefined && sign} /></>;
+}
 /** 확률 · 비율(정수 %). */
 export const Pct = ({ v }: { v: number }) => <Num value={Math.round(v)} unit="%" />;
 /** D-day: D-<b>12</b> */

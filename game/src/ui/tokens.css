@@ -136,9 +136,11 @@
   --ls-caps: 0.12em;    /* 영문 대문자 · 숫자 이름표 */
   --fw-heavy: 800;      /* 카드 제목 · 멤버 이름 */
   /* 간격 · 모서리 */
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; /* 여백 한 벌(DEC-135): 4 · 8 · 12 · 16 · 24 · 32만 씀. 화면 좌우 --sp-4 */
   --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-cut: 14px; /* --r-cut = 잘린 모서리 크기 */
   --focus: 0 0 0 2px var(--t-bg), 0 0 0 4px var(--t-accent);
+  --row-pad: 14px 18px; --row-gap: 10px; --row-line: var(--t-line); /* 문장 줄(선택지 · 채팅 답): 흰 면 + 연한 1px 테두리 + 안쪽 14 · 18px, 줄 사이 10px */
+  --tab-line: var(--t-text); /* 위 탭: 글자 + 고른 탭만 아래 2px 밑줄 */
   --tap: 44px; /* 누르는 칸 최소 높이(공통 화면 계약: 작은 쪽 44px 이상) */
   /* 예전 화면 변수(style.css)는 종이 면 토큰을 가리킴 */
   --fg: var(--p-text); --muted: var(--p-muted); --line: var(--p-line); --accent: var(--p-accent);
@@ -276,3 +278,13 @@ main.tabbed .msgs { max-height: none; }
   cursor: not-allowed;
 }
 .sfx-vol { flex: 1; max-width: 320px; min-height: 44px; margin: 0; accent-color: var(--p-accent); }
+
+/* ── 버튼 3종(DEC-135): 주(금 면) · 보조(회색 면) · 글 버튼. 한 화면에 주 버튼은 「다음에 누를 것」 하나 ───── */
+.btn-primary, .btn-secondary, .btn-text { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-md); font-size: var(--fs-md); font-weight: var(--fw-bold); cursor: pointer; }
+.btn-primary { border: 1px solid var(--t-accent); background: var(--t-accent); color: var(--t-accent-ink); }
+.btn-secondary { border: 0; background: var(--t-surface-2); color: var(--t-text); }
+.btn-text { border: 0; background: transparent; color: var(--t-text-2); }
+/* 위 탭 공통: .tab-ul 안 버튼 = 글자 + 밑줄(상자 없음). 쓰는 곳은 uxui.css 목록에 같은 규칙으로 묶음 */
+.tab-ul { display: flex; gap: var(--sp-2); border-bottom: 1px solid var(--t-line); }
+.tab-ul > button { flex: 1; min-height: var(--tap); border: 0; border-radius: 0; background: transparent; color: var(--t-muted); box-shadow: inset 0 -2px 0 transparent; }
+.tab-ul > button.on { color: var(--t-text); font-weight: var(--fw-bold); box-shadow: inset 0 -2px 0 var(--tab-line); }

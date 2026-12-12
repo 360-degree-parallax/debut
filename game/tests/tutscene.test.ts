@@ -1,5 +1,8 @@
 // 첫 7일 대본(Codex DAY 1~7, data/tutorial-scenes.json · core/tutscene.ts): 주요 가지를 엔진으로 끝까지 돌려 본다.
 // 확인: 예외 없음 · 가지에 맞는 줄 · 「(자리글)」 없음 · 건너뛰기 · 옛 저장(새 칸 없음). 숨김 값 · 변수 이름은 text-sweep 시험이 따로 본다.
+import { Rng } from '../src/core/rng';
+import { previewTask, resolveTask, taskChance } from '../src/core/tasks';
+import { tutView, tutScene } from '../src/core/tutscene';
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import { fixedIntroView, fixedOf, fixedRecord, LINK_THREAD } from '../src/core/fixed4';
@@ -31,10 +34,13 @@ function script(seed: number, o: Opts = {}): GameState {
   } else {
     act.t4.next(st);
     expect(act.tut.nameManager(st, '한결')).toBeNull();
-    expect(act.tut.choose(st, 'd1.greet', o.greet ?? 'B')).toBe(true);
     act.t4.done(st, false);
   }
   expect(act.t4.nameGroup(st, '온새미')).toBeNull();
+  if (!o.skip) {
+    expect(act.tut.done(st, 'd1.named')).toBe(true);
+    expect(act.tut.choose(st, 'd1.greet', o.greet ?? 'B')).toBe(true);
+  }
   act.t4.done(st, false);
   expect(fixedIntroView(st)).toBeNull();
   return st;
@@ -110,9 +116,50 @@ describe('DAY 1: 프롤로그 · 소개 · 첫 근무', () => {
     expect(JSON.stringify(a.manager) === JSON.stringify(b.manager)).toBe(false); // 효과가 다름
     expect(act.tut.finishPrologue(a)).toBe(false); // 두 번 적용 안 됨
   });
-  it('소개 인사 질문 A · B가 카드 첫인사를 바꾼다(승재만)', () => {
+  it('그룹명 입력 뒤 촬영 여부를 저장한다', () => {
     const a = script(4, { greet: 'A' }); const b = script(4, { greet: 'B' });
     expect(tutFlags(a)['d1.greet']).toBe('A'); expect(tutFlags(b)['d1.greet']).toBe('B');
+  });
+  it('촬영 분기에서만 운동화 장면을 보여 주고 실제 그룹 이름을 쓴다', () => {
+    for (const greet of ['A', 'B'] as const) {
+      const st = script(7, { greet });
+      const v = tutView(st, R, tutScene('d1.greet')!);
+      const after = v.after.map(l => l.text).join(' ');
+      expect(after).toContain('안녕하세요, 온새미입니다!');
+      expect(after.includes('운동화 여덟 짝')).toBe(greet === 'B');
+    }
+  });
+  it('첫날 안내의 첫 합동만 보장하고 같은 날 재실행과 다음 날 및 건너뛰기는 일반 판정', () => {
+    const st = script(3);
+    const job = { task: 'train_team4', uid: 'first', members: st.members.map(m => m.id), approach: 'order' };
+    const rng = new Rng(8);
+    rng.int = () => 100;
+    const grade = (s: GameState) => resolveTask(s, job, s.minute, rng, R).roll.grade;
+    expect(taskChance(st, job, R)).toBe(100);
+    expect(previewTask(st, job, R)?.check).toBe(false);
+    expect(grade(st)).toBe('success');
+    expect(grade(script(3, { skip: true }))).toBe('botch');
+    runDay(st, {}, {});
+    expect(grade(st)).toBe('botch');
+    const later = script(3);
+    later.day = 1;
+    expect(grade(later)).toBe('botch');
+    expect(previewTask(later, job, R)?.check).toBe(true);
+  });
+  it('첫날 톡은 선택한 답만 남기고 저장 후 다시 생기지 않는다', () => {
+    for (const answer of ['heart', 'before']) {
+      const st = script(8);
+      runDay(st, { ch: { heart: answer } }, {});
+      const back = deserialize(serialize(st));
+      const thread = back.chat!.threads.find(t => t.id === 'intro:d1.dm')!;
+      expect(thread.chosen).toEqual([answer]);
+      const text = thread.lines.map(l => l.text).join(' ');
+      expect(text.includes('다른 애들도')).toBe(answer === 'heart');
+      expect(text.includes('원래는 뭐였는데')).toBe(answer === 'before');
+      expect(text).not.toContain('방금 바꿨네');
+      expect(act.tut.done(back, 'd1.dm')).toBe(false);
+      expect(back.chat!.threads.filter(t => t.id === 'intro:d1.group')).toHaveLength(1);
+    }
   });
   it('첫 근무 밤: 연습 결과에 맞는 기록 줄 · 나가는 장면, 오늘 기록 상자는 겹치지 않음', () => {
     for (const seed of SEEDS) {
@@ -123,6 +170,8 @@ describe('DAY 1: 프롤로그 · 소개 · 첫 근무', () => {
       expect(all(seen, 'd1.night')).toContain(fixedOf(st)!.first!.grade === 'great' || fixedOf(st)!.first!.grade === 'success' ? tutorial.record.day0.ok : tutorial.record.day0.bad);
       expect(fixedRecord(st)).toBeNull();
       expect(seen['d1.leave']?.length).toBeGreaterThan(0);
+      expect(fixedOf(st)!.first!.grade).toBe('success');
+      expect(st.chat!.threads.filter(t => t.id.startsWith('intro:')).map(t => t.room)).toEqual(['T20', 'group']);
     }
   });
 });
@@ -284,7 +333,9 @@ describe('DAY 2 §5 같이 퇴근', () => {
       const st = script(3);
       play(st, o, seen, { team: 'order' }); next(st);
       play(st, o, seen, {}); // 오늘은 합동 없음
-      if (hasGroup) st.chat!.threads.push(group());
+      // 첫날 새로 생긴 단톡도 없는 가상 저장을 명시적으로 구성한다.
+      if (!hasGroup) st.chat!.threads = st.chat!.threads.filter(t => t.room !== 'group');
+      else if (!st.chat!.threads.some(t => t.room === 'group')) st.chat!.threads.push(group());
       reply(st, 'time'); drain(st, 'night', o, seen);
       expect(seen['d2.home-t']).toBeUndefined();
       expect(!!seen['d2.home-a']).toBe(hasGroup);

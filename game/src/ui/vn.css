@@ -159,3 +159,8 @@
 /* 넓은 화면: 세로(9:16) 배경을 가운데 그대로 두고 양옆은 같은 그림을 흐리게 늘려 채움 */
 .vn-bgimg-blur { object-fit: cover; object-position: 50% 50%; filter: blur(22px) brightness(.78) saturate(.9); transform: scale(1.12); }
 .vn-bgimg.is-fit { object-fit: contain; object-position: 50% 50%; }
+/* 선택지 여백(2026-12-12, 포스타입 글 화면 결): 안쪽 14 · 18px, 줄 사이 10px, 글은 왼쪽 정렬 그대로. --pad-c가 대화 화면에 없어 안쪽 여백이 0이던 것 고침 */
+.vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { min-height: 52px; padding: 14px 18px; }
+.vn-choices .choices, .vn-choices .opts { gap: 10px; }
+.vn-choices.ov { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.vn-choices .choice .c-meta, .vn-choices .choice small { display: block; margin-top: 4px; }

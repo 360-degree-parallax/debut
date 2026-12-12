@@ -478,7 +478,7 @@ export function Prologue4({ s, run }: { s: GameState; run: Run }) {
         )} />
     );
   }
-  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="출근한다" />;
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="연습실로 가기" />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
@@ -519,7 +519,7 @@ function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroVie
   );
 }
 
-/** 새 저장 DAY 1 소개(Codex 대본): 문 앞 → 연습실 전화(매니저 이름) → 첫 만남(인사 질문) → 그룹 이름 → 이름 카드. 「안내 건너뛰기」는 이름 칸 두 개만 남김. */
+/** 새 저장 DAY 1 소개(Codex 대본): 문 앞 → 연습실 전화(매니저 이름) → 첫 만남 → 그룹 이름 → 단체 인사와 촬영 선택 → 이름 카드. 「안내 건너뛰기」는 이름 칸 두 개만 남김. */
 function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
   const v = fixedIntroView(s)!;
   const f = fixedOf(s)!;
@@ -552,7 +552,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     }
   } else if (v.step === 'greet') {
     stage = (
-      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.greet')} run={run} keep hideEnd
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.meet')} run={run} keep hideEnd
         extra={(
           <>
             <TeamCards v={v} meet={meet} />
@@ -572,12 +572,14 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
             onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, c.name); }); return e; }} />
         )} />
     );
+  } else if (!f.skipped && !f.flags?.['s:d1.named']) {
+    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel="첫 단체 인사" />;
   } else {
     stage = (
-      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.named')} run={run} keep hideEnd
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.greet')} run={run} keep hideEnd
         extra={(
           <>
-            <div class="rcard g-none t4-name-card" role="status">
+            <div class="rcard g-none t4-name-card" role="status" style={{ background: "var(--t-surface)", borderRadius: 12 }}>
               <div class="rc-head"><b>{v.name!.title}</b></div>
               <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name!.text}</p></div>
             </div>

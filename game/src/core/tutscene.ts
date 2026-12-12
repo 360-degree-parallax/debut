@@ -298,11 +298,32 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
+  if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
+  if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
-  if (tutView(st, R, sc).rec) setFlag(st, `rec.${st.day}`, '1');
+  const view = tutView(st, R, sc);
+  if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
+  if (view.rec) setFlag(st, `rec.${st.day}`, '1');
   return true;
+}
+// 첫날 밤에 읽은 내용과 선택한 답만 LINK에 보관. 혼잣말·다음 날의 연락 기회는 제외한다.
+function saveIntroThread(st: GameState, v: TutView): void {
+  const chat = ensureChat(st);
+  const id = 'intro:' + v.id;
+  if (chat.threads.some(t => t.id === id)) return;
+  const group = v.id === 'd1.group';
+  const picked = v.choice?.options.find(o => o.id === v.choice?.picked);
+  const at = absNow(st);
+  const lines: ChatLine[] = [...v.lines, ...(picked ? [{ who: 'manager', text: picked.label }, ...picked.lines] : []), ...v.after]
+    .filter(l => l.who)
+    .map(l => ({ from: l.who, at, text: l.text, ...(l.who === 'system' ? { kind: 'note' as const } : {}) }));
+  chat.threads.push({
+    id, tpl: id, kind: group ? 'group' : 'member', room: group ? 'group' : 'T20',
+    members: group ? st.members.map(m => m.id) : ['T20'], at, lines,
+    turn: -1, status: 'done', read: true, chosen: picked ? [picked.id] : [], vars: {},
+  });
 }
 /** 밤 화면의 「오늘 기록」 상자: 대본 장면이 이미 그 줄을 보여 줬으면 접음(같은 글이 두 번 나오지 않게). */
 export const recShown = (st: GameState): boolean => !!tutFlags(st)[`rec.${st.day}`];

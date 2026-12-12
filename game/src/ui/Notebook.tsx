@@ -11,7 +11,7 @@ import { HeardNotes } from './Chat';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';
 import { MemberFace } from './Face';
-import { IllustImg, useIllust } from './Illust';
+import { IllustImg, IllustOr, useIllust } from './Illust';
 import { BodySprite } from './BodySprite';
 import { FeedNotes } from './Feed';
 import { runSceneOf } from './Npc';
@@ -109,7 +109,7 @@ function MembersTab({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: 
         {cards.map((c) => (
           <li key={c.id}>
             <button class="nb-mcard" aria-label={`${c.name} 자세히 보기`} onClick={() => setPick(c.id)}>
-              <span class="nb-mface"><MemberFace id={c.id} size={160} /></span>
+              <span class="nb-mface"><IllustOr id={c.id} mood="neutral" className="nb-mill" fallback={<MemberFace id={c.id} size={160} />} /></span>
               <span class="nb-mtext">
                 <b class="nb-mname">{c.name}</b>
                 <ConceptChips words={c.concept} />

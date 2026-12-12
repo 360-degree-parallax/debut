@@ -50,13 +50,13 @@ describe('bgm', () => {
 
 describe('DAY 1 프롤로그 BGM', () => {
   it('출근 → 면담 → 첫 만남 → 작명, 이름 입력 전후에는 같은 곡', () => {
-    const steps = ['pro-a', 'pro-b', 'door', 'call', 'call-b', 'greet', 'name', 'named'];
+    const steps = ['pro-a', 'pro-b', 'door', 'call', 'call-b', 'meet', 'name', 'named', 'greet', 'rehearsal', 'night', 'leave', 'dm', 'group'];
     expect(steps.map(id => introCue('d1.' + id))).toEqual([
-      'title', 'home', 'rest', 'rest', 'rest', 'rest', 'meeting', 'meeting',
+      'title', 'home', 'rest', 'rest', 'rest', 'rest', 'meeting', 'meeting', 'meeting', 'practice', 'practice', 'report', 'night', 'night',
     ]);
   });
   it('건너뛰기와 이후 장면은 기존 상황별 음악을 따른다', () => {
-    for (const id of ['d1.blank', 'd1.night', 'd1.leave', 'd2.door', 'd7.exit']) {
+    for (const id of ['d1.blank', 'd2.door', 'd7.exit']) {
       expect(introCue(id)).toBeUndefined();
     }
   });

@@ -91,7 +91,7 @@ export function introDone(st: GameState, skip: boolean): boolean {
   const f = fixedOf(st);
   if (!f || f.intro === 'done') return false;
   if (skip) f.skipped = true;
-  else tutIntroMark(st, ['d1.greet']);
+  else if (!f.skipped) tutIntroMark(st, [st.naming?.group ? 'd1.greet' : 'd1.meet']);
   f.intro = st.naming?.group ? 'done' : 'name';
   return true;
 }

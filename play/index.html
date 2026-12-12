@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0b0c" />
   <script>
-    /* 화면 테마를 첫 그림 전에(깜빡임 없게). 규칙은 src/ui/theme.ts와 같음: 'dark' · 'light' · 없으면 기기 설정 */
+    /* 화면 테마를 첫 그림 전에(깜빡임 없게). 규칙은 src/ui/theme.ts와 같음: 'dark' · 'light' · 'system'(기기 설정 따름) · 없으면(안 골랐으면) 라이트 */
     (function () {
       var t = null;
       try { t = localStorage.getItem('debut-theme'); } catch (e) {}
-      if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      if (t === 'system') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      else if (t !== 'dark' && t !== 'light') t = 'light';
       document.documentElement.setAttribute('data-theme', t);
       document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#f3f3f1' : '#0b0b0c');
     })();
@@ -19,8 +20,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" />
   <title>DEBUT</title>
   <meta name="claude:search" content="K-POP 아이돌 매니저 텍스트 게임의 시험판. 하루마다 업무를 큐에 걸고, 진행되는 동안 업무폰에 멤버 연락이 쌓이며, 밤 정산과 멤버 수첩의 관계 한줄평으로 결과를 본다. 업무 문서 같은 3단 화면, 다크 · 라이트 테마 전환." />
-  <script type="module" crossorigin src="./assets/index-CoP4vGz2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BirUb50f.css">
+  <script type="module" crossorigin src="./assets/index-DkG442Hs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D8WQV0ph.css">
 </head>
 <body>
   <div id="app"></div>

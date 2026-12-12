@@ -12,21 +12,23 @@ function memStore(init: Record<string, string> = {}) {
 }
 
 describe('화면 테마', () => {
-  it('읽기: 없거나 이상한 값은 시스템', () => {
-    expect(readTheme(memStore())).toBe('system');
+  it('읽기: 없거나 이상한 값은 라이트(DEC-135), 직접 고른 시스템은 그대로', () => {
+    expect(readTheme(memStore())).toBe('light');
+    expect(readTheme(memStore({ [THEME_KEY]: 'system' }))).toBe('system');
     expect(readTheme(memStore({ [THEME_KEY]: 'dark' }))).toBe('dark');
     expect(readTheme(memStore({ [THEME_KEY]: 'light' }))).toBe('light');
-    expect(readTheme(memStore({ [THEME_KEY]: 'blue' }))).toBe('system');
-    expect(readTheme(null)).toBe('system');
-    expect(readTheme({ getItem: () => { throw new Error('막힘'); }, setItem: () => {}, removeItem: () => {} })).toBe('system');
+    expect(readTheme(memStore({ [THEME_KEY]: 'blue' }))).toBe('light');
+    expect(readTheme(null)).toBe('light');
+    expect(readTheme({ getItem: () => { throw new Error('막힘'); }, setItem: () => {}, removeItem: () => {} })).toBe('light');
   });
-  it('저장: 다크 · 라이트는 키에, 시스템은 키를 지움', () => {
+  it('저장: 다크 · 라이트 · 시스템 모두 키에 적음', () => {
     const st = memStore();
     saveTheme(st, 'light');
     expect(st.m.get(THEME_KEY)).toBe('light');
     expect(readTheme(st)).toBe('light');
     saveTheme(st, 'system');
-    expect(st.m.has(THEME_KEY)).toBe(false);
+    expect(st.m.get(THEME_KEY)).toBe('system');
+    expect(readTheme(st)).toBe('system');
     expect(() => saveTheme({ getItem: () => null, setItem: () => { throw new Error('가득'); }, removeItem: () => {} }, 'dark')).not.toThrow();
   });
   it('시스템은 기기 설정을 따름(기본 다크)', () => {
