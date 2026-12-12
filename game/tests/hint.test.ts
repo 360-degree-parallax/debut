@@ -107,6 +107,13 @@ describe('효과 한 줄 — 훑기(숫자 · 숨김 값 이름 없음)', () => 
     const waits = (s.chat?.threads ?? []).filter((t: ChatThread) => t.status === 'wait');
     for (const t of waits) for (const o of ['r0', 'r1', 'r2', 'line', 'join', 'watch']) clean(replyHint(s, t, o, R), `${t.tpl}/${o}`);
   });
+  it('합동 연습: 정해 주기 = 성공 쉬움, 알아서 = 호흡이 꽤(DEC-103)', () => {
+    const two = ids.slice(0, 2);
+    const order = taskHint(st, 'train_joint', 'order', two, R);
+    const free = taskHint(st, 'train_joint', 'free', two, R);
+    expect(free).not.toBe(order);
+    expect(free).toContain('꽤');
+  });
   it('모든 업무 · 방식(손패 · 고정 · 활동)', () => {
     for (const t of [...TASKS, ...FIXED_TASKS, ...ACT_TASKS]) for (const a of t.approaches) clean(taskHint(st, t.id, a.id, ids.slice(0, Math.max(1, t.arity)), R), `${t.id}/${a.id}`);
   });
