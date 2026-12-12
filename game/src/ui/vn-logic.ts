@@ -1,6 +1,8 @@
 // 비주얼 노벨 대화 화면(VnStage)의 순수 계산: 문장 나누기 · 타자 글자 수 · 말하는 사람 · 빛깔 · 그림 배율.
 // 화면 · 브라우저 API 없음 — 시험(tests/vn.test.ts)이 직접 부른다.
 
+import colorsJson from '../../data/member-colors.json';
+
 export interface VnLine { who: string; name?: string; text: string; mood?: string }
 
 /** 문장 끝(. ! ? … 뒤 공백 · 줄바꿈)에서 끊고, max줄을 넘으면 이웃 문장을 묶어 max줄로 맞춤. 빈 글은 []. */
@@ -99,3 +101,85 @@ export function tapStep(idx: number, last: number, typing: boolean): VnStep {
   if (idx < last) return { idx: idx + 1, done: false };
   return { idx, done: true };
 }
+
+// ── 멤버 컬러(DEC-121, 값은 data/member-colors.json 가안) ─────────────────────────────
+export interface MemberColors { colors: Record<string, string>; neutral: string; fallback: string[] }
+const COLORS = colorsJson as unknown as MemberColors;
+
+const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+/** #rrggbb → 상대 휘도(WCAG) */
+export function luminance(hex: string): number {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return 0;
+  const n = parseInt(m[1]!, 16);
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+/** 두 색의 대비(1~21) */
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+}
+/** 바탕색 위 글자색: 검정 · 흰색 중 대비가 큰 쪽(어떤 바탕이든 4.5:1 이상 나옴) */
+export function inkFor(bg: string): string {
+  return contrast(bg, '#ffffff') >= contrast(bg, '#000000') ? '#ffffff' : '#000000';
+}
+/** 사람 → 멤버 컬러와 글자색. 표에 없으면 id 글자 합으로 fallback에서 고름. 매니저 · 해설은 null(중립 회색은 CSS). */
+export function memberColor(who: string, cfg: MemberColors = COLORS, me = 'manager'): { bg: string; ink: string } | null {
+  if (!who || who === me) return null;
+  let bg = cfg.colors[who];
+  if (!bg) {
+    let h = 0;
+    for (const c of who) h = (h * 31 + c.charCodeAt(0)) % 9973;
+    bg = cfg.fallback.length ? cfg.fallback[h % cfg.fallback.length]! : cfg.neutral;
+  }
+  return { bg, ink: inkFor(bg) };
+}
+
+// ── 포토카드 틀 · 틀 밖 상반신 배치 ───────────────────────────────────────────────────
+export const BUST_PX = 256; // 상반신 그림 한 변
+export const BUST_BODY_W = 163; // 그림에서 몸이 차지하는 가로(투명 여백 뺀 값, 가안 — 지금 4명 그림 기준)
+export const BUST_OUT = 0.35; // 상반신 아래 이만큼이 틀 아래 선 밖(30~40%의 가운데)
+export const WIDE_MIN = 768;
+export interface VnLayoutIn { vw: number; vh: number; /** 틀 말고 쓰는 세로(선택지 · 안내 · 여백 · 좁은 화면의 버튼 묶음) */ reserved: number; /** 상반신 그림이 있는 장면인가(없으면 틀 밖 자리를 안 잡음) */ bust: boolean }
+export interface VnLayout { wide: boolean; frameW: number; frameH: number; /** 상반신 정수 배율(1~3), 상반신 없으면 0 */ k: number; /** 상반신이 틀 아래로 나오는 px */ out: number }
+const CLUSTER_COL = 76; // 넓은 화면 왼쪽 버튼 줄 폭
+
+/** 틀 크기와 상반신 정수 배율. 틀 폭 = 화면 − 24(넓은 화면은 최대 520, 왼쪽 버튼 줄 빼고), 높이 ≈ 화면의 58%(남는 세로 안에서). 배율은 머리 위 말풍선 자리(110px)가 남고 몸이 틀 폭을 크게 넘지 않는 가장 큰 정수. */
+export function vnLayout(i: VnLayoutIn): VnLayout {
+  const wide = i.vw >= WIDE_MIN;
+  const frameW = wide ? Math.min(520, i.vw - CLUSTER_COL - 16 - 32) : Math.max(200, i.vw - 24);
+  const want = Math.round(0.58 * i.vh);
+  if (!i.bust) return { wide, frameW, frameH: Math.max(160, Math.min(want, i.vh - i.reserved)), k: 0, out: 0 };
+  for (const k of [3, 2, 1]) {
+    const out = Math.round(BUST_PX * k * BUST_OUT);
+    const frameH = Math.min(want, i.vh - i.reserved - out);
+    const inside = BUST_PX * k - out;
+    if (BUST_BODY_W * k <= frameW * 0.95 && frameH >= inside + 110) return { wide, frameW, frameH, k, out };
+  }
+  const out = Math.round(BUST_PX * BUST_OUT);
+  return { wide, frameW, frameH: Math.max(170, Math.min(want, i.vh - i.reserved - out)), k: 1, out };
+}
+
+export type Slot = 'L' | 'R';
+export interface PairSlots { L: string | null; R: string | null; /** 지금 말하는 사람(앞) */ front: string | null }
+/** 두 사람 대화 배치: 말한 순서대로 왼쪽 → 오른쪽 자리에 서고, 한 번 선 자리는 안 바뀜(앞 · 뒤만 바뀜). 셋째부터는 방금 말한 사람이 아닌 쪽 자리를 이어받음. 매니저 · 해설 줄은 배치를 안 바꿈. */
+export function pairSlots(lines: readonly VnLine[], idx: number, has: (who: string) => boolean = () => true, me = 'manager'): PairSlots {
+  const r: PairSlots = { L: null, R: null, front: null };
+  for (let i = 0; i <= Math.min(idx, lines.length - 1); i++) {
+    const w = lines[i]!.who;
+    if (!w || w === me || !has(w)) continue;
+    if (r.L !== w && r.R !== w) {
+      if (!r.L) r.L = w;
+      else if (!r.R) r.R = w;
+      else if (r.front === r.L) r.R = w; // 방금 말한 쪽은 그대로, 다른 쪽을 바꿈
+      else r.L = w;
+    }
+    r.front = w;
+  }
+  return r;
+}
+/** 말풍선 쪽: 말하는 사람이 왼쪽이면 오른쪽 위, 오른쪽이면 왼쪽 위 */
+export const bubbleSide = (slot: Slot | null): 'right' | 'left' => (slot === 'R' ? 'left' : 'right');
+/** 무대 조명 · 반짝임을 켤 장소(연습실 · 무대 · 대기실) */
+export const STAGE_PLACES: readonly string[] = ['practice-room', 'stage', 'backstage'];
+export const isStagePlace = (place: string | undefined | null): boolean => !!place && STAGE_PLACES.includes(place);
