@@ -3,12 +3,9 @@ import { calOf, weekday } from '../core/calendar';
 import type { GameState } from '../core/model';
 import { F } from '../game';
 import './statusbar.css';
+import { DDay, Money, money } from './num';
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
-const man = (v: number) => {
-  const a = Math.abs(v);
-  return a >= 100000 ? `${Math.round(v / 10000).toLocaleString('ko-KR')}만` : a >= 10000 ? `${(Math.round(v / 1000) / 10).toLocaleString('ko-KR')}만` : `${Math.round(v).toLocaleString('ko-KR')}원`;
-};
 
 /** 하루 때(오전 · 오후 · 밤). 시계 숫자 대신. */
 function partOf(s: GameState): string {
@@ -26,9 +23,9 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
   return (
     <header class="sbar sb2">
       {note && <span class="sb-note">{note}</span>}
-      <span class="sb-chip" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span>D-<b>{left}</b></>}</span>
+      <span class="sb-chip" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}</span>
       <span class="sb-date">{date}</span>
-      <span class="sb-money" aria-label={`잔고 ${man(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b>{man(s.company.balance)}</b></span>
+      <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
       <span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span>
     </header>
   );

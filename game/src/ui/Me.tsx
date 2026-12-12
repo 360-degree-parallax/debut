@@ -1,7 +1,7 @@
 // 「나」 탭(W06, DEC-102): 안쪽 탭 [현황][회사][설정]. 현황 = 기력 · 역량 5분야(펼치면 기술 셋) · 목표 장부 · 회사 돈 한눈.
 // 회사 상세는 [회사], 테마 · 저장(내보내기 · 불러오기) · 플레이 기록은 [설정]. 값은 notebook-view.ts, 분야 이름은 manager.ts COMPETENCES(이름 단일 출처).
 import { useState } from 'preact/hooks';
-import { won } from '../core/ledger';
+import { Money } from './num';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { CompanyBook, CompanyPanel } from './Company';
@@ -111,8 +111,8 @@ function Home({ s, goCompany }: { s: GameState; goCompany: () => void }) {
       </ul>
       <h2>돈</h2>
       <div class="mb-sum me-money">
-        <div><span class="muted small">잔고</span><b>{won(m.balance)}</b></div>
-        <div><span class="muted small">이달 손익</span><b class={m.monthNet === null ? '' : m.monthNet < 0 ? 'neg' : 'pos'}>{m.monthNet === null ? '아직 없음' : won(m.monthNet, true)}</b></div>
+        <div><span class="muted small">잔고</span><b><Money v={m.balance} /></b></div>
+        <div><span class="muted small">이달 손익</span><b class={m.monthNet === null ? '' : m.monthNet < 0 ? 'neg' : 'pos'}>{m.monthNet === null ? '아직 없음' : <Money v={m.monthNet} sign />}</b></div>
         <div><span class="muted small">정산 흑자</span><b>{m.blackMembers ? `${m.blackMembers}/${m.members}명` : '아직 없음'}</b></div>
       </div>
       <button class="me-more" onClick={goCompany}>회사 자세히</button>

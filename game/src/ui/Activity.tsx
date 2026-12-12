@@ -5,7 +5,7 @@ import {
   ACT_DATA, activityView, markSeen, memberLayers, pendingActivity, proposeShift,
   type AwardResult, type CycleRecord, type ShiftDir, type WeekRank,
 } from '../core/activity';
-import { won } from '../core/ledger';
+import { Money, Num, Rank } from './num';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import './activity.css';
@@ -13,7 +13,6 @@ import { shiftHint } from '../core/hint';
 import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
-const fmt = (n: number) => n.toLocaleString('ko-KR');
 const PHASE_NAME = { gap: '공백기', prep: '컴백 준비', live: '활동기' } as const;
 
 /** 오늘 장면 맨 위: 단계 한 줄 + 고정 일정 한 줄(「06:00 사녹 출근 · 14:00 팬싸인회」) + 프로듀서 한 줄. */
@@ -27,7 +26,7 @@ export function ActivityHead({ s }: { s: GameState }) {
       {sched && <p class="act-sched">{sched}</p>}
       {!sched && v.phase === 'live' && v.rest && <p class="act-sched quiet">{ACT_DATA.lines.restDay}</p>}
       {v.producer && <p class="act-prod">{v.producer}</p>}
-      <p class="act-fans">팬 <b>{fmt(v.fans.core + v.fans.light)}</b>명 <span>(코어 {fmt(v.fans.core)} · 라이트 {fmt(v.fans.light)})</span></p>
+      <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b> <span>(코어 <Num value={v.fans.core} /> · 라이트 <Num value={v.fans.light} />)</span></p>
     </div>
   );
 }
@@ -86,13 +85,13 @@ const PART_NAME = { music: '음원', album: '앨범', broadcast: '방송', vote:
 
 function RankCard({ s, r, close }: { s: GameState; r: WeekRank; close: () => void }) {
   const W = ACT_DATA.rankWord;
-  const head = r.win ? '1위' : r.nominee ? `${r.rank}위 · 1위 후보` : `${r.rank}위`;
+  const head = r.win ? <Rank n={1} /> : r.nominee ? <><Rank n={r.rank} /> · <Rank n={1} /> 후보</> : <Rank n={r.rank} />;
   return (
     <div class="act-rank">
       <p class="act-kicker">활동 {r.week}주째 · 이번 주 음방 순위</p>
-      <h2 class={`act-big ${r.win ? 'win' : r.nominee ? 'nom' : ''}`}>{s.group.name || '우리 팀'} {head}<small> / {r.teams}팀</small></h2>
+      <h2 class={`act-big ${r.win ? 'win' : r.nominee ? 'nom' : ''}`}>{s.group.name || '우리 팀'} {head}<small> / <Num value={r.teams} unit="팀" /></small></h2>
       <ol class="act-top">
-        {r.top.map((t, i) => <li key={i} class={t === s.group.name ? 'us' : ''}><span>{i + 1}</span>{t}</li>)}
+        {r.top.map((t, i) => <li key={i} class={t === s.group.name ? 'us' : ''}><span class="num">{i + 1}</span>{t}</li>)}
       </ol>
       <dl class="act-words">
         {(Object.keys(PART_NAME) as (keyof typeof PART_NAME)[]).map((k) => (
@@ -108,24 +107,24 @@ function RankCard({ s, r, close }: { s: GameState; r: WeekRank; close: () => voi
 function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () => void }) {
   const L = ACT_DATA.lines;
   const net = rec.revenue - rec.production;
-  const best = rec.win ? '1위' : rec.bestRank ? `${rec.bestRank}위${rec.nominee ? ' (1위 후보)' : ''}` : '순위 없음';
+  const best = rec.win ? <Rank n={1} /> : rec.bestRank ? <><Rank n={rec.bestRank} />{rec.nominee ? <> (<Rank n={1} /> 후보)</> : ''}</> : '순위 없음';
   return (
     <div class="mbook act-settle">
       <div class="mb-head"><h2>{rec.debut ? '데뷔 활동' : `${rec.cycle}번째 활동`} 결산</h2><span class="muted small">DAY {rec.comeback + 1} ~ {rec.end + 1}</span></div>
       <div class="mb-sum">
         <div><span class="muted small">최고 순위</span><b>{best}</b></div>
         <div><span class="muted small">1위</span><b>{rec.win ? '했다' : '못 했다'}</b></div>
-        <div><span class="muted small">늘어난 팬</span><b class="pos">+{fmt(rec.gain.core + rec.gain.light)}</b></div>
+        <div><span class="muted small">늘어난 팬</span><b class="pos"><Num value={rec.gain.core + rec.gain.light} sign /></b></div>
       </div>
       <table class="mb-table">
         <tbody>
-          <tr><td>팬 수</td><td class="num">코어 {fmt(rec.fans.core)} · 라이트 {fmt(rec.fans.light)}</td></tr>
-          <tr><td>이번 활동 늘어난 팬</td><td class="num">코어 +{fmt(rec.gain.core)} · 라이트 +{fmt(rec.gain.light)}</td></tr>
+          <tr><td>팬 수</td><td class="num">코어 <Num value={rec.fans.core} /> · 라이트 <Num value={rec.fans.light} /></td></tr>
+          <tr><td>이번 활동 늘어난 팬</td><td class="num">코어 <Num value={rec.gain.core} sign /> · 라이트 <Num value={rec.gain.light} sign /></td></tr>
           <tr><td>음원</td><td class="num">{ACT_DATA.musicWord[rec.music]}</td></tr>
           <tr><td>여론</td><td class="num">{ACT_DATA.opinionWord[rec.opinion]}</td></tr>
           <tr><td>음방 · 팬싸</td><td class="num">무대 {rec.shows}번 · 팬싸 {rec.fansigns}번</td></tr>
-          <tr><td>앨범 판매</td><td class="num">{fmt(rec.albumSales)}장</td></tr>
-          <tr><td>정산</td><td class="num"><span class="pos">+{won(rec.revenue)}</span> − 제작 {won(rec.production)} = <b class={net < 0 ? 'neg' : 'pos'}>{won(net, true)}</b></td></tr>
+          <tr><td>앨범 판매</td><td class="num"><Num value={rec.albumSales} unit="장" /></td></tr>
+          <tr><td>정산</td><td class="num"><span class="pos">+<Money v={rec.revenue} /></span> − 제작 <Money v={rec.production} /> = <b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></td></tr>
         </tbody>
       </table>
       {rec.concept && <p class="mb-note act-concept"><b>이번 콘셉트 평</b> 「{rec.concept.name}」 · {rec.concept.title} — {rec.concept.text}</p>}

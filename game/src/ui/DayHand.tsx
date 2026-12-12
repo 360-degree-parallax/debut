@@ -25,6 +25,7 @@ import { Fx } from './Fx';
 import { MemberFace } from './Face';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
+import { Num, Pct } from './num';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
@@ -110,7 +111,7 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
       </div>
       <ul class="peek-skills">
         {memberSkills(s, id, R).map((k) => (
-          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em>{k.v}</em></span>
+          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={k.v} /></em></span>
             <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${k.gain}` : ''}</small></li>
         ))}
       </ul>
@@ -189,7 +190,7 @@ function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: Slot
                 <span class="tile-txt"><b>{title}</b>{ids.length > 0 && <span class="tile-who">{whoText(s, ids)}</span>}</span>
               </span>
               <span class="tile-foot">
-                {chance !== null ? <span>{H.success} <b>{chance}%</b></span> : <span class="muted">{appr}</span>}
+                {chance !== null ? <span>{H.success} <b><Pct v={chance} /></b></span> : <span class="muted">{appr}</span>}
                 {chance !== null && appr && <em>{appr}</em>}
               </span>
               {p.conflicts.length > 0 && <span class="tile-warn">{p.conflicts.map((c) => <em key={c}>{CONFLICT_TEXT[c]}</em>)}</span>}
@@ -266,7 +267,7 @@ function PickCards({ rows, sel, setSel, filter, setFilter }: { rows: CardRow[]; 
                   <b class="wc-title">{r.title}</b>
                   {r.who && <span class="wc-who">{r.who}</span>}
                   {r.chance !== null && (
-                    <span class="wc-chance"><b>{r.chance}%</b><span class="bar2" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, r.chance))}%` }} /></span></span>
+                    <span class="wc-chance"><b><Pct v={r.chance} /></b><span class="bar2" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, r.chance))}%` }} /></span></span>
                   )}
                   <Chips chips={r.chips} />
                   {!r.chips.length && r.fx && !on && <span class="fx one">{r.fx}</span>}

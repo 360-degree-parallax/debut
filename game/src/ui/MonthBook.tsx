@@ -2,7 +2,7 @@
 // 숨김 값(대표 성향 이름 · 관계 숫자 · 점수 · 신임 변화량)은 보여 주지 않는다. 엔진이 만든 글과 돈 숫자만.
 import { useState } from 'preact/hooks';
 import { idolBadge } from '../core/idol';
-import { won } from '../core/ledger';
+import { Money } from './num';
 import { blackPair, pendingSheets } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
 import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
@@ -52,7 +52,7 @@ function MoneyRows({ rows, sign }: { rows: Record<string, number>; sign: '−' |
   if (list.length === 0) return <p class="muted small">없음</p>;
   return (
     <table class="mb-table">
-      <tbody>{list.map(([k, v]) => <tr key={k}><td>{k}</td><td class="num">{sign}{won(v)}</td></tr>)}</tbody>
+      <tbody>{list.map(([k, v]) => <tr key={k}><td>{k}</td><td class="num">{sign}<Money v={v} /></td></tr>)}</tbody>
     </table>
   );
 }
@@ -65,13 +65,13 @@ function Book({ rep }: { rep: MonthReport }) {
   return (
     <>
       <div class="mb-sum">
-        <div><span class="muted small">달 시작</span><b>{won(b.start)}</b></div>
-        <div><span class="muted small">이달</span><b class={net < 0 ? 'neg' : 'pos'}>{won(net, true)}</b></div>
-        <div><span class="muted small">잔고</span><b>{won(b.end)}</b></div>
+        <div><span class="muted small">달 시작</span><b><Money v={b.start} /></b></div>
+        <div><span class="muted small">이달</span><b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></div>
+        <div><span class="muted small">잔고</span><b><Money v={b.end} /></b></div>
       </div>
-      <h3>나간 돈 <span class="muted">{won(total(b.out))}</span></h3>
+      <h3>나간 돈 <span class="muted"><Money v={total(b.out)} /></span></h3>
       <MoneyRows rows={b.out} sign="−" />
-      <h3>들어온 돈 <span class="muted">{won(total(b.in))}</span></h3>
+      <h3>들어온 돈 <span class="muted"><Money v={total(b.in)} /></span></h3>
       <MoneyRows rows={b.in} sign="+" />
       <p class="hint">{b.days}일 동안. 정산 입금 · 바로잡은 돈은 다음 달 장부에 적힌다.</p>
     </>
@@ -82,7 +82,7 @@ function Settle({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
   if (!rep.sheets) return <p class="muted">데뷔 전이라 정산서가 없다. 연습생은 손익이 없다.</p>;
   return (
     <>
-      <p class="hint">그룹 매출 {won(rep.sheets[0]?.revenue ?? 0)} · 멤버 몫은 인원수로 나눈 뒤 배분만큼.</p>
+      <p class="hint">그룹 매출 <Money v={rep.sheets[0]?.revenue ?? 0} /> · 멤버 몫은 인원수로 나눈 뒤 배분만큼.</p>
       <BlackLine s={s} day={rep.day} />
       {rep.sheets.map((sh) => <Sheet key={sh.member} s={s} sh={sh} run={run} />)}
     </>
@@ -94,7 +94,7 @@ export function BlackLine({ s, day }: { s: GameState; day?: number }) {
   const b = blackPair(s, day);
   return (
     <p class="small black-line">
-      회사 이달 손익 {b.companyNet === null ? '아직 없음' : <b class={b.companyNet < 0 ? 'neg' : 'pos'}>{won(b.companyNet, true)}</b>}
+      회사 이달 손익 {b.companyNet === null ? '아직 없음' : <b class={b.companyNet < 0 ? 'neg' : 'pos'}><Money v={b.companyNet} sign /></b>}
       {' · '}정산서 흑자 {b.blackMembers ? <b class="pos">{b.blackMembers}/{b.members}명</b> : '아직 없음'}
     </p>
   );
@@ -106,24 +106,24 @@ function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
   return (
     <div class={`sheet ${canChoose ? 'open' : ''}`}>
       <div class="sheet-head"><b>{nameOf(s, sh.member)}</b>
-        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>손익 {won(sh.result, true)}</span></div>
+        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>손익 <Money v={sh.result} sign /></span></div>
       <table class="mb-table">
         <tbody>
-          <tr><td>내 몫</td><td class="num">+{won(sh.share)}</td></tr>
+          <tr><td>내 몫</td><td class="num">+<Money v={sh.share} /></td></tr>
           {sh.deductions.map((d) => (
             <tr key={d.id} class={d.fixed ? 'fixed' : d.flagged ? 'flag' : ''}>
               <td>공제 · {d.label}{d.flagged && !d.fixed && <span class="flag-tag">회사가 낼 돈 같음</span>}{d.fixed && <span class="fix-tag">바로잡음</span>}</td>
-              <td class="num">{d.fixed ? <s>−{won(d.amount)}</s> : `−${won(d.amount)}`}</td>
+              <td class="num">{d.fixed ? <s>−<Money v={d.amount} /></s> : <>−<Money v={d.amount} /></>}</td>
             </tr>
           ))}
-          {sh.carried > 0 && <tr><td>지난달까지 못 갚은 돈</td><td class="num">−{won(sh.carried)}</td></tr>}
+          {sh.carried > 0 && <tr><td>지난달까지 못 갚은 돈</td><td class="num">−<Money v={sh.carried} /></td></tr>}
         </tbody>
       </table>
-      {sh.done && sh.paid > 0 && <p class="small">입금 {won(sh.paid)}</p>}
+      {sh.done && sh.paid > 0 && <p class="small">입금 <Money v={sh.paid} /></p>}
       {sh.done && sh.result < 0 && <p class="small muted">마이너스는 다음 달로 넘어간다.</p>}
       {canChoose && (
         <div class="row sheet-act">
-          <button class="primary" onClick={() => run((x) => act.settle(x, sh.member, 'fix'))}>바로잡기 <span class="small">(회사가 {won(flagged.reduce((a, d) => a + d.amount, 0))} 부담)</span></button>
+          <button class="primary" onClick={() => run((x) => act.settle(x, sh.member, 'fix'))}>바로잡기 <span class="small">(회사가 <Money v={flagged.reduce((a, d) => a + d.amount, 0)} /> 부담)</span></button>
           <button onClick={() => run((x) => act.settle(x, sh.member, 'cover'))}>덮기</button>
         </div>
       )}

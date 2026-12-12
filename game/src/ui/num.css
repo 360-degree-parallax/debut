@@ -1,0 +1,5 @@
+/* 숫자 표시(num.tsx): 숫자 = --font-num · 고정폭, 단위 = 본문 글꼴 · 작고 흐리게. 색은 부모(.pos / .neg)를 따름. */
+.nm { white-space: nowrap; }
+.nm .num, .nm b.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: inherit; }
+.nm small { font-family: var(--font-body, inherit); font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--t-muted); margin-left: 1px; letter-spacing: var(--ls-body); }
+.nm.dd { font-family: var(--font-num); font-variant-numeric: tabular-nums; }

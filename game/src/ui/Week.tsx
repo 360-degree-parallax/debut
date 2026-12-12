@@ -14,6 +14,7 @@ import {
 } from '../core/week';
 import { act, F, R } from '../game';
 import { ComebackPlan } from './Activity';
+import { Num, Pct } from './num';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -144,7 +145,7 @@ function ActionCard({ s, w, a, run, onErr }: { s: GameState; w: WeekState; a: Ac
   const full = slotsUsed(w) + a.slots > w.budget;
   return (
     <div class={`task ${lock ? 'lock' : ''}`}>
-      <div><b>{a.name}</b> <span class="muted small">{a.slots}칸 · 기력 {a.energy}{p !== null ? ` · ${SKILL_NAME[a.check!.skill]} 판정 ${p}%` : ''}</span></div>
+      <div><b>{a.name}</b> <span class="muted small"><Num value={a.slots} unit="칸" /> · 기력 <Num value={a.energy} />{p !== null ? <> · {SKILL_NAME[a.check!.skill]} 판정 <Pct v={p} /></> : ''}</span></div>
       <div class="small muted">{a.desc}</div>
       {lock ? <div class="small lock">{lock}</div> : (
         <div class="row">

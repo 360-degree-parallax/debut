@@ -2,7 +2,7 @@
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)과 아직 모르는 좋아함 · 싫어함은 보여 주지 않음.
 import { useEffect, useState } from 'preact/hooks';
 import { giftBlock, knownOf, profileView, type GiftBlock, type GiftResult } from '../core/bonds';
-import { won } from '../core/ledger';
+import { Money } from './num';
 import type { GameState } from '../core/model';
 import { GIFT_TAGS } from '../core/profile';
 import { act, R } from '../game';
@@ -75,14 +75,14 @@ export function ProfileBody({ s, id, run }: { s: GameState; id: string; run: Run
             </div>
           )}
           <div class="pf-acts">
-            <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small">{won(R.profile.gift.cost)}</span></button>
+            <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small"><Money v={R.profile.gift.cost} /></span></button>
             {block && <span class="muted small">{BLOCK_TEXT[block]}</span>}
           </div>
         </>
       )}
       {gift && (
         <div class="pf-gift">
-          <p class="small">무엇을 줄까. 한 번에 {won(R.profile.gift.cost)}.</p>
+          <p class="small">무엇을 줄까. 한 번에 <Money v={R.profile.gift.cost} />.</p>
           <div class="pf-tags">
             {GIFT_TAGS.map((t) => <button key={t} class="pf-tag" disabled={!!giftBlock(s, id, R, t)} onClick={() => give(t)}>{t}</button>)}
           </div>

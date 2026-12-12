@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { annualView, type AnnualScene } from '../core/annual';
 import { exitView } from '../core/exit';
 import { pendingLife } from '../core/life-night';
-import { won } from '../core/ledger';
+import { Money } from './num';
 import type { GameState, Incident } from '../core/model';
 import { pressHint } from '../core/press';
 import { act, R } from '../game';
@@ -51,7 +51,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
             {v.money.map((o) => (
               <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
                 <span>{o.label}</span>
-                {o.cost !== null && <span class="pct">매달 {won(o.cost)}</span>}
+                {o.cost !== null && <span class="pct">매달 <Money v={o.cost} /></span>}
                 {o.block && <span class="lock">{o.block}</span>}
               </button>
             ))}
@@ -111,7 +111,7 @@ export function PressNote({ s, inc }: { s: GameState; inc: Incident }) {
     <div class="press-note">
       <p class="press-kind">{h.kind} · 덮기 · 밝히기 · 기다리기</p>
       <ul>{h.lines.map((l) => <li key={l.id}>{l.text}</li>)}</ul>
-      <p class="small muted">덮는 데 {won(h.cost)}{h.money ? '' : ' — 잔고가 모자라 인맥을 쓴다'}</p>
+      <p class="small muted">덮는 데 <Money v={h.cost} />{h.money ? '' : ' — 잔고가 모자라 인맥을 쓴다'}</p>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import './feed.css';
 import { Album } from './pulse/Album';
+import { Money, Num } from './num';
 import { store } from './pulse/store';
 import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
 
@@ -20,8 +21,6 @@ type Run = (f: (s: GameState) => unknown) => void;
 type Seg = 'mail' | 'news' | 'pulse' | 'buzz';
 type Inbox = (chans: readonly ('mail' | 'news' | 'system')[]) => ComponentChildren;
 
-const fmtN = (n: number) => n.toLocaleString('ko-KR');
-const won = (n: number) => `${Math.round(n / 10000).toLocaleString('ko-KR')}만원`;
 
 const SEG_ICON: Record<Seg, string> = { mail: 'news-mail', news: 'news-article', pulse: 'news-pulse', buzz: 'news-buzz' };
 
@@ -92,9 +91,9 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
             <Rel members={p.members} src={p.src} />
             {p.scheduled
               ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
-              : <div class="pcount"><span>좋아요 <b class="num">{fmtN(p.likes)}</b></span><span>댓글 <b class="num">{fmtN(p.comments)}</b></span>{p.frozen && <span class="muted">마감</span>}</div>}
+              : <div class="pcount"><span>좋아요 <b><Num value={p.likes} /></b></span><span>댓글 <b><Num value={p.comments} /></b></span>{p.frozen && <span class="muted">마감</span>}</div>}
             {p.lines.length > 0 && <ul class="plines">{p.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-            {p.similar > 0 && <div class="similar">비슷한 댓글 {fmtN(p.similar)}개</div>}
+            {p.similar > 0 && <div class="similar">비슷한 댓글 <Num value={p.similar} unit="개" /></div>}
           </li>
         ))}
       </ul>
@@ -136,7 +135,7 @@ function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
         <div class="ftask-opts">
           {(['ignore', 'notice', 'report', 'legal'] as TrollChoice[]).map((c) => (
             <button key={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
-              {TROLL_LABEL[c]}{c === 'legal' ? ` · ${won(cost)}` : ''}
+              {TROLL_LABEL[c]}{c === 'legal' ? <> · <Money v={cost} /></> : ''}
             </button>
           ))}
         </div>
@@ -235,7 +234,7 @@ function Buzz({ s }: { s: GameState }) {
               {hot.map((h, i) => (
                 <tr key={h.id}>
                   <td class="num">{i + 1}</td><td><span class={`htag t-${h.tag}`}>{h.tag}</span></td>
-                  <td>{h.title}<Rel members={h.members} src={h.src} /></td><td class="num">{fmtN(h.up)}</td>
+                  <td>{h.title}<Rel members={h.members} src={h.src} /></td><td class="num"><Num value={h.up} /></td>
                 </tr>
               ))}
             </tbody>

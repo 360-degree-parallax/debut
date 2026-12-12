@@ -1,5 +1,6 @@
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
 // 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
+import type { ComponentChildren } from 'preact';
 import { NpcFace, npcHas } from './Npc';
 import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
@@ -15,10 +16,9 @@ import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
 import './opening.css';
 import './company.css';
+import { Dur, Money, Num } from './num';
 
 type Run = (f: (s: GameState) => unknown) => void;
-const won = (v: number) => (v >= 10000 ? `${Math.round(v / 10000).toLocaleString('ko-KR')}만원` : `${v.toLocaleString('ko-KR')}원`);
-const hours = (min: number) => (min % 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min / 60}시간`);
 
 // ── 프롤로그 ───────────────────────────────────────
 export function Prologue({ run }: { run: Run }) {
@@ -106,11 +106,11 @@ const BLOCK_TEXT: Record<CastBlock, string> = {
   '오늘 후보': '',
 };
 
-function routeCost(r: CastRoute): string {
+function routeCost(r: CastRoute): ComponentChildren {
   const C = R.opening;
-  if (r === 'street') return `${hours(C.street.minutes)} · 기력 ${C.street.energy} · ${won(C.street.cost)}`;
-  if (r === 'audition') return `하루 전부 · 기력 ${C.audition.energy} · 대관비 ${won(C.audition.fee)}`;
-  return `${hours(C.released.minutes)} · 기력 ${C.released.energy} · ${needText(C.released.need)}`;
+  if (r === 'street') return <><Dur min={C.street.minutes} /> · 기력 <Num value={C.street.energy} /> · <Money v={C.street.cost} /></>;
+  if (r === 'audition') return <>하루 전부 · 기력 <Num value={C.audition.energy} /> · 대관비 <Money v={C.audition.fee} /></>;
+  return <><Dur min={C.released.minutes} /> · 기력 <Num value={C.released.energy} /> · {needText(C.released.need)}</>;
 }
 
 export function Casting({ s, run }: { s: GameState; run: Run }) {
@@ -121,7 +121,7 @@ export function Casting({ s, run }: { s: GameState; run: Run }) {
   const RT = OPENING_TEXT.routes as Record<CastRoute, { name: string; desc: string }>;
   return (
     <div class="casting">
-      <h2>보충 캐스팅 <span class="muted">데뷔조 {s.members.length}/{R.opening.debutTeamSize} · 오늘 남은 시간 {hours(Math.max(0, minutesLeft(s, R)))}</span></h2>
+      <h2>보충 캐스팅 <span class="muted">데뷔조 {s.members.length}/{R.opening.debutTeamSize} · 오늘 남은 시간 <Dur min={Math.max(0, minutesLeft(s, R))} /></span></h2>
       {canAct && (
         <div class="routes">
           {routes.map((r) => {

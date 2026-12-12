@@ -6,6 +6,7 @@ import {
   type FinanceOption,
 } from '../core/company';
 import { won } from '../core/ledger';
+import { Money } from './num';
 import { blackPair } from '../core/notebook';
 import type { CompanyMonth, GameState } from '../core/model';
 import { R } from '../game';
@@ -57,7 +58,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
           <p class="co-kicker">회사 · 이사 이야기</p>
           <h2>대표가 부동산 앱 화면을 내민다</h2>
           <p class="bubble co-bubble"><b>대표</b> 「몇 달째 계속 남았어. 이제 {o.to} 회사처럼 굴 때야. 연습실도 숙소도 넓히자.」</p>
-          <p class="small">새 사무실로 가면 한 달 고정비가 {won(fixedNow)}에서 {won(fixedNext)}로 는다. 대신 더 큰 일정이 들어온다.</p>
+          <p class="small">새 사무실로 가면 한 달 고정비가 <Money v={fixedNow} />에서 <Money v={fixedNext} />로 는다. 대신 더 큰 일정이 들어온다.</p>
           <div class="co-choices">
             <button class="co-choice go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) note(x, 'tier', t); })}>
               <b>간다</b><span class="small">{o.to} 회사로 올라선다</span>
@@ -78,14 +79,14 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
           <p class="co-kicker">회사 · 살림 줄이기</p>
           <h2>잔고가 몇 달째 바닥이다</h2>
           <p class="bubble co-bubble"><b>대표</b> 「셋 중 하나는 줄여야 해. 매니저가 골라. 애들 얼굴 보는 건 너니까.」</p>
-          <p class="small">한 달 고정비 지금 {won(fixedNow)}. 다시 몇 달 이어 남으면 되돌린다.</p>
+          <p class="small">한 달 고정비 지금 <Money v={fixedNow} />. 다시 몇 달 이어 남으면 되돌린다.</p>
           <div class="co-choices">
             {cutOptions(R).map((c) => {
               const before = (day[c.cat] ?? 0) * R.idol.monthDays;
               return (
                 <button key={c.id} class="co-choice" onClick={() => run((x) => { if (chooseCut(x, R, c.id)) note(x, 'cut', `${c.label}. 한 달 ${c.cat} 값이 ${won(before * c.scale)}로 줄었다.`); })}>
                   <b>{c.label}</b>
-                  <span class="small">한 달 {c.cat} {won(before)} → {won(before * c.scale)}</span>
+                  <span class="small">한 달 {c.cat} <Money v={before} /> → <Money v={before * c.scale} /></span>
                 </button>
               );
             })}
@@ -102,7 +103,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
         <p class="co-kicker">회사 · 돈 이야기</p>
         <h2>대표가 투자 이야기를 꺼낸다</h2>
         <p class="bubble co-bubble"><b>대표</b> 「돈 넣겠다는 데가 있어. 대신 숫자를 매달 보고하래. 어떻게 생각해?」</p>
-        <p class="small">잔고 {won(s.company.balance)} · 한 달 고정비 {won(fixedNow)}</p>
+        <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedNow} /></p>
         <div class="co-choices">
           <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'invest')} />
           <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'loan')} />
@@ -124,8 +125,8 @@ export function CompanyPanel({ s, run }: { s: GameState; run: Run }) {
   return (
     <section class="co-panel">
       <h2>회사 살림</h2>
-      <div class="small">체급 <b>{s.company.tier}</b> · 한 달 고정비 {won(fixedPerMonth(s.company.tier, R, ops?.cuts))}</div>
-      {ops?.loan && <div class="small">빌린 돈: 달마다 {won(ops.loan.perMonth)}씩, {ops.loan.left}달 남음</div>}
+      <div class="small">체급 <b>{s.company.tier}</b> · 한 달 고정비 <Money v={fixedPerMonth(s.company.tier, R, ops?.cuts)} /></div>
+      {ops?.loan && <div class="small">빌린 돈: 달마다 <Money v={ops.loan.perMonth} />씩, {ops.loan.left}달 남음</div>}
       {cuts.length > 0 && <div class="small">줄인 것: {cuts.map((c) => c.label).join(' · ')}</div>}
       {fin.length > 0 && <button class="co-open" onClick={() => setOpen(true)}>돈 구하기</button>}
       {open && (
@@ -133,7 +134,7 @@ export function CompanyPanel({ s, run }: { s: GameState; run: Run }) {
           <div class="co-scene">
             <p class="co-kicker">회사 · 돈 구하기</p>
             <h2>잔고가 고정비를 못 버틴다</h2>
-            <p class="small">잔고 {won(s.company.balance)} · 한 달 고정비 {won(fixedPerMonth(s.company.tier, R, ops?.cuts))}</p>
+            <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedPerMonth(s.company.tier, R, ops?.cuts)} /></p>
             <div class="co-choices">
               <FinanceButtons run={run} opts={fin} onDone={() => setOpen(false)} />
               <button class="co-choice" onClick={() => setOpen(false)}><b>그만둔다</b><span class="small">빌리지 않는다</span></button>
@@ -158,7 +159,7 @@ export function CompanyBook({ s }: { s: GameState }) {
       <div class="mb-sum">
         <div><span class="muted small">체급</span><b>{s.company.tier}</b></div>
         <div><span class="muted small">이어 남은 달</span><b>{ops.plus}달</b></div>
-        <div><span class="muted small">잔고</span><b>{won(s.company.balance)}</b></div>
+        <div><span class="muted small">잔고</span><b><Money v={s.company.balance} /></b></div>
       </div>
       {list.length === 0
         ? <p class="muted small">아직 마감한 달이 없다.</p>
@@ -169,16 +170,16 @@ export function CompanyBook({ s }: { s: GameState }) {
               {list.map((h) => (
                 <tr key={h.day}>
                   <td>{h.month}달째{h.tier !== s.company.tier ? <span class="muted small"> ({h.tier})</span> : null}</td>
-                  <td class="num">{won(sum(h.income, FINANCE_IN))}</td>
-                  <td class="num">{won(sum(h.spend))}</td>
-                  <td class={`num ${h.net < 0 ? 'neg' : 'pos'}`}>{won(h.net, true)}</td>
+                  <td class="num"><Money v={sum(h.income, FINANCE_IN)} /></td>
+                  <td class="num"><Money v={sum(h.spend)} /></td>
+                  <td class={`num ${h.net < 0 ? 'neg' : 'pos'}`}><Money v={h.net} sign /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       <p class="small">정산서 흑자(멤버 몫에서 공제를 다 갚은 뒤): {bp.blackMembers ? `${bp.blackMembers}/${bp.members}명` : '아직 없음'}</p>
-      {ops.loan && <p class="small">빌린 돈: 달마다 {won(ops.loan.perMonth)}씩, {ops.loan.left}달 남음</p>}
+      {ops.loan && <p class="small">빌린 돈: 달마다 <Money v={ops.loan.perMonth} />씩, {ops.loan.left}달 남음</p>}
       {up.to && <p class="small">{up.to} 회사가 되려면: {up.missing.length ? up.missing.join(' · ') : '조건을 다 채웠다'}</p>}
       <p class="hint">빌린 돈 · 투자금은 번 돈에 넣지 않는다. 데뷔 전에는 버는 돈이 없다.</p>
     </>

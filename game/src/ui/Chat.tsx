@@ -16,11 +16,11 @@ import { act, R } from '../game';
 import { MemberFace, PreloadArt } from './Face';
 import { faceSpec } from '../core/face';
 import './chat.css';
+import { Clock } from './num';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
-const hhmm = (at: number) => `${String(Math.floor((at % 1440) / 60) % 24).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
 const dayLabel = (s: GameState, at: number) => {
   const d = Math.floor(at / 1440);
   return d === s.day ? '' : d === s.day - 1 ? '어제 ' : `DAY ${d + 1} `;
@@ -232,12 +232,12 @@ const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system'
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
 function BubbleView({ s, b, prev, next }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble }) {
-  if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span></p>;
+  if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
   const head = !prev || isNote(prev) || prev.from !== b.from;
   const tail = !next || isNote(next) || next.from !== b.from;
-  const time = tail ? <span class="t">{dayLabel(s, b.at)}{hhmm(b.at)}</span> : null;
+  const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span> : null;
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && time}

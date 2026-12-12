@@ -41,6 +41,7 @@ import { pendingLife } from '../core/life-night';
 import { ConceptMeeting, RoleMeeting } from './Team';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
+import { Clock, Dur, Num, Pct } from './num';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -68,7 +69,6 @@ const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메세지'], ['
 const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
 const CHAT_CH = ['dm', 'group'] as const;
 const NEWS_CH = ['mail', 'news', 'system'] as const;
-const fmtHours = (min: number) => (min < 60 ? `${min}분` : min % 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min / 60}시간`);
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
@@ -280,7 +280,7 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
           const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
           return (
             <li key={m.id} class={m.read ? '' : 'new'}>
-              <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} {fmtTime(m.minute)}</span></div>
+              <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
               <div class="bubble">{m.text}</div>
               {(meta.record || meta.answer || meta.src) && (
                 <div class="rel">
@@ -289,7 +289,7 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
                   {meta.answer === 'need' && <span class="chip need">답 필요</span>}
                   {meta.answer === 'done' && <span class="chip">답함</span>}
                   {meta.answer === 'expired' && <span class="chip">시한 지남</span>}
-                  {meta.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(meta.deadline / 1440))} {fmtTime(meta.deadline % 1440)}</span>}
+                  {meta.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(meta.deadline / 1440))} <Clock min={meta.deadline % 1440} /></span>}
                 </div>
               )}
               {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
@@ -314,7 +314,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
         return (
           <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
             <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} /></span>
-            {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
+            {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 <Pct v={p} /></span>}
             {!open && <span class="lock">{needText(o.need)}</span>}
           </button>
         );
@@ -385,7 +385,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
     <div class={`inc ${inc.blocking ? 'urgent' : ''} ${modal ? 'in-modal' : ''}`}>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
-        <span class="muted small"> · {dl >= 1440 ? '내일' : fmtTime(dl)}까지</span></div>
+        <span class="muted small"> · {dl >= 1440 ? '내일' : <Clock min={dl} />}까지</span></div>
       <p class="inc-text">{msg?.text}</p>
       <PressNote s={s} inc={inc} />
       <Options s={s} inc={inc} choose={choose} />
@@ -429,7 +429,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
     <>
       {brief}
 
-      <h2>업무 고르기 <span class="muted">오늘 {fmtHours(used)} / {R.workdayMinutes / 60}시간</span></h2>
+      <h2>업무 고르기 <span class="muted">오늘 <Dur min={used} /> / <Num value={R.workdayMinutes / 60} unit="시간" /></span></h2>
       <div class="tabs areas">
         {AREAS.map((a) => <button key={a} class={a === area ? 'on' : ''} onClick={() => { setArea(a); chooseTask(TASKS.find((x) => x.area === a)!); }}>{a}</button>)}
       </div>
@@ -437,7 +437,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
         {TASKS.filter((x) => x.area === area).map((x) => (
           <button key={x.id} class={`task ${x.id === taskId ? 'on' : ''}`} onClick={() => chooseTask(x)}>
             <b>{x.name}</b>
-            <span class="muted small">{fmtHours(x.minutes)} · {x.arity ? `멤버 ${x.arity}명` : '멤버 없이'} · {SKILL_NAME[x.skill]} {skillLevel(s, x.skill, R)}단계 · 기력 {x.energy}</span>
+            <span class="muted small"><Dur min={x.minutes} /> · {x.arity ? <>멤버 <Num value={x.arity} unit="명" /></> : '멤버 없이'} · {SKILL_NAME[x.skill]} <Num value={skillLevel(s, x.skill, R)} unit="단계" /> · 기력 <Num value={x.energy} /></span>
           </button>
         ))}
       </div>
@@ -461,7 +461,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             <button key={a.id} class={`appr ${a.id === apprId ? 'on' : ''}`} disabled={!openA} onClick={() => { setApprId(a.id); setErr(null); }}>
               <span>{a.label}</span>
               {openA
-                ? <span class="pct">{p}% <em>{chanceWord(p)}</em> · {fmtHours(min)}</span>
+                ? <span class="pct"><Pct v={p} /> <em>{chanceWord(p)}</em> · <Dur min={min} /></span>
                 : <span class="lock">{needText(a.need)}</span>}
             </button>
           );
@@ -483,7 +483,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             <li key={o.uid}>
               <b>{d.name}</b> · {d.approaches.find((a) => a.id === o.approach)?.label}
               {o.members.length > 0 && <> — {o.members.map((id) => nameOf(s, id)).join(' · ')}</>}
-              <span class="muted small"> {apprOpen ? `${taskChance(s, o, R)}% · ` : ''}{fmtHours(taskMinutes(o))}</span>
+              <span class="muted small"> {apprOpen ? <><Pct v={taskChance(s, o, R)} /> · </> : ''}<Dur min={taskMinutes(o)} /></span>
               <button class="ghost" onClick={() => run((x) => act.dequeue(x, o.uid))}>빼기</button>
             </li>
           );
@@ -507,7 +507,7 @@ function Running({ s }: { s: GameState }) {
       <p>
         <b>{d.name}</b> · {d.approaches.find((a) => a.id === r.order.approach)?.label}
         {r.order.members.length > 0 && <> — {r.order.members.map((id) => nameOf(s, id)).join(' · ')}</>}
-        <span class="muted"> · {fmtTime(r.endsAt)} 끝</span>
+        <span class="muted"> · <Clock min={r.endsAt} /> 끝</span>
       </p>
       <div class="progress"><span style={{ width: `${Math.min(100, p)}%` }} /></div>
       <p class="muted small">남은 큐 {s.queue.length}건 · 기다리는 동안 업무폰에 연락이 온다.</p>
@@ -578,7 +578,7 @@ function Card({ c, s }: { c: ResultCard; s: GameState }) {
   useEffect(() => { seen.add(c.id); }, []);
   return (
     <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${c.strong ? 'strong' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
-      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{fmtTime(c.minute)}</span></div>
+      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small"><Clock min={c.minute} /></span></div>
       {c.roll && <Dice roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
       {open && <CardBody c={c} s={s} />}
     </div>
