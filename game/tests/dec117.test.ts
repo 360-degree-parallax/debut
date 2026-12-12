@@ -198,9 +198,9 @@ describe('2. 월말 평가 장면(새 저장)', () => {
 });
 
 describe('3. 아침 창 하나(우선순위)', () => {
-  const ALL: MorningKind[] = ['meeting', 'offer', 'ledger', 'report', 'evaluation', 'call', 'incident'];
-  it('순서: 사건 > 전화 > 평가 > 보고서 > 장부 > 제안 > 회의', () => {
-    expect([...MORNING_ORDER]).toEqual(['incident', 'call', 'evaluation', 'report', 'ledger', 'offer', 'meeting']);
+  const ALL: MorningKind[] = ['meeting', 'offer', 'ledger', 'report', 'mock', 'evaluation', 'call', 'incident'];
+  it('순서: 사건 > 전화 > 평가 > 모의 평가(DEC-131) > 보고서 > 장부 > 제안 > 회의', () => {
+    expect([...MORNING_ORDER]).toEqual(['incident', 'call', 'evaluation', 'mock', 'report', 'ledger', 'offer', 'meeting']);
     let left = [...ALL];
     for (const k of MORNING_ORDER) {
       const p = pickMorning(left);

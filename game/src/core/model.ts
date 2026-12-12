@@ -347,6 +347,20 @@ export interface GameState {
   song?: SongState | null;
   /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   pressure?: PressureState | null;
+  /** DEC-131 목표 미리 알기 기록(signpost.ts): 인기 기록 · 예보 ↓ 이어진 날 · 모의 평가 · 큰 예산 저금 · 튜토리얼 홍보. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  signpost?: SignpostState | null;
+}
+
+/**
+ * DEC-131: pop = 밤마다 남기는 인기 기록(최근 며칠만) · down = 예보가 「이대로면 못 닿음」인 날이 이어진 수 · ceoDay = 대표 알림을 보낸 마지막 날 ·
+ * mock = 모의 평가(키 = 평가 차례 번호, 연장하면 다음 번호): 평가 날 · 두 기준 통과 여부 · 본 날 · 추천 카드를 줬는지 ·
+ * bigTold = 대표가 「다음엔 크게」를 말한 날(이때부터 저금 막대) · bigFull = 막대가 처음 찬 때 대표 말을 했나 · bigDone = 크게가 결재된 뒤(막대 숨김) · promo = 튜토리얼 홍보 일.
+ */
+export interface SignpostState {
+  pop: { d: number; v: number }[]; down: number; ceoDay?: number;
+  mock: Record<string, { day: number; avg: boolean; pop: boolean; seen?: number; card?: boolean }>;
+  bigTold?: number; bigFull?: boolean; bigDone?: boolean;
+  promo?: { given?: number; done?: number };
 }
 
 /** DEC-128: 마이너스 잔고 밤 수 · 경고 · 둘째 단계 여부 · 멤버별 연습만 한 날 수 · 불만 톡을 보낸 날 */

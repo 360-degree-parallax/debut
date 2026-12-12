@@ -10,6 +10,7 @@ import type { ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { initBudgetMeeting, levelRule, settleBasic } from './budget';
+import { signpostAfterConcept } from './signpost';
 import { feedOpen, feedSignals, feedTeaser } from './feed';
 import { clamp, type GameState, type Member } from './model';
 import { ceoStyleOf } from './notebook';
@@ -235,6 +236,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   st.briefing.push(`다음 앨범 콘셉트는 「${c.name}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
   st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${c.name}」 · 타이틀 ${td.name}` });
   mt.step = 'done';
+  signpostAfterConcept(st, R); // DEC-131: 첫 콘셉트 회의가 끝나면 대표가 「다음엔 크게」
   return null;
 }
 

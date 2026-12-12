@@ -344,6 +344,32 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(60);
     }
   }
+  // ── DEC-131 목표 미리 알기(새 저장): 홈 예보 꼬리표(↓) · 모의 평가 장면 ──
+  {
+    await dev(page, '압박: 데뷔 목표(인기 줄)');
+    await dev(page, '예보: ↓ (인기 평평)');
+    const tag = page.locator('.fc-tag.fc-down');
+    if (!(await tag.count())) errs.push('예보: 홈 인기 줄 옆에 ↓ 꼬리표가 안 보임');
+    await rec(await tag.count() ? '예보 홈 인기 줄(↓ 꼬리표)' : '예보 홈 인기 줄(꼬리표 안 보임)');
+    if (await tag.count()) {
+      await tag.first().click(); await page.waitForTimeout(40);
+      if (!(await page.locator('.fc-hint').count())) errs.push('예보: 꼬리표를 눌러도 도움말 한 줄이 안 열림');
+      await rec('예보 홈 인기 줄(도움말 한 줄)');
+      const txt = await page.locator('.fc').first().innerText();
+      if (/[0-9]|%/.test(txt)) errs.push(`예보: 꼬리표에 숫자 · 퍼센트 — ${txt}`);
+    }
+    await dev(page, '예보: 모의 평가');
+    await page.waitForTimeout(80);
+    const mock = page.locator('[data-mock=open]');
+    if (!(await mock.count())) errs.push('예보: 모의 평가 장면이 안 열림');
+    await rec(await mock.count() ? '예보 모의 평가 장면' : '예보 모의 평가(안 열림)');
+    if (await page.locator('.mock-rows').count()) {
+      if ((await page.locator('.mock-rows > div').count()) !== 2) errs.push('예보: 모의 평가 줄이 둘이 아님');
+      if (/[0-9]/.test(await page.locator('.mock-rows').innerText())) errs.push('예보: 모의 평가 줄에 숫자');
+      await page.locator('.mock .primary').click().catch(() => {});
+      await page.waitForTimeout(60);
+    }
+  }
   // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
   await dev(page, '옛 셀렉 흐름');
   await doPrologue(' (옛 흐름)');
@@ -647,6 +673,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.tm-roles .tm-ok').click();
     await page.waitForTimeout(60);
   }
+  await dev(page, '예보: 잔고 줄이기(크게 잠금)'); // DEC-131: 제작 예산 단계에서 크게가 잠기는 화면
   await dev(page, '콘셉트 회의 시험');
   await rec(await page.locator('.modal .tm-concept').count() ? '콘셉트 회의(센터)' : '콘셉트 회의(안 열림)');
   if (await page.locator('.modal .tm-concept').count()) {
@@ -655,6 +682,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('콘셉트 회의(파트 다시 나누기)');
     await page.locator('.tm-concept .tm-ok').click();
     await page.waitForTimeout(60);
+    if (await page.locator('.tm-budget').count()) { // DEC-131: 잔고가 모자라면 크게가 잠기고 이유 한 줄
+      const locked = page.locator('.tm-lvl.locked');
+      await rec(await locked.count() ? '콘셉트 회의(제작 예산 · 크게 잠김)' : '콘셉트 회의(제작 예산)');
+      if (await locked.count()) {
+        if (!(await locked.first().locator('[data-lock]').count())) errs.push('콘셉트 회의: 잠긴 크게에 이유 한 줄이 없음');
+        if (!(await locked.first().isDisabled())) errs.push('콘셉트 회의: 잠긴 크게가 눌림');
+      }
+      await page.locator('.tm-concept .tm-ok').click();
+      await page.waitForTimeout(60);
+    }
     await rec(await page.locator('.tm-cards').count() ? '콘셉트 회의(단톡 · 카드)' : '콘셉트 회의(카드 안 보임)');
     if (await page.locator('.tm-tag.rec').count() !== 1) errs.push('콘셉트 회의: 첫 결산에서 가져온 추천 표시가 카드 하나에 안 보임');
     await page.locator('.tm-acts button', { hasText: '대표에 맡기기' }).click();
@@ -666,6 +703,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.tm-concept .tm-ok').count()) await page.locator('.tm-concept .tm-ok').click();
     await page.waitForTimeout(60);
   }
+  await dev(page, '예보: 막대 채우기'); // 잔고 되돌림(뒤 화면에 영향 없게)
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
   await page.locator('.mtabs button', { hasText: '사무실' }).click();
   await nbTab('설정');

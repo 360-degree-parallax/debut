@@ -36,6 +36,8 @@ import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
+import { ForecastTag, PromoNudge } from './Signpost';
+import { promoGate } from '../core/signpost';
 import { CardBoard, type CardRow } from './CardBoard';
 import { raisingText } from '../core/raising';
 
@@ -692,8 +694,10 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
             <span class="goal-lines">
               {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
+              {goal.pop !== null && <ForecastTag s={s} />}
             </span>
           </div>
+          <PromoNudge s={s} />
           <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />
           {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
@@ -706,7 +710,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           {after}
         </div>
-        <MainBar label={H.startDay} kind="go" onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
+        <MainBar label={H.startDay} kind="go" disabled={!!promoGate(s, R)} note={promoGate(s, R) ?? undefined} onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
       </div>
     );
   } else if (s.phase === 'running' && s.running) {
