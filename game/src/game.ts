@@ -1,4 +1,5 @@
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
+import { ensureFixedOffer } from './core/fixed-offer';
 import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, openLink, recordJoint, syncFixed } from './core/fixed4';
@@ -12,7 +13,7 @@ import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
   OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
-  togglePick, unlockedToday,
+  togglePick, unlockedToday, closeEval,
 } from './core/opening';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
@@ -168,6 +169,7 @@ function onIdol(st: GameState, changes: IdolChange[]) {
 /** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 뉴스 한 줄, 미룬 급한 일은 브리핑 한 줄. */
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
+  ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
   st.briefing.push(...n.lines);
   n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
 }
@@ -378,6 +380,8 @@ export const act = logged({
   /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   closeNotebook: (st: GameState) => closeNotebook(st, R),
+  /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
+  closeEval: (st: GameState) => closeEval(st),
   // ── SNS(DEC-087): 공식 글 · 멤버 글 검수 · 악플 대응 · 팬 계정 즐겨찾기 ──
   feed: {
     post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => postOfficial(st, R, photo, tone, time),

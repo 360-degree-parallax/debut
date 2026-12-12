@@ -11,7 +11,10 @@ import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
-import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay } from '../core/opening';
+import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4 } from '../core/opening';
+import { MORNING, morningKinds, pickMorning, type MorningKind } from '../core/morning';
+import { castVisible } from '../core/fixed-offer';
+import { EvalScene } from './EvalScene';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
 import { Casting, FirstDayTeam, FixedIntro, Prologue, Selection, WeekBook } from './Opening';
@@ -99,6 +102,7 @@ export function App() {
   const [requestedTab, setTab] = useState<Tab>('today');
   const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
+  const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
   const revealRef = useRef<typeof reveal>(null);
   revealRef.current = reveal;
   const redraw = () => {
@@ -180,13 +184,33 @@ export function App() {
   }
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   const week1 = openWeekReport(s); // 7일째 대표 첫 주 보고
+  // 새 저장(DEC-117): 한 아침에 창은 하나 — 급한 순(사건 · 전화 > 평가 > 보고서 > 장부 > 제안 > 회의), 나머지는 홈 「오늘 할 일」 줄. 옛 저장은 아래 예전 순서 그대로.
+  const mk = isFixed4(s) ? morningKinds(s, !chatLocked) : null;
+  const pick = mk ? pickMorning(mk, want) : null;
+  const todo = pick ? pick.rows.map((k) => ({ key: k, text: MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
+  if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
+  const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
+  const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
+    <Modal urgent={reveal.urgent} onClose={() => setReveal(null)}>
+      <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
+    </Modal>
+  );
+  const fixedModal = !pick ? null
+    : pick.modal === 'incident' && urgent ? <Modal urgent><IncidentCard s={s} inc={urgent} choose={choose} modal /></Modal>
+    : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
+    : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
+    : pick.modal === 'report' && week1 ? <Modal wide>{fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <WeekBook s={s} rep={week1} run={run} />}</Modal>
+    : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
+    : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
+    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
+    : lifeAct;
   return (
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
         <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
           <Notebook s={s} run={run} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
@@ -204,7 +228,7 @@ export function App() {
           );
         })}
       </nav>
-      {report
+      {pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
           </Modal>
@@ -325,7 +349,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose, goChat, goFw, goRoom }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void }) {
+function Today({ s, run, choose, goChat, goFw, goRoom, todo }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[] }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
@@ -340,8 +364,8 @@ function Today({ s, run, choose, goChat, goFw, goRoom }: { s: GameState; run: Ru
     return (
       <section class="today pane pane-today is-scene">
         <FirstWeek s={s} run={run} go={goFw} />
-        <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} after={<>
-          {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
+        <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} after={<>
+          {castVisible(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
           {today.length > 0 && (
             <details class="more-results">
               <summary>{HAND_DATA.home.resultMore} ({today.length})</summary>

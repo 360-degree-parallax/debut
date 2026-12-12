@@ -1,0 +1,12 @@
+/* 평가 장면 카드(DEC-117): 도장은 wf2.css .stamp(2px) 재사용 — 통과만 은박 틀(silver.css .foil-frame), 미달은 경고색 글자. */
+.evs { display: grid; gap: 14px; }
+.evs-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
+.evs-stamp { align-items: center; padding: 18px 22px; }
+.evs-stamp.is-fail .st-grade { color: var(--t-warn); }
+.evs-stamp.foil-frame .st-grade { color: var(--t-accent); }
+.evs-rows { display: grid; gap: 6px; margin: 0; }
+.evs-rows > div { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--t-line); }
+.evs-rows dt { color: var(--t-muted); }
+.evs-rows dd { margin: 0; font-variant-numeric: tabular-nums; }
+.evs-ext { padding: 12px 14px; border: 1px solid var(--t-line-strong); border-radius: 12px; }
+.evs-ext p { margin: 6px 0 0; }

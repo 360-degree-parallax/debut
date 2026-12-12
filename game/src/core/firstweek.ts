@@ -9,6 +9,7 @@ import { arrived, chatOpen, liveCall, ringing, waitingCount } from './chat';
 import type { Rules } from './config';
 import { castStage, featureOpen, isFixed4, teamSize } from './opening';
 import { feedBadge, feedOpen } from './feed';
+import { offer4Card } from './fixed-offer';
 import type { GameState, HandCard } from './model';
 import { approachOpen, taskDef } from './tasks';
 
@@ -59,6 +60,7 @@ export function fwConds(s: GameState, R: Rules): Set<string> {
   if (featureOpen(s, 'reroll', R) && rerollsLeft(s, R) > 0 && !!s.hand?.cards.some((x) => x.kind !== 'urgent')) c.add('reroll');
   if (chatOpen(s, R)) c.add('chat');
   if (feedOpen(s, R)) c.add('feed');
+  if (isFixed4(s)) c.add('fixed4'); // 새 저장: 캐스팅 대신 선배 방문 + 첫 섭외 제안(DEC-117)
   if (vacancy(s, R)) c.add('vacancy');
   else if (deadlineCard(s)) c.add('deadline'); // 빈자리가 없을 때만(정원 유지 + 마감 임박 제안)
   return c;
@@ -145,7 +147,7 @@ export interface FwTarget { tab: 'today' | 'chat' | 'news'; room: string | null;
 export function fwResolve(s: GameState, R: Rules, go: FwGo): FwTarget {
   const today = (focus: FwTarget['focus'] = null): FwTarget => ({ tab: 'today', room: null, focus });
   switch (go) {
-    case 'offer': return today(shootCard(s) || deadlineCard(s) ? 'offer' : null);
+    case 'offer': return today(shootCard(s) || deadlineCard(s) || offer4Card(s) ? 'offer' : null);
     case 'approach': return today(jointCard(s, R) ? 'approach' : null);
     case 'casting': return today(vacancy(s, R) ? 'casting' : null);
     case 'chat': return chatOpen(s, R) ? { tab: 'chat', room: waitingRoom(s), focus: null } : today();

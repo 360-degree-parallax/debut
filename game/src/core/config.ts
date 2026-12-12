@@ -180,6 +180,8 @@ export interface OpeningRules {
   unlocksFixed4: Record<'queue' | 'approach' | 'link' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
   /** 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 날 · 시한 · 대상 · 첫 LINK 보내는 멤버 */
   fixed4: { cardDays: number[]; cardLifeDays: number; jointTeam: string[]; jointTask: string; linkFrom: string; fandomNameDay: number };
+  /** DEC-117(새 저장만): 라이벌 NHF 선데뷔 날 · DAY 6 첫 섭외 제안 카드(날 · 업무 · 방식 · 시한 일수) */
+  fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
   routeShares: Record<'street' | 'audition' | 'released', number>;
   /** 데뷔조 셀렉(DEC-081). */
   select: {

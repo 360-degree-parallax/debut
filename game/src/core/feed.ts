@@ -13,6 +13,7 @@ import { incidentDef } from './incidents';
 import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind } from './model';
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
+import { fixedRival } from './rival';
 import { taskDef, type TaskResult } from './tasks';
 import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
@@ -103,8 +104,13 @@ export function feedOpen(st: GameState, R: Rules): boolean {
 }
 
 /** 라이벌(DEC-089 · 091): 셀렉에서 못 고른 사람 · 놓친 후보가 노바 레이블에서 데뷔. 이름만 씀. */
-function rivalOf(st: GameState, fs: FeedState): FeedState['rival'] {
+function rivalOf(st: GameState, fs: FeedState, R?: Rules): FeedState['rival'] {
   if (fs.rival) return fs.rival;
+  const fx = R ? fixedRival(st, R) : null; // 새 저장(DEC-117): 라이벌 = NHF(정해진 명단)
+  if (fx) {
+    fs.rival = { name: fx.name, members: fx.members.slice(0, 3), debuted: null, last: null };
+    return fs.rival;
+  }
   const out = (st.otherCompany ?? []).filter((o) => o.why !== '데뷔조 탈락').map((o) => o.name).slice(0, 3);
   fs.rival = { name: hpick(D.rivalGroups, `${seedKey(st)}|rival`), members: out, debuted: null, last: null };
   return fs.rival;
@@ -191,7 +197,7 @@ function news(st: GameState, key: string, member: string | null, extra: Record<s
  */
 export function addSignal(st: GameState, R: Rules, kind: string, members: string[], pulse: string | null = null, extra: Record<string, string> = {}, src?: FeedSrc): FeedSignal | null {
   const fs = ensureFeed(st, R);
-  rivalOf(st, fs);
+  rivalOf(st, fs, R);
   const id = `${kind}:d${st.day}:${members.join('+')}`;
   if (fs.signals.some((s) => s.id === id)) return null;
   const v = vars(st, members[0] ?? null, extra);
@@ -536,8 +542,9 @@ export function feedNight(st: GameState, R: Rules): string[] {
   }
   fs.hidden = fs.hidden.filter((x) => x.findDay > day);
   // 라이벌(DEC-089)
-  const rv = rivalOf(st, fs)!;
-  if (rv.debuted === null && day >= R.feed.rival.debutDay) {
+  const rv = rivalOf(st, fs, R)!;
+  const rivalDay = fixedRival(st, R)?.debut ?? R.feed.rival.debutDay; // 새 저장: NHF가 우리 데뷔 전(DEC-117)
+  if (rv.debuted === null && day >= rivalDay) {
     rv.debuted = day; rv.last = day;
     addSignal(st, R, 'rival_debut', []);
     news(st, 'rival_debut', null);
