@@ -130,7 +130,7 @@ function pushCard(st: GameState, card: ResultCard) {
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot) {
-  recordStudio(st, r);
+  recordStudio(st, r, R);
   const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });

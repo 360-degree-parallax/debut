@@ -4,7 +4,7 @@ import {ensureHand,programsFor,taskCost} from '../src/core/hand';
 import {devPressure} from '../src/core/pressure';
 import {recentSupport} from '../src/core/budget';
 import {serialize,deserialize} from '../src/core/save';
-import {available,draft,chooseRoute,elapsed,issue,launch,proposals,summary,type Job} from '../src/core/studio';
+import {firstJoint,available,draft,chooseRoute,elapsed,issue,launch,proposals,summary,type Job} from '../src/core/studio';
 function setup(day=7,seed=3){
  const s=newStoryGame(seed);
  act.nameCompany(s,'일신기획');act.prologue(s,'매니저','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
@@ -22,8 +22,8 @@ function play(s:ReturnType<typeof setup>,w:ReturnType<typeof draft>){
  act.finishAll(s)}
  expect(s.phase).toBe('night');
 }
-it('첫 주와 확정 일정은 보존한다',()=>{
- expect(available(setup(6),R)).toBe(false);
+it('첫 주부터 열고 확정 일정은 보존한다',()=>{
+ for(let day=0;day<7;day++) expect(available(setup(day),R)).toBe(true);
  const s=setup();expect(available(s,R)).toBe(true);
  s.hand!.slots.am={type:'practice'};expect(available(s,R)).toBe(false);
 });
@@ -119,4 +119,39 @@ it('미리 잡은 일정은 저장 뒤 해당 날짜에만 쓰고 다음 주엔 
  const s=setup(7),w=draft(s,R);w.calendar[1]=solo;s.studio=w;
  const b=deserialize(serialize(s));b.day=8;expect(draft(b,R).jobs).toEqual([solo]);
  b.day=14;expect(draft(b,R).calendar).toEqual({});
+});
+for(const approach of ['order','free'])it('이름 입력 후 주간표에서 첫 이틀 합동 연습 및 방식 선택 '+approach,()=>{
+ const s=newStoryGame(3);
+ act.nameCompany(s,'일신기획');act.prologue(s,'한결','f','nerve');act.t4.next(s);act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.t4.done(s,false);
+ for(const day of [0,1]){
+  expect(s.day).toBe(day);expect(available(s,R)).toBe(true);
+  const w=draft(s,R);expect(w.jobs).toHaveLength(0);
+  expect(issue(s,w,R)).toContain('합동');
+  const j=firstJoint(s,R)!.job;
+  w.jobs=[day?{...j,approach}:j];w.calendar[3]=practice;s.studio=w;
+  play(s,draft(deserialize(serialize(s)),R));
+  expect(s.studio!.receipts).toHaveLength(day+1);expect(s.opening!.t4![day?'second':'first']?.day).toBe(day);
+  expect(s.studio!.receipts.at(-1)?.approach).toBe(day?approach:j.approach);
+  expect(s.studio!.requests??[]).toHaveLength(0);
+  if(!day){for(const i of s.incidents)i.status='done';if(s.chat)s.chat.call=null;act.endDay(s)}
+ }
+});
+it('개인 시간은 짧은 일로 나눠도 두 시간 분량을 넘지 않는다',()=>{
+ function run(jobs:Job[]){
+  const s=setup(),w=draft(s,R);w.jobs=jobs;w.duties.T03='dance';
+  const m=s.members.find(m=>m.id==='T03')!,before=m.skills.dance;
+  play(s,w);return m.skills.dance-before;
+ }
+ const once=run([solo]);expect(once).toBeGreaterThan(0);
+ expect(run([talk,talk,solo])).toBeLessThanOrEqual(once+1e-9);
+});
+for(const answer of ['lesson','talk','later'])it('LINK는 다음 편성일에 실제 수행한 일로 답한다 '+answer,()=>{
+ const s=setup(),w=draft(s,R);w.jobs=[solo];w.duties.T01='vocal';play(s,w);
+ expect(s.studio!.requests?.[0]?.id).toBe('T01');
+ const n=deserialize(serialize(s));n.day++;n.hand=null;n.phase='morning';n.minute=R.dayStartMinute;ensureHand(n,R);
+ const plan=draft(n,R);
+ plan.jobs=answer==='lesson'?[{...solo,members:['T01'],approach:'vocal'}]:answer==='talk'?[talk]:[practice];
+ expect(n.studio!.requests?.[0]?.answer).toBeUndefined();
+ play(n,plan);expect(n.studio!.requests?.[0]?.answer).toBe(answer);
+ expect(n.chat!.threads.filter(t=>t.tpl==='studio:T01')).toHaveLength(2);
 });

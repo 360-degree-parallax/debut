@@ -689,7 +689,6 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         {goal.pop !== null && goal.popTarget !== null && <span>{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
       </div>
-      <FixedMorning s={s} />
       <TodoRows rows={todo} />
       <Contacts s={s} goChat={goChat} count={openCount} />
       <Studio key={s.day} s={s} run={run} onPick={setPeek} classic={()=>setClassic(s.day)} />

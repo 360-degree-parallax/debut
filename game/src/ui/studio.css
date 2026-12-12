@@ -27,3 +27,7 @@
 .st-meter{display:inline-flex;gap:2px}
 .st-meter i{display:block;width:6px;height:10px;border:1px solid currentColor}
 .st-meter .filled{background:currentColor}
+.st-scene button[data-action=rest] i{animation-duration:3.2s}
+.st-scene button[data-action=phone] i{animation-duration:2.4s}
+.st-scene button[data-action=vocal] i{animation-duration:2s}
+.st-scene button[data-action=vocal]:nth-child(even) i{animation-delay:-.5s}
