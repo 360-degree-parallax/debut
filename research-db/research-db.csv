@@ -906,7 +906,7 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-096,모바일 육성 · 매니지먼트 게임 화면 레퍼런스 — 우마무스메 · 블루 아카이브 · 샤이니컬러즈 · 앙상블 스타즈 · 카이로소프트 · 스타듀 밸리 · 미스틱 메신저의 화면 비중 · 버튼 · 수치 · 태그 표시 (`res-096-mobile-ui-reference`),,,RES-096,,,,"수집 끝(2026-12-12, 24줄 A5 · B5 · C2 · D4 · U8, 글만 읽어 시각 항목 대부분 미확인, 원문 대조 전)",
 조사,RES-097,"데못죽 · 김준익 문체 지표 — 공개 무료 회차에서 대사 · 서술 비율, 문장 길이, 말끝 · 문장부호 습관, 속마음 표기, 인물별 말투(짧은 조각만, 원문 전재 금지) (`res-097-demot-junik-style`)",,,RES-097,,,,"수집 끝(2026-12-12, 16줄 A7 · B6 · C1 · U2, 본문 측정 0: 카카오페이지 껍데기 · 김준익은 그림 회차. 김준익 작가 글 집계와 찾아가는 지도만, 원문 대조 전)",
 조사,RES-098,"키우기 게임 유저 흐름 · 화면 디자인 — 월간아이돌 · 프린세스 메이커(2 중심) · 화산의 딸: 첫 화면 → 일정 고르기 → 결과 연출 → 능력치 표시 → 이벤트 → 달/해 마무리 → 엔딩, 화면 구성 · 버튼 · 숫자 표시 · 연출 길이 (`res-098-raising-sim-flow`)",,,RES-098,,,,"수집 · 해석 끝(2026-12-12, 102줄 A45 · B28 · C8 · D2 · U19, 화산의 딸 = 2023 Volcano Princess, 원문 대조 전)",
-조사,RES-099,"주간 편성 · 끼어들기 비교 — 한 주를 미리 짜고 사건이 끼어드는 게임들(매니지먼트 · 육성 · 생활 시뮬)의 주간표 화면, 끼어드는 사건 빈도 · 선택지 수, 결과물 보여 주기 (`res-099-week-planning`)",,,RES-099,,,,"진행 중(2026-12-13 예약, DEC-134)",
+조사,RES-099,"주간 편성 · 끼어들기 비교 — 한 주를 미리 짜고 사건이 끼어드는 게임들(매니지먼트 · 육성 · 생활 시뮬)의 주간표 화면, 끼어드는 사건 빈도 · 선택지 수, 결과물 보여 주기 (`res-099-week-planning`)",,,RES-099,,,,"수집 끝(해석 전, 2026-12-12, 73줄 A4 · B48 · C6 · D7 · U8, 8개 대상, 원문 대조 전) · [문서](../01-market-research/res-099-week-planning.md)",
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0002,"성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 7","성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).",,RES-032,,C,TYC;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0003,"리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹","리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹소설 서사 39/100, 여성향 게임 소유 36·관계 33·서사 32(/100).",,RES-032,,C,VN;CHAT;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1425722238/sortby=mostrecent/json
@@ -10326,3 +10326,76 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R098-100,화산의 딸(Volcano Princess),"흐름_스토어_태그: 태그: 생활 시뮬·다중 엔딩·선택이 중요·연애·시간 관리·턴제 전투 등. 평가 '압도적 긍정' 95%(영어 후기 3,063개, 조회 시점)",,RES-098,글로벌,A,정성,스토어 표시값. 후기 수는 대리 지표,https://store.steampowered.com/app/1669980
 관측값,R098-101,화산의 딸(Volcano Princess),"흐름_불만_출시초: 출시 직후 실행 중 튕김과 글자 깨짐 보고, 출시 때 한국어 없었음(기사)",,RES-098,글로벌,B,정성,출시 초 기사. 이후 패치 여부 모름,https://www.gamemeca.com/view.php?gid=1712433
 관측값,R098-102,화산의 딸(Volcano Princess),흐름_불만_반복: 한 대만 매체가 플레이가 반복적이고 후반에 아버지 이야기가 줄어든다고 평가(위키 인용),,RES-098,글로벌,B,정성,한 매체 평가,https://en.wikipedia.org/wiki/Volcano_Princess
+관측값,R099-001,프린세스 메이커 2,편성_단위: 3 기간/월,,RES-099,글로벌,B,수치,내용: 한 달을 초순·중순·하순 3기간으로 나눠 기간마다 활동을 정함(3기간) / 위키 글. 한 기간 약 10일은 검색 요약만(다른 근거: crpgaddict),https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R099-002,프린세스 메이커 2,편성_단위: 3 기간/월,,RES-099,글로벌,B,수치,"내용: 한 달 = 10일짜리 3기간(tenday), 기간마다 활동 하나를 따로 정함 / 개인 리뷰어 서술. 한 번 플레이한 기록",https://crpgaddict.blogspot.com/2024/05/game-514-princess-maker-2-1993.html
+관측값,R099-003,프린세스 메이커 2,편성_슬롯수: 3 개/월,,RES-099,글로벌,B,수치,"내용: 공략 글은 ""한 달에 활동을 최대 3개 배정""이라고 씀(기간이라는 말은 없음) / 위키·블로그와 같은 수. 공략 글은 기간 구분 언급 없음",https://www.arrpeegeez.com/2023/12/princess-maker-2-walkthrough-beginners.html
+관측값,R099-004,프린세스 메이커 2,화면_표시: 4 활동 종류,,RES-099,글로벌,B,수치,내용: '일정' 버튼을 누르면 월간 달력이 열림. 활동 4종: 공부·일·모험(errantry)·휴식(time-off) / 화면 모양은 글에서만 확인. 직접 보지 못함,https://www.arrpeegeez.com/2023/12/princess-maker-2-walkthrough-beginners.html
+관측값,R099-005,프린세스 메이커 2,화면_표시_일정전(정성): 일정 짜기 전에 대화(월 1회)·식단·능력 확인·마을·궁전 방문 같은 준비 행동이 있음,,RES-099,글로벌,B,정성,횟수는 대화만 명시,https://crpgaddict.blogspot.com/2024/05/game-514-princess-maker-2-1993.html
+관측값,R099-006,프린세스 메이커 2,"끼어들기_종류(정성): 무작위 사건: 떠돌이 상인, 마을의 수상한 만남 등. 빈도·거절 가능 여부는 위키에 없음",,RES-099,글로벌,B,정성,빈도 모름,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R099-007,프린세스 메이커 2,"끼어들기_종류(정성): 끼어들기 성격: 스트레스가 체력보다 크면 병(일·공부 효율 저하, 방치하면 와병·사망), 스트레스가 신앙·도덕보다 크면 비행(하루를 날림). 야단치면 끝남",,RES-099,글로벌,B,정성,조건 서술. 발생 확률은 모름,https://www.arrpeegeez.com/2023/12/princess-maker-2-walkthrough-beginners.html
+관측값,R099-008,프린세스 메이커 2,끼어들기_달_통째: 1 개월/사건,,RES-099,글로벌,B,수치,내용: 10월 수확제는 한 달을 통째로 씀(건너뛰면 쉼). 가출·연애 같은 무작위 사건은 한 달을 날릴 수 있음 / 일정 한 달이 사건 하나로 대체되는 구조. 거절 여부는 가출은 불가로 읽히나 글에 명시 없음,https://www.arrpeegeez.com/2023/12/princess-maker-2-walkthrough-beginners.html
+관측값,R099-009,프린세스 메이커 2,끼어들기_모험_선택(정성): 모험 중 전투는 일정 간격으로 나오고 숨어서 피할 수 있음. 집사 큐브가 그달 사건·병을 미리 알림,,RES-099,글로벌,B,정성,예고 방식은 리뷰어 서술. 사건 수 모름,https://crpgaddict.blogspot.com/2024/05/game-514-princess-maker-2-1993.html
+관측값,R099-010,프린세스 메이커 2,자동화_유무(정성): 자동 편성 설명 없음. 집사가 조언하지만 최종 선택은 플레이어,,RES-099,글로벌,B,정성,'없다'의 증명은 아님,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R099-011,프린세스 메이커 2,결과_표시: 74 엔딩,,RES-099,글로벌,B,수치,"내용: 메인 화면에 딸 초상·창밖 도시·나이·별자리. 엔딩 74종, 18세에 진로 결정, 엔딩 전 회고 장면과 최종 평가 / 주 단위 요약 화면은 글에 없음(RES-098 참조)",https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R099-012,프린세스 메이커 2,불만_반복: 96 주기(리뷰어 센 값),,RES-099,글로벌,C,수치,내용: 리뷰어가 '96번 반복되는 주기'가 '지루하다'고 씀. 돈이 빠듯해 일을 시키고 능력 득실 맞추기가 어렵다고 함 / 리뷰어 1명. 96 = 8년 × 12개월(계산 값),https://crpgaddict.blogspot.com/2024/05/game-514-princess-maker-2-1993.html
+관측값,R099-013,우마무스메 프리티 더비(육성),편성_단위: 72 턴(3년),,RES-099,JP,B,수치,"내용: 한 턴 = 반달(월을 2턴으로 나눔). 3년 일정에서 72턴, 마무리 6턴 별도 / 시나리오마다 다름. 팬 위키",https://umamusu.wiki/Game:Career_Mode
+관측값,R099-014,우마무스메 프리티 더비(육성),편성_단위(정성): '각 행동 또는 턴이 반달을 차지'한다고 씀,,RES-099,JP,B,정성,위키백과 영문,https://en.wikipedia.org/wiki/Umamusume:_Pretty_Derby
+관측값,R099-015,우마무스메 프리티 더비(육성),편성_단위_불일치: 70 턴,,RES-099,JP,D,수치,내용: 한 공략 글은 육성이 70턴이라고 해 위키(72턴)와 다름. 캐릭터 목표에 따라 일반 턴 수가 달라질 수 있다고 함 / 검색 요약만 봄 (웹 검색 요약),https://www.prydwen.gg/umamusume/guides/ura-training-guide
+관측값,R099-016,우마무스메 프리티 더비(육성),편성_슬롯수: 1 행동/턴,,RES-099,JP,B,수치,내용: 턴마다 행동은 하나: 훈련(5능력치) · 휴식 · 의무실 · 놀기 · 레이스. 스킬 구입은 턴을 쓰지 않음 / 선택지 수: 훈련 5칸 + 4종 = 최대 9개로 읽히나 화면은 못 봄,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-017,우마무스메 프리티 더비(육성),화면_행동_효과: 3 회복량 종류,,RES-099,JP,B,수치,내용: 휴식은 에너지 30·50·70 중 무작위 회복. 에너지가 낮으면 훈련 실패 위험 / 실패율 숫자는 모름,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-018,우마무스메 프리티 더비(육성),끼어들기_빈도(정성): 사건은 턴 끝에 일어날 수 있으나 빈도 숫자는 없음. 장착 안 한 서포트 카드 사건은 '낮은 확률',,RES-099,JP,B,정성,빈도 모름,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-019,우마무스메 프리티 더비(육성),"끼어들기_선택지(정성): 사건에 선택지가 여러 개 있는 경우가 많고 결과·보상이 달라짐. 연쇄 사건은 잘못 고르면 끝남. 보상은 에너지·능력·스킬 힌트·기분, 벌은 기분·에너지 감소·상태이상",,RES-099,JP,B,정성,선택지 개수는 모름. 거절(무시) 가능 여부는 글에 없음,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-020,우마무스메 프리티 더비(육성),끼어들기_필수목표(정성): 목표 레이스는 필수. 목표를 못 채우면 육성이 일찍 끝남,,RES-099,JP,B,정성,일정을 강제하는 고정 사건,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-021,우마무스메 프리티 더비(육성),결과_표시(정성): 한 번 끝난 뒤 육성 캐릭터가 '베테랑'으로 명단에 들어감. 결과 화면 연출은 글에 없음,,RES-099,JP,B,정성,결과 화면은 모름,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-022,우마무스메 프리티 더비(육성),자동화_유무(정성): ,,RES-099,JP,U,정성,자동 육성·건너뛰기는 이 페이지에 없음 / 값 확인 못 함,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-023,우마무스메 프리티 더비(육성),평판_속도(정성): ,,RES-099,JP,U,정성,페이지에 불만·칭찬 없음 / 값 확인 못 함,https://umamusu.wiki/Game:Career_Mode
+관측값,R099-024,Football Manager 27(훈련 편성),편성_단위: 21 슬롯/주,,RES-099,글로벌,B,수치,"내용: 훈련 일정은 월~일 한 주 단위(훈련 > 개요). 하루 3슬롯(S1~S3), 주 21슬롯 / FM27 기준. 가이드 글 서술",https://allthings.how/fm27-training-guide/
+관측값,R099-025,Football Manager 27(훈련 편성),화면_표시: 5 세션 종류,,RES-099,글로벌,B,수치,내용: 주·일마다 강도 막대. 세션 5종류(전술 이해·경기 준비·성장·체력 회복·기타). 팀 강도는 컨디션 구간별로 4단계(없음·절반·보통·두 배) / 화면은 글에서만 확인,https://allthings.how/fm27-training-guide/
+관측값,R099-026,Football Manager 27(훈련 편성),끼어들기_종류(정성): 경기 일정이 바뀌면 보조 감독이 '일정 변경으로 이후 주 훈련을 조정했다'는 메시지와 함께 달력을 고쳐 줌,,RES-099,글로벌,B,정성,빈도 모름. 거절 대신 직접 되돌려 고치는 방식,https://allthings.how/fm27-training-guide/
+관측값,R099-027,Football Manager 27(훈련 편성),끼어들기_부상(정성): ,,RES-099,글로벌,U,정성,부상이 훈련을 취소시키는지는 글에 없음. 부상 위험 높은 선수는 물리치료사가 절반 강도 권고 / 값 확인 못 함,https://allthings.how/fm27-training-guide/
+관측값,R099-028,Football Manager 27(훈련 편성),"끼어들기_경기일_자동채움(정성): 경기 전날은 경기 준비 세션으로, 경기 다음날은 회복·휴식으로 채워지는 기본 틀",,RES-099,글로벌,B,정성,경기가 주 편성을 안에서 구조화하는 고정 끼어들기,https://allthings.how/fm27-training-guide/
+관측값,R099-029,Football Manager 27(훈련 편성),결과_표시(정성): '훈련 검토' 메시지가 있음(내용은 글에 자세히 없음),,RES-099,글로벌,B,정성,메시지 내용 모름,https://allthings.how/fm27-training-guide/
+관측값,R099-030,Football Manager 27(훈련 편성),자동화_위임: 3 위임 선택지,,RES-099,글로벌,B,수치,"내용: '모두 직접 · 추천에 모두 위임 · 일반/개별 훈련만 직접' 선택. 보조 감독이 강도·개별 훈련을 모두 정할 수 있고, 일정 변경·훈련 검토 메시지에 위임 버튼이 있음 / 위임 후 수정 가능은 다른 글(Gamepressure, 검색 요약)",https://allthings.how/fm27-training-guide/
+관측값,R099-031,Football Manager 27(훈련 편성),자동화_위임_비율: 80 %(추정),,RES-099,글로벌,D,수치,"내용: 플레이어 중 약 80%가 훈련을 보조에 맡긴다는 커뮤니티 추정 / 검색 요약만 봄 (웹 검색 요약). 공략 글의 추정, 표본·방법 모름",https://www.fmscout.com/a-fm21-development-guide-and-training-schedules.html
+관측값,R099-032,Football Manager 27(훈련 편성),평판_위임논쟁(정성): 공략 글들은 직접 관리가 시간이 너무 든다는 쪽과 감독 위임을 믿으라는 쪽으로 갈림. 점검용 보고서로 이상 여부만 보라는 조언,,RES-099,글로벌,D,정성,검색 요약만 봄 (웹 검색 요약),https://allthings.how/fm27-training-guide/
+관측값,R099-033,페르소나 5,편성_단위(정성): 하루 단위. 낮·밤 주기와 날씨가 있고 이야기는 약 1년(2016-04-09 시작). 로열판은 1~3월 3학기 추가,,RES-099,JP,B,정성,슬롯 수는 위키에 없음,https://en.wikipedia.org/wiki/Persona_5
+관측값,R099-034,페르소나 5,편성_슬롯수: 2 슬롯/일,,RES-099,JP,B,수치,"내용: 4월 공략: 하루 낮·저녁 2슬롯. 4/9~4/16 중 6일은 전부 자동(선택 없음), 나머지 16일은 한쪽 또는 양쪽 선택 / '3슬롯'은 지지되지 않음(공략 글 4월 표본 22일)",https://www.thegamer.com/persona-5-royal-april-walkthrough-guide/
+관측값,R099-035,페르소나 5,화면_활동목록(정성): 낮 활동: 던전 · 친밀 대상 만남 · 아르바이트 · 쇼핑 · 도서관 · 독서 · 영화 등. 저녁: 공부 · 제작 · 낱말퀴즈 · DVD · 목욕탕 · 커피 · 청소,,RES-099,JP,B,정성,화면 UI는 글에 없음,https://www.thegamer.com/persona-5-royal-april-walkthrough-guide/
+관측값,R099-036,페르소나 5,끼어들기_자동일: 6 일/22일,,RES-099,JP,B,수치,내용: 4월 22일 중 6일은 전부 자동. 던전 진입·친밀 대상 등급 상승·제작 튜토리얼이 정해진 날에 자동으로 슬롯을 씀 / 4월 한 달 표본. 이후 달은 모름,https://www.thegamer.com/persona-5-royal-april-walkthrough-guide/
+관측값,R099-037,페르소나 5,"끼어들기_선택_제한(정성): 친밀 대상 대화 선택지가 능력 상승을 정하고, 대응 페르소나가 없으면 점수를 놓침. 공략은 월말까지 능력·등급 목표에 맞춘 정해진 일정을 권함",,RES-099,JP,B,정성,공략 글의 처방이지 게임이 강제하는 것은 아님,https://www.thegamer.com/persona-5-royal-april-walkthrough-guide/
+관측값,R099-038,페르소나 5,끼어들기_종류(정성): 1년이 '정해진 사건과 무작위 사건'으로 끊김,,RES-099,JP,B,정성,빈도 모름,https://en.wikipedia.org/wiki/Persona_5
+관측값,R099-039,페르소나 5,결과_표시(정성): 일상 행동이 사회 능력치를 올리고 능력치가 오르면 새 활동·선택지가 열림,,RES-099,JP,B,정성,요약 화면은 글에 없음,https://en.wikipedia.org/wiki/Persona_5
+관측값,R099-040,페르소나 5,자동화_유무(정성): ,,RES-099,JP,U,정성,자동 일정 설명 없음 / 값 확인 못 함,https://en.wikipedia.org/wiki/Persona_5
+관측값,R099-041,페르소나 5,평판_달력(정성): PC Gamer 제목: 후속작 개발진이 이 시리즈 달력 체계를 없애기가 매우 어려웠고 팀을 설득하기 힘들었다,,RES-099,JP,D,정성,본문이 가져와지지 않아 제목과 인용 한 줄만. 단독 근거 금지,https://www.pcgamer.com/games/rpg/persona-5-the-phantom-x-had-a-hard-time-doing-away-with-the-series-iconic-calendar-system-it-was-very-difficult-to-convince-the-team
+관측값,R099-042,Long Live the Queen,편성_단위: 40 주,,RES-099,글로벌,B,수치,"내용: 40주, 14세에서 15세 대관식까지. 주마다 수업 2개(오전 1·오후 1) / 위키 요약",https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-043,Long Live the Queen,편성_슬롯수: 2 슬롯/주,,RES-099,글로벌,B,수치,내용: 주당 수업 슬롯 / 주말 활동 선택 1회 별도,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-044,Long Live the Queen,화면_구조: 7 능력 분류,,RES-099,글로벌,B,수치,"내용: 능력 7분류(각 하위 3종), 감정 축 4개. 감정 위치가 배우는 속도에 영향. 분류의 3종이 25 이상이면 옷이 열림 / 화면 배치는 모름",https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-045,Long Live the Queen,끼어들기_빈도: 1 사건/주,,RES-099,글로벌,C,수치,내용: 주마다 대본된 사건 1건이 일어나 능력 판정으로 풀림(리뷰 서술). 판정이 플레이어 개입 없이 자동으로 풀리는 경우도 있음 / 주 1건은 GOG 사용자 후기와 검색 요약 한 줄. 정확한 수 모름,https://www.gog.com/game/long_live_the_queen
+관측값,R099-046,Long Live the Queen,끼어들기_판정: 10 능력 점수,,RES-099,글로벌,B,수치,내용: 첫 사건(뱀 습격)은 침착(Composure) 10 필요. 실패해도 대개 영향이 작지만 이야기 가지가 막히기도 함 / 위키 서술,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-047,Long Live the Queen,끼어들기_사망경로: 11 사망 경로,,RES-099,글로벌,B,수치,내용: 판정 실패로 죽는 길이 11가지 / 위키 서술,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-048,Long Live the Queen,끼어들기_예고(정성): 플레이어가 예고 없이 사건을 맞는다는 후기가 있음. 사건 대비는 미리 능력을 올려 두는 것뿐,,RES-099,글로벌,D,정성,검색 요약만 봄 (웹 검색 요약). 리뷰 수 모름,https://pcgamer.com/long-live-the-queen-review
+관측값,R099-049,Long Live the Queen,결과_표시(정성): 엔딩이 여럿(결혼 상대·이웃 나라·마법·아버지 운명·대관식 여부로 갈림). 수는 글에 없음,,RES-099,글로벌,B,정성,수 모름,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-050,Long Live the Queen,자동화_유무(정성): ,,RES-099,글로벌,U,정성,자동 편성 설명 없음 / 값 확인 못 함,https://www.gog.com/game/long_live_the_queen
+관측값,R099-051,Long Live the Queen,평판_점수: 4.0 /5점(60명),,RES-099,글로벌,A,수치,"내용: GOG 사용자 평점 / GOG 한 곳. 60명은 적은 표본, 자기선택 편향",https://www.gog.com/game/long_live_the_queen
+관측값,R099-052,Long Live the Queen,평판_길이: 4 시간,,RES-099,글로벌,B,수치,내용: HowLongToBeat 본편 / GOG 페이지가 옮긴 값. 한 번 사망 포함 여부 모름,https://www.gog.com/game/long_live_the_queen
+관측값,R099-053,Long Live the Queen,평판_짧음(정성): 리뷰들은 '40주가 짧다'·'선택과 사건이 더 다양했으면'이라는 불만과 '경로마다 사건이 달라 다시 하기 좋다'는 칭찬이 갈림,,RES-099,글로벌,D,정성,검색 요약만 봄 (웹 검색 요약). 리뷰 수·비율 모름,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R099-054,스타듀 밸리,편성_단위: 20 시간/일,,RES-099,글로벌,B,수치,내용: 하루 단위. 6시~새벽 2시(20시간). 현실 7초 = 게임 10분 / 팬 위키. 모험 구역은 9초,https://stardewvalleywiki.com/Time
+관측값,R099-055,스타듀 밸리,편성_슬롯수: 12 축제/년,,RES-099,글로벌,B,수치,"내용: 한 계절 달력에 기념일(축제)이 있는 날 수가 표시됨. 1년 축제 12개, 축제일 18일 / 주 단위 계획 없음. 슬롯 없이 연속 시간",https://stardewvalleywiki.com/Calendar
+관측값,R099-056,스타듀 밸리,끼어들기_빈도: 18 일/년,,RES-099,글로벌,B,수치,내용: 축제 12개 · 축제일 18일/년. 계절별 축제일: 봄 5일 · 여름 4일 · 가을 2일 · 겨울 7일 / 표 합산(5+4+2+7=18)은 위키 값,https://stardewvalleywiki.com/Festivals
+관측값,R099-057,스타듀 밸리,끼어들기_거절가능: 4 예외 축제,,RES-099,글로벌,B,수치,내용: 축제 참석은 선택이지만 대부분의 축제일에는 건물이 종일 잠김(불참해도). 예외 4개(사막·송어 대회·오징어·야시장)는 상점이 열려 있고 시간이 흐름 / '거절해도 하루를 잃는다'는 구조는 위키 서술로 읽음,https://stardewvalleywiki.com/Festivals
+관측값,R099-058,스타듀 밸리,끼어들기_시간정지(정성): 대부분 축제 동안 시간이 흐르지 않음. 동물은 자동으로 먹이를 받음,,RES-099,글로벌,B,정성,예외 4개는 직접 먹여야 함,https://stardewvalleywiki.com/Festivals
+관측값,R099-059,스타듀 밸리,결과_표시_수면: 10 %(금),,RES-099,글로벌,B,수치,"내용: 새벽 2시에 기절. 집 밖이면 돈 10%(최대 1,000G)를 잃고 업혀 감 / 집 안 기절은 벌 없음",https://stardewvalleywiki.com/Time
+관측값,R099-060,스타듀 밸리,자동화_시간정지(정성): 싱글 플레이에서 컷신·대화·메뉴 중 시간 정지(일부 동작도),,RES-099,글로벌,B,정성,시간 정지는 위임이 아님,https://stardewvalleywiki.com/Time
+관측값,R099-061,스타듀 밸리,평판_속도(정성): ,,RES-099,글로벌,U,정성,페이지에 불만·칭찬 없음 / 값 확인 못 함,https://stardewvalleywiki.com/Time
+관측값,R099-062,Idol Manager,편성_단위(정성): 실시간 진행. 수입은 주 단위로 보고됨(리뷰어 서술). 주 단위 사전 편성은 아님,REF-0024,RES-099,JP,A,정성,스토어 글에는 주 단위 언급 없음. 리뷰 서술은 C,https://store.steampowered.com/app/821880/Idol_Manager/?l=koreana
+관측값,R099-063,Idol Manager,편성_작업등록(정성): 일은 하나씩 직원에게 줄 세워 넣어야 한다고 함. 하루가 넘어갔는지 알기 어려워 매일 할 일을 놓쳤다는 지적,REF-0024,RES-099,JP,C,정성,리뷰어 1명,https://www.siliconera.com/review-idol-manager-is-a-fascinating-business-sim-when-it-works/
+관측값,R099-064,Idol Manager,"끼어들기_종류(정성): 위기 대응(가십·기물 파손·스토커·협박), 아이돌 간 갈등, 비주얼노벨식 연쇄 사건이 선택에 따라 갈라짐",REF-0024,RES-099,JP,A,정성,빈도 숫자 모름,https://store.steampowered.com/app/821880/Idol_Manager/?l=koreana
+관측값,R099-065,Idol Manager,끼어들기_선택지(정성): 자유 모드에서 작은 사건이 자주 떠 선택을 요구함. 큰 스캔들도 가끔 나옴. 사건이 시간을 멈추는지는 글에 없음,REF-0024,RES-099,JP,C,정성,'자주'의 숫자 없음,https://www.siliconera.com/review-idol-manager-is-a-fascinating-business-sim-when-it-works/
+관측값,R099-066,Idol Manager,결과_표시(정성): ,REF-0024,RES-099,JP,U,정성,결과 표시 방식은 스토어 글에 없음 / 값 확인 못 함,https://store.steampowered.com/app/821880/Idol_Manager/?l=koreana
+관측값,R099-067,Idol Manager,자동화_유무(정성): 여러 일을 한 화면에서 추적하는 도구가 부족해 화면을 하나씩 넘겨야 한다는 불만,REF-0024,RES-099,JP,C,정성,자동화 부재의 간접 증거,https://www.siliconera.com/review-idol-manager-is-a-fascinating-business-sim-when-it-works/
+관측값,R099-068,Idol Manager,평판_점수(한국판): 83 %(303개),REF-0024,RES-099,JP,A,수치,내용: Steam 한국어 리뷰 긍정 비율 / 한국어 리뷰만. 자기선택 편향,https://store.steampowered.com/app/821880/Idol_Manager/?l=koreana
+관측값,R099-069,Idol Manager,"평판_UI(정성): 'UI가 피드백이 부족'하다는 불만. 초반에 여러 번 파산, 이후엔 정신력이 한 번도 안 떨어져 위기 긴장이 없었다는 평",REF-0024,RES-099,JP,C,정성,리뷰어 1명,https://www.siliconera.com/review-idol-manager-is-a-fascinating-business-sim-when-it-works/
+관측값,R099-070,Idol Manager,평판_메타크리틱: 73 /100,REF-0024,RES-099,JP,D,수치,내용: PC판 메타스코어 / 검색 요약만 봄 (웹 검색 요약). 직접 열지 않음,https://www.metacritic.com/game/idol-manager/
+관측값,R099-071,학원 아이돌마스터,편성_구조: 2 시험,,RES-099,JP,B,수치,내용: 육성 한 판이 중간고사·기말고사를 거쳐 마지막 라이브 공연으로 끝남. 레슨마다 스킬 카드 덱으로 능력을 올림 / 한 판의 주 수·턴 수는 글에 없음 → 모름,https://en.wikipedia.org/wiki/Gakuen_Idolmaster
+관측값,R099-072,학원 아이돌마스터,끼어들기_종류(정성): 교사 상담으로 P아이템·음료를 얻음. 체력(스태미나)이 카드 사용 비용,,RES-099,JP,B,정성,사건 빈도·선택지 수 모름,https://en.wikipedia.org/wiki/Gakuen_Idolmaster
+관측값,R099-073,학원 아이돌마스터,자동화_유무(정성): ,,RES-099,JP,U,정성,자동 육성 설명은 글에 없음 / 값 확인 못 함,https://en.wikipedia.org/wiki/Gakuen_Idolmaster
