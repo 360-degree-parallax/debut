@@ -310,8 +310,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const skipCoach = async () => { await tutClear('압박 전 대본'); for (let i = 0; i < 4; i++) { await page.waitForTimeout(150); if (!(await page.locator('.coach-skip').count())) return; await page.locator('.coach-skip').first().click(); } }; // 튜토리얼 강조는 끔(아래 화면을 가리지 않게)
     await skipCoach();
     if (await page.locator('.wf-night .mainbtn.go').count()) { await page.locator('.wf-night .mainbtn.go').click(); await page.waitForTimeout(150); await closeUrgent0(); await skipCoach(); } // 아침 홈으로(DAY 3)
+    // 튜토리얼 대본 장면(VN)이 떠 있으면 끝까지 넘기고 첫 선택으로 닫음(아래 화면을 가리지 않게)
+    const clearVn = async () => { for (let i = 0; i < 12 && (await page.locator('.vn').count()); i++) { await adv(); const c = page.locator('.vn-choices button, .vn .choice').first(); if (await c.count()) await c.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(80); } };
+    await clearVn();
     const room = async (name, pick) => {
       await skipCoach();
+      await clearVn();
       await page.locator('.mtabs button', { hasText: '메세지' }).click();
       await page.waitForTimeout(60);
       if (await page.locator('.chat-back').count()) { await page.locator('.chat-back').click(); await page.waitForTimeout(60); } // 앞 장면에서 열어 둔 방은 닫고 목록으로
@@ -323,6 +327,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '압박: 데뷔 목표(인기 줄)');
     const goalPop = await page.locator('.goal-pop').count();
     if (!goalPop) errs.push('압박: 홈 목표 줄에 인기 기준이 안 보임');
+    if (!(await page.locator('.goal-door').count())) errs.push('인지도 문: 홈 목표 줄에 「다음 문」 막대가 안 보임');
+    else if ((await page.locator('.goal-door .door-bar').textContent() ?? '').replace(/[▮▯]/g, '')) errs.push('인지도 문: 막대에 칸 말고 다른 글자가 있음(숫자 노출?)');
     await rec(goalPop ? '압박 홈 목표 줄(인기)' : '압박 홈 목표 줄(인기 안 보임)');
     await dev(page, '압박: 대표 경고');
     await room('압박 대표 경고 톡', '.chat-room[data-room=ceo]');

@@ -20,7 +20,8 @@ import { featureOpen, tipsLeft } from '../core/opening';
 import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
 import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
-import { approachOpen, taskDef } from '../core/tasks';
+import { approachLock, approachOpen, taskDef } from '../core/tasks';
+import { RECOG_TEXT, doorBar, nextDoor } from '../core/recognition-state';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
@@ -567,7 +568,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
             fx: taskHint(s, t.id, a.id, c.members, R),
-            meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
+            meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : approachLock(s, a, R), prev: pv, note: approachNote(t.id, a.id),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
@@ -579,7 +580,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === p.approach ? ' · 지금' : ''), disabled: !open,
             fx: taskHint(s, t.id, a.id, p.members ?? [], R),
-            meta: open ? undefined : needText(a.need), prev: previewOrder(s, { task: t.id, approach: a.id, members: p.members }, R, sub.slot),
+            meta: open ? undefined : approachLock(s, a, R), prev: previewOrder(s, { task: t.id, approach: a.id, members: p.members }, R, sub.slot),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
@@ -646,6 +647,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   const guide = planning ? guideToday(s) : [];
   const handPlan = !!(planning && h);
   const goal = todayGoal(s, R);
+  const door = nextDoor(s, R); // DEC-129 ③ 홈 「다음 문」 막대(인기 숫자 없이 칸만)
   const homeView = handPlan && !list.length && !cur;
   const cardView = handPlan && !!cur;
   const subView = handPlan && list.length > 0;
@@ -692,6 +694,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
             <span class="goal-lines">
               {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
+              {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="door-bar" aria-hidden="true">{doorBar(door)}</span></span>}
             </span>
           </div>
           <FixedMorning s={s} />

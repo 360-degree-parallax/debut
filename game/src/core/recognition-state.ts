@@ -1,0 +1,90 @@
+// DEC-129 ③ 인지도가 여는 문 · 단골 등급의 가벼운 값 읽기(가져오는 것이 적어 어디서든 불러도 고리가 안 생김). 숨김 값은 안 읽음: 보이는 값 「인기」(group.popularity)만.
+import recJson from '../../data/recognition.json';
+import type { Rules } from './config';
+import type { Effects } from './effects';
+import type { GameState, RecogState } from './model';
+
+export type GateId = 'low' | 'mid' | 'high' | 'top';
+export interface RecognitionRules {
+  gates: { id: GateId; at: number; pay: number }[];
+  doors: Partial<Record<GateId, string>>;
+  payTasks: string[];
+  clients: { levels: number[]; payPerLevel: number; weightPerLevel: number };
+  barSteps: number;
+}
+export const RECOG_TEXT = recJson as unknown as {
+  bar: string; allOpen: string; doors: Record<string, string>; locked: string; client: string[]; open: Record<string, string>;
+};
+
+const idx = (R: Rules, id: GateId | string): number => Math.max(0, R.recognition.gates.findIndex((g) => g.id === id));
+
+/** 지금 인기에서 읽은 단계 번호(0 낮음 ~ 3 아주 높음). */
+export function derivedTier(st: GameState, R: Rules): number {
+  const G = R.recognition.gates;
+  let t = 0;
+  for (let i = 0; i < G.length; i++) if (st.group.popularity >= G[i]!.at) t = i;
+  return t;
+}
+/** 쓰는 단계: 지금 인기 단계와 한 번 열었던 단계 중 높은 쪽(저장 칸 없는 옛 판은 지금 인기로만). */
+export const tierNow = (st: GameState, R: Rules): number => Math.max(derivedTier(st, R), st.recog?.best ?? 0);
+export const tierId = (st: GameState, R: Rules): GateId => R.recognition.gates[tierNow(st, R)]!.id;
+export const tierAtLeast = (st: GameState, R: Rules, gate: GateId | undefined): boolean => !gate || tierNow(st, R) >= idx(R, gate);
+const debuted = (st: GameState): boolean => typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+/** 방식 잠금용: 데뷔 준비 중에는 문이 안 잠김(데뷔 평가 인기 기준을 채우는 길이 막히면 안 됨). 데뷔 뒤부터 단계를 봄. */
+export const gateOpen = (st: GameState, R: Rules, gate: GateId | undefined): boolean => !gate || !debuted(st) || tierAtLeast(st, R, gate);
+
+/** 아침마다: 새로 열린 단계를 저장하고, 새로 열린 문 이름 키를 돌려줌(알림용). */
+export function noteTier(st: GameState, R: Rules): GateId[] {
+  const t = derivedTier(st, R);
+  const was = st.recog?.best ?? 0;
+  if (t <= was && st.recog) return [];
+  const s = (st.recog ??= { best: 0, clients: {}, doors: {} });
+  const opened: GateId[] = [];
+  for (let i = was + 1; i <= t; i++) { const id = R.recognition.gates[i]!.id; s.doors[id] = st.day; opened.push(id); }
+  s.best = Math.max(was, t);
+  return opened;
+}
+
+// ── 단골 등급 ─────────────────────────────────────────
+export const clientCount = (st: GameState, task: string): number => st.recog?.clients[task] ?? 0;
+export function clientLevel(st: GameState, R: Rules, task: string): number {
+  const n = clientCount(st, task);
+  return R.recognition.clients.levels.filter((x) => n >= x).length;
+}
+/** 돈 버는 일을 성공으로 마침 → 횟수 +1. payTasks만. */
+export function noteClient(st: GameState, R: Rules, task: string): void {
+  if (!R.recognition.payTasks.includes(task)) return;
+  const s = (st.recog ??= { best: derivedTier(st, R), clients: {}, doors: {} });
+  s.clients[task] = (s.clients[task] ?? 0) + 1;
+}
+/** 섭외 카드가 뽑힐 몫(1 + 단골 등급 × weightPerLevel). */
+export const clientWeight = (st: GameState, R: Rules, task: string): number => 1 + clientLevel(st, R, task) * R.recognition.clients.weightPerLevel;
+
+/** 이 업무의 보수 배수: 단계 배수 × (1 + 단골 등급 × payPerLevel). payTasks가 아니면 1. */
+export function payMult(st: GameState, R: Rules, task: string): number {
+  if (!R.recognition.payTasks.includes(task)) return 1;
+  const g = R.recognition.gates[debuted(st) ? tierNow(st, R) : 0]!; // 단계 배수는 데뷔 뒤부터(데뷔 전 돈은 그대로)
+  return g.pay * (1 + clientLevel(st, R, task) * R.recognition.clients.payPerLevel);
+}
+/** 효과 묶음에서 버는 돈(양수 co.balance)만 보수 배수로. 비용 · 그 밖 효과는 그대로. */
+export function payEffects(st: GameState, R: Rules, task: string, eff: Effects): Effects {
+  const m = payMult(st, R, task);
+  const b = eff['co.balance'];
+  return m === 1 || b === undefined || b <= 0 ? eff : { ...eff, 'co.balance': Math.round(b * m) };
+}
+
+// ── 홈 「다음 문」 막대 ───────────────────────────────
+export interface NextDoor { key: string; name: string; filled: number; total: number }
+/** 다음 단계 문까지 막대(칸 수). 모든 문이 열렸으면 null. 인기 숫자는 안 냄. */
+export function nextDoor(st: GameState, R: Rules): NextDoor | null {
+  const G = R.recognition.gates;
+  const t = derivedTier(st, R);
+  const next = G[t + 1];
+  if (!next) return null;
+  const key = R.recognition.doors[next.id] ?? next.id;
+  const from = G[t]!.at, to = next.at;
+  const total = R.recognition.barSteps;
+  const f = Math.max(0, Math.min(1, (st.group.popularity - from) / Math.max(1, to - from)));
+  return { key, name: RECOG_TEXT.doors[next.id] ?? key, filled: Math.min(total - 1, Math.floor(f * total)), total };
+}
+export const doorBar = (d: NextDoor): string => '▮'.repeat(d.filled) + '▯'.repeat(d.total - d.filled);
