@@ -2,7 +2,7 @@ import { newStoryGame } from '../src/game';
 import cfg from '../data/bgm.json';
 // 배경음 순수 부분: 상황 → 곡, 없는 곡 대체, 형식 고르기, 크기 보정.
 import { describe, expect, it } from 'vitest';
-import { clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
+import { introCue, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
 
 describe('bgm', () => {
   it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
@@ -45,5 +45,19 @@ describe('bgm', () => {
     expect(clamp01(2)).toBe(1);
     expect(clamp01(-1)).toBe(0);
     expect(clamp01(NaN)).toBe(0.25);
+  });
+});
+
+describe('DAY 1 프롤로그 BGM', () => {
+  it('출근 → 면담 → 첫 만남 → 작명, 이름 입력 전후에는 같은 곡', () => {
+    const steps = ['pro-a', 'pro-b', 'door', 'call', 'call-b', 'greet', 'name', 'named'];
+    expect(steps.map(id => introCue('d1.' + id))).toEqual([
+      'title', 'home', 'rest', 'rest', 'rest', 'rest', 'meeting', 'meeting',
+    ]);
+  });
+  it('건너뛰기와 이후 장면은 기존 상황별 음악을 따른다', () => {
+    for (const id of ['d1.blank', 'd1.night', 'd1.leave', 'd2.door', 'd7.exit']) {
+      expect(introCue(id)).toBeUndefined();
+    }
   });
 });

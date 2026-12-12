@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'preact/hooks';
+import { enterIntroMusic, introCue } from './bgm';
 import { SignalIcon } from './SignalIcon';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
@@ -47,6 +49,8 @@ export interface TutSceneProps {
 }
 
 export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step }: TutSceneProps) {
+  const cue = introCue(v.id);
+  useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !!v.choice && !picked;
   const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood }));
