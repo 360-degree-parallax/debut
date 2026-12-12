@@ -8,11 +8,12 @@ import { buildEvent, growthAmount, mergeEffects, type Effects } from './effects'
 export { growthAmount };
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
-import { meetsNeed, skillLevel } from './manager';
+import { meetsNeed, needText, skillLevel } from './manager';
 import type { GameState, Grade, Roll, SkillId, TaskOrder } from './model';
 import type { Rng } from './rng';
 import { taskFamiliarity, type Familiar } from './raising';
 import { paidKindCost, paidSuccess, type PaidKind } from './support-state';
+import { RECOG_TEXT, gateOpen, noteClient, payEffects, type GateId } from './recognition-state';
 
 export interface Approach {
   id: string;
@@ -25,6 +26,8 @@ export interface Approach {
   grow?: SkillId | 'weakest';
   xp?: number;
   stubbornGuard?: number;
+  /** DEC-129 ③ 인지도 단계가 이 문 이상이어야 열림(rules recognition.gates id) */
+  gate?: GateId;
 }
 
 export interface TaskDef {
@@ -81,7 +84,11 @@ export function taskMinutes(o: Pick<TaskOrder, 'task' | 'approach'> & { minutes?
 }
 
 export function approachOpen(st: GameState, a: Approach, R: Rules): boolean {
-  return meetsNeed(st, a.need, R);
+  return meetsNeed(st, a.need, R) && gateOpen(st, R, a.gate);
+}
+/** 잠긴 방식 줄에 보일 이유: 인지도 문이 모자라면 문 글, 아니면 기술 단계 글(숫자 없음). */
+export function approachLock(st: GameState, a: Approach, R: Rules): string {
+  return !gateOpen(st, R, a.gate) ? RECOG_TEXT.locked : needText(a.need);
 }
 
 export function checkSpec(t: TaskDef, a: Approach, members: string[]): CheckSpec {
@@ -116,7 +123,8 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
-  const ev = buildEvent(st, base, good ? def.success : def.fail, { members: order.members, scale, grow: appr.grow }, R);
+  const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow }, R);
+  if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
   // 접근 방식의 고정 효과 · 기력 소모는 결과와 상관없이 그대로
   const fixed: Effects = mergeEffects(appr.always, { 'me.energy': -def.energy });
   if (appr.stubbornGuard) {
@@ -222,7 +230,7 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
   const fixed = mergeEffects(appr.always, { 'me.energy': -def.energy });
   grades.forEach((g, i) => {
     const good = g === 'great' || g === 'success';
-    add(i, good ? def.success : def.fail, R.gradeScale[g] * (scaleByApproach ? appr.scale ?? 1 : 1));
+    add(i, payEffects(st, R, def.id, good ? def.success : def.fail), R.gradeScale[g] * (scaleByApproach ? appr.scale ?? 1 : 1));
     add(i, fixed, 1);
   });
   if (appr.stubbornGuard) bond = true;

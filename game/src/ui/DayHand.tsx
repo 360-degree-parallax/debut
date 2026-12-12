@@ -1,3 +1,5 @@
+import { Studio, StudioScene, StudioLog } from './Studio';
+import { available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
 import { runSceneOf } from './Npc';
@@ -20,7 +22,8 @@ import { featureOpen, tipsLeft } from '../core/opening';
 import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
 import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
-import { approachOpen, taskDef } from '../core/tasks';
+import { approachLock, approachOpen, taskDef } from '../core/tasks';
+import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
@@ -359,20 +362,20 @@ function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => vo
   const pct = Math.min(100, ((s.minute - r.startedAt) / Math.max(1, r.endsAt - r.startedAt)) * 100);
   return (
     <div class={`run ${v.strong ? 'strong' : 'quick'}`} data-motion={mo.css}>
-      <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} motionArt={mo.art} />
+      {s.studio?.started===s.day ? <StudioScene s={s} w={s.studio} j={r.order} onPick={onPick}/> : <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} motionArt={mo.art} />}
       <div class="scene-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
       <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x, Math.max(1, rr.endsAt - x.minute)); }); }}>{H.skip}</button></div>
       <div class="run-info">
         <p class="run-what"><b>{v.name}</b>{v.area && <span class="run-area">{v.area}</span>}</p>
         {v.line && <p class="run-line">{v.line}</p>}
-        <ol class="timeline">
+        {s.studio?.started===s.day ? <p>다음 일정 · {s.queue.map(q=>taskDef(q.task)?.name).join(" → ")||"오늘 기록"}</p> : <ol class="timeline">
           {v.timeline.map((t) => (
             <li key={t.slot} class={`tl-${t.state} ${t.grade ? `g-${t.grade}` : ''}`}>
               <span>{SLOT_NAME[t.slot]}</span><b>{t.name}</b>
               <em>{t.state === 'done' ? (t.grade ? GRADE_NAME[t.grade] : '끝') : t.state === 'now' ? '하는 중' : '다음'}</em>
             </li>
           ))}
-        </ol>
+        </ol>}
       </div>
       {night.rows.length > 0 && <div class="rzone"><ResultBlocks s={s} rows={night.rows} /></div>}
     </div>
@@ -480,6 +483,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   const [prog, setProg] = useState<{ slot: SlotId; id: string | null; picked: string[] } | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
   const [pickUid, setPickUid] = useState<string | null>(null);
+  const [classic, setClassic] = useState(-1);
   const [catF, setCatF] = useState('all');
   useEffect(() => { setSub(null); setTarget(null); setPeek(null); setProg(null); setPickUid(null); setCatF('all'); }, [s.day]);
   const h = s.hand;
@@ -567,7 +571,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
             fx: taskHint(s, t.id, a.id, c.members, R),
-            meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
+            meta: open ? (taskCost(t.id, R) > 0 ? money(taskCost(t.id, R)) : t.nocheck ? undefined : gutText(pct)) : approachLock(s, a, R), prev: pv, note: approachNote(t.id, a.id),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
@@ -579,7 +583,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === p.approach ? ' · 지금' : ''), disabled: !open,
             fx: taskHint(s, t.id, a.id, p.members ?? [], R),
-            meta: open ? undefined : needText(a.need), prev: previewOrder(s, { task: t.id, approach: a.id, members: p.members }, R, sub.slot),
+            meta: open ? undefined : approachLock(s, a, R), prev: previewOrder(s, { task: t.id, approach: a.id, members: p.members }, R, sub.slot),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
@@ -646,6 +650,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   const guide = planning ? guideToday(s) : [];
   const handPlan = !!(planning && h);
   const goal = todayGoal(s, R);
+  const door = nextDoor(s, R); // DEC-129 ③ 홈 「다음 문」 막대(인기 숫자 없이 칸만)
   const homeView = handPlan && !list.length && !cur;
   const cardView = handPlan && !!cur;
   const subView = handPlan && list.length > 0;
@@ -676,6 +681,22 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
       </div>
     );
+  } else if (homeView && available(s,R) && classic !== s.day) {
+    body = <div class="wf-home"><div class="wf-pad">
+      <StatusBand s={s} />
+      <div class="goal-lines">
+        {goal.avg !== null && goal.target !== null && <span>본업 평균 {goal.avg} / 기준 {goal.target}</span>}
+        {goal.pop !== null && goal.popTarget !== null && <span>{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
+              {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
+      </div>
+      <FixedMorning s={s} />
+      <TodoRows rows={todo} />
+      <Contacts s={s} goChat={goChat} count={openCount} />
+      <Studio key={s.day} s={s} run={run} onPick={setPeek} classic={()=>setClassic(s.day)} />
+      <FandomTodo s={s} run={run} />
+      <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
+      {after}
+    </div></div>;
   } else if (homeView) {
     const first = plans.find((p) => p.kind !== 'empty' && p.order);
     const src = first?.order ? sceneOfTask(first.order.task) : sceneOfTask(PRACTICE_TASK);
@@ -692,9 +713,11 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
             <span class="goal-lines">
               {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
+              {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
             </span>
           </div>
           <FixedMorning s={s} />
+          {available(s,R) && <button class="st-return" onClick={()=>setClassic(-1)}>주간 운영으로 돌아가기</button>}
           <Tiles s={s} plans={plans} on={onSlot} />
           {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
@@ -714,6 +737,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">
+        {s.studio?.started===s.day && <StudioLog s={s}/>}
         <NightStage s={s} onPick={setPeek} />
         <div class="wf-pad wf-after">
           <TodoRows rows={todo} />

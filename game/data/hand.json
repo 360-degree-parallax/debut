@@ -68,7 +68,13 @@
     { "task": "field_shoot", "approach": "breaks", "reason": ["자체 콘텐츠 촬영 날짜가 비었다.", "화보 촬영 스튜디오가 하루 비었다."] },
     { "task": "ext_meeting", "approach": "small", "reason": ["지역 행사 담당자가 미팅을 청했다.", "대학 축제 섭외 담당자 번호를 받았다."] },
     { "task": "ext_fee", "when": ["debuted"], "approach": "accept", "reason": ["출연 제안이 왔다. 출연료 칸이 아직 비어 있다."] },
-    { "task": "pr_fan", "approach": "qna", "pick": "comm", "reason": ["팬 카페에 {이름} 라이브를 기다리는 글이 늘었다."] }
+    { "task": "pr_fan", "approach": "qna", "pick": "comm", "reason": ["팬 카페에 {이름} 라이브를 기다리는 글이 늘었다."] },
+    { "task": "ad_small", "when": ["debuted"], "tier": "mid", "approach": "fit", "reason": ["제품 촬영 문의이 왔다."] },
+    { "task": "fan_meeting", "when": ["debuted"], "tier": "mid", "approach": "small", "reason": ["주말에 대관이 하나 비었다. 객석부터 잡아 달란다."] },
+    { "task": "variety_solo", "when": ["debuted"], "tier": "high", "approach": "talk", "reason": ["단독 예능 섭외가 왔다."] },
+    { "task": "ad_big", "when": ["debuted"], "tier": "high", "approach": "fit", "reason": ["브랜드 캠페인이 왔다."] },
+    { "task": "concert_door", "when": ["debuted"], "tier": "high", "approach": "hall", "reason": ["단독 공연장 제안이 왔다."] },
+    { "task": "overseas_offer", "when": ["debuted"], "tier": "top", "approach": "talk", "reason": ["항공편부터 숙소까지 누가 맡을지 현지 담당자가 답을 기다린다."] }
   ],
   "kinds": {
     "training": "트레이닝", "producing": "프로듀싱", "schedule": "스케줄", "care": "케어", "connect": "교류", "management": "매니지먼트"
@@ -79,7 +85,7 @@
     "sched_coord": "schedule", "field_escort": "schedule", "ext_meeting": "schedule", "pr_fan": "schedule",
     "rest_dorm": "care", "rest_one": "care", "rest_out": "care", "sched_rest": "care", "care_clinic": "care", "care_talk": "care", "lesson_ext": "training", "care_leave": "care", "care_dinner": "connect",
     "rel_meal": "connect", "rel_mediate": "connect",
-    "co_report": "management", "co_ceo": "management", "pr_monitor": "management", "pr_statement": "management", "ext_fee": "management",
+    "co_report": "management", "co_ceo": "management", "pr_monitor": "management", "pr_statement": "management", "ext_fee": "management", "ad_small": "management", "fan_meeting": "schedule", "variety_solo": "schedule", "ad_big": "management", "concert_door": "schedule", "overseas_offer": "management",
     "act_prep_concept": "producing", "act_prep_record": "producing", "act_prep_dance": "training", "act_prep_shoot": "producing",
     "act_card_song": "producing", "act_card_part": "producing", "act_card_rec_coach": "training", "act_card_dance_extra": "training",
     "act_card_looks": "care", "act_card_teaser": "management", "act_card_rehearsal": "training", "act_showcase_rehearsal": "training",
@@ -108,7 +114,8 @@
       "field_shoot": "촬영 슬롯이 비었다",
       "ext_meeting": "행사 쪽에서 미팅 제안",
       "ext_fee": "출연 조건을 맞춰볼 기회",
-      "pr_fan": "{이름}, 팬에게 직접 인사할 기회"
+      "pr_fan": "{이름}, 팬에게 직접 인사할 기회",
+      "ad_small": "제품 촬영 문의", "fan_meeting": "팬미팅 대관 문의", "variety_solo": "단독 예능 섭외", "ad_big": "브랜드 캠페인", "concert_door": "단독 공연장 제안", "overseas_offer": "해외 공연 초청"
     },
     "follow": "{업무} · 후속 일정"
   },

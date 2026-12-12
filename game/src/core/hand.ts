@@ -24,12 +24,13 @@ import { drillOn, featureOpen, type Feature } from './opening';
 import { PRESSURE_TEXT, debtStage } from './pressure-state';
 import supportJson from '../../data/support.json';
 import { paidKindCost } from './support-state';
+import { clientWeight, noteTier, tierAtLeast, type GateId } from './recognition-state';
 import { Rng } from './rng';
 import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
-interface ChanceTpl { task: string; approach: string; pick?: SkillId; reason: string[]; when?: string[] }
+interface ChanceTpl { task: string; approach: string; pick?: SkillId; reason: string[]; when?: string[]; /** DEC-129 ③ 이 인지도 문이 열려야 섭외가 옴 */ tier?: GateId }
 interface HandData {
   rest: { id: 'dorm' | 'one' | 'out'; task: string; label: string; who: string; note: string }[];
   urgent: UrgentTpl[];
@@ -203,14 +204,14 @@ function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
   const out: Cand[] = [];
   for (const c of HAND_DATA.chance) {
     const t = taskDef(c.task);
-    if (!t || !whenOk(st, c.when)) continue; // 조건이 맞을 때만(DEC-101)
+    if (!t || !whenOk(st, c.when) || !tierAtLeast(st, R, c.tier)) continue; // 조건이 맞을 때만(DEC-101) · 인지도 문(DEC-129 ③)
     let members: string[] = [];
     if (t.arity === 1) {
       if (!st.members.length) continue;
       const k = c.pick;
       members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
     } else if (t.arity === 2) continue;
-    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: 1, reason: fill(st, pickText(rng, c.reason), members), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason: fill(st, pickText(rng, c.reason), members), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
   }
   return out;
 }
@@ -320,6 +321,7 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
       }
     }
   }
+  noteTier(st, R); // DEC-129 ③ 새로 열린 인지도 단계 저장
   h.day = st.day;
   h.rerolls = 0;
   h.slots = { am: null, pm: null };

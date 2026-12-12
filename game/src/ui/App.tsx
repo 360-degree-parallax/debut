@@ -12,7 +12,7 @@ import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
-import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
+import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4 } from '../core/opening';
@@ -537,7 +537,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
               <span>{a.label}</span>
               {openA
                 ? <span class="pct">{gutText(p)} · <Dur min={min} /></span>
-                : <span class="lock">{needText(a.need)}</span>}
+                : <span class="lock">{approachLock(s, a, R)}</span>}
             </button>
           );
         })}

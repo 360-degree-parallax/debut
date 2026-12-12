@@ -1,0 +1,29 @@
+.studio,.st-box,.st-log{display:grid;gap:9px;min-width:0;color:var(--t-text);font-size:14px;line-height:1.48;word-break:keep-all}
+.studio{padding:10px 0;grid-template-columns:minmax(0,1fr)}
+.studio small,.st-log p{display:block;font-size:12px;line-height:1.45;opacity:.88}
+.st-row,.st-job,.st-days{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.st-days{flex-wrap:nowrap}
+.st-days span{padding:6px 0;flex:1;background:var(--t-surface);text-align:center;border-radius:5px;font-weight:bold;font-size:12px}
+.studio button,.st-log summary,.wf2 button.st-return{font:inherit;border-radius:8px;padding:9px 8px;min-height:44px;background:var(--t-surface);color:var(--t-text);border:1px solid var(--t-line-strong);cursor:pointer}
+.studio .st-row button{flex:auto;font-size:13px}
+.studio .st-row b+button{flex:none}
+.studio [aria-pressed=true],.st-days .here{background:var(--t-text);color:var(--t-surface)}
+.studio .st-go{font-weight:700;background:var(--t-accent);color:var(--t-accent-ink);min-height:50px}
+.studio button:disabled{opacity:.55}
+.st-job button:first-child,.st-box>button{text-align:left;flex:1}
+.st-job button+button{min-width:44px}
+.st-box,.st-log{padding:10px;border:1px solid var(--t-line-strong);border-radius:8px}
+.st-box p,.st-log p{margin:4px 0}
+.st-scene{display:flex;align-items:end;justify-content:space-evenly;min-height:172px;position:relative;background-size:cover;background-position:center 63%;border-radius:10px;isolation:isolate}
+.st-scene strong,.st-scene button span{color:white;background:#17171deb;border-radius:4px;padding:3px 5px;font-size:12px}
+.st-scene strong{position:absolute;top:8px;left:8px}
+.st-scene button{width:25%;min-width:0;display:grid;justify-items:center;align-items:end;background:none;border:0;padding:0 0 7px;gap:3px;cursor:pointer}
+.st-scene small{display:block;font-size:11px}
+.st-scene i{display:block;width:64px;height:64px;image-rendering:pixelated;animation:studioSteps 1.6s steps(16) infinite}
+@keyframes studioSteps{to{background-position-x:-1024px}}
+@media(prefers-reduced-motion:reduce){.st-scene i{animation:none}}
+.studio .st-days button{flex:1;min-width:0;padding:5px 0;font-size:12px;border:0;text-align:center}
+.studio .st-days button.here{opacity:1;background:var(--t-text);color:var(--t-surface)}
+.st-meter{display:inline-flex;gap:2px}
+.st-meter i{display:block;width:6px;height:10px;border:1px solid currentColor}
+.st-meter .filled{background:currentColor}
