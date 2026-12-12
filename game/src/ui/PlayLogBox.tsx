@@ -23,7 +23,7 @@ export function PlayLogBox({ s, dev }: { s: GameState; dev: boolean }) {
     catch { setPaste(playLogText()); setMsg({ text: '복사가 막혀 있다. 아래 칸의 글을 직접 골라 복사해 주세요.', bad: true }); }
   };
   return (
-    <section class="pane pane-me logbox">
+    <section class="logbox">
       <div class="theme-row" role="radiogroup" aria-label="시험 플레이 기록">
         <span class="theme-label">플레이 기록</span>
         <div class="theme-seg">

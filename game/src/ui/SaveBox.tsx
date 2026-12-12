@@ -40,7 +40,7 @@ export function SaveBox({ s, load }: { s: GameState; load: (g: GameState) => voi
   };
 
   return (
-    <section class="pane pane-me savebox">
+    <section class="savebox">
       <h2>저장</h2>
       <p class="small muted">자동으로 저장된다. 다른 기기로 옮기거나 따로 보관하려면 내보낸다.</p>
       <div class="row">

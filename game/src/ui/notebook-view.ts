@@ -1,0 +1,256 @@
+// 수첩 · 나 화면이 읽는 값(W05 · W06, DEC-102). 화면 층이 쓰는 순수 함수만 — 엔진 상태를 읽고 보이는 값만 내보낸다.
+// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 만들지 않는다. 새 글은 data/notebook-ui.json(자리글, DEC-100).
+import uiJson from '../../data/notebook-ui.json';
+import type { Rules } from '../core/config';
+import { idolBadge, observationLine } from '../core/idol';
+import { followOf, followPending } from '../core/followup';
+import { won } from '../core/ledger';
+import { GRADE_NAME } from '../core/judge';
+import { SKILL_LABEL, STATE_LABEL, TAG_LABEL } from '../core/labels';
+import { COMPETENCES, competenceLevel, needText, skillLevel } from '../core/manager';
+import { SKILLS, pairKey, type GameState, type Grade, type Memory, type SkillId } from '../core/model';
+import { GOALS, blackPair, goalMet, isDebuted } from '../core/notebook';
+import { weekGrowth } from '../core/opening';
+import { band3, loyalStep, mgrType, pairType } from '../core/relations';
+import { TASKS, taskDef } from '../core/tasks';
+import { pickOneLiner, type Subject } from '../text/oneliners';
+
+/** 글 자리(Codex가 채움). 키 목록은 docs/text-handoff/w05-w06-notebook-me.md */
+export const NB_TEXT = uiJson as unknown as Record<string, Record<string, string>>;
+export const nbText = (group: string, key: string): string => NB_TEXT[group]?.[key] ?? '';
+
+const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
+const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
+const PRETTY = (tag: string) => tag.replace(/_/g, ' ');
+/** 한글 기억 태그만 화면에 보임(영문 id는 이름이 정해지기 전이라 거름) */
+const showableTag = (tag: string) => /[가-힣]/.test(tag);
+
+// ── 멤버 ─────────────────────────────────────────
+export interface MemberCardView {
+  id: string; name: string; position: string | null;
+  /** 이미 판정된 유형만(없으면 빈 배열). 대표 · 보조 · 성장 */
+  badges: { role: '대표' | '보조' | '성장'; name: string; family: string; top: boolean }[];
+  state: { label: string; word: string }[];
+  topSkills: { key: SkillId; label: string; value: number }[];
+}
+
+export function memberCards(s: GameState, R: Rules): MemberCardView[] {
+  return s.members.map((m) => {
+    const p = s.idol[m.id]?.profile;
+    const list = [['대표', p?.main], ['보조', p?.sub], ['성장', p?.growth]] as const;
+    const badges = p?.main
+      ? list.flatMap(([role, id]) => {
+          const b = id ? idolBadge(id) : undefined;
+          return b ? [{ role, name: b.name, family: b.family, top: b.top }] : [];
+        })
+      : [];
+    const state = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], word: WORD[band3(m.state[k], R.bandEdges)] }));
+    const topSkills = [...SKILLS].sort((a, b) => m.skills[b] - m.skills[a] || SKILLS.indexOf(a) - SKILLS.indexOf(b)).slice(0, 2)
+      .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) }));
+    return { id: m.id, name: m.name, position: m.position ?? null, badges, state, topSkills };
+  });
+}
+
+export interface MemberDetailView {
+  card: MemberCardView;
+  groups: { name: string; skills: { key: SkillId; label: string; value: number }[] }[];
+  observation: string | null;
+  /** 활동 이력: 있었던 일만. 비면 「기록 없음」 */
+  history: { label: string; value: string }[];
+  recent: { day: number; task: string; grade: string; id: string }[];
+  /** 최근 성장: null = 기준 기록 없음 */
+  growth: { sinceDay: number; items: { label: string; before: number; after: number }[] } | null;
+}
+
+const GRADE_OF_SCORE: Record<number, Grade> = { 3: 'great', 2: 'success', 1: 'fail', 0: 'botch' };
+
+export function memberDetail(s: GameState, id: string, R: Rules, groups: { name: string; skills: SkillId[] }[]): MemberDetailView | null {
+  const m = s.members.find((x) => x.id === id);
+  const card = memberCards(s, R).find((c) => c.id === id);
+  if (!m || !card) return null;
+  const tr = s.idol[id];
+  const history: { label: string; value: string }[] = [];
+  const train = tr?.trainDays.length ?? 0, self = tr?.selfDays?.length ?? 0;
+  if (train) history.push({ label: '연습', value: `${train}일` });
+  if (self) history.push({ label: '스스로 연습', value: `${self}일` });
+  const acts = tr?.acts ?? [];
+  for (const g of [3, 2, 1, 0]) {
+    const n = acts.filter((a) => a.g === g).length;
+    if (n) history.push({ label: `활동 ${GRADE_NAME[GRADE_OF_SCORE[g]!]}`, value: `${n}번` });
+  }
+  const recent = (s.followups?.list ?? []).filter((f) => f.members.includes(id)).slice(-4).reverse()
+    .map((f) => ({ day: f.day, task: taskDef(f.task)?.name ?? f.task, grade: GRADE_NAME[f.actualGrade], id: f.sourceEventId }));
+  const g = weekGrowth(s, 7)?.find((x) => x.member === id);
+  const base = s.opening?.baseline;
+  const growth = base && g
+    ? { sinceDay: base.day, items: g.items.map((x) => ({ label: SKILL_LABEL[x.skill], before: x.before, after: x.after })) }
+    : null;
+  return {
+    card,
+    groups: groups.map((x) => ({ name: x.name, skills: x.skills.map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) })) })),
+    observation: observationLine(s, id, R),
+    history, recent, growth,
+  };
+}
+
+// ── 관계 ─────────────────────────────────────────
+export interface CauseRow { from: string; to: string; text: string; status: '미해결' | '해결' | '남음'; day: number }
+const causeStatus = (m: Memory): CauseRow['status'] => (m.status === 'unresolved' ? '미해결' : m.status === 'resolved' ? '해결' : '남음');
+
+function causes(s: GameState, pairs: [string, string][]): CauseRow[] {
+  return s.memories
+    .filter((m) => (m.status === 'active' || m.status === 'unresolved' || m.status === 'resolved') && showableTag(m.tag) && pairs.some(([o, t]) => m.owner === o && m.targets.includes(t)))
+    .sort((a, b) => b.eventDay - a.eventDay).slice(0, 6)
+    .map((m) => ({ from: nameOf(s, m.owner), to: m.targets.map((t) => (t === 'manager' ? '매니저' : t === 'company' ? '회사' : nameOf(s, t))).join(' · '), text: PRETTY(m.tag), status: causeStatus(m), day: m.eventDay }));
+}
+
+export interface RelCell {
+  key: string;
+  a: string; b: string; // 이름
+  /** 이미 분류된 이름(분류 전이면 null — 만들어 내지 않음) */
+  label: string | null;
+  /** 꼬리표(방향이 있으면 from → to) */
+  tags: { text: string; from: string | null; to: string | null }[];
+}
+export interface RelDetail { title: string; label: string | null; tags: RelCell['tags']; oneLiner: string | null; causes: CauseRow[] }
+
+const tagView = (s: GameState, tag: { tag: keyof typeof TAG_LABEL; subject: string; target: string }): RelCell['tags'][number] => {
+  if (tag.tag === 'soloRival') return { text: TAG_LABEL.soloRival, from: nameOf(s, tag.subject), to: nameOf(s, tag.target) };
+  if (tag.tag === 'nemesis') return { text: TAG_LABEL.nemesis, from: null, to: null };
+  return { text: TAG_LABEL[tag.tag], from: nameOf(s, tag.subject), to: tag.target === 'manager' ? '매니저' : nameOf(s, tag.target) };
+};
+
+/** 멤버 조합 10쌍(5명이면). 위 삼각 순서 = 멤버 순서. */
+export function pairCells(s: GameState): RelCell[] {
+  const out: RelCell[] = [];
+  for (let i = 0; i < s.members.length; i++) for (let j = i + 1; j < s.members.length; j++) {
+    const A = s.members[i]!, B = s.members[j]!, k = pairKey(A.id, B.id);
+    const rel = s.rel.pairs[k];
+    const tags = s.tags.filter((t) => (t.tag === 'nemesis' && t.subject === k) || (t.tag === 'soloRival' && ((t.subject === A.id && t.target === B.id) || (t.subject === B.id && t.target === A.id)))).map((t) => tagView(s, t));
+    out.push({ key: k, a: A.name, b: B.name, label: rel?.high ? pairType(rel) : null, tags });
+  }
+  return out;
+}
+
+export function pairDetail(s: GameState, a: string, b: string, R: Rules): RelDetail | null {
+  const cell = pairCells(s).find((c) => c.key === pairKey(a, b));
+  if (!cell) return null;
+  const subj: Subject = { target: 'pair', a, b };
+  return { title: `${cell.a} · ${cell.b}`, label: cell.label, tags: cell.tags, oneLiner: s.rel.pairs[cell.key] ? pickOneLiner(s, subj, R, false)?.text ?? null : null, causes: causes(s, [[a, b], [b, a]]) };
+}
+
+/** 매니저와 멤버 한 사람(멤버 → 매니저 방향) */
+export function managerRows(s: GameState): { id: string; name: string; label: string | null; tags: RelCell['tags'] }[] {
+  return s.members.map((m) => {
+    const rel = s.rel.mgr[m.id];
+    return {
+      id: m.id, name: m.name, label: rel?.high ? mgrType(rel) : null,
+      tags: s.tags.filter((t) => (t.tag === 'reliance' || t.tag === 'wariness') && t.subject === m.id && t.target === 'manager').map((t) => tagView(s, t)),
+    };
+  });
+}
+export function managerDetail(s: GameState, id: string, R: Rules): RelDetail | null {
+  const row = managerRows(s).find((r) => r.id === id);
+  if (!row) return null;
+  return { title: `${row.name} → 매니저`, label: row.label, tags: row.tags, oneLiner: s.rel.mgr[id] ? pickOneLiner(s, { target: 'manager', member: id }, R, false)?.text ?? null : null, causes: causes(s, [[id, 'manager']]) };
+}
+
+/** 회사와 멤버 한 사람(멤버 → 회사 방향): 정해진 단계 이름 */
+export function companyRows(s: GameState, R: Rules): { id: string; name: string; label: string | null }[] {
+  return s.members.map((m) => ({ id: m.id, name: m.name, label: s.rel.loyal[m.id] === undefined ? null : loyalStep(s.rel.loyal[m.id]!, R.loyalBands) }));
+}
+export function companyDetail(s: GameState, id: string, R: Rules): RelDetail | null {
+  const row = companyRows(s, R).find((r) => r.id === id);
+  if (!row) return null;
+  return { title: `${row.name} → 회사`, label: row.label, tags: [], oneLiner: row.label ? pickOneLiner(s, { target: 'company', member: id }, R, false)?.text ?? null : null, causes: causes(s, [[id, 'company']]) };
+}
+
+// ── 기록 ─────────────────────────────────────────
+export type RecState = 'open' | 'done' | 'none';
+export interface RecordRow {
+  key: string; day: number; minute: number;
+  kind: 'result' | 'memory';
+  title: string;
+  /** 결과의 판정(없으면 null) */
+  grade: string | null;
+  changes: string[];
+  notes: string[];
+  who: string | null;
+  state: RecState;
+  /** sourceEventId(결과 카드 id) */
+  source: string | null;
+}
+
+/** 기록 하나의 해결 상태: 후속이 필요한 일만 미해결 · 해결, 나머지는 none */
+export function followState(s: GameState, id: string): RecState {
+  const f = followOf(s, id);
+  if (!f || (f.tier !== 'must' && f.tier !== 'option')) return 'none';
+  if (f.resolved || (f.reply !== null && (f.card === null || f.card === '-'))) return 'done';
+  if (followPending(s).some((p) => p.id === id)) return 'open';
+  return s.day <= f.expiry ? 'open' : 'none';
+}
+
+const chipText = (c: { label: string; by: number; unit?: string }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${c.by}`}`;
+
+export function recordRows(s: GameState, limit = 30): RecordRow[] {
+  const rows: RecordRow[] = s.results.slice(-limit).map((c) => {
+    const f = followOf(s, c.id);
+    return {
+      key: `r:${c.id}`, day: c.day, minute: c.minute, kind: 'result', title: c.title,
+      grade: c.roll ? GRADE_NAME[c.roll.grade] : null,
+      changes: c.changes.map(chipText), notes: c.relationNotes,
+      who: f ? f.members.map((id) => nameOf(s, id)).join(' · ') : null,
+      state: followState(s, c.id), source: c.id,
+    };
+  });
+  for (const m of s.memories) {
+    if (!showableTag(m.tag) || (m.status !== 'unresolved' && m.status !== 'resolved')) continue;
+    rows.push({
+      key: `m:${m.id}`, day: m.eventDay, minute: 0, kind: 'memory', title: PRETTY(m.tag), grade: null, changes: [], notes: [],
+      who: `${nameOf(s, m.owner)} → ${m.targets.map((t) => (t === 'manager' ? '매니저' : t === 'company' ? '회사' : nameOf(s, t))).join(' · ')}`,
+      state: m.status === 'unresolved' ? 'open' : 'done', source: m.eventId,
+    });
+  }
+  return rows.sort((a, b) => b.day - a.day || b.minute - a.minute).slice(0, limit);
+}
+
+// ── 나 ───────────────────────────────────────────
+export interface SkillView { id: string; name: string; level: number; xp: number; next: number | null; unlock: { task: string; approach: string; need: string } | null }
+export interface AreaView { id: string; name: string; level: number; skills: SkillView[] }
+
+/** 이 기술의 다음 단계에서 열리는 방식(업무 정의에 실제로 있는 것). 없으면 null. */
+export function nextUnlock(skill: string, level: number): SkillView['unlock'] {
+  let best: { lv: number; task: string; approach: string; need: Record<string, number> } | null = null;
+  for (const t of TASKS) for (const a of t.approaches) {
+    const lv = a.need?.[skill];
+    if (lv !== undefined && lv > level && (!best || lv < best.lv)) best = { lv, task: t.name, approach: a.label, need: a.need! };
+  }
+  return best ? { task: best.task, approach: best.approach, need: needText(best.need) } : null;
+}
+
+export function areaViews(s: GameState, R: Rules): AreaView[] {
+  return COMPETENCES.map((c) => ({
+    id: c.id, name: c.name, level: competenceLevel(s, c.id, R),
+    skills: c.skills.map(([id, name]) => {
+      const level = skillLevel(s, id, R);
+      return { id, name, level, xp: Math.round((s.manager.xp[id] ?? 0) * 10) / 10, next: R.skillLevels[level] ?? null, unlock: nextUnlock(id, level) };
+    }),
+  }));
+}
+
+export interface GoalView { id: string; label: string; done: boolean; locked: boolean }
+/** 목표 장부(지금 상태, 상태를 바꾸지 않음) */
+export function goalViews(s: GameState, R: Rules): GoalView[] {
+  const debuted = isDebuted(s);
+  return GOALS.map((g) => {
+    const locked = g.phase === 'post' && !debuted;
+    const done = !locked && (s.goals?.[g.id] !== undefined || goalMet(s, g, R));
+    const label = g.kind === 'trainees' ? `${g.label.replace('{n}', String(R.notebook.trainees))} (지금 ${s.members.length}명)` : g.label;
+    return { id: g.id, label, done, locked };
+  });
+}
+
+export function moneyView(s: GameState) {
+  const b = blackPair(s);
+  return { balance: s.company.balance, tier: s.company.tier, monthNet: b.companyNet, blackMembers: b.blackMembers, members: b.members };
+}
