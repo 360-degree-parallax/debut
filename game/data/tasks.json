@@ -70,6 +70,17 @@
       ]
     },
     {
+      "id": "train_team4", "area": "실력", "name": "합동 연습(네 명)", "arity": 4, "minutes": 180, "skill": "coach", "apt": "feel", "energy": 5, "tutorial": true,
+      "_note": "첫 이틀 튜토리얼 전용(fixed4, DEC-117 · 07-ideation/first-two-days-tutorial-flow.md 화면 3~6): 담당 네 명이 함께 하는 합동 연습. train_joint(2명)의 숫자를 4명용으로 옮김 — 쌍마다 효과는 team.*(대상끼리 모든 쌍, 6쌍이라 train_joint의 pair 값의 절반 가안), 성장 · 체력은 4명 각자. 기억 태그 · 라이벌 효과는 둘 사이 기능이라 뺌. 방식 id order · free는 train_joint와 같음(기록 줄 jointLine이 id로 고름). 판정 글은 tutorial.json 기록 줄(원고 그대로) · 옛 저장의 손패는 이 업무를 만들지 않음.",
+      "success": { "m.grow": 1, "team.combi": 1, "team.battle": 0.5, "m.stamina": -12 },
+      "fail": { "m.grow": 0.5, "team.combi": -0.75, "team.crack": 1, "m.stamina": -12 },
+      "text": { "success": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "fail": "후렴 첫 동작에서 둘이 먼저 들어갔다.", "great": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.", "botch": "후렴 첫 동작에서 둘이 먼저 들어갔다." },
+      "approaches": [
+        { "id": "order", "label": "트레이너가 순서를 짚는다", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
+        { "id": "free", "label": "멤버끼리 먼저 맞춘다", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
+      ]
+    },
+    {
       "id": "train_variety", "area": "실력", "name": "예능 · 무대 연습", "arity": 1, "minutes": 120, "skill": "coach", "apt": "feel", "energy": 3,
       "success": { "m.grow": 1, "m.stamina": -7, "m.motivation": 2 },
       "fail": { "m.grow": 0.4, "m.stamina": -7, "m.mental": -3 },

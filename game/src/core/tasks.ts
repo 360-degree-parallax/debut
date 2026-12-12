@@ -29,7 +29,7 @@ export interface TaskDef {
   id: string;
   area: string;
   name: string;
-  arity: 0 | 1 | 2;
+  arity: 0 | 1 | 2 | 4;
   minutes: number;
   skill: string;
   apt: string;
@@ -172,7 +172,7 @@ const FX_MAP: Record<string, [PreviewKey, PreviewWho]> = {
   'me.energy': ['energy', 'me'], 'co.balance': ['balance', 'company'], 'co.trust': ['trust', 'company'],
   'group.popularity': ['popularity', 'group'], 'group.fandom': ['fandom', 'group'], 'group.opinion': ['opinion', 'group'],
 };
-const BOND = /^(m|all|others)\.(rapport|chemi|guard|loyal)$|^(pair|opair)\.|^(mem|pmem|cmem|resolve):|^rival$/;
+const BOND = /^(m|all|others)\.(rapport|chemi|guard|loyal)$|^(pair|opair|team)\.|^(mem|pmem|cmem|resolve):|^rival$/;
 const GRADES: Grade[] = ['great', 'success', 'fail', 'botch'];
 
 /** 효과 폭 · 자라는 축 · 관계에 닿는지. scaleByApproach=false면 방식 배율을 안 씀(활동 무대 판정, activity.ts). */

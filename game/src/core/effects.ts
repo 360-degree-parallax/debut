@@ -1,5 +1,5 @@
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
-// 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
+// 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
 //     mem:태그:중요도[:u](대상 → 매니저) · pmem:…(쌍 서로) · cmem:…(→ 회사) · resolve:태그 · rival(1 한쪽 · 2 서로) · m.grow(연습 칸)
 // 기질(DEC-061): 근성이 높을수록 의욕이 덜 깎이고, 기복이 클수록 멘탈이 크게 흔들림.
 import type { Rules } from './config';
@@ -10,7 +10,7 @@ import { SKILLS, type GameState, type SkillId } from './model';
 export type Effects = Record<string, number>;
 
 export interface EffectCtx {
-  members: string[]; // 대상 멤버(0~2)
+  members: string[]; // 대상 멤버(0~4)
   scale: number; // 숫자 효과 배율
   grow?: SkillId | 'weakest';
 }
@@ -96,6 +96,14 @@ export function buildEvent(
     else if (scope === 'others') for (const id of all) { if (!ctx.members.includes(id)) memberDelta(id, key, v); }
     else if (scope === 'opair' && a) {
       for (const id of all) if (!ctx.members.includes(id)) deltas.push({ kind: 'pair', a, b: id, axis: key as 'crack', by: v });
+    }
+    else if (scope === 'team') {
+      // 셋 이상이 함께하는 업무(합동 연습 4인): 대상끼리 모든 쌍에 같은 값. 둘이면 pair와 같음
+      for (let i = 0; i < ctx.members.length; i++) for (let j = i + 1; j < ctx.members.length; j++) {
+        const x = ctx.members[i]!, y = ctx.members[j]!;
+        deltas.push({ kind: 'pair', a: x, b: y, axis: key as 'combi', by: v });
+        if (key !== 'crack') contacts.push({ kind: 'pair', a: x, b: y, axis: key as 'combi' });
+      }
     }
     else if (scope === 'pair' && a && b) {
       deltas.push({ kind: 'pair', a, b, axis: key as 'combi', by: v });

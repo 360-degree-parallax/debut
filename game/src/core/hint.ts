@@ -58,8 +58,9 @@ function pieces(eff: Effects, members: string[], R: Rules): Piece[] {
   for (const [k, v] of Object.entries(eff)) {
     order++;
     if (!v || !Number.isFinite(v) || k.includes(':')) continue; // 기억 태그 · 풀기는 숨김
-    const [scope, stat] = k.split('.') as [string, string | undefined];
-    let key = k;
+    const [scope0, stat] = k.split('.') as [string, string | undefined];
+    const scope = scope0 === 'team' ? 'pair' : scope0; // 4인 합동 연습의 team.* = 쌍 효과와 같은 말
+    let key = scope0 === 'team' ? `pair.${stat}` : k;
     let who = '';
     if (MEMBER_SCOPE.has(scope) && stat) {
       key = `member.${stat}`;
