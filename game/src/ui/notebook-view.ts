@@ -1,3 +1,4 @@
+import { displayChange } from '../core/points';
 // 수첩 · 나 화면이 읽는 값(W05 · W06, DEC-102). 화면 층이 쓰는 순수 함수만 — 엔진 상태를 읽고 보이는 값만 내보낸다.
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 만들지 않는다. 새 글은 data/notebook-ui.json(자리글, DEC-100).
 import uiJson from '../../data/notebook-ui.json';
@@ -54,7 +55,7 @@ export function memberCards(s: GameState, R: Rules): MemberCardView[] {
     const state = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], word: WORD[band3(m.state[k], R.bandEdges)] }));
     const bars = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], pct: Math.max(0, Math.min(100, m.state[k])) }));
     const topSkills = [...SKILLS].sort((a, b) => m.skills[b] - m.skills[a] || SKILLS.indexOf(a) - SKILLS.indexOf(b)).slice(0, 2)
-      .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) }));
+      .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]*10)/10 }));
     const pf = profileOf(m.id);
     const profileLine = [pf?.origin ? ORIGIN_LINE[pf.origin] : '', pf?.specialty ? `특기 ${pf.specialty}` : ''].filter(Boolean).join(' · ');
     return { id: m.id, name: m.name, position: m.position ?? null, badges, state, bars, topSkills, concept: pf ? [...pf.concept] : [], profileLine };
@@ -97,7 +98,7 @@ export function memberDetail(s: GameState, id: string, R: Rules, groups: { name:
     : null;
   return {
     card,
-    groups: groups.map((x) => ({ name: x.name, skills: x.skills.map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) })) })),
+    groups: groups.map((x) => ({ name: x.name, skills: x.skills.map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]*10)/10 })) })),
     observation: observationLine(s, id, R),
     history, recent, growth,
   };
@@ -200,7 +201,7 @@ export function followState(s: GameState, id: string): RecState {
   return s.day <= f.expiry ? 'open' : 'none';
 }
 
-const chipText = (c: { label: string; by: number; unit?: string }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${c.by}`}`;
+const chipText = (c: { label: string; by: number; unit?: string; from?:number }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${displayChange(c)}`}`;
 
 export function recordRows(s: GameState, limit = 30): RecordRow[] {
   const rows: RecordRow[] = s.results.slice(-limit).map((c) => {

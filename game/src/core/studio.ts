@@ -12,9 +12,10 @@ const cfg = settings.studio.value;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'>;
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={day:number;at:number;job:Job;answer?:'yes'|'no';uid?:string;done?:boolean};
+type CheckIn={day:number;at:number;job:Job;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
+  history?:number[]; sharedAt?:number; photoCalled?:boolean;
   moments?:{day:number;index:number}[];
   week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];
@@ -56,7 +57,7 @@ export const rest = ():Job=>({task:'rest_dorm',approach:'dorm',members:[]});
 export const solo = (id:string):Job=>({task:'train_solo',approach:'vocal',members:[id]});
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
-  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev),...prev.archive].slice(0,cfg.archiveWeeks):[]};
+  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev),...prev.archive].slice(0,cfg.archiveWeeks):[]};
   if(w.day===s.day)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
@@ -182,12 +183,14 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     else if((d===2&&c===1)||d===5)note='넷이 끝까지 나온 영상';
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';
   }
-  if(w.checkIn?.day===s.day&&w.checkIn.uid===r.order.uid){
-    w.checkIn.done=true;
+  const extra=w.checkIn;
+  if(extra?.day===s.day&&extra.uid===r.order.uid){
+    extra.done=true;
+    extra.failed=!r.def.nocheck&&(r.roll.grade==='fail'||r.roll.grade==='botch');
     if(w.goal===0)note='네 명 합동 촬영 완료';
   }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
-  settle(s,w,R);
+  settle(s,w,R,r.order.uid);
   if(w.week>0&&!dilemma(s,w)&&!w.moments?.some(x=>x.day===s.day)){
     const index=ST.pairs.findIndex((p,i)=>!w.moments?.some(x=>x.index===i)&&
       !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&
@@ -197,6 +200,11 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
 }
 export const energyCost=(s:GameState,jobs:Job[],R:Rules)=>jobs.reduce((n,j)=>n+(previewOrder(s,j,R)?.energy??0),0);
 
+export function examLead(s:GameState){
+  const left=s.checkpoint.day-s.day;
+  if(!s.checkpoint.done&&left>0&&left<=cfg.examLead)
+    return ST.exam.filter(x=>s.members.some(m=>m.id===x.id))[(s.day+(s.opening?.step??0))%ST.exam.length];
+}
 export function activity(s:GameState,w:StudioState,j:Job,id:string):Mode{
   const m=s.members.find(x=>x.id===id);
   if(w.jobs.some(o=>o.task==='care_leave'&&o.members.includes(id)))return 'rest';
@@ -204,7 +212,17 @@ export function activity(s:GameState,w:StudioState,j:Job,id:string):Mode{
   if(!participants(s,j).includes(id)){
     if(m?.state.stamina===0)return 'rest';
     if(dilemma(s,w)&&route(w)===2&&j.task==='train_joint')return 'dance';
-    return w.duties[id]??(independent(w)?'dance':'vocal');
+    if(w.duties[id])return w.duties[id]!;
+    if(m&&m.state.stamina<=cfg.lowStamina)return 'rest';
+    if(w.week>0){
+      if(s.song?.stage==='parts'||s.song?.stage==='take'){
+        if(s.song.firstVerse===id)return 'vocal';
+        if(s.song.ending===id)return 'dance';
+      }
+      if(independent(w)&&studioDay(s)%2===0)return 'dance';
+      if(ST.habits.find(h=>h.id===id)?.mode==='dance')return 'dance';
+    }
+    return 'vocal';
   }
   if(j.task.startsWith('rest')||j.task.startsWith('care_'))return 'rest';
   if(['fan_meeting','variety_solo','concert_door','overseas_offer'].includes(j.task))return 'vocal';

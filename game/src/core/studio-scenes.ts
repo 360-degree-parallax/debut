@@ -19,7 +19,7 @@ function send(s:GameState,id:string,text:string){
   ch.threads.push({id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:id,tpl,members:[id],at,
     lines:[{at,from:id,text}],turn:-1,status:'read',read:false,chosen:[],vars:{}});
 }
-export function settle(s:GameState,w:StudioState,R:Rules){
+export function settle(s:GameState,w:StudioState,R:Rules,orderId:string){
   const r=w.receipts.at(-1)!;
   const deltas:Delta[]=[];
   const active:Record<string,Mode>={};
@@ -34,6 +34,15 @@ export function settle(s:GameState,w:StudioState,R:Rules){
       deltas.push({kind:'skill',member:id,skill:mode,by});
     }
     deltas.push({kind:'state',member:id,stat:'stamina',by:ratio*(mode==='rest'?cfg.parallelRest:-cfg.parallelFatigue)});
+  }
+  const c=w.checkIn;
+  if(c?.day===s.day&&c.uid===orderId&&c.done&&!c.failed){
+    // 실제 추가 업무가 완료된 경우에만 기존 성장식과 동일한 상한을 쓴다.
+    const bonus=([{id:'T20',axis:'stage'},{id:'T03',axis:'comm'},null,{id:'T01',axis:'vocal'}] as const)[w.goal];
+    if(bonus){
+      const by=growthAmount(s,bonus.id,bonus.axis,cfg.eventGrowth,R)*familiarity(s,bonus.id,'train_solo',R,bonus.axis).mult;
+      deltas.push({kind:'skill',member:bonus.id,skill:bonus.axis,by});
+    }
   }
   if(deltas.length)applyEvent(s,{id:'studio/'+r.id,day:s.day,minute:s.minute,kind:'studio',deltas,contacts:[],memories:[]},R);
   if(s.day<cfg.sceneStartDay||s.day===cfg.recordingDay)return;

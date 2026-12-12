@@ -1,3 +1,4 @@
+import { points, displayChange } from '../core/points';
 import { StudioCall, Studio, StudioScene, StudioLog } from './Studio';
 import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
@@ -317,7 +318,7 @@ function ChangeLines({ s, changes, more }: { s: GameState; changes: Change[]; mo
             {m ? <FaceCrop id={m.id} size={40} round /> : <FacePh label={who} size={40} round />}
             <b class="chl-who">{who}</b>
             <span class="chl-what">{m ? what : who === '나' ? what : what}</span>
-            <b class={`chl-by ${x.by > 0 ? 'up' : 'down'}`}>{x.unit === '원' ? `${sg(x.by)}원` : sg(x.by)}</b>
+            <b class={`chl-by ${x.by > 0 ? 'up' : 'down'}`}>{x.unit === '원' ? `${sg(x.by)}원` : sg(displayChange(x))}</b>
           </li>
         );
       })}
@@ -686,7 +687,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     body = <div class="wf-home"><div class="wf-pad">
       <StatusBand s={s} />
       <div class="goal-lines">
-        {goal.avg !== null && goal.target !== null && <span>본업 평균 {goal.avg} / 기준 {goal.target}</span>}
+        {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg)} / 기준 {points(goal.target)}</span>}
         {goal.pop !== null && goal.popTarget !== null && <span>{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
       </div>
@@ -711,7 +712,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           <div class="home-titlerow">
             <h1 class="home-title">{H.title}</h1>
             <span class="goal-lines">
-              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
+              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg)}</b> / 기준 {points(goal.target)}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
             </span>

@@ -1,3 +1,4 @@
+import { points } from './points';
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
@@ -180,7 +181,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const avg = skillAverage(st);
     const target = F.checkpoint.skillTarget;
     cp.done = true;
-    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
+    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${points(avg)} / 기준 ${points(target)}`;
   }
   // 아이돌 유형 월말 판정(DEC-074). 첫 월말 = 27일째(첫 월말 평가와 같은 날)
   if (st.day % R.idol.monthDays === R.idol.monthDays - 1) {

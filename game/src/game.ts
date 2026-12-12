@@ -1,3 +1,4 @@
+import { displayChange } from './core/points';
 import { recordStudio } from './core/studio';
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { ensureFixedOffer } from './core/fixed-offer';
@@ -131,6 +132,14 @@ const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find(
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   recordStudio(st, r, R);
+  const changes=diff(before,snapshot(st,R));
+  const contact=st.studio?.checkIn;
+  if(contact?.day===st.day&&contact.uid===r.order.uid){
+    const lead=st.members.find(m=>m.id===['T20','T03','','T01'][st.studio!.goal])?.name??'';
+    contact.earned=changes.filter(x=>x.from!==undefined||/ (체력|멘탈|의욕)$/.test(x.label))
+      .sort((a,b)=>Number(b.label.startsWith(lead))-Number(a.label.startsWith(lead)))
+      .map(x=>x.label+' '+(x.by>0?'+':'')+displayChange(x));
+  }
   const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
@@ -138,7 +147,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
-    approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes: diff(before, snapshot(st, R)),
+    approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes,
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
   });

@@ -210,3 +210,26 @@ it('같은 시간에 보컬을 맞춘 두 사람의 기록은 한 번만 남는�
  const s=setup(),w=draft(s,R);w.jobs=[solo,solo];w.duties={T01:'vocal',T03:'vocal'};play(s,w);
  expect(s.studio!.moments).toEqual([{day:7,index:0}]);
 });
+
+import {points,gain,rewardHint,displayChange} from '../src/core/points';
+import {activity,ST} from '../src/core/studio';
+it('실력은 천 점 단위, 체력과 비용은 기존 단위',()=>{
+ expect(points(100)).toBe(1000);
+ expect(gain(32.7,34.4)).toBe(17);
+ expect(displayChange({from:32.7,by:1.7})).toBe(17);
+ expect(displayChange({by:-8})).toBe(-8);
+ expect(displayChange({by:-150000})).toBe(-150000);
+});
+it('사건의 성공 보상에는 실력만 표시하고 숨김 값은 생략',()=>{
+ expect(rewardHint({check:true,success:{'m.grow@vocal':0.4,'pair.combi':2}})).toBe('성공 시 보컬 ↑');
+ expect(rewardHint({effects:{'pair.combi':1}})).toBe('');
+});
+it('개별 활동 기본값과 직접 지정, 여섯 조합',()=>{
+ const s=setup(),w=draft(s,R);
+ for(const m of s.members)m.state.stamina=80;
+ expect(activity(s,w,talk,'T02')).toBe('dance');
+ expect(activity(s,w,talk,'T03')).toBe('vocal');
+ w.duties.T02='rest';
+ expect(activity(s,w,talk,'T02')).toBe('rest');
+ expect(new Set(ST.pairs.map(p=>[p.a,p.b].sort().join())).size).toBe(6);
+});

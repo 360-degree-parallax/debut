@@ -1,3 +1,4 @@
+import { points } from '../core/points';
 // 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
 import { useState } from 'preact/hooks';
@@ -50,7 +51,7 @@ function SkillBar({ v }: { v: number }) {
   const g = skillGrade(v, R.notebook.skillGrade);
   return (
     <span class={`nb-sk ${g === 'S' || g === 'A' ? 'hi' : ''}`}>
-      <b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
+      <span class="num">{points(v)}</span><b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
       <span class="nb-sk-t"><span class="nb-sk-f" style={{ width: `${p}%` }} /></span>
     </span>
   );
@@ -180,7 +181,7 @@ function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; ru
       {d.growth === null ? <p class="muted small">기록 없음</p> : d.growth.items.length === 0 ? <p class="muted small">{dayText(d.growth.sinceDay)} 이후 변화 없음</p> : (
         <>
           <p class="muted small">{dayText(d.growth.sinceDay)}부터</p>
-          <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {x.before} → {x.after}</li>)}</ul>
+          <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {points(x.before)} → {points(x.after)}</li>)}</ul>
         </>
       )}
       <MemberLayers s={s} id={id} />
