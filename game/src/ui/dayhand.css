@@ -185,3 +185,11 @@
 .is-scene .rcard.strong { border-left-width: 4px; }
 .dice-text .d-step { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .face, .slot { transition: none; } }
+
+/* 긴 글 읽기(BX 타이포 v1 §2): 줄 길이 약 34~38자 · 낱말 단위 줄 바꿈 · 문단 간격은 위 clamp 그대로 */
+.scene-text p, .scene-q, .night-note, .mb-body p { max-width: 23em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.scene-text p { max-width: 23em; }
+.night-note, .night-goal { font-size: var(--fs-md); line-height: var(--lh); }
+.night-goal { max-width: 25em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.mb-body { font-size: var(--fs-md); line-height: var(--lh); }
+.wf2 .brief .scene-text p { max-width: 25em; }

@@ -16,3 +16,6 @@
 .fw-b.has-face { display: flex; gap: var(--sp-2); align-items: flex-start; }
 .fw-body { min-width: 0; flex: 1; }
 .fw { --scene-fade: var(--t-surface); }
+
+/* 긴 글 읽기: 대사 줄 바꿈 */
+.fw-b p { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }

@@ -101,3 +101,10 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .bav.gap { background: transparent; }
 .bav .dotface { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 .brow > .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); padding-bottom: 2px; }
+
+/* 긴 글 읽기: 말풍선 글자 · 이름줄 · 시각 */
+.bub { max-width: 78%; }
+.brow .bub { max-width: none; }
+.bub .txt { line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.chat-who { font-size: var(--fs-xs); color: var(--t-muted); }
+.bub .t { font-size: var(--fs-2xs); }

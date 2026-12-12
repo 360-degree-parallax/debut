@@ -141,7 +141,7 @@
 :root, :root[data-theme="dark"] { --p-btn: var(--t-surface-2); }
 :root[data-theme="light"] { --p-btn: var(--t-surface); }
 
-body { background: var(--t-bg); color: var(--t-text); font-family: var(--font-body); letter-spacing: var(--ls-body); -webkit-font-smoothing: antialiased; }
+body { background: var(--t-bg); color: var(--t-text); font-family: var(--font-body); letter-spacing: var(--ls-body); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere; } /* 긴 글 읽기: 한글은 낱말 단위로 줄 바꿈, 긴 영문 · 주소는 어디서든 꺾임 */
 /* 예전 화면의 종이 면(section · 모달 · 개발자 도구): 테마의 종이 글자색 */
 section, .modal-card { color: var(--p-text); }
 :focus-visible { outline: none; box-shadow: var(--focus); }
