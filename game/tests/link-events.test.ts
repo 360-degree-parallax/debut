@@ -125,7 +125,7 @@ describe('데이터', () => {
   it('rules.link 값마다 상태 · 출처가 가안 + Codex LINK 대본', () => {
     expect(R.link.firstDay).toBe(7);
     expect(R.link.perDay).toBe(1);
-    expect(R.link.hold.ceoPast).toBe(false);
+    expect(R.link.hold.ceoPast).toBe(true); // 2026-12-13 사용자: EP05 켬
   });
 });
 
@@ -142,7 +142,7 @@ describe('조건', () => {
     st.day = 20;
     for (let i = 0; i < 12; i++) play(st, 'first');
     const opened = Object.keys(st.link?.ev ?? {});
-    for (const id of ['l01', 'l02', 'l04', 'l03', 'c', 'f', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'ep02', 'ep03', 'ep04', 'ep01', 'ep06', 'ep05']) expect(opened, id).not.toContain(id);
+    for (const id of ['l01', 'l02', 'l04', 'l03', 'c', 'f', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'ep02', 'ep03', 'ep04', 'ep01', 'ep06']) expect(opened, id).not.toContain(id); // EP05는 회사 사정(대표 과거)이라 업무 기록 없이도 열림
   });
   it('승재가 제작을 안 맡았으면 A · L02 · EP03은 안 열리고, 팀원이 빠지면 그 사건이 안 열린다', () => {
     const st = rich();
@@ -172,13 +172,14 @@ describe('조건', () => {
     expect(t!.lines.some((l) => l.text.includes('%'))).toBe(false);
   });
   it('EP05는 rules link.hold.ceoPast가 꺼져 있으면 안 열리고, 켜면 열린다', () => {
+    const off = rich();
+    const R0 = { ...R, link: { ...R.link, hold: { ceoPast: false } } };
+    expect(lkTest(off, R0, 'rule:ceoPast')).toBe(false);
+    expect(lkTest(off, R, 'rule:ceoPast')).toBe(true);
     const st = rich();
     st.day = 25;
     for (let i = 0; i < 60; i++) play(st, 'first');
-    expect(Object.keys(st.link?.ev ?? {})).not.toContain('ep05');
-    const on = rich();
-    const R2 = { ...R, link: { ...R.link, hold: { ceoPast: true } } };
-    expect(lkTest(on, R2, 'rule:ceoPast')).toBe(true);
+    expect(Object.keys(st.link?.ev ?? {})).toContain('ep05');
   });
 });
 
@@ -199,8 +200,6 @@ describe('끝까지', () => {
       for (const [id, e] of Object.entries(ev)) expect(e.done, `${id} ${JSON.stringify(e)}`).toBe(true);
       const ids = lkThreads(st).map((t) => t.id);
       expect(new Set(ids).size).toBe(ids.length);
-      // 열린 사건 중 EP05만 빼고 모두(보류 규칙 때문)
-      expect(Object.keys(ev)).not.toContain('ep05');
       for (const t of lkThreads(st)) for (const l of t.lines) { expect(l.text).not.toContain('(자리글)'); expect(l.text).not.toContain('%'); }
     });
   }

@@ -2376,10 +2376,10 @@
       },
       "hold": {
           "value": {
-              "ceoPast": false
+              "ceoPast": true
           },
-          "status": "가안",
-          "source": "Codex LINK 대본(docs/text-handoff/codex-link-*.md) story-rework: 「05의 과거사(대표 옛 회사 · 약속)는 세계관 승인 전까지 보류」 — ceoPast를 true로 바꾸면 EP05(다음 팀)가 열림"
+          "status": "확정",
+          "source": "Codex LINK 대본(docs/text-handoff/codex-link-*.md) story-rework: 「05의 과거사(대표 옛 회사 · 약속)는 세계관 승인 전까지 보류」 — 2026-12-13 사용자 확정: EP05(다음 팀) 켬"
       }
   },
   "seungjae": {
