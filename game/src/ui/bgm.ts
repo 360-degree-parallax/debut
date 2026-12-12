@@ -199,10 +199,41 @@ function wire(): void {
   document.addEventListener('visibilitychange', sync);
 }
 
-/** 상황이 바뀔 때 부름(같은 곡이면 아무 일 없음). */
-export function bgmSituation(sit: Situation): void {
+// 프롤로그의 화면 내부 단계는 GameState가 바뀌지 않아도 전환된다.
+const introMusic = new Map<string, Situation>([
+  ['d1.pro-a', 'title'], ['d1.pro-b', 'home'],
+  ['d1.door', 'rest'], ['d1.call', 'rest'], ['d1.call-b', 'rest'], ['d1.meet', 'rest'],
+  ['d1.name', 'meeting'], ['d1.named', 'meeting'], ['d1.greet', 'meeting'],
+  ['d1.rehearsal', 'practice'], ['d1.night', 'practice'], ['d1.leave', 'report'],
+  ['d1.dm', 'night'], ['d1.group', 'night'],
+]);
+export function introCue(scene: string): Situation | undefined {
+  return introMusic.get(scene);
+}
+
+let base: Situation = 'title';
+let active: { cue: Situation } | undefined;
+function refreshMusic(): void {
+  const sit = active?.cue ?? base;
   if (off()) return;
   wire();
   wanted = trackFor(sit, HAVE);
   sync();
+}
+
+export function bgmSituation(sit: Situation): void {
+  base = sit;
+  refreshMusic();
+}
+
+/** 장면 교체 중에는 기본곡을 끼워 넣지 않는다. 건너뛰거나 닫으면 최신 화면 곡으로 복귀. */
+export function enterIntroMusic(cue: Situation): () => void {
+  const owner = { cue };
+  active = owner;
+  refreshMusic();
+  return () => {
+    if (active !== owner) return;
+    active = undefined;
+    queueMicrotask(() => { if (!active) refreshMusic(); });
+  };
 }

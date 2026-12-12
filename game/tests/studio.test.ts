@@ -162,7 +162,7 @@ import {openWeekReport} from '../src/core/opening';
 for(const link of ['time','front','none'])it('첫 주 대본과 미리 정한 일정 · '+link,()=>{
  let s=newStoryGame(13);
  act.tut.gender(s,'f');act.tut.choose(s,'d1.pro-b','nerve');act.tut.finishPrologue(s);
- act.t4.next(s);act.tut.nameManager(s,'한결');act.tut.choose(s,'d1.greet','B');act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.t4.done(s,false);
+ act.t4.next(s);act.tut.nameManager(s,'한결');act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.tut.done(s,'d1.named');act.tut.choose(s,'d1.greet','B');act.t4.done(s,false);
  const seen:string[]=[];
  function drain(slot:Exclude<TutSlot,'intro'|'prologue'>){
   for(let i=0;i<25;i++){

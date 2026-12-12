@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { enterIntroMusic, introCue } from './bgm';
 import { SignalIcon } from './SignalIcon';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
@@ -47,6 +49,8 @@ export interface TutSceneProps {
 }
 
 export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step }: TutSceneProps) {
+  const cue = introCue(v.id);
+  useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !!v.choice && !picked;
   const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood }));
@@ -57,6 +61,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
     onEnd?.();
     if (t && go) go(t);
   };
+  if (v.id === 'd1.dm' || v.id === 'd1.group') return <FirstNight key={v.id} v={v} run={run} finish={finish} />;
   const art = artFor(v);
   const bgPath = BG[v.art];
   return (
@@ -112,4 +117,46 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
   const v = tutPick(s, R, slot);
   if (!v) return null;
   return <TutScene s={s} v={v} run={run} go={go} modal={modal} />;
+}
+/** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
+function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => void }) {
+  const choice = v.choice;
+  const answer = choice?.options.find(o => o.id === choice.picked);
+  const log = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState(answer ? v.lines.length + 1 : 1);
+  const messages = [...v.lines, ...(answer ? [{ who: 'manager', name: '나', text: answer.label }, ...answer.lines] : []),
+    ...(!choice || answer ? v.after : [])];
+  const shown = messages.slice(0, count);
+  const last = count >= messages.length;
+  const title = v.id === 'd1.group' ? v.chapter : shown.some(l => l.name === '안준희') ? '안준희' : v.chapter;
+  useLayoutEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [count, answer?.id]);
+  const next = () => setCount(c => Math.min(messages.length, c + 1));
+  return (
+    <section class="vn" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
+      <div class="chat chat-in" style={{ display: 'flex', width: '100%', maxWidth: 520, margin: 'auto', padding: 'max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+        <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
+        <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
+          {shown.map((l,i) => {
+            if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
+            const mine = l.who === 'manager';
+            return <div key={i} class={mine ? 'bub me' : 'bub them'}>
+              {!mine && shown[i-1]?.who !== l.who && <span class="chat-who">{l.name}</span>}
+              <span class="txt">{l.text}</span>
+            </div>;
+          })}
+        </div>
+        <div class="chat-opts">
+          {!last ? <button class="chat-opt" onClick={next}>다음</button>
+            : choice && !answer ? choice.options.map(o =>
+              <button class="chat-opt" key={o.id} onClick={() => {
+                run(x => act.tut.choose(x,v.id,o.id));
+                setCount(v.lines.length + 1);
+              }}>{o.label}</button>)
+            : <button class="chat-opt" onClick={finish}>{v.end?.label}</button>}
+        </div>
+      </div>
+    </section>
+  );
 }

@@ -1,3 +1,5 @@
+import {tutGet} from '../core/tutscene';
+import {TutScene} from './TutScene';
 import { gain } from '../core/points';
 import {fixedMorning} from '../core/fixed4';
 import {pending,reunionText} from '../core/studio-scenes';
@@ -120,6 +122,15 @@ export function StudioLog({s}:{s:GameState}){
 }
 export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
+  const [showPractice, setShowPractice] = useState(false);
+  const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s,R,'d1.rehearsal') : null;
+  const startDay = () => run(x => {
+    if (launch(x,w,R,true)) {
+      if (practice) act.tut.done(x,practice.id);
+      act.start(x);
+    } else setError('일정이 바뀌었어요. 다시 확인해 주세요.');
+    setShowPractice(false);
+  });
   const [booking,setBooking]=useState(-1);
   const [selected,setSelected]=useState(0);
   const [edit,setEdit]=useState<Job|null>(null);
@@ -160,6 +171,7 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
   const client=edit?clientLevel(s,R,edit.task):0;
   const candidate=edit?{...w,jobs:add?[...jobs,edit]:[edit]}:w;
   const problem=issue(s,candidate,R);
+  if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   return <div class="studio">
     <div class="st-row"><b>{intro?'첫 주 · '+(s.group.name||'팀 일정'):(weekNo(s)+1)+'주차 · '+ST.goals[w.goal]}</b><ForecastTag s={s}/></div>
     {ceoPaid(s,R)&&<small class="st-memo">{ST.ceoMemo}</small>}
@@ -212,7 +224,7 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
     {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
     {notice&&!joint&&<small role="alert">{notice}</small>}
-    <button class="st-go" disabled={!!notice||!!edit} onClick={()=>run(x=>{if(launch(x,w,R,true))act.start(x);else setError('일정이 바뀌었어요. 다시 확인해 주세요.')})}>오늘 일정 시작　→</button>
+    <button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : startDay}>오늘 일정 시작　→</button>
     {error&&<p role="alert">{error}</p>}
     {!joint&&<>
     <details class="st-log"><summary>제작비와 한 달 고정비 · {money(production+reserve)}</summary>

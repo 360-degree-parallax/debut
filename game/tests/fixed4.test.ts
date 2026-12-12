@@ -236,7 +236,7 @@ describe('다양한 시드 · 급한 사건 · 빈 칸', () => {
       const f = fixedOf(st)!;
       const ok = f.first!.grade === 'great' || f.first!.grade === 'success';
       seen.add(ok ? 'ok' : 'bad');
-      expect(fixedRecord(st)!.lines[0]).toBe(ok ? '후렴에서 네 사람 동작이 처음으로 같이 끝났다.' : '후렴 첫 동작에서 둘이 먼저 들어갔다.');
+      expect(fixedRecord(st)!.lines[0]).toBe(ok ? '네 명이 한 번도 틀리지 않고 후렴을 소화했다.' : '후렴 첫 동작에서 둘이 먼저 들어갔다.');
     }
     expect([...seen].sort()).toEqual(['bad', 'ok']);
   });
@@ -441,7 +441,7 @@ describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합�
       const c = st.results.find((x) => x.title.includes('합동')) ?? st.results.filter((x) => x.id !== 't4:name')[0]!;
       const ok = fixedRecord(st)!.lines[0]!;
       grades.add(c.roll?.grade ?? '?');
-      if (c.roll && (c.roll.grade === 'success' || c.roll.grade === 'great')) { expect(ok).toContain('네 사람'); expect(c.text).toContain('네 사람'); }
+      if (c.roll && (c.roll.grade === 'success' || c.roll.grade === 'great')) { expect(ok).toBe('네 명이 한 번도 틀리지 않고 후렴을 소화했다.'); expect(c.text).toContain(ok); }
       else expect(ok).toContain('둘이 먼저');
     }
     expect(grades.size).toBeGreaterThan(1);
