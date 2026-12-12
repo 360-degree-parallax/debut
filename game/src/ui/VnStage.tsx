@@ -1,5 +1,5 @@
 // 비주얼 노벨 대화 화면(공통, DEC-121 모양): 포토카드 틀(둥근 모서리 · 홀로그램 테두리) 안에 세로 배경 · 말하는 사람 상반신이 틀 아래 선을 뚫고 나옴 ·
-// 대사는 그 사람 옆 말풍선(멤버 컬러 이름표) · 틀 아래 도트 버튼 묶음(시계 · 로그 · 저장 · 메모 · 메뉴). 탭해서 넘기기 · 타자 효과 · 로그 · 자동 · 건너뛰기는 그대로.
+// 대사 · 해설은 틀 아래쪽 글 상자(DEC-127: 멤버 컬러 이름표 · 이어지는 해설은 한 상자로 합침, 큰 일러스트의 얼굴을 안 덮음) · 틀 아래 도트 버튼 묶음(시계 · 로그 · 저장 · 메모 · 메뉴). 탭해서 넘기기 · 타자 효과 · 로그 · 자동 · 건너뛰기는 그대로.
 // 대화형 장면(첫 7일 · 첫 출근 · 사건 창 · 탈퇴 대화 · 평가)이 같이 쓴다. 글 · 선택지 · 효과는 부르는 쪽 것을 그대로 그린다(여기서 새 글을 쓰지 않음).
 // 숨김 값은 받지도 그리지도 않음. 색은 tokens.css 변수만(그림 필터만 예외).
 import type { ComponentChildren } from 'preact';
@@ -13,7 +13,7 @@ import { npcBodyPath } from './Npc';
 import { useArtSrc } from './Illust';
 import { graphemes, typingOn } from './typing';
 import { hasBust, vnBust, vnImage, vnPlace } from './vn-art';
-import { bubbleSide, chunkMax, chunkText, isStagePlace, memberColor, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
+import { chunkMax, chunkText, isStagePlace, memberColor, mergeNarration, narrMax, narrPerLine, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
 import './vn.css';
 
 export type { VnLine } from './vn-logic';
@@ -64,8 +64,18 @@ export function VnStage(p: VnStageProps) {
   const [vp, setVp] = useState(() => ({ w: vw0, h: typeof innerHeight === 'number' ? innerHeight : 800 }));
   // 한 줄 글을 탭 한 번(글 상자 1~2줄: 폭에 맞춰 24~44자) 분량으로 쪼갬
   const cmax = chunkMax(vp.w);
-  const flat = useMemo(() => p.lines.flatMap((l, src) => chunkText(l.who && l.who !== 'manager' ? stripSpeaker(l.text, l.name) : l.text, cmax).map((text) => ({ ...l, text, src }))), [p.lines, cmax]);
-  const lines: (VnLine & { src: number })[] = flat;
+  // 이어지는 해설 줄은 한 상자로 합쳐(줄바꿈) 한 번 탭으로 넘김. 너무 길면 상자를 나눔. 로그는 원래 줄 그대로.
+  const nmax = narrMax(vp.w);
+  const nper = narrPerLine(vp.w);
+  const { lines, chunkCount } = useMemo(() => {
+    const cnt: number[] = [];
+    const flat = p.lines.flatMap((l, src) => {
+      const parts = chunkText(l.who && l.who !== 'manager' ? stripSpeaker(l.text, l.name) : l.text, cmax);
+      cnt[src] = parts.length;
+      return parts.map((text) => ({ ...l, text, src }));
+    });
+    return { lines: mergeNarration(flat, nmax, nper), chunkCount: cnt };
+  }, [p.lines, cmax, nmax, nper]);
   const cast = p.cast ?? [];
   const last = Math.max(0, lines.length - 1);
   const root = useRef<HTMLDivElement>(null);
@@ -74,12 +84,13 @@ export function VnStage(p: VnStageProps) {
   const [log, setLog] = useState(false);
   const [menu, setMenu] = useState(false);
   const [bigPx, setBigPx] = useState<string | null>(null); // 도트 폴더에 큰 일러스트(높이 600px↑)가 들어오면 부드럽게 맞춤
-  const line = lines[st.idx] as (VnLine & { src: number }) | undefined;
+  const line = lines[st.idx];
   const chars = useMemo(() => graphemes(line?.text ?? ''), [line?.text]);
   const typing = st.n < chars.length;
   const atEnd = lines.length === 0 || (st.idx >= last && !typing);
 
   const chRef = useRef<HTMLDivElement>(null);
+  const [ov, setOv] = useState(false); // 선택지만 있는 칸이면 화면 가운데에 어둡게 덮어 띄움(DEC-127). 입력 · 카드 · 팀 소개 같은 큰 판은 제자리
   const [hc, setHc] = useState(0); // 선택지 칸 높이(틀 높이를 남는 세로에 맞추는 데 씀)
   useEffect(() => { // 열릴 때 무대에 초점(키보드로 바로 넘김)
     root.current?.focus({ preventScroll: true });
@@ -90,16 +101,21 @@ export function VnStage(p: VnStageProps) {
     return () => removeEventListener('resize', f);
   }, []);
   const hasCh = atEnd && !!p.choices;
+  useEffect(() => { // 큰 판(입력 · 카드 · 팀 소개 · 곡 · 회의)이 들어 있지 않고 버튼이 있으면 가운데 덮개
+    const el = chRef.current;
+    const want = !!el && hasCh && !el.querySelector('input, textarea, select, .team-intro, .pf-card, [class*="song-"], [class*="tm-"]') && !!el.querySelector('button');
+    if (want !== ov) setOv(want);
+  });
   useEffect(() => {
     const el = chRef.current;
-    if (!hasCh || !el) { setHc(0); return; }
+    if (!hasCh || !el || ov) { setHc(0); return; }
     const m = () => setHc(Math.ceil(el.getBoundingClientRect().height));
     m();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(m);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [hasCh]);
+  }, [hasCh, ov]);
   useEffect(() => { // 타자: 30ms에 한 글자
     if (!typing) return;
     const t = setTimeout(() => setSt((s) => (s.idx === st.idx ? { ...s, n: typeNext(s.n, chars.length) } : s)), 30);
@@ -161,7 +177,10 @@ export function VnStage(p: VnStageProps) {
   const plate = isMe ? L.me : who ? line?.name ?? '' : ''; // 해설(말하는 사람 없음)은 이름표 없음
   const mc = memberColor(who);
   const [shown, rest] = typeSplit(chars, st.n);
-  const logItems = p.lines.slice(0, (line?.src ?? -1) + 1).map((l, i) => (i === line?.src ? { ...l, text: lines.filter((x) => x.src === i && lines.indexOf(x) <= st.idx).map((x) => x.text).join(' ') } : l));
+  // 로그: 지금 상자까지 나온 원래 줄. 아직 다 안 나온(쪼개진) 줄만 나온 만큼 보임
+  const seen = new Map<number, string[]>();
+  for (const u of lines.slice(0, st.idx + 1)) for (const q of u.parts) seen.set(q.src, [...(seen.get(q.src) ?? []), q.text]);
+  const logItems = p.lines.slice(0, Math.max(0, ...seen.keys()) + (seen.size ? 1 : 0)).map((l, i) => ((seen.get(i)?.length ?? 0) < (chunkCount[i] ?? 0) ? { ...l, text: (seen.get(i) ?? []).join(' ') } : l));
   // 그림: 통그림 → 틀을 통그림으로 채움 / 배경 + 상반신(틀 밖으로) / 없으면 장면 그림 + 도트 전신
   const cgScene = vnImage(p.art, null)?.kind === 'cg';
   const sceneBust = !cgScene && lines.some((l) => !!l.who && l.who !== 'manager' && hasBust(l.who));
@@ -176,7 +195,8 @@ export function VnStage(p: VnStageProps) {
   const hasChoices = atEnd && !!p.choices;
   const wide = vp.w >= 768;
   const reserved = 22 + 16 + (wide ? 0 : 60) + (hasChoices ? hc + 10 : 0);
-  const lay = vnLayout({ vw: vp.w, vh: vp.h, reserved, bust: sceneBust });
+  const anyPixel = lines.some((l) => !!l.who && l.who !== 'manager' && !!vnBust(l.who)?.pixel); // 도트 상반신이 한 명이라도 있으면 예전처럼 틀 밖으로
+  const lay = vnLayout({ vw: vp.w, vh: vp.h, reserved, bust: sceneBust, pixel: anyPixel });
   const scale = spriteScale(lay.frameW, lay.frameH / 0.58, cast.length);
   const stage = isStagePlace(vnPlace(p.art));
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : '';
@@ -186,11 +206,9 @@ export function VnStage(p: VnStageProps) {
     const b = vnBust(w, moodOf(w));
     return b ? [{ sl, w, b, front: slots.front === w, solo: !slots.L || !slots.R }] : [];
   });
-  const speakerSlot: Slot | null = slots.L === who ? 'L' : slots.R === who ? 'R' : null;
-  const side = bubbleSide(speakerSlot);
   const clockText = p.clock ?? p.chapter ?? '';
   const hasText = lines.length > 0;
-  const bubbleOn = hasText && !isNarr;
+  const shownText = line?.text.replace(/\n/g, ' ');
 
   return (
     <div ref={root} class={`${modalCls} vn ${lines.length ? '' : 'vn-nolines'} ${p.banner ? 'vn-has-banner' : ''} ${wide ? 'vn-wide' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} style={{ '--vn-out': `${lay.out}px` } as never} {...(p.attrs ?? {})}>
@@ -229,7 +247,7 @@ export function VnStage(p: VnStageProps) {
                 )}
               </div>
               {sceneBust && !lay.compact && (
-                <div class="vn-figs" aria-hidden="true">
+                <div class={`vn-figs ${anyPixel ? '' : 'il'}`} aria-hidden="true">
                   {figs.map((f) => {
                     const px = f.b.pixel && lay.k && bigPx !== f.b.src;
                     return <Bust key={f.b.src} sl={f.sl} front={f.front} solo={f.solo} src={f.b.src} pixel={f.b.pixel} px={!!px} k={lay.k} onBig={() => setBigPx(f.b.src)} />;
@@ -238,18 +256,11 @@ export function VnStage(p: VnStageProps) {
               )}
               <div class="vn-ui">
                 {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
-                  {hasText && isNarr && (
-                    <div class="vn-narr">
-                      <p class="vn-text" aria-hidden="true">{shown}<span class="vn-rest">{rest}</span></p>
-                      <p class="vn-sr" aria-live="polite">{line?.text}</p>
-                      {st.idx < last && <button type="button" class={`vn-next fw-next ${typing ? '' : 'blink'}`} aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▼</span></button>}
-                    </div>
-                  )}
-                {bubbleOn && (
-                  <div class={`vn-bubble ${isMe ? 'is-me' : `side-${side}`}`} style={mc ? ({ '--vn-c': mc.bg, '--vn-ink': mc.ink } as never) : undefined}>
+                {hasText && (
+                  <div class={`vn-box ${isNarr ? 'is-narr' : isMe ? 'is-me' : ''}`} style={mc ? ({ '--vn-c': mc.bg, '--vn-ink': mc.ink } as never) : undefined}>
                     {plate && <span class="vn-plate">{plate}</span>}
                     <p class="vn-text" aria-hidden="true">{shown}<span class="vn-rest">{rest}</span></p>
-                    <p class="vn-sr" aria-live="polite">{line?.text}</p>
+                    <p class="vn-sr" aria-live="polite">{shownText}</p>
                     {st.idx < last && (
                       <button type="button" class={`vn-next fw-next ${typing ? '' : 'blink'}`} aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▼</span></button>
                     )}
@@ -275,7 +286,7 @@ export function VnStage(p: VnStageProps) {
               </div>
             )}
           </div>
-          {hasChoices && <div ref={chRef} class="vn-choices" data-vn-stop>{p.choices}</div>}
+          {hasChoices && <div ref={chRef} class={`vn-choices ${ov ? 'ov' : ''}`} data-vn-stop>{p.choices}</div>}
         </div>
       </div>
       {log && (

@@ -76,6 +76,34 @@ export function chunkMax(vw: number): number {
   return Math.max(24, Math.min(44, perLine * 2 - 3));
 }
 
+/** 해설 합친 상자 한 칸의 한 줄 글자 수(해설은 작은 글씨 · 상자 폭 기준). 상자 폭 = 화면 − 24(틀 밖 여백) − 20(상자 바깥 여백) − 28(안쪽 여백), 글자 ≈ 14.5px */
+export function narrPerLine(vw: number): number {
+  const boxW = Math.min(vw - 24, 520) - 20 - 28;
+  return Math.max(10, Math.floor(boxW / 14.5));
+}
+/** 합친 해설 상자의 최대 줄 수(작은 화면 320×568에서도 얼굴 아래 칸에 들어가는 높이) */
+export const NARR_MAX_LINES = 4;
+/** 합친 해설 상자 글자 수 한도: 줄마다 평균 반 줄이 비는 점을 빼고 3줄 분량(= 한 칸 4줄 안에서 줄바꿈 포함). 320 → 약 33자, 390 → 약 45자 */
+export function narrMax(vw: number): number {
+  return narrPerLine(vw) * (NARR_MAX_LINES - 1);
+}
+
+export type Merged<T> = T & { /** 이 상자에 합쳐진 원래 줄(합치지 않았으면 자기 자신 하나) */ parts: T[] };
+/** 이어지는 해설(who 없음) 줄을 한 상자로 합침 — 줄바꿈으로 이어 붙임. 합친 글이 maxChars(줄바꿈 포함)를 넘거나(perLine을 주면) 줄 수가 maxLines를 넘으면 새 상자로 나눔. 말하는 사람 줄은 절대 안 합치고 순서도 안 바꿈. 한 줄만으로 한도를 넘어도 쪼개지 않음(먼저 chunkText로 나눠서 넘김). 순수 함수: 입력을 바꾸지 않음. */
+export function mergeNarration<T extends VnLine>(lines: readonly T[], maxChars: number, perLine = 0, maxLines = NARR_MAX_LINES): Merged<T>[] {
+  const out: Merged<T>[] = [];
+  const rows = (t: string) => (perLine > 0 ? t.split('\n').reduce((n, seg) => n + Math.max(1, Math.ceil(seg.length / perLine)), 0) : 0);
+  for (const l of lines) {
+    const prev = out[out.length - 1];
+    if (!l.who && prev && !prev.who) {
+      const text = `${prev.text}\n${l.text}`;
+      if (text.length <= maxChars && (perLine <= 0 || rows(text) <= maxLines)) { prev.text = text; prev.parts.push(l); continue; }
+    }
+    out.push({ ...l, parts: [l] });
+  }
+  return out;
+}
+
 /** 전신 도트 배율(정수 1~3): 화면 높이의 약 58%까지 키우되 ×3을 넘기지 않음(64px 도트를 더 키우면 뭉개짐), n명이 가로에 겹치지 않게(한 명 폭 ≈ 35px × 배율). */
 export function spriteScale(vw: number, vh: number, n: number): number {
   const byH = Math.floor((0.58 * vh) / 64);
@@ -140,28 +168,44 @@ export const BUST_PX = 256; // 상반신 그림 한 변
 export const BUST_BODY_W = 163; // 그림에서 몸이 차지하는 가로(투명 여백 뺀 값, 가안 — 지금 4명 그림 기준)
 export const BUST_OUT = 0.35; // 상반신 아래 이만큼이 틀 아래 선 밖(30~40%의 가운데)
 export const WIDE_MIN = 768;
-export interface VnLayoutIn { vw: number; vh: number; /** 틀 말고 쓰는 세로(선택지 · 안내 · 여백 · 좁은 화면의 버튼 묶음) */ reserved: number; /** 상반신 그림이 있는 장면인가(없으면 틀 밖 자리를 안 잡음) */ bust: boolean }
-export interface VnLayout { wide: boolean; frameW: number; frameH: number; /** 틀이 너무 낮아 상반신 · 말풍선이 겹치는 경우(작은 화면 + 선택지): 화면이 상반신을 숨기고 틀 아래 선택지는 스크롤 */ compact: boolean; /** 상반신 정수 배율(1~3), 상반신 없으면 0 */ k: number; /** 상반신이 틀 아래로 나오는 px */ out: number }
-export const COMPACT_FRAME_MIN = 210; // 상반신을 숨길 때 틀 최소 높이(말풍선 + 이름표가 들어갈 만큼)
+export interface VnLayoutIn { vw: number; vh: number; /** 틀 말고 쓰는 세로(선택지 · 안내 · 여백 · 좁은 화면의 버튼 묶음) */ reserved: number; /** 상반신 그림이 있는 장면인가(없으면 틀 밖 자리를 안 잡음) */ bust: boolean; /** 도트 상반신이 섞여 있는가(기본 true). false면 큰 일러스트만 — 틀 밖으로 안 나오고(out=0) 틀 안 아래 글 상자가 몸을 덮음(DEC-127) */ pixel?: boolean }
+export interface VnLayout { wide: boolean; frameW: number; frameH: number; /** 틀이 너무 낮아 상반신 · 글 상자가 겹치는 경우(작은 화면 + 선택지): 화면이 상반신을 숨기고 틀 아래 선택지는 스크롤 */ compact: boolean; /** 상반신 정수 배율(1~3), 상반신 없으면 0 */ k: number; /** 상반신이 틀 아래로 나오는 px */ out: number }
+export const COMPACT_FRAME_MIN = 210; // 상반신을 숨길 때 틀 최소 높이(글 상자 + 이름표가 들어갈 만큼)
+/** 글 상자(이름표 + 최대 4줄)가 틀 안 아래를 덮는 높이(px, 넉넉히). 얼굴은 이 위에 있어야 함 */
+export const BOX_H = 128;
+/** 큰 일러스트(768×960)에서 턱 끝 위치 = 그림 높이의 이 비율(위에서부터, 머리카락 포함 얼굴 아래) */
+export const ILLUST_CHIN = 0.5;
+/** 일러스트가 틀 높이만큼 크게 서 있을 때 턱이 글 상자 위(여유 8px)에 남는 최소 틀 높이 */
+export const ILLUST_FRAME_MIN = Math.ceil((BOX_H + 8) / (1 - ILLUST_CHIN));
+/** 도트 상반신: 틀 안에 든 부분 위로 남겨 둘 여유(px). 글 상자가 아래로 내려가서 머리 위 말풍선 자리(예전 110px)는 필요 없음 */
+export const PIXEL_HEAD_ROOM = 24;
 const CLUSTER_COL = 76; // 넓은 화면 왼쪽 버튼 줄 폭
 
-/** 틀 크기와 상반신 정수 배율. 틀 폭 = 화면 − 24(넓은 화면은 최대 520, 왼쪽 버튼 줄 빼고), 높이 ≈ 화면의 58%(남는 세로 안에서). 배율은 머리 위 말풍선 자리(110px)가 남고 몸이 틀 폭을 크게 넘지 않는 가장 큰 정수. */
+/** 도트 상반신이 틀 아래로 나오는 px: 기본 35%지만, 턱이 글 상자(BOX_H + 여유 8) 위에 남도록 줄임(작은 ×1은 거의 안 나옴). 도트 그림에서 턱은 아래서부터 약 62% */
+export const PIXEL_CHIN = 0.62;
+const pixelOut = (k: number): number => Math.min(Math.round(BUST_PX * k * BUST_OUT), Math.max(0, Math.round(BUST_PX * k * PIXEL_CHIN) - BOX_H - 8));
+
+/** 틀 크기와 상반신 정수 배율. 틀 폭 = 화면 − 24(넓은 화면은 최대 520, 왼쪽 버튼 줄 빼고), 높이 ≈ 화면의 58%(남는 세로 안에서). 도트 배율은 틀 안 부분 위로 여유(PIXEL_HEAD_ROOM)가 남고 몸이 틀 폭을 크게 넘지 않는 가장 큰 정수. 큰 일러스트(pixel=false)는 틀 밖으로 안 나오고 크기는 CSS가 틀 높이에 맞춤. */
 export function vnLayout(i: VnLayoutIn): VnLayout {
   const wide = i.vw >= WIDE_MIN;
   const frameW = wide ? Math.min(520, i.vw - CLUSTER_COL - 16 - 32) : Math.max(200, i.vw - 24);
   const want = Math.round(0.58 * i.vh);
+  if (i.bust && i.pixel === false) {
+    // 큰 일러스트만: 틀 밖 자리 없음. 틀이 얼굴 + 글 상자가 들어갈 만큼(ILLUST_FRAME_MIN) 안 되면 compact(그림 숨김, 글 상자는 그대로)
+    const fit = Math.min(want, i.vh - i.reserved);
+    if (fit < ILLUST_FRAME_MIN) return { wide, frameW, frameH: Math.max(COMPACT_FRAME_MIN, fit), compact: true, k: 1, out: 0 };
+    return { wide, frameW, frameH: fit, compact: false, k: 1, out: 0 };
+  }
   if (!i.bust) return { wide, frameW, frameH: Math.max(160, Math.min(want, i.vh - i.reserved)), compact: false, k: 0, out: 0 };
   for (const k of [3, 2, 1]) {
-    const out = Math.round(BUST_PX * k * BUST_OUT);
+    const out = pixelOut(k);
     const frameH = Math.min(want, i.vh - i.reserved - out);
     const inside = BUST_PX * k - out;
-    if (BUST_BODY_W * k <= frameW * 0.95 && frameH >= inside + 110) return { wide, frameW, frameH, compact: false, k, out };
+    if (BUST_BODY_W * k <= frameW * 0.95 && frameH >= inside + PIXEL_HEAD_ROOM) return { wide, frameW, frameH, compact: false, k, out };
   }
-  const out = Math.round(BUST_PX * BUST_OUT);
-  // 어느 배율도 안 맞음(작은 화면 + 선택지): 틀을 최소 높이(COMPACT_FRAME_MIN)로 지키고 상반신은 숨김(말풍선이 얼굴을 덮던 문제). 모자란 세로는 화면이 스크롤.
-  const fit = Math.min(want, i.vh - i.reserved - out);
-  if (fit < COMPACT_FRAME_MIN) return { wide, frameW, frameH: COMPACT_FRAME_MIN, compact: true, k: 1, out: 0 };
-  return { wide, frameW, frameH: fit, compact: false, k: 1, out };
+  // 어느 배율도 안 맞음(작은 화면 + 선택지): 틀을 최소 높이(COMPACT_FRAME_MIN)로 지키고 상반신은 숨김(글 상자가 얼굴을 덮는 문제). 모자란 세로는 화면이 스크롤.
+  const fit = Math.min(want, i.vh - i.reserved - pixelOut(1));
+  return { wide, frameW, frameH: Math.max(COMPACT_FRAME_MIN, fit), compact: true, k: 1, out: 0 };
 }
 
 export type Slot = 'L' | 'R';
