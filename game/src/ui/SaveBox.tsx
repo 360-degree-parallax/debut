@@ -3,11 +3,13 @@
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { exportSave, importSave } from '../core/save';
+import { closedFlowError } from '../core/opening';
+import { R } from '../game';
 import './company.css';
 
 type Pending = { state: GameState; notes: string[]; edited: boolean };
 
-export function SaveBox({ s, load }: { s: GameState; load: (g: GameState) => void }) {
+export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: GameState) => void; dev?: boolean }) {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [paste, setPaste] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
@@ -31,6 +33,8 @@ export function SaveBox({ s, load }: { s: GameState; load: (g: GameState) => voi
   const read = (text: string) => {
     const r = importSave(text);
     if (!r.ok) { setPending(null); setMsg({ text: r.error, bad: true }); return; }
+    const closed = dev ? null : closedFlowError(r.state, R); // DEC-133: 4인 넘는 판 · 옛 셀렉 판은 불러오지 않음
+    if (closed) { setPending(null); setMsg({ text: closed, bad: true }); return; }
     setMsg(null);
     setPending({ state: r.state, notes: r.notes, edited: r.edited });
   };

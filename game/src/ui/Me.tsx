@@ -36,7 +36,7 @@ export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; l
         {tab === 'settings' && (
           <>
             <ThemeSwitch />
-            <SaveBox s={s} load={load} />
+            <SaveBox s={s} load={load} dev={dev} />
             <PlayLogBox s={s} dev={dev} />
             <ResetBox reset={reset} />
           </>

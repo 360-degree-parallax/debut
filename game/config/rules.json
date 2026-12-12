@@ -1,5 +1,5 @@
 {
-  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12 }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증" },
+  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
     "decay": {
@@ -2966,10 +2966,12 @@
     "ceoDown": {
       "value": {
         "days": 5,
-        "cooldown": 14
+        "cooldown": 14,
+        "step": 7,
+        "max": 28
       },
       "status": "가안",
-      "source": "DEC-131 — 예보가 ↓인 날(밤 기준)이 days일 이어지면 대표가 LINK로 한 번 말함. 한 번 말하면 cooldown일은 다시 안 말함(잔소리 줄이기, 그래도 ↓면 그 뒤 다시)"
+      "source": "DEC-134 ⑤ (DEC-131 ⑤ 예보 ↓ 대표 알림 쉼) — 예보가 ↓인 날(밤 기준)이 days일 이어지면 대표가 LINK로 한 번 말함. 한 번 말하면 쉬는 날수 동안 다시 안 말함. 쉬는 날수 = min(max, cooldown + step × 데뷔 평가 연장 횟수) → 14 · 21 · 28일(상한 28). 연장할수록 같은 말을 덜 하게(잔소리 줄이기, 그래도 ↓면 그 뒤 다시)"
     },
     "boredOut": {
       "value": {
@@ -2981,14 +2983,11 @@
     "mock": {
       "value": {
         "daysBefore": 10,
-        "popTask": "field_shoot",
-        "popApproach": "breaks",
-        "skillTask": "train_team4",
-        "skillApproach": "order",
-        "cardDays": 10
+        "popGoal": 1,
+        "skillGoal": 0
       },
       "status": "가안",
-      "source": "DEC-131 — 모의 평가: 데뷔 평가 daysBefore일 전 아침에 실장이 기준 둘(본업 평균 · 인기)을 통과 / 모자람으로만 말함. 평가 차례(연장 포함)마다 한 번. 모자라면 확인을 누를 때 추천 카드 1장이 손패에 들어옴(인기 = popTask · 본업 = skillTask, 둘 다 모자라면 인기 먼저). cardDays = 카드 시한 일수(평가 날까지 쓸 수 있게)"
+      "source": "DEC-131 — 모의 평가: 데뷔 평가 daysBefore일 전 아침에 실장이 기준 둘(본업 평균 · 인기)을 통과 / 모자람으로만 말함. 평가 차례(연장 포함)마다 한 번. 모자라면 확인을 누를 때 다음 주 목표 한 가지를 주간표에서 강조함(카드 없음, DEC-134 A1 · DEC-133): 인기가 모자라면 popGoal(= studio 주간 목표 번호 1 외부 일정), 본업이 모자라면 skillGoal(= 0 합동 영상), 둘 다 모자라면 인기 먼저. 평가 날까지 강조 유지"
     },
     "saving": {
       "value": {
@@ -3011,11 +3010,10 @@
           "field_escort",
           "field_shoot",
           "ext_meeting"
-        ],
-        "cardDays": 3
+        ]
       },
       "status": "가안",
-      "source": "DEC-131 — 튜토리얼 DAY 5~7(내부 날 4 · 5 · 6)에 홍보 일(tasks 중 하나)을 한 번은 하게 함: 이 기간 첫 아침(내부 4)에 task 카드 한 장을 손패에 보장(이미 tasks 카드가 있으면 안 줌, 시한 cardDays일), 마지막 날(내부 6)에는 한 번도 안 했으면 오늘 칸에 홍보 일을 넣어야 하루 시작 버튼이 열림(화면만, 엔진 시작은 안 막음)"
+      "source": "DEC-131 ⑤ → DEC-134 A1 — 튜토리얼 DAY 5~7(내부 날 4 · 5 · 6)에 홍보 일(tasks 중 하나)을 한 번은 하게 함: 첫 주 주간표의 days 첫날(내부 4 = DAY 5)에 task/approach 일을 예약해 둠(손패 카드 · DAY 7 시작 버튼 잠금은 없앰). 7일째 보고 때까지 한 번도 안 했으면 대표가 보고 장면에서 짚음"
     }
   }
 }

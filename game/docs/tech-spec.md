@@ -521,3 +521,24 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | ⑤ 튜토리얼 홍보 일 | 내부 날 4 · 5 · 6(DAY 5~7): 첫 아침에 홍보 카드(`tutPromo.tasks` 중 하나)가 손패에 없으면 `task` 카드 한 장 보장(`ensurePromoCard`, `handMorning`에서; DAY 6 섭외 제안 카드도 같은 목록이라 있으면 새로 안 줌). 안 했으면 홈에 안내 한 줄(`PromoNudge`). 마지막 날(DAY 7)엔 홍보 카드가 손패에 있는데 한 번도 안 했고 칸에도 안 넣었으면 「하루 시작」 버튼이 잠김(`promoGate`, 화면만 — 엔진 시작은 안 막음, 손패에 카드가 없으면 안 잠김). 했는지는 업무 기록(`st.processed`)만 봄 |
 | 개발자 도구 | `devSignpost`: 예보 ↓ · 모의 평가 · 잔고 줄이기 · 잔고 채우기 |
 | 시뮬 | `tests/year-balance-sim.ts`가 예보 칸별 날 수 · 모의 평가 결과 · 대표 알림 수를 `run.sp`로 남김(`SIGNPOST_MOCK=off`면 모의 평가 확인을 안 눌러 카드 효과를 뺌). 결과는 `07-ideation/year-balance-sim-2026-12-12.md` §13 |
+
+## 41. A1 옛 카드 방식 정리 — 손패에 넣던 것을 주간표(Studio)로 (DEC-131 · DEC-133 · DEC-134, 2026-12-13)
+기준: `07-ideation/weekly-everywhere-plan-2026-12-13.md` A1. 시험 `tests/a1-studio.test.ts` · `tests/dec131.test.ts`. 저장 형식 변화 없음(`SAVE_VERSION` 6 그대로: `SignpostState.promo` · `mock[].card`만 뺌, 옛 값은 무시).
+
+**주간표가 화면인 때** = `available(s,R)`: 새 저장(fixed4) · `handActive`(하루 단위 · `mode 'active'` · 공백기 주간 모드 `st.week` 아님 = 연습생 기간 + 데뷔 뒤 준비 · 활동기의 날) · 아침 · 손패 칸이 비어 있음 · 큐 · 실행 없음. 그 밖은 옛 손패 화면(`DayHand.tsx` 카드 · 칸 · 방식 화면)이 남음: ① 활동기 고정 일정 · 특별 훈련 주간(`activityMorning` · `drillMorning`이 칸을 잠근 날) ② 공백기 주간 모드(A2) ③ 개발자 도구 판(옛 셀렉 · 빠른 시작). 이 화면은 A2가 끝날 때까지 지우지 않음. 「기존 편성 열기」 · 「주간 운영으로 돌아가기」 버튼은 없앰(주간표가 화면인 날엔 옛 화면으로 못 나감).
+
+| 기능 | 주간표에서 | 엔진 |
+|---|---|---|
+| DEC-128 돈 되는 일 | 「들어온 일」 맨 위 + 급함 표시(`proposals().urgent/paid`), 이번 주 목표 옆 대표 메모 한 줄(`ST.ceoMemo`, 돈 압박 둘째 단계에서만) | `studio.ts offerList` · `ceoPaid`. 카드 주입(`hand.ts pressureCards`)은 그대로 — 「들어온 일」 목록의 재료 |
+| DEC-131 모의 평가 | 모의 평가 뒤 평가 날까지 모자란 쪽 목표 버튼 강조 + 한 줄(인기 모자람 → 외부 일정 `signpost.mock.popGoal`, 본업 모자람 → 합동 영상 `skillGoal`, 둘 다면 인기 먼저). 카드 없음 | `closeMock` → 'pop' \| 'skill'(카드를 안 넣음) · `mockRecommend` |
+| DEC-131 튜토리얼 홍보 일 | 첫 주 일정표 DAY 5 칸에 홍보 일 예약(바꿀 수 있음). DAY 7 시작 잠금 · 손패 보장 카드 · 홈 안내 줄 없음. DAY 7 보고 장면에서 안 했으면 대표 한 줄 | `initialCalendar` · `promoReserve` · `promoJob`(issue 예외) · `promoPoint`(`Opening.tsx WeekBook`). `ensurePromoCard` · `promoGate` · `promoNudge` 삭제 |
+| DEC-131 예보 꼬리표 | 주간표 머리(이번 주 목표 옆) 한 곳. 홈 목표 줄에서는 뺌(옛 손패 홈은 그대로) | `Studio.tsx` `<ForecastTag/>` |
+| DEC-129 ③ | 「들어온 일」 순서: 급함 → 문이 여는 섭외 → 단골 일 → 나머지. 문이 오늘 열리면 알림 상자(`recognition.json open`) | `offerList`(`door` = 카드 틀에 `tier` 있음 · `client` = 단골 등급) · `doorNotices`(`recog.doors[문] === 오늘`) |
+| DEC-129 ④ 팬 행사 | 일정 한 칸: 날짜 칸 예약 · 직접 일정 잡기에서 고름. 하루 하나 · 문 · 쉬는 날 · 보류 · 잔고 검사. 효과 · 돈 · 대표 결재는 업무를 마친 뒤 `openFanEvent`가 한 번(결과 글 끝에 행사 결과 줄). 「나」 탭 팬 행사 버튼은 하루 단위 때 잠기고 안내(공백기 주간 모드는 A2 전까지 그대로) | 업무 `fan_host`(`data/hand.json fixed`, 방식 id = 행사 id, 자리글) · `dorm.ts fanBlock` · `FAN_TASK` · `fanOffers` · `jobCost(s,j,R)` · `game.ts onTask` |
+| DEC-129 ① 레슨 · 케어 | 「직접 일정 잡기」(`programsFor`)에 이미 있음 — 시험으로 고정 | 변경 없음 |
+
+**DEC-133 4인 넘는 판**: 새 판은 `newStoryGame` 기본 fixed4뿐. 불러오기(앱 시작 · 「나」 탭 저장 불러오기)는 `closedFlowError`(fixed4 · 멤버 ≤ 4가 아니면 이유 글)로 막음. 개발자 모드(`?dev`)만 예외 — `DevPanel`의 「옛 셀렉 흐름」(`newStoryGame(…, 'select')`) · 「빠른 시작」(`newTestGame`)과 셀렉 화면(`Opening.tsx`)은 남김(시험 · `tools/layout-check.mjs`가 씀).
+
+**DEC-134 ⑤**: `rules.signpost.ceoDown`에 `step`(7) · `max`(28) — 대표 「예보 ↓」 알림 뒤 쉬는 날수 = `min(max, cooldown + step × 데뷔 평가 연장 횟수)`(14 → 21 → 28) = `ceoDownCooldown`.
+
+**#14 정리**: `rules.studio`가 `Rules.studio`(`StudioRules`)로 실림 — `studio.ts` · `studio-scenes.ts` · `opportunity.ts` · `incidents.ts` · `points.ts`는 `rules.json`을 직접 불러오지 않고 받은 `R`를 씀(`points(v,R)` · `gain(a,b,R)` · `displayChange(c,R)` · `diff(a,b,R)` · `dilemma/activity/examLead/independent/chooseRoute`에 `R`). 목표별 중심 멤버 id = `rules.studio.leadByGoal`(`['T20','T03','','T01']`) → `studio.ts lead(R,goal)`.

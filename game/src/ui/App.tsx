@@ -17,7 +17,7 @@ import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
-import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4 } from '../core/opening';
+import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
 import { EvalScene } from './EvalScene';
@@ -102,7 +102,7 @@ function load(): GameState {
     if (t) {
       const g = deserialize(t);
       // 예전 흐름(데뷔조 셀렉) 저장은 들어오자마자 새 판(4인 고정)으로 — 사용자 2026-12-12. 개발 모드(?dev)에서는 시험 판을 그대로 둠
-      if (DEV || g.opening?.flow === 'fixed4') return g;
+      if (DEV || !closedFlowError(g, R)) return g;
       loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
     }
   } catch (e) {
@@ -699,7 +699,7 @@ const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
 const chipText = (x: Change, label: string, s?: GameState) => {
   if (x.from === undefined) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
   const g = s ? recentGain(s, x.label, R) : 0;
-  return `${label} ${sgn(points(x.by))} (${points(x.from)} → ${points(x.from+x.by)})${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(points(g))}` : ''}`;
+  return `${label} ${sgn(points(x.by, R))} (${points(x.from, R)} → ${points(x.from+x.by, R)})${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(points(g, R))}` : ''}`;
 };
 
 /** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */

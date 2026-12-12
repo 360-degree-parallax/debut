@@ -360,14 +360,13 @@ export interface GameState {
 
 /**
  * DEC-131: pop = 밤마다 남기는 인기 기록(최근 며칠만) · down = 예보가 「이대로면 못 닿음」인 날이 이어진 수 · ceoDay = 대표 알림을 보낸 마지막 날 ·
- * mock = 모의 평가(키 = 평가 차례 번호, 연장하면 다음 번호): 평가 날 · 두 기준 통과 여부 · 본 날 · 추천 카드를 줬는지 ·
- * bigTold = 대표가 「다음엔 크게」를 말한 날(이때부터 저금 막대) · bigFull = 막대가 처음 찬 때 대표 말을 했나 · bigDone = 크게가 결재된 뒤(막대 숨김) · promo = 튜토리얼 홍보 일.
+ * mock = 모의 평가(키 = 평가 차례 번호, 연장하면 다음 번호): 평가 날 · 두 기준 통과 여부 · 본 날(본 뒤 평가 날까지 주간표가 모자란 쪽 목표를 강조, A1) ·
+ * bigTold = 대표가 「다음엔 크게」를 말한 날(이때부터 저금 막대) · bigFull = 막대가 처음 찬 때 대표 말을 했나 · bigDone = 크게가 결재된 뒤(막대 숨김).
  */
 export interface SignpostState {
   pop: { d: number; v: number }[]; down: number; ceoDay?: number;
-  mock: Record<string, { day: number; avg: boolean; pop: boolean; seen?: number; card?: boolean }>;
+  mock: Record<string, { day: number; avg: boolean; pop: boolean; seen?: number }>;
   bigTold?: number; bigFull?: boolean; bigDone?: boolean;
-  promo?: { given?: number; done?: number };
 }
 
 /** 품의 결과 · 이벤트 결과의 마지막 글(대표 줄 + 이유 줄). 숫자 없음. */

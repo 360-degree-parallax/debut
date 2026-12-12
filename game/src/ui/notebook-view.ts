@@ -201,7 +201,7 @@ export function followState(s: GameState, id: string): RecState {
   return s.day <= f.expiry ? 'open' : 'none';
 }
 
-const chipText = (c: { label: string; by: number; unit?: string; from?:number }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${displayChange(c)}`}`;
+const chipText = (c: { label: string; by: number; unit?: string; from?:number }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${displayChange(c, RULES)}`}`;
 
 export function recordRows(s: GameState, limit = 30): RecordRow[] {
   const rows: RecordRow[] = s.results.slice(-limit).map((c) => {

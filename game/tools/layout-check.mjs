@@ -204,7 +204,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     return true;
   };
-  // 주간표(Studio, Codex PR #14): DAY 1부터 카드 화면 대신 .studio가 뜸. 기존 편성(.wf-home)은 「기존 편성 열기」 뒤에 남아 있음
+  // 주간표(Studio, Codex PR #14): DAY 1부터 카드 화면 대신 .studio가 뜸. 옛 손패 화면(.wf-home)은 활동기 고정 일정 · 특별 훈련 · 공백기 주간 · 개발 판에만 남음(A1)
   const isStudio = async () => (await page.locator('.studio .st-go').count()) > 0;
   const studioBtn = async (name) => { // 하루 시작 버튼이 화면 안에서 눌리는지
     const b = page.locator('.studio .st-go').first();
@@ -445,6 +445,25 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.mock .primary').click().catch(() => {});
       await page.waitForTimeout(60);
     }
+  }
+  // ── A1: 손패에 넣던 기능이 주간표(.studio)에서 보이는지 ──
+  if (await isStudio()) {
+    await page.waitForTimeout(80);
+    const sc = page.locator('.studio');
+    if (await page.locator('button', { hasText: '기존 편성 열기' }).count()) errs.push('A1: 「기존 편성 열기」 버튼이 남아 있음');
+    if (await page.locator('.promo-nudge').count()) errs.push('A1: 튜토리얼 홍보 홈 안내 줄이 남아 있음');
+    if (!(await sc.locator('.fc-tag').count())) errs.push('A1: 예보 꼬리표가 주간표 머리에 없음');
+    if (await page.locator('.goal-lines .fc-tag').count()) errs.push('A1: 예보 꼬리표가 홈 목표 줄에도 있음(한 곳이어야 함)');
+    if ((await sc.locator('.fc-tag').count()) > 1) errs.push('A1: 예보 꼬리표가 둘 이상');
+    await rec('A1 주간표 머리(예보 꼬리표 · 대표 메모 · 추천)');
+    const rec1 = await sc.locator('.goal [data-rec=yes], [data-rec=yes]').count();
+    if (rec1 && !(await sc.locator('.st-rec').count())) errs.push('A1: 모의 평가 추천 표시는 있는데 한 줄 글이 없음');
+    const urgent = sc.locator('[data-urgent=yes]');
+    if (await urgent.count()) {
+      await rec('A1 들어온 일(급함 표시)');
+    }
+    const fanTab = page.locator('.studio .st-row button', { hasText: '직접 일정 잡기' });
+    if (await fanTab.count()) { await fanTab.first().click(); await page.waitForTimeout(40); await rec('A1 직접 일정 잡기(레슨 · 케어 · 팬 행사)'); }
   }
   // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
   await dev(page, '옛 셀렉 흐름');

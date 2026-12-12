@@ -24,12 +24,12 @@ export function snapshot(st: GameState, R: Rules): Snapshot {
   return s;
 }
 
-export function diff(before: Snapshot, after: Snapshot): Change[] {
+export function diff(before: Snapshot, after: Snapshot, R: Rules): Change[] {
   const out: Change[] = [];
   for (const [label, a] of after) {
     const b = before.get(label);
     if (!b) continue;
-    const by = b.skill ? gain(b.v,a.v) / points(1) : Math.round((a.v - b.v) * 10) / 10;
+    const by = b.skill ? gain(b.v,a.v, R) / points(1, R) : Math.round((a.v - b.v) * 10) / 10;
     if (Math.abs(by) < 0.1) continue;
     const c: Change = a.unit ? { label, by, unit: a.unit } : { label, by };
     if (b.skill) c.from = Math.round(b.v * 10) / 10; // 실력은 이전 값도(보이는 값)

@@ -34,7 +34,7 @@ export const DORM_TEXT = dormJson as unknown as {
     done: string; drop: { note: string; ceo: string[] }; result: { good: string; bad: string };
   };
   fan: {
-    head: string; intro: string; costLine: string; gateLocked: string; cooling: string; held: string; noMoney: string; sendLabel: string; directLabel: string; closed: string;
+    head: string; intro: string; inSchedule: string; costLine: string; gateLocked: string; cooling: string; held: string; noMoney: string; sendLabel: string; directLabel: string; closed: string;
     events: Record<FanId, { name: string; what: string }>;
     ceo: Record<Verdict3, Record<DormStyle, string>>;
     done: Record<'good' | 'normal' | 'bad', string>; direct: string;

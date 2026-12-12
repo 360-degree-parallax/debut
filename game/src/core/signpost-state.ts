@@ -8,11 +8,11 @@ import { isFixed4, stageNeed } from './opening';
 
 export interface SignpostRulesValue {
   forecast: { windowDays: number; minSpanDays: number; upRatio: number; tightRatio: number };
-  ceoDown: { days: number; cooldown: number };
+  ceoDown: { days: number; cooldown: number; step: number; max: number };
   boredOut: { every: number };
-  mock: { daysBefore: number; popTask: string; popApproach: string; skillTask: string; skillApproach: string; cardDays: number };
+  mock: { daysBefore: number; popGoal: number; skillGoal: number };
   saving: { bigLevel: 'big'; fixedMonths: number };
-  tutPromo: { days: number[]; task: string; approach: string; tasks: string[]; cardDays: number };
+  tutPromo: { days: number[]; task: string; approach: string; tasks: string[] };
 }
 export type SignpostRules = SignpostRulesValue;
 
@@ -21,9 +21,9 @@ export const SIGNPOST_TEXT = signpostJson as unknown as {
   forecast: { up: string; tight: string; down: string; hint: string; label: string };
   ceo: { down: string[]; big: string[]; barFull: string[] };
   boredOut: string[];
-  mock: { row: string; who: string; open: string[]; pass: string; short: string; criteria: { avg: string; pop: string }; close: string; card: { pop: { title: string; reason: string }; skill: { title: string; reason: string } } };
+  mock: { row: string; who: string; open: string[]; pass: string; short: string; criteria: { avg: string; pop: string }; close: string; recommend: { tag: string; pop: string; skill: string } };
   saving: { lockReason: string };
-  promo: { nudge: string; gate: string; card: { title: string; reason: string } };
+  promo: { ceoPoint: string; reserve: string };
 };
 
 /** 새 저장(opening.flow 'fixed4')만. 옛 저장 · 빠른 시작은 늘 꺼짐. */
@@ -74,3 +74,35 @@ export function forecastBucket(st: GameState, R: Rules, day = st.day): Bucket | 
 
 /** 대표가 「다음엔 크게」를 말한 뒤 · 크게가 결재되기 전(홈 막대는 없음 — 사용자 결정, 막대는 주간 스튜디오 화면 쪽). 목표 금액 계산은 budget.ts savingTarget. */
 export const savingActive = (st: GameState): boolean => signpostOn(st) && !!st.signpost?.bigTold && !st.signpost.bigDone;
+
+/** DEC-134 ⑤: 대표 「예보 ↓」 알림 뒤 쉬는 날수 = 데뷔 평가를 연장한 횟수마다 step일씩 길게(14 → 21 → 28, 상한 max). */
+export function ceoDownCooldown(st: GameState, R: Rules): number {
+  const C = R.signpost.ceoDown;
+  return Math.min(C.max, C.cooldown + C.step * (st.opening?.extensions ?? 0));
+}
+
+/** 튜토리얼 기간(내부 날 4~6)에 홍보 일을 마쳤나(업무 기록만 봄). 기간이 지나도 그대로 읽힘. */
+export function promoDone(st: GameState, R: Rules): boolean {
+  const P = R.signpost.tutPromo;
+  return st.processed.some((p) => {
+    const m = /^d(\d+):([a-z_0-9]+)\./.exec(p);
+    return !!m && P.days.includes(Number(m[1])) && P.tasks.includes(m[2]!);
+  });
+}
+/** DEC-131 ⑤ → A1: 첫 주 주간표에 미리 잡아 둘 홍보 일(task · approach · 멤버 없음)과 그 날(내부 날). 새 저장(fixed4)만. */
+export const promoReserve = (st: GameState, R: Rules): { day: number; task: string; approach: string } | null =>
+  signpostOn(st) ? { day: R.signpost.tutPromo.days[0]!, task: R.signpost.tutPromo.task, approach: R.signpost.tutPromo.approach } : null;
+/** 7일째 보고 장면에서 대표가 짚는 한 줄: 보고 날(= 홍보 기간 마지막 날)에 홍보 일을 한 번도 안 했을 때만. 없으면 null. */
+export function promoPoint(st: GameState, R: Rules): string | null {
+  const P = R.signpost.tutPromo;
+  return signpostOn(st) && st.opening?.weekReport?.day === P.days[P.days.length - 1] && !promoDone(st, R) ? SIGNPOST_TEXT.promo.ceoPoint : null;
+}
+/** DEC-131 ③ → A1: 모의 평가를 닫은 뒤 평가 날까지, 주간표 목표 버튼에서 강조할 목표 번호(인기 모자람 → popGoal · 본업 모자람 → skillGoal, 둘 다면 인기 먼저). 없으면 null. */
+export function mockRecommend(st: GameState, R: Rules): { goal: number; kind: 'pop' | 'skill' } | null {
+  const g = popGoal(st, R);
+  if (!g) return null;
+  const m = st.signpost?.mock[String(g.cycle)];
+  if (!m || m.seen === undefined || (m.avg && m.pop)) return null;
+  const kind = m.pop ? 'skill' : 'pop';
+  return { goal: kind === 'pop' ? R.signpost.mock.popGoal : R.signpost.mock.skillGoal, kind };
+}

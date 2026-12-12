@@ -9,7 +9,7 @@ import { MORNING, evalView } from '../core/morning';
 import type { GameState } from '../core/model';
 import { openEval } from '../core/opening';
 import { PRESSURE_TEXT } from '../core/pressure-state';
-import { act } from '../game';
+import { act, R } from '../game';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage } from './VnStage';
@@ -39,7 +39,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
         { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
-        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
+        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short, R))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
       ]}
       choices={(
         <div class="evs">
@@ -48,7 +48,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
             <b class="st-grade">{v.stamp}</b>
           </div>
           <dl class="evs-rows">
-            {v.rows.map((r,i) => <div key={r.label}><dt>{r.label}</dt><dd>{i<2?points(Number(r.value)):r.value}</dd></div>)}
+            {v.rows.map((r,i) => <div key={r.label}><dt>{r.label}</dt><dd>{i<2?points(Number(r.value), R):r.value}</dd></div>)}
           </dl>
           {ext && <p class="evs-ext"><b>{ext.head}</b> <span class="muted">{ext.days}</span></p>}
           {v.drill && <p class="evs-ext evs-drill"><b>{v.drill.head}</b> <span class="muted">{v.drill.text}</span></p>}

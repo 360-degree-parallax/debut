@@ -192,7 +192,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const avg = skillAverage(st);
     const target = F.checkpoint.skillTarget;
     cp.done = true;
-    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${points(avg)} / 기준 ${points(target)}`;
+    cp.result = `${avg >= target ? '통과' : '미달'} — 멤버 본업 평균 ${points(avg, R)} / 기준 ${points(target, R)}`;
   }
   // 아이돌 유형 월말 판정(DEC-074). 첫 월말 = 27일째(첫 월말 평가와 같은 날)
   if (st.day % R.idol.monthDays === R.idol.monthDays - 1) {

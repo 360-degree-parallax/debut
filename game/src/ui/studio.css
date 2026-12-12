@@ -4,7 +4,7 @@
 .st-row,.st-job,.st-days{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .st-days{flex-wrap:nowrap}
 .st-days span{padding:6px 0;flex:1;background:var(--t-surface);text-align:center;border-radius:5px;font-weight:bold;font-size:12px}
-.studio button,.st-log summary,.wf2 button.st-return{font:inherit;border-radius:8px;padding:9px 8px;min-height:44px;background:var(--t-surface);color:var(--t-text);border:1px solid var(--t-line-strong);cursor:pointer}
+.studio button,.st-log summary{font:inherit;border-radius:8px;padding:9px 8px;min-height:44px;background:var(--t-surface);color:var(--t-text);border:1px solid var(--t-line-strong);cursor:pointer}
 .studio .st-row button{flex:auto;font-size:13px}
 .studio .st-row b+button{flex:none}
 .studio [aria-pressed=true],.st-days .here{background:var(--t-text);color:var(--t-surface)}
@@ -60,3 +60,14 @@
 /* 누르는 칸 44px(화면 검사): 날짜 칸 · 일정 빼기 × */
 .studio .st-days button{min-height:44px}
 .studio .st-job > button + button{min-width:44px;min-height:44px}
+
+/* A1: 손패에서 옮겨 온 것 — 대표 메모 · 급한 일 표시 · 모의 평가 추천 강조 · 문 열림 알림. 토큰 색만. */
+.st-memo{font-weight:700}
+.studio button[data-urgent=yes]{border-color:var(--t-warn);border-width:2px}
+.studio button[data-rec=yes]{border-color:var(--t-accent);border-width:2px}
+.studio button[data-rec=yes] small{font-weight:700}
+.st-rec{font-weight:700}
+.st-door{border-color:var(--t-accent)}
+
+/* 320폭: 날짜 칸 7개가 한 줄이면 폭 39px — 좁은 화면에선 두 줄로(누르는 칸 44px) */
+@media(max-width:359px){.st-days{flex-wrap:wrap}.studio .st-days button{flex:1 0 22%}}

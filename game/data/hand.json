@@ -30,6 +30,13 @@
       "risk": { "after": "debut", "effects": { "group.opinion": -3 }, "note": "외출 사진이 목격담으로 커뮤니티에 돌았다." },
       "text": { "success": "다 같이 바람을 쐬고 왔다. 돌아오는 차 안이 시끄러웠다.", "great": "다 같이 바람을 쐬고 왔다.", "fail": "다 같이 바람을 쐬고 왔다.", "botch": "다 같이 바람을 쐬고 왔다." },
       "approaches": [{ "id": "out", "label": "다 같이 외출", "mod": 0 }]
+    },
+    {
+      "id": "fan_host", "area": "현장", "name": "(자리글) 팬 행사", "arity": 0, "minutes": 240, "skill": "press", "apt": "talk", "energy": 4, "nocheck": true, "_todo": "codex",
+      "_note": "A1(DEC-133): 우리가 여는 팬 행사(DEC-129 ④ host_small · host_event · host_big)를 주간표 일정 한 칸으로. 방식 id = 행사 id. 돈 · 효과 · 대표 결재는 하루 업무 뒤 dorm.ts openFanEvent가 처리(값은 rules fanEvent) — 여기 효과는 비워 둠. 이름 · 방식 이름 · 결과 글은 자리글(Codex).",
+      "success": {}, "fail": {},
+      "text": { "success": "(자리글) 행사가 끝났다.", "great": "(자리글) 행사가 끝났다.", "fail": "(자리글) 행사가 끝났다.", "botch": "(자리글) 행사가 끝났다." },
+      "approaches": [{ "id": "host_small", "label": "(자리글) 작은 팬 모임", "mod": 0 }, { "id": "host_event", "label": "(자리글) 팬미팅", "mod": 0 }, { "id": "host_big", "label": "(자리글) 큰 팬 행사", "mod": 0 }]
     }
   ],
   "rest": [
@@ -85,7 +92,7 @@
     "sched_coord": "schedule", "field_escort": "schedule", "ext_meeting": "schedule", "pr_fan": "schedule",
     "rest_dorm": "care", "rest_one": "care", "rest_out": "care", "sched_rest": "care", "care_clinic": "care", "care_talk": "care", "lesson_ext": "training", "care_leave": "care", "care_dinner": "connect",
     "rel_meal": "connect", "rel_mediate": "connect",
-    "co_report": "management", "co_ceo": "management", "pr_monitor": "management", "pr_statement": "management", "ext_fee": "management", "ad_small": "management", "fan_meeting": "schedule", "variety_solo": "schedule", "ad_big": "management", "concert_door": "schedule", "overseas_offer": "management",
+    "co_report": "management", "co_ceo": "management", "pr_monitor": "management", "pr_statement": "management", "ext_fee": "management", "ad_small": "management", "fan_meeting": "schedule", "fan_host": "schedule", "variety_solo": "schedule", "ad_big": "management", "concert_door": "schedule", "overseas_offer": "management",
     "act_prep_concept": "producing", "act_prep_record": "producing", "act_prep_dance": "training", "act_prep_shoot": "producing",
     "act_card_song": "producing", "act_card_part": "producing", "act_card_rec_coach": "training", "act_card_dance_extra": "training",
     "act_card_looks": "care", "act_card_teaser": "management", "act_card_rehearsal": "training", "act_showcase_rehearsal": "training",
