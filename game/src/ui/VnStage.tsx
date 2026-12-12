@@ -65,7 +65,7 @@ export function VnStage(p: VnStageProps) {
   // 한 줄 글을 탭 한 번(글 상자 1~2줄: 폭에 맞춰 24~44자) 분량으로 쪼갬
   const cmax = chunkMax(vp.w);
   // 이어지는 해설 줄은 한 상자로 합쳐(줄바꿈) 한 번 탭으로 넘김. 너무 길면 상자를 나눔. 로그는 원래 줄 그대로.
-  const nlines = narrLines(vp.h);
+  const nlines = narrLines(vp.h, vp.w);
   const nmax = narrMax(vp.w, nlines);
   const nper = narrPerLine(vp.w);
   const { lines, chunkCount } = useMemo(() => {

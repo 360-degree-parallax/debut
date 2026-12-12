@@ -59,10 +59,10 @@
 .vn-box { --vn-c: var(--t-text-2); --vn-ink: var(--t-bg); position: relative; flex: none; margin-top: auto; align-self: stretch; box-sizing: border-box; height: var(--vn-boxh); padding: 26px 18px 44px 20px; border: 2px solid var(--vn-c); border-radius: 28px; background: color-mix(in srgb, var(--t-surface) 98%, transparent); color: var(--t-text); box-shadow: var(--shadow-2); display: flex; align-items: flex-start; }
 .vn-box .vn-text { flex: 1; min-width: 0; }
 .vn-box.is-narr { --vn-c: var(--t-line-strong); padding-top: 22px; background: color-mix(in srgb, var(--t-surface) 97%, transparent); }
-.vn-box.is-narr .vn-text { font-style: italic; color: var(--t-text-2); font-size: var(--fs-sm); line-height: 1.5; }
+.vn-box.is-narr .vn-text { color: var(--t-text-2); }
 .vn-plate { position: absolute; left: 18px; top: -13px; max-width: calc(100% - 36px); padding: 2px var(--sp-3); border-radius: 6px; background: var(--vn-c); color: var(--vn-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; box-shadow: 0 2px 0 color-mix(in srgb, var(--t-bg) 40%, transparent); }
 .vn-box.is-me { --vn-c: var(--t-text-2); --vn-ink: var(--t-bg); }
-.vn-text { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--t-text); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+.vn-text { margin: 0; font-size: clamp(16px, 4.6vw, 19px); line-height: 1.6; letter-spacing: -0.01em; color: var(--t-text); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
 .vn-rest { visibility: hidden; }
 .vn-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .vn-next { position: absolute; right: 8px; bottom: 2px; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--vn-c, var(--t-text-2)); font-size: var(--fs-md); cursor: pointer; }

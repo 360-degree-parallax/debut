@@ -75,8 +75,8 @@ describe('말하는 사람 · 빛깔 · 배율', () => {
   });
   it('한 번 탭 분량: 좁은 폭일수록 짧게, 24~44자', () => {
     expect(chunkMax(320)).toBeLessThan(chunkMax(390));
-    expect(chunkMax(100)).toBe(24);
-    expect(chunkMax(1363)).toBe(44);
+    expect(chunkMax(100)).toBeGreaterThanOrEqual(24);
+    expect(chunkMax(1363)).toBe(66); // 큰 글씨 · 상자 3줄 분량까지(2026-12-13)
   });
 });
 
@@ -221,15 +221,15 @@ describe('mergeNarration (DEC-127)', () => {
   it('빈 입력은 빈 배열', () => {
     expect(mergeNarration([], 40)).toEqual([]);
   });
-  it('이어지는 해설만 줄바꿈으로 합침 · parts에 원래 줄이 남음', () => {
+  it('이어지는 해설만 한 문단으로 이어 합침 · parts에 원래 줄이 남음', () => {
     const r = mergeNarration([N('하나'), N('둘'), N('셋')], 40);
     expect(r).toHaveLength(1);
-    expect(r[0]!.text).toBe('하나\n둘\n셋');
+    expect(r[0]!.text).toBe('하나 둘 셋');
     expect(r[0]!.parts.map((x) => x.text)).toEqual(['하나', '둘', '셋']);
   });
   it('말하는 사람 줄은 절대 안 합침 · 해설은 사람 줄 앞뒤로 따로', () => {
     const r = mergeNarration([N('가'), N('나'), S('ceo', '말1'), S('ceo', '말2'), N('다'), N('라')], 40);
-    expect(r.map((x) => x.text)).toEqual(['가\n나', '말1', '말2', '다\n라']);
+    expect(r.map((x) => x.text)).toEqual(['가 나', '말1', '말2', '다 라']);
     expect(r.map((x) => x.who)).toEqual(['', 'ceo', 'ceo', '']);
     expect(mergeNarration([S('a', 'x'), S('a', 'y')], 99)).toHaveLength(2);
   });
@@ -238,7 +238,7 @@ describe('mergeNarration (DEC-127)', () => {
   });
   it('글자 수 한도(줄바꿈 포함)를 넘으면 새 상자', () => {
     const r = mergeNarration([N('aaaaa'), N('bbbbb'), N('ccccc')], 11);
-    expect(r.map((x) => x.text)).toEqual(['aaaaa\nbbbbb', 'ccccc']);
+    expect(r.map((x) => x.text)).toEqual(['aaaaa bbbbb', 'ccccc']);
     expect(mergeNarration([N('aaaaa'), N('bbbbb')], 10).map((x) => x.text)).toEqual(['aaaaa', 'bbbbb']); // 5+1+5=11 > 10
   });
   it('한 줄만으로 한도를 넘어도 쪼개지 않고 혼자 한 상자', () => {
@@ -246,8 +246,8 @@ describe('mergeNarration (DEC-127)', () => {
     expect(r.map((x) => x.text)).toEqual(['x'.repeat(50), 'y']);
   });
   it('줄 수 한도: 줄당 글자 수(perLine)로 어림한 줄이 maxLines를 넘으면 나눔', () => {
-    const r = mergeNarration([N('가나다라마'), N('가나다라마'), N('가나다라마')], 999, 5, 2);
-    expect(r.map((x) => x.text)).toEqual(['가나다라마\n가나다라마', '가나다라마']);
+    const r = mergeNarration([N('가나다라마'), N('가나다라마'), N('가나다라마')], 999, 6, 2); // 이어 쓰기: 11자 = 2줄, 17자 = 3줄
+    expect(r.map((x) => x.text)).toEqual(['가나다라마 가나다라마', '가나다라마']);
   });
   it('입력을 바꾸지 않음', () => {
     const src = [N('a'), N('b')];
@@ -256,18 +256,18 @@ describe('mergeNarration (DEC-127)', () => {
   });
   it('한도 함수: 작은 화면에서도 상자 4줄 안(320 · 390)', () => {
     expect(narrPerLine(320)).toBeGreaterThanOrEqual(10);
-    expect(narrMax(320)).toBe(narrPerLine(320) * 3);
+    expect(narrMax(320)).toBe(Math.floor(narrPerLine(320) * 3.4));
     expect(narrMax(390)).toBeGreaterThan(narrMax(320));
     expect(narrMax(1363)).toBe(narrMax(2000)); // 상자 폭은 틀 최대 860에서 멈춤
-    expect(narrMax(390, 6)).toBe(narrPerLine(390) * 5);
+    expect(narrMax(390, 5)).toBe(Math.floor(narrPerLine(390) * 4.4));
   });
   it('글 상자 높이는 화면의 26%(150~240) · 해설 줄 수 4~6', () => {
     expect(vnBoxH(568)).toBe(150);
     expect(vnBoxH(844)).toBe(219);
     expect(vnBoxH(2000)).toBe(240);
-    expect(narrLines(568)).toBe(4);
-    expect(narrLines(844)).toBe(6);
-    expect(narrLines(300)).toBe(4);
+    expect(narrLines(568, 320)).toBe(3); // 글씨를 키워(16~19px) 줄 수는 3~5
+    expect(narrLines(844, 390)).toBe(5);
+    expect(narrLines(300)).toBe(3);
   });
 });
 

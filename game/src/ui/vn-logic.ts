@@ -71,15 +71,17 @@ export function chunkText(text: string, max = CHUNK_MAX): string[] {
 
 /** 글 상자 한 줄에 들어갈 글자 수(17px 글자 · 좌우 여백 · ▶ 칸 뺀 폭 기준)로 한 번 탭 분량(두 줄 − 여유)을 정함. 24~44자. */
 export function chunkMax(vw: number): number {
-  const textW = Math.min(vw, 960) - 32 - 32 - 52;
-  const perLine = Math.floor(textW / 16.5);
-  return Math.max(24, Math.min(44, perLine * 2 - 3));
+  return Math.max(24, Math.min(66, narrPerLine(vw) * 3 - 4));
 }
+/** 대화 상자 글자 크기(px) — CSS `--vn-fs`와 같은 식: clamp(16px, 4.6vw, 19px). 대사 · 해설 같은 크기(다른 비주얼 노벨처럼 상자 안 글 크기를 하나로). */
+export const vnFont = (vw: number): number => Math.max(16, Math.min(19, vw * 0.046));
+/** 한 줄 높이 배수(CSS `.vn-text` line-height와 같음) */
+export const VN_LH = 1.6;
 
 /** 해설 합친 상자 한 칸의 한 줄 글자 수(해설은 작은 글씨 · 상자 폭 기준). 상자 폭 = 화면 − 24(틀 밖 여백) − 20(상자 바깥 여백) − 28(안쪽 여백), 글자 ≈ 14.5px */
 export function narrPerLine(vw: number): number {
-  const boxW = Math.min(vw - 24, VN_BOX_MAX_W) - 20 - 32;
-  return Math.max(10, Math.floor(boxW / 14.5));
+  const boxW = Math.min(vw - 24, VN_BOX_MAX_W) - 20 - 38;
+  return Math.max(10, Math.floor(boxW / (vnFont(vw) * 0.9))); // 한글 + 띄어쓰기 평균 폭 ≈ 글자 크기의 0.9
 }
 /** 합친 해설 상자의 기본 최대 줄 수(작은 화면 320×568에서도 얼굴 아래 칸에 들어가는 높이) */
 export const NARR_MAX_LINES = 4;
@@ -88,10 +90,10 @@ export const VN_BOX_MAX_W = 860;
 /** 글 상자 높이(px): 화면 높이의 26%, 150~240. 줄마다 늘었다 줄었다 하지 않고 늘 이 높이(CSS `--vn-boxh`와 같은 식) */
 export const vnBoxH = (vh: number): number => Math.max(150, Math.min(240, Math.round(vh * 0.26)));
 /** 글 상자 안에 들어가는 해설 줄 수: (상자 높이 − 위 이름표 자리 · 아래 ▶ 자리 약 60px) ÷ 한 줄 21px. 4~6줄 */
-export const narrLines = (vh: number): number => Math.max(NARR_MAX_LINES, Math.min(6, Math.floor((vnBoxH(vh) - 60) / 21)));
+export const narrLines = (vh: number, vw = 390): number => Math.max(3, Math.min(5, Math.floor((vnBoxH(vh) - 66) / (vnFont(vw) * VN_LH))));
 /** 합친 해설 상자 글자 수 한도: 줄마다 평균 반 줄이 비는 점을 빼고 3줄 분량(= 한 칸 4줄 안에서 줄바꿈 포함). 320 → 약 33자, 390 → 약 45자 */
 export function narrMax(vw: number, lines = NARR_MAX_LINES): number {
-  return narrPerLine(vw) * (lines - 1);
+  return Math.floor(narrPerLine(vw) * (lines - 0.6)); // 이어 쓰기라 빈 줄 끝이 적음
 }
 
 export type Merged<T> = T & { /** 이 상자에 합쳐진 원래 줄(합치지 않았으면 자기 자신 하나) */ parts: T[] };
@@ -102,7 +104,7 @@ export function mergeNarration<T extends VnLine>(lines: readonly T[], maxChars: 
   for (const l of lines) {
     const prev = out[out.length - 1];
     if (!l.who && prev && !prev.who) {
-      const text = `${prev.text}\n${l.text}`;
+      const text = `${prev.text} ${l.text}`; // 한 상자 안에서는 줄을 띄우지 않고 이어 씀(문단처럼)
       if (text.length <= maxChars && (perLine <= 0 || rows(text) <= maxLines)) { prev.text = text; prev.parts.push(l); continue; }
     }
     out.push({ ...l, parts: [l] });
