@@ -5,11 +5,12 @@
     "schemaVersion",
     "status",
     "members",
-    "relationships"
+    "relationships",
+    "sharedCase"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "status": {
       "const": "proposal"
@@ -31,7 +32,10 @@
           "stageHypothesis",
           "arc",
           "voice",
-          "beats"
+          "beats",
+          "leverage",
+          "blindSpot",
+          "pleasure"
         ],
         "properties": {
           "id": {
@@ -144,6 +148,21 @@
                 }
               }
             }
+          },
+          "leverage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "blindSpot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "pleasure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
           }
         }
       },
@@ -218,7 +237,10 @@
           "memberIds",
           "friction",
           "decision",
-          "payoff"
+          "payoff",
+          "benefit",
+          "offCamera",
+          "fanRead"
         ],
         "properties": {
           "id": {
@@ -253,9 +275,88 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 400
+          },
+          "benefit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "offCamera": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "fanRead": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
           }
         }
       }
+    },
+    "sharedCase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "const": "three_slots"
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "publicRead": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "enum": [
+                  "accept_three",
+                  "ask_for_four",
+                  "decline"
+                ]
+              },
+              "condition": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "tradeoff": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "id",
+              "condition",
+              "tradeoff",
+              "after"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "entry",
+        "publicRead",
+        "choices"
+      ],
+      "additionalProperties": false
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
