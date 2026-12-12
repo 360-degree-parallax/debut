@@ -302,6 +302,21 @@ describe('통화: 하루 최대 1통 · 밤 또는 긴급', () => {
     expect(ch.call.status).toBe('done');
     expect(chooseCall(st, 'r1', R)).toBe(false);
   });
+  it('새 말은 방에 이미 보이는 대화 뒤로(밤에 도착한 늦은 시각 대화 위로 안 올라감) — 사용자 2026-12-12', () => {
+    const st = newTestGame(46);
+    const id = st.members[0]!.id;
+    const ch = ensureChat(st);
+    st.phase = 'night';
+    const late = st.day * 1440 + 23 * 60; // 오늘 23:00로 잡힌 대화가 밤이라 이미 보임
+    ch.threads.push({ id: 'late1', kind: 'member', room: id, tpl: 'mt_jayo', members: [id], at: late, lines: [{ at: late, from: id, text: '앞 대화' }], turn: 0, status: 'wait', read: true, chosen: [], vars: {} });
+    st.minute = 20 * 60; // 지금은 20:00
+    const f = sendFirst(st, id, 'hi', R)!;
+    expect(f).toBeTruthy();
+    expect(f.lines[0]!.at).toBeGreaterThan(late);
+    replyChat(st, 'late1', 'r0', R);
+    const mine = ch.threads.find((t) => t.id === 'late1')!.lines.find((l) => l.from === 'manager')!;
+    expect(mine.at).toBeGreaterThan(f.lines[0]!.at);
+  });
   it('먼저 톡: 같은 방 같은 날 같은 첫 마디는 한 번만 · 멤버 답은 직전과 같지 않게 · 답이 보낸 순서대로', () => {
     const st = newTestGame(45);
     const id = st.members[1]!.id;

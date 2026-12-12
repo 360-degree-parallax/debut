@@ -603,7 +603,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const o = opts.find((x) => x.id === optId);
   if (!o) return false;
   t.read = true;
-  const at = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0) + 1;
+  const at = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0, roomTail(st, t.room)) + 1;
   const scale = C(R).effectScale;
   const evId = `chat:${t.id}:${t.turn}:${optId}`;
   if (t.kind === 'group') {
@@ -667,6 +667,13 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 export const arrived = (st: GameState, t: { at: number }) => t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day);
+/** 그 방에서 이미 보이는 마지막 줄의 시각(도착한 대화 · 방 메시지). 새로 쓰는 줄은 이것보다 뒤에 둬야 화면에서 예전 대화 위로 안 올라감. */
+export function roomTail(st: GameState, room: string): number {
+  let tail = -1;
+  for (const t of st.chat?.threads ?? []) if (t.room === room && arrived(st, t)) for (const l of t.lines) if (l.at > tail) tail = l.at;
+  for (const m of st.inbox ?? []) if (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room) tail = Math.max(tail, m.day * 1440 + m.minute);
+  return tail;
+}
 
 /** 방을 열면 도착한 것을 읽음으로. 프로필 점도 지움. */
 export function readRoom(st: GameState, room: string): void {
@@ -775,7 +782,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   if (kind !== 'call' && sentFirstToday(st, to, kind)) return null; // 같은 방 같은 날 같은 첫 마디는 한 번만
   ch.firstLeft -= 1;
   // 시간 순서: 멤버 답도 보낸 분과 같은 분에 두고(화면 정렬이 안정 정렬) → 두 번 보내도 보냄 → 답 → 보냄 → 답 순서
-  const at = absNow(st);
+  const at = Math.max(absNow(st), roomTail(st, to) + 1); // 방에 이미 뒤 시각 줄(밤에 도착한 대화 등)이 있으면 그 뒤로
   const id = `c${st.day}.${ch.seq++}:first-${kind}:${to}`;
   const vars = { 이름: m.name };
   // 같은 멤버에게 연달아 보낸 날 수만큼 효과가 줄어듦
