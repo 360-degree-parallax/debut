@@ -9,7 +9,10 @@ import {growthAmount} from './effects';
 import {familiarity} from './raising';
 
 const cfg=settings.studio.value;
-export type Request={id:string;day:number;end?:number;answer?:'lesson'|'talk'|'later'};
+export type Request={id:string;day:number;end?:number;answer?:'lesson'|'talk'|'later';reunion?:number};
+export function reunionText(request:Request){
+  return request.answer&&data.find(x=>x.id===request.id)?.returnScene[request.answer];
+}
 export function pending(w:StudioState){
   const last=w.requests?.at(-1);
   if(last&&last.end===undefined&&w.day>last.day)return data.find(x=>x.id===last.id);
@@ -38,6 +41,13 @@ export function settle(s:GameState,w:StudioState,R:Rules){
   if(deltas.length)applyEvent(s,{id:'studio/'+r.id,day:s.day,minute:s.minute,kind:'studio',deltas,contacts:[],memories:[]},R);
   if(s.day<cfg.sceneStartDay||s.day===cfg.recordingDay)return;
   const list=w.requests??=[],last=list.at(-1);
+  // 답장 당일에는 이어 붙이지 않는다. 전원이 실제로 다시 맞춘 날에 한 건만 기록.
+  if((r.task==='practice_group'||r.task==='train_team4')&&
+    ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id))&&
+    !w.jobs.some(j=>j.task==='care_leave')&&!list.some(x=>x.reunion===s.day)){
+    const waiting=list.find(x=>x.end!==undefined&&x.end<s.day&&x.reunion===undefined&&x.answer);
+    if(waiting)waiting.reunion=s.day;
+  }
   if(last&&last.end===undefined){
     const p=pending(w);
     if(!p)return;

@@ -291,3 +291,46 @@ it('일반 수락은 연습 실력만 1.6배, 체력 소모는 유지',()=>{
  expect(base.some(d=>d.kind==='skill'&&d.by>0)).toBe(true);
  result.event.deltas.forEach((d,i)=>expect(d.by).toBeCloseTo(base[i]!.by*(d.kind==='skill'?1.6:1)));
 });
+
+import {weeklyProgress,weekHint,solo as vocal,routine} from '../src/core/studio';
+import {reunionText} from '../src/core/studio-scenes';
+import scenes from '../data/studio-scenes.json';
+
+it('곡 선정 전에도 다른 두 명의 개인 보컬 뒤 합동 연습으로 준비를 마친다',()=>{
+ let previous;
+ for(const day of [21,22,23]){
+   const s=setup(day);
+   if(previous)s.studio=previous;
+   const w=draft(s,R,3);
+   expect(w.jobs[0]!.task).toBe(day===23?'practice_group':'train_solo');
+   play(s,w);previous=deserialize(serialize(s)).studio!;
+   expect(weeklyProgress(previous).reached).toBe(day===23);
+ }
+});
+it('예약, 같은 사람 반복, 순서가 뒤집힌 합동은 제외하고 실제 리허설은 인정한다',()=>{
+ const s=setup(21),w=draft(s,R,3);w.calendar[1]=vocal('T02');
+ const add=(j:Job)=>w.receipts.push({...j,parallel:{},minutes:120,id:'x',day:21,title:'',grade:'success',note:''});
+ add(routine());add(vocal('T01'));add(vocal('T01'));
+ expect(weeklyProgress(w).vocals.size).toBe(1);
+ add(vocal('T02'));expect(weeklyProgress(w).reached).toBe(false);
+ add({...routine(),task:'song_rehearsal'});expect(weeklyProgress(w).reached).toBe(true);
+});
+it('외부 제안이 없어도 면담을 외부 일정으로 기록하지 않는다',()=>{
+ const s=setup(14),w=draft(s,R,1);s.hand!.cards=[];
+ expect(weekHint(s,w,R)).toBe(ST.weekly.waiting);
+ w.jobs=[{...talk,members:['T03']}];play(s,w);expect(weeklyProgress(s.studio!).reached).toBe(false);
+});
+for(const scene of scenes)for(const answer of ['lesson','talk','later'] as const)
+it('다시 모인 날 한 번만 · '+scene.id+' '+answer,()=>{
+ const s=setup(12),w=draft(s,R);w.jobs=[routine()];
+ w.requests=[{id:scene.id,day:11,end:12,answer}];play(s,w);
+ expect(s.studio!.requests![0]!.reunion).toBeUndefined();
+ let state=deserialize(serialize(s)).studio!;
+ for(const day of [13,14]){
+   const n=setup(day);n.studio=state;const plan=draft(n,R);
+   plan.jobs=[routine()];play(n,plan);state=deserialize(serialize(n)).studio!;
+   const request=state.requests![0]!;
+   expect(request.reunion).toBe(13);
+   expect(reunionText(request)).toBe(scene.returnScene[answer]);
+ }
+});

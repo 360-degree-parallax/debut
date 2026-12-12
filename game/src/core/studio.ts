@@ -18,7 +18,7 @@ export type StudioState = {
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   moments?:{day:number;index:number}[];
-  week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
+  groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];
 };
 export const weekNo = (s:GameState) => Math.floor(s.day/7);
@@ -44,12 +44,45 @@ export function proposals(s:GameState,R:Rules){
 export function minutesByMember(w:StudioState,id:string,mode:Mode){
   return w.receipts.reduce((n,r)=>n+(r.parallel[id]===mode?r.minutes:0),0);
 }
-export function summary(w:StudioState){
-  const done=w.receipts, good=done.some(x=>x.note==='넷이 끝까지 나온 영상'||x.note==='네 명 합동 촬영 완료');
-  const n=new Set(done.filter(x=>x.task==='rest_dorm').map(x=>x.day)).size;
+const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
+export function weeklyProgress(w:StudioState){
+  const vocals=new Set<string>(),groups=new Set<number>(),rests=new Set<number>();
+  let together=false,video=false,field=false,rehearsed=false;
+  for(const r of w.receipts){
+    if(r.task==='train_solo'&&r.approach==='vocal')for(const id of r.members)vocals.add(id);
+    if(r.task==='practice_group'||r.task==='train_team4'){
+      groups.add(r.day);
+      if(vocals.size>=2)together=true;
+    }
+    if(r.task==='rest_dorm')rests.add(r.day);
+    if(r.note==='넷이 끝까지 나온 영상'||r.note==='네 명 합동 촬영 완료')video=true;
+    if(external(r.task))field=true;
+    if(r.task==='song_rehearsal')rehearsed=true;
+  }
+  const ready=rehearsed||together||!!w.groupOnly&&groups.size>=2;
+  return {vocals,rehearsed,reached:[video,field,rests.size>=2,ready][w.goal]};
+}
+export function weekHint(s:GameState,w:StudioState,R:Rules){
+  const t=ST.weekly,p=weeklyProgress(w);
+  if(p.reached)return w.goal===3&&p.rehearsed?t.rehearsed:w.goal===3&&w.groupOnly?t.groupDone:t.complete[w.goal];
+  if(w.goal===1){
+    const job=w.jobs.find(j=>external(j.task));
+    if(job)return t.booked.replace('{업무}',taskDef(job.task)!.name);
+    const offer=proposals(s,R).find(o=>external(o.job.task)&&!issue(s,{...w,jobs:[o.job]},R));
+    return offer?t.offer.replace('{업무}',offer.title):t.waiting;
+  }
+  if(w.goal===3){
+    if(proposals(s,R).some(o=>o.job.task==='song_rehearsal'))return t.rehearsal;
+    if(w.groupOnly)return t.groupOnly;
+    return p.vocals.size>=2?t.ensemble:t.vocals.replace('{n}',String(p.vocals.size));
+  }
+}
+export function summary(w:StudioState,closed=false){
+  const done=w.receipts;
   if(w.week===0)return `첫 주 · 합동 연습 ${done.filter(x=>x.task==='train_team4').length}회 · 업무 ${done.length}건`;
-  const reached=[good,done.some(x=>['현장','대외'].includes(taskDef(x.task)?.area??'')),n>=2,done.some(x=>x.task==='song_rehearsal')][w.goal];
-  return `DAY ${w.week*7+1}–${w.week*7+7} · ${ST.goals[w.goal]} · ${reached?'달성':'미완료'} · 업무 ${done.length}건`;
+  const t=ST.weekly;
+  const status=weeklyProgress(w).reached?t.finished:closed?t.missed:t.working;
+  return `DAY ${w.week*7+1}–${w.week*7+7} · ${ST.goals[w.goal]} · ${status} · 업무 ${done.length}건`;
 }
 export const route = (w:StudioState) => w.routes[2]??-1;
 export const independent = (w:StudioState) => new Set(w.receipts.filter(x=>x.task==='practice_group').map(x=>x.day)).size>=cfg.independentAfter;
@@ -58,16 +91,22 @@ export const rest = ():Job=>({task:'rest_dorm',approach:'dorm',members:[]});
 export const solo = (id:string):Job=>({task:'train_solo',approach:'vocal',members:[id]});
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
-  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev),...prev.archive].slice(0,cfg.archiveWeeks):[]};
+  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,cfg.archiveWeeks):[]};
   if(w.day===s.day)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
   const plan=ST.plans[w.goal]?.[d];
   const canSolo=programsFor(s,R).some(p=>p.task==='train_solo'&&p.ok);
-  const main=plan==='휴식'?rest():w.goal===3&&focus?focus.job:
-    (d===1||w.goal===3)&&member&&canSolo?solo(member.id):routine();
-  w.jobs=[main];
+  w.jobs=[plan==='휴식'?rest():d===1&&member&&canSolo?solo(member.id):routine()];
+  if(w.week>0&&w.goal===3){
+    w.groupOnly??=!canSolo;
+    const progress=weeklyProgress(w);
+    const next=s.members.find(m=>!progress.vocals.has(m.id));
+    if(focus&&!issue(s,{...w,jobs:[focus.job]},R))w.jobs=[focus.job];
+    else if(!progress.reached&&!w.groupOnly&&canSolo&&next&&progress.vocals.size<2)w.jobs=[solo(next.id)];
+    else if(!progress.reached)w.jobs=[routine()];
+  }
   if(d===3&&route(w)===0)w.jobs=[routine()];
   if(d===2&&w.goal===0)w.jobs=[routine()];
   if(d===5&&w.receipts.some(x=>x.note==='세 명 연습본'||x.note==='준희가 잘린 영상'))w.jobs=[rest()];
