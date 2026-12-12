@@ -44,7 +44,7 @@ interface HandData {
   ui: { programRow: string; programRowNote: string; programAsk: string; pickOne: string; pickTwo: string; noMember: string; emptyHand: string; who: string; left: { today: string; tomorrow: string; days: string } };
   programNote: Record<string, string>;
   /** 와이어프레임 v2(DEC-108) 화면 고정 글(data/hand.json home, _todo codex) */
-  home: Record<'title' | 'pickCard' | 'pickHead' | 'putIn' | 'startDay' | 'endDay' | 'back' | 'filterAll' | 'filterLabel' | 'success' | 'more' | 'everyone' | 'emptyTile' | 'locked' | 'waitOne' | 'waitMany' | 'waitOther' | 'arc' | 'brief' | 'paperTag' | 'placeGoal' | 'runChip' | 'peekHint' | 'resultMore', string> & { places: Record<string, string> };
+  home: Record<'title' | 'pickCard' | 'pickHead' | 'putIn' | 'startDay' | 'endDay' | 'back' | 'filterAll' | 'filterLabel' | 'success' | 'more' | 'everyone' | 'emptyTile' | 'locked' | 'waitOne' | 'waitMany' | 'waitOther' | 'arc' | 'brief' | 'paperTag' | 'placeGoal' | 'runChip' | 'peekHint' | 'resultMore' | 'gutLabel' | 'skip', string> & { places: Record<string, string>; gut: Record<'high' | 'fair' | 'shaky' | 'hard', string>; mood: Record<'up' | 'mid' | 'tense', string>; line: { skill: string; energy: string; money: string }; clock: { debut: string; year: string }; band: { label: string; grade: string }; motion: Record<string, { css: string; art: string }> };
 }
 export const HAND_DATA = handJson as unknown as HandData;
 export const SLOTS: SlotId[] = ['am', 'pm'];

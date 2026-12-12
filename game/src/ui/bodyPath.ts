@@ -5,6 +5,8 @@ export const BODY_PX = 64;
 export const bodyStillPath = (id: string): string => `roster/pixel/fullbody/${id}.png`;
 /** 정지 그림 경로 → 움직이는 idle 경로. */
 export const bodyIdlePath = (still: string): string => still.replace(/\.png$/, '-idle.webp');
+/** 활동 움직임 그림 경로(Codex, 예: T01-practice.webp). 파일이 있으면 정지 · idle 대신 씀. */
+export const bodyMotionPath = (id: string, art: string): string => `roster/pixel/fullbody/${id}-${art}.webp`;
 /** 배율을 1·2·3 정수로 맞춤(소수 · 범위 밖은 가장 가까운 정수). */
 export const clampBodyScale = (n: number): BodyScale => {
   const r = Math.round(Number.isFinite(n) ? n : 1);
