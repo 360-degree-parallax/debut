@@ -1,0 +1,118 @@
+// 튜토리얼 강조(코치 마크): 눌러야 할 곳 하나만 밝히고 나머지는 어둡게 + 눌리지 않게 막는다. 어느 단계인지는 core/coach.ts가 상태에서 정함.
+// 막는 방법: 밝은 칸(대상 요소 자리) 둘레를 네 장의 투명 판이 덮어 눌림을 먹고, 어둡게 칠하는 것은 따로 둔 칸(box-shadow). 밝은 칸 안은 아무것도 안 덮어서 눌림이 진짜 요소로 간다.
+// 대상 요소는 선택자로 찾는다(화면 코드를 안 건드림). 못 찾거나 창(.modal) · 대화 장면(.vn-stage)이 열려 있으면 아무것도 안 그려 갇히지 않는다.
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { COACH, coachParts, coachStep, coachText, type CoachCand, type CoachStage } from '../core/coach';
+import type { GameState } from '../core/model';
+import { act, R } from '../game';
+import { NpcFace } from './Npc';
+import './coach.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+interface Pos { cand: CoachCand; stage: CoachStage; x: number; y: number; w: number; h: number; vw: number; vh: number }
+
+const PAD = 6;
+const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+
+/** 지금 화면에서 맞는 첫 후보와 그 요소 자리. */
+function measure(stage: CoachStage, cands: CoachCand[]): { pos: Pos; el: HTMLElement } | null {
+  if (document.querySelector('.modal, .vn-stage')) return null;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  for (const cand of cands) {
+    if (!(cand.requires ?? []).every((q) => visible(document.querySelector(q)))) continue;
+    const el = document.querySelector(cand.target);
+    if (!visible(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) { el.scrollIntoView({ block: 'center', inline: 'nearest' }); continue; } // 화면 밖이면 끌어 오고 다음 프레임에 다시 잼
+    const x = Math.max(0, Math.round(r.left)), y = Math.max(0, Math.round(r.top));
+    const w = Math.min(vw, Math.round(r.right)) - x, h = Math.min(vh, Math.round(r.bottom)) - y;
+    if (w < 4 || h < 4) continue;
+    return { pos: { cand, stage, x, y, w, h, vw, vh }, el };
+  }
+  return null;
+}
+const keyOf = (p: Pos | null) => (p ? `${p.cand.id}|${p.x}|${p.y}|${p.w}|${p.h}|${p.vw}|${p.vh}` : '');
+
+export function Coach({ s, run }: { s: GameState; run: Run }) {
+  const step = coachStep(s, R);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [bh, setBh] = useState(0);
+  const elRef = useRef<HTMLElement | null>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const on = !!step;
+
+  // 대상 자리를 매 프레임 다시 잼(크기 변경 · 스크롤 · 탭 이동 · 화면 안 상태 바뀜 모두 한 번에). 바뀔 때만 다시 그림.
+  useEffect(() => {
+    if (!on) { setPos(null); return; }
+    let raf = 0, last = '', lastId = '';
+    const tick = () => {
+      const st = stepRef.current;
+      const m = st ? measure(st.id, st.cands) : null;
+      elRef.current = m?.el ?? null;
+      const k = keyOf(m?.pos ?? null);
+      if (m && m.pos.cand.id !== lastId) { // 새 후보: 화면 안으로 · 키보드 포커스를 대상으로
+        lastId = m.pos.cand.id;
+        m.el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (!document.activeElement?.closest?.('.devdock')) m.el.focus({ preventScroll: true });
+      } else if (!m) lastId = '';
+      if (k !== last) { last = k; setPos(m?.pos ?? null); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on]);
+
+  // Tab은 대상 ↔ 건너뛰기 사이만 돎(개발자 서랍은 그대로 쓸 수 있음)
+  useEffect(() => {
+    if (!on) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const t = elRef.current, sk = skipRef.current;
+      const a = document.activeElement as HTMLElement | null;
+      if (!t || a?.closest('.devdock')) return;
+      e.preventDefault();
+      (a === t && sk ? sk : t).focus({ preventScroll: true });
+    };
+    addEventListener('keydown', k, true);
+    return () => removeEventListener('keydown', k, true);
+  }, [on]);
+
+  useLayoutEffect(() => {
+    const h = bubbleRef.current?.offsetHeight ?? 0;
+    if (h !== bh) setBh(h);
+  });
+
+  if (!step || !pos) return null;
+  const { cand, x, y, w, h, vw, vh } = pos;
+  const hx = Math.max(0, x - PAD), hy = Math.max(0, y - PAD), hw = Math.min(vw, x + w + PAD) - hx, hh = Math.min(vh, y + h + PAD) - hy;
+  // 말풍선: 밝은 칸 아래가 들어가면 아래, 아니면 위, 둘 다 모자라면 넓은 쪽(안에서 스크롤)
+  const gap = 12, below = vh - (hy + hh) - gap - 8, above = hy - gap - 8;
+  const need = bh || 120;
+  const down = below >= need || (above < need && below >= above);
+  const room = Math.max(60, down ? below : above);
+  const bw = Math.min(vw - 24, 420);
+  const left = Math.max(12, Math.min(vw - 12 - bw, hx + hw / 2 - bw / 2));
+  const tail = Math.max(18, Math.min(bw - 18, hx + hw / 2 - left));
+  const bstyle = { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
+  const text = coachText(cand.text);
+  const block = (k: string, t: number, l: number, ww: number, hhh: number) => (
+    <div key={k} class="coach-block" style={{ top: `${t}px`, left: `${l}px`, width: `${Math.max(0, ww)}px`, height: `${Math.max(0, hhh)}px` }} />
+  );
+  return (
+    <div class="coach" data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
+      {block('t', 0, 0, vw, y)}
+      {block('b', y + h, 0, vw, vh - (y + h))}
+      {block('l', y, 0, x, h)}
+      {block('r', y, x + w, vw - (x + w), h)}
+      <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
+      <div ref={bubbleRef} class={`coach-bubble ${down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
+        <span class="coach-face" aria-hidden="true"><NpcFace who={cand.guide} size={48} /></span>
+        <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
+        <button ref={skipRef} type="button" class="coach-skip" onClick={() => run((z) => act.skipTips(z))}>{COACH.skip}</button>
+      </div>
+    </div>
+  );
+}

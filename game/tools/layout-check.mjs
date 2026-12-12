@@ -173,6 +173,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const bb = await el.boundingBox();
     if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: ${sel}가 화면 밖`);
   };
+  // 튜토리얼 강조(코치 마크): 눌러야 할 곳만 눌림 — 화면에 떠 있으면 한 장 기록(390에서 그림)하고, cand를 주면 그 단계일 때 대상을 먼저 누름
+  const coachRec = async () => { const c = page.locator('.coach'); if (await c.count()) await rec(`튜토리얼 강조(${await c.getAttribute('data-cand')})`); };
+  const coachTap = async (cand) => {
+    const c = page.locator(`.coach[data-cand="${cand}"]`);
+    if (!(await c.count())) return false;
+    await page.locator((await c.getAttribute('data-target'))).first().click();
+    await page.waitForTimeout(60);
+    return true;
+  };
   await doPrologue('');
   await adv();
   await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
@@ -202,35 +211,46 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await closeUrgent0();
   await rec(await page.locator('.t4-note').count() ? '첫 일정' : '첫 일정(안내 안 보임)');
   await mainBtnVisible('첫 일정');
+  await coachRec(); // 튜토리얼 강조 1단계: 오전 칸
   await page.locator('.tile:not(.locked)').first().click(); // 오전 칸 → 카드 목록
   await page.waitForTimeout(60);
   await rec(await page.locator('.wcard').count() ? '첫 일정 카드(첫 합동 연습)' : '첫 일정 카드(없음)');
+  await coachRec(); // 2~3단계: 카드 고르기 · 넣기
+  await coachTap('card');
   await page.locator('.mainbtn:not([disabled])').first().click();
   await page.waitForTimeout(60);
   await rec('첫 일정(오전만 채움)');
   await mainBtnVisible('첫 일정(오전만 채움)');
+  await coachRec(); // 4단계: 하루 시작
   await page.locator('.mainbtn.go').first().click(); // 오후는 비워 둠
   await page.waitForTimeout(80);
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await rec(await page.locator('.t4-rec').count() ? '첫 결과(오늘 기록)' : '첫 결과(기록 안 보임)');
+  await coachRec(); // 오늘 마치기
   await page.locator('.mainbtn.go').first().click(); // 오늘 마치기
   await page.waitForTimeout(100);
   await closeUrgent0();
   await rec('DAY 2 아침');
+  await coachRec();
   await page.locator('.tile:not(.locked)').first().click();
   await page.waitForTimeout(60);
+  await coachRec(); // 카드 고르기(DAY 2는 합동 연습 카드가 첫 칸이 아님)
+  await coachTap('card');
   await page.locator('.mainbtn:not([disabled])').first().click(); // 카드 놓기 → 방식 고르기 목록
   await page.waitForTimeout(80);
   await rec(await page.locator('.choices .choice').count() >= 2 ? 'DAY 2 방식' : 'DAY 2 방식(목록 안 보임)');
+  await coachRec();
   await page.locator('.choices .choice:not([disabled])').first().click();
   await page.waitForTimeout(60);
+  await coachRec();
   await page.locator('.mainbtn.go').first().click();
   await page.waitForTimeout(80);
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
   await inView('DAY 2 LINK', '.t4-link .choices .choice');
+  await coachRec();
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();

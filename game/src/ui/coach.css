@@ -1,0 +1,18 @@
+/* 튜토리얼 강조(코치 마크): 대상만 밝게, 나머지는 검게 덮고 누르지 못하게. 색은 tokens.css 변수만(다크 · 라이트). 개발자 서랍(.devdock, z 70)은 위에 둠. */
+.coach { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.coach-block { position: fixed; pointer-events: auto; touch-action: none; background: transparent; }
+.coach-hole { position: fixed; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .7); }
+.coach-hole::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--t-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .coach-hole::after { animation: coach-pulse 1.4s ease-in-out infinite; }
+  @keyframes coach-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+}
+.coach-bubble { position: fixed; pointer-events: auto; box-sizing: border-box; overflow: auto; display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; align-items: start; padding: 12px 14px 4px; border-radius: 16px; background: var(--t-surface); color: var(--t-text); border: 1px solid var(--t-line-strong); box-shadow: var(--shadow-2); }
+.coach-bubble::before { content: ''; position: absolute; left: var(--tail); width: 12px; height: 12px; background: var(--t-surface); border: 1px solid var(--t-line-strong); transform: rotate(45deg); }
+.coach-bubble.down::before { top: -7px; border-right: 0; border-bottom: 0; }
+.coach-bubble.up::before { bottom: -7px; border-left: 0; border-top: 0; }
+.coach-face { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--t-accent); background: var(--t-surface-2); }
+.coach-face .npc-face { display: block; width: 48px; height: 48px; border-radius: 0; }
+.coach-text { margin: 0; min-height: 48px; font-size: var(--fs-md, 1rem); line-height: 1.5; word-break: keep-all; align-self: center; }
+.coach-em { color: var(--t-accent); font-weight: var(--fw-bold); }
+.coach-skip { grid-column: 2; justify-self: end; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--t-muted); font: inherit; font-size: var(--fs-xs); text-decoration: underline; cursor: pointer; }
