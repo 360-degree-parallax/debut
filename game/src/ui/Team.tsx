@@ -1,6 +1,8 @@
 // 데뷔 역할 회의 · 컴백 콘셉트 회의(DEC-095). 엔진(core/team.ts · core/concept.ts)의 화면용 값만 읽는다.
 // 숨김 값(실력 숫자 · 맞음 점수 · 대표 성향)은 쓰지 않음. 답해야 닫힘.
 import { useState } from 'preact/hooks';
+import { budgetView } from '../core/budget';
+import { BUDGET_TEXT } from '../core/budget-state';
 import { conceptMeetingView, roleMeetingView } from '../core/concept';
 import type { GameState } from '../core/model';
 import type { PartRank } from '../core/profile';
@@ -98,6 +100,34 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
 }
 
 /** 컴백 콘셉트 회의: ① 이번 곡 센터(+ 파트 다시 나누기) ② 단톡 · 콘셉트 카드 ③ 타이틀곡 ④ 결과. */
+/** DEC-129 ② 제작 예산: 기본 · 보통 · 크게. 보통 · 크게는 「품의 올리기」 → 대표가 결재 · 보류 · 반려(이유 한 줄, 확률 · 신임은 안 보임). */
+function BudgetStep({ s, call, err }: { s: GameState; run: Run; err: string | null; call: (f: (x: GameState) => string | null) => void }) {
+  const v = budgetView(s, R);
+  const [pick, setPick] = useState<'basic' | 'normal' | 'big'>('basic');
+  if (!v) return null;
+  const cur = v.levels.find((l) => l.id === pick && !l.held) ? pick : 'basic';
+  const lv = v.levels.find((l) => l.id === cur)!;
+  return (
+    <>
+      <p class="muted small">{v.intro}</p>
+      <div class="tm-budget" role="radiogroup" aria-label="제작 예산">
+        {v.levels.map((l) => (
+          <button key={l.id} role="radio" aria-checked={l.id === cur} disabled={l.held} class={`tm-lvl ${l.id === cur ? 'on' : ''}`} onClick={() => setPick(l.id)}>
+            <b>{l.name}</b>
+            <span class="small">{l.what}</span>
+            <span class="small tm-cost">{l.costLabel} {l.cost}{l.approval ? ` · ${BUDGET_TEXT.ui.needsOk}` : ''}{l.held ? ` · ${BUDGET_TEXT.ui.held}` : ''}</span>
+          </button>
+        ))}
+      </div>
+      {v.lines.length > 0 && <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {v.held && <p class="small tm-held" role="status">{v.held} {BUDGET_TEXT.ui.hold}</p>}
+      <p class="muted small">{v.reportHint}</p>
+      {err && <p class="err small" role="alert">{err}</p>}
+      <button class="primary wide tm-ok" onClick={() => call((x) => act.team.budget(x, cur))}>{lv.approval ? v.sendLabel : '이렇게 간다'}</button>
+    </>
+  );
+}
+
 export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   const v = conceptMeetingView(s);
   const [center, setCenter] = useState<string | null>(null);
@@ -110,7 +140,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   return (
     <div class="modal wide" role="dialog" aria-modal="true" aria-label="콘셉트 회의">
       <div class="modal-card tm-card tm-concept">
-        <h2>{v.step === 'center' ? '컴백 준비 · 이번 곡 센터' : v.step === 'concept' ? '콘셉트 회의' : v.step === 'title' ? '타이틀곡 고르기' : '회의 결과'}</h2>
+        <h2>{v.step === 'center' ? '컴백 준비 · 이번 곡 센터' : v.step === 'budget' ? BUDGET_TEXT.ui.head : v.step === 'concept' ? '콘셉트 회의' : v.step === 'title' ? '타이틀곡 고르기' : '회의 결과'}</h2>
         {v.step === 'center' && (
           <>
             <p class="muted small">센터는 곡마다 다시 정한다.{v.center ? ` 지금 센터는 ${v.center}.` : ''}</p>
@@ -124,8 +154,10 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
             <button class="primary wide tm-ok" disabled={!pickC} onClick={() => call((x) => act.team.center(x, pickC!, redo ? parts : null))}>이렇게 간다</button>
           </>
         )}
+        {v.step === 'budget' && <BudgetStep s={s} run={run} err={err} call={call} />}
         {v.step === 'concept' && (
           <>
+            {v.lines.length > 0 && <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
             <div class="nm-log tm-log" aria-label="단톡">
               {v.chat.map((l, i) => <p key={i}>{l.who && <b>{l.who}</b>}{l.text}</p>)}
             </div>
@@ -139,6 +171,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
                   <span class="small tm-tags">
                     {c.recommended && <i class="tm-tag rec">{v.recommendText}</i>}
                     {c.ceo && <i class="tm-tag ceo">대표가 미는 카드</i>}
+                    {c.extra && <i class="tm-tag extra">{BUDGET_TEXT.ui.extraTag}</i>}
                     {c.wantedBy.length > 0 && <i class="tm-tag">하고 싶어 함: {c.wantedBy.join(' · ')}</i>}
                   </span>
                   <button class="tm-push" onClick={() => call((x) => act.team.concept(x, 'push', c.id))}>이 카드를 민다<Fx text={conceptHint(s, 'push', c.id, R)} /></button>

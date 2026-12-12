@@ -44,6 +44,7 @@ import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } 
 import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
+import { submitBudget, type BudgetLevel } from './core/budget';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
@@ -354,6 +355,7 @@ export const act = logged({
   team: {
     roles: (st: GameState, d: RoleDraft) => { const e = setRoles(st, d, R); if (!e) syncSong(st); return e; },
     center: (st: GameState, center: string, parts: Record<PartAxis, Record<string, PartRank>> | null) => pickCenter(st, center, parts, R),
+    budget: (st: GameState, level: BudgetLevel) => submitBudget(st, level, R),
     concept: (st: GameState, how: 'push' | 'members' | 'ceo', card: string | null) => decideConcept(st, how, card, R),
     title: (st: GameState, id: TitleId) => pickTitle(st, id, R),
     close: (st: GameState) => closeMeeting(st),

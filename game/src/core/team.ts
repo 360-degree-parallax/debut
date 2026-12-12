@@ -10,6 +10,7 @@
 import conceptsJson from '../../data/concepts.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
+import { levelRule, type BudgetLevel, type BudgetPick } from './budget-state';
 import { CORE_SKILLS, clamp, pairKey, type GameState, type Incident, type Member, type SkillId } from './model';
 import type { PartRank, TeamRole } from './profile';
 import { hashStr } from './rng';
@@ -77,7 +78,7 @@ export const titleDef = (id: string | null | undefined) => CONCEPT_DATA.titles.f
 export interface ConceptMeeting {
   comeback: number;
   day: number;
-  step: 'center' | 'concept' | 'title' | 'done';
+  step: 'center' | 'budget' | 'concept' | 'title' | 'done'; // budget = DEC-129 ② 제작 예산(새 저장만, budgetOn)
   cards: string[]; // 콘셉트 id(보통 3장)
   ceoPick: string; // 대표가 미는 카드(대표가 말로 밝힘)
   wants: Record<string, string>; // 멤버 id → 하고 싶은 카드(단톡에 말함)
@@ -90,10 +91,19 @@ export interface ConceptMeeting {
   /** 데뷔곡 첫 결산 keep이 이 회의로 이어졌으면 그 id · 추천 카드 id(DEC-125 ③, 선택 칸 — 옛 저장은 없음) */
   keep?: string;
   recommend?: string | null;
+  /** DEC-129 ② 제작 예산 단계가 이 회의에 있나(새 저장만 — 옛 저장 · 중간 저장은 없음 = 늘 기본). */
+  budgetOn?: boolean;
+  /** 크게 예산이 열어 주는 콘셉트 카드 하나(풀의 네 번째, 시드로 정해 둠) · 이미 카드에 넣었나 */
+  extra?: string;
+  /** 예산 결정(최종) · 마지막 보류 기록(보류된 단계, 글) */
+  budget?: BudgetPick;
+  budgetHeld?: { asked: BudgetLevel; line: string };
 }
 /** 정한 콘셉트(순환마다). fit은 숨김(0~1). */
 export interface ConceptPlan {
   comeback: number; day: number; concept: string; title: TitleId; fit: number; repeat: boolean; wanted: boolean; how: 'push' | 'members' | 'ceo';
+  /** DEC-129 ② 제작 예산(옛 저장은 없음 = 기본) */
+  budget?: BudgetPick;
 }
 export interface TeamState {
   roles: Record<string, TeamRole>;
@@ -373,10 +383,11 @@ export function conceptEffect(st: GameState, comeback: number | null | undefined
   const c = conceptDef(p?.concept);
   if (!p || !c) return { pub: 1, core: 1, album: 1 };
   const T = TEAM(R).title[p.title] ?? { pub: 1, core: 1, album: 1 };
+  const B = levelRule(p.budget?.level, R); // DEC-129 ② 제작 예산(없으면 기본 = 모두 1)
   return {
-    album: fitAlbum(p.fit, R) * T.album,
-    pub: c.pub * T.pub * (p.repeat ? TEAM(R).concept.repeatPub : 1),
-    core: c.core * T.core,
+    album: fitAlbum(p.fit, R) * T.album * B.album,
+    pub: c.pub * T.pub * (p.repeat ? TEAM(R).concept.repeatPub : 1) * B.pub,
+    core: c.core * T.core * B.core,
   };
 }
 

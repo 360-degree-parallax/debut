@@ -21,7 +21,9 @@ import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } fr
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen } from './feed';
-import { centerId, conceptEffect, conceptReview, stageCore } from './team';
+import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
+import { levelRule } from './budget-state';
+import { budgetResult } from './budget';
 
 // ── 데이터 ──────────────────────────────────────────
 export interface ActMeta { stage?: boolean; showcase?: boolean; prerec?: boolean; fansign?: boolean; variety?: boolean; album?: number; albumBy?: SkillId; pub?: number; core?: number }
@@ -376,6 +378,7 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
   let t = S.base + (core - 40) * S.core + (stg - 40) * S.stage + ((a?.album ?? 50) - 50) * S.album + (sta - 50) * S.stamina;
   if (meta.prerec) t += S.prerecMod;
   if (meta.showcase) t += S.showcaseMod;
+  if (a?.comeback != null) t += levelRule(planFor(st, a.comeback)?.budget?.level, R).stage; // DEC-129 ② 제작 예산: 이번 컴백 무대 성공 가산(기본 0)
   return Math.round(Math.max(S.min, Math.min(S.max, t)));
 }
 
@@ -402,7 +405,8 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   ev.deltas.push(...ev2.deltas);
   if (meta.showcase && a && !a.production) {
     const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)
-    const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1));
+    const bm = levelRule(planFor(st, a.comeback)?.budget?.level, R).costMult; // DEC-129 ② 제작 예산(기본 1 = 예전 그대로)
+    const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1) * bm);
     if (cost && S.debutPayAtSettle && a.records.length === 0) a.productionDue = true; // 데뷔 앨범은 첫 결산 날 앨범 수입과 함께 냄(settleCycle)
     else if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
     a.production = cost;
@@ -557,6 +561,7 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   };
   const cr = conceptReview(st, a.comeback, R);
   if (cr) rec.concept = cr;
+  budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
   a.records.push(rec);
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);
   a.year.fans += gain.core + gain.light;

@@ -2617,5 +2617,99 @@
       "status": "가안",
       "source": "DEC-125 ⑤ 공개 날 PULSE: 공식 글 1 + 팬 글. 공개 무대가 맞았으면 팬 글 fansLanded개, 흔들렸으면 fansShaky개(문서: 흔들렸으면 팬 글에서 잘됐다고 미리 말하지 않음). 글은 data/songs.json ui.pulse(자리글, 문서 원고가 있는 곡 한 줄만 그대로). likeMult = 좋아요 배율(공식 · 팬, 콘셉트 티저 feedTeaser와 같은 방식). 값은 가안"
     }
+  },
+  "budget": {
+    "_about": "DEC-129 ② 컴백 제작 예산(기본 · 보통 · 크게) + 대표 결재(품의). 엔진은 src/core/budget-state.ts(값 읽기 · 판정) · budget.ts(고르기) · concept.ts(회의 단계) · activity.ts(제작비 · 무대 가산 · 결산 신임). 글은 data/budget.json(자리글). 모두 가안. 새 저장(fixed4)만, 옛 저장 · 회의 중간 저장은 늘 기본(결재 단계 없음).",
+    "levels": {
+      "value": {
+        "basic": {
+          "costMult": 1,
+          "album": 1,
+          "pub": 1,
+          "core": 1,
+          "stage": 0,
+          "extraCard": false
+        },
+        "normal": {
+          "costMult": 1.75,
+          "album": 1.06,
+          "pub": 1.04,
+          "core": 1.04,
+          "stage": 3,
+          "extraCard": false
+        },
+        "big": {
+          "costMult": 3,
+          "album": 1.12,
+          "pub": 1.1,
+          "core": 1.1,
+          "stage": 6,
+          "extraCard": true
+        }
+      },
+      "status": "가안",
+      "source": "DEC-129 ② 제작비 배율은 기본 = 지금의 자동 제작비(activity.settle.productionByTier, 데뷔 앨범은 debutProduction까지) 그대로 → 기본은 전보다 싸지지 않음. 보통 · 크게는 그 배율만큼 더 나감(신생 컴백 기준 400만 → 700만 · 1200만). 효과: album = 앨범 완성도 배율(타이틀 정할 때 한 번 + 준비 카드가 쌓일 때마다, 콘셉트 배율과 곱), pub · core = 대중 인지 · 코어팬이 오르는 양 배율(공개 뒤 무대 · 예능 · 팬사인회마다), stage = 이번 컴백 활동 무대 성공 % 가산(stageChance, 쇼케이스 포함). extraCard = 콘셉트 카드 한 장 더(크게만, 풀의 네 번째 카드). 숨김 값 없이 곱 · 더하기만"
+    },
+    "approve": {
+      "value": {
+        "approveBar": 0.3,
+        "holdBar": -0.1,
+        "monthsMid": 4,
+        "monthsSpan": 4,
+        "trustMid": 50,
+        "trustSpan": 50
+      },
+      "status": "가안",
+      "source": "DEC-129 ② 결재 점수 = 성향별 가중 × (남는 달 수 · 신임 · 규모 취향) + 최근 보고서 · 면담 보너스. 점수 ≥ approveBar 결재 · ≥ holdBar 보류 · 그 아래 반려. 남는 달 수 = (지금 잔고 − 그 단계 제작비) ÷ 체급 한 달 고정비(구조조정 반영), (달 − monthsMid) ÷ monthsSpan을 −1~1로 자름. 신임 = (신임 − trustMid) ÷ trustSpan을 −1~1로. 잔고가 제작비도 못 채우면(남는 돈 < 0) 늘 반려"
+    },
+    "style": {
+      "value": {
+        "실리": {
+          "months": 1.0,
+          "trust": 0.2,
+          "normal": -0.1,
+          "big": -0.3
+        },
+        "인정": {
+          "months": 0.5,
+          "trust": 0.6,
+          "normal": 0.1,
+          "big": 0.0
+        },
+        "명분": {
+          "months": 0.5,
+          "trust": 0.3,
+          "normal": 0.1,
+          "big": 0.25
+        }
+      },
+      "status": "가안",
+      "source": "DEC-129 ② 대표 성향(숨김, 화면 · 글에 이름 없음)별 가중: 실리 = 남는 달 수에 민감하고 큰 지출에 인색, 인정 = 신임(믿음)을 많이 봄, 명분 = 크게 하는 쪽에 후함. 반려 · 보류 글 말투로만 짐작"
+    },
+    "support": {
+      "value": {
+        "reportDays": 14,
+        "report": 0.15,
+        "ceo": 0.2
+      },
+      "status": "가안",
+      "source": "DEC-129 ② 죽은 카드였던 co_report(보고서 작성) · co_ceo(대표 면담)를 품의와 이음: 결재 때 reportDays일 안에 해 둔 판이면 점수에 report · ceo를 더함(각 한 번). 업무 기록(st.processed)만 봄"
+    },
+    "result": {
+      "value": {
+        "goodRatio": 0.6,
+        "badRatio": 0.34,
+        "trustGood": {
+          "normal": 1.5,
+          "big": 2.5
+        },
+        "trustBad": {
+          "normal": -1.5,
+          "big": -3
+        }
+      },
+      "status": "가안",
+      "source": "DEC-129 ② 결산 때 결재받은 보통 · 크게 지출의 결과: 이번 활동 무대 중 성공 이상 비율 ≥ goodRatio 이거나 1위 후보 · 1위가 있었으면 잘됨 → 대표 신임 +trustGood, 후보도 없고 비율 < badRatio면 망함 → 신임 +trustBad(음수), 그 사이는 변화 없음. 한 순환에 한 번"
+    }
   }
 }

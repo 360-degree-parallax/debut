@@ -15,6 +15,7 @@ import type { LinkRules } from './link-events';
 import type { SongRules } from './song';
 import type { PressureRules } from './pressure-state';
 import type { SupportRules } from './support-state';
+import type { BudgetRules } from './budget-state';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -94,6 +95,8 @@ export interface Rules {
   raising: RaisingRules;
   /** 데뷔곡 제작(debut-song-production-flow, 가안). 엔진은 song.ts. */
   song: SongRules;
+  /** DEC-129 ② 컴백 제작 예산 · 대표 결재(가안). 엔진은 budget-state.ts · budget.ts. */
+  budget: BudgetRules;
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */
@@ -303,6 +306,7 @@ export const RULES: Rules = {
   pressure: Object.fromEntries(Object.entries(r.pressure).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as PressureRules,
   support: Object.fromEntries(Object.entries(r.support).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SupportRules,
   song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,
+  budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
 };
 
 /** 시험 전용 값(제품 값 아님). */

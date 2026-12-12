@@ -9,6 +9,7 @@ import { ensureChat } from './chat';
 import type { ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
+import { initBudgetMeeting, levelRule, settleBasic } from './budget';
 import { feedOpen, feedSignals, feedTeaser } from './feed';
 import { clamp, type GameState, type Member } from './model';
 import { ceoStyleOf } from './notebook';
@@ -51,7 +52,7 @@ function wantOf(st: GameState, m: Member, cards: ConceptDef[], comeback: number)
 }
 
 /** 콘셉트 회의를 엶(결정적: 같은 판 · 같은 컴백 = 같은 카드 · 같은 의견). 단톡에 의견을 남김. */
-export function openConceptMeeting(st: GameState, R: Rules, comeback?: number): ConceptMeeting | null {
+export function openConceptMeeting(st: GameState, R: Rules, comeback?: number, forceBudget = false): ConceptMeeting | null {
   const t = ensureTeam(st);
   if (t.meeting) return t.meeting;
   const a = ensureActivity(st, R);
@@ -86,6 +87,7 @@ export function openConceptMeeting(st: GameState, R: Rules, comeback?: number): 
     how: null, pushed: null, chosen: null, title: null, lines: [],
     ...(carry ? { keep: carry.keep, recommend: carry.recommend } : {}),
   };
+  initBudgetMeeting(st, t.meeting, pool.map((x) => x.id), forceBudget); // DEC-129 ② 새 저장만: 제작 예산 단계 + 크게 예산이 열 카드
   return t.meeting;
 }
 
@@ -126,7 +128,7 @@ export function pickCenter(st: GameState, center: string, parts: Record<PartAxis
     for (const id of ch.down) mt.lines.push(fillT(R2.partDown, { 이름: nm(st, id) }));
   }
   apply(st, `team:center:${mt.comeback}`, deltas, R);
-  mt.step = 'concept';
+  mt.step = mt.budgetOn ? 'budget' : 'concept'; // DEC-129 ② 새 저장은 센터 다음에 제작 예산(budget.ts)
   return null;
 }
 
@@ -140,6 +142,7 @@ export function membersPick(mt: ConceptMeeting): string {
 /** 매니저 의견 → 대표가 정함(대표가 늘 최종). 대표 카드와 다르면 대표가 받아 줄 수도 있음(성향 · 신임, 숨김). */
 export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', card: string | null, R: Rules): string | null {
   const mt = st.team?.meeting;
+  if (mt?.step === 'budget') settleBasic(st); // 예산을 안 정하고 넘어오면 기본(막힘 없음)
   if (!mt || mt.step !== 'concept') return '지금은 콘셉트를 정할 때가 아니다.';
   const C = TEAM(R).concept;
   const target = how === 'push' ? card : how === 'members' ? membersPick(mt) : mt.ceoPick;
@@ -207,13 +210,14 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   const band = fitBand(fit, R);
   // 앨범 완성도에 곱(이번 컴백 준비 중일 때)
   const a = st.activity;
-  if (a && a.comeback === mt.comeback && a.phase === 'prep') a.album = clamp(a.album * fitAlbum(fit, R));
+  const budget = mt.budget ?? (mt.budgetOn ? { asked: 'basic' as const, level: 'basic' as const, verdict: null, day: st.day } : undefined);
+  if (a && a.comeback === mt.comeback && a.phase === 'prep') a.album = clamp(a.album * fitAlbum(fit, R) * levelRule(budget?.level, R).album);
   const deltas: Delta[] = [];
   for (const id of wantedBy) deltas.push({ kind: 'state', member: id, stat: 'motivation', by: C.wantMotivation });
   const tired = (band === 'low' ? C.lowFitStamina : 0) + c.stamina;
   if (tired) for (const m of st.members) deltas.push({ kind: 'state', member: m.id, stat: 'stamina', by: -tired });
   apply(st, `team:title:${mt.comeback}`, deltas, R);
-  t.plans.push({ comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo' });
+  t.plans.push({ comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
   if (t.plans.length > 8) t.plans.splice(0, t.plans.length - 8);
   mt.title = title;
   const key = `${seedOf(st, mt.comeback)}|${c.id}`;
@@ -289,7 +293,7 @@ export interface ConceptMeetingView {
   members: { id: string; name: string; center: boolean }[];
   axes: { key: PartAxis; label: string }[];
   chat: { who: string; text: string }[];
-  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; recommended: boolean; wantedBy: string[] }[];
+  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; recommended: boolean; wantedBy: string[]; extra: boolean }[];
   /** 추천 표시 글(데뷔곡 첫 결산 keep을 이어 받은 회의만, DEC-125 ③) */
   recommendText: string;
   membersPick: string; // 멤버 다수가 원하는 카드 이름
@@ -311,7 +315,7 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     chat: (th?.lines ?? []).map((l) => ({ who: who(l.from), text: l.text })),
     cards: mt.cards.map((id) => {
       const c = conceptDef(id)!;
-      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name) };
+      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name), extra: id === mt.extra };
     }),
     recommendText: mt.recommend ? SONG_TEXT.concept.recommended : '',
     membersPick: nameOfConcept(membersPick(mt)),
@@ -328,5 +332,5 @@ export function devConceptMeeting(st: GameState, R: Rules): ConceptMeeting | nul
   const t = ensureTeam(st);
   t.meeting = null;
   t.plans = t.plans.filter((p) => p.comeback !== a.comeback);
-  return openConceptMeeting(st, R, a.comeback);
+  return openConceptMeeting(st, R, a.comeback, true); // 시험 도구는 옛 판에서도 제작 예산 단계를 보여 줌
 }

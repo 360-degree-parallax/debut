@@ -42,6 +42,8 @@ export const CARE = new Set(['sched_rest', 'rest_dorm', 'rest_one', 'rest_out', 
 export const PAID = new Set(['lesson_ext', 'care_clinic', 'care_leave', 'care_dinner']);
 /** DEC-129 시뮬 플레이어: 잔고가 이 값을 넘을 때만 돈으로 사는 일을 고름(완충). 균형 · 무작위 · 요청 · 조합은 BUFFER(고정비 약 11달치 — 앨범 제작비 같은 큰 지출이 와도 안 내려가게), 훈련 위주(돈 압박엔 응함)는 가난한 편이라 BUFFER_ADAPT */
 export const BUFFER = 8_000_000;
+/** DEC-129 ② 시뮬 플레이어: 제작 예산을 보통으로 올리는 잔고 기준(신생 컴백 보통 제작비 700만 + 고정비 몇 달치 완충) */
+export const BUDGET_COMFORT = 12_000_000;
 export const BUFFER_ADAPT = 2_000_000;
 /** DEC-129 짧은 휴가 · 병원은 값이 작고 무너짐을 막는 일이라 잔고가 이만큼만 넘으면 삼 */
 export const BUFFER_CARE = 1_000_000;
@@ -87,6 +89,8 @@ export interface YearRun {
   support: { spent: number; count: Record<string, number> };
   wins: number; nominee: number; shows: number; awards: number;
   trust: number;
+  /** DEC-129 ② 컴백 제작 예산: 올린 단계 · 받은 단계 · 보류 횟수 · 컴백마다 낸 제작비(결산 기록) · 결재 결과 신임 변화 줄 수 */
+  budget: { asked: string[]; got: string[]; held: number; production: number[]; plans: { level: string; verdict: string | null; settled: boolean }[] };
   rel: { rapport: number; chemi: number; guard: number }; // 해 끝 멤버 평균 라포 · 케미 · 경계(숨은 값, 보고서용)
   stuckDays: number;
   minEnergy: { day: number; week: number }; // 매니저 기력 가장 낮은 값(하루 모드 · 공백기 주 모드 따로)
@@ -462,6 +466,16 @@ function housekeeping(ctx: Ctx): void {
         // DEC-125 뒤: 데뷔곡 제작이 역할 회의를 대신해 파트가 비어 있을 수 있음 → 축마다 가장 잘하는 멤버를 메인으로 채워 다시
         if (e && e.includes('메인')) e = act.team.center(st, cid, bestParts() as never);
       }
+      else if (cm.step === 'budget') {
+        // DEC-129 ② 제작 예산: 균형 계열(균형 · 요청 · 조합)은 잔고가 넉넉하면 보통, 그 밖은 기본(돈이 빠듯한 쪽이 기본을 지킴). 보류되면 한 단계 낮춰 다시.
+        const comfy = st.company.balance > BUDGET_COMFORT && (strat === 'balanced' || strat === 'asks' || strat === 'combo');
+        let want: 'basic' | 'normal' | 'big' = comfy ? 'normal' : 'basic';
+        if (strat === 'random') want = (['basic', 'normal', 'big'] as const)[pol.int(0, 2)]!;
+        run.budget.asked.push(want);
+        e = act.team.budget(st, want);
+        if (!e && st.team?.meeting?.step === 'budget') { run.budget.held++; e = act.team.budget(st, want === 'big' ? 'normal' : 'basic'); if (!e && st.team?.meeting?.step === 'budget') e = act.team.budget(st, 'basic'); }
+        run.budget.got.push(st.team?.meeting?.budget?.level ?? 'basic');
+      }
       else if (cm.step === 'concept') e = act.team.concept(st, strat === 'random' ? (['push', 'members', 'ceo'] as const)[pol.int(0, 2)]! : 'members', v?.cards[0]?.id ?? null);
       else if (cm.step === 'title') e = act.team.title(st, (v?.titles[0]?.id ?? 'ballad') as never);
       else act.team.close(st);
@@ -562,7 +576,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
@@ -685,6 +699,8 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   if (!Number.isFinite(run.minBalance)) run.minBalance = run.endBalance;
   if (!Number.isFinite(run.minBalanceAll)) run.minBalanceAll = run.endBalance;
   const act_ = st.activity;
+  if (st.team) run.budget.plans = st.team.plans.map((p) => ({ level: p.budget?.level ?? 'basic', verdict: p.budget?.verdict ?? null, settled: !!p.budget?.settled }));
+  if (act_) run.budget.production = act_.records.map((r) => r.production);
   if (act_) { run.wins = act_.stats.wins; run.nominee = act_.stats.nominees; run.shows = act_.stats.shows; run.awards = act_.awards.filter((x) => x.prize !== null).length; try { run.fans = fansOf(act_, st, R); } catch { /* 데뷔 전 */ } }
   run.group = { ...st.group };
   run.trust = st.company.trust;
