@@ -97,7 +97,8 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
   const left = Math.max(12, Math.min(vw - 12 - bw, hx + hw / 2 - bw / 2));
   const tail = Math.max(18, Math.min(bw - 18, hx + hw / 2 - left));
   const bstyle = { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
-  const text = coachText(cand.text);
+  const text = cand.text === 'confirm' && elRef.current?.closest('.wf-cards[data-auto-pick="yes"]')
+    ? COACH.autoConfirm : coachText(cand.text);
   const block = (k: string, t: number, l: number, ww: number, hhh: number) => (
     <div key={k} class="coach-block" style={{ top: `${t}px`, left: `${l}px`, width: `${Math.max(0, ww)}px`, height: `${Math.max(0, hhh)}px` }} />
   );

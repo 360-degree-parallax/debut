@@ -68,12 +68,14 @@ describe('새 저장: 고정 4인 배정', () => {
     expect(act.t4.next(st)).toBe(false);
     const g = fixedIntroView(st)!;
     expect(g.step).toBe('greet');
+    expect(g.open).toBe('그룹 이름 정하기');
     expect(g.members.map((m) => m.id)).toEqual(TEAM);
     expect(g.members.every((m) => m.greet.length > 0)).toBe(true);
     expect(act.t4.done(st, false)).toBe(true);
     expect(fixedIntroView(st)!.step).toBe('name'); // DEC-117: 단체 인사 다음은 그룹 이름
     expect(act.t4.nameGroup(st, '온새미')).toBeNull();
     expect(fixedIntroView(st)!.step).toBe('named');
+    expect(fixedIntroView(st)!.open).toBe('오늘 일정 열기');
     expect(act.t4.done(st, false)).toBe(true);
     expect(fixedIntroView(st)).toBeNull();
     // 기록 · 이름 칸 · 이름 카드 외에는 안 바뀜(자원 · 일정 · 관계)
@@ -146,6 +148,7 @@ describe('정상 경로: 첫 이틀 → DAY 7 보고', () => {
       expect(act.t4.openLink(st)).toBe('T20');
       expect(linkPrompt(st)).toBeNull();
       const opts = threadOptions(st, ts[0]!);
+      expect(opts.find(o => o.id === 'line')?.label).toBe('내일은 다 같이 시작하자.');
       expect(opts.map((o) => o.label)).toContain('일찍 쓸 수 있는지 내가 물어볼게.');
       expect(act.chat.reply(st, LINK_THREAD, 'time')).toBe(true);
       expect(act.chat.reply(st, LINK_THREAD, 'time')).toBe(false); // 답장은 한 번만
