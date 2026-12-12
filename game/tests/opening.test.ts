@@ -237,13 +237,13 @@ describe('첫 주: 날마다 기능 하나', () => {
 describe('7일째 대표 첫 주 보고', () => {
   it('7일째 아침에 한 번: 횟수 · 상태 말 · 대표 한 줄 · 신임은 작게', () => {
     const st = started(11);
-    const trust0 = st.company.trust;
     pass(st); // 0일(첫날) → 1일
     handDay(st, 'practice'); // 1일
     handDay(st, 'rest', 'practice'); // 2일
     handDay(st, 'card', 'practice'); // 3일
     handDay(st, 'card'); // 4일
     expect(openWeekReport(st)).toBeNull();
+    const trust5 = st.company.trust; // 카드 일(제안 카드 효과로 신임이 움직일 수 있음)이 끝난 뒤 값 — 연습 · 쉬기만 남음(DEC-101)
     handDay(st, 'practice', 'rest'); // 5일 → 6일 아침 = DAY 7
     expect(st.day).toBe(O.weekReport.day);
     const rep = openWeekReport(st)!;
@@ -252,7 +252,7 @@ describe('7일째 대표 첫 주 보고', () => {
     expect(rep.counts.rest).toBeGreaterThanOrEqual(2);
     expect(rep.counts.practice).toBeGreaterThanOrEqual(3);
     expect(Math.abs(rep.trustBy)).toBeLessThanOrEqual(O.weekReport.trustMax);
-    expect(st.company.trust).toBeCloseTo(trust0 + rep.trustBy, 5);
+    expect(st.company.trust).toBeCloseTo(trust5 + rep.trustBy, 5);
     const t = weekReportText(st, rep);
     expect(t.states).toHaveLength(5);
     for (const x of t.states) expect(x.word).not.toMatch(/\d/);

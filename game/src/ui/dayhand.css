@@ -26,6 +26,11 @@
 .choice:disabled .c-meta { color: var(--t-warn); font-family: var(--font-body); }
 .choice.k-back .c-label { font-weight: 500; color: var(--t-text-2); }
 .choice.k-go .c-label { color: var(--t-accent); font-size: var(--fs-lg); }
+.choice.k-program .c-label { font-weight: 600; }
+.kind.k-program { color: var(--t-muted); }
+.kind.k-program i { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }  /* 네모 = 기본 프로그램 */
+.c-who { font-size: var(--fs-sm); color: var(--t-muted); }
+.c-who em { font-style: normal; font-size: var(--fs-xs); margin-right: 4px; }
 .choice.k-fixed .c-label::after { content: ' · 고정'; font-weight: 400; font-size: var(--fs-xs); color: var(--t-muted); }
 
 /* 카드 갈래: 글자 이름표 + 자체 도형(색만으로 구분하지 않음) */
