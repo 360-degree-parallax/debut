@@ -466,6 +466,8 @@ export interface OpeningState {
   met?: string[];
   /** 첫 주 보고의 성장 기준: 셀렉 확정(보충은 들어온 날) 때 공개 실력. 옛 저장엔 없음 → 보고에 「기록 없음」 */
   baseline?: { day: number; skills: Record<string, Record<SkillId, number>> } | null;
+  /** 첫 7일 대화형 튜토리얼(DEC-100, firstweek.ts): 본 장면 키(건너뛰기 · 마지막 버튼 · 닫기). 옛 저장엔 없음 → 기본 분기로 처음부터 */
+  fw?: { seen: string[] } | null;
 }
 
 export function pairKey(a: string, b: string): string {

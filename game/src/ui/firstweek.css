@@ -1,0 +1,14 @@
+/* 첫 7일 대화(DEC-100): 말풍선 · 끝 버튼. 색은 tokens.css 변수만. 누르는 칸은 .choices .choice(48px)를 그대로 씀. */
+.fw { padding: var(--sp-3) var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--t-line); margin-bottom: var(--sp-3); }
+.fw-log { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.fw-b { max-width: 88%; align-self: flex-start; padding: var(--sp-2) var(--sp-3); background: var(--t-surface); border: 1px solid var(--t-line); border-radius: 12px 12px 12px 3px; }
+.fw-b.me { align-self: flex-end; border-radius: 12px 12px 3px 12px; background: var(--t-surface-2); }
+.fw-who { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--t-muted); margin-bottom: 2px; }
+.fw-b p { margin: 0; font-size: var(--fs-md); line-height: 1.6; color: var(--t-text); overflow-wrap: anywhere; }
+.fw-b:last-child { animation: fw-in .18s ease-out; }
+@keyframes fw-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fw-b:last-child { animation: none; } }
+.fw .choices { margin-top: var(--sp-2); }
+.fw-n { font-style: normal; font-family: var(--font-num); font-weight: 400; color: var(--t-muted); }
+.fw-skip { display: block; min-height: 44px; margin-top: var(--sp-1); padding: 0 var(--sp-1); background: none; border: 0; color: var(--t-accent); font: inherit; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fw-modal { border: 0; margin: 0; }
