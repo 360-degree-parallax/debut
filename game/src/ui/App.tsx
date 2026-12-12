@@ -89,7 +89,12 @@ let loadedFresh = false; // 저장이 없어 새 판으로 시작(플레이 기�
 function load(): GameState {
   try {
     const t = localStorage.getItem(KEY);
-    if (t) return deserialize(t);
+    if (t) {
+      const g = deserialize(t);
+      // 예전 흐름(데뷔조 셀렉) 저장은 들어오자마자 새 판(4인 고정)으로 — 사용자 2026-12-12. 개발 모드(?dev)에서는 시험 판을 그대로 둠
+      if (DEV || g.opening?.flow === 'fixed4') return g;
+      loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
+    }
   } catch (e) {
     console.warn('저장 불러오기 실패, 새로 시작', e);
     loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
