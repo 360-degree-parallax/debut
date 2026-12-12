@@ -1,0 +1,610 @@
+// 1년 전체 밸런스 시뮬(시험 전용, 측정만 — 규칙 · 값을 바꾸지 않음). 새 저장(fixed4) → 소개 → 데뷔 평가 → 데뷔 뒤 활동기 · 공백기 → 364일.
+// 화면과 같은 길(src/game.ts act)로 돌린다. 엔진 난수(st.rng)와 플레이어 흉내 난수(policy)는 따로 → 시드가 같으면 같은 판.
+// 전략 6개: random · goal · train · care · balanced(요청 무시) · asks(요청 챙김). 읽는 법은 07-ideation/year-balance-sim-2026-12-12.md.
+import { act, F, newStoryGame, R } from '../src/game';
+import { fansOf } from '../src/core/activity';
+import { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } from '../src/core/company';
+import { pendingActivity, markSeen } from '../src/core/activity';
+import { fandomNameDue } from '../src/core/fixed4';
+import { placeFixed, programsFor, SLOTS } from '../src/core/hand';
+import { isLocked } from '../src/core/activity';
+import { teamGrade } from '../src/core/homeview';
+import { incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
+import { groupVoteDue, groupVoteOpen } from '../src/core/naming';
+import { openReport, GOALS, goalMet } from '../src/core/notebook';
+import { openEval, openWeekReport } from '../src/core/opening';
+import { askLabel, comboPreview, familiarity, taskFamiliarity, weeklyAsks, type AskView } from '../src/core/raising';
+import { liveCall, ringing } from '../src/core/chat';
+import { pendingAnnual } from '../src/core/annual';
+import { roleMeetingOpen, roleMeetingDue, PART_AXES } from '../src/core/team';
+import { conceptMeetingOpen, conceptMeetingView } from '../src/core/concept';
+import { CORE_SKILLS, SKILLS, type GameState, type HandCard, type SlotId } from '../src/core/model';
+import { Rng } from '../src/core/rng';
+import { previewOrder, slotOrder } from '../src/core/hand';
+import { approachOpen, taskDef } from '../src/core/tasks';
+import { ACTIONS, actionDef, actionLock, offIncidentDef, offOptionOpen, targetCount } from '../src/core/week';
+
+export type Strat = 'random' | 'goal' | 'train' | 'care' | 'balanced' | 'asks' | 'spam' | 'combo' | 'bfirst';
+export const STRATS: Strat[] = ['random', 'goal', 'train', 'care', 'balanced', 'asks', 'spam', 'combo', 'bfirst'];
+export const STRAT_NAME: Record<Strat, string> = {
+  random: '무작위(합법 아무거나)', goal: '보이는 목표 욕심', train: '훈련만', care: '휴식 · 돌봄만', balanced: '균형(요청 무시)', asks: '균형 + 요청 챙김', spam: '훈련만(같은 방식 반복)', combo: '균형 + 조합 노림', bfirst: '균형(사건은 늘 첫 선택지)',
+};
+
+export const TRAIN = new Set(['train_solo', 'train_joint', 'train_team4', 'train_variety', 'practice_group', 'train_drill']);
+export const CARE = new Set(['sched_rest', 'rest_dorm', 'rest_one', 'rest_out', 'care_clinic', 'care_talk', 'rel_meal', 'sched_coord', 'rel_mediate']);
+export const FIELD = new Set(['field_escort', 'field_shoot', 'pr_fan', 'pr_monitor', 'pr_statement', 'ext_meeting', 'ext_fee', 'co_report', 'co_ceo']);
+export const MONEYISH = new Set(['ext_meeting', 'ext_fee', 'field_shoot', 'co_report', 'co_ceo']);
+export const FANISH = new Set(['pr_fan', 'field_shoot', 'field_escort', 'train_variety']);
+
+export interface GradeCount { great: number; success: number; fail: number; botch: number; none: number }
+const g0 = (): GradeCount => ({ great: 0, success: 0, fail: 0, botch: 0, none: 0 });
+export interface MemSnap { core: number; all: Record<string, number>; stamina: number; mental: number; motivation: number; min: { stamina: number; mental: number; motivation: number }; n: number }
+
+export interface YearRun {
+  seed: number; strat: Strat;
+  lastDay: number; ms: number;
+  crash: string | null; softlock: string | null;
+  anomalies: string[]; // NaN · 음수 · 범위 밖
+  debutDay: number | null;
+  evals: { name: string; day: number; pass: boolean; avg: number; target: number; debut: boolean }[];
+  atDebut: MemSnap | null; atEnd: MemSnap | null;
+  gradeAtDebut: string | null; gradeAtEnd: string | null;
+  money: number[]; // 28일마다(0 = 0~27일 끝)
+  minBalance: number; minBalanceAll: number; negDays: number; endBalance: number; negEver: boolean;
+  loans: number; invest: number; cuts: number; tierUps: number; tier: string;
+  tasks: Record<string, GradeCount>; // 업무 id → 등급 수(일 모드 칸 + 공백기 행동은 w: 접두)
+  famMax: number; famDaysL3: number; // 익숙함 최대 level · 3단계 이상인 (멤버 · 업무)가 하나라도 있던 날 수
+  famLevelCount: number[]; // 칸을 마칠 때 곱해진 배율 level(0~3)별 횟수
+  combos: Record<string, number>;
+  asks: { made: number; ok: number; miss: number; byKind: Record<string, [number, number]> };
+  incidents: Record<string, number>; offIncidents: Record<string, number>;
+  days: { total: number; hand: number; week: number; noFree: number; noCards: number; oneKind: number; locked: number };
+  statusDays: { lowDays: number; breakdowns: number; under20: number };
+  lowest: { stamina: number; mental: number; motivation: number }; under30: { stamina: number; mental: number; motivation: number };
+  follow: { made: number; card: number };
+  exits: number; left: number;
+  fans: { core: number; light: number };
+  group: { popularity: number; fandom: number; opinion: number };
+  goalsDone: string[];
+  wins: number; nominee: number; shows: number; awards: number;
+  trust: number;
+  stuckDays: number;
+  meetingsSkipped: number;
+  offered: Record<string, number>; chosen: Record<string, number>; approaches: Record<string, number>; // 카드: '종류:업무' → 손패에 온 횟수 · 고른 횟수 / '업무.방식' → 마친 횟수
+  ops: { months: number; plus: number; minus: number; income: Record<string, number>; spend: Record<string, number> };
+}
+
+const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+function snap(st: GameState): MemSnap {
+  const ms = st.members;
+  const all: Record<string, number> = {};
+  for (const k of SKILLS) all[k] = avg(ms.map((m) => m.skills[k]));
+  const core = avg(ms.map((m) => avg(CORE_SKILLS.map((k) => m.skills[k]))));
+  const mn = (k: 'stamina' | 'mental' | 'motivation') => (ms.length ? Math.min(...ms.map((m) => m.state[k])) : 0);
+  return {
+    core, all, n: ms.length,
+    stamina: avg(ms.map((m) => m.state.stamina)), mental: avg(ms.map((m) => m.state.mental)), motivation: avg(ms.map((m) => m.state.motivation)),
+    min: { stamina: mn('stamina'), mental: mn('mental'), motivation: mn('motivation') },
+  };
+}
+
+function scanNumbers(v: unknown, path: string, out: string[], depth = 0): void {
+  if (out.length > 8 || depth > 9) return;
+  if (typeof v === 'number') { if (!Number.isFinite(v) && !path.endsWith('chat.arc.next')) out.push(`${path}=${v}`); return; } // arc.next = Infinity는 설계(다음 화 날짜 미정)
+  if (!v || typeof v !== 'object') return;
+  if (Array.isArray(v)) { for (let i = 0; i < v.length && i < 400; i++) scanNumbers(v[i], `${path}[${i}]`, out, depth + 1); return; }
+  for (const [k, x] of Object.entries(v)) scanNumbers(x, `${path}.${k}`, out, depth + 1);
+}
+function scanRanges(st: GameState, out: string[]): void {
+  for (const m of st.members) {
+    for (const k of ['stamina', 'mental', 'motivation'] as const) { const x = m.state[k]; if (!(x >= 0 && x <= 100)) out.push(`${m.id}.state.${k}=${x}`); }
+    for (const k of SKILLS) { const x = m.skills[k]; if (!(x >= 0 && x <= 100)) out.push(`${m.id}.skills.${k}=${x}`); }
+  }
+  for (const k of ['popularity', 'fandom', 'opinion'] as const) { const x = st.group[k]; if (!(x >= 0 && x <= 100.0001)) out.push(`group.${k}=${x}`); }
+  if (!(st.company.trust >= 0 && st.company.trust <= 100)) out.push(`company.trust=${st.company.trust}`);
+  if (!(st.manager.energy >= 0 && st.manager.energy <= 100)) out.push(`manager.energy=${st.manager.energy}`);
+  if (!Number.isFinite(st.company.balance)) out.push(`company.balance=${st.company.balance}`);
+}
+
+type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; run: YearRun; seenCards: Set<string> };
+
+// ── 보조: 칸 고르기 ───────────────────────────────────────
+const tiredNow = (st: GameState) => {
+  const s = snap(st);
+  return s.stamina < 40 || s.min.stamina < 25 || s.min.mental < 22 || s.min.motivation < 20;
+};
+const weakest = (st: GameState) => [...st.members].sort((a, b) => avg(CORE_SKILLS.map((k) => a.skills[k])) - avg(CORE_SKILLS.map((k) => b.skills[k])))[0]!;
+const tiredMember = (st: GameState) => [...st.members].sort((a, b) => a.state.stamina + a.state.mental - (b.state.stamina + b.state.mental))[0]!;
+
+interface Opt { task: string; approach: string | null; kind: 'card' | 'program' | 'practice' | 'rest'; card?: HandCard; prog?: { id: string; arity: number }; urgent?: boolean }
+
+function slotFree(st: GameState, slot: SlotId): boolean { return !isLocked(st, slot) && !(st.hand?.slots[slot]); }
+
+function options(st: GameState, taken: Set<string>): Opt[] {
+  const out: Opt[] = [];
+  for (const c of st.hand?.cards ?? []) {
+    if (taken.has(c.uid)) continue;
+    out.push({ task: c.task, approach: c.approach, kind: 'card', card: c, urgent: c.kind === 'urgent' });
+  }
+  for (const p of programsFor(st, R)) {
+    if (!p.ok) continue;
+    out.push({ task: p.task, approach: p.approach, kind: p.task === 'practice_group' ? 'practice' : p.task.startsWith('rest_') ? 'rest' : 'program', prog: { id: p.id, arity: p.arity } });
+  }
+  return out;
+}
+
+interface Plan { members: string[]; approach: string | null }
+const askApproachesFor = (st: GameState, task: string, who: string | null): string[] | null => {
+  for (const a of weeklyAsks(st)) {
+    if (a.done >= a.need) continue;
+    const k = R.raising.asks.kinds.find((x: { id: string }) => x.id === a.kind);
+    if (!k || !k.tasks.includes(task)) continue;
+    if (who && a.who !== 'ceo' && a.who !== who) continue;
+    return k.approaches ?? [];
+  }
+  return null;
+};
+/** 대상 · 방식 고르기. 사람 흉내: 훈련은 덜 익숙하고 약한 축(보이는 점 · 실력), 돌봄은 지친 멤버, 요청 전략은 요청받은 멤버 · 방식. */
+function planFor(ctx: Ctx, o: Opt): Plan {
+  const st = ctx.st;
+  const arity = o.prog?.arity ?? 0;
+  const def = taskDef(o.task);
+  const ids = st.members.map((m) => m.id);
+  const openAppr = def ? def.approaches.filter((a) => approachOpen(st, a, R)) : [];
+  if (ctx.strat === 'random') {
+    const pool = [...ids];
+    const members = arity >= ids.length ? ids : Array.from({ length: arity }, () => pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!);
+    return { members: o.card ? o.card.members : members, approach: openAppr.length > 1 ? openAppr[ctx.pol.int(0, openAppr.length - 1)]!.id : null };
+  }
+  if (ctx.strat === 'spam') { // 방식 · 대상을 안 돌림: 기본 방식 + 가장 약한 멤버(들)
+    const w = [...st.members].sort((a, b) => avg(CORE_SKILLS.map((k) => a.skills[k])) - avg(CORE_SKILLS.map((k) => b.skills[k]))).map((m) => m.id);
+    return { members: o.card ? o.card.members : arity >= ids.length ? ids : w.slice(0, arity), approach: null };
+  }
+  let candidates: string[][];
+  if (o.card) candidates = [o.card.members];
+  else if (arity === 0) candidates = [[]];
+  else if (arity >= ids.length) candidates = [ids];
+  else if (arity === 1) candidates = ids.map((id) => [id]);
+  else { candidates = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) candidates.push([ids[i]!, ids[j]!]); }
+  let best: Plan = { members: candidates[0]!, approach: null };
+  let bs = -Infinity;
+  for (const mem of candidates) {
+    const who = mem.length === 1 ? mem[0]! : null;
+    const tm = mem.length ? mem : ids;
+    const apprs: ({ id: string; grow?: string } | null)[] = openAppr.length > 1 ? openAppr : [null];
+    for (const a of apprs) {
+      let sc = 0;
+      if (growthy(o.task) && a) {
+        const axis = a.grow?.split('@')[0];
+        const fm = avg(tm.map((id) => familiarity(st, id, o.task, R, a.id).mult));
+        const room = axis && (SKILLS as string[]).includes(axis) ? avg(tm.map((id) => 100 - (st.members.find((m) => m.id === id)!.skills as Record<string, number>)[axis]!)) / 100 : 0.5;
+        sc += fm * 10 + room * 6;
+      } else if (growthy(o.task)) {
+        sc += avg(tm.map((id) => 100 - avg(CORE_SKILLS.map((k) => st.members.find((m) => m.id === id)!.skills[k])))) / 20;
+      }
+      if (CARE.has(o.task) && who) { const m = st.members.find((x) => x.id === who)!; sc += (200 - m.state.stamina - m.state.mental) / 40; }
+      if (ctx.strat === 'asks') {
+        const need = askApproachesFor(st, o.task, who);
+        if (need && (need.length === 0 || (a && need.includes(a.id)))) sc += 8;
+      }
+      sc += ctx.pol.next() * 0.01;
+      if (sc > bs) { bs = sc; best = { members: mem, approach: a ? a.id : null }; }
+    }
+  }
+  return best;
+}
+
+function place(ctx: Ctx, slot: SlotId, o: Opt, taken: Set<string>): boolean {
+  const st = ctx.st;
+  const plan = planFor(ctx, o);
+  let ok = false;
+  if (o.kind === 'card' && o.card) { ok = act.hand.place(st, slot, o.card.uid); if (ok) { taken.add(o.card.uid); const k = `${o.card.kind}:${o.card.task}`; ctx.run.chosen[k] = (ctx.run.chosen[k] ?? 0) + 1; } }
+  else if (o.kind === 'practice') ok = placeFixed(st, slot, { type: 'practice' });
+  else if (o.kind === 'rest') ok = placeFixed(st, slot, { type: 'rest', approach: 'dorm', member: null });
+  else if (o.prog) ok = act.hand.program(st, slot, o.prog.id, plan.members);
+  if (ok && plan.approach) act.hand.approach(st, slot, plan.approach);
+  return ok;
+}
+
+function chanceOf(st: GameState, o: Opt, slot: SlotId, ctx: Ctx): number {
+  const members = planFor(ctx, o).members;
+  const def = taskDef(o.task);
+  const appr = o.approach ?? def?.approaches[0]?.id ?? '';
+  const pv = previewOrder(st, { task: o.task, approach: appr, members }, R, slot);
+  return pv?.chance ?? 70;
+}
+// 익숙함 배율(보이는 점): 그 업무가 이미 익숙하면 성장이 줄어드는 만큼 가치를 깎음
+function famMult(st: GameState, o: Opt): number {
+  const def = taskDef(o.task);
+  if (!def) return 1;
+  const fam = st.raising?.fam;
+  if (!fam) return 1;
+  const ids = o.card?.members.length ? o.card.members : st.members.map((m) => m.id);
+  const mults = R.raising.familiarity.mults as number[];
+  let worst = 1;
+  for (const id of ids) {
+    const row = fam[id]; if (!row) continue;
+    for (const [k, e] of Object.entries(row)) if (k === o.task || k.startsWith(`${o.task}:`)) worst = Math.min(worst, mults[Math.min(e.n, mults.length - 1)]!);
+  }
+  return worst;
+}
+const growthy = (task: string) => TRAIN.has(task) && task !== 'practice_group';
+
+function askBonus(st: GameState, o: Opt): number {
+  let b = 0;
+  for (const a of weeklyAsks(st)) {
+    if (a.done >= a.need) continue;
+    const k = R.raising.asks.kinds.find((x: { id: string }) => x.id === a.kind);
+    if (!k || !k.tasks.includes(o.task)) continue;
+    if (k.approaches && !(o.approach && k.approaches.includes(o.approach))) continue;
+    b += 30;
+  }
+  return b;
+}
+
+function goalBonus(st: GameState, o: Opt): number {
+  const debuted = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+  if (!debuted) return TRAIN.has(o.task) ? (growthy(o.task) ? 40 : 15) : 0; // 데뷔 평가 = 본업 평균 → 훈련 욕심
+  const next = GOALS.find((g) => g.phase === 'post' && !goalMet(st, g, R));
+  if (!next) return TRAIN.has(o.task) ? 20 : 0;
+  switch (next.kind) {
+    case 'stat': return FANISH.has(o.task) ? 40 : 0;
+    case 'plusStreak': case 'black': case 'tier': return MONEYISH.has(o.task) ? 40 : 0;
+    case 'noBreakdown': return CARE.has(o.task) ? 40 : 0;
+    case 'activity': return TRAIN.has(o.task) ? 25 : FIELD.has(o.task) ? 15 : 0;
+    default: return 0;
+  }
+}
+
+function scoreOpt(ctx: Ctx, slot: SlotId, o: Opt): number {
+  const st = ctx.st;
+  const tired = tiredNow(st);
+  const ch = chanceOf(st, o, slot, ctx) / 100;
+  const fm = famMult(st, o);
+  switch (ctx.strat) {
+    case 'spam': return (TRAIN.has(o.task) ? 100 : 0) + (o.task === 'train_solo' ? 30 : growthy(o.task) ? 10 : 0);
+    case 'train': return (TRAIN.has(o.task) ? 100 : 0) + (growthy(o.task) ? 20 : 0) * fm + ch * 10 + (o.kind === 'card' ? 2 : 0);
+    case 'care': return (CARE.has(o.task) ? 100 : 0) + (o.task === 'care_talk' || o.task.startsWith('rest') || o.task === 'sched_rest' ? 10 : 0) + ch * 5;
+    case 'goal': return goalBonus(st, o) * (growthy(o.task) ? fm : 1) + ch * 20 + (o.urgent ? 25 : 0) - (tired && !CARE.has(o.task) ? 30 : 0) + (tired && CARE.has(o.task) ? 35 : 0);
+    case 'balanced': case 'asks': case 'combo': {
+      let s = ch * 15;
+      if (o.urgent) s += 60;
+      if (tired) s += CARE.has(o.task) ? 70 : -10;
+      else if (slot === 'am') s += growthy(o.task) ? 45 * fm : TRAIN.has(o.task) ? 10 : 0;
+      else s += o.kind === 'card' && o.card?.kind === 'chance' ? 50 : growthy(o.task) ? 30 * fm : FIELD.has(o.task) ? 20 : 5;
+      if (o.card?.kind === 'grow') s += 12;
+      if (ctx.strat === 'asks') s += askBonus(st, o);
+      if (ctx.strat === 'combo') {
+        const am = slot === 'pm' ? slotOrder(st, 'am', R) : null;
+        if (am && comboPreview(st, { task: am.task, approach: am.approach }, { task: o.task, approach: planFor(ctx, o).approach ?? o.approach }, R)) s += 45;
+        if (slot === 'am' && (o.task === 'train_solo' || o.task === 'care_talk')) s += 12;
+      }
+      return s;
+    }
+    default: return 0;
+  }
+}
+
+function pickHandDay(ctx: Ctx): void {
+  const { st } = ctx;
+  act.hand.ensure(st);
+  const taken = new Set<string>();
+  for (const slot of SLOTS) {
+    const p = st.hand?.slots[slot];
+    if (p?.type === 'card') taken.add(p.card);
+  }
+  for (const c of st.hand?.cards ?? []) if (!ctx.seenCards.has(c.uid)) { ctx.seenCards.add(c.uid); const k = `${c.kind}:${c.task}`; ctx.run.offered[k] = (ctx.run.offered[k] ?? 0) + 1; }
+  // 고르기 전 상태 기록(선택 폭)
+  const free = SLOTS.filter((s) => slotFree(st, s));
+  const cards = (st.hand?.cards ?? []).filter((c) => !taken.has(c.uid));
+  ctx.run.days.hand++;
+  if (!free.length) ctx.run.days.noFree++;
+  if (free.length && !cards.length) ctx.run.days.noCards++;
+  const kinds = new Set(options(st, taken).map((o) => o.task));
+  if (free.length && kinds.size <= 1) ctx.run.days.oneKind++;
+  if (isLocked(st, 'am') || isLocked(st, 'pm')) ctx.run.days.locked++;
+  if (ctx.strat === 'random' && ctx.pol.next() < 0.3 && act.hand.reroll(st)) { /* 다시 뽑기 */ }
+  for (const slot of SLOTS) {
+    if (!slotFree(st, slot)) continue;
+    const opts = options(st, taken);
+    let best: Opt | undefined;
+    if (ctx.strat === 'random') best = opts[ctx.pol.int(0, opts.length - 1)];
+    else { let bs = -Infinity; for (const o of opts) { const s = scoreOpt(ctx, slot, o) + ctx.pol.next() * 0.01; if (s > bs) { bs = s; best = o; } } }
+    if (!best || !place(ctx, slot, best, taken)) placeFixed(st, slot, { type: 'practice' });
+  }
+  for (const slot of SLOTS) { // 고른 칸의 익숙함 단계(보이는 점) 세기
+    const o = slotOrder(st, slot, R);
+    const f = o && !isLocked(st, slot) ? taskFamiliarity(st, o.task, o.members, R, o.approach) : null;
+    if (f) ctx.run.famLevelCount[f.level] = (ctx.run.famLevelCount[f.level] ?? 0) + 1;
+  }
+}
+
+// ── 사건 · 알림 정리 ───────────────────────────────────────
+function answerIncidents(ctx: Ctx): void {
+  const { st, run } = ctx;
+  for (const inc of openIncidents(st)) {
+    const opts = incidentDef(inc.id)!.options.filter((o) => optionOpen(st, o, R));
+    if (!opts.length) continue;
+    // 사건 답: 기본은 모든 전략이 같은 무작위(보기 중 아무거나, 별도 난수). bfirst만 늘 첫 선택지(보통 「덮는다」)
+    const o = ctx.firstOpt ? opts[0]! : opts[ctx.polInc.int(0, opts.length - 1)]!;
+    const r = act.choose(st, inc.uid, o.id);
+    if (!r) run.anomalies.push(`사건 답 실패 ${inc.id}/${o.id}`);
+  }
+}
+
+function companyAnswers(ctx: Ctx): void {
+  const { st, run } = ctx;
+  const ops = st.ops;
+  if (!ops) return;
+  if (ops.offer?.kind === 'tier') { if (answerTier(st, R, true)) run.tierUps++; }
+  if (ops.offer?.kind === 'restructure') { if (chooseCut(st, R, cutOptions(R)[0]!.id)) run.cuts++; }
+  const fin = financeOptions(st, R);
+  if (fin.some((f) => f.id === 'invest') && takeFinance(st, R, 'invest')) run.invest++;
+  if (fin.some((f) => f.id === 'loan') && st.company.balance < 0 && takeFinance(st, R, 'loan')) run.loans++;
+}
+
+function housekeeping(ctx: Ctx): void {
+  const { st, run, pol, strat } = ctx;
+  for (let g = 0; g < 30; g++) {
+    let did = false;
+    if (openEval(st)) { act.closeEval(st); did = true; }
+    if (openWeekReport(st)) { act.closeWeekReport(st); did = true; }
+    if (openReport(st)) { act.closeNotebook(st); did = true; }
+    if (st.raising?.asks && !st.raising.asks.seen) { act.raising.seen(st); did = true; }
+    if (liveCall(st)) { act.chat.decline(st); did = true; } else if (ringing(st)) { act.chat.decline(st); did = true; }
+    if (st.life?.exit) {
+      const ex = st.life.exit;
+      if (ex.step === 'talk') { act.life.talk(st, strat === 'random' ? ['rest', 'promise', 'role', 'endure', 'dream'][pol.int(0, 4)]! : 'rest'); did = true; }
+      else if (ex.step === 'money') { act.life.money(st, 'let'); did = true; }
+      else { act.life.closeExit(st); did = true; }
+    }
+    const an = pendingAnnual(st);
+    if (an) {
+      if (an.kind === 'sportsInvite') act.life.sports(st, an.e.key, st.members.slice(0, 2).map((m) => m.id));
+      else if (an.kind === 'maskedOffer') act.life.masked(st, an.s.id, [st.members[0]!.id]);
+      else if (an.kind === 'maskedLeak') act.life.leak(st, an.s.id, 'ignore');
+      else act.life.seen(st, an);
+      did = true;
+    }
+    const pa = pendingActivity(st);
+    if (pa) { markSeen(st, pa.kind); did = true; }
+    if (roleMeetingOpen(st)) {
+      const ms = st.members;
+      const draftParts: Record<string, Record<string, string>> = {};
+      for (const ax of PART_AXES) {
+        const best = [...ms].sort((a, b) => b.skills[ax] - a.skills[ax])[0]!;
+        draftParts[ax] = Object.fromEntries(ms.map((m) => [m.id, m.id === best.id ? '메인' : '서브']));
+      }
+      const center = [...ms].sort((a, b) => b.skills.allure + b.skills.stage - (a.skills.allure + a.skills.stage))[0]!;
+      const err = act.team.roles(st, { leader: ms[0]!.id, center: center.id, parts: draftParts as never });
+      if (err) run.anomalies.push(`역할 회의 ${err}`);
+      did = true;
+    }
+    const cm = conceptMeetingOpen(st);
+    if (cm) {
+      const v = conceptMeetingView(st);
+      let e: string | null = null;
+      if (cm.step === 'center') e = act.team.center(st, v?.members.find((m) => m.center)?.id ?? st.members[0]!.id, null);
+      else if (cm.step === 'concept') e = act.team.concept(st, strat === 'random' ? (['push', 'members', 'ceo'] as const)[pol.int(0, 2)]! : 'members', v?.cards[0]?.id ?? null);
+      else if (cm.step === 'title') e = act.team.title(st, (v?.titles[0]?.id ?? 'ballad') as never);
+      else act.team.close(st);
+      if (e) { run.anomalies.push(`콘셉트 회의 ${cm.step}: ${e}`); run.meetingsSkipped++; act.team.close(st); if (cm.step !== 'done') st.team!.meeting = null; }
+      did = true;
+    }
+    if (groupVoteOpen(st)) { act.nameGroup(st, 0); did = true; }
+    if (fandomNameDue(st, R)) { act.t4.nameFandom(st, '별빛'); did = true; }
+    const hasOpen = openIncidents(st).length > 0;
+    if (hasOpen) { answerIncidents(ctx); did = true; }
+    companyAnswers(ctx);
+    if (!did) break;
+  }
+  void run;
+}
+
+// ── 공백기 주 ─────────────────────────────────────────────
+const WEEK_PLAN: Record<Strat, string[]> = {
+  random: [],
+  goal: ['c_report', 'c_negotiate', 'c_pr_meeting', 'p_edu_coach', 'p_edu_media'],
+  train: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
+  care: ['p_rest', 's_walk', 's_meal', 'p_edu_health', 'p_edu_mind'],
+  balanced: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+  asks: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+  spam: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
+  combo: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+  bfirst: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+};
+function targetsFor(ctx: Ctx, id: string): string[] | null {
+  const def = actionDef(id)!;
+  const n = targetCount(def);
+  const ids = ctx.st.members.map((m) => m.id);
+  if (n === 0) return [];
+  if (def.target === 'heart') return null;
+  if (n > ids.length) return null;
+  if (ctx.strat === 'random') { const pool = [...ids]; const out: string[] = []; for (let i = 0; i < n; i++) out.push(pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!); return out; }
+  return [...ctx.st.members].sort((a, b) => a.state.mental - b.state.mental).slice(0, n).map((m) => m.id);
+}
+const bump = (rec: Record<string, GradeCount>, k: string, grade: string | null) => {
+  const c = (rec[k] ??= g0());
+  if (grade === 'great' || grade === 'success' || grade === 'fail' || grade === 'botch') c[grade]++; else c.none++;
+};
+
+function playWeek(ctx: Ctx): boolean {
+  const { st, strat, pol, run } = ctx;
+  if (!st.week) return false;
+  if (st.week.phase === 'plan') {
+    const tired = tiredNow(st);
+    const preset = strat === 'random' ? (['recover', 'balance', 'focus'] as const)[pol.int(0, 2)]! : strat === 'train' || strat === 'spam' || strat === 'goal' ? (tired && strat === 'goal' ? 'recover' : 'focus') : strat === 'care' ? 'recover' : tired ? 'recover' : 'balance';
+    act.weekPreset(st, preset);
+    bump(run.tasks, `w:preset_${preset}`, null);
+    const list = strat === 'random' ? ACTIONS.map((a) => a.id).sort(() => pol.next() - 0.5) : WEEK_PLAN[strat];
+    for (const id of list) {
+      const def = actionDef(id);
+      if (!def || actionLock(st, def, R)) continue;
+      const t = targetsFor(ctx, id);
+      if (t) act.weekAdd(st, id, t);
+    }
+    const e = act.weekRun(st, true);
+    if (e) { run.anomalies.push(`주 시작 실패 ${e}`); return false; }
+  }
+  for (let g = 0; g < 12 && st.week?.phase === 'paused'; g++) {
+    const inc = st.week.incidents.find((i) => i.uid === st.week!.pending);
+    if (!inc) { run.anomalies.push('주 사건 pending 없음'); return false; }
+    const def = offIncidentDef(inc.id);
+    if (!def) { run.anomalies.push(`없는 주 사건 ${inc.id}`); return false; }
+    run.offIncidents[inc.id] = (run.offIncidents[inc.id] ?? 0) + 1;
+    const opts = def.options.filter((o) => offOptionOpen(st, o, R));
+    const o = (ctx.firstOpt ? opts[0] : opts[ctx.polInc.int(0, Math.max(0, opts.length - 1))]) ?? def.options[0]!;
+    if (!act.weekChoose(st, inc.uid, o.id)) { run.anomalies.push(`주 사건 답 실패 ${inc.id}/${o.id}`); return false; }
+  }
+  if (st.week?.phase === 'summary') {
+    for (const s of st.week.slots) if (s.status === 'done') bump(run.tasks, `w:${s.action}`, s.grade);
+    run.days.week += st.week.days.length;
+    act.weekNext(st);
+  }
+  return true;
+}
+
+// ── 판 하나 ───────────────────────────────────────────────
+const freshRun = (seed: number, strat: Strat): YearRun => ({
+  seed, strat, lastDay: 0, ms: 0, crash: null, softlock: null, anomalies: [], debutDay: null, evals: [], atDebut: null, atEnd: null, gradeAtDebut: null, gradeAtEnd: null,
+  money: [], minBalance: Infinity, minBalanceAll: Infinity, negDays: 0, endBalance: 0, negEver: false, loans: 0, invest: 0, cuts: 0, tierUps: 0, tier: '',
+  tasks: {}, famMax: 0, famDaysL3: 0, famLevelCount: [0, 0, 0, 0], combos: {},
+  asks: { made: 0, ok: 0, miss: 0, byKind: {} },
+  incidents: {}, offIncidents: {},
+  days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
+  statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, stuckDays: 0, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+});
+
+export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
+  const t0 = Date.now();
+  const run = freshRun(seed, label);
+  const strat: Strat = label === 'bfirst' ? 'balanced' : label;
+  const pol = new Rng((seed * 2654435761) ^ 0x7b7b ^ (STRATS.indexOf(label === 'bfirst' ? 'balanced' : label) * 977));
+  let st: GameState;
+  try {
+    st = newStoryGame(seed);
+    act.nameCompany(st, '시험사');
+    if (!act.prologue(st, '시험', 'f', 'nerve')) { run.crash = '프롤로그 실패'; return run; }
+    act.t4.next(st);
+    act.t4.done(st, false);
+    act.t4.nameGroup(st, '온새미');
+    act.t4.done(st, false);
+  } catch (e) { run.crash = `시작 ${(e as Error).stack?.split('\n').slice(0, 4).join(' | ')}`; run.ms = Date.now() - t0; return run; }
+  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', run, seenCards: new Set() };
+  const seenInc = new Set<string>();
+  const seenAsk = new Set<string>();
+  const seenFu = new Set<string>();
+  let stuck = 0;
+  let evalSeen = 0;
+  let prevBreak: number | null = null;
+  try {
+    for (let guard = 0; guard < until * 4 && st.day < until; guard++) {
+      const day0 = st.day;
+      housekeeping(ctx);
+      if (st.mode === 'offseason' && st.opening?.stage !== 'play') {
+        act.hand.ensure(st);
+        if (!st.week) act.weekNext(st); // ensureWeek는 endDay 안에서 열림
+        const wk = st.week;
+        if (!wk) { /* 주 없음 → 하루로 */ }
+        else {
+          if (!playWeek(ctx)) { run.softlock = `주 진행 실패 day ${st.day}`; break; }
+        }
+      }
+      if (st.day === day0) {
+        // 하루 모드(또는 주 진행이 날을 못 넘김)
+        if (st.week) st.week = null;
+        pickHandDay(ctx);
+        run.days.total++;
+        act.hand.start(st);
+        for (let g = 0; g < 40 && (st.phase as string) === 'running'; g++) {
+          const rs = act.finishAll(st);
+          for (const r of rs) {
+            const grade = r.def.nocheck ? null : r.roll.grade;
+            bump(run.tasks, r.def.id, grade);
+            run.approaches[`${r.def.id}.${r.approach.id}`] = (run.approaches[`${r.def.id}.${r.approach.id}`] ?? 0) + 1;
+            if (r.combo) run.combos[r.combo.id] = (run.combos[r.combo.id] ?? 0) + 1;
+          }
+          housekeeping(ctx);
+        }
+        housekeeping(ctx);
+        if ((st.phase as string) === 'running') { run.softlock = `하루가 안 끝남 day ${st.day}`; break; }
+        if (st.phase !== 'night') st.phase = 'night';
+        act.endDay(st);
+      }
+      // ── 하루 끝 기록 ──
+      run.days.total += st.mode === 'offseason' && st.day > day0 ? st.day - day0 : 0;
+      for (const i of st.incidents) if (!seenInc.has(i.uid)) { seenInc.add(i.uid); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; }
+      const a = st.raising?.asks;
+      if (a) {
+        for (const x of a.list) if (!seenAsk.has(`m:${x.id}`)) { seenAsk.add(`m:${x.id}`); run.asks.made++; }
+        for (const x of a.last) if (!seenAsk.has(`o:${x.id}`)) {
+          seenAsk.add(`o:${x.id}`);
+          if (x.ok) run.asks.ok++; else run.asks.miss++;
+          const b = (run.asks.byKind[x.kind] ??= [0, 0]);
+          b[x.ok ? 0 : 1]++;
+        }
+      }
+      for (const f of st.followups?.list ?? []) if (!seenFu.has(f.sourceEventId)) { seenFu.add(f.sourceEventId); run.follow.made++; if (f.card && f.card !== '-') run.follow.card++; }
+      let top = 0;
+      for (const row of Object.values(st.raising?.fam ?? {})) for (const e of Object.values(row)) top = Math.max(top, Math.min(e.n, (R.raising.familiarity.mults as number[]).length - 1));
+      run.famMax = Math.max(run.famMax, top);
+      if (top >= 3) run.famDaysL3 += st.day - day0;
+      const s0 = snap(st);
+      for (const k of ['stamina', 'mental', 'motivation'] as const) { run.lowest[k] = Math.min(run.lowest[k], s0.min[k]); if (s0.min[k] < 30) run.under30[k] += st.day - day0; }
+      if (s0.min.stamina < 20 || s0.min.mental < 20) run.statusDays.under20 += st.day - day0;
+      if (s0.stamina < 40 || s0.mental < 30) run.statusDays.lowDays += st.day - day0;
+      // 평가 · 데뷔
+      const ev = st.opening?.evals ?? [];
+      for (; evalSeen < ev.length; evalSeen++) { const e = ev[evalSeen]!; run.evals.push({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut }); }
+      if (run.debutDay === null && typeof st.company.debutDay === 'number') {
+        run.debutDay = st.company.debutDay;
+        run.atDebut = snap(st);
+        run.gradeAtDebut = teamGrade(st, R)?.letter ?? null;
+      }
+      for (let k = Math.floor(day0 / R.idol.monthDays) + 1; k * R.idol.monthDays <= st.day; k++) run.money[k - 1] = st.company.balance; // 28일마다 잔고(0 = 첫 달 끝)
+      if (typeof st.company.debutDay === 'number' && st.day > st.company.debutDay) {
+        run.minBalance = Math.min(run.minBalance, st.company.balance);
+        if (st.company.balance < 0) run.negDays += st.day - day0;
+      }
+      run.minBalanceAll = Math.min(run.minBalanceAll, st.company.balance);
+      if (st.company.balance < 0) run.negEver = true;
+      const lb = st.ops?.lastBreak ?? null;
+      if (lb !== null && lb !== prevBreak) { run.statusDays.breakdowns++; prevBreak = lb; }
+      // 이상값 검사(매일 범위, 주마다 전체 NaN)
+      if (run.anomalies.length < 12) {
+        scanRanges(st, run.anomalies);
+        if (st.day % 7 === 0) scanNumbers(st, 'st', run.anomalies);
+      }
+      if (st.day === day0) { stuck++; run.stuckDays++; if (stuck >= 4) { run.softlock = `날이 안 넘어감 day ${st.day} phase ${st.phase} mode ${st.mode} week ${st.week?.phase ?? '-'}`; break; } } else stuck = 0;
+    }
+  } catch (e) {
+    run.crash = `day ${st.day}: ${(e as Error).stack?.split('\n').slice(0, 5).join(' | ')}`;
+  }
+  // ── 끝 요약 ──
+  run.lastDay = st.day;
+  run.endBalance = st.company.balance;
+  run.tier = st.company.tier;
+  run.atEnd = snap(st);
+  try { run.gradeAtEnd = teamGrade(st, R)?.letter ?? null; } catch { run.gradeAtEnd = null; }
+  if (!Number.isFinite(run.minBalance)) run.minBalance = run.endBalance;
+  if (!Number.isFinite(run.minBalanceAll)) run.minBalanceAll = run.endBalance;
+  const act_ = st.activity;
+  if (act_) { run.wins = act_.stats.wins; run.nominee = act_.stats.nominees; run.shows = act_.stats.shows; run.awards = act_.awards.filter((x) => x.prize !== null).length; try { run.fans = fansOf(act_, st, R); } catch { /* 데뷔 전 */ } }
+  run.group = { ...st.group };
+  run.trust = st.company.trust;
+  run.goalsDone = Object.keys(st.goals ?? {});
+  for (const h of st.ops?.history ?? []) {
+    run.ops.months++; if (h.net > 0) run.ops.plus++; else run.ops.minus++;
+    for (const [k, v] of Object.entries(h.income)) run.ops.income[k] = (run.ops.income[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(h.spend)) run.ops.spend[k] = (run.ops.spend[k] ?? 0) + v;
+  }
+  run.exits = st.life?.exits.length ?? 0;
+  run.left = st.life?.left.length ?? 0;
+  run.loans += st.ops?.loan ? 0 : 0;
+  run.ms = Date.now() - t0;
+  void roleMeetingDue; void groupVoteDue; void askLabel; void act_;
+  return run;
+}
+
+export type { AskView };
