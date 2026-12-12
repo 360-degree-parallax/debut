@@ -1,6 +1,7 @@
 {
   "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 자리글 18칸 + 확정 2칸은 Codex 검토안(docs/text-handoff/codex-copy-tutorial-review-2026-12-12.md · codex-copy-pilot-review-2026-12-12.md 1A · 1B)으로 채움(2026-12-13). 첫 주 장면 대본은 data/tutorial-scenes.json. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
   "status": "가안",
+  "managerName": { "placeholder": "매니저 이름을 입력해 주세요", "confirm": "이름 알려 주기" },
   "fwScenes": [
     "day4-link",
     "day5-social",
@@ -31,7 +32,7 @@
     "done": "팬덤 이름을 정했다."
   },
   "schedule": {
-    "narration": "예약표에 시간은 두 칸이다. 이름은 아직 하나도 없다.",
+    "narration": "방금 정한 이름을 일정표 맨 위에 적었다. 그 아래로 오전, 오후 두 칸이 비어 있었다.",
     "trainer": "같은 곡으로 한 번 볼게요. 시간 잡아 주세요.",
     "hint": "카드를 놓을 시간을 고르세요."
   },

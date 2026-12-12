@@ -11,7 +11,7 @@ import {
   type CastBlock,
 } from '../core/opening';
 import { act, R } from '../game';
-import { fixedIntroView, fixedOf } from '../core/fixed4';
+import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
 import { managerNamed, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
@@ -527,7 +527,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   const named = managerNamed(s);
   const managerField = (after: () => void) => (
-    <NameField placeholder="매니저 이름" confirm={v.name?.confirm ?? '확인'} maxLen={R.naming.maxLen}
+    <NameField placeholder={TUT.managerName.placeholder} confirm={TUT.managerName.confirm} maxLen={R.naming.maxLen}
       onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.tut.nameManager(x, c.name); }); if (!e) after(); return e; }} />
   );
   let stage;
