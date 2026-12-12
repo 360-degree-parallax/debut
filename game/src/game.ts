@@ -4,7 +4,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
-import { PRO_ANSWER, PRO_GENDER, tutChoose, tutDone, tutFlags, tutMarkNamed, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
+import { PRO_ANSWER, PRO_GENDER, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -140,7 +140,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
-  tutTask(st, r.order.task); // 첫 주 대본: 지역 행사 미팅을 열었는지
+  tutTask(st, r.order.task, r.order.members, r.roll.grade); // 첫 주 대본: 마친 업무 기록 · 지역 행사 미팅을 열었는지
   recordJoint(st, R, r.order.task, r.approach.id, r.roll.grade, r.event.id); // 첫 이틀 튜토리얼 기록(새 저장만, 결과마다 한 번)
   songRehearsed(st, r.order.task, R); // 데뷔곡 수정안 리허설을 마쳤는지(DEC-125 ②)
   chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기(결과 카드 · 신호 · 후속 기록이 다 정해진 뒤, P0-3)
@@ -303,7 +303,7 @@ export const act = logged({
   // ── 첫 주 대본(Codex DAY 1~7, core/tutscene.ts) — 고른 답 · 장면 끝 기록만 저장(자원 · 일정은 그대로) ──
   tut: {
     gender: (st: GameState, g: ManagerGender) => tutSetGender(st, g),
-    choose: (st: GameState, scene: string, opt: string) => tutChoose(st, scene, opt),
+    choose: (st: GameState, scene: string, opt: string) => tutChoose(st, scene, opt, R),
     done: (st: GameState, scene: string) => tutDone(st, R, scene),
     nameManager: (st: GameState, name: string) => nameManager(st, name, R),
     /** 프롤로그 끝: 회사 이름은 일신기획으로 고정, 성별 · SET 2 답은 장면에서 저장해 둔 칸에서 읽음(옛 nerve · head 판정 한 번) */
@@ -314,6 +314,7 @@ export const act = logged({
       if (st.opening?.stage !== 'prologue') return false;
       nameCompany(st, '일신기획', R);
       tutSetMarker(st);
+      tutIntroMark(st, ['d1.pro-a', 'd1.pro-b']);
       return prologueDo(st, '', gender, answer);
     },
     named: (st: GameState) => tutMarkNamed(st),
@@ -452,7 +453,12 @@ export const act = logged({
   closeEval: (st: GameState) => closeEval(st),
   // ── SNS(DEC-087): 공식 글 · 멤버 글 검수 · 악플 대응 · 팬 계정 즐겨찾기 ──
   feed: {
-    post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => postOfficial(st, R, photo, tone, time),
+    post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => {
+      const before = st.minute;
+      const err = postOfficial(st, R, photo, tone, time);
+      if (!err) tutPosted(st, R, photo, time, before); // 첫 주 대본: 사진 · 예약 여부 기록
+      return err;
+    },
     review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),

@@ -13,7 +13,7 @@ import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
 import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
-import { recShown, scenesOn, tutCardGreet, tutAfterReply, tutLinkLines, tutLinkReplies, tutMarkNamed } from './tutscene';
+import { recShown, scenesOn, tutCardGreet, tutAfterReply, tutIntroMark, tutLinkLines, tutLinkReplies, tutMarkNamed } from './tutscene';
 
 export const TUT = tutorialJson;
 const ROLE = { ceo: '대표', trainer: '트레이너', member: '멤버' } as const;
@@ -80,6 +80,7 @@ export function introNext(st: GameState): boolean {
   const f = fixedOf(st);
   if (!f || f.intro !== 'door') return false;
   f.intro = 'greet';
+  tutIntroMark(st, ['d1.door', 'd1.call', 'd1.call-b']); // 문 앞 · 연습실 전화 · 번호를 봤음(7일째 대관 · 현관 장면이 읽음)
   return true;
 }
 /**
@@ -90,6 +91,7 @@ export function introDone(st: GameState, skip: boolean): boolean {
   const f = fixedOf(st);
   if (!f || f.intro === 'done') return false;
   if (skip) f.skipped = true;
+  else tutIntroMark(st, ['d1.greet']);
   f.intro = st.naming?.group ? 'done' : 'name';
   return true;
 }

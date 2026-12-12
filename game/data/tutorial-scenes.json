@@ -1038,6 +1038,38 @@
    ]
   },
   {
+   "id": "d2.home-t",
+   "day": 1,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 2 · 퇴근",
+   "when": "tog",
+   "lines": [
+    {
+     "who": "",
+     "text": "방을 나왔다가 무심코 다시 들어갔다. 내일 저만 일찍 오면 안 되느냐는 첫 문장 밑에 조그맣게 붙은 시각을 봤다."
+    },
+    {
+     "who": "",
+     "text": "그때만 해도 우린 같이 있었다. 현관에서 나랑 눈이 마주치고도 고개를 푹 숙이고 휴대폰만 두드리길래 누구랑 그렇게 재밌는 얘길 하나 했다."
+    }
+   ]
+  },
+  {
+   "id": "d2.home-a",
+   "day": 1,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 2 · 퇴근",
+   "when": "apart",
+   "lines": [
+    {
+     "who": "",
+     "text": "한참 있다가 단체방에 오늘도 수고하셨습니다, 하고 준희가 인사를 올렸다. 개인톡이랑 말투가 어찌나 다른지 나도 모르게 허리를 폈다."
+    }
+   ]
+  },
+  {
    "id": "d3.time-a",
    "day": 2,
    "slot": "morning",
@@ -1046,7 +1078,8 @@
    "when": "ans:time&!done&roomok",
    "set": {
     "junhee.how": "avail",
-    "junhee.done": "1"
+    "junhee.done": "1",
+    "junhee.in": "1"
    },
    "lines": [
     {
@@ -1182,7 +1215,6 @@
   },
   {
    "id": "d3.front",
-   "day": 2,
    "slot": "night",
    "art": "tut/practice",
    "chapter": "DAY 3 · 합동 연습",
@@ -1219,6 +1251,152 @@
     {
      "who": "",
      "text": "다시 틀었다. 이번에는 준희가 손을 주머니에 넣고 꼬박 두 마디를 세었다. 들어가란 말에 태건이 먼저 발을 뗐다. 그제야 준희가 주머니에서 손을 뺐다."
+    }
+   ],
+   "dayMin": 2,
+   "dayMax": 3
+  },
+  {
+   "id": "d3.shoot",
+   "day": 2,
+   "slot": "night",
+   "art": "tut/practice",
+   "chapter": "DAY 3 · 촬영",
+   "when": "shoot4",
+   "lines": [],
+   "choice": {
+    "id": "shoot",
+    "options": [
+     {
+      "id": "go",
+      "label": "한 번 찍어 보자",
+      "lines": [
+       {
+        "who": "",
+        "text": "휴대폰을 두 번 옮기고 내 가방을 받쳐 놓은 다음에야 넷이 다 들어왔다. 오른쪽 끝에 문이 걸렸다. 승재가 문을 빼겠다고 한 뼘 당겼다가 제 어깨가 없어지는 걸 보고 가만히 도로 밀어 놨다."
+       },
+       {
+        "who": "T01",
+        "text": "문 나와도 돼요?"
+       },
+       {
+        "who": "manager",
+        "text": "응. 문은 괜찮아."
+       },
+       {
+        "who": "",
+        "text": "문은 괜찮았다. 문으로 들어온 사람이 문제였다."
+       },
+       {
+        "who": "rental",
+        "text": "다음 팀 오셨어요."
+       }
+      ],
+      "set": {
+       "d3.shoot": "go"
+      }
+     },
+     {
+      "id": "skip",
+      "label": "오늘은 있는 것만 보자",
+      "set": {
+       "d3.shoot": "skip"
+      }
+     }
+    ]
+   },
+   "after": [
+    {
+     "who": "T01",
+     "text": "몇 초부터 자를까요?",
+     "when": "f:d3.shoot=go&shootok"
+    },
+    {
+     "who": "manager",
+     "text": "뒤만 잘라. 앞에 준희가 세는 건 놔두고.",
+     "when": "f:d3.shoot=go&shootok&f:junhee.how=front"
+    },
+    {
+     "who": "manager",
+     "text": "뒤만 잘라. 처음부터 한번 보게.",
+     "when": "f:d3.shoot=go&shootok&!f:junhee.how=front"
+    },
+    {
+     "who": "T02",
+     "text": "한 번 더 하면 되긴 하는데.",
+     "when": "f:d3.shoot=go&!shootok&!extra"
+    },
+    {
+     "who": "T20",
+     "text": "형, 저분들 신발 다 벗었어요.",
+     "when": "f:d3.shoot=go&!shootok&!extra"
+    },
+    {
+     "who": "T02",
+     "text": "……가자.",
+     "when": "f:d3.shoot=go&!shootok&!extra"
+    }
+   ]
+  },
+  {
+   "id": "d3.reshoot",
+   "day": 2,
+   "slot": "night",
+   "art": "tut/practice",
+   "chapter": "DAY 3 · 촬영",
+   "when": "seen:d3.shoot&f:d3.shoot=go&!shootok&extra",
+   "lines": [
+    {
+     "who": "T02",
+     "text": "한 번 더 하면 되긴 하는데."
+    }
+   ],
+   "choice": {
+    "id": "again",
+    "options": [
+     {
+      "id": "yes",
+      "label": "(자리글)",
+      "_todo": "codex",
+      "set": {
+       "d3.reshoot": "1"
+      }
+     },
+     {
+      "id": "no",
+      "label": "(자리글)",
+      "_todo": "codex",
+      "lines": [
+       {
+        "who": "T20",
+        "text": "형, 저분들 신발 다 벗었어요."
+       },
+       {
+        "who": "T02",
+        "text": "……가자."
+       }
+      ],
+      "set": {
+       "d3.reshoot": "0"
+      }
+     }
+    ]
+   },
+   "after": [
+    {
+     "who": "T01",
+     "text": "몇 초부터 자를까요?",
+     "when": "f:d3.reshoot=1"
+    },
+    {
+     "who": "manager",
+     "text": "뒤만 잘라. 앞에 준희가 세는 건 놔두고.",
+     "when": "f:d3.reshoot=1&f:junhee.how=front"
+    },
+    {
+     "who": "manager",
+     "text": "뒤만 잘라. 처음부터 한번 보게.",
+     "when": "f:d3.reshoot=1&!f:junhee.how=front"
     }
    ]
   },
@@ -1615,7 +1793,7 @@
    "slot": "night",
    "art": "tut/office",
    "chapter": "DAY 4 · 준희의 톡",
-   "when": "ans:time&done&f:junhee.how=avail",
+   "when": "ans:time&done&f:junhee.how=avail&tk:train_solo:T20@2",
    "lines": [
     {
      "who": "T20",
@@ -1624,6 +1802,34 @@
     {
      "who": "T20",
      "text": "근데 첫 번째가 제일 중요한 거잖아요 그쵸"
+    }
+   ]
+  },
+  {
+   "id": "d4.junhee-a",
+   "day": 3,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 4 · 준희의 톡",
+   "when": "ans:time&done&f:junhee.how=avail&!tk:train_solo:T20@2&f:junhee.in",
+   "lines": [
+    {
+     "who": "T20",
+     "text": "그때 문 열어 주신 분한테 감사하다고 좀 전해 주세요"
+    }
+   ]
+  },
+  {
+   "id": "d4.junhee-a2",
+   "day": 3,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 4 · 준희의 톡",
+   "when": "ans:time&done&f:junhee.how=avail&!tk:train_solo:T20@2&!f:junhee.in",
+   "lines": [
+    {
+     "who": "T20",
+     "text": "다음에도 당일에 물어보면 되는 거죠?"
     }
    ]
   },
@@ -1886,12 +2092,12 @@
     {
      "who": "T02",
      "text": "아 그리고 다음 대관은 매니저님 번호 드렸는데 괜찮죠?",
-     "when": "seen:d1.call-b"
+     "when": "ansA"
     },
     {
      "who": "T02",
      "text": "다음 대관 연락은 매니저님 번호 드려도 돼요?",
-     "when": "!seen:d1.call-b"
+     "when": "!ansA"
     }
    ]
   },
@@ -2092,7 +2298,7 @@
    "slot": "night",
    "art": "tut/office",
    "chapter": "DAY 5 · 저녁",
-   "when": "official:posted",
+   "when": "official:posted&f:d5.sched",
    "lines": [
     {
      "who": "T01",
@@ -2108,7 +2314,12 @@
     },
     {
      "who": "",
-     "text": "시간을 알려 주자 승재가 휴대폰을 뒤집어 놨다. 이 친구 의외로 이런 데 무심하구나 싶었다. 한참 뒤에 사진 뜰 때 알려 주려고 보니 얘가 내 것보다 일 분 빠른 시계를 보고 있었다."
+     "text": "시간을 알려 주자 승재가 휴대폰을 뒤집어 놨다."
+    },
+    {
+     "who": "",
+     "text": "이 친구 의외로 이런 데 무심하구나 싶었다. 한참 뒤에 사진 뜰 때 알려 주려고 보니 얘가 내 것보다 일 분 빠른 시계를 보고 있었다.",
+     "when": "official:due"
     }
    ]
   },
@@ -2143,6 +2354,151 @@
     {
      "who": "",
      "text": "대표를 가린 첫 번째 사진에는 멀쩡한 네 사람이 있었다. 내가 퇴근길에 단톡을 다시 열어서 본 것도 두 번째였다."
+    }
+   ]
+  },
+  {
+   "id": "d5.react-tired",
+   "dayMin": 4,
+   "dayMax": 5,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 5 · 댓글",
+   "when": "react:tired",
+   "lines": [
+    {
+     "who": "",
+     "text": "처음엔 사진에 손가락이 다 붙어 있나 봤고, 다음엔 거울에 누가 비치나 봤다. 사람 얼굴을 자세히 본 건 사진 밑에 걱정하는 글이 달리고 나서였다."
+    },
+    {
+     "who": "",
+     "text": "어느새 나는 같은 얼굴을 두 손가락으로 한껏 벌려 놓고 있었다. 이걸 본다고 오늘 얘가 몇 시간 잤는지 내가 아나."
+    }
+   ],
+   "choice": {
+    "id": "ask",
+    "options": [
+     {
+      "id": "now",
+      "label": "지금 물어본다",
+      "when": "canask",
+      "set": {
+       "d5.tired": "now"
+      }
+     },
+     {
+      "id": "next",
+      "label": "내일 직접 본다",
+      "set": {
+       "d5.tired": "next"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "d5.react-honest",
+   "dayMin": 4,
+   "dayMax": 5,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 5 · 댓글",
+   "when": "react:honest",
+   "lines": [],
+   "choice": {
+    "id": "share",
+    "options": [
+     {
+      "id": "share",
+      "label": "공개 글 공유",
+      "lines": [
+       {
+        "who": "T02",
+        "text": "이거 밑에 글도 같이 보여요?"
+       },
+       {
+        "who": "manager",
+        "text": "응. 밑에 봐."
+       },
+       {
+        "who": "T02",
+        "text": "아뇨 저희가 여기서 하는 말도 그분들한테 보이나 해서요"
+       },
+       {
+        "who": "T01",
+        "text": "형 뭘 쓰려고"
+       },
+       {
+        "who": "T02",
+        "text": "감사합니다"
+       },
+       {
+        "who": "T02",
+        "text": "이미 썼는데"
+       },
+       {
+        "who": "T03",
+        "text": "저희끼리 잘 받았습니다"
+       }
+      ],
+      "set": {
+       "d5.shared": "1"
+      }
+     },
+     {
+      "id": "keep",
+      "label": "(자리글)",
+      "_todo": "codex",
+      "set": {
+       "d5.shared": "0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "d5.react-good",
+   "dayMin": 4,
+   "dayMax": 5,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 5 · 댓글",
+   "when": "react:good",
+   "lines": [
+    {
+     "who": "T01",
+     "text": "원본보다 화질 떨어졌죠",
+     "when": "!f:d5.photo=T02&!f:d5.photo=T03&!f:d5.photo=T20"
+    },
+    {
+     "who": "manager",
+     "text": "많이?",
+     "when": "!f:d5.photo=T02&!f:d5.photo=T03&!f:d5.photo=T20"
+    },
+    {
+     "who": "T01",
+     "text": "아뇨",
+     "when": "!f:d5.photo=T02&!f:d5.photo=T03&!f:d5.photo=T20"
+    },
+    {
+     "who": "T01",
+     "text": "제가 원본을 너무 많이 봤나 봐요",
+     "when": "!f:d5.photo=T02&!f:d5.photo=T03&!f:d5.photo=T20"
+    },
+    {
+     "who": "T02",
+     "text": "집에 보내도 돼요? 엄마가 회사에서 올린 걸로 달래서요.",
+     "when": "f:d5.photo=T02"
+    },
+    {
+     "who": "T03",
+     "text": "저 이거 제 이름으로 찾아도 나오네요.",
+     "when": "f:d5.photo=T03"
+    },
+    {
+     "who": "T20",
+     "text": "저 이거 마음에 들어요. 다음에도 저한테 먼저 보여 주세요.",
+     "when": "f:d5.photo=T20"
     }
    ]
   },
@@ -2227,6 +2583,88 @@
    ]
   },
   {
+   "id": "d6.fatigue",
+   "dayMin": 5,
+   "dayMax": 6,
+   "slot": "morning",
+   "art": "tut/office",
+   "chapter": "DAY 6 · 출근",
+   "when": "f:d5.tired=next",
+   "lines": [
+    {
+     "who": "manager",
+     "text": "어제 집에 가서 좀 잤어?"
+    },
+    {
+     "who": "T01",
+     "text": "자긴 잤는데 오늘 저 모니터 좀 같이 봐 주세요. 자꾸 놓쳐요.",
+     "when": "f:d5.tired.who=T01&tired:T01"
+    },
+    {
+     "who": "T01",
+     "text": "네. 저 지금도 그렇게 나와요?",
+     "when": "f:d5.tired.who=T01&!tired:T01"
+    },
+    {
+     "who": "T02",
+     "text": "오늘 좀 졸려요. 준희한테 커피 부탁해 놨어요.",
+     "when": "f:d5.tired.who=T02&tired:T02"
+    },
+    {
+     "who": "T02",
+     "text": "푹 잤어요. 방금 하품한 건 옆에서 준희가 먼저 해서.",
+     "when": "f:d5.tired.who=T02&!tired:T02"
+    },
+    {
+     "who": "T03",
+     "text": "네. 근데 조금만 더 잘 수 있을까요? 저 부르실 때까지만요.",
+     "when": "f:d5.tired.who=T03&tired:T03"
+    },
+    {
+     "who": "T03",
+     "text": "오늘은 괜찮아요. 어제 사진 보고 물어보시는 거죠?",
+     "when": "f:d5.tired.who=T03&!tired:T03"
+    },
+    {
+     "who": "T20",
+     "text": "잘 못 잤어요. 근데 저 빼고 하실 거예요?",
+     "when": "f:d5.tired.who=T20&tired:T20"
+    },
+    {
+     "who": "T20",
+     "text": "저 열 시간 잤는데요. 누가 저 안 잤대요?",
+     "when": "f:d5.tired.who=T20&!tired:T20"
+    },
+    {
+     "who": "manager",
+     "text": "오늘 어디까지 할 수 있나 같이 보자."
+    },
+    {
+     "who": "",
+     "text": "내 손에 든 휴대폰을 한번 보고 애가 대답을 고쳐 하려는 것 같았다. 화면을 뒤집어 놓고 아까 하던 얘기 마저 해 보라고 했다."
+    }
+   ],
+   "choice": {
+    "id": "look",
+    "options": [
+     {
+      "id": "look",
+      "label": "일정 보기",
+      "set": {
+       "d6.fat": "look"
+      }
+     },
+     {
+      "id": "back",
+      "label": "일단 듣고 돌아가기",
+      "set": {
+       "d6.fat": "back"
+      }
+     }
+    ]
+   }
+  },
+  {
    "id": "d6.visit",
    "day": 5,
    "slot": "morning",
@@ -2280,62 +2718,72 @@
     {
      "who": "T01",
      "text": "제 건 어디 있어요?",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "manager",
      "text": "여기 개인 영상에.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "T01",
      "text": "아뇨. 보낼 데요.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "",
      "text": "방금까지 내 눈에는 분명히 영상이 네 개였다. 파일을 첨부하려고 창을 좁히자 맨 아래 있던 승재 것이 접혀 버렸다. 체크가 세 개만 돼 있었다.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "T01",
      "text": "여기서 끊지 마시고요. 지금. 방금 거기요.",
-     "when": "f:d3.solo=1"
+     "when": "f:d4.first=T01&f:d4.first.opt=1"
     },
     {
      "who": "T01",
      "text": "웃는 데부터요. 그 앞에 준희 목소리는 좀 빼 주세요.",
-     "when": "f:d3.solo=2"
+     "when": "f:d4.first=T01&f:d4.first.opt=2"
+    },
+    {
+     "who": "T01",
+     "text": "저도 한번만 보고 고를게요.",
+     "when": "f:d4.first=T01&!f:d4.first.opt"
     },
     {
      "who": "manager",
      "text": "이대로 행사 담당자한테 보내도 돼?",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "T01",
      "text": "네. 근데 보내시면 저한테도 이걸로 주세요.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "manager",
      "text": "원본 너한테 있잖아.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
     },
     {
      "who": "T01",
      "text": "저도 저를 뭐라고 소개하나 보려고요.",
-     "when": "f:d3.solo"
+     "when": "f:d4.first=T01"
+    },
+    {
+     "who": "",
+     "text": "단체 영상에 표시를 하나 하려고 하자 승재가 손가락으로 모니터 귀퉁이를 짚었다. 거기서 문이 열리기 딱 한 칸 전이었다.",
+     "when": "f:d3.shoot=go"
     },
     {
      "who": "manager",
      "text": "같이 있는 건 지금 보여 드릴 만한 게 없어요.",
-     "when": "!f:d3.solo"
+     "when": "!f:d3.shoot=go"
     },
     {
      "who": "senior",
      "text": "그럼 하나씩 볼까요? 제가 처음 보는 사람이라고 생각하고 순서 좀 골라 줘요.",
-     "when": "!f:d3.solo"
+     "when": "!f:d3.shoot=go"
     }
    ]
   },
@@ -2345,24 +2793,42 @@
    "slot": "morning",
    "art": "tut/office",
    "chapter": "DAY 6 · 사무실",
-   "when": "!f:d4.consent=1",
-   "set": {
-    "d4.consent": "1"
-   },
-   "lines": [
-    {
-     "who": "manager",
-     "text": "담당자한테 네 드라마 얘기 해도 돼? 행사 소개에 넣겠다는 건 아직 아니고."
-    },
-    {
-     "who": "T03",
-     "text": "네. 그분 보시는 데까진 괜찮아요."
-    },
-    {
-     "who": "T03",
-     "text": "근데 혹시 누구 온다고 적으실지는 제가 한번 봐도 돼요?"
-    }
-   ]
+   "when": "dohaask",
+   "lines": [],
+   "choice": {
+    "id": "doha",
+    "options": [
+     {
+      "id": "ask",
+      "label": "도하에게 먼저 묻기",
+      "lines": [
+       {
+        "who": "manager",
+        "text": "담당자한테 네 드라마 얘기 해도 돼? 행사 소개에 넣겠다는 건 아직 아니고."
+       },
+       {
+        "who": "T03",
+        "text": "네. 그분 보시는 데까진 괜찮아요."
+       },
+       {
+        "who": "T03",
+        "text": "근데 혹시 누구 온다고 적으실지는 제가 한번 봐도 돼요?"
+       }
+      ],
+      "set": {
+       "d4.consent": "1"
+      }
+     },
+     {
+      "id": "later",
+      "label": "(자리글)",
+      "_todo": "codex",
+      "set": {
+       "d6.ask": "later"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "d6.pick",
@@ -2401,7 +2867,8 @@
       ],
       "set": {
        "d6.pick": "team"
-      }
+      },
+      "when": "seen:d3.night"
      },
      {
       "id": "history",
@@ -2439,7 +2906,7 @@
       "set": {
        "d6.pick": "history"
       },
-      "when": "f:d4.consent=1"
+      "when": "f:d4.consent=1&seen:d3.night"
      },
      {
       "id": "later",
@@ -2761,7 +3228,7 @@
    "slot": "night",
    "art": "tut/practice",
    "chapter": "DAY 7 · 낮",
-   "when": "seen:d1.call-b",
+   "when": "ansA",
    "lines": [
     {
      "who": "rental",
@@ -2769,7 +3236,13 @@
     },
     {
      "who": "rental",
-     "text": "수요일은 한 시간 일찍 비워 주시는 거 들으셨을까요?"
+     "text": "수요일은 한 시간 일찍 비워 주시는 거 들으셨을까요?",
+     "when": "seen:d1.call"
+    },
+    {
+     "who": "rental",
+     "text": "수요일만 끝나는 시간이 달라서 안내문도 같이 보내요.",
+     "when": "!seen:d1.call"
     },
     {
      "who": "",
@@ -2788,7 +3261,8 @@
       "label": "“수요일 한 시간 일찍이죠? 네, 확인했습니다.”",
       "set": {
        "d7.rental": "1"
-      }
+      },
+      "when": "seen:d1.call"
      },
      {
       "id": "2",
@@ -2839,12 +3313,45 @@
    ]
   },
   {
+   "id": "d7.rental-pre",
+   "day": 6,
+   "slot": "night",
+   "art": "tut/office",
+   "chapter": "DAY 7 · 낮",
+   "when": "!ansA",
+   "lines": [
+    {
+     "who": "T02",
+     "text": "여기 계속 제 번호가 적혀 있어서요. 매니저님 번호로 바꿔도 돼요?"
+    }
+   ],
+   "choice": {
+    "id": "rental",
+    "options": [
+     {
+      "id": "1",
+      "label": "“응. 다음부터 나한테 부탁드려.”",
+      "set": {
+       "d7.rental": "1"
+      }
+     },
+     {
+      "id": "2",
+      "label": "“이번 답까진 같이 하자.”",
+      "set": {
+       "d7.rental": "2"
+      }
+     }
+    ]
+   }
+  },
+  {
    "id": "d7.call",
    "day": 6,
    "slot": "night",
    "art": "tut/office",
    "chapter": "DAY 7 · 안준희",
-   "when": "callfree",
+   "when": "callfree&!closed:t20",
    "set": {
     "d7.call": "1"
    },
@@ -3140,7 +3647,7 @@
    "slot": "night",
    "art": "tut/office",
    "chapter": "DAY 7 · 안준희의 톡",
-   "when": "!callfree&!seen:d7.call",
+   "when": "!callfree&!seen:d7.call&!miss:t20&!closed:t20",
    "lines": [
     {
      "who": "T20",
@@ -3173,6 +3680,44 @@
     {
      "who": "T20",
      "text": "네 다음 주에 뵐게요!"
+    }
+   ]
+  },
+  {
+   "id": "d7.face",
+   "dayMin": 7,
+   "dayMax": 7,
+   "slot": "morning",
+   "art": "tut/office",
+   "chapter": "DAY 8 · 출근",
+   "when": "seen:d7.report&!seen:d7.call&!seen:d7.link&!miss:t20",
+   "lines": [
+    {
+     "who": "T20",
+     "text": "오늘도 오셨네요?"
+    },
+    {
+     "who": "manager",
+     "text": "왜, 안 올까 봐?"
+    },
+    {
+     "who": "T20",
+     "text": "아뇨. 그럼 잠깐 저 좀 봐 주세요."
+    }
+   ]
+  },
+  {
+   "id": "d7.miss",
+   "dayMin": 7,
+   "dayMax": 7,
+   "slot": "morning",
+   "art": "tut/office",
+   "chapter": "DAY 8 · 출근",
+   "when": "miss:open",
+   "lines": [
+    {
+     "who": "T20",
+     "text": "어제 전화드린 거요. 이번 주에도 제가 매니저님한테 여쭤보면 돼요?"
     }
    ]
   },
@@ -3333,6 +3878,16 @@
      }
     }
    ]
+  }
+ },
+ "marks": {
+  "front": "준희가 먼저 세기로 한 부분"
+ },
+ "post": {
+  "thought": {
+   "group": "‘나도 모르게 대표부터 찾게 되네.’",
+   "task": "‘오늘 뭘 했는지는 이게 제일 잘 보이는데.’",
+   "member": "‘저 소파, 사진으론 꽤 괜찮네.’"
   }
  }
 }

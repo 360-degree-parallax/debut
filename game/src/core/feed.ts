@@ -326,7 +326,7 @@ export function feedSongRelease(
 }
 
 // ── ① 공식 글 올리기(하루 1번) ──────────────────────────
-export interface Moment { key: string; label: string; member: string | null }
+export interface Moment { key: string; label: string; member: string | null; /** 오늘 그 멤버가 한 업무 장면이 사진이 됨(공식 글 고르기 속말이 읽음) */ task?: boolean }
 
 /** 오늘 찍힌 사진: 단체 한 장 + 멤버마다(오늘 결과 카드에 이름이 있으면 그 업무 장면). */
 export function moments(st: GameState): Moment[] {
@@ -336,7 +336,7 @@ export function moments(st: GameState): Moment[] {
     const card = today.slice().reverse().find((c) => (c.title.split(' — ')[1] ?? '').split(' · ').includes(m.name));
     const task = card ? (card.title.split(' — ')[0] ?? '').replace(/^(오전|오후) · /, '') : null;
     const v = { 이름: m.name, 업무: task ?? '' };
-    out.push({ key: `m:${m.id}`, label: fill(task ? D.photos.task : D.photos.member, v), member: m.id });
+    out.push({ key: `m:${m.id}`, label: fill(task ? D.photos.task : D.photos.member, v), member: m.id, ...(task ? { task: true } : {}) });
   }
   return out;
 }
@@ -349,13 +349,10 @@ export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
   return st.minute <= R.feed.times[t].minute;
 }
 
-export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneId, time: TimeId): string | null {
-  if (!officialLeft(st, R)) return '오늘은 이미 올렸다';
+/** 올리면 실제로 나올 공식 글(같은 시드 · 같은 문구): 사진 · 말투가 정해지면 글 · 사진 속 지친 멤버 · 신호 종류가 정해짐. 올리기와 미리보기가 같이 씀. */
+function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const mo = moments(st).find((x) => x.key === photo);
-  if (!mo) return '없는 사진';
-  if (!timeOpen(st, R, time)) return '이미 지난 시각';
-  const fs = ensureFeed(st, R);
-  fs.officialDay = st.day;
+  if (!mo) return null;
   // 사진 속 멤버(단체면 가장 지친 사람)가 지쳤는지
   const inPhoto = mo.member ? st.members.filter((m) => m.id === mo.member) : st.members;
   const tiredOne = inPhoto.filter((m) => isTired(m, R)).sort((a, b) => a.state.stamina + a.state.mental - (b.state.stamina + b.state.mental))[0];
@@ -363,6 +360,21 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
   const text = fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  return { mo, tiredOne, kind, who, v, text };
+}
+/** 공식 글 고르기 미리보기: 이 사진 · 말투로 올리면 나올 글 그대로(없는 사진이면 null). */
+export function officialPreview(st: GameState, R: Rules, photo: string, tone: ToneId): string | null {
+  return officialPlan(st, R, photo, tone)?.text ?? null;
+}
+
+export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneId, time: TimeId): string | null {
+  if (!officialLeft(st, R)) return '오늘은 이미 올렸다';
+  const plan = officialPlan(st, R, photo, tone);
+  if (!plan) return '없는 사진';
+  const { mo, tiredOne, kind, who, v, text } = plan;
+  if (!timeOpen(st, R, time)) return '이미 지난 시각';
+  const fs = ensureFeed(st, R);
+  fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
   const T = R.feed;

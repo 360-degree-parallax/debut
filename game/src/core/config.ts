@@ -205,6 +205,8 @@ export interface OpeningRules {
   fixed4: { cardDays: number[]; cardLifeDays: number; jointTeam: string[]; jointTask: string; linkFrom: string; fandomNameDay: number };
   /** DEC-117(새 저장만): 라이벌 NHF 선데뷔 날 · DAY 6 첫 섭외 제안 카드(날 · 업무 · 방식 · 시한 일수) */
   fixed4Script: { roomOkPercent: number; plannerKnowsPercent: number };
+  /** 첫 주 대본 미룬 분기(Codex DAY 3 · 5 · 6): 합동 카드 표식이 보이는 날 범위 · 공식 글 반응으로 칠 최소 댓글 수 */
+  fixed4Tut2: { joinMarkFrom: number; joinMarkTo: number; reactMinComments: number };
   fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
   /** DEC-119(새 저장만): 월말 평가 미달 특별 훈련 주간(일 수 · 잠기는 칸 · 업무 · 방식 · 표시 시각) + 평가 대표 한마디 아슬아슬 폭 */
   drill: { days: number; slot: 'am' | 'pm'; task: string; approach: string; time: string; closeMargin: number };

@@ -7,6 +7,7 @@ import { HAND_DATA, KIND_NAME } from '../core/hand';
 import type { CardKind, GameState } from '../core/model';
 import { askLabel, askResults, comboPreview, raisingText, taskFamiliarity, weeklyAsks } from '../core/raising';
 import { taskDef, type TaskPreview } from '../core/tasks';
+import { tutCardMark } from '../core/tutscene';
 import { act, R } from '../game';
 import { Chips, FaceCrop, FacePh, type FxChip } from './DayParts';
 import { portraitUrl } from './Face';
@@ -175,6 +176,7 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
               const lv = fam?.level ?? 0;
               const gain = bigGain(r.pv, R, { skill: H.line.skill }, FX_NAMES);
               const en = energyOf(r.pv);
+              const mark = tutCardMark(s, R, r.task, r.uid); // 첫 주 대본: 「준희가 먼저 세기로 한 부분」(약속을 이행하기 전)
               const combo = am ? comboPreview(s, am.approach ? { task: am.task, approach: am.approach } : am.task, { task: r.task, approach: r.approach }, R) : null;
               const pin = cardAsks(asks, kinds, r.task, r.approach, r.members.length ? r.members : s.members.map((m) => m.id)).length > 0;
               return (
@@ -197,6 +199,7 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
                       )}
                     </span>
                     <b class="wc-title">{r.title}</b>
+                    {mark && <span class="wc-mark">{mark}</span>}
                     <span class="wc-big" aria-label={gain ? `${gain.label} ${gain.value}` : undefined}>
                       {gain ? <><b class="wc-num">{gain.value}</b><small>{gain.label}</small></> : <small class="wc-none">{r.who || r.cat}</small>}
                     </span>
@@ -234,6 +237,7 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
           {dRow.reason && <span class="wc-reason">{dRow.reason}</span>}
           <Fx text={dRow.fx} />
           {dRow.note && <span class="c-note">{dRow.note}</span>}
+          {tutCardMark(s, R, dRow.task, dRow.uid) && <span class="wc-mark">{tutCardMark(s, R, dRow.task, dRow.uid)}</span>}
           <button type="button" class="wc-dclose" onClick={() => setDetail(null)}>{T('detailClose')}</button>
         </div>
       )}

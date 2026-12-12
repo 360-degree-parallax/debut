@@ -6,11 +6,12 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, moments, officialLeft, pulseView, tasksView, timeOpen, trendsView,
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, moments, officialLeft, officialPreview, pulseView, tasksView, timeOpen, trendsView,
   type DraftChoice, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
+import { fixedOfT, tutPostThought } from '../core/tutscene';
 import './feed.css';
 import { Album } from './pulse/Album';
 import { Money, Num } from './num';
@@ -162,12 +163,16 @@ function PostFlow({ s, run, done }: { s: GameState; run: Run; done: () => void }
   const [tone, setTone] = useState<ToneId | null>(null);
   const ms = moments(s);
   const T = R.feed;
+  const script = !!fixedOfT(s)?.script; // 첫 주 대본 판: 올릴 글 미리보기 · 사진 속말 · 남은 시각만 · 「오늘은 보류」(Codex DAY 5)
   const step = !photo ? 0 : !tone ? 1 : 2;
   const q = ['오늘 찍힌 사진 중 어느 것을 올릴까?', '어떤 말투로 쓸까?', '언제 올릴까?'][step];
+  const mo = ms.find((m) => m.key === photo);
+  const thought = script && mo ? tutPostThought(s, mo.member === null ? 'group' : mo.task ? 'task' : 'member') : null;
+  const times = (Object.keys(T.times) as TimeId[]).filter((k) => !script || timeOpen(s, R, k));
   const list: { key: string; label: string; sub?: string; disabled?: boolean; on: () => void }[] =
     step === 0 ? ms.map((m) => ({ key: m.key, label: m.label, on: () => setPhoto(m.key) }))
-    : step === 1 ? (Object.keys(T.tone) as ToneId[]).map((k) => ({ key: k, label: T.tone[k].label, on: () => setTone(k) }))
-    : (Object.keys(T.times) as TimeId[]).map((k) => ({
+    : step === 1 ? (Object.keys(T.tone) as ToneId[]).map((k) => ({ key: k, label: T.tone[k].label, sub: script ? officialPreview(s, R, photo!, k) ?? undefined : undefined, on: () => setTone(k) }))
+    : times.map((k) => ({
         key: k, label: T.times[k].label, sub: timeOpen(s, R, k) ? undefined : '이미 지났다', disabled: !timeOpen(s, R, k),
         on: () => run((x) => { if (!act.feed.post(x, photo!, tone!, k)) done(); }),
       }));
@@ -177,6 +182,7 @@ function PostFlow({ s, run, done }: { s: GameState; run: Run; done: () => void }
         <span class={step === 0 ? 'on' : ''}>사진</span><span class={step === 1 ? 'on' : ''}>톤</span><span class={step === 2 ? 'on' : ''}>시각</span>
       </div>
       <p class="pf-q">{q}</p>
+      {thought && <p class="pf-thought">{thought}</p>}
       <ol class="pf-choices">
         {list.map((c, i) => (
           <li key={c.key}>
@@ -187,7 +193,7 @@ function PostFlow({ s, run, done }: { s: GameState; run: Run; done: () => void }
           </li>
         ))}
         <li><button class="pf-choice back" onClick={() => (step === 0 ? done() : step === 1 ? setPhoto(null) : setTone(null))}>
-          <span class="c-no" aria-hidden="true">←</span><span class="c-body"><span class="c-label">{step === 0 ? '그만두기' : '뒤로'}</span></span>
+          <span class="c-no" aria-hidden="true">←</span><span class="c-body"><span class="c-label">{step === 0 ? (script ? '오늘은 보류' : '그만두기') : '뒤로'}</span></span>
         </button></li>
       </ol>
     </div>

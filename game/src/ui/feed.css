@@ -81,3 +81,5 @@
 .chip.src { border-style: dashed; }
 .chip.need { border-color: var(--p-urgent-line); color: var(--t-urgent); font-weight: var(--fw-bold); }
 .newspane .tabs button { min-height: var(--tap); }
+
+.pf-thought { margin: 4px 0 8px; font-size: var(--fs-sm, 13px); color: var(--t-text-2, #667); font-style: italic; }
