@@ -299,6 +299,7 @@
     },
     {
      "who": "rental",
+     "speakerphone": true,
      "text": "아, 네. 그러면 처음부터 말씀드릴게요."
     },
     {

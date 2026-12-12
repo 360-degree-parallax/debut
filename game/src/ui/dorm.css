@@ -1,0 +1,11 @@
+/* DEC-129 ④ 숙소 · 팬 이벤트 칸(나 → 회사). 포스타입 글 화면 톤: 구분선 · 회색 칩 · 파랑은 누를 버튼 하나. */
+.dm-sec { margin: 12px 0 4px; }
+.dm-sec h2 { margin-bottom: 4px; }
+.dm-now, .dm-next, .dm-fans li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.dm-fans { list-style: none; margin: 0; padding: 0; }
+.dm-fans li { overflow-wrap: anywhere; }
+.dm-go { margin-top: 6px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--t-accent-ink); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.dm-go:disabled { background: var(--p-surface-2); color: var(--p-muted); }
+.dm-say { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.dm-say p { margin: 0; }
+.dm-ceo { background: var(--p-surface-2); border-radius: 12px 12px 12px 4px; padding: 8px 12px; line-height: 1.6; }

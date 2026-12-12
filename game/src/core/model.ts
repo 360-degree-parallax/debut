@@ -350,7 +350,18 @@ export interface GameState {
   pressure?: PressureState | null;
   /** DEC-129 ③ 인지도 문 · 단골 등급 기록(recognition-state.ts). 없으면 지금 인기에서 읽음(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   recog?: RecogState | null;
+  /** DEC-129 ④ 숙소 단계 · 유지비 기록(dorm-state.ts). 없으면 단계 0(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  dorm?: DormState | null;
+  /** DEC-129 ④ 팬 이벤트 기록(dorm.ts). 없으면 처음 열 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  fanEv?: FanEventState | null;
 }
+
+/** 품의 결과 · 이벤트 결과의 마지막 글(대표 줄 + 이유 줄). 숫자 없음. */
+export interface SpendSay { day: number; lines: string[] }
+/** DEC-129 ④: 숙소 단계 · 올린 날 · 결과 판정 여부 · 유지비 낸 횟수 · 내려간 횟수 · 올린 횟수 · 품의 보류가 풀리는 날 · 대표 LINK를 보낼 알림 */
+export interface DormState { level: number; since: number; judged: boolean; paid: number; drops: number; ups: number; held: Record<string, number>; notice: 'drop' | null; say: SpendSay | null; dev?: boolean }
+/** DEC-129 ④: 이벤트별 마지막으로 연 날 · 연 횟수 · 보류가 풀리는 날 · 잘됨 / 망함 횟수 · 마지막 글 */
+export interface FanEventState { last: Record<string, number>; count: Record<string, number>; held: Record<string, number>; good: number; bad: number; say: SpendSay | null }
 
 /** DEC-129 ③: 한 번 연 가장 높은 단계 번호 · 업무별 성공 횟수(단골 등급) · 단계가 처음 열린 날 */
 export interface RecogState { best: number; clients: Record<string, number>; doors: Record<string, number> }

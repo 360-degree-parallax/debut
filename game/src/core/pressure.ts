@@ -9,6 +9,7 @@ import type { GameState } from './model';
 import { ensureHand } from './hand';
 import { PRESSURE_TEXT, debtStage, ensurePressure, pressureOn } from './pressure-state';
 import { hashStr } from './rng';
+import { dormBoredomBonus } from './dorm-state';
 import { render } from '../text/josa';
 
 export * from './pressure-state';
@@ -19,7 +20,7 @@ const FED_AREAS = new Set(['현장', '대외', '여론']); // 지루함이 풀�
 
 const pickBy = (xs: string[], key: string) => xs[hashStr(key) % xs.length] ?? '';
 
-function say(st: GameState, room: string, tpl: string, from: string, text: string, members: string[], key: string): void {
+export function say(st: GameState, room: string, tpl: string, from: string, text: string, members: string[], key: string): void {
   const ch = ensureChat(st);
   const at = st.day * 1440 + Math.max(st.minute, 21 * 60);
   const t = render(text, { 이름: st.members.find((m) => m.id === members[0])?.name ?? '' }) ?? text;
@@ -84,7 +85,7 @@ export function boredomNight(st: GameState, R: Rules): void {
     if (k === 'fed') { s.bored[m.id] = 0; delete s.told[m.id]; continue; }
     if (k === 'train') s.bored[m.id] = (s.bored[m.id] ?? 0) + 1;
     const n = s.bored[m.id] ?? 0;
-    if (n < P.boredomDays) continue;
+    if (n < P.boredomDays + dormBoredomBonus(st, R)) continue; // DEC-129 ④ 숙소가 좋으면 지루함이 늦게 옴
     deltas.push({ kind: 'state', member: m.id, stat: 'motivation', by: -P.boredomDrop });
     const last = s.told[m.id];
     if (last === undefined || st.day - last >= P.boredomEvery) {

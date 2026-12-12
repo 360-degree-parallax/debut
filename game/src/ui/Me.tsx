@@ -5,6 +5,7 @@ import { Money } from './num';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { CompanyBook, CompanyPanel } from './Company';
+import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -133,6 +134,7 @@ function CompanyPage({ s, run }: { s: GameState; run: Run }) {
       <h2>회사 손익</h2>
       <CompanyBook s={s} />
       <CompanyPanel s={s} run={run} />
+      <DormPanel s={s} run={run} />
     </>
   );
 }

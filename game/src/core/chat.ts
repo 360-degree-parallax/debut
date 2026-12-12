@@ -18,7 +18,7 @@ import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
-import { afterLinkReply, tutTpl } from './fixed4';
+import { afterLinkReply, tutTpl, LINK_THREAD, TUT } from './fixed4';
 import { tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { lkAnswer, lkCallDef, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
@@ -547,7 +547,7 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
   if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:')) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
-    list.push({ id: 'line', label: d.label, line: true });
+    list.push({ id: 'line', label: t.tpl === LINK_THREAD ? TUT.link.decline : d.label, line: true });
   }
   return list;
 }
@@ -634,7 +634,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const tp = tplOf(t)!;
   const turn = tp.turns![t.turn]!;
   const idx = turn.replies.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
-  const r: Reply = idx >= 0 ? turn.replies[idx]! : CHAT.lineDefault.find((d) => d.label === o.label) ?? CHAT.lineDefault[0]!;
+  const r: Reply = idx >= 0 ? turn.replies[idx]! : CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
   t.chosen.push(optId);
   t.lines.push({ at, from: 'manager', text: o.label });
   const who = t.kind === 'outsider' ? null : t.members[0] ?? null;

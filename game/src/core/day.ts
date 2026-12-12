@@ -20,6 +20,8 @@ import { decayOneDay, reclassify } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
 import { snapshot, type Snapshot } from './report';
 import { boredomNight, debtNight } from './pressure';
+import { dormNotice } from './dorm-night';
+import { dormRecovery } from './dorm-state';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
 import { approachOf, approachOpen, taskDef, taskMinutes, type TaskResult } from './tasks';
@@ -154,6 +156,11 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
       m.state[k] = clamp(m.state[k] + (d.toward - m.state[k]) * d.rate);
     }
   }
+  const dr = dormRecovery(st, R); // DEC-129 ④ 숙소 단계만큼 밤 회복 더(공백기 날도)
+  if (dr.stamina || dr.mental) for (const m of st.members) {
+    m.state.stamina = clamp(m.state.stamina + dr.stamina);
+    m.state.mental = clamp(m.state.mental + dr.mental);
+  }
   // 매니저 기력: 활동기는 기본 회복 + 업무를 안 건 시간만큼 더, 공백기는 하루 고정값
   const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
   const idleHours = (R.workdayMinutes - worked) / 60;
@@ -190,6 +197,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     const rep = buildMonthReport(st, R, changes); // 월말 노트북(con-05-opening §4)
     if (rep) hooks.onMonth?.(st, rep);
   }
+  dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
   if (st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
 }
 

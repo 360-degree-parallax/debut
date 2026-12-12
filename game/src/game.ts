@@ -47,6 +47,7 @@ import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import { submitBudget, type BudgetLevel } from './core/budget';
+import { openFanEvent, upgradeDorm, type FanId } from './core/dorm';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
@@ -363,6 +364,11 @@ export const act = logged({
   nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
   nameGroup: (st: GameState, pick: number | string) => nameGroup(st, pick, R),
   openGroupVote: (st: GameState) => openGroupVote(st, R),
+  // ── 숙소 개선 · 팬 이벤트(DEC-129 ④, core/dorm.ts): 큰돈은 대표 결재(품의) ──
+  dorm: {
+    upgrade: (st: GameState) => upgradeDorm(st, R),
+    fan: (st: GameState, id: FanId) => openFanEvent(st, id, R),
+  },
   // ── 팀 역할 · 콘셉트 회의(DEC-095, core/team.ts · core/concept.ts) ──
   team: {
     roles: (st: GameState, d: RoleDraft) => { const e = setRoles(st, d, R); if (!e) syncSong(st); return e; },

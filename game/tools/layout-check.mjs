@@ -2,7 +2,7 @@
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
@@ -316,7 +316,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const room = async (name, pick) => {
       await skipCoach();
       await clearVn();
-      await page.locator('.mtabs button', { hasText: '메세지' }).click();
+      await page.locator('.mtabs button', { hasText: '메시지' }).click();
       await page.waitForTimeout(60);
       if (await page.locator('.chat-back').count()) { await page.locator('.chat-back').click(); await page.waitForTimeout(60); } // 앞 장면에서 열어 둔 방은 닫고 목록으로
       const r = page.locator(pick);
@@ -420,7 +420,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '빠른 시작(시험 멤버)');
   // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
-  for (const t of ['스케줄', '메세지', '브리핑', '프로필', '사무실']) {
+  for (const t of ['스케줄', '메시지', '브리핑', '프로필', '사무실']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
@@ -462,12 +462,24 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('나 현황');
   await nbTab('회사');
   await rec('나 회사');
+  // DEC-129 ④ 숙소 · 팬 이벤트(나 → 회사): 개발자 도구로 데뷔 · 돈을 채운 뒤 품의 → 결과 줄, 팬 이벤트(소규모 바로 · 팬미팅 품의)
+  await dev(page, '숙소 · 팬 이벤트 시험');
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.dm-sec').count() === 2 ? '나 회사 숙소 · 팬 이벤트' : '나 회사 숙소 · 팬 이벤트(칸 수 안 맞음)');
+  await page.locator('.dm-next .dm-go').click();
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.dm-sec .dm-say').count() ? '나 회사 숙소 품의 결과(대표 말)' : '나 회사 숙소 품의 결과(말 안 나옴)');
+  await page.locator('.dm-fans li .dm-go:not([disabled])').first().click();
+  await page.waitForTimeout(80);
+  await rec('나 회사 팬 이벤트 결과');
+  const dmSmall = await page.evaluate(() => [...document.querySelectorAll('.dm-go')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).length);
+  if (dmSmall) errs.push(`숙소 · 팬 이벤트: 눌림 칸 44px 미만 ${dmSmall}개`);
   await nbTab('설정');
   await rec('나 설정');
   await tap44('나 설정');
   // P0-3 결과 후속 톡(팬 소통 방송 대실패 → 멤버 톡 · 답 고르기)
   await dev(page, '후속 톡 시험');
-  await page.locator('.mtabs button', { hasText: '메세지' }).click();
+  await page.locator('.mtabs button', { hasText: '메시지' }).click();
   await page.waitForTimeout(80);
   const fuRoom = page.locator('.chat-room').first(); // 후속 톡이 막 들어온 방(가장 최근 멤버 방)
   if (await fuRoom.count()) await fuRoom.click();
@@ -736,7 +748,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();
   // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
-  await page.locator('.mtabs button', { hasText: '메세지' }).click();
+  await page.locator('.mtabs button', { hasText: '메시지' }).click();
   await page.locator('.chat-room').first().click();
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
@@ -764,7 +776,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let day = 0; day < 3; day++) {
       for (let r = 0; r < 3; r++) {
         await closeUrgent(); await closeLife();
-        await page.locator('.mtabs button', { hasText: '메세지' }).click();
+        await page.locator('.mtabs button', { hasText: '메시지' }).click();
         const room = page.locator('.chat-room').nth(r);
         if (!(await room.count())) break;
         await room.click();
@@ -801,7 +813,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     }
     if (lastTxt.dup.length) errs.push(`채팅 여러 번: 같은 글이 연달아 나옴 「${lastTxt.dup[0]}」 외 ${lastTxt.dup.length - 1}건`);
-    await page.locator('.mtabs button', { hasText: '메세지' }).click();
+    await page.locator('.mtabs button', { hasText: '메시지' }).click();
   }
   if (!(await page.locator('.chat-left').count())) errs.push('방 목록 위 「먼저 보내기 · 오늘 남은」 줄이 없음');
   await dev(page, '전화 걸려 오게(채팅 시험)');
@@ -816,7 +828,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 떠난 멤버 근황(DEC-098): 개발자 시험으로 소식 + 바깥 인물 톡 → 그 방(답 셋)
   await dev(page, '떠난 멤버 근황 시험');
-  await page.locator('.mtabs button', { hasText: '메세지' }).click();
+  await page.locator('.mtabs button', { hasText: '메시지' }).click();
   await page.waitForTimeout(80);
   if (await page.locator('.chat-room[data-room^="alumni:"]').count()) {
     await page.locator('.chat-room[data-room^="alumni:"]').first().click();
