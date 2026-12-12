@@ -181,7 +181,7 @@
 .night-goal { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); display: flex; gap: 8px; }
 .night-goal span { flex: none; font-weight: var(--fw-bold); color: var(--t-accent); }
 .is-scene .ch-more { margin-top: 4px; font-size: var(--fs-sm); }
-.is-scene .ch-more summary { cursor: pointer; color: var(--t-accent); min-height: 24px; }
+.is-scene .ch-more summary { cursor: pointer; color: var(--t-accent); min-height: var(--tap); display: flex; align-items: center; }
 .is-scene .rcard.strong { border-left-width: 4px; }
 .dice-text .d-step { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .face, .slot { transition: none; } }
