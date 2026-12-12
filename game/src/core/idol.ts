@@ -3,7 +3,7 @@
 // - 월말에 한 번 판정. 처음 공개 프로필은 newGame 때 지금 값으로 바로 1회.
 // - 숨김 값(포텐 · 센스 · 기질 · 화법)은 읽지 않는다. 문턱 숫자는 플레이어 글에 내보내지 않는다.
 // - 유형은 표시만. 성장 · 판정 보너스 없음.
-// 기준: 07-ideation/con-05-idol-types-proposal.md §2 · §3 · §4. 숫자는 가안(config/rules.json idol · data/idol-types.json).
+// 기준: 08-spec/systems/con-05-idol-types-proposal.md §2 · §3 · §4. 숫자는 가안(config/rules.json idol · data/idol-types.json).
 import idolJson from '../../data/idol-types.json';
 import tasksJson from '../../data/tasks.json';
 import type { Rules } from './config';

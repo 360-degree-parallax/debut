@@ -468,7 +468,7 @@
         {"id": "refuse", "label": "팬들 지갑으로 줄 세우는 건 안 된다고 한다", "effects": {"co.trust": -3, "group.opinion": 0.5, "me.conscience": 1}, "reply": null},
         {"id": "secret", "label": "받아 두고 영상통화 팬싸로 바꿔 부담을 줄인다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.balance": 400000, "co.trust": 1, "all.stamina": -2}, "fail": {"co.trust": -3, "all.stamina": -4}, "reply": null}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "ceo_prerec_streak", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 사녹은 다 간다", "blocking": false, "deadline": 240, "cooldown": 7,
@@ -481,7 +481,7 @@
         {"id": "refuse", "label": "일정을 줄이자고 한다", "effects": {"co.trust": -3, "all.stamina": 4, "all.rapport": 1}, "reply": null},
         {"id": "secret", "label": "대기실에서 몰래 교대로 재운다", "check": {"skill": "route", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "all.stamina": 3, "me.energy": -6}, "fail": {"co.trust": -2, "me.energy": -6}, "reply": null}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "ceo_diet_order", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 관리 지시", "blocking": false, "deadline": 300, "cooldown": 21,
@@ -494,7 +494,7 @@
         {"id": "refuse", "label": "전하지 않고 막는다", "effects": {"co.trust": -4, "m.rapport": 1, "me.conscience": 2}, "reply": null},
         {"id": "talk", "label": "본인과 먼저 이야기해 본다", "need": {"mind": 1}, "effects": {"co.trust": -1, "m.chemi": 2, "m.mental": 1}, "reply": "사실 저도 신경 쓰였어요. 같이 정해 주실래요?"}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "ceo_overseas_add", "side": "회사", "family": "대표 지시", "channel": "mail", "title": "대표 메일: 해외 행사 끼워 넣기", "blocking": false, "deadline": 300, "cooldown": 21,
@@ -506,7 +506,7 @@
         {"id": "adjust", "label": "하나만 받자고 조율한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 5}, "success": {"co.balance": 600000, "co.trust": 1, "all.stamina": -5}, "fail": {"co.balance": 600000, "co.trust": -1, "all.stamina": -8}, "reply": null},
         {"id": "refuse", "label": "활동 중엔 못 간다고 한다", "effects": {"co.trust": -4, "all.rapport": 1}, "reply": null}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "act_sasaeng_cam", "side": "팬", "channel": "news", "title": "출근길 금지 촬영", "blocking": false, "deadline": 240, "cooldown": 14,
@@ -518,7 +518,7 @@
         {"id": "notice", "label": "금지 촬영 공지를 올린다", "check": {"skill": "press", "apt": "head", "mod": 0}, "success": {"group.opinion": 1, "m.mental": 1}, "fail": {"group.opinion": -1, "m.mental": -2}, "reply": null},
         {"id": "route", "label": "동선을 매일 바꾼다", "effects": {"me.energy": -6, "m.mental": 2, "all.stamina": -2}, "reply": null}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "act_schedule_cancel", "side": "현장", "channel": "dm", "title": "오늘 무대, 설 수 있을까", "blocking": true, "deadline": 120, "cooldown": 7,
@@ -530,7 +530,7 @@
         {"id": "go", "label": "버텨 보자고 한다", "effects": {"m.stamina": -6, "m.mental": -5, "co.trust": 1, "mem:무리_강요:2:u": 1}, "reply": "…네, 해 볼게요"},
         {"id": "partial", "label": "무대만 서고 나머지는 뺀다", "check": {"skill": "coord", "apt": "head", "mod": 0}, "success": {"m.stamina": 8, "group.fandom": -0.3}, "fail": {"m.stamina": 2, "group.opinion": -1}, "reply": "무대는 할게요. 고마워요"}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "act_fan_obsess", "side": "멤버", "channel": "system", "title": "반응만 보는 밤", "blocking": false, "deadline": 300, "cooldown": 10,
@@ -542,7 +542,7 @@
         {"id": "together", "label": "같이 보면서 좋은 글만 짚어 준다", "effects": {"m.chemi": 2, "m.mental": 2, "me.energy": -4}, "reply": "이건 좀 웃기네요"},
         {"id": "leave", "label": "그냥 둔다", "effects": {"m.mental": -4}, "reply": null}
       ],
-      "source": "07-ideation/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
+      "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
     {
       "id": "sports_injury", "side": "현장", "channel": "dm", "title": "운동대회에서 다쳤어요", "blocking": true, "deadline": 120, "cooldown": 3,

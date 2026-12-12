@@ -1,7 +1,7 @@
 {
   "_about": "공백기 주간 모드(DEC-059) 가안 데이터. 매니저 행동 카드(네 갈래, con-05-offseason-rules §11-2)와 공백기 사건 14종(§13). 효과 키는 src/core/effects.ts 규칙. 숫자 · 확률(p)은 모두 가안(B-05 검증 전). major = 그날 하루 모드로 펼쳐 선택을 받음. hard = 조건이 맞으면 확률 없이 열림. 교육비 · 개인 돈은 기능 전이라 받지 않음(§14).",
   "status": "가안",
-  "source": "07-ideation/con-05-offseason-rules.md §11 · §13",
+  "source": "08-spec/systems/con-05-offseason-rules.md §11 · §13",
   "actions": [
     {
       "id": "p_rest",

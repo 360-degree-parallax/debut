@@ -9,7 +9,7 @@ DEC-069~072 등록 확인, 05-relations.md 반영. 전체 spec 지시서(DEC-065
 - 하트 대상, 개인 스토리, 매니저 나이, 시간·확률, 실제 게임 통합 검증: 미정.
 ## 개발 자료
 - [밸런스 V2](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/07-ideation/data/con05-relations-balance-v2.json)
-- [가드 개선](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/07-ideation/con-05-relations-guard-revision.md)
+- [가드 개선](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/08-spec/systems/con-05-relations-guard-revision.md)
 - [한줄평 87개](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/07-ideation/data/con05-oneliners.json)
-- [Voice Card 통합](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/07-ideation/con-05-voice-card-integration.md)
+- [Voice Card 통합](https://github.com/360-degree-parallax/debut/blob/codex/con05-relations/08-spec/systems/con-05-voice-card-integration.md)
 - 공백기 DEC-059 상세는 별도 과제.

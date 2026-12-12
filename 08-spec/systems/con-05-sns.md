@@ -1,7 +1,7 @@
 # CON-05 SNS · 팬 반응 — PULSE(공개) · BUZZ(팬 커뮤니티)
 
 작성: Claude, 2026-12-11. 상태: **매니저가 할 일 넷 확정(DEC-087), 화면 · 값 · 글은 가안.**
-근거: RES-088(게임 안 SNS · 팬 반응, 원문 대조 전) · RES-083 · RES-084 · RES-053 · RES-059(준익, 구조만) · [팬덤 생태계 v1](../04-scenario/bloom-archive/bloom-fandom-ecosystem-v1.md)(서바이벌판, 역할 분리만 가져옴) · [채팅](con-05-chat.md) · [활동기](con-05-activity.md). 자리: '소식' 탭 안(DEC-080).
+근거: RES-088(게임 안 SNS · 팬 반응, 원문 대조 전) · RES-083 · RES-084 · RES-053 · RES-059(준익, 구조만) · [팬덤 생태계 v1](../../04-scenario/bloom-archive/bloom-fandom-ecosystem-v1.md)(서바이벌판, 역할 분리만 가져옴) · [채팅](con-05-chat.md) · [활동기](con-05-activity.md). 자리: '소식' 탭 안(DEC-080).
 
 ## 0. 근거에서 읽은 것
 | 사실 | 등급 | 해석 → 적용 |

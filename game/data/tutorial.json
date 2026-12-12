@@ -1,5 +1,5 @@
 {
-  "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 자리글 18칸 + 확정 2칸은 Codex 검토안(docs/text-handoff/codex-copy-tutorial-review-2026-12-12.md · codex-copy-pilot-review-2026-12-12.md 1A · 1B)으로 채움(2026-12-13). 첫 주 장면 대본은 data/tutorial-scenes.json. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
+  "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록) 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 자리글 18칸 + 확정 2칸은 Codex 검토안(docs/text-handoff/codex-copy-tutorial-review-2026-12-12.md (지움 — git 기록) · codex-copy-pilot-review-2026-12-12.md (지움 — git 기록) 1A · 1B)으로 채움(2026-12-13). 첫 주 장면 대본은 data/tutorial-scenes.json. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
   "status": "가안",
   "managerName": { "placeholder": "매니저 이름을 입력해 주세요", "confirm": "이름 알려 주기" },
   "fwScenes": [

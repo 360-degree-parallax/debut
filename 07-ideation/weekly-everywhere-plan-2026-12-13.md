@@ -1,6 +1,6 @@
 # 주간표를 게임 전체로 — A1 옛 카드 정리 · A2 데뷔 뒤 주간표 (기획안, 2026-12-13)
 
-> 상태: 기획안(사용자 결정 전 항목은 「정할 것」). 바탕: [방향 정리](direction-and-next-2026-12-13.md), Codex PR #14 주간 운영, `game/docs/card-system-plan-2026-12-13.md`, `rules.activity`(con-05-activity · DEC-085 · DEC-090).
+> 상태: 기획안(사용자 결정 전 항목은 「정할 것」). 바탕: [방향 정리](direction-and-next-2026-12-13.md), Codex PR #14 주간 운영, `game/docs/plans/card-system-plan-2026-12-13.md`, `rules.activity`(con-05-activity · DEC-085 · DEC-090).
 > 코드는 #14가 합쳐진 뒤 시작. 글(주간 목표 이름 · 사건 · 결과물 글)은 Codex.
 
 ## 결론

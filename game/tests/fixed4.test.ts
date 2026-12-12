@@ -1,4 +1,4 @@
-// 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md 인수 기준) + 데뷔조 4명(DEC-116).
+// 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록) 인수 기준) + 데뷔조 4명(DEC-116).
 // 새 저장만 새 흐름, 옛 저장(select · 첫 주 진행 중)은 그대로.
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';

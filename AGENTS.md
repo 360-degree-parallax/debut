@@ -47,7 +47,7 @@
 
 
 ## Codex ↔ Claude 협업 · PR 댓글 소통 — 사용자 확정 (2026-12-12)
-- **Codex가 Claude 확인 없이 바로 해도 되는 것**: 기획 문서(`04-scenario/`, `07-ideation/`, `game/docs/text-handoff/`, `game/docs/asset-plan-*.md`), 화면 글(데이터의 `_todo: codex` 자리 · 「(자리글)」 바꾸기), 에셋 파일(`game/public/**`), 에셋 배치 데이터(`game/data/scene-map.json`, `roster-profile.json`의 portrait · concept 같은 표). 그림 목록은 빌드 때 자동으로 읽히니(`tools/art-plugin.mjs`) 파일을 넣고 배치 표만 고치면 됨.
+- **Codex가 Claude 확인 없이 바로 해도 되는 것**: 기획 문서(`04-scenario/`, `07-ideation/`, `game/docs/text-handoff/`, `game/docs/assets/asset-plan-*.md`), 화면 글(데이터의 `_todo: codex` 자리 · 「(자리글)」 바꾸기), 에셋 파일(`game/public/**`), 에셋 배치 데이터(`game/data/scene-map.json`, `roster-profile.json`의 portrait · concept 같은 표). 그림 목록은 빌드 때 자동으로 읽히니(`tools/art-plugin.mjs`) 파일을 넣고 배치 표만 고치면 됨.
 - **화면 글(텍스팅)은 전부 Codex** — 사용자 확정 (2026-12-12). 첫 7일 대사 포함. Claude는 글을 쓰지 않고 키 · 「(자리글)」 자리 · 코드 · 검수만. 인계: `game/docs/text-handoff/codex-all-text-2026-12-12.md`.
 - **Codex도 코딩함 — Claude와 겹치지 않는 범위에서** — 사용자 확정 (2026-12-12). 기획은 사용자, 코드는 Claude · Codex가 나눠 씀.
   - 겹침 막기: Codex는 시작 전에 PR(초안 PR도 됨) 설명 맨 위에 **「맡은 범위」**(기능 이름 + 고칠 파일 목록)를 적음. Claude는 열린 Codex PR의 파일을 그 PR이 합쳐질 때까지 고치지 않고, Claude가 작업 중인 파일은 `game/docs/claims.md`(없으면 PR 댓글)에 적어 둠. 공통 파일(`model.ts` · `rules.json` · `main.tsx` · `App.tsx` · `game.ts`)은 둘 다 고칠 수 있지만 몇 줄만, 큰 변경은 PR 댓글로 먼저 알림.

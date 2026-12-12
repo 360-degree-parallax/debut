@@ -1,6 +1,6 @@
 # 지시서 — 튜토리얼 배경 일러스트 (2026-12-13)
 
-받는 사람: 그림 담당(Codex · 사용자 · 그림 도구). 목록 · 우선순위의 근거는 [asset-plan-tutorial-2026-12-13.md](./asset-plan-tutorial-2026-12-13.md).
+받는 사람: 그림 담당(Codex · 사용자 · 그림 도구). 목록 · 우선순위의 근거는 [asset-plan-tutorial-2026-12-13.md](asset-plan-tutorial-2026-12-13.md).
 
 ## 공통 규격
 | 항목 | 값 |

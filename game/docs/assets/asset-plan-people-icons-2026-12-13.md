@@ -97,7 +97,7 @@ public/icons 조사 결과 하단 tab 5개가 24×24 선형, kind 6·news 4·sta
 - [ ] 공식 게시 보류, 이력 동의 없음, 미팅 미실행, 전화 대신 LINK에서 잘못된 아이콘·삽화가 없는지 본다.
 - [ ] 움직임 끄기·다크 모드·큰 글씨에서 확인한다. Claude가 연결 전 파일명과 표정 키를 최종 확인한다.
 
-검토 근거는 Claude 브랜치 cf4798b의 game/docs/asset-brief-tutorial-people-icons-2026-12-13.md, game/data/tutorial-scenes.json, expression-alias.json, hand.json, game/src/core/cardboard.ts, coach.ts, game/src/ui/CardBoard.tsx, cardboard.css, Chat.tsx 및 DAY 1~7 대본이다. 실행 코드와 게임 에셋에는 변경이 없다.
+검토 근거는 Claude 브랜치 cf4798b의 game/docs/assets/asset-brief-tutorial-people-icons-2026-12-13.md, game/data/tutorial-scenes.json, expression-alias.json, hand.json, game/src/core/cardboard.ts, coach.ts, game/src/ui/CardBoard.tsx, cardboard.css, Chat.tsx 및 DAY 1~7 대본이다. 실행 코드와 게임 에셋에는 변경이 없다.
 
 ## 8. 사용자 작화용 장면 설계 · 어디서 그림이 필요해지는가
 

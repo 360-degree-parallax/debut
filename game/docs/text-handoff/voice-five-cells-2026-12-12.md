@@ -1,6 +1,6 @@
 # 기질 · 화법 다섯 칸 — Codex 작업표 (2026-12-12)
 
-**P0-03 · 집필 가안**　[Voice Card 규칙](../../../07-ideation/con-05-voice-card-rules.md) · [전체 인계](codex-all-text-2026-12-12.md) · [실제 말높이 판정](../../src/text/voice.ts) · [채팅 변형 선택](../../src/core/chat.ts)
+**P0-03 · 집필 가안**　[Voice Card 규칙](../../../08-spec/systems/con-05-voice-card-rules.md) · [전체 인계](codex-all-text-2026-12-12.md) · [실제 말높이 판정](../../src/text/voice.ts) · [채팅 변형 선택](../../src/core/chat.ts)
 
 한 장면에서 이 사람이 얻어 가려는 답을 하나 고른다. 남들 앞에서 해도 되는 말, 매니저에게만 확인하는 일, 끝내 말하지 못하고 손으로 하는 일을 나눈다. 시점은 매니저에 둔다. 멤버의 속마음은 집필 메모로만 쓴다.
 

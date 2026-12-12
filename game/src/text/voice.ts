@@ -1,5 +1,5 @@
 // 목소리 카드: 발화 때 계산하는 결과(DEC-060). 기질(DEC-061) · 화법(DEC-072) · 관계 · 상태 · 채널.
-// 규칙은 07-ideation/con-05-voice-card-rules.md [제안]. 텍스트가 관계값을 바꾸지 않는다.
+// 규칙은 08-spec/systems/con-05-voice-card-rules.md [제안]. 텍스트가 관계값을 바꾸지 않는다.
 import type { Rules } from '../core/config';
 import type { Channel, GameState, Member } from '../core/model';
 import { band3, mgrType, stage, type Band3 } from '../core/relations';

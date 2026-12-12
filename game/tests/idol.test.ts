@@ -1,4 +1,4 @@
-// 아이돌 유형(DEC-074) 판정 시험. 기준: 07-ideation/con-05-idol-types-proposal.md §2 · §3 · §4 · §5
+// 아이돌 유형(DEC-074) 판정 시험. 기준: 08-spec/systems/con-05-idol-types-proposal.md §2 · §3 · §4 · §5
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay, type Hooks } from '../src/core/day';

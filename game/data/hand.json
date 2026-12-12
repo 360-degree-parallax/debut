@@ -1,5 +1,5 @@
 {
-  "_about": "하루 업무 카드(DEC-078 → DEC-101 개편, 07-ideation/con-05-task-cards.md). DEC-101: 손패는 조건이 맞을 때만 오는 제안(grow · chance) · 급한 일(urgent) · 후속(follow, 엔진은 followup.ts)만, 기본 프로그램은 config/rules.json hand.programs(직접 일정 잡기). kinds = 카드 종류 6(분류 라벨일 뿐), kindOf = 업무마다 종류 하나, when = 제안이 오는 조건 낱말(debuted = 데뷔한 뒤). 고정 메뉴(연습 맡기기 · 쉬게 하기 방식 셋)는 업무(TaskDef)와 같은 모양으로 fixed에, 손패 카드 틀 · 이유 문장은 urgent · grow · chance에. 숫자(문턱 여유 · 시한 · 장 수 · 다시 뽑기)는 config/rules.json hand. 효과량 · 문장은 모두 가안. 문장에 숫자를 넣지 않는다(숨김 값 보호). {이름} · {이름A} · {이름B} · {축}은 글 엔진이 채움.",
+  "_about": "하루 업무 카드(DEC-078 → DEC-101 개편, 08-spec/systems/con-05-task-cards.md). DEC-101: 손패는 조건이 맞을 때만 오는 제안(grow · chance) · 급한 일(urgent) · 후속(follow, 엔진은 followup.ts)만, 기본 프로그램은 config/rules.json hand.programs(직접 일정 잡기). kinds = 카드 종류 6(분류 라벨일 뿐), kindOf = 업무마다 종류 하나, when = 제안이 오는 조건 낱말(debuted = 데뷔한 뒤). 고정 메뉴(연습 맡기기 · 쉬게 하기 방식 셋)는 업무(TaskDef)와 같은 모양으로 fixed에, 손패 카드 틀 · 이유 문장은 urgent · grow · chance에. 숫자(문턱 여유 · 시한 · 장 수 · 다시 뽑기)는 config/rules.json hand. 효과량 · 문장은 모두 가안. 문장에 숫자를 넣지 않는다(숨김 값 보호). {이름} · {이름A} · {이름B} · {축}은 글 엔진이 채움.",
   "status": "가안",
   "fixed": [
     {

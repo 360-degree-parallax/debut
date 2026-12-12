@@ -353,7 +353,7 @@ export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-// ── 새 저장 첫 출근 · 단체 인사(DEC-114, 07-ideation/first-two-days-tutorial-flow.md 화면 1 · 2) ──
+// ── 새 저장 첫 출근 · 단체 인사(DEC-114, 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록) 화면 1 · 2) ──
 // 네 명은 이미 배정됨. 소개 버튼은 화면만 넘기고(기록만 저장), 「안내 건너뛰기」도 일정 · 재화를 안 바꿈. 프로필은 선택 — 닫으면 같은 화면.
 /** 첫 출근 · 단체 인사: Codex 대본으로 시작한 판은 대본 화면(ScriptIntro), 옛 저장 · 시험 시작은 예전 화면. */
 export function FixedIntro({ s, run }: { s: GameState; run: Run }) {

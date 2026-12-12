@@ -1,5 +1,5 @@
 {
-  "_about": "데뷔 역할 회의 · 콘셉트 회의(DEC-095, 07-ideation/con-05-debut-album.md). 엔진은 src/core/team.ts(역할) · src/core/concept.ts(콘셉트 회의). 콘셉트 이름 · 글은 모두 새로 지은 가안(실존 그룹 · 곡 · 콘셉트 이름 아님). axes = 이 콘셉트가 요구하는 실력 축(숨김 맞음 계산), buzz = 겹치면 맞음이 오르는 BUZZ 신호 종류, ceo = 숨은 대표 성향별 선호(높을수록 밂), pub · core = 대중 인지 · 코어팬 쌓이는 배율, stamina = 결정 때 연습 고생(체력 −). 숫자는 모두 가안.",
+  "_about": "데뷔 역할 회의 · 콘셉트 회의(DEC-095, 08-spec/systems/con-05-debut-album.md). 엔진은 src/core/team.ts(역할) · src/core/concept.ts(콘셉트 회의). 콘셉트 이름 · 글은 모두 새로 지은 가안(실존 그룹 · 곡 · 콘셉트 이름 아님). axes = 이 콘셉트가 요구하는 실력 축(숨김 맞음 계산), buzz = 겹치면 맞음이 오르는 BUZZ 신호 종류, ceo = 숨은 대표 성향별 선호(높을수록 밂), pub · core = 대중 인지 · 코어팬 쌓이는 배율, stamina = 결정 때 연습 고생(체력 −). 숫자는 모두 가안.",
   "status": "가안",
   "source": "DEC-095(사용자 확정 2026-12-12) · con-05-debut-album §1 · §2",
   "concepts": [

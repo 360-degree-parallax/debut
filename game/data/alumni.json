@@ -1,7 +1,7 @@
 {
   "_about": "떠난 멤버 근황(DEC-098) 글. 엔진은 src/core/alumni.ts · alumni-night.ts · alumni-chat.ts. 숫자 · 숨김 값 이름을 넣지 않는다. 실제 그룹 · 사람 · 회사 · 방송 이름은 쓰지 않음. 칸: {이름} 떠난 사람 · {출신} 어디 출신 · {그룹} 우리 그룹 · {회사} 우리 회사 · {기자} · {라이벌} 라이벌 그룹 · {라이벌회사}. news[갈 길] = 단계마다 글 묶음(마지막 단계는 되풀이)",
   "status": "가안",
-  "source": "07-ideation/con-05-next-gen.md §3(솔로 · 배우 · 은퇴 · 라이벌 회사), DEC-089(바깥 인물 · 라이벌), DEC-098",
+  "source": "08-spec/systems/con-05-next-gen.md §3(솔로 · 배우 · 은퇴 · 라이벌 회사), DEC-089(바깥 인물 · 라이벌), DEC-098",
   "why": { "exit": "탈퇴", "select": "셀렉에서 안 뽑음", "pass": "보낸 후보", "miss": "놓친 후보", "cut": "데뷔조에서 빠짐" },
   "origin": { "exit": "{그룹} 출신", "select": "연습생 출신", "pass": "연습생 출신", "miss": "연습생 출신", "cut": "{회사} 연습생 출신" },
   "path": { "solo": "솔로 가수", "actor": "배우 · 예능", "retire": "연예계를 떠남", "rival": "라이벌 회사" },

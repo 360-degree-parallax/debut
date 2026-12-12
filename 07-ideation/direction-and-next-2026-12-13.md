@@ -1,6 +1,6 @@
 # 방향 정리와 다음 기획 후보 — 2026-12-13
 
-> 상태: 기획 후보(사용자 우선순위 결정 전). 근거: Codex 최근 작업(PR #14 주간 운영 · `game/docs/card-system-plan-2026-12-13.md` · `studio-map-and-opportunity-plan-2026-12-13.md` · 인물 아이콘 기획), DEC-101~132, `flow-to-debut`, `money-recognition-uses`, 프로젝트 비전. 사용자 확인: "최근 Codex 작업물이 내 방향과 일치".
+> 상태: 기획 후보(사용자 우선순위 결정 전). 근거: Codex 최근 작업(PR #14 주간 운영 · `game/docs/plans/card-system-plan-2026-12-13.md` · `studio-map-and-opportunity-plan-2026-12-13.md` · 인물 아이콘 기획), DEC-101~132, `flow-to-debut`, `money-recognition-uses`, 프로젝트 비전. 사용자 확인: "최근 Codex 작업물이 내 방향과 일치".
 
 ## 결론
 - 게임이 **「하루 카드 두 장 고르기」에서 「한 주를 짜 두고, 네 명이 알아서 움직이는 걸 보다가, 내가 있어야 하는 순간에 판단하는 매니저 게임」으로** 옮겨 가는 중. 이 방향이 맞다면, 다음 기획은 이 틀을 **데뷔 뒤까지 넓히고**, 남은 **두 기둥(AI 채팅 · 수집)** 을 이 틀에 붙이는 것.

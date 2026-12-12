@@ -1,4 +1,4 @@
-// 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md). 화면 · 브라우저 API 없음.
+// 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록)). 화면 · 브라우저 API 없음.
 // 새 저장(opening.flow 'fixed4')만. 상태 = opening.t4(소개 · 카드 보장 날 · 첫 결과 · 둘째 날 결과 · LINK) — 각각 따로 저장해 불러와도 다시 만들지 않음.
 // 글 = data/tutorial.json(문서 원고 그대로, 없는 글은 「(자리글)」) · 담당 4명 · 소개 줄 = data/first-cast.json · 첫인사 = data/opening.json select.teamCard.
 // 일정 · 방식 · 판정은 기존 엔진 그대로(손패 · 업무 큐 · 판정) — 여기는 기록 · 연락 · 보여 줄 것만 정한다. 숨김 값은 내보내지 않음.

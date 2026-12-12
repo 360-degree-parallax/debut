@@ -1,5 +1,5 @@
 {
- "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-archive/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음. concept = [방송 이미지, 회사 포지션] 낱말 2개(각 8자 안팎, 화면 칩). 칩 문구는 기존 설정과 등장 행동을 기준으로 정리 — T06~T24는 04-scenario/bloom-archive/bloom-cast-19-sheets-claude.md 「방송 / 회사」 줄, T01~T05는 bloom-archive/bloom-cast-v5-feature-schema-claude.md(방송 라벨 · 포지션) · v5-names-appearance 역할. 인계: docs/text-handoff/concept-tags.md.",
+ "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-archive/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 08-spec/systems/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음. concept = [방송 이미지, 회사 포지션] 낱말 2개(각 8자 안팎, 화면 칩). 칩 문구는 기존 설정과 등장 행동을 기준으로 정리 — T06~T24는 04-scenario/bloom-archive/bloom-cast-19-sheets-claude.md 「방송 / 회사」 줄, T01~T05는 bloom-archive/bloom-cast-v5-feature-schema-claude.md(방송 라벨 · 포지션) · v5-names-appearance 역할. 인계: docs/text-handoff/concept-tags.md.",
  "members": [
   {
    "id": "T01",

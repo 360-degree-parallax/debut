@@ -1,7 +1,7 @@
 {
   "_about": "탈퇴 · 기사 대응 · 연례 행사(DEC-093) 글. 엔진은 src/core/life.ts · exit.ts · press.ts · annual.ts. 숫자 · 숨김 값 이름을 넣지 않는다. 실제 방송 · 시상식 이름은 쓰지 않음(RES-090은 구조만).",
   "status": "가안",
-  "source": "07-ideation/con-05-activity.md §5-1 · §5-2 · §8-1, RES-090(시기 · 라운드 구조), RES-089(계약 조건 구조)",
+  "source": "08-spec/systems/con-05-activity.md §5-1 · §5-2 · §8-1, RES-090(시기 · 라운드 구조), RES-089(계약 조건 구조)",
   "exit": {
     "signals": {
       "chat": ["…", "네", "괜찮아요", "알겠어요"],

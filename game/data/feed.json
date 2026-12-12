@@ -1,7 +1,7 @@
 {
-  "_about": "SNS · 팬 반응 글 틀(DEC-087, 07-ideation/con-05-sns.md). PULSE(공개) · BUZZ(팬 커뮤니티) · 팬 계정 8 · 멤버 글 초안 · 악플 · 라이벌(DEC-089) · 기자. 숫자는 config/rules.json feed. 모든 글 · 닉네임은 게임 안 가짜(실제 SNS · 커뮤니티 · 계정 · 다른 작품 글을 옮기지 않음). 글에 숫자 · 숨김 값 이름을 넣지 않는다. {이름} {그룹} {라이벌} {라이벌멤버} {업무} {닉} {기자} {회사} {라이벌회사} {무대}는 feed.ts가 채움.",
+  "_about": "SNS · 팬 반응 글 틀(DEC-087, 08-spec/systems/con-05-sns.md). PULSE(공개) · BUZZ(팬 커뮤니티) · 팬 계정 8 · 멤버 글 초안 · 악플 · 라이벌(DEC-089) · 기자. 숫자는 config/rules.json feed. 모든 글 · 닉네임은 게임 안 가짜(실제 SNS · 커뮤니티 · 계정 · 다른 작품 글을 옮기지 않음). 글에 숫자 · 숨김 값 이름을 넣지 않는다. {이름} {그룹} {라이벌} {라이벌멤버} {업무} {닉} {기자} {회사} {라이벌회사} {무대}는 feed.ts가 채움.",
   "status": "가안",
-  "source": "07-ideation/con-05-sns.md §1~§5 · DEC-087 · DEC-089(라이벌 · 기자) · DEC-091 가안 이름(라이벌 회사 · 음방)",
+  "source": "08-spec/systems/con-05-sns.md §1~§5 · DEC-087 · DEC-089(라이벌 · 기자) · DEC-091 가안 이름(라이벌 회사 · 음방)",
   "reporter": "연예부 한 기자",
   "rivalCompany": "노바 레이블",
   "shows": [

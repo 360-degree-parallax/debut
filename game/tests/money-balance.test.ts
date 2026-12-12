@@ -1,6 +1,6 @@
 // 회사 돈 균형 지킴이(2026-12-11, 값은 config 가안): 창업 → 데뷔 → 활동 순환을 470일까지(tests/year-sim.ts), 시드 30 × 방식 셋.
 // 목표: 섞기는 첫 정산 흑자가 2번째 활동(첫 컴백) 결산 무렵(데뷔 뒤 5~7.5달) · 회사가 쉽게 부자가 되지 않음 · 파산 위험은 한쪽으로 치우친 플레이만.
-// 표는 YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false, 보고서는 docs/balance-report-2026-12-11.md.
+// 표는 YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false, 보고서는 docs/balance-report-2026-12-11.md (지움 — git 기록).
 import { describe, expect, it } from 'vitest';
 import { moneySummary, simulateYear, type YearRun } from './year-sim';
 import type { Style } from './debut-sim';

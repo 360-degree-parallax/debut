@@ -1,6 +1,6 @@
 # DEBUT 주간 운영 · 2026-12-13
 
-[밸런스 인계 원문](text-handoff/claude-balance-changes-for-card-rework-2026-12-13.md) · 검토 기준 92bc06f
+[밸런스 인계 원문](../text-handoff/claude-balance-changes-for-card-rework-2026-12-13.md) · 검토 기준 92bc06f
 
 ![네 명의 개별 연습과 합동 안무 예시](studio.gif)
 

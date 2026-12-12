@@ -1,4 +1,4 @@
-// 데뷔곡 제작(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md · debut-preproduction-manager-flow.md).
+// 데뷔곡 제작(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json song(가안), 글은 data/songs.json(곡 설명은 기획 문서 원고, 나머지 자리글).
 // 시기(DEC-125 ①): 셋째 달 첫 아침(rules song.openDay) — 데뷔 평가 전. 평가는 곡을 채점하지 않아 고른 곡은 기록만 하고, 공개 기록 · 첫 결산은 데뷔 뒤 첫 활동(live)에 붙는다.
 // 흐름(새 저장 · 셋째 달): ① 데모 회의 — 후보 둘 중 한 곡(후보는 한 번 정하면 다시 뽑지 않음)

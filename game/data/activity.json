@@ -1,7 +1,7 @@
 {
   "_about": "활동기(DEC-085 · DEC-090) 글 데이터 · 일정 업무. 엔진은 src/core/activity.ts, 숫자는 config/rules.json activity. 방송 · 시상식 · 라이벌 이름은 DEC-091 가안(04-scenario/world-baseline.md, 실존 이름과 겹치는지 다시 확인 필요). 숫자 효과 · 문장은 모두 가안. 문장에 숫자를 넣지 않는다(숨김 값 보호). tasks는 data/tasks.json과 같은 모양(TaskDef) + act(활동 엔진 몫: stage = 무대 판정, pub = 대중 인지, core = 코어팬, album = 앨범 완성도, 숨김).",
   "status": "가안",
-  "source": "07-ideation/con-05-activity.md §2 · §3 · §4 · §5 · §6 · DEC-085 · DEC-089 · DEC-090 · DEC-091",
+  "source": "08-spec/systems/con-05-activity.md §2 · §3 · §4 · §5 · §6 · DEC-085 · DEC-089 · DEC-090 · DEC-091",
   "shows": [
     { "id": "chart_now", "name": "차트 나우", "station": "채널 오로라", "weekday": 1, "seat": 0.15, "easyNominee": true, "note": "독립 케이블. 신인에게 문이 넓음(DEC-091)" },
     { "id": "music_cube", "name": "뮤직 큐브", "station": "채널 오로라", "weekday": 2, "seat": 0, "note": "가안 보충 음방(DEC-091 표에 없음, 한 주 4~5회를 채우려고)" },

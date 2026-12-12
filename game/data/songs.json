@@ -1,5 +1,5 @@
 {
-  "_about": "데뷔곡 제작 화면 글 자리(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md · debut-preproduction-manager-flow.md). 엔진 src/core/song.ts, 화면 src/ui/SongWork.tsx. songs 안의 곡명 · 후렴 · 좋은 점 · 제작 노트 · 팬 반응 일부 · 화음 대사 = 기획 문서 원고 그대로(2026-12-12), 나머지는 Codex 검토안. 변수: {이름} 멤버 이름 · {곡} 곡명. 숨김 값(라포 · 가드 · 케미 · 기질 · 화법 · 포텐 · 성공 확률)은 글에 넣지 않음. DEC-125 추가: ui.take · rehearsal · concept · pulse.",
+  "_about": "데뷔곡 제작 화면 글 자리(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md). 엔진 src/core/song.ts, 화면 src/ui/SongWork.tsx. songs 안의 곡명 · 후렴 · 좋은 점 · 제작 노트 · 팬 반응 일부 · 화음 대사 = 기획 문서 원고 그대로(2026-12-12), 나머지는 Codex 검토안. 변수: {이름} 멤버 이름 · {곡} 곡명. 숨김 값(라포 · 가드 · 케미 · 기질 · 화법 · 포텐 · 성공 확률)은 글에 넣지 않음. DEC-125 추가: ui.take · rehearsal · concept · pulse.",
   "status": "가안",
   "songs": [
     {

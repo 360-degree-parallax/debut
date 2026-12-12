@@ -22,7 +22,7 @@ let full=c===1||d===0; if(step===3){lead=[full?'대표가 재생 바를 끝으�
 document.querySelector('main').innerHTML=`<header><b>DEBUT / 02</b><span>일신기획　·　운영 시안</span><button onclick="reset()">처음부터</button></header>
 <div><small>DAY ${8+day}　 /　${step?goals[g]:'WEEK PLAN'}</small><h1>${title}</h1></div>
 <nav>${days.map((v,i)=>`<div class="${day===i?'now':i===4?'deadline':''}"><time>${'월화수목금토일'[i]}</time>${v}</div>`).join('')}</nav>
-<figure><img alt="" src="../public/scene/portrait/${place}.webp"><div class="cast">${who.map(i=>`<img alt="${names[i]}" src="../public/roster/pixel/fullbody/T${codes[i]}.png">`).join('')}</div><figcaption>${['월요일　연습실','수요일　방송국 대기실','금요일　사무실','일요일　주간 기록'][step]}</figcaption></figure>
+<figure><img alt="" src="../../public/scene/portrait/${place}.webp"><div class="cast">${who.map(i=>`<img alt="${names[i]}" src="../../public/roster/pixel/fullbody/T${codes[i]}.png">`).join('')}</div><figcaption>${['월요일　연습실','수요일　방송국 대기실','금요일　사무실','일요일　주간 기록'][step]}</figcaption></figure>
 <section>${names.map((v,i)=>`<span><b>${v}</b><em>${[[ '녹화 대기','손목 주의','연습 가능','연습 가능'],[ '녹화 요청','연습 가능','촬영 대기','촬영 대기'],[c===1?'녹화 거절':'녹화 완료','휴식 요청','검토 중','검토 중'],[c===1?'녹화 거절':'녹화 완료',d===0?'휴식 필요':'휴식 완료',clip?'촬영 완료':'촬영 대기',clip?'촬영 완료':'촬영 대기']][step][i]}</em></span>`).join('')}</section>
 <article><b>${['금요일 · 대표와 영상 검토','LINK　표승재　13:05','단체 영상 검토',goals[g]+' · '+([full,deal,rest][g]?'목표 달성':'미완료')][step]}</b>${lead}</article>
 <aside>${opts.map(([t,s],i)=>`<${step===3?'div':'button'} class="opt" ${step===3?'':`aria-pressed="${i===pick}" onclick="selectOpt(${i})"`}><i>0${i+1}</i><span><strong>${t}</strong><em>${s}</em></span>${pick===i?'✓':''}</${step===3?'div':'button'}>`).join('')}</aside>

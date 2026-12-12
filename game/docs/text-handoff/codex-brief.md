@@ -12,7 +12,7 @@ DEBUT(K-POP 매니저 텍스트 게임, 웹)의 **화면 글을 쓰는 일**을 
 2. `game/docs/text-handoff/README.md` — 글 인계 총괄과 영역 문서 목록.
 3. `05-validation/codex-playtest-ux-code-improvements-2026-12-12.md` (지움 — git 기록) — 직접 쓴 플레이테스트. 글이 왜 필요한지의 배경.
 4. 쓰려는 파일의 `_about` 칸 — 파일마다 키 뜻이 적혀 있음.
-5. 말투 참고: `07-ideation/con-05-chat.md`(LINK 톡), `07-ideation/con-05-character-schema.md`(멤버 · 화법).
+5. 말투 참고: `08-spec/systems/con-05-chat.md`(LINK 톡), `08-spec/systems/con-05-character-schema.md`(멤버 · 화법).
 
 ## 2. 지금 할 일 (우선순위 순)
 

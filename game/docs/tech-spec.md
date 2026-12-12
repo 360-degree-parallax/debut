@@ -1,6 +1,6 @@
 # DEBUT 게임 — 기술 사양 (아이데이션 · 첫 개발 기준)
 작성: Claude, 2026-12-11. 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10 이후는 2026-12-11 구현 기준(코드와 맞춤).**
-근거: 개발 착수 인계(지움 — git 기록)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`07-ideation/con-05-relations-*.md`).
+근거: 개발 착수 인계(지움 — git 기록)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`08-spec/systems/con-05-relations-*.md`).
 
 ## 0. 한 줄
 **화면 없이 돌아가는 게임 엔진을 먼저 만들고, 화면은 엔진의 결과를 보여 주기만 한다.** 같은 시드 + 같은 행동이면 언제 다시 돌려도 같은 결과가 나온다.
@@ -30,7 +30,7 @@
 ## 3. 폴더
 ```
 game/
-  docs/            기술 사양 · 기획 대조(plan-gap)
+  docs/            기술 사양 · 작업 표시(claims) · text-handoff/ · assets/ · plans/ (README 참고)
   config/          rules.json: 값마다 status(확정|가안|…) · source
   data/            글 · 틀 데이터(한줄평 · 업무 · 사건 · 손패 · 셀렉 · 노트북 · 유형 · 시즌오프 · 후보 씨앗)
   src/core/        엔진(화면 · 브라우저 API 사용 금지)
@@ -110,7 +110,7 @@ game/
 ## 10. 하루 손패 — `src/core/hand.ts` (DEC-078)
 
 > DEC-101(§30)이 이 절의 고정 메뉴(연습 맡기기 · 쉬게 하기)를 「직접 일정 잡기」의 기본 프로그램으로 바꾸고, 손패를 조건 카드만으로 줄임. 아래는 DEC-078 때 설명.
-기준 문서: 07-ideation/con-05-task-cards.md §6. 값: `config/rules.json` hand · `data/hand.json`(모두 가안).
+기준 문서: 08-spec/systems/con-05-task-cards.md §6. 값: `config/rules.json` hand · `data/hand.json`(모두 가안).
 | 항목 | 내용 |
 |---|---|
 | 입력 | `GameState`(`st.hand`: day · seq · cards · rerolls · slots · played), `Rules` |
@@ -131,7 +131,7 @@ game/
 - 안 고른 칸의 남는 시간에 따로 주는 효과는 없다.
 
 ## 11. 창업 시작 · 데뷔조 셀렉 — `src/core/opening.ts` (DEC-076 · 077 · 081 · 100)
-기준 문서: 07-ideation/con-05-opening.md §2-2. 값: `config/rules.json` opening · `data/opening.json`.
+기준 문서: 08-spec/systems/con-05-opening.md §2-2. 값: `config/rules.json` opening · `data/opening.json`.
 | 항목 | 내용 |
 |---|---|
 | 새 판 | `newOpeningGame(seed, R, F)`: 멤버 0명 · 프롤로그. 후보 8명을 시드로 뽑고(`makeSelectCand`) 나머지 씨앗은 길마다 보충 풀로 나눔(`routeShares`) |
@@ -258,11 +258,11 @@ game/
 ## 21. 회사 돈 균형 · 1년 시뮬 (2026-12-11)
 - `tests/year-sim.ts`: debut-sim(셀렉 → 데뷔 평가) 뒤 같은 판을 활동 순환으로 이어 돌림(하루 = 손패, 공백기 = 주 루틴). 회사 제안 · 대출 · 투자에 정해진 규칙으로 답함. 표: `tests/year-sim.print.test.ts`(`YEAR_SIM` · `YEAR_SIM_DAYS` · `YEAR_SIM_OUT`) → `tools/year-report.mjs`.
 - 새 값 둘: `company.workIncome`(업무 · 사건 · 공백기 행동이 버는 돈 배율, `events.ts`에서 분류 없는 + 잔고 변화에 곱함) · `activity.settle.debutProduction`(데뷔 앨범 제작비 배율, `activity.ts` 쇼케이스). 나머지는 값만 바꿈(활동비 · 앨범 단가 · 제작비 · 데뷔 앨범 공제).
-- 지킴이 `tests/money-balance.test.ts`(시드 30 × 방식 셋 · 470일). 결과 · 남은 문제: `docs/balance-report-2026-12-11.md`.
+- 지킴이 `tests/money-balance.test.ts`(시드 30 × 방식 셋 · 470일). 결과 · 남은 문제: `docs/balance-report-2026-12-11.md` (지움 — git 기록).
 - 2026-12-12 손질(DEC-094, 값은 모두 가안): ① 연장한 데뷔 평가 기준 낮추기 `opening.extension.ease` · `easeMax`(`opening.ts` `debutTarget`, 연장 한 번마다 −2 · 최대 −8) ② 사건 그룹 쉼 `incidents.limits.restById`(`incidents.ts` `idResting`, 그 사건이 누구에게든 열리면 n일 동안 다시 안 열림, 미룬 급한 일 포함. `guard_check` 14일) ③ 1위 · 시상 값만(`activity.ranking.rivalComebackChance` 0.3 · `life.awards` 2 · 0.35) ④ 흑자 두 가지: 목표 장부 「회사 첫 월 흑자」(`first_plus`, `company.goalNeeds` plusMonths 1)와 「첫 정산 흑자(멤버 몫)」를 따로, 노트북 정산서 탭 · 회사 손익 탭에 한 줄(`notebook.ts` `blackPair`, 보이는 돈 숫자와 흑자 멤버 수만). 저장 판 그대로 6(새 저장 칸 없음). `year-sim`의 첫 1위 날은 활동마다 순위 기록이 비워지므로 그날그날 적게 고침. 지킴이 `tests/dec094.test.ts` · `money-balance.test.ts` 「1년 손질」.
-- 2026-12-12 손질 2(값은 모두 가안): ① 코어팬 바닥 `company.coreFloor`(`company.ts incomeGroup`: 월 수입 계산에만 인기 · 팬덤 = max(그 값, 코어팬 1000명당 15). 코어팬 = `activity.core` 합 × `fans.perCore`. 화면 값은 안 바뀜) ② 데뷔 앨범 제작비를 첫 결산 날로 `activity.settle.debutPayAtSettle`(`activity.ts`: 쇼케이스 때 `ActivityState.productionDue` 표시 → `settleCycle`에서 앨범 수입과 함께 냄. 선택 칸이라 저장 판 6 그대로, 옛 저장은 표시가 없어 두 번 안 냄. 컴백 앨범은 그대로 쇼케이스 날) ③ `incidents.limits.restById` settle_q 21일. 까닭 · 전후 표: `docs/balance-report-2026-12-11.md` 「2026-12-12 손질 2」. 지킴이 `money-balance.test.ts` 「1년 손질 2」.
+- 2026-12-12 손질 2(값은 모두 가안): ① 코어팬 바닥 `company.coreFloor`(`company.ts incomeGroup`: 월 수입 계산에만 인기 · 팬덤 = max(그 값, 코어팬 1000명당 15). 코어팬 = `activity.core` 합 × `fans.perCore`. 화면 값은 안 바뀜) ② 데뷔 앨범 제작비를 첫 결산 날로 `activity.settle.debutPayAtSettle`(`activity.ts`: 쇼케이스 때 `ActivityState.productionDue` 표시 → `settleCycle`에서 앨범 수입과 함께 냄. 선택 칸이라 저장 판 6 그대로, 옛 저장은 표시가 없어 두 번 안 냄. 컴백 앨범은 그대로 쇼케이스 날) ③ `incidents.limits.restById` settle_q 21일. 까닭 · 전후 표: `docs/balance-report-2026-12-11.md` (지움 — git 기록) 「2026-12-12 손질 2」. 지킴이 `money-balance.test.ts` 「1년 손질 2」.
 ## 22. 탈퇴 · 기사 대응 · 연례 행사 — `src/core/life.ts` · `exit.ts` · `press.ts` · `annual.ts` (DEC-093)
-기준: 07-ideation/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤, 공백기 주간도 같은 길). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
+기준: 08-spec/systems/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤, 공백기 주간도 같은 길). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
 | 항목 | 내용 |
 |---|---|
 | 탈퇴 조건 | 밤마다 멤버별 `low` +1(의욕 또는 멘탈 < bottom 25 · 라포 < 45), 아니면 −2. `exitNeedDays` = 21 × 0.6^약한 고리(최소 7) |
@@ -279,7 +279,7 @@ game/
 - 하지 않음: 방출 버튼 · 리듬 입력 미니게임 · 실제 방송 이름 · 돈으로 손해 없이 지우기. [확인 필요] 운동대회 · 복면 예능이 하루 칸(업무)을 쓰는지는 정하지 않음(지금은 장면 + 밤 판정만).
 
 ## 23. 팀 역할 · 콘셉트 회의 — `src/core/team.ts` · `concept.ts` (DEC-095)
-기준: 07-ideation/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만(그룹명 투표와 같음), 빠른 시작 판은 개발자 도구로.
+기준: 08-spec/systems/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만(그룹명 투표와 같음), 빠른 시작 판은 개발자 도구로.
 | 항목 | 내용 |
 |---|---|
 | 날짜 | con-05-debut-album §1-1대로: 데뷔 평가 통과 → **1일 아침 역할 회의** → 역할을 정한 다음 날(**2일 아침**) 단톡 그룹명 투표(`game.ts endDay`: `groupVoteDue` + `rolesDoneBefore` = 역할을 어제까지 정함, 날이 없는 옛 저장은 정한 것으로 봄). 모달 줄은 그대로(역할 회의가 투표보다 먼저) |
@@ -301,7 +301,7 @@ game/
 - 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기.
 
 ## 24. 떠난 멤버 근황 — `src/core/alumni.ts` · `alumni-night.ts` · `alumni-chat.ts` (DEC-098)
-기준: 07-ideation/con-05-next-gen.md §3(DEC-098은 「떠난 멤버 근황」만 확정). 값: `config/rules.json` alumni · 글: `data/alumni.json`(모두 가안). 상태: `GameState.alumni`(선택 칸 — 저장 판 6 그대로, 옛 판은 처음 쓸 때 `otherCompany` · `life.left`에서 이름만으로 채움). 밤: `life-night.ts lifeNight` 끝에 `alumniNight`(공백기 주간도 같은 길). 난수는 `alumni.seed` + id · 날짜(게임 난수 안 건드림).
+기준: 08-spec/systems/con-05-next-gen.md §3(DEC-098은 「떠난 멤버 근황」만 확정). 값: `config/rules.json` alumni · 글: `data/alumni.json`(모두 가안). 상태: `GameState.alumni`(선택 칸 — 저장 판 6 그대로, 옛 판은 처음 쓸 때 `otherCompany` · `life.left`에서 이름만으로 채움). 밤: `life-night.ts lifeNight` 끝에 `alumniNight`(공백기 주간도 같은 길). 난수는 `alumni.seed` + id · 날짜(게임 난수 안 건드림).
 | 항목 | 내용 |
 |---|---|
 | 기록 | 떠나는 순간 `noteAlumni(st, R, members, why, met)`: `exit.ts leave`(탈퇴, met = 남은 멤버) · `opening.ts confirmTeam`(셀렉에서 안 뽑음, met = 고른 5명) · `passCandidate`(보낸 후보) · `openingNight`(놓친 후보) · `finishDebut`(데뷔조에서 빠짐, met = 남는 멤버). 보낸 · 놓친 후보는 `track.others`(4)명까지만. 같은 id는 한 번만 |
@@ -438,7 +438,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | `flat` · 그 밖 | 무표정 | `call_cant_sleep` 등 |
 
 - **깜빡임 없게**: `Face`가 새 표정 그림을 미리 받은 뒤에 바꾼다(그동안 앞 그림 유지, `width/height` 고정, 같은 96 틀). 전화가 올 때 `PreloadArt`로 통화 중 쓸 그림을 미리 받음.
-- **통화 창 시안**(`docs/prototypes/link-call.html`): 받으면 얼굴이 사연 표정으로 바뀌고 없으면 무표정 — 지금 `.call-*`가 이미 같은 구조라 표정 바뀜만 반영(얼굴 크기 96 · 키 큰 폰 192는 그대로).
+- **통화 창 시안**(`docs/plans/prototypes/link-call.html`): 받으면 얼굴이 사연 표정으로 바뀌고 없으면 무표정 — 지금 `.call-*`가 이미 같은 구조라 표정 바뀜만 반영(얼굴 크기 96 · 키 큰 폰 192는 그대로).
 - **NPC 얼굴**: `NpcFace`(`ui/Npc.tsx`) — `roster/pixel/npc/<who>.png`(ceo · trainer · senior)가 목록에 있으면 48px(96 그림의 정수배, pixelated), 없거나 `manager`(나)면 아무것도 안 그림(이름표만). 첫 7일 말풍선(`FirstWeek`) 왼쪽 · 오프닝 LINK 「대표」 말풍선 · 7일째 보고서 대표 한 줄.
 - **장면 배경**: `SCENE_ART`(`Npc.tsx`) `day1-intake` · `day7-report` → `scene/ceo-office.png`, `day2-schedule` · `day3-approach` → `scene/practice-room.png`(파일이 목록에 생기면 자동, 지금은 없어 안 보임). 대화 창 위 `.scene-art`: 폭에 맞춰 cover, 높이 `clamp(72px, 16dvh, 150px)`(한 화면 규칙), pixelated, 아래로 면 색(`--scene-fade`)으로 어둡게. 정지 그림이라 움직임 줄이기와 무관, 다크 · 라이트 모두 토큰 색.
 - **NPC 전신**: `roster/pixel/npc-fullbody/<who>.png`(64×64)가 목록에 있으면 `SceneArt`가 배경 바닥선(y=160/180, cover 배율 s의 아래 20s)에 발을 맞춰 세움(1배, 키 큰 화면 min-height 1000px은 2배, pixelated). 장면 대사에 나온 NPC(매니저 제외)를 가로로 나눠 세우고 지금 말하는 사람은 앞 · 또렷, 나머지는 흐리게. 배경이 없는 장면은 안 서고, 움직임 줄이기면 전환 없음.
@@ -452,7 +452,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 화면: 수첩 멤버 카드 = 이름 줄 아래 은색 칩 2개 + 한 줄 「출신 · 특기 …」(`ORIGIN_LINE`로 사람이 읽는 말: 오디션 출신 · 이적생 …) · 수첩 상세 얼굴 줄 아래 칩 · 프로필 카드 머리 칩. 스타일은 `notebook.css`(`.concept-chip`).
 
 ## 35. 와이어프레임 v2 — 오늘 · 카드 · 결과 (DEC-108, 2026-12-12)
-사양: `docs/wireframe-v2-2026-12-12.md` ①②③ + 상태줄. 엔진(`src/core`)은 바꾸지 않음(화면 글 표만 `data/hand.json` `home`, 타입 `HandData.home`). 숨김 값 · 숫자(관계 · 기질 …)는 화면에 안 나옴.
+사양: `docs/plans/wireframe-v2-2026-12-12.md` ①②③ + 상태줄. 엔진(`src/core`)은 바꾸지 않음(화면 글 표만 `data/hand.json` `home`, 타입 `HandData.home`). 숨김 값 · 숫자(관계 · 기질 …)는 화면에 안 나옴.
 - **파일**: `ui/DayHand.tsx`(화면 상태 · 조립) · `ui/DayParts.tsx`(`Hero` · `FaceCrop` · `FacePh` · `Chips` · `PickHead` · `MainBar`) · `ui/wf2.css` · `ui/StatusBar.tsx` + `ui/statusbar.css`. 오늘 칸 가장자리 여백은 `.pane-today.is-scene`가 −10px 여백으로 장면을 끝까지 닿게 함(`silver.css`는 안 건드림 — `.wrap.app …` 선택자로 이김).
 - **화면 상태**(`DayHand`, 엔진 결과와 무관): 하위 화면(방식 · 멤버 · 직접 일정 잡기, `Choices` 목록 그대로) → 카드 목록(②, 타일을 누르면 `target`) → 홈(①). 이전처럼 첫 빈 칸을 자동으로 열지 않음 — 홈에서 타일을 눌러야 카드 목록. 카드 하나를 고른 뒤(`pickUid`, 처음엔 첫 카드) 주 버튼 「○○에 넣기」로 넣음(예전엔 누르면 바로 넣음). 숫자 1~9 키 = 카드 고르기.
 - **① 홈**: 장면 히어로(높이 `clamp(150px, 28dvh, 236px)`, 배경 = 오늘 첫 일정 업무의 장면 `scene-map.json`, 없으면 연습실) · 장소 칩(`placeGoal`) · 오늘 일하는 멤버 전신 128px(팀 업무는 모두) · 누르면 멤버 상세(예전 얼굴 줄 `.faces` 대신). 「오늘 무엇을 할까」 명조 20px · 본업 평균/기준 · 오전/오후 타일 · 위험 줄 · 연락 줄(`.contact`, 답 기다리는 멤버 얼굴 · 수 → 채팅 탭, 긴 톡 알림도 한 줄) · 「방식 바꾸기」 · 「안내 건너뛰기」 링크 · 접힌 「오늘 아침 소식」(브리핑) · 아래 고정 주 버튼 「하루 시작」 56px.

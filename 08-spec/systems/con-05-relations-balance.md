@@ -13,7 +13,7 @@
 |로열|60|기본 소속 유지 의향|
 초기 존중/가드 낮음, 비즈니스/크랙 낮음, 잔류, 관계 S=30 단계1. 새 양방향 쌍은 동일값 1회 생성, 기존 구성원 관계 재설정 금지. 회사/매니저가 실제 변경되면 새 대상의 기본값 사용, 구 대상 기록 보존. 모든 초기 기억/꼬리표 없음. 배틀25는 초기 잠재 경쟁 수치, 실제 경쟁 행동 기록은 0. 24인 포텐 씨앗/기질/화법으로 시작 관계 차등 없음.
 ## 변화량 30종
-단위 %p. 아래는 대표 사건 제안, 아직 발생하지 않은 사건에 적용 금지. JSON: [con05-relations-balance.json](data/con05-relations-balance.json).
+단위 %p. 아래는 대표 사건 제안, 아직 발생하지 않은 사건에 적용 금지. JSON: [con05-relations-balance.json](../../07-ideation/data/con05-relations-balance.json).
 |사건 ID|대상|등급|변화|기억|
 |---|---|---|---|---|
 |schedule_adjust|manager|routine|rapport +2|일정_조정|
