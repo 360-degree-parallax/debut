@@ -20,6 +20,7 @@ import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } fr
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen } from './feed';
+import { centerId, conceptEffect, conceptReview, stageCore } from './team';
 
 // ── 데이터 ──────────────────────────────────────────
 export interface ActMeta { stage?: boolean; showcase?: boolean; prerec?: boolean; fansign?: boolean; variety?: boolean; album?: number; albumBy?: SkillId; pub?: number; core?: number }
@@ -60,6 +61,8 @@ export interface CycleRecord {
   albumSales: number; revenue: number; production: number;
   music: 'low' | 'mid' | 'high'; opinion: 'up' | 'flat' | 'down'; producer: string;
   next: number | null; closed: boolean;
+  /** 「이번 콘셉트 평」(DEC-095, 콘셉트를 정한 순환만) */
+  concept?: { name: string; title: string; text: string };
 }
 export interface AwardResult {
   year: number; day: number; award: string; prize: string | null; seen: boolean;
@@ -121,8 +124,8 @@ export function windowOf(day: number, cal: Calendar, R: Rules): { phase: ActPhas
   return { phase: 'gap', comeback: later.length ? Math.min(...later) : null };
 }
 
-/** 그룹 얼굴: 매혹 + 장악이 가장 높은 멤버(대중이 그룹을 아는 한 멤버). */
-const centerOf = (st: GameState) => st.members.reduce<Member | null>((a, b) => (!a || b.skills.allure + b.skills.stage > a.skills.allure + a.skills.stage ? b : a), null);
+/** 그룹 얼굴: 매니저가 정한 센터(DEC-095). 없으면 매혹 + 장악이 가장 높은 멤버(대중이 그룹을 아는 한 멤버). */
+const centerOf = (st: GameState) => st.members.find((m) => m.id === centerId(st)) ?? st.members.reduce<Member | null>((a, b) => (!a || b.skills.allure + b.skills.stage > a.skills.allure + a.skills.stage ? b : a), null);
 
 /** 팀 대중 인지 · 코어팬(숨김 계산). */
 export function teamPub(a: ActivityState, st: GameState): number {
@@ -362,7 +365,7 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
   const S = A(R).stage;
   const a = st.activity;
   if (!st.members.length) return S.min;
-  const core = mean(st.members.map(coreAvg));
+  const core = st.team ? stageCore(st, R) : mean(st.members.map(coreAvg)); // 파트를 정했으면 메인 · 리드 비중 ↑(DEC-095)
   const stg = mean(st.members.map((m) => m.skills.stage));
   const sta = mean(st.members.map((m) => m.state.stamina));
   let t = S.base + (core - 40) * S.core + (stg - 40) * S.stage + ((a?.album ?? 50) - 50) * S.album + (sta - 50) * S.stamina;
@@ -407,14 +410,15 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   const meta = actMeta(def.id);
   if (!meta) return;
   const FN = A(R).fans;
+  const ce = conceptEffect(st, a.comeback, R); // 콘셉트 · 타이틀곡 배율(DEC-095, 안 정했으면 모두 1)
   const g = FN.pubGain[grade];
   if (meta.album) {
     const by = meta.albumBy ? 0.6 + mean(st.members.map((m) => m.skills[meta.albumBy!])) / 125 : 1;
-    a.album = clamp(a.album + meta.album * A(R).prep.albumGrade[grade] * by);
+    a.album = clamp(a.album + meta.album * A(R).prep.albumGrade[grade] * by * ce.album);
   }
   const center = centerOf(st);
-  const addPub = (id: string, v: number) => { a.pub[id] = clamp((a.pub[id] ?? 0) + v * (1 - (a.pub[id] ?? 0) / 120)); };
-  const addCore = (id: string, v: number) => { a.core[id] = clamp((a.core[id] ?? 0) + v * (1 - (a.core[id] ?? 0) / 130)); };
+  const addPub = (id: string, v: number) => { a.pub[id] = clamp((a.pub[id] ?? 0) + v * ce.pub * (1 - (a.pub[id] ?? 0) / 120)); };
+  const addCore = (id: string, v: number) => { a.core[id] = clamp((a.core[id] ?? 0) + v * ce.core * (1 - (a.core[id] ?? 0) / 130)); };
   if (meta.pub) {
     if (meta.variety && members.length) {
       for (const id of members) {
@@ -543,6 +547,8 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
     music: band(mean(ranks.map((r) => r.music)), S.musicBands), opinion: op > 2 ? 'up' : op < -2 ? 'down' : 'flat',
     producer: producerLine(a, R), next, closed: false,
   };
+  const cr = conceptReview(st, a.comeback, R);
+  if (cr) rec.concept = cr;
   a.records.push(rec);
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);
   a.year.fans += gain.core + gain.light;

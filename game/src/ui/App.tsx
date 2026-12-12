@@ -35,6 +35,9 @@ import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
 import { LifeOverlay, PressNote } from './Life';
 import { pendingLife } from '../core/life-night';
+import { ConceptMeeting, RoleMeeting } from './Team';
+import { roleMeetingOpen } from '../core/team';
+import { conceptMeetingOpen } from '../core/concept';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -194,8 +197,12 @@ export function App() {
         ? <Modal wide>
             <WeekBook s={s} rep={week1} run={run} />
           </Modal>
+        : roleMeetingOpen(s)
+        ? <RoleMeeting s={s} run={run} />
         : groupVoteOpen(s)
         ? <GroupVoteScene s={s} run={run} />
+        : conceptMeetingOpen(s)
+        ? <ConceptMeeting s={s} run={run} />
         : companyOffer(s)
         ? <CompanyScene s={s} run={run} />
         : revealCard

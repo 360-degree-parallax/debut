@@ -1,0 +1,176 @@
+// 데뷔 역할 회의 · 컴백 콘셉트 회의(DEC-095). 엔진(core/team.ts · core/concept.ts)의 화면용 값만 읽는다.
+// 숨김 값(실력 숫자 · 맞음 점수 · 대표 성향)은 쓰지 않음. 답해야 닫힘.
+import { useState } from 'preact/hooks';
+import { conceptMeetingView, roleMeetingView } from '../core/concept';
+import type { GameState } from '../core/model';
+import type { PartRank } from '../core/profile';
+import { PART_AXES, partsOf, type PartAxis, type RoleDraft } from '../core/team';
+import { act } from '../game';
+import './people.css';
+import './team.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+type Parts = Record<PartAxis, Record<string, PartRank>>;
+const NEXT: Record<PartRank, PartRank> = { 서브: '리드', 리드: '메인', 메인: '서브' };
+
+/** 파트 표: 축마다 멤버 칩을 누르면 서브 → 리드 → 메인. 메인은 한 명(새로 메인이 되면 먼저 메인은 서브로). */
+function PartRows({ s, parts, set }: { s: GameState; parts: Parts; set: (p: Parts) => void }) {
+  const axes = roleMeetingView(s).axes;
+  const tap = (ax: PartAxis, id: string) => {
+    const row = { ...parts[ax] };
+    const nx = NEXT[row[id] ?? '서브'];
+    if (nx === '메인') for (const k of Object.keys(row)) if (row[k] === '메인') row[k] = '서브';
+    row[id] = nx;
+    set({ ...parts, [ax]: row });
+  };
+  return (
+    <div class="tm-rows">
+      {axes.map((ax) => (
+        <div key={ax.key} class="tm-row" role="group" aria-label={`${ax.label} 파트`}>
+          <span class="tm-label">{ax.label}</span>
+          <div class="tm-chips">
+            {s.members.map((m) => {
+              const r = parts[ax.key][m.id] ?? '서브';
+              return (
+                <button key={m.id} class={`tm-chip r-${r === '메인' ? 'main' : r === '리드' ? 'lead' : 'sub'}`} aria-pressed={r !== '서브'} onClick={() => tap(ax.key, m.id)}>
+                  {m.name}<small>{r}</small>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 한 명 고르는 줄(리더 · 센터). */
+function PickRow({ s, label, value, set, note }: { s: GameState; label: string; value: string | null; set: (id: string) => void; note?: (id: string) => string | null }) {
+  return (
+    <div class="tm-row" role="group" aria-label={label}>
+      <span class="tm-label">{label}</span>
+      <div class="tm-chips">
+        {s.members.map((m) => (
+          <button key={m.id} class={`tm-chip ${value === m.id ? 'on' : ''}`} aria-pressed={value === m.id} onClick={() => set(m.id)}>
+            {m.name}{note?.(m.id) && <small>{note(m.id)}</small>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const emptyParts = (s: GameState): Parts => {
+  const p = {} as Parts;
+  for (const ax of PART_AXES) p[ax] = Object.fromEntries(s.members.map((m) => [m.id, '서브' as PartRank]));
+  return p;
+};
+
+/** 데뷔 역할 회의: 리더 · 센터 · 파트(메인/리드/서브). 선생님 한 줄 평이 힌트. */
+export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
+  const v = roleMeetingView(s);
+  const [leader, setLeader] = useState<string | null>(null);
+  const [center, setCenter] = useState<string | null>(null);
+  const [parts, setParts] = useState<Parts>(() => emptyParts(s));
+  const [err, setErr] = useState<string | null>(null);
+  const ready = !!leader && !!center && PART_AXES.every((ax) => Object.values(parts[ax]).includes('메인'));
+  const submit = () => {
+    const d: RoleDraft = { leader, center, parts };
+    run((x) => { const e = act.team.roles(x, d); setErr(e); });
+  };
+  return (
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="역할 회의">
+      <div class="modal-card tm-card tm-roles">
+        <h2>데뷔 역할 회의</h2>
+        <p class="muted small">{v.open}</p>
+        <ul class="tm-hints">{v.hints.map((h, i) => <li key={i}>{h}</li>)}</ul>
+        <PickRow s={s} label="리더" value={leader} set={(id) => { setLeader(id); setErr(null); }} />
+        <PickRow s={s} label="센터" value={center} set={(id) => { setCenter(id); setErr(null); }} />
+        <p class="muted small tm-help">파트: 이름을 누를 때마다 서브 → 리드 → 메인. 메인은 한 명.</p>
+        <PartRows s={s} parts={parts} set={(p) => { setParts(p); setErr(null); }} />
+        {err && <p class="err small" role="alert">{err}</p>}
+        <button class="primary wide tm-ok" disabled={!ready} onClick={submit}>이대로 정하기</button>
+      </div>
+    </div>
+  );
+}
+
+/** 컴백 콘셉트 회의: ① 이번 곡 센터(+ 파트 다시 나누기) ② 단톡 · 콘셉트 카드 ③ 타이틀곡 ④ 결과. */
+export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
+  const v = conceptMeetingView(s);
+  const [center, setCenter] = useState<string | null>(null);
+  const [redo, setRedo] = useState(false);
+  const [parts, setParts] = useState<Parts>(() => partsOf(s));
+  const [err, setErr] = useState<string | null>(null);
+  if (!v) return null;
+  const pickC = center ?? s.members.find((m) => m.name === v.center)?.id ?? null;
+  const call = (f: (x: GameState) => string | null) => run((x) => setErr(f(x)));
+  return (
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="콘셉트 회의">
+      <div class="modal-card tm-card tm-concept">
+        <h2>{v.step === 'center' ? '컴백 준비 · 이번 곡 센터' : v.step === 'concept' ? '콘셉트 회의' : v.step === 'title' ? '타이틀곡 고르기' : '회의 결과'}</h2>
+        {v.step === 'center' && (
+          <>
+            <p class="muted small">센터는 곡마다 다시 정한다.{v.center ? ` 지금 센터는 ${v.center}.` : ''}</p>
+            <PickRow s={s} label="센터" value={pickC} set={(id) => { setCenter(id); setErr(null); }} note={(id) => (s.members.find((m) => m.id === id)?.name === v.center ? '지금' : null)} />
+            <details class="tm-redo" open={redo} onToggle={(e) => setRedo((e.target as HTMLDetailsElement).open)}>
+              <summary>파트 다시 나누기</summary>
+              <p class="muted small">내려간 멤버는 서운해하고, 올라간 멤버는 부담을 느낀다.</p>
+              <PartRows s={s} parts={parts} set={(p) => { setParts(p); setErr(null); }} />
+            </details>
+            {err && <p class="err small" role="alert">{err}</p>}
+            <button class="primary wide tm-ok" disabled={!pickC} onClick={() => call((x) => act.team.center(x, pickC!, redo ? parts : null))}>이렇게 간다</button>
+          </>
+        )}
+        {v.step === 'concept' && (
+          <>
+            <div class="nm-log tm-log" aria-label="단톡">
+              {v.chat.map((l, i) => <p key={i}>{l.who && <b>{l.who}</b>}{l.text}</p>)}
+            </div>
+            <div class="tm-cards">
+              {v.cards.map((c) => (
+                <div key={c.id} class={`tm-concept-card ${c.ceo ? 'ceo' : ''}`}>
+                  <b>{c.name}</b>
+                  <span class="small">{c.mood.join(' · ')}</span>
+                  <span class="small muted">{c.song}</span>
+                  <span class="small tm-risk">위험: {c.risk}</span>
+                  <span class="small tm-tags">
+                    {c.ceo && <i class="tm-tag ceo">대표가 미는 카드</i>}
+                    {c.wantedBy.length > 0 && <i class="tm-tag">하고 싶어 함: {c.wantedBy.join(' · ')}</i>}
+                  </span>
+                  <button class="tm-push" onClick={() => call((x) => act.team.concept(x, 'push', c.id))}>이 카드를 민다</button>
+                </div>
+              ))}
+            </div>
+            <div class="tm-acts">
+              <button onClick={() => call((x) => act.team.concept(x, 'members', null))}>멤버 뜻 전하기<small>「{v.membersPick}」 · 대표 눈치</small></button>
+              <button onClick={() => call((x) => act.team.concept(x, 'ceo', null))}>대표에 맡기기</button>
+            </div>
+            <p class="muted small">마지막은 대표가 정한다.</p>
+            {err && <p class="err small" role="alert">{err}</p>}
+          </>
+        )}
+        {v.step === 'title' && (
+          <>
+            <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            <p class="small">콘셉트 「{v.chosen}」. 타이틀곡 후보 셋 중 하나를 고른다.</p>
+            <div class="nm-cands">
+              {v.titles.map((t) => (
+                <button key={t.id} class="nm-cand tm-title" onClick={() => call((x) => act.team.title(x, t.id))}>
+                  <b>{t.name}</b><span class="muted small">{t.line}</span>
+                </button>
+              ))}
+            </div>
+            {err && <p class="err small" role="alert">{err}</p>}
+          </>
+        )}
+        {v.step === 'done' && (
+          <>
+            <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            <button class="primary wide tm-ok" onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

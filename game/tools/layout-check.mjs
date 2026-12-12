@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외.
+//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 탭) · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
@@ -24,7 +24,7 @@ if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -144,6 +144,36 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
   if (await page.locator('.nm-cand').count()) await page.locator('.nm-cand').first().click();
   await page.waitForTimeout(60);
+  // 데뷔 역할 회의 · 콘셉트 회의(DEC-095): 리더 · 센터 · 파트 → 이번 곡 센터(파트 다시 나누기) → 단톡 · 카드 → 타이틀곡 → 결과
+  await dev(page, '역할 회의 시험');
+  await rec(await page.locator('.modal .tm-roles').count() ? '역할 회의' : '역할 회의(안 열림)');
+  if (await page.locator('.modal .tm-roles').count()) {
+    const rowsR = page.locator('.tm-roles .tm-row');
+    await rowsR.nth(0).locator('.tm-chip').first().click();
+    await rowsR.nth(1).locator('.tm-chip').nth(1).click();
+    for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsR.nth(i).locator('.tm-chip').nth(i - 2).click();
+    await rec('역할 회의(고름)');
+    await page.locator('.tm-roles .tm-ok').click();
+    await page.waitForTimeout(60);
+  }
+  await dev(page, '콘셉트 회의 시험');
+  await rec(await page.locator('.modal .tm-concept').count() ? '콘셉트 회의(센터)' : '콘셉트 회의(안 열림)');
+  if (await page.locator('.modal .tm-concept').count()) {
+    await page.locator('.tm-concept .tm-row').first().locator('.tm-chip').nth(2).click();
+    await page.locator('.tm-redo summary').click();
+    await rec('콘셉트 회의(파트 다시 나누기)');
+    await page.locator('.tm-concept .tm-ok').click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.tm-cards').count() ? '콘셉트 회의(단톡 · 카드)' : '콘셉트 회의(카드 안 보임)');
+    await page.locator('.tm-acts button', { hasText: '대표에 맡기기' }).click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.tm-title').count() ? '타이틀곡 고르기' : '타이틀곡(안 보임)');
+    if (await page.locator('.tm-title').count()) await page.locator('.tm-title').first().click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.tm-concept .tm-lines').count() ? '콘셉트 회의(결과)' : '콘셉트 회의(결과 안 보임)');
+    if (await page.locator('.tm-concept .tm-ok').count()) await page.locator('.tm-concept .tm-ok').click();
+    await page.waitForTimeout(60);
+  }
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
   await page.locator('.mtabs button', { hasText: '나' }).click();
   await page.waitForTimeout(60);

@@ -257,6 +257,13 @@ export function feedBirthday(st: GameState, R: Rules, member: string, photo: str
   });
 }
 
+/** 콘셉트 티저(DEC-095, concept.ts): 공식 PULSE 글 하나(좋아요 × mult) + BUZZ 글 하나. 글은 부르는 쪽이 만듦. */
+export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[], mult: number, buzz: { tag: BuzzTag; title: string } | null): void {
+  if (!feedOpen(st, R)) return;
+  addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: '콘셉트 티저 사진', text, likes: likesFor(st, R, 'official', mult), lines, signal: null });
+  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null);
+}
+
 // ── ① 공식 글 올리기(하루 1번) ──────────────────────────
 export interface Moment { key: string; label: string; member: string | null }
 
