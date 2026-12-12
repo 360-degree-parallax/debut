@@ -10,6 +10,7 @@ import { BodySprite } from './BodySprite';
 import { bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { npcBodyPath } from './Npc';
+import { useArtSrc } from './Illust';
 import { graphemes, typingOn } from './typing';
 import { hasBust, vnBust, vnImage, vnPlace } from './vn-art';
 import { bubbleSide, chunkMax, chunkText, isStagePlace, memberColor, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
@@ -47,6 +48,15 @@ export interface VnStageProps {
 }
 
 const L = FW.ui.vn;
+
+/** 상반신 한 장. 큰 일러스트(pixel=false)는 움직임 줄이기 · 「그림 움직임 끄기」일 때 정지 그림(풀기 전엔 빈 칸). */
+function Bust(p: { sl: Slot; front: boolean; solo: boolean; src: string; pixel: boolean; px: boolean; k: number; onBig: () => void }) {
+  const art = useArtSrc(p.pixel ? null : p.src);
+  const url = p.pixel ? portraitUrl(p.src) : art.url;
+  if (!url) return null;
+  const cls = `vn-bust slot-${p.sl} ${p.front ? 'front' : 'back'} ${p.solo ? 'solo' : ''} ${p.px ? 'vn-bust-px' : ''} ${p.pixel ? '' : 'vn-bust-il'}`;
+  return <img class={cls} src={url} alt="" {...(p.px ? { width: 256 * p.k, height: 256 * p.k } : {})} onLoad={(e) => { if (p.pixel && (e.target as HTMLImageElement).naturalHeight >= 600) p.onBig(); }} />;
+}
 const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
 
 export function VnStage(p: VnStageProps) {
@@ -222,9 +232,7 @@ export function VnStage(p: VnStageProps) {
                 <div class="vn-figs" aria-hidden="true">
                   {figs.map((f) => {
                     const px = f.b.pixel && lay.k && bigPx !== f.b.src;
-                    return (
-                      <img key={f.b.src} class={`vn-bust slot-${f.sl} ${f.front ? 'front' : 'back'} ${f.solo ? 'solo' : ''} ${px ? 'vn-bust-px' : ''}`} src={portraitUrl(f.b.src)} alt="" {...(px ? { width: 256 * lay.k, height: 256 * lay.k } : {})} onLoad={(e) => { if (f.b.pixel && (e.target as HTMLImageElement).naturalHeight >= 600) setBigPx(f.b.src); }} />
-                    );
+                    return <Bust key={f.b.src} sl={f.sl} front={f.front} solo={f.solo} src={f.b.src} pixel={f.b.pixel} px={!!px} k={lay.k} onBig={() => setBigPx(f.b.src)} />;
                   })}
                 </div>
               )}

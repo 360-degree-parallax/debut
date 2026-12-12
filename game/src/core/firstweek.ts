@@ -15,7 +15,8 @@ import { approachOpen, taskDef } from './tasks';
 
 export type FwGo = 'close' | 'today' | 'offer' | 'approach' | 'chat' | 'group' | 'news' | 'casting' | 'report';
 export type FwPhase = 'intake' | 'confirmed' | 'open' | 'close';
-export interface FwLine { who: string; text: string; when?: string }
+/** mood = 이 줄의 표정(선택, 큰 그림 상반신이 바뀜). 값은 data/expression-alias.json 공통 이름표 · moodMap 키. 숨김 값으로 고르지 않음. */
+export interface FwLine { who: string; text: string; when?: string; mood?: string }
 export interface FwAction { label: string; go: FwGo; when?: string }
 export interface FwVariant { id: string; phase?: FwPhase; when?: string; lines: FwLine[]; actions: FwAction[] }
 export interface FwScene { id: string; day: number; variants: FwVariant[] }
@@ -82,7 +83,7 @@ export interface FwView {
   phase: FwPhase | null;
   /** opening.fw.seen에 남기는 키: 장면 id(단계가 있으면 id.단계) */
   key: string;
-  lines: { who: string; role: string; text: string }[];
+  lines: { who: string; role: string; text: string; mood?: string }[];
   actions: { label: string; go: FwGo; n: number }[];
   /** 7일째 보고서 앞 대화 — 창으로 띄움(보고서보다 먼저) */
   modal: boolean;
@@ -129,7 +130,7 @@ export function fwPick(s: GameState, R: Rules): FwView | null {
   const conds = fwConds(s, R);
   const v = scene.variants.find((x) => (x.phase ?? null) === phase && holds(x.when, conds));
   if (!v) return null;
-  const lines = v.lines.filter((l) => holds(l.when, conds)).map((l) => ({ who: l.who, role: FW.roles[l.who] ?? l.who, text: l.text }));
+  const lines = v.lines.filter((l) => holds(l.when, conds)).map((l) => ({ who: l.who, role: FW.roles[l.who] ?? l.who, text: l.text, ...(l.mood ? { mood: l.mood } : {}) }));
   const acts = v.actions.filter((a) => holds(a.when, conds)).map((a) => ({ label: a.label, go: a.go, n: badge(s, a.go) }));
   if (!acts.length) acts.push({ label: '오늘 일정 열기', go: 'today', n: 0 });
   return { scene: scene.id, variant: v.id, phase, key, lines, actions: acts, modal };

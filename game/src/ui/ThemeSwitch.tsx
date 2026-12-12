@@ -3,13 +3,17 @@ import { useEffect, useState } from 'preact/hooks';
 import { bgmOn, bgmVol, setBgm, setBgmVol } from './bgm';
 import { play, setSfx, setSfxVol, sfxOn, sfxVol } from './sfx';
 import { readTyping, saveTyping } from './typing';
+import { readStillArt, saveStillArt } from './still-art';
+import aliasJson from '../../data/expression-alias.json';
 import { THEME_CHOICES, applyTheme, readTheme, saveTheme, watchSystemTheme, type ThemeChoice } from './theme';
 
+const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
 const store = () => { try { return localStorage; } catch { return null; } };
 
 export function ThemeSwitch() {
   const [choice, setChoice] = useState<ThemeChoice>(() => readTheme(store()));
   const [typing, setTyping] = useState(() => readTyping());
+  const [still, setStill] = useState(() => readStillArt());
   const [sfx, setSfxState] = useState(() => sfxOn());
   const [vol, setVol] = useState(() => sfxVol());
   const [bgm, setBgmState] = useState(() => bgmOn());
@@ -31,6 +35,14 @@ export function ThemeSwitch() {
         <div class="theme-seg">
           {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
             <button key={label} role="radio" aria-checked={typing === v} class={typing === v ? 'on' : ''} onClick={() => { saveTyping(v); setTyping(v); }}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div class="theme-row" role="radiogroup" aria-label={STILL_LABEL}>
+        <span class="theme-label">{STILL_LABEL}</span>
+        <div class="theme-seg">
+          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
+            <button key={label} role="radio" aria-checked={still === v} class={still === v ? 'on' : ''} onClick={() => { saveStillArt(v); setStill(v); }}>{label}</button>
           ))}
         </div>
       </div>

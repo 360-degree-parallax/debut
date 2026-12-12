@@ -136,3 +136,8 @@ main.tabbed .pane-chat.chat { margin: 0; }
 /* 전화 일러스트(DEC-123): 있으면 상단 가득 상반신, 없으면 도트 얼굴 칸 그대로. 칸 높이를 미리 잡아 흔들리지 않음. */
 .call-face .call-illust { display: block; width: 100%; height: clamp(200px, 36vh, 320px); -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
 .call-face .call-illust .illust-img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block; }
+
+/* 일러스트 얼굴 자르기(ChatFace): 칸(.chat-ava · .chat-hav · .bav)은 position:relative(.chat-ava 점 배지가 잘리지 않게 자르기는 .chat-cropbox가), 그림 위치는 인라인 style */
+.chat-hav, .bav { position: relative; }
+.chat-cropbox { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.chat-crop { position: absolute; max-width: none; display: block; pointer-events: none; }

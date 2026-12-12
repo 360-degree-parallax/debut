@@ -4,24 +4,25 @@
 import aliasJson from '../../data/expression-alias.json';
 import { hasArt } from '../art';
 
-export interface AliasCfg { folder: string; motion: string; ext: string; people: Record<string, Record<string, string>>; moodMap: Record<string, string> }
-const CFG = aliasJson as unknown as AliasCfg;
+export interface AliasCfg { folder: string; motion: string; still?: string; ext: string; people: Record<string, Record<string, string>>; moodMap: Record<string, string>; face?: Record<string, FaceBox> }
+export interface FaceBox { x: number; y: number; zoom: number }
+export const ALIAS_CFG = aliasJson as unknown as AliasCfg;
 type Has = (p: string) => boolean;
 
 /** 기분(얼굴 기분 · 대화 별칭 · 공통 이름표) → 공통 이름표. 모르는 값 · 없는 값은 neutral. */
-export function commonExpr(mood?: string, cfg: AliasCfg = CFG): string {
+export function commonExpr(mood?: string, cfg: AliasCfg = ALIAS_CFG): string {
   if (!mood) return 'neutral';
   if (cfg.moodMap[mood]) return cfg.moodMap[mood];
   return Object.values(cfg.people).some((p) => mood in p) ? mood : 'neutral';
 }
 /** 그 사람의 일러스트 파일 이름(확장자 없이). 이름표 밖 표정은 neutral, 그 사람이 일러스트 대상이 아니면 null. */
-export function expressionFile(id: string, mood?: string, cfg: AliasCfg = CFG): string | null {
+export function expressionFile(id: string, mood?: string, cfg: AliasCfg = ALIAS_CFG): string | null {
   const p = cfg.people[id];
   if (!p) return null;
   return p[commonExpr(mood, cfg)] ?? p.neutral ?? null;
 }
 /** 일러스트 경로(public 기준). 대상이 아니거나 파일이 목록에 없으면 null. 표정 파일만 없으면 neutral로 한 번 더 시도. */
-export function illustFor(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = CFG): string | null {
+export function illustFor(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG): string | null {
   const names = [expressionFile(id, mood, cfg), cfg.people[id]?.neutral];
   for (const n of names) {
     if (!n) continue;
@@ -30,3 +31,18 @@ export function illustFor(id: string, mood?: string, has: Has = hasArt, cfg: Ali
   }
   return null;
 }
+
+/** 채팅 아바타용: 정지 그림 경로 + 얼굴 자르기 값(없으면 null). 표정은 이름표 규칙대로(기본 neutral). */
+export function faceCrop(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG): { src: string; style: string } | null {
+  const box = cfg.face?.[id];
+  const file = expressionFile(id, mood, cfg);
+  if (!box || !file || !cfg.still) return null;
+  for (const n of [file, cfg.people[id]?.neutral]) {
+    if (!n) continue;
+    const src = `${cfg.folder}${id}/${cfg.still}/${n}.${cfg.ext}`;
+    if (has(src)) return { src, style: cropStyle(box) };
+  }
+  return null;
+}
+/** 정사각 칸 안에서 얼굴 가운데가 칸 가운데에 오게(그림 768×960 = 세로가 가로의 1.25배). */
+export const cropStyle = (b: FaceBox): string => `width:${b.zoom * 100}%;height:auto;left:${50 - b.x * b.zoom}%;top:${50 - b.y * 1.25 * b.zoom}%`;

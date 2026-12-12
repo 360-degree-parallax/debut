@@ -48,7 +48,7 @@ export function Prologue({ run }: { run: Run }) {
       bg={hasArt(PRO_BG) ? PRO_BG : null} art={art} chapter={chapter} cast={CEO} lines={lines} choices={choices} />
   );
   if (step === 1) {
-    return stage('1', 'prologue/office', '상가 2층', P.office.map((l) => ({ who: l.who, name: l.who ? '대표' : '', text: l.text })), (
+    return stage('1', 'prologue/office', '상가 2층', P.office.map((l: { who: string; text: string; mood?: string }) => ({ who: l.who, name: l.who ? '대표' : '', text: l.text, mood: l.mood })), (
       <>
         <label class="pro-field">
           <span class="pro-cap">이름</span>
