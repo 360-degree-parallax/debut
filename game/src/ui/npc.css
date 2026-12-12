@@ -1,4 +1,4 @@
-/* NPC 얼굴 · 장면 배경. 색은 tokens.css 변수만(다크 · 라이트 둘 다). 움직임 없음(정지 그림). */
+/* NPC 얼굴 · 장면 배경. 색은 tokens.css 변수만(다크 · 라이트 둘 다). */
 .npc-face { flex: none; width: 48px; height: 48px; image-rendering: pixelated; border-radius: var(--r-md); background: var(--t-surface-2); }
 .scene-art { container-type: size; position: relative; width: 100%; height: clamp(72px, 16dvh, 150px); margin: 0 0 var(--sp-2); background-size: cover; background-position: 50% 100%; background-repeat: no-repeat; image-rendering: pixelated; border-radius: var(--r-md); overflow: hidden; }
 .scene-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, var(--scene-fade, var(--t-bg)) 100%); }
@@ -8,12 +8,15 @@
 .ceo-msg.has-npc { display: flex; gap: 8px; align-items: flex-start; }
 /* 장면 전신(64×64, 정수배): 배경 바닥선 y=160/180 에 발. cover 배율 s = max(폭/320, 높이/180), 아래 맞춤이라 바닥선은 아래에서 20s. */
 .scene-npc { position: absolute; bottom: calc(20 * max(100cqw / 320, 100cqh / 180)); width: 64px; height: 64px; transform: translateX(-50%); image-rendering: pixelated; opacity: .5; filter: saturate(.7); z-index: 1; transition: opacity .15s; }
+.scene-npc > img { display: block; width: 100%; height: 100%; }
 .scene-npc.on { opacity: 1; filter: none; z-index: 2; }
 @media (min-height: 1000px) { .scene-art { height: 200px; } .scene-npc { width: 128px; height: 128px; } }
 @media (prefers-reduced-motion: reduce) { .scene-npc { transition: none; } }
 /* 진행 중 칸 장면(RunScene): 전신은 모두 또렷, 얼굴 대체는 48px. 장면이 있으면 아래 목록은 이름 · 상태만(그림은 장면에 있음). */
 .run-scene { height: clamp(96px, 18dvh, 150px); }
 .run-scene .scene-npc { opacity: 1; filter: none; }
+/* 연습실 바닥의 페이드는 배경에만 남기고, 맨 앞 인물도 그 위에 둔다. */
+.run-scene.practice-room::after { z-index: 0; }
 .scene-npc.face { display: block; width: 48px; height: 48px; }
 .scene-npc.face .dotface { width: 48px; height: 48px; }
 .run-faces.has-scene .run-sprite { display: none; }

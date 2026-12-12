@@ -26,6 +26,18 @@ export const sceneArtOf = (scene: string): string | null => { const p = SCENE_AR
 export const npcBodyPath = (who: string): string => `roster/pixel/npc-fullbody/${who}.png`;
 export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
 
+/** 장면에만 움직이는 전신을 쓰고, 동작 줄이기에서는 같은 자리의 원본을 표시. */
+function SceneSprite({ still, className, style }: { still: string; className: string; style: { left: string; zIndex?: number } }) {
+  const idle = still.replace(/\.png$/, '-idle.webp');
+  if (!hasArt(idle)) return <img class={className} src={portraitUrl(still)} width={64} height={64} alt="" style={style} />;
+  return (
+    <picture class={className} style={style}>
+      <source media="(prefers-reduced-motion: no-preference)" srcSet={portraitUrl(idle)} />
+      <img src={portraitUrl(still)} width={64} height={64} alt="" />
+    </picture>
+  );
+}
+
 /** 대화 창 위 장면 칸: 320×180 원본을 폭에 맞춰 cover(아래 맞춤), 아래로 갈수록 면 색으로 어두워짐.
  *  cast = 이 장면에 나오는 NPC(전신 그림이 목록에 있는 사람만 섬), active = 지금 말하는 사람(앞 · 또렷, 나머지는 흐리게). 매니저(나)는 안 세움. */
 export function SceneArt({ src, cast = [], active }: { src: string; cast?: string[]; active?: string }) {
@@ -33,7 +45,7 @@ export function SceneArt({ src, cast = [], active }: { src: string; cast?: strin
   return (
     <div class="scene-art" aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
       {who.map((w, i) => (
-        <img key={w} class={`scene-npc ${w === active ? 'on' : ''}`} src={portraitUrl(npcBodyPath(w))} width={64} height={64} alt="" style={{ left: `${((i + 1) * 100) / (who.length + 1)}%` }} />
+        <SceneSprite key={w} className={`scene-npc ${w === active ? 'on' : ''}`} still={npcBodyPath(w)} style={{ left: `${((i + 1) * 100) / (who.length + 1)}%` }} />
       ))}
     </div>
   );
@@ -51,14 +63,16 @@ export function runSceneOf(task: string, area: string): string | null {
 export function RunScene({ src, members }: { src: string; members: string[] }) {
   const n = members.length;
   const step = n === 2 ? 96 : 52;
+  const practiceRoom = src === 'scene/practice-room.png';
   return (
-    <div class="scene-art run-scene" aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
+    <div class={`scene-art run-scene${practiceRoom ? " practice-room" : ""}`} aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
       {members.map((id, i) => {
         const left = `calc(50% + ${(i - (n - 1) / 2) * step}px)`;
         const body = `roster/pixel/fullbody/${id}.png`;
+        const style = { left, zIndex: practiceRoom ? i + 1 : i };
         return hasArt(body)
-          ? <img key={id} class="scene-npc" src={portraitUrl(body)} width={64} height={64} alt="" style={{ left, zIndex: i }} />
-          : <span key={id} class="scene-npc face" style={{ left, zIndex: i }}><MemberFace id={id} size={48} /></span>;
+          ? <SceneSprite key={id} className="scene-npc" still={body} style={style} />
+          : <span key={id} class="scene-npc face" style={style}><MemberFace id={id} size={48} /></span>;
       })}
     </div>
   );
