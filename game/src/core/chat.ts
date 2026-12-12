@@ -17,6 +17,7 @@ import { band3, stage } from './relations';
 import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
+import { followDraw, followTpl } from './followup';
 import { voiceCard } from '../text/voice';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -177,7 +178,7 @@ function variant(v: Variants, style: Style, seed: string): string {
 }
 
 /** 글 채우기 + 말투(짧게 · 웃음). 칸이 비면 중립으로 칸만 뺌. 여러 말풍선은 '|'로 나눔. */
-function voice(st: GameState, who: string | null, v: Variants, vars: Record<string, string>, seed: string, R: Rules): string[] {
+export function voice(st: GameState, who: string | null, v: Variants, vars: Record<string, string>, seed: string, R: Rules): string[] {
   const m = who ? member(st, who) : undefined;
   const style = m ? styleOf(st, m, R) : 'd';
   const raw = variant(v, style, seed);
@@ -481,9 +482,13 @@ export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: R
     const X = C(R);
     const out: ChatThread[] = [];
     if (when === 'morning') { const a = arcStep(st, ch, rng, R); if (a) out.push(a); }
-    const share = when === 'night' ? ch.quota - ch.count : Math.min(ch.quota - ch.count, when === 'morning' ? X.drawShare.morning : X.drawShare.slot);
+    // 결과 후속 톡(P0-3, followup.ts): 몫 · 답할 것 · 한 사람 상한 안에서 먼저. 받은 멤버는 이번 뽑기에서 칸 결과 톡(trig slot)을 또 받지 않음
+    const fu = followDraw(st, ch, R, X.perPerson, when, () => rng.next());
+    out.push(...fu);
+    const share = when === 'night' ? ch.quota - ch.count : Math.min(ch.quota - ch.count, (when === 'morning' ? X.drawShare.morning : X.drawShare.slot) - fu.length);
     const now = when === 'night' ? 'night' : 'day';
     let cands = gather(st, ch, now, R, ctx);
+    if (fu.length) cands = cands.filter((c) => !(c.kind === 'member' && fu.some((t) => t.room === c.who) && (c.tpl as Tpl).trig === 'slot'));
     for (let n = 0; n < share && cands.length; n++) {
       const needReply = ch.replyable < ch.maxReply;
       const pool = cands.filter((c) => (needReply || !c.reply) && (!c.who || (ch.per[c.who] ?? 0) < X.perPerson)
@@ -540,6 +545,7 @@ const fill = (st: GameState, s: string, vars: Record<string, string>) => render(
 export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.arc) return CHAT.arcs.find((a) => a.id === t.arc!.id)?.parts[t.arc.part];
   if (t.tpl.startsWith('alumni:')) return alumniTpl(t); // 떠난 멤버 근황 톡(DEC-098)
+  if (t.tpl.startsWith('fu:')) return followTpl(t); // 결과 후속 톡(P0-3, followup.ts)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }

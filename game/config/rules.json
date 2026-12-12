@@ -2012,5 +2012,81 @@
       "status": "가안",
       "source": "DEC-095 C · con-05-debut-album §2-3 타이틀곡 후보 셋(대중형 · 실력형 · 팬형): 대중 인지 · 코어팬 · 앨범 완성도 배율"
     }
+  },
+  "followup": {
+    "_about": "결과를 후속 사건으로(DEC-100 P0-3 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-3 · codex-first-week-experience-2026-12-12.md §5). 엔진은 src/core/followup.ts, 글은 data/followups.json(자리글, Codex가 씀). 값은 모두 가안",
+    "kinds": {
+      "value": [
+        { "id": "public_botch", "track": "B", "tier": "must", "grades": ["botch"], "tasks": ["pr_fan", "field_escort", "field_shoot", "act_showcase", "act_prerec", "act_live", "act_fansign", "act_variety"] },
+        { "id": "public_fail", "track": "B", "tier": "option", "grades": ["fail"], "tasks": ["pr_fan", "act_live", "act_showcase", "act_variety"] },
+        { "id": "practice_fail", "track": "A", "tier": "option", "grades": ["fail", "botch"], "tasks": ["train_solo", "train_variety"] },
+        { "id": "joint_friction", "track": "C", "tier": "option", "grades": ["fail", "botch"], "tasks": ["train_joint"] },
+        { "id": "public_good", "track": "B", "tier": "obs", "grades": ["great"], "tasks": ["pr_fan", "act_live", "act_showcase", "act_variety"] },
+        { "id": "practice_good", "track": "A", "tier": "obs", "grades": ["great", "success"], "tasks": ["train_solo", "train_variety"] },
+        { "id": "joint_good", "track": "C", "tier": "obs", "grades": ["great", "success"], "tasks": ["train_joint"] }
+      ],
+      "status": "가안",
+      "source": "codex-first-week-experience §5 세 트랙(A 연습 · B 공개 활동 · C 합동 연습). 위에서부터 처음 맞는 줄. tier: must = 필수 대응(사내 보고 · 톡 · 다음 아침 대응 카드) · option = 선택 대응(톡, 답에 따라 카드) · obs = 관찰(실패가 없는 날 첫 주 톡 후보만). 어느 줄에도 안 맞는 실패 · 대실패는 단순 기록(log), 성공은 기록하지 않음. 후속 카드로 한 업무는 단순 기록(연쇄 없음)"
+    },
+    "dm": {
+      "value": { "priorityDays": 7, "optionPerDay": 1, "waitDays": 2, "arrive": [5, 40], "mustAfterPriority": true },
+      "status": "가안",
+      "source": "P0-3: 첫 priorityDays일(0 = DAY 1) 동안 채팅 뽑기에서 결과 기반 답할 연락을 하루 optionPerDay건 먼저(선택 대응 → 관찰 순, 필수 대응은 따로 먼저). 채팅 몫(4~6) · 답할 것(2~3) · 한 사람 2건 상한 안에서만. 정식 LINK(DAY 4) 전 결과는 waitDays일 안이면 열린 뒤 보냄. priorityDays 뒤에는 필수 대응만(mustAfterPriority). 도착은 뽑기 시각 + arrive분"
+    },
+    "replies": {
+      "value": {
+        "public_botch": { "cover": { "r": 1, "me": 2 }, "review": { "mo": 1, "g": -0.5 }, "line": {} },
+        "public_fail": { "cover": { "r": 1, "me": 1 }, "review": { "mo": 1 }, "line": {} },
+        "practice_fail": { "comfort": { "me": 1.5, "r": 0.5 }, "cause": { "r": 1, "g": -0.5 }, "retry": { "mo": 1, "tag": "재연습_약속" }, "line": {} },
+        "joint_friction": { "mediate": { "r": 0.5 }, "each": { "me": 1 }, "line": {} },
+        "public_good": { "praise": { "mo": 1, "r": 0.5 }, "next": { "mo": 0.5 }, "line": {} },
+        "practice_good": { "praise": { "mo": 1, "r": 0.5 }, "next": { "mo": 0.5 }, "line": {} },
+        "joint_good": { "praise": { "r": 0.5, "combi": 0.5 }, "next": { "mo": 0.5 }, "line": {} }
+      },
+      "status": "가안",
+      "source": "채팅 답 효과 키(chat.ts toEffects: r 라포 · g 가드 · mo 의욕 · me 멘탈 · combi 콤비 · tag 기억). 기존 칸 결과 톡(sl_bad_sorry 등)과 같은 크기 이하 — 업무 보상(성장 · 돈)은 주지 않음(이중 지급 금지). 원인에 맞는 답이면 fit, 아니면 miss 배율(fitScale)"
+    },
+    "fit": {
+      "value": {
+        "public_botch": { "tired": "cover", "shaken": "cover", "behind": "review", "first": "review", "approach": "review", "luck": "cover" },
+        "public_fail": { "tired": "cover", "shaken": "cover", "behind": "review", "first": "review", "approach": "review", "luck": "cover" },
+        "practice_fail": { "tired": "comfort", "shaken": "comfort", "behind": "retry", "first": "cause", "approach": "cause", "luck": "comfort" },
+        "joint_friction": { "tired": "each", "shaken": "each", "behind": "mediate", "first": "mediate", "approach": "mediate", "luck": "mediate" },
+        "public_good": { "tired": "praise", "shaken": "praise", "behind": "praise", "first": "praise", "approach": "next", "luck": "praise" },
+        "practice_good": { "tired": "praise", "shaken": "praise", "behind": "praise", "first": "praise", "approach": "next", "luck": "next" },
+        "joint_good": { "tired": "praise", "shaken": "praise", "behind": "praise", "first": "praise", "approach": "next", "luck": "praise" }
+      },
+      "status": "가안",
+      "source": "공개 원인 태그(첫 태그) → 맞는 답. 원인 태그는 화면에 보이는 것만으로 정함: tired 체력 낮음 · shaken 멘탈 낮음 · behind 팀에서 본업 평균이 가장 낮음 · first 이 업무 처음 · approach 기본보다 어려운 방식 · luck 그 밖. 탈퇴 대화의 「맞는 답」 모양(exit.ts talkChance)"
+    },
+    "fitScale": {
+      "value": { "fit": 1, "miss": 0.5 },
+      "status": "가안",
+      "source": "원인에 맞는 답 = 효과 그대로, 아니면 절반(숫자는 화면에 안 나옴)"
+    },
+    "cards": {
+      "value": {
+        "public_botch": {
+          "none": { "task": "pr_monitor", "approach": "quick", "who": "none" },
+          "cover": { "task": "care_talk", "approach": "listen", "who": "target" },
+          "review": { "task": "pr_statement", "approach": "explain", "who": "none" },
+          "line": { "task": "pr_monitor", "approach": "quick", "who": "none" }
+        },
+        "practice_fail": { "retry": { "task": "same", "approach": "same", "who": "target" } },
+        "joint_friction": { "mediate": { "task": "rel_mediate", "approach": "cause", "who": "pair" } }
+      },
+      "status": "가안",
+      "source": "다음 아침 대응 카드(그날 손패 뽑기 몫 안 — 하루 2장 · 첫날 3장 · 최대 5장, rules hand). 필수 대응은 답이 없어도(none) 카드가 옴(급한 일, mustDays일), 선택 대응은 이 답일 때만(키우기, optionDays일). same = 실패한 업무 · 방식 그대로. 업무는 data/tasks.json에 실제로 있는 것만(pr_monitor · pr_statement · care_talk · rel_mediate). 합동 연습 마찰은 그 쌍 갈등이 이미 풀렸거나 같은 쌍 중재 카드가 손패에 있으면 안 줌"
+    },
+    "card": {
+      "value": { "mustDays": 1, "optionDays": 2, "perDay": 1 },
+      "status": "가안",
+      "source": "대응 카드 시한(일) · 하루에 들어오는 후속 카드 수"
+    },
+    "keep": {
+      "value": 60,
+      "status": "가안",
+      "source": "저장 크기 — 결과 기록은 최근 60건만"
+    }
   }
 }

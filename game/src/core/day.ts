@@ -10,6 +10,7 @@ import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories } from './memory';
+import { recordTask } from './followup';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
@@ -105,6 +106,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
       applyEvent(st, res.event, R);
       out.push(res);
+      recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
       hooks.onTask?.(st, res, before);
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);

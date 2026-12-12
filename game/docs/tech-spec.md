@@ -302,3 +302,19 @@ game/
 | 숨김 | 화면 글은 `alumniView` · 기사 · PULSE · BUZZ · 톡 글만. 갈 길 id · warm · met · 숨김 값 이름이 없음을 `tests/alumni.test.ts`가 지킴 |
 | 개발용 | DEV 서랍 「떠난 멤버 근황 시험」(`devAlumni`: 떠난 사람이 없으면 남은 24인에서 한 명 만들고, 첫 사람 소식 + 톡을 지금). 화면 검사 `tools/layout-check.mjs` 「떠난 멤버 톡」 · 「노트북 목표 장부(거쳐 간 사람)」 |
 - 하지 않음(DEC-098 범위 밖): 재계약 시즌 · 2기 그룹 · 현장 매니저 · 파산 · 떠난 사람이 돕는 사건(피처링 · 예능 동반) · 떠난 사람이 셀렉 후보로 돌아오기. [확인 필요] 근황 소식이 그룹 여론 · 팬덤 숫자에 영향을 줄지(지금은 글만, 숫자 효과는 톡 답뿐).
+
+## 25. 결과를 후속 사건으로 — `src/core/followup.ts` (DEC-100 P0-3)
+기준: 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-3 · codex-first-week-experience-2026-12-12.md §5(세 트랙 A 연습 · B 공개 활동 · C 합동 연습). 값: `config/rules.json` followup · 글: `data/followups.json`(모두 자리글 — Codex가 씀, 키 목록은 [text-handoff/p0-3-followups.md](text-handoff/p0-3-followups.md)). 상태: `GameState.followups`(선택 칸 — 저장 판 6 그대로) · `HandCard.follow`(선택 칸).
+| 항목 | 내용 |
+|---|---|
+| 기록 | `day.ts advance`에서 판정 · 반영이 끝난 바로 뒤(`hooks.onTask` 전) `recordTask` 한 번 — 튜토리얼 해금과 상관없음. 기록 id `sourceEventId` = 업무 사건 id = `ResultCard.id`. 칸: day · members · task · approach · target · actualGrade · publicOutcomeTag(kinds id) · tier · causes(공개 원인) · eligibleChannel(internal 사내만 · link · public) · report · dm · reply · card · resolved · expiry. 보이는 변화(`ResultCard.changes`)와 공개 신호(`FeedSignal`)는 `followView`가 찾아 읽음(따로 저장 안 함). 최근 `keep`(60)건 |
+| 무게 | rules `followup.kinds`(위에서 처음 맞는 줄): must 필수 대응(공개 활동 대실패) · option 선택 대응(공개 활동 실패 · 연습 실패 · 합동 연습 마찰) · obs 관찰(세 트랙의 성공) · 그 밖의 실패 = log 단순 기록. 성공은 트랙만 기록. 후속 카드로 한 업무는 원래 기록을 `resolved`로 하고 새 연쇄를 만들지 않음 |
+| 공개 원인 | 보이는 값만: tired(체력 낮음) · shaken(멘탈 낮음) · behind(팀에서 본업 평균 최저) · first(이 업무 처음, `processed` 기록) · approach(기본보다 어려운 방식) · luck. 첫 태그에 맞는 답(`fit`)이면 답 효과 그대로, 아니면 절반(`fitScale`) — 탈퇴 대화 「맞는 답」 모양 |
+| 사내 기록 | SNS(`feedOpen`) 전의 must · option만 소식 「메일」 한 통(id `fu:사건:report`). 열린 뒤엔 기존 `feedOnTask` 신호가 공개 쪽 — 열기 전 일을 팬 글 · BUZZ로 소급하지 않음 |
+| LINK 톡 | 정식 LINK(`chatOpen`, DAY 4)부터 `chat.ts drawChat` 안 `followDraw`: 그날 몫 · 답할 것 · 한 사람 상한이 남을 때만, 센 만큼 그 뽑기 몫에서 뺌. 첫 7일(`dm.priorityDays`): must 하루 1 + 선택 대응(없으면 관찰, 아침 뽑기엔 관찰 안 씀) 하루 1. 그 뒤엔 must만. LINK 전 결과는 `waitDays`(2)일 안이면 열린 뒤 보냄. 대화 id `fu:사건:dm`, 틀은 `followTpl`(`tplOf`가 tpl `fu:`를 넘김), 효과는 만들 때 `vars._eff`. 답은 `replyChat` 그대로(라포 · 단절 누적 · 기억 태그 재사용). 그 뽑기에서 받은 멤버의 칸 결과 톡(trig slot)은 빼서 겹치지 않음. 답 효과는 관계 · 상태 · 기억만(업무 보상 이중 지급 없음) |
+| 대응 카드 | `hand.ts ensureHand`가 아침에 `followCards` → 손패 뽑기 몫(2장 · 첫날 3장) 안에서 먼저, 하루 `card.perDay`(1)장. must = 답이 없어도(none) 급한 일 카드(`mustDays` 1일): 답 없음 · 선 긋기 → 모니터링 정리, 감싸기 → 면담, 원인 같이 보기 → 대응 문안. option = 그 답일 때만 키우기 카드(`optionDays` 2일): 연습 실패 「재연습 약속」 → 같은 업무 · 방식, 합동 연습 마찰 「둘이 같이 보기」 → 갈등 중재(그 쌍 숙소_마찰 미해결이 남아 있고 같은 쌍 중재 카드가 없을 때만). 답은 아침에 `reply`로 굳힘 |
+| 미처리 알림 | `followPending`: 답 안 한 후속 톡(필수 먼저). 오늘 장면 밤 「하루 마치기」 위 링크(채팅으로) — 강제 아님 |
+| 중복 없음 | 기록 · 메일 · 톡 · 카드가 채널마다 한 번(id · 칸이 차면 다시 안 함). 저장 · 불러오기 · 빨리 감기(`advance` 한 길) · 탭 이동 · 해금에도 같음 — `tests/followup.test.ts` |
+| 순서 | `game.ts onTask`: 결과 카드 → SNS 신호 → 칸 끝 채팅 뽑기(결과가 다 정해진 뒤) |
+| 개발용 | DEV 서랍 「후속 톡 시험」(`devFollow`: 첫 멤버 팬 소통 방송을 대실패로 기록 + 톡). 화면 검사 「후속 톡」 |
+- 하지 않음 · [확인 필요]: 합동 연습 성공을 두 멤버 단톡으로(지금은 한 멤버 톡, `{상대}` 칸) · 결과 카드에 후속 상태 표시(오늘 화면 작업과 겹쳐 미룸) · 첫 7일 뒤 선택 대응 톡(지금은 필수만, 칸 결과 톡 `sl_bad_*`가 맡음).

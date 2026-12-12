@@ -119,7 +119,6 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
-  chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
@@ -127,6 +126,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
+  chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기(결과 카드 · 신호 · 후속 기록이 다 정해진 뒤, P0-3)
 }
 
 function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {

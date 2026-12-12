@@ -10,6 +10,7 @@ import { approachOpen, taskChance, taskDef } from '../core/tasks';
 import { OPENING_TEXT } from '../core/opening';
 import { act, guideToday, R } from '../game';
 import { arcToday, roomName, waitingCount as chatWaiting } from '../core/chat';
+import { followPending } from '../core/followup';
 import { ActivityHead, ComebackPlan } from './Activity';
 import { slotStageChance } from '../core/activity';
 import './dayhand.css';
@@ -188,6 +189,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
   } else if (s.phase === 'night') {
     prompt = '하루가 저문다.';
     list = [{ key: 'end', kind: 'go', label: '하루 마치기', sub: openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined, on: () => run((x) => act.endDay(x)) }];
+    for (const f of followPending(s)) if (f.what === 'dm') links.push({ key: `fu-${f.id}`, label: f.label, on: goChat }); // 미처리 후속 톡(P0-3) — 강제 아님
   }
 
   const r = s.running;

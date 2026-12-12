@@ -29,6 +29,7 @@ export interface YearRun {
   fansAt: { day: number; core: number; light: number }[];
   low: { stamina: number; mental: number; under20: number; breakdowns: number };
   incidents: Record<string, number>; // 사건 id → 열린 횟수
+  follow: Record<string, number>; // 결과 후속 기록(P0-3): 무게별 수 · card 대응 카드 · cardDone 한 카드
   money: { loans: number; invest: number; cuts: number; tierUps: string[]; firstBlackDay: number | null; atDebut: number | null };
   tier: string;
   errors: string[];
@@ -89,13 +90,21 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
   const run: YearRun = {
     seed, style, debutDay: null, debutPass: d.debutPass, lastDay: 0, months: [], balanceByMonth: [], firstPlusMonth: null, firstPlusDays: null,
     plusMonths: 0, minusMonths: 0, minBalance: Infinity, maxBalance: -Infinity, endBalance: 0, negDays: 0, cycles: [], firstWinDay: null, awards: [], fansAt: [],
-    low: { stamina: 100, mental: 100, under20: 0, breakdowns: 0 }, incidents: {}, money: { loans: 0, invest: 0, cuts: 0, tierUps: [], firstBlackDay: null, atDebut: null }, tier: '',
+    low: { stamina: 100, mental: 100, under20: 0, breakdowns: 0 }, incidents: {}, follow: {}, money: { loans: 0, invest: 0, cuts: 0, tierUps: [], firstBlackDay: null, atDebut: null }, tier: '',
     errors: [...d.errors],
   };
   const seen = new Set<string>();
   const countIncidents = () => {
     for (const i of st.incidents) if (!seen.has(i.uid)) { seen.add(i.uid); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; }
     for (const i of st.week?.incidents ?? []) { const k = `w:${st.week!.start}:${st.week!.days[0]}:${i.uid}`; if (!seen.has(k)) { seen.add(k); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; } }
+  };
+  const fuSeen = new Set<string>();
+  const countFollow = () => {
+    for (const f of st.followups?.list ?? []) {
+      if (!fuSeen.has(f.sourceEventId)) { fuSeen.add(f.sourceEventId); run.follow[f.tier] = (run.follow[f.tier] ?? 0) + 1; }
+      if (f.card && f.card !== '-' && !fuSeen.has(`c:${f.card}`)) { fuSeen.add(`c:${f.card}`); run.follow.card = (run.follow.card ?? 0) + 1; }
+      if (f.resolved && !fuSeen.has(`r:${f.sourceEventId}`)) { fuSeen.add(`r:${f.sourceEventId}`); run.follow.cardDone = (run.follow.cardDone ?? 0) + 1; }
+    }
   };
   const monthEnd = (day: number) => { run.balanceByMonth[Math.floor(day / R.idol.monthDays)] = st.company.balance; };
   for (let g = 0; g < until * 2 && st.day < until; g++) {
@@ -112,6 +121,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
       playHandDay(st, style, policy, run.errors);
     }
     countIncidents();
+    countFollow();
     for (let dd = day0; dd < st.day; dd++) monthEnd(dd);
     const debut = st.company.debutDay;
     if (typeof debut === 'number' && run.money.atDebut === null && st.day >= debut) run.money.atDebut = st.company.balance;
