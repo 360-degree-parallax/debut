@@ -8,7 +8,7 @@ const url = `http://localhost:${PORT}/`;
 const srv = spawn('npx', ['vite', 'preview', '--port', PORT, '--strictPort'], { stdio: 'ignore', detached: true });
 let code = 1;
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) { // 최대 60초(다른 작업이 함께 돌면 서버가 늦게 뜸)
     try { if ((await fetch(url)).ok) break; } catch { /* 아직 안 뜸 */ }
     await wait(250);
   }
