@@ -28,6 +28,8 @@
 .wrap.app .cboard .wcard.bk-opportunity { --bk: var(--bk-opportunity); border-color: transparent; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; background-size: auto, 220% 220%; }
 .cboard .wcard.bk-opportunity::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .22) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0; animation: wc-shimmer 4.2s ease-in-out infinite; mix-blend-mode: overlay; }
 @keyframes wc-shimmer { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+/* 라이트: 은박(흰 바탕 위 은색)은 안 보임 → 금박 틀 + 바깥 얇은 선으로 또렷하게. 움직임은 ::after 반짝임뿐이라 줄이기에서도 틀은 그대로 */
+:root[data-theme="light"] .wrap.app .cboard .wcard.bk-opportunity { background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, linear-gradient(135deg, #6b4f0c 0%, #d9a928 22%, #8a6812 40%, #f0c850 58%, #7a5a10 78%, #c99a20 100%) border-box; box-shadow: 0 0 0 1px rgba(122, 90, 16, .55), 0 1px 4px rgba(122, 90, 16, .3); }
 @media (prefers-reduced-motion: reduce) { .cboard .wcard.bk-opportunity::after { animation: none; background-position: 100% 0; opacity: .55; } }
 /* 고른 카드: 한 겹 더 굵은 바깥 선 */
 .wrap.app .cboard .wcard.on { box-shadow: inset 0 0 0 2px var(--t-accent); }
@@ -134,3 +136,16 @@
 }
 @media (max-width: 359px) { .wc-title { font-size: var(--fs-sm); } .wc-num { font-size: min(var(--big), 24px); } }
 @media (max-height: 700px) { .ask-results .ask-face, .ask-results .fcrop { display: none; } .ask-results { padding: 4px 8px; } .wrap.app .ask-ok { min-height: 44px; } }
+
+/* 작은 화면(320×568): 요청 띠를 한 줄 칩으로 — 얼굴 + 줄임표 글 + n/m. 판(2×2)의 첫 줄이 첫 화면에 보이게. 글 전체는 칩을 눌러 보는 대신 title · 읽어 주는 글로 */
+@media (max-height: 700px) {
+  .asks { gap: 4px; }
+  .ask-list { display: flex; flex-wrap: nowrap; gap: 4px; overflow: hidden; }
+  .ask-list li { flex: 1 1 0; min-width: 0; padding: 1px 6px; gap: 4px; }
+  .ask-list .ask-face, .ask-list .ask-face img, .ask-list .fcrop { width: 22px !important; height: 22px !important; }
+  .ask-list .ask-txt { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; font-size: var(--fs-2xs); line-height: 1.2; }
+  .ask-list .ask-n { font-size: var(--fs-2xs); }
+  .ask-results ul { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .ask-results li { flex: 1 1 0; min-width: 0; padding: 1px 6px; }
+  .ask-results .ask-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; font-size: var(--fs-2xs); }
+}

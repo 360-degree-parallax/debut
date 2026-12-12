@@ -1,5 +1,6 @@
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
 // 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
+import { vnClock } from './vn-logic';
 import type { ComponentChildren } from 'preact';
 import { NpcFace, npcHas } from './Npc';
 import { useState } from 'preact/hooks';
@@ -371,6 +372,7 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
       bg={hasArt(T4_BG) ? T4_BG : null}
       art={`intro/${v.step}`}
       chapter={FW.ui.vn.chapterIntro}
+      clock={vnClock(s)}
       cast={castIds}
       lines={lines}
       choices={(

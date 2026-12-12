@@ -141,7 +141,8 @@ export const BUST_BODY_W = 163; // 그림에서 몸이 차지하는 가로(투�
 export const BUST_OUT = 0.35; // 상반신 아래 이만큼이 틀 아래 선 밖(30~40%의 가운데)
 export const WIDE_MIN = 768;
 export interface VnLayoutIn { vw: number; vh: number; /** 틀 말고 쓰는 세로(선택지 · 안내 · 여백 · 좁은 화면의 버튼 묶음) */ reserved: number; /** 상반신 그림이 있는 장면인가(없으면 틀 밖 자리를 안 잡음) */ bust: boolean }
-export interface VnLayout { wide: boolean; frameW: number; frameH: number; /** 상반신 정수 배율(1~3), 상반신 없으면 0 */ k: number; /** 상반신이 틀 아래로 나오는 px */ out: number }
+export interface VnLayout { wide: boolean; frameW: number; frameH: number; /** 틀이 너무 낮아 상반신 · 말풍선이 겹치는 경우(작은 화면 + 선택지): 화면이 상반신을 숨기고 틀 아래 선택지는 스크롤 */ compact: boolean; /** 상반신 정수 배율(1~3), 상반신 없으면 0 */ k: number; /** 상반신이 틀 아래로 나오는 px */ out: number }
+export const COMPACT_FRAME_MIN = 210; // 상반신을 숨길 때 틀 최소 높이(말풍선 + 이름표가 들어갈 만큼)
 const CLUSTER_COL = 76; // 넓은 화면 왼쪽 버튼 줄 폭
 
 /** 틀 크기와 상반신 정수 배율. 틀 폭 = 화면 − 24(넓은 화면은 최대 520, 왼쪽 버튼 줄 빼고), 높이 ≈ 화면의 58%(남는 세로 안에서). 배율은 머리 위 말풍선 자리(110px)가 남고 몸이 틀 폭을 크게 넘지 않는 가장 큰 정수. */
@@ -149,15 +150,18 @@ export function vnLayout(i: VnLayoutIn): VnLayout {
   const wide = i.vw >= WIDE_MIN;
   const frameW = wide ? Math.min(520, i.vw - CLUSTER_COL - 16 - 32) : Math.max(200, i.vw - 24);
   const want = Math.round(0.58 * i.vh);
-  if (!i.bust) return { wide, frameW, frameH: Math.max(160, Math.min(want, i.vh - i.reserved)), k: 0, out: 0 };
+  if (!i.bust) return { wide, frameW, frameH: Math.max(160, Math.min(want, i.vh - i.reserved)), compact: false, k: 0, out: 0 };
   for (const k of [3, 2, 1]) {
     const out = Math.round(BUST_PX * k * BUST_OUT);
     const frameH = Math.min(want, i.vh - i.reserved - out);
     const inside = BUST_PX * k - out;
-    if (BUST_BODY_W * k <= frameW * 0.95 && frameH >= inside + 110) return { wide, frameW, frameH, k, out };
+    if (BUST_BODY_W * k <= frameW * 0.95 && frameH >= inside + 110) return { wide, frameW, frameH, compact: false, k, out };
   }
   const out = Math.round(BUST_PX * BUST_OUT);
-  return { wide, frameW, frameH: Math.max(170, Math.min(want, i.vh - i.reserved - out)), k: 1, out };
+  // 어느 배율도 안 맞음(작은 화면 + 선택지): 틀을 최소 높이(COMPACT_FRAME_MIN)로 지키고 상반신은 숨김(말풍선이 얼굴을 덮던 문제). 모자란 세로는 화면이 스크롤.
+  const fit = Math.min(want, i.vh - i.reserved - out);
+  if (fit < COMPACT_FRAME_MIN) return { wide, frameW, frameH: COMPACT_FRAME_MIN, compact: true, k: 1, out: 0 };
+  return { wide, frameW, frameH: fit, compact: false, k: 1, out };
 }
 
 export type Slot = 'L' | 'R';
@@ -183,3 +187,9 @@ export const bubbleSide = (slot: Slot | null): 'right' | 'left' => (slot === 'R'
 /** 무대 조명 · 반짝임을 켤 장소(연습실 · 무대 · 대기실) */
 export const STAGE_PLACES: readonly string[] = ['practice-room', 'stage', 'backstage'];
 export const isStagePlace = (place: string | undefined | null): boolean => !!place && STAGE_PLACES.includes(place);
+
+/** DEC-122 ②: 대화 화면 시계 칸 글 「DAY n · HH:MM」(게임 안 시각). 상태가 없는 장면(프롤로그)은 이 함수를 쓰지 않고 chapter를 보임. */
+export function vnClock(st: { day: number; minute: number }): string {
+  const m = ((st.minute % 1440) + 1440) % 1440;
+  return `DAY ${st.day + 1} · ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}

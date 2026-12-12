@@ -153,6 +153,9 @@ export type ClockLabel = { kind: 'debut'; n: number } | { kind: 'year'; year: nu
  */
 export function clockLabel(st: GameState, R: Rules): ClockLabel | null {
   const d = st.company.debutDay;
+  // 빠른 시작(시험 멤버) · 옛 저장은 창업 흐름(opening)이 없고 debutDay 0을 「이미 데뷔한 팀」 자리값으로 둠.
+  // 첫 평가(checkpoint)가 안 끝났으면 데뷔한 것이 아님 → 데뷔일을 알 수 없으니 예전 줄(null). 「계약 n년차」는 데뷔 뒤에만.
+  if (!st.opening && d === 0 && !st.checkpoint.done) return null;
   if (typeof d === 'number' && st.day >= d) {
     const year = Math.floor((st.day - d) / R.hand.homeView.contractYearDays) + 1;
     return { kind: 'year', year: Math.min(R.contractYears, Math.max(1, year)) };

@@ -53,11 +53,17 @@ export function coachParts(text: string): { t: string; em: boolean }[] {
 
 const cand = (id: CoachKey, target: string, guide: CoachGuide, requires?: string[]): CoachCand => ({ id, target, text: id, guide, requires });
 
+/** DEC-122 ④: 코치 「건너뛰기」 — 안내만 끈다(기능 열림 · 일정은 그대로). */
+export function coachOff(st: GameState): void {
+  const f = fixedOf(st);
+  if (f) f.coachOff = true;
+}
+
 /** 지금 밝힐 단계(없으면 null). 새 저장 · 소개를 마침 · 안내를 안 건너뜀 · 급한 사건 · 전화가 없음 · 첫 이틀(cardDays)일 때만. */
 export function coachStep(st: GameState, R: Rules = RULES): CoachStep | null {
   const f = fixedOf(st);
   const o = st.opening;
-  if (!isFixed4(st) || !f || !o || o.stage !== 'play' || o.skipTips || f.skipped || f.intro !== 'done') return null;
+  if (!isFixed4(st) || !f || !o || o.stage !== 'play' || o.skipTips || f.skipped || f.coachOff || f.intro !== 'done') return null;
   const days = R.opening.fixed4.cardDays;
   const day = days.indexOf(st.day);
   if (day < 0) return null;

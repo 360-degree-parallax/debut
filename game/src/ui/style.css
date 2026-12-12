@@ -94,7 +94,7 @@ aside { display: flex; flex-direction: column; gap: 16px; }
 
 /* v0.3 화면: 사건 카드 · 주사위 · 모달 · 수첩 7축 · 유형 배지 · 모바일 탭 */
 @keyframes slide-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
-@keyframes drop-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
@@ -289,3 +289,6 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .mtabs .bd { top: 7px; }
 .chat-room .bn, .chat-room .bd { align-self: center; margin-left: 0; }
 .contact .bn { margin-left: auto; }
+
+/* DEC-122 ①: 아침 창 위 한 줄(지난주 주간 요청 결과). 창을 더 만들지 않음 — 떠 있는 창 맨 위에 붙는 띠 */
+.morning-ask { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 60; margin: 0 auto; max-width: 520px; padding: 8px 12px; border: 1px solid var(--p-line-strong); border-radius: 10px; background: var(--p-surface); color: var(--p-text); font-size: var(--fs-sm); line-height: 1.35; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }

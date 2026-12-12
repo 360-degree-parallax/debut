@@ -8,6 +8,7 @@ import { conceptMeetingOpen } from './concept';
 import type { EvalScene, GameState } from './model';
 import { groupVoteOpen } from './naming';
 import { openReport } from './notebook';
+import { askResults } from './raising';
 import { openEval, openWeekReport } from './opening';
 import { roleMeetingOpen } from './team';
 
@@ -17,6 +18,7 @@ export const MORNING_ORDER: readonly MorningKind[] = ['incident', 'call', 'evalu
 /** 줄로 내릴 수 있는 것(사건 · 전화는 늘 창). */
 export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'report', 'ledger', 'offer', 'meeting'];
 export const MORNING = morningJson as unknown as {
+  askLine: string; askLineAllOk: string; askLineAllMiss: string;
   rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>;
   eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok' | 'drillHead' | 'drillDays', string> & { ceo: Record<CeoLineKind, string> };
   drill: Record<'label' | 'lock', string>;
@@ -88,4 +90,16 @@ export function evalView(e: EvalScene): EvalView {
     ceoLine: (() => { const kind = ceoLineKind(e); return { kind, text: T.ceo[kind] }; })(),
     drill: e.drill ? { ...e.drill, days: e.drill.to - e.drill.from + 1, head: T.drillHead, text: T.drillDays.replace('{n}', String(e.drill.to - e.drill.from + 1)) } : null,
   };
+}
+
+/**
+ * DEC-122 ①: 지난주 주간 요청 결과를 아침 창에 한 줄로(창을 더 만들지 않고, 떠 있는 창 위에 한 줄). 안 본 결과가 없으면 null.
+ * 숫자는 해낸 · 못 한 건수만(숨김 값 없음). 보여 준 뒤 markAskResultsSeen은 화면이 창이 닫힐 때 부른다 — 카드 판 띠와 같은 「한 번만 봄」 칸을 씀.
+ */
+export function morningAskLine(st: GameState): string | null {
+  const r = askResults(st);
+  if (!r.length) return null;
+  const ok = r.filter((x) => x.ok).length, miss = r.length - ok;
+  const t = !miss ? MORNING.askLineAllOk : !ok ? MORNING.askLineAllMiss : MORNING.askLine;
+  return t.replace('{A}', String(ok)).replace('{B}', String(miss)).replace('{n}', String(r.length));
 }

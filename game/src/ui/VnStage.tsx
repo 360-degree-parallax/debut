@@ -31,10 +31,6 @@ export interface VnStageProps {
   chapter?: string;
   /** 버튼 묶음의 시계 글(게임 시각 · DAY). 없으면 chapter를 보임 */
   clock?: string;
-  /** 주면 「저장」 버튼이 보임(없으면 숨김 — 이 장면에 저장 동작이 없다는 뜻) */
-  onSave?: () => void;
-  /** 주면 「메모」 버튼이 보임(없으면 숨김) */
-  onMemo?: () => void;
   /** 틀 위쪽의 작은 안내 줄(급한 연락 알림 등) */
   banner?: ComponentChildren;
   /** false면 메뉴 · 로그 · SKIP을 모두 숨김(이름 입력처럼 넘기면 안 되는 곳) */
@@ -192,7 +188,7 @@ export function VnStage(p: VnStageProps) {
         <div class="vn-col" style={{ '--vn-fw': `${lay.frameW}px` } as never}>
           <div class="vn-main">
             {p.chapter && <span class="vn-chip" data-vn-stop><i class="vn-chip-i" aria-hidden="true" />{p.chapter}</span>}
-            <div class="vn-frame" style={{ height: `${lay.frameH}px` }}>
+            <div class="vn-frame" style={{ height: `${lay.frameH}px` }} data-compact={lay.compact ? '1' : undefined}>
               <div class="vn-frame-in">
                 {img?.kind === 'cg' && <img class="vn-cg" src={portraitUrl(img.cg)} alt="" aria-hidden="true" />}
                 {bgOf && <img class="vn-cg vn-bgimg" src={portraitUrl(bgOf)} alt="" aria-hidden="true" />}
@@ -222,7 +218,7 @@ export function VnStage(p: VnStageProps) {
                   </div>
                 )}
               </div>
-              {sceneBust && (
+              {sceneBust && !lay.compact && (
                 <div class="vn-figs" aria-hidden="true">
                   {figs.map((f) => {
                     const px = f.b.pixel && lay.k && bigPx !== f.b.src;
@@ -259,8 +255,6 @@ export function VnStage(p: VnStageProps) {
             {p.controls !== false && lines.length > 0 && (
               <div class="vn-btns">
                 <button type="button" class="vn-ctl vn-px" onClick={() => setLog(true)}>{L.log}</button>
-                {p.onSave && <button type="button" class="vn-ctl vn-px" onClick={p.onSave}>{L.save}</button>}
-                {p.onMemo && <button type="button" class="vn-ctl vn-px" onClick={p.onMemo}>{L.memo}</button>}
                 <div class="vn-menuwrap">
                   <button type="button" class="vn-ctl vn-px vn-menu-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>{L.menu}</button>
                   {menu && (
