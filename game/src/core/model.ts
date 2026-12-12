@@ -424,6 +424,13 @@ export interface WeekReport {
   mood: 'up' | 'flat' | 'down';
   trustBy: number; // 숨김(화면은 mood 글만)
   closed: boolean;
+  /** 셀렉 때 적어 둔 공개 실력 → 보고 날 실력(멤버마다 많이 오른 축 몇 개). null · 없음 = 기록 없음(옛 저장). 지금 값으로 지어내지 않음 */
+  growth?: WeekGrowth[] | null;
+}
+/** 첫 주 성장 한 줄: 공개 실력(수첩 막대와 같은 값)의 셀렉 때 → 보고 날. */
+export interface WeekGrowth {
+  member: string;
+  items: { skill: SkillId; before: number; after: number }[]; // 많이 오른 것부터, 바뀐 것만(비면 = 변화 없음)
 }
 
 export interface OpeningState {
@@ -443,6 +450,12 @@ export interface OpeningState {
   weekStart?: { day: number; balance: number } | null;
   /** 7일째 대표 첫 주 보고 */
   weekReport?: WeekReport | null;
+  /** 셀렉 때 본 첫인상 단어(멤버 id → 단어). 첫날 팀 소개 카드가 씀(DEC-100 P0-1). 옛 저장엔 없음 */
+  firstLook?: Record<string, string[]> | null;
+  /** 첫날 팀 소개 카드에서 먼저 다가간(프로필을 연) 멤버 id. 첫 상호작용 유도가 끝났는지 */
+  met?: string[];
+  /** 첫 주 보고의 성장 기준: 셀렉 확정(보충은 들어온 날) 때 공개 실력. 옛 저장엔 없음 → 보고에 「기록 없음」 */
+  baseline?: { day: number; skills: Record<string, Record<SkillId, number>> } | null;
 }
 
 export function pairKey(a: string, b: string): string {
