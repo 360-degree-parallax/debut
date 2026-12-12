@@ -35,6 +35,8 @@ import { Num } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
+import { CardBoard, type CardRow } from './CardBoard';
+import { raisingText } from '../core/raising';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
@@ -264,10 +266,8 @@ function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; coun
   );
 }
 
-interface CardRow { c: HandCard; cat: string; catId: string; origin: string; left: string; title: string; ids: string[]; who: string; chance: number | null; line: string | null; chips: FxChip[]; reason?: string; fx: string; note: string | null }
-
-/** ② 업무 카드 목록: 거르기 칩 · 카드(얼굴 72 · 종류 · 출처 · 마감 · 제목 · 대상 · 성공 + 막대 · 효과 칩). 고른 카드 은박 · 설명은 고른 카드만 펼침. */
-function PickCards({ s, rows, sel, setSel, filter, setFilter }: { s: GameState; rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void }) {
+/** ② 업무 카드 판(DEC-120): 거르기 칩 + 2×2 카드 판(CardBoard). 숫자 키 1~9 = 지금 보이는 카드 순서대로 고르기. */
+function PickCards({ s, rows, sel, setSel, filter, setFilter, am, run }: { s: GameState; rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void; am: { task: string; approach: string | null } | null; run: Run }) {
   const cats = [...new Map(rows.map((r) => [r.catId, r.cat])).entries()];
   const shown = filter === 'all' ? rows : rows.filter((r) => r.catId === filter);
   useEffect(() => {
@@ -275,11 +275,11 @@ function PickCards({ s, rows, sel, setSel, filter, setFilter }: { s: GameState; 
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       const n = Number(e.key);
       const r = n >= 1 && n <= 9 ? shown[n - 1] : undefined;
-      if (r) { e.preventDefault(); setSel(r.c.uid); }
+      if (r) { e.preventDefault(); setSel(r.uid); }
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
-  }, [shown.map((r) => r.c.uid).join()]);
+  }, [shown.map((r) => r.uid).join()]);
   return (
     <>
       {cats.length > 1 && (
@@ -289,39 +289,7 @@ function PickCards({ s, rows, sel, setSel, filter, setFilter }: { s: GameState; 
           ))}
         </ul>
       )}
-      <ol class="wcards">
-        {shown.map((r) => {
-          const on = sel === r.c.uid;
-          return (
-            <li key={r.c.uid}>
-              <button type="button" class={`wcard k-${r.c.kind} ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setSel(r.c.uid)}>
-                <span class="fwrap">
-                  {r.ids[0] ? <FaceCrop id={r.ids[0]} size={72} badge={r.ids.length > 1 ? fmt(H.more, { n: String(r.ids.length - 1) }) : undefined} /> : <FacePh label={r.cat} size={72} />}
-                  <MoodRow s={s} ids={r.ids} chance={r.chance} />
-                </span>
-                <span class="wc-body">
-                  <span class="wc-meta"><span>{r.cat} · {r.origin}</span><span class="wc-left">{r.left}</span></span>
-                  <b class="wc-title">{r.title}</b>
-                  {r.who && <span class="wc-who">{r.who}</span>}
-                  {r.chance !== null && (
-                    <span class="wc-gut"><GutMeter p={r.chance} /></span>
-                  )}
-                  {on && r.line && <p class="pv-line">{r.line}</p>}
-                  <Chips chips={r.chips} />
-                  {!r.chips.length && r.fx && !on && <span class="fx one">{r.fx}</span>}
-                  {on && (r.reason || r.fx || r.note) && (
-                    <span class="wc-more">
-                      {r.reason && <span class="wc-reason">{r.reason}</span>}
-                      <Fx text={r.fx} />
-                      {r.note && <span class="c-note">{r.note}</span>}
-                    </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <CardBoard s={s} rows={shown} sel={sel} setSel={setSel} filterKey={filter} am={am} run={run} />
     </>
   );
 }
@@ -636,7 +604,8 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, tgt) : null;
         const ids = whoIds(s, c.task, c.members);
         return {
-          c, cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
+          uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
+          cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
           ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
         };
       });
@@ -690,12 +659,14 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     );
   } else if (cardView && cur) {
     const shownRows = catF === 'all' ? pickRows : pickRows.filter((r) => r.catId === catF);
-    const sel = shownRows.find((r) => r.c.uid === pickUid)?.c.uid ?? shownRows[0]?.c.uid ?? null;
+    const sel = shownRows.find((r) => r.uid === pickUid)?.uid ?? shownRows[0]?.uid ?? null;
+    const amO = cur === 'pm' && h?.slots.am ? slotOrder(s, 'am', R) : null; // 오전이 정해졌으면 오후 카드에 조합 배지
+    const amRef = amO ? { task: amO.task, approach: amO.approach } : null;
     body = (
       <div class="wf-cards">
         <PickHead title={fmt(H.pickHead, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
         <div class="wf-pad">
-          {pickRows.length > 0 ? <PickCards s={s} rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          {pickRows.length > 0 ? <PickCards s={s} rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} am={amRef} run={run} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           <Choices list={extras} keys={false} numbered={false} />
         </div>
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
@@ -718,6 +689,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           </div>
           <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />
+          {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
           <TodoRows rows={todo} />
           <Contacts s={s} goChat={goChat} count={openCount} />

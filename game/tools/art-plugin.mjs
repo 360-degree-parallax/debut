@@ -9,7 +9,7 @@ const RESOLVED = '\0' + ID;
 const BGM_ID = 'virtual:bgm';
 const BGM_RESOLVED = '\0' + BGM_ID;
 const BGM_ROOT = 'audio';
-const ROOTS = ['roster/pixel', 'scene'];
+const ROOTS = ['roster/pixel', 'scene', 'cards'];
 
 function walk(pub, rel, out) {
   let names;

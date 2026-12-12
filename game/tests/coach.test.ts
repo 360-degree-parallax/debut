@@ -45,8 +45,8 @@ describe('coachStep: 첫 이틀 순서', () => {
       // DAY 1: 칸이 비었음 → 카드 놓기(타일 · 카드 · 넣기 후보)
       let c = coachStep(st, R)!;
       expect(ids(c)).toBe('place:0:tile,card,confirm');
-      const i = st.hand!.cards.findIndex((x) => x.task === 'train_team4');
-      expect(c.cands[1]!.target).toBe(`.wcards > li:nth-child(${i + 1}) > .wcard`);
+      expect(st.hand!.cards.some((x) => x.task === 'train_team4')).toBe(true);
+      expect(c.cands[1]!.target).toBe('.wcards .wcard[data-task="train_team4"]');
       expect(c.cands.every((x) => ['trainer', 'senior', 'ceo'].includes(x.guide))).toBe(true);
       // 칸을 채우면 시작(DAY 1은 방식 목록이 없어도 후보로 둠)
       expect(act.hand.place(st, 'am', uid(st))).toBe(true);

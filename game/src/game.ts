@@ -20,6 +20,7 @@ import type { TaskResult } from './core/tasks';
 import {
   SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
 } from './core/hand';
+import { markAskResultsSeen } from './core/raising';
 import type { SlotId, SlotPick } from './core/model';
 import {
   addSlot, chooseOffIncident, continueWeek, ensureWeek, nextWeek, removeSlot, setPreset, shiftMix, startWeek, type WeekHooks,
@@ -222,7 +223,7 @@ function weekDoneBriefing(st: GameState) {
 export interface PlayLogCall { path: string; args: string[]; extra: Record<string, string | number | boolean | string[]> }
 let logSink: ((st: GameState, call: PlayLogCall) => void) | null = null;
 export function setPlayLogSink(f: typeof logSink): void { logSink = f; }
-const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen', 'feed.tab']);
+const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen', 'feed.tab', 'raising.seen']);
 
 function logged<T extends object>(obj: T, pre = ''): T {
   const out: Record<string, unknown> = {};
@@ -290,6 +291,8 @@ export const act = logged({
   closeWeekReport: (st: GameState) => closeWeekReport(st),
   /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
   fw: { seen: (st: GameState, key: string) => fwMark(st, key) },
+  /** 지난주 요청 결과를 한 번 보여 줬음(DEC-120 ⑥). 효과 · 난수 없음 */
+  raising: { seen: (st: GameState) => markAskResultsSeen(st) },
   skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능이 열렸다.'); },
   cast: (st: GameState, route: CastRoute) => castRoute(st, route, R, F),
   sign: (st: GameState, id: string) => {

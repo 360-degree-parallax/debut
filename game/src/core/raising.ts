@@ -327,7 +327,7 @@ export function asksNight(st: GameState, R: Rules, F: Fixture): void {
 // ── 글 ─────────────────────────────────────────────────────
 type TextNode = { text?: string } & Record<string, unknown>;
 /**
- * 글 키 → 글. 키: ask.<ceo|member>.<종류> · ask.<reward|miss>.<ceo|member> · ask.head · combo.<id> · familiar.<1~3> · familiar.head.
+ * 글 키 → 글. 키: ask.<ceo|member>.<종류> · ask.<reward|miss>.<ceo|member> · ask.head · combo.<id> · familiar.<1~3> · familiar.head · ui.<이름>(카드 판 작은 글).
  * vars는 {이름} {n}. 없는 키 · 빠진 칸이면 키 그대로(화면이 비어 보이지 않게).
  */
 export function raisingText(key: string, vars: Record<string, string> = {}): string {
@@ -337,8 +337,8 @@ export function raisingText(key: string, vars: Record<string, string> = {}): str
     const T = asksJson as unknown as { head: TextNode; labels: Record<string, Record<string, TextNode>>; outcome: Record<string, Record<string, TextNode>> };
     node = a === 'head' ? T.head : a === 'reward' || a === 'miss' ? T.outcome[a]?.[b!] : T.labels[a!]?.[b!];
   } else {
-    const T = raisingJson as unknown as { familiarHead: TextNode; familiar: Record<string, TextNode>; combo: Record<string, TextNode> };
-    node = head === 'combo' ? T.combo[a!] : a === 'head' ? T.familiarHead : T.familiar[a!];
+    const T = raisingJson as unknown as { familiarHead: TextNode; familiar: Record<string, TextNode>; combo: Record<string, TextNode>; ui: Record<string, TextNode> };
+    node = head === 'ui' ? T.ui[a!] : head === 'combo' ? T.combo[a!] : a === 'head' ? T.familiarHead : T.familiar[a!];
   }
   const tpl = (node as TextNode | undefined)?.text;
   if (!tpl) return key;

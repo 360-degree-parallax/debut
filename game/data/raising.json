@@ -41,5 +41,51 @@
       "text": "(자리글) 보고를 마치고 미팅에 나서 말이 잘 통했다",
       "_todo": "codex"
     }
+  },
+  "ui": {
+    "_about": "DEC-120a 카드 판 화면의 작은 글. comboBadge = 오전을 정하면 짝이 되는 오후 카드 모서리 배지, comboLink = 오전 · 오후 칸 사이 연결선 이름표, askPin = 요청에 닿는 카드의 핀 읽어 주기, resultsHead/resultsClose = 지난주 요청 결과 상자, prev/next/dots/detail/detailClose = 카드 판 넘기기 · 자세히 버튼 읽어 주기 글. 숫자 · 숨김 값 낱말은 쓰지 않는다",
+    "comboBadge": {
+      "text": "조합"
+    },
+    "comboLink": {
+      "text": "(자리글) 조합",
+      "_todo": "codex"
+    },
+    "askPin": {
+      "text": "(자리글) 이번 주 요청에 닿는 카드",
+      "_todo": "codex"
+    },
+    "resultsHead": {
+      "text": "(자리글) 지난주 요청 결과",
+      "_todo": "codex"
+    },
+    "resultsClose": {
+      "text": "(자리글) 확인",
+      "_todo": "codex"
+    },
+    "prev": {
+      "text": "(자리글) 이전 면",
+      "_todo": "codex"
+    },
+    "next": {
+      "text": "(자리글) 다음 면",
+      "_todo": "codex"
+    },
+    "dots": {
+      "text": "(자리글) 지금 면 {n}",
+      "_todo": "codex"
+    },
+    "detail": {
+      "text": "(자리글) 자세히",
+      "_todo": "codex"
+    },
+    "detailClose": {
+      "text": "(자리글) 자세히 닫기",
+      "_todo": "codex"
+    },
+    "board": {
+      "text": "(자리글) 카드 판",
+      "_todo": "codex"
+    }
   }
 }

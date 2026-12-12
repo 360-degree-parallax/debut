@@ -74,7 +74,7 @@ export function coachStep(st: GameState, R: Rules = RULES): CoachStep | null {
     const free = h.cards.filter((c) => !used.has(c.uid));
     const i = free.findIndex((c) => c.task === TEAM4);
     if (i < 0) return null;
-    const card = `.wcards > li:nth-child(${i + 1}) > .wcard`;
+    const card = `.wcards .wcard[data-task="${TEAM4}"]`; // 카드 판은 면이 넘어가므로 순서가 아니라 업무 id로 찾음(DEC-120a)
     return {
       id: 'place', day,
       cands: [
