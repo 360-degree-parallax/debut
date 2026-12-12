@@ -9,6 +9,8 @@ import { won } from '../core/ledger';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import './activity.css';
+import { shiftHint } from '../core/hint';
+import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const fmt = (n: number) => n.toLocaleString('ko-KR');
@@ -43,7 +45,8 @@ export function ComebackPlan({ s, run, withLine = true }: { s: GameState; run: R
       <span class="act-plan-q">대표에게 컴백 날짜를</span>
       {(['pull', 'push'] as ShiftDir[]).map((d) => (
         <button key={d} class="act-btn" disabled={!!v.canShift[d]} title={v.canShift[d] ?? ''} onClick={() => ask(d)}>
-          {d === 'pull' ? '당기자고' : '미루자고'} 말하기 <small>신임 −{cost[d]}{v.canShift[d] ? ` · ${v.canShift[d]}` : ''}</small>
+          {d === 'pull' ? '당기자고' : '미루자고'} 말하기{v.canShift[d] ? <small> {v.canShift[d]}</small> : null}
+          <Fx text={shiftHint(s, cost[d], R)} />
         </button>
       ))}
       {said && <p class="act-said">{said}</p>}

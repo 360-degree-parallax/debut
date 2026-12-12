@@ -9,15 +9,13 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat h2 { margin: 0; font-size: var(--fs-sm); letter-spacing: .12em; color: var(--t-accent); }
 .chat button { font: inherit; color: inherit; }
 .chat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
-.chat-send, .chat-sheet button, .chat-later button {
+.chat-later button {
   min-height: 36px; padding: 4px 12px; border-radius: var(--r-sm); border: 1px solid var(--t-line-strong);
   background: var(--t-surface-3); color: var(--t-text); font-size: var(--fs-sm); cursor: pointer;
 }
-.chat-send:not(:disabled) { border-color: var(--t-accent); color: var(--t-accent); }
-.chat-sheet { flex: none; background: var(--t-surface); border: 1px solid var(--t-line); border-radius: var(--r-md); padding: 8px 10px; }
-.chat-sheet p { margin: 0 0 6px; color: var(--t-muted); }
-.chat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chat-sheet button.ghost { border-color: transparent; background: transparent; color: var(--t-muted); }
+/* 먼저 보내기 남은 횟수(DEC-099): 방 목록 위 흐린 한 줄. 보내기는 멤버 방 안에서 */
+.chat-left { flex: none; margin: 0; font-size: var(--fs-xs); }
+.chat-first-head { margin: 0; font-size: var(--fs-xs); }
 .chat-later { flex: none; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--t-text-2); }
 .chat .muted { color: var(--t-muted); }
 

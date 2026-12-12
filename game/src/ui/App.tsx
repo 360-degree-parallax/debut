@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { incidentDef, optionOpen } from '../core/incidents';
+import { optionHint } from '../core/hint';
+import { Fx } from './Fx';
 import { GRADE_NAME, chance, chanceWord } from '../core/judge';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { COMPETENCES, SKILL_NAME, competenceLevel, needText, skillLevel } from '../core/manager';
@@ -288,7 +290,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
         const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
         return (
           <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
-            <span>{o.label}</span>
+            <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} /></span>
             {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
             {!open && <span class="lock">{needText(o.need)}</span>}
           </button>

@@ -1,9 +1,12 @@
-// 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」 · 걸려 온 전화.
+// 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
+// 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
 // 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  CHAT, absNow, arrived, callOpen, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+  CHAT, absNow, arrived, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
+import { callReplyHint, firstChoices, optionHint, replyHint } from '../core/hint';
+import { Fx } from './Fx';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
@@ -80,38 +83,17 @@ const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.text}` : 
 
 export function Chat({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [send, setSend] = useState<string | null>(null); // 먼저 보내기: 고른 종류
   const open = chatOpen(s, R);
   if (room) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
   const list = rooms(s);
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
-  const kinds = CHAT.first.kinds.filter((k) => k.id !== 'call' || callOpen(s, R));
-  const callUsed = s.chat?.callDay === s.day;
   return (
     <section class="phone pane pane-chat chat">
       <div class="chat-top">
         <h2>LINK</h2>
-        {open && <button class="chat-send" disabled={left <= 0} onClick={() => setSend(send ? null : '')}>먼저 보내기(남은 {left})</button>}
       </div>
-      {send !== null && (
-        <div class="chat-sheet" role="group" aria-label="먼저 보내기">
-          {send === ''
-            ? <>
-                <p class="muted small">무엇을 보낼까</p>
-                <div class="chat-chips">{kinds.map((k) => <button key={k.id} disabled={k.id === 'call' && callUsed} onClick={() => setSend(k.id)}>{k.label}</button>)}</div>
-              </>
-            : <>
-                <p class="muted small">{CHAT.first.kinds.find((k) => k.id === send)?.label} — 누구에게</p>
-                <div class="chat-chips">
-                  {s.members.map((m) => (
-                    <button key={m.id} onClick={() => { run((x) => act.chat.first(x, m.id, send)); setSend(null); setRoom(m.id); }}>{m.name}</button>
-                  ))}
-                  <button class="ghost" onClick={() => setSend('')}>뒤로</button>
-                </div>
-              </>}
-        </div>
-      )}
+      {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)}에게 다시 걸기로 했다.
@@ -189,6 +171,14 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     if (added) setTyping({ id: t.id, hide: added });
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
+  const sendFirst = (kind: string) => {
+    let id: string | null = null;
+    run((x) => { id = act.chat.first(x, room, kind)?.id ?? null; });
+    const t = id ? s.chat?.threads.find((x) => x.id === id) : undefined;
+    const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
+    if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
+  };
   return (
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
@@ -208,12 +198,26 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
               {incidentDef(inc.id)!.options.map((o) => (
-                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>{o.label}</button>
+                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>
+                  {o.label}<Fx text={optionHint(s, o, inc.members, R)} />
+                </button>
               ))}
             </div>
           ))}
           {waiting && opts.map((o) => (
-            <button key={o.id} class={`chat-opt ${o.line ? 'line' : ''}`} onClick={() => reply(waiting, o.id)}>{o.label}</button>
+            <button key={o.id} class={`chat-opt ${o.line ? 'line' : ''}`} onClick={() => reply(waiting, o.id)}>
+              {o.label}<Fx text={replyHint(s, waiting, o.id, R)} />
+            </button>
+          ))}
+        </div>
+      )}
+      {first && opts.length === 0 && incs.length === 0 && (
+        <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
+          <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>
+          {first.kinds.map((k) => (
+            <button key={k.id} class="chat-opt" disabled={k.disabled} onClick={() => sendFirst(k.id)}>
+              {k.label}<Fx text={k.hint} />
+            </button>
           ))}
         </div>
       )}
@@ -257,7 +261,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
             <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>
             <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>
           </>}
-          {live && callOptions(s).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}</button>)}
+          {live && callOptions(s).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /></button>)}
         </div>
       </div>
     </div>

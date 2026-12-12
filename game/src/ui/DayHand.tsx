@@ -12,10 +12,12 @@ import { act, guideToday, R } from '../game';
 import { arcToday, roomName, waitingCount as chatWaiting } from '../core/chat';
 import { ActivityHead, ComebackPlan } from './Activity';
 import { slotStageChance } from '../core/activity';
+import { taskHint } from '../core/hint';
+import { Fx } from './Fx';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-interface Choice { key: string; label: string; sub?: string; meta?: string; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked'; disabled?: boolean; on: () => void }
+interface Choice { key: string; label: string; sub?: string; fx?: string; meta?: string; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked'; disabled?: boolean; on: () => void }
 
 const names = (s: GameState, ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 const left = (s: GameState, c: HandCard) => (c.expires <= s.day ? '오늘까지' : c.expires === s.day + 1 ? '내일까지' : `${c.expires - s.day + 1}일 남음`);
@@ -47,6 +49,7 @@ function Choices({ list }: { list: Choice[] }) {
               {c.kind && c.kind in KIND_NAME && <span class={`kind k-${c.kind}`}><i aria-hidden="true" />{KIND_NAME[c.kind as HandCard['kind']]}</span>}
               <span class="c-label">{c.label}</span>
               {c.sub && <span class="c-sub">{c.sub}</span>}
+              <Fx text={c.fx} />
             </span>
             {c.meta && <span class="c-meta">{c.meta}</span>}
           </button>
@@ -116,6 +119,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
           const pct = taskChance(s, { task: t.id, approach: a.id, members: c.members }, R);
           return {
             key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
+            fx: taskHint(s, t.id, a.id, c.members, R),
             meta: open ? `${pct}% ${chanceWord(pct)}` : needText(a.need),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
@@ -127,6 +131,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
           const open = approachOpen(s, a, R);
           return {
             key: a.id, label: a.label + (a.id === p.approach ? ' · 지금' : ''), disabled: !open,
+            fx: taskHint(s, t.id, a.id, p.members ?? [], R),
             meta: open ? undefined : needText(a.need),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
@@ -153,7 +158,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
         const t = taskDef(c.task);
         return {
           key: c.uid, kind: c.kind, label: `${t?.name ?? c.task}${c.members.length ? ` — ${names(s, c.members)}` : ''}`,
-          sub: c.reason, meta: left(s, c),
+          sub: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), meta: left(s, c),
           on: () => { run((x) => act.hand.place(x, cur, c.uid)); if (apprOpen) setSub({ slot: cur, step: 'approach' }); },
         };
       });

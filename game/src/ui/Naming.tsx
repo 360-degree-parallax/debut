@@ -6,6 +6,8 @@ import type { GameState } from '../core/model';
 import { cleanName, groupVoteOpen, voteCounts } from '../core/naming';
 import { act, R } from '../game';
 import './people.css';
+import { groupNameHint } from '../core/hint';
+import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -38,6 +40,7 @@ export function GroupVoteScene({ s, run }: { s: GameState; run: Run }) {
             <button key={c.name} class="nm-cand" onClick={() => run((x) => act.nameGroup(x, i))}>
               <b>{c.name}</b>
               <span class="muted small">{who(c.by)} 후보 · 표 {counts[i]}</span>
+              <Fx text={groupNameHint(s, i, R)} />
             </button>
           ))}
         </div>

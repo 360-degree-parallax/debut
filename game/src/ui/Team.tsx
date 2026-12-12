@@ -5,9 +5,11 @@ import { conceptMeetingView, roleMeetingView } from '../core/concept';
 import type { GameState } from '../core/model';
 import type { PartRank } from '../core/profile';
 import { PART_AXES, partsOf, type PartAxis, type RoleDraft } from '../core/team';
-import { act } from '../game';
+import { act, R } from '../game';
 import './people.css';
 import './team.css';
+import { conceptHint } from '../core/hint';
+import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Parts = Record<PartAxis, Record<string, PartRank>>;
@@ -138,13 +140,13 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
                     {c.ceo && <i class="tm-tag ceo">대표가 미는 카드</i>}
                     {c.wantedBy.length > 0 && <i class="tm-tag">하고 싶어 함: {c.wantedBy.join(' · ')}</i>}
                   </span>
-                  <button class="tm-push" onClick={() => call((x) => act.team.concept(x, 'push', c.id))}>이 카드를 민다</button>
+                  <button class="tm-push" onClick={() => call((x) => act.team.concept(x, 'push', c.id))}>이 카드를 민다<Fx text={conceptHint(s, 'push', c.id, R)} /></button>
                 </div>
               ))}
             </div>
             <div class="tm-acts">
-              <button onClick={() => call((x) => act.team.concept(x, 'members', null))}>멤버 뜻 전하기<small>「{v.membersPick}」 · 대표 눈치</small></button>
-              <button onClick={() => call((x) => act.team.concept(x, 'ceo', null))}>대표에 맡기기</button>
+              <button onClick={() => call((x) => act.team.concept(x, 'members', null))}>멤버 뜻 전하기<small>「{v.membersPick}」</small><Fx text={conceptHint(s, 'members', null, R)} /></button>
+              <button onClick={() => call((x) => act.team.concept(x, 'ceo', null))}>대표에 맡기기<Fx text={conceptHint(s, 'ceo', null, R)} /></button>
             </div>
             <p class="muted small">마지막은 대표가 정한다.</p>
             {err && <p class="err small" role="alert">{err}</p>}

@@ -9,6 +9,8 @@ import type { GameState, Incident } from '../core/model';
 import { pressHint } from '../core/press';
 import { act, R } from '../game';
 import './life.css';
+import { leakHint } from '../core/hint';
+import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -92,7 +94,9 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
       {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
       <div class="life-acts">
         {v.choices.map((c, i) => (
-          <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>{c.label}</button>
+          <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
+            {c.label}{sc.kind === 'maskedLeak' && <Fx text={leakHint(s, c.id, sc.s.leak?.member ?? null, R)} />}
+          </button>
         ))}
       </div>
     </div>

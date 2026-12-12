@@ -2022,5 +2022,29 @@
       "status": "가안",
       "source": "DEC-095 C · con-05-debut-album §2-3 타이틀곡 후보 셋(대중형 · 실력형 · 팬형): 대중 인지 · 코어팬 · 앨범 완성도 배율"
     }
+  },
+  "hint": {
+    "_about": "선택지 효과 한 줄(DEC-099 D안). 엔진은 src/core/hint.ts, 글 조각은 data/hints.json. 숫자는 화면에 안 나감. 모두 가안",
+    "bands": {
+      "value": {
+        "state": { "small": 3, "big": 8 },
+        "rel": { "small": 1.5, "big": 2.5 },
+        "pair": { "small": 1, "big": 3 },
+        "grow": { "small": 0.5, "big": 1 },
+        "trust": { "small": 1, "big": 2 },
+        "group": { "small": 0.5, "big": 1.5 },
+        "energy": { "small": 4, "big": 10 },
+        "conscience": { "small": 1, "big": 2 },
+        "money": { "small": 100000, "big": 500000 },
+        "one": { "small": 0, "big": 99 }
+      },
+      "status": "가안",
+      "source": "DEC-099 — 효과 크기 띠. |값| < small = 「조금」, |값| ≥ big = 「꽤」, 그 사이 = 말 없음. 효과 사전 값의 흔한 범위(incidents · chat · tasks)를 보고 정함. 조각 순서는 |값| ÷ big이 큰 것부터"
+    },
+    "maxClauses": {
+      "value": 2,
+      "status": "가안",
+      "source": "DEC-099 — 한 줄 문장의 앞 문장(멤버 · 대표 · 팬)은 조각 2개까지, 뒤 문장(나 · 돈)도 2개까지"
+    }
   }
 }

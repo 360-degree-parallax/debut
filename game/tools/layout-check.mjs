@@ -1,7 +1,8 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 운동대회 초대 · 복면 예능 섭외.
+//       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 운동대회 초대 · 복면 예능 섭외.
+// 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
@@ -55,6 +56,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   let shot = 0;
   const rec = async (name) => {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
+    const fxBad = await page.evaluate(() => [...document.querySelectorAll('.fx')].map((e) => e.textContent ?? '').filter((t) => /[0-9]/.test(t)));
+    if (fxBad.length) errs.push(`${name}: 효과 한 줄에 숫자 — ${fxBad[0]}`);
     if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
   };
   await rec('프롤로그');
@@ -218,7 +221,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.chat-room').first().click();
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
+  // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
+  for (let i = 0; i < 8 && !(await page.locator('.chat-first').count()); i++) {
+    const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
+    if (!(await o.count())) { await page.waitForTimeout(400); continue; }
+    await o.first().click();
+    await page.waitForTimeout(1600);
+  }
+  const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
+  await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
+  if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
+  if (await page.locator('.chat-first .chat-opt:not([disabled])').count()) {
+    await page.locator('.chat-first .chat-opt:not([disabled])').first().click();
+    await page.waitForTimeout(1600);
+    await rec('채팅 방(보낸 뒤)');
+  }
   await page.locator('.chat-back').click();
+  if (!(await page.locator('.chat-left').count())) errs.push('방 목록 위 「먼저 보내기 · 오늘 남은」 줄이 없음');
   await dev(page, '전화 걸려 오게(채팅 시험)');
   await page.waitForTimeout(350);
   await rec(await page.locator('.call-modal').count() ? '전화 창' : '전화 창(안 열림)');
@@ -251,7 +270,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await choice('하루 시작').click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) { await dev(page, '즉시 진행'); }
-  await rec(await page.locator('.modal.urgent').count() ? '사건 창' : '사건 창(안 열림)');
+  await rec(await page.locator('.modal.urgent').count() ? (await page.locator('.modal.urgent .opt .fx').count() ? '사건 창(효과 한 줄)' : '사건 창(효과 한 줄 없음)') : '사건 창(안 열림)');
   // 월말 노트북
   for (let i = 0; i < 6 && (await page.locator('.modal.urgent .opt:not([disabled])').count()); i++) {
     await page.locator('.modal.urgent .opt:not([disabled])').first().click();

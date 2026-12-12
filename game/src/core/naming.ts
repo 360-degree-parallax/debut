@@ -163,14 +163,7 @@ export function nameGroup(st: GameState, pick: number | string, R: Rules): strin
   ns.group = true;
   ns.vote = null;
   if (v && cand >= 0) {
-    const by = v.cands[cand]!.by;
-    const counts = voteCounts(v);
-    const top = Math.max(...counts);
-    const eff: Effects = {};
-    if (counts[cand] === top && counts.filter((x) => x === top).length === 1) eff['all.motivation'] = V.majorityMotivation;
-    if (by === 'ceo') eff['co.trust'] = V.ceoTrust;
-    const members = by === 'ceo' ? [] : [by];
-    if (by !== 'ceo') eff['m.rapport'] = V.proposerRapport;
+    const { eff, members } = groupNameEffects(v, cand, R);
     if (Object.keys(eff).length) applyEvent(st, buildEvent(st, { id: `naming:group:${st.day}`, day: st.day, minute: st.minute, kind: 'naming' }, eff, { members, scale: 1 }, R), R);
   }
   const t = v?.thread ? st.chat?.threads.find((x) => x.id === v.thread) : undefined;
@@ -183,4 +176,18 @@ export function nameGroup(st: GameState, pick: number | string, R: Rules): strin
   st.briefing.push(fill(T.group.brief, { 그룹: name }));
   st.log.push({ day: st.day, minute: st.minute, eventId: `naming:group:${st.day}`, text: fill(T.group.brief, { 그룹: name }) });
   return null;
+}
+
+/** 후보 cand를 골랐을 때 효과(표가 가장 많으면 전원 의욕 · 대표 후보면 신임 · 멤버 후보면 그 멤버 라포). 화면 효과 한 줄(hint.ts)도 씀. */
+export function groupNameEffects(v: GroupVote, cand: number, R: Rules): { eff: Effects; members: string[] } {
+  const V = N(R).vote;
+  const by = v.cands[cand]?.by;
+  const eff: Effects = {};
+  if (!by) return { eff, members: [] };
+  const counts = voteCounts(v);
+  const top = Math.max(...counts);
+  if (counts[cand] === top && counts.filter((x) => x === top).length === 1) eff['all.motivation'] = V.majorityMotivation;
+  if (by === 'ceo') eff['co.trust'] = V.ceoTrust;
+  else eff['m.rapport'] = V.proposerRapport;
+  return { eff, members: by === 'ceo' ? [] : [by] };
 }
