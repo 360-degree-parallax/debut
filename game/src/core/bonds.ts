@@ -204,6 +204,7 @@ export interface ProfileView {
   hobbies: string[];
   specialty: string | null;
   origin: string | null;
+  concept: string[]; // 컨셉 칩 2개(방송 이미지 · 회사 포지션)
   likes: string[]; // 알아낸 것만
   dislikes: string[]; // 알아낸 것만
   roles: string[]; // 팀 역할(DEC-095 역할 회의로 정함). 아직이면 빈 배열
@@ -217,7 +218,7 @@ export function profileView(st: GameState, id: string): ProfileView | null {
   return {
     id, name: m.name, age: m.age, birthday: birthdayText(p.birthday), hometown: p.hometown,
     languages: (p.languages ?? []).map((l) => T.languages[l] ?? l), height: p.height,
-    hobbies: [...p.hobbies], specialty: p.specialty, origin: p.origin,
+    hobbies: [...p.hobbies], specialty: p.specialty, origin: p.origin, concept: [...p.concept],
     likes: [...k.likes], dislikes: [...k.dislikes], roles: roleWords(st, id),
   };
 }

@@ -1,5 +1,6 @@
 {
- "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음.",
+ "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음. concept = [방송 이미지, 회사 포지션] 낱말 2개(각 8자 안팎, 화면 칩). 글은 Claude 가안(2026-12-12) — T06~T24는 04-scenario/bloom-cast-19-sheets-claude.md 「방송 / 회사」 줄, T01~T05는 bloom-cast-v5-feature-schema-claude.md(방송 라벨 · 포지션) · v5-names-appearance 역할. 인계: docs/text-handoff/concept-tags.md.",
+ "_todo": "codex",
  "members": [
   {
    "id": "T01",
@@ -17,6 +18,10 @@
    ],
    "specialty": "표정 따라 하기",
    "origin": "오디션",
+   "concept": [
+    "무표정 반전",
+    "주인공"
+   ],
    "likes": [
     "커피",
     "문구"
@@ -43,6 +48,10 @@
    ],
    "specialty": "한 번 들은 안무 외우기",
    "origin": "이적",
+   "concept": [
+    "무서운 형",
+    "리더"
+   ],
    "likes": [
     "고기",
     "영양제"
@@ -68,6 +77,10 @@
    ],
    "specialty": "한쪽 눈썹만 올리기",
    "origin": "길거리",
+   "concept": [
+    "광고 속 얼굴",
+    "센터"
+   ],
    "likes": [
     "과일",
     "모자"
@@ -93,6 +106,10 @@
    ],
    "specialty": "절대음감 흉내",
    "origin": "오디션",
+   "concept": [
+    "새벽 작곡가",
+    "메인보컬"
+   ],
    "likes": [
     "음악 장비",
     "커피"
@@ -118,6 +135,10 @@
    ],
    "specialty": "즉석 MC",
    "origin": "추천",
+   "concept": [
+    "행사 MC 출신",
+    "분위기 담당"
+   ],
    "likes": [
     "게임",
     "고기"
@@ -143,6 +164,10 @@
    ],
    "specialty": "백덤블링",
    "origin": "이적",
+   "concept": [
+    "군기반장",
+    "댄스 에이스"
+   ],
    "likes": [
     "운동화",
     "영양제"
@@ -168,6 +193,10 @@
    ],
    "specialty": "고음 유지 오래 하기",
    "origin": "이적",
+   "concept": [
+    "순한 막내",
+    "차기 그룹 얼굴"
+   ],
    "likes": [
     "손편지",
     "단것"
@@ -194,6 +223,10 @@
    ],
    "specialty": "라면 물 눈대중",
    "origin": "재도전",
+   "concept": [
+    "믿고 보는 형",
+    "재데뷔 도전"
+   ],
    "likes": [
     "커피",
     "책"
@@ -219,6 +252,10 @@
    ],
    "specialty": "빠르게 말하기",
    "origin": "길거리",
+   "concept": [
+    "독설러",
+    "랩 메이킹"
+   ],
    "likes": [
     "음악 장비",
     "모자"
@@ -244,6 +281,10 @@
    ],
    "specialty": "즉석 우는 연기",
    "origin": "추천",
+   "concept": [
+    "표정 천재",
+    "연기 자산"
+   ],
    "likes": [
     "향수",
     "과일"
@@ -269,6 +310,10 @@
    ],
    "specialty": "발성 없이 큰 소리",
    "origin": "오디션",
+   "concept": [
+    "정석 보컬",
+    "장르 전환"
+   ],
    "likes": [
     "책",
     "손편지"
@@ -294,6 +339,10 @@
    ],
    "specialty": "웃음 참기 실패",
    "origin": "SNS",
+   "concept": [
+    "성장캐",
+    "저비용 성장"
+   ],
    "likes": [
     "단것",
     "인형"
@@ -319,6 +368,10 @@
    ],
    "specialty": "남 안무 고쳐 주기",
    "origin": "이적",
+   "concept": [
+    "선생님",
+    "지도자 이미지"
+   ],
    "likes": [
     "영양제",
     "운동화"
@@ -345,6 +398,10 @@
    ],
    "specialty": "영어 통역",
    "origin": "추천",
+   "concept": [
+    "쿨한 글로벌",
+    "해외 포지션"
+   ],
    "likes": [
     "커피",
     "모자"
@@ -370,6 +427,10 @@
    ],
    "specialty": "싼 맛집 찾기",
    "origin": "재도전",
+   "concept": [
+    "감성파",
+    "독립 보컬"
+   ],
    "likes": [
     "고기",
     "문구"
@@ -395,6 +456,10 @@
    ],
    "specialty": "팔굽혀펴기 오래 하기",
    "origin": "오디션",
+   "concept": [
+    "체력왕",
+    "성장형"
+   ],
    "likes": [
     "영양제",
     "고기"
@@ -420,6 +485,10 @@
    ],
    "specialty": "프리스타일",
    "origin": "길거리",
+   "concept": [
+    "무대광",
+    "무대 특화"
+   ],
    "likes": [
     "운동화",
     "음악 장비"
@@ -445,6 +514,10 @@
    ],
    "specialty": "한 번에 찍기",
    "origin": "SNS",
+   "concept": [
+    "친근한 인싸",
+    "전환 가능성"
+   ],
    "likes": [
     "모자",
     "과일"
@@ -470,6 +543,10 @@
    ],
    "specialty": "다른 사람 파트 다 외우기",
    "origin": "재도전",
+   "concept": [
+    "노장",
+    "마지막 계약"
+   ],
    "likes": [
     "식물",
     "커피"
@@ -495,6 +572,10 @@
    ],
    "specialty": "사과 문자 빨리 쓰기",
    "origin": "오디션",
+   "concept": [
+    "풋풋함",
+    "무소속"
+   ],
    "likes": [
     "손편지",
     "단것"
@@ -520,6 +601,10 @@
    ],
    "specialty": "입으로 비트",
    "origin": "SNS",
+   "concept": [
+    "엉뚱함",
+    "프로듀싱 후보"
+   ],
    "likes": [
     "음악 장비",
     "단것"
@@ -545,6 +630,10 @@
    ],
    "specialty": "거울 없이 동작 맞추기",
    "origin": "길거리",
+   "concept": [
+    "낯가림",
+    "발굴 대상"
+   ],
    "likes": [
     "게임",
     "인형"
@@ -570,6 +659,10 @@
    ],
    "specialty": "아무 노래 화음 얹기",
    "origin": "추천",
+   "concept": [
+    "숨은 보컬",
+    "실무형"
+   ],
    "likes": [
     "책",
     "식물"
@@ -595,6 +688,10 @@
    ],
    "specialty": "허세 성대모사",
    "origin": "오디션",
+   "concept": [
+    "허세",
+    "홍보형"
+   ],
    "likes": [
     "운동화",
     "향수"

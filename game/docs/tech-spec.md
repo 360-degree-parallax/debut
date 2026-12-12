@@ -444,3 +444,8 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - **연습실 · 숙소 배경**: `scene/practice-room.png` · `dorm-lounge.png`가 목록에 있으면 튜토리얼 DAY 2~3(`SCENE_ART`)에 자동으로 뜸.
 - **진행 중 칸 장면**(`DayHand.tsx` RunPanel 위, `Npc.tsx` `RunScene`): `data/scene-map.json`(업무 id → 장면, 없으면 영역 → 장면)이 한 곳의 표. 연습실 = 영역 「실력」 · `practice_group`, 숙소 = 영역 「컨디션」 · `rest_dorm` · `rest_one` · `rest_out`. 표에 없는 업무는 배경 없음. 인물 = 업무 대상 멤버(대상 없는 고정 일정은 팀 모두): 한 명 가운데, 둘 좌우(96px), 셋 이상 52px 간격 줄(겹침), 발은 바닥선. 전신(`roster/pixel/fullbody`, 64px 1배 · 키 큰 화면 2배)이 목록에 없으면 얼굴 48px로 대신. 칸 높이 `clamp(96px, 18dvh, 150px)`, 정지 그림. 장면이 있으면 아래 목록은 이름 · 상태만.
 - 시험: `tests/p0-1-selection.test.ts`(표정 매핑 · 목록).
+
+## 34. 멤버 컨셉 칩 · 한 줄 프로필 — `data/roster-profile.json` `concept` · `ui/Profile.tsx` `ConceptChips` (2026-12-12)
+- 데이터: 멤버마다 `concept: [방송 이미지, 회사 포지션]`(낱말 2개, 각 8자 안팎). 파일 `_todo: "codex"`(Claude 가안, Codex가 다듬음 → `docs/text-handoff/concept-tags.md`). 숨김 값이 아니라 화면에 보여도 됨.
+- 검사: `checkProfile`이 2개 · 빈 값 · 길이(`CONCEPT_MAX` 10)를 봄. 숨김 값 낱말은 `tests/text-sweep.test.ts`가 잡음.
+- 화면: 수첩 멤버 카드 = 이름 줄 아래 은색 칩 2개 + 한 줄 「출신 · 특기 …」(`ORIGIN_LINE`로 사람이 읽는 말: 오디션 출신 · 이적생 …) · 수첩 상세 얼굴 줄 아래 칩 · 프로필 카드 머리 칩. 스타일은 `notebook.css`(`.concept-chip`).

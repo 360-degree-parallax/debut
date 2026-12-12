@@ -6,6 +6,12 @@ import profileJson from '../../data/roster-profile.json';
 export const ORIGINS = ['오디션', '길거리', 'SNS', '추천', '이적', '재도전'] as const;
 export type Origin = (typeof ORIGINS)[number];
 
+/** 수첩 카드 한 줄 「출신 · 특기」용 사람이 읽는 말. */
+export const ORIGIN_LINE: Record<Origin, string> = {
+  오디션: '오디션 출신', 길거리: '길거리 캐스팅', SNS: 'SNS 발굴', 추천: '추천 입소', 이적: '이적생', 재도전: '재도전 출신',
+};
+export const CONCEPT_MAX = 10;
+
 /** 데뷔 뒤 정하는 팀 안 역할(포지션 세분). 데뷔 전엔 비어 있음. */
 export type PartRank = '메인' | '리드' | '서브';
 export interface TeamRole {
@@ -24,6 +30,7 @@ export interface MemberProfile {
   languages: string[] | null; // 할 줄 아는 말. 외국인 멤버 · 해외 활동 재료
   height: number | null; // cm. 무대 동선 · 의상 재료(판정에 안 씀)
   hobbies: string[]; // 취미. 단톡 잡담 · 사진 조각 · 휴일 카드 재료
+  concept: [string, string]; // 컨셉 칩 2개: [방송 이미지, 회사 포지션]. 짧은 낱말(8자 안팎), 화면에 그대로 보임
   specialty: string | null; // 특기(무대 실력 말고). 예능 카드 · 개인기 재료
   origin: Origin | null; // 등장 경로
   likes: string[]; // 좋아하는 것. 선물 · 위로 카드가 맞으면 효과 ↑(가안)
@@ -31,7 +38,7 @@ export interface MemberProfile {
   portrait: string | null; // 도트 그림 키. 그림이 없으면 이름 첫 글자
 }
 
-const DATA = profileJson as { members: MemberProfile[]; giftTags: string[] };
+const DATA = profileJson as unknown as { members: MemberProfile[]; giftTags: string[] };
 const RAW = DATA.members;
 /** 선물 · 좋아함 · 싫어함이 쓰는 낱말 목록. 선물 카드가 같은 낱말을 씀. */
 export const GIFT_TAGS: readonly string[] = DATA.giftTags;
@@ -65,6 +72,11 @@ export function checkProfile(p: MemberProfile): string[] {
   if (!/^[A-Z]{2}$/.test(p.nationality)) err.push(`${p.id} 국적은 대문자 2글자`);
   if (p.height !== null && (p.height < 150 || p.height > 200)) err.push(`${p.id} 키 150~200`);
   if (p.origin !== null && !ORIGINS.includes(p.origin)) err.push(`${p.id} 등장 경로 값`);
+  if (!Array.isArray(p.concept) || p.concept.length !== 2) err.push(`${p.id} 컨셉 낱말은 2개`);
+  else for (const w of p.concept) {
+    if (!w || !w.trim()) err.push(`${p.id} 컨셉 낱말이 빔`);
+    else if ([...w].length > CONCEPT_MAX) err.push(`${p.id} 컨셉 낱말 ${CONCEPT_MAX}자 이내: ${w}`);
+  }
   for (const t of [...p.likes, ...p.dislikes]) if (!GIFT_TAGS.includes(t)) err.push(`${p.id} 선물 낱말 밖: ${t}`);
   const overlap = p.likes.filter((x) => p.dislikes.includes(x));
   if (overlap.length) err.push(`${p.id} 좋아함 · 싫어함 겹침`);
