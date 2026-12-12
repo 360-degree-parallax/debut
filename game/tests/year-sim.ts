@@ -127,6 +127,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
     if (st.members.some((m) => m.state.stamina < 20 || m.state.mental < 20)) run.low.under20 += st.day - day0;
     if (st.ops?.lastBreak !== null && st.ops?.lastBreak !== undefined && st.ops.lastBreak >= day0) run.low.breakdowns++;
     if (run.money.firstBlackDay === null && st.settle && Object.values(st.settle).some((s) => s.black)) run.money.firstBlackDay = st.day;
+    if (run.firstWinDay === null) { const w = st.activity?.ranks.find((r) => r.win); if (w) run.firstWinDay = w.day; } // 활동마다 ranks가 비워지므로 그때그때 적음
     const last = st.ops?.history.at(-1);
     if (last && !run.months.some((x) => x.day === last.day)) run.months.push({ month: last.month, day: last.day, net: last.net, balance: st.company.balance, income: { ...last.income }, spend: { ...last.spend } });
     const M = R.idol.monthDays;
@@ -148,8 +149,6 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
   const a = st.activity;
   if (a) {
     run.cycles = a.records.map((r) => ({ cycle: r.cycle, comeback: r.comeback, bestRank: r.bestRank, nominee: r.nominee, win: r.win, core: r.fans.core, light: r.fans.light, revenue: r.revenue, production: r.production }));
-    const w = a.ranks.find((r) => r.win);
-    run.firstWinDay = w ? w.day : null;
     run.awards = a.awards.map((x) => ({ day: x.day, award: x.award, prize: x.prize }));
   }
   return run;

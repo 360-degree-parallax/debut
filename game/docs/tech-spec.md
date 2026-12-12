@@ -247,6 +247,7 @@ game/
 - `tests/year-sim.ts`: debut-sim(셀렉 → 데뷔 평가) 뒤 같은 판을 활동 순환으로 이어 돌림(하루 = 손패, 공백기 = 주 루틴). 회사 제안 · 대출 · 투자에 정해진 규칙으로 답함. 표: `tests/year-sim.print.test.ts`(`YEAR_SIM` · `YEAR_SIM_DAYS` · `YEAR_SIM_OUT`) → `tools/year-report.mjs`.
 - 새 값 둘: `company.workIncome`(업무 · 사건 · 공백기 행동이 버는 돈 배율, `events.ts`에서 분류 없는 + 잔고 변화에 곱함) · `activity.settle.debutProduction`(데뷔 앨범 제작비 배율, `activity.ts` 쇼케이스). 나머지는 값만 바꿈(활동비 · 앨범 단가 · 제작비 · 데뷔 앨범 공제).
 - 지킴이 `tests/money-balance.test.ts`(시드 30 × 방식 셋 · 470일). 결과 · 남은 문제: `docs/balance-report-2026-12-11.md`.
+- 2026-12-12 손질(DEC-094, 값은 모두 가안): ① 연장한 데뷔 평가 기준 낮추기 `opening.extension.ease` · `easeMax`(`opening.ts` `debutTarget`, 연장 한 번마다 −2 · 최대 −8) ② 사건 그룹 쉼 `incidents.limits.restById`(`incidents.ts` `idResting`, 그 사건이 누구에게든 열리면 n일 동안 다시 안 열림, 미룬 급한 일 포함. `guard_check` 14일) ③ 1위 · 시상 값만(`activity.ranking.rivalComebackChance` 0.3 · `life.awards` 2 · 0.35) ④ 흑자 두 가지: 목표 장부 「회사 첫 월 흑자」(`first_plus`, `company.goalNeeds` plusMonths 1)와 「첫 정산 흑자(멤버 몫)」를 따로, 노트북 정산서 탭 · 회사 손익 탭에 한 줄(`notebook.ts` `blackPair`, 보이는 돈 숫자와 흑자 멤버 수만). 저장 판 그대로 6(새 저장 칸 없음). `year-sim`의 첫 1위 날은 활동마다 순위 기록이 비워지므로 그날그날 적게 고침. 지킴이 `tests/dec094.test.ts` · `money-balance.test.ts` 「1년 손질」.
 ## 22. 탈퇴 · 기사 대응 · 연례 행사 — `src/core/life.ts` · `exit.ts` · `press.ts` · `annual.ts` (DEC-093)
 기준: 07-ideation/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤, 공백기 주간도 같은 길). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
 | 항목 | 내용 |

@@ -329,7 +329,7 @@ describe('연말 시상식', () => {
       const a = ensureActivity(st, R, F)!;
       a.year = { year: Math.floor(st.day / 364), nominee: 20, win: 10, shows: 40, top10: 8, fans: 50000 };
       st.group.popularity = 100;
-      for (const m of st.members) a.core[m.id] = 100;
+      for (const m of st.members) a.core[m.id] = 300; // 큰 팬덤(인기상 문턱을 넉넉히 넘게, DEC-094 값 기준)
       activityNight(st, R, F);
       return a.awards.flatMap((x) => x.prizes ?? []);
     };

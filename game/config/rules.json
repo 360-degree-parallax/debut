@@ -266,10 +266,13 @@
         "softPerDay": 2,
         "sameIdPerDay": 1,
         "recentDays": 7,
-        "recentPenalty": 1
+        "recentPenalty": 1,
+        "restById": {
+          "guard_check": 14
+        }
       },
       "status": "가안",
-      "source": "day-loop §1-5 양 조절(같은 종류는 묶음) — 하루 새 사건 최대 perDay, 가벼운(확률) 사건 최대 softPerDay, 같은 사건은 하루 sameIdPerDay번. 문턱 사건이 먼저, 같은 무리 안에서는 최근 recentDays일 안에 열린 횟수 n마다 가중치 1/(1+recentPenalty×n). 2026-12-11 밸런스 시뮬로 맞춤"
+      "source": "day-loop §1-5 양 조절(같은 종류는 묶음) — 하루 새 사건 최대 perDay, 가벼운(확률) 사건 최대 softPerDay, 같은 사건은 하루 sameIdPerDay번. 문턱 사건이 먼저, 같은 무리 안에서는 최근 recentDays일 안에 열린 횟수 n마다 가중치 1/(1+recentPenalty×n). 2026-12-11 밸런스 시뮬로 맞춤. restById(DEC-094, 2026-12-12) = 그 사건이 누구에게든 한 번 열리면 그룹 전체가 쉬는 날 수(멤버마다 cooldown과 따로, 미룬 급한 일이 커지는 것도 포함). 「일정 근거를 묻는 톡」(guard_check)은 가드 높은 멤버마다 6일 쿨다운이라 1년 50~70번 → 14일 쉼이면 판 하나 중앙 12~15번(최대 21)"
     }
   },
   "idol": {
@@ -666,10 +669,12 @@
     "extension": {
       "value": {
         "days": 28,
-        "trustPenalty": 10
+        "trustPenalty": 10,
+        "ease": 2,
+        "easeMax": 8
       },
       "status": "가안",
-      "source": "DEC-077 ③ 데뷔 평가를 못 넘으면 한 달 연장 + 신임 −. 깎는 양은 가안"
+      "source": "DEC-077 ③ 데뷔 평가를 못 넘으면 한 달 연장 + 신임 −. 깎는 양은 가안. DEC-094(2026-12-12): 연장 한 번마다 데뷔 평가 기준 −ease(최대 −easeMax, 52 → 50 · 48 · 46 · 44). 연장마다 같은 기준이면 현장 위주는 빠져나올 길이 연습뿐이라 1년 안 데뷔 20/30. ease 2 · easeMax 8이면 30/30(마지막 데뷔 335일), 첫 평가 통과율은 그대로(연장 전엔 안 바뀜). 재는 법: tests/year-sim.ts · docs/balance-report-2026-12-11.md"
     },
     "prologueAptBonus": {
       "value": 5,
@@ -963,6 +968,9 @@
         "fans_3": {
           "fandom": 70
         },
+        "first_plus": {
+          "plusMonths": 1
+        },
         "plus_3": {
           "plusMonths": 3
         },
@@ -971,7 +979,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-050 목표 장부 · con-05-opening §4(1위 · 흑자 · 체급). 음방 출연 · 1위 후보 · 1위 · 연말 시상은 활동 기록(src/core/activity.ts, DEC-085)으로 판정해 여기 문턱이 없음. no_breakdown = 데뷔 뒤 이 날 수 동안 아무도 무너지지 않음"
+      "source": "DEC-050 목표 장부 · con-05-opening §4(1위 · 흑자 · 체급). 음방 출연 · 1위 후보 · 1위 · 연말 시상은 활동 기록(src/core/activity.ts, DEC-085)으로 판정해 여기 문턱이 없음. no_breakdown = 데뷔 뒤 이 날 수 동안 아무도 무너지지 않음. first_plus(DEC-094) = 회사 월 손익이 처음 + 인 달(쉬운 목표). 첫 정산 흑자(first_black, 멤버 몫에서 공제를 다 갚은 뒤)는 나중 목표로 따로 둠"
     },
     "breakdown": {
       "value": {
@@ -1570,12 +1578,12 @@
           "공룡": 1.6
         },
         "rivalSpread": 0.15,
-        "rivalComebackChance": 0.4,
+        "rivalComebackChance": 0.3,
         "rivalOffFactor": 0.6,
         "easyNomineeRank": 4
       },
       "status": "가안",
-      "source": "07-ideation/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤"
+      "source": "07-ideation/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤. DEC-094(2026-12-12): rivalComebackChance 0.4 → 0.3 — 1년 안 첫 1위가 섞기 약 6/30 → 약 10/30(「가끔」 20~40% 목표)"
     },
     "settle": {
       "value": {
@@ -1898,12 +1906,12 @@
     },
     "awards": {
       "value": {
-        "per1000Fans": 3,
-        "perPopularity": 1,
+        "per1000Fans": 2,
+        "perPopularity": 0.35,
         "spread": 0.12
       },
       "status": "가안",
-      "source": "DEC-093 · 07-ideation/con-05-activity.md §8-1 연말 시상식 상 3종(신인상 · 인기상 · 본상 계열, RES-090 B: 인기상은 투표 비중이 큼). 인기상 점수 = 팬(코어 + 라이트) 1000명마다 per1000Fans + 그룹 인기 × perPopularity, × (1 ± spread), 시상식마다 popNeed(data/activity.json awards) 이상이면 받음. 신인상 · 본상은 활동 award 점수 그대로"
+      "source": "DEC-093 · 07-ideation/con-05-activity.md §8-1 연말 시상식 상 3종(신인상 · 인기상 · 본상 계열, RES-090 B: 인기상은 투표 비중이 큼). 인기상 점수 = 팬(코어 + 라이트) 1000명마다 per1000Fans + 그룹 인기 × perPopularity, × (1 ± spread), 시상식마다 popNeed(data/activity.json awards) 이상이면 받음. 신인상 · 본상은 활동 award 점수 그대로. DEC-094(2026-12-12): per1000Fans 3 → 2 · perPopularity 1 → 0.35 — 전에는 섞기 30/30판이 첫 해 인기상(1년 팬 약 1만 + 인기)이라 상이 당연했음. 바꾼 뒤 섞기 첫 해 상(어느 상이든) 약 10/30(「가끔」 20~40% 목표)"
     }
   }
 }
