@@ -1,6 +1,8 @@
 // 소식 탭(DEC-080 · DEC-087): 위 칸 버튼 메일 · 기사 · PULSE · BUZZ. 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
 // 숨김 값(팬 계정 마음 · 관계 숫자)은 여기서 쓰지 않음. 좋아요 · 추천 수는 게임 성적이라 보임(멤버별 순위표는 없음).
 // 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
+import { TutorialLock } from './TutorialLock';
+import { featureOpen } from '../core/opening';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
@@ -24,12 +26,13 @@ const SEG_ICON: Record<Seg, string> = { mail: 'news-mail', news: 'news-article',
 export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; inbox: Inbox; unread: (chs: readonly string[]) => number }) {
   const [seg, setSeg] = useState<Seg>('mail');
   const open = feedOpen(s, R);
+  const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
   // 칸별 안 읽은 수: 메일 · 기사 = 받은 편지함의 안 읽은 것 · PULSE = 답할 일 + 팬 계정 변화 + 새 글 · BUZZ = 새 글(실제로 센 값만)
   const segs: [Seg, string, number][] = [
     ['mail', '메일', unread(['mail', 'system'])],
     ['news', '기사', unread(['news'])],
-    ...(open ? ([['pulse', 'PULSE', feedBadge(s) - u.buzz], ['buzz', 'BUZZ', u.buzz]] as [Seg, string, number][]) : []),
+    ...(open || socialLocked ? ([['pulse', 'PULSE', feedBadge(s) - u.buzz], ['buzz', 'BUZZ', u.buzz]] as [Seg, string, number][]) : []),
   ];
   const cur = open || seg === 'mail' || seg === 'news' ? seg : 'mail';
   // 보고 있는 칸의 새 글은 바로 읽은 것으로(표시값만 바뀜)
@@ -40,8 +43,8 @@ export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; in
     <section class="pane pane-news newspane">
       <div class="seg" role="tablist" aria-label="소식">
         {segs.map(([k, label, n]) => (
-          <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} onClick={() => setSeg(k)}>
-            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{n ? <i aria-label={`${n}건`}>{n}</i> : null}
+          <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => setSeg(k)}>
+            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={R.opening.unlocks.social} /> : n ? <i aria-label={`${n}건`}>{n}</i> : null}
           </button>
         ))}
       </div>

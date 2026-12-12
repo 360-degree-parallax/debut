@@ -231,3 +231,21 @@ main.tabbed .msgs { max-height: none; }
 .logbox > p { margin: 6px 0; }
 .logbox .row { flex-wrap: wrap; }
 .logbox .lg-paste { width: 100%; box-sizing: border-box; font: 12px/1.4 var(--mono, monospace); }
+
+/* 튜토리얼에서 아직 사용할 수 없는 메뉴. 버튼은 네이티브 disabled로 모두 막는다. */
+.tutorial-lock {
+  margin-inline-start: 4px;
+  font: 600 10px/1.1 var(--font-num);
+  white-space: nowrap;
+}
+.mtabs .tutorial-lock {
+  display: block;
+  margin: 2px 0 0;
+}
+.mtabs button:disabled,
+.seg button:disabled,
+.nb-tabs button:disabled,
+.chat-room:disabled {
+  opacity: .68;
+  cursor: not-allowed;
+}
