@@ -259,10 +259,11 @@
     },
     "energyRecovery": {
       "value": {
+        "nightlyBase": 6,
         "perIdleHour": 1
       },
       "status": "가안",
-      "source": "manager-company §10-4 — 휴일 없이 일만 하면 기력 바닥. 밤 회복 = fixtures dailyRecovery.energy + 업무를 안 건 시간 1시간마다 이만큼. 빽빽한 날은 덜 회복(밸런스 시뮬로 맞춤) · DEC-126 (2026-12-12) 시뮬 조정: perIdleHour 3 → 1, 관리자 기력이 최저 75까지만 내려가 죽은 값이던 것을 일하는 날에 닳게(mgr_burnout · OFF-EVT-05 도달)"
+      "source": "manager-company §10-4 — 휴일 없이 일만 하면 기력 바닥. 밤 회복 = nightlyBase(6, fixtures dailyRecovery.energy에서 옮김 · 2026-12-12) + 업무를 안 건 시간 1시간마다 이만큼. 빽빽한 날은 덜 회복(밸런스 시뮬로 맞춤) · DEC-126 (2026-12-12) 시뮬 조정: perIdleHour 3 → 1, 관리자 기력이 최저 75까지만 내려가 죽은 값이던 것을 일하는 날에 닳게(mgr_burnout · OFF-EVT-05 도달)"
     }
   },
   "incidents": {

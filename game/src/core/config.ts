@@ -46,7 +46,7 @@ export interface Rules {
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
   growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
-  energyRecovery: { perIdleHour: number };
+  energyRecovery: { nightlyBase: number; perIdleHour: number };
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
   contractYears: number;

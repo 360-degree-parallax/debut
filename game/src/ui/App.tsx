@@ -110,7 +110,9 @@ function load(): GameState {
     loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
   }
   loadedFresh = true;
-  return newStoryGame();
+  // 개발 모드 전용 `?seed=숫자` — 화면 검사가 매번 같은 판에서 시작하게(무작위로 막힌 일정 칸 때문에 흔들리지 않게)
+  const devSeed = import.meta.env.MODE !== 'release' ? Number(new URLSearchParams(location.search).get('seed')) : NaN;
+  return Number.isFinite(devSeed) && devSeed > 0 ? newStoryGame(devSeed) : newStoryGame();
 }
 
 export function App() {
