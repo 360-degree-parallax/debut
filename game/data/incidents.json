@@ -1,5 +1,5 @@
 {
-  "_about": "사건 · 연락(선택지) 48종(운동대회 부상 · 탈퇴 뒤 빈자리 2종은 엔진이 직접 엶, DEC-093)(대표 지시 13 포함, 활동기 그늘 7 — DEC-085). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
+  "_about": "사건 · 연락(선택지) 51종(라이브 실수 3종은 그 축 메인 실력이 팀보다 낮을 때 활동기에만, DEC-095)(운동대회 부상 · 탈퇴 뒤 빈자리 2종은 엔진이 직접 엶, DEC-093)(대표 지시 13 포함, 활동기 그늘 7 — DEC-085). 발생 조건은 src/core/incidents.ts의 같은 id 함수, 문턱 · 확률 숫자는 각 사건의 t(hard = 문턱, soft = 가벼운 조건, p = 업무 한 번 끝날 때마다 열릴 확률, day = 며칠째부터, period = pre 데뷔 전 · post 데뷔 뒤, ceo = 숨은 대표 성향별 p 배율). family = 묶음(대표 지시), selfTrain = 멤버가 스스로 연습한 날로 셈(노력캐), source = 근거. 문턱 사건(day-loop §3-1) · 시한(§3-3 · §1-6) · 3급 상황(schema §3-2). 시한이 지나면 default(기질 기준)로 멤버가 알아서 처리. 하루 상한 · 최근 가중치는 config/rules.json incidents. 수치는 모두 가안. blocking=true면 시계가 멈춤. 문장은 시험용으로 새로 씀. 쪽(side): 멤버 · 쌍 · 회사 · 팬 · 기사 · 현장.",
   "status": "가안",
   "familyGap": { "대표 지시": 9, "_source": "manager-company §15-1 대표 지시 월 1~2번 — 같은 묶음 사건은 마지막으로 열린 날부터 이 날수 동안 다시 안 열림(가안)" },
   "incidents": [
@@ -565,6 +565,42 @@
         { "id": "each", "label": "한 명씩 따로 만난다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "all.mental": 6, "all.rapport": 2, "me.energy": -12 }, "fail": { "all.mental": 2, "me.energy": -12 }, "reply": null },
         { "id": "wait", "label": "일정으로 바쁘게 지나가게 둔다", "effects": { "all.mental": -3, "all.guard": 1 }, "reply": null }
       ]
+    },
+    {
+      "id": "live_mistake_vocal", "side": "현장", "channel": "dm", "title": "라이브 실수: 고음", "blocking": true, "deadline": 120, "cooldown": 28,
+      "t": { "period": "post" },
+      "text": "매니저님… 오늘 음방 라이브에서 제 고음이 갈라졌어요. 벌써 영상이 돌아요.",
+      "default": { "by": "grit", "high": "practice", "low": "cover" },
+      "options": [
+        { "id": "cover", "label": "감싸 준다 — 그럴 수 있다고 다독인다", "effects": { "m.mental": 4, "m.rapport": 1.5, "group.opinion": -0.3, "mem:위기_보호:1": 1 }, "reply": "…고마워요. 다음 무대는 안 틀릴게요" },
+        { "id": "practice", "label": "연습을 늘리자고 한다", "effects": { "m.grow@vocal": 0.6, "m.stamina": -5, "m.mental": -2 }, "reply": "네. 내일부터 발성 먼저 하고 들어갈게요" },
+        { "id": "swap", "label": "파트를 바꾸자고 말한다", "effects": { "m.mental": -2, "group.opinion": 0.3, "mem:파트_뺏김:2:u": 1 }, "reply": "…알겠어요. 제가 부족했죠" }
+      ],
+      "source": "DEC-095 A · con-05-debut-album §1-2 메인의 짐(실력이 안 맞으면 라이브 실수). 열리는 조건 · 확률 · 쉼은 config/rules.json team.liveMiss, 발생은 src/core/team.ts liveMissMember. 「파트를 바꾸자고 한다」는 그 축 메인을 맞바꿈(team.ts teamOnResolve). 수치 가안"
+    },
+    {
+      "id": "live_mistake_dance", "side": "현장", "channel": "dm", "title": "라이브 실수: 동선", "blocking": true, "deadline": 120, "cooldown": 28,
+      "t": { "period": "post" },
+      "text": "매니저님, 오늘 무대에서 제가 동선을 놓쳤어요. 직캠에 다 찍혔대요.",
+      "default": { "by": "grit", "high": "practice", "low": "cover" },
+      "options": [
+        { "id": "cover", "label": "감싸 준다 — 그럴 수 있다고 다독인다", "effects": { "m.mental": 4, "m.rapport": 1.5, "group.opinion": -0.3, "mem:위기_보호:1": 1 }, "reply": "…고마워요. 다음 무대는 안 틀릴게요" },
+        { "id": "practice", "label": "연습을 늘리자고 한다", "effects": { "m.grow@dance": 0.6, "m.stamina": -5, "m.mental": -2 }, "reply": "네. 동선 영상 다시 보면서 맞춰 볼게요" },
+        { "id": "swap", "label": "파트를 바꾸자고 말한다", "effects": { "m.mental": -2, "group.opinion": 0.3, "mem:파트_뺏김:2:u": 1 }, "reply": "…알겠어요. 제가 부족했죠" }
+      ],
+      "source": "DEC-095 A · con-05-debut-album §1-2 메인의 짐(실력이 안 맞으면 라이브 실수). 열리는 조건 · 확률 · 쉼은 config/rules.json team.liveMiss, 발생은 src/core/team.ts liveMissMember. 「파트를 바꾸자고 한다」는 그 축 메인을 맞바꿈(team.ts teamOnResolve). 수치 가안"
+    },
+    {
+      "id": "live_mistake_rap", "side": "현장", "channel": "dm", "title": "라이브 실수: 랩 파트", "blocking": true, "deadline": 120, "cooldown": 28,
+      "t": { "period": "post" },
+      "text": "매니저님… 오늘 제 랩 파트에서 가사가 꼬였어요. 다들 들었을 거예요.",
+      "default": { "by": "grit", "high": "practice", "low": "cover" },
+      "options": [
+        { "id": "cover", "label": "감싸 준다 — 그럴 수 있다고 다독인다", "effects": { "m.mental": 4, "m.rapport": 1.5, "group.opinion": -0.3, "mem:위기_보호:1": 1 }, "reply": "…고마워요. 다음 무대는 안 틀릴게요" },
+        { "id": "practice", "label": "연습을 늘리자고 한다", "effects": { "m.grow@rap": 0.6, "m.stamina": -5, "m.mental": -2 }, "reply": "네. 가사 다시 입에 붙을 때까지 할게요" },
+        { "id": "swap", "label": "파트를 바꾸자고 말한다", "effects": { "m.mental": -2, "group.opinion": 0.3, "mem:파트_뺏김:2:u": 1 }, "reply": "…알겠어요. 제가 부족했죠" }
+      ],
+      "source": "DEC-095 A · con-05-debut-album §1-2 메인의 짐(실력이 안 맞으면 라이브 실수). 열리는 조건 · 확률 · 쉼은 config/rules.json team.liveMiss, 발생은 src/core/team.ts liveMissMember. 「파트를 바꾸자고 한다」는 그 축 메인을 맞바꿈(team.ts teamOnResolve). 수치 가안"
     }
   ]
 }

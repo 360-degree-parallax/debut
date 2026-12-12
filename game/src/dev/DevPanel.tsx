@@ -94,6 +94,7 @@ export function DevPanel(p: {
         })}>보충 후보 시험(한 명 빼고 길거리)</button>
         <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'live_mistake_vocal', [x.members[0]!.id]); })}>라이브 실수 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'sports', R))}>운동대회 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'masked', R))}>복면 예능 시험</button>
         <span>시계 배속:</span>

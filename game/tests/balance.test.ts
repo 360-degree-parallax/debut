@@ -75,9 +75,9 @@ describe('27일 자동 진행', () => {
 });
 
 describe('사건 데이터', () => {
-  it('30~50종(사건 더 추가, 2026-12-11 사용자 선택 ⑥ · 활동기 그늘 7종 DEC-085) · 조건 함수가 모두 있음 · 쪽이 고르게', () => {
+  it('30~55종(사건 더 추가, 2026-12-11 사용자 선택 ⑥ · 활동기 그늘 7종 DEC-085 · 라이브 실수 축마다 3종 DEC-095) · 조건 함수가 모두 있음 · 쪽이 고르게', () => {
     expect(INCIDENTS.length).toBeGreaterThanOrEqual(30);
-    expect(INCIDENTS.length).toBeLessThanOrEqual(50);
+    expect(INCIDENTS.length).toBeLessThanOrEqual(55);
     expect([...TRIGGER_IDS].sort()).toEqual(INCIDENTS.map((d) => d.id).sort());
     const sides = new Set(INCIDENTS.map((d) => d.side));
     for (const s of ['멤버', '쌍', '회사', '팬', '기사', '현장']) expect(sides.has(s)).toBe(true);

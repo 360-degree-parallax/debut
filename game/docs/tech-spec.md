@@ -270,10 +270,12 @@ game/
 기준: 07-ideation/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만(그룹명 투표와 같음), 빠른 시작 판은 개발자 도구로.
 | 항목 | 내용 |
 |---|---|
+| 날짜 | con-05-debut-album §1-1대로: 데뷔 평가 통과 → **1일 아침 역할 회의** → 역할을 정한 다음 날(**2일 아침**) 단톡 그룹명 투표(`game.ts endDay`: `groupVoteDue` + `rolesDoneBefore` = 역할을 어제까지 정함, 날이 없는 옛 저장은 정한 것으로 봄). 모달 줄은 그대로(역할 회의가 투표보다 먼저) |
 | 역할 회의 | 데뷔 평가를 통과한 다음 아침(`game.ts teamMorning` → `roleMeetingDue` → `openRoleMeeting`). 매니저 혼자: 리더 1 · 센터 1 · 보컬/댄스/랩 축마다 메인 1 · 리드 0~2 · 나머지 서브(`checkDraft` · `setRoles`). 힌트 = `roleHints`: 축마다 그 축 실력이 가장 높은 멤버, 센터 = 매혹 + 장악, 리더 = 근성 + 콤비 — 이름만, 숫자 없음 |
-| 리더 | `incidents.ts openOne` → `leaderOnIncident`: 묶음 「대표 지시」 사건이 열리면 리더 멘탈 −2(기복 배율) + 리더 개인 톡 한 줄. 리더 바꾸기는 없음 |
+| 리더 | 짐: `incidents.ts openOne` → `leaderOnIncident`: 묶음 「대표 지시」 사건이 열리면 리더 멘탈 −2(기복 배율) + 리더 개인 톡 한 줄. 이득: `incidents.ts settle` → `teamOnResolve`: 팀 갈등 사건(rules `team.leaderConflict.ids` = 단톡이 조용하다 · 파트 분배 신경전)을 매니저가 직접 풀어 크랙이 줄면, 리더가 당사자가 아닐 때 크랙 감소 × (1 + 0.2 × k). k(0~1, 숨김) = 0.5 + (리더 ↔ 당사자 콤비 평균 − 크랙 평균) ÷ 60 → 관계가 차가운 리더는 도움 없음. 보이는 건 결과 카드 한 줄(「리더 OO가 먼저 둘 사이에서 말을 꺼내 줬다.」, `IncidentResult.note`) — 숫자 없음. 시한이 지나 멤버가 알아서 처리하면 없음. 리더 바꾸기는 없음 |
 | 센터 | `activity.ts centerOf`가 정한 센터를 씀 → 대중 인지 보너스(`fans.centerBonus`) · 세 겹 「센터」 팬덤 이미지. 질투 씨앗 `centerSeed`: 센터보다 매혹 + 장악이 높은 멤버와 크랙 +3(없으면 고집이 가장 센 멤버와 +1.5) |
 | 메인 파트 | `stageCore`: 무대 판정의 본업 점수 = 축마다 파트 가중 평균(메인 2 · 리드 1.4 · 서브 1). 역할이 없으면 예전 계산 그대로(`st.team`이 없을 때 같은 식) |
+| 라이브 실수 | 메인의 짐(`team.ts liveMissMember` · 사건 `live_mistake_vocal` · `_dance` · `_rap`, 현장 · 급한 창). 열리는 조건: 역할을 정함 · 활동기(live) · 그 축 메인의 숨은 실력이 나머지 멤버 평균보다 `team.liveMiss.gap`(8) 이상 낮음 → 사건 검사마다 확률 p(0.02). 셋 중 하나가 열리면 그룹 전체 28일 쉼(+ 멤버마다 쿨다운 28일). 조건이 안 맞으면 난수를 쓰지 않음(옛 시드 · 밸런스 시뮬 그대로). 선택지: 감싸 준다(멘탈 + · 라포 + · 여론 조금 −) · 연습을 늘리자고 한다(그 축 성장 + · 체력 − · 멘탈 −) · 파트를 바꾸자고 말한다(그 축 메인을 가장 잘하는 다른 멤버와 맞바꿈, 의욕 값은 「파트 다시 나누기」와 같음 · 결과 카드 한 줄). 시한이 지나면 근성 높으면 연습, 낮으면 감싸기 쪽. 답하면 BUZZ 「실수」 글(`feed.ts INCIDENT_SIGNAL` → botch). 시뮬(tests/team.test.ts, 활동기 4주 × 3번 · 하루 검사 3번): 세 축 모두 안 맞는 팀 1년 3번, 맞는 팀 0번 [계산 · 시뮬, 가안] |
 | 서브 | `concept.ts teamNight`(`day.ts endDay`, 활동 밤 다음): 활동 중, 모든 축 서브 · 리더/센터 아님 · 의욕 < 40이면 밤마다 8%로 「분량」 서운함 톡(개인 방, 순환마다 한 번) · 의욕 −1. 시드 난수(게임 난수 안 씀) |
 | 콘셉트 회의 | 컴백 준비(하루 모드 · `activity.phase` prep)가 시작되는 아침(`conceptDue`, 주간 모드가 끝나는 `weekNext`에서도 봄). 단계 `center → concept → title → done`, 상태 `team.meeting` |
 | ① 센터 | 곡마다 다시 고름(`pickCenter`). 바뀌면 새 센터 의욕 +2 · 멘탈 −2(압박) · 질투 씨앗, 내려온 센터 의욕 −3. 「파트 다시 나누기」(선택): 등급이 오른 멤버 의욕 +3 · 멘탈 −2, 내린 멤버 의욕 −4(근성 배율) |
@@ -282,6 +284,6 @@ game/
 | ③ 타이틀곡 | `pickTitle`: 대중형 · 실력형 · 팬형(`team.title` 배율). 숨은 맞음 `conceptFit`(0~1) = 0.6 × 실력(콘셉트 축 평균 − 전체 실력 평균, ÷30, 0.5 중심) + 0.25 × 분위기(콤비 − 크랙 · 의욕) + 0.15 × 최근 7일 BUZZ 신호 중 콘셉트 `buzz` 종류 비율. 앨범 완성도 × (0.85 ~ 1.15) 바로 · 그 뒤 앨범이 쌓일 때마다도 같은 배율. 원한 멤버 의욕 +3, 맞음 낮으면 전원 체력 −4(+ 콘셉트 `stamina`) |
 | 보이는 것 | 프로듀서 한 줄(맞음 낮음 · 보통 · 높음) · 티저 PULSE 공식 글(`feed.ts feedTeaser`, 좋아요 × 0.7~1.3, 연달아면 × 0.8) + BUZZ 한 글 · 결산 「이번 콘셉트 평」(`CycleRecord.concept`, `conceptReview`) |
 | 활동 배율 | `conceptEffect`(`activity.ts noteAct`): 앨범 쌓임 × 맞음 배율 × 타이틀 · 대중 인지 × 콘셉트 pub × 타이틀 × (같은 콘셉트 연달아면 0.8) · 코어팬 × 콘셉트 core × 타이틀. 안 정했으면 모두 1(예전 결과 그대로) |
-| 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 그룹명 투표 → 콘셉트 회의 → 회사 제안). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 프로필 카드 「팀 역할」 = `roleWords` |
-| 개발용 | DEV 서랍 「역할 회의 시험」 · 「콘셉트 회의 시험」(`devConceptMeeting`: 지금 컴백으로 다시 엶), 숨김 줄(콘셉트 맞음) |
-- 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기. [확인 필요] 메인 실력이 안 맞을 때 라이브 실수 사건 · 리더의 팀 갈등 해결 + 는 아직 없음.
+| 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 그룹명 투표 → 콘셉트 회의 → 회사 제안). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 라이브 실수 글 · 리더 도움 한 줄 · 파트 바꿈 한 줄도 같은 누출 검사. 프로필 카드 「팀 역할」 = `roleWords` |
+| 개발용 | DEV 서랍 「역할 회의 시험」 · 「콘셉트 회의 시험」(`devConceptMeeting`: 지금 컴백으로 다시 엶) · 「라이브 실수 시험」(멤버1 보컬 실수 창, `tools/layout-check.mjs`도 이 창을 잼), 숨김 줄(콘셉트 맞음) |
+- 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기.

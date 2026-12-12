@@ -8,13 +8,15 @@ import {
   pickTitle, roleMeetingView, teamNight,
 } from '../src/core/concept';
 import { RULES as R, type Rules } from '../src/core/config';
-import { forceIncident } from '../src/core/incidents';
+import { checkIncidents, chooseIncident, fillText, forceIncident, incidentDef } from '../src/core/incidents';
+import { groupVoteOpen } from '../src/core/naming';
+import { Rng } from '../src/core/rng';
 import { profileView } from '../src/core/bonds';
 import { pairKey, type GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import {
-  CONCEPT_DATA, PART_AXES, centerId, checkDraft, conceptEffect, conceptReview, ensureTeam, leaderId, partsOf, roleMeetingDue, roleMeetingOpen,
-  roleWords, stageCore, type RoleDraft,
+  CONCEPT_DATA, LIVE_MISS_IDS, PART_AXES, centerId, checkDraft, conceptEffect, conceptReview, ensureTeam, leaderId, liveMissMember, partsOf,
+  roleMeetingDue, roleMeetingOpen, roleWords, stageCore, type RoleDraft,
 } from '../src/core/team';
 import { act, newStoryGame, newTestGame } from '../src/game';
 
@@ -62,6 +64,7 @@ describe('데뷔 역할 회의', () => {
   it('데뷔한 다음 아침에 열리고(창업 판만), 정하면 닫힘 · 프로필에 역할', () => {
     const st = debuted(7);
     expect(roleMeetingOpen(st)).toBe(true);
+    expect(groupVoteOpen(st)).toBeNull(); // 그룹명 투표는 다음 아침(con-05-debut-album §1-1)
     expect(roleMeetingDue(st)).toBe(false); // 이미 열림
     expect(roleMeetingDue(newTestGame(3))).toBe(false); // 빠른 시작 판은 개발자 도구로만
     const d = bestDraft(st);
@@ -79,10 +82,12 @@ describe('데뷔 역할 회의', () => {
     expect(profileView(st, d.center!)!.roles).toContain('센터');
     const someMain = st.members.find((m) => d.parts.vocal[m.id] === '메인')!;
     expect(profileView(st, someMain.id)!.roles).toContain('메인보컬');
-    // 하루 더 넘겨도 다시 안 열림
+    expect(groupVoteOpen(st)).toBeNull(); // 정한 날엔 투표 안 열림
+    // 하루 더 넘기면(2일 아침) 역할 회의는 다시 안 열리고 그룹명 투표가 열림
     st.phase = 'night';
     act.endDay(st);
     expect(roleMeetingOpen(st)).toBe(false);
+    expect(groupVoteOpen(st)).not.toBeNull();
   });
 
   it('선생님 한 줄 평: 축마다 가장 잘하는 멤버 이름 · 숫자 · 숨김 낱말 없음', () => {
@@ -343,5 +348,148 @@ describe('숨김 값 누출 없음 · 데이터 · 저장', () => {
     decideConcept(back, 'ceo', null, R);
     expect(pickTitle(back, 'skill', R)).toBeNull();
     expect(back.team!.plans).toHaveLength(1);
+  });
+});
+
+/** 역할을 직접 넣은 판(빠른 시작 판 + 활동 중). mainOf: 축 → 메인 멤버 id(없으면 bestDraft). */
+function rolesGame(seed: number, worst: boolean): GameState {
+  const st = newTestGame(seed);
+  const a = ensureActivity(st, R)!;
+  st.company.debutDay = 0;
+  a.phase = 'live'; a.comeback = st.day;
+  const d = bestDraft(st, worst);
+  const t = ensureTeam(st);
+  t.set = true; t.setDay = st.day - 1;
+  for (const m of st.members) t.roles[m.id] = { leader: m.id === d.leader, center: m.id === d.center, visual: false, parts: { vocal: d.parts.vocal[m.id], dance: d.parts.dance[m.id], rap: d.parts.rap[m.id] } };
+  return st;
+}
+const mainOf = (st: GameState, ax: 'vocal' | 'dance' | 'rap') => st.members.find((m) => st.team!.roles[m.id]!.parts[ax] === '메인')!;
+
+describe('메인의 짐: 라이브 실수(DEC-095)', () => {
+  it('메인 실력이 팀보다 gap 이상 낮을 때 · 활동기에만 후보(맞는 팀 · 공백기 · 역할 없음 = 없음)', () => {
+    const bad = rolesGame(71, true);
+    const v = mainOf(bad, 'vocal');
+    const others = bad.members.filter((m) => m.id !== v.id);
+    v.skills.vocal = others.reduce((s, m) => s + m.skills.vocal, 0) / others.length - R.team.liveMiss.gap - 1;
+    expect(liveMissMember(bad, 'vocal', R)).toBe(v.id);
+    const good = rolesGame(71, false);
+    for (const ax of PART_AXES) expect(liveMissMember(good, ax, R)).toBeNull();
+    const gap = structuredClone(bad); gap.activity!.phase = 'gap';
+    expect(liveMissMember(gap, 'vocal', R)).toBeNull();
+    const none = structuredClone(bad); none.team = undefined;
+    expect(liveMissMember(none, 'vocal', R)).toBeNull();
+    // 한 번 열리면 restDays 동안 쉼(세 축 모두)
+    forceIncident(bad, LIVE_MISS_IDS.dance, [mainOf(bad, 'dance').id]);
+    expect(liveMissMember(bad, 'vocal', R)).toBeNull();
+    bad.day += R.team.liveMiss.restDays;
+    expect(liveMissMember(bad, 'vocal', R)).toBe(v.id);
+  });
+
+  it('1년 시뮬(활동기 4주 × 3번, 하루 검사 3번): 안 맞는 팀은 1~3번, 맞는 팀은 0번', () => {
+    const live = (d: number) => [0, 135, 270].some((c) => d >= c && d < c + 28);
+    const year = (worst: boolean, seed: number) => {
+      const st = rolesGame(seed, worst);
+      if (worst) for (const ax of PART_AXES) { const m = mainOf(st, ax); m.skills[ax] = Math.max(0, Math.min(...st.members.filter((x) => x.id !== m.id).map((x) => x.skills[ax])) - R.team.liveMiss.gap - 5); }
+      const rng = new Rng(seed);
+      let n = 0;
+      for (let d = 1; d <= 364; d++) {
+        st.day = d;
+        st.activity!.phase = live(d) ? 'live' : 'gap';
+        for (let k = 0; k < 3; k++) {
+          st.minute = 600 + k * 240;
+          n += checkIncidents(st, rng, 1, R).filter((i) => i.id.startsWith('live_mistake')).length;
+          for (const i of st.incidents) if (i.status === 'open') i.status = 'done';
+        }
+      }
+      return n;
+    };
+    const bad = [81, 82, 83, 84, 85, 86].map((sd) => year(true, sd));
+    for (const n of bad) expect(n).toBeLessThanOrEqual(3);
+    expect(bad.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(bad.length); // 판마다 평균 1번 이상
+    for (const sd of [81, 82, 83]) expect(year(false, sd)).toBe(0);
+  });
+
+  it('「파트를 바꾸자고 한다」: 그 축 메인을 가장 잘하는 멤버와 맞바꿈 · 결과 한 줄 · BUZZ 실수 글', () => {
+    const st = debuted(72);
+    act.team.roles(st, bestDraft(st, true));
+    const v = mainOf(st, 'vocal');
+    const best = st.members.filter((m) => m.id !== v.id).reduce((a, b) => (b.skills.vocal > a.skills.vocal ? b : a));
+    v.skills.vocal = Math.min(v.skills.vocal, best.skills.vocal - 5);
+    const oldRank = st.team!.roles[best.id]!.parts.vocal;
+    const mot = v.state.motivation;
+    const inc = forceIncident(st, LIVE_MISS_IDS.vocal, [v.id])!;
+    expect(inc.blocking).toBe(true);
+    const r = act.choose(st, inc.uid, 'swap')!;
+    expect(st.team!.roles[best.id]!.parts.vocal).toBe('메인');
+    expect(st.team!.roles[v.id]!.parts.vocal).toBe(oldRank);
+    expect(v.state.motivation).toBeLessThan(mot);
+    expect(r.note).toContain(best.name);
+    expect(st.results.at(-1)!.text).toContain(r.note!);
+    expect(st.feed!.signals.some((x) => x.kind === 'botch' && x.members[0] === v.id)).toBe(true);
+    // 감싸기는 파트 그대로
+    const st2 = debuted(72);
+    act.team.roles(st2, bestDraft(st2, true));
+    const v2 = mainOf(st2, 'vocal');
+    const inc2 = forceIncident(st2, LIVE_MISS_IDS.vocal, [v2.id])!;
+    expect(act.choose(st2, inc2.uid, 'cover')!.note).toBeUndefined();
+    expect(mainOf(st2, 'vocal').id).toBe(v2.id);
+  });
+
+  it('사건 글 · 선택지 · 답 · 결과 한 줄에 숫자 · 숨김 낱말 · 실존 이름이 없음', () => {
+    const st = debuted(73);
+    const [a, b] = st.members;
+    const texts: string[] = [];
+    for (const id of Object.values(LIVE_MISS_IDS)) {
+      const d = incidentDef(id)!;
+      expect(d.side).toBe('현장');
+      texts.push(fillText(st, d.text, [a!.id]), d.title, ...d.options.map((o) => `${o.label} ${o.reply ?? ''}`));
+      expect(d.options.map((o) => o.id).sort()).toEqual(['cover', 'practice', 'swap']);
+    }
+    texts.push(CONCEPT_DATA.roles.leaderHelp, CONCEPT_DATA.roles.liveSwap);
+    for (const t of texts) {
+      expect(t).not.toMatch(HIDDEN);
+      expect(t).not.toMatch(REAL);
+      expect(t.replace(/^라이브 실수: /, '')).not.toMatch(DIGIT);
+      expect(t).not.toMatch(/undefined/);
+    }
+    expect(b).toBeTruthy();
+  });
+});
+
+describe('리더의 이득: 팀 갈등 해결(DEC-095)', () => {
+  /** 단톡이 조용하다(group_silence)를 「둘에게 따로 연락」으로 풂. 성공(크랙이 줄어든) 시드를 찾아 같은 시드로 비교. */
+  function solve(seed: number, how: 'leader' | 'none' | 'coldLeader' | 'leaderInPair') {
+    const st = debuted(seed);
+    const [l, x, y] = st.members as [typeof st.members[0], typeof st.members[0], typeof st.members[0]];
+    const d = bestDraft(st);
+    d.leader = how === 'leaderInPair' ? x.id : l.id;
+    act.team.roles(st, d);
+    if (how === 'none') for (const r of Object.values(st.team!.roles)) r.leader = false;
+    st.rel.pairs[pairKey(x.id, y.id)]!.crack = 40;
+    for (const o of [x, y]) {
+      const p = st.rel.pairs[pairKey(l.id, o.id)]!;
+      p.combi = how === 'coldLeader' ? 0 : 60; p.crack = how === 'coldLeader' ? 80 : 0;
+    }
+    const inc = forceIncident(st, 'group_silence', [x.id, y.id])!;
+    const r = chooseIncident(st, inc.uid, 'dm', new Rng(seed), R)!;
+    return { crack: st.rel.pairs[pairKey(x.id, y.id)]!.crack, r, leader: l.name };
+  }
+  it('리더가 있고 당사자가 아니면 크랙이 더 줄고 한 줄 힌트(숫자 없음), 관계가 차가우면 · 리더가 당사자면 · 리더가 없으면 없음', () => {
+    let seed = 90;
+    while (solve(seed, 'none').crack >= 40 && seed < 140) seed++;
+    const none = solve(seed, 'none');
+    expect(none.crack).toBeLessThan(40);
+    const lead = solve(seed, 'leader');
+    expect(lead.crack).toBeLessThan(none.crack);
+    expect(40 - lead.crack).toBeLessThanOrEqual((40 - none.crack) * (1 + R.team.leaderConflict.crack) + 1e-9);
+    expect(lead.r.note).toContain(lead.leader);
+    expect(lead.r.note).not.toMatch(DIGIT);
+    expect(lead.r.note).not.toMatch(HIDDEN);
+    expect(none.r.note).toBeUndefined();
+    const cold = solve(seed, 'coldLeader');
+    expect(cold.crack).toBeCloseTo(none.crack, 6);
+    expect(cold.r.note).toBeUndefined();
+    const inPair = solve(seed, 'leaderInPair');
+    expect(inPair.r.note).toBeUndefined();
   });
 });

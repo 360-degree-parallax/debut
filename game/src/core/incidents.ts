@@ -11,7 +11,7 @@ import { meetsNeed } from './manager';
 import { CORE_SKILLS, type CeoStyle, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
 import type { Rng } from './rng';
 import { render } from '../text/josa';
-import { leaderOnIncident } from './team';
+import { leaderOnIncident, liveMissMember, teamOnResolve, type PartAxis } from './team';
 
 export interface IncidentOption {
   id: string;
@@ -229,7 +229,15 @@ const TRIGGERS: Record<string, Trigger> = {
   // ── DEC-093: 엔진이 직접 여는 사건(저절로는 안 열림) — 운동대회 부상(annual.ts) · 탈퇴 뒤 빈자리(exit.ts) ──
   sports_injury: () => [],
   exit_after: () => [],
+  // ── DEC-095 메인의 짐: 그 축 메인 실력이 팀보다 낮으면 활동기에 라이브 실수(확률 · 쉼은 rules team.liveMiss) ──
+  live_mistake_vocal: (st, rng) => liveMiss(st, rng, 'vocal'),
+  live_mistake_dance: (st, rng) => liveMiss(st, rng, 'dance'),
+  live_mistake_rap: (st, rng) => liveMiss(st, rng, 'rap'),
 };
+function liveMiss(st: GameState, rng: Rng, ax: PartAxis): Candidate[] {
+  const id = liveMissMember(st, ax, RULES);
+  return id && roll(rng, RULES.team.liveMiss.p) ? [{ members: [id], hard: false }] : [];
+}
 export const TRIGGER_IDS = Object.keys(TRIGGERS);
 
 const keyOf = (id: string, members: string[]) => `${id}:${[...members].sort().join('+')}`;
@@ -317,7 +325,7 @@ export function optionOpen(st: GameState, o: IncidentOption, R: Rules): boolean 
   return meetsNeed(st, o.need, R);
 }
 
-export interface IncidentResult { incident: Incident; def: IncidentDef; option: IncidentOption; roll: Roll | null; event: GameEvent; auto: boolean }
+export interface IncidentResult { incident: Incident; def: IncidentDef; option: IncidentOption; roll: Roll | null; event: GameEvent; auto: boolean; /** 팀 역할 한 줄(리더가 도움 · 파트 바꿈, DEC-095) */ note?: string }
 
 function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules, auto: boolean): IncidentResult | null {
   const def = incidentDef(inc.id);
@@ -338,13 +346,14 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   const ev = buildEvent(st, { id: `${inc.uid}>${opt.id}`, day: st.day, minute: st.minute, kind: inc.id }, eff, { members: inc.members, scale }, R);
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   applyEvent(st, ev, R);
+  const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;
   const who = inc.members[0];
   if (opt.reply && who && !auto) {
     st.inbox.push({ id: `${inc.uid}#reply`, day: st.day, minute: st.minute + 1, channel: def.channel === 'group' ? 'group' : 'dm', from: who, to: 'manager', text: opt.reply, read: false });
   }
-  return { incident: inc, def, option: opt, roll, event: ev, auto };
+  return { incident: inc, def, option: opt, roll, event: ev, auto, ...(note ? { note } : {}) };
 }
 
 /** 플레이어가 선택지를 고름. 잠긴 선택지는 거절(null). */

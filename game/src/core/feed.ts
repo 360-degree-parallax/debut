@@ -218,6 +218,7 @@ const INCIDENT_SIGNAL: Record<string, string> = {
   rumor_article: 'rumor', sasaeng: 'sasaeng', live_slip: 'botch', good_review: 'great', variety_offer: 'variety',
   ceo_order: 'overwork', ceo_extra_gig: 'overwork', ceo_award_push: 'overwork', ceo_push_one: 'pushOne',
   settle_q: 'settle', ceo_settle_delay: 'settle', part_dispute: 'crack', duo_request: 'combi', compare_post: 'crack',
+  live_mistake_vocal: 'botch', live_mistake_dance: 'botch', live_mistake_rap: 'botch', // 라이브 실수(DEC-095): 무대 실수 글
 };
 
 /** 업무 판정 뒤(game.ts onTask). 공개 쪽에 남을 만한 결과만 신호로. */
