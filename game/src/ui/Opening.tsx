@@ -1,5 +1,6 @@
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
 // 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
+import { NpcFace, npcHas } from './Npc';
 import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type ManagerGender, type WeekReport } from '../core/model';
@@ -35,7 +36,7 @@ export function Prologue({ run }: { run: Run }) {
         <>
           <h2>업무폰 · LINK <span class="muted">새벽 1:12</span></h2>
           <div class="pro-chat">
-            {P.talk.map((t, i) => <div key={i} class="pro-bubble" style={{ animationDelay: `${i * 0.25}s` }}><span class="who">대표</span>{t}</div>)}
+            {P.talk.map((t, i) => <div key={i} class={`pro-bubble ${npcHas('ceo') ? 'has-npc' : ''}`} style={{ animationDelay: `${i * 0.25}s` }}><NpcFace who="ceo" /><div class="npc-body"><span class="who">대표</span>{t}</div></div>)}
           </div>
           <button class="primary big" onClick={() => setStep(1)}>다음 날 아침, 가 본다</button>
         </>
@@ -379,7 +380,7 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
             </ul>}
         {t.goal && <><h3>{W.goalHead}</h3><p class="wb-goal">{t.goal}</p></>}
         <h3>대표</h3>
-        <div class="ceo-msg"><p class="bubble"><b>대표</b> {t.ceo}</p></div>
+        <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class="bubble"><b>대표</b> {t.ceo}</p></div>
         <p class="mb-note">{t.trust}</p>
       </div>
       <div class="mb-foot">

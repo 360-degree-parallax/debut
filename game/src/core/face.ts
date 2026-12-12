@@ -5,6 +5,7 @@
 import openingJson from '../../data/opening.json';
 import { profileOf } from './profile';
 import { hashStr } from './rng';
+import { hasArt } from '../art';
 
 /** 얼굴 칸(12×12) — 0 빈칸 · 1 피부 · 2 머리 · 3 눈 · 4 입 · 5 볼 · 6 옷. 그림이 없어 시드로 만든 임시 도트(가안). */
 export interface FaceView { rows: string[]; colors: string[] }
@@ -62,7 +63,19 @@ export function withMood(f: FaceView, mood: FaceMood | string): FaceView {
 /** 그림 경로(roster-profile portrait). 없으면 null. */
 export const portraitOf = (id: string): string | null => profileOf(id)?.portrait ?? null;
 
+/** 표정 값 → 그림 접미사. smile · happy 계열 = smile, down · sad · cry(울먹) 계열 = down, 나머지(flat 등) = 무표정(null). */
+const MOOD_ART: Record<string, 'smile' | 'down'> = { smile: 'smile', happy: 'smile', joy: 'smile', down: 'down', sad: 'down', cry: 'down', tear: 'down' };
+export const moodArt = (mood: string): 'smile' | 'down' | null => MOOD_ART[mood] ?? null;
+
+/** 표정 그림 경로: `T04.png` → `T04-smile.png`. 목록(virtual:art)에 없으면 무표정 그림 그대로(404 없음). */
+export function moodPortrait(portrait: string | null, mood: string): string | null {
+  const m = portrait ? moodArt(mood) : null;
+  if (!portrait || !m) return portrait;
+  const alt = portrait.replace(/\.png$/i, `-${m}.png`);
+  return alt !== portrait && hasArt(alt) ? alt : portrait;
+}
+
 /** 멤버 id → 화면 얼굴. 모든 화면이 이것만 쓴다. */
 export function faceSpec(id: string, mood: FaceMood | string = 'flat'): FaceSpec {
-  return { ...withMood(faceOf(faceSeedOf(id)), mood), portrait: portraitOf(id) };
+  return { ...withMood(faceOf(faceSeedOf(id)), mood), portrait: moodPortrait(portraitOf(id), mood) };
 }

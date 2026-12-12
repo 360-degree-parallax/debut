@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { RULES, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay } from '../src/core/day';
+import { hasArt } from '../src/art';
 import { faceOf, faceSeedOf, faceSpec, withMood } from '../src/core/face';
 import { SPEECH_LABEL, TEMPER_LABEL } from '../src/core/labels';
 import { SAVE_VERSION, type GameState } from '../src/core/model';
@@ -70,6 +71,24 @@ describe('한 사람 = 한 얼굴(멤버 id로만)', () => {
       expect(f.rows).toEqual(withMood(faceOf(faceSeedOf(id)), mood).rows);
     }
     expect(faceSpec(id, 'flat')).toEqual(faceSpec(id));
+  });
+
+  it('표정 그림: 파일이 있는 멤버만 -smile · -down, 없으면 무표정 그림(울먹 = down, happy/sad 별칭)', () => {
+    expect(faceSpec('T04', 'smile').portrait).toBe('roster/pixel/portrait/T04-smile.png');
+    expect(faceSpec('T04', 'happy').portrait).toBe('roster/pixel/portrait/T04-smile.png');
+    expect(faceSpec('T04', 'down').portrait).toBe('roster/pixel/portrait/T04-down.png');
+    expect(faceSpec('T04', 'sad').portrait).toBe('roster/pixel/portrait/T04-down.png');
+    expect(faceSpec('T04', 'cry').portrait).toBe('roster/pixel/portrait/T04-down.png');
+    expect(faceSpec('T04', 'flat').portrait).toBe('roster/pixel/portrait/T04.png');
+    expect(faceSpec('T04').portrait).toBe('roster/pixel/portrait/T04.png');
+    expect(faceSpec('T03', 'smile').portrait).toBe('roster/pixel/portrait/T03.png'); // 표정 그림 없는 멤버
+    expect(faceSpec('T03', 'cry').portrait).toBe('roster/pixel/portrait/T03.png');
+  });
+
+  it('그림 목록(virtual:art): public 실제 파일과 같음', () => {
+    expect(hasArt('scene/ceo-office.png')).toBe(true);
+    expect(hasArt('roster/pixel/npc/ceo.png')).toBe(true);
+    expect(hasArt('scene/practice-room.png')).toBe(false);
   });
 
   it('그림 경로는 roster-profile portrait(지금은 모두 null → 도트)', () => {

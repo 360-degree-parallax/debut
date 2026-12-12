@@ -12,3 +12,7 @@
 .fw-n { font-style: normal; font-family: var(--font-num); font-weight: 400; color: var(--t-muted); }
 .fw-skip { display: block; min-height: 44px; margin-top: var(--sp-1); padding: 0 var(--sp-1); background: none; border: 0; color: var(--t-accent); font: inherit; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fw-modal { border: 0; margin: 0; }
+/* NPC 얼굴(48, 정수배) 말풍선 왼쪽 · 대표실 장면 배경(npc.css .scene-art). 얼굴이 없는 사람(나)은 예전 그대로. */
+.fw-b.has-face { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.fw-body { min-width: 0; flex: 1; }
+.fw { --scene-fade: var(--t-surface); }

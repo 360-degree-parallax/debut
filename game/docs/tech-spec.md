@@ -423,3 +423,21 @@ Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md`�
 - 글꼴: 장면 글 · 인용 한 줄은 세리프, 숫자는 모노. 구역 이름표는 글자 간격.
 - 픽셀 그림 크기(CSS px, `image-rendering: pixelated`): 오늘 얼굴 줄 64(340px 미만 48 · 380 미만 56) · 선발 목록 64 · 선발 칸 48 · 선발 상세/면접 96(키 760+ 폭 360+ 이면 192) · 첫날 팀 소개 96 · 수첩 카드 96 · 수첩 상세 192 · 채팅 방 목록 48 · 전화 96(키 큰 폰 192) · 주간 · 월간 변화 줄 48 · 오늘 장면 안 변화 줄 32 · 일정 칸 전신 64 · 진행 중 전신 128(한두 명) / 64(셋 이상).
 - 픽셀 아이콘 12종(`public/icons/*.svg`, 16×16, CSS mask라 `currentColor`): `<i class="pxi" data-i="이름" aria-hidden>` — 탭 24px(오늘 `tab-today` · 채팅 `tab-link` · 소식 `tab-news` · 수첩 `tab-notebook` · 나 `tab-me`) · 상태줄 16px(`stat-dday` · `stat-money` · `stat-energy`) · 소식 칸 16px(`news-mail` · `news-article` · `news-pulse` · `news-buzz`). 글자 라벨은 그대로.
+
+## 33. 그림 목록 · 표정 · NPC · 장면 배경 — `tools/art-plugin.mjs` · `src/art.ts` · `src/ui/Npc.tsx` (asset-plan 묶음 2 · 5)
+Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으로 적지 않는다.
+- **그림 목록**: Vite 플러그인(`tools/art-plugin.mjs`)이 가상 모듈 `virtual:art`를 만든다 = `public/roster/pixel/**` · `public/scene/*`의 png · webp 경로(public 기준) 정렬 목록. 빌드 · dev · vitest 모두 `vite.config.ts`의 같은 플러그인(dev는 파일을 넣고 빼면 바로 새로고침). 새 파일을 넣고 다시 빌드만 하면 반영. 코드는 `src/art.ts`의 `hasArt(경로)`만 부름(목록에 있는 것만 요청 → 404 · 콘솔 오류 없음). 타입은 `src/virtual-art.d.ts`.
+- **표정**: `faceSpec(id, mood)`(`core/face.ts`)가 `Txx.png` → `Txx-smile.png` · `Txx-down.png`를 목록에서 찾고, 없으면 무표정 그림. 도트 얼굴(`withMood`)은 그대로.
+
+| 통화 mood 값 | 그림 | 비고 |
+|---|---|---|
+| `smile` · `happy` · `joy` | `-smile` | `data/chat.json` face = smile(`call_good_news`) |
+| `down` · `sad` | `-down` | face = down(`call_night_talk` · `call_homesick`) |
+| `cry`(울먹) · `tear` | `-down` | 울먹 그림이 따로 생기면 표만 늘림(`call_urgent`) |
+| `flat` · 그 밖 | 무표정 | `call_cant_sleep` 등 |
+
+- **깜빡임 없게**: `Face`가 새 표정 그림을 미리 받은 뒤에 바꾼다(그동안 앞 그림 유지, `width/height` 고정, 같은 96 틀). 전화가 올 때 `PreloadArt`로 통화 중 쓸 그림을 미리 받음.
+- **통화 창 시안**(`docs/prototypes/link-call.html`): 받으면 얼굴이 사연 표정으로 바뀌고 없으면 무표정 — 지금 `.call-*`가 이미 같은 구조라 표정 바뀜만 반영(얼굴 크기 96 · 키 큰 폰 192는 그대로).
+- **NPC 얼굴**: `NpcFace`(`ui/Npc.tsx`) — `roster/pixel/npc/<who>.png`(ceo · trainer · senior)가 목록에 있으면 48px(96 그림의 정수배, pixelated), 없거나 `manager`(나)면 아무것도 안 그림(이름표만). 첫 7일 말풍선(`FirstWeek`) 왼쪽 · 오프닝 LINK 「대표」 말풍선 · 7일째 보고서 대표 한 줄.
+- **장면 배경**: `SCENE_ART`(`Npc.tsx`) `day1-intake` · `day7-report` → `scene/ceo-office.png`, `day2-schedule` · `day3-approach` → `scene/practice-room.png`(파일이 목록에 생기면 자동, 지금은 없어 안 보임). 대화 창 위 `.scene-art`: 폭에 맞춰 cover, 높이 `clamp(72px, 16dvh, 150px)`(한 화면 규칙), pixelated, 아래로 면 색(`--scene-fade`)으로 어둡게. 정지 그림이라 움직임 줄이기와 무관, 다크 · 라이트 모두 토큰 색.
+- 시험: `tests/p0-1-selection.test.ts`(표정 매핑 · 목록).

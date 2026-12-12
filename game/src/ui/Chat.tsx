@@ -11,7 +11,8 @@ import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
-import { MemberFace } from './Face';
+import { MemberFace, PreloadArt } from './Face';
+import { faceSpec } from '../core/face';
 import './chat.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -240,6 +241,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
   return (
     <div class="modal call-modal" role="dialog" aria-modal="true" aria-label={`${name} 전화`}>
       <div class="modal-card call-card">
+        {ring && <PreloadArt src={faceSpec(c.member, def?.face ?? 'flat').portrait} />}
         <div class="call-face"><MemberFace id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} size={96} /></div>
         <p class="call-name"><b>{name}</b><span>{live ? '통화 중' : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
         {t && <div class="call-lines">{t.lines.filter((l) => l.kind !== 'note').map((l, i) => <p key={i} class={l.from === 'manager' ? 'me' : ''}>{l.text}</p>)}</div>}
