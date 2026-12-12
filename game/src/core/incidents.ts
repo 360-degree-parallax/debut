@@ -11,6 +11,7 @@ import { meetsNeed } from './manager';
 import { CORE_SKILLS, type CeoStyle, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
 import type { Rng } from './rng';
 import { render } from '../text/josa';
+import { leaderOnIncident } from './team';
 
 export interface IncidentOption {
   id: string;
@@ -248,6 +249,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   st.incidents.push(inc);
   st.cooldown[k] = st.day + def.cooldown;
   if (def.selfTrain) for (const id of members) noteSelfTraining(st, id, st.day);
+  leaderOnIncident(st, inc, def.family, RULES); // 대표 지시는 리더가 먼저 받음(DEC-095)
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',

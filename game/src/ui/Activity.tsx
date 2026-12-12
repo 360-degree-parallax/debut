@@ -125,6 +125,7 @@ function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () =
           <tr><td>정산</td><td class="num"><span class="pos">+{won(rec.revenue)}</span> − 제작 {won(rec.production)} = <b class={net < 0 ? 'neg' : 'pos'}>{won(net, true)}</b></td></tr>
         </tbody>
       </table>
+      {rec.concept && <p class="mb-note act-concept"><b>이번 콘셉트 평</b> 「{rec.concept.name}」 · {rec.concept.title} — {rec.concept.text}</p>}
       <p class="mb-note">{rec.producer}</p>
       <p class="mb-note">{rec.win ? L.win : rec.debut ? L.firstNoWin : L.noWin}</p>
       {rec.next !== null && <p class="mb-note">{(rec.next - s.day) > 0 ? `다음 컴백: ${rec.next - s.day}일 뒤 (DAY ${rec.next + 1})` : ''}</p>}

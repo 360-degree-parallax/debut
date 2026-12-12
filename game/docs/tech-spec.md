@@ -48,6 +48,7 @@ game/
     save.ts        직렬화 · 변환 · 내보내기(§15)  setup.ts      새 판
     labels.ts · tags.ts
     life.ts · exit.ts · press.ts · annual.ts · life-night.ts   탈퇴 · 기사 대응 · 연례 행사(§19)
+    team.ts · concept.ts   팀 역할 · 콘셉트 회의(§23)
   src/text/        조사(josa) · 한줄평 · 목소리 카드
   src/ui/          화면(App · Opening · DayHand · MonthBook · Week · StatusBar · tokens.css)
   src/dev/         개발자 도구(DevPanel, #dev)
@@ -222,7 +223,7 @@ game/
 | 프로필 사실 값 | `data/roster-profile.json`(24인 가안) · `profile.ts`(`profileOf` · `birthdaysOn` · `giftReaction` · `GIFT_TAGS`). 판정에 안 씀 |
 | 달력(가안) | 게임 날짜에 실제 날짜가 없어 rules `profile.calendar`로 정함: 0일째 = 1월 1일(화면 요일 목요일과 맞음), 한 해 364일(활동기 시상식 해와 같게, 해 끝 12-31은 건너뜀). `dateOf(day)` |
 | 생일 사건 | 아침(`act.endDay`)에 `birthdayMorning`: 오늘 생일인 멤버마다 브리핑 한 줄 + 단톡 사건 `birthday`(깜짝 파티 준비 · 축하 톡만 · 바빠서 못 챙김, `forceIncident`). 한 해 한 번(`st.bonds.birthdays`). 못 챙기면(시한 지남 포함) 기억 태그 `생일_잊음` → 채팅 `mem_bday_forgot`이 나중에 꺼냄. 데뷔 뒤엔 팬 생일 카페(`feedBirthday`: BUZZ 신호 + 팬 PULSE 글). 무작위 발생은 없앰(조건 함수는 주사위만 굴리고 버림 — 난수 흐름 유지) |
-| 프로필 화면 | 수첩 멤버 이름을 누르면 카드: 도트 얼굴 · 이름 · 나이(있으면) · 생일 · 고향 · 할 줄 아는 말 · 키 · 취미 · 특기 · 처음 만난 길 · 알아낸 좋아함/싫어함 · 팀 역할(정하는 기능은 아직 없음). 값은 `profileView`만 — 숨김 값 · 모르는 좋아함/싫어함 없음(시험이 막음) |
+| 프로필 화면 | 수첩 멤버 이름을 누르면 카드: 도트 얼굴 · 이름 · 나이(있으면) · 생일 · 고향 · 할 줄 아는 말 · 키 · 취미 · 특기 · 처음 만난 길 · 알아낸 좋아함/싫어함 · 팀 역할(DEC-095 역할 회의로 정함: 리더 · 센터 · 메인보컬 등, §23). 값은 `profileView`만 — 숨김 값 · 모르는 좋아함/싫어함 없음(시험이 막음) |
 | 선물 | 프로필 카드 「선물하기」(`giveGift`): 낱말 16개 중 하나, 3만원 · 하루 1번 · 같은 멤버 7일 뒤(rules `profile.gift`). 반응 +1 라포 · 멘탈 ↑ / 0 조금 / −1 ↓. +1 · −1이면 그 낱말을 알아냄(`st.bonds.known`) → 프로필 · 수첩 한 줄 |
 | 채팅 끼움 칸 | `chat.ts` 멤버 조건이 `profileVars`를 붙임: {취미}(날마다 하나) · {특기} · {고향} · {좋아함} · {싫어함}(아직 모르는 것 먼저). 새 틀: `lf_hobby` · `lf_hobby_photo` · `lf_specialty` · `lf_home_food` · 힌트 `lk_like` · `dk_dislike`(방을 읽으면 알아냄, `discoverFromChat`) · `mem_bday_forgot` |
 | 회사 이름 | 창업 판은 짓기 전 말(rules `naming.placeholder`). 프롤로그 셋째 장면: 대표 「아직 못 정했어」 → 보기 3(world-baseline 가안) + 직접 쓰기 → `company.name` |
@@ -264,3 +265,23 @@ game/
 | 화면 | `pendingLife`(탈퇴 → 비밀 유지 → 초대 → 섭외 → 결과) → `src/ui/Life.tsx` `LifeOverlay`(App 모달 줄에서 활동 모달 앞). 기사 사건 카드 위 `PressNote`. 글은 `exitView` · `annualView` · `pressHint`만(숫자 · 숨김 값 이름 없음, 테스트로 지킴) |
 | 개발용 | `devOpenExit` · `devAnnual` · DEV 서랍 「탈퇴 대화 · 기사 대응 · 운동대회 · 복면 예능 시험」, 숨김 줄(바닥 날 · 약한 고리 · 기사 사실 여부) |
 - 하지 않음: 방출 버튼 · 리듬 입력 미니게임 · 실제 방송 이름 · 돈으로 손해 없이 지우기. [확인 필요] 운동대회 · 복면 예능이 하루 칸(업무)을 쓰는지는 정하지 않음(지금은 장면 + 밤 판정만).
+
+## 23. 팀 역할 · 콘셉트 회의 — `src/core/team.ts` · `concept.ts` (DEC-095)
+기준: 07-ideation/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만(그룹명 투표와 같음), 빠른 시작 판은 개발자 도구로.
+| 항목 | 내용 |
+|---|---|
+| 역할 회의 | 데뷔 평가를 통과한 다음 아침(`game.ts teamMorning` → `roleMeetingDue` → `openRoleMeeting`). 매니저 혼자: 리더 1 · 센터 1 · 보컬/댄스/랩 축마다 메인 1 · 리드 0~2 · 나머지 서브(`checkDraft` · `setRoles`). 힌트 = `roleHints`: 축마다 그 축 실력이 가장 높은 멤버, 센터 = 매혹 + 장악, 리더 = 근성 + 콤비 — 이름만, 숫자 없음 |
+| 리더 | `incidents.ts openOne` → `leaderOnIncident`: 묶음 「대표 지시」 사건이 열리면 리더 멘탈 −2(기복 배율) + 리더 개인 톡 한 줄. 리더 바꾸기는 없음 |
+| 센터 | `activity.ts centerOf`가 정한 센터를 씀 → 대중 인지 보너스(`fans.centerBonus`) · 세 겹 「센터」 팬덤 이미지. 질투 씨앗 `centerSeed`: 센터보다 매혹 + 장악이 높은 멤버와 크랙 +3(없으면 고집이 가장 센 멤버와 +1.5) |
+| 메인 파트 | `stageCore`: 무대 판정의 본업 점수 = 축마다 파트 가중 평균(메인 2 · 리드 1.4 · 서브 1). 역할이 없으면 예전 계산 그대로(`st.team`이 없을 때 같은 식) |
+| 서브 | `concept.ts teamNight`(`day.ts endDay`, 활동 밤 다음): 활동 중, 모든 축 서브 · 리더/센터 아님 · 의욕 < 40이면 밤마다 8%로 「분량」 서운함 톡(개인 방, 순환마다 한 번) · 의욕 −1. 시드 난수(게임 난수 안 씀) |
+| 콘셉트 회의 | 컴백 준비(하루 모드 · `activity.phase` prep)가 시작되는 아침(`conceptDue`, 주간 모드가 끝나는 `weekNext`에서도 봄). 단계 `center → concept → title → done`, 상태 `team.meeting` |
+| ① 센터 | 곡마다 다시 고름(`pickCenter`). 바뀌면 새 센터 의욕 +2 · 멘탈 −2(압박) · 질투 씨앗, 내려온 센터 의욕 −3. 「파트 다시 나누기」(선택): 등급이 오른 멤버 의욕 +3 · 멘탈 −2, 내린 멤버 의욕 −4(근성 배율) |
+| ② 카드 | 풀 5장(`data/concepts.json`)에서 시드로 3장. 대표 카드 = 숨은 대표 성향별 선호(`ceo`)가 가장 높은 것(대표가 말로 밝힘). 멤버마다 하고 싶은 카드 = 시드 취향 + 자기 실력 축 0.6(하고 싶은 것 ≠ 맞는 것). 단톡(`ChatThread` tpl `concept-meeting`)에 대표 · 프로듀서 · 멤버 말풍선 |
+| 고르기 | `decideConcept`: 한 장 밀기 · 멤버 뜻 전하기(멤버 다수 카드, 신임 −2 · 전원 라포 +2) · 대표에 맡기기(신임 +1). **대표가 늘 최종**: 대표 카드와 다르면 대표가 `accept[성향][방식] + (신임 − 50) × 0.004` 확률로만 받아 줌. 대표와 다른 카드를 밀면 신임 −1, 그 카드를 원한 멤버 라포 +1 |
+| ③ 타이틀곡 | `pickTitle`: 대중형 · 실력형 · 팬형(`team.title` 배율). 숨은 맞음 `conceptFit`(0~1) = 0.6 × 실력(콘셉트 축 평균 − 전체 실력 평균, ÷30, 0.5 중심) + 0.25 × 분위기(콤비 − 크랙 · 의욕) + 0.15 × 최근 7일 BUZZ 신호 중 콘셉트 `buzz` 종류 비율. 앨범 완성도 × (0.85 ~ 1.15) 바로 · 그 뒤 앨범이 쌓일 때마다도 같은 배율. 원한 멤버 의욕 +3, 맞음 낮으면 전원 체력 −4(+ 콘셉트 `stamina`) |
+| 보이는 것 | 프로듀서 한 줄(맞음 낮음 · 보통 · 높음) · 티저 PULSE 공식 글(`feed.ts feedTeaser`, 좋아요 × 0.7~1.3, 연달아면 × 0.8) + BUZZ 한 글 · 결산 「이번 콘셉트 평」(`CycleRecord.concept`, `conceptReview`) |
+| 활동 배율 | `conceptEffect`(`activity.ts noteAct`): 앨범 쌓임 × 맞음 배율 × 타이틀 · 대중 인지 × 콘셉트 pub × 타이틀 × (같은 콘셉트 연달아면 0.8) · 코어팬 × 콘셉트 core × 타이틀. 안 정했으면 모두 1(예전 결과 그대로) |
+| 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 그룹명 투표 → 콘셉트 회의 → 회사 제안). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 프로필 카드 「팀 역할」 = `roleWords` |
+| 개발용 | DEV 서랍 「역할 회의 시험」 · 「콘셉트 회의 시험」(`devConceptMeeting`: 지금 컴백으로 다시 엶), 숨김 줄(콘셉트 맞음) |
+- 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기. [확인 필요] 메인 실력이 안 맞을 때 라이브 실수 사건 · 리더의 팀 갈등 해결 + 는 아직 없음.

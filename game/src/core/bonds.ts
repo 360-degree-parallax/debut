@@ -11,6 +11,7 @@ import type { GameState } from './model';
 import { GIFT_TAGS, giftReaction, profileOf } from './profile';
 import { hashStr } from './rng';
 import { render } from '../text/josa';
+import { roleWords } from './team';
 
 export interface ProfileRules {
   calendar: { startMonth: number; startDay: number; yearDays: number };
@@ -205,7 +206,7 @@ export interface ProfileView {
   origin: string | null;
   likes: string[]; // 알아낸 것만
   dislikes: string[]; // 알아낸 것만
-  roles: string[]; // 팀 역할(정해졌으면). 아직 정하는 기능 없음 → 빈 배열
+  roles: string[]; // 팀 역할(DEC-095 역할 회의로 정함). 아직이면 빈 배열
 }
 
 export function profileView(st: GameState, id: string): ProfileView | null {
@@ -217,6 +218,6 @@ export function profileView(st: GameState, id: string): ProfileView | null {
     id, name: m.name, age: m.age, birthday: birthdayText(p.birthday), hometown: p.hometown,
     languages: (p.languages ?? []).map((l) => T.languages[l] ?? l), height: p.height,
     hobbies: [...p.hobbies], specialty: p.specialty, origin: p.origin,
-    likes: [...k.likes], dislikes: [...k.dislikes], roles: [],
+    likes: [...k.likes], dislikes: [...k.dislikes], roles: roleWords(st, id),
   };
 }

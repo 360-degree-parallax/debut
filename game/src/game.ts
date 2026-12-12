@@ -36,6 +36,15 @@ import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
+import { ensureTeam, openRoleMeeting, roleMeetingDue, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
+import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
+import type { PartRank } from './core/profile';
+
+/** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
+function teamMorning(st: GameState) {
+  if (roleMeetingDue(st)) openRoleMeeting(st);
+  if (conceptDue(st, R)) openConceptMeeting(st, R);
+}
 
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
@@ -269,12 +278,23 @@ export const act = logged({
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); chatPulse(st, R);
     if (groupVoteDue(st)) openGroupVote(st, R); // 데뷔 다음 날 단톡 그룹명 투표(DEC-091)
+    teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)
   },
   // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──
   gift: (st: GameState, member: string, tag: string) => giveGift(st, member, tag, R),
   nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
   nameGroup: (st: GameState, pick: number | string) => nameGroup(st, pick, R),
   openGroupVote: (st: GameState) => openGroupVote(st, R),
+  // ── 팀 역할 · 콘셉트 회의(DEC-095, core/team.ts · core/concept.ts) ──
+  team: {
+    roles: (st: GameState, d: RoleDraft) => setRoles(st, d, R),
+    center: (st: GameState, center: string, parts: Record<PartAxis, Record<string, PartRank>> | null) => pickCenter(st, center, parts, R),
+    concept: (st: GameState, how: 'push' | 'members' | 'ceo', card: string | null) => decideConcept(st, how, card, R),
+    title: (st: GameState, id: TitleId) => pickTitle(st, id, R),
+    close: (st: GameState) => closeMeeting(st),
+    devRoles: (st: GameState) => { const t = ensureTeam(st); t.set = false; openRoleMeeting(st); },
+    devConcept: (st: GameState) => devConceptMeeting(st, R),
+  },
   // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
   chat: {
     pulse: (st: GameState) => chatPulse(st, R),
@@ -323,7 +343,7 @@ export const act = logged({
     if (ok) continueWeek(st, R, F, weekHooks);
     return ok;
   },
-  weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) weekDoneBriefing(st); },
+  weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) { weekDoneBriefing(st); teamMorning(st); } },
   /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   closeNotebook: (st: GameState) => closeNotebook(st, R),

@@ -81,6 +81,8 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devCall(x, R))}>전화 걸려 오게(채팅 시험)</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { x.naming = { company: x.naming?.company ?? false, group: false, vote: null }; act.openGroupVote(x); })}>그룹명 투표 시험</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => act.team.devRoles(x))}>역할 회의 시험</button>
+        <button disabled={!s.members.length || s.company.debutDay == null} onClick={() => run((x) => act.team.devConcept(x))}>콘셉트 회의 시험</button>
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'tier', to: nextTier(x.company.tier, R.company) ?? '중소' }; })}>회사 제안: 승급</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'restructure' }; })}>회사 제안: 구조조정</button>
@@ -141,6 +143,7 @@ export function DevPanel(p: {
         <p class="small">셀렉 숨김(어긋남 폭 {selectSkew(s, R)}): {s.opening.select.cands.map((c) => `${c.member.name}(${c.member.potential.size} · ${(Object.keys(TEMPER_LABEL) as (keyof typeof TEMPER_LABEL)[]).map((k) => `${TEMPER_LABEL[k]}${c.member.temper[k]}`).join(' ')})`).join(', ')}</p>
       )}
       {s.opening?.weekReport && <p class="small">첫 주 보고 숨김: 신임 {s.opening.weekReport.trustBy}</p>}
+      {s.team?.plans.length ? <p class="small">DEC-095 숨김: 콘셉트 맞음 {s.team.plans.map((p) => `${p.concept}/${p.title} ${f1(p.fit)}${p.repeat ? '(연달아)' : ''}`).join(', ')}</p> : null}
       {s.life && <p class="small">DEC-093 숨김: 바닥 날 {Object.entries(s.life.low).filter(([, v]) => v).map(([id, v]) => `${name(id)} ${v}/${s.life!.signals[id] ?? 0}신호`).join(', ') || '없음'} · 약한 고리 {Object.entries(s.life.weak).map(([id, v]) => `${name(id)} ${v}`).join(', ') || '없음'} · 기사 {s.life.press.map((c) => `${c.kind}:${c.choice}${c.truth ? '(사실)' : ''}${c.resurfaced ? '·터짐' : ''}`).join(', ') || '없음'}</p>}
       <p class="small muted">처리한 사건 {s.processed.length}개 · 난수 상태 {s.rng}</p>
     </section>
