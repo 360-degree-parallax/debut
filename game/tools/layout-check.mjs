@@ -466,7 +466,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let day = 0; day < 3; day++) {
       for (let r = 0; r < 3; r++) {
         await closeUrgent(); await closeLife();
-        await page.locator('.mtabs button', { hasText: '채팅' }).click();
+        await page.locator('.mtabs button', { hasText: '메세지' }).click();
         const room = page.locator('.chat-room').nth(r);
         if (!(await room.count())) break;
         await room.click();
@@ -495,11 +495,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('.chat-back').click();
         if (!(await page.locator('.chat-room').first().isVisible())) errs.push(`채팅 여러 번: 방에서 뒤로 가도 방 목록이 안 보임 (${day + 1}일째 · 방 ${r + 1})`);
       }
-      await page.locator('.mtabs button', { hasText: '오늘' }).click();
+      await page.locator('.mtabs button', { hasText: '스케줄' }).click();
       await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     }
     if (lastTxt.dup.length) errs.push(`채팅 여러 번: 같은 글이 연달아 나옴 「${lastTxt.dup[0]}」 외 ${lastTxt.dup.length - 1}건`);
-    await page.locator('.mtabs button', { hasText: '채팅' }).click();
+    await page.locator('.mtabs button', { hasText: '메세지' }).click();
   }
   if (!(await page.locator('.chat-left').count())) errs.push('방 목록 위 「먼저 보내기 · 오늘 남은」 줄이 없음');
   await dev(page, '전화 걸려 오게(채팅 시험)');
