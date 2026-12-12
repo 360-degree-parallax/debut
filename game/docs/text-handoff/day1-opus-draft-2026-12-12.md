@@ -1,7 +1,7 @@
 # DAY 1 글 초안 — 직접 씀 (2026-12-12)
 
 작성 Claude(Opus). 사용자 요청: 「준익 전문 참고해서 1일차만 써줘 니가 오퍼스로」.
-기준: [시나리오 v2](../../../04-scenario/firstweek-scenario-v2-2026-12-12.md) DAY 1 · [집필 기획서](../../../04-scenario/junik-writing-plan-2026-12-12.md).
+기준: [시나리오 v2](../../../04-scenario/firstweek-scenario-v2-2026-12-12.md) DAY 1 · 집필 기획서(지움, 2026-12-12).
 아직 게임 데이터에 넣지 않았다. 확인받으면 넣는다. `narr` · 조건 `old` · `oldOut` · 면접 「실장님」 줄은 코드가 필요(다시 짜기 v2 §5).
 
 화자: `ceo` 대표 · `manager` 매니저 · `narr` 서술(매니저 눈) · `member` 멤버.

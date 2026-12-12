@@ -1,7 +1,7 @@
 # 기질 · 화법 다섯 칸 — Codex 작업표 (2026-12-12)
 
 작성 Claude. **표는 비워 뒀다. 칸은 Codex가 채운다.**
-근거: [집필 기획서 §4 · §8](../../../04-scenario/junik-writing-plan-2026-12-12.md) · [Voice Card 규칙](../../../07-ideation/con-05-voice-card-rules.md) · [전체 인계](codex-all-text-2026-12-12.md).
+근거: 집필 기획서 §4 · §8(지움, 2026-12-12) · [Voice Card 규칙](../../../07-ideation/con-05-voice-card-rules.md) · [전체 인계](codex-all-text-2026-12-12.md).
 
 ## 0. 무엇을 하나
 - 멤버는 매번 다르게 뽑힌다. 그래서 「이 멤버」가 아니라 **「이 화법 · 이 기질인 사람」** 의 결을 정한다.
