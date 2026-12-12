@@ -33,6 +33,7 @@ import { feedBadge } from '../core/feed';
 import { Chat, IncomingCall, chatBadge } from './Chat';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
+import { TutorialLock } from './TutorialLock';
 import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
 import { LifeOverlay, PressNote } from './Life';
@@ -62,7 +63,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 const seen = new Set<string>();
 // 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
 type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
-const TABS: [Tab, string][] = [['today', '오늘'], ['chat', '채팅'], ['news', '소식'], ['note', '수첩'], ['me', '나']];
+const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메세지'], ['news', '브리핑'], ['note', '프로필'], ['me', '사무실']];
 /** 아래 탭 픽셀 아이콘(public/icons, DEC-107): 장식 */
 const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
 const CHAT_CH = ['dm', 'group'] as const;
@@ -91,7 +92,7 @@ export function App() {
   useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [tab, setTab] = useState<Tab>('today');
+  const [requestedTab, setTab] = useState<Tab>('today');
   const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const revealRef = useRef<typeof reveal>(null);
@@ -129,8 +130,11 @@ export function App() {
   }, [speed]);
 
   const s = st.current;
+  const chatLocked = !featureOpen(s, 'incident', R);
+  const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
+    if (t.tab === 'chat' && chatLocked) return;
     if (t.room) setChatWant({ room: t.room, n: (chatWant?.n ?? 0) + 1 });
     setTab(t.tab);
     scrollTo(0, 0);
@@ -178,9 +182,9 @@ export function App() {
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} />
       <main class="tabbed">
-        <Chat s={s} run={run} choose={choose} want={chatWant} />
+        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
         <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} goFw={goFw} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
           <Notebook s={s} run={run} />
@@ -188,11 +192,15 @@ export function App() {
       </main>
       {dev}
       <nav class="mtabs" aria-label="화면">
-        {TABS.map(([t, label]) => (
-          <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); scrollTo(0, 0); }}>
-            <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}{count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
-          </button>
-        ))}
+        {TABS.map(([t, label]) => {
+          const locked = t === 'chat' && chatLocked;
+          return (
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { setTab(t); scrollTo(0, 0); }}>
+              <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}
+              {locked ? <TutorialLock day={R.opening.unlocks.incident} /> : count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
+            </button>
+          );
+        })}
       </nav>
       {report
         ? <Modal wide>
@@ -219,7 +227,7 @@ export function App() {
             <IncidentCard s={s} inc={urgent} choose={choose} modal />
           </Modal>
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
-        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : <IncomingCall s={s} run={run} />}
+        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} />}
     </div>
   );
 }
