@@ -19,7 +19,7 @@ export interface FwLine { who: string; text: string; when?: string }
 export interface FwAction { label: string; go: FwGo; when?: string }
 export interface FwVariant { id: string; phase?: FwPhase; when?: string; lines: FwLine[]; actions: FwAction[] }
 export interface FwScene { id: string; day: number; variants: FwVariant[] }
-interface FwData { roles: Record<string, string>; ui: { next: string; skip: string; head: string; vn: { log: string; auto: string; skip: string; close: string; me: string; logHead: string } }; scenes: FwScene[] }
+interface FwData { roles: Record<string, string>; ui: { next: string; skip: string; head: string; vn: { log: string; auto: string; skip: string; close: string; me: string; logHead: string; menu: string; chapterDay: string; chapterIntro: string } }; scenes: FwScene[] }
 export const FW = fwJson as unknown as FwData;
 
 const SHOOT_TASK = 'field_shoot';

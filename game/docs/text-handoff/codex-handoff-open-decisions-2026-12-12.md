@@ -56,16 +56,17 @@
 - 파일이 없으면 코드는 idle로 대신 보여 줌(자동). 일부 멤버만 먼저 넣어도 됨.
 - 신문 기사 줄 태그(`data/hand.json` home.paperTag)는 아직 「(자리글)」 — 글 부탁.
 
-## F. 대화 화면 그림 요청 — 비주얼 노벨 큰 그림 (2026-12-12, 코드 완료 · 파일만 넣으면 됨)
-대화 화면(첫 7일 · 첫 출근 · 사건 창 · 탈퇴 대화 · 평가)은 **큰 그림 칸(4:3) 한 장 + 아래에 겹친 짧은 글 상자(1~2줄)** 로 나옵니다. 그림 파일이 없으면 지금처럼 장면 그림 + 큰 도트 전신으로 자동 대체되고, 파일을 넣으면 코드 변경 없이 바뀝니다(`tools/art-plugin.mjs`가 목록을 읽음). 규칙 원본: `game/data/vn-art.json`(`_about` 참고).
+## F. 대화 화면 그림 — 비주얼 노벨 (2026-12-12, 코드 완료)
+대화 화면(첫 7일 · 첫 출근 · 사건 창 · 탈퇴 대화 · 평가)은 **화면 가득 세로 배경 + 가운데 큰 인물 상반신(화면 높이의 약 58%) + 아래 둥근 글 상자(1~2줄)** 입니다. 위 왼쪽 장 이름표(DAY n 등), 위 오른쪽 ☰ 메뉴(로그 · 자동), 글 상자 오른쪽 위 「…」 로그, 아래 왼쪽 SKIP.
 
-- **폴더**: `game/public/vn/` 아래 세 갈래. 확장자는 `.webp` 우선, `.png`도 됨.
-- **배경** `vn/bg/<장소>.webp` — 1280×960(4:3). 지금 정한 장소 이름(가안): `ceo-office` · `practice-room` · `dorm-lounge`. 장소를 늘리면 `vn-art.json`의 `places` · `scenes`에 적음.
-- **상반신** `vn/bust/<누구>-<기분>.webp` — 투명 배경, 높이 약 900px(칸 아래에 붙여 세움, 글 상자가 아래쪽을 가리니 얼굴은 위 2/3에). 말하는 사람 한 명만 보임(매니저 줄은 마지막 사람 그대로).
-  - `<누구>` = 멤버 id(`T01`~) 또는 NPC id(`ceo` · `trainer` · `senior`). 우선 `ceo` · `trainer` · `senior` · 고정 4인.
-  - `<기분>` = `base`(필수) · `smile` · `serious` · `upset`. 사람마다 3~4장. 기분이 없는 줄 · 파일 없는 기분은 `base`.
-- **통그림** `vn/cg/<이름>.webp` — 1280×960(4:3). 큰 장면 하나가 배경 + 상반신을 대신함. 이름 = 장면 키의 `/`를 `-`로:
-  `scene-day1-intake`(첫 출근 대표 면담) · `scene-day7-report` · `intro-door`(첫 출근) · `intro-greet` · `intro-name`(그룹 이름) · `intro-named` · `eval-pass` · `eval-fail`(평가) · `exit-talk` · `exit-money` · `exit-done`(탈퇴 대화). 데뷔 장면은 코드에 아직 없음(생기면 키를 알림).
-- 장면 키 전체: `scene/day1-intake · day2-schedule · day3-approach · day4-link · day5-social · day6-casting · day7-report`, `intro/door · greet · name · named`, `eval/pass · fail`, `exit/talk · money · done`, `annual/sportsInvite · sportsResult · maskedOffer · maskedLeak`. 사건 창은 아직 그림 키 없음(대체 그림).
-- 찾는 차례: 통그림 → 배경 + 상반신 → (없으면) 지금 장면 그림 + 도트 전신. 배경만 있고 상반신이 없으면 배경 위에 도트 전신.
-- 줄마다 기분을 바꾸려면 글 데이터 줄에 `mood`를 달아야 하는데, 지금 글 데이터엔 기분 칸이 없음 → 필요하면 Codex가 칸 이름을 정해 알려 주면 코드가 읽도록 이어 줌(자리만 있음: `VnLine.mood`).
+**그림 목록의 원본은 `game/data/dialogue-art.json`(Codex 인덱스) 하나.** 새 배경 · 표정을 넣으면 이 파일에 적으면 됨(코드 변경 없음). 장면 → 어느 장소 배경을 쓸지는 `game/data/vn-art.json`의 `scenes`(가안, 바꿔도 됨).
+- 배경: `dialogue-art.json` backgrounds[장소].asset (540×960 세로 WebP, 꽉 채움 · 가운데 기준). 지금 연결: 첫 출근 · 그룹 이름 · 평가 = `ceo-office`, 첫 인사 · DAY 2~3 = `practice-room`, 탈퇴 대화 = `dorm-rooftop`, 복면 예능 = `backstage`. `recording-booth`는 아직 연결 장면 없음. 배경이 없는 장면(DAY 4~5 등)은 지금처럼 가로 장면 그림.
+- 상반신: `dialogue-art.json` standing[누구].expressions[기분] (256×256 투명 PNG, 정수배로 키움, 390px 폭에선 ×2). 기분이 없거나 파일이 없으면 그 사람 `default`, 그것도 없으면 큰 도트 전신. 말하는 사람 한 명만 보이고, 매니저(나) · 해설 줄은 마지막 상반신을 그대로 둠. 별칭: `base`→neutral · `serious`→stern · `upset`→pensive(그 사람에게 없는 기분일 때).
+- 통그림(큰 장면 하나가 배경 + 인물을 대신): `public/vn/cg/<이름>.webp`(또는 .png). 이름 = 장면 키의 `/`를 `-`로. 후보: `intro-door` · `intro-greet` · `intro-name` · `intro-named` · `scene-day1-intake` · `scene-day7-report` · `eval-pass` · `eval-fail` · `exit-talk` · `exit-money` · `exit-done`. 데뷔 장면은 코드에 아직 없음. 파일을 넣으면 자동으로 우선 사용.
+- 장면 키: `scene/day1-intake · day2-schedule · day3-approach · day4-link · day5-social · day6-casting · day7-report`, `intro/door · greet · name · named`, `eval/pass · fail`, `exit/talk · money · done`, `annual/sportsInvite · sportsResult · maskedOffer · maskedLeak`. 사건 창은 장소 없음(대체 그림).
+- 줄마다 다른 표정: 글 데이터에 `mood` 칸이 아직 없음(`VnLine.mood` 자리만). 필요하면 칸 이름을 정해 알려 주기 — 쓰기 전엔 모두 default.
+
+### F-1. 요청 순서 (사용자 확정 2026-12-12)
+1. 1차(완료): 대표 · 고정 4인(T01 · T02 · T03 · T20) 상반신 + 세로 배경 5장.
+2. 2차: 큰 장면 통그림 — 첫 출근 · 그룹 이름 · 월말 평가 · 데뷔 무대 · 탈퇴 대화.
+3. 나머지 사람(트레이너 · 선배 · 다른 멤버) 상반신은 그 뒤. 인덱스에 없는 사람은 배경 위에 큰 도트 전신으로 대신 나옴.

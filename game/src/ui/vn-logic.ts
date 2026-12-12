@@ -67,21 +67,29 @@ export function chunkText(text: string, max = CHUNK_MAX): string[] {
   return out;
 }
 
-/** 그림 칸(4:3, 폭 min(화면, 960), 높이는 화면 − 위 줄 96) 크기 */
-export function frameSize(vw: number, vh: number): { w: number; h: number } {
-  const w = Math.max(240, Math.min(vw, 960, ((vh - 96) * 4) / 3));
-  return { w, h: (w * 3) / 4 };
+/** 글 상자 한 줄에 들어갈 글자 수(17px 글자 · 좌우 여백 · ▶ 칸 뺀 폭 기준)로 한 번 탭 분량(두 줄 − 여유)을 정함. 24~44자. */
+export function chunkMax(vw: number): number {
+  const textW = Math.min(vw, 960) - 32 - 32 - 52;
+  const perLine = Math.floor(textW / 16.5);
+  return Math.max(24, Math.min(44, perLine * 2 - 3));
 }
-/** 글 상자(그림 아래쪽에 겹침) 위로 발을 띄우는 높이 */
-export const FLOOR_PX = 92;
-/** 전신 그림 배율(정수 1~3): 기본 3, 낮은 화면(<700) 2. 칸 높이에 안 들어가면 줄이고, 4명이 좁은 폭에 서면 한 단계 더 줄임. */
-export function spriteScale(vw: number, vh: number, n: number): 1 | 2 | 3 {
-  const f = frameSize(vw, vh);
-  let s = vh < 700 ? 2 : 3;
-  while (s > 1 && 64 * s + FLOOR_PX + 8 > f.h) s--;
-  if (n >= 4 && f.w < 420) s -= 1;
-  else if (n === 3 && f.w < 340) s -= 1;
-  return Math.max(1, s) as 1 | 2 | 3;
+
+/** 전신 도트 배율(정수 1~3): 화면 높이의 약 58%까지 키우되 ×3을 넘기지 않음(64px 도트를 더 키우면 뭉개짐), n명이 가로에 겹치지 않게(한 명 폭 ≈ 35px × 배율). */
+export function spriteScale(vw: number, vh: number, n: number): number {
+  const byH = Math.floor((0.58 * vh) / 64);
+  const byW = Math.floor(vw / (Math.max(1, n) * 35));
+  return Math.max(1, Math.min(3, byH, byW));
+}
+
+/** 이름표가 있을 때 줄 앞의 「이름:」과 바깥 「」를 뗌(이름이 두 번 나오지 않게). 짝이 안 맞는 괄호는 그대로. */
+export function stripSpeaker(text: string, name?: string): string {
+  let s = text.trim();
+  if (name) {
+    const m = s.match(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：]\\s*`));
+    if (m) s = s.slice(m[0].length);
+  }
+  if (name && s.startsWith('「') && s.endsWith('」') && !s.slice(1, -1).match(/[「」]/)) s = s.slice(1, -1).trim();
+  return s;
 }
 
 /** 다음 줄로 갈 때: 타자 중이면 그 줄을 끝까지, 아니면 다음 줄. last = 마지막 줄이면 그대로. */

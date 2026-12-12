@@ -25,6 +25,7 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
       attrs={{ 'data-scene': v.scene, 'data-variant': v.variant }}
       bg={scene}
       art={`scene/${v.scene}`}
+      chapter={FW.ui.vn.chapterDay.replace('{n}', String(s.day + 1))}
       cast={cast}
       lines={v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text }))}
       onSkip={done}

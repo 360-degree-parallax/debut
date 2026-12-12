@@ -35,6 +35,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
       label={v.title}
       modal="wide"
       art={`exit/${v.step}`}
+      chapter={v.title}
       cast={member ? [{ id: member, kind: 'member' }] : []}
       lines={lines}
       banner={<><p class="life-kicker">{v.name} · 따로 보자는 연락</p><h2 class="life-title">{v.title}</h2></>}
@@ -84,6 +85,7 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
       label={v.title}
       modal="wide"
       art={`annual/${sc.kind}`}
+      chapter={v.title}
       lines={v.lines.map((text) => ({ who: '', name: '', text }))}
       banner={<><p class="life-kicker">{v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
       choices={(

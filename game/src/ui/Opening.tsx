@@ -15,6 +15,7 @@ import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
 import { BodySprite } from './BodySprite';
 import { hasArt } from '../art';
+import { FW } from '../core/firstweek';
 import { VnStage, type VnCast } from './VnStage';
 import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
@@ -367,15 +368,18 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   const T4_BG = 'scene/ceo-office.png';
   const castIds: VnCast[] = v.step === 'door' ? [{ id: 'ceo', kind: 'npc' }] : s.members.map((m) => ({ id: m.id, kind: 'member' as const }));
-  const lines = [{ who: '', name: '', text: v.narration }, ...v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text }))];
+  // 해설 → (대표 줄) → 첫 인사에서는 멤버가 한 줄씩 말함(카드에 있던 인사 글을 그대로 대사로)
+  const lines = [{ who: '', name: '', text: v.narration }, ...v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text })), ...v.members.map((m) => ({ who: m.id, name: m.name, text: m.greet }))];
   return (
     <VnStage
       key={v.step}
+      controls={v.step !== 'name'}
       label={v.narration}
       class="first-day t4-intro"
       attrs={{ 'data-step': v.step }}
       bg={hasArt(T4_BG) ? T4_BG : null}
       art={`intro/${v.step}`}
+      chapter={FW.ui.vn.chapterIntro}
       cast={castIds}
       lines={lines}
       choices={(

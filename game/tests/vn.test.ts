@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cgName, vnBust, vnImage } from '../src/ui/vn-art';
-import { activeSpeaker, chunkText, frameSize, spriteScale, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
+import { activeSpeaker, chunkMax, chunkText, spriteScale, stripSpeaker, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
 
 describe('splitSentences', () => {
   it('문장 끝에서 끊는다', () => {
@@ -57,16 +57,29 @@ describe('말하는 사람 · 빛깔 · 배율', () => {
     expect(toneOf('b', ['a', 'b'])).toBe(1);
     expect(toneOf('zz', [])).toBeGreaterThanOrEqual(0);
   });
-  it('그림 배율은 1~3 정수, 낮은 화면은 2', () => {
-    expect(spriteScale(390, 844, 2)).toBe(3);
-    expect(spriteScale(320, 568, 1)).toBe(2);
+  it('도트 배율: 정수, ×3 이하, 여러 명은 가로 폭에 맞춤', () => {
+    expect(spriteScale(390, 844, 1)).toBe(3);
+    expect(spriteScale(320, 568, 1)).toBe(3);
     expect(spriteScale(390, 844, 4)).toBe(2);
-    expect(spriteScale(320, 568, 4)).toBe(1);
     expect(spriteScale(1363, 800, 4)).toBe(3);
+    expect(spriteScale(200, 300, 4)).toBe(1);
+  });
+  it('이름표가 있으면 「이름:」과 바깥 「」를 뗌', () => {
+    expect(stripSpeaker('신동혁: 「매니저님… 고음이 갈라졌어요.」', '신동혁')).toBe('매니저님… 고음이 갈라졌어요.');
+    expect(stripSpeaker('「안녕」', '대표')).toBe('안녕');
+    expect(stripSpeaker('「안녕」 그가 말했다.', '대표')).toBe('「안녕」 그가 말했다.');
+    expect(stripSpeaker('「가」 「나」', '대표')).toBe('「가」 「나」');
+    expect(stripSpeaker('「안녕」', '')).toBe('「안녕」');
+    expect(stripSpeaker('그냥 글', '대표')).toBe('그냥 글');
+  });
+  it('한 번 탭 분량: 좁은 폭일수록 짧게, 24~44자', () => {
+    expect(chunkMax(320)).toBeLessThan(chunkMax(390));
+    expect(chunkMax(100)).toBe(24);
+    expect(chunkMax(1363)).toBe(44);
   });
 });
 
-describe('chunkText · frameSize', () => {
+describe('chunkText', () => {
   it('짧은 글은 한 덩어리, 짧은 이웃 문장은 40자 안에서 묶음', () => {
     expect(chunkText('안녕하세요.')).toEqual(['안녕하세요.']);
     expect(chunkText('가나다. 라마바.')).toEqual(['가나다. 라마바.']);
@@ -81,33 +94,40 @@ describe('chunkText · frameSize', () => {
   it('공백이 없는 긴 글도 길이로 끊음', () => {
     expect(chunkText('가'.repeat(100)).every((c) => c.length <= 40)).toBe(true);
   });
-  it('그림 칸은 4:3, 폭 960 이하', () => {
-    const f = frameSize(1363, 800);
-    expect(f.w).toBeLessThanOrEqual(960);
-    expect(Math.round(f.h * 4)).toBe(Math.round(f.w * 3));
-    expect(frameSize(390, 844).w).toBe(390);
-  });
 });
 
-describe('vn-art 통그림 · 배경+상반신', () => {
-  const cfg = { folder: 'vn/', ext: ['webp', 'png'], moods: ['base', 'smile'], defaultMood: 'base', scenes: { 'scene/a': { bg: 'office' }, 'scene/b': { cg: 'big' } } };
+describe('vn-art: dialogue-art 인덱스 + 통그림', () => {
+  const art = {
+    backgrounds: { office: { asset: 'scene/portrait/office.webp' } },
+    standing: {
+      ceo: { default: 'neutral', expressions: { neutral: 'n/ceo/neutral.png', stern: 'n/ceo/stern.png', pensive: 'n/ceo/pensive.png' } },
+      T01: { default: 'neutral', expressions: { neutral: 'm/T01/neutral.png', focus: 'm/T01/focus.png' } },
+    },
+  };
+  const cfg = { folder: 'vn/', ext: ['webp', 'png'], moodAlias: { base: 'neutral', serious: 'stern', upset: 'pensive' }, scenes: { 'scene/a': { bg: 'office' }, 'scene/b': { cg: 'big' }, 'scene/c': { bg: 'nowhere' } }, art };
   const none = () => false;
+  const only = (...ps: string[]) => (p: string) => ps.includes(p);
   it('통그림 이름: 맵 → 없으면 / 를 - 로', () => {
     expect(cgName('scene/b', cfg)).toBe('big');
     expect(cgName('scene/x', cfg)).toBe('scene-x');
   });
   it('통그림이 있으면 그것만', () => {
-    expect(vnImage('scene/b', 'ceo', undefined, (p) => p === 'vn/cg/big.png' || p === 'vn/bg/office.webp', cfg)).toEqual({ kind: 'cg', cg: 'vn/cg/big.png' });
+    expect(vnImage('scene/b', 'ceo', undefined, only('vn/cg/big.png', 'scene/portrait/office.webp'), cfg)).toEqual({ kind: 'cg', cg: 'vn/cg/big.png' });
   });
-  it('배경 + 말하는 사람 상반신, 기분 없으면 base, 없는 기분은 base로', () => {
-    const has = (p: string) => ['vn/bg/office.webp', 'vn/bust/ceo-base.webp', 'vn/bust/ceo-smile.png'].includes(p);
-    expect(vnImage('scene/a', 'ceo', undefined, has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-base.webp' });
-    expect(vnImage('scene/a', 'ceo', 'smile', has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-smile.png' });
-    expect(vnImage('scene/a', 'ceo', 'upset', has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-base.webp' });
+  it('배경 + 상반신: 기분 → 별칭 → 그 사람 default, 매니저는 없음', () => {
+    const has = only('scene/portrait/office.webp', 'n/ceo/neutral.png', 'n/ceo/stern.png', 'm/T01/neutral.png', 'm/T01/focus.png');
+    expect(vnImage('scene/a', 'ceo', undefined, has, cfg)).toEqual({ kind: 'layer', bg: 'scene/portrait/office.webp', bust: { src: 'n/ceo/neutral.png', pixel: true } });
+    expect(vnBust('ceo', 'stern', has, cfg)?.src).toBe('n/ceo/stern.png');
+    expect(vnBust('ceo', 'serious', has, cfg)?.src).toBe('n/ceo/stern.png'); // 별칭
+    expect(vnBust('ceo', 'pensive', has, cfg)?.src).toBe('n/ceo/neutral.png'); // 파일 없음 → default
+    expect(vnBust('T01', 'focus', has, cfg)?.src).toBe('m/T01/focus.png');
+    expect(vnBust('T01', 'angry', has, cfg)?.src).toBe('m/T01/neutral.png'); // 모르는 기분 → default
     expect(vnBust('manager', undefined, has, cfg)).toBeNull();
+    expect(vnBust('T99', undefined, has, cfg)).toBeNull(); // 인덱스에 없는 사람
   });
-  it('배경만 있고 상반신이 없으면 bust=null, 아무것도 없으면 null(대체 그림)', () => {
-    expect(vnImage('scene/a', 'ceo', undefined, (p) => p === 'vn/bg/office.webp', cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: null });
+  it('배경만 · 상반신만 · 둘 다 없음', () => {
+    expect(vnImage('scene/a', 'ceo', undefined, only('scene/portrait/office.webp'), cfg)).toEqual({ kind: 'layer', bg: 'scene/portrait/office.webp', bust: null });
+    expect(vnImage('scene/c', 'ceo', undefined, only('n/ceo/neutral.png'), cfg)).toEqual({ kind: 'layer', bg: null, bust: { src: 'n/ceo/neutral.png', pixel: true } });
     expect(vnImage('scene/a', 'ceo', undefined, none, cfg)).toBeNull();
     expect(vnImage(undefined, null, undefined, none, cfg)).toBeNull();
   });

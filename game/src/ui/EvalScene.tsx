@@ -28,6 +28,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       modal="wide"
       bg={hasArt(scene) ? scene : null}
       art={v.pass ? 'eval/pass' : 'eval/fail'}
+      chapter={v.name}
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
         { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저

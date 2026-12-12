@@ -11,7 +11,7 @@ import { MemberFace, portraitUrl } from './Face';
 import { npcBodyPath } from './Npc';
 import { graphemes, typingOn } from './typing';
 import { vnImage } from './vn-art';
-import { FLOOR_PX, activeSpeaker, chunkText, frameSize, spriteScale, tapStep, toneOf, typeNext, typeSplit, type VnLine } from './vn-logic';
+import { activeSpeaker, chunkMax, chunkText, spriteScale, stripSpeaker, tapStep, toneOf, typeNext, typeSplit, type VnLine } from './vn-logic';
 import './vn.css';
 
 export type { VnLine } from './vn-logic';
@@ -26,7 +26,12 @@ export interface VnStageProps {
   lines: VnLine[];
   /** 마지막 줄을 다 보인 뒤 글 상자 위에 뜨는 선택지 칸 */
   choices?: ComponentChildren;
+  /** 위 왼쪽 장(章) 이름표 글(예: DAY 1 · 출근 첫날) */
+  chapter?: string;
+  /** 이름표 밑 작은 안내 줄(급한 연락 알림 등) */
   banner?: ComponentChildren;
+  /** false면 메뉴 · 로그 · SKIP을 모두 숨김(이름 입력처럼 넘기면 안 되는 곳) */
+  controls?: boolean;
   /** 주면 「건너뛰기」가 이 함수를 부름(없으면 마지막 줄 · 선택지로 건너뜀) */
   onSkip?: () => void;
   skipClass?: string;
@@ -42,8 +47,11 @@ const L = FW.ui.vn;
 const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
 
 export function VnStage(p: VnStageProps) {
-  // 한 줄 글을 탭 한 번(≤40자, 글 상자 1~2줄) 분량으로 쪼갬
-  const flat = useMemo(() => p.lines.flatMap((l, src) => chunkText(l.text).map((text) => ({ ...l, text, src }))), [p.lines]);
+  const vw0 = typeof innerWidth === 'number' ? innerWidth : 390;
+  const [vp, setVp] = useState(() => ({ w: vw0, h: typeof innerHeight === 'number' ? innerHeight : 800 }));
+  // 한 줄 글을 탭 한 번(글 상자 1~2줄: 폭에 맞춰 24~44자) 분량으로 쪼갬
+  const cmax = chunkMax(vp.w);
+  const flat = useMemo(() => p.lines.flatMap((l, src) => chunkText(l.who && l.who !== 'manager' ? stripSpeaker(l.text, l.name) : l.text, cmax).map((text) => ({ ...l, text, src }))), [p.lines, cmax]);
   const lines: (VnLine & { src: number })[] = flat;
   const cast = p.cast ?? [];
   const last = Math.max(0, lines.length - 1);
@@ -51,7 +59,8 @@ export function VnStage(p: VnStageProps) {
   const [st, setSt] = useState(() => ({ idx: 0, n: typingOn() || !lines[0] ? 0 : graphemes(lines[0].text).length }));
   const [auto, setAuto] = useState(false);
   const [log, setLog] = useState(false);
-  const [vp, setVp] = useState(() => ({ w: innerWidth, h: innerHeight }));
+  const [menu, setMenu] = useState(false);
+  const [bigPx, setBigPx] = useState<string | null>(null); // 도트 폴더에 큰 일러스트(높이 600px↑)가 들어오면 부드럽게 맞춤
   const line = lines[st.idx] as (VnLine & { src: number }) | undefined;
   const chars = useMemo(() => graphemes(line?.text ?? ''), [line?.text]);
   const typing = st.n < chars.length;
@@ -105,72 +114,98 @@ export function VnStage(p: VnStageProps) {
     go();
   };
   const key = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && log) { e.stopPropagation(); e.preventDefault(); setLog(false); root.current?.focus({ preventScroll: true }); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current && !log) { e.preventDefault(); go(); }
   };
+  useEffect(() => { // Esc: 메뉴 → 로그 순으로 닫음(초점이 어디 있든)
+    if (!menu && !log) return;
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation(); e.preventDefault();
+      if (menu) setMenu(false); else { setLog(false); root.current?.focus({ preventScroll: true }); }
+    };
+    document.addEventListener('keydown', f, true);
+    return () => document.removeEventListener('keydown', f, true);
+  }, [menu, log]);
 
   const who = line?.who ?? '';
   const castIds = cast.map((c) => c.id);
   const active = activeSpeaker(lines, st.idx, castIds);
   const tone = toneOf(who, castIds);
   const isMe = who === 'manager';
-  const plate = isMe ? L.me : line?.name ?? '';
+  const plate = isMe ? L.me : who ? line?.name ?? '' : ''; // 해설(말하는 사람 없음)은 이름표 없음
   const [shown, rest] = typeSplit(chars, st.n);
   const scale = spriteScale(vp.w, vp.h, cast.length);
-  const fr = frameSize(vp.w, vp.h);
   const logItems = p.lines.slice(0, (line?.src ?? -1) + 1).map((l, i) => (i === line?.src ? { ...l, text: lines.filter((x) => x.src === i && lines.indexOf(x) <= st.idx).map((x) => x.text).join(' ') } : l));
   // 큰 그림: 통그림 → 배경 + 마지막으로 말한 사람 상반신(매니저 · 해설 줄은 그대로 둠) → 없으면 장면 그림 + 도트 전신
   let sp = ''; let spMood: string | undefined;
   for (let i = Math.min(st.idx, lines.length - 1); i >= 0; i--) { const w = lines[i]!.who; if (w && w !== 'manager') { sp = w; spMood = lines[i]!.mood; break; } }
+  if (!sp && cast.length === 1) sp = cast[0]!.id; // 아직 아무도 말 안 했어도 무대에 한 명뿐이면 그 사람 상반신
   const img = vnImage(p.art, sp || null, spMood);
   const sprites = !(img && (img.kind === 'cg' || img.bust));
+  const bustK = img?.kind === 'layer' && img.bust?.pixel && bigPx !== img.bust.src ? Math.max(1, Math.round((0.58 * vp.h) / 256)) : 0; // 도트 상반신 정수 배율
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : '';
 
   return (
-    <div ref={root} class={`${modalCls} vn ${lines.length ? '' : 'vn-nolines'} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
-      {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
+    <div ref={root} class={`${modalCls} vn ${lines.length ? '' : 'vn-nolines'} ${p.banner ? 'vn-has-banner' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="vn-tap" onClick={tap}>
-        <div class="vn-frame" style={{ width: `${fr.w}px`, height: `${fr.h}px` }}>
-          <div class="vn-scene">
-            {img?.kind === 'cg' && <img class="vn-cg" src={portraitUrl(img.cg)} alt="" aria-hidden="true" />}
-            {img?.kind === 'layer' && <img class="vn-cg vn-bgimg" src={portraitUrl(img.bg)} alt="" aria-hidden="true" />}
-            {img?.kind === 'layer' && img.bust && <img key={img.bust} class="vn-bust" src={portraitUrl(img.bust)} alt="" aria-hidden="true" />}
-            {!img && <div class="vn-bg" style={p.bg ? { backgroundImage: `url("${portraitUrl(p.bg)}")` } : undefined} aria-hidden="true" />}
-            {sprites && (
-              <div class="vn-actors" aria-hidden="true" style={{ bottom: `${FLOOR_PX}px` }}>
-                {cast.map((c, i) => {
-                  const path = c.kind === 'member' ? bodyStillPath(c.id) : npcBodyPath(c.id);
-                  if (!hasArt(path) && c.kind !== 'member') return null;
-                  const cls = active ? (c.id === active ? 'on' : 'dim') : '';
-                  return (
-                    <div key={c.id} class={`vn-actor ${cls}`} style={{ left: `${((i + 1) * 100) / (cast.length + 1)}%` }}>
-                      <BodySprite still={path} scale={scale} fallback={c.kind === 'member' ? <MemberFace id={c.id} size={96} /> : null} />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <div class="vn-top" data-vn-stop>
-              <div class="vn-ctls">
-                <button type="button" class="vn-ctl" onClick={() => setLog(true)}>{L.log}</button>
-                <button type="button" class={`vn-ctl ${auto ? 'on' : ''}`} aria-pressed={auto} onClick={() => setAuto(!auto)}>{L.auto}</button>
-                {(p.onSkip || !atEnd) && <button type="button" class={`vn-ctl ${p.skipClass ?? ''}`} onClick={skip}>{L.skip}</button>}
-              </div>
+        <div class="vn-scene">
+          {img?.kind === 'cg' && <img class="vn-cg" src={portraitUrl(img.cg)} alt="" aria-hidden="true" />}
+          {img?.kind === 'layer' && img.bg && <img class="vn-cg vn-bgimg" src={portraitUrl(img.bg)} alt="" aria-hidden="true" />}
+          {(!img || (img.kind === 'layer' && !img.bg)) && <div class="vn-bg" style={p.bg ? { backgroundImage: `url("${portraitUrl(p.bg)}")` } : undefined} aria-hidden="true" />}
+          <div class="vn-veil" aria-hidden="true" />
+        </div>
+        <div class="vn-top" data-vn-stop>
+          {p.chapter && <span class="vn-chip"><i class="vn-chip-i" aria-hidden="true" />{p.chapter}</span>}
+          {p.controls !== false && (
+            <button type="button" class="vn-ctl vn-menu-btn" aria-label={L.menu} aria-expanded={menu} onClick={() => setMenu(!menu)}>☰</button>
+          )}
+          {menu && p.controls !== false && (
+            <div class="vn-menu" role="menu">
+              <button type="button" class="vn-ctl" role="menuitem" onClick={() => { setMenu(false); setLog(true); }}>{L.log}</button>
+              <button type="button" class={`vn-ctl ${auto ? 'on' : ''}`} role="menuitemcheckbox" aria-checked={auto} aria-pressed={auto} onClick={() => setAuto(!auto)}>{L.auto}</button>
             </div>
-            {lines.length > 0 && (
-              <div class={`vn-box ${tone === null ? 'tone-none' : `tone-${tone}`} ${isMe ? 'is-me' : ''}`}>
-                {plate && <span class="vn-plate">{plate}</span>}
-                <p class="vn-text" aria-hidden="true">{shown}<span class="vn-rest">{rest}</span></p>
-                <p class="vn-sr" aria-live="polite">{line?.text}</p>
-                {st.idx < last && (
-                  <button type="button" class={`vn-next fw-next ${typing ? '' : 'blink'}`} aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▼</span></button>
-                )}
-              </div>
+          )}
+        </div>
+        {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
+        <div class="vn-stage">
+          {img?.kind === 'layer' && img.bust && (img.bust.pixel
+            ? (bustK ? <img key={img.bust.src} class="vn-bust vn-bust-px" src={portraitUrl(img.bust.src)} width={256 * bustK} height={256 * bustK} alt="" aria-hidden="true" onLoad={(e) => { if ((e.target as HTMLImageElement).naturalHeight >= 600) setBigPx(img.bust!.src); }} />
+              : <img key={img.bust.src} class="vn-bust" src={portraitUrl(img.bust.src)} alt="" aria-hidden="true" />)
+            : <img key={img.bust.src} class="vn-bust" src={portraitUrl(img.bust.src)} alt="" aria-hidden="true" />)}
+          {sprites && (
+            <div class="vn-actors" aria-hidden="true">
+              {cast.map((c, i) => {
+                const path = c.kind === 'member' ? bodyStillPath(c.id) : npcBodyPath(c.id);
+                if (!hasArt(path) && c.kind !== 'member') return null;
+                const cls = active ? (c.id === active ? 'on' : 'dim') : '';
+                return (
+                  <div key={c.id} class={`vn-actor ${cls}`} style={{ left: `${((i + 1) * 100) / (cast.length + 1)}%` }}>
+                    <div class="vn-sprite" style={{ transform: `scale(${scale})` }}>
+                      <BodySprite still={path} scale={1} fallback={c.kind === 'member' ? <MemberFace id={c.id} size={64} /> : null} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {atEnd && p.choices && <div class="vn-dim" aria-hidden="true" />}
+          {atEnd && p.choices && <div class="vn-choices" data-vn-stop>{p.choices}</div>}
+          {!(atEnd && p.choices) && p.controls !== false && lines.length > 0 && (
+            <button type="button" class="vn-ctl vn-logb" aria-label={L.log} onClick={() => setLog(true)}>…</button>
+          )}
+        </div>
+        {lines.length > 0 && (
+          <div class={`vn-box ${tone === null ? 'tone-none' : `tone-${tone}`} ${isMe ? 'is-me' : ''} ${who ? '' : 'is-narr'}`}>
+            {plate && <span class="vn-plate">{plate}</span>}
+            <p class="vn-text" aria-hidden="true">{shown}<span class="vn-rest">{rest}</span></p>
+            <p class="vn-sr" aria-live="polite">{line?.text}</p>
+            {st.idx < last && (
+              <button type="button" class={`vn-next fw-next ${typing ? '' : 'blink'}`} aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▶</span></button>
             )}
           </div>
-        </div>
-        <div class="vn-below" data-vn-stop>
-          {atEnd && p.choices && <div class="vn-choices">{p.choices}</div>}
+        )}
+        <div class="vn-foot" data-vn-stop>
+          {p.controls !== false && <button type="button" class={`vn-ctl vn-skip ${p.skipClass ?? ''}`} onClick={skip}>{L.skip}</button>}
         </div>
       </div>
       {log && (

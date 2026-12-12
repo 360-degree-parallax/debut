@@ -422,6 +422,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         modal="urgent"
         class="inc-vn"
         art={`incident/${inc.id}`}
+        chapter={def.title}
         cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
         lines={lines}
         banner={head}
