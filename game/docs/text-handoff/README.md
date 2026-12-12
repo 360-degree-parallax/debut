@@ -1,5 +1,7 @@
 # 글 작업 인계 — Codex에게 (DEC-100, 2026-12-12)
 
+> **Codex는 먼저 [codex-brief.md](codex-brief.md)(지시서)를 읽습니다.**
+
 DEC-100(사용자 확정)에 따라 일을 나눕니다.
 - **새 글은 모두 Codex가 씁니다.** 대사, 사건 문장, 한 줄 평, 관찰 줄, 결과 문장, 힌트 낱말, 기사, PULSE·BUZZ 글이 모두 들어갑니다.
 - **Claude는 코드와 자리만 만듭니다.** 키, 변수, 조건, 효과를 만들고, 자리글을 넣고, 이 문서를 씁니다.
@@ -42,7 +44,7 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 
 ## 4. 끝낸 뒤 검사
 ```bash
-cd game && npm install && npm run check   # 글 누출 검사(숫자 · 숨김 낱말 · 실존 이름 · 남은 중괄호) 포함
+cd game && npm install && npm run check   # 글 전체 검사 tests/text-sweep.test.ts 포함
 ```
 - 실패하면 메시지에 나온 키를 고칩니다.
 - 브랜치는 `codex/text-…` 이름으로 만들고, main에 직접 올리지 않습니다. Claude가 합칩니다.
