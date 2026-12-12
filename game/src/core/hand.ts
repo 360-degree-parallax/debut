@@ -21,6 +21,7 @@ import {
   type SkillId, type SlotId, type SlotPick,
 } from './model';
 import { drillOn, featureOpen } from './opening';
+import { PRESSURE_TEXT, debtStage } from './pressure-state';
 import { Rng } from './rng';
 import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
@@ -333,9 +334,42 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   // 보장 날에는 다른 짝의 합동 연습 카드가 무작위로 또 섞이지 않게(첫 합동 연습이 헷갈리지 않도록)
   const guarded = st.opening?.flow === 'fixed4' && R.opening.fixed4.cardDays.includes(st.day);
   drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R, guarded ? { noTask: JOINT_TASK } : {});
+  pressureCards(st, h, R); // DEC-128 돈 압박 둘째 단계: 돈 되는 일 카드
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   drillMorning(st, R); // 월말 미달 특별 훈련 주간: 오전 칸 잠금(DEC-119)
   return note;
+}
+
+/**
+ * DEC-128 돈 압박 둘째 단계(잔고 마이너스가 debtDaysLimitTraining 넘게 이어짐, 새 저장만): 돈 되는 일 카드(기존 기회 카드: 섭외 미팅 · 그룹 촬영 · 출연료 협상)를
+ * 손패에 paidCards장까지 채움. 시한 paidCardDays일, 제목 · 이유는 「대표가 잡아 온 일정」(data/pressure.json, 자리글). 이미 있는 카드는 그대로.
+ */
+function pressureCards(st: GameState, h: HandState, R: Rules): void {
+  if (debtStage(st) !== 2) return;
+  const P = R.pressure;
+  const paid = (c: HandCard) => P.paidTasks.includes(c.task);
+  let need = P.paidCards - h.cards.filter(paid).length;
+  const tasks = P.paidTasks.filter((t) => taskDef(t) && !(t === 'ext_fee' && !debuted(st)));
+  for (let i = 0; need > 0 && i < tasks.length; i++) {
+    const task = tasks[(st.day + i) % tasks.length]!;
+    const t = taskDef(task)!;
+    if (h.cards.some((c) => c.task === task)) continue;
+    const tpl = HAND_DATA.chance.find((c) => c.task === task);
+    const members = t.arity === 1 ? [st.members.reduce((a, b) => (b.skills.stage + b.skills.allure > a.skills.stage + a.skills.allure ? b : a)).id] : [];
+    if (t.arity === 2 || (t.arity === 1 && !members[0])) continue;
+    const card: HandCard = {
+      uid: `h${st.day}.${h.seq++}`, kind: 'chance', task, approach: tpl?.approach ?? null, members,
+      reason: fill(st, PRESSURE_TEXT.card.reason[0] ?? '', members, { 업무: t.name }), need: null, day: st.day, expires: st.day + Math.max(1, P.paidCardDays) - 1,
+      title: PRESSURE_TEXT.card.title,
+    };
+    h.cards.push(card);
+    need--;
+    while (h.cards.length > R.hand.draw.max + P.paidCards) { // 돈 되는 일 카드는 밀지 않음
+      const drop = h.cards.find((x) => x.kind === 'grow' && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !paid(x));
+      if (!drop) break;
+      h.cards.splice(h.cards.indexOf(drop), 1);
+    }
+  }
 }
 
 /**

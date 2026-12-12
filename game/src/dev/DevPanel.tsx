@@ -16,6 +16,7 @@ import { devAnnual } from '../core/annual';
 import { devAlumni } from '../core/alumni-night';
 import { forceIncident } from '../core/incidents';
 import { devFollow } from '../core/followup';
+import { devPressure } from '../core/pressure';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
 function answerUrgent(x: GameState) {
@@ -91,6 +92,11 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'tier', to: nextTier(x.company.tier, R.company) ?? '중소' }; })}>회사 제안: 승급</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'restructure' }; })}>회사 제안: 구조조정</button>
+        <button disabled={!s.opening} onClick={() => run((x) => devPressure(x, R, 'goal'))}>압박: 데뷔 목표(인기 줄)</button>
+        <button disabled={!s.opening} onClick={() => run((x) => devPressure(x, R, 'eval'))}>압박: 인기 부족 평가</button>
+        <button onClick={() => run((x) => devPressure(x, R, 'warn'))}>압박: 대표 경고</button>
+        <button onClick={() => run((x) => devPressure(x, R, 'limit'))}>압박: 비용 ↑ · 돈 되는 일</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devPressure(x, R, 'bored'))}>압박: 지루함 톡</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);

@@ -260,6 +260,45 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
+  // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
+  {
+    const skipCoach = async () => { for (let i = 0; i < 4; i++) { await page.waitForTimeout(150); if (!(await page.locator('.coach-skip').count())) return; await page.locator('.coach-skip').first().click(); } }; // 튜토리얼 강조는 끔(아래 화면을 가리지 않게)
+    await skipCoach();
+    if (await page.locator('.wf-night .mainbtn.go').count()) { await page.locator('.wf-night .mainbtn.go').click(); await page.waitForTimeout(150); await closeUrgent0(); await skipCoach(); } // 아침 홈으로(DAY 3)
+    const room = async (name, pick) => {
+      await skipCoach();
+      await page.locator('.mtabs button', { hasText: '메세지' }).click();
+      await page.waitForTimeout(60);
+      if (await page.locator('.chat-back').count()) { await page.locator('.chat-back').click(); await page.waitForTimeout(60); } // 앞 장면에서 열어 둔 방은 닫고 목록으로
+      const r = page.locator(pick);
+      if (await r.count()) { await r.first().click(); await page.waitForTimeout(100); await rec(await page.locator('.chat-log').count() ? name : `${name}(방 안 열림)`); await page.locator('.chat-back').click().catch(() => {}); }
+      else { errs.push(`${name}: 방이 없음`); await rec(`${name}(방 없음)`); }
+      await page.locator('.mtabs button', { hasText: '스케줄' }).click();
+    };
+    await dev(page, '압박: 데뷔 목표(인기 줄)');
+    const goalPop = await page.locator('.goal-pop').count();
+    if (!goalPop) errs.push('압박: 홈 목표 줄에 인기 기준이 안 보임');
+    await rec(goalPop ? '압박 홈 목표 줄(인기)' : '압박 홈 목표 줄(인기 안 보임)');
+    await dev(page, '압박: 대표 경고');
+    await room('압박 대표 경고 톡', '.chat-room[data-room=ceo]');
+    await dev(page, '압박: 비용 ↑ · 돈 되는 일');
+    if (await page.locator('.tile').count()) { await page.locator('.tile').first().click(); await page.waitForTimeout(80); }
+    await rec('압박 돈 되는 일 카드');
+    if (await page.locator('.pickback').count()) await page.locator('.pickback').first().click().catch(() => {});
+    await dev(page, '압박: 지루함 톡');
+    await room('압박 지루함 톡', '.chat-room[data-room]:not([data-room=ceo]):not([data-room=group])');
+    await dev(page, '압박: 인기 부족 평가');
+    await page.waitForTimeout(80);
+    await rec(await page.locator('.vn').count() ? '압박 인기 부족 평가(대표 한마디)' : '압박 인기 부족 평가(안 열림)'); // rec이 끝에 대사를 끝까지 넘김
+    const evOpen = await page.locator('.evs').count();
+    if (!evOpen) errs.push('압박: 평가 도장 화면이 안 열림');
+    else {
+      await rec('압박 인기 부족 평가 도장');
+      if (!(await page.locator('.evs-rows').innerText()).trim()) errs.push('압박: 평가 줄이 비어 있음');
+      await page.locator('.evs button.primary, .vn .choice').first().click().catch(() => {});
+      await page.waitForTimeout(60);
+    }
+  }
   // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
   await dev(page, '옛 셀렉 흐름');
   await doPrologue(' (옛 흐름)');

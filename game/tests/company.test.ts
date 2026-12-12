@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import nbJson from '../data/notebook.json';
 import {
-  answerTier, chooseCut, financeOptions, fixedPerMonth, freshOps, incomeGroup, loanPerMonth, monthlyIncome, opinionFactor, takeFinance, tierUpCheck,
+  answerTier, chooseCut, financeOptions, fixedPerMonth, freshOps, incomeGroup, monthlyIncome, opinionFactor, takeFinance, tierUpCheck,
 } from '../src/core/company';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { ensureActivity } from '../src/core/activity';
@@ -164,21 +164,18 @@ describe('월말 회사 흐름', () => {
     expect(st.ops!.offer).toBeNull();
     expect(takeFinance(st, R, 'invest')).toBe(false);
   });
-  it('대출: 잔고가 낮을 때 한 번에 하나 · 월말마다 갚고 다 갚으면 끝 · 회사 손익 · 정산 매출에 안 들어감', () => {
+  it('대출은 없음(DEC-128 뒤): 잔고가 바닥이어도 돈 구하기 제안이 없고, 옛 저장에 남은 대출은 월말마다 그대로 갚고 끝남', () => {
     const st = debuted();
     st.company.balance = 100_000;
-    expect(financeOptions(st, R).map((o) => o.id)).toEqual(['loan']);
-    expect(takeFinance(st, R, 'loan')).toBe(true);
-    expect(st.company.balance).toBe(100_000 + C.finance.loan.amount);
-    expect(financeOptions(st, R)).toEqual([]);
-    days(st, M - 1);
-    const rep = openReport(st)!;
-    expect(rep.book.in['대출']).toBe(C.finance.loan.amount);
-    expect(rep.book.out['대출 상환']).toBe(loanPerMonth(R));
-    expect(rep.sheets![0]!.revenue).toBe(revenueOf(rep.book));
-    expect(revenueOf(rep.book)).toBeLessThan(sumOf(rep.book.in) - C.finance.loan.amount + 1);
-    expect(st.ops!.history.at(-1)!.net).toBe(sumOf(rep.book.in) - sumOf(rep.book.out) - C.finance.loan.amount);
-    expect(st.ops!.loan!.left).toBe(C.finance.loan.months - 1);
+    expect(financeOptions(st, R).map((o) => o.id)).toEqual([]);
+    expect((C.finance as Record<string, unknown>).loan).toBeUndefined();
+    const old = debuted(); // 옛 저장: 이미 받은 대출이 있음
+    old.ops = { ...freshOps(), loan: { perMonth: 250_000, left: 2 } };
+    days(old, M - 1);
+    const rep = openReport(old)!;
+    expect(rep.book.out['대출 상환']).toBe(250_000);
+    expect(old.ops!.loan!.left).toBe(1);
+    expect(financeOptions(old, R)).toEqual([]);
   });
   it('승급 조건 판정: 모자란 것을 알려 줌', () => {
     const st = debuted();

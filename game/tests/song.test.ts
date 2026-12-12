@@ -38,6 +38,7 @@ const runTo = (st: GameState, day: number): GameState => {
     expect(i).toBeLessThan(200);
     clearUrgent(st);
     if (st.opening?.weekReport && !st.opening.weekReport.closed) closeWeekReport(st);
+    st.group.popularity = Math.max(st.group.popularity, 60); // DEC-128: 데뷔 평가에 인기 기준이 더해져서 평가를 넘기려면 인기가 필요
     pass(st);
   }
   return st;

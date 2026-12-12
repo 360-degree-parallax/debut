@@ -618,22 +618,23 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const short = st.members.length < need;
   const avg = topCoreAverage(st, need);
   const target = debutTarget(def.target, o.extensions, R);
-  const pass = !short && avg >= target;
+  const stage = stageNeed(st, R); // DEC-128: 새 저장은 인기도 기준을 넘어야 함(공개 값)
+  const pass = !short && avg >= target && (!stage || stage.pass);
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
+    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${target}${stage ? ` · 인기 ${stage.value} / 기준 ${stage.target}` : ''}`;
   const fixed = isFixed4(st);
   if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
-    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null }, true); // 통과는 데뷔 흐름이 이어 보여 줌(카드 없음)
+    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null, ...(stage ? { stage } : {}) }, true); // 통과는 데뷔 흐름이 이어 보여 줌(카드 없음)
     finishDebut(st, R, F);
     lines.push(L.debutPass.replace('{n}', String(need)), L.debutDone);
     return lines;
   }
   o.extensions++;
   st.company.trust = clamp(st.company.trust - C.extension.trustPenalty);
-  if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: { days: C.extension.days, trust: C.extension.trustPenalty, n: o.extensions, short: short ? need - st.members.length : 0 } }); // 한 줄 대신 연장 장면
+  if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: { days: C.extension.days, trust: C.extension.trustPenalty, n: o.extensions, short: short ? need - st.members.length : 0 }, ...(stage ? { stage } : {}) }); // 한 줄 대신 연장 장면
   else lines.push(short ? L.debutShort.replace('{n}', String(need - st.members.length)) : L.debutFail);
   st.checkpoint = { day: st.day + C.extension.days, name: `${def.name}(연장 ${o.extensions})`, done: false, result: null };
   return lines;
@@ -676,6 +677,18 @@ export function closeEval(st: GameState): boolean {
   if (!e) return false;
   e.seen = true;
   return true;
+}
+
+/**
+ * DEC-128: 데뷔 평가의 둘째 기준 — 보이는 값 「인기」(group.popularity). 새 저장(fixed4)만, 데뷔 평가만. 연장마다 기준이 ease씩 내려감(최대 easeMax).
+ * 값은 rules opening.debutStage(가안). 숨김 값은 안 씀. 해당 없으면 null.
+ */
+export function stageNeed(st: GameState, R: Rules, extensions = st.opening?.extensions ?? 0): { value: number; target: number; pass: boolean } | null {
+  const D = R.opening.debutStage;
+  if (!D || !isFixed4(st)) return null;
+  const target = Math.max(0, D.popularity - Math.min(D.easeMax, D.ease * extensions));
+  const value = Math.round(st.group.popularity * 10) / 10;
+  return { value, target, pass: value >= target };
 }
 
 /** 연장한 데뷔 평가 기준(DEC-094): 연장 한 번마다 ease만큼 낮춤, 최대 easeMax. 값은 rules opening.extension(가안). */

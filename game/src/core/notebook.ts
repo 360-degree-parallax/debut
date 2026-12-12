@@ -11,6 +11,7 @@ import { applyEvent, type Delta } from './events';
 import { observationLine, type IdolChange } from './idol';
 import { ensureLedger, freshLedger, revenueOf, sumOf, won } from './ledger';
 import { skillLevel } from './manager';
+import { trainFeeMult } from './pressure-state';
 import type {
   CeoStyle, Deduction, GameState, MonthReport, ReportLine, ReportLineKey, SettleSheet, SettleTrack,
 } from './model';
@@ -89,7 +90,7 @@ export function chargeDaily(st: GameState, R: Rules): void {
     const v = Math.round(v0 * (cuts[cat] ?? 1));
     if (v) deltas.push({ kind: 'company', key: 'balance', by: -v, cat });
   }
-  const lessons = trainedToday(st).length * N.lessonPerMemberDay;
+  const lessons = trainedToday(st).length * N.lessonPerMemberDay * trainFeeMult(st, R); // DEC-128: 마이너스가 길면 연습실 비용 ↑
   if (lessons) deltas.push({ kind: 'company', key: 'balance', by: -lessons, cat: '레슨' });
   if (deltas.length) apply(st, `fx${st.day}`, 'fixed_cost', deltas, R);
   if (isDebuted(st)) noteBreakdown(st, R); // 목표 「아무도 무너지지 않기」

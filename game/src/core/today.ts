@@ -7,7 +7,7 @@ import { slotStageChance } from './activity';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
 import { SLOT_NAME, urgentNeeds } from './hand';
 import { CORE_SKILLS, SKILLS, type Change, type GameState, type Grade, type ResultCard, type SkillId, type SlotId, type TaskOrder } from './model';
-import { debutTarget, teamSize, topCoreAverage } from './opening';
+import { debutTarget, stageNeed, teamSize, topCoreAverage } from './opening';
 import { band3, type Band3 } from './relations';
 import { hashStr } from './rng';
 import { taskDef } from './tasks';
@@ -37,6 +37,9 @@ export interface GoalView {
   /** 공개 본업 평균(멤버 실력 = 보이는 값)과 기준. 창업 판 평가만(빠른 시작 판은 null) */
   avg: number | null;
   target: number | null;
+  /** DEC-128: 데뷔 평가 둘째 기준(공개 값 「인기」와 기준). 새 저장 데뷔 평가만, 아니면 null */
+  pop: number | null;
+  popTarget: number | null;
 }
 export function todayGoal(st: GameState, R: Rules): GoalView {
   const cp = st.checkpoint;
@@ -50,7 +53,9 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
       target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
     }
   }
-  return { name: cp.name, left: cp.day - st.day, done: cp.done, avg, target };
+  const def = o && o.stage === 'play' ? R.opening.checkpoints[Math.min(o.step, R.opening.checkpoints.length - 1)] : undefined;
+  const sn = def?.debut && !cp.done ? stageNeed(st, R) : null;
+  return { name: cp.name, left: cp.day - st.day, done: cp.done, avg, target, pop: sn ? sn.value : null, popTarget: sn ? sn.target : null };
 }
 
 export type StateKey = 'stamina' | 'mental' | 'motivation';

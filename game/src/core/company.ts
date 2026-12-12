@@ -21,7 +21,6 @@ export interface CompanyRules {
   tierDelay: Record<ReportLineKey, number>;
   restructure: { minusMonths: number; releasePlusMonths: number; options: CutOption[] };
   finance: {
-    loan: { amount: number; months: number; interestPct: number; belowFixedMonths: number };
     invest: { amount: number; minusMonths: number; styleTo: string; trust: number };
   };
   goalNeeds: Record<string, Partial<Record<'popularity' | 'fandom' | 'opinion' | 'plusMonths' | 'days', number>>>;
@@ -199,42 +198,28 @@ export function chooseCut(st: GameState, R: Rules, cutId: string): boolean {
   return true;
 }
 
-export interface FinanceOption { id: 'loan' | 'invest'; label: string; amount: number; text: string }
+export interface FinanceOption { id: 'invest'; label: string; amount: number; text: string }
 
-/** 지금 고를 수 있는 돈 구하기(stub). 대출 = 잔고가 낮고 빌린 돈이 없을 때 · 투자 = 투자 제안이 왔을 때. */
+/** 지금 고를 수 있는 돈 구하기: 투자 = 투자 제안이 왔을 때. 대출은 없앰(DEC-128 뒤 사용자 2026-12-12) — 옛 저장에 남은 대출만 ops.loan으로 월말마다 갚음. */
 export function financeOptions(st: GameState, R: Rules): FinanceOption[] {
   const F = R.company.finance;
   const ops = ensureOps(st);
   const out: FinanceOption[] = [];
-  if (!ops.loan && st.company.balance < fixedPerMonth(st.company.tier, R, ops.cuts) * F.loan.belowFixedMonths) {
-    const per = loanPerMonth(R);
-    out.push({ id: 'loan', label: '대출 받기', amount: F.loan.amount, text: `${won(F.loan.amount)}을 빌리고 ${F.loan.months}달 동안 달마다 ${won(per)}씩 갚는다.` });
-  }
   if (ops.offer?.kind === 'invest') out.push({ id: 'invest', label: '투자 받기', amount: F.invest.amount, text: `${won(F.invest.amount)}이 들어온다. 대신 대표가 숫자를 더 챙길 것이다.` });
   return out;
 }
-export const loanPerMonth = (R: Rules) => {
-  const L = R.company.finance.loan;
-  return Math.round((L.amount * (1 + L.interestPct / 100)) / L.months);
-};
-
-/** 대출 · 투자 받기. 투자는 대표 성향을 돈 쪽으로 바꿈(숨김 값, 글에 이름 없음). */
-export function takeFinance(st: GameState, R: Rules, kind: 'loan' | 'invest'): boolean {
+/** 투자 받기. 투자는 대표 성향을 돈 쪽으로 바꿈(숨김 값, 글에 이름 없음). */
+export function takeFinance(st: GameState, R: Rules, kind: 'invest'): boolean {
   const F = R.company.finance;
   const ops = ensureOps(st);
   if (!financeOptions(st, R).some((o) => o.id === kind)) return false;
-  if (kind === 'loan') {
-    apply(st, `loan:${st.day}:${ops.history.length}`, 'company_loan_in', [{ kind: 'company', key: 'balance', by: F.loan.amount, cat: FINANCE_IN[0]! }], R);
-    ops.loan = { perMonth: loanPerMonth(R), left: F.loan.months };
-  } else {
-    const deltas: Delta[] = [{ kind: 'company', key: 'balance', by: F.invest.amount, cat: FINANCE_IN[1]! }];
-    if (F.invest.trust) deltas.push({ kind: 'company', key: 'trust', by: F.invest.trust });
-    apply(st, `invest:${st.day}`, 'company_invest', deltas, R);
-    st.company.ceoStyle = F.invest.styleTo;
-    ops.invested = true;
-    ops.offer = null;
-    ops.minus = 0;
-  }
+  const deltas: Delta[] = [{ kind: 'company', key: 'balance', by: F.invest.amount, cat: FINANCE_IN[1]! }];
+  if (F.invest.trust) deltas.push({ kind: 'company', key: 'trust', by: F.invest.trust });
+  apply(st, `invest:${st.day}`, 'company_invest', deltas, R);
+  st.company.ceoStyle = F.invest.styleTo;
+  ops.invested = true;
+  ops.offer = null;
+  ops.minus = 0;
   return true;
 }
 

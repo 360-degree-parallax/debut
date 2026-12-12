@@ -6,6 +6,7 @@ import openingJson from '../../data/opening.json';
 import { MORNING, evalView } from '../core/morning';
 import type { GameState } from '../core/model';
 import { openEval } from '../core/opening';
+import { PRESSURE_TEXT } from '../core/pressure-state';
 import { act } from '../game';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
@@ -34,7 +35,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
         { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
-        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail }] : []),
+        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
       ]}
       choices={(
         <div class="evs">

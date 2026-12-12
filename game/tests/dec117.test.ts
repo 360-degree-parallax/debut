@@ -179,6 +179,7 @@ describe('2. 월말 평가 장면(새 저장)', () => {
   it('데뷔 평가 통과는 카드 없이 데뷔 흐름이 이어짐', () => {
     const st = newSave();
     rig(st, 90);
+    st.group.popularity = 60; // DEC-128: 데뷔 평가 둘째 기준(인기)
     skipTo(st, O.checkpoints[2]!.day);
     expect(st.opening!.stage).toBe('done');
     expect(st.opening!.evals!.filter((e) => e.debut && !e.seen)).toEqual([]);
