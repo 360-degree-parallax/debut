@@ -13,7 +13,8 @@ it('첫 팀 네 명과 라이벌이 24명을 중복 없이 나눠 갖는다', ()
   expect(ids.sort()).toEqual([...names.keys()].sort());
   expect(new Set(rivalPlan.groups.map(g => g.id)).size).toBe(rivalPlan.groups.length);
   for (const g of rivalPlan.groups) {
-    if (g.id !== 'nova') expect(activity.rivals).toContainEqual(expect.objectContaining({ id: g.id, name: g.name }));
+    if (g.id === 'nova') expect(g.name).toBe(activity.novaGroup.name);
+    else expect(activity.rivals).toContainEqual(expect.objectContaining({ id: g.id, name: g.name }));
   }
   const greetings: Record<string, string[]> = opening.select.teamCard.greet;
   for (const id of ids) expect(greetings[id]?.[0]?.length).toBeGreaterThan(0);

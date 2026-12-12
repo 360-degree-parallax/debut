@@ -11,9 +11,9 @@
     "status": "가안",
     "groups": [
       {
-        "id": "nova", "name": "유리온실", "members": ["T04", "T06", "T09", "T10", "T14"],
+        "id": "nova", "name": "NHF", "fullName": "NO HARD FEELINGS", "nameStatus": "확정", "members": ["T04", "T06", "T09", "T10", "T14"],
         "concept": "정교한 라이브와 군무",
-        "headline": "노바 레이블 신인 유리온실, 첫 무대 앞두고 연습실 라이브 공개",
+        "headline": "노바 레이블 신인 NHF(NO HARD FEELINGS), 첫 무대 앞두고 연습실 라이브 공개",
         "pulse": "탁이현 고음 들어갈 때 뒤에 신동혁 발소리까지 박자 맞는 거 들림?"
       },
       {
@@ -23,9 +23,9 @@
         "pulse": "여준서 영상 맨 앞에 띵동 소리 맹지후가 입으로 낸 거래 나 여태 알림 온 줄"
       },
       {
-        "id": "r6", "name": "하이퍼비트", "members": ["T05", "T13", "T16", "T17", "T22"],
+        "id": "r6", "name": "런 온 레드", "fullName": "RUN ON RED", "fanAlias": "로어", "nameStatus": "확정", "members": ["T05", "T13", "T16", "T17", "T22"],
         "concept": "현장 호응과 즉흥 퍼포먼스",
-        "headline": "하이퍼비트, 데뷔 쇼케이스 앙코르에서 즉흥 댄스 배틀",
+        "headline": "런 온 레드, 데뷔 쇼케이스 앙코르에서 즉흥 댄스 배틀",
         "pulse": "지강우가 한 명만 더 나온다고 했을 때 윤진혁 나올 줄 누가 알았겠어"
       },
       {
