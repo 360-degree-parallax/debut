@@ -309,6 +309,16 @@
     }
   },
   "notebook": {
+    "skillGrade": {
+      "value": { "S": 90, "A": 75, "B": 60, "C": 45 },
+      "status": "가안",
+      "source": "와이어프레임 v2 ⑥ 실력 7축 = 등급 글자(DEC-108). S 90 이상 · A 75 · B 60 · C 45 · 그 아래 D — 사용자 2026-12-12"
+    },
+    "lowBar": {
+      "value": 35,
+      "status": "가안",
+      "source": "와이어프레임 v2 ⑤ 체력 · 멘탈 · 의욕 막대 35 미만 빨강(DEC-108)"
+    },
     "fixedCostPerDay": {
       "value": {
         "신생": {
