@@ -720,6 +720,36 @@ export function firstStreak(st: GameState, to: string): number {
   return streak;
 }
 
+/** 오늘 이 방에 같은 종류로 이미 먼저 보냈나(화면 목록에서도 뺌). */
+export function sentFirstToday(st: GameState, to: string, kind: string): boolean {
+  return (st.chat?.threads ?? []).some((t) => t.kind !== 'call' && t.room === to && t.tpl === `first-${kind}` && Math.floor(t.at / 1440) === st.day);
+}
+
+function firstReaction(st: GameState, m: Member, R: Rules): 'good' | 'flat' | 'cool' {
+  const rel = st.rel.mgr[m.id]!;
+  return guardBand(rel.guard, R) === 'high' ? 'cool' : bandOf(m.state.mental, R) === 'low' || bandOf(m.state.stamina, R) === 'low' ? 'flat' : 'good';
+}
+
+/** 이 종류로 보내면 멤버 답이 방금 한 말과 똑같아지나(후보가 그 말 하나뿐) — 그러면 화면 목록에서 뺌. */
+export function firstReplyRepeats(st: GameState, to: string, kind: string, R: Rules): boolean {
+  const m = member(st, to);
+  const v = CHAT.first.replies[kind]?.[m ? firstReaction(st, m, R) : 'good'];
+  const last = lastMemberText(st, to);
+  if (!m || !v || last === null) return false;
+  // 말투(styleOf)에 맞는 글이 있으면 그 하나뿐 → 방금 한 말과 같으면 후보 없음
+  const own = voice(st, to, v, { 이름: m.name }, 'x', R)[0];
+  const m2 = styleOf(st, m, R);
+  if (typeof v !== 'string' && !(v as Record<string, string>)[m2]) return false; // 말투 글이 없으면 시드로 골라지므로 sendFirst가 다른 후보를 고름
+  return own === last;
+}
+
+/** 이 방에서 멤버가 마지막으로 한 말(같은 답을 연달아 하지 않게). 없으면 null. */
+function lastMemberText(st: GameState, to: string, before = absNow(st)): string | null {
+  let best: { at: number; text: string } | null = null;
+  for (const t of st.chat?.threads ?? []) if (t.room === to) for (const l of t.lines) if (l.from === to && l.kind !== 'note' && l.at <= before && (!best || l.at >= best.at)) best = { at: l.at, text: l.text };
+  return best?.text ?? null;
+}
+
 /** 매니저가 먼저 보냄. kind = hi(안부) · praise(칭찬) · yesterday(어제 일) · plan(일정 알림) · call(전화 걸기). */
 export function sendFirst(st: GameState, to: string, kind: string, R: Rules): ChatThread | null {
   if (!chatOpen(st, R)) return null;
@@ -729,7 +759,9 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   const k = CHAT.first.kinds.find((x) => x.id === kind);
   if (!m || !k || ch.firstLeft <= 0) return null;
   if (kind === 'call' && (ch.callDay === st.day || !callOpen(st, R) || ch.call?.status === 'ring' || ch.call?.status === 'live')) return null;
+  if (kind !== 'call' && sentFirstToday(st, to, kind)) return null; // 같은 방 같은 날 같은 첫 마디는 한 번만
   ch.firstLeft -= 1;
+  // 시간 순서: 멤버 답도 보낸 분과 같은 분에 두고(화면 정렬이 안정 정렬) → 두 번 보내도 보냄 → 답 → 보냄 → 답 순서
   const at = absNow(st);
   const id = `c${st.day}.${ch.seq++}:first-${kind}:${to}`;
   const vars = { 이름: m.name };
@@ -746,16 +778,18 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
     ch.threads.push(t);
     return t;
   }
-  const rel = st.rel.mgr[to]!;
-  const reaction: 'good' | 'flat' | 'cool' = guardBand(rel.guard, R) === 'high' ? 'cool'
-    : bandOf(m.state.mental, R) === 'low' || bandOf(m.state.stamina, R) === 'low' ? 'flat' : 'good';
+  const reaction = firstReaction(st, m, R);
   if (kind === 'call') {
     ch.callDay = st.day;
     const script = CHAT.calls.find((c) => c.id === CHAT.first.mgrCall)!;
     t.lines.push({ at, from: 'system', text: CHAT.notes.mgrCall!, kind: 'note' });
     script.lines.forEach((v, i) => voice(st, to, v, vars, `${id}:${i}`, R).forEach((x) => t.lines.push({ at: at + 1 + i, from: to, text: x })));
   }
-  voice(st, to, CHAT.first.replies[kind]![reaction], vars, id, R).forEach((x, i) => t.lines.push({ at: at + 20 + i, from: to, text: x }));
+  // 멤버 답: 이 방에서 바로 앞에 한 답과 같은 글이면 다른 후보로(후보가 하나뿐이면 그대로)
+  const prevReply = lastMemberText(st, to, at);
+  let reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, id, R);
+  for (let n = 1; n < 8 && prevReply !== null && reply[0] === prevReply; n++) reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, `${id}~${n}`, R);
+  reply.forEach((x, i) => t.lines.push({ at, from: to, text: x }));
   const eff = toEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
   applyChatEffects(st, `chat:${id}`, [to], eff, R);
   bump(st, to, -C(R).bond.warmRelief * (streak ? 0.5 : 1), R);
@@ -866,7 +900,9 @@ function missCall(st: GameState, R: Rules): void {
   const at = Math.max(c.at, Math.min(absNow(st), c.at + 60));
   const ex = expectOf(st, m, R);
   const t: ChatThread = { id: `${c.id}:missed`, kind: 'call', room: c.member, tpl: c.script, members: [c.member], at, lines: [{ at, from: 'system', text: CHAT.notes.missed!, kind: 'note' }], turn: -1, status: 'read', read: false, chosen: [], vars: { 이름: m.name } };
-  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  // 놓친 전화 뒤 한마디: 이 방에서 바로 앞에 한 말과 같으면 되풀이하지 않고 건너뜀
+  const prevSaid = lastMemberText(st, c.member, at + 10);
+  voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }
   if (c.urgent) applyChatEffects(st, `chat:${c.id}:missed`, [c.member], { 'm.mental': -2 }, R);

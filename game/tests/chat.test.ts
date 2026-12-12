@@ -11,6 +11,7 @@ import { incidentDef } from '../src/core/incidents';
 import { SAVE_VERSION, type GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
+import { firstChoices } from '../src/core/hint';
 import { act, newTestGame } from '../src/game';
 
 const X = R.chat;
@@ -300,6 +301,21 @@ describe('통화: 하루 최대 1통 · 밤 또는 긴급', () => {
     expect(chooseCall(st, 'r0', R)).toBe(true);
     expect(ch.call.status).toBe('done');
     expect(chooseCall(st, 'r1', R)).toBe(false);
+  });
+  it('먼저 톡: 같은 방 같은 날 같은 첫 마디는 한 번만 · 멤버 답은 직전과 같지 않게 · 답이 보낸 순서대로', () => {
+    const st = newTestGame(45);
+    const id = st.members[1]!.id;
+    expect(sendFirst(st, id, 'hi', R)).toBeTruthy();
+    expect(sendFirst(st, id, 'hi', R)).toBeNull(); // 같은 날 같은 첫 마디
+    const t2 = sendFirst(st, id, 'praise', R)!;
+    const t1 = st.chat!.threads.find((t) => t !== t2 && t.room === id && t.tpl === 'first-hi')!;
+        expect(st.chat!.threads.indexOf(t2)).toBeGreaterThan(st.chat!.threads.indexOf(t1)); // 같은 분이면 보낸 차례(안정 정렬) = 보냄 → 답 → 보냄 → 답
+    expect(t1.lines.map((l) => l.at).every((a) => a === t1.lines[0]!.at)).toBe(true);
+    // 연달아 같은 글로 답하지 않음
+    for (let d = 0; d < 6; d++) { playDay(st); if (firstChoices(st, id, R)?.kinds.some((k) => k.id === 'hi')) sendFirst(st, id, 'hi', R); } // 화면 목록에 있는 것만 보냄(같은 답이 되풀이될 칸은 목록에서 빠짐)
+    const mine = st.chat!.threads.filter((t) => t.room === id).flatMap((t, ti) => t.lines.map((l, li) => ({ ...l, t: t.tpl, ti, li })))
+      .filter((l) => l.from === id && l.kind !== 'note').sort((x, y) => x.at - y.at || x.ti - y.ti || x.li - y.li);
+    mine.forEach((l, i) => { if (i > 0 && l.t.startsWith('first-')) expect(l.text).not.toBe(mine[i - 1]!.text); }); // 먼저 톡 답이 바로 앞 말과 같지 않음
   });
   it('매니저 먼저 톡: 하루 2번(통화 포함) · 같은 멤버에게 연달아 보내면 효과가 줄어듦', () => {
     const st = newTestGame(45);
