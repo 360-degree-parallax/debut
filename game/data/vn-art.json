@@ -1,0 +1,81 @@
+{
+  "_about": "대화 화면(VnStage)에서 장면 키 → 배경 장소 · 통그림 이름을 잇는 표. 그림 목록(배경 · 상반신 · 표정)의 원본은 data/dialogue-art.json(Codex 인덱스) 하나 — 여기엔 그림 경로를 적지 않음. 배경 = dialogue-art backgrounds[장소].asset(540×960 세로), 상반신 = dialogue-art standing[말하는 사람].expressions[기분](없으면 그 사람 default, 그것도 없으면 장면 그림 + 큰 도트 전신). 통그림(큰 장면 하나)이 있으면 배경 + 상반신 대신 씀: public/vn/cg/<이름>.webp|png(1280×960 또는 540×960), 이름 = 장면 키의 /를 -로(scenes[키].cg로 바꿀 수 있음). 기분 별칭: base→neutral · serious→stern · upset→pensive(그 사람에게 그 기분이 없을 때 시도). 찾는 차례: 통그림 → 배경 + 상반신 → 장면 그림 + 도트 전신. 장면 → 장소 배치는 가안(첫 출근 · 첫 인사가 먼저).",
+  "folder": "vn/",
+  "ext": [
+    "webp",
+    "png"
+  ],
+  "moodAlias": {
+    "base": "neutral",
+    "serious": "stern",
+    "upset": "pensive"
+  },
+  "scenes": {
+    "scene/day1-intake": {
+      "bg": "ceo-office"
+    },
+    "scene/day2-schedule": {
+      "bg": "practice-room"
+    },
+    "scene/day3-approach": {
+      "bg": "practice-room"
+    },
+    "scene/day4-link": {},
+    "scene/day5-social": {},
+    "scene/day6-casting": {
+      "bg": "ceo-office"
+    },
+    "scene/day7-report": {
+      "bg": "ceo-office"
+    },
+    "intro/door": {
+      "bg": "ceo-office"
+    },
+    "intro/greet": {
+      "bg": "practice-room"
+    },
+    "intro/name": {
+      "bg": "ceo-office"
+    },
+    "intro/named": {
+      "bg": "ceo-office"
+    },
+    "eval/pass": {
+      "bg": "ceo-office"
+    },
+    "eval/fail": {
+      "bg": "ceo-office"
+    },
+    "exit/talk": {
+      "bg": "dorm-rooftop"
+    },
+    "exit/money": {
+      "bg": "dorm-rooftop"
+    },
+    "exit/done": {
+      "bg": "dorm-rooftop"
+    },
+    "annual/sportsInvite": {
+      "bg": "ceo-office"
+    },
+    "annual/sportsResult": {
+      "bg": "practice-room"
+    },
+    "annual/maskedOffer": {
+      "bg": "backstage"
+    },
+    "annual/maskedLeak": {
+      "bg": "backstage"
+    }
+  },
+  "cgCandidates": [
+    "scene/day1-intake",
+    "intro/door",
+    "intro/name",
+    "intro/named",
+    "eval/pass",
+    "eval/fail",
+    "exit/talk",
+    "(데뷔: 아직 장면 없음)"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "status": "ready_for_scene_wiring",
+  "aspectRatio": "9:16",
+  "backgrounds": {
+    "ceo-office": {
+      "name": "대표실",
+      "asset": "scene/portrait/ceo-office.webp"
+    },
+    "practice-room": {
+      "name": "연습실",
+      "asset": "scene/portrait/practice-room.webp"
+    },
+    "recording-booth": {
+      "name": "녹음실",
+      "asset": "scene/portrait/recording-booth.webp"
+    },
+    "backstage": {
+      "name": "음방 대기실",
+      "asset": "scene/portrait/backstage.webp"
+    },
+    "dorm-rooftop": {
+      "name": "숙소 옥상",
+      "asset": "scene/portrait/dorm-rooftop.webp"
+    }
+  },
+  "standing": {
+    "T01": {
+      "name": "표승재",
+      "default": "neutral",
+      "expressions": {
+        "neutral": "roster/pixel/member-bust/T01/neutral.png",
+        "smile": "roster/pixel/member-bust/T01/smile.png",
+        "focus": "roster/pixel/member-bust/T01/focus.png",
+        "surprised": "roster/pixel/member-bust/T01/surprised.png"
+      }
+    },
+    "T02": {
+      "name": "진태건",
+      "default": "neutral",
+      "expressions": {
+        "neutral": "roster/pixel/member-bust/T02/neutral.png",
+        "smile": "roster/pixel/member-bust/T02/smile.png",
+        "stern": "roster/pixel/member-bust/T02/stern.png",
+        "tired": "roster/pixel/member-bust/T02/tired.png"
+      }
+    },
+    "T03": {
+      "name": "남도하",
+      "default": "neutral",
+      "expressions": {
+        "neutral": "roster/pixel/member-bust/T03/neutral.png",
+        "smile": "roster/pixel/member-bust/T03/smile.png",
+        "surprised": "roster/pixel/member-bust/T03/surprised.png",
+        "down": "roster/pixel/member-bust/T03/down.png"
+      }
+    },
+    "T20": {
+      "name": "안준희",
+      "default": "neutral",
+      "expressions": {
+        "neutral": "roster/pixel/member-bust/T20/neutral.png",
+        "grin": "roster/pixel/member-bust/T20/grin.png",
+        "objecting": "roster/pixel/member-bust/T20/objecting.png",
+        "uncertain": "roster/pixel/member-bust/T20/uncertain.png"
+      }
+    },
+    "ceo": {
+      "name": "대표",
+      "default": "neutral",
+      "expressions": {
+        "neutral": "roster/pixel/npc-bust/ceo/neutral.png",
+        "smile": "roster/pixel/npc-bust/ceo/smile.png",
+        "stern": "roster/pixel/npc-bust/ceo/stern.png",
+        "pensive": "roster/pixel/npc-bust/ceo/pensive.png"
+      }
+    }
+  }
+}

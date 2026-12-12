@@ -10,3 +10,8 @@
 .evs-rows dd { margin: 0; font-variant-numeric: tabular-nums; }
 .evs-ext { padding: 12px 14px; border: 1px solid var(--t-line-strong); border-radius: 12px; }
 .evs-ext p { margin: 6px 0 0; }
+
+/* VnStage 안: 카드는 장면 위 어두운 막 위에 뜸 */
+.vn .evs { padding: var(--sp-4); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); }
+.vn .evs-ext { padding: 0; border: 0; margin: 0; }
+.vn .evs .primary { width: 100%; min-height: 48px; }

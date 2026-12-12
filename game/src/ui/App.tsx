@@ -20,6 +20,7 @@ import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
 import { Casting, FirstDayTeam, FixedIntro, Prologue, Selection, WeekBook } from './Opening';
 import { FirstWeek } from './FirstWeek';
+import { VnStage } from './VnStage';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { MemberFace } from './Face';
 import { Week } from './Week';
@@ -199,10 +200,10 @@ export function App() {
     </Modal>
   );
   const fixedModal = !pick ? null
-    : pick.modal === 'incident' && urgent ? <Modal urgent><IncidentCard s={s} inc={urgent} choose={choose} modal /></Modal>
+    : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
-    : pick.modal === 'report' && week1 ? <Modal wide>{fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <WeekBook s={s} rep={week1} run={run} />}</Modal>
+    : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
@@ -236,9 +237,7 @@ export function App() {
             <MonthBook s={s} rep={report} run={run} />
           </Modal>
         : week1
-        ? <Modal wide>
-            {fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <WeekBook s={s} rep={week1} run={run} />}
-          </Modal>
+        ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
         : roleMeetingOpen(s)
         ? <RoleMeeting s={s} run={run} />
         : groupVoteOpen(s)
@@ -252,9 +251,7 @@ export function App() {
             <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
           </Modal>
         : urgent
-        ? <Modal urgent>
-            <IncidentCard s={s} inc={urgent} choose={choose} modal />
-          </Modal>
+        ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
         : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} />}
     </div>
@@ -411,11 +408,34 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = inc.deadline - s.day * 1440;
   useEffect(() => { if (modal) play('notify'); }, [modal, inc.uid]);
-  return (
-    <div class={`inc ${inc.blocking ? 'urgent' : ''} ${modal ? 'in-modal' : ''}`}>
+  const head = (
+    <>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
         <span class="muted small"> · {dl >= 1440 ? '내일' : <Clock min={dl} />}까지</span></div>
+    </>
+  );
+  if (modal) { // 사건 창: 비주얼 노벨 화면 — 첫 관련 멤버가 말하고(글은 스테이지가 ≤40자씩 끊음), 끝에서 선택지
+    const who = inc.members[0] ?? '';
+    const lines = msg?.text ? [{ who, name: who ? nameOf(s, who) : '', text: msg.text }] : [];
+    return (
+      <VnStage
+        key={inc.uid}
+        label={def.title}
+        modal="urgent"
+        class="inc-vn"
+        art={`incident/${inc.id}`}
+        chapter={def.title}
+        cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
+        lines={lines}
+        banner={head}
+        choices={<><PressNote s={s} inc={inc} /><Options s={s} inc={inc} choose={choose} /></>}
+      />
+    );
+  }
+  return (
+    <div class={`inc ${inc.blocking ? 'urgent' : ''}`}>
+      {head}
       <p class="inc-text">{msg?.text}</p>
       <PressNote s={s} inc={inc} />
       <Options s={s} inc={inc} choose={choose} />

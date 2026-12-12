@@ -55,3 +55,18 @@
 - 파일: `public/roster/pixel/fullbody/Txx-practice.webp`(춤 연습) · `Txx-stage.webp`(무대 · 노래) · `Txx-rest.webp`(쉬기 · 앉음). 64×64, 기존 idle과 같은 발 위치 · 같은 팔레트, 4~8프레임 반복.
 - 파일이 없으면 코드는 idle로 대신 보여 줌(자동). 일부 멤버만 먼저 넣어도 됨.
 - 신문 기사 줄 태그(`data/hand.json` home.paperTag)는 아직 「(자리글)」 — 글 부탁.
+
+## F. 대화 화면 그림 — 비주얼 노벨 (2026-12-12, 코드 완료)
+대화 화면(첫 7일 · 첫 출근 · 사건 창 · 탈퇴 대화 · 평가)은 **화면 가득 세로 배경 + 가운데 큰 인물 상반신(화면 높이의 약 58%) + 아래 둥근 글 상자(1~2줄)** 입니다. 위 왼쪽 장 이름표(DAY n 등), 위 오른쪽 ☰ 메뉴(로그 · 자동), 글 상자 오른쪽 위 「…」 로그, 아래 왼쪽 SKIP.
+
+**그림 목록의 원본은 `game/data/dialogue-art.json`(Codex 인덱스) 하나.** 새 배경 · 표정을 넣으면 이 파일에 적으면 됨(코드 변경 없음). 장면 → 어느 장소 배경을 쓸지는 `game/data/vn-art.json`의 `scenes`(가안, 바꿔도 됨).
+- 배경: `dialogue-art.json` backgrounds[장소].asset (540×960 세로 WebP, 꽉 채움 · 가운데 기준). 지금 연결: 첫 출근 · 그룹 이름 · 평가 = `ceo-office`, 첫 인사 · DAY 2~3 = `practice-room`, 탈퇴 대화 = `dorm-rooftop`, 복면 예능 = `backstage`. `recording-booth`는 아직 연결 장면 없음. 배경이 없는 장면(DAY 4~5 등)은 지금처럼 가로 장면 그림.
+- 상반신: `dialogue-art.json` standing[누구].expressions[기분] (256×256 투명 PNG, 정수배로 키움, 390px 폭에선 ×2). 기분이 없거나 파일이 없으면 그 사람 `default`, 그것도 없으면 큰 도트 전신. 말하는 사람 한 명만 보이고, 매니저(나) · 해설 줄은 마지막 상반신을 그대로 둠. 별칭: `base`→neutral · `serious`→stern · `upset`→pensive(그 사람에게 없는 기분일 때).
+- 통그림(큰 장면 하나가 배경 + 인물을 대신): `public/vn/cg/<이름>.webp`(또는 .png). 이름 = 장면 키의 `/`를 `-`로. 후보: `intro-door` · `intro-greet` · `intro-name` · `intro-named` · `scene-day1-intake` · `scene-day7-report` · `eval-pass` · `eval-fail` · `exit-talk` · `exit-money` · `exit-done`. 데뷔 장면은 코드에 아직 없음. 파일을 넣으면 자동으로 우선 사용.
+- 장면 키: `scene/day1-intake · day2-schedule · day3-approach · day4-link · day5-social · day6-casting · day7-report`, `intro/door · greet · name · named`, `eval/pass · fail`, `exit/talk · money · done`, `annual/sportsInvite · sportsResult · maskedOffer · maskedLeak`. 사건 창은 장소 없음(대체 그림).
+- 줄마다 다른 표정: 글 데이터에 `mood` 칸이 아직 없음(`VnLine.mood` 자리만). 필요하면 칸 이름을 정해 알려 주기 — 쓰기 전엔 모두 default.
+
+### F-1. 요청 순서 (사용자 확정 2026-12-12)
+1. 1차(완료): 대표 · 고정 4인(T01 · T02 · T03 · T20) 상반신 + 세로 배경 5장.
+2. 2차: 큰 장면 통그림 — 첫 출근 · 그룹 이름 · 월말 평가 · 데뷔 무대 · 탈퇴 대화.
+3. 나머지 사람(트레이너 · 선배 · 다른 멤버) 상반신은 그 뒤. 인덱스에 없는 사람은 배경 위에 큰 도트 전신으로 대신 나옴.

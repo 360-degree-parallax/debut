@@ -22,7 +22,7 @@ const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .tile, .wcard, .mainbtn, .contact, .fchip, .pickback, .hero-m';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .contact, .fchip, .pickback, .hero-m';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
@@ -101,6 +101,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const got = await page.evaluate(() => document.documentElement.dataset.theme);
   if (got !== theme) errs.push(`테마가 ${theme}가 아니라 ${got}`);
   let shot = 0;
+  // 비주얼 노벨 대화(VnStage): 선택지는 마지막 줄 뒤에 뜸 — 「다음」(.fw-next)을 끝까지 눌러 선택지까지 간다(타자 효과는 webdriver에서 꺼짐)
+  const adv = async () => {
+    for (let i = 0; i < 12 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
+  };
   const rec = async (name) => {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
     const fxBad = await page.evaluate(() => [...document.querySelectorAll('.fx')].map((e) => e.textContent ?? '').filter((t) => /[0-9]/.test(t)));
@@ -113,9 +117,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
     if (name.startsWith('탭 ')) for (const p of await fixedBars(page)) errs.push(`${name}: ${p}`);
     if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
+    await adv();
   };
   // 첫 7일 대화(DEC-100): 말풍선을 끝까지 넘기고 끝 버튼이 보이는 곳에 있고 44px 이상인지. 끝 버튼은 누르지 않음(호출한 쪽이 누름)
   const fwStep = async (name, expectScene) => {
+    if (await page.locator('.fw').count()) await page.waitForTimeout(0);
     const sec = page.locator('.fw');
     if (!(await sec.count())) { errs.push(`${name}: 대화가 안 뜸`); return false; }
     if (expectScene && (await sec.first().getAttribute('data-scene')) !== expectScene) errs.push(`${name}: 장면이 ${expectScene}가 아님`);
@@ -154,6 +160,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   const closeUrgent0 = async () => {
     for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+      await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
       if (await opt.count()) await opt.first().click(); else break;
       await page.waitForTimeout(200);
@@ -168,7 +175,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: ${sel}가 화면 밖`);
   };
   await doPrologue('');
+  await adv();
   await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
+  await adv();
   await page.locator('.t4-intro .choices .choice').first().click();
   await page.waitForTimeout(80);
   await rec(await page.locator('.t4-intro .ti-member').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
@@ -177,8 +186,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(340);
   await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
   if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  await adv();
   await page.locator('.t4-intro .choices .choice').first().click(); // → 그룹 이름 짓기(DEC-117)
   await page.waitForTimeout(80);
+  await adv();
   await rec(await page.locator('.t4-intro[data-step="name"]').count() ? '그룹 이름 짓기' : '그룹 이름 짓기(안 열림)');
   await inView('그룹 이름 짓기', '.t4-name button.primary');
   if (await page.locator('.t4-name input').count()) {
@@ -256,6 +267,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('첫 손패(DAY 2)');
   const closeUrgent = async () => {
     for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+      await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
       const ok = page.locator('.modal button.primary');
       if (await opt.count()) await opt.first().click();
@@ -265,7 +277,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화)이 저절로 뜨면 쉼 · 확인으로 닫음
   const closeLife = async () => {
-    for (let i = 0; i < 8 && (await page.locator('.modal .life-card').count()); i++) {
+    for (let i = 0; i < 8; i++) {
+      await adv(); // 비주얼 노벨: 마지막 줄 뒤에야 선택지가 뜸
+      if (!(await page.locator('.modal :is(.life-exit, .life-annual)').count())) break;
       const opt = page.locator('.modal .life-exit .opt:not([disabled])');
       if (await opt.count()) await opt.first().click(); // 붙잡는 쪽(멤버가 줄지 않게)
       else if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
@@ -280,7 +294,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('DAY 4 대화 뒤 채팅');
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 7(보고 날) 아침까지
-  if (await page.locator('.modal .fw').count()) { await fwStep('DAY 7', 'day7-report'); await page.locator('.fw-go').first().click(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
+  if (await page.locator('.fw.fw-modal').count()) { await fwStep('DAY 7', 'day7-report'); await page.locator('.fw-go').first().click(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
   await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
   if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
   // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
@@ -628,9 +642,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) { await dev(page, '즉시 진행'); }
+  await adv();
   await rec(await page.locator('.modal.urgent').count() ? (await page.locator('.modal.urgent .opt .fx').count() ? '사건 창(효과 한 줄)' : '사건 창(효과 한 줄 없음)') : '사건 창(안 열림)');
   // 월말 노트북
-  for (let i = 0; i < 6 && (await page.locator('.modal.urgent .opt:not([disabled])').count()); i++) {
+  for (let i = 0; i < 6 && (await adv(), await page.locator('.modal.urgent .opt:not([disabled])').count()); i++) {
     await page.locator('.modal.urgent .opt:not([disabled])').first().click();
     await page.waitForTimeout(150);
     const ok = page.locator('.modal button.primary.wide');
@@ -658,14 +673,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   await dev(page, '탈퇴 대화 시험');
   await rec(await page.locator('.modal .life-exit').count() ? '탈퇴 대화' : '탈퇴 대화(안 열림)');
-  for (let i = 0; i < 3 && (await page.locator('.modal .life-exit .opt:not([disabled])').count()); i++) {
+  for (let i = 0; i < 3 && (await adv(), await page.locator('.modal .life-exit .opt:not([disabled])').count()); i++) {
     await page.locator('.modal .life-exit .opt:not([disabled])').last().click();
     await page.waitForTimeout(60);
     if (i === 0 && (await page.locator('.modal .life-exit .life-hint').count())) await rec('탈퇴 대화(계약 조건)');
   }
+  await adv();
   await rec(await page.locator('.modal .life-exit .life-ok').count() ? '탈퇴 대화(결과)' : '탈퇴 대화(결과 안 보임)');
   if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
   await dev(page, '기사 대응 시험');
+  await adv();
   await rec(await page.locator('.modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
   if (await page.locator('.modal.urgent .opt:not([disabled])').count()) {
     await page.locator('.modal.urgent .opt:not([disabled])').last().click();
@@ -675,6 +692,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // DEC-095 메인의 짐: 라이브 실수 사건 창(감싸기 · 연습 늘리기 · 파트 바꾸자고 말하기)
   await dev(page, '라이브 실수 시험');
+  await adv();
   await rec(await page.locator('.modal.urgent .opt').count() ? '라이브 실수' : '라이브 실수(안 열림)');
   if (await page.locator('.modal.urgent .opt:not([disabled])').count()) {
     await page.locator('.modal.urgent .opt:not([disabled])').first().click();
@@ -683,9 +701,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await ok.count()) await ok.first().click();
   }
   await dev(page, '운동대회 시험');
+  await adv();
   await rec(await page.locator('.modal .k-sportsInvite').count() ? '운동대회 초대' : '운동대회(안 열림)');
   if (await page.locator('.modal .life-acts button').count()) await page.locator('.modal .life-acts button').last().click();
   await dev(page, '복면 예능 시험');
+  await adv();
   await rec(await page.locator('.modal .k-maskedOffer').count() ? '복면 예능 섭외' : '복면 예능(안 열림)');
   if (await page.locator('.modal .life-chip').count()) {
     await page.locator('.modal .life-chip').first().click();
