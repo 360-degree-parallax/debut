@@ -17,10 +17,13 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
   useEffect(() => { setShown(1); }, [key]);
   if (!v || v.modal !== !!modal) return null; // 보고서 앞 대화(modal)는 창에서만, 나머지는 오늘 화면 안에서만
   const last = shown >= v.lines.length;
+  // 장면에 서는 사람: 이 장면 대사에 나오는 NPC(매니저 제외), 말하는 쪽 = 지금까지 보인 줄 중 마지막 NPC
+  const cast = [...new Set(v.lines.map((l) => l.who).filter((w) => w !== 'manager'))];
+  const active = [...v.lines.slice(0, shown)].reverse().find((l) => l.who !== 'manager')?.who;
   const done = () => run((x) => act.fw.seen(x, v.key));
   return (
     <section class={`fw ${v.modal ? 'fw-modal' : ''}`} aria-label={FW.ui.head} data-scene={v.scene} data-variant={v.variant}>
-      {sceneArtOf(v.scene) && <SceneArt src={sceneArtOf(v.scene)!} />}
+      {sceneArtOf(v.scene) && <SceneArt src={sceneArtOf(v.scene)!} cast={cast} active={active} />}
       <ol class="fw-log" aria-live="polite">
         {v.lines.slice(0, shown).map((l, i) => (
           <li key={i} class={`fw-b w-${l.who} ${l.who === 'manager' ? 'me' : ''} ${npcHas(l.who) ? 'has-face' : ''}`}>

@@ -21,7 +21,18 @@ export const SCENE_ART: Record<string, string> = {
 };
 export const sceneArtOf = (scene: string): string | null => { const p = SCENE_ART[scene]; return p && hasArt(p) ? p : null; };
 
-/** 대화 창 위 장면 칸: 320×180 원본을 폭에 맞춰 cover, 아래로 갈수록 면 색으로 어두워짐. */
-export function SceneArt({ src }: { src: string }) {
-  return <div class="scene-art" aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }} />;
+export const npcBodyPath = (who: string): string => `roster/pixel/npc-fullbody/${who}.png`;
+export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
+
+/** 대화 창 위 장면 칸: 320×180 원본을 폭에 맞춰 cover(아래 맞춤), 아래로 갈수록 면 색으로 어두워짐.
+ *  cast = 이 장면에 나오는 NPC(전신 그림이 목록에 있는 사람만 섬), active = 지금 말하는 사람(앞 · 또렷, 나머지는 흐리게). 매니저(나)는 안 세움. */
+export function SceneArt({ src, cast = [], active }: { src: string; cast?: string[]; active?: string }) {
+  const who = cast.filter(npcBodyHas);
+  return (
+    <div class="scene-art" aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
+      {who.map((w, i) => (
+        <img key={w} class={`scene-npc ${w === active ? 'on' : ''}`} src={portraitUrl(npcBodyPath(w))} width={64} height={64} alt="" style={{ left: `${((i + 1) * 100) / (who.length + 1)}%` }} />
+      ))}
+    </div>
+  );
 }
