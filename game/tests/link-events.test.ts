@@ -351,3 +351,25 @@ for(const [id,lo,hi] of [['rice',14,21],['slate',21,28]] as const){
     }
   });
 }
+
+describe('EP04 · 잘했다고 한 날만', () => {
+  for (const [pick, cast, expected, follow] of [
+    ['first', true, 'A', 'hand'], [1, true, 'B', 'breath'],
+    [1, null, 'C', 'b5'], [1, false, 'C', 'b5'], ['last', true, 'C', 'b5'],
+    ['first', true, 'missed', null],
+  ] as const) {
+    it(`공개곡 참여 ${cast} · ${expected} → ${follow ?? '후속 없음'}`, () => {
+      const s = rich();
+      if (cast === null) s.song!.record = null;
+      else if (!cast) s.song!.record!.cast = ['T01'];
+      s.day = 8;
+      for (let day = 0; day < 120 && !s.link?.ev.ep04?.done; day++)
+        play(s, pick, expected === 'missed');
+      const e = s.link!.ev.ep04!;
+      expect(e.done).toBe(true);
+      expect(e.picks.b4).toBe(expected);
+      const ids = lkThreads(s).map(t => t.tpl).filter(id => /^lk:ep04:(hand|breath|b5)$/.test(id));
+      expect(ids).toEqual(follow ? ['lk:ep04:' + follow] : []);
+    });
+  }
+});
