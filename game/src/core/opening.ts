@@ -794,7 +794,7 @@ export interface WeekReportText {
   /** 첫 평가 목표 한 줄(checkpoint · rules에서). 평가가 끝났으면 null */
   goal: string | null;
   /** 첫 이틀 튜토리얼(fixed4, 새 저장만): 첫 합동 연습 기록 → 최근 합동 연습. 기록이 없는 쪽은 「기록 부족」. 옛 저장 · 보고에 칸이 없으면 null */
-  compare: { head: string; first: string; recent: string; change: string | null } | null;
+  compare: { head: string; first: string; recent: string; change: string | null; firstLabel: string; recentLabel: string } | null;
 }
 const GRADE_RANK: Record<string, number> = { botch: 0, fail: 1, success: 2, great: 3 };
 const okGrade = (g: string) => g === 'success' || g === 'great';
@@ -836,5 +836,5 @@ function compareText(c: NonNullable<WeekReport['compare']>): NonNullable<WeekRep
     const d = (GRADE_RANK[c.recent.grade] ?? 0) - (GRADE_RANK[c.first.grade] ?? 0);
     change = d > 0 ? T.change.up : d < 0 ? T.change.down : T.change.same;
   }
-  return { head: T.head, first, recent, change };
+  return { head: T.head, first, recent, change, firstLabel: T.first, recentLabel: T.recent };
 }

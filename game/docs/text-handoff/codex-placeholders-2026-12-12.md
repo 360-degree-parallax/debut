@@ -114,7 +114,7 @@
 
 ## 표 밖에 남은 글 일
 - **튜토리얼 강조 말풍선 7칸**(`tutorial.json coach.*`): 단계마다 무엇을 누르게 하는지는 같은 파일 `coach._notes`에 적혀 있습니다. 강조할 낱말은 `[[낱말]]`로 감싸면 굵게 보입니다. 「건너뛰기」 단추 글도 확인해 주세요.
-- **대사 줄마다 표정(`mood`)**: 대사 줄(`{ "who": "...", "text": "..." }`)에 선택 칸 `"mood": "smile"`을 달면 그 줄부터 말하는 사람의 상반신 일러스트 표정이 바뀝니다. 안 달면 지금처럼 기본(neutral). 달 수 있는 곳: `data/firstweek.json` scenes → variants → lines · `data/opening.json` prologue.office. 쓸 수 있는 값: 공통 표정 `neutral · smile · focus · stern · down · surprise · ok`(+ 얼굴 기분 `flat · base · cry · serious · upset`, 도트 이름 `grin · surprised · tired · pensive · uncertain · objecting · focused`). 사람에게 그 표정 파일이 없으면 자동으로 가까운 파일(없으면 neutral)로 보입니다. 모르는 값을 쓰면 `npm run check`(tools/check-config.mjs)가 오류로 막습니다. 라포 · 가드 같은 숨김 값을 보고 표정을 고르지 않습니다(장면의 분위기만 보고 고름). 일러스트가 있는 사람: 대표(ceo) · T01 · T02 · T03 · T20.
+- **대사 줄마다 표정**: 대화 화면이 줄마다 표정(`mood`)을 읽을 수 있습니다. 첫 주 · 첫 출근 대사에 `mood`(예: smile · surprised)를 달아 주면 상반신 표정이 바뀝니다. 쓸 수 있는 표정 이름은 `data/dialogue-art.json`의 사람별 `expressions`.
 - **처음 「상가 2층」 장면**: 대화 화면으로 바꾸는 중입니다. 내레이션과 대표 말이 한 줄에 섞인 곳은 Claude가 두 줄로 나눕니다(낱말은 그대로). 나뉜 뒤 어색하면 다듬어 주세요.
 - **월요일 아침 창 · 지난주 요청 결과 한 줄**(DEC-122): 곧 `morning.json`에 새 칸이 「(자리글)」로 생깁니다.
 - **멤버 컬러**(`data/member-colors.json`, 지금 가안): 첫 4인 응원봉 색 확정.

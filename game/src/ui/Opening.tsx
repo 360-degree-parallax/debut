@@ -479,8 +479,8 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
           <>
             <h3>{t.compare.head}</h3>
             <ul class="mb-list wb-compare">
-              <li>{t.compare.first}</li>
-              <li>{t.compare.recent}</li>
+              <li><b>{t.compare.firstLabel}</b> · {t.compare.first}</li>
+              <li><b>{t.compare.recentLabel}</b> · {t.compare.recent}</li>
               {t.compare.change && <li>{t.compare.change}</li>}
             </ul>
           </>
