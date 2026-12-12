@@ -88,7 +88,7 @@
   "dailyRecovery": {
     "stamina": 18,
     "mental": 0,
-    "energy": 10,
+    "energy": 6,
     "_note": "2026-12-11 밸런스: 체력 15 → 18(연습만 하면 아프다는 톡이 사건의 절반 가까이를 차지해서). 멘탈 +2/일이 100에 붙게 해서 0으로(대신 rules stateDrift로 기준값 쪽 회복). 기력 20 → 10 + 쉰 시간 보너스(rules energyRecovery) — 업무를 꽉 채우면 기력이 조금씩 빠짐. 근거: tests/balance.test.ts"
   },
   "prototype": {

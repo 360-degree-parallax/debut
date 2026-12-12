@@ -258,10 +258,10 @@
     },
     "energyRecovery": {
       "value": {
-        "perIdleHour": 3
+        "perIdleHour": 1
       },
       "status": "가안",
-      "source": "manager-company §10-4 — 휴일 없이 일만 하면 기력 바닥. 밤 회복 = fixtures dailyRecovery.energy + 업무를 안 건 시간 1시간마다 이만큼. 빽빽한 날은 덜 회복(밸런스 시뮬로 맞춤)"
+      "source": "manager-company §10-4 — 휴일 없이 일만 하면 기력 바닥. 밤 회복 = fixtures dailyRecovery.energy + 업무를 안 건 시간 1시간마다 이만큼. 빽빽한 날은 덜 회복(밸런스 시뮬로 맞춤) · DEC-126 (2026-12-12) 시뮬 조정: perIdleHour 3 → 1, 관리자 기력이 최저 75까지만 내려가 죽은 값이던 것을 일하는 날에 닳게(mgr_burnout · OFF-EVT-05 도달)"
     }
   },
   "incidents": {
@@ -472,16 +472,16 @@
     },
     "practiceMix": {
       "value": {
-        "vocal": 20,
+        "vocal": 30,
         "dance": 20,
         "rap": 10,
-        "stage": 20,
+        "stage": 10,
         "variety": 10,
         "allure": 10,
         "comm": 10
       },
       "status": "가안",
-      "source": "07-ideation/con-05-offseason-rules.md §10-1 4축 30/30/20/20을 7축(DEC-074)으로 넓힌 게임 가안. 합 100, 10% 단위"
+      "source": "07-ideation/con-05-offseason-rules.md §10-1 4축 30/30/20/20을 7축(DEC-074)으로 넓힌 게임 가안. 합 100, 10% 단위 · DEC-126 (2026-12-12) 시뮬 조정: vocal 20 → 30, stage 20 → 10, 한 축도 30 이상이 없어 OFF-EVT-11(gapMax 5)이 못 터지던 것(합 100 유지)"
     },
     "practice": {
       "value": {
@@ -525,9 +525,9 @@
       "source": "07-ideation/con-05-offseason-rules.md §11-1 주 시작 기력 0~24: 2칸 · 25~49: 3칸 · 50 이상: 4칸(5칸 조건은 아직 안 넣음). 부분 주 ceil(칸 × 공백기 일수/7). 공백기 4일 이상인 주는 회사 1칸 의무, 어기면 신임 -2"
     },
     "managerDailyEnergy": {
-      "value": 5,
+      "value": 3,
       "status": "가안",
-      "source": "게임 가안 — 공백기 하루 기력 회복(활동기 밤 회복 시험값 대신). 기획 원문에 없는 값"
+      "source": "게임 가안 — 공백기 하루 기력 회복(활동기 밤 회복 시험값 대신). 기획 원문에 없는 값 · DEC-126 (2026-12-12) 시뮬 조정: 5 → 3, 공백기에도 관리자 기력이 바닥 근처까지 내려가게"
     },
     "incidents": {
       "value": {
@@ -1109,11 +1109,11 @@
     },
     "breakdown": {
       "value": {
-        "stamina": 10,
+        "stamina": 20,
         "mental": 10
       },
       "status": "가안",
-      "source": "멤버가 '무너짐' = 밤 정산 때 체력이나 멘탈이 이 값 미만(목표 장부 「아무도 무너지지 않기」). notebook ceoScore.peopleDanger(25)보다 낮게 = 위태로움보다 한 단계 더"
+      "source": "멤버가 '무너짐' = 밤 정산 때 체력이나 멘탈이 이 값 미만(목표 장부 「아무도 무너지지 않기」). notebook ceoScore.peopleDanger(25)보다 낮게 = 위태로움보다 한 단계 더 · DEC-126 (2026-12-12) 시뮬 조정: stamina 10 → 20, 밤 회복 +18 뒤라 체력 바닥이 18 이상이어서 10은 닿을 수 없었음. 훈련만 무너짐 약 38%, 균형 0%"
     },
     "keepHistory": {
       "value": 12,
@@ -2257,7 +2257,7 @@
     "_about": "DEC-120 ④ 익숙함 · ⑤ 조합 보너스 · ⑥ 주간 요청. 엔진은 src/core/raising.ts. 모두 가안.",
     "familiarity": {
       "value": {
-        "mults": [1, 0.8, 0.6, 0.4],
+        "mults": [1, 0.9, 0.8, 0.65],
         "cap": 4,
         "dayRecovery": 1,
         "restExtra": 1,
@@ -2265,7 +2265,7 @@
         "skip": ["train_drill", "practice_group"]
       },
       "status": "가안",
-      "source": "DEC-120 ④ 익숙함 — (멤버 · 업무 · 키우는 축)마다 셈 n(접근 방식마다 축이 다른 업무는 축별로: 보컬만 계속이면 익숙, 보컬 → 댄스는 다른 연습. tests/balance.test.ts 시뮬 근거): 성장이 있는 업무를 칸에서 마칠 때마다 +1(최대 cap), 하루가 끝날 때 그 업무를 안 한 날은 −dayRecovery, 그날 쉬는 업무(rest)를 했으면 모든 셈 −restExtra 더. 성장 배율 = mults[min(n, 끝)] (1 · 80 · 60 · 40%). 체력 · 숨김 관계 효과는 안 줄임. skip = 특별 훈련 주간 전용 업무(train_drill) · 연습 맡기기(practice_group, 빈 칸 기본값 · 전원에게 고르게 조금이라 늘 100%, 시뮬 결과 DEC-120) · 활동기 일정은 늘 건너뜀"
+      "source": "DEC-120 ④ 익숙함 — (멤버 · 업무 · 키우는 축)마다 셈 n(접근 방식마다 축이 다른 업무는 축별로: 보컬만 계속이면 익숙, 보컬 → 댄스는 다른 연습. tests/balance.test.ts 시뮬 근거): 성장이 있는 업무를 칸에서 마칠 때마다 +1(최대 cap), 하루가 끝날 때 그 업무를 안 한 날은 −dayRecovery, 그날 쉬는 업무(rest)를 했으면 모든 셈 −restExtra 더. 성장 배율 = mults[min(n, 끝)] (1 · 80 · 60 · 40%). 체력 · 숨김 관계 효과는 안 줄임. skip = 특별 훈련 주간 전용 업무(train_drill) · 연습 맡기기(practice_group, 빈 칸 기본값 · 전원에게 고르게 조금이라 늘 100%, 시뮬 결과 DEC-120) · 활동기 일정은 늘 건너뜀 · DEC-126 (2026-12-12) 시뮬 조정: mults [1,0.8,0.6,0.4] → [1,0.9,0.8,0.65], 훈련반복 탈퇴 12/40 → 4/40, 데뷔 23/40 → 39/40"
     },
     "combo": {
       "value": {
@@ -2295,8 +2295,8 @@
           { "id": "meal", "who": ["member"], "tasks": ["rel_meal"], "need": [1, 1] }
         ],
         "reward": {
-          "ceo": { "co.balance": 200000, "co.trust": 1 },
-          "member": { "m.motivation": 3, "m.mental": 2 }
+          "ceo": { "co.balance": 1000000, "co.trust": 2, "group.fandom": 1 },
+          "member": { "m.motivation": 5, "m.mental": 3, "m.rapport": 1.5 }
         },
         "penalty": {
           "ceo": { "co.trust": -0.5 },
@@ -2304,7 +2304,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤 — 사용자 확정 2026-12-12: 첫 월요일(DAY 12)부터라 minPartialDays 8 = 부분 주 없음), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤"
+      "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤 — 사용자 확정 2026-12-12: 첫 월요일(DAY 12)부터라 minPartialDays 8 = 부분 주 없음), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤 · DEC-126 (2026-12-12) 시뮬 조정: asks.reward ceo 20만·신임 1 → 100만·신임 2·팬덤 1, member 의욕 3·멘탈 2 → 의욕 5·멘탈 3·호흡 1.5, 챙기는 보상이 약해 균형+요청이 균형보다 데뷔·궁합에서만 앞서던 것"
     }
   },
   "seungjae": {
