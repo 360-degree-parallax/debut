@@ -209,7 +209,7 @@ function WeekCards({ s, w }: { s: GameState; w: WeekState }) {
       {cards.map((c) => (
         <div key={c.id} class={`rcard g-${c.roll?.grade ?? 'none'}`}>
           <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{dayName(c.day)}</span></div>
-          {c.roll && <div class="dice">{c.roll.skill ? `${SKILL_NAME[c.roll.skill]} 판정 · ` : ''}주사위 <b>{c.roll.roll}</b> / 기준 {c.roll.target} → <b class="grade">{GRADE_NAME[c.roll.grade]}</b></div>}
+          {c.roll && <div class="dice">{c.roll.skill ? `${SKILL_NAME[c.roll.skill]} 판정` : '판정'} · <b class="grade">{GRADE_NAME[c.roll.grade]}</b></div>}
           <p>{c.text}</p>
           {c.changes.length > 0 && <div class="chips">{c.changes.map((x) => <span key={x.label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {x.by > 0 ? '+' : ''}{x.unit === '원' ? `${Math.round(x.by).toLocaleString('ko-KR')}원` : x.by}</span>)}</div>}
           {c.relationNotes.map((n) => <p key={n} class="rel-note">{n}</p>)}

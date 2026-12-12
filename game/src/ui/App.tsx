@@ -604,20 +604,14 @@ function Dice({ roll, ms, onDone }: { roll: Roll; ms: number; onDone?: () => voi
     step();
     return () => { alive = false; clearTimeout(timer); };
   }, []);
-  const ok = roll.roll <= roll.target;
   return (
     <div class={`dice ${done ? `done g-${roll.grade}` : 'rolling'}`}>
       <span class="die" aria-hidden={!done}>{shown}</span>
       <div class="dice-body">
-        <div class="dice-track" aria-hidden="true">
-          <span class="zone" style={{ width: `${roll.target}%` }} />
-          <span class="mark" style={{ left: `${Math.min(100, Math.max(0, shown))}%` }} />
-        </div>
         <div class="dice-text">
-          {/* 순서(DEC-100 P0-4): 기준 → 굴림 → 단계 → (본문) 결과 */}
-          <span class="d-step d-target">{roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정 · ` : ''}기준 <b>{roll.target}</b> 이하면 성공</span>
-          <span class="d-step d-roll"> · 굴림 <b>{done ? roll.roll : '…'}</b>{done && <> {ok ? '≤' : '>'} {roll.target}</>}</span>
-          {done && <span class="d-step d-grade"> · 단계 <b class="grade">{GRADE_NAME[roll.grade]}</b></span>}
+          {/* DEC-118: 기준 · 굴림 숫자는 결과에서도 숨김(사용자 2026-12-12) — 판정 종류와 단계만 */}
+          <span class="d-step d-target">{roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정` : '판정'}</span>
+          {done && <span class="d-step d-grade"> · <b class="grade">{GRADE_NAME[roll.grade]}</b></span>}
         </div>
       </div>
     </div>
