@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { idolBadge } from '../core/idol';
 import { won } from '../core/ledger';
-import { pendingSheets } from '../core/notebook';
+import { blackPair, pendingSheets } from '../core/notebook';
 import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
 import { act } from '../game';
 import { CompanyBook } from './Company';
@@ -82,8 +82,20 @@ function Settle({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
   return (
     <>
       <p class="hint">그룹 매출 {won(rep.sheets[0]?.revenue ?? 0)} · 멤버 몫은 인원수로 나눈 뒤 배분만큼.</p>
+      <BlackLine s={s} day={rep.day} />
       {rep.sheets.map((sh) => <Sheet key={sh.member} s={s} sh={sh} run={run} />)}
     </>
+  );
+}
+
+/** 흑자 두 가지(DEC-094): 회사 월 손익(쉬운 목표)과 정산서 흑자(멤버 몫까지, 나중 목표)를 한 줄로. */
+export function BlackLine({ s, day }: { s: GameState; day?: number }) {
+  const b = blackPair(s, day);
+  return (
+    <p class="small black-line">
+      회사 이달 손익 {b.companyNet === null ? '아직 없음' : <b class={b.companyNet < 0 ? 'neg' : 'pos'}>{won(b.companyNet, true)}</b>}
+      {' · '}정산서 흑자 {b.blackMembers ? <b class="pos">{b.blackMembers}/{b.members}명</b> : '아직 없음'}
+    </p>
   );
 }
 

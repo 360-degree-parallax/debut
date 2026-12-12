@@ -521,11 +521,12 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const need = C.debutTeamSize;
   const short = st.members.length < need;
   const avg = topCoreAverage(st, need);
-  const pass = !short && avg >= def.target;
+  const target = debutTarget(def.target, o.extensions, R);
+  const pass = !short && avg >= target;
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
+    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${target}`;
   lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
     finishDebut(st, R, F);
@@ -537,6 +538,12 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   lines.push(short ? L.debutShort.replace('{n}', String(need - st.members.length)) : L.debutFail);
   st.checkpoint = { day: st.day + C.extension.days, name: `${def.name}(연장 ${o.extensions})`, done: false, result: null };
   return lines;
+}
+
+/** 연장한 데뷔 평가 기준(DEC-094): 연장 한 번마다 ease만큼 낮춤, 최대 easeMax. 값은 rules opening.extension(가안). */
+export function debutTarget(base: number, extensions: number, R: Rules): number {
+  const E = R.opening.extension;
+  return base - Math.min(E.easeMax ?? 0, (E.ease ?? 0) * extensions);
 }
 
 /**

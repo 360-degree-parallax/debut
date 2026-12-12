@@ -237,6 +237,15 @@ function ceoLines(st: GameState, R: Rules, book: MonthReport['book'], L: NonNull
   ];
 }
 
+// ── 흑자 두 가지(DEC-094) ─────────────────────────
+/** 흑자 두 가지를 함께 보여 줄 값(보이는 돈 숫자만): 이번(또는 마지막) 회사 월 손익 · 정산서가 흑자인 멤버 수. */
+export function blackPair(st: GameState, day?: number): { companyNet: number | null; blackMembers: number; members: number } {
+  const h = st.ops?.history ?? [];
+  const rec = (day !== undefined ? h.find((x) => x.day === day) : undefined) ?? h.at(-1);
+  const ids = st.members.map((m) => m.id);
+  return { companyNet: rec ? rec.net : null, blackMembers: ids.filter((id) => st.settle?.[id]?.black).length, members: ids.length };
+}
+
 // ── 목표 장부(DEC-050) ────────────────────────────
 export const GOALS: GoalDef[] = NB.goals;
 

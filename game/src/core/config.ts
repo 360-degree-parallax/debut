@@ -33,7 +33,8 @@ export interface Rules {
   growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   energyRecovery: { perIdleHour: number };
-  incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number };
+  /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
+  incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
   contractYears: number;
   workdayMinutes: number;
   dayStartMinute: number;
@@ -159,7 +160,8 @@ export interface OpeningRules {
   released: { minutes: number; energy: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
   debutTeamSize: number;
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
-  extension: { days: number; trustPenalty: number };
+  /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
+  extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
   prologueAptBonus: number;
   scoutWindow: number[];
   /** 보충 후보 한 명에게 물을 수 있는 면접 질문 수(길마다). */

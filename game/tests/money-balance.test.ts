@@ -41,3 +41,23 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(rs.map((r) => r.endBalance))).toBeLessThan(med(runs.get('mixed')!.map((r) => r.endBalance)));
   });
 });
+
+// DEC-094(2026-12-12) 손질 지킴이: 같은 판(470일)에서 1년(364일) 안만 봄.
+describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
+  const YEAR = 364;
+  it('현장 위주도 거의 모든 판이 1년 안에 데뷔(28/30 이상)', () => {
+    expect(runs.get('field')!.filter((r) => r.debutDay !== null && r.debutDay < YEAR).length).toBeGreaterThanOrEqual(28);
+  });
+  it('「일정 근거를 묻는 톡」은 1년(470일 판) 판 하나 중앙 20번 이하', () => {
+    for (const [s, rs] of runs) expect(med(rs.map((r) => r.incidents['guard_check'] ?? 0)), s).toBeLessThanOrEqual(20);
+  });
+  it('섞기: 첫 1위 · 연말 상은 1년 안에 「가끔」(판의 15~45%)', () => {
+    const rs = runs.get('mixed')!;
+    const win = rs.filter((r) => r.firstWinDay !== null && r.firstWinDay < YEAR).length / rs.length;
+    const award = rs.filter((r) => r.awards.some((a) => a.day < YEAR && a.prize)).length / rs.length;
+    expect(win).toBeGreaterThanOrEqual(0.15);
+    expect(win).toBeLessThanOrEqual(0.45);
+    expect(award).toBeGreaterThanOrEqual(0.15);
+    expect(award).toBeLessThanOrEqual(0.45);
+  });
+});

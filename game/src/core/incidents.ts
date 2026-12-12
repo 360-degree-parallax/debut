@@ -135,6 +135,11 @@ export function familyResting(st: GameState, def: IncidentDef): boolean {
   if (!gap) return false;
   return st.incidents.some((i) => i.day > st.day - gap && incidentDef(i.id)?.family === def.family);
 }
+/** 그룹 전체 쉼(DEC-094): rules incidents.restById의 사건은 누구에게든 한 번 열리면 그 날 수 동안 다시 안 열림(멤버마다 쿨다운과 따로). */
+export function idResting(st: GameState, id: string, R: Rules = RULES): boolean {
+  const rest = R.incidents.restById?.[id];
+  return !!rest && st.incidents.some((i) => i.id === id && i.day > st.day - rest);
+}
 /** 시기 · 대표 성향을 반영한 발생 조건(p만 바뀜). 안 열리면 null. */
 export function gateTrigger(st: GameState, t: NonNullable<IncidentDef['t']>): NonNullable<IncidentDef['t']> | null {
   if (!periodOk(st, t)) return null;
@@ -270,6 +275,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     const t = gateTrigger(st, def.t ?? {});
     if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def)) continue;
     if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
+    if (idResting(st, def.id, R)) continue;
     for (const c of trig(st, rng, t)) {
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
@@ -378,7 +384,7 @@ export function forceIncident(st: GameState, id: string, members: string[]): Inc
   const def = incidentDef(id);
   if (!def) return null;
   const k = keyOf(def.id, members);
-  if ((st.cooldown[k] ?? -1) > st.day) return null;
+  if ((st.cooldown[k] ?? -1) > st.day || idResting(st, def.id)) return null;
   if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) return null;
   return openOne(st, def, members, true);
 }
