@@ -75,6 +75,15 @@
     },
     "annual/maskedLeak": {
       "bg": "backstage"
+    },
+    "song/demo": {
+      "bg": "recording-booth"
+    },
+    "song/arrange": {
+      "bg": "practice-room"
+    },
+    "song/take": {
+      "bg": "recording-booth"
     }
   },
   "cgCandidates": [

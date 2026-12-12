@@ -46,7 +46,8 @@ import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles,
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
-import { chooseArrange, closeSummary, devOpenReview, devOpenSong, keepOne, pickDemo, setParts, songHoldsRoles, songMorning, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
+import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
+import { sjNote } from './core/seungjae';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
@@ -139,6 +140,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
   recordJoint(st, R, r.order.task, r.approach.id, r.roll.grade, r.event.id); // 첫 이틀 튜토리얼 기록(새 저장만, 결과마다 한 번)
+  songRehearsed(st, r.order.task, R); // 데뷔곡 수정안 리허설을 마쳤는지(DEC-125 ②)
   chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기(결과 카드 · 신호 · 후속 기록이 다 정해진 뒤, P0-3)
 }
 
@@ -344,10 +346,23 @@ export const act = logged({
       return e;
     },
     parts: (st: GameState, d: PartDraft) => setParts(st, d, R),
+    /** 녹음 · 테이크(DEC-125 ④): T01 테이크 기록 → 표승재 센터 테이크 이벤트 → 출연 확정 · 도하 검토 사실을 알림. 센터는 바꾸지 않음. */
+    take: (st: GameState, how: 'keep' | 'retake') => {
+      const canRetake = sjCanRetake(st, R); // 고르기 전 상태로(시간이 남고 도하가 팀에 있나)
+      const e = chooseTake(st, how, R);
+      if (e) return e;
+      if (st.song?.takes?.includes('T01')) {
+        act.seungjae.centerTake(st, { canRetake });
+        sjNote(st, R, 'castTake'); // 출연(곡 파트)이 확정됐고 찍힌 테이크가 있음
+        if (st.members.some((m) => m.id === 'T03')) sjNote(st, R, 'dohaReview'); // 도하가 그 테이크를 볼 수 있음
+      }
+      return null;
+    },
     summary: (st: GameState) => closeSummary(st),
     keep: (st: GameState, id: string) => keepOne(st, id, R),
     devOpen: (st: GameState) => devOpenSong(st, R),
     devReview: (st: GameState) => devOpenReview(st, R),
+    devTake: (st: GameState) => devOpenTake(st),
   },
   // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
   chat: {

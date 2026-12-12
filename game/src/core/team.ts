@@ -87,6 +87,9 @@ export interface ConceptMeeting {
   chosen: string | null; // 대표가 정한 카드
   title: string | null;
   lines: string[]; // 회의 결과 글(대표 말 · 프로듀서 한 줄 · 반응)
+  /** 데뷔곡 첫 결산 keep이 이 회의로 이어졌으면 그 id · 추천 카드 id(DEC-125 ③, 선택 칸 — 옛 저장은 없음) */
+  keep?: string;
+  recommend?: string | null;
 }
 /** 정한 콘셉트(순환마다). fit은 숨김(0~1). */
 export interface ConceptPlan {

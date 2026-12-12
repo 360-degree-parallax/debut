@@ -137,6 +137,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
                   <span class="small muted">{c.song}</span>
                   <span class="small tm-risk">위험: {c.risk}</span>
                   <span class="small tm-tags">
+                    {c.recommended && <i class="tm-tag rec">{v.recommendText}</i>}
                     {c.ceo && <i class="tm-tag ceo">대표가 미는 카드</i>}
                     {c.wantedBy.length > 0 && <i class="tm-tag">하고 싶어 함: {c.wantedBy.join(' · ')}</i>}
                   </span>

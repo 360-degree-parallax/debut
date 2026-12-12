@@ -230,7 +230,29 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   h.cards.push(card);
   // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일은 밀지 않음
   while (h.cards.length > R.hand.draw.max) {
-    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card) ?? h.cards.find((x) => x.kind === 'chance' && x !== card);
+    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && x !== card && !x.song);
+    if (!drop) break;
+    h.cards.splice(h.cards.indexOf(drop), 1);
+  }
+  return card;
+}
+
+/**
+ * 데뷔곡 수정안 리허설 카드(DEC-125, song.ts가 부름): 손패에 한 장 넣음(이미 있으면 새로 안 만들고 그 장을 돌려줌).
+ * 시한(expires)은 부르는 쪽이 정함. 이 카드는 다시 뽑기 · 꽉 참으로 안 밀림. 하루 칸 하나를 쓰는 건 다른 카드와 같음.
+ */
+export function addSongCard(st: GameState, R: Rules, o: { task: string; approach: string | null; members: string[]; title: string; reason: string; expires: number }): HandCard | null {
+  if (!taskDef(o.task)) return null;
+  const h = handOf(st);
+  const have = h.cards.find((c) => c.song && c.task === o.task);
+  if (have) return have;
+  const card: HandCard = {
+    uid: `h${st.day}.${h.seq++}`, kind: 'grow', task: o.task, approach: o.approach, members: o.members, reason: o.reason, need: null,
+    day: st.day, expires: Math.max(st.day, o.expires), song: true, ...(o.title ? { title: o.title } : {}),
+  };
+  h.cards.push(card);
+  while (h.cards.length > R.hand.draw.max) {
+    const drop = h.cards.find((x) => x.kind === 'grow' && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && !x.song);
     if (!drop) break;
     h.cards.splice(h.cards.indexOf(drop), 1);
   }
@@ -360,10 +382,10 @@ export const rerollsLeft = (st: GameState, R: Rules) => (featureOpen(st, 'reroll
 export function reroll(st: GameState, R: Rules): boolean {
   const h = handOf(st);
   if (!planning(st) || rerollsLeft(st, R) <= 0) return false;
-  const gone = h.cards.filter((c) => c.kind !== 'urgent');
+  const gone = h.cards.filter((c) => c.kind !== 'urgent' && !c.song);
   if (!gone.length) return false;
   const exclude = new Set(gone.map((c) => keyOf(c.task, c.members)));
-  h.cards = h.cards.filter((c) => c.kind === 'urgent');
+  h.cards = h.cards.filter((c) => c.kind === 'urgent' || c.song);
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && !h.cards.some((c) => c.uid === p.card)) h.slots[s] = null; }
   h.rerolls++;
   drawCards(st, gone.length, R, { allowUrgent: false, exclude });

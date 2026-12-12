@@ -304,6 +304,27 @@ export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[
   if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null);
 }
 
+/** 데뷔곡 공개 날 PULSE(DEC-125 ⑤, song.ts): 공식 글 하나 + 팬 글들. 글(틀)은 부르는 쪽이 정함, 칸 채우기만 여기서. 올린 글 수를 돌려줌(피드가 닫혔으면 0). */
+export function feedSongRelease(
+  st: GameState, R: Rules, vars0: Record<string, string>, mult: { official: number; fan: number },
+  official: { photo: string | null; text: string; lines: string[] }, fans: { photo: string | null; text: string; lines: string[] }[],
+): number {
+  if (!feedOpen(st, R)) return 0;
+  const fs = ensureFeed(st, R);
+  const v = vars(st, null, vars0);
+  addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: official.photo ? fill(official.photo, v) : null, text: fill(official.text, v), likes: likesFor(st, R, 'official', mult.official), lines: official.lines.map((l) => fill(l, v)), signal: null });
+  const pool = fs.fans.filter((f) => f.stage === 'core' || f.stage === 'steady');
+  const accounts = pool.length ? pool : fs.fans;
+  let n = 1;
+  fans.forEach((p, i) => {
+    const a = accounts.length ? accounts[(hashStr(`${seedKey(st)}|songrelease`) + i) % accounts.length]! : null;
+    if (!a) return;
+    addPost(st, R, { at: abs(st) + i + 1, kind: 'fan', author: a.id, photo: p.photo ? fill(p.photo, v) : null, text: fill(p.text, v), likes: likesFor(st, R, 'fan', mult.fan), lines: p.lines.map((l) => fill(l, v)), signal: null });
+    n++;
+  });
+  return n;
+}
+
 // ── ① 공식 글 올리기(하루 1번) ──────────────────────────
 export interface Moment { key: string; label: string; member: string | null }
 

@@ -25,6 +25,7 @@
 .tm-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .tm-tag { font-style: normal; padding: 1px 6px; border-radius: 6px; background: var(--p-surface-2); color: var(--p-text-2); }
 .tm-tag.ceo { background: var(--p-warn-bg); color: var(--p-text); }
+.tm-tag.rec { background: var(--p-accent-soft, var(--p-surface-2)); color: var(--p-text); box-shadow: inset 0 0 0 1px var(--p-accent, currentColor); }
 .tm-push { align-self: flex-start; min-height: 40px; margin-top: 4px; }
 .tm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .tm-acts button { flex: 1 1 140px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }

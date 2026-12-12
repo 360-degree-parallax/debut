@@ -74,7 +74,7 @@
     "training": "트레이닝", "producing": "프로듀싱", "schedule": "스케줄", "care": "케어", "connect": "교류", "management": "매니지먼트"
   },
   "kindOf": {
-    "practice_group": "training", "train_solo": "training", "train_joint": "training", "train_team4": "training", "train_drill": "training", "train_variety": "training",
+    "practice_group": "training", "train_solo": "training", "train_joint": "training", "train_team4": "training", "train_drill": "training", "song_rehearsal": "training", "train_variety": "training",
     "field_shoot": "producing",
     "sched_coord": "schedule", "field_escort": "schedule", "ext_meeting": "schedule", "pr_fan": "schedule",
     "rest_dorm": "care", "rest_one": "care", "rest_out": "care", "sched_rest": "care", "care_clinic": "care", "care_talk": "care",

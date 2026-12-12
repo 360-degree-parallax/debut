@@ -12,6 +12,7 @@ import { applyEvent, type Delta } from './events';
 import { feedOpen, feedSignals, feedTeaser } from './feed';
 import { clamp, type GameState, type Member } from './model';
 import { ceoStyleOf } from './notebook';
+import { SONG_TEXT, takeKeepForConcept } from './song';
 import type { PartRank } from './profile';
 import { Rng, hashStr } from './rng';
 import {
@@ -72,6 +73,8 @@ export function openConceptMeeting(st: GameState, R: Rules, comeback?: number): 
     { at: at + k++, from: 'ceo', text: fillT(M.ceoPush, { 콘셉트: nameOfConcept(ceoPick) }) },
     { at: at + k++, from: 'system', text: `프로듀서: ${M.producer}` },
   ];
+  const carry = takeKeepForConcept(st, cards.map((x) => x.id), R); // 데뷔곡 첫 결산에서 가져온 것(첫 회의에 한 번)
+  if (carry?.line) lines.push({ at: at + k++, from: 'system', text: `프로듀서: ${carry.line}` });
   for (const m of st.members) lines.push({ at: at + k++, from: m.id, text: fillT(pickBy(M.want, `${seed}|w|${m.id}`), { 콘셉트: nameOfConcept(wants[m.id]) }) });
   const th: ChatThread = {
     id: `c${st.day}.${ch.seq++}:concept:group`, kind: 'group', room: 'group', tpl: 'concept-meeting',
@@ -81,6 +84,7 @@ export function openConceptMeeting(st: GameState, R: Rules, comeback?: number): 
   t.meeting = {
     comeback: c, day: st.day, step: 'center', cards: cards.map((x) => x.id), ceoPick, wants, thread: th.id,
     how: null, pushed: null, chosen: null, title: null, lines: [],
+    ...(carry ? { keep: carry.keep, recommend: carry.recommend } : {}),
   };
   return t.meeting;
 }
@@ -285,7 +289,9 @@ export interface ConceptMeetingView {
   members: { id: string; name: string; center: boolean }[];
   axes: { key: PartAxis; label: string }[];
   chat: { who: string; text: string }[];
-  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; wantedBy: string[] }[];
+  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; recommended: boolean; wantedBy: string[] }[];
+  /** 추천 표시 글(데뷔곡 첫 결산 keep을 이어 받은 회의만, DEC-125 ③) */
+  recommendText: string;
   membersPick: string; // 멤버 다수가 원하는 카드 이름
   titles: { id: TitleId; name: string; line: string }[];
   lines: string[];
@@ -305,8 +311,9 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     chat: (th?.lines ?? []).map((l) => ({ who: who(l.from), text: l.text })),
     cards: mt.cards.map((id) => {
       const c = conceptDef(id)!;
-      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name) };
+      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name) };
     }),
+    recommendText: mt.recommend ? SONG_TEXT.concept.recommended : '',
     membersPick: nameOfConcept(membersPick(mt)),
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),
     lines: [...mt.lines],
