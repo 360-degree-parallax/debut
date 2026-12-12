@@ -2,6 +2,8 @@
 // 얼굴: public/roster/pixel/npc/<who>.png(96×96, 화면에선 48 · 96 정수배, pixelated). 매니저(나)는 얼굴 없음.
 import { hasArt } from '../art';
 import { portraitUrl } from './Face';
+import sceneMap from '../../data/scene-map.json';
+import { MemberFace } from './Face';
 import './npc.css';
 
 export const npcPath = (who: string): string => `roster/pixel/npc/${who}.png`;
@@ -33,6 +35,31 @@ export function SceneArt({ src, cast = [], active }: { src: string; cast?: strin
       {who.map((w, i) => (
         <img key={w} class={`scene-npc ${w === active ? 'on' : ''}`} src={portraitUrl(npcBodyPath(w))} width={64} height={64} alt="" style={{ left: `${((i + 1) * 100) / (who.length + 1)}%` }} />
       ))}
+    </div>
+  );
+}
+
+/** 진행 중 업무 → 장면 그림 경로(data/scene-map.json: 업무 id 먼저, 없으면 영역). 그림이 목록에 없으면 null. */
+export function runSceneOf(task: string, area: string): string | null {
+  const m = sceneMap as { byTask: Record<string, string>; byArea: Record<string, string> };
+  const name = m.byTask[task] ?? m.byArea[area];
+  const p = name ? `scene/${name}.png` : null;
+  return p && hasArt(p) ? p : null;
+}
+
+/** 진행 중 칸 장면: 멤버 전신을 바닥선에 세움. 한 명 = 가운데, 둘 = 좌우, 셋 이상 = 줄(52px 간격, 조금 겹침). 전신 그림이 없으면 얼굴로 대신. */
+export function RunScene({ src, members }: { src: string; members: string[] }) {
+  const n = members.length;
+  const step = n === 2 ? 96 : 52;
+  return (
+    <div class="scene-art run-scene" aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
+      {members.map((id, i) => {
+        const left = `calc(50% + ${(i - (n - 1) / 2) * step}px)`;
+        const body = `roster/pixel/fullbody/${id}.png`;
+        return hasArt(body)
+          ? <img key={id} class="scene-npc" src={portraitUrl(body)} width={64} height={64} alt="" style={{ left, zIndex: i }} />
+          : <span key={id} class="scene-npc face" style={{ left, zIndex: i }}><MemberFace id={id} size={48} /></span>;
+      })}
     </div>
   );
 }

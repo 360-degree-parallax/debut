@@ -11,3 +11,11 @@
 .scene-npc.on { opacity: 1; filter: none; z-index: 2; }
 @media (min-height: 1000px) { .scene-art { height: 200px; } .scene-npc { width: 128px; height: 128px; } }
 @media (prefers-reduced-motion: reduce) { .scene-npc { transition: none; } }
+/* 진행 중 칸 장면(RunScene): 전신은 모두 또렷, 얼굴 대체는 48px. 장면이 있으면 아래 목록은 이름 · 상태만(그림은 장면에 있음). */
+.run-scene { height: clamp(96px, 18dvh, 150px); }
+.run-scene .scene-npc { opacity: 1; filter: none; }
+.scene-npc.face { display: block; width: 48px; height: 48px; }
+.scene-npc.face .dotface { width: 48px; height: 48px; }
+.run-faces.has-scene .run-sprite { display: none; }
+.run-faces.has-scene li { display: block; }
+@media (min-height: 1000px) { .run-scene { height: 200px; } .scene-npc.face { width: 96px; height: 96px; } .scene-npc.face .dotface { width: 96px; height: 96px; } }

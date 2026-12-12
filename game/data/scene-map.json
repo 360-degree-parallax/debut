@@ -1,0 +1,5 @@
+{
+  "_about": "오늘 화면 진행 중 칸(DayHand RunPanel) 위 장면 배경: 업무 id → 장면(scene/<이름>.png), 없으면 업무 영역(area) → 장면. 둘 다 없으면 배경 없음. 그림 파일이 없으면 안 그림. 튜토리얼 장면은 ui/Npc.tsx SCENE_ART.",
+  "byTask": { "practice_group": "practice-room", "rest_dorm": "dorm-lounge", "rest_one": "dorm-lounge", "rest_out": "dorm-lounge" },
+  "byArea": { "실력": "practice-room", "컨디션": "dorm-lounge" }
+}
