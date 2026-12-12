@@ -1,6 +1,5 @@
 {
- "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음. concept = [방송 이미지, 회사 포지션] 낱말 2개(각 8자 안팎, 화면 칩). 글은 Claude 가안(2026-12-12) — T06~T24는 04-scenario/bloom-cast-19-sheets-claude.md 「방송 / 회사」 줄, T01~T05는 bloom-cast-v5-feature-schema-claude.md(방송 라벨 · 포지션) · v5-names-appearance 역할. 인계: docs/text-handoff/concept-tags.md.",
- "_todo": "codex",
+ "_about": "24인 프로필 사실 값(DEC-092). 손으로 넣는 사실 값만 — 목소리 · 숨김 값은 넣지 않음(DEC-060). 24인 값은 Claude 가안(2026-12-11, 사용자 검토 전) — 역할 힌트는 04-scenario/bloom-cast-v5-names-appearance-claude.md V1. 영어 예명 없음(DEC-035)이라 stageName은 null. 칸 설명: 07-ideation/con-05-character-schema.md §2-6. 실존 인물 정보를 옮겨 오지 않음. concept = [방송 이미지, 회사 포지션] 낱말 2개(각 8자 안팎, 화면 칩). 칩 문구는 기존 설정과 등장 행동을 기준으로 정리 — T06~T24는 04-scenario/bloom-cast-19-sheets-claude.md 「방송 / 회사」 줄, T01~T05는 bloom-cast-v5-feature-schema-claude.md(방송 라벨 · 포지션) · v5-names-appearance 역할. 인계: docs/text-handoff/concept-tags.md.",
  "members": [
   {
    "id": "T01",
@@ -19,8 +18,8 @@
    "specialty": "표정 따라 하기",
    "origin": "오디션",
    "concept": [
-    "무표정 반전",
-    "주인공"
+    "편집하는 멤버",
+    "렌즈 응시"
    ],
    "likes": [
     "커피",
@@ -49,8 +48,8 @@
    "specialty": "한 번 들은 안무 외우기",
    "origin": "이적",
    "concept": [
-    "무서운 형",
-    "리더"
+    "시간표 챙기는 형",
+    "안무 기억"
    ],
    "likes": [
     "고기",
@@ -79,7 +78,7 @@
    "origin": "길거리",
    "concept": [
     "배우 출신",
-    "센터"
+    "카메라 익숙"
    ],
    "likes": [
     "과일",
@@ -108,7 +107,7 @@
    "origin": "오디션",
    "concept": [
     "새벽 작곡가",
-    "메인보컬"
+    "보컬 작업"
    ],
    "likes": [
     "음악 장비",
@@ -137,7 +136,7 @@
    "origin": "추천",
    "concept": [
     "행사 MC 출신",
-    "분위기 담당"
+    "즉석 진행"
    ],
    "likes": [
     "게임",
@@ -165,8 +164,8 @@
    "specialty": "백덤블링",
    "origin": "이적",
    "concept": [
-    "군기반장",
-    "댄스 에이스"
+    "군기 잡는 형",
+    "댄스 기본기"
    ],
    "likes": [
     "운동화",
@@ -194,8 +193,8 @@
    "specialty": "고음 유지 오래 하기",
    "origin": "이적",
    "concept": [
-    "순한 막내",
-    "차기 그룹 얼굴"
+    "뜨개하는 막내",
+    "고음 유지"
    ],
    "likes": [
     "손편지",
@@ -224,8 +223,8 @@
    "specialty": "라면 물 눈대중",
    "origin": "재도전",
    "concept": [
-    "믿고 보는 형",
-    "재데뷔 도전"
+    "재데뷔 도전",
+    "무대 경험"
    ],
    "likes": [
     "커피",
@@ -253,8 +252,8 @@
    "specialty": "빠르게 말하기",
    "origin": "길거리",
    "concept": [
-    "독설러",
-    "랩 메이킹"
+    "말 빠른 래퍼",
+    "가사 작업"
    ],
    "likes": [
     "음악 장비",
@@ -282,8 +281,8 @@
    "specialty": "즉석 우는 연기",
    "origin": "추천",
    "concept": [
-    "표정 천재",
-    "연기 자산"
+    "즉석 눈물 연기",
+    "표정 전환"
    ],
    "likes": [
     "향수",
@@ -311,8 +310,8 @@
    "specialty": "발성 없이 큰 소리",
    "origin": "오디션",
    "concept": [
-    "정석 보컬",
-    "장르 전환"
+    "뮤지컬 경험",
+    "발성·전달력"
    ],
    "likes": [
     "책",
@@ -340,8 +339,8 @@
    "specialty": "웃음 참기 실패",
    "origin": "SNS",
    "concept": [
-    "성장캐",
-    "저비용 성장"
+    "칭찬 메모",
+    "반응 빠름"
    ],
    "likes": [
     "단것",
@@ -369,8 +368,8 @@
    "specialty": "남 안무 고쳐 주기",
    "origin": "이적",
    "concept": [
-    "선생님",
-    "지도자 이미지"
+    "연습실 선생님",
+    "자세 교정"
    ],
    "likes": [
     "영양제",
@@ -399,8 +398,8 @@
    "specialty": "영어 통역",
    "origin": "추천",
    "concept": [
-    "쿨한 글로벌",
-    "해외 포지션"
+    "영어 통역",
+    "해외 경험"
    ],
    "likes": [
     "커피",
@@ -428,7 +427,7 @@
    "specialty": "싼 맛집 찾기",
    "origin": "재도전",
    "concept": [
-    "감성파",
+    "작은 공연 출신",
     "독립 보컬"
    ],
    "likes": [
@@ -457,8 +456,8 @@
    "specialty": "팔굽혀펴기 오래 하기",
    "origin": "오디션",
    "concept": [
-    "체력왕",
-    "성장형"
+    "재활 중",
+    "체력·운동"
    ],
    "likes": [
     "영양제",
@@ -486,8 +485,8 @@
    "specialty": "프리스타일",
    "origin": "길거리",
    "concept": [
-    "무대광",
-    "무대 특화"
+    "댄스 크루 출신",
+    "프리스타일"
    ],
    "likes": [
     "운동화",
@@ -515,8 +514,8 @@
    "specialty": "한 번에 찍기",
    "origin": "SNS",
    "concept": [
-    "친근한 인싸",
-    "전환 가능성"
+    "커버 영상 출신",
+    "원테이크"
    ],
    "likes": [
     "모자",
@@ -544,8 +543,8 @@
    "specialty": "다른 사람 파트 다 외우기",
    "origin": "재도전",
    "concept": [
-    "노장",
-    "마지막 계약"
+    "오래 연습한 형",
+    "파트 기억"
    ],
    "likes": [
     "식물",
@@ -573,8 +572,8 @@
    "specialty": "즉석 별명 짓기",
    "origin": "오디션",
    "concept": [
-    "솔직한 막내",
-    "무소속"
+    "말 빠른 막내",
+    "첫 소절 지원"
    ],
    "likes": [
     "손편지",
@@ -602,8 +601,8 @@
    "specialty": "입으로 비트",
    "origin": "SNS",
    "concept": [
-    "엉뚱함",
-    "프로듀싱 후보"
+    "소리 모으는 애",
+    "비트 메이킹"
    ],
    "likes": [
     "음악 장비",
@@ -631,8 +630,8 @@
    "specialty": "거울 없이 동작 맞추기",
    "origin": "길거리",
    "concept": [
-    "낯가림",
-    "발굴 대상"
+    "조용한 춤꾼",
+    "동작 재현"
    ],
    "likes": [
     "게임",
@@ -660,8 +659,8 @@
    "specialty": "아무 노래 화음 얹기",
    "origin": "추천",
    "concept": [
-    "숨은 보컬",
-    "실무형"
+    "백업 보컬 출신",
+    "화음 감각"
    ],
    "likes": [
     "책",
@@ -689,8 +688,8 @@
    "specialty": "허세 성대모사",
    "origin": "오디션",
    "concept": [
-    "허세",
-    "홍보형"
+    "셀카 장인",
+    "영상 홍보"
    ],
    "likes": [
     "운동화",
