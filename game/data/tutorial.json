@@ -1,8 +1,12 @@
 {
-  "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 문서에 없는 글은 「(자리글)」로 두고 Codex가 채움. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
+  "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 자리글 18칸 + 확정 2칸은 Codex 검토안(docs/text-handoff/codex-copy-tutorial-review-2026-12-12.md · codex-copy-pilot-review-2026-12-12.md 1A · 1B)으로 채움(2026-12-13). 첫 주 장면 대본은 data/tutorial-scenes.json. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
   "status": "가안",
-  "_todo": "codex",
-  "fwScenes": ["day4-link", "day5-social", "day6-casting", "day7-report"],
+  "fwScenes": [
+    "day4-link",
+    "day5-social",
+    "day6-casting",
+    "day7-report"
+  ],
   "door": {
     "narration": "책상 옆 박스에 테이프가 두 겹 붙어 있다. 아래 겹에 글씨가 비친다.",
     "skip": "안내 건너뛰기"
@@ -11,20 +15,20 @@
     "open": "오늘 일정 열기"
   },
   "name": {
-    "_note": "DEC-117: 단체 인사 뒤 그룹 이름 짓기. 입력 칸 · 버튼 글은 기존 그룹명 짓기 화면(Naming.tsx)과 같은 말, 안내 한 줄 · 카드 제목은 자리글(Codex). 이름 카드 본문은 data/naming.json group.brief.",
-    "narration": "(자리글) 팀 이름을 정할 시간이다. 오늘부터 이 이름으로 불린다.",
+    "_note": "DEC-117: 단체 인사 뒤 그룹 이름 짓기. 입력 칸 · 버튼 글은 기존 그룹명 짓기 화면(Naming.tsx)과 같은 말, 안내 한 줄(1A) · 카드 제목(T01)은 Codex 확정문. 이름 카드 본문은 data/naming.json group.brief.",
+    "narration": "팬들이 줄여 부를 것도 생각해야 하나.",
     "placeholder": "그룹 이름",
     "confirm": "이 이름으로",
-    "title": "(자리글) 그룹 이름"
+    "title": "그룹 이름"
   },
   "fandom": {
-    "_note": "DEC-117: DAY 5 홈 「오늘 할 일」 줄에서 여는 팬덤 이름 짓기(강제 창 아님, 안 지어도 하루 끝낼 수 있음). 글은 자리글(Codex).",
-    "row": "(자리글) 팬덤 이름을 지어 볼까",
-    "prompt": "(자리글) 첫 팬 반응이 올라왔다. 팬덤 이름을 정해 주자.",
+    "_note": "DEC-117: DAY 5 홈 「오늘 할 일」 줄에서 여는 팬덤 이름 짓기(강제 창 아님, 안 지어도 하루 끝낼 수 있음). 글 T02~T05 = Codex 검토안. done(T05)은 저장 성공 뒤 홈 줄 자리에 한 줄로 보임.",
+    "row": "팬덤 이름 짓기",
+    "prompt": "팬들한테는 어떤 이름이 어울릴까.",
     "placeholder": "팬덤 이름",
     "confirm": "이 이름으로",
-    "later": "(자리글) 나중에",
-    "done": "(자리글) 팬덤 이름이 정해졌다."
+    "later": "나중에",
+    "done": "팬덤 이름을 정했다."
   },
   "schedule": {
     "narration": "예약표에 시간은 두 칸이다. 이름은 아직 하나도 없다.",
@@ -32,8 +36,14 @@
     "hint": "카드를 놓을 시간을 고르세요."
   },
   "card": {
-    "day0": { "title": "첫 합동 연습", "reason": "같은 곡으로 한 번 볼게요. 시간 잡아 주세요." },
-    "day1": { "title": "합동 연습", "reason": "어제 그 후렴 한 번 더 볼까요?" }
+    "day0": {
+      "title": "첫 합동 연습",
+      "reason": "같은 곡으로 한 번 볼게요. 시간 잡아 주세요."
+    },
+    "day1": {
+      "title": "합동 연습",
+      "reason": "어제 그 후렴 한 번 더 볼까요?"
+    }
   },
   "record": {
     "head": "오늘 기록",
@@ -44,7 +54,7 @@
     "day1": {
       "order": "다시 틀었을 때 첫 동작이 동시에 나왔다.",
       "free": "승재가 먼저 끊고, 도하가 옆을 한 번 봤다.",
-      "bad": "(자리글)"
+      "bad": "‘후렴부터 다시요. 저 박 놓쳤어요.’"
     }
   },
   "day2": {
@@ -53,23 +63,42 @@
     "memberFrom": "T03"
   },
   "link": {
-    "lines": ["매니저님, 내일 조금 일찍 가도 될까요?", "제 앞부분만 다시 보고 싶어서요."],
+    "lines": [
+      "매니저님, 내일 조금 일찍 가도 될까요?",
+      "제 앞부분만 다시 보고 싶어서요."
+    ],
     "open": "열기",
     "later": "나중에",
     "replies": [
-      { "id": "time", "label": "연습실 시간 확인해 볼게.", "eff": { "r": 1 } },
-      { "id": "front", "label": "내일 다 같이 볼 때 앞부분부터 맞춰 보자.", "eff": { "r": 1 } }
+      {
+        "id": "time",
+        "label": "연습실 시간 확인해 볼게.",
+        "eff": {
+          "r": 1
+        }
+      },
+      {
+        "id": "front",
+        "label": "내일 다 같이 볼 때 앞부분부터 맞춰 보자.",
+        "eff": {
+          "r": 1
+        }
+      }
     ]
   },
   "report": {
-    "head": "(자리글)",
-    "first": "(자리글)",
-    "recent": "(자리글)",
-    "change": { "up": "(자리글)", "same": "(자리글)", "down": "(자리글)" },
+    "head": "합동 연습 비교",
+    "first": "첫 합동 연습",
+    "recent": "최근 합동 연습",
+    "change": {
+      "up": "처음보다 맞는 구간이 늘었다.",
+      "same": "첫 연습과 비슷했다.",
+      "down": "첫 연습 때보다 자주 어긋났다."
+    },
     "none": "기록 부족"
   },
   "coach": {
-    "_note": "튜토리얼 강조(코치 마크, 2026-12-12): 눌러야 할 곳만 밝히고 나머지는 어둡게. 말풍선 한 줄씩, 짧게. 핵심 낱말은 [[이렇게]] 감싸면 강조색으로 나옴. 아래 _notes는 단계마다 알려 줄 것(Codex가 채움). 안내 말하는 사람은 src/core/coach.ts 후보의 guide(trainer · senior · ceo).",
+    "_note": "튜토리얼 강조(코치 마크, 2026-12-12): 눌러야 할 곳만 밝히고 나머지는 어둡게. 말풍선 한 줄씩, 짧게. 핵심 낱말은 [[이렇게]] 감싸면 강조색으로 나옴. 말풍선 글 T13~T18 · 1B는 사용자 확정(Codex 검토안). 안내 말하는 사람은 src/core/coach.ts 후보의 guide(trainer · senior · ceo).",
     "skip": "건너뛰기",
     "_notes": {
       "tile": "DAY 1 · 2 아침. 오전 칸을 눌러 카드를 고르러 간다는 것(트레이너).",
@@ -80,12 +109,12 @@
       "end": "오늘 기록을 봤으니 하루를 마치고 다음 날로 간다는 것(대표).",
       "link": "DAY 2 저녁. 준희가 개인 연락을 보냈다, 열어서 답할 수 있다는 것(선배 매니저)."
     },
-    "tile": "(자리글)",
-    "card": "(자리글)",
-    "confirm": "(자리글)",
-    "approach": "(자리글)",
-    "start": "(자리글)",
-    "end": "(자리글)",
-    "link": "(자리글)"
+    "tile": "자, [[오전]] 일정부터 잡아 볼까요?",
+    "card": "자, 오늘은 [[넷이 같이]] 맞춰보죠.",
+    "confirm": "좋은데요? 그걸로 하죠. 아래 [[넣기]] 버튼 눌러봐요.",
+    "approach": "[[선생님]]이 잡아줄까요, [[애들끼리]] 먼저 해볼까요?",
+    "start": "일정 잡혔으니까, 이제 [[하루 시작]]해볼까요?",
+    "end": "됐어. [[하루 마치기]] 누르고 퇴근해.",
+    "link": "[[준희한테 온 톡]]을 열고 답해 봐요."
   }
 }

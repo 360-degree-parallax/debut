@@ -13,6 +13,7 @@ import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
 import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
+import { recShown, scenesOn, tutCardGreet, tutAfterReply, tutLinkLines, tutLinkReplies, tutMarkNamed } from './tutscene';
 
 export const TUT = tutorialJson;
 const ROLE = { ceo: '대표', trainer: '트레이너', member: '멤버' } as const;
@@ -33,6 +34,8 @@ export interface FixedIntroView {
   members: { id: string; name: string; position: string | null; face: FaceSpec; greet: string }[];
   open: string;
   skip: string;
+  /** Codex 대본으로 시작한 새 저장(소개 장면은 화면이 tutscene에서 읽음) */
+  script: boolean;
   /** step 'name' · 'named'일 때만(이름 칸 글 · 카드) */
   name?: { placeholder: string; confirm: string; maxLen: number; title: string; text: string };
 }
@@ -46,7 +49,7 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
   const fill = (t: string, name: string) => render(t, { 이름: name, 회사: st.company.name }) ?? t.replace(/\{[^}]*\}/g, '');
   if (f.intro === 'door') {
     return {
-      step: 'door', narration: TUT.door.narration,
+      step: 'door', script: !!f.script, narration: TUT.door.narration,
       lines: A.intro.map((text) => ({ who: 'ceo', role: ROLE.ceo, text })),
       members: [], open: A.action, skip: TUT.door.skip,
     };
@@ -54,7 +57,7 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
   if (f.intro === 'name') {
     const named = !!st.naming?.group;
     return {
-      step: named ? 'named' : 'name', narration: TUT.name.narration, lines: [], members: [], open: TUT.greet.open, skip: '',
+      step: named ? 'named' : 'name', script: !!f.script, narration: TUT.name.narration, lines: [], members: [], open: TUT.greet.open, skip: '',
       name: {
         placeholder: TUT.name.placeholder, confirm: TUT.name.confirm, maxLen: R.naming.maxLen, title: TUT.name.title,
         text: render(NAMING_TEXT.group.brief, { 그룹: st.group.name }) ?? '',
@@ -62,11 +65,11 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
     };
   }
   return {
-    step: 'greet', narration: TEAM_CARD.lead[0] ?? '',
+    step: 'greet', script: !!f.script, narration: TEAM_CARD.lead[0] ?? '',
     lines: [],
     members: st.members.map((m) => ({
       id: m.id, name: m.name, position: m.position ?? null, face: faceSpec(m.id),
-      greet: fill((TEAM_CARD.greet[m.id] ?? TEAM_CARD.greet['default']!)[0]!, m.name),
+      greet: (f.script ? tutCardGreet(st, m.id) : null) ?? fill((TEAM_CARD.greet[m.id] ?? TEAM_CARD.greet['default']!)[0]!, m.name),
     })),
     open: TUT.greet.open, skip: TUT.door.skip,
   };
@@ -153,7 +156,7 @@ export interface FixedRecord { head: string; lines: string[] }
 /** 「오늘 기록」: 오늘 쓴 합동 연습의 결과 한 줄(밤 화면). 기록에 맞는 줄만 — 결과가 없으면 null(새 사건 · 성공을 만들어 붙이지 않음). */
 export function fixedRecord(st: GameState): FixedRecord | null {
   const f = fixedOf(st);
-  if (!f || (st.phase !== 'night' && st.phase !== 'running')) return null;
+  if (!f || (st.phase !== 'night' && st.phase !== 'running') || recShown(st)) return null; // 대본 장면이 그 줄을 이미 보여 줬으면 접음(겹침 방지)
   const rec = f.second?.day === st.day ? f.second : f.first?.day === st.day ? f.first : null;
   if (!rec) return null;
   return { head: TUT.record.head, lines: [jointLine(rec, rec === f.first && rec !== f.second)] };
@@ -180,7 +183,7 @@ export function sendLink(st: GameState, R: Rules): ChatThread | null {
   const at = absNow(st);
   const t: ChatThread = {
     id: LINK_THREAD, kind: 'member', room: from, tpl: LINK_THREAD, members: [from], at,
-    lines: TUT.link.lines.map((text, i) => ({ at: at + i, from, text })),
+    lines: tutLinkLines(st, R, 'd2', from, at),
     turn: 0, status: 'wait', read: false, chosen: [], vars: {},
   };
   ch.threads.push(t);
@@ -226,7 +229,25 @@ export function laterLink(st: GameState): boolean {
 export function tutTpl(t: ChatThread): Tpl | undefined {
   if (t.tpl !== LINK_THREAD) return undefined;
   return {
-    id: t.tpl, trig: 'slot', topic: 'tutorial', open: TUT.link.lines[0] ?? '',
-    turns: [{ replies: TUT.link.replies.map((r) => ({ id: r.id, label: r.label, eff: r.eff })) }],
+    id: t.tpl, trig: 'slot', topic: 'tutorial', open: t.lines[0]?.text ?? TUT.link.lines[0] ?? '',
+    // 답 글 · 효과: 라벨은 Codex 대본(tutorial-scenes.json links.d2), 효과 크기는 예전 그대로(tutorial.json link.replies)
+    turns: [{ replies: TUT.link.replies.map((r) => ({ id: r.id, label: tutLinkReplies('d2').find((x) => x.id === r.id)?.label ?? r.label, eff: r.eff })) }],
   };
 }
+
+/** 안준희 방에서 답을 고른 직후(chat.replyChat이 부름): 대본의 이어지는 줄을 붙이고 「준희 부탁」 답을 분기 칸에 저장. */
+export function afterLinkReply(st: GameState, t: ChatThread, optId: string, at: number): void {
+  if (t.tpl !== LINK_THREAD) return;
+  tutAfterReply(st, 'd2', t, optId, at);
+}
+/** 소개 2장 전화 장면의 이름 칸: 매니저 이름 저장(1~12자, 공백 정리). 잘못된 이름이면 오류 글. */
+export function nameManager(st: GameState, raw: string, R: Rules): string | null {
+  const f = fixedOf(st);
+  if (!f) return NAMING_TEXT.errors.empty;
+  const c = cleanName(raw, R);
+  if (!c.ok) return c.error;
+  st.manager.name = c.name.slice(0, 12);
+  tutMarkNamed(st);
+  return null;
+}
+export { scenesOn };

@@ -406,12 +406,13 @@ function FandomTodo({ s, run }: { s: GameState; run: Run }) {
   const [open, setOpen] = useState(false);
   const [nm, setNm] = useState('');
   const [err, setErr] = useState<string | null>(null);
-  if (!fandomNameDue(s, R)) return null;
+  const [saved, setSaved] = useState(false); // 저장 성공 직후 한 줄(T05) — 줄이 사라져도 이 화면에서는 남김
   const F = TUT.fandom;
+  if (!fandomNameDue(s, R)) return saved ? <p class="fandom-done contact-text" role="status">{F.done}</p> : null;
   const submit = () => {
     const c = cleanName(nm, R);
     if (!c.ok) { setErr(c.error); return; }
-    run((x) => { const e = act.t4.nameFandom(x, c.name); if (e) setErr(e); });
+    run((x) => { const e = act.t4.nameFandom(x, c.name); if (e) setErr(e); else setSaved(true); });
   };
   return (
     <ul class="contacts fandom-todo">

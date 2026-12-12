@@ -11,7 +11,9 @@ import {
   type CastBlock,
 } from '../core/opening';
 import { act, R } from '../game';
-import { fixedIntroView } from '../core/fixed4';
+import { fixedIntroView, fixedOf } from '../core/fixed4';
+import { managerNamed, tutScene, tutView, type TutView } from '../core/tutscene';
+import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
 import { BodySprite } from './BodySprite';
@@ -352,7 +354,12 @@ export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
 
 // ── 새 저장 첫 출근 · 단체 인사(DEC-114, 07-ideation/first-two-days-tutorial-flow.md 화면 1 · 2) ──
 // 네 명은 이미 배정됨. 소개 버튼은 화면만 넘기고(기록만 저장), 「안내 건너뛰기」도 일정 · 재화를 안 바꿈. 프로필은 선택 — 닫으면 같은 화면.
+/** 첫 출근 · 단체 인사: Codex 대본으로 시작한 판은 대본 화면(ScriptIntro), 옛 저장 · 시험 시작은 예전 화면. */
 export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
+  return fixedIntroView(s)?.script ? <ScriptIntro s={s} run={run} /> : <FixedIntroLegacy s={s} run={run} />;
+}
+
+function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
   const v = fixedIntroView(s);
   const [prof, setProf] = useState<string | null>(null);
   const [nm, setNm] = useState('');
@@ -444,6 +451,145 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
+
+// ── Codex 대본 프롤로그 · 소개(DAY 1) ───────────────────
+const rawView = (s: GameState, id: string): TutView => tutView(s, R, tutScene(id)!);
+const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapter: 'DAY 1', lines: [], choice: null, after: [], end: null, rec: false };
+
+/** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 일신기획 도착 → 성별 → SET 2 첫 선택 → 첫 출근. */
+export function Prologue4({ s, run }: { s: GameState; run: Run }) {
+  const [step, setStep] = useState<'a' | 'b'>('a');
+  const [g, setG] = useState<ManagerGender | null>(null);
+  if (step === 'a') {
+    return (
+      <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')}
+        hideEnd={!g}
+        extra={(
+          <div class="pro-field" role="group" aria-label="성별">
+            <span class="pro-cap">성별</span>
+            <div class="pro-gender">
+              {([['f', '여성'], ['m', '남성']] as const).map(([k, l]) => (
+                <button key={k} class={`big ${g === k ? 'on' : ''}`} aria-pressed={g === k} onClick={() => { setG(k); run((x) => act.tut.gender(x, k)); }}>{l}</button>
+              ))}
+            </div>
+            {g && <button class="primary big" onClick={() => setStep('b')}>다음</button>}
+          </div>
+        )} />
+    );
+  }
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="출근한다" />;
+}
+
+function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
+  const [nm, setNm] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const submit = () => setErr(onSubmit(nm));
+  return (
+    <label class="pro-field t4-name">
+      <span class="nm-row">
+        <input value={nm} maxLength={maxLen + 4} placeholder={placeholder} aria-label={placeholder}
+          onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+        <button class="primary" disabled={!nm.trim()} onClick={submit}>{confirm}</button>
+      </span>
+      {err && <p class="err small" role="alert">{err}</p>}
+    </label>
+  );
+}
+
+function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroView>>; meet: (id: string) => void }) {
+  return (
+    <div class="team-intro" aria-label="담당 네 명">
+      <h2>우리 팀 <span class="muted">{v.members.length}명</span></h2>
+      <ul class="ti-list t4-four">
+        {v.members.map((m) => (
+          <li key={m.id}>
+            <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
+              <span class="roster-pixel-frame roster-pixel-list ti-body-px"><BodySprite id={m.id} scale={2} fallback={<RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} />} /></span>
+              <span class="ti-body">
+                <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
+                <span class="ti-greet">{m.greet}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** 새 저장 DAY 1 소개(Codex 대본): 문 앞 → 연습실 전화(매니저 이름) → 첫 만남(인사 질문) → 그룹 이름 → 이름 카드. 「안내 건너뛰기」는 이름 칸 두 개만 남김. */
+function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
+  const v = fixedIntroView(s)!;
+  const f = fixedOf(s)!;
+  const [sub, setSub] = useState<'door' | 'call' | 'callb' | 'skipname'>('door');
+  const [prof, setProf] = useState<string | null>(null);
+  const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
+  const named = managerNamed(s);
+  const managerField = (after: () => void) => (
+    <NameField placeholder="매니저 이름" confirm={v.name?.confirm ?? '확인'} maxLen={R.naming.maxLen}
+      onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.tut.nameManager(x, c.name); }); if (!e) after(); return e; }} />
+  );
+  let stage;
+  if (v.step === 'door') {
+    if (sub === 'door') {
+      stage = (
+        <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.door')} run={run} keep hideEnd
+          extra={(
+            <ol class="choices">
+              <li><button class="choice k-go" onClick={() => setSub('call')}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+              <li><button class="choice k-back" onClick={() => (named ? run((x) => act.t4.done(x, true)) : setSub('skipname'))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
+            </ol>
+          )} />
+      );
+    } else if (sub === 'call') {
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call')} run={run} keep controls={named} hideEnd={!named} onEnd={() => setSub('callb')} extra={named ? null : managerField(() => setSub('callb'))} />;
+    } else if (sub === 'callb') {
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call-b')} run={run} keep onEnd={() => run((x) => act.t4.next(x))} />;
+    } else {
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={BLANK} run={run} keep controls={false} hideEnd extra={managerField(() => run((x) => act.t4.done(x, true)))} />;
+    }
+  } else if (v.step === 'greet') {
+    stage = (
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.greet')} run={run} keep hideEnd
+        extra={(
+          <>
+            <TeamCards v={v} meet={meet} />
+            <ol class="choices">
+              <li><button class="choice k-go" onClick={() => run((x) => act.t4.done(x, false))}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+            </ol>
+          </>
+        )}>
+        {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+      </TutScene>
+    );
+  } else if (v.step === 'name') {
+    stage = (
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.name')} run={run} keep controls={false} hideEnd
+        extra={(
+          <NameField placeholder={v.name!.placeholder} confirm={v.name!.confirm} maxLen={v.name!.maxLen}
+            onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, c.name); }); return e; }} />
+        )} />
+    );
+  } else {
+    stage = (
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.named')} run={run} keep hideEnd
+        extra={(
+          <>
+            <div class="rcard g-none t4-name-card" role="status">
+              <div class="rc-head"><b>{v.name!.title}</b></div>
+              <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name!.text}</p></div>
+            </div>
+            <ol class="choices">
+              <li><button class="choice k-go" onClick={() => run((x) => act.t4.done(x, false))}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+            </ol>
+          </>
+        )} />
+    );
+  }
+  return stage;
+}
+
 // ── 7일째 대표 첫 주 보고(노트북 미니) ─────────────────
 export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: Run }) {
   const W = OPENING_TEXT.weekReport;
@@ -479,8 +625,8 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
           <>
             <h3>{t.compare.head}</h3>
             <ul class="mb-list wb-compare">
-              <li>{t.compare.first}</li>
-              <li>{t.compare.recent}</li>
+              <li><b>{t.compare.firstLabel}</b> · {t.compare.first}</li>
+              <li><b>{t.compare.recentLabel}</b> · {t.compare.recent}</li>
               {t.compare.change && <li>{t.compare.change}</li>}
             </ul>
           </>

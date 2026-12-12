@@ -28,6 +28,12 @@
     "scene/day7-report": {
       "bg": "ceo-office"
     },
+    "tut/office": {
+      "bg": "ceo-office"
+    },
+    "tut/practice": {
+      "bg": "practice-room"
+    },
     "prologue/office": {
       "bg": "ceo-office"
     },

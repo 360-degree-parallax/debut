@@ -483,6 +483,10 @@ export interface FixedState {
   /** 첫 LINK(안준희): none → sent(방에 한 번 넣음) → opened | later. 날짜 = 보낸 날 */
   link: 'none' | 'sent' | 'opened' | 'later';
   linkDay: number | null;
+  /** Codex 첫 주 대본(2026-12-13)으로 시작한 새 저장 = true. 없음(옛 저장 · 시험용 직접 시작) = 예전 소개 · 예전 첫 7일 대화 그대로 */
+  script?: boolean;
+  /** 첫 주 대본 분기 칸(문자열만): 고른 답 · 준희 부탁 · 이행 여부 · 먼저 연락한 멤버 · 공식 글 · 회의 선택 등. 없음 = 기본 분기 (core/tutscene.ts) */
+  flags?: Record<string, string>;
 }
 /** 첫 주 성장 한 줄: 공개 실력(수첩 막대와 같은 값)의 셀렉 때 → 보고 날. */
 export interface WeekGrowth {

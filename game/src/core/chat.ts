@@ -18,7 +18,8 @@ import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
-import { tutTpl } from './fixed4';
+import { afterLinkReply, tutTpl } from './fixed4';
+import { tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { voiceCard } from '../text/voice';
 
@@ -638,6 +639,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const say = r.say ?? (o.line ? CHAT.lineDefault[0]!.say : undefined);
   if (say) voice(st, who, say, t.vars, evId, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from, text: x }));
   applyChatEffects(st, evId, t.members, toEffects(r.eff, scale), R, t.vars['_other']);
+  afterLinkReply(st, t, optId, at + 1 + (say ? 1 : 0)); // 첫 주 대본: 안준희 첫 LINK 답 뒤 이어지는 줄(다른 방은 아무 일 없음)
   if (who && t.kind !== 'outsider') {
     if (r.tone === 'hurt') bump(st, who, C(R).bond.hurtStrain, R);
     else if (r.tone === 'warm' || (!o.line && r.tone !== 'line')) bump(st, who, -C(R).bond.warmRelief, R);
@@ -786,6 +788,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   if (kind === 'call' && (ch.callDay === st.day || !callOpen(st, R) || ch.call?.status === 'ring' || ch.call?.status === 'live')) return null;
   if (kind !== 'call' && sentFirstToday(st, to, kind)) return null; // 같은 방 같은 날 같은 첫 마디는 한 번만
   ch.firstLeft -= 1;
+  tutFirst(st, to); // 첫 주 대본: DAY 4에 처음 연락한 멤버를 기록(6일째 자료 검토 · 4일째 저녁 장면)
   // 시간 순서: 멤버 답도 보낸 분과 같은 분에 두고(화면 정렬이 안정 정렬) → 두 번 보내도 보냄 → 답 → 보냄 → 답 순서
   const at = Math.max(absNow(st), roomTail(st, to) + 1); // 방에 이미 뒤 시각 줄(밤에 도착한 대화 등)이 있으면 그 뒤로
   const id = `c${st.day}.${ch.seq++}:first-${kind}:${to}`;
