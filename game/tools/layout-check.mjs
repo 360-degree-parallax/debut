@@ -33,7 +33,11 @@ async function measure(page) {
     const inner = [...document.querySelectorAll('main, .pane-today, .faces, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log, .nb-body')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
-    return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
+    // 눌림 칸(선택지 · 카드 버튼) 안 글이 칸 밖으로 넘치면(자식 아래쪽이 칸 아래보다 2px 넘게 처짐) 겹침으로 본다
+    const clip = [...document.querySelectorAll('.chat-opt, .choice, .ti-member, .nb-mcard, .sel-open')]
+      .filter((b) => b.offsetParent !== null && b.scrollHeight > b.clientHeight + 1)
+      .map((b) => b.className.split(' ')[0]);
+    return { clip, w: d.scrollWidth <= d.clientWidth && !clip.length, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
   });
 }
 
@@ -530,7 +534,7 @@ await browser.close();
 const bad = rows.filter((r) => !r.w || !r.h);
 console.log('| 테마 | 크기 | 화면 | 가로 | 세로 | 안에서 스크롤 |');
 console.log('|---|---|---|---|---|---|');
-for (const r of rows) console.log(`| ${r.theme} | ${r.size} | ${r.name} | ${r.w ? 'OK' : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
+for (const r of rows) console.log(`| ${r.theme} | ${r.size} | ${r.name} | ${r.w ? 'OK' : r.clip?.length ? `글 넘침 ${r.clip.join(',')}` : `넘침 ${r.sw}/${r.cw}`} | ${r.h ? 'OK' : `넘침 ${r.sh}/${r.ih}`} | ${r.inner?.join(', ') || '-'} |`);
 for (const t of THEMES) {
   const n = rows.filter((r) => r.theme === t).length, b = bad.filter((r) => r.theme === t).length;
   console.log(`${t}: 화면 ${n}개 중 ${b ? `안 맞는 곳 ${b}` : '모두 통과'}`);
