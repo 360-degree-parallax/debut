@@ -16,7 +16,7 @@ import { Face } from './Face';
 import { BodySprite } from './BodySprite';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
-import { VnStage, type VnCast } from './VnStage';
+import { VnStage, type VnCast, type VnLine } from './VnStage';
 import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
 import './opening.css';
@@ -26,6 +26,12 @@ import { Dur, Money, Num } from './num';
 type Run = (f: (s: GameState) => unknown) => void;
 
 // ── 프롤로그 ───────────────────────────────────────
+// 비주얼 노벨 장면(VnStage). 줄은 모두 data(opening.json prologue.office · naming.json company)에서 오고, 입력 칸 · 버튼은 마지막 줄 뒤 선택지 칸에 뜸.
+// 엔진 호출(act.nameCompany · act.prologue)과 검사(cleanName)는 예전 카드 때와 같다.
+const PRO_BG = 'scene/ceo-office.png';
+const CEO: VnCast[] = [{ id: 'ceo', kind: 'npc' }];
+const ceoLine = (text: string): VnLine => ({ who: 'ceo', name: '대표', text });
+
 export function Prologue({ run }: { run: Run }) {
   const P = OPENING_TEXT.prologue;
   const [step, setStep] = useState(1); // (톡 장면은 뺌, 사용자 2026-12-12) 1 사무실 · 이름 → 2 회사 이름(DEC-091) → 3 질문
@@ -35,58 +41,58 @@ export function Prologue({ run }: { run: Run }) {
   const [coErr, setCoErr] = useState<string | null>(null);
   const C = NAMING_TEXT.company;
   const coOk = () => { const c = cleanName(co, R); if (!c.ok) { setCoErr(c.error); return; } setCo(c.name); setCoErr(null); setStep(3); };
-  return (
-    <section class="prologue">
-      {step === 1 && (
-        <>
-          <h2>상가 2층</h2>
-          {P.office.map((t, i) => <p key={i}>{t}</p>)}
-          <label class="pro-field">
-            <span>이름</span>
-            <input value={name} maxLength={12} placeholder="매니저 이름" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
-          </label>
-          <div class="pro-field">
-            <span>성별</span>
-            <div class="row">
-              {([['f', '여성'], ['m', '남성']] as const).map(([g, l]) => (
-                <button key={g} class={`big ${gender === g ? 'on' : ''}`} aria-pressed={gender === g} onClick={() => setGender(g)}>{l}</button>
-              ))}
-            </div>
-          </div>
-          <button class="primary big" disabled={!name.trim() || !gender} onClick={() => setStep(2)}>서류를 낸다</button>
-        </>
-      )}
-      {step === 2 && (
-        <>
-          <h2>회사 이름</h2>
-          {C.ceo.map((t, i) => <p key={i}>{t}</p>)}
-          <div class="pro-picks" role="group" aria-label="보기 이름">
-            {C.suggestions.map((n) => (
-              <button key={n} class={`pro-pick ${co === n ? 'on' : ''}`} aria-pressed={co === n} onClick={() => { setCo(n); setCoErr(null); }}>{n}</button>
-            ))}
-          </div>
-          <label class="pro-field">
-            <span>직접 쓰기</span>
-            <input value={co} maxLength={R.naming.maxLen + 4} placeholder="회사 이름" onInput={(e) => { setCo((e.target as HTMLInputElement).value); setCoErr(null); }} />
-          </label>
-          {coErr && <p class="err small" role="alert">{coErr}</p>}
-          <button class="primary big" disabled={!co.trim()} onClick={coOk}>이 이름으로 한다</button>
-        </>
-      )}
-      {step === 3 && (
-        <>
-          <h2>대표</h2>
-          <p class="muted small">{C.after.replace('{회사}', co)}</p>
-          <p>{P.question}</p>
-          <div class="opts">
-            {P.answers.map((a) => (
-              <button key={a.id} class="opt big" onClick={() => run((x) => { act.nameCompany(x, co); act.prologue(x, name, gender!, a.id); })}>{a.label}</button>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
+  const nameOk = !!name.trim() && !!gender;
+  const stage = (key: string, art: string, chapter: string, lines: VnLine[], choices: ComponentChildren) => (
+    <VnStage key={key} class="prologue" attrs={{ 'data-step': key }} controls={false} label={lines.map((l) => l.text).join(' ')}
+      bg={hasArt(PRO_BG) ? PRO_BG : null} art={art} chapter={chapter} cast={CEO} lines={lines} choices={choices} />
   );
+  if (step === 1) {
+    return stage('1', 'prologue/office', '상가 2층', P.office.map((l) => ({ who: l.who, name: l.who ? '대표' : '', text: l.text })), (
+      <>
+        <label class="pro-field">
+          <span class="pro-cap">이름</span>
+          <input value={name} maxLength={12} placeholder="매니저 이름" aria-label="이름"
+            onInput={(e) => setName((e.target as HTMLInputElement).value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && nameOk) setStep(2); }} />
+        </label>
+        <div class="pro-field" role="group" aria-label="성별">
+          <span class="pro-cap">성별</span>
+          <div class="pro-gender">
+            {([['f', '여성'], ['m', '남성']] as const).map(([g, l]) => (
+              <button key={g} class={`big ${gender === g ? 'on' : ''}`} aria-pressed={gender === g} onClick={() => setGender(g)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <button class="primary big" disabled={!nameOk} onClick={() => setStep(2)}>서류를 낸다</button>
+      </>
+    ));
+  }
+  if (step === 2) {
+    return stage('2', 'prologue/company', '회사 이름', C.ceo.map(ceoLine), (
+      <>
+        <div class="pro-picks" role="group" aria-label="보기 이름">
+          {C.suggestions.map((n) => (
+            <button key={n} class={`pro-pick ${co === n ? 'on' : ''}`} aria-pressed={co === n} onClick={() => { setCo(n); setCoErr(null); }}>{n}</button>
+          ))}
+        </div>
+        <label class="pro-field">
+          <span class="pro-cap">직접 쓰기</span>
+          <input value={co} maxLength={R.naming.maxLen + 4} placeholder="회사 이름" aria-label="회사 이름 직접 쓰기"
+            onInput={(e) => { setCo((e.target as HTMLInputElement).value); setCoErr(null); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && co.trim()) coOk(); }} />
+        </label>
+        {coErr && <p class="err small" role="alert">{coErr}</p>}
+        <button class="primary big" disabled={!co.trim()} onClick={coOk}>이 이름으로 한다</button>
+      </>
+    ));
+  }
+  return stage('3', 'prologue/question', '대표', [ceoLine(C.after.replace('{회사}', co)), ceoLine(P.question)], (
+    <div class="opts">
+      {P.answers.map((a) => (
+        <button key={a.id} class="opt big" onClick={() => run((x) => { act.nameCompany(x, co); act.prologue(x, name, gender!, a.id); })}>{a.label}</button>
+      ))}
+    </div>
+  ));
 }
 
 // ── 캐스팅 ─────────────────────────────────────────

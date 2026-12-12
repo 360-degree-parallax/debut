@@ -28,6 +28,15 @@
     "scene/day7-report": {
       "bg": "ceo-office"
     },
+    "prologue/office": {
+      "bg": "ceo-office"
+    },
+    "prologue/company": {
+      "bg": "ceo-office"
+    },
+    "prologue/question": {
+      "bg": "ceo-office"
+    },
     "intro/door": {
       "bg": "ceo-office"
     },
