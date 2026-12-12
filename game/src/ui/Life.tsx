@@ -1,5 +1,6 @@
 // 탈퇴 대화 · 기사 대응 안내 · 명절 운동대회 · 복면 노래 예능 장면(DEC-093).
 // 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
+import { vnClock } from './vn-logic';
 import { useState } from 'preact/hooks';
 import { annualView, type AnnualScene } from '../core/annual';
 import { exitView } from '../core/exit';
@@ -36,6 +37,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
       modal="wide"
       art={`exit/${v.step}`}
       chapter={v.title}
+      clock={vnClock(s)}
       cast={member ? [{ id: member, kind: 'member' }] : []}
       lines={lines}
       banner={<><p class="life-kicker">{v.name} · 따로 보자는 연락</p><h2 class="life-title">{v.title}</h2></>}
@@ -86,6 +88,7 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
       modal="wide"
       art={`annual/${sc.kind}`}
       chapter={v.title}
+      clock={vnClock(s)}
       lines={v.lines.map((text) => ({ who: '', name: '', text }))}
       banner={<><p class="life-kicker">{v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
       choices={(

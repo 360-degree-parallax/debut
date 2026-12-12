@@ -118,4 +118,27 @@ describe('움직임', () => {
     expect(motionOf('sched_rest', T).css).toBe('breathe');
     expect(motionOf('co_ceo', T)).toEqual(T.default);
   });
+
+  it('데뷔 전에는 「계약 n년차」가 안 나옴(새 저장 · 옛 흐름 · 빠른 시작 · 데뷔 뒤)', () => {
+    const last = R.opening.checkpoints.find((c) => c.debut)!;
+    // 새 fixed4 저장: opening 있음 · debutDay null
+    const a = fresh();
+    a.company.debutDay = null; a.opening = { extensions: 0 } as never; a.day = 0;
+    expect(clockLabel(a, R)).toEqual({ kind: 'debut', n: last.day });
+    // 빠른 시작(시험 멤버) DAY 1: opening 없음 · debutDay 0 자리값 · 첫 평가 전 → 예전 줄(null), 년차 아님
+    const q = fresh();
+    expect(q.opening).toBeNull(); expect(q.company.debutDay).toBe(0); q.day = 0;
+    expect(clockLabel(q, R)).toBeNull();
+    q.day = 3;
+    expect(clockLabel(q, R)).toBeNull();
+    // 옛 흐름: 평가 끝난 저장은 년차
+    q.checkpoint = { ...q.checkpoint, done: true };
+    expect(clockLabel(q, R)?.kind).toBe('year');
+    // 데뷔한 창업 저장(데뷔일 > 0)은 년차
+    const d = fresh();
+    d.opening = { extensions: 0 } as never; d.company.debutDay = 50; d.day = 49;
+    expect(clockLabel(d, R)).toEqual({ kind: 'debut', n: 1 });
+    d.day = 50;
+    expect(clockLabel(d, R)).toEqual({ kind: 'year', year: 1 });
+  });
 });

@@ -111,7 +111,7 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
       <div ref={bubbleRef} class={`coach-bubble ${down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
         <span class="coach-face" aria-hidden="true"><NpcFace who={cand.guide} size={48} /></span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
-        <button ref={skipRef} type="button" class="coach-skip" onClick={() => run((z) => act.skipTips(z))}>{COACH.skip}</button>
+        <button ref={skipRef} type="button" class="coach-skip" onClick={() => run((z) => act.coachOff(z))}>{COACH.skip}</button>
       </div>
     </div>
   );

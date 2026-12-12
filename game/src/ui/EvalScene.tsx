@@ -1,5 +1,6 @@
 // 월말 · 데뷔 평가 장면(DEC-117, 새 저장만): A급 도장 카드(얇은 은박 2px) — 통과 · 미달 도장 + 기준 대 팀 본업 평균(공개 값만).
 // 데뷔 평가 미달이면 같은 카드에 연장 장면(기존 글 opening.json lines.debutFail · debutShort). 숨김 값 · 신임 변화량은 안 보임.
+import { vnClock } from './vn-logic';
 import { useEffect } from 'preact/hooks';
 import openingJson from '../../data/opening.json';
 import { MORNING, evalView } from '../core/morning';
@@ -29,6 +30,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       bg={hasArt(scene) ? scene : null}
       art={v.pass ? 'eval/pass' : 'eval/fail'}
       chapter={v.name}
+      clock={vnClock(s)}
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
         { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저

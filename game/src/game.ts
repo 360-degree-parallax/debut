@@ -20,6 +20,7 @@ import type { TaskResult } from './core/tasks';
 import {
   SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
 } from './core/hand';
+import { coachOff } from './core/coach';
 import { markAskResultsSeen } from './core/raising';
 import type { SlotId, SlotPick } from './core/model';
 import {
@@ -293,6 +294,7 @@ export const act = logged({
   fw: { seen: (st: GameState, key: string) => fwMark(st, key) },
   /** 지난주 요청 결과를 한 번 보여 줬음(DEC-120 ⑥). 효과 · 난수 없음 */
   raising: { seen: (st: GameState) => markAskResultsSeen(st) },
+  coachOff: (st: GameState) => coachOff(st),
   skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능이 열렸다.'); },
   cast: (st: GameState, route: CastRoute) => castRoute(st, route, R, F),
   sign: (st: GameState, id: string) => {

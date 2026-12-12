@@ -459,6 +459,8 @@ export interface FixedState {
   /** 1 첫 출근 → 2 단체 인사 → 3 그룹 이름 짓기(DEC-117) → done(오늘 일정). 건너뛰기도 이름은 지음 */
   intro: 'door' | 'greet' | 'name' | 'done';
   skipped: boolean;
+  /** DEC-122 ④: 튜토리얼 강조(코치) 「건너뛰기」 = 안내만 끔. 기능 열림(skipTips)과 별개 · 옛 저장은 없음 = 켜짐 */
+  coachOff?: boolean;
   /** 첫 합동 연습 카드를 보장해 준 날(중복 지급 막기) */
   cardDays: number[];
   /** 첫 합동 연습 결과(한 번만 적음, DAY 7 비교 기준) · 둘째 날 방식 결과 · 가장 최근 합동 연습 */

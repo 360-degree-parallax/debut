@@ -1,4 +1,5 @@
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
+import { vnClock } from './vn-logic';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { incidentDef, optionOpen } from '../core/incidents';
@@ -14,7 +15,7 @@ import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type Task
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4 } from '../core/opening';
-import { MORNING, morningKinds, pickMorning, type MorningKind } from '../core/morning';
+import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
 import { EvalScene } from './EvalScene';
 import { linkOpen } from '../core/chat';
@@ -113,6 +114,7 @@ export function App() {
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
   const revealRef = useRef<typeof reveal>(null);
+  const askShown = useRef(false); // 아침 창에 지난주 요청 결과 한 줄을 보여 줬나(DEC-122)
   revealRef.current = reveal;
   const redraw = () => {
     st.current.lastReal = Date.now();
@@ -206,6 +208,11 @@ export function App() {
       <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
     </Modal>
   );
+  // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
+  const askLine = pick?.modal ? morningAskLine(s) : null;
+  if (askLine) askShown.current = true;
+  const modalNow = pick?.modal ?? null;
+  if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
@@ -240,6 +247,7 @@ export function App() {
           );
         })}
       </nav>
+      {askLine && <p class="morning-ask" role="status">{askLine}</p>}
       {pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
@@ -434,6 +442,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         class="inc-vn"
         art={`incident/${inc.id}`}
         chapter={def.title}
+        clock={vnClock(s)}
         cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
         lines={lines}
         banner={head}

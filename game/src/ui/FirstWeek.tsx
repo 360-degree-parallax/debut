@@ -1,6 +1,7 @@
 // 첫 7일 대화형 튜토리얼 화면(DEC-100 · Codex 대본). 비주얼 노벨 화면(VnStage): 전신 도트 + 아래 글 상자, 탭해서 한 줄씩, 끝에서 기존 화면을 여는 버튼.
 // 어느 장면 · 분기는 core/firstweek.ts(fwPick)가 상태에서 고름. 여기는 그리고 「봤음」만 저장 — 난수 · 효과 없음, 버튼은 이동만.
 // 대화 도중 새로고침하면 그 날 장면을 처음부터 다시 읽음(저장은 마지막 버튼 · 건너뛰기 때만).
+import { vnClock } from './vn-logic';
 import { FW, fwPick, fwResolve, type FwTarget, type FwView } from '../core/firstweek';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
@@ -26,6 +27,7 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
       bg={scene}
       art={`scene/${v.scene}`}
       chapter={FW.ui.vn.chapterDay.replace('{n}', String(s.day + 1))}
+      clock={vnClock(s)}
       cast={cast}
       lines={v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text }))}
       onSkip={done}
