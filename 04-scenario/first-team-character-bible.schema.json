@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "const": 3
     },
     "status": {
       "const": "proposal"
@@ -35,7 +35,10 @@
           "beats",
           "leverage",
           "blindSpot",
-          "pleasure"
+          "pleasure",
+          "hook",
+          "firstImpression",
+          "careerNote"
         ],
         "properties": {
           "id": {
@@ -160,6 +163,21 @@
             "maxLength": 400
           },
           "pleasure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "hook": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "firstImpression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "careerNote": {
             "type": "string",
             "minLength": 1,
             "maxLength": 400
