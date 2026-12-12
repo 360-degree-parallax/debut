@@ -7,6 +7,7 @@ import type { NamingState } from './naming';
 import type { LifeState } from './life';
 import type { TeamState } from './team';
 import type { AlumniState } from './alumni';
+import type { FollowState } from './followup';
 
 export const SAVE_VERSION = 6; // 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
@@ -324,6 +325,8 @@ export interface GameState {
   team?: TeamState | null;
   /** 떠난 멤버 근황(DEC-098, alumni.ts): 떠난 사람 · 숨은 갈 길 · 소식 날짜. 없으면 처음 떠날 때 만듦(선택 칸 — 판 번호 그대로 6) */
   alumni?: AlumniState | null;
+  /** 결과 후속 기록(P0-3, followup.ts): 업무 결과 → 사내 기록 · LINK 톡 · 다음 아침 대응 카드. 없으면 처음 기록할 때 만듦(선택 칸 — 판 번호 그대로 6) */
+  followups?: FollowState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
@@ -356,6 +359,8 @@ export interface HandCard {
   need: string | null; // 급한 일이면 data/hand.json urgent id
   day: number; // 들어온 날
   expires: number; // 이 날까지 쓸 수 있음
+  /** 결과 후속 대응 카드면 그 결과 기록 id(followup.ts, 선택 칸) */
+  follow?: string;
 }
 /** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out). */
 export type SlotPick =

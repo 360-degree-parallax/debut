@@ -8,6 +8,7 @@ import type { Rules } from './config';
 import { activityMorning, isLocked } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { forceIncident, incidentDef } from './incidents';
+import { followCards, markCard } from './followup';
 import { IDOL_TYPES, idolMargin } from './idol';
 import { SKILL_LABEL } from './labels';
 import { competenceLevel } from './manager';
@@ -257,7 +258,15 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   h.rerolls = 0;
   h.slots = { am: null, pm: null };
   h.played = {};
-  drawCards(st, first ? R.hand.draw.firstDay : R.hand.draw.perDay, R);
+  // 결과 후속 대응 카드(P0-3, followup.ts): 그날 뽑기 몫 안에서 먼저
+  let fu = 0;
+  for (const c of followCards(st, R, h.cards)) {
+    const card = addCard(st, h, { kind: c.kind, task: c.task, approach: c.approach, members: c.members, reason: c.reason, need: null, days: c.days, weight: 1 }, R);
+    card.follow = c.follow;
+    markCard(st, c.follow, card.uid);
+    fu++;
+  }
+  drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R);
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   return note;
 }
