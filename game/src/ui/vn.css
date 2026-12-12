@@ -5,6 +5,7 @@
 .vn-frame { flex: none; max-width: 100%; position: relative; background: var(--t-bg); }
 .vn-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(to bottom, var(--t-surface-2), var(--t-bg)); }
 .vn-cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vn-bust { position: absolute; bottom: 0; left: 50%; height: 100%; max-width: 100%; transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; z-index: 2; }
 .vn-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
 .vn-actors { position: absolute; left: 0; right: 0; height: 0; }
 .vn-actor { position: absolute; bottom: 0; transform: translateX(-50%); z-index: 2; line-height: 0; image-rendering: pixelated; transition: filter .15s; }

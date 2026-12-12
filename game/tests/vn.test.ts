@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { vnKeys, vnImage } from '../src/ui/vn-art';
+import { cgName, vnBust, vnImage } from '../src/ui/vn-art';
 import { activeSpeaker, chunkText, frameSize, spriteScale, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
 
 describe('splitSentences', () => {
@@ -89,15 +89,26 @@ describe('chunkText · frameSize', () => {
   });
 });
 
-describe('vn-art 후보 · 찾기', () => {
-  it('장면+사람 → 장면 → 사람 순서', () => {
-    expect(vnKeys('scene/x', 'ceo', 'sad')).toEqual(['scene/x--ceo-sad', 'scene/x--ceo', 'scene/x', 'speaker/ceo-sad', 'speaker/ceo']);
-    expect(vnKeys('scene/x', 'manager')).toEqual(['scene/x']);
-    expect(vnKeys(undefined, '')).toEqual([]);
+describe('vn-art 통그림 · 배경+상반신', () => {
+  const cfg = { folder: 'vn/', ext: ['webp', 'png'], moods: ['base', 'smile'], defaultMood: 'base', scenes: { 'scene/a': { bg: 'office' }, 'scene/b': { cg: 'big' } } };
+  const none = () => false;
+  it('통그림 이름: 맵 → 없으면 / 를 - 로', () => {
+    expect(cgName('scene/b', cfg)).toBe('big');
+    expect(cgName('scene/x', cfg)).toBe('scene-x');
   });
-  it('목록에 있는 첫 그림만, 없으면 null', () => {
-    expect(vnImage('scene/x', 'ceo', undefined, () => false)).toBeNull();
-    expect(vnImage('scene/x', 'ceo', undefined, (p) => p === 'vn/scene/x.png')).toBe('vn/scene/x.png');
-    expect(vnImage('scene/x', 'ceo', undefined, (p) => p.startsWith('vn/scene/x--ceo.') || p === 'vn/scene/x.webp')).toBe('vn/scene/x--ceo.webp');
+  it('통그림이 있으면 그것만', () => {
+    expect(vnImage('scene/b', 'ceo', undefined, (p) => p === 'vn/cg/big.png' || p === 'vn/bg/office.webp', cfg)).toEqual({ kind: 'cg', cg: 'vn/cg/big.png' });
+  });
+  it('배경 + 말하는 사람 상반신, 기분 없으면 base, 없는 기분은 base로', () => {
+    const has = (p: string) => ['vn/bg/office.webp', 'vn/bust/ceo-base.webp', 'vn/bust/ceo-smile.png'].includes(p);
+    expect(vnImage('scene/a', 'ceo', undefined, has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-base.webp' });
+    expect(vnImage('scene/a', 'ceo', 'smile', has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-smile.png' });
+    expect(vnImage('scene/a', 'ceo', 'upset', has, cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: 'vn/bust/ceo-base.webp' });
+    expect(vnBust('manager', undefined, has, cfg)).toBeNull();
+  });
+  it('배경만 있고 상반신이 없으면 bust=null, 아무것도 없으면 null(대체 그림)', () => {
+    expect(vnImage('scene/a', 'ceo', undefined, (p) => p === 'vn/bg/office.webp', cfg)).toEqual({ kind: 'layer', bg: 'vn/bg/office.webp', bust: null });
+    expect(vnImage('scene/a', 'ceo', undefined, none, cfg)).toBeNull();
+    expect(vnImage(undefined, null, undefined, none, cfg)).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import type { GameState } from '../core/model';
 import { openEval } from '../core/opening';
 import { act } from '../game';
 import { hasArt } from '../art';
+import { FW } from '../core/firstweek';
 import { VnStage } from './VnStage';
 import { play } from './sfx';
 import './eval-scene.css';
@@ -27,7 +28,11 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       modal="wide"
       bg={hasArt(scene) ? scene : null}
       art={v.pass ? 'eval/pass' : 'eval/fail'}
-      lines={ext ? [{ who: '', name: '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail }] : []}
+      cast={[{ id: 'ceo', kind: 'npc' }]}
+      lines={[
+        { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
+        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : LINES.debutFail }] : []),
+      ]}
       choices={(
         <div class="evs">
           <p class="evs-head"><b>{v.name}</b><span class="muted small">DAY {v.day + 1}</span></p>
@@ -38,6 +43,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
             {v.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
           </dl>
           {ext && <p class="evs-ext"><b>{ext.head}</b> <span class="muted">{ext.days}</span></p>}
+          {v.drill && <p class="evs-ext evs-drill"><b>{v.drill.head}</b> <span class="muted">{v.drill.text}</span></p>}
           <button class="primary wide" onClick={() => run((x) => act.closeEval(x))}>{MORNING.eval.ok}</button>
         </div>
       )}

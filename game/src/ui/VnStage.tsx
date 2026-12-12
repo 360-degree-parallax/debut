@@ -119,7 +119,11 @@ export function VnStage(p: VnStageProps) {
   const scale = spriteScale(vp.w, vp.h, cast.length);
   const fr = frameSize(vp.w, vp.h);
   const logItems = p.lines.slice(0, (line?.src ?? -1) + 1).map((l, i) => (i === line?.src ? { ...l, text: lines.filter((x) => x.src === i && lines.indexOf(x) <= st.idx).map((x) => x.text).join(' ') } : l));
-  const cg = vnImage(p.art, who, line?.mood); // 큰 그림이 있으면 그것만, 없으면 배경 + 도트 전신
+  // 큰 그림: 통그림 → 배경 + 마지막으로 말한 사람 상반신(매니저 · 해설 줄은 그대로 둠) → 없으면 장면 그림 + 도트 전신
+  let sp = ''; let spMood: string | undefined;
+  for (let i = Math.min(st.idx, lines.length - 1); i >= 0; i--) { const w = lines[i]!.who; if (w && w !== 'manager') { sp = w; spMood = lines[i]!.mood; break; } }
+  const img = vnImage(p.art, sp || null, spMood);
+  const sprites = !(img && (img.kind === 'cg' || img.bust));
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : '';
 
   return (
@@ -128,25 +132,24 @@ export function VnStage(p: VnStageProps) {
       <div class="vn-tap" onClick={tap}>
         <div class="vn-frame" style={{ width: `${fr.w}px`, height: `${fr.h}px` }}>
           <div class="vn-scene">
-            {cg
-              ? <img class="vn-cg" src={portraitUrl(cg)} alt="" aria-hidden="true" />
-              : (
-                <>
-                  <div class="vn-bg" style={p.bg ? { backgroundImage: `url("${portraitUrl(p.bg)}")` } : undefined} aria-hidden="true" />
-                  <div class="vn-actors" aria-hidden="true" style={{ bottom: `${FLOOR_PX}px` }}>
-                    {cast.map((c, i) => {
-                      const path = c.kind === 'member' ? bodyStillPath(c.id) : npcBodyPath(c.id);
-                      if (!hasArt(path) && c.kind !== 'member') return null;
-                      const cls = active ? (c.id === active ? 'on' : 'dim') : '';
-                      return (
-                        <div key={c.id} class={`vn-actor ${cls}`} style={{ left: `${((i + 1) * 100) / (cast.length + 1)}%` }}>
-                          <BodySprite still={path} scale={scale} fallback={c.kind === 'member' ? <MemberFace id={c.id} size={96} /> : null} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
+            {img?.kind === 'cg' && <img class="vn-cg" src={portraitUrl(img.cg)} alt="" aria-hidden="true" />}
+            {img?.kind === 'layer' && <img class="vn-cg vn-bgimg" src={portraitUrl(img.bg)} alt="" aria-hidden="true" />}
+            {img?.kind === 'layer' && img.bust && <img key={img.bust} class="vn-bust" src={portraitUrl(img.bust)} alt="" aria-hidden="true" />}
+            {!img && <div class="vn-bg" style={p.bg ? { backgroundImage: `url("${portraitUrl(p.bg)}")` } : undefined} aria-hidden="true" />}
+            {sprites && (
+              <div class="vn-actors" aria-hidden="true" style={{ bottom: `${FLOOR_PX}px` }}>
+                {cast.map((c, i) => {
+                  const path = c.kind === 'member' ? bodyStillPath(c.id) : npcBodyPath(c.id);
+                  if (!hasArt(path) && c.kind !== 'member') return null;
+                  const cls = active ? (c.id === active ? 'on' : 'dim') : '';
+                  return (
+                    <div key={c.id} class={`vn-actor ${cls}`} style={{ left: `${((i + 1) * 100) / (cast.length + 1)}%` }}>
+                      <BodySprite still={path} scale={scale} fallback={c.kind === 'member' ? <MemberFace id={c.id} size={96} /> : null} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             <div class="vn-top" data-vn-stop>
               <div class="vn-ctls">
                 <button type="button" class="vn-ctl" onClick={() => setLog(true)}>{L.log}</button>

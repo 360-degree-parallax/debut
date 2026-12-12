@@ -1,52 +1,97 @@
 {
-  "_about": "대화 화면(VnStage) 큰 그림 자리. 파일은 Codex가 public/vn/ 아래에 넣음 — 파일이 없으면 배경 + 도트 전신으로 보임(코드 변경 없이 파일만 넣으면 바뀜). 후보 순서: 장면--말하는사람-기분 → 장면--말하는사람 → 장면 → speaker/말하는사람-기분 → speaker/말하는사람. 말하는 사람 id = 멤버 id(T01…) 또는 npc id(ceo · trainer · senior). 기분은 지금 쓰지 않음(자리만).",
+  "_about": "대화 화면(VnStage) 큰 그림 자리(사용자 결정 2026-12-12). 보통 = 배경(vn/bg/<장소>) 위에 말하는 사람 상반신(vn/bust/<id>-<기분>), 큰 장면(첫 출근 · 그룹 이름 · 평가 · 데뷔 · 탈퇴 대화)은 통그림 하나(vn/cg/<이름>)가 둘을 대신함. 찾는 차례: cg → bg+bust → (없으면) 지금 장면 그림 + 큰 도트 전신. 말하는 사람 한 명의 상반신만 보임, 매니저(나) 줄은 마지막 상반신을 그대로 둠. 기분 = base · smile · serious · upset, 줄에 기분이 없으면 base, 그 기분 파일이 없어도 base. 파일이 없으면 자동 대체 — 파일만 넣으면 바뀜. scenes[장면 키] = {bg: 장소 이름, cg: 통그림 이름(없으면 키의 / 를 - 로)}. 장소 이름 · 장면 배치는 가안, Codex가 그림에 맞춰 바꿔도 됨.",
   "folder": "vn/",
   "ext": [
     "webp",
     "png"
   ],
+  "moods": [
+    "base",
+    "smile",
+    "serious",
+    "upset"
+  ],
+  "defaultMood": "base",
   "size": {
-    "ratio": "4:3",
-    "px": "1280×960",
-    "alt": "16:9 = 1280×720(화면에서 4:3 칸에 맞춰 잘림)"
+    "bg": "1280×960 (4:3)",
+    "cg": "1280×960 (4:3)",
+    "bust": "높이 약 900px, 투명 배경 PNG/WebP(칸 아래에 붙여 세움)"
   },
-  "keys": {
-    "scene": [
-      "scene/day1-intake",
-      "scene/day2-schedule",
-      "scene/day3-approach",
-      "scene/day4-link",
-      "scene/day5-report",
-      "scene/day6-report",
-      "scene/day7-report"
-    ],
-    "intro": [
-      "intro/door",
-      "intro/greet",
-      "intro/name",
-      "intro/named"
-    ],
-    "eval": [
-      "eval/pass",
-      "eval/fail"
-    ],
-    "exit": [
-      "exit/talk",
-      "exit/money",
-      "exit/done"
-    ],
-    "annual": [
-      "annual/sportsInvite",
-      "annual/sportsResult",
-      "annual/maskedOffer",
-      "annual/maskedLeak"
-    ],
-    "incident": [
-      "incident/<사건 id>  (data/incidents.json의 id)"
-    ],
-    "speaker": [
-      "speaker/<멤버 id 또는 npc id>",
-      "speaker/<id>-<기분>"
-    ]
-  }
+  "places": [
+    "ceo-office",
+    "practice-room",
+    "dorm-lounge"
+  ],
+  "scenes": {
+    "scene/day1-intake": {
+      "bg": "ceo-office"
+    },
+    "scene/day2-schedule": {
+      "bg": "practice-room"
+    },
+    "scene/day3-approach": {
+      "bg": "practice-room"
+    },
+    "scene/day4-link": {
+      "bg": "dorm-lounge"
+    },
+    "scene/day5-social": {
+      "bg": "dorm-lounge"
+    },
+    "scene/day6-casting": {
+      "bg": "ceo-office"
+    },
+    "scene/day7-report": {
+      "bg": "ceo-office"
+    },
+    "intro/door": {
+      "bg": "ceo-office"
+    },
+    "intro/greet": {
+      "bg": "practice-room"
+    },
+    "intro/name": {
+      "bg": "ceo-office"
+    },
+    "intro/named": {
+      "bg": "ceo-office"
+    },
+    "eval/pass": {
+      "bg": "ceo-office"
+    },
+    "eval/fail": {
+      "bg": "ceo-office"
+    },
+    "exit/talk": {
+      "bg": "dorm-lounge"
+    },
+    "exit/money": {
+      "bg": "dorm-lounge"
+    },
+    "exit/done": {
+      "bg": "dorm-lounge"
+    },
+    "annual/sportsInvite": {
+      "bg": "ceo-office"
+    },
+    "annual/sportsResult": {
+      "bg": "practice-room"
+    },
+    "annual/maskedOffer": {
+      "bg": "ceo-office"
+    },
+    "annual/maskedLeak": {
+      "bg": "dorm-lounge"
+    }
+  },
+  "cgCandidates": [
+    "scene/day1-intake",
+    "intro/door",
+    "intro/name",
+    "intro/named",
+    "eval/pass",
+    "eval/fail",
+    "exit/talk",
+    "(데뷔: 아직 장면 없음)"
+  ]
 }
