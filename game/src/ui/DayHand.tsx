@@ -18,7 +18,7 @@ import { approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
-import { ActivityHead, ComebackPlan } from './Activity';
+import { ActivityHead } from './Activity';
 import { slotStageChance } from '../core/activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
@@ -607,7 +607,6 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
       <div class="wf-home">
         <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
         <div class="wf-pad">
-          {planning && !sub0 && s.activity?.phase === 'prep' && <ComebackPlan s={s} run={run} withLine={false} />}
           <div class="home-titlerow">
             <h1 class="home-title">{H.title}</h1>
             {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}

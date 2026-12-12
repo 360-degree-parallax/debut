@@ -56,7 +56,7 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           <li>매니저 칸 {w.budget}개 (주 시작 기력 {Math.round(s.manager.energy)}){w.dutyRequired ? ' · 회사 일 1칸은 꼭' : ''}</li>
         </ul>
       </div>
-      <ComebackPlan s={s} run={run} />
+      <ComebackPlan s={s} />
 
       <h3>1. 그룹 루틴 <span class="muted small">칸을 쓰지 않음</span></h3>
       <div class="row">

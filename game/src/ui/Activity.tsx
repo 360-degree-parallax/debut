@@ -1,16 +1,13 @@
-// 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백 날짜 제안 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
+// 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백까지 한 줄 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
 // 엔진(core/activity.ts)이 만든 글과 공개 값(팀 팬 수 · 순위 · 돈)만 그린다. 앨범 완성도 · 멤버별 인지 · 코어팬 숫자는 쓰지 않음.
-import { useState } from 'preact/hooks';
 import {
-  ACT_DATA, activityView, markSeen, memberLayers, pendingActivity, proposeShift,
-  type AwardResult, type CycleRecord, type ShiftDir, type WeekRank,
+  ACT_DATA, activityView, markSeen, memberLayers, pendingActivity,
+  type AwardResult, type CycleRecord, type WeekRank,
 } from '../core/activity';
 import { Money, Num, Rank } from './num';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import './activity.css';
-import { shiftHint } from '../core/hint';
-import { Fx } from './Fx';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const PHASE_NAME = { gap: '공백기', prep: '컴백 준비', live: '활동기' } as const;
@@ -31,26 +28,11 @@ export function ActivityHead({ s }: { s: GameState }) {
   );
 }
 
-/** 컴백 날짜 당기기 · 미루기 제안(신임이 든다). 공백 주 계획 · 준비 중 아침에. */
-export function ComebackPlan({ s, run, withLine = true }: { s: GameState; run: Run; withLine?: boolean }) {
+/** 컴백까지 남은 날 한 줄(공백 주 계획). 날짜 당기기 · 미루기 제안은 없앰(DEC-113). */
+export function ComebackPlan({ s }: { s: GameState }) {
   const v = activityView(s, R, F);
-  const [said, setSaid] = useState<string | null>(null);
   if (!v || v.phase === 'live' || v.comebackIn === null) return null;
-  const cost = R.activity.shift.trustCost;
-  const ask = (dir: ShiftDir) => run((x) => { const r = proposeShift(x, dir, R, F); setSaid(r.line); });
-  return (
-    <div class="act-plan">
-      {withLine && <p class="act-plan-line">{v.line}</p>}
-      <span class="act-plan-q">대표에게 컴백 날짜를</span>
-      {(['pull', 'push'] as ShiftDir[]).map((d) => (
-        <button key={d} class="act-btn" disabled={!!v.canShift[d]} title={v.canShift[d] ?? ''} onClick={() => ask(d)}>
-          {d === 'pull' ? '당기자고' : '미루자고'} 말하기{v.canShift[d] ? <small> {v.canShift[d]}</small> : null}
-          <Fx text={shiftHint(s, cost[d], R)} />
-        </button>
-      ))}
-      {said && <p class="act-said">{said}</p>}
-    </div>
-  );
+  return <div class="act-plan"><p class="act-plan-line">{v.line}</p></div>;
 }
 
 /** 수첩 멤버 카드 밑: 세 겹(공개 이미지 · 실제 · 팬덤 이미지) 글 세 줄. */
