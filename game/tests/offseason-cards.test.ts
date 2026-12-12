@@ -77,8 +77,11 @@ describe('새 공백기 카드 9장: 데이터', () => {
   });
   it('글: 자리글 표시 + Codex 표시, 숨김 값 낱말 · 변수 없음', () => {
     for (const d of news as (ActionDef & { _todo?: string })[]) {
-      expect(d.desc.startsWith('(자리글) ')).toBe(true);
-      expect(d._todo).toBe('codex');
+      // Codex가 글을 채우기 전: 「(자리글)」 + _todo: codex. 채운 뒤: 자리글 표시 없음 + _todo 없음
+      if (d._todo) {
+        expect(d._todo).toBe('codex');
+        expect(d.desc.startsWith('(자리글) ')).toBe(true);
+      } else expect(d.desc.startsWith('(자리글)')).toBe(false);
       for (const t of [d.name, d.desc, d.text.success, d.text.fail]) {
         expect(t.length).toBeGreaterThan(2);
         expect(t).not.toMatch(/[{}]/);
