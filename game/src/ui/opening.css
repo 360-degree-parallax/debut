@@ -113,7 +113,11 @@
 .vn.prologue .vn-choices .pro-pick { flex: 1 1 auto; padding: 0 var(--sp-3); }
 .vn.prologue .vn-choices .err { margin: 0; color: var(--t-warn); }
 .vn.prologue .vn-text, .vn.prologue .vn-sr { margin: 0; }
-/* 단체 인사 카드: 멤버 전신 도트(64px, 정수배 그대로) — 사용자 2026-12-12 */
-.ti-body-px { display: flex; align-items: flex-end; justify-content: center; }
-.ti-body-px > picture, .ti-body-px > img { position: static !important; inset: auto !important; width: 64px !important; height: 64px !important; margin: auto; }
-.ti-body-px img { width: 64px; height: 64px; }
+/* 단체 인사 카드: 멤버 전신 도트(2배, 정수배 그대로) — 회색 판 없이 카드 가득, 이름은 아래 그라데이션 위에 — 사용자 2026-12-12 */
+.vn-choices .t4-four .ti-member { position: relative; padding: 0; min-height: 0; aspect-ratio: 3 / 4; overflow: hidden; justify-content: flex-end; }
+.vn-choices .t4-four .ti-body-px { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; display: block; }
+.ti-body-px > picture, .ti-body-px > img { position: absolute !important; top: 6px !important; left: 50% !important; inset: auto !important; transform: translateX(-50%); width: 128px !important; height: 128px !important; }
+.ti-body-px img { width: 128px !important; height: 128px !important; image-rendering: pixelated; }
+.vn-choices .t4-four .ti-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 6px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--t-surface) 85%, transparent) 45%, var(--t-surface)); }
+.vn-choices .t4-four .ti-name b { font-weight: 700; }
