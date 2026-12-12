@@ -31,6 +31,7 @@ import { PlayLogBox } from './PlayLogBox';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyPanel, CompanyScene, companyOffer } from './Company';
 import { FeedNotes, NewsPane } from './Feed';
+import { mailMeta } from '../core/feed';
 import { feedBadge } from '../core/feed';
 import { Chat, HeardNotes, IncomingCall, chatBadge } from './Chat';
 import { KnownLine, ProfileCard } from './Profile';
@@ -251,7 +252,9 @@ type Ch = (typeof CH)[number][0];
 function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run; choose: Choose; chans: readonly Ch[]; title: string; pane: string }) {
   const [tab, setTab] = useState<Ch>(chans[0]!);
   const chs = CH.filter(([c]) => chans.includes(c) && (c !== 'group' || featureOpen(s, 'social', R))); // 첫 주: 단톡은 넷째 날부터
-  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse();
+  // 받은 편지함: 답할 일이 먼저, 그다음 새 것부터(W04)
+  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse()
+    .map((m) => ({ m, meta: mailMeta(s, m) })).sort((a, b) => Number(b.meta.answer === 'need') - Number(a.meta.answer === 'need'));
   const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
     <section class={`phone pane ${pane}`}>
@@ -264,12 +267,22 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
       </div>
       <ul class="msgs">
         {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
-        {list.map((m) => {
+        {list.map(({ m, meta }) => {
           const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
           return (
             <li key={m.id} class={m.read ? '' : 'new'}>
               <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} {fmtTime(m.minute)}</span></div>
               <div class="bubble">{m.text}</div>
+              {(meta.record || meta.answer || meta.src) && (
+                <div class="rel">
+                  {meta.record && <span class="chip">사내 기록</span>}
+                  {meta.src && <span class="chip src">업무 · {meta.src.label} · DAY {meta.src.day + 1}</span>}
+                  {meta.answer === 'need' && <span class="chip need">답 필요</span>}
+                  {meta.answer === 'done' && <span class="chip">답함</span>}
+                  {meta.answer === 'expired' && <span class="chip">시한 지남</span>}
+                  {meta.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(meta.deadline / 1440))} {fmtTime(meta.deadline % 1440)}</span>}
+                </div>
+              )}
               {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
               {inc && inc.status !== 'open' && (
                 <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>

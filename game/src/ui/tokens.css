@@ -115,7 +115,7 @@
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
   --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-cut: 14px; /* --r-cut = 잘린 모서리 크기 */
   --focus: 0 0 0 2px var(--t-bg), 0 0 0 4px var(--t-accent);
-  --tap: 40px; /* 누르는 칸 최소 높이 */
+  --tap: 44px; /* 누르는 칸 최소 높이(공통 화면 계약: 작은 쪽 44px 이상) */
   /* 예전 화면 변수(style.css)는 종이 면 토큰을 가리킴 */
   --fg: var(--p-text); --muted: var(--p-muted); --line: var(--p-line); --accent: var(--p-accent);
   --bg: var(--p-bg); --card: var(--p-surface); --new: var(--p-accent-soft);
@@ -167,6 +167,9 @@ main.tabbed .pane { display: none; margin-bottom: var(--sp-3); min-width: 0; }
 .tab-today main.tabbed .pane-today, .tab-chat main.tabbed .pane-chat, .tab-news main.tabbed .pane-news,
 .tab-note main.tabbed .pane-note, .tab-me main.tabbed .pane-me { display: block; }
 main.tabbed .msgs { max-height: none; }
+.wrap.app button, .wrap.app summary { min-height: var(--tap); } /* 공통 화면 계약: 누르는 칸 44px */
+.wrap.app button.link, .wrap.app button.chat-back, .wrap.app button.ghost { min-height: var(--tap); } /* 더 좁게 쓰던 단추(.scene .link · .chat-back)도 */
+.wrap.app button.chat-back, .wrap.app button.ghost { min-width: var(--tap); }
 .tab-today main.tabbed { overflow: hidden; padding: 0 10px; }
 .tab-today main.tabbed .pane-today { height: 100%; margin: 0; overflow-y: auto; }
 .savebox .filebtn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; cursor: pointer; background: var(--p-btn); color: var(--p-text); position: relative; }

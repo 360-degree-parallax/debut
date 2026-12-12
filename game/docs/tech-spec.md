@@ -213,10 +213,12 @@ game/
 |---|---|
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
 | 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
-| 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
+| 화면 크기 | 320×568 · 375×667 · 390×844 · 430×932 · 768×1024 · 1363×800(공통 화면 계약) |
 | 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) |
 | 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
+| 누르는 칸 44px | 화면마다 보이는 `button` · `summary` · `a[href]` · `[role=tab]` · 입력 칸의 작은 쪽이 44px 미만이면 모아서 마지막에 「종류 · 최소 px · 몇 번 · 어느 화면」으로 보고. **실패로 세는 곳** = 새 화면(소식 `.newspane`)과 메인 내비 `.mtabs` · 고르기 `.choices .choice` · `.modal .opt` · `.pf-choice`(`STRICT`). 나머지는 보고만(다른 화면이 고쳐지면 `STRICT`에 더함). 공유 단추는 `tokens.css --tap: 44px` + `.wrap.app button, summary { min-height: var(--tap) }` |
+| 고정 줄 | 탭 화면마다 위 줄(`header.sbar`)은 맨 위, 아래 내비(`.mtabs`, 보이는 크기에서)는 맨 아래에 붙어 있어야 함 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
 
 ## 18. 화면 테마 — 다크 · 라이트 (`src/ui/theme.ts` · `ThemeSwitch.tsx` · `tokens.css`)
@@ -339,3 +341,14 @@ game/
 | 순서 | `game.ts onTask`: 결과 카드 → SNS 신호 → 칸 끝 채팅 뽑기(결과가 다 정해진 뒤) |
 | 개발용 | DEV 서랍 「후속 톡 시험」(`devFollow`: 첫 멤버 팬 소통 방송을 대실패로 기록 + 톡). 화면 검사 「후속 톡」 |
 - 하지 않음 · [확인 필요]: 합동 연습 성공을 두 멤버 단톡으로(지금은 한 멤버 톡, `{상대}` 칸) · 결과 카드에 후속 상태 표시(오늘 화면 작업과 겹쳐 미룸) · 첫 7일 뒤 선택 대응 톡(지금은 필수만, 칸 결과 톡 `sl_bad_*`가 맡음).
+
+## 27. 소식 W04 — `src/core/feed.ts` 읽기 도우미 · `src/ui/Feed.tsx` (codex-ui-wireframes §W04)
+기준: 05-validation/codex-ui-wireframes-2026-12-12.md 공통 화면 계약 · W04. 탭 넷(메일 · 기사 · PULSE · BUZZ)과 잠금 정책(PULSE · BUZZ는 `feedOpen` 전엔 안 보임)은 그대로. 새 문장 없음(DEC-100) — 짧은 이름표만, 글이 필요하면 `docs/text-handoff/w04-feed.md`.
+| 항목 | 내용 |
+|---|---|
+| 안 읽은 수 | 메일 · 기사 = 받은 편지함 `read: false`(채널별). PULSE = 답할 일(`openTasks`) + 팬 계정 변화(`badge`) + 새 글(`feedUnread().posts`: 올라온 뒤 칸을 연 적 없는 글, 공식 글 · 예약 제외). BUZZ = 새 글(`feedUnread().buzz`, 같은 제목은 하나). 기준은 `FeedState.seen {pulse, buzz}`(절대 게임 분, 옵션 칸 — 옛 저장도 읽힘), 칸을 열고 있는 동안 `act.feed.tab`(`seenTab`)이 갱신(플레이 기록 안 남김). 내비 소식 숫자 = 메일 · 기사 + `feedBadge`(= PULSE + BUZZ) |
+| 메일 · 기사 | `mailMeta(st, msg)`: `record`(= `fu:사건:report` 사내 기록) · `src`(그 후속 기록 sourceEventId가 있을 때만: 업무 이름 + 날) · `answer`(선택지 있는 연락만: need 답 필요 / done 답함 / expired 시한 지남) · `deadline`(답 필요일 때 절대 분). 편지함은 답할 일이 먼저, 그다음 새 것부터. 기사 줄은 제목 · 날짜 · 본문이 한 줄 글 하나뿐(본문 따로 없음) — 관련 대응 선택지는 `incident`가 붙은 실제 사건에만 |
+| PULSE | 글 · 좋아요 · 댓글은 엔진이 만든 값(`pulseView`가 상태에서만 계산, 난수 · 시계 없음 — `tests/w04-feed.test.ts`가 반복 호출 · 저장 불러오기 뒤 같음을 검사). 글 밑 한 줄: 신호에 걸린 멤버 이름 + 실제 근원 |
+| BUZZ | 실시간 = `trendsView`(최근 하루 신호의 키워드만 · 멤버 이름으로 메우지 않음 · 키워드에 걸린 멤버는 이름표로만) · 핫게 = 제목 · 말머리 · 추천 + 멤버 · 근원 한 줄. 멤버별 인기 순위 없음 |
+| 실제 근원 | `FeedSignal.src { kind: task · incident, id, label }`(옵션): 업무 결과면 `feedOnTask`가 결과 id(= 후속 기록 `sourceEventId`), 사건이면 `feedOnIncident`가 사건 uid. 근원이 없는 글(공식 글 · 검수 · 악플 · 팬 생일 …)은 연결 안 함 |
+| 소셜 전 | `feedOpen` 전 일은 `recordTask` 사내 기록 메일(`record` 이름표)로만 남고 PULSE · BUZZ 글은 만들지 않음(소급 없음) |

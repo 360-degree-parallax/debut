@@ -9,10 +9,11 @@ import feedJson from '../../data/feed.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { addMemory } from './memory';
-import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedState, FeedTask, GameState, Member, PostKind } from './model';
+import { incidentDef } from './incidents';
+import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind } from './model';
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
-import type { TaskResult } from './tasks';
+import { taskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 
 export type TimeId = 'morning' | 'evening' | 'night';
@@ -186,7 +187,7 @@ function news(st: GameState, key: string, member: string | null, extra: Record<s
  * 사건 신호 하나: BUZZ 글(틀이 있으면) + LINK 씨앗 줄을 함께 남김. 같은 id는 한 번만.
  * 돌려주는 값은 새로 만든 신호(이미 있으면 null).
  */
-export function addSignal(st: GameState, R: Rules, kind: string, members: string[], pulse: string | null = null, extra: Record<string, string> = {}): FeedSignal | null {
+export function addSignal(st: GameState, R: Rules, kind: string, members: string[], pulse: string | null = null, extra: Record<string, string> = {}, src?: FeedSrc): FeedSignal | null {
   const fs = ensureFeed(st, R);
   rivalOf(st, fs);
   const id = `${kind}:d${st.day}:${members.join('+')}`;
@@ -195,7 +196,7 @@ export function addSignal(st: GameState, R: Rules, kind: string, members: string
   const opts = D.buzz.filter((b) => b.on === kind);
   const tpl = opts.length ? hpick(opts, `${seedKey(st)}|${id}`) : null;
   const title = tpl ? fill(tpl.title, v) : null;
-  const sig: FeedSignal = { id, day: st.day, minute: st.minute, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null };
+  const sig: FeedSignal = { id, day: st.day, minute: st.minute, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null, ...(src ? { src } : {}) };
   fs.signals.push(sig);
   trim(fs.signals, R.feed.keep.signals);
   if (tpl && title) addBuzz(st, R, tpl.tag, title, id);
@@ -226,23 +227,24 @@ export function feedOnTask(st: GameState, R: Rules, r: TaskResult): void {
   if (!feedOpen(st, R)) return;
   const g = r.roll.grade, id = r.def.id, who = r.order.members;
   const extra = { 업무: r.def.name };
-  if (id === 'sched_rest' || id.startsWith('rest')) { addSignal(st, R, 'rest', [], null, extra); return; }
-  if ((id === 'rel_meal' || id === 'train_joint') && (g === 'great' || g === 'success') && who.length === 2) { addSignal(st, R, 'combi', who, null, extra); return; }
-  if (id === 'rel_mediate' && (g === 'fail' || g === 'botch') && who.length === 2) { addSignal(st, R, 'crack', who, null, extra); return; }
+  const src: FeedSrc = { kind: 'task', id: r.event.id, label: r.def.name }; // 실제 근원(후속 기록 sourceEventId와 같은 id)
+  if (id === 'sched_rest' || id.startsWith('rest')) { addSignal(st, R, 'rest', [], null, extra, src); return; }
+  if ((id === 'rel_meal' || id === 'train_joint') && (g === 'great' || g === 'success') && who.length === 2) { addSignal(st, R, 'combi', who, null, extra, src); return; }
+  if (id === 'rel_mediate' && (g === 'fail' || g === 'botch') && who.length === 2) { addSignal(st, R, 'crack', who, null, extra, src); return; }
   const pub = PUBLIC_AREAS.has(r.def.area) || VARIETY.has(id);
   if (!pub) return;
   if (g === 'great') {
-    addSignal(st, R, 'great', who, null, extra);
-    if (VARIETY.has(id)) addSignal(st, R, 'variety', who, null, extra);
-    else if (r.def.area === '현장') addSignal(st, R, 'stage', who, null, extra);
-  } else if (g === 'botch' && r.def.area !== '대외') addSignal(st, R, 'botch', who, null, extra);
+    addSignal(st, R, 'great', who, null, extra, src);
+    if (VARIETY.has(id)) addSignal(st, R, 'variety', who, null, extra, src);
+    else if (r.def.area === '현장') addSignal(st, R, 'stage', who, null, extra, src);
+  } else if (g === 'botch' && r.def.area !== '대외') addSignal(st, R, 'botch', who, null, extra, src);
 }
 
 /** 사건 답 뒤(game.ts onIncident). */
-export function feedOnIncident(st: GameState, R: Rules, incidentId: string, members: string[]): void {
+export function feedOnIncident(st: GameState, R: Rules, incidentId: string, members: string[], uid?: string): void {
   if (!feedOpen(st, R)) return;
   const kind = INCIDENT_SIGNAL[incidentId];
-  if (kind) addSignal(st, R, kind, members.slice(0, 2));
+  if (kind) addSignal(st, R, kind, members.slice(0, 2), null, {}, uid ? { kind: 'incident', id: uid, label: incidentDef(incidentId)?.title ?? '' } : undefined);
 }
 
 /** 멤버 생일(bonds.ts birthdayMorning, DEC-092): 팬 생일 카페 — BUZZ 신호 + 팬 계정 PULSE 글 하나. */
@@ -419,9 +421,28 @@ export function toggleFav(st: GameState, R: Rules, fan: string): void {
 export function seenFeed(st: GameState): void {
   if (st.feed) st.feed.badge = 0;
 }
-/** 소식 탭 배지: 안 본 즐겨찾기 계정 변화 + 답할 일. */
+/** 소식 탭 배지: 안 본 즐겨찾기 계정 변화 + 답할 일 + 안 읽은 PULSE · BUZZ 글(W04). */
 export function feedBadge(st: GameState): number {
-  return (st.feed?.badge ?? 0) + openTasks(st).length;
+  const u = feedUnread(st);
+  return (st.feed?.badge ?? 0) + openTasks(st).length + u.posts + u.buzz;
+}
+
+/** 칸 버튼을 열었음(안 읽은 글 세기의 기준). 시계 · 숫자를 바꾸지 않는 표시값. */
+export function seenTab(st: GameState, tab: 'pulse' | 'buzz'): void {
+  const fs = st.feed;
+  if (!fs) return;
+  const seen = (fs.seen ??= { pulse: -1, buzz: -1 });
+  seen[tab] = abs(st);
+}
+/** 안 읽은 글: 올라온 뒤(예약 제외) 칸을 연 적 없는 것. 공식 글(내가 올린 것)은 뺌. */
+export function feedUnread(st: GameState): { posts: number; buzz: number } {
+  const fs = st.feed;
+  if (!fs) return { posts: 0, buzz: 0 };
+  const now = abs(st), seen = fs.seen ?? { pulse: -1, buzz: -1 };
+  return {
+    posts: fs.posts.filter((p) => p.kind !== 'official' && p.at <= now && p.at > seen.pulse).length,
+    buzz: new Set(fs.buzz.filter((b) => b.at <= now && now - b.at < 48 * 60 && b.at > seen.buzz).map((b) => b.title)).size,
+  };
 }
 
 function stageOf(a: FanAccount, R: Rules, day: number): FanStage {
@@ -560,8 +581,11 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean }
-export interface HotView { id: string; tag: BuzzTag; title: string; up: number }
+export interface PostView { id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
+export interface HotView { id: string; tag: BuzzTag; title: string; up: number; members: string[]; src: SrcView | null }
+/** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
+export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
+export interface TrendView { word: string; members: string[] }
 export interface FanView { id: string; nick: string; type: string; fav: boolean; status: string; last: string | null }
 export interface TaskView { uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null }
 
@@ -569,6 +593,13 @@ const whenOf = (at: number, now: number) => {
   const d = Math.floor((now - at) / 60);
   return now < at ? '예약' : d < 1 ? '방금' : d < 24 ? `${d}시간 전` : `${Math.floor(d / 24)}일 전`;
 };
+
+/** 글 · 해석을 만든 신호의 멤버 이름 + 실제 근원. 신호가 없으면(공식 글 등) 비어 있음. */
+function relOf(st: GameState, signal: string | null): { members: string[]; src: SrcView | null } {
+  const sig = signal ? st.feed?.signals.find((x) => x.id === signal) : undefined;
+  if (!sig) return { members: [], src: null };
+  return { members: sig.members.map((id) => nameOf(st, id)).filter(Boolean), src: sig.src ? { ...sig.src, day: sig.day } : null };
+}
 
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   const now = abs(st);
@@ -579,7 +610,7 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     return {
       id: p.id, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
       lines: comments > 0 ? p.lines.slice(0, Math.min(3, comments)) : [], similar: Math.max(0, comments - 3),
-      when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at,
+      when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at, ...relOf(st, p.signal),
     };
   });
 }
@@ -588,7 +619,7 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
 export function hotView(st: GameState, R: Rules): HotView[] {
   const now = abs(st);
   return (st.feed?.buzz ?? []).filter((b) => b.at <= now && now - b.at < 48 * 60)
-    .map((b) => ({ id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R) }))
+    .map((b) => ({ id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), ...relOf(st, b.signal) }))
     .sort((a, b) => b.up - a.up || a.id.localeCompare(b.id))
     .filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i) // 같은 제목은 하나만
     .slice(0, R.feed.hot);
@@ -607,6 +638,44 @@ export function keywordsView(st: GameState, R: Rules): string[] {
   const out = [...score.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([w]) => w).slice(0, hi);
   for (const w of [st.group.name || '우리 팀', ...st.members.map((m) => m.name)]) if (out.length < lo && !out.includes(w)) out.push(w);
   return out;
+}
+
+/** 실시간 트렌드: 최근 하루 실제 신호의 키워드만(멤버 이름으로 메우지 않음). 키워드에 걸린 멤버는 언급으로만. 멤버별 순위 없음. */
+export function trendsView(st: GameState, R: Rules): TrendView[] {
+  const now = abs(st);
+  const recent = (st.feed?.signals ?? []).filter((s) => now - (s.day * 1440 + s.minute) < 24 * 60 && D.keywords[s.kind]);
+  const score = new Map<string, { n: number; members: string[] }>();
+  for (const s of recent) {
+    const w = fill(D.keywords[s.kind]!, vars(st, s.members[0] ?? null));
+    const cur = score.get(w) ?? { n: 0, members: [] };
+    cur.n += 1 + s.day * 1440 / 1e7;
+    for (const id of s.members) { const nm = nameOf(st, id); if (nm && !cur.members.includes(nm)) cur.members.push(nm); }
+    score.set(w, cur);
+  }
+  return [...score.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0])).slice(0, R.feed.keywords[1]).map(([word, v]) => ({ word, members: v.members }));
+}
+
+// ── 메일 · 기사(업무폰 줄 설명, W04) ───────────────────
+export interface MailMeta {
+  /** 사내 기록: 소셜이 열리기 전 결과 후속 메일(공개 글이 아님). */
+  record: boolean;
+  /** 이 메일이 가리키는 실제 업무 결과(후속 기록 sourceEventId가 있을 때만). */
+  src: SrcView | null;
+  /** 답할 일: need 답 필요 · done 답함 · expired 시한 지나 멤버가 정함. 선택지가 없는 연락은 null. */
+  answer: 'need' | 'done' | 'expired' | null;
+  /** 답 기한(절대 게임 분). 답 필요일 때만. */
+  deadline: number | null;
+}
+export function mailMeta(st: GameState, m: Message): MailMeta {
+  const fu = /^fu:(.+):report$/.exec(m.id);
+  const f = fu ? st.followups?.list.find((x) => x.sourceEventId === fu[1]) : undefined;
+  const inc = m.incident ? st.incidents.find((i) => i.uid === m.incident) : undefined;
+  return {
+    record: !!fu,
+    src: f ? { kind: 'task', id: f.sourceEventId, label: taskDef(f.task)?.name ?? '', day: f.day } : null,
+    answer: inc ? (inc.status === 'open' ? 'need' : inc.status === 'done' ? 'done' : 'expired') : null,
+    deadline: inc && inc.status === 'open' ? inc.deadline : null,
+  };
 }
 
 const STATUS: Record<FanStage, string> = { core: '요즘 자주 올림', steady: '가끔 올림', quiet: '조용함', away: '떠남' };
