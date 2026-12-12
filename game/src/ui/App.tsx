@@ -21,6 +21,8 @@ import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay,
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
 import { EvalScene } from './EvalScene';
+import { MockEval } from './MockEval';
+import { SIGNPOST_TEXT } from '../core/signpost-state';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
 import { Casting, FirstDayTeam, FixedIntro, Prologue, Prologue4, Selection, WeekBook } from './Opening';
@@ -207,7 +209,7 @@ export function App() {
   // 새 저장(DEC-117): 한 아침에 창은 하나 — 급한 순(사건 · 전화 > 평가 > 보고서 > 장부 > 제안 > 회의), 나머지는 홈 「오늘 할 일」 줄. 옛 저장은 아래 예전 순서 그대로.
   const mk = isFixed4(s) ? morningKinds(s, !chatLocked) : null;
   const pick = mk ? pickMorning(mk, want) : null;
-  const todo = pick ? pick.rows.map((k) => ({ key: k, text: MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
+  const todo = pick ? pick.rows.map((k) => ({ key: k, text: k === 'mock' ? SIGNPOST_TEXT.mock.row : MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
@@ -224,6 +226,7 @@ export function App() {
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
+    : pick.modal === 'mock' ? <MockEval s={s} run={run} />
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />

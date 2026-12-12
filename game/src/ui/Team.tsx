@@ -105,17 +105,18 @@ function BudgetStep({ s, call, err }: { s: GameState; run: Run; err: string | nu
   const v = budgetView(s, R);
   const [pick, setPick] = useState<'basic' | 'normal' | 'big'>('basic');
   if (!v) return null;
-  const cur = v.levels.find((l) => l.id === pick && !l.held) ? pick : 'basic';
+  const cur = v.levels.find((l) => l.id === pick && !l.held && !l.locked) ? pick : 'basic';
   const lv = v.levels.find((l) => l.id === cur)!;
   return (
     <>
       <p class="muted small">{v.intro}</p>
       <div class="tm-budget" role="radiogroup" aria-label="제작 예산">
         {v.levels.map((l) => (
-          <button key={l.id} role="radio" aria-checked={l.id === cur} disabled={l.held} class={`tm-lvl ${l.id === cur ? 'on' : ''}`} onClick={() => setPick(l.id)}>
+          <button key={l.id} role="radio" aria-checked={l.id === cur} disabled={l.held || l.locked} class={`tm-lvl ${l.id === cur ? 'on' : ''} ${l.locked ? 'locked' : ''}`} onClick={() => setPick(l.id)}>
             <b>{l.name}</b>
             <span class="small">{l.what}</span>
             <span class="small tm-cost">{l.costLabel} {l.cost}{l.approval ? ` · ${BUDGET_TEXT.ui.needsOk}` : ''}{l.held ? ` · ${BUDGET_TEXT.ui.held}` : ''}</span>
+            {l.locked && l.lockWhy && <span class="small tm-lock" data-lock>{l.lockWhy}</span>}
           </button>
         ))}
       </div>

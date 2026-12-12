@@ -2950,5 +2950,72 @@
       "status": "가안",
       "source": "DEC-129 ④ 이벤트별 규모 점수(결재 점수에 더함)"
     }
+  },
+  "signpost": {
+    "_about": "DEC-131 목표 미리 알기(사인포스팅). 엔진은 src/core/signpost-state.ts(값 읽기 · 예보) · signpost.ts(밤 처리 · 모의 평가 · 카드 · 저금). 글은 data/signpost.json(자리글). 모두 가안. 새 저장(fixed4)만. 인기 목표 26(opening.debutStage) · 압박 세기(pressure)는 그대로 둠.",
+    "forecast": {
+      "value": {
+        "windowDays": 7,
+        "minSpanDays": 3,
+        "upRatio": 1.0,
+        "tightRatio": 0.5
+      },
+      "status": "가안",
+      "source": "DEC-131 — 예보 줄: 최근 windowDays일 하루 평균 인기 증가 × 평가까지 남은 날 ÷ (기준 − 지금 인기). upRatio 이상이면 ↑ 닿을 듯, tightRatio 이상이면 → 빠듯함, 그보다 작으면 ↓ 이대로면 못 닿음. 인기 기록이 minSpanDays일보다 짧으면 예보를 안 냄(값 없이 비움). 인기가 이미 기준 이상이면 ↑. 값은 07-ideation/year-balance-sim-2026-12-12.md 「DEC-131」 시뮬로 맞춤"
+    },
+    "ceoDown": {
+      "value": {
+        "days": 5,
+        "cooldown": 14
+      },
+      "status": "가안",
+      "source": "DEC-131 — 예보가 ↓인 날(밤 기준)이 days일 이어지면 대표가 LINK로 한 번 말함. 한 번 말하면 cooldown일은 다시 안 말함(잔소리 줄이기, 그래도 ↓면 그 뒤 다시)"
+    },
+    "boredOut": {
+      "value": {
+        "every": 2
+      },
+      "status": "가안",
+      "source": "DEC-131 — 예보가 ↓인 동안 멤버 지루함 톡(DEC-128)에 「밖에 나가 보고 싶다」 줄을 섞음: 지루함 톡 every번 중 한 번(해시로 고름, 난수 아님)"
+    },
+    "mock": {
+      "value": {
+        "daysBefore": 10,
+        "popTask": "field_shoot",
+        "popApproach": "breaks",
+        "skillTask": "train_team4",
+        "skillApproach": "order",
+        "cardDays": 10
+      },
+      "status": "가안",
+      "source": "DEC-131 — 모의 평가: 데뷔 평가 daysBefore일 전 아침에 실장이 기준 둘(본업 평균 · 인기)을 통과 / 모자람으로만 말함. 평가 차례(연장 포함)마다 한 번. 모자라면 확인을 누를 때 추천 카드 1장이 손패에 들어옴(인기 = popTask · 본업 = skillTask, 둘 다 모자라면 인기 먼저). cardDays = 카드 시한 일수(평가 날까지 쓸 수 있게)"
+    },
+    "saving": {
+      "value": {
+        "bigLevel": "big",
+        "fixedMonths": 1
+      },
+      "status": "가안",
+      "source": "DEC-131 — 큰 예산 회의 잠금 · 대표 「찼다」 말 기준 금액 = 크게(bigLevel) 제작비 + 한 달 고정비 × fixedMonths(신생 컴백 기준 약 1400만원). 첫 콘셉트 회의가 끝나면 대표가 「다음엔 크게」를 말함(홈 막대는 사용자 결정으로 뺌 — 막대는 주간 스튜디오 화면 쪽만), 크게가 결재되면 이 상태를 끔. 회의에서는 잔고가 이 금액보다 적으면 크게를 잠그고 이유 한 줄을 보임. 잔고가 목표에 차도 결재가 확정은 아님(대표 말로 알림)"
+    },
+    "tutPromo": {
+      "value": {
+        "days": [
+          4,
+          5,
+          6
+        ],
+        "task": "field_shoot",
+        "approach": "breaks",
+        "tasks": [
+          "field_escort",
+          "field_shoot",
+          "ext_meeting"
+        ],
+        "cardDays": 3
+      },
+      "status": "가안",
+      "source": "DEC-131 — 튜토리얼 DAY 5~7(내부 날 4 · 5 · 6)에 홍보 일(tasks 중 하나)을 한 번은 하게 함: 이 기간 첫 아침(내부 4)에 task 카드 한 장을 손패에 보장(이미 tasks 카드가 있으면 안 줌, 시한 cardDays일), 마지막 날(내부 6)에는 한 번도 안 했으면 오늘 칸에 홍보 일을 넣어야 하루 시작 버튼이 열림(화면만, 엔진 시작은 안 막음)"
+    }
   }
 }

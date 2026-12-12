@@ -53,6 +53,7 @@ import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
 import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
 import { sjNote } from './core/seungjae';
+import { closeMock, ensurePromoCard } from './core/signpost';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
@@ -192,6 +193,7 @@ function onIdol(st: GameState, changes: IdolChange[]) {
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
   ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
+  ensurePromoCard(st, R); // DEC-131 튜토리얼 DAY 5~7: 홍보 일 카드 보장
   sjSync(st, R); // 표승재 이벤트: 고른 답 기록 · 때가 된 후속 한 번
   st.briefing.push(...n.lines);
   n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
@@ -470,6 +472,8 @@ export const act = logged({
   closeNotebook: (st: GameState) => closeNotebook(st, R),
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),
+  /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */
+  closeMock: (st: GameState) => closeMock(st, R),
   // ── SNS(DEC-087): 공식 글 · 멤버 글 검수 · 악플 대응 · 팬 계정 즐겨찾기 ──
   feed: {
     post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => {

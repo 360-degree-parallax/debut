@@ -13,15 +13,16 @@ import { openEval, openWeekReport } from './opening';
 import { PRESSURE_TEXT } from './pressure-state';
 import { songMeetingOpen } from './song';
 import { roleMeetingOpen } from './team';
+import { mockOpen } from './signpost';
 
-export type MorningKind = 'incident' | 'call' | 'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting';
+export type MorningKind = 'incident' | 'call' | 'evaluation' | 'mock' | 'report' | 'ledger' | 'offer' | 'meeting';
 /** 급한 순서(앞이 먼저). */
-export const MORNING_ORDER: readonly MorningKind[] = ['incident', 'call', 'evaluation', 'report', 'ledger', 'offer', 'meeting'];
+export const MORNING_ORDER: readonly MorningKind[] = ['incident', 'call', 'evaluation', 'mock', 'report', 'ledger', 'offer', 'meeting'];
 /** 줄로 내릴 수 있는 것(사건 · 전화는 늘 창). */
-export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'report', 'ledger', 'offer', 'meeting'];
+export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'mock', 'report', 'ledger', 'offer', 'meeting'];
 export const MORNING = morningJson as unknown as {
   askLine: string; askLineAllOk: string; askLineAllMiss: string;
-  rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>;
+  rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>; // mock(DEC-131 모의 평가) 줄 글은 data/signpost.json
   eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok' | 'drillHead' | 'drillDays', string> & { ceo: Record<CeoLineKind, string> };
   drill: Record<'label' | 'lock', string>;
 };
@@ -55,6 +56,7 @@ export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
   if (st.incidents.some((i) => i.status === 'open' && i.blocking)) out.push('incident');
   if (chatOpen && (ringing(st) || liveCall(st))) out.push('call');
   if (openEval(st)) out.push('evaluation');
+  if (mockOpen(st, RULES)) out.push('mock'); // DEC-131 모의 평가(데뷔 평가 10일 전)
   if (openWeekReport(st)) out.push('report');
   if (openReport(st)) out.push('ledger');
   if (st.ops?.offer) out.push('offer');

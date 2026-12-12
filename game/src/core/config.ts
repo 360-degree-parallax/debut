@@ -15,6 +15,7 @@ import type { LinkRules } from './link-events';
 import type { SongRules } from './song';
 import type { PressureRules } from './pressure-state';
 import type { RecognitionRules } from './recognition-state';
+import type { SignpostRules } from './signpost-state';
 import type { SupportRules } from './support-state';
 import type { BudgetRules } from './budget-state';
 import type { DormRules, FanRules } from './dorm-state';
@@ -91,6 +92,8 @@ export interface Rules {
   pressure: PressureRules;
   /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
   recognition: RecognitionRules;
+  /** DEC-131 목표 미리 알기(가안). 엔진은 signpost.ts. */
+  signpost: SignpostRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -315,6 +318,7 @@ export const RULES: Rules = {
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
   recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,
   pressure: Object.fromEntries(Object.entries(r.pressure).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as PressureRules,
+  signpost: Object.fromEntries(Object.entries(r.signpost).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SignpostRules,
   support: Object.fromEntries(Object.entries(r.support).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SupportRules,
   song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,

@@ -10,6 +10,7 @@ import { ensureHand } from './hand';
 import { PRESSURE_TEXT, debtStage, ensurePressure, pressureOn } from './pressure-state';
 import { hashStr } from './rng';
 import { dormBoredomBonus } from './dorm-state';
+import { forecastBucket, SIGNPOST_TEXT } from './signpost-state';
 import { render } from '../text/josa';
 
 export * from './pressure-state';
@@ -20,13 +21,15 @@ const FED_AREAS = new Set(['현장', '대외', '여론']); // 지루함이 풀�
 
 const pickBy = (xs: string[], key: string) => xs[hashStr(key) % xs.length] ?? '';
 
-export function say(st: GameState, room: string, tpl: string, from: string, text: string, members: string[], key: string): void {
+/** LINK 톡 한 통(밤 21시 이후 도착). more = 같은 통에 이어 붙는 줄(DEC-131: 대표가 두 줄로 말할 때). */
+export function say(st: GameState, room: string, tpl: string, from: string, text: string, members: string[], key: string, more: string[] = []): void {
   const ch = ensureChat(st);
   const at = st.day * 1440 + Math.max(st.minute, 21 * 60);
-  const t = render(text, { 이름: st.members.find((m) => m.id === members[0])?.name ?? '' }) ?? text;
+  const nm = st.members.find((m) => m.id === members[0])?.name ?? '';
+  const lines = [text, ...more].map((x) => ({ at, from, text: render(x, { 이름: nm }) ?? x }));
   ch.threads.push({
     id: `c${st.day}.${ch.seq++}:${tpl}:${key}`, kind: room === 'ceo' ? 'outsider' : 'member', room, tpl, members, at,
-    lines: [{ at, from, text: t }], turn: -1, status: 'read', read: false, chosen: [], vars: {},
+    lines, turn: -1, status: 'read', read: false, chosen: [], vars: {},
   });
 }
 
@@ -90,7 +93,9 @@ export function boredomNight(st: GameState, R: Rules): void {
     const last = s.told[m.id];
     if (last === undefined || st.day - last >= P.boredomEvery) {
       s.told[m.id] = st.day;
-      say(st, m.id, 'bored', m.id, pickBy(PRESSURE_TEXT.bored, `bored${st.day}${m.id}`), [m.id], m.id);
+      // DEC-131: 인기 예보가 ↓인 동안은 「밖에 나가 보고 싶다」 줄을 every번 중 한 번 섞음(해시로 고름)
+      const out = forecastBucket(st, R) === 'down' && hashStr(`out${st.day}${m.id}`) % Math.max(1, R.signpost.boredOut.every) === 0;
+      say(st, m.id, 'bored', m.id, out ? pickBy(SIGNPOST_TEXT.boredOut, `boredOut${st.day}${m.id}`) : pickBy(PRESSURE_TEXT.bored, `bored${st.day}${m.id}`), [m.id], m.id);
     }
   }
   if (deltas.length) applyEvent(st, { id: `bored:d${st.day}`, day: st.day, minute: st.minute, kind: 'pressure', deltas, contacts: [], memories: [] }, R);

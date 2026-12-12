@@ -7,6 +7,7 @@ import { PRESSURE_TEXT, debtStage } from '../src/core/pressure';
 import { stageNeed } from '../src/core/opening';
 import { dormFee, dormLevel, dormMax, fanCost, fanGateOpen, openFanEvent, upgradeDorm, type FanId } from '../src/core/dorm';
 import { answerTier, chooseCut, cutOptions, ensureOps, financeOptions, fixedPerMonth, takeFinance } from '../src/core/company';
+import { closeMock, forecastBucket, mockOpen } from '../src/core/signpost';
 import { pendingActivity, markSeen } from '../src/core/activity';
 import { fandomNameDue } from '../src/core/fixed4';
 import { placeFixed, programsFor, SLOTS } from '../src/core/hand';
@@ -32,6 +33,7 @@ import { paidKindCost } from '../src/core/support-state';
 import { clientLevel, tierId } from '../src/core/recognition-state';
 import { ACTIONS, actionDef, actionLock, offIncidentDef, offOptionOpen, targetCount } from '../src/core/week';
 
+const ENV_MOCK_OFF = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env?.SIGNPOST_MOCK === 'off';
 export type Strat = 'random' | 'goal' | 'train' | 'care' | 'balanced' | 'asks' | 'spam' | 'combo' | 'bfirst' | 'trainad';
 export const STRATS: Strat[] = ['random', 'goal', 'train', 'care', 'balanced', 'asks', 'spam', 'combo', 'bfirst', 'trainad'];
 export const STRAT_NAME: Record<Strat, string> = {
@@ -90,6 +92,8 @@ export interface YearRun {
   incidents: Record<string, number>; offIncidents: Record<string, number>;
   days: { total: number; hand: number; week: number; noFree: number; noCards: number; oneKind: number; locked: number };
   statusDays: { lowDays: number; breakdowns: number; under20: number };
+  /** DEC-131 목표 미리 알기: 예보 날 수(보인 날 · 칸별) · 모의 평가(한 번 본 날 · 두 기준 · 받은 카드) · 대표 알림 수 */
+  sp?: { fcDays: number; up: number; tight: number; down: number; mock: { day: number; avg: boolean; pop: boolean; card: boolean } | null; ceoMsgs: number };
   lowest: { stamina: number; mental: number; motivation: number }; under30: { stamina: number; mental: number; motivation: number };
   follow: { made: number; card: number };
   exits: number; left: number;
@@ -450,6 +454,13 @@ function housekeeping(ctx: Ctx): void {
   for (let g = 0; g < 30; g++) {
     let did = false;
     if (openEval(st)) { act.closeEval(st); did = true; }
+    if (mockOpen(st, R)) { // DEC-131 모의 평가: 확인하면 모자란 쪽 추천 카드 1장(SIGNPOST_MOCK=off면 안 눌러 이 효과를 뺌 — 효과 비교용)
+      const m = mockOpen(st, R)!;
+      const sp = (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 });
+      if (ENV_MOCK_OFF) st.signpost!.mock[m.key]!.seen = st.day; else closeMock(st, R);
+      sp.mock = { day: m.day, avg: m.avg, pop: m.pop, card: !!st.signpost!.mock[m.key]!.card };
+      did = true;
+    }
     if (openWeekReport(st)) { act.closeWeekReport(st); did = true; }
     if (openReport(st)) { act.closeNotebook(st); did = true; }
     if (st.raising?.asks && !st.raising.asks.seen) { act.raising.seen(st); did = true; }
@@ -644,6 +655,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   let stuck = 0;
   let evalSeen = 0;
   let prevBreak: number | null = null;
+  let lastCeoDay: number | undefined;
   try {
     for (let guard = 0; guard < until * 4 && st.day < until; guard++) {
       const day0 = st.day;
@@ -697,6 +709,8 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
       for (const row of Object.values(st.raising?.fam ?? {})) for (const e of Object.values(row)) top = Math.max(top, Math.min(e.n, (R.raising.familiarity.mults as number[]).length - 1));
       run.famMax = Math.max(run.famMax, top);
       if (top >= 3) run.famDaysL3 += st.day - day0;
+      { const b = forecastBucket(st, R); const cd = st.signpost?.ceoDay; if (cd !== undefined && cd !== lastCeoDay) { lastCeoDay = cd; (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 }).ceoMsgs++; }
+      if (b) { const sp = (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 }); const n = Math.max(1, st.day - day0); sp.fcDays += n; sp[b === 'tight' ? 'tight' : b] += n; } }
       const s0 = snap(st);
       { const me = st.mode === 'offseason' ? 'week' : 'day'; run.minEnergy[me] = Math.min(run.minEnergy[me], st.manager.energy); }
       for (const k of ['stamina', 'mental', 'motivation'] as const) { run.lowest[k] = Math.min(run.lowest[k], s0.min[k]); if (s0.min[k] < 30) run.under30[k] += st.day - day0; }

@@ -12,6 +12,7 @@ import { clamp, type GameState } from './model';
 import { ceoStyleOf } from './notebook';
 import { dormUpkeep } from './dorm-state';
 import { planFor } from './team';
+import { ensureSignpost, signpostOn, SIGNPOST_TEXT } from './signpost-state';
 import { render } from '../text/josa';
 import {
   BUDGET_LEVELS, BUDGET_TEXT, budgetOn, levelRule, lowerLevel, needsApproval,
@@ -118,12 +119,21 @@ export function submitBudget(st: GameState, level: BudgetLevel, R: Rules): strin
     return null; // 보류: 단계는 그대로 'budget'(그 단계는 잠김)
   }
   if (cur !== 'basic') mt.lines.push(`대표: ${ceoLine(st, 'approve', v.why, cur)}`);
+  if (cur === 'big' && signpostOn(st)) ensureSignpost(st).bigDone = true; // DEC-131: 크게가 결재되면 저금 막대를 숨김
   mt.budget = { asked: level, level: cur, verdict: cur === 'basic' ? first.verdict : 'approve', day: st.day };
   delete mt.budgetHeld;
   if (levelRule(cur, R).extraCard && mt.extra && !mt.cards.includes(mt.extra)) mt.cards.push(mt.extra); // 크게: 카드 한 장 더
   mt.step = 'concept';
   return null;
 }
+
+/** DEC-131 큰 예산 저금 목표(원) = 크게 제작비 + 고정비 한 달치 × rules signpost.saving.fixedMonths. 돈 금액만(숨김 값 없음). */
+export function savingTarget(st: GameState, R: Rules): number {
+  const S = R.signpost.saving;
+  return productionCostAt(st, S.bigLevel, R) + Math.round(fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * S.fixedMonths);
+}
+/** DEC-131: 잔고가 크게에 모자라 회의에서 잠글 때. 제작 예산 단계가 열린 회의(새 저장 · 시험 도구)만 — 단계가 없는 옛 회의는 해당 없음. */
+export const bigLocked = (st: GameState, R: Rules): boolean => !!st.team?.meeting?.budgetOn && st.company.balance < savingTarget(st, R);
 
 // ── 결산: 결재받은 큰 지출의 결과 → 대표 신임 ───────────────
 /** settleCycle이 부름. 보통 · 크게로 결재받은 컴백만, 한 번. 무대 성공 비율 · 1위 후보로 잘됨 / 망함 / 그저 그럼. */
@@ -148,7 +158,7 @@ export function budgetResult(st: GameState, a: ActivityState, rec: CycleRecord, 
 // ── 화면용(숨김 값 · 결재 확률 · 신임 없음) ─────────────────
 export interface BudgetView {
   head: string; intro: string; reportHint: string; sendLabel: string;
-  levels: { id: BudgetLevel; name: string; what: string; cost: string; costLabel: string; approval: boolean; held: boolean; affordable: boolean }[];
+  levels: { id: BudgetLevel; name: string; what: string; cost: string; costLabel: string; approval: boolean; held: boolean; affordable: boolean; locked: boolean; lockWhy: string | null }[];
   held: string | null;
   lines: string[];
 }
@@ -161,6 +171,7 @@ export function budgetView(st: GameState, R: Rules = RULES): BudgetView | null {
     levels: BUDGET_LEVELS.map((id) => ({
       id, name: T.levels[id].name, what: T.levels[id].what, cost: won(productionCostAt(st, id, R)), costLabel: T.ui.costLine,
       approval: needsApproval(id), held: mt.budgetHeld?.asked === id, affordable: st.company.balance >= productionCostAt(st, id, R),
+      locked: id === 'big' && bigLocked(st, R), lockWhy: id === 'big' && bigLocked(st, R) ? SIGNPOST_TEXT.saving.lockReason : null, // DEC-131 잠금(이유 한 줄)
     })),
     held: mt.budgetHeld?.line ?? null,
     lines: mt.lines.filter((l) => l.startsWith('대표:') || l === T.fall.normal || l === T.fall.basic),

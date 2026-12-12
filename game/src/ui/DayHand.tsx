@@ -40,6 +40,8 @@ import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
+import { ForecastTag, PromoNudge } from './Signpost';
+import { promoGate } from '../core/signpost';
 import { CardBoard, type CardRow } from './CardBoard';
 import { raisingText } from '../core/raising';
 
@@ -731,8 +733,10 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
               {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg)}</b> / 기준 {points(goal.target)}</span>}
               {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
               {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
+              {goal.pop !== null && <ForecastTag s={s} />}
             </span>
           </div>
+          <PromoNudge s={s} />
           <FixedMorning s={s} />
           {available(s,R) && <button class="st-return" onClick={()=>setClassic(-1)}>주간 운영으로 돌아가기</button>}
           <Tiles s={s} plans={plans} on={onSlot} />
@@ -746,7 +750,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           {after}
         </div>
-        <MainBar label={H.startDay} kind="go" onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
+        <MainBar label={H.startDay} kind="go" disabled={!!promoGate(s, R)} note={promoGate(s, R) ?? undefined} onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
       </div>
     );
   } else if (s.phase === 'running' && s.running) {
