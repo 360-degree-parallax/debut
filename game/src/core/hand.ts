@@ -20,8 +20,10 @@ import {
   SKILLS, type CardCat, type CardKind, type GameState, type HandCard, type HandState, type Member, type ResultCard,
   type SkillId, type SlotId, type SlotPick,
 } from './model';
-import { drillOn, featureOpen } from './opening';
+import { drillOn, featureOpen, type Feature } from './opening';
 import { PRESSURE_TEXT, debtStage } from './pressure-state';
+import supportJson from '../../data/support.json';
+import { paidKindCost } from './support-state';
 import { Rng } from './rng';
 import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
@@ -49,6 +51,8 @@ interface HandData {
   home: Record<'title' | 'pickCard' | 'pickHead' | 'putIn' | 'startDay' | 'endDay' | 'back' | 'filterAll' | 'filterLabel' | 'success' | 'more' | 'everyone' | 'emptyTile' | 'locked' | 'waitOne' | 'waitMany' | 'waitOther' | 'arc' | 'brief' | 'paperTag' | 'placeGoal' | 'runChip' | 'peekHint' | 'resultMore' | 'gutLabel' | 'skip', string> & { places: Record<string, string>; gut: Record<'high' | 'fair' | 'shaky' | 'hard', string>; mood: Record<'up' | 'mid' | 'tense', string>; line: { skill: string; energy: string; money: string }; clock: { debut: string; year: string }; band: { label: string; grade: string }; motion: Record<string, { css: string; art: string }> };
 }
 export const HAND_DATA = handJson as unknown as HandData;
+/** DEC-129 돈으로 사는 일 화면 글(data/support.json, 자리글). */
+export const SUPPORT_TEXT = supportJson as unknown as { programNote: Record<string, string>; ui: { noMoney: string; onLeave: string } };
 export const SLOTS: SlotId[] = ['am', 'pm'];
 export const SLOT_NAME: Record<SlotId, string> = { am: '오전', pm: '오후' };
 export const KIND_NAME: Record<CardKind, string> = { urgent: '급한 일', grow: '키우기', chance: '기회' };
@@ -446,6 +450,7 @@ export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): b
   const h = handOf(st);
   const c = cardOf(st, uid);
   if (!planning(st) || !c || isLocked(st, slot)) return false;
+  if (!canAfford(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };
   return true;
@@ -461,19 +466,63 @@ export interface ProgramView {
   id: string; task: string; approach: string; name: string; cat: CardCat;
   /** 대상 멤버 수(0 · 1 · 2 · 4) */
   arity: 0 | 1 | 2 | 4;
-  /** 멤버가 모자라면 false(그 밖에는 늘 고를 수 있음) */
+  /** 못 고르면 false: 멤버가 모자라거나(why 'member') 돈이 모자람(why 'money'). 그 밖에는 늘 고를 수 있음 */
   ok: boolean;
+  /** DEC-129 돈이 드는 줄이면 한 번 값(원), 아니면 0 */
+  cost: number;
+  why: 'member' | 'money' | null;
 }
-/** 이 시기의 기본 프로그램(3~5개). 늘 고를 수 있음 — 멤버가 모자란 것만 ok=false. */
-export function programsFor(st: GameState, R: Rules): ProgramView[] {
+/** DEC-129 돈으로 사는 줄(레슨 · 케어)이 보이는 때: 기능이 열린 뒤 · 새 저장 · 활동기 하루 모드(손패가 쓰이는 때). */
+export const supportOpen = (st: GameState, R: Rules): boolean => handActive(st, R) && featureOpen(st, R.support.openFeature as Feature, R);
+/** DEC-129 업무 한 번의 돈(원). 돈이 안 드는 업무는 0. */
+export const taskCost = (task: string, R: Rules): number => { const k = taskDef(task)?.paid; return k ? paidKindCost(k, R) : 0; };
+/** 오늘 칸에 이미 걸린 돈(except 칸은 빼고). */
+export function plannedSpend(st: GameState, R: Rules, except?: SlotId): number {
+  let sum = 0;
+  for (const slot of SLOTS) {
+    if (slot === except || !st.hand?.slots[slot]) continue;
+    const o = slotOrder(st, slot, R);
+    if (o) sum += taskCost(o.task, R);
+  }
+  return sum;
+}
+/** 돈을 쓰고도 잔고가 minBalance 아래로 안 내려가나(칸 하나를 바꾸는 중이면 except로 그 칸은 뺌). */
+export const canAfford = (st: GameState, R: Rules, task: string, except?: SlotId): boolean => {
+  const c = taskCost(task, R);
+  return c <= 0 || st.company.balance - plannedSpend(st, R, except) - c >= R.support.minBalance;
+};
+/** DEC-129 짧은 휴가: 같은 날 다른 칸에서 휴가 중인 멤버(없으면 null). */
+function leaveOther(st: GameState, slot: SlotId): string | null {
+  const o = SLOTS.filter((x) => x !== slot).map((x) => st.hand?.slots[x]).find((p) => p?.type === 'program' && p.task === 'care_leave');
+  return o?.type === 'program' ? o.members[0] ?? null : null;
+}
+/** 휴가 규칙: 휴가 멤버는 같은 날 다른 칸에 못 들어감(휴가 칸을 새로 넣을 때는 다른 칸이 그 멤버를 이미 쓰면 못 넣음). */
+export function leaveConflict(st: GameState, R: Rules, slot: SlotId, task: string, members: string[]): boolean {
+  if (task === 'care_leave') {
+    const other = SLOTS.find((x) => x !== slot);
+    const o = other && st.hand?.slots[other] ? slotOrder(st, other, R) : null;
+    return !!o && !!members[0] && o.members.includes(members[0]);
+  }
+  const who = leaveOther(st, slot);
+  return !!who && members.includes(who);
+}
+/** 이 시기의 기본 프로그램(3~5개) + (기능이 열렸으면) 레슨 · 케어 줄. 늘 고를 수 있음 — 멤버가 모자란 것 · 돈이 모자란 것만 ok=false. slot을 주면 그 칸을 바꾸는 중으로 셈. */
+export function programsFor(st: GameState, R: Rules, slot?: SlotId): ProgramView[] {
   const out: ProgramView[] = [];
-  for (const d of R.hand.programs[programPeriod(st)] as ProgramDef[]) {
+  const defs = [...(R.hand.programs[programPeriod(st)] as ProgramDef[]), ...(supportOpen(st, R) ? R.support.programs : [])];
+  for (const d of defs) {
     const t = taskDef(d.task);
     if (!t) continue;
-    out.push({ id: d.id, task: d.task, approach: d.approach, name: t.name, cat: catOf(d.task), arity: t.arity, ok: st.members.length >= t.arity });
+    const enough = st.members.length >= t.arity;
+    const cost = taskCost(d.task, R);
+    const why = !enough ? 'member' : !canAfford(st, R, d.task, slot) ? 'money' : null;
+    out.push({ id: d.id, task: d.task, approach: d.approach, name: t.name, cat: catOf(d.task), arity: t.arity, ok: !why, cost, why });
   }
   return out;
 }
+/** 프로그램 id의 권하는 방식(기본 프로그램 + 레슨 · 케어 줄). */
+const progPrefer = (st: GameState, R: Rules, id: string): string | null =>
+  ([...(R.hand.programs[programPeriod(st)] as ProgramDef[]), ...R.support.programs]).find((d) => d.id === id)?.approach ?? null;
 
 /**
  * 기본 프로그램을 칸에 넣음. 연습 맡기기(practice_group)와 쉬게 하기(rest_*)는 예전 칸 모양({type:'practice'} · {type:'rest'})으로 둠.
@@ -481,13 +530,14 @@ export function programsFor(st: GameState, R: Rules): ProgramView[] {
  */
 export function placeProgram(st: GameState, slot: SlotId, id: string, members: string[], R: Rules): boolean {
   if (!planning(st) || isLocked(st, slot)) return false;
-  const def = programsFor(st, R).find((p) => p.id === id);
+  const def = programsFor(st, R, slot).find((p) => p.id === id);
   if (!def || !def.ok) return false;
   const h = handOf(st);
   if (def.task === PRACTICE_TASK) { h.slots[slot] = { type: 'practice' }; return true; }
   if (def.task.startsWith('rest_')) { h.slots[slot] = { type: 'rest', approach: 'dorm', member: null }; return true; }
   const uniq = [...new Set(members)];
   if (uniq.length !== def.arity || uniq.length !== members.length || uniq.some((m) => !st.members.some((x) => x.id === m))) return false;
+  if (leaveConflict(st, R, slot, def.task, uniq)) return false; // DEC-129 휴가 멤버는 그날 다른 칸에 못 들어감
   h.slots[slot] = { type: 'program', id, task: def.task, approach: defaultApproach(st, def.task, def.approach, R), members: uniq };
   return true;
 }
@@ -547,7 +597,7 @@ export function slotOrder(st: GameState, slot: SlotId, R: Rules): { task: string
     }
   }
   if (p?.type === 'program') {
-    const prefer = (R.hand.programs[programPeriod(st)] as ProgramDef[]).find((d) => d.id === p.id)?.approach ?? null;
+    const prefer = progPrefer(st, R, p.id);
     const dflt = defaultApproach(st, p.task, prefer, R);
     const appr = featureOpen(st, 'approach', R) ? p.approach ?? dflt : dflt;
     if (appr && p.members.every((id) => st.members.some((m) => m.id === id))) return { task: p.task, approach: appr, members: p.members };
@@ -566,14 +616,17 @@ export function startHandDay(st: GameState, R: Rules): boolean {
   if (!planning(st)) return false;
   const h = handOf(st);
   for (const o of [...st.queue]) dequeue(st, o.uid); // 예전 큐가 남아 있으면 비움
+  let spent = 0; // DEC-129 오늘 칸에 건 돈(잔고는 칸이 끝날 때 줄어서)
   for (const slot of SLOTS) {
     let o = slotOrder(st, slot, R)!;
+    if (taskCost(o.task, R) > 0 && st.company.balance - spent - taskCost(o.task, R) < R.support.minBalance) o = { task: PRACTICE_TASK, approach: 'routine', members: [] }; // DEC-129 그새 돈이 모자라면 연습 맡기기로
     let err = enqueue(st, o.task, o.approach, o.members, R);
     if (err && o.task !== PRACTICE_TASK && err !== '시간' && h.slots[slot]?.type !== 'fixed') {
       o = { task: PRACTICE_TASK, approach: 'routine', members: [] };
       err = enqueue(st, o.task, o.approach, o.members, R);
     }
     if (err) continue; // 하루를 통째로 쓴 날(오디션 등)
+    spent += taskCost(o.task, R);
     const q = st.queue[st.queue.length - 1]!;
     q.minutes = R.hand.slotMinutes[slot];
     q.slot = slot;

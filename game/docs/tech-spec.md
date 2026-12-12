@@ -466,3 +466,16 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - **팬덤 이름(DAY 5)**: `rules.opening.fixed4.fandomNameDay`(day 4, 가안). `fandomNameDue`(새 저장 · 소개 끝남 · 그 날 이후 · 미지음)이면 홈 「오늘 할 일」 줄(`DayHand` `FandomTodo`, 강제 창 아님)이 뜨고 누르면 입력 칸이 열림. 안 지어도 하루 마치기 가능, 줄은 남음. `nameFandom`은 한 번만 저장(`NamingState.fandomName`, 선택 칸). 읽는 곳: 사무실 「회사 · 그룹」 한 줄, feed 글 변수 `{팬덤}`(기본 「팬」, 아직 쓰는 글 없음).
 - **네 명 합동 연습**: `data/tasks.json` `train_team4`(arity 4, `tutorial: true`, 방식 order · free 라벨 = 원고 문구). 효과 키 `team.*`(`effects.ts`, 대상끼리 모든 쌍 — 둘이면 `pair`와 같음), 기억 · 라이벌 효과는 뺌. 판정 글 = 원고 화면 4의 기록 줄. `hand.ts` `fixedJointCard`가 `rules.opening.fixed4.jointTeam`(T01 T02 T03 T20) · `jointTask`로 day 0 · 1에 한 장씩 보장(`jointPair` 삭제). `recordJoint`는 `train_joint` · `train_team4` 둘 다 기록. `train_joint`(2명)는 그대로(옛 저장 · 일반 손패).
 - **옛 저장**: `flow` 없음 · `select` 판은 이름 단계 · 팬덤 줄 · 네 명 카드 모두 없음. 시험 `tests/fixed4.test.ts`(DEC-117 묶음).
+
+## 37. 돈으로 사는 일 — 외부 레슨 · 멤버 케어 (DEC-129 ①, 2026-12-12)
+기준: `07-ideation/money-recognition-uses-2026-12-12.md` 쓰임 2 · 6. 값 `config/rules.json` `support`(모두 가안) · 업무 틀 `data/tasks.json`(`paid` 표시) · 글 `data/support.json`(자리글, Codex). 시험 `tests/dec129.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 어디서 고르나 | **손패 카드가 아니라 「직접 일정 잡기」 목록 끝 네 줄**(`rules.support.programs`: 외부 레슨 · 병원 동행 · 짧은 휴가 · 회식). 돈은 사람이 쓰기로 정한 곳에서만 나가야 해서 운(손패)에 안 맡김. 기능이 열린 뒤에만 보임(`support.openFeature` = reroll, 새 저장 DAY 4 · 안내 건너뛰기면 처음부터) → 첫 이틀 · 첫 주 튜토리얼을 안 건드림 |
+| 업무 틀 | `lesson_ext`(arity 1, 판정 없음, 방식 = 실력 7축) · `care_leave`(arity 1) · `care_dinner`(arity 0 = 전원) · 기존 `care_clinic`에 `paid: 'clinic'`. 숫자는 `support-state.ts`가 규칙에서 읽어 `tasks.ts` 불러올 때 `success` · 방식 `always`(`co.balance` −비용, 판정과 상관없이 나감)에 채움 |
+| 외부 레슨 | 성장 = 개인 연습 기준값(`support.lesson.grow` 1.2) × `growMult` 1.5, 판정 없이 성공, 체력 −12(개인 연습 −16보다 가벼움). **익숙함 벌 없음**: `raising.familiarity.skip`에 `lesson_ext`가 있어 배율도 안 받고 셈에도 안 넣음(다른 연습의 익숙함도 안 올림) |
+| 멤버 케어 | 병원 동행 = 진료비만 더함(효과는 기존). 짧은 휴가 = 체력 +40 · 멘탈 +20(한 명 빼 주기 +22 · +8보다 크고 서운함 없음, 대신 휴가비) · 같은 날 다른 칸에 그 멤버를 못 넣음(`hand.ts leaveConflict`, 전원 업무는 해당 없음). 회식 = 전원 의욕 · 멘탈 조금 + 매니저와 관계(숨김) 조금 |
+| 돈 막기 | `canAfford`: 잔고 − 오늘 칸에 이미 걸린 값 − 이 값 ≥ `support.minBalance`(0) 아니면 비활성(`ProgramView.why = 'money'`, 이유 글 `support.json ui.noMoney`). 하루 시작 때 그새 줄었으면(`startHandDay`) 그 칸은 연습 맡기기로 |
+| 보이는 것 | 줄 오른쪽에 비용(예: 15만원), 미리 보기에 「잔고 −15만」. 숨김 값 · 성공 % 없음(판정 없는 업무라 `chance` null) |
+| 되살린 카드 | `care_clinic`(병원 동행)은 `hand.json` 카드 틀 · 기본 프로그램 어디에도 없어 한 번도 안 나왔음(시뮬 보고서 §4) → 위 목록에 넣어 고를 수 있게 함. 급한 일 카드 틀(`urgent`)은 안 바꿈(아침 칸이 급한 일에 먹히는 DEC-126 문제 재발 방지) |
+| 저장 | `SAVE_VERSION` 6 그대로. 새 저장 칸 없음(걸린 칸은 기존 `hand.slots`의 `program`). 옛 저장은 그대로 열리고 줄만 새로 보임 |

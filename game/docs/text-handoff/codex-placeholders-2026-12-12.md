@@ -139,3 +139,24 @@
 | `evalStage.fail` | 실력은 됐는데 인기가 모자라 연장될 때 대표 한마디 | (자리글) 대표: 실력은 됐는데 알려진 게 부족해요. 현장에 더 나가야 해요. |
 
 글 방향 메모: 대표는 사용자를 몰아붙이지 않고 짧게 알립니다(대표 압박 없음, DEC-128). 불만 톡은 투정이 아니라 「다른 일도 하고 싶다」는 쪽입니다.
+
+## DEC-129 새 글 자리 (돈으로 사는 일: 외부 레슨 · 멤버 케어)
+파일 둘입니다: `data/support.json`(화면 글, 맨 위 `_todo: codex`)과 `data/tasks.json`의 새 업무 셋(`lesson_ext` · `care_leave` · `care_dinner`, 각 업무 안 `_todo: codex`). 값이 「(자리글)」인 칸만 채우고, 다 채우면 `_todo`를 지워 주세요. 숨김 값 낱말 · 성공 % · 숫자 확률은 쓰지 않습니다. **금액은 글에 쓰지 않습니다**(화면이 따로 돈으로 보여 줍니다). 병원 동행(`care_clinic`)은 글이 이미 있어서 바꾸지 않습니다. 변수는 `{이름}` 계열만(기존 업무 글과 같은 조사 표기 `{이름:은/는}` 사용).
+
+글 방향 메모: 매니저가 자기 재량으로, 작지만 분명한 돈을 쓰는 장면입니다. 레슨은 「돈을 들인 만큼 확실히 는다」, 휴가 · 회식은 「돌봄」의 결(대표 결재 없음, 생색내지 않기).
+
+| 파일 | 칸(JSON 경로) | 어디에 나오나 | 지금 값(뜻) |
+|---|---|---|---|
+| `data/support.json` | `programNote.lesson` | 직접 일정 잡기 줄 설명(외부 레슨) | (자리글) 외부 강사에게 한 명을 맡긴다. 돈이 들지만 연습보다 더 크게 는다. |
+| `data/support.json` | `programNote.clinic` | 같은 줄(병원 동행) | (자리글) 멤버와 병원에 간다. 돈이 든다. |
+| `data/support.json` | `programNote.leave` | 같은 줄(짧은 휴가) | (자리글) 한 명에게 하루 휴가를 준다. 돈이 들지만 크게 쉰다. |
+| `data/support.json` | `programNote.dinner` | 같은 줄(회식) | (자리글) 다 같이 회식한다. 돈이 든다. |
+| `data/support.json` | `ui.noMoney` | 잔고가 모자라 비활성인 줄의 이유 | (자리글) 잔고가 모자라서 못 해요. |
+| `data/support.json` | `ui.onLeave` | 휴가 중인 멤버를 같은 날 다른 칸에 못 넣을 때 이유 | (자리글) 그날 휴가라 다른 일정에 못 넣어요. |
+| `data/tasks.json` | `lesson_ext.name` | 업무 이름(외부 레슨) | (자리글) 외부 레슨 |
+| `data/tasks.json` | `lesson_ext.approaches[0..6].label` | 레슨 축 이름(보컬 · 댄스 · 래핑 · 무대 · 예능 · 소통 · 매력 순) | (자리글) 보컬 레슨 외 여섯 |
+| `data/tasks.json` | `lesson_ext.text.success` (`great` · `fail` · `botch`도 같은 글) | 칸이 끝난 뒤 결과 한 줄. 판정이 없어 늘 성공 글이 나옴 — 다른 셋은 같게 두어도 됨 | (자리글) 외부 레슨 한 줄 |
+| `data/tasks.json` | `care_leave.name` · `care_leave.approaches[0].label` | 짧은 휴가 이름 · 방식 | (자리글) 짧은 휴가 |
+| `data/tasks.json` | `care_leave.text.success` (나머지 셋 같게) | 결과 한 줄(`{이름}` 쓸 수 있음) | (자리글) 짧은 휴가 한 줄 |
+| `data/tasks.json` | `care_dinner.name` · `care_dinner.approaches[0].label` | 회식 이름 · 방식 | (자리글) 회식 · (자리글) 다 같이 회식 |
+| `data/tasks.json` | `care_dinner.text.success` (나머지 셋 같게) | 결과 한 줄 | (자리글) 회식 한 줄 |
