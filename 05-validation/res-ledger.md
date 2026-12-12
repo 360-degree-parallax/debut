@@ -3,7 +3,7 @@
 관리: Claude (AGENTS.md 「RES 번호 관리」). 품질 기준: [research-quality-standard](research-quality-standard.md). 상태 뜻: 탐색 → 부분 완료 → 원문 대조 완료. 새 번호는 여기서만 발급한다. 다른 AI는 번호 없는 제목·slug로 제안하고, 여기 적힌 번호로만 파일을 만든다.
 마지막 점검: 2026-12-11 — main(1539bcb까지), `claude/optimistic-rubin-ahrn7n`, `codex/res-034-036`(fcc3596까지), `codex/junik-reference-2026-12-11`(044993f까지) 확인.
 
-**다음 새 번호: RES-083**
+**다음 새 번호: RES-097**
 
 상태: 완료 · 일부 완료 · 진행 중(담당) · 예약(미실행) · 보류
 | ID | 주제 | 상태 | 담당 | 문서 |
