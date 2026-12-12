@@ -68,8 +68,9 @@ function rooms(s: GameState): RoomItem[] {
 
 const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.text}` : l.kind === 'voice' ? `음성메모 · ${l.text}` : l.text);
 
-export function Chat({ s, run, choose }: { s: GameState; run: Run; choose: Choose }) {
+export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number } | null }) {
   const [room, setRoom] = useState<string | null>(null);
+  useEffect(() => { if (want) setRoom(want.room); }, [want?.n]); // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   const open = chatOpen(s, R);
   if (room) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
   const list = rooms(s);

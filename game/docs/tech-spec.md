@@ -381,3 +381,19 @@ game/
 | 나 · 회사 · 설정 | 회사: 그룹 지표 · 체크포인트 결과 · `CompanyBook`(월별 손익 · 체급까지 남은 것) · `CompanyPanel`(고정비 · 빌린 돈 · 돈 구하기). 설정: `ThemeSwitch` · `SaveBox`(파일 · 글 내보내기 · 불러오기) · `PlayLogBox` — 저장 기능은 하나도 안 뺌. 자동 저장은 늘 켜짐(끄는 칸 없음) |
 | 시험 | `tests/notebook-view.test.ts`: 카드 · 10쌍 · 분류 전 이름 없음 · 방향 꼬리표 · 기억 · 기록 상태 · 분야 이름 출처 · 목표 읽기만 · 숨김 낱말 · 키 · 긴 소수 값 누출 없음 · 자리글 규칙 |
 
+
+## 31. 첫 7일 대화형 튜토리얼 (DEC-100 · Codex 대본)
+Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md`의 DAY 1~7 대화를 말풍선으로 보여 주고, 끝 버튼으로 기존 화면을 연다. 글은 Codex 확정문 그대로(`data/firstweek.json`, 화자는 역할명만).
+| 파일 | 일 |
+|---|---|
+| `data/firstweek.json` | 장면 `day1-intake` … `day7-report`(`id · day · variants`). 분기 = `phase`(day1 intake/confirmed · day7 open/close) · `when`(조건 이름, `!`로 부정) · `lines[{who,text,when?}]` · `actions[{label,go,when?}]` |
+| `src/core/firstweek.ts` | 순수 함수: `fwPick`(장면·분기) · `fwResolve`(버튼 목적지) · `fwConds` · `fwMark`. 난수 · 효과 · DOM 없음 |
+| `src/ui/FirstWeek.tsx` · `firstweek.css` | 말풍선을 `다음`으로 한 줄씩 → 끝에서 버튼(`.choices .choice`, 44px 이상) · `대화 건너뛰기` |
+- 표시 DAY n = 내부 day n−1. **날이 정확히 맞을 때만** 뜬다 → 빨리 감기 · 이어하기로 지난 날을 건너뛰어도 지난 장면이 연달아 뜨지 않는다. 하루 한 장면(DAY 1 · 7만 단계 둘).
+- 안 뜨는 때: `skipTips` · 창업 판 아님 · 연습생기 끝 · 급한 사건 · 전화 · 오늘 손패를 받기 전(분기를 못 고름) · 아침 계획 단계가 아님. DAY 7 앞 대화는 보고서 창보다 먼저(같은 창), 보고서를 닫으면 마무리 한 줄.
+- 분기 조건(기존 상태만 읽음): DAY 2 `shoot` = 오늘 칸에 안 놓은 `field_shoot` 카드(기한 안) · DAY 3 `joint` = 안 놓은 `train_joint` 카드 + 방식 해금 + 열린 방식 · DAY 4 `reroll` = `featureOpen reroll` + `rerollsLeft>0` + 급하지 않은 카드(줄 하나만 붙임) · DAY 5 `chat`(`chatOpen`) · `feed`(`feedOpen`) · DAY 6 `vacancy` = `castStage` + 정원 미달, 아니면 `deadline` = 안 놓은 기회 카드의 기한이 오늘 · 내일.
+- 버튼 이동(`go`): `close · today · offer · approach · chat · group · news · casting · report`. 누를 때 `fwResolve`가 조건을 다시 보고 막혔으면 그 탭의 기본 목록(오늘 · 채팅 방 목록 · 소식)으로. DAY 4 `chat`은 답을 기다리는 방(`waitingRoom`), 없으면 방 목록. 숫자는 실제로 있을 때만(`waitingCount` · `feedBadge`). 이동만 하고 슬롯 · 기력 · 제안을 쓰지 않는다.
+- 저장: `OpeningState.fw?: { seen: string[] }`(선택 칸, `SAVE_VERSION` 6 그대로). 키 = 장면 id(단계가 있으면 `id.단계`). 마지막 버튼 · 건너뛰기에서만 저장 → 대화 도중 저장 · 불러오기는 처음부터. 옛 저장(`fw` 없음)은 기본 분기. `act.fw.seen`.
+- 겹친 옛 안내: DAY 5 단톡 열림 안내(`unlockLines.social` · `scenes.unlock.social`)와 「내일은 첫 주 보고」(`scenes.reportEve`)는 대화가 켜진 판에서 뺀다(`openingScene(.., tutorial)` · `guideToday`). 셀렉 소개의 대표 인용 한 줄은 DAY 1 대화로 합침. 7일째 대표 반응 아홉 칸(성향 3 × 긍정·보통·부정)은 **키 그대로 글만** Codex 문장으로 교체(성향 이름 · 숨김 값은 화면에 안 나옴).
+- 미연결(열린 질문): DAY 4 후속 톡 후보는 `followups.json`의 `practice_fail`이 멤버 답말 · 말투 4변형 · 효과 분기가 아직 자리글이라 싣지 않음. DAY 3 방식 화면 바로 열기(`DayHand` 안쪽 상태)와 소식 첫 열람 도움말(PULSE · BUZZ)도 후속.
+- 시험: `tests/firstweek.test.ts` · 화면 검사 `tools/layout-check.mjs`(DAY 1 · 1 확정 뒤 · 2 · 4 · 7).

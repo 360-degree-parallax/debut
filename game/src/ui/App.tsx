@@ -13,6 +13,8 @@ import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport } from '../core/opening';
 import { Casting, FirstDayTeam, Prologue, Selection, WeekBook } from './Opening';
+import { FirstWeek } from './FirstWeek';
+import { fwPick, type FwTarget } from '../core/firstweek';
 import { MemberFace } from './Face';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
@@ -87,6 +89,7 @@ export function App() {
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [tab, setTab] = useState<Tab>('today');
+  const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const revealRef = useRef<typeof reveal>(null);
   revealRef.current = reveal;
@@ -123,6 +126,13 @@ export function App() {
   }, [speed]);
 
   const s = st.current;
+  /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
+  const goFw = (t: FwTarget) => {
+    if (t.room) setChatWant({ room: t.room, n: (chatWant?.n ?? 0) + 1 });
+    setTab(t.tab);
+    scrollTo(0, 0);
+    if (t.focus) setTimeout(() => document.querySelector(t.focus === 'casting' ? '.casting' : '.pane-today .choices:not(.fw-acts)')?.scrollIntoView({ block: 'start' }), 60);
+  };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const cpLeft = s.checkpoint.day - s.day;
@@ -154,7 +164,7 @@ export function App() {
     return (
       <div class="wrap app solo-wrap">
         <header class="sbar"><span class="sb-note">DAY 1 · 출근 첫날</span></header>
-        <main class="solo sel-main"><Selection s={s} run={run} /></main>
+        <main class="solo sel-main">{fwPick(s, R) ? <FirstWeek s={s} run={run} go={goFw} /> : <Selection s={s} run={run} />}</main>
         {dev}
       </div>
     );
@@ -165,9 +175,9 @@ export function App() {
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} />
       <main class="tabbed">
-        <Chat s={s} run={run} choose={choose} />
+        <Chat s={s} run={run} choose={choose} want={chatWant} />
         <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} goFw={goFw} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} />
           <Notebook s={s} run={run} />
@@ -187,7 +197,7 @@ export function App() {
           </Modal>
         : week1
         ? <Modal wide>
-            <WeekBook s={s} rep={week1} run={run} />
+            {fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <WeekBook s={s} rep={week1} run={run} />}
           </Modal>
         : roleMeetingOpen(s)
         ? <RoleMeeting s={s} run={run} />
@@ -303,7 +313,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Choose; goChat: () => void }) {
+function Today({ s, run, choose, goChat, goFw }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
@@ -311,11 +321,12 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
-    return <section class="today pane pane-today is-scene"><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
+    return <section class="today pane pane-today is-scene"><FirstWeek s={s} run={run} go={goFw} /><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
   }
   if (useHandMode(s)) {
     return (
       <section class="today pane pane-today is-scene">
+        <FirstWeek s={s} run={run} go={goFw} />
         <DayHand s={s} run={run} goChat={goChat} />
         {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
         {today.length > 0 && (

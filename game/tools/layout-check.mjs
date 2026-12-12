@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
-// 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       오늘(멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
@@ -106,6 +106,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (name.startsWith('탭 ')) for (const p of await fixedBars(page)) errs.push(`${name}: ${p}`);
     if (SHOTS && w === 390) await page.screenshot({ animations: 'disabled', path: `${SHOTS}/${theme}-${String(++shot).padStart(2, '0')}-${name.replace(/[^\p{L}\p{N}]+/gu, '_')}.png` });
   };
+  // 첫 7일 대화(DEC-100): 말풍선을 끝까지 넘기고 끝 버튼이 보이는 곳에 있고 44px 이상인지. 끝 버튼은 누르지 않음(호출한 쪽이 누름)
+  const fwStep = async (name, expectScene) => {
+    const sec = page.locator('.fw');
+    if (!(await sec.count())) { errs.push(`${name}: 대화가 안 뜸`); return false; }
+    if (expectScene && (await sec.first().getAttribute('data-scene')) !== expectScene) errs.push(`${name}: 장면이 ${expectScene}가 아님`);
+    await rec(`${name} 대화(첫 말풍선)`);
+    for (let i = 0; i < 6 && (await page.locator('.fw-next').count()); i++) { await page.locator('.fw-next').click(); await page.waitForTimeout(40); }
+    const go = page.locator('.fw-go').first();
+    if (!(await go.count())) { errs.push(`${name}: 끝 버튼이 없음`); return false; }
+    await go.scrollIntoViewIfNeeded();
+    const bb = await go.boundingBox();
+    if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 끝 버튼이 화면 밖`);
+    else if (Math.min(bb.width, bb.height) + 0.5 < TAP) errs.push(`${name}: 끝 버튼 ${Math.round(Math.min(bb.width, bb.height))}px`);
+    await rec(`${name} 대화(끝 버튼)`);
+    return true;
+  };
   await rec('프롤로그');
   // 프롤로그 → 데뷔조 셀렉(DEC-081)
   await page.locator('.prologue button.primary').click();
@@ -117,6 +133,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.prologue button.primary').click();
   await page.locator('.prologue .opt').first().click();
   await page.waitForTimeout(100);
+  if (await fwStep('DAY 1', 'day1-intake')) await page.locator('.fw-go').first().click();
+  await page.waitForTimeout(80);
   await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');
   // 셀렉(DEC-100 P0-1): 목록 줄 「선발」로 바로 넣기 · 위 5명 칸 · 면접(큰 얼굴 + 말풍선)
   await page.locator('.sel-row .sel-pick').first().click();
@@ -129,6 +147,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.sel-tray .sel-slot:not(.empty)').count() === 5 ? '셀렉 목록(5명 다 참)' : '셀렉 목록(5명 칸 안 맞음)');
   await page.locator('.sel-foot button.primary').click();
   await page.waitForTimeout(100);
+  if (await fwStep('DAY 1 확정 뒤', 'day1-intake')) await page.locator('.fw-go').first().click();
+  await page.waitForTimeout(60);
   await rec(await page.locator('.team-intro .ti-member').count() === 5 ? '첫날 팀 소개 카드' : '첫날(팀 카드 안 보임)');
   await page.locator('.ti-member.nudge').click(); // 첫 상호작용: 짚어 준 멤버 프로필
   await page.waitForTimeout(60);
@@ -137,17 +157,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.ti-member.nudge').count()) errs.push('프로필을 열어도 유도가 안 끝남');
   await page.locator('.first-day .choices .choice').first().click(); // 첫날을 마친다
   await page.waitForTimeout(80);
+  if (await fwStep('DAY 2', 'day2-schedule')) await page.locator('.fw-go').first().click();
+  await page.waitForTimeout(60);
   await rec('첫 손패(DAY 2)');
-  await dev(page, '7일 넘기기');
-  await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
-  if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
-  // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
-  await dev(page, '보충 후보 시험');
-  if (await page.locator('.cand .sel-q').count() && !(await page.locator('.modal').count())) await page.locator('.cand .sel-q').first().click();
-  await page.waitForTimeout(80);
-  await rec(await page.locator('.cand').count() ? '보충 후보 카드' : '보충 후보 카드(안 열림)');
-  await dev(page, '빠른 시작(시험 멤버)');
-  // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   const closeUrgent = async () => {
     for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
       const opt = page.locator('.modal .opt:not([disabled])');
@@ -167,6 +179,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(80);
     }
   };
+  // DAY 4(연락 열림): 하루씩 넘겨 3일째 아침의 대화
+  for (let i = 0; i < 2; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 3 대화는 안 보고 지나감(빨리 감기)
+  if (await fwStep('DAY 4', 'day4-link')) await page.locator('.fw-go').first().click(); // LINK 열기 → 채팅 탭
+  await page.waitForTimeout(80);
+  await rec('DAY 4 대화 뒤 채팅');
+  await page.locator('.mtabs button', { hasText: '오늘' }).click();
+  for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 7(보고 날) 아침까지
+  if (await page.locator('.modal .fw').count()) { await fwStep('DAY 7', 'day7-report'); await page.locator('.fw-go').first().click(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
+  await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
+  if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
+  // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
+  await dev(page, '보충 후보 시험');
+  if (await page.locator('.cand .sel-q').count() && !(await page.locator('.modal').count())) await page.locator('.cand .sel-q').first().click();
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.cand').count() ? '보충 후보 카드' : '보충 후보 카드(안 열림)');
+  await dev(page, '빠른 시작(시험 멤버)');
+  // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
   for (const t of ['오늘', '채팅', '소식', '수첩', '나']) {
     await page.locator('.mtabs button', { hasText: t }).click();
