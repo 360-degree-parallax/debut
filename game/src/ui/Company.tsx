@@ -35,7 +35,7 @@ function FinanceButtons({ run, opts, onDone }: { run: Run; opts: FinanceOption[]
   return (
     <>
       {opts.map((o) => (
-        <button key={o.id} class="co-choice" onClick={() => { run((x) => { if (takeFinance(x, R, o.id)) note(x, o.id, o.id === 'loan' ? `${won(o.amount)}을 빌렸다. 월말마다 갚는다.` : `투자금 ${won(o.amount)}이 들어왔다.`); }); onDone?.(); }}>
+        <button key={o.id} class="co-choice" onClick={() => { run((x) => { if (takeFinance(x, R, o.id)) note(x, o.id, `투자금 ${won(o.amount)}이 들어왔다.`); }); onDone?.(); }}>
           <b>{o.label}</b>
           <span class="small">{o.text}</span>
         </button>
@@ -95,7 +95,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
       </Overlay>
     );
   }
-  // 투자 제안: 받기 · 대출로 버티기(있으면) · 거절
+  // 투자 제안: 받기 · 거절
   const fin = financeOptions(s, R);
   return (
     <Overlay>
@@ -106,7 +106,6 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
         <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedNow} /></p>
         <div class="co-choices">
           <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'invest')} />
-          <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'loan')} />
           <button class="co-choice" onClick={() => run((x) => { declineOffer(x); note(x, 'invest-no', '투자는 거절했다. 우리 힘으로 버틴다.'); })}>
             <b>거절한다</b><span class="small">남의 돈 없이 버틴다</span>
           </button>
@@ -116,11 +115,9 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-/** 「나」 탭 회사 돈 칸: 체급 · 고정비 · 빌린 돈 · 줄인 것 · 돈 구하기(대출) 장면. */
-export function CompanyPanel({ s, run }: { s: GameState; run: Run }) {
-  const [open, setOpen] = useState(false);
+/** 「나」 탭 회사 돈 칸: 체급 · 고정비 · (옛 저장에 남은) 빌린 돈 · 줄인 것. 새 대출은 없음. */
+export function CompanyPanel({ s }: { s: GameState; run?: Run }) {
   const ops = s.ops;
-  const fin = financeOptions({ ...s }, R).filter((o) => o.id === 'loan');
   const cuts = cutOptions(R).filter((c) => ops?.cuts[c.cat] !== undefined);
   return (
     <section class="co-panel">
@@ -128,20 +125,6 @@ export function CompanyPanel({ s, run }: { s: GameState; run: Run }) {
       <div class="small">체급 <b>{s.company.tier}</b> · 한 달 고정비 <Money v={fixedPerMonth(s.company.tier, R, ops?.cuts)} /></div>
       {ops?.loan && <div class="small">빌린 돈: 달마다 <Money v={ops.loan.perMonth} />씩, {ops.loan.left}달 남음</div>}
       {cuts.length > 0 && <div class="small">줄인 것: {cuts.map((c) => c.label).join(' · ')}</div>}
-      {fin.length > 0 && <button class="co-open" onClick={() => setOpen(true)}>돈 구하기</button>}
-      {open && (
-        <Overlay onClose={() => setOpen(false)}>
-          <div class="co-scene">
-            <p class="co-kicker">회사 · 돈 구하기</p>
-            <h2>잔고가 고정비를 못 버틴다</h2>
-            <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedPerMonth(s.company.tier, R, ops?.cuts)} /></p>
-            <div class="co-choices">
-              <FinanceButtons run={run} opts={fin} onDone={() => setOpen(false)} />
-              <button class="co-choice" onClick={() => setOpen(false)}><b>그만둔다</b><span class="small">빌리지 않는다</span></button>
-            </div>
-          </div>
-        </Overlay>
-      )}
     </section>
   );
 }

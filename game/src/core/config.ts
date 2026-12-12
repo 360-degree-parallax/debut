@@ -12,6 +12,7 @@ import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
 import type { SeungjaeRules } from './seungjae';
 import type { SongRules } from './song';
+import type { PressureRules } from './pressure-state';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -79,6 +80,8 @@ export interface Rules {
   followup: FollowRules;
   /** 표승재(T01) 확정 이벤트 연결(가안). 엔진은 seungjae.ts. */
   seungjae: SeungjaeRules;
+  /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
+  pressure: PressureRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
   hint: HintRules;
   /** 익숙함 · 조합 보너스 · 주간 요청(DEC-120, 가안). 엔진은 raising.ts. */
@@ -218,6 +221,8 @@ export interface OpeningRules {
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
   /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
   extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
+  /** DEC-128 데뷔 평가 둘째 기준(인기). 새 저장만. */
+  debutStage: { popularity: number; ease: number; easeMax: number };
   prologueAptBonus: number;
   scoutWindow: number[];
   /** 보충 후보 한 명에게 물을 수 있는 면접 질문 수(길마다). */
@@ -287,6 +292,7 @@ export const RULES: Rules = {
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
+  pressure: Object.fromEntries(Object.entries(r.pressure).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as PressureRules,
   song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,
 };
 

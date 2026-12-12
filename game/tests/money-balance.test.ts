@@ -24,9 +24,8 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(fb)).toBeLessThanOrEqual(7.5);
     expect(fb.filter((x) => x <= 12).length / m.debuted).toBeGreaterThanOrEqual(0.8);
   });
-  it('섞기: 잔고가 바닥나지 않고(대출 판 20% 이하 · 투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,000만)', () => {
+  it('섞기: 잔고가 바닥나지 않고(투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,000만)', () => {
     const rs = runs.get('mixed')!;
-    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeLessThanOrEqual(0.2);
     expect(rs.filter((r) => r.money.invest).length).toBe(0);
     expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
     expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
@@ -34,9 +33,8 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
   it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 6,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐)', () => {
     expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(6000 * MAN);
   });
-  it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 대출 판 1/3 이하 · 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
+  it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
     const rs = runs.get('practice')!;
-    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeLessThanOrEqual(1 / 3);
     expect(rs.filter((r) => r.money.invest).length / rs.length).toBeLessThanOrEqual(0.2);
     expect(med(rs.map((r) => r.endBalance))).toBeLessThan(med(runs.get('mixed')!.map((r) => r.endBalance)));
   });

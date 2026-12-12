@@ -11,6 +11,7 @@ import { GutMeter, MoodRow, StatusBand, gutText } from './HomeBits';
 import { render } from '../text/josa';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
+import { PRESSURE_TEXT } from '../core/pressure-state';
 import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, rankChanges, runView, todayGoal, todayRisks } from '../core/today';
 import type { TaskPreview } from '../core/tasks';
 import { needText } from '../core/manager';
@@ -685,7 +686,10 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           <StatusBand s={s} />
           <div class="home-titlerow">
             <h1 class="home-title">{H.title}</h1>
-            {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
+            <span class="goal-lines">
+              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
+              {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
+            </span>
           </div>
           <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />

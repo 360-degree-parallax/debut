@@ -10,6 +10,7 @@ import { groupVoteOpen } from './naming';
 import { openReport } from './notebook';
 import { askResults } from './raising';
 import { openEval, openWeekReport } from './opening';
+import { PRESSURE_TEXT } from './pressure-state';
 import { songMeetingOpen } from './song';
 import { roleMeetingOpen } from './team';
 
@@ -68,7 +69,7 @@ export interface EvalView {
   stamp: string;
   rows: { label: string; value: string }[];
   /** 데뷔 평가 미달: 연장 장면(기존 글 opening.json lines.debutFail · debutShort + 연장 일수) */
-  extension: { head: string; days: string; short: number } | null;
+  extension: { head: string; days: string; short: number; stage: boolean } | null;
   /** DEC-119: 평가 대표 한마디(고른 종류 + 글 key). 화면은 평가 장면이 그림 */
   ceoLine: { kind: CeoLineKind; text: string };
   /** DEC-119: 이 평가 미달로 특별 훈련 주간이 시작됐으면(새 저장 월말 미달만) 기간 · 글. 아니면 null */
@@ -86,8 +87,9 @@ export function evalView(e: EvalScene): EvalView {
   const T = MORNING.eval;
   return {
     name: e.name, day: e.day, pass: e.pass, stamp: e.pass ? T.pass : T.fail,
-    rows: [{ label: T.target, value: String(e.target) }, { label: T.avg, value: e.avg.toFixed(1) }],
-    extension: e.extension ? { head: T.extendHead, days: T.extendDays.replace('{n}', String(e.extension.days)), short: e.extension.short } : null,
+    rows: [{ label: T.target, value: String(e.target) }, { label: T.avg, value: e.avg.toFixed(1) },
+      ...(e.stage ? [{ label: PRESSURE_TEXT.evalStage.label, value: `${e.stage.value} / ${e.stage.target}` }] : [])], // DEC-128: 둘째 기준(인기) 줄
+    extension: e.extension ? { head: T.extendHead, days: T.extendDays.replace('{n}', String(e.extension.days)), short: e.extension.short, stage: !!e.stage && !e.stage.pass && e.avg >= e.target } : null,
     ceoLine: (() => { const kind = ceoLineKind(e); return { kind, text: T.ceo[kind] }; })(),
     drill: e.drill ? { ...e.drill, days: e.drill.to - e.drill.from + 1, head: T.drillHead, text: T.drillDays.replace('{n}', String(e.drill.to - e.drill.from + 1)) } : null,
   };

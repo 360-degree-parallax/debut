@@ -1,6 +1,6 @@
 // 1년 · 회사 돈 시뮬(시험 전용): 창업 판 → 셀렉 → 데뷔 평가(tests/debut-sim.ts) → 데뷔 뒤 활동 순환을 until 날까지 자동 진행.
 // 플레이 방식 셋은 debut-sim과 같음(연습 위주 · 섞기 · 현장 위주). 하루 모드 = 손패(pickSlot), 공백기 = 주간 루틴(방식별 프리셋).
-// 회사 제안: 승급은 받음 · 구조조정은 첫 안 · 투자는 받음 · 대출은 잔고가 바닥이면 받음(현장 위주는 늘 받음).
+// 회사 제안: 승급은 받음 · 구조조정은 첫 안 · 투자는 받음 · 대출은 없음(DEC-128 뒤).
 // 돈 · 팬 · 순위 · 시상 · 멤버 바닥 · 사건 · 돈 사건을 모아 docs/balance-report와 회사 돈 균형 시험(tests/money-balance.test.ts)에 씀.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay, finishAll } from '../src/core/day';
@@ -42,8 +42,6 @@ function companyAnswers(st: GameState, style: Style, run: YearRun): void {
   if (ops.offer?.kind === 'restructure') { if (chooseCut(st, R, cutOptions(R)[0]!.id)) run.money.cuts++; }
   const fin = financeOptions(st, R);
   if (fin.some((f) => f.id === 'invest') && takeFinance(st, R, 'invest')) run.money.invest++;
-  // 대출: 현장 위주는 받을 수 있으면 받음, 나머지는 잔고가 0 아래로 갈 때만
-  if (fin.some((f) => f.id === 'loan') && (style === 'field' || st.company.balance < 0) && takeFinance(st, R, 'loan')) run.money.loans++;
 }
 
 const PRESET: Record<Style, 'recover' | 'balance' | 'focus'> = { practice: 'focus', mixed: 'balance', field: 'focus' };

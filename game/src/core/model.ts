@@ -343,7 +343,12 @@ export interface GameState {
   seungjae?: SeungjaeState | null;
   /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
   song?: SongState | null;
+  /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  pressure?: PressureState | null;
 }
+
+/** DEC-128: 마이너스 잔고 밤 수 · 경고 · 둘째 단계 여부 · 멤버별 연습만 한 날 수 · 불만 톡을 보낸 날 */
+export interface PressureState { debtDays: number; warned: boolean; limited: boolean; bored: Record<string, number>; told: Record<string, number> }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */
 export interface CompanyMonth { month: number; day: number; income: Record<string, number>; spend: Record<string, number>; net: number; tier: string; opinion: number }
@@ -502,6 +507,8 @@ export interface EvalScene {
   seen: boolean;
   /** DEC-119: 이 평가 미달로 특별 훈련 주간이 시작됐으면 그 기간(선택 칸, 새 저장만) */
   drill?: { from: number; to: number };
+  /** DEC-128: 데뷔 평가 둘째 기준(공개 값 「인기」 · 기준 · 통과). 옛 기록엔 없음 */
+  stage?: { value: number; target: number; pass: boolean };
 }
 /** 특별 훈련 주간(DEC-119, 새 저장만): from~to(내부 day, 둘 다 포함) 동안 오전 칸이 task(보충 연습)로 잠김 */
 export interface DrillState { from: number; to: number; task: string }

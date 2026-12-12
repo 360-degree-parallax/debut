@@ -18,6 +18,7 @@ import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
 import { snapshot, type Snapshot } from './report';
+import { boredomNight, debtNight } from './pressure';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
 import { approachOf, approachOpen, taskDef, taskMinutes, type TaskResult } from './tasks';
@@ -154,6 +155,8 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour));
   familiarNight(st, R); // DEC-120 익숙함 회복(날짜가 넘어가기 전)
   chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
+  debtNight(st, R); // DEC-128 돈 압박: 마이너스 밤 수 · 대표 경고 · 둘째 단계
+  boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡
   st.day += 1;
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루
   asksNight(st, R, F); // DEC-120 주간 요청: 주 끝 정산 · 월요일 새 요청
