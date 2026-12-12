@@ -1,7 +1,7 @@
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
-import { introDone, introNext, laterLink, openLink, recordJoint, syncFixed } from './core/fixed4';
+import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, openLink, recordJoint, syncFixed } from './core/fixed4';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -279,6 +279,8 @@ export const act = logged({
   t4: {
     next: (st: GameState) => introNext(st),
     done: (st: GameState, skip: boolean) => introDone(st, skip),
+    nameGroup: (st: GameState, name: string) => nameGroupFixed(st, name, R), // DAY 1 그룹 이름(DEC-117)
+    nameFandom: (st: GameState, name: string) => nameFandom(st, name, R), // DAY 5 팬덤 이름(DEC-117)
     sync: (st: GameState) => syncFixed(st, R),
     openLink: (st: GameState) => openLink(st, R),
     later: (st: GameState) => laterLink(st),

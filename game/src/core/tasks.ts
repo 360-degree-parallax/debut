@@ -34,6 +34,8 @@ export interface TaskDef {
   skill: string;
   apt: string;
   energy: number;
+  /** 첫 이틀 튜토리얼 전용 업무(손패 보장으로만 나옴) */
+  tutorial?: boolean;
   success: Effects;
   fail: Effects;
   text: Record<Grade, string>;

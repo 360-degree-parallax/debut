@@ -22,7 +22,7 @@ interface FwData { roles: Record<string, string>; ui: { next: string; skip: stri
 export const FW = fwJson as unknown as FwData;
 
 const SHOOT_TASK = 'field_shoot';
-const JOINT_TASK = 'train_joint';
+const JOINT_TASKS = ['train_joint', 'train_team4']; // 합동 연습(둘 · 새 저장 첫 이틀은 네 명, DEC-117)
 
 /** 오늘 칸에 아직 안 놓은 손패 카드(DayHand와 같은 기준). */
 function freeCards(s: GameState): HandCard[] {
@@ -33,9 +33,11 @@ function freeCards(s: GameState): HandCard[] {
 }
 const shootCard = (s: GameState) => freeCards(s).find((c) => c.task === SHOOT_TASK && c.expires >= s.day);
 const jointCard = (s: GameState, R: Rules) => {
-  const t = taskDef(JOINT_TASK);
-  if (!t || !featureOpen(s, 'approach', R) || !t.approaches.some((a) => approachOpen(s, a, R))) return undefined;
-  return freeCards(s).find((c) => c.task === JOINT_TASK && c.expires >= s.day);
+  if (!featureOpen(s, 'approach', R)) return undefined;
+  return freeCards(s).find((c) => {
+    const t = JOINT_TASKS.includes(c.task) ? taskDef(c.task) : undefined;
+    return !!t && c.expires >= s.day && t.approaches.some((a) => approachOpen(s, a, R));
+  });
 };
 /** 마감이 오늘 · 내일인 기회(섭외 · 촬영 · 행사) 카드. */
 const deadlineCard = (s: GameState) => freeCards(s).find((c) => c.kind === 'chance' && c.expires >= s.day && c.expires <= s.day + 1);

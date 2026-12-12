@@ -69,6 +69,8 @@ const debuted = (st: GameState) => typeof st.company.debutDay === 'number' && st
 const whenOk = (st: GameState, when?: string[]) => !when || when.every((w) => (w === 'debuted' ? debuted(st) : false));
 export const PRACTICE_TASK = 'practice_group';
 export const JOINT_TASK = 'train_joint';
+/** 새 저장 첫 이틀의 네 명 합동 연습(DEC-117, data/tasks.json) */
+export const TEAM4_TASK = 'train_team4';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
 interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number }
@@ -321,10 +323,10 @@ function fixedJointCard(st: GameState, h: HandState, R: Rules): number {
   const F4 = R.opening.fixed4;
   if (!t4 || !F4.cardDays.includes(st.day) || t4.cardDays.includes(st.day)) return 0;
   t4.cardDays.push(st.day);
-  if (h.cards.some((c) => c.task === JOINT_TASK && c.expires >= st.day)) return 0;
-  if (!F4.jointPair.every((id) => st.members.some((m) => m.id === id)) || !taskDef(JOINT_TASK)) return 0;
+  if (h.cards.some((c) => (c.task === TEAM4_TASK || c.task === JOINT_TASK) && c.expires >= st.day)) return 0;
+  if (!F4.jointTeam.every((id) => st.members.some((m) => m.id === id)) || !taskDef(F4.jointTask)) return 0;
   const T = st.day === F4.cardDays[0] ? tutorialJson.card.day0 : tutorialJson.card.day1;
-  addCard(st, h, { kind: 'grow', task: JOINT_TASK, approach: 'order', members: [...F4.jointPair], need: null, days: F4.cardLifeDays, weight: 1, reason: T.reason, title: T.title }, R);
+  addCard(st, h, { kind: 'grow', task: F4.jointTask, approach: 'order', members: [...F4.jointTeam], need: null, days: F4.cardLifeDays, weight: 1, reason: T.reason, title: T.title }, R);
   return 1;
 }
 
@@ -383,8 +385,8 @@ export function programPeriod(st: GameState): ProgramPeriod {
 }
 export interface ProgramView {
   id: string; task: string; approach: string; name: string; cat: CardCat;
-  /** 대상 멤버 수(0 · 1 · 2) */
-  arity: 0 | 1 | 2;
+  /** 대상 멤버 수(0 · 1 · 2 · 4) */
+  arity: 0 | 1 | 2 | 4;
   /** 멤버가 모자라면 false(그 밖에는 늘 고를 수 있음) */
   ok: boolean;
 }

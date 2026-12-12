@@ -5,17 +5,19 @@
 import firstCast from '../../data/first-cast.json';
 import tutorialJson from '../../data/tutorial.json';
 import { absNow, ensureChat, liveCall, ringing, type Tpl } from './chat';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { faceSpec, type FaceSpec } from './face';
 import { hasBlocking } from './incidents';
 import type { ChatThread } from './chat-model';
 import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
+import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
 
 export const TUT = tutorialJson;
 const ROLE = { ceo: '대표', trainer: '트레이너', member: '멤버' } as const;
 export const JOINT = 'train_joint';
+export const TEAM4 = 'train_team4'; // 첫 이틀 네 명 합동 연습(DEC-117)
 export const LINK_THREAD = 'tut:link1';
 
 /** 새 저장의 튜토리얼 기록(없으면 null). */
@@ -24,17 +26,20 @@ export const fixedOf = (st: GameState): FixedState | null => (isFixed4(st) ? st.
 // ── 소개(첫 출근 · 단체 인사) ─────────────────────────
 type Line = { who: string; role: string; text: string };
 export interface FixedIntroView {
-  step: 'door' | 'greet';
+  /** door 첫 출근 → greet 단체 인사 → name 그룹 이름 입력 → named 이름 카드(DEC-117) */
+  step: 'door' | 'greet' | 'name' | 'named';
   narration: string;
   lines: Line[];
   members: { id: string; name: string; position: string | null; face: FaceSpec; greet: string }[];
   open: string;
   skip: string;
+  /** step 'name' · 'named'일 때만(이름 칸 글 · 카드) */
+  name?: { placeholder: string; confirm: string; maxLen: number; title: string; text: string };
 }
 const TEAM_CARD = (OPENING_TEXT.select as unknown as { teamCard: { lead: string[]; greet: Record<string, string[]> } }).teamCard;
 
 /** 소개 화면이 열려야 하나(새 저장 · 연습생기 · 아직 안 마침). 아니면 null. */
-export function fixedIntroView(st: GameState): FixedIntroView | null {
+export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView | null {
   const f = fixedOf(st);
   if (!f || f.intro === 'done' || st.opening?.stage !== 'play') return null;
   const A = firstCast.assignment;
@@ -44,6 +49,16 @@ export function fixedIntroView(st: GameState): FixedIntroView | null {
       step: 'door', narration: TUT.door.narration,
       lines: A.intro.map((text) => ({ who: 'ceo', role: ROLE.ceo, text })),
       members: [], open: A.action, skip: TUT.door.skip,
+    };
+  }
+  if (f.intro === 'name') {
+    const named = !!st.naming?.group;
+    return {
+      step: named ? 'named' : 'name', narration: TUT.name.narration, lines: [], members: [], open: TUT.greet.open, skip: '',
+      name: {
+        placeholder: TUT.name.placeholder, confirm: TUT.name.confirm, maxLen: R.naming.maxLen, title: TUT.name.title,
+        text: render(NAMING_TEXT.group.brief, { 그룹: st.group.name }) ?? '',
+      },
     };
   }
   return {
@@ -64,13 +79,43 @@ export function introNext(st: GameState): boolean {
   f.intro = 'greet';
   return true;
 }
-/** 소개를 마침(오늘 일정 열기) 또는 건너뜀. 자원 · 일정 · 상태는 안 바뀜 — 기록만. */
+/**
+ * 소개 버튼 · 「안내 건너뛰기」: 단체 인사 다음은 그룹 이름 짓기(DEC-117) — 건너뛰기여도 이름은 지어야 함(칸 하나).
+ * 이름이 아직 없으면 'name' 단계로, 이미 지었으면(이름 카드에서 누름) 오늘 일정으로. 자원 · 일정 · 상태는 안 바뀜 — 기록만.
+ */
 export function introDone(st: GameState, skip: boolean): boolean {
   const f = fixedOf(st);
   if (!f || f.intro === 'done') return false;
-  f.intro = 'done';
   if (skip) f.skipped = true;
+  f.intro = st.naming?.group ? 'done' : 'name';
   return true;
+}
+
+/** 그룹 이름 짓기(새 저장 DAY 1, 'name' 단계). 잘못된 이름이면 오류 글, 되면 null. 단톡 투표 없이 이름 칸(st.group.name)에 바로 들어가 글 칸 {그룹}이 씀. */
+export function nameGroupFixed(st: GameState, raw: string, R: Rules): string | null {
+  const f = fixedOf(st);
+  if (!f || f.intro !== 'name' || st.naming?.group) return NAMING_TEXT.errors.empty;
+  const err = nameGroup(st, raw, R);
+  if (err) return err;
+  const text = render(NAMING_TEXT.group.brief, { 그룹: st.group.name }) ?? '';
+  st.results.push({ id: 't4:name', day: st.day, minute: st.minute, title: TUT.name.title, approach: null, text, roll: null, changes: [], relationNotes: [] });
+  return null;
+}
+
+// ── 팬덤 이름(DEC-117, 내부 day 4 = DAY 5부터) ────────────────
+/** 팬덤 이름을 지을 수 있나: 새 저장 · 소개를 마침 · 정해진 날(rules fixed4.fandomNameDay) 이후 · 아직 안 지음. 안 지어도 하루는 끝낼 수 있음(홈 줄로만). */
+export function fandomNameDue(st: GameState, R: Rules): boolean {
+  const f = fixedOf(st);
+  return !!f && f.intro === 'done' && st.day >= R.opening.fixed4.fandomNameDay && !st.naming?.fandomName;
+}
+/** 팬덤 이름 정하기(한 번만). 잘못된 이름이면 오류 글, 되면 null. 이미 지었으면 그대로(두 번째는 무시). */
+export function nameFandom(st: GameState, raw: string, R: Rules): string | null {
+  if (!fixedOf(st)) return NAMING_TEXT.errors.empty;
+  if (st.naming?.fandomName) return null;
+  const c = cleanName(raw, R);
+  if (!c.ok) return c.error;
+  ensureNaming(st).fandomName = c.name;
+  return null;
 }
 
 // ── 오늘 일정 안내 · 결과 기록 ─────────────────────────
@@ -97,7 +142,7 @@ export function fixedMorning(st: GameState, R: Rules): FixedHint | null {
 /** 합동 연습 결과를 한 번만 적음: 첫 기록(= DAY 7 비교 기준) · 방식을 고른 둘째 날 기록 · 가장 최근. 같은 결과(event)를 다시 넘겨도 변화 없음. */
 export function recordJoint(st: GameState, R: Rules, task: string, approach: string | null, grade: Grade, event: string): void {
   const f = fixedOf(st);
-  if (!f || task !== JOINT || f.recent?.event === event || f.first?.event === event) return;
+  if (!f || (task !== JOINT && task !== TEAM4) || f.recent?.event === event || f.first?.event === event) return;
   const rec: JointRecord = { day: st.day, grade, approach, event };
   if (!f.first) f.first = rec;
   if (st.day === R.opening.fixed4.cardDays[1] && !f.second) f.second = rec;

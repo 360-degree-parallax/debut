@@ -451,8 +451,8 @@ export interface JointRecord { day: number; grade: Grade; approach: string | nul
 export type OpeningFlow = 'select' | 'fixed4';
 /** 첫 이틀 튜토리얼 진행 기록(fixed4, 새 저장만). 소개 · 일정 · 결과 · 연락은 각각 따로 저장 → 불러와도 다시 만들지 않음 */
 export interface FixedState {
-  /** 1 첫 출근 → 2 단체 인사 → done(오늘 일정). 건너뛰기도 done */
-  intro: 'door' | 'greet' | 'done';
+  /** 1 첫 출근 → 2 단체 인사 → 3 그룹 이름 짓기(DEC-117) → done(오늘 일정). 건너뛰기도 이름은 지음 */
+  intro: 'door' | 'greet' | 'name' | 'done';
   skipped: boolean;
   /** 첫 합동 연습 카드를 보장해 준 날(중복 지급 막기) */
   cardDays: number[];

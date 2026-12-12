@@ -31,6 +31,8 @@ export interface NamingState {
   company: boolean; // 회사 이름을 지었나
   group: boolean; // 그룹 이름을 지었나
   vote: GroupVote | null; // 답을 기다리는 그룹명 투표
+  /** 팬덤 이름(DEC-117, 새 저장만 — 플레이어가 DAY 5에 지음). 없음 = 아직 안 지음(선택 칸) */
+  fandomName?: string | null;
 }
 
 type NT = {

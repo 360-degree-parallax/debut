@@ -179,7 +179,7 @@ export interface OpeningRules {
   /** 새 저장(opening.flow 'fixed4', DEC-114)의 해금 날. 옛 저장은 unlocks. link = 첫 LINK(탭 · 방)가 열리는 날 */
   unlocksFixed4: Record<'queue' | 'approach' | 'link' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
   /** 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 날 · 시한 · 대상 · 첫 LINK 보내는 멤버 */
-  fixed4: { cardDays: number[]; cardLifeDays: number; jointPair: [string, string]; linkFrom: string };
+  fixed4: { cardDays: number[]; cardLifeDays: number; jointTeam: string[]; jointTask: string; linkFrom: string; fandomNameDay: number };
   routeShares: Record<'street' | 'audition' | 'released', number>;
   /** 데뷔조 셀렉(DEC-081). */
   select: {

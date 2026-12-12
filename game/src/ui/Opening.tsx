@@ -354,7 +354,14 @@ export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
 export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
   const v = fixedIntroView(s);
   const [prof, setProf] = useState<string | null>(null);
+  const [nm, setNm] = useState('');
+  const [nmErr, setNmErr] = useState<string | null>(null);
   if (!v) return null;
+  const submit = () => {
+    const c = cleanName(nm, R);
+    if (!c.ok) { setNmErr(c.error); return; }
+    run((x) => { const e = act.t4.nameGroup(x, c.name); if (e) setNmErr(e); });
+  };
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   return (
     <div class="scene first-day t4-intro" data-step={v.step}>
@@ -381,20 +388,41 @@ export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
           </ul>
         </div>
       )}
-      <ol class="choices">
-        <li>
-          <button class="choice k-go" onClick={() => run((x) => (v.step === 'door' ? act.t4.next(x) : act.t4.done(x, false)))}>
-            <span class="c-no" aria-hidden="true">1</span>
-            <span class="c-body"><span class="c-label">{v.open}</span></span>
-          </button>
-        </li>
-        <li>
-          <button class="choice k-back" onClick={() => run((x) => act.t4.done(x, true))}>
-            <span class="c-no" aria-hidden="true">2</span>
-            <span class="c-body"><span class="c-label">{v.skip}</span></span>
-          </button>
-        </li>
-      </ol>
+      {v.step === 'name' && v.name && (
+        <label class="pro-field t4-name">
+          <span class="nm-row">
+            <input value={nm} maxLength={v.name.maxLen + 4} placeholder={v.name.placeholder} aria-label={v.name.placeholder}
+              onInput={(e) => { setNm((e.target as HTMLInputElement).value); setNmErr(null); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+            <button class="primary" disabled={!nm.trim()} onClick={submit}>{v.name.confirm}</button>
+          </span>
+          {nmErr && <p class="err small" role="alert">{nmErr}</p>}
+        </label>
+      )}
+      {v.step === 'named' && v.name && (
+        <div class="rcard g-none t4-name-card" role="status">
+          <div class="rc-head"><b>{v.name.title}</b></div>
+          <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name.text}</p></div>
+        </div>
+      )}
+      {v.step !== 'name' && (
+        <ol class="choices">
+          <li>
+            <button class="choice k-go" onClick={() => run((x) => (v.step === 'door' ? act.t4.next(x) : act.t4.done(x, false)))}>
+              <span class="c-no" aria-hidden="true">1</span>
+              <span class="c-body"><span class="c-label">{v.open}</span></span>
+            </button>
+          </li>
+          {(v.step === 'door' || v.step === 'greet') && (
+            <li>
+              <button class="choice k-back" onClick={() => run((x) => act.t4.done(x, true))}>
+                <span class="c-no" aria-hidden="true">2</span>
+                <span class="c-body"><span class="c-label">{v.skip}</span></span>
+              </button>
+            </li>
+          )}
+        </ol>
+      )}
     </div>
   );
 }
