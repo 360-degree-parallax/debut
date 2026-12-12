@@ -13,14 +13,15 @@ import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type Task
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R, subjects } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport } from '../core/opening';
-import { Casting, Prologue, Selection, WeekBook } from './Opening';
+import { Casting, FirstDayTeam, Prologue, Selection, WeekBook } from './Opening';
+import { MemberFace } from './Face';
 import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
 import { ActivityOverlay, MemberLayers } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
-import { DayHand, FirstDay, useHandMode } from './DayHand';
+import { DayHand, useHandMode } from './DayHand';
 import { StatusBar } from './StatusBar';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -307,7 +308,7 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
-    return <section class="today pane pane-today is-scene"><FirstDay s={s} run={run} /></section>;
+    return <section class="today pane pane-today is-scene"><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
   }
   if (useHandMode(s)) {
     return (
@@ -592,13 +593,13 @@ const chipText = (x: Change, label: string) => `${label} ${x.unit === '원' ? fm
 /** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */
 function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
   if (changes.length === 0) return null;
-  const rows: { who: string; items: { x: Change; label: string }[] }[] = [];
-  const put = (who: string, x: Change, label: string) => {
+  const rows: { who: string; id?: string; items: { x: Change; label: string }[] }[] = [];
+  const put = (who: string, x: Change, label: string, id?: string) => {
     let r = rows.find((y) => y.who === who);
-    if (!r) rows.push((r = { who, items: [] }));
+    if (!r) rows.push((r = { who, id, items: [] }));
     r.items.push({ x, label });
   };
-  for (const m of s.members) for (const x of changes) if (x.label.startsWith(m.name + ' ')) put(m.name, x, x.label.slice(m.name.length + 1));
+  for (const m of s.members) for (const x of changes) if (x.label.startsWith(m.name + ' ')) put(m.name, x, x.label.slice(m.name.length + 1), m.id);
   const used = new Set(rows.flatMap((r) => r.items.map((i) => i.x)));
   for (const x of changes) if (!used.has(x) && MGR_LABEL.test(x.label)) put('나', x, x.label);
   for (const x of changes) if (!used.has(x) && !MGR_LABEL.test(x.label)) put('그룹 · 회사', x, x.label);
@@ -606,7 +607,7 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
     <div class="chrows">
       {rows.map((r) => (
         <div key={r.who} class="chrow">
-          <span class="chwho">{r.who}</span>
+          <span class="chwho">{r.id && <MemberFace id={r.id} size={16} />}{r.who}</span>
           <span class="chips">{r.items.map(({ x, label }) => <span key={label} class={`ch ${x.by > 0 ? 'up' : 'down'}`}>{chipText(x, label)}</span>)}</span>
         </div>
       ))}
@@ -655,7 +656,7 @@ function Notebook({ s, run }: { s: GameState; run: Run }) {
       <h2>{s.opening && s.company.debutDay == null ? '연습생 수첩' : '멤버 수첩'}</h2>
       {s.members.map((m) => (
         <div class="card member" key={m.id}>
-          <div class="mhead"><button class="m-name" aria-label={`${m.name} 프로필 보기`} onClick={() => setProf(m.id)}>{m.name}</button>{m.position && <span class="muted small">{m.position}</span>}</div>
+          <div class="mhead"><MemberFace id={m.id} size={32} /><button class="m-name" aria-label={`${m.name} 프로필 보기`} onClick={() => setProf(m.id)}>{m.name}</button>{m.position && <span class="muted small">{m.position}</span>}</div>
           <Badges s={s} id={m.id} />
           <div class="axes">
             {SKILL_GROUPS.map((g) => (

@@ -4,11 +4,13 @@ import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type ManagerGender, type WeekReport } from '../core/model';
 import {
-  OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, minutesLeft, routeBlock, selectViews, weekReportText,
-  type CastBlock, type FaceView,
+  OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, minutesLeft, routeBlock, selectViews, teamIntroView, weekReportText,
+  type CastBlock,
 } from '../core/opening';
 import { act, R } from '../game';
 import { NAMING_TEXT, cleanName } from '../core/naming';
+import { Face } from './Face';
+import { ProfileCard } from './Profile';
 import './opening.css';
 import './company.css';
 
@@ -154,7 +156,7 @@ function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
   return (
     <div class="cand">
       <div class="sel-who cand-who">
-        <DotFace face={v.face} size={48} />
+        <Face face={v.face} size={48} />
         <div>
           <div class="cand-head"><b>{v.name}</b><span class="muted small">{v.routeHint}</span></div>
           <div class="sel-chips">{v.words.map((w) => <span key={w} class="chip">{w}</span>)}</div>
@@ -184,16 +186,17 @@ function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
 }
 
 
-// ── 도트 얼굴(임시, 가안) ──────────────────────────
-export function DotFace({ face, size = 36 }: { face: FaceView; size?: number }) {
-  return (
-    <svg class="dotface" width={size} height={size} viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-      {face.rows.flatMap((row, y) => [...row].map((ch, x) => (ch === '0' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={face.colors[Number(ch)]} />)))}
-    </svg>
-  );
+// 도트 얼굴은 ./Face로 옮김(DEC-100 P0-1). 예전 import 길을 위해 다시 내보냄.
+export { DotFace } from './Face';
+
+/** 면접 답 글 「말」 몸짓 → 말풍선 · 몸짓 줄로 나눔(새 글 없음). */
+function splitAnswer(t: string): { line: string; manner: string } {
+  const m = /^「([\s\S]*)」\s*([\s\S]*)$/.exec(t);
+  return m ? { line: m[1]!, manner: m[2]! } : { line: t, manner: '' };
 }
 
-// ── 데뷔조 셀렉(DEC-081) ────────────────────────────
+// ── 데뷔조 셀렉(DEC-081 · DEC-100 P0-1) ─────────────
+// 목록 줄마다 얼굴 · 첫인상 · 선발/해제 버튼(상세를 안 열어도 넣고 뺌) · 위에 고른 5명 칸. 면접은 큰 얼굴 + 말풍선.
 export function Selection({ s, run }: { s: GameState; run: Run }) {
   const T = OPENING_TEXT.select;
   const n = R.opening.debutTeamSize;
@@ -201,27 +204,48 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
   const views = selectViews(s, R);
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false); // 확정 두 번 누름 막기(엔진도 '단계'로 막음)
   const v = open ? views.find((x) => x.id === open) : undefined;
   const asked = (id: string, q: string) => sel.asked.some((a) => a.cand === id && a.q === q);
+  const full = sel.picked.length >= n;
+  const toggle = (id: string) => { setErr(null); run((x) => { act.togglePick(x, id); }); };
   return (
     <section class="select">
       <div class="sel-head">
         <h2>{T.title}</h2>
         <span class="sel-count"><b>{sel.picked.length}</b>/{n}명 · 질문권 <b>{sel.left}</b></span>
       </div>
+      <ol class="sel-tray" aria-label={`고른 데뷔조 ${sel.picked.length}/${n}명`}>
+        {Array.from({ length: n }, (_, i) => {
+          const c = views.find((x) => x.id === sel.picked[i]);
+          return (
+            <li key={c?.id ?? `empty-${i}`}>
+              {c
+                ? <button class={`sel-slot ${open === c.id ? 'cur' : ''}`} onClick={() => { setOpen(c.id); setErr(null); }} aria-label={`${c.name} 면접 보기`}>
+                    <Face face={c.face} size={32} /><span>{c.name}</span>
+                  </button>
+                : <span class="sel-slot empty" aria-label="빈자리"><i aria-hidden="true" /><span>빈자리</span></span>}
+            </li>
+          );
+        })}
+      </ol>
       {!v && (
         <>
           <div class="sel-intro">{T.intro.map((t) => <p key={t}>{t}</p>)}</div>
           <ul class="sel-grid">
             {views.map((c) => (
-              <li key={c.id}>
-                <button class={`sel-card ${c.picked ? 'on' : ''}`} aria-pressed={c.picked} onClick={() => { setOpen(c.id); setErr(null); }}>
-                  <DotFace face={c.face} />
+              <li key={c.id} class={`sel-row ${c.picked ? 'on' : ''}`}>
+                <button class="sel-open" onClick={() => { setOpen(c.id); setErr(null); }} aria-label={`${c.name} 면접 보기`}>
+                  <Face face={c.face} size={40} />
                   <span class="sel-body">
                     <b>{c.name}{c.picked && <span class="sel-mark"> · 데뷔조</span>}</b>
                     <span class="sel-words">{c.words.join(' · ')}</span>
-                    {c.answers.length > 0 && <span class="sel-asked">면접 {c.answers.length}</span>}
+                    <span class="sel-asked">{c.answers.length > 0 ? `면접 ${c.answers.length}` : '면접 보기'}</span>
                   </span>
+                </button>
+                <button class={`sel-pick ${c.picked ? '' : 'primary'}`} aria-pressed={c.picked} disabled={!c.picked && full}
+                  aria-label={c.picked ? `${c.name} 해제` : `${c.name} 선발`} onClick={() => toggle(c.id)}>
+                  {c.picked ? '해제' : '선발'}
                 </button>
               </li>
             ))}
@@ -232,15 +256,24 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
         <div class="sel-detail">
           <button class="link sel-back" onClick={() => setOpen(null)}>← 여덟 명 다시 보기</button>
           <div class="sel-who">
-            <DotFace face={v.face} size={64} />
+            <span class="sel-portrait"><Face face={v.face} size={96} /></span>
             <div>
-              <b class="sel-name">{v.name}</b>
+              <b class="sel-name">{v.name}{v.picked && <span class="sel-mark"> · 데뷔조</span>}</b>
               <div class="sel-chips">{v.words.map((w) => <span key={w} class="chip">{w}</span>)}</div>
             </div>
           </div>
-          <ul class="sel-qa">
+          <ul class="sel-qa sel-talk">
             {v.answers.length === 0 && <li class="muted small">아직 묻지 않았다.</li>}
-            {v.answers.map((a) => <li key={a.q}><span class="q">{a.label}</span><span class="a">{a.text}</span></li>)}
+            {v.answers.map((a) => {
+              const { line, manner } = splitAnswer(a.text);
+              return (
+                <li key={a.q}>
+                  <p class="sel-bub me">{a.label}</p>
+                  <p class="sel-bub them"><span class="sel-bub-who">{v.name}</span>{line}</p>
+                  {manner && <p class="sel-manner">{manner}</p>}
+                </li>
+              );
+            })}
           </ul>
           {sel.left > 0
             ? <div class="sel-qs" aria-label={`질문권 ${sel.left}번 남음`}>
@@ -249,16 +282,15 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
                 ))}
               </div>
             : <p class="hint small">{T.asked}</p>}
-          <button class={`big wide ${v.picked ? '' : 'primary'}`} disabled={!v.picked && sel.picked.length >= n}
-            onClick={() => run((x) => { act.togglePick(x, v.id); })}>
-            {v.picked ? '데뷔조에서 뺀다' : sel.picked.length >= n ? `데뷔조 ${n}명이 찼다` : '데뷔조에 넣는다'}
+          <button class={`sel-toggle big wide ${v.picked ? '' : 'primary'}`} aria-pressed={v.picked} disabled={!v.picked && full} onClick={() => toggle(v.id)}>
+            {v.picked ? '데뷔조에서 해제' : full ? `데뷔조 ${n}명이 찼다` : '데뷔조에 선발'}
           </button>
         </div>
       )}
       <div class="sel-foot">
         {!v && <p class="hint small">{T.hint}</p>}
-        <button class="primary big wide" disabled={sel.picked.length !== n}
-          onClick={() => run((x) => setErr(act.confirmTeam(x)))}>
+        <button class="primary big wide sel-confirm" disabled={busy || sel.picked.length !== n}
+          onClick={() => { if (busy) return; setBusy(true); run((x) => { const e = act.confirmTeam(x); setErr(e); if (e) setBusy(false); }); }}>
           {sel.picked.length === n ? T.confirm : `${n - sel.picked.length}명 더 고른다`}
         </button>
         {err && <p class="err">못 정함: {err}</p>}
@@ -267,10 +299,56 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
+// ── 첫날: 팀 소개 카드 + 첫 상호작용 유도(DEC-100 P0-1) ──
+// 셀렉을 마친 날(업무 큐가 열리기 전)의 오늘 장면. 글은 data/opening.json select.teamCard(자리글, Codex가 씀).
+// 멤버를 누르면 프로필 카드(선물하기 포함, 있던 기능) — 아직 아무도 안 열었으면 한 명을 짚어 줌. 강제는 아님.
+export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
+  const T = OPENING_TEXT.select;
+  const v = teamIntroView(s, R);
+  const [prof, setProf] = useState<string | null>(null);
+  const lines = s.briefing.length ? s.briefing : T.firstDay;
+  const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
+  return (
+    <div class="scene first-day">
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+      <div class="scene-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+      {v && (
+        <div class="team-intro" aria-label="데뷔조 소개">
+          <h2>우리 데뷔조 <span class="muted">{v.members.length}명</span></h2>
+          {v.lead && <p class="ti-lead">{v.lead}</p>}
+          <ul class="ti-list">
+            {v.members.map((m) => (
+              <li key={m.id}>
+                <button class={`ti-member ${v.nudge === m.id ? 'nudge' : ''}`} onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
+                  <Face face={m.face} size={44} />
+                  <span class="ti-body">
+                    <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}{v.nudge === m.id && <span class="ti-tag">먼저 보기</span>}</span>
+                    {m.words.length > 0 && <span class="ti-words">{m.words.join(' · ')}</span>}
+                    <span class="ti-greet">{m.greet}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {v.nudgeText && <p class={`ti-nudge ${v.nudge ? 'on' : ''}`} role="status">{v.nudgeText}</p>}
+        </div>
+      )}
+      <ol class="choices">
+        <li>
+          <button class="choice k-go" onClick={() => run((x) => { act.start(x); act.endDay(x); })}>
+            <span class="c-no" aria-hidden="true">1</span>
+            <span class="c-body"><span class="c-label">{T.endFirstDay}</span></span>
+          </button>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 // ── 7일째 대표 첫 주 보고(노트북 미니) ─────────────────
 export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: Run }) {
   const W = OPENING_TEXT.weekReport;
-  const t = weekReportText(s, rep);
+  const t = weekReportText(s, rep, R);
   return (
     <div class="mbook wbook">
       <div class="mb-head">
@@ -283,6 +361,22 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
         <ul class="mb-list wb-states">
           {t.states.map((x) => <li key={x.name}><b>{x.name}</b> — {x.word}</li>)}
         </ul>
+        <h3>{W.growthHead}</h3>
+        {t.growth === null
+          ? <p class="muted small wb-none">{W.noBaseline}</p>
+          : <ul class="mb-list wb-growth">
+              {t.growth.map((g) => (
+                <li key={g.name}>
+                  <b>{g.name}</b>
+                  {g.items.length === 0
+                    ? <span class="muted small"> {W.noGrowth}</span>
+                    : <span class="wb-items">{g.items.map((x) => (
+                        <span key={x.label} class={`wb-item ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {x.before.toFixed(1)} → {x.after.toFixed(1)} <em>{x.by > 0 ? '+' : ''}{x.by.toFixed(1)}</em></span>
+                      ))}</span>}
+                </li>
+              ))}
+            </ul>}
+        {t.goal && <><h3>{W.goalHead}</h3><p class="wb-goal">{t.goal}</p></>}
         <h3>대표</h3>
         <div class="ceo-msg"><p class="bubble"><b>대표</b> {t.ceo}</p></div>
         <p class="mb-note">{t.trust}</p>

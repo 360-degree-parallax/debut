@@ -100,7 +100,7 @@ describe('데뷔조 셀렉(DEC-081)', () => {
     const labels = [...Object.values(TEMPER_LABEL), ...Object.values(SPEECH_LABEL), '포텐', '그릇', '실력'];
     for (const v of selectViews(st, R)) {
       expect(Object.keys(v).sort()).toEqual(['answers', 'face', 'id', 'name', 'picked', 'words']);
-      expect(Object.keys(v.face).sort()).toEqual(['colors', 'rows']);
+      expect(Object.keys(v.face).sort()).toEqual(['colors', 'portrait', 'rows']); // portrait = 그림 경로 훅(DEC-100 P0-1)
       const text = [v.name, ...v.words, ...v.answers.flatMap((a) => [a.label, a.text])].join('\n');
       expect(text).not.toMatch(/\d/); // 숫자 없음(포텐 · 실력 · 기질 값)
       for (const l of labels) expect(text).not.toContain(l);

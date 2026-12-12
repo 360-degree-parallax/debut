@@ -1,6 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
-// 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 운동대회 초대 · 복면 예능 섭외.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서 화면마다 PNG를 남김(커밋하지 않음).
@@ -69,24 +69,28 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.prologue .opt').first().click();
   await page.waitForTimeout(100);
   await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');
-  await page.locator('.sel-card').first().click();
+  // 셀렉(DEC-100 P0-1): 목록 줄 「선발」로 바로 넣기 · 위 5명 칸 · 면접(큰 얼굴 + 말풍선)
+  await page.locator('.sel-row .sel-pick').first().click();
+  await rec(await page.locator('.sel-tray .sel-slot:not(.empty)').count() === 1 ? '셀렉 목록(1명 선발 · 5명 칸)' : '셀렉 목록(5명 칸 안 맞음)');
+  await page.locator('.sel-row .sel-open').first().click();
   for (const q of ['왜 아이돌', '힘들 때', '요즘 무슨']) await page.locator('.sel-q', { hasText: q }).click();
-  await page.locator('.sel-detail button.wide').click(); // 데뷔조에 넣는다
-  await rec('셀렉 면접');
+  await rec(await page.locator('.sel-talk .sel-bub.them').count() === 3 ? '셀렉 면접(말풍선)' : '셀렉 면접(말풍선 안 보임)');
   await page.locator('.sel-back').click();
-  for (let i = 1; i < 5; i++) {
-    await page.locator('.sel-card').nth(i).click();
-    await page.locator('.sel-detail button.wide').click();
-    await page.locator('.sel-back').click();
-  }
+  for (let i = 1; i < 5; i++) await page.locator('.sel-row .sel-pick').nth(i).click();
+  await rec(await page.locator('.sel-tray .sel-slot:not(.empty)').count() === 5 ? '셀렉 목록(5명 다 참)' : '셀렉 목록(5명 칸 안 맞음)');
   await page.locator('.sel-foot button.primary').click();
   await page.waitForTimeout(100);
-  await rec(await page.locator('.scene').count() ? '첫날' : '첫날(안 열림)');
-  await page.locator('.choices .choice').first().click(); // 첫날을 마친다
+  await rec(await page.locator('.team-intro .ti-member').count() === 5 ? '첫날 팀 소개 카드' : '첫날(팀 카드 안 보임)');
+  await page.locator('.ti-member.nudge').click(); // 첫 상호작용: 짚어 준 멤버 프로필
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.pf-card').count() ? '첫날 프로필(팀 카드에서)' : '첫날 프로필(안 열림)');
+  if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  if (await page.locator('.ti-member.nudge').count()) errs.push('프로필을 열어도 유도가 안 끝남');
+  await page.locator('.first-day .choices .choice').first().click(); // 첫날을 마친다
   await page.waitForTimeout(80);
   await rec('첫 손패(DAY 2)');
   await dev(page, '7일 넘기기');
-  await rec(await page.locator('.modal .wbook').count() ? '첫 주 보고' : '첫 주 보고(안 열림)');
+  await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
   if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
   // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
   await dev(page, '보충 후보 시험');

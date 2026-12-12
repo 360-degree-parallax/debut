@@ -7,10 +7,8 @@ import {
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
-import { faceOf, type FaceView } from '../core/opening';
-import { hashStr } from '../core/rng';
 import { act, R } from '../game';
-import { DotFace } from './Opening';
+import { MemberFace } from './Face';
 import './chat.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -22,17 +20,6 @@ const dayLabel = (s: GameState, at: number) => {
   return d === s.day ? '' : d === s.day - 1 ? '어제 ' : `DAY ${d + 1} `;
 };
 const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id);
-const faceFor = (id: string): FaceView => faceOf(hashStr(id));
-
-/** 통화 표정(가안): 입 모양 · 눈물 한 칸만 바꿈. */
-function withMood(f: FaceView, mood: string): FaceView {
-  const rows = f.rows.map((r) => [...r]);
-  if (mood === 'smile') { rows[8] = rows[8]!.map((c, i) => (i >= 4 && i <= 7 ? '4' : c === '4' ? '1' : c)); rows[7]![4] = '4'; rows[7]![7] = '4'; }
-  if (mood === 'down' || mood === 'cry') { rows[8] = rows[8]!.map((c) => (c === '4' ? '1' : c)); rows[9]![5] = '4'; rows[9]![6] = '4'; }
-  if (mood === 'cry') rows[6]![4] = '3';
-  return { ...f, rows: rows.map((r) => r.join('')) };
-}
-
 /** 채팅 탭에 붙는 숫자: 안 읽은 톡 + 답 기다리는 사건 연락 + 울리는 전화. */
 export function chatBadge(s: GameState): number {
   const inbox = s.inbox.filter((m) => !m.read && (m.channel === 'dm' || m.channel === 'group')).length;
@@ -133,7 +120,7 @@ function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
   return (
     <li>
       <button class={`chat-room ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={onOpen}>
-        <span class="chat-ava">{r.kind === 'member' ? <DotFace face={faceFor(r.id)} size={32} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
+        <span class="chat-ava">{r.kind === 'member' ? <MemberFace id={r.id} size={32} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
           {r.dot && <b class="chat-dot" aria-label="프로필이 바뀜" />}</span>
         <span class="chat-meta">
           <span class="chat-name">{r.name}</span>
@@ -248,7 +235,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
   return (
     <div class="modal call-modal" role="dialog" aria-modal="true" aria-label={`${name} 전화`}>
       <div class="modal-card call-card">
-        <div class="call-face"><DotFace face={withMood(faceFor(c.member), live ? def?.face ?? 'flat' : 'flat')} size={96} /></div>
+        <div class="call-face"><MemberFace id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} size={96} /></div>
         <p class="call-name"><b>{name}</b><span>{live ? '통화 중' : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
         {t && <div class="call-lines">{t.lines.filter((l) => l.kind !== 'note').map((l, i) => <p key={i} class={l.from === 'manager' ? 'me' : ''}>{l.text}</p>)}</div>}
         <div class="call-acts">

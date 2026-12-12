@@ -4,11 +4,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { giftBlock, knownOf, profileView, type GiftBlock, type GiftResult } from '../core/bonds';
 import { won } from '../core/ledger';
 import type { GameState } from '../core/model';
-import { faceOf } from '../core/opening';
 import { GIFT_TAGS } from '../core/profile';
-import { hashStr } from '../core/rng';
 import { act, R } from '../game';
-import { DotFace } from './Opening';
+import { MemberFace } from './Face';
 import './people.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -63,7 +61,7 @@ export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string;
     <div class="modal pf-modal" role="dialog" aria-modal="true" aria-label={`${v.name} 프로필`}>
       <div class="modal-card pf-card">
         <div class="pf-head">
-          <DotFace face={faceOf(hashStr(id))} size={56} />
+          <MemberFace id={id} size={56} />
           <div><b class="pf-name">{v.name}</b><span class="muted small">프로필</span></div>
           <button class="ghost pf-x" onClick={onClose} aria-label="닫기">닫기</button>
         </div>

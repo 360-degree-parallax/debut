@@ -128,7 +128,7 @@ game/
 - 카드 한 장 = 칸 시간(240분)만큼 업무 하나를 큐에 거는 것. 판정 · 효과 · 결과 카드는 기존 `day.ts` 그대로.
 - 안 고른 칸의 남는 시간에 따로 주는 효과는 없다.
 
-## 11. 창업 시작 · 데뷔조 셀렉 — `src/core/opening.ts` (DEC-076 · 077 · 081)
+## 11. 창업 시작 · 데뷔조 셀렉 — `src/core/opening.ts` (DEC-076 · 077 · 081 · 100)
 기준 문서: 07-ideation/con-05-opening.md §2-2. 값: `config/rules.json` opening · `data/opening.json`.
 | 항목 | 내용 |
 |---|---|
@@ -136,17 +136,24 @@ game/
 | 단계 | `stage`: prologue → select → play → done. 셀렉 전에는 `featureOpen`이 모두 닫힘 |
 | 프롤로그 | `finishPrologue(name, gender, answer)`: 이름 · 성별 · 대답 하나(자질 +`prologueAptBonus`) |
 | 셀렉 입력 | `askQuestion(id, qId)`: 질문권 3번을 8명이 나눠 씀. 막힘 사유 = 단계 · 없는 후보 · 없는 질문 · 질문권 · 이미 물음. `togglePick(id)`: 5명까지 고르기 · 빼기 |
-| 셀렉 출력 | `selectViews` → `SelectView`: 이름 · 도트 얼굴(`faceOf(seed)`, 12×12) · 첫인상 단어 · 받은 면접 답 · 골랐는지. **포텐 · 실력 · 기질 · 화법 값은 내보내지 않음** |
+| 셀렉 출력 | `selectViews` → `SelectView`: 이름 · 얼굴(`faceSpec(id)`, §11-1) · 첫인상 단어 · 받은 면접 답 · 골랐는지. **포텐 · 실력 · 기질 · 화법 값은 내보내지 않음** |
 | 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 눈치(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
 | 첫인상 · 답 | `impressionWords`: 50에서 먼 축부터 3~4개. `answerText`: 읽는 축의 띠(낮음 42 미만 · 높음 58 이상)로 문장 틀 + 화법 몸짓 한 줄 |
-| 확정 | `confirmTeam`: 5명이 연습생으로 들어옴. 나머지는 `st.otherCompany`에 「셀렉 탈락」으로 기록. 이때 `weekStart`(날 · 잔고) 저장. 막힘 = 단계 · 인원 |
+| 확정 | `confirmTeam`: 5명이 연습생으로 들어옴. 나머지는 `st.otherCompany`에 「셀렉 탈락」으로 기록. 이때 `weekStart`(날 · 잔고) · `firstLook`(셀렉 때 본 첫인상 단어) · `baseline`(공개 실력 7축, 첫 주 보고 성장 기준) 저장. 막힘 = 단계 · 인원(두 번째 확정 = 단계, 아무것도 안 바뀜) |
 | 기능 해금 | `featureOpen(st, f)` · `unlockedToday`. 날 = `unlocks`: 큐 1 · 방식 2 · 다시 뽑기 3 · 사건 3 · 사회(관계 · 단톡) 4 · 보충 캐스팅 5. `skipTips`면 모두 열림 |
 | 보충 캐스팅 | `routeBlock` · `castRoute` · `signCandidate` · `passCandidate`: 빈자리가 있을 때만. 길마다 시간 · 기력 · 잔고 · 기술 조건. 방출 연습생은 상처 기억 하나를 갖고 옴. 오늘 못 정한 후보는 밤에 떠남 |
-| 7일째 보고 | `buildWeekReport`(`weekReport.day` 6, 한 번) · `openWeekReport` · `closeWeekReport` · `weekReportText`. 신임 변화는 월말 식 × `trustScale`, 최대 `trustMax`. 화면엔 글만 |
+| 7일째 보고 | `buildWeekReport`(`weekReport.day` 6, 한 번) · `openWeekReport` · `closeWeekReport` · `weekReportText(st, rep, R)`. 신임 변화는 월말 식 × `trustScale`, 최대 `trustMax`. 성장(`weekGrowth`): `baseline` → 보고 날 공개 실력, 멤버마다 바뀐 축 많이 오른 것부터 3개(0.05 미만은 뺌, 비면 「변화 없음」, 움직임 연출 없음). `baseline`이 없는 옛 저장은 `growth = null` → 「기록 없음」(지금 값으로 지어내지 않음). 목표 줄 = `st.checkpoint` 이름 · 남은 날 + rules `checkpoints[step].target` + 지금 본업 평균 |
+| 첫 주 장면 줄 | `openingScene(st, R)`(game.ts 아침 브리핑 첫 줄): 날짜가 아니라 상태 — 오늘 실제로 열린 기능(`unlockedToday`, unlocks 순서 첫 글) + 보고 전날(`weekReport.day − 1`, 보고 아직 없음)이면 `scenes.reportEve`, 보고 날이면 `scenes.reportDay`. 건너뛰기면 기능 줄 없음 |
+| 첫날 팀 소개 | `teamIntroView(st, R)`: 셀렉 확정 날(큐 열리기 전)만. 5명 얼굴 · 이름 · 포지션 · `firstLook` · 첫인사(`select.teamCard.greet[id]` 없으면 `default`) · 짚는 멤버(`nudge`, 해시). `meetMember(id)`(= `act.meet`, 팀 카드에서 프로필 열기)가 `met`에 적으면 유도 끝. 효과 없음 · 강제 아님. 화면 `Opening.tsx FirstDayTeam` |
 | 밤 | `openingNight`: 안 정한 후보 떠남 → 첫 주 보고 → 평가. 월말 평가(27 · 55일)는 연습생 전체 본업 평균 ≥ 기준이면 통과(통과해도 안 해도 다음으로) |
 | 데뷔 평가 | 83일. `topCoreAverage(5)` ≥ 기준이면 통과 → `finishDebut`(데뷔일 · 첫 활동기 달력). 미달이거나 5명 미만이면 `extension.days` 28일 연장 + 신임 −`trustPenalty`. 끝에서 다시 고르지 않음 |
 | 옛 판 | 셀렉 전 저장에서 연습생이 5명보다 많으면 `finishDebut`가 본업 합 상위 5명만 남김 |
 - 평가 기준(45 · 52 · 58)은 시험값, 재조정 중. [확인 필요] 확정 값.
+- 셀렉 화면(DEC-100 P0-1): 위 5명 칸(`.sel-tray`, 누르면 면접) · 목록 줄마다 얼굴 · 이름 · 첫인상 · 「선발/해제」 버튼(상세 안 열고) · 면접은 큰 얼굴 + 말풍선(질문 = 내 말, 답 = 후보 말, 몸짓은 아래 작은 글 — 답 글 「…」 몸짓을 나눈 것, 새 글 없음). 질문권 3 · 숨김 값 비공개 그대로. 새 글 자리: [text-handoff/p0-1-selection.md](text-handoff/p0-1-selection.md).
+
+### 11-1. 얼굴 — `src/core/face.ts` · `src/ui/Face.tsx` (DEC-100 P0-1)
+- 한 사람 = 한 얼굴: `faceSpec(id, mood?)` = 도트(`faceOf(faceSeedOf(id))`, 시드 = `hashStr(id)` — 예전 LINK · 프로필 값 그대로) + `portrait`(roster-profile, 지금 모두 null). 셀렉 · 보충 후보 · 팀 소개 · LINK 방 · 전화(표정 `withMood`) · 수첩 · 프로필 · 결과 카드 멤버 줄이 모두 이것만 씀. 예전 버그: 셀렉 목록은 판마다 뽑은 시드(`SelectCand.face`), LINK · 프로필은 id 해시라 같은 사람이 달라 보였음. `SelectCand.face`는 이제 첫인상 · 면접 글 고르기에만 씀.
+- 화면: `<MemberFace id size mood>` · `<Face face>`. `portrait`가 있으면 `<img>`(상대 경로는 vite base 기준, `public/`), 못 불러오면 도트로. 시험 `tests/p0-1-selection.test.ts`가 화면 코드의 `faceOf(` 직접 호출을 막음.
 - 멤버가 빠지는 장치: 탈퇴(§19, DEC-093). 데뷔 뒤 빈자리면 `castStage`가 보충 캐스팅을 다시 엶(`life.refill`). 해지 · 방출 버튼은 없음.
 
 ## 12. 회사 운영 — `src/core/company.ts`
@@ -207,7 +214,7 @@ game/
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
 | 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
 | 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
-| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 · 면접) · 첫날 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) |
+| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) |
 | 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).

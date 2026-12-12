@@ -9,7 +9,7 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
-  OPENING_TEXT, askQuestion, castRoute, closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
+  OPENING_TEXT, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday,
 } from './core/opening';
 import type { CastRoute, ManagerGender } from './core/model';
@@ -73,12 +73,8 @@ export function guideToday(st: GameState): string[] {
   return unlockedToday(st, R).map((f) => L[f]!).filter(Boolean);
 }
 
-/** 첫 주 아침 장면 한 줄(서울 2033식). 없는 날은 빈 배열. */
-function dayScene(st: GameState): string[] {
-  if (st.opening?.stage !== 'play') return [];
-  const t = (OPENING_TEXT.days as Record<string, string>)[String(st.day)];
-  return t ? [t] : [];
-}
+/** 첫 주 아침 장면 한 줄 — 날짜가 아니라 실제 열림 · 보고 상태로(opening.ts openingScene). */
+const dayScene = (st: GameState): string[] => openingScene(st, R);
 
 export function subjects(st: GameState): { label: string; s: Subject; who: string[] }[] {
   const out: { label: string; s: Subject; who: string[] }[] = [];
@@ -259,6 +255,7 @@ export const act = logged({
     }
     return r.error;
   },
+  meet: (st: GameState, id: string) => meetMember(st, id), // 첫날 팀 소개 카드에서 프로필 열기(DEC-100 P0-1)
   closeWeekReport: (st: GameState) => closeWeekReport(st),
   skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능이 열렸다.'); },
   cast: (st: GameState, route: CastRoute) => castRoute(st, route, R, F),
