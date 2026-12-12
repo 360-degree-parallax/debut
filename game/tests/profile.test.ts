@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GIFT_TAGS, PROFILES, birthdaysOn, giftReaction, checkProfile, profileOf, snsHandle, type MemberProfile } from '../src/core/profile';
+import { CONCEPT_MAX, GIFT_TAGS, PROFILES, birthdaysOn, giftReaction, checkProfile, profileOf, snsHandle, type MemberProfile } from '../src/core/profile';
 import { ROSTER } from '../src/core/setup';
 
 describe('멤버 프로필 사실 값(DEC-092)', () => {
@@ -20,6 +20,16 @@ describe('멤버 프로필 사실 값(DEC-092)', () => {
       expect(p.origin).not.toBeNull();
     }
     expect(birthdaysOn(3, 14, PROFILES.map((p) => p.id))).toEqual(['T01']);
+  });
+  it('컨셉 칩: 24인 모두 낱말 2개 · 비지 않음 · 길이 안', () => {
+    for (const p of PROFILES) {
+      expect(p.concept).toHaveLength(2);
+      for (const w of p.concept) { expect(w.trim()).not.toBe(''); expect([...w].length).toBeLessThanOrEqual(CONCEPT_MAX); }
+    }
+    const p = profileOf('T01')!;
+    expect(checkProfile({ ...p, concept: ['', '리더'] }).length).toBe(1);
+    expect(checkProfile({ ...p, concept: ['가나다라마바사아자차카', '리더'] }).length).toBe(1);
+    expect(checkProfile({ ...p, concept: ['하나'] as unknown as [string, string] }).length).toBe(1);
   });
   it('선물 반응', () => {
     const p = profileOf('T01')!;

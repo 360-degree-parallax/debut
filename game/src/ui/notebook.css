@@ -96,3 +96,9 @@
 
 /* 나 › 설정 › 처음부터 다시(초기화): 확정 버튼만 경고색 */
 .resetbox button.danger { background: var(--p-bad-bg); color: var(--p-bad); border-color: var(--p-bad-line); font-weight: 700; }
+
+/* 컨셉 칩(방송 이미지 · 회사 포지션): 작은 은색 칩 2개. 수첩 카드 · 상세 · 프로필 카드 */
+.concept-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.concept-chip { max-width: 100%; padding: 1px 8px; border: 1px solid var(--t-line, var(--line)); border-radius: 999px; background: var(--t-surface-2, var(--p-surface)); color: var(--t-text-2, var(--p-text-2)); font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-pline { color: var(--p-text-2); overflow-wrap: anywhere; }
+.nb-dname + .concept-chips { margin: 4px 0 2px; }

@@ -31,6 +31,12 @@ export function KnownLine({ s, id }: { s: GameState; id: string }) {
   );
 }
 
+/** 컨셉 칩 2개(방송 이미지 · 회사 포지션). 수첩 카드 · 수첩 상세 · 프로필 카드가 같이 씀. */
+export function ConceptChips({ words }: { words: readonly string[] }) {
+  if (!words.length) return null;
+  return <span class="concept-chips" aria-label="컨셉">{words.map((w) => <span key={w} class="concept-chip">{w}</span>)}</span>;
+}
+
 /** 프로필 사실 칸 + 선물(DEC-092). 모달 카드와 수첩 멤버 상세가 같이 씀. 선물은 조건 그대로. */
 export function ProfileBody({ s, id, run }: { s: GameState; id: string; run: Run }) {
   const [gift, setGift] = useState(false);
@@ -100,7 +106,7 @@ export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string;
       <div class="modal-card pf-card">
         <div class="pf-head">
           <MemberFace id={id} size={56} />
-          <div><b class="pf-name">{v.name}</b><span class="muted small">프로필</span></div>
+          <div><b class="pf-name">{v.name}</b><span class="muted small">프로필</span><ConceptChips words={v.concept} /></div>
           <button class="ghost pf-x" onClick={onClose} aria-label="닫기">닫기</button>
         </div>
         <ProfileBody s={s} id={id} run={run} />

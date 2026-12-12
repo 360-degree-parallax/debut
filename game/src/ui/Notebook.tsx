@@ -9,7 +9,7 @@ import { MemberLayers } from './Activity';
 import { HeardNotes } from './Chat';
 import { MemberFace } from './Face';
 import { FeedNotes } from './Feed';
-import { KnownLine, ProfileBody } from './Profile';
+import { ConceptChips, KnownLine, ProfileBody } from './Profile';
 import {
   companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, nbText, pairCells, pairDetail, recordRows,
   type MemberCardView, type RecState, type RelDetail,
@@ -82,6 +82,8 @@ function MembersTab({ s, run }: { s: GameState; run: Run }) {
               <MemberFace id={c.id} size={40} />
               <span class="nb-mtext">
                 <span class="nb-mname"><b>{c.name}</b>{c.position && <span class="muted small">{c.position}</span>}</span>
+                <ConceptChips words={c.concept} />
+                {c.profileLine && <span class="small nb-pline">{c.profileLine}</span>}
                 <TypeBadges c={c} />
                 <span class="small nb-state">{c.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</span>
                 <span class="small nb-top">{c.topSkills.map((x) => `${x.label} ${x.value}`).join(' · ')}</span>
@@ -104,6 +106,7 @@ function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; 
         <button class="nb-back" onClick={back}>멤버 목록</button>
       </div>
       <div class="mhead nb-dname"><MemberFace id={id} size={56} /><b class="pf-name">{card.name}</b>{card.position && <span class="muted small">{card.position}</span>}</div>
+      <ConceptChips words={card.concept} />
       <TypeBadges c={card} />
       <div class="small state">{card.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</div>
       {d.observation && <p class="small nb-obs">{d.observation}</p>}

@@ -13,6 +13,7 @@ import { GOALS, blackPair, goalMet, isDebuted } from '../core/notebook';
 import { weekGrowth } from '../core/opening';
 import { band3, loyalStep, mgrType, pairType } from '../core/relations';
 import { TASKS, taskDef } from '../core/tasks';
+import { ORIGIN_LINE, profileOf } from '../core/profile';
 import { pickOneLiner, type Subject } from '../text/oneliners';
 
 /** 글 자리(Codex가 채움). 키 목록은 docs/text-handoff/w05-w06-notebook-me.md */
@@ -32,6 +33,10 @@ export interface MemberCardView {
   badges: { role: '대표' | '보조' | '성장'; name: string; family: string; top: boolean }[];
   state: { label: string; word: string }[];
   topSkills: { key: SkillId; label: string; value: number }[];
+  /** 컨셉 칩 2개(방송 이미지 · 회사 포지션) */
+  concept: string[];
+  /** 「오디션 출신 · 특기 표정 따라 하기」. 값이 없으면 빠짐 */
+  profileLine: string;
 }
 
 export function memberCards(s: GameState, R: Rules): MemberCardView[] {
@@ -47,7 +52,9 @@ export function memberCards(s: GameState, R: Rules): MemberCardView[] {
     const state = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], word: WORD[band3(m.state[k], R.bandEdges)] }));
     const topSkills = [...SKILLS].sort((a, b) => m.skills[b] - m.skills[a] || SKILLS.indexOf(a) - SKILLS.indexOf(b)).slice(0, 2)
       .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]) }));
-    return { id: m.id, name: m.name, position: m.position ?? null, badges, state, topSkills };
+    const pf = profileOf(m.id);
+    const profileLine = [pf?.origin ? ORIGIN_LINE[pf.origin] : '', pf?.specialty ? `특기 ${pf.specialty}` : ''].filter(Boolean).join(' · ');
+    return { id: m.id, name: m.name, position: m.position ?? null, badges, state, topSkills, concept: pf ? [...pf.concept] : [], profileLine };
   });
 }
 
