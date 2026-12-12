@@ -34,9 +34,9 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
   it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 5,000만 이하)', () => {
     expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(5000 * MAN);
   });
-  it('연습 위주(바깥일을 거의 안 잡음)는 빠듯함 — 대출은 받지만 투자(4달 바닥)까지 가는 판은 20% 이하', () => {
+  it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 대출 판 1/3 이하 · 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
     const rs = runs.get('practice')!;
-    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeGreaterThanOrEqual(0.5);
+    expect(rs.filter((r) => r.money.loans).length / rs.length).toBeLessThanOrEqual(1 / 3);
     expect(rs.filter((r) => r.money.invest).length / rs.length).toBeLessThanOrEqual(0.2);
     expect(med(rs.map((r) => r.endBalance))).toBeLessThan(med(runs.get('mixed')!.map((r) => r.endBalance)));
   });
@@ -59,5 +59,27 @@ describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
     expect(win).toBeLessThanOrEqual(0.45);
     expect(award).toBeGreaterThanOrEqual(0.15);
     expect(award).toBeLessThanOrEqual(0.45);
+  });
+});
+
+// 2026-12-12 손질 2 지킴이(값은 config 가안: company.coreFloor · activity.settle.debutPayAtSettle · incidents.limits.restById settle_q).
+describe('1년 손질 2(시드 30 × 방식 셋)', () => {
+  const YEAR = 364;
+  const blackIn = (rs: YearRun[]) => rs.filter((r) => r.money.firstBlackDay !== null && r.money.firstBlackDay < YEAR).length / rs.length;
+  it('연습 위주도 1년 안 정산 흑자가 「가끔」(판의 15~60%) · 섞기 70% 이상 · 현장 위주 85% 이상', () => {
+    expect(blackIn(runs.get('practice')!)).toBeGreaterThanOrEqual(0.15);
+    expect(blackIn(runs.get('practice')!)).toBeLessThanOrEqual(0.6);
+    expect(blackIn(runs.get('mixed')!)).toBeGreaterThanOrEqual(0.7);
+    expect(blackIn(runs.get('field')!)).toBeGreaterThanOrEqual(0.85);
+  });
+  it('회사 첫 월 흑자는 세 방식 모두 데뷔한 달(중앙 1달째)', () => {
+    for (const [s, rs] of runs) expect(med(rs.filter((r) => r.firstPlusMonth !== null).map((r) => r.firstPlusMonth!)), s).toBe(1);
+  });
+  it('「정산 질문」은 1년에 약 6~12번(470일 판 횟수 × 364/470, 중앙)', () => {
+    for (const [s, rs] of runs) {
+      const perYear = (med(rs.map((r) => r.incidents['settle_q'] ?? 0)) * YEAR) / 470;
+      expect(perYear, s).toBeGreaterThanOrEqual(6);
+      expect(perYear, s).toBeLessThanOrEqual(12);
+    }
   });
 });

@@ -89,6 +89,8 @@ export interface ActivityState {
   startFans: { core: number; light: number };
   startOpinion: number;
   production: number;
+  /** 데뷔 앨범 제작비를 결산 날 낼 차례(settle.debutPayAtSettle, 손질 2). 옛 저장(쇼케이스 날 이미 냄)은 없음 → 두 번 내지 않음. */
+  productionDue?: boolean;
   shifts: number;
   lastEnd: number | null;
   records: CycleRecord[];
@@ -398,7 +400,8 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   if (meta.showcase && a && !a.production) {
     const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)
     const cost = Math.round((S.productionByTier[st.company.tier] ?? 0) * (a.records.length === 0 ? S.debutProduction ?? 1 : 1));
-    if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
+    if (cost && S.debutPayAtSettle && a.records.length === 0) a.productionDue = true; // 데뷔 앨범은 첫 결산 날 앨범 수입과 함께 냄(settleCycle)
+    else if (cost) ev.deltas.push({ kind: 'company', key: 'balance', by: -cost, cat: '앨범 제작' });
     a.production = cost;
   }
   if (a) noteAct(st, a, def, appr, order.members, roll.grade, R);
@@ -529,7 +532,9 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   const coreSum = st.members.reduce((s, m) => s + (a.core[m.id] ?? 0), 0);
   const albumSales = Math.round(coreSum * S.albumPerCore * (0.5 + a.album / 100) + a.fansigns * fans.core * S.fansignAlbum);
   const revenue = albumSales * S.albumPrice;
-  apply(st, `act:settle:${a.cycle}`, revenue ? [{ kind: 'company', key: 'balance', by: revenue, cat: '앨범' }] : [], R);
+  const pay: Delta[] = a.productionDue && a.production ? [{ kind: 'company', key: 'balance', by: -a.production, cat: '앨범 제작' }] : []; // 손질 2(2026-12-12): 데뷔 앨범 제작비는 결산 날
+  delete a.productionDue;
+  apply(st, `act:settle:${a.cycle}`, [...(revenue ? [{ kind: 'company' as const, key: 'balance' as const, by: revenue, cat: '앨범' }] : []), ...pay], R);
   const ranks = a.ranks;
   const op = st.group.opinion - a.startOpinion;
   const first = a.records.length === 0;

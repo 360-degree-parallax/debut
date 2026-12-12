@@ -166,6 +166,10 @@ describe('주간 순위 · 결산', () => {
     expect(rec.revenue).toBe(rec.albumSales * RA.settle.albumPrice);
     expect(rec.production).toBe(Math.round(RA.settle.productionByTier['신생']! * (rec.debut ? RA.settle.debutProduction ?? 1 : 1))); // 데뷔 앨범은 배율
     expect(st.reports?.some((r) => r.book.in['앨범'] || r.book.out['앨범 제작']) || (st.ledger!.in['앨범'] ?? 0) > 0 || (st.ledger!.out['앨범 제작'] ?? 0) > 0).toBe(true);
+    // 손질 2: 데뷔 앨범 제작비는 결산 날 한 번만(debutPayAtSettle), 결산이 끝나면 낼 차례 표시가 없음
+    const paid = [...(st.reports ?? []).map((r) => r.book.out['앨범 제작'] ?? 0), st.ledger!.out['앨범 제작'] ?? 0].reduce((x, y) => x + y, 0);
+    if (rec.debut && RA.settle.debutPayAtSettle) expect(paid).toBe(rec.production);
+    expect(a.productionDue).toBeUndefined();
     // 모달 차례: 안 본 순위 → 결산
     expect(pendingActivity(st)?.kind).toBe('rank');
     markSeen(st, 'rank');

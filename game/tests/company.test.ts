@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import nbJson from '../data/notebook.json';
 import {
-  answerTier, chooseCut, financeOptions, fixedPerMonth, freshOps, loanPerMonth, monthlyIncome, opinionFactor, takeFinance, tierUpCheck,
+  answerTier, chooseCut, financeOptions, fixedPerMonth, freshOps, incomeGroup, loanPerMonth, monthlyIncome, opinionFactor, takeFinance, tierUpCheck,
 } from '../src/core/company';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { ensureActivity } from '../src/core/activity';
@@ -39,6 +39,15 @@ describe('수입 식(순수)', () => {
     expect(bad.music).toBeLessThan(good.music);
     expect(bad.event).toBeLessThan(good.event);
     expect(bad.goods).toBe(good.goods);
+  });
+  it('코어팬 바닥(손질 2): 인기 · 팬덤이 낮을 때만 올리고, 높은 값은 그대로', () => {
+    const F2 = C.coreFloor!;
+    const low = incomeGroup({ ...g, popularity: 5, fandom: 5 }, 4000, C);
+    expect(low.popularity).toBe(4 * F2.popularity);
+    expect(low.fandom).toBe(4 * F2.fandom);
+    expect(incomeGroup({ ...g, popularity: 99, fandom: 99 }, 4000, C)).toEqual({ ...g, popularity: 99, fandom: 99 });
+    expect(incomeGroup(g, 0, C)).toEqual(g);
+    expect(sumOf(monthlyIncome(low, '신생', C))).toBeGreaterThan(sumOf(monthlyIncome({ ...g, popularity: 5, fandom: 5 }, '신생', C)));
   });
   it('체급 배율 · 데뷔한 달 비율(share)', () => {
     const a = monthlyIncome(g, '신생', C), b = monthlyIncome(g, '중소', C), h = monthlyIncome(g, '신생', C, 0.5);
