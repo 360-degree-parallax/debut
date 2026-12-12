@@ -11,6 +11,7 @@ import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { chooseSettle, closeNotebook } from './core/notebook';
+import { submitReport } from './core/month-report';
 import { pairKey, type GameState, type ResultCard } from './core/model';
 import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
@@ -26,7 +27,7 @@ import {
 } from './core/hand';
 import { coachOff } from './core/coach';
 import { markAskResultsSeen } from './core/raising';
-import type { SlotId, SlotPick } from './core/model';
+import type { ReportPick, SlotId, SlotPick } from './core/model';
 import {
   addSlot, chooseOffIncident, continueWeek, ensureWeek, nextWeek, removeSlot, setPreset, shiftMix, startWeek, type WeekHooks,
 } from './core/week';
@@ -469,6 +470,8 @@ export const act = logged({
   weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) { weekDoneBriefing(st); teamMorning(st); } },
   /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
+  /** 월말 결재 보고서(DEC-137): 꼭지 셋을 올림 */
+  submitReport: (st: GameState, picks: ReportPick[]) => submitReport(st, R, picks),
   closeNotebook: (st: GameState) => closeNotebook(st, R),
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),

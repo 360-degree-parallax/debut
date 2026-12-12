@@ -15,6 +15,7 @@ import { trainFeeMult } from './pressure-state';
 import type {
   CeoStyle, Deduction, GameState, MonthReport, ReportLine, ReportLineKey, SettleSheet, SettleTrack,
 } from './model';
+import { autoSubmit, buildTopics, checkSpinFound } from './month-report';
 import { hashStr } from './rng';
 import { render } from '../text/josa';
 
@@ -333,6 +334,8 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   st.ledger = freshLedger(st); // 정산 입금 · 바로잡기는 다음 달 장부에 적힘
   // 정산서(데뷔 뒤). 덮은 공제가 들켰는지 먼저
   const found = checkFuses(st, R, month);
+  const spinFound = checkSpinFound(st, R, month); // DEC-137 지난달 포장이 들통났나(숨김)
+  if (spinFound.length) rep.carry = { found: spinFound };
   if (typeof st.company.debutDay === 'number' && st.company.debutDay < st.day) {
     rep.sheets = buildSheets(st, R, month, L);
     for (const s of rep.sheets) {
@@ -348,6 +351,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
     return { member: m.id, before: c ? c.before : { ...p }, after: c ? c.after : { ...p }, note: observationLine(st, m.id, R) };
   });
   rep.goals = goalsNow(st, R, rep.day);
+  rep.topics = buildTopics(st, R, rep, L, changes); // DEC-137 결재 보고서 꼭지 후보
   st.reports.push(rep);
   if (st.reports.length > R.notebook.keepReports) st.reports.splice(0, st.reports.length - R.notebook.keepReports);
   return rep;
@@ -357,6 +361,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
 export function closeNotebook(st: GameState, R: Rules): void {
   const rep = openReport(st);
   if (!rep) return;
+  autoSubmit(st, R); // 안 올리고 닫은 달은 기본 꼭지로 올림
   for (const s of rep.sheets ?? []) if (!s.done) {
     if (!chooseSettle(st, s.member, 'cover', R)) finalizeSheet(st, rep, s, R);
   }

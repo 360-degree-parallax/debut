@@ -184,6 +184,10 @@ export interface NotebookRules {
   ceoScore: { moneyUnit: number; peopleHigh: number; peopleLow: number; peopleDanger: number; faceUp: number; faceBig: number; opinionLow: number; max: number };
   keepReports: number;
   trainees: number;
+  /** 결재 보고서(DEC-137, 가안). 엔진은 month-report.ts */
+  reportPick: { candidatesMax: number; count: number; positionWeight: number[] };
+  reportScore: { tone: { good: number; flat: number; bad: number }; stampOk: number; stampNo: number };
+  reportSpin: { bonus: number; foundPct: number; foundTrust: number; nowTrust: number; foundCapHold: boolean };
 }
 
 /** 하루 업무 카드(DEC-078). 엔진은 hand.ts. */

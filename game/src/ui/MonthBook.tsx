@@ -1,6 +1,8 @@
 // 월말 노트북(con-05-opening §4). 월말 밤에 열리고, 닫아야 다음 날로 간다. 수첩(멤버 수첩, App.tsx Notebook)과 다른 것.
 // 숨김 값(대표 성향 이름 · 관계 숫자 · 점수 · 신임 변화량)은 보여 주지 않는다. 엔진이 만든 글과 돈 숫자만.
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import './monthreport.css';
 import { play } from './sfx';
 import { idolBadge } from '../core/idol';
 import { Money, SettleMoney } from './num';
@@ -8,46 +10,125 @@ import { BadgeMark } from './BadgeMark';
 import { settleBadge } from './badges';
 import { blackPair, pendingSheets } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
-import type { GameState, IdolProfile, MonthReport, SettleSheet } from '../core/model';
-import { act } from '../game';
+import type { GameState, IdolProfile, MonthReport, ReportPick, ReportWay, SettleSheet, TopicKind } from '../core/model';
+import { act, R } from '../game';
+import { REPORT_UI, repeatPicks, reportView, type TopicView } from '../core/month-report';
 import { CompanyBook } from './Company';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Tab = 'book' | 'company' | 'settle' | 'ceo' | 'idol' | 'goals';
-const TABS: [Tab, string][] = [['book', '회사 장부'], ['company', '회사 손익'], ['settle', '정산서'], ['ceo', '대표 보고'], ['idol', '이달의 아이돌'], ['goals', '목표 장부']];
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
 
+/** 월말 결재 보고서(DEC-137): 책상 위 A4 한 장. 꼭지 셋을 골라 올리면 도장 + 붉은 펜 메모. 장부 · 손익 · 정산서 · 이달의 아이돌 · 목표는 아래 「첨부」. */
 export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
   const pending = pendingSheets(rep);
-  const [tab, setTab] = useState<Tab>(pending ? 'settle' : 'book');
+  const view = reportView(rep, R);
+  const [picks, setPicks] = useState<ReportPick[]>([]);
   useEffect(() => { play('page'); }, []); // 노트북이 열릴 때 한 번
+  const U = REPORT_UI;
+  const n = view?.count ?? 3;
+  const hasPrev = (s.reports ?? []).some((r) => r !== rep && r.submit);
+  const sub = view?.submitted ?? null;
+  const toggle = (c: TopicView) => {
+    const at = picks.findIndex((x) => x.kind === c.kind);
+    if (at >= 0) setPicks(picks.filter((x) => x.kind !== c.kind));
+    else if (picks.length < n) { play('tap'); setPicks([...picks, { kind: c.kind, way: 'plain' }]); }
+  };
+  const setWay = (kind: TopicKind, way: ReportWay) => setPicks(picks.map((x) => (x.kind === kind ? { ...x, way } : x)));
+  const submit = () => run((x) => { const r = act.submitReport(x, picks); if (r.ok) play('moment'); return r; });
+  const lines = sub ? sub.lines : picks.map((pk) => { const t = view!.topics.find((x) => x.kind === pk.kind)!; return { kind: pk.kind, name: t.name, text: pk.way === 'spin' ? t.spinText : t.text, way: pk.way }; });
   return (
-    <div class="mbook">
-      <div class="mb-head">
-        <b>노트북 · {rep.month}달째 월말 보고</b>
-        <span class="muted small">DAY {rep.day + 1}</span>
+    <div class="mbook mr">
+      {view ? (
+        <div class="mr-desk">
+          <article class={`mr-sheet ${sub ? 'sealed' : ''}`} aria-label={U.title}>
+            <header class="mr-top">
+              <div class="mr-titles">
+                <h2 class="mr-title">{U.title}</h2>
+                <p class="mr-meta">{rep.month}달째 · DAY {rep.day + 1}</p>
+              </div>
+              <div class="mr-sign" aria-label="결재란">
+                <div class="mr-box"><span class="mr-role">{U.approverStaff}</span><span class="mr-seal" aria-hidden="true">{sub ? '✓' : ''}</span></div>
+                <div class="mr-box"><span class="mr-role">{U.approverCeo}</span>
+                  {sub && <span class={`mr-stamp st-${sub.stamp}`} role="img" aria-label={sub.stampLabel}>{sub.stampLabel}</span>}
+                </div>
+              </div>
+            </header>
+            {view.carryHead && <p class="mr-carry">{view.carryHead}</p>}
+            <h3 class="mr-headline">
+              {lines[0] ? <><span class="mr-tag">{U.headline}</span>{lines[0].text}</> : <span class="mr-empty">{U.empty}</span>}
+            </h3>
+            <ol class="mr-items">
+              {Array.from({ length: n }, (_, i) => {
+                const l = lines[i];
+                return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{l.text}</> : <span class="mr-empty">{i + 1}</span>}</li>;
+              })}
+            </ol>
+            {sub && <p class="mr-memo"><span class="mr-memo-from">{U.approverCeo}</span>{sub.memo}</p>}
+          </article>
+        </div>
+      ) : (
+        <div class="mr-desk"><Ceo rep={rep} /></div>
+      )}
+      {view && !sub && (
+        <section class="mr-pick" aria-label={U.pickHead}>
+          <p class="mr-pick-head">{U.pickHead}</p>
+          <p class="mr-hint">{U.pickHint}</p>
+          <ul class="mr-cards">
+            {view.topics.map((c) => {
+              const at = picks.findIndex((x) => x.kind === c.kind);
+              const on = at >= 0;
+              const full = !on && picks.length >= n;
+              return (
+                <li key={c.kind} class={`mr-card ${on ? 'on' : ''}`}>
+                  <button class="mr-card-btn" aria-pressed={on} disabled={full} onClick={() => toggle(c)}>
+                    <span class="mr-order" aria-hidden="true">{on ? at + 1 : ''}</span>
+                    <span class="mr-card-body"><b class="mr-kind">{c.name}</b><span class="mr-card-text">{c.text}</span>{c.fact && <span class="mr-fact">{c.fact}</span>}</span>
+                  </button>
+                  {on && c.spinnable && (
+                    <div class="mr-ways" role="radiogroup" aria-label={U.wayHead}>
+                      {(['plain', 'spin'] as const).map((w) => (
+                        <button key={w} role="radio" aria-checked={picks[at]!.way === w} class={picks[at]!.way === w ? 'on' : ''} onClick={() => setWay(c.kind, w)}>{U[w]}</button>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <div class="mr-tools">
+            <button disabled={!hasPrev} onClick={() => setPicks(repeatPicks(s, rep, R))}>{U.repeat}</button>
+            <button disabled={picks.length === 0} onClick={() => setPicks([])}>{U.clear}</button>
+          </div>
+        </section>
+      )}
+      <div class="mr-act">
+        {view && !sub
+          ? <button class="primary wide" disabled={picks.length !== n} onClick={submit}>{U.submit}</button>
+          : <button class="primary wide" disabled={pending > 0} onClick={() => run((x) => act.closeNotebook(x))}>노트북 닫기</button>}
+        {pending > 0 && <p class="hint">{U.settleLocked}</p>}
       </div>
-      <div class="mb-tabs" role="tablist">
-        {TABS.map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label}{t === 'settle' && <BadgeMark b={settleBadge(pending)} />}
-          </button>
-        ))}
-      </div>
-      <div class="mb-body" role="tabpanel">
-        {tab === 'book' && <Book rep={rep} />}
-        {tab === 'company' && <CompanyBook s={s} />}
-        {tab === 'settle' && <Settle s={s} rep={rep} run={run} />}
-        {tab === 'ceo' && <Ceo rep={rep} />}
-        {tab === 'idol' && <Idols s={s} rep={rep} />}
-        {tab === 'goals' && <><Goals rep={rep} /><Alumni s={s} /></>}
-        {rep.notes.map((n) => <p key={n} class="mb-note">{n}</p>)}
-      </div>
-      <div class="mb-foot">
-        {pending > 0 && <p class="hint">정산서 {pending}장에 아직 답하지 않았다. 바로잡거나 덮어야 닫을 수 있다.</p>}
-        <button class="primary wide" disabled={pending > 0} onClick={() => run((x) => act.closeNotebook(x))}>노트북 닫기</button>
-      </div>
+      {rep.notes.map((t) => <p key={t} class="mb-note">{t}</p>)}
+      <section class="mr-attach" aria-label={U.attach}>
+        <h3 class="mr-attach-head">{U.attach}</h3>
+        <Attach label="회사 장부"><Book rep={rep} /></Attach>
+        <Attach label="회사 손익"><CompanyBook s={s} /></Attach>
+        <Attach label="정산서" flag={pending > 0} open={pending > 0} pend={pending}><Settle s={s} rep={rep} run={run} /></Attach>
+        <Attach label="이달의 아이돌"><Idols s={s} rep={rep} /></Attach>
+        <Attach label="목표 장부"><Goals rep={rep} /><Alumni s={s} /></Attach>
+      </section>
     </div>
+  );
+}
+
+/** 접는 첨부. 열렸을 때만 안을 그림(정산서 입금 소리 · 큰 표를 미리 만들지 않음). */
+function Attach({ label, flag, open, pend, children }: { label: string; flag?: boolean; open?: boolean; pend?: number; children: ComponentChildren }) {
+  const [on, setOn] = useState(!!open);
+  useEffect(() => { if (open) setOn(true); }, [open]);
+  return (
+    <details class={`mr-att ${flag ? 'flag' : ''}`} open={on} onToggle={(e) => setOn((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary><span>{label}</span>{flag && <BadgeMark b={settleBadge(pend ?? 1)} />}</summary>
+      {on && <div class="mr-att-body mb-body">{children}</div>}
+    </details>
   );
 }
 

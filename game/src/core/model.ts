@@ -253,7 +253,19 @@ export interface MonthReport {
   goals: { id: string; label: string; done: boolean; locked: boolean; fresh: boolean }[];
   notes: string[]; // 그 밖의 한 줄(덮은 공제가 들킴 등)
   closed: boolean;
+  /** 결재 보고서(DEC-137, month-report.ts). 모두 선택 칸 — 옛 보고서에는 없음 */
+  topics?: TopicCand[]; // 이달 꼭지 후보
+  submit?: ReportSubmit; // 올린 보고서(대표 답: 도장 · 메모)
+  carry?: ReportCarry; // 지난달 포장이 들통났나(숨김 판정 결과)
 }
+export type TopicKind = 'money' | 'practice' | 'member' | 'fan' | 'incident' | 'activity' | 'goal' | 'growth';
+export type TopicTone = 'good' | 'flat' | 'bad';
+export type ReportWay = 'plain' | 'spin'; // 있는 그대로 · 좋게 포장
+export interface TopicCand { kind: TopicKind; tone: TopicTone; spinnable: boolean; fact: string | null }
+export interface ReportPick { kind: TopicKind; way: ReportWay }
+export type ReportStamp = 'ok' | 'hold' | 'no';
+export interface ReportSubmit { picks: ReportPick[]; stamp: ReportStamp; memo: string; checked?: boolean }
+export interface ReportCarry { found: TopicKind[] }
 /** 멤버 손익(두 주머니 중 멤버 쪽, §15-2). pnl 음수 = 못 갚은 돈. fuse = 덮은 횟수(뇌관). */
 export interface SettleTrack { pnl: number; months: number; minus: number; black: boolean; fuse: number }
 

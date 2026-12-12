@@ -2,7 +2,7 @@
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
-//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
@@ -1008,14 +1008,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await ok.count()) await ok.click();
   }
   await dev(page, '월말로 건너뛰기'); await closeLife();
-  await rec(await page.locator('.modal.wide').count() ? '월말 노트북' : '월말 노트북(안 열림)');
-  if (await page.locator('.mb-tabs button', { hasText: '회사 손익' }).count()) {
-    await page.locator('.mb-tabs button', { hasText: '회사 손익' }).click();
-    await rec('노트북 회사 손익');
-  }
-  if (await page.locator('.mb-tabs button', { hasText: '목표 장부' }).count()) { // DEC-098 「거쳐 간 사람」
-    await page.locator('.mb-tabs button', { hasText: '목표 장부' }).click();
-    await rec(await page.locator('.mb-body .alumni .al-list li').count() ? '노트북 목표 장부(거쳐 간 사람)' : '노트북 목표 장부(거쳐 간 사람 없음)');
+  await rec(await page.locator('.modal.wide .mr-sheet').count() ? '월말 결재 보고서(꼭지 고르기)' : '월말 노트북(안 열림)');
+  if (await page.locator('.mr-card-btn').count()) { // DEC-137 결재 보고서: 꼭지 3개 고르기 → 포장 한 번 → 결재 올리기 → 도장 · 메모 → 첨부 열기
+    for (let i = 0; i < 3; i++) await page.locator('.mr-card:not(.on) .mr-card-btn:not([disabled])').first().click({ timeout: 5000 });
+    if (await page.locator('.mr-ways button').count()) await page.locator('.mr-ways button', { hasText: '좋게 포장' }).first().click();
+    await rec('결재 보고서(꼭지 3개 고름 · 포장 고르기)');
+    await page.locator('.mr-act .primary').click({ timeout: 5000 });
+    await page.waitForTimeout(450);
+    await rec(await page.locator('.mr-stamp').count() && await page.locator('.mr-memo').count() ? '결재 보고서(도장 · 붉은 펜 메모)' : '결재 보고서(도장 안 보임)');
+    for (const label of ['회사 손익', '목표 장부']) { // 첨부 접힘 → 열기
+      const sum = page.locator('.mr-att > summary', { hasText: label });
+      if (await sum.count()) { await sum.click(); await rec(label === '회사 손익' ? '결재 보고서 첨부(회사 손익 열림)' : (await page.locator('.mr-att-body .alumni .al-list li').count() ? '결재 보고서 첨부(목표 장부 · 거쳐 간 사람)' : '결재 보고서 첨부(목표 장부)')); }
+    }
   }
   // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
   await dev(page, '활동 첫날로'); await closeLife();
