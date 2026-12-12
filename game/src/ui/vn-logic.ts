@@ -78,14 +78,20 @@ export function chunkMax(vw: number): number {
 
 /** 해설 합친 상자 한 칸의 한 줄 글자 수(해설은 작은 글씨 · 상자 폭 기준). 상자 폭 = 화면 − 24(틀 밖 여백) − 20(상자 바깥 여백) − 28(안쪽 여백), 글자 ≈ 14.5px */
 export function narrPerLine(vw: number): number {
-  const boxW = Math.min(vw - 24, 520) - 20 - 28;
+  const boxW = Math.min(vw - 24, VN_BOX_MAX_W) - 20 - 32;
   return Math.max(10, Math.floor(boxW / 14.5));
 }
-/** 합친 해설 상자의 최대 줄 수(작은 화면 320×568에서도 얼굴 아래 칸에 들어가는 높이) */
+/** 합친 해설 상자의 기본 최대 줄 수(작은 화면 320×568에서도 얼굴 아래 칸에 들어가는 높이) */
 export const NARR_MAX_LINES = 4;
+/** 글 상자 최대 폭(px). 넓은 화면에서도 이보다 넓어지지 않음(틀 폭과 같음) */
+export const VN_BOX_MAX_W = 860;
+/** 글 상자 높이(px): 화면 높이의 26%, 150~240. 줄마다 늘었다 줄었다 하지 않고 늘 이 높이(CSS `--vn-boxh`와 같은 식) */
+export const vnBoxH = (vh: number): number => Math.max(150, Math.min(240, Math.round(vh * 0.26)));
+/** 글 상자 안에 들어가는 해설 줄 수: (상자 높이 − 위 이름표 자리 · 아래 ▶ 자리 약 60px) ÷ 한 줄 21px. 4~6줄 */
+export const narrLines = (vh: number): number => Math.max(NARR_MAX_LINES, Math.min(6, Math.floor((vnBoxH(vh) - 60) / 21)));
 /** 합친 해설 상자 글자 수 한도: 줄마다 평균 반 줄이 비는 점을 빼고 3줄 분량(= 한 칸 4줄 안에서 줄바꿈 포함). 320 → 약 33자, 390 → 약 45자 */
-export function narrMax(vw: number): number {
-  return narrPerLine(vw) * (NARR_MAX_LINES - 1);
+export function narrMax(vw: number, lines = NARR_MAX_LINES): number {
+  return narrPerLine(vw) * (lines - 1);
 }
 
 export type Merged<T> = T & { /** 이 상자에 합쳐진 원래 줄(합치지 않았으면 자기 자신 하나) */ parts: T[] };
@@ -188,12 +194,13 @@ const pixelOut = (k: number): number => Math.min(Math.round(BUST_PX * k * BUST_O
 /** 틀 크기와 상반신 정수 배율. 틀 폭 = 화면 − 24(넓은 화면은 최대 520, 왼쪽 버튼 줄 빼고), 높이 ≈ 화면의 58%(남는 세로 안에서). 도트 배율은 틀 안 부분 위로 여유(PIXEL_HEAD_ROOM)가 남고 몸이 틀 폭을 크게 넘지 않는 가장 큰 정수. 큰 일러스트(pixel=false)는 틀 밖으로 안 나오고 크기는 CSS가 틀 높이에 맞춤. */
 export function vnLayout(i: VnLayoutIn): VnLayout {
   const wide = i.vw >= WIDE_MIN;
-  const frameW = wide ? Math.min(520, i.vw - CLUSTER_COL - 16 - 32) : Math.max(200, i.vw - 24);
-  const want = Math.round(0.58 * i.vh);
+  const frameW = wide ? Math.min(VN_BOX_MAX_W, i.vw - CLUSTER_COL - 16 - 32) : Math.max(200, i.vw - 24);
+  // 큰 일러스트 · 그림 없는 장면: 틀이 남는 세로를 거의 다 씀(글 상자는 틀 아래, 몸 아랫부분을 덮음). 도트 상반신은 예전처럼 58%.
+  const want = i.pixel === false || !i.bust ? i.vh - i.reserved : Math.round(0.58 * i.vh);
   if (i.bust && i.pixel === false) {
     // 큰 일러스트만: 틀 밖 자리 없음. 틀이 얼굴 + 글 상자가 들어갈 만큼(ILLUST_FRAME_MIN) 안 되면 compact(그림 숨김, 글 상자는 그대로)
     const fit = Math.min(want, i.vh - i.reserved);
-    if (fit < ILLUST_FRAME_MIN) return { wide, frameW, frameH: Math.max(COMPACT_FRAME_MIN, fit), compact: true, k: 1, out: 0 };
+    if (fit < Math.ceil((vnBoxH(i.vh) + 18) / (1 - ILLUST_CHIN))) return { wide, frameW, frameH: Math.max(COMPACT_FRAME_MIN, fit), compact: true, k: 1, out: 0 };
     return { wide, frameW, frameH: fit, compact: false, k: 1, out: 0 };
   }
   if (!i.bust) return { wide, frameW, frameH: Math.max(160, Math.min(want, i.vh - i.reserved)), compact: false, k: 0, out: 0 };

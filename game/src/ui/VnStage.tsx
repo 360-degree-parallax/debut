@@ -13,7 +13,7 @@ import { npcBodyPath } from './Npc';
 import { useArtSrc } from './Illust';
 import { graphemes, typingOn } from './typing';
 import { hasBust, vnBust, vnImage, vnPlace } from './vn-art';
-import { chunkMax, chunkText, isStagePlace, memberColor, mergeNarration, narrMax, narrPerLine, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
+import { chunkMax, chunkText, isStagePlace, memberColor, mergeNarration, narrLines, narrMax, narrPerLine, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
 import './vn.css';
 
 export type { VnLine } from './vn-logic';
@@ -65,7 +65,8 @@ export function VnStage(p: VnStageProps) {
   // 한 줄 글을 탭 한 번(글 상자 1~2줄: 폭에 맞춰 24~44자) 분량으로 쪼갬
   const cmax = chunkMax(vp.w);
   // 이어지는 해설 줄은 한 상자로 합쳐(줄바꿈) 한 번 탭으로 넘김. 너무 길면 상자를 나눔. 로그는 원래 줄 그대로.
-  const nmax = narrMax(vp.w);
+  const nlines = narrLines(vp.h);
+  const nmax = narrMax(vp.w, nlines);
   const nper = narrPerLine(vp.w);
   const { lines, chunkCount } = useMemo(() => {
     const cnt: number[] = [];
@@ -74,8 +75,8 @@ export function VnStage(p: VnStageProps) {
       cnt[src] = parts.length;
       return parts.map((text) => ({ ...l, text, src }));
     });
-    return { lines: mergeNarration(flat, nmax, nper), chunkCount: cnt };
-  }, [p.lines, cmax, nmax, nper]);
+    return { lines: mergeNarration(flat, nmax, nper, nlines), chunkCount: cnt };
+  }, [p.lines, cmax, nmax, nper, nlines]);
   const cast = p.cast ?? [];
   const last = Math.max(0, lines.length - 1);
   const root = useRef<HTMLDivElement>(null);

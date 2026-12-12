@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cgName, vnBust, vnImage } from '../src/ui/vn-art';
 import colorsJson from '../data/member-colors.json';
-import { ILLUST_FRAME_MIN, activeSpeaker, bubbleSide, contrast, mergeNarration, narrMax, narrPerLine, inkFor, isStagePlace, memberColor, pairSlots, vnLayout, chunkMax, chunkText, spriteScale, stripSpeaker, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
+import { ILLUST_FRAME_MIN, activeSpeaker, bubbleSide, contrast, mergeNarration, narrLines, narrMax, vnBoxH, narrPerLine, inkFor, isStagePlace, memberColor, pairSlots, vnLayout, chunkMax, chunkText, spriteScale, stripSpeaker, splitSentences, tapStep, toneOf, typeNext, typeSplit } from '../src/ui/vn-logic';
 
 describe('splitSentences', () => {
   it('문장 끝에서 끊는다', () => {
@@ -198,10 +198,10 @@ describe('두 사람 배치 · 틀 크기 · 말풍선 쪽', () => {
     expect(r.frameH).toBeGreaterThanOrEqual(170);
     expect(r.frameH + r.out + 98).toBeLessThanOrEqual(568 + 1);
   });
-  it('vnLayout: 넓은 화면은 틀 최대 520 · 상반신 없으면 k=0 · out=0', () => {
+  it('vnLayout: 넓은 화면은 틀 최대 860 · 상반신 없으면 k=0 · out=0', () => {
     const w = vnLayout({ vw: 1363, vh: 800, reserved: 38, bust: true });
     expect(w.wide).toBe(true);
-    expect(w.frameW).toBe(520);
+    expect(w.frameW).toBe(860);
     expect(w.k).toBeGreaterThanOrEqual(1);
     const n = vnLayout({ vw: 390, vh: 844, reserved: 98, bust: false });
     expect(n.k).toBe(0);
@@ -258,16 +258,25 @@ describe('mergeNarration (DEC-127)', () => {
     expect(narrPerLine(320)).toBeGreaterThanOrEqual(10);
     expect(narrMax(320)).toBe(narrPerLine(320) * 3);
     expect(narrMax(390)).toBeGreaterThan(narrMax(320));
-    expect(narrMax(1363)).toBe(narrMax(2000)); // 상자 폭은 틀 최대 520에서 멈춤
+    expect(narrMax(1363)).toBe(narrMax(2000)); // 상자 폭은 틀 최대 860에서 멈춤
+    expect(narrMax(390, 6)).toBe(narrPerLine(390) * 5);
+  });
+  it('글 상자 높이는 화면의 26%(150~240) · 해설 줄 수 4~6', () => {
+    expect(vnBoxH(568)).toBe(150);
+    expect(vnBoxH(844)).toBe(219);
+    expect(vnBoxH(2000)).toBe(240);
+    expect(narrLines(568)).toBe(4);
+    expect(narrLines(844)).toBe(6);
+    expect(narrLines(300)).toBe(4);
   });
 });
 
 describe('vnLayout: 큰 일러스트만(pixel=false, DEC-127)', () => {
-  it('틀 밖으로 안 나옴(out=0) · 틀은 화면의 58% 안', () => {
+  it('틀 밖으로 안 나옴(out=0) · 틀은 남는 세로를 거의 다(화면 − 예약, 글 상자는 틀 안 아래)', () => {
     const r = vnLayout({ vw: 390, vh: 844, reserved: 98, bust: true, pixel: false });
     expect(r.out).toBe(0);
     expect(r.compact).toBe(false);
-    expect(r.frameH).toBe(Math.round(0.58 * 844));
+    expect(r.frameH).toBe(844 - 98);
   });
   it('320×568: 선택지가 없으면 일러스트가 들어갈 만큼(≥ ILLUST_FRAME_MIN)', () => {
     const r = vnLayout({ vw: 320, vh: 568, reserved: 98, bust: true, pixel: false });
