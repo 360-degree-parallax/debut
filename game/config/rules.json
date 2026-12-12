@@ -871,6 +871,16 @@
       "status": "가안",
       "source": "DEC-100 · 05-validation/codex-playtest-ux-code-improvements-2026-12-12.md P0-2 · P0-4 — 아침 위험 1~2줄(기력 30 · 잔고 100만 아래), 결과 변화 위 3개, 실력 누적은 최근 7일, 평가 7일 전부터 내일 목표 = 평가 준비, 강한 연출 = 첫 방송 · 첫 현장(처음 하는 업무) · 평가일 · 데뷔 무대 · 급한 일"
     },
+    "homeView": {
+      "value": {
+        "gut": { "high": 70, "fair": 50, "shaky": 30 },
+        "teamGrade": { "S": 1.15, "A": 1, "B": 0.9, "C": 0.75 },
+        "growRef": { "gap": 0.4, "motivation": 50 },
+        "contractYearDays": 364
+      },
+      "status": "가안",
+      "source": "DEC-118 · DEC-115 · RES-098 §8 — gut = 성공 가능성(%) 4띠 경계(70 이상 자신 · 50 이상 해볼 만 · 30 이상 불안 · 그 아래 무리, 숫자는 화면에 안 냄). teamGrade = 팀 본업 평균 ÷ 지금 평가 기준(1 이상 = 기준 충족 = A). growRef = 카드 미리보기 실력 범위를 숨은 값(센스 · 포텐) 없이 계산하는 기준(포텐까지 남은 거리 0.4 · 의욕 50). contractYearDays = 「계약 n년차」 한 해(연말 시상식 yearDays와 같음)"
+    },
     "programs": {
       "value": {
         "debutPrep": [

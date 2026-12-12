@@ -5,7 +5,9 @@ import { hasArt } from '../art';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
-import { GRADE_NAME, chanceWord } from '../core/judge';
+import { GRADE_NAME } from '../core/judge';
+import { motionOf, valueLine } from '../core/homeview';
+import { GutMeter, MoodRow, StatusBand, gutText } from './HomeBits';
 import { render } from '../text/josa';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
@@ -29,7 +31,7 @@ import { MemberFace } from './Face';
 import { BodySprite } from './BodySprite';
 import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
-import { Num, Pct } from './num';
+import { Num } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { BadgeMark } from './BadgeMark';
@@ -189,19 +191,24 @@ function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: Slot
         const appr = t?.approaches.find((a) => a.id === p.order!.approach)?.label;
         const title = fx?.type === 'fixed' ? fx.label : t?.name ?? p.order.task;
         const chance = p.preview?.chance ?? null;
+        const line = valueLine(p.preview, R, H.line);
         return (
           <li key={p.slot}>
             <button type="button" class={`tile filled ${p.locked ? 'locked' : ''}`} onClick={() => on(p)} aria-label={`${slot} ${title}`}>
               <span class="tile-slot">{slot}{fx?.type === 'fixed' && ` · ${fx.time.slice(0, 5)}`}{p.locked && ` · ${H.locked}`}</span>
               <span class="tile-main">
-                {ids[0] ? <FaceCrop id={ids[0]} size={56} /> : <FacePh label={CAT_NAME[catOf(p.order.task)]} size={56} />}
+                <span class="fwrap">
+                  {ids[0] ? <FaceCrop id={ids[0]} size={56} /> : <FacePh label={CAT_NAME[catOf(p.order.task)]} size={56} />}
+                  <MoodRow s={s} ids={ids} chance={chance} />
+                </span>
                 <span class="tile-txt"><b>{title}</b>{ids.length > 0 && <span class="tile-who">{whoText(s, ids)}</span>}</span>
               </span>
               {fx?.type === 'fixed' && fx.drill && <small class="muted">{MORNING_TEXT.drill.lock}</small>}
               <span class="tile-foot">
-                {chance !== null ? <span>{H.success} <b><Pct v={chance} /></b></span> : <span class="muted">{appr}</span>}
+                {chance !== null ? <GutMeter p={chance} /> : <span class="muted">{appr}</span>}
                 {chance !== null && appr && <em>{appr}</em>}
               </span>
+              {line && <p class="pv-line">{line}</p>}
               {p.conflicts.length > 0 && <span class="tile-warn">{p.conflicts.map((c) => <em key={c}>{CONFLICT_TEXT[c]}</em>)}</span>}
             </button>
           </li>
@@ -257,10 +264,10 @@ function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; coun
   );
 }
 
-interface CardRow { c: HandCard; cat: string; catId: string; origin: string; left: string; title: string; ids: string[]; who: string; chance: number | null; chips: FxChip[]; reason?: string; fx: string; note: string | null }
+interface CardRow { c: HandCard; cat: string; catId: string; origin: string; left: string; title: string; ids: string[]; who: string; chance: number | null; line: string | null; chips: FxChip[]; reason?: string; fx: string; note: string | null }
 
 /** ② 업무 카드 목록: 거르기 칩 · 카드(얼굴 72 · 종류 · 출처 · 마감 · 제목 · 대상 · 성공 + 막대 · 효과 칩). 고른 카드 은박 · 설명은 고른 카드만 펼침. */
-function PickCards({ rows, sel, setSel, filter, setFilter }: { rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void }) {
+function PickCards({ s, rows, sel, setSel, filter, setFilter }: { s: GameState; rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void }) {
   const cats = [...new Map(rows.map((r) => [r.catId, r.cat])).entries()];
   const shown = filter === 'all' ? rows : rows.filter((r) => r.catId === filter);
   useEffect(() => {
@@ -288,14 +295,18 @@ function PickCards({ rows, sel, setSel, filter, setFilter }: { rows: CardRow[]; 
           return (
             <li key={r.c.uid}>
               <button type="button" class={`wcard k-${r.c.kind} ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setSel(r.c.uid)}>
-                {r.ids[0] ? <FaceCrop id={r.ids[0]} size={72} badge={r.ids.length > 1 ? fmt(H.more, { n: String(r.ids.length - 1) }) : undefined} /> : <FacePh label={r.cat} size={72} />}
+                <span class="fwrap">
+                  {r.ids[0] ? <FaceCrop id={r.ids[0]} size={72} badge={r.ids.length > 1 ? fmt(H.more, { n: String(r.ids.length - 1) }) : undefined} /> : <FacePh label={r.cat} size={72} />}
+                  <MoodRow s={s} ids={r.ids} chance={r.chance} />
+                </span>
                 <span class="wc-body">
                   <span class="wc-meta"><span>{r.cat} · {r.origin}</span><span class="wc-left">{r.left}</span></span>
                   <b class="wc-title">{r.title}</b>
                   {r.who && <span class="wc-who">{r.who}</span>}
                   {r.chance !== null && (
-                    <span class="wc-chance"><b><Pct v={r.chance} /></b><span class="bar2" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, r.chance))}%` }} /></span></span>
+                    <span class="wc-gut"><GutMeter p={r.chance} /></span>
                   )}
+                  {on && r.line && <p class="pv-line">{r.line}</p>}
                   <Chips chips={r.chips} />
                   {!r.chips.length && r.fx && !on && <span class="fx one">{r.fx}</span>}
                   {on && (r.reason || r.fx || r.note) && (
@@ -367,19 +378,21 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
 }
 
 /** 진행 중: 장면 약 300px 폭 가득 · 전신 2배 · 아래에 무엇을 하는지 · 진행 막대 · 끝난 칸의 결과. 엔진 결과는 건드리지 않음. */
-function RunStage({ s, onPick }: { s: GameState; onPick: (id: string) => void }) {
+function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => void; run: Run }) {
   const v = runView(s, R);
   if (!v) return null;
   const night = nightView(s, R);
   const src = runSceneOf(v.task, v.area);
   const ids = v.members.length ? v.members : s.members.map((m) => m.id); // 대상 없는 고정 일정(연습 맡기기 · 다 같이 쉬기)은 팀 모두
   const chip = v.slot ? fmt(H.runChip, { 칸: SLOT_NAME[v.slot], 업무: v.name }) : v.name;
+  const mo = motionOf(v.task, H.motion);
   const r = s.running!;
   const pct = Math.min(100, ((s.minute - r.startedAt) / Math.max(1, r.endsAt - r.startedAt)) * 100);
   return (
-    <div class={`run ${v.strong ? 'strong' : 'quick'}`}>
-      <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} />
+    <div class={`run ${v.strong ? 'strong' : 'quick'}`} data-motion={mo.css}>
+      <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} motionArt={mo.art} />
       <div class="scene-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
+      <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => act.finishAll(x)); }}>{H.skip}</button></div>
       <div class="run-info">
         <p class="run-what"><b>{v.name}</b>{v.area && <span class="run-area">{v.area}</span>}</p>
         {v.line && <p class="run-line">{v.line}</p>}
@@ -562,7 +575,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.ok ? HAND_DATA.programNote[d.id] : HAND_DATA.ui.noMember, disabled: !d.ok,
             fx: o ? taskHint(s, d.task, o.approach, [], R) : undefined,
-            prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: o && !taskDef(d.task)?.nocheck ? `${previewOrder(s, o, R, pg.slot)?.chance ?? 0}%` : undefined,
+            prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: o && !taskDef(d.task)?.nocheck ? gutText(previewOrder(s, o, R, pg.slot)?.chance ?? 0) : undefined,
             on: () => (d.arity === 0 ? place(d, []) : setProg({ slot: pg.slot, id: d.id, picked: [] })),
           };
         });
@@ -582,7 +595,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           return {
             key: a.id, label: a.label + (a.id === c.approach ? ' · 카드가 권함' : ''), disabled: !open, kind: undefined,
             fx: taskHint(s, t.id, a.id, c.members, R),
-            meta: open ? `${pct}% ${chanceWord(pct)}` : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
+            meta: open ? gutText(pct) : needText(a.need), prev: pv, note: approachNote(t.id, a.id),
             on: () => { run((x) => act.hand.approach(x, sub.slot, a.id)); setSub(null); },
           };
         });
@@ -624,7 +637,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
         const ids = whoIds(s, c.task, c.members);
         return {
           c, cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
-          ids, who: whoText(s, ids), chance: pv?.chance ?? null, chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
+          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
         };
       });
       extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });
@@ -682,7 +695,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       <div class="wf-cards">
         <PickHead title={fmt(H.pickHead, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
         <div class="wf-pad">
-          {pickRows.length > 0 ? <PickCards rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          {pickRows.length > 0 ? <PickCards s={s} rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
           <Choices list={extras} keys={false} numbered={false} />
         </div>
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
@@ -698,6 +711,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       <div class="wf-home">
         <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
         <div class="wf-pad">
+          <StatusBand s={s} />
           <div class="home-titlerow">
             <h1 class="home-title">{H.title}</h1>
             {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
@@ -717,7 +731,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       </div>
     );
   } else if (s.phase === 'running' && s.running) {
-    body = <div class="wf-run"><RunStage s={s} onPick={setPeek} /><div class="wf-pad wf-after">{after}</div></div>;
+    body = <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">

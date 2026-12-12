@@ -1,7 +1,9 @@
 // 상태줄 한 줄(DEC-079 · 080): 평가 이름(넓은 화면, DEC-100) · D-day · 요일 · 잔고 · 기력. 실존 OS 상태바 배치(시계 · 배터리)를 따르지 않는 '업무 티커'.
 import { calOf, weekday } from '../core/calendar';
 import type { GameState } from '../core/model';
-import { F } from '../game';
+import { clockLabel } from '../core/homeview';
+import { HAND_DATA } from '../core/hand';
+import { F, R } from '../game';
 import './statusbar.css';
 import { DDay, Money, money } from './num';
 
@@ -19,11 +21,16 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
   const left = cp.day - s.day;
   const e = s.manager.energy;
   const cells = Math.ceil(e / 25);
+  const clock = clockLabel(s, R);
   const date = `DAY ${s.day + 1} · ${WD[weekday(s.day, calOf(s, F))]} · ${partOf(s)}`;
   return (
     <header class="sbar sb2">
       {note && <span class="sb-note">{note}</span>}
-      <span class="sb-chip" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}</span>
+      <span class="sb-chip" title={clock ? undefined : cp.name}>
+        {clock?.kind === 'debut' ? <>{HAND_DATA.home.clock.debut} <DDay n={clock.n} /></>
+          : clock?.kind === 'year' ? HAND_DATA.home.clock.year.replace('{n}', String(clock.year))
+            : cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}
+      </span>
       <span class="sb-date">{date}</span>
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
       <span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span>

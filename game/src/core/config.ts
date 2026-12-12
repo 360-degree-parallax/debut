@@ -171,9 +171,17 @@ export interface HandRules {
   when: { weakBehind: number };
   /** 오늘 화면 보기(DEC-100 P0-2 · P0-4, 가안). 엔진은 today.ts */
   view?: HandViewRules;
+  /** 홈 개선(DEC-115 · DEC-118, 가안): 매니저 감 띠 경계 · 팀 등급 경계 · 미리보기 실력 범위 기준 · 계약 한 해 */
+  homeView: HomeViewRules;
 }
 export type ProgramPeriod = 'debutPrep' | 'activity' | 'offseason';
 export interface ProgramDef { id: string; task: string; approach: string }
+export interface HomeViewRules {
+  gut: { high: number; fair: number; shaky: number };
+  teamGrade: { S: number; A: number; B: number; C: number };
+  growRef: { gap: number; motivation: number };
+  contractYearDays: number;
+}
 export interface HandViewRules { risks: number; topChanges: number; lowEnergy: number; lowBalance: number; goalSoonDays: number; gainDays: number; strongFirst: string[] }
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */

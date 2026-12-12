@@ -151,7 +151,27 @@
     "places": { "practice-room": "연습실", "dorm-lounge": "숙소 거실", "ceo-office": "대표실" },
     "runChip": "{칸} · {업무}",
     "peekHint": "{이름} 상태 보기",
-    "resultMore": "오늘 있었던 일 자세히"
+    "resultMore": "오늘 있었던 일 자세히",
+    "_about2": "DEC-118 gut = 매니저 감 한마디 4띠(자리글). 예시 말(DEC-118): 자신 있다 · 해볼 만하다 · 불안하다 · 무리다. 표정 이름(신남 · 보통 · 긴장)은 아이콘 읽어 주기용 작은 이름. line · clock · skip · band는 작은 이름표.",
+    "gut": { "high": "(자리글)", "fair": "(자리글)", "shaky": "(자리글)", "hard": "(자리글)" },
+    "gutLabel": "감",
+    "mood": { "up": "신남", "mid": "보통", "tense": "긴장" },
+    "line": { "skill": "실력", "energy": "기력", "money": "돈" },
+    "clock": { "debut": "데뷔까지", "year": "계약 {n}년차" },
+    "skip": "건너뛰기",
+    "band": { "label": "팀", "grade": "등급" },
+    "motion": {
+      "_about": "진행 중 활동 움직임(DEC-115 ③). 업무 id(정확히 일치) → 없으면 id 앞 낱말 → default. css = 도트 몸에 거는 움직임(bounce · breathe · sway · talk), art = Codex 움직이는 그림 이름(fullbody/멤버id-이름.webp, 파일이 있으면 그것을 씀).",
+      "default": { "css": "sway", "art": "work" },
+      "train": { "css": "bounce", "art": "practice" },
+      "practice": { "css": "bounce", "art": "practice" },
+      "rest": { "css": "breathe", "art": "rest" },
+      "sched_rest": { "css": "breathe", "art": "rest" },
+      "care": { "css": "talk", "art": "talk" },
+      "rel": { "css": "talk", "art": "talk" },
+      "ext": { "css": "talk", "art": "talk" },
+      "pr": { "css": "talk", "art": "talk" }
+    }
   },
   "programNote": {
     "practice": "트레이너에게 그룹 루틴을 맡긴다. 고르게 조금씩 · 체력이 든다.",

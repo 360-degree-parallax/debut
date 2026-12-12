@@ -14,7 +14,8 @@ import {
 } from '../core/week';
 import { act, F, R } from '../game';
 import { ComebackPlan } from './Activity';
-import { Num, Pct } from './num';
+import { Num } from './num';
+import { gutText } from './HomeBits';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -145,7 +146,7 @@ function ActionCard({ s, w, a, run, onErr }: { s: GameState; w: WeekState; a: Ac
   const full = slotsUsed(w) + a.slots > w.budget;
   return (
     <div class={`task ${lock ? 'lock' : ''}`}>
-      <div><b>{a.name}</b> <span class="muted small"><Num value={a.slots} unit="칸" /> · 기력 <Num value={a.energy} />{p !== null ? <> · {SKILL_NAME[a.check!.skill]} 판정 <Pct v={p} /></> : ''}</span></div>
+      <div><b>{a.name}</b> <span class="muted small"><Num value={a.slots} unit="칸" /> · 기력 <Num value={a.energy} />{p !== null ? <> · {SKILL_NAME[a.check!.skill]} 판정 {gutText(p)}</> : ''}</span></div>
       <div class="small muted">{a.desc}</div>
       {lock ? <div class="small lock">{lock}</div> : (
         <div class="row">
@@ -174,7 +175,7 @@ function Paused({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
           return (
             <button key={o.id} disabled={!open} onClick={() => run((x) => act.weekChoose(x, inc.uid, o.id))}>
-              {o.label}{p !== null && <span class="pct"> {SKILL_NAME[o.check!.skill]} 판정 {p}%</span>}
+              {o.label}{p !== null && <span class="pct"> {SKILL_NAME[o.check!.skill]} 판정 {gutText(p)}</span>}
               <Fx text={optionHint(s, o, inc.members, R)} />
             </button>
           );

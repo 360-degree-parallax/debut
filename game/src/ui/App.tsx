@@ -5,7 +5,8 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
-import { GRADE_NAME, chance, chanceWord } from '../core/judge';
+import { GRADE_NAME, chance } from '../core/judge';
+import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
@@ -341,7 +342,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
         return (
           <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
             <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} /></span>
-            {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 <Pct v={p} /></span>}
+            {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 {gutText(p)}</span>}
             {!open && <span class="lock">{needText(o.need)}</span>}
           </button>
         );
@@ -513,7 +514,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             <button key={a.id} class={`appr ${a.id === apprId ? 'on' : ''}`} disabled={!openA} onClick={() => { setApprId(a.id); setErr(null); }}>
               <span>{a.label}</span>
               {openA
-                ? <span class="pct"><Pct v={p} /> <em>{chanceWord(p)}</em> · <Dur min={min} /></span>
+                ? <span class="pct">{gutText(p)} · <Dur min={min} /></span>
                 : <span class="lock">{needText(a.need)}</span>}
             </button>
           );
@@ -535,7 +536,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
             <li key={o.uid}>
               <b>{d.name}</b> · {d.approaches.find((a) => a.id === o.approach)?.label}
               {o.members.length > 0 && <> — {o.members.map((id) => nameOf(s, id)).join(' · ')}</>}
-              <span class="muted small"> {apprOpen ? <><Pct v={taskChance(s, o, R)} /> · </> : ''}<Dur min={taskMinutes(o)} /></span>
+              <span class="muted small"> {apprOpen ? <>{gutText(taskChance(s, o, R))} · </> : ''}<Dur min={taskMinutes(o)} /></span>
               <button class="ghost" onClick={() => run((x) => act.dequeue(x, o.uid))}>빼기</button>
             </li>
           );

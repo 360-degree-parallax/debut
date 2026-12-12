@@ -1,7 +1,9 @@
 // 와이어프레임 v2(DEC-108) 공통 조각: 장면 히어로 · 얼굴 크롭 · 효과 칩 · 머리줄 · 아래 고정 주 버튼. 화면 상태 · 엔진을 모름(받은 값만 그림).
 // 숨김 값은 받지도 내지도 않음. 글 고정 문구는 호출하는 쪽이 data/hand.json home에서 가져옴.
 import type { ComponentChildren } from 'preact';
+import { hasArt } from '../art';
 import { BodySprite } from './BodySprite';
+import { bodyMotionPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import './wf2.css';
 
@@ -25,14 +27,17 @@ export interface HeroMember { id: string; name: string }
  * 멤버 칸은 누를 수 있음(onPick = 멤버 상태 보기). 전신 그림이 없으면 얼굴 96px로 대신.
  * 높이는 .hero 변수(--hero-h)가 정함: 화면이 낮으면 줄어듦(한 화면 규칙).
  */
-export function Hero({ src, members, chip, tall, hint, onPick }: { src: string | null; members: HeroMember[]; chip?: string; tall?: boolean; hint?: (name: string) => string; onPick?: (id: string) => void }) {
+export function Hero({ src, members, chip, tall, hint, onPick, motionArt }: { src: string | null; members: HeroMember[]; chip?: string; tall?: boolean; hint?: (name: string) => string; onPick?: (id: string) => void; motionArt?: string }) {
   const n = members.length;
   return (
     <div class={`hero ${tall ? 'tall' : ''} ${src ? '' : 'noart'}`} style={src ? { backgroundImage: `url("${portraitUrl(src)}")` } : undefined}>
       {chip && <span class="hero-chip">{chip}</span>}
       <ul class="hero-who" style={{ '--n': n }}>
         {members.map((m, i) => {
-          const sprite = <BodySprite id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
+          const mp = motionArt ? bodyMotionPath(m.id, motionArt) : '';
+          const sprite = mp && hasArt(mp)
+            ? <img class="hero-sprite" src={portraitUrl(mp)} width={128} height={128} alt="" style={{ imageRendering: 'pixelated' }} />
+            : <BodySprite id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
           return (
             <li key={m.id} style={{ '--i': i }}>
               {onPick
