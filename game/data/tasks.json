@@ -47,36 +47,36 @@
       ]
     },
     {
-      "id": "lesson_ext", "area": "실력", "name": "(자리글) 외부 레슨", "arity": 1, "minutes": 240, "skill": "coach", "apt": "head", "energy": 2, "nocheck": true, "paid": "lesson", "_todo": "codex",
-      "_note": "DEC-129 ② 돈으로 사는 외부 레슨(매니저 재량). 효과 숫자 · 돈은 rules.json support.lesson이 불러올 때 채움(tasks.ts) — 이 파일에는 틀만. 판정 없이 성공, 익숙함 벌 없음(rules raising.familiarity.skip). 축마다 방식 하나. 이름 · 방식 · 판정 글은 자리글 — Codex.",
+      "id": "lesson_ext", "area": "실력", "name": "외부 레슨", "arity": 1, "minutes": 240, "skill": "coach", "apt": "head", "energy": 2, "nocheck": true, "paid": "lesson",
+      "_note": "DEC-129 ② 돈으로 사는 외부 레슨(매니저 재량). 효과 숫자 · 돈은 rules.json support.lesson이 불러올 때 채움(tasks.ts) — 이 파일에는 틀만. 판정 없이 성공, 익숙함 벌 없음(rules raising.familiarity.skip). 축마다 방식 하나.",
       "success": {}, "fail": {},
-      "text": { "success": "(자리글) 외부 레슨 한 줄", "fail": "(자리글) 외부 레슨 한 줄", "great": "(자리글) 외부 레슨 한 줄", "botch": "(자리글) 외부 레슨 한 줄" },
+      "text": { "success": "수업이 끝나자마자 배운 걸 혼자 한 번 더 해 봤다.", "fail": "설명을 들을 땐 고개를 끄덕이더니 혼자 할 때는 손부터 들었다.", "great": "선생님이 다음 시간에 보자던 것까지 오늘 다 했다.", "botch": "같은 데서 세 번 막혔다. 선생님이 처음부터 다시 시범을 보였다." },
       "approaches": [
-        { "id": "vocal", "label": "(자리글) 보컬 레슨", "mod": 0, "grow": "vocal" },
-        { "id": "dance", "label": "(자리글) 댄스 레슨", "mod": 0, "grow": "dance" },
-        { "id": "rap", "label": "(자리글) 래핑 레슨", "mod": 0, "grow": "rap" },
-        { "id": "stage", "label": "(자리글) 무대 레슨", "mod": 0, "grow": "stage" },
-        { "id": "variety", "label": "(자리글) 예능 레슨", "mod": 0, "grow": "variety" },
-        { "id": "comm", "label": "(자리글) 소통 레슨", "mod": 0, "grow": "comm" },
-        { "id": "allure", "label": "(자리글) 매력 레슨", "mod": 0, "grow": "allure" }
+        { "id": "vocal", "label": "보컬 레슨", "mod": 0, "grow": "vocal" },
+        { "id": "dance", "label": "댄스 레슨", "mod": 0, "grow": "dance" },
+        { "id": "rap", "label": "랩 레슨", "mod": 0, "grow": "rap" },
+        { "id": "stage", "label": "무대 동선 연습", "mod": 0, "grow": "stage" },
+        { "id": "variety", "label": "예능 실습", "mod": 0, "grow": "variety" },
+        { "id": "comm", "label": "팬과 대화하기", "mod": 0, "grow": "comm" },
+        { "id": "allure", "label": "카메라 앞 표정 연습", "mod": 0, "grow": "allure" }
       ]
     },
     {
-      "id": "care_leave", "area": "컨디션", "name": "(자리글) 짧은 휴가", "arity": 1, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true, "paid": "leave", "_todo": "codex",
-      "_note": "DEC-129 ⑥ 멤버 케어: 한 명 한 칸 쉼(돈 듦). 같은 날 다른 칸에 그 멤버를 못 넣음(hand.ts). 효과 · 돈은 rules.json support.leave. 글은 자리글 — Codex.",
+      "id": "care_leave", "area": "컨디션", "name": "짧은 휴가", "arity": 1, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true, "paid": "leave",
+      "_note": "DEC-129 ⑥ 멤버 케어: 한 명 한 칸 쉼(돈 듦). 같은 날 다른 칸에 그 멤버를 못 넣음(hand.ts). 효과 · 돈은 rules.json support.leave.",
       "success": {}, "fail": {},
-      "text": { "success": "(자리글) 짧은 휴가 한 줄", "fail": "(자리글) 짧은 휴가 한 줄", "great": "(자리글) 짧은 휴가 한 줄", "botch": "(자리글) 짧은 휴가 한 줄" },
+      "text": { "success": "점심때가 다 돼서야 ‘방금 일어났어요’ 하고 답이 왔다.", "fail": "쉬는 날에도 연습실에 잠깐 들렀다고 했다.", "great": "알람도 안 맞추고 잤더니 오랜만에 개운하단다.", "botch": "밀린 볼일을 보러 다니느라 평소보다 일찍 일어났다고 했다." },
       "approaches": [
-        { "id": "short", "label": "(자리글) 짧은 휴가", "mod": 0 }
+        { "id": "short", "label": "하루 쉬기", "mod": 0 }
       ]
     },
     {
-      "id": "care_dinner", "area": "관계", "name": "(자리글) 회식", "arity": 0, "minutes": 240, "skill": "mind", "apt": "feel", "energy": 1, "nocheck": true, "paid": "dinner", "_todo": "codex",
-      "_note": "DEC-129 ⑥ 멤버 케어: 전원 회식(돈 듦). 효과 · 돈은 rules.json support.dinner. 글은 자리글 — Codex.",
+      "id": "care_dinner", "area": "관계", "name": "회식", "arity": 0, "minutes": 240, "skill": "mind", "apt": "feel", "energy": 1, "nocheck": true, "paid": "dinner",
+      "_note": "DEC-129 ⑥ 멤버 케어: 전원 회식(돈 듦). 효과 · 돈은 rules.json support.dinner.",
       "success": {}, "fail": {},
-      "text": { "success": "(자리글) 회식 한 줄", "fail": "(자리글) 회식 한 줄", "great": "(자리글) 회식 한 줄", "botch": "(자리글) 회식 한 줄" },
+      "text": { "success": "계산하고 나오니 넷이 벌써 다음에 갈 집을 정해 놨다.", "fail": "먹는 내내 내일 몇 시에 모일지만 얘기했다.", "great": "마지막 버스 시간을 확인한 게 벌써 세 번째다. 아직도 할 얘기가 남았단다.", "botch": "숟가락 놓기가 무섭게 넷 다 자리에서 일어났다." },
       "approaches": [
-        { "id": "team", "label": "(자리글) 다 같이 회식", "mod": 0 }
+        { "id": "team", "label": "다 같이 밥 먹기", "mod": 0 }
       ]
     },
     {
@@ -125,14 +125,14 @@
       ]
     },
     {
-      "id": "song_rehearsal", "area": "실력", "name": "(자리글) 곡 리허설", "arity": 4, "minutes": 150, "skill": "coach", "apt": "feel", "energy": 4, "_todo": "codex",
-      "_note": "데뷔곡 수정안 리허설(DEC-125 ②, 새 저장 · song.ts가 수정안을 고르면 손패에 한 장 넣음). 손패에 일반으로는 안 나옴(hand.json 목록에 없음). train_team4와 같은 모양(네 명 · 합) — 숫자는 train_drill보다 조금 무겁게 가안. 판정 글 · 방식 이름은 자리글 — Codex.",
+      "id": "song_rehearsal", "area": "실력", "name": "곡 리허설", "arity": 4, "minutes": 150, "skill": "coach", "apt": "feel", "energy": 4,
+      "_note": "데뷔곡 수정안 리허설(DEC-125 ②, 새 저장 · song.ts가 수정안을 고르면 손패에 한 장 넣음). 손패에 일반으로는 안 나옴(hand.json 목록에 없음). train_team4와 같은 모양(네 명 · 합) — 숫자는 train_drill보다 조금 무겁게 가안. 판정 글 · 방식 이름은 검토안.",
       "success": { "m.grow": 0.75, "team.combi": 0.75, "m.stamina": -8 },
       "fail": { "m.grow": 0.5, "team.combi": -0.25, "m.stamina": -8 },
-      "text": { "success": "(자리글) 곡 리허설 성공 한 줄", "fail": "(자리글) 곡 리허설 실패 한 줄", "great": "(자리글) 곡 리허설 대성공 한 줄", "botch": "(자리글) 곡 리허설 크게 실패 한 줄" },
+      "text": { "success": "바꾼 구간을 이번엔 멈추지 않고 끝까지 갔다.", "fail": "들어갈 때 둘이 서로 눈치만 보다 한 박 늦었다.", "great": "반주를 끄고 해 봐도 넷이 같은 박에 끝났다.", "botch": "한 명이 다시 하자고 손을 들었는데 나머지 셋은 서로 다른 데서 시작했다." },
       "approaches": [
-        { "id": "order", "label": "(자리글) 방식 하나", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
-        { "id": "free", "label": "(자리글) 방식 둘", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
+        { "id": "order", "label": "선생님이 순서 짚기", "mod": 5, "grow": "dance", "always": { "m.guard": 0.5 } },
+        { "id": "free", "label": "넷이서 맞춰 보기", "mod": -5, "grow": "dance", "always": { "team.combi": 0.5 } }
       ]
     },
     {

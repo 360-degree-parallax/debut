@@ -338,11 +338,11 @@ describe('4b. 센터 테이크 훅', () => {
 });
 
 describe('5. 데이터 · 숨김 값', () => {
-  it('곡은 둘이고 문서 원고 · 나머지는 자리글, _todo codex', () => {
+  it('데모 두 곡과 제작 단계 제목이 채워져 있다', () => {
     expect(SONGS.map((s) => s.title)).toEqual(['정류장', '유리 바닥']);
-    expect(songsJson._todo).toBe('codex');
+    expect(songsJson).not.toHaveProperty('_todo');
     expect(songsJson.status).toBe('가안');
-    for (const v of [SONG_TEXT.demo.head, SONG_TEXT.arrange.head, SONG_TEXT.parts.head, SONG_TEXT.summary.head, SONG_TEXT.review.head]) expect(v).toMatch(/^\(자리글\)/);
+    for (const v of [SONG_TEXT.demo.head, SONG_TEXT.arrange.head, SONG_TEXT.parts.head, SONG_TEXT.summary.head, SONG_TEXT.review.head]) expect(v).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
   });
   it('규칙 값은 모두 status · source가 있음', () => {
     const raw = (R.song as unknown as Record<string, unknown>);
@@ -607,7 +607,7 @@ describe('9. 공개 날 PULSE(DEC-125 ⑤)', () => {
     expect(posts(st).length).toBe(n0 + 1 + R.song.pulse.fansLanded);
     expect(posts(back).length).toBe(posts(st).length);
   });
-  it('흔들렸으면 팬 글이 적고 잘됐다는 글을 안 올림 · 나머지 글은 자리글', () => {
+  it('흔들렸으면 팬 글이 적고 잘됐다는 글을 안 올림', () => {
     const st = released(5);
     const n0 = posts(st).length;
     songMorning(st, R);
@@ -615,11 +615,12 @@ describe('9. 공개 날 PULSE(DEC-125 ⑤)', () => {
     const added = posts(st).slice(n0);
     expect(added.filter((p) => p.kind === 'fan')).toHaveLength(R.song.pulse.fansShaky);
     expect(added.some((p) => p.text === songsJson.songs[1]!.fan.revised)).toBe(false);
-    for (const p of added) expect(p.text).toContain('(자리글)');
+    for (const p of added) expect(p.text).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
   });
-  it('데이터는 모두 자리글이고 숨김 낱말 · 숫자가 없음', () => {
+  it('공개 글에 숨김 낱말 · 숫자가 없음', () => {
     const j = JSON.stringify([SONG_TEXT.take, SONG_TEXT.rehearsal, SONG_TEXT.concept, SONG_TEXT.pulse]);
-    expect(j.match(/"(?:head|title|reason|post|text|official|photo)":"[^"(]/g) ?? []).toEqual([]);
+    expect(JSON.stringify(songsJson)).not.toContain('(자리글)');
+    expect(j).not.toMatch(/"(?:head|title|reason|post|text|photo)":"\s*"/);
     for (const w of ['라포', '가드', '케미', '콤비', '크랙', '기질', '화법', '포텐', '성공률']) expect(j).not.toContain(w);
   });
 });

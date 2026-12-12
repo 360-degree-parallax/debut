@@ -60,13 +60,13 @@ describe('값', () => {
     expect(taskCost('care_clinic', R)).toBe(S.clinic.cost);
     expect(taskCost('train_solo', R)).toBe(0);
   });
-  it('글 자리: 자리글 + codex 표시(Codex가 채움)', () => {
-    expect((supportJson as { _todo?: string })._todo).toBe('codex');
-    for (const v of [...Object.values(supportJson.programNote), ...Object.values(supportJson.ui)]) expect(v).toMatch(/^\(자리글\)/);
+  it('지원 안내와 업무 이름에 빈칸이나 자리글이 없다', () => {
+    expect((supportJson as { _todo?: string })._todo).toBeUndefined();
+    for (const v of [...Object.values(supportJson.programNote), ...Object.values(supportJson.ui)]) expect(v).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
     for (const t of ['lesson_ext', 'care_leave', 'care_dinner']) {
       const d = taskDef(t) as unknown as { name: string; _todo?: string };
-      expect(d.name).toMatch(/^\(자리글\)/);
-      expect(d._todo).toBe('codex');
+      expect(d.name).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
+      expect(d._todo).toBeUndefined();
     }
   });
 });

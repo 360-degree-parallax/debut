@@ -127,7 +127,7 @@ describe('2. 돈 압박', () => {
     expect(debtStage(st)).toBeGreaterThanOrEqual(1);
     expect(threads(st, 'debt-warn')).toHaveLength(1);
     expect(threads(st, 'debt-warn')[0]!.room).toBe('ceo');
-    expect(threads(st, 'debt-warn')[0]!.lines[0]!.text).toMatch(/^\(자리글\)/);
+    expect(threads(st, 'debt-warn')[0]!.lines[0]!.text).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
     st.company.balance = 5_000_000;
     clearUrgent(st); pass(st);
     expect(ensurePressure(st)).toMatchObject({ debtDays: 0, warned: false, limited: false });
@@ -148,13 +148,13 @@ describe('2. 돈 압박', () => {
     chargeDaily(st, R);
     const fixedOnly = (() => { const b = newSave(); skipTo(b, 3); b.processed.push(`d${b.day}:train_solo.vocal:${b.members[0]!.id}:q`); const x = b.company.balance; chargeDaily(b, R); return x - b.company.balance; })();
     expect(before - st.company.balance).toBeGreaterThan(fixedOnly); // 같은 하루 비용이 더 큼
-    // 돈 되는 일 카드(기존 기회 업무 · 제목은 자리글)
+    // 돈 되는 일 카드(기존 기회 업무)
     st.hand!.day = -1; st.hand!.cards = [];
     ensureHand(st, R);
     const paid = st.hand!.cards.filter((c) => P.paidTasks.includes(c.task) && c.title === PRESSURE_TEXT.card.title);
     expect(paid.length).toBeGreaterThanOrEqual(1);
     expect(paid.every((c) => c.kind === 'chance')).toBe(true);
-    expect(PRESSURE_TEXT.card.title).toMatch(/^\(자리글\)/);
+    expect(PRESSURE_TEXT.card.title).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
     st.company.balance = 5_000_000;
     clearUrgent(st); pass(st);
     expect(debtStage(st)).toBe(0);
@@ -208,7 +208,7 @@ describe('3. 멤버 지루함', () => {
     const t = threads(st, 'bored');
     expect(t).toHaveLength(1);
     expect(t[0]!.room).toBe(a.id);
-    expect(t[0]!.lines[0]!.text).toMatch(/^\(자리글\)/);
+    expect(t[0]!.lines[0]!.text).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
     trainDay(st, [a.id]);
     expect(threads(st, 'bored')).toHaveLength(1); // 매일 보내지 않음(boredomEvery일마다)
     // 현장 업무(그룹 촬영)에 a가 끼면 처음부터
