@@ -41,6 +41,7 @@ import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
 import { TutorialLock } from './TutorialLock';
+import { Coach } from './Coach';
 import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
 import { LifeOverlay, PressNote } from './Life';
@@ -220,6 +221,7 @@ export function App() {
         </aside>
       </main>
       {dev}
+      <Coach s={s} run={run} />
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = t === 'chat' && chatLocked;
