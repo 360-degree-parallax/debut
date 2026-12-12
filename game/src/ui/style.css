@@ -8,8 +8,13 @@ header .clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weig
 main { display: grid; grid-template-columns: 320px 1fr 340px; gap: 16px; margin-top: 16px; }
 @media (max-width: 960px) and (min-width: 721px) { main { grid-template-columns: 1fr 1fr; } aside { grid-column: 1 / -1; } }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-h2 { font-size: var(--fs-md); margin: 4px 0 10px; }
-h2 + h2, ul + h2, ol + h2, .card + h2 { margin-top: 18px; }
+/* 제목 체계 v2: 글로벌 h2 · h3 = T2 묶음 머리(화면 제목 T1은 각 화면 CSS에서) */
+h2 { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--p-muted); margin: var(--sp-5) 0 var(--sp-2); }
+h2:first-child, h3:first-child { margin-top: 0; }
+/* T1 화면 제목: 한 화면에 하나 */
+.prologue h2, .week > h2 { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text); margin: 0 0 var(--sp-3); }
+/* T3 상자 제목 */
+.savebox h2 { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); color: var(--p-text); margin: 0 0 var(--sp-2); }
 .muted { color: var(--muted); font-weight: var(--fw-regular); }
 .small { font-size: var(--fs-sm); }
 button { font: inherit; font-size: var(--fs-sm); padding: 5px 10px; border: 1px solid var(--line); background: var(--p-btn); color: var(--p-text); border-radius: 6px; cursor: pointer; }
@@ -38,7 +43,7 @@ ul, ol { padding-left: 18px; margin: 6px 0; }
 .hint { font-size: var(--fs-sm); color: var(--muted); margin: 2px 0 8px; }
 
 /* v0.2: 판정 · 사건 · 결과 카드 · 매니저 */
-h3 { font-size: var(--fs-sm); margin: 14px 0 6px; color: var(--p-text-2); }
+h3 { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--p-muted); margin: var(--sp-5) 0 var(--sp-2); }
 header .hdr-stat { font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: 4px; }
 aside { display: flex; flex-direction: column; gap: 16px; }
 .bar { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
@@ -97,7 +102,7 @@ aside { display: flex; flex-direction: column; gap: 16px; }
 
 /* 가벼운 사건: 옆(업무폰 쪽)에서 밀려 들어와 쌓임 */
 .incidents .inc { animation: slide-in .32s ease-out both; }
-.inc-head b { font-size: var(--fs-md); }
+.inc-head b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .stop { margin: 0 0 8px; }
 .opts { flex-direction: column; align-items: stretch; }
 .opts .opt { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; transition: transform .08s, border-color .12s, background .12s; }
@@ -207,7 +212,7 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
 .cand { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--p-surface); animation: drop-in .26s ease-out both; }
 .cand-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
-.cand-head b { font-size: var(--fs-md); }
+.cand-head b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .cand-who { margin-bottom: 6px; align-items: flex-start; }
 .cand-who .cand-head { margin-bottom: 2px; }
 .cand-qa { max-height: 9.5em; margin: 4px 0; }
@@ -231,7 +236,7 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .mb-tabs button { min-height: 40px; white-space: nowrap; flex: 0 0 auto; }
 .mb-tabs i { font-style: normal; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 9px; padding: 0 6px; font-size: var(--fs-2xs); margin-left: 4px; }
 .mb-body { min-height: 180px; }
-.mb-body h3:first-child { margin-top: 4px; }
+.mb-body h3:first-child { margin-top: 0; }
 .mb-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
 .mb-sum div { display: flex; flex-direction: column; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
 .mb-sum b { font-variant-numeric: tabular-nums; }
@@ -246,6 +251,8 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .pos { color: var(--p-good); }
 .sheet { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .sheet.open { border-color: var(--p-warn-line); }
+.sheet-head b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.mb-head h2, .mb-head b { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text); margin: 0; }
 .sheet-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
 .sheet-act button { min-height: 40px; }
 .mb-note { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--p-text-2); }
@@ -260,7 +267,7 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .goals li.done .gmark { color: var(--p-good); font-weight: var(--fw-bold); }
 .goals li.locked { color: var(--muted); }
 .alumni { margin-top: 14px; }
-.al-title { display: block; font-size: var(--fs-md); margin-bottom: 2px; }
+.al-title { display: block; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); margin-bottom: 2px; }
 .goals.al-list li { flex-wrap: wrap; gap: 2px 8px; }
 .al-name { font-weight: var(--fw-medium); }
 .al-now { margin-left: auto; font-size: var(--fs-sm); }

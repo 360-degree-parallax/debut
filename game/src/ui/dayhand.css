@@ -45,7 +45,8 @@
 .choice.k-urgent { box-shadow: inset 2px 0 0 var(--t-urgent); }
 
 /* 장면 안 결과 카드: 예전 카드를 어두운 글 톤으로 */
-.is-scene h2 { color: var(--t-muted); font-size: var(--fs-sm); font-weight: var(--fw-medium); margin: var(--sp-5) 0 var(--sp-2); }
+.is-scene h2 { color: var(--t-muted); font-size: var(--fs-sm); font-weight: var(--fw-medium); margin: var(--sp-5) 0 var(--sp-2); } /* T2 */
+.is-scene h2:first-child { margin-top: 0; }
 .is-scene .muted { color: var(--t-muted); }
 .is-scene .rcard { border: 0; border-left: 2px solid var(--t-line-strong); border-radius: 0; padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; color: var(--t-text); background: transparent; }
 .is-scene .rcard.g-great, .is-scene .rcard.g-success { border-left-color: var(--t-good); }
@@ -112,7 +113,7 @@
 .face-bands i.b-낮음 { background: var(--t-urgent); }
 .peek { margin: 0 0 var(--sp-2); }
 .peek-head { display: flex; align-items: center; gap: var(--sp-3); }
-.peek-head b { display: block; font-size: var(--fs-md); }
+.peek-head b { display: block; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .peek-state { font-size: var(--fs-sm); color: var(--t-text-2); }
 .peek-skills { list-style: none; padding: 0; margin: var(--sp-2) 0; display: grid; gap: 2px; }
 .peek-skills li { display: grid; grid-template-columns: 3em 1fr 5.5em; align-items: center; gap: 6px; font-size: var(--fs-sm); }

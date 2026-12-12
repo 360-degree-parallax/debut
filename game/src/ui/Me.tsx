@@ -123,7 +123,7 @@ function Home({ s, goCompany }: { s: GameState; goCompany: () => void }) {
 function CompanyPage({ s, run }: { s: GameState; run: Run }) {
   return (
     <>
-      <h2>회사 · 그룹</h2>
+      <h2 class="t1">회사 · 그룹</h2>
       <p class="hint nb-hint">{nbText('me', 'companyHint')}</p>
       <div class="small">{s.company.name || '회사'} · {s.company.tier}</div>
       <div class="small">신임(가안) <Bar v={s.company.trust} /></div>

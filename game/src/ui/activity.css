@@ -32,7 +32,7 @@
 
 /* 주간 순위 카드 */
 .act-rank { padding: 16px 18px; border-top: 4px solid #3b3b44; border-radius: 12px; }
-.act-kicker { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
+.act-kicker { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); color: var(--p-muted); }
 .act-big { margin: 4px 0 10px; font-size: var(--fs-2xl); }
 .act-big small { font-size: var(--fs-sm); font-weight: var(--fw-regular); color: var(--muted); }
 .act-big.nom { color: #8a5300; }

@@ -1,9 +1,9 @@
 /* 회사 운영 장면 · 노트북 회사 손익 · 나 탭 회사 살림 · 저장 칸. 한 화면(DEC-082): 장면은 modal-card 안에서만 스크롤. */
 .co-card { border-top: 4px solid var(--p-line-strong); }
 .co-scene { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
-.co-scene h2 { margin: 0; font-size: var(--fs-md); }
+.co-scene h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text); }
 .co-scene p { margin: 0; }
-.co-kicker { font-size: var(--fs-xs); color: var(--muted); letter-spacing: var(--ls-label); }
+.co-kicker { font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); color: var(--p-muted); }
 .co-bubble { background: var(--p-surface-2); border-radius: 12px 12px 12px 4px; padding: 8px 12px; line-height: 1.6; }
 .co-choices { display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-top: 4px; }
 .co-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; text-align: left;

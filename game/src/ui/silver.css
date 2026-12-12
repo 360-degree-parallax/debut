@@ -25,7 +25,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .mtabs button::before { clip-path: none; border-radius: 3px; }
 
 /* 작은 구역 이름표(TODAY 같은 느낌): 글자 간격 */
-.is-scene h2, .nb-body h2, .nb-detail h3, .today-head .goal { letter-spacing: var(--ls-title); }
+.today-head .goal { letter-spacing: var(--ls-title); }
 .today-head .goal > b { color: var(--t-text); }
 .kind { letter-spacing: var(--ls-label); }
 
@@ -99,7 +99,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .nb-dname .dotface { width: 192px; height: 192px; max-width: 100%; border: var(--foil-w) solid transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mname b, .pf-name { font-weight: var(--fw-bold); }
-.nb-dname .pf-name { font-size: var(--fs-xl); }
+.nb-dname .pf-name { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .axes .bar .track, .peek-skills .track { background: var(--t-surface-3); border-radius: 3px; }
 .axes .bar .fill { background: var(--foil); border-radius: 3px; }
 .nb-rlabel, .me-area .lv, .comp .lv { color: var(--t-text-2); }

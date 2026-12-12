@@ -6,7 +6,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
   height: 100%; flex-direction: column; min-height: 0; padding: 8px 0 0; gap: 6px;
   background: transparent; border: 0; border-radius: 0; color: var(--t-text); color-scheme: dark;
 }
-.chat h2 { margin: 0; font-size: var(--fs-sm); letter-spacing: var(--ls-label); color: var(--t-accent); }
+.chat-top h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .chat button { font: inherit; color: inherit; }
 .chat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
 .chat-later button {
@@ -47,6 +47,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-bar { flex: none; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; }
 .chat-back { min-width: 40px; min-height: 40px; border: 1px solid var(--t-line); background: var(--t-surface-2); border-radius: var(--r-sm); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
 .chat-title { min-width: 0; display: flex; flex-direction: column; }
+.chat-title b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); color: var(--t-text); } /* T3: 좁은 방 머리 줄 */
 .chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 8px; }
 .bub { max-width: 100%; display: flex; flex-direction: column; gap: 2px; }
 .bub .txt { padding: 7px 10px; border-radius: var(--r-md); background: var(--t-surface-2); font-size: var(--fs-md); line-height: 1.45; }

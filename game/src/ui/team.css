@@ -1,6 +1,6 @@
 /* 데뷔 역할 회의 · 콘셉트 회의(DEC-095). 토큰만 씀(tokens.css). */
 .tm-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; color: var(--p-text); }
-.tm-card h2 { margin: 0; font-size: var(--fs-md); }
+.tm-card h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text); }
 .tm-card p { margin: 0; }
 .tm-hints { margin: 0; padding: 8px 12px; list-style: none; background: var(--p-surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-md); line-height: 1.5; }
 .tm-rows { display: flex; flex-direction: column; gap: 8px; }

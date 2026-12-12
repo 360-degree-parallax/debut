@@ -33,7 +33,7 @@
 
 /* ① 홈 */
 .home-titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 6px 0 12px; }
-.wrap.app .home-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: var(--fw-medium); letter-spacing: var(--ls-title); color: var(--t-text); }
+.wrap.app .home-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .wf2 .goal-avg { font-size: var(--fs-xs); color: var(--t-muted); white-space: nowrap; }
 .wf2 .goal-avg b { font-family: var(--font-num); color: var(--t-text); }
 .wf2 .goal-avg.ok b { color: var(--t-good); }
@@ -77,7 +77,7 @@
 
 /* ② 업무 카드 */
 .pickhead { display: flex; align-items: center; gap: 6px; height: 52px; margin: 0 -10px; padding: 0 10px; border-bottom: 1px solid var(--t-line); flex: none; }
-.wrap.app .pickhead h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); letter-spacing: var(--ls-title); color: var(--t-text); }
+.wrap.app .pickhead h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .wrap.app .pickback { width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; color: var(--t-text); font-size: var(--fs-2xl); line-height: 1; cursor: pointer; }
 .fchips { list-style: none; display: flex; gap: 4px; margin: 6px 0 4px; padding: 0; overflow-x: auto; }
 .wrap.app .fchip { min-height: 44px; padding: 0 2px; border: 0; background: transparent; font: inherit; font-size: var(--fs-sm); color: var(--t-text); cursor: pointer; white-space: nowrap; }
@@ -90,7 +90,7 @@
 .wc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .wc-meta { display: flex; gap: 6px; justify-content: space-between; font-size: var(--fs-xs); color: var(--t-muted); }
 .wc-left { flex: none; }
-.wc-title { font-size: var(--fs-md); line-height: var(--lh-tight); }
+.wc-title { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .wc-who { font-size: var(--fs-sm); color: var(--t-muted); }
 .wc-chance { display: flex; align-items: center; gap: 8px; }
 .wc-chance b { font-family: var(--font-num); font-size: var(--fs-xl); color: var(--t-accent); }

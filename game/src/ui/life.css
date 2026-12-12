@@ -1,8 +1,8 @@
 /* 탈퇴 대화 · 기사 대응 · 연례 행사 장면(Life.tsx). 색은 tokens.css 변수(--p-* 종이 면)만. */
 .life-card { padding: 16px 18px; border-top: 4px solid var(--p-line-strong); }
 .life-card .life-exit { border: 0; }
-.life-kicker { margin: 0; font-size: var(--fs-xs); color: var(--p-muted); }
-.life-title { margin: 2px 0 8px; font-size: var(--fs-xl); color: var(--p-text); }
+.life-kicker { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); color: var(--p-muted); }
+.life-title { margin: 2px 0 8px; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--p-text); }
 .life-say { margin: 0 0 6px; font-weight: var(--fw-bold); color: var(--p-text); line-height: 1.5; }
 .life-reasons { margin: 0 0 8px; padding: 0 0 0 1.1em; color: var(--p-text-2); line-height: 1.5; }
 .life-reasons li { margin: 2px 0; }
@@ -27,5 +27,4 @@
 
 @media (max-width: 400px) {
   .life-card { padding: 14px 14px 18px; }
-  .life-title { font-size: var(--fs-lg); }
 }

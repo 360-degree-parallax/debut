@@ -55,10 +55,10 @@
 
 /* BUZZ: 키워드 줄 + 핫게 표 */
 .kw-row { flex: none; list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-.kw-title { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--p-accent); margin-right: 2px; }
+.kw-title { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--p-muted); margin-right: 2px; }
 .kw { display: inline-flex; gap: 4px; align-items: baseline; font-size: var(--fs-sm); padding: 2px 8px; background: var(--p-surface-2); border-radius: 4px; }
 .kw b { font-size: var(--fs-2xs); color: var(--muted); }
-.hot-title { flex: none; font-size: var(--fs-sm); margin: 2px 0 4px; }
+.hot-title { flex: none; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--p-muted); margin: 2px 0 4px; }
 .buzz .hot { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .hot thead, .hot tbody { display: table; width: 100%; table-layout: fixed; }
 .hot th { text-align: left; font-size: var(--fs-2xs); color: var(--muted); font-weight: var(--fw-medium); padding: 4px 2px; border-bottom: 1px solid var(--line); }
