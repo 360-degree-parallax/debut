@@ -2,6 +2,8 @@
 // 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
 // 캐스팅 세 길은 보충용(빈자리 채우기). 숨김 값(포텐 · 실력 · 기질 · 화법)은 selectView · candidateView가 말로만 바꿔 내보낸다.
 import openingJson from '../../data/opening.json';
+import firstCastJson from '../../data/first-cast.json';
+import tutorialJson from '../../data/tutorial.json';
 import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { ensureTrack } from './idol';
@@ -10,7 +12,7 @@ import { applyEvent } from './events';
 import { addMemory } from './memory';
 import {
   CAST_ROUTES, CORE_SKILLS, SKILLS, SPEECHES, TEMPERS, clamp,
-  type CastRoute, type Candidate, type GameState, type ManagerGender, type Member, type OpeningState, type SelectCand,
+  type CastRoute, type Candidate, type FixedState, type GameState, type ManagerGender, type Member, type OpeningFlow, type OpeningState, type SelectCand,
   type SkillId, type SpeechId, type TemperId, type WeekGrowth, type WeekReport,
 } from './model';
 import { ceoStyleOf, ceoTrustChange } from './notebook';
@@ -23,7 +25,25 @@ import { faceSpec, type FaceSpec } from './face';
 import { SKILL_LABEL } from './labels';
 
 export const OPENING_TEXT = openingJson;
-export type Feature = keyof Rules['opening']['unlocks'];
+/** 기능 이름. link = 첫 LINK(탭 · 방)가 열리는 날 — 옛 흐름에서는 사건(incident)과 같은 날 */
+export type Feature = keyof Rules['opening']['unlocks'] | 'link';
+/** 첫 담당팀 고정 4인(DEC-114, data/first-cast.json assignment) */
+export const FIXED_TEAM: string[] = firstCastJson.assignment.members;
+
+/** 이 판의 흐름. 칸이 없는 옛 저장 = 'select'. */
+export const flowOf = (st: GameState): OpeningFlow => st.opening?.flow ?? 'select';
+export const isFixed4 = (st: GameState): boolean => st.opening?.flow === 'fixed4';
+/** 기능이 열리는 날(0 = DAY 1). 새 저장(fixed4)은 unlocksFixed4, 옛 저장은 unlocks(link는 사건 날). */
+export function unlockDay(st: GameState, f: Feature, R: Rules): number {
+  if (isFixed4(st)) return R.opening.unlocksFixed4[f];
+  return R.opening.unlocks[f === 'link' ? 'incident' : f];
+}
+/** 아직 안 열린 기능이 남았나(「안내 건너뛰기」 버튼을 보일지). */
+export function tipsLeft(st: GameState, R: Rules): boolean {
+  if (!st.opening || st.opening.skipTips || st.opening.stage === 'done') return false;
+  const table = isFixed4(st) ? R.opening.unlocksFixed4 : R.opening.unlocks;
+  return Object.values(table).some((d) => d > st.day);
+}
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -62,12 +82,17 @@ function makeSelectCand(id: string, rng: Rng, R: Rules, F: Fixture): SelectCand 
   return { member, face: rng.int(0, 1e6), tilt, tiltW };
 }
 
-/** 창업 판: 멤버 0명 · 프롤로그부터. 대표가 모아 둔 후보 8명(DEC-081)은 처음에 정함. 데뷔 전에는 하루 모드만. */
-export function newOpeningGame(seed: number, R: Rules, F: Fixture): GameState {
+/**
+ * 창업 판: 멤버 0명 · 프롤로그부터. 대표가 모아 둔 후보 8명(DEC-081)은 처음에 정함. 데뷔 전에는 하루 모드만.
+ * flow = 'select'(기본, 옛 흐름 · 후보 8명 셀렉) | 'fixed4'(DEC-114: 고정 4인 · 셀렉 없음 · 첫 이틀 튜토리얼). 앱의 새 판은 game.ts newStoryGame이 fixed4로 만든다.
+ */
+export function newOpeningGame(seed: number, R: Rules, F: Fixture, flow: OpeningFlow = 'select'): GameState {
   const st = newGame(seed, [], R, F);
   st.company = { ...st.company, debutDay: null };
   const S = R.opening.select;
+  const fixed = flow === 'fixed4';
   const { cands, pools } = withRng(st, (rng) => {
+    if (fixed) return { cands: [] as SelectCand[], pools: splitPools(shuffled(rng, ROSTER.map((x) => x.id).filter((id) => !FIXED_TEAM.includes(id))), R) }; // 첫 팀 네 명은 보충 후보에서 뺌
     const ids = shuffled(rng, ROSTER.map((x) => x.id));
     const pick = ids.slice(0, S.count);
     return { cands: pick.map((id) => makeSelectCand(id, rng, R, F)), pools: splitPools(ids.slice(S.count), R) };
@@ -75,8 +100,9 @@ export function newOpeningGame(seed: number, R: Rules, F: Fixture): GameState {
   st.opening = {
     stage: 'prologue', pools, offers: [], joined: {},
     skipTips: false, step: 0, extensions: 0,
-    select: { cands, picked: [], asked: [], left: S.questions },
+    select: fixed ? null : { cands, picked: [], asked: [], left: S.questions },
     weekStart: null, weekReport: null,
+    ...(fixed ? { flow: 'fixed4' as const, t4: freshFixed() } : {}),
   };
   st.otherCompany = [];
   st.calendar = null;
@@ -86,6 +112,23 @@ export function newOpeningGame(seed: number, R: Rules, F: Fixture): GameState {
   return st;
 }
 
+const freshFixed = (): FixedState => ({ intro: 'door', skipped: false, cardDays: [], first: null, second: null, recent: null, link: 'none', linkDay: null });
+
+/**
+ * 첫 담당팀 배정(DEC-114): 프롤로그(이름 · 회사 이름)를 마친 바로 뒤, 후보 선발 · 질문권 없이 data/first-cast.json의 네 명을 연습생으로 들임.
+ * 셀렉 확정(confirmTeam)과 같이 첫 주 보고 기준(baseline · weekStart)을 이때 적는다. 두 번 불러도 한 번만(이미 있으면 아무것도 안 함).
+ */
+function assignFixed4(st: GameState, R: Rules, F: Fixture): void {
+  const o = st.opening!;
+  if (st.members.length) return;
+  const team = withRng(st, (rng) => FIXED_TEAM.map((id) => castMember(ROSTER.find((x) => x.id === id)!, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling })));
+  for (const m of team) { joinMember(st, m, R, F); ensureTrack(st, m, R); }
+  o.firstLook = Object.fromEntries(team.map((m) => [m.id, []]));
+  o.met = [];
+  o.baseline = { day: st.day, skills: Object.fromEntries(team.map((m) => [m.id, skillSnap(m)])) };
+  o.weekStart = { day: st.day, balance: st.company.balance };
+}
+
 export const inOpening = (st: GameState): st is GameState & { opening: OpeningState } => !!st.opening && st.opening.stage !== 'done';
 
 /** 기능이 열렸나(첫 주 하루 하나씩). 창업 판이 아니거나 건너뛰기면 늘 열림. */
@@ -93,13 +136,13 @@ export function featureOpen(st: GameState, f: Feature, R: Rules): boolean {
   if (!st.opening) return true;
   if (st.opening.stage === 'prologue' || st.opening.stage === 'select') return false; // 셀렉 전엔 아무것도 안 열림
   if (st.opening.skipTips) return true;
-  return st.day >= R.opening.unlocks[f];
+  return st.day >= unlockDay(st, f, R);
 }
 
 /** 오늘 새로 열린 기능(아침 브리핑 한 줄씩). */
 export function unlockedToday(st: GameState, R: Rules): Feature[] {
   if (!st.opening || st.opening.skipTips || st.opening.stage !== 'play') return [];
-  return (Object.entries(R.opening.unlocks) as [Feature, number][]).filter(([, d]) => d === st.day).map(([f]) => f);
+  return (Object.entries(isFixed4(st) ? R.opening.unlocksFixed4 : R.opening.unlocks) as [Feature, number][]).filter(([, d]) => d === st.day).map(([f]) => f);
 }
 
 /**
@@ -120,7 +163,7 @@ export function openingScene(st: GameState, R: Rules, tutorial = false): string[
 }
 
 // ── 프롤로그 ────────────────────────────────────────
-export function finishPrologue(st: GameState, name: string, gender: ManagerGender, answer: string, R: Rules): boolean {
+export function finishPrologue(st: GameState, name: string, gender: ManagerGender, answer: string, R: Rules, F?: Fixture): boolean {
   const o = st.opening;
   if (!o || o.stage !== 'prologue') return false;
   const a = OPENING_TEXT.prologue.answers.find((x) => x.id === answer);
@@ -129,6 +172,10 @@ export function finishPrologue(st: GameState, name: string, gender: ManagerGende
   st.manager.gender = gender;
   st.manager.apt[a.apt] = clamp((st.manager.apt[a.apt] ?? 50) + R.opening.prologueAptBonus);
   o.stage = o.select ? 'select' : 'play';
+  if (o.flow === 'fixed4') {
+    if (!F) throw new Error('고정 4인 흐름은 프롤로그 마침에 fixture(F)가 필요함');
+    assignFixed4(st, R, F);
+  }
   return true;
 }
 
@@ -664,7 +711,7 @@ export function buildWeekReport(st: GameState, R: Rules): WeekReport | null {
     applyEvent(st, { id: `week1:ceo`, day: st.day, minute: st.minute, kind: 'ceo_week', deltas: [{ kind: 'company', key: 'trust', by: trustBy }], contacts: [], memories: [] }, R);
   }
   const ceo = pickBy(WK.ceo[style]![mood], `week:${st.day}:${style}`);
-  o.weekReport = { day: st.day, counts, states, ceo, mood, trustBy, closed: false, growth: weekGrowth(st) };
+  o.weekReport = { day: st.day, counts, states, ceo, mood, trustBy, closed: false, growth: weekGrowth(st), ...(o.t4 ? { compare: { first: o.t4.first ?? null, recent: o.t4.recent ?? null } } : {}) };
   return o.weekReport;
 }
 
@@ -698,6 +745,16 @@ export interface WeekReportText {
   growth: { name: string; items: { label: string; before: number; after: number; by: number }[] }[] | null;
   /** 첫 평가 목표 한 줄(checkpoint · rules에서). 평가가 끝났으면 null */
   goal: string | null;
+  /** 첫 이틀 튜토리얼(fixed4, 새 저장만): 첫 합동 연습 기록 → 최근 합동 연습. 기록이 없는 쪽은 「기록 부족」. 옛 저장 · 보고에 칸이 없으면 null */
+  compare: { head: string; first: string; recent: string; change: string | null } | null;
+}
+const GRADE_RANK: Record<string, number> = { botch: 0, fail: 1, success: 2, great: 3 };
+const okGrade = (g: string) => g === 'success' || g === 'great';
+/** 합동 연습 결과 한 번 → 기록 줄(data/tutorial.json record). 첫 합동 연습은 첫날 줄, 방식이 있는 뒤 기록은 둘째 날 줄. */
+export function jointLine(rec: { grade: string; approach: string | null }, first: boolean): string {
+  const T = tutorialJson.record;
+  if (first) return okGrade(rec.grade) ? T.day0.ok : T.day0.bad;
+  return !okGrade(rec.grade) ? T.day1.bad : rec.approach === 'free' ? T.day1.free : T.day1.order;
 }
 export function weekReportText(st: GameState, rep: WeekReport, R?: Rules): WeekReportText {
   const nameOf = (id: string) => st.members.find((m) => m.id === id)?.name ?? '';
@@ -718,5 +775,18 @@ export function weekReportText(st: GameState, rep: WeekReport, R?: Rules): WeekR
         })).filter((g) => g.name)
       : null,
     goal,
+    compare: rep.compare ? compareText(rep.compare) : null,
   };
+}
+function compareText(c: NonNullable<WeekReport['compare']>): NonNullable<WeekReportText['compare']> {
+  const T = tutorialJson.report;
+  const same = !!c.first && !!c.recent && c.first.event === c.recent.event; // 합동 연습이 한 번뿐이면 최근 = 첫 기록 → 비교할 것이 없음
+  const first = c.first ? jointLine(c.first, true) : T.none;
+  const recent = c.recent && !same ? jointLine(c.recent, false) : T.none;
+  let change: string | null = null;
+  if (c.first && c.recent && !same) {
+    const d = (GRADE_RANK[c.recent.grade] ?? 0) - (GRADE_RANK[c.first.grade] ?? 0);
+    change = d > 0 ? T.change.up : d < 0 ? T.change.down : T.change.same;
+  }
+  return { head: T.head, first, recent, change };
 }

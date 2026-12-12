@@ -5,6 +5,7 @@
 // 카드 종류 6(트레이닝 · 프로듀싱 · 스케줄 · 케어 · 교류 · 매니지먼트)은 분류 라벨일 뿐 — 업무 id로 찾음(catOf), 저장하지 않음.
 // 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
 import handJson from '../../data/hand.json';
+import tutorialJson from '../../data/tutorial.json';
 import type { ProgramDef, ProgramPeriod, Rules } from './config';
 import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
@@ -67,6 +68,7 @@ const debuted = (st: GameState) => typeof st.company.debutDay === 'number' && st
 /** 제안이 오는 조건 낱말(hand.json when). 모르는 낱말은 거짓. */
 const whenOk = (st: GameState, when?: string[]) => !when || when.every((w) => (w === 'debuted' ? debuted(st) : false));
 export const PRACTICE_TASK = 'practice_group';
+export const JOINT_TASK = 'train_joint';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
 interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number }
@@ -301,9 +303,27 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
     markCard(st, c.follow, card.uid);
     fu++;
   }
+  fu += fixedJointCard(st, h, R); // 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 — 그날 뽑기 몫 안에서 먼저
   drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R);
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   return note;
+}
+
+/**
+ * 첫 이틀 튜토리얼(fixed4, DEC-114): rules opening.fixed4.cardDays(day 0 · 1)마다 합동 연습(train_joint) 카드 한 장을 보장.
+ * 이미 손패에 합동 연습 카드가 있으면 더 주지 않고(중복 지급 없음), 보장한 날은 기록해 같은 날 다시 불러도(이어하기) 한 번만.
+ * 돌려주는 값 = 새로 준 장 수(그날 뽑기 몫에서 뺌). 새 저장만 — 옛 저장은 0.
+ */
+function fixedJointCard(st: GameState, h: HandState, R: Rules): number {
+  const t4 = st.opening?.flow === 'fixed4' ? st.opening.t4 : null;
+  const F4 = R.opening.fixed4;
+  if (!t4 || !F4.cardDays.includes(st.day) || t4.cardDays.includes(st.day)) return 0;
+  t4.cardDays.push(st.day);
+  if (h.cards.some((c) => c.task === JOINT_TASK && c.expires >= st.day)) return 0;
+  if (!F4.jointPair.every((id) => st.members.some((m) => m.id === id)) || !taskDef(JOINT_TASK)) return 0;
+  const T = st.day === F4.cardDays[0] ? tutorialJson.card.day0 : tutorialJson.card.day1;
+  addCard(st, h, { kind: 'grow', task: JOINT_TASK, approach: 'order', members: [...F4.jointPair], need: null, days: F4.cardLifeDays, weight: 1, reason: T.reason, title: T.title }, R);
+  return 1;
 }
 
 // ── 다시 뽑기 ────────────────────────────────────────

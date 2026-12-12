@@ -442,6 +442,27 @@ export interface WeekReport {
   closed: boolean;
   /** 셀렉 때 적어 둔 공개 실력 → 보고 날 실력(멤버마다 많이 오른 축 몇 개). null · 없음 = 기록 없음(옛 저장). 지금 값으로 지어내지 않음 */
   growth?: WeekGrowth[] | null;
+  /** 첫 이틀 튜토리얼(fixed4, DEC-114) 새 저장만: 첫 합동 연습 기록(= 비교 기준)과 가장 최근 합동 연습. 없는 쪽은 null = 「기록 부족」 */
+  compare?: { first: JointRecord | null; recent: JointRecord | null } | null;
+}
+/** 합동 연습(train_joint) 결과 한 번의 기록(첫 이틀 튜토리얼, 새 저장만). event = 결과 카드 id(한 번만 적는 열쇠) */
+export interface JointRecord { day: number; grade: Grade; approach: string | null; event: string }
+/** 창업 시작 흐름 종류. 없음(옛 저장) = 'select'(후보 8명 셀렉). 'fixed4' = 고정 4인 + 첫 이틀 튜토리얼(DEC-114, 새 저장만) */
+export type OpeningFlow = 'select' | 'fixed4';
+/** 첫 이틀 튜토리얼 진행 기록(fixed4, 새 저장만). 소개 · 일정 · 결과 · 연락은 각각 따로 저장 → 불러와도 다시 만들지 않음 */
+export interface FixedState {
+  /** 1 첫 출근 → 2 단체 인사 → done(오늘 일정). 건너뛰기도 done */
+  intro: 'door' | 'greet' | 'done';
+  skipped: boolean;
+  /** 첫 합동 연습 카드를 보장해 준 날(중복 지급 막기) */
+  cardDays: number[];
+  /** 첫 합동 연습 결과(한 번만 적음, DAY 7 비교 기준) · 둘째 날 방식 결과 · 가장 최근 합동 연습 */
+  first: JointRecord | null;
+  second: JointRecord | null;
+  recent: JointRecord | null;
+  /** 첫 LINK(안준희): none → sent(방에 한 번 넣음) → opened | later. 날짜 = 보낸 날 */
+  link: 'none' | 'sent' | 'opened' | 'later';
+  linkDay: number | null;
 }
 /** 첫 주 성장 한 줄: 공개 실력(수첩 막대와 같은 값)의 셀렉 때 → 보고 날. */
 export interface WeekGrowth {
@@ -472,6 +493,10 @@ export interface OpeningState {
   met?: string[];
   /** 첫 주 보고의 성장 기준: 셀렉 확정(보충은 들어온 날) 때 공개 실력. 옛 저장엔 없음 → 보고에 「기록 없음」 */
   baseline?: { day: number; skills: Record<string, Record<SkillId, number>> } | null;
+  /** 흐름 종류(DEC-114). 없으면 옛 흐름 'select' — 옛 저장은 이 칸이 없어서 예전 그대로 돎(선택 칸, 판 번호 그대로 6) */
+  flow?: OpeningFlow;
+  /** 첫 이틀 튜토리얼 기록(flow 'fixed4'만, 선택 칸) */
+  t4?: FixedState | null;
   /** 첫 7일 대화형 튜토리얼(DEC-100, firstweek.ts): 본 장면 키(건너뛰기 · 마지막 버튼 · 닫기). 옛 저장엔 없음 → 기본 분기로 처음부터 */
   fw?: { seen: string[] } | null;
 }

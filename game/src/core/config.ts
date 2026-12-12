@@ -176,6 +176,10 @@ export interface HandViewRules { risks: number; topChanges: number; lowEnergy: n
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
 export interface OpeningRules {
   unlocks: Record<'queue' | 'approach' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
+  /** 새 저장(opening.flow 'fixed4', DEC-114)의 해금 날. 옛 저장은 unlocks. link = 첫 LINK(탭 · 방)가 열리는 날 */
+  unlocksFixed4: Record<'queue' | 'approach' | 'link' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
+  /** 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 날 · 시한 · 대상 · 첫 LINK 보내는 멤버 */
+  fixed4: { cardDays: number[]; cardLifeDays: number; jointPair: [string, string]; linkFrom: string };
   routeShares: Record<'street' | 'audition' | 'released', number>;
   /** 데뷔조 셀렉(DEC-081). */
   select: {

@@ -18,6 +18,7 @@ import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
+import { tutTpl } from './fixed4';
 import { voiceCard } from '../text/voice';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -119,6 +120,10 @@ export function ensureChat(st: GameState): ChatState {
 /** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086), 공백기 주간 모드는 쉼. */
 export function chatOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'incident', R);
+}
+/** LINK 탭 · 방이 열렸나. 새 저장(DEC-114)은 연락 뽑기(chatOpen)보다 먼저 — 첫 이틀에 안준희 첫 연락만 들어옴. 옛 저장은 chatOpen과 같음. */
+export function linkOpen(st: GameState, R: Rules): boolean {
+  return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'link', R);
 }
 export function callOpen(st: GameState, R: Rules): boolean {
   if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
@@ -546,6 +551,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.arc) return CHAT.arcs.find((a) => a.id === t.arc!.id)?.parts[t.arc.part];
   if (t.tpl.startsWith('alumni:')) return alumniTpl(t); // 떠난 멤버 근황 톡(DEC-098)
   if (t.tpl.startsWith('fu:')) return followTpl(t); // 결과 후속 톡(P0-3, followup.ts)
+  if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }
@@ -676,7 +682,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t)) continue;
+    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;

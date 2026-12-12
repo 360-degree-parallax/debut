@@ -1,0 +1,55 @@
+{
+  "_about": "첫 이틀 튜토리얼(고정 4인, DEC-114) 화면 글. 원본 = 07-ideation/first-two-days-tutorial-flow.md 화면별 원고(그대로 옮김). 담당 4명 · 소개 대사 · 첫인사는 data/first-cast.json · data/opening.json select.teamCard에 이미 있어 여기서 다시 쓰지 않음(코드가 거기서 읽음). 문서에 없는 글은 「(자리글)」로 두고 Codex가 채움. 값(날짜 · 대상)은 config/rules.json opening.unlocksFixed4 · fixed4.",
+  "status": "가안",
+  "_todo": "codex",
+  "fwScenes": ["day4-link", "day5-social", "day6-casting", "day7-report"],
+  "door": {
+    "narration": "책상 옆 박스에 테이프가 두 겹 붙어 있다. 아래 겹에 글씨가 비친다.",
+    "skip": "안내 건너뛰기"
+  },
+  "greet": {
+    "open": "오늘 일정 열기"
+  },
+  "schedule": {
+    "narration": "예약표에 시간은 두 칸이다. 이름은 아직 하나도 없다.",
+    "trainer": "같은 곡으로 한 번 볼게요. 시간 잡아 주세요.",
+    "hint": "카드를 놓을 시간을 고르세요."
+  },
+  "card": {
+    "day0": { "title": "첫 합동 연습", "reason": "같은 곡으로 한 번 볼게요. 시간 잡아 주세요." },
+    "day1": { "title": "합동 연습", "reason": "어제 그 후렴 한 번 더 볼까요?" }
+  },
+  "record": {
+    "head": "오늘 기록",
+    "day0": {
+      "ok": "후렴에서 네 사람 동작이 처음으로 같이 끝났다.",
+      "bad": "후렴 첫 동작에서 둘이 먼저 들어갔다."
+    },
+    "day1": {
+      "order": "다시 틀었을 때 첫 동작이 동시에 나왔다.",
+      "free": "승재가 먼저 끊고, 도하가 옆을 한 번 봤다.",
+      "bad": "(자리글)"
+    }
+  },
+  "day2": {
+    "trainer": "어제 그 후렴 한 번 더 볼까요?",
+    "member": "이번엔 어디부터 맞추면 돼요?",
+    "memberFrom": "T03"
+  },
+  "link": {
+    "lines": ["매니저님, 내일 조금 일찍 가도 될까요?", "제 앞부분만 다시 보고 싶어서요."],
+    "open": "열기",
+    "later": "나중에",
+    "replies": [
+      { "id": "time", "label": "연습실 시간 확인해 볼게.", "eff": { "r": 1 } },
+      { "id": "front", "label": "내일 다 같이 볼 때 앞부분부터 맞춰 보자.", "eff": { "r": 1 } }
+    ]
+  },
+  "report": {
+    "head": "(자리글)",
+    "first": "(자리글)",
+    "recent": "(자리글)",
+    "change": { "up": "(자리글)", "same": "(자리글)", "down": "(자리글)" },
+    "none": "기록 부족"
+  }
+}

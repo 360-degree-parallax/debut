@@ -557,6 +557,31 @@
       "status": "가안",
       "source": "DEC-081 · 07-ideation/con-05-opening.md §2 — 0일(DAY 1) 데뷔조 셀렉 → 1일 손패 + 고정 2(연습 맡기기 · 쉬게 하기) → 2일 방식 → 3일 다시 뽑기 · 연락(채팅) → 4일 단톡 · 관계 → 5일 캐스팅 세 길(보충용: 빈자리가 있을 때만). 값 = 열리는 날(0 = DAY 1)"
     },
+    "unlocksFixed4": {
+      "value": {
+        "queue": 0,
+        "approach": 1,
+        "link": 1,
+        "reroll": 3,
+        "incident": 3,
+        "social": 4,
+        "street": 5,
+        "audition": 5,
+        "released": 5
+      },
+      "status": "확정",
+      "source": "DEC-114 · 07-ideation/first-two-days-tutorial-flow.md — 새 저장(opening.flow 'fixed4')만 이 표를 씀. 일정(큐 · 손패) DAY 1(day 0) · 업무 방식 · 첫 LINK DAY 2(day 1)로 당김. 나머지는 옛 표(unlocks) 날짜 그대로(전체를 같이 풀지 않음). link = LINK 탭과 방이 열리는 날(안준희 첫 연락만, 멤버 선연락 뽑기는 incident 날부터). 옛 저장은 unlocks"
+    },
+    "fixed4": {
+      "value": {
+        "cardDays": [0, 1],
+        "cardLifeDays": 1,
+        "jointPair": ["T01", "T03"],
+        "linkFrom": "T20"
+      },
+      "status": "가안",
+      "source": "DEC-114 · first-two-days-tutorial-flow.md — cardDays: 첫 합동 연습(train_joint) 카드를 하루 한 장 보장하는 날(day 0 · 1, 이미 손패에 있거나 칸에 놓았으면 더 주지 않음). cardLifeDays: 보장 카드 시한 일수. jointPair: 두 멤버 합동 연습 카드의 대상(둘째 날 결과 줄이 승재 · 도하라서 T01 · T03, 가안). linkFrom: 둘째 날 저녁 첫 LINK를 보내는 멤버(안준희)"
+    },
     "routeShares": {
       "value": {
         "street": 6,
