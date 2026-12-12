@@ -10,6 +10,8 @@ import type { ChatThread } from '../src/core/chat-model';
 import { SAVE_VERSION, type GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { fixedIntroView } from '../src/core/fixed4';
+import { recommendParts, setParts } from '../src/core/song';
+import { freshFeed } from '../src/core/feed';
 import { act, newStoryGame } from '../src/game';
 
 const HIDDEN = ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐', '성공 확률'];
@@ -50,7 +52,7 @@ const track = (st: GameState) => {
 type Pick = 'first' | 'last' | number;
 const choose = (opts: { id: string }[], pick: Pick) => (pick === 'first' ? opts[0] : pick === 'last' ? opts.at(-1) : opts[Math.min(pick, opts.length - 1)])!;
 /** 하루: 아침 톡 → 답 → 밤 전화 → 받기(또는 놓침) → 고르기. 이 틀이 하루에 보낸 장면 수를 돌려줌. */
-function play(st: GameState, pick: Pick, missCalls = false, ignoreName = false): { beats: number; calls: number } {
+function play(st: GameState, pick: Pick, missCalls = false, ignoreName = false, callPick: Pick = pick): { beats: number; calls: number } {
   newDay(st);
   act.chat.pulse(st);
   const n0 = st.link?.today.day === st.day ? st.link.today.n : 0;
@@ -78,7 +80,7 @@ function play(st: GameState, pick: Pick, missCalls = false, ignoreName = false):
     else {
       act.chat.answer(st);
       const live = liveCall(st);
-      if (live) { const opts = callOpts(st); if (opts.length) act.chat.callChoose(st, choose(opts, pick).id); }
+      if (live) { const opts = callOpts(st); if (opts.length) act.chat.callChoose(st, choose(opts, callPick).id); }
     }
   } else if (c) { act.chat.answer(st); const o = callOpts(st); if (o.length) act.chat.callChoose(st, o[0]!.id); } // 일반 전화는 받음
   lkSync(st, R);
@@ -92,8 +94,8 @@ const lkThreads = (st: GameState): ChatThread[] => { track(st); return [...(SEEN
 const allText = (e: LkEvent) => e.beats.flatMap((b) => [...b.lines, ...(b.missed ?? []), ...(b.unread ?? []), ...(b.opts ?? []).flatMap((o) => [...(o.lines ?? []), ...(o.to ?? []).flatMap((x) => x.lines)])]);
 
 describe('데이터', () => {
-  it('사건 24개 · 첫 월말 두 편 + 24개 첫 직원 사건(A~F 18 + G 6) + EP01~06 + 전화/DM 4', () => {
-    expect(LINK.events.map((e) => e.id)).toEqual(['rice', 'slate', 'l01', 'l02', 'l04', 'l03', 'g2', 'c', 'f', 'g1', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'g3', 'ep04', 'ep02', 'ep03', 'ep01', 'ep06', 'ep05']);
+  it('사건 28개 · 첫 월말 두 편 + 24개 첫 직원 사건(A~F 18 + G 6) + EP01~06 + 전화/DM 4', () => {
+    expect(LINK.events.map((e) => e.id)).toEqual(['rice', 'slate', 'l01', 'l02', 'l04', 'l03', 'g2', 'c', 'f', 'g1', 'a', 'e', 'd', 'b', 'g4', 'g5', 'g6', 'g3', 'ep04', 'ep02', 'drawing', 'ep03', 'ep01', 'ep06', 'ep05', 'verse', 'paper', 'drawer']);
     const ids = new Set(LINK.events.map((e) => e.id));
     expect(ids.size).toBe(LINK.events.length);
     for (const g of ['a', 'b', 'c', 'd', 'e', 'f']) expect(LINK.events.find((e) => e.id === g)!.beats.filter((b) => !/b$/.test(b.id) || g === 'e').length).toBeGreaterThanOrEqual(3);
@@ -188,6 +190,8 @@ describe('끝까지', () => {
   const run = (pick: Pick, missCalls: boolean, seed = 7) => {
     const st = rich(seed);
     st.day = 8;
+    st.processed.push('d3:train_solo.vocal:T01:a', 'd5:train_solo.vocal:T03:b', 'song:parts:3:changed');
+    st.song!.keepUsed = true;
     const perDay: number[] = [];
     for (let i = 0; i < 160; i++) { const r = play(st, pick, missCalls); perDay.push(r.beats); if (r.calls > 1) throw new Error('하루 전화 2통'); }
     return { st, perDay };
@@ -204,17 +208,23 @@ describe('끝까지', () => {
       for (const t of lkThreads(st)) for (const l of t.lines) { expect(l.text).not.toContain('(자리글)'); expect(l.text).not.toContain('%'); }
     });
   }
-  it('모든 장면이 한 번이라도 나온다(곁가지는 답 번호를 돌려 가며)', () => {
+  it('모든 장면이 한 번이라도 나온다(곁가지는 답 번호를 돌려 가며)', { timeout: 20000 }, () => {
     const seen = new Set<string>();
     for (const pick of ['first', 'last', 1, 2, 0] as Pick[]) {
       const { st } = run(pick, false, 7 + (typeof pick === 'number' ? pick : 0));
       for (const [id, e] of Object.entries(st.link!.ev)) for (const [b, p] of Object.entries(e.picks)) if (p !== 'skip') seen.add(`${id}.${b}`);
     }
+    // 공개본을 택한 뒤 전화에서 두 번째와 세 번째 답도 누른다.
+    for (const choice of [1, 2]) {
+      const st = rich(); st.day = 8;
+      for (let day = 0; day < 160 && !st.link?.ev.ep03?.done; day++) play(st, 'first', false, false, choice);
+      for (const [b, p] of Object.entries(st.link!.ev.ep03!.picks)) if (p !== 'skip') seen.add('ep03.' + b);
+    }
     // 무응답과 부재중 경로도 게임의 실제 시계를 거쳐 수집한다.
     for(const ignore of [true,false]){
       const st=rich(7);st.day=8;
-      for(let day=0;day<40;day++)play(st,'first',!ignore,ignore);
-      for(const id of ['rice','slate']){
+      for(let day=0;day<160&&!st.link?.ev.drawer?.done;day++)play(st,'first',!ignore,ignore);
+      for(const id of ['rice','slate','drawer']){
         const e=st.link!.ev[id];
         if(e)for(const [b,p] of Object.entries(e.picks))if(p!=='skip')seen.add(id+'.'+b);
       }
@@ -372,4 +382,62 @@ describe('EP04 · 잘했다고 한 날만', () => {
       expect(ids).toEqual(follow ? ['lk:ep04:' + follow] : []);
     });
   }
+});
+
+describe('P1 · 대화 밖에 남는 것', () => {
+  for (const choice of ['first', 'last'] as const) {
+    it('공개 답글과 공개 영상만 팬 글로 한 번씩 남는다 · ' + choice, () => {
+      const s = rich();
+      s.day = 8;
+      s.feed!.fans = freshFeed(s, R).fans;
+      const seen = new Set<string>();
+      for (let i = 0; i < 120; i++) {
+        play(s, choice);
+        for (const post of s.feed!.posts) {
+          if (post.kind === 'fan' && /안준희/.test(post.text)) {
+            seen.add(post.id);
+            expect(post.text).not.toMatch(/엄마|매니저|전화|네 줄/);
+          }
+        }
+      }
+      expect(s.link!.ev.drawing!.picks.reply).toBe(choice === 'first' ? 'send' : 'wait');
+      expect(s.link!.ev.ep03!.picks.b1).toBe(choice === 'first' ? '1' : '2');
+      expect(seen.size).toBe(choice === 'first' ? 2 : 0);
+    });
+  }
+  it('예약 글은 공개되기 전까지 사건의 근거가 아니다', () => {
+    const s = rich();
+    s.feed!.posts[0]!.at = absNow(s) + 1;
+    for (const key of ['feed:official', 'feedline:재하 검색하다']) expect(lkTest(s, R, key)).toBe(false);
+  });
+  it('도하와 승재가 같은 주에 보컬을 연습해야 두 파일이 있다', () => {
+    const s = rich(); s.day = 25;
+    s.processed.push('d13:train_solo.vocal:T01:a', 'd14:train_solo.vocal:T03:b', 'd15:train_solo.dance:T01:c');
+    expect(lkTest(s, R, 'vocals:T01+T03')).toBe(false);
+    s.processed.push('d16:train_solo.vocal:T01:d');
+    expect(lkTest(s, R, 'vocals:T01+T03')).toBe(true);
+  });
+  for (const changed of [true, false]) {
+    it('첫 소절 추천 변경과 다음 회의가 모두 필요 · ' + changed, () => {
+      const s = rich(); s.song!.stage = 'parts';
+      const draft = recommendParts(s);
+      if (changed) draft.firstVerse = s.members.find(m => m.id !== draft.firstVerse)!.id;
+      expect(setParts(s, draft, R)).toBeNull();
+      expect(lkTest(s, R, 'changedVerse')).toBe(false);
+      s.song!.keepUsed = true;
+      expect(lkTest(s, R, 'changedVerse')).toBe(changed);
+    });
+  }
+});
+
+it('EP02 첫 연락 뒤 한 달 넘게 지나도 공개곡이 나오면 이어진다', () => {
+  const s = rich(); s.day = 8;
+  const record = s.song!.record;
+  s.song!.record = null;
+  for (let i = 0; i < 85; i++) play(s, 'first');
+  expect(s.link!.ev.ep02?.done).toBe(true);
+  expect(s.link!.ev.drawing).toBeUndefined();
+  s.song!.record = record;
+  for (let i = 0; i < 40; i++) play(s, 'first');
+  expect(s.link!.ev.drawing?.picks.reply).toBe('send');
 });

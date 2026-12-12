@@ -325,6 +325,16 @@ export function feedSongRelease(
   return n;
 }
 
+/** 이미 공개한 내용에 대한 팬 반응. 공식 글 횟수와 별개이며 개인 대화 원문은 받지 않는다. */
+export function feedLinkReaction(st: GameState, R: Rules, text: string, lines: string[]): void {
+  if (!feedOpen(st, R)) return;
+  const fans = ensureFeed(st, R).fans;
+  const fan = fans.find(f => f.stage === 'core' || f.stage === 'steady');
+  if (!fan) return;
+  addPost(st, R, { at: abs(st), kind: 'fan', author: fan.id, photo: null, text,
+    likes: likesFor(st, R, 'fan', 1), lines: [...lines], signal: null });
+}
+
 // ── ① 공식 글 올리기(하루 1번) ──────────────────────────
 export interface Moment { key: string; label: string; member: string | null; /** 오늘 그 멤버가 한 업무 장면이 사진이 됨(공식 글 고르기 속말이 읽음) */ task?: boolean }
 
