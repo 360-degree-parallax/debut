@@ -397,3 +397,11 @@ Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md`�
 - 겹친 옛 안내: DAY 5 단톡 열림 안내(`unlockLines.social` · `scenes.unlock.social`)와 「내일은 첫 주 보고」(`scenes.reportEve`)는 대화가 켜진 판에서 뺀다(`openingScene(.., tutorial)` · `guideToday`). 셀렉 소개의 대표 인용 한 줄은 DAY 1 대화로 합침. 7일째 대표 반응 아홉 칸(성향 3 × 긍정·보통·부정)은 **키 그대로 글만** Codex 문장으로 교체(성향 이름 · 숨김 값은 화면에 안 나옴).
 - 미연결(열린 질문): DAY 4 후속 톡 후보는 `followups.json`의 `practice_fail`이 멤버 답말 · 말투 4변형 · 효과 분기가 아직 자리글이라 싣지 않음. DAY 3 방식 화면 바로 열기(`DayHand` 안쪽 상태)와 소식 첫 열람 도움말(PULSE · BUZZ)도 후속.
 - 시험: `tests/firstweek.test.ts` · 화면 검사 `tools/layout-check.mjs`(DAY 1 · 1 확정 뒤 · 2 · 4 · 7).
+
+## 32. 아트 방향 B 「실버 수집 카드」 — `src/ui/tokens.css` · `silver.css` (DEC-107)
+- 토큰(`tokens.css`, 다크 · 라이트 한 쌍): 다크 `--t-bg #0b0b0c` · 면 `#141517` / `#1d1e21` · 줄 `#2b2c30` · 글 `#ececee` · 흐린 글 `#9a9ca2`. 라이트는 종이 흰 바탕(`#f3f3f1` · 면 `#fff`) · 먹색 글. 강조는 따뜻한 한 가지(`--t-accent` 다크 `#e9e1c6` · 라이트 `#6b5a1e`) = 「답 필요 · 주의」. 좋음 · 나쁨 · 주의 색은 채도를 낮춰 유지. `--foil`(실버 포일 그라데이션)은 두 테마 같은 값, `--font-serif`(Noto Serif KR) · `--font-num`(JetBrains Mono 우선).
+- `silver.css`는 `main.tsx`에서 맨 마지막에 불러와 덮음. 포일 틀 = 2px 투명 테두리 + 두 겹 배경(`padding-box` 면 + `border-box` `--foil`) → 감싸는 요소 없이 CSS만으로.
+- 포일을 쓰는 곳(이 밖에는 쓰지 않음): 오늘 얼굴 줄 `.face` · 수첩 멤버 카드 `.nb-mcard` · 수첩 상세 얼굴 `.nb-dname .dotface` · 고른 일정 칸 `.slot.on` · 주 선택지 `.choice.k-go` · 대성공 결과 카드 `.rcard.g-great` · 7축 막대 채움 · 1등 배지.
+- 글꼴: 장면 글 · 인용 한 줄은 세리프, 숫자는 모노. 구역 이름표는 글자 간격.
+- 픽셀 그림 크기(CSS px, `image-rendering: pixelated`): 오늘 얼굴 줄 64(340px 미만 48 · 380 미만 56) · 선발 목록 64 · 선발 칸 48 · 선발 상세/면접 96(키 760+ 폭 360+ 이면 192) · 첫날 팀 소개 96 · 수첩 카드 96 · 수첩 상세 192 · 채팅 방 목록 48 · 전화 96(키 큰 폰 192) · 주간 · 월간 변화 줄 48 · 오늘 장면 안 변화 줄 32 · 일정 칸 전신 64 · 진행 중 전신 128(한두 명) / 64(셋 이상).
+- 픽셀 아이콘 12종(`public/icons/*.svg`, 16×16, CSS mask라 `currentColor`): `<i class="pxi" data-i="이름" aria-hidden>` — 탭 24px(오늘 `tab-today` · 채팅 `tab-link` · 소식 `tab-news` · 수첩 `tab-notebook` · 나 `tab-me`) · 상태줄 16px(`stat-dday` · `stat-money` · `stat-energy`) · 소식 칸 16px(`news-mail` · `news-article` · `news-pulse` · `news-buzz`). 글자 라벨은 그대로.

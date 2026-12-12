@@ -18,6 +18,8 @@ type Inbox = (chans: readonly ('mail' | 'news' | 'system')[]) => ComponentChildr
 const fmtN = (n: number) => n.toLocaleString('ko-KR');
 const won = (n: number) => `${Math.round(n / 10000).toLocaleString('ko-KR')}만원`;
 
+const SEG_ICON: Record<Seg, string> = { mail: 'news-mail', news: 'news-article', pulse: 'news-pulse', buzz: 'news-buzz' };
+
 /** 소식 탭 전체. inbox = 메일 · 기사 목록(App의 업무폰 목록을 그대로 씀). */
 export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; inbox: Inbox; unread: (chs: readonly string[]) => number }) {
   const [seg, setSeg] = useState<Seg>('mail');
@@ -39,7 +41,7 @@ export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; in
       <div class="seg" role="tablist" aria-label="소식">
         {segs.map(([k, label, n]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} onClick={() => setSeg(k)}>
-            {label}{n ? <i aria-label={`${n}건`}>{n}</i> : null}
+            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{n ? <i aria-label={`${n}건`}>{n}</i> : null}
           </button>
         ))}
       </div>

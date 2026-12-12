@@ -62,6 +62,8 @@ const seen = new Set<string>();
 // 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
 type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
 const TABS: [Tab, string][] = [['today', '오늘'], ['chat', '채팅'], ['news', '소식'], ['note', '수첩'], ['me', '나']];
+/** 아래 탭 픽셀 아이콘(public/icons, DEC-107): 장식 */
+const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
 const CHAT_CH = ['dm', 'group'] as const;
 const NEWS_CH = ['mail', 'news', 'system'] as const;
 const fmtHours = (min: number) => (min < 60 ? `${min}분` : min % 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min / 60}시간`);
@@ -187,7 +189,7 @@ export function App() {
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => (
           <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); scrollTo(0, 0); }}>
-            {label}{count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
+            <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}{count[t] ? <i aria-label={`${count[t]}건`}>{count[t]}</i> : null}
           </button>
         ))}
       </nav>

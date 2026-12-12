@@ -24,10 +24,10 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
   return (
     <header class="sbar">
       {note && <span class="sb-note">{note}</span>}
-      <span class="sb-cell sb-dday" title={cp.name}>{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span>D-<b>{left}</b></>}</span>
+      <span class="sb-cell sb-dday" title={cp.name}><i class="pxi" data-i="stat-dday" aria-hidden="true" />{cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span>D-<b>{left}</b></>}</span>
       <span class="sb-cell">DAY <b>{s.day + 1}</b> · {WD[weekday(s.day, calOf(s, F))]} · {partOf(s)}</span>
-      <span class="sb-cell">잔고 <b>{man(s.company.balance)}</b></span>
-      <span class="sb-cell" aria-label={`기력 ${Math.round(e)}`}>기력 <span class={`sb-energy ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span> <b>{Math.round(e)}</b></span>
+      <span class="sb-cell"><i class="pxi" data-i="stat-money" aria-hidden="true" />잔고 <b>{man(s.company.balance)}</b></span>
+      <span class="sb-cell" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" />기력 <span class={`sb-energy ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span> <b>{Math.round(e)}</b></span>
     </header>
   );
 }

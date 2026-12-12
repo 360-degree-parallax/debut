@@ -140,3 +140,25 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .peek-head .dotface { width: 48px; height: 48px; }
 
 @media (prefers-reduced-motion: reduce) { .face, .nb-mcard, .choice { transition: none; } }
+
+/* 픽셀 아이콘(Codex 12종, 16×16, public/icons): CSS mask라 글자색(currentColor)을 따름. 정수배만: 탭 24 · 상태줄 16 · 소식 16(20은 정수배가 아니라 16으로) */
+.pxi { display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; image-rendering: pixelated; vertical-align: -2px;
+  -webkit-mask: var(--pxi) center / 100% 100% no-repeat; mask: var(--pxi) center / 100% 100% no-repeat; }
+.pxi[data-i="tab-today"] { --pxi: url(/icons/tab-today.svg); }
+.pxi[data-i="tab-link"] { --pxi: url(/icons/tab-link.svg); }
+.pxi[data-i="tab-news"] { --pxi: url(/icons/tab-news.svg); }
+.pxi[data-i="tab-notebook"] { --pxi: url(/icons/tab-notebook.svg); }
+.pxi[data-i="tab-me"] { --pxi: url(/icons/tab-me.svg); }
+.pxi[data-i="stat-energy"] { --pxi: url(/icons/stat-energy.svg); }
+.pxi[data-i="stat-money"] { --pxi: url(/icons/stat-money.svg); }
+.pxi[data-i="stat-dday"] { --pxi: url(/icons/stat-dday.svg); }
+.pxi[data-i="news-pulse"] { --pxi: url(/icons/news-pulse.svg); }
+.pxi[data-i="news-buzz"] { --pxi: url(/icons/news-buzz.svg); }
+.pxi[data-i="news-article"] { --pxi: url(/icons/news-article.svg); }
+.pxi[data-i="news-mail"] { --pxi: url(/icons/news-mail.svg); }
+.sbar .pxi { margin-right: 4px; vertical-align: -3px; }
+.mtabs .pxi { display: block; width: 24px; height: 24px; margin: 0 auto 2px; vertical-align: 0; }
+.mtabs button::before { display: none; }
+.mtabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mtabs i.pxi { position: static; background: currentColor; color: inherit; border-radius: 0; padding: 0; min-width: 0; line-height: 0; font-size: 0; }
+.seg .pxi { width: 16px; height: 16px; margin-right: 4px; }
