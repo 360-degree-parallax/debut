@@ -20,9 +20,9 @@
   ],
   "rivals": [
     { "id": "r1", "name": "벨로시티", "base": 160, "grow": 5 },
-    { "id": "r2", "name": "문라이트 클럽", "base": 140, "grow": 4 },
+    { "id": "r2", "name": "±0", "base": 140, "grow": 4 },
     { "id": "r3", "name": "코랄리프", "base": 125, "grow": 4 },
-    { "id": "r4", "name": "파스텔웨이", "base": 110, "grow": 3 },
+    { "id": "r4", "name": "ALT+1", "base": 110, "grow": 3 },
     { "id": "r5", "name": "노스포인트", "base": 95, "grow": 3 },
     { "id": "r6", "name": "런 온 레드", "base": 82, "grow": 2 },
     { "id": "r7", "name": "아이언메이", "base": 70, "grow": 2 },
