@@ -1,5 +1,6 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
+// 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
 // 화면: 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
@@ -17,7 +18,7 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
-const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [1280, 800]];
+const SIZES = [[320, 640], [360, 740], [390, 844], [430, 844], [768, 1024], [1280, 800], [1363, 800]];
 const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
@@ -25,7 +26,7 @@ if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log, .nb-body')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     return { w: d.scrollWidth <= d.clientWidth, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -127,6 +128,46 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
   }
+  // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정](W05 · W06, DEC-102): 안쪽 탭마다 한 번씩, 터치 칸 44px 이상
+  const tap44 = async (name) => {
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag')]
+      .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
+    if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
+  };
+  const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  await page.locator('.mtabs button', { hasText: '수첩' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.nb-cards .nb-mcard').count() >= 3 ? '수첩 멤버(카드)' : '수첩 멤버(카드 수 안 맞음)');
+  await tap44('수첩 멤버');
+  await page.locator('.nb-mcard').first().click();
+  await rec(await page.locator('.nb-detail').count() ? '수첩 멤버 상세' : '수첩 멤버 상세(안 열림)');
+  await tap44('수첩 멤버 상세');
+  await page.locator('.nb-back').click();
+  await nbTab('관계');
+  await rec(await page.locator('.nb-seg button').count() === 3 ? '수첩 관계(멤버 조합)' : '수첩 관계(묶음 안 맞음)');
+  if (w >= 640) await page.locator('.nb-cell').first().click(); else await page.locator('.nb-pairs:not(.nb-show) .nb-row').first().click();
+  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(칸 자세히)' : '수첩 관계(자세히 안 열림)');
+  await tap44('수첩 관계');
+  for (const g of ['매니저', '회사']) {
+    await page.locator('.nb-seg button', { hasText: g }).click();
+    await page.locator('.nb-row').first().click();
+    await rec(await page.locator('.nb-relbox').count() ? `수첩 관계(${g})` : `수첩 관계(${g}, 안 열림)`);
+  }
+  await nbTab('기록');
+  await rec('수첩 기록');
+  for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
+  await tap44('수첩 기록');
+  await page.locator('.mtabs button', { hasText: '나' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
+  await page.locator('.me-area').first().click();
+  await rec(await page.locator('.me-skill').count() === 3 ? '나 현황(분야 펼침 · 기술 3)' : '나 현황(펼침 안 맞음)');
+  await tap44('나 현황');
+  await nbTab('회사');
+  await rec('나 회사');
+  await nbTab('설정');
+  await rec('나 설정');
+  await tap44('나 설정');
   // P0-3 결과 후속 톡(팬 소통 방송 대실패 → 멤버 톡 · 답 고르기)
   await dev(page, '후속 톡 시험');
   await page.locator('.mtabs button', { hasText: '채팅' }).click();
@@ -137,6 +178,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.chat-opts .chat-opt').count() ? '후속 톡' : '후속 톡(안 열림)');
   if (await page.locator('.chat-back').count()) await page.locator('.chat-back').click();
   await page.locator('.mtabs button', { hasText: '나' }).click();
+  await nbTab('설정');
   await page.waitForTimeout(80);
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
@@ -146,9 +188,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
   await page.locator('.mtabs button', { hasText: '수첩' }).click();
-  await page.locator('.m-name').first().click();
+  await nbTab('멤버');
+  await page.locator('.nb-mcard').first().click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.pf-card').count() ? '프로필 카드' : '프로필 카드(안 열림)');
+  await rec(await page.locator('.nb-detail .pf-facts').count() ? '프로필(수첩 상세)' : '프로필(안 열림)');
   if (await page.locator('.pf-acts button.primary:not([disabled])').count()) {
     await page.locator('.pf-acts button.primary').click();
     await rec(await page.locator('.pf-tags').count() ? '선물 고르기' : '선물 고르기(안 열림)');
@@ -156,7 +199,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     await rec(await page.locator('.pf-res').count() ? '선물 반응' : '선물 반응(안 보임)');
   } else await rec('선물 고르기(잠김)');
-  if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  if (await page.locator('.nb-back').count()) await page.locator('.nb-back').click();
   // 데뷔 단톡 그룹명 투표(DEC-091)
   await dev(page, '그룹명 투표 시험');
   await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
@@ -194,6 +237,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
   await page.locator('.mtabs button', { hasText: '나' }).click();
+  await nbTab('설정');
   await page.waitForTimeout(60);
   const logBox = page.locator('.logbox');
   if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');

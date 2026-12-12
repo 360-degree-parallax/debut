@@ -1,0 +1,294 @@
+// 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
+// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
+import { useState } from 'preact/hooks';
+import { followPending } from '../core/followup';
+import { SKILL_GROUPS, type GameState } from '../core/model';
+import { featureOpen } from '../core/opening';
+import { R } from '../game';
+import { MemberLayers } from './Activity';
+import { HeardNotes } from './Chat';
+import { MemberFace } from './Face';
+import { FeedNotes } from './Feed';
+import { KnownLine, ProfileBody } from './Profile';
+import {
+  companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, nbText, pairCells, pairDetail, recordRows,
+  type MemberCardView, type RecState, type RelDetail,
+} from './notebook-view';
+import './notebook.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+type NbTab = 'member' | 'rel' | 'rec';
+type RelGroup = 'mgr' | 'pair' | 'co';
+const TABS: [NbTab, string][] = [['member', '멤버'], ['rel', '관계'], ['rec', '기록']];
+const dayText = (d: number) => `DAY ${d + 1}`;
+const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
+
+function Bar({ v }: { v: number }) {
+  const p = Math.max(0, Math.min(100, v));
+  return <span class="bar"><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
+}
+
+/** 이미 판정된 유형만(대표 · 보조 · 성장). 판정 전이면 아무것도 안 그림. */
+function TypeBadges({ c }: { c: MemberCardView }) {
+  if (!c.badges.length) return null;
+  return (
+    <div class="badges">
+      {c.badges.map((b) => (
+        <span key={b.role} class={`badge ${b.top ? 'top' : ''}`} title={`${b.role} · ${b.family}`}>
+          <span class="b-role">{b.role}</span>
+          {b.top && <svg class="star" viewBox="0 0 24 24" role="img" aria-label="최고 유형"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>}
+          <b>{b.name}</b>
+          <span class="b-fam">{b.family}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function Notebook({ s, run }: { s: GameState; run: Run }) {
+  const [tab, setTab] = useState<NbTab>('member');
+  const open = followPending(s).length;
+  return (
+    <section class="notebook pane pane-note nb">
+      <nav class="nb-tabs" role="tablist" aria-label="수첩">
+        {TABS.map(([t, label]) => (
+          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+            {label}{t === 'rec' && open > 0 ? <i aria-label={`${open}건`}>{open}</i> : null}
+          </button>
+        ))}
+      </nav>
+      <div class="nb-body">
+        {tab === 'member' && <MembersTab s={s} run={run} />}
+        {tab === 'rel' && <RelTab s={s} />}
+        {tab === 'rec' && <RecordsTab s={s} />}
+      </div>
+    </section>
+  );
+}
+
+// ── 멤버 ─────────────────────────────────────────
+function MembersTab({ s, run }: { s: GameState; run: Run }) {
+  const [pick, setPick] = useState<string | null>(null);
+  const cards = memberCards(s, R);
+  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} back={() => setPick(null)} />;
+  if (!cards.length) return <p class="muted">아직 연습생이 없다.</p>;
+  return (
+    <>
+      <p class="hint nb-hint">{nbText('members', 'hint')}</p>
+      <ul class="nb-cards">
+        {cards.map((c) => (
+          <li key={c.id}>
+            <button class="nb-mcard" aria-label={`${c.name} 자세히 보기`} onClick={() => setPick(c.id)}>
+              <MemberFace id={c.id} size={40} />
+              <span class="nb-mtext">
+                <span class="nb-mname"><b>{c.name}</b>{c.position && <span class="muted small">{c.position}</span>}</span>
+                <TypeBadges c={c} />
+                <span class="small nb-state">{c.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</span>
+                <span class="small nb-top">{c.topSkills.map((x) => `${x.label} ${x.value}`).join(' · ')}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function MemberPage({ s, id, run, back }: { s: GameState; id: string; run: Run; back: () => void }) {
+  const d = memberDetail(s, id, R, SKILL_GROUPS);
+  if (!d) return null;
+  const { card } = d;
+  return (
+    <article class="nb-detail" aria-label={`${card.name} 자세히`}>
+      <div class="nb-dhead">
+        <button class="nb-back" onClick={back}>멤버 목록</button>
+      </div>
+      <div class="mhead nb-dname"><MemberFace id={id} size={56} /><b class="pf-name">{card.name}</b>{card.position && <span class="muted small">{card.position}</span>}</div>
+      <TypeBadges c={card} />
+      <div class="small state">{card.state.map((x) => `${x.label} ${x.word}`).join(' · ')}</div>
+      {d.observation && <p class="small nb-obs">{d.observation}</p>}
+      <h3>프로필</h3>
+      <ProfileBody s={s} id={id} run={run} />
+      <KnownLine s={s} id={id} />
+      <h3>실력</h3>
+      <div class="axes">
+        {d.groups.map((g) => (
+          <div key={g.name} class="axg">
+            <span class="axg-name">{g.name}</span>
+            <span class="axg-list">
+              {g.skills.map((k) => <span key={k.key} class="ax"><span class="ax-l">{k.label}</span><Bar v={k.value} /></span>)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <h3>활동 이력</h3>
+      {d.history.length === 0 && d.recent.length === 0 ? <p class="muted small">기록 없음</p> : (
+        <>
+          {d.history.length > 0 && <dl class="pf-facts nb-hist">{d.history.map((h) => <div key={h.label}><dt>{h.label}</dt><dd>{h.value}</dd></div>)}</dl>}
+          {d.recent.length > 0 && (
+            <ul class="nb-list small">
+              {d.recent.map((r) => <li key={r.id}><span class="muted">{dayText(r.day)}</span> {r.task} · {r.grade}</li>)}
+            </ul>
+          )}
+        </>
+      )}
+      <h3>최근 성장</h3>
+      {d.growth === null ? <p class="muted small">기록 없음</p> : d.growth.items.length === 0 ? <p class="muted small">{dayText(d.growth.sinceDay)} 이후 변화 없음</p> : (
+        <>
+          <p class="muted small">{dayText(d.growth.sinceDay)}부터</p>
+          <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {x.before} → {x.after}</li>)}</ul>
+        </>
+      )}
+      <MemberLayers s={s} id={id} />
+    </article>
+  );
+}
+
+// ── 관계 ─────────────────────────────────────────
+function Tags({ tags }: { tags: RelDetail['tags'] }) {
+  return <>{tags.map((t, i) => <span key={i} class="chip nb-tag">{t.from && t.to ? `${t.from} → ${t.to} ` : ''}{t.text}</span>)}</>;
+}
+
+function RelTab({ s }: { s: GameState }) {
+  const [group, setGroup] = useState<RelGroup>('pair');
+  const [sel, setSel] = useState<string | null>(null); // 쌍 키 · 멤버 id
+  if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
+  const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
+  const members = s.members;
+  const cells = pairCells(s);
+  const cellOf = (a: string, b: string) => cells.find((c) => c.key === (a < b ? `${a}|${b}` : `${b}|${a}`));
+  const detail: RelDetail | null = !sel ? null
+    : group === 'pair' ? (() => { const [a, b] = sel.split('|'); return a && b ? pairDetail(s, a, b, R) : null; })()
+    : group === 'mgr' ? managerDetail(s, sel, R)
+    : companyDetail(s, sel, R);
+  const pickGroup = (g: RelGroup) => { setGroup(g); setSel(null); };
+  return (
+    <>
+      <div class="nb-seg" role="tablist" aria-label="관계 묶음">
+        {GROUPS.map(([g, label]) => <button key={g} role="tab" aria-selected={group === g} class={group === g ? 'on' : ''} onClick={() => pickGroup(g)}>{label}</button>)}
+      </div>
+      <p class="hint nb-hint">{nbText('rel', 'hint')}</p>
+      {group === 'pair' && (
+        <>
+          {/* 넓은 화면: 5×5 위 삼각 */}
+          <table class="nb-grid" aria-label="멤버 조합">
+            <thead><tr><th scope="col" aria-hidden="true" />{members.slice(1).map((m) => <th key={m.id} scope="col">{m.name}</th>)}</tr></thead>
+            <tbody>
+              {members.slice(0, -1).map((a, i) => (
+                <tr key={a.id}>
+                  <th scope="row">{a.name}</th>
+                  {members.slice(1).map((b, j) => {
+                    if (j + 1 <= i) return <td key={b.id} class="nb-skip" aria-hidden="true" />;
+                    const c = cellOf(a.id, b.id);
+                    const k = c?.key ?? '';
+                    return (
+                      <td key={b.id}>
+                        <button class={`nb-cell ${sel === k ? 'on' : ''}`} aria-label={`${a.name} ${b.name}`} aria-pressed={sel === k} onClick={() => setSel(k)}>
+                          <span>{c?.label ?? '—'}</span>
+                          {c && c.tags.length > 0 && <span class="nb-dot">{c.tags.map((t) => t.text).join(' · ')}</span>}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {/* 좁은 화면: 10쌍 줄 */}
+          <ul class="nb-pairs">
+            {cells.map((c) => (
+              <li key={c.key}>
+                <button class={`nb-row ${sel === c.key ? 'on' : ''}`} aria-pressed={sel === c.key} onClick={() => setSel(c.key)}>
+                  <span class="nb-rname">{c.a} · {c.b}</span>
+                  <span class="nb-rlabel">{c.label ?? '—'}</span>
+                  {c.tags.length > 0 && <span class="small muted nb-rtags">{c.tags.map((t) => `${t.from && t.to ? `${t.from} → ${t.to} ` : ''}${t.text}`).join(' · ')}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {group === 'mgr' && (
+        <ul class="nb-pairs nb-show">
+          {managerRows(s).map((r) => (
+            <li key={r.id}>
+              <button class={`nb-row ${sel === r.id ? 'on' : ''}`} aria-pressed={sel === r.id} onClick={() => setSel(r.id)}>
+                <span class="nb-rname">{r.name} → 매니저</span>
+                <span class="nb-rlabel">{r.label ?? '—'}</span>
+                {r.tags.length > 0 && <span class="small muted nb-rtags"><Tags tags={r.tags} /></span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {group === 'co' && (
+        <ul class="nb-pairs nb-show">
+          {companyRows(s, R).map((r) => (
+            <li key={r.id}>
+              <button class={`nb-row ${sel === r.id ? 'on' : ''}`} aria-pressed={sel === r.id} onClick={() => setSel(r.id)}>
+                <span class="nb-rname">{r.name} → 회사</span>
+                <span class="nb-rlabel">{r.label ?? '—'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {detail && <RelBox d={detail} onClose={() => setSel(null)} />}
+    </>
+  );
+}
+
+function RelBox({ d, onClose }: { d: RelDetail; onClose: () => void }) {
+  return (
+    <div class="nb-relbox" role="region" aria-label={`${d.title} 자세히`}>
+      <div class="nb-relhead"><b>{d.title}</b><button class="ghost nb-x" onClick={onClose}>닫기</button></div>
+      <div class="nb-chips">
+        {d.label ? <span class="chip">{d.label}</span> : <span class="muted small">{nbText('rel', 'noLabel')}</span>}
+        <Tags tags={d.tags} />
+      </div>
+      <p class="nb-line">{d.oneLiner ?? <span class="muted small">{nbText('rel', 'noLine')}</span>}</p>
+      <h3>있었던 일</h3>
+      {d.causes.length === 0 ? <p class="muted small">{nbText('rel', 'noCause')}</p> : (
+        <ul class="nb-list small">
+          {d.causes.map((c, i) => <li key={i}><span class="muted">{dayText(c.day)}</span> {c.from} → {c.to} · {c.text} <span class={`chip nb-st ${c.status === '미해결' ? 'open' : ''}`}>{c.status}</span></li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ── 기록 ─────────────────────────────────────────
+type RecFilter = 'all' | 'open' | 'done';
+function RecordsTab({ s }: { s: GameState }) {
+  const [f, setF] = useState<RecFilter>('all');
+  const all = recordRows(s);
+  const rows = all.filter((r) => f === 'all' || r.state === f);
+  const FILTERS: [RecFilter, string][] = [['all', '전체'], ['open', '미해결'], ['done', '해결']];
+  return (
+    <>
+      <div class="nb-seg" role="tablist" aria-label="기록 거르기">
+        {FILTERS.map(([k, label]) => <button key={k} role="tab" aria-selected={f === k} class={f === k ? 'on' : ''} onClick={() => setF(k)}>{label}</button>)}
+      </div>
+      <p class="hint nb-hint">{nbText('records', 'hint')}</p>
+      {rows.length === 0 ? <p class="muted">{nbText('records', 'empty')}</p> : (
+        <ul class="nb-recs">
+          {rows.map((r) => (
+            <li key={r.key} class={`nb-rec ${r.kind}`}>
+              <div class="nb-rhead">
+                <span class="muted small">{dayText(r.day)}</span>
+                <b>{r.title}</b>
+                {r.grade && <span class="chip">{r.grade}</span>}
+                {r.state !== 'none' && <span class={`chip nb-st ${r.state}`}>{STATE_TEXT[r.state]}</span>}
+              </div>
+              {r.who && <div class="small muted">{r.who}</div>}
+              {r.changes.length > 0 && <div class="small nb-chg">{r.changes.join(' · ')}</div>}
+              {r.notes.map((n, i) => <div key={i} class="small">{n}</div>)}
+            </li>
+          ))}
+        </ul>
+      )}
+      <HeardNotes s={s} />
+      <FeedNotes s={s} />
+    </>
+  );
+}

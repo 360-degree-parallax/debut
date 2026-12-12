@@ -31,14 +31,10 @@ export function KnownLine({ s, id }: { s: GameState; id: string }) {
   );
 }
 
-export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string; run: Run; onClose: () => void }) {
+/** 프로필 사실 칸 + 선물(DEC-092). 모달 카드와 수첩 멤버 상세가 같이 씀. 선물은 조건 그대로. */
+export function ProfileBody({ s, id, run }: { s: GameState; id: string; run: Run }) {
   const [gift, setGift] = useState(false);
   const [res, setRes] = useState<GiftResult | null>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [onClose]);
   const v = profileView(s, id);
   if (!v) return null;
   const block = giftBlock(s, id, R);
@@ -58,6 +54,48 @@ export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string;
     ['팀 역할', v.roles.join(' · ') || null],
   ];
   return (
+    <>
+      {!gift && (
+        <>
+          <dl class="pf-facts">
+            {rows.filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}
+            <div><dt>좋아함</dt><dd>{v.likes.length ? v.likes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
+            <div><dt>싫어함</dt><dd>{v.dislikes.length ? v.dislikes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
+          </dl>
+          {res && (
+            <div class="pf-res" role="status">
+              <p>{res.text}</p>
+              {res.learned && <p class="small muted">{res.learned}</p>}
+            </div>
+          )}
+          <div class="pf-acts">
+            <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small">{won(R.profile.gift.cost)}</span></button>
+            {block && <span class="muted small">{BLOCK_TEXT[block]}</span>}
+          </div>
+        </>
+      )}
+      {gift && (
+        <div class="pf-gift">
+          <p class="small">무엇을 줄까. 한 번에 {won(R.profile.gift.cost)}.</p>
+          <div class="pf-tags">
+            {GIFT_TAGS.map((t) => <button key={t} class="pf-tag" disabled={!!giftBlock(s, id, R, t)} onClick={() => give(t)}>{t}</button>)}
+          </div>
+          <button class="ghost" onClick={() => setGift(false)}>뒤로</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string; run: Run; onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  const v = profileView(s, id);
+  if (!v) return null;
+  return (
     <div class="modal pf-modal" role="dialog" aria-modal="true" aria-label={`${v.name} 프로필`}>
       <div class="modal-card pf-card">
         <div class="pf-head">
@@ -65,34 +103,7 @@ export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string;
           <div><b class="pf-name">{v.name}</b><span class="muted small">프로필</span></div>
           <button class="ghost pf-x" onClick={onClose} aria-label="닫기">닫기</button>
         </div>
-        {!gift && (
-          <>
-            <dl class="pf-facts">
-              {rows.filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}
-              <div><dt>좋아함</dt><dd>{v.likes.length ? v.likes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
-              <div><dt>싫어함</dt><dd>{v.dislikes.length ? v.dislikes.join(' · ') : <span class="muted">아직 모름</span>}</dd></div>
-            </dl>
-            {res && (
-              <div class="pf-res" role="status">
-                <p>{res.text}</p>
-                {res.learned && <p class="small muted">{res.learned}</p>}
-              </div>
-            )}
-            <div class="pf-acts">
-              <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small">{won(R.profile.gift.cost)}</span></button>
-              {block && <span class="muted small">{BLOCK_TEXT[block]}</span>}
-            </div>
-          </>
-        )}
-        {gift && (
-          <div class="pf-gift">
-            <p class="small">무엇을 줄까. 한 번에 {won(R.profile.gift.cost)}.</p>
-            <div class="pf-tags">
-              {GIFT_TAGS.map((t) => <button key={t} class="pf-tag" disabled={!!giftBlock(s, id, R, t)} onClick={() => give(t)}>{t}</button>)}
-            </div>
-            <button class="ghost" onClick={() => setGift(false)}>뒤로</button>
-          </div>
-        )}
+        <ProfileBody s={s} id={id} run={run} />
       </div>
     </div>
   );

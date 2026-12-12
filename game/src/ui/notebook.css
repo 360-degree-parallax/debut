@@ -1,0 +1,95 @@
+/* 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] (W05 · W06, DEC-102). 한 화면(DEC-082): 안쪽 탭줄은 고정, 본문(.nb-body)만 안에서 스크롤.
+   터치 칸 44px(--tap) · 폭 320~1363 · 색은 tokens.css 토큰만(다크 · 라이트). */
+.wrap.app.tab-note main.tabbed, .wrap.app.tab-me main.tabbed { overflow: hidden; padding: 6px 10px; }
+.wrap.app.tab-note main.tabbed .pane-note, .wrap.app.tab-me main.tabbed .pane-me {
+  display: flex; flex-direction: column; height: 100%; margin: 0; padding: 8px 12px 0; overflow: hidden;
+}
+.nb-tabs { flex: none; display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }
+.nb-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; }
+.nb-tabs button.on { color: var(--accent); background: var(--new); font-weight: 600; }
+.nb-tabs i { font-style: normal; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 9px; padding: 0 6px; font-size: 11px; margin-left: 4px; vertical-align: 1px; }
+.nb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px; }
+.nb-body > section { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; margin: 0; }
+.nb-body > section:first-child { border-top: 0; }
+.nb-hint { margin: 2px 0 8px; }
+.nb-body h2 { margin: 14px 0 8px; }
+.nb-body h2:first-child { margin-top: 2px; }
+
+/* 멤버 카드 */
+.nb-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.nb-mcard { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: calc(44px + 24px); padding: 10px 12px; text-align: left; border-radius: 10px; background: var(--p-surface); color: var(--p-text); }
+.nb-mcard:hover { border-color: var(--accent); }
+.nb-mcard .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
+.nb-mtext { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.nb-mname { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.nb-mname b { font-size: 15px; }
+.nb-state, .nb-top { color: var(--p-text-2); }
+.nb-mtext .badges { margin: 2px 0; }
+
+/* 멤버 상세 */
+.nb-dhead { margin-bottom: 8px; }
+.nb-back, .nb-x { min-height: 44px; padding: 0 14px; }
+.nb-dname { display: flex; gap: 10px; align-items: center; }
+.nb-dname .dotface { flex: none; background: var(--p-face-bg); border-radius: 4px; }
+.nb-detail h3 { margin: 16px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.nb-detail .pf-facts { margin-top: 4px; }
+.nb-detail .pf-acts, .nb-detail .pf-gift, .nb-detail .pf-res { margin-top: 8px; }
+.nb-obs { color: var(--p-text-2); margin: 6px 0; }
+.nb-list { list-style: none; padding: 0; margin: 4px 0; }
+.nb-list li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.nb-detail .axes { margin: 4px 0; }
+
+/* 안쪽 고르기(관계 묶음 · 기록 거르기) */
+.nb-seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.nb-seg button { flex: 1 1 0; min-height: 44px; font-size: 14px; border-radius: 8px; }
+.nb-seg button.on { border-color: var(--accent); color: var(--accent); background: var(--new); font-weight: 600; }
+
+/* 관계: 넓으면 5×5 위 삼각 표, 좁으면 10쌍 줄 */
+.nb-grid { display: none; width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.nb-grid th { font-size: 12px; font-weight: 600; color: var(--p-text-2); text-align: center; padding: 2px; }
+.nb-grid tbody th { text-align: right; padding-right: 6px; }
+.nb-grid td { padding: 0; }
+.nb-skip { background: transparent; }
+.nb-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: calc(44px + 8px); padding: 4px; font-size: 12px; line-height: 1.25; border-radius: 8px; text-align: center; }
+.nb-cell.on, .nb-row.on { border-color: var(--accent); background: var(--new); }
+.nb-dot { font-size: 11px; color: var(--p-text-2); }
+.nb-pairs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.nb-row { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; border-radius: 8px; }
+.nb-rname { font-weight: 600; }
+.nb-rlabel { margin-left: auto; color: var(--accent); }
+.nb-rtags { flex-basis: 100%; }
+@media (min-width: 640px) {
+  .nb-grid { display: table; }
+  .nb-pairs:not(.nb-show) { display: none; }
+}
+.nb-relbox { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-surface); }
+.nb-relhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nb-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+.nb-line { margin: 6px 0; line-height: 1.6; }
+.nb-relbox h3 { margin: 12px 0 4px; }
+.chip.nb-st.open { color: var(--p-warn); border-color: var(--p-warn-line); }
+.chip.nb-st.done { color: var(--p-good); }
+
+/* 기록 */
+.nb-recs { list-style: none; padding: 0; margin: 0; }
+.nb-rec { padding: 10px 2px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.nb-rhead { display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: baseline; }
+.nb-chg { color: var(--p-text-2); }
+
+/* 나 */
+.me-energy { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.me-areas { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.me-areas > li { border: 1px solid var(--line); border-radius: 10px; background: var(--p-surface); }
+.me-areas > li.on { border-color: var(--accent); }
+.me-area { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--p-text); text-align: left; font-size: 15px; }
+.me-area .lv { color: var(--accent); letter-spacing: 1px; font-size: 12px; margin-left: auto; }
+.me-caret { font-size: 11px; color: var(--muted); }
+.me-skills { list-style: none; padding: 0 12px 8px; margin: 0; }
+.me-skill { padding: 8px 0; border-top: 1px dashed var(--line); }
+.me-sk-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.me-unlock { margin-top: 2px; }
+.lv-n { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.me-money { margin-bottom: 8px; }
+.me-money b.neg, .mb-table .neg { color: var(--p-bad); }
+.me-more { min-height: 44px; width: 100%; margin-top: 4px; }
+.nb .goals li { min-height: 44px; }

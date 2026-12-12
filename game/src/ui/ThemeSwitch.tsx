@@ -9,7 +9,7 @@ export function ThemeSwitch() {
   useEffect(() => watchSystemTheme(() => readTheme(store())), []);
   const pick = (c: ThemeChoice) => { saveTheme(store(), c); applyTheme(c); setChoice(c); };
   return (
-    <section class="pane pane-me themebox">
+    <section class="themebox">
       <div class="theme-row" role="radiogroup" aria-label="화면 테마">
         <span class="theme-label">화면</span>
         <div class="theme-seg">

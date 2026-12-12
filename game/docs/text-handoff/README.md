@@ -19,6 +19,7 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 | [p0-1-selection.md](p0-1-selection.md) | 데뷔조 셀렉 · 팀 소개 카드 · 첫 상호작용 안내 · 첫 주 장면 줄 · 첫 주 보고 낱말 | 자리 있음(Codex 차례) |
 | [p0-2-4-today.md](p0-2-4-today.md) | 아침 목표 · 위험 줄 · 진행 중 관찰 줄 · 밤 요약 · 내일 목표 | 만드는 중 |
 | [p0-3-followups.md](p0-3-followups.md) | 업무 결과 → 사내 보고 · 멤버 톡 · 다음 날 대응 카드 | 만드는 중 |
+| [w05-w06-notebook-me.md](w05-w06-notebook-me.md) | 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안내 글 | 자리 있음(Codex 차례) |
 
 ## 2. 이미 있는 글 (다듬기 대상, 급하지 않음)
 지금 게임 글은 Claude가 가안으로 쓴 것입니다. P0 자리글을 먼저 채운 뒤, 원하면 아래를 다듬어도 됩니다. 키 · 변수 · 효과 값은 그대로 둡니다.
@@ -33,6 +34,7 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 | `data/opening.json` · `naming.json` · `bonds.json` | 프롤로그 · 이름 짓기 · 프로필 놀이 |
 | `data/activity.json` · `concepts.json` · `life.json` · `alumni.json` | 활동기 · 콘셉트 회의 · 탈퇴/기사/연례 · 떠난 멤버 근황 |
 | `data/notebook.json` · `idol-types.json` | 월말 노트북 · 아이돌 유형 |
+| `data/notebook-ui.json` | 수첩 · 나 화면 안내 글(위 표의 w05-w06 문서) |
 
 ## 3. 지킬 것
 - 실존 그룹 · 사람 · 회사 · 곡 · 방송 이름을 쓰지 않습니다. 다른 작품의 이름 · 장면 · 대사도 옮기지 않습니다(구조만 참고).
