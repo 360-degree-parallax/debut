@@ -472,6 +472,8 @@ export interface OpeningState {
   met?: string[];
   /** 첫 주 보고의 성장 기준: 셀렉 확정(보충은 들어온 날) 때 공개 실력. 옛 저장엔 없음 → 보고에 「기록 없음」 */
   baseline?: { day: number; skills: Record<string, Record<SkillId, number>> } | null;
+  /** 첫 7일 대화형 튜토리얼(DEC-100, firstweek.ts): 본 장면 키(건너뛰기 · 마지막 버튼 · 닫기). 옛 저장엔 없음 → 기본 분기로 처음부터 */
+  fw?: { seen: string[] } | null;
 }
 
 export function pairKey(a: string, b: string): string {
@@ -509,7 +511,10 @@ export interface FeedSignal {
   pulse: string | null; // 공개 쪽에 남은 한 줄
   buzz: string | null; // 팬 해석 쪽 제목
   link: string | null; // 사적 채널(LINK)용 한 줄 씨앗 — 채팅 엔진이 쓸지 정함
+  src?: FeedSrc; // 이 신호를 만든 실제 근원(업무 결과 · 사건). 없으면 연결하지 않음(W04)
 }
+/** 소식 글이 가리키는 실제 근원. task: 후속 기록 sourceEventId(= 결과 id) · incident: 사건 uid. label은 만들 때의 이름. */
+export interface FeedSrc { kind: 'task' | 'incident'; id: string; label: string }
 /** 매니저가 답할 일: 멤버 글 검수 · 악플 대응. */
 export interface FeedTask {
   uid: string;
@@ -533,6 +538,7 @@ export interface FeedState {
   signals: FeedSignal[];
   notes: { day: number; text: string; fan: string }[]; // 즐겨찾기 계정 변화(수첩 줄)
   badge: number; // 안 본 즐겨찾기 계정 변화
+  seen?: { pulse: number; buzz: number }; // 칸 버튼을 마지막으로 본 절대 게임 분(안 읽은 글 세기, W04). 없으면 처음
   lastNight: number | null; // 밤 글을 만든 마지막 날
   lastDraft: number | null;
   lastTroll: number | null;

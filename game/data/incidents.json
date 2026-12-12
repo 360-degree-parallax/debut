@@ -64,7 +64,7 @@
       "default": { "by": "grit", "high": "leave", "low": "send_home" },
       "options": [
         { "id": "send_home", "label": "들어가서 재운다", "effects": { "m.stamina": 6, "m.motivation": -4, "m.rapport": 0.5 }, "reply": "조금만 더 하고 싶었는데… 들어갈게요" },
-        { "id": "coach", "label": "한 시간만 같이 봐 준다", "check": { "skill": "coach", "apt": "head", "mod": 5 }, "success": { "m.grow": 1, "m.motivation": 4, "m.chemi": 1.5, "me.energy": -8, "m.stamina": -4 }, "fail": { "m.stamina": -6, "me.energy": -8, "m.mental": -2 }, "reply": "봐 주셔서 감 잡았어요" },
+        { "id": "coach", "label": "한 시간만 같이 봐 준다", "check": { "skill": "coach", "apt": "head", "mod": 5 }, "success": { "m.grow": 1, "m.motivation": 4, "m.chemi": 1.5, "me.energy": -8, "m.stamina": -4 }, "fail": { "m.stamina": -6, "me.energy": -8, "m.mental": -2 }, "reply": "아까 안 맞던 구간, 내일 다시 해 볼게요." },
         { "id": "leave", "label": "모른 척 지나간다", "effects": { "m.grow": 0.4, "m.stamina": -10, "m.mental": -2 }, "reply": null }
       ]
     },
@@ -85,7 +85,7 @@
       "text": "모니터링: 커뮤니티에 「{그룹} 실력 순위」 글이 올라왔다. 맨 아래 칸에 {이름:이/가} 있다. 본인도 봤을 수 있다.",
       "default": { "fixed": "ignore" },
       "options": [
-        { "id": "talk", "label": "같이 읽고 얘기한다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.mental": 6, "m.motivation": 8, "m.chemi": 2, "me.energy": -5, "mem:고민_공감:2": 1 }, "fail": { "m.mental": -6, "me.energy": -5 }, "reply": "솔직히 좀 속상했어요. 얘기하니까 낫네요" },
+        { "id": "talk", "label": "같이 읽고 얘기한다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.mental": 6, "m.motivation": 8, "m.chemi": 2, "me.energy": -5, "mem:고민_공감:2": 1 }, "fail": { "m.mental": -6, "me.energy": -5 }, "reply": "솔직히 그 글에 제 이름 있는 게 싫었어요." },
         { "id": "prove", "label": "연습으로 보여 주자고 한다", "effects": { "m.motivation": 7, "m.mental": -4, "m.grow": 0.5, "m.stamina": -6 }, "reply": "네. 다음엔 순위 바꿔 볼게요" },
         { "id": "hide", "label": "글을 못 보게 거른다", "need": { "press": 1 }, "effects": { "m.mental": 2, "group.opinion": 0.5, "me.energy": -3 }, "reply": null },
         { "id": "ignore", "label": "모른 척한다", "effects": { "m.mental": -7, "m.motivation": -3 }, "reply": null }
@@ -98,7 +98,7 @@
       "default": { "fixed": "watch" },
       "options": [
         { "id": "group", "label": "단톡에서 정리한다", "check": { "skill": "mediate", "apt": "talk", "mod": -5 }, "success": { "pair.crack": -3, "all.rapport": 0.5 }, "fail": { "pair.crack": 2, "mem:공개_질책:1": 1 }, "reply": "네" },
-        { "id": "dm", "label": "둘에게 따로 연락한다", "check": { "skill": "mediate", "apt": "feel", "mod": 5 }, "success": { "pair.crack": -4, "m.chemi": 1, "me.energy": -4 }, "fail": { "pair.crack": 1, "me.energy": -4 }, "reply": "알겠어요. 얘기해 볼게요" },
+        { "id": "dm", "label": "둘에게 따로 연락한다", "check": { "skill": "mediate", "apt": "feel", "mod": 5 }, "success": { "pair.crack": -4, "m.chemi": 1, "me.energy": -4 }, "fail": { "pair.crack": 1, "me.energy": -4 }, "reply": "네. 제가 아까 왜 답을 못 했는지부터 말씀드릴게요." },
         { "id": "watch", "label": "지켜본다", "effects": { "pair.crack": 1.5 }, "reply": null }
       ]
     },

@@ -122,7 +122,7 @@ export function CompanyPanel({ s, run }: { s: GameState; run: Run }) {
   const fin = financeOptions({ ...s }, R).filter((o) => o.id === 'loan');
   const cuts = cutOptions(R).filter((c) => ops?.cuts[c.cat] !== undefined);
   return (
-    <section class="pane pane-me co-panel">
+    <section class="co-panel">
       <h2>회사 살림</h2>
       <div class="small">체급 <b>{s.company.tier}</b> · 한 달 고정비 {won(fixedPerMonth(s.company.tier, R, ops?.cuts))}</div>
       {ops?.loan && <div class="small">빌린 돈: 달마다 {won(ops.loan.perMonth)}씩, {ops.loan.left}달 남음</div>}

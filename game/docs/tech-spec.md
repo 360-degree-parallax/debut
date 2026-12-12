@@ -121,7 +121,7 @@ game/
 | 키우기 · 기회 | 키우기 = 약한 축 · 유형 직전(`nearGap`) · 포텐까지 남은 폭(`gapMin`) · 짝 연습(`pairMin`). 기회 = 5틀. 시한 키우기 3일 · 기회 2일 |
 | 꽉 찼을 때 | 가장 오래된 키우기부터 밀림. 급한 일은 남음 |
 | 시한 지남 | 급한 일: 아직 선 너머면 그 사건을 `forceIncident`로 바로 엶(사건 해금 전엔 미룸 글만). 기회: 소식 기사 한 줄. 키우기: 조용히 삭제 |
-| 다시 뽑기 | `reroll`: 급한 일이 아닌 카드를 버리고 같은 수만큼 새로. 하루 `base` 1 + 일정 역량 `scheduleLevel` 3단계면 +1. 해금 전(첫 주 0~2일)엔 0 |
+| 다시 뽑기 | `reroll`: 급한 일이 아닌 카드를 버리고 같은 수만큼 새로. 하루 `base` 1 + 운영력(내부 id `schedule`) 역량 `scheduleLevel` 3단계면 +1. 해금 전(첫 주 0~2일)엔 0 |
 | 칸 | `placeCard` · `placeFixed`(연습 맡기기 · 쉬게 하기 방식 dorm/one/out) · `setApproach`(방식 해금 전엔 기본 방식만) · `clearSlot` |
 | 하루 시작 | `startHandDay`: 두 칸을 큐에 걸음. 칸에 건 카드는 손패에서 빠짐. 못 거는 칸 = 연습 맡기기 |
 | 사건이 칸을 씀 | `slotTakenByIncident`(`incidentUsesSlot`): 급한 사건이 칸 시작에 열리면 그 칸을 사건 대응으로 쓰고 카드는 손패로 돌려놓음. 결과 카드 한 장 |
@@ -139,7 +139,7 @@ game/
 | 프롤로그 | `finishPrologue(name, gender, answer)`: 이름 · 성별 · 대답 하나(자질 +`prologueAptBonus`) |
 | 셀렉 입력 | `askQuestion(id, qId)`: 질문권 3번을 8명이 나눠 씀. 막힘 사유 = 단계 · 없는 후보 · 없는 질문 · 질문권 · 이미 물음. `togglePick(id)`: 5명까지 고르기 · 빼기 |
 | 셀렉 출력 | `selectViews` → `SelectView`: 이름 · 얼굴(`faceSpec(id)`, §11-1) · 첫인상 단어 · 받은 면접 답 · 골랐는지. **포텐 · 실력 · 기질 · 화법 값은 내보내지 않음** |
-| 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 눈치(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
+| 어긋남 | `selectSkew` = max(floor, base − perLevel × (발굴 + 통찰력(관찰) 단계)). `perceived`: 면접이라 잘 보이려는 쪽(`bias`) + 시드 어긋남(후보마다 −1~1을 저장, 새로고침해도 같음). 첫인상은 `impressionExtra` 더 |
 | 첫인상 · 답 | `impressionWords`: 50에서 먼 축부터 3~4개. `answerText`: 읽는 축의 띠(낮음 42 미만 · 높음 58 이상)로 문장 틀 + 화법 몸짓 한 줄 |
 | 확정 | `confirmTeam`: 5명이 연습생으로 들어옴. 나머지는 `st.otherCompany`에 「셀렉 탈락」으로 기록. 이때 `weekStart`(날 · 잔고) · `firstLook`(셀렉 때 본 첫인상 단어) · `baseline`(공개 실력 7축, 첫 주 보고 성장 기준) 저장. 막힘 = 단계 · 인원(두 번째 확정 = 단계, 아무것도 안 바뀜) |
 | 기능 해금 | `featureOpen(st, f)` · `unlockedToday`. 날 = `unlocks`: 큐 1 · 방식 2 · 다시 뽑기 3 · 사건 3 · 사회(관계 · 단톡) 4 · 보충 캐스팅 5. `skipTips`면 모두 열림 |
@@ -215,10 +215,12 @@ game/
 |---|---|
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
 | 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
-| 화면 크기 | 320×640 · 360×740 · 390×844 · 430×844 · 768×1024 · 1280×800 |
-| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) |
+| 화면 크기 | 320×568 · 375×667 · 390×844 · 430×932 · 768×1024 · 1363×800(공통 화면 계약) |
+| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) · 수첩 [멤버 목록 · 멤버 상세][관계 세 묶음 · 칸 자세히][기록 거르기 셋] · 나 [현황(분야 펼침)][회사][설정](W05 · W06). 이 안쪽 탭들은 터치 칸 44px 미만이면 오류로 셈 |
 | 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
+| 누르는 칸 44px | 화면마다 보이는 `button` · `summary` · `a[href]` · `[role=tab]` · 입력 칸의 작은 쪽이 44px 미만이면 모아서 마지막에 「종류 · 최소 px · 몇 번 · 어느 화면」으로 보고. **실패로 세는 곳** = 새 화면(소식 `.newspane`)과 메인 내비 `.mtabs` · 고르기 `.choices .choice` · `.modal .opt` · `.pf-choice`(`STRICT`). 나머지는 보고만(다른 화면이 고쳐지면 `STRICT`에 더함). 공유 단추는 `tokens.css --tap: 44px` + `.wrap.app button, summary { min-height: var(--tap) }` |
+| 고정 줄 | 탭 화면마다 위 줄(`header.sbar`)은 맨 위, 아래 내비(`.mtabs`, 보이는 크기에서)는 맨 아래에 붙어 있어야 함 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
 
 ## 18. 화면 테마 — 다크 · 라이트 (`src/ui/theme.ts` · `ThemeSwitch.tsx` · `tokens.css`)
@@ -357,6 +359,46 @@ game/
 | 화면 | `DayHand.tsx` `TodayHead` · `FaceStrip` · `MemberPeek` · `SlotRows` · `Prev` · `RunPanel` · `NightPanel`. 선택지 몸통 = 이름표 · 이름 · 이유 · 미리 보기 · 숨은 영향 한 줄(`appr.<업무>.<방식>`) 차례 — 아래에 힌트 줄을 더 붙일 수 있음. 상태줄은 넓은 화면에서 평가 이름도 |
 | 시험 | `tests/today.test.ts`: 미리 보기 = 실행 기준(전 업무 · 방식, 게임 층 칸) · 해금 전 기본 방식 · 칸 시간 · 50번 불러도 난수 · 저장 그대로 · allowlist · 합동 연습 순서/알아서 · 팬 방송 방식 차이 · 목표 · 위험 · 진행 · 밤 · 「어제」 줄 · 실력 from · 시계 단위 |
 - 데이터 확인(지어내지 않음): 합동 연습 「파트 순서를 정해 준다」(+5) · 「둘이 알아서」(−5)는 보이는 보상 · 비용(댄스 성장 · 체력 · 기력 · 시간)이 같고, 차이는 가능성 10%p와 숨은 몫(m.guard +0.5 / pair.combi +0.5)뿐. 화면은 가능성 + 「관계 영향」 + `appr` 한 줄(Codex)만 보임. 보이는 보상 차이를 새로 넣을지는 제안(가안 결정 필요).
+
+## 28. 소식 W04 — `src/core/feed.ts` 읽기 도우미 · `src/ui/Feed.tsx` (codex-ui-wireframes §W04)
+기준: 05-validation/codex-ui-wireframes-2026-12-12.md 공통 화면 계약 · W04. 탭 넷(메일 · 기사 · PULSE · BUZZ)과 잠금 정책(PULSE · BUZZ는 `feedOpen` 전엔 안 보임)은 그대로. 새 문장 없음(DEC-100) — 짧은 이름표만, 글이 필요하면 `docs/text-handoff/w04-feed.md`.
+| 항목 | 내용 |
+|---|---|
+| 안 읽은 수 | 메일 · 기사 = 받은 편지함 `read: false`(채널별). PULSE = 답할 일(`openTasks`) + 팬 계정 변화(`badge`) + 새 글(`feedUnread().posts`: 올라온 뒤 칸을 연 적 없는 글, 공식 글 · 예약 제외). BUZZ = 새 글(`feedUnread().buzz`, 같은 제목은 하나). 기준은 `FeedState.seen {pulse, buzz}`(절대 게임 분, 옵션 칸 — 옛 저장도 읽힘), 칸을 열고 있는 동안 `act.feed.tab`(`seenTab`)이 갱신(플레이 기록 안 남김). 내비 소식 숫자 = 메일 · 기사 + `feedBadge`(= PULSE + BUZZ) |
+| 메일 · 기사 | `mailMeta(st, msg)`: `record`(= `fu:사건:report` 사내 기록) · `src`(그 후속 기록 sourceEventId가 있을 때만: 업무 이름 + 날) · `answer`(선택지 있는 연락만: need 답 필요 / done 답함 / expired 시한 지남) · `deadline`(답 필요일 때 절대 분). 편지함은 답할 일이 먼저, 그다음 새 것부터. 기사 줄은 제목 · 날짜 · 본문이 한 줄 글 하나뿐(본문 따로 없음) — 관련 대응 선택지는 `incident`가 붙은 실제 사건에만 |
+| PULSE | 글 · 좋아요 · 댓글은 엔진이 만든 값(`pulseView`가 상태에서만 계산, 난수 · 시계 없음 — `tests/w04-feed.test.ts`가 반복 호출 · 저장 불러오기 뒤 같음을 검사). 글 밑 한 줄: 신호에 걸린 멤버 이름 + 실제 근원 |
+| BUZZ | 실시간 = `trendsView`(최근 하루 신호의 키워드만 · 멤버 이름으로 메우지 않음 · 키워드에 걸린 멤버는 이름표로만) · 핫게 = 제목 · 말머리 · 추천 + 멤버 · 근원 한 줄. 멤버별 인기 순위 없음 |
+| 실제 근원 | `FeedSignal.src { kind: task · incident, id, label }`(옵션): 업무 결과면 `feedOnTask`가 결과 id(= 후속 기록 `sourceEventId`), 사건이면 `feedOnIncident`가 사건 uid. 근원이 없는 글(공식 글 · 검수 · 악플 · 팬 생일 …)은 연결 안 함 |
+| 소셜 전 | `feedOpen` 전 일은 `recordTask` 사내 기록 메일(`record` 이름표)로만 남고 PULSE · BUZZ 글은 만들지 않음(소급 없음) |
+
+## 29. 수첩 · 나 개편 — `src/ui/Notebook.tsx` · `Me.tsx` · `notebook-view.ts` (W05 · W06, DEC-102)
+| 항목 | 내용 |
+|---|---|
+| 구조 | 화면 층만 바뀜(엔진 변경 없음). 값은 `notebook-view.ts`의 순수 함수(상태를 안 바꿈)가 만들고, `Notebook.tsx` · `Me.tsx`는 그리기만. `App.tsx`는 `aside` 안에 `<MePane>` · `<Notebook>` 둘만 둠. 새 글 자리는 `data/notebook-ui.json`(`nbText(그룹, 키)`, 모두 자리글 · `_todo: codex`, 인계 `docs/text-handoff/w05-w06-notebook-me.md`) |
+| 한 화면 | 안쪽 탭줄은 고정, 본문(`.nb-body`)만 안에서 스크롤. 터치 칸 44px · 폭 320~1363 · 토큰만(`notebook.css`) |
+| 수첩 · 멤버 | 카드 5장: 얼굴(`MemberFace`) · 이름 · 상태 말 셋 · 공개 실력 위 둘. 유형 배지(대표 · 보조 · 성장)는 이미 판정된 때만(`idol.profile.main`이 있을 때), 판정 전이면 배지 칸 자체가 없음. 카드를 누르면 같은 안쪽에서 상세: 프로필 사실 · 선물(`Profile.tsx ProfileBody`, 조건 그대로) · 알아낸 좋아함 · 실력 7개를 3묶음 · 활동 이력(연습 · 스스로 연습 · 활동 판정 횟수, 최근 후속 기록 4건) · 최근 성장(`opening.baseline` → 지금, 기준이 없으면 「기록 없음」) |
+| 수첩 · 관계 | 묶음 [매니저][멤버 조합][회사]. 멤버 조합은 폭 640 이상이면 5×5 위 삼각 표(10칸), 좁으면 10쌍 줄(같은 데이터). 칸에는 이미 분류된 이름만(`rel.high`가 있을 때 `pairType` · `mgrType`, 회사는 `loyalStep`)과 꼬리표(앙숙 · 나홀로 라이벌은 보내는 쪽 → 받는 쪽, 경계심 · 정서적 의지는 멤버 → 매니저). 분류 전이면 「—」(만들어 내지 않음). 칸을 누르면 실제 한줄평(`pickOneLiner`, 저장 안 함) + 있었던 일(기억 `memories`, 한글 태그만 · 미해결 / 해결 / 남음) |
+| 수첩 · 기록 | `s.results`(최근 30) + 기억(미해결 · 해결). 후속 기록(`followups`, `sourceEventId` = 결과 카드 id)이 필요한 일(must · option)만 미해결 / 해결 표시: 답 · 대응 카드를 마쳤으면 해결, 답 안 한 톡 · 카드 대기이거나 기한(`expiry`) 안이면 미해결. 원인은 지어내지 않음(결과 카드의 변화 · 관계 한 줄만). 아래에 「들은 것」 · 「팬 계정 메모」 그대로 |
+| 나 · 현황 | 기력 · 역량 5분야(이름은 `manager.ts COMPETENCES` 한 곳에서 읽음 — DEC-102 이름 바꿈이 그대로 따라옴) · 분야를 누르면 기술 셋: 단계 · 경험 / 다음 문턱 · 다음에 열리는 방식(`tasks.json`의 `need`에서 그 기술의 다음 단계 첫 방식) · 목표 장부(`goalMet`로 읽기만, `s.goals` 안 바꿈) · 돈(잔고 · 이달 손익 · 정산 흑자 수 = `blackPair`) · 「회사 자세히」 |
+| 나 · 회사 · 설정 | 회사: 그룹 지표 · 체크포인트 결과 · `CompanyBook`(월별 손익 · 체급까지 남은 것) · `CompanyPanel`(고정비 · 빌린 돈 · 돈 구하기). 설정: `ThemeSwitch` · `SaveBox`(파일 · 글 내보내기 · 불러오기) · `PlayLogBox` — 저장 기능은 하나도 안 뺌. 자동 저장은 늘 켜짐(끄는 칸 없음) |
+| 시험 | `tests/notebook-view.test.ts`: 카드 · 10쌍 · 분류 전 이름 없음 · 방향 꼬리표 · 기억 · 기록 상태 · 분야 이름 출처 · 목표 읽기만 · 숨김 낱말 · 키 · 긴 소수 값 누출 없음 · 자리글 규칙 |
+
+
+## 31. 첫 7일 대화형 튜토리얼 (DEC-100 · Codex 대본)
+Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md`의 DAY 1~7 대화를 말풍선으로 보여 주고, 끝 버튼으로 기존 화면을 연다. 글은 Codex 확정문 그대로(`data/firstweek.json`, 화자는 역할명만).
+| 파일 | 일 |
+|---|---|
+| `data/firstweek.json` | 장면 `day1-intake` … `day7-report`(`id · day · variants`). 분기 = `phase`(day1 intake/confirmed · day7 open/close) · `when`(조건 이름, `!`로 부정) · `lines[{who,text,when?}]` · `actions[{label,go,when?}]` |
+| `src/core/firstweek.ts` | 순수 함수: `fwPick`(장면·분기) · `fwResolve`(버튼 목적지) · `fwConds` · `fwMark`. 난수 · 효과 · DOM 없음 |
+| `src/ui/FirstWeek.tsx` · `firstweek.css` | 말풍선을 `다음`으로 한 줄씩 → 끝에서 버튼(`.choices .choice`, 44px 이상) · `대화 건너뛰기` |
+- 표시 DAY n = 내부 day n−1. **날이 정확히 맞을 때만** 뜬다 → 빨리 감기 · 이어하기로 지난 날을 건너뛰어도 지난 장면이 연달아 뜨지 않는다. 하루 한 장면(DAY 1 · 7만 단계 둘).
+- 안 뜨는 때: `skipTips` · 창업 판 아님 · 연습생기 끝 · 급한 사건 · 전화 · 오늘 손패를 받기 전(분기를 못 고름) · 아침 계획 단계가 아님. DAY 7 앞 대화는 보고서 창보다 먼저(같은 창), 보고서를 닫으면 마무리 한 줄.
+- 분기 조건(기존 상태만 읽음): DAY 2 `shoot` = 오늘 칸에 안 놓은 `field_shoot` 카드(기한 안) · DAY 3 `joint` = 안 놓은 `train_joint` 카드 + 방식 해금 + 열린 방식 · DAY 4 `reroll` = `featureOpen reroll` + `rerollsLeft>0` + 급하지 않은 카드(줄 하나만 붙임) · DAY 5 `chat`(`chatOpen`) · `feed`(`feedOpen`) · DAY 6 `vacancy` = `castStage` + 정원 미달, 아니면 `deadline` = 안 놓은 기회 카드의 기한이 오늘 · 내일.
+- 버튼 이동(`go`): `close · today · offer · approach · chat · group · news · casting · report`. 누를 때 `fwResolve`가 조건을 다시 보고 막혔으면 그 탭의 기본 목록(오늘 · 채팅 방 목록 · 소식)으로. DAY 4 `chat`은 답을 기다리는 방(`waitingRoom`), 없으면 방 목록. 숫자는 실제로 있을 때만(`waitingCount` · `feedBadge`). 이동만 하고 슬롯 · 기력 · 제안을 쓰지 않는다.
+- 저장: `OpeningState.fw?: { seen: string[] }`(선택 칸, `SAVE_VERSION` 6 그대로). 키 = 장면 id(단계가 있으면 `id.단계`). 마지막 버튼 · 건너뛰기에서만 저장 → 대화 도중 저장 · 불러오기는 처음부터. 옛 저장(`fw` 없음)은 기본 분기. `act.fw.seen`.
+- 겹친 옛 안내: DAY 5 단톡 열림 안내(`unlockLines.social` · `scenes.unlock.social`)와 「내일은 첫 주 보고」(`scenes.reportEve`)는 대화가 켜진 판에서 뺀다(`openingScene(.., tutorial)` · `guideToday`). 셀렉 소개의 대표 인용 한 줄은 DAY 1 대화로 합침. 7일째 대표 반응 아홉 칸(성향 3 × 긍정·보통·부정)은 **키 그대로 글만** Codex 문장으로 교체(성향 이름 · 숨김 값은 화면에 안 나옴).
+- 미연결(열린 질문): DAY 4 후속 톡 후보는 `followups.json`의 `practice_fail`이 멤버 답말 · 말투 4변형 · 효과 분기가 아직 자리글이라 싣지 않음. DAY 3 방식 화면 바로 열기(`DayHand` 안쪽 상태)와 소식 첫 열람 도움말(PULSE · BUZZ)도 후속.
+- 시험: `tests/firstweek.test.ts` · 화면 검사 `tools/layout-check.mjs`(DAY 1 · 1 확정 뒤 · 2 · 4 · 7).
 
 ## 30. 업무 카드 개편 — 직접 일정 잡기 · 조건 카드 (DEC-101)
 기준: 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md §1~§4(카드 부분). DEC-078의 고정 메뉴(연습 맡기기 · 쉬게 하기)를 대체. 엔진 `src/core/hand.ts`, 값 `config/rules.json hand.programs · hand.when`(가안), 글 · 표 `data/hand.json`(글 인계 `docs/text-handoff/dec-101-cards.md`), 시험 `tests/cards.test.ts`.

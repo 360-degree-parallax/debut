@@ -1,6 +1,7 @@
 // 얼굴 그리기(DEC-100 P0-1). 얼굴 값은 core/face.ts faceSpec(id)만 씀 — 모든 화면에서 같은 사람 = 같은 얼굴.
 // 그림(portrait)이 있으면 <img>, 없거나 못 불러오면 도트 얼굴.
 import { useState } from 'preact/hooks';
+import './roster-pixel.css';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
 /** 그림 경로: 주소 · 절대 경로는 그대로, 나머지는 사이트 기준(vite base, public/ 아래). */

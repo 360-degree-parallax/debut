@@ -1,0 +1,162 @@
+{
+  "_about": "첫 7일 대화형 튜토리얼 글(DEC-100). 원고 = Codex 05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md(확정, 글은 그대로). 화면 DAY 1~7 = day 0~6. 한 장면 = id · day · variants. 분기마다 phase(day1 intake/confirmed · day7 open/close, 없으면 하루 한 장면) · when(조건 이름, !로 부정, 없으면 기본) · lines[{who, text, when?}] · actions[{label, go, when?}]. 조건 이름과 go 이름은 src/core/firstweek.ts. 분기는 위에서부터 처음 맞는 것. 글에 변수 없음. 대표 성향 이름 · 숨김 값은 쓰지 않음.",
+  "status": "확정",
+  "roles": { "ceo": "대표", "trainer": "트레이너", "senior": "선배 매니저", "manager": "매니저", "member": "멤버" },
+  "ui": { "next": "다음", "skip": "대화 건너뛰기", "head": "대화" },
+  "scenes": [
+    {
+      "id": "day1-intake",
+      "day": 0,
+      "variants": [
+        {
+          "id": "intake",
+          "phase": "intake",
+          "lines": [
+            { "who": "ceo", "text": "이름 적었지? 이젠 네가 이름을 고를 차례야." },
+            { "who": "ceo", "text": "후보는 여덟. 데뷔 준비는 다섯이서 해." },
+            { "who": "ceo", "text": "서류론 모르겠으면 직접 물어. 질문은 전부 합쳐 세 번." },
+            { "who": "ceo", "text": "난 계약서를 챙길게. 누구랑 시작할지는 네 몫이야." }
+          ],
+          "actions": [{ "label": "후보 만나기", "go": "close" }]
+        },
+        {
+          "id": "confirmed",
+          "phase": "confirmed",
+          "lines": [{ "who": "ceo", "text": "좋아. 내일은 이 애들 일정부터 네가 잡아." }],
+          "actions": [{ "label": "팀 보기", "go": "close" }]
+        }
+      ]
+    },
+    {
+      "id": "day2-schedule",
+      "day": 1,
+      "variants": [
+        {
+          "id": "shoot",
+          "when": "shoot",
+          "lines": [
+            { "who": "ceo", "text": "촬영 쪽에서 시간이 난대. 그 칸엔 연습을 넣으려 했지?" },
+            { "who": "trainer", "text": "연습이랑 촬영을 다 넣으면 애들한텐 꽉 찬 하루예요." },
+            { "who": "ceo", "text": "어느 걸 먼저 잡을래?" }
+          ],
+          "actions": [{ "label": "제안 확인하기", "go": "offer" }]
+        },
+        {
+          "id": "default",
+          "lines": [
+            { "who": "trainer", "text": "다 같이 맞춰 볼까요? 따로 봐야 할 애가 있으면 말씀 주세요." },
+            { "who": "ceo", "text": "오전 하나, 오후 하나. 네가 잡아." }
+          ],
+          "actions": [{ "label": "오늘 일정 열기", "go": "today" }]
+        }
+      ]
+    },
+    {
+      "id": "day3-approach",
+      "day": 2,
+      "variants": [
+        {
+          "id": "joint",
+          "when": "joint",
+          "lines": [
+            { "who": "trainer", "text": "같은 연습도 순서를 정해 주는 거랑 얘들이 맞추는 건 달라요." },
+            { "who": "manager", "text": "성공할 확률이 더 높으면 그게 낫지 않아요?" },
+            { "who": "trainer", "text": "오늘 합을 빠르게 맞추려면요. 둘이 알아가는 데는 맡겨 보는 게 낫고요." }
+          ],
+          "actions": [{ "label": "업무 방식 보기", "go": "approach" }]
+        },
+        {
+          "id": "general",
+          "lines": [
+            { "who": "trainer", "text": "일이 같아 보여도 어떻게 맡기느냐에 따라 결과가 달라요." },
+            { "who": "trainer", "text": "확률 밑도 보세요. 어떤 결과가 나올 수 있는지 적혀 있어요." }
+          ],
+          "actions": [{ "label": "오늘 일정 열기", "go": "today" }]
+        }
+      ]
+    },
+    {
+      "id": "day4-link",
+      "day": 3,
+      "variants": [
+        {
+          "id": "link",
+          "lines": [
+            { "who": "ceo", "text": "일정표엔 없는 얘기도 올 거야. 애들한텐 그게 더 급할 수 있어." },
+            { "who": "ceo", "text": "답을 기다리는 연락이면 방 안에 답이 뜬다. 읽은 거랑 답한 건 달라." },
+            { "who": "ceo", "text": "급한 건 그대로 둬. 나머지는 다른 제안으로 바꿔 봐도 돼.", "when": "reroll" }
+          ],
+          "actions": [{ "label": "LINK 열기", "go": "chat" }]
+        }
+      ]
+    },
+    {
+      "id": "day5-social",
+      "day": 4,
+      "variants": [
+        {
+          "id": "social",
+          "lines": [
+            { "who": "ceo", "text": "이제 단톡도 열려. 다 같이 무슨 얘기를 하는지 한번 봐." },
+            { "who": "trainer", "text": "같은 일인데 단톡에서 하는 말이랑 따로 물었을 때 하는 말이 다르더라고요." },
+            { "who": "ceo", "text": "밖에서 뭐라 하는지는 소식에 모여. 애들한테 들은 말이랑 같이 봐." }
+          ],
+          "actions": [
+            { "label": "단톡 열기", "go": "group", "when": "chat" },
+            { "label": "소식 열기", "go": "news", "when": "feed" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day6-casting",
+      "day": 5,
+      "variants": [
+        {
+          "id": "vacancy",
+          "when": "vacancy",
+          "lines": [
+            { "who": "senior", "text": "빈자리 난 거면, 바로 채우기 전에 어느 파트가 비었는지부터 봐." },
+            { "who": "senior", "text": "거리에서 볼 수도 있고, 오디션을 열 수도 있어. 전에 회사에 있던 애한테 연락하는 길도 있고." }
+          ],
+          "actions": [{ "label": "보충 후보 알아보기", "go": "casting" }]
+        },
+        {
+          "id": "deadline",
+          "when": "deadline",
+          "lines": [
+            { "who": "senior", "text": "섭외 연락 왔으면 날짜부터 봐. 시기는 네 편이 아니거든." },
+            { "who": "senior", "text": "다 받으라는 뜻은 아니야. 내일 연습까지 보고 결정해." }
+          ],
+          "actions": [{ "label": "제안 확인하기", "go": "offer" }]
+        },
+        {
+          "id": "quiet",
+          "lines": [
+            { "who": "senior", "text": "첫 주엔 뭐라도 잡아야 할 것 같지." },
+            { "who": "senior", "text": "내일 대표한텐 뭘 했는지만 말고, 뭘 남겨 뒀는지도 얘기해 봐." }
+          ],
+          "actions": [{ "label": "오늘 일정 열기", "go": "today" }]
+        }
+      ]
+    },
+    {
+      "id": "day7-report",
+      "day": 6,
+      "variants": [
+        {
+          "id": "open",
+          "phase": "open",
+          "lines": [{ "who": "ceo", "text": "앉아 봐. 이번 주에 제일 달라진 게 뭐야?" }],
+          "actions": [{ "label": "보고서 열기", "go": "report" }]
+        },
+        {
+          "id": "close",
+          "phase": "close",
+          "lines": [{ "who": "ceo", "text": "다음은 월말 평가야. 그때까지 뭘 먼저 할지는 네가 정해." }],
+          "actions": [{ "label": "오늘 일정 열기", "go": "today" }]
+        }
+      ]
+    }
+  ]
+}

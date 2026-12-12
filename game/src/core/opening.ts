@@ -106,14 +106,15 @@ export function unlockedToday(st: GameState, R: Rules): Feature[] {
  * 첫 주 아침 장면 한 줄(서울 2033식). 날짜가 아니라 실제 상태로 고름: 오늘 열린 기능(unlocks 순서로 첫 글),
  * + 내일이 첫 주 보고 날(보고 아직 안 만듦)이면 그 줄(최대 두 줄). 안내 건너뛰기면 기능 줄은 없음. 글 = data/opening.json scenes.
  */
-export function openingScene(st: GameState, R: Rules): string[] {
+export function openingScene(st: GameState, R: Rules, tutorial = false): string[] {
   const o = st.opening;
   if (!o || o.stage !== 'play') return [];
   const S = OPENING_TEXT.scenes as unknown as { unlock: Record<string, string>; reportEve: string; reportDay: string };
   const out: string[] = [];
-  const f = unlockedToday(st, R).find((x) => S.unlock[x]);
+  // tutorial = 첫 7일 대화(firstweek.ts)가 단톡 소개 · 내일 보고를 말하므로 같은 뜻의 옛 한 줄은 뺌
+  const f = unlockedToday(st, R).find((x) => S.unlock[x] && !(tutorial && x === 'social'));
   if (f) out.push(S.unlock[f]!);
-  if (!o.weekReport && st.day + 1 === R.opening.weekReport.day && S.reportEve) out.push(S.reportEve); // 보고는 buildWeekReport가 그 날 아침에 만듦
+  if (!tutorial && !o.weekReport && st.day + 1 === R.opening.weekReport.day && S.reportEve) out.push(S.reportEve); // 보고는 buildWeekReport가 그 날 아침에 만듦
   else if (o.weekReport?.day === st.day && S.reportDay) out.push(S.reportDay);
   return out;
 }
@@ -148,7 +149,7 @@ export const SELECT_QUESTIONS = SEL.questions.map((q) => ({ id: q.id, label: q.l
 
 const pickBy = <T>(list: T[], key: string): T => list[hashStr(key) % list.length]!;
 
-/** 어긋남 폭: 발굴 + 눈치(관찰) 단계가 높을수록 작음(가안). */
+/** 어긋남 폭: 발굴 + 통찰력(관찰) 단계가 높을수록 작음(가안). */
 export function selectSkew(st: GameState, R: Rules): number {
   const K = R.opening.select.skew;
   const lv = skillLevel(st, 'scout', R) + skillLevel(st, 'observe', R);

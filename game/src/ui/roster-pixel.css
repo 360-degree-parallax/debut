@@ -1,0 +1,41 @@
+.roster-pixel-frame {
+  display: inline-grid;
+  width: var(--roster-pixel-size);
+  height: var(--roster-pixel-size);
+  place-items: center;
+  flex: none;
+}
+.roster-pixel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.roster-pixel-list { --roster-pixel-size: 36px; }
+.roster-pixel-detail { --roster-pixel-size: 64px; }
+.roster-pixel-body { --roster-pixel-size: 48px; }
+
+.roster-slot-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.roster-slot-member { display: grid; justify-items: center; font-size: 0.8rem; }
+@media (max-width: 360px) {
+  .roster-pixel-body { --roster-pixel-size: 40px; }
+}
+.roster-pixel-list,
+.roster-pixel-detail {
+  background: var(--p-face-bg);
+  border-radius: 0.35rem;
+  overflow: hidden;
+}
+@media (max-width: 480px) {
+  .slots:has(.roster-slot-members) { grid-template-columns: minmax(0, 1fr); }
+}
+/* 공통 얼굴(MemberFace · Face)이 roster-profile portrait 그림을 쓸 때 */
+.dotface.portrait { image-rendering: pixelated; object-fit: cover; object-position: 50% 20%; }

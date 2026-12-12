@@ -19,6 +19,7 @@ import { slotStageChance } from '../core/activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
 import { MemberFace } from './Face';
+import { RosterPixel } from './RosterPixel';
 import './dayhand.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -163,19 +164,32 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
 
 const CONFLICT_TEXT = { energy: '기력 모자람', sameMember: '같은 멤버 연달아', shift: '오전 결과로 바뀔 수 있음' } as const;
 /** 오전 · 오후 칸: 칸마다 무엇 · 가능성 · 기력 · 충돌. 누르면 그 칸을 고르거나 바꿈(잠긴 칸은 방식만). */
-function SlotRows({ s, plans, target, on }: { s: GameState; plans: SlotPlan[]; target: SlotId | null; on: (p: SlotPlan) => void }) {
+function SlotRows({ s, plans, target, pending, on }: { s: GameState; plans: SlotPlan[]; target: SlotId | null; pending?: SlotId; on: (p: SlotPlan) => void }) {
   return (
     <ol class="slots">
       {plans.map((p) => {
         const t = p.order ? taskDef(p.order.task) : undefined;
-        const who = p.order?.members.length ? ` — ${names(s, p.order.members)}` : '';
-        const label = p.kind === 'empty' ? '비었음' : `${t?.name ?? ''}${who}`;
+        const wholeTeam = p.kind === 'practice' || (p.kind === 'rest' && p.order?.approach !== 'one');
+        const members = p.kind !== 'empty' && p.slot !== pending && p.order
+          ? s.members.filter((m) => wholeTeam || p.order?.members.includes(m.id))
+          : [];
+        const label = p.kind === 'empty' ? '비었음' : t?.name;
         return (
           <li key={p.slot}>
             <button class={`slot ${p.kind === 'empty' ? 'empty' : ''} ${target === p.slot ? 'on' : ''} ${p.locked ? 'locked' : ''}`} onClick={() => on(p)} aria-pressed={target === p.slot}>
               <span class="slot-name">{SLOT_NAME[p.slot]}</span>
               <span class="slot-body">
                 <span class="slot-what">{label}{p.kind === 'empty' && <em> · 그대로면 연습 맡기기</em>}{p.locked && <em> · 고정</em>}</span>
+                {members.length > 0 && <span class="roster-slot-members">
+                  {members.map((m) => (
+                    <span key={m.id} class="roster-slot-member">
+                      <span class="roster-pixel-frame roster-pixel-body">
+                        <RosterPixel id={m.id} kind="fullbody" fallback={<span aria-hidden="true">{m.name[0]}</span>} />
+                      </span>
+                      <span>{m.name}</span>
+                    </span>
+                  ))}
+                </span>}
                 {p.kind !== 'empty' && p.preview && (
                   <span class="slot-cost">{p.preview.chance !== null && <b>{p.preview.chance}%</b>}{p.preview.energy ? ` 기력 −${p.preview.energy}` : ''}{` · ${p.preview.minutes / 60}시간`}
                     {p.conflicts.map((c) => <em key={c} class="slot-warn">{CONFLICT_TEXT[c]}</em>)}</span>
@@ -428,7 +442,7 @@ export function DayHand({ s, run, goChat }: { s: GameState; run: Run; goChat: ()
           {planning && !sub0 && s.activity?.phase === 'prep' && <ComebackPlan s={s} run={run} withLine={false} />}
           {planning && text}
           {tips && planning && <button class="link" onClick={() => run((x) => act.skipTips(x))}>안내 건너뛰기(모든 기능 열기)</button>}
-          {handPlan && <SlotRows s={s} plans={plans} target={sub0?.slot ?? (target && !plans.find((p) => p.slot === target)?.locked ? target : null)} on={onSlot} />}
+          {handPlan && <SlotRows s={s} plans={plans} pending={sub0?.slot} target={sub0?.slot ?? (target && !plans.find((p) => p.slot === target)?.locked ? target : null)} on={onSlot} />}
           {s.phase === 'running' && <RunPanel s={s} />}
           {s.phase === 'night' && <NightPanel s={s} />}
           {prompt && <p class="scene-q">{prompt}</p>}

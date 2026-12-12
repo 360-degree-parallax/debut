@@ -5,36 +5,33 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { GRADE_NAME, chance, chanceWord } from '../core/judge';
-import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
-import { COMPETENCES, SKILL_NAME, competenceLevel, needText, skillLevel } from '../core/manager';
-import { idolBadge } from '../core/idol';
-import { SKILL_GROUPS, type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
-import { band3 } from '../core/relations';
+import { SKILL_NAME, needText, skillLevel } from '../core/manager';
+import { type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
-import { act, newStoryGame, newTestGame, R, subjects } from '../game';
+import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport } from '../core/opening';
 import { Casting, FirstDayTeam, Prologue, Selection, WeekBook } from './Opening';
+import { FirstWeek } from './FirstWeek';
+import { fwPick, type FwTarget } from '../core/firstweek';
 import { MemberFace } from './Face';
-import { pickOneLiner } from '../text/oneliners';
 import { Week } from './Week';
 import { MonthBook } from './MonthBook';
-import { ActivityOverlay, MemberLayers } from './Activity';
+import { ActivityOverlay } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode } from './DayHand';
 import { gainDays, rankChanges, recentGain } from '../core/today';
 import { StatusBar } from './StatusBar';
-import { SaveBox } from './SaveBox';
-import { ThemeSwitch } from './ThemeSwitch';
-import { PlayLogBox } from './PlayLogBox';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
-import { CompanyPanel, CompanyScene, companyOffer } from './Company';
-import { FeedNotes, NewsPane } from './Feed';
+import { CompanyScene, companyOffer } from './Company';
+import { NewsPane } from './Feed';
+import { mailMeta } from '../core/feed';
 import { feedBadge } from '../core/feed';
-import { Chat, HeardNotes, IncomingCall, chatBadge } from './Chat';
-import { KnownLine, ProfileCard } from './Profile';
+import { Chat, IncomingCall, chatBadge } from './Chat';
+import { MePane } from './Me';
+import { Notebook } from './Notebook';
 import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
 import { LifeOverlay, PressNote } from './Life';
@@ -50,7 +47,6 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
-const fmtWon = (v: number) => `${Math.round(v).toLocaleString('ko-KR')}원`;
 /** 잔고를 만원 단위로 짧게: 1,234만원 · +18만원 · +3.5만원 · 만원 아래는 원. */
 export const fmtMan = (v: number, sign = false) => {
   const pre = sign && v > 0 ? '+' : '';
@@ -93,6 +89,7 @@ export function App() {
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [tab, setTab] = useState<Tab>('today');
+  const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const revealRef = useRef<typeof reveal>(null);
   revealRef.current = reveal;
@@ -129,6 +126,13 @@ export function App() {
   }, [speed]);
 
   const s = st.current;
+  /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
+  const goFw = (t: FwTarget) => {
+    if (t.room) setChatWant({ room: t.room, n: (chatWant?.n ?? 0) + 1 });
+    setTab(t.tab);
+    scrollTo(0, 0);
+    if (t.focus) setTimeout(() => document.querySelector(t.focus === 'casting' ? '.casting' : '.pane-today .choices:not(.fw-acts)')?.scrollIntoView({ block: 'start' }), 60);
+  };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const cpLeft = s.checkpoint.day - s.day;
@@ -150,7 +154,6 @@ export function App() {
   if (s.opening?.stage === 'prologue') {
     return (
       <div class="wrap app solo-wrap">
-        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">시험판 · 값은 모두 가안</span></header>
         {loadNote && <p class="hint">{loadNote}</p>}
         <main class="solo"><Prologue run={run} /></main>
         {dev}
@@ -160,28 +163,23 @@ export function App() {
   if (s.opening?.stage === 'select') {
     return (
       <div class="wrap app solo-wrap">
-        <header class="sbar"><span class="brand">DEBUT</span> <span class="sb-note">DAY 1 · 출근 첫날</span></header>
-        <main class="solo sel-main"><Selection s={s} run={run} /></main>
+        <header class="sbar"><span class="sb-note">DAY 1 · 출근 첫날</span></header>
+        <main class="solo sel-main">{fwPick(s, R) ? <FirstWeek s={s} run={run} go={goFw} /> : <Selection s={s} run={run} />}</main>
         {dev}
       </div>
     );
   }
-  const head = s.opening && s.company.debutDay == null ? `연습생 ${s.members.length}명` : `멤버 ${s.members.length}명`;
   const report = openReport(s); // 월말 노트북: 닫을 때까지 다른 창보다 먼저
   const week1 = openWeekReport(s); // 7일째 대표 첫 주 보고
   return (
     <div class={`wrap app tab-${tab}`}>
-      <StatusBar s={s} note={`시험판 · ${head} · 값은 모두 가안`} />
+      <StatusBar s={s} />
       <main class="tabbed">
-        <Chat s={s} run={run} choose={choose} />
+        <Chat s={s} run={run} choose={choose} want={chatWant} />
         <NewsPane s={s} run={run} unread={unreadIn} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => setTab('chat')} goFw={goFw} />}
         <aside>
-          <ManagerPanel s={s} />
-          <CompanyPanel s={s} run={run} />
-          <SaveBox s={s} load={(g) => { playLogLoaded(g); resetTo(g); }} />
-          <ThemeSwitch />
-          <PlayLogBox s={s} dev={DEV} />
+          <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} />
           <Notebook s={s} run={run} />
         </aside>
       </main>
@@ -199,7 +197,7 @@ export function App() {
           </Modal>
         : week1
         ? <Modal wide>
-            <WeekBook s={s} rep={week1} run={run} />
+            {fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : <WeekBook s={s} rep={week1} run={run} />}
           </Modal>
         : roleMeetingOpen(s)
         ? <RoleMeeting s={s} run={run} />
@@ -252,7 +250,9 @@ type Ch = (typeof CH)[number][0];
 function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run; choose: Choose; chans: readonly Ch[]; title: string; pane: string }) {
   const [tab, setTab] = useState<Ch>(chans[0]!);
   const chs = CH.filter(([c]) => chans.includes(c) && (c !== 'group' || featureOpen(s, 'social', R))); // 첫 주: 단톡은 넷째 날부터
-  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse();
+  // 받은 편지함: 답할 일이 먼저, 그다음 새 것부터(W04)
+  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse()
+    .map((m) => ({ m, meta: mailMeta(s, m) })).sort((a, b) => Number(b.meta.answer === 'need') - Number(a.meta.answer === 'need'));
   const unread = (c: string) => s.inbox.filter((m) => m.channel === c && !m.read).length;
   return (
     <section class={`phone pane ${pane}`}>
@@ -265,12 +265,22 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
       </div>
       <ul class="msgs">
         {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
-        {list.map((m) => {
+        {list.map(({ m, meta }) => {
           const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
           return (
             <li key={m.id} class={m.read ? '' : 'new'}>
               <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} {fmtTime(m.minute)}</span></div>
               <div class="bubble">{m.text}</div>
+              {(meta.record || meta.answer || meta.src) && (
+                <div class="rel">
+                  {meta.record && <span class="chip">사내 기록</span>}
+                  {meta.src && <span class="chip src">업무 · {meta.src.label} · DAY {meta.src.day + 1}</span>}
+                  {meta.answer === 'need' && <span class="chip need">답 필요</span>}
+                  {meta.answer === 'done' && <span class="chip">답함</span>}
+                  {meta.answer === 'expired' && <span class="chip">시한 지남</span>}
+                  {meta.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(meta.deadline / 1440))} {fmtTime(meta.deadline % 1440)}</span>}
+                </div>
+              )}
               {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
               {inc && inc.status !== 'open' && (
                 <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
@@ -303,7 +313,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Choose; goChat: () => void }) {
+function Today({ s, run, choose, goChat, goFw }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
@@ -311,11 +321,12 @@ function Today({ s, run, choose, goChat }: { s: GameState; run: Run; choose: Cho
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
-    return <section class="today pane pane-today is-scene"><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
+    return <section class="today pane pane-today is-scene"><FirstWeek s={s} run={run} go={goFw} /><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
   }
   if (useHandMode(s)) {
     return (
       <section class="today pane pane-today is-scene">
+        <FirstWeek s={s} run={run} go={goFw} />
         <DayHand s={s} run={run} goChat={goChat} />
         {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
         {today.length > 0 && (
@@ -631,95 +642,3 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
 
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──
-// ── 나 · 멤버 수첩 ─────────────────────────────────
-function ManagerPanel({ s }: { s: GameState }) {
-  return (
-    <section class="mgr pane pane-me">
-      <h2>나 · 매니저 <span class="muted small">역량 이름 · 단계는 가안</span></h2>
-      {COMPETENCES.map((c) => {
-        const lv = competenceLevel(s, c.id, R);
-        return (
-          <div key={c.id} class="comp">
-            <div><b>{c.name}</b> <span class="lv" aria-label={`${lv}단계`}>{'●'.repeat(lv)}{'○'.repeat(5 - lv)}</span></div>
-            <div class="small">
-              {c.skills.map(([id, n]) => {
-                const sl = skillLevel(s, id, R);
-                const next = R.skillLevels[sl];
-                return <span key={id} class="sk">{n} {sl}{next !== undefined && <span class="muted"> ({s.manager.xp[id] ?? 0}/{next})</span>}</span>;
-              })}
-            </div>
-          </div>
-        );
-      })}
-      <h2>회사 · 그룹</h2>
-      <div class="small">잔고 {fmtMan(s.company.balance)} <span class="muted">({fmtWon(s.company.balance)})</span></div>
-      <div class="small">신임(가안) <Bar v={s.company.trust} /></div>
-      <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /> 여론 <Bar v={s.group.opinion} /></div>
-      {s.checkpoint.result && <p class="small"><b>{s.checkpoint.name}</b>: {s.checkpoint.result}</p>}
-    </section>
-  );
-}
-
-const WORD = { 낮음: '지침', 보통: '보통', 높음: '좋음' } as const;
-
-function Notebook({ s, run }: { s: GameState; run: Run }) {
-  const [prof, setProf] = useState<string | null>(null); // 명단 프로필 카드(DEC-092)
-  return (
-    <section class="notebook pane pane-note">
-      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
-      <h2>{s.opening && s.company.debutDay == null ? '연습생 수첩' : '멤버 수첩'}</h2>
-      {s.members.map((m) => (
-        <div class="card member" key={m.id}>
-          <div class="mhead"><MemberFace id={m.id} size={32} /><button class="m-name" aria-label={`${m.name} 프로필 보기`} onClick={() => setProf(m.id)}>{m.name}</button>{m.position && <span class="muted small">{m.position}</span>}</div>
-          <Badges s={s} id={m.id} />
-          <div class="axes">
-            {SKILL_GROUPS.map((g) => (
-              <div key={g.name} class="axg">
-                <span class="axg-name">{g.name}</span>
-                <span class="axg-list">
-                  {g.skills.map((k) => (
-                    <span key={k} class="ax"><span class="ax-l">{SKILL_LABEL[k]}</span><Bar v={m.skills[k]} plain /></span>
-                  ))}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div class="small state">
-            {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => `${STATE_LABEL[k]} ${WORD[band3(m.state[k], R.bandEdges)]}`).join(' · ')}
-          </div>
-          <KnownLine s={s} id={m.id} />
-          <MemberLayers s={s} id={m.id} />
-        </div>
-      ))}
-      {s.members.length === 0 && <p class="muted">아직 연습생이 없다.</p>}
-      <HeardNotes s={s} />
-      {featureOpen(s, 'social', R) && <h2>관계 한줄평</h2>}
-      {featureOpen(s, 'social', R) && <ul class="oneliners">
-        {subjects(s).map(({ label, s: sub }) => (
-          <li key={label}><span class="muted small">{label}</span><br />{pickOneLiner(s, sub, R, false)?.text}</li>
-        ))}
-      </ul>}
-      <FeedNotes s={s} />
-    </section>
-  );
-}
-
-/** 아이돌 유형 배지(DEC-074): 대표 · 보조 · 성장. 대표가 없으면 '성장 중'만. 문턱 숫자는 보이지 않음. */
-function Badges({ s, id }: { s: GameState; id: string }) {
-  const p = s.idol[id]?.profile;
-  const main = p?.main ? idolBadge(p.main) : undefined;
-  if (!main) return <div class="badges"><span class="badge none">성장 중</span></div>;
-  const list = [['대표', main], ['보조', p?.sub ? idolBadge(p.sub) : undefined], ['성장', p?.growth ? idolBadge(p.growth) : undefined]] as const;
-  return (
-    <div class="badges">
-      {list.map(([role, b]) => b && (
-        <span key={role} class={`badge ${b.top ? 'top' : ''}`} title={`${role} · ${b.family}`}>
-          <span class="b-role">{role}</span>
-          {b.top && <svg class="star" viewBox="0 0 24 24" role="img" aria-label="최고 유형"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>}
-          <b>{b.name}</b>
-          <span class="b-fam">{b.family}</span>
-        </span>
-      ))}
-    </div>
-  );
-}

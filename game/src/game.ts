@@ -1,5 +1,6 @@
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { RULES, TEST_FIXTURE } from './core/config';
+import { fwMark } from './core/firstweek';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -23,7 +24,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
 } from './core/chat';
@@ -71,11 +72,13 @@ export function newStoryGame(seed = Date.now() % 1e9): GameState {
 /** 오늘 열린 기능 안내(첫 주) — 장면 위 한 줄 안내 카드로 보임(브리핑에 넣지 않음). */
 export function guideToday(st: GameState): string[] {
   const L = OPENING_TEXT.unlockLines as Record<string, string>;
-  return unlockedToday(st, R).map((f) => L[f]!).filter(Boolean);
+  return unlockedToday(st, R).filter((f) => !(tutorialOn(st) && f === 'social')).map((f) => L[f]!).filter(Boolean); // 단톡 안내는 첫 7일 대화 DAY 5가 말함
 }
 
 /** 첫 주 아침 장면 한 줄 — 날짜가 아니라 실제 열림 · 보고 상태로(opening.ts openingScene). */
-const dayScene = (st: GameState): string[] => openingScene(st, R);
+const dayScene = (st: GameState): string[] => openingScene(st, R, tutorialOn(st));
+/** 첫 7일 대화(firstweek.ts)가 켜진 판: 창업 판 · 연습생기 · 안내 건너뛰기 아님. */
+const tutorialOn = (st: GameState): boolean => st.opening?.stage === 'play' && !st.opening.skipTips;
 
 export function subjects(st: GameState): { label: string; s: Subject; who: string[] }[] {
   const out: { label: string; s: Subject; who: string[] }[] = [];
@@ -139,7 +142,7 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
-  feedOnIncident(st, R, r.def.id, r.incident.members); // SNS 신호(DEC-087)
+  feedOnIncident(st, R, r.def.id, r.incident.members, r.incident.uid); // SNS 신호(DEC-087)
   pressOnIncident(st, R, r.incident, r.option.id); // 기사 대응: 덮기 · 밝히기 · 기다리기(DEC-093)
 }
 
@@ -212,7 +215,7 @@ function weekDoneBriefing(st: GameState) {
 export interface PlayLogCall { path: string; args: string[]; extra: Record<string, string | number | boolean | string[]> }
 let logSink: ((st: GameState, call: PlayLogCall) => void) | null = null;
 export function setPlayLogSink(f: typeof logSink): void { logSink = f; }
-const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen']);
+const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen', 'feed.tab']);
 
 function logged<T extends object>(obj: T, pre = ''): T {
   const out: Record<string, unknown> = {};
@@ -263,6 +266,8 @@ export const act = logged({
   },
   meet: (st: GameState, id: string) => meetMember(st, id), // 첫날 팀 소개 카드에서 프로필 열기(DEC-100 P0-1)
   closeWeekReport: (st: GameState) => closeWeekReport(st),
+  /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
+  fw: { seen: (st: GameState, key: string) => fwMark(st, key) },
   skipTips: (st: GameState) => { skipTips(st); st.briefing.push('안내를 건너뛰었다. 모든 기능이 열렸다.'); },
   cast: (st: GameState, route: CastRoute) => castRoute(st, route, R, F),
   sign: (st: GameState, id: string) => {
@@ -360,6 +365,7 @@ export const act = logged({
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),
     seen: (st: GameState) => seenFeed(st),
+    tab: (st: GameState, tab: 'pulse' | 'buzz') => seenTab(st, tab), // 칸을 열었음(안 읽은 글 세기, W04)
   },
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);

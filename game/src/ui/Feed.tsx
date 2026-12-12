@@ -1,11 +1,11 @@
 // 소식 탭(DEC-080 · DEC-087): 위 칸 버튼 메일 · 기사 · PULSE · BUZZ. 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
 // 숨김 값(팬 계정 마음 · 관계 숫자)은 여기서 쓰지 않음. 좋아요 · 추천 수는 게임 성적이라 보임(멤버별 순위표는 없음).
 // 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedBadge, feedOpen, hotView, keywordsView, moments, officialLeft, pulseView, tasksView, timeOpen,
-  type DraftChoice, type TaskView, type TimeId, type ToneId, type TrollChoice,
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedBadge, feedOpen, feedUnread, hotView, moments, officialLeft, pulseView, tasksView, timeOpen, trendsView,
+  type DraftChoice, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
@@ -22,12 +22,18 @@ const won = (n: number) => `${Math.round(n / 10000).toLocaleString('ko-KR')}만�
 export function NewsPane({ s, run, inbox, unread }: { s: GameState; run: Run; inbox: Inbox; unread: (chs: readonly string[]) => number }) {
   const [seg, setSeg] = useState<Seg>('mail');
   const open = feedOpen(s, R);
+  const u = feedUnread(s);
+  // 칸별 안 읽은 수: 메일 · 기사 = 받은 편지함의 안 읽은 것 · PULSE = 답할 일 + 팬 계정 변화 + 새 글 · BUZZ = 새 글(실제로 센 값만)
   const segs: [Seg, string, number][] = [
     ['mail', '메일', unread(['mail', 'system'])],
     ['news', '기사', unread(['news'])],
-    ...(open ? ([['pulse', 'PULSE', feedBadge(s)], ['buzz', 'BUZZ', 0]] as [Seg, string, number][]) : []),
+    ...(open ? ([['pulse', 'PULSE', feedBadge(s) - u.buzz], ['buzz', 'BUZZ', u.buzz]] as [Seg, string, number][]) : []),
   ];
   const cur = open || seg === 'mail' || seg === 'news' ? seg : 'mail';
+  // 보고 있는 칸의 새 글은 바로 읽은 것으로(표시값만 바뀜)
+  useEffect(() => {
+    if (cur === 'pulse' || cur === 'buzz') run((x) => act.feed.tab(x, cur));
+  }, [cur, u.posts, u.buzz]);
   return (
     <section class="pane pane-news newspane">
       <div class="seg" role="tablist" aria-label="소식">
@@ -70,6 +76,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
             <div class="post-head"><b>{p.author}</b><span class="ptag">{p.tag}</span><span class="when">{p.when}</span></div>
             {p.photo && <div class="photo">{p.photo}</div>}
             <p class="ptext">{p.text}</p>
+            <Rel members={p.members} src={p.src} />
             {p.scheduled
               ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
               : <div class="pcount"><span>좋아요 <b class="num">{fmtN(p.likes)}</b></span><span>댓글 <b class="num">{fmtN(p.comments)}</b></span>{p.frozen && <span class="muted">마감</span>}</div>}
@@ -187,24 +194,44 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
 // ── BUZZ ──────────────────────────────────────────
 function Buzz({ s }: { s: GameState }) {
   const hot = hotView(s, R);
-  const kw = keywordsView(s, R);
+  const trends = trendsView(s, R);
+  if (!hot.length && !trends.length) return <div class="buzz"><p class="muted small">아직 글이 없다.</p></div>;
   return (
     <div class="buzz">
-      <div class="kw-row" aria-label="실시간 키워드">
-        <span class="kw-title">실시간</span>
-        {kw.map((w, i) => <span key={w} class="kw"><b class="num">{i + 1}</b>{w}</span>)}
-      </div>
-      <h3 class="hot-title">핫게</h3>
-      <table class="hot">
-        <thead><tr><th class="num">#</th><th>말머리</th><th>제목</th><th class="num">추천</th></tr></thead>
-        <tbody>
-          {hot.length === 0 && <tr><td colSpan={4} class="muted">아직 글이 없다.</td></tr>}
-          {hot.map((h, i) => (
-            <tr key={h.id}><td class="num">{i + 1}</td><td><span class={`htag t-${h.tag}`}>{h.tag}</span></td><td>{h.title}</td><td class="num">{fmtN(h.up)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="small muted buzz-note">팬들의 해석이라 사실과 다를 수 있다.</p>
+      {trends.length > 0 && (
+        <ul class="kw-row" aria-label="실시간 트렌드">
+          <li class="kw-title">실시간</li>
+          {trends.map((w, i) => <li key={w.word} class="kw"><b class="num">{i + 1}</b>{w.word}{w.members.length > 0 && <span class="kw-who">{w.members.join(' · ')}</span>}</li>)}
+        </ul>
+      )}
+      {hot.length > 0 && (
+        <>
+          <h3 class="hot-title">핫게</h3>
+          <table class="hot">
+            <thead><tr><th class="num">#</th><th>말머리</th><th>제목</th><th class="num">추천</th></tr></thead>
+            <tbody>
+              {hot.map((h, i) => (
+                <tr key={h.id}>
+                  <td class="num">{i + 1}</td><td><span class={`htag t-${h.tag}`}>{h.tag}</span></td>
+                  <td>{h.title}<Rel members={h.members} src={h.src} /></td><td class="num">{fmtN(h.up)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="small muted buzz-note">팬들의 해석이라 사실과 다를 수 있다.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 글이 가리키는 멤버 · 실제 근원(업무 결과 · 사건). 둘 다 없으면 아무것도 그리지 않음. */
+function Rel({ members, src }: { members: string[]; src: SrcView | null }) {
+  if (!members.length && !src) return null;
+  return (
+    <div class="rel">
+      {members.map((n) => <span key={n} class="chip">{n}</span>)}
+      {src && <span class="chip src">{src.kind === 'task' ? '업무' : '사건'} · {src.label} · DAY {src.day + 1}</span>}
     </div>
   );
 }

@@ -15,10 +15,12 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 
 | 문서 | 영역 | 상태 |
 |---|---|---|
-| [dec-099-hints.md](dec-099-hints.md) | 선택지 아래 효과 한 줄(매니저의 짐작 말투) | **준비됨** — `data/hints.json` 조각 다시 쓰기 |
+| [dec-099-hints.md](dec-099-hints.md) | 선택지 아래 효과 한 줄(매니저의 짐작 말투) | **반영됨**(Codex 2026-12-12, 45쌍) |
 | [p0-1-selection.md](p0-1-selection.md) | 데뷔조 셀렉 · 팀 소개 카드 · 첫 상호작용 안내 · 첫 주 장면 줄 · 첫 주 보고 낱말 | 자리 있음(Codex 차례) |
 | [p0-2-4-today.md](p0-2-4-today.md) | 아침 목표 · 위험 줄 · 진행 중 관찰 줄 · 밤 요약 · 내일 목표 | 자리글 준비됨 · Codex 차례 |
 | [p0-3-followups.md](p0-3-followups.md) | 업무 결과 → 사내 보고 · 멤버 톡 · 다음 날 대응 카드 | 자리글 준비됨 · Codex 차례 |
+| [w04-feed.md](w04-feed.md) | 소식 탭 이름표 · 기사 본문 · 글과 사건 관계 문구 | 자리 없음(짧은 이름표만, 필요한 글 목록) |
+| [w05-w06-notebook-me.md](w05-w06-notebook-me.md) | 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안내 글 | 자리 있음(Codex 차례) |
 | [dec-101-cards.md](dec-101-cards.md) | 카드 겉 상황 제목 · 직접 일정 잡기 줄 · 기본 프로그램 설명 · 빈 손패 글 | 자리글 준비됨 · Codex 차례 |
 
 ## 2. 이미 있는 글 (다듬기 대상, 급하지 않음)
@@ -28,12 +30,13 @@ DEC-100(사용자 확정)에 따라 일을 나눕니다.
 |---|---|
 | `data/chat.json` | LINK 톡 틀 · 사연 · 단톡 · 통화 · 먼저 보내기 답 |
 | `data/incidents.json` | 사건 제목 · 선택지 · 답 · 결과 줄 |
-| `data/oneliners.json` | 수첩 관계 한 줄 평 |
+| `data/oneliners.json` | 수첩 관계 한 줄 평 — **Codex 다듬음(2026-12-12, 87개)** |
 | `data/feed.json` | PULSE · BUZZ · 기사 |
-| `data/offseason.json` · `hand.json` · `tasks.json` | 공백기 카드 · 업무 카드 · 업무 결과 |
+| `data/offseason.json` · `hand.json` · `tasks.json` | 공백기 카드 · 업무 카드 · 업무 결과 — **tasks.json 결과 18종 Codex 다듬음(2026-12-12)** |
 | `data/opening.json` · `naming.json` · `bonds.json` | 프롤로그 · 이름 짓기 · 프로필 놀이 |
 | `data/activity.json` · `concepts.json` · `life.json` · `alumni.json` | 활동기 · 콘셉트 회의 · 탈퇴/기사/연례 · 떠난 멤버 근황 |
 | `data/notebook.json` · `idol-types.json` | 월말 노트북 · 아이돌 유형 |
+| `data/notebook-ui.json` | 수첩 · 나 화면 안내 글(위 표의 w05-w06 문서) |
 
 ## 3. 지킬 것
 - 실존 그룹 · 사람 · 회사 · 곡 · 방송 이름을 쓰지 않습니다. 다른 작품의 이름 · 장면 · 대사도 옮기지 않습니다(구조만 참고).
@@ -52,3 +55,9 @@ cd game && npm install && npm run check   # 글 전체 검사 tests/text-sweep.t
 
 ## 5. 구조 요청 (Codex → Claude)
 - (비어 있음)
+
+## 6. 판정 선택지 답장 (2026-12-12, Codex 검수 반영)
+- 판정이 있는 사건 선택지(`check`)는 성공 · 실패가 같은 `reply`를 씁니다. 답장은 결과를 단정하지 않고 지금 본 것 · 멤버 입장 · 의도로 씁니다.
+- 반영함: `night_practice.coach` · `compare_post.talk` · `group_silence.dm` (Codex 제안 그대로).
+- 다시 봐 주세요(결과를 단정함): `stage_mishap.fix` 「덕분에 무사히 끝났어요」 · `late_night.call` 「목소리 들으니까 좀 낫네요」. 나머지 판정 답장 17개도 같은 기준으로 훑어 주세요.
+- 결과별 답장이 꼭 필요하면 구조 요청(5절)으로 보내 주세요. 일반일 · 활동기 처리 길을 같이 고쳐야 합니다.

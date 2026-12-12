@@ -24,7 +24,7 @@
    "dislikes": [
     "향수"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T01.png"
   },
   {
    "id": "T02",
@@ -50,7 +50,7 @@
    "dislikes": [
     "단것"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T02.png"
   },
   {
    "id": "T03",
@@ -75,7 +75,7 @@
    "dislikes": [
     "매운 음식"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T03.png"
   },
   {
    "id": "T04",
@@ -100,7 +100,7 @@
    "dislikes": [
     "게임"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T04.png"
   },
   {
    "id": "T05",
@@ -125,7 +125,7 @@
    "dislikes": [
     "책"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T05.png"
   },
   {
    "id": "T06",
@@ -150,7 +150,7 @@
    "dislikes": [
     "인형"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T06.png"
   },
   {
    "id": "T07",
@@ -175,7 +175,7 @@
    "dislikes": [
     "매운 음식"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T07.png"
   },
   {
    "id": "T08",
@@ -201,7 +201,7 @@
    "dislikes": [
     "모자"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T08.png"
   },
   {
    "id": "T09",
@@ -226,7 +226,7 @@
    "dislikes": [
     "향수"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T09.png"
   },
   {
    "id": "T10",
@@ -251,7 +251,7 @@
    "dislikes": [
     "고기"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T10.png"
   },
   {
    "id": "T11",
@@ -276,7 +276,7 @@
    "dislikes": [
     "게임"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T11.png"
   },
   {
    "id": "T12",
@@ -301,7 +301,7 @@
    "dislikes": [
     "커피"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T12.png"
   },
   {
    "id": "T13",
@@ -326,7 +326,7 @@
    "dislikes": [
     "단것"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T13.png"
   },
   {
    "id": "T14",
@@ -352,7 +352,7 @@
    "dislikes": [
     "과일"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T14.png"
   },
   {
    "id": "T15",
@@ -377,7 +377,7 @@
    "dislikes": [
     "향수"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T15.png"
   },
   {
    "id": "T16",
@@ -402,7 +402,7 @@
    "dislikes": [
     "책"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T16.png"
   },
   {
    "id": "T17",
@@ -427,7 +427,7 @@
    "dislikes": [
     "식물"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T17.png"
   },
   {
    "id": "T18",
@@ -452,7 +452,7 @@
    "dislikes": [
     "손편지"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T18.png"
   },
   {
    "id": "T19",
@@ -477,7 +477,7 @@
    "dislikes": [
     "게임"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T19.png"
   },
   {
    "id": "T20",
@@ -502,7 +502,7 @@
    "dislikes": [
     "매운 음식"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T20.png"
   },
   {
    "id": "T21",
@@ -527,7 +527,7 @@
    "dislikes": [
     "운동화"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T21.png"
   },
   {
    "id": "T22",
@@ -552,7 +552,7 @@
    "dislikes": [
     "모자"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T22.png"
   },
   {
    "id": "T23",
@@ -577,7 +577,7 @@
    "dislikes": [
     "게임"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T23.png"
   },
   {
    "id": "T24",
@@ -602,7 +602,7 @@
    "dislikes": [
     "손편지"
    ],
-   "portrait": null
+   "portrait": "roster/pixel/portrait/T24.png"
   }
  ],
  "giftTags": [
