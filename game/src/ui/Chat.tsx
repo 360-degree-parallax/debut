@@ -3,6 +3,7 @@
 // 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
 import { TutorialLock } from './TutorialLock';
 import { featureOpen } from '../core/opening';
+import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CHAT, absNow, arrived, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
@@ -186,15 +187,26 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
         <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
+        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
         <span class="chat-title"><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</span>
       </div>
       <div class="chat-log" ref={logRef}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
-        {out.map((b, i) => <BubbleView key={b.key} s={s} b={b} prev={out[i - 1]} next={out[i + 1]} />)}
+        {out.map((b, i) => {
+          const d = Math.floor(b.at / 1440);
+          const chip = !isNote(b) && b.at >= 0 && (i === 0 || Math.floor(out[i - 1]!.at / 1440) !== d);
+          return (
+            <Fragment key={b.key}>
+              {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} />
+            </Fragment>
+          );
+        })}
         {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <MemberFace id={room} size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
+      {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name}이(가) 답을 쓰는 중</p>}
       {(opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">
           {incs.map((inc) => (

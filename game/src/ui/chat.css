@@ -108,3 +108,22 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .bub .txt { line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
 .chat-who { font-size: var(--fs-xs); color: var(--t-muted); }
 .bub .t { font-size: var(--fs-2xs); }
+
+/* 와이어프레임 v2 ④ LINK 방: 머리(얼굴 36) · 날짜 칩 · 내 말 강조색 · 선택지 두 줄(말 + 효과) · 답 기다리는 표시 */
+.chat-bar { gap: 10px; padding-bottom: 8px; min-height: var(--tap); }
+.chat-back { min-width: var(--tap); min-height: var(--tap); }
+.chat-hav { --face-zoom: 1.5; --face-y: .08; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--t-surface-2); }
+.chat-hav .dotface { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.chat-title { flex: 1 1 auto; gap: 1px; }
+.chat-title b { font-size: var(--fs-lg); font-weight: var(--fw-heavy); letter-spacing: var(--ls-title); }
+.chat-title .chat-status { font-size: var(--fs-xs); color: var(--t-muted); }
+.chat-date { align-self: center; margin: 6px 0 2px; }
+.chat-date span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-text-2); font-family: var(--font-num); font-size: var(--fs-2xs); letter-spacing: var(--ls-label); }
+.bub.me .txt { background: var(--t-accent); color: var(--t-accent-ink); border: 0; }
+.brow > .t, .bub .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
+.chat-wait { flex: none; margin: 0; padding: 6px 2px 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); }
+.chat-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--t-accent); animation: chat-wait 1.2s ease-in-out infinite; }
+@keyframes chat-wait { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .chat-wait i { animation: none; } }
+.chat-opt { min-height: 56px; display: flex; flex-direction: column; justify-content: center; font-size: var(--fs-md); }
+.chat-opt .fx { font-size: var(--fs-xs); }
