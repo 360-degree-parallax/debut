@@ -237,14 +237,14 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
  * n장 뽑기. 급한 일이 있으면 1장은 급한 일(allowUrgent), 나머지는 키우기 · 기회 중 손패에 적은 쪽.
  * 같은 업무 + 같은 멤버 카드는 두 장 두지 않음. 후보가 없으면 덜 뽑힘(연습생 0명이어도 오류 없음).
  */
-export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgent?: boolean; exclude?: Set<string> } = {}): HandCard[] {
+export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgent?: boolean; exclude?: Set<string>; noTask?: string } = {}): HandCard[] {
   const h = handOf(st);
   const out: HandCard[] = [];
   const allowUrgent = opts.allowUrgent ?? true;
   withRng(st, (rng) => {
     for (let i = 0; i < n; i++) {
       const has = new Set(h.cards.map((c) => keyOf(c.task, c.members)));
-      const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task);
+      const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task) && c.task !== opts.noTask;
       const order: CardKind[] = [];
       if (i === 0 && allowUrgent) order.push('urgent');
       const g = h.cards.filter((c) => c.kind === 'grow').length, ch = h.cards.filter((c) => c.kind === 'chance').length;
@@ -304,7 +304,9 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
     fu++;
   }
   fu += fixedJointCard(st, h, R); // 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 — 그날 뽑기 몫 안에서 먼저
-  drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R);
+  // 보장 날에는 다른 짝의 합동 연습 카드가 무작위로 또 섞이지 않게(첫 합동 연습이 헷갈리지 않도록)
+  const guarded = st.opening?.flow === 'fixed4' && R.opening.fixed4.cardDays.includes(st.day);
+  drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R, guarded ? { noTask: JOINT_TASK } : {});
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   return note;
 }

@@ -193,3 +193,12 @@
 .night-goal { max-width: 25em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
 .mb-body { font-size: var(--fs-md); line-height: var(--lh); }
 .wf2 .brief .scene-text p { max-width: 25em; }
+
+/* 첫 이틀 튜토리얼(DEC-114) */
+.t4-note, .t4-rec, .t4-link { border-left: 2px solid var(--t-line, #2b2c30); padding: 4px 0 4px 10px; margin: 8px 0; }
+.t4-line { margin: 2px 0; font-size: 0.92rem; }
+.t4-line b { margin-right: 6px; color: var(--t-accent, inherit); }
+.t4-hint { margin: 4px 0 0; font-size: 0.85rem; color: var(--t-accent, inherit); }
+.t4-rec h3 { margin: 0 0 2px; font-size: 0.9rem; }
+.t4-rec p, .t4-prev { margin: 2px 0; }
+.t4-prev b { margin-right: 6px; }

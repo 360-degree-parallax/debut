@@ -93,3 +93,9 @@
 .wb-item.up em { color: var(--t-good); }
 .wb-item.down em { color: var(--t-bad); }
 .wb-goal { font-weight: var(--fw-medium); }
+
+/* 첫 출근 · 단체 인사(DEC-114) */
+.t4-say { list-style: none; margin: 8px 0; padding: 0; }
+.t4-say li { margin: 4px 0; }
+.t4-say b { margin-right: 6px; }
+.t4-four .ti-greet { display: block; }

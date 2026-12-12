@@ -28,7 +28,7 @@ const REAL = /BTS|블랙핑크|뉴진스|아이브|에스파|세븐틴|트와이
 
 /** 창업 판: 셀렉까지 → 데뷔(역할 회의가 열리는 아침). comebackIn = 다음 컴백까지 날(준비 6주 안이면 준비 중). */
 function debuted(seed = 7, comebackIn: number | null = null): GameState {
-  const st = newStoryGame(seed);
+  const st = newStoryGame(seed, 'select');
   act.nameCompany(st, '온결엔터');
   act.prologue(st, '한결', 'f', 'nerve');
   for (const c of st.opening!.select!.cands.slice(0, R.opening.debutTeamSize)) act.togglePick(st, c.member.id);

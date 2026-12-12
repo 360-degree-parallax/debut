@@ -3,10 +3,11 @@
 // 날(day)이 정확히 맞을 때만 뜬다 → 빠른 진행 · 이어하기로 지난 날을 건너뛰어도 지난 장면이 연달아 뜨지 않음.
 // 버튼은 기존 화면으로 이동만(자원 · 슬롯 · 제안을 건드리지 않음). 누를 때 조건을 다시 확인하고 막혔으면 탭 기본 목록으로.
 import fwJson from '../../data/firstweek.json';
+import tutorialJson from '../../data/tutorial.json';
 import { handActive, rerollsLeft } from './hand';
 import { arrived, chatOpen, liveCall, ringing, waitingCount } from './chat';
 import type { Rules } from './config';
-import { castStage, featureOpen } from './opening';
+import { castStage, featureOpen, isFixed4, teamSize } from './opening';
 import { feedBadge, feedOpen } from './feed';
 import type { GameState, HandCard } from './model';
 import { approachOpen, taskDef } from './tasks';
@@ -38,7 +39,7 @@ const jointCard = (s: GameState, R: Rules) => {
 };
 /** 마감이 오늘 · 내일인 기회(섭외 · 촬영 · 행사) 카드. */
 const deadlineCard = (s: GameState) => freeCards(s).find((c) => c.kind === 'chance' && c.expires >= s.day && c.expires <= s.day + 1);
-const vacancy = (s: GameState, R: Rules) => castStage(s, R) && s.members.length < R.opening.debutTeamSize;
+const vacancy = (s: GameState, R: Rules) => castStage(s, R) && s.members.length < teamSize(s, R);
 
 /** 답을 기다리는 연락이 이미 도착한 방(없으면 null). 단톡 잡담 · 전화는 뺌(chat.waitingCount와 같은 기준). */
 export function waitingRoom(s: GameState): string | null {
@@ -108,9 +109,12 @@ export function fwPick(s: GameState, R: Rules): FwView | null {
   if (o.stage !== 'select' && o.stage !== 'play') return null;
   const scene = FW.scenes.find((x) => (o.stage === 'select' ? x.day === 0 : x.day === s.day));
   if (!scene) return null;
+  // 새 저장(DEC-114): 첫 이틀은 fixed4 튜토리얼 화면이 맡음 → 옛 DAY 1~3 대화는 안 뜸. 보고서 앞 필수 창(modal)도 없음
+  if (isFixed4(s) && !tutorialJson.fwScenes.includes(scene.id)) return null;
   const phase = phaseNow(s, scene);
   if (phase === 'none') return null;
   const modal = scene.id === 'day7-report' && phase === 'open';
+  if (modal && isFixed4(s)) return null;
   if (o.stage === 'play' && !modal) {
     if (s.phase !== 'morning' && s.phase !== 'queue') return null;
     if (busy(s)) return null;

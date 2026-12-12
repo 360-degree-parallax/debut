@@ -2,6 +2,7 @@
 // 의욕 또는 멘탈이 바닥 + 라포 낮음이 오래 가면 → 신호 세 번(채팅 조용 · 연습 빠짐 · BUZZ 표정) → 「할 얘기 있어요」.
 // 붙잡기 1 대화(맞는 답 = 휴식 · 약속 · 역할 바꾸기) → 2 돈(계약 조건, 가드는 그대로 · 다음엔 더 약함) → 못 잡으면 나감.
 // 방출 버튼 없음: 멤버를 내보내는 함수는 여기 붙잡기 흐름 안에서만 부른다.
+import { teamSize } from './opening';
 import type { Rules } from './config';
 import { addSignal, feedOpen } from './feed';
 import { ensureChat } from './chat';
@@ -254,7 +255,7 @@ export function closeExit(st: GameState): boolean {
 export function refillOpen(st: GameState, R: Rules): boolean {
   const life = st.life;
   if (!life?.refill) return false;
-  if (st.members.length >= R.opening.debutTeamSize) { life.refill = false; return false; }
+  if (st.members.length >= teamSize(st, R)) { life.refill = false; return false; }
   return true;
 }
 

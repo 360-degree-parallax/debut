@@ -7,7 +7,7 @@ import { slotStageChance } from './activity';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
 import { SLOT_NAME, urgentNeeds } from './hand';
 import { CORE_SKILLS, SKILLS, type Change, type GameState, type Grade, type ResultCard, type SkillId, type SlotId, type TaskOrder } from './model';
-import { debutTarget, topCoreAverage } from './opening';
+import { debutTarget, teamSize, topCoreAverage } from './opening';
 import { band3, type Band3 } from './relations';
 import { hashStr } from './rng';
 import { taskDef } from './tasks';
@@ -46,7 +46,7 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     const C = R.opening.checkpoints;
     const def = C[Math.min(o.step, C.length - 1)];
     if (def) {
-      avg = Math.round((def.debut ? topCoreAverage(st, R.opening.debutTeamSize) : topCoreAverage(st, st.members.length)) * 10) / 10;
+      avg = Math.round((def.debut ? topCoreAverage(st, teamSize(st, R)) : topCoreAverage(st, st.members.length)) * 10) / 10;
       target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
     }
   }

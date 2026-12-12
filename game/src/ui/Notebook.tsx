@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
-import { featureOpen } from '../core/opening';
+import { featureOpen, unlockDay } from '../core/opening';
 import { R } from '../game';
 import { MemberLayers } from './Activity';
 import { HeardNotes } from './Chat';
@@ -81,7 +81,7 @@ export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: 
       <nav class="nb-tabs" role="tablist" aria-label="수첩">
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
-            {label}{t === 'rel' && relLocked && <TutorialLock day={R.opening.unlocks.social} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
+            {label}{t === 'rel' && relLocked && <TutorialLock day={unlockDay(s, 'social', R)} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
           </button>
         ))}
       </nav>

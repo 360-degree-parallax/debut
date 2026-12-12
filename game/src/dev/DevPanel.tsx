@@ -6,7 +6,7 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { act, R } from '../game';
 import { openReport } from '../core/notebook';
 import { handActive } from '../core/hand';
-import { selectSkew, skipTips } from '../core/opening';
+import { selectSkew, skipTips, teamSize } from '../core/opening';
 import { ensureOps, nextTier } from '../core/company';
 import { removeMember } from '../core/setup';
 import { devCall } from '../core/chat';
@@ -59,7 +59,7 @@ const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
 export function DevPanel(p: {
   s: GameState; run: (f: (s: GameState) => unknown) => void;
-  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void;
+  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void; oldFlow: () => void;
 }) {
   const { s, run } = p;
   const name = (id: string) => s.members.find((m) => m.id === id)?.name ?? id;
@@ -91,7 +91,7 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
-          if (x.members.length >= R.opening.debutTeamSize) removeMember(x, x.members[x.members.length - 1]!.id);
+          if (x.members.length >= teamSize(x, R)) removeMember(x, x.members[x.members.length - 1]!.id);
           act.cast(x, 'street');
         })}>보충 후보 시험(한 명 빼고 길거리)</button>
         <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
@@ -104,6 +104,7 @@ export function DevPanel(p: {
         <span>시계 배속:</span>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
+        <button class="ghost" onClick={p.oldFlow}>옛 셀렉 흐름(후보 8명 · 5인)</button>
         <button class="ghost" onClick={p.quick}>빠른 시작(시험 멤버)</button>
       </div>
       <table>

@@ -14,7 +14,7 @@ import { feedBadge } from '../src/core/feed';
 
 /** 셀렉 전(프롤로그 마침). */
 function atSelect(seed = 5): GameState {
-  const st = newStoryGame(seed);
+  const st = newStoryGame(seed, 'select');
   act.nameCompany(st, '온결엔터');
   act.prologue(st, '한결', 'f', 'nerve');
   return st;
@@ -92,7 +92,7 @@ describe('일차 순서', () => {
     expect(view(st).key).toBe('day7-report.open');
   });
   it('프롤로그 · 연습생기가 끝난 판 · 일반 시험 판에서는 안 뜬다', () => {
-    expect(fwPick(newStoryGame(3), R)).toBeNull(); // 프롤로그
+    expect(fwPick(newStoryGame(3, 'select'), R)).toBeNull(); // 프롤로그
     expect(fwPick(newTestGame(3), R)).toBeNull(); // opening 없음
     const st = morning(1);
     st.opening!.stage = 'done';

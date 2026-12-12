@@ -6,10 +6,11 @@ import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type ManagerGender, type WeekReport } from '../core/model';
 import {
-  OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, minutesLeft, routeBlock, selectViews, teamIntroView, weekReportText,
+  OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, teamSize, minutesLeft, routeBlock, selectViews, teamIntroView, weekReportText,
   type CastBlock,
 } from '../core/opening';
 import { act, R } from '../game';
+import { fixedIntroView } from '../core/fixed4';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
 import { BodySprite } from './BodySprite';
@@ -103,7 +104,7 @@ const BLOCK_TEXT: Record<CastBlock, string> = {
   잔고: '잔고가 모자람',
   기술: needText(R.opening.released.need),
   '후보 없음': '더 만날 사람이 없음',
-  '빈자리 없음': `데뷔조 ${R.opening.debutTeamSize}명이 다 있음`,
+  '빈자리 없음': '데뷔조가 다 있음',
   '오늘 후보': '',
 };
 
@@ -118,11 +119,11 @@ export function Casting({ s, run }: { s: GameState; run: Run }) {
   const o = s.opening!;
   const routes = CAST_ROUTES.filter((r) => featureOpen(s, r, R));
   const canAct = s.phase === 'morning' || s.phase === 'queue';
-  if (!routes.length || (s.members.length >= R.opening.debutTeamSize && !o.offers.length)) return null; // 보충용: 빈자리가 있을 때만
+  if (!routes.length || (s.members.length >= teamSize(s, R) && !o.offers.length)) return null; // 보충용: 빈자리가 있을 때만
   const RT = OPENING_TEXT.routes as Record<CastRoute, { name: string; desc: string }>;
   return (
     <div class="casting">
-      <h2>보충 캐스팅 <span class="muted">데뷔조 {s.members.length}/{R.opening.debutTeamSize} · 오늘 남은 시간 <Dur min={Math.max(0, minutesLeft(s, R))} /></span></h2>
+      <h2>보충 캐스팅 <span class="muted">데뷔조 {s.members.length}/{teamSize(s, R)} · 오늘 남은 시간 <Dur min={Math.max(0, minutesLeft(s, R))} /></span></h2>
       {canAct && (
         <div class="routes">
           {routes.map((r) => {
@@ -154,7 +155,7 @@ export function Casting({ s, run }: { s: GameState; run: Run }) {
 function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
   const c = s.opening!.offers.find((x) => x.member.id === id)!;
   const v = candidateView(s, c, R);
-  const full = s.members.length >= R.opening.debutTeamSize;
+  const full = s.members.length >= teamSize(s, R);
   const asked = new Set(v.answers.map((a) => a.q));
   return (
     <div class="cand">
@@ -183,7 +184,7 @@ function CandidateCard({ s, run, id }: { s: GameState; run: Run; id: string }) {
         <button class="primary big" disabled={full} onClick={() => run((x) => act.sign(x, id))}>데뷔조에 넣는다</button>
         <button class="big" onClick={() => run((x) => act.pass(x, id))}>보낸다</button>
       </div>
-      {full && <p class="err">데뷔조 {R.opening.debutTeamSize}명이 다 있다.</p>}
+      {full && <p class="err">데뷔조 {teamSize(s, R)}명이 다 있다.</p>}
     </div>
   );
 }
@@ -348,6 +349,56 @@ export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
+// ── 새 저장 첫 출근 · 단체 인사(DEC-114, 07-ideation/first-two-days-tutorial-flow.md 화면 1 · 2) ──
+// 네 명은 이미 배정됨. 소개 버튼은 화면만 넘기고(기록만 저장), 「안내 건너뛰기」도 일정 · 재화를 안 바꿈. 프로필은 선택 — 닫으면 같은 화면.
+export function FixedIntro({ s, run }: { s: GameState; run: Run }) {
+  const v = fixedIntroView(s);
+  const [prof, setProf] = useState<string | null>(null);
+  if (!v) return null;
+  const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
+  return (
+    <div class="scene first-day t4-intro" data-step={v.step}>
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+      <div class="scene-text"><p>{v.narration}</p></div>
+      {v.lines.length > 0 && (
+        <ul class="t4-say">{v.lines.map((l, i) => <li key={i}><b>{l.role}</b> {l.text}</li>)}</ul>
+      )}
+      {v.members.length > 0 && (
+        <div class="team-intro" aria-label="담당 네 명">
+          <h2>우리 팀 <span class="muted">{v.members.length}명</span></h2>
+          <ul class="ti-list t4-four">
+            {v.members.map((m) => (
+              <li key={m.id}>
+                <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
+                  <span class="roster-pixel-frame roster-pixel-list"><RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} /></span>
+                  <span class="ti-body">
+                    <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
+                    <span class="ti-greet">{m.greet}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <ol class="choices">
+        <li>
+          <button class="choice k-go" onClick={() => run((x) => (v.step === 'door' ? act.t4.next(x) : act.t4.done(x, false)))}>
+            <span class="c-no" aria-hidden="true">1</span>
+            <span class="c-body"><span class="c-label">{v.open}</span></span>
+          </button>
+        </li>
+        <li>
+          <button class="choice k-back" onClick={() => run((x) => act.t4.done(x, true))}>
+            <span class="c-no" aria-hidden="true">2</span>
+            <span class="c-body"><span class="c-label">{v.skip}</span></span>
+          </button>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 // ── 7일째 대표 첫 주 보고(노트북 미니) ─────────────────
 export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: Run }) {
   const W = OPENING_TEXT.weekReport;
@@ -379,6 +430,16 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
                 </li>
               ))}
             </ul>}
+        {t.compare && (
+          <>
+            <h3>{t.compare.head}</h3>
+            <ul class="mb-list wb-compare">
+              <li>{t.compare.first}</li>
+              <li>{t.compare.recent}</li>
+              {t.compare.change && <li>{t.compare.change}</li>}
+            </ul>
+          </>
+        )}
         {t.goal && <><h3>{W.goalHead}</h3><p class="wb-goal">{t.goal}</p></>}
         <h3>대표</h3>
         <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class="bubble"><b>대표</b> {t.ceo}</p></div>

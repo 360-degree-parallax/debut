@@ -2,7 +2,7 @@
 // 숨김 값(팬 계정 마음 · 관계 숫자)은 여기서 쓰지 않음. 좋아요 · 추천 수는 게임 성적이라 보임(멤버별 순위표는 없음).
 // 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
 import { TutorialLock } from './TutorialLock';
-import { featureOpen } from '../core/opening';
+import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
@@ -49,7 +49,7 @@ export function NewsPane({ s, run, inbox, }: { s: GameState; run: Run; inbox: In
       <div class="seg" role="tablist" aria-label="소식">
         {segs.map(([k, label, b]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => setSeg(k)}>
-            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={R.opening.unlocks.social} /> : <BadgeMark b={b} />}
+            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={unlockDay(s, 'social', R)} /> : <BadgeMark b={b} />}
           </button>
         ))}
       </div>

@@ -1,6 +1,7 @@
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
+import { introDone, introNext, laterLink, openLink, recordJoint, syncFixed } from './core/fixed4';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -10,10 +11,10 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
-  OPENING_TEXT, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
+  OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday,
 } from './core/opening';
-import type { CastRoute, ManagerGender } from './core/model';
+import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import {
   SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
@@ -61,9 +62,12 @@ export function newTestGame(seed = 20261211): GameState {
   return st;
 }
 
-/** 창업 판(DEC-076 · 077): 멤버 0명 · 프롤로그부터. */
-export function newStoryGame(seed = Date.now() % 1e9): GameState {
-  const st = newOpeningGame(seed, R, F);
+/**
+ * 창업 판(DEC-076 · 077): 멤버 0명 · 프롤로그부터. 새 판 기본 = 고정 4인 + 첫 이틀 튜토리얼('fixed4', DEC-114).
+ * 옛 흐름(후보 8명 셀렉)은 flow 'select' — 시험 · 개발자 도구 「옛 셀렉 흐름」.
+ */
+export function newStoryGame(seed = Date.now() % 1e9, flow: OpeningFlow = 'fixed4'): GameState {
+  const st = newOpeningGame(seed, R, F, flow);
   startNaming(st, R); // 회사 · 그룹 이름은 플레이어가 지음(DEC-091)
   st.briefing = [];
   return st;
@@ -128,6 +132,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
+  recordJoint(st, R, r.order.task, r.approach.id, r.roll.grade, r.event.id); // 첫 이틀 튜토리얼 기록(새 저장만, 결과마다 한 번)
   chatAfterSlot(st, r.order.members, r.roll.grade, r.order.uid, R); // LINK 선연락: 칸 끝 뽑기(결과 카드 · 신호 · 후속 기록이 다 정해진 뒤, P0-3)
 }
 
@@ -191,7 +196,7 @@ function endDayWithBriefing(st: GameState) {
   if (yLine) lines.push(yLine);
   else if (st.day > 1 || !st.opening) lines.push(doneToday ? `어제 업무 ${doneToday}건을 마쳤다.` : '어제는 업무 없이 지나갔다.'); // 창업 첫날(인사만)은 뺌
   if (!st.checkpoint.done) lines.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
-  if (st.opening?.stage === 'play' && st.members.length < R.opening.debutTeamSize) lines.push(`데뷔조에 빈자리가 ${R.opening.debutTeamSize - st.members.length}개 있다. 캐스팅으로 채운다.`);
+  if (st.opening?.stage === 'play' && st.members.length < teamSize(st, R)) lines.push(`데뷔조에 빈자리가 ${teamSize(st, R) - st.members.length}개 있다. 캐스팅으로 채운다.`);
   st.briefing = lines;
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
 }
@@ -249,8 +254,13 @@ function logged<T extends object>(obj: T, pre = ''): T {
 export const act = logged({
   // ── 창업 시작 흐름 ──
   prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => {
-    const ok = finishPrologue(st, name, gender, answer, R);
+    const ok = finishPrologue(st, name, gender, answer, R, F);
     if (ok) st.briefing = [OPENING_TEXT.prologue.after];
+    if (ok && st.opening?.flow === 'fixed4') {
+      // 새 저장: 네 명이 이미 배정됨 → 첫 한줄평 저장 · 첫날 손패(첫 합동 연습 카드 보장)
+      for (const { s } of subjects(st)) pickOneLiner(st, s, R);
+      handMorning(st);
+    }
     return ok;
   },
   // ── 데뷔조 셀렉(DEC-081) ──
@@ -265,6 +275,14 @@ export const act = logged({
     return r.error;
   },
   meet: (st: GameState, id: string) => meetMember(st, id), // 첫날 팀 소개 카드에서 프로필 열기(DEC-100 P0-1)
+  // ── 첫 이틀 튜토리얼(DEC-114, core/fixed4.ts) — 기록만 바꿈(자원 · 일정은 그대로) ──
+  t4: {
+    next: (st: GameState) => introNext(st),
+    done: (st: GameState, skip: boolean) => introDone(st, skip),
+    sync: (st: GameState) => syncFixed(st, R),
+    openLink: (st: GameState) => openLink(st, R),
+    later: (st: GameState) => laterLink(st),
+  },
   closeWeekReport: (st: GameState) => closeWeekReport(st),
   /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
   fw: { seen: (st: GameState, key: string) => fwMark(st, key) },
@@ -279,8 +297,8 @@ export const act = logged({
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => { startRun(st); chatPulse(st, R); },
-  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
-  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); return r; },
+  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
+  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
@@ -311,9 +329,9 @@ export const act = logged({
     reply: (st: GameState, thread: string, opt: string) => replyChat(st, thread, opt, R),
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),
-    later: (st: GameState) => laterCall(st),
-    decline: (st: GameState) => declineCall(st, R),
-    callChoose: (st: GameState, opt: string) => chooseCall(st, opt, R),
+    later: (st: GameState) => { const r = laterCall(st); syncFixed(st, R); return r; },
+    decline: (st: GameState) => { const r = declineCall(st, R); syncFixed(st, R); return r; },
+    callChoose: (st: GameState, opt: string) => { const r = chooseCall(st, opt, R); syncFixed(st, R); return r; },
   },
   // ── 탈퇴 대화 · 연례 행사(DEC-093) ──
   life: {
@@ -373,6 +391,7 @@ export const act = logged({
     const r = chooseIncident(st, uid, opt, rng, R);
     st.rng = rng.state;
     if (r) onIncident(st, r, before);
+    syncFixed(st, R); // 급한 사건을 정리한 뒤에야 튜토리얼 LINK(DEC-114)
     return r;
   },
 });

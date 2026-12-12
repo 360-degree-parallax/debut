@@ -13,7 +13,8 @@ import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightVie
 import type { TaskPreview } from '../core/tasks';
 import { needText } from '../core/manager';
 import type { Change, GameState, HandCard, Grade, SlotId } from '../core/model';
-import { featureOpen } from '../core/opening';
+import { featureOpen, tipsLeft } from '../core/opening';
+import { fixedMorning, fixedRecord, linkPrompt } from '../core/fixed4';
 import { approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
 import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
@@ -396,8 +397,40 @@ function NightStage({ s, onPick }: { s: GameState; onPick: (id: string) => void 
   );
 }
 
+/** 첫 이틀 튜토리얼(DEC-114) 아침 안내: 문서 원고 줄 + 처음 놓을 때 짧은 도움말. 새 저장 · 첫 이틀만. */
+function FixedMorning({ s }: { s: GameState }) {
+  const m = fixedMorning(s, R);
+  if (!m || (!m.lines.length && !m.hint)) return null;
+  return (
+    <div class="t4-note" aria-label="첫 이틀 안내">
+      {m.lines.map((l, i) => <p key={i} class={`t4-line t4-${l.who}`}>{l.role && <b>{l.role}</b>}{l.text}</p>)}
+      {m.hint && <p class="t4-hint" role="status">{m.hint}</p>}
+    </div>
+  );
+}
+/** 밤: 「오늘 기록」 한 줄(실제 결과에 맞는 줄만) + 첫 LINK 안내([열기] [나중에]). 날짜 넘기기를 막지 않음. */
+function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room: string | null) => void }) {
+  const rec = fixedRecord(s);
+  const lk = linkPrompt(s);
+  if (!rec && !lk) return null;
+  return (
+    <div class="t4-night">
+      {rec && <div class="t4-rec" aria-label={rec.head}><h3>{rec.head}</h3>{rec.lines.map((l) => <p key={l}>{l}</p>)}</div>}
+      {lk && (
+        <div class="t4-link" aria-label="LINK">
+          <p class="t4-prev"><b>{lk.name}</b>{lk.preview}</p>
+          <ol class="choices t4-acts">
+            <li><button class="choice k-go" onClick={() => { let room: string | null = null; run((x) => { room = act.t4.openLink(x) as string | null; }); goRoom?.(room); }}><span class="c-body"><span class="c-label">{lk.open}</span></span></button></li>
+            <li><button class="choice k-back" onClick={() => run((x) => act.t4.later(x))}><span class="c-body"><span class="c-label">{lk.later}</span></span></button></li>
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
-export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState; run: Run; goChat: () => void; openApproach?: string | null; after?: ComponentChildren }) {
+export function DayHand({ s, run, goChat, goRoom, openApproach, after }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren }) {
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -414,7 +447,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
   const planning = s.phase === 'morning' || s.phase === 'queue';
   const apprOpen = featureOpen(s, 'approach', R);
   const openCount = s.incidents.filter((i) => i.status === 'open' && !i.blocking).length + chatWaiting(s); // 사건 연락 + 답 기다리는 톡(LINK)
-  const tips = s.opening && !s.opening.skipTips && s.opening.stage !== 'done' && Object.values(R.opening.unlocks).some((d) => d > s.day);
+  const tips = tipsLeft(s, R);
 
   useEffect(() => {
     if (!openApproach || !planning || !h) return;
@@ -613,6 +646,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
             <h1 class="home-title">{H.title}</h1>
             {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{goal.avg}</b> / 기준 {goal.target}</span>}
           </div>
+          <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />
           {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
           <Contacts s={s} goChat={goChat} count={openCount} />
@@ -631,6 +665,7 @@ export function DayHand({ s, run, goChat, openApproach, after }: { s: GameState;
       <div class="wf-night">
         <NightStage s={s} onPick={setPeek} />
         <div class="wf-pad wf-after">
+          <FixedNight s={s} run={run} goRoom={goRoom} />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}
         </div>

@@ -11,8 +11,10 @@ import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
-import { castStage, featureOpen, inOpening, openWeekReport } from '../core/opening';
-import { Casting, FirstDayTeam, Prologue, Selection, WeekBook } from './Opening';
+import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay } from '../core/opening';
+import { linkOpen } from '../core/chat';
+import { fixedIntroView } from '../core/fixed4';
+import { Casting, FirstDayTeam, FixedIntro, Prologue, Selection, WeekBook } from './Opening';
 import { FirstWeek } from './FirstWeek';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { MemberFace } from './Face';
@@ -132,7 +134,7 @@ export function App() {
   }, [speed]);
 
   const s = st.current;
-  const chatLocked = !featureOpen(s, 'incident', R);
+  const chatLocked = !linkOpen(s, R);
   const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
@@ -155,7 +157,7 @@ export function App() {
   const dev = DEV && (
     <details class="devdock">
       <summary>DEV</summary>
-      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
+      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
   if (s.opening?.stage === 'prologue') {
@@ -184,7 +186,7 @@ export function App() {
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
         <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
           <Notebook s={s} run={run} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
@@ -197,7 +199,7 @@ export function App() {
           return (
             <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { setTab(t); scrollTo(0, 0); }}>
               <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}
-              {locked ? <TutorialLock day={R.opening.unlocks.incident} /> : <BadgeMark b={count[t]} />}
+              {locked ? <TutorialLock day={unlockDay(s, 'link', R)} /> : <BadgeMark b={count[t]} />}
             </button>
           );
         })}
@@ -323,7 +325,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose, goChat, goFw }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void }) {
+function Today({ s, run, choose, goChat, goFw, goRoom }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
@@ -333,11 +335,12 @@ function Today({ s, run, choose, goChat, goFw }: { s: GameState; run: Run; choos
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
     return <section class="today pane pane-today is-scene"><FirstWeek s={s} run={run} go={goFw} /><FirstDayTeam s={s} run={run} /></section>; // 팀 소개 카드(DEC-100 P0-1)
   }
+  if (fixedIntroView(s)) return <section class="today pane pane-today is-scene"><FixedIntro s={s} run={run} /></section>; // 첫 출근 · 단체 인사(DEC-114)
   if (useHandMode(s)) {
     return (
       <section class="today pane pane-today is-scene">
         <FirstWeek s={s} run={run} go={goFw} />
-        <DayHand s={s} run={run} goChat={goChat} after={<>
+        <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} after={<>
           {castStage(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
           {today.length > 0 && (
             <details class="more-results">
@@ -408,7 +411,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
   const chooseTask = (x: TaskDef) => { setTaskId(x.id); setApprId(null); setPick((p) => (x.arity ? p.slice(-x.arity) : [])); setErr(null); };
   const ready = appr && pick.length === t.arity;
   const add = () => run((x) => { const e = act.enqueue(x, taskId, effAppr!, pick); setErr(e); if (!e) setApprId(null); });
-  const tips = s.opening && !s.opening.skipTips && s.opening.stage !== 'done' && Object.values(R.opening.unlocks).some((d) => d > s.day);
+  const tips = tipsLeft(s, R);
   const brief = (
     <>
       <h2>아침 브리핑</h2>

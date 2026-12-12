@@ -685,6 +685,11 @@
       "status": "확정",
       "source": "DEC-022 · DEC-077 ② · DEC-081 — 데뷔조 5명 고정. 보충 캐스팅도 5명까지만(빈자리 채우기)"
     },
+    "debutTeamSizeFixed4": {
+      "value": 4,
+      "status": "확정",
+      "source": "DEC-116 · 사용자 2026-12-12 「4명 확정」 — 새 저장(opening.flow 'fixed4')의 데뷔조는 4명. 4명이면 가득 찬 것으로 봐 보충 캐스팅(길거리 · 오디션 · 방출 연습생)이 열리지 않음. 옛 저장은 debutTeamSize 5 그대로"
+    },
     "checkpoints": {
       "value": [
         {

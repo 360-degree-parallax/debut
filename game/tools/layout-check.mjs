@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
-// 화면: 프롤로그 · 회사 이름 짓기 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 노트북(회사 손익 · 목표 장부 「거쳐 간 사람」 탭) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
@@ -130,17 +130,93 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(`${name} 대화(끝 버튼)`);
     return true;
   };
-  await rec('프롤로그');
-  // 프롤로그 → 데뷔조 셀렉(DEC-081)
-  await page.locator('.prologue button.primary').click();
-  await page.locator('.pro-field input').fill('한결');
-  await page.locator('.pro-field button', { hasText: '여성' }).click();
-  await page.locator('.prologue button.primary').click();
-  await rec(await page.locator('.pro-pick').count() ? '회사 이름 짓기' : '회사 이름(안 열림)'); // DEC-091
-  await page.locator('.pro-pick').first().click();
-  await page.locator('.prologue button.primary').click();
-  await page.locator('.prologue .opt').first().click();
+  const mainBtnVisible = async (name) => {
+    const b = page.locator('.mainbtn').first();
+    if (!(await b.count())) { errs.push(`${name}: 주 버튼이 없음`); return; }
+    const bb = await b.boundingBox();
+    if (!bb || bb.y < 0 || bb.y + bb.height > h + 1) errs.push(`${name}: 주 버튼이 화면 밖`);
+    for (const sel of ['.hero-m', '.tile']) { // 시간 칸 · 멤버 얼굴도 화면 안에서 눌리는지
+      const e = page.locator(sel).first();
+      if (await e.count()) { const eb = await e.boundingBox(); if (!eb || eb.y + eb.height > h + 1) errs.push(`${name}: ${sel}가 화면 밖`); }
+    }
+  };
+  const doPrologue = async (tag) => {
+    await rec(`프롤로그${tag}`);
+    await page.locator('.prologue button.primary').click();
+    await page.locator('.pro-field input').fill('한결');
+    await page.locator('.pro-field button', { hasText: '여성' }).click();
+    await page.locator('.prologue button.primary').click();
+    await rec(await page.locator('.pro-pick').count() ? `회사 이름 짓기${tag}` : `회사 이름(안 열림)${tag}`); // DEC-091
+    await page.locator('.pro-pick').first().click();
+    await page.locator('.prologue button.primary').click();
+    await page.locator('.prologue .opt').first().click();
+    await page.waitForTimeout(100);
+  };
+  const closeUrgent0 = async () => {
+    for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+      const opt = page.locator('.modal .opt:not([disabled])');
+      if (await opt.count()) await opt.first().click(); else break;
+      await page.waitForTimeout(200);
+    }
+  };
+  // ── 새 저장(고정 4인 · 첫 이틀 튜토리얼, DEC-114): 첫 출근 → 단체 인사 → 첫 일정 → 첫 결과 → DAY 2 방식 → DAY 2 LINK ──
+  const inView = async (name, sel) => {
+    const el = page.locator(sel).first();
+    if (!(await el.count())) { errs.push(`${name}: ${sel}가 안 보임`); return; }
+    await el.scrollIntoViewIfNeeded();
+    const bb = await el.boundingBox();
+    if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: ${sel}가 화면 밖`);
+  };
+  await doPrologue('');
+  await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
+  await page.locator('.t4-intro .choices .choice').first().click();
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.t4-intro .ti-member').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
+  await inView('단체 인사', '.t4-intro .choices .choice');
+  await page.locator('.t4-intro .ti-member').first().click(); // 프로필은 선택 — 닫으면 같은 화면
+  await page.waitForTimeout(340);
+  await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
+  if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  await page.locator('.t4-intro .choices .choice').first().click(); // 오늘 일정 열기
   await page.waitForTimeout(100);
+  await closeUrgent0();
+  await rec(await page.locator('.t4-note').count() ? '첫 일정' : '첫 일정(안내 안 보임)');
+  await mainBtnVisible('첫 일정');
+  await page.locator('.tile:not(.locked)').first().click(); // 오전 칸 → 카드 목록
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.wcard').count() ? '첫 일정 카드(첫 합동 연습)' : '첫 일정 카드(없음)');
+  await page.locator('.mainbtn:not([disabled])').first().click();
+  await page.waitForTimeout(60);
+  await rec('첫 일정(오전만 채움)');
+  await mainBtnVisible('첫 일정(오전만 채움)');
+  await page.locator('.mainbtn.go').first().click(); // 오후는 비워 둠
+  await page.waitForTimeout(80);
+  for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.t4-rec').count() ? '첫 결과(오늘 기록)' : '첫 결과(기록 안 보임)');
+  await page.locator('.mainbtn.go').first().click(); // 오늘 마치기
+  await page.waitForTimeout(100);
+  await closeUrgent0();
+  await rec('DAY 2 아침');
+  await page.locator('.tile:not(.locked)').first().click();
+  await page.waitForTimeout(60);
+  await page.locator('.mainbtn:not([disabled])').first().click(); // 카드 놓기 → 방식 고르기 목록
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.choices .choice').count() >= 2 ? 'DAY 2 방식' : 'DAY 2 방식(목록 안 보임)');
+  await page.locator('.choices .choice:not([disabled])').first().click();
+  await page.waitForTimeout(60);
+  await page.locator('.mainbtn.go').first().click();
+  await page.waitForTimeout(80);
+  for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
+  await page.waitForTimeout(80);
+  await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
+  await inView('DAY 2 LINK', '.t4-link .choices .choice');
+  if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
+  await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
+  // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
+  await dev(page, '옛 셀렉 흐름');
+  await doPrologue(' (옛 흐름)');
   if (await fwStep('DAY 1', 'day1-intake')) await page.locator('.fw-go').first().click();
   await page.waitForTimeout(80);
   await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');

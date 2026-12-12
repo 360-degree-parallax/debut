@@ -23,7 +23,7 @@ const withAlumni = (f: (a: AlumniRules) => void): Rules => {
 
 /** 창업 판: 셀렉에서 5명 고름 → 3명은 떠남(셀렉에서 안 뽑음). 기능은 모두 엶. */
 function selected(seed = 7): GameState {
-  const st = newStoryGame(seed);
+  const st = newStoryGame(seed, 'select');
   act.nameCompany(st, '온결엔터');
   act.prologue(st, '한결', 'f', 'nerve');
   for (const c of st.opening!.select!.cands.slice(0, R.opening.debutTeamSize)) act.togglePick(st, c.member.id);

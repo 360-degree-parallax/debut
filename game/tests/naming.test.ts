@@ -24,7 +24,7 @@ describe('이름 검사', () => {
 
 /** 창업 판을 셀렉까지 마침(화면과 같은 act 길). */
 function story(seed = 5, company = '온결엔터'): GameState {
-  const st = newStoryGame(seed);
+  const st = newStoryGame(seed, 'select');
   expect(act.nameCompany(st, company)).toBeNull();
   act.prologue(st, '한결', 'f', 'nerve');
   for (const c of st.opening!.select!.cands.slice(0, R.opening.debutTeamSize)) act.togglePick(st, c.member.id);
@@ -34,7 +34,7 @@ function story(seed = 5, company = '온결엔터'): GameState {
 
 describe('회사 이름(프롤로그)', () => {
   it('새 판은 짓기 전 말 · 지으면 그 이름 · 잘못된 이름은 거절', () => {
-    const st = newStoryGame(3);
+    const st = newStoryGame(3, 'select');
     expect(st.company.name).toBe(R.naming.placeholder.company);
     expect(st.group.name).toBe(R.naming.placeholder.group);
     expect(act.nameCompany(st, '<script>')).toBe(NAMING_TEXT.errors.mark);

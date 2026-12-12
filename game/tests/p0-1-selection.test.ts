@@ -21,7 +21,7 @@ const R = RULES;
 const O = R.opening;
 
 function atSelect(seed = 5): GameState {
-  const st = newOpeningGame(seed, R, F);
+  const st = newOpeningGame(seed, R, F, 'select');
   finishPrologue(st, '한결', 'f', 'nerve', R);
   return st;
 }

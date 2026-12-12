@@ -192,6 +192,8 @@ export interface OpeningRules {
   audition: { fee: number; energy: number; count: [number, number]; scoutXp: number; skillBelowCeiling: [number, number] };
   released: { minutes: number; energy: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
   debutTeamSize: number;
+  /** 새 저장(fixed4, DEC-116)의 데뷔조 인원 */
+  debutTeamSizeFixed4: number;
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
   /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
   extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
