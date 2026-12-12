@@ -1,0 +1,263 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "members",
+    "relationships"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "const": "proposal"
+    },
+    "members": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "publicImage",
+          "want",
+          "fear",
+          "underPressure",
+          "care",
+          "stageHypothesis",
+          "arc",
+          "voice",
+          "beats"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "T01",
+              "T02",
+              "T03",
+              "T20"
+            ]
+          },
+          "publicImage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "want": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "fear": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "underPressure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "care": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "stageHypothesis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "arc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "voice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "link",
+              "pulse",
+              "fan"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "link": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "pulse": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "fan": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          },
+          "beats": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "trigger",
+                "dilemma",
+                "payoff"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z_]*$"
+                },
+                "trigger": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "dilemma": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "payoff": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "T01"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "T02"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "T03"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "T20"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "memberIds",
+          "friction",
+          "decision",
+          "payoff"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]*$"
+          },
+          "memberIds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "T01",
+                "T02",
+                "T03",
+                "T20"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "friction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "decision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "payoff": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DEBUT first team narrative bible"
+}
