@@ -139,6 +139,8 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   out.sort((a, b) => a.at - b.at);
+  // 접힌 대화(읽씹)를 숨기면 그 앞뒤의 같은 사람 같은 말이 붙어 보임 — 바로 앞 말풍선과 같은 사람 · 같은 글이면 한 번만
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1]!, b = out[i]!; if (b.from !== 'manager' && b.from !== 'system' && a.from === b.from && a.text === b.text) out.splice(i, 1); }
   const waiting = threads.find((t) => t.status === 'wait' && t.kind !== 'call');
   const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
   const name = roomName(s, room);
