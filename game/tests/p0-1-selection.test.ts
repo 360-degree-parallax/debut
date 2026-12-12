@@ -165,9 +165,9 @@ describe('첫날 팀 소개 카드 · 첫 상호작용 유도', () => {
     expect(teamIntroView(st, R)).toBeNull();
   });
 
-  it('자리글 칸이 data에 있고 Codex 표시가 붙어 있음', () => {
+  it('팀 소개와 인사에 자리글이 남지 않음', () => {
     const tc = (OPENING_TEXT.select as unknown as { teamCard: Record<string, unknown> }).teamCard;
-    expect(tc._todo).toBe('codex');
+    expect(JSON.stringify(tc)).not.toContain('(자리글)');
     for (const k of ['lead', 'greet', 'nudge', 'nudgeDone']) expect(tc[k]).toBeDefined();
   });
 });
