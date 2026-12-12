@@ -14,7 +14,7 @@ import { isFixed4, openWeekReport } from './opening';
 import { hashStr } from './rng';
 
 export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
-export interface TutLine { who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean }
+export interface TutLine { speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean }
 export interface TutOpt { id: string; label: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[] }
 export interface TutEnd { input?: string; go?: string; label?: string }
 export interface TutScene {
@@ -115,7 +115,7 @@ export function tutCond(st: GameState, R: Rules, expr: string | undefined): bool
 }
 
 // ── 장면 보기 ────────────────────────────────────────
-export interface TutLineView { who: string; name: string; text: string; mood?: string }
+export interface TutLineView { speakerphone?: boolean; who: string; name: string; text: string; mood?: string }
 export interface TutOptView { id: string; label: string; lines: TutLineView[] }
 export interface TutView {
   id: string; slot: TutSlot; art: string; chapter: string;
@@ -157,7 +157,7 @@ function view1(st: GameState, R: Rules, l: TutLine, vars: Record<string, string>
   }
   const text = render(l.text, vars) ?? l.text.replace(/\{[^}]*\}/g, '');
   const name = l.name ?? (l.who ? memberName(st, l.who) ?? NAMED_NPC[l.who] ?? '' : '');
-  return { who: l.who, name, text, ...(l.mood ? { mood: l.mood } : {}) };
+  return { who: l.who, name, text, ...(l.speakerphone ? { speakerphone: true } : {}), ...(l.mood ? { mood: l.mood } : {}) };
 }
 const lines = (st: GameState, R: Rules, ls: TutLine[] | undefined, out: { rec: boolean }): TutLineView[] => {
   const v = tokens(st);

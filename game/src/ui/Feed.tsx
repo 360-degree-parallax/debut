@@ -1,3 +1,4 @@
+import { SignalIcon } from './SignalIcon';
 // 소식 탭(DEC-080 · DEC-087): 위 칸 버튼 메일 · 기사 · PULSE · BUZZ. 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
 // 숨김 값(팬 계정 마음 · 관계 숫자)은 여기서 쓰지 않음. 좋아요 · 추천 수는 게임 성적이라 보임(멤버별 순위표는 없음).
 // 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
@@ -87,7 +88,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
         {posts.length === 0 && <li class="muted small">아직 올라온 글이 없다.</li>}
         {posts.map((p) => (
           <li key={p.id} class={`post k-${p.kind}`}>
-            <div class="post-head"><b>{p.author}</b><span class="ptag">{p.tag}</span><span class="when">{p.when}</span></div>
+            <div class="post-head"><b>{p.author}</b><span class="ptag">{p.kind === 'official' && <SignalIcon name="account-official" />}{p.tag}</span><span class="when">{p.when}</span></div>
             {p.photo && <div class="photo">{p.photo}</div>}
             <p class="ptext">{p.text}</p>
             {p.cutId && <PhotoAddress id={p.cutId} open={setAlbum} />}
@@ -174,7 +175,7 @@ function PostFlow({ s, run, done }: { s: GameState; run: Run; done: () => void }
   return (
     <div class="postflow">
       <div class="pf-steps">
-        <span class={step === 0 ? 'on' : ''}>사진</span><span class={step === 1 ? 'on' : ''}>톤</span><span class={step === 2 ? 'on' : ''}>시각</span>
+        <span class={step === 0 ? 'on' : ''}><SignalIcon name="media-photo" />사진</span><span class={step === 1 ? 'on' : ''}>톤</span><span class={step === 2 ? 'on' : ''}>시각</span>
       </div>
       <p class="pf-q">{q}</p>
       <ol class="pf-choices">

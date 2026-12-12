@@ -81,7 +81,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 const seen = new Set<string>();
 // 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
 type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
-const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메세지'], ['news', '브리핑'], ['note', '프로필'], ['me', '사무실']];
+const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메시지'], ['news', '브리핑'], ['note', '프로필'], ['me', '사무실']];
 /** 아래 탭 픽셀 아이콘(public/icons, DEC-107): 장식 */
 const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
 const CHAT_CH = ['dm', 'group'] as const;

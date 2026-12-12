@@ -1,3 +1,4 @@
+import { SignalIcon } from './SignalIcon';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
 import type { ComponentChildren } from 'preact';
@@ -5,7 +6,7 @@ import { hasArt } from '../art';
 import { vnPlace } from './vn-art';
 import { fwResolve, type FwGo, type FwTarget } from '../core/firstweek';
 import type { GameState } from '../core/model';
-import { tutPick, type TutView } from '../core/tutscene';
+import { tutFlags, tutPick, type TutView } from '../core/tutscene';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
 import { VnStage, type VnCast } from './VnStage';
@@ -48,7 +49,7 @@ export interface TutSceneProps {
 export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step }: TutSceneProps) {
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !!v.choice && !picked;
-  const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, name: l.name, text: l.text, mood: l.mood }));
+  const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood }));
   const label = v.end?.label ?? endLabel ?? '다음';
   const finish = () => {
     const t = v.end?.go ? fwResolve(s, R, v.end.go as FwGo) : null;
@@ -78,7 +79,12 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
           {v.choice!.options.map((o) => (
             <li key={o.id}>
               <button class="choice k-go fw-go" onClick={() => run((x) => act.tut.choose(x, v.id, o.id))}>
-                <span class="c-body"><span class="c-label">{o.label}</span></span>
+                <span class="c-body">
+                  {v.id === 'd3.files' && o.id === '1' && <span class="c-sub"><SignalIcon name="media-video" />승재 개인 영상</span>}
+                  {v.id === 'd6.pick' && o.id === 'history' && tutFlags(s)['d4.consent'] === '1' &&
+                    <span class="c-sub"><SignalIcon name="share-scope" />행사 담당자 검토용</span>}
+                  <span class="c-label">{o.label}</span>
+                </span>
               </button>
             </li>
           ))}
