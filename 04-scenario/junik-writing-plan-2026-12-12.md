@@ -201,7 +201,7 @@ Codex 안(`claude-junik-handoff.md`)은 정리는 잘 했다. 인물표 · 관�
 
 ## 8. 작업 순서 (Codex 또는 사용자)
 
-1. **Claude**: 숨김 값(기질 · 화법) 목록을 표로 뽑아 `game/docs/text-handoff/`에 둠. 칸마다 「인물 틀 5칸」 빈 표. ← 다음에 Claude가 함
+1. **Claude**: 숨김 값(기질 · 화법) 빈 표 → [voice-five-cells-2026-12-12.md](../game/docs/text-handoff/voice-five-cells-2026-12-12.md) (완료, Codex에 넘김)
 2. **쓰는 쪽**: 기질 · 화법마다 5칸 채우기(문장 아님, 낱말 · 메모). 사용자 확인.
 3. **쓰는 쪽**: 첫 7일을 §6 표 순서대로, 장면 카드 + 틀로 대사 쓰기. 하루씩 PR.
 4. **Claude**: PR 받으면 검사(§9) + `npm run check` + 화면 검사, 합침.
