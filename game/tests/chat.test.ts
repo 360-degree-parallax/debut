@@ -100,7 +100,7 @@ describe('하루 몫 · 겹침 막기', () => {
         const day = st.day;
         playDay(st);
         const list = todays(st, day);
-        const quota = list.filter((t) => QUOTA_KINDS.has(t.kind));
+        const quota = list.filter((t) => QUOTA_KINDS.has(t.kind) && !t.tpl.startsWith('lk:'));
         expect(quota.length, `seed ${seed} day ${day}`).toBeLessThanOrEqual(X.quota[1]);
         expect(quota.length, `seed ${seed} day ${day} 최소`).toBeGreaterThanOrEqual(X.quota[0] - 2);
         if (quota.length >= X.quota[0]) full++;

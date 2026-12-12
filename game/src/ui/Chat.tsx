@@ -6,7 +6,7 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  CHAT, absNow, arrived, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+  CHAT, absNow, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
 import { callReplyHint, firstChoices, optionHint, replyHint } from '../core/hint';
 import { Fx } from './Fx';
@@ -123,7 +123,7 @@ function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
   );
 }
 
-interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; thread?: ChatThread; msg?: Message; folded?: boolean }
+interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean }
 
 function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void }) {
   const [showFolded, setShowFolded] = useState(false);
@@ -138,7 +138,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     const hideFrom = typing?.id === t.id ? t.lines.length - typing.hide : Infinity;
     const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
     if (isFolded) folded++;
-    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, thread: t, folded: isFolded }); });
+    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   out.sort((a, b) => a.at - b.at);
@@ -280,7 +280,7 @@ function BubbleView({ s, b, prev, next, typeIt, onTyped }: { s: GameState; b: Bu
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && time}
-      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <ChatFace id={b.from} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      {!mine && <span class={`bav ${head ? '' : 'gap'}`} aria-hidden="true">{head && (isMember(s, b.from) ? <ChatFace id={b.from} mood={b.mood} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
@@ -315,7 +315,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
   const live = liveCall(s);
   const c = live ?? ring;
   if (!c) return null;
-  const def = CHAT.calls.find((d) => d.id === c.script);
+  const def = callDefOf(c.script);
   const name = roomName(s, c.member);
   const t = live ? s.chat?.threads.find((x) => x.id === live.thread) : undefined;
   return (
@@ -331,7 +331,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
             <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>
             <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>
           </>}
-          {live && callOptions(s).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /></button>)}
+          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /></button>)}
         </div>
       </div>
     </div>
