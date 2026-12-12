@@ -1,3 +1,4 @@
+import { points } from './points';
 // 창업 시작 흐름(DEC-076 · 077 · 081, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
 // 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
 // 캐스팅 세 길은 보충용(빈자리 채우기). 숨김 값(포텐 · 실력 · 기질 · 화법)은 selectView · candidateView가 말로만 바꿔 내보낸다.
@@ -602,7 +603,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     const avg = allCoreAverage(st);
     const pass = avg >= def.target;
     cp.done = true;
-    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${avg.toFixed(1)} / 기준 ${def.target}`;
+    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg)} / 기준 ${points(def.target)}`;
     if (isFixed4(st)) {
       noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
       if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
@@ -623,7 +624,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${avg.toFixed(1)} / 기준 ${target}${stage ? ` · 인기 ${stage.value} / 기준 ${stage.target}` : ''}`;
+    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${points(avg)} / 기준 ${points(target)}${stage ? ` · 인기 ${stage.value} / 기준 ${stage.target}` : ''}`;
   const fixed = isFixed4(st);
   if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
@@ -822,7 +823,7 @@ export function weekReportText(st: GameState, rep: WeekReport, R?: Rules): WeekR
   const cp = st.checkpoint;
   const def = R && st.opening ? R.opening.checkpoints[Math.min(st.opening.step, R.opening.checkpoints.length - 1)] : undefined;
   const goal = !cp.done && def
-    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(def.target)).replace('{avg}', allCoreAverage(st).toFixed(1))
+    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target))).replace('{avg}', String(points(allCoreAverage(st))))
     : null;
   return {
     counts: WK.counts.replace('{practice}', String(rep.counts.practice)).replace('{rest}', String(rep.counts.rest)).replace('{cards}', String(rep.counts.cards)),

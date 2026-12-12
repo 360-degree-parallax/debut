@@ -1,3 +1,4 @@
+import { points } from '../core/points';
 // 홈 개선 조각(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 배지 · 홈 상태 띠. 값 계산은 core/homeview.ts, 여기는 그리기만.
 // 성공 가능성은 숫자로 안 냄(4칸 막대 + 한마디). 숨김 값은 받지도 내지도 않음.
 import { HAND_DATA } from '../core/hand';
@@ -47,11 +48,11 @@ export function StatusBand({ s }: { s: GameState }) {
           return (
             <li key={m.id}>
               <span class="sb-nm">{m.name}</span>
-              <span class="sb-track" role="img" aria-label={`${m.name} ${v}`}>
+              <span class="sb-track" role="img" aria-label={`${m.name} ${points(v)}`}>
                 <span style={{ width: `${Math.max(2, Math.min(100, v))}%` }} />
                 {g && <em style={{ left: `${Math.min(100, g.target)}%` }} />}
               </span>
-              <span class="sb-v">{v}</span>
+              <span class="sb-v">{points(v)}</span>
             </li>
           );
         })}

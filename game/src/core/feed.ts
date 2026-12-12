@@ -382,6 +382,11 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   addSignal(st, R, kind, who ? [who] : [], text);
   const at = st.day * 1440 + Math.max(st.minute, T.times[time].minute);
   addPost(st, R, { at, kind: 'official', author: 'official', photo: mo.label, text, likes: likesFor(st, R, 'official', mult), lines, signal: kind });
+  // 실제 공개를 선택한 단체 사진만 후속 연락의 계기로 쓴다.
+  const studio=st.studio;
+  if(photo==='group'&&studio?.goal===0&&studio.checkIn?.done&&!studio.photoCalled&&studio.sharedAt===undefined){
+    studio.sharedAt=at;
+  }
   const O = T.official;
   const deltas: Delta[] = kind === 'official_good'
     ? [{ kind: 'group', key: 'fandom', by: O.good.fandom }, { kind: 'group', key: 'popularity', by: O.good.popularity }]

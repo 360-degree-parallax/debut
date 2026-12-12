@@ -316,6 +316,7 @@ export interface GameState {
   /** 이 판의 달력. 없으면 fixture 달력. 창업 판은 데뷔 때 정함 */
   calendar?: { comebacks: number[]; day0Weekday: number; prepStart?: Record<string, number> } | null;
   /** 하루 업무 카드 손패(DEC-078). 없으면 처음 쓸 때 만듦 */
+  studio?: import("./studio").StudioState;
   hand?: HandState | null;
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
   ops?: CompanyOps;

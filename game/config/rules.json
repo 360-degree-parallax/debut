@@ -1,4 +1,5 @@
 {
+  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12 }, "status": "가안", "source": "game/docs/studio.md · 주간 운영 검증" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
     "decay": {

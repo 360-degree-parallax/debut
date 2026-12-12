@@ -840,11 +840,22 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     const urgent = m.state.mental <= K.urgentMental;
     if (urgentOnly && !urgent) continue;
     for (const def of CHAT.calls) {
-      if (def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
+      if (def.id === 'studio_frame' || def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
       if (!memberCond(st, m, def.when, R, {})) continue;
       const low = m.state.mental <= K.mentalLow;
       opts.push({ def, m, urgent, w: propensity(st, m, R) * (low || urgent ? 2 : 1) });
     }
+  }
+  const studio=st.studio;
+  if(when==='night'&&studio?.sharedAt!==undefined&&!studio.photoCalled&&studio.sharedAt<=absNow(st)
+    && !opts.some(o=>o.urgent)&&!['ring','live','later'].includes(ch.call?.status??'')
+    &&ch.closed.T20===undefined&&st.members.some(m=>m.id==='T20')
+    &&st.feed?.posts.some(p=>p.kind==='official'&&p.at===studio.sharedAt)){
+    studio.photoCalled=true;
+    const at=absNow(st);
+    ch.callDay=st.day;
+    ch.call={id:'call'+st.day+':T20',member:'T20',script:'studio_frame',at,status:'ring',urgent:false,thread:null};
+    return [];
   }
   if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
   const o = pickW(rng, opts.filter((x) => !urgentOnly || x.urgent), (x) => x.w);

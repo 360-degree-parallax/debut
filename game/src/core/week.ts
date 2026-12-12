@@ -1,3 +1,4 @@
+import { points } from './points';
 // 공백기 주간 모드(DEC-059 확정: 공백기 = 주 단위). 나머지 규칙은 con-05-offseason-rules §3 · §9~§14 가안.
 // 계획(그룹 루틴 · 매니저 행동 칸) → 실행(날짜 순서로 하루씩: 사건 추첨 → 루틴 → 매니저 행동 → 밤) → 주말 묶음.
 // 주 전체 효과를 미리 주지 않는다. 관계는 사건(events.ts)으로만, 자연 변동은 advanceDays로 하루씩.
@@ -498,8 +499,8 @@ function finishWeek(st: GameState, R: Rules, F: Fixture, hooks: WeekHooks): void
   w.phase = 'summary';
 }
 
-const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
-const signed = (v: number) => `${v >= 0 ? '+' : ''}${f1(v)}`;
+
+const signed = (v: number) => `${v >= 0 ? '+' : ''}${v}`;
 
 /** 주말 묶음(§12): 0 분위기 · 1 그룹 루틴 · 2 연락 · 4 관계(글 층) · 5 다음 주. SNS · 기사(3)는 기능 전이라 뺌. */
 function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules, F: Fixture): WeekSection[] {
@@ -514,7 +515,7 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
     const ups = SKILLS.map((k) => ({ k, by: m.skills[k] - (b?.skills[m.id]?.[k] ?? m.skills[k]) }))
       .filter((x) => x.by >= 0.05).sort((a, c) => c.by - a.by).slice(0, 3);
     const subs = w.routine.filter((r) => r.done[m.id] === 'r').length;
-    const parts = [ups.length ? ups.map((x) => `${SKILL_LABEL[x.k]} ${signed(x.by)}`).join(' · ') : '실력 변화 없음'];
+    const parts = [ups.length ? ups.map((x) => `${SKILL_LABEL[x.k]} ${signed(points(x.by))}`).join(' · ') : '실력 변화 없음'];
     if (b) parts.push(`체력 ${Math.round(b.stamina[m.id] ?? 0)} → ${Math.round(m.state.stamina)}`);
     if (subs) parts.push(`체력이 낮아 연습 대신 쉼 ${subs}일`);
     routine.push(`${m.name}: ${parts.join(' · ')}`);

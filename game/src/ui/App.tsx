@@ -1,3 +1,5 @@
+import { rewardHint } from '../core/points';
+import { points } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -361,7 +363,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
         const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
         return (
           <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
-            <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} /></span>
+            <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</span>
             {open && p !== null && <span class="pct">{SKILL_NAME[o.check!.skill]} 판정 {gutText(p)}</span>}
             {!open && <span class="lock">{needText(o.need)}</span>}
           </button>
@@ -689,12 +691,12 @@ function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () =>
 
 const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
 const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
-const r1 = (v: number) => Math.round(v * 10) / 10;
-/** 실력(from 있음)은 「보컬 41.2 → 41.7 · 7일 +1.3」 — 소수 성장이 정수 막대에서 사라지지 않게. 나머지는 「체력 −6」. */
+
+/** 실력은 획득 점수와 변동 전후를 함께 표시한다. 나머지는 「체력 −6」. */
 const chipText = (x: Change, label: string, s?: GameState) => {
   if (x.from === undefined) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
   const g = s ? recentGain(s, x.label, R) : 0;
-  return `${label} ${x.from} → ${r1(x.from + x.by)}${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(g)}` : ''}`;
+  return `${label} ${sgn(points(x.by))} (${points(x.from)} → ${points(x.from+x.by)})${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(points(g))}` : ''}`;
 };
 
 /** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */

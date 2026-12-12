@@ -109,7 +109,7 @@
       "default": { "fixed": "trainer" },
       "options": [
         { "id": "rank", "label": "실력 순으로 정한다", "effects": { "pair.battle": 3, "pair.crack": 2, "pmem:파트_뺏김:2:u": 1, "rival": 1 }, "reply": "알겠습니다" },
-        { "id": "split", "label": "반씩 나눠 부르게 한다", "check": { "skill": "mediate", "apt": "talk", "mod": 0 }, "success": { "pair.combi": 2.5, "pair.crack": -2, "pmem:공정_경쟁:2": 1, "mem:공정_배분:1": 1 }, "fail": { "pair.crack": 2, "m.motivation": -3 }, "reply": "그렇게 할게요" },
+        { "id": "split", "label": "반씩 나눠 부르게 한다", "check": { "skill": "mediate", "apt": "talk", "mod": 0 }, "success": { "m.grow@vocal": 0.4, "pair.combi": 2.5, "pair.crack": -2, "pmem:공정_경쟁:2": 1, "mem:공정_배분:1": 1 }, "fail": { "pair.crack": 2, "m.motivation": -3 }, "reply": "그렇게 할게요" },
         { "id": "battle", "label": "둘이 맞대결로 정한다", "effects": { "m.grow": 0.6, "pair.battle": 4, "pair.crack": 1, "m.stamina": -6, "rival": 2 }, "reply": "좋아요. 해 볼게요" },
         { "id": "trainer", "label": "트레이너에게 맡긴다", "effects": { "pair.crack": 1, "m.motivation": -2 }, "reply": null }
       ]

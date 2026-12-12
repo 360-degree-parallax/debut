@@ -1,3 +1,4 @@
+import { points } from '../core/points';
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
 // 셀렉 후보는 selectView, 보충 후보는 candidateView로만 받는다 — 둘 다 도트 얼굴 · 첫인상 단어 · 면접 답뿐(DEC-081, 숫자 · 포텐 없음).
 import { vnClock } from './vn-logic';
@@ -616,7 +617,7 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
                   {g.items.length === 0
                     ? <span class="muted small"> {W.noGrowth}</span>
                     : <span class="wb-items">{g.items.map((x) => (
-                        <span key={x.label} class={`wb-item ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {x.before.toFixed(1)} → {x.after.toFixed(1)} <em>{x.by > 0 ? '+' : ''}{x.by.toFixed(1)}</em></span>
+                        <span key={x.label} class={`wb-item ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {points(x.before)} → {points(x.after)} <em>{x.by > 0 ? '+' : ''}{points(x.by)}</em></span>
                       ))}</span>}
                 </li>
               ))}

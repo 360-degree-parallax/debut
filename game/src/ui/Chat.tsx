@@ -1,3 +1,4 @@
+import { rewardHint } from '../core/points';
 import { SignalIcon } from './SignalIcon';
 // 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
 // 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
@@ -242,7 +243,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
               {incidentDef(inc.id)!.options.map((o) => (
                 <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => { play('send'); choose(inc, o.id); }}>
-                  {o.label}<Fx text={optionHint(s, o, inc.members, R)} />
+                  {o.label}<Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}
                 </button>
               ))}
             </div>

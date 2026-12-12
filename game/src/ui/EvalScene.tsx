@@ -1,3 +1,5 @@
+import ST from '../../data/studio.json';
+import { points } from '../core/points';
 // 월말 · 데뷔 평가 장면(DEC-117, 새 저장만): A급 도장 카드(얇은 은박 2px) — 통과 · 미달 도장 + 기준 대 팀 본업 평균(공개 값만).
 // 데뷔 평가 미달이면 같은 카드에 연장 장면(기존 글 opening.json lines.debutFail · debutShort). 숨김 값 · 신임 변화량은 안 보임.
 import { vnClock } from './vn-logic';
@@ -23,6 +25,8 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   useEffect(() => { if (v) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
   if (!v) return null;
   const ext = v.extension;
+  const reaction=ST.exam[((e?.step??0)+(v.pass?0:1))%ST.exam.length];
+  const speaker=s.members.find(m=>m.id===reaction?.id);
   const scene = 'scene/ceo-office.png';
   return (
     <VnStage
@@ -35,7 +39,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
         { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
-        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
+        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
       ]}
       choices={(
         <div class="evs">
@@ -44,10 +48,11 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
             <b class="st-grade">{v.stamp}</b>
           </div>
           <dl class="evs-rows">
-            {v.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+            {v.rows.map((r,i) => <div key={r.label}><dt>{r.label}</dt><dd>{i<2?points(Number(r.value)):r.value}</dd></div>)}
           </dl>
           {ext && <p class="evs-ext"><b>{ext.head}</b> <span class="muted">{ext.days}</span></p>}
           {v.drill && <p class="evs-ext evs-drill"><b>{v.drill.head}</b> <span class="muted">{v.drill.text}</span></p>}
+          {speaker&&reaction&&<p class="evs-ext"><b>{speaker.name}</b>　{v.pass?reaction.pass:reaction.fail}</p>}
           <button class="primary wide" onClick={() => run((x) => act.closeEval(x))}>{MORNING.eval.ok}</button>
         </div>
       )}

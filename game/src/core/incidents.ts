@@ -1,3 +1,4 @@
+import settings from '../../config/rules.json';
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
 // 사건 문장은 그대로 연락(Message)으로 들어간다. 문장 채우기는 여기서(이름 · 그룹만, 조사 엔진 사용).
@@ -344,6 +345,9 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
     }
   }
   const ev = buildEvent(st, { id: `${inc.uid}>${opt.id}`, day: st.day, minute: st.minute, kind: inc.id }, eff, { members: inc.members, scale }, R);
+  if (!auto) for (const d of ev.deltas) {
+    if (d.kind === 'skill' && d.by > 0) d.by *= settings.studio.value.eventRate;
+  }
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   applyEvent(st, ev, R);
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)

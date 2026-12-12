@@ -1,3 +1,4 @@
+import { gain, points } from './points';
 // 결과 카드에 보일 변화(보이는 값만). 관계 숫자 · 로열 · 양심 · 기질은 넣지 않는다(숨김).
 import type { Rules } from './config';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
@@ -28,7 +29,7 @@ export function diff(before: Snapshot, after: Snapshot): Change[] {
   for (const [label, a] of after) {
     const b = before.get(label);
     if (!b) continue;
-    const by = Math.round((a.v - b.v) * 10) / 10;
+    const by = b.skill ? gain(b.v,a.v) / points(1) : Math.round((a.v - b.v) * 10) / 10;
     if (Math.abs(by) < 0.1) continue;
     const c: Change = a.unit ? { label, by, unit: a.unit } : { label, by };
     if (b.skill) c.from = Math.round(b.v * 10) / 10; // 실력은 이전 값도(보이는 값)
