@@ -18,11 +18,11 @@ export function BriefPaper({ label, tag, lines, s }: { label: string; tag: strin
     <details class="paper">
       <summary class="paper-mast">
         <span class="paper-label">{label}</span>
-        <span class="paper-day"><DayNo d={s.day} /></span>
+        <span class="paper-day"><DayNo d={s.day + 1} /></span>
       </summary>
       <div class="paper-rule" aria-hidden="true" />
       <div class="paper-body">
-        <h2 class="paper-head">{head}</h2>
+        <p class="paper-head">{head}</p>
         {rest.length > 0 && <ul class="paper-items">{rest.map((l, i) => <li key={i}>{l}</li>)}</ul>}
         {news.length > 0 && (
           <div class="paper-strip">
