@@ -160,3 +160,21 @@
 | `data/tasks.json` | `care_leave.text.success` (나머지 셋 같게) | 결과 한 줄(`{이름}` 쓸 수 있음) | (자리글) 짧은 휴가 한 줄 |
 | `data/tasks.json` | `care_dinner.name` · `care_dinner.approaches[0].label` | 회식 이름 · 방식 | (자리글) 회식 · (자리글) 다 같이 회식 |
 | `data/tasks.json` | `care_dinner.text.success` (나머지 셋 같게) | 결과 한 줄 | (자리글) 회식 한 줄 |
+
+## DEC-129 ③ 새 글 자리 (인지도가 여는 문 · 홈 「다음 문」 막대)
+파일 셋입니다: `data/recognition.json`(화면 글, 맨 위 `_todo: codex`), `data/tasks.json`의 새 업무 여섯(`ad_small` · `fan_meeting` · `variety_solo` · `ad_big` · `concert_door` · `overseas_offer`, 각 업무 안 `_todo: codex`), `data/hand.json`(새 기회 카드의 `chance[].reason` · `titles.chance`). 값이 「(자리글)」인 칸만 채우고, 다 채우면 `_todo`를 지워 주세요. **숫자 · 인기 수치 · 금액은 글에 쓰지 않습니다**(막대는 칸만 보이고, 돈은 화면이 따로 보여 줍니다). 숨김 값 낱말도 쓰지 않습니다.
+
+글 방향 메모: 「더 알려지면 새 일이 들어온다」는 감각. 단골은 「같은 곳에서 또 찾는다」 정도로 가볍게. 콘서트 · 해외 · 팬미팅은 아직 자리 카드입니다(본 이벤트는 나중) — 지금은 제안이 왔다는 한 줄과 결과 한 줄이면 됩니다.
+
+| 파일 | 칸(JSON 경로) | 어디에 나오나 | 지금 값(뜻) |
+|---|---|---|---|
+| `data/recognition.json` | `bar` | 홈 목표 줄 「다음 문」 막대 앞 글(`{문}` = 문 이름, 뒤에 ▮▮▮▯▯ 칸이 붙음). 320px 폭에서 한 줄에 들어가게 짧게 | (자리글) 다음 문: {문} |
+| `data/recognition.json` | `doors.mid` · `doors.high` · `doors.top` | 막대가 가리키는 다음 문 이름. 중간 = 예능 게스트 · 작은 광고 · 팬미팅이 열림, 높음 = 큰 광고 · 단독 예능 · 소극장 콘서트, 아주 높음 = 체육관 · 투어 콘서트 · 해외 제안 | (자리글) 예능 게스트 · 큰 광고 · 콘서트 |
+| `data/recognition.json` | `allOpen` | 모든 문이 열렸을 때 쓸 자리(지금은 막대를 숨김, 쓰고 싶으면 알려 주세요) | (자리글) 모든 문이 열렸다 |
+| `data/recognition.json` | `locked` | 인지도가 모자라 잠긴 방식 줄 이유(예: 섭외 미팅 「방송 출연을 노린다」) | (자리글) 더 알려지면 열려요 |
+| `data/recognition.json` | `client[0..2]` | 단골 1~3 등급 이름표(지금 화면에는 안 나옴 — 자리만) | (자리글) 단골 1 외 둘 |
+| `data/recognition.json` | `open.mid` · `open.high` · `open.top` | 문이 처음 열릴 때 한 줄 알림(자리만) | (자리글) 새 문이 열렸다. |
+| `data/tasks.json` | `<업무>.name` · `<업무>.approaches[].label` | 새 업무 이름 · 방식 이름. 작은 광고 = 조건 맞춰 계약 · 보수 더 요구 / 팬미팅 = 작은 공간 · 큰 공간 / 단독 예능 = 이야기 중심 · 게임 중심 / 큰 광고 = 조건 맞춰 계약 · 독점 조건 / 콘서트 = 소극장 · 체육관 투어 / 해외 = 조건을 따져 봄 | (자리글) … |
+| `data/tasks.json` | `<업무>.text.success` · `fail` · `great` · `botch` | 칸이 끝난 뒤 결과 한 줄(네 칸 모두 다르게 쓰면 좋음) | (자리글) 결과 한 줄 |
+| `data/hand.json` | `chance[].reason` (새 여섯) | 손패 카드의 「왜 지금인지」 한 줄 | (자리글) 작은 광고 제안이 왔다. 외 다섯 |
+| `data/hand.json` | `titles.chance.<업무>` (새 여섯) | 손패 카드 겉 제목 | (자리글) 작은 광고 제안 외 다섯 |

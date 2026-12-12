@@ -345,7 +345,12 @@ export interface GameState {
   song?: SongState | null;
   /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   pressure?: PressureState | null;
+  /** DEC-129 ③ 인지도 문 · 단골 등급 기록(recognition-state.ts). 없으면 지금 인기에서 읽음(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
+  recog?: RecogState | null;
 }
+
+/** DEC-129 ③: 한 번 연 가장 높은 단계 번호 · 업무별 성공 횟수(단골 등급) · 단계가 처음 열린 날 */
+export interface RecogState { best: number; clients: Record<string, number>; doors: Record<string, number> }
 
 /** DEC-128: 마이너스 잔고 밤 수 · 경고 · 둘째 단계 여부 · 멤버별 연습만 한 날 수 · 불만 톡을 보낸 날 */
 export interface PressureState { debtDays: number; warned: boolean; limited: boolean; bored: Record<string, number>; told: Record<string, number> }

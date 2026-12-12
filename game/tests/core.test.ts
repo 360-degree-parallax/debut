@@ -260,9 +260,10 @@ describe('판정(DEC-073)', () => {
     st.manager.xp.coord = 10;
     expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
   });
-  it('업무 24개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
-    expect(TASKS).toHaveLength(24);
+  it('업무 30개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
+    expect(TASKS).toHaveLength(30);
     const st = fresh();
+    st.group.popularity = 100; // DEC-129 ③ 인지도 문이 걸린 방식도 열려 있게
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
     for (const t of TASKS) for (const a of t.approaches) {
       if (t.arity > ids.length) continue; // 네 명 합동 연습(튜토리얼 전용)은 fixed4.test에서 네 명으로 시험

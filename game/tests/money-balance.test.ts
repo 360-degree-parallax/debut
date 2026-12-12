@@ -30,8 +30,8 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
     expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
   });
-  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 6,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐)', () => {
-    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(6000 * MAN);
+  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 8,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐 · DEC-129 ③: 6,000만 → 8,000만 — 큰 광고 · 콘서트 · 해외는 인지도 문 뒤 큰돈)', () => {
+    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(8000 * MAN);
   });
   it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
     const rs = runs.get('practice')!;

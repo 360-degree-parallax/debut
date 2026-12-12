@@ -13,6 +13,7 @@ import type { RaisingRules } from './raising';
 import type { SeungjaeRules } from './seungjae';
 import type { SongRules } from './song';
 import type { PressureRules } from './pressure-state';
+import type { RecognitionRules } from './recognition-state';
 import type { SupportRules } from './support-state';
 
 type V<T> = { value: T; status: string; source: string };
@@ -83,6 +84,8 @@ export interface Rules {
   seungjae: SeungjaeRules;
   /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
   pressure: PressureRules;
+  /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
+  recognition: RecognitionRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -296,6 +299,7 @@ export const RULES: Rules = {
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
+  recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,
   pressure: Object.fromEntries(Object.entries(r.pressure).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as PressureRules,
   support: Object.fromEntries(Object.entries(r.support).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SupportRules,
   song: Object.fromEntries(Object.entries(r.song).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SongRules,

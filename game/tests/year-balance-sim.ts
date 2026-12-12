@@ -28,6 +28,7 @@ import { Rng } from '../src/core/rng';
 import { previewOrder, slotOrder } from '../src/core/hand';
 import { approachOpen, taskDef } from '../src/core/tasks';
 import { paidKindCost } from '../src/core/support-state';
+import { clientLevel, tierId } from '../src/core/recognition-state';
 import { ACTIONS, actionDef, actionLock, offIncidentDef, offOptionOpen, targetCount } from '../src/core/week';
 
 export type Strat = 'random' | 'goal' | 'train' | 'care' | 'balanced' | 'asks' | 'spam' | 'combo' | 'bfirst' | 'trainad';
@@ -47,10 +48,12 @@ export const BUFFER_ADAPT = 2_000_000;
 export const BUFFER_CARE = 1_000_000;
 /** DEC-129 시뮬 플레이어의 레슨 예산: 28일에 이만큼까지(월 수입 약 75만 안에서 쓰는 사람 흉내) */
 export const LESSONS_PER_MONTH = 4;
-export const FIELD = new Set(['field_escort', 'field_shoot', 'pr_fan', 'pr_monitor', 'pr_statement', 'ext_meeting', 'ext_fee', 'co_report', 'co_ceo']);
-export const MONEYISH = new Set(['ext_meeting', 'ext_fee', 'field_shoot', 'co_report', 'co_ceo']);
+/** DEC-129 ③ 인지도 문 뒤 새 카드(작은 광고 · 팬미팅 · 단독 예능 · 큰 광고 · 콘서트 · 해외)도 현장 · 돈 되는 일로 셈 */
+export const DOOR_TASKS = ['ad_small', 'fan_meeting', 'variety_solo', 'ad_big', 'concert_door', 'overseas_offer'];
+export const FIELD = new Set(['field_escort', 'field_shoot', 'pr_fan', 'pr_monitor', 'pr_statement', 'ext_meeting', 'ext_fee', 'co_report', 'co_ceo', ...DOOR_TASKS]);
+export const MONEYISH = new Set(['ext_meeting', 'ext_fee', 'field_shoot', 'co_report', 'co_ceo', ...DOOR_TASKS.filter((t) => t !== 'fan_meeting')]);
 export const POP_TASKS = new Set(['field_escort', 'field_shoot', 'ext_meeting']); // 인기가 오르는 업무(tasks.json group.popularity)
-export const FANISH = new Set(['pr_fan', 'field_shoot', 'field_escort', 'train_variety']);
+export const FANISH = new Set(['pr_fan', 'field_shoot', 'field_escort', 'train_variety', 'fan_meeting', 'concert_door']);
 
 export interface GradeCount { great: number; success: number; fail: number; botch: number; none: number }
 const g0 = (): GradeCount => ({ great: 0, success: 0, fail: 0, botch: 0, none: 0 });
@@ -81,6 +84,8 @@ export interface YearRun {
   exits: number; left: number;
   fans: { core: number; light: number };
   group: { popularity: number; fandom: number; opinion: number };
+  /** DEC-129 ③ 해 끝 인지도 단계 · 단골 등급(업무별) · 단계가 열린 날 */
+  recog: { tier: string; levels: Record<string, number>; doors: Record<string, number> };
   goalsDone: string[];
   press: { limitedDays: number; warned: boolean; bored: number; maxBored: number; paidChosen: number; paidOffered: number };
   /** DEC-129 돈으로 산 것: 쓴 돈 합 · 횟수(업무 id별) */
@@ -562,7 +567,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
@@ -687,6 +692,7 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   const act_ = st.activity;
   if (act_) { run.wins = act_.stats.wins; run.nominee = act_.stats.nominees; run.shows = act_.stats.shows; run.awards = act_.awards.filter((x) => x.prize !== null).length; try { run.fans = fansOf(act_, st, R); } catch { /* 데뷔 전 */ } }
   run.group = { ...st.group };
+  run.recog = { tier: tierId(st, R), levels: Object.fromEntries(Object.keys(st.recog?.clients ?? {}).map((k) => [k, clientLevel(st, R, k)])), doors: { ...(st.recog?.doors ?? {}) } };
   run.trust = st.company.trust;
   run.goalsDone = Object.keys(st.goals ?? {});
   run.press.bored = st.chat?.threads.filter((t) => t.tpl === 'bored').length ?? 0;
