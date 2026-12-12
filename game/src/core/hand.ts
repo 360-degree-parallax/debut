@@ -1,10 +1,11 @@
-// 하루 업무 카드(DEC-078, 07-ideation/con-05-task-cards.md). 화면 · 브라우저 API를 쓰지 않는다.
-// 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 고정 메뉴(연습 맡기기 · 쉬게 하기).
-// 안에서는 카드 한 장 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
-// 손패: 아침마다 새 카드(급한 일 · 키우기 · 기회), 최대 장 수 · 시한 · 다시 뽑기는 config hand(가안).
+// 하루 업무 카드(DEC-078, 07-ideation/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
+// 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램(시기마다 3~5개, 늘 고를 수 있음. rules hand.programs).
+// 안에서는 카드 · 프로그램 하나 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
+// 손패(DEC-101): 조건이 맞을 때만 오는 제안(키우기 · 기회) · 급한 일 · 후속. 최대 장 수 · 시한 · 다시 뽑기는 config hand(가안).
+// 카드 종류 6(트레이닝 · 프로듀싱 · 스케줄 · 케어 · 교류 · 매니지먼트)은 분류 라벨일 뿐 — 업무 id로 찾음(catOf), 저장하지 않음.
 // 카드 이유 문장에는 숫자를 넣지 않는다. 숨김 값(관계 · 포텐)은 고르는 데만 쓰고 글로 내보내지 않는다.
 import handJson from '../../data/hand.json';
-import type { Rules } from './config';
+import type { ProgramDef, ProgramPeriod, Rules } from './config';
 import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { forceIncident, incidentDef } from './incidents';
@@ -13,7 +14,7 @@ import { IDOL_TYPES, idolMargin } from './idol';
 import { SKILL_LABEL } from './labels';
 import { competenceLevel } from './manager';
 import {
-  SKILLS, type CardKind, type GameState, type HandCard, type HandState, type Member, type ResultCard,
+  SKILLS, type CardCat, type CardKind, type GameState, type HandCard, type HandState, type Member, type ResultCard,
   type SkillId, type SlotId, type SlotPick,
 } from './model';
 import { featureOpen } from './opening';
@@ -22,7 +23,7 @@ import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMin
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
-interface ChanceTpl { task: string; approach: string; pick?: SkillId; reason: string[] }
+interface ChanceTpl { task: string; approach: string; pick?: SkillId; reason: string[]; when?: string[] }
 interface HandData {
   rest: { id: 'dorm' | 'one' | 'out'; task: string; label: string; who: string; note: string }[];
   urgent: UrgentTpl[];
@@ -33,15 +34,40 @@ interface HandData {
   };
   chance: ChanceTpl[];
   lines: Record<'chanceLost' | 'urgentLost' | 'slotByIncident' | 'cardBack', string>;
+  /** DEC-101 */
+  kinds: Record<CardCat, string>;
+  kindOf: Record<string, CardCat>;
+  origin: Record<'urgent' | 'offer' | 'follow', string>;
+  titles: { urgent: Record<string, string>; grow: Record<'weak' | 'near' | 'gap' | 'pair', string>; chance: Record<string, string>; follow: string };
+  ui: { programRow: string; programRowNote: string; programAsk: string; pickOne: string; pickTwo: string; noMember: string; emptyHand: string; who: string; left: { today: string; tomorrow: string; days: string } };
+  programNote: Record<string, string>;
 }
 export const HAND_DATA = handJson as unknown as HandData;
 export const SLOTS: SlotId[] = ['am', 'pm'];
 export const SLOT_NAME: Record<SlotId, string> = { am: '오전', pm: '오후' };
 export const KIND_NAME: Record<CardKind, string> = { urgent: '급한 일', grow: '키우기', chance: '기회' };
+/** 카드 종류 6의 순서와 이름(DEC-101). */
+export const CATS = Object.keys(HAND_DATA.kinds) as CardCat[];
+export const CAT_NAME: Record<CardCat, string> = HAND_DATA.kinds;
+/** 업무의 카드 종류. 표에 없는 업무(새로 생긴 것)는 매니지먼트로 둠 — 시험이 모든 업무가 표에 있는지 지킴. */
+export const catOf = (task: string): CardCat => HAND_DATA.kindOf[task] ?? 'management';
+export type CardOrigin = 'urgent' | 'offer' | 'follow';
+/** 카드 출처: 급한 일 · 후속(결과에서 이어짐) · 제안(조건이 맞아 들어온 키우기 · 기회 · 준비). */
+export const originOf = (c: Pick<HandCard, 'kind' | 'follow'>): CardOrigin => (c.follow ? 'follow' : c.kind === 'urgent' ? 'urgent' : 'offer');
+/** 카드 겉 제목. 옛 카드(제목 없음)는 업무 이름. */
+export const cardTitle = (c: HandCard): string => c.title || (taskDef(c.task)?.name ?? c.task);
+/** 마감 글(오늘까지 · 내일까지 · n일 남음). */
+export function cardLeft(st: GameState, c: HandCard): string {
+  const L = HAND_DATA.ui.left;
+  return c.expires <= st.day ? L.today : c.expires === st.day + 1 ? L.tomorrow : render(L.days, { n: String(c.expires - st.day + 1) }) ?? L.days;
+}
+const debuted = (st: GameState) => typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+/** 제안이 오는 조건 낱말(hand.json when). 모르는 낱말은 거짓. */
+const whenOk = (st: GameState, when?: string[]) => !when || when.every((w) => (w === 'debuted' ? debuted(st) : false));
 export const PRACTICE_TASK = 'practice_group';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
-interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; need: string | null; days: number; weight: number }
+interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -112,16 +138,17 @@ function stillUrgent(st: GameState, card: HandCard, R: Rules): boolean {
 function urgentCands(st: GameState, R: Rules, rng: Rng): Cand[] {
   return urgentNeeds(st, R).map(({ tpl, members, severity }) => ({
     kind: 'urgent' as const, task: tpl.task, approach: tpl.approach, members, need: tpl.id, days: tpl.days,
-    reason: fill(st, pickText(rng, tpl.reason), members), weight: 1 + severity,
+    reason: fill(st, pickText(rng, tpl.reason), members), title: fill(st, HAND_DATA.titles?.urgent?.[tpl.id] ?? '', members), weight: 1 + severity,
   }));
 }
 
 // ── 키우기: 약한 축 · 유형 직전 · 포텐까지 많이 남은 축 · 짝 연습 ─────
-function growCard(st: GameState, R: Rules, m: Member, skill: SkillId, text: string, weight: number, extra: Record<string, string> = {}): Cand {
+function growCard(st: GameState, R: Rules, m: Member, skill: SkillId, text: string, weight: number, key: 'weak' | 'near' | 'gap', extra: Record<string, string> = {}): Cand {
   const [task, approach] = HAND_DATA.grow.taskBySkill[skill];
   return {
     kind: 'grow', task, approach, members: [m.id], need: null, days: R.hand.expireDays.grow, weight,
     reason: fill(st, text, [m.id], { 축: SKILL_LABEL[skill], ...extra }),
+    title: fill(st, HAND_DATA.titles?.grow?.[key] ?? '', [m.id], { 축: SKILL_LABEL[skill], ...extra }),
   };
 }
 
@@ -131,7 +158,10 @@ function growCands(st: GameState, R: Rules, rng: Rng): Cand[] {
   const D = HAND_DATA.grow;
   for (const m of st.members) {
     const weak = SKILLS.reduce((a, k) => (m.skills[k] < m.skills[a] ? k : a), SKILLS[0]!);
-    out.push(growCard(st, R, m, weak, pickText(rng, D.weak), 1));
+    // 약한 축(DEC-101): 늘 한 장이 아니라 그 축이 멤버 평균보다 weakBehind 이상 뒤처질 때만. 그냥 약점 연습은 직접 일정 잡기에서
+    const avgWeak = st.members.reduce((a, x) => a + x.skills[weak], 0) / st.members.length;
+    const weakText = pickText(rng, D.weak); // 글은 늘 뽑아 난수 흐름을 그대로 둠
+    if (st.members.length >= 2 && m.skills[weak] <= avgWeak - R.hand.when.weakBehind) out.push(growCard(st, R, m, weak, weakText, 1, 'weak'));
     // 유형 직전: 지금 대표가 아닌 유형 중 문턱까지 nearGap 안. 가장 모자란 축을 연습
     const v = Object.fromEntries(SKILLS.map((k) => [k, Math.round(m.skills[k])])) as Record<SkillId, number>;
     const main = st.idol[m.id]?.profile.main;
@@ -143,15 +173,15 @@ function growCands(st: GameState, R: Rules, rng: Rng): Cand[] {
       const axis = t.conds.flatMap((c) => c.axes).reduce((a, k) => (v[k] < v[a] ? k : a));
       if (!best || mg > best.margin) best = { name: t.name, skill: axis, margin: mg };
     }
-    if (best) out.push(growCard(st, R, m, best.skill, pickText(rng, D.near), 1.5, { 유형: best.name }));
+    if (best) out.push(growCard(st, R, m, best.skill, pickText(rng, D.near), 1.5, 'near', { 유형: best.name }));
     // 포텐까지 많이 남은 축(숨김 값 → 글로만)
     const gapK = SKILLS.reduce((a, k) => (m.potential.ceiling[k] - m.skills[k] > m.potential.ceiling[a] - m.skills[a] ? k : a), SKILLS[0]!);
-    if (gapK !== weak && m.potential.ceiling[gapK] - m.skills[gapK] >= G.gapMin) out.push(growCard(st, R, m, gapK, pickText(rng, D.gap), 1));
+    if (gapK !== weak && m.potential.ceiling[gapK] - m.skills[gapK] >= G.gapMin) out.push(growCard(st, R, m, gapK, pickText(rng, D.gap), 1, 'gap'));
   }
   // 짝 연습: 콤비가 하한 이상인 쌍 중 가장 높은 쌍
   const pairs = Object.values(st.rel.pairs).filter((p) => p.combi >= G.pairMin).sort((a, b) => b.combi - a.combi);
   const p = pairs[0];
-  if (p) out.push({ kind: 'grow', task: D.pair.task, approach: D.pair.approach, members: [p.a, p.b], need: null, days: R.hand.expireDays.grow, weight: 1, reason: fill(st, pickText(rng, D.pair.reason), [p.a, p.b]) });
+  if (p) out.push({ kind: 'grow', task: D.pair.task, approach: D.pair.approach, members: [p.a, p.b], need: null, days: R.hand.expireDays.grow, weight: 1, reason: fill(st, pickText(rng, D.pair.reason), [p.a, p.b]), title: fill(st, HAND_DATA.titles?.grow?.pair ?? '', [p.a, p.b]) });
   return out;
 }
 
@@ -160,14 +190,14 @@ function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
   const out: Cand[] = [];
   for (const c of HAND_DATA.chance) {
     const t = taskDef(c.task);
-    if (!t) continue;
+    if (!t || !whenOk(st, c.when)) continue; // 조건이 맞을 때만(DEC-101)
     let members: string[] = [];
     if (t.arity === 1) {
       if (!st.members.length) continue;
       const k = c.pick;
       members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
     } else if (t.arity === 2) continue;
-    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: 1, reason: fill(st, pickText(rng, c.reason), members) });
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: 1, reason: fill(st, pickText(rng, c.reason), members), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
   }
   return out;
 }
@@ -187,6 +217,7 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   const card: HandCard = {
     uid: `h${st.day}.${h.seq++}`, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
     reason: c.reason, need: c.need, day: st.day, expires: st.day + Math.max(1, c.days) - 1,
+    ...(c.title ? { title: c.title } : {}),
   };
   h.cards.push(card);
   // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일은 밀지 않음
@@ -263,6 +294,8 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   for (const c of followCards(st, R, h.cards)) {
     const card = addCard(st, h, { kind: c.kind, task: c.task, approach: c.approach, members: c.members, reason: c.reason, need: null, days: c.days, weight: 1 }, R);
     card.follow = c.follow;
+    const ft = fill(st, HAND_DATA.titles?.follow ?? '', c.members, { 업무: taskDef(c.task)?.name ?? c.task });
+    if (ft) card.title = ft;
     markCard(st, c.follow, card.uid);
     fu++;
   }
@@ -318,8 +351,49 @@ export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): b
   return true;
 }
 
+// ── 직접 일정 잡기(DEC-101) ───────────────────────────
+/** 지금 시기: 데뷔 전 = 데뷔 준비 · 데뷔 뒤 활동기 · 공백기. rules hand.programs의 키. */
+export function programPeriod(st: GameState): ProgramPeriod {
+  if (!debuted(st)) return 'debutPrep';
+  return st.mode === 'offseason' || st.activity?.phase === 'gap' ? 'offseason' : 'activity';
+}
+export interface ProgramView {
+  id: string; task: string; approach: string; name: string; cat: CardCat;
+  /** 대상 멤버 수(0 · 1 · 2) */
+  arity: 0 | 1 | 2;
+  /** 멤버가 모자라면 false(그 밖에는 늘 고를 수 있음) */
+  ok: boolean;
+}
+/** 이 시기의 기본 프로그램(3~5개). 늘 고를 수 있음 — 멤버가 모자란 것만 ok=false. */
+export function programsFor(st: GameState, R: Rules): ProgramView[] {
+  const out: ProgramView[] = [];
+  for (const d of R.hand.programs[programPeriod(st)] as ProgramDef[]) {
+    const t = taskDef(d.task);
+    if (!t) continue;
+    out.push({ id: d.id, task: d.task, approach: d.approach, name: t.name, cat: catOf(d.task), arity: t.arity, ok: st.members.length >= t.arity });
+  }
+  return out;
+}
+
+/**
+ * 기본 프로그램을 칸에 넣음. 연습 맡기기(practice_group)와 쉬게 하기(rest_*)는 예전 칸 모양({type:'practice'} · {type:'rest'})으로 둠.
+ * 대상이 있는 프로그램은 멤버(arity명)를 함께 받음.
+ */
+export function placeProgram(st: GameState, slot: SlotId, id: string, members: string[], R: Rules): boolean {
+  if (!planning(st) || isLocked(st, slot)) return false;
+  const def = programsFor(st, R).find((p) => p.id === id);
+  if (!def || !def.ok) return false;
+  const h = handOf(st);
+  if (def.task === PRACTICE_TASK) { h.slots[slot] = { type: 'practice' }; return true; }
+  if (def.task.startsWith('rest_')) { h.slots[slot] = { type: 'rest', approach: 'dorm', member: null }; return true; }
+  const uniq = [...new Set(members)];
+  if (uniq.length !== def.arity || uniq.length !== members.length || uniq.some((m) => !st.members.some((x) => x.id === m))) return false;
+  h.slots[slot] = { type: 'program', id, task: def.task, approach: defaultApproach(st, def.task, def.approach, R), members: uniq };
+  return true;
+}
+
 export function placeFixed(st: GameState, slot: SlotId, pick: SlotPick): boolean {
-  if (!planning(st) || pick.type === 'card' || pick.type === 'fixed' || isLocked(st, slot)) return false;
+  if (!planning(st) || pick.type === 'card' || pick.type === 'fixed' || pick.type === 'program' || isLocked(st, slot)) return false;
   handOf(st).slots[slot] = pick.type === 'rest' ? { ...pick } : { type: 'practice' };
   return true;
 }
@@ -329,6 +403,13 @@ export function setApproach(st: GameState, slot: SlotId, approach: string, R: Ru
   const p = handOf(st).slots[slot];
   if (!planning(st) || !p) return false;
   if (p.type === 'fixed') { // 고정 일정: 방식(출퇴근길 · 대면/영상통화 등)만
+    const a = taskDef(p.task)?.approaches.find((x) => x.id === approach);
+    if (!a || !approachOpen(st, a, R)) return false;
+    p.approach = approach;
+    return true;
+  }
+  if (p.type === 'program') {
+    if (!featureOpen(st, 'approach', R)) return false;
     const a = taskDef(p.task)?.approaches.find((x) => x.id === approach);
     if (!a || !approachOpen(st, a, R)) return false;
     p.approach = approach;
@@ -364,6 +445,12 @@ export function slotOrder(st: GameState, slot: SlotId, R: Rules): { task: string
       const appr = featureOpen(st, 'approach', R) ? p.approach ?? defaultApproach(st, c.task, c.approach, R) : defaultApproach(st, c.task, c.approach, R);
       if (appr) return { task: c.task, approach: appr, members: c.members, card: c };
     }
+  }
+  if (p?.type === 'program') {
+    const prefer = (R.hand.programs[programPeriod(st)] as ProgramDef[]).find((d) => d.id === p.id)?.approach ?? null;
+    const dflt = defaultApproach(st, p.task, prefer, R);
+    const appr = featureOpen(st, 'approach', R) ? p.approach ?? dflt : dflt;
+    if (appr && p.members.every((id) => st.members.some((m) => m.id === id))) return { task: p.task, approach: appr, members: p.members };
   }
   if (p?.type === 'rest') {
     const r = HAND_DATA.rest.find((x) => x.id === p.approach)!;

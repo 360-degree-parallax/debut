@@ -16,7 +16,7 @@ import {
 import type { CastRoute, ManagerGender } from './core/model';
 import type { TaskResult } from './core/tasks';
 import {
-  SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, reroll, setApproach, slotTakenByIncident, startHandDay,
+  SLOT_NAME, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
 } from './core/hand';
 import type { SlotId, SlotPick } from './core/model';
 import {
@@ -229,6 +229,7 @@ function logged<T extends object>(obj: T, pre = ''): T {
         if (path === 'choose' && typeof rest[0] === 'string') { const inc = st.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
         if (path === 'weekChoose' && typeof rest[0] === 'string') { const inc = st.week?.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
         if (path === 'hand.place' && typeof rest[1] === 'string') { const c = st.hand?.cards.find((x) => x.uid === rest[1]); if (c) { extra.card = c.task; extra.cardKind = c.kind; } }
+        if (path === 'hand.program' && typeof rest[1] === 'string') extra.program = rest[1];
         const ret = (v as (...a: unknown[]) => unknown)(st, ...rest);
         const fresh = st.results.slice(nRes);
         if (fresh.length) extra.g = fresh.map((c) => c.roll?.grade ?? '-');
@@ -329,6 +330,8 @@ export const act = logged({
     ensure: (st: GameState) => handMorning(st),
     place: (st: GameState, slot: SlotId, uid: string) => placeCard(st, slot, uid, R),
     fixed: (st: GameState, slot: SlotId, pick: SlotPick) => placeFixed(st, slot, pick),
+    /** 직접 일정 잡기(DEC-101): 기본 프로그램 id + 대상 멤버 */
+    program: (st: GameState, slot: SlotId, id: string, members: string[] = []) => placeProgram(st, slot, id, members, R),
     approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
     clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
     reroll: (st: GameState) => reroll(st, R),
