@@ -28,7 +28,7 @@
       "id": "care_clinic", "area": "컨디션", "name": "병원 동행", "arity": 1, "minutes": 180, "skill": "health", "apt": "feel", "energy": 8,
       "success": { "m.stamina": 15, "m.chemi": 2, "mem:위기_보호:2": 1 },
       "fail": { "m.stamina": 5 },
-      "text": { "success": "{이름:과/와} 진료 내용을 확인했다. 무리하지 않을 방법도 정리했다.", "fail": "대기만 길어졌다. {이름:은/는} 제대로 진료받지 못해 아쉬워했다.", "great": "의사의 조언을 {이름:과/와} 정리했다. 생활 속에서 챙길 일이 분명해졌다.", "botch": "병원 앞에서 사진이 찍혔다. {이름:은/는} 불편한 기색을 숨기지 못했다." },
+      "text": { "success": "{이름:과/와} 진료 내용을 확인했다. 무리하지 않을 방법도 정리했다.", "fail": "대기만 길어졌다. {이름:은/는} 제대로 진료받지 못해 아쉬워했다.", "great": "의사의 조언을 {이름:과/와} 정리했다. 생활 속에서 챙길 일이 분명해졌다.", "botch": "진료가 순조롭지 않았다. {이름:은/는} 대기 끝에 지친 기색이 역력했다." },
       "approaches": [
         { "id": "together", "label": "같이 간다", "mod": 0 },
         { "id": "phone", "label": "혼자 보내고 전화로 챙김", "mod": -10, "minutes": -150, "always": { "m.chemi": -1 } },
@@ -50,7 +50,7 @@
       "id": "train_solo", "area": "실력", "name": "개인 연습 배분", "arity": 1, "minutes": 120, "skill": "coach", "apt": "head", "energy": 2,
       "success": { "m.grow": 1.2, "m.stamina": -10, "m.motivation": -1.5 },
       "fail": { "m.grow": 0.5, "m.stamina": -12, "m.motivation": -3 },
-      "text": { "success": "{이름:은/는} 정해 둔 연습을 마쳤다. 아까 막혔던 부분이 조금 나아졌다.", "fail": "{이름:은/는} 같은 구간을 되풀이했다. 애쓴 만큼 진도가 나지는 않았다.", "great": "{이름:은/는} 막히던 구간을 넘었다. 다시 해 봐도 동작이 훨씬 자연스럽다.", "botch": "{이름:은/는} 무리해서 연습을 이어 갔다. 피로에 비해 얻은 것이 적었다." },
+      "text": { "success": "{이름:은/는} 정해 둔 연습을 마쳤다. 아까 막혔던 부분이 조금 나아졌다.", "fail": "{이름:은/는} 같은 구간을 되풀이했다. 애쓴 만큼 진도가 나지는 않았다.", "great": "{이름:은/는} 막히던 구간을 넘었다. 다시 해 봐도 흐름이 끊기지 않았다.", "botch": "{이름:은/는} 무리해서 연습을 이어 갔다. 피로에 비해 얻은 것이 적었다." },
       "approaches": [
         { "id": "vocal", "label": "보컬 위주", "mod": 0, "grow": "vocal" },
         { "id": "dance", "label": "댄스 위주", "mod": 0, "grow": "dance" },
@@ -96,7 +96,7 @@
       "id": "rel_mediate", "area": "관계", "name": "갈등 중재", "arity": 2, "minutes": 120, "skill": "mediate", "apt": "feel", "energy": 7,
       "success": { "pair.crack": -6, "m.rapport": 1.5, "pmem:갈등_해소:3": 1, "resolve:숙소_마찰": 1, "resolve:파트_뺏김": 1, "resolve:공로_침해": 1, "resolve:약속_위반": 1 },
       "fail": { "pair.crack": 1.5, "m.rapport": -1 },
-      "text": { "success": "{이름A:과/와} {이름B}의 이야기를 차례로 들었다. 쌓였던 오해가 조금 풀렸다.", "fail": "{이름A:과/와} {이름B}의 이야기를 들었다. 서로 말하지 않은 부분이 남은 듯하다.", "great": "{이름A:이/가} 먼저 사과했고 {이름B:이/가} 이를 받아들였다. 굳은 분위기가 풀렸다.", "botch": "중재 과정에서 한쪽 편을 든 것처럼 보였다. 오히려 서로의 불만이 커졌다." },
+      "text": { "success": "{이름A:과/와} {이름B}의 이야기를 차례로 들었다. 쌓였던 오해가 조금 풀렸다.", "fail": "{이름A:과/와} {이름B}의 이야기를 들었다. 서로 말하지 않은 부분이 남은 듯하다.", "great": "{이름A:이/가} 먼저 사과할 뜻을 밝혔고 {이름B:이/가} 받아들였다. 불편했던 기색이 누그러졌다.", "botch": "중재 과정에서 한쪽 편을 든 것처럼 보였다. 오히려 서로의 불만이 커졌다." },
       "approaches": [
         { "id": "apart", "label": "따로따로 만나기", "mod": 5, "minutes": 60 },
         { "id": "together", "label": "한자리에 앉히기", "mod": -5, "scale": 1.4 },
@@ -129,7 +129,7 @@
       "id": "ext_meeting", "area": "대외", "name": "섭외 미팅", "arity": 0, "minutes": 180, "skill": "network", "apt": "talk", "energy": 6,
       "success": { "group.popularity": 1, "co.balance": 600000, "co.trust": 2 },
       "fail": { "co.trust": -1 },
-      "text": { "success": "지역 행사 담당자와 출연 조건을 맞췄다. 무대에 설 기회를 잡았다.", "fail": "미팅은 끝났지만 제안이 성사되지 않았다. 아쉬운 마음으로 돌아왔다.", "great": "미팅 반응이 기대 이상이었다. 출연 조건도 순조롭게 맞춰졌다.", "botch": "약속 시간이 어긋났다. 담당자가 자리를 떠나 미팅도 성사되지 않았다." },
+      "text": { "success": "담당자와 출연 조건을 맞췄다. 팀을 알릴 기회가 생겼다.", "fail": "미팅은 끝났지만 제안이 성사되지 않았다. 아쉬운 마음으로 돌아왔다.", "great": "미팅 반응이 기대 이상이었다. 출연 조건도 순조롭게 맞춰졌다.", "botch": "약속 시간이 어긋났다. 담당자가 자리를 떠나 미팅도 성사되지 않았다." },
       "approaches": [
         { "id": "small", "label": "작은 행사라도 잡는다", "mod": 15, "scale": 0.7 },
         { "id": "tv", "label": "방송 출연을 노린다", "mod": -15, "scale": 1.8 },
@@ -140,7 +140,7 @@
       "id": "ext_fee", "area": "대외", "name": "출연료 협상", "arity": 0, "minutes": 120, "skill": "negotiate", "apt": "talk", "energy": 5,
       "success": { "co.balance": 500000, "co.trust": 1 },
       "fail": { "co.balance": 100000 },
-      "text": { "success": "출연료를 처음 제시액보다 높게 조율했다. 협상 결과가 생각보다 괜찮다.", "fail": "원하던 조건을 얻지 못했다. 상대가 제시한 낮은 금액으로 정리했다.", "great": "상대가 추가 조건까지 받아들였다. 처음보다 훨씬 유리한 협상이 됐다.", "botch": "협상이 막판까지 꼬였다. 기대한 출연료를 거의 확보하지 못했다." },
+      "text": { "success": "출연 조건을 정리했다. 회사에 돌아오는 몫도 나쁘지 않다.", "fail": "원하던 조건을 얻지 못했다. 상대가 제시한 낮은 금액으로 정리했다.", "great": "기대보다 유리한 조건으로 이야기가 끝났다. 이번 출연료는 성과가 뚜렷하다.", "botch": "협상이 막판까지 꼬였다. 기대한 출연료를 거의 확보하지 못했다." },
       "approaches": [
         { "id": "accept", "label": "제시액 수락", "mod": 40, "scale": 0.4 },
         { "id": "counter", "label": "역제안", "mod": 0, "need": { "negotiate": 1 } },
@@ -162,7 +162,7 @@
       "id": "pr_statement", "area": "여론", "name": "대응 문안", "arity": 0, "minutes": 60, "skill": "press", "apt": "talk", "energy": 4,
       "success": { "group.opinion": 4, "group.fandom": 0.5 },
       "fail": { "group.opinion": -2 },
-      "text": { "success": "공지 문안을 정리해 공개했다. 들끓던 반응이 조금씩 잦아들었다.", "fail": "공지가 의도와 다르게 읽혔다. 오히려 논란에 불을 붙인 모양이다.", "great": "팬들이 공지 내용을 근거로 오해를 바로잡았다. 분위기가 눈에 띄게 풀렸다.", "botch": "공지의 표현이 문제 삼아졌다. 캡처가 돌면서 비판이 더 거세졌다." },
+      "text": { "success": "논란이 더 번지지 않았다. 들끓던 반응도 조금씩 잦아들었다.", "fail": "논란을 가라앉히지 못했다. 반응이 오히려 더 날카로워졌다.", "great": "오해가 빠르게 풀렸다. 팀을 두둔하는 목소리도 또렷해졌다.", "botch": "논란이 오히려 더 번졌다. 비판이 쉽게 잦아들 기미는 없다." },
       "approaches": [
         { "id": "apology", "label": "사과부터", "mod": 5, "always": { "co.trust": -1 } },
         { "id": "explain", "label": "사실관계 해명", "mod": 0 },
