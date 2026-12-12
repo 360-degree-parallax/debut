@@ -1,0 +1,24 @@
+{
+  "status": "가안",
+  "source": "07-ideation/illustration-placement-2026-12-12.md (DEC-123 표정 고르기 규칙). 파일 이름이 사람마다 달라 공통 표정 이름표로 맞춤. 일러스트가 있는 사람 = 대표 · T01 · T02 · T03 · T20(Codex standing 브랜치). 사용자 확정 전.",
+  "_about": "folder = public 기준 일러스트 폴더 · file = 확장자(webp). common = 공통 이름표 → 사람별 파일 이름(이름표에 없는 사람 · 표정은 neutral). moodMap = 게임의 얼굴 기분(core/face.ts FaceMood · 대화 별칭)을 공통 이름표로. 표정은 장면 · 통화의 기분에서만 고름(숨김 값으로 안 고름). 이름표 밖 값은 neutral.",
+  "folder": "roster/illustration/standing/",
+  "motion": "idle",
+  "ext": "webp",
+  "people": {
+    "ceo": { "neutral": "neutral", "smile": "smile", "ok": "permission", "stern": "neutral" },
+    "T01": { "neutral": "neutral", "smile": "smile", "focus": "focused", "stern": "provocative", "down": "annoyed", "surprise": "surprised", "ok": "smile" },
+    "T02": { "neutral": "neutral", "smile": "smile", "focus": "direction", "stern": "control", "down": "tired", "ok": "smile" },
+    "T03": { "neutral": "neutral", "smile": "smile", "focus": "neutral", "down": "hurt", "ok": "smile" },
+    "T20": { "neutral": "neutral", "smile": "confident", "focus": "competitive", "stern": "objecting", "down": "pensive", "ok": "smile" }
+  },
+  "moodMap": {
+    "flat": "neutral",
+    "base": "neutral",
+    "smile": "smile",
+    "down": "down",
+    "cry": "down",
+    "serious": "stern",
+    "upset": "down"
+  }
+}

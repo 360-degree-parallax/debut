@@ -1,4 +1,4 @@
-// 그림 목록 가상 모듈(+ 배경음 목록 virtual:bgm) `virtual:art`: public/roster/pixel/** · public/scene/* 에 있는 png 경로(public 기준)를 정렬해 내보냄.
+// 그림 목록 가상 모듈(+ 배경음 목록 virtual:bgm) `virtual:art`: public/roster/pixel/** · public/roster/illustration/** · public/scene/* 에 있는 png 경로(public 기준)를 정렬해 내보냄.
 // 빌드 · dev · vitest 모두 같은 플러그인(vite.config.ts). 새 그림을 넣고 다시 빌드하면 자동 반영(dev는 파일을 넣고 빼면 바로).
 import { readdirSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
@@ -9,7 +9,7 @@ const RESOLVED = '\0' + ID;
 const BGM_ID = 'virtual:bgm';
 const BGM_RESOLVED = '\0' + BGM_ID;
 const BGM_ROOT = 'audio';
-const ROOTS = ['roster/pixel', 'scene', 'cards'];
+const ROOTS = ['roster/pixel', 'roster/illustration', 'scene', 'cards'];
 
 function walk(pub, rel, out) {
   let names;

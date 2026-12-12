@@ -130,3 +130,17 @@
 /* 멤버 상세 아래 고정 줄: 선물하기 · 면담 */
 .nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: var(--p-bg, var(--bg)); }
 .nb-detail .pf-acts button { min-height: 44px; }
+
+/* 일러스트(DEC-123): 있으면 오른쪽에 크게(무릎 위 · 아래 페이드), 글은 왼쪽. 없으면 위 도트 얼굴 · 몸 그대로. */
+.nb-hero.has-illust { min-height: 300px; }
+.nb-hero.has-illust .nb-hero-in { position: relative; min-height: 300px; align-items: flex-end; }
+.nb-hero.has-illust .nb-hero-txt { flex: 1 1 54%; max-width: 54%; position: relative; z-index: 1; }
+.nb-illust { position: absolute; right: 0; top: 0; bottom: 0; width: 48%; display: block; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
+.nb-illust .illust-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom right; display: block; }
+@media (max-width: 400px) {
+  .nb-hero.has-illust, .nb-hero.has-illust .nb-hero-in { min-height: 0; }
+  .nb-hero.has-illust .nb-hero-in { flex-direction: column; align-items: stretch; gap: 0; padding-top: 0; }
+  .nb-hero.has-illust .nb-illust { position: relative; width: 100%; height: 220px; flex: none; }
+  .nb-hero.has-illust .nb-illust .illust-img { object-position: bottom center; }
+  .nb-hero.has-illust .nb-hero-txt { max-width: none; flex: none; padding: 0 14px 4px; }
+}

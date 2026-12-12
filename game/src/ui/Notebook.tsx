@@ -10,6 +10,7 @@ import { HeardNotes } from './Chat';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';
 import { MemberFace } from './Face';
+import { IllustImg, useIllust } from './Illust';
 import { BodySprite } from './BodySprite';
 import { FeedNotes } from './Feed';
 import { runSceneOf } from './Npc';
@@ -123,17 +124,22 @@ function MembersTab({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: 
 
 function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; run: Run; back: () => void; goRoom?: (id: string) => void }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
+  const illust = useIllust(id, 'neutral');
+  const [illustBad, setIllustBad] = useState<string | null>(null);
   if (!d) return null;
   const { card } = d;
+  const big = illust && illustBad !== illust ? illust : null;
   const scene = runSceneOf('practice_group', '실력');
   return (
     <article class="nb-detail" aria-label={`${card.name} 자세히`}>
       <div class="nb-dhead">
         <button class="nb-back" onClick={back}>멤버 목록</button>
       </div>
-      <div class="nb-hero" style={scene ? { '--scene': `url("${portraitUrl(scene)}")` } : undefined}>
+      <div class={`nb-hero ${big ? 'has-illust' : ''}`} style={scene ? { '--scene': `url("${portraitUrl(scene)}")` } : undefined}>
         <div class="nb-hero-in">
-          <div class="nb-pics"><span class="nb-dname"><MemberFace id={id} size={160} /></span><BodySprite id={id} scale={2} className="body-stand" /></div>
+          {big
+            ? <span class="nb-illust" aria-hidden="true"><IllustImg src={big} onFail={() => setIllustBad(big)} /></span>
+            : <div class="nb-pics"><span class="nb-dname"><MemberFace id={id} size={160} /></span><BodySprite id={id} scale={2} className="body-stand" /></div>}
           <div class="nb-hero-txt">
             <b class="pf-name nb-hname">{card.name}</b>
             {card.position && <span class="muted small">{card.position}</span>}
