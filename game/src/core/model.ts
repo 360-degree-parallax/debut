@@ -3,6 +3,7 @@ import type { ActivityState } from './activity';
 // 이름(한국어 표기)은 labels.ts에. 코드 id는 영어로 고정.
 import type { ChatState } from './chat-model';
 import type { BondState } from './bonds';
+import type { RaisingState } from './raising';
 import type { NamingState } from './naming';
 import type { LifeState } from './life';
 import type { TeamState } from './team';
@@ -142,6 +143,8 @@ export interface ResultCard {
   slot?: SlotId;
   /** 강한 연출(첫 방송 · 평가일 · 데뷔 무대 · 급한 일, today.ts runStrong) — 주사위를 길게 */
   strong?: boolean;
+  /** DEC-120 ⑤ 이 칸에 붙은 조합 보너스(글 키만, raising.ts comboText) */
+  combo?: { id: string; labelKey: string };
 }
 
 export interface Incident {
@@ -332,6 +335,8 @@ export interface GameState {
   alumni?: AlumniState | null;
   /** 결과 후속 기록(P0-3, followup.ts): 업무 결과 → 사내 기록 · LINK 톡 · 다음 아침 대응 카드. 없으면 처음 기록할 때 만듦(선택 칸 — 판 번호 그대로 6) */
   followups?: FollowState | null;
+  /** DEC-120 ④ 익숙함 · ⑤ 조합 오전 기록 · ⑥ 주간 요청(raising.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 빈 값으로 읽음) */
+  raising?: RaisingState | null;
 }
 
 /** 회사 운영 기록(company.ts). 숫자는 화면에 장부로만 보임 · 대표 성향은 여기 없음. */

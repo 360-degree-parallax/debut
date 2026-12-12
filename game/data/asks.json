@@ -1,0 +1,77 @@
+{
+  "status": "가안",
+  "_todo": "codex",
+  "_about": "DEC-120 ⑥ 주간 요청 글(엔진은 src/core/raising.ts). 모든 값은 자리글 — Codex가 씀. 키: labels.<ceo|member>.<요청 종류> = 이번 주 요청 한 줄(칸: {이름} 요청한 멤버(대표 요청이면 없음) · {n} 횟수), outcome.<reward|miss>.<ceo|member> = 주 끝 결과 한 줄(숫자 없이 「기뻐했다 · 서운해했다」 식, 칸: {이름}), head = 요청 목록 제목. 요청 종류: practice 연습 · vocal 보컬 연습 · dance 댄스 연습 · variety 예능 업무 · rest 휴식 · talk 대화 · meal 같이 밥 먹기. 숨김 값 낱말(라포 · 가드 · 케미 …)과 숫자 효과는 쓰지 않는다",
+  "head": {
+    "text": "(자리글) 이번 주 요청",
+    "_todo": "codex"
+  },
+  "labels": {
+    "ceo": {
+      "practice": {
+        "text": "(자리글) 대표의 요청 · 연습 {n}번",
+        "_todo": "codex"
+      },
+      "variety": {
+        "text": "(자리글) 대표의 요청 · 예능 업무 {n}번",
+        "_todo": "codex"
+      },
+      "rest": {
+        "text": "(자리글) 대표의 요청 · 휴식 {n}번",
+        "_todo": "codex"
+      }
+    },
+    "member": {
+      "practice": {
+        "text": "(자리글) {이름}의 요청 · 연습 {n}번",
+        "_todo": "codex"
+      },
+      "vocal": {
+        "text": "(자리글) {이름}의 요청 · 보컬 연습 {n}번",
+        "_todo": "codex"
+      },
+      "dance": {
+        "text": "(자리글) {이름}의 요청 · 댄스 연습 {n}번",
+        "_todo": "codex"
+      },
+      "variety": {
+        "text": "(자리글) {이름}의 요청 · 예능 업무 {n}번",
+        "_todo": "codex"
+      },
+      "rest": {
+        "text": "(자리글) {이름}의 요청 · 휴식 {n}번",
+        "_todo": "codex"
+      },
+      "talk": {
+        "text": "(자리글) {이름}의 요청 · 대화 {n}번",
+        "_todo": "codex"
+      },
+      "meal": {
+        "text": "(자리글) {이름}의 요청 · 같이 밥 먹기 {n}번",
+        "_todo": "codex"
+      }
+    }
+  },
+  "outcome": {
+    "reward": {
+      "ceo": {
+        "text": "(자리글) 대표가 흡족해했다",
+        "_todo": "codex"
+      },
+      "member": {
+        "text": "(자리글) {이름}이 기뻐했다",
+        "_todo": "codex"
+      }
+    },
+    "miss": {
+      "ceo": {
+        "text": "(자리글) 대표가 아쉬워했다",
+        "_todo": "codex"
+      },
+      "member": {
+        "text": "(자리글) {이름}이 서운해했다",
+        "_todo": "codex"
+      }
+    }
+  }
+}

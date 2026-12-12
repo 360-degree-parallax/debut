@@ -130,7 +130,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes: diff(before, snapshot(st, R)),
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
-    ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}),
+    ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
   });
   feedOnTask(st, R, r); // SNS 신호(DEC-087)
   recordJoint(st, R, r.order.task, r.approach.id, r.roll.grade, r.event.id); // 첫 이틀 튜토리얼 기록(새 저장만, 결과마다 한 번)

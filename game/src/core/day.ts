@@ -16,6 +16,7 @@ import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify } from './relations';
+import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
 import { snapshot, type Snapshot } from './report';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
@@ -104,7 +105,9 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     if (st.minute >= st.running.endsAt) {
       const before = snapshot(st, R);
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
+      shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
       applyEvent(st, res.event, R);
+      recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);
       recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
       hooks.onTask?.(st, res, before);
@@ -149,9 +152,11 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
   const idleHours = (R.workdayMinutes - worked) / 60;
   st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : F.dailyRecovery.energy + idleHours * R.energyRecovery.perIdleHour));
+  familiarNight(st, R); // DEC-120 익숙함 회복(날짜가 넘어가기 전)
   chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
   st.day += 1;
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루
+  asksNight(st, R, F); // DEC-120 주간 요청: 주 끝 정산 · 월요일 새 요청
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
   reclassify(st, R);

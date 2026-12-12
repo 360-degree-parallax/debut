@@ -10,6 +10,7 @@ import tutorialJson from '../../data/tutorial.json';
 import type { ProgramDef, ProgramPeriod, Rules } from './config';
 import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
+import { comboPreview, type ComboView } from './raising';
 import { forceIncident, incidentDef } from './incidents';
 import { followCards, markCard } from './followup';
 import { IDOL_TYPES, idolMargin } from './idol';
@@ -584,15 +585,18 @@ export interface SlotPlan {
   preview: TaskPreview | null;
   /** energy = 두 칸 기력이 지금 기력보다 많음 · sameMember = 같은 멤버가 두 칸 연달아 · shift = 오전 결과로 오후 가능성이 달라질 수 있음 */
   conflicts: SlotConflict[];
+  /** DEC-120 ⑤ 오후 칸에만: 오전 업무와 정해진 짝이면 조합(글 키 · 오르는 공개 값 이름) */
+  combo: ComboView | null;
 }
 export function slotPlans(st: GameState, R: Rules): SlotPlan[] {
   const out: SlotPlan[] = SLOTS.map((slot) => {
     const p = st.hand?.slots[slot] ?? null;
     const o = slotOrder(st, slot, R);
     const order = o ? { task: o.task, approach: o.approach, members: o.members } : null;
-    return { slot, kind: p ? p.type : 'empty', locked: isLocked(st, slot), order, preview: order ? previewOrder(st, order, R, slot) : null, conflicts: [] };
+    return { slot, kind: p ? p.type : 'empty', locked: isLocked(st, slot), order, preview: order ? previewOrder(st, order, R, slot) : null, conflicts: [], combo: null };
   });
   const [am, pm] = out as [SlotPlan, SlotPlan];
+  if (am.order && pm.order) pm.combo = comboPreview(st, am.order, pm.order, R);
   const cost = (x: SlotPlan) => x.preview?.energy ?? 0;
   if (cost(am) + cost(pm) > st.manager.energy) { am.conflicts.push('energy'); pm.conflicts.push('energy'); }
   const both = am.order && pm.order ? am.order.members.filter((id) => pm.order!.members.includes(id)) : [];

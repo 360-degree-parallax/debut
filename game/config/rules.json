@@ -2242,5 +2242,59 @@
       "status": "가안",
       "source": "저장 크기 — 결과 기록은 최근 60건만"
     }
+  },
+  "raising": {
+    "_about": "DEC-120 ④ 익숙함 · ⑤ 조합 보너스 · ⑥ 주간 요청. 엔진은 src/core/raising.ts. 모두 가안.",
+    "familiarity": {
+      "value": {
+        "mults": [1, 0.8, 0.6, 0.4],
+        "cap": 4,
+        "dayRecovery": 1,
+        "restExtra": 1,
+        "rest": ["rest_dorm", "rest_one", "rest_out", "sched_rest"],
+        "skip": ["train_drill", "practice_group"]
+      },
+      "status": "가안",
+      "source": "DEC-120 ④ 익숙함 — (멤버 · 업무 · 키우는 축)마다 셈 n(접근 방식마다 축이 다른 업무는 축별로: 보컬만 계속이면 익숙, 보컬 → 댄스는 다른 연습. tests/balance.test.ts 시뮬 근거): 성장이 있는 업무를 칸에서 마칠 때마다 +1(최대 cap), 하루가 끝날 때 그 업무를 안 한 날은 −dayRecovery, 그날 쉬는 업무(rest)를 했으면 모든 셈 −restExtra 더. 성장 배율 = mults[min(n, 끝)] (1 · 80 · 60 · 40%). 체력 · 숨김 관계 효과는 안 줄임. skip = 특별 훈련 주간 전용 업무(train_drill) · 연습 맡기기(practice_group, 빈 칸 기본값 · 전원에게 고르게 조금이라 늘 100%, 시뮬 결과 DEC-120) · 활동기 일정은 늘 건너뜀"
+    },
+    "combo": {
+      "value": {
+        "pairs": [
+          { "id": "vocal_stage", "am": { "tasks": ["train_solo"], "approaches": ["vocal"] }, "pm": { "tasks": ["train_variety"], "approaches": ["camera"] }, "bonus": { "m.grow@stage": 0.3 } },
+          { "id": "practice_rest", "am": { "tasks": ["practice_group", "train_solo", "train_joint", "train_team4"] }, "pm": { "tasks": ["rest_dorm", "rest_one", "rest_out", "sched_rest"] }, "bonus": { "m.stamina": 5 } },
+          { "id": "variety_fan", "am": { "tasks": ["train_variety", "field_shoot"] }, "pm": { "tasks": ["pr_fan"] }, "bonus": { "group.popularity": 0.5 } },
+          { "id": "talk_practice", "am": { "tasks": ["care_talk", "rel_meal"] }, "pm": { "tasks": ["train_solo", "train_joint", "train_team4", "practice_group"] }, "bonus": { "m.motivation": 2 } },
+          { "id": "report_meeting", "am": { "tasks": ["co_report"] }, "pm": { "tasks": ["ext_meeting", "ext_fee"] }, "bonus": { "co.trust": 1 } }
+        ]
+      },
+      "status": "가안",
+      "source": "DEC-120 ⑤ 조합 보너스 — 같은 날 오전 → 오후가 정해진 짝(am · pm 업무 · 방식)이고 오전을 마쳤고 오후 판정이 성공 이상이면 오후 결과에 보너스(공개 값만). 위에서부터 처음 맞는 짝 하나. m. 키는 오후 대상 멤버(없으면 전원). 값 크기는 가안(성공 효과의 1/3 안팎)"
+    },
+    "asks": {
+      "value": {
+        "newSaveStartDay": 7,
+        "minPartialDays": 4,
+        "countWeights": [6, 4],
+        "kinds": [
+          { "id": "practice", "who": ["ceo", "member"], "tasks": ["practice_group", "train_solo", "train_joint", "train_team4"], "need": [2, 3] },
+          { "id": "vocal", "who": ["member"], "tasks": ["train_solo"], "approaches": ["vocal"], "need": [2, 2] },
+          { "id": "dance", "who": ["member"], "tasks": ["train_solo"], "approaches": ["dance"], "need": [2, 2] },
+          { "id": "variety", "who": ["ceo", "member"], "tasks": ["train_variety", "field_shoot"], "need": [1, 1], "requires": "debuted" },
+          { "id": "rest", "who": ["ceo", "member"], "tasks": ["rest_dorm", "rest_one", "rest_out", "sched_rest"], "need": [1, 1] },
+          { "id": "talk", "who": ["member"], "tasks": ["care_talk"], "need": [1, 1] },
+          { "id": "meal", "who": ["member"], "tasks": ["rel_meal"], "need": [1, 1] }
+        ],
+        "reward": {
+          "ceo": { "co.balance": 200000, "co.trust": 1 },
+          "member": { "m.motivation": 3, "m.mental": 2 }
+        },
+        "penalty": {
+          "ceo": { "co.trust": -0.5 },
+          "member": { "m.motivation": -2, "m.mental": -1 }
+        }
+      },
+      "status": "가안",
+      "source": "DEC-120 ⑥ 주간 요청 — 달력 월요일 아침에 1~2개(countWeights = 1개 · 2개 비중), 난수는 게임 난수 상태에서 뽑음(상태를 안 흔듦). 새 저장은 newSaveStartDay(= DAY 8, 날 7) 이후 첫 주부터(그날이 주 중간이면 남은 날이 minPartialDays 이상일 때 부분 주로 시작, 횟수는 남은 날 절반으로 낮춤), 옛 저장은 다음 월요일부터. requires debuted = 데뷔한 뒤에만. 주 끝(다음 월요일 아침)에 채웠으면 reward · 못 채웠으면 penalty(공개 값 · 숫자는 화면에 안 보임, 「기뻐했다 · 서운해했다」 글 키만). 공백기 주간 모드가 끼면 그 주 요청은 없던 일(상 · 벌 없음). 돈 +는 events.ts가 업무 수입 배율(company.workIncome)을 곱함. 벌 신임 −0.5는 tests/money-balance.test.ts(연습 위주 대출 비율)가 −1에서 깨져 낮춤"
+    }
   }
 }

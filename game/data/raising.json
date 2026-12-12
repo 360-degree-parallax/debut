@@ -1,0 +1,45 @@
+{
+  "status": "가안",
+  "_todo": "codex",
+  "_about": "DEC-120 ④ 익숙함 · ⑤ 조합 보너스 글(엔진은 src/core/raising.ts). 모든 값은 자리글 — Codex가 씀. combo.<조합 id> = 결과 카드에 붙는 한 줄(vocal_stage 보컬 → 무대감 · practice_rest 연습 → 휴식 · variety_fan 예능 → 팬 소통 · talk_practice 대화 → 연습 · report_meeting 보고 → 미팅), familiar.<1~3> = 카드 익숙함 칸 설명(1 조금 익숙 · 2 익숙 · 3 아주 익숙, 오르는 몫이 줄었다는 뜻), familiarHead = 익숙함 이름. 숫자 · 숨김 값 낱말은 쓰지 않는다",
+  "familiarHead": {
+    "text": "(자리글) 익숙함",
+    "_todo": "codex"
+  },
+  "familiar": {
+    "1": {
+      "text": "(자리글) 조금 익숙해졌다",
+      "_todo": "codex"
+    },
+    "2": {
+      "text": "(자리글) 꽤 익숙해졌다",
+      "_todo": "codex"
+    },
+    "3": {
+      "text": "(자리글) 아주 익숙해졌다",
+      "_todo": "codex"
+    }
+  },
+  "combo": {
+    "vocal_stage": {
+      "text": "(자리글) 보컬 연습 뒤 무대 연습, 호흡이 맞았다",
+      "_todo": "codex"
+    },
+    "practice_rest": {
+      "text": "(자리글) 연습 뒤 푹 쉬어 회복이 빨랐다",
+      "_todo": "codex"
+    },
+    "variety_fan": {
+      "text": "(자리글) 예능 뒤 팬 소통으로 이어졌다",
+      "_todo": "codex"
+    },
+    "talk_practice": {
+      "text": "(자리글) 얘기를 나눈 뒤라 연습이 즐거웠다",
+      "_todo": "codex"
+    },
+    "report_meeting": {
+      "text": "(자리글) 보고를 마치고 미팅에 나서 말이 잘 통했다",
+      "_todo": "codex"
+    }
+  }
+}
