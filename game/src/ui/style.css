@@ -233,7 +233,7 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .mb-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .mb-head .small { margin-left: auto; }
 .mb-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
-.mb-tabs button { min-height: 40px; white-space: nowrap; flex: 0 0 auto; }
+.mb-tabs button { min-height: var(--tap); white-space: nowrap; flex: 0 0 auto; }
 .mb-tabs i { font-style: normal; background: var(--t-urgent); color: var(--t-urgent-ink); border-radius: 9px; padding: 0 6px; font-size: var(--fs-2xs); margin-left: 4px; }
 .mb-body { min-height: 180px; }
 .mb-body h3:first-child { margin-top: 0; }
