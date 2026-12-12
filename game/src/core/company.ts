@@ -29,6 +29,8 @@ export interface CompanyRules {
   keepHistory: number;
   /** 업무 · 사건 · 공백기 행동이 버는 돈 배율(분류 없는 + 잔고 변화, events.ts). 없으면 1. */
   workIncome?: number;
+  /** 코어팬 바닥(2026-12-12 손질 2): 수입 계산의 인기 · 팬덤 = max(그 값, 코어팬 1000명당 이 값). 무대로 모은 팬이 음원 · 굿즈를 받쳐 줌. 없으면 0. */
+  coreFloor?: { popularity: number; fandom: number };
 }
 
 /** 장부 분류 이름(화면에 보임). */
@@ -51,6 +53,14 @@ type Group = GameState['group'];
 export function opinionFactor(opinion: number, C: CompanyRules): number {
   const O = C.opinionFactor;
   return Math.max(O.min, Math.min(O.max, 1 + (opinion - O.mid) * O.perPoint));
+}
+
+/** 수입에 쓰는 인기 · 팬덤: 코어팬(활동 무대로 모은 팬, 명) 바닥을 넣음. 화면 값(group)은 안 바뀜. */
+export function incomeGroup(g: Group, coreFans: number, C: CompanyRules): Group {
+  const F = C.coreFloor;
+  if (!F || coreFans <= 0) return g;
+  const k = coreFans / 1000;
+  return { ...g, popularity: Math.max(g.popularity, k * F.popularity), fandom: Math.max(g.fandom, k * F.fandom) };
 }
 
 /**
@@ -119,7 +129,9 @@ export function runCompanyMonth(st: GameState, R: Rules, month: number, goalsDon
   const days = Math.max(0, st.day - from);
   const share = Math.min(1, days / R.idol.monthDays);
   if (share > 0) {
-    const inc = monthlyIncome(st.group, st.company.tier, C, share);
+    const a = st.activity;
+    const coreFans = a ? st.members.reduce((x, m) => x + (a.core[m.id] ?? 0), 0) * R.activity.fans.perCore : 0; // activity.ts fansOf의 core와 같은 식
+    const inc = monthlyIncome(incomeGroup(st.group, coreFans, C), st.company.tier, C, share);
     const deltas: Delta[] = [];
     for (const k of ['music', 'event', 'goods'] as const) if (inc[k]) deltas.push({ kind: 'company', key: 'balance', by: inc[k], cat: INCOME_CAT[k] });
     const act = Math.round((C.activityPerMonth[st.company.tier] ?? 0) * share);
