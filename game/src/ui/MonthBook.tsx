@@ -60,7 +60,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
             <ol class="mr-items">
               {Array.from({ length: n }, (_, i) => {
                 const l = lines[i];
-                return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{l.text}</> : <span class="mr-empty">{i + 1}</span>}</li>;
+                return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{l.text}</> : <span class="mr-empty" aria-hidden="true">—</span>}</li>;
               })}
             </ol>
             {sub && <p class="mr-memo"><span class="mr-memo-from">{U.approverCeo}</span>{sub.memo}</p>}
