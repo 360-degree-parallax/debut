@@ -114,7 +114,10 @@ export interface TaskResult {
 }
 
 export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules): TaskResult {
-  const def = taskDef(order.task);
+  const source = taskDef(order.task);
+  const c = st.studio?.checkIn;
+  const special = c?.special && c.day === st.day && c.answer === "yes" && c.uid === order.uid && c.job.task === order.task;
+  const def = special && source ? { ...source, nocheck: true } : source;
   const appr = def && approachOf(def, order.approach);
   if (!def || !appr) throw new Error(`없는 업무: ${order.task}/${order.approach}`);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)

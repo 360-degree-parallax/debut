@@ -1,3 +1,4 @@
+import {boostOpportunity} from './opportunity';
 import { points } from './points';
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
@@ -114,6 +115,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       const before = snapshot(st, R);
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
       shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
+      boostOpportunity(st,res,R);
       applyEvent(st, res.event, R);
       recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);

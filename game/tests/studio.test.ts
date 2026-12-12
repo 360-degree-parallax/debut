@@ -233,3 +233,61 @@ it('개별 활동 기본값과 직접 지정, 여섯 조합',()=>{
  expect(activity(s,w,talk,'T02')).toBe('rest');
  expect(new Set(ST.pairs.map(p=>[p.a,p.b].sort().join())).size).toBe(6);
 });
+
+import {specialOption} from '../src/core/studio';
+import maps from '../data/studio-map.json';
+import {boostOpportunity} from '../src/core/opportunity';
+import {resolveTask} from '../src/core/tasks';
+import {Rng} from '../src/core/rng';
+
+it('각 장소 그림, 같은 네 자리와 터치 간격',()=>{
+ expect(maps.positions).toEqual([12.5,37.5,62.5,87.5]);
+ expect(new Set(maps.rooms.map(r=>r.id)).size).toBe(6);
+ for(const room of maps.rooms){
+   expect(Object.keys(import.meta.glob('../public/studio/*.webp'))).toContain('../public/studio/'+room.id+'.webp');
+ }
+});
+for(const goal of [0,1,2,3])it('특기 선택 조건과 저장 복귀 · '+goal,()=>{
+ let s=setup(),w=draft(s,R,goal);w.jobs=[practice];
+ expect(launch(s,w,R,true)).toBe(true);act.start(s);act.finishAll(s);
+ const k=['route','press','coord','coach'][goal]!;
+ s.manager.xp[k]=0;
+ expect(answerCheckIn(s,R,'special')).toBe(false);
+ s.manager.xp[k]=20;
+ if(goal!==2)expect(specialOption(s,R).open).toBe(false);
+ s.studio!.receipts.push({parallel:{},minutes:120,id:'earlier',day:s.day,title:'완료',approach:'vocal',grade:'success',task:['practice_group','care_talk','rest_dorm','train_solo'][goal]!,members:['T03','T01'],note:''});
+ if(goal===3){
+   const m=s.members.find(x=>x.id==='T01')!;
+   m.state.stamina=3;expect(answerCheckIn(s,R,'special')).toBe(false);m.state.stamina=100;
+ }
+ if(goal===2){
+   s.manager.energy=0;expect(answerCheckIn(s,R,'special')).toBe(false);s.manager.energy=100;
+   s.queue.push({...practice,uid:'future',task:'field_shoot'});
+   expect(answerCheckIn(s,R,'special')).toBe(false);s.queue.pop();
+ }
+ expect(answerCheckIn(s,R,'special')).toBe(true);
+ s=deserialize(serialize(s));
+ expect(answerCheckIn(s,R,'special')).toBe(false);
+ const q=s.queue[0]!,res=resolveTask(s,q,s.minute,new Rng(99),R);
+ expect(res.roll.grade).toBe('success');
+ const amounts=res.event.deltas.map(d=>d.by);
+ boostOpportunity(s,res,R);
+ const delta=res.event.deltas.find((d)=>d.kind==='skill'&&d.by>0&&
+   (goal===0?d.member==='T20'&&d.skill==='stage':true)||goal===2&&d.kind==='state'&&d.stat==='stamina');
+ expect(delta).toBeDefined();
+ if(goal!==1)expect(delta!.by).toBeCloseTo(amounts[res.event.deltas.indexOf(delta!)]!*2);
+ else expect(delta!.by).toBeGreaterThan(0);
+ for(let n=0;n<12&&s.phase==='running';n++){for(const x of s.incidents)x.status='done';if(s.chat)s.chat.call=null;act.finishAll(s)}
+ expect(s.studio!.checkIn?.done).toBe(true);
+ expect(s.studio!.receipts).toHaveLength(3);
+});
+it('일반 수락은 연습 실력만 1.6배, 체력 소모는 유지',()=>{
+ const s=setup(),w=draft(s,R,0);w.jobs=[practice];
+ expect(launch(s,w,R,true)).toBe(true);act.start(s);act.finishAll(s);
+ expect(answerCheckIn(s,R,true)).toBe(true);
+ const result=resolveTask(s,s.queue[0]!,s.minute,new Rng(3),R);
+ const base=structuredClone(result.event.deltas);
+ boostOpportunity(s,result,R);
+ expect(base.some(d=>d.kind==='skill'&&d.by>0)).toBe(true);
+ result.event.deltas.forEach((d,i)=>expect(d.by).toBeCloseTo(base[i]!.by*(d.kind==='skill'?1.6:1)));
+});

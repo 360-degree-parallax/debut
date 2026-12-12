@@ -13,7 +13,7 @@ import {programsFor,previewOrder} from '../core/hand';
 import {debtStage} from '../core/pressure-state';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
-import {examLead,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
+import {examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
 import {BodySprite} from './BodySprite';
@@ -25,34 +25,58 @@ const action={dance:'안무',vocal:'보컬',rest:'휴식',phone:'연락'};
 const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const ids=['T01','T02','T03','T20'];
-export function StudioScene({s,w,j,onPick}:{s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void}){
-  const bg=j?.task.startsWith('rest')?'dorm-rooftop':'practice-small';
+import map from '../../data/studio-map.json';
+
+export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
+  const [tab,setTab]=useState('');
   const chips=memberChips(s,R);
-  return <div class="st-scene" style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+bg+'.webp')+')'}}>
-    <strong>{j?taskDef(j.task)?.name:'오늘의 연습'} · {clock(s.minute)}</strong>
-    {s.members.map((m,i)=>{
-      const idx=ids.indexOf(m.id),mode=j?activity(s,w,j,m.id):w.duties[m.id]??modes[i%3]!;
-      const row=idx+4*modes.indexOf(mode);
-      const out=!!j&&((j.task==='field_escort'&&j.members.includes(m.id))||(dilemma(s,w)&&[0,2].includes(route(w))&&m.id==='T01'));
-      const away=w.jobs.some(o=>o.task==='care_leave'&&o.members.includes(m.id));
-      const separate=out||away;
-      const scene=out?'backstage':'dorm-rooftop';
-      return <button type="button" onClick={()=>onPick(m.id)} key={m.id} data-action={mode} style={separate?{backgroundImage:'url('+portraitUrl('scene/portrait/'+scene+'.webp')+')',backgroundSize:'cover',backgroundPosition:'center'}:{}}>
-        {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.png')+')',backgroundPositionY:-64*row+'px'}}/>}
-        <span>{m.name}<small>{out?'방송국':away?'휴가':action[mode]}{chips[i]?.low?' · 주의':''}</small></span>
-      </button>})}
+  const practice=s.minute>=map.nightAt?'night':'day';
+  const base=map.rooms.find(r=>j&&(r.tasks.includes(j.task)||r.tasks.includes(j.task+':'+j.approach)))?.id??practice;
+  const people=s.members.map((m,i)=>{
+    const mode=j?activity(s,w,j,m.id):w.duties[m.id]??modes[i%3]!;
+    const away=w.jobs.some(o=>o.task==='care_leave'&&o.members.includes(m.id));
+    const out=j&&dilemma(s,w)&&[0,2].includes(route(w))&&m.id==='T01';
+    const local=j?.members.length&&!j.members.includes(m.id)&&['tv','dorm','record','office'].includes(base);
+    const room=away?'dorm':out?'tv':local?practice:base;
+    return {m,i,mode,room,away};
+  });
+  const rooms=map.rooms.filter(r=>people.some(p=>p.room===r.id));
+  const current=rooms.find(r=>r.id===tab)??rooms.find(r=>r.id===base)??rooms[0];
+  if(!current)return null;
+  return <div class="st-map">
+    <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
+      <button key={r.id} type="button" aria-pressed={current.id===r.id} onClick={()=>setTab(r.id)}>{r.name} · {people.filter(p=>p.room===r.id).length}</button>)}
+      <time>{clock(s.minute)}</time></div>
+    <div class="st-scene" style={{backgroundImage:'url('+portraitUrl('studio/'+current.id+'.webp')+')'}}>
+      {people.map(({m,i,mode,room,away})=>{
+        if(room!==current.id)return null;
+        const idx=ids.indexOf(m.id),row=idx+4*modes.indexOf(mode);
+        const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
+        return <button key={m.id} type="button" data-action={mode} data-selected={selected===m.id} onClick={()=>onPick(m.id)}
+          style={{left:left+'%',width:100/people.length+'%'}}>
+          {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.png')+')',backgroundPositionY:row*100/15+'%'}}/>}
+          <span>{m.name}<small>{away?map.away:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
+        </button>})}
+    </div>
+    <small class="st-caption">{j?taskDef(j.task)?.name:map.idle}{people.filter(p=>p.room!==current.id).map(p=>'　'+p.m.name+' · '+map.rooms.find(r=>r.id===p.room)?.name)}</small>
   </div>;
 }
 export function StudioCall({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void}){
   const c=pendingCheckIn(s);
   if(!c)return null;
   const t=ST.interrupts[s.studio!.goal]!;
+  const opt=specialOption(s,R);
   const end=s.running!.endsAt+elapsed(s.queue);
   return <div class="studio"><StudioScene s={s} w={s.studio!} j={s.running!.order} onPick={onPick}/>
   <section class="studio st-box st-call" aria-live="polite">
     <b>일정 변경 · {t.who}　{clock(s.minute)}</b><p>{t.line}</p>
     <button onClick={()=>run(x=>answerCheckIn(x,R,true))}>{t.yes}<span class="st-reward">{t.preview}</span><small>{taskDef(c.job.task)?.name} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small></button>
     <button onClick={()=>run(x=>answerCheckIn(x,R,false))}>{t.no}<small>기존 일정 유지 · {clock(end)} 종료</small></button>
+    <button disabled={!opt.open} onClick={()=>run(x=>answerCheckIn(x,R,'special'))}>
+      {t.special}<span class="st-reward">{t.benefit}{opt.cost?' −'+opt.cost:''}</span>
+      <small>{opt.open?'가능':'잠김'} · {opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}
+      {!opt.enough&&(s.studio!.goal===2?' · 기력 부족':' · 체력 부족')} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small>
+    </button>
   </section></div>
 }
 function Growth({s,w}:{s:GameState;w:StudioState}){
@@ -73,7 +97,7 @@ export function StudioLog({s}:{s:GameState}){
   const momentText=(i:number)=>w.history?.includes(i)?ST.pairs[i]?.again:ST.pairs[i]?.text;
   const c=w.checkIn;
   const todayExtra=c?.done&&c.day===s.day&&s.phase==='night';
-  const extraText=c?.failed?'예정한 만큼 풀리지는 않았다.':ST.interrupts[w.goal]!.done;
+  const extraText=c?.failed?'예정한 만큼 풀리지는 않았다.':c?.special?ST.interrupts[w.goal]!.after:ST.interrupts[w.goal]!.done;
   const today=s.phase==='night'?moments.find(x=>x.day===s.day):null;
   return <>{todayExtra&&<section class="st-box st-moment"><b>추가 일정 · {ST.interrupts[w.goal]!.who}</b>{extraText}<div class="st-earned">{c?.earned?.slice(0,4).map(t=><span>{t}</span>)}{c?.earned&&c.earned.length>4&&<details><summary>변화 {c.earned.length-4}개 더 보기</summary>{c.earned.slice(4).map(t=><p>{t}</p>)}</details>}{!c?.earned?.length&&'실력과 컨디션 변화 없음'}</div></section>}{today&&<div class="st-box st-moment"><b>연습실에서</b>{momentText(today.index)}</div>}
   <details class="st-log" open={studioDay(s)===6&&s.phase==='night'}>
@@ -143,7 +167,7 @@ export function Studio({s,run,onPick,classic}:{s:GameState;run:Run;onPick:(id:st
     {w.calendar[d]?.task==='train_solo'&&!programs.some(p=>p.task==='train_solo'&&p.ok)&&<small>예약한 개인 연습은 지금 잡을 수 없어 다른 일정을 추천했어요.</small>}
     {intro&&d===2&&s.opening?.t4?.flags?.['junhee.how']==='avail'&&!jobs.some(j=>j.task==='train_solo'&&j.members.includes('T20'))&&<div class="st-box"><b>준희 · 연습실</b>일찍 들어간 준희가 아직 혼자 연습 중이다.
       <button disabled={!!issue(s,extra,R)} onClick={()=>put(extra)}>준희 개인 안무 연습 추가 · {taskMinutes(junhee)}분</button><small>{issue(s,extra,R)}</small></div>}
-    <StudioScene s={s} w={w} j={first} onPick={id=>setPerson(person===id?'':id)}/>
+    <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
     {request&&!need&&<div class="st-box"><b>LINK · {name(s,request.id)}</b><span>{request.ask}</span>
       <div class="st-row">{[{...solo(request.id),approach:request.mode},{task:'care_talk',members:[request.id],approach:'listen'}].map(j=>{
         const next={...w,jobs:[...jobs,j]};

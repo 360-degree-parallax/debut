@@ -1,3 +1,4 @@
+import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
 import settings from '../../config/rules.json';
 import text from '../../data/studio.json';
@@ -12,7 +13,7 @@ const cfg = settings.studio.value;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'>;
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={day:number;at:number;job:Job;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
+type CheckIn={day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
@@ -123,6 +124,8 @@ export function issue(s:GameState,w:StudioState,R:Rules){
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
   if(w.checkIn||!w.week||dilemma(s,w)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
+  // 첫 체험 이후에는 주 초에 실제 연습·면담 기록을 만들 시간을 준다.
+  if(w.week>1&&studioDay(s)<cfg.opportunityDay)return;
   const job=[routine(),{task:'care_talk',approach:'listen',members:['T03']},rest(),solo('T01')][w.goal];
   if(!job||w.jobs.some(j=>j.task==='care_leave'||(w.goal!==0&&j.task===job.task&&j.members.join()===job.members.join())))return;
   if(issue(s,{...w,jobs:[...w.jobs,job]},R))return;
@@ -132,9 +135,27 @@ export function pendingCheckIn(s:GameState){
   const c=s.studio?.checkIn;
   return s.phase==='running'&&c&&c.day===s.day&&!c.answer&&s.minute>=c.at?c:undefined;
 }
-export function answerCheckIn(s:GameState,R:Rules,accept:boolean){
+export function specialOption(s:GameState,R:Rules){
+  const w=s.studio!,g=w.goal,t=ST.interrupts[g]!;
+  const current=skillLevel(s,t.skill,R),required=cfg.specialLevels[g]!;
+  const jobs=s.running?[s.running.order,...s.queue]:s.queue;
+  const done=w.receipts.some(r=>g===0?['practice_group','train_team4'].includes(r.task):
+    g===1?r.task==='care_talk'&&r.members.includes('T03'):
+    g===3&&r.task==='train_solo'&&r.approach==='vocal'&&r.members.includes('T01'));
+  const ready=g===2?!jobs.some(j=>R.pressure.paidTasks.includes(j.task)||j.task.startsWith('field_')||j.task.startsWith('ext_')):done;
+  const enough=g===2?s.manager.energy>=cfg.specialEnergy+jobs.reduce((n,j)=>n+(taskDef(j.task)?.energy??0),0):
+    g!==3||(s.members.find(m=>m.id==='T01')?.state.stamina??0)>=cfg.specialStamina+
+    jobs.reduce((n,j)=>n+(participants(s,j).includes('T01')?Math.max(0,-(taskDef(j.task)?.success?.['all.stamina']??taskDef(j.task)?.success?.['m.stamina']??0)):0),0)
+    +Math.abs(taskDef('train_solo')!.success['m.stamina']??0);
+  return {open:current>=required&&ready&&enough,ready,enough,current,required,name:SKILL_NAME[t.skill],cost:g===2?cfg.specialEnergy:g===3?cfg.specialStamina:0};
+}
+export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   const c=pendingCheckIn(s),w=s.studio;
   if(!c||!w||!s.running)return false;
+  if(accept==='special'){
+    if(!specialOption(s,R).open)return false;
+    c.special=true;
+  }
   if(accept){
     const start=elapsed(w.jobs),j=c.job;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
@@ -190,7 +211,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     if(w.goal===0)note='네 명 합동 촬영 완료';
   }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
-  settle(s,w,R,r.order.uid);
+  settle(s,w,R);
   if(w.week>0&&!dilemma(s,w)&&!w.moments?.some(x=>x.day===s.day)){
     const index=ST.pairs.findIndex((p,i)=>!w.moments?.some(x=>x.index===i)&&
       !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&

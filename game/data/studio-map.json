@@ -1,0 +1,13 @@
+{
+  "positions": [12.5,37.5,62.5,87.5],
+  "nightAt": 1080,
+  "rooms": [
+    {"id":"day","name":"연습실","tasks":[]},
+    {"id":"night","name":"연습실 · 밤","tasks":[]},
+    {"id":"dorm","name":"숙소","tasks":["rest_dorm","care_leave","rest_one","sched_rest"]},
+    {"id":"tv","name":"방송국","tasks":["field_escort","field_shoot","variety_solo","ad_small","ad_big"]},
+    {"id":"record","name":"녹음실","tasks":["train_solo:vocal","song_record","recording"]},
+    {"id":"office","name":"일신기획","tasks":["co_report","co_ceo","pr_monitor","pr_statement","pr_fan","sched_coord","care_talk","rel_mediate","ext_meeting","ext_fee"]}
+  ],
+  "away":"휴가","alert":"주의","idle":"오늘의 연습"
+}

@@ -14,13 +14,22 @@
 .st-job button+button{min-width:44px}
 .st-box,.st-log{padding:10px;border:1px solid var(--t-line-strong);border-radius:8px}
 .st-box p,.st-log p{margin:4px 0}
-.st-scene{display:flex;align-items:end;justify-content:space-evenly;min-height:172px;position:relative;background-size:cover;background-position:center 63%;border-radius:10px;isolation:isolate}
-.st-scene strong,.st-scene button span{color:white;background:#17171deb;border-radius:4px;padding:3px 5px;font-size:12px}
-.st-scene strong{position:absolute;top:8px;left:8px}
-.st-scene button{width:25%;min-width:0;display:grid;justify-items:center;align-items:end;background:none;border:0;padding:0 0 7px;gap:3px;cursor:pointer}
-.st-scene small{display:block;font-size:11px}
-.st-scene i{display:block;width:64px;height:64px;image-rendering:pixelated;animation:studioSteps 1.6s steps(16) infinite}
-@keyframes studioSteps{to{background-position-x:-1024px}}
+
+.st-map{width:100%;max-width:650px;box-sizing:border-box;margin:auto;padding:4px;background:#83768a;border:2px outset #dfced4;border-radius:5px;color:#fff}
+.st-rooms,.st-caption{background:#282433;color:#fff;padding:4px 7px;font-size:12px}
+.st-rooms{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.st-rooms time{margin-left:auto;font-variant-numeric:tabular-nums}
+.st-map .st-rooms button{font-size:12px;padding:3px 6px;min-width:44px;min-height:44px}
+.st-map .st-rooms button[aria-pressed=true]{background:#f6ceaf;color:#261b25}
+.st-map .st-caption{display:block;opacity:1}
+.st-scene{position:relative;aspect-ratio:16/9;background-size:100% 100%;image-rendering:pixelated;container-type:inline-size}
+.st-map .st-scene button{position:absolute;transform:translateX(-50%);bottom:1%;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;gap:2px;min-height:44px}
+.st-scene button span{color:white;background:#191526ef;border-radius:3px;padding:1px 3px;font-size:11px;line-height:1.25}
+.st-map .st-scene small{display:block;font-size:10px;white-space:nowrap;opacity:1}
+.st-scene i{display:block;width:80%;aspect-ratio:1;background-size:1600% 1600%;image-rendering:pixelated;animation:studioSteps 1.6s steps(16) infinite;filter:drop-shadow(0 2px 1px #28132b70)}
+.st-scene button[data-selected=true] span{background:#ffe2bf;color:#231725}
+.st-scene button[data-selected=true]:before{content:"▼";color:#fff4b5;text-shadow:1px 1px 2px #190d1a;position:absolute;bottom:100%}
+@keyframes studioSteps{to{background-position-x:106.666667%}}
 @media(prefers-reduced-motion:reduce){.st-scene i{animation:none}}
 .studio .st-days button{flex:1;min-width:0;padding:5px 0;font-size:12px;border:0;text-align:center}
 .studio .st-days button.here{opacity:1;background:var(--t-text);color:var(--t-surface)}
