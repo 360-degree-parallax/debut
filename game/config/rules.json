@@ -3254,5 +3254,23 @@
       "status": "가안",
       "source": "§F — 관계 단계가 오를 때 그 멤버가 한 번 보내는 선톡. 첫 주 대본(DAY 1~4) 중에는 조용히 넘기고, fromDay(1부터 셈)부터 지금 단계 몫으로 한 번. 내려갈 때는 알림 없음"
     }
+  },
+  "post": {
+    "_about": "POST(메일) 화면 — 승인된 POST 4화면(07-ideation/post-social-handoff-2026-12-13.md). 엔진은 src/core/post.ts · post-state.ts, 글은 data/post-ui.json(Codex 몫 초안). 모두 가안.",
+    "simpleTasks": {
+      "value": ["ext_fee"],
+      "status": "가안",
+      "source": "POST 인계 ③ — 「단순 자료 사용 문의」처럼 일정을 새로 짜지 않는 제안은 일정 조정 화면 없이 바로 회신 미리보기로 간다. 지금 업무표에서 자료 문의에 가장 가까운 협상형 업무만 넣어 둠(자리값, 사용자가 업무를 정하면 바뀜)"
+    },
+    "doneKeepDays": {
+      "value": 14,
+      "status": "가안",
+      "source": "POST 인계 ① — 처리 완료 · 기한 지난 제안을 메일함에 남기는 날 수(이 날보다 오래된 건 목록에서 뺌). 화면 길이 제한용 자리값"
+    },
+    "maxMoveDays": {
+      "value": 3,
+      "status": "가안",
+      "source": "POST 인계 ③ — 일정 조정 화면에 보이는 옮길 날 후보 수(가까운 날부터). 한 화면 규칙"
+    }
   }
 }

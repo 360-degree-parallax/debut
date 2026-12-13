@@ -29,6 +29,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   7: (s) => ({ ...s, version: 8 }),
   // 8 → 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects)은 선택 칸 — 판 번호만 올림(옛 글은 사람 연결 읽기만, 호환은 배포 전까지 풀어 둠)
   8: (s) => ({ ...s, version: 9 }),
+  // 9 → 10: POST 제안 기록(GameState.post)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  9: (s) => ({ ...s, version: 10 }),
 };
 
 export function serialize(st: GameState): string {

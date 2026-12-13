@@ -1,0 +1,292 @@
+// POST(메일) 탭: 메일함 · 제안 상세 · 일정 조정 · 확정서(회신 확인) 4화면. 값은 모두 core/post.ts(실제 상태)에서, 글은 data/post-ui.json(Codex 몫 초안).
+// 숨김 값은 쓰지 않는다. 열람과 처리는 따로(열어도 회신 필요는 그대로). 회신은 core/post.ts sendReply 한 곳으로만 일정 · 기록을 바꾼다.
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { F, R } from '../game';
+import { hasArt } from '../art';
+import { calOf, weekday } from '../core/calendar';
+import { reviewMail } from '../core/feed';
+import type { GameState, Message } from '../core/model';
+import { backdropOf } from '../core/offer-card';
+import {
+  PT, applyPlan, filterRows, markRowRead, minutesText, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, syncPost,
+  type Applied, type MoveOpt, type PostFilter, type PostRow, type Reply, type SenderKind, type SettleLines, type TimeRow,
+} from '../core/post';
+import { participants } from '../core/studio';
+import { render } from '../text/josa';
+import { badgeOf, type Badge } from './badges';
+import { BodySprite } from './BodySprite';
+import { portraitUrl } from './Face';
+import './post.css';
+
+type Run = (f: (s: GameState) => unknown) => void;
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
+
+/** 하단 POST 탭 배지: 회신 필요 = 행동 숫자, 아니면 안 읽은 점(같은 제안은 한 번만). */
+export const postTabBadge = (s: GameState): Badge => { const c = postCounts(s, R); return badgeOf(c.action, c.info); };
+
+type View = { t: 'list' } | { t: 'detail'; id: string } | { t: 'adjust'; id: string } | { t: 'confirm'; id: string; mode: 'accept' | 'hold' | 'decline' };
+interface Sent { id: string; mode: 'accept' | 'hold' | 'decline'; text: string; applied: Applied | null }
+
+const GLYPH: Record<SenderKind, string> = {
+  company: 'M4 21V4h10v17M14 9h6v12M7 8h4M7 12h4M7 16h4', // 건물
+  outside: 'M3 11l15-6v14L3 13zM6 13l1 6h3l-1-5', // 확성기
+  member: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7', // 사람
+  system: 'M6 17V11a6 6 0 1112 0v6l2 2H4zM10 21h4', // 종
+};
+function Sym({ kind, big }: { kind: SenderKind; big?: boolean }) {
+  return (
+    <span class={`po-sym k-${kind}${big ? ' big' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={GLYPH[kind]} /></svg>
+    </span>
+  );
+}
+const Back = ({ onClick, label }: { onClick: () => void; label: string }) => <button type="button" class="po-back" aria-label={label} onClick={onClick}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>;
+
+function Money({ l }: { l: SettleLines }) {
+  const D = PT.detail;
+  if (l.note) return <p class="po-note-line">{l.note}</p>;
+  return (
+    <dl class="po-money">
+      {l.income && <div><dt>{D.income}</dt><dd class="up">{l.income}</dd></div>}
+      {l.cost && <div><dt>{D.cost}</dt><dd class="down">{l.cost}</dd></div>}
+      {l.net && <div class="po-net"><dt>{D.net}</dt><dd data-tone={l.net.tone}>{l.net.text}</dd></div>}
+    </dl>
+  );
+}
+function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
+  return (
+    <ol class="po-rows" aria-label={label}>
+      {rows.map((r, i) => <li key={i} data-tag={r.tag}><time>{r.time}</time><span><b>{r.name}</b><small>{[r.who, minutesText(r.minutes)].filter(Boolean).join(' · ')}</small></span></li>)}
+    </ol>
+  );
+}
+
+export function Post({ s, run, goNote, goPulse, item }: { s: GameState; run: Run; goNote: () => void; goPulse: () => void; item: (m: Message) => ComponentChildren }) {
+  const [view, setView] = useState<View>({ t: 'list' });
+  const [filter, setFilter] = useState<PostFilter>('all');
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState('');
+  const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
+  const [sent, setSent] = useState<Sent | null>(null);
+  const [err, setErr] = useState('');
+  const dn = (d: number) => `${PT.time.dayN.replace('{n}', String(d + 1))} (${DAYS[weekday(d, calOf(s, F))]})`;
+
+  // 새로 보이는 제안은 기록으로 옮기고 · 지나간 제안은 상태를 정리(바꿀 것이 있을 때만 한 번)
+  useEffect(() => { if (needsSync(s)) run((x) => { syncPost(x); }); });
+
+  const rows = postRows(s, R, dn);
+  const go = (v: View) => { setErr(''); setView(v); };
+  const toList = () => { setSent(null); setPick(null); go({ t: 'list' }); };
+  const open = (r: PostRow) => { setSent(null); setPick(null); go({ t: 'detail', id: r.id }); if (r.unread) run((x) => markRowRead(x, r)); };
+
+  // ── 화면 ② 제안 · 메일 상세 ──
+  if (view.t !== 'list') {
+    const row = rows.find((r) => r.id === view.id);
+    const id = view.id;
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail s={s} row={row} item={item} goPulse={goPulse} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    const d = offerDetail(s, R, id, dn);
+    if (!d) return <Shell onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
+    const open_ = d.state === 'need' || d.state === 'hold';
+
+    if (view.t === 'detail') {
+      const plan = open_ ? planOffer(s, R, id) : null;
+      const ids = d.job ? participants(s, d.job) : [];
+      const bg = d.job ? backdropOf(d.task, hasArt) : '';
+      const startAccept = () => {
+        const p = planOffer(s, R, id);
+        if (p.state === 'gone') return setErr(PT.detail.gone);
+        if (p.state === 'booked') return setErr(PT.detail.booked);
+        if (p.state === 'blocked') return setErr(PT.detail.blocked);
+        if (p.conflict) { setPick(p.moves[0] ? { jobIndex: p.moves[0].jobIndex, day: p.moves[0].day } : null); return go({ t: 'adjust', id }); }
+        go({ t: 'confirm', id, mode: 'accept' });
+      };
+      return (
+        <Shell onBack={toList} title={PT.top.title}
+          foot={open_ ? (
+            <div class="po-acts">
+              <button type="button" class="po-btn main" disabled={plan?.state === 'blocked' || plan?.state === 'booked'} onClick={startAccept}>{PT.detail.accept}</button>
+              <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'hold' })}>{PT.detail.hold}</button>
+              <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'decline' })}>{PT.detail.decline}</button>
+            </div>
+          ) : undefined}>
+          <p class="po-due" data-state={d.state}>{open_ ? <><span>{PT.detail.deadline}</span> <b>{d.deadlineText}</b></> : <b>{(PT.state as Record<string, string>)[d.state]}</b>}</p>
+          <h2 class="po-title">{d.title}</h2>
+          <p class="po-from"><Sym kind={d.senderKind} /> <span>{PT.detail.sender} · {d.senderName}</span></p>
+          {d.job && bg && hasArt(bg) && (
+            <div class="po-art" style={{ backgroundImage: `url(${portraitUrl(bg)})` }} role="img" aria-label={d.title}>
+              {ids.map((m) => <span key={m} class="po-sprite"><BodySprite id={m} /></span>)}
+            </div>
+          )}
+          <dl class="po-facts">
+            <div><dt>{PT.detail.when}</dt><dd>{minutesText(d.minutes)}</dd></div>
+            <div><dt>{PT.detail.who}</dt><dd>{d.everyone ? PT.detail.everyone : d.who.join(' · ') || '—'}</dd></div>
+          </dl>
+          <p class="po-body">{d.reason}</p>
+          {d.settle && <section class="po-sec" aria-label={PT.detail.settle}><h3>{PT.detail.settle}</h3><Money l={d.settle} /><p class="po-small">{PT.detail.netNote}</p></section>}
+          {d.history.length > 1 && <History items={d.history} />}
+          {err && <p class="po-err" role="alert">{err}</p>}
+          {!open_ && d.state === 'expired' && <p class="po-small">{PT.detail.gone}</p>}
+        </Shell>
+      );
+    }
+
+    // ── 화면 ③ 일정 조정 ──
+    if (view.t === 'adjust') {
+      const plan = planOffer(s, R, id);
+      if (plan.state !== 'ok' || !plan.conflict) return <Shell onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
+      const moves = plan.moves.filter((m) => m.jobIndex === (plan.overlap?.index ?? -1));
+      const sel = pick && moves.find((m) => m.jobIndex === pick.jobIndex && m.day === pick.day) ? pick : null;
+      const offerRow: TimeRow = { time: plan.overlap?.row.time ?? '', name: d.title, who: d.everyone ? PT.detail.everyone : d.who.join(' · '), minutes: d.minutes, tag: 'new' };
+      return (
+        <Shell onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
+          foot={
+            <div class="po-acts">
+              {moves.length > 0 && <button type="button" class="po-btn main" disabled={!sel} onClick={() => go({ t: 'confirm', id, mode: 'accept' })}>{PT.adjust.go}</button>}
+              <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'hold' })}>{PT.detail.hold}</button>
+              <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'decline' })}>{PT.detail.decline}</button>
+            </div>
+          }>
+          <p class="po-small">{PT.adjust.hint}</p>
+          <section class="po-sec"><h3>{PT.adjust.overlap}</h3>
+            <ol class="po-rows" aria-label={PT.adjust.overlap}>
+              {plan.overlap && <li data-tag="kept"><time>{plan.overlap.row.time}</time><span><i class="po-lab">{PT.adjust.existing}</i><b>{plan.overlap.row.name}</b><small>{[plan.overlap.row.who, minutesText(plan.overlap.row.minutes)].filter(Boolean).join(' · ')}</small></span></li>}
+              <li data-tag="new"><time>{offerRow.time}</time><span><i class="po-lab">{PT.adjust.offer}</i><b>{offerRow.name}</b><small>{[offerRow.who, minutesText(offerRow.minutes)].filter(Boolean).join(' · ')}</small></span></li>
+            </ol>
+          </section>
+          <section class="po-sec"><h3>{PT.adjust.move}</h3>
+            {moves.length === 0 ? <p class="po-small">{PT.adjust.none}</p> : (
+              <ul class="po-moves" role="radiogroup" aria-label={PT.adjust.move}>
+                {moves.map((m: MoveOpt) => {
+                  const on = !!sel && sel.day === m.day && sel.jobIndex === m.jobIndex;
+                  return <li key={`${m.jobIndex}:${m.day}`}><button type="button" role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => setPick({ jobIndex: m.jobIndex, day: m.day })}><span>{fill(PT.adjust.pick, { 날: dn(m.day) })}</span><small>{m.jobName}</small></button></li>;
+                })}
+              </ul>
+            )}
+          </section>
+          {sel && <section class="po-sec"><h3>{PT.adjust.preview}</h3><p class="po-reply">{replyText(s, R, id, { kind: 'accept', move: sel }, dn)}</p></section>}
+        </Shell>
+      );
+    }
+
+    // ── 화면 ④ 확정서(회신 확인) ──
+    const mode = view.mode;
+    const reply: Reply = mode === 'accept' ? { kind: 'accept', move: pick } : { kind: mode };
+    const done = sent && sent.id === id && sent.mode === mode ? sent : null;
+    const plan = mode === 'accept' && !done ? applyPlan(s, R, id, pick) : null;
+    const planErr = plan && 'error' in plan ? plan.error : '';
+    const applied = done?.applied ?? (plan && !('error' in plan) ? plan : null);
+    const text = done?.text ?? replyText(s, R, id, reply, dn);
+    const submit = () => {
+      let out: ReturnType<typeof sendReply> | null = null;
+      run((x) => { out = sendReply(x, R, id, reply, dn); });
+      const o = out as ReturnType<typeof sendReply> | null;
+      if (o && o.ok) { setErr(''); setSent({ id, mode, text: o.text, applied: o.applied }); } else setErr(o && !o.ok ? o.error : PT.detail.gone);
+    };
+    const C = PT.confirm;
+    const stamp = mode === 'accept' ? C.stampAccept : mode === 'hold' ? C.stampHold : C.stampDecline;
+    const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
+    const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : [...d.history, { kind: mode === 'accept' ? 'accept' as const : mode, day: s.day, minute: s.minute, text }];
+    return (
+      <Shell onBack={done ? toList : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
+        foot={done ? <div class="po-acts"><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
+          <div class="po-acts">
+            <button type="button" class="po-btn main" disabled={!!planErr} onClick={submit}>{mode === 'accept' ? C.confirm : C.send}</button>
+            <button type="button" class="po-btn" onClick={() => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })}>{C.cancel}</button>
+          </div>
+        )}>
+        <article class="po-sheet" data-sent={done ? 'yes' : undefined} data-mode={mode} aria-label={heading}>
+          <header><span class="po-sheet-h">{heading}</span><span class="po-stamp" aria-hidden={done ? undefined : 'true'} data-on={done ? 'yes' : 'no'}>{stamp}</span></header>
+          <h2>{d.title}</h2>
+          {mode === 'accept' && d.settle && (
+            <div class="po-sheet-net">
+              {d.settle.net ? <><span>{C.net}</span><b data-tone={d.settle.net.tone}>{d.settle.net.text}</b></> : <b>{d.settle.note}</b>}
+            </div>
+          )}
+          {mode === 'accept' && applied && (
+            <section><h3>{C.timetable}</h3>
+              {applied.moved && <p class="po-moved">{fill(C.moved, { 이름: applied.moved.name, 날: dn(applied.moved.day) })}</p>}
+              <div class="po-ba"><div><small>{C.before}</small><Rows rows={applied.before} label={C.before} /></div><div><small>{C.after}</small><Rows rows={applied.after} label={C.after} /></div></div>
+            </section>
+          )}
+          <section><h3>{C.preview}</h3><p class="po-reply">{text}</p></section>
+          <History items={hist} light />
+          {done && <p class="po-sent" role="status">{mode === 'accept' ? C.sentAccept : mode === 'hold' ? C.sentHold : C.sentDecline}</p>}
+          {(planErr || err) && <p class="po-err" role="alert">{planErr || err}</p>}
+        </article>
+      </Shell>
+    );
+  }
+
+  // ── 화면 ① 메일함 ──
+  const shown = filterRows(rows, filter, q);
+  const cnt = { all: rows.length, need: rows.filter((r) => r.bucket === 'need').length, done: rows.filter((r) => r.bucket !== 'need').length };
+  return (
+    <section class="pane pane-news post" data-post="list">
+      <header class="po-top">
+        <h1>{PT.top.title}</h1>
+        <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
+        </button>
+        <button type="button" class="po-note" onClick={goNote}>{PT.top.note}</button>
+      </header>
+      {searching && <div class="po-search"><input type="search" value={q} placeholder={PT.top.searchPh} aria-label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
+      <nav class="po-filters" role="tablist" aria-label={PT.top.title}>
+        {(['all', 'need', 'done'] as const).map((f) => (
+          <button key={f} type="button" role="tab" aria-selected={filter === f} class={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{PT.filters[f]}<small>{cnt[f]}</small></button>
+        ))}
+      </nav>
+      <ul class="po-list">
+        {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : PT.empty[filter]}</li>}
+        {shown.map((r) => (
+          <li key={r.id}>
+            <button type="button" class="po-row" data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
+              <Sym kind={r.senderKind} />
+              <span class="po-main">
+                <span class="po-t">{r.unread && <i class="po-dot" role="img" aria-label={PT.row.unread} />}<b>{r.title}</b></span>
+                <span class="po-sub">{r.senderName} · {r.summary}</span>
+              </span>
+              <span class="po-tag" data-state={r.state}>{(PT.state as Record<string, string>)[r.state]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Shell({ onBack, title, foot, children }: { onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
+  return (
+    <section class="pane pane-news post" data-post="screen">
+      <header class="po-bar"><Back onClick={onBack} label={PT.top.back} /><b>{title}</b></header>
+      <div class="po-scroll">{children}</div>
+      {foot && <footer class="po-foot">{foot}</footer>}
+    </section>
+  );
+}
+
+function History({ items, light }: { items: { kind: string; day: number; minute: number; text: string }[]; light?: boolean }) {
+  const H = PT.history as Record<string, string>;
+  return (
+    <section class={`po-sec po-hist${light ? ' light' : ''}`}><h3>{PT.detail.history}</h3>
+      <ol>{items.map((h, i) => <li key={i}><b>{H[h.kind] ?? h.kind}</b><span>{h.text}</span></li>)}</ol>
+    </section>
+  );
+}
+
+/** 사건 메일 · 읽기 전용 메일 · 검수 요청: 기존 한 건 안쪽(MailItem)을 그대로 쓰고, 검수 메일은 PULSE 검수 카드로 가는 단추를 붙인다. */
+function MailDetail({ s, row, item, goPulse }: { s: GameState; row: PostRow; item: (m: Message) => ComponentChildren; goPulse: () => void }) {
+  const msgs = s.inbox.filter((m) => row.msgs.includes(m.id));
+  const rv = msgs.map((m) => reviewMail(s, m)).find((x) => x);
+  return (
+    <div class="po-mail">
+      <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
+      <p class="po-from"><Sym kind={row.senderKind} /> <span>{PT.detail.sender} · {row.senderName}</span></p>
+      {msgs.map((m) => <div key={m.id} class="po-msg">{item(m)}</div>)}
+      {rv && (rv.open
+        ? <div class="ftask-opts rv-go"><button type="button" class="primary" onClick={goPulse}>{PT.review.go}</button></div>
+        : <p class="po-small rv-done">{PT.detail.answered}</p>)}
+    </div>
+  );
+}
