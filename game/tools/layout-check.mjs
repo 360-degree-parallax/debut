@@ -591,6 +591,33 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (!(await page.locator(sel).count())) errs.push(`홈 A 재화 시트: ${nm}이 없음`);
       }
       await closeRes(page);
+      // 들어온 제안(대표 사건) → 전체 화면 상세 → 「일정에 넣기」 → 확인 바텀시트(취소하면 그대로) → 넣기(한 번만 반영) → 홈
+      if (await page.locator('.hm-hero[data-hero=offer]').count()) {
+        const filled0 = await page.locator('.hm-slot.filled').count();
+        await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
+        if (!(await page.locator('.hm-detail').count())) errs.push('홈 A: 제안(대표 사건)을 눌러도 상세 화면이 안 열림');
+        else {
+          await rec('홈 A 제안 상세');
+          if (await page.locator('.hm-detail .mainbtn:not([disabled])').count()) {
+            await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
+            if (!(await page.locator('.hm-sheet [data-confirm-put]').count())) errs.push('홈 A: 일정에 넣기를 눌러도 확인 시트가 안 열림');
+            else {
+              await rec('홈 A 일정 넣기 확인 시트');
+              await page.locator('.hm-confirm-acts .btn-secondary').click(); await page.waitForTimeout(60); // 취소
+              if (await page.locator('.hm-sheet').count()) errs.push('홈 A: 확인 시트 취소가 안 닫힘');
+              await homeBack(page);
+              if ((await page.locator('.hm-slot.filled').count()) !== filled0) errs.push('홈 A: 확인 시트를 취소했는데 일정이 바뀜');
+              await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
+              await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
+              await page.locator('.hm-confirm-acts .btn-primary').click(); await page.waitForTimeout(100); // 넣기
+              if (await page.locator('.hm-sheet').count() || await page.locator('.hm-detail').count()) errs.push('홈 A: 넣은 뒤 시트나 상세가 남음');
+              if ((await page.locator('.hm-slot.filled').count()) !== filled0 + 1) errs.push(`홈 A: 제안을 넣었는데 일정 칸이 ${filled0}→${await page.locator('.hm-slot.filled').count()}(+1이어야 함)`);
+              await rec('홈 A 제안 넣은 뒤');
+            }
+          } else await homeBack(page);
+        }
+      }
+      await homeBack(page);
       await openWeekly();
     }
     const rec1 = await sc.locator('.goal [data-rec=yes], [data-rec=yes]').count();
