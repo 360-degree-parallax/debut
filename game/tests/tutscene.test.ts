@@ -841,3 +841,16 @@ describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하�
     for (const slot of ['morning', 'night', 'report'] as const) expect(tutPick(st, R, slot)).toBeNull();
   });
 });
+
+describe('첫 화면 이름 · 성별(사용자 2026-12-13)', () => {
+  it('프롤로그 전에 지은 이름 · 성별이 프롤로그 끝에도 그대로', () => {
+    const st = newStoryGame(7);
+    act.tut.gender(st, 'm');
+    expect(act.tut.nameManager(st, '  한결 ')).toBeNull();
+    expect(act.tut.choose(st, 'd1.pro-b', 'nerve')).toBe(true);
+    expect(act.tut.finishPrologue(st)).toBe(true);
+    expect(st.manager.name).toBe('한결');
+    expect(st.manager.gender).toBe('m');
+    expect(tutFlags(st)['named']).toBe('1');
+  });
+});

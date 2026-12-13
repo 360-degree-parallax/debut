@@ -288,13 +288,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await job.count()) { await job.first().click(); await page.waitForTimeout(40); await rec(`${name}(일정 확인)`); }
     await studioBtn(`${name}(예약됨)`);
   };
-  // 새 저장 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → 성별 → SET 2 첫 선택 → 출근
+  // 새 저장: 첫 화면 이름 · 성별(사용자 2026-12-13) → 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → SET 2 첫 선택 → 출근
+  await rec(await page.locator('.start-form').count() ? '첫 화면(이름 · 성별)' : '첫 화면(안 보임)');
+  if (await page.locator('.start-form button.start-go:disabled').count() !== 1) errs.push('첫 화면: 비어 있을 때 시작 버튼이 안 잠김');
+  await page.locator('.start-form input').fill('한결');
+  await page.locator('.start-form .pro-gender button', { hasText: '여성' }).click();
+  await inView('첫 화면', '.start-form button.start-go');
+  await page.locator('.start-form button.start-go').click();
+  await page.waitForTimeout(80);
   await rec('프롤로그');
   await adv();
-  await rec('프롤로그 입력');
-  await page.locator('.pro-field button', { hasText: '여성' }).click();
-  if ((await page.locator('.vn .fw-acts .fw-go').count()) !== 1) errs.push('프롤로그 성별: 「다음」이 하나가 아님');
-  await page.locator('.vn .fw-acts .fw-go').click();
+  if (await page.locator('.vn .fw-acts .fw-go').count()) await page.locator('.vn .fw-acts .fw-go').click();
   await adv();
   await rec('프롤로그 질문');
   await page.locator('.fw-acts .choice').first().click();
@@ -308,10 +312,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.t4-intro .choices .choice').first().click(); // 연습실 문 열기 → 전화(매니저 이름)
   await page.waitForTimeout(80);
   await adv();
-  await rec(await page.locator('.t4-name input').count() ? '매니저 이름(전화)' : '매니저 이름(안 열림)');
-  await inView('매니저 이름', '.t4-name button.primary');
-  await page.locator('.t4-name input').fill('한결');
-  await page.locator('.t4-name input').press('Enter'); // 작은 화면에서 개발자 서랍(DEV)이 확인 버튼을 가릴 수 있어 Enter로 보냄
+  await rec('연습실 전화');
+  if (await page.locator('.t4-name input').count()) errs.push('전화: 첫 화면에서 이름을 지었는데 이름 칸이 또 나옴');
+  await fwGo(); // 전화 → 전화 뒷이야기
   await page.waitForTimeout(80);
   await adv();
   await fwGo(); // 전화 뒷이야기 → 첫 만남

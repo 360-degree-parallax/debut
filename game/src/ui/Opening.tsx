@@ -14,7 +14,8 @@ import {
 } from '../core/opening';
 import { act, R } from '../game';
 import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
-import { managerNamed, tutScene, tutView, type TutView } from '../core/tutscene';
+import START_UI from '../../data/start-ui.json';
+import { managerNamed, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
@@ -460,25 +461,49 @@ const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapt
 
 /** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 일신기획 도착 → 성별 → SET 2 첫 선택 → 첫 출근. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
+  const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
   const [step, setStep] = useState<'a' | 'b'>('a');
-  const [g, setG] = useState<ManagerGender | null>(null);
-  if (step === 'a') {
-    return (
-      <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')}
-        hideEnd={!g}
-        extra={(
-          <div class="pro-field" role="group" aria-label="성별">
-            <span class="pro-cap">성별</span>
-            <div class="pro-gender">
-              {([['f', '여성'], ['m', '남성']] as const).map(([k, l]) => (
-                <button key={k} class={`big ${g === k ? 'on' : ''}`} aria-pressed={g === k} onClick={() => { setG(k); run((x) => act.tut.gender(x, k)); }}>{l}</button>
-              ))}
-            </div>
-          </div>
-        )} />
-    );
-  }
+  if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
+  if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')} />;
   return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="연습실로 가기" />;
+}
+
+/** 첫 화면: 매니저 이름 + 성별. 둘 다 있어야 시작(이름은 1~12자, 잘못되면 오류 글). */
+function StartForm({ run }: { run: Run }) {
+  const T = START_UI;
+  const [nm, setNm] = useState('');
+  const [g, setG] = useState<ManagerGender | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const ok = !!nm.trim() && !!g;
+  const go = () => {
+    if (!ok) return;
+    const c = cleanName(nm, R);
+    if (!c.ok) { setErr(c.error); return; }
+    let e: string | null = null;
+    run((x) => { act.tut.gender(x, g!); e = act.tut.nameManager(x, c.name); });
+    setErr(e);
+  };
+  return (
+    <section class="start-form" aria-label={T.title}>
+      <h1>{T.title}</h1>
+      <label class="pro-field t4-name start-name">
+        <span class="pro-cap">{T.nameCap}</span>
+        <input value={nm} maxLength={R.naming.maxLen + 4} placeholder={TUT.managerName.placeholder} aria-label={T.nameCap}
+          onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') go(); }} />
+      </label>
+      <div class="pro-field" role="group" aria-label="성별">
+        <span class="pro-cap">성별</span>
+        <div class="pro-gender">
+          {([['f', '여성'], ['m', '남성']] as const).map(([k, l]) => (
+            <button key={k} class={`big ${g === k ? 'on' : ''}`} aria-pressed={g === k} onClick={() => setG(k)}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {err && <p class="err small" role="alert">{err}</p>}
+      <button class="primary big start-go" disabled={!ok} onClick={go}>{T.confirm}</button>
+    </section>
+  );
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {

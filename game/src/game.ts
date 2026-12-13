@@ -6,7 +6,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
-import { PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
+import { PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -334,7 +334,7 @@ export const act = logged({
       nameCompany(st, '일신기획', R);
       tutSetMarker(st);
       tutIntroMark(st, ['d1.pro-a', 'd1.pro-b']);
-      return prologueDo(st, '', gender, answer);
+      return prologueDo(st, managerNamed(st) ? st.manager.name : '', gender, answer); // 첫 화면에서 지은 이름은 그대로(사용자 2026-12-13)
     },
     named: (st: GameState) => tutMarkNamed(st),
   },
