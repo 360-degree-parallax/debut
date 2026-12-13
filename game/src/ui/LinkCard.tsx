@@ -1,14 +1,14 @@
 // LINK 프로필 카드(전체 화면 시트): 프사 배경 · 큰 얼굴 · 이름 · 상태 메시지 · 「나를 ○○로 저장해 둠」 · 관계 세 값(DEC-138 공개) · 지난 상태 메시지 · 1:1 대화 / 프로필 보기.
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
 import { useEffect } from 'preact/hooks';
-import { CHAT, photoLabel, profileOf, roomName, stageDef, stageOfMember } from '../core/chat';
+import { CHAT, photoSample, profileOf, roomName, stageDef, stageOfMember } from '../core/chat';
 import { savedName } from '../core/link-status';
 import type { GameState } from '../core/model';
 import { R, act } from '../game';
 import { MemberFace, portraitUrl } from './Face';
 import { ChatFace } from './Illust';
 import { memberRel } from './notebook-view';
-import { PhotoGlyph, pfpPath, StageIcon } from './Pfp';
+import { pfpPath, StageIcon } from './Pfp';
 import { memberColor } from './vn-logic';
 import './link.css';
 
@@ -31,6 +31,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
   const c = memberColor(id);
   const photo = p?.photo ?? '';
   const src = pfpPath(photo);
+  const sample = !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 지금 프사의 예시 장면을 흐리고 어둡게 깔음(U5)
   const stage = stageOfMember(s, id, R);
   const def = stageDef(stage);
   const rel = memberRel(s, id);
@@ -41,7 +42,9 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
     <div class="lkc" role="dialog" aria-modal="true" aria-label={`${name} 프로필`} style={style} data-lk-card={id}>
       <div class="lkc-sheet">
         <div class="lkc-hero">
-          {src ? <img class="lkc-bg" src={portraitUrl(src)} alt="" decoding="async" /> : <div class="lkc-bg lkc-bgfill"><PhotoGlyph />{photo && <span class="lkc-scene">{photoLabel(photo)}</span>}</div>}
+          {src ? <img class="lkc-bg" src={portraitUrl(src)} alt="" decoding="async" />
+            : sample ? <img class="lkc-bg lkc-bgblur" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" />
+              : <div class="lkc-bg lkc-bgpat" aria-hidden="true" />}
           <button class="lkc-x" onClick={onClose} aria-label={ui('cardClose')}>✕</button>
           <div class="lkc-face"><ChatFace id={id} mood="neutral" fallback={<MemberFace id={id} size={112} />} /></div>
         </div>
@@ -62,11 +65,11 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
           )}
           <h3 class="lkc-h">{ui('cardHistory')}</h3>
           {hist.length === 0 ? <p class="muted small">{ui('cardEmptyHistory')}</p> : (
-            <ul class="lkc-hist">
+            <ol class="lkc-hist lkc-tl">
               {hist.map((h, i) => (
-                <li key={i}><span class="num lkc-hd">{dayText(h.day)}</span><span class={h.status ? '' : 'empty'}>{h.status || empty}</span>{h.arc && <small class="lkc-arc">{ui('cardArc')}</small>}</li>
+                <li key={i}><i class="lkc-dot" aria-hidden="true" /><span class="num lkc-hd">{dayText(h.day)}</span><span class={`lkc-ht ${h.status ? '' : 'empty'}`}>{h.status || empty}</span>{h.arc && <small class="lkc-arc">{ui('cardArc')}</small>}</li>
               ))}
-            </ul>
+            </ol>
           )}
         </div>
         <div class="lkc-acts">

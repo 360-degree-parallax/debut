@@ -1,0 +1,48 @@
+/* 작은 화면 개선 모음(UX 점검 2026-12-13 U4 · U5 · U6 · U9 · U15): 새 규칙은 여기에 둠. 색은 tokens.css 변수만(그림 위 어둡게 · 멤버 색 고리만 예외). */
+
+/* U9 윗줄 기호 이름표 · 길게 누르는 말풍선 */
+.sb2 .sb-slot { -webkit-touch-callout: none; user-select: none; position: relative; flex: none; display: inline-flex; align-items: center; height: 44px; }
+.sb2 .sb-slot:has(.sb-en) { margin-left: 0; }
+.sb2 .sb-lab { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 9px; line-height: 11px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.sb2 .sb-slot:has(.sb-lab) .sb-vg, .sb2 .sb-slot:has(.sb-lab) .sb-ct, .sb2 .sb-slot:has(.sb-lab) .sb-en { padding-bottom: 8px; box-sizing: border-box; height: 44px; }
+.sb2 .sb-tip { position: fixed; top: calc(50px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 70; width: max-content; max-width: min(280px, 90vw); box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: var(--t-text); color: var(--t-bg); font-size: var(--fs-xs); line-height: 1.4; white-space: normal; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+header.sbar.sb2 { overflow: visible; }
+
+/* U6 수첩 기록: 멤버 줄 × 칩. 내려간 값은 빨강 − */
+.nb-chg-rows { display: grid; gap: 6px; margin-top: 2px; }
+.nb-chg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.nb-chg-who { flex: none; min-width: 3.4em; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.nb-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.nb-chip { display: inline-block; padding: 2px 8px; border: 1px solid var(--t-line-strong); border-radius: 999px; background: var(--t-surface-2); color: var(--t-text); font-size: var(--fs-xs); line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nb-chip.neg { border-color: var(--t-urgent); background: var(--t-urgent-soft); color: var(--t-urgent); font-weight: var(--fw-bold); }
+.nb-chg-more { justify-self: start; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--t-accent); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+
+/* U15 월말 보고서: 접은 첨부의 한 줄 요약 */
+.mr-att-sum { margin-left: auto; font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--t-text-2); white-space: nowrap; }
+.mr-att-sum.neg { color: var(--t-urgent); }
+.mr-att > summary:has(.mr-att-sum)::after { margin-left: var(--sp-2); }
+.mr-att > summary > .badge, .mr-att > summary > .bn { margin-left: var(--sp-2); }
+
+/* U4 LINK 프사: 멤버 색 고리는 늘 유지, 그림 오기 전엔 어둡게 한 예시 그림 위에 이름 첫 글자 */
+.pfp.mring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid var(--mc); pointer-events: none; box-sizing: border-box; }
+.pfp.has-ini img.pfp-sample { filter: brightness(.42) saturate(.8); }
+.pfp.has-ini { overflow: hidden; }
+.pfp.has-ini .pfp-glyph { display: none; }
+.pfp-ini { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--pfp, 44px) * .42); font-weight: var(--fw-heavy); line-height: 1; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .7); pointer-events: none; }
+.pfp.has-ini:not(:has(img)) .pfp-ini { color: var(--mi, #fff); text-shadow: none; }
+
+/* U5 LINK 프로필 카드: 표지 = 프사 예시 그림을 흐리고 어둡게 · 그림도 없으면 어두운 무늬 / 지난 상태 메시지 세로 줄 타임라인 */
+.lkc-hero { overflow: hidden; }
+.lkc-bg.lkc-bgblur { filter: blur(10px) brightness(.5) saturate(.85); transform: scale(1.15); image-rendering: auto; }
+.lkc-bg.lkc-bgpat { background: repeating-linear-gradient(135deg, rgb(255 255 255 / .06) 0 6px, transparent 6px 14px), color-mix(in srgb, var(--mc, #555) 30%, #0c0c12); }
+.lkc-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .25), rgb(0 0 0 / 0) 40%); pointer-events: none; }
+.lkc-hero .lkc-x, .lkc-hero .lkc-face { z-index: 1; }
+.lkc-hist.lkc-tl { position: relative; padding-left: 4px; }
+.lkc-tl li { position: relative; display: grid; grid-template-columns: 14px 1fr; grid-template-areas: 'dot day' 'line txt'; column-gap: 10px; row-gap: 2px; padding: 0 0 14px; border-bottom: 0; align-items: start; }
+.lkc-tl li::before { content: ''; position: absolute; left: 6px; top: 12px; bottom: -2px; width: 2px; background: var(--t-line-strong); }
+.lkc-tl li:last-child { padding-bottom: 4px; }
+.lkc-tl li:last-child::before { display: none; }
+.lkc-tl .lkc-dot { grid-area: dot; position: relative; z-index: 1; width: 10px; height: 10px; margin: 3px 2px 0; border-radius: 50%; background: var(--mc, var(--t-accent)); box-shadow: 0 0 0 2px var(--t-bg); }
+.lkc-tl .lkc-hd { grid-area: day; width: auto; justify-self: start; text-align: left; }
+.lkc-tl .lkc-ht { grid-area: txt; line-height: 1.45; }
+.lkc-tl .lkc-arc { grid-area: day; justify-self: end; margin: 0; }

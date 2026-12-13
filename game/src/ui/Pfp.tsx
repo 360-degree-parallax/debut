@@ -18,20 +18,23 @@ export const PhotoGlyph = () => (
 );
 
 /** 둥근 칸. who = 멤버 id면 멤버 색 · 사진 / 아니면 중립 색 + 바깥 · 단톡 모양. ring = 프로필 바뀜 고리(멤버 색). */
-export function Pfp({ who, photo, kind = 'member', ring, size = 44, label }: { who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string }) {
+export function Pfp({ who, photo, kind = 'member', ring, size = 44, label, name }: { who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string; name?: string }) {
   const c = kind === 'member' ? memberColor(who) : null;
   const src = kind === 'member' ? pfpPath(photo ?? '') : null;
   const sample = kind === 'member' && !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 예시 픽셀 장면 그림(사용자 2026-12-13)
   const [bad, setBad] = useState<string | null>(null);
+  const noArt = kind === 'member' && !(src && bad !== src); // 진짜 그림 전(예시 장면 · 빈 칸): 이름 첫 글자를 덮어 멤버를 구분(U4)
+  const initial = noArt && name ? Array.from(name.trim())[0] ?? '' : '';
   const style: Record<string, string> = { '--pfp': `${size}px` };
   if (c) { style['--mc'] = c.bg; style['--mi'] = c.ink; }
   return (
-    <span class={`pfp ${kind !== 'member' ? 'neutral' : ''} ${ring ? 'ring' : ''}`} style={style} data-photo={photo || undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+    <span class={`pfp ${kind !== 'member' ? 'neutral' : 'mring'} ${ring ? 'ring' : ''} ${initial ? 'has-ini' : ''}`} style={style} data-photo={photo || undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
       {src && bad !== src
         ? <img src={portraitUrl(src)} alt="" decoding="async" loading="lazy" onError={() => setBad(src)} />
         : sample && bad !== sample.src
           ? <img class="pfp-sample" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" loading="lazy" onError={() => setBad(sample.src)} />
           : kind === 'member' ? <PhotoGlyph /> : <i class={`chat-glyph g-${kind === 'group' ? 'group' : 'outsider'}`} />}
+      {initial && <b class="pfp-ini" aria-hidden="true">{initial}</b>}
     </span>
   );
 }

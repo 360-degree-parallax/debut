@@ -38,6 +38,8 @@ export interface VnStageProps {
   banner?: ComponentChildren;
   /** false면 메뉴 · 로그 · SKIP을 모두 숨김(이름 입력처럼 넘기면 안 되는 곳) */
   controls?: boolean;
+  /** 마지막 줄에서 화면을 한 번 더 누르면(Enter · Space도) 부르는 함수. 「다음」 버튼 없이 이어지는 장면용 — ▼ 표시가 그 자리에 남음 */
+  onFinish?: () => void;
   /** 주면 「건너뛰기」가 이 함수를 부름(없으면 마지막 줄 · 선택지로 건너뜀) */
   onSkip?: () => void;
   skipClass?: string;
@@ -117,8 +119,9 @@ export function VnStage(p: VnStageProps) {
     if (step.idx !== st.idx) {
       const next = lines[step.idx]!;
       setSt({ idx: step.idx, n: typingOn() ? 0 : graphemes(next.text).length });
-    }
+    } else if (atEnd && p.onFinish && !fired.current) { fired.current = true; p.onFinish(); }
   };
+  const fired = useRef(false); // 끝 누르기 한 번만
   const prevLen = useRef(lines.length);
   useEffect(() => { // 이어지는 글이 덧붙으면(탈퇴 대화의 답 뒤) 첫 새 줄로
     const before = prevLen.current;
@@ -252,6 +255,9 @@ export function VnStage(p: VnStageProps) {
                 <p class="vn-sr" aria-live="polite">{shownText}</p>
                 {st.idx < last && (
                   <button type="button" class={`vn-next fw-next ${typing ? '' : 'blink'}`} aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▼</span></button>
+                )}
+                {st.idx >= last && p.onFinish && !hasChoices && (
+                  <button type="button" class={`vn-next vn-end ${typing ? '' : 'blink'}`} data-vn-end aria-label={FW.ui.next} onClick={() => go()}><span aria-hidden="true">▼</span></button>
                 )}
               </div>
             )}
