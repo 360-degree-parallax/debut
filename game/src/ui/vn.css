@@ -1,20 +1,9 @@
 /* 대화 화면(VnStage, DEC-121 · DEC-127): 포토카드 틀 + 큰 일러스트(도트 상반신은 틀 밖으로) + 틀 아래쪽 글 상자 + 도트 버튼 묶음. 색은 tokens.css 변수만(멤버 컬러 · 그림 위 빛 효과만 예외). */
 .vn, .modal.vn { --vn-boxh: clamp(150px, 26dvh, 240px); position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; margin: 0; background: var(--t-bg); color: var(--t-text); animation: fade-in .18s ease-out both; outline: none; text-align: left; }
-.vn-tap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; overflow-x: hidden; overflow-y: auto; cursor: pointer; padding: calc(22px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); box-sizing: border-box; overscroll-behavior: contain; }
-.vn-col { margin: auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "cluster" "choices"; row-gap: var(--sp-2); justify-items: stretch; }
-.vn-main { grid-area: main; position: relative; min-width: 0; padding-bottom: var(--vn-out, 0px); }
 
 /* 포토카드 틀: 얇은 홀로그램(은박) 테두리 3px, 안은 둥근 모서리로 자른 장면 */
-.vn-frame { position: relative; box-sizing: border-box; width: 100%; padding: 3px; border-radius: 22px; background: linear-gradient(115deg, color-mix(in srgb, var(--t-accent) 50%, white), color-mix(in srgb, var(--t-grow) 55%, white), color-mix(in srgb, var(--t-good) 50%, white), color-mix(in srgb, var(--t-chance) 55%, white), color-mix(in srgb, var(--t-accent) 50%, white)); background-size: 300% 100%; animation: vn-foil 14s linear infinite; box-shadow: var(--shadow-2); }
-@keyframes vn-foil { to { background-position: 300% 0; } }
-.vn-frame-in { position: relative; width: 100%; height: 100%; border-radius: 19px; overflow: hidden; background: linear-gradient(to bottom, var(--t-surface-2), var(--t-bg)); isolation: isolate; }
-.vn-cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
-.vn-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 70%; background-repeat: no-repeat; image-rendering: pixelated; }
-.vn-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--t-bg) 30%, transparent), transparent 24%, transparent 74%, color-mix(in srgb, var(--t-bg) 40%, transparent)); pointer-events: none; }
 
 /* 장면 제목 = 틀 윗변에 붙은 비스듬한 스티커 */
-.vn-chip { position: absolute; z-index: 7; left: 14px; top: -14px; display: inline-flex; align-items: center; gap: var(--sp-2); max-width: calc(100% - 40px); min-height: 28px; padding: 0 var(--sp-3) 0 var(--sp-2); border-radius: 6px; background: var(--t-accent); color: var(--t-accent-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: rotate(-3deg); box-shadow: 0 2px 0 color-mix(in srgb, var(--t-bg) 45%, transparent); box-sizing: border-box; }
-.vn-chip-i { flex: none; width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
 
 /* 인물: 상반신(256 도트, 정수배)이 틀 아래 선을 뚫고 나옴. 가로만 틀에서 자름 */
 .vn-figs { position: absolute; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(-100vh 0 -100vh 0); }
@@ -53,27 +42,12 @@
 @keyframes vn-twinkle { 0%, 100% { opacity: .85; } 40% { opacity: 0; } 70% { opacity: .5; } }
 
 /* 틀 위에 겹치는 말 층: 안내 줄은 위, 글 상자는 맨 아래(서로 안 가림) */
-.vn-ui { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; padding: 22px clamp(8px, 3%, 20px) 12px; box-sizing: border-box; pointer-events: none; }
-.vn-ui > * { pointer-events: auto; }
 /* 글 상자(DEC-127): 틀 아래쪽에 가로로 길게. 이름표 = 멤버 컬러, 해설은 이름표 없이 중립 테두리 · 기울인 글씨. ▼는 오른쪽 아래 */
-.vn-box { --vn-c: var(--t-text-2); --vn-ink: var(--t-bg); position: relative; flex: none; margin-top: auto; align-self: stretch; box-sizing: border-box; height: var(--vn-boxh); padding: 26px 18px 44px 20px; border: 2px solid var(--vn-c); border-radius: 28px; background: color-mix(in srgb, var(--t-surface) 98%, transparent); color: var(--t-text); box-shadow: var(--shadow-2); display: flex; align-items: flex-start; }
-.vn-box .vn-text { flex: 1; min-width: 0; }
-.vn-box.is-narr { --vn-c: var(--t-line-strong); padding-top: 22px; background: color-mix(in srgb, var(--t-surface) 97%, transparent); }
-.vn-box.is-narr .vn-text { color: var(--t-text-2); }
-.vn-plate { position: absolute; left: 18px; top: -13px; max-width: calc(100% - 36px); padding: 2px var(--sp-3); border-radius: 6px; background: var(--vn-c); color: var(--vn-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; box-shadow: 0 2px 0 color-mix(in srgb, var(--t-bg) 40%, transparent); }
-.vn-box.is-me { --vn-c: var(--t-text-2); --vn-ink: var(--t-bg); }
-.vn-text { margin: 0; font-size: clamp(16px, 4.6vw, 19px); line-height: 1.6; letter-spacing: -0.01em; color: var(--t-text); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
 .vn-rest { visibility: hidden; }
 .vn-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.vn-next { position: absolute; right: 8px; bottom: 2px; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--vn-c, var(--t-text-2)); font-size: var(--fs-md); cursor: pointer; }
-.vn-next.blink span { display: inline-block; animation: vn-blink 1s steps(1, end) infinite; }
 @keyframes vn-blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
-.vn-ctl { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
-.vn-ctl.on { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); }
-.vn-ctl:focus-visible, .vn-next:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
 
 /* 안내 줄(급한 연락 등): 틀 윗부분 */
-.vn-banner { flex: none; margin-bottom: 6px; padding: var(--sp-2) var(--sp-3); border-radius: 10px; background: color-mix(in srgb, var(--t-surface) 88%, transparent); border: 1px solid var(--t-line); color: var(--t-text); font-size: var(--fs-sm); cursor: default; }
 .vn-banner p, .vn-banner h2 { margin: 0; }
 .vn-banner .stop { color: var(--t-urgent); font-weight: var(--fw-bold); }
 .vn-banner .inc-head, .vn-banner .life-title { color: var(--t-text); font-size: var(--fs-sm); }
@@ -81,20 +55,8 @@
 .vn-banner .life-kicker, .vn-banner .muted { color: var(--t-text-2); }
 
 /* 도트 버튼 묶음: 시계 + 로그 · 저장 · 메모 · 메뉴. 테두리 2px · 모서리 계단 · 누르면 1px 눌림 */
-.vn-cluster { grid-area: cluster; position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: var(--tap); cursor: default; }
-.vn-clock { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--t-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vn-clock-i { flex: none; width: 10px; height: 10px; border: 2px solid var(--t-text-2); border-radius: 50%; box-sizing: border-box; }
-.vn-btns { display: flex; gap: var(--sp-2); flex: none; }
-.vn-px { border: 2px solid var(--t-text-2); border-radius: 0; background: var(--t-surface); box-shadow: 0 2px 0 var(--t-text-2); clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 4px), 0 calc(100% - 4px)); padding: 0 var(--sp-3); min-width: var(--tap); transition: none; }
-.vn-px:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--t-text-2); }
-.vn-px:focus-visible { outline: none; background: var(--t-accent); color: var(--t-accent-ink); }
-.vn-px.on { background: var(--t-accent); color: var(--t-accent-ink); }
-.vn-menuwrap { position: relative; }
-.vn-menu { position: absolute; bottom: calc(100% + var(--sp-2)); right: 0; z-index: 8; width: max-content; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border: 2px solid var(--t-text-2); background: var(--t-bg); box-shadow: var(--shadow-2); }
-.vn-menu .vn-px { min-width: 96px; text-align: left; }
 
 /* 선택지: 버튼 묶음 바로 아래(마지막 줄에서만). 칸 높이는 JS가 재서 틀 높이를 줄임 */
-.vn-choices { grid-area: choices; max-height: 46dvh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-2); box-sizing: border-box; cursor: default; padding: 0 0 var(--sp-1); }
 .vn-choices > * { flex: none; }
 .vn-choices .choices { margin: 0; border: 0; display: grid; gap: var(--sp-2); }
 .vn-choices .choices li { border: 0; background: none; overflow: visible; }
@@ -112,12 +74,6 @@
 
 
 /* 넓은 화면(768↑): 틀은 가운데 최대 520px, 버튼 묶음은 틀 왼쪽 세로 줄 */
-.vn-wide .vn-col { width: auto; max-width: none; grid-template-columns: 76px var(--vn-fw, 520px); grid-template-areas: "cluster main" "cluster choices"; column-gap: 16px; }
-.vn-wide .vn-cluster { flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: start; padding-top: 4px; }
-.vn-wide .vn-clock { flex-direction: column; text-align: center; white-space: normal; font-size: var(--fs-xs, 11px); margin-bottom: var(--sp-2); }
-.vn-wide .vn-btns { flex-direction: column; }
-.vn-wide .vn-menu { bottom: 0; right: auto; left: calc(100% + var(--sp-2)); }
-.vn-wide .vn-px { width: 100%; }
 
 /* 첫 인사(greet): 네 명 얼굴 버튼을 한 줄로(누르면 프로필) */
 .vn-choices .team-intro h2 { display: none; }
@@ -154,18 +110,11 @@
 /* 선택지 여백(2026-12-12, 포스타입 글 화면 결): 안쪽 14 · 18px, 줄 사이 10px, 글은 왼쪽 정렬 그대로. --pad-c가 대화 화면에 없어 안쪽 여백이 0이던 것 고침 */
 .vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { min-height: 52px; padding: 14px 18px; }
 .vn-choices .choices, .vn-choices .opts { gap: 10px; }
-.vn-choices.ov { gap: 10px; padding-left: 20px; padding-right: 20px; }
 .vn-choices .choice .c-meta, .vn-choices .choice small { display: block; margin-top: 4px; }
 /* 대화 선택지 글은 가운데 정렬(2026-12-12 사용자) */
 .vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { text-align: center; justify-content: center; }
 .vn .vn-choices .choice .c-body { align-items: center; text-align: center; }
 
-/* 선택지 통일(2026-12-13): 그림을 덮지 않고 글 상자 바로 아래(버튼 묶음보다 위)에 붙임. 번호 없음 · 가운데 · 같은 너비 · 아래에서 빠르게 올라옴.
-   마지막 줄(이름표 + 글)은 어둡게 하지 않음 — 덮개 없음. 선택지가 하나뿐이면 「계속」 버튼 모양(금색 테두리). */
-.vn-has-ch .vn-col { grid-template-areas: "main" "choices" "cluster"; }
-.vn-has-ch.vn-wide .vn-col { grid-template-areas: "cluster main" "cluster choices"; }
-.vn-choices { animation: vn-chin .18s ease-out both; padding-top: var(--sp-1); }
-@keyframes vn-chin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .vn-choices .choices, .vn-choices .opts { gap: var(--sp-3); }
 .vn-choices .choices { padding: 0; list-style: none; }
 .vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { width: 100%; min-height: 52px; background: var(--t-surface); border: 1px solid var(--t-line-strong); border-radius: 12px; font-size: var(--fs-lg); text-align: center; justify-content: center; box-shadow: none; }
@@ -174,12 +123,70 @@
 .vn .vn-choices .choice .c-body { align-items: center; text-align: center; }
 .vn .vn-choices .choices li:only-child .choice { border: 2px solid var(--t-accent); }
 .vn .vn-choices .choices li:only-child .choice .c-label { color: var(--t-accent); }
-@media (prefers-reduced-motion: reduce) { .vn-choices { animation: none; } }
 .vn-choices .pro-gender { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .vn .vn-choices .pro-gender .big { min-height: 52px; font-size: var(--fs-lg); border-radius: 12px; }
-/* 선택지가 떠 있으면 마지막 줄 상자는 글 높이만큼만(▼ 없음) — 그림이 더 보임 */
-.vn-has-ch .vn-box { height: auto; min-height: min(92px, 100%); flex: 0 1 auto; padding-bottom: 20px; }
-/* 글 상자 반투명(2026-12-13 사용자): 면 색 78% + 흐림 — 그림이 비쳐 보임. 글 색은 그대로(불투명). 선택지 버튼은 불투명 유지 */
-.vn-box { background: color-mix(in srgb, var(--t-surface) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.vn-box.is-narr { background: color-mix(in srgb, var(--t-surface) 80%, transparent); }
-.vn-box.is-narr .vn-text { color: var(--t-text); }
+
+/* ===== 전체 화면 그림(2026-12-13 사용자): 그림이 화면을 가득 채우고, 글은 아래 그라데이션 위에, 선택지는 가운데, 로그 · 메뉴는 오른쪽 위 아이콘 ===== */
+.vn-tap { position: absolute; inset: 0; overflow: hidden; cursor: pointer; }
+.vn-frame { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--t-surface-2), var(--t-bg)); isolation: isolate; overflow: hidden; }
+.vn-frame-in { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.vn-cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.vn-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 30%; background-repeat: no-repeat; image-rendering: pixelated; }
+.vn-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .28), transparent 22%); pointer-events: none; }
+.vn-figs.il { inset: 0; clip-path: none; }
+.vn-bust.vn-bust-il { height: min(88%, calc(var(--vn-fw, 366px) * 1.5)); }
+.vn-bust.vn-bust-il.solo { height: min(94%, calc(var(--vn-fw, 366px) * 1.7)); }
+.vn-figs { clip-path: inset(0 0 0 0); }
+.vn-actors { bottom: 22%; }
+
+/* 아래 그라데이션: 그림 → 어둠(테마와 상관없이 어두운 바탕이라 글은 늘 밝은 색) */
+.vn-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: min(46%, 380px); z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgb(8 8 16 / 0), rgb(8 8 16 / .62) 38%, rgb(8 8 16 / .86) 100%); }
+.vn-dim { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: rgb(0 0 0 / .35); animation: vn-fadein .18s ease-out both; }
+.vn-ui { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; box-sizing: border-box; padding: calc(10px + env(safe-area-inset-top) + 44px) 16px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+.vn-has-tl2 .vn-ui { padding-top: calc(10px + env(safe-area-inset-top) + 82px); }
+.vn-ui > * { pointer-events: auto; }
+.vn-gap { flex: 1 1 auto; pointer-events: none; }
+.vn-banner { flex: none; margin-bottom: 6px; padding: var(--sp-2) var(--sp-3); border-radius: 10px; background: color-mix(in srgb, var(--t-surface) 92%, transparent); border: 1px solid var(--t-line); color: var(--t-text); font-size: var(--fs-sm); cursor: default; }
+
+/* 글: 상자 없이 그라데이션 위에. 말하는 사람 이름표(멤버 컬러)는 작게 */
+.vn-box { --vn-c: rgb(255 255 255 / .72); --vn-ink: #111; position: relative; flex: none; box-sizing: border-box; width: 100%; min-height: 96px; margin-top: auto; padding: 14px 34px 6px 4px; color: #fff; border: 0; background: none; display: flex; align-items: flex-start; text-shadow: 0 1px 3px rgb(0 0 0 / .75); }
+.vn-box .vn-text { flex: 1; min-width: 0; color: #fff; }
+.vn-box.is-narr .vn-text { color: rgb(255 255 255 / .9); font-style: italic; }
+.vn-plate { position: absolute; left: 4px; top: -6px; max-width: calc(100% - 40px); padding: 2px var(--sp-3); border-radius: 6px; background: var(--vn-c); color: var(--vn-ink); font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; text-shadow: none; }
+.vn-box.is-narr { padding-top: 10px; }
+.vn-text { margin: 0; font-size: clamp(16px, 4.6vw, 19px); line-height: 1.6; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+.vn-box:has(.vn-plate) { padding-top: 26px; }
+.vn-next { position: absolute; right: 0; bottom: 0; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: #fff; font-size: var(--fs-md); cursor: pointer; text-shadow: 0 1px 3px rgb(0 0 0 / .75); }
+.vn-next.blink span { display: inline-block; animation: vn-blink 1s steps(1, end) infinite; }
+.vn-next:focus-visible, .vn-ico:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+
+/* 선택지: 그림 위 가운데. 마지막 줄은 아래 그라데이션에 그대로 남음. 번호 없음 · 같은 너비 · 위치는 글 위 */
+.vn-chwrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; padding: 4px 0 8px; }
+.vn-choices { pointer-events: auto; position: relative; z-index: 6; width: min(100%, 360px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-3); box-sizing: border-box; cursor: default; padding: 2px 0; animation: vn-chin .18s ease-out both; }
+@keyframes vn-chin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes vn-fadein { from { opacity: 0; } to { opacity: 1; } }
+.vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { background: var(--t-surface); }
+
+/* 왼쪽 위: 시계 · 장면 제목. 오른쪽 위: 로그 · 메뉴 아이콘 */
+.vn-tl { position: absolute; z-index: 7; left: 12px; top: calc(10px + env(safe-area-inset-top)); max-width: calc(100% - 140px); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; cursor: default; pointer-events: none; }
+.vn-clock, .vn-chip { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; min-height: 28px; padding: 0 var(--sp-3); border-radius: 14px; box-sizing: border-box; background: rgb(0 0 0 / .45); color: #fff; font-size: var(--fs-sm); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vn-clock-i { flex: none; width: 10px; height: 10px; border: 2px solid rgb(255 255 255 / .85); border-radius: 50%; box-sizing: border-box; }
+.vn-chip-i { flex: none; width: 8px; height: 8px; background: var(--t-accent); transform: rotate(45deg); }
+.vn-btns { position: absolute; z-index: 8; right: 10px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: var(--sp-2); cursor: default; }
+.vn-ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .42); color: rgb(255 255 255 / .95); cursor: pointer; }
+.vn-ico:active { background: rgb(0 0 0 / .6); }
+.vn-menuwrap { position: relative; }
+.vn-menu { position: absolute; top: calc(100% + var(--sp-2)); right: 0; z-index: 9; width: max-content; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border-radius: 14px; background: rgb(12 12 20 / .92); box-shadow: 0 6px 20px rgb(0 0 0 / .4); }
+.vn-menu .vn-px { min-width: 112px; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 10px; clip-path: none; box-shadow: none; background: rgb(255 255 255 / .1); color: #fff; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
+.vn-menu .vn-px.on { background: var(--t-accent); color: var(--t-accent-ink); }
+.vn-menu .vn-px:focus-visible { outline: 2px solid var(--t-accent); }
+.vn-log-head .vn-ctl { min-width: var(--tap); min-height: var(--tap); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); font: inherit; cursor: pointer; }
+
+/* 넓은 화면: 그림은 전체 높이(양옆은 같은 그림을 흐리게), 글 · 선택지는 가운데 읽기 칸(최대 640px) */
+.vn-wide .vn-ui { padding-left: max(16px, calc((100% - 640px) / 2)); padding-right: max(16px, calc((100% - 640px) / 2)); }
+.vn-wide .vn-scrim { height: min(42%, 340px); }
+.vn-wide .vn-figs, .vn-wide .vn-actors { left: 50%; right: auto; width: var(--vn-fw, 520px); transform: translateX(-50%); }
+.vn-wide .vn-figs.il { inset: 0 auto 0 50%; }
+.vn-wide .vn-tl { left: 20px; } .vn-wide .vn-btns { right: 20px; }
+
+@media (prefers-reduced-motion: reduce) { .vn-choices, .vn-dim { animation: none; } }
