@@ -88,10 +88,10 @@ describe('대본 글: 자리글이 남지 않음', () => {
     const a = JSON.stringify(tutorial);
     expect(a).not.toContain('(자리글)');
     expect(a).not.toContain('_todo');
-    // 대본에 이름이 없는 버튼(다시 찍기 · 공개 글 공유 안 함 · 도하 질문 미루기) = 자리글 + _todo: codex (docs/text-handoff/claude-tutorial-integration-2026-12-13.md에 목록)
-    const holes = TS.scenes.flatMap((sc) => (sc.choice?.options ?? []).filter((o) => o.label.includes('(자리글)')).map((o) => `${sc.id}.${o.id}`));
-    expect(holes.sort()).toEqual(['d3.reshoot.no', 'd3.reshoot.yes', 'd5.react-honest.keep', 'd6.doha.later', 'd7.call.ask']); // d7.call.ask = 수첩 단서 「혹시…」 견본(DEC-153 N7)
-    for (const sc of TS.scenes) for (const o of sc.choice?.options ?? []) expect(o._todo === 'codex').toBe(o.label.includes('(자리글)'));
+    // 대본에 이름이 없던 버튼 5곳은 Claude 초안 글이 들어 있고 _todo: codex를 남김(자리글 없음)
+    const drafts = TS.scenes.flatMap((sc) => (sc.choice?.options ?? []).filter((o) => o._todo === 'codex').map((o) => `${sc.id}.${o.id}`));
+    expect(drafts.sort()).toEqual(['d3.reshoot.no', 'd3.reshoot.yes', 'd5.react-honest.keep', 'd6.doha.later', 'd7.call.ask']);
+    for (const sc of TS.scenes) for (const o of sc.choice?.options ?? []) { expect(o.label.length).toBeGreaterThan(0); expect(o.label).not.toContain('(자리글)'); expect(o.label).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/); }
     const b = JSON.stringify(TS, (k, v) => (k === 'label' && typeof v === 'string' ? v.replace('(자리글)', '') : k === '_todo' ? undefined : v));
     expect(b).not.toContain('(자리글)');
     expect(b).not.toContain('_todo');
