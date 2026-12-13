@@ -1,6 +1,7 @@
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
+import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { incidentDef, optionOpen } from '../core/incidents';
@@ -132,6 +133,14 @@ function load(): GameState {
   // 개발 모드 전용 `?seed=숫자` — 화면 검사가 매번 같은 판에서 시작하게(무작위로 막힌 일정 칸 때문에 흔들리지 않게)
   const devSeed = import.meta.env.MODE !== 'release' ? Number(new URLSearchParams(location.search).get('seed')) : NaN;
   return Number.isFinite(devSeed) && devSeed > 0 ? newStoryGame(devSeed) : newStoryGame();
+}
+
+/** 안 보이는 탭 칸은 다시 그리지 않음(CSS로만 숨겨져 있어 시계가 흐를 때마다 헛그림). 안쪽 상태(스크롤 · 열린 방 · 안쪽 탭)는 그대로 두고, 다시 보이는 순간 최신으로 그림. kind = 같은 칸이 갈아 끼우는 화면 종류(바뀌면 바로 그림). */
+class Keep extends Component<{ active: boolean; kind?: string; children?: ComponentChildren }> {
+  shouldComponentUpdate(next: { active: boolean; kind?: string }) {
+    return next.active || this.props.kind !== next.kind;
+  }
+  render() { return this.props.children; }
 }
 
 export function App() {
@@ -301,14 +310,18 @@ export function App() {
       {storePage && <Storefront dev={DEV} page={storePage} setPage={setStorePage} />}
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
+        {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
+        <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post s={s} run={run} goNote={goNoteHome} goPulse={() => { const uid = tasksView(s).find((t) => t.kind === 'draft')?.uid; if (uid) setPulseFocus((f) => ({ uid, n: (f?.n ?? 0) + 1 })); setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" focus={pulseFocus} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
+        </Keep>
+        <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
+        </Keep>
         <aside>
-          <MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
-          <Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
+          <Keep active={tab === 'me'}><MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}
