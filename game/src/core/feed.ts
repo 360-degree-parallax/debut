@@ -10,7 +10,7 @@ import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { addMemory } from './memory';
 import { incidentDef } from './incidents';
-import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind } from './model';
+import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind, PostSubjects } from './model';
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { fixedRival } from './rival';
@@ -70,8 +70,8 @@ interface FeedData {
   trolls: { text: string; rumor: boolean }[];
   news: Record<string, string>;
   link: Record<string, string>;
-  /** DEC-119: 네 명 합동 연습 팀 반응 글(새 저장만) */
-  team: { photo: string; post: string; lines: string[] };
+  /** DEC-119: 네 명 합동 연습 팀 반응 글(새 저장만). ids = 댓글 줄마다 뜻 id(사건 조건이 읽음, lines와 같은 순서) */
+  team: { photo: string; post: string; lines: string[]; ids?: string[] };
 }
 export const FEED_DATA = feedJson as unknown as FeedData;
 const D = FEED_DATA;
@@ -156,13 +156,13 @@ export function curve(elapsedMin: number, R: Rules): number {
 export const shown = (final: number, at: number, now: number, R: Rules) => Math.round(final * curve(now - at, R));
 export const frozen = (at: number, now: number, R: Rules) => now - at >= R.feed.curve.hours * 60;
 
-function likesFor(st: GameState, R: Rules, kind: PostKind, mult: number): number {
-  return Math.max(1, Math.round(followers(st, R) * R.feed.likeRate[kind] * opinionMult(st, R) * heat(st, R) * mult));
+function likesFor(st: GameState, R: Rules, kind: PostKind, mult: number, day = st.day): number {
+  return Math.max(1, Math.round(followers(st, R) * R.feed.likeRate[kind] * opinionMult(st, R) * heat(st, R, day) * mult));
 }
-function buzzUp(st: GameState, R: Rules, tag: BuzzTag): number {
+function buzzUp(st: GameState, R: Rules, tag: BuzzTag, day = st.day): number {
   const B = R.feed.buzz;
   const critic = tag === '비판' ? 1 + Math.max(0, 50 - st.group.opinion) * B.criticPerOpinion : 1;
-  return Math.max(1, Math.round((B.base + st.group.fandom * B.perFandom + st.group.popularity * B.perPopularity) * B.tag[tag] * critic * heat(st, R)));
+  return Math.max(1, Math.round((B.base + st.group.fandom * B.perFandom + st.group.popularity * B.perPopularity) * B.tag[tag] * critic * heat(st, R, day)));
 }
 export function isTired(m: Member | undefined, R: Rules): boolean {
   return !!m && (m.state.stamina < R.feed.tired.stamina || m.state.mental < R.feed.tired.mental);
@@ -180,7 +180,7 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
 }
 function addBuzz(st: GameState, R: Rules, tag: BuzzTag, title: string, signal: string | null, at = abs(st)): BuzzPost {
   const fs = ensureFeed(st, R);
-  const b: BuzzPost = { id: `b${fs.seq++}`, at, tag, title, up: buzzUp(st, R, tag), signal };
+  const b: BuzzPost = { id: `b${fs.seq++}`, at, tag, title, up: buzzUp(st, R, tag, Math.floor(at / 1440)), signal };
   fs.buzz.push(b);
   trim(fs.buzz, R.feed.keep.buzz);
   return b;
@@ -197,19 +197,23 @@ function news(st: GameState, key: string, member: string | null, extra: Record<s
  * 사건 신호 하나: BUZZ 글(틀이 있으면) + LINK 씨앗 줄을 함께 남김. 같은 id는 한 번만.
  * 돌려주는 값은 새로 만든 신호(이미 있으면 null).
  */
-export function addSignal(st: GameState, R: Rules, kind: string, members: string[], pulse: string | null = null, extra: Record<string, string> = {}, src?: FeedSrc): FeedSignal | null {
+/** 신호 고유 id(글의 sigId와 같은 값). 같은 날 · 같은 종류 · 같은 사람이면 같음. */
+export const sigIdOf = (kind: string, day: number, members: string[]) => `${kind}:d${day}:${members.join('+')}`;
+/** opt.at = 사건이 실제로 일어난 절대 분(예약 글이 공개 시각을 지난 뒤 풀릴 때 원래 공개 시각으로 남김). 없으면 지금. */
+export function addSignal(st: GameState, R: Rules, kind: string, members: string[], pulse: string | null = null, extra: Record<string, string> = {}, src?: FeedSrc, opt: { at?: number; subjects?: PostSubjects } = {}): FeedSignal | null {
   const fs = ensureFeed(st, R);
   rivalOf(st, fs, R);
-  const id = `${kind}:d${st.day}:${members.join('+')}`;
+  const sDay = opt.at === undefined ? st.day : Math.floor(opt.at / 1440), sMin = opt.at === undefined ? st.minute : opt.at % 1440;
+  const id = sigIdOf(kind, sDay, members);
   if (fs.signals.some((s) => s.id === id)) return null;
   const v = vars(st, members[0] ?? null, extra);
   const opts = D.buzz.filter((b) => b.on === kind);
   const tpl = opts.length ? hpick(opts, `${seedKey(st)}|${id}`) : null;
   const title = tpl ? fill(tpl.title, v) : null;
-  const sig: FeedSignal = { id, day: st.day, minute: st.minute, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null, ...(src ? { src } : {}) };
+  const sig: FeedSignal = { id, day: sDay, minute: sMin, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null, ...(src ? { src } : {}), ...(opt.subjects ? { subjects: opt.subjects } : {}) };
   fs.signals.push(sig);
   trim(fs.signals, R.feed.keep.signals);
-  if (tpl && title) addBuzz(st, R, tpl.tag, title, id);
+  if (tpl && title) addBuzz(st, R, tpl.tag, title, id, opt.at ?? abs(st));
   return sig;
 }
 
@@ -218,8 +222,8 @@ export function feedSignals(st: GameState, sinceDay = st.day): readonly FeedSign
   return (st.feed?.signals ?? []).filter((s) => s.day >= sinceDay);
 }
 
-function apply(st: GameState, R: Rules, id: string, kind: string, deltas: Delta[]) {
-  if (deltas.length) applyEvent(st, { id, day: st.day, minute: st.minute, kind, deltas, contacts: [], memories: [] }, R);
+function apply(st: GameState, R: Rules, id: string, kind: string, deltas: Delta[], at?: number) {
+  if (deltas.length) applyEvent(st, { id, day: at === undefined ? st.day : Math.floor(at / 1440), minute: at === undefined ? st.minute : at % 1440, kind, deltas, contacts: [], memories: [] }, R);
 }
 
 // ── 업무 · 사건 뒤 ────────────────────────────────────
@@ -264,7 +268,8 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
   const v = vars(st, null, extra);
   addPost(st, R, {
     at: abs(st), kind: 'fan', author: a.id, photo: fill(D.team.photo, v), text: fill(D.team.post, v),
-    likes: likesFor(st, R, 'fan', 1.3), lines: D.team.lines.map((l) => fill(l, v)), signal: sig.id,
+    likes: likesFor(st, R, 'fan', 1.3), lines: D.team.lines.map((l) => fill(l, v)), signal: sig.id, sigId: sig.id,
+    ...(D.team.ids ? { lineIds: [...D.team.ids] } : {}),
   });
 }
 
@@ -370,7 +375,14 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
   const text = fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
-  return { mo, tiredOne, kind, who, v, text };
+  // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
+  const worry = kind === 'official_tired' || kind === 'official_honest';
+  const subjects: PostSubjects = {
+    photo: mo.member ? [mo.member] : st.members.map((m) => m.id),
+    pointed: worry && tiredOne ? [tiredOne.id] : [],
+    author: null, scope: mo.member ? 'member' : 'group',
+  };
+  return { mo, tiredOne, kind, who, v, text, subjects };
 }
 /** 공식 글 고르기 미리보기: 이 사진 · 말투로 올리면 나올 글 그대로(없는 사진이면 null). */
 export function officialPreview(st: GameState, R: Rules, photo: string, tone: ToneId): string | null {
@@ -381,7 +393,7 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   if (!officialLeft(st, R)) return '오늘은 이미 올렸다';
   const plan = officialPlan(st, R, photo, tone);
   if (!plan) return '없는 사진';
-  const { mo, tiredOne, kind, who, v, text } = plan;
+  const { mo, tiredOne, kind, who, v, text, subjects } = plan;
   if (!timeOpen(st, R, time)) return '이미 지난 시각';
   const fs = ensureFeed(st, R);
   fs.officialDay = st.day;
@@ -389,21 +401,45 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
-  addSignal(st, R, kind, who ? [who] : [], text);
   const at = st.day * 1440 + Math.max(st.minute, T.times[time].minute);
-  addPost(st, R, { at, kind: 'official', author: 'official', photo: mo.label, text, likes: likesFor(st, R, 'official', mult), lines, signal: kind });
+  const members = who ? [who] : [];
+  // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
+  addPost(st, R, {
+    at, kind: 'official', author: 'official', photo: mo.label, text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
+    rx: { pending: true, kind, who: members, mult, subjects },
+  });
   // 실제 공개를 선택한 단체 사진만 후속 연락의 계기로 쓴다.
   const studio=st.studio;
   if(photo==='group'&&studio?.goal===0&&studio.checkIn?.done&&!studio.photoCalled&&studio.sharedAt===undefined){
     studio.sharedAt=at;
   }
-  const O = T.official;
-  const deltas: Delta[] = kind === 'official_good'
-    ? [{ kind: 'group', key: 'fandom', by: O.good.fandom }, { kind: 'group', key: 'popularity', by: O.good.popularity }]
-    : kind === 'official_tired' ? [{ kind: 'group', key: 'opinion', by: O.tiredBright.opinion }]
-    : [{ kind: 'group', key: 'opinion', by: O.tiredUpdate.opinion }];
-  apply(st, R, `feed:official:d${st.day}`, 'feed_official', deltas);
+  feedRelease(st, R); // 지금 올리는 글이면 바로, 예약이면 시각이 지난 뒤
   return null;
+}
+
+/**
+ * 공개 시각이 지난 예약 공식 글의 반응을 만든다(신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요). 글마다 한 번만(rx.pending을 먼저 끔 · 글 id가 효과 id).
+ * 반응 기준 시각 = 글의 원래 공개 시각(시계가 크게 뛰어도). 읽기 쪽 함수가 아니라 시간을 흘리는 쪽(tick · 밤 · 탭 열기)이 부른다. 저장 → 불러오기 뒤에도 pending이 남아 한 번만.
+ * until = 이 절대 분까지 푼다(기본 지금).
+ */
+export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
+  const fs = st.feed;
+  if (!fs) return;
+  const due = fs.posts.filter((p) => p.rx?.pending && p.at <= until).sort((a, b) => a.at - b.at);
+  for (const p of due) {
+    const rx = p.rx!;
+    rx.pending = false;
+    const day = Math.floor(p.at / 1440);
+    addSignal(st, R, rx.kind, rx.who, p.text, {}, undefined, { at: p.at, subjects: rx.subjects });
+    p.likes = likesFor(st, R, 'official', rx.mult, day);
+    p.comments = Math.round(p.likes * R.feed.commentRate);
+    const O = R.feed.official;
+    const deltas: Delta[] = rx.kind === 'official_good'
+      ? [{ kind: 'group', key: 'fandom', by: O.good.fandom }, { kind: 'group', key: 'popularity', by: O.good.popularity }]
+      : rx.kind === 'official_tired' ? [{ kind: 'group', key: 'opinion', by: O.tiredBright.opinion }]
+      : [{ kind: 'group', key: 'opinion', by: O.tiredUpdate.opinion }];
+    apply(st, R, `feed:official:${p.id}`, 'feed_official', deltas, p.at);
+  }
 }
 
 // ── ② 멤버 글 검수 ─────────────────────────────────────
@@ -421,6 +457,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const m = t.member;
   t.status = 'done';
   t.chosen = choice;
+  if (auto) t.auto = true;
   markRead(st, uid);
   const v = vars(st, m);
   const id = `feed:${uid}`;
@@ -449,10 +486,12 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
   const text = cut ? (fix ? cut.fixed ?? cut.caption : cut.caption) : (fix ? d.fixed : d.text);
   const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
-  addSignal(st, R, kind, [m], text);
+  // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
+  const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
+  addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
   addPost(st, R, {
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
-    lines: hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind,
+    lines: hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
   const deltas: Delta[] = fix
     ? [{ kind: 'mgr', member: m, axis: 'guard', by: V.fixGuard }]
@@ -593,6 +632,7 @@ function fanPosts(st: GameState, R: Rules, n: number) {
 export function feedNight(st: GameState, R: Rules): string[] {
   if (!feedOpen(st, R) || st.mode !== 'active' || st.phase === 'running') return [];
   const fs = ensureFeed(st, R);
+  feedRelease(st, R, (st.day + 1) * 1440 - 1); // 밤 건너뛰기: 오늘 예약 글은 원래 공개 시각으로 모두 푼다
   if (fs.lastNight === st.day) return [];
   fs.lastNight = st.day;
   const P = R.feed.perDay;
@@ -647,7 +687,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (소식 › PULSE에서 검수)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (브리핑 › PULSE에서 검수)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -657,7 +697,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `troll:d${day}:${m.id}`;
       fs.tasks.push({ uid, kind: 'troll', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       const text = fill(D.trolls[item]!.text, vars(st, m.id));
-      st.inbox.push({ id: `feed:${uid}`, day, minute: 1385, channel: 'mail', from: 'system', to: 'manager', text: `[모니터링] ${text} (소식 › PULSE에서 대응)`, read: false });
+      st.inbox.push({ id: `feed:${uid}`, day, minute: 1385, channel: 'mail', from: 'system', to: 'manager', text: `[모니터링] ${text} (브리핑 › PULSE에서 대응)`, read: false });
       addSignal(st, R, 'troll', [m.id]);
     }
   }
@@ -666,24 +706,49 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
-export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; src: SrcView | null }
+export interface PostView { cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
+export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
 export interface TrendView { word: string; members: string[] }
 export interface FanView { id: string; nick: string; handle: string; type: string; fav: boolean; status: string; last: string | null }
-export interface TaskView { cutId?: string; uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null }
+export interface TaskView { cutId?: string; uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null; /** 검수만: 이 DAY(0부터) 밤까지 답이 없으면 멤버가 원문으로 올림 */ deadlineDay: number | null }
+/** 검수 요청 메일이 가리키는 검수 한 건(메일 → 그 카드로 가는 버튼 · 이미 처리했으면 결과). 메일 읽음과 승인은 따로. 검수 메일이 아니면 null. */
+export interface ReviewMail { uid: string; member: string; open: boolean; deadlineDay: number; result: 'ok' | 'fix' | 'block' | 'auto' | null }
+export function reviewMail(st: GameState, m: Message): ReviewMail | null {
+  const uid = /^feed:(draft:.+)$/.exec(m.id)?.[1];
+  const t = uid ? st.feed?.tasks.find((x) => x.uid === uid && x.kind === 'draft') : undefined;
+  if (!t) return null;
+  return { uid: t.uid, member: nameOf(st, t.member), open: t.status === 'open', deadlineDay: t.day, result: t.status === 'open' ? null : t.auto ? 'auto' : (t.chosen as 'ok' | 'fix' | 'block') };
+}
 
 const whenOf = (at: number, now: number) => {
   const d = Math.floor((now - at) / 60);
   return now < at ? '예약' : d < 1 ? '방금' : d < 24 ? `${d}시간 전` : `${Math.floor(d / 24)}일 전`;
 };
 
-/** 글 · 해석을 만든 신호의 멤버 이름 + 실제 근원. 신호가 없으면(공식 글 등) 비어 있음. */
-function relOf(st: GameState, signal: string | null): { members: string[]; src: SrcView | null } {
+/** 글이 가리키는 사람(이름): 사진 속 · 걱정 댓글이 지목한 · 쓴 사람. 단체 사진이면 지목된 사람만 members에(전체를 한 명이 대신하지 않음). */
+export interface SubjectsView { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
+/**
+ * 글 · 해석을 만든 신호의 멤버 이름 + 실제 근원. PULSE 글(sigId)과 BUZZ 글(signal)이 같은 신호를 읽어 같은 사람이 나옴.
+ * 신호가 없으면(옛 저장 · 아직 공개 전 예약 · 신호 없는 글) 비어 있음 — 읽기만, 짐작해서 만들지 않음.
+ */
+function relOf(st: GameState, signal: string | null | undefined): { members: string[]; src: SrcView | null; subjects: SubjectsView | null } {
   const sig = signal ? st.feed?.signals.find((x) => x.id === signal) : undefined;
-  if (!sig) return { members: [], src: null };
-  return { members: sig.members.map((id) => nameOf(st, id)).filter(Boolean), src: sig.src ? { ...sig.src, day: sig.day } : null };
+  if (!sig) return { members: [], src: null, subjects: null };
+  const src = sig.src ? { ...sig.src, day: sig.day } : null;
+  const names = (ids: string[]) => ids.map((id) => nameOf(st, id)).filter(Boolean);
+  const sj = sig.subjects;
+  if (!sj) return { members: names(sig.members), src, subjects: null };
+  const ids = sj.scope === 'group' ? sj.pointed : [...new Set([...sj.pointed, ...sj.photo, ...(sj.author ? [sj.author] : [])])];
+  return { members: names(ids), src, subjects: { photo: names(sj.photo), pointed: names(sj.pointed), author: sj.author ? nameOf(st, sj.author) || null : null, scope: sj.scope } };
+}
+
+/** 지금 화면에 실제로 보이는 댓글 줄(최대 3). 보이는 수 = 곡선이 올린 댓글 수. 사건 조건(link-events feedline)도 이 줄만 읽음(P0-3). id = 줄의 뜻 id(없으면 ''). */
+export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string; id: string }[] {
+  const comments = shown(p.comments, p.at, now, R);
+  if (comments <= 0 || p.at > now) return [];
+  return p.lines.slice(0, Math.min(3, comments)).map((text, i) => ({ text, id: p.lineIds?.[i] ?? '' }));
 }
 
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
@@ -696,8 +761,8 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
       id: p.id, cutId: p.cutId, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
-      lines: comments > 0 ? p.lines.slice(0, Math.min(3, comments)) : [], similar: Math.max(0, comments - 3),
-      when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at, ...relOf(st, p.signal),
+      lines: visibleLines(p, now, R).map((l) => l.text), similar: Math.max(0, comments - 3),
+      when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at || !!p.rx?.pending, ...relOf(st, p.sigId ?? p.signal),
     };
   });
 }
@@ -780,8 +845,8 @@ export function fansView(st: GameState, R: Rules): FanView[] {
 export function tasksView(st: GameState): TaskView[] {
   return openTasks(st).map((t) => {
     const name = nameOf(st, t.member);
-    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null };
-    return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플' };
+    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
+    return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플', deadlineDay: null };
   });
 }
 

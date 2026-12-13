@@ -33,7 +33,7 @@ function rich(seed = 7): GameState {
   for (const t of ['ext_meeting', 'ext_meeting', 'field_shoot', 'train_joint', 'rel_meal']) st.processed.push(`d${st.processed.length}:${t}.small:T03`);
   st.seungjae = { events: {}, shoots: 1, centerTests: 0, shootRole: 'produce', extraTake: false, facts: {} };
   (st as any).song = { openedDay: 3, stage: 'done', cands: [], picked: 'x', arrange: 'original', firstVerse: null, ending: null, extra: null, record: { day: 5, song: 'x', arrange: 'original', firstVerse: 'a', ending: 'b', extra: null, cast: ['T01', 'T20'], credit: { arrange: false }, landed: true }, keep: null, takes: ['T01', 'T20'] };
-  (st as any).feed = { seq: 0, salt: 1, posts: [{ id: 'p', at: 0, kind: 'official', author: 'official', photo: null, text: '', likes: 0, comments: 3, lines: ['a', '나 재하 검색하다 여기까지 옴 ㅋㅋ', 'c'], signal: null }], buzz: [], fans: [], officialDay: null, blocks: [], tasks: [], hidden: [], signals: [], notes: [], badge: 0, lastNight: null, lastDraft: null, lastTroll: null, rival: { name: '라이벌', members: [], debuted: null, last: null } };
+  (st as any).feed = { seq: 0, salt: 1, posts: [{ id: 'p', at: 0, kind: 'official', author: 'official', photo: null, text: '', likes: 0, comments: 3, lines: ['a', '나 재하 검색하다 여기까지 옴 ㅋㅋ', 'c'], lineIds: ['x', 'team_search_jaeha', 'z'], signal: null }], buzz: [], fans: [], officialDay: null, blocks: [], tasks: [], hidden: [], signals: [], notes: [], badge: 0, lastNight: null, lastDraft: null, lastTroll: null, rival: { name: '라이벌', members: [], debuted: null, last: null } };
   st.results.push({ id: 'r', day: 5, minute: 0, title: '섭외 미팅 — 남도하, 안준희', approach: null, text: '', roll: null, changes: [], relationNotes: [] });
   st.link = { ev: {}, lastStart: -99, today: { day: -1, n: 0, c: 0 }, praise: { T20: 100, T02: 101 } };
   return st;
@@ -312,7 +312,7 @@ describe('말풍선 · 표정', () => {
 
 describe('저장', () => {
   it('판 번호 7(DEC-138) · link 칸이 없는 옛 저장도 정상으로 이어진다', () => {
-    expect(SAVE_VERSION).toBe(8);
+    expect(SAVE_VERSION).toBe(9);
     const st = rich();
     const old = deserialize(serialize(st));
     old.link = undefined; // 이 칸이 없던 옛 저장
@@ -410,7 +410,7 @@ describe('P1 · 대화 밖에 남는 것', () => {
   it('예약 글은 공개되기 전까지 사건의 근거가 아니다', () => {
     const s = rich();
     s.feed!.posts[0]!.at = absNow(s) + 1;
-    for (const key of ['feed:official', 'feedline:재하 검색하다']) expect(lkTest(s, R, key)).toBe(false);
+    for (const key of ['feed:official', 'feedline:team_search_jaeha']) expect(lkTest(s, R, key)).toBe(false);
   });
   it('도하와 승재가 같은 주에 보컬을 연습해야 두 파일이 있다', () => {
     const s = rich(); s.day = 25;

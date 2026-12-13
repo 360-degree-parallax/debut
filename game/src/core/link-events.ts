@@ -3,7 +3,7 @@
 // 앞 장면을 정리한 날 + 간격(rules link.gap)이 되면 다음 장면이 아침(톡) · 밤(전화) 뽑기에서 한 통씩 들어옴. 하루에 이 틀은 perDay통만(전화는 하루 1통 상한 안).
 // 조건은 실제 상태에서만(날 · 팀원 · 한 업무 · 고른 답 · 공개 글 …, 아래 test). 조건이 안 맞는 가지는 건너뛰고, 기다려야 하는 조건(req)은 reqGive일 넘게 안 맞으면 그 장면만 건너뜀.
 // 숨김 값(라포 · 가드 …)은 조건에 읽지도 글에 내지도 않음. 효과는 작은 묶음(rules link.fx)만. 글은 Codex 것 그대로, 줄 나누기와 표정(mood)만.
-import { feedLinkReaction } from './feed';
+import { feedLinkReaction, visibleLines } from './feed';
 import linkJson from '../../data/link-events.json';
 import type { Rules } from './config';
 import { CHAT, absNow, addResult, applyChatEffects, arrived, choiceEffects, ensureChat, roomTail, type Tpl } from './chat';
@@ -151,7 +151,8 @@ export function test(st: GameState, R: Rules, c: string, ev?: LkEvState): boolea
     case 'songcast': return !!st.song?.record?.cast.includes(arg); // 공개된 곡에 실제로 선 사람
     case 'songtake': return !!st.song?.takes?.includes(arg);
     case 'feed': return arg === 'official' ? !!st.feed?.posts.some((p) => p.at <= absNow(st) && p.author === 'official') : arg === 'rival' ? !!st.feed?.rival : false;
-    case 'feedline': return !!st.feed?.posts.some((p) => p.at <= absNow(st) && p.lines.some((l) => l.includes(arg)));
+    // 화면에 실제로 보이는 댓글만(pulseView와 같은 줄 수). 인자 = 줄의 뜻 id(팀 글 team_search_jaeha 등) 또는 보이는 글귀의 일부(옛 방식).
+    case 'feedline': return !!st.feed?.posts.some((p) => visibleLines(p, absNow(st), R).some((l) => l.id === arg || l.text.includes(arg)));
     case 'joint': { const ns = arg.split('+').map((id) => nameOf(st, id)); return st.results.some((r) => ns.every((n) => n && r.title.includes(n))); }
     case 'praise2': return praiseBoth(st);
     case 'rule': return !!LR(R).hold[arg];

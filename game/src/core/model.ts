@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 8; // 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 9; // 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -634,8 +634,17 @@ export interface FeedPost {
   likes: number; // 최종값(곡선 끝)
   comments: number;
   lines: string[]; // 대표 댓글 3줄
-  signal: string | null; // 이 글을 만든 신호 id
+  /** 반응 '종류'(official_tired 같은 이름 — DAY 5 분기가 읽음) 또는 옛 방식의 신호 id(팬 글). 원본 id는 sigId. */
+  signal: string | null;
+  /** 이 글이 남긴 신호의 고유 id(반응 종류와 따로). 없으면(옛 저장) 사람 연결은 읽기만. */
+  sigId?: string;
+  /** 댓글 줄마다 붙인 뜻 id(lines와 같은 순서). 사건 조건이 글귀 대신 읽음. 없는 줄은 ''. */
+  lineIds?: string[];
+  /** 예약한 공식 글의 반응 계획. pending이 참인 동안은 공개 전이라 신호 · BUZZ · 여론 · 좋아요가 없다(feedRelease가 한 번만 풀음). */
+  rx?: { pending: boolean; kind: string; who: string[]; mult: number; subjects: PostSubjects };
 }
+/** 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · 쓴 사람을 따로 둠. 단체 사진이면 scope 'group'(지친 한 명이 단체를 대신하지 않음). */
+export interface PostSubjects { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
 export interface BuzzPost { id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }
 /** 팬 계정 NPC. mood는 숨김(화면 · 글에 숫자로 안 나감). */
 export type FanStage = 'core' | 'steady' | 'quiet' | 'away';
@@ -651,6 +660,7 @@ export interface FeedSignal {
   buzz: string | null; // 팬 해석 쪽 제목
   link: string | null; // 사적 채널(LINK)용 한 줄 씨앗 — 채팅 엔진이 쓸지 정함
   src?: FeedSrc; // 이 신호를 만든 실제 근원(업무 결과 · 사건). 없으면 연결하지 않음(W04)
+  subjects?: PostSubjects; // 글 · BUZZ가 가리키는 사람(없으면 members). PULSE · BUZZ가 같은 값을 읽음
 }
 /** 소식 글이 가리키는 실제 근원. task: 후속 기록 sourceEventId(= 결과 id) · incident: 사건 uid. label은 만들 때의 이름. */
 export interface FeedSrc { kind: 'task' | 'incident'; id: string; label: string }
@@ -664,6 +674,7 @@ export interface FeedTask {
   item: number; // data/feed.json drafts · trolls 순번
   status: 'open' | 'done';
   chosen: string | null;
+  auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성

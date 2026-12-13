@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import {
-  fanDef, addSignal, curve, ensureFeed, fansView, feedBadge, feedNight, feedSignals, followers, hotView, keywordsView, moments, officialLeft,
+  fanDef, addSignal, curve, ensureFeed, fansView, feedBadge, feedNight, feedRelease, feedSignals, followers, hotView, keywordsView, moments, officialLeft,
   openTasks, pulseView, tasksView, notesView, type DraftChoice, type TrollChoice,
 } from '../src/core/feed';
 import { incidentDef } from '../src/core/incidents';
@@ -44,6 +44,7 @@ describe('숫자 = 상태에서 계산', () => {
       f(st);
       st.minute = 400; // 아침도 고를 수 있게
       expect(act.feed.post(st, 'group', 'plain', time)).toBeNull();
+      feedRelease(st, R, 1e9); // 예약 글은 공개 시각이 지나야 반응이 생김(P0-1)
       return st.feed!.posts.at(-1)!.likes;
     };
     const plain = like(() => {});
@@ -91,10 +92,13 @@ describe('① 공식 글', () => {
     const pa = a.feed!.posts.at(-1)!;
     expect(pa.signal).toBe('official_tired');
     expect(pa.lines.join(' ')).toMatch(/피곤|쉬게|바쁜|척/);
+    expect(a.group.opinion).toBe(op); // 21시 예약: 공개 전엔 여론이 안 변함
+    feedRelease(a, R, 1e9);
     expect(a.group.opinion).toBeLessThan(op);
     expect(hotView({ ...a, minute: a.minute + 120 } as GameState, R).some((h) => h.tag === '비판' || h.tag === '분석')).toBe(true);
     act.feed.post(b, `m:${m.id}`, 'update', 'night');
     expect(b.feed!.posts.at(-1)!.signal).toBe('official_honest');
+    feedRelease(b, R, 1e9);
     expect(b.group.opinion).toBeGreaterThanOrEqual(op);
   });
 
@@ -276,7 +280,7 @@ describe('양 · 라이벌 · 숨김 · 저장', () => {
     const st = newTestGame(22);
     for (let i = 0; i < 4; i++) day(st);
     act.feed.post(st, 'group', 'plain', 'night');
-    expect(SAVE_VERSION).toBe(8); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
+    expect(SAVE_VERSION).toBe(9); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
     const back = deserialize(serialize(st));
     expect(back.feed).toEqual(st.feed);
     const old = JSON.parse(serialize(st)); delete old.feed;

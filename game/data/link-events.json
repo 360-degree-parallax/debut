@@ -2459,7 +2459,7 @@
    ],
    "gate": [
     "has:T03+T20",
-    "feedline:재하 검색하다"
+    "feedline:team_search_jaeha"
    ],
    "beats": [
     {
