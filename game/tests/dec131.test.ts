@@ -72,7 +72,7 @@ describe('값 · 글', () => {
     expect(O.debutStage.popularity).toBe(26);
     expect(R.pressure).toMatchObject({ boredomDays: 7, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
   });
-  it('글: 자리글 + _todo codex, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
+  it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
     expect((signpostJson as { _todo?: string })._todo).toBe('codex');
     const texts: string[] = [];
     const walk = (o: unknown, key = ''): void => {
@@ -83,7 +83,7 @@ describe('값 · 글', () => {
     walk(signpostJson);
     expect(texts.length).toBeGreaterThan(20);
     // 멤버 지루함 톡은 멤버 입에서 나오는 글이라 「(자리글)」 없이도 되지만, 지금은 모두 자리글
-    for (const t of texts.filter((x) => x !== '가안')) { expect(t).toMatch(/^\(자리글\)/); expect(t).not.toMatch(HIDDEN); expect(t).not.toMatch(/[0-9]/); }
+    for (const t of texts.filter((x) => x !== '가안')) { expect(t.trim().length).toBeGreaterThan(0); expect(t).not.toMatch(/자리글/); expect(t).not.toMatch(HIDDEN); expect(t).not.toMatch(/[0-9]/); }
   });
 });
 

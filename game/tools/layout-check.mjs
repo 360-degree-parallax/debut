@@ -197,6 +197,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let i = 0; i < 40 && (await page.locator('.fw.tut').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
       const id = await page.locator('.fw.tut').first().getAttribute('data-scene');
       if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
+      // DEC-153 N2: 장면 속 ☰ 수첩 = 홈 수첩과 같은 것(탭 5개). 한 장면에서 탭마다 한 번씩 열어 보고 닫음
+      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut .sl-bar button').count())) {
+        seenTut.add('nb-in');
+        await page.locator('.fw.tut .sl-bar button').first().click();
+        await page.waitForTimeout(80);
+        const labs = (await page.locator('.sl-drawer .nb-tabs button').allInnerTexts()).map((t) => t.trim().slice(0, 2)).join(',');
+        if (labs !== '업무,멤버,관계,기록,대본') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
+        for (const t of ['업무', '멤버', '대본']) { await page.locator('.sl-drawer .nb-tabs button', { hasText: t }).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
+        await page.locator('.sl-close').click();
+        await page.waitForTimeout(60);
+        if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
+      }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       const go = page.locator('.fw.tut .fw-go').first();
       if (!(await go.count()) && !(await page.locator('.fw.tut .vn-end').count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
@@ -461,6 +473,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (!(await page.locator('.chat-log').count())) errs.push('DAY 2 통화 뒤: 승재 방으로 돌아오지 않음');
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
+  }
+  // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
+  if (await page.locator('.chat-log').count()) {
+    await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
+    if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
+    else {
+      await inView('DAY 2 통화 뒤', '.chat-daygo');
+      await page.locator('.chat-daygo').click(); await page.waitForTimeout(100);
+      if (!(await page.locator('.pane-today').count()) || !(await page.locator('button:has-text("하루 마치기"), .wf-night .mainbtn.go').count())) errs.push('DAY 2 통화 뒤: 스케줄로 갔는데 하루 마치기 · 밤 버튼이 안 보임');
+      for (let i = 0; i < 4 && (await page.locator('.coach-skip').count()); i++) { await page.locator('.coach-skip').first().click(); await page.waitForTimeout(150); } // 튜토리얼 강조는 끔(아래 탭을 가리지 않게)
+    }
   }
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
@@ -751,6 +774,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
   await page.locator('.mtabs button', { hasText: '멤버' }).click();
   await page.waitForTimeout(60);
+  // DEC-153 N2: 수첩은 하나 — 홈에서 열면 업무(오늘 일정 장이 맨 앞)가 먼저, 탭은 업무 · 멤버 · 관계 · 기록 · 대본
+  const nbTabs = await page.locator('.nb-tabs button').allInnerTexts();
+  if (nbTabs.map((t) => t.trim().slice(0, 2)).join(',') !== '업무,멤버,관계,기록,대본') errs.push(`수첩 탭 순서가 다름: ${nbTabs.join(',')}`);
+  await rec(await page.locator('.nb-task .nb-leaf').count() >= 1 ? '수첩 업무(오늘 장)' : '수첩 업무(장 없음)');
+  await tap44('수첩 업무');
+  await nbTab('멤버');
   await rec(await page.locator('.nb-cards .nb-mcard').count() >= 3 ? '수첩 멤버(카드)' : '수첩 멤버(카드 수 안 맞음)');
   await tap44('수첩 멤버');
   await page.locator('.nb-mcard').first().click();
@@ -813,6 +842,19 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('수첩 기록');
   for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
   await tap44('수첩 기록');
+  await nbTab('대본');
+  await rec(await page.locator('.nb-replay-btn').count() ? '수첩 대본(지난 장면 목록)' : '수첩 대본(지난 장면 없음)');
+  await tap44('수첩 대본');
+  // DEC-153 N6: 지난 장면 다시 읽기 = 같은 VnStage를 읽기만으로(수첩 · 고르기 없음), 닫으면 수첩으로
+  if (await page.locator('.nb-replay-btn').count()) {
+    await page.locator('.nb-replay-btn').first().click();
+    await page.waitForTimeout(120);
+    await rec('수첩 대본(다시 읽기)');
+    if (await page.locator('.nb-script .sl .sl-leaf, .nb-script .sl .vn-choices').count()) errs.push('다시 읽기 화면에 수첩 장 · 선택지가 보임');
+    await page.locator('.nb-script .sl .sl-bar button').click();
+    await page.waitForTimeout(60);
+    if (await page.locator('.nb-script .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
+  }
   await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
@@ -842,7 +884,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await o.first().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(1600);
       }
-      if (await page.locator('.chat-ai-row').count()) return true;
+      if (await page.locator('.chat-ai-row').count()) { await closeUrgent(); await closeLife(); return true; } // 방금 답한 사건의 결과 카드가 떠 있으면 닫음(안 닫으면 아래 눌림이 가려져 시간 초과)
       await page.locator('.chat-back').click().catch(() => {});
     }
     return false;
@@ -1053,7 +1095,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
     await page.goto(URL_ + '?dev&seed=12345&vigorblock');
     await page.waitForTimeout(250);
-    if (await page.locator('.call-acts .ghost').count()) { await page.locator('.call-acts .ghost').first().click(); await page.waitForTimeout(80); } // 다시 열자 걸려 온 전화는 안 받고
+    for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
+      if (await page.locator('.call-modal .call-acts .ghost').count()) { await page.locator('.call-modal .call-acts .ghost').first().click(); await page.waitForTimeout(120); continue; }
+      if (await page.locator('.call-modal .chat-opt').count()) { await page.locator('.call-modal .chat-opt').first().click(); await page.waitForTimeout(120); continue; } // 받은 채로 저장된 통화는 답 하나로 끝냄
+      if (i >= 3) break;
+      await page.waitForTimeout(200);
+    }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 있으면 정리
     if (await page.locator('.wf-night .mainbtn.go').count()) {
       await page.locator('.wf-night .mainbtn.go').click();
@@ -1269,6 +1316,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await o.first().click();
     await page.waitForTimeout(1600);
   }
+  // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
+  await closeUrgent(); await closeLife();
+  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 8000 });
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);

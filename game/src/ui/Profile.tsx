@@ -38,7 +38,7 @@ export function ConceptChips({ words }: { words: readonly string[] }) {
 }
 
 /** 프로필 사실 칸 + 선물(DEC-092). 모달 카드와 수첩 멤버 상세가 같이 씀. 선물은 조건 그대로. */
-export function ProfileBody({ s, id, run, talk }: { s: GameState; id: string; run: Run; talk?: () => void }) {
+export function ProfileBody({ s, id, run, talk, ro }: { s: GameState; id: string; run: Run; talk?: () => void; /** 읽기만(장면 속 수첩): 선물 · 면담 버튼 없음 */ ro?: boolean }) {
   const [gift, setGift] = useState(false);
   const [res, setRes] = useState<GiftResult | null>(null);
   const v = profileView(s, id);
@@ -74,11 +74,11 @@ export function ProfileBody({ s, id, run, talk }: { s: GameState; id: string; ru
               {res.learned && <p class="small muted">{res.learned}</p>}
             </div>
           )}
-          <div class="pf-acts">
+          {!ro && <div class="pf-acts">
             <button class="primary" disabled={!!block} onClick={() => { setRes(null); setGift(true); }}>선물하기 <span class="small"><Money v={R.profile.gift.cost} /></span></button>
             {talk && <button onClick={talk}>면담</button>}
             {block && <span class="muted small">{BLOCK_TEXT[block]}</span>}
-          </div>
+          </div>}
         </>
       )}
       {gift && (

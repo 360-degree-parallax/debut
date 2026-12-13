@@ -257,7 +257,7 @@ export function App() {
       <StatusBar s={s} />
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
+        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>
@@ -327,39 +327,6 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
     <div class={`modal ${urgent ? 'urgent' : ''} ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
       <div class="modal-card">{children}</div>
     </div>
-  );
-}
-
-// ── 업무폰 ─────────────────────────────────────────
-const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', '기사'], ['system', '알림']] as const;
-type Ch = (typeof CH)[number][0];
-
-function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run; choose: Choose; chans: readonly Ch[]; title: string; pane: string }) {
-  const [tab, setTab] = useState<Ch>(chans[0]!);
-  const chs = CH.filter(([c]) => chans.includes(c) && (c !== 'group' || featureOpen(s, 'social', R))); // 첫 주: 단톡은 넷째 날부터
-  // 받은 편지함: 답할 일이 먼저, 그다음 새 것부터(W04)
-  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse()
-    .map((m) => ({ m, meta: mailMeta(s, m) })).sort((a, b) => Number(b.meta.answer === 'need') - Number(a.meta.answer === 'need'));
-  return (
-    <section class={`phone pane ${pane}`}>
-      <h2>{title}</h2>
-      <div class="tabs">
-        {chs.map(([c, label]) => (
-          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}</button>
-        ))}
-        <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident && chans.includes(m.channel as Ch)) m.read = true; }))}>모두 읽음</button>
-      </div>
-      <ul class="msgs">
-        {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
-        {list.map(({ m, meta }) => {
-          return (
-            <li key={m.id} class={m.read ? '' : 'new'}>
-              <MailItem s={s} m={m} choose={choose} meta={meta} />
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

@@ -84,13 +84,13 @@ const next = (st: GameState) => { clearUrgent(st); act.endDay(st); };
 const SEEDS = [1, 2, 3, 5, 8, 13];
 
 describe('대본 글: 자리글이 남지 않음', () => {
-  it('tutorial.json에는 「(자리글)」 · _todo가 없고, tutorial-scenes.json에는 Codex 글이 없는 버튼 이름 4곳만 남는다', () => {
+  it('tutorial.json에는 「(자리글)」 · _todo가 없고, tutorial-scenes.json에는 Codex 글이 없는 버튼 이름 5곳만 남는다', () => {
     const a = JSON.stringify(tutorial);
     expect(a).not.toContain('(자리글)');
     expect(a).not.toContain('_todo');
     // 대본에 이름이 없는 버튼(다시 찍기 · 공개 글 공유 안 함 · 도하 질문 미루기) = 자리글 + _todo: codex (docs/text-handoff/claude-tutorial-integration-2026-12-13.md에 목록)
     const holes = TS.scenes.flatMap((sc) => (sc.choice?.options ?? []).filter((o) => o.label.includes('(자리글)')).map((o) => `${sc.id}.${o.id}`));
-    expect(holes.sort()).toEqual(['d3.reshoot.no', 'd3.reshoot.yes', 'd5.react-honest.keep', 'd6.doha.later']);
+    expect(holes.sort()).toEqual(['d3.reshoot.no', 'd3.reshoot.yes', 'd5.react-honest.keep', 'd6.doha.later', 'd7.call.ask']); // d7.call.ask = 수첩 단서 「혹시…」 견본(DEC-153 N7)
     for (const sc of TS.scenes) for (const o of sc.choice?.options ?? []) expect(o._todo === 'codex').toBe(o.label.includes('(자리글)'));
     const b = JSON.stringify(TS, (k, v) => (k === 'label' && typeof v === 'string' ? v.replace('(자리글)', '') : k === '_todo' ? undefined : v));
     expect(b).not.toContain('(자리글)');

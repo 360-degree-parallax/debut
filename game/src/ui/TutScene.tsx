@@ -51,27 +51,30 @@ export interface TutSceneProps {
   modal?: boolean;
   skip?: () => void;
   children?: ComponentChildren;
+  /** 지난 장면 다시 읽기(DEC-153 N6): 읽기만 — 고르기 · 봤음 저장 · 수첩 없이 줄만, 끝에서 한 번 더 누르면 이 함수(닫기) */
+  replay?: () => void;
   /** 소개 화면의 덧붙이는 클래스 · 단계(검사 선택자용) */
   cls?: string;
   step?: string;
 }
 
-export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step }: TutSceneProps) {
+export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay }: TutSceneProps) {
   const cue = introCue(v.id);
   useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
-  const waiting = !!v.choice && !picked;
+  const waiting = !replay && !!v.choice && !picked;
   const lines: VnLine[] = [...v.lines.map(toVn), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
-  const tapEnd = !waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0;
+  const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);
   const finish = () => {
+    if (replay) { replay(); return; }
     const t = v.end?.go ? fwResolve(s, R, v.end.go as FwGo) : null;
     run((x) => { if (!keep) act.tut.done(x, v.id); });
     onEnd?.();
     if (t && go) go(t);
   };
-  if (v.id === 'd1.dm' || v.id === 'd1.group') return <FirstNight key={v.id} v={v} run={run} finish={finish} />;
+  if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} v={v} run={run} finish={finish} />;
   const art = artFor(v);
   const bgPath = BG[v.art];
   return (
@@ -89,6 +92,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       lines={lines}
       controls={controls}
       onSkip={skip}
+      book={!replay}
+      onClose={replay}
       onFinish={tapEnd ? finish : undefined}
       skipClass="fw-skip"
       choices={waiting ? (
