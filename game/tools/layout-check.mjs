@@ -764,7 +764,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const mapBad = await page.evaluate(() => {
     const box = document.querySelector('.nb-mapbox')?.getBoundingClientRect();
     if (!box) return '지도 칸 없음';
-    const bad = [...document.querySelectorAll('.nb-mapbox .nb-face, .nb-mapbox .nb-chip, .nb-mapbox .nb-nums, .nb-mapbox .nb-ceo')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left - 8 || r.right > box.right + 8 || r.top < box.top - 8 || r.bottom > box.bottom + 8; });
+    const bad = [...document.querySelectorAll('.nb-mapbox .nb-face, .nb-mapbox .nb-mchip, .nb-mapbox .nb-nums, .nb-mapbox .nb-ceo')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left - 8 || r.right > box.right + 8 || r.top < box.top - 8 || r.bottom > box.bottom + 8; });
     const faces = [...document.querySelectorAll('.nb-mapbox .nb-face')].map((e) => e.getBoundingClientRect());
     let overlap = 0; for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) { const a = faces[i], b = faces[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap++; }
     const small = [...document.querySelectorAll('.nb-mapbox .nb-face, .nb-mapbox .nb-ceo')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).length;

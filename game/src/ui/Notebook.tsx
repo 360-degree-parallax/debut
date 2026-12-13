@@ -381,7 +381,7 @@ function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
           ))}
         </svg>
         {map.edges.filter((e) => e.chip).map((e) => (
-          <span key={e.id} class={`nb-chip ${e.arrow ?? ''} ${edgeOn(e) ? '' : 'dim'}`} style={{ left: `${e.chip!.x}%`, top: `${e.chip!.y}%`, '--lc': e.style.color }} data-edge={e.id}>
+          <span key={e.id} class={`nb-mchip ${e.arrow ?? ''} ${edgeOn(e) ? '' : 'dim'}`} style={{ left: `${e.chip!.x}%`, top: `${e.chip!.y}%`, '--lc': e.style.color }} data-edge={e.id}>
             {e.stage}{e.arrow && <b class="nb-arrow" aria-label={arrowText(e.arrow)}>{ARROW_MARK[e.arrow]}</b>}
           </span>
         ))}

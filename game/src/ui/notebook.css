@@ -165,11 +165,11 @@
 .nb-edge { transition: opacity .15s; }
 .nb-edge.dim { opacity: .18; }
 .nb-hit { stroke: transparent; stroke-width: 44px; fill: none; cursor: pointer; pointer-events: stroke; -webkit-tap-highlight-color: transparent; }
-.nb-chip { position: absolute; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; padding: 1px 6px; border-radius: 999px; border: 1.5px solid var(--lc, var(--line)); background: var(--p-surface); color: var(--p-text); font-size: 11px; line-height: 16px; white-space: nowrap; }
-.nb-chip.dim { opacity: .3; }
+.nb-mchip { position: absolute; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; padding: 1px 6px; border-radius: 999px; border: 1.5px solid var(--lc, var(--line)); background: var(--p-surface); color: var(--p-text); font-size: 11px; line-height: 16px; white-space: nowrap; }
+.nb-mchip.dim { opacity: .3; }
 .nb-arrow { margin-left: 2px; font-weight: var(--fw-heavy); }
-.nb-chip.up .nb-arrow, .nb-rlabel .nb-arrow.up { color: var(--accent); }
-.nb-chip.down .nb-arrow, .nb-rlabel .nb-arrow.down { color: var(--t-bad); }
+.nb-mchip.up .nb-arrow, .nb-rlabel .nb-arrow.up { color: var(--accent); }
+.nb-mchip.down .nb-arrow, .nb-rlabel .nb-arrow.down { color: var(--t-bad); }
 .nb-node { position: absolute; transform: translate(-50%, -50%); z-index: 3; }
 .nb-node.dim .nb-face { opacity: .5; }
 .nb-me { width: 46px; height: 46px; overflow: hidden; text-align: center; line-height: 1.1; border-radius: 50%; display: grid; place-items: center; background: var(--p-surface-2); border: 2px solid var(--muted); color: var(--p-text); font-size: 12px; font-weight: var(--fw-heavy); z-index: 2; pointer-events: none; }
@@ -194,4 +194,4 @@
 .nb-maplist { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
 .nb-maplist > summary { cursor: pointer; padding: 0 4px; display: flex; align-items: center; color: var(--muted); }
 .nb-maplist[open] > summary { margin-bottom: 8px; }
-@media (max-width: 360px) { .nb-face { min-width: 52px; } .nb-fname { max-width: 54px; } .nb-chip { font-size: 10px; padding: 0 4px; } }
+@media (max-width: 360px) { .nb-face { min-width: 52px; } .nb-fname { max-width: 54px; } .nb-mchip { font-size: 10px; padding: 0 4px; } }
