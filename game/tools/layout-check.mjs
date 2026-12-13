@@ -832,8 +832,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
   await tap44('수첩 기록');
   await nbTab('대본');
-  await rec('수첩 대본');
+  await rec(await page.locator('.nb-replay-btn').count() ? '수첩 대본(지난 장면 목록)' : '수첩 대본(지난 장면 없음)');
   await tap44('수첩 대본');
+  // DEC-153 N6: 지난 장면 다시 읽기 = 같은 VnStage를 읽기만으로(수첩 · 고르기 없음), 닫으면 수첩으로
+  if (await page.locator('.nb-replay-btn').count()) {
+    await page.locator('.nb-replay-btn').first().click();
+    await page.waitForTimeout(120);
+    await rec('수첩 대본(다시 읽기)');
+    if (await page.locator('.nb-script .sl .sl-leaf, .nb-script .sl .vn-choices').count()) errs.push('다시 읽기 화면에 수첩 장 · 선택지가 보임');
+    await page.locator('.nb-script .sl .sl-bar button').click();
+    await page.waitForTimeout(60);
+    if (await page.locator('.nb-script .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
+  }
   await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');

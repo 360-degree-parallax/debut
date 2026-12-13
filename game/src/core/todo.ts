@@ -9,9 +9,10 @@ const DEFS = (BOOK as unknown as { todos?: TodoDef[] }).todos ?? [];
 export const todoDef = (key: string): TodoDef | undefined => DEFS.find((d) => d.key === key);
 
 export function ensureBook(st: GameState): BookState {
-  const b = (st.book ??= { todos: [], notes: [] });
+  const b = (st.book ??= { todos: [], notes: [], seen: [] });
   b.todos ??= [];
   b.notes ??= [];
+  b.seen ??= [];
   return b;
 }
 

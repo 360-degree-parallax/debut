@@ -36,9 +36,12 @@ interface PagesData {
     member: { title: string; sub: string };
     schedule: { am: string; pm: string; none: string; rest: string; practice: string };
     defaultColor: string;
+    replay: { head: string; empty: string; now: string };
     todo: { head: string; carried: string; doneToday: string; empty: string };
   };
   pages: PageDef[];
+  /** 다시 읽기 목록에서 뺄 장면 id(채팅 모양 · 입력 칸이 있는 장면) */
+  replay: { skip: string[] };
 }
 export const BOOK = pagesJson as unknown as PagesData;
 export const BOOK_UI = BOOK.ui;

@@ -39,6 +39,11 @@
       "carried": "(자리글) 어제에서 넘어옴",
       "doneToday": "(자리글) 오늘 끝낸 일",
       "empty": "(자리글) 적어 둔 할 일이 없어요."
+    },
+    "replay": {
+      "head": "(자리글) 지난 장면",
+      "empty": "(자리글) 아직 다시 읽을 장면이 없어요.",
+      "now": "(자리글) 지금 장면"
     }
   },
   "pages": [
@@ -112,5 +117,13 @@
       "text": "(자리글) 약속 지키기"
     }
   ],
-  "_todo_ui": "codex"
+  "_todo_ui": "codex",
+  "replay": {
+    "skip": [
+      "d1.dm",
+      "d1.group",
+      "d1.name",
+      "d1.named"
+    ]
+  }
 }

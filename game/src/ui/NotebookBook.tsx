@@ -3,7 +3,10 @@ import type { GameState } from '../core/model';
 import { BOOK_UI } from '../core/book';
 import { scheduleRows } from '../core/book-schedule';
 import { R } from '../game';
-import { tutCond } from '../core/tutscene';
+import { tutCond, tutScene, tutView } from '../core/tutscene';
+import { seenByDay } from '../core/replay';
+import { useState } from 'preact/hooks';
+import { TutScene } from './TutScene';
 import { todoViews } from '../core/todo';
 import { NOTES, noteViews } from '../core/notes';
 import type { BookLeaf } from './StoryBook';
@@ -62,19 +65,39 @@ export function TodoLedger({ s }: { s: GameState }) {
   );
 }
 
-/** 대본 탭: 지금 장면의 줄(누르면 그 줄로) */
-export function ScriptTab({ scene }: { s: GameState; scene?: SceneBook }) {
+/** 대본 탭: 지금 장면의 줄(누르면 그 줄로) + 지난 장면 다시 읽기(DEC-153 N6, 날짜별 · 값 변화 없음) */
+export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
+  const [replay, setReplay] = useState<string | null>(null);
+  const days = seenByDay(s);
+  const sc = replay ? tutScene(replay) : undefined;
+  const U = BOOK_UI.replay;
   return (
     <div class="nb-script">
-      {scene?.quotes.map((q, i) => (q.text || q.name) && (
-        <button class={`sl-quote ${q.note ? 'note' : ''}`} key={i} aria-current={scene.idx === i} onClick={() => scene.jump(i)}>
-          {q.name && <b>{q.name}</b>}{q.text}{q.results.map((r) => <small key={r}>{r}</small>)}
-        </button>
-      ))}
-      {!scene?.quotes.length && <p class="muted">{BOOK_UI.empty}</p>}
+      {scene && <>
+        <h3 class="nb-sh">{U.now}</h3>
+        {scene.quotes.map((q, i) => (q.text || q.name) && (
+          <button class={`sl-quote ${q.note ? 'note' : ''}`} key={i} aria-current={scene.idx === i} onClick={() => scene.jump(i)}>
+            {q.name && <b>{q.name}</b>}{q.text}{q.results.map((r) => <small key={r}>{r}</small>)}
+          </button>
+        ))}
+      </>}
+      <h3 class="nb-sh">{U.head}</h3>
+      {days.length ? days.map((d) => (
+        <section key={d.day} class="nb-seen" data-day={d.day}>
+          <h4>DAY {d.day + 1}</h4>
+          <ul>
+            {d.ids.map((id) => (
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter || id}</button></li>
+            ))}
+          </ul>
+        </section>
+      )) : <p class="muted">{U.empty}</p>}
+      {sc && <TutScene s={s} v={tutView(s, R, sc)} run={noop} replay={() => setReplay(null)} modal />}
     </div>
   );
 }
+
+const noop = () => {};
 
 /** 멤버 관찰 노트(DEC-153 N4): 장면에서 보고 들은 것 한 줄씩. 단서(N7)는 꼬리표 */
 export function NoteList({ s, id }: { s: GameState; id: string }) {

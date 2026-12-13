@@ -9,6 +9,7 @@ import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ring
 import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
 import { addNote } from './notes';
+import { markSeen } from './replay';
 import { addTodo, syncTodos } from './todo';
 import { isTired, shown } from './feed';
 import { handActive } from './hand';
@@ -382,6 +383,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');
+  markSeen(st, id);
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
   for (const k of sc.book?.todo ?? []) addTodo(st, k);
@@ -438,7 +440,7 @@ export function tutTask(st: GameState, task: string, members: string[] = [], gra
 /** 소개 · 프롤로그 장면을 봤음으로 적음(화면이 `keep`으로 직접 다뤄 장면 끝 기록이 없던 것) — 7일째 「인계」 · 「현관」 장면의 조건이 읽음. */
 export function tutIntroMark(st: GameState, ids: string[]): void {
   const f = fixedOfT(st);
-  if (f?.script) for (const id of ids) setFlag(st, `s:${id}`, '1');
+  if (f?.script) for (const id of ids) { setFlag(st, `s:${id}`, '1'); markSeen(st, id); }
 }
 
 /** 공식 글을 올렸다(대본 판 DAY 5만): 사진 · 예약 여부를 칸에 남김. 반응 장면 · 예약 대화가 이 칸과 실제 글을 함께 읽음. */

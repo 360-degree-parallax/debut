@@ -275,7 +275,9 @@ export interface LogEntry { day: number; minute: number; eventId: string; text: 
 export interface BookTodo { id: string; key: string; day: number; label?: string; doneDay?: number | null }
 /** 관찰 노트 한 줄(DEC-153 N4): 데이터 키 + 알게 된 날. 글은 data/notebook-notes.json — 보고 들은 것만, 숨김 값은 안 적음 */
 export interface BookNote { key: string; day: number }
-export interface BookState { todos: BookTodo[]; notes: BookNote[] }
+/** 지난 장면 다시 읽기(DEC-153 N6): 본 장면 id + 본 날만 저장(글은 복사하지 않음) */
+export interface BookSeen { id: string; day: number }
+export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
 
 export interface GameState {
   version: number;

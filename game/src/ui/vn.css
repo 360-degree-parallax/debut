@@ -179,3 +179,8 @@
 .nb-todo .done {opacity:.7}
 .nb-todo .nb-carried {display:inline-block;margin-left:8px;color:#bcb6b8;font-size:12px}
 .nb-todo-empty {margin:6px 2px}
+/* 지난 장면 다시 읽기(DEC-153 N6) */
+.nb-sh {margin:14px 0 8px;font-size:var(--fs-sm,14px)}
+.nb-seen h4 {margin:12px 0 6px;font-size:13px;opacity:.8}
+.nb-seen ul {list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nb-replay-btn {width:100%;min-height:44px;text-align:left;padding:8px 14px;border-radius:8px;background:#302e32;color:#f5f3ef;border:0;font:inherit}

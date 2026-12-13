@@ -44,6 +44,10 @@ export interface VnStageProps {
   controls?: boolean;
   /** 마지막 줄에서 화면을 한 번 더 누르면(Enter · Space도) 부르는 함수. 「다음」 버튼 없이 이어지는 장면용 — ▼ 표시가 그 자리에 남음 */
   onFinish?: () => void;
+  /** false면 수첩(☰ · 아래 장 · 기록 버튼)을 안 그림 — 지난 장면 다시 읽기 */
+  book?: boolean;
+  /** 주면 ☰ 수첩 자리에 닫기 버튼 · Esc도 이 함수(다시 읽기용) */
+  onClose?: () => void;
   /** 주면 ▶▶가 이 함수를 부름(없으면 마지막 줄 · 선택지로 건너뜀) */
   onSkip?: () => void;
   skipClass?: string;
@@ -135,6 +139,7 @@ export function VnStage(p: VnStageProps) {
   const key = (e: KeyboardEvent) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); go(); }
     else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
+    else if (e.key === 'Escape' && p.onClose) { e.stopPropagation(); p.onClose(); }
   };
 
   const header = sceneHeader(p.clock, p.chapter);
@@ -155,6 +160,7 @@ export function VnStage(p: VnStageProps) {
   const bgSrc = img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
+  const book = p.book !== false;
   const showCtl = p.controls !== false && steps.length > 0;
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
   return (
@@ -169,11 +175,11 @@ export function VnStage(p: VnStageProps) {
         </div>
         <div class="sl-bar">
           <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}</span>)}</div>
-          <button onClick={() => open('task')}>☰　수첩</button>
+          {book ? <button onClick={() => open('task')}>☰　수첩</button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
         </div>
         {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
         <div class="sl-col" onClick={tap} onTouchStart={e => startY.current = e.touches[0]?.clientY ?? 0}
-          onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long')) open('script'); }}>
+          onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={el => {
             if (el) el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
@@ -184,7 +190,7 @@ export function VnStage(p: VnStageProps) {
           </div>}
           {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={go}/>}
         </div>
-        {hasChoices ? <div class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> :
+        {hasChoices ? <div class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> : !book ? null :
           <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
             <span class="sl-cap"><i>{chapterDay}</i>{leaf.title}<span>{leaf.sub}　›</span></span>
             <div class="sl-sheet">{leaf.content}</div>
@@ -192,7 +198,7 @@ export function VnStage(p: VnStageProps) {
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
           <button disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>‹　이전</button>
-          <button onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>
+          {book && <button onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>}
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>▷ {L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</button></>}
         </div>
