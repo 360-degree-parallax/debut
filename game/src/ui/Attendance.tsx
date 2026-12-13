@@ -29,7 +29,7 @@ function MemberBubble({ id, text }: { id: string; text: string }) {
   );
 }
 
-export function Attendance({ back }: { back: () => void }) {
+export function Attendance({ back, backLabel = '닫기' }: { back: () => void; backLabel?: string }) {
   const w = useWallet();
   const date = todayStr();
   const v = attendState(w, date, WR);
@@ -60,7 +60,7 @@ export function Attendance({ back }: { back: () => void }) {
   return (
     <div class="nb-body sh-page sh-att">
       <div class="sh-head">
-        <button class="nb-back sh-back" onClick={back}>{T.back}</button>
+        <button class="nb-back sh-back" onClick={back}>{backLabel}</button>
       </div>
       <h2 class="sh-title">{T.title}</h2>
       <div class="sh-bal" aria-label={T.balance}>

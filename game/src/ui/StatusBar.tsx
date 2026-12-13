@@ -9,7 +9,7 @@ import { DDay, Money, money } from './num';
 import { VigorChip } from './VigorGate';
 import { chatTotal } from '../core/wallet';
 import { useState, useRef } from 'preact/hooks';
-import { useWallet } from './wallet-store';
+import { attendBadge, useWallet } from './wallet-store';
 import { requestMePage } from './me-nav';
 import shopUi from '../../data/shop-ui.json';
 import sbUi from '../../data/statusbar-ui.json';
@@ -63,7 +63,8 @@ export function ChatChip() {
   return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
 }
 
-export function StatusBar({ s, note }: { s: GameState; note?: string }) {
+export function StatusBar({ s, note, home }: { home?: boolean; s: GameState; note?: string }) {
+  const pending = attendBadge(useWallet());
   const labels = sbarSeen() <= LABEL_SESSIONS;
   const [tip, setTip] = useState<TipKey | null>(null);
   const cp = s.checkpoint;
@@ -82,9 +83,15 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
       </span>
       <span class="sb-date">DAY {s.day + 1}<span class="sb-date-rest">{rest}</span></span>
       <Slot k="vigor" labels={labels} tip={tip} setTip={setTip}><VigorChip /></Slot>
-      <Slot k="chat" labels={labels} tip={tip} setTip={setTip}><ChatChip /></Slot>
+      {!home && <Slot k="chat" labels={labels} tip={tip} setTip={setTip}><ChatChip /></Slot>}
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
       <Slot k="energy" labels={labels} tip={tip} setTip={setTip}><span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span></Slot>
+      {home && <button class="home-store" aria-label={pending ? 'SHOP · 출석 가능' : 'SHOP'} onClick={() => requestMePage('shop')}>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" />
+        </svg>
+        {pending && <i />}
+      </button>}
     </header>
   );
 }

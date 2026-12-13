@@ -24,6 +24,8 @@ import { DDay, Money, Num } from './num';
 import { PostBody } from './Feed';
 import { ForecastTag } from './Signpost';
 import { ChatChip } from './StatusBar';
+import { attendBadge, useWallet } from './wallet-store';
+import { requestMePage } from './me-nav';
 import { VigorChip } from './VigorGate';
 import { useVigor } from './vigor-store';
 import './home.css';
@@ -68,6 +70,17 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
+/** HOME 윗줄 SHOP(POST 통합 인계): 가방 아이콘 + 오늘 출석 전이면 점. 누르면 독립 SHOP 화면(Storefront). */
+function ShopBtn() {
+  const pending = attendBadge(useWallet());
+  return (
+    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? 'SHOP · 출석 가능' : 'SHOP'} onClick={() => requestMePage('shop')}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" /></svg>
+      {pending && <i />}
+    </button>
+  );
+}
+
 export function HomeHeader({ s, res, onNote, onRes }: { s: GameState; res: ResView; onNote: () => void; onRes: () => void }) {
   const v = useVigor();
   const wd = WD[weekday(s.day, calOf(s, F))];
@@ -75,6 +88,7 @@ export function HomeHeader({ s, res, onNote, onRes }: { s: GameState; res: ResVi
     <header class="hm-head">
       <div class="hm-top">
         <span class="hm-day"><b>DAY {s.day + 1}</b>{wd && <span>{wd}</span>}</span>
+        <ShopBtn />
         <button type="button" class="hm-note" data-home-note onClick={onNote}><Ico d={ICON.note} />{HT.header.notebook}<BadgeMark b={followBadge(s)} /></button>
       </div>
       <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={`${HT.header.resTitle} · ${HT.header.resHint}`} onClick={onRes}>
