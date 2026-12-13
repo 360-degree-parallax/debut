@@ -1371,7 +1371,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
   }
   await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
-  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) { await dev(page, '즉시 진행'); }
+  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) {
+    if (process.env.LC_DEBUG && !(await page.locator('.run').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
+    await dev(page, '즉시 진행');
+  }
   await adv();
   await rec(await page.locator('.modal.urgent').count() ? (await page.locator('.modal.urgent .opt .fx').count() ? '사건 창(효과 한 줄)' : '사건 창(효과 한 줄 없음)') : '사건 창(안 열림)');
   // 월말 노트북
