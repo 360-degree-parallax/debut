@@ -1,3 +1,5 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { points } from '../core/points';
 // 홈 개선 조각(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 배지 · 홈 상태 띠. 값 계산은 core/homeview.ts, 여기는 그리기만.
 // 성공 가능성은 숫자로 안 냄(4칸 막대 + 한마디). 숨김 값은 받지도 내지도 않음.
@@ -65,6 +67,38 @@ export function StatusBand({ s, line }: { s: GameState; line?: boolean }) {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * 홈 맨 위 한 줄 + 접는 「오늘 브리핑」 카드(UX U1). 줄 = DAY · 오늘 목표 한 줄 + 작은 화살표(줄 전체가 접기 · 펼치기 단추).
+ * 카드 안: 등급 · 멤버 점수 · 본업 평균/기준 · 인기 · 다음 섭외 · 남은 분 · 기력 · 새로 열림 줄(children).
+ * 접힘 기억은 이번 접속(모듈 변수)만 — 저장에 안 넣음. 기본 접힘, 그날 새로 열린 안내가 처음 보일 때만 한 번 저절로 펼침.
+ * 안 읽은 새 안내가 있고 접혀 있으면 점. 호출하는 쪽은 key={day}로 날마다 새로 그리게 함.
+ */
+const briefMem = { pref: false, day: -1, open: false, seen: '' };
+export function TodayBrief({ day, goal, news, children }: { day: number; goal: string; news: string[]; children: ComponentChildren }) {
+  const key = `${day}|${news.join('|')}`;
+  const [open, setOpen] = useState(() => {
+    if (briefMem.day === day) return briefMem.open;
+    const o = briefMem.pref || (news.length > 0 && briefMem.seen !== key); // 새 안내는 처음 한 번만 저절로 펼침
+    briefMem.day = day;
+    briefMem.open = o;
+    return o;
+  });
+  useEffect(() => { if (open && news.length) briefMem.seen = key; }, [open, key, news.length]);
+  const dot = !open && news.length > 0 && briefMem.seen !== key;
+  const toggle = () => { const o = !open; briefMem.open = o; briefMem.pref = o; setOpen(o); };
+  return (
+    <div role="group" class={`tbrief ${open ? 'open' : ''}`} aria-label={H.today.title}>
+      <button type="button" class="tb-head" aria-expanded={open} aria-label={`${H.today.title} · DAY ${day + 1}${goal ? ' · ' + goal : ''}`} onClick={toggle}>
+        <span class="tb-day">DAY {day + 1}</span>
+        {goal && <span class="tb-goal">{goal}</span>}
+        {dot && <i class="tb-dot" role="img" aria-label={H.today.unread} />}
+        <i class="tb-chev" aria-hidden="true" />
+      </button>
+      {open && <div class="tb-body"><b class="tb-title">{H.today.title}</b>{children}</div>}
     </div>
   );
 }

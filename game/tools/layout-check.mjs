@@ -23,7 +23,7 @@ const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], 
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m, .chat-ai-btn, .chat-ai-input, .ai-report';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m, .tb-head, .chat-ai-btn, .chat-ai-input, .ai-report';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -217,6 +217,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator((await c.getAttribute('data-target'))).first().click();
     await page.waitForTimeout(60);
     return true;
+  };
+  // U1: 홈 맨 위 브리핑 카드가 접혀 있으면 펼침(없으면 아무것도 안 함)
+  const openBrief = async () => {
+    const hd = page.locator('.tbrief .tb-head').first();
+    if ((await hd.count()) && (await hd.getAttribute('aria-expanded')) !== 'true') { await hd.click(); await page.waitForTimeout(40); }
   };
   // 주간표(Studio, Codex PR #14): DAY 1부터 카드 화면 대신 .studio가 뜸. 옛 손패 화면(.wf-home)은 활동기 고정 일정 · 특별 훈련 · 공백기 주간 · 개발 판에만 남음(A1)
   const isStudio = async () => (await page.locator('.studio .st-go').count()) > 0;
@@ -460,6 +465,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.mtabs button', { hasText: '스케줄' }).click();
     };
     await dev(page, '압박: 데뷔 목표(인기 줄)');
+    await openBrief(); // U1: 점수 · 기준 · 인기 · 다음 문은 접힌 「오늘 브리핑」 카드 안 — 펼쳐야 보임
     const goalPop = (await page.locator('.goal-pop').count()) || (await page.locator('.goal-lines span', { hasText: '인기' }).count()); // 주간표 홈의 목표 줄은 .goal-pop 클래스 없이 「인기 n / m」 글만 씀
     if (!goalPop) errs.push('압박: 홈 목표 줄에 인기 기준이 안 보임');
     if (!(await page.locator('.goal-door').count())) errs.push('인지도 문: 홈 목표 줄에 「다음 문」 막대가 안 보임');
@@ -521,6 +527,26 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.goal-lines .fc-tag').count()) errs.push('A1: 예보 꼬리표가 홈 목표 줄에도 있음(한 곳이어야 함)');
     if ((await sc.locator('.fc-tag').count()) > 1) errs.push('A1: 예보 꼬리표가 둘 이상');
     await rec('A1 주간표 머리(예보 꼬리표 · 대표 메모 · 추천)');
+    // U1: 홈 맨 위는 한 줄 + 접힌 「오늘 브리핑」 카드. 접힌 채로 장면 그림과 「오늘 일정 시작」이 첫 화면(높이 700 이상)에 들어와야 하고, 펼치면 점수 · 기준 · 인기 · 남은 분이 카드 안에 있어야 함
+    {
+      const head = page.locator('.tbrief .tb-head').first();
+      if (!(await head.count())) errs.push('U1: 홈 맨 위 브리핑 줄(.tbrief)이 없음');
+      else {
+        if ((await head.getAttribute('aria-expanded')) === 'true') { await head.click(); await page.waitForTimeout(40); }
+        await rec('U1 홈 브리핑(접힘)');
+        const sceneBox = await page.locator('.st-scene').first().boundingBox();
+        const goBox = await page.locator('.studio .st-go').first().boundingBox();
+        if (h >= 700 && (!sceneBox || sceneBox.y + sceneBox.height > h)) errs.push('U1: 접힌 홈에서 장면 그림이 첫 화면에 다 안 들어옴');
+        if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('U1: 접힌 홈에서 「오늘 일정 시작」이 첫 화면 밖');
+        if ((await page.locator('.tbrief .tb-body').count()) || (await page.locator('.tbrief .sband').count())) errs.push('U1: 접힌 카드인데 점수 줄이 그려져 있음');
+        await head.click(); await page.waitForTimeout(40);
+        for (const [sel, nm] of [['.tbrief .sband', '등급 · 멤버 점수'], ['.tbrief .goal-lines', '본업 평균 · 인기'], ['.tbrief [data-studio-meter]', '남은 분 · 기력']]) {
+          if (!(await page.locator(sel).count())) errs.push(`U1: 펼친 카드에 ${nm}이 없음`);
+        }
+        await rec('U1 홈 브리핑(펼침)');
+        await head.click(); await page.waitForTimeout(40);
+      }
+    }
     const rec1 = await sc.locator('.goal [data-rec=yes], [data-rec=yes]').count();
     if (rec1 && !(await sc.locator('.st-rec').count())) errs.push('A1: 모의 평가 추천 표시는 있는데 한 줄 글이 없음');
     const urgent = sc.locator('[data-urgent=yes]');
