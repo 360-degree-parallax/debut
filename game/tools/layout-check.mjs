@@ -715,6 +715,31 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await shopTap('나이 확인 뒤');
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
+  // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
+  await page.locator('.mtabs button', { hasText: '스케줄' }).click();
+  await page.locator('.sb-ct').click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 대화권 칩 → 상점' : '윗줄 대화권 칩 → 상점(안 열림)');
+  await page.locator('.sh-back').click();
+  await page.locator('.sb-vg').click();
+  await page.locator('.vg-card .ghost').first().click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 재화 칩 창 → 상점' : '윗줄 재화 칩 창 → 상점(안 열림)');
+  await page.locator('.sh-back').click();
+  const sbSmall = await page.evaluate(() => [...document.querySelectorAll('.sbar button')].filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).length);
+  if (sbSmall) errs.push(`윗줄: 눌림 칸 44px 미만 ${sbSmall}개`);
+  // DEC-148 ③ 앱 열 때 출석 팝업(?attendpop · 날짜를 하루 뒤로 해 출석 전 상태): 다시 열면 한 번 뜸
+  await page.goto(URL_ + '?dev&attendpop&today=2026-12-30');
+  await page.waitForTimeout(300);
+  await rec(await page.locator('.modal .sh-cal').count() ? '앱 열 때 출석 팝업' : '앱 열 때 출석 팝업(안 뜸)');
+  await shopTap('앱 열 때 출석 팝업');
+  await page.locator('.modal .sh-back').click();
+  await page.waitForTimeout(60);
+  if (await page.locator('.modal .sh-cal').count()) errs.push('출석 팝업: 닫아도 남음');
+  await page.goto(URL_ + '?dev&seed=12345');
+  await page.waitForTimeout(100);
+  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.waitForTimeout(60);
   await nbTab('회사');
   await rec('나 회사');
   // DEC-129 ④ 숙소 · 팬 이벤트(나 → 회사): 개발자 도구로 데뷔 · 돈을 채운 뒤 품의 → 결과 줄, 팬 이벤트(소규모 바로 · 팬미팅 품의)

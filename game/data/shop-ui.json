@@ -15,6 +15,11 @@
     "ageSubOk": "(자리글) 무료 대화를 쓸 수 있어요",
     "ageSubNo": "(자리글) 무료 대화는 아직 쓸 수 없어요"
   },
+  "_todo_bar": "codex",
+  "bar": {
+    "chatLabel": "(자리글) 대화권 {n}개 · 상점 열기",
+    "shopLink": "(자리글) 상점 가기"
+  },
   "_todo_age": "codex",
   "age": {
     "title": "(자리글) 나이 확인",
