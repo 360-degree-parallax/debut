@@ -12,7 +12,6 @@ import { Rng } from '../src/core/rng';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
 import { ACT_TASKS, FIXED_TASKS, TASKS, taskDef } from '../src/core/tasks';
-import { simulateYear } from './year-sim';
 
 const ids = F.memberIds;
 /** 시험 판은 데뷔한 뒤(활동기)에서 시작 → 데뷔 준비로 되돌려 씀 */
@@ -187,7 +186,7 @@ describe('옛 저장', () => {
   });
 });
 
-describe('직접 일정으로 한 달 · 1년 시뮬(30 시드)', () => {
+describe('직접 일정으로 한 달 시뮬(30 시드)', () => {
   it('직접 일정만으로 60일: 오류 없이 돌고 연습 · 쉬기를 하고 멤버가 바닥나지 않음', () => {
     let practice = 0, rest = 0, slots = 0, floor = 100;
     for (let seed = 1; seed <= 30; seed++) {
@@ -211,10 +210,5 @@ describe('직접 일정으로 한 달 · 1년 시뮬(30 시드)', () => {
     expect(rest / slots).toBeGreaterThan(0.05);
     expect(floor).toBeGreaterThan(0);
   });
-  it('1년(470일) 30 시드 × 섞기: 오류 없이 끝남', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const r = simulateYear('mixed', seed, 470);
-      expect(r.lastDay).toBeGreaterThan(100);
-    }
-  }, 120000);
+  // 1년 30 시드는 오래 걸려 cards-year-{a,b,c}.test.ts 세 파일로 나눠 병렬로 돌림(시드 1~30 그대로).
 });
