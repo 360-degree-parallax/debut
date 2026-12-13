@@ -137,7 +137,7 @@ describe('저장 글', () => {
 describe('설정 값(DEC-149)', () => {
   it('최대치 7 · 패스 10', () => {
     expect(RULES.vigor.cap).toBe(7);
-    expect(RULES.vigor.passCap).toBe(10);
+    expect(RULES.vigor.passCap).toBe(14);
     expect(RULES.vigor.energyRegenMinutes).toBe(30);
   });
 });
