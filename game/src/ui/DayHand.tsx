@@ -1,5 +1,7 @@
 import { points, displayChange } from '../core/points';
-import { StudioCall, Studio, StudioScene, StudioLog, StudioMeter } from './Studio';
+import { StudioCall, StudioScene, StudioLog } from './Studio';
+import { HandHome, StudioHome } from './HomeStudio';
+import { slotsFromPlans } from './home-view';
 import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
@@ -18,7 +20,7 @@ import { PRESSURE_TEXT } from '../core/pressure-state';
 import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, rankChanges, runView, todayGoal, todayRisks } from '../core/today';
 import type { TaskPreview } from '../core/tasks';
 import { needText } from '../core/manager';
-import type { Change, GameState, HandCard, Grade, SlotId } from '../core/model';
+import type { Change, GameState, HandCard, Grade, Message, SlotId } from '../core/model';
 import { featureOpen, tipsLeft } from '../core/opening';
 import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
 import { cleanName } from '../core/naming';
@@ -236,6 +238,8 @@ function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: Slot
 }
 
 /** 오늘 할 일 줄(DEC-117, 새 저장): 아침 창이 겹친 날 창 하나만 띄우고 나머지를 여기 줄로 — 누르면 그 창이 열림. */
+/** 홈 A가 App에 기대는 이동: 수첩 열기 · 홈에서 연 LINK 방(뒤로 = 홈) · 메일 한 건 그리기. */
+export interface HomeLinks { goNote: () => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
 export interface TodoRow { key: string; text: string; on: () => void }
 function TodoRows({ rows }: { rows?: TodoRow[] }) {
   if (!rows?.length) return null;
@@ -485,7 +489,7 @@ function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room
 }
 
 /** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
-export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren; todo?: TodoRow[] }) {
+export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, home }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren; todo?: TodoRow[]; home: HomeLinks }) {
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -707,62 +711,26 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
       </div>
     );
   } else if (homeView && available(s,R)) {
-    body = <div class="wf-home"><div class="wf-pad">
-      <TodayBrief key={s.day} day={s.day} goal={goalLine} news={guide}>
-        <StatusBand s={s} line />
-        <div class="goal-lines">
-          {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg, R)} / 기준 {points(goal.target, R)}</span>}
-          {popLine && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
-          {doorBar}
-        </div>
-        <StudioMeter s={s} />
-        {newsRows}
-      </TodayBrief>
-      <TodoRows rows={todo} />
-      <Contacts s={s} goChat={goChat} count={openCount} />
-      <Studio key={s.day} s={s} run={run} onPick={setPeek} />
-      <FandomTodo s={s} run={run} />
-      <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
-      {after}
-    </div></div>;
+    // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
+    body = <StudioHome s={s} run={run} c={{
+      todo: todo ?? [], goNote: home.goNote, goRoom: home.goRoom, mailItem: home.mailItem, onPick: setPeek,
+      bottom: <><FandomTodo s={s} run={run} />{after}</>, briefing: s.briefing, guide,
+    }} />;
   } else if (homeView) {
-    const first = plans.find((p) => p.kind !== 'empty' && p.order);
-    const src = first?.order ? sceneOfTask(first.order.task) : sceneOfTask(PRACTICE_TASK);
-    const actorIds = [...new Set(plans.flatMap((p) => (p.kind !== 'empty' && p.order ? whoIds(s, p.order.task, p.order.members) : [])))];
-    const place = placeOf(src);
-    const chip = !goal.done && goal.left > 0 ? `${place} · ${fmt(H.placeGoal, { 평가: goal.name, n: String(goal.left) })}` : place;
-    body = (
-      <div class="wf-home">
-        <div class="wf-pad wf-brief">
-          <TodayBrief key={s.day} day={s.day} goal={goalLine} news={guide}>
-            <StatusBand s={s} />
-            <span class="goal-lines">
-              {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg, R)}</b> / 기준 {points(goal.target, R)}</span>}
-              {popLine && <span class={`goal-avg goal-pop ${goal.pop! >= goal.popTarget! ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
-              {doorBar}
-              {goal.pop !== null && <ForecastTag s={s} />}
-            </span>
-            {newsRows}
-          </TodayBrief>
-        </div>
-        <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
-        <div class="wf-pad">
-          <h1 class="home-title home-solo">{H.title}</h1>
-          <FixedMorning s={s} />
-          <Tiles s={s} plans={plans} on={onSlot} />
-          {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
-          {todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}
-          <TodoRows rows={todo} />
-          <Contacts s={s} goChat={goChat} count={openCount} />
-          <FandomTodo s={s} run={run} />
-          {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
-          <BriefPaper label={H.brief} tag={H.paperTag} lines={lines} s={s} />
-          {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
-          {after}
-        </div>
-        <MainBar label={H.startDay} kind="go" onClick={() => { play('tap'); run((x) => act.hand.start(x)); }} />
-      </div>
-    );
+    // 홈 A(옛 손패 판): 같은 홈 모양. 칸을 누르면 카드 고르기, 아래 버튼은 하루 시작.
+    const slots = slotsFromPlans(s, R, plans, (p) => { const fx = h?.slots[p.slot]; return fx?.type === 'fixed' ? fx.label : taskDef(p.order!.task)?.name ?? p.order!.task; }, (p) => whoIds(s, p.order!.task, p.order!.members));
+    const booked = SLOTS.flatMap((x) => { const p = h?.slots[x]; return p?.type === 'card' ? [p.card] : []; });
+    body = <HandHome s={s} run={run} slots={slots} booked={booked} onSlot={(x) => { const p = plans.find((y) => y.slot === x.slot); if (p) onSlot(p); }} onStart={() => { play('tap'); run((x) => act.hand.start(x)); }} c={{
+      todo: todo ?? [], goNote: home.goNote, goRoom: home.goRoom, mailItem: home.mailItem, onPick: setPeek,
+      top: <>{todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}</>,
+      bottom: <>
+        <FixedMorning s={s} />
+        <FandomTodo s={s} run={run} />
+        {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
+        {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+        {after}
+      </>, briefing: lines, guide,
+    }} />;
   } else if (s.phase === 'running' && s.running) {
     body = <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {

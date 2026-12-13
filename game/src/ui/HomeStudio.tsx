@@ -1,0 +1,92 @@
+// 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
+// 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import { hasArt } from '../art';
+import type { GameState, Message } from '../core/model';
+import { draft, issue, launch } from '../core/studio';
+import { taskMinutes } from '../core/tasks';
+import { tutGet } from '../core/tutscene';
+import { act, R } from '../game';
+import { HomeScreen, type HomeScreenProps } from './Home';
+import { HT, ctaLabel, homeHero, homeNews, resView, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { Studio, StudioMeter } from './Studio';
+import { TutScene } from './TutScene';
+
+type Run = (f: (s: GameState) => unknown) => void;
+export interface HomeCommon {
+  todo: { key: string; text: string; on: () => void }[];
+  goNote: () => void;
+  goRoom: (room: string) => void;
+  mailItem: (m: Message) => ComponentChildren;
+  onPick: (id: string) => void;
+  top?: ComponentChildren; bottom?: ComponentChildren;
+  briefing: string[]; guide: string[];
+}
+
+export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
+  const [showPractice, setShowPractice] = useState(false);
+  const w = draft(s, R);
+  const jobs = w.jobs;
+  const slots = slotsFromJobs(s, R, jobs, taskMinutes);
+  const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
+  const news = homeNews(s, R, hero, c.todo, 3);
+  const notice = issue(s, w, R);
+  const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
+  const startDay = () => {
+    run((x) => {
+      const ww = draft(x, R);
+      if (launch(x, ww, R, true)) {
+        if (practice) act.tut.done(x, practice.id);
+        act.start(x);
+      }
+    });
+    setShowPractice(false);
+  };
+  if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
+  const problem = (h: HeroView): string => {
+    const job = h.job;
+    if (!job) return '';
+    if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
+    return issue(s, { ...w, jobs: [...jobs, job] }, R);
+  };
+  const accept = (h: HeroView): string | null => {
+    const job = h.job;
+    if (!job) return null;
+    let err: string | null = null;
+    run((x) => {
+      const ww = draft(x, R);
+      if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
+      const next = { ...ww, jobs: [...ww.jobs, job] };
+      const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
+      if (e) { err = e; return; }
+      x.studio = next;
+    });
+    return err;
+  };
+  const props: HomeScreenProps = {
+    s, run, res: resView(s, R), hero, news, slots,
+    cta: notice ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
+    weekly: () => <Studio s={s} run={run} onPick={c.onPick} />,
+    sheetExtra: <StudioMeter s={s} />,
+    onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
+    problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
+  };
+  return <HomeScreen {...props} />;
+}
+
+/**
+ * 옛 손패 홈(활동기 고정 일정 · 특별 훈련 · 공백기 주간 · 개발 판)도 같은 홈 A 모양으로. 오늘 일정 칸은 손패 칸(slots), 칸을 누르면 카드 고르기(onSlot), 아래 버튼은 하루 시작(onStart).
+ * 들어온 제안(주간표 전용)은 대표 사건에 올리지 않는다 — 사건 · 다음 일정 · 목표만.
+ */
+export function HandHome({ s, run, c, slots, booked, onSlot, onStart }: { s: GameState; run: Run; c: HomeCommon; slots: SchedSlot[]; booked: string[]; onSlot: (slot: SchedSlot) => void; onStart: () => void }) {
+  const hero = homeHero(s, R, booked, slots, hasArt, false);
+  const news = homeNews(s, R, hero, c.todo, 3);
+  const props: HomeScreenProps = {
+    s, run, res: resView(s, R), hero, news, slots,
+    cta: { label: ctaLabel(slots), onClick: onStart }, onSlot, tile: true,
+    onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
+    problem: () => '', accept: () => null, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
+  };
+  return <HomeScreen {...props} />;
+}

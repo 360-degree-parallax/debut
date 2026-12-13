@@ -50,12 +50,17 @@ export function newsSegBadges(s: GameState): Record<SegKey, Badge> {
     buzz: badgeOf(0, u.buzz),
   };
 }
-/** 하단 소식 탭 = 칸들을 합침: 행동은 더하고, 행동이 없으면 점 하나. */
-export function newsTabBadge(s: GameState): Badge {
-  const all = Object.values(newsSegBadges(s));
+/** 칸 여럿을 한 배지로 합침: 행동은 더하고, 행동이 없으면 점 하나. */
+const mergeBadges = (all: Badge[]): Badge => {
   const act = all.reduce((a, b) => a + (b?.kind === 'action' ? b.n : 0), 0);
   return badgeOf(act, all.some((b) => b?.kind === 'dot') ? 1 : 0);
-}
+};
+/** 하단 소식 탭 = 칸들을 합침: 행동은 더하고, 행동이 없으면 점 하나. */
+export const newsTabBadge = (s: GameState): Badge => mergeBadges(Object.values(newsSegBadges(s)));
+/** 하단 PULSE 탭(홈 A): PULSE + BUZZ 칸. */
+export const pulseTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.pulse, b.buzz]); };
+/** 하단 메일 탭(홈 A): 메일 · 알림 + 기사 칸. */
+export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.mail, b.news]); };
 /** 수첩 기록 탭: 답 안 한 후속(톡 · 대응 카드) = 행동. */
 export const followBadge = (s: GameState): Badge => badgeOf(followPending(s).length, 0);
 /** 팬 계정 버튼: 변화 알림은 답할 것이 없다 = 점. */

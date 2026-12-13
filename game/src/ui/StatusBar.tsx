@@ -58,7 +58,7 @@ function partOf(s: GameState): string {
 }
 
 /** 대화권 칩(DEC-148 ③): 누르면 상점. */
-function ChatChip() {
+export function ChatChip() {
   const n = chatTotal(useWallet());
   return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
 }
