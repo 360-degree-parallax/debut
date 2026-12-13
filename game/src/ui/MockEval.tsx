@@ -17,7 +17,7 @@ export function MockEval({ s, run }: { s: GameState; run: Run }) {
   if (!v) return null;
   const scene = 'scene/ceo-office.png';
   return (
-    <VnStage
+    <VnStage state={s}
       label={v.who}
       modal="wide"
       bg={hasArt(scene) ? scene : null}

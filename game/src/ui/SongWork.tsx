@@ -41,7 +41,7 @@ function Demo({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
   const [sel, setSel] = useState<string | null>(null);
   const D = T.demo;
   return (
-    <VnStage
+    <VnStage state={s}
       key="song-demo"
       label={D.head}
       modal="wide"
@@ -74,7 +74,7 @@ function Arrange({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
   const A = T.arrange;
   const t = talkLines(s, d);
   return (
-    <VnStage
+    <VnStage state={s}
       key="song-arrange"
       label={A.head}
       modal="wide"
@@ -158,7 +158,7 @@ function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
     if (!cast.some((c) => c.id === m.id)) cast.push({ id: m.id, kind: 'member' });
   }
   return (
-    <VnStage
+    <VnStage state={s}
       key="song-take"
       label={K.head}
       modal="wide"

@@ -174,7 +174,7 @@ export interface TalkResult {
   text: string;
 }
 
-const given = (name: string): string => (/^[가-힣]{3}$/.test(name) ? name.slice(1) : name);
+export const given = (name: string): string => (/^[가-힣]{3}$/.test(name) ? name.slice(1) : name);
 const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 const round1 = (n: number) => Math.round(n * 10) / 10;
 

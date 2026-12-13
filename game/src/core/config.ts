@@ -102,6 +102,8 @@ export interface Rules {
   aiChat: AiChatRules;
   /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
   vigor: VigorRules;
+  /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
+  scriptLog: { autoCharMs: number; autoBaseMs: number; zoomMax: number; resultLineDefault: boolean };
   /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
   pressure: PressureRules;
   /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
@@ -361,6 +363,7 @@ export const RULES: Rules = {
   talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
   aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
+  scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
   vigor: Object.fromEntries(Object.entries(r.vigor).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as VigorRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,

@@ -8,10 +8,11 @@ import { hasArt } from '../art';
 import { vnPlace } from './vn-art';
 import { fwResolve, type FwGo, type FwTarget } from '../core/firstweek';
 import type { GameState } from '../core/model';
-import { tutFlags, tutPick, type TutView } from '../core/tutscene';
+import { tutFlags, tutPick, type TutLineView, type TutView } from '../core/tutscene';
+import { given } from '../core/talk';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
-import { VnStage, type VnCast } from './VnStage';
+import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
 import { vnClock } from './vn-logic';
 import './firstweek.css';
 
@@ -26,6 +27,13 @@ const artFor = (v: { art: string; slot: string }): string => (v.slot === 'night'
 export function tutCast(v: TutView, s: GameState): VnCast[] {
   const ids = [...new Set([...v.lines, ...v.after, ...(v.choice?.options.flatMap((o) => o.lines) ?? [])].map((l) => l.who).filter(Boolean))];
   return ids.flatMap((id): VnCast[] => (s.members.some((m) => m.id === id) ? [{ id, kind: 'member' }] : npcBodyHas(id) ? [{ id, kind: 'npc' }] : []));
+}
+
+const toVn = (l: TutLineView): VnLine => ({ page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
+/** 고른 답이 대본에 남는 줄: 「나」 대사(고른 글) + 공개 관계 값이 바뀌었으면 결과 줄(글 없음 · rel만, DEC-150). 바뀐 값이 없으면 결과 줄 없음 */
+function pickLines(s: GameState, v: TutView, label: string): VnLine[] {
+  const rel: VnRel[] = (v.rel ?? []).map((d) => ({ name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);
+  return [{ who: 'manager', name: '', text: label }, ...(rel.length ? [{ who: '', text: '', kind: 'result' as const, rel }] : [])];
 }
 
 export interface TutSceneProps {
@@ -53,7 +61,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !!v.choice && !picked;
-  const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood }));
+  const lines: VnLine[] = [...v.lines.map(toVn), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0;
@@ -69,6 +77,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   return (
     <VnStage
       key={v.id}
+      state={s}
       label={lines.map((l) => l.text).join(' ')}
       class={`fw tut ${modal ? 'fw-modal' : ''} ${cls ?? ''}`}
       attrs={{ 'data-scene': v.id, ...(step ? { 'data-step': step } : {}) }}
@@ -93,8 +102,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
                     <span class="c-sub"><SignalIcon name="share-scope" />행사 담당자 검토용</span>}
                   <span class="c-label">{o.label}</span>
                   {o.sub && <span class="c-sub fw-sub">{o.sub}</span>}
-                  {o.skill && <small class="chat-skill fw-skill">{o.skill}</small>}
                 </span>
+                {!!o.gains?.length && <span class="sl-tags">{o.gains.map(g => <span key={g.label} class={g.direction} aria-label={g.label + (g.direction === 'up' ? ' 상승' : ' 하락')}>{g.label} {g.direction === 'up' ? '↑' : '↓'}</span>)}</span>}
               </button>
             </li>
           ))}

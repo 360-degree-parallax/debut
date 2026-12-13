@@ -2577,35 +2577,43 @@
     },
     {
      "who": "T02",
-     "text": "휴지는 제가 아까 사 왔어요."
+     "text": "휴지는 제가 아까 사 왔어요.",
+     "page": "bought"
     },
     {
      "who": "manager",
-     "text": "……."
+     "text": "…….",
+     "page": "bought"
     },
     {
      "who": "T02",
-     "text": "영수증 드릴게요."
+     "text": "영수증 드릴게요.",
+     "page": "receipt"
     },
     {
      "who": "",
-     "text": "진태건이 주머니를 뒤지기 시작했다."
+     "text": "진태건이 주머니를 뒤지기 시작했다.",
+     "page": "receipt"
     },
     {
      "who": "manager",
-     "text": "태건아."
+     "text": "태건아.",
+     "page": "receipt"
     },
     {
      "who": "T02",
-     "text": "네."
+     "text": "네.",
+     "page": "receipt"
     },
     {
      "who": "manager",
-     "text": "너 내일부터는 이거 안 해도 돼."
+     "text": "너 내일부터는 이거 안 해도 돼.",
+     "page": "receipt"
     },
     {
      "who": "T02",
-     "text": "네. 알아요."
+     "text": "네. 알아요.",
+     "page": "receipt"
     },
     {
      "who": "manager",
@@ -2625,15 +2633,18 @@
     },
     {
      "who": "",
-     "text": "아."
+     "text": "아",
+     "kind": "inner"
     },
     {
      "who": "",
-     "text": "그건 그렇네."
+     "text": "그건 그렇네...",
+     "kind": "inner"
     },
     {
      "who": "",
-     "text": "태건이 돌아가고 얼마 지나지 않아 이번엔 준희가 들어왔다."
+     "text": "태건이 돌아가고 얼마 지나지 않아 이번엔 준희가 들어왔다.",
+     "focus": "T20"
     },
     {
      "who": "T20",
@@ -2661,7 +2672,8 @@
     },
     {
      "who": "",
-     "text": "나도 궁금했다."
+     "text": "나도 궁금했다.",
+     "kind": "inner"
     },
     {
      "who": "",
@@ -2673,39 +2685,48 @@
     },
     {
      "who": "",
-     "text": "오늘 날짜가 적힌 칸에는 아무것도 없었다."
+     "text": "오늘 날짜가 적힌 칸에는 아무것도 없었다.",
+     "page": "schedule"
     },
     {
      "who": "",
-     "text": "아래쪽도 확인해 봤다."
+     "text": "아래쪽도 확인해 봤다.",
+     "page": "schedule"
     },
     {
      "who": "",
-     "text": "없었다."
+     "text": "없었다.",
+     "page": "schedule"
     },
     {
      "who": "",
-     "text": "혹시나 해서 다음 주까지 넘겨 봤다."
+     "text": "혹시나 해서 다음 주까지 넘겨 봤다.",
+     "page": "schedule"
     },
     {
      "who": "",
-     "text": "역시 없었다."
+     "text": "역시 없었다.",
+     "page": "schedule"
     },
     {
      "who": "manager",
-     "text": "준희야. 어제까지는 보통 누가 정했어?"
+     "text": "준희야. 어제까지는 보통 누가 정했어?",
+     "page": "schedule"
     },
     {
      "who": "T20",
-     "text": "태건이 형이요."
+     "text": "태건이 형이요.",
+     "page": "schedule"
     },
     {
      "who": "manager",
-     "text": "그럼 오늘은?"
+     "text": "그럼 오늘은?",
+     "page": "schedule"
     },
     {
      "who": "T20",
-     "text": "형이 매니저님한테 가서 물어보래요."
+     "text": "형이 매니저님한테 가서 물어보래요.",
+     "page": "schedule"
     },
     {
      "who": "",
@@ -2713,7 +2734,8 @@
     },
     {
      "who": "",
-     "text": "진태건이 거울 앞에서 어깨를 풀고 있었다."
+     "text": "진태건이 거울 앞에서 어깨를 풀고 있었다.",
+     "focus": "T02"
     },
     {
      "who": "",
@@ -2721,21 +2743,25 @@
     },
     {
      "who": "",
-     "text": "……인수인계 하나는 확실한 친구였다."
+     "text": "……인수인계 하나는 확실한 친구였다.",
+     "kind": "inner"
     },
     {
      "who": "",
-     "text": "마침 휴대폰이 울렸다."
+     "text": "마침 휴대폰이 울렸다.",
+     "focus": "T20"
     },
     {
      "who": "ceo-text",
      "name": "대표",
-     "text": "출근했어?"
+     "text": "출근했어?",
+     "page": "link"
     },
     {
      "who": "ceo-text",
      "name": "대표",
-     "text": "오늘 애들 뭐 시킬 거야?"
+     "text": "오늘 애들 뭐 시킬 거야?",
+     "page": "link"
     },
     {
      "who": "",
@@ -2759,23 +2785,28 @@
     },
     {
      "who": "T20",
-     "text": "어제 했던 거요."
+     "text": "어제 했던 거요.",
+     "page": "memo"
     },
     {
      "who": "manager",
-     "text": "그거 잘했잖아."
+     "text": "그거 잘했잖아.",
+     "page": "memo"
     },
     {
      "who": "T20",
-     "text": "그니까요."
+     "text": "그니까요.",
+     "page": "memo"
     },
     {
      "who": "manager",
-     "text": "응?"
+     "text": "응?",
+     "page": "memo"
     },
     {
      "who": "T20",
-     "text": "오늘도 잘하나 보게요."
+     "text": "오늘도 잘하나 보게요.",
+     "page": "memo"
     },
     {
      "who": "",

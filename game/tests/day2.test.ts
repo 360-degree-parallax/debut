@@ -350,3 +350,30 @@ describe('옛 저장 보존 · 회상 조건', () => {
     expect(files).toBeGreaterThan(0);
   });
 });
+
+describe('대본 로그 결과 줄 재료(DEC-150): 고른 답이 바꾼 공개 관계 값만 칸에 남음', () => {
+  it('도하 why: 호감도 +1 · 경계심 −1 → 화면용 rel(공개 c · r · g만), 고르기 전에는 없음', () => {
+    const st = toDay2Night(2); drain(st, 'night', {}, 'd2.doha');
+    const sc = tutScene('d2.doha')!;
+    expect(tutView(st, R, sc).rel).toBeUndefined();
+    expect(act.tut.choose(st, 'd2.doha', 'why')).toBe(true);
+    const v = tutView(st, R, sc);
+    expect(v.rel).toEqual([{ who: 'T03', c: 1, g: -1 }]);
+    expect(Object.keys(v.rel![0]!).sort()).toEqual(['c', 'g', 'who']);
+    expect(tutView(deserialize(serialize(st)), R, sc).rel).toEqual(v.rel); // 저장 · 불러오기에도 그대로
+  });
+});
+
+it('선택지 미리보기는 관계와 기술 경험을 지급하지 않고 실제 지급 가능한 양만 표시한다', () => {
+  const st = toDay2Night(2);
+  drain(st, 'night', {}, 'd2.doha');
+  const preview = () => tutView(st, R, tutScene('d2.doha')!).choice!.options;
+  const before = JSON.stringify(st);
+  expect(preview()[0]!.gains).toEqual([{label:'마음', direction:'up'}, {label:'신뢰도',direction:'up'}]);
+  expect(preview()[2]!.gains).toContainEqual({label:'경계심',direction:'down'});
+  expect(JSON.stringify(st)).toBe(before);
+  st.talk!.paid.push('exp:tut:d2.doha');
+  expect(preview()[0]!.gains).toEqual([{label:'신뢰도',direction:'up'}]);
+  expect(act.tut.choose(st,'d2.doha','honest')).toBe(true);
+  expect(preview()[0]!.gains).toBeUndefined();
+});

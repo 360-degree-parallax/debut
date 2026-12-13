@@ -32,7 +32,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
   // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
   const lines = [v.open, ...v.reasons, ...v.lines].map((text) => ({ who: member, name: v.name, text }));
   return (
-    <VnStage
+    <VnStage state={s}
       label={v.title}
       modal="wide"
       art={`exit/${v.step}`}
@@ -83,7 +83,7 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
     setErr(e);
   });
   return (
-    <VnStage
+    <VnStage state={s}
       label={v.title}
       modal="wide"
       art={`annual/${sc.kind}`}
