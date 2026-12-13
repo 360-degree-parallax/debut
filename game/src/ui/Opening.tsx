@@ -474,7 +474,6 @@ export function Prologue4({ s, run }: { s: GameState; run: Run }) {
                 <button key={k} class={`big ${g === k ? 'on' : ''}`} aria-pressed={g === k} onClick={() => { setG(k); run((x) => act.tut.gender(x, k)); }}>{l}</button>
               ))}
             </div>
-            {g && <button class="primary big" onClick={() => setStep('b')}>다음</button>}
           </div>
         )} />
     );

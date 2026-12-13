@@ -262,7 +262,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await adv();
   await rec('프롤로그 입력');
   await page.locator('.pro-field button', { hasText: '여성' }).click();
-  await page.locator('.pro-field button.primary').click();
+  if ((await page.locator('.vn .fw-acts .fw-go').count()) !== 1) errs.push('프롤로그 성별: 「다음」이 하나가 아님');
+  await page.locator('.vn .fw-acts .fw-go').click();
   await adv();
   await rec('프롤로그 질문');
   await page.locator('.fw-acts .choice').first().click();
