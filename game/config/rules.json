@@ -1,7 +1,7 @@
 {
   "vigor": {
-    "cap": { "value": 12, "status": "가안", "source": "DEC-147 · 최대치(1시간 1 · 최대 12, bm-management-chat §9)" },
-    "passCap": { "value": 18, "status": "가안", "source": "DEC-147 · 매니저 패스 동안 최대치(가안 18)" },
+    "cap": { "value": 7, "status": "가안", "source": "DEC-149 · 최대치 7(사용자 2026-12-13, DEC-147의 12에서 줄임)" },
+    "passCap": { "value": 10, "status": "가안", "source": "DEC-149 · 패스 동안 최대치(가안 10 = 7의 약 1.5배, DEC-147의 12→18 비율)" },
     "energyRegenMinutes": { "value": 60, "status": "가안", "source": "DEC-147 · 1시간에 1 참" },
     "dayCost": { "value": 1, "status": "가안", "source": "DEC-147 · 게임 하루를 시작할 때 쓰는 양" },
     "tutorialDays": { "value": 7, "status": "가안", "source": "DEC-147 · 튜토리얼 첫 7일(내부 날 0~6, DAY 1~7)은 쓰지 않음" },
