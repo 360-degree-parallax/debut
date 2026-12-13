@@ -2,6 +2,7 @@
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
 import { useEffect } from 'preact/hooks';
 import { CHAT, photoLabel, profileOf, roomName, stageDef, stageOfMember } from '../core/chat';
+import { savedName } from '../core/link-status';
 import type { GameState } from '../core/model';
 import { R, act } from '../game';
 import { MemberFace, portraitUrl } from './Face';
@@ -24,6 +25,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
     return () => removeEventListener('keydown', k);
   }, [onClose]);
   useEffect(() => { if (p && !p.seen) run((x) => act.chat.seen(x, id)); }, [id, p?.seen]);
+  useEffect(() => { run((x) => act.chat.view(x, id)); }, [id, p?.status]); // 카드를 열어 봄(상태 보고 묻기 조건)
   if (!s.members.some((m) => m.id === id)) return null;
   const name = roomName(s, id);
   const c = memberColor(id);
@@ -46,7 +48,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
         <div class="lkc-body">
           <h2 class="lkc-name">{name}</h2>
           <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status || empty}</p>
-          <p class="lkc-saved"><StageIcon stage={stage} />{ui('cardSaved').replace('{이름}', def.saved)}</p>
+          <p class="lkc-saved"><StageIcon stage={stage} />{ui('cardSaved').replace('{이름}', savedName(s, id, def.saved, R))}</p>
           {rel && (
             <ul class="lkc-bars" aria-label={rel.head}>
               {rel.bars.map((b) => (

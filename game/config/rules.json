@@ -3192,5 +3192,54 @@
     "maxChars": { "value": 200, "status": "가안", "source": "DEC-148 ④ — 한 번에 보낼 수 있는 글자 수(첫 화면 자리 값)" },
     "logMax": { "value": 60, "status": "가안", "source": "DEC-148 ④ — 멤버마다 저장해 두는 AI 대화 줄 수(저장 크기 한도)" },
     "typingMs": { "value": 900, "status": "가안", "source": "DEC-148 ④ — 가짜 답 말풍선 하나마다 보여 주는 입력 중 연출(화면만, 자동 시험에서는 0)" }
+  },
+  "linkStory": {
+    "_about": "LINK 멤버 상태 사연 · 상태 보고 묻기 · 연락 습관 · 저장해 둔 이름(07-ideation/link-status-story-2026-12-13.md §2 · §7, DEC-149 ②). 엔진은 src/core/link-status.ts, 글은 data/chat.json memberPools · memberArcs · memberAsk · profiles.stagePush. 값은 모두 가안",
+    "arc": {
+      "value": {
+        "startDay": 5,
+        "stage2FromDay": 8,
+        "gap": [2, 3],
+        "maxMid": 2,
+        "holdDays": 5,
+        "pairWaitDays": 4,
+        "choiceWaitDays": 4,
+        "askNextGap": 1
+      },
+      "status": "가안",
+      "source": "§7-5 — startDay = 사연이 깔리는 DAY(1부터 셈, 1단계만 DAY 5~7) · stage2FromDay = 2단계 이상이 열리는 DAY · gap = 단계 사이 일수(묻지 않으면 저절로 넘어감) · maxMid = 2~3단계에 동시에 있을 수 있는 사연 수(§7-5 「진행 중 최대 2개」) · holdDays = 4단계(풀림) 모습을 유지하는 날 수 · pairWaitDays = 승재 ↔ 준희 3단계 기다림 한도(넘으면 혼자 풀림) · choiceWaitDays = 풀림 선택을 안 고르면 기본으로 닫는 날 수 · askNextGap = 묻기로 단계가 오른 뒤 다음 단계까지 최소 일수(§C 「하루 이상 뒤」). 숫자는 자리 값"
+    },
+    "ask": {
+      "value": {
+        "fromDay": 5
+      },
+      "status": "가안",
+      "source": "§C · §7-5 — 「상태 보고 묻기」가 열리는 DAY(1부터 셈). DAY 5부터 4명 모두 묻기 가능. 하루 2번 먼저 보내기(chat.first.perDay) 안에서 씀"
+    },
+    "habit": {
+      "value": {
+        "T01": { "rate": 0.6, "draw": { "morning": 0.3, "slot": 0.8, "night": 2.6 }, "window": [1320, 1430], "fmt": { "photo": 0.5 } },
+        "T02": { "rate": 0.9, "draw": { "morning": 2.4, "slot": 1, "night": 0.3 }, "window": [390, 600], "fmt": { "long": 0.6, "photo": 0.08 } },
+        "T03": { "rate": 1, "draw": { "morning": 1, "slot": 1.2, "night": 0.9 }, "window": [660, 1020], "fmt": { "photo": 0.1 } },
+        "T20": { "rate": 1.6, "draw": { "morning": 0.5, "slot": 1.2, "night": 2.2 }, "window": [1020, 1430], "fmt": { "burst": 0.8, "voice": 0.18, "photo": 0.1 } }
+      },
+      "status": "가안",
+      "source": "§D · §6-3(연락 습관 차이는 크게) — 멤버마다: rate = 먼저 거는 횟수 곱 · draw = 아침 · 칸 끝 · 밤 뽑기마다 곱 · window = 도착 시각이 몰리는 분(하루 안, 0~1430) · fmt = 형식 무게(글 하나 = 1): photo 사진 · voice 음성 · burst 짧게 여러 말풍선 · long 한 말풍선으로 길게. 승재 밤 늦게 드묾 · 태건 아침 한 번에 길게 · 도하 낮 고르게 · 준희 저녁~밤 가장 잦음 · 짧게 여러 개 · 음성 가끔"
+    },
+    "heart": {
+      "value": {
+        "byStage": [0, 1, 2, 3, 4],
+        "dropByGuard": { "low": 0, "mid": 1, "high": 9 }
+      },
+      "status": "가안",
+      "source": "§7-4 · §F — 안준희가 저장해 둔 이름 ♡우리 매니저님♡의 하트 수(양쪽 같은 수). 관계 단계(0~4)마다 byStage개, 경계심이 보통 · 높음 띠면 dropByGuard만큼 빠져 높으면 하트 없는 「우리 매니저님」. 시작(1단계 · 경계심 낮음)은 1개 = DAY 1 대본의 ♡우리 매니저님♡ 그대로. 하트 수는 자리 값"
+    },
+    "stagePush": {
+      "value": {
+        "fromDay": 5
+      },
+      "status": "가안",
+      "source": "§F — 관계 단계가 오를 때 그 멤버가 한 번 보내는 선톡. 첫 주 대본(DAY 1~4) 중에는 조용히 넘기고, fromDay(1부터 셈)부터 지금 단계 몫으로 한 번. 내려갈 때는 알림 없음"
+    }
   }
 }

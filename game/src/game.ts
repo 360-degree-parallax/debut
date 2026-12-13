@@ -38,6 +38,7 @@ import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postO
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
+import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
 import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
 import { groupVoteDue, nameCompany, nameGroup, openGroupVote, startNaming } from './core/naming';
@@ -250,7 +251,7 @@ function weekDoneBriefing(st: GameState) {
 export interface PlayLogCall { path: string; args: string[]; extra: Record<string, string | number | boolean | string[]> }
 let logSink: ((st: GameState, call: PlayLogCall) => void) | null = null;
 export function setPlayLogSink(f: typeof logSink): void { logSink = f; }
-const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'hand.ensure', 'feed.seen', 'feed.tab', 'raising.seen']);
+const NOLOG = new Set(['tick', 'chat.pulse', 'chat.read', 'chat.view', 'hand.ensure', 'feed.seen', 'feed.tab', 'raising.seen']);
 
 function logged<T extends object>(obj: T, pre = ''): T {
   const out: Record<string, unknown> = {};
@@ -418,6 +419,7 @@ export const act = logged({
     read: (st: GameState, room: string) => { readRoom(st, room); return discoverFromChat(st); }, // 힌트 톡을 읽으면 좋아함 · 싫어함을 알아냄
     reply: (st: GameState, thread: string, opt: string) => { const r = replyChat(st, thread, opt, R); sjSync(st, R); return r; },
     seen: (st: GameState, member: string) => seenProfile(st, member),
+    view: (st: GameState, member: string) => noteCardOpen(st, member), // 프로필 카드를 열어 봄(상태 보고 묻기 조건, link-status.ts)
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),
     later: (st: GameState) => { const r = laterCall(st); syncFixed(st, R); return r; },

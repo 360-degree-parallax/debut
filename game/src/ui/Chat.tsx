@@ -248,7 +248,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
             ? <button class="chat-first-btn open" aria-expanded="true" onClick={() => setFirstOpen(false)}>먼저 보내기 · 오늘 남은 {first.left}번<i aria-hidden="true">▴</i></button>
             : <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>}
           {first.kinds.map((k) => (
-            <button key={k.id} class="chat-opt" disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
+            <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
               {k.label}<Fx text={k.hint} /><SkillTag text={k.skill} />
             </button>
           ))}

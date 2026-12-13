@@ -59,6 +59,22 @@ export interface ChatProfileLog { day: number; status: string; photo: string; ar
 /** 지금 프로필. photo = 사진 id. history = 바뀐 것만 최근 위(맨 앞이 지금 것, 길이는 rules.chat.profileHistoryMax). stage = 관계 단계 번호(오르면 seen=false) */
 export interface ChatProfile { status: string; photo: string; day: number; seen: boolean; history: ChatProfileLog[]; stage: number }
 
+/** 멤버 상태 사연(link-status.ts, 기획 link-status-story §7) 한 줄기의 진행. stage 0 = 아직 안 깔림 · 1~4 = 지금 단계 · done = 끝(풀림 뒤 holdDays 지남) */
+export interface MemberArcState {
+  id: string; member: string;
+  stage: number;
+  enteredDay: number; // 지금 단계가 된 날
+  next: number; // 이 날이 되면 다음 단계로 저절로 감(묻지 않아도, 3단계 짝 기다림 · 4단계 유지 끝도 이 칸)
+  asked: boolean; // 지금 단계에서 묻기에 답했나
+  ready: boolean; // 짝 사연 3단계에서 서로를 기다리는 중(승재 ↔ 준희)
+  readyDay: number;
+  done: boolean;
+  keys: string[]; // 갈래 열쇠(DAY 1~4에서 고른 것 · 풀림 선택), 사연이 깔릴 때 읽어 둠
+  pick: string; // 풀림 · 선택 자리의 답(없으면 '')
+  crossed: boolean; // 교차 언급을 이미 보냈나
+  choiceTh: string; // 풀림 선택 대화 id(없으면 '')
+}
+
 export interface ChatState {
   day: number; // 오늘 몫을 정한 날
   quota: number;
@@ -86,4 +102,9 @@ export interface ChatState {
   profiles: Record<string, ChatProfile>;
   heard: { day: number; from: string; about: string; text: string }[];
   seq: number;
+  /** 멤버 상태 사연(link-status.ts): 사연 id → 진행. 저장에 없으면 처음 쓸 때 만듦(저장 판 번호는 그대로) */
+  marcs?: Record<string, MemberArcState>;
+  maDay?: number; // 멤버 사연을 마지막으로 움직인 날
+  viewed?: Record<string, number>; // 멤버 → 프로필 카드를 연 날(상태가 바뀌면 지움). 「상태 보고 묻기」 조건
+  stagePush?: Record<string, number>; // 멤버 → 관계 단계 오름 선톡을 보낸 가장 높은 단계
 }

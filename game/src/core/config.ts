@@ -74,6 +74,8 @@ export interface Rules {
   feed: FeedRules;
   /** LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, 가안). 엔진은 chat.ts. */
   chat: ChatRules;
+  /** LINK 멤버 상태 사연 · 상태 보고 묻기 · 연락 습관(link-status-story, 가안). 엔진은 link-status.ts. */
+  linkStory: LinkStoryRules;
   /** 멤버 프로필 놀이(DEC-092, 가안). 엔진은 bonds.ts. */
   profile: ProfileRules;
   /** 회사명 · 그룹명 짓기(DEC-091, 가안). 엔진은 naming.ts. */
@@ -154,6 +156,17 @@ export interface ChatRules {
   typing: { baseMs: number; perStage: number; perWarn: number; minMs: number };
   keepDays: number;
   effectScale: number;
+}
+
+/** 연락 습관(멤버마다): 먼저 거는 횟수 곱 · 뽑기마다 곱 · 도착 시각이 몰리는 분 · 형식 무게 */
+export interface HabitRule { rate: number; draw: { morning: number; slot: number; night: number }; window?: [number, number]; fmt: Partial<Record<'photo' | 'voice' | 'burst' | 'long', number>> }
+/** LINK 멤버 상태 사연 · 묻기 · 연락 습관 · 저장해 둔 이름(link-status-story, 가안). 엔진은 link-status.ts. */
+export interface LinkStoryRules {
+  arc: { startDay: number; stage2FromDay: number; gap: [number, number]; maxMid: number; holdDays: number; pairWaitDays: number; choiceWaitDays: number; askNextGap: number };
+  ask: { fromDay: number };
+  habit: Record<string, HabitRule>;
+  heart: { byStage: number[]; dropByGuard: { low: number; mid: number; high: number } };
+  stagePush: { fromDay: number };
 }
 
 type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
@@ -335,6 +348,7 @@ export const RULES: Rules = {
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,
   chat: Object.fromEntries(Object.entries(r.chat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ChatRules,
+  linkStory: Object.fromEntries(Object.entries(r.linkStory).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkStoryRules,
   profile: Object.fromEntries(Object.entries(r.profile).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ProfileRules,
   naming: Object.fromEntries(Object.entries(r.naming).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as NamingRules,
   activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,

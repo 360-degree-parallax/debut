@@ -263,7 +263,9 @@ describe('끝까지', () => {
     expect(t).toBeTruthy();
     const day = st.day;
     const sulk = { ...ensureChat(st).sulk };
-    for (let i = 0; i < R.link.expire; i++) { newDay(st); act.chat.pulse(st); }
+    // 이 시험은 LINK 사건의 읽씹만 본다 — 일반 선톡(다른 틀)에 답하지 않아 생기는 서운함(sulk)은 가리고 센다(연락 습관 · 사연이 뽑는 틀을 바꿔도 결과가 안 흔들리게)
+    const mute = () => { for (const x of ensureChat(st).threads) if (!x.tpl.startsWith('lk:') && x.status === 'wait') x.status = 'done'; };
+    for (let i = 0; i < R.link.expire; i++) { mute(); newDay(st); mute(); act.chat.pulse(st); mute(); }
     expect(st.day - day).toBe(R.link.expire);
     expect(lkThreads(st).find((x) => x.id === t!.id)!.status).toBe('done');
     expect(ensureChat(st).sulk).toEqual(sulk);
