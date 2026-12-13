@@ -29,6 +29,7 @@ export function StudioActors({ room, actors, selected, onPick }: {
 }) {
   const scene = useRef<HTMLDivElement>(null);
   const animation = useRef<number | null>(null);
+  const touchStart = useRef<StudioPoint | null>(null);
   const moves = useRef(new Map<string, Move>());
   const [active, setActive] = useState('');
   const [poses, setPoses] = useState<Record<string, Pose>>({});
@@ -76,16 +77,32 @@ export function StudioActors({ room, actors, selected, onPick }: {
     if (animation.current === null) animation.current = requestAnimationFrame(animate);
   }
 
+  function moveOnFloor(clientX: number, clientY: number, element: HTMLDivElement): boolean {
+    if (!selectedActor || document.elementFromPoint(clientX, clientY) !== element) return false;
+    const bounds = element.getBoundingClientRect();
+    const point = { x: (clientX - bounds.left) / bounds.width * 100, y: (clientY - bounds.top) / bounds.height * 100 };
+    if (point.y < 70) return false;
+    moveTo(selectedActor, point, bounds);
+    return true;
+  }
+
   return <>
     <div
       ref={scene}
       class="st-scene"
       style={{ backgroundImage: `url("${portraitUrl(`studio/${room}.webp`)}")` }}
-      onClick={(event) => {
-        if (!selectedActor || (event.target as HTMLElement).closest('button')) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        const point = { x: (event.clientX - bounds.left) / bounds.width * 100, y: (event.clientY - bounds.top) / bounds.height * 100 };
-        if (point.y >= 70) moveTo(selectedActor, point, bounds);
+      onClick={(event) => moveOnFloor(event.clientX, event.clientY, event.currentTarget)}
+      onTouchStart={(event) => {
+        const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+        touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchCancel={() => { touchStart.current = null; }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        const touch = event.changedTouches[0];
+        touchStart.current = null;
+        if (!start || !touch || Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) return;
+        if (moveOnFloor(touch.clientX, touch.clientY, event.currentTarget)) event.preventDefault();
       }}
     >
       {actors.map((actor) => {
