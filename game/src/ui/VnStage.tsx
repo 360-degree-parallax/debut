@@ -92,7 +92,6 @@ export function VnStage(p: VnStageProps) {
   const atEnd = lines.length === 0 || (st.idx >= last && !typing);
 
   const chRef = useRef<HTMLDivElement>(null);
-  const [ov, setOv] = useState(false); // 선택지만 있는 칸이면 화면 가운데에 어둡게 덮어 띄움(DEC-127). 입력 · 카드 · 팀 소개 같은 큰 판은 제자리
   const [hc, setHc] = useState(0); // 선택지 칸 높이(틀 높이를 남는 세로에 맞추는 데 씀)
   useEffect(() => { // 열릴 때 무대에 초점(키보드로 바로 넘김)
     root.current?.focus({ preventScroll: true });
@@ -107,21 +106,16 @@ export function VnStage(p: VnStageProps) {
     return () => { removeEventListener('resize', f); document.removeEventListener('focusout', out); };
   }, []);
   const hasCh = atEnd && !!p.choices;
-  useEffect(() => { // 큰 판(입력 · 카드 · 팀 소개 · 곡 · 회의)이 들어 있지 않고 버튼이 있으면 가운데 덮개
-    const el = chRef.current;
-    const want = !!el && hasCh && !el.querySelector('input, textarea, select, .team-intro, .pf-card, [class*="song-"], [class*="tm-"]') && !!el.querySelector('button');
-    if (want !== ov) setOv(want);
-  });
   useEffect(() => {
     const el = chRef.current;
-    if (!hasCh || !el || ov) { setHc(0); return; }
+    if (!hasCh || !el) { setHc(0); return; }
     const m = () => setHc(Math.ceil(el.getBoundingClientRect().height));
     m();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(m);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [hasCh, ov]);
+  }, [hasCh]);
   useEffect(() => { // 타자: 30ms에 한 글자
     if (!typing) return;
     const t = setTimeout(() => setSt((s) => (s.idx === st.idx ? { ...s, n: typeNext(s.n, chars.length) } : s)), 30);
@@ -217,7 +211,7 @@ export function VnStage(p: VnStageProps) {
   const shownText = line?.text.replace(/\n/g, ' ');
 
   return (
-    <div ref={root} class={`${modalCls} vn ${lines.length ? '' : 'vn-nolines'} ${p.banner ? 'vn-has-banner' : ''} ${wide ? 'vn-wide' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} style={{ '--vn-out': `${lay.out}px` } as never} {...(p.attrs ?? {})}>
+    <div ref={root} class={`${modalCls} vn ${lines.length ? '' : 'vn-nolines'} ${p.banner ? 'vn-has-banner' : ''} ${wide ? 'vn-wide' : ''} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} style={{ '--vn-out': `${lay.out}px` } as never} {...(p.attrs ?? {})}>
       <div class="vn-tap" onClick={tap}>
         <div class="vn-col" style={{ '--vn-fw': `${lay.frameW}px` } as never}>
           <div class="vn-main">
@@ -293,7 +287,7 @@ export function VnStage(p: VnStageProps) {
               </div>
             )}
           </div>
-          {hasChoices && <div ref={chRef} class={`vn-choices ${ov ? 'ov' : ''}`} data-vn-stop>{p.choices}</div>}
+          {hasChoices && <div ref={chRef} class="vn-choices" data-vn-stop>{p.choices}</div>}
         </div>
       </div>
       {log && (
