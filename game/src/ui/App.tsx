@@ -1,5 +1,4 @@
 import { rewardHint } from '../core/points';
-import { points } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -11,7 +10,7 @@ import { bgmSituation, situationOf } from './bgm';
 import { GRADE_NAME, chance } from '../core/judge';
 import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
-import { type Change, type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
+import { type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, newStoryGame, newTestGame, R } from '../game';
@@ -48,10 +47,10 @@ import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
-import { Clock, Dur, Num, Pct } from './num';
-import { postCounts } from '../core/post';
-import { badgeOf } from './badges';
-import { lazyComp, preloadIdle } from './lazy';
+import { Clock, Dur, Num } from './num';
+import { postTabBadge } from './badges';
+import { companyOffer } from '../core/company';
+import { lazyComp, preloadIdle, preloadNow } from './lazy';
 
 // 늦게 받는 화면(첫 로딩 줄이기). 탭 화면은 1순위, 창 · 장면은 2순위로 쉴 때 미리 받음.
 // 개발 도구는 출시 빌드에서 통째로 빠짐(chunk도 안 만들어짐)
@@ -86,10 +85,6 @@ const PressNote = lazyComp(() => import('./Life').then((m) => m.PressNote));
 const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeeting));
 const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
-/** 탭 배지(Post.tsx를 끌어오지 않게 같은 식을 여기에 둠). */
-const postTabBadge = (s: GameState) => { const c = postCounts(s, R); return badgeOf(c.action, c.info); };
-/** 회사 제안(Company.tsx와 같은 식). */
-const companyOffer = (s: GameState) => s.ops?.offer ?? null;
 import { play } from './sfx';
 
 const KEY = 'debut-save';
@@ -97,7 +92,6 @@ const KEY = 'debut-save';
 const DEV = import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev');
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
-export const fmtTime = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
 export { fmtMan } from './num';
 /** 움직임 줄이기 설정이면 연출 없이 바로. */
@@ -115,8 +109,6 @@ const TAB_PATH: Partial<Record<Tab, string>> = {
   mail: 'M2 5H22V19H2ZM2 6L12 14L22 6',
   me: 'M4 21V3H16V21M16 10H21V21H2M8 7H12M8 11H12M8 15H12',
 };
-const CHAT_CH = ['dm', 'group'] as const;
-const NEWS_CH = ['mail', 'news', 'system'] as const;
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
@@ -145,6 +137,7 @@ function load(): GameState {
 export function App() {
   const st = useRef<GameState>(load());
   useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
+  useState(() => { if (loadedFresh) preloadNow(); }); // 새 판은 첫 화면이 프롤로그라 바로 받음(빈칸 줄이기)
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -157,11 +150,25 @@ export function App() {
   const revealRef = useRef<typeof reveal>(null);
   const askShown = useRef(false); // 아침 창에 지난주 요청 결과 한 줄을 보여 줬나(DEC-122)
   revealRef.current = reveal;
-  const redraw = () => {
-    st.current.lastReal = Date.now();
+  // 저장: 누른 일은 바로, 시계가 흐를 때(0.25초마다)는 모아서 1.5초에 한 번 — 저장 글이 커서(수백 KB) 매번 쓰면 느림. 창을 닫거나 숨길 때도 씀.
+  const dirty = useRef(false);
+  const save = () => {
+    dirty.current = false;
     try { localStorage.setItem(KEY, serialize(st.current)); } catch { /* 저장 못 하는 환경이면 이번 창에서만 진행 */ }
+  };
+  const redraw = (now = true) => {
+    st.current.lastReal = Date.now();
+    if (now) save(); else dirty.current = true;
     setN((n) => n + 1);
   };
+  useEffect(() => {
+    const flush = () => { if (dirty.current) save(); };
+    const id = setInterval(flush, 1500);
+    const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+    addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', hide);
+    return () => { clearInterval(id); removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
+  }, []);
   const [pulseFocus, setPulseFocus] = useState<{ uid: string; n: number } | null>(null); // POST 검수 메일 → PULSE 검수 카드 강조
   const run: Run = (f) => { f(st.current); redraw(); };
   /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 화면은 그 결과 카드를 주사위 연출로 보여 줄 뿐. */
@@ -185,7 +192,7 @@ export function App() {
       if (st.current.phase !== 'running' || revealRef.current) return; // 결과를 보는 동안은 시계를 멈춤
       acc += (250 * speed) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
-      if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(); }
+      if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
     }, 250);
     return () => clearInterval(id);
   }, [speed]);
@@ -348,12 +355,6 @@ export function App() {
 }
 
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '시스템';
-
-/** plain: 낮아도 빨갛게 하지 않음(실력처럼 낮은 게 위험 신호가 아닌 값). */
-function Bar({ v, max = 100, plain }: { v: number; max?: number; plain?: boolean }) {
-  const p = Math.max(0, Math.min(100, (v / max) * 100));
-  return <span class={`bar ${p < 30 && !plain ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
-}
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
   useEffect(() => {

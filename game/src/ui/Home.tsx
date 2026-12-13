@@ -21,7 +21,7 @@ import { StatusBand } from './HomeBits';
 import { HT, type HeroView, type NewsItem, type ResView, type SchedSlot } from './home-view';
 import { portraitUrl } from './Face';
 import { DDay, Money, Num } from './num';
-import { PostBody } from './Feed';
+import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { ChatChip } from './StatusBar';
 import { attendBadge, useWallet } from './wallet-store';

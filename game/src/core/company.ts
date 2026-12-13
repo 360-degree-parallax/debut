@@ -237,3 +237,6 @@ export function noteBreakdown(st: GameState, R: Rules): void {
   const B = R.company.breakdown;
   if (st.members.some((m) => m.state.stamina < B.stamina || m.state.mental < B.mental)) ensureOps(st).lastBreak = st.day;
 }
+
+/** 지금 떠 있는 회사 제안(없으면 null). */
+export const companyOffer = (s: GameState) => s.ops?.offer ?? null;

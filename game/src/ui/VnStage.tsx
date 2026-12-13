@@ -1,7 +1,9 @@
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
 import { BOOK_UI, type BookTab } from '../core/book';
-import { Notebook } from './Notebook';
+import { lazyComp } from './lazy';
+// 수첩은 장면 안에서 가끔 열림 → 늦게 받음(첫 로딩에 Feed · PULSE까지 끌려오지 않게)
+const Notebook = lazyComp(() => import('./Notebook').then((m) => m.Notebook), 1);
 import type { GameState } from '../core/model';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';

@@ -22,7 +22,8 @@ function note(x: GameState, key: string, text: string) {
 }
 
 /** 지금 답해야 할 회사 제안(장면을 띄울지). */
-export const companyOffer = (s: GameState) => s.ops?.offer ?? null;
+import { companyOffer } from '../core/company';
+export { companyOffer };
 
 /** 회사 제안 장면 틀: 대표가 말하는 회의 장면(MeetingScene). 대사는 그 제안의 기존 글. */
 function Overlay({ kind, label, line, children, onClose }: { kind: string; label: string; line: string; children: preact.ComponentChildren; onClose?: () => void }) {

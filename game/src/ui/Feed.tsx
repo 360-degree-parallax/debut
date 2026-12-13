@@ -20,12 +20,13 @@ import './feed.css';
 import { Album } from './pulse/Album';
 import { Money, Num } from './num';
 import { store } from './pulse/store';
-import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
+import { cutById, cuts, type Cut } from '../core/pulsePhotos';
 import { render } from '../text/josa';
 import { PulseApp } from './pulse/Pulse';
+import { PostBody, ReactIcon, Rel } from './post-body';
+export { PostBody, ReactIcon, Rel };
 
 type Run = (f: (s: GameState) => unknown) => void;
-
 
 type Chip = 'all' | 'mail' | 'news' | 'pulse' | 'buzz';
 type Kind = 'mail' | 'news' | 'system' | 'pulse' | 'task' | 'buzz';
@@ -153,22 +154,6 @@ export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s:
 }
 
 /** PULSE 글 한 건의 안쪽(보낸 이 · 사진 · 글 · 반응). */
-export function PostBody({ p, setAlbum }: { p: PostView; setAlbum: (c: Cut) => void }) {
-  return (
-    <>
-      <div class="post-head"><b>{p.author}</b><span class="post-info"><span class="ptag">{p.kind === 'official' && <SignalIcon name="account-official" />}{p.tag}</span><span class="when">{p.when}</span></span></div>
-      {p.photo && <div class="photo">{p.photo}</div>}
-      <p class="ptext">{p.text}</p>
-      {p.cutId && <PhotoAddress id={p.cutId} open={setAlbum} />}
-      <Rel members={p.members} src={p.src} />
-      {p.scheduled
-        ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
-        : <div class="pcount"><span class="pr" aria-label="좋아요"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span><span class="pr" aria-label="댓글"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>{p.frozen && <span class="muted">마감</span>}</div>}
-      {p.lines.length > 0 && <ul class="plines">{p.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-      {p.similar > 0 && <div class="similar">비슷한 댓글 <Num value={p.similar} unit="개" /></div>}
-    </>
-  );
-}
 
 /** BUZZ 한 건: 누르면 BUZZ 칩(트렌드 · 핫게 순위)으로. */
 function BuzzCard({ h, open }: { h: HotView; open: () => void }) {
@@ -182,30 +167,6 @@ function BuzzCard({ h, open }: { h: HotView; open: () => void }) {
 }
 
 /** 반응 줄 아이콘(글자 대신 아이콘 + 숫자, DEC-135 P2). 글자색을 따라감. 이름은 옆 칸 aria-label. */
-export function ReactIcon({ kind }: { kind: 'like' | 'comment' }) {
-  return (
-    <svg class="pr-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-      {kind === 'like'
-        ? <path d="M5 7.5V14H2.5V7.5H5ZM5 7.5L8 2.5C9.3 2.5 10 3.4 10 4.5V6.5H13.2C13.9 6.5 14.4 7.1 14.2 7.8L13.1 12.6C12.9 13.4 12.3 14 11.5 14H5" />
-        : <path d="M2.5 3.5H13.5V10.5H8L5 13.5V10.5H2.5V3.5Z" />}
-    </svg>
-  );
-}
-
-function PhotoAddress({id,open}:{id:string;open:(c:Cut)=>void}){
-  const cut=cutById(id);
-  if(!cut) return null;
-  return <button class="pulse-address" onClick={()=>open(cut)}>
-    {cut.paid?'소장컷':'무료'} · {address(cut)}
-  </button>;
-}
-
-/** 검수 요청 메일 밑: 아직이면 그 카드로 가는 버튼, 이미 처리했으면 결과 한 줄. */
-function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: () => void }) {
-  if (rv.open) return <div class="ftask-opts rv-go"><button class="primary" onClick={go}>{RV.go}</button></div>;
-  const text = render(RV.result[rv.result ?? 'ok'], { 이름: rv.member });
-  return <p class="small muted rv-done">{text}</p>;
-}
 
 /** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
 export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
@@ -408,14 +369,11 @@ export function Buzz({ s }: { s: GameState }) {
 }
 
 /** 글이 가리키는 멤버 · 실제 근원(업무 결과 · 사건). 둘 다 없으면 아무것도 그리지 않음. */
-export function Rel({ members, src }: { members: string[]; src: SrcView | null }) {
-  if (!members.length && !src) return null;
-  return (
-    <div class="rel">
-      {members.map((n) => <span key={n} class="chip">{n}</span>)}
-      {src && <span class="chip src">{src.kind === 'task' ? '업무' : '사건'} · {src.label} · DAY {src.day + 1}</span>}
-    </div>
-  );
+/** 검수 요청 메일 밑: 아직이면 그 카드로 가는 버튼, 이미 처리했으면 결과 한 줄. */
+function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: () => void }) {
+  if (rv.open) return <div class="ftask-opts rv-go"><button class="primary" onClick={go}>{RV.go}</button></div>;
+  const text = render(RV.result[rv.result ?? 'ok'], { 이름: rv.member });
+  return <p class="small muted rv-done">{text}</p>;
 }
 
 /** 수첩 한 칸: 즐겨찾기 팬 계정 변화. */

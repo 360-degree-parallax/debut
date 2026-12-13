@@ -24,7 +24,7 @@ const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
 
 /** 하단 POST 탭 배지: 회신 필요 = 행동 숫자, 아니면 안 읽은 점(같은 제안은 한 번만). */
-export const postTabBadge = (s: GameState): Badge => { const c = postCounts(s, R); return badgeOf(c.action, c.info); };
+export { postTabBadge } from './badges';
 
 type View = { t: 'list' } | { t: 'detail'; id: string } | { t: 'adjust'; id: string } | { t: 'confirm'; id: string; mode: 'accept' | 'hold' | 'decline' };
 interface Sent { id: string; mode: 'accept' | 'hold' | 'decline'; text: string; applied: Applied | null }

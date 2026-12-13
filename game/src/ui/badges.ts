@@ -7,6 +7,8 @@ import { ringing, unreadCount, waitingCount } from '../core/chat';
 import { feedUnread, tasksView } from '../core/feed';
 import { followPending } from '../core/followup';
 import type { GameState } from '../core/model';
+import { postCounts } from '../core/post';
+import { R } from '../game';
 
 export type Badge = { kind: 'action'; n: number } | { kind: 'dot' } | null;
 
@@ -65,3 +67,6 @@ export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s
 export const followBadge = (s: GameState): Badge => badgeOf(followPending(s).length, 0);
 /** 월말 정산서: 답 안 한 장 수 = 행동. */
 export const settleBadge = (pending: number): Badge => badgeOf(pending, 0);
+
+/** POST 탭 배지: 할 일 = 행동 숫자, 알림만 = 점. */
+export const postTabBadge = (s: GameState): Badge => { const c = postCounts(s, R); return badgeOf(c.action, c.info); };
