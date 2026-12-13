@@ -122,6 +122,11 @@ export function StudioLog({s}:{s:GameState}){
     {w.archive.map(x=><p>{x}</p>)}
   </details></>
 }
+/** 오늘 남은 분 · 기력 변화 · 예약 비용 한 줄(홈 맨 위 「오늘 브리핑」 카드 안, U1). 옛 위치는 장면 위 한 줄이었음. */
+export function StudioMeter({s}:{s:GameState}){
+  const w=draft(s,R),jobs=w.jobs,cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
+  return <p class="tb-meter" data-studio-meter><b>오늘 · {capacity(s,R)-elapsed(jobs)}분 남음</b><span>기력 {Math.floor(s.manager.energy)} → {Math.max(0,Math.floor(s.manager.energy)-energyCost(s,jobs,R))} {cost>0?'· '+money(cost):''}</span></p>
+}
 export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
   const [showPractice, setShowPractice] = useState(false);
@@ -177,7 +182,6 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   return <div class="studio">
     <section class="st-sec st-today" aria-label="오늘">
-    <div class="st-row"><b>오늘 · {capacity(s,R)-elapsed(jobs)}분 남음</b><small>기력 {Math.floor(s.manager.energy)} → {Math.max(0,Math.floor(s.manager.energy)-energyCost(s,jobs,R))} {cost>0?'· '+money(cost):''}</small></div>
     {intro&&<small>{ST.intro[d]}</small>}
     <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
     {exam&&<div class="st-box"><b>{s.checkpoint.name} D−{s.checkpoint.day-s.day} · {name(s,exam.id)}</b>{exam.before}</div>}

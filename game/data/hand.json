@@ -161,6 +161,7 @@
     "brief": "오늘 아침 소식",
     "paperTag": "단신",
     "placeGoal": "{평가}까지 {n}일",
+    "today": { "_todo": "codex", "_about": "홈 맨 위 접는 브리핑 카드(U1). title = 카드 이름(펼치면 맨 위에 보임 · 접힌 줄 읽어 주기 글), unread = 새로 열린 안내가 있다는 점의 읽어 주기 글. 접힌 줄의 「DAY n · 평가까지 n일」은 기존 글(placeGoal)을 씀.", "title": "(자리글)", "unread": "(자리글)" },
     "places": { "practice-room": "연습실", "dorm-lounge": "숙소 거실", "ceo-office": "대표실" },
     "runChip": "{칸} · {업무}",
     "peekHint": "{이름} 상태 보기",

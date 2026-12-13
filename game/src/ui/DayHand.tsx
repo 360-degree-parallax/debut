@@ -1,5 +1,5 @@
 import { points, displayChange } from '../core/points';
-import { StudioCall, Studio, StudioScene, StudioLog } from './Studio';
+import { StudioCall, Studio, StudioScene, StudioLog, StudioMeter } from './Studio';
 import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
@@ -10,7 +10,7 @@ import type { ComponentChildren } from 'preact';
 import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SUPPORT_TEXT, leaveConflict, taskCost, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME } from '../core/judge';
 import { motionOf, valueLine } from '../core/homeview';
-import { GutMeter, MoodRow, StatusBand, gutText } from './HomeBits';
+import { GutMeter, MoodRow, StatusBand, TodayBrief, gutText } from './HomeBits';
 import { render } from '../text/josa';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
@@ -673,6 +673,10 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   const homeView = handPlan && !list.length && !cur;
   const cardView = handPlan && !!cur;
   const subView = handPlan && list.length > 0;
+  const goalLine = goal.done || goal.left <= 0 ? goal.name : fmt(H.placeGoal, { 평가: goal.name, n: String(goal.left) });
+  const newsRows = guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>);
+  const doorBar = door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>;
+  const popLine = goal.pop !== null && goal.popTarget !== null;
 
   // ── 화면 ──
   let body;
@@ -702,12 +706,16 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     );
   } else if (homeView && available(s,R)) {
     body = <div class="wf-home"><div class="wf-pad">
-      <StatusBand s={s} line />
-      <div class="goal-lines">
-        {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg, R)} / 기준 {points(goal.target, R)}</span>}
-        {goal.pop !== null && goal.popTarget !== null && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
-              {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
-      </div>
+      <TodayBrief key={s.day} day={s.day} goal={goalLine} news={guide}>
+        <StatusBand s={s} line />
+        <div class="goal-lines">
+          {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg, R)} / 기준 {points(goal.target, R)}</span>}
+          {popLine && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
+          {doorBar}
+        </div>
+        <StudioMeter s={s} />
+        {newsRows}
+      </TodayBrief>
       <TodoRows rows={todo} />
       <Contacts s={s} goChat={goChat} count={openCount} />
       <Studio key={s.day} s={s} run={run} onPick={setPeek} />
@@ -723,18 +731,21 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     const chip = !goal.done && goal.left > 0 ? `${place} · ${fmt(H.placeGoal, { 평가: goal.name, n: String(goal.left) })}` : place;
     body = (
       <div class="wf-home">
-        <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
-        <div class="wf-pad">
-          <StatusBand s={s} />
-          <div class="home-titlerow">
-            <h1 class="home-title">{H.title}</h1>
+        <div class="wf-pad wf-brief">
+          <TodayBrief key={s.day} day={s.day} goal={goalLine} news={guide}>
+            <StatusBand s={s} />
             <span class="goal-lines">
               {goal.avg !== null && goal.target !== null && <span class={`goal-avg ${goal.avg >= goal.target ? 'ok' : ''}`}>본업 평균 <b>{points(goal.avg, R)}</b> / 기준 {points(goal.target, R)}</span>}
-              {goal.pop !== null && goal.popTarget !== null && <span class={`goal-avg goal-pop ${goal.pop >= goal.popTarget ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
-              {door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>}
+              {popLine && <span class={`goal-avg goal-pop ${goal.pop! >= goal.popTarget! ? 'ok' : ''}`}>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</span>}
+              {doorBar}
               {goal.pop !== null && <ForecastTag s={s} />}
             </span>
-          </div>
+            {newsRows}
+          </TodayBrief>
+        </div>
+        <Hero src={src} members={heroMembers(s, actorIds)} chip={chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={(id) => setPeek(id)} />
+        <div class="wf-pad">
+          <h1 class="home-title home-solo">{H.title}</h1>
           <FixedMorning s={s} />
           <Tiles s={s} plans={plans} on={onSlot} />
           {plans[0]?.order && plans[1]?.order && plans[1].combo && <div class="combo-link" role="img" aria-label={raisingText('ui.comboLink')} data-combo={plans[1].combo.id}><span>{raisingText('ui.comboBadge')}</span></div>}
@@ -771,7 +782,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
   }
   return (
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
-      {guide.length > 0 && <div class="wf-pad">{guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}</div>}
+      {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
       {body}
     </div>

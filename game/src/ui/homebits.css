@@ -75,3 +75,20 @@
 }
 /* 아주 낮은 화면(320×568): 칸(.tile)이 접힌 아래로 밀리는 것을 막으려고 띠를 접음. 수첩 · 나 현황에 같은 값이 있음 */
 @media (max-height: 600px) { .sband { display: none; } }
+
+/* 홈 맨 위 한 줄 + 접는 오늘 브리핑 카드(U1). 줄 전체가 단추(44px 이상). */
+.tbrief { margin: 0 0 var(--sp-2); border-bottom: 1px solid var(--t-line); }
+.wrap.app .tb-head { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-1); border: 0; border-radius: 0; background: transparent; color: var(--t-text); font: inherit; text-align: left; cursor: pointer; }
+.tb-day { flex: none; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--t-muted); }
+.tb-goal { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--t-accent); }
+.tb-chev { flex: none; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--t-muted); border-bottom: 1.5px solid var(--t-muted); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.tbrief.open .tb-chev { transform: translateY(2px) rotate(-135deg); }
+.tb-body { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2) var(--sp-1) var(--sp-3); }
+.tb-title { font-size: var(--fs-xs); color: var(--t-muted); }
+.tb-body .sband, .tb-body .sband.sb-line { display: flex; margin: 0; padding: var(--sp-1) 0; border-bottom: 0; }
+.tbrief .tb-body .goal-lines { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.tb-body .tb-meter { margin: 0; font-size: var(--fs-xs); color: var(--t-text-2); display: flex; flex-wrap: wrap; gap: 2px var(--sp-3); }
+.tb-body .guide { margin: 0; }
+.wf2 .wf-home > .wf-pad.wf-brief { flex: none; padding-bottom: 0; }
+.wrap.app .home-title.home-solo { margin: 6px 0 12px; }
