@@ -10,7 +10,7 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, tasksView, timeOpen, trendsView,
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, tasksView, timeOpen, trendsView,
   type DraftChoice, type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState, Message } from '../core/model';
@@ -21,6 +21,7 @@ import { Album } from './pulse/Album';
 import { Money, Num } from './num';
 import { store } from './pulse/store';
 import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
+import { render } from '../text/josa';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -32,6 +33,7 @@ const CHIPS: [Chip, string][] = [['all', '전체'], ['mail', '메일'], ['news',
 const KIND_LABEL: Record<Kind, string> = { mail: '메일', news: '기사', system: '알림', pulse: 'PULSE', task: 'PULSE', buzz: 'BUZZ' };
 const CHIP_OF: Record<Kind, Chip> = { mail: 'mail', system: 'mail', news: 'news', pulse: 'pulse', task: 'pulse', buzz: 'buzz' };
 const UI = feedUi.sheet;
+const RV = feedUi.review;
 
 /** 브리핑 탭 전체(U11): 메일 · 기사 · PULSE · BUZZ를 시간순 피드 하나로. 종류 칩으로 거르고, 급한 것 · 안 읽은 것은 맨 위. item = 메일 · 기사 한 건 그리기(App의 사건 선택지 그대로). */
 export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
@@ -39,6 +41,7 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
   const [sheet, setSheet] = useState(false);
   const [fans, setFans] = useState(false);
   const [album, setAlbum] = useState<true | Cut | null>(null);
+  const [focus, setFocus] = useState<string | null>(null); // 검수 요청 메일 → 그 카드(메일 읽음과 승인은 따로)
   const open = feedOpen(s, R);
   const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
@@ -59,6 +62,14 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
     if (cur === 'pulse' || cur === 'buzz') run((x) => act.feed.tab(x, cur));
   }, [cur, u.posts, u.buzz]);
   const go = (c: Chip) => { setChip(c); setFans(false); setAlbum(null); };
+  const toReview = (uid: string) => { go('pulse'); setFocus(uid); };
+  useEffect(() => {
+    if (!focus || cur !== 'pulse') return;
+    const el = document.querySelector<HTMLElement>(`[data-task="${focus}"]`);
+    if (el) el.scrollIntoView({ block: 'center' });
+    const t = setTimeout(() => setFocus(null), 2400);
+    return () => clearTimeout(t);
+  }, [focus, cur]);
   const readAll = () => run((x) => {
     const chs: string[] = cur === 'all' ? ['mail', 'system', 'news'] : cur === 'mail' ? ['mail', 'system'] : cur === 'news' ? ['news'] : [];
     x.inbox.forEach((m) => { if (!m.incident && chs.includes(m.channel)) m.read = true; });
@@ -70,11 +81,12 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
   const items: Item[] = [];
   for (const c of ['mail', 'system', 'news'] as const) {
     for (const m of s.inbox.filter((x) => x.channel === c).slice(-40)) {
-      items.push({ key: `m:${m.id}`, kind: c, at: m.day * 1440 + m.minute, unread: !m.read, urgent: mailMeta(s, m).answer === 'need', node: <div class="bf-body">{item(m)}</div> });
+      const rv = open && c === 'mail' ? reviewMail(s, m) : null;
+      items.push({ key: `m:${m.id}`, kind: c, at: m.day * 1440 + m.minute, unread: !m.read, urgent: mailMeta(s, m).answer === 'need', node: <div class="bf-body">{item(m)}{rv && <ReviewLink rv={rv} go={() => toReview(rv.uid)} />}</div> });
     }
   }
   if (open) {
-    for (const t of tasks) items.push({ key: `t:${t.uid}`, kind: 'task', at: now, unread: false, urgent: true, node: <TaskCard t={t} run={run} s={s} /> });
+    for (const t of tasks) items.push({ key: `t:${t.uid}`, kind: 'task', at: now, unread: false, urgent: true, cls: focus === t.uid ? 'ftask-focus' : '', node: <TaskCard t={t} run={run} s={s} /> });
     for (const p of pulseView(s, R)) {
       items.push({ key: `p:${p.id}`, kind: 'pulse', at: p.at, unread: p.unread, urgent: false, cls: `post k-${p.kind}`, node: <PostBody p={p} setAlbum={setAlbum} /> });
     }
@@ -180,14 +192,22 @@ function PhotoAddress({id,open}:{id:string;open:(c:Cut)=>void}){
   </button>;
 }
 
+/** 검수 요청 메일 밑: 아직이면 그 카드로 가는 버튼, 이미 처리했으면 결과 한 줄. */
+function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: () => void }) {
+  if (rv.open) return <div class="ftask-opts rv-go"><button class="primary" onClick={go}>{RV.go}</button></div>;
+  const text = render(RV.result[rv.result ?? 'ok'], { 이름: rv.member });
+  return <p class="small muted rv-done">{text}</p>;
+}
+
 /** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
 function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
   const [resp, setResp] = useState<TrollChoice | null>(null);
   if (t.kind === 'draft') {
     return (
-      <div class="ftask">
+      <div class="ftask" data-task={t.uid}>
         <div class="post-head"><b>검수 요청 — {t.member}</b></div>
         <p class="ptext">「{t.text}」</p>
+        {t.deadlineDay !== null && <p class="small ftask-deadline">{render(RV.deadline, { 날: String(t.deadlineDay + 1), 이름: t.member })}</p>}
         {t.cutId && <p>첨부 사진 · {cutById(t.cutId)?.title}　{cutById(t.cutId)?.alt}</p>}
         <div class="ftask-opts">
           {(['ok', 'fix', 'block'] as DraftChoice[]).map((c) => (

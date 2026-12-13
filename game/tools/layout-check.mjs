@@ -1280,6 +1280,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(80);
   await rec(await page.locator('.pulse .feed-list').count() ? '브리핑 PULSE' : 'PULSE(안 열림)');
+  // 멤버 글 검수 카드: 시한 한 줄 + 메일 밑 「검수하러 가기」가 그 카드로 데려다 줌(P1)
+  if (await page.locator('.ftask-deadline').count()) {
+    await rec('검수 카드(시한 줄)');
+    await page.locator('.newspane .bf-chips button', { hasText: '메일' }).click();
+    await page.waitForTimeout(60);
+    if (await page.locator('.rv-go button').count()) {
+      await rec('검수 요청 메일(바로가기)');
+      await page.locator('.rv-go button').first().click();
+      await page.waitForTimeout(120);
+      if (!(await page.locator('.bf-chips button[aria-selected="true"]', { hasText: 'PULSE' }).count())) errs.push('검수 바로가기: PULSE 칩으로 안 옮겨 감');
+      if (!(await page.locator('.bf.ftask-focus .ftask-deadline').count())) errs.push('검수 바로가기: 그 카드가 강조되지 않음');
+      await rec('검수 바로가기 도착');
+    } else errs.push('검수 바로가기: 메일에 버튼이 없음');
+    await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
+    await page.waitForTimeout(60);
+  } else await rec('검수 카드(없음)');
   await page.locator('.news-head button.primary').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.postsheet').count() ? '올리기 시트(고르기 전)' : '올리기 시트(안 열림)');
