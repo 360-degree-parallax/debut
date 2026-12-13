@@ -13,5 +13,9 @@ header.sbar.sb2 { display: flex; flex-wrap: nowrap; align-items: center; gap: 10
 .sb2 .sb-bars i { display: block; width: 6px; height: 12px; border-radius: 1px; transform: none; background: var(--t-surface-3); }
 .sb2 .sb-bars i.on { background: var(--t-text); }
 .sb2 .sb-bars.low i.on { background: var(--t-urgent); }
-@media (max-width: 359px) { header.sbar.sb2 { gap: 6px; padding: 0 10px; font-size: var(--fs-xs); } }
+/* 좁은 화면: DAY n은 줄임표 없이 늘 보이게(요일 · 때는 420px 이하에서 뺌) */
+.sb2 .sb-date { flex: 0 1 auto; }
+@media (max-width: 420px) { .sb2 .sb-date { flex: none; } .sb2 .sb-date-rest { display: none; } }
+@media (max-width: 360px) { header.sbar.sb2 { gap: 2px; padding: 0 8px; } .sb2 .sb-chip { padding: 2px 6px; } .sb2 .sb-date { padding: 0 2px; } }
+@media (max-width: 359px) { header.sbar.sb2 { font-size: var(--fs-xs); } }
 @media (min-width: 720px) { .sb2 .sb-goal { display: inline; } }

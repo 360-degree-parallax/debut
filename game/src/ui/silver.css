@@ -158,7 +158,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .chat-ava { width: 64px; height: auto; align-self: stretch; border-radius: 0; }
 .chat-ava .dotface { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 .chat-meta { justify-content: center; padding: 6px 0; }
-.chat-dot { z-index: 1; top: 3px; right: 3px; }
 .call-face .dotface { width: 96px; height: 96px; }
 @media (min-height: 760px) and (min-width: 360px) { .call-face .dotface { width: 192px; height: 192px; } }
 /* 결과 변화 줄 얼굴: 주간 · 월간 보고 48, 오늘 장면 안은 32 */
