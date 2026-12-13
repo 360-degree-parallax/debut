@@ -45,6 +45,7 @@ import { attendState } from '../core/wallet';
 import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
 import { Attendance } from './Attendance';
+import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
@@ -172,6 +173,7 @@ export function App() {
     markAttendPop(today, store);
     setAttPop(true);
   }, []);
+  useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
   const chatLocked = !linkOpen(s, R);
   const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
@@ -253,7 +255,7 @@ export function App() {
   return (
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} />
-      <VigorBlocked />
+      <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />

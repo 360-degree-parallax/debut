@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import uiJson from '../../data/shop-ui.json';
 import { attendState, checkIn, chatTotal, claimPass, passActive, type Reward } from '../core/wallet';
+import rosterSeeds from '../../data/roster-seeds.json';
+import { attendLine, attendMember, attendThanks } from '../core/attend-member';
+import { render } from '../text/josa';
+import { MemberFace } from './Face';
 import { WR, adWaitSeconds, commit, todayStr, useWallet } from './wallet-store';
 import './shop.css';
 
@@ -13,6 +17,17 @@ export const SHOP_UI = uiJson as unknown as {
 const T = SHOP_UI.attend;
 const G = SHOP_UI.glyph;
 const pad = (n: number) => String(n).padStart(2, '0');
+const seedName = (id: string): string => (rosterSeeds as { members: { id: string; name: string }[] }).members.find((m) => m.id === id)?.name ?? '';
+/** 오늘의 멤버가 LINK처럼 건네는 말풍선(DEC-152 ⑥, 보상은 그대로). 글은 data/return-loop.json(자리글). */
+function MemberBubble({ id, text }: { id: string; text: string }) {
+  const name = seedName(id);
+  return (
+    <div class="brow them head sh-dm">
+      <span class="bav" aria-hidden="true"><MemberFace id={id} size={40} /></span>
+      <div class="bub them"><span class="chat-who">{name}</span><span class="txt">{render(text, { 이름: name }) ?? text}</span></div>
+    </div>
+  );
+}
 
 export function Attendance({ back }: { back: () => void }) {
   const w = useWallet();
@@ -21,6 +36,7 @@ export function Attendance({ back }: { back: () => void }) {
   const [got, setGot] = useState<Reward | null>(null);
   const [past, setPast] = useState(false);
   const passOn = passActive(w, date);
+  const who = attendMember(date);
   // 광고 자리: idle(닫힘) → ask(안내) → wait(가짜 기다림) → ready(확인 버튼)
   const [ad, setAd] = useState<'idle' | 'ask' | 'wait' | 'ready'>('idle');
   const [left, setLeft] = useState(0);
@@ -53,6 +69,7 @@ export function Attendance({ back }: { back: () => void }) {
         {v.streak > 0 && <span class="sh-streak small muted">{T.streak} <b class="sh-num">{v.streak}</b></span>}
       </div>
       <p class="hint nb-hint">{T.intro}</p>
+      <MemberBubble id={who} text={attendLine(who)} />
       <h3 class="sh-month sh-num">{v.year}-{pad(v.monthNo)}</h3>
       <div class="sh-cal" role="grid" aria-label={`${v.year}-${pad(v.monthNo)}`}>
         {SHOP_UI.weekdays.map((d, i) => <span key={d} class={`sh-wd ${i === 0 ? 'sun' : ''}`} role="columnheader">{d}</span>)}
@@ -71,6 +88,7 @@ export function Attendance({ back }: { back: () => void }) {
       </div>
       <button class="primary sh-go" disabled={v.todayDone} onClick={go}>{v.todayDone ? T.done : T.button}</button>
       {got && <p class="sh-got" role="status">{T.got} <b class="sh-num">{G.chat} +{got.chat}</b>{got.streak ? <span class="small muted"> ({T.streakGot} {G.chat}+{got.streak})</span> : null}</p>}
+      {got && <MemberBubble id={who} text={attendThanks(who)} />}
       {past && <p class="hint" role="status">{T.past}</p>}
       {ad !== 'idle' && (
         <div class="modal sh-ad" role="dialog" aria-modal="true" aria-label={SHOP_UI.ad.title}>

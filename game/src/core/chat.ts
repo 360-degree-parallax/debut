@@ -21,6 +21,7 @@ import { followDraw, followTpl } from './followup';
 import { afterLinkReply, tutTpl, LEGACY_LINK, TUT } from './fixed4';
 import { isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
+import { rtTpl } from './realtime-dm';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { voiceCard } from '../text/voice';
@@ -570,7 +571,7 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return [];
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
-  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
+  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('rt:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
     list.push({ id: 'line', label: t.tpl === LEGACY_LINK ? TUT.link.decline : d.label, line: true });
   }
@@ -586,6 +587,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.tpl.startsWith('lk:')) return lkTpl(t); // LINK 관계 사건 · 전화 · 개인톡(link-events.ts)
   if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.tpl.startsWith('ma:')) return maTpl(t); // 멤버 상태 사연 풀림 선택(link-status.ts)
+  if (t.tpl.startsWith('rt:')) return rtTpl(t); // 실시간 선톡(realtime-dm.ts, DEC-152)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }
@@ -772,7 +774,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if (t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;

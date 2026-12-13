@@ -867,6 +867,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-day:not(.blank)').count() >= 28 ? '출석 체크(달력)' : '출석 체크(달력 칸 수 안 맞음)');
+  if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1) errs.push('출석 체크: 오늘의 멤버 말풍선이 안 보임(DEC-152 ⑥)');
   await shopTap('출석 체크');
   if (await page.locator('.sh-go:not([disabled])').count()) {
     await page.locator('.sh-go').click();
@@ -882,6 +883,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
   }
   await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤)' : '출석 체크(출석 뒤 표시 안 맞음)');
+  if (await page.locator('.sh-att .sh-dm').count() !== 2) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
   await shopTap('출석 체크 뒤');
   await page.locator('.sh-back').click();
   await page.locator('.me-entry').nth(1).click();
@@ -1046,10 +1048,28 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await closeUrgent(); await closeLife();
     await rec(await page.locator('.night').count() ? '오늘 밤 요약' : '오늘 밤 요약(안 보임)');
     if (await page.locator('.night').count()) await mainBtn('오늘 밤 요약');
+    // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
+    if (await page.locator('.night .night-tail .pv-line').count() !== 1 || !((await page.locator('.night .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
+    // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
+    await page.goto(URL_ + '?dev&seed=12345&vigorblock');
+    await page.waitForTimeout(250);
+    if (await page.locator('.call-acts .ghost').count()) { await page.locator('.call-acts .ghost').first().click(); await page.waitForTimeout(80); } // 다시 열자 걸려 온 전화는 안 받고
+    await closeUrgent(); await closeLife(); // 사건 · 생활 창이 있으면 정리
+    if (await page.locator('.wf-night .mainbtn.go').count()) {
+      await page.locator('.wf-night .mainbtn.go').click();
+      await page.waitForTimeout(100);
+      await rec(await page.locator('.vg-card .pv-line').count() === 1 ? '기력 막힘 창(내일 예고)' : '기력 막힘 창(내일 예고 안 보임)');
+      if (!(await page.locator('.vg-card .pv-line').count())) errs.push('기력 막힘 창: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
+      await page.locator('.vg-card .ghost').last().click();
+      await page.waitForTimeout(60);
+    } else errs.push('기력 막힘 창: 밤 화면으로 다시 열리지 않음');
+    await page.goto(URL_ + '?dev&seed=12345');
+    await page.waitForTimeout(200);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
   await page.locator('.mtabs button', { hasText: '회사' }).click(); // 아래 저장 칸 검사는 나 탭에서
   await page.waitForTimeout(60);
+  await nbTab('설정'); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
@@ -1444,6 +1464,37 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.modal .life-chip').count()) {
     await page.locator('.modal .life-chip').first().click();
     await rec('복면 예능(멤버 고름)');
+  }
+  // DEC-152 ① 실시간 선톡: 튜토리얼 뒤(7일 넘김)에 「나간 사이 도착 시각이 지난」 기록을 넣고 돌아오면 안 읽음 LINK 한 통
+  await page.goto(URL_ + '?dev&seed=12345');
+  await page.waitForTimeout(200);
+  await dev(page, '빠른 시작(시험 멤버)');
+  await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
+  await page.goto(URL_ + '?dev&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
+  await page.waitForTimeout(250);
+  await page.evaluate(() => {
+    const n = Date.now();
+    localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 8 * 3600000, dueAt: n - 3 * 3600000 }, lastDate: null }));
+    document.dispatchEvent(new Event('visibilitychange')); // 다시 보임 = 돌아옴
+  });
+  await page.waitForTimeout(150);
+  await openLink(page, '.chat-room.has-new');
+  const dmRoom = page.locator('.chat-room.has-new', { hasText: '선톡' });
+  await rec(await dmRoom.count() === 1 ? '실시간 선톡(LINK 대화 목록 · 안 읽음)' : '실시간 선톡(LINK에 안 보임)');
+  if (await dmRoom.count() !== 1) errs.push(`실시간 선톡: 안 읽음 대화 ${await dmRoom.count()}개(1개여야 함, DEC-152 ①)`);
+  else {
+    await dmRoom.first().click();
+    await page.waitForTimeout(150);
+    await rec(await page.locator('.chat-opts .chat-opt').count() >= 2 ? '실시간 선톡(방 안 · 답 고르기)' : '실시간 선톡(방 안 답 안 보임)');
+    // 하루 1통: 같은 날 다시 돌아와도(새 기록) 더 안 옴
+    await page.locator('.chat-back').click().catch(() => {});
+    await page.evaluate(() => {
+      const n = Date.now();
+      localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 9 * 3600000, dueAt: n - 4 * 3600000 }, lastDate: JSON.parse(localStorage.getItem('debut-rt')).lastDate }));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(150);
+    if (await page.locator('.chat-room', { hasText: '선톡' }).count() > 1) errs.push('실시간 선톡: 하루에 두 통이 옴');
   }
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();

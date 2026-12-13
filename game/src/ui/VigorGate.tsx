@@ -5,6 +5,7 @@ import type { GameState } from '../core/model';
 import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartDay, useVigor } from './vigor-store';
 import shopUi from '../../data/shop-ui.json';
 import { requestMePage } from './me-nav';
+import { TomorrowPreview } from './TomorrowPreview';
 import './vigor.css';
 
 /** 칩 옆 짧은 글(「23분」 · 「1시간」). */
@@ -35,12 +36,12 @@ export function VigorChip() {
 }
 
 /** 하루를 못 시작해 막혔을 때(vigor-store의 신호) 화면 위에 뜨는 모달. */
-export function VigorBlocked() {
+export function VigorBlocked({ s }: { s: GameState }) {
   useVigor(); // 신호가 바뀌면 다시 그림
-  return isBlocked() ? <VigorModal onClose={closeBlocked} /> : null;
+  return isBlocked() ? <VigorModal s={s} onClose={closeBlocked} /> : null;
 }
 
-function VigorModal({ info, onClose }: { info?: boolean; onClose: () => void }) {
+function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClose: () => void }) {
   const st = useVigor();
   const [ad, setAd] = useState(false);
   const left = adsLeftToday();
@@ -52,6 +53,7 @@ function VigorModal({ info, onClose }: { info?: boolean; onClose: () => void }) 
           <h3>{VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
           {!info && <p>{VT.modal.body}</p>}
           {wait && <p class="muted">{wait}</p>}
+          {s && !info && <TomorrowPreview s={s} />}
           <div class="row">
             <button class="primary" disabled={left <= 0 || st.nextInMs === null} onClick={() => setAd(true)}>{VT.modal.ad}</button>
             <span class="muted small">{left > 0 ? VT.modal.adLeft.replace('{left}', String(left)) : VT.modal.adNone}</span>

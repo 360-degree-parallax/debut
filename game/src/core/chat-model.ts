@@ -31,6 +31,8 @@ export interface ChatThread {
   chosen: string[]; // 고른 답 id(다시 읽기만, 바꿀 수 없음)
   vars: Record<string, string>;
   arc?: { id: string; part: number };
+  /** 실시간 선톡(realtime-dm.ts): 실제로 도착한 시각(ms) · 빠른 답 덤을 따졌나. 보통 대화에는 없음 */
+  rt?: { arrivedMs: number; bonus: boolean };
 }
 
 export interface ChatCall {

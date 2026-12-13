@@ -9,6 +9,13 @@
     "adPerDay": { "value": 3, "status": "확정", "source": "DEC-151 · 광고로 채울 수 있는 하루(기기 날짜) 횟수(사용자 2026-12-13)" },
     "adWaitSec": { "value": 3, "status": "가안", "source": "DEC-147 · 광고 대역 화면 대기 초(진짜 광고 SDK 전 자리)" }
   },
+  "returnLoop": {
+    "dmPerDay": { "value": 1, "status": "확정", "source": "DEC-152 · 실시간 선톡은 기기 하루(로컬 날짜)에 1통(사용자 2026-12-13)" },
+    "dmMinHours": { "value": 1, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 이른 때(실제 시간)" },
+    "dmMaxHours": { "value": 6, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 늦은 때(실제 시간)" },
+    "fastReplyHours": { "value": 2, "status": "가안", "source": "DEC-152 · 선톡이 온 시각부터 이 시간 안에 답하면 빠른 답(실제 시간)" },
+    "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" }
+  },
   "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
