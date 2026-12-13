@@ -147,3 +147,22 @@ describe('W04 소셜 전 기록은 내부 보고', () => {
     expect(t).not.toMatch(/rank|순위/);
   });
 });
+
+describe('U11 브리핑 피드: 글 · BUZZ에 시각과 안 읽음 표시', () => {
+  it('pulseView · hotView의 안 읽음 수가 feedUnread와 맞고, 시각(at)은 지금 이전 · 칸을 열면 모두 읽음', () => {
+    const st = newTestGame(12);
+    for (let i = 0; i < 3; i++) { act.start(st); act.finishAll(st); act.endDay(st); }
+    act.feed.post(st, 'group', 'plain', 'night'); // 내 공식 글은 안 읽음에 안 셈
+    const now = st.day * 1440 + st.minute;
+    const posts = pulseView(st, R, 50), hot = hotView(st, R);
+    const u = feedUnread(st);
+    expect(posts.filter((p) => p.unread).length).toBe(u.posts);
+    expect(posts.some((p) => p.kind === 'official' && p.unread)).toBe(false);
+    expect(new Set(hot.filter((h) => h.unread).map((h) => h.title)).size).toBeLessThanOrEqual(u.buzz); // 핫게는 위 5개만 보임
+    expect(posts.every((p) => typeof p.at === 'number') && hot.every((h) => h.at <= now)).toBe(true);
+    expect(u.posts + u.buzz).toBeGreaterThan(0);
+    seenTab(st, 'pulse'); seenTab(st, 'buzz');
+    expect(pulseView(st, R, 50).some((p) => p.unread)).toBe(false);
+    expect(hotView(st, R).some((h) => h.unread)).toBe(false);
+  });
+});

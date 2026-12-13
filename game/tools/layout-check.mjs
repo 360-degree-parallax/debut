@@ -2,7 +2,7 @@
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 출석 체크(달력 · 광고 자리 · 출석 뒤) · 상점(매니저 패스, DEC-139 · DEC-145) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
-//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
@@ -23,7 +23,7 @@ const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], 
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m, .tb-head, .chat-ai-btn, .chat-ai-input, .ai-report';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m, .tb-head, .chat-ai-btn, .chat-ai-input, .ai-report';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -32,7 +32,7 @@ if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 async function measure(page) {
   return page.evaluate(() => {
     const d = document.documentElement;
-    const inner = [...document.querySelectorAll('main, .pane-today, .faces, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .pf-choices, .seg-body .msgs, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log, .nb-body')]
+    const inner = [...document.querySelectorAll('main, .pane-today, .faces, .modal-card, .choices, .sel-grid, .sel-qa, .feed-list, .hot, .ps-body, .chat-rooms, .chat-log, .chat-opts, .call-lines, .tm-log, .nb-body')]
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     // 눌림 칸(선택지 · 카드 버튼) 안 글이 칸 밖으로 넘치면(자식 아래쪽이 칸 아래보다 2px 넘게 처짐) 겹침으로 본다
@@ -1154,29 +1154,40 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.modal .co-scene').count()) await page.locator(`.modal ${pick}`).first().click();
     await page.waitForTimeout(60);
   }
-  // 소식 탭: PULSE(목록) · 올리기(사진 → 톤 → 시각) · 팬 계정 · BUZZ(핫게 · 키워드)
+  // 브리핑 탭(U11): 피드 하나(전체 · 메일 · 기사 · PULSE · BUZZ 칩) · 올리기 시트(사진 · 톤 · 시각 한 번에 + 미리보기) · 팬 계정 · 사진첩
   await page.locator('.mtabs button', { hasText: '브리핑' }).click();
-  await page.locator('.newspane .seg button', { hasText: '메일' }).click();
+  await page.locator('.newspane .bf-chips button', { hasText: '전체' }).click();
   await page.waitForTimeout(60);
-  await rec('소식 메일');
-  await page.locator('.newspane .seg button', { hasText: '기사' }).click();
+  await rec(await page.locator('.newspane .feed-list .bf').count() ? '브리핑 전체' : '브리핑 전체(카드 없음)');
+  await page.locator('.newspane .bf-chips button', { hasText: '메일' }).click();
   await page.waitForTimeout(60);
-  await rec('소식 기사');
-  await page.locator('.newspane .seg button', { hasText: 'PULSE' }).click();
+  await rec('브리핑 메일');
+  await page.locator('.newspane .bf-chips button', { hasText: '기사' }).click();
+  await page.waitForTimeout(60);
+  await rec('브리핑 기사');
+  await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(80);
-  await rec(await page.locator('.pulse .feed-list').count() ? '소식 PULSE' : 'PULSE(안 열림)');
-  await page.locator('.pulse .feed-head button.primary').click();
+  await rec(await page.locator('.pulse .feed-list').count() ? '브리핑 PULSE' : 'PULSE(안 열림)');
+  await page.locator('.news-head button.primary').click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.postflow').count() ? '올리기(사진)' : '올리기(안 열림)');
-  await page.locator('.pf-choice').first().click();
-  await rec('올리기(톤)');
-  await page.locator('.pf-choice').first().click();
-  await rec('올리기(시각)');
-  await page.locator('.pf-choice:not([disabled]):not(.back)').last().click();
+  await rec(await page.locator('.postsheet').count() ? '올리기 시트(고르기 전)' : '올리기 시트(안 열림)');
+  if (!(await page.locator('.ps-foot .primary').isDisabled())) errs.push('올리기 시트: 고르기 전인데 올리기가 눌림');
+  await page.locator('.ps-group').nth(0).locator('.ps-opt').nth(1).click();
+  await page.locator('.ps-group').nth(1).locator('.ps-opt').first().click();
+  await page.locator('.ps-group').nth(2).locator('.ps-opt:not([disabled])').last().click();
   await page.waitForTimeout(60);
-  await page.locator('.pulse .feed-head button', { hasText: '팬 계정' }).click();
+  await rec('올리기 시트(미리보기)');
+  if (await page.locator('.ps-foot .primary').isDisabled()) errs.push('올리기 시트: 셋 다 골랐는데 올리기가 안 눌림');
+  else await page.locator('.ps-foot .primary').click();
+  await page.waitForTimeout(60);
+  if (await page.locator('.postsheet').count()) errs.push('올리기 시트: 올린 뒤에도 안 닫힘');
+  await page.locator('.pulse .feed-sub button', { hasText: '팬 계정' }).click();
   await rec(await page.locator('.fans').count() ? '팬 계정' : '팬 계정(안 열림)');
-  await page.locator('.newspane .seg button', { hasText: 'BUZZ' }).click();
+  await page.locator('.fans .feed-head button').first().click();
+  await page.locator('.pulse .feed-sub button', { hasText: '사진첩' }).click();
+  await page.waitForTimeout(60);
+  await rec('사진첩');
+  await page.locator('.newspane .bf-chips button', { hasText: 'BUZZ' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();

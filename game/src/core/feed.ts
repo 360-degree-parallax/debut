@@ -666,8 +666,8 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { cutId?: string; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
-export interface HotView { id: string; tag: BuzzTag; title: string; up: number; members: string[]; src: SrcView | null }
+export interface PostView { cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; src: SrcView | null }
+export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
 export interface TrendView { word: string; members: string[] }
@@ -688,11 +688,13 @@ function relOf(st: GameState, signal: string | null): { members: string[]; src: 
 
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   const now = abs(st);
+  const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
   return (st.feed?.posts ?? []).slice().sort((a, b) => b.at - a.at).slice(0, limit).map((p) => {
     const likes = shown(p.likes, p.at, now, R), comments = shown(p.comments, p.at, now, R);
     const author = p.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : p.kind === 'member' ? nameOf(st, p.author) || '멤버' : fanDef(p.author)?.nick ?? '팬 계정';
     const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
+      at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
       id: p.id, cutId: p.cutId, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
       lines: comments > 0 ? p.lines.slice(0, Math.min(3, comments)) : [], similar: Math.max(0, comments - 3),
       when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at, ...relOf(st, p.signal),
@@ -703,8 +705,9 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
 /** 핫게 5: 최근 이틀 글 중 지금 추천이 많은 순. */
 export function hotView(st: GameState, R: Rules): HotView[] {
   const now = abs(st);
+  const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
   return (st.feed?.buzz ?? []).filter((b) => b.at <= now && now - b.at < 48 * 60)
-    .map((b) => ({ id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), ...relOf(st, b.signal) }))
+    .map((b) => ({ at: b.at, unread: b.at > seen.buzz, id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), ...relOf(st, b.signal) }))
     .sort((a, b) => b.up - a.up || a.id.localeCompare(b.id))
     .filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i) // 같은 제목은 하나만
     .slice(0, R.feed.hot);
