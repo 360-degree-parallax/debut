@@ -11,6 +11,8 @@ import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
 import { Attendance, SHOP_UI } from './Attendance';
 import { Shop } from './Shop';
+import { AgeGate } from './AgeGate';
+import { freeChatAllowed } from '../core/aichat';
 import { attendBadge, useWallet } from './wallet-store';
 import { BadgeMark } from './BadgeMark';
 import { areaViews, goalViews, moneyView, nbText, type SkillView } from './notebook-view';
@@ -18,7 +20,7 @@ import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type MeTab = 'home' | 'company' | 'settings';
-type MePage = 'attend' | 'shop' | null; // 출석 체크 · 상점(DEC-139): 안쪽 탭 대신 이 칸 전체를 쓰는 하위 화면
+type MePage = 'attend' | 'shop' | 'age' | null; // 출석 체크 · 상점(DEC-139) · 나이 확인(DEC-146): 안쪽 탭 대신 이 칸 전체를 쓰는 하위 화면
 const TABS: [MeTab, string][] = [['home', '현황'], ['company', '회사'], ['settings', '설정']];
 
 function Bar({ v, max = 100 }: { v: number; max?: number }) {
@@ -33,7 +35,7 @@ export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; l
   if (page) {
     return (
       <section class="mgr pane pane-me me nb">
-        {page === 'attend' ? <Attendance back={close} /> : <Shop back={close} dev={dev} />}
+        {page === 'attend' ? <Attendance back={close} /> : page === 'age' ? <AgeGate back={close} /> : <Shop back={close} dev={dev} />}
       </section>
     );
   }
@@ -99,6 +101,9 @@ function Entries({ open }: { open: (p: MePage) => void }) {
       </button>
       <button class="me-entry" onClick={() => open('shop')}>
         <span><b>{T.shopRow}</b><span class="sub">{T.shopSub}</span></span>
+      </button>
+      <button class="me-entry" onClick={() => open('age')}>
+        <span><b>{T.ageRow}</b><span class="sub">{w.age === null ? T.ageSubNone : freeChatAllowed(w, R.aiChat) ? T.ageSubOk : T.ageSubNo}</span></span>
       </button>
     </div>
   );

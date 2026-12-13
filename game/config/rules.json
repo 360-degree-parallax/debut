@@ -3073,42 +3073,18 @@
   },
   "wallet": {
     "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
-    "dailyStory": {
-      "value": 10,
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정"
-    },
-    "milestoneDays": {
-      "value": [
-        7,
-        14,
-        21,
-        28
-      ],
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 이 날은 기본 보상에 더해 마일스톤 보너스"
-    },
-    "milestoneStory": {
-      "value": 30,
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정"
-    },
-    "lastDayStory": {
-      "value": 50,
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 그 달 마지막 날 보너스(28일이 마지막이면 둘 다 받음)"
-    },
-    "milestoneChatDay": {
-      "value": 28,
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 대화권을 덤으로 주는 날"
-    },
-    "milestoneChat": {
-      "value": 5,
-      "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 대화권(V5 장 단위)"
-    },
-    "streakStory": { "value": [0, 2, 4, 6, 10], "status": "가안", "source": "DEC-144 · 2026-12-13 사용자 「연속 출석 보상 5일까지 주자」 — 연속 1~5일째 보너스, 6일째부터 5일 값 유지. 크기 미정" },
+    "attendChat": { "value": 5, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 하루 기본 무상 대화권(30일 완주 합 246, bm-management-chat §6)" },
+    "milestoneDays": { "value": [7, 14, 21, 28], "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 이 날은 기본 보상에 마일스톤 대화권을 더함" },
+    "milestoneChat": { "value": 10, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 7 · 14 · 21 · 28일 보너스 대화권(예전 스토리 재화 +30 · 마지막 날 +50 · 28일 대화권 5를 대체)" },
+    "streakChat": { "value": [0, 1, 1, 2, 2], "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 연속 1~5일째 보너스 대화권, 6일째부터 5일 값 유지(DEC-144 모양 그대로, 스토리 재화에서 대화권으로)" },
+    "adStubSeconds": { "value": 3, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 광고 자리(실제 광고 SDK 없음)의 가짜 기다림 초. 개발 · 시험(webdriver · ?dev)에서는 0" },
+    "passDays": { "value": 30, "status": "가안", "source": "DEC-145 · 매니저 패스 이용 기간(일)" },
+    "passPrice": { "value": 9800, "status": "가안", "source": "DEC-145 · 매니저 패스 정가(원)" },
+    "passLaunchPrice": { "value": 6800, "status": "가안", "source": "DEC-145 · 출시 첫 달 계정당 한 번 출시가(원)" },
+    "passLaunchDate": { "value": null, "status": "가안", "source": "DEC-145 · 출시일(YYYY-MM-DD). null = 출시가 아직 안 켜짐(할인 없음)" },
+    "passLaunchDays": { "value": 30, "status": "가안", "source": "DEC-145 · 출시일부터 출시가를 받을 수 있는 일수" },
+    "passBuyChat": { "value": 100, "status": "가안", "source": "DEC-145 · 구매 즉시 대화권. 패스 대화권은 무상(보너스 · 환불 대상 아님)으로 셈" },
+    "passDailyChat": { "value": 10, "status": "가안", "source": "DEC-145 · 패스 중 접속한 날 받는 대화권(무상으로 셈). 패스 중에는 출석에 광고 없음" },
     "logMax": {
       "value": 50,
       "status": "가안",
@@ -3142,7 +3118,7 @@
         }
       ],
       "status": "가안",
-      "source": "DEC-139 · 2026-12-13 사용자 요청 — 가격 · 양은 RES-101 조사 뒤 확정(지금은 자리 값). amount = 기본 양, bonus = 덤"
+      "source": "DEC-139 · 2026-12-13 사용자 요청 — 가격 · 양은 RES-101 조사 뒤 확정(지금은 자리 값). amount = 기본 양, bonus = 덤 · 나중(DEC-145): 상점에서 숨김, 값은 보존"
     },
     "chatPacks": {
       "value": [
@@ -3187,5 +3163,10 @@
       "status": "가안",
       "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — LINK 사진 · 그림 한 장을 여는 스토리 재화(DEC-139 ② 이미지 해금)"
     }
+  },
+  "aiChat": {
+    "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts. 화면은 아직 없음(DEC-146).",
+    "minAgeFreeChat": { "value": 18, "status": "가안", "source": "DEC-146 · 2026-12-13 나이 확인 1단계(자기 신고, 계정 단위) — 이 나이 이상만 무료 AI 대화" },
+    "relationDailyCap": { "value": 3, "status": "가안", "source": "DEC-146 · bm-management-chat §8 — AI 대화로 하루에 오를 수 있는 관계 값 상한. 3은 자리 값(크기 미정)" }
   }
 }

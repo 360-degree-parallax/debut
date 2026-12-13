@@ -21,6 +21,7 @@ import type { SupportRules } from './support-state';
 import type { BudgetRules } from './budget-state';
 import type { DormRules, FanRules } from './dorm-state';
 import type { WalletRules } from './wallet';
+import type { AiChatRules } from './aichat';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -94,6 +95,8 @@ export interface Rules {
   talk: TalkRules;
   /** DEC-139 계정 지갑 · 출석 · 상품(가안). 엔진은 wallet.ts. */
   wallet: WalletRules;
+  /** DEC-146 AI 대화 문(나이) · 관계 일일 상한(가안). 엔진은 aichat.ts. */
+  aiChat: AiChatRules;
   /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
   pressure: PressureRules;
   /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
@@ -336,6 +339,7 @@ export const RULES: Rules = {
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
+  aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
   recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,

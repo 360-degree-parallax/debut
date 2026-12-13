@@ -4,45 +4,62 @@
 
 export interface Pack { id: string; price: number; amount: number; bonus: number }
 export interface WalletRules {
-  dailyStory: number;
+  /** 출석 하루 기본 무상 대화권(DEC-145). */
+  attendChat: number;
   milestoneDays: number[];
-  milestoneStory: number;
-  lastDayStory: number;
-  milestoneChatDay: number;
+  /** 마일스톤 날 덤 대화권. */
   milestoneChat: number;
-  /** 연속 출석 보너스: [연속 1일, 2일, …, 5일]. 5일을 넘으면 마지막 값 그대로(DEC-144). */
-  streakStory: number[];
+  /** 연속 출석 보너스 대화권: [연속 1일, 2일, …, 5일]. 5일을 넘으면 마지막 값 그대로. */
+  streakChat: number[];
+  /** 출석 광고 자리의 가짜 기다림 초(화면이 씀. 엔진은 광고를 모름). */
+  adStubSeconds: number;
   logMax: number;
   storyPacks: Pack[];
   chatPacks: Pack[];
   /** price null = 미정(DEC-049). */
   speedUnlock: { id: string; price: number | null };
   linkImageCost: number;
+  /** 매니저 패스(DEC-145). passLaunchDate null = 출시가 꺼짐. */
+  passDays: number;
+  passPrice: number;
+  passLaunchPrice: number;
+  passLaunchDate: string | null;
+  passLaunchDays: number;
+  passBuyChat: number;
+  passDailyChat: number;
 }
 
-export type LogKind = 'story' | 'storyPaid' | 'chat' | 'unlock' | 'spend' | 'attend';
+export type LogKind = 'story' | 'storyPaid' | 'chat' | 'chatFree' | 'unlock' | 'spend' | 'spendChat' | 'attend' | 'pass';
 export interface WalletLog { at: string; kind: LogKind; amount: number; why: string }
 export interface Attend { month: string; days: number[]; last: string | null; streak: number }
 export interface Wallet {
-  version: 1;
+  version: 2;
   /** 무료분 스토리 재화(출석 · 이벤트). */
   story: number;
   /** 유료분 스토리 재화(구매) — 따로 셈. */
   storyPaid: number;
-  /** 대화권(V5 장 수). */
+  /** 무상 대화권(출석 · 패스 보너스 — 환불 대상 아님). */
+  chatFree: number;
+  /** 유상 대화권(구매, V5 장 수). */
   chat: number;
+  /** 매니저 패스. until = 마지막으로 켜진 날(포함). lastClaim = 일일 대화권을 받은 날. launchUsed = 출시가를 이미 썼는지. */
+  pass: { until: string | null; lastClaim: string | null; launchUsed: boolean };
+  /** 자기 신고 나이(만, 계정 단위). null = 아직 안 밝힘(DEC-146). */
+  age: number | null;
   unlocks: string[];
   attend: Attend;
   log: WalletLog[];
 }
 
-export const WALLET_VERSION = 1 as const;
+export const WALLET_VERSION = 2 as const;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export const newWallet = (): Wallet => ({ version: WALLET_VERSION, story: 0, storyPaid: 0, chat: 0, unlocks: [], attend: { month: '', days: [], last: null, streak: 0 }, log: [] });
+export const newWallet = (): Wallet => ({ version: WALLET_VERSION, story: 0, storyPaid: 0, chatFree: 0, chat: 0, pass: { until: null, lastClaim: null, launchUsed: false }, age: null, unlocks: [], attend: { month: '', days: [], last: null, streak: 0 }, log: [] });
 
 /** 스토리 재화 합(무료 + 유료). */
 export const storyTotal = (w: Wallet) => w.story + w.storyPaid;
+/** 대화권 합(무상 + 유상). */
+export const chatTotal = (w: Wallet) => w.chatFree + w.chat;
 
 function parts(date: string): { y: number; m: number; d: number } {
   const x = DATE.exec(date);
@@ -59,18 +76,15 @@ function note(w: Wallet, R: WalletRules, at: string, kind: LogKind, amount: numb
   if (w.log.length > R.logMax) w.log.splice(0, w.log.length - R.logMax);
 }
 
-export interface Reward { story: number; chat: number; /** 그중 연속 출석 보너스(출석할 때만, 달력 칸엔 0). */ streak?: number }
-/** 그 달 날짜 하나의 출석 보상. 마일스톤 · 마지막 날 보너스는 겹치면 더함. */
-export function rewardOf(day: number, daysInMo: number, R: WalletRules): Reward {
-  let story = R.dailyStory;
-  if (R.milestoneDays.includes(day)) story += R.milestoneStory;
-  if (day === daysInMo) story += R.lastDayStory;
-  return { story, chat: day === R.milestoneChatDay ? R.milestoneChat : 0 };
+export interface Reward { chat: number; /** 그중 연속 출석 보너스(출석할 때만, 달력 칸엔 0). */ streak?: number }
+/** 그 달 날짜 하나의 출석 보상(무상 대화권). 마일스톤 날은 덤. */
+export function rewardOf(day: number, _daysInMo: number, R: WalletRules): Reward {
+  return { chat: R.attendChat + (R.milestoneDays.includes(day) ? R.milestoneChat : 0) };
 }
 
 /** 연속 n일째 보너스(5일까지 오르고 그 뒤는 5일 값). */
 export function streakBonus(streak: number, R: WalletRules): number {
-  const t = R.streakStory;
+  const t = R.streakChat;
   return streak <= 0 || !t.length ? 0 : t[Math.min(streak, t.length) - 1]!;
 }
 export interface AttendCell { day: number; reward: Reward; milestone: boolean; last: boolean; checked: boolean; today: boolean; missed: boolean }
@@ -106,7 +120,7 @@ export function attendState(w: Wallet, date: string, R: WalletRules): AttendView
 
 export type CheckIn = { ok: true; reward: Reward } | { ok: false; why: 'already' | 'past' };
 
-/** 오늘 출석. 하루 한 번, 빠진 날은 채우지 않음, 달이 바뀌면 그 달 체크를 비움. */
+/** 오늘 출석(무상 대화권). 광고는 화면이 먼저 보여 주고 패스가 있으면 건너뜀 — 엔진은 모름. 하루 한 번, 빠진 날은 채우지 않음, 달이 바뀌면 그 달 체크를 비움. */
 export function checkIn(w: Wallet, date: string, R: WalletRules): CheckIn {
   const { y, m, d } = parts(date);
   const month = date.slice(0, 7);
@@ -120,10 +134,9 @@ export function checkIn(w: Wallet, date: string, R: WalletRules): CheckIn {
   w.attend.last = date;
   const base = rewardOf(d, daysInMonth(y, m), R);
   const bonus = streakBonus(w.attend.streak, R);
-  const reward: Reward = { ...base, story: base.story + bonus, streak: bonus };
-  w.story += reward.story;
-  note(w, R, date, 'attend', reward.story, `출석 ${d}일`);
-  if (reward.chat) { w.chat += reward.chat; note(w, R, date, 'chat', reward.chat, `출석 ${d}일`); }
+  const reward: Reward = { chat: base.chat + bonus, streak: bonus };
+  w.chatFree += reward.chat;
+  note(w, R, date, 'attend', reward.chat, `출석 ${d}일`);
   return { ok: true, reward };
 }
 
@@ -137,12 +150,62 @@ export function spendStory(w: Wallet, n: number, why: string, date: string, R: W
   return true;
 }
 
-/** 재화를 더함(시험 · 나중에 결제가 붙는 자리). kind: story = 무료분, storyPaid = 유료분, chat = 대화권. */
-export function grant(w: Wallet, kind: 'story' | 'storyPaid' | 'chat', n: number, why: string, date: string, R: WalletRules): boolean {
+/** 대화권을 쓴다: 무상분을 먼저, 모자라면 유상분. 모자라면 아무것도 바꾸지 않고 false. */
+export function spendChat(w: Wallet, n: number, why: string, date: string, R: WalletRules): boolean {
+  if (!Number.isInteger(n) || n <= 0 || n > chatTotal(w)) return false;
+  const free = Math.min(w.chatFree, n);
+  w.chatFree -= free;
+  w.chat -= n - free;
+  note(w, R, date, 'spendChat', -n, why);
+  return true;
+}
+
+/** 재화를 더함(시험 · 나중에 결제가 붙는 자리). kind: story = 무료분, storyPaid = 유료분, chat = 유상 대화권, chatFree = 무상 대화권. */
+export function grant(w: Wallet, kind: 'story' | 'storyPaid' | 'chat' | 'chatFree', n: number, why: string, date: string, R: WalletRules): boolean {
   if (!Number.isInteger(n) || n <= 0) return false;
   w[kind] += n;
   note(w, R, date, kind, n, why);
   return true;
+}
+
+function addDays(date: string, n: number): string {
+  const { y, m, d } = parts(date);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  const p = (x: number) => String(x).padStart(2, '0');
+  return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())}`;
+}
+
+// ── 매니저 패스(DEC-145). 패스 대화권(구매 즉시 · 일일)은 전부 무상(chatFree): 보너스라 환불 대상이 아님.
+/** 그날 패스가 켜져 있는가(until 날짜 포함). */
+export const passActive = (w: Wallet, date: string) => w.pass.until !== null && date <= w.pass.until;
+/** 남은 일수(오늘 포함). 꺼져 있으면 0. */
+export const passDaysLeft = (w: Wallet, date: string) => (passActive(w, date) ? dayNo(w.pass.until!) - dayNo(date) + 1 : 0);
+/** 출시가 구간인가: 출시일이 정해졌고, 그 뒤 passLaunchDays일 안이고, 이 계정이 아직 안 썼음. */
+export const launchOpen = (w: Wallet, date: string, R: WalletRules) =>
+  R.passLaunchDate !== null && !w.pass.launchUsed && date >= R.passLaunchDate && date < addDays(R.passLaunchDate, R.passLaunchDays);
+/** 지금 사면 내는 값(원). */
+export const passPrice = (w: Wallet, date: string, R: WalletRules) => (launchOpen(w, date, R) ? R.passLaunchPrice : R.passPrice);
+
+/** 패스 구매(결제 없음 — 시험 · 나중에 결제가 붙는 자리, 상점 시험 지급과 같음). 즉시 무상 대화권, 이용 중에 또 사면 그 뒤로 이어 붙임. */
+export function buyPass(w: Wallet, date: string, R: WalletRules): { price: number; launch: boolean } {
+  const launch = launchOpen(w, date, R);
+  const price = launch ? R.passLaunchPrice : R.passPrice;
+  const from = passActive(w, date) ? addDays(w.pass.until!, 1) : date;
+  w.pass.until = addDays(from, R.passDays - 1);
+  if (launch) w.pass.launchUsed = true;
+  w.pass.lastClaim = date; // 산 날은 즉시분이 그날 일일분을 대신함
+  w.chatFree += R.passBuyChat;
+  note(w, R, date, 'pass', R.passBuyChat, launch ? '매니저 패스 구매(출시가)' : '매니저 패스 구매');
+  return { price, launch };
+}
+
+/** 패스 일일 대화권: 켜진 날 접속해 아직 안 받았으면 한 번. 받은 양(못 받으면 0). */
+export function claimPass(w: Wallet, date: string, R: WalletRules): number {
+  if (!passActive(w, date) || w.pass.lastClaim === date) return 0;
+  w.pass.lastClaim = date;
+  w.chatFree += R.passDailyChat;
+  note(w, R, date, 'pass', R.passDailyChat, '매니저 패스 일일');
+  return R.passDailyChat;
 }
 
 /** 영구 해금(속도 같은 것). 이미 있으면 false. */
@@ -161,6 +224,8 @@ export function parseWallet(text: string | null): Wallet {
     const j = JSON.parse(text) as Partial<Wallet>;
     if (j.version !== WALLET_VERSION || !j.attend || !Array.isArray(j.attend.days) || !Array.isArray(j.log) || !Array.isArray(j.unlocks)) return newWallet();
     const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
-    return { ...newWallet(), story: num(j.story), storyPaid: num(j.storyPaid), chat: num(j.chat), unlocks: j.unlocks.filter((x) => typeof x === 'string'), attend: { month: String(j.attend.month ?? ''), days: j.attend.days.filter((x) => Number.isInteger(x)), last: j.attend.last ?? null, streak: num(j.attend.streak) }, log: j.log.slice(-200).filter((e) => e && typeof e.why === 'string') };
+    const str = (x: unknown) => (typeof x === 'string' && DATE.test(x) ? x : null);
+    const age = typeof j.age === 'number' && Number.isInteger(j.age) && j.age >= 0 && j.age <= 120 ? j.age : null;
+    return { ...newWallet(), story: num(j.story), storyPaid: num(j.storyPaid), chatFree: num(j.chatFree), chat: num(j.chat), age, pass: { until: str(j.pass?.until), lastClaim: str(j.pass?.lastClaim), launchUsed: j.pass?.launchUsed === true }, unlocks: j.unlocks.filter((x) => typeof x === 'string'), attend: { month: String(j.attend.month ?? ''), days: j.attend.days.filter((x) => Number.isInteger(x)), last: j.attend.last ?? null, streak: num(j.attend.streak) }, log: j.log.slice(-200).filter((e) => e && typeof e.why === 'string') };
   } catch { return newWallet(); }
 }
