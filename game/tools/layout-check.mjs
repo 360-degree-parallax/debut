@@ -1281,6 +1281,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   await rec(await page.locator('.pulse .feed-list').count() ? '브리핑 PULSE' : 'PULSE(안 열림)');
   // 멤버 글 검수 카드: 시한 한 줄 + 메일 밑 「검수하러 가기」가 그 카드로 데려다 줌(P1)
+  for (let i = 0; i < 3 && !(await page.locator('.ftask-deadline').count()); i++) { // 검수 카드는 밤마다 격일로 생김 — 열릴 때까지 하루씩
+    await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
+    await page.locator('.mtabs button', { hasText: '브리핑' }).click();
+    await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
+    await page.waitForTimeout(80);
+  }
   if (await page.locator('.ftask-deadline').count()) {
     await rec('검수 카드(시한 줄)');
     await page.locator('.newspane .bf-chips button', { hasText: '메일' }).click();
