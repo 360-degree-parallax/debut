@@ -52,13 +52,13 @@ describe('값 · 글', () => {
     expect(D.result.trustGood).toHaveLength(L.length);
     expect(D.result.trustBad).toHaveLength(L.length);
   });
-  it('글: 자리글 + _todo codex, 숨김 낱말 · 숫자 없음, 대표 말은 성향 셋', () => {
+  it('글: _todo codex 표시, 숨김 낱말 · 숫자 없음, 대표 말은 성향 셋', () => {
     expect((dormJson as { _todo?: string })._todo).toBe('codex');
     const texts: string[] = [];
     const walk = (o: unknown, k = '') => { if (typeof o === 'string') { if (!k.startsWith('_') && k !== 'status') texts.push(o); } else if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) walk(v, kk); };
     walk(dormJson);
     expect(texts.length).toBeGreaterThan(40);
-    for (const t of texts) { expect(t).toMatch(/^\(자리글\)/); expect(t).not.toMatch(/[0-9]/); expect(t).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); }
+    for (const t of texts) { expect(t.length).toBeGreaterThan(0); expect(t).not.toMatch(/[0-9]/); expect(t).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); }
     for (const k of ['dorm', 'fan'] as const) for (const v of ['approve', 'hold', 'reject'] as const) expect(Object.keys(DORM_TEXT[k].ceo[v]).sort()).toEqual(['명분', '실리', '인정']);
     expect(DORM_TEXT.dorm.levels).toHaveLength(D.levels.length);
   });
@@ -102,7 +102,7 @@ describe('숙소 올리기 · 대표 품의', () => {
     const before = st.company.balance;
     const r = upgradeDorm(st, R);
     expect(r).toMatchObject({ ok: true, verdict: 'approve' });
-    expect(r.lines[0]).toMatch(/^\(자리글\) 대표/);
+    expect(r.lines[0]).toMatch(/^대표/);
     expect(st.company.balance).toBe(before - fee);
     expect(st.dorm!.level).toBe(1);
     expect(dormUpkeep(st, R)).toBe(Math.round(D.levels[1]!.upkeep * (D.tierMult[st.company.tier] ?? 1)));

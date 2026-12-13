@@ -67,13 +67,13 @@ describe('나이 문', () => {
 });
 
 describe('가짜 답', () => {
-  it('같은 입력 · 같은 시드 → 같은 답, 1~3개, 전부 자리글', () => {
+  it('같은 입력 · 같은 시드 → 같은 답, 1~3개, 전부 글이 있음', () => {
     for (let seed = 0; seed < 40; seed++) {
       const a = mockReply('T01', '안녕', seed);
       expect(a).toEqual(mockReply('T01', '안녕', seed));
       expect(a.length).toBeGreaterThanOrEqual(1);
       expect(a.length).toBeLessThanOrEqual(3);
-      for (const t of a) expect(t.startsWith('(자리글)')).toBe(true);
+      for (const t of a) { expect(t.length).toBeGreaterThan(0); expect(t).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); }
     }
   });
   it('시드가 다르면 답이 갈린다(40개 중 둘 이상)', () => {
@@ -154,10 +154,11 @@ describe('안전 거르기 자리', () => {
 });
 
 describe('데이터 모양', () => {
-  it('글은 자리글이고 숨김 값 낱말이 없다', () => {
+  it('글에 숨김 값 낱말이 없다', () => {
     const all = JSON.stringify(uiJson, (k, v) => (k.startsWith('_') ? undefined : v)); // _로 시작하는 안내 칸은 빼고
     for (const h of ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐']) expect(all.includes(h)).toBe(false);
-    expect(uiJson.mockLines.every((t) => t.startsWith('(자리글)'))).toBe(true);
+    expect((uiJson as { _todo_mock?: string })._todo_mock).toBe('codex');
+    expect(uiJson.mockLines.every((t) => t.length > 0 && !t.includes('(자리글)'))).toBe(true);
   });
   it('rules aiChat 새 값이 있다', () => {
     expect(C.relationGain).toBeGreaterThan(0);
