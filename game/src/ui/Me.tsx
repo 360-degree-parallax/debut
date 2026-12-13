@@ -1,7 +1,6 @@
-// 「나」 탭(W06, DEC-102): 안쪽 탭 [현황][회사][설정]. 현황 = 기력 · 역량 5분야(펼치면 기술 셋) · 목표 장부 · 회사 돈 한눈.
+// OFFICE 매니저 탭에서 회사 장부와 담당 멤버 수첩으로 이동한다.
 // 회사 상세는 [회사], 테마 · 저장(내보내기 · 불러오기) · 플레이 기록은 [설정]. 값은 notebook-view.ts, 분야 이름은 manager.ts COMPETENCES(이름 단일 출처).
 import { useState } from 'preact/hooks';
-import { Money } from './num';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { CompanyBook, CompanyPanel } from './Company';
@@ -9,50 +8,41 @@ import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
-import { Attendance, SHOP_UI } from './Attendance';
-import { Shop } from './Shop';
+import { SHOP_UI } from './Attendance';
+import { OfficeSummary } from './Office';
 import { AgeGate } from './AgeGate';
 import { freeChatAllowed } from '../core/aichat';
-import { attendBadge, useWallet } from './wallet-store';
-import { takeMeRequest, useMeRequest } from './me-nav';
-import { BadgeMark } from './BadgeMark';
-import { areaViews, goalViews, moneyView, nbText, type SkillView } from './notebook-view';
+import { useWallet } from './wallet-store';
+import { areaViews, goalViews, nbText, type SkillView } from './notebook-view';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type MeTab = 'home' | 'company' | 'settings';
-type MePage = 'attend' | 'shop' | 'age' | null; // 출석 체크 · 상점(DEC-139) · 나이 확인(DEC-146): 안쪽 탭 대신 이 칸 전체를 쓰는 하위 화면
-const TABS: [MeTab, string][] = [['home', '현황'], ['company', '회사'], ['settings', '설정']];
+const TABS: [MeTab, string][] = [['home', '매니저'], ['company', '회사'], ['settings', '설정']];
 
 function Bar({ v, max = 100 }: { v: number; max?: number }) {
   const p = Math.max(0, Math.min(100, (v / max) * 100));
   return <span class={`bar ${p < 30 ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
 }
 
-export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void }) {
+export function MePane({ s, run, load, dev, reset, goMember }: { goMember: (id: string) => void; s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void }) {
   const [tab, setTab] = useState<MeTab>('home');
-  const [page, setPage] = useState<MePage>(null);
-  const close = () => { setPage(null); scrollTo(0, 0); };
-  useMeRequest(() => { const p = takeMeRequest(); if (p) setPage(p); }); // 윗줄 칩 · 출석 팝업이 연 요청(DEC-148 ③)
-  if (page) {
-    return (
-      <section class="mgr pane pane-me me nb">
-        {page === 'attend' ? <Attendance back={close} /> : page === 'age' ? <AgeGate back={close} /> : <Shop back={close} dev={dev} />}
-      </section>
-    );
-  }
+  const [age, setAge] = useState(false);
+  if (age) return <section class="mgr pane pane-me me nb"><AgeGate back={() => setAge(false)} /></section>;
   return (
     <section class="mgr pane pane-me me nb">
-      <nav class="nb-tabs" role="tablist" aria-label="나">
+      <div class="office-brand"><i class="pxi" data-i="tab-me" aria-hidden="true" />OFFICE<small>{s.company.name || '회사'}</small></div>
+      <nav class="nb-tabs" role="tablist" aria-label="OFFICE">
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{label}</button>
         ))}
       </nav>
-      <div class="nb-body">
-        {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} open={setPage} />}
+      <div class="nb-body" key={tab}>
+        {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} goMember={goMember} />}
         {tab === 'company' && <CompanyPage s={s} run={run} />}
         {tab === 'settings' && (
           <>
+            <AgeEntry open={() => setAge(true)} />
             <ThemeSwitch />
             <SaveBox s={s} load={load} dev={dev} />
             <PlayLogBox s={s} dev={dev} />
@@ -91,35 +81,24 @@ function SkillRow({ k }: { k: SkillView }) {
   );
 }
 
-function Entries({ open }: { open: (p: MePage) => void }) {
+function AgeEntry({ open }: { open: () => void }) {
   const w = useWallet();
-  const b = attendBadge(w);
   const T = SHOP_UI.me;
   return (
-    <div class="me-entries">
-      <button class="me-entry" onClick={() => open('attend')}>
-        <span><b>{T.attendRow}</b><span class="sub">{b ? T.attendSub : T.attendSubDone}</span></span>
-        <BadgeMark b={b} />
-      </button>
-      <button class="me-entry" onClick={() => open('shop')}>
-        <span><b>{T.shopRow}</b><span class="sub">{T.shopSub}</span></span>
-      </button>
-      <button class="me-entry" onClick={() => open('age')}>
-        <span><b>{T.ageRow}</b><span class="sub">{w.age === null ? T.ageSubNone : freeChatAllowed(w, R.aiChat) ? T.ageSubOk : T.ageSubNo}</span></span>
-      </button>
-    </div>
+    <button class="me-entry" onClick={open}>
+      <span><b>{T.ageRow}</b><span class="sub">{w.age === null ? T.ageSubNone : freeChatAllowed(w, R.aiChat) ? T.ageSubOk : T.ageSubNo}</span></span>
+    </button>
   );
 }
 
-function Home({ s, goCompany, open }: { s: GameState; goCompany: () => void; open: (p: MePage) => void }) {
+function Home({ s, goCompany, goMember }: { s: GameState; goCompany: () => void; goMember: (id: string) => void }) {
   const [openArea, setOpenArea] = useState<string | null>(null);
   const areas = areaViews(s, R);
   const goals = goalViews(s, R);
-  const m = moneyView(s);
   const doneN = goals.filter((g) => g.done).length;
   return (
     <>
-      <Entries open={open} />
+      <OfficeSummary s={s} goMember={goMember} goCompany={goCompany} />
       <div class="me-energy"><b>기력</b><Bar v={s.manager.energy} /></div>
       <h2>역량</h2>
       <p class="hint nb-hint">{nbText('me', 'areaHint')}</p>
@@ -149,13 +128,6 @@ function Home({ s, goCompany, open }: { s: GameState; goCompany: () => void; ope
           </li>
         ))}
       </ul>
-      <h2>돈</h2>
-      <div class="mb-sum me-money">
-        <div><span class="muted small">잔고</span><b><Money v={m.balance} /></b></div>
-        <div><span class="muted small">이달 손익</span><b class={m.monthNet === null ? '' : m.monthNet < 0 ? 'neg' : 'pos'}>{m.monthNet === null ? '아직 없음' : <Money v={m.monthNet} sign />}</b></div>
-        <div><span class="muted small">정산 흑자</span><b>{m.blackMembers ? `${m.blackMembers}/${m.members}명` : '아직 없음'}</b></div>
-      </div>
-      <button class="me-more" onClick={goCompany}>회사 자세히</button>
     </>
   );
 }
@@ -167,8 +139,8 @@ function CompanyPage({ s, run }: { s: GameState; run: Run }) {
       <p class="hint nb-hint">{nbText('me', 'companyHint')}</p>
       <div class="small">{s.company.name || '회사'} · {s.company.tier}</div>
       {s.naming?.group && <div class="small">그룹 이름 <b>{s.group.name}</b>{s.naming.fandomName ? <> · 팬덤 이름 <b>{s.naming.fandomName}</b></> : null}</div>}
-      <div class="small">신임(가안) <Bar v={s.company.trust} /></div>
-      <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /> 여론 <Bar v={s.group.opinion} /></div>
+
+      <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /></div>
       {s.checkpoint.result && <p class="small"><b>{s.checkpoint.name}</b>: {s.checkpoint.result}</p>}
       <h2>회사 손익</h2>
       <CompanyBook s={s} />

@@ -40,7 +40,7 @@ import { DayHand, useHandMode } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
-import { attendPopAllowed, attendPopShown, markAttendPop, useMeRequest } from './me-nav';
+import { attendPopAllowed, attendPopShown, markAttendPop, takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
 import { attendState } from '../core/wallet';
 import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
@@ -51,10 +51,11 @@ import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
-import { attendBadge, getWallet, useWallet } from './wallet-store';
+import { getWallet } from './wallet-store';
 import { newsTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
 import { Chat, IncomingCall } from './Chat';
+import { Storefront } from './Office';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
 import { TutorialLock } from './TutorialLock';
@@ -85,7 +86,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 const seen = new Set<string>();
 // 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
 type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
-const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메시지'], ['news', '브리핑'], ['note', '멤버'], ['me', '회사']];
+const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', '메시지'], ['news', '브리핑'], ['note', '멤버'], ['me', 'OFFICE']];
 /** 아래 탭 픽셀 아이콘(public/icons, DEC-107): 장식 */
 const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
 const CHAT_CH = ['dm', 'group'] as const;
@@ -160,8 +161,11 @@ export function App() {
     return () => clearInterval(id);
   }, [speed]);
 
-  const wallet = useWallet(); // 계정 지갑(DEC-139): 사무실 탭 점 = 오늘 출석 전
-  useMeRequest(() => { setTab('me'); scrollTo(0, 0); }); // 윗줄 칩이 상점을 열면 사무실 탭으로(화면 열기는 MePane, DEC-148 ③)
+  const [storePage, setStorePage] = useState<MeOpen | null>(null);
+  useMeRequest(() => {
+    const next = takeMeRequest();
+    if (next) setStorePage(next);
+  });
   // 앱 열 때 출석 한 번(DEC-148 ③): 조용한 화면에서 오늘 출석 전이면 하루 한 번만. 다른 창이 떠 있으면 이번엔 건너뜀(기록 안 함)
   const [attPop, setAttPop] = useState(false);
   const quietNow = useRef(false);
@@ -192,7 +196,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), news: newsTabBadge(s), note: null, me: attendBadge(wallet) };
+  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), news: newsTabBadge(s), note: null, me: null };
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -230,7 +234,7 @@ export function App() {
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
   // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
   const anyModal = !!(pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
-  quietNow.current = !anyModal && !inOpening(s);
+  quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
     <Modal urgent={reveal.urgent} onClose={() => setReveal(null)}>
@@ -254,14 +258,18 @@ export function App() {
     : lifeAct;
   return (
     <div class={`wrap app tab-${tab}`}>
-      <StatusBar s={s} />
+      <StatusBar s={s} home={tab === 'today'} />
+      {storePage && <Storefront dev={DEV} page={storePage} setPage={setStorePage} />}
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>
-          <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
+          <MePane goMember={(id) => {
+            setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 });
+            setTab('note');
+          }} s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
           <Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
         </aside>
       </main>

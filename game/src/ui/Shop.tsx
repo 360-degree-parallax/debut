@@ -40,7 +40,7 @@ export function Shop({ back, dev }: { back: () => void; dev: boolean }) {
   return (
     <div class="nb-body sh-page sh-shop">
       <div class="sh-head">
-        <button class="nb-back sh-back" onClick={back}>{T.back}</button>
+        <button class="nb-back sh-back" onClick={back}>닫기</button>
       </div>
       <h2 class="sh-title">{T.title}</h2>
       <div class="sh-bals">
