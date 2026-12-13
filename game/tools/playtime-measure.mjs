@@ -100,14 +100,12 @@ const has = (sel) => page.locator(sel).filter({ visible: true }).count().then((n
 // ── 새 저장 프롤로그(layout-check.mjs와 같은 길) ──
 const adv = async () => { for (let i = 0; i < 150 && (await has('.vn .fw-next')); i++) { await tap(page.locator('.vn .fw-next'), '다음'); } };
 await onDay({ day: 1, minute: 480 });
+// 첫 화면: 이름 + 성별 한 칸(2026-12-13). 프롤로그에는 성별 단계가 없음
+await page.locator('.start-form input').fill('한결');
+await tap(page.locator('.start-form .pro-gender button', { hasText: '여성' }), '성별');
+await tap(page.locator('.start-form button.start-go'), '시작');
 await adv();
-await tap(page.locator('.pro-field button', { hasText: '여성' }), '성별');
-await tap(page.locator('.vn .fw-acts .fw-go'), '다음');
-await adv();
-await tap(page.locator('.fw-acts .choice'), '프롤로그 질문');
-await adv();
-await tap(page.locator('.fw-go'), '출근');
-await adv();
+await adv(); // 이 뒤(도착 → 질문 → 출근)는 아래 반복이 대본 · 선택 · 끝 버튼을 차례로 누름
 
 let stuck = 0, lastKey = '', savedD8 = false, engagedDay = 0;
 const engage = async () => {
@@ -154,9 +152,10 @@ for (let it = 0; it < 4000; it++) {
     else if (await has('.call-modal .call-acts .primary')) { await tap(page.locator('.call-modal .call-acts .primary'), '전화 받기'); acted = 'call'; }
     else if (await has('.call-modal .call-acts button')) { await tap(page.locator('.call-modal .call-acts .chat-opt, .call-modal .call-acts button'), '전화 끝'); acted = 'call2'; }
     else if (await has('.vn .fw-next')) { await tap(page.locator('.vn .fw-next'), '다음'); acted = 'next'; }
-    else if (await has('.t4-name input')) { await page.locator('.t4-name input').fill('한결'); await tap(page.locator('.t4-name input'), '이름 넣기'); await page.locator('.t4-name input').press('Enter'); await page.waitForTimeout(80); acted = 'name'; }
+    else if (await has('.t4-name input')) { await page.locator('.t4-name input').fill('시험팀'); await tap(page.locator('.t4-name input'), '그룹 이름 넣기'); await page.locator('.t4-name input').press('Enter'); await page.waitForTimeout(80); acted = 'name'; } // 그룹 이름 짓기(전화의 이름 칸은 없어짐)
     else if (await has('.fw-acts .choice:not([disabled])')) { await tap(page.locator('.fw-acts .choice:not([disabled])'), '대본 고르기'); acted = 'fwchoice'; }
     else if (await has('.fw-go')) { await tap(page.locator('.fw-go'), '대본 끝'); acted = 'fwgo'; }
+    else if (await has('.vn[role=dialog] .vn-next, .vn .vn-next.vn-end')) { await tap(page.locator('.vn .vn-next'), '대본 끝(▼)'); acted = 'vnend'; } // 끝 버튼 없이 이어지는 장면(Codex 대본)
     else if (await has('.t4-intro .choices .choice')) { await tap(page.locator('.t4-intro .choices .choice'), '첫날 고르기'); acted = 'intro'; }
     else if (await has('.t4-intro .ti-member') && false) { acted = ''; }
     else if (await has('.evs button.primary, .mock .primary')) { await tap(page.locator('.evs button.primary, .mock .primary'), '평가 닫기'); acted = 'eval'; }
