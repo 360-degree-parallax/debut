@@ -9,7 +9,7 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  CHAT, absNow, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+  CHAT, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
 import { callReplyHint, callSkill, firstChoices, optionHint, replyHint, replySkill } from '../core/hint';
 import { Fx } from './Fx';
@@ -18,7 +18,7 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
 import { MemberFace, PreloadArt } from './Face';
-import { ChatFace, IllustOr } from './Illust';
+import { IllustOr } from './Illust';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import { faceSpec } from '../core/face';
 import './chat.css';

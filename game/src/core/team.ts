@@ -18,7 +18,6 @@ import { render } from '../text/josa';
 
 export type PartAxis = 'vocal' | 'dance' | 'rap';
 export const PART_AXES: PartAxis[] = ['vocal', 'dance', 'rap'];
-export const RANKS: PartRank[] = ['메인', '리드', '서브'];
 export type TitleId = 'mass' | 'skill' | 'fan';
 export type Mult = { pub: number; core: number; album: number };
 
@@ -167,10 +166,6 @@ export const rolesDoneBefore = (st: GameState) => !!st.team?.set && (st.team.set
 
 /** 고르는 중인 판(화면이 들고 있다가 한 번에 넘김). */
 export interface RoleDraft { leader: string | null; center: string | null; parts: Record<PartAxis, Record<string, PartRank>> }
-
-export function draftFromTeam(st: GameState): RoleDraft {
-  return { leader: leaderId(st), center: centerId(st), parts: partsOf(st) };
-}
 
 /** 회의 판 검사: 리더 1 · 센터 1 · 축마다 메인 1 · 리드 leadMax 이하. 오류 글 또는 null. */
 export function checkDraft(st: GameState, d: RoleDraft, R: Rules, needLeader = true): string | null {

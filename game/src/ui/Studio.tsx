@@ -15,7 +15,7 @@ import {DORM_TEXT} from '../core/dorm';
 import {fanCost} from '../core/dorm';
 import {mockRecommend,SIGNPOST_TEXT} from '../core/signpost';
 import {ForecastTag} from './Signpost';
-import {programsFor,previewOrder} from '../core/hand';
+import {programsFor} from '../core/hand';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';

@@ -9,7 +9,6 @@ import type { TaskPreview } from './tasks';
 export const BOARD_PER_PAGE = 4;
 /** 카드 판 색 갈래(DEC-120 ②): 트레이닝 · 스케줄 · 매니지먼트 · 기회(은박). */
 export type BoardKind = 'training' | 'schedule' | 'management' | 'opportunity';
-export const BOARD_KINDS: BoardKind[] = ['training', 'schedule', 'management', 'opportunity'];
 
 /** 카드 종류(data/hand.json kindOf: training · producing · schedule · care · connect · management) → 판 색 갈래. 기회 카드(kind chance)는 업무와 상관없이 기회. */
 const CAT_TO_BOARD: Record<string, BoardKind> = { training: 'training', producing: 'training', schedule: 'schedule', connect: 'schedule', care: 'management', management: 'management' };

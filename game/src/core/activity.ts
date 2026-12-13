@@ -44,7 +44,6 @@ interface ActData {
 export const ACT_DATA = actJson as unknown as ActData;
 export const SHOWS = ACT_DATA.shows;
 export const actMeta = (task: string): ActMeta | undefined => ACT_DATA.tasks.find((t) => t.id === task)?.act;
-export const isActTask = (task: string) => ACT_DATA.tasks.some((t) => t.id === task);
 
 // ── 상태 ──────────────────────────────────────────
 export type ActPhase = 'gap' | 'prep' | 'live';

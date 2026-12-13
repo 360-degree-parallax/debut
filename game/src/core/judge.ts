@@ -34,4 +34,3 @@ export function rollCheck(st: GameState, c: CheckSpec, rng: Rng, R: Rules): Roll
 }
 
 export const GRADE_NAME: Record<Grade, string> = { great: '대성공', success: '성공', fail: '실패', botch: '대실패' };
-export const chanceWord = (p: number) => (p >= 80 ? '거의 확실' : p >= 60 ? '해볼 만함' : p >= 40 ? '반반' : p >= 20 ? '어려움' : '무모함');

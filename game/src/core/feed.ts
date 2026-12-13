@@ -75,7 +75,6 @@ interface FeedData {
 }
 export const FEED_DATA = feedJson as unknown as FeedData;
 const D = FEED_DATA;
-export const FAN_DEFS: FanDef[] = D.fans;
 export const fanDef = (id: string) => D.fans.find((f) => f.id === id);
 export const TROLL_LABEL: Record<TrollChoice, string> = { ignore: '무시한다', notice: '공지를 낸다', report: '신고 · 차단한다', legal: '법적 대응한다' };
 export const DRAFT_LABEL: Record<DraftChoice, string> = { ok: '그대로 올리게 한다', fix: '고쳐서 올리게 한다', block: '막는다' };

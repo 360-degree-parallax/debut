@@ -1,6 +1,5 @@
 // 회사 운영 화면(company.ts): 승급 제안 · 구조조정 · 대출/투자 장면, 월말 노트북 「회사 손익」 탭, 「나」 탭 회사 돈 칸.
 // 엔진 상태를 읽어 그리기만 한다. 대표 성향 · 신임 변화 · 여론 숫자는 보여 주지 않는다(돈 숫자와 글만).
-import { useState } from 'preact/hooks';
 import {
   FINANCE_IN, answerTier, chooseCut, cutOptions, declineOffer, ensureOps, financeOptions, fixedPerMonth, takeFinance, tierUpCheck,
   type FinanceOption,

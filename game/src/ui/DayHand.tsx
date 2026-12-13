@@ -1,4 +1,4 @@
-import { points, displayChange } from '../core/points';
+import { displayChange } from '../core/points';
 import { StudioCall, StudioScene, StudioLog } from './Studio';
 import { HandHome, StudioHome } from './HomeStudio';
 import { slotsFromPlans } from './home-view';
@@ -12,47 +12,37 @@ import type { ComponentChildren } from 'preact';
 import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SUPPORT_TEXT, leaveConflict, taskCost, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME } from '../core/judge';
 import { motionOf, valueLine } from '../core/homeview';
-import { GutMeter, MoodRow, StatusBand, TodayBrief, gutText } from './HomeBits';
+import { gutText } from './HomeBits';
 import { render } from '../text/josa';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
-import { PRESSURE_TEXT } from '../core/pressure-state';
-import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, rankChanges, runView, todayGoal, todayRisks } from '../core/today';
+import { STATE_KEYS, approachNote, gainDays, memberChips, memberSkills, nightView, runView, todayRisks } from '../core/today';
 import type { TaskPreview } from '../core/tasks';
-import { needText } from '../core/manager';
 import type { Change, GameState, HandCard, Grade, Message, SlotId } from '../core/model';
 import { featureOpen, tipsLeft } from '../core/opening';
 import { fandomNameDue, fixedMorning, fixedRecord, linkPrompt, TUT } from '../core/fixed4';
 import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
-import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
 import { act, guideToday, R } from '../game';
-import { arcToday, arrived, roomName, waitingCount as chatWaiting } from '../core/chat';
+import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
 import { ActivityHead } from './Activity';
-import { slotStageChance } from '../core/activity';
 import { taskHint } from '../core/hint';
 import { Fx } from './Fx';
 import { MemberFace } from './Face';
 import { BodySprite } from './BodySprite';
-import { Chips, FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
+import { FaceCrop, FacePh, Hero, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 import { Num, money } from './num';
-import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { gateDay } from './VigorGate';
 import { TomorrowPreview } from './TomorrowPreview';
-import { BadgeMark } from './BadgeMark';
-import { ForecastTag } from './Signpost';
 import { CardBoard, type CardRow } from './CardBoard';
-import { raisingText } from '../core/raising';
 
 type Run = (f: (s: GameState) => unknown) => void;
 /** 선택지 한 줄. 몸통 = 이름표 · 이름 · 이유(sub) · 미리 보기(prev) · 숨은 영향 한 줄(note). 아래에 힌트 줄을 더 붙일 수 있게 몸통 안에 차례로 둠. */
 interface Choice { key: string; label: string; cat?: string; origin?: string; deadline?: string; who?: string; sub?: string; fx?: string; meta?: string; tag?: string; prev?: TaskPreview | null; note?: string | null; kind?: HandCard['kind'] | 'fixed' | 'go' | 'back' | 'locked' | 'program'; disabled?: boolean; on: () => void }
-
-const names = (s: GameState, ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
 /** 손패 모드면 장면을 그림. 아니면 null(예전 화면이 그림). */
 export function useHandMode(s: GameState): boolean {
@@ -184,59 +174,6 @@ const chipFx = (p: TaskPreview | null): FxChip[] => {
   return out.slice(0, 6);
 };
 
-const CONFLICT_TEXT = { energy: '기력 모자람', sameMember: '같은 멤버 연달아', shift: '오전 결과로 바뀔 수 있음' } as const;
-
-/** ① 오전 · 오후 두 타일. 고른 칸 = 은박 테두리 · 얼굴 56 · 업무 · 대상 · 성공 %, 빈 칸 = 점선 「+ 카드 고르기」. */
-function Tiles({ s, plans, on }: { s: GameState; plans: SlotPlan[]; on: (p: SlotPlan) => void }) {
-  return (
-    <ol class="tiles">
-      {plans.map((p) => {
-        const slot = SLOT_NAME[p.slot];
-        if (p.kind === 'empty' || !p.order) {
-          return (
-            <li key={p.slot}>
-              <button type="button" class="tile empty" onClick={() => on(p)} aria-label={`${slot} ${H.pickCard}`}>
-                <span class="tile-slot">{slot}</span>
-                <span class="tile-plus" aria-hidden="true">+</span>
-                <span class="tile-cta">{H.pickCard}</span>
-                <small>{H.emptyTile}</small>
-              </button>
-            </li>
-          );
-        }
-        const t = taskDef(p.order.task);
-        const fx = s.hand?.slots[p.slot];
-        const ids = whoIds(s, p.order.task, p.order.members);
-        const appr = t?.approaches.find((a) => a.id === p.order!.approach)?.label;
-        const title = fx?.type === 'fixed' ? fx.label : t?.name ?? p.order.task;
-        const chance = p.preview?.chance ?? null;
-        const line = valueLine(p.preview, R, H.line);
-        return (
-          <li key={p.slot}>
-            <button type="button" class={`tile filled ${p.locked ? 'locked' : ''}`} onClick={() => on(p)} aria-label={`${slot} ${title}`}>
-              <span class="tile-slot">{slot}{fx?.type === 'fixed' && ` · ${fx.time.slice(0, 5)}`}{p.locked && ` · ${H.locked}`}</span>
-              <span class="tile-main">
-                <span class="fwrap">
-                  {ids[0] ? <FaceCrop id={ids[0]} size={56} /> : <FacePh label={CAT_NAME[catOf(p.order.task)]} size={56} />}
-                  <MoodRow s={s} ids={ids} chance={chance} />
-                </span>
-                <span class="tile-txt"><b>{title}</b>{ids.length > 0 && <span class="tile-who">{whoText(s, ids)}</span>}</span>
-              </span>
-              {fx?.type === 'fixed' && fx.drill && <small class="muted">{MORNING_TEXT.drill.lock}</small>}
-              <span class="tile-foot">
-                {chance !== null ? <GutMeter p={chance} /> : <span class="muted">{appr}</span>}
-                {chance !== null && appr && <em>{appr}</em>}
-              </span>
-              {line && <p class="pv-line">{line}</p>}
-              {p.conflicts.length > 0 && <span class="tile-warn">{p.conflicts.map((c) => <em key={c}>{CONFLICT_TEXT[c]}</em>)}</span>}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 /** 오늘 할 일 줄(DEC-117, 새 저장): 아침 창이 겹친 날 창 하나만 띄우고 나머지를 여기 줄로 — 누르면 그 창이 열림. */
 /** 홈 A가 App에 기대는 이동: 수첩 열기 · 홈에서 연 LINK 방(뒤로 = 홈) · 메일 한 건 그리기. */
 export interface HomeLinks { goNote: () => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
@@ -250,34 +187,6 @@ function TodoRows({ rows }: { rows?: TodoRow[] }) {
           <button type="button" class="contact" onClick={r.on}>
             <i class="pxi" data-i="tab-notebook" aria-hidden="true" />
             <span class="contact-text">{r.text}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** 연락 한 줄: 답 기다리는 멤버 둥근 얼굴 · 글 · 수 → 채팅 탭. */
-function Contacts({ s, goChat, count }: { s: GameState; goChat: () => void; count: number }) {
-  const mem = new Set(s.members.map((m) => m.id));
-  const nm = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
-  const rows: { key: string; text: string; id?: string; n?: number }[] = [];
-  const arc = arcToday(s);
-  if (arc) rows.push({ key: 'arc', text: fmt(H.arc, { 이름: roomName(s, arc.room) }), id: mem.has(arc.room) ? arc.room : undefined });
-  if (count > 0) {
-    const th = (s.chat?.threads ?? []).filter((t) => t.status === 'wait' && t.kind !== 'group' && t.kind !== 'call' && arrived(s, t) && mem.has(t.room));
-    const f = th[0];
-    rows.push({ key: 'wait', n: count, id: f?.room, text: !f ? H.waitOther : th.length > 1 ? fmt(H.waitMany, { 이름: nm(f.room), n: String(th.length - 1) }) : fmt(H.waitOne, { 이름: nm(f.room) }) });
-  }
-  if (!rows.length) return null;
-  return (
-    <ul class="contacts">
-      {rows.map((r) => (
-        <li key={r.key}>
-          <button type="button" class="contact" onClick={goChat}>
-            {r.id ? <FaceCrop id={r.id} size={36} round /> : <i class="pxi" data-i="tab-link" aria-hidden="true" />}
-            <span class="contact-text">{r.text}</span>
-            {r.n ? <BadgeMark b={{ kind: 'action', n: r.n }} /> : null}
           </button>
         </li>
       ))}
@@ -674,15 +583,10 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
 
   const guide = planning ? guideToday(s) : [];
   const handPlan = !!(planning && h);
-  const goal = todayGoal(s, R);
-  const door = nextDoor(s, R); // DEC-129 ③ 홈 「다음 문」 막대(인기 숫자 없이 칸만)
   const homeView = handPlan && !list.length && !cur;
   const cardView = handPlan && !!cur;
   const subView = handPlan && list.length > 0;
-  const goalLine = goal.done || goal.left <= 0 ? goal.name : fmt(H.placeGoal, { 평가: goal.name, n: String(goal.left) });
   const newsRows = guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>);
-  const doorBar = door && <span class="goal-avg goal-door" role="img" aria-label={`${RECOG_TEXT.bar.replace('{문}', door.name)} ${door.filled} / ${door.total}`}><span class="door-name">{RECOG_TEXT.bar.replace('{문}', door.name)}</span> <span class="st-meter" aria-hidden="true">{Array.from({length:door.total},(_,i)=><i class={i<door.filled?'filled':''}/>)}</span></span>;
-  const popLine = goal.pop !== null && goal.popTarget !== null;
 
   // ── 화면 ──
   let body;

@@ -11,7 +11,7 @@ import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
-import { expireMemories } from './memory';
+import { expireMemories, pruneMemories } from './memory';
 import { recordTask } from './followup';
 import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
@@ -180,6 +180,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   asksNight(st, R, F); // DEC-120 주간 요청: 주 끝 정산 · 월요일 새 요청
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
+  pruneMemories(st, st.day, R); // 창 밖 만료 기억은 저장에서 뺌(저장 크기)
   reclassify(st, R);
   rollRelSnap(st, R, F); // U7 주 시작 공개 값 보관(관계 지도 ↑↓)
   evaluateTags(st, st.day, R);

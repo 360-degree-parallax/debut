@@ -1,6 +1,6 @@
 // 관계 꼬리표(DEC-070 이름). 자동 변화량 없음, 사건 후보 · 글 조건으로만 씀. 문턱은 가안.
 import type { Rules } from './config';
-import type { ActiveTag, GameState, TagId } from './model';
+import type { GameState, TagId } from './model';
 import { pairKey } from './model';
 
 function has(st: GameState, tag: TagId, subject: string, target: string) {
@@ -52,7 +52,4 @@ export function evaluateTags(st: GameState, day: number, R: Rules): void {
   }
 }
 
-export function tagsOf(st: GameState, subject: string): ActiveTag[] {
-  return st.tags.filter((t) => t.subject === subject);
-}
 export { pairKey };

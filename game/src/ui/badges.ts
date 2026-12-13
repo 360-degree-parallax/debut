@@ -63,7 +63,5 @@ export const pulseTabBadge = (s: GameState): Badge => { const b = newsSegBadges(
 export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.mail]); };
 /** 수첩 기록 탭: 답 안 한 후속(톡 · 대응 카드) = 행동. */
 export const followBadge = (s: GameState): Badge => badgeOf(followPending(s).length, 0);
-/** 팬 계정 버튼: 변화 알림은 답할 것이 없다 = 점. */
-export const fansBadge = (s: GameState): Badge => badgeOf(0, s.feed?.badge ?? 0);
 /** 월말 정산서: 답 안 한 장 수 = 행동. */
 export const settleBadge = (pending: number): Badge => badgeOf(pending, 0);

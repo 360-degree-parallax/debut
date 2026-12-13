@@ -535,6 +535,4 @@ function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   return out;
 }
 
-/** 이 방 줄기가 이 틀의 것인가(화면 · 읽씹 제외용). */
-export const isLk = (t: { tpl: string }) => t.tpl.startsWith('lk:');
 export { arrived };
