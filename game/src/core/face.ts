@@ -67,11 +67,11 @@ export const portraitOf = (id: string): string | null => profileOf(id)?.portrait
 const MOOD_ART: Record<string, 'smile' | 'down'> = { smile: 'smile', happy: 'smile', joy: 'smile', down: 'down', sad: 'down', cry: 'down', tear: 'down' };
 export const moodArt = (mood: string): 'smile' | 'down' | null => MOOD_ART[mood] ?? null;
 
-/** 표정 그림 경로: `T04.png` → `T04-smile.png`. 목록(virtual:art)에 없으면 무표정 그림 그대로(404 없음). */
+/** 표정 그림 경로: `T04.webp` → `T04-smile.webp`. 목록(virtual:art)에 없으면 무표정 그림 그대로(404 없음). */
 export function moodPortrait(portrait: string | null, mood: string): string | null {
   const m = portrait ? moodArt(mood) : null;
   if (!portrait || !m) return portrait;
-  const alt = portrait.replace(/\.png$/i, `-${m}.png`);
+  const alt = portrait.replace(/\.(png|webp)$/i, (e) => `-${m}${e}`);
   return alt !== portrait && hasArt(alt) ? alt : portrait;
 }
 

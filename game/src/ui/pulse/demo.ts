@@ -1,5 +1,5 @@
 import type { Cut, Purchase } from '../../core/pulsePhotos';
-const img = (key: string) => './roster/pixel/portrait/' + key + '.png';
+const img = (key: string) => './roster/pixel/portrait/' + key + '.webp';
 export const samples: Cut[] = [
   {
     id: 'Py7aQ2mL',

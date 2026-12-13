@@ -74,15 +74,15 @@ describe('한 사람 = 한 얼굴(멤버 id로만)', () => {
   });
 
   it('표정 그림: 파일이 있는 멤버만 -smile · -down, 없으면 무표정 그림(울먹 = down, happy/sad 별칭)', () => {
-    expect(faceSpec('T04', 'smile').portrait).toBe('roster/pixel/portrait/T04-smile.png');
-    expect(faceSpec('T04', 'happy').portrait).toBe('roster/pixel/portrait/T04-smile.png');
-    expect(faceSpec('T04', 'down').portrait).toBe('roster/pixel/portrait/T04-down.png');
-    expect(faceSpec('T04', 'sad').portrait).toBe('roster/pixel/portrait/T04-down.png');
-    expect(faceSpec('T04', 'cry').portrait).toBe('roster/pixel/portrait/T04-down.png');
-    expect(faceSpec('T04', 'flat').portrait).toBe('roster/pixel/portrait/T04.png');
-    expect(faceSpec('T04').portrait).toBe('roster/pixel/portrait/T04.png');
-    expect(faceSpec('T03', 'smile').portrait).toBe('roster/pixel/portrait/T03.png'); // 표정 그림 없는 멤버
-    expect(faceSpec('T03', 'cry').portrait).toBe('roster/pixel/portrait/T03.png');
+    expect(faceSpec('T04', 'smile').portrait).toBe('roster/pixel/portrait/T04-smile.webp');
+    expect(faceSpec('T04', 'happy').portrait).toBe('roster/pixel/portrait/T04-smile.webp');
+    expect(faceSpec('T04', 'down').portrait).toBe('roster/pixel/portrait/T04-down.webp');
+    expect(faceSpec('T04', 'sad').portrait).toBe('roster/pixel/portrait/T04-down.webp');
+    expect(faceSpec('T04', 'cry').portrait).toBe('roster/pixel/portrait/T04-down.webp');
+    expect(faceSpec('T04', 'flat').portrait).toBe('roster/pixel/portrait/T04.webp');
+    expect(faceSpec('T04').portrait).toBe('roster/pixel/portrait/T04.webp');
+    expect(faceSpec('T03', 'smile').portrait).toBe('roster/pixel/portrait/T03.webp'); // 표정 그림 없는 멤버
+    expect(faceSpec('T03', 'cry').portrait).toBe('roster/pixel/portrait/T03.webp');
   });
 
   it('그림 목록(virtual:art): public 실제 파일과 같음', () => {
