@@ -397,6 +397,36 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await coachRec();
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
+  // DAY 2 21:47 표승재 LINK(Codex 확정 원고 2026-12-13): 답 셋 → 전화. ①②는 매니저가 다시 걸어 바로 연결(통화 중 → 「통화 종료」), ③은 승재가 걸어 와 「받기」만. 끝나면 승재 방으로 돌아옴.
+  // 테마마다 다른 가지를 봄(dark = ① 다시 발신, light = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.
+  {
+    const pick = process.env.LAYOUT_D2 ?? (theme === 'light' ? 'favor' : 'redial');
+    const opts = page.locator('.chat-opts .chat-opt');
+    if ((await opts.count()) === 3) {
+      await opts.nth({ redial: 0, ask: 1, favor: 2 }[pick]).click();
+      await page.waitForTimeout(150);
+      if (pick === 'favor') {
+        if (!(await page.locator('.call-modal').count())) errs.push('DAY 2 LINK: 승재 전화가 안 울림');
+        else {
+          await rec('DAY 2 전화 울림(승재가 걸어 옴)');
+          if ((await page.locator('.call-acts button').count()) !== 1) errs.push('DAY 2 전화 울림: 받기 버튼만 있어야 함');
+          await inView('DAY 2 전화 울림', '.call-acts .primary');
+          await page.locator('.call-acts .primary').click();
+          await page.waitForTimeout(150);
+        }
+      }
+      if (!(await page.locator('.call-modal').count())) errs.push(`DAY 2 LINK(${pick}): 통화 화면이 안 뜸`);
+      else {
+        await rec(`DAY 2 통화 중(${pick})`);
+        await inView('DAY 2 통화 중', '.call-acts .chat-opt');
+        await page.locator('.call-acts .chat-opt').first().click();
+        await page.waitForTimeout(150);
+        if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
+        await rec(await page.locator('.chat-log').count() ? `DAY 2 통화 뒤 승재 방(${pick})` : `DAY 2 통화 뒤(방으로 안 돌아옴, ${pick})`);
+        if (!(await page.locator('.chat-log').count())) errs.push('DAY 2 통화 뒤: 승재 방으로 돌아오지 않음');
+      }
+    } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
+  }
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {

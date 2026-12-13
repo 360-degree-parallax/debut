@@ -95,10 +95,16 @@ export function checkSpec(t: TaskDef, a: Approach, members: string[]): CheckSpec
   return { skill: t.skill, apt: t.apt, mod: a.mod, members };
 }
 
-// 첫날 안내를 따라간 네 명의 첫 합동만 보장. 일반 카드와 같은 성공 효과·비용을 적용한다.
-function firstRehearsal(st: GameState, task: string): boolean {
+// 첫날(DAY 1)과 둘째 날(DAY 2, 2026-12-13 Codex 확정 원고)에 안내를 따라간 네 명의 합동만 보장. 일반 카드와 같은 성공 효과·비용을 적용한다(시간 · 체력 · 성장 · 기록은 정상 성공 한 번).
+// 이후 날의 합동 연습은 방식도 판정도 자유(보장 없음).
+export function firstRehearsal(st: GameState, task: string): boolean {
   const f = st.opening?.t4;
-  return task === 'train_team4' && st.day === 0 && !!f?.script && !f.skipped && !f.coachOff && !st.opening?.skipTips && !f.first;
+  if (task !== 'train_team4' || !f?.script || f.skipped || f.coachOff || st.opening?.skipTips) return false;
+  return (st.day === 0 && !f.first) || (st.day === 1 && !f.second);
+}
+/** DAY 2의 이 일정은 방식이 정해져 있다(트레이너가 순서를 짚음 = order). 해당 없으면 null. */
+export function forcedApproach(st: GameState, task: string): string | null {
+  return st.day === 1 && firstRehearsal(st, task) ? 'order' : null;
 }
 
 /** 화면이 보여 줄 성공 가능성(%). 판정과 같은 식. */

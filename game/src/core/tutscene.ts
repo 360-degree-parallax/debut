@@ -4,7 +4,7 @@
 import scenesJson from '../../data/tutorial-scenes.json';
 import tutorialJson from '../../data/tutorial.json';
 import { render } from '../text/josa';
-import { absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
+import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
 import type { ChatLine, ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { isTired, shown } from './feed';
@@ -13,16 +13,26 @@ import { hasBlocking } from './incidents';
 import type { FixedState, GameState } from './model';
 import { isFixed4, openWeekReport } from './opening';
 import { hashStr } from './rng';
+import { payTalk, rewardOf, skillHint, type RelBy, type RewardMeta } from './talk';
 
 export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
 export interface TutLine { speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean }
-export interface TutOpt { id: string; label: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string }
+/** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
+export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
 export interface TutEnd { input?: string; go?: string; label?: string }
 export interface TutScene {
   id: string; day?: number; dayMin?: number; dayMax?: number; slot: TutSlot; art?: string; chapter?: string; when?: string; set?: Record<string, string>;
-  end?: TutEnd; calluse?: boolean; lines: TutLine[]; choice?: { id: string; options: TutOpt[] }; after?: TutLine[];
+  /** 화면 시계(예: "15:10") — 없으면 그때 시각 */
+  time?: string;
+  /** to = 이 장면 답의 관계 보상을 받는 멤버 */
+  end?: TutEnd; calluse?: boolean; lines: TutLine[]; choice?: { id: string; to?: string; options: TutOpt[] }; after?: TutLine[];
 }
-interface TutLink { lines: TutLine[]; replies: { id: string; label: string; set?: Record<string, string>; after: TutLine[] }[] }
+/** 저녁 LINK 한 통. 새 틀(표승재 21:47): before = 고른 글 앞에 끼는 줄 · after = 고른 글 뒤 줄 · call = 이어지는 통화(out = 매니저가 걸어 바로 연결 · in = 승재가 걸어 옴) · post = 통화가 끝난 뒤 줄. 옛 틀(안준희, links.d2legacy)은 after · set만. */
+export interface TutLinkReply {
+  id: string; label: string; sub?: string; set?: Record<string, string>; after: TutLine[]; before?: TutLine[]; post?: TutLine[];
+  call?: { mode: 'out' | 'in'; ring?: string; lines: TutLine[] }; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean;
+}
+interface TutLink { time?: string; from?: string; lines: TutLine[]; replies: TutLinkReply[] }
 interface TutData {
   roles: Record<string, string>; cards: Record<string, Record<string, string>>; scenes: TutScene[]; links: Record<string, TutLink>;
   /** 카드 표식(아침 합동 카드) · 공식 글 고르기 속말(Codex DAY 3 · DAY 5) */
@@ -47,15 +57,20 @@ export function scenesOn(st: GameState): boolean {
 // ── 조건 ────────────────────────────────────────────
 const okGrade = (g: string | undefined) => g === 'success' || g === 'great';
 const GRADE_RANK: Record<string, number> = { botch: 0, fail: 1, success: 2, great: 3 };
-const LINK_ID = 'tut:link1';
+/** 둘째 날 21:47 LINK(표승재) · 예전 둘째 날 LINK(안준희 — 옛 저장의 방을 그대로 보존) */
+export const LINK_NEW = 'tut:link2';
+export const LINK_OLD = 'tut:link1';
+export const isTutLink = (tpl: string): boolean => tpl === LINK_NEW;
 
 /** 준희 부탁에 한 답: time 시간 확인 · front 다 같이 앞부분 · read 열었지만 답 안 함(나중에 · 선 긋기) · none 첫 연락 자체가 없음. */
 export function junheeAns(st: GameState): 'time' | 'front' | 'read' | 'none' {
-  const f = fixedOfT(st);
-  if (!f || f.link === 'none') return 'none';
+  if (!fixedOfT(st)) return 'none';
+  // 18:12 대면에서 고른 답(선택 즉시 칸에 기록)이 먼저 — 21:47 승재 LINK를 열었는지 · 답했는지와 상관없음. 옛 저장은 예전 안준희 톡 칸 · 답이 같은 칸에 있음
   const a = tutFlags(st)['junhee.ans'];
   if (a === 'time' || a === 'front') return a;
-  const c = st.chat?.threads.find((t) => t.id === LINK_ID)?.chosen[0];
+  const old = st.chat?.threads.find((t) => t.id === LINK_OLD);
+  if (!old) return 'none';
+  const c = old.chosen[0];
   return c === 'time' || c === 'front' ? c : 'read';
 }
 const roomOk = (st: GameState, R: Rules): boolean => hashStr(`room:${st.company.name}:${st.group.name}`) % 100 < R.opening.fixed4Script.roomOkPercent;
@@ -150,9 +165,6 @@ function atom(st: GameState, R: Rules, a: string): boolean {
       return !!st.feed?.posts.some((p) => p.kind === 'fan' && p.at <= absNow(st) && sig.some((x) => x.id === p.signal && x.kind === 'team'));
     }
     case 'met:done': return !!flags['met'];
-    // DAY 2 §5 퇴근: 같이 있었다 = 둘째 날 안에 답했고 오늘 합동 연습을 함. 따로 = 단체방이 있을 때만(없으면 장면 없음)
-    case 'tog': return (ans === 'time' || ans === 'front') && flags['junhee.ansday'] === '1' && f.recent?.day === 1;
-    case 'apart': return (ans === 'time' || ans === 'front') && flags['junhee.ansday'] === '1' && f.recent?.day !== 1 && !!st.chat?.threads.some((t) => t.room === 'group');
     // DAY 3 §4 촬영: 오늘 네 명 합동 연습 · 그룹 촬영을 함 / 끝 동작까지 찍힘(오늘 판정이 성공) / 단체 영상이 나옴(찍었고 끝까지 찍었거나 다시 찍음)
     case 'shoot4': return tkAtom(st, flags, 'train_team4', false) || tkAtom(st, flags, 'field_shoot', false);
     case 'shootok': return tkAtom(st, flags, 'train_team4', true) || tkAtom(st, flags, 'field_shoot', true);
@@ -184,11 +196,15 @@ export function tutCond(st: GameState, R: Rules, expr: string | undefined): bool
 
 // ── 장면 보기 ────────────────────────────────────────
 export interface TutLineView { speakerphone?: boolean; who: string; name: string; text: string; mood?: string }
-export interface TutOptView { id: string; label: string; lines: TutLineView[] }
+export interface TutOptView { id: string; label: string; sub?: string; /** 답 앞의 작은 기술 이름(DEC-138) */ skill?: string; lines: TutLineView[] }
 export interface TutView {
   id: string; slot: TutSlot; art: string; chapter: string;
   lines: TutLineView[]; choice: { id: string; options: TutOptView[]; picked: string | null } | null; after: TutLineView[];
   end: TutEnd | null;
+  /** 화면 시계(DAY 2 오후 장면 등, 없으면 그때 시각) */
+  time?: string;
+  /** 고른 뒤 한 줄 결과(관계 · 기술 경험, 이미 준 것만) */
+  result?: string;
   /** 기록 한 줄(rec)이 이 장면에 보였나 — 끝나면 밤 화면의 「오늘 기록」 상자는 겹치지 않게 접음 */
   rec: boolean;
 }
@@ -232,15 +248,22 @@ const lines = (st: GameState, R: Rules, ls: TutLine[] | undefined, out: { rec: b
   return (ls ?? []).flatMap((l) => { const x = view1(st, R, l, v, out); return x ? [x] : []; });
 };
 
+/** 장면 답의 보상 정보(대본 효과표의 rel · skill). 보상이 없는 답이면 null. */
+function optMeta(sc: TutScene, o: TutOpt, R: Rules): RewardMeta | null {
+  if (!sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return null;
+  return rewardOf({ key: `tut:${sc.id}:${o.id}`, label: o.label, kind: 'member', topic: 'tutorial', inline: { skill: o.skill, rel: o.rel, free: o.free, noExp: o.noExp } }, R);
+}
 /** 장면 하나를 화면용으로(조건에 안 맞는 줄은 뺌, 이미 고른 답은 picked). */
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
+  const result = ch && picked ? tutFlags(st)[`r:${sc.id}.${ch.id}`] : undefined;
   return {
+    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}),
     id: sc.id, slot: sc.slot, art: sc.art ?? 'tut/office', chapter: sc.chapter ?? '',
     lines: lines(st, R, sc.lines, out),
-    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, lines: lines(st, R, o.lines, out) })) } : null,
+    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : { skill: skillHint(st, R, optMeta(sc, o, R), `tut:${sc.id}`) }), lines: lines(st, R, o.lines, out) })) } : null,
     after: lines(st, R, sc.after, out),
     end: sc.end ?? null,
     rec: out.rec,
@@ -292,6 +315,12 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   }
   setFlag(st, key, opt.id);
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
+  // 대본 효과표(DAY 2 15:10 · 18:12): 고른 답 하나의 관계 · 기술 경험을 한 번만(같은 키는 다시 안 줌 — 다시 읽기 · 불러오기에도)
+  const meta = R ? optMeta(sc, opt, R) : null;
+  if (R && meta && sc.choice.to) {
+    const res = payTalk(st, R, { key: `tut:${sc.id}:${opt.id}`, talkId: `tut:${sc.id}`, label: opt.label, meta, targets: [sc.choice.to] });
+    if (res?.text) setFlag(st, `r:${sc.id}.${sc.choice.id}`, res.text);
+  }
   return true;
 }
 /** 장면 끝: 장면의 set · 봤음 · (통화 장면이면) 오늘 통화 사용 · (기록 줄이 보였으면) 오늘 기록 상자 접기. 두 번 불러도 한 번. */
@@ -381,7 +410,7 @@ export function tutCardMark(st: GameState, R: Rules, task: string, uid: string):
   return st.hand?.cards.find((c) => c.task === 'train_team4')?.uid === uid ? TS.marks.front ?? null : null;
 }
 
-// ── 둘째 날 저녁 LINK(안준희) ─────────────────────────
+// ── 둘째 날 21:47 LINK(표승재, 옛 저장은 안준희) ─────────────────────────
 /** 보낼 줄(조건에 맞는 것만, 해설은 알림 줄로). at = 첫 줄의 시각. */
 export function tutLinkLines(st: GameState, R: Rules, id: string, from: string, at: number): ChatLine[] {
   const L = TS.links[id];
@@ -395,14 +424,113 @@ export function tutLinkLines(st: GameState, R: Rules, id: string, from: string, 
   }
   return out;
 }
+/** 이 LINK를 보내는 시각(그날 몇 시 몇 분, 없으면 null). */
+export function tutLinkMinute(id: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(TS.links[id]?.time ?? '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+export const tutLinkFrom = (id: string): string | null => TS.links[id]?.from ?? null;
 export const tutLinkReplies = (id: string): { id: string; label: string }[] => (TS.links[id]?.replies ?? []).map((r) => ({ id: r.id, label: r.label }));
-/** 고른 답 뒤에 이어 붙는 줄 + 분기 칸(준희 부탁에 한 답). 답 id가 틀이 아니면(선 긋기) 아무것도 안 함. */
+/** 답 틀(채팅 틀 만들기용): 보상 칸(관계 · 기술 · 한도 밖)을 그대로 넘김. */
+export const tutLinkRewards = (id: string): Record<string, { skill?: string; rel?: RelBy; free?: boolean; noExp?: boolean }> =>
+  Object.fromEntries((TS.links[id]?.replies ?? []).map((r) => [r.id, { skill: r.skill, rel: r.rel, free: r.free, noExp: r.noExp }]));
+const tLine = (l: TutLine, from: string, at: number): ChatLine => ({ at, from: l.note || !l.who ? 'system' : l.who === 'manager' ? 'manager' : l.who || from, text: l.text, ...(l.note || !l.who ? { kind: 'note' as const } : {}) });
+
+/** 고른 답 뒤에 이어 붙는 줄 + 통화. 새 틀(승재): 고른 글 앞의 줄을 글 앞에 끼우고, 뒤 줄을 붙이고, 통화를 시작한다(분기 칸은 승재 전용 `d2.link`). 옛 틀(준희 — 옛 저장)은 뒤 줄 + 준희 부탁 분기 칸. 답 id가 틀이 아니면(선 긋기) 아무것도 안 함. */
 export function tutAfterReply(st: GameState, id: string, t: ChatThread, optId: string, at: number): void {
   const r = TS.links[id]?.replies.find((x) => x.id === optId);
   if (!r) return;
   for (const [k, v] of Object.entries(r.set ?? {})) setFlag(st, k, v);
-  setFlag(st, 'junhee.ansday', String(st.day)); // 어느 날 답했나(DAY 2 퇴근 장면)
-  r.after.forEach((l, i) => t.lines.push({ at: at + i, from: l.who === 'manager' ? 'manager' : l.who || t.room, text: l.text }));
+  if (id === 'd2legacy') {
+    setFlag(st, 'junhee.ansday', String(st.day)); // 어느 날 답했나(옛 저장)
+    r.after.forEach((l, i) => t.lines.push({ at: at + i, from: l.who === 'manager' ? 'manager' : l.who || t.room, text: l.text }));
+    return;
+  }
+  setFlag(st, `${id}.link`, optId); // 승재 LINK에 한 답(준희 답 칸과 따로)
+  const from = t.room;
+  let li = -1;
+  for (let i = t.lines.length - 1; i >= 0; i--) if (t.lines[i]!.from === 'manager' && t.lines[i]!.text === r.label) { li = i; break; }
+  let a = li >= 0 ? t.lines[li]!.at : at;
+  if (li >= 0 && r.before?.length) { // 고른 글 앞의 줄: 글을 한 칸씩 뒤로
+    const tail = t.lines.splice(li);
+    r.before.forEach((l) => t.lines.push(tLine(l, from, a++)));
+    tail.forEach((l) => { l.at = a++; t.lines.push(l); });
+  } else a = Math.max(a, t.lines.at(-1)?.at ?? a) + 1;
+  a = Math.max(a, (t.lines.at(-1)?.at ?? a) + 1);
+  r.after.forEach((l) => t.lines.push(tLine(l, from, a++)));
+  if (r.call) tutCallStart(st, id, t, r, a);
+  else r.post?.forEach((l) => t.lines.push(tLine(l, from, a++)));
+}
+
+// ── 대본 전화(DAY 2 21:47): 기존 전화 화면 · 흐름을 그대로 쓴다 ────────────────────
+/** 전화 id = `tut:call:<LINK 틀>:<답 id>`. */
+const CALL_PRE = 'tut:call:';
+export const isTutCall = (script: string): boolean => script.startsWith(CALL_PRE);
+const callParts = (script: string): { id: string; opt: string } => { const [id, opt] = script.slice(CALL_PRE.length).split(':'); return { id: id!, opt: opt! }; };
+const callReply = (script: string): TutLinkReply | undefined => { const { id, opt } = callParts(script); return TS.links[id]?.replies.find((r) => r.id === opt); };
+export const tutCallDef = (script: string): { id: string; face: string; choices: { id: string; label: string }[] } | undefined =>
+  isTutCall(script) ? { id: script, face: 'flat', choices: [{ id: 'end', label: CHAT.notes.callEnd! }] } : undefined;
+/** 통화 줄을 담은 대화(kind 'call') — 받은 뒤 화면 · 대화 기록이 같이 씀. */
+function callThread(st: GameState, c: { id: string; member: string; script: string }, r: TutLinkReply, at: number): ChatThread {
+  const lines: ChatLine[] = [{ at, from: 'system', text: CHAT.notes.callIn!, kind: 'note' }];
+  r.call!.lines.forEach((l, i) => lines.push({ at: at + 1 + i, from: !l.who ? 'system' : l.who === 'manager' ? 'manager' : l.who, text: l.text }));
+  return { id: `${c.id}:talk`, kind: 'call', room: c.member, tpl: c.script, members: [c.member], at, lines, turn: 0, status: 'wait', read: true, chosen: [], vars: {} };
+}
+function tutCallStart(st: GameState, id: string, t: ChatThread, r: TutLinkReply, at: number): void {
+  const ch = ensureChat(st);
+  const script = `${CALL_PRE}${id}:${r.id}`;
+  const c = { id: `tutcall${st.day}:${t.room}`, member: t.room, script, at: Math.max(absNow(st), at), status: 'ring' as const, urgent: false, thread: null as string | null };
+  ch.callDay = st.day; // 첫 거절과 다음 연결은 한 사건 — 오늘 통화 한 번을 이 사건이 씀(다른 전화는 하루 한 통 제한 그대로)
+  if (r.call!.mode === 'in') {
+    if (r.call!.ring) t.lines.push({ at: at, from: 'system', text: r.call!.ring, kind: 'note' });
+    ch.call = c; // 울림 — 받기
+    return;
+  }
+  const th = callThread(st, c, r, c.at);
+  ch.threads.push(th);
+  ch.call = { ...c, status: 'live', thread: th.id }; // 매니저가 걸어 바로 연결(상대는 이미 받을 준비)
+}
+/** 받기(승재가 걸어 온 전화). */
+export function tutCallAnswer(st: GameState): boolean {
+  const ch = ensureChat(st);
+  const c = ch.call;
+  const r = c && callReply(c.script);
+  if (!c || !r || (c.status !== 'ring' && c.status !== 'later')) return false;
+  const th = callThread(st, c, r, Math.max(absNow(st), c.at));
+  ch.threads.push(th);
+  c.status = 'live';
+  c.thread = th.id;
+  return true;
+}
+function appendPost(st: GameState, c: { member: string; script: string; thread?: string | null }): void {
+  const r = callReply(c.script);
+  const { id } = callParts(c.script);
+  const t = ensureChat(st).threads.find((x) => x.id === (id === 'd2' ? LINK_NEW : `tut:${id}`));
+  if (!r || !t) return;
+  const call = ensureChat(st).threads.find((x) => x.id === c.thread); // 통화 줄보다 뒤에 오게(방 화면은 시각 순으로 합쳐 보임)
+  let a = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0, call?.lines.at(-1)?.at ?? 0) + 1;
+  r.post?.forEach((l) => t.lines.push(tLine(l, c.member, a++)));
+}
+/** 통화 종료(「통화 종료」 한 가지). 끝난 통화 뒤의 줄(대화 · 독백)이 LINK 방에 붙는다. */
+export function tutCallEnd(st: GameState): boolean {
+  const ch = ensureChat(st);
+  const c = ch.call;
+  if (!c || c.status !== 'live' || !isTutCall(c.script)) return false;
+  const th = ch.threads.find((x) => x.id === c.thread);
+  if (th) {
+    th.lines.push({ at: (th.lines.at(-1)?.at ?? absNow(st)) + 1, from: 'system', text: CHAT.notes.callEnd!, kind: 'note' });
+    th.chosen.push('end'); th.turn = -1; th.status = 'done';
+  }
+  c.status = 'done';
+  appendPost(st, c);
+  return true;
+}
+/** 날이 넘어갈 때까지 끝내지 못한 대본 전화: 부재중 없이 그대로 마무리하고 뒷줄은 붙임. */
+export function tutCallClose(st: GameState): void {
+  const c = st.chat?.call;
+  if (!c || !isTutCall(c.script)) return;
+  if (c.status === 'live') { tutCallEnd(st); return; }
+  if (c.status === 'ring' || c.status === 'later') { c.status = 'done'; appendPost(st, c); }
 }
 
 /** 소개 2장 카드 첫인사(대본 표). 인사 질문 A · B에 따라 승재만 다름. 분기 칸이 없으면 B(휴대폰으로 찍은 쪽, 표의 기본). */

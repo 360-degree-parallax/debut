@@ -73,7 +73,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       bg={bgPath && hasArt(bgPath) ? bgPath : null}
       art={art}
       chapter={v.chapter}
-      clock={vnClock(s)}
+      clock={v.time ? `DAY ${s.day + 1} · ${v.time}` : vnClock(s)}
       cast={BG_FIRST.has(v.id) ? [] : tutCast(v, s)}
       lines={lines}
       controls={controls}
@@ -89,6 +89,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
                   {v.id === 'd6.pick' && o.id === 'history' && tutFlags(s)['d4.consent'] === '1' &&
                     <span class="c-sub"><SignalIcon name="share-scope" />행사 담당자 검토용</span>}
                   <span class="c-label">{o.label}</span>
+                  {o.sub && <span class="c-sub fw-sub">{o.sub}</span>}
+                  {o.skill && <small class="chat-skill fw-skill">{o.skill}</small>}
                 </span>
               </button>
             </li>
@@ -96,6 +98,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
         </ol>
       ) : (
         <>
+          {v.result && <p class="fw-result" role="status">{v.result}</p>}
           {extra}
           {!hideEnd && (
             <ol class="choices fw-acts">

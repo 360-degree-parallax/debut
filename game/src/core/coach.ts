@@ -9,6 +9,7 @@ import { liveCall, ringing } from './chat';
 import type { GameState } from './model';
 import { isFixed4 } from './opening';
 import { tutPending } from './tutscene';
+import { forcedApproach } from './tasks';
 
 export type CoachGuide = 'trainer' | 'senior' | 'ceo';
 /** 단계: place 오전 · 오후에 카드 놓기 · start 하루 시작(DAY 2는 방식 고르기 포함) · end 밤 마치기 · link 첫 LINK 열기 */
@@ -75,7 +76,7 @@ export function coachStep(st: GameState, R: Rules = RULES): CoachStep | null {
   if (planning && h && h.day === st.day) {
     const filled = h.slots.am || h.slots.pm;
     if (filled) {
-      return { id: 'start', day, cands: [cand('approach', '.wf-sub .choices', 'senior', ['.wf-sub']), cand('start', '.wf-home .mainbtn.go', 'trainer', ['.wf-home'])] };
+      return { id: 'start', day, cands: [...(forcedApproach(st, TEAM4) ? [] : [cand('approach', '.wf-sub .choices', 'senior', ['.wf-sub'])]), cand('start', '.wf-home .mainbtn.go', 'trainer', ['.wf-home'])] };
     }
     // 아직 칸이 비었음: 오늘 보장된 네 명 합동 연습 카드가 손패에 없으면 막지 않음
     const used = new Set([h.slots.am, h.slots.pm].flatMap((p) => (p && p.type === 'card' ? [p.card] : [])));

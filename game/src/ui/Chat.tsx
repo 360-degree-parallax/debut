@@ -1,4 +1,5 @@
 import { rewardHint } from '../core/points';
+import { isTutCall } from '../core/tutscene';
 import { SignalIcon } from './SignalIcon';
 // 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
 // 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
@@ -316,7 +317,7 @@ function TypedText({ text, done }: { text: string; done?: () => void }) {
 }
 
 /** 걸려 온 전화(밤 · 위기에만, 하루 최대 1통): 도트 얼굴 + 짧은 대화 + 받기 / 나중에 걸기 / 안 받기. 다른 창이 없을 때만 뜸. */
-export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
+export function IncomingCall({ s, run, onEnd }: { s: GameState; run: Run; onEnd?: (room: string) => void }) {
   const ring = ringing(s);
   const live = liveCall(s);
   const c = live ?? ring;
@@ -324,6 +325,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
   const def = callDefOf(c.script);
   const name = roomName(s, c.member);
   const t = live ? s.chat?.threads.find((x) => x.id === live.thread) : undefined;
+  const scripted = isTutCall(c.script); // 첫 주 대본 전화(DAY 2 승재): 받기만 · 끝나면 그 방으로
   return (
     <div class="modal call-modal" role="dialog" aria-modal="true" aria-label={`${name} 전화`}>
       <div class="modal-card call-card">
@@ -334,10 +336,10 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
         <div class="call-acts">
           {ring && <>
             <button class="primary" onClick={() => run((x) => act.chat.answer(x))}>받기</button>
-            <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>
-            <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>
+            {!scripted && <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>}
+            {!scripted && <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>}
           </>}
-          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /><SkillTag text={callSkill(s, o.id, R)} /></button>)}
+          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => { run((x) => act.chat.callChoose(x, o.id)); if (scripted) onEnd?.(c.member); }}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /><SkillTag text={callSkill(s, o.id, R)} /></button>)}
         </div>
       </div>
     </div>

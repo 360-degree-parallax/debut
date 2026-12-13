@@ -217,7 +217,7 @@ export function App() {
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
-    : pick.modal === 'call' ? <IncomingCall s={s} run={run} />
+    : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => goFw({ tab: 'chat', room, focus: null })} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
     : pick.modal === 'mock' ? <MockEval s={s} run={run} />
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
@@ -274,7 +274,7 @@ export function App() {
         : urgent
         ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
-        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} />}
+        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => goFw({ tab: 'chat', room, focus: null })} />}
     </div>
   );
 }

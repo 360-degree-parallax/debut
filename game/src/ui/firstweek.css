@@ -1,2 +1,6 @@
 /* 첫 7일 대화(DEC-100): 화면 모양은 vn.css(VnStage). 여기는 끝 버튼 안 숫자 모양만. 색은 tokens.css 변수만. */
 .fw-n { font-style: normal; font-family: var(--font-num); font-weight: var(--fw-regular); color: var(--t-muted); }
+/* 대본 장면 고르기(DAY 2): 작은 설명 · 기술 이름 · 고른 뒤 한 줄 결과 */
+.fw .fw-sub { display: block; }
+.fw .fw-skill { display: block; margin: 2px 0 0; font-size: var(--fs-2xs); color: var(--t-muted); }
+.fw .fw-result { margin: 0 0 8px; text-align: center; font-size: var(--fs-xs); color: var(--t-muted); }

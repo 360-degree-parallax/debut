@@ -18,8 +18,8 @@ import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
-import { afterLinkReply, tutTpl, LINK_THREAD, TUT } from './fixed4';
-import { tutFirst } from './tutscene';
+import { afterLinkReply, tutTpl, LEGACY_LINK, TUT } from './fixed4';
+import { isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { voiceCard } from '../text/voice';
@@ -43,7 +43,7 @@ export interface Cond {
   pick?: 'any' | 'lowCore' | 'highCore' | 'tired'; // 바깥 인물: 누구 얘기를 할지
   money?: boolean; // 돈 걱정(정산 손해 또는 잔고 바닥)
 }
-export interface Reply { id?: string; label: string; say?: Variants; eff?: Record<string, number | string>; tone?: 'line' | 'hurt' | 'warm'; arc?: number; skill?: string; rel?: { c?: number; r?: number; g?: number }; try?: string }
+export interface Reply { id?: string; label: string; say?: Variants; eff?: Record<string, number | string>; tone?: 'line' | 'hurt' | 'warm'; arc?: number; skill?: string; rel?: { c?: number; r?: number; g?: number }; try?: string; free?: boolean; noExp?: boolean }
 export interface Turn { replies: Reply[] }
 export interface Tpl {
   id: string; trig: 'state' | 'slot' | 'memory' | 'pair' | 'life' | 'outsider'; topic: string;
@@ -292,6 +292,7 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   const X = C(R);
   // 지난날 남은 답: 읽씹 처리 · 울리던 통화는 부재중
   settleOverdue(st, R, true);
+  if (ch.call && isTutCall(ch.call.script) && ['ring', 'later', 'live'].includes(ch.call.status) && dayOf(ch.call.at) < st.day) tutCallClose(st); // 첫 주 대본 전화는 날이 넘어가면 부재중 없이 마무리
   if (ch.call && (ch.call.status === 'ring' || ch.call.status === 'later') && dayOf(ch.call.at) < st.day) missCall(st, R);
   if (ch.call?.status === 'live' && dayOf(ch.call.at) < st.day) { // 받고 끝맺지 않은 통화는 그냥 끊김
     const t = ch.threads.find((x) => x.id === ch.call!.thread);
@@ -546,9 +547,9 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return [];
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
-  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:')) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
+  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
-    list.push({ id: 'line', label: t.tpl === LINK_THREAD ? TUT.link.decline : d.label, line: true });
+    list.push({ id: 'line', label: t.tpl === LEGACY_LINK ? TUT.link.decline : d.label, line: true });
   }
   return list;
 }
@@ -588,7 +589,7 @@ export function choiceEffects(eff: Record<string, number | string> | undefined, 
 /** 답 하나의 보상 정보를 만드는 데 읽는 모습(키 = 틀:턴:답, 사연은 arc:사연.화:턴:답). */
 export function replyCtx(t: ChatThread, tp: Tpl | undefined, r: Reply | undefined, optId: string, label: string, line: boolean): ChoiceCtx {
   const key = t.arc ? `arc:${t.arc.id}.${t.arc.part}:${t.turn}:${optId}` : `${t.tpl}:${t.turn}:${optId}`;
-  const inline: TalkOverride | undefined = r && (r.skill || r.rel || r.try) ? { skill: r.skill, rel: r.rel, try: r.try } : undefined;
+  const inline: TalkOverride | undefined = r && (r.skill || r.rel || r.try || r.free || r.noExp) ? { skill: r.skill, rel: r.rel, try: r.try, free: r.free, noExp: r.noExp } : undefined;
   return { key, label, kind: t.arc ? 'arc' : t.kind, trig: tp?.trig, topic: tp?.topic, role: tp?.role, arcId: t.arc?.id, tone: r?.tone, eff: r?.eff, line, inline };
 }
 /** 이 대화 · 이 답의 보상(예고 · 지급 공용). 단톡 · 먼저 보내기 · LINK는 각자 만듦. */
@@ -922,6 +923,7 @@ export function answerCall(st: GameState, R: Rules): boolean {
   const c = ch?.call;
   if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
   if (c.script.startsWith('lk:')) return lkAnswer(st, R); // LINK 관계 전화(link-events.ts)
+  if (isTutCall(c.script)) return tutCallAnswer(st); // 첫 주 대본 전화(DAY 2 21:47 표승재)
   const def = CHAT.calls.find((d) => d.id === c.script)!;
   const m = member(st, c.member);
   if (!m) return false;
@@ -937,11 +939,12 @@ export function answerCall(st: GameState, R: Rules): boolean {
 
 /** 전화 틀: 일반 전화(chat.json calls) 또는 LINK 관계 전화(link-events.ts, 'lk:'). */
 export const callDefOf = (script: string): { id: string; face: string; choices: { id?: string; label: string }[] } | undefined =>
-  script.startsWith('lk:') ? lkCallDef(script) : CHAT.calls.find((d) => d.id === script);
+  script.startsWith('lk:') ? lkCallDef(script) : isTutCall(script) ? tutCallDef(script) : CHAT.calls.find((d) => d.id === script);
 
 export function callOptions(st: GameState, R?: Rules): { id: string; label: string }[] {
   const c = liveCall(st);
   if (c?.script.startsWith('lk:')) return R ? lkCallOptions(st, R) : (lkCallDef(c.script)?.choices ?? []);
+  if (c && isTutCall(c.script)) return [{ id: 'end', label: CHAT.notes.callEnd! }];
   const def = c && CHAT.calls.find((d) => d.id === c.script);
   return def ? def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label })) : [];
 }
@@ -951,6 +954,7 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   const c = liveCall(st);
   if (!ch || !c) return false;
   if (c.script.startsWith('lk:')) return lkChoose(st, optId, R);
+  if (isTutCall(c.script)) return optId === 'end' && tutCallEnd(st);
   const def = CHAT.calls.find((d) => d.id === c.script)!;
   const idx = def.choices.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
   const r = def.choices[idx];

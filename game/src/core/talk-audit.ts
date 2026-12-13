@@ -8,6 +8,7 @@ import { FOLLOW_TEXT } from './followup';
 import { LINK, optCtx } from './link-events';
 import { SJ } from './seungjae';
 import { TUT } from './fixed4';
+import { tutLinkRewards } from './tutscene';
 import { groupCtx } from './chat';
 import { rewardOf, type ChoiceCtx, type RewardMeta } from './talk';
 
@@ -28,6 +29,6 @@ export function auditChoices(R: Rules): AuditRow[] {
   for (const [path, list] of Object.entries(ALUMNI_TEXT.link)) list.forEach((d, i) => d.replies.forEach((r) => add('떠난 멤버 근황', { key: `alumni:${path}:${i}:0:${r.id}`, label: r.label, kind: 'outsider', trig: 'outsider', topic: 'alumni', tone: r.id === 'line' ? 'line' : 'warm', eff: (R.alumni as unknown as { link: { effects: Record<string, Record<string, number>> } }).link.effects[r.id], line: r.id === 'line' })));
   for (const [kind, d] of Object.entries(FOLLOW_TEXT.dm)) for (const [rid2, x] of Object.entries(d.replies)) add('결과 후속 톡', { key: `fu:${kind}:0:${rid2}`, label: x.label, kind: 'member', trig: 'slot', topic: 'followup', tone: rid2 === 'line' ? 'line' : 'warm', eff: ((R.followup as unknown as { replies: Record<string, Record<string, Record<string, number | string>>> }).replies[kind] ?? {})[rid2], line: rid2 === 'line' });
   for (const ev of SJ.events) ev.options.forEach((o) => add('표승재 이벤트', { key: `sj:${ev.id}:0:${o.id}`, label: o.label, kind: 'member', trig: 'slot', topic: 'seungjae', tone: 'warm' }));
-  TUT.link.replies.forEach((r) => add('첫 주 LINK', { key: `tut:link1:0:${r.id}`, label: r.label, kind: 'member', trig: 'slot', topic: 'tutorial', tone: 'warm', eff: r.eff }));
+  TUT.link.replies.forEach((r) => add('첫 주 LINK', { key: `tut:link2:0:${r.id}`, label: r.label, kind: 'member', trig: 'slot', topic: 'tutorial', tone: 'warm', eff: r.eff, inline: { skill: tutLinkRewards('d2')[r.id]?.skill, rel: tutLinkRewards('d2')[r.id]?.rel, free: true } }));
   return rows;
 }

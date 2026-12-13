@@ -156,7 +156,7 @@ for(const answer of ['lesson','talk','later'])it('LINK는 다음 편성일에 �
  expect(n.chat!.threads.filter(t=>t.tpl==='studio:T01')).toHaveLength(2);
 });
 
-import {tutPick,type TutSlot} from '../src/core/tutscene';
+import {tutFlags,tutPick,type TutSlot} from '../src/core/tutscene';
 import {LINK_THREAD} from '../src/core/fixed4';
 import {openWeekReport} from '../src/core/opening';
 for(const link of ['time','front','none'])it('첫 주 대본과 미리 정한 일정 · '+link,()=>{
@@ -167,7 +167,7 @@ for(const link of ['time','front','none'])it('첫 주 대본과 미리 정한 �
  function drain(slot:Exclude<TutSlot,'intro'|'prologue'>){
   for(let i=0;i<25;i++){
    const v=tutPick(s,R,slot);if(!v)return;
-   if(v.choice&&!v.choice.picked)act.tut.choose(s,v.id,v.choice.options[0]!.id);
+   if(v.choice&&!v.choice.picked)act.tut.choose(s,v.id,(v.id==='d2.junhee'&&link!=='none'?v.choice.options.find(o=>o.id===link):undefined)?.id??v.choice.options[0]!.id);
    expect(act.tut.done(s,v.id)).toBe(true);seen.push(v.id);
   }
   throw Error('장면이 끝나지 않음');
@@ -181,7 +181,7 @@ for(const link of ['time','front','none'])it('첫 주 대본과 미리 정한 �
   play(s,w);
   if(d===6){expect(openWeekReport(s)).toBeTruthy();drain('report')}
   drain('night');
-  if(d===1&&link!=='none'){expect(act.t4.openLink(s)).toBe('T20');expect(act.chat.reply(s,LINK_THREAD,link)).toBe(true)}
+  if(d===1){expect(tutFlags(s)['junhee.ans']).toBe(link==='none'?'time':link);expect(act.t4.openLink(s)).toBe('T01');if(link!=='none'){expect(act.chat.reply(s,LINK_THREAD,link==='time'?'redial':'ask')).toBe(true);expect(act.chat.callChoose(s,'end')).toBe(true)}}
   if(d<6){for(const i of s.incidents)i.status='done';if(s.chat)s.chat.call=null;act.endDay(s);s=deserialize(serialize(s))}
  }
  expect(seen).toEqual(expect.arrayContaining(['d3.files','d4.morning','d5.office','d6.pick']));
