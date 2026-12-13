@@ -1,0 +1,133 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DEBUT! · 홈 A · 정적 디자인 기준</title><style>
+@font-face{font-family:p;src:url(../game/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)}
+*{box-sizing:border-box}
+body{background:#303033;color:#faf8f5;margin:0;font:500 15px/1.4 p,sans-serif;letter-spacing:-.025em;word-break:keep-all;--o:#ff895e;--m:#9ee7cc;--l:#aaa9ae;--line:#343337}
+
+button{cursor:default;touch-action:manipulation;background:none;color:inherit;border:0;padding:0;text-align:left;font:inherit;letter-spacing:inherit}
+button:active{opacity:.72}
+main{max-width:448px;background:#121214;margin:auto;height:100vh;height:100svh;display:flex;flex-direction:column;position:relative}
+aside,nav,.r,header,.slot,.mail,.msg,article{display:flex;align-items:center;justify-content:space-between;gap:9px}
+
+aside{background:#303033;padding:5px 9px}
+aside button{flex:1;text-align:center;padding:7px 0;font-size:13px;border-radius:6px}
+aside .on{background:#faf5ea;color:#151515;font-weight:750}
+header{padding:14px 5% 11px;font-size:13px;border-bottom:1px solid var(--line)}
+strong{font-size:23px;letter-spacing:-1px;font-weight:950;font-style:italic}
+em{color:var(--o);font-style:normal}
+small,.dim{font-size:13px;color:var(--l)}
+header button{display:flex;align-items:center;gap:6px}
+svg{width:21px;height:21px;vertical-align:middle;flex:none}
+
+section{padding:0 5% 16px;overflow:auto;flex:1;scrollbar-width:none}
+.res{width:100%;padding:14px 0;font-size:14px;font-weight:700}
+.res span{display:flex;align-items:center;gap:4px}
+.res svg{color:#bbb9bf;width:16px}
+.hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;width:100%;position:relative;background:linear-gradient(0deg,#15101ff5,#180e2255 58%,transparent),url(home-a/31.png) center 51%/cover;border-radius:12px;height:clamp(171px,25svh,235px);padding:17px;border:1px solid #ffffff29;overflow:hidden}
+.stamp{position:absolute;top:13px;left:14px;padding:5px 9px;background:#18141bd9;font-size:12px;font-weight:700;border-radius:5px}
+.hero b{font-size:23px;letter-spacing:-.04em;margin:3px 0}
+.hero .r{width:100%;font-size:14px}
+.hero .r svg{color:#171719;background:#fff;border-radius:50%;width:28px;height:28px;padding:4px}
+.hero small{color:#ffdbce;font-weight:650}
+
+h2{font-size:18px;letter-spacing:-.04em;margin:0}
+article{margin:21px 0 7px}
+article button{color:#bdbbc1;font-size:13px;padding:4px 0}
+.msg,.mail{padding:12px 0;width:100%;border-bottom:1px solid var(--line);gap:12px}
+.msg img,.mail img{width:43px;height:43px;object-fit:cover;border-radius:50%;background:#635052}
+.mail img{border-radius:7px}
+.fill{flex:1;min-width:0}
+.fill div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font-size:14px;color:#d0ced2}
+.msg small,.mail small{font-size:12px}
+.mint{color:var(--m)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{flex-direction:column;background:#242428;border-radius:9px;padding:13px;align-items:flex-start;gap:6px}
+.slot b{font-size:16px}
+.slot .r{width:100%;font-size:12px;color:#bfbdc4}
+.slot img,.rowface{width:29px;height:29px;border-radius:50%;background:#504846;margin-left:-5px;border:1px solid #2b292b}
+.faces{display:flex;padding-left:5px}
+.slot .r:last-child{margin-top:4px}
+.slot i{font-size:12px;color:#ff9284;font-style:normal}
+.cta{display:block;text-align:center;background:var(--o);font-weight:780;width:100%;border-radius:9px;color:#20150f;font-size:16px;padding:14px}
+footer{padding:10px 5% 0;box-shadow:0 -7px 14px #12121499}
+nav{padding:10px 0 14px}
+nav button{text-align:center;flex:1;position:relative;font-size:12px;color:#aaa9af}
+nav svg{display:block;margin:0 auto 4px;width:23px;height:23px}
+nav button:first-child{color:white;font-weight:700}
+nav u{position:absolute;top:-1px;left:calc(50% + 8px);width:7px;height:7px;background:var(--o);border-radius:50%}
+
+.paper{background:repeating-linear-gradient(#f6efe2 0 26px,#e9e4d9 26px 27px);color:#232224;border-radius:8px;padding:18px 16px 5px;position:relative;box-shadow:0 4px #b8b4aa;margin-bottom:11px}
+.paper:before{content:"";position:absolute;top:0;right:19px;background:#ef7146;width:17px;height:30px;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.week{width:100%;margin:15px 0 6px;border-bottom:1px solid #aaa6;padding-bottom:10px}
+.week span{text-align:center;font-size:12px;color:#676265;flex:1;padding:5px 0}
+.week b{display:block;font-size:16px;color:#212123}
+.week .now,.week .now b{background:#252428;color:white;border-radius:6px}
+.week .fri b{color:#c14826;text-decoration:underline;text-underline-offset:4px}
+.paper .slot{border-radius:0;flex-direction:row;background:none;width:100%;padding:13px 0;align-items:center}
+.paper .slot+.slot{border-top:1px dashed #4445}
+.paper small{color:#615d5b}
+.paper img{width:33px;height:33px;border-color:#eee;background:#d6cec2}
+.paper .fill{padding-left:9px}
+.paper .fill div{font-size:13px;color:#665f5a}
+.paper .fill em{color:#bd4523}
+
+.chart{display:block;background:#202128;width:100%;border-radius:11px;padding:16px;overflow:hidden}
+.chart strong{font-size:31px;font-style:normal;font-weight:800}
+.chart img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.chart>svg{width:100%;height:72px;display:block;margin:8px 0}
+.chart .fill{padding-left:4px}
+.chart .quote{border-top:1px solid #ffffff21;padding-top:11px;margin-top:9px;font-size:14px}
+.quote small{display:block;margin-bottom:4px}
+
+#shade{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:4}
+#shade[hidden]{display:none}
+dialogbox{width:100%;padding:22px 6%;background:#242428;border-radius:18px 18px 0 0;max-height:95%;overflow:auto;line-height:1.65}
+dialogbox .r{margin-bottom:13px}
+dialogbox button{padding:7px}
+dialogbox .cta{padding:13px;margin-top:10px}
+dialogbox p{color:#dcdbdf}
+dialogbox img{width:100%;height:133px;object-fit:cover;border-radius:7px}
+dialogbox .r img{width:42px;height:42px}
+.note{width:100%;background:#262428;padding:13px;border-left:3px solid var(--o);border-radius:4px;font-size:14px;margin-top:12px}
+
+@media(max-width:360px),(max-height:800px){article{margin:12px 0 4px}
+.msg,.mail{padding:9px 0}
+.slot{padding:10px}
+.slot b{font-size:15px}
+.slot img{width:24px;height:24px}
+.res{font-size:13px;padding:10px 0}
+.hero{height:175px}
+.chart>svg{height:54px}
+.week{gap:3px}
+.paper{padding:12px}
+.paper .slot{padding:9px 0}
+header{padding:9px 5%}
+nav{padding:9px 0}
+.cta{padding:11px}
+.hero b{font-size:20px}
+}
+
+@media(min-height:801px) and (max-height:889px){.hero{height:23svh}
+.msg,.mail{padding:10px 0}
+.chart>svg{height:58px}
+.chart{padding:13px}
+article{margin:15px 0 6px}
+.res{padding:12px 0}
+}
+.week .now{background:#252428}
+button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+</style><!-- 화면 기준 전용. 실제 이동 규칙은 home-schedule-2026-12-13.md 참조 --><main><header><div class="r"><b style="font-size:15px;line-height:32.2px">DAY 10</b>　수</div><button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3H20V21H4ZM2 8H6M2 16H6M14 3V11L16 9L18 11V3"></path></svg> 수첩</button>
+</header><section><button class="r res" disabled=""><em>D-18</em><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V18Q4 14 12 14T20 18V21M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path></svg>1,383</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H21V19H3ZM7 7V4H17V7M16 12H21V15H16Z"></path></svg>300만 원</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L4 14H11L10 21L20 9H13Z"></path></svg>40분</span></button>
+<button class="hero" disabled=""><span class="stamp">✉　MAIL　·　오늘 18시 마감</span><small>금요일 15:00　·　전원</small><b>청년문화제 출연 제안</b><span class="r">예상 순수입　+25만 원<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20M13 5L20 12L13 19"></path></svg></span></button>
+<article><h2>도착한 소식</h2><button class="" disabled="">수첩에 모아보기　›</button>
+</article><button class="msg" disabled=""><img alt="" src="../game/public/roster/pixel/portrait/T02.png"><span class="fill"><b>진태건</b>　<small>LINK</small><div>매니저님 금요일 오후 비워 둘까요?</div></span><small>08:12</small></button>
+<button class="mail" disabled=""><img src="home-a/48.png" alt=""><span class="fill"><b>후렴 원테이크</b>　<small>PULSE</small><div>어젯밤부터 조회수가 늘고 있어요.</div></span><b class="mint">↗ 318%</b></button>
+<article><h2>오늘의 일정</h2><button class="" disabled="">주간 일정　›</button>
+</article><div class="slots"><button class="slot" disabled=""><span class="r">오전　10:00<i>댄스 ↑</i></span><b>합동 안무 연습</b><span class="r"><span class="faces"><img alt="" src="../game/public/roster/pixel/portrait/T01.png"><img alt="" src="../game/public/roster/pixel/portrait/T02.png"><img alt="" src="../game/public/roster/pixel/portrait/T03.png"><img alt="" src="../game/public/roster/pixel/portrait/T20.png"></span>전원</span></button>
+<button class="slot" disabled=""><span class="r">오후　14:00<i>보컬 ↑</i></span><b>보컬 트레이닝</b><span class="r"><span class="faces"><img alt="" src="../game/public/roster/pixel/portrait/T03.png"><img alt="" src="../game/public/roster/pixel/portrait/T20.png"></span>2인</span></button>
+</div></section><footer><button class="cta" disabled="">오전 일정 시작하기　→</button>
+<nav><button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"></path></svg>홈</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20Q22 4 22 6V16Q22 18 20 18H10L4 22V18Q2 18 2 16V6Q2 4 4 4M7 11h1m4 0h1m4 0h.2"></path></svg><u></u>LINK</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12H6L10 3L14 21L18 12H22"></path></svg><u></u>PULSE</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5H22V19H2ZM2 6L12 14L22 6"></path></svg><u></u>메일</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3H16V21M16 10H21V21H2M8 7H12M8 11H12M8 15H12"></path></svg>사무실</button>
+</nav></footer></main></html>
