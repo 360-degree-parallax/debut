@@ -33,7 +33,7 @@ export function untilText(s: GameState, day: number, dn: DayName = plainDay): st
 /** 소요 시간 글(30분 · 3시간 · 1시간 30분). */
 export function minutesText(min: number): string {
   const h = Math.floor(min / 60), m = min % 60;
-  return h && m ? fill(PT.time.hourMin, { h: String(h), m: String(m) }) : h ? fill(PT.time.hour, { n: String(h) }) : fill(PT.time.min, { n: String(m) });
+  return h && m ? fill(PT.time.hourMin, { n: String(h), m: String(m) }) : h ? fill(PT.time.hour, { n: String(h) }) : fill(PT.time.min, { n: String(m) });
 }
 
 // ── 메일함 목록 ────────────────────────────────────────────

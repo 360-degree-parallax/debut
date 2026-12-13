@@ -49,10 +49,11 @@ import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
+import { Post, postTabBadge } from './Post';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { getWallet } from './wallet-store';
-import { mailTabBadge, pulseTabBadge, type Badge } from './badges';
+import { pulseTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
 import { Chat, IncomingCall } from './Chat';
 import { Storefront } from './Office';
@@ -206,7 +207,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), pulse: pulseTabBadge(s), mail: mailTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
+  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -273,7 +274,9 @@ export function App() {
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
-        <NewsPane s={s} run={run} mode={tab === 'mail' ? 'mail' : 'pulse'} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+        {tab === 'mail'
+          ? <Post s={s} run={run} goNote={goNoteHome} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+          : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
