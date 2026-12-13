@@ -2,21 +2,21 @@
   "status": "가안",
   "_todo": "codex",
   "_about": "DEC-147 실시간 재화 화면 글. 이름은 아직 정하지 않음 — 「기력」은 게임 안 매니저 수치라 쓰지 않음. 값이 「(자리글)」인 칸을 Codex가 채우고, 다 채우면 _todo를 지움. {n} {time} {left} {cap} {max} 자리는 화면이 채움. 실제 광고가 아님(대역).",
-  "chip": { "name": "(자리글) 재화", "_todo_name": "codex", "full": "(자리글) 가득", "_todo_full": "codex", "next": "(자리글) {time} 뒤 +1", "_todo_next": "codex", "label": "(자리글) 재화 {n}/{max}", "_todo_label": "codex" },
+  "chip": { "name": "활력", "_todo_name": "codex", "full": "가득", "_todo_full": "codex", "next": "{time} 뒤 +1", "_todo_next": "codex", "label": "활력 {n}/{max}", "_todo_label": "codex" },
   "modal": {
-    "title": "(자리글) 오늘은 여기까지", "_todo_title": "codex",
-    "body": "(자리글) 하루를 시작하려면 재화가 1 필요해요.", "_todo_body": "codex",
-    "wait": "(자리글) 다음 1이 차기까지 {time}", "_todo_wait": "codex",
-    "ad": "(자리글) 광고 보고 채우기", "_todo_ad": "codex",
-    "adLeft": "(자리글) 오늘 {left}번 남음", "_todo_adLeft": "codex",
-    "adNone": "(자리글) 오늘 광고는 다 봤어요", "_todo_adNone": "codex",
-    "pass": "(자리글) 매니저 패스가 있으면 더 많이 모아 둘 수 있어요", "_todo_pass": "codex",
-    "close": "(자리글) 닫기", "_todo_close": "codex"
+    "title": "오늘은 여기까지", "_todo_title": "codex",
+    "body": "하루를 시작하려면 활력이 1 필요해요.", "_todo_body": "codex",
+    "wait": "다음 1이 차기까지 {time}", "_todo_wait": "codex",
+    "ad": "광고 보고 채우기", "_todo_ad": "codex",
+    "adLeft": "오늘 {left}번 남음", "_todo_adLeft": "codex",
+    "adNone": "오늘 광고는 다 봤어요", "_todo_adNone": "codex",
+    "pass": "매니저 패스가 있으면 더 많이 모아 둘 수 있어요", "_todo_pass": "codex",
+    "close": "닫기", "_todo_close": "codex"
   },
   "ad": {
-    "title": "(자리글) 광고", "_todo_title": "codex",
-    "playing": "(자리글) 광고 보는 중… {n}", "_todo_playing": "codex",
-    "confirm": "(자리글) 다 봤어요", "_todo_confirm": "codex",
-    "done": "(자리글) +{n} 채웠어요", "_todo_done": "codex"
+    "title": "광고", "_todo_title": "codex",
+    "playing": "광고 보는 중… {n}", "_todo_playing": "codex",
+    "confirm": "다 봤어요", "_todo_confirm": "codex",
+    "done": "+{n} 채웠어요", "_todo_done": "codex"
   }
 }
