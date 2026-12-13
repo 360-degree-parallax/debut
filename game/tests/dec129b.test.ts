@@ -67,12 +67,12 @@ describe('값', () => {
     expect(B.levels.big.extraCard).toBe(true);
     expect(B.levels.normal.extraCard).toBe(false);
   });
-  it('글: 자리글 + _todo codex, 숨김 낱말 · 숫자 없음', () => {
+  it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 없음', () => {
     expect((budgetJson as { _todo?: string })._todo).toBe('codex');
     const texts: string[] = [];
     const walk = (o: unknown, k = '') => { if (typeof o === 'string') { if (!k.startsWith('_') && k !== 'status') texts.push(o); } else if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) walk(v, kk); };
     walk(budgetJson);
-    for (const t of texts.filter((x) => !x.startsWith('draft'))) { expect(t).toMatch(/^\(자리글\)/); expect(t).not.toMatch(HIDDEN); expect(t).not.toMatch(/[0-9]/); }
+    for (const t of texts.filter((x) => !x.startsWith('draft'))) { expect(t.trim().length).toBeGreaterThan(0); expect(t).not.toMatch(/자리글/); expect(t).not.toMatch(HIDDEN); expect(t).not.toMatch(/[0-9]/); }
   });
 });
 
