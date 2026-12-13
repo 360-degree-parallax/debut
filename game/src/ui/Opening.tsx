@@ -379,7 +379,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
   // 해설 → (대표 줄) → 첫 인사에서는 멤버가 한 줄씩 말함(카드에 있던 인사 글을 그대로 대사로)
   const lines = [{ who: '', name: '', text: v.narration }, ...v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text })), ...v.members.map((m) => ({ who: m.id, name: m.name, text: m.greet }))];
   return (
-    <VnStage
+    <VnStage state={s}
       key={v.step}
       controls={v.step !== 'name'}
       label={v.narration}

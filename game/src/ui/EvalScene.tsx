@@ -29,7 +29,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const speaker=s.members.find(m=>m.id===reaction?.id);
   const scene = 'scene/ceo-office.png';
   return (
-    <VnStage
+    <VnStage state={s}
       label={v.name}
       modal="wide"
       bg={hasArt(scene) ? scene : null}

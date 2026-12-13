@@ -478,7 +478,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
     const who = inc.members[0] ?? '';
     const lines = msg?.text ? [{ who, name: who ? nameOf(s, who) : '', text: msg.text }] : [];
     return (
-      <VnStage
+      <VnStage state={s}
         key={inc.uid}
         label={def.title}
         modal="urgent"

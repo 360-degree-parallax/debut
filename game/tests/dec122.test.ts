@@ -97,16 +97,3 @@ describe('④ 코치 「건너뛰기」 = 안내만 끔', () => {
     expect(coachStep(st, R)).not.toBeNull();
   });
 });
-
-describe('3b 작은 화면 + 선택지: 틀 최소 높이 · 상반신 숨김', () => {
-  it('선택지가 커서 틀이 줄어들면 compact · 틀 높이 210 이상, 넉넉하면 compact 아님', async () => {
-    const { vnLayout, COMPACT_FRAME_MIN } = await import('../src/ui/vn-logic');
-    const tight = vnLayout({ vw: 320, vh: 568, reserved: 22 + 16 + 60 + 230, bust: true });
-    expect(tight.compact).toBe(true);
-    expect(tight.frameH).toBeGreaterThanOrEqual(COMPACT_FRAME_MIN);
-    const roomy = vnLayout({ vw: 390, vh: 844, reserved: 98, bust: true });
-    expect(roomy.compact).toBe(false);
-    const small = vnLayout({ vw: 320, vh: 568, reserved: 98, bust: true });
-    expect(small.compact).toBe(false);
-  });
-});

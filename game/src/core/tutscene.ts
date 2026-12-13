@@ -1,6 +1,7 @@
 // 첫 주(DAY 1~7) 대본 장면(Codex 대본 2026-12-12, docs/text-handoff/codex-day1~7-*.md). 화면 · 브라우저 API · 난수 없음 — 상태를 읽어 「어느 장면 · 어느 분기」만 고르고, 고른 답 · 장면 끝 기록만 저장한다.
 // 글 = data/tutorial-scenes.json(Codex 원문 그대로, 줄만 나눔). 분기 칸 = FixedState.flags(문자열 칸, 선택 · 없으면 기본 분기). 새 저장(FixedState.script)만 — 옛 저장 · 시험용 직접 시작은 예전 흐름 그대로.
 // 숨김 값(관계 · 기질 · 포텐 · 성공 확률 등)은 조건에도 글에도 쓰지 않는다. 조건은 실제로 일어난 일(기록 · 선택 · 게시 · 연락)만 읽는다.
+import { REL_LABEL, SKILL_LABEL } from './labels';
 import scenesJson from '../../data/tutorial-scenes.json';
 import tutorialJson from '../../data/tutorial.json';
 import { render } from '../text/josa';
@@ -13,10 +14,11 @@ import { hasBlocking } from './incidents';
 import type { FixedState, GameState } from './model';
 import { isFixed4, openWeekReport } from './opening';
 import { hashStr } from './rng';
-import { payTalk, rewardOf, skillHint, type RelBy, type RewardMeta } from './talk';
+import { skillName, payTalk, rewardOf, skillHint, type RelBy, type RewardMeta } from './talk';
 
 export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
-export interface TutLine { speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean }
+/** kind · emote · cam = 대본 로그 줄 표시(DEC-150, 없으면 who 빈 글 = 지문 · 있으면 대사). emote = 머리 위 감정 아이콘 · cam = 이 사람 쪽으로 살짝 */
+export interface TutLine { page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 /** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
 export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
 export interface TutEnd { input?: string; go?: string; label?: string }
@@ -195,8 +197,8 @@ export function tutCond(st: GameState, R: Rules, expr: string | undefined): bool
 }
 
 // ── 장면 보기 ────────────────────────────────────────
-export interface TutLineView { speakerphone?: boolean; who: string; name: string; text: string; mood?: string }
-export interface TutOptView { id: string; label: string; sub?: string; /** 답 앞의 작은 기술 이름(DEC-138) */ skill?: string; lines: TutLineView[] }
+export interface TutLineView { page?: string; focus?: string; speakerphone?: boolean; who: string; name: string; text: string; mood?: string; kind?: 'note' | 'inner'; emote?: string; cam?: string }
+export interface TutOptView { gains?: ChoiceGain[]; id: string; label: string; sub?: string; /** 답 앞의 작은 기술 이름(DEC-138) */ skill?: string; lines: TutLineView[] }
 export interface TutView {
   id: string; slot: TutSlot; art: string; chapter: string;
   lines: TutLineView[]; choice: { id: string; options: TutOptView[]; picked: string | null } | null; after: TutLineView[];
@@ -205,8 +207,27 @@ export interface TutView {
   time?: string;
   /** 고른 뒤 한 줄 결과(관계 · 기술 경험, 이미 준 것만) */
   result?: string;
+  /** 고른 답이 실제로 바꾼 공개 관계 값(호감도 c · 신뢰도 r · 경계심 g)만 — 대본 로그 결과 줄용(DEC-150). 숨김 값 없음, 바뀐 게 없으면 없음 */
+  rel?: TutRelDelta[];
   /** 기록 한 줄(rec)이 이 장면에 보였나 — 끝나면 밤 화면의 「오늘 기록」 상자는 겹치지 않게 접음 */
   rec: boolean;
+}
+/** 멤버 한 명의 공개 관계 값 변화(0은 빠짐) */
+export interface TutRelDelta { who: string; c?: number; r?: number; g?: number }
+/** 칸에 남긴 `T02:c1,r2;T03:g-1` 모양 글 → 변화 목록. 모양이 틀리면 건너뜀 */
+export function parseRel(s: string | undefined): TutRelDelta[] {
+  const out: TutRelDelta[] = [];
+  for (const seg of (s ?? '').split(';')) {
+    const cut = seg.indexOf(':');
+    if (cut <= 0) continue;
+    const d: TutRelDelta = { who: seg.slice(0, cut) };
+    for (const b of seg.slice(cut + 1).split(',')) {
+      const m = /^([crg])(-?\d+(?:\.\d+)?)$/.exec(b);
+      if (m && Number(m[2])) d[m[1] as 'c' | 'r' | 'g'] = Number(m[2]);
+    }
+    if (d.c || d.r || d.g) out.push(d);
+  }
+  return out;
 }
 const NAMED_NPC = TS.roles;
 
@@ -241,7 +262,7 @@ function view1(st: GameState, R: Rules, l: TutLine, vars: Record<string, string>
   }
   const text = render(l.text, vars) ?? l.text.replace(/\{[^}]*\}/g, '');
   const name = l.name ?? (l.who ? memberName(st, l.who) ?? NAMED_NPC[l.who] ?? '' : '');
-  return { who: l.who, name, text, ...(l.speakerphone ? { speakerphone: true } : {}), ...(l.mood ? { mood: l.mood } : {}) };
+  return { who: l.who, name, text, page: l.page, focus: l.focus, ...(l.speakerphone ? { speakerphone: true } : {}), ...(l.mood ? { mood: l.mood } : {}), ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) };
 }
 const lines = (st: GameState, R: Rules, ls: TutLine[] | undefined, out: { rec: boolean }): TutLineView[] => {
   const v = tokens(st);
@@ -254,16 +275,37 @@ function optMeta(sc: TutScene, o: TutOpt, R: Rules): RewardMeta | null {
   return rewardOf({ key: `tut:${sc.id}:${o.id}`, label: o.label, kind: 'member', topic: 'tutorial', inline: { skill: o.skill, rel: o.rel, free: o.free, noExp: o.noExp } }, R);
 }
 /** 장면 하나를 화면용으로(조건에 안 맞는 줄은 뺌, 이미 고른 답은 picked). */
+interface ChoiceGain { label: string; direction: 'up' | 'down' }
+
+/** 같은 지급 함수를 복사본에만 적용해 일일 한도, 재지급 방지, 상한을 반영한다. */
+function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
+  const meta = optMeta(sc, o, R);
+  if (!meta || !sc.choice?.to) return {};
+  const talkId = `tut:${sc.id}`;
+  const result = payTalk(structuredClone(st), R, { key: `${talkId}:${o.id}`, talkId, label: o.label, meta, targets: [sc.choice.to] });
+  const gains: ChoiceGain[] = [];
+  if (result?.exp) gains.push({label: skillName(result.exp.skill), direction: 'up'});
+  for (const part of result?.parts ?? []) {
+    if (part.skill) gains.push({label: SKILL_LABEL[part.skill.id], direction: 'up'});
+    for (const [k, label] of [['c', REL_LABEL.chemi], ['r', REL_LABEL.rapport], ['g', REL_LABEL.guard]] as const) {
+      const by = part[k];
+      if (by) gains.push({label, direction: by > 0 ? 'up' : 'down'});
+    }
+  }
+  return { skill: skillHint(st, R, meta, talkId), gains };
+}
+
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
   const result = ch && picked ? tutFlags(st)[`r:${sc.id}.${ch.id}`] : undefined;
+  const rel = ch && picked ? parseRel(tutFlags(st)[`rp:${sc.id}.${ch.id}`]) : [];
   return {
-    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}),
+    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}),
     id: sc.id, slot: sc.slot, art: sc.art ?? 'tut/office', chapter: sc.chapter ?? '',
     lines: lines(st, R, sc.lines, out),
-    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : { skill: skillHint(st, R, optMeta(sc, o, R), `tut:${sc.id}`) }), lines: lines(st, R, o.lines, out) })) } : null,
+    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : previewChoice(st, R, sc, o)), lines: lines(st, R, o.lines, out) })) } : null,
     after: lines(st, R, sc.after, out),
     end: sc.end ?? null,
     rec: out.rec,
@@ -320,6 +362,9 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   if (R && meta && sc.choice.to) {
     const res = payTalk(st, R, { key: `tut:${sc.id}:${opt.id}`, talkId: `tut:${sc.id}`, label: opt.label, meta, targets: [sc.choice.to] });
     if (res?.text) setFlag(st, `r:${sc.id}.${sc.choice.id}`, res.text);
+    // 공개 관계 값 변화만 구조로 남김(대본 로그 결과 줄 · DEC-150). 기술 · 숨김 값은 안 남김
+    const rp = (res?.parts ?? []).flatMap((x) => { const b = (['c', 'r', 'g'] as const).filter((k) => x[k]).map((k) => `${k}${x[k]}`); return b.length ? [`${x.member}:${b.join(',')}`] : []; }).join(';');
+    if (rp) setFlag(st, `rp:${sc.id}.${sc.choice.id}`, rp);
   }
   return true;
 }

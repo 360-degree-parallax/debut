@@ -13,13 +13,9 @@
     "skip": "대화 건너뛰기",
     "head": "대화",
     "vn": {
-      "log": "지난 대화",
       "auto": "자동",
       "skip": "SKIP",
-      "menu": "메뉴",
-      "close": "닫기",
       "me": "나",
-      "logHead": "대화 기록",
       "chapterDay": "DAY {n}",
       "chapterIntro": "DAY 1 · 출근 첫날"
     }

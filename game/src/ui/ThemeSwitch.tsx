@@ -4,13 +4,17 @@ import { bgmOn, bgmVol, setBgm, setBgmVol } from './bgm';
 import { play, setSfx, setSfxVol, sfxOn, sfxVol } from './sfx';
 import { readTyping, saveTyping } from './typing';
 import { readStillArt, saveStillArt } from './still-art';
+import { readResultLines, saveResultLines } from './result-pref';
 import aliasJson from '../../data/expression-alias.json';
+import logUi from '../../data/script-log-ui.json';
 
 const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
+const RESULT_LABEL = logUi.resultSetting; // 「(자리글)」 → Codex
 
 export function ThemeSwitch() {
   const [typing, setTyping] = useState(() => readTyping());
   const [still, setStill] = useState(() => readStillArt());
+  const [resultLine, setResultLine] = useState(() => readResultLines());
   const [sfx, setSfxState] = useState(() => sfxOn());
   const [vol, setVol] = useState(() => sfxVol());
   const [bgm, setBgmState] = useState(() => bgmOn());
@@ -30,6 +34,14 @@ export function ThemeSwitch() {
         <div class="theme-seg">
           {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
             <button key={label} role="radio" aria-checked={still === v} class={still === v ? 'on' : ''} onClick={() => { saveStillArt(v); setStill(v); }}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div class="theme-row" role="radiogroup" aria-label={RESULT_LABEL}>
+        <span class="theme-label">{RESULT_LABEL}</span>
+        <div class="theme-seg">
+          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
+            <button key={label} role="radio" aria-checked={resultLine === v} class={resultLine === v ? 'on' : ''} onClick={() => { saveResultLines(v); setResultLine(v); }}>{label}</button>
           ))}
         </div>
       </div>

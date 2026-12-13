@@ -19,7 +19,7 @@ export function FirstWeek({ s, run, go, view, modal }: { s: GameState; run: Run;
   const done = () => run((x) => act.fw.seen(x, v.key));
   const scene = sceneArtOf(v.scene);
   return (
-    <VnStage
+    <VnStage state={s}
       key={v.key}
       label={FW.ui.head}
       class={`fw ${v.modal ? 'fw-modal' : ''}`}
