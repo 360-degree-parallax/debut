@@ -44,7 +44,7 @@ export function Shop({ back, dev }: { back: () => void; dev: boolean }) {
       </div>
       <h2 class="sh-title">{T.title}</h2>
       <div class="sh-bals">
-        <div class="sh-bal"><span class="muted small">{T.balanceStory}</span><b class="sh-num">{G.story} {num(storyTotal(w))}</b>{w.storyPaid > 0 && <span class="muted small">{T.paidNote} <span class="sh-num">{num(w.storyPaid)}</span></span>}</div>
+        {storyTotal(w) > 0 && <div class="sh-bal"><span class="muted small">{T.balanceStory}</span><b class="sh-num">{G.story} {num(storyTotal(w))}</b>{w.storyPaid > 0 && <span class="muted small">{T.paidNote} <span class="sh-num">{num(w.storyPaid)}</span></span>}</div>}
         <div class="sh-bal"><span class="muted small">{T.balanceChat}</span><b class="sh-num">{G.chat} {num(chatTotal(w))}</b>{w.chatFree > 0 && <span class="muted small">{T.freeNote} <span class="sh-num">{num(w.chatFree)}</span></span>}</div>
       </div>
 

@@ -39,6 +39,7 @@ import './dayhand.css';
 import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
+import { gateDay } from './VigorGate';
 import { BadgeMark } from './BadgeMark';
 import { ForecastTag } from './Signpost';
 import { CardBoard, type CardRow } from './CardBoard';
@@ -762,7 +763,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}
         </div>
-        <MainBar label={H.endDay} kind="go" note={openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined} onClick={() => { play('tap'); run((x) => act.endDay(x)); }} />
+        <MainBar label={H.endDay} kind="go" note={openCount ? '답하지 않은 연락은 밤에 멤버가 알아서 정한다.' : undefined} onClick={() => { play('tap'); gateDay(s, run, (x) => act.endDay(x)); }} />
       </div>
     );
   } else {
