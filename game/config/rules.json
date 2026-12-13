@@ -1599,9 +1599,9 @@
       "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 A — 지난 상태 메시지 기록 최대 줄 수(저장 크기)"
     },
     "relStage": {
-      "value": { "cuts": [55, 65, 75, 85] },
+      "value": { "cuts": [45, 55, 65, 75] },
       "status": "가안",
-      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 B — 관계 5단계 경계. 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3 (시작값 40 · 50 · 35 → 약 52 = 첫 단계). 단계가 오르면 프로필 바뀜 고리가 켜짐"
+      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 B — 관계 5단계 경계. 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3 (시작값 40 · 50 · 35 → 약 52 = 첫 단계). 단계가 오르면 프로필 바뀜. DEC-154: 시작값을 약 10 낮춰 경계도 10씩 내림(오르는 속도 · 시작 단계는 그대로, 준희만 1단계에서 시작) 고리가 켜짐"
     }
   },
   "activity": {
@@ -3090,13 +3090,13 @@
     "paidKeep": { "value": 400, "status": "가안", "source": "DEC-138 ③ — 중복 지급을 막으려고 남기는 지급 기록 개수" },
     "start": {
       "value": {
-        "T01": { "chemi": 38, "rapport": 42, "guard": 40 },
-        "T02": { "chemi": 35, "rapport": 48, "guard": 35 },
-        "T03": { "chemi": 40, "rapport": 40, "guard": 45 },
-        "T20": { "chemi": 47, "rapport": 45, "guard": 20 }
+        "T01": { "chemi": 28, "rapport": 32, "guard": 50 },
+        "T02": { "chemi": 25, "rapport": 38, "guard": 45 },
+        "T03": { "chemi": 30, "rapport": 30, "guard": 55 },
+        "T20": { "chemi": 37, "rapport": 35, "guard": 28 }
       },
       "status": "확정",
-      "source": "DEC-138 ② — 새 저장 고정 4인 시작값(호감 chemi · 신뢰 rapport · 경계 guard). 배정 직후 첫 선택 전 한 번"
+      "source": "DEC-138 ② · DEC-154(사용자 2026-12-13 A안: 호감 · 신뢰 각 −10, 경계 +10, 07-ideation/relation-start-values-2026-12-13.md) — 새 저장 고정 4인 시작값(호감 chemi · 신뢰 rapport · 경계 guard). 배정 직후 첫 선택 전 한 번"
     },
     "startExp": {
       "value": { "route": 4, "coord": 4, "mind": 4, "coach": 4 },

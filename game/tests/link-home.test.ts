@@ -4,7 +4,7 @@ import { RULES as R } from '../src/core/config';
 import { CHAT, ensureChat, photoIds, photoLabel, photoPool, profileOf, refreshProfiles, relScore, relStageOf, stageDef, stageOfMember } from '../src/core/chat';
 import { linkLists, linkTabBadge, unreadMine, isFresh } from '../src/ui/link-rooms';
 import { pfpPath } from '../src/ui/Pfp';
-import { newTestGame } from '../src/game';
+import { act, newStoryGame, newTestGame } from '../src/game';
 import { deserialize, serialize } from '../src/core/save';
 
 const rel = (chemi: number, rapport: number, guard: number) => ({ chemi, rapport, guard });
@@ -35,9 +35,11 @@ describe('관계 단계(가안 경계)', () => {
     expect(relStageOf(rel(c, c, 100 - c), R)).toBe(1);
     expect(relStageOf(rel(c - 1, c - 1, 100 - c + 1), R)).toBe(0);
   });
-  it('시작 값(호감 40 · 신뢰 50 · 경계 35)은 첫 단계', () => {
-    const st = newTestGame(7);
-    for (const m of st.members) expect(stageOfMember(st, m.id, R)).toBe(0);
+  it('고정 4인 시작값(DEC-154): 준희만 1단계, 나머지는 첫 단계', () => {
+    const st = newStoryGame(7);
+    act.nameCompany(st, '온결엔터');
+    expect(act.prologue(st, '한결', 'f', 'nerve')).toBe(true);
+    for (const m of st.members) expect(stageOfMember(st, m.id, R)).toBe(m.id === 'T20' ? 1 : 0);
     expect(stageDef(99)).toBe(stageDef(R.chat.relStage.cuts.length));
   });
 });

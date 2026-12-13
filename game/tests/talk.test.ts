@@ -36,10 +36,10 @@ describe('시작값(고정 4인 · 새 저장)', () => {
     expect(st.day).toBe(0);
     const want = R.talk.start;
     expect(first.assignment.members.sort()).toEqual(['T01', 'T02', 'T03', 'T20']);
-    expect(rel(st, 'T01')).toEqual({ c: 38, r: 42, g: 40 });
-    expect(rel(st, 'T02')).toEqual({ c: 35, r: 48, g: 35 });
-    expect(rel(st, 'T03')).toEqual({ c: 40, r: 40, g: 45 });
-    expect(rel(st, 'T20')).toEqual({ c: 47, r: 45, g: 20 });
+    expect(rel(st, 'T01')).toEqual({ c: 28, r: 32, g: 50 });
+    expect(rel(st, 'T02')).toEqual({ c: 25, r: 38, g: 45 });
+    expect(rel(st, 'T03')).toEqual({ c: 30, r: 30, g: 55 });
+    expect(rel(st, 'T20')).toEqual({ c: 37, r: 35, g: 28 });
     for (const [id, v] of Object.entries(want)) expect(rel(st, id)).toEqual({ c: v.chemi, r: v.rapport, g: v.guard });
   });
   it('매니저 기술 경험: 동선 · 조율 · 마음 · 지도 각 4, 나머지 11개 0', () => {
@@ -51,9 +51,9 @@ describe('시작값(고정 4인 · 새 저장)', () => {
   });
   it('값은 rules.json talk에 확정으로 있음 · 저장을 거쳐도 그대로', () => {
     const j = (JSON.parse(JSON.stringify(R.talk)) as typeof R.talk);
-    expect(j.start.T01).toEqual({ chemi: 38, rapport: 42, guard: 40 });
+    expect(j.start.T01).toEqual({ chemi: 28, rapport: 32, guard: 50 });
     const back = deserialize(serialize(started(9)));
-    expect(rel(back, 'T20')).toEqual({ c: 47, r: 45, g: 20 });
+    expect(rel(back, 'T20')).toEqual({ c: 37, r: 35, g: 28 });
   });
 });
 
@@ -270,8 +270,8 @@ describe('수첩 멤버 카드: 관계 세 값 공개', () => {
     const st = started(41);
     const v = memberRel(st, 'T01')!;
     expect(v.bars.map((b) => b.label)).toEqual(['호감도', '신뢰도', '경계심']);
-    expect(v.bars.map((b) => b.value)).toEqual([38, 42, 40]);
-    expect(v.bars.map((b) => b.pct)).toEqual([38, 42, 40]);
+    expect(v.bars.map((b) => b.value)).toEqual([28, 32, 50]);
+    expect(v.bars.map((b) => b.pct)).toEqual([28, 32, 50]);
     expect(v.bars.find((b) => b.key === 'guard')!.openLower).toBe(true);
     expect(JSON.stringify(v)).not.toMatch(/케미|라포|가드|콤비|크랙|충성|기질|화법|포텐|신임|성공|%/);
   });

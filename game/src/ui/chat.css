@@ -170,6 +170,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .ai-tag { padding: 0 5px; border-radius: 999px; border: 1px solid var(--t-line-strong); font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-text-2); line-height: 1.5; }
 .ai-report { min-height: var(--tap); min-width: var(--tap); margin: -17px 0; padding: 0 6px; border: 0; background: transparent; color: var(--t-muted); font-size: var(--fs-2xs); cursor: pointer; text-decoration: underline; }
 .ai-report:disabled { text-decoration: none; cursor: default; }
+.wrap.app .ai-report { min-width: var(--tap); } /* tokens.css의 .wrap.app * { min-width: 0 }보다 세게: 글이 짧아도(「신고」) 누르는 칸 44px */
 .chat-sub { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 var(--sp-3); }
 
 /* 입력줄 하나: ＋(먼저 보내기 시트) · 글 칸(AI) · 보내기 */
