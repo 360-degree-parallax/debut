@@ -1,0 +1,80 @@
+{
+  "status": "가안",
+  "_about": "홈 A(스케줄 홈, 2026-12-13 확정) 고정 글. Claude 초안 — 사용자가 나중에 한꺼번에 고침. 변수: {n} {칸} {출처} {마감} {평가}. 숨김 값 낱말(AGENTS.md 「게임 개발」 목록)과 관계 값 옛 이름은 쓰지 않는다.",
+  "_todo": "codex",
+  "header": {
+    "notebook": "수첩",
+    "resTitle": "재화와 능력치",
+    "resHint": "누르면 자세히"
+  },
+  "res": {
+    "goal": "목표",
+    "fans": "팬덤",
+    "balance": "자금",
+    "vigor": "행동력",
+    "energy": "기력",
+    "chat": "대화권",
+    "team": "멤버 실력",
+    "shop": "상점 열기",
+    "close": "닫기",
+    "energyNote": "일정마다 기력이 든다.",
+    "goalDone": "{평가} 끝"
+  },
+  "hero": {
+    "stampOffer": "{출처} · {마감}",
+    "net": "예상 순수입",
+    "enter": "자세히 보기",
+    "next": "다음 일정",
+    "goal": "목표",
+    "channel": {
+      "mail": "MAIL",
+      "dm": "LINK"
+    },
+    "everyone": "전원",
+    "deadline": "{n}시 마감",
+    "deadlineMin": "{n}분 뒤 마감"
+  },
+  "news": {
+    "title": "도착한 소식",
+    "more": "수첩에 모아보기",
+    "empty": "새로 온 소식이 없다.",
+    "todo": "할 일",
+    "brief": "아침 소식",
+    "briefLine": "오늘 아침 브리핑",
+    "yesterday": "어제",
+    "needAnswer": "답 필요"
+  },
+  "sched": {
+    "title": "오늘의 일정",
+    "weekly": "주간 일정",
+    "am": "오전",
+    "pm": "오후",
+    "emptySlot": "비어 있다",
+    "pickSlot": "일정 고르기",
+    "all": "전원",
+    "n": "{n}인",
+    "startAm": "오전 일정 시작하기",
+    "startDay": "오늘 일정 시작하기",
+    "pick": "일정 정하기",
+    "weeklyHead": "주간 일정",
+    "back": "뒤로"
+  },
+  "detail": {
+    "back": "뒤로",
+    "offer": "들어온 제안",
+    "mail": "메일",
+    "pulse": "PULSE",
+    "brief": "오늘 아침 소식",
+    "put": "일정에 넣기",
+    "putDone": "일정에 넣었다",
+    "noRoom": "이 제안은 지금 넣을 수 없다."
+  },
+  "confirm": {
+    "title": "일정에 넣을까요?",
+    "body": "{칸}에 들어간다. 정산은 일정을 마친 뒤에 된다.",
+    "cancel": "취소",
+    "ok": "넣기",
+    "dup": "이미 일정에 넣은 제안이다.",
+    "full": "오전과 오후가 모두 차 있다."
+  }
+}
