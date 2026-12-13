@@ -462,6 +462,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
   }
+  // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
+  if (await page.locator('.chat-log').count()) {
+    await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
+    if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
+    else {
+      await inView('DAY 2 통화 뒤', '.chat-daygo');
+      await page.locator('.chat-daygo').click(); await page.waitForTimeout(100);
+      if (!(await page.locator('.pane-today').count()) || !(await page.locator('button:has-text("하루 마치기"), .wf-night .mainbtn.go').count())) errs.push('DAY 2 통화 뒤: 스케줄로 갔는데 하루 마치기 · 밤 버튼이 안 보임');
+      for (let i = 0; i < 4 && (await page.locator('.coach-skip').count()); i++) { await page.locator('.coach-skip').first().click(); await page.waitForTimeout(150); } // 튜토리얼 강조는 끔(아래 탭을 가리지 않게)
+    }
+  }
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
@@ -842,7 +853,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await o.first().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(1600);
       }
-      if (await page.locator('.chat-ai-row').count()) return true;
+      if (await page.locator('.chat-ai-row').count()) { await closeUrgent(); await closeLife(); return true; } // 방금 답한 사건의 결과 카드가 떠 있으면 닫음(안 닫으면 아래 눌림이 가려져 시간 초과)
       await page.locator('.chat-back').click().catch(() => {});
     }
     return false;
@@ -1269,6 +1280,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await o.first().click();
     await page.waitForTimeout(1600);
   }
+  // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
+  await closeUrgent(); await closeLife();
+  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 8000 });
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);

@@ -176,6 +176,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat.chat-in { position: relative; }
 .chat-composer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 .chat-plus { flex: none; box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); font-size: var(--fs-lg, 20px); line-height: 1; cursor: pointer; }
+.chat-daygo { flex: none; min-height: 44px; margin: 6px var(--sp-3); }
 .chat-plus.wide { width: 100%; flex: 1 1 auto; padding: 0 12px; font-size: var(--fs-sm); }
 .chat-ai-input:disabled, .chat-ai-fake { background: var(--t-surface-2); color: var(--t-muted); }
 .chat-ai-fake { text-align: left; text-overflow: ellipsis; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; cursor: pointer; }
