@@ -173,6 +173,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
+  const [firstOpen, setFirstOpen] = useState(false); // AI 입력줄이 보일 때 먼저 보내기를 한 줄로 접어 둠
   const sendFirst = (kind: string) => {
     play('send');
     let id: string | null = null;
@@ -181,6 +182,8 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
     const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
     if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
   };
+  const aiBarOn = aiOn && !waiting && incs.length === 0 && !typing && aiHide === 0; // AiChatBar의 idle과 같음(답할 대본 선택지가 있으면 AI 줄을 숨김)
+  const foldFirst = aiBarOn && !firstOpen;
   if (sub) {
     const close = () => setSub(null);
     return (
@@ -235,16 +238,22 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
           ))}
         </div>
       )}
-      {first && opts.length === 0 && incs.length === 0 && (
+      {first && opts.length === 0 && incs.length === 0 && (foldFirst ? (
+        <div class="chat-first-fold">
+          <button class="chat-first-btn" aria-expanded="false" onClick={() => setFirstOpen(true)}>먼저 보내기 · 오늘 남은 {first.left}번<i aria-hidden="true">▾</i></button>
+        </div>
+      ) : (
         <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
-          <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>
+          {aiBarOn
+            ? <button class="chat-first-btn open" aria-expanded="true" onClick={() => setFirstOpen(false)}>먼저 보내기 · 오늘 남은 {first.left}번<i aria-hidden="true">▴</i></button>
+            : <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>}
           {first.kinds.map((k) => (
-            <button key={k.id} class="chat-opt" disabled={k.disabled} onClick={() => sendFirst(k.id)}>
+            <button key={k.id} class="chat-opt" disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
               {k.label}<Fx text={k.hint} /><SkillTag text={k.skill} />
             </button>
           ))}
         </div>
-      )}
+      ))}
       {aiOn && <AiChatBar s={s} run={run} room={room} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
   );
@@ -264,18 +273,18 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: 
   const head = !prev || isNote(prev) || prev.from !== b.from;
   const tail = !next || isNote(next) || next.from !== b.from;
   const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span> : null;
+  const aiTail = !mine && b.ai !== undefined && (tail || next?.ai === undefined); // AI 답 묶음의 마지막 말풍선에만 AI · 신고 한 번
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
-        {!mine && b.ai !== undefined && <AiMark member={b.from} id={b.ai} text={b.text} />}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
         {typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
-      {!mine && time}
+      {!mine && (aiTail ? <span class="b-side">{time}<AiMark member={b.from} id={b.ai!} text={b.text} /></span> : time)}
     </div>
   );
 }

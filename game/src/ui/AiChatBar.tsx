@@ -16,7 +16,7 @@ export type AiSub = 'age' | 'attend' | 'shop';
 /** 답 말풍선 하나마다 입력 중을 보이는 시간(ms). 자동 시험(webdriver)에서는 0. */
 export const aiDelay = (): number => { try { if (navigator.webdriver) return 0; } catch { /* 환경 없음 */ } return R.aiChat.typingMs; };
 
-/** AI 말풍선 이름 옆 꼬리표 + 신고 버튼(눌러도 서버로 안 감, 이 기기에 기록만). */
+/** AI 말풍선 묶음(연속 AI 답)의 마지막 줄 시간 옆 꼬리표 + 신고 버튼(눌러도 서버로 안 감, 이 기기에 기록만). */
 export function AiMark({ member, id, text }: { member: string; id: number; text: string }) {
   const [done, setDone] = useState(() => isReported(member, id));
   return (

@@ -33,7 +33,7 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
   const e = s.manager.energy;
   const cells = Math.ceil(e / 25);
   const clock = clockLabel(s, R);
-  const date = `DAY ${s.day + 1} · ${WD[weekday(s.day, calOf(s, F))]} · ${partOf(s)}`;
+  const rest = ` · ${WD[weekday(s.day, calOf(s, F))]} · ${partOf(s)}`; // 좁은 화면(≤360px)에서는 DAY n만(CSS)
   return (
     <header class="sbar sb2">
       {note && <span class="sb-note">{note}</span>}
@@ -42,7 +42,7 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
           : clock?.kind === 'year' ? HAND_DATA.home.clock.year.replace('{n}', String(clock.year))
             : cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}
       </span>
-      <span class="sb-date">{date}</span>
+      <span class="sb-date">DAY {s.day + 1}<span class="sb-date-rest">{rest}</span></span>
       <VigorChip />
       <ChatChip />
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>

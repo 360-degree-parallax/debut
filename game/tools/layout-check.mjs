@@ -1092,13 +1092,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
   // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
-  for (let i = 0; i < 8 && !(await page.locator('.chat-first').count()); i++) {
+  for (let i = 0; i < 8 && !(await page.locator('.chat-first, .chat-first-fold').count()); i++) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (!(await o.count())) { await page.waitForTimeout(400); continue; }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 떠 있으면 먼저 닫음
     await o.first().click();
     await page.waitForTimeout(1600);
   }
+  // AI 입력줄이 보이면 먼저 보내기는 한 줄로 접혀 있음 → 접힌 모습을 보고 펼침
+  if (await page.locator('.chat-first-fold .chat-first-btn').count()) { await rec('채팅 방(먼저 보내기 접힘)'); await page.locator('.chat-first-fold .chat-first-btn').click(); await page.waitForTimeout(60); }
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
   if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
@@ -1146,9 +1148,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await room.click();
         await page.waitForTimeout(100);
         for (let k = 0; k < 3; k++) {
+          await closeUrgent(); await closeLife();
+          if (await page.locator('.chat-first-fold .chat-first-btn').count()) { await page.locator('.chat-first-fold .chat-first-btn').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
           const o = page.locator('.chat-first .chat-opt:not([disabled]), .chat-opts:not(.chat-first) .chat-opt:not([disabled])').first();
           if (!(await o.count())) break;
-          await closeUrgent(); await closeLife();
           await o.click({ timeout: 5000 }).catch(() => {});
           await page.waitForTimeout(1500);
         }
