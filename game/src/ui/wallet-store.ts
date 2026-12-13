@@ -46,3 +46,12 @@ export function useWallet(): Wallet {
 
 /** 사무실 탭 점: 오늘 출석을 안 했으면(정보 점, 숫자 없음). */
 export const attendBadge = (w: Wallet): Badge => (attendState(w, todayStr(), WR).todayDone ? null : { kind: 'dot' });
+
+/** 출석 광고 자리의 기다림 초. 자동 시험(webdriver) · 개발 모드(?dev)에서는 0 — 화면 검사가 빠르게. 실제 광고 SDK는 아직 없음. */
+export function adWaitSeconds(): number {
+  try {
+    if (navigator.webdriver) return 0;
+    if (import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev')) return 0;
+  } catch { /* 환경 없음 */ }
+  return WR.adStubSeconds;
+}
