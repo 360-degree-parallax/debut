@@ -295,3 +295,4 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 
 /* 휴대폰에서 입력 칸을 누를 때 화면이 확대된 채 남지 않게(2026-12-13 사용자): iOS는 16px보다 작은 입력 칸에 초점이 가면 저절로 확대함 */
 @media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+.modal-card > .sh-att { padding: 14px 16px 16px; } /* 앱 열 때 출석 팝업: 모달 안 여백 */
