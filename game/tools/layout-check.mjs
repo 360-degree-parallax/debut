@@ -1064,7 +1064,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
     await page.goto(URL_ + '?dev&seed=12345&vigorblock');
     await page.waitForTimeout(250);
-    if (await page.locator('.call-acts .ghost').count()) { await page.locator('.call-acts .ghost').first().click(); await page.waitForTimeout(80); } // 다시 열자 걸려 온 전화는 안 받고
+    for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
+      if (await page.locator('.call-modal .call-acts .ghost').count()) { await page.locator('.call-modal .call-acts .ghost').first().click(); await page.waitForTimeout(120); continue; }
+      if (await page.locator('.call-modal .chat-opt').count()) { await page.locator('.call-modal .chat-opt').first().click(); await page.waitForTimeout(120); continue; } // 받은 채로 저장된 통화는 답 하나로 끝냄
+      if (i >= 3) break;
+      await page.waitForTimeout(200);
+    }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 있으면 정리
     if (await page.locator('.wf-night .mainbtn.go').count()) {
       await page.locator('.wf-night .mainbtn.go').click();
