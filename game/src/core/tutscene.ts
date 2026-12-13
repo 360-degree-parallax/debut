@@ -7,7 +7,10 @@ import tutorialJson from '../../data/tutorial.json';
 import { render } from '../text/josa';
 import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
 import type { ChatLine, ChatThread } from './chat-model';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
+import { addNote, clueReady } from './notes';
+import { markSeen } from './replay';
+import { addTodo, syncTodos } from './todo';
 import { isTired, shown } from './feed';
 import { handActive } from './hand';
 import { hasBlocking } from './incidents';
@@ -26,6 +29,8 @@ export interface TutScene {
   id: string; day?: number; dayMin?: number; dayMax?: number; slot: TutSlot; art?: string; chapter?: string; when?: string; set?: Record<string, string>;
   /** 화면 시계(예: "15:10") — 없으면 그때 시각 */
   time?: string;
+  /** 수첩(DEC-153): 장면이 끝나면 적히는 것 — todo = 업무 장부 키(data/notebook-pages.json todos) */
+  book?: { todo?: string[]; note?: string[] };
   /** to = 이 장면 답의 관계 보상을 받는 멤버 */
   end?: TutEnd; calluse?: boolean; lines: TutLine[]; choice?: { id: string; to?: string; options: TutOpt[] }; after?: TutLine[];
 }
@@ -47,7 +52,10 @@ export const fixedOfT = (st: GameState): FixedState | null => (isFixed4(st) ? st
 export const tutFlags = (st: GameState): Record<string, string> => fixedOfT(st)?.flags ?? {};
 function setFlag(st: GameState, k: string, v: string): void {
   const f = fixedOfT(st);
-  if (f) (f.flags ??= {})[k] = v;
+  if (f) {
+    (f.flags ??= {})[k] = v;
+    syncTodos(st, (e) => tutCond(st, RULES, e)); // 공개 칸이 바뀌면 끝난 할 일에 체크(DEC-153 N3)
+  }
 }
 export const tutSeen = (st: GameState, id: string): boolean => !!tutFlags(st)[`s:${id}`];
 /** 대본 장면이 켜진 판: 새 저장 · 대본으로 시작함 · 「안내 건너뛰기」 아님 · 첫 주 안내 건너뛰기 아님. */
@@ -139,6 +147,7 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     return v === undefined ? !!flags[k!] : flags[k!] === v;
   }
   if (a.startsWith('seen:')) return tutSeen(st, a.slice(5));
+  if (a.startsWith('clue:')) return clueReady(st, a.slice(5)); // 수첩 단서가 다 모임(DEC-153 N7)
   const ans = junheeAns(st);
   const done = !!flags['junhee.done'];
   switch (a) {
@@ -375,8 +384,12 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');
+  markSeen(st, id);
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
+  for (const k of sc.book?.todo ?? []) addTodo(st, k);
+  for (const k of sc.book?.note ?? []) addNote(st, k);
+  syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
   if (view.rec) setFlag(st, `rec.${st.day}`, '1');
@@ -428,7 +441,7 @@ export function tutTask(st: GameState, task: string, members: string[] = [], gra
 /** 소개 · 프롤로그 장면을 봤음으로 적음(화면이 `keep`으로 직접 다뤄 장면 끝 기록이 없던 것) — 7일째 「인계」 · 「현관」 장면의 조건이 읽음. */
 export function tutIntroMark(st: GameState, ids: string[]): void {
   const f = fixedOfT(st);
-  if (f?.script) for (const id of ids) setFlag(st, `s:${id}`, '1');
+  if (f?.script) for (const id of ids) { setFlag(st, `s:${id}`, '1'); markSeen(st, id); }
 }
 
 /** 공식 글을 올렸다(대본 판 DAY 5만): 사진 · 예약 여부를 칸에 남김. 반응 장면 · 예약 대화가 이 칸과 실제 글을 함께 읽음. */

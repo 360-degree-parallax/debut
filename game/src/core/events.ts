@@ -1,5 +1,6 @@
 // 사건 처리 파이프라인: 중복 검사 → 값 1회 반영(0~100) → 접점 기록 → 기억 생성/해결 → 재분류 → 꼬리표.
 // 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
+import { syncMemNotes } from './notes';
 import type { Rules } from './config';
 import { noteActivity, noteGrowth, noteTraining } from './idol';
 import { noteMoney } from './ledger';
@@ -115,6 +116,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
     }
   }
   for (const m of ev.memories) addMemory(st, ev.id, ev.day, m);
+  if (ev.memories.length) syncMemNotes(st); // 수첩 관찰 노트(DEC-153 N4): 매니저에 대한 기억이 생긴 멤버의 노트
   for (const { owner, tags, targets } of ev.resolve ?? []) {
     resolveMemories(st, ev.day, (m) =>
       tags.includes(m.tag) && (!owner || m.owner === owner) && (!targets || targets.every((t) => m.targets.includes(t))),
