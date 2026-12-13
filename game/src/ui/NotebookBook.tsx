@@ -1,9 +1,11 @@
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
-import { BOOK_UI, scheduleRows } from '../core/book';
+import { BOOK_UI } from '../core/book';
+import { scheduleRows } from '../core/book-schedule';
 import { R } from '../game';
 import { tutCond } from '../core/tutscene';
 import { todoViews } from '../core/todo';
+import { NOTES, noteViews } from '../core/notes';
 import type { BookLeaf } from './StoryBook';
 
 /** 장면 안에서 연 수첩이 넘겨 주는 것: 지금 장면의 장 · 대본 줄 · 되돌아가기 */
@@ -71,5 +73,18 @@ export function ScriptTab({ scene }: { s: GameState; scene?: SceneBook }) {
       ))}
       {!scene?.quotes.length && <p class="muted">{BOOK_UI.empty}</p>}
     </div>
+  );
+}
+
+/** 멤버 관찰 노트(DEC-153 N4): 장면에서 보고 들은 것 한 줄씩. 단서(N7)는 꼬리표 */
+export function NoteList({ s, id }: { s: GameState; id: string }) {
+  const rows = noteViews(s, id);
+  return (
+    <section class="nb-notes" aria-label={NOTES.ui.head}>
+      <h3>{NOTES.ui.head}</h3>
+      {rows.length ? (
+        <ul class="nb-list small">{rows.map((n) => <li key={n.key} data-note={n.key}>{n.text}{n.clue && <span class="chip nb-clue">{NOTES.ui.clue}</span>}</li>)}</ul>
+      ) : <p class="muted small">{NOTES.ui.empty}</p>}
+    </section>
   );
 }

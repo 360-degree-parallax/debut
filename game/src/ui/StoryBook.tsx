@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { GameState } from '../core/model';
-import { BOOK_UI, pageDef, pageLines, relInt, scheduleRows, shownPages } from '../core/book';
+import { BOOK_UI, pageDef, pageLines, relInt, shownPages } from '../core/book';
+import { scheduleRows } from '../core/book-schedule';
 import { REL_LABEL } from '../core/labels';
 import { profileOf } from '../core/profile';
 import { memberColor, type VnLine } from './vn-logic';

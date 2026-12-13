@@ -273,7 +273,9 @@ export interface LogEntry { day: number; minute: number; eventId: string; text: 
 
 /** 업무 장부 한 줄(DEC-153 N3): 데이터 키 + 적은 날. 약속처럼 글이 그때그때 다르면 label. 끝낸 날이 없으면 아직 안 끝남 · 못 한 일은 다음 날로 넘어가며 벌칙 없음 */
 export interface BookTodo { id: string; key: string; day: number; label?: string; doneDay?: number | null }
-export interface BookState { todos: BookTodo[] }
+/** 관찰 노트 한 줄(DEC-153 N4): 데이터 키 + 알게 된 날. 글은 data/notebook-notes.json — 보고 들은 것만, 숨김 값은 안 적음 */
+export interface BookNote { key: string; day: number }
+export interface BookState { todos: BookTodo[]; notes: BookNote[] }
 
 export interface GameState {
   version: number;

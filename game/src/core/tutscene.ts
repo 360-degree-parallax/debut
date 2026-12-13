@@ -8,6 +8,7 @@ import { render } from '../text/josa';
 import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
 import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
+import { addNote } from './notes';
 import { addTodo, syncTodos } from './todo';
 import { isTired, shown } from './feed';
 import { handActive } from './hand';
@@ -28,7 +29,7 @@ export interface TutScene {
   /** 화면 시계(예: "15:10") — 없으면 그때 시각 */
   time?: string;
   /** 수첩(DEC-153): 장면이 끝나면 적히는 것 — todo = 업무 장부 키(data/notebook-pages.json todos) */
-  book?: { todo?: string[] };
+  book?: { todo?: string[]; note?: string[] };
   /** to = 이 장면 답의 관계 보상을 받는 멤버 */
   end?: TutEnd; calluse?: boolean; lines: TutLine[]; choice?: { id: string; to?: string; options: TutOpt[] }; after?: TutLine[];
 }
@@ -384,6 +385,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
   for (const k of sc.book?.todo ?? []) addTodo(st, k);
+  for (const k of sc.book?.note ?? []) addNote(st, k);
   syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);

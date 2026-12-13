@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK, BOOK_UI, pageDef, pageLines, relInt, scheduleRows, shownPages } from '../src/core/book';
+import { BOOK, BOOK_UI, pageDef, pageLines, relInt, shownPages } from '../src/core/book';
+import { scheduleRows } from '../src/core/book-schedule';
 
 describe('수첩 장 데이터(DEC-153 N1)', () => {
   it('page 키는 별칭까지 같은 장을 가리킴', () => {

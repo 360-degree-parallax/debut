@@ -25,7 +25,7 @@ import {
 } from './notebook-view';
 import { TutorialLock } from './TutorialLock';
 import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
-import { LeafCard, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
+import { LeafCard, NoteList, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -185,6 +185,7 @@ function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string
       <TypeBadges c={card} />
       <StateBars bars={card.bars} />
       <RelBars s={s} id={id} />
+      <NoteList s={s} id={id} />
       {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
       <h3>프로필</h3>
       <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />

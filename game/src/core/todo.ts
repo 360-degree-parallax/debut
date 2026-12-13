@@ -2,14 +2,17 @@
 // 화면 · 브라우저 API 없음. 숨김 값은 읽지 않는다 — 끝났나는 `done` 조건(대본 조건식, 공개 칸만)이 판단하고, 이 모듈은 식을 풀지 않는다(풀이는 호출한 쪽이 `test`로 넣음).
 // 다시 오게 하는 고리(DEC-152 ④ 약속)가 생기면 `addTodo(st, 'promise', { id, label })` 로 할 일을 넣고, 약속을 지켰을 때 `finishTodo(st, id)`로 닫는다.
 import { BOOK } from './book';
-import type { BookState, BookTodo, GameState } from './model';
+import type { BookState, GameState } from './model';
 
 export interface TodoDef { key: string; text: string; /** 끝났나를 가르는 조건식(없으면 finishTodo로만 닫힘) */ done?: string }
 const DEFS = (BOOK as unknown as { todos?: TodoDef[] }).todos ?? [];
 export const todoDef = (key: string): TodoDef | undefined => DEFS.find((d) => d.key === key);
 
 export function ensureBook(st: GameState): BookState {
-  return (st.book ??= { todos: [] });
+  const b = (st.book ??= { todos: [], notes: [] });
+  b.todos ??= [];
+  b.notes ??= [];
+  return b;
 }
 
 /** 할 일 하나를 적음. 같은 id는 한 번만(기본 id = key). 모르는 key는 무시. 새로 적었으면 true */
@@ -55,4 +58,3 @@ export function todoViews(st: GameState, test: (expr: string) => boolean): TodoV
   return out.sort((a, b) => Number(a.done) - Number(b.done));
 }
 
-export type { BookTodo };

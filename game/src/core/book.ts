@@ -1,8 +1,6 @@
 // 매니저 수첩 장(DEC-153 N1): 장면 줄의 page 키 → data/notebook-pages.json의 장. 화면 · 브라우저 API 없음, 숨김 값은 읽지 않는다.
-// 글은 모두 데이터(Codex). 여기는 「어느 장이 보이나 · 줄이 어떻게 보이나」만 계산한다.
+// 글은 모두 데이터(Codex). 이 파일은 다른 엔진 모듈을 불러오지 않는다(순환 방지 — todo · notes가 이 데이터를 읽음). 여기는 「어느 장이 보이나 · 줄이 어떻게 보이나」만 계산한다.
 import pagesJson from '../../data/notebook-pages.json';
-import type { GameState } from './model';
-import { taskDef } from './tasks';
 
 /** 수첩 안쪽 탭(DEC-153 N2): 업무 · 멤버 · 관계 · 기록 · 대본 */
 export type BookTab = 'task' | 'member' | 'rel' | 'rec' | 'script';
@@ -63,18 +61,6 @@ export function pageLines(def: PageDef, pageKeys: readonly (string | undefined)[
     if (l.from && !seen.has(l.from)) return { text: l.before ?? '' };
     return l.box ? { text: l.text, box: l.box } : { text: l.text };
   }).filter((l) => l.text);
-}
-
-/** 오늘 일정 두 칸(오전 · 오후)의 이름. 손패가 오늘 것이 아니면 미정 */
-export function scheduleRows(st: GameState | undefined): { slot: 'am' | 'pm'; label: string; name: string }[] {
-  const U = BOOK_UI.schedule;
-  const hand = st?.hand?.day === st?.day ? st?.hand : null;
-  return (['am', 'pm'] as const).map((slot) => {
-    const pick = hand?.slots[slot];
-    const task = pick?.type === 'program' ? pick.task : pick?.type === 'card' ? hand?.cards.find((c) => c.uid === pick.card)?.task : hand?.played[slot]?.task;
-    const name = pick?.type === 'fixed' ? pick.label : pick?.type === 'rest' ? U.rest : pick?.type === 'practice' ? U.practice : task ? taskDef(task)?.name : null;
-    return { slot, label: U[slot], name: name ?? U.none };
-  });
 }
 
 /** 관계 값은 정수로(수첩 · 장면 속 모두) */
