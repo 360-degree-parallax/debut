@@ -8,6 +8,7 @@ import { act, R } from '../game';
 import './people.css';
 import { groupNameHint } from '../core/hint';
 import { Fx } from './Fx';
+import { MeetingScene } from './MeetingScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -19,14 +20,15 @@ export function GroupVoteScene({ s, run }: { s: GameState; run: Run }) {
   const counts = voteCounts(v);
   const t = v.thread ? s.chat?.threads.find((x) => x.id === v.thread) : undefined;
   const who = (id: string) => (id === 'ceo' ? roomName(s, 'ceo') : s.members.find((m) => m.id === id)?.name ?? '');
+  const talker = [...(t?.lines ?? [])].reverse().find((l) => l.from !== 'manager')?.from ?? null; // 마지막으로 말한 사람(매니저 빼고)이 위에 선다
   const submit = () => {
     const c = cleanName(own, R);
     if (!c.ok) { setErr(c.error); return; }
     run((x) => { const e = act.nameGroup(x, c.name); if (e) setErr(e); });
   };
   return (
-    <div class="modal wide nm-modal" role="dialog" aria-modal="true" aria-label="그룹 이름 투표">
-      <div class="modal-card nm-card">
+    <MeetingScene kind="group-vote" label="그룹 이름 투표" speaker={talker} name={talker ? who(talker) : undefined} cardClass="nm-card">
+      <>
         <h2>단톡 · 그룹 이름 정하기</h2>
         {t && (
           <div class="nm-log">
@@ -53,7 +55,7 @@ export function GroupVoteScene({ s, run }: { s: GameState; run: Run }) {
         </label>
         {err && <p class="err small" role="alert">{err}</p>}
         <p class="muted small">팬덤 이름은 나중에 팬들 사이에서 생긴다.</p>
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }

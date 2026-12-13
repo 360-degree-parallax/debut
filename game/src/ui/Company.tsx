@@ -10,6 +10,8 @@ import { Money } from './num';
 import { blackPair } from '../core/notebook';
 import type { CompanyMonth, GameState } from '../core/model';
 import { R } from '../game';
+import { FW } from '../core/firstweek';
+import { MeetingScene } from './MeetingScene';
 import './company.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -23,10 +25,11 @@ function note(x: GameState, key: string, text: string) {
 /** 지금 답해야 할 회사 제안(장면을 띄울지). */
 export const companyOffer = (s: GameState) => s.ops?.offer ?? null;
 
-function Overlay({ children, onClose }: { children: preact.ComponentChildren; onClose?: () => void }) {
+/** 회사 제안 장면 틀: 대표가 말하는 회의 장면(MeetingScene). 대사는 그 제안의 기존 글. */
+function Overlay({ kind, label, line, children, onClose }: { kind: string; label: string; line: string; children: preact.ComponentChildren; onClose?: () => void }) {
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" onKeyDown={(e) => { if (e.key === 'Escape') onClose?.(); }}>
-      <div class="modal-card co-card">{children}</div>
+    <div onKeyDown={(e) => { if (e.key === 'Escape') onClose?.(); }}>
+      <MeetingScene kind={kind} label={label} name={FW.roles.ceo} line={line} cardClass="co-card">{children}</MeetingScene>
     </div>
   );
 }
@@ -53,11 +56,10 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
   if (o.kind === 'tier') {
     const fixedNext = fixedPerMonth(o.to, R);
     return (
-      <Overlay>
+      <Overlay kind="company-tier" label="회사 · 이사 이야기" line={`「몇 달째 계속 남았어. 이제 ${o.to} 회사처럼 굴 때야. 연습실도 숙소도 넓히자.」`}>
         <div class="co-scene">
           <p class="co-kicker">회사 · 이사 이야기</p>
           <h2>대표가 부동산 앱 화면을 내민다</h2>
-          <p class="bubble co-bubble"><b>대표</b> 「몇 달째 계속 남았어. 이제 {o.to} 회사처럼 굴 때야. 연습실도 숙소도 넓히자.」</p>
           <p class="small">새 사무실로 가면 한 달 고정비가 <Money v={fixedNow} />에서 <Money v={fixedNext} />로 는다. 대신 더 큰 일정이 들어온다.</p>
           <div class="co-choices">
             <button class="co-choice go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) note(x, 'tier', t); })}>
@@ -74,11 +76,10 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
   if (o.kind === 'restructure') {
     const day = R.notebook.fixedCostPerDay[tier] ?? {};
     return (
-      <Overlay>
+      <Overlay kind="company-restructure" label="회사 · 살림 줄이기" line="「셋 중 하나는 줄여야 해. 매니저가 골라. 애들 얼굴 보는 건 너니까.」">
         <div class="co-scene">
           <p class="co-kicker">회사 · 살림 줄이기</p>
           <h2>잔고가 몇 달째 바닥이다</h2>
-          <p class="bubble co-bubble"><b>대표</b> 「셋 중 하나는 줄여야 해. 매니저가 골라. 애들 얼굴 보는 건 너니까.」</p>
           <p class="small">한 달 고정비 지금 <Money v={fixedNow} />. 다시 몇 달 이어 남으면 되돌린다.</p>
           <div class="co-choices">
             {cutOptions(R).map((c) => {
@@ -98,11 +99,10 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
   // 투자 제안: 받기 · 거절
   const fin = financeOptions(s, R);
   return (
-    <Overlay>
+    <Overlay kind="company-invest" label="회사 · 돈 이야기" line="「돈 넣겠다는 데가 있어. 대신 숫자를 매달 보고하래. 어떻게 생각해?」">
       <div class="co-scene">
         <p class="co-kicker">회사 · 돈 이야기</p>
         <h2>대표가 투자 이야기를 꺼낸다</h2>
-        <p class="bubble co-bubble"><b>대표</b> 「돈 넣겠다는 데가 있어. 대신 숫자를 매달 보고하래. 어떻게 생각해?」</p>
         <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedNow} /></p>
         <div class="co-choices">
           <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'invest')} />
