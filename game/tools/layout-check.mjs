@@ -775,7 +775,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: '멤버' }).click();
   await page.waitForTimeout(60);
   // DEC-153 N2: 수첩은 하나 — 홈에서 열면 업무(오늘 일정 장이 맨 앞)가 먼저, 탭은 업무 · 멤버 · 관계 · 기록 · 대본
-  const nbTabs = await page.locator('.nb-tabs button').allInnerTexts();
+  const nbTabs = await page.locator('.nb-tabs').filter({ hasText: '업무' }).first().locator('button').allInnerTexts();
   if (nbTabs.map((t) => t.trim().slice(0, 2)).join(',') !== '업무,멤버,관계,기록,대본') errs.push(`수첩 탭 순서가 다름: ${nbTabs.join(',')}`);
   await rec(await page.locator('.nb-task .nb-leaf').count() >= 1 ? '수첩 업무(오늘 장)' : '수첩 업무(장 없음)');
   await tap44('수첩 업무');
@@ -1525,6 +1525,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
   await page.goto(URL_ + '?dev&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
   await page.waitForTimeout(250);
+  await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
+  const newBefore = await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')));
   await page.evaluate(() => {
     const n = Date.now();
     localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 8 * 3600000, dueAt: n - 3 * 3600000 }, lastDate: null }));
@@ -1532,7 +1534,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   });
   await page.waitForTimeout(150);
   await openLink(page, '.chat-room.has-new');
-  const dmRoom = page.locator('.chat-room.has-new', { hasText: '선톡' });
+  // 선톡이 온 방 = 넣기 전엔 안 읽음이 아니던 방(글은 초안이라 낱말로 찾지 않음)
+  const fresh = (await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')))).filter((r) => !newBefore.includes(r));
+  const dmRoom = page.locator(fresh.length ? fresh.map((r) => `.chat-room.has-new[data-room="${r}"]`).join(', ') : '.chat-room.has-new[data-room="__none__"]');
   await rec(await dmRoom.count() === 1 ? '실시간 선톡(LINK 대화 목록 · 안 읽음)' : '실시간 선톡(LINK에 안 보임)');
   if (await dmRoom.count() !== 1) errs.push(`실시간 선톡: 안 읽음 대화 ${await dmRoom.count()}개(1개여야 함, DEC-152 ①)`);
   else {
@@ -1547,7 +1551,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await page.waitForTimeout(150);
-    if (await page.locator('.chat-room', { hasText: '선톡' }).count() > 1) errs.push('실시간 선톡: 하루에 두 통이 옴');
+    await openLink(page, '.chat-room');
+    const again = (await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')))).filter((r) => !newBefore.includes(r));
+    if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 첫 통은 읽었으니 새로 안 읽음이 된 방이 있으면 두 번째
   }
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
