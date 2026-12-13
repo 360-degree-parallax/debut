@@ -1,0 +1,1170 @@
+{
+ "status": "draft",
+ "_todo": "codex",
+ "_about": "멤버가 먼저 보내는 말(멤버 전용) 초안 40개(멤버마다 10). chat.json templates에는 멤버 칸이 없어 따로 둠 — 코드에 연결되지 않은 초안 파일. 모양은 templates와 같고 member 칸만 더함(연결할 때 who로 씀). 숨김 값 이름 · 관계 숫자 없음. 날짜 꼬리표 없음(any).",
+ "templates": [
+  {
+   "id": "mf_T01_work_storage",
+   "member": "T01",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "편집하다 보니 원본 용량이 꽉 찼어요. 지워도 되는 거 고르는 중인데, 이건 못 지우겠어요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "지우지 말고 다른 데 옮겨 두자",
+       "say": "네. 외장 하나 따로 써 볼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "정말 필요한 것만 남겨",
+       "say": "…알겠어요. 한 번만 더 보고 고를게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_credit_line",
+   "member": "T01",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "오늘 올라간 영상 설명란에 편집 이름이 없어요. 제가 말하면 좀 예민해 보이죠?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "예민하지 않아. 내가 말할게",
+       "say": "고맙습니다. 파일 이름이랑 같이 보낼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "네가 직접 요청해 봐",
+       "say": "…네. 그럴게요. 말투만 한 번 봐 주세요.",
+       "eff": {
+        "mo": 1
+       }
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_lens_habit",
+   "member": "T01",
+   "trig": "life",
+   "topic": "practice",
+   "w": 1,
+   "open": "거울 앞에서 마지막 박까지 렌즈 보는 연습 했어요. 어색한데 계속 보니까 좀 나아져요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "잘하고 있어. 계속 해 봐",
+       "say": "네. 내일도 해 볼게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "무리하지 마. 눈 쉬어야지",
+       "say": "네. 눈 좀 쉬게 할게요.",
+       "eff": {
+        "me": 1
+       }
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_pick_best_cut",
+   "member": "T01",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "멤버들 사진 중에 제일 잘 나온 컷 골랐어요. 제 건 고르기가 어렵네요. 대신 골라 줄래요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "내가 골라 볼게. 보내 줘",
+       "say": "네. 세 장만 보낼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "네가 마음에 드는 걸로 해",
+       "say": "음, 그럼 이거요. 사실 처음부터 정해 놨어요.",
+       "eff": {
+        "mo": 1
+       }
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_film_camera",
+   "member": "T01",
+   "trig": "life",
+   "topic": "hobby",
+   "w": 1,
+   "open": "필름 카메라 현상 맡겼어요. 몇 장은 흔들렸을 것 같아요. 그래도 기대돼요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "나온 거 보여 줘",
+       "say": "네. 괜찮은 건 보낼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "흔들린 것도 좋아",
+       "say": "…그런가요. 그럼 다 남겨 둘게요.",
+       "eff": {
+        "me": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_quiet_edit",
+   "member": "T01",
+   "trig": "life",
+   "topic": "night",
+   "w": 1,
+   "open": "밤에 편집하면 조용해서 좋아요. 대신 눈이 좀 따가워요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그만하고 자. 내일 이어서 해",
+       "say": "네. 저장하고 끌게요.",
+       "eff": {
+        "me": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "조금만 더 하고 자",
+       "say": "네. 한 컷만 더 하고 잘게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_who_laughed",
+   "member": "T01",
+   "trig": "life",
+   "topic": "memory",
+   "w": 1,
+   "open": "어제 올린 영상에서 누가 웃었는지 알아요? 몇 초쯤에서였는지요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "네가 알려 줘. 궁금해",
+       "say": "네, 그 구간만 따로 보내 드릴게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "나는 처음부터 끝까지 웃었어",
+       "say": "…다행이에요. 그 말 들으려고 했나 봐요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_raw_backup",
+   "member": "T01",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "원본 백업 끝냈어요. 혹시 지운 영상 찾을 일 있으면 말해요. 제가 갖고 있어요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "든든하다. 고마워",
+       "say": "네. 필요하면 바로 찾아서 줄게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "지금은 괜찮아",
+       "say": "네. 두고 있을게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_take_ask",
+   "member": "T01",
+   "trig": "life",
+   "topic": "practice",
+   "w": 1,
+   "open": "오늘 마지막 테이크요, 제가 먼저 눈 뗀 거 같아서요. 한 번만 다시 찍으면 안 돼요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "좋아, 다시 찍자",
+       "say": "감사합니다. 이번엔 끝까지 보고 있을게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "이번 건 이대로 가자",
+       "say": "…네. 그럼 이번엔 보내 둘게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T01_shared_credit",
+   "member": "T01",
+   "trig": "life",
+   "topic": "memory",
+   "w": 1,
+   "open": "오늘 영상에서 도하 컷이 잘 나왔어요. 그 컷 고른 건 저예요. 본인은 모르는 것 같아요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "본인한테도 말해 줘",
+       "say": "네. 이따 보내 줄게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "내가 먼저 얘기해 줄게",
+       "say": "네, 부탁드려요. 도하가 웃는 것도 보고 싶어서요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_room_gap",
+   "member": "T02",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "내일 연습실이 한 시간 비어요. 쓸 사람 없으면 제가 먼저 써도 돼요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "네가 써. 필요하면 얘기해",
+       "say": "네. 쓰고 나서 정리해 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "멤버들한테도 물어보자",
+       "say": "그래요. 단톡에 올릴게요.",
+       "eff": {
+        "c": 1
+       }
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_cost_line",
+   "member": "T02",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "이번 달 대관비 표 만들었어요. 줄여 볼 수 있는 곳이 있어서요. 시간 날 때 봐 줘요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "지금 볼게. 보내 줘",
+       "say": "네. 빨간 줄만 먼저 봐요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "천천히 정리해서 줘",
+       "say": "알겠어요. 정리해서 줄게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_meal_prep",
+   "member": "T02",
+   "trig": "life",
+   "topic": "food",
+   "w": 1,
+   "open": "오늘 도시락 싸 왔어요. 짜게 됐어요. 운동한 사람부터 먹으라고 말할 거예요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "나도 한입 먹어 볼게",
+       "say": "좋아요. 짜면 물 먼저 드세요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "다음엔 간 조금만 약하게",
+       "say": "네. 소금 반으로 줄일게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_exit_early",
+   "member": "T02",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "오늘은 먼저 가 볼게요. 대관은 마감 확인해 뒀어요. 필요하면 전화해요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "고마워. 조심히 가",
+       "say": "네. 내일 봐요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "잠깐만, 할 얘기 있어",
+       "say": "네. 지금 갈 수 있어요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_sorry_late",
+   "member": "T02",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "제가 예약 시간 하나 잘못 봤어요. 취소 수수료는 없어요. 다음부턴 두 번 확인할게요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "괜찮아. 고쳤으니까 됐어",
+       "say": "고마워요. 앞으로 조심할게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "다음엔 나한테 먼저 알려 줘",
+       "say": "네. 먼저 말씀드릴게요.",
+       "eff": {
+        "g": 1
+       },
+       "tone": "line"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_money_hold",
+   "member": "T02",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "혼자 부담하는 건 안 돼요. 돈 얘기는 가능하면 같이 정리하고 싶어요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그래, 같이 정리하자",
+       "say": "네. 숫자는 제가 먼저 만들어 올게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "일단 내가 알아볼게",
+       "say": "네. 정리되면 말해 줘요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_car_ride",
+   "member": "T02",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "오늘 이동하다가 짐 많은 멤버 먼저 태웠어요. 제 가방은 제가 들었고요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "잘했어. 고생했네",
+       "say": "네. 괜찮아요. 익숙해요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "너도 쉬면서 해",
+       "say": "…네. 다음엔 그럴게요.",
+       "eff": {
+        "me": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_fun_text",
+   "member": "T02",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "오늘 대관 아저씨가 저한테 '시간 도둑'이래요. 제가 예약표를 너무 빨리 쓴대요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그 말 듣기 좋은데 ㅋㅋ",
+       "say": "ㅋㅋ 저도 기분 나쁘진 않았어요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "예약은 대충 해도 돼",
+       "say": "그건 안 돼요. 대충하면 돈이 나가요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_room_note",
+   "member": "T02",
+   "trig": "life",
+   "topic": "memory",
+   "w": 1,
+   "open": "연습실 벽에 붙여 둔 예약표 사진 보내요. 네 명 몫은 항상 따로 비워 둬요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "고마워. 든든해",
+       "say": "별말씀을요. 다음 주도 비워 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "우리 모두를 위한 거네",
+       "say": "네. 그렇게 쓰려고 만든 거예요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T02_asking_back",
+   "member": "T02",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "오늘 제가 대신 빠졌던 일정이 있었는데요. 다음엔 누구 차례일지 알려 줘요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "고르게 돌아가게 할게",
+       "say": "네. 그렇게 해 주세요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "누가 빠질지는 내가 정할게",
+       "say": "알겠어요. 그럼 맡길게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_morning_hello",
+   "member": "T03",
+   "trig": "life",
+   "topic": "greet",
+   "w": 1,
+   "open": "좋은 아침이에요. 오늘은 인사부터 연습해 봤어요. 안녕하세요, 라고만 열 번요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "잘했어. 아침부터 열심이네",
+       "say": "감사합니다. 목도 풀렸어요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "무리하지 마. 천천히 해",
+       "say": "네. 천천히 할게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_being_known",
+   "member": "T03",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "오늘도 길에서 알아보는 분이 계셨어요. 인사는 했는데, 이름은 제 옛날 이름으로 부르시더라고요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "괜찮아? 불편했어?",
+       "say": "괜찮아요. 그래도 팀 이름도 같이 말해 봤어요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "앞으로 팀 이름을 같이 알리자",
+       "say": "네. 같이 알려 볼게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_interview_ask",
+   "member": "T03",
+   "trig": "life",
+   "topic": "member",
+   "w": 1,
+   "open": "인터뷰 질문지 받았어요. 옛날 얘기가 먼저 나와요. 순서를 바꿔 달라고 해도 될까요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "같이 보고 순서 바꿔 달라고 하자",
+       "say": "네. 부탁드릴게요. 우리 얘기부터요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "네가 편한 대로 해",
+       "say": "알겠어요. 상황 보고 말씀드릴게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_lend_voice",
+   "member": "T03",
+   "trig": "life",
+   "topic": "group",
+   "w": 1,
+   "open": "승재가 부탁해서 영상 속 설명 목소리를 녹음했어요. 제가 한 줄 틀렸는데 그냥 쓰겠대요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "다시 하자고 해 봐",
+       "say": "네. 한 번만 더 읽을게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "그 정도면 괜찮지 않을까?",
+       "say": "네. 그럼 그대로 둘게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_lip_balm",
+   "member": "T03",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "입술이 자꾸 터져서 립밤 새로 샀어요. 매니저님 것도 샀어요. 쓰실래요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "고마워. 잘 쓸게",
+       "say": "네. 가방에 넣어 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "나는 괜찮아. 네가 써",
+       "say": "네. 그럼 제가 두 개 쓸게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_quiet_rest",
+   "member": "T03",
+   "trig": "life",
+   "topic": "night",
+   "w": 1,
+   "open": "오늘은 일찍 쉬려고요. 연기 연습 대신 일찍 눕는 게 좋을 것 같아서요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "잘 생각했어. 푹 자",
+       "say": "네. 좋은 밤 보내세요.",
+       "eff": {
+        "me": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "자기 전에 한 번만 불러 줄래?",
+       "say": "네. 한 곡만 부르고 잘게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_dont_copy",
+   "member": "T03",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "촬영에서 예전 장면을 한 번만 따라 해 달래요. 그냥 하고 올까요, 아니면 팀 무대도 같이 보여 달라고 할까요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "팀 무대도 같이 말해 보자",
+       "say": "네. 그렇게 부탁해 볼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "이번엔 하고 오는 게 좋겠어",
+       "say": "…알겠어요. 짧게 하고 올게요.",
+       "eff": {
+        "g": 1
+       },
+       "tone": "line"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_tease_seungjae",
+   "member": "T03",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "승재 형 이상한 버릇 흉내 냈는데 끝까지 안 웃더라고요. 한 번만 더 해 볼게요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그건 보고 싶다",
+       "say": "네. 이따 연습실에서 해 볼게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "너무 놀리진 마",
+       "say": "네. 선은 지킬게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_sing_note",
+   "member": "T03",
+   "trig": "life",
+   "topic": "sing",
+   "w": 1,
+   "open": "오늘 노래 연습에서 호흡이 좀 달랐어요. 연기할 때 쓰던 방식이 섞여서요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그 느낌을 살려 봐도 좋겠어",
+       "say": "정말요? 그럼 조금만 써 볼게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "노래는 노래 방식으로 해 보자",
+       "say": "네. 다시 맞춰 볼게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T03_thank_snack",
+   "member": "T03",
+   "trig": "life",
+   "topic": "memory",
+   "w": 1,
+   "open": "어제 주신 간식 감사했어요. 멤버들이 맛있다고 얘기했어요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "다행이다. 또 사 올게",
+       "say": "네, 기다리겠습니다.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "다들 힘내라고 샀어",
+       "say": "감사합니다. 힘 나요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_first_verse",
+   "member": "T20",
+   "trig": "life",
+   "topic": "practice",
+   "w": 1,
+   "open": "첫 소절 다시 불러 봤어요. 어제랑 뭐가 달랐는지 들어 줘요. 아니면 아니라고요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "지금 들어 볼게",
+       "say": "좋아요. 보냅니다.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "내일 같이 듣자",
+       "say": "네. 그럼 오늘은 한 번만 더 해 보고요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_fight_over",
+   "member": "T20",
+   "trig": "life",
+   "topic": "member",
+   "w": 1,
+   "open": "승재 형이랑 파트 얘기하다 말이 세졌어요. 풀긴 했는데 제가 먼저 사과해야 하나 고민돼요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "먼저 말 걸어 봐",
+       "say": "오케이. 밥 먹자고 할게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "네가 편한 때에 해",
+       "say": "음, 조금만 더 생각해 볼게요."
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_no_comfort",
+   "member": "T20",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "위로하지 말고 말해 줘요. 오늘 제 파트 어디가 부족했어요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "솔직히 말해 줄게",
+       "say": "네, 듣겠습니다. 적어 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "부족한 건 없었어",
+       "say": "…진짜요? 그럼 왜 그 얘기가 안 나왔죠?",
+       "eff": {
+        "g": 1
+       },
+       "tone": "line"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_rice_soup",
+   "member": "T20",
+   "trig": "life",
+   "topic": "food",
+   "w": 1,
+   "open": "오늘 연습 끝나고 형들이랑 국밥 먹기로 했어요. 같이 가요!",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "좋아, 같이 가자",
+       "say": "오예! 자리 잡아 놓을게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "나는 일이 있어서 못 가",
+       "say": "아 아쉽다… 사진 보낼게요 ㅋㅋ"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_watch_other",
+   "member": "T20",
+   "trig": "life",
+   "topic": "dance",
+   "w": 1,
+   "open": "형들 연습 영상 보다가 제 건 안 나오는 구간이 있더라고요. 거기는 제가 아직 약한 거죠?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그 구간은 같이 보자",
+       "say": "좋아요. 어디부터 볼지 알려 줘요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "네가 먼저 확인해 봐",
+       "say": "알겠어요. 제가 확인하고 말할게요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_silent_night",
+   "member": "T20",
+   "trig": "life",
+   "topic": "night",
+   "w": 1,
+   "open": "다들 자나 봐요. 저는 오늘 제 테이크를 계속 되감고 있어요. 이상하죠?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "안 이상해. 같이 들어 볼까?",
+       "say": "네! 지금 보낼게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "이제 자. 내일 들어도 돼",
+       "say": "…네. 그럼 내일 아침에 바로요.",
+       "eff": {
+        "me": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_weekend_plan",
+   "member": "T20",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "주말에 쉬는 시간 생기면 제가 밥 쏠게요. 갚을 필요 없어요 ㅋㅋ",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "좋아, 기대할게",
+       "say": "네! 메뉴 고민해 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "나도 같이 낼게",
+       "say": "에이, 그래도 오늘은 제가요 ㅋㅋ",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_gave_up_part",
+   "member": "T20",
+   "trig": "life",
+   "topic": "member",
+   "w": 1,
+   "open": "오늘 한 곡 파트 하나를 형한테 양보했어요. 제가 한 것보다 형이 더 잘 어울려서요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "잘 판단했어. 멋있어",
+       "say": "헤헤. 그래도 다음엔 제가 가져올 거예요.",
+       "eff": {
+        "mo": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "정말 괜찮은 거야?",
+       "say": "음, 아직 좀 아쉽긴 해요. 그래도 이게 맞아요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_proof_ask",
+   "member": "T20",
+   "trig": "life",
+   "topic": "worry",
+   "w": 1,
+   "open": "근데 저 어제 잘했다고 했잖아요. 그 이유가 뭐였는지 다시 말해 줄 수 있어요?",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그때는 이렇게 들렸어",
+       "say": "아, 그런 거였구나. 적어 둘게요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "다시 같이 들어 보자",
+       "say": "좋아요. 지금 틀게요.",
+       "eff": {
+        "c": 1
+       },
+       "tone": "warm"
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  },
+  {
+   "id": "mf_T20_laugh_it_off",
+   "member": "T20",
+   "trig": "life",
+   "topic": "daily",
+   "w": 1,
+   "open": "오늘 녹음 실수한 거 형들이 웃어 줬어요. 근데 저도 웃었는데, 웃고 나서 좀 쓰렸어요.",
+   "turns": [
+    {
+     "replies": [
+      {
+       "label": "그 마음 알아. 괜찮아",
+       "say": "…고마워요. 말하고 나니까 낫네요.",
+       "eff": {
+        "r": 1
+       },
+       "tone": "warm"
+      },
+      {
+       "label": "실수는 누구나 해",
+       "say": "네. 그래도 한 번만 더 해 볼게요.",
+       "eff": {
+        "mo": 1
+       }
+      }
+     ]
+    }
+   ],
+   "_todo": "codex"
+  }
+ ]
+}

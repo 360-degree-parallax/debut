@@ -96,6 +96,7 @@
    "T01": [
     {
      "id": "T01-a",
+     "phase": "any",
      "open": {
       "text": "아까 찍은 영상 다시 봤어요. 마지막에 제가 먼저 눈을 뗐더라고요. 한 번 더 찍어도 돼요?",
       "_todo": "codex"
@@ -138,6 +139,7 @@
     },
     {
      "id": "T01-b",
+     "phase": "any",
      "open": {
       "text": "이번 영상 편집하다가 멤버들 동선이 좋아서 오래 봤어요. 완성되면 보여 드릴게요.",
       "_todo": "codex"
@@ -166,11 +168,354 @@
        }
       }
      ]
+    },
+    {
+     "id": "T01-c",
+     "phase": "p1",
+     "open": {
+      "text": "첫 평가 준비 영상 올리기 전에요. 편집자 칸에 제 이름 넣어도 되죠?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "당연하지, 넣어 둬",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 작게라도 있어야 마음이 놓여서요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "올리기 전에 같이 확인하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 올리기 전에 같이 봐요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-d",
+     "phase": "p1",
+     "open": {
+      "text": "도하 표정 좋은 컷이 있어서 따로 뽑아 뒀어요. 본인한텐 아직 말 안 했어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "네가 직접 보여 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그럴까요. 괜히 쑥스러운데… 보여 줄게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "나한테 먼저 보내 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 지금 보낼게요. 마지막 박 쪽이에요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-e",
+     "phase": "p1",
+     "open": {
+      "text": "월말 평가 전에 제 테이크 하나만 더 찍어도 돼요? 다들 끝나면 짧게요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 짧게 한 번 더",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "고맙습니다. 렌즈 끝까지 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "지금 컨디션부터 말해 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "음, 괜찮아요. 눈만 조금 피곤해요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "이번엔 다른 사람 먼저 찍자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 제 건 마지막에 해요. 기다릴게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-f",
+     "phase": "p2",
+     "open": {
+      "text": "콘셉트 레퍼런스 영상 모아 봤어요. 제 취향이 너무 들어갔나 싶긴 한데, 보실래요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 보내 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 마음에 드는 컷만 표시해 주세요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "멤버들이랑 같이 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그게 좋겠네요. 같이 볼 자리 만들어 주세요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-g",
+     "phase": "p2",
+     "open": {
+      "text": "녹음하는 날 뒤에서 찍어도 돼요? 소리는 안 켜고 손동작만 담을게요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 찍어 둬",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 방해 안 되게 조용히 찍을게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "먼저 부스 쪽에 물어보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그렇네요. 허락부터 받을게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-h",
+     "phase": "p2",
+     "open": {
+      "text": "두 번째 평가 영상 시안에서 제 크레딧이 빠졌어요. 실수겠죠?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "내가 확인해 볼게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네, 부탁드려요. 파일 이름은 보내 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "같이 보고 고치자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 같이 보면 빨라요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "작은 거니까 넘어가자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…네. 일단 알겠어요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-i",
+     "phase": "p3",
+     "open": {
+      "text": "팀 이름 공개 영상 컷 길이 정했어요. 마지막에 멤버 이름이 한 명씩 지나가요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "보여 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "잠깐만요. 지금 링크 보낼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "순서는 어떻게 했어?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "가나다순이요. 다른 기준을 넣으면 말이 나올 것 같아서요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-j",
+     "phase": "p3",
+     "open": {
+      "text": "티저 마지막 컷 후보가 둘이에요. 하나에는 제가 나와요. 제가 고르면 이상할 것 같아서요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "내가 정할게. 둘 다 보내 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 둘 다 보낼게요. 솔직하게 골라 주세요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "네 눈엔 어느 쪽이 좋아?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…제가 나오는 쪽이 마지막 박이 더 좋아요. 말하고 나니 쑥스럽네요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-k",
+     "phase": "p3",
+     "open": {
+      "text": "쇼케이스 영상 편집하다가 멤버들 뒷모습이 오래 남았어요. 그 컷은 안 자르고 싶어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "그 컷은 살리자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 그 컷은 끝까지 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "길이 때문에 줄일 수도 있어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알았어요. 줄이더라도 앞뒤 원본은 지우지 않을게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-l",
+     "phase": "any",
+     "open": {
+      "text": "비 오는 날 찍은 푸티지 정리했어요. 빗소리 그대로 살릴까요, 지울까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "살려 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네, 살려서 한 번 붙여 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "깔끔하게 지우자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 지우고 목소리만 남길게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
     }
    ],
    "T02": [
     {
      "id": "T02-a",
+     "phase": "any",
      "open": {
       "text": "내일 연습실 예약 잡아 둘까요? 늦게 잡으면 자리가 없을 수 있어요.",
       "_todo": "codex"
@@ -213,6 +558,7 @@
     },
     {
      "id": "T02-b",
+     "phase": "any",
      "open": {
       "text": "오늘 합동 연습 구간 정리해 뒀어요. 시간 될 때 봐요.",
       "_todo": "codex"
@@ -241,11 +587,376 @@
        }
       }
      ]
+    },
+    {
+     "id": "T02-c",
+     "phase": "p1",
+     "open": {
+      "text": "첫 평가 전에 마지막으로 연습실 잡을 시간이 있어요. 평일 늦은 시간이 제일 싸요. 거기로 잡을까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "응, 거기로 잡아 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 취소 조건도 같이 적어 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "멤버들 컨디션 보고 정하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그래요. 취소는 전날까지 되니까 급하진 않아요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "조금 비싸도 낮이 낫지 않아?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "낮은 자리가 빨리 나가요. 오늘 안에 정하면 돼요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-d",
+     "phase": "p1",
+     "open": {
+      "text": "연습 영상 올리기 전에 승재한테 편집 시간을 먼저 줘야 해요. 일정 하루만 밀어도 돼요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "하루 밀자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 연습실은 같은 날로 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "당일에 최대한 맞춰 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 승재한테 순서만 먼저 알려 둘게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-e",
+     "phase": "p1",
+     "open": {
+      "text": "월말 평가 날 이동이요. 택시 한 대는 모자라고 두 대는 비싸요. 저는 먼저 걸어가도 돼요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "전원 같이 가자. 택시 두 대",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 영수증 챙길게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "너도 같이 타. 걸어가지 마",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…네. 그럼 앞자리 탈게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "지하철로 가면 어때?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "시간은 맞출 수 있어요. 출발만 앞당길게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-f",
+     "phase": "p2",
+     "open": {
+      "text": "곡 녹음 날짜 후보가 두 개예요. 하나는 대관이 싸고, 하나는 멤버들 컨디션이 좋은 날이에요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "컨디션 좋은 날로 하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 비용은 제가 다시 계산해 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "싼 쪽으로 하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 대신 전날 일찍 재워야 해요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-g",
+     "phase": "p2",
+     "open": {
+      "text": "콘셉트 회의 자료 뽑았어요. 제 이름은 뺐어요. 자리가 없어서요. 괜찮죠?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "네 이름도 넣어 둬",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…그럼 맨 아래에 작게 넣을게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "고마워, 잘 볼게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 귀퉁이에 제 메모는 있어요. 필요하면 읽어요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-h",
+     "phase": "p2",
+     "open": {
+      "text": "두 번째 평가 전에 합동 연습을 두 번 잡을 수 있어요. 빡빡한데 한 번만 할까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "두 번 하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 간식은 제가 준비할게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "한 번만 하고 쉬자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그래요. 쉬는 시간도 일정에 넣어 둘게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "멤버들한테 먼저 물어보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 단톡에 투표 올릴게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-i",
+     "phase": "p3",
+     "open": {
+      "text": "팀 이름 공개 날 연습실을 비워 달라고 해 뒀어요. 비용 얘기는 나중에 해요. 일단 자리부터 지켰어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "잘했어. 비용은 내가 볼게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 견적서 보낼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "무리하지 마. 바로 말해 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 무리한 건 아니에요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-j",
+     "phase": "p3",
+     "open": {
+      "text": "티저 촬영장까지 이동 순서 짰어요. 짐 많은 사람부터 태우는 걸로요. 빠진 사람 없는지 봐 줘요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "확인할게, 보내 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 이름 옆에 짐 종류도 적었어요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "너도 좀 쉬어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그럴게요. 아, 제 짐은 제가 들게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-k",
+     "phase": "p3",
+     "open": {
+      "text": "쇼케이스 전날은 연습실을 짧게만 빌렸어요. 마무리는 짧게 하고 일찍 자는 게 좋아서요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋은 생각이야",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 늦게까지 남는 사람은 제가 끌고 갈게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "조금 여유 있게 잡을 수 없어?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "가능해요. 대신 취소 조건은 제가 읽어 볼게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-l",
+     "phase": "any",
+     "open": {
+      "text": "저녁 먹을 데 잡아 놨어요. 대신 더치예요. 장부는 제가 써 둘게요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 나도 낼게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 영수증은 따로 보내 줄게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "오늘은 내가 쏠게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "정말요? 그럼 메뉴는 제가 고를게요. 비싼 건 말고요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "메뉴만 알려 줘",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "국밥이요. 걸어서 갈 수 있어요.",
+        "_todo": "codex"
+       }
+      }
+     ]
     }
    ],
    "T03": [
     {
      "id": "T03-a",
+     "phase": "any",
      "open": {
       "text": "촬영에서 또 그 드라마 얘기를 해 달래요. 멤버 소개도 같이 넣어 봐도 될까요?",
       "_todo": "codex"
@@ -288,6 +999,7 @@
     },
     {
      "id": "T03-b",
+     "phase": "any",
      "open": {
       "text": "매니저님, 오늘 길에서 알아보는 분이 계셨어요. 인사하고 왔어요!",
       "_todo": "codex"
@@ -316,11 +1028,343 @@
        }
       }
      ]
+    },
+    {
+     "id": "T03-c",
+     "phase": "p1",
+     "open": {
+      "text": "멤버들도 서로 이름 부를 때 아직 어색해해요. 제가 먼저 호칭을 정해 볼까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 네가 정해 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 부담 없는 걸로 정해 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "각자 편한 걸로 두자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "그렇네요. 억지로 안 할게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-d",
+     "phase": "p1",
+     "open": {
+      "text": "촬영 때 제가 질문을 많이 받는 것 같아요. 옆 멤버한테도 말할 시간이 가게 해도 될까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋은 생각이야",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 먼저 넘겨 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "네가 편한 만큼만 해",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "알겠어요. 괜찮은 만큼만 할게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-e",
+     "phase": "p1",
+     "open": {
+      "text": "월말 평가 날 아침이 걱정이에요. 긴장돼서 노래가 안 나올까 봐요. 표정은 괜찮을 거예요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "노래도 괜찮을 거야",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "고마워요. 그렇게 말해 주시니까 조금 풀려요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "같이 있을게. 긴장돼도 괜찮아",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 옆에 있어 주세요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "표정은 잠깐 내려놔도 돼",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…그래도 돼요? 한번 해 볼게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-f",
+     "phase": "p2",
+     "open": {
+      "text": "콘셉트 사진 시안을 봤어요. 제가 예전 분위기로 찍힌 컷이 있어요. 팀 사진이랑 같이 있으면 좋겠어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "팀 컷 위주로 넣어 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 저도 그게 마음이 편해요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "그 컷이 필요한지 같이 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네, 같이 봐요. 쓸 이유를 말해 주세요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-g",
+     "phase": "p2",
+     "open": {
+      "text": "녹음하다 보면 목이 먼저 지칠 때가 있어요. 중간에 물 마시고 조금 쉴 수 있을까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "당연하지. 쉬는 시간 잡을게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "감사합니다. 그럼 더 오래 버틸 수 있어요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "컨디션 보고 정하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 아프기 전에 말씀드릴게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-h",
+     "phase": "p2",
+     "open": {
+      "text": "두 번째 평가 전에 노래를 연습하는데 자꾸 연기 톤이 나와요. 고쳐야 할까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "들어 보고 같이 정하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 지금 녹음해서 보낼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "그건 네 장점이야. 살려 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "정말요? 그럼 쓸 수 있는 구간만 골라 볼게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-i",
+     "phase": "p3",
+     "open": {
+      "text": "팀 이름이 공개되면 알아보는 분이 더 늘 수 있대요. 그땐 제 얘기보다 팀 이름을 먼저 말하고 싶어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋은 방향이야",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 인사부터 팀 이름으로 해 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "억지로 안 해도 돼",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 자연스럽게 나오는 대로요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-j",
+     "phase": "p3",
+     "open": {
+      "text": "티저 촬영장에서 감독님이 표정을 한 번 더 부탁하셨어요. 이번엔 우리 곡 얘기도 같이 했어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "잘했어. 어땠어?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋았어요. 멤버들 이름도 불러 드렸어요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "고생했어. 쉬어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 오늘은 일찍 잘게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-k",
+     "phase": "p3",
+     "open": {
+      "text": "쇼케이스 전날은 잠이 안 올 것 같아요. 연기할 때도 그랬어요. 무대 얘기라도 해 주세요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "내일 무대 순서부터 다시 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 순서를 외우면 안심돼요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "일찍 자야 해. 알람 맞춰 줄게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 알람 부탁드려요. 감사합니다.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-l",
+     "phase": "any",
+     "open": {
+      "text": "오늘 연습하는데 허리가 좀 뻐근해요. 스트레칭 영상 같이 봐도 될까요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 같이 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "감사합니다. 따라 하다 웃겨도 이해해 주세요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "무리하지 말고 쉬어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 조금만 쉬고 올게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
     }
    ],
    "T20": [
     {
      "id": "T20-a",
+     "phase": "any",
      "open": {
       "text": "아까 괜찮다고 한 거요. 진짜 나아진 거예요, 아니면 그냥 넘어간 거예요?",
       "_todo": "codex"
@@ -363,6 +1407,7 @@
     },
     {
      "id": "T20-b",
+     "phase": "any",
      "open": {
       "text": "첫 소절 연습했어요. 들어 보고 별로면 말해 줘요. 안 서운해요.",
       "_todo": "codex"
@@ -387,6 +1432,348 @@
        },
        "say": {
         "text": "그래요. 더 다듬어서 들려줄게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-c",
+     "phase": "p1",
+     "open": {
+      "text": "연습 끝나고 형들이 제 파트 괜찮다고 했는데, 정확히 어디가 괜찮다는 거예요? 칭찬은 근거가 있어야 믿겨요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "첫 소절 힘이 좋았대",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "오, 그거면 알겠어요. 더 힘줘서 해 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "구간 같이 들어 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네! 들어 보고 아니면 아니라고 해 줘요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "내가 다시 물어보고 알려 줄게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 대신 오늘 안에요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-d",
+     "phase": "p1",
+     "open": {
+      "text": "형들이랑 말싸움했는데 풀렸어요. 근데 제가 심했나 싶기도 하고요. 매니저님 눈엔 어땠어요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "조금 세긴 했어. 그래도 풀어서 좋았어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "아… 알겠어요. 다음엔 한 번 더 생각하고 말할게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "의견은 괜찮았어. 말투만 조금",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "오케이, 말투만 조절. 접수!",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-e",
+     "phase": "p1",
+     "open": {
+      "text": "첫 월말 평가 끝나고 바로 결과 알려 줄 거죠? 결과 말고 이유까지요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "이유까지 말해 줄게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 그럼 마음 준비하고 있을게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "결과 나오면 같이 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 혼자 보면 계속 되감을 것 같아서요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-f",
+     "phase": "p2",
+     "open": {
+      "text": "콘셉트 투표했는데 제가 낸 안이 졌어요. 괜찮은데, 왜 졌는지는 알고 싶어요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "이유 정리해 줄게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요. 정리되면 한 번에 말해 줘요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "네 안도 좋은 점 있었어. 같이 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네, 보고 싶어요. 아쉬운 점도 같이요 ㅋㅋ",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-g",
+     "phase": "p2",
+     "open": {
+      "text": "녹음 때 제 파트가 마음에 안 들어서 한 번 더 부르고 싶어요. 길어져도요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 한 번 더 하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "고마워요. 이번엔 끝까지 밀어붙일게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "컨디션 보고 하자. 오늘은 여기까지",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네… 내일 아침에 다시요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-h",
+     "phase": "p2",
+     "open": {
+      "text": "두 번째 평가 전에 제 파트 비교해 줄 수 있어요? 어제 거랑 오늘 거요. 칭찬 말고 차이만요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "그래, 비교해서 말해 줄게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 딱 차이만 말해 줘요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "직접 들어 보고 먼저 말해 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 들어 보고 먼저 말해 볼게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-i",
+     "phase": "p3",
+     "open": {
+      "text": "팀 이름이 공개되면 첫 소절 전에 이름을 먼저 불러도 돼요? 이상하면 말해 줘요.",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "해 보자. 무대에서 맞춰 보자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "좋아요! 한 번 크게 해 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "회의에서 정하자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 회의 때 데모 들려줄게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-j",
+     "phase": "p3",
+     "open": {
+      "text": "티저에 제 목소리 나오는 구간 들었어요. 생각보다 낯설어요. 나 맞죠?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "맞아. 좋았어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "…진짜죠? 한 번 더 들어 볼게요.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "어디가 낯설어?",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "음, 끝이 올라가는 부분이요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-k",
+     "phase": "p3",
+     "open": {
+      "text": "쇼케이스 전날 형들한테 하고 싶은 말이 있어요. 그 전에 매니저님한테 먼저 연습해 봐도 돼요?",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 연습해 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "형들, 같이 와 줘서 고마워요. 어때요?",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "네가 직접 말해 봐. 응원할게",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "네. 말 꺼내기 전에 심호흡할게요.",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-l",
+     "phase": "any",
+     "open": {
+      "text": "방금 국밥집 앞을 지나갔는데 못 지나가겠어요 ㅋㅋ 오늘 먹으러 가요!",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "좋아, 가자",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "오예! 국물은 제가 고른다.",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "다음에 가자. 오늘은 일정 있어",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "아 알겠어요… 진짜 다음에 가는 거예요?",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "뭐 먹을지 사진 보내 봐",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "보냄. 이거예요 ㅋㅋ",
         "_todo": "codex"
        }
       }
