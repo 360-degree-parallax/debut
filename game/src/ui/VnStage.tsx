@@ -1,5 +1,6 @@
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
+import { BOOK_UI } from '../core/book';
 import type { GameState } from '../core/model';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -194,14 +195,14 @@ export function VnStage(p: VnStageProps) {
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</button></>}
         </div>
       </div>
-      {tab >= 0 && <div class="sl-drawer" role="dialog" aria-label="매니저 수첩">
-        <h2>매니저 수첩<button class="sl-close" onClick={()=>open(-1)}>닫기 ×</button></h2>
+      {tab >= 0 && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
+        <h2>{BOOK_UI.title}<button class="sl-close" onClick={()=>open(-1)}>{BOOK_UI.close}</button></h2>
         <nav>{['업무','멤버','대본'].map((v,i)=><button key={v} aria-pressed={tab===i} onClick={()=>open(i)}>{v}</button>)}</nav>
         {tab===2 ? steps.slice(0,seen+1).map((s,i)=>{
           const row = readingBlocks(buildRows([s],0,{showResult,me:'manager',meName:L.me}))[0];
           return row && <button class={`sl-quote ${row.note?'note':''}`} key={i} aria-current={idx===i} onClick={()=>{setIdx(i);open(-1);}}>
             {row.name && <b>{row.name}</b>}{row.text}{row.results.map(r=><small key={r}>{r}</small>)}</button>;
-        }) : (tab===0?pages.tasks:pages.people).length ? (tab===0?pages.tasks:pages.people).map(item=><article key={item.key}><small>{item.title}</small>{item.content}</article>) : <p>아직 기록된 내용이 없어요.</p>}
+        }) : (tab===0?pages.tasks:pages.people).length ? (tab===0?pages.tasks:pages.people).map(item=><article key={item.key}><small>{item.title}</small>{item.content}</article>) : <p>{BOOK_UI.empty}</p>}
       </div>}
       {p.children}
     </div>

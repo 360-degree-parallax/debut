@@ -1,0 +1,39 @@
+{
+  "status": "가안",
+  "source": "DEC-153 N1",
+  "_about": "매니저 수첩 장(DEC-153). 장면 줄은 page 키만 가리키고, 장의 글은 여기. 새 글은 「(자리글)」 + _todo codex, 기존 DAY 2 글은 승인된 현재 값. 색: 멤버 장은 member 키로 member-colors를 쓰고, 그 밖 장의 color만 여기에 둠.",
+  "_todo": "codex",
+  "ui": {
+    "title": "매니저 수첩",
+    "close": "닫기 ×",
+    "empty": "아직 기록된 내용이 없어요.",
+    "scene": { "title": "장면 기록", "sub": "대본", "fallback": "대화", "read": "지금까지의 대사 보기　›" },
+    "member": { "title": "멤버 정보", "sub": "관계" },
+    "schedule": { "am": "오전", "pm": "오후", "none": "미정", "rest": "휴식", "practice": "연습" },
+    "defaultColor": "#ffac7d"
+  },
+  "pages": [
+    {
+      "key": "receipt", "also": ["bought"], "tab": "task", "title": "인수인계", "sub": "할 일", "color": "#ffac7d",
+      "lines": [
+        { "text": "화장실 휴지 구입", "box": "done" },
+        { "text": "태건에게 영수증 받기", "box": "empty", "from": "receipt", "before": "태건이 아침에 사 왔다." }
+      ]
+    },
+    {
+      "key": "schedule", "tab": "task", "title": "오늘의 일정", "sub": "시간표", "color": "#a5e3ca",
+      "builtin": "schedule"
+    },
+    {
+      "key": "link", "tab": "task", "title": "대표님", "sub": "LINK", "color": "#b3b5ff",
+      "builtin": "sceneLines"
+    },
+    {
+      "key": "memo", "tab": "member", "member": "T20", "sub": "멤버 메모", "color": "#ffd186",
+      "lines": [
+        { "text": "어제 했던 후렴을 다시 맞춰 보고 싶어 함." },
+        { "text": "오전 일정 정할 때 참고" }
+      ]
+    }
+  ]
+}
