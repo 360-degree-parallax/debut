@@ -11,12 +11,12 @@
   "progressMax": "($1/$2 최고)"
  },
  "notebook": {
-  "head": "(자리글)",
-  "guardLegend": "(자리글)",
-  "recentHead": "(자리글)",
-  "recentNone": "(자리글)",
-  "recentTask": "(자리글)",
-  "recentEvent": "(자리글)"
+  "head": "관계",
+  "guardLegend": "경계심은 낮을수록 마음을 열었다는 뜻이에요.",
+  "recentHead": "최근",
+  "recentNone": "아직 함께한 일이 없어요.",
+  "recentTask": "같이 한 일정",
+  "recentEvent": "함께한 일"
  },
  "chat": {
   "skillHint": "{skill}"

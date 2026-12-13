@@ -1,7 +1,7 @@
 {
   "_about": "첫 화면(매니저 이름 · 성별, 사용자 2026-12-13)의 글. Opening.tsx StartForm이 읽음.",
   "_todo": "codex — 제목 · 시작 버튼 글",
-  "title": "(자리글)",
+  "title": "매니저 정보를 알려 주세요",
   "nameCap": "이름",
-  "confirm": "(자리글)"
+  "confirm": "시작하기"
 }

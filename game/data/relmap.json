@@ -23,15 +23,15 @@
     "none": { "rank": -1, "color": "#8A939E", "width": 1, "dash": "2 5" }
   },
   "text": {
-    "mapLabel": "(자리글) 관계 지도",
-    "mapHint": "(자리글) 선이나 얼굴을 누르면 자세히 볼 수 있어요.",
-    "listOpen": "(자리글) 목록으로 보기",
-    "managerNode": "(자리글) 나",
-    "companyNode": "(자리글) 회사",
-    "noStage": "(자리글) 미정",
-    "arrowUp": "(자리글) 이번 주 올랐어요",
-    "arrowDown": "(자리글) 이번 주 내렸어요",
-    "linesOf": "(자리글) {name}의 관계",
-    "companyHead": "(자리글) 회사와의 관계"
+    "mapLabel": "관계 지도",
+    "mapHint": "선이나 얼굴을 누르면 자세히 볼 수 있어요.",
+    "listOpen": "목록으로 보기",
+    "managerNode": "나",
+    "companyNode": "회사",
+    "noStage": "미정",
+    "arrowUp": "이번 주 올랐어요",
+    "arrowDown": "이번 주 내렸어요",
+    "linesOf": "{name}의 관계",
+    "companyHead": "회사와의 관계"
   }
 }
