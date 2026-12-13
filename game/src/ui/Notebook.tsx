@@ -18,7 +18,7 @@ import { runSceneOf } from './Npc';
 import { portraitUrl } from './Face';
 import { ConceptChips, KnownLine, ProfileBody } from './Profile';
 import {
-  companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, nbText, pairCells, pairDetail, recordRows,
+  companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows,
   type MemberCardView, type RecState, type RelDetail,
 } from './notebook-view';
 import { TutorialLock } from './TutorialLock';
@@ -42,6 +42,28 @@ function StateBars({ bars }: { bars: MemberCardView['bars'] }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/** 관계 세 값(DEC-138): 이름 · 현재값 · 100점 막대. 경계심은 낮을수록 열려 있음(막대는 값 그대로, 글로 안내). */
+function RelBars({ s, id }: { s: GameState; id: string }) {
+  const v = memberRel(s, id);
+  if (!v) return null;
+  return (
+    <section class="nb-rel" aria-label={v.head}>
+      <h3>{v.head}</h3>
+      <ul class="nb-rbars">
+        {v.bars.map((b) => (
+          <li key={b.key} class={`nb-rb ${b.openLower ? 'guard' : ''}`} data-rel={b.key}>
+            <span class="nb-rb-l">{b.label}</span>
+            <span class="nb-rb-t" role="img" aria-label={`${b.label} ${b.value} / 100`}><span class="nb-rb-f" style={{ width: `${b.pct}%` }} /></span>
+            <b class="nb-rb-v num">{b.value}<small>/100</small></b>
+          </li>
+        ))}
+      </ul>
+      <p class="muted small nb-rb-legend">{v.guardLegend}</p>
+      <p class="small nb-rb-recent"><span class="muted">{v.recentHead}</span> {v.recent}</p>
+    </section>
   );
 }
 
@@ -151,6 +173,7 @@ function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; ru
       </div>
       <TypeBadges c={card} />
       <StateBars bars={card.bars} />
+      <RelBars s={s} id={id} />
       {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
       <h3>프로필</h3>
       <ProfileBody s={s} id={id} run={run} talk={goRoom ? () => goRoom(id) : undefined} />

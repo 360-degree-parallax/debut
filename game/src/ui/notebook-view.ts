@@ -7,7 +7,8 @@ import { idolBadge, observationLine } from '../core/idol';
 import { followOf, followPending } from '../core/followup';
 import { won } from '../core/ledger';
 import { GRADE_NAME } from '../core/judge';
-import { SKILL_LABEL, STATE_LABEL, TAG_LABEL } from '../core/labels';
+import { REL_LABEL, SKILL_LABEL, STATE_LABEL, TAG_LABEL } from '../core/labels';
+import { TALK_UI } from '../core/talk';
 import { COMPETENCES, competenceLevel, needText, skillLevel } from '../core/manager';
 import { SKILLS, pairKey, type GameState, type Grade, type Memory, type SkillId } from '../core/model';
 import { GOALS, blackPair, goalMet, isDebuted } from '../core/notebook';
@@ -102,6 +103,19 @@ export function memberDetail(s: GameState, id: string, R: Rules, groups: { name:
     observation: observationLine(s, id, R),
     history, recent, growth,
   };
+}
+
+// ── 관계 세 값 공개(DEC-138): 호감도 · 신뢰도 · 경계심 현재값 + 100점 막대 + 최근 행동 한 줄 ──
+export interface RelBarView { key: 'chemi' | 'rapport' | 'guard'; label: string; value: number; pct: number; openLower: boolean }
+export interface MemberRelView { bars: RelBarView[]; head: string; guardLegend: string; recentHead: string; recent: string }
+export function memberRel(s: GameState, id: string): MemberRelView | null {
+  const r = s.rel.mgr[id];
+  if (!r) return null;
+  const U = TALK_UI.notebook;
+  const bar = (key: RelBarView['key']): RelBarView => ({ key, label: REL_LABEL[key], value: Math.round(r[key]), pct: Math.max(0, Math.min(100, r[key])), openLower: key === 'guard' });
+  const rc = s.talk?.recent[id];
+  const recent = !rc ? U.recentNone! : rc.label ? `「${rc.label}」` : U[rc.kind === 'task' ? 'recentTask' : 'recentEvent']!;
+  return { bars: [bar('chemi'), bar('rapport'), bar('guard')], head: U.head!, guardLegend: U.guardLegend!, recentHead: U.recentHead!, recent };
 }
 
 // ── 관계 ─────────────────────────────────────────

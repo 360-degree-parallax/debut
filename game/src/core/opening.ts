@@ -1,3 +1,4 @@
+import { applyStartValues } from './talk';
 import { points } from './points';
 // 창업 시작 흐름(DEC-076 · 077 · 081, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
 // 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
@@ -132,6 +133,7 @@ function assignFixed4(st: GameState, R: Rules, F: Fixture): void {
   if (st.members.length) return;
   const team = withRng(st, (rng) => FIXED_TEAM.map((id) => castMember(ROSTER.find((x) => x.id === id)!, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling })));
   for (const m of team) { joinMember(st, m, R, F); ensureTrack(st, m, R); }
+  applyStartValues(st, R); // DEC-138 ②: 고정 4인 관계 시작값 · 매니저 기술 시작 경험(배정 직후, 첫 선택 전 한 번)
   o.firstLook = Object.fromEntries(team.map((m) => [m.id, []]));
   o.met = [];
   o.baseline = { day: st.day, skills: Object.fromEntries(team.map((m) => [m.id, skillSnap(m)])) };

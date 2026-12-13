@@ -12,6 +12,7 @@ import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
 import type { SeungjaeRules } from './seungjae';
 import type { LinkRules } from './link-events';
+import type { TalkRules } from './talk';
 import type { SongRules } from './song';
 import type { PressureRules } from './pressure-state';
 import type { RecognitionRules } from './recognition-state';
@@ -88,6 +89,8 @@ export interface Rules {
   seungjae: SeungjaeRules;
   /** LINK 관계 사건 · 전화 · 개인톡(Codex LINK 대본, 가안). 엔진은 link-events.ts. */
   link: LinkRules;
+  /** DEC-138 톡 보상(관계 세 값 · 기술 경험, 가안). 엔진은 talk.ts. */
+  talk: TalkRules;
   /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
   pressure: PressureRules;
   /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
@@ -328,6 +331,7 @@ export const RULES: Rules = {
   hint: Object.fromEntries(Object.entries(r.hint).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HintRules,
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
+  talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
   recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,

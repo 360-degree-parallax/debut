@@ -21,8 +21,9 @@ import { followDraw, followTpl } from './followup';
 import { afterLinkReply, tutTpl, LINK_THREAD, TUT } from './fixed4';
 import { tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
-import { lkAnswer, lkCallDef, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
+import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { voiceCard } from '../text/voice';
+import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
 
 // ── 데이터 타입 ─────────────────────────────────────
 export type Style = 'f' | 'd' | 'e' | 'p'; // 격식 · 직설 · 표현 · 유희 변형(화법 축, 이름은 화면에 안 나옴)
@@ -42,7 +43,7 @@ export interface Cond {
   pick?: 'any' | 'lowCore' | 'highCore' | 'tired'; // 바깥 인물: 누구 얘기를 할지
   money?: boolean; // 돈 걱정(정산 손해 또는 잔고 바닥)
 }
-export interface Reply { id?: string; label: string; say?: Variants; eff?: Record<string, number | string>; tone?: 'line' | 'hurt' | 'warm'; arc?: number }
+export interface Reply { id?: string; label: string; say?: Variants; eff?: Record<string, number | string>; tone?: 'line' | 'hurt' | 'warm'; arc?: number; skill?: string; rel?: { c?: number; r?: number; g?: number }; try?: string }
 export interface Turn { replies: Reply[] }
 export interface Tpl {
   id: string; trig: 'state' | 'slot' | 'memory' | 'pair' | 'life' | 'outsider'; topic: string;
@@ -576,6 +577,37 @@ export function toEffects(eff: Record<string, number | string> | undefined, scal
   return out;
 }
 
+/** 톡 답의 효과(DEC-138): 관계 세 값(호감 · 신뢰 · 경계심)은 talk.ts가 한 규칙으로 따로 주므로 여기서는 뺀다(교체, 덧붙이지 않음). */
+const REL_KEYS = ['m.rapport', 'm.chemi', 'm.guard'];
+export function choiceEffects(eff: Record<string, number | string> | undefined, scale: number): Effects {
+  const out = toEffects(eff, scale);
+  for (const k of REL_KEYS) delete out[k];
+  return out;
+}
+
+/** 답 하나의 보상 정보를 만드는 데 읽는 모습(키 = 틀:턴:답, 사연은 arc:사연.화:턴:답). */
+export function replyCtx(t: ChatThread, tp: Tpl | undefined, r: Reply | undefined, optId: string, label: string, line: boolean): ChoiceCtx {
+  const key = t.arc ? `arc:${t.arc.id}.${t.arc.part}:${t.turn}:${optId}` : `${t.tpl}:${t.turn}:${optId}`;
+  const inline: TalkOverride | undefined = r && (r.skill || r.rel || r.try) ? { skill: r.skill, rel: r.rel, try: r.try } : undefined;
+  return { key, label, kind: t.arc ? 'arc' : t.kind, trig: tp?.trig, topic: tp?.topic, role: tp?.role, arcId: t.arc?.id, tone: r?.tone, eff: r?.eff, line, inline };
+}
+/** 이 대화 · 이 답의 보상(예고 · 지급 공용). 단톡 · 먼저 보내기 · LINK는 각자 만듦. */
+export function replyReward(st: GameState, t: ChatThread, optId: string, R: Rules): RewardMeta | null {
+  if (t.kind === 'group') {
+    const g = CHAT.group.find((x) => x.id === t.tpl);
+    return g && optId === 'join' ? rewardOf(groupCtx(g), R) : null;
+  }
+  if (t.tpl.startsWith('lk:')) return lkReward(st, t, optId, R);
+  const o = threadOptions(st, t).find((x) => x.id === optId);
+  const tp = tplOf(t);
+  const turn = tp?.turns?.[t.turn];
+  if (!o || !turn) return null;
+  const idx = turn.replies.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
+  const r: Reply | undefined = idx >= 0 ? turn.replies[idx] : CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length];
+  return rewardOf(replyCtx(t, tp, r, optId, o.label, o.line), R);
+}
+export const groupCtx = (g: GroupTpl): ChoiceCtx => ({ key: `group:${g.id}:join`, label: g.join.label, kind: 'group', topic: g.id, eff: g.join.good.eff, tone: 'warm' });
+
 /** 효과 반영(사건 한 번 = 반영 한 번, id로 중복 막음). 쌍 축(콤비 · 크랙)은 그 멤버와 상대 사이에만. */
 export function applyChatEffects(st: GameState, evId: string, members: string[], eff: Effects, R: Rules, other?: string): void {
   const own: Effects = {}, pair: Effects = {};
@@ -602,6 +634,11 @@ function bump(st: GameState, id: string, by: number, R: Rules): void {
   else if (s < B.warn1 - 1 && w.lv > 0) ch.warn[id] = { lv: 0, day: st.day }; // 다정한 답이 쌓이면 신호가 풀림
 }
 
+/** 말풍선 밖 결과 한 줄(DEC-138): 답 직후 한 번. 보여 줄 것이 없으면 아무것도 안 넣음. */
+export function addResult(t: ChatThread, at: number, res: TalkResult | null): void {
+  if (res?.text) t.lines.push({ at: Math.max(at, (t.lines.at(-1)?.at ?? 0) + 0), from: 'system', text: res.text, kind: 'result' });
+}
+
 /** 답 고르기. 고른 답은 바꿀 수 없음(다시 읽기만). 잘못된 요청이면 false. */
 export function replyChat(st: GameState, threadId: string, optId: string, R: Rules): boolean {
   const ch = ensureChat(st);
@@ -626,7 +663,10 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
       const b = good ? g.join.good : g.join.bad;
       const cast = Object.fromEntries(['A', 'B', 'C', 'D'].map((k, i) => [k, t.members[i] ?? t.members[0]!]));
       b.lines.forEach(([k, text], i) => { const from = cast[k] ?? t.members[0]!; for (const x of voice(st, from, text, t.vars, evId + i, R)) t.lines.push({ at: at + 1 + i, from, text: x }); });
-      applyChatEffects(st, evId, t.members, toEffects(b.eff, scale), R);
+      applyChatEffects(st, evId, t.members, choiceEffects(b.eff, scale), R);
+      // 관계는 반응한 멤버만(단톡 총량 분배), 나쁜 분위기(bad)는 관계 점수 없음 — 기술 경험은 답했으므로 지급(DEC-138)
+      const react = [...new Set(b.lines.map(([k]) => cast[k] ?? t.members[0]!))];
+      addResult(t, at + 1 + b.lines.length, payTalk(st, R, { key: evId, talkId: t.id, label: g.join.label, meta: rewardOf(groupCtx(g), R), targets: react, split: true, relScale: good ? 1 : 0 }));
     }
     t.turn = -1; t.status = 'done';
     return true;
@@ -641,7 +681,8 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const from = who ?? t.room;
   const say = r.say ?? (o.line ? CHAT.lineDefault[0]!.say : undefined);
   if (say) voice(st, who, say, t.vars, evId, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from, text: x }));
-  applyChatEffects(st, evId, t.members, toEffects(r.eff, scale), R, t.vars['_other']);
+  applyChatEffects(st, evId, t.members, choiceEffects(r.eff, scale), R, t.vars['_other']);
+  addResult(t, at + 1 + (say ? 2 : 1), payTalk(st, R, { key: evId, talkId: t.id, label: o.label, meta: rewardOf(replyCtx(t, tp, r, optId, o.label, o.line), R), targets: t.members }));
   afterLinkReply(st, t, optId, at + 1 + (say ? 1 : 0)); // 첫 주 대본: 안준희 첫 LINK 답 뒤 이어지는 줄(다른 방은 아무 일 없음)
   if (who && t.kind !== 'outsider') {
     if (r.tone === 'hurt') bump(st, who, C(R).bond.hurtStrain, R);
@@ -822,8 +863,11 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   for (let n = 1; n < 8 && prevReply !== null && reply[0] === prevReply; n++) reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, `${id}~${n}`, R);
   reply.forEach((x, i) => t.lines.push({ at, from: to, text: x }));
   lkNoteFirst(st, to, kind); // LINK 관계 사건: 같은 칭찬을 두 멤버에게 보낸 기록(EP04)
-  const eff = toEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
+  const eff = choiceEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
   applyChatEffects(st, `chat:${id}`, [to], eff, R);
+  // 연달아 보낸 날(반복 전송)은 보상 없음(DEC-138 제외 대상)
+  const rep = streak > 0;
+  addResult(t, at, payTalk(st, R, { key: `chat:${id}`, talkId: id, label: k.label, meta: rewardOf({ key: `first:${kind}`, label: k.label, kind: 'first', topic: kind, eff: k.eff }, R), targets: [to], noExp: rep, noRel: rep }));
   bump(st, to, -C(R).bond.warmRelief * (streak ? 0.5 : 1), R);
   ch.threads.push(t);
   return t;
@@ -918,7 +962,8 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   t.lines.push({ at: at + 5, from: 'system', text: CHAT.notes.callEnd!, kind: 'note' });
   t.chosen.push(optId);
   t.turn = -1; t.status = 'done';
-  applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], toEffects(r.eff, C(R).effectScale), R);
+  applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], choiceEffects(r.eff, C(R).effectScale), R);
+  addResult(t, at + 6, payTalk(st, R, { key: `chat:${c.id}:${optId}`, talkId: c.id, label: r.label, meta: rewardOf({ key: `call:${def.id}:${optId}`, label: r.label, kind: 'call', topic: def.id, tone: r.tone, eff: r.eff, inline: r.skill || r.rel || r.try ? { skill: r.skill, rel: r.rel, try: r.try } : undefined }, R), targets: [c.member] }));
   if (r.tone === 'hurt') bump(st, c.member, C(R).bond.hurtStrain, R);
   else bump(st, c.member, -C(R).bond.warmRelief, R);
   c.status = 'done';

@@ -38,7 +38,7 @@ describe('효과 한 줄 — 예시', () => {
   const st = newTestGame(1);
   const [a, b] = st.members.map((m) => m.id) as [string, string];
   it('안부 묻기 · 칭찬 · 전화(밤에만)', () => {
-    expect(firstHint(st, a, 'hi', R)).toBe('조금 가까워지고 기분이 나아질 것 같다.');
+    expect(firstHint(st, a, 'hi', R)).toBe('기분이 조금 나아질 것 같다.') // 관계 증감(가까워짐)은 답 뒤에 공개(DEC-138) — 답 앞 짐작 한 줄에서는 뺌;
     expect(firstHint(st, a, 'call', R)).toMatch(/· 밤에만$/);
   });
   it('판정 선택지는 「잘되면 」, 필요한 기술은 이름만', () => {
@@ -99,7 +99,7 @@ describe('효과 한 줄 — 훑기(숫자 · 숨김 값 이름 없음)', () => 
     for (const k of CHAT.first.kinds) {
       const h = firstHint(st, ids[0]!, k.id, R);
       clean(h, k.id);
-      expect(h, k.id).not.toBe('');
+      if (Object.keys(k.eff).some((e) => !['r', 'c', 'g'].includes(e))) expect(h, k.id).not.toBe(''); // 관계만 바꾸는 먼저 보내기는 답 앞 짐작이 비어도 됨(DEC-138)
     }
   });
   it('실제 열린 채팅 줄기의 답(replyHint)', () => {

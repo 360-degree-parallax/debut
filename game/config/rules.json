@@ -3044,5 +3044,31 @@
       "status": "가안",
       "source": "DEC-131 ⑤ → DEC-134 A1 — 튜토리얼 DAY 5~7(내부 날 4 · 5 · 6)에 홍보 일(tasks 중 하나)을 한 번은 하게 함: 첫 주 주간표의 days 첫날(내부 4 = DAY 5)에 task/approach 일을 예약해 둠(손패 카드 · DAY 7 시작 버튼 잠금은 없앰). 7일째 보고 때까지 한 번도 안 했으면 대표가 보고 장면에서 짚음"
     }
+  },
+  "talk": {
+    "_about": "DEC-138 톡 보상(관계 세 값 공개 · 톡 성장). 엔진은 src/core/talk.ts, 글은 data/talk-ui.json, 선택지별 기술 · 관계는 data/talk-rewards.json.",
+    "pointsPerChoice": { "value": 2, "status": "가안", "source": "DEC-138 ③ — 관계 선택 한 묶음 총 호감 · 신뢰 2점(기존 효과를 교체, 덧붙이지 않음)" },
+    "shortReply": { "value": 1, "status": "가안", "source": "DEC-138 ③ — 일상 짧은 답은 총 1점" },
+    "shortTrig": { "value": ["life"], "status": "가안", "source": "DEC-138 ③ — 짧은 일상 답으로 보는 톡 틀의 계기(trig). 생활 조각 톡" },
+    "expPerTalk": { "value": 1, "status": "가안", "source": "DEC-138 ③ — 대화 1건당 그 대화에서 쓴 매니저 기술 경험" },
+    "talksPerDay": { "value": 1, "status": "가안", "source": "DEC-138 ③ — 하루에 경험을 주는 대화 수(관계가 100이어도 지급)" },
+    "memberSkillPerTry": { "value": 1, "status": "가안", "source": "DEC-138 ③ — 대화 안에서 멤버가 직접 해 볼 때만 그 실력 +1(포텐 천장 안)" },
+    "recentLabelMax": { "value": 18, "status": "가안", "source": "DEC-138 ① — 수첩 「최근 행동」 한 줄에 쓰는 답 글자 수 상한" },
+    "paidKeep": { "value": 400, "status": "가안", "source": "DEC-138 ③ — 중복 지급을 막으려고 남기는 지급 기록 개수" },
+    "start": {
+      "value": {
+        "T01": { "chemi": 38, "rapport": 42, "guard": 40 },
+        "T02": { "chemi": 35, "rapport": 48, "guard": 35 },
+        "T03": { "chemi": 40, "rapport": 40, "guard": 45 },
+        "T20": { "chemi": 47, "rapport": 45, "guard": 20 }
+      },
+      "status": "확정",
+      "source": "DEC-138 ② — 새 저장 고정 4인 시작값(호감 chemi · 신뢰 rapport · 경계 guard). 배정 직후 첫 선택 전 한 번"
+    },
+    "startExp": {
+      "value": { "route": 4, "coord": 4, "mind": 4, "coach": 4 },
+      "status": "확정",
+      "source": "DEC-138 ② — 매니저 세부 기술 시작 경험(동선 · 조율 · 마음 · 지도 각 4, 나머지 0)"
+    }
   }
 }

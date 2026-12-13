@@ -1,0 +1,24 @@
+{
+ "status": "가안",
+ "_about": "DEC-138 톡 보상 · 관계 세 값 공개 화면 글. 엔진은 src/core/talk.ts. 호감도 · 신뢰도 · 경계심 · 기술 이름은 확정(labels.ts), 나머지 문구는 Codex 확인 전 자리글. 결과 줄 모양은 DEC-138 예시(승재 · 호감도 +1 · 신뢰도 +1 / 나 · 관찰 경험 +1 (3/4))를 그대로 씀.",
+ "_todo": "codex",
+ "result": {
+  "me": "나",
+  "exp": "경험",
+  "joint": " · ",
+  "group": " / ",
+  "progress": "($1/$2)",
+  "progressMax": "($1/$2 최고)"
+ },
+ "notebook": {
+  "head": "(자리글)",
+  "guardLegend": "(자리글)",
+  "recentHead": "(자리글)",
+  "recentNone": "(자리글)",
+  "recentTask": "(자리글)",
+  "recentEvent": "(자리글)"
+ },
+ "chat": {
+  "skillHint": "{skill}"
+ }
+}
