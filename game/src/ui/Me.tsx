@@ -9,11 +9,16 @@ import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
+import { Attendance, SHOP_UI } from './Attendance';
+import { Shop } from './Shop';
+import { attendBadge, useWallet } from './wallet-store';
+import { BadgeMark } from './BadgeMark';
 import { areaViews, goalViews, moneyView, nbText, type SkillView } from './notebook-view';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type MeTab = 'home' | 'company' | 'settings';
+type MePage = 'attend' | 'shop' | null; // 출석 체크 · 상점(DEC-139): 안쪽 탭 대신 이 칸 전체를 쓰는 하위 화면
 const TABS: [MeTab, string][] = [['home', '현황'], ['company', '회사'], ['settings', '설정']];
 
 function Bar({ v, max = 100 }: { v: number; max?: number }) {
@@ -23,6 +28,15 @@ function Bar({ v, max = 100 }: { v: number; max?: number }) {
 
 export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void }) {
   const [tab, setTab] = useState<MeTab>('home');
+  const [page, setPage] = useState<MePage>(null);
+  const close = () => { setPage(null); scrollTo(0, 0); };
+  if (page) {
+    return (
+      <section class="mgr pane pane-me me nb">
+        {page === 'attend' ? <Attendance back={close} /> : <Shop back={close} dev={dev} />}
+      </section>
+    );
+  }
   return (
     <section class="mgr pane pane-me me nb">
       <nav class="nb-tabs" role="tablist" aria-label="나">
@@ -31,7 +45,7 @@ export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; l
         ))}
       </nav>
       <div class="nb-body">
-        {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} />}
+        {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} open={setPage} />}
         {tab === 'company' && <CompanyPage s={s} run={run} />}
         {tab === 'settings' && (
           <>
@@ -73,7 +87,24 @@ function SkillRow({ k }: { k: SkillView }) {
   );
 }
 
-function Home({ s, goCompany }: { s: GameState; goCompany: () => void }) {
+function Entries({ open }: { open: (p: MePage) => void }) {
+  const w = useWallet();
+  const b = attendBadge(w);
+  const T = SHOP_UI.me;
+  return (
+    <div class="me-entries">
+      <button class="me-entry" onClick={() => open('attend')}>
+        <span><b>{T.attendRow}</b><span class="sub">{b ? T.attendSub : T.attendSubDone}</span></span>
+        <BadgeMark b={b} />
+      </button>
+      <button class="me-entry" onClick={() => open('shop')}>
+        <span><b>{T.shopRow}</b><span class="sub">{T.shopSub}</span></span>
+      </button>
+    </div>
+  );
+}
+
+function Home({ s, goCompany, open }: { s: GameState; goCompany: () => void; open: (p: MePage) => void }) {
   const [openArea, setOpenArea] = useState<string | null>(null);
   const areas = areaViews(s, R);
   const goals = goalViews(s, R);
@@ -81,6 +112,7 @@ function Home({ s, goCompany }: { s: GameState; goCompany: () => void }) {
   const doneN = goals.filter((g) => g.done).length;
   return (
     <>
+      <Entries open={open} />
       <div class="me-energy"><b>기력</b><Bar v={s.manager.energy} /></div>
       <h2>역량</h2>
       <p class="hint nb-hint">{nbText('me', 'areaHint')}</p>
