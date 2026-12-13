@@ -910,6 +910,7 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-100,"키우기 · 매니지먼트 게임 플레이 영상 UX — 유튜브 플레이 영상의 공개 프레임(썸네일 · 자동 프레임)으로 화면 구성 · 선택지 · 여백 · 탭 · 결과 연출 비교, DEC-135 개선점 찾기 (`res-100-gameplay-video-ux`)",,,RES-100,,,,"해석 끝(결론: 큰 요약 하나 + 접힌 세부 · 결정 순간 뒤 어둡게 · 캐릭터 크게, 100줄: B 94 · U 6, 원문 대조 전) · [문서](../01-market-research/res-100-gameplay-video-ux.md)",
 조사,RES-101,"캐릭터 과금형 · 스토리 게임의 본편 값 매기기 — 본편(메인 스토리 · 기본 플레이)을 무료로 두는지 · 사서 여는지, 스토리를 파는 단위(한 편 · 멤버 장편 · 이벤트 소장 · 카드), 값, AI 대화 상품 (`res-101-story-pricing`)",,,RES-101,,,,"해석 끝(2026-12-13, 결론: 스토리는 늘 재화 · 시간 · 카드에 묶어 팜, 뽑기 없는 우리에겐 「본편 무료 + 읽기 재화」형이 맞음; 131줄 A112 · B14 · D3 · U2, 원문 대조 전) · [문서](../01-market-research/res-101-story-pricing.md)",
 조사,RES-102,"두 재화 · 두 층 스토리 BM 사례 — 출석 · 업적 무료 재화로 여는 「평범 스토리」 + 유료 재화로 여는 「딥 스토리」(긴 연재), 「광고 제거 + 평범 전체 해금」 1회 상품(예 12,800원) · 「광고 제거 + 무료 재화 증가」 상품(예 4,800원) · 유료 재화 따로 판매 같은 구조가 있는지 (`res-102-two-tier-story-bm`)",,,RES-102,,,,"해석 끝(2026-12-13, 결론: 다섯 부분을 한데 묶은 곳 없음, 일회성 광고 제거 + 전부 해금 · 두 재화 층은 앞선 예 없음, 「광고 제거 + 재화 더」는 늘 기간제, 전환은 유료 → 쓰는 재화 한 방향뿐; 56줄 A39 · B4 · C4 · D7 · U2, 원문 대조 전) · [문서](../01-market-research/res-102-two-tier-story-bm.md)",
+조사,RES-103,AI 채팅 API 모델 목록 — 회사별 모델(구글 · 앤트로픽 · 오픈AI · 미스트랄 · 딥시크 · 알리바바 · xAI · 메타 계열 호스팅 · 국내 네이버 · 업스테이지 · LG · 카카오 등)의 값(입력 · 출력 · 캐시) · 연령 조건 · 학습 사용 · 한국 이용 · 한국어 지원 (`res-103-ai-api-models`),,,RES-103,,,,"예약(2026-12-13, 수집 Sonnet)",
 발견,FND-0001,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129,결제 낱말이 든 App Store 한국 리뷰 500건 중 실제 구매를 말한 리뷰는 낱말 규칙 코딩으로 129건이다. 독립 재코딩 40건에서는 실제 구매가 규칙 코딩의 약 2배(10건 대 21건)로 잡혔다.,,RES-032,,C,BM,수정 반영,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0002,"성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 7","성취(레벨·랭킹·육성·클리어)를 가치 대상으로 말한 리뷰는 19건이고, 관계 147건·서사 111건·소유 78건보다 적다(복수 응답).",,RES-032,,C,TYC;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1502367642/sortby=mostrecent/json
 발견,FND-0003,"리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹","리뷰가 말한 가치 대상은 군마다 1위가 다르다: 팬덤 앱 관계 58/100, AI 챗 관계 43/100, 웹소설 서사 39/100, 여성향 게임 소유 36·관계 33·서사 32(/100).",,RES-032,,C,VN;CHAT;BM,확인,https://itunes.apple.com/kr/rss/customerreviews/page=1/id=1425722238/sortby=mostrecent/json
@@ -10689,3 +10690,188 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,res-102-0054,온라인·모바일 게임 표준약관(공정위),"standard_terms_revision: 2024-02 개정: 서비스 종료 뒤 최소 30일 이상 유료 아이템 환불 창구 운영, 확률형 아이템 정보 공개. 권고 약관(지키지 않으면 차이를 밝혀야 함). 보도자료는 유상/무상 재화 구분을 말하지 않음",,RES-102,KR,A,정성,"웹 도구 요약. 질의응답에서 공정위 관계자가 다이아 같은 재화는 쓴 만큼과 안 쓴 만큼을 나눌 수 있다고 설명(해석, 규정 아님). 유상/무상 구분의 직접 근거는 못 찾음 → 별도 확인 필요",https://www.korea.kr/briefing/policyBriefingView.do?newsId=156617123
 관측값,res-102-0055,온라인게임 표준약관(공정위),withdrawal_scope: 청약철회는 「게임 회사가 판매하는 유료서비스」를 산 회원이 7일 안에 요구 가능. 무상 아이템 제외 조항은 이 페이지에 없음,,RES-102,KR,B,정성,발행기관·날짜가 페이지에 없음. 표준약관 원문은 공정위 게시본 직접 확인 필요,https://www.easylaw.go.kr/CSA/template/hwp/csm/2858/2-1-2-1/parsed/content.view.html
 관측값,res-102-0056,Genshin Impact (HoYoverse),paid_to_free_type_conversion: 유료 재화 Genesis Crystal은 결제로만 얻고 1:1로 Primogem으로 교환. Primogem(무료로도 얻음)은 Genesis Crystal로 되돌릴 수 없음(제3자 가이드 서술). 가챠권 1장 = Primogem 160,,RES-102,글로벌,D,정성,검색 요약만 읽음. 공식 FAQ 못 찾음. 「유료 → 소비용 재화」 한 방향 + 무료는 유료로 못 바뀜 = 사용자 질문 (f)의 「반대 규칙」 예. 가챠 게임이라 DEBUT 구조와는 다름,https://www.pocketgamer.com/genshin-impact/currencies
+관측값,res-103-0001,Gemini 3.8 Flash,input_price: 0.75 USD/100만 토큰,,RES-103,글로벌,A,수치,2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0002,Gemini 3.8 Flash,output_price: 3.75 USD/100만 토큰,,RES-103,글로벌,A,수치,2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0003,Gemini 3.8 Flash,cache_price: 0.075 USD/100만 토큰,,RES-103,글로벌,A,수치,2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0004,Gemini 4 Carbon,input_price: 4.00 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용(무료 티어 없음),https://aistudio.google.com/docs/pricing
+관측값,res-103-0005,Gemini 4 Carbon,output_price: 20.00 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용(무료 티어 없음),https://aistudio.google.com/docs/pricing
+관측값,res-103-0006,Gemini 4 Carbon,cache_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용(무료 티어 없음),https://aistudio.google.com/docs/pricing
+관측값,res-103-0007,Gemini 4 Argon,input_price: 4.00 USD/100만 토큰,,RES-103,글로벌,A,수치,페이지에 deprecated 표시. 2026-12-15부터 요청이 Gemini 4 Carbon으로 감. 무료 티어 없음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0008,Gemini 4 Argon,output_price: 20.00 USD/100만 토큰,,RES-103,글로벌,A,수치,페이지에 deprecated 표시. 2026-12-15부터 요청이 Gemini 4 Carbon으로 감. 무료 티어 없음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0009,Gemini 4 Argon,cache_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,페이지에 deprecated 표시. 2026-12-15부터 요청이 Gemini 4 Carbon으로 감. 무료 티어 없음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0010,Gemini 4 Neon,input_price: 3.00 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0011,Gemini 4 Neon,output_price: 15.00 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0012,Gemini 4 Neon,cache_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0013,Gemini 4 Hydrogen,input_price: 1.50 USD/100만 토큰,,RES-103,글로벌,A,수치,무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0014,Gemini 4 Hydrogen,output_price: 7.50 USD/100만 토큰,,RES-103,글로벌,A,수치,무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0015,Gemini 4 Hydrogen,cache_price: 0.075 USD/100만 토큰,,RES-103,글로벌,A,수치,무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0016,Gemini 3.6 Flash,input_price: 0.75 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0017,Gemini 3.6 Flash,output_price: 3.75 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0018,Gemini 3.6 Flash,cache_price: 0.075 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 2026-12-31까지 값. 2027-01-01부터 입력 1.5 · 출력 7.5 · 캐시 0.15로 오름. 무료 티어 있음(무료 티어 내용은 제품 개선에 쓰임). 캐시는 보관료 별도일 수 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0019,Gemini 3.5 Flash-Lite,input_price: 0.30 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0020,Gemini 3.5 Flash-Lite,output_price: 2.50 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0021,Gemini 3.5 Flash-Lite,cache_price: 0.03 USD/100만 토큰,,RES-103,글로벌,A,수치,RES-066과 같은 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0022,Gemini 3.1 Flash-Lite,input_price: 0.25 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0023,Gemini 3.1 Flash-Lite,output_price: 1.50 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0024,Gemini 3.1 Flash-Lite,cache_price: 0.025 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0025,Gemini 3 Flash Preview,input_price: 0.50 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. Preview. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0026,Gemini 3 Flash Preview,output_price: 3.00 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. Preview. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0027,Gemini 3 Flash Preview,cache_price: 0.05 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. Preview. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0028,Gemini 2.5 Flash-Lite,input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0029,Gemini 2.5 Flash-Lite,output_price: 0.40 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0030,Gemini 2.5 Flash-Lite,cache_price: 0.01 USD/100만 토큰,,RES-103,글로벌,A,수치,텍스트·이미지·영상 입력 값. 무료 티어 있음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0031,Gemini 3.1 Pro Preview,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 이하 값. 유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0032,Gemini 3.1 Pro Preview,output_price: 12.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 이하 값. 유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0033,Gemini 3.1 Pro Preview,cache_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 이하 값. 유료 전용,https://aistudio.google.com/docs/pricing
+관측값,res-103-0034,Gemini API 전체,min_age: 18세 이상만 API 사용 가능. 18세 미만이 쓸 가능성이 높은 웹사이트·앱·서비스의 일부로 쓰는 것도 금지,,RES-103,글로벌,A,정성,Gemini API Additional Terms 원문 인용(2026-12-13 읽음),https://aistudio.google.com/docs/terms
+관측값,res-103-0035,Gemini API 전체,"training_use: 무료(unpaid) 서비스: 입력·응답을 Google이 제품 개선·개발에 사용, 사람 검토자가 읽을 수 있음. 유료(paid) 서비스: 제품 개선에 쓰지 않음(정책 위반 탐지용으로 한정 기간 기록)",,RES-103,글로벌,A,정성,약관 원문 요약,https://aistudio.google.com/docs/terms
+관측값,res-103-0036,Gemini API 전체,korea_available: 가능(지원 지역 목록에 South Korea 있음),,RES-103,글로벌,A,정성,약관: 지원 지역 안에서만 접근 가능. EEA·스위스·영국 이용자 대상 서비스는 유료 필수,https://aistudio.google.com/docs/available-regions
+관측값,res-103-0037,Gemini API 전체,korean_support: 모름(이 페이지에 한국어 지원 문구 없음). 직접 확인: https://ai.google.dev/gemini-api/docs/models,,RES-103,글로벌,U,정성,값 못 읽음,https://aistudio.google.com/docs/pricing
+관측값,res-103-0038,Vertex AI(Gemini),min_age: 모름(이번에 읽지 않음). Gemini API 약관과 다른지 직접 확인 필요: https://cloud.google.com/terms/service-terms,,RES-103,글로벌,U,정성,미확인,https://cloud.google.com/terms/service-terms
+관측값,res-103-0039,Claude Sonnet 5.5,input_price: 2 USD/100만 토큰,,RES-103,글로벌,A,수치,"캐시 읽기 가격. 5분 캐시 쓰기 2.5. RES-066과 같은 값. 1M 컨텍스트(4.6 이후 모델은 표준 가격에 1M, Haiku 5.5 제외)",https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0040,Claude Sonnet 5.5,output_price: 10 USD/100만 토큰,,RES-103,글로벌,A,수치,"캐시 읽기 가격. 5분 캐시 쓰기 2.5. RES-066과 같은 값. 1M 컨텍스트(4.6 이후 모델은 표준 가격에 1M, Haiku 5.5 제외)",https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0041,Claude Sonnet 5.5,cache_read_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"캐시 읽기 가격. 5분 캐시 쓰기 2.5. RES-066과 같은 값. 1M 컨텍스트(4.6 이후 모델은 표준 가격에 1M, Haiku 5.5 제외)",https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0042,Claude Haiku 5.5,input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 10만 토큰 이하 값(넘으면 입력 0.50 · 출력 2.50 · 캐시 읽기 0.05). RES-066과 같은 값,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0043,Claude Haiku 5.5,output_price: 0.50 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 10만 토큰 이하 값(넘으면 입력 0.50 · 출력 2.50 · 캐시 읽기 0.05). RES-066과 같은 값,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0044,Claude Haiku 5.5,cache_read_price: 0.01 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 10만 토큰 이하 값(넘으면 입력 0.50 · 출력 2.50 · 캐시 읽기 0.05). RES-066과 같은 값,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0045,Claude Opus 5.5,input_price: 4 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. RES-066과 같은 값. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0046,Claude Opus 5.5,output_price: 20 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. RES-066과 같은 값. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0047,Claude Opus 5.5,cache_read_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. RES-066과 같은 값. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0048,Claude Fable 5.2,input_price: 8 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0049,Claude Fable 5.2,output_price: 40 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0050,Claude Fable 5.2,cache_read_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 1M 컨텍스트,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0051,Claude Haiku 4.5,input_price: 1 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0052,Claude Haiku 4.5,output_price: 5 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0053,Claude Haiku 4.5,cache_read_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0054,Claude Sonnet 4.6,input_price: 3 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0055,Claude Sonnet 4.6,output_price: 15 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0056,Claude Sonnet 4.6,cache_read_price: 0.30 USD/100만 토큰,,RES-103,글로벌,A,수치,캐시 읽기. 이전 세대,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0057,Claude API 전체,korea_available: 가능(지원 국가 목록에 South Korea 있음),,RES-103,글로벌,A,정성,,https://www.anthropic.com/supported-countries
+관측값,res-103-0058,Claude API 전체,training_use: 상용 약관 B절: Anthropic은 서비스의 고객 콘텐츠(입력·출력)로 모델을 학습하지 않을 수 있음(may not train). 이 페이지에 무료 티어 없음,,RES-103,글로벌,A,정성,API에 무료 티어·무료 크레딧 없음(가격 페이지 FAQ). 상용 약관 기준,https://www.anthropic.com/legal/commercial-terms
+관측값,res-103-0059,Claude API 전체,min_age: 상용 약관에는 최소 나이 조항이 없음. 이용 정책: 18세 미만은 미성년자. 미성년자가 API 기반 제품을 직접 쓰게 하려면 별도 안내(지원 글)와 법을 지켜야 함,,RES-103,글로벌,A,정성,나이 제한은 서비스 약관에 둔다고 적혀 있고 그 약관 본문은 안 읽음,https://www.anthropic.com/legal/aup
+관측값,res-103-0060,Claude API 전체,korean_support: 모름(이 페이지에 한국어 지원 문구 없음). 가격 페이지: 4.7 이후 모델은 새 토크나이저로 같은 글에 약 30% 더 많은 토큰,,RES-103,글로벌,U,정성,한국어 토큰 수는 영어보다 많을 수 있음,https://platform.claude.com/docs/en/about-claude/pricing
+관측값,res-103-0061,gpt-6-luna,input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값(GPT-6 Luna)",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0062,gpt-6-luna,output_price: 0.50 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값(GPT-6 Luna)",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0063,gpt-6-luna,cached_input_price: 0.01 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값(GPT-6 Luna)",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0064,gpt-5.6-luna,input_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0065,gpt-5.6-luna,output_price: 1.20 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0066,gpt-5.6-luna,cached_input_price: 0.02 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0067,gpt-5.4-nano,input_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0068,gpt-5.4-nano,output_price: 1.25 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0069,gpt-5.4-nano,cached_input_price: 0.02 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0070,gpt-4o-mini,input_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0071,gpt-4o-mini,output_price: 0.60 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0072,gpt-4o-mini,cached_input_price: 0.075 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0073,gpt-4.1-mini,input_price: 0.40 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0074,gpt-4.1-mini,output_price: 1.60 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0075,gpt-4.1-mini,cached_input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0076,gpt-5.4-mini,input_price: 0.75 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0077,gpt-5.4-mini,output_price: 4.50 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0078,gpt-5.4-mini,cached_input_price: 0.075 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0079,gpt-6.1-terra,input_price: 1.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0080,gpt-6.1-terra,output_price: 5.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0081,gpt-6.1-terra,cached_input_price: 0.05 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0082,gpt-6-sol,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0083,gpt-6-sol,output_price: 10.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0084,gpt-6-sol,cached_input_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0085,gpt-6.2-sol,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0086,gpt-6.2-sol,output_price: 10.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0087,gpt-6.2-sol,cached_input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하. RES-066과 같은 값",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0088,gpt-6.1-sol,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0089,gpt-6.1-sol,output_price: 10.00 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0090,gpt-6.1-sol,cached_input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"표준 티어, 27만 토큰 이하.",https://developers.openai.com/api/docs/pricing
+관측값,res-103-0091,OpenAI API 전체,korea_available: 가능(목록에 South Korea 있음),,RES-103,글로벌,A,정성,,https://developers.openai.com/api/docs/supported-countries
+관측값,res-103-0092,OpenAI API 전체,training_use: API로 보낸 데이터는 모델 학습·개선에 쓰지 않음(직접 동의한 경우만 예외),,RES-103,글로벌,A,정성,무료 티어 구분은 이 문서에 없음,https://developers.openai.com/api/docs/guides/your-data
+관측값,res-103-0093,OpenAI API 전체,min_age: 최소 나이 조항 없음. 3.3(c): 고객은 부모·보호자 동의 없이 미성년자가 서비스를 쓰게 할 수 없음,,RES-103,글로벌,A,정성,,https://openai.com/policies/services-agreement/
+관측값,res-103-0094,OpenAI API 전체,korean_support: 모름(가격 페이지에 없음). 직접 확인: https://developers.openai.com/api/docs/models,,RES-103,글로벌,U,정성,,https://developers.openai.com/api/docs/pricing
+관측값,res-103-0095,Mistral Small 4,input_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0096,Mistral Small 4,output_price: 0.6 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0097,Mistral Large 4,input_price: 0.7 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0098,Mistral Large 4,output_price: 2.1 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0099,Ministral 3 (14B),input_price: 0.2 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0100,Ministral 3 (14B),output_price: 0.2 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0101,Ministral 3 (8B),input_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0102,Ministral 3 (8B),output_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0103,Ministral 3 (3B),input_price: 0.1 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0104,Ministral 3 (3B),output_price: 0.1 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0105,Mistral 7B,input_price: 0.25 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0106,Mistral 7B,output_price: 0.25 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0107,Magistral Small,input_price: 0.5 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0108,Magistral Small,output_price: 1.5 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0109,Magistral Medium,input_price: 2 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0110,Magistral Medium,output_price: 5 USD/100만 토큰,,RES-103,글로벌,A,수치,컨텍스트·캐시 가격은 이 페이지에 없음,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0111,Mistral 전체,"min_age: 모름(목록 페이지만 읽음, 상용 약관 본문 못 읽음). 직접 확인: https://legal.mistral.ai/terms",,RES-103,글로벌,U,정성,,https://legal.mistral.ai/terms
+관측값,res-103-0112,Mistral 전체,training_use: 모름. 직접 확인: https://legal.mistral.ai/terms,,RES-103,글로벌,U,정성,,https://legal.mistral.ai/terms
+관측값,res-103-0113,Mistral 전체,korea_available: 모름. 직접 확인 필요,,RES-103,글로벌,U,정성,,https://docs.mistral.ai/inference/pricing
+관측값,res-103-0114,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 피크)",input_price: 0.30 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0115,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 피크)",output_price: 1.2 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0116,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 피크)",cache_hit_price: 0.006 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0117,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 오프피크)",input_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0118,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 오프피크)",output_price: 0.6 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0119,"deepseek-flash (DeepSeek-V4.1-Flash-1017, 오프피크)",cache_hit_price: 0.003 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0120,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 피크)",input_price: 1.32 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0121,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 피크)",output_price: 3.96 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0122,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 피크)",cache_hit_price: 0.044 USD/100만 토큰,,RES-103,글로벌,A,수치,피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0123,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 오프피크)",input_price: 0.66 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0124,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 오프피크)",output_price: 1.98 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0125,"deepseek-v4-pro (DeepSeek-V4-Pro-0813, 오프피크)",cache_hit_price: 0.022 USD/100만 토큰,,RES-103,글로벌,A,수치,오프피크 시간 값. 캐시 값은 캐시 적중 입력. 피크 = 월~금 UTC 01-04시·06-10시(중국 공휴일 제외). 컨텍스트 1M,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0126,DeepSeek API 전체,min_age: 최소 나이 조항 없음. 머리말: 18세 미만은 보호자와 함께 읽어야 함,,RES-103,글로벌,A,정성,,https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+관측값,res-103-0127,DeepSeek API 전체,"training_use: 모름: 이 약관은 DeepSeek의 학습 사용 여부를 적지 않음(개인정보 방침을 따로 가리킴, 못 읽음)",,RES-103,글로벌,U,정성,,https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+관측값,res-103-0128,DeepSeek API 전체,korea_available: 모름. 직접 확인 필요,,RES-103,글로벌,U,정성,,https://api-docs.deepseek.com/quick_start/pricing
+관측값,res-103-0129,qwen3.8-flash,input_price: 0.15 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M 입력 한 구간,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0130,qwen3.8-flash,output_price: 0.47 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M 입력 한 구간,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0131,qwen3.7-flash,input_price: 0.03 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~32K 구간 값. 32K~256K는 0.10/0.40,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0132,qwen3.7-flash,output_price: 0.13 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~32K 구간 값. 32K~256K는 0.10/0.40,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0133,qwen3.5-flash,input_price: 0.1 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0134,qwen3.5-flash,output_price: 0.4 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0135,qwen-flash,input_price: 0.05 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 구간 값,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0136,qwen-flash,output_price: 0.4 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 구간 값,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0137,qwen3.7-plus,input_price: 0.4 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 구간 값,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0138,qwen3.7-plus,output_price: 1.6 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 구간 값,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0139,qwen-plus,input_price: 0.4 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 비생각 모드 출력 값. 생각 모드 4,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0140,qwen-plus,output_price: 1.2 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~256K 비생각 모드 출력 값. 생각 모드 4,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0141,qwen3.8-max,input_price: 2 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0142,qwen3.8-max,output_price: 6 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0143,qwen4-max,input_price: 1.5 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0144,qwen4-max,output_price: 4.5 USD/100만 토큰,,RES-103,글로벌,A,수치,싱가포르(국제) 배포 정가. 컨텍스트 창은 이 페이지에 없음(입력 구간 최대 1M). 0~1M,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0145,Alibaba Model Studio 전체,min_age: 모름(약관 안 읽음),,RES-103,글로벌,U,정성,,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0146,Alibaba Model Studio 전체,training_use: 모름(약관 안 읽음),,RES-103,글로벌,U,정성,,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0147,Alibaba Model Studio 전체,korea_available: 모름. 직접 확인 필요,,RES-103,글로벌,U,정성,,https://www.alibabacloud.com/help/en/model-studio/model-pricing
+관측값,res-103-0148,grok-4.7,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0149,grok-4.7,output_price: 6.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0150,grok-4.7,cached_input_price: 0.50 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0151,grok-4.6,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0152,grok-4.6,output_price: 6.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0153,grok-4.6,cached_input_price: 0.50 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0154,grok-4.5,input_price: 2.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0155,grok-4.5,output_price: 6.00 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0156,grok-4.5,cached_input_price: 0.30 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 500k. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0157,grok-4.3,input_price: 1.25 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0158,grok-4.3,output_price: 2.50 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0159,grok-4.3,cached_input_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0160,grok-4.20-0309-non-reasoning,input_price: 1.25 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0161,grok-4.20-0309-non-reasoning,output_price: 2.50 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0162,grok-4.20-0309-non-reasoning,cached_input_price: 0.20 USD/100만 토큰,,RES-103,글로벌,A,수치,프롬프트 20만 토큰 미만 값(이상이면 입력·캐시·출력 2배). 컨텍스트 1M. docs.x.ai에서 docs.grok.com으로 옮겨짐,https://docs.grok.com/docs/models
+관측값,res-103-0163,xAI 전체,min_age: 모름(약관·지역 페이지 안 읽음),,RES-103,글로벌,U,정성,,https://docs.grok.com/docs/models
+관측값,res-103-0164,xAI 전체,training_use: 모름(약관·지역 페이지 안 읽음),,RES-103,글로벌,U,정성,,https://docs.grok.com/docs/models
+관측값,res-103-0165,xAI 전체,korea_available: 모름(약관·지역 페이지 안 읽음),,RES-103,글로벌,U,정성,,https://docs.grok.com/docs/models
+관측값,res-103-0166,xAI 전체,korean_support: 모름(약관·지역 페이지 안 읽음),,RES-103,글로벌,U,정성,,https://docs.grok.com/docs/models
+관측값,res-103-0167,Groq: llama-3.1-8b-instant · llama-3.3-70b-versatile,"input_price: 가격 칸이 ContactSales(공개 가격 없음). 컨텍스트 131,072",,RES-103,글로벌,A,정성,,https://console.groq.com/docs/models
+관측값,res-103-0168,Groq: openai/gpt-oss-120b,input_price: 0.33 USD/100만 토큰,,RES-103,글로벌,A,수치,"Llama 아님(참고). 출력 0.71. 컨텍스트 131,072",https://console.groq.com/docs/models
+관측값,res-103-0169,Together AI: Llama,input_price: 모름: 가격 페이지에 Llama 추론 가격 없음(미세조정 표만). 직접 확인: https://www.together.ai/models,,RES-103,글로벌,U,정성,모델 목록은 5쪽 중 1쪽만 봄,https://www.together.ai/pricing
+관측값,res-103-0170,HyperCLOVA X HCX-007,"context_window: 128,000 토큰",,RES-103,글로벌,A,수치,,https://guide.ncloud-docs.com/docs/clovastudio-model
+관측값,res-103-0171,HyperCLOVA X HCX-005,"context_window: 128,000 토큰",,RES-103,글로벌,A,수치,,https://guide.ncloud-docs.com/docs/clovastudio-model
+관측값,res-103-0172,HyperCLOVA X HCX-DASH-002,"context_window: 32,000 토큰",,RES-103,글로벌,A,수치,,https://guide.ncloud-docs.com/docs/clovastudio-model
+관측값,res-103-0173,HyperCLOVA X(CLOVA Studio),korean_support: 「한국의 문화와 맥락을 가장 잘 이해하는 네이버의 생성형 AI」(문서 문구),,RES-103,글로벌,A,정성,,https://guide.ncloud-docs.com/docs/clovastudio-model
+관측값,res-103-0174,HyperCLOVA X HCX-005 · HCX-DASH-002,input_price: 모름: 요금표 값을 못 읽음(검색에서 실시간 요금 칸이 「-」로 보인다고 함). 직접 확인: ncloud 콘솔 요금 계산기,,RES-103,글로벌,U,정성,보조: 웹 검색 요약만,https://www.ncloud.com/product/aiService/clovaStudio
+관측값,res-103-0175,HyperCLOVA X(CLOVA Studio),min_age: 모름(약관 안 읽음),,RES-103,글로벌,U,정성,,https://guide.ncloud-docs.com/docs/clovastudio-info
+관측값,res-103-0176,Solar Pro 4,input_price: 0.30 USD/100만 토큰,,RES-103,글로벌,A,수치,"캐시 입력 0.06, 출력 1.20. 부가세 10% 별도. 시한부 가격 변경 있음. 컨텍스트 창은 안 적힘",https://www.upstage.ai/pricing/api
+관측값,res-103-0177,Solar Pro 4,output_price: 1.20 USD/100만 토큰,,RES-103,글로벌,A,수치,,https://www.upstage.ai/pricing/api
+관측값,res-103-0178,Solar Pro 4,cached_input_price: 0.06 USD/100만 토큰,,RES-103,글로벌,A,수치,,https://www.upstage.ai/pricing/api
+관측값,res-103-0179,Solar Mini 4.5,input_price: 0.10 USD/100만 토큰,,RES-103,글로벌,A,수치,"캐시 입력 0.01, 출력 0.40. 부가세 별도",https://www.upstage.ai/pricing/api
+관측값,res-103-0180,Solar Mini 4.5,output_price: 0.40 USD/100만 토큰,,RES-103,글로벌,A,수치,,https://www.upstage.ai/pricing/api
+관측값,res-103-0181,Solar Mini 4,service_end: 2026-12-30(KST) 서비스 종료. 입력 0.10 · 출력 0.40,,RES-103,글로벌,A,정성,,https://www.upstage.ai/pricing/api
+관측값,res-103-0182,Solar(Upstage),min_age: 모름: 약관 주소가 404. 직접 확인 필요,,RES-103,글로벌,U,정성,막힘(404),https://www.upstage.ai/terms
+관측값,res-103-0183,K-EXAONE-236B-A23B,input_price: 0.60 USD/100만 토큰,,RES-103,글로벌,D,수치,"웹 검색 요약만. 공식 LG 가격 페이지 못 찾음. 출력 1.00, 컨텍스트 32.8K라고 적힘. 단독 근거 금지",https://anotherwrapper.com/llm-pricing/k-exaone-236b-a23b
+관측값,res-103-0184,K-EXAONE-236B-A23B,output_price: 1.00 USD/100만 토큰,,RES-103,글로벌,D,수치,위와 같음,https://anotherwrapper.com/llm-pricing/k-exaone-236b-a23b
+관측값,res-103-0185,Kakao Kanana,"input_price: 모름: 공개 토큰 가격 못 찾음. Kanana 1.5·2는 오픈소스(Apache 2.0, 직접 호스팅). 직접 확인: https://www.kakaocorp.com/page/ai",,RES-103,글로벌,U,정성,검색 요약만(Kakao 공식 API 가격표 못 찾음),https://www.kakaocorp.com/page/detail/11912
