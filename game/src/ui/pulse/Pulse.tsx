@@ -33,7 +33,7 @@ const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')
  * 그룹 프로필 · 관심 팬 · 사진첩 · 글쓰기는 윗줄 55px 아이콘으로. 탭마다 스크롤 자리 · 읽음 · 안 읽은 수를 따로 지킴(PULSE를 열어도 BUZZ · 기사는 안 읽음 처리 안 함).
  * 기사(SCOOP)는 소셜 기능이 잠겨 있어도 열림.
  */
-export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run; focus: string | null; open: boolean; item: (m: Message) => ComponentChildren }) {
+export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; item: (m: Message) => ComponentChildren }) {
   const [tab, setTab] = useState<Top>(open ? 'pulse' : 'scoop');
   const [stack, setStack] = useState<Screen[]>([]);
   const scrolls = useRef<Record<Top, number>>({ pulse: 0, buzz: 0, scoop: 0 });
@@ -53,7 +53,14 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const go = (t: Top) => { if (t === tab) return; scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
-  useEffect(() => { if (focus) { setStack([]); setTab('pulse'); } }, [focus]);
+  const [hl, setHl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focus) return;
+    setStack([]); setTab('pulse'); setHl(focus.uid);
+    const w = setTimeout(() => document.querySelector<HTMLElement>(`[data-task="${focus.uid}"]`)?.scrollIntoView({ block: 'center' }), 30);
+    const t = setTimeout(() => setHl(null), 2400);
+    return () => { clearTimeout(w); clearTimeout(t); };
+  }, [focus?.uid, focus?.n]);
   // 보고 있는 탭의 새 글만 읽은 것으로(표시값만 바뀜). 다른 탭은 건드리지 않음
   useEffect(() => { if (open && tab === 'pulse') run((x) => act.feed.tab(x, 'pulse')); }, [open, tab, u.posts]);
   useEffect(() => { if (open && tab === 'buzz') run((x) => act.feed.tab(x, 'buzz')); }, [open, tab, u.buzz]);
@@ -128,7 +135,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
               {notice && <Notice n={notice} open={() => openNotice(notice)} />}
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
                 <ul class="feed-list pu-list">
-                  {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={focus === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
+                  {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
                   <PostList list={feedView(s, R, 'all')} empty={P.empty.feed} nav={nav} />
                 </ul>
               </div>

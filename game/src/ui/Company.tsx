@@ -7,7 +7,7 @@ import {
 } from '../core/company';
 import { won } from '../core/ledger';
 import { Money } from './num';
-import { blackPair } from '../core/notebook';
+import { blackPair, GOALS } from '../core/notebook';
 import type { CompanyMonth, GameState } from '../core/model';
 import { R } from '../game';
 import { FW } from '../core/firstweek';
@@ -163,7 +163,7 @@ export function CompanyBook({ s }: { s: GameState }) {
         )}
       <p class="small">정산서 흑자(멤버 몫에서 공제를 다 갚은 뒤): {bp.blackMembers ? `${bp.blackMembers}/${bp.members}명` : '아직 없음'}</p>
       {ops.loan && <p class="small">빌린 돈: 달마다 <Money v={ops.loan.perMonth} />씩, {ops.loan.left}달 남음</p>}
-      {up.to && <p class="small">{up.to} 회사가 되려면: {up.missing.length ? up.missing.join(' · ') : '조건을 다 채웠다'}</p>}
+      {up.to && <p class="small">{up.to} 회사가 되려면: {up.missing.length ? up.missing.map(key => GOALS.find(g => g.id === key)?.label ?? key).join(' · ') : '조건을 다 채웠다'}</p>}
       <p class="hint">빌린 돈 · 투자금은 번 돈에 넣지 않는다. 데뷔 전에는 버는 돈이 없다.</p>
     </>
   );

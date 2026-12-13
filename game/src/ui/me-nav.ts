@@ -1,11 +1,11 @@
-// 사무실 하위 화면(출석 · 상점)을 어디서든 여는 작은 신호(DEC-148 ③). 윗줄 칩 · 첫 출석 팝업이 요청하고 App(탭 이동) · MePane(화면 열기)이 받는다.
+// 상점과 출석은 독립 화면으로 열고 이전 탭을 유지한다.
 import { useEffect } from 'preact/hooks';
 
 export type MeOpen = 'attend' | 'shop';
 let pending: MeOpen | null = null;
 const subs = new Set<() => void>();
 
-/** 사무실 탭을 열고 그 화면을 보여 달라고 요청. */
+/** 요청한 화면을 보여 달라고 요청. */
 export function requestMePage(p: MeOpen): void { pending = p; subs.forEach((fn) => fn()); }
 /** 쌓인 요청을 한 번 꺼냄(없으면 null). */
 export function takeMeRequest(): MeOpen | null { const p = pending; pending = null; return p; }

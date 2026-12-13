@@ -129,6 +129,8 @@ export interface Rules {
   dorm: DormRules;
   /** DEC-129 ④ 팬 이벤트(가안). 엔진은 dorm.ts. */
   fanEvent: FanRules;
+  /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
+  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */
@@ -380,6 +382,7 @@ export const RULES: Rules = {
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
+  post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
 };
 
 /** 시험 전용 값(제품 값 아님). */
