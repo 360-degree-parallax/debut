@@ -176,3 +176,6 @@
 .sl .vn-choices .fw-go .sl-tags {gap:1px}
 .sl .vn-chwrap:has(.sl-tags) {top:calc(var(--foot) - 1%);bottom:var(--bottom)}
 .sl-base:has(.sl-tags) .sl-reading {max-height:calc(var(--foot) - var(--read-y) + 29px)}
+.nb-todo .done {opacity:.7}
+.nb-todo .nb-carried {display:inline-block;margin-left:8px;color:#bcb6b8;font-size:12px}
+.nb-todo-empty {margin:6px 2px}

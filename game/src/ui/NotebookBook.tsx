@@ -1,6 +1,9 @@
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
 import { BOOK_UI, scheduleRows } from '../core/book';
+import { R } from '../game';
+import { tutCond } from '../core/tutscene';
+import { todoViews } from '../core/todo';
 import type { BookLeaf } from './StoryBook';
 
 /** 장면 안에서 연 수첩이 넘겨 주는 것: 지금 장면의 장 · 대본 줄 · 되돌아가기 */
@@ -34,7 +37,26 @@ export function TaskTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
         </article>
       )}
       {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
+      <TodoLedger s={s} />
     </div>
+  );
+}
+
+/** 업무 장부(DEC-153 N3): 안 끝난 일(넘어온 일 표시) → 오늘 끝낸 일. 벌칙 없음 */
+export function TodoLedger({ s }: { s: GameState }) {
+  const rows = todoViews(s, (e) => tutCond(s, R, e));
+  const T = BOOK_UI.todo;
+  if (!rows.length) return <p class="muted nb-todo-empty">{T.empty}</p>;
+  return (
+    <article class="nb-leaf nb-todo" data-leaf="todo" style={{ '--ink': BOOK_UI.defaultColor } as never}>
+      <small>{T.head}</small>
+      {rows.map((t) => (
+        <div key={t.id} class={t.done ? 'done' : ''} data-todo={t.id}>
+          <i class={`sl-check ${t.done ? '' : 'empty'}`}>{t.done ? '✓' : ''}</i>{t.text}
+          {t.carried && <small class="nb-carried">{T.carried}</small>}
+        </div>
+      ))}
+    </article>
   );
 }
 

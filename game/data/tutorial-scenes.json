@@ -3472,6 +3472,7 @@
    "id": "d2.junhee",
    "day": 1,
    "slot": "night",
+   "book": { "todo": ["junhee.ask"] },
    "art": "tut/office",
    "chapter": "DAY 2 · 퇴근 전",
    "time": "18:12",
@@ -4770,6 +4771,7 @@
    "id": "d5.office",
    "day": 4,
    "slot": "morning",
+   "book": { "todo": ["d5.official"] },
    "art": "tut/office",
    "chapter": "DAY 5 · 사무실",
    "end": {

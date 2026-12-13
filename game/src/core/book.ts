@@ -38,6 +38,7 @@ interface PagesData {
     member: { title: string; sub: string };
     schedule: { am: string; pm: string; none: string; rest: string; practice: string };
     defaultColor: string;
+    todo: { head: string; carried: string; doneToday: string; empty: string };
   };
   pages: PageDef[];
 }

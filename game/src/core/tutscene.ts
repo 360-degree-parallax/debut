@@ -7,7 +7,8 @@ import tutorialJson from '../../data/tutorial.json';
 import { render } from '../text/josa';
 import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
 import type { ChatLine, ChatThread } from './chat-model';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
+import { addTodo, syncTodos } from './todo';
 import { isTired, shown } from './feed';
 import { handActive } from './hand';
 import { hasBlocking } from './incidents';
@@ -26,6 +27,8 @@ export interface TutScene {
   id: string; day?: number; dayMin?: number; dayMax?: number; slot: TutSlot; art?: string; chapter?: string; when?: string; set?: Record<string, string>;
   /** 화면 시계(예: "15:10") — 없으면 그때 시각 */
   time?: string;
+  /** 수첩(DEC-153): 장면이 끝나면 적히는 것 — todo = 업무 장부 키(data/notebook-pages.json todos) */
+  book?: { todo?: string[] };
   /** to = 이 장면 답의 관계 보상을 받는 멤버 */
   end?: TutEnd; calluse?: boolean; lines: TutLine[]; choice?: { id: string; to?: string; options: TutOpt[] }; after?: TutLine[];
 }
@@ -47,7 +50,10 @@ export const fixedOfT = (st: GameState): FixedState | null => (isFixed4(st) ? st
 export const tutFlags = (st: GameState): Record<string, string> => fixedOfT(st)?.flags ?? {};
 function setFlag(st: GameState, k: string, v: string): void {
   const f = fixedOfT(st);
-  if (f) (f.flags ??= {})[k] = v;
+  if (f) {
+    (f.flags ??= {})[k] = v;
+    syncTodos(st, (e) => tutCond(st, RULES, e)); // 공개 칸이 바뀌면 끝난 할 일에 체크(DEC-153 N3)
+  }
 }
 export const tutSeen = (st: GameState, id: string): boolean => !!tutFlags(st)[`s:${id}`];
 /** 대본 장면이 켜진 판: 새 저장 · 대본으로 시작함 · 「안내 건너뛰기」 아님 · 첫 주 안내 건너뛰기 아님. */
@@ -377,6 +383,8 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   setFlag(st, `s:${id}`, '1');
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
+  for (const k of sc.book?.todo ?? []) addTodo(st, k);
+  syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
   if (view.rec) setFlag(st, `rec.${st.day}`, '1');

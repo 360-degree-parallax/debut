@@ -271,6 +271,10 @@ export interface SettleTrack { pnl: number; months: number; minus: number; black
 
 export interface LogEntry { day: number; minute: number; eventId: string; text: string }
 
+/** 업무 장부 한 줄(DEC-153 N3): 데이터 키 + 적은 날. 약속처럼 글이 그때그때 다르면 label. 끝낸 날이 없으면 아직 안 끝남 · 못 한 일은 다음 날로 넘어가며 벌칙 없음 */
+export interface BookTodo { id: string; key: string; day: number; label?: string; doneDay?: number | null }
+export interface BookState { todos: BookTodo[] }
+
 export interface GameState {
   version: number;
   rng: number; // 시드 난수 상태
@@ -360,6 +364,8 @@ export interface GameState {
   link?: import('./link-events').LinkState | null;
   /** DEC-138 톡 보상 기록(하루 경험 한도 · 지급 기록 · 멤버별 최근 행동). 옛 저장은 없음 → 처음 쓸 때 만듦 */
   talk?: import('./talk').TalkState | null;
+  /** DEC-153 매니저 수첩 기록(업무 장부 · 관찰 노트 · 다시 읽기). 없으면 처음 쓸 때 만듦(선택 칸 — 저장 호환은 배포 전까지 풀어 둠, 옛 저장은 빈 값으로 읽음) */
+  book?: BookState | null;
   /** U7 관계 지도: 이번 주 시작 때의 공개 값(호감도 · 신뢰도 · 경계심 · 단계 이름만). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로, 옛 저장은 없는 채로 읽음) */
   relSnap?: import('./relsnap').RelSnap | null;
   /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
