@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>이야기 화면 와이어프레임 5종 (2026-12-13)</title>
+<style>
+:root{--ink:#1b1b1f;--mut:#8a8a94;--line:#c9c9d1;--pane:#f3f3f6;--scene:#d9dbe3}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#fff;color:var(--ink);font:14px/1.45 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1{font-size:20px;margin:0 0 4px}p.lead{margin:0 0 22px;color:#555}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.col{width:300px}
+.ph{width:300px;height:620px;border:2px solid var(--ink);border-radius:26px;position:relative;overflow:hidden;background:#fff}
+.sb{height:26px;border-bottom:1px solid var(--line);font-size:10px;color:var(--mut);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.scene{position:absolute;left:0;right:0;background:repeating-conic-gradient(#d3d5de 0 25%,#e3e5ec 0 50%) 0 0/12px 12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:150px}
+.lbl{position:absolute;left:8px;top:6px;font-size:10px;color:#666;background:#fff;padding:1px 5px;border:1px solid var(--line)}
+.spr{width:26px;height:44px;background:#9aa0b4;border:2px solid #555;margin:0 8px 14px;position:relative}
+.spr i{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:9px;font-style:normal;color:#333;white-space:nowrap}
+.bub{position:absolute;background:#fff;border:2px solid var(--ink);padding:5px 8px;font-size:11px;max-width:150px}
+.bub:after{content:"";position:absolute;bottom:-8px;left:14px;border:6px solid transparent;border-top-color:var(--ink)}
+.box{position:absolute;left:10px;right:10px;border:2px solid var(--ink);background:#fff;padding:8px 10px;font-size:12px}
+.pf{width:44px;height:44px;border:2px solid #555;background:#bfc3d1;float:left;margin-right:8px}
+.name{display:inline-block;font-size:10px;border:1px solid var(--ink);padding:0 5px;margin-bottom:3px}
+.ch{border:1.5px solid var(--ink);padding:6px 8px;font-size:11px;margin-top:6px;background:#fff}
+.mut{color:var(--mut)}.small{font-size:10px}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;color:#fff;margin-right:4px}
+.c1{background:#5a7bd8}.c2{background:#3a9b6b}.c3{background:#c27a2c}.c4{background:#c8487a}
+.cap{position:absolute;left:12px;right:12px;text-align:center;font-weight:800;font-size:15px;color:#fff;text-shadow:-2px -2px 0 #1b1b1f,2px -2px 0 #1b1b1f,-2px 2px 0 #1b1b1f,2px 2px 0 #1b1b1f,0 3px 0 #1b1b1f}
+.react{position:absolute;font-size:10px;background:#fff8c8;border:1.5px solid var(--ink);padding:1px 5px;transform:rotate(-6deg)}
+.panel{position:absolute;left:10px;right:10px;border:2px solid var(--ink);background:repeating-conic-gradient(#d3d5de 0 25%,#e3e5ec 0 50%) 0 0/10px 10px}
+.log{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);padding:8px 12px;font-size:11.5px}
+.log p{margin:0 0 6px}.log b{font-size:10.5px;letter-spacing:.04em}
+.desc h2{font-size:15px;margin:12px 0 4px}.desc ul{margin:4px 0 0;padding-left:16px;font-size:12.5px}.desc li{margin:2px 0}
+.ref{font-size:11.5px;color:#555;margin-top:4px}
+.tab{position:absolute;right:10px;font-size:10px;border:1px solid var(--ink);padding:2px 6px;background:#fff}
+</style></head><body>
+<h1>이야기 화면 와이어프레임 5종 — 픽셀 그림 · 채팅처럼 짧게 · LINK와 다르게</h1>
+<p class="lead">공통: 한 줄 ≤ 40자, 한 장면 ≤ 12줄, 탭하면 다음 · 길게 누르면 빨리 넘김 · 「기록」 버튼. LINK(메신저: 왼쪽 프사 + 말풍선 목록 + 입력줄)와 겹치지 않게 <b>프사 줄 · 입력줄 · 시각 도장</b>을 쓰지 않는다.</p>
+<div class="row">
+
+<!-- A -->
+<div class="col"><div class="ph"><div class="sb"><span>DAY 2 · 연습실</span><span>기록 ☰</span></div>
+<div class="scene" style="top:26px;bottom:0"><span class="lbl">픽셀 장면(전체)</span>
+<div class="spr"><i>승재</i></div><div class="spr"><i>태건</i></div><div class="spr"><i>도하</i></div><div class="spr"><i>준희</i></div></div>
+<div class="bub" style="left:22px;top:300px">여기 봐. 이거 내 거야.</div>
+<div class="bub" style="left:120px;top:250px">…또 찍어?</div>
+<div class="box" style="bottom:14px"><div class="ch">① 「잘 나왔네」</div><div class="ch">② 「너도 같이 찍자」</div></div>
+</div><div class="desc"><h2>A. 말풍선 씬</h2><ul><li>말하는 인물 머리 위에 말풍선이 뜬다. 앞 말풍선 1개만 남고 흐려짐</li><li>선택지만 아래 카드</li><li>장점: 장면이 늘 보임 · 짧은 말에 강함 · 여러 명 대화가 자연스러움</li><li>약점: 긴 독백은 못 담음(→ 나눠야 함)</li></ul><div class="ref">참고: Night in the Woods(말풍선이 인물에 붙음)</div></div></div>
+
+<!-- B -->
+<div class="col"><div class="ph"><div class="sb"><span>DAY 2 · 사무실</span><span>☰</span></div>
+<div class="scene" style="top:26px;height:230px;padding-bottom:0"><span class="lbl">픽셀 장면(위 40%)</span><div class="spr"><i>태건</i></div><div class="spr"><i>매니저</i></div></div>
+<div class="log" style="top:256px">
+<p class="mut small">— 오전 9시. 서랍이 반쯤 열려 있다.</p>
+<p><b>진태건</b><br>대표님한테 말씀드리기.txt 보셨어요?</p>
+<p><b>진태건</b><br>에어컨, 승재 운동화, 휴지…</p>
+<p class="mut small">— 목록 맨 아래 한 줄이 지워져 있다.</p>
+<p><b>매니저</b> <span class="mut small">(나)</span><br>마지막 줄은 뭐였어?</p>
+<div class="ch">1. 「나중에 다시 물어볼게」</div><div class="ch">2. 「지운 거 보여 줘」</div></div>
+</div><div class="desc"><h2>B. 대본 로그</h2><ul><li>아래가 대본처럼 위로 쌓이는 기둥. 이름은 굵은 글자 한 줄, 지문은 회색 줄표</li><li>프사 · 말풍선 없음 → 메신저와 확실히 다름</li><li>장점: 글 양이 많아도 읽기 쉬움 · 기록이 곧 화면 · 지문을 살림</li><li>약점: 그림이 작아짐</li></ul><div class="ref">참고: Disco Elysium(오른쪽 세로 기둥, 글이 위로 흐름)</div></div></div>
+
+<!-- C -->
+<div class="col"><div class="ph"><div class="sb"><span>DAY 4 · 숙소</span><span>☰</span></div>
+<div class="scene" style="top:26px;bottom:0"><span class="lbl">픽셀 장면(전체, 카메라처럼 확대·이동)</span><div class="spr"><i>도하</i></div><div class="spr"><i>승재</i></div></div>
+<div class="react" style="left:30px;top:120px">(정적)</div><div class="react" style="right:30px;top:170px">⁉ 존댓말 실화</div>
+<div class="cap" style="top:330px">승재 형… 아니, 승재야?</div>
+<div style="position:absolute;left:12px;top:372px;font-size:10px"><span class="tag c3">도하</span><span class="mut">이름 상자 = 멤버 색</span></div>
+<div class="box" style="bottom:14px"><div class="ch">① 웃고 넘어간다</div><div class="ch">② 「둘이 몇 살 차이지?」</div></div>
+</div><div class="desc"><h2>C. 예능 자막형</h2><ul><li>대사가 예능 자막처럼 화면 위에 크게. 멤버마다 색 이름 상자</li><li>상황 자막 · 반응 자막(「(정적)」 「⁉」)으로 지문을 대신 → 글이 짧아짐</li><li>장점: K-POP 소재와 딱 맞음 · 컷 전환으로 빠름 · 메신저와 전혀 다름</li><li>약점: 진지한 장면엔 덜어 써야 함(자막 끄고 A/B로)</li></ul><div class="ref">참고: 한국 예능 자막 · 색 자막(넷플릭스 「피지컬: 아시아」 팀 색)</div></div></div>
+
+<!-- D -->
+<div class="col"><div class="ph"><div class="sb"><span>DAY 3 · 녹음실</span><span>☰</span></div>
+<div class="panel" style="top:38px;height:150px"><span class="lbl">컷 1</span></div>
+<div class="bub" style="left:30px;top:80px">한 번 더 갈게요.</div>
+<div class="panel" style="top:198px;height:110px;right:120px"><span class="lbl">컷 2 (손 클로즈업)</span></div>
+<div class="panel" style="top:198px;height:110px;left:190px"><span class="lbl">컷 3</span></div>
+<div class="bub" style="left:196px;top:240px;max-width:90px">…</div>
+<div class="panel" style="top:318px;height:150px"><span class="lbl">컷 4</span></div>
+<div class="bub" style="left:120px;top:360px">첫 소절은 내 거야.</div>
+<div class="box" style="bottom:14px"><div class="ch">① 그대로 간다</div><div class="ch">② 한 번 더 시킨다</div></div>
+<div class="tab" style="top:478px">↓ 내려서 다음</div>
+</div><div class="desc"><h2>D. 컷툰 스크롤</h2><ul><li>세로로 픽셀 컷이 이어지고 컷 안에 말풍선. 내리면 진행</li><li>한 컷 = 한 순간 → 장면 길이가 그림 수로 보임</li><li>장점: 웹툰처럼 익숙 · 연출(클로즈업 · 손)이 큼 · 다시 보기 쉬움</li><li>약점: 컷 그림 수가 많이 듦(에셋 비용 큼)</li></ul><div class="ref">참고: Florence(컷 · 말풍선을 연출 도구로)</div></div></div>
+
+<!-- E -->
+<div class="col"><div class="ph"><div class="sb"><span>DAY 1 · 연습실</span><span>☰</span></div>
+<div class="scene" style="top:26px;bottom:0"><span class="lbl">픽셀 장면(전체)</span><div class="spr"><i>준희</i></div><div class="spr"><i>승재</i></div></div>
+<div class="box" style="bottom:108px;min-height:92px"><div class="pf"></div><span class="name">안준희</span><br>매니저님! 첫 번째는 저예요.<br><span class="mut small">▼</span></div>
+<div class="box" style="bottom:14px;border-style:dashed"><span class="mut small">선택지가 있을 때만 이 칸이 열림</span><div class="ch">① 「일찍 왔네」</div></div>
+</div><div class="desc"><h2>E. 픽셀 대화창</h2><ul><li>아래 상자 + 왼쪽 작은 픽셀 얼굴(표정 바뀜) + 이름표</li><li>지금 VN과 같은 구조지만 큰 일러 대신 픽셀 얼굴 · 상자 2줄 제한</li><li>장점: 만들기 쉬움 · 지금 대본 그대로 옮김 · 픽셀 게임다움</li><li>약점: 「VN이 길다」는 느낌이 그대로 남을 수 있음</li></ul><div class="ref">참고: 픽셀 RPG · VA-11 Hall-A(픽셀 얼굴 + 상자)</div></div></div>
+
+</div>
+<h2 style="margin-top:30px;font-size:16px">섞어 쓰기 제안</h2>
+<p style="max-width:900px">평소 장면 = <b>C 예능 자막</b>(빠르고 소재와 맞음), 속마음 · 진지한 장면 = <b>B 대본 로그</b>(지문을 살림), 큰 순간(데뷔 · 탈퇴) = <b>D 컷툰</b> 몇 컷. A는 홈 · 연습실 같은 짧은 잡담에, E는 가장 싼 대체안.</p>
+</body></html>
