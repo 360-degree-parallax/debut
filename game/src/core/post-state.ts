@@ -1,6 +1,6 @@
 // POST(메일) 제안 기록의 바닥 층: 모델만 읽는다(다른 엔진 모듈을 불러오지 않음 → studio.ts가 안전하게 부름). 화면 · 브라우저 API 없음.
 // 제안 한 건 = 손패 카드 uid 하나 = 건 ID. 문의 · 회신 · 확정 · 정산은 이 ID 하나로 한 줄에 묶인다(제목 · 보낸 이로 합치지 않음).
-import type { GameState, HandCard, PostCase, PostState } from './model';
+import type { GameState, HandCard, PostState } from './model';
 
 export function ensurePost(s: GameState): PostState {
   return (s.post ??= { cases: {} });
@@ -21,5 +21,3 @@ export function markBooked(s: GameState, c: HandCard, title: string): void {
   rec.status = 'booked';
   rec.read = true;
 }
-
-export const postCaseOf = (s: GameState, uid: string): PostCase | undefined => s.post?.cases[uid];

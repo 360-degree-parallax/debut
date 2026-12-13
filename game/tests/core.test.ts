@@ -5,7 +5,7 @@ import { checkIncidents, chooseIncident, expireIncidents, incidentDef, openIncid
 import { chance, gradeOf } from '../src/core/judge';
 import { TASKS, approachOpen, taskChance } from '../src/core/tasks';
 import { applyEvent, type GameEvent } from '../src/core/events';
-import { addMemory, expireMemories, usableMemories } from '../src/core/memory';
+import { addMemory, expireMemories, pruneMemories, usableMemories } from '../src/core/memory';
 import { SKILLS, pairKey, type GameState } from '../src/core/model';
 import { band3, decayOneDay, hiLo, loyalStep, stage } from '../src/core/relations';
 import { clone, deserialize, serialize } from '../src/core/save';
@@ -179,6 +179,18 @@ describe('기억', () => {
     expireMemories(st, 100, R);
     expect(st.memories.map((m) => m.status)).toEqual(['unresolved', 'expired']);
     expect(usableMemories(st, ids[0]!, ids[1]!).map((m) => m.tag)).toEqual(['숙소_마찰']);
+  });
+  it('창 밖에서 만료된 기억만 저장에서 덜어냄(미해결 · 활성 · 창 안은 그대로)', () => {
+    const st = fresh();
+    const w = R.soulmate.windowDays;
+    const add = (id: string, day: number, unresolved = false) => addMemory(st, id, day, { owner: ids[0]!, targets: [ids[1]!], targetType: 'pair', tag: '합동_성공', importance: 1, unresolved });
+    add('old-expired', 0); add('old-unresolved', 0, true); add('recent-expired', 90); add('fresh-active', 99);
+    expireMemories(st, 100, R);
+    expect(st.memories.map((m) => [m.eventId, m.status])).toEqual([['old-expired', 'expired'], ['old-unresolved', 'unresolved'], ['recent-expired', 'expired'], ['fresh-active', 'active']]);
+    expect(100 - 90).toBeLessThanOrEqual(w); // 시험 전제: recent-expired는 창 안
+    expect(pruneMemories(st, 100, R)).toBe(1);
+    expect(st.memories.map((m) => m.eventId)).toEqual(['old-unresolved', 'recent-expired', 'fresh-active']);
+    expect(pruneMemories(st, 100, R)).toBe(0);
   });
   it('남의 기억은 쓰지 않음(인지 범위)', () => {
     const st = fresh();

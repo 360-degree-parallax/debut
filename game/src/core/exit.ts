@@ -286,11 +286,6 @@ function chargeContracts(st: GameState, life: LifeState, R: Rules): void {
   }
 }
 
-/** 지금 계약 조건으로 매달 나가는 돈(장부 · 화면용). */
-export function contractsPerMonth(st: GameState): number {
-  return (st.life?.contracts ?? []).filter((c) => st.day >= c.from && st.day < c.until).reduce((a, c) => a + c.perMonth, 0);
-}
-
 // ── 화면용(숨김 값 없음) ─────────────────────────────
 export interface ExitView {
   name: string;

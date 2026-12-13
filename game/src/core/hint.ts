@@ -245,11 +245,6 @@ export function leakHint(st: GameState, choice: string, member: string | null, R
   return '';
 }
 
-/** 컴백 날짜 당기기 · 미루기 제안(신임이 듦). */
-export function shiftHint(st: GameState, cost: number, R: Rules): string {
-  return effectHint(st, { 'co.trust': -cost }, R);
-}
-
 // ── 답 앞의 기술 이름(DEC-138): 관계 증감은 답 뒤에 공개, 답 앞에는 기술 이름만 작게. 한도를 다 쓴 날 · 이미 지급한 대화는 빈 글 ──
 export function replySkill(st: GameState, t: ChatThread, optId: string, R: Rules): string {
   return skillHint(st, R, replyReward(st, t, optId, R), t.id);

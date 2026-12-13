@@ -7,7 +7,7 @@ import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import type { GameState } from './model';
 import { ensureHand } from './hand';
-import { PRESSURE_TEXT, debtStage, ensurePressure, pressureOn } from './pressure-state';
+import { PRESSURE_TEXT, ensurePressure, pressureOn } from './pressure-state';
 import { hashStr } from './rng';
 import { dormBoredomBonus } from './dorm-state';
 import { forecastBucket, SIGNPOST_TEXT } from './signpost-state';

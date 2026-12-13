@@ -21,9 +21,3 @@ export function fixedRival(st: GameState, R: Rules): FixedRival | null {
     debut: R.opening.fixed4Schedule.novaDebutDay,
   };
 }
-
-/** NHF가 이미 데뷔했나(새 저장만). */
-export const rivalDebuted = (st: GameState, R: Rules): boolean => {
-  const r = fixedRival(st, R);
-  return !!r && st.day >= r.debut;
-};

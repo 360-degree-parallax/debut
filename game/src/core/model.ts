@@ -50,7 +50,6 @@ export interface Member {
 
 export type MgrAxis = 'rapport' | 'chemi' | 'guard';
 export type PairAxis = 'combi' | 'battle' | 'crack';
-export type Axis = MgrAxis | 'heart' | PairAxis | 'loyal';
 
 export interface MgrRel {
   rapport: number;

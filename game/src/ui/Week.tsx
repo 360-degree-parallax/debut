@@ -5,7 +5,7 @@ import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { useState } from 'preact/hooks';
 import { weekday } from '../core/calendar';
-import { GRADE_NAME, chance } from '../core/judge';
+import { chance } from '../core/judge';
 import { SKILL_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
 import { SKILL_GROUPS, type ActionBranch, type GameState, type ResultCard, type RoutinePreset, type WeekState } from '../core/model';

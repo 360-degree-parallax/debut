@@ -47,6 +47,20 @@ export function expireMemories(st: GameState, day: number, R: Rules): void {
   }
 }
 
+/**
+ * 오래된 만료 기억을 저장에서 덜어냄(저장이 끝없이 커지지 않게).
+ * 만료된 기억은 글 엔진 · 꼬리표가 안 읽고, 관계 유형만 「최근 windowDays일 안에 일어난 일」을 보므로(relations hasMutualSupport)
+ * 그 창 밖(eventDay < day − windowDays)의 만료 기억은 아무도 안 봄. 미해결 · 해결 · 활성은 건드리지 않음.
+ * 지운 개수를 돌려줌.
+ */
+export function pruneMemories(st: GameState, day: number, R: Rules): number {
+  const cut = day - R.soulmate.windowDays;
+  const keep = st.memories.filter((m) => !(m.status === 'expired' && m.eventDay < cut));
+  const n = st.memories.length - keep.length;
+  if (n > 0) st.memories.splice(0, st.memories.length, ...keep);
+  return n;
+}
+
 /** 글 엔진이 쓸 수 있는 기억: 그 주체가 알고 있고, 활성 또는 미해결. */
 export function usableMemories(st: GameState, owner: string, target: string): Memory[] {
   return st.memories.filter(

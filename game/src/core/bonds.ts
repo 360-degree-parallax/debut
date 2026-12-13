@@ -38,7 +38,6 @@ const T = bondsJson as unknown as {
   hint: { like: string; dislike: string };
   languages: Record<string, string>;
 };
-export const BONDS_TEXT = T;
 
 const P = (R: Rules): ProfileRules => R.profile;
 const fill = (s: string, v: Record<string, string>) => render(s, v) ?? s.replace(/\{[^}]*\}/g, '');

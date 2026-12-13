@@ -145,6 +145,12 @@ export function VnStage(p: VnStageProps) {
   const header = sceneHeader(p.clock, p.chapter);
   const blocks = readingBlocks(buildRows(steps, idx, {showResult, me: 'manager', meName: L.me}));
   const now = blocks.at(-1);
+  // 긴 글 표시(is-long): 글이 바뀔 때만 잼(그릴 때마다 높이를 읽으면 화면이 다시 계산됨)
+  const readEl = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = readEl.current;
+    if (el) el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
+  }, [now?.text, now?.note, now?.results.length]);
   const past = blocks.at(-2);
   const flat = useMemo(() => steps.slice(0, idx + 1).flat(), [steps, idx]);
   const castOf = (w: string) => cast.find((c) => c.id === w);
@@ -181,9 +187,7 @@ export function VnStage(p: VnStageProps) {
         <div class="sl-col" onClick={tap} onTouchStart={e => startY.current = e.touches[0]?.clientY ?? 0}
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
-          {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={el => {
-            if (el) el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
-          }}>
+          {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={readEl}>
             <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : now.who === 'T20' ? '#ffbd5a' : memberColor(now.who)?.bg ?? '#cfccca'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
             <div class="sl-text">{now.text}</div>
             {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}

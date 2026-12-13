@@ -1,7 +1,7 @@
 // LINK 프로필 사진(프사) 둥근 칸 · 관계 단계 아이콘. 사진 그림은 public/art/link-pfp/<사진 id>.webp(없으면 멤버 색 면 + 작은 그림 모양, 얼굴은 쓰지 않음).
 // 사진 id → 장면 이름은 data/chat.json profiles.photoDefs. 그림 목록은 virtual:art(tools/art-plugin.mjs)가 자동으로 읽음.
 import { useState } from 'preact/hooks';
-import { photoLabel, photoSample, stageDef } from '../core/chat';
+import { photoSample, stageDef } from '../core/chat';
 import { portraitOf } from '../core/face';
 import { hasArt } from '../art';
 import { portraitUrl } from './Face';

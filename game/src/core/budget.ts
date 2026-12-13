@@ -16,7 +16,7 @@ import { ensureSignpost, signpostOn, SIGNPOST_TEXT } from './signpost-state';
 import { render } from '../text/josa';
 import {
   BUDGET_LEVELS, BUDGET_TEXT, budgetOn, levelRule, lowerLevel, needsApproval,
-  type BudgetLevel, type BudgetPick, type BudgetStyle, type BudgetVerdict,
+  type BudgetLevel, type BudgetStyle, type BudgetVerdict,
 } from './budget-state';
 
 export * from './budget-state';

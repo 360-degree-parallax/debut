@@ -38,8 +38,6 @@ export const closedFlowError = (st: GameState, R: Rules): string | null =>
 /** 첫 담당팀 고정 4인(DEC-114, data/first-cast.json assignment) */
 export const FIXED_TEAM: string[] = firstCastJson.assignment.members;
 
-/** 이 판의 흐름. 칸이 없는 옛 저장 = 'select'. */
-export const flowOf = (st: GameState): OpeningFlow => st.opening?.flow ?? 'select';
 export const isFixed4 = (st: GameState): boolean => st.opening?.flow === 'fixed4';
 /** 기능이 열리는 날(0 = DAY 1). 새 저장(fixed4)은 unlocksFixed4, 옛 저장은 unlocks(link는 사건 날). */
 export function unlockDay(st: GameState, f: Feature, R: Rules): number {
@@ -560,10 +558,6 @@ export function potentialRange(v: number, win: number, scout: number, R: Rules):
   const loMin = Math.max(0, t - w), loMax = Math.min(t, n - 1 - w);
   const lo = loMin + Math.min(loMax - loMin, Math.floor(win * (loMax - loMin + 1)));
   return [lo, lo + w];
-}
-
-export function rangeText([lo, hi]: [number, number]): string {
-  return lo === hi ? POTENTIAL_SIZES[lo]! : `${POTENTIAL_SIZES[lo]} ~ ${POTENTIAL_SIZES[hi]}`;
 }
 
 export function candidateView(st: GameState, c: Candidate, R: Rules): CandidateView {

@@ -11,7 +11,6 @@ import { won } from './ledger';
 import { clamp, type GameState, type SpendSay } from './model';
 import { ceoStyleOf } from './notebook';
 import { tierAtLeast } from './recognition-state';
-import { render } from '../text/josa';
 import {
   DORM_TEXT, FAN_IDS, dormFee, dormLevel, dormMax, dormOn, dormRule, dormUpkeep, ensureDorm, needsApprovalCost, tierMult,
   type DormStyle, type FanEventRule, type FanId,
@@ -19,7 +18,6 @@ import {
 
 export * from './dorm-state';
 
-const fillT = (t: string, v: Record<string, string>) => render(t, v) ?? t.replace(/\{[^}]*\}/g, '').trim();
 const styleOf = (st: GameState): DormStyle => ceoStyleOf(st) as DormStyle;
 
 export type SpendVerdict = 'approve' | 'hold' | 'reject' | 'direct' | 'blocked';

@@ -82,7 +82,6 @@ export function nameCompany(st: GameState, raw: string, R: Rules): string | null
   ensureNaming(st).company = true;
   return null;
 }
-export const companyAfterLine = (st: GameState) => fill(T.company.after, { 회사: st.company.name });
 
 // ── 그룹 이름(데뷔 단톡 투표) ───────────────────────
 /** 투표를 열어야 하나: 창업 판 · 데뷔함 · 아직 그룹 이름 없음 · 열린 투표 없음. */
@@ -149,7 +148,6 @@ export function voteCounts(v: GroupVote): number[] {
 export function nameGroup(st: GameState, pick: number | string, R: Rules): string | null {
   const ns = ensureNaming(st);
   const v = ns.vote;
-  const V = N(R).vote;
   let name: string, cand = -1;
   if (typeof pick === 'number') {
     const c = v?.cands[pick];

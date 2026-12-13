@@ -54,5 +54,3 @@ export function settleDetail(st: Settle, item?: { expense?: string; income?: str
   if (st.cost > 0 && st.inHi > 0) out.push(settleLine(st, item));
   return out;
 }
-/** 예약 전 선지출 검사에 쓰는 값: 먼저 나가는 돈. */
-export const upfront = (st: Settle): number => st.cost;

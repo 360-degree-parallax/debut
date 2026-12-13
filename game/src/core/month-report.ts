@@ -20,11 +20,9 @@ const D = dataJson as unknown as {
   memo: Record<ReportStamp | 'found', string[]>;
 };
 export const REPORT_UI = D.ui;
-export const STAMP_LABEL = D.stamp;
 
 /** 꼭지 종류. 늘 있는 것(money · practice · member · fan)과 이달에 일이 있을 때만 생기는 것. */
 export const TOPIC_KINDS: TopicKind[] = ['money', 'practice', 'member', 'fan', 'incident', 'activity', 'goal', 'growth'];
-const EVENTFUL: TopicKind[] = ['incident', 'activity', 'goal', 'growth'];
 
 const pick = <T>(list: T[], key: string): T => list[hashStr(key) % list.length]!;
 const isDebuted = (st: GameState) => typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;

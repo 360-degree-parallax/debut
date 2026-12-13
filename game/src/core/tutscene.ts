@@ -495,7 +495,6 @@ export function tutLinkMinute(id: string): number | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(TS.links[id]?.time ?? '');
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
-export const tutLinkFrom = (id: string): string | null => TS.links[id]?.from ?? null;
 export const tutLinkReplies = (id: string): { id: string; label: string }[] => (TS.links[id]?.replies ?? []).map((r) => ({ id: r.id, label: r.label }));
 /** 답 틀(채팅 틀 만들기용): 보상 칸(관계 · 기술 · 한도 밖)을 그대로 넘김. */
 export const tutLinkRewards = (id: string): Record<string, { skill?: string; rel?: RelBy; free?: boolean; noExp?: boolean }> =>

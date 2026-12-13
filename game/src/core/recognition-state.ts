@@ -2,7 +2,7 @@
 import recJson from '../../data/recognition.json';
 import type { Rules } from './config';
 import type { Effects } from './effects';
-import type { GameState, RecogState } from './model';
+import type { GameState } from './model';
 
 export type GateId = 'low' | 'mid' | 'high' | 'top';
 export interface RecognitionRules {
