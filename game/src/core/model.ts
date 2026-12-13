@@ -360,6 +360,8 @@ export interface GameState {
   link?: import('./link-events').LinkState | null;
   /** DEC-138 톡 보상 기록(하루 경험 한도 · 지급 기록 · 멤버별 최근 행동). 옛 저장은 없음 → 처음 쓸 때 만듦 */
   talk?: import('./talk').TalkState | null;
+  /** U7 관계 지도: 이번 주 시작 때의 공개 값(호감도 · 신뢰도 · 경계심 · 단계 이름만). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로, 옛 저장은 없는 채로 읽음) */
+  relSnap?: import('./relsnap').RelSnap | null;
   /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
   song?: SongState | null;
   /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
