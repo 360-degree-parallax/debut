@@ -9,7 +9,7 @@ const RESOLVED = '\0' + ID;
 const BGM_ID = 'virtual:bgm';
 const BGM_RESOLVED = '\0' + BGM_ID;
 const BGM_ROOT = 'audio';
-const ROOTS = ['roster/pixel', 'roster/illustration', 'scene', 'cards'];
+const ROOTS = ['roster/pixel', 'roster/illustration', 'scene', 'cards', 'art/link-pfp']; // art/link-pfp = LINK 프로필 사진(<사진 id>.webp, data/chat.json profiles.photoDefs)
 
 function walk(pub, rel, out) {
   let names;

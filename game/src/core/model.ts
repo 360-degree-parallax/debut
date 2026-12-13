@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 7; // 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 8; // 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';

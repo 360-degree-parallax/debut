@@ -282,7 +282,7 @@ describe('첫 주 보고: 실제 성장 · 기록 없음 · 목표', () => {
   });
 
   it('저장 판 번호는 그대로(6) · 기준 · 만난 멤버 · 첫인상이 저장을 거쳐도 남음', () => {
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
     const st = started(51);
     meetMember(st, st.members[1]!.id);
     const back = deserialize(serialize(st));

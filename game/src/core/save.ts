@@ -25,6 +25,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   5: (s) => ({ ...s, version: 6, chat: null }),
   // 6 → 7: 톡 보상 기록(DEC-138)은 선택 칸 — 값을 넣지 않고 판 번호만 올림(저장 호환은 배포 전까지 풀어 둠, 옛 판에 시작값을 소급하지 않음)
   6: (s) => ({ ...s, version: 7 }),
+  // 7 → 8: 프로필 기록(history) · 관계 단계(stage)는 선택 칸 — 판 번호만 올림(옛 판은 다음 프로필 새로고침 때 채워짐, 호환은 배포 전까지 풀어 둠)
+  7: (s) => ({ ...s, version: 8 }),
 };
 
 export function serialize(st: GameState): string {

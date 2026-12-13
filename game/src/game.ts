@@ -36,7 +36,7 @@ import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
 import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, sendFirst,
+  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { memberMessages, resultText } from './text/lines';
 import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
@@ -417,6 +417,7 @@ export const act = logged({
     pulse: (st: GameState) => chatPulse(st, R),
     read: (st: GameState, room: string) => { readRoom(st, room); return discoverFromChat(st); }, // 힌트 톡을 읽으면 좋아함 · 싫어함을 알아냄
     reply: (st: GameState, thread: string, opt: string) => { const r = replyChat(st, thread, opt, R); sjSync(st, R); return r; },
+    seen: (st: GameState, member: string) => seenProfile(st, member),
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),
     later: (st: GameState) => { const r = laterCall(st); syncFixed(st, R); return r; },

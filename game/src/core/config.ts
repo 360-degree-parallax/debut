@@ -132,6 +132,10 @@ export interface HintRules {
 
 /** 채팅(con-05-chat.md). 값은 모두 가안. */
 export interface ChatRules {
+  /** 프로필 기록 최대 줄 수(가안) */
+  profileHistoryMax: number;
+  /** 관계 단계 경계(가안): 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3, 경계 값마다 한 단계 오름 */
+  relStage: { cuts: number[] };
   quota: [number, number];
   replyable: [number, number];
   perPerson: number;

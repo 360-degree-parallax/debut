@@ -46,7 +46,8 @@ import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { attendBadge, useWallet } from './wallet-store';
-import { chatTabBadge, newsTabBadge, type Badge } from './badges';
+import { newsTabBadge, type Badge } from './badges';
+import { linkTabBadge } from './link-rooms';
 import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
@@ -114,6 +115,7 @@ export function App() {
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [requestedTab, setTab] = useState<Tab>('today');
+  const [noteWant, setNoteWant] = useState<{ id: string; n: number } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
@@ -171,7 +173,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: chatTabBadge(s), news: newsTabBadge(s), note: null, me: attendBadge(wallet) };
+  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), news: newsTabBadge(s), note: null, me: attendBadge(wallet) };
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -233,12 +235,12 @@ export function App() {
       <StatusBar s={s} />
       <VigorBlocked />
       <main class="tabbed">
-        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
+        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
-          <Notebook s={s} run={run} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
+          <Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
         </aside>
       </main>
       {dev}

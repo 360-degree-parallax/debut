@@ -1579,6 +1579,16 @@
       "value": 1,
       "status": "가안",
       "source": "08-spec/systems/con-05-chat.md §3 — 톡 효과 배율(작게)"
+    },
+    "profileHistoryMax": {
+      "value": 12,
+      "status": "가안",
+      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 A — 지난 상태 메시지 기록 최대 줄 수(저장 크기)"
+    },
+    "relStage": {
+      "value": { "cuts": [55, 65, 75, 85] },
+      "status": "가안",
+      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 B — 관계 5단계 경계. 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3 (시작값 40 · 50 · 35 → 약 52 = 첫 단계). 단계가 오르면 프로필 바뀜 고리가 켜짐"
     }
   },
   "activity": {

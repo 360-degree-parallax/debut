@@ -6428,39 +6428,53 @@
     "덕분에"
    ]
   },
-  "photos": {
-   "plain": [
-    "연습실 거울",
-    "하늘",
-    "운동화",
-    "마이크",
-    "숙소 창문"
-   ],
-   "tired": [
-    "베개",
-    "불 꺼진 방",
-    "이불"
-   ],
-   "down": [
-    "흐린 하늘",
-    "빈 의자",
-    "빗방울"
-   ],
-   "fired": [
-    "땀에 젖은 수건",
-    "안무 메모",
-    "연습실 바닥"
-   ],
-   "mem": [
-    "케이크 조각",
-    "국밥 한 그릇",
-    "손편지"
-   ],
-   "arc": [
-    "뒷모습",
-    "창밖 밤길",
-    "닫힌 문"
+  "photoDefs": {
+   "_todo": "codex",
+   "_about": "프로필 사진: 안정된 id(영문) → 풀 · 장면 이름. 그림 파일은 public/art/link-pfp/<id>.webp 에 넣으면 자동으로 쓰임(없으면 멤버 색 면). 풀 안 순서가 뽑기 순서(바꾸면 같은 시드의 사진이 바뀜). label은 Codex가 다듬음",
+   "plain-mirror": { "pool": "plain", "label": "연습실 거울" },
+   "plain-sky": { "pool": "plain", "label": "하늘" },
+   "plain-sneakers": { "pool": "plain", "label": "운동화" },
+   "plain-mic": { "pool": "plain", "label": "마이크" },
+   "plain-window": { "pool": "plain", "label": "숙소 창문" },
+   "tired-pillow": { "pool": "tired", "label": "베개" },
+   "tired-dark-room": { "pool": "tired", "label": "불 꺼진 방" },
+   "tired-blanket": { "pool": "tired", "label": "이불" },
+   "down-cloudy": { "pool": "down", "label": "흐린 하늘" },
+   "down-chair": { "pool": "down", "label": "빈 의자" },
+   "down-rain": { "pool": "down", "label": "빗방울" },
+   "fired-towel": { "pool": "fired", "label": "땀에 젖은 수건" },
+   "fired-notes": { "pool": "fired", "label": "안무 메모" },
+   "fired-floor": { "pool": "fired", "label": "연습실 바닥" },
+   "mem-cake": { "pool": "mem", "label": "케이크 조각" },
+   "mem-gukbap": { "pool": "mem", "label": "국밥 한 그릇" },
+   "mem-letter": { "pool": "mem", "label": "손편지" },
+   "arc-back": { "pool": "arc", "label": "뒷모습" },
+   "arc-night-street": { "pool": "arc", "label": "창밖 밤길" },
+   "arc-closed-door": { "pool": "arc", "label": "닫힌 문" }
+  },
+  "relStages": {
+   "_todo": "codex",
+   "_about": "관계 단계(호감도 · 신뢰도 · 경계심 → 한 단계). id는 영문, icon은 화면 아이콘 모양 이름, name은 단계 이름, saved는 프로필 카드 「나를 ○○로 저장해 둠」 줄의 ○○. 글은 모두 자리글 — Codex가 멤버별 말투로 채움",
+   "list": [
+    { "id": "stranger", "icon": "ring", "name": "(자리글)", "saved": "(자리글)" },
+    { "id": "acquaint", "icon": "dot", "name": "(자리글)", "saved": "(자리글)" },
+    { "id": "familiar", "icon": "half", "name": "(자리글)", "saved": "(자리글)" },
+    { "id": "close", "icon": "diamond", "name": "(자리글)", "saved": "(자리글)" },
+    { "id": "ours", "icon": "star", "name": "(자리글)", "saved": "(자리글)" }
    ]
+  },
+  "ui": {
+   "_todo": "codex",
+   "tabs": { "friends": "친구", "chats": "대화", "fresh": "새 연락" },
+   "cardHistory": "지난 상태 메시지",
+   "cardEmptyStatus": "(자리글)",
+   "cardEmptyHistory": "(자리글)",
+   "cardArc": "(자리글)",
+   "cardTalk": "1:1 대화",
+   "cardProfile": "프로필 보기",
+   "cardClose": "닫기",
+   "cardSaved": "나를 「{이름}」로 저장해 둠",
+   "empty": "(자리글)"
   }
  }
 }

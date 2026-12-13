@@ -1,0 +1,48 @@
+// LINK 프로필 사진(프사) 둥근 칸 · 관계 단계 아이콘. 사진 그림은 public/art/link-pfp/<사진 id>.webp(없으면 멤버 색 면 + 작은 그림 모양, 얼굴은 쓰지 않음).
+// 사진 id → 장면 이름은 data/chat.json profiles.photoDefs. 그림 목록은 virtual:art(tools/art-plugin.mjs)가 자동으로 읽음.
+import { useState } from 'preact/hooks';
+import { photoLabel, stageDef } from '../core/chat';
+import { hasArt } from '../art';
+import { portraitUrl } from './Face';
+import { memberColor } from './vn-logic';
+
+/** 프사 그림 경로(public 기준). 없으면 null */
+export const pfpPath = (photo: string, has: (p: string) => boolean = hasArt): string | null => {
+  const p = photo ? `art/link-pfp/${photo}.webp` : '';
+  return p && has(p) ? p : null;
+};
+
+/** 그림이 없을 때 쓰는 작은 그림(산 · 해) 모양. 얼굴 아님 */
+export const PhotoGlyph = () => (
+  <svg class="pfp-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2.2" /><path d="M2.5 19.5 9 11l4 5 3-3.5 5.5 7z" /></svg>
+);
+
+/** 둥근 칸. who = 멤버 id면 멤버 색 · 사진 / 아니면 중립 색 + 바깥 · 단톡 모양. ring = 프로필 바뀜 고리(멤버 색). */
+export function Pfp({ who, photo, kind = 'member', ring, size = 44, label }: { who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string }) {
+  const c = kind === 'member' ? memberColor(who) : null;
+  const src = kind === 'member' ? pfpPath(photo ?? '') : null;
+  const [bad, setBad] = useState<string | null>(null);
+  const style: Record<string, string> = { '--pfp': `${size}px` };
+  if (c) { style['--mc'] = c.bg; style['--mi'] = c.ink; }
+  return (
+    <span class={`pfp ${kind !== 'member' ? 'neutral' : ''} ${ring ? 'ring' : ''}`} style={style} data-photo={photo || undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+      {src && bad !== src
+        ? <img src={portraitUrl(src)} alt="" decoding="async" loading="lazy" onError={() => setBad(src)} />
+        : kind === 'member' ? <PhotoGlyph /> : <i class={`chat-glyph g-${kind === 'group' ? 'group' : 'outsider'}`} />}
+    </span>
+  );
+}
+
+/** 관계 단계 아이콘(숫자 없음 · 단계마다 모양이 다름). 이름은 보조 글자로만 */
+export function StageIcon({ stage }: { stage: number }) {
+  const d = stageDef(stage);
+  return (
+    <svg class={`stage-icon st-${d.icon}`} viewBox="0 0 16 16" role="img" aria-label={d.name} data-stage={stage}>
+      {d.icon === 'ring' && <circle cx="8" cy="8" r="5" fill="none" stroke-dasharray="2.2 2" />}
+      {d.icon === 'dot' && <circle cx="8" cy="8" r="5" fill="none" />}
+      {d.icon === 'half' && <><circle cx="8" cy="8" r="5.5" fill="none" /><path d="M8 2.5a5.5 5.5 0 0 0 0 11z" class="fill" /></>}
+      {d.icon === 'diamond' && <path d="M8 1.8 14.2 8 8 14.2 1.8 8z" class="fill" />}
+      {d.icon === 'star' && <path d="M8 1 9.9 6.1 15 8 9.9 9.9 8 15 6.1 9.9 1 8 6.1 6.1z" class="fill" />}
+    </svg>
+  );
+}
