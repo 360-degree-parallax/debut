@@ -412,15 +412,23 @@ export function tutCardMark(st: GameState, R: Rules, task: string, uid: string):
 
 // ── 둘째 날 21:47 LINK(표승재, 옛 저장은 안준희) ─────────────────────────
 /** 보낼 줄(조건에 맞는 것만, 해설은 알림 줄로). at = 첫 줄의 시각. */
+/** 대본 LINK 시각: 첫 줄이 정한 시각, 말하는 사람이 바뀔 때만 1분씩(독백 · 같은 사람이 잇달아 보낸 줄은 같은 분). */
+function paceAt(prev: ChatLine | undefined, who: string, t: number): number {
+  if (!prev) return t;
+  return who === 'system' || prev.from === 'system' || prev.from === who ? prev.at : prev.at + 1;
+}
 export function tutLinkLines(st: GameState, R: Rules, id: string, from: string, at: number): ChatLine[] {
   const L = TS.links[id];
   if (!L) return [];
   const out: ChatLine[] = [];
   const v = tokens(st);
+  let t = at;
   for (const l of L.lines) {
     if (l.when && !tutCond(st, R, l.when)) continue;
     const text = render(l.text, v) ?? l.text;
-    out.push({ at: at + out.length, from: l.note ? 'system' : l.who === 'manager' ? 'manager' : l.who || from, text, ...(l.note ? { kind: 'note' as const } : {}) });
+    const who = l.note ? 'system' : l.who === 'manager' ? 'manager' : l.who || from;
+    t = paceAt(out.at(-1), who, t);
+    out.push({ at: t, from: who, text, ...(l.note ? { kind: 'note' as const } : {}) });
   }
   return out;
 }

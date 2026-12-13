@@ -22,6 +22,7 @@ import {
 } from './core/opening';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
+import { forcedApproach } from './core/tasks';
 import {
   SLOT_NAME, cardOf, clearSlot, devRedraw, devUrgent, ensureHand, placeCard, placeFixed, placeProgram, reroll, setApproach, slotTakenByIncident, startHandDay,
 } from './core/hand';
@@ -90,7 +91,7 @@ export function newStoryGame(seed = Date.now() % 1e9, flow: OpeningFlow = 'fixed
 /** 오늘 열린 기능 안내(첫 주) — 장면 위 한 줄 안내 카드로 보임(브리핑에 넣지 않음). */
 export function guideToday(st: GameState): string[] {
   const L = OPENING_TEXT.unlockLines as Record<string, string>;
-  return unlockedToday(st, R).filter((f) => !(tutorialOn(st) && f === 'social')).map((f) => L[f]!).filter(Boolean); // 단톡 안내는 첫 7일 대화 DAY 5가 말함
+  return unlockedToday(st, R).filter((f) => !(tutorialOn(st) && f === 'social')).map((f) => (f === 'approach' && forcedApproach(st, 'train_team4') ? L.approachFixed : L[f])!).filter(Boolean); // 방식이 정해진 날(DAY 2 합동)은 고정 안내 // 단톡 안내는 첫 7일 대화 DAY 5가 말함
 }
 
 /** 첫 주 아침 장면 한 줄 — 날짜가 아니라 실제 열림 · 보고 상태로(opening.ts openingScene). */
