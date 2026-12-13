@@ -68,3 +68,4 @@
 .b-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .b-unr { font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--t-accent); }
 .b-meta .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
+.pfp img.pfp-face { image-rendering: pixelated; object-fit: cover; } /* 멤버 픽셀 얼굴(LINK 인장) */
