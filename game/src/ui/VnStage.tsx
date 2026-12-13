@@ -151,7 +151,7 @@ export function VnStage(p: VnStageProps) {
   const img = vnImage(p.art, null);
   const bgSrc = img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
-  const modalCls = p.modal ? 'modal' : '';
+  const modalCls = typeof p.modal === 'string' ? `modal ${p.modal}` : p.modal ? 'modal' : '';
   const showCtl = p.controls !== false && steps.length > 0;
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
   return (
