@@ -20,8 +20,7 @@ import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
-import {portraitUrl} from './Face';
-import {BodySprite} from './BodySprite';
+import {StudioActors} from './StudioActors';
 import {OfferCards} from './OfferCards';
 import {effectLines,settleView} from '../core/offer-card';
 import './studio.css';
@@ -31,7 +30,6 @@ const modes:Mode[]=['dance','vocal','rest','phone'];
 const action={dance:'안무',vocal:'보컬',rest:'휴식',phone:'연락'};
 const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const ids=['T01','T02','T03','T20'];
 import map from '../../data/studio-map.json';
 
 export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
@@ -54,17 +52,12 @@ export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j
     <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
       <button key={r.id} type="button" aria-pressed={current.id===r.id} onClick={()=>setTab(r.id)}>{r.name} · {people.filter(p=>p.room===r.id).length}</button>)}
       <time>{clock(s.minute)}</time></div>
-    <div class="st-scene" style={{backgroundImage:'url('+portraitUrl('studio/'+current.id+'.webp')+')'}}>
-      {people.map(({m,i,mode,room,away})=>{
-        if(room!==current.id)return null;
-        const idx=ids.indexOf(m.id),row=idx+4*modes.indexOf(mode);
-        const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
-        return <button key={m.id} type="button" data-action={mode} data-selected={selected===m.id} onClick={()=>onPick(m.id)}
-          style={{left:left+'%',width:100/people.length+'%'}}>
-          {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.png')+')',backgroundPositionY:row*100/15+'%'}}/>}
-          <span>{m.name}<small>{away?map.away:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
-        </button>})}
-    </div>
+    <StudioActors key={current.id} room={current.id} selected={selected} onPick={onPick}
+      actors={people.filter(p=>p.room===current.id).map(({m,i,mode,away})=>({
+        id:m.id, name:m.name, action:mode,
+        status:(away?map.away:action[mode])+(chips[i]?.low?' · '+map.alert:''),
+        left:people.length===4?map.positions[i]!:(i+.5)*100/people.length,
+      }))}/>
     <small class="st-caption">{j?taskDef(j.task)?.name:map.idle}{people.filter(p=>p.room!==current.id).map(p=>'　'+p.m.name+' · '+map.rooms.find(r=>r.id===p.room)?.name)}</small>
   </div>;
 }
