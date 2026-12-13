@@ -20,3 +20,7 @@
 피아노 음원은 Alexander Holm의 [Salamander Grand Piano](https://tonejs.github.io/audio/salamander/) 샘플을 리샘플링하고 믹싱했다. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). 합주에는 Frank Wen과 기여자들의 FluidR3 GM을 사용했다.
 
 타이틀 첫 네 마디의 선율은 리허설과 무대에서 같은 조성으로 다시 나온다. 전환은 700ms, 기본 음량은 25%다. 게임에는 레퍼런스 OST 녹음이 들어가지 않는다.
+
+## ogg (2026-12-13 추가)
+- 곡마다 `.ogg`(Opus 64 kbps 스테레오)를 mp3에서 만들어 둠. ogg를 재생할 수 있는 브라우저는 ogg를 먼저 받음(한 곡 약 0.9 MB, mp3의 약 절반) — 못 하면 mp3.
+- 이음새 없는 반복 지점: `data/bgm.json` `loops`에 곡 길이(표본 수, 44.1 kHz)를 적어 둠. mp3를 디코드한 길이와 같음.
