@@ -45,5 +45,18 @@
       "stage"
     ]
   },
-  "loops": {}
+  "loops": {
+    "call": { "ogg": { "samples": 4576865, "rate": 44100 } },
+    "evaluation": { "ogg": { "samples": 4141565, "rate": 44100 } },
+    "field": { "ogg": { "samples": 4495858, "rate": 44100 } },
+    "home": { "ogg": { "samples": 4932350, "rate": 44100 } },
+    "meeting": { "ogg": { "samples": 4164197, "rate": 44100 } },
+    "night": { "ogg": { "samples": 3848727, "rate": 44100 } },
+    "practice": { "ogg": { "samples": 4097032, "rate": 44100 } },
+    "report": { "ogg": { "samples": 3528000, "rate": 44100 } },
+    "rest": { "ogg": { "samples": 4379586, "rate": 44100 } },
+    "stage": { "ogg": { "samples": 3848727, "rate": 44100 } },
+    "tense": { "ogg": { "samples": 4495858, "rate": 44100 } },
+    "title": { "ogg": { "samples": 4130341, "rate": 44100 } }
+  }
 }
