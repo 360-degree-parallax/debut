@@ -1,7 +1,7 @@
 // LINK 프로필 사진(프사) 둥근 칸 · 관계 단계 아이콘. 사진 그림은 public/art/link-pfp/<사진 id>.webp(없으면 멤버 색 면 + 작은 그림 모양, 얼굴은 쓰지 않음).
 // 사진 id → 장면 이름은 data/chat.json profiles.photoDefs. 그림 목록은 virtual:art(tools/art-plugin.mjs)가 자동으로 읽음.
 import { useState } from 'preact/hooks';
-import { photoLabel, stageDef } from '../core/chat';
+import { photoLabel, photoSample, stageDef } from '../core/chat';
 import { hasArt } from '../art';
 import { portraitUrl } from './Face';
 import { memberColor } from './vn-logic';
@@ -21,6 +21,7 @@ export const PhotoGlyph = () => (
 export function Pfp({ who, photo, kind = 'member', ring, size = 44, label }: { who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string }) {
   const c = kind === 'member' ? memberColor(who) : null;
   const src = kind === 'member' ? pfpPath(photo ?? '') : null;
+  const sample = kind === 'member' && !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 예시 픽셀 장면 그림(사용자 2026-12-13)
   const [bad, setBad] = useState<string | null>(null);
   const style: Record<string, string> = { '--pfp': `${size}px` };
   if (c) { style['--mc'] = c.bg; style['--mi'] = c.ink; }
@@ -28,7 +29,9 @@ export function Pfp({ who, photo, kind = 'member', ring, size = 44, label }: { w
     <span class={`pfp ${kind !== 'member' ? 'neutral' : ''} ${ring ? 'ring' : ''}`} style={style} data-photo={photo || undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
       {src && bad !== src
         ? <img src={portraitUrl(src)} alt="" decoding="async" loading="lazy" onError={() => setBad(src)} />
-        : kind === 'member' ? <PhotoGlyph /> : <i class={`chat-glyph g-${kind === 'group' ? 'group' : 'outsider'}`} />}
+        : sample && bad !== sample.src
+          ? <img class="pfp-sample" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" loading="lazy" onError={() => setBad(sample.src)} />
+          : kind === 'member' ? <PhotoGlyph /> : <i class={`chat-glyph g-${kind === 'group' ? 'group' : 'outsider'}`} />}
     </span>
   );
 }

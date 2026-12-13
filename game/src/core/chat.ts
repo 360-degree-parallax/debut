@@ -83,7 +83,7 @@ interface ChatData {
 }
 export const CHAT = chatJson as unknown as ChatData;
 /** 프로필 사진 한 장의 정의(id는 영문 · 그림 파일 이름). label = 장면 이름(화면 글) */
-export interface PhotoDef { pool: string; label: string }
+export interface PhotoDef { pool: string; label: string; sample?: string; samplePos?: string }
 export interface RelStageDef { id: string; icon: string; name: string; saved: string }
 /** 프로필 사진 id 목록(풀별, 파일에 적힌 순서 = 뽑기 순서). `_`로 시작하는 키는 설명 */
 export function photoPool(pool: string): string[] {
@@ -95,6 +95,11 @@ export function photoLabel(id: string): string {
   return d && typeof d !== 'string' ? d.label : '';
 }
 /** 사진 id 전체(그림 파일 지시서 · 시험용) */
+/** 그림이 오기 전 예시 픽셀 그림(public 기준 경로 · 자르는 위치). 없으면 null */
+export function photoSample(id: string): { src: string; pos: string } | null {
+  const d = CHAT.profiles.photoDefs[id];
+  return d && typeof d !== 'string' && d.sample ? { src: d.sample, pos: d.samplePos ?? '50% 50%' } : null;
+}
 export const photoIds = (): string[] => Object.keys(CHAT.profiles.photoDefs).filter((k) => !k.startsWith('_'));
 export type Expect = 'late_ok' | 'half' | 'read_ok';
 /** 사연 화 사이 「이 화가 끝날 때까지 기다림」 표시(저장해도 그대로인 큰 수) */
