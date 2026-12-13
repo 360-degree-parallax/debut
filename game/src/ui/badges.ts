@@ -57,10 +57,10 @@ const mergeBadges = (all: Badge[]): Badge => {
 };
 /** 하단 소식 탭 = 칸들을 합침: 행동은 더하고, 행동이 없으면 점 하나. */
 export const newsTabBadge = (s: GameState): Badge => mergeBadges(Object.values(newsSegBadges(s)));
-/** 하단 PULSE 탭(홈 A): PULSE + BUZZ 칸. */
-export const pulseTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.pulse, b.buzz]); };
-/** 하단 메일 탭(홈 A): 메일 · 알림 + 기사 칸. */
-export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.mail, b.news]); };
+/** 하단 PULSE 탭: PULSE + BUZZ + SCOOP(기사) 칸(2026-12-13 통합). */
+export const pulseTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.pulse, b.buzz, b.news]); };
+/** 하단 메일 탭: 메일 · 알림만(기사는 PULSE 탭의 SCOOP으로 옮김). */
+export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.mail]); };
 /** 수첩 기록 탭: 답 안 한 후속(톡 · 대응 카드) = 행동. */
 export const followBadge = (s: GameState): Badge => badgeOf(followPending(s).length, 0);
 /** 팬 계정 버튼: 변화 알림은 답할 것이 없다 = 점. */

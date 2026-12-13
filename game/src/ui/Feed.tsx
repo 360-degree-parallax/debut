@@ -7,10 +7,10 @@ import feedUi from '../../data/feed-ui.json';
 // 한 화면(DEC-082): 칸 버튼 · 머리 줄은 고정, 목록만 안에서 스크롤.
 import { TutorialLock } from './TutorialLock';
 import { featureOpen, unlockDay } from '../core/opening';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, tasksView, timeOpen, trendsView,
+  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen, trendsView,
   type DraftChoice, type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState, Message } from '../core/model';
@@ -22,6 +22,7 @@ import { Money, Num } from './num';
 import { store } from './pulse/store';
 import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
 import { render } from '../text/josa';
+import { PulseApp } from './pulse/Pulse';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -34,11 +35,12 @@ const KIND_LABEL: Record<Kind, string> = { mail: '메일', news: '기사', syste
 const CHIP_OF: Record<Kind, Chip> = { mail: 'mail', system: 'mail', news: 'news', pulse: 'pulse', task: 'pulse', buzz: 'buzz' };
 const UI = feedUi.sheet;
 const RV = feedUi.review;
+const PW = feedUi.pulse.write;
 
 /** 브리핑 탭 전체(U11): 메일 · 기사 · PULSE · BUZZ를 시간순 피드 하나로. 종류 칩으로 거르고, 급한 것 · 안 읽은 것은 맨 위. item = 메일 · 기사 한 건 그리기(App의 사건 선택지 그대로). */
 export type NewsMode = 'pulse' | 'mail';
 /** 홈 A 하단 탭: PULSE = PULSE · BUZZ 칩, 메일 = 메일 · 기사 칩. mode가 없으면 예전처럼 전체 칩 다섯. */
-const MODE_CHIPS: Record<NewsMode, [Chip, string][]> = { pulse: [['pulse', 'PULSE'], ['buzz', 'BUZZ']], mail: [['mail', '메일'], ['news', '기사']] };
+const MODE_CHIPS: Record<NewsMode, [Chip, string][]> = { pulse: [['pulse', 'PULSE'], ['buzz', 'BUZZ'], ['news', 'SCOOP']], mail: [['mail', '메일']] };
 export function NewsPane({ s, run, item, mode, goPulse }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; mode?: NewsMode; goPulse?: () => void }) {
   const chips = mode ? MODE_CHIPS[mode] : CHIPS;
   const [chip, setChip] = useState<Chip>(chips[0]![0]);
@@ -64,7 +66,7 @@ export function NewsPane({ s, run, item, mode, goPulse }: { s: GameState; run: R
     : c === 'mail' ? unreadMail(s, ['mail', 'system']) : c === 'news' ? unreadMail(s, ['news']) : c === 'pulse' ? u.posts : u.buzz);
   // 보고 있는 PULSE · BUZZ 칩의 새 글은 바로 읽은 것으로(표시값만 바뀜)
   useEffect(() => {
-    if (open && (cur === 'pulse' || cur === 'buzz')) run((x) => act.feed.tab(x, cur));
+    if (open && mode !== 'pulse' && (cur === 'pulse' || cur === 'buzz')) run((x) => act.feed.tab(x, cur));
   }, [cur, u.posts, u.buzz]);
   const go = (c: Chip) => { setChip(c); setFans(false); setAlbum(null); };
   const toReview = (uid: string) => { if (mode === 'mail') goPulse?.(); else go('pulse'); setFocus(uid); }; // 홈 A: 메일 탭 → PULSE 탭으로 옮겨 감
@@ -104,6 +106,7 @@ export function NewsPane({ s, run, item, mode, goPulse }: { s: GameState; run: R
   shown.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
 
   const left = officialLeft(s, R);
+  if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focus} open={open} item={item} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
   const body = fans ? <Fans s={s} run={run} back={() => setFans(false)} />
     : album ? <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={album === true ? undefined : album} close={() => setAlbum(null)} />
     : cur === 'buzz' ? <Buzz s={s} />
@@ -136,13 +139,13 @@ export function NewsPane({ s, run, item, mode, goPulse }: { s: GameState; run: R
         )}
         <button class="ghost nh-read" disabled={clearable(cur) === 0} onClick={readAll}>모두 읽음</button>
       </div>
-      <div class="bf-chips" role="tablist" aria-label="소식">
+      {chips.length > 1 && <div class="bf-chips" role="tablist" aria-label="소식">
         {chips.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => go(k)}>
             {label}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
           </button>
         ))}
-      </div>
+      </div>}
       <div class="seg-body">{body}</div>
       {sheet && <PostSheet s={s} run={run} close={() => setSheet(false)} />}
     </section>
@@ -179,7 +182,7 @@ function BuzzCard({ h, open }: { h: HotView; open: () => void }) {
 }
 
 /** 반응 줄 아이콘(글자 대신 아이콘 + 숫자, DEC-135 P2). 글자색을 따라감. 이름은 옆 칸 aria-label. */
-function ReactIcon({ kind }: { kind: 'like' | 'comment' }) {
+export function ReactIcon({ kind }: { kind: 'like' | 'comment' }) {
   return (
     <svg class="pr-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
       {kind === 'like'
@@ -205,7 +208,7 @@ function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: ()
 }
 
 /** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
-function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
+export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
   const [resp, setResp] = useState<TrollChoice | null>(null);
   if (t.kind === 'draft') {
     return (
@@ -249,11 +252,21 @@ function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
   );
 }
 
-/** 공식 글 올리기 시트(U11): 사진 · 톤 · 시각을 한 번에 고르고, 아래 미리보기로 올라갈 모양을 봄. 셋 다 골라야 올리기가 눌림. */
-function PostSheet({ s, run, close }: { s: GameState; run: Run; close: () => void }) {
+/** 심전도 선 아이콘(PULSE 로고 · 공식 계정 프사). */
+export function HeartIcon() {
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12H6L10 3L14 21L18 12H22" /></svg>;
+}
+
+/**
+ * 공식 글 화면(PULSE 승인안): 오늘 사진 · 말투 · 공개 시각을 고르면 아래 미리보기가 같이 바뀌고, 맨 아래 고정 버튼으로 예약.
+ * 지난 시각은 못 고름 · 하루 한 번(남은 횟수 0이면 막힘) · 두 번 눌러도 한 번만(ref 잠금 + 엔진이 이미 올렸으면 거절).
+ * 예약한 글은 시각 전에는 피드에 안 나옴(엔진). 사진 소장 · 유료 원본 규칙은 사진첩(pulse-photos.md) — 여기서 결제하지 않음.
+ */
+export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: () => void }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [tone, setTone] = useState<ToneId | null>(null);
   const [time, setTime] = useState<TimeId | null>(null);
+  const sent = useRef(false); // 두 번 눌림 막기(올린 뒤 화면이 닫히기 전 같은 틱의 연타)
   const ms = moments(s);
   const T = R.feed;
   const left = officialLeft(s, R);
@@ -262,65 +275,76 @@ function PostSheet({ s, run, close }: { s: GameState; run: Run; close: () => voi
   const thought = script && mo ? tutPostThought(s, mo.member === null ? 'group' : mo.task ? 'task' : 'member') : null;
   const times = (Object.keys(T.times) as TimeId[]).filter((k) => !script || timeOpen(s, R, k));
   const tones = Object.keys(T.tone) as ToneId[];
-  const ready = !!(photo && tone && time) && left > 0;
-  const text = script && photo && tone ? officialPreview(s, R, photo, tone) : null;
+  const ready = !!(photo && tone && time) && left > 0 && timeOpen(s, R, time);
+  const text = photo && tone ? officialPreview(s, R, photo, tone) : null;
+  const sc = scheduledOfficial(s);
+  const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, [close]);
-  const send = () => { if (ready) run((x) => { if (!act.feed.post(x, photo!, tone!, time!)) close(); }); };
+  const send = () => {
+    if (!ready || sent.current) return;
+    sent.current = true;
+    let err: string | null = null;
+    run((x) => { err = act.feed.post(x, photo!, tone!, time!); });
+    if (err) sent.current = false; else close();
+  };
+  const group = s.group.name || '우리 팀';
   return (
     <div class="ps-wrap">
-      <button class="ps-back" aria-label="닫기" tabIndex={-1} onClick={close} />
-      <section class="postsheet" role="dialog" aria-modal="true" aria-label="올리기">
-        <header class="ps-head">
-          <b>올리기</b><span class="ps-left">남은 {left}</span>
-          <button class="ghost ps-x" aria-label="닫기" onClick={close}>×</button>
+      <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
+        <header class="ps-head pu-top">
+          <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
+          <b>{PW.title}</b><span class="ps-left">남은 {left}</span>
         </header>
         <div class="ps-body">
+          {sc && (
+            <p class="pu-reserved" role="status">{render(PW.scheduled, { 시각: clock(sc.minute) })}</p>
+          )}
+          {left === 0 && !sc && <p class="muted small">{PW.once}</p>}
           <div class="ps-group">
-            <h3><SignalIcon name="media-photo" />사진</h3>
+            <h3><SignalIcon name="media-photo" />{PW.photo}</h3>
             <div class="ps-opts">
-              {ms.map((m) => <button key={m.key} class={`ps-opt${photo === m.key ? ' on' : ''}`} aria-pressed={photo === m.key} onClick={() => setPhoto(m.key)}>{m.label}</button>)}
+              {ms.map((m) => <button key={m.key} class={`ps-opt${photo === m.key ? ' on' : ''}`} aria-pressed={photo === m.key} disabled={left === 0} onClick={() => setPhoto(m.key)}>{m.label}</button>)}
             </div>
             {thought && <p class="pf-thought">{thought}</p>}
           </div>
           <div class="ps-group">
-            <h3>톤</h3>
+            <h3>{PW.tone}</h3>
             <div class="ps-opts seg3">
-              {tones.map((k) => <button key={k} class={`ps-opt${tone === k ? ' on' : ''}`} aria-pressed={tone === k} onClick={() => setTone(k)}>{T.tone[k].label}</button>)}
+              {tones.map((k) => <button key={k} class={`ps-opt${tone === k ? ' on' : ''}`} aria-pressed={tone === k} disabled={left === 0} onClick={() => setTone(k)}>{T.tone[k].label}</button>)}
             </div>
           </div>
           <div class="ps-group">
-            <h3>시각</h3>
+            <h3>{PW.time}</h3>
             <div class="ps-opts seg3">
               {times.map((k) => {
                 const ok = timeOpen(s, R, k);
-                return <button key={k} class={`ps-opt${time === k ? ' on' : ''}`} aria-pressed={time === k} disabled={!ok} onClick={() => setTime(k)}>{T.times[k].label}{!ok && <small>이미 지났다</small>}</button>;
+                return <button key={k} class={`ps-opt${time === k ? ' on' : ''}`} aria-pressed={time === k} disabled={!ok || left === 0} onClick={() => setTime(k)}>{T.times[k].label}{!ok && <small>{PW.past}</small>}</button>;
               })}
             </div>
           </div>
           <div class="ps-preview" aria-live="polite">
-            <h3>{UI.previewTitle}</h3>
-            <div class={`ps-card${photo ? '' : ' empty'}`}>
-              <div class="ps-ph">
-                {mo?.member ? <RosterPixel id={mo.member} kind="portrait" fallback={<span class="ps-ph-t">{mo.label}</span>} />
-                  : <span class="ps-ph-t">{mo ? mo.label : '—'}</span>}
+            <h3>{PW.live}</h3>
+            <article class={`pu-post pu-live${photo ? '' : ' empty'}`}>
+              <span class="pu-avbox"><span class="pu-av-o" aria-hidden="true"><HeartIcon /></span></span>
+              <div class="pu-main">
+                <div class="pu-who2"><b>{group} 공식</b><span class="pu-role">{feedUi.pulse.post.official}</span></div>
+                <div class="pu-sub">{time ? T.times[time].label : '—'} · {tone ? T.tone[tone].label : '—'}</div>
+                {mo && <div class="pu-photo">{mo.member ? <RosterPixel id={mo.member} kind="portrait" fallback={<span>{mo.label}</span>} /> : null}<span>{mo.label}</span></div>}
+                {text ? <p class="pu-text">{text}</p> : <p class="pu-sub">{!photo && !tone && !time ? UI.previewEmpty : UI.needPick}</p>}
               </div>
-              <div class="ps-info">
-                <b>{s.group.name || '우리 팀'} 공식</b>
-                <div class="ps-tags"><span class="chip">{tone ? T.tone[tone].label : '—'}</span><span class="chip">{time ? T.times[time].label : '—'}</span></div>
-                {text ? <p class="ptext">{text}</p> : !photo && !tone && !time ? <p class="muted small">{UI.previewEmpty}</p> : null}
-              </div>
-            </div>
+            </article>
           </div>
+          <p class="pu-sub ps-rule">{PW.photoRule}</p>
         </div>
         <footer class="ps-foot">
-          {!ready && <p class="muted small">{UI.needPick}</p>}
+          {!ready && left > 0 && <p class="muted small">{PW.pick}</p>}
           <div class="ps-acts">
             <button class="ghost" onClick={close}>{script ? '오늘은 보류' : '그만두기'}</button>
-            <button class="primary" disabled={!ready} onClick={send}>올리기</button>
+            <button class="primary" data-reserve disabled={!ready} onClick={send}>{PW.reserve}</button>
           </div>
         </footer>
       </section>
@@ -350,7 +374,7 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
 }
 
 // ── BUZZ ──────────────────────────────────────────
-function Buzz({ s }: { s: GameState }) {
+export function Buzz({ s }: { s: GameState }) {
   const hot = hotView(s, R);
   const trends = trendsView(s, R);
   if (!hot.length && !trends.length) return <div class="buzz"><p class="muted small">아직 글이 없다.</p></div>;
