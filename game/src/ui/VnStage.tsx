@@ -98,7 +98,8 @@ export function VnStage(p: VnStageProps) {
     // 휴대폰 글자판이 열리면 높이만 줄어듦 → 그대로 따르면 틀이 작아져 상반신이 사라짐. 글자 칸에 초점이 있는 동안 높이 줄어듦은 무시
     const typingNow = () => !!(document.activeElement as HTMLElement | null)?.matches?.('input, textarea, [contenteditable="true"]');
     const f = () => setVp((v) => (innerWidth === v.w && innerHeight < v.h && typingNow() ? v : { w: innerWidth, h: innerHeight }));
-    const out = () => setTimeout(f, 300); // 글자판이 닫힌 뒤 실제 높이로
+    // 글자판이 닫힌 뒤 실제 높이로 + iOS가 밀어 올린 화면을 처음 자리로
+    const out = () => setTimeout(() => { f(); if (scrollX || scrollY) scrollTo(0, 0); }, 300);
     addEventListener('resize', f);
     document.addEventListener('focusout', out);
     return () => { removeEventListener('resize', f); document.removeEventListener('focusout', out); };

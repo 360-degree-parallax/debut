@@ -292,3 +292,6 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 
 /* DEC-122 ①: 아침 창 위 한 줄(지난주 주간 요청 결과). 창을 더 만들지 않음 — 떠 있는 창 맨 위에 붙는 띠 */
 .morning-ask { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 60; margin: 0 auto; max-width: 520px; padding: 8px 12px; border: 1px solid var(--p-line-strong); border-radius: 10px; background: var(--p-surface); color: var(--p-text); font-size: var(--fs-sm); line-height: 1.35; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+
+/* 휴대폰에서 입력 칸을 누를 때 화면이 확대된 채 남지 않게(2026-12-13 사용자): iOS는 16px보다 작은 입력 칸에 초점이 가면 저절로 확대함 */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
