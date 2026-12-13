@@ -173,7 +173,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
-  const [firstOpen, setFirstOpen] = useState(false); // AI 입력줄이 보일 때 먼저 보내기를 한 줄로 접어 둠
+  const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 보내기 아래 시트
   const sendFirst = (kind: string) => {
     play('send');
     let id: string | null = null;
@@ -182,8 +182,8 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
     const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
     if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
   };
-  const aiBarOn = aiOn && !waiting && incs.length === 0 && !typing && aiHide === 0; // AiChatBar의 idle과 같음(답할 대본 선택지가 있으면 AI 줄을 숨김)
-  const foldFirst = aiBarOn && !firstOpen;
+  const sheetOn = firstOpen && !!first && opts.length === 0 && incs.length === 0;
+  useEffect(() => { if (!firstOpen) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setFirstOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [firstOpen]);
   if (sub) {
     const close = () => setSub(null);
     return (
@@ -238,23 +238,24 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
           ))}
         </div>
       )}
-      {first && opts.length === 0 && incs.length === 0 && (foldFirst ? (
-        <div class="chat-first-fold">
-          <button class="chat-first-btn" aria-expanded="false" onClick={() => setFirstOpen(true)}>먼저 보내기 · 오늘 남은 {first.left}번<i aria-hidden="true">▾</i></button>
+      {sheetOn && first && (
+        <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
+          <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 보내기" onClick={(e) => e.stopPropagation()}>
+            <div class="chat-sheet-head">
+              <b class="chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</b>
+              <button class="chat-sheet-x" aria-label="닫기" onClick={() => setFirstOpen(false)}>✕</button>
+            </div>
+            <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
+              {first.kinds.map((k) => (
+                <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
+                  {k.label}<Fx text={k.hint} /><SkillTag text={k.skill} />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      ) : (
-        <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
-          {aiBarOn
-            ? <button class="chat-first-btn open" aria-expanded="true" onClick={() => setFirstOpen(false)}>먼저 보내기 · 오늘 남은 {first.left}번<i aria-hidden="true">▴</i></button>
-            : <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>}
-          {first.kinds.map((k) => (
-            <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
-              {k.label}<Fx text={k.hint} /><SkillTag text={k.skill} />
-            </button>
-          ))}
-        </div>
-      ))}
-      {aiOn && <AiChatBar s={s} run={run} room={room} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
+      )}
+      <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />
     </section>
   );
 }
