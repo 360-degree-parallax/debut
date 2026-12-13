@@ -13,13 +13,15 @@ import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
 import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
-import { recShown, scenesOn, tutCardGreet, tutAfterReply, tutIntroMark, tutLinkLines, tutLinkReplies, tutMarkNamed } from './tutscene';
+import { recShown, scenesOn, tutAfterReply, tutCardGreet, tutIntroMark, tutLinkLines, tutLinkMinute, tutLinkRewards, tutLinkReplies, tutMarkNamed, tutPick } from './tutscene';
 
 export const TUT = tutorialJson;
 const ROLE = { ceo: '대표', trainer: '트레이너', member: '멤버' } as const;
 export const JOINT = 'train_joint';
 export const TEAM4 = 'train_team4'; // 첫 이틀 네 명 합동 연습(DEC-117)
-export const LINK_THREAD = 'tut:link1';
+/** 둘째 날 21:47 LINK(표승재). 예전 둘째 날 LINK(안준희)는 옛 저장의 방 보존용 id. */
+export const LINK_THREAD = 'tut:link2'; // tutscene.ts LINK_NEW와 같은 값(순환 import라 값을 서로 읽지 않고 같은 글자를 씀)
+export const LEGACY_LINK = 'tut:link1';
 
 /** 새 저장의 튜토리얼 기록(없으면 null). */
 export const fixedOf = (st: GameState): FixedState | null => (isFixed4(st) ? st.opening?.t4 ?? null : null);
@@ -140,8 +142,7 @@ export function fixedMorning(st: GameState, R: Rules): FixedHint | null {
     };
   }
   if (f.skipped) return null;
-  const from = st.members.find((m) => m.id === TUT.day2.memberFrom);
-  return { lines: [{ who: 'trainer', role: ROLE.trainer, text: TUT.day2.trainer }, ...(from ? [{ who: 'member', role: from.name, text: TUT.day2.member }] : [])], hint: null };
+  return { lines: TUT.day2.lines.map((text) => ({ who: 'trainer', role: ROLE.trainer, text })), hint: null };
 }
 
 /** 합동 연습 결과를 한 번만 적음: 첫 기록(= DAY 7 비교 기준) · 방식을 고른 둘째 날 기록 · 가장 최근. 같은 결과(event)를 다시 넘겨도 변화 없음. */
@@ -171,7 +172,7 @@ const busy = (st: GameState): boolean => hasBlocking(st) || !!ringing(st) || !!l
 /** 둘째 날 저녁(밤 단계)이고 긴급 사건 · 전화가 없고 아직 안 보냈나. 긴급한 것이 먼저. */
 export function linkDue(st: GameState, R: Rules): boolean {
   const f = fixedOf(st);
-  return !!f && f.link === 'none' && st.phase === 'night' && st.day === unlockDay(st, 'link', R) && st.members.some((m) => m.id === linkFrom(R)) && !busy(st);
+  return !!f && f.link === 'none' && st.phase === 'night' && st.day === unlockDay(st, 'link', R) && st.members.some((m) => m.id === linkFrom(R)) && !busy(st) && !(scenesOn(st) && tutPick(st, R, 'night')); // 밤에 볼 대본 장면(합동 연습 · 도하 · 준희)을 다 본 뒤에
 }
 
 /** 실제 안준희 방에 메시지를 한 번 넣음(같은 id가 있으면 다시 안 넣음). */
@@ -182,7 +183,8 @@ export function sendLink(st: GameState, R: Rules): ChatThread | null {
   const from = linkFrom(R);
   const have = ch.threads.find((t) => t.id === LINK_THREAD);
   if (have) { f.link = 'sent'; f.linkDay ??= st.day; return null; }
-  const at = absNow(st);
+  const min = tutLinkMinute('d2');
+  const at = min === null ? absNow(st) : st.day * 1440 + min; // 21:47(밤 단계 안에서는 같은 날 대화가 모두 도착한 것으로 봄)
   const t: ChatThread = {
     id: LINK_THREAD, kind: 'member', room: from, tpl: LINK_THREAD, members: [from], at,
     lines: tutLinkLines(st, R, 'd2', from, at),
@@ -229,18 +231,24 @@ export function laterLink(st: GameState): boolean {
 
 /** chat.ts tplOf: tpl이 'tut:'로 시작하는 대화의 틀 — 답은 문서 원고 두 가지(+ 엔진이 늘 붙이는 선 긋기). 시간 · 카드를 확정했다고 말하지 않음(say 없음). */
 export function tutTpl(t: ChatThread): Tpl | undefined {
-  if (t.tpl !== LINK_THREAD) return undefined;
+  if (t.tpl === LINK_THREAD) { // 21:47 표승재 LINK: 답 셋 · 보상(관계 · 기술 · 한도 밖)은 대본 효과표 그대로(tutorial-scenes.json links.d2). 다른 효과는 없음
+    const rw = tutLinkRewards('d2');
+    return {
+      id: t.tpl, trig: 'slot', topic: 'tutorial', open: t.lines[0]?.text ?? '',
+      turns: [{ replies: tutLinkReplies('d2').map((r) => ({ id: r.id, label: r.label, eff: {}, ...rw[r.id] })) }],
+    };
+  }
+  if (t.tpl !== LEGACY_LINK) return undefined; // 옛 저장: 안준희 LINK(예전 글 · 효과 그대로)
   return {
     id: t.tpl, trig: 'slot', topic: 'tutorial', open: t.lines[0]?.text ?? TUT.link.lines[0] ?? '',
-    // 답 글 · 효과: 라벨은 Codex 대본(tutorial-scenes.json links.d2), 효과 크기는 예전 그대로(tutorial.json link.replies)
-    turns: [{ replies: TUT.link.replies.map((r) => ({ id: r.id, label: tutLinkReplies('d2').find((x) => x.id === r.id)?.label ?? r.label, eff: r.eff })) }],
+    turns: [{ replies: tutLinkReplies('d2legacy').map((r) => ({ id: r.id, label: r.label, eff: { r: 1 } })) }],
   };
 }
 
-/** 안준희 방에서 답을 고른 직후(chat.replyChat이 부름): 대본의 이어지는 줄을 붙이고 「준희 부탁」 답을 분기 칸에 저장. */
+/** 둘째 날 LINK 방에서 답을 고른 직후(chat.replyChat이 부름): 새(승재)는 이어지는 줄 · 전화, 옛 저장(준희)은 이어지는 줄 + 부탁 답 칸. */
 export function afterLinkReply(st: GameState, t: ChatThread, optId: string, at: number): void {
-  if (t.tpl !== LINK_THREAD) return;
-  tutAfterReply(st, 'd2', t, optId, at);
+  if (t.tpl === LINK_THREAD) tutAfterReply(st, 'd2', t, optId, at);
+  else if (t.tpl === LEGACY_LINK) tutAfterReply(st, 'd2legacy', t, optId, at);
 }
 /** 소개 2장 전화 장면의 이름 칸: 매니저 이름 저장(1~12자, 공백 정리). 잘못된 이름이면 오류 글. */
 export function nameManager(st: GameState, raw: string, R: Rules): string | null {

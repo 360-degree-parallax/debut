@@ -6,7 +6,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
-import { PRO_ANSWER, PRO_GENDER, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
+import { PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -205,6 +205,7 @@ const hooks: Hooks = { onTask, onIncident, onIdol, onOpening, onMonth: (_st, rep
 
 /** 밤 정산 → 다음 날. 한줄평 셀이 바뀐 관계 하나 · 연락 · 평가일을 아침 브리핑에. */
 function endDayWithBriefing(st: GameState) {
+  tutCallClose(st); // 첫 주 대본 전화(DAY 2 승재)를 끝내지 않고 날을 넘겨도 부재중 없이 마무리(뒷줄은 그 방에)
   const yLine = yesterdayLine(st); // 칸 결과 요약(DEC-100) — 없으면 예전 「업무 n건」
   const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
@@ -320,7 +321,7 @@ export const act = logged({
   tut: {
     gender: (st: GameState, g: ManagerGender) => tutSetGender(st, g),
     choose: (st: GameState, scene: string, opt: string) => tutChoose(st, scene, opt, R),
-    done: (st: GameState, scene: string) => tutDone(st, R, scene),
+    done: (st: GameState, scene: string) => { const r = tutDone(st, R, scene); syncFixed(st, R); return r; },
     nameManager: (st: GameState, name: string) => nameManager(st, name, R),
     /** 프롤로그 끝: 회사 이름은 일신기획으로 고정, 성별 · SET 2 답은 장면에서 저장해 둔 칸에서 읽음(옛 nerve · head 판정 한 번) */
     finishPrologue: (st: GameState): boolean => {

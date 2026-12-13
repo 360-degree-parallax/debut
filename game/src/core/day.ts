@@ -26,7 +26,7 @@ import { dormRecovery } from './dorm-state';
 import { signpostNight } from './signpost';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
-import { approachOf, approachOpen, taskDef, taskMinutes, type TaskResult } from './tasks';
+import { approachOf, approachOpen, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
 
 export interface Hooks {
   onTask?: (st: GameState, r: TaskResult, before: Snapshot) => void;
@@ -47,6 +47,7 @@ export type QueueError = '인원' | '시간' | '단계' | '중복 인원' | '잠
 
 export function enqueue(st: GameState, task: string, approach: string, members: string[], R: Rules): QueueError | null {
   if (st.phase !== 'morning' && st.phase !== 'queue') return '단계';
+  approach = forcedApproach(st, task) ?? approach; // DAY 2 합동 연습: 방식 고르기 없이 order
   const t = taskDef(task);
   const a = t && approachOf(t, approach);
   if (!t || !a) return '없는 업무';

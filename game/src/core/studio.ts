@@ -3,7 +3,7 @@ import {settle,type Request} from './studio-scenes';
 import text from '../../data/studio.json';
 import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
-import { approachOpen, approachOf, taskDef, taskMinutes, type TaskResult } from './tasks';
+import { approachOpen, approachOf, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
 import { HAND_DATA, cardTitle, defaultApproach, handActive, previewOrder, programsFor, taskCost } from './hand';
 import { enqueue } from './day';
 import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
@@ -57,7 +57,7 @@ export function proposals(s:GameState,R:Rules){
     urgent:c.kind==='urgent'||(stage2&&R.pressure.paidTasks.includes(c.task)), // 급함 표시(DEC-128 돈 되는 일 · 급한 일)
     door:c.kind!=='urgent'&&doorTask(c.task),                                  // DEC-129 ③ 문이 여는 섭외
     client:clientLevel(s,R,c.task),                                            // DEC-129 ③ 단골 등급(0 = 처음)
-    job:{task:c.task,approach:defaultApproach(s,c.task,c.approach,R)??'',members:[...c.members],card:c.uid} as Job
+    job:{task:c.task,approach:forcedApproach(s,c.task)??defaultApproach(s,c.task,c.approach,R)??'',members:[...c.members],card:c.uid} as Job
   }));
 }
 /** 「들어온 일」 목록 순서(A1): 급함(급한 일 · 돈 되는 일) → 문이 여는 섭외 → 단골 일 → 나머지. 같은 묶음 안에서는 들어온 순서 그대로. */

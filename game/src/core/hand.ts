@@ -26,7 +26,7 @@ import supportJson from '../../data/support.json';
 import { paidKindCost } from './support-state';
 import { clientWeight, noteTier, tierAtLeast, type GateId } from './recognition-state';
 import { Rng } from './rng';
-import { approachOf, approachOpen, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
+import { approachOf, approachOpen, forcedApproach, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
@@ -561,6 +561,8 @@ export function setApproach(st: GameState, slot: SlotId, approach: string, R: Ru
     return true;
   }
   if (p.type === 'program') {
+    const forced = forcedApproach(st, p.task);
+    if (forced) { p.approach = forced; return approach === forced; } // DAY 2 합동 연습은 order 고정
     if (!featureOpen(st, 'approach', R)) return false;
     const a = taskDef(p.task)?.approaches.find((x) => x.id === approach);
     if (!a || !approachOpen(st, a, R)) return false;
@@ -568,6 +570,9 @@ export function setApproach(st: GameState, slot: SlotId, approach: string, R: Ru
     return true;
   }
   if (p.type === 'card') {
+    const fc = cardOf(st, p.card);
+    const forced = fc ? forcedApproach(st, fc.task) : null;
+    if (forced) { p.approach = forced; return approach === forced; } // DAY 2 합동 연습은 order 고정
     if (!featureOpen(st, 'approach', R)) return false;
     const c = cardOf(st, p.card);
     const a = c && taskDef(c.task)?.approaches.find((x) => x.id === approach);
@@ -594,7 +599,7 @@ export function slotOrder(st: GameState, slot: SlotId, R: Rules): { task: string
   if (p?.type === 'card') {
     const c = cardOf(st, p.card);
     if (c) {
-      const appr = featureOpen(st, 'approach', R) ? p.approach ?? defaultApproach(st, c.task, c.approach, R) : defaultApproach(st, c.task, c.approach, R);
+      const appr = forcedApproach(st, c.task) ?? (featureOpen(st, 'approach', R) ? p.approach ?? defaultApproach(st, c.task, c.approach, R) : defaultApproach(st, c.task, c.approach, R));
       if (appr) return { task: c.task, approach: appr, members: c.members, card: c };
     }
   }

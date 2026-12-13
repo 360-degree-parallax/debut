@@ -1,7 +1,7 @@
 import {tutGet} from '../core/tutscene';
 import {TutScene} from './TutScene';
 import { gain } from '../core/points';
-import {fixedMorning} from '../core/fixed4';
+import {fixedMorning,TUT} from '../core/fixed4';
 import {pending,reunionText} from '../core/studio-scenes';
 import {fixedPerMonth} from '../core/company';
 import {productionCostAt,recentSupport} from '../core/budget';
@@ -9,7 +9,7 @@ import {songDef} from '../core/song';
 import {useState} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
-import {approachLock,approachOpen,taskDef,taskMinutes} from '../core/tasks';
+import {approachLock,approachOpen,forcedApproach,taskDef,taskMinutes} from '../core/tasks';
 import {clientLevel, RECOG_TEXT} from '../core/recognition-state';
 import {DORM_TEXT} from '../core/dorm';
 import {fanCost} from '../core/dorm';
@@ -191,8 +191,8 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
     {person&&<div class="st-box"><b>{name(s,person)} · 개별 시간</b>{!intro&&<small>{ST.habits.find(x=>x.id===person)?.text}</small>}<button aria-pressed={!w.duties[person]} onClick={()=>{delete w.duties[person];put(w)}}>멤버에게 맡기기</button><div class="st-row">{modes.slice(0,3).map(m=><button aria-pressed={w.duties[person]===m} onClick={()=>put({...w,duties:{...w.duties,[person]:m}})}>{action[m]}</button>)}<button onClick={()=>onPick(person)}>상태 보기</button></div><small>다른 멤버 일정 중 하루 최대 두 시간까지 실력이나 체력이 올라요. 휴가와 단체 일정이 우선이에요.</small></div>}
     {joint&&<div class="st-box">
       <b>트레이너 · {joint.title}</b>
-      {fixedMorning(s,R)?.lines.filter(l=>l.who!=='narr').map(l=><span>{l.who==='member'?l.role+'　':''}{l.text}</span>)}
-      {d===0?<button class="st-first" aria-pressed={!!jobs.length} onClick={()=>put({...w,jobs:[joint.job]})}>{jobs.length?'오전 합동 연습 예약됨':'오전에 첫 합동 연습 넣기'}</button>:
+      {fixedMorning(s,R)?.lines.filter(l=>l.who!=='narr').map(l=><span>{l.text}</span>)}
+      {d===0||forcedApproach(s,joint.job.task)?<button class="st-first" aria-pressed={!!jobs.length} onClick={()=>put({...w,jobs:[joint.job]})}>{d===0?(jobs.length?'오전 합동 연습 예약됨':'오전에 첫 합동 연습 넣기'):jobs.length?TUT.day2.buttonDone:TUT.day2.button}</button>:
         <div class="st-row">{taskDef(joint.job.task)!.approaches.map(a=><button class="st-first" aria-pressed={jobs[0]?.approach===a.id} onClick={()=>put({...w,jobs:[{...joint.job,approach:a.id}]})}>{a.label}</button>)}</div>}
     </div>}
     {need&&<div class="st-box"><b>승재 · 녹화 시간 변경</b><p>{ST.call}</p><p>{ST.conflict}</p>{ST.routes.map((t,i)=><button aria-pressed={i===route(w)} onClick={()=>{chooseRoute(s,w,i,R);put(w);setEdit(null)}}>{t}<small>{ST.costs[i]}</small></button>)}</div>}
@@ -204,7 +204,7 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
     {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
     {notice&&!joint&&<small role="alert">{notice}</small>}
-    <button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : startDay}>오늘 일정 시작　→</button>
+    <button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : startDay()}>오늘 일정 시작　→</button>
     {error&&<p role="alert">{error}</p>}
     </section>
     <section class="st-sec st-week" aria-label="이번 주">

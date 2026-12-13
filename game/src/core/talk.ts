@@ -42,7 +42,8 @@ export function ensureTalk(st: GameState): TalkState {
 
 // ── 데이터 ─────────────────────────────────────────
 export interface RelBy { c?: number; r?: number; g?: number }
-export interface TalkOverride { skill?: string; rel?: RelBy; try?: string; reason?: string }
+/** free = 하루 경험 한도와 별개로 이 답의 경험을 줌(한도 칸도 안 올림) — 첫 주 대본의 정해진 장면(DAY 2 15:10 · 21:47)이 같은 날 두 번 줘야 함. noExp = 경험 없음(관계만). */
+export interface TalkOverride { skill?: string; rel?: RelBy; try?: string; reason?: string; free?: boolean; noExp?: boolean }
 interface RewardData { status: string; overrides: Record<string, TalkOverride>; eventSkill: Record<string, [string, string, boolean]>; topicSkill: Record<string, [string, boolean]> }
 export const REWARDS = talkRewards as unknown as RewardData;
 export const TALK_UI = talkUi as unknown as {
@@ -52,7 +53,7 @@ export const TALK_UI = talkUi as unknown as {
 };
 
 /** 답 하나의 보상 정보. skill = 매니저 세부 기술 id. check = 규칙이 확신하지 못해 Codex가 확인할 것. */
-export interface RewardMeta { skill: string; rel: RelBy; try?: SkillId; reason: string; check: boolean }
+export interface RewardMeta { skill: string; rel: RelBy; try?: SkillId; reason: string; check: boolean; free?: boolean; noExp?: boolean }
 
 /** 보상을 정하는 데 읽는 답의 모습(기존 데이터에서 그대로 뽑음). */
 export interface ChoiceCtx {
@@ -160,6 +161,8 @@ export function rewardOf(c: ChoiceCtx, R: Rules): RewardMeta {
   const rel = ov.rel ?? relRule(c, skill, total);
   const meta: RewardMeta = { skill, rel, reason: ov.skill ? (ov.reason ?? '데이터에 적은 기술') : rule.reason, check: ov.skill ? false : !rule.certain };
   if (ov.try) meta.try = ov.try as SkillId;
+  if (ov.free) meta.free = true;
+  if (ov.noExp) meta.noExp = true;
   return meta;
 }
 
@@ -192,7 +195,7 @@ export const skillName = (id: string): string => SKILL_NAME[id] ?? id;
 
 /** 답 앞에 작게 보일 기술 이름. 오늘 한도를 다 쓴 뒤(또는 이미 지급한 대화)에는 빈 글. */
 export function skillHint(st: GameState, R: Rules, meta: RewardMeta | null, talkId: string): string {
-  if (!meta || !expOpen(st, R) || st.talk?.paid.includes(`exp:${talkId}`)) return '';
+  if (!meta || meta.noExp || (!meta.free && !expOpen(st, R)) || st.talk?.paid.includes(`exp:${talkId}`)) return '';
   return TALK_UI.chat.skillHint.replace('{skill}', skillName(meta.skill));
 }
 
@@ -269,11 +272,13 @@ export function payTalk(st: GameState, R: Rules, p: PayIn): TalkResult | null {
   }
   // 기술 경험: 대화 1건당 한 번 · 하루 한도
   let exp: TalkResult['exp'] = null;
-  if (!p.noExp && !T.paid.includes(`exp:${p.talkId}`)) {
+  if (!p.noExp && !p.meta.noExp && !T.paid.includes(`exp:${p.talkId}`)) {
     T.paid.push(`exp:${p.talkId}`);
-    if (expOpen(st, R)) {
-      if (T.expDay !== st.day) { T.expDay = st.day; T.expN = 0; }
-      T.expN += 1;
+    if (p.meta.free || expOpen(st, R)) {
+      if (!p.meta.free) {
+        if (T.expDay !== st.day) { T.expDay = st.day; T.expN = 0; }
+        T.expN += 1;
+      }
       const by = R.talk.expPerTalk;
       st.manager.xp[p.meta.skill] = (st.manager.xp[p.meta.skill] ?? 0) + by;
       exp = { skill: p.meta.skill, by, ...expProgress(st, p.meta.skill, R) };

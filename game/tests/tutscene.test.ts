@@ -1,7 +1,7 @@
 // 첫 7일 대본(Codex DAY 1~7, data/tutorial-scenes.json · core/tutscene.ts): 주요 가지를 엔진으로 끝까지 돌려 본다.
 // 확인: 예외 없음 · 가지에 맞는 줄 · 「(자리글)」 없음 · 건너뛰기 · 옛 저장(새 칸 없음). 숨김 값 · 변수 이름은 text-sweep 시험이 따로 본다.
 import { Rng } from '../src/core/rng';
-import { previewTask, resolveTask, taskChance } from '../src/core/tasks';
+import { forcedApproach, previewTask, resolveTask, taskChance } from '../src/core/tasks';
 import { tutView, tutScene } from '../src/core/tutscene';
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
@@ -52,11 +52,12 @@ function drain(st: GameState, slot: Slot, o: Opts, seen: Record<string, string[]
     const v = tutPick(st, R, slot);
     if (!v) return;
     if (v.choice && !v.choice.picked) {
-      const want: Record<string, string | undefined> = { solo: o.solo, sj: o.sj, pick: o.pick, rental: o.rental, last: o.last, ...o.ch };
+      const want: Record<string, string | undefined> = { junhee: o.link === 'none' ? undefined : o.link, solo: o.solo, sj: o.sj, pick: o.pick, rental: o.rental, last: o.last, ...o.ch };
       const opt = v.choice.options.find((x) => x.id === want[v.choice!.id]) ?? v.choice.options[0]!;
       expect(act.tut.choose(st, v.id, opt.id)).toBe(true);
       expect(act.tut.choose(st, v.id, opt.id)).toBe(false); // 장면마다 한 번
       seen[v.id] = texts(tutPick(st, R, slot));
+      if (v.id === 'd2.junhee' && o.link === 'none') { delete tutFlags(st)['junhee.ans']; delete tutFlags(st)['junhee.ansday']; } // 옛 저장처럼 준희 부탁에 답이 없는 판(새 흐름은 18:12 대면에서 늘 답함)
     } else seen[v.id] = texts(v);
     expect(act.tut.done(st, v.id)).toBe(true);
     expect(act.tut.done(st, v.id)).toBe(false);
@@ -141,9 +142,14 @@ describe('DAY 1: 프롤로그 · 소개 · 첫 근무', () => {
     expect(grade(script(3, { skip: true }))).toBe('botch');
     runDay(st, {}, {});
     expect(grade(st)).toBe('botch');
+    const day2 = script(3);
+    day2.day = 1; // DAY 2 합동 연습도 한 번 보장(2026-12-13 Codex 확정 원고) — 방식은 order 고정
+    expect(grade(day2)).toBe('success');
+    expect(forcedApproach(day2, 'train_team4')).toBe('order');
     const later = script(3);
-    later.day = 1;
+    later.day = 2;
     expect(grade(later)).toBe('botch');
+    expect(forcedApproach(later, 'train_team4')).toBeNull();
     expect(previewTask(later, job, R)?.check).toBe(true);
   });
   it('첫날 톡은 선택한 답만 남기고 저장 후 다시 생기지 않는다', () => {
@@ -190,14 +196,15 @@ describe('DAY 2 ~ 7 가지', () => {
         next(st); expect(st.day).toBe(1);
         runDay(st, o, seen, seed % 2 ? 'free' : 'order'); // DAY 2
         expect(seen['d2.morning']?.length).toBeGreaterThan(0);
-        expect(!!seen['d2.after'] !== !!seen['d2.idle']).toBe(true);
-        // 저녁 LINK 한 번 → 답
-        if (o.link !== 'none') {
-          expect(fixedOf(st)!.link).toBe('sent');
-          expect(act.t4.openLink(st)).toBe('T20');
-          expect(act.chat.reply(st, LINK_THREAD, o.link!)).toBe(true);
-          expect(tutFlags(st)['junhee.ans'] ?? st.chat!.threads.find((t) => t.id === LINK_THREAD)!.chosen[0]).toBe(o.link);
-        }
+        expect(seen['d2.practice']?.length).toBeGreaterThan(0);
+        expect(seen['d2.junhee']?.length).toBeGreaterThan(0);
+        // 18:12 대면에서 준희 부탁에 답함 → 21:47 승재 LINK 한 번 → 답 · 통화(승재에게 답하는지와 상관없이 준희 약속은 그대로)
+        expect(fixedOf(st)!.link).toBe('sent');
+        expect(tutFlags(st)['junhee.ans']).toBe(o.link === 'none' ? undefined : o.link);
+        expect(act.t4.openLink(st)).toBe('T01');
+        if (o.link === 'time') { expect(act.chat.reply(st, LINK_THREAD, 'redial')).toBe(true); expect(act.chat.callChoose(st, 'end')).toBe(true); }
+        if (o.link === 'front') { expect(act.chat.reply(st, LINK_THREAD, 'favor')).toBe(true); expect(act.chat.answer(st)).toBe(true); expect(act.chat.callChoose(st, 'end')).toBe(true); }
+        if (o.link !== 'none') expect(tutFlags(st)['junhee.ans']).toBe(o.link);
         next(st); expect(st.day).toBe(2);
         // DAY 3 ~ 6
         for (let d = 2; d < 6; d++) {
@@ -301,59 +308,18 @@ function play(st: GameState, o: Opts, seen: Record<string, string[]>, p: Plan = 
   if (p.grade) for (const k of Object.keys(tutFlags(st))) if (k.startsWith(`tk.${st.day}.train_team4.`)) tutFlags(st)[k] = p.grade;
   drain(st, 'night', o, seen);
 }
-const reply = (st: GameState, ans: 'time' | 'front') => { expect(act.t4.openLink(st)).toBe('T20'); expect(act.chat.reply(st, LINK_THREAD, ans)).toBe(true); };
 const group = (): ChatThread => ({ id: 'g:test', kind: 'group', room: 'group', tpl: 'x', members: [], at: 0, lines: [], turn: -1, status: 'read', read: true, chosen: [], vars: {} } as unknown as ChatThread);
 /** DAY 3(내부 2)의 아침 앞까지(DAY 1 · 2는 정해진 대로, 2일째 저녁에 답). */
 function toDay3(seed: number, o: Opts, seen: Record<string, string[]>, ans?: 'time' | 'front', d2: Plan = { team: 'free' }, group3?: string): GameState {
   const st = script(seed);
   play(st, o, seen, { team: 'order' }); next(st);
-  play(st, o, seen, d2);
-  if (ans) { reply(st, ans); drain(st, 'night', o, seen); }
+  play(st, { ...o, link: ans ?? 'none' }, seen, d2); // 18:12 대면에서 답(ans 없음 = 옛 저장처럼 답이 없는 판)
   next(st);
   if (group3) st.group.name = group3; // 방이 나는 날 여부(roomOkPercent)는 그룹 이름으로 고정되니 시험에서 바꿔 본다
   return st;
 }
 
-describe('DAY 2 §5 같이 퇴근', () => {
-  it('같은 날 답하고 오늘 합동 연습을 했을 때만 「같이 있었다」 (단체방이 없으면 「따로」는 없음)', () => {
-    const seen: Record<string, string[]> = {};
-    const o: Opts = { link: 'front' };
-    const st = script(2);
-    play(st, o, seen, { team: 'order' }); next(st);
-    play(st, o, seen, { team: 'free' });
-    expect(seen['d2.home-t']).toBeUndefined(); // 답하기 전엔 없음
-    reply(st, 'front'); drain(st, 'night', o, seen);
-    expect(all(seen, 'd2.home-t')).toContain('그때만 해도 우린 같이 있었다');
-    expect(seen['d2.home-a']).toBeUndefined();
-  });
-  it('합동 연습 없이 답하면 「같이」는 없고, 단체방이 있을 때만 「따로 퇴근」 글', () => {
-    for (const hasGroup of [false, true]) {
-      const seen: Record<string, string[]> = {};
-      const o: Opts = { link: 'time' };
-      const st = script(3);
-      play(st, o, seen, { team: 'order' }); next(st);
-      play(st, o, seen, {}); // 오늘은 합동 없음
-      // 첫날 새로 생긴 단톡도 없는 가상 저장을 명시적으로 구성한다.
-      if (!hasGroup) st.chat!.threads = st.chat!.threads.filter(t => t.room !== 'group');
-      else if (!st.chat!.threads.some(t => t.room === 'group')) st.chat!.threads.push(group());
-      reply(st, 'time'); drain(st, 'night', o, seen);
-      expect(seen['d2.home-t']).toBeUndefined();
-      expect(!!seen['d2.home-a']).toBe(hasGroup);
-      if (hasGroup) expect(all(seen, 'd2.home-a')).toContain('개인톡이랑 말투가 어찌나 다른지');
-    }
-  });
-  it('답을 미루거나 다음 날 답하거나 첫 연락이 없으면 이 장면 전체가 없다', () => {
-    const seen: Record<string, string[]> = {};
-    const o: Opts = { link: 'none' };
-    const st = script(4);
-    play(st, o, seen, { team: 'order' }); next(st);
-    play(st, o, seen, { team: 'free' }); next(st); // 답 안 함
-    reply(st, 'time'); // 사흘째 아침에야 답함
-    play(st, o, seen, {});
-    expect(seen['d2.home-t']).toBeUndefined();
-    expect(seen['d2.home-a']).toBeUndefined();
-  });
-});
+// DAY 2 새 흐름(합동 고정 · 15:10 도하 · 18:12 준희 대면 · 21:47 승재 LINK · 통화) 시험은 tests/day2.test.ts. 예전 「같이 퇴근」 장면(d2.home-t · d2.home-a)은 새 흐름에서 쓰지 않음.
 
 describe('아침 합동 카드 표식 「준희가 먼저 세기로 한 부분」', () => {
   it('앞부분을 약속했고 아직 이행 전일 때, 첫 합동 카드에만 · DAY 3 · 4', () => {
