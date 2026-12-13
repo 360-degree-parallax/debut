@@ -853,7 +853,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await o.first().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(1600);
       }
-      if (await page.locator('.chat-ai-row').count()) return true;
+      if (await page.locator('.chat-ai-row').count()) { await closeUrgent(); await closeLife(); return true; } // 방금 답한 사건의 결과 카드가 떠 있으면 닫음(안 닫으면 아래 눌림이 가려져 시간 초과)
       await page.locator('.chat-back').click().catch(() => {});
     }
     return false;
@@ -1260,6 +1260,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await o.first().click();
     await page.waitForTimeout(1600);
   }
+  // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
+  await closeUrgent(); await closeLife();
+  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 8000 });
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
