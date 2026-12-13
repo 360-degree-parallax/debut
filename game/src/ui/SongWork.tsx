@@ -6,6 +6,7 @@ import { songView, SONG_TEXT as T, type PartDraft, type SongDef, type SongView }
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import { vnClock } from './vn-logic';
+import { MeetingScene } from './MeetingScene';
 import { VnStage, type VnCast, type VnLine } from './VnStage';
 import './team.css';
 import './song.css';
@@ -122,11 +123,10 @@ function Parts({ v, run }: { v: SongView; run: Run }) {
   const ready = !!d.firstVerse && !!d.ending && (!v.needsExtra || (!!d.extra && d.extra !== d.ending));
   const set = (k: keyof PartDraft) => (id: string) => { setD({ ...d, [k]: id }); setErr(null); };
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label={P.head}>
-      <div class="modal-card tm-card song-card" data-step="parts">
+    <MeetingScene kind="song-parts" label={P.head} name={T.producer} line={P.intro} cardClass="tm-card song-card" attrs={{ 'data-step': 'parts' }}>
+      <>
         <h2>{P.head}</h2>
         <p class="muted small">{v.picked?.title}</p>
-        <p class="muted small">{P.intro}</p>
         <ChipRow label={P.firstVerse} value={d.firstVerse} set={set('firstVerse')} members={v.members} rec={v.recommend.firstVerse} />
         <ChipRow label={P.ending} value={d.ending} set={set('ending')} members={v.members} rec={v.recommend.ending} />
         {v.needsExtra && (
@@ -138,8 +138,8 @@ function Parts({ v, run }: { v: SongView; run: Run }) {
         <p class="muted small tm-help">{P.same}</p>
         {err && <p class="err small" role="alert">{err}</p>}
         <button class="primary wide tm-ok" disabled={!ready} onClick={() => run((x) => setErr(act.song.parts(x, d)))}>{P.ok}</button>
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }
 
@@ -185,8 +185,8 @@ function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
 function Summary({ v, run }: { v: SongView; run: Run }) {
   const S = T.summary;
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label={S.head}>
-      <div class="modal-card tm-card song-card" data-step="summary">
+    <MeetingScene kind="song-summary" label={S.head} name={T.producer} line={S.note} cardClass="tm-card song-card" attrs={{ 'data-step': 'summary' }}>
+      <>
         <h2>{S.head}</h2>
         <dl class="song-dl">
           <div><dt>{S.song}</dt><dd>{v.picked?.title}</dd></div>
@@ -195,11 +195,10 @@ function Summary({ v, run }: { v: SongView; run: Run }) {
           <div><dt>{S.ending}</dt><dd>{v.ending}</dd></div>
           {v.extra && <div><dt>{S.extra}</dt><dd>{v.extra}</dd></div>}
         </dl>
-        <p class="muted small">{S.note}</p>
         {v.rehearsalPending && <p class="muted small" data-note="rehearsal">{T.rehearsal.summaryNote}</p>}
         <button class="primary wide tm-ok" onClick={() => run((x) => act.song.summary(x))}>{S.ok}</button>
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }
 
@@ -212,8 +211,8 @@ function Review({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
   const song = v.cands.find((c) => c.id === rec.song) ?? v.picked;
   const nm = (id: string | null) => s.members.find((m) => m.id === id)?.name ?? '';
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label={W.head}>
-      <div class="modal-card tm-card song-card" data-step="review">
+    <MeetingScene kind="song-review" label={W.head} name={T.producer} cardClass="tm-card song-card" attrs={{ 'data-step': 'review' }}>
+      <>
         <h2>{W.head}</h2>
         <dl class="song-dl">
           <div><dt>{T.summary.song}</dt><dd>{song?.title}</dd></div>
@@ -233,8 +232,8 @@ function Review({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
           {r.keep.map((k) => <Opt key={k.id} on={sel === k.id} head={k.text} onClick={() => setSel(k.id)} rows={[]} />)}
         </div>
         <button class="primary wide tm-ok" disabled={!sel} onClick={() => run((x) => act.song.keep(x, sel!))}>{W.ok}</button>
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }
 

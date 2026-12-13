@@ -1,0 +1,60 @@
+{
+  "_about": "회의 · 결재 장면 틀(MeetingScene, 07-ideation/ux-review-2026-12-13.md U8)의 그림 배치표. 화면에 새로 나오는 글은 없음(제목 · 대사 · 선택지는 각 회의의 기존 글). kinds[종류].bg = public 기준 배경 그림(없는 파일이면 배경 없이 어둡게), speaker = 말하는 사람 id(멤버 id · ceo · 없으면 빈 칸), mood = 표정(없으면 기본). 새 그림은 파일을 넣고 이 표만 고치면 됨.",
+  "bust": {
+    "mood": "neutral"
+  },
+  "kinds": {
+    "role": {
+      "bg": "scene/portrait/ilshin-office.webp",
+      "speaker": "ceo"
+    },
+    "concept-center": {
+      "bg": "scene/portrait/practice-small.webp",
+      "speaker": "ceo"
+    },
+    "concept-budget": {
+      "bg": "scene/portrait/ceo-office.webp",
+      "speaker": "ceo"
+    },
+    "concept-cards": {
+      "bg": "scene/portrait/ilshin-office.webp",
+      "speaker": "ceo"
+    },
+    "concept-title": {
+      "bg": "scene/portrait/recording-booth.webp",
+      "speaker": "ceo"
+    },
+    "concept-done": {
+      "bg": "scene/portrait/ilshin-office.webp",
+      "speaker": "ceo"
+    },
+    "song-parts": {
+      "bg": "scene/portrait/recording-booth.webp",
+      "speaker": ""
+    },
+    "song-summary": {
+      "bg": "scene/portrait/recording-booth.webp",
+      "speaker": ""
+    },
+    "song-review": {
+      "bg": "scene/portrait/recording-booth.webp",
+      "speaker": ""
+    },
+    "group-vote": {
+      "bg": "scene/dorm-lounge.png",
+      "speaker": ""
+    },
+    "company-tier": {
+      "bg": "scene/portrait/ceo-office.webp",
+      "speaker": "ceo"
+    },
+    "company-restructure": {
+      "bg": "scene/portrait/ceo-office.webp",
+      "speaker": "ceo"
+    },
+    "company-invest": {
+      "bg": "scene/portrait/ceo-office.webp",
+      "speaker": "ceo"
+    }
+  }
+}

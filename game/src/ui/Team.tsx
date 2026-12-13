@@ -12,6 +12,8 @@ import './people.css';
 import './team.css';
 import { conceptHint } from '../core/hint';
 import { Fx } from './Fx';
+import { FW } from '../core/firstweek';
+import { MeetingScene } from './MeetingScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Parts = Record<PartAxis, Record<string, PartRank>>;
@@ -83,10 +85,9 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
     run((x) => { const e = act.team.roles(x, d); setErr(e); });
   };
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label="역할 회의">
-      <div class="modal-card tm-card tm-roles">
+    <MeetingScene kind="role" label="역할 회의" name={FW.roles.ceo} line={v.open} cardClass="tm-card tm-roles">
+      <>
         <h2>데뷔 역할 회의</h2>
-        <p class="muted small">{v.open}</p>
         <ul class="tm-hints">{v.hints.map((h, i) => <li key={i}>{h}</li>)}</ul>
         <PickRow s={s} label="리더" value={leader} set={(id) => { setLeader(id); setErr(null); }} />
         <PickRow s={s} label="센터" value={center} set={(id) => { setCenter(id); setErr(null); }} />
@@ -94,8 +95,8 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
         <PartRows s={s} parts={parts} set={(p) => { setParts(p); setErr(null); }} />
         {err && <p class="err small" role="alert">{err}</p>}
         <button class="primary wide tm-ok" disabled={!ready} onClick={submit}>이대로 정하기</button>
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }
 
@@ -129,6 +130,9 @@ function BudgetStep({ s, call, err }: { s: GameState; run: Run; err: string | nu
   );
 }
 
+/** 콘셉트 회의 단계 → 장면 배경 종류(data/meeting-scene.json) */
+const KIND_OF: Record<string, string> = { center: 'concept-center', budget: 'concept-budget', concept: 'concept-cards', title: 'concept-title', done: 'concept-done' };
+
 export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   const v = conceptMeetingView(s);
   const [center, setCenter] = useState<string | null>(null);
@@ -139,12 +143,11 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   const pickC = center ?? s.members.find((m) => m.name === v.center)?.id ?? null;
   const call = (f: (x: GameState) => string | null) => run((x) => setErr(f(x)));
   return (
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label="콘셉트 회의">
-      <div class="modal-card tm-card tm-concept">
+    <MeetingScene kind={KIND_OF[v.step] ?? 'concept-cards'} label="콘셉트 회의" name={FW.roles.ceo} line={v.step === 'center' ? `센터는 곡마다 다시 정한다.${v.center ? ` 지금 센터는 ${v.center}.` : ''}` : undefined} cardClass="tm-card tm-concept">
+      <>
         <h2>{v.step === 'center' ? '컴백 준비 · 이번 곡 센터' : v.step === 'budget' ? BUDGET_TEXT.ui.head : v.step === 'concept' ? '콘셉트 회의' : v.step === 'title' ? '타이틀곡 고르기' : '회의 결과'}</h2>
         {v.step === 'center' && (
           <>
-            <p class="muted small">센터는 곡마다 다시 정한다.{v.center ? ` 지금 센터는 ${v.center}.` : ''}</p>
             <PickRow s={s} label="센터" value={pickC} set={(id) => { setCenter(id); setErr(null); }} note={(id) => (s.members.find((m) => m.id === id)?.name === v.center ? '지금' : null)} />
             <details class="tm-redo" open={redo} onToggle={(e) => setRedo((e.target as HTMLDetailsElement).open)}>
               <summary>파트 다시 나누기</summary>
@@ -207,7 +210,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
             <button class="primary wide tm-ok" onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
           </>
         )}
-      </div>
-    </div>
+      </>
+    </MeetingScene>
   );
 }

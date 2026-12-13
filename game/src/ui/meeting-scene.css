@@ -1,0 +1,23 @@
+/* 회의 · 결재 장면 틀(U8): 위 = 배경 + 말하는 사람 + 이름표 + 대사, 아래 = 기존 선택 카드(어두운 카드 · 누르는 칸 44px).
+   상태줄은 그대로 두고(맨 위 고정) 아래 탭 바는 숨김. 안쪽 카드는 옛 .modal-card 이름을 유지(화면 검사 선택자 · 안에서만 스크롤). */
+.in-meeting .mtabs { display: none; }
+.in-meeting header.sbar { position: fixed; top: 0; left: 0; right: 0; z-index: 61; margin: 0; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+.modal.meeting-scene { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; inset-inline: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; background: #000; animation: fade-in .18s ease-out both; }
+.ms-stage { position: relative; flex: none; height: clamp(150px, 27dvh, 280px); overflow: hidden; background: #0b0b0e; }
+.ms-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.ms-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .15) 0%, rgb(0 0 0 / .2) 45%, rgb(0 0 0 / .82) 100%); }
+.ms-bust { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); width: min(62%, 260px); height: 150%; object-fit: cover; object-position: 50% 0; }
+.ms-bust.is-px { image-rendering: pixelated; object-fit: contain; object-position: 50% 0; height: 100%; width: auto; top: 6%; }
+.ms-say { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 16px 10px; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
+.ms-name { display: inline-block; margin-bottom: 4px; padding: 2px 10px; border-radius: 6px; background: var(--t-accent, #fff); color: var(--t-accent-ink, #111); font-size: var(--fs-sm); text-shadow: none; }
+.ms-line { margin: 0; font-size: var(--fs-md); line-height: 1.5; }
+.ms-card.modal-card { flex: 1; min-height: 0; width: 100%; max-height: none; overflow: auto; border-radius: 16px 16px 0 0; margin-top: -12px; position: relative; z-index: 1; background: var(--t-surface, #17171b); color: var(--t-text, #fff); padding-bottom: env(safe-area-inset-bottom); animation: none; box-shadow: 0 -6px 18px rgb(0 0 0 / .4); }
+.ms-card .tm-card, .ms-card .nm-card, .ms-card .co-scene { padding-top: 14px; }
+/* 선택 카드는 어두운 바탕 · 누르는 칸 44px 이상 */
+.ms-card button { min-height: 44px; }
+.ms-card .tm-chip { min-height: 44px; }
+.ms-card .tm-concept-card, .ms-card .tm-lvl, .ms-card .nm-cand, .ms-card .song-opt, .ms-card .co-choice { background: var(--t-surface-2, #202026); border-color: var(--t-line, rgb(255 255 255 / .2)); }
+.ms-card .tm-lvl.on, .ms-card .song-opt.on { border-color: var(--t-accent, #fff); }
+@media (max-height: 640px) { .ms-stage { height: clamp(110px, 22dvh, 150px); } .ms-line { font-size: var(--fs-sm); } }
+@media (min-width: 768px) { .ms-card.modal-card { width: min(640px, 100%); margin-left: auto; margin-right: auto; } }
+@media (prefers-reduced-motion: reduce) { .modal.meeting-scene { animation: none; } }
