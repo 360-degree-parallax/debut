@@ -1,7 +1,7 @@
 import { points } from '../core/points';
 // 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
 import { featureOpen, unlockDay } from '../core/opening';
@@ -14,12 +14,14 @@ import { MemberFace } from './Face';
 import { IllustImg, useIllust } from './Illust';
 import { BodySprite } from './BodySprite';
 import { FeedNotes } from './Feed';
-import { runSceneOf } from './Npc';
+import { NpcFace, npcHas, runSceneOf } from './Npc';
+import { FacePh } from './DayParts';
+import { RosterPixel } from './RosterPixel';
 import { portraitUrl } from './Face';
 import { ConceptChips, KnownLine, ProfileBody } from './Profile';
 import {
-  companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows,
-  type MemberCardView, type RecState, type RelDetail,
+  RELMAP_TEXT, companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows, relMapView,
+  type MapEdge, type MapNode, type MemberCardView, type RecState, type RelDetail, type RelMapView,
 } from './notebook-view';
 import { TutorialLock } from './TutorialLock';
 import './notebook.css';
@@ -221,6 +223,11 @@ function Tags({ tags }: { tags: RelDetail['tags'] }) {
 function RelTab({ s }: { s: GameState }) {
   const [group, setGroup] = useState<RelGroup>('pair');
   const [sel, setSel] = useState<string | null>(null); // 쌍 키 · 멤버 id
+  const [focus, setFocus] = useState<string | null>(null); // 지도에서 얼굴을 눌러 고른 멤버
+  const [co, setCo] = useState(false); // 회사 칸 열림
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const opened = sel !== null;
+  useEffect(() => { if (opened) sheetRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [group, sel]);
   if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
   const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
   const members = s.members;
@@ -231,7 +238,9 @@ function RelTab({ s }: { s: GameState }) {
     : group === 'mgr' ? managerDetail(s, sel, R)
     : companyDetail(s, sel, R);
   const pickGroup = (g: RelGroup) => { setGroup(g); setSel(null); };
-  return (
+  const openEdge = (e: MapEdge) => { setGroup(e.group); setSel(e.sel); };
+  const map = relMapView(s, R);
+  const list = (
     <>
       <div class="nb-seg" role="tablist" aria-label="관계 묶음">
         {GROUPS.map(([g, label]) => <button key={g} role="tab" aria-selected={group === g} class={group === g ? 'on' : ''} onClick={() => pickGroup(g)}>{label}</button>)}
@@ -302,10 +311,106 @@ function RelTab({ s }: { s: GameState }) {
           ))}
         </ul>
       )}
-      {detail && <RelBox d={detail} onClose={() => setSel(null)} />}
+    </>
+  );
+  return (
+    <>
+      <RelMap map={map} focus={focus} setFocus={setFocus} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
+      {co && (
+        <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
+          <h3>{RELMAP_TEXT.companyHead}</h3>
+          <ul class="nb-pairs nb-show">
+            {companyRows(s, R).map((r) => (
+              <li key={r.id}>
+                <button class={`nb-row ${group === 'co' && sel === r.id ? 'on' : ''}`} aria-pressed={group === 'co' && sel === r.id} onClick={() => { setGroup('co'); setSel(r.id); }}>
+                  <span class="nb-rname">{r.name} → 회사</span>
+                  <span class="nb-rlabel">{r.label ?? '—'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div ref={sheetRef}>{detail && <RelBox d={detail} onClose={() => setSel(null)} />}</div>
+      <details class="nb-maplist">
+        <summary>{RELMAP_TEXT.listOpen}</summary>
+        {list}
+      </details>
     </>
   );
 }
+
+// ── 관계 지도(U7, DEC-150) ─────────────────────────
+const ARROW_MARK = { up: '↑', down: '↓' } as const;
+const arrowText = (a: 'up' | 'down' | null) => (a === 'up' ? RELMAP_TEXT.arrowUp : a === 'down' ? RELMAP_TEXT.arrowDown : '');
+
+function MapFace({ n, on, dim, onPick }: { n: MapNode; on: boolean; dim: boolean; onPick: () => void }) {
+  return (
+    <div class={`nb-node ${on ? 'on' : ''} ${dim ? 'dim' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%`, '--mc': n.color }}>
+      <button class="nb-face" aria-pressed={on} aria-label={`${n.name} ${RELMAP_TEXT.linesOf!.replace('{name}', n.name)}`} onClick={onPick}>
+        <span class="roster-pixel-frame nb-px"><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
+        <span class="nb-fname">{n.name}</span>
+      </button>
+      {n.nums.length > 0 && (
+        <span class={`nb-nums ${n.numSide}`} aria-hidden="true">
+          {n.nums.map((x) => <span key={x.key} class="nb-num" data-rel={x.key}>{x.label} <b class="num">{x.value}</b></span>)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
+  map: RelMapView; focus: string | null; setFocus: (id: string | null) => void; co: boolean; setCo: (v: boolean) => void; onEdge: (e: MapEdge) => void; s: GameState;
+}) {
+  const edgeOn = (e: MapEdge) => !focus || e.members.includes(focus);
+  const focused = focus ? map.nodes.find((n) => n.id === focus) : null;
+  const mine = focus ? map.edges.filter((e) => e.members.includes(focus)) : [];
+  return (
+    <section class="nb-map" aria-label={RELMAP_TEXT.mapLabel}>
+      <p class="hint nb-hint">{RELMAP_TEXT.mapHint}</p>
+      <div class="nb-mapbox">
+        <svg class="nb-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {map.edges.map((e) => (
+            <path key={e.id} class={`nb-edge ${e.kind} ${edgeOn(e) ? '' : 'dim'}`} d={e.d} fill="none" stroke={e.style.color} stroke-width={e.style.width} stroke-dasharray={e.style.dash || undefined} stroke-linecap="round" />
+          ))}
+        </svg>
+        <svg class="nb-hits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {map.edges.map((e) => (
+            <path key={e.id} class="nb-hit" d={e.d} data-edge={e.id} onClick={() => onEdge(e)} />
+          ))}
+        </svg>
+        {map.edges.filter((e) => e.chip).map((e) => (
+          <span key={e.id} class={`nb-chip ${e.arrow ?? ''} ${edgeOn(e) ? '' : 'dim'}`} style={{ left: `${e.chip!.x}%`, top: `${e.chip!.y}%`, '--lc': e.style.color }} data-edge={e.id}>
+            {e.stage}{e.arrow && <b class="nb-arrow" aria-label={arrowText(e.arrow)}>{ARROW_MARK[e.arrow]}</b>}
+          </span>
+        ))}
+        <div class="nb-node nb-me" style={{ left: `${map.center.x}%`, top: `${map.center.y}%` }} aria-hidden="true"><span>{RELMAP_TEXT.managerNode}</span></div>
+        {map.nodes.map((n) => <MapFace key={n.id} n={n} on={focus === n.id} dim={!!focus && focus !== n.id} onPick={() => setFocus(focus === n.id ? null : n.id)} />)}
+        <button class={`nb-ceo ${co ? 'on' : ''}`} aria-pressed={co} onClick={() => setCo(!co)}>
+          {npcHas('ceo') ? <NpcFace who="ceo" size={28} /> : <FacePh label="대" size={28} round />}
+          <span>{RELMAP_TEXT.companyNode}</span>
+        </button>
+      </div>
+      {focused && (
+        <div class="nb-focus" role="group" aria-label={RELMAP_TEXT.linesOf!.replace('{name}', focused.name)}>
+          <b>{RELMAP_TEXT.linesOf!.replace('{name}', focused.name)}</b>
+          <ul class="nb-pairs nb-show">
+            {mine.map((e) => (
+              <li key={e.id}>
+                <button class="nb-row" onClick={() => onEdge(e)}>
+                  <span class="nb-rname">{e.members.length === 1 ? '매니저' : s.members.find((m) => m.id === e.members.find((x) => x !== focus))?.name}</span>
+                  <span class="nb-rlabel">{e.stage ?? RELMAP_TEXT.noStage}{e.arrow && <b class={`nb-arrow ${e.arrow}`}> {ARROW_MARK[e.arrow]}</b>}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 
 function RelBox({ d, onClose }: { d: RelDetail; onClose: () => void }) {
   return (

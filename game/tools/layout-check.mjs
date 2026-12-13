@@ -740,14 +740,56 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('수첩 멤버 상세');
   await page.locator('.nb-back').click();
   await nbTab('관계');
-  await rec(await page.locator('.nb-seg button').count() === 3 ? '수첩 관계(멤버 조합)' : '수첩 관계(묶음 안 맞음)');
+  // U7 관계 지도(DEC-150): 지도 · 얼굴 · 선 · 단계 칩 · 공개 세 값, 선(넓은 투명 선) 누르면 상세, 목록 접이(안에 예전 묶음 · 목록)
+  const nFaces = await page.locator('.nb-mapbox .nb-face').count();
+  await rec(nFaces >= 3 && await page.locator('.nb-hit').count() === nFaces + (nFaces * (nFaces - 1)) / 2 ? `수첩 관계(지도 · 멤버 ${nFaces})` : `수첩 관계(지도 안 맞음 · 얼굴 ${nFaces})`);
+  const mapBad = await page.evaluate(() => {
+    const box = document.querySelector('.nb-mapbox')?.getBoundingClientRect();
+    if (!box) return '지도 칸 없음';
+    const bad = [...document.querySelectorAll('.nb-mapbox .nb-face, .nb-mapbox .nb-chip, .nb-mapbox .nb-nums, .nb-mapbox .nb-ceo')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left - 8 || r.right > box.right + 8 || r.top < box.top - 8 || r.bottom > box.bottom + 8; });
+    const faces = [...document.querySelectorAll('.nb-mapbox .nb-face')].map((e) => e.getBoundingClientRect());
+    let overlap = 0; for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) { const a = faces[i], b = faces[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap++; }
+    const small = [...document.querySelectorAll('.nb-mapbox .nb-face, .nb-mapbox .nb-ceo')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).length;
+    return `${bad.length ? `지도 밖으로 나감 ${bad.length}` : ''}${overlap ? ` 얼굴 겹침 ${overlap}` : ''}${small ? ` 터치 칸 44px 미만 ${small}` : ''}`.trim();
+  });
+  if (mapBad) errs.push(`수첩 관계 지도: ${mapBad}`);
+  const mapTxt = await page.locator('.nb-map').innerText();
+  for (const w of ['케미', '라포', '가드', '콤비', '크랙', '충성']) if (mapTxt.includes(w)) errs.push(`수첩 관계 지도에 숨김 값 이름 「${w}」`);
+  if (!/호감도/.test(mapTxt) || !/신뢰도/.test(mapTxt) || !/경계심/.test(mapTxt)) errs.push('수첩 관계 지도에 호감도 · 신뢰도 · 경계심이 안 보임');
+  // 선 누르기: 투명 선 한가운데(위 칩 · 얼굴이 덮지 않는 곳)를 눌러 상세를 엶
+  await page.locator('.nb-hit[data-edge^="pair:"]').first().dispatchEvent('click');
+  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(지도 선 → 상세)' : '수첩 관계(지도 선 → 상세 안 열림)');
+  await page.locator('.nb-relbox .nb-x').click();
+  await page.locator('.nb-hit[data-edge^="mgr:"]').first().dispatchEvent('click');
+  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(지도 매니저 선 → 상세)' : '수첩 관계(지도 매니저 선 → 상세 안 열림)');
+  await page.locator('.nb-relbox .nb-x').click();
+  // 얼굴 누르기 → 그 사람의 선 목록(44px 줄) → 상세
+  await page.locator('.nb-mapbox .nb-face').first().click();
+  const focusRows = await page.locator('.nb-focus .nb-row').count();
+  await rec(focusRows === nFaces ? '수첩 관계(얼굴 → 그 사람 선 목록)' : `수첩 관계(얼굴 → 선 목록 수 안 맞음 ${focusRows})`);
+  await tap44('수첩 관계 지도');
+  await page.locator('.nb-focus .nb-row').first().click();
+  if (!(await page.locator('.nb-relbox').count())) errs.push('수첩 관계: 얼굴 → 선 목록 줄이 상세를 못 엶');
+  await page.locator('.nb-relbox .nb-x').click();
+  await page.locator('.nb-mapbox .nb-face').first().click(); // 고르기 풀기
+  // 회사(위 구석): 누르면 회사 칸, 줄 누르면 상세
+  await page.locator('.nb-ceo').click();
+  await page.locator('.nb-copanel .nb-row').first().click();
+  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(지도 회사 → 상세)' : '수첩 관계(지도 회사 → 상세 안 열림)');
+  await page.locator('.nb-relbox .nb-x').click();
+  await page.locator('.nb-ceo').click();
+  // 목록으로 보기(접이): 예전 묶음 · 목록이 그대로 있음
+  if (await page.locator('.nb-maplist[open]').count()) errs.push('수첩 관계: 목록이 처음부터 열려 있음');
+  await page.locator('.nb-maplist > summary').click();
+  await page.locator('.nb-seg button', { hasText: '멤버 조합' }).click();
+  await rec(await page.locator('.nb-seg button').count() === 3 ? '수첩 관계(목록으로 보기 · 멤버 조합)' : '수첩 관계(목록 묶음 안 맞음)');
   if (w >= 640) await page.locator('.nb-cell').first().click(); else await page.locator('.nb-pairs:not(.nb-show) .nb-row').first().click();
-  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(칸 자세히)' : '수첩 관계(자세히 안 열림)');
+  await rec(await page.locator('.nb-relbox').count() ? '수첩 관계(목록 칸 자세히)' : '수첩 관계(목록 자세히 안 열림)');
   await tap44('수첩 관계');
   for (const g of ['매니저', '회사']) {
     await page.locator('.nb-seg button', { hasText: g }).click();
-    await page.locator('.nb-row').first().click();
-    await rec(await page.locator('.nb-relbox').count() ? `수첩 관계(${g})` : `수첩 관계(${g}, 안 열림)`);
+    await page.locator('.nb-maplist .nb-row').first().click();
+    await rec(await page.locator('.nb-relbox').count() ? `수첩 관계(목록 ${g})` : `수첩 관계(목록 ${g}, 안 열림)`);
   }
   await nbTab('기록');
   await rec('수첩 기록');

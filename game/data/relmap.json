@@ -1,0 +1,37 @@
+{
+  "_about": "수첩 「관계」 지도(U7, DEC-150): 단계 이름 → 선 색 · 굵기 · 모양, 이번 주 변화(↑↓) 판정 기준, 지도 글 자리. 값은 모두 가안. 글은 「(자리글)」을 Codex가 채우고 다 채우면 _todo를 지움. 숨김 값 낱말(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐) 없이.",
+  "status": "가안",
+  "source": "DEC-150 · 07-ideation/ux-review-2026-12-13.md §1 U7 · §5",
+  "_todo": "codex",
+  "arrow": {
+    "_about": "매니저 선: 공개 세 값으로 만든 점수 (신뢰도 + 호감도 − 경계심) / 2 가 주 시작보다 min 이상 오르면 ↑, 내리면 ↓. 멤버 조합 선: 단계 순서(rank)가 올랐으면 ↑ 내렸으면 ↓. 값이 같거나 기준 전이면 화살표 없음.",
+    "min": 3
+  },
+  "stages": {
+    "mgr": {
+      "유대":   { "rank": 2, "color": "#3FBF8F", "width": 4, "dash": "" },
+      "존중":   { "rank": 1, "color": "#5B8DEF", "width": 3, "dash": "" },
+      "애착":   { "rank": 1, "color": "#F0709A", "width": 3, "dash": "" },
+      "무관심": { "rank": 0, "color": "#8A939E", "width": 2, "dash": "5 4" }
+    },
+    "pair": {
+      "골든 듀오":   { "rank": 3, "color": "#F2B233", "width": 5, "dash": "" },
+      "소울메이트": { "rank": 2, "color": "#3FBF8F", "width": 4, "dash": "" },
+      "라이벌":     { "rank": 1, "color": "#E26B6B", "width": 3, "dash": "" },
+      "비즈니스":   { "rank": 0, "color": "#8A939E", "width": 2, "dash": "5 4" }
+    },
+    "none": { "rank": -1, "color": "#8A939E", "width": 1, "dash": "2 5" }
+  },
+  "text": {
+    "mapLabel": "(자리글) 관계 지도",
+    "mapHint": "(자리글) 선이나 얼굴을 누르면 자세히 볼 수 있어요.",
+    "listOpen": "(자리글) 목록으로 보기",
+    "managerNode": "(자리글) 나",
+    "companyNode": "(자리글) 회사",
+    "noStage": "(자리글) 미정",
+    "arrowUp": "(자리글) 이번 주 올랐어요",
+    "arrowDown": "(자리글) 이번 주 내렸어요",
+    "linesOf": "(자리글) {name}의 관계",
+    "companyHead": "(자리글) 회사와의 관계"
+  }
+}

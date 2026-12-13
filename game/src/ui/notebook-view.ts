@@ -17,6 +17,9 @@ import { band3, loyalStep, mgrType, pairType } from '../core/relations';
 import { TASKS, taskDef } from '../core/tasks';
 import { ORIGIN_LINE, profileOf } from '../core/profile';
 import { pickOneLiner, type Subject } from '../text/oneliners';
+import relmapJson from '../../data/relmap.json';
+import { mgrArrow, pairArrow, type Arrow } from '../core/relsnap';
+import { memberColor } from './vn-logic';
 
 /** 글 자리(Codex가 채움). 키 목록은 docs/text-handoff/w05-w06-notebook-me.md */
 export const NB_TEXT = uiJson as unknown as Record<string, Record<string, string>>;
@@ -278,4 +281,116 @@ export function goalViews(s: GameState, R: Rules): GoalView[] {
 export function moneyView(s: GameState) {
   const b = blackPair(s);
   return { balance: s.company.balance, tier: s.company.tier, monthNet: b.companyNet, blackMembers: b.blackMembers, members: b.members };
+}
+
+// ── 관계 지도(U7, DEC-150): 매니저 가운데 · 멤버 둘레 · 선마다 단계 이름(색 · 굵기) · 이번 주 ↑↓ ──
+// 좌표는 0~100 정사각 칸(가로 · 세로 %). 보이는 값은 단계 이름 · 호감도 · 신뢰도 · 경계심뿐 — 숨김 값은 읽지 않는다.
+export interface MapStyle { color: string; width: number; dash: string }
+export interface MapEdge {
+  id: string; kind: 'mgr' | 'pair';
+  /** 이 선이 이어 주는 멤버 id(매니저 선은 멤버 하나, 조합 선은 둘) */
+  members: string[];
+  /** 읽어 주는 이름: 「한지율 ↔ 매니저」 · 「신동혁 · 한지율」 */
+  name: string;
+  stage: string | null;
+  style: MapStyle;
+  arrow: Arrow;
+  /** SVG 경로(0~100 칸) */
+  d: string;
+  /** 단계 이름 칩 자리(없으면 칩 없음) */
+  chip: { x: number; y: number } | null;
+  /** 수첩 상세로 가는 열쇠: 묶음 + 고른 값 */
+  group: 'mgr' | 'pair'; sel: string;
+}
+export interface MapNode {
+  id: string; name: string; x: number; y: number;
+  /** 멤버 컬러(응원봉 색) */
+  color: string;
+  /** 호감도 · 신뢰도 · 경계심 현재값(공개 값) */
+  nums: { key: 'chemi' | 'rapport' | 'guard'; label: string; value: number }[];
+  /** 숫자 칸이 얼굴의 어느 쪽인지(지도 가장자리 쪽으로 밀어 넣지 않게 바깥쪽을 고름) */
+  numSide: 'above' | 'below' | 'left' | 'right';
+}
+export interface RelMapView { center: { x: number; y: number }; nodes: MapNode[]; edges: MapEdge[] }
+
+const MAP = { cx: 50, cy: 50, ring: 33 } as const;
+const STAGE_STYLE = relmapJson.stages as unknown as { mgr: Record<string, MapStyle>; pair: Record<string, MapStyle>; none: MapStyle };
+export const RELMAP_TEXT = relmapJson.text as Record<string, string>;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/** 멤버 n명을 원에 놓는 자리. 4명이면 네 모서리(오른쪽 위부터 시계 방향), 그 밖에는 맨 위부터. */
+export function ringPoints(n: number): { x: number; y: number }[] {
+  const off = n % 2 === 0 ? 180 / n : 0;
+  return Array.from({ length: n }, (_, i) => {
+    const a = ((-90 + (360 * i) / n + off) * Math.PI) / 180;
+    return { x: r1(MAP.cx + MAP.ring * Math.cos(a)), y: r1(MAP.cy + MAP.ring * Math.sin(a)) };
+  });
+}
+
+type Pt = { x: number; y: number };
+const CHIP = { w: 17, h: 6 }; // 단계 칩 어림 크기(칸 %)
+const bez = (p0: Pt, c: Pt, p1: Pt, t: number): Pt => ({
+  x: (1 - t) ** 2 * p0.x + 2 * t * (1 - t) * c.x + t * t * p1.x,
+  y: (1 - t) ** 2 * p0.y + 2 * t * (1 - t) * c.y + t * t * p1.y,
+});
+const hit = (p: Pt, q: Pt, w: number, h: number) => Math.abs(p.x - q.x) < w && Math.abs(p.y - q.y) < h;
+
+/** 맨 위 줄(얼굴 위에 자리가 모자라는 곳)은 왼쪽 옆으로(오른쪽 위 구석은 회사 칸), 위쪽 절반은 위로, 아래쪽 절반은 아래로 */
+export function numSideOf(p: { x: number; y: number }): MapNode['numSide'] {
+  if (p.y < 24) return 'left';
+  return p.y < MAP.cy - 1 ? 'above' : 'below';
+}
+
+export function relMapView(s: GameState, R: Rules = RULES): RelMapView {
+  const ms = s.members, pts = ringPoints(ms.length), center = { x: MAP.cx, y: MAP.cy };
+  const snap = s.relSnap ?? null;
+  const placed: Pt[] = [center, ...pts]; // 칩이 피할 곳: 가운데 · 얼굴
+  const blocked = (p: Pt) => placed.some((q, i) => (i === 0 ? hit(p, q, 12, 8) : i <= pts.length ? hit(p, q, 13, 11) : hit(p, q, CHIP.w, CHIP.h)));
+  // 비어 있는 자리를 순서대로 찾고, 다 막혔으면 첫 자리에 그냥 둠(단계 이름은 늘 보여야 함)
+  const pickChip = (at: (t: number) => Pt, ts: number[]): Pt => {
+    for (const t of ts) { const p = at(t); if (!blocked(p)) { placed.push(p); return p; } }
+    const p = at(ts[0]!); placed.push(p); return p;
+  };
+  const edges: MapEdge[] = [];
+  const nodes: MapNode[] = ms.map((m, i) => {
+    const r = s.rel.mgr[m.id], p = pts[i]!;
+    const nums = r ? (['chemi', 'rapport', 'guard'] as const).map((key) => ({ key, label: REL_LABEL[key], value: Math.round(r[key]) })) : [];
+    return { id: m.id, name: m.name, x: p.x, y: p.y, color: memberColor(m.id)?.bg ?? '#8A939E', nums, numSide: numSideOf(p) };
+  });
+  // 매니저 ↔ 멤버(곧은 선). 칩은 가운데에서 먼 쪽부터 찾음(얼굴 바로 앞)
+  ms.forEach((m, i) => {
+    const rel = s.rel.mgr[m.id], p = pts[i]!;
+    const stage = rel?.high ? mgrType(rel) : null;
+    const style = (stage && STAGE_STYLE.mgr[stage]) || STAGE_STYLE.none;
+    const now = rel ? { chemi: Math.round(rel.chemi), rapport: Math.round(rel.rapport), guard: Math.round(rel.guard) } : undefined;
+    edges.push({
+      id: `mgr:${m.id}`, kind: 'mgr', members: [m.id], name: `${m.name} ↔ 매니저`, stage, style,
+      arrow: mgrArrow(snap?.mgr[m.id], now),
+      d: `M ${center.x} ${center.y} L ${p.x} ${p.y}`,
+      chip: stage ? pickChip((t) => ({ x: r1(center.x + (p.x - center.x) * t), y: r1(center.y + (p.y - center.y) * t) }), [0.5, 0.44, 0.56, 0.4, 0.6]) : null,
+      group: 'mgr', sel: m.id,
+    });
+  });
+  // 멤버 ↔ 멤버(바깥으로 휜 선: 가운데를 지나는 선도 매니저 선과 겹치지 않게 옆으로 휘게 함)
+  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+    const A = ms[i]!, B = ms[j]!, p0 = pts[i]!, p1 = pts[j]!, k = pairKey(A.id, B.id);
+    const rel = s.rel.pairs[k];
+    const stage = rel?.high ? pairType(rel, s, R) : null;
+    const style = (stage && STAGE_STYLE.pair[stage]) || STAGE_STYLE.none;
+    const mid = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+    const len = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+    let nx = mid.x - MAP.cx, ny = mid.y - MAP.cy; const nl = Math.hypot(nx, ny);
+    const thru = nl < 6; // 가운데를 지나는 선: 한쪽(시계 방향) 옆으로
+    if (thru) { nx = -(p1.y - p0.y) / len; ny = (p1.x - p0.x) / len; } else { nx /= nl; ny /= nl; }
+    const bulge = thru ? 28 : Math.min(14, len * 0.22);
+    const c = { x: mid.x + nx * bulge, y: mid.y + ny * bulge };
+    edges.push({
+      id: `pair:${k}`, kind: 'pair', members: [A.id, B.id], name: `${A.name} · ${B.name}`, stage, style,
+      arrow: pairArrow(snap, k, stage),
+      d: `M ${p0.x} ${p0.y} Q ${r1(c.x)} ${r1(c.y)} ${p1.x} ${p1.y}`,
+      chip: stage ? pickChip((t) => { const q = bez(p0, c, p1, t); return { x: r1(q.x), y: r1(q.y) }; }, [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) : null,
+      group: 'pair', sel: k,
+    });
+  }
+  return { center, nodes, edges };
 }

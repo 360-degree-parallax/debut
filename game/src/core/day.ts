@@ -26,6 +26,7 @@ import { dormRecovery } from './dorm-state';
 import { signpostNight } from './signpost';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
+import { rollRelSnap } from './relsnap';
 import { approachOf, approachOpen, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
 
 export interface Hooks {
@@ -180,6 +181,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   decayOneDay(st, st.day, R);
   expireMemories(st, st.day, R);
   reclassify(st, R);
+  rollRelSnap(st, R, F); // U7 주 시작 공개 값 보관(관계 지도 ↑↓)
   evaluateTags(st, st.day, R);
   st.queue = [];
   st.running = null;
