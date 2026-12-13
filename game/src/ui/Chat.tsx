@@ -22,8 +22,9 @@ import { ChatFace, IllustOr } from './Illust';
 import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
-import { BadgeMark } from './BadgeMark';
-import { roomBadge, type Badge } from './badges';
+import { LinkList, LinkTabs, type LinkTab } from './LinkHome';
+import { LinkCard } from './LinkCard';
+import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
@@ -43,51 +44,17 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 /** '오늘' 장면 링크에 쓰는 답할 연락 수(사건 + 톡). */
 export { waitingCount as chatWaiting } from '../core/chat';
 
-interface RoomItem { id: string; name: string; last: number; preview: string; unread: number; status: string | null; dot: boolean; badge: Badge; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk' }
-
-function rooms(s: GameState): RoomItem[] {
-  const threads = (s.chat?.threads ?? []).filter((t) => arrived(s, t));
-  const map = new Map<string, RoomItem>();
-  const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
-    const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, dot: false, badge: null, closed: false, kind };
-    if (at >= r.last) { r.last = at; r.preview = text; }
-    if (unread) r.unread++;
-    map.set(id, r);
-  };
-  for (const m of s.members) touch(m.id, 'member', -1, '', false);
-  for (const t of threads) {
-    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]!;
-    const kind = t.room === 'group' ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
-    if (kind === 'member' && !isMember(s, t.room)) continue;
-    touch(t.room, kind, l.at, lineText(l), !t.read);
-  }
-  for (const m of s.inbox) {
-    if (m.channel !== 'dm' && m.channel !== 'group') continue;
-    const room = m.channel === 'group' ? 'group' : m.from;
-    if (room !== 'group' && !isMember(s, room)) continue;
-    touch(room, room === 'group' ? 'group' : 'member', m.day * 1440 + m.minute, m.text, !m.read);
-  }
-  for (const r of map.values()) {
-    if (r.kind !== 'member') continue;
-    const p = profileOf(s, r.id);
-    r.status = p ? p.status : null;
-    r.dot = !!p && !p.seen;
-    r.closed = isClosed(s, r.id);
-  }
-  for (const r of map.values()) r.badge = roomBadge(s, r.id, r.unread);
-  const order = { member: 0, group: 1, outsider: 2, junk: 3 };
-  return [...map.values()].sort((a, b) => order[a.kind] - order[b.kind] || b.last - a.last);
-}
-
-const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.text}` : l.kind === 'voice' ? `음성메모 · ${l.text}` : l.text);
-
-export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number } | null }) {
+export function Chat({ s, run, choose, want, goNote }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number } | null; goNote?: (id: string) => void }) {
   const [room, setRoom] = useState<string | null>(null);
-  useEffect(() => { if (want) setRoom(want.room); }, [want?.n]); // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
+  const [tab, setTab] = useState<LinkTab>('friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
+  const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
+  useEffect(() => { if (want) { setRoom(want.room); setCard(null); } }, [want?.n]); // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   const open = chatOpen(s, R);
   const groupLocked = !featureOpen(s, 'social', R);
-  if (room && (room !== 'group' || !groupLocked)) return <Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} />;
-  const list = rooms(s);
+  const cardEl = card && isMember(s, card)
+    ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+    : null;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
   return (
@@ -95,6 +62,7 @@ export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose:
       <div class="chat-top">
         <h2>LINK</h2>
       </div>
+      <LinkTabs s={s} tab={tab} setTab={setTab} />
       {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
@@ -102,38 +70,16 @@ export function Chat({ s, run, choose, want }: { s: GameState; run: Run; choose:
           <button onClick={() => run((x) => act.chat.answer(x))}>다시 걸기</button>
         </p>
       )}
-      <ul class="chat-rooms">
-        {groupLocked && <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li>}
-        {!open && list.every((r) => r.last < 0) && <li class="muted small chat-empty">아직 연락이 없다.</li>}
-        {list.filter((r) => r.kind !== 'junk' && (!groupLocked || r.kind !== 'group')).map((r) => <RoomRow key={r.id} r={r} onOpen={() => setRoom(r.id)} />)}
-        {list.filter((r) => r.kind === 'junk').map((r) => (
-          <li key={r.id} class="chat-junk"><button onClick={() => setRoom(r.id)}><span>잡연락</span><span class="muted small">{r.preview}</span></button></li>
-        ))}
-      </ul>
+      <LinkList s={s} tab={tab} openRoom={setRoom} openCard={setCard}
+        groupLock={groupLocked ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+      {cardEl}
     </section>
-  );
-}
-
-function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
-  return (
-    <li>
-      <button class={`chat-room ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={onOpen}>
-        <span class="chat-ava">{r.kind === 'member' ? <ChatFace id={r.id} fallback={<MemberFace id={r.id} size={32} />} /> : <i class={`chat-glyph g-${r.kind}`} aria-hidden="true" />}
-          {r.dot && <b class="chat-dot" aria-label="프로필이 바뀜" />}</span>
-        <span class="chat-meta">
-          <span class="chat-name">{r.name}</span>
-          {r.kind === 'member' && <span class={`chat-status ${r.status ? '' : 'empty'}`}>{r.closed ? '' : r.status || ' '}</span>}
-          <span class="chat-prev">{r.preview || ' '}</span>
-        </span>
-        <BadgeMark b={r.badge} />
-      </button>
-    </li>
   );
 }
 
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
-function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void }) {
+function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void }) {
   const [showFolded, setShowFolded] = useState(false);
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
@@ -173,6 +119,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
   const name = roomName(s, room);
   const prof = isMember(s, room) ? profileOf(s, room) : undefined;
   const closed = isMember(s, room) && isClosed(s, room);
+  const unread = unreadMine(out, closed ? (s.chat?.closed[room] ?? 0) * 1440 : undefined); // 내 말풍선 옆 「1」: 상대가 아직 답하지 않음(닫힌 LINK로 보낸 말은 계속 남음)
   // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)
   const fresh = unreadCount(s, room) + msgs.filter((m) => !m.read && !m.incident).length + (prof && !prof.seen ? 1 : 0);
   useEffect(() => {
@@ -246,7 +193,9 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
       <div class="chat-bar">
         <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
         <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <ChatFace id={room} fallback={<MemberFace id={room} size={36} />} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
-        <span class="chat-title"><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</span>
+        {isMember(s, room)
+          ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
+          : <span class="chat-title"><b>{name}</b></span>}
       </div>
       <div class="chat-log" ref={logRef} onClick={() => typeKey && setTypeKey(null)}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
@@ -257,7 +206,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} /* 얼굴은 말하는 사람이 바뀌거나 날짜가 바뀔 때(알림 줄은 묶음을 안 끊음, 내가 말하면 끊김) */ />
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} /* 얼굴은 말하는 사람이 바뀌거나 날짜가 바뀔 때(알림 줄은 묶음을 안 끊음, 내가 말하면 끊김) */ />
             </Fragment>
           );
         })}
@@ -306,7 +255,7 @@ const SkillTag = ({ text }: { text: string }) => (text ? <small class="chat-skil
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
-function BubbleView({ s, b, prev, next, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
+function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const mine = b.from === 'manager';
@@ -316,7 +265,7 @@ function BubbleView({ s, b, prev, next, typeIt, onTyped, face = true }: { s: Gam
   const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span> : null;
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
-      {mine && time}
+      {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <ChatFace id={b.from} mood={b.mood} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}

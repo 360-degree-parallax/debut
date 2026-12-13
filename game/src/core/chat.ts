@@ -78,10 +78,24 @@ interface ChatData {
   junk: JunkDef[];
   first: { kinds: FirstKind[]; replies: Record<string, Record<'good' | 'flat' | 'cool', Variants>>; mgrCall: string };
   missedFollow: Record<Expect, Variants>;
-  profiles: { pools: Record<string, string[]>; photos: Record<string, string[]> };
+  profiles: { pools: Record<string, string[]>; photoDefs: Record<string, PhotoDef | string>; relStages: { list: RelStageDef[] }; ui: Record<string, string | Record<string, string>> };
   notes: Record<string, string>;
 }
 export const CHAT = chatJson as unknown as ChatData;
+/** 프로필 사진 한 장의 정의(id는 영문 · 그림 파일 이름). label = 장면 이름(화면 글) */
+export interface PhotoDef { pool: string; label: string }
+export interface RelStageDef { id: string; icon: string; name: string; saved: string }
+/** 프로필 사진 id 목록(풀별, 파일에 적힌 순서 = 뽑기 순서). `_`로 시작하는 키는 설명 */
+export function photoPool(pool: string): string[] {
+  return Object.entries(CHAT.profiles.photoDefs).filter(([k, d]) => !k.startsWith('_') && typeof d !== 'string' && d.pool === pool).map(([k]) => k);
+}
+/** 프로필 사진 id → 장면 이름(모르는 id · 빈 값이면 ''). */
+export function photoLabel(id: string): string {
+  const d = CHAT.profiles.photoDefs[id];
+  return d && typeof d !== 'string' ? d.label : '';
+}
+/** 사진 id 전체(그림 파일 지시서 · 시험용) */
+export const photoIds = (): string[] => Object.keys(CHAT.profiles.photoDefs).filter((k) => !k.startsWith('_'));
 export type Expect = 'late_ok' | 'half' | 'read_ok';
 /** 사연 화 사이 「이 화가 끝날 때까지 기다림」 표시(저장해도 그대로인 큰 수) */
 export const ARC_WAIT = Number.MAX_SAFE_INTEGER;
@@ -727,6 +741,12 @@ export function roomTail(st: GameState, room: string): number {
   return tail;
 }
 
+/** 프로필 카드를 열면 바뀜 고리만 지움(대화는 읽음으로 바꾸지 않음). */
+export function seenProfile(st: GameState, id: string): void {
+  const p = st.chat?.profiles[id];
+  if (p) p.seen = true;
+}
+
 /** 방을 열면 도착한 것을 읽음으로. 프로필 점도 지움. */
 export function readRoom(st: GameState, room: string): void {
   const ch = ensureChat(st);
@@ -1019,32 +1039,57 @@ export function expireLaterCall(st: GameState, R: Rules): void {
 }
 
 // ── 프로필(상태 메시지 · 사진) ──────────────────────
-function profileNow(st: GameState, m: Member, R: Rules): { status: string; photo: string } {
+function profileNow(st: GameState, m: Member, R: Rules): { status: string; photo: string; arc: boolean } {
   const ch = ensureChat(st);
   const P = CHAT.profiles;
   const pickOf = (pool: string, seed: string) => { const xs = P.pools[pool] ?? ['']; return xs[hashStr(seed) % xs.length] ?? ''; };
-  const photoOf = (pool: string, seed: string) => { const xs = P.photos[pool] ?? P.photos['plain'] ?? ['']; return xs[hashStr(seed) % xs.length] ?? ''; };
+  const photoOf = (pool: string, seed: string) => { const xs = photoPool(pool).length ? photoPool(pool) : photoPool('plain'); return xs.length ? xs[hashStr(seed) % xs.length]! : ''; };
   const wk = Math.floor(st.day / 4);
-  if (ch.closed[m.id] !== undefined || (ch.warn[m.id]?.lv ?? 0) >= 2) return { status: '', photo: '' }; // 비는 것도 신호
+  if (ch.closed[m.id] !== undefined || (ch.warn[m.id]?.lv ?? 0) >= 2) return { status: '', photo: '', arc: false }; // 비는 것도 신호
   if (ch.arc?.member === m.id) {
     const part = CHAT.arcs.find((a) => a.id === ch.arc!.id)?.parts[Math.max(0, ch.arc.part - 1)];
-    if (part?.status && ch.arc.part > 0) return { status: part.status, photo: photoOf('arc', m.id + ch.arc.id) };
+    if (part?.status && ch.arc.part > 0) return { status: part.status, photo: photoOf('arc', m.id + ch.arc.id), arc: true };
   }
   let pool = 'plain';
   if (bandOf(m.state.stamina, R) === 'low') pool = 'tired';
   else if (bandOf(m.state.mental, R) === 'low') pool = 'down';
   else if (bandOf(m.state.motivation, R) === 'high') pool = 'fired';
   else if (st.memories.some((x) => x.owner === m.id && x.targets.includes('manager') && x.status === 'active' && st.day - x.learnedDay <= 3)) pool = 'mem';
-  return { status: pickOf(pool, `${m.id}:${pool}:${wk}`), photo: photoOf(pool, `${m.id}:${wk}`) };
+  return { status: pickOf(pool, `${m.id}:${pool}:${wk}`), photo: photoOf(pool, `${m.id}:${wk}`), arc: false };
+}
+
+/** 관계 세 값 → 점수(0~100): (호감도 + 신뢰도 + (100 − 경계심)) / 3. 값은 화면에 안 냄 — 단계만 */
+export function relScore(rel: { chemi: number; rapport: number; guard: number }): number {
+  return (rel.chemi + rel.rapport + (100 - rel.guard)) / 3;
+}
+/** 관계 단계 번호(0 ~ cuts.length). 경계 값 이상이면 한 단계씩 오름. 모르는 사람(관계 없음)은 0 */
+export function relStageOf(rel: { chemi: number; rapport: number; guard: number } | undefined, R: Rules): number {
+  if (!rel) return 0;
+  const sc = relScore(rel);
+  return C(R).relStage.cuts.filter((c) => sc >= c).length;
+}
+/** 이 멤버의 지금 관계 단계 번호 */
+export const stageOfMember = (st: GameState, id: string, R: Rules): number => relStageOf(st.rel.mgr[id], R);
+/** 단계 번호 → 글 정의(범위 밖이면 가까운 쪽) */
+export function stageDef(stage: number): RelStageDef {
+  const xs = CHAT.profiles.relStages.list;
+  return xs[Math.max(0, Math.min(xs.length - 1, stage))]!;
 }
 
 export function refreshProfiles(st: GameState, R: Rules): void {
   const ch = ensureChat(st);
+  const max = Math.max(1, C(R).profileHistoryMax);
   for (const m of st.members) {
     const now = profileNow(st, m, R);
+    const stage = stageOfMember(st, m.id, R);
     const was = ch.profiles[m.id];
-    if (!was) ch.profiles[m.id] = { ...now, day: st.day, seen: true };
-    else if (was.status !== now.status || was.photo !== now.photo) ch.profiles[m.id] = { ...now, day: st.day, seen: false };
+    const log = { day: st.day, status: now.status, photo: now.photo, ...(now.arc ? { arc: true } : {}) };
+    if (!was) ch.profiles[m.id] = { status: now.status, photo: now.photo, day: st.day, seen: true, history: [log], stage };
+    else if (was.status !== now.status || was.photo !== now.photo) {
+      ch.profiles[m.id] = { status: now.status, photo: now.photo, day: st.day, seen: false, history: [log, ...(was.history ?? [])].slice(0, max), stage };
+    } else if (stage > (was.stage ?? stage)) { was.stage = stage; was.seen = false; } // 관계 단계가 오르면 바뀜 고리(DEC-138 공개 값의 결과)
+    else was.stage = stage; // 내려갈 때는 고리 없이 따라감(옛 저장은 여기서 채워짐)
+    if (was && !was.history) was.history = [log];
   }
 }
 export const profileOf = (st: GameState, id: string): ChatProfile | undefined => st.chat?.profiles[id];

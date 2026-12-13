@@ -1,7 +1,7 @@
 import { points } from '../core/points';
 // 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
 import { featureOpen, unlockDay } from '../core/opening';
@@ -96,8 +96,10 @@ function TypeBadges({ c }: { c: MemberCardView }) {
   );
 }
 
-export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: string) => void }) {
+export function Notebook({ s, run, goRoom, want }: { s: GameState; run: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null }) {
   const [pickedTab, setTab] = useState<NbTab>('member');
+  const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
+  useEffect(() => { if (want) { setTab('member'); setPick(want.id); } }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   return (
@@ -110,7 +112,7 @@ export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: 
         ))}
       </nav>
       <div class="nb-body">
-        {tab === 'member' && <MembersTab s={s} run={run} goRoom={goRoom} />}
+        {tab === 'member' && <MembersTab s={s} run={run} goRoom={goRoom} pick={pick} setPick={setPick} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} />}
       </div>
@@ -119,8 +121,7 @@ export function Notebook({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: 
 }
 
 // ── 멤버 ─────────────────────────────────────────
-function MembersTab({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (id: string) => void }) {
-  const [pick, setPick] = useState<string | null>(null);
+function MembersTab({ s, run, goRoom, pick, setPick }: { s: GameState; run: Run; goRoom?: (id: string) => void; pick: string | null; setPick: (id: string | null) => void }) {
   const cards = memberCards(s, R);
   if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} goRoom={goRoom} back={() => setPick(null)} />;
   if (!cards.length) return <p class="muted">아직 연습생이 없다.</p>;

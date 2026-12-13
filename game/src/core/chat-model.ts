@@ -54,7 +54,10 @@ export interface ChatArc {
   vars: Record<string, string>;
 }
 
-export interface ChatProfile { status: string; photo: string; day: number; seen: boolean }
+/** 프로필 기록 한 줄(바뀐 날 · 그때 상태 메시지 · 사진 id · 사연 중이면 true). 사진은 data/chat.json profiles.photoDefs의 id(없으면 '') */
+export interface ChatProfileLog { day: number; status: string; photo: string; arc?: boolean }
+/** 지금 프로필. photo = 사진 id. history = 바뀐 것만 최근 위(맨 앞이 지금 것, 길이는 rules.chat.profileHistoryMax). stage = 관계 단계 번호(오르면 seen=false) */
+export interface ChatProfile { status: string; photo: string; day: number; seen: boolean; history: ChatProfileLog[]; stage: number }
 
 export interface ChatState {
   day: number; // 오늘 몫을 정한 날

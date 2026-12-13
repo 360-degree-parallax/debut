@@ -1,0 +1,67 @@
+/* LINK 첫 화면(친구 · 대화 · 새 연락 위 탭) · 프사 둥근 칸 · 프로필 카드 · 방 안 「1」. 흑백 토큰만, 빨강은 숫자 원(--t-urgent) 하나. 한 화면 규칙: 목록 · 카드 본문만 안에서 스크롤. */
+
+/* 둥근 프사 칸: 사진이 있으면 그림, 없으면 멤버 색 면 + 작은 그림 모양(얼굴 아님) */
+.pfp { position: relative; flex: none; width: var(--pfp, 44px); height: var(--pfp, 44px); border-radius: 50%; display: grid; place-items: center; background: var(--mc, var(--t-surface-3)); color: var(--mi, var(--t-text-2)); }
+.pfp.neutral { background: var(--t-surface-2); color: var(--t-text-2); }
+.pfp img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.pfp-glyph { width: 50%; height: 50%; fill: currentColor; opacity: .85; }
+.pfp.ring { box-shadow: 0 0 0 2px var(--t-bg), 0 0 0 4px var(--mc, var(--t-accent)); } /* 프로필이 바뀜(안 본 것): 멤버 색 고리 */
+.pfp .chat-glyph { width: 40%; height: 40%; }
+
+/* 위 탭 */
+.lk-tabs { flex: none; display: flex; border-bottom: 1px solid var(--t-line); }
+.chat .lk-tabs button { flex: 1 1 0; border-radius: 0; box-shadow: none; min-width: 0; min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 2px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--t-muted); font-size: var(--fs-md); cursor: pointer; }
+.chat .lk-tabs button.on { background: transparent; color: var(--t-text); font-weight: var(--fw-bold); border-bottom-color: var(--t-accent); }
+.lk-cnt { margin-left: 4px; }
+
+/* 친구 줄 */
+.chat .lk-friend { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--t-line); background: transparent; text-align: left; cursor: pointer; }
+.lk-friend:hover { background: var(--t-surface-2); }
+.lk-fname { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 5px; }
+.lk-fname b { font-size: var(--fs-md); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-icon { flex: none; width: 14px; height: 14px; stroke: var(--t-text-2); stroke-width: 1.6; fill: none; }
+.stage-icon .fill, .stage-icon.st-diamond path, .stage-icon.st-star path { fill: var(--t-accent); stroke: none; }
+.stage-icon.st-half circle { stroke: var(--t-accent); }
+.stage-icon.st-diamond, .stage-icon.st-star { stroke: none; }
+/* 상태 메시지 말풍선(오른쪽 정렬, 비면 안 그림) */
+.lk-say { position: relative; margin-left: auto; flex: 0 1 52%; min-width: 0; padding: 6px 10px; border-radius: 12px; background: var(--t-surface-2); border: 1px solid var(--t-line); color: var(--t-text-2); font-size: var(--fs-xs); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 대화 줄(기존 .chat-room 재사용) */
+.lk-chat .chat-name { font-weight: var(--fw-heavy); }
+.lk-chat .bn { margin-left: 0; }
+
+/* 프로필 카드: 전체 화면 시트 */
+.lkc { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; background: var(--t-bg); color: var(--t-text); }
+.lkc-sheet { width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; background: var(--t-bg); }
+.lkc-hero { position: relative; flex: none; height: 38%; min-height: 150px; max-height: 300px; background: var(--mc, var(--t-surface-3)); color: var(--mi, var(--t-text)); }
+.lkc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lkc-bgfill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-bottom: 36px; }
+.lkc-bgfill .pfp-glyph { width: 44px; height: 44px; }
+.lkc-scene { font-size: var(--fs-sm); opacity: .9; }
+.lkc .lkc-x { position: absolute; top: 8px; right: 8px; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: var(--fs-lg); cursor: pointer; }
+.lkc-face { position: absolute; left: 50%; bottom: -44px; transform: translateX(-50%); width: 104px; height: 104px; border-radius: 50%; overflow: hidden; border: 3px solid var(--t-bg); background: var(--t-surface-2); }
+.lkc-face .dotface { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.lkc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 52px 16px 8px; text-align: center; }
+.lkc-name { margin: 0; color: var(--t-text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
+.lkc-status { margin: 6px 0 0; color: var(--t-text); font-size: var(--fs-lg); line-height: 1.4; }
+.lkc-status.empty, .lkc-hist .empty { color: var(--t-muted); }
+.lkc-hist li { color: var(--t-text); }
+.lkc-saved { margin: 8px 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--t-text-2); }
+.lkc-bars { list-style: none; margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--t-line); border-bottom: 1px solid var(--t-line); display: grid; gap: 8px; }
+.lkc-bars li { display: grid; grid-template-columns: 4.2em 1fr 2.6em; align-items: center; gap: 8px; text-align: left; font-size: var(--fs-sm); }
+.lkc-bt { height: 8px; border-radius: 4px; background: var(--t-surface-3); overflow: hidden; }
+.lkc-bf { display: block; height: 100%; background: var(--t-accent); }
+.lkc-bv { text-align: right; font-weight: var(--fw-bold); }
+.lkc-h { margin: 14px 0 6px; font-size: var(--fs-md); text-align: left; color: var(--t-text-2); }
+.lkc-hist { list-style: none; margin: 0; padding: 0; text-align: left; }
+.lkc-hist li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--t-line); font-size: var(--fs-sm); }
+.lkc-hd { flex: none; width: 4.6em; color: var(--t-muted); font-size: var(--fs-xs); }
+.lkc-arc { margin-left: auto; color: var(--t-muted); font-size: var(--fs-2xs); }
+.lkc-acts { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--t-line); background: var(--t-bg); }
+.lkc-acts button { min-height: var(--tap); font: inherit; cursor: pointer; }
+
+/* 방 머리 이름(누르면 프로필 카드) · 내 말풍선 옆 「1」(상대가 아직 답하지 않음) */
+.chat-title-btn { border: 0; background: transparent; text-align: left; cursor: pointer; padding: 0 4px; min-height: var(--tap); justify-content: center; color: inherit; font: inherit; }
+.b-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.b-unr { font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--t-accent); }
+.b-meta .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }

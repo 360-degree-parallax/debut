@@ -1,0 +1,90 @@
+// LINK 첫 화면(친구 · 대화 · 새 연락)이 읽는 목록 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만.
+// 숨김 값은 읽지 않는다. 관계는 단계 번호만(core/chat.ts stageOfMember), 숫자는 안 냄.
+import { absNow, arrived, isClosed, profileOf, ringing, roomName, stageOfMember } from '../core/chat';
+import type { ChatLine } from '../core/chat-model';
+import type { GameState } from '../core/model';
+import { RULES as R } from '../core/config';
+import { badgeOf, chatTabBadge, roomBadge, type Badge } from './badges';
+
+export interface RoomItem {
+  id: string; name: string; last: number; preview: string; unread: number;
+  status: string | null; photo: string; stage: number; /** 프로필이 바뀜(안 본 것) */ changed: boolean;
+  badge: Badge; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk';
+}
+
+const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id);
+export const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.text}` : l.kind === 'voice' ? `음성메모 · ${l.text}` : l.text);
+
+/** 모든 방(멤버는 연락이 없어도 한 칸). 순서는 멤버 → 단톡 → 바깥 → 잡연락, 같은 묶음 안에서는 최근 순. */
+export function rooms(s: GameState): RoomItem[] {
+  const threads = (s.chat?.threads ?? []).filter((t) => arrived(s, t));
+  const map = new Map<string, RoomItem>();
+  const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
+    const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, photo: '', stage: 0, changed: false, badge: null, closed: false, kind };
+    if (at >= r.last) { r.last = at; r.preview = text; }
+    if (unread) r.unread++;
+    map.set(id, r);
+  };
+  for (const m of s.members) touch(m.id, 'member', -1, '', false);
+  for (const t of threads) {
+    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]!;
+    const kind = t.room === 'group' ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
+    if (kind === 'member' && !isMember(s, t.room)) continue;
+    touch(t.room, kind, l.at, lineText(l), !t.read);
+  }
+  for (const m of s.inbox) {
+    if (m.channel !== 'dm' && m.channel !== 'group') continue;
+    const room = m.channel === 'group' ? 'group' : m.from;
+    if (room !== 'group' && !isMember(s, room)) continue;
+    touch(room, room === 'group' ? 'group' : 'member', m.day * 1440 + m.minute, m.text, !m.read);
+  }
+  for (const r of map.values()) {
+    if (r.kind !== 'member') continue;
+    const p = profileOf(s, r.id);
+    r.closed = isClosed(s, r.id);
+    r.status = p && !r.closed ? p.status : null;
+    r.photo = p?.photo ?? '';
+    r.changed = !!p && !p.seen;
+    r.stage = stageOfMember(s, r.id, R);
+  }
+  for (const r of map.values()) r.badge = roomBadge(s, r.id, r.unread);
+  const order = { member: 0, group: 1, outsider: 2, junk: 3 };
+  const mi = (id: string) => s.members.findIndex((m) => m.id === id);
+  return [...map.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.kind === 'member' ? mi(a.id) - mi(b.id) : b.last - a.last));
+}
+
+/** 새 연락 = 잡연락 + 아직 안 읽은 바깥 인물(읽고 나면 친구로 옮겨 감) */
+export const isFresh = (r: RoomItem): boolean => r.kind === 'junk' || (r.kind === 'outsider' && r.unread > 0);
+
+export interface LinkLists { friends: RoomItem[]; chats: RoomItem[]; fresh: RoomItem[]; counts: { chats: number; fresh: number } }
+/**
+ * 친구 = 멤버(고정 순서) → 연락한 바깥 인물. 대화 = 말이 오간 방(최근 순, 멤버 · 단톡 · 바깥, 새 연락 제외).
+ * 새 연락 = 잡연락 + 처음 연락 온 바깥 인물. 탭 숫자 = 알림이 있는 방 수.
+ */
+export function linkLists(s: GameState): LinkLists {
+  const all = rooms(s);
+  const fresh = all.filter(isFresh).sort((a, b) => b.last - a.last);
+  const friends = all.filter((r) => (r.kind === 'member' || (r.kind === 'outsider' && r.last >= 0)) && !isFresh(r));
+  const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort((a, b) => b.last - a.last);
+  const n = (xs: RoomItem[]) => xs.filter((r) => r.badge).length;
+  return { friends, chats, fresh, counts: { chats: n(chats), fresh: n(fresh) } };
+}
+
+/** 하단 「메시지」 탭 숫자 = 대화 탭 숫자 + 새 연락 탭 숫자(+ 울리는 전화). 둘 다 0이면 예전 규칙(점 · 없음). */
+export function linkTabBadge(s: GameState): Badge {
+  const { counts } = linkLists(s);
+  const n = counts.chats + counts.fresh + (ringing(s) ? 1 : 0);
+  return n > 0 ? badgeOf(n, 0) : chatTabBadge(s);
+}
+
+/** 내가 보낸 말풍선 중 상대가 아직 답하지 않은 것(방 안 「1」). `closedAt` = 상대가 LINK를 닫은 시각(절대 분) — 그 뒤 내 말은 답이 와도 안 읽은 것으로 남음. */
+export function unreadMine(bubbles: { key: string; at: number; from: string; kind?: string }[], closedAt?: number): Set<string> {
+  const out = new Set<string>();
+  const theirs = (b: { from: string; kind?: string }) => b.from !== 'manager' && b.from !== 'system' && b.kind !== 'note' && b.kind !== 'result';
+  bubbles.forEach((b, i) => {
+    if (b.from !== 'manager' || b.kind === 'note' || b.kind === 'result') return;
+    if (closedAt !== undefined && b.at >= closedAt) { out.add(b.key); return; }
+    if (!bubbles.slice(i + 1).some(theirs)) out.add(b.key);
+  });
+  return out;
+}
