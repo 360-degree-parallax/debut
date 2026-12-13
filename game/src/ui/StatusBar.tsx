@@ -8,9 +8,45 @@ import './statusbar.css';
 import { DDay, Money, money } from './num';
 import { VigorChip } from './VigorGate';
 import { chatTotal } from '../core/wallet';
+import { useState, useRef } from 'preact/hooks';
 import { useWallet } from './wallet-store';
 import { requestMePage } from './me-nav';
 import shopUi from '../../data/shop-ui.json';
+import sbUi from '../../data/statusbar-ui.json';
+
+/** 앱을 연 횟수(localStorage). 처음 3번만 기호 이름표를 보임. 세션마다 한 번만 셈. */
+const SEEN_KEY = 'debut-sbar-seen';
+const LABEL_SESSIONS = 3;
+let seenNow: number | null = null;
+export function sbarSeen(): number {
+  if (seenNow !== null) return seenNow;
+  try {
+    seenNow = (Number(localStorage.getItem(SEEN_KEY)) || 0) + 1;
+    localStorage.setItem(SEEN_KEY, String(seenNow));
+  } catch { seenNow = 1; }
+  return seenNow;
+}
+
+type TipKey = keyof typeof sbUi.tips;
+/** 기호 하나: 이름표(처음 3번) + 길게 누르면 · 마우스를 올리면 말풍선. 길게 누른 뒤의 클릭은 막음. */
+function Slot({ k, labels, tip, setTip, children }: { k: TipKey; labels: boolean; tip: TipKey | null; setTip: (k: TipKey | null) => void; children: preact.ComponentChildren }) {
+  const timer = useRef<number>(0);
+  const long = useRef(false);
+  const clear = () => { clearTimeout(timer.current); };
+  return (
+    <span
+      class="sb-slot" data-sb-slot={k}
+      onPointerDown={(e) => { if (e.pointerType === 'mouse') return; long.current = false; clear(); timer.current = window.setTimeout(() => { long.current = true; setTip(k); setTimeout(() => setTip(null), 2400); }, 450); }}
+      onPointerUp={clear} onPointerCancel={clear} onPointerLeave={clear}
+      onClickCapture={(e) => { if (long.current) { long.current = false; e.stopPropagation(); e.preventDefault(); } }}
+      onMouseEnter={() => setTip(k)} onMouseLeave={() => setTip(null)}
+    >
+      {children}
+      {labels && <small class="sb-lab" aria-hidden="true">{sbUi.labels[k]}</small>}
+      {tip === k && <span class="sb-tip" role="tooltip">{sbUi.tips[k]}</span>}
+    </span>
+  );
+}
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -28,6 +64,8 @@ function ChatChip() {
 }
 
 export function StatusBar({ s, note }: { s: GameState; note?: string }) {
+  const labels = sbarSeen() <= LABEL_SESSIONS;
+  const [tip, setTip] = useState<TipKey | null>(null);
   const cp = s.checkpoint;
   const left = cp.day - s.day;
   const e = s.manager.energy;
@@ -43,10 +81,10 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
             : cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}
       </span>
       <span class="sb-date">DAY {s.day + 1}<span class="sb-date-rest">{rest}</span></span>
-      <VigorChip />
-      <ChatChip />
+      <Slot k="vigor" labels={labels} tip={tip} setTip={setTip}><VigorChip /></Slot>
+      <Slot k="chat" labels={labels} tip={tip} setTip={setTip}><ChatChip /></Slot>
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
-      <span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span>
+      <Slot k="energy" labels={labels} tip={tip} setTip={setTip}><span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span></Slot>
     </header>
   );
 }

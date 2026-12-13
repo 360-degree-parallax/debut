@@ -192,6 +192,8 @@ export function companyDetail(s: GameState, id: string, R: Rules): RelDetail | n
 
 // ── 기록 ─────────────────────────────────────────
 export type RecState = 'open' | 'done' | 'none';
+export interface RecChip { text: string; neg: boolean; mag: number }
+export interface RecGroup { who: string | null; chips: RecChip[] }
 export interface RecordRow {
   key: string; day: number; minute: number;
   kind: 'result' | 'memory';
@@ -199,6 +201,8 @@ export interface RecordRow {
   /** 결과의 판정(없으면 null) */
   grade: string | null;
   changes: string[];
+  /** 멤버 줄 × 칩(U6): 「보컬 +8」. 내려간 값은 neg · 크기 mag(큰 변화 2개만 먼저 보이는 기준) */
+  groups: RecGroup[];
   notes: string[];
   who: string | null;
   state: RecState;
@@ -217,13 +221,30 @@ export function followState(s: GameState, id: string): RecState {
 
 const chipText = (c: { label: string; by: number; unit?: string; from?:number }) => `${c.label} ${c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${displayChange(c, RULES)}`}`;
 
+type Chg = { label: string; by: number; unit?: string; from?: number };
+const chgValue = (c: Chg): string => (c.unit === '원' ? won(c.by, true) : `${c.by > 0 ? '+' : ''}${displayChange(c, RULES)}`).replace(/^-/, '−');
+/** 바뀐 값들을 멤버 줄로 묶음(라벨 앞이 멤버 이름이면 그 줄, 아니면 이름 없는 줄). 칩 글 = 「보컬 +8」. */
+export function chgGroups(s: GameState, changes: Chg[]): RecGroup[] {
+  const names = s.members.map((m) => m.name).sort((a, b) => b.length - a.length);
+  const out: RecGroup[] = [];
+  for (const c of changes) {
+    const who = names.find((n) => c.label.startsWith(`${n} `)) ?? null;
+    const label = who ? c.label.slice(who.length + 1) : c.label;
+    let g = out.find((x) => x.who === who);
+    if (!g) { g = { who, chips: [] }; out.push(g); }
+    const v = c.unit === '원' ? Math.abs(c.by) : Math.abs(displayChange(c, RULES));
+    g.chips.push({ text: `${label} ${chgValue(c)}`, neg: c.by < 0, mag: v });
+  }
+  return out;
+}
+
 export function recordRows(s: GameState, limit = 30): RecordRow[] {
   const rows: RecordRow[] = s.results.slice(-limit).map((c) => {
     const f = followOf(s, c.id);
     return {
       key: `r:${c.id}`, day: c.day, minute: c.minute, kind: 'result', title: c.title,
       grade: c.roll ? GRADE_NAME[c.roll.grade] : null,
-      changes: c.changes.map(chipText), notes: c.relationNotes,
+      changes: c.changes.map(chipText), groups: chgGroups(s, c.changes), notes: c.relationNotes,
       who: f ? f.members.map((id) => nameOf(s, id)).join(' · ') : null,
       state: followState(s, c.id), source: c.id,
     };
@@ -231,7 +252,7 @@ export function recordRows(s: GameState, limit = 30): RecordRow[] {
   for (const m of s.memories) {
     if (!showableTag(m.tag) || (m.status !== 'unresolved' && m.status !== 'resolved')) continue;
     rows.push({
-      key: `m:${m.id}`, day: m.eventDay, minute: 0, kind: 'memory', title: PRETTY(m.tag), grade: null, changes: [], notes: [],
+      key: `m:${m.id}`, day: m.eventDay, minute: 0, kind: 'memory', title: PRETTY(m.tag), grade: null, changes: [], groups: [], notes: [],
       who: `${nameOf(s, m.owner)} → ${m.targets.map((t) => (t === 'manager' ? '매니저' : t === 'company' ? '회사' : nameOf(s, t))).join(' · ')}`,
       state: m.status === 'unresolved' ? 'open' : 'done', source: m.eventId,
     });

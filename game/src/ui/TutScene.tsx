@@ -55,6 +55,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   const waiting = !!v.choice && !picked;
   const lines = [...v.lines, ...(picked ? picked.lines : []), ...(waiting ? [] : v.after)].map((l) => ({ who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood }));
   const label = v.end?.label ?? endLabel ?? '다음';
+  // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
+  const tapEnd = !waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0;
   const finish = () => {
     const t = v.end?.go ? fwResolve(s, R, v.end.go as FwGo) : null;
     run((x) => { if (!keep) act.tut.done(x, v.id); });
@@ -78,6 +80,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       lines={lines}
       controls={controls}
       onSkip={skip}
+      onFinish={tapEnd ? finish : undefined}
       skipClass="fw-skip"
       choices={waiting ? (
         <ol class="choices fw-acts" aria-label="고르기">
@@ -96,11 +99,11 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
             </li>
           ))}
         </ol>
-      ) : (
+      ) : tapEnd ? undefined : (
         <>
           {v.result && <p class="fw-result" role="status">{v.result}</p>}
           {extra}
-          {!hideEnd && (
+          {!hideEnd && !tapEnd && (
             <ol class="choices fw-acts">
               <li>
                 <button class="choice k-go fw-go" onClick={finish}>

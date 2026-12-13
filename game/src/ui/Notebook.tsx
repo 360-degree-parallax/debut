@@ -19,7 +19,7 @@ import { portraitUrl } from './Face';
 import { ConceptChips, KnownLine, ProfileBody } from './Profile';
 import {
   companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows,
-  type MemberCardView, type RecState, type RelDetail,
+  type MemberCardView, type RecState, type RecordRow, type RelDetail,
 } from './notebook-view';
 import { TutorialLock } from './TutorialLock';
 import './notebook.css';
@@ -327,9 +327,32 @@ function RelBox({ d, onClose }: { d: RelDetail; onClose: () => void }) {
 }
 
 // ── 기록 ─────────────────────────────────────────
+const TOP_CHIPS = 2;
+/** 일정 하나의 바뀐 값: 멤버 줄 × 칩. 처음엔 멤버마다 가장 큰 변화 2개만, 「모두 보기」로 전부(U6). 내려간 값은 빨강 − */
+function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () => void }) {
+  const more = r.groups.some((g) => g.chips.length > TOP_CHIPS);
+  return (
+    <div class="nb-chg-rows" data-rec-chips={r.key}>
+      {r.groups.map((g, gi) => {
+        const keep = new Set([...g.chips.keys()].sort((a, b) => g.chips[b]!.mag - g.chips[a]!.mag || a - b).slice(0, TOP_CHIPS));
+        return (
+          <div key={gi} class="nb-chg-row">
+            {g.who && <b class="nb-chg-who">{g.who}</b>}
+            <span class="nb-chips">
+              {g.chips.map((c, ci) => (all || keep.has(ci)) && <span key={ci} class={`nb-chip ${c.neg ? 'neg' : ''}`}>{c.text}</span>)}
+            </span>
+          </div>
+        );
+      })}
+      {more && <button type="button" class="nb-chg-more" aria-expanded={all} onClick={toggle}>{nbText('records', all ? 'less' : 'more')}</button>}
+    </div>
+  );
+}
 type RecFilter = 'all' | 'open' | 'done';
 function RecordsTab({ s }: { s: GameState }) {
   const [f, setF] = useState<RecFilter>('all');
+  const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
+  const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
   const all = recordRows(s);
   const rows = all.filter((r) => f === 'all' || r.state === f);
   const FILTERS: [RecFilter, string][] = [['all', '전체'], ['open', '미해결'], ['done', '해결']];
@@ -350,7 +373,7 @@ function RecordsTab({ s }: { s: GameState }) {
                 {r.state !== 'none' && <span class={`chip nb-st ${r.state}`}>{STATE_TEXT[r.state]}</span>}
               </div>
               {r.who && <div class="small muted">{r.who}</div>}
-              {r.changes.length > 0 && <div class="small nb-chg">{r.changes.join(' · ')}</div>}
+              {r.groups.length > 0 && <RecChips r={r} all={openAll.has(r.key)} toggle={() => toggle(r.key)} />}
               {r.notes.map((n, i) => <div key={i} class="small">{n}</div>)}
             </li>
           ))}

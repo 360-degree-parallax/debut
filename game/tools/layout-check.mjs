@@ -118,6 +118,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const adv = async () => {
     for (let i = 0; i < 150 && (await page.locator('.vn .fw-next').count()); i++) { await page.locator('.vn .fw-next').first().click(); await page.waitForTimeout(30); }
   };
+  // 대화 끝(UX U10): 이름 붙은 끝 버튼(.fw-go)이 있으면 누르고, 없으면(그냥 이어지는 장면) 화면 어디든 누르는 것 대신 Enter로 넘김 — 키보드로도 되는지 같이 확인
+  const fwGo = async () => {
+    await adv();
+    const g = page.locator('.fw-go').first();
+    if (await g.count()) { await g.click(); return; }
+    const root = page.locator('.vn[tabindex]').last();
+    if (await root.count()) { await root.focus(); await page.keyboard.press('Enter'); }
+  };
   const rec = async (name) => {
     rows.push({ theme, size: `${w}×${h}`, name, ...(await measure(page)) });
     const fxBad = await page.evaluate(() => [...document.querySelectorAll('.fx')].map((e) => e.textContent ?? '').filter((t) => /[0-9]/.test(t)));
@@ -141,7 +149,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(`${name} 대화(첫 말풍선)`);
     for (let i = 0; i < 40 && (await page.locator('.fw-next').count()); i++) { await page.locator('.fw-next').click(); await page.waitForTimeout(40); }
     const go = page.locator('.fw-go').first();
-    if (!(await go.count())) { errs.push(`${name}: 끝 버튼이 없음`); return false; }
+    if (!(await go.count())) { // 이름 붙은 끝 버튼이 없는 장면: 마지막 줄의 ▼(누르면 끝남)가 보여야 함
+      const hint = page.locator('.vn-end').first();
+      if (!(await hint.count())) { errs.push(`${name}: 끝 버튼도 ▼도 없음`); return false; }
+      const hb = await hint.boundingBox();
+      if (!hb || hb.y < 0 || hb.y + hb.height > h + 1) errs.push(`${name}: ▼가 화면 밖`);
+      await rec(`${name} 대화(끝 ▼)`);
+      return true;
+    }
     await go.scrollIntoViewIfNeeded();
     const bb = await go.boundingBox();
     if (!bb || bb.y < 0 || bb.y + bb.height > h + 1 || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 끝 버튼이 화면 밖`);
@@ -184,8 +199,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       const go = page.locator('.fw.tut .fw-go').first();
-      if (!(await go.count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
-      await go.click();
+      if (!(await go.count()) && !(await page.locator('.fw.tut .vn-end').count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
+      await fwGo();
       await page.waitForTimeout(120);
       await adv();
       if (await page.locator('.fw.tut .fw-go').count() && (await page.locator('.fw.tut').first().getAttribute('data-scene')) === id) { await page.locator('.fw.tut .fw-go').first().click(); await page.waitForTimeout(120); } // 고른 뒤 끝 버튼
@@ -280,7 +295,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.fw-acts .choice').first().click();
   await page.waitForTimeout(60);
   await adv();
-  await page.locator('.fw-go').first().click(); // 출근한다
+  await fwGo(); // 출근한다
   await page.waitForTimeout(100);
   await adv();
   await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
@@ -294,7 +309,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.t4-name input').press('Enter'); // 작은 화면에서 개발자 서랍(DEV)이 확인 버튼을 가릴 수 있어 Enter로 보냄
   await page.waitForTimeout(80);
   await adv();
-  await page.locator('.fw-go').first().click(); // 전화 뒷이야기 → 첫 만남
+  await fwGo(); // 전화 뒷이야기 → 첫 만남
   await page.waitForTimeout(80);
   await adv();
   if (await page.locator('.fw-acts .choice').count()) { // Codex DAY 1 대본(#17)부터 첫 만남 인사 고르기가 없을 수 있음 — 있으면 찍고 고름
@@ -586,7 +601,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
   await dev(page, '옛 셀렉 흐름');
   await doPrologue(' (옛 흐름)');
-  if (await fwStep('DAY 1', 'day1-intake')) await page.locator('.fw-go').first().click();
+  if (await fwStep('DAY 1', 'day1-intake')) await fwGo();
   await page.waitForTimeout(80);
   await rec(await page.locator('.select').count() ? '셀렉 목록' : '셀렉(안 열림)');
   // 셀렉(DEC-100 P0-1): 목록 줄 「선발」로 바로 넣기 · 위 5명 칸 · 면접(큰 얼굴 + 말풍선)
@@ -600,7 +615,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.sel-tray .sel-slot:not(.empty)').count() === 5 ? '셀렉 목록(5명 다 참)' : '셀렉 목록(5명 칸 안 맞음)');
   await page.locator('.sel-foot button.primary').click();
   await page.waitForTimeout(100);
-  if (await fwStep('DAY 1 확정 뒤', 'day1-intake')) await page.locator('.fw-go').first().click();
+  if (await fwStep('DAY 1 확정 뒤', 'day1-intake')) await fwGo();
   await page.waitForTimeout(60);
   await rec(await page.locator('.team-intro .ti-member').count() === 5 ? '첫날 팀 소개 카드' : '첫날(팀 카드 안 보임)');
   await page.locator('.ti-member.nudge').click(); // 첫 상호작용: 짚어 준 멤버 프로필
@@ -610,7 +625,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.ti-member.nudge').count()) errs.push('프로필을 열어도 유도가 안 끝남');
   await page.locator('.first-day .choices .choice').first().click(); // 첫날을 마친다
   await page.waitForTimeout(80);
-  if (await fwStep('DAY 2', 'day2-schedule')) await page.locator('.fw-go').first().click();
+  if (await fwStep('DAY 2', 'day2-schedule')) await fwGo();
   await page.waitForTimeout(60);
   await rec('첫 손패(DAY 2)');
   const closeUrgent = async () => {
@@ -637,12 +652,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   // DAY 4(연락 열림): 하루씩 넘겨 3일째 아침의 대화
   for (let i = 0; i < 2; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 3 대화는 안 보고 지나감(빨리 감기)
-  if (await fwStep('DAY 4', 'day4-link')) await page.locator('.fw-go').first().click(); // LINK 열기 → 채팅 탭
+  if (await fwStep('DAY 4', 'day4-link')) await fwGo(); // LINK 열기 → 채팅 탭
   await page.waitForTimeout(80);
   await rec('DAY 4 대화 뒤 채팅');
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 7(보고 날) 아침까지
-  if (await page.locator('.fw.fw-modal').count()) { await fwStep('DAY 7', 'day7-report'); await page.locator('.fw-go').first().click(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
+  if (await page.locator('.fw.fw-modal').count()) { await fwStep('DAY 7', 'day7-report'); await fwGo(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
   await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
   if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
   // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
@@ -653,7 +668,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '빠른 시작(시험 멤버)');
   // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
-  for (const t of ['스케줄', '메시지', '브리핑', '프로필', '사무실']) {
+  for (const t of ['스케줄', '메시지', '브리핑', '멤버', '회사']) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
@@ -705,7 +720,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
   const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
-  await page.locator('.mtabs button', { hasText: '프로필' }).click();
+  await page.locator('.mtabs button', { hasText: '멤버' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.nb-cards .nb-mcard').count() >= 3 ? '수첩 멤버(카드)' : '수첩 멤버(카드 수 안 맞음)');
   await tap44('수첩 멤버');
@@ -727,7 +742,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('수첩 기록');
   for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
   await tap44('수첩 기록');
-  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
   await page.locator('.me-area').first().click();
@@ -775,7 +790,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.chat-ai-gate').count() && !(await page.locator('.chat-ai-input').count()) ? 'AI 대화(17세 잠금)' : 'AI 대화(17세 잠금 안 맞음)');
     await page.locator('.chat-back').click();
   } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(나이 자리)');
-  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
   await page.locator('.me-entry').first().click();
@@ -842,7 +857,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.modal .sh-cal').count()) errs.push('출석 팝업: 닫아도 남음');
   await page.goto(URL_ + '?dev&seed=12345');
   await page.waitForTimeout(100);
-  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await nbTab('회사');
   await rec('나 회사');
@@ -870,7 +885,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   await rec(await page.locator('.chat-opts .chat-opt').count() ? '후속 톡' : '후속 톡(안 열림)');
   if (await page.locator('.chat-back').count()) await page.locator('.chat-back').click();
-  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.locator('.mtabs button', { hasText: '회사' }).click();
   await nbTab('설정');
   await page.waitForTimeout(80);
   // 오늘(와이어프레임 v2, DEC-108): ① 홈(장면 · 두 타일 · 하루 시작) → 멤버 상세 → ② 카드 목록 · 직접 일정 잡기 → 칸 채우기 → 진행 중 · 밤 결과(③)
@@ -962,7 +977,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.night').count()) await mainBtn('오늘 밤 요약');
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
-  await page.locator('.mtabs button', { hasText: '사무실' }).click(); // 아래 저장 칸 검사는 나 탭에서
+  await page.locator('.mtabs button', { hasText: '회사' }).click(); // 아래 저장 칸 검사는 나 탭에서
   await page.waitForTimeout(60);
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
@@ -971,7 +986,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
-  await page.locator('.mtabs button', { hasText: '프로필' }).click();
+  await page.locator('.mtabs button', { hasText: '멤버' }).click();
   await nbTab('멤버');
   await page.locator('.nb-mcard').first().click();
   await page.waitForTimeout(60);
@@ -1093,7 +1108,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await dev(page, '예보: 막대 채우기'); // 잔고 되돌림(뒤 화면에 영향 없게)
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
-  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.locator('.mtabs button', { hasText: '회사' }).click();
   await nbTab('설정');
   await page.waitForTimeout(60);
   const logBox = page.locator('.logbox');

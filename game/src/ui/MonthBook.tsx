@@ -14,6 +14,7 @@ import type { GameState, IdolProfile, MonthReport, ReportPick, ReportWay, Settle
 import { act, R } from '../game';
 import { REPORT_UI, repeatPicks, reportView, type TopicView } from '../core/month-report';
 import { CompanyBook } from './Company';
+import { signed } from '../core/settle-fmt';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
@@ -35,6 +36,8 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   };
   const setWay = (kind: TopicKind, way: ReportWay) => setPicks(picks.map((x) => (x.kind === kind ? { ...x, way } : x)));
   const submit = () => run((x) => { const r = act.submitReport(x, picks); if (r.ok) play('moment'); return r; });
+  const bp = blackPair(s, rep.day);
+  const sheetNet = bp.companyNet; // 접은 첨부의 한 줄 요약(U15)
   const lines = sub ? sub.lines : picks.map((pk) => { const t = view!.topics.find((x) => x.kind === pk.kind)!; return { kind: pk.kind, name: t.name, text: pk.way === 'spin' ? t.spinText : t.text, way: pk.way }; });
   return (
     <div class="mbook mr">
@@ -110,23 +113,28 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
       {rep.notes.map((t) => <p key={t} class="mb-note">{t}</p>)}
       <section class="mr-attach" aria-label={U.attach}>
         <h3 class="mr-attach-head">{U.attach}</h3>
-        <Attach label="회사 장부"><Book rep={rep} /></Attach>
-        <Attach label="회사 손익"><CompanyBook s={s} /></Attach>
-        <Attach label="정산서" flag={pending > 0} open={pending > 0} pend={pending}><Settle s={s} rep={rep} run={run} /></Attach>
+        <Attach label="회사 장부" sum={<Sum v={total(rep.book.in) - total(rep.book.out)} />}><Book rep={rep} /></Attach>
+        <Attach label="회사 손익" sum={sheetNet === null ? undefined : <Sum v={sheetNet} />}><CompanyBook s={s} /></Attach>
+        <Attach label="정산서" flag={pending > 0} open={pending > 0} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
         <Attach label="이달의 아이돌"><Idols s={s} rep={rep} /></Attach>
-        <Attach label="목표 장부"><Goals rep={rep} /><Alumni s={s} /></Attach>
+        <Attach label="목표 장부" sum={<span class="mr-att-sum num">{rep.goals.filter((g) => g.done && !g.locked).length}/{rep.goals.filter((g) => !g.locked).length}</span>}><Goals rep={rep} /><Alumni s={s} /></Attach>
       </section>
     </div>
   );
 }
 
+/** 접은 첨부 한 줄 요약의 돈(settle-fmt와 같은 「−241만원」 · 「+5만원」 모양, 줄면 빨강). */
+function Sum({ v }: { v: number }) {
+  return <span class={`mr-att-sum num ${v < 0 ? 'neg' : ''}`}>{signed(v)}</span>;
+}
+
 /** 접는 첨부. 열렸을 때만 안을 그림(정산서 입금 소리 · 큰 표를 미리 만들지 않음). */
-function Attach({ label, flag, open, pend, children }: { label: string; flag?: boolean; open?: boolean; pend?: number; children: ComponentChildren }) {
+function Attach({ label, flag, open, pend, sum, children }: { label: string; flag?: boolean; open?: boolean; pend?: number; sum?: ComponentChildren; children: ComponentChildren }) {
   const [on, setOn] = useState(!!open);
   useEffect(() => { if (open) setOn(true); }, [open]);
   return (
     <details class={`mr-att ${flag ? 'flag' : ''}`} open={on} onToggle={(e) => setOn((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><span>{label}</span>{flag && <BadgeMark b={settleBadge(pend ?? 1)} />}</summary>
+      <summary><span>{label}</span>{flag && <BadgeMark b={settleBadge(pend ?? 1)} />}{sum}</summary>
       {on && <div class="mr-att-body mb-body">{children}</div>}
     </details>
   );
