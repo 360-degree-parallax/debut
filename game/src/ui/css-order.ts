@@ -1,0 +1,47 @@
+// CSS 덮는 순서를 한곳에 고정. Vite는 CSS를 한 파일로 합칠 때 처음 import된 순서대로 붙임.
+// 화면을 늦게 받게(lazy) 나눠도 덮는 순서가 바뀌지 않게, 모든 CSS를 여기서 예전 순서대로 먼저 부른다.
+// 새 CSS 파일을 만들면 여기에도 넣는다(빠지면 tests/css-order.test.ts가 알려 줌).
+import './pulse/album.css';
+import './homebits.css';
+import './roster-pixel.css';
+import './num.css';
+import './activity.css';
+import './chat.css';
+import './link.css';
+import './shop.css';
+import './feed.css';
+import './pulse/pulse.css';
+import './npc.css';
+import './wf2.css';
+import './people.css';
+import './firstweek.css';
+import './notebook.css';
+import './vn.css';
+import './eval-scene.css';
+import './mock-eval.css';
+import './opening.css';
+import './company.css';
+import './monthreport.css';
+import './meeting-scene.css';
+import './signpost.css';
+import './offer-card.css';
+import './studio.css';
+import './statusbar.css';
+import './tomorrow-preview.css';
+import './vigor.css';
+import './home.css';
+import './dayhand.css';
+import './cardboard.css';
+import './post.css';
+import './office.css';
+import './dorm.css';
+import './coach.css';
+import './life.css';
+import './team.css';
+import './song.css';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import './style.css';
+import './tokens.css';
+import './silver.css';
+import './uxui.css';
+import './ux-small.css';

@@ -1,4 +1,5 @@
 import { render } from 'preact';
+import './ui/css-order'; // CSS 덮는 순서 고정(맨 먼저)
 import { App } from './ui/App';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
