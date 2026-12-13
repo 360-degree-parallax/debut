@@ -3175,8 +3175,12 @@
     }
   },
   "aiChat": {
-    "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts. 화면은 아직 없음(DEC-146).",
+    "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts · 가짜 답 aichat-mock.ts · 거르기 aichat-safety.ts, 화면은 LINK 멤버 방(Chat.tsx). DEC-146 · DEC-148.",
     "minAgeFreeChat": { "value": 18, "status": "가안", "source": "DEC-146 · 2026-12-13 나이 확인 1단계(자기 신고, 계정 단위) — 이 나이 이상만 무료 AI 대화" },
-    "relationDailyCap": { "value": 3, "status": "가안", "source": "DEC-146 · bm-management-chat §8 — AI 대화로 하루에 오를 수 있는 관계 값 상한. 3은 자리 값(크기 미정)" }
+    "relationDailyCap": { "value": 3, "status": "가안", "source": "DEC-146 · bm-management-chat §8 — AI 대화로 하루에 오를 수 있는 관계 값 상한. 3은 자리 값(크기 미정)" },
+    "relationGain": { "value": 1, "status": "가안", "source": "DEC-148 ④ — AI 대화 한 번(보낸 말 하나 + 답)에 오르는 호감도(공개 이름) 양. 하루 상한(relationDailyCap) 안에서만 반영" },
+    "maxChars": { "value": 200, "status": "가안", "source": "DEC-148 ④ — 한 번에 보낼 수 있는 글자 수(첫 화면 자리 값)" },
+    "logMax": { "value": 60, "status": "가안", "source": "DEC-148 ④ — 멤버마다 저장해 두는 AI 대화 줄 수(저장 크기 한도)" },
+    "typingMs": { "value": 900, "status": "가안", "source": "DEC-148 ④ — 가짜 답 말풍선 하나마다 보여 주는 입력 중 연출(화면만, 자동 시험에서는 0)" }
   }
 }

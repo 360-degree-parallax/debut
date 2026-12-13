@@ -26,6 +26,11 @@ import { BadgeMark } from './BadgeMark';
 import { roomBadge, type Badge } from './badges';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
+import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
+import { aiLog, noteNotice } from '../core/aichat';
+import { Attendance } from './Attendance';
+import { Shop } from './Shop';
+import { AgeGate } from './AgeGate';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -126,13 +131,15 @@ function RoomRow({ r, onOpen }: { r: RoomItem; onOpen: () => void }) {
   );
 }
 
-interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean }
+interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
 function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void }) {
   const [showFolded, setShowFolded] = useState(false);
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
+  const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 출석 · 상점(방 안에서 보여 주고 돌아옴)
+  const [aiHide, setAiHide] = useState(0); // 방금 온 AI 답 중 아직 안 보이는 수(입력 중 연출만)
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t));
   const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
   const out: Bubble[] = [];
@@ -144,6 +151,12 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
+  const aiLines = isMember(s, room) ? aiLog(s, room) : [];
+  const aiShown = aiLines.length - aiHide;
+  aiLines.forEach((l, i) => {
+    if (i >= aiShown) return;
+    out.push(l.kind === 'notice' ? { key: `ai${l.id}`, at: l.at, from: 'system', text: AI_UI.notice.line, kind: 'note' } : { key: `ai${l.id}`, at: l.at, from: l.from, text: l.text, ai: l.ai ? l.id : undefined });
+  });
   out.sort((a, b) => a.at - b.at);
   // 접힌 대화(읽씹)를 숨기면 그 앞뒤의 같은 사람 같은 말이 붙어 보임 — 바로 앞 말풍선과 같은 사람 · 같은 글이면 한 번만
   // 사이에 놓친 전화 같은 알림 줄(note)만 끼어 있어도 같은 말풍선으로 봄 — 말풍선(.brow)만 이어 읽으면 같은 글이 연달아 보임
@@ -193,6 +206,13 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
+  const aiOn = isMember(s, room) && !closed;
+  useEffect(() => { if (aiOn) run((x) => { noteNotice(x, room); }); }, [room, aiOn]); // AI 고지 줄(첫 방 진입 때 한 번)
+  useEffect(() => {
+    if (aiHide <= 0) return;
+    const id = setTimeout(() => setAiHide(aiHide - 1), aiDelay());
+    return () => clearTimeout(id);
+  }, [aiHide]);
   const reply = (t: ChatThread, opt: string) => {
     play('send');
     const before = t.lines.length;
@@ -213,6 +233,14 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
     const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
     if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
   };
+  if (sub) {
+    const close = () => setSub(null);
+    return (
+      <section class="phone pane pane-chat chat chat-in">
+        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop back={close} dev={false} />}</div>
+      </section>
+    );
+  }
   return (
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
@@ -233,6 +261,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
             </Fragment>
           );
         })}
+        {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><ChatFace id={room} fallback={<MemberFace id={room} size={40} />} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
         {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <ChatFace id={room} fallback={<MemberFace id={room} size={40} />} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
@@ -266,6 +295,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           ))}
         </div>
       )}
+      {aiOn && <AiChatBar s={s} run={run} room={room} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
   );
 }
@@ -290,6 +320,7 @@ function BubbleView({ s, b, prev, next, typeIt, onTyped, face = true }: { s: Gam
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <ChatFace id={b.from} mood={b.mood} fallback={<MemberFace id={b.from} size={40} />} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
+        {!mine && b.ai !== undefined && <AiMark member={b.from} id={b.ai} text={b.text} />}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
         {typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}

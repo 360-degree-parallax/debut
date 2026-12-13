@@ -1,7 +1,7 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
-// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 출석 체크(달력 · 광고 자리 · 출석 뒤) · 상점(매니저 패스, DEC-139 · DEC-145) · 나이 확인(DEC-146) ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 출석 체크(달력 · 광고 자리 · 출석 뒤) · 상점(매니저 패스, DEC-139 · DEC-145) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
@@ -23,7 +23,7 @@ const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], 
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m, .chat-ai-btn, .chat-ai-input, .ai-report';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -635,6 +635,44 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
+  // DEC-148 AI 자유 대화: 멤버 방(T로 시작) 중 답할 것이 없어 입력줄(.chat-ai)이 뜬 방을 연다. 답할 선택지가 있으면 먼저 답하고(입력 중 연출을 기다림) 다음 방으로.
+  const openIdleRoom = async () => {
+    await closeUrgent(); await closeLife();
+    await page.locator('.mtabs button', { hasText: '메시지' }).click();
+    await page.waitForTimeout(60);
+    if (await page.locator('.chat-back').count()) { await page.locator('.chat-back').click(); await page.waitForTimeout(60); }
+    const n = await page.locator('.chat-room[data-room^="T"]').count();
+    for (let i = 0; i < n; i++) {
+      await page.locator('.chat-room[data-room^="T"]').nth(i).click();
+      await page.waitForTimeout(120);
+      for (let k = 0; k < 4 && !(await page.locator('.chat-ai').count()); k++) {
+        const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
+        if (!(await o.count())) break;
+        await closeUrgent(); await closeLife();
+        await o.first().click({ timeout: 4000 }).catch(() => {});
+        await page.waitForTimeout(1600);
+      }
+      if (await page.locator('.chat-ai').count()) return true;
+      await page.locator('.chat-back').click().catch(() => {});
+    }
+    return false;
+  };
+  // 처음(나이 안 밝힘): 입력줄 대신 나이 확인 자리 → 방 안에서 나이 확인(17세) → 잠금 글
+  if (await openIdleRoom()) {
+    await rec(await page.locator('.chat-ai-gate .chat-ai-btn').count() === 1 ? 'AI 대화(나이 확인 자리)' : 'AI 대화(나이 확인 자리 안 맞음)');
+    await shopTap('AI 대화 나이 자리');
+    await page.locator('.chat-ai-gate .chat-ai-btn').click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.sh-age-input').count() ? 'AI 대화(방 안 나이 확인)' : 'AI 대화(방 안 나이 확인 안 열림)');
+    await page.locator('.sh-age-input').fill('17');
+    await page.locator('.sh-age-go').click();
+    await page.locator('.sh-back').click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.chat-ai-gate').count() && !(await page.locator('.chat-ai-input').count()) ? 'AI 대화(17세 잠금)' : 'AI 대화(17세 잠금 안 맞음)');
+    await page.locator('.chat-back').click();
+  } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(나이 자리)');
+  await page.locator('.mtabs button', { hasText: '사무실' }).click();
+  await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
@@ -994,6 +1032,31 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(1600);
     await rec('채팅 방(보낸 뒤)');
   }
+  // DEC-148 AI 자유 대화: 18세 · 출석 대화권 → 보내기(가짜 답 + AI 꼬리표) → 대화권이 떨어지면 출석 · 상점 입구
+  if (await openIdleRoom()) {
+    await rec(await page.locator('.chat-ai-input').count() ? 'AI 대화(입력줄)' : 'AI 대화(입력줄 안 보임 · 나이 18 · 대화권 있어야 함)');
+    await shopTap('AI 대화 입력줄');
+    await page.locator('.chat-ai-input').fill('안녕');
+    await page.locator('.chat-ai-btn.primary').click();
+    await page.waitForTimeout(300);
+    await rec(await page.locator('.ai-tag').count() >= 1 && await page.locator('.chat-note', { hasText: '자리글' }).count() ? 'AI 대화(보낸 뒤 · AI 꼬리표)' : 'AI 대화(보낸 뒤 꼬리표 · 고지 안 보임)');
+    await shopTap('AI 대화 보낸 뒤');
+    await page.locator('.ai-report:not([disabled])').first().click();
+    await page.locator('.chat-ai-input').fill('자살');
+    await page.locator('.chat-ai-btn.primary').click();
+    await rec(await page.locator('.chat-ai-warn').count() ? 'AI 대화(안전 거름)' : 'AI 대화(안전 거름 글 안 보임)');
+    for (let i = 0; i < 14 && (await page.locator('.chat-ai-input').count()); i++) {
+      await page.locator('.chat-ai-input').fill(`말 ${i}`);
+      await page.locator('.chat-ai-btn.primary').click();
+      await page.waitForTimeout(80);
+    }
+    await rec(await page.locator('.chat-ai-gate .chat-ai-btn').count() === 2 ? 'AI 대화(대화권 없음)' : 'AI 대화(대화권 없음 자리 안 맞음)');
+    await shopTap('AI 대화 대화권 없음');
+    await page.locator('.chat-ai-gate .chat-ai-btn').nth(1).click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.sh-sec').count() ? 'AI 대화(방 안 상점)' : 'AI 대화(방 안 상점 안 열림)');
+    await page.locator('.sh-back').click();
+  } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(보내기)');
   await page.locator('.chat-back').click();
   // 채팅 여러 번(3일 × 방 3 × 먼저 보내기 3): 말풍선 · 선택지 겹침, 버튼 밖 글 넘침(measure의 clip), 같은 글 연속, 방 목록 복귀
   {

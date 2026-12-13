@@ -336,6 +336,8 @@ export interface GameState {
   feed?: FeedState | null;
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
+  /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */
+  aiChat?: import('./aichat').AiChatState | null;
   /** 활동기 순환(DEC-085, activity.ts). 없으면 데뷔 뒤 처음 쓸 때 만듦(저장 5판 선택 칸) */
   activity?: ActivityState | null;
   /** 멤버 프로필 놀이(DEC-092, bonds.ts): 알아낸 좋아함 · 싫어함 · 생일 챙긴 해 · 선물 기록(선택 칸 — 판 번호 그대로) */
