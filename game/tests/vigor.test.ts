@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES } from '../src/core/config';
 import { adRefill, adsLeft, isTutorialDay, newVigor, parseVigor, settle, spendDay, vigorState } from '../src/core/vigor';
 
-const R = { ...RULES.vigor, cap: 12, passCap: 18 }; // 계산 시험은 고정 값으로(설정 값은 아래 시험에서 따로 확인)
+const R = { ...RULES.vigor, cap: 12, passCap: 18, energyRegenMinutes: 60 }; // 계산 시험은 고정 값으로(설정 값은 아래 시험에서 따로 확인)
 const H = 3600000;
 const T0 = 1_700_000_000_000;
 const day = '2026-12-13';
@@ -138,5 +138,6 @@ describe('설정 값(DEC-149)', () => {
   it('최대치 7 · 패스 10', () => {
     expect(RULES.vigor.cap).toBe(7);
     expect(RULES.vigor.passCap).toBe(10);
+    expect(RULES.vigor.energyRegenMinutes).toBe(30);
   });
 });
