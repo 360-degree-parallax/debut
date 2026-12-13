@@ -31,6 +31,7 @@ import { play } from './sfx';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
 import { Attendance } from './Attendance';
+import { rtReplied } from './rt-store';
 import { Shop } from './Shop';
 import { AgeGate } from './AgeGate';
 
@@ -164,7 +165,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
   const reply = (t: ChatThread, opt: string) => {
     play('send');
     const before = t.lines.length;
-    run((x) => act.chat.reply(x, t.id, opt));
+    run((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? after.lines.slice(before).filter((l) => l.from !== 'manager').length : 0;
     if (added) setTyping({ id: t.id, hide: added });

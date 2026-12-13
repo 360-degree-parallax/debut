@@ -40,6 +40,7 @@ import { Num, money } from './num';
 import { BriefPaper } from './BriefPaper';
 import { play } from './sfx';
 import { gateDay } from './VigorGate';
+import { TomorrowPreview } from './TomorrowPreview';
 import { BadgeMark } from './BadgeMark';
 import { ForecastTag } from './Signpost';
 import { CardBoard, type CardRow } from './CardBoard';
@@ -409,6 +410,7 @@ function NightStage({ s, onPick }: { s: GameState; onPick: (id: string) => void 
       <div class="night-tail">
         {v.note && <p class="night-note">{v.note}</p>}
         <p class="night-goal"><span>내일</span>{v.goal.text}</p>
+        <TomorrowPreview s={s} />
       </div>
     </div>
   );

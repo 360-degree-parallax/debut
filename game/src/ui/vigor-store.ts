@@ -19,7 +19,9 @@ const store = () => { try { return localStorage; } catch { return null; } };
 const emit = () => subs.forEach((fn) => fn());
 
 /** 화면 검사기(webdriver)는 막지 않음 — 검사 흐름이 몇 날을 넘겨도 멈추지 않게. 소리 · 타자 효과와 같은 규칙. */
-export const unlimited = (): boolean => typeof navigator !== 'undefined' && !!navigator.webdriver;
+export const unlimited = (): boolean => typeof navigator !== 'undefined' && !!navigator.webdriver && !devFlag('vigorblock');
+/** 개발 모드(주소에 ?vigorblock): 늘 막힘 — 막힘 창 화면 검사용(DEC-152 예고 줄). 배포판(release)에서는 무시. */
+function devFlag(k: string): boolean { return import.meta.env.MODE !== 'release' && typeof location !== 'undefined' && new URLSearchParams(location.search).has(k); }
 
 /** 매니저 패스 중인지. 패스는 지갑 쪽(core/wallet.ts)에서 오므로 합칠 때 여기만 연결. 지금은 항상 꺼짐. */
 // DEC-147 ④: 매니저 패스 동안 최대치 ↑ — 지갑의 패스 상태를 그대로 씀
@@ -60,6 +62,7 @@ export const touch = (): void => { commit((v) => { settle(v, Date.now(), VR, pas
  * 모자라면 false + 모달 신호. 튜토리얼 날과 화면 검사기는 늘 통과.
  */
 export function tryStartDay(nextDay: number): boolean {
+  if (devFlag('vigorblock')) { blocked = true; emit(); return false; }
   if (unlimited()) return true;
   const res = commit((v) => spendDay(v, Date.now(), VR, passActive(), isTutorialDay(nextDay, VR)));
   if (res.ok) return true;

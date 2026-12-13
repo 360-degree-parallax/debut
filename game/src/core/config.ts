@@ -23,6 +23,7 @@ import type { DormRules, FanRules } from './dorm-state';
 import type { WalletRules } from './wallet';
 import type { AiChatRules } from './aichat';
 import type { VigorRules } from './vigor';
+import type { ReturnLoopRules } from './realtime-dm';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -104,6 +105,8 @@ export interface Rules {
   vigor: VigorRules;
   /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
   scriptLog: { autoCharMs: number; autoBaseMs: number; zoomMax: number; resultLineDefault: boolean };
+  /** DEC-152 다시 들어오게 하는 고리(실시간 선톡 · 빠른 답). 엔진은 realtime-dm.ts. */
+  returnLoop: ReturnLoopRules;
   /** DEC-128 돈 압박 · 멤버 지루함(가안). 엔진은 pressure.ts. */
   pressure: PressureRules;
   /** DEC-129 ③ 인지도가 여는 문 · 단골 등급(가안). 엔진은 recognition-state.ts. */
@@ -364,6 +367,7 @@ export const RULES: Rules = {
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
   aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
+  returnLoop: Object.fromEntries(Object.entries(r.returnLoop).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ReturnLoopRules,
   vigor: Object.fromEntries(Object.entries(r.vigor).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as VigorRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,

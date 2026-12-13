@@ -1,0 +1,398 @@
+{
+ "status": "가안",
+ "_todo": "codex",
+ "_about": "DEC-152 다시 들어오게 하는 고리 첫 묶음 글. 값이 「(자리글)」인 칸을 Codex가 채우고 다 채우면 _todo를 지움. {이름} {시각}은 화면이 채움. preview = 하루 끝 「내일 예고」 한 줄(priority 순서로 처음 맞는 것, 없으면 fallback) · attend = 출석 대화권을 건네는 「오늘의 멤버」 말(날짜로 돌아가며) · dm = 실시간 선톡 풀(멤버마다, 답 2~3개).",
+ "preview": {
+  "_priority_about": "위에서부터 처음 있는 것을 고름. checkpoint = 내일이 평가일 · tutorial = 내일 첫 7일 장면 · linkBeat = 내일 멤버 사연 다음 단계 · chanceCard = 마감이 내일인 기회 카드 · incident = 마감이 내일인 사건 · tired = 지친 멤버 · fallback = 위가 없을 때 아무 멤버",
+  "priority": [
+   "checkpoint",
+   "tutorial",
+   "linkBeat",
+   "chanceCard",
+   "incident",
+   "tired"
+  ],
+  "who": {
+   "checkpoint": "대표"
+  },
+  "templates": {
+   "checkpoint": {
+    "text": "(자리글) 내일 {시각}, {이름}이(가) 평가를 한대요.",
+    "_todo": "codex"
+   },
+   "tutorial": {
+    "text": "(자리글) 내일 {이름}이(가) 할 말이 있대요.",
+    "_todo": "codex"
+   },
+   "linkBeat": {
+    "text": "(자리글) 내일 {이름}에게서 연락이 올 것 같아요.",
+    "_todo": "codex"
+   },
+   "chanceCard": {
+    "text": "(자리글) 내일까지인 일이 있어요. {이름}이(가) 기다려요.",
+    "_todo": "codex"
+   },
+   "incident": {
+    "text": "(자리글) 내일까지 {이름}의 일을 정해야 해요.",
+    "_todo": "codex"
+   },
+   "tired": {
+    "text": "(자리글) {이름}이(가) 많이 지쳤어요. 내일은 쉬게 해 줄까요?",
+    "_todo": "codex"
+   },
+   "fallback": {
+    "text": "(자리글) 내일은 {이름}과(와) 어떤 하루를 보낼까요?",
+    "_todo": "codex"
+   }
+  }
+ },
+ "attend": {
+  "members": [
+   "T01",
+   "T02",
+   "T03",
+   "T20"
+  ],
+  "lines": {
+   "T01": {
+    "text": "(자리글) {이름}이(가) 출석 대화권을 건네요.",
+    "_todo": "codex"
+   },
+   "T02": {
+    "text": "(자리글) {이름}이(가) 출석 대화권을 건네요.",
+    "_todo": "codex"
+   },
+   "T03": {
+    "text": "(자리글) {이름}이(가) 출석 대화권을 건네요.",
+    "_todo": "codex"
+   },
+   "T20": {
+    "text": "(자리글) {이름}이(가) 출석 대화권을 건네요.",
+    "_todo": "codex"
+   }
+  },
+  "thanks": {
+   "T01": {
+    "text": "(자리글) {이름}의 고마워 한마디.",
+    "_todo": "codex"
+   },
+   "T02": {
+    "text": "(자리글) {이름}의 고마워 한마디.",
+    "_todo": "codex"
+   },
+   "T03": {
+    "text": "(자리글) {이름}의 고마워 한마디.",
+    "_todo": "codex"
+   },
+   "T20": {
+    "text": "(자리글) {이름}의 고마워 한마디.",
+    "_todo": "codex"
+   }
+  },
+  "_todo_thanks": "codex"
+ },
+ "dm": {
+  "pools": {
+   "T01": [
+    {
+     "id": "T01-a",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 A)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 A1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 A2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A2",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "(자리글) 답 A3",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A3",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T01-b",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 B)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 B1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 B2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B2",
+        "_todo": "codex"
+       }
+      }
+     ]
+    }
+   ],
+   "T02": [
+    {
+     "id": "T02-a",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 A)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 A1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 A2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A2",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "(자리글) 답 A3",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A3",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T02-b",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 B)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 B1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 B2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B2",
+        "_todo": "codex"
+       }
+      }
+     ]
+    }
+   ],
+   "T03": [
+    {
+     "id": "T03-a",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 A)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 A1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 A2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A2",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "(자리글) 답 A3",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A3",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03-b",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 B)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 B1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 B2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B2",
+        "_todo": "codex"
+       }
+      }
+     ]
+    }
+   ],
+   "T20": [
+    {
+     "id": "T20-a",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 A)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 A1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 A2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A2",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "c",
+       "label": {
+        "text": "(자리글) 답 A3",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 A3",
+        "_todo": "codex"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T20-b",
+     "open": {
+      "text": "(자리글) {이름}이(가) 먼저 연락해요. (선톡 B)",
+      "_todo": "codex"
+     },
+     "replies": [
+      {
+       "id": "a",
+       "label": {
+        "text": "(자리글) 답 B1",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B1",
+        "_todo": "codex"
+       }
+      },
+      {
+       "id": "b",
+       "label": {
+        "text": "(자리글) 답 B2",
+        "_todo": "codex"
+       },
+       "say": {
+        "text": "(자리글) 멤버 반응 B2",
+        "_todo": "codex"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
