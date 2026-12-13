@@ -11,7 +11,7 @@ import { bgmSituation, situationOf } from './bgm';
 import { GRADE_NAME, chance } from '../core/judge';
 import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
-import { type Change, type GameState, type Incident, type ResultCard, type Roll } from '../core/model';
+import { type Change, type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { DevPanel } from '../dev/DevPanel';
@@ -256,7 +256,7 @@ export function App() {
       <VigorBlocked />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
-        <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
+        <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
@@ -350,30 +350,40 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
       <ul class="msgs">
         {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
         {list.map(({ m, meta }) => {
-          const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
           return (
             <li key={m.id} class={m.read ? '' : 'new'}>
-              <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
-              <div class="bubble">{m.text}</div>
-              {(meta.record || meta.answer || meta.src) && (
-                <div class="rel">
-                  {meta.record && <span class="chip">사내 기록</span>}
-                  {meta.src && <span class="chip src">업무 · {meta.src.label} · DAY {meta.src.day + 1}</span>}
-                  {meta.answer === 'need' && <span class="chip need">답 필요</span>}
-                  {meta.answer === 'done' && <span class="chip">답함</span>}
-                  {meta.answer === 'expired' && <span class="chip">시한 지남</span>}
-                  {meta.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(meta.deadline / 1440))} <Clock min={meta.deadline % 1440} /></span>}
-                </div>
-              )}
-              {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
-              {inc && inc.status !== 'open' && (
-                <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
-              )}
+              <MailItem s={s} m={m} choose={choose} meta={meta} />
             </li>
           );
         })}
       </ul>
     </section>
+  );
+}
+
+/** 메일 · 기사 · 알림 한 건의 안쪽(보낸 이 · 글 · 칩 · 사건 선택지). 업무폰 목록과 브리핑 피드가 같이 씀. */
+export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; choose: Choose; meta?: ReturnType<typeof mailMeta> }) {
+  const mm = meta ?? mailMeta(s, m);
+  const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
+  return (
+    <>
+      <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
+      <div class="bubble">{m.text}</div>
+      {(mm.record || mm.answer || mm.src) && (
+        <div class="rel">
+          {mm.record && <span class="chip">사내 기록</span>}
+          {mm.src && <span class="chip src">업무 · {mm.src.label} · DAY {mm.src.day + 1}</span>}
+          {mm.answer === 'need' && <span class="chip need">답 필요</span>}
+          {mm.answer === 'done' && <span class="chip">답함</span>}
+          {mm.answer === 'expired' && <span class="chip">시한 지남</span>}
+          {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
+        </div>
+      )}
+      {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
+      {inc && inc.status !== 'open' && (
+        <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
+      )}
+    </>
   );
 }
 

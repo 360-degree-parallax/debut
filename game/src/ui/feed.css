@@ -3,17 +3,8 @@
 .wrap.app.tab-news > main.tabbed { overflow: hidden; padding: 6px 10px; }
 .wrap.app.tab-news main.tabbed .newspane { display: flex; }
 .newspane { flex-direction: column; height: 100%; margin: 0 !important; padding: 8px 10px; min-height: 0; }
-.newspane .seg { flex: none; display: flex; gap: 2px; padding: 2px; background: var(--p-bg); border-radius: 8px; margin-bottom: 8px; }
-.newspane .seg button { flex: 1; min-height: var(--tap); border: 0; background: transparent; border-radius: 6px; font-weight: var(--fw-medium); color: var(--p-muted); position: relative; padding: 4px 2px; }
-.newspane .seg button.on { background: var(--p-btn); color: var(--p-accent); box-shadow: inset 0 0 0 1px var(--p-line-strong); }
 .seg-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-/* 메일 · 기사: 업무폰 목록을 그대로 넣되 겉 칸은 지움 */
-.seg-body > .phone { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; border: 0; padding: 0; margin: 0 !important; background: transparent; }
-.seg-body > .phone > h2 { display: none; }
-.seg-body > .phone > .tabs { flex: none; }
-.seg-body > .phone > .msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; }
-
-.pulse, .fans, .buzz, .postflow { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.pulse, .fans, .buzz { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .feed-head { flex: none; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
 .feed-head button { min-height: var(--tap); }
 .feed-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 2px 0 0; }
@@ -36,21 +27,6 @@
 .ftask-opts button { min-height: var(--tap); }
 .fan .fav { margin-left: auto; min-height: var(--tap); font-size: var(--fs-xs); }
 .fan .fav.on { border-color: var(--p-official-line); color: var(--p-official); background: var(--p-official-bg); }
-
-/* 올리기: 장면 문법(질문 + 선택지 세로 목록) */
-.pf-steps { flex: none; display: flex; gap: 4px; font-size: var(--fs-xs); color: var(--muted); }
-.pf-steps span { padding: 1px 8px; border-bottom: 2px solid transparent; }
-.pf-steps span.on { color: var(--p-accent); border-color: var(--p-accent); font-weight: var(--fw-bold); }
-.pf-q { flex: none; font-size: var(--fs-md); font-weight: var(--fw-bold); margin: 10px 0 8px; }
-.pf-choices { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.pf-choices li { border-bottom: 1px solid var(--line); }
-.pf-choice { display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: var(--tap); text-align: left; border: 0; border-radius: 0; background: transparent; padding: 10px 4px; font-size: var(--fs-md); }
-.pf-choice:not(:disabled):hover { background: var(--p-surface-2); }
-.pf-choice .c-no { flex: none; width: 20px; font-family: var(--font-num); color: var(--muted); }
-.pf-choice .c-body { display: flex; flex-direction: column; gap: 2px; }
-.pf-choice .c-label { font-weight: var(--fw-bold); }
-.pf-choice .c-sub { font-size: var(--fs-xs); color: var(--p-warn); }
-.pf-choice.back .c-label { font-weight: var(--fw-medium); color: var(--p-text-2); }
 
 /* BUZZ: 키워드 줄 + 핫게 표 */
 .kw-row { flex: none; list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
@@ -80,14 +56,13 @@
 .chip { font-size: var(--fs-2xs); line-height: 16px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--p-text-2); }
 .chip.src { border-style: dashed; }
 .chip.need { border-color: var(--p-urgent-line); color: var(--t-urgent); font-weight: var(--fw-bold); }
-.newspane .tabs button { min-height: var(--tap); }
 
 .pf-thought { margin: 4px 0 8px; font-size: var(--fs-sm, 13px); color: var(--t-text-2); font-style: italic; }
 
 /* ── DEC-135 P2 소식 글 목록: 포스타입 글 목록처럼. 글 사이 8px 회색 띠 · 이름 + 회색 정보 줄 · 반응 줄 = 아이콘 + 숫자. 상자 · 테두리 카드 없음 ── */
-.pulse .feed-list { margin: 0 calc(-1 * var(--sp-3)); padding: 0; }
-.pulse .feed-list > li { padding: var(--sp-3) var(--sp-3) var(--sp-3); border-bottom: var(--sp-2) solid var(--t-bg); }
-.pulse .feed-list > li:last-child { border-bottom: 0; }
+.newspane .feed-list { margin: 0 calc(-1 * var(--sp-3)); padding: 0; }
+.newspane .feed-list > li { padding: var(--sp-3) var(--sp-3) var(--sp-3); border-bottom: var(--sp-2) solid var(--t-bg); }
+.newspane .feed-list > li:last-child { border-bottom: 0; }
 .post .post-head { flex-direction: column; align-items: flex-start; gap: 0; }
 .post .post-head b { font-size: var(--fs-md); }
 .post-info { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--t-muted); }
@@ -100,5 +75,59 @@
 .post .pcount { gap: var(--sp-4); align-items: center; color: var(--t-muted); font-size: var(--fs-sm); }
 .pcount .pr { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .pcount .pr b { color: var(--t-text-2); font-weight: var(--fw-medium); }
-.ftask, .ftask.urgent { border: 0; border-radius: 0; background: var(--t-accent-soft); padding: var(--sp-3); margin: 0 calc(-1 * var(--sp-3)); }
-.ftask.urgent { background: var(--t-urgent-soft); }
+
+
+/* ── U11 브리핑 피드: 머리(올리기 · 모두 읽음) · 종류 칩 · 시간순 카드 · 올리기 시트 ── */
+.newspane { position: relative; }
+.news-head { flex: none; display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.news-head .primary { min-height: var(--tap); }
+.news-head .nh-read { margin-left: auto; min-height: var(--tap); font-size: var(--fs-xs); background: none; }
+.bf-chips { flex: none; display: flex; flex-wrap: nowrap !important; gap: 3px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.bf-chips button { flex: 1 0 auto; min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 4px 6px; border-radius: 999px; font-size: var(--fs-sm); white-space: nowrap; background: var(--p-bg); color: var(--p-muted); }
+.bf-chips button.on { background: var(--p-btn); color: var(--p-accent); border-color: var(--p-line-strong); font-weight: var(--fw-bold); }
+.cn { font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: 14px; min-width: 14px; padding: 0 3px; border-radius: 7px; text-align: center; background: var(--t-urgent); color: var(--t-urgent-ink); }
+.feed-sub { flex: none; display: flex; gap: 6px; margin-bottom: 6px; }
+.feed-sub button { min-height: var(--tap); font-size: var(--fs-xs); display: inline-flex; align-items: center; gap: 4px; }
+.bf { position: relative; }
+.bf-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.bf-badge { font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: 16px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--p-text-2); }
+.bf-badge.b-news { border-color: var(--p-warn-line); color: var(--p-warn); }
+.bf-badge.b-pulse, .bf-badge.b-task { border-color: var(--p-official-line); color: var(--p-official); }
+.bf-badge.b-buzz { border-color: var(--p-member-line); color: var(--p-member); }
+.bf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t-urgent); }
+.bf.urgent { box-shadow: inset 3px 0 0 var(--t-urgent); }
+.bf .who { font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.bf .bubble { margin-top: 2px; }
+.bf .ftask, .bf .ftask.urgent { margin: 0; padding: 0; border: 0; background: none; }
+.bf-buzzbtn { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; width: 100%; min-height: var(--tap); text-align: left; border: 0; border-radius: 0; background: none; padding: 0; font-size: var(--fs-md); }
+.bf-btitle { display: inline-flex; gap: 6px; align-items: baseline; min-width: 0; }
+.bf-bup { margin-left: auto; font-size: var(--fs-xs); color: var(--t-muted); white-space: nowrap; }
+.bf-buzzbtn .rel { flex-basis: 100%; }
+
+/* 올리기 시트: 한 장에서 사진 · 톤 · 시각 + 미리보기(맨 아래에서 올라오는 판) */
+.ps-wrap { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; }
+.ps-back { position: absolute; inset: 0; border: 0; border-radius: 0; padding: 0; background: rgba(0, 0, 0, .5); }
+.postsheet { position: relative; display: flex; flex-direction: column; max-height: 100%; min-height: 0; background: var(--t-bg); border-top: 1px solid var(--p-line-strong); border-radius: 12px 12px 0 0; box-shadow: 0 -6px 20px rgba(0, 0, 0, .35); }
+.ps-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px 4px; }
+.ps-head b { font-size: var(--fs-md); }
+.ps-left { font-size: var(--fs-xs); color: var(--t-muted); }
+.ps-x { margin-left: auto; min-width: var(--tap); min-height: var(--tap); font-size: var(--fs-lg); align-self: center; }
+.ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px 8px; }
+.ps-group h3, .ps-preview h3 { margin: 8px 0 4px; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--t-muted); }
+.ps-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-opt { min-height: var(--tap); padding: 4px 12px; border-radius: 999px; font-size: var(--fs-sm); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+.ps-opt.on { border-color: var(--p-accent); color: var(--p-accent); background: var(--t-accent-soft); font-weight: var(--fw-bold); }
+.ps-opt small { font-size: var(--fs-2xs); color: var(--p-warn); }
+.ps-opts.seg3 .ps-opt { flex: 1 1 0; min-width: 0; border-radius: 8px; }
+.ps-card { display: flex; gap: 10px; padding: 10px; border: 1px dashed var(--p-line-strong); border-radius: 8px; }
+.ps-card.empty { opacity: .6; }
+.ps-ph { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; text-align: center; background: repeating-linear-gradient(135deg, var(--p-surface-2) 0 6px, var(--p-bg) 6px 12px); }
+.ps-ph img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.ps-ph-t { font-size: var(--fs-2xs); color: var(--p-text-2); padding: 2px; word-break: keep-all; }
+.ps-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
+.ps-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ps-foot { flex: none; padding: 6px 12px 10px; border-top: 1px solid var(--line); background: var(--t-bg); }
+.ps-foot p { margin: 0 0 4px; }
+.ps-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.ps-acts button { min-height: var(--tap); }
+.ps-acts .primary { flex: 1 1 auto; max-width: 220px; }
