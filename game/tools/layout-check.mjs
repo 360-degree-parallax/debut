@@ -297,8 +297,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.start-form button.start-go').click();
   await page.waitForTimeout(80);
   await rec('프롤로그');
-  await adv();
-  if (await page.locator('.vn .fw-acts .fw-go').count()) await page.locator('.vn .fw-acts .fw-go').click();
+  await fwGo(); // 도착 장면 끝 → SET 2
+  await page.waitForTimeout(80);
   await adv();
   await rec('프롤로그 질문');
   await page.locator('.fw-acts .choice').first().click();

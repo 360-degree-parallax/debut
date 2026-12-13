@@ -122,9 +122,10 @@
   background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--t-surface) 85%, transparent) 45%, var(--t-surface)); }
 .vn-choices .t4-four .ti-name b { font-weight: 700; }
 /* 첫 화면: 이름 · 성별(2026-12-13) */
-.start-form { display: flex; flex-direction: column; gap: 18px; max-width: 420px; margin: 0 auto; padding: 48px 20px 32px; min-height: 100dvh; justify-content: center; box-sizing: border-box; }
+.start-form { display: flex; flex-direction: column; gap: 18px; max-width: 420px; margin: 0 auto; padding: 40px 4px 24px; min-height: min(560px, 80dvh); justify-content: center; box-sizing: border-box; }
 .start-form h1 { font-size: 1.3rem; margin: 0 0 6px; text-align: center; }
 .start-form .start-name { display: flex; flex-direction: column; gap: 6px; }
 .start-form .start-name input { min-height: var(--tap, 44px); font-size: 1rem; padding: 0 12px; }
 .start-form .start-go { min-height: 52px; margin-top: 8px; }
 .start-form .start-go:disabled { opacity: .45; }
+.start-form .pro-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
