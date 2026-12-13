@@ -196,7 +196,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
         <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
-        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
+        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={36} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
         {isMember(s, room)
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
           : <span class="chat-title"><b>{name}</b></span>}
@@ -215,7 +215,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
           );
         })}
         {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
-        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
       {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
@@ -278,7 +278,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: 
   return (
     <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
-      {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}

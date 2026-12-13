@@ -18,11 +18,14 @@ export const PhotoGlyph = () => (
   <svg class="pfp-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2.2" /><path d="M2.5 19.5 9 11l4 5 3-3.5 5.5 7z" /></svg>
 );
 
+/** 멤버 밖 사람 얼굴(LINK 인장, 사용자 2026-12-13) */
+const NPC_FACE: Record<string, string> = { ceo: 'roster/pixel/npc-bust/ceo/neutral.png' };
+
 /** 둥근 칸. who = 멤버 id면 멤버 색 · 사진 / 아니면 중립 색 + 바깥 · 단톡 모양. ring = 프로필 바뀜 고리(멤버 색). */
 export function Pfp({ who, photo, kind = 'member', ring, size = 44, label, name }: { who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string; name?: string }) {
   const c = kind === 'member' ? memberColor(who) : null;
   const src = kind === 'member' ? pfpPath(photo ?? '') : null;
-  const face = kind === 'member' && !src ? portraitOf(who) : null; // 진짜 프사 그림 전: 멤버 픽셀 얼굴(사용자 2026-12-13, LINK 인장)
+  const face = kind === 'member' && !src ? portraitOf(who) : who === 'ceo' ? NPC_FACE.ceo : null; // 진짜 프사 그림 전: 멤버 픽셀 얼굴(사용자 2026-12-13, LINK 인장)
   const sample = kind === 'member' && !src && !face && photo ? photoSample(photo) : null; // 얼굴도 없으면 예시 픽셀 장면
   const [bad, setBad] = useState<string | null>(null);
   const noArt = kind === 'member' && !(src && bad !== src) && !(face && bad !== face); // 진짜 그림 전(예시 장면 · 빈 칸): 이름 첫 글자를 덮어 멤버를 구분(U4)
