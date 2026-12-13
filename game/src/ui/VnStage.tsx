@@ -58,7 +58,7 @@ function Bust(p: { sl: Slot; front: boolean; solo: boolean; src: string; pixel: 
   const art = useArtSrc(p.pixel ? null : p.src);
   const url = p.pixel ? portraitUrl(p.src) : art.url;
   if (!url) return null;
-  const cls = `vn-bust slot-${p.sl} ${p.front ? 'front' : 'back'} ${p.solo ? 'solo' : ''} ${p.px ? 'vn-bust-px' : ''} ${p.pixel ? '' : 'vn-bust-il'}`;
+  const cls = `vn-bust slot-${p.sl} ${p.front ? 'front' : 'back'} ${p.solo ? 'solo' : ''} ${p.px ? 'vn-bust-px' : ''} vn-bust-il ${p.pixel ? 'vn-bust-dot' : ''}`; // 새 도트 상반신은 얼굴 클로즈업이라 일러스트처럼 틀 높이에 맞춤(2026-12-13)
   return <img class={cls} src={url} alt="" {...(p.px ? { width: 256 * p.k, height: 256 * p.k } : {})} onLoad={(e) => { if (p.pixel && (e.target as HTMLImageElement).naturalHeight >= 600) p.onBig(); }} />;
 }
 const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
@@ -187,7 +187,7 @@ export function VnStage(p: VnStageProps) {
   const hasChoices = atEnd && !!p.choices;
   const wide = vp.w >= 768;
   const reserved = 0; // 전체 화면 그림: 글 · 선택지는 그림 위에 얹음
-  const anyPixel = lines.some((l) => !!l.who && l.who !== 'manager' && !!vnBust(l.who)?.pixel); // 도트 상반신이 한 명이라도 있으면 예전처럼 틀 밖으로
+  const anyPixel = false; // 도트 상반신도 얼굴 클로즈업(2026-12-13) — 예전 「틀 밖으로 정수 배율」 배치는 쓰지 않음
   const lay = vnLayout({ vw: vp.w, vh: vp.h, reserved, bust: sceneBust, pixel: anyPixel });
   const scale = spriteScale(lay.frameW, vp.h / 0.58 * 0.5, cast.length);
   const stage = isStagePlace(vnPlace(p.art));
@@ -238,7 +238,7 @@ export function VnStage(p: VnStageProps) {
           {sceneBust && !lay.compact && (
             <div class={`vn-figs ${anyPixel ? '' : 'il'}`} aria-hidden="true">
               {figs.map((f) => {
-                const px = f.b.pixel && lay.k && bigPx !== f.b.src;
+                const px = false && bigPx !== f.b.src; // 정수 배율 배치 안 씀(위 anyPixel)
                 return <Bust key={f.b.src} sl={f.sl} front={f.front} solo={f.solo} src={f.b.src} pixel={f.b.pixel} px={!!px} k={lay.k} onBig={() => setBigPx(f.b.src)} />;
               })}
             </div>

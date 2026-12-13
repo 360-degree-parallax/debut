@@ -196,3 +196,5 @@
 
 /* 입력 칸(성별 · 이름)이 있는 장면: 그림을 훨씬 어둡게 깔아 칸만 보이게(2026-12-13 사용자) */
 .vn:has(.pro-field) .vn-dim { background: rgb(0 0 0 / .82); }
+/* 도트 얼굴 클로즈업(정사각, 2026-12-13): 일러스트 자리 그대로, 도트는 또렷하게 · 틀 폭을 넘지 않게 */
+.vn-bust.vn-bust-il.vn-bust-dot { image-rendering: pixelated; max-width: calc(var(--vn-fw, 366px) * .9); }

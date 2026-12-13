@@ -51,15 +51,20 @@ describe('정지 그림 찾기(cutout-web)', () => {
   });
 });
 
-describe('대화 상반신은 큰 일러스트를 먼저', () => {
-  it('일러스트가 있는 사람 · 기분 → pixel:false + 별칭 거침', () => {
-    expect(vnBust('T01', 'down', has)).toEqual({ src: 'roster/illustration/standing/T01/cutout-web/annoyed.webp', pixel: false });
-    expect(vnBust('ceo', 'ok', has)?.src).toBe('roster/illustration/standing/ceo/cutout-web/permission.webp');
-    expect(vnBust('T20', 'grin', has)?.src).toBe('roster/illustration/standing/T20/cutout-web/confident.webp'); // 도트 표정 이름 → smile
-    expect(vnBust('T01', undefined, has)?.src).toMatch(/cutout-web\/neutral\.webp$/);
-    expect(hasBust('T03', has)).toBe(true);
+describe('대화 상반신은 픽셀 먼저, 없으면 일러스트(사용자 2026-12-13)', () => {
+  it('픽셀 상반신이 있으면 pixel:true', () => {
+    expect(vnBust('T01', 'smile', has)?.pixel).toBe(true);
+    expect(vnBust('ceo', 'smile', has)?.src).toBe('roster/pixel/npc-bust/ceo/smile.png');
   });
-  it('일러스트가 없으면 도트 상반신, 둘 다 없으면 null · 매니저 null', () => {
+  it('픽셀이 없을 때 일러스트 → pixel:false + 별칭 거침', () => {
+    const ill = (p: string) => !p.includes('/pixel/') && ART.has(p);
+    expect(vnBust('T01', 'down', ill)).toEqual({ src: 'roster/illustration/standing/T01/cutout-web/annoyed.webp', pixel: false });
+    expect(vnBust('ceo', 'ok', ill)?.src).toBe('roster/illustration/standing/ceo/cutout-web/permission.webp');
+    expect(vnBust('T20', 'grin', ill)?.src).toBe('roster/illustration/standing/T20/cutout-web/confident.webp'); // 도트 표정 이름 → smile
+    expect(vnBust('T01', undefined, ill)?.src).toMatch(/cutout-web\/neutral\.webp$/);
+    expect(hasBust('T03', ill)).toBe(true);
+  });
+  it('일러스트가 없어도 도트 상반신, 둘 다 없으면 null · 매니저 null', () => {
     const px = vnBust('T01', 'smile', (p) => !p.includes('/illustration/'));
     expect(px?.pixel).toBe(true);
     expect(vnBust('T05', 'smile', has)?.pixel ?? true).toBe(true);
