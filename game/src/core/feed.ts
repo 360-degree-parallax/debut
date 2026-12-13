@@ -54,7 +54,7 @@ export interface FeedRules {
 }
 
 interface FanDef {
-  id: string; type: string; nick: string; handle: string; posts: string[];
+  id: string; type: string; nick: string; handle: string; /** 소개 한 줄(자리글 · Codex) */ bio?: string; posts: string[];
   quietLine: string; backLine: string; awayLine: string; coreLine: string;
   life: string[]; moods: Record<string, number>; start?: number;
 }
@@ -706,7 +706,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
+export interface PostView { /** 역할 이름(공식 · 멤버 · 팬 유형) · 핸들(팬 계정만, 없으면 null) */ role: string; handle: string | null; /** 멤버 글이면 멤버 id · 팬 글이면 팬 계정 id · 공식은 null(프사 · 프로필 이동용) */ authorId: string | null; /** 인용한 원글(있을 때만) */ quote: QuoteView | null; cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
@@ -726,6 +726,9 @@ const whenOf = (at: number, now: number) => {
   const d = Math.floor((now - at) / 60);
   return now < at ? '예약' : d < 1 ? '방금' : d < 24 ? `${d}시간 전` : `${Math.floor(d / 24)}일 전`;
 };
+
+/** 인용한 원글 한 줄(실제 글이 남아 있을 때만). */
+export interface QuoteView { id: string; author: string; text: string; cutId?: string }
 
 /** 글이 가리키는 사람(이름): 사진 속 · 걱정 댓글이 지목한 · 쓴 사람. 단체 사진이면 지목된 사람만 members에(전체를 한 명이 대신하지 않음). */
 export interface SubjectsView { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
@@ -751,6 +754,15 @@ export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string
   return p.lines.slice(0, Math.min(3, comments)).map((text, i) => ({ text, id: p.lineIds?.[i] ?? '' }));
 }
 
+/** 인용한 원글: 글 id가 가리키는 글이 지금 보이는 상태로 남아 있을 때만. 없으면 null(줄 · 숫자를 그리지 않음). */
+function quoteOf(st: GameState, p: FeedPost, now: number): QuoteView | null {
+  if (!p.quote) return null;
+  const o = st.feed?.posts.find((x) => x.id === p.quote);
+  if (!o || o.at > now || o.rx?.pending) return null;
+  const author = o.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : o.kind === 'member' ? nameOf(st, o.author) || '멤버' : fanDef(o.author)?.nick ?? '팬 계정';
+  return { id: o.id, author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
+}
+
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   const now = abs(st);
   const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
@@ -761,10 +773,18 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
       id: p.id, cutId: p.cutId, kind: p.kind, author, tag, photo: p.photo, text: p.text, likes, comments,
+      role: p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬', handle: p.kind === 'fan' ? fanDef(p.author)?.handle ?? null : null,
+      authorId: p.kind === 'official' ? null : p.author, quote: quoteOf(st, p, now),
       lines: visibleLines(p, now, R).map((l) => l.text), similar: Math.max(0, comments - 3),
       when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at || !!p.rx?.pending, ...relOf(st, p.sigId ?? p.signal),
     };
   });
+}
+
+/** 글 · 해석을 만든 사건 · 업무 원본 키(없으면 null). 같은 장면을 제목만 바꿔 다시 보이지 않게 묶는 기준. */
+function originOf(st: GameState, signal: string | null | undefined): string | null {
+  const sig = signal ? st.feed?.signals.find((x) => x.id === signal) : undefined;
+  return sig?.src ? `${sig.src.kind}:${sig.src.id}` : null;
 }
 
 /** 핫게 5: 최근 이틀 글 중 지금 추천이 많은 순. */
@@ -772,9 +792,12 @@ export function hotView(st: GameState, R: Rules): HotView[] {
   const now = abs(st);
   const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
   return (st.feed?.buzz ?? []).filter((b) => b.at <= now && now - b.at < 48 * 60)
-    .map((b) => ({ at: b.at, unread: b.at > seen.buzz, id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), ...relOf(st, b.signal) }))
+    .map((b) => ({ at: b.at, unread: b.at > seen.buzz, id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), origin: originOf(st, b.signal), ...relOf(st, b.signal) }))
     .sort((a, b) => b.up - a.up || a.id.localeCompare(b.id))
     .filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i) // 같은 제목은 하나만
+    // 같은 사건 · 업무 원본에서 나온 해석 제목은 대표 하나만(추천이 가장 큰 것, 위에서 정렬됨). 빈자리를 같은 소재로 채우지 않음.
+    .filter((h, _i, all) => { const o = h.origin; return o === null || all.find((x) => x.origin === o) === h; })
+    .map(({ origin: _o, ...h }) => h)
     .slice(0, R.feed.hot);
 }
 
@@ -852,4 +875,103 @@ export function tasksView(st: GameState): TaskView[] {
 
 export function notesView(st: GameState): { day: number; text: string }[] {
   return (st.feed?.notes ?? []).slice(-8).reverse().map((n) => ({ day: n.day, text: n.text }));
+}
+
+
+// ── PULSE 화면용(승인안 2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글 ─────────────
+export type FeedScope = 'all' | 'group' | 'fav';
+/**
+ * 피드에 실제로 나오는 글: 공개 시각이 지난 글만(예약 글은 시각 전까지 안 보임), 시간순(새 글 먼저).
+ * scope group = 공식 · 멤버 글 / fav = 관심 등록한 팬 계정 글 / all = 전부.
+ */
+export function feedView(st: GameState, R: Rules, scope: FeedScope = 'all', limit = 30): PostView[] {
+  const fav = new Set((st.feed?.fans ?? []).filter((f) => f.fav).map((f) => f.id));
+  return pulseView(st, R, 200)
+    .filter((p) => !p.scheduled)
+    .filter((p) => scope === 'all' || (scope === 'group' ? p.kind !== 'fan' : p.kind === 'fan' && !!p.authorId && fav.has(p.authorId)))
+    .sort((a, b) => b.at - a.at)
+    // 같은 원본(업무 · 사건)을 다룬 팬 글은 대표 하나만(좋아요 큰 쪽). 공식 · 멤버 글(직접 원문)과 원본 없는 글은 그대로 둠.
+    .filter((p, _i, all) => {
+      if (p.kind !== 'fan') return true;
+      const o = originOf(st, postSignal(st, p.id));
+      if (o === null) return true;
+      const same = all.filter((x) => x.kind === 'fan' && originOf(st, postSignal(st, x.id)) === o);
+      const best = same.reduce((a, b) => (b.likes > a.likes || (b.likes === a.likes && b.at > a.at) ? b : a));
+      return best === p;
+    })
+    .slice(0, limit);
+}
+const postSignal = (st: GameState, id: string) => { const p = st.feed?.posts.find((x) => x.id === id); return p ? p.sigId ?? p.signal : null; };
+
+/** 예약해 둔(아직 공개 전인) 공식 글. 없으면 null. */
+export function scheduledOfficial(st: GameState): { id: string; at: number; day: number; minute: number; text: string } | null {
+  const now = abs(st);
+  const p = (st.feed?.posts ?? []).filter((x) => x.kind === 'official' && x.at > now).sort((a, b) => a.at - b.at)[0];
+  return p ? { id: p.id, at: p.at, day: Math.floor(p.at / 1440), minute: p.at % 1440, text: p.text } : null;
+}
+
+/** 피드 맨 위 안내 한 줄. 검수 · 대응이 있으면 그것, 없으면 예약 확인, 없으면 글쓰기. 닫혀 있으면 null. */
+export type FeedNotice =
+  | { kind: 'review'; n: number; uid: string }
+  | { kind: 'response'; n: number; uid: string }
+  | { kind: 'scheduled'; at: number; day: number; minute: number }
+  | { kind: 'write'; left: number }
+  | { kind: 'rest' };
+export function feedNotice(st: GameState, R: Rules): FeedNotice | null {
+  if (!feedOpen(st, R)) return null;
+  const tasks = openTasks(st);
+  const rv = tasks.filter((t) => t.kind === 'draft');
+  if (rv.length) return { kind: 'review', n: rv.length, uid: rv[0]!.uid };
+  const rs = tasks.filter((t) => t.kind === 'troll');
+  if (rs.length) return { kind: 'response', n: rs.length, uid: rs[0]!.uid };
+  const sc = scheduledOfficial(st);
+  if (sc) return { kind: 'scheduled', at: sc.at, day: sc.day, minute: sc.minute };
+  const left = officialLeft(st, R);
+  return left > 0 ? { kind: 'write', left } : { kind: 'rest' };
+}
+
+/** 멤버 글 검수 한 건: 비공개 원문 · 사진 · 확인할 단서 · 선택마다 공개될 문구(막으면 null). 읽기만 한다(고르는 것만으로 올라가지 않음). */
+export interface ReviewPlan {
+  uid: string; member: string; memberId: string; original: string; cutId?: string; photoNote: string | null;
+  clues: string[];
+  publish: Record<DraftChoice, string | null>;
+  deadlineDay: number;
+}
+export function reviewPlan(st: GameState, uid: string): ReviewPlan | null {
+  const t = openTasks(st).find((x) => x.uid === uid && x.kind === 'draft');
+  if (!t) return null;
+  const d = D.drafts[t.item]!;
+  const cut = cutById(t.cutId);
+  const original = cut?.caption ?? d.text;
+  const fixed = cut ? cut.fixed ?? cut.caption : d.fixed;
+  // 단서: 글 틀에 적힌 위험 이유(있을 때만). 사진 첨부는 따로 알려 줌. 짐작해서 만들지 않음.
+  const clues = cut ? [] : d.risky && d.why ? [d.why] : [];
+  return {
+    uid, member: nameOf(st, t.member), memberId: t.member, original, cutId: cut?.id, photoNote: cut ? cut.alt : null,
+    clues, publish: { ok: original, fix: fixed, block: null }, deadlineDay: t.day,
+  };
+}
+
+/** 팬 계정 프로필. 첫 언급 = 이 계정이 남긴 가장 오래된 글(기록에 있을 때만, 없으면 null). 성장 지표 · 숨김 값은 없음. */
+export interface FanProfile {
+  id: string; nick: string; handle: string; type: string; interest: boolean; status: string; bio: string;
+  first: { day: number; text: string } | null; posts: PostView[];
+}
+export function fanProfile(st: GameState, R: Rules, id: string): FanProfile | null {
+  const def = fanDef(id);
+  const v = fansView(st, R).find((f) => f.id === id);
+  if (!def || !v) return null;
+  const mine = (st.feed?.posts ?? []).filter((p) => p.kind === 'fan' && p.author === id && p.at <= abs(st)).sort((a, b) => a.at - b.at);
+  const first = mine[0];
+  const posts = pulseView(st, R, 200).filter((p) => p.kind === 'fan' && p.authorId === id && !p.scheduled).slice(0, 8);
+  return {
+    id, nick: def.nick, handle: def.handle, type: def.type, interest: v.fav, status: v.status, bio: def.bio ?? '',
+    first: first ? { day: Math.floor(first.at / 1440), text: first.text } : null, posts,
+  };
+}
+
+/** 관심 등록을 켜거나 끔(이미 그 상태면 아무것도 안 함). 수첩의 팬 계정 즐겨찾기와 같은 값. */
+export function setFav(st: GameState, R: Rules, fan: string, on: boolean): void {
+  const a = ensureFeed(st, R).fans.find((f) => f.id === fan);
+  if (a) a.fav = on;
 }

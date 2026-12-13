@@ -1476,19 +1476,37 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await rec('POST 제안(없음)');
   await page.locator('.mtabs button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(60);
-  if ((await page.locator('.newspane .bf-chips button').count()) !== 2) errs.push('PULSE 탭: 칩이 PULSE · BUZZ 둘이 아님');
-  await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
-  await page.waitForTimeout(80);
-  await rec(await page.locator('.pulse .feed-list').count() ? 'PULSE 탭' : 'PULSE(안 열림)');
+  // PULSE 통합(2026-12-13): 윗줄 55px(로고 · 프로필 · 사진첩 · +) · 위 한 줄 PULSE · BUZZ · SCOOP · 피드 · 글 상세 · 팬 계정 · 멤버 글 검수 · 공식 글 · 기사
+  const pulseTab = async (label) => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await (typeof label === 'number' ? page.locator('.pu-subtabs button').nth(label) : page.locator('.pu-subtabs button', { hasText: label }).first()).click(); await page.waitForTimeout(80); };
+  const closePulseLayer = async () => { for (let i = 0; i < 4 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back, .pu-layer .pshelf > header button').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
+  if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 위 한 줄이 PULSE · BUZZ · SCOOP 셋이 아님');
+  const barH = await page.locator('.pu-bar').evaluate((e) => e.getBoundingClientRect().height).catch(() => 0);
+  if (Math.abs(barH - 55) > 1) errs.push(`PULSE 탭: 윗줄 높이 ${Math.round(barH)}px(55px이어야 함)`);
+  await pulseTab(0);
+  await rec(await page.locator('.pulse .feed-list').count() ? 'PULSE 탭(피드)' : 'PULSE(안 열림)');
+  await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
+  await rec('PULSE 프로필 메뉴');
+  await page.locator('.pu-menu button').nth(0).click(); await page.waitForTimeout(60);
+  await rec('PULSE 그룹 프로필');
+  await closePulseLayer();
+  // SCOOP(기사) · 스와이프 · 탭마다 읽음 따로
+  const unreadBefore = await page.locator('.pu-subtabs button.t-buzz .cn').count();
+  await pulseTab(2);
+  await rec(await page.locator('.pu .bf-news').count() ? 'PULSE 탭(SCOOP 기사)' : 'PULSE 탭(SCOOP 기사 없음)');
+  await page.evaluate(() => { const el = document.querySelector('.pu-body'); const mk = (t, x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(0, 300)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [mk(0, 120)], touches: [], bubbles: true })); });
+  await page.waitForTimeout(40);
+  void unreadBefore;
+  await page.evaluate(() => { const el = document.querySelector('.pu-body'); const mk = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(100)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [mk(300)], touches: [], bubbles: true })); });
+  await page.waitForTimeout(40);
+  if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'BUZZ' }).count())) errs.push('PULSE: 오른쪽으로 쓸어도 SCOOP → BUZZ로 안 옮겨 감');
   // 멤버 글 검수 카드: 시한 한 줄 + 메일 밑 「검수하러 가기」가 그 카드로 데려다 줌(P1)
   for (let i = 0; i < 3 && !(await page.locator('.ftask-deadline').count()); i++) { // 검수 카드는 밤마다 격일로 생김 — 열릴 때까지 하루씩
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
-    await page.locator('.mtabs button', { hasText: 'PULSE' }).click();
-    await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
-    await page.waitForTimeout(80);
+    await pulseTab(0);
   }
   if (await page.locator('.ftask-deadline').count()) {
     await rec('검수 카드(시한 줄)');
+    if (!(await page.locator('.pu-notice.k-review').count())) errs.push('PULSE 피드: 검수할 글이 있는데 위 안내 줄이 검수 안내가 아님');
     await page.locator('.mtabs button', { hasText: 'POST' }).click();
     await page.waitForTimeout(60);
     if (await page.locator('.po-row[data-case^="rv:"]').count()) { await page.locator('.po-row[data-case^="rv:"]').first().click(); await page.waitForTimeout(60); }
@@ -1496,34 +1514,95 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await rec('검수 요청 메일(바로가기)');
       await page.locator('.rv-go button').first().click();
       await page.waitForTimeout(120);
-      if (!(await page.locator('.bf-chips button[aria-selected="true"]', { hasText: 'PULSE' }).count())) errs.push('검수 바로가기: PULSE 탭으로 안 옮겨 감');
-      if (!(await page.locator('.bf .ftask-deadline').count())) errs.push('검수 바로가기: PULSE에 검수 카드가 안 보임'); // 카드 강조(.ftask-focus)는 Feed.tsx의 focus 상태라 POST에서 못 넘김 — 열린 질문
+      if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'PULSE' }).count())) errs.push('검수 바로가기: PULSE 피드로 안 옮겨 감');
+      if (!(await page.locator('.bf.ftask-focus .ftask-deadline').count())) errs.push('검수 바로가기: 그 카드가 강조되지 않음');
       await rec('검수 바로가기 도착');
     } else errs.push('검수 바로가기: 메일에 버튼이 없음');
-    await page.locator('.mtabs button', { hasText: 'PULSE' }).click();
-    await page.locator('.newspane .bf-chips button', { hasText: 'PULSE' }).click();
-    await page.waitForTimeout(60);
+    await pulseTab(0);
+    // 멤버 글 검수 전체 화면: 원문 · 단서 · 세 선택 · 공개될 문구 · 하단 최종 확인. 고르기만으로는 안 올라감 → 최종 확인 한 번
+    await page.locator('.ftask .primary').first().click();
+    await page.waitForTimeout(80);
+    if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
+    else {
+      await rec('멤버 글 검수(고르기 전)');
+      if (!(await page.locator('.pu-layer [data-confirm]').isDisabled())) errs.push('멤버 글 검수: 고르기 전인데 최종 확인이 눌림');
+      const posts0 = await page.locator('.pu-post').count();
+      await page.locator('.pu-seg button').nth(1).click();
+      await page.waitForTimeout(60);
+      await rec('멤버 글 검수(수정해서 고름 · 공개될 문구)');
+      if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
+      if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
+      const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();
+      if (!cb || cb.y + cb.height > h + 1) errs.push('멤버 글 검수: 최종 확인이 화면 밖');
+      await page.locator('.pu-seg button').nth(2).click();
+      await page.waitForTimeout(40);
+      if (!(await page.locator('.pu-publish', { hasText: '올리지 않아요' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
+      await page.locator('.pu-seg button').nth(0).click();
+      await page.waitForTimeout(40);
+      if ((await page.locator('.pu-post').count()) !== posts0) errs.push('멤버 글 검수: 고르기만 했는데 글이 올라감');
+      await page.locator('.pu-layer [data-confirm]').click();
+      await page.waitForTimeout(100);
+      if (await page.locator('.pu-layer').count()) errs.push('멤버 글 검수: 최종 확인 뒤에도 화면이 안 닫힘');
+      if (await page.locator('.ftask-deadline').count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
+    }
   } else await rec('검수 카드(없음)');
-  await page.locator('.news-head button.primary').click();
+  // 공식 글 화면: 윗줄 + → 사진 · 말투 · 시각 → 같은 화면 미리보기 → 하단 고정 예약
+  await pulseTab(0);
+  await page.locator('[data-pulse-write]').click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.postsheet').count() ? '올리기 시트(고르기 전)' : '올리기 시트(안 열림)');
-  if (!(await page.locator('.ps-foot .primary').isDisabled())) errs.push('올리기 시트: 고르기 전인데 올리기가 눌림');
+  await rec(await page.locator('.postsheet').count() ? '공식 글(고르기 전)' : '공식 글(안 열림)');
+  if (!(await page.locator('.ps-foot .primary').isDisabled())) errs.push('공식 글: 고르기 전인데 예약이 눌림');
   await page.locator('.ps-group').nth(0).locator('.ps-opt').nth(1).click();
   await page.locator('.ps-group').nth(1).locator('.ps-opt').first().click();
   await page.locator('.ps-group').nth(2).locator('.ps-opt:not([disabled])').last().click();
   await page.waitForTimeout(60);
-  await rec('올리기 시트(미리보기)');
-  if (await page.locator('.ps-foot .primary').isDisabled()) errs.push('올리기 시트: 셋 다 골랐는데 올리기가 안 눌림');
-  else await page.locator('.ps-foot .primary').click();
-  await page.waitForTimeout(60);
-  if (await page.locator('.postsheet').count()) errs.push('올리기 시트: 올린 뒤에도 안 닫힘');
-  await page.locator('.pulse .feed-sub button', { hasText: '팬 계정' }).click();
-  await rec(await page.locator('.fans').count() ? '팬 계정' : '팬 계정(안 열림)');
-  await page.locator('.fans .feed-head button').first().click();
-  await page.locator('.pulse .feed-sub button', { hasText: '사진첩' }).click();
+  await rec('공식 글(미리보기)');
+  const prev1 = await page.locator('.pu-live').innerText();
+  await page.locator('.ps-group').nth(1).locator('.ps-opt').nth(1).click();
+  await page.waitForTimeout(40);
+  if ((await page.locator('.pu-live').innerText()) === prev1) errs.push('공식 글: 말투를 바꿨는데 미리보기가 그대로');
+  const fb = await page.locator('.ps-foot .primary').boundingBox();
+  if (!fb || fb.y + fb.height > h + 1) errs.push('공식 글: 예약 버튼이 화면 밖');
+  if (await page.locator('.ps-foot .primary').isDisabled()) errs.push('공식 글: 셋 다 골랐는데 예약이 안 눌림');
+  else { await page.locator('.ps-foot .primary').dblclick(); }
+  await page.waitForTimeout(80);
+  if (await page.locator('.postsheet').count()) errs.push('공식 글: 예약한 뒤에도 안 닫힘');
+  await rec('공식 글(예약한 뒤 피드)');
+  if (await page.locator('[data-pulse-write]').isEnabled() && !(await page.locator('.pu-notice.k-scheduled').count()) && !(await page.locator('.pu-notice.k-review').count())) errs.push('공식 글: 예약했는데 위 안내 줄이 예약 확인이 아님');
+  // 글 상세(반응 보기 → 대표 댓글) · 팬 계정(프로필) · 사진첩 · 뒤로 = 피드 스크롤 그대로
+  await pulseTab(0);
+  const reactBtn = page.locator('.pu-react').first();
+  if (await reactBtn.count()) {
+    await page.locator('.pu-list').first().evaluate((e) => { e.scrollTop = 40; });
+    const st0 = await page.locator('.pu-list').first().evaluate((e) => e.scrollTop);
+    await reactBtn.click(); await page.waitForTimeout(80);
+    await rec('PULSE 글 상세(반응 보기)');
+    if (await page.locator('.pu-layer .pu-comments li.top').count() === 0 && await page.locator('.pu-layer .pu-comments li').count()) errs.push('글 상세: 대표 댓글 표시가 없음');
+    await page.locator('.pu-layer .pu-back').first().click(); await page.waitForTimeout(60);
+    const st1 = await page.locator('.pu-list').first().evaluate((e) => e.scrollTop);
+    if (st1 !== st0) errs.push(`글 상세: 뒤로 갔는데 피드 스크롤이 ${st0} → ${st1}`);
+  } else await rec('PULSE 글 상세(반응 없음)');
+  await closePulseLayer();
+  await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
+  await page.locator('.pu-menu button').nth(1).click(); await page.waitForTimeout(60);
+  await rec('PULSE 관심 팬(목록)');
+  if ((await page.locator('.pu-fanrow').count()) !== 8) errs.push('관심 팬: 팬 계정이 8명이 아님');
+  await page.locator('.pu-fanrow').first().click(); await page.waitForTimeout(80);
+  await rec('팬 계정(프로필)');
+  if (!(await page.locator('.pu-cover').count()) || !(await page.locator('.pu-av76').count())) errs.push('팬 계정: 커버 · 76px 프사가 없음');
+  const av = await page.locator('.pu-av76 .pu-av-f').boundingBox();
+  if (!av || Math.abs(av.width - 76) > 1) errs.push(`팬 계정: 프사 크기 ${av ? Math.round(av.width) : '?'}px(76px)`);
+  await page.locator('.pu-switch').click(); await page.waitForTimeout(60);
+  if ((await page.locator('.pu-switch').getAttribute('aria-checked')) !== 'true') errs.push('팬 계정: 관심을 눌러도 안 켜짐');
+  await rec('팬 계정(관심 켬)');
+  await page.locator('.pu-layer .pu-back').first().click(); await page.waitForTimeout(60);
+  if (!(await page.locator('.pu-pill').count())) errs.push('관심 팬: 켠 관심 표시가 목록에 안 보임');
+  await closePulseLayer();
+  await page.locator('[data-pulse-album]').click();
   await page.waitForTimeout(60);
   await rec('사진첩');
-  await page.locator('.newspane .bf-chips button', { hasText: 'BUZZ' }).click();
+  await closePulseLayer();
+  await page.locator('.pu-subtabs button', { hasText: 'BUZZ' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();

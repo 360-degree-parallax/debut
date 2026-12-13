@@ -34,7 +34,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
@@ -493,6 +493,8 @@ export const act = logged({
     review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),
+    /** 관심 등록을 켜고 끔(수첩 팬 계정 즐겨찾기와 같은 값, 이미 그 상태면 그대로) */
+    interest: (st: GameState, fan: string, on: boolean) => setFav(st, R, fan, on),
     seen: (st: GameState) => { feedRelease(st, R); seenFeed(st); },
     tab: (st: GameState, tab: 'pulse' | 'buzz') => { feedRelease(st, R); seenTab(st, tab); }, // 칸을 열었음(안 읽은 글 세기, W04)
   },

@@ -642,6 +642,8 @@ export interface FeedPost {
   sigId?: string;
   /** 댓글 줄마다 붙인 뜻 id(lines와 같은 순서). 사건 조건이 글귀 대신 읽음. 없는 줄은 ''. */
   lineIds?: string[];
+  /** 이 글이 인용한 원글(글 id). 실제 기록이 있을 때만 채움 — 없으면 화면은 인용 줄을 그리지 않는다. */
+  quote?: string;
   /** 예약한 공식 글의 반응 계획. pending이 참인 동안은 공개 전이라 신호 · BUZZ · 여론 · 좋아요가 없다(feedRelease가 한 번만 풀음). */
   rx?: { pending: boolean; kind: string; who: string[]; mult: number; subjects: PostSubjects };
 }

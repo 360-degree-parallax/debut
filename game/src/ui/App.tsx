@@ -50,7 +50,7 @@ import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { Post, postTabBadge } from './Post';
-import { mailMeta } from '../core/feed';
+import { mailMeta, tasksView } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { getWallet } from './wallet-store';
 import { pulseTabBadge, type Badge } from './badges';
@@ -142,6 +142,7 @@ export function App() {
     try { localStorage.setItem(KEY, serialize(st.current)); } catch { /* 저장 못 하는 환경이면 이번 창에서만 진행 */ }
     setN((n) => n + 1);
   };
+  const [pulseFocus, setPulseFocus] = useState<{ uid: string; n: number } | null>(null); // POST 검수 메일 → PULSE 검수 카드 강조
   const run: Run = (f) => { f(st.current); redraw(); };
   /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 화면은 그 결과 카드를 주사위 연출로 보여 줄 뿐. */
   const choose: Choose = (inc, opt) => run((x) => {
@@ -275,8 +276,8 @@ export function App() {
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         {tab === 'mail'
-          ? <Post s={s} run={run} goNote={goNoteHome} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
-          : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
+          ? <Post s={s} run={run} goNote={goNoteHome} goPulse={() => { const uid = tasksView(s).find((t) => t.kind === 'draft')?.uid; if (uid) setPulseFocus((f) => ({ uid, n: (f?.n ?? 0) + 1 })); setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+          : <NewsPane s={s} run={run} mode="pulse" focus={pulseFocus} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         <aside>
           <MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
