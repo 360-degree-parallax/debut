@@ -66,7 +66,7 @@
 .is-scene .g-botch .grade { color: var(--t-bad); }
 .is-scene .ch { font-family: var(--font-num); }
 .is-scene .ch.up { background: var(--t-good-soft); color: var(--t-good); }
-.is-scene .ch.down { background: var(--t-urgent-soft); color: var(--t-bad); }
+.is-scene .ch.down { background: var(--t-surface-3); color: var(--t-down); }
 .is-scene .rel-note { color: var(--t-grow); }
 /* 장면 아래 캐스팅(창업 첫 주)은 예전 종이 면 그대로 */
 .is-scene > section, .is-scene .casting { color: var(--p-text); }
@@ -123,7 +123,7 @@
 .peek-skills em { font-style: normal; font-family: var(--font-num); min-width: 2.6em; text-align: right; }
 .peek-skills small { font-family: var(--font-num); color: var(--t-muted); }
 .peek-skills small.up { color: var(--t-good); }
-.peek-skills small.down { color: var(--t-bad); }
+.peek-skills small.down { color: var(--t-down); }
 .slots { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .slot { display: flex; gap: 8px; width: 100%; min-height: 44px; height: 100%; padding: 6px 8px; text-align: left; background: var(--t-surface); border: 1px solid var(--t-line); border-radius: var(--r-sm); color: var(--t-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .slot.empty { border-style: dashed; color: var(--t-muted); background: transparent; }
@@ -176,7 +176,7 @@
 .nr-ch { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .nr-ch i { font-style: normal; font-family: var(--font-num); font-size: var(--fs-xs); padding: 0 5px; background: var(--t-surface-2); color: var(--t-text-2); }
 .nr-ch i.up { color: var(--t-good); }
-.nr-ch i.down { color: var(--t-bad); }
+.nr-ch i.down { color: var(--t-down); }
 .night-note { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--t-grow); }
 .night-goal { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); display: flex; gap: 8px; }
 .night-goal span { flex: none; font-weight: var(--fw-bold); color: var(--t-accent); }
@@ -195,7 +195,7 @@
 .wf2 .brief .scene-text p { max-width: 25em; }
 
 /* 첫 이틀 튜토리얼(DEC-114) */
-.t4-note, .t4-rec, .t4-link { border-left: 2px solid var(--t-line, #2b2c30); padding: 4px 0 4px 10px; margin: 8px 0; }
+.t4-note, .t4-rec, .t4-link { border-left: 2px solid var(--t-line); padding: 4px 0 4px 10px; margin: 8px 0; }
 .t4-line { margin: 2px 0; font-size: 0.92rem; }
 .t4-line b { margin-right: 6px; color: var(--t-accent, inherit); }
 .t4-hint { margin: 4px 0 0; font-size: 0.85rem; color: var(--t-accent, inherit); }

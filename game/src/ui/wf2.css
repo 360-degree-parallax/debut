@@ -102,7 +102,7 @@
 .fxchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fxchip { font-style: normal; font-size: var(--fs-xs); padding: 2px 8px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-text-2); white-space: nowrap; }
 .fxchip.up { background: var(--t-good-soft); color: var(--t-good); }
-.fxchip.down { background: var(--t-urgent-soft); color: var(--t-bad); }
+.fxchip.down { background: var(--t-surface-3); color: var(--t-down); }
 .fxchip.warn { background: var(--t-chance-soft); color: var(--t-warn); }
 .wc-more { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px solid var(--t-line); }
 .wc-reason { font-size: var(--fs-sm); line-height: 1.5; color: var(--t-text-2); }
@@ -132,7 +132,7 @@
 .chl-what { margin-left: auto; font-size: var(--fs-sm); color: var(--t-muted); }
 .chl-by { font-family: var(--font-num); font-size: var(--fs-md); }
 .chl-by.up { color: var(--t-good); }
-.chl-by.down { color: var(--t-bad); }
+.chl-by.down { color: var(--t-down); }
 .chl li.chl-more { justify-content: center; min-height: 0; padding: 2px 0; background: transparent; font-size: var(--fs-xs); color: var(--t-muted); }
 .wf2 .night { margin: 0; }
 .night-tail { padding: 4px 0 6px; }

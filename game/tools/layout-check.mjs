@@ -4,7 +4,7 @@
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 ·
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 소식 PULSE · 올리기 · 팬 계정 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
-// 테마(다크 · 라이트)마다 한 바퀴씩(localStorage `debut-theme`를 넣고 불러옴). 하나만: LAYOUT_THEMES=light.
+// 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) ==
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
 const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .contact, .fchip, .pickback, .hero-m';
-const THEMES = (process.env.LAYOUT_THEMES ?? 'dark,light').split(',').map((t) => t.trim()).filter(Boolean);
+const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
@@ -97,11 +97,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto(URL_ + '?dev&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
-  await page.evaluate((t) => { localStorage.clear(); localStorage.setItem('debut-theme', t); }, theme);
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('debut-theme', 'light'); /* 옛 값은 무시되는지 같이 확인 */ });
   await page.reload();
   await page.waitForTimeout(200);
   const got = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (got !== theme) errs.push(`테마가 ${theme}가 아니라 ${got}`);
+  if (got !== 'mono') errs.push(`테마가 mono가 아니라 ${got}`);
   let shot = 0;
   // 비주얼 노벨 대화(VnStage): 선택지는 마지막 줄 뒤에 뜸 — 「다음」(.fw-next)을 끝까지 눌러 선택지까지 간다(타자 효과는 webdriver에서 꺼짐)
   const adv = async () => {
@@ -398,9 +398,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
   // DAY 2 21:47 표승재 LINK(Codex 확정 원고 2026-12-13): 답 셋 → 전화. ①②는 매니저가 다시 걸어 바로 연결(통화 중 → 「통화 종료」), ③은 승재가 걸어 와 「받기」만. 끝나면 승재 방으로 돌아옴.
-  // 테마마다 다른 가지를 봄(dark = ① 다시 발신, light = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.
+  // 화면 너비마다 다른 가지를 봄(좁은 폰 = ① 다시 발신, 768 이상 = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.
   {
-    const pick = process.env.LAYOUT_D2 ?? (theme === 'light' ? 'favor' : 'redial');
+    const pick = process.env.LAYOUT_D2 ?? (w >= 768 ? 'favor' : 'redial');
     const opts = page.locator('.chat-opts .chat-opt');
     if ((await opts.count()) === 3) {
       await opts.nth({ redial: 0, ask: 1, favor: 2 }[pick]).click();

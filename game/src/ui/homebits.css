@@ -16,7 +16,7 @@
 .mood.m-up { background: var(--t-good-soft); border-color: var(--t-good); }
 .mood.m-up b { border-bottom: 1.5px solid var(--t-text); border-radius: 0 0 6px 6px; }
 .mood.m-mid b { height: 0; border-bottom: 1.5px solid var(--t-text); bottom: 4px; }
-.mood.m-tense { background: var(--t-warn-soft, rgba(214, 193, 140, .14)); border-color: var(--t-warn); }
+.mood.m-tense { background: var(--t-warn-soft); border-color: var(--t-warn); }
 .mood.m-tense b { border-top: 1.5px solid var(--t-text); border-radius: 6px 6px 0 0; bottom: 3px; }
 
 .wc-gut { display: flex; align-items: center; }

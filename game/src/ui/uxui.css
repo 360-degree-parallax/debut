@@ -49,8 +49,9 @@
 /* 정산서 「1만 원 미만」: 숫자 칸 글자 간격 없이 한 덩어리 */
 .small-money { display: inline; font-family: var(--font-body); white-space: nowrap; letter-spacing: 0; }
 
-/* ── 주 버튼 = 금 면(--t-accent). 한 화면에 「다음에 누를 것」 하나만 쓰는 것은 화면마다 지킴 ───── */
+/* ── 주 버튼 = 흰 면(반전)(--t-accent). 한 화면에 「다음에 누를 것」 하나만 쓰는 것은 화면마다 지킴 ───── */
 button.primary, .wrap.app button.primary { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); }
+button.primary:disabled, .wrap.app button.primary:disabled { background: transparent; color: var(--t-muted); border-color: var(--t-line-strong); opacity: 1; } /* 잠긴 주 버튼: 흰 면이 아니라 윤곽선만 */
 button.primary .nm small, button.primary small { color: inherit; opacity: .85; }
 
 /* ── DEC-135 P2 결과 카드: 큰 요약 한 덩어리(도장 · 그림 위 +N) → 한 줄 → 접힌 자세히. 상자는 카드 한 겹, 금 면 없음(금 면 = 다음 버튼 하나) ───── */
