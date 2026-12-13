@@ -1679,7 +1679,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.goto(URL_ + '?dev&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
   await page.waitForTimeout(250);
   await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
-  const newBefore = await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')));
+  // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음
+  const snap = () => page.locator('.chat-room').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-room'), `${e.classList.contains('has-new')}|${e.querySelector('.chat-prev')?.textContent ?? ''}|${e.textContent}`])));
+  const before = await snap();
   await page.evaluate(() => {
     const n = Date.now();
     localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 8 * 3600000, dueAt: n - 3 * 3600000 }, lastDate: null }));
@@ -1688,7 +1690,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(150);
   await openLink(page, '.chat-room.has-new');
   // 선톡이 온 방 = 넣기 전엔 안 읽음이 아니던 방(글은 초안이라 낱말로 찾지 않음)
-  const fresh = (await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')))).filter((r) => !newBefore.includes(r));
+  const mid = await snap();
+  const fresh = Object.keys(mid).filter((r) => mid[r].startsWith('true|') && mid[r] !== before[r]);
   const dmRoom = page.locator(fresh.length ? fresh.map((r) => `.chat-room.has-new[data-room="${r}"]`).join(', ') : '.chat-room.has-new[data-room="__none__"]');
   await rec(await dmRoom.count() === 1 ? '실시간 선톡(LINK 대화 목록 · 안 읽음)' : '실시간 선톡(LINK에 안 보임)');
   if (await dmRoom.count() !== 1) errs.push(`실시간 선톡: 안 읽음 대화 ${await dmRoom.count()}개(1개여야 함, DEC-152 ①)`);
@@ -1705,8 +1708,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     });
     await page.waitForTimeout(150);
     await openLink(page, '.chat-room');
-    const again = (await page.locator('.chat-room.has-new').evaluateAll((els) => els.map((e) => e.getAttribute('data-room')))).filter((r) => !newBefore.includes(r));
-    if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 첫 통은 읽었으니 새로 안 읽음이 된 방이 있으면 두 번째
+    await page.waitForTimeout(80);
+    const after = await snap();
+    const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
+    if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
   }
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();
