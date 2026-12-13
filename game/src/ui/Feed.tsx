@@ -34,17 +34,22 @@ const CHIP_OF: Record<Kind, Chip> = { mail: 'mail', system: 'mail', news: 'news'
 const UI = feedUi.sheet;
 
 /** 브리핑 탭 전체(U11): 메일 · 기사 · PULSE · BUZZ를 시간순 피드 하나로. 종류 칩으로 거르고, 급한 것 · 안 읽은 것은 맨 위. item = 메일 · 기사 한 건 그리기(App의 사건 선택지 그대로). */
-export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
-  const [chip, setChip] = useState<Chip>('all');
+export type NewsMode = 'pulse' | 'mail';
+/** 홈 A 하단 탭: PULSE = PULSE · BUZZ 칩, 메일 = 메일 · 기사 칩. mode가 없으면 예전처럼 전체 칩 다섯. */
+const MODE_CHIPS: Record<NewsMode, [Chip, string][]> = { pulse: [['pulse', 'PULSE'], ['buzz', 'BUZZ']], mail: [['mail', '메일'], ['news', '기사']] };
+export function NewsPane({ s, run, item, mode }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; mode?: NewsMode }) {
+  const chips = mode ? MODE_CHIPS[mode] : CHIPS;
+  const [chip, setChip] = useState<Chip>(chips[0]![0]);
   const [sheet, setSheet] = useState(false);
   const [fans, setFans] = useState(false);
   const [album, setAlbum] = useState<true | Cut | null>(null);
+  useEffect(() => { setChip(chips[0]![0]); setFans(false); setAlbum(null); }, [mode]);
   const open = feedOpen(s, R);
   const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
   const tasks = tasksView(s);
   const badge = s.feed?.badge ?? 0;
-  const cur = open || chip === 'all' || chip === 'mail' || chip === 'news' ? chip : 'all';
+  const cur = mode ? (chips.some(([k]) => k === chip) ? chip : chips[0]![0]) : open || chip === 'all' || chip === 'mail' || chip === 'news' ? chip : 'all';
   // 칩마다 안 읽은 수: 메일 = 메일 · 알림 / 기사 / PULSE = 답할 일 + 팬 계정 변화 + 새 글 / BUZZ = 새 글(실제로 센 값만)
   const count: Record<Chip, number> = {
     all: 0, mail: unreadMail(s, ['mail', 'system']), news: unreadMail(s, ['news']),
@@ -56,7 +61,7 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
     : c === 'mail' ? unreadMail(s, ['mail', 'system']) : c === 'news' ? unreadMail(s, ['news']) : c === 'pulse' ? u.posts : u.buzz);
   // 보고 있는 PULSE · BUZZ 칩의 새 글은 바로 읽은 것으로(표시값만 바뀜)
   useEffect(() => {
-    if (cur === 'pulse' || cur === 'buzz') run((x) => act.feed.tab(x, cur));
+    if (open && (cur === 'pulse' || cur === 'buzz')) run((x) => act.feed.tab(x, cur));
   }, [cur, u.posts, u.buzz]);
   const go = (c: Chip) => { setChip(c); setFans(false); setAlbum(null); };
   const readAll = () => run((x) => {
@@ -110,9 +115,9 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
       </div>
     );
   return (
-    <section class="pane pane-news newspane">
+    <section class="pane pane-news newspane" data-news={mode}>
       <div class="news-head">
-        {(open || socialLocked) && (
+        {(open || socialLocked) && mode !== 'mail' && (
           <button class="primary" disabled={!left} onClick={() => setSheet(true)}>
             올리기(남은 {left}){!open ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
           </button>
@@ -120,7 +125,7 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
         <button class="ghost nh-read" disabled={clearable(cur) === 0} onClick={readAll}>모두 읽음</button>
       </div>
       <div class="bf-chips" role="tablist" aria-label="소식">
-        {CHIPS.map(([k, label]) => (
+        {chips.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => go(k)}>
             {label}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
           </button>
@@ -133,7 +138,7 @@ export function NewsPane({ s, run, item }: { s: GameState; run: Run; item: (m: M
 }
 
 /** PULSE 글 한 건의 안쪽(보낸 이 · 사진 · 글 · 반응). */
-function PostBody({ p, setAlbum }: { p: PostView; setAlbum: (c: Cut) => void }) {
+export function PostBody({ p, setAlbum }: { p: PostView; setAlbum: (c: Cut) => void }) {
   return (
     <>
       <div class="post-head"><b>{p.author}</b><span class="post-info"><span class="ptag">{p.kind === 'official' && <SignalIcon name="account-official" />}{p.tag}</span><span class="when">{p.when}</span></span></div>
@@ -359,7 +364,7 @@ function Buzz({ s }: { s: GameState }) {
 }
 
 /** 글이 가리키는 멤버 · 실제 근원(업무 결과 · 사건). 둘 다 없으면 아무것도 그리지 않음. */
-function Rel({ members, src }: { members: string[]; src: SrcView | null }) {
+export function Rel({ members, src }: { members: string[]; src: SrcView | null }) {
   if (!members.length && !src) return null;
   return (
     <div class="rel">

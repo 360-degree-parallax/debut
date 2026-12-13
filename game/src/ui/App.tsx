@@ -36,7 +36,7 @@ import { MonthBook } from './MonthBook';
 import { ActivityOverlay } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
-import { DayHand, useHandMode } from './DayHand';
+import { DayHand, useHandMode, type HomeLinks } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
@@ -52,7 +52,7 @@ import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { attendBadge, getWallet, useWallet } from './wallet-store';
-import { newsTabBadge, type Badge } from './badges';
+import { mailTabBadge, pulseTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
 import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
@@ -83,11 +83,17 @@ export { fmtMan } from './num';
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
-// 아래 탭 다섯(DEC-080): 오늘(장면) · 채팅(LINK) · 소식 · 수첩 · 나. 휴대폰 · PC 같은 구조.
-type Tab = 'today' | 'chat' | 'news' | 'note' | 'me';
-const TABS: [Tab, string][] = [['today', '스케줄'], ['chat', '메시지'], ['news', '브리핑'], ['note', '멤버'], ['me', '회사']];
-/** 아래 탭 픽셀 아이콘(public/icons, DEC-107): 장식 */
-const TAB_ICON: Record<Tab, string> = { today: 'tab-today', chat: 'tab-link', news: 'tab-news', note: 'tab-notebook', me: 'tab-me' };
+// 아래 탭 다섯(홈 A, 2026-12-13): 홈 · LINK · PULSE · 메일 · 사무실. 수첩(note)은 탭 줄에 없고 홈 윗줄 「수첩」 단추로만 연다. 각 탭은 그 서비스의 첫 화면.
+type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'note' | 'me';
+const TABS: [Tab, string][] = [['today', '홈'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', '메일'], ['me', '사무실']];
+/** 아래 탭 선 아이콘(시안 모양, 장식) */
+const TAB_PATH: Partial<Record<Tab, string>> = {
+  today: 'M3 10L12 3L21 10V21H15V14H9V21H3Z',
+  chat: 'M4 4H20Q22 4 22 6V16Q22 18 20 18H10L4 22V18Q2 18 2 16V6Q2 4 4 4M7 11h1m4 0h1m4 0h.2',
+  pulse: 'M2 12H6L10 3L14 21L18 12H22',
+  mail: 'M2 5H22V19H2ZM2 6L12 14L22 6',
+  me: 'M4 21V3H16V21M16 10H21V21H2M8 7H12M8 11H12M8 15H12',
+};
 const CHAT_CH = ['dm', 'group'] as const;
 const NEWS_CH = ['mail', 'news', 'system'] as const;
 type Run = (f: (s: GameState) => unknown) => void;
@@ -122,7 +128,8 @@ export function App() {
   const [speed, setSpeed] = useState(1);
   const [requestedTab, setTab] = useState<Tab>('today');
   const [noteWant, setNoteWant] = useState<{ id: string; n: number } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
-  const [chatWant, setChatWant] = useState<{ room: string; n: number } | null>(null); // 첫 7일 대화 버튼이 열 채팅 방
+  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
+  const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
   const revealRef = useRef<typeof reveal>(null);
@@ -181,10 +188,13 @@ export function App() {
   const goFw = (t: FwTarget) => {
     if (t.tab === 'chat' && chatLocked) return;
     if (t.room) setChatWant({ room: t.room, n: (chatWant?.n ?? 0) + 1 });
-    setTab(t.tab);
+    setTab(t.tab === 'news' ? 'pulse' : t.tab); // 첫 7일 「소식」 단추 = 홈 A의 PULSE 탭
     scrollTo(0, 0);
     if (t.focus) setTimeout(() => document.querySelector(t.focus === 'casting' ? '.casting' : '.pane-today .choices:not(.fw-acts)')?.scrollIntoView({ block: 'start' }), 60);
   };
+  /** 홈 소식 · 사건에서 연 LINK 방: 뒤로 가면 홈으로. */
+  const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
+  const goNoteHome = () => { setTab('note'); scrollTo(0, 0); };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -192,7 +202,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), news: newsTabBadge(s), note: null, me: attendBadge(wallet) };
+  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), pulse: pulseTabBadge(s), mail: mailTabBadge(s), note: null, me: attendBadge(wallet) };
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -253,15 +263,15 @@ export function App() {
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     : lifeAct;
   return (
-    <div class={`wrap app tab-${tab}`}>
+    <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar s={s} />
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
-        <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
+        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
+        <NewsPane s={s} run={run} mode={tab === 'mail' ? 'mail' : 'pulse'} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         <aside>
-          <MePane s={s} run={run} dev={DEV} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
+          <MePane s={s} run={run} dev={DEV} goNote={goNoteHome} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} />
           <Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} />
         </aside>
       </main>
@@ -271,8 +281,8 @@ export function App() {
         {TABS.map(([t, label]) => {
           const locked = t === 'chat' && chatLocked;
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { setTab(t); scrollTo(0, 0); }}>
-              <i class="pxi" data-i={TAB_ICON[t]} aria-hidden="true" />{label}
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+              <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {locked ? <TutorialLock day={unlockDay(s, 'link', R)} /> : <BadgeMark b={count[t]} />}
             </button>
           );
@@ -376,7 +386,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 }
 
 // ── 오늘 ───────────────────────────────────────────
-function Today({ s, run, choose, goChat, goFw, goRoom, todo }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[] }) {
+function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[]; home: HomeLinks }) {
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
@@ -392,7 +402,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo }: { s: GameState; r
       <section class="today pane pane-today is-scene">
         <FirstWeek s={s} run={run} go={goFw} />
         <TutPlay s={s} run={run} go={goFw} slot={s.phase === 'night' ? 'night' : 'morning'} />
-        <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} after={<>
+        <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} home={home} after={<>
           {castVisible(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
           {today.length > 0 && (
             <details class="more-results">
