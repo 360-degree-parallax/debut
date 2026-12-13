@@ -1,5 +1,4 @@
 import { render } from 'preact';
-import { Album } from './ui/pulse/Album';
 import { App } from './ui/App';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
@@ -10,7 +9,7 @@ import './ui/ux-small.css'; /* UX 점검(2026-12-13) 작은 개선 모음 */
 
 const root = document.getElementById('app')!;
 if (import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('pulseDemo')) {
-  void import('./ui/pulse/demo').then(({ samples, testStore }) => {
+  void Promise.all([import('./ui/pulse/demo'), import('./ui/pulse/Album')]).then(([{ samples, testStore }, { Album }]) => {
     render(<Album demo cuts={samples} store={testStore()} />, root);
   });
 } else {

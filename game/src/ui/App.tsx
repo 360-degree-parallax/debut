@@ -14,26 +14,16 @@ import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type Change, type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
 import { deserialize, serialize } from '../core/save';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
-import { DevPanel } from '../dev/DevPanel';
 import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
-import { EvalScene } from './EvalScene';
-import { MockEval } from './MockEval';
 import { SIGNPOST_TEXT } from '../core/signpost-state';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
-import { Casting, FirstDayTeam, FixedIntro, Prologue, Prologue4, Selection, WeekBook } from './Opening';
-import { TutPlay } from './TutScene';
-import { FirstWeek } from './FirstWeek';
 import { tutPick } from '../core/tutscene';
-import { VnStage } from './VnStage';
 import { fwPick, type FwTarget } from '../core/firstweek';
-import { Week } from './Week';
 import { ResultBody } from './ResultCard';
-import { MonthBook } from './MonthBook';
-import { ActivityOverlay } from './Activity';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode, type HomeLinks } from './DayHand';
@@ -44,33 +34,62 @@ import { attendPopAllowed, attendPopShown, markAttendPop, takeMeRequest, useMeRe
 import { attendState } from '../core/wallet';
 import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
-import { Attendance } from './Attendance';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
-import { CompanyScene, companyOffer } from './Company';
-import { NewsPane } from './Feed';
-import { Post, postTabBadge } from './Post';
 import { mailMeta, tasksView } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { getWallet } from './wallet-store';
 import { pulseTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
-import { Chat, IncomingCall } from './Chat';
-import { Storefront } from './Office';
-import { MePane } from './Me';
-import { Notebook } from './Notebook';
 import { TutorialLock } from './TutorialLock';
 import { Coach } from './Coach';
-import { GroupVoteScene } from './Naming';
 import { groupVoteOpen } from '../core/naming';
-import { LifeOverlay, PressNote } from './Life';
 import { pendingLife } from '../core/life-night';
-import { ConceptMeeting, RoleMeeting } from './Team';
-import { SongWork } from './SongWork';
 import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
 import { Clock, Dur, Num, Pct } from './num';
+import { postCounts } from '../core/post';
+import { badgeOf } from './badges';
+import { lazyComp, preloadIdle } from './lazy';
+
+// 늦게 받는 화면(첫 로딩 줄이기). 탭 화면은 1순위, 창 · 장면은 2순위로 쉴 때 미리 받음.
+// 개발 도구는 출시 빌드에서 통째로 빠짐(chunk도 안 만들어짐)
+const DevPanel = import.meta.env.MODE !== 'release' ? lazyComp(() => import('../dev/DevPanel').then((m) => m.DevPanel), 0) : () => null;
+const Chat = lazyComp(() => import('./Chat').then((m) => m.Chat), 1);
+const IncomingCall = lazyComp(() => import('./Chat').then((m) => m.IncomingCall), 1);
+const Post = lazyComp(() => import('./Post').then((m) => m.Post), 1);
+const NewsPane = lazyComp(() => import('./Feed').then((m) => m.NewsPane), 1);
+const MePane = lazyComp(() => import('./Me').then((m) => m.MePane), 1);
+const Storefront = lazyComp(() => import('./Office').then((m) => m.Storefront), 1);
+const Notebook = lazyComp(() => import('./Notebook').then((m) => m.Notebook), 1);
+const EvalScene = lazyComp(() => import('./EvalScene').then((m) => m.EvalScene));
+const MockEval = lazyComp(() => import('./MockEval').then((m) => m.MockEval));
+const Casting = lazyComp(() => import('./Opening').then((m) => m.Casting));
+const FirstDayTeam = lazyComp(() => import('./Opening').then((m) => m.FirstDayTeam));
+const FixedIntro = lazyComp(() => import('./Opening').then((m) => m.FixedIntro));
+const Prologue = lazyComp(() => import('./Opening').then((m) => m.Prologue));
+const Prologue4 = lazyComp(() => import('./Opening').then((m) => m.Prologue4));
+const Selection = lazyComp(() => import('./Opening').then((m) => m.Selection));
+const WeekBook = lazyComp(() => import('./Opening').then((m) => m.WeekBook));
+const TutPlay = lazyComp(() => import('./TutScene').then((m) => m.TutPlay));
+const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek));
+const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
+const Week = lazyComp(() => import('./Week').then((m) => m.Week));
+const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
+const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
+const Attendance = lazyComp(() => import('./Attendance').then((m) => m.Attendance));
+const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
+const GroupVoteScene = lazyComp(() => import('./Naming').then((m) => m.GroupVoteScene));
+const LifeOverlay = lazyComp(() => import('./Life').then((m) => m.LifeOverlay));
+const PressNote = lazyComp(() => import('./Life').then((m) => m.PressNote));
+const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeeting));
+const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
+const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
+/** 탭 배지(Post.tsx를 끌어오지 않게 같은 식을 여기에 둠). */
+const postTabBadge = (s: GameState) => { const c = postCounts(s, R); return badgeOf(c.action, c.info); };
+/** 회사 제안(Company.tsx와 같은 식). */
+const companyOffer = (s: GameState) => s.ops?.offer ?? null;
 import { play } from './sfx';
 
 const KEY = 'debut-save';
@@ -126,6 +145,7 @@ function load(): GameState {
 export function App() {
   const st = useRef<GameState>(load());
   useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
+  useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [requestedTab, setTab] = useState<Tab>('today');
