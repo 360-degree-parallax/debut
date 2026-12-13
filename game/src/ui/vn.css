@@ -111,14 +111,6 @@
 
 
 
-/* 가운데 선택지(DEC-127): 선택지만 있는 칸은 화면 전체를 어둡게 덮고 가운데에 세로로. 입력 · 카드 같은 큰 판은 위 제자리 규칙 */
-.vn-choices.ov { position: fixed; inset: 0; z-index: 9; max-height: none; justify-content: center; align-items: center; gap: var(--sp-3); padding: calc(var(--sp-4) + env(safe-area-inset-top)) 16px calc(var(--sp-4) + env(safe-area-inset-bottom)); background: rgb(0 0 0 / .62); animation: vn-ovin .22s ease-out both; }
-.vn-choices.ov > * { width: 100%; max-width: 520px; }
-.vn-choices.ov .choice, .vn-choices.ov .opt, .vn-choices.ov .life-acts button { min-height: 48px; background: var(--t-surface); }
-.vn-choices.ov .hint, .vn-choices.ov .muted { color: rgb(255 255 255 / .85); }
-@keyframes vn-ovin { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .vn-choices.ov { animation: none; } }
-
 /* 넓은 화면(768↑): 틀은 가운데 최대 520px, 버튼 묶음은 틀 왼쪽 세로 줄 */
 .vn-wide .vn-col { width: auto; max-width: none; grid-template-columns: 76px var(--vn-fw, 520px); grid-template-areas: "cluster main" "cluster choices"; column-gap: 16px; }
 .vn-wide .vn-cluster { flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: start; padding-top: 4px; }
@@ -167,3 +159,27 @@
 /* 대화 선택지 글은 가운데 정렬(2026-12-12 사용자) */
 .vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { text-align: center; justify-content: center; }
 .vn .vn-choices .choice .c-body { align-items: center; text-align: center; }
+
+/* 선택지 통일(2026-12-13): 그림을 덮지 않고 글 상자 바로 아래(버튼 묶음보다 위)에 붙임. 번호 없음 · 가운데 · 같은 너비 · 아래에서 빠르게 올라옴.
+   마지막 줄(이름표 + 글)은 어둡게 하지 않음 — 덮개 없음. 선택지가 하나뿐이면 「계속」 버튼 모양(금색 테두리). */
+.vn-has-ch .vn-col { grid-template-areas: "main" "choices" "cluster"; }
+.vn-has-ch.vn-wide .vn-col { grid-template-areas: "cluster main" "cluster choices"; }
+.vn-choices { animation: vn-chin .18s ease-out both; padding-top: var(--sp-1); }
+@keyframes vn-chin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.vn-choices .choices, .vn-choices .opts { gap: var(--sp-3); }
+.vn-choices .choices { padding: 0; list-style: none; }
+.vn .vn-choices .choice, .vn .vn-choices .opt, .vn .vn-choices .life-acts button { width: 100%; min-height: 52px; background: var(--t-surface); border: 1px solid var(--t-line-strong); border-radius: 12px; font-size: var(--fs-lg); text-align: center; justify-content: center; box-shadow: none; }
+.vn .vn-choices .choice .c-no { display: none; }
+.vn .vn-choices .choice .c-label, .vn .vn-choices .choice.k-go .c-label { color: var(--t-text); font-weight: var(--fw-bold); font-size: var(--fs-lg); }
+.vn .vn-choices .choice .c-body { align-items: center; text-align: center; }
+.vn .vn-choices .choices li:only-child .choice { border: 2px solid var(--t-accent); }
+.vn .vn-choices .choices li:only-child .choice .c-label { color: var(--t-accent); }
+@media (prefers-reduced-motion: reduce) { .vn-choices { animation: none; } }
+.vn-choices .pro-gender { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.vn .vn-choices .pro-gender .big { min-height: 52px; font-size: var(--fs-lg); border-radius: 12px; }
+/* 선택지가 떠 있으면 마지막 줄 상자는 글 높이만큼만(▼ 없음) — 그림이 더 보임 */
+.vn-has-ch .vn-box { height: auto; min-height: min(92px, 100%); flex: 0 1 auto; padding-bottom: 20px; }
+/* 글 상자 반투명(2026-12-13 사용자): 면 색 78% + 흐림 — 그림이 비쳐 보임. 글 색은 그대로(불투명). 선택지 버튼은 불투명 유지 */
+.vn-box { background: color-mix(in srgb, var(--t-surface) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.vn-box.is-narr { background: color-mix(in srgb, var(--t-surface) 80%, transparent); }
+.vn-box.is-narr .vn-text { color: var(--t-text); }
