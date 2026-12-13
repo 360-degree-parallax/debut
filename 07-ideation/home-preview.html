@@ -1,80 +1,133 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DEBUT! · 스케줄 홈 개선안</title>
-<style>
-@font-face{font-family:pret;src:url(../game/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)}
-*{box-sizing:border-box}body{margin:0;color:#f6f4f1;background:#27272a;font:500 15px/1.42 pret,Pretendard,sans-serif;letter-spacing:-.02em;word-break:keep-all}
-button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-main{position:relative;margin:auto;width:min(100%,470px);height:100vh;height:100svh;background:#111113;display:flex;flex-direction:column;overflow:hidden;padding:max(env(safe-area-inset-top),5px) 0 env(safe-area-inset-bottom)}
-header,.row,.agenda button,.item,.strip,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{padding:0 5%;min-height:48px;letter-spacing:0;font-size:14px;font-weight:650}
-header b{color:#ffb08e}header i{font-style:normal;margin:0 8px;color:#8e8b8b}
-header button{padding:7px 11px;background:#262629;border-radius:20px;font-size:13px}
-section{overflow:auto;flex:1;overscroll-behavior:contain;scrollbar-width:thin}
-.scene{position:relative;background:linear-gradient(#121114a0,transparent 53%,#111113 100%),url(../game/public/studio/day.webp) center 60%/cover;height:clamp(160px,24svh,265px);display:flex;align-items:flex-end;padding:0 2% 12px}
-.scene button{width:25%;text-shadow:0 2px 5px #111;font-size:13px}
-.scene img{width:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 3px 6px #16121666)}
-.scene small{position:absolute;top:12px;left:5%;font-size:13px;text-shadow:0 1px 3px #111}
-.strip{margin:0 5%;font-size:13px;min-height:38px;border-bottom:1px solid #ffffff21;color:#b4b2b3}
-.strip strong{color:#f5f3ef;font-size:14px;margin-left:3px}
-.row{margin:14px 5% 9px;font-size:19px;font-weight:700}.row button{font-weight:500;font-size:13px;color:#c5c1be}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:0 5%}
-.week button{font-size:13px;min-height:55px;border-radius:9px;background:#242327;color:#bdbabd}
-.week b{display:block;margin-top:4px;color:#fff}
-.week .today{outline:1px solid #ff9870;color:#ffae8d;background:#39271f}
-.week .today b{color:#ffae8d}.week .free{border:1px dashed #659687;background:#21322e}.week .free b{color:#97d8c6}
-.agenda{margin:7px 5% 0}.agenda button{width:100%;min-height:48px;text-align:left;border-bottom:1px solid #ffffff1b}
-.agenda time{width:42px;font-size:13px;color:#bdbabc}.agenda b{flex:1}.agenda small{color:#aaa9ad}.agenda button:last-child{border:0}
-button:active{opacity:.8}
-.leaf{position:relative;display:block;background:#242327;color:#f5f3ef;border:1px solid #403d40;width:90%;margin:10px 5% 15px;border-radius:5px 12px 12px 5px;text-align:left;box-shadow:0 3px #131316,0 4px #484547,0 7px #17171a,0 8px #323034;padding:12px 21px 14px 25px}
-.leaf:before{position:absolute;content:'';width:13px;height:5px;background:#a19fa3;left:-6px;top:25%;border-radius:8px;box-shadow:0 9px #a19fa3,0 50px #a19fa3,0 59px #a19fa3}
-.leaf:after{position:absolute;content:'';right:19px;top:-1px;width:14px;height:26px;background:#ffaf84;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
-.leaf small{display:block;color:#c3bfbe;font-size:13px;border-bottom:1px solid #ffffff21;padding-bottom:8px;margin-bottom:11px}
-.leaf small b{color:#ffad83;letter-spacing:1px}.leaf strong{font-size:16px}.leaf p{font-size:13px;color:#bfbbbc;margin:5px 0 0}
-.item{margin:0 5%;width:90%;min-height:44px;font-size:14px}.item b{color:#ff9d79;font-size:13px}
-footer{padding:8px 5% 10px;box-shadow:0 -9px 14px #111113b0;z-index:1}
-.primary{background:#ff865e;color:#231711;border-radius:11px;font-weight:750;font-size:16px;width:100%;height:51px}
-nav{border-top:1px solid #333337;padding:6px 4% 4px;color:#aaa9ad;font-size:12px}
-nav button{flex:1;min-height:44px}nav svg{width:21px;height:21px;display:block;margin:0 auto 3px}nav button:first-child{color:#fff}
-dialog{margin:auto auto env(safe-area-inset-bottom);width:min(100%,470px);border:1px solid #47464c;background:#1d1c20;color:#faf8f5;border-radius:20px 20px 0 0;padding:25px 20px 25px;max-height:85svh}
-dialog::backdrop{background:#09090baf}h2{font-size:21px;margin:0}dialog p{color:#d2cccb;line-height:1.6;white-space:pre-line}dialog .close{display:block;width:100%;height:44px;margin-top:6px}
-@media(max-height:730px){.scene{height:170px}.scene img{max-width:80px;margin:auto}.strip{font-size:12px}.agenda button{min-height:44px}}
-</style></head>
-<body><main>
-<header><span><b>DAY 10</b><i>|</i>연습실<i>|</i>08:10</span><button data-page="수첩">☰　수첩</button></header>
-<section>
-<div class="scene"><small>온새미　·　첫 월말 평가까지 18일</small></div>
-<div class="strip"><span>기력 <strong>12 / 12</strong></span><span>운영비 <strong>278만원</strong></span><span>팬 <strong>1,383명</strong></span></div>
-<div class="row">이번 주 일정<button data-page="주간 시간표">2주차　›</button></div><div class="week"></div>
-<div class="agenda"><button data-page="보컬 연습"><time>오전</time><b>보컬 연습</b><small>안준희 · 남도하</small> ›</button><button data-page="합동 연습"><time>오후</time><b>합동 연습</b><small>전원</small> ›</button></div>
-<button class="leaf" data-page="제안"><small><b>10</b>　매니저 수첩　·　들어온 제안 1</small><strong>후렴 원테이크 촬영　›</strong><p>금요일 오후가 비어 있어요. 대관비 3만원</p></button>
-<button class="item" data-page="메시지">남도하가 답을 기다리고 있어요 <b>LINK　1　›</b></button>
-</section>
-<footer><button class="primary" data-page="하루 시작">하루 시작　→</button></footer>
-<nav></nav>
-<dialog><h2></h2><p></p><button class="primary" id="confirm"></button><button class="close">닫기</button></dialog>
-</main>
-<script>
-const $=s=>document.querySelector(s), modal=$('dialog')
-const roster=['표승재','진태건','남도하','안준희'], days=['월','화','수','목','금','토','일'],plan=['완료','완료','합동','보컬','비움','휴식','휴식']
-let booked=false
-$('.scene').innerHTML+=roster.map((n,i)=>'<button data-page="'+n+'"><img alt="" src="../game/public/roster/pixel/fullbody/T'+['01','02','03','20'][i]+'.png">'+n+'</button>').join('')
-function week(){$('.week').innerHTML=days.map((d,i)=>'<button class="'+(i===2?'today':i===4&&!booked?'free':'')+'" data-page="'+d+'요일">'+d+'<b>'+plan[i]+'</b></button>').join('')}
-week()
-const icons=['M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7','M3 4H21V17H10L5 21V17H3ZM7 10H8M12 10H13M17 10H18','M4 4H20V21H4ZM8 9H16M8 13H16M8 17H13','M8 11V4H16V11ZM4 21V18Q4 14 12 14T20 18V21Z','M4 21V4H16V21M16 10H21V21H3M8 9H12M8 13H12']
-$('nav').innerHTML=['스케줄','메시지','브리핑','멤버','회사'].map((x,i)=>'<button data-page="'+x+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'+icons[i]+'"/></svg>'+x+'</button>').join('')
-function show(key){
- let idx=days.indexOf(key[0]), title=key, body='',action='',fn
- if(key==='제안'||key==='금요일'){
- title='후렴 원테이크 촬영'
- body='금요일 오후　·　온새미 전원\n대관비 지출　−3만원\n단체 영상 1개\n\n'+(booked?'촬영이 예약됐어요.':'기존 수요일 합동 연습은 그대로 유지돼요.')
- action=booked?'예약 취소':'금요일 오후에 예약'
- fn=()=>{booked=!booked;plan[4]=booked?'촬영':'비움';week();$('.leaf small').innerHTML='<b>10</b>　매니저 수첩　·　'+(booked?'예약 완료':'들어온 제안 1');$('.leaf p').textContent=booked?'금요일 오후 촬영 예정　·　예약 변경 ›':'금요일 오후가 비어 있어요. 대관비 3만원';modal.close()}
- }else if(roster.includes(key)){body=['오전　자율 연습','오전　자율 연습','오전　보컬 연습','오전　보컬 연습'][roster.indexOf(key)]+'\n오후　합동 연습\n\n호감도  12　 신뢰도  15　 경계심  3'}
- else if(key.endsWith('요일'))body='오후　'+plan[idx]
- else body=({'스케줄':'수요일　·　오늘 일정 2건','수첩':'이번 주 목표　단체 영상 촬영\n금요일 오후　'+(booked?'촬영 예약 완료':'비어 있음')+'\n\n남도하에게 답장하기','메시지':'남도하　·　LINK\n매니저님, 오늘 영상 제가 올려도 돼요?','회사':'운영비　278만원\n다음 달 고정비와 제작비는 회사에서 확인해요.','멤버':roster.join('　'),'브리핑':'첫 월말 평가까지 18일\n본업 평균 408 / 기준 410','합동 연습':'참여　전원\n예상 성장　장악 ↑','보컬 연습':'참여　안준희 · 남도하\n예상 성장　보컬 ↑','하루 시작':'오전　보컬 연습\n오후　합동 연습\n\n홈 시안에서는 실제 날짜가 진행되지 않아요.','주간 시간표':days.map((d,i)=>d+'요일　'+plan[i]).join('\n')})[key]
- $('h2').textContent=title; $('dialog p').textContent=body; $('#confirm').hidden=!action;$('#confirm').textContent=action;$('#confirm').onclick=fn||null;modal.showModal()
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DEBUT! · 홈 A · 정적 디자인 기준</title><style>
+@font-face{font-family:p;src:url(../game/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)}
+*{box-sizing:border-box}
+body{background:#303033;color:#faf8f5;margin:0;font:500 15px/1.4 p,sans-serif;letter-spacing:-.025em;word-break:keep-all;--o:#ff895e;--m:#9ee7cc;--l:#aaa9ae;--line:#343337}
+
+button{cursor:default;touch-action:manipulation;background:none;color:inherit;border:0;padding:0;text-align:left;font:inherit;letter-spacing:inherit}
+button:active{opacity:.72}
+main{max-width:448px;background:#121214;margin:auto;height:100vh;height:100svh;display:flex;flex-direction:column;position:relative}
+aside,nav,.r,header,.slot,.mail,.msg,article{display:flex;align-items:center;justify-content:space-between;gap:9px}
+
+aside{background:#303033;padding:5px 9px}
+aside button{flex:1;text-align:center;padding:7px 0;font-size:13px;border-radius:6px}
+aside .on{background:#faf5ea;color:#151515;font-weight:750}
+header{padding:14px 5% 11px;font-size:13px;border-bottom:1px solid var(--line)}
+strong{font-size:23px;letter-spacing:-1px;font-weight:950;font-style:italic}
+em{color:var(--o);font-style:normal}
+small,.dim{font-size:13px;color:var(--l)}
+header button{display:flex;align-items:center;gap:6px}
+svg{width:21px;height:21px;vertical-align:middle;flex:none}
+
+section{padding:0 5% 16px;overflow:auto;flex:1;scrollbar-width:none}
+.res{width:100%;padding:14px 0;font-size:14px;font-weight:700}
+.res span{display:flex;align-items:center;gap:4px}
+.res svg{color:#bbb9bf;width:16px}
+.hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;width:100%;position:relative;background:linear-gradient(0deg,#15101ff5,#180e2255 58%,transparent),url(home-a/31.png) center 51%/cover;border-radius:12px;height:clamp(171px,25svh,235px);padding:17px;border:1px solid #ffffff29;overflow:hidden}
+.stamp{position:absolute;top:13px;left:14px;padding:5px 9px;background:#18141bd9;font-size:12px;font-weight:700;border-radius:5px}
+.hero b{font-size:23px;letter-spacing:-.04em;margin:3px 0}
+.hero .r{width:100%;font-size:14px}
+.hero .r svg{color:#171719;background:#fff;border-radius:50%;width:28px;height:28px;padding:4px}
+.hero small{color:#ffdbce;font-weight:650}
+
+h2{font-size:18px;letter-spacing:-.04em;margin:0}
+article{margin:21px 0 7px}
+article button{color:#bdbbc1;font-size:13px;padding:4px 0}
+.msg,.mail{padding:12px 0;width:100%;border-bottom:1px solid var(--line);gap:12px}
+.msg img,.mail img{width:43px;height:43px;object-fit:cover;border-radius:50%;background:#635052}
+.mail img{border-radius:7px}
+.fill{flex:1;min-width:0}
+.fill div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;font-size:14px;color:#d0ced2}
+.msg small,.mail small{font-size:12px}
+.mint{color:var(--m)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{flex-direction:column;background:#242428;border-radius:9px;padding:13px;align-items:flex-start;gap:6px}
+.slot b{font-size:16px}
+.slot .r{width:100%;font-size:12px;color:#bfbdc4}
+.slot img,.rowface{width:29px;height:29px;border-radius:50%;background:#504846;margin-left:-5px;border:1px solid #2b292b}
+.faces{display:flex;padding-left:5px}
+.slot .r:last-child{margin-top:4px}
+.slot i{font-size:12px;color:#ff9284;font-style:normal}
+.cta{display:block;text-align:center;background:var(--o);font-weight:780;width:100%;border-radius:9px;color:#20150f;font-size:16px;padding:14px}
+footer{padding:10px 5% 0;box-shadow:0 -7px 14px #12121499}
+nav{padding:10px 0 14px}
+nav button{text-align:center;flex:1;position:relative;font-size:12px;color:#aaa9af}
+nav svg{display:block;margin:0 auto 4px;width:23px;height:23px}
+nav button:first-child{color:white;font-weight:700}
+nav u{position:absolute;top:-1px;left:calc(50% + 8px);width:7px;height:7px;background:var(--o);border-radius:50%}
+
+.paper{background:repeating-linear-gradient(#f6efe2 0 26px,#e9e4d9 26px 27px);color:#232224;border-radius:8px;padding:18px 16px 5px;position:relative;box-shadow:0 4px #b8b4aa;margin-bottom:11px}
+.paper:before{content:"";position:absolute;top:0;right:19px;background:#ef7146;width:17px;height:30px;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.week{width:100%;margin:15px 0 6px;border-bottom:1px solid #aaa6;padding-bottom:10px}
+.week span{text-align:center;font-size:12px;color:#676265;flex:1;padding:5px 0}
+.week b{display:block;font-size:16px;color:#212123}
+.week .now,.week .now b{background:#252428;color:white;border-radius:6px}
+.week .fri b{color:#c14826;text-decoration:underline;text-underline-offset:4px}
+.paper .slot{border-radius:0;flex-direction:row;background:none;width:100%;padding:13px 0;align-items:center}
+.paper .slot+.slot{border-top:1px dashed #4445}
+.paper small{color:#615d5b}
+.paper img{width:33px;height:33px;border-color:#eee;background:#d6cec2}
+.paper .fill{padding-left:9px}
+.paper .fill div{font-size:13px;color:#665f5a}
+.paper .fill em{color:#bd4523}
+
+.chart{display:block;background:#202128;width:100%;border-radius:11px;padding:16px;overflow:hidden}
+.chart strong{font-size:31px;font-style:normal;font-weight:800}
+.chart img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.chart>svg{width:100%;height:72px;display:block;margin:8px 0}
+.chart .fill{padding-left:4px}
+.chart .quote{border-top:1px solid #ffffff21;padding-top:11px;margin-top:9px;font-size:14px}
+.quote small{display:block;margin-bottom:4px}
+
+#shade{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:4}
+#shade[hidden]{display:none}
+dialogbox{width:100%;padding:22px 6%;background:#242428;border-radius:18px 18px 0 0;max-height:95%;overflow:auto;line-height:1.65}
+dialogbox .r{margin-bottom:13px}
+dialogbox button{padding:7px}
+dialogbox .cta{padding:13px;margin-top:10px}
+dialogbox p{color:#dcdbdf}
+dialogbox img{width:100%;height:133px;object-fit:cover;border-radius:7px}
+dialogbox .r img{width:42px;height:42px}
+.note{width:100%;background:#262428;padding:13px;border-left:3px solid var(--o);border-radius:4px;font-size:14px;margin-top:12px}
+
+@media(max-width:360px),(max-height:800px){article{margin:12px 0 4px}
+.msg,.mail{padding:9px 0}
+.slot{padding:10px}
+.slot b{font-size:15px}
+.slot img{width:24px;height:24px}
+.res{font-size:13px;padding:10px 0}
+.hero{height:175px}
+.chart>svg{height:54px}
+.week{gap:3px}
+.paper{padding:12px}
+.paper .slot{padding:9px 0}
+header{padding:9px 5%}
+nav{padding:9px 0}
+.cta{padding:11px}
+.hero b{font-size:20px}
 }
-document.querySelector('main').onclick=e=>{const key=e.target.closest('button')?.dataset.page;if(key)show(key)}
-$('.close').onclick=()=>modal.close()
-</script></body></html>
+
+@media(min-height:801px) and (max-height:889px){.hero{height:23svh}
+.msg,.mail{padding:10px 0}
+.chart>svg{height:58px}
+.chart{padding:13px}
+article{margin:15px 0 6px}
+.res{padding:12px 0}
+}
+.week .now{background:#252428}
+button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+</style><!-- 화면 기준 전용. 실제 이동 규칙은 home-schedule-2026-12-13.md 참조 --><main><header><div class="r"><b style="font-size:15px;line-height:32.2px">DAY 10</b>　수</div><button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3H20V21H4ZM2 8H6M2 16H6M14 3V11L16 9L18 11V3"></path></svg> 수첩</button>
+</header><section><button class="r res" disabled=""><em>D-18</em><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V18Q4 14 12 14T20 18V21M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path></svg>1,383</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H21V19H3ZM7 7V4H17V7M16 12H21V15H16Z"></path></svg>300만 원</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L4 14H11L10 21L20 9H13Z"></path></svg>40분</span></button>
+<button class="hero" disabled=""><span class="stamp">✉　MAIL　·　오늘 18시 마감</span><small>금요일 15:00　·　전원</small><b>청년문화제 출연 제안</b><span class="r">예상 순수입　+25만 원<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20M13 5L20 12L13 19"></path></svg></span></button>
+<article><h2>도착한 소식</h2><button class="" disabled="">수첩에 모아보기　›</button>
+</article><button class="msg" disabled=""><img alt="" src="../game/public/roster/pixel/portrait/T02.png"><span class="fill"><b>진태건</b>　<small>LINK</small><div>매니저님 금요일 오후 비워 둘까요?</div></span><small>08:12</small></button>
+<button class="mail" disabled=""><img src="home-a/48.png" alt=""><span class="fill"><b>후렴 원테이크</b>　<small>PULSE</small><div>어젯밤부터 조회수가 늘고 있어요.</div></span><b class="mint">↗ 318%</b></button>
+<article><h2>오늘의 일정</h2><button class="" disabled="">주간 일정　›</button>
+</article><div class="slots"><button class="slot" disabled=""><span class="r">오전　10:00<i>댄스 ↑</i></span><b>합동 안무 연습</b><span class="r"><span class="faces"><img alt="" src="../game/public/roster/pixel/portrait/T01.png"><img alt="" src="../game/public/roster/pixel/portrait/T02.png"><img alt="" src="../game/public/roster/pixel/portrait/T03.png"><img alt="" src="../game/public/roster/pixel/portrait/T20.png"></span>전원</span></button>
+<button class="slot" disabled=""><span class="r">오후　14:00<i>보컬 ↑</i></span><b>보컬 트레이닝</b><span class="r"><span class="faces"><img alt="" src="../game/public/roster/pixel/portrait/T03.png"><img alt="" src="../game/public/roster/pixel/portrait/T20.png"></span>2인</span></button>
+</div></section><footer><button class="cta" disabled="">오전 일정 시작하기　→</button>
+<nav><button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"></path></svg>홈</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20Q22 4 22 6V16Q22 18 20 18H10L4 22V18Q2 18 2 16V6Q2 4 4 4M7 11h1m4 0h1m4 0h.2"></path></svg><u></u>LINK</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12H6L10 3L14 21L18 12H22"></path></svg><u></u>PULSE</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5H22V19H2ZM2 6L12 14L22 6"></path></svg><u></u>메일</button>
+<button class="" disabled=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V3H16V21M16 10H21V21H2M8 7H12M8 11H12M8 15H12"></path></svg>사무실</button>
+</nav></footer></main></html>
