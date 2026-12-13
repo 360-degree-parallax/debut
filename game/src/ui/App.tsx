@@ -39,6 +39,7 @@ import { openReport } from '../core/notebook';
 import { DayHand, useHandMode } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
+import { VigorBlocked, gateDay } from './VigorGate';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
@@ -230,6 +231,7 @@ export function App() {
   return (
     <div class={`wrap app tab-${tab}`}>
       <StatusBar s={s} />
+      <VigorBlocked />
       <main class="tabbed">
         {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} />}
         <NewsPane s={s} run={run} inbox={(chans) => <Phone s={s} run={run} choose={choose} chans={chans} title="" pane="pane-news" />} />
@@ -414,7 +416,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo }: { s: GameState; r
         <>
           <h2>밤 정산</h2>
           {open.length > 0 && <p class="hint">답하지 않은 연락은 밤에 멤버가 알아서 정한다.</p>}
-          <button class="primary" onClick={() => run((x) => act.endDay(x))}>하루 마치기</button>
+          <button class="primary" onClick={() => gateDay(s, run, (x) => act.endDay(x))}>하루 마치기</button>
         </>
       )}
       {showResults && (
@@ -566,7 +568,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
       </ol>
       <div class="row">
         <button class="primary" disabled={s.queue.length === 0} onClick={() => run((x) => act.start(x))}>업무 시작</button>
-        {s.queue.length === 0 && <button class="ghost" onClick={() => run((x) => { act.start(x); act.endDay(x); })}>업무 없이 하루 쉬기</button>}
+        {s.queue.length === 0 && <button class="ghost" onClick={() => gateDay(s, run, (x) => { act.start(x); act.endDay(x); })}>업무 없이 하루 쉬기</button>}
       </div>
     </>
   );

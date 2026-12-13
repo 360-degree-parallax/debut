@@ -6,6 +6,7 @@ import { HAND_DATA } from '../core/hand';
 import { F, R } from '../game';
 import './statusbar.css';
 import { DDay, Money, money } from './num';
+import { VigorChip } from './VigorGate';
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -32,6 +33,7 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
             : cp.done ? `${cp.name} 끝` : <><span class="sb-goal">{cp.name} </span><DDay n={left} /></>}
       </span>
       <span class="sb-date">{date}</span>
+      <VigorChip />
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
       <span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span>
     </header>

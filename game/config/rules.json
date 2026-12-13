@@ -1,4 +1,14 @@
 {
+  "vigor": {
+    "cap": { "value": 12, "status": "가안", "source": "DEC-147 · 최대치(1시간 1 · 최대 12, bm-management-chat §9)" },
+    "passCap": { "value": 18, "status": "가안", "source": "DEC-147 · 매니저 패스 동안 최대치(가안 18)" },
+    "energyRegenMinutes": { "value": 60, "status": "가안", "source": "DEC-147 · 1시간에 1 참" },
+    "dayCost": { "value": 1, "status": "가안", "source": "DEC-147 · 게임 하루를 시작할 때 쓰는 양" },
+    "tutorialDays": { "value": 7, "status": "가안", "source": "DEC-147 · 튜토리얼 첫 7일(내부 날 0~6, DAY 1~7)은 쓰지 않음" },
+    "adRefill": { "value": 2, "status": "가안", "source": "DEC-147 · 보상형 광고 한 번에 채우는 양(가안)" },
+    "adPerDay": { "value": 3, "status": "가안", "source": "DEC-147 · 광고로 채울 수 있는 하루(기기 날짜) 횟수(가안)" },
+    "adWaitSec": { "value": 3, "status": "가안", "source": "DEC-147 · 광고 대역 화면 대기 초(진짜 광고 SDK 전 자리)" }
+  },
   "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
