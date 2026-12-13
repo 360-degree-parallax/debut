@@ -22,6 +22,8 @@ import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,
 import {money} from './num';
 import {portraitUrl} from './Face';
 import {BodySprite} from './BodySprite';
+import {OfferCards} from './OfferCards';
+import {effectLines,settleView} from '../core/offer-card';
 import './studio.css';
 
 type Run=(cb:(x:GameState)=>unknown)=>void;
@@ -167,7 +169,8 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
   const need=dilemma(s,w,R),cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
   const review=route(w)===0?w.receipts.some(x=>x.note==='준희가 잘린 영상'):route(w)===1?w.receipts.some(x=>x.note==='넷이 끝까지 나온 영상'):w.receipts.some(x=>x.note==='세 명 연습본');
   const target=edit&&taskDef(edit.task);
-  const pay=edit&&target&&target.arity===edit.members.length?previewOrder(s,edit,R)?.effects.find(e=>e.key==='balance'):null;
+  const detail=edit&&target&&target.arity===edit.members.length?settleView(s,edit,R):null;
+  const fxAll=detail&&edit?effectLines(s,edit,R):null;
   const client=edit?clientLevel(s,R,edit.task):0;
   const candidate=edit?{...w,jobs:add?[...jobs,edit]:[edit]}:w;
   const problem=issue(s,candidate,R);
@@ -238,10 +241,11 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
       <div class="st-row">{target.approaches.map(a=><button disabled={!approachOpen(s,a,R)} aria-pressed={edit.approach===a.id} onClick={()=>setEdit({...edit,approach:a.id})}>{a.label}{!approachOpen(s,a,R)&&<small>{approachLock(s,a,R)}</small>}</button>)}</div>
       <div class="st-row"><button aria-pressed={add} onClick={()=>setAdd(true)}>뒤에 추가</button>{!need&&<button aria-pressed={!add} onClick={()=>setAdd(false)}>기존 일정 전부 교체</button>}</div>
       {client>0&&<b>{RECOG_TEXT.client[client-1]}</b>}
-      {pay&&pay.hi>0&&<small>예상 잔고 변화 {money(pay.lo,true)} ~ {money(pay.hi,true)}</small>}
-      <small>{problem||`남는 시간 ${capacity(s,R)-elapsed(candidate.jobs)}분 · 비용 ${money(jobCost(s,edit,R))}`}</small>
+      {detail&&<ul class="oc-list" aria-label={detail.line.label}>{detail.detail.map(l=><li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>}
+      {fxAll&&<ul class="oc-list">{fxAll.all.map(l=><li key={l.text}>{l.text}</li>)}{fxAll.xp&&<li>{fxAll.xp}</li>}</ul>}
+      <small>{problem||`남는 시간 ${capacity(s,R)-elapsed(candidate.jobs)}분`}</small>
       <div class="st-row"><button onClick={()=>setEdit(null)}>취소</button><button disabled={!!problem} onClick={()=>{put(candidate);setSelected(candidate.jobs.length-1);setEdit(null)}}>일정에 넣기</button></div></div>
-    :tab===0?<div class="st-box">{!options.length&&<small>들어온 제안이 없어요. 직접 일정을 잡을 수 있어요.</small>}{options.map(o=><button data-urgent={o.urgent?'yes':undefined} disabled={jobs.some(j=>j.card===o.job.card)} onClick={()=>use(o.job)}><b>{o.urgent?"긴급 · ":""}{o.client>0?RECOG_TEXT.client[o.client-1]+" · ":""}{o.title}</b> · {o.days?o.days+'일 남음':'오늘까지'}<small>{o.reason}</small></button>)}</div>
+    :tab===0?<OfferCards s={s} w={w} offers={options} onOpen={use}/>
     :tab===1?<div class="st-box">{programs.map(p=><button disabled={!p.ok} onClick={()=>use({task:p.task,approach:p.approach,members:[]})}>{p.name} · {taskMinutes(p)}분 {p.cost?money(p.cost):''}{p.why==='money'?' · 잔액 부족':''}</button>)}
       {fans.map(f=><button disabled={!!f.block} onClick={()=>use(f.job)}>{DORM_TEXT.fan.events[f.id].name} · {taskMinutes(f.job)}분 {money(fanCost(s,f.id,R))}{f.block?' · '+f.block:''}</button>)}</div>
     :s.studio?.week===w.week?<StudioLog s={s}/>:<small>일정을 마치면 여기 남아요.</small>}

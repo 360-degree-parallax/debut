@@ -530,6 +530,59 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const fanTab = page.locator('.studio .st-row button', { hasText: '직접 일정 잡기' });
     if (await fanTab.count()) { await fanTab.first().click(); await page.waitForTimeout(40); await rec('A1 직접 일정 잡기(레슨 · 케어 · 팬 행사)'); }
   }
+  // ── 픽셀 제안 카드(들어온 일): 0 / 1 / 여러 장 · 넘기기는 탐색만(끌어도 일정에 안 들어감) · 상세 정산 ──
+  if (await isStudio()) {
+    const inTab = page.locator('.studio .st-row button', { hasText: '들어온 일' });
+    if (await inTab.count()) { await inTab.first().click(); await page.waitForTimeout(60); }
+    const cards = await page.locator('.oc-card').count();
+    if (!cards) {
+      await rec('제안 카드 0장(직접 일정 잡기 안내)');
+      if (await page.locator('.oc').count()) errs.push('제안 카드: 0장인데 카드 틀이 남아 있음');
+    } else {
+      await rec(`제안 카드 ${cards}장`);
+      if (SHOTS) await page.locator('.oc').first().screenshot({ path: `${SHOTS}/oc-card-${w}-1.png` }).catch(() => {});
+      const navs = await page.locator('.oc-nav').count();
+      if (cards === 1 && navs) errs.push('제안 카드: 1장인데 화살표가 보임');
+      if (cards > 1 && navs !== 2) errs.push('제안 카드: 여러 장인데 화살표가 둘이 아님');
+      const jobsBefore = await page.locator('.studio .st-job').count();
+      const countText = async () => (await page.locator('.oc-count').innerText()).trim();
+      if (cards > 1) {
+        const before = await countText();
+        await page.locator('.oc-track').focus();
+        await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450);
+        const after = await countText();
+        if (after === before) errs.push('제안 카드: 방향키로 다음 카드로 안 넘어감');
+        await rec('제안 카드(방향키 뒤)');
+        if (SHOTS) await page.locator('.oc').first().screenshot({ path: `${SHOTS}/oc-card-${w}-2.png` }).catch(() => {});
+        await page.locator('.oc-nav').first().click(); await page.waitForTimeout(450);
+        if ((await countText()) !== before) errs.push('제안 카드: 이전 화살표가 안 돌아옴');
+        // 끌어서 넘기기: 카드 위 「자세히」 버튼에서 시작해도 일정에 안 들어가고 상세도 안 열림
+        const btn = page.locator('.oc-card[data-active=yes] .oc-foot button').first();
+        const bb = await btn.boundingBox();
+        if (bb) {
+          await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+          await page.mouse.down(); await page.mouse.move(bb.x - 60, bb.y + bb.height / 2, { steps: 6 }); await page.mouse.up();
+          await page.waitForTimeout(450);
+          if (await page.locator('.studio .st-box button', { hasText: '일정에 넣기' }).count()) errs.push('제안 카드: 버튼 위에서 끌었더니 상세가 열림');
+          if ((await page.locator('.studio .st-job').count()) !== jobsBefore) errs.push('제안 카드: 끌기만 했는데 일정이 바뀜');
+        }
+      }
+      // 다른 곳을 봤다가 돌아와도 같은 카드
+      const keep = await countText();
+      await page.locator('.studio .st-row button', { hasText: '주간 기록' }).first().click(); await page.waitForTimeout(40);
+      await page.locator('.studio .st-row button', { hasText: '들어온 일' }).first().click(); await page.waitForTimeout(200);
+      if ((await countText()) !== keep) errs.push('제안 카드: 탭을 다녀오니 다른 카드가 됨');
+      // 상세(정산 줄) → 취소
+      await page.locator('.oc-card[data-active=yes] .oc-foot button:not([disabled])').first().click().catch(() => {});
+      await page.waitForTimeout(80);
+      if (await page.locator('.oc-list').count()) {
+        await rec('제안 상세(회사 정산 · 효과)');
+        if (!(await page.locator('.oc-list').first().innerText()).match(/지출|수입|비용 없음|정산 미정|예상|순/)) errs.push('제안 상세: 정산 줄이 비어 있음');
+        await page.locator('.studio .st-box button', { hasText: '취소' }).first().click().catch(() => {});
+      }
+      if ((await page.locator('.studio .st-job').count()) !== jobsBefore) errs.push('제안 카드: 상세만 열고 닫았는데 일정이 바뀜');
+    }
+  }
   // ── 옛 저장(후보 8명 셀렉 · DAY 4 첫 LINK)은 개발자 도구 「옛 셀렉 흐름」으로 계속 확인 ──
   await dev(page, '옛 셀렉 흐름');
   await doPrologue(' (옛 흐름)');

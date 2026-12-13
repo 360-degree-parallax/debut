@@ -9,7 +9,8 @@ import { gainDays, recentGain } from '../core/today';
 import { R } from '../game';
 import { MemberFace } from './Face';
 import { IllustOr } from './Illust';
-import { money, fmtMan } from './num';
+import { fmtMan } from './num';
+import { signed } from '../core/settle-fmt';
 import { resultView, type RvItem } from './resultView';
 
 /** 「변화 n개」 접기 글자(자리글 · _todo: codex — 화면 글은 Codex가 정함). */
@@ -53,7 +54,7 @@ function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
 
 
 const bigNum = (x: Change) => {
-  const v = x.unit === '원' ? money(x.by, true) : x.from === undefined ? sgn(Math.round(x.by * 10) / 10) : sgn(points(x.by, R));
+  const v = x.unit === '원' ? signed(x.by) : x.from === undefined ? sgn(Math.round(x.by * 10) / 10) : sgn(points(x.by, R));
   return v;
 };
 const Chip = ({ i }: { i: RvItem }) => <span class={`rs-chip ${i.x.by > 0 ? 'up' : 'down'}`}><b>{bigNum(i.x)}</b><small>{i.label}</small></span>;
