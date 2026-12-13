@@ -6,6 +6,8 @@
 }
 .nb-tabs { flex: none; display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }
 .nb-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: var(--fs-md); }
+/* 「.wrap.app * { min-width: 0 }」 때문에 탭 다섯이 320폭에서 43px로 줄어듦 → 가로도 44px 지킴 */
+.wrap.app .nb-tabs button { min-width: var(--tap); }
 .nb-tabs button.on { color: var(--accent); background: var(--new); font-weight: var(--fw-medium); }
 .nb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px; }
 .nb-body > section { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; margin: 0; }
