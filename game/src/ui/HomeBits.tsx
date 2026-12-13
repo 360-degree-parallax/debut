@@ -36,9 +36,17 @@ export function MoodRow({ s, ids, chance }: { s: GameState; ids: string[]; chanc
 }
 
 /** 홈 상태 띠: 팀 등급 글자 + 멤버별 본업 실력 막대(공개 값). 전신 장면 바로 아래. */
-export function StatusBand({ s }: { s: GameState }) {
+export function StatusBand({ s, line }: { s: GameState; line?: boolean }) {
   if (!s.members.length) return null;
   const g = teamGrade(s, R);
+  if (line) { // 주간표(Studio) 위 한 줄 요약(DEC-135 P2): 등급 상자 · 막대 대신 등급 + 멤버별 값을 글 한 줄로
+    return (
+      <div class="sband sb-line" aria-label={H.band.label}>
+        {g && <span class={`sb-grade g-${g.letter}`} aria-label={`${H.band.grade} ${g.letter}`}><small>{H.band.grade}</small><b>{g.letter}</b></span>}
+        {s.members.map((m) => <span key={m.id} class="sb-one"><span class="sb-nm">{m.name}</span> <b>{points(Math.round(coreAvg(s, m.id) * 10) / 10, R)}</b></span>)}
+      </div>
+    );
+  }
   return (
     <div class="sband" aria-label={H.band.label}>
       {g && <span class={`sb-grade g-${g.letter}`} aria-label={`${H.band.grade} ${g.letter}`}><small>{H.band.grade}</small><b>{g.letter}</b></span>}

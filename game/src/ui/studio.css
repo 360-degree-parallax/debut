@@ -71,3 +71,41 @@
 
 /* 320폭: 날짜 칸 7개가 한 줄이면 폭 39px — 좁은 화면에선 두 줄로(누르는 칸 44px) */
 @media(max-width:359px){.st-days{flex-wrap:wrap}.studio .st-days button{flex:1 0 22%}}
+
+/* ── DEC-135 P2 주간표: 상자 5개 → 구분선 섹션 3개(오늘 · 이번 주 · 들어온 일). 상자는 한 겹도 안 씀, 금 면은 「오늘 일정 시작」 하나, 고른 줄만 금 테두리 ─────── */
+.studio { padding: 0; gap: 0; }
+.studio > .st-sec { background: transparent; border-width: 1px 0 0; border-radius: 0; margin: 0; }
+.st-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 1px solid var(--t-line); min-width: 0; }
+.studio > .st-sec:first-child { border-top-width: 0; padding-top: var(--sp-2); }
+.st-box, .st-log { background: transparent; padding: var(--sp-3) 0 0; border: 0; border-top: 1px solid var(--t-line); border-radius: 0; }
+.st-row + .st-box, .st-sec > .st-box:first-child { border-top: 0; padding-top: 0; }
+.st-call.st-box { padding: var(--sp-4); margin: var(--sp-3) 0; border: 1px solid var(--t-line-strong); border-radius: 12px; }
+.st-log { padding-top: var(--sp-3); }
+.studio .st-days button, .studio button { border: 0; background: var(--t-surface-2); }
+.studio .st-days { gap: var(--sp-1); }
+.studio .st-days button { border-radius: 8px; padding: var(--sp-1) 0; }
+.studio .st-days button:disabled { background: transparent; }
+.studio .st-days button.here { background: transparent; color: var(--t-text); opacity: 1; font-weight: var(--fw-bold); box-shadow: inset 0 -2px 0 var(--t-text); border-radius: 0; }
+.studio .st-days button:disabled:not(.here) { opacity: .5; }
+/* 고른 줄만 금: 금 테두리 + 연한 금 면. 검은 면 채움은 쓰지 않음 */
+.studio [aria-pressed=true], .studio .st-days button[aria-pressed=true] { background: var(--t-accent-soft); color: var(--t-text); box-shadow: inset 0 0 0 2px var(--t-accent); }
+.studio .st-days button.here[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--t-accent); border-radius: 8px; }
+.st-map .st-rooms button, .st-map .st-scene button { background: none; box-shadow: none; }
+.st-map .st-rooms button[aria-pressed=true] { background: #f6ceaf; color: #261b25; box-shadow: none; }
+.studio .st-go { background: var(--t-accent); color: var(--t-accent-ink); box-shadow: none; }
+/* 오늘 일정: 구분선 목록. 고른 줄 = 왼쪽 금 막대 + 연한 금 면 */
+.st-job { gap: 0; flex-wrap: nowrap; border-bottom: 1px solid var(--t-line); }
+.studio .st-job > button { background: transparent; border-radius: 0; }
+.studio .st-job > button[aria-pressed=true] { background: var(--t-accent-soft); box-shadow: inset 3px 0 0 var(--t-accent); }
+/* 들어온 일 · 직접 일정 목록: 줄마다 구분선 */
+.st-sec .st-box > button:not([aria-pressed]) { background: transparent; border-radius: 0; border-bottom: 1px solid var(--t-line); padding-inline: 0; }
+.studio button[data-urgent=yes] { border: 0; box-shadow: inset 3px 0 0 var(--t-urgent); padding-left: var(--sp-3); }
+.studio button[data-urgent=yes] b { color: var(--t-urgent); }
+.studio button[data-rec=yes] { border: 0; }
+.st-door { border: 0; background: var(--t-accent-soft); padding: var(--sp-3); border-radius: 8px; }
+.st-growth { background: transparent; padding: var(--sp-3) 0 0; border-radius: 0; border-top: 1px solid var(--t-line); }
+/* 칸 모양 진행 표시(다음 섭외 · 광고 · 팬미팅) → 가는 막대 하나. 칸(i)은 이어 붙여 한 막대로 보이게 */
+.st-meter { display: inline-flex; gap: 0; width: 64px; height: 4px; vertical-align: middle; border-radius: 2px; overflow: hidden; background: var(--t-surface-3); }
+.st-meter i { flex: 1 1 0; width: auto; height: 100%; border: 0; }
+.st-meter .filled { background: var(--t-accent); }
+.st-meter i + i { border-left: 1px solid var(--t-surface); }

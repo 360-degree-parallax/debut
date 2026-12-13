@@ -37,6 +37,15 @@
 .sb-track em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--t-text-2); }
 .sb-v { font-family: var(--font-num); text-align: right; color: var(--t-text); }
 
+/* 주간표 위 한 줄 요약(DEC-135 P2): 상자 · 막대 없이 등급 + 멤버별 값 한 줄 */
+.sband.sb-line { flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: 0 0 var(--sp-3); padding: var(--sp-2) 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--t-line); font-size: var(--fs-sm); }
+.sb-line .sb-grade { width: auto; flex-direction: row; align-items: baseline; gap: var(--sp-1); }
+.sb-line .sb-grade small { font-size: var(--fs-xs); }
+.sb-line .sb-grade b { font-size: var(--fs-xl); }
+.sb-line .sb-one { white-space: nowrap; color: var(--t-text-2); }
+.sb-line .sb-one b { font-family: var(--font-num); color: var(--t-text); }
+.sb-line .sb-nm { display: inline; overflow: visible; }
+
 /* 진행 중 건너뛰기 · 활동 움직임 */
 .run-skip { display: flex; justify-content: flex-end; padding: 6px 0 0; }
 .wrap.app .run-skip button { min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: var(--fs-sm); cursor: pointer; border: 1px solid var(--t-line-strong); background: var(--t-surface); color: var(--t-text); }
@@ -59,6 +68,7 @@
   .sband .sb-bars { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 2px 8px; }
   .sband .sb-bars li { grid-template-columns: 1fr 2.4em; gap: 4px; }
   .sb-nm { display: none; }
+  .sb-line .sb-nm { display: inline; }
   .sb-grade { width: 30px; flex-direction: row; gap: 2px; }
   .sb-grade small { display: none; }
   .sb-grade b { font-size: var(--fs-xl); }

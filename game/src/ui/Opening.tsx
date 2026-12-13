@@ -252,7 +252,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
                     <span class="sel-asked">{c.answers.length > 0 ? `면접 ${c.answers.length}` : '면접 보기'}</span>
                   </span>
                 </button>
-                <button class={`sel-pick ${c.picked ? '' : 'primary'}`} aria-pressed={c.picked} disabled={!c.picked && full}
+                <button class="sel-pick" aria-pressed={c.picked} disabled={!c.picked && full}
                   aria-label={c.picked ? `${c.name} 해제` : `${c.name} 선발`} onClick={() => toggle(c.id)}>
                   {c.picked ? '해제' : '선발'}
                 </button>
@@ -291,7 +291,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
                 ))}
               </div>
             : <p class="hint small">{T.asked}</p>}
-          <button class={`sel-toggle big wide ${v.picked ? '' : 'primary'}`} aria-pressed={v.picked} disabled={!v.picked && full} onClick={() => toggle(v.id)}>
+          <button class="sel-toggle big wide" aria-pressed={v.picked} disabled={!v.picked && full} onClick={() => toggle(v.id)}>
             {v.picked ? '데뷔조에서 해제' : full ? `데뷔조 ${n}명이 찼다` : '데뷔조에 선발'}
           </button>
         </div>

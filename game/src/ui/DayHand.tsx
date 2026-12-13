@@ -701,7 +701,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo }: {
     );
   } else if (homeView && available(s,R)) {
     body = <div class="wf-home"><div class="wf-pad">
-      <StatusBand s={s} />
+      <StatusBand s={s} line />
       <div class="goal-lines">
         {goal.avg !== null && goal.target !== null && <span>본업 평균 {points(goal.avg, R)} / 기준 {points(goal.target, R)}</span>}
         {goal.pop !== null && goal.popTarget !== null && <span class="goal-pop">{PRESSURE_TEXT.goal.pop} {goal.pop} / {goal.popTarget}</span>}
