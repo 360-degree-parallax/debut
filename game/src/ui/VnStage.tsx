@@ -1,6 +1,7 @@
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
-import { BOOK_UI } from '../core/book';
+import { BOOK_UI, type BookTab } from '../core/book';
+import { Notebook } from './Notebook';
 import type { GameState } from '../core/model';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -78,9 +79,9 @@ export function VnStage(p: VnStageProps) {
   const cast = p.cast ?? [];
   const last = skipTarget(steps);
   const root = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState(-1);
+  const [tab, setTab] = useState<BookTab | null>(null); // 열린 수첩 탭(닫힘 = null)
   const [seen, setSeen] = useState(0);
-  const open = (next: number) => { setAuto(false); setTab(next); };
+  const open = (next: BookTab | null) => { setAuto(false); setTab(next); };
   const startY = useRef(0);
   const [idx, setIdx] = useState(0);
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
@@ -98,7 +99,7 @@ export function VnStage(p: VnStageProps) {
     root.current?.querySelector('.sl-reading')?.scrollTo(0,0);
   }, [idx, atEnd]);
   useEffect(() => {
-    if (tab < 0) root.current?.focus({ preventScroll: true });
+    if (tab === null) root.current?.focus({ preventScroll: true });
     else root.current?.querySelector<HTMLButtonElement>('.sl-close')?.focus();
   }, [tab]);
 
@@ -133,7 +134,7 @@ export function VnStage(p: VnStageProps) {
   };
   const key = (e: KeyboardEvent) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); go(); }
-    else if (e.key === 'Escape' && tab >= 0) { e.stopPropagation(); open(-1); }
+    else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
   };
 
   const header = sceneHeader(p.clock, p.chapter);
@@ -147,6 +148,7 @@ export function VnStage(p: VnStageProps) {
   const front = lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : '');
   const lastFace = [...flat].reverse().find(l => l.who === front);
   const mood = lastFace?.mood ?? guessMood(lastFace?.text ?? '');
+  const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
@@ -157,7 +159,7 @@ export function VnStage(p: VnStageProps) {
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
-      <div class="sl-base" inert={tab >= 0}>
+      <div class="sl-base" inert={tab !== null}>
         <div class="sl-stage" aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} alt=""/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
@@ -167,11 +169,11 @@ export function VnStage(p: VnStageProps) {
         </div>
         <div class="sl-bar">
           <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}</span>)}</div>
-          <button onClick={() => open(0)}>☰　수첩</button>
+          <button onClick={() => open('task')}>☰　수첩</button>
         </div>
         {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
         <div class="sl-col" onClick={tap} onTouchStart={e => startY.current = e.touches[0]?.clientY ?? 0}
-          onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long')) open(2); }}>
+          onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long')) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={el => {
             if (el) el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
@@ -183,26 +185,24 @@ export function VnStage(p: VnStageProps) {
           {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={go}/>}
         </div>
         {hasChoices ? <div class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> :
-          <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?2:pages.tasks.includes(leaf)?0:1)}>
+          <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
             <span class="sl-cap"><i>{chapterDay}</i>{leaf.title}<span>{leaf.sub}　›</span></span>
             <div class="sl-sheet">{leaf.content}</div>
           </button>}
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
           <button disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>‹　이전</button>
-          <button onClick={() => open(2)}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>
+          <button onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>▷ {L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</button></>}
         </div>
       </div>
-      {tab >= 0 && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
-        <h2>{BOOK_UI.title}<button class="sl-close" onClick={()=>open(-1)}>{BOOK_UI.close}</button></h2>
-        <nav>{['업무','멤버','대본'].map((v,i)=><button key={v} aria-pressed={tab===i} onClick={()=>open(i)}>{v}</button>)}</nav>
-        {tab===2 ? steps.slice(0,seen+1).map((s,i)=>{
-          const row = readingBlocks(buildRows([s],0,{showResult,me:'manager',meName:L.me}))[0];
-          return row && <button class={`sl-quote ${row.note?'note':''}`} key={i} aria-current={idx===i} onClick={()=>{setIdx(i);open(-1);}}>
-            {row.name && <b>{row.name}</b>}{row.text}{row.results.map(r=><small key={r}>{r}</small>)}</button>;
-        }) : (tab===0?pages.tasks:pages.people).length ? (tab===0?pages.tasks:pages.people).map(item=><article key={item.key}><small>{item.title}</small>{item.content}</article>) : <p>{BOOK_UI.empty}</p>}
+      {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
+        <h2>{BOOK_UI.title}<button class="sl-close" onClick={() => open(null)}>{BOOK_UI.close}</button></h2>
+        {p.state && <Notebook s={p.state} start={tab} scene={{
+          tasks: pages.tasks, people: pages.people, active: leaf, idx, quotes: quotes.slice(0, seen + 1),
+          jump: (i) => { setIdx(i); open(null); },
+        }} />}
       </div>}
       {p.children}
     </div>

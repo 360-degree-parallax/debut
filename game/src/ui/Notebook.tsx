@@ -24,12 +24,14 @@ import {
   type MapEdge, type MapNode, type MemberCardView, type RecState, type RecordRow, type RelDetail, type RelMapView,
 } from './notebook-view';
 import { TutorialLock } from './TutorialLock';
+import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
+import { LeafCard, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type NbTab = 'member' | 'rel' | 'rec';
+type NbTab = BookTab;
 type RelGroup = 'mgr' | 'pair' | 'co';
-const TABS: [NbTab, string][] = [['member', '멤버'], ['rel', '관계'], ['rec', '기록']];
+const TABS: [NbTab, string][] = BOOK_TABS.map((t) => [t, BOOK_UI.tabs[t]]);
 const dayText = (d: number) => `DAY ${d + 1}`;
 const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
 
@@ -98,15 +100,18 @@ function TypeBadges({ c }: { c: MemberCardView }) {
   );
 }
 
-export function Notebook({ s, run, goRoom, want }: { s: GameState; run: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null }) {
-  const [pickedTab, setTab] = useState<NbTab>('member');
+const noop: Run = () => {};
+/** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
+export function Notebook({ s, run, goRoom, want, scene, start }: { s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
+  const [pickedTab, setTab] = useState<NbTab>(start ?? 'task');
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
   useEffect(() => { if (want) { setTab('member'); setPick(want.id); } }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
+  const ro = !!scene;
   return (
-    <section class="notebook pane pane-note nb">
-      <nav class="nb-tabs" role="tablist" aria-label="수첩">
+    <section class={`notebook nb ${scene ? 'nb-in' : 'pane pane-note'}`}>
+      <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
             {label}{t === 'rel' && relLocked && <TutorialLock day={unlockDay(s, 'social', R)} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
@@ -114,21 +119,24 @@ export function Notebook({ s, run, goRoom, want }: { s: GameState; run: Run; goR
         ))}
       </nav>
       <div class="nb-body">
-        {tab === 'member' && <MembersTab s={s} run={run} goRoom={goRoom} pick={pick} setPick={setPick} />}
+        {tab === 'task' && <TaskTab s={s} scene={scene} />}
+        {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} />}
+        {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
     </section>
   );
 }
 
 // ── 멤버 ─────────────────────────────────────────
-function MembersTab({ s, run, goRoom, pick, setPick }: { s: GameState; run: Run; goRoom?: (id: string) => void; pick: string | null; setPick: (id: string | null) => void }) {
+function MembersTab({ s, run, ro, goRoom, pick, setPick, lead }: { s: GameState; run: Run; ro?: boolean; goRoom?: (id: string) => void; pick: string | null; setPick: (id: string | null) => void; lead: import('./StoryBook').BookLeaf[] }) {
   const cards = memberCards(s, R);
-  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} goRoom={goRoom} back={() => setPick(null)} />;
-  if (!cards.length) return <p class="muted">아직 연습생이 없다.</p>;
+  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} ro={ro} goRoom={goRoom} back={() => setPick(null)} />;
+  if (!cards.length) return <>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}<p class="muted">아직 연습생이 없다.</p></>;
   return (
     <>
+      {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
       <p class="hint nb-hint">{nbText('members', 'hint')}</p>
       <ul class="nb-cards">
         {cards.map((c) => (
@@ -148,7 +156,7 @@ function MembersTab({ s, run, goRoom, pick, setPick }: { s: GameState; run: Run;
   );
 }
 
-function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; run: Run; back: () => void; goRoom?: (id: string) => void }) {
+function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; goRoom?: (id: string) => void }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
   const illust = useIllust(id, 'neutral');
   const [illustBad, setIllustBad] = useState<string | null>(null);
@@ -179,7 +187,7 @@ function MemberPage({ s, id, run, back, goRoom }: { s: GameState; id: string; ru
       <RelBars s={s} id={id} />
       {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
       <h3>프로필</h3>
-      <ProfileBody s={s} id={id} run={run} talk={goRoom ? () => goRoom(id) : undefined} />
+      <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
       <KnownLine s={s} id={id} />
       <h3>실력</h3>
       <div class="axes">

@@ -197,6 +197,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let i = 0; i < 40 && (await page.locator('.fw.tut').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
       const id = await page.locator('.fw.tut').first().getAttribute('data-scene');
       if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
+      // DEC-153 N2: 장면 속 ☰ 수첩 = 홈 수첩과 같은 것(탭 5개). 한 장면에서 탭마다 한 번씩 열어 보고 닫음
+      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut .sl-bar button').count())) {
+        seenTut.add('nb-in');
+        await page.locator('.fw.tut .sl-bar button').first().click();
+        await page.waitForTimeout(80);
+        const labs = (await page.locator('.sl-drawer .nb-tabs button').allInnerTexts()).map((t) => t.trim().slice(0, 2)).join(',');
+        if (labs !== '업무,멤버,관계,기록,대본') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
+        for (const t of ['업무', '멤버', '대본']) { await page.locator('.sl-drawer .nb-tabs button', { hasText: t }).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
+        await page.locator('.sl-close').click();
+        await page.waitForTimeout(60);
+        if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
+      }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       const go = page.locator('.fw.tut .fw-go').first();
       if (!(await go.count()) && !(await page.locator('.fw.tut .vn-end').count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
@@ -751,6 +763,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
   await page.locator('.mtabs button', { hasText: '멤버' }).click();
   await page.waitForTimeout(60);
+  // DEC-153 N2: 수첩은 하나 — 홈에서 열면 업무(오늘 일정 장이 맨 앞)가 먼저, 탭은 업무 · 멤버 · 관계 · 기록 · 대본
+  const nbTabs = await page.locator('.nb-tabs button').allInnerTexts();
+  if (nbTabs.map((t) => t.trim().slice(0, 2)).join(',') !== '업무,멤버,관계,기록,대본') errs.push(`수첩 탭 순서가 다름: ${nbTabs.join(',')}`);
+  await rec(await page.locator('.nb-task .nb-leaf').count() >= 1 ? '수첩 업무(오늘 장)' : '수첩 업무(장 없음)');
+  await tap44('수첩 업무');
+  await nbTab('멤버');
   await rec(await page.locator('.nb-cards .nb-mcard').count() >= 3 ? '수첩 멤버(카드)' : '수첩 멤버(카드 수 안 맞음)');
   await tap44('수첩 멤버');
   await page.locator('.nb-mcard').first().click();
@@ -813,6 +831,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('수첩 기록');
   for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`수첩 기록(${f})`); }
   await tap44('수첩 기록');
+  await nbTab('대본');
+  await rec('수첩 대본');
+  await tap44('수첩 대본');
   await page.locator('.mtabs button', { hasText: '회사' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');

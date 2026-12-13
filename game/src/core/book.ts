@@ -4,6 +4,10 @@ import pagesJson from '../../data/notebook-pages.json';
 import type { GameState } from './model';
 import { taskDef } from './tasks';
 
+/** 수첩 안쪽 탭(DEC-153 N2): 업무 · 멤버 · 관계 · 기록 · 대본 */
+export type BookTab = 'task' | 'member' | 'rel' | 'rec' | 'script';
+export const BOOK_TABS: BookTab[] = ['task', 'member', 'rel', 'rec', 'script'];
+
 export interface PageLineDef {
   text: string;
   /** done = 체크됨 · empty = 빈 칸 · 없음 = 체크 칸 없는 줄 */
@@ -28,7 +32,8 @@ export interface PageDef {
 }
 interface PagesData {
   ui: {
-    title: string; close: string; empty: string;
+    title: string; close: string; empty: string; aria: string; todayTitle: string;
+    tabs: Record<BookTab, string>;
     scene: { title: string; sub: string; fallback: string; read: string };
     member: { title: string; sub: string };
     schedule: { am: string; pm: string; none: string; rest: string; practice: string };
