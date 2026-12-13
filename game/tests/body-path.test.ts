@@ -3,8 +3,8 @@ import { bodyIdlePath, bodySize, bodyStillPath, clampBodyScale } from '../src/ui
 
 describe('전신 도트 도우미', () => {
   it('경로', () => {
-    expect(bodyStillPath('T07')).toBe('roster/pixel/fullbody/T07.png');
-    expect(bodyIdlePath('roster/pixel/fullbody/T07.png')).toBe('roster/pixel/fullbody/T07-idle.webp');
+    expect(bodyStillPath('T07')).toBe('roster/pixel/fullbody/T07.webp');
+    expect(bodyIdlePath('roster/pixel/fullbody/T07.webp')).toBe('roster/pixel/fullbody/T07-idle.webp');
   });
   it('배율은 1·2·3 정수만', () => {
     expect(clampBodyScale(2)).toBe(2);

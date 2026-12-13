@@ -1,5 +1,5 @@
 // NPC 얼굴(대표 · 트레이너 · 선배 매니저)과 장면 배경. 그림 목록(virtual:art)에 있는 것만 그림 — 없으면 아무것도 안 그림(이름표만).
-// 얼굴: public/roster/pixel/npc/<who>.png(96×96, 화면에선 48 · 96 정수배, pixelated). 매니저(나)는 얼굴 없음.
+// 얼굴: public/roster/pixel/npc/<who>.webp(96×96, 화면에선 48 · 96 정수배, pixelated). 매니저(나)는 얼굴 없음.
 import { hasArt } from '../art';
 import { portraitUrl } from './Face';
 import sceneMap from '../../data/scene-map.json';
@@ -7,7 +7,7 @@ import { MemberFace } from './Face';
 import { BodySprite } from './BodySprite';
 import './npc.css';
 
-export const npcPath = (who: string): string => `roster/pixel/npc/${who}.png`;
+export const npcPath = (who: string): string => `roster/pixel/npc/${who}.webp`;
 export const npcHas = (who: string): boolean => who !== 'manager' && hasArt(npcPath(who));
 
 export function NpcFace({ who, size = 48 }: { who: string; size?: number }) {
@@ -17,14 +17,14 @@ export function NpcFace({ who, size = 48 }: { who: string; size?: number }) {
 
 /** 튜토리얼 장면 → 배경 그림 표. 그림이 목록에 있을 때만 씀(연습실은 파일이 생기면 DAY 2~3에 자동으로). */
 export const SCENE_ART: Record<string, string> = {
-  'day1-intake': 'scene/ceo-office.png',
-  'day7-report': 'scene/ceo-office.png',
-  'day2-schedule': 'scene/practice-room.png',
-  'day3-approach': 'scene/practice-room.png',
+  'day1-intake': 'scene/ceo-office.webp',
+  'day7-report': 'scene/ceo-office.webp',
+  'day2-schedule': 'scene/practice-room.webp',
+  'day3-approach': 'scene/practice-room.webp',
 };
 export const sceneArtOf = (scene: string): string | null => { const p = SCENE_ART[scene]; return p && hasArt(p) ? p : null; };
 
-export const npcBodyPath = (who: string): string => `roster/pixel/npc-fullbody/${who}.png`;
+export const npcBodyPath = (who: string): string => `roster/pixel/npc-fullbody/${who}.webp`;
 export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
 
 /** 장면 전신: BodySprite 1배(예전과 같은 모양). 정지 그림만 있으면 정지 그림. */
@@ -49,7 +49,7 @@ export function SceneArt({ src, cast = [], active }: { src: string; cast?: strin
 export function runSceneOf(task: string, area: string): string | null {
   const m = sceneMap as { byTask: Record<string, string>; byArea: Record<string, string> };
   const name = m.byTask[task] ?? m.byArea[area];
-  const p = name ? `scene/${name}.png` : null;
+  const p = name ? `scene/${name}.webp` : null;
   return p && hasArt(p) ? p : null;
 }
 
@@ -57,12 +57,12 @@ export function runSceneOf(task: string, area: string): string | null {
 export function RunScene({ src, members }: { src: string; members: string[] }) {
   const n = members.length;
   const step = n === 2 ? 96 : 52;
-  const practiceRoom = src === 'scene/practice-room.png';
+  const practiceRoom = src === 'scene/practice-room.webp';
   return (
     <div class={`scene-art run-scene${practiceRoom ? " practice-room" : ""}`} aria-hidden="true" style={{ backgroundImage: `url("${portraitUrl(src)}")` }}>
       {members.map((id, i) => {
         const left = `calc(50% + ${(i - (n - 1) / 2) * step}px)`;
-        const body = `roster/pixel/fullbody/${id}.png`;
+        const body = `roster/pixel/fullbody/${id}.webp`;
         const style = { left, zIndex: practiceRoom ? i + 1 : i };
         return hasArt(body)
           ? <SceneSprite key={id} className="scene-npc" still={body} style={style} />

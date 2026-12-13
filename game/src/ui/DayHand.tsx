@@ -153,9 +153,9 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
 // ── 와이어프레임 v2(DEC-108) 조각 ───────────────────────────
 const H = HAND_DATA.home;
 const fmt = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
-const PRACTICE_SCENE = 'scene/practice-room.png';
+const PRACTICE_SCENE = 'scene/practice-room.webp';
 const sceneOfTask = (task: string): string | null => runSceneOf(task, taskDef(task)?.area ?? '') ?? (hasArt(PRACTICE_SCENE) ? PRACTICE_SCENE : null);
-const placeOf = (src: string | null): string => H.places[(src ?? PRACTICE_SCENE).replace(/^scene\//, '').replace(/\.png$/, '')] ?? H.places['practice-room']!;
+const placeOf = (src: string | null): string => H.places[(src ?? PRACTICE_SCENE).replace(/^scene\//, '').replace(/\.(png|webp)$/, '')] ?? H.places['practice-room']!;
 /** 대상 멤버를 따로 안 고르는 팀 업무(연습 맡기기 · 다 같이 쉬기 · 외출) */
 const teamTask = (task: string) => task === PRACTICE_TASK || task === 'rest_dorm' || task === 'rest_out';
 /** 업무 대상 멤버 id: 고른 멤버, 없으면 팀 업무일 때 모두, 아니면 없음. */

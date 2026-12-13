@@ -61,7 +61,7 @@ export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j
         const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
         return <button key={m.id} type="button" data-action={mode} data-selected={selected===m.id} onClick={()=>onPick(m.id)}
           style={{left:left+'%',width:100/people.length+'%'}}>
-          {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.png')+')',backgroundPositionY:row*100/15+'%'}}/>}
+          {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.webp')+')',backgroundPositionY:row*100/15+'%'}}/>}
           <span>{m.name}<small>{away?map.away:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
         </button>})}
     </div>

@@ -52,50 +52,50 @@
       "name": "표승재",
       "default": "neutral",
       "expressions": {
-        "neutral": "roster/pixel/member-bust/T01/neutral.png",
-        "smile": "roster/pixel/member-bust/T01/smile.png",
-        "focus": "roster/pixel/member-bust/T01/focus.png",
-        "surprised": "roster/pixel/member-bust/T01/surprised.png"
+        "neutral": "roster/pixel/member-bust/T01/neutral.webp",
+        "smile": "roster/pixel/member-bust/T01/smile.webp",
+        "focus": "roster/pixel/member-bust/T01/focus.webp",
+        "surprised": "roster/pixel/member-bust/T01/surprised.webp"
       }
     },
     "T02": {
       "name": "진태건",
       "default": "neutral",
       "expressions": {
-        "neutral": "roster/pixel/member-bust/T02/neutral.png",
-        "smile": "roster/pixel/member-bust/T02/smile.png",
-        "stern": "roster/pixel/member-bust/T02/stern.png",
-        "tired": "roster/pixel/member-bust/T02/tired.png"
+        "neutral": "roster/pixel/member-bust/T02/neutral.webp",
+        "smile": "roster/pixel/member-bust/T02/smile.webp",
+        "stern": "roster/pixel/member-bust/T02/stern.webp",
+        "tired": "roster/pixel/member-bust/T02/tired.webp"
       }
     },
     "T03": {
       "name": "남도하",
       "default": "neutral",
       "expressions": {
-        "neutral": "roster/pixel/member-bust/T03/neutral.png",
-        "smile": "roster/pixel/member-bust/T03/smile.png",
-        "surprised": "roster/pixel/member-bust/T03/surprised.png",
-        "down": "roster/pixel/member-bust/T03/down.png"
+        "neutral": "roster/pixel/member-bust/T03/neutral.webp",
+        "smile": "roster/pixel/member-bust/T03/smile.webp",
+        "surprised": "roster/pixel/member-bust/T03/surprised.webp",
+        "down": "roster/pixel/member-bust/T03/down.webp"
       }
     },
     "T20": {
       "name": "안준희",
       "default": "neutral",
       "expressions": {
-        "neutral": "roster/pixel/member-bust/T20/neutral.png",
-        "grin": "roster/pixel/member-bust/T20/grin.png",
-        "objecting": "roster/pixel/member-bust/T20/objecting.png",
-        "uncertain": "roster/pixel/member-bust/T20/uncertain.png"
+        "neutral": "roster/pixel/member-bust/T20/neutral.webp",
+        "grin": "roster/pixel/member-bust/T20/grin.webp",
+        "objecting": "roster/pixel/member-bust/T20/objecting.webp",
+        "uncertain": "roster/pixel/member-bust/T20/uncertain.webp"
       }
     },
     "ceo": {
       "name": "대표",
       "default": "neutral",
       "expressions": {
-        "neutral": "roster/pixel/npc-bust/ceo/neutral.png",
-        "smile": "roster/pixel/npc-bust/ceo/smile.png",
-        "stern": "roster/pixel/npc-bust/ceo/stern.png",
-        "pensive": "roster/pixel/npc-bust/ceo/pensive.png"
+        "neutral": "roster/pixel/npc-bust/ceo/neutral.webp",
+        "smile": "roster/pixel/npc-bust/ceo/smile.webp",
+        "stern": "roster/pixel/npc-bust/ceo/stern.webp",
+        "pensive": "roster/pixel/npc-bust/ceo/pensive.webp"
       }
     }
   }
