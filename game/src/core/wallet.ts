@@ -10,6 +10,8 @@ export interface WalletRules {
   lastDayStory: number;
   milestoneChatDay: number;
   milestoneChat: number;
+  /** 연속 출석 보너스: [연속 1일, 2일, …, 5일]. 5일을 넘으면 마지막 값 그대로(DEC-144). */
+  streakStory: number[];
   logMax: number;
   storyPacks: Pack[];
   chatPacks: Pack[];
@@ -57,7 +59,7 @@ function note(w: Wallet, R: WalletRules, at: string, kind: LogKind, amount: numb
   if (w.log.length > R.logMax) w.log.splice(0, w.log.length - R.logMax);
 }
 
-export interface Reward { story: number; chat: number }
+export interface Reward { story: number; chat: number; /** 그중 연속 출석 보너스(출석할 때만, 달력 칸엔 0). */ streak?: number }
 /** 그 달 날짜 하나의 출석 보상. 마일스톤 · 마지막 날 보너스는 겹치면 더함. */
 export function rewardOf(day: number, daysInMo: number, R: WalletRules): Reward {
   let story = R.dailyStory;
@@ -66,6 +68,11 @@ export function rewardOf(day: number, daysInMo: number, R: WalletRules): Reward 
   return { story, chat: day === R.milestoneChatDay ? R.milestoneChat : 0 };
 }
 
+/** 연속 n일째 보너스(5일까지 오르고 그 뒤는 5일 값). */
+export function streakBonus(streak: number, R: WalletRules): number {
+  const t = R.streakStory;
+  return streak <= 0 || !t.length ? 0 : t[Math.min(streak, t.length) - 1]!;
+}
 export interface AttendCell { day: number; reward: Reward; milestone: boolean; last: boolean; checked: boolean; today: boolean; missed: boolean }
 export interface AttendView {
   month: string;
@@ -111,7 +118,9 @@ export function checkIn(w: Wallet, date: string, R: WalletRules): CheckIn {
   w.attend.days.push(d);
   w.attend.days.sort((a, b) => a - b);
   w.attend.last = date;
-  const reward = rewardOf(d, daysInMonth(y, m), R);
+  const base = rewardOf(d, daysInMonth(y, m), R);
+  const bonus = streakBonus(w.attend.streak, R);
+  const reward: Reward = { ...base, story: base.story + bonus, streak: bonus };
   w.story += reward.story;
   note(w, R, date, 'attend', reward.story, `출석 ${d}일`);
   if (reward.chat) { w.chat += reward.chat; note(w, R, date, 'chat', reward.chat, `출석 ${d}일`); }

@@ -9,9 +9,9 @@ describe('출석 체크', () => {
   it('하루에 한 번만 받는다', () => {
     const w = newWallet();
     const a = checkIn(w, '2026-12-03', W);
-    expect(a).toEqual({ ok: true, reward: { story: W.dailyStory, chat: 0 } });
+    expect(a).toEqual({ ok: true, reward: { story: W.dailyStory + W.streakStory[0]!, chat: 0, streak: W.streakStory[0] } });
     expect(checkIn(w, '2026-12-03', W)).toEqual({ ok: false, why: 'already' });
-    expect(w.story).toBe(W.dailyStory);
+    expect(w.story).toBe(W.dailyStory + W.streakStory[0]!);
     expect(attendState(w, '2026-12-03', W).todayDone).toBe(true);
   });
   it('빠진 날은 채워 주지 않는다', () => {
@@ -21,7 +21,7 @@ describe('출석 체크', () => {
     const v = attendState(w, '2026-12-06', W);
     expect(v.cells.filter((c) => c.checked).map((c) => c.day)).toEqual([3, 6]);
     expect(v.cells[3]!.missed && v.cells[4]!.missed).toBe(true); // 4 · 5일은 빠짐으로 남음
-    expect(w.story).toBe(W.dailyStory * 2);
+    expect(w.story).toBe(W.dailyStory * 2 + W.streakStory[0]! * 2); // 사이가 떠서 둘 다 연속 1일째
     // 지난 날짜로는 못 받음(시계를 되돌려도)
     expect(checkIn(w, '2026-12-04', W)).toEqual({ ok: false, why: 'past' });
   });
@@ -32,7 +32,7 @@ describe('출석 체크', () => {
     checkIn(w, '2026-12-01', W);
     expect(w.attend.days).toEqual([1]);
     expect(w.attend.month).toBe('2026-12');
-    expect(w.story).toBe(W.dailyStory * 2 + W.lastDayStory); // 11월 30일은 마지막 날 보너스
+    expect(w.story).toBe(W.dailyStory * 2 + W.lastDayStory + W.streakStory[0]! + W.streakStory[1]!); // 11월 30일은 마지막 날 보너스 · 12월 1일은 연속 2일째
   });
   it('마일스톤 · 마지막 날 보상', () => {
     expect(rewardOf(6, 31, W).story).toBe(W.dailyStory);
@@ -101,5 +101,23 @@ describe('스토리 재화', () => {
 describe('상품 값', () => {
   it('대화권 묶음은 V5 표와 같다(총 장수)', () => {
     expect(W.chatPacks.map((p) => [p.price, p.amount + p.bonus])).toEqual([[3000, 40], [10000, 140], [30000, 440], [50000, 770]]);
+  });
+});
+
+describe('연속 출석 보너스(DEC-144)', () => {
+  it('5일까지 오르고 그 뒤는 5일 값', async () => {
+    const { newWallet, checkIn, streakBonus } = await import('../src/core/wallet');
+    const { RULES } = await import('../src/core/config');
+    const R = RULES.wallet;
+    const t = R.streakStory;
+    expect(streakBonus(0, R)).toBe(0);
+    expect(streakBonus(5, R)).toBe(t[4]);
+    expect(streakBonus(9, R)).toBe(t[4]);
+    const w = newWallet();
+    const got: number[] = [];
+    for (let d = 1; d <= 7; d++) { const r = checkIn(w, `2026-12-${String(d).padStart(2, '0')}`, R); if (r.ok) got.push(r.reward.streak ?? 0); }
+    expect(got).toEqual([t[0], t[1], t[2], t[3], t[4], t[4], t[4]]);
+    const r = checkIn(w, '2026-12-09', R); // 하루 빠짐 → 다시 1일째
+    expect(r.ok && r.reward.streak).toBe(t[0]);
   });
 });

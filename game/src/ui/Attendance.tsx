@@ -53,7 +53,7 @@ export function Attendance({ back }: { back: () => void }) {
         ))}
       </div>
       <button class="primary sh-go" disabled={v.todayDone} onClick={go}>{v.todayDone ? T.done : T.button}</button>
-      {got && <p class="sh-got" role="status">{T.got} <b class="sh-num">{G.story} +{got.story}{got.chat > 0 ? ` · ${G.chat} +${got.chat}` : ''}</b></p>}
+      {got && <p class="sh-got" role="status">{T.got} <b class="sh-num">{G.story} +{got.story}{got.chat > 0 ? ` · ${G.chat} +${got.chat}` : ''}</b>{got.streak ? <span class="small muted"> ({T.streakGot} {G.story}+{got.streak})</span> : null}</p>}
       {past && <p class="hint" role="status">{T.past}</p>}
     </div>
   );
