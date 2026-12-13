@@ -328,39 +328,6 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
   );
 }
 
-// ── 업무폰 ─────────────────────────────────────────
-const CH = [['dm', '개인'], ['group', '단톡'], ['mail', '메일'], ['news', '기사'], ['system', '알림']] as const;
-type Ch = (typeof CH)[number][0];
-
-function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run; choose: Choose; chans: readonly Ch[]; title: string; pane: string }) {
-  const [tab, setTab] = useState<Ch>(chans[0]!);
-  const chs = CH.filter(([c]) => chans.includes(c) && (c !== 'group' || featureOpen(s, 'social', R))); // 첫 주: 단톡은 넷째 날부터
-  // 받은 편지함: 답할 일이 먼저, 그다음 새 것부터(W04)
-  const list = s.inbox.filter((m) => m.channel === tab).slice(-40).reverse()
-    .map((m) => ({ m, meta: mailMeta(s, m) })).sort((a, b) => Number(b.meta.answer === 'need') - Number(a.meta.answer === 'need'));
-  return (
-    <section class={`phone pane ${pane}`}>
-      <h2>{title}</h2>
-      <div class="tabs">
-        {chs.map(([c, label]) => (
-          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}</button>
-        ))}
-        <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident && chans.includes(m.channel as Ch)) m.read = true; }))}>모두 읽음</button>
-      </div>
-      <ul class="msgs">
-        {list.length === 0 && <li class="muted">아직 연락이 없다.</li>}
-        {list.map(({ m, meta }) => {
-          return (
-            <li key={m.id} class={m.read ? '' : 'new'}>
-              <MailItem s={s} m={m} choose={choose} meta={meta} />
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 /** 메일 · 기사 · 알림 한 건의 안쪽(보낸 이 · 글 · 칩 · 사건 선택지). 업무폰 목록과 브리핑 피드가 같이 씀. */
 export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; choose: Choose; meta?: ReturnType<typeof mailMeta> }) {
   const mm = meta ?? mailMeta(s, m);
