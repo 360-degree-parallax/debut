@@ -13,3 +13,4 @@ header.sbar.sb2 .sb-ct { flex: none; display: inline-flex; align-items: center; 
 .sb2 .sb-ct b { font-family: var(--font-num); }
 .sb2 .sb-ct i { font-style: normal; color: var(--t-accent); }
 @media (max-width: 359px) { .sb2 .sb-vg small { display: none; } .sb2 .sb-vg, .sb2 .sb-ct { padding: 0 2px; gap: 2px; } }
+.wrap.app .sb2 .sb-vg, .wrap.app .sb2 .sb-ct { min-width: var(--tap); }

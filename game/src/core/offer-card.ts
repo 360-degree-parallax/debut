@@ -50,7 +50,7 @@ export function backdropOf(task: string, has: (p: string) => boolean): string {
 
 export interface FxLine { text: string; tone: 'up' | 'down' | 'flat'; prio: number }
 const nm = (e: TaskPreview['effects'][number]) => OC.fx.name[e.key] ?? e.key;
-const n1 = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 10000)}만` : `${Math.round(v * 10) / 10}`);
+const n1 = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 10000)}만` : `${Math.abs(v) >= 1 ? Math.round(v) : Math.round(v * 10) / 10}`);
 const sg = (v: number) => (v > 0 ? `+${n1(v)}` : v < 0 ? `−${n1(-v)}` : '0');
 const memberWho = (s: GameState, job: Job, who: string): string => {
   if (who === 'all') return OC.fx.who.all;
