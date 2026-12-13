@@ -255,7 +255,7 @@ export function App() {
       <StatusBar s={s} />
       <VigorBlocked />
       <main class="tabbed">
-        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
+        {!chatLocked && <Chat s={s} run={run} choose={choose} want={chatWant} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} />}
         <NewsPane s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} />}
         <aside>

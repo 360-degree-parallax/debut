@@ -45,7 +45,7 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 /** '오늘' 장면 링크에 쓰는 답할 연락 수(사건 + 톡). */
 export { waitingCount as chatWaiting } from '../core/chat';
 
-export function Chat({ s, run, choose, want, goNote }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number } | null; goNote?: (id: string) => void }) {
+export function Chat({ s, run, choose, want, goNote, goDay }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number } | null; goNote?: (id: string) => void; goDay?: () => void }) {
   const [room, setRoom] = useState<string | null>(null);
   const [tab, setTab] = useState<LinkTab>('friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
@@ -55,7 +55,7 @@ export function Chat({ s, run, choose, want, goNote }: { s: GameState; run: Run;
   const cardEl = card && isMember(s, card)
     ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
     : null;
-  if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} openCard={() => setCard(room)} />{cardEl}</>;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
   return (
@@ -80,7 +80,7 @@ export function Chat({ s, run, choose, want, goNote }: { s: GameState; run: Run;
 
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
-function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void }) {
+function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void }) {
   const [showFolded, setShowFolded] = useState(false);
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
@@ -182,6 +182,9 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
     const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
     if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
   };
+  // 첫 주 대본 전화(DAY 2 승재)가 끝나 그 방이 열려 있는 밤: 뒤로 가기 없이 스케줄로(거기에 「하루 마치기」)
+  const tc = s.chat?.call;
+  const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !waiting && incs.length === 0 && !typing;
   const sheetOn = firstOpen && !!first && opts.length === 0 && incs.length === 0;
   useEffect(() => { if (!firstOpen) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setFirstOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [firstOpen]);
   if (sub) {
@@ -255,6 +258,7 @@ function Room({ s, run, choose, room, back, openCard }: { s: GameState; run: Run
           </div>
         </div>
       )}
+      {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />
     </section>
   );

@@ -462,6 +462,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
   }
+  // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
+  if (await page.locator('.chat-log').count()) {
+    await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
+    if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
+    else {
+      await inView('DAY 2 통화 뒤', '.chat-daygo');
+      await page.locator('.chat-daygo').click(); await page.waitForTimeout(100);
+      if (!(await page.locator('.pane-today').count()) || !(await page.locator('button:has-text("하루 마치기"), .wf-night .mainbtn.go').count())) errs.push('DAY 2 통화 뒤: 스케줄로 갔는데 하루 마치기 · 밤 버튼이 안 보임');
+      for (let i = 0; i < 4 && (await page.locator('.coach-skip').count()); i++) { await page.locator('.coach-skip').first().click(); await page.waitForTimeout(150); } // 튜토리얼 강조는 끔(아래 탭을 가리지 않게)
+    }
+  }
   await page.locator('.mtabs button', { hasText: '스케줄' }).click();
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
