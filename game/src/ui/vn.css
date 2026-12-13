@@ -138,12 +138,12 @@
 .vn-bust.vn-bust-il.solo { height: min(72%, calc(var(--vn-fw, 366px) * 1.7)); }
 /* 캐릭터 위치(2026-12-13 사용자 「너무 밑에」): 상반신 그림이 화면 바닥에 붙어 있어 얼굴이 가운데 · 몸은 글 칸 뒤에 묻혔음.
    글 칸 높이만큼 올리고, 그림 아래 잘린 선은 투명하게 녹여 보이지 않게 함 */
-.vn-bust.vn-bust-il { bottom: 23%; -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 97%); mask-image: linear-gradient(to bottom, #000 70%, transparent 97%); }
+.vn-bust.vn-bust-il { bottom: 23%; } /* 아래 잘린 선은 투명하게 지우지 않고 어두운 막(.vn-scrim)에 묻음 — 배경이 비치지 않게(2026-12-13) */
 .vn-figs { clip-path: inset(0 0 0 0); }
 .vn-actors { bottom: 22%; }
 
 /* 아래 그라데이션: 그림 → 어둠(테마와 상관없이 어두운 바탕이라 글은 늘 밝은 색) */
-.vn-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: min(46%, 380px); z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgb(8 8 16 / 0), rgb(8 8 16 / .72) 24%, rgb(8 8 16 / .96) 50%, rgb(8 8 16) 72%); } /* 아래는 투명하게 비치지 않고 어둡게(사용자 2026-12-13) */
+.vn-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgb(8 8 16 / 0), rgb(8 8 16 / .55) 22%, rgb(8 8 16 / .9) 40%, rgb(8 8 16) 54%); } /* 스탠딩 일러 아래 끝(화면 아래 23%)에서 완전히 어둡게 — 끝선 · 배경이 안 보이게(2026-12-13) */
 .vn-dim { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: rgb(0 0 0 / .35); animation: vn-fadein .18s ease-out both; }
 .vn-ui { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; box-sizing: border-box; padding: calc(10px + env(safe-area-inset-top) + 44px) 16px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
 .vn-has-tl2 .vn-ui { padding-top: calc(10px + env(safe-area-inset-top) + 82px); }
@@ -187,7 +187,6 @@
 
 /* 넓은 화면: 그림은 전체 높이(양옆은 같은 그림을 흐리게), 글 · 선택지는 가운데 읽기 칸(최대 640px) */
 .vn-wide .vn-ui { padding-left: max(16px, calc((100% - 640px) / 2)); padding-right: max(16px, calc((100% - 640px) / 2)); }
-.vn-wide .vn-scrim { height: min(42%, 340px); }
 .vn-wide .vn-figs, .vn-wide .vn-actors { left: 50%; right: auto; width: var(--vn-fw, 520px); transform: translateX(-50%); }
 .vn-wide .vn-figs.il { inset: 0 auto 0 50%; }
 .vn-wide .vn-tl { left: 20px; } .vn-wide .vn-btns { right: 20px; }

@@ -188,12 +188,10 @@ export function VnStage(p: VnStageProps) {
   const scale = spriteScale(lay.frameW, vp.h / 0.58 * 0.5, cast.length);
   const stage = isStagePlace(vnPlace(p.art));
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : '';
-  const figs = (['L', 'R'] as Slot[]).flatMap((sl) => {
-    const w = slots[sl];
-    if (!w) return [];
-    const b = vnBust(w, moodOf(w));
-    return b ? [{ sl, w, b, front: slots.front === w, solo: !slots.L || !slots.R }] : [];
-  });
+  // 스탠딩 일러는 한 번에 한 명만(사용자 2026-12-13): 마지막으로 말한 사람, 없으면 먼저 선 사람 하나를 가운데에
+  const one = (slots.front && (slots.L === slots.front || slots.R === slots.front) ? slots.front : slots.L || slots.R) || '';
+  const oneB = one ? vnBust(one, moodOf(one)) : null;
+  const figs = oneB ? [{ sl: 'L' as Slot, w: one, b: oneB, front: true, solo: true }] : [];
   const clockText = p.clock ?? p.chapter ?? '';
   const hasText = lines.length > 0;
   const shownText = line?.text.replace(/\n/g, ' ');
