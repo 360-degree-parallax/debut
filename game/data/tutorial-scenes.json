@@ -3967,7 +3967,7 @@
     "options": [
      {
       "id": "yes",
-      "label": "(자리글)",
+      "label": "한 번 더 찍자.",
       "_todo": "codex",
       "set": {
        "d3.reshoot": "1"
@@ -3975,7 +3975,7 @@
      },
      {
       "id": "no",
-      "label": "(자리글)",
+      "label": "이 정도면 됐어. 가자.",
       "_todo": "codex",
       "lines": [
        {
@@ -5068,7 +5068,7 @@
      },
      {
       "id": "keep",
-      "label": "(자리글)",
+      "label": "이건 우리 팀만 보는 걸로 하자.",
       "_todo": "codex",
       "set": {
        "d5.shared": "0"
@@ -5442,7 +5442,7 @@
      },
      {
       "id": "later",
-      "label": "(자리글)",
+      "label": "조금 있다가 다시 물어볼게.",
       "_todo": "codex",
       "set": {
        "d6.ask": "later"
@@ -6227,7 +6227,7 @@
      },
      {
       "id": "ask",
-      "label": "(자리글) 혹시…",
+      "label": "준희야, 혹시…",
       "_todo": "codex",
       "when": "clue:junhee.worry",
       "lines": [

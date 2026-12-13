@@ -35,15 +35,15 @@
     "aria": "수첩",
     "todayTitle": "오늘의 일정",
     "todo": {
-      "head": "(자리글) 할 일",
-      "carried": "(자리글) 어제에서 넘어옴",
-      "doneToday": "(자리글) 오늘 끝낸 일",
-      "empty": "(자리글) 적어 둔 할 일이 없어요."
+      "head": "할 일",
+      "carried": "어제에서 넘어옴",
+      "doneToday": "오늘 끝낸 일",
+      "empty": "적어 둔 할 일이 없어요."
     },
     "replay": {
-      "head": "(자리글) 지난 장면",
-      "empty": "(자리글) 아직 다시 읽을 장면이 없어요.",
-      "now": "(자리글) 지금 장면"
+      "head": "지난 장면",
+      "empty": "아직 다시 읽을 장면이 없어요.",
+      "now": "지금 장면"
     }
   },
   "pages": [
@@ -104,17 +104,17 @@
   "todos": [
     {
       "key": "junhee.ask",
-      "text": "(자리글) 준희 부탁 들어주기",
+      "text": "준희 부탁 들어주기",
       "done": "f:junhee.done"
     },
     {
       "key": "d5.official",
-      "text": "(자리글) 공식 계정에 글 올리기",
+      "text": "공식 계정에 글 올리기",
       "done": "f:d5.photo"
     },
     {
       "key": "promise",
-      "text": "(자리글) 약속 지키기"
+      "text": "약속 지키기"
     }
   ],
   "_todo_ui": "codex",

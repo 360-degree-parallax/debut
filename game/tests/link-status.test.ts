@@ -44,12 +44,12 @@ const stages = (st: GameState) => Object.fromEntries(IDS.map((id) => [id, maStat
 const mid = (st: GameState) => IDS.filter((id) => { const a = maState(st, id); return a && !a.done && a.stage >= 2 && a.stage <= 3; }).length;
 
 describe('멤버별 상태 문구 풀', () => {
-  it('4명 × 5띠에 글이 3줄 이상, 모두 자리글 + codex 표시', () => {
+  it('4명 × 5띠에 글이 3줄 이상, 모두 글이 있고(자리글 아님) + codex 표시', () => {
     const pools = (CHAT.profiles as unknown as { memberPools: Record<string, Record<string, { lines: string[]; _todo?: string; _hint?: string }>> }).memberPools;
     for (const id of IDS) for (const band of ['plain', 'tired', 'down', 'fired', 'mem']) {
       const p = pools[id]![band]!;
       expect(p.lines.length, `${id}.${band}`).toBeGreaterThanOrEqual(3);
-      expect(p.lines.every((x) => x === '(자리글)')).toBe(true);
+      expect(p.lines.every((x) => x.length > 0 && !/자리글/.test(x) && !/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/.test(x))).toBe(true);
       expect(p._todo).toBe('codex');
       expect(p._hint!.length).toBeGreaterThan(3);
     }
@@ -59,7 +59,7 @@ describe('멤버별 상태 문구 풀', () => {
     st.day = 2;
     refreshProfiles(st, R);
     const by = Object.fromEntries(st.members.map((m) => [m.id, ensureChat(st).profiles[m.id]!.status]));
-    expect(by['T03']).toBe('(자리글)'); // 도하 풀
+    expect(memberPool('T03', 'plain')).toContain(by['T03']); // 도하 풀
     const other = st.members.find((m) => m.id !== 'T03')!;
     expect(memberPool(other.id, 'plain')).toEqual([]);
     expect(CHAT.profiles.pools.plain).toContain(by[other.id]); // 공유 풀
@@ -459,14 +459,16 @@ describe('데이터 점검', () => {
     else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { f(k, v, o as Record<string, unknown>); walk(v, f); }
   };
   const data = CHAT as unknown as { memberArcs: { list: unknown[] }; memberAsk: unknown; profiles: Record<string, unknown> };
-  it('글 칸은 자리글 + codex 표시 + 방향(_hint), 빈 글은 빈칸 신호만', () => {
+  it('글 칸은 초안 글 + codex 표시 + 방향(_hint), 빈 글은 빈칸 신호만', () => {
     let n = 0;
     for (const root of [data.memberArcs, data.memberAsk, (data.profiles as { stagePush: unknown }).stagePush, (data.profiles as { habitText: unknown }).habitText]) {
       walk(root, (k, v, p) => {
         if (k !== 'text' || typeof v !== 'string') return;
         if (v === '') { expect(p._todo).toBeUndefined(); expect(String(p._hint).length).toBeGreaterThan(2); return; }
         n++;
-        expect(v).toBe('(자리글)');
+        expect(v.length).toBeGreaterThan(0);
+        expect(v).not.toMatch(/자리글/);
+        expect(v).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/);
         expect(p._todo).toBe('codex');
         expect(String(p._hint).length).toBeGreaterThan(5);
         expect(String(p._hint)).not.toMatch(/케미|라포|가드/);
@@ -485,9 +487,11 @@ describe('데이터 점검', () => {
     });
     for (const d of MA_DEFS) { expect(d.stages.length).toBe(4); expect(d.stages.every((s) => s.photo)).toBe(true); }
   });
-  it('첫 먼저 보내기 새 종류 status_ask가 데이터에 있음(자리글)', () => {
+  it('첫 먼저 보내기 새 종류 status_ask가 데이터에 있음', () => {
     const k = CHAT.first.kinds.find((x) => x.id === 'status_ask')!;
-    expect(k.label).toBe('(자리글)');
+    expect(k.label.length).toBeGreaterThan(0);
+    expect(k.label).not.toMatch(/자리글/);
+    expect((k as unknown as Record<string, unknown>)._todo).toBe('codex');
     expect(R.chat.first.perDay).toBe(2);
   });
 });
