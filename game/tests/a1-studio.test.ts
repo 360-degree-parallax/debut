@@ -189,8 +189,8 @@ describe('DEC-129 ① 외부 레슨 · 케어는 「직접 일정 잡기」로',
 describe('DEC-133 4인 넘는 판은 열지 않음', () => {
   it('새 판 · 4인 판만 열림 · 옛 셀렉 판 · 시험 멤버 판은 불러오기에서 막힘', () => {
     expect(closedFlowError(newStoryGame(5), R)).toBeNull();
-    expect(closedFlowError(newStoryGame(5, 'select'), R)).toContain('자리글');
-    expect(closedFlowError(newTestGame(5), R)).toContain('자리글');
+    expect(closedFlowError(newStoryGame(5, 'select'), R)).toContain('네 명으로 시작하는 판만');
+    expect(closedFlowError(newTestGame(5), R)).toContain('네 명으로 시작하는 판만');
   });
   it('새 판 기본 흐름은 고정 4인(셀렉 단계가 없음)', () => {
     const s = newStoryGame(9);
