@@ -10,6 +10,7 @@ import { mergeEffects } from './effects';
 import { skillHint } from './talk';
 import { rewardOf } from './talk';
 import { CHAT, arrived, replyReward, callOpen, chatOpen, firstLeft, firstReplyRepeats, firstStreak, isClosed, liveCall, sentFirstToday, choiceEffects, tplOf } from './chat';
+import { statusAskReady } from './link-status';
 import type { ChatThread } from './chat-model';
 import { SKILL_NAME } from './manager';
 import type { GameState } from './model';
@@ -198,7 +199,8 @@ export function firstChoices(st: GameState, room: string, R: Rules): { left: num
   const callReady = firstCallReady(st, R);
   return {
     left,
-    kinds: CHAT.first.kinds.filter((k) => k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), skill: firstSkill(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
+    kinds: [...CHAT.first.kinds].sort((a, b) => Number(b.id === 'status_ask') - Number(a.id === 'status_ask')) // 상태 보고 묻기는 열렸을 때 맨 위(link-status §C)
+      .filter((k) => k.id === 'status_ask' ? statusAskReady(st, room, R) && !sentFirstToday(st, room, k.id) : k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), skill: firstSkill(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
   };
 }
 

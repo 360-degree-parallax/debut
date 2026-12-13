@@ -151,7 +151,7 @@ describe('먼저 보내기 — 멤버 방 안(DEC-099)', () => {
     for (const i of st.incidents) i.status = 'done';
     const v = firstChoices(st, id, R)!;
     expect(v).not.toBeNull();
-    expect(v.kinds.map((k) => k.id)).toEqual(CHAT.first.kinds.map((k) => k.id));
+    expect(v.kinds.map((k) => k.id)).toEqual(CHAT.first.kinds.filter((k) => k.id !== 'status_ask').map((k) => k.id)); // 상태 보고 묻기는 상태가 바뀌고 카드를 열었을 때만(link-status.test)
     for (const k of v.kinds) clean(k.hint, k.id);
     const left = v.left;
     expect(sendFirst(st, id, 'hi', R)).not.toBeNull();
