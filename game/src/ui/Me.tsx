@@ -14,6 +14,7 @@ import { Shop } from './Shop';
 import { AgeGate } from './AgeGate';
 import { freeChatAllowed } from '../core/aichat';
 import { attendBadge, useWallet } from './wallet-store';
+import { takeMeRequest, useMeRequest } from './me-nav';
 import { BadgeMark } from './BadgeMark';
 import { areaViews, goalViews, moneyView, nbText, type SkillView } from './notebook-view';
 import './notebook.css';
@@ -32,6 +33,7 @@ export function MePane({ s, run, load, dev, reset }: { s: GameState; run: Run; l
   const [tab, setTab] = useState<MeTab>('home');
   const [page, setPage] = useState<MePage>(null);
   const close = () => { setPage(null); scrollTo(0, 0); };
+  useMeRequest(() => { const p = takeMeRequest(); if (p) setPage(p); }); // 윗줄 칩 · 출석 팝업이 연 요청(DEC-148 ③)
   if (page) {
     return (
       <section class="mgr pane pane-me me nb">

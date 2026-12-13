@@ -40,12 +40,17 @@ import { DayHand, useHandMode } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
+import { attendPopAllowed, attendPopShown, markAttendPop, useMeRequest } from './me-nav';
+import { attendState } from '../core/wallet';
+import { WR, todayStr } from './wallet-store';
+import { isBlocked } from './vigor-store';
+import { Attendance } from './Attendance';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
-import { attendBadge, useWallet } from './wallet-store';
+import { attendBadge, getWallet, useWallet } from './wallet-store';
 import { chatTabBadge, newsTabBadge, type Badge } from './badges';
 import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
@@ -153,6 +158,18 @@ export function App() {
   }, [speed]);
 
   const wallet = useWallet(); // 계정 지갑(DEC-139): 사무실 탭 점 = 오늘 출석 전
+  useMeRequest(() => { setTab('me'); scrollTo(0, 0); }); // 윗줄 칩이 상점을 열면 사무실 탭으로(화면 열기는 MePane, DEC-148 ③)
+  // 앱 열 때 출석 한 번(DEC-148 ③): 조용한 화면에서 오늘 출석 전이면 하루 한 번만. 다른 창이 떠 있으면 이번엔 건너뜀(기록 안 함)
+  const [attPop, setAttPop] = useState(false);
+  const quietNow = useRef(false);
+  useEffect(() => {
+    const today = todayStr();
+    if (!quietNow.current || !attendPopAllowed(!!navigator.webdriver, location.search)) return;
+    let store: Storage | null = null; try { store = localStorage; } catch { /* 저장소 없음 */ }
+    if (attendPopShown(today, store) || attendState(getWallet(), today, WR).todayDone) return;
+    markAttendPop(today, store);
+    setAttPop(true);
+  }, []);
   const s = st.current;
   const chatLocked = !linkOpen(s, R);
   const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
@@ -207,6 +224,9 @@ export function App() {
   const pick = mk ? pickMorning(mk, want) : null;
   const todo = pick ? pick.rows.map((k) => ({ key: k, text: k === 'mock' ? SIGNPOST_TEXT.mock.row : MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
+  // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
+  const anyModal = !!(pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  quietNow.current = !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
     <Modal urgent={reveal.urgent} onClose={() => setReveal(null)}>
@@ -254,6 +274,7 @@ export function App() {
           );
         })}
       </nav>
+      {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
       {pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>

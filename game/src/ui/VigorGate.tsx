@@ -3,6 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { AdStub } from './AdStub';
 import type { GameState } from '../core/model';
 import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartDay, useVigor } from './vigor-store';
+import shopUi from '../../data/shop-ui.json';
+import { requestMePage } from './me-nav';
 import './vigor.css';
 
 /** 칩 옆 짧은 글(「23분」 · 「1시간」). */
@@ -55,6 +57,7 @@ function VigorModal({ info, onClose }: { info?: boolean; onClose: () => void }) 
             <span class="muted small">{left > 0 ? VT.modal.adLeft.replace('{left}', String(left)) : VT.modal.adNone}</span>
           </div>
           <p class="muted small">{VT.modal.pass}</p>
+          <button class="ghost" onClick={() => { onClose(); requestMePage('shop'); }}>{shopUi.bar.shopLink}</button>
           <button class="ghost" onClick={onClose}>{VT.modal.close}</button>
         </div>
       </div>

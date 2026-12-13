@@ -7,6 +7,10 @@ import { F, R } from '../game';
 import './statusbar.css';
 import { DDay, Money, money } from './num';
 import { VigorChip } from './VigorGate';
+import { chatTotal } from '../core/wallet';
+import { useWallet } from './wallet-store';
+import { requestMePage } from './me-nav';
+import shopUi from '../../data/shop-ui.json';
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -15,6 +19,12 @@ function partOf(s: GameState): string {
   if (s.phase === 'night') return '밤';
   if (s.phase === 'running') return s.running?.order.slot === 'pm' ? '오후' : s.running?.order.slot === 'am' ? '오전' : '낮';
   return '아침';
+}
+
+/** 대화권 칩(DEC-148 ③): 누르면 상점. */
+function ChatChip() {
+  const n = chatTotal(useWallet());
+  return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
 }
 
 export function StatusBar({ s, note }: { s: GameState; note?: string }) {
@@ -34,6 +44,7 @@ export function StatusBar({ s, note }: { s: GameState; note?: string }) {
       </span>
       <span class="sb-date">{date}</span>
       <VigorChip />
+      <ChatChip />
       <span class="sb-money" aria-label={`잔고 ${money(s.company.balance)}`}><i class="pxi" data-i="stat-money" aria-hidden="true" /><b><Money v={s.company.balance} /></b></span>
       <span class="sb-en" aria-label={`기력 ${Math.round(e)}`}><i class="pxi" data-i="stat-energy" aria-hidden="true" /><span class={`sb-bars ${e < 30 ? 'low' : ''}`} aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span></span>
     </header>
