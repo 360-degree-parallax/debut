@@ -7,7 +7,7 @@ export interface ChatLine {
   from: string;
   text: string;
   /** 형식: 사진(한 줄 묘사 + 파일 이름) · 음성메모(길이 + 받아 적은 글) · 삭제된 메시지 · 알림(읽음 · 부재중 등) */
-  kind?: 'photo' | 'voice' | 'deleted' | 'note';
+  kind?: 'photo' | 'voice' | 'deleted' | 'note' | 'result';
   meta?: string;
   /** 얼굴 표정(채팅 일러스트): 그 줄 말투에서만(숨은 값 아님). 없으면 기본 표정 */
   mood?: string;

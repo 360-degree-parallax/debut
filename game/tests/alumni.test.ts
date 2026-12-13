@@ -168,7 +168,7 @@ describe('LINK 톡(바깥 인물)', () => {
     expect(replyChat(st, t.id, 'spur', RR)).toBe(true);
     st.members.forEach((m, i) => expect(m.state.motivation).toBeGreaterThan(before[i]!));
     expect(t.status).toBe('done');
-    expect(t.lines.at(-1)!.from).toBe(t.room);
+    expect(t.lines.filter((l) => l.kind !== 'result').at(-1)!.from).toBe(t.room);
   });
 
   it('간격: 같은 사람 minGap · 전체 globalGap 안에는 다시 안 옴, 함께 지낸 멤버가 없으면 안 옴', () => {
@@ -207,11 +207,11 @@ describe('라이벌 회사와 이어짐', () => {
 });
 
 describe('저장', () => {
-  it('저장 · 불러오기 뒤에도 같은 소식 날짜 · 판 번호 6 그대로', () => {
+  it('저장 · 불러오기 뒤에도 같은 소식 날짜 · 판 번호 7', () => {
     const st = selected();
     nights(st, 70);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(6);
+    expect(back.version).toBe(7);
     expect(back.alumni).toEqual(st.alumni);
     nights(st, 200); nights(back, 200);
     expect(back.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id)).toEqual(st.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id));

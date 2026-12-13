@@ -6,7 +6,8 @@
 import { feedLinkReaction } from './feed';
 import linkJson from '../../data/link-events.json';
 import type { Rules } from './config';
-import { CHAT, absNow, applyChatEffects, arrived, ensureChat, roomTail, toEffects, type Tpl } from './chat';
+import { CHAT, absNow, addResult, applyChatEffects, arrived, choiceEffects, ensureChat, roomTail, type Tpl } from './chat';
+import { payTalk, rewardOf, type ChoiceCtx, type RelBy, type RewardMeta } from './talk';
 import type { ChatCall, ChatLine, ChatThread } from './chat-model';
 import { chatOpen, callOpen } from './chat';
 import { hasBlocking } from './incidents';
@@ -20,6 +21,8 @@ import { render } from '../text/josa';
 export type LkLine = [string, string, string?, { kind?: 'photo' | 'deleted'; meta?: string }?];
 export interface LkOpt {
   id: string; label: string; fx?: string; if?: string[];
+  /** DEC-138 보상 칸(없으면 talk.ts 규칙): 매니저 기술 · 관계 점수 · 멤버가 직접 해 볼 실력 */
+  skill?: string; rel?: RelBy; try?: string;
   lines?: LkLine[];
   pulse?: { text: string; lines: string[] };
   /** 다른 방에 따로 들어오는 읽기 전용 줄(단톡 · 다른 사람 방) */
@@ -281,11 +284,29 @@ function addTo(st: GameState, ev: LkEvState, id: string, room: string, lines: Lk
   ch.threads.push({ id, kind: isMemberRoom(st, room) || room === 'group' ? 'member' : 'outsider', room, tpl: `lk:${e.id}:${b.id}:to`, members: fxMembers(st, e, b).slice(0, 1), at, lines: made, turn: -1, status: 'read', read: false, chosen: [], vars: {} });
 }
 
-function applyFx(st: GameState, R: Rules, e: LkEvent, b: LkBeat, o: LkOpt): void {
+/** 이 답의 보상(관계 점수는 talk.ts 규칙 · 데이터 칸, 효과 묶음 fx n = 관계 없음). */
+export function optCtx(e: LkEvent, b: LkBeat, o: LkOpt, R: Rules): ChoiceCtx {
+  const eff = R.link.fx[o.fx ?? 'w'] ?? {};
+  return { key: `lk:${e.id}:${b.id}:${o.id}`, label: o.label, kind: 'link', topic: e.id, tone: 'warm', eff, noRel: o.fx === 'n', inline: o.skill || o.rel || o.try ? { skill: o.skill, rel: o.rel, try: o.try } : undefined };
+}
+/** 반응하는 멤버: 답 줄에서 말하는 멤버, 없으면 장면 대상. */
+function reacting(st: GameState, e: LkEvent, b: LkBeat, o: LkOpt): string[] {
+  const talk = [...new Set((o.lines ?? []).map((l) => l[0]).filter((id) => e.members.includes(id) && has(st, id)))];
+  return talk.length ? talk : fxMembers(st, e, b);
+}
+export function lkReward(st: GameState, t: ChatThread, optId: string, R: Rules): RewardMeta | null {
+  const [eid, bid] = splitTpl(t.tpl);
+  const f = beatOf(eid, bid);
+  const o = f?.b.opts?.find((x) => x.id === optId);
+  return f && o ? rewardOf(optCtx(f.e, f.b, o, R), R) : null;
+}
+
+function applyFx(st: GameState, R: Rules, e: LkEvent, b: LkBeat, o: LkOpt, t: ChatThread, at: number): void {
   const eff = R.link.fx[o.fx ?? 'w'] ?? {};
   const members = fxMembers(st, e, b);
-  if (!members.length || !Object.keys(eff).length) return;
-  applyChatEffects(st, `chat:lk:${e.id}:${b.id}:${o.id}`, members, toEffects(eff, R.chat.effectScale), R);
+  const evId = `chat:lk:${e.id}:${b.id}:${o.id}`;
+  if (members.length && Object.keys(eff).length) applyChatEffects(st, evId, members, choiceEffects(eff, R.chat.effectScale), R);
+  addResult(t, at, payTalk(st, R, { key: evId, talkId: t.id, label: o.label, meta: rewardOf(optCtx(e, b, o, R), R), targets: reacting(st, e, b, o), split: true }));
 }
 
 /** 개인톡 · 단톡 답. chat.ts replyChat이 tpl 'lk:'면 여기로 넘김. */
@@ -301,7 +322,7 @@ export function lkReply(st: GameState, t: ChatThread, optId: string, R: Rules): 
   t.lines.push(...build(st, es, o.lines ?? [], at + 1));
   (o.to ?? []).forEach((x, i) => addTo(st, es, `${t.id}:to${i}:${optId}`, x.room, x.lines, at + 1, f.e, f.b));
   if (o.pulse) feedLinkReaction(st, R, o.pulse.text, o.pulse.lines);
-  applyFx(st, R, f.e, f.b, o);
+  applyFx(st, R, f.e, f.b, o, t, at + 2 + (o.lines?.length ?? 0));
   t.turn = -1; t.status = 'done';
   lkSync(st, R);
   return true;
@@ -373,7 +394,7 @@ export function lkChoose(st: GameState, optId: string, R: Rules): boolean {
   (o.to ?? []).forEach((x, i) => addTo(st, es, `${t.id}:to${i}:${optId}`, x.room, x.lines, at + 1, f.e, f.b));
   t.chosen.push(optId);
   t.turn = -1; t.status = 'done';
-  applyFx(st, R, f.e, f.b, o);
+  applyFx(st, R, f.e, f.b, o, t, at + 2 + resp.length);
   c.status = 'done';
   es.callPick = optId;
   lkSync(st, R);

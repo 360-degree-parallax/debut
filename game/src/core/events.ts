@@ -51,7 +51,11 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       const rel = st.rel.mgr[d.member];
       if (!rel) continue;
       const nv = clamp(rel[d.axis] + d.by);
-      if (nv !== rel[d.axis]) changed++;
+      if (nv !== rel[d.axis]) {
+        changed++;
+        // 수첩 「최근 행동」(DEC-138): 톡 밖에서 관계가 바뀐 행동은 종류만 남김(톡은 talk.ts가 고른 답 글로 덮어씀)
+        if (ev.kind !== 'chat') (st.talk ??= { expDay: -1, expN: 0, paid: [], recent: {} }).recent[d.member] = { key: `ev:${ev.id}`, kind: ev.kind, day: ev.day };
+      }
       rel[d.axis] = nv;
     } else if (d.kind === 'pair') {
       const rel = st.rel.pairs[pairKey(d.a, d.b)];

@@ -87,7 +87,7 @@ describe('seungjae_shoot_role', () => {
     const t = shootT(st)!;
     const mo = st.members.find((m) => m.id === 'T01')!.state.motivation;
     expect(act.chat.reply(st, t.id, 'shoot')).toBe(true);
-    expect(t.lines.at(-1)).toMatchObject({ from: 'T01', text: sjDef(SHOOT_EVENT)!.options[0]!.immediate });
+    expect(t.lines.filter((l) => l.kind !== 'result').at(-1)).toMatchObject({ from: 'T01', text: sjDef(SHOOT_EVENT)!.options[0]!.immediate });
     expect(st.members.find((m) => m.id === 'T01')!.state.motivation).toBeGreaterThan(mo);
     expect(st.seungjae!.events[SHOOT_EVENT]!.option).toBe('shoot');
     expect(st.seungjae!.shootRole).toBe('produce');
@@ -191,8 +191,8 @@ describe('seungjae_center_take', () => {
 });
 
 describe('저장', () => {
-  it('판 번호는 6 그대로 · seungjae 칸이 없는 옛 저장도 불러와져 이벤트가 정상으로 나온다', () => {
-    expect(SAVE_VERSION).toBe(6);
+  it('판 번호 7(DEC-138) · seungjae 칸이 없는 옛 저장도 불러와져 이벤트가 정상으로 나온다', () => {
+    expect(SAVE_VERSION).toBe(7);
     const st = started();
     expect(st.seungjae ?? null).toBeNull();
     const old = deserialize(serialize(st));

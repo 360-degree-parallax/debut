@@ -141,3 +141,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-hav, .bav { position: relative; }
 .chat-cropbox { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .chat-crop { position: absolute; max-width: none; display: block; pointer-events: none; }
+
+/* 결과 한 줄 · 기술 이름 예고(DEC-138) */
+.chat-result { margin: 4px auto 8px; padding: 0 12px; text-align: center; font-size: var(--fs-2xs); color: var(--p-text-2); }
+.chat-skill { display: inline-block; margin-left: 6px; font-size: var(--fs-2xs); color: var(--p-text-2); }

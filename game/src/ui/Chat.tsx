@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CHAT, absNow, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
-import { callReplyHint, firstChoices, optionHint, replyHint } from '../core/hint';
+import { callReplyHint, callSkill, firstChoices, optionHint, replyHint, replySkill } from '../core/hint';
 import { Fx } from './Fx';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
@@ -50,7 +50,7 @@ function rooms(s: GameState): RoomItem[] {
   };
   for (const m of s.members) touch(m.id, 'member', -1, '', false);
   for (const t of threads) {
-    const l = t.lines.filter((x) => x.at <= absNow(s) || arrived(s, x)).at(-1) ?? t.lines[0]!;
+    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]!;
     const kind = t.room === 'group' ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
     if (kind === 'member' && !isMember(s, t.room)) continue;
     touch(t.room, kind, l.at, lineText(l), !t.read);
@@ -250,7 +250,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           ))}
           {waiting && opts.map((o) => (
             <button key={o.id} class={`chat-opt ${o.line ? 'line' : ''}`} onClick={() => reply(waiting, o.id)}>
-              {o.label}<Fx text={replyHint(s, waiting, o.id, R)} />
+              {o.label}<Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} />
             </button>
           ))}
         </div>
@@ -260,7 +260,7 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
           <p class="muted small chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</p>
           {first.kinds.map((k) => (
             <button key={k.id} class="chat-opt" disabled={k.disabled} onClick={() => sendFirst(k.id)}>
-              {k.label}<Fx text={k.hint} />
+              {k.label}<Fx text={k.hint} /><SkillTag text={k.skill} />
             </button>
           ))}
         </div>
@@ -269,10 +269,14 @@ function Room({ s, run, choose, room, back }: { s: GameState; run: Run; choose: 
   );
 }
 
+/** 답 앞에 작게 보이는 기술 이름(DEC-138). 관계 증감은 답 뒤에 공개. 빈 글이면 안 그림 */
+const SkillTag = ({ text }: { text: string }) => (text ? <small class="chat-skill">{text}</small> : null);
+
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
 function BubbleView({ s, b, prev, next, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
+  if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
@@ -333,7 +337,7 @@ export function IncomingCall({ s, run }: { s: GameState; run: Run }) {
             <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>
             <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>
           </>}
-          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /></button>)}
+          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => run((x) => act.chat.callChoose(x, o.id))}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /><SkillTag text={callSkill(s, o.id, R)} /></button>)}
         </div>
       </div>
     </div>

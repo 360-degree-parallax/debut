@@ -4,6 +4,9 @@ export const AXIS_LABEL = {
   combi: '콤비', battle: '배틀', crack: '크랙', loyal: '로열',
 } as const; // DEC-056
 
+/** 관계 세 값의 화면 이름(DEC-138 공개). 내부 이름(케미 · 라포 · 가드)은 화면에 쓰지 않음. */
+export const REL_LABEL = { chemi: '호감도', rapport: '신뢰도', guard: '경계심' } as const;
+
 export const SKILL_LABEL = { vocal: '보컬', dance: '댄스', rap: '래핑', stage: '장악', variety: '예능', allure: '매혹', comm: '소통' } as const; // DEC-051 · 074
 export const TEMPER_LABEL = { talk: '말수', grit: '근성', swing: '기복', stubborn: '고집' } as const; // DEC-061
 export const SPEECH_LABEL = { formal: '격식', direct: '직설', express: '표현', play: '유희' } as const; // DEC-072

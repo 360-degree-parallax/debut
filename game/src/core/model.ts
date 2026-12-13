@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 6; // 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 7; // 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -356,6 +356,8 @@ export interface GameState {
   seungjae?: SeungjaeState | null;
   /** LINK 관계 사건 · 전화 · 개인톡 진행 기록(link-events.ts, Codex LINK 대본). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   link?: import('./link-events').LinkState | null;
+  /** DEC-138 톡 보상 기록(하루 경험 한도 · 지급 기록 · 멤버별 최근 행동). 옛 저장은 없음 → 처음 쓸 때 만듦 */
+  talk?: import('./talk').TalkState | null;
   /** 데뷔곡 제작(song.ts): 고른 데모 · 편곡 · 파트 · 공개 기록. 없으면 현행 흐름(선택 칸 — 판 번호 그대로 6) */
   song?: SongState | null;
   /** DEC-128 돈 압박 · 멤버 지루함 기록(pressure.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */

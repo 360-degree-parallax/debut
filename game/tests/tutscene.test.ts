@@ -629,7 +629,7 @@ describe('DAY 5 공식 글: 예약 · 말투 미리보기 · 실제 반응 장�
   it('글 고르기: 사진 속말은 첫 공식 글에서만 · 말투 미리보기는 올린 글과 같은 문구 · 대본 없는 저장엔 없음', () => {
     const seen: Record<string, string[]> = {};
     const o: Opts = { link: 'none' };
-    const st = toDay5(2, o, seen);
+    const st = toDay5(3, o, seen);
     drain(st, 'morning', o, seen);
     expect(tutPostThought(st, 'group')).toBe('‘나도 모르게 대표부터 찾게 되네.’');
     expect(tutPostThought(st, 'task')).toBe('‘오늘 뭘 했는지는 이게 제일 잘 보이는데.’');
@@ -753,8 +753,8 @@ describe('DAY 6 피로 확인 · 동의 확인 · 자료 조건', () => {
 
 describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하는 경로', () => {
   /** DAY 7(내부 6) 밤 직전까지(report 장면까지 본 뒤). hook은 하루 돌리기 전에 호출. */
-  const toDay7 = (o: Opts, seen: Record<string, string[]>, ans: 'time' | 'front' | undefined, hook?: (st: GameState) => void) => {
-    const st = toDay3(2, o, seen, ans);
+  const toDay7 = (o: Opts, seen: Record<string, string[]>, ans: 'time' | 'front' | undefined, hook?: (st: GameState) => void, seed = 2) => {
+    const st = toDay3(seed, o, seen, ans);
     for (let d = 2; d < 6; d++) { play(st, o, seen, {}); next(st); }
     expect(st.day).toBe(6);
     act.hand.start(st);
@@ -852,7 +852,7 @@ describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하�
   it('방이 닫혔거나 연락할 수 없는 날: 전화도 LINK도 없고 다음에 만났을 때 「오늘도 오셨네요?」 — 약속 미이행으로 세지 않음', () => {
     const seen: Record<string, string[]> = {};
     const o: Opts = { link: 'time' };
-    const st = toDay7(o, seen, 'time', (x) => { x.chat!.closed['T20'] = 1; });
+    const st = toDay7(o, seen, 'time', (x) => { x.chat!.closed['T20'] = 1; }, 5);
     drain(st, 'night', o, seen);
     expect(seen['d7.call']).toBeUndefined();
     expect(seen['d7.link']).toBeUndefined();
@@ -862,7 +862,7 @@ describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하�
     expect(v.lines.map((l) => l.text)).toEqual(['오늘도 오셨네요?', '왜, 안 올까 봐?', '아뇨. 그럼 잠깐 저 좀 봐 주세요.']);
     // 정상으로 통화를 마친 판에는 이 장면이 없다
     const seen2: Record<string, string[]> = {};
-    const st2 = toDay7(o, seen2, 'time');
+    const st2 = toDay7(o, seen2, 'time', undefined, 5);
     drain(st2, 'night', o, seen2);
     expect(seen2['d7.call']?.length).toBeGreaterThan(0);
     next(st2);

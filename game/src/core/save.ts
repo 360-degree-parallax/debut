@@ -23,6 +23,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   },
   // 5 → 6: LINK 채팅 선연락(DEC-084). 채팅 칸은 비워 둠 → 처음 쓸 때 오늘부터 만듦(chat.ts ensureChat). 지난 연락(inbox)은 그대로
   5: (s) => ({ ...s, version: 6, chat: null }),
+  // 6 → 7: 톡 보상 기록(DEC-138)은 선택 칸 — 값을 넣지 않고 판 번호만 올림(저장 호환은 배포 전까지 풀어 둠, 옛 판에 시작값을 소급하지 않음)
+  6: (s) => ({ ...s, version: 7 }),
 };
 
 export function serialize(st: GameState): string {

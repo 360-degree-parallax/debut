@@ -144,3 +144,15 @@
   .nb-hero.has-illust .nb-illust .illust-img { object-position: bottom center; }
   .nb-hero.has-illust .nb-hero-txt { max-width: none; flex: none; padding: 0 14px 4px; }
 }
+
+/* 관계 세 값(DEC-138) */
+.nb-rel { margin: 8px 0; }
+.nb-rbars { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nb-rb { display: grid; grid-template-columns: 3.6em 1fr 4.2em; align-items: center; gap: 8px; }
+.nb-rb-l { font-size: var(--fs-2xs); color: var(--p-text-2); }
+.nb-rb-t { display: block; height: 8px; border-radius: 4px; overflow: hidden; background: var(--t-surface-3, var(--p-surface-2)); }
+.nb-rb-f { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.nb-rb.guard .nb-rb-f { background: var(--t-text-2, var(--accent)); }
+.nb-rb-v { font-size: var(--fs-xs); text-align: right; }
+.nb-rb-v small { color: var(--p-text-2); font-weight: 400; }
+.nb-rb-legend, .nb-rb-recent { margin: 2px 0 0; }

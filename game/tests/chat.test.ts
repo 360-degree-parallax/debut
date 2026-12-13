@@ -47,7 +47,7 @@ function playerTexts(st: GameState): string[] {
   if (!ch) return [];
   const out: string[] = [];
   for (const t of ch.threads) {
-    out.push(roomName(st, t.room), ...t.lines.map((l) => l.text));
+    out.push(roomName(st, t.room), ...t.lines.filter((l) => l.kind !== 'result').map((l) => l.text)); // 결과 줄(DEC-138, 호감도 · 신뢰도 · 경계심 · 숫자)은 따로 검사
     out.push(...threadOptions(st, t).map((o) => o.label));
   }
   for (const m of st.members) { const p = profileOf(st, m.id); if (p) out.push(p.status, p.photo); }
@@ -145,6 +145,12 @@ describe('숨김 값이 글에 나오지 않음(30 시드)', () => {
       for (const t of playerTexts(st)) {
         expect(t, `seed ${seed}`).not.toMatch(HIDDEN);
         expect(t.replace(/읽음 1/g, ''), `seed ${seed}`).not.toMatch(/[0-9]/);
+      }
+      // 결과 줄(DEC-138): 공개한 세 값 이름 · 기술 경험 · 숫자만 허용, 내부 이름 · 다른 숨김 값은 여전히 금지
+      for (const l of st.chat!.threads.flatMap((x) => x.lines).filter((x) => x.kind === 'result')) {
+        expect(l.text, `seed ${seed}`).not.toMatch(HIDDEN);
+        expect(l.text, `seed ${seed}`).not.toMatch(/콤비|크랙|충성|기질|화법|신임|성공|확률|%/);
+        expect(l.text, `seed ${seed}`).toMatch(/호감도|신뢰도|경계심|경험/);
       }
     }
   });

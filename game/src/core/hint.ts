@@ -7,13 +7,15 @@ import hintsJson from '../../data/hints.json';
 import type { Rules } from './config';
 import type { Effects } from './effects';
 import { mergeEffects } from './effects';
-import { CHAT, arrived, callOpen, chatOpen, firstLeft, firstReplyRepeats, firstStreak, isClosed, liveCall, sentFirstToday, toEffects, tplOf } from './chat';
+import { skillHint } from './talk';
+import { rewardOf } from './talk';
+import { CHAT, arrived, replyReward, callOpen, chatOpen, firstLeft, firstReplyRepeats, firstStreak, isClosed, liveCall, sentFirstToday, choiceEffects, tplOf } from './chat';
 import type { ChatThread } from './chat-model';
 import { SKILL_NAME } from './manager';
 import type { GameState } from './model';
 import { approachOf, taskDef } from './tasks';
 import { conceptMeetingOpen } from './concept';
-import { lkCallEff } from './link-events';
+import { lkCallEff, lkReward } from './link-events';
 import { groupNameEffects, groupVoteOpen } from './naming';
 import { hashStr } from './rng';
 import { josa } from '../text/josa';
@@ -147,7 +149,7 @@ export function replyHint(st: GameState, t: ChatThread, optId: string, R: Rules)
   if (t.kind === 'group') {
     const g = CHAT.group.find((x) => x.id === t.tpl);
     if (!g || optId !== 'join') return '';
-    return effectHint(st, toEffects(g.join.good.eff, scale), R, { members: t.members, judged: true });
+    return effectHint(st, choiceEffects(g.join.good.eff, scale), R, { members: t.members, judged: true });
   }
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return '';
@@ -156,7 +158,7 @@ export function replyHint(st: GameState, t: ChatThread, optId: string, R: Rules)
   if (!r) return '';
   const who = t.kind === 'outsider' ? [] : t.members.slice(0, 1);
   const other = t.vars['_other'];
-  return effectHint(st, toEffects(r.eff, scale), R, { members: other && who.length ? [...who, other] : who });
+  return effectHint(st, choiceEffects(r.eff, scale), R, { members: other && who.length ? [...who, other] : who });
 }
 // chat.ts threadOptions와 같은 고르기(선 긋기 답이 데이터에 없을 때 붙는 기본 답)
 const lineIndex = (t: ChatThread) => hashStr(t.id + t.turn) % CHAT.lineDefault.length;
@@ -164,10 +166,10 @@ const lineIndex = (t: ChatThread) => hashStr(t.id + t.turn) % CHAT.lineDefault.l
 /** 걸려 온 전화 안의 답. */
 export function callReplyHint(st: GameState, optId: string, R: Rules): string {
   const c = liveCall(st);
-  if (c?.script.startsWith('lk:')) return effectHint(st, toEffects(lkCallEff(st, optId, R), R.chat.effectScale), R, { members: [c.member] }); // LINK 관계 전화(link-events.ts)
+  if (c?.script.startsWith('lk:')) return effectHint(st, choiceEffects(lkCallEff(st, optId, R), R.chat.effectScale), R, { members: [c.member] }); // LINK 관계 전화(link-events.ts)
   const def = c && CHAT.calls.find((d) => d.id === c.script);
   const r = def?.choices.find((x, i) => (x.id ?? `r${i}`) === optId);
-  return c && r ? effectHint(st, toEffects(r.eff, R.chat.effectScale), R, { members: [c.member] }) : '';
+  return c && r ? effectHint(st, choiceEffects(r.eff, R.chat.effectScale), R, { members: [c.member] }) : '';
 }
 
 /** 먼저 보내기 종류(멤버 방 안). 연달아 보내면 「덜」, 전화는 「밤에만」. */
@@ -176,7 +178,7 @@ export function firstHint(st: GameState, to: string, kind: string, R: Rules): st
   if (!k) return '';
   const streak = firstStreak(st, to);
   const scale = R.chat.effectScale * Math.pow(R.chat.first.fade, streak);
-  return effectHint(st, toEffects(k.eff, scale), R, { members: [to], fade: streak > 0, note: kind === 'call' ? HINTS.notes.callNight : undefined });
+  return effectHint(st, choiceEffects(k.eff, scale), R, { members: [to], fade: streak > 0, note: kind === 'call' ? HINTS.notes.callNight : undefined });
 }
 /** 전화 걸기를 지금 누를 수 있나(기능이 열렸고 · 오늘 안 걸었고 · 다른 통화가 없음). */
 export function firstCallReady(st: GameState, R: Rules): boolean {
@@ -185,7 +187,7 @@ export function firstCallReady(st: GameState, R: Rules): boolean {
 }
 
 /** 멤버 방 안 「먼저 보내기」 선택지(DEC-099). 답할 톡 · 사건이 없고, 남은 횟수가 있고, 방이 닫히지 않았을 때만. 아니면 null. */
-export interface FirstChoice { id: string; label: string; hint: string; disabled: boolean }
+export interface FirstChoice { id: string; label: string; hint: string; skill: string; disabled: boolean }
 export function firstChoices(st: GameState, room: string, R: Rules): { left: number; kinds: FirstChoice[] } | null {
   if (!chatOpen(st, R) || !st.members.some((m) => m.id === room) || isClosed(st, room)) return null;
   const left = firstLeft(st, R);
@@ -196,7 +198,7 @@ export function firstChoices(st: GameState, room: string, R: Rules): { left: num
   const callReady = firstCallReady(st, R);
   return {
     left,
-    kinds: CHAT.first.kinds.filter((k) => k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
+    kinds: CHAT.first.kinds.filter((k) => k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), skill: firstSkill(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
   };
 }
 
@@ -244,4 +246,24 @@ export function leakHint(st: GameState, choice: string, member: string | null, R
 /** 컴백 날짜 당기기 · 미루기 제안(신임이 듦). */
 export function shiftHint(st: GameState, cost: number, R: Rules): string {
   return effectHint(st, { 'co.trust': -cost }, R);
+}
+
+// ── 답 앞의 기술 이름(DEC-138): 관계 증감은 답 뒤에 공개, 답 앞에는 기술 이름만 작게. 한도를 다 쓴 날 · 이미 지급한 대화는 빈 글 ──
+export function replySkill(st: GameState, t: ChatThread, optId: string, R: Rules): string {
+  return skillHint(st, R, replyReward(st, t, optId, R), t.id);
+}
+export function callSkill(st: GameState, optId: string, R: Rules): string {
+  const c = liveCall(st);
+  if (!c) return '';
+  const th = st.chat?.threads.find((x) => x.id === c.thread);
+  if (c.script.startsWith('lk:')) return th ? skillHint(st, R, lkReward(st, th, optId, R), th.id) : '';
+  const def = CHAT.calls.find((d) => d.id === c.script);
+  const r = def?.choices.find((x, i) => (x.id ?? `r${i}`) === optId);
+  if (!def || !r) return '';
+  return skillHint(st, R, rewardOf({ key: `call:${def.id}:${optId}`, label: r.label, kind: 'call', topic: def.id, tone: r.tone, eff: r.eff, inline: r.skill || r.rel || r.try ? { skill: r.skill, rel: r.rel, try: r.try } : undefined }, R), c.id);
+}
+export function firstSkill(st: GameState, to: string, kind: string, R: Rules): string {
+  const k = CHAT.first.kinds.find((x) => x.id === kind);
+  if (!k || firstStreak(st, to) > 0) return '';
+  return skillHint(st, R, rewardOf({ key: `first:${kind}`, label: k.label, kind: 'first', topic: kind, eff: k.eff }, R), `first:${to}:${st.day}:${kind}`);
 }

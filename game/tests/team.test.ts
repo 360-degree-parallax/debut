@@ -343,7 +343,7 @@ describe('숨김 값 누출 없음 · 데이터 · 저장', () => {
     const st = meetingGame(61);
     pickCenter(st, centerId(st)!, null, R);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(6);
+    expect(back.version).toBe(7);
     expect(back.team).toEqual(st.team);
     decideConcept(back, 'ceo', null, R);
     expect(pickTitle(back, 'skill', R)).toBeNull();
