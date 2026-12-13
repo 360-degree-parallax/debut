@@ -749,30 +749,30 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let i = 0; i < n; i++) {
       await page.locator('.chat-room[data-room^="T"]').nth(i).click();
       await page.waitForTimeout(120);
-      for (let k = 0; k < 4 && !(await page.locator('.chat-ai').count()); k++) {
+      for (let k = 0; k < 4 && !(await page.locator('.chat-ai-row').count()); k++) {
         const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
         if (!(await o.count())) break;
         await closeUrgent(); await closeLife();
         await o.first().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(1600);
       }
-      if (await page.locator('.chat-ai').count()) return true;
+      if (await page.locator('.chat-ai-row').count()) return true;
       await page.locator('.chat-back').click().catch(() => {});
     }
     return false;
   };
   // 처음(나이 안 밝힘): 입력줄 대신 나이 확인 자리 → 방 안에서 나이 확인(17세) → 잠금 글
   if (await openIdleRoom()) {
-    await rec(await page.locator('.chat-ai-gate .chat-ai-btn').count() === 1 ? 'AI 대화(나이 확인 자리)' : 'AI 대화(나이 확인 자리 안 맞음)');
+    await rec(await page.locator('.chat-ai-fake').count() === 1 ? 'AI 대화(나이 확인 자리)' : 'AI 대화(나이 확인 자리 안 맞음)');
     await shopTap('AI 대화 나이 자리');
-    await page.locator('.chat-ai-gate .chat-ai-btn').click();
+    await page.locator('.chat-ai-fake').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.sh-age-input').count() ? 'AI 대화(방 안 나이 확인)' : 'AI 대화(방 안 나이 확인 안 열림)');
     await page.locator('.sh-age-input').fill('17');
     await page.locator('.sh-age-go').click();
     await page.locator('.sh-back').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.chat-ai-gate').count() && !(await page.locator('.chat-ai-input').count()) ? 'AI 대화(17세 잠금)' : 'AI 대화(17세 잠금 안 맞음)');
+    await rec(await page.locator('.chat-ai-input:disabled').count() && !(await page.locator('.chat-ai-fake').count()) ? 'AI 대화(17세 잠금)' : 'AI 대화(17세 잠금 안 맞음)');
     await page.locator('.chat-back').click();
   } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(나이 자리)');
   await page.locator('.mtabs button', { hasText: '사무실' }).click();
@@ -1145,15 +1145,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
   // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
-  for (let i = 0; i < 8 && !(await page.locator('.chat-first, .chat-first-fold').count()); i++) {
+  for (let i = 0; i < 8 && !(await page.locator('.chat-plus').count()); i++) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (!(await o.count())) { await page.waitForTimeout(400); continue; }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 떠 있으면 먼저 닫음
     await o.first().click();
     await page.waitForTimeout(1600);
   }
-  // AI 입력줄이 보이면 먼저 보내기는 한 줄로 접혀 있음 → 접힌 모습을 보고 펼침
-  if (await page.locator('.chat-first-fold .chat-first-btn').count()) { await rec('채팅 방(먼저 보내기 접힘)'); await page.locator('.chat-first-fold .chat-first-btn').click(); await page.waitForTimeout(60); }
+  // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
+  await rec('채팅 방(입력줄 · ＋ 닫힘)');
+  await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
+  await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
   if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
@@ -1163,9 +1165,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(1600);
     await rec('채팅 방(보낸 뒤)');
   }
+  if (await page.locator('.chat-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(40); }
   // DEC-148 AI 자유 대화: 18세 · 출석 대화권 → 보내기(가짜 답 + AI 꼬리표) → 대화권이 떨어지면 출석 · 상점 입구
   if (await openIdleRoom()) {
-    await rec(await page.locator('.chat-ai-input').count() ? 'AI 대화(입력줄)' : 'AI 대화(입력줄 안 보임 · 나이 18 · 대화권 있어야 함)');
+    await rec(await page.locator('.chat-ai-input:not(:disabled)').count() ? 'AI 대화(입력줄)' : 'AI 대화(입력줄 안 보임 · 나이 18 · 대화권 있어야 함)');
     await shopTap('AI 대화 입력줄');
     await page.locator('.chat-ai-input').fill('안녕');
     await page.locator('.chat-ai-btn.primary').click();
@@ -1176,16 +1179,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.chat-ai-input').fill('자살');
     await page.locator('.chat-ai-btn.primary').click();
     await rec(await page.locator('.chat-ai-warn').count() ? 'AI 대화(안전 거름)' : 'AI 대화(안전 거름 글 안 보임)');
-    for (let i = 0; i < 14 && (await page.locator('.chat-ai-input').count()); i++) {
+    for (let i = 0; i < 14 && (await page.locator('.chat-ai-btn.primary').count()); i++) {
       await page.locator('.chat-ai-input').fill(`말 ${i}`);
       await page.locator('.chat-ai-btn.primary').click();
       await page.waitForTimeout(80);
     }
-    await rec(await page.locator('.chat-ai-gate .chat-ai-btn').count() === 2 ? 'AI 대화(대화권 없음)' : 'AI 대화(대화권 없음 자리 안 맞음)');
+    await rec(await page.locator('.chat-ai-chip').count() === 1 && await page.locator('.chat-ai-input:disabled').count() ? 'AI 대화(대화권 없음)' : 'AI 대화(대화권 없음 자리 안 맞음)');
     await shopTap('AI 대화 대화권 없음');
-    await page.locator('.chat-ai-gate .chat-ai-btn').nth(1).click();
+    await page.locator('.chat-ai-chip').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.sh-sec').count() ? 'AI 대화(방 안 상점)' : 'AI 대화(방 안 상점 안 열림)');
+    await rec(await page.locator('.sh-back').count() ? 'AI 대화(방 안 출석)' : 'AI 대화(방 안 출석 안 열림)');
     await page.locator('.sh-back').click();
   } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(보내기)');
   await page.locator('.chat-back').click();
@@ -1202,7 +1205,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.waitForTimeout(100);
         for (let k = 0; k < 3; k++) {
           await closeUrgent(); await closeLife();
-          if (await page.locator('.chat-first-fold .chat-first-btn').count()) { await page.locator('.chat-first-fold .chat-first-btn').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
+          if (await page.locator('.chat-plus').count()) { await page.locator('.chat-plus').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
           const o = page.locator('.chat-first .chat-opt:not([disabled]), .chat-opts:not(.chat-first) .chat-opt:not([disabled])').first();
           if (!(await o.count())) break;
           await o.click({ timeout: 5000 }).catch(() => {});
@@ -1220,7 +1223,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         const hit = await page.evaluate(() => {
           const bs = [...document.querySelectorAll('.chat-log .brow')].map((e) => e.getBoundingClientRect());
           for (let i = 1; i < bs.length; i++) if (bs[i].top < bs[i - 1].bottom - 1) return 'bubble';
-          const log = document.querySelector('.chat-log'), opts = document.querySelector('.chat-opts');
+          const log = document.querySelector('.chat-log'), opts = document.querySelector('.chat-opts:not(.chat-first)');
           if (log && opts && log.getBoundingClientRect().bottom > opts.getBoundingClientRect().top + 1) return 'opts';
           return '';
         });
