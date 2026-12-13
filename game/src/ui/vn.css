@@ -143,7 +143,7 @@
 .vn-actors { bottom: 22%; }
 
 /* 아래 그라데이션: 그림 → 어둠(테마와 상관없이 어두운 바탕이라 글은 늘 밝은 색) */
-.vn-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: min(46%, 380px); z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgb(8 8 16 / 0), rgb(8 8 16 / .62) 38%, rgb(8 8 16 / .86) 100%); }
+.vn-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: min(46%, 380px); z-index: 4; pointer-events: none; background: linear-gradient(to bottom, rgb(8 8 16 / 0), rgb(8 8 16 / .72) 24%, rgb(8 8 16 / .96) 50%, rgb(8 8 16) 72%); } /* 아래는 투명하게 비치지 않고 어둡게(사용자 2026-12-13) */
 .vn-dim { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: rgb(0 0 0 / .35); animation: vn-fadein .18s ease-out both; }
 .vn-ui { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; box-sizing: border-box; padding: calc(10px + env(safe-area-inset-top) + 44px) 16px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
 .vn-has-tl2 .vn-ui { padding-top: calc(10px + env(safe-area-inset-top) + 82px); }
