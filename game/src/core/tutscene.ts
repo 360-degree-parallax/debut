@@ -8,7 +8,7 @@ import { render } from '../text/josa';
 import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
 import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
-import { addNote } from './notes';
+import { addNote, clueReady } from './notes';
 import { markSeen } from './replay';
 import { addTodo, syncTodos } from './todo';
 import { isTired, shown } from './feed';
@@ -147,6 +147,7 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     return v === undefined ? !!flags[k!] : flags[k!] === v;
   }
   if (a.startsWith('seen:')) return tutSeen(st, a.slice(5));
+  if (a.startsWith('clue:')) return clueReady(st, a.slice(5)); // 수첩 단서가 다 모임(DEC-153 N7)
   const ans = junheeAns(st);
   const done = !!flags['junhee.done'];
   switch (a) {

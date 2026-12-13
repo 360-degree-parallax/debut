@@ -14,7 +14,9 @@ export interface NoteDef {
   /** 단서 묶음 id(N7, clue.ts) */
   clue?: string;
 }
-interface NotesData { ui: { head: string; empty: string; clue: string; clueReady: string }; notes: NoteDef[] }
+/** 단서 묶음(N7): 같은 clue id를 단 노트가 모두 모이면 「혹시…」 선택지가 열림 */
+export interface ClueDef { id: string; member: string; label: string }
+interface NotesData { ui: { head: string; empty: string; clue: string; clueReady: string; clueCount: string }; notes: NoteDef[]; clues: ClueDef[] }
 export const NOTES = notesJson as unknown as NotesData;
 export const noteDef = (key: string): NoteDef | undefined => NOTES.notes.find((n) => n.key === key);
 
@@ -46,3 +48,23 @@ export function noteViews(st: GameState, member: string): NoteView[] {
     return d && d.member === member ? [{ key: n.key, text: d.text, day: n.day, clue: !!d.clue }] : [];
   });
 }
+
+// ── 단서 모으기(DEC-153 N7) ─────────────────────────
+export const clueDef = (id: string): ClueDef | undefined => NOTES.clues.find((c) => c.id === id);
+/** 단서 묶음에 속한 노트 정의(데이터 기준) */
+export const clueNotes = (id: string): NoteDef[] => NOTES.notes.filter((n) => n.clue === id);
+/** 모은 단서 수 / 필요한 수 */
+export function clueProgress(st: GameState, id: string): { have: number; need: number } {
+  const need = clueNotes(id);
+  const got = new Set((st.book?.notes ?? []).map((n) => n.key));
+  return { have: need.filter((n) => got.has(n.key)).length, need: need.length };
+}
+/** 단서가 다 모였나(없는 묶음 · 단서가 하나도 정의 안 된 묶음은 false). 「혹시…」 선택지의 조건 — 장면 조건식 `clue:<id>` */
+export function clueReady(st: GameState, id: string): boolean {
+  if (!clueDef(id)) return false;
+  const p = clueProgress(st, id);
+  return p.need > 0 && p.have === p.need;
+}
+/** 한 멤버의 단서 묶음 진행 */
+export const memberClues = (st: GameState, member: string): { id: string; label: string; have: number; need: number; ready: boolean }[] =>
+  NOTES.clues.filter((c) => c.member === member).map((c) => ({ id: c.id, label: c.label, ...clueProgress(st, c.id), ready: clueReady(st, c.id) }));

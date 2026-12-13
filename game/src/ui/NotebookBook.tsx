@@ -8,7 +8,7 @@ import { seenByDay } from '../core/replay';
 import { useState } from 'preact/hooks';
 import { TutScene } from './TutScene';
 import { todoViews } from '../core/todo';
-import { NOTES, noteViews } from '../core/notes';
+import { NOTES, memberClues, noteViews } from '../core/notes';
 import type { BookLeaf } from './StoryBook';
 
 /** 장면 안에서 연 수첩이 넘겨 주는 것: 지금 장면의 장 · 대본 줄 · 되돌아가기 */
@@ -108,6 +108,11 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
       {rows.length ? (
         <ul class="nb-list small">{rows.map((n) => <li key={n.key} data-note={n.key}>{n.text}{n.clue && <span class="chip nb-clue">{NOTES.ui.clue}</span>}</li>)}</ul>
       ) : <p class="muted small">{NOTES.ui.empty}</p>}
+      {memberClues(s, id).map((c) => (
+        <p key={c.id} class={`small nb-clues ${c.ready ? 'ready' : ''}`} data-clue={c.id}>
+          <b>{c.label}</b> {NOTES.ui.clueCount} {c.have}/{c.need}{c.ready && ` · ${NOTES.ui.clueReady}`}
+        </p>
+      ))}
     </section>
   );
 }
