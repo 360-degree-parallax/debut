@@ -16,8 +16,6 @@ import { fixedOfT, tutPostThought } from '../core/tutscene';
 import './feed.css';
 import { Album } from './pulse/Album';
 import { Money, Num } from './num';
-import { BadgeMark } from './BadgeMark';
-import { fansBadge, newsSegBadges, type Badge } from './badges';
 import { store } from './pulse/store';
 import { address, cutById, cuts, type Cut } from '../core/pulsePhotos';
 
@@ -35,11 +33,11 @@ export function NewsPane({ s, run, inbox, }: { s: GameState; run: Run; inbox: In
   const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
   // 칸별 안 읽은 수: 메일 · 기사 = 받은 편지함의 안 읽은 것 · PULSE = 답할 일 + 팬 계정 변화 + 새 글 · BUZZ = 새 글(실제로 센 값만)
-  const bd = newsSegBadges(s); // 답할 일 = 숫자, 새 소식만 = 점(ui/badges.ts)
-  const segs: [Seg, string, Badge][] = [
-    ['mail', '메일', bd.mail],
-    ['news', '기사', bd.news],
-    ...(open || socialLocked ? ([['pulse', 'PULSE', bd.pulse], ['buzz', 'BUZZ', bd.buzz]] as [Seg, string, Badge][]) : []),
+  // 알림 자리는 한 곳(DEC-135 P2): 아래 탭 점 · 숫자 + 홈 「답이 필요한 일」 줄만. 칸(메일 · 기사 · PULSE · BUZZ)마다 같은 알림을 또 달지 않음
+  const segs: [Seg, string][] = [
+    ['mail', '메일'],
+    ['news', '기사'],
+    ...(open || socialLocked ? ([['pulse', 'PULSE'], ['buzz', 'BUZZ']] as [Seg, string][]) : []),
   ];
   const cur = open || seg === 'mail' || seg === 'news' ? seg : 'mail';
   // 보고 있는 칸의 새 글은 바로 읽은 것으로(표시값만 바뀜)
@@ -49,9 +47,9 @@ export function NewsPane({ s, run, inbox, }: { s: GameState; run: Run; inbox: In
   return (
     <section class="pane pane-news newspane">
       <div class="seg" role="tablist" aria-label="소식">
-        {segs.map(([k, label, b]) => (
+        {segs.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={cur === k} class={cur === k ? 'on' : ''} disabled={!open && (k === 'pulse' || k === 'buzz')} onClick={() => setSeg(k)}>
-            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={unlockDay(s, 'social', R)} /> : <BadgeMark b={b} />}
+            <i class="pxi" data-i={SEG_ICON[k]} aria-hidden="true" />{label}{!open && (k === 'pulse' || k === 'buzz') ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
           </button>
         ))}
       </div>
@@ -81,7 +79,7 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
     <div class="pulse">
       <div class="feed-head">
         <button class="primary" disabled={!left} onClick={() => setMode('post')}>올리기(남은 {left})</button>
-        <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정<BadgeMark b={fansBadge(s)} /></button>
+        <button onClick={() => { setMode('fans'); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정</button>
         <button onClick={()=>setAlbum(true)}>사진첩</button>
       </div>
       <ul class="feed-list">
@@ -89,20 +87,31 @@ function Pulse({ s, run }: { s: GameState; run: Run }) {
         {posts.length === 0 && <li class="muted small">아직 올라온 글이 없다.</li>}
         {posts.map((p) => (
           <li key={p.id} class={`post k-${p.kind}`}>
-            <div class="post-head"><b>{p.author}</b><span class="ptag">{p.kind === 'official' && <SignalIcon name="account-official" />}{p.tag}</span><span class="when">{p.when}</span></div>
+            <div class="post-head"><b>{p.author}</b><span class="post-info"><span class="ptag">{p.kind === 'official' && <SignalIcon name="account-official" />}{p.tag}</span><span class="when">{p.when}</span></span></div>
             {p.photo && <div class="photo">{p.photo}</div>}
             <p class="ptext">{p.text}</p>
             {p.cutId && <PhotoAddress id={p.cutId} open={setAlbum} />}
             <Rel members={p.members} src={p.src} />
             {p.scheduled
               ? <div class="pcount muted">예약됨 — 올라가면 반응이 붙는다</div>
-              : <div class="pcount"><span>좋아요 <b><Num value={p.likes} /></b></span><span>댓글 <b><Num value={p.comments} /></b></span>{p.frozen && <span class="muted">마감</span>}</div>}
+              : <div class="pcount"><span class="pr" aria-label="좋아요"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span><span class="pr" aria-label="댓글"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>{p.frozen && <span class="muted">마감</span>}</div>}
             {p.lines.length > 0 && <ul class="plines">{p.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
             {p.similar > 0 && <div class="similar">비슷한 댓글 <Num value={p.similar} unit="개" /></div>}
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/** 반응 줄 아이콘(글자 대신 아이콘 + 숫자, DEC-135 P2). 글자색을 따라감. 이름은 옆 칸 aria-label. */
+function ReactIcon({ kind }: { kind: 'like' | 'comment' }) {
+  return (
+    <svg class="pr-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      {kind === 'like'
+        ? <path d="M5 7.5V14H2.5V7.5H5ZM5 7.5L8 2.5C9.3 2.5 10 3.4 10 4.5V6.5H13.2C13.9 6.5 14.4 7.1 14.2 7.8L13.1 12.6C12.9 13.4 12.3 14 11.5 14H5" />
+        : <path d="M2.5 3.5H13.5V10.5H8L5 13.5V10.5H2.5V3.5Z" />}
+    </svg>
   );
 }
 

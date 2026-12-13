@@ -44,7 +44,7 @@ import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
-import { chatTabBadge, mailBadge, newsTabBadge, type Badge } from './badges';
+import { chatTabBadge, newsTabBadge, type Badge } from './badges';
 import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
 import { Notebook } from './Notebook';
@@ -316,7 +316,7 @@ function Phone({ s, run, choose, chans, title, pane }: { s: GameState; run: Run;
       <h2>{title}</h2>
       <div class="tabs">
         {chs.map(([c, label]) => (
-          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}<BadgeMark b={mailBadge(s, [c])} /></button>
+          <button key={c} class={tab === c ? 'on' : ''} onClick={() => setTab(c)}>{label}</button>
         ))}
         <button class="ghost" onClick={() => run((x) => x.inbox.forEach((m) => { if (!m.incident && chans.includes(m.channel as Ch)) m.read = true; }))}>모두 읽음</button>
       </div>
@@ -545,7 +545,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
           : pick.length < t.arity ? `멤버를 ${t.arity - pick.length}명 더 고르세요.`
             : `${t.name}${apprOpen ? ' · ' + appr.label : ''}${pick.length ? ' — ' + pick.map((id) => nameOf(s, id)).join(' · ') : ''}. 「큐에 넣기」를 누르세요.`}
       </p>
-      <button class="primary" disabled={!ready} onClick={add}>큐에 넣기</button>
+      <button disabled={!ready} onClick={add}>큐에 넣기</button>
       {err && <p class="err">못 넣음: {ERR_TEXT[err] ?? err}</p>}
 
       <h2>오늘 큐 <span class="muted">{s.queue.length}건</span></h2>

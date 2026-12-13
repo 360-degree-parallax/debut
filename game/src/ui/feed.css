@@ -83,3 +83,22 @@
 .newspane .tabs button { min-height: var(--tap); }
 
 .pf-thought { margin: 4px 0 8px; font-size: var(--fs-sm, 13px); color: var(--t-text-2, #667); font-style: italic; }
+
+/* ── DEC-135 P2 소식 글 목록: 포스타입 글 목록처럼. 글 사이 8px 회색 띠 · 이름 + 회색 정보 줄 · 반응 줄 = 아이콘 + 숫자. 상자 · 테두리 카드 없음 ── */
+.pulse .feed-list { margin: 0 calc(-1 * var(--sp-3)); padding: 0; }
+.pulse .feed-list > li { padding: var(--sp-3) var(--sp-3) var(--sp-3); border-bottom: var(--sp-2) solid var(--t-bg); }
+.pulse .feed-list > li:last-child { border-bottom: 0; }
+.post .post-head { flex-direction: column; align-items: flex-start; gap: 0; }
+.post .post-head b { font-size: var(--fs-md); }
+.post-info { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--t-muted); }
+.post-info .when { margin-left: 0; }
+.post .ptag { padding: 0; border: 0; clip-path: none; background: none; color: var(--t-muted); font-size: var(--fs-xs); }
+.post.k-official .ptag, .post.k-member .ptag { background: none; border: 0; }
+.post.k-official .ptag { color: var(--p-official); }
+.post.k-member .ptag { color: var(--p-member); }
+.post .ptext { margin: var(--sp-2) 0; line-height: 1.6; }
+.post .pcount { gap: var(--sp-4); align-items: center; color: var(--t-muted); font-size: var(--fs-sm); }
+.pcount .pr { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pcount .pr b { color: var(--t-text-2); font-weight: var(--fw-medium); }
+.ftask, .ftask.urgent { border: 0; border-radius: 0; background: var(--t-accent-soft); padding: var(--sp-3); margin: 0 calc(-1 * var(--sp-3)); }
+.ftask.urgent { background: var(--t-urgent-soft); }
