@@ -14,6 +14,7 @@ import { npcBodyPath } from './Npc';
 import { useArtSrc } from './Illust';
 import { graphemes, typingOn } from './typing';
 import { hasBust, vnBust, vnImage, vnPlace } from './vn-art';
+import { guessMood } from './illust';
 import { chunkMax, chunkText, isStagePlace, memberColor, mergeNarration, narrLines, narrMax, narrPerLine, pairSlots, spriteScale, stripSpeaker, tapStep, typeNext, typeSplit, vnLayout, type Slot, type VnLine } from './vn-logic';
 import './vn.css';
 
@@ -172,7 +173,7 @@ export function VnStage(p: VnStageProps) {
   // 그림: 통그림 → 틀을 통그림으로 채움 / 배경 + 상반신(틀 밖으로) / 없으면 장면 그림 + 도트 전신
   const cgScene = vnImage(p.art, null)?.kind === 'cg';
   const sceneBust = !cgScene && lines.some((l) => !!l.who && l.who !== 'manager' && hasBust(l.who));
-  const moodOf = (w: string): string | undefined => { for (let i = Math.min(st.idx, lines.length - 1); i >= 0; i--) if (lines[i]!.who === w) return lines[i]!.mood; return undefined; };
+  const moodOf = (w: string): string | undefined => { for (let i = Math.min(st.idx, lines.length - 1); i >= 0; i--) if (lines[i]!.who === w) return lines[i]!.mood ?? guessMood(lines[i]!.text); return undefined; }; // 대본 기분이 먼저, 없으면 대사로 짐작
   const slots = pairSlots(lines, st.idx, (w) => hasBust(w));
   let sp = slots.front ?? ''; // 마지막으로 말한 사람(매니저 · 해설 줄은 그대로 둠)
   if (!sp && cast.length === 1 && hasBust(cast[0]!.id)) sp = cast[0]!.id; // 아직 아무도 말 안 했어도 무대에 한 명뿐이면 그 사람

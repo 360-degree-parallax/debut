@@ -4,7 +4,7 @@
 import aliasJson from '../../data/expression-alias.json';
 import { hasArt } from '../art';
 
-export interface AliasCfg { folder: string; motion: string; still?: string; ext: string; people: Record<string, Record<string, string>>; moodMap: Record<string, string>; face?: Record<string, FaceBox> }
+export interface AliasCfg { folder: string; motion: string; still?: string; ext: string; people: Record<string, Record<string, string>>; moodMap: Record<string, string>; face?: Record<string, FaceBox>; cues?: { order: string[] } & Record<string, unknown> }
 export interface FaceBox { x: number; y: number; zoom: number }
 export const ALIAS_CFG = aliasJson as unknown as AliasCfg;
 type Has = (p: string) => boolean;
@@ -14,6 +14,21 @@ export function commonExpr(mood?: string, cfg: AliasCfg = ALIAS_CFG): string {
   if (!mood) return 'neutral';
   if (cfg.moodMap[mood]) return cfg.moodMap[mood];
   return Object.values(cfg.people).some((p) => mood in p) ? mood : 'neutral';
+}
+/** 대본에 기분이 없을 때 대사 글로 공통 표정을 짐작(data/expression-alias.json cues). 맞는 게 없으면 undefined(= neutral). */
+const cueRe = new Map<string, RegExp>();
+export function guessMood(text: string | undefined, cfg: AliasCfg = ALIAS_CFG): string | undefined {
+  const c = cfg.cues;
+  if (!text || !c) return undefined;
+  const t = text.trim();
+  for (const k of c.order) {
+    const src = c[k];
+    if (typeof src !== 'string') continue;
+    let re = cueRe.get(src);
+    if (!re) { re = new RegExp(src); cueRe.set(src, re); }
+    if (re.test(t)) return k;
+  }
+  return undefined;
 }
 /** 그 사람의 일러스트 파일 이름(확장자 없이). 이름표 밖 표정은 neutral, 그 사람이 일러스트 대상이 아니면 null. */
 export function expressionFile(id: string, mood?: string, cfg: AliasCfg = ALIAS_CFG): string | null {
