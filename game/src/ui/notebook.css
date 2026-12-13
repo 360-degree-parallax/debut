@@ -105,7 +105,7 @@
 .me-unlock { margin-top: 2px; }
 .lv-n { font-size: var(--fs-xs); color: var(--accent); font-variant-numeric: tabular-nums; }
 .me-money { margin-bottom: 8px; }
-.me-money b.neg, .mb-table .neg { color: var(--p-bad); }
+.me-money b.neg, .mb-table .neg { color: var(--t-down); }
 .me-more { min-height: 44px; width: 100%; margin-top: 4px; }
 .nb .goals li { min-height: 44px; }
 

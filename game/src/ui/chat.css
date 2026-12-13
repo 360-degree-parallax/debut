@@ -52,7 +52,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .bub { max-width: 100%; display: flex; flex-direction: column; gap: 2px; }
 .bub .txt { padding: 7px 10px; border-radius: var(--r-md); background: var(--t-surface-2); font-size: var(--fs-md); line-height: 1.45; }
 .bub.me { align-self: flex-end; align-items: flex-end; }
-.bub.me .txt { background: var(--t-accent-soft); color: var(--t-text); border: 1px solid rgba(95, 224, 191, .35); }
+.bub.me .txt { background: var(--t-accent-soft); color: var(--t-text); border: 1px solid var(--t-line-strong); }
 .bub.them { align-self: flex-start; }
 .bub .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
 .bub.folded { opacity: .6; }

@@ -27,26 +27,26 @@
 .act-said { flex-basis: 100%; margin: 2px 0 0; font-size: var(--fs-sm); }
 
 /* 수첩: 세 겹 */
-.act-layers { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--line, #ddd); }
+.act-layers { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--line); }
 .act-layers li { margin: 1px 0; line-height: 1.45; }
 
 /* 주간 순위 카드 */
-.act-rank { padding: 16px 18px; border-top: 4px solid #3b3b44; border-radius: 12px; }
+.act-rank { padding: 16px 18px; border-top: 4px solid var(--t-line-strong); border-radius: 12px; }
 .act-kicker { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-medium); letter-spacing: var(--ls-label); color: var(--p-muted); }
 .act-big { margin: 4px 0 10px; font-size: var(--fs-2xl); }
 .act-big small { font-size: var(--fs-sm); font-weight: var(--fw-regular); color: var(--muted); }
-.act-big.nom { color: #8a5300; }
-.act-big.win { color: #1f7a45; }
-.act-top { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--line, #ddd); }
-.act-top li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--line, #ddd); font-size: var(--fs-md); }
+.act-big.nom { color: var(--t-text-2); }
+.act-big.win { color: var(--t-text); }
+.act-top { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--line); }
+.act-top li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: var(--fs-md); }
 .act-top li span { width: 18px; font-family: var(--font-num); color: var(--muted); }
 .act-top li.us { font-weight: var(--fw-bold); }
 .act-words { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
-.act-words div { background: var(--bg, #f4f4f6); border-radius: 8px; padding: 6px 8px; }
+.act-words div { background: var(--bg); border-radius: 8px; padding: 6px 8px; }
 .act-words dt { font-size: var(--fs-xs); color: var(--muted); }
 .act-words dd { margin: 0; font-weight: var(--fw-bold); font-size: var(--fs-md); }
-.act-words .w-strong { color: #1f7a45; }
-.act-words .w-weak { color: #8a5300; }
+.act-words .w-strong { color: var(--t-text); font-weight: var(--fw-bold); }
+.act-words .w-weak { color: var(--t-down); }
 .act-note { margin: 0 0 8px; font-size: var(--fs-sm); }
 .act-ok { min-height: 44px; margin-top: 4px; }
 

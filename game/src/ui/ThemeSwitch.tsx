@@ -1,35 +1,22 @@
-// 「나」 탭 화면 칸: 화면 테마 고르기(시스템 · 다크 · 라이트). 기기 설정(localStorage), 게임 저장과 따로.
-import { useEffect, useState } from 'preact/hooks';
+// 「나」 탭 기기 설정 칸: 타이핑 · 정지 그림 · 효과음 · 배경음. 기기 설정(localStorage), 게임 저장과 따로. (화면 테마는 흑백 하나라 고르기 없음)
+import { useState } from 'preact/hooks';
 import { bgmOn, bgmVol, setBgm, setBgmVol } from './bgm';
 import { play, setSfx, setSfxVol, sfxOn, sfxVol } from './sfx';
 import { readTyping, saveTyping } from './typing';
 import { readStillArt, saveStillArt } from './still-art';
 import aliasJson from '../../data/expression-alias.json';
-import { THEME_CHOICES, applyTheme, readTheme, saveTheme, watchSystemTheme, type ThemeChoice } from './theme';
 
 const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
-const store = () => { try { return localStorage; } catch { return null; } };
 
 export function ThemeSwitch() {
-  const [choice, setChoice] = useState<ThemeChoice>(() => readTheme(store()));
   const [typing, setTyping] = useState(() => readTyping());
   const [still, setStill] = useState(() => readStillArt());
   const [sfx, setSfxState] = useState(() => sfxOn());
   const [vol, setVol] = useState(() => sfxVol());
   const [bgm, setBgmState] = useState(() => bgmOn());
   const [bvol, setBvol] = useState(() => bgmVol());
-  useEffect(() => watchSystemTheme(() => readTheme(store())), []);
-  const pick = (c: ThemeChoice) => { saveTheme(store(), c); applyTheme(c); setChoice(c); };
   return (
     <section class="themebox">
-      <div class="theme-row" role="radiogroup" aria-label="화면 테마">
-        <span class="theme-label">화면</span>
-        <div class="theme-seg">
-          {THEME_CHOICES.map(([c, label]) => (
-            <button key={c} role="radio" aria-checked={choice === c} class={choice === c ? 'on' : ''} onClick={() => pick(c)}>{label}</button>
-          ))}
-        </div>
-      </div>
       <div class="theme-row" role="radiogroup" aria-label="대화 타이핑 효과">
         <span class="theme-label">대화 타이핑 효과</span>
         <div class="theme-seg">

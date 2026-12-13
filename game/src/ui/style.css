@@ -83,7 +83,7 @@ aside { display: flex; flex-direction: column; gap: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .ch { font-size: var(--fs-xs); border-radius: 4px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
 .ch.up { background: var(--p-good-bg); color: var(--p-good); }
-.ch.down { background: var(--p-bad-bg); color: var(--p-bad); }
+.ch.down { background: var(--t-surface-3); color: var(--t-down); }
 .rel-note { font-size: var(--fs-sm); color: var(--p-member); }
 .comp { padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .comp .lv { color: var(--accent); letter-spacing: var(--ls-label); font-size: var(--fs-xs); }
@@ -166,7 +166,7 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
 .b-role { font-size: var(--fs-2xs); background: var(--p-surface-2); color: var(--p-text-2); border-radius: 9px; padding: 0 6px; }
 .badge b { font-weight: var(--fw-medium); }
 .b-fam { font-size: var(--fs-2xs); color: var(--muted); }
-.badge.top { border: 2px solid transparent; background: linear-gradient(var(--p-surface), var(--p-surface)) padding-box, linear-gradient(90deg, #ff5f6d, #ffb347, #f9e45b, #5ed68f, #4fa3ff, #9b6dff, #ff5fa2) border-box; }
+.badge.top { border: 2px solid transparent; background: linear-gradient(var(--p-surface), var(--p-surface)) padding-box, var(--foil) border-box; }
 .badge .star { width: 13px; height: 13px; fill: var(--t-chance); }
 
 /* 모바일 탭: 데스크톱에서는 숨김 */
@@ -244,7 +244,7 @@ button.big { min-height: 44px; padding: 9px 14px; font-size: var(--fs-md); }
 .mb-table tr.fixed td { color: var(--muted); }
 .flag-tag, .fix-tag { font-size: var(--fs-2xs); margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: var(--p-warn-bg); color: var(--p-warn); border: 1px solid var(--p-warn-line); white-space: nowrap; }
 .fix-tag { background: var(--p-good-bg); color: var(--p-good); border-color: var(--p-good-line); }
-.neg { color: var(--p-bad); }
+.neg { color: var(--t-down); }
 .pos { color: var(--p-good); }
 .sheet { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .sheet.open { border-color: var(--p-warn-line); }
