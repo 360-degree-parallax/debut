@@ -3070,5 +3070,121 @@
       "status": "확정",
       "source": "DEC-138 ② — 매니저 세부 기술 시작 경험(동선 · 조율 · 마음 · 지도 각 4, 나머지 0)"
     }
+  },
+  "wallet": {
+    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
+    "dailyStory": {
+      "value": 10,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정"
+    },
+    "milestoneDays": {
+      "value": [
+        7,
+        14,
+        21,
+        28
+      ],
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 이 날은 기본 보상에 더해 마일스톤 보너스"
+    },
+    "milestoneStory": {
+      "value": 30,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정"
+    },
+    "lastDayStory": {
+      "value": 50,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 그 달 마지막 날 보너스(28일이 마지막이면 둘 다 받음)"
+    },
+    "milestoneChatDay": {
+      "value": 28,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 대화권을 덤으로 주는 날"
+    },
+    "milestoneChat": {
+      "value": 5,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — 대화권(V5 장 단위)"
+    },
+    "logMax": {
+      "value": 50,
+      "status": "가안",
+      "source": "DEC-139 — 지갑 기록 보관 개수"
+    },
+    "storyPacks": {
+      "value": [
+        {
+          "id": "story-60",
+          "price": 1200,
+          "amount": 60,
+          "bonus": 0
+        },
+        {
+          "id": "story-200",
+          "price": 3900,
+          "amount": 200,
+          "bonus": 10
+        },
+        {
+          "id": "story-520",
+          "price": 9900,
+          "amount": 520,
+          "bonus": 40
+        },
+        {
+          "id": "story-1600",
+          "price": 29000,
+          "amount": 1600,
+          "bonus": 200
+        }
+      ],
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청 — 가격 · 양은 RES-101 조사 뒤 확정(지금은 자리 값). amount = 기본 양, bonus = 덤"
+    },
+    "chatPacks": {
+      "value": [
+        {
+          "id": "chat-40",
+          "price": 3000,
+          "amount": 40,
+          "bonus": 0
+        },
+        {
+          "id": "chat-140",
+          "price": 10000,
+          "amount": 133,
+          "bonus": 7
+        },
+        {
+          "id": "chat-440",
+          "price": 30000,
+          "amount": 400,
+          "bonus": 40
+        },
+        {
+          "id": "chat-770",
+          "price": 50000,
+          "amount": 667,
+          "bonus": 103
+        }
+      ],
+      "status": "확정",
+      "source": "BLOOM BM V5 2026-12-11 (02-product/bloom-bm-pricing.md 「LINK 대화권」 표 그대로, 실측 전) · DEC-139 ③"
+    },
+    "speedUnlock": {
+      "value": {
+        "id": "speed",
+        "price": null
+      },
+      "status": "승인대기",
+      "source": "DEC-048 · DEC-049 — 속도 2~3배 영구 해금(별도 상품). 가격 미정(null)"
+    },
+    "linkImageCost": {
+      "value": 30,
+      "status": "가안",
+      "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — LINK 사진 · 그림 한 장을 여는 스토리 재화(DEC-139 ② 이미지 해금)"
+    }
   }
 }

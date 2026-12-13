@@ -44,6 +44,7 @@ import { CompanyScene, companyOffer } from './Company';
 import { NewsPane } from './Feed';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
+import { attendBadge, useWallet } from './wallet-store';
 import { chatTabBadge, newsTabBadge, type Badge } from './badges';
 import { Chat, IncomingCall } from './Chat';
 import { MePane } from './Me';
@@ -150,6 +151,7 @@ export function App() {
     return () => clearInterval(id);
   }, [speed]);
 
+  const wallet = useWallet(); // 계정 지갑(DEC-139): 사무실 탭 점 = 오늘 출석 전
   const s = st.current;
   const chatLocked = !linkOpen(s, R);
   const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
@@ -168,7 +170,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: chatTabBadge(s), news: newsTabBadge(s), note: null, me: null };
+  const count: Record<Tab, Badge> = { today: null, chat: chatTabBadge(s), news: newsTabBadge(s), note: null, me: attendBadge(wallet) };
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
