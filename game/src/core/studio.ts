@@ -10,6 +10,7 @@ import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
 import { RECOG_TEXT, clientLevel, tierAtLeast, type GateId } from './recognition-state';
 import { promoDone, promoReserve, signpostOn } from './signpost-state';
+import { markBooked } from './post-state';
 
 export const ST = text;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'>;
@@ -263,6 +264,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   const checkIn=interactive?checkInFor(s,w,R):w.checkIn;
   const baseline=w.baseline??Object.fromEntries(s.members.map(m=>[m.id,{vocal:m.skills.vocal,dance:m.skills.dance,rap:m.skills.rap}]));
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
+  for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
   s.studio=structuredClone({...w,checkIn,baseline,started:s.day});
   s.queue=trial.queue;s.phase='queue';

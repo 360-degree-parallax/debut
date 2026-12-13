@@ -1,0 +1,18 @@
+{
+  "_about": "POST(메일) 화면 글. 승인된 POST 4화면(07-ideation/post-social-handoff-2026-12-13.md). 예시 숫자 · 이름 · 시간은 여기 없음 — 모두 실제 상태에서 채움. 변수: {제목} {일정} {옮김} {날} {이름} {n}. 숨김 값 이름은 쓰지 않음. 실제 이름 없음.",
+  "status": "가안",
+  "top": { "_todo": "codex", "title": "POST", "search": "검색", "searchLabel": "메일 검색", "searchPh": "제목 · 보낸 곳", "searchClose": "검색 닫기", "note": "수첩", "back": "목록으로" },
+  "filters": { "_todo": "codex", "all": "전체", "need": "회신 필요", "done": "처리 완료" },
+  "empty": { "_todo": "codex", "all": "받은 메일이 없어요.", "need": "답할 메일이 없어요.", "done": "처리한 메일이 없어요.", "search": "찾는 메일이 없어요." },
+  "sender": { "_todo": "codex", "company": "회사", "outside": "외부 제안", "member": "멤버", "system": "알림", "area": { "현장": "현장 섭외 담당", "대외": "외부 제휴 담당", "회사": "회사", "일정": "일정 담당", "여론": "홍보 담당", "관계": "관계 담당", "실력": "트레이닝 담당", "컨디션": "케어 담당" }, "default": "외부 담당자" },
+  "state": { "_todo": "codex", "need": "회신 필요", "hold": "보류 중", "booked": "확정", "done": "답함", "declined": "거절함", "expired": "기한 지남", "info": "읽기 전용" },
+  "row": { "_todo": "codex", "left": "{마감}", "min": "{시간}", "net": "예상 {금액}", "unread": "안 읽음", "review": "검수 요청" },
+  "detail": { "_todo": "codex", "deadline": "기한", "sender": "보낸 곳", "when": "시간", "who": "참여", "everyone": "모두", "body": "메일", "settle": "정산", "income": "수입", "cost": "지출", "net": "예상 순수입", "netNote": "일정이 끝난 뒤에 정산돼요. 그 전에는 잔고가 늘지 않아요.", "unknown": "정산 미정", "none": "비용 없음 · 0원", "accept": "수락", "hold": "보류", "decline": "거절", "history": "회신 이력", "blocked": "일정을 정하는 아침에만 넣을 수 있어요.", "gone": "이 제안은 더 이상 열려 있지 않아요.", "booked": "이미 일정에 넣었어요.", "answered": "답을 보냈어요." },
+  "adjust": { "_todo": "codex", "title": "일정 조정", "overlap": "겹치는 일정", "existing": "기존 일정", "offer": "들어온 제안", "move": "옮길 수 있는 시간", "pick": "{날}로 옮기기", "none": "옮길 수 있는 시간이 없어요. 보류하거나 거절해 주세요.", "preview": "보낼 회신", "go": "옮기고 수락하기", "alt": "다른 답", "hint": "겹치는 두 일정만 보여요." },
+  "confirm": { "_todo": "codex", "title": "회신 확인", "sheetTitle": "확정서", "holdTitle": "보류 회신", "declineTitle": "거절 회신", "preview": "보낼 회신", "send": "회신 보내기", "confirm": "확정하기", "cancel": "다시 보기", "net": "예상 순수입", "timetable": "바뀐 시간표", "before": "전", "after": "후", "moved": "{이름} → {날}", "today": "오늘", "history": "회신 이력", "done": "처리했어요", "toList": "메일함으로", "stampAccept": "확정", "stampHold": "보류", "stampDecline": "거절", "recheck": "다시 확인", "failTitle": "아직 바뀐 것이 없어요", "noMove": "옮길 일정 없음", "sentHold": "내부 확인 중이라고 답했어요. 수첩에 남겼어요.", "sentDecline": "이번에는 어렵다고 답했어요. 기존 일정은 그대로예요.", "sentAccept": "일정에 넣었어요." },
+  "reply": { "_todo": "codex", "accept": "「{제목}」 하겠습니다. {일정}에 맞춰 준비할게요.", "acceptMove": "「{제목}」 하겠습니다. 기존 {옮김:은/는} {날}로 옮기고 {일정}에 맞춰 준비할게요.", "hold": "「{제목}」 건은 내부 확인 뒤 {날}까지 답드리겠습니다.", "decline": "이번에는 어려울 것 같습니다. 좋은 제안 감사합니다.", "inquiry": "{제목}", "confirm": "「{제목}」 일정이 확정되었습니다.", "settle": "정산은 일정이 끝난 뒤에 반영됩니다." },
+  "history": { "_todo": "codex", "inquiry": "문의", "hold": "회신(보류)", "decline": "회신(거절)", "accept": "회신(수락)", "confirm": "확정", "settle": "정산" },
+  "todo": { "_todo": "codex", "hold": "{제목} 답 주기 · {날}까지" },
+  "time": { "_todo": "codex", "today": "오늘", "tomorrow": "내일", "dayN": "DAY {n}", "until": "{날}까지", "clock": "{시}:{분}", "am": "오전", "pm": "오후", "min": "{n}분", "hour": "{n}시간", "hourMin": "{h}시간 {m}분" },
+  "review": { "_todo": "codex", "go": "검수하러 가기" }
+}

@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 9; // 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 10; // 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -342,6 +342,8 @@ export interface GameState {
   ops?: CompanyOps;
   /** SNS · 팬 반응(DEC-087, feed.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 저장 판 번호를 올리지 않음) */
   feed?: FeedState | null;
+  /** POST(메일) 제안 기록(선택 칸): 제안 한 건(카드 uid)마다 읽음 · 회신 이력 · 상태. 엔진은 post-state.ts · post.ts */
+  post?: PostState | null;
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */
@@ -696,3 +698,18 @@ export interface FeedState {
   lastTroll: number | null;
   rival: { name: string; members: string[]; debuted: number | null; last: number | null } | null;
 }
+
+/** POST 회신 이력 한 줄: 문의(들어온 제안) → 회신(보류 · 거절 · 수락) → 확정. */
+export interface PostReply { kind: 'inquiry' | 'hold' | 'decline' | 'accept' | 'confirm'; day: number; minute: number; text: string }
+/** 제안 한 건의 기록. 키 = 손패 카드 uid(같은 제안의 문의 · 회신 · 확정 · 정산을 한 줄로 묶는 건 ID). */
+export interface PostCase {
+  uid: string; task: string; title: string; members: string[]; reason: string;
+  /** 처음 메일함에 들어온 날 · 기한(이 날까지) */
+  day: number; expires: number;
+  read: boolean;
+  status: 'open' | 'hold' | 'booked' | 'declined' | 'expired';
+  replies: PostReply[];
+  /** 수락하며 옮긴 기존 일정(이름 · 옮긴 날) */
+  moved?: { task: string; name: string; day: number } | null;
+}
+export interface PostState { cases: Record<string, PostCase> }
