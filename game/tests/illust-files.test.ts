@@ -54,7 +54,7 @@ describe('정지 그림 찾기(cutout-web)', () => {
 describe('대화 상반신은 픽셀 먼저, 없으면 일러스트(사용자 2026-12-13)', () => {
   it('픽셀 상반신이 있으면 pixel:true', () => {
     expect(vnBust('T01', 'smile', has)?.pixel).toBe(true);
-    expect(vnBust('ceo', 'smile', has)?.src).toBe('roster/pixel/npc-bust/ceo/smile.png');
+    expect(vnBust('ceo', 'smile', has)?.src).toBe('roster/pixel/npc-bust/ceo/smile.webp');
   });
   it('픽셀이 없을 때 일러스트 → pixel:false + 별칭 거침', () => {
     const ill = (p: string) => !p.includes('/pixel/') && ART.has(p);

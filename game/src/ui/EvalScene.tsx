@@ -27,7 +27,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const ext = v.extension;
   const reaction=ST.exam[((e?.step??0)+(v.pass?0:1))%ST.exam.length];
   const speaker=s.members.find(m=>m.id===reaction?.id);
-  const scene = 'scene/ceo-office.png';
+  const scene = 'scene/ceo-office.webp';
   return (
     <VnStage state={s}
       label={v.name}

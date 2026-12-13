@@ -17,7 +17,7 @@ import { vnClock } from './vn-logic';
 import './firstweek.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-const BG: Record<string, string> = { 'tut/office': 'scene/ceo-office.png', 'tut/practice': 'scene/practice-room.png' };
+const BG: Record<string, string> = { 'tut/office': 'scene/ceo-office.webp', 'tut/practice': 'scene/practice-room.webp' };
 /** 밤 장면은 같은 장소의 밤 그림이 있으면 그쪽(vn-art.json `<키>-night`). */
 /** 배경을 먼저 혼자 보여 줄 장면(간판 · 현관). 누가 말하기 전엔 인물을 미리 세우지 않음 — Codex 배경 PR #11 권고. */
 const BG_FIRST = new Set(['d1.pro-a', 'd7.exit']);

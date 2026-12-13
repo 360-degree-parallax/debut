@@ -2,9 +2,9 @@
 export type BodyScale = 1 | 2 | 3;
 export const BODY_PX = 64;
 /** 멤버 id → 전신 정지 그림 경로(public/ 기준). */
-export const bodyStillPath = (id: string): string => `roster/pixel/fullbody/${id}.png`;
+export const bodyStillPath = (id: string): string => `roster/pixel/fullbody/${id}.webp`;
 /** 정지 그림 경로 → 움직이는 idle 경로. */
-export const bodyIdlePath = (still: string): string => still.replace(/\.png$/, '-idle.webp');
+export const bodyIdlePath = (still: string): string => still.replace(/\.(png|webp)$/, '-idle.webp');
 /** 활동 움직임 그림 경로(Codex, 예: T01-practice.webp). 파일이 있으면 정지 · idle 대신 씀. */
 export const bodyMotionPath = (id: string, art: string): string => `roster/pixel/fullbody/${id}-${art}.webp`;
 /** 배율을 1·2·3 정수로 맞춤(소수 · 범위 밖은 가장 가까운 정수). */

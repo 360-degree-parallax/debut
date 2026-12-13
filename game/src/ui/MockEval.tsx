@@ -15,7 +15,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function MockEval({ s, run }: { s: GameState; run: Run }) {
   const v = mockView(s, R);
   if (!v) return null;
-  const scene = 'scene/ceo-office.png';
+  const scene = 'scene/ceo-office.webp';
   return (
     <VnStage state={s}
       label={v.who}

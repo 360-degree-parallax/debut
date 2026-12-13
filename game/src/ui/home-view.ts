@@ -101,8 +101,8 @@ export interface HeroView {
   /** 눌렀을 때 갈 곳 */
   card?: string; job?: Job; incident?: string; msg?: string; room?: string;
 }
-const PRACTICE_ART = 'scene/practice-room.png';
-const STAGE_ART = 'scene/home-stage.png';
+const PRACTICE_ART = 'scene/practice-room.webp';
+const STAGE_ART = 'scene/home-stage.webp';
 /** 현장 · 대외 제안(무대 배경)은 홈 A 그림(무대)을 먼저 씀. 그림이 없으면 그대로. */
 const stageArt = (bd: string, has: (p: string) => boolean): string => (bd === 'studio/tv.webp' && has(STAGE_ART) ? STAGE_ART : bd);
 const deadlineText = (s: GameState, at: number): string => {
