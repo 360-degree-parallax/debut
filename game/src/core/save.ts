@@ -27,6 +27,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   6: (s) => ({ ...s, version: 7 }),
   // 7 → 8: 프로필 기록(history) · 관계 단계(stage)는 선택 칸 — 판 번호만 올림(옛 판은 다음 프로필 새로고침 때 채워짐, 호환은 배포 전까지 풀어 둠)
   7: (s) => ({ ...s, version: 8 }),
+  // 8 → 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects)은 선택 칸 — 판 번호만 올림(옛 글은 사람 연결 읽기만, 호환은 배포 전까지 풀어 둠)
+  8: (s) => ({ ...s, version: 9 }),
 };
 
 export function serialize(st: GameState): string {

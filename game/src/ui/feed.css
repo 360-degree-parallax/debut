@@ -131,3 +131,9 @@
 .ps-acts { display: flex; gap: 8px; justify-content: flex-end; }
 .ps-acts button { min-height: var(--tap); }
 .ps-acts .primary { flex: 1 1 auto; max-width: 220px; }
+
+/* 검수 카드 시한 한 줄 · 메일에서 온 카드 강조 · 메일 밑 바로가기 */
+.ftask-deadline { margin: 4px 0 0; color: var(--p-text-2); }
+.bf.ftask-focus { box-shadow: inset 3px 0 0 var(--t-urgent), 0 0 0 2px var(--p-official-line); }
+.rv-go { margin-top: 6px; }
+.rv-done { margin: 6px 0 0; }

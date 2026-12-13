@@ -34,7 +34,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
@@ -355,8 +355,8 @@ export const act = logged({
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
   start: (st: GameState) => { startRun(st); chatPulse(st, R); },
-  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
-  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
+  tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
+  finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
@@ -493,8 +493,8 @@ export const act = logged({
     review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
     troll: (st: GameState, uid: string, c: TrollChoice, tell: boolean) => answerTroll(st, R, uid, c, tell),
     fav: (st: GameState, fan: string) => toggleFav(st, R, fan),
-    seen: (st: GameState) => seenFeed(st),
-    tab: (st: GameState, tab: 'pulse' | 'buzz') => seenTab(st, tab), // 칸을 열었음(안 읽은 글 세기, W04)
+    seen: (st: GameState) => { feedRelease(st, R); seenFeed(st); },
+    tab: (st: GameState, tab: 'pulse' | 'buzz') => { feedRelease(st, R); seenTab(st, tab); }, // 칸을 열었음(안 읽은 글 세기, W04)
   },
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
