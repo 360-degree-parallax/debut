@@ -40,7 +40,7 @@ function FriendRow({ r, open }: { r: RoomItem; open: () => void }) {
       <button class="lk-friend" data-room={r.id} data-friend={r.id} onClick={open}>
         <Pfp who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} />
         <span class="lk-fname">{member && <StageIcon stage={r.stage} />}<b>{r.name}</b></span>
-        {member && r.status ? <span class="lk-say">{r.status}</span> : null}
+        {member && r.status ? <span class="lk-say"><span>{r.status}</span></span> : null}
       </button>
     </li>
   );

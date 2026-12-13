@@ -24,7 +24,9 @@
 .stage-icon.st-half circle { stroke: var(--t-accent); }
 .stage-icon.st-diamond, .stage-icon.st-star { stroke: none; }
 /* 상태 메시지 말풍선(오른쪽 정렬, 비면 안 그림) */
-.lk-say { position: relative; margin-left: auto; flex: 0 1 52%; min-width: 0; padding: 6px 10px; border-radius: 12px; background: var(--t-surface-2); border: 1px solid var(--t-line); color: var(--t-text-2); font-size: var(--fs-xs); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lk-say { position: relative; margin-left: auto; flex: 0 1 auto; max-width: 56%; min-width: 0; padding: 7px 12px; border-radius: 14px; background: var(--t-surface-2); color: var(--t-text); font-size: var(--fs-xs); line-height: 1.35; }
+.lk-say > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lk-say::before { content: ''; position: absolute; left: -5px; bottom: 7px; width: 12px; height: 10px; background: inherit; clip-path: polygon(100% 0, 0 100%, 100% 100%); } /* 오른쪽 말풍선 + 왼쪽 꼬리(사용자 참고 화면 배치) */
 
 /* 대화 줄(기존 .chat-room 재사용) */
 .lk-chat .chat-name { font-weight: var(--fw-heavy); }
