@@ -24,12 +24,19 @@ import { portraitUrl } from './Face';
 import { DDay, Money, Num } from './num';
 import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
-import { ChatChip } from './StatusBar';
+import { chatTotal } from '../core/wallet';
+import shopUi from '../../data/shop-ui.json';
 import { attendBadge, useWallet } from './wallet-store';
 import { requestMePage } from './me-nav';
 import { VigorChip } from './VigorGate';
-import { useVigor } from './vigor-store';
+
 import './home.css';
+
+/** 대화권 칩(DEC-148 ③): 누르면 상점. */
+function ChatChip() {
+  const n = chatTotal(useWallet());
+  return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
+}
 
 type Run = (f: (s: GameState) => unknown) => void;
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
@@ -42,7 +49,6 @@ const ICON = {
   note: 'M4 3H20V21H4ZM2 8H6M2 16H6M14 3V11L16 9L18 11V3',
   fans: 'M4 21V18Q4 14 12 14T20 18V21M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
   money: 'M3 7H21V19H3ZM7 7V4H17V7M16 12H21V15H16Z',
-  bolt: 'M12 3L4 14H11L10 21L20 9H13Z',
   arrow: 'M4 12H20M13 5L20 12L13 19',
 };
 
@@ -75,29 +81,35 @@ function DDayText({ r }: { r: ResView['dday'] }) {
 function ShopBtn() {
   const pending = attendBadge(useWallet());
   return (
-    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? 'SHOP · 출석 가능' : 'SHOP'} onClick={() => requestMePage('shop')}>
+    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? '스토어 · 출석 가능' : '스토어'} onClick={() => requestMePage('shop')}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" /></svg>
-      {pending && <i />}
+      스토어{pending && <i />}
     </button>
   );
 }
 
-export function HomeHeader({ s, res, onNote, onRes }: { s: GameState; res: ResView; onNote: () => void; onRes: () => void }) {
-  const v = useVigor();
-  const wd = WD[weekday(s.day, calOf(s, F))];
+export function HomeHeader({s,res,onNote,onRes,inNote}: {
+  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; inNote:boolean;
+}) {
+  const wd = WD[weekday(s.day, calOf(s,F))];
   return (
-    <header class="hm-head">
+    <header class="sbar hm-head">
       <div class="hm-top">
-        <span class="hm-day"><b>DAY {s.day + 1}</b>{wd && <span>{wd}</span>}</span>
+        <span class="hm-day"><b>DAY {String(s.day+1).padStart(2,'0')}</b><span>{wd}요일</span></span>
         <ShopBtn />
-        <button type="button" class="hm-note" data-home-note onClick={onNote}><Ico d={ICON.note} />{HT.header.notebook}<BadgeMark b={followBadge(s)} /></button>
+        <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
+          <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
+        </button>
       </div>
-      <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={`${HT.header.resTitle} · ${HT.header.resHint}`} onClick={onRes}>
-        <DDayText r={res.dday} />
-        <span><Ico d={ICON.fans} /><Num value={res.fans} /></span>
-        <span><Ico d={ICON.money} /><Money v={res.balance} /></span>
-        <span><Ico d={ICON.bolt} /><b class="num">{v.value}/{v.cap}</b></span>
-      </button>
+      <div class="hm-stats">
+        <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={HT.header.resTitle + " · " + HT.header.resHint} title={HT.header.resHint} onClick={onRes}>
+          <DDayText r={res.dday}/>
+          <span title={HT.res.fans}><Ico d={ICON.fans}/><Num value={res.fans}/></span>
+          <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
+        </button>
+        <ChatChip/>
+        <VigorChip/>
+      </div>
     </header>
   );
 }
@@ -233,13 +245,11 @@ export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: '
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
-  res: ResView; hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
+  hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
   cta: { label: string; onClick?: () => void; disabled?: boolean; toWeekly?: boolean };
   /** 오늘 일정 칸을 눌렀을 때(카드 고르기). 없으면 주간 일정 화면을 엶 */
   onSlot?: (slot: SchedSlot) => void;
-  /** 재화 시트 아래에 더 붙일 것(오늘 남은 분 등) */
-  sheetExtra?: ComponentChildren;
   /** 주간 일정 전체 화면(주간표) 안쪽 */
   cancelEdit?:()=>void;
   editRequest?:{half:'am'|'pm';index:number}|null;
@@ -261,9 +271,9 @@ export interface HomeScreenProps {
 }
 
 export function HomeScreen(p: HomeScreenProps) {
-  const { s, run, res, hero, news, slots } = p;
+  const { s, run, hero, news, slots } = p;
   const [view, setView] = useState<HomeView>(null);
-  const [sheet, setSheet] = useState<null | 'res' | 'put'>(null);
+  const [sheet, setSheet] = useState<null | 'put'>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
     const resume=s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
@@ -288,8 +298,7 @@ export function HomeScreen(p: HomeScreenProps) {
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
     } else if (p.weekly) setView({ t: 'weekly' });
   };
-  const sheetEl = sheet === 'res' ? <ResSheet s={s} res={res} extra={p.sheetExtra} onClose={() => setSheet(null)} />
-    : sheet === 'put' ? (
+  const sheetEl = sheet === 'put' ? (
       <Sheet label={HT.confirm.title} onClose={() => setSheet(null)}>
         <p class="hm-confirm" data-confirm-put>{err || HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? '')}</p>
         <div class="hm-confirm-acts">
@@ -317,7 +326,6 @@ export function HomeScreen(p: HomeScreenProps) {
   } else {
     body = (
       <>
-        <HomeHeader s={s} res={res} onNote={p.onNote} onRes={() => setSheet('res')} />
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
           <HeroCard hero={hero} onOpen={openHero} />

@@ -156,6 +156,7 @@ export function App() {
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
+  const noteOrigin = useRef<Tab>('today');
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
   const [noteWant, setNoteWant] = useState<{ id: string; n: number } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
@@ -251,7 +252,16 @@ export function App() {
   };
   /** 홈 소식 · 사건에서 연 LINK 방: 뒤로 가면 홈으로. */
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
-  const goNoteHome = () => { setNoteWant({id:'',n:(noteWant?.n??0)+1});setTab('note'); scrollTo(0, 0); };
+
+  useEffect(() => {
+    if (tab !== 'note') noteOrigin.current = tab;
+  }, [tab]);
+  const closeNote = () => setTab(noteOrigin.current);
+  const goNoteHome = () => {
+    setNoteWant({ id: '', n: (noteWant?.n ?? 0) + 1 });
+    setTab('note');
+    scrollTo(0, 0);
+  };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -321,22 +331,22 @@ export function App() {
     : lifeAct;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
-      <StatusBar s={s} />
+      <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={!!storePage} />
       {storePage && <Storefront dev={DEV} page={storePage} setPage={setStorePage} />}
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
         <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
-          ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} goNote={goNoteHome} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+          ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={()=>setTab('today')} openPost={id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={closeNote} openPost={id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}

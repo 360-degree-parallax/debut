@@ -13,8 +13,8 @@ import { taskMinutes } from '../core/tasks';
 import { tutGet } from '../core/tutscene';
 import { act, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
-import { HT, ctaLabel, homeHero, homeNews, resView, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
-import { Studio, StudioMeter } from './Studio';
+import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { Studio } from './Studio';
 import { TutScene } from './TutScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -76,12 +76,11 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, res: resView(s, R), hero, news, slots,
+    s, run, hero, news, slots,
     cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
-    sheetExtra: <StudioMeter s={s} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
   };
@@ -104,7 +103,7 @@ export function HandHome({ s, run, c, slots, booked, onSlot, onStart }: { s: Gam
   const hero = homeHero(s, R, booked, slots, hasArt, false);
   const news = homeNews(s, R, hero, c.todo, 3);
   const props: HomeScreenProps = {
-    s, run, res: resView(s, R), hero, news, slots,
+    s, run, hero, news, slots,
     cta: { label: ctaLabel(slots), onClick: onStart }, onSlot, tile: true,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem: () => '', accept: () => null, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,

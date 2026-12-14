@@ -647,7 +647,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   } else if (receipt && (s.phase === 'night' || (s.phase === 'running' && !pendingCheckIn(s)))) {
     body = <WorkResult key={receipt.id} s={s} c={receipt} run={run} member={home.goMember}/>;
   } else if (s.phase === 'running' && s.running) {
-    body = s.studio?.started===s.day ? <RunA2 s={s} run={run} note={home.goNote} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
+    body = s.studio?.started===s.day ? <RunA2 s={s} run={run} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">

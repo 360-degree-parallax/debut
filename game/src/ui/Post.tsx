@@ -64,7 +64,7 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
   );
 }
 
-export function Post({ s, run, goNote, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; goNote: () => void; item: (m: Message) => ComponentChildren }) {
+export function Post({ s, run, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
   const [view, setView] = useState<View>({ t: 'list' });
   const list = useRef<HTMLUListElement>(null);
   const listTop = useRef(0);
@@ -252,7 +252,6 @@ export function Post({ s, run, goNote, item,request,clear }: { request?:{id:stri
         <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         </button>
-        <button type="button" class="po-note" onClick={goNote}>{PT.top.note}</button>
       </header>
       {searching && <div class="po-search"><input type="search" value={q} placeholder={PT.top.searchPh} aria-label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
       <nav class="po-filters" role="tablist" aria-label={PT.top.title}>

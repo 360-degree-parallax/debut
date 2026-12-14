@@ -25,8 +25,8 @@ function Bar({ v, max = 100 }: { v: number; max?: number }) {
   return <span class={`bar ${p < 30 ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
 }
 
-/** goNote = 수첩 열기(홈 A: 하단 탭 줄에 수첩이 없으므로 OFFICE 안에서도 닿게). goMember = 그 멤버 수첩 쪽. */
-export function MePane({ s, run, load, dev, reset, goNote, goMember }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void; goNote?: () => void; goMember: (id: string) => void }) {
+/** goMember = 그 멤버 수첩 쪽. */
+export function MePane({ s, run, load, dev, reset, goMember }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void; goMember: (id: string) => void }) {
   const [tab, setTab] = useState<MeTab>('home');
   const [age, setAge] = useState(false);
   if (age) return <section class="mgr pane pane-me me nb"><AgeGate back={() => setAge(false)} /></section>;
@@ -37,7 +37,6 @@ export function MePane({ s, run, load, dev, reset, goNote, goMember }: { s: Game
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{label}</button>
         ))}
-        {goNote && <button type="button" data-me-note onClick={goNote}>수첩 ›</button>}
       </nav>
       <div class="nb-body" key={tab}>
         {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} goMember={goMember} />}

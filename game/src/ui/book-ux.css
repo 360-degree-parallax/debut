@@ -79,7 +79,6 @@ dialog.pf42{--ink:#ff895e;--line:#3a393e;position:fixed;box-sizing:border-box;in
 .nb .bk-pair{gap:30px;margin:10px 0}
 .nb .bk-pair>span{flex-direction:column}
 .nb .bk-shared h3,.nb .nb-rec h3{margin:8px 0;font-size:14px}
-.wrap.app.tab-note:has(.bk-title)>header.sbar{display:none}
 .wrap.app.tab-note main.tabbed .pane-note{border:none;border-radius:0;padding:0 6px}
 .nb .bk-paper>header{background:transparent;color:#fff}
 .nb .bk-paper .nb-sbars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:5px}
