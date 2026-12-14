@@ -1,3 +1,4 @@
+import {practiceLog} from '../core/day1-practice';
 import {personalDay,planScore} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
 import type { ComponentChildren } from 'preact';
@@ -132,7 +133,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
   pending:number;children:ComponentChildren;records:ComponentChildren;
 }) {
-  const [sheet,setSheet]=useState<'cash'|'records'|'confirm'>();
+  const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'>();
   const close=()=>setSheet(undefined);
   const cards=completed(s), cash=cashToday(s), waiting=waitingRoom(s);
   const who=s.members.find(m=>m.id===waiting);
@@ -169,6 +170,13 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       </button>
       {last&&<button class="ws-link" onClick={()=>setSheet('records')}><b class="ws-accent">새 기록 {notes.length}　</b>{last.relationNotes[0]??last.title}　›</button>}
     </div>
+    {s.day===0&&s.firstWeek08?.practiceAnswer&&<>
+      <button class="ws-link" onClick={()=>setSheet('practice')}>첫 합동 연습 · 대화 다시 읽기　›</button>
+      {sheet==='practice'&&<Sheet title="첫 합동 연습" close={close}>
+        <div class="practice-recap">{practiceLog(R.dayStartMinute,s.manager.name,s.firstWeek08.practiceAnswer).map((line,i)=>
+          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div>
+      </Sheet>}
+    </>}
     <div class="ws-row"><strong>멤버 체력</strong><small>밤 회복 전</small></div>
     <div class="ws-crew">{s.members.map(m=><button key={m.id} onClick={()=>setStamina(m.id)} class={band3(m.state.stamina,R.bandEdges)==='낮음'?'ws-down':''}>
       <Face id={m.id}/><span>{m.name}　<b>{Math.round(m.state.stamina)}</b></span>
@@ -191,7 +199,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     {children}
     <div class="ws-actions"><button onClick={()=>setSheet('records')}>{off?'개인 일정':'업무 기록'}</button>
       <button class="ws-go mainbtn go" onClick={()=>{if(!pending && !due.length)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
-    {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
+    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}

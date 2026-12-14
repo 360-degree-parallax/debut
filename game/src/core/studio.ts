@@ -1,3 +1,4 @@
+import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
 import {personalDay,trackOrders} from './week-plan';
 import {firstWeekend} from './first-week08';
@@ -20,7 +21,7 @@ export const ST = text;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={formation?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
+type CheckIn={formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
@@ -236,7 +237,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
   if(shortIntro(s)&&s.day===0&&!w.checkIn&&w.jobs[0]?.task==='train_team4')
-    return {day:0,formation:true,at:s.minute+27,job:w.jobs[0]};
+    return {day:0,formation:true,practiceV2:true,at:s.minute+practiceQuestion.at,job:w.jobs[0]};
   if(w.checkIn||!w.week||dilemma(s,w,R)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
   // 첫 체험 이후에는 주 초에 실제 연습·면담 기록을 만들 시간을 준다.
   if(w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
@@ -272,6 +273,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   if(c.formation){
     if(accept==='special')return false;
     c.answer=accept?'yes':'no';
+    if(c.practiceV2&&s.firstWeek08)s.firstWeek08.practiceAnswer=c.answer;
     w.selectedReply=undefined;
     return true;
   }

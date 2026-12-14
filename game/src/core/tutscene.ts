@@ -308,7 +308,7 @@ function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
 }
 
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
-  if(shortIntro(st))sc=editScene(sc,TS.scenes);
+  if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   const out = { rec: false };
