@@ -12,6 +12,7 @@ import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
 import type { SeungjaeRules } from './seungjae';
 import type { LinkRules } from './link-events';
+import type { LinkVoiceRules } from '../text/link-voice';
 import type { TalkRules } from './talk';
 import type { SongRules } from './song';
 import type { PressureRules } from './pressure-state';
@@ -102,6 +103,8 @@ export interface Rules {
   wallet: WalletRules;
   /** DEC-146 AI 대화 문(나이) · 관계 일일 상한(가안). 엔진은 aichat.ts. */
   aiChat: AiChatRules;
+  /** PR #33 첫 팀 화법 V5.1 호칭 · 말높이(가안 · 확정 섞임). 엔진은 text/link-voice.ts. */
+  linkVoice: LinkVoiceRules;
   /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
   vigor: VigorRules;
   /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
@@ -372,6 +375,7 @@ export const RULES: Rules = {
   seungjae: Object.fromEntries(Object.entries(r.seungjae).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as SeungjaeRules,
   talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
+  linkVoice: Object.fromEntries(Object.entries(r.linkVoice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkVoiceRules,
   aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
   returnLoop: Object.fromEntries(Object.entries(r.returnLoop).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ReturnLoopRules,

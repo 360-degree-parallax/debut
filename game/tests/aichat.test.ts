@@ -1,4 +1,5 @@
 // AI 자유 대화(DEC-148 ④) 시험: 대화권 차감(무상 먼저) · 막히면 안 씀 · 나이 문 · 가짜 답 결정성 · 호감도 하루 상한(멤버 · 날짜별) · 안전 거르기 · 데이터 모양.
+import personaJson from '../data/link-voice.json';
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { aiGate, aiLog, gainedToday, noteNotice, sendAi } from '../src/core/aichat';
@@ -157,6 +158,8 @@ describe('데이터 모양', () => {
   it('글에 숨김 값 낱말이 없다', () => {
     const all = JSON.stringify(uiJson, (k, v) => (k.startsWith('_') ? undefined : v)); // _로 시작하는 안내 칸은 빼고
     for (const h of ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐']) expect(all.includes(h)).toBe(false);
+    const guide = JSON.stringify(personaJson, (k, v) => (k.startsWith('_') ? undefined : v)); // PR #33 모델용 첫 팀 지시문도 같은 기준
+    for (const h of ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐']) expect(guide.includes(h)).toBe(false);
     expect((uiJson as { _todo_mock?: string })._todo_mock).toBe('codex');
     expect(uiJson.mockLines.every((t) => t.length > 0 && !t.includes('(자리글)'))).toBe(true);
   });

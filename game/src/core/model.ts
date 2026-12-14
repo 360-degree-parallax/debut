@@ -348,6 +348,8 @@ export interface GameState {
   chat?: ChatState | null;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */
   aiChat?: import('./aichat').AiChatState | null;
+  /** 매니저를 사적으로 부르는 말(호칭)과 반말 허용을 멤버마다 따로 기억(PR #33). 없으면 기본(매니저님 · 해요체). 호감도에 영향 없음 */
+  addr?: Record<string, import('../text/link-voice').AddrPref>;
   /** 활동기 순환(DEC-085, activity.ts). 없으면 데뷔 뒤 처음 쓸 때 만듦(저장 5판 선택 칸) */
   activity?: ActivityState | null;
   /** 멤버 프로필 놀이(DEC-092, bonds.ts): 알아낸 좋아함 · 싫어함 · 생일 챙긴 해 · 선물 기록(선택 칸 — 판 번호 그대로) */
