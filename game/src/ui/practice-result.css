@@ -1,0 +1,32 @@
+.pr-card { background:#242327; color:#faf9f6; border:1px solid #444348; border-radius:9px; padding:16px 14px 6px; min-width:0 }
+.pr-title,.pr-member summary,.pr-stat { display:flex; gap:8px; align-items:center }
+.pr-title { font-size:16px; font-weight:600; justify-content:space-between }
+.pr-title span { color:var(--t-day-orange); font-size:13px }
+.pr-card p,.pr-observe { margin:9px 0 15px; font-size:14px; line-height:1.65; color:#e7e5e5; word-break:keep-all; overflow-wrap:anywhere }
+.pr-member { border-top:1px solid #414045 }
+.pr-member summary { min-height:68px; cursor:pointer; list-style:none; flex-wrap:wrap; padding:6px 0 }
+.pr-member summary::-webkit-details-marker { display:none }
+.pr-member summary::after { content:''; width:6px; height:6px; border:solid #bdbcc1; border-width:0 1px 1px 0; transform:rotate(45deg); margin:0 2px 4px 1px }
+.pr-member[open] summary::after { transform:rotate(225deg); margin-top:6px }
+.pr-face { display:block; position:relative; width:48px; height:48px; flex:none; border-radius:50%; overflow:hidden; background:#38373d }
+.pr-face > img { position:absolute; width:100px; height:100px; max-width:none; left:-26px; top:-7px; image-rendering:pixelated }
+.pr-stat { font-size:13px; color:#ceccd0; margin-left:auto; font-variant-numeric:tabular-nums }
+.pr-stat b { font-size:16px; min-width:32px; text-align:right; color:#faf9f6 }
+.pr-tag { font-size:12px; font-weight:600; width:50px; text-align:center; background:#343438; border-radius:4px; line-height:24px; color:#91a3be }
+.pr-tag[data-tier="1"] { color:#62d6ae }
+.pr-tag[data-tier="2"] { color:#ff895e }
+.pr-observe b { display:block; color:#bcbac0; font-size:12px; margin-bottom:4px }
+.wrap.app .pr-list button { display:block; width:100%; min-height:44px; padding:0 8px; border:0; border-radius:6px; background:none; box-shadow:none }
+.wrap.app .pr-list button[aria-expanded=true] { background:#18181b }
+.pr-list .pr-stat b { margin-left:auto }
+.pr-list > .pr-stat { padding:6px 8px }
+.pr-list { margin-bottom:12px }
+@media(max-width:355px) {
+  .pr-card { padding-inline:9px }
+  .pr-member summary,.pr-stat { gap:5px }
+  .pr-member strong { font-size:13px }
+  .pr-face { width:40px; height:40px }
+  .pr-face > img { left:-30px; top:-10px }
+}
+.pr-energy { padding:11px 0 6px; text-align:right; color:#c5c3c6; border-top:1px solid #414045; font-size:13px }
+.pr-observe { padding:0 8px }
