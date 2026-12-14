@@ -8,7 +8,7 @@ import {pulseReadable} from '../../core/feed';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import feedUi from '../../../data/feed-ui.json';
-import { fanProfile, fansView, feedNotice, feedUnread, feedView, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
+import { fanProfile, fansView, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
@@ -156,7 +156,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
         <div class="pu-layer">
           {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
           {top.t === 'fan' && <FanScreen s={s} run={run} id={top.id} nav={nav} back={pop} />}
-          {top.t === 'review' && <WordReview s={s} run={run} uid={top.uid} back={pop} />}
+          {top.t === 'review' && <WordReview pulseEditor s={s} run={run} uid={top.uid} back={pop} />}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
           {top.t === 'album' && <AlbumScreen s={s} cut={top.cut} back={pop} />}
           {top.t === 'hub' && <HubScreen s={s} back={pop} go={push} />}
@@ -255,14 +255,22 @@ function QuoteBox({ q, open }: { q: NonNullable<PostView['quote']>; open: () => 
 
 /** 피드 맨 위 검수 · 대응 카드. 검수는 눌러서 전체 화면으로, 댓글 대응은 두 단계 그대로. */
 function TaskRow({ t, s, run, focused, open }: { t: TaskView; s: GameState; run: Run; focused: boolean; open: () => void }) {
+  const draft = t.kind === 'draft' ? reviewPlan(s,t.uid) : null;
+  const held = draft && s.feed?.tasks.find(task => task.uid === t.uid)?.heldReview;
   return (
     <li class={`bf pu-item urgent${focused ? ' ftask-focus' : ''}`} data-task-row={t.uid}>
-      {t.kind === 'draft' ? (
-        <div class="ftask" data-task={t.uid}>
-          <div class="pu-l1"><b>검수 요청 — {t.member}</b></div>
-          <p class="pu-text">「{t.text}」</p>
-          {t.deadlineDay !== null && <p class="pu-sub ftask-deadline">{render(feedUi.review.deadline, { 날: String(t.deadlineDay + 1), 이름: t.member })}</p>}
-          <div class="ftask-opts"><button class="primary pu-notice k-review" onClick={open}>{P.review.title} ›</button></div>
+      {draft ? (
+        <div class="ftask pu-draft" data-task={t.uid}>
+          <div class="pu-draft-head">
+            <Pfp who={draft.memberId} name={draft.member} size={40}/>
+            <b>{draft.member}</b><span>{held ? '검수 보류 중' : '검수 요청'}</span>
+            <small>{draft.deadlineDay === s.day ? '오늘' : 'DAY '+(draft.deadlineDay+1)} 밤까지</small>
+          </div>
+          <p class="pu-text">{draft.original}</p>
+          <div class="pu-draft-bottom">
+            <small class="ftask-deadline">기한이 지나면 원문이 올라가요.</small>
+            <div class="ftask-opts"><button class="primary pu-notice k-review" onClick={open}>{held ? '검수 이어서' : P.review.title} ›</button></div>
+          </div>
         </div>
       ) : <div data-task={t.uid}><TaskCard t={t} s={s} run={run} /></div>}
     </li>

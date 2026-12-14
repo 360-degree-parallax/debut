@@ -307,3 +307,31 @@
   .postsheet .ps-body .seg3 {flex:1}
   .postsheet .ps-body .seg3 button {padding:2px}
 }
+
+/* PULSE 검수 요청과 검수 편집기만 적용. */
+.pu .ftask.pu-draft {margin:12px 0;padding:14px;border-radius:15px;background:linear-gradient(120deg,#262131,#1d1b24);border:1px solid #40354f}
+.pu-draft-head,.pu-draft-bottom {display:flex;align-items:center;gap:8px}
+.pu-draft-head b {font-size:15px}
+.pu-draft-head span:not(:first-child) {color:#cbb6fa;font-size:12px}
+.pu-draft-head small {color:#d6c5fc;margin-left:auto;font-size:12px}
+.pu .pu-draft .pu-text {font-size:15px;line-height:1.55;margin:12px 0;word-break:keep-all}
+.pu-draft-bottom {border-top:1px solid #ffffff17;padding-top:10px}
+.pu .pu-draft-bottom .ftask-deadline {color:#c0baca;font-size:12px;line-height:1.5;word-break:keep-all;margin:0}
+.pu .pu-draft-bottom .ftask-opts {margin:0 0 0 auto;flex:none}
+.wrap.app .pu .pu-draft .pu-notice {padding:0 12px}
+.wrap.app .pu-layer .wr {--wr-ink:#c2a6ff;background:#131315}
+.pu-layer .wr .wr-top {min-height:54px;border-bottom:1px solid #303035}
+.wrap.app .pu-layer .wr .wr-top button {color:#cdb7ff;font-size:14px}
+.pu-layer .wr .wr-author {margin:16px 0}
+.pu-layer .wr .wr-text {border:1px solid #39363f;border-radius:14px;padding:12px;background:#1c1b21}
+.pu-layer .wr .wr-verse {margin:0;grid-template-columns:23px minmax(0,1fr)}
+.pu-layer .wr .wr-verse + .wr-verse {margin-top:8px}
+.pu-layer .wr .wr-verse > div {display:flex;gap:5px;flex-wrap:wrap}
+.wrap.app .pu-layer .wr .wr-text button {max-width:100%;border-radius:8px;background:#2c2935;padding:0 8px;font-size:16px;overflow-wrap:anywhere;border:1px solid #403c4a}
+.wrap.app .pu-layer .wr .wr-text button[aria-pressed=true],.wrap.app .pu-layer .wr .wr-choices button[aria-pressed=true] {background:#352b48;border-color:var(--wr-ink);text-decoration:none}
+.pu-layer .wr .wr-edit {width:100%}
+.pu-layer .wr .wr-hint {margin:10px 0 16px;font-size:13px}
+.pu-layer .wr .wr-preview {margin:10px 0 12px;padding:14px;background:#25202f;border:1px solid #493d60;border-radius:12px}
+.pu-layer .wr .wr-preview small {color:#d6c1ff;margin-bottom:6px}
+.pu-layer .wr .wr-actions>small {text-align:center;font-size:12px}
+.wrap.app .pu-layer .wr .wr-choices button {font-size:14px;white-space:nowrap}
