@@ -109,3 +109,6 @@
 .st-meter i { flex: 1 1 0; width: auto; height: 100%; border: 0; }
 .st-meter .filled { background: var(--t-accent); }
 .st-meter i + i { border-left: 1px solid var(--t-surface); }
+
+/* 375 폭: 요일 칸 7개가 44px 아래로 줄지 않게 칸 사이를 좁힘(320은 위에서 두 줄로 접음) */
+@media (min-width: 360px) and (max-width: 389px) { .studio .st-days { gap: 1px; } }
