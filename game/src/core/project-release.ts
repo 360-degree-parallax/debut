@@ -1,3 +1,4 @@
+import { queueFandom, publishFandom } from './project-fandom';
 import rules from '../../config/rules.json';
 import copy from '../../data/project-release.json';
 import { ensureActivity } from './activity';
@@ -19,6 +20,7 @@ export function queueRelease(s: GameState, job: string, member: string, score: n
 }
 
 export function publishDue(s: GameState) {
+  publishFandom(s);
   const prefix = 'personal:release:' + s.day + ':';
   for (const key of s.processed.filter(k => k.startsWith(prefix))) {
     const [job, member, tier] = key.slice(prefix.length).split(':') as [Job, string, 'quiet'|'solid'|'hit'];
@@ -33,6 +35,7 @@ export function publishDue(s: GameState) {
       a.pub[member] = clamp((a.pub[member] ?? 0) + gain * weight);
       a.core[member] = clamp((a.core[member] ?? 0) + gain * (1 - weight));
     }
+    if (tier === 'hit' && a) queueFandom(s, job, member);
     const row = copy[job][tier];
     const fill = (t: string) => t.replaceAll('{이름}', () => m.name);
     newsLine(s, key, fill(row.news));
