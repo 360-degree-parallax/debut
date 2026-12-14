@@ -240,13 +240,5 @@
   .sl [data-cut="04-tape"] .sl-veil {background:linear-gradient(#0009,transparent 30%,transparent 88%,#111113)}
 }
 
-/* 원화와 부모의 카메라 좌표는 보존하고 투명 상반신만 이동한다. */
-@media (prefers-reduced-motion: no-preference) {
-  .sl-stage[data-standing="idle"] .sl-fig.front > .sl-bust {animation:sl-breathe 4.8s ease-in-out infinite}
-  .sl-stage[data-standing="dip"] .sl-fig.front > .sl-bust {animation:sl-dip 360ms ease-in-out}
-  .sl-stage[data-standing="lift"] .sl-fig.front > .sl-bust {animation:sl-lift 320ms ease-out}
-  .sl-base[inert] .sl-stage .sl-fig.front > .sl-bust {animation-play-state:paused}
-}
-@keyframes sl-breathe {0%,100% {transform:translateY(0)} 50% {transform:translateY(-2px)}}
-@keyframes sl-dip {0%,100% {transform:translateY(0)} 40% {transform:translateY(4px)}}
-@keyframes sl-lift {0%,100% {transform:translateY(0)} 35% {transform:translateY(-4px)}}
+/* 대본의 카메라 확대는 부모, 인물 동작은 투명 상반신만 담당한다. */
+.sl-fig.front > .sl-bust {transform-origin:50% 86%}

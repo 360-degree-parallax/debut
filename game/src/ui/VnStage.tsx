@@ -1,3 +1,4 @@
+import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
@@ -174,9 +175,44 @@ export function VnStage(p: VnStageProps) {
   const shot = cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && available(shot);
   const insert = cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
-  // 인서트와 통그림에는 호흡도 배정하지 않는다. 지문은 focus로 대상을 명시한다.
-  const cue = (cur?.focus || cur?.who) === front ? cur?.standingCue : undefined;
-  const motion = still || insert || img?.kind === 'cg' || hasChoices ? undefined : cue ?? 'idle';
+  const stage = useRef<HTMLDivElement>(null);
+  const running = useRef<Animation[]>([]);
+  const beat = standingBeat(flat, front);
+  const actor = showShot && !insert ? 'ceo' : front;
+  const motion = still || insert || cut === 'stairs' || img?.kind === 'cg' || hasChoices ||
+    !actor || ['d1.dm', 'd1.group'].includes(p.attrs?.['data-scene'] ?? '') ? undefined : beat.cue;
+  const start = beat.start;
+  const enter = cut === '01-phone' && flat.at(-2)?.ceoCut === 'stairs' ||
+    (!cut && start >= 0 && !flat.slice(0, start).some(l => (l.focus || l.who) === actor));
+  const visibleArt = showShot ? shot : '';
+  useLayoutEffect(() => {
+    const el = stage.current?.querySelector<HTMLElement>('.sl-fig.front > .sl-bust');
+    if (!motion || motion === 'freeze' || !el?.animate) return;
+    const height = el.offsetHeight;
+    const play = (which: typeof motion, delay = 0) => {
+      const { frames, duration, hold } = standingTrack(which, actor, height);
+      const anim = el.animate(frames.map(transform => ({ transform, easing: 'ease-in-out' })), {
+        duration, delay, iterations: which === 'idle' ? Infinity : 1, fill: hold ? 'forwards' : 'none',
+      });
+      anim.id = which;
+      running.current.push(anim);
+      return { duration, hold };
+    };
+    if (enter) {
+      const slide = el.animate([{translate:'0 32px'}, {translate:'0 0'}], { duration: 280, easing: 'ease-out' });
+      slide.id = 'entry';
+      running.current.push(slide);
+    }
+    const action = play(motion);
+    if (motion !== 'idle' && !action.hold) play('idle', action.duration);
+    return () => { running.current.forEach(a => a.cancel()); running.current = []; };
+  }, [motion, actor, start, visibleArt, enter]);
+  useLayoutEffect(() => {
+    for (const anim of running.current) {
+      if (tab !== null && anim.playState === 'running') anim.pause();
+      else if (tab === null && anim.playState === 'paused') anim.play();
+    }
+  }, [tab, motion, actor, start, visibleArt, enter]);
   const cafe = 'scene/ceo/cafe.webp';
   const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
@@ -188,7 +224,7 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
-        <div class="sl-stage" data-standing={motion} data-cut={showShot ? cut : undefined} aria-hidden="true">
+        <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
             {showShot ? (

@@ -25,7 +25,7 @@ import { skillName, payTalk, rewardOf, skillHint, type RelBy, type RewardMeta } 
 export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
 /** kind · emote · cam = 대본 로그 줄 표시(DEC-150, 없으면 who 빈 글 = 지문 · 있으면 대사). emote = 머리 위 감정 아이콘 · cam = 이 사람 쪽으로 살짝 */
 // 투명 상반신 위치만 바꾼다. 생략하면 기본 호흡.
-export type StandingCue = 'dip' | 'lift' | 'hold';
+export type StandingCue = 'idle' | 'talk' | 'nod' | 'bounce' | 'shock' | 'flinch' | 'shake' | 'tilt' | 'lean' | 'sigh' | 'laugh' | 'freeze';
 export interface TutLine { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 /** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
 export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
