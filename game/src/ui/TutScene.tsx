@@ -142,7 +142,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
   useLayoutEffect(()=>{
     if(contact)go({tab:'chat',room:null,focus:null});
   },[contact]);
-  if (!v || (s.day===0&&shortIntro(s)&&pendingWork(s))) return null;
+  if (!v || ((s.day===0||(s.day===1&&s.firstWeek08?.day2==='afternoon'))&&shortIntro(s)&&pendingWork(s))) return null;
   if(contact)return <button class="mainbtn go first-contact" onClick={()=>go({tab:'chat',room:null,focus:null})}>LINK · {v.id==='d1.dm'?'준희에게 답장하기':'단체 톡 열기'}</button>;
   const optional=shortIntro(s)&&v.id==='d4.morning';
   return <TutScene s={s} v={v} run={run} go={go} modal={modal}

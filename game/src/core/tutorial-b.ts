@@ -29,7 +29,7 @@ export function sideScene(id:string,scenes:TutScene[]):TutScene|undefined{
   const source=scenes.find(x=>x.id===part.source)!;
   return {id,chapter:part.title,day:id==='b.drama'?3:source.day,slot:'intro',art:source.art,lines:source.lines.slice(part.from,part.until)};
 }
-export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false):TutScene{
+export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=false):TutScene{
   switch(sc.id){
     case 'd1.meet': return {...sc,lines:sc.lines.slice(0,26)};
     case 'd1.night':
@@ -49,8 +49,12 @@ export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false):TutSce
       return {...sc,day:2,after:[...(sc.after??[]),...playback],chapter:'DAY 3 · 첫 단체 인사',
         lines:[{...sc.lines[0]!,text:'야, 그럼 우리 다 같이 하나 찍자.'},...sc.lines.slice(1)]};
     }
-    case 'd2.office': return {...sc,lines:[{...sc.lines[61]!,text:'사무실에 들어와 자리에 앉은 지 얼마 지나지 않아 준희가 들어왔다.'},...sc.lines.slice(62)]};
-    case 'd2.practice': return {...sc,lines:sc.lines.slice(21)};
+    case 'd2.office': return {...sc,time:'07:55',lines:[{...sc.lines[61]!,text:'사무실에 들어와 자리에 앉은 지 얼마 지나지 않아 준희가 들어왔다.'},...sc.lines.slice(62)]};
+    case 'd2.practice': return day2
+      ? {...sc,slot:'morning',time:'11:00',lines:sc.lines.slice(54),end:{label:'오후 일정 확인하기'}}
+      : {...sc,lines:sc.lines.slice(21)};
+    case 'd2.junhee': return {...sc,lines:sc.lines.map(l=>l.text.includes('화장실 휴지까지')
+      ? {...l,text:'일단 오늘 아침에 알게 된 바로는, 이 회사에서 지금까지 진태건이 하던 일은 대체로 내 일이 되는 것 같았다.'}:l)};
     case 'd2.doha': return {...sc,day:3,time:undefined,end:{go:'chat',label:'LINK 열기'},chapter:'DAY 4 · 도하의 질문',
       lines:sc.lines.map(l=>({...l,text:l.text.replace('어제 말씀하신 거요.', '아까 말씀하신 거요.').replace('어제?', '아까?')}))};
     default:return sc;

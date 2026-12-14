@@ -80,7 +80,17 @@ export function startRun(st: GameState): void {
 
 function startNext(st: GameState): void {
   const next = st.queue.shift();
-  if (!next) { st.running = null; st.phase = 'night'; return; }
+  if (!next) {
+    st.running=null;
+    if(st.day===1&&st.firstWeek08?.day2==='training'&&st.studio?.started===st.day){
+      // 오전 결과를 정산하되 밤 이벤트나 LINK를 시작하지 않는다.
+      st.firstWeek08.day2='result';
+      st.studio.jobs=[];
+      delete st.studio.started;
+      st.phase='morning';
+    }else st.phase='night';
+    return;
+  }
   const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
   st.running = { order: next, startedAt:start, endsAt:start+taskMinutes(next) };
 }

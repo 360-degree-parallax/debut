@@ -1,3 +1,4 @@
+import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog} from '../core/day1-practice';
 import {personalDay,planScore} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
@@ -170,6 +171,14 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       </button>
       {last&&<button class="ws-link" onClick={()=>setSheet('records')}><b class="ws-accent">새 기록 {notes.length}　</b>{last.relationNotes[0]??last.title}　›</button>}
     </div>
+    {s.day===1&&s.firstWeek08?.day2==='afternoon'&&<>
+      <button class="ws-link" onClick={()=>setSheet('practice')}>오늘의 연습 · 대화 다시 읽기　›</button>
+      {sheet==='practice'&&<Sheet title="오늘의 연습" close={close}>
+        <div class="practice-recap">{[...secondPracticeLog(s,R.dayStartMinute),
+          ...(s.studio?.jobs??[]).flatMap(j=>afternoonLog(s,j,R.dayStartMinute+R.hand.slotMinutes.am))].map((line,i)=>
+          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div>
+      </Sheet>}
+    </>}
     {s.day===0&&s.firstWeek08?.practiceAnswer&&<>
       <button class="ws-link" onClick={()=>setSheet('practice')}>첫 합동 연습 · 대화 다시 읽기　›</button>
       {sheet==='practice'&&<Sheet title="첫 합동 연습" close={close}>
