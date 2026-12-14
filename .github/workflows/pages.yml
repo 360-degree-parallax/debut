@@ -1,6 +1,6 @@
 # 사이트 자동 배포: main에 올라오면 게임을 빌드해 play/에 넣고, 저장소 문서(html 미리보기 등)와 함께 GitHub Pages로 올린다.
 # play/ 빌드 결과를 main에 커밋하지 않아도 됨(저장소가 빌드 때마다 불어나는 것 막기, 2026-12-14 사용자 결정). 사이트는 지금처럼 Jekyll로 만듦.
-# Settings → Pages Source = GitHub Actions (2026-12-14 사용자가 바꿈). 주소는 그대로(…github.io/debut/play/).
+# Pages Source는 GitHub Actions로 유지한다. 브랜치 배포에는 play/가 없어 게임을 덮어쓴다.
 name: pages
 on:
   push:
