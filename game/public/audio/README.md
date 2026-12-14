@@ -51,3 +51,24 @@
 - 전 곡을 ogg(Opus 48 kbps 스테레오)와 mp3(96 kbps, ogg를 못 트는 브라우저용)로 다시 만듦. 추가 14곡은 원본 wav에서, 기존 12곡은 기존 mp3에서. 오디오 폴더 66MB → 약 48MB.
 - 조용한 곡 7개(night · rainy-dorm · late-message · rooftop-sunset · empty-hall · first-audition · call)는 ogg 32 kbps · mp3 80 kbps(잔잔해서 차이가 잘 안 들림). 오디오 폴더 약 44MB.
 - 반복 지점(`loops` 표본 수)은 다시 만든 ogg · mp3를 디코드한 길이와 같음을 확인함.
+
+## 멤버 테마 · 징글 · 환경음 (2026-12-14)
+- 사용자가 들어 보고 고른 것만 넣음(`debut-demo`는 넣지 않음). 모두 규칙 작곡기로 새로 만든 곡, 레퍼런스 녹음 없음. 44.1 kHz 스테레오 원본 wav → ogg(Opus) + mp3.
+- 폴더로 나눔: 멤버 테마는 `audio/` 바로 아래(다른 곡과 같은 방식, `data/bgm.json` `map`의 `member-*` 상황), 징글은 `audio/jingle/`, 환경음은 `audio/ambience/`. 징글 · 환경음 폴더는 `bgm.ts`가 곡 목록에서 뺌(`isMusicFile`) — 각각 `jingle.ts` · `ambience.ts`가 읽음.
+- 반복 지점: 멤버 테마와 환경음은 원본 표본 수와 ogg · mp3를 44.1 kHz로 디코드한 표본 수가 ±1 안에서 같음을 확인함(아래 표). 재생은 `<audio loop>` 스트리밍이라 `loops`는 곡 목록 확인용.
+
+### 멤버 테마 4곡 (반복 · ogg Opus 48 kbps + mp3 96 kbps · -17.2 LUFS)
+| 파일 | 곡명 | 멤버(id) | BPM | 초 | 표본 수 원본 / ogg / mp3 |
+|---|---|---|---:|---:|---|
+| theme-seungjae | 렌즈 너머 | 표승재 T01 | 88 | 87.27 | 3848727 / 3848728 / 3848727 |
+| theme-taegeon | 여덟 박자 앞에서 | 진태건 T02 | 96 | 80.00 | 3528000 / 3528000 / 3528000 |
+| theme-doha | 컷 소리 다음 | 남도하 T03 | 84 | 91.43 | 4032000 / 4032001 / 4032000 |
+| theme-junhee | 첫 소절은 제가요 | 안준희 T20 | 126 | 91.43 | 4032000 / 4032001 / 4032000 |
+- 어디서 나나: 그 멤버 프로필 카드(`Profile.tsx`)와, 줄에 나오는 멤버가 그 한 명뿐인 대본 장면(`TutScene.tsx`, 첫날 정해 둔 곡이 있는 장면은 그대로). 닫으면 앞 곡으로 돌아감(`enterIntroMusic`이 겹쳐 들어가도 되도록 쌓아 둠).
+
+### 징글 14개 (한 번 · ogg 48 kbps + mp3 96 kbps · -16 LUFS · `audio/jingle/j-이름`)
+- 나오는 동안 배경음을 약 -8 dB 낮춤(`config/rules.json` `sound`, 모두 가안). 효과음 켜기 · 크기를 따름. 어느 순간에 어느 징글인지는 `src/ui/jingle-map.ts` 맨 위 설명과 `tests/jingle.test.ts`.
+
+### 환경음 8개 (반복 40초 · ogg Opus 32 kbps + mp3 80 kbps · -30 LUFS · `audio/ambience/a-이름`)
+- 배경음 밑에 얇게 한 겹. 어느 상황 · 곡에 무엇을 까는지는 `data/ambience.json`. 설정 「환경음」(기본 켬, 데이터 절약이면 꺼짐).
+- 표본 수 원본 / ogg / mp3: 8곡 모두 1764000 / 1764000 / 1764000.

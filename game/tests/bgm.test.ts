@@ -2,11 +2,11 @@ import { newStoryGame } from '../src/game';
 import cfg from '../data/bgm.json';
 // 배경음 순수 부분: 상황 → 곡, 없는 곡 대체, 형식 고르기, 크기 보정.
 import { describe, expect, it } from 'vitest';
-import { introCue, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
+import { introCue, isMusicFile, leadMember, memberSituation, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
 
 describe('bgm', () => {
   it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
-    const names = Object.keys(cfg.map) as Array<keyof typeof cfg.map>;
+    const names = (Object.keys(cfg.map) as Array<keyof typeof cfg.map>).filter((n) => !n.startsWith('member-')); // 멤버 테마 상황은 아래 따로
     expect(names).toHaveLength(12);
     for (const name of names) {
       expect(trackFor(name, new Set(names))).toBe(name);
@@ -26,9 +26,9 @@ describe('bgm', () => {
     s.phase = 'night';
     expect(situationOf(s, false)).toBe('night');
   });
-  it('후보 곡은 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀 · 26곡 모두 어느 상황엔 나옴', () => {
+  it('후보 곡은 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀 · 30곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나옴', () => {
     const all = new Set(Object.values(cfg.map).flat());
-    expect(all.size).toBe(26);
+    expect(all.size).toBe(30);
     for (const n of all) expect(Object.keys(cfg.loops)).toContain(n);
     const night = cfg.map.night;
     expect(night.length).toBeGreaterThan(1);
@@ -58,6 +58,36 @@ describe('bgm', () => {
     expect(clamp01(2)).toBe(1);
     expect(clamp01(-1)).toBe(0);
     expect(clamp01(NaN)).toBe(0.25);
+  });
+});
+
+describe('멤버 테마 상황', () => {
+  it('멤버 id → 테마 상황(테마 없는 멤버는 undefined)', () => {
+    expect(memberSituation('T01')).toBe('member-T01');
+    expect(memberSituation('T02')).toBe('member-T02');
+    expect(memberSituation('T03')).toBe('member-T03');
+    expect(memberSituation('T20')).toBe('member-T20');
+    expect(memberSituation('T04')).toBeUndefined();
+    expect(memberSituation('')).toBeUndefined();
+    expect(memberSituation(null)).toBeUndefined();
+    expect(memberSituation('T01', { T01: 'nowhere' })).toBeUndefined(); // 없는 상황 이름은 무시
+  });
+  it('테마 상황은 그 멤버 곡 하나, 곡이 없으면 일상 곡', () => {
+    const have = new Set(Object.values(cfg.map).flat());
+    expect(trackFor('member-T01', have)).toBe('theme-seungjae');
+    expect(trackFor('member-T20', have)).toBe('theme-junhee');
+    expect(trackFor('member-T03', new Set(['home']))).toBe('home');
+  });
+  it('장면에 멤버가 한 명일 때만 주인공', () => {
+    expect(leadMember(['T01'])).toBe('T01');
+    expect(leadMember(['T01', 'T01'])).toBe('T01');
+    expect(leadMember(['T01', 'T02'])).toBeUndefined();
+    expect(leadMember([])).toBeUndefined();
+  });
+  it('배경음 목록에서 징글 · 환경음 폴더는 빠짐', () => {
+    expect(isMusicFile('audio/theme-doha.ogg')).toBe(true);
+    expect(isMusicFile('audio/jingle/j-news.ogg')).toBe(false);
+    expect(isMusicFile('audio/ambience/a-rain.mp3')).toBe(false);
   });
 });
 

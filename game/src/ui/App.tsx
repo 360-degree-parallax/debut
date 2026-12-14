@@ -100,6 +100,7 @@ const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeet
 const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
 import { play, playIfQuiet } from './sfx';
+import { playJingle } from './jingle';
 import { useSfxWatch } from './sfx-watch';
 import { FxStage } from './fx-stage';
 
@@ -567,7 +568,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
   const def = incidentDef(inc.id)!;
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = inc.deadline - s.day * 1440;
-  useEffect(() => { if (modal) play('notify'); }, [modal, inc.uid]);
+  useEffect(() => { if (modal && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [modal, inc.uid]); // 급한 연락(시계가 멈추는 사건)은 징글, 그 밖은 알림 소리
   const head = (
     <>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
