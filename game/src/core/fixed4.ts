@@ -1,3 +1,4 @@
+import {shortIntro} from './tutorial-b';
 // 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록)). 화면 · 브라우저 API 없음.
 // 새 저장(opening.flow 'fixed4')만. 상태 = opening.t4(소개 · 카드 보장 날 · 첫 결과 · 둘째 날 결과 · LINK) — 각각 따로 저장해 불러와도 다시 만들지 않음.
 // 글 = data/tutorial.json(문서 원고 그대로, 없는 글은 「(자리글)」) · 담당 4명 · 소개 줄 = data/first-cast.json · 첫인사 = data/opening.json select.teamCard.
@@ -73,7 +74,7 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
       id: m.id, name: m.name, position: m.position ?? null, face: faceSpec(m.id),
       greet: (f.script ? tutCardGreet(st, m.id) : null) ?? fill((TEAM_CARD.greet[m.id] ?? TEAM_CARD.greet['default']!)[0]!, m.name),
     })),
-    open: st.naming?.group ? TUT.greet.open : TUT.greet.nameGroup, skip: TUT.door.skip,
+    open: shortIntro(st) ? '첫 일정 잡기' : st.naming?.group ? TUT.greet.open : TUT.greet.nameGroup, skip: TUT.door.skip,
   };
 }
 
@@ -92,6 +93,12 @@ export function introNext(st: GameState): boolean {
 export function introDone(st: GameState, skip: boolean): boolean {
   const f = fixedOf(st);
   if (!f || f.intro === 'done') return false;
+  if (shortIntro(st) && !skip) {
+    if(f.intro!=='greet')return false;
+    tutIntroMark(st,['d1.meet']);
+    f.intro='done';
+    return true;
+  }
   if (skip) f.skipped = true;
   else if (!f.skipped) tutIntroMark(st, [st.naming?.group ? 'd1.greet' : 'd1.meet']);
   f.intro = st.naming?.group ? 'done' : 'name';
@@ -104,6 +111,7 @@ export function nameGroupFixed(st: GameState, raw: string, R: Rules): string | n
   if (!f || f.intro !== 'name' || st.naming?.group) return NAMING_TEXT.errors.empty;
   const err = nameGroup(st, raw, R);
   if (err) return err;
+  if(shortIntro(st))tutIntroMark(st,['d1.name']);
   const text = render(NAMING_TEXT.group.brief, { 그룹: st.group.name }) ?? '';
   st.results.push({ id: 't4:name', day: st.day, minute: st.minute, title: TUT.name.title, approach: null, text, roll: null, changes: [], relationNotes: [] });
   return null;

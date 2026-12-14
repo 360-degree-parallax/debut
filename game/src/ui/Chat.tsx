@@ -1,3 +1,6 @@
+import {firstContact} from '../core/tutorial-b';
+import {tutPick} from '../core/tutscene';
+import {FirstNight} from './TutScene';
 import {vocalRequest,acceptVocal} from '../core/weekly-link';
 import { rewardHint } from '../core/points';
 import { isTutCall } from '../core/tutscene';
@@ -61,6 +64,11 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const cardEl = card && isMember(s, card)
     ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
     : null;
+  const intro=firstContact(s)?tutPick(s,R,'night'):null;
+  if(intro)return <FirstNight key={intro.id} inline v={intro} run={run} finish={()=>{
+    run(x=>act.tut.done(x,intro.id));
+    if(intro.id==='d1.group')goHome?.();
+  }}/>;
   if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;

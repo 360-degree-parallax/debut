@@ -117,9 +117,9 @@ async function dev(page, label) {
   await page.waitForTimeout(120);
 }
 
-// 수첩: 하단 탭 줄에 없음(홈 A) — 사무실에서도 공통 상단바로 연다
+// 수첩: 하단 탭 줄에 없음(홈 A) — 홈 공통 상단바로 연다(TEAM 화면에도 같은 .nb-tabs가 있어 겹치지 않게)
 async function openNote(page) {
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
+  await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await page.waitForTimeout(40);
   await page.locator('[data-home-note]').click();
   await page.waitForTimeout(60);
@@ -895,7 +895,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '빠른 시작(시험 멤버)');
   // 소식 PULSE · BUZZ에 글이 쌓이게 사흘 넘김(급한 사건 창이 뜨면 첫 답으로 닫음)
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); }
-  for (const t of ['HOME', 'LINK', 'PULSE', 'POST', '수첩', 'OFFICE']) {
+  for (const t of ['HOME', 'LINK', 'PULSE', 'POST', '수첩', 'TEAM']) {
     if (t === '수첩') await openNote(page); else await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
@@ -1007,7 +1007,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
-  const nbTab = async (label) => { await page.locator('.nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  const nbTab = async (label) => { await page.locator('.nb-tabs').filter({ hasText: '업무' }).first().locator('button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  // TEAM(DEC-155 이후): 안쪽 탭 그룹 · 멤버 · 매니저 · 회사, 설정은 톱니(.tm-gear)로 열고 닫음
+  const teamTab = async (label) => { if (!(await page.locator('.pane-me .nb-tabs').count())) await page.locator('.pane-me .tm-gear').click(); await page.locator('.pane-me .nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  const teamSettings = async () => { if (await page.locator('.pane-me .nb-tabs').count()) await page.locator('.pane-me .tm-gear').click(); await page.waitForTimeout(60); };
   await openNote(page);
   await page.waitForTimeout(60);
   // DEC-153 N2: 수첩은 하나 — 홈에서 열면 업무(오늘 일정 장이 맨 앞)가 먼저, 탭은 업무 · 멤버 · 관계 · 기록 · 대본
@@ -1091,8 +1094,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     if (await page.locator('.nb-script .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
   }
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
+  await teamTab('매니저');
   await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
   await page.locator('.me-area').first().click();
   await rec(await page.locator('.me-skill').count() === 3 ? '나 현황(분야 펼침 · 기술 3)' : '나 현황(펼침 안 맞음)');
@@ -1139,7 +1143,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.chat-ai-input:disabled').count() && !(await page.locator('.chat-ai-fake').count()) ? 'AI 대화(17세 잠금)' : 'AI 대화(17세 잠금 안 맞음)');
     await page.locator('.chat-back').click();
   } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(나이 자리)');
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
   // POST 통합 인계: SHOP은 HOME 윗줄 가방 단추로 여는 독립 창(.office-store), 출석은 SHOP 안 「출석」 줄에서
@@ -1179,10 +1183,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click(); // 닫기
   await page.waitForTimeout(60);
   if (await page.locator('dialog.office-store[open]').count()) errs.push('SHOP: 닫기를 눌러도 창이 남음');
-  // DEC-146 나이 확인(OFFICE → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
-  await page.locator('.pane-me .nb-tabs button', { hasText: '설정' }).click();
-  await page.waitForTimeout(60);
+  // DEC-146 나이 확인(TEAM → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-age-input').count() ? '나이 확인' : '나이 확인(입력 칸 없음)');
@@ -1229,9 +1232,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.modal .sh-cal').count()) errs.push('출석 팝업: 닫아도 남음');
   await page.goto(URL_ + '?dev&seed=12345');
   await page.waitForTimeout(100);
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
-  await nbTab('회사');
+  await teamTab('회사');
   await rec('나 회사');
   // DEC-129 ④ 숙소 · 팬 이벤트(나 → 회사): 개발자 도구로 데뷔 · 돈을 채운 뒤 품의 → 결과 줄, 팬 이벤트(소규모 바로 · 팬미팅 품의)
   await dev(page, '숙소 · 팬 이벤트 시험');
@@ -1245,7 +1248,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('나 회사 팬 이벤트 결과');
   const dmSmall = await page.evaluate(() => [...document.querySelectorAll('.dm-go')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).length);
   if (dmSmall) errs.push(`숙소 · 팬 이벤트: 눌림 칸 44px 미만 ${dmSmall}개`);
-  await nbTab('설정');
+  await teamSettings();
   await rec('나 설정');
   await tap44('나 설정');
   // P0-3 결과 후속 톡(팬 소통 방송 대실패 → 멤버 톡 · 답 고르기)
@@ -1257,8 +1260,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   await rec(await page.locator('.chat-opts .chat-opt').count() ? '후속 톡' : '후속 톡(안 열림)');
   await chatBack(page);
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
-  await nbTab('설정');
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
   await page.waitForTimeout(80);
   // 오늘(와이어프레임 v2, DEC-108): ① 홈(장면 · 두 타일 · 하루 시작) → 멤버 상세 → ② 카드 목록 · 직접 일정 잡기 → 칸 채우기 → 진행 중 · 밤 결과(③)
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
@@ -1377,9 +1380,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(200);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click(); // 아래 저장 칸 검사는 나 탭에서
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click(); // 아래 저장 칸 검사는 나 탭에서
   await page.waitForTimeout(60);
-  await nbTab('설정'); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
+  await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
@@ -1509,8 +1512,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await dev(page, '예보: 막대 채우기'); // 잔고 되돌림(뒤 화면에 영향 없게)
   // 나 탭 플레이 기록 칸: 줄이 쌓였는지 · 「기록 지우기」 확인 창(지우지는 않음) · 끔/켬
-  await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
-  await nbTab('설정');
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
   await page.waitForTimeout(60);
   const logBox = page.locator('.logbox');
   if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');
