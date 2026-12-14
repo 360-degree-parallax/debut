@@ -1,0 +1,46 @@
+# 사이트 자동 배포: main에 올라오면 게임을 빌드해 play/에 넣고, 저장소 문서(html 미리보기 등)와 함께 GitHub Pages로 올린다.
+# play/ 빌드 결과를 main에 커밋하지 않아도 됨(저장소가 빌드 때마다 불어나는 것 막기, 2026-12-14 사용자 결정). 사이트는 지금처럼 Jekyll로 만듦.
+# Settings → Pages Source = GitHub Actions (2026-12-14 사용자가 바꿈). 주소는 그대로(…github.io/debut/play/).
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+        working-directory: game
+      - run: npm run build-play
+        working-directory: game
+      - name: 지금처럼 Jekyll로 사이트 만들기(md 문서도 html로 보임 · node_modules는 Jekyll이 기본으로 뺌)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}play/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
