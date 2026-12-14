@@ -1,3 +1,4 @@
+import { WordReview } from './pulse/WordReview';
 import { SignalIcon } from './SignalIcon';
 import { RosterPixel } from './RosterPixel';
 import { unreadMail } from './badges';
@@ -10,8 +11,8 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  DRAFT_LABEL, TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen, trendsView,
-  type DraftChoice, type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
+  TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen, trendsView,
+  type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { act, R } from '../game';
@@ -171,20 +172,10 @@ function BuzzCard({ h, open }: { h: HotView; open: () => void }) {
 /** 검수 · 악플 대응 카드. 악플은 대응 → 멤버에게 알릴지 두 단계. */
 export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run }) {
   const [resp, setResp] = useState<TrollChoice | null>(null);
+  const [editing, setEditing] = useState(false);
   if (t.kind === 'draft') {
-    return (
-      <div class="ftask" data-task={t.uid}>
-        <div class="post-head"><b>검수 요청 — {t.member}</b></div>
-        <p class="ptext">「{t.text}」</p>
-        {t.deadlineDay !== null && <p class="small ftask-deadline">{render(RV.deadline, { 날: String(t.deadlineDay + 1), 이름: t.member })}</p>}
-        {t.cutId && <p>첨부 사진 · {cutById(t.cutId)?.title}　{cutById(t.cutId)?.alt}</p>}
-        <div class="ftask-opts">
-          {(['ok', 'fix', 'block'] as DraftChoice[]).map((c) => (
-            <button key={c} onClick={() => run((x) => act.feed.review(x, t.uid, c))}>{DRAFT_LABEL[c]}</button>
-          ))}
-        </div>
-      </div>
-    );
+    return editing ? <WordReview s={s} run={run} uid={t.uid} back={() => setEditing(false)} /> :
+      <button onClick={() => setEditing(true)}>{t.member} · 멤버 글 검토</button>;
   }
   const cost = R.feed.troll.legalCost;
   return (

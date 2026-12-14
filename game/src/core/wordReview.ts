@@ -44,3 +44,19 @@ export function submitReview(s: GameState, rules: Rules, uid: string, version: s
   if (choice === 'fix' && (!proof || !matches(s, uid, proof))) return '수첩에서 근거를 먼저 대조해 주세요.';
   return reviewDraft(s, rules, uid, choice);
 }
+
+// 줄바꿈과 무관하게 단어의 원문 인덱스를 유지한다. 기존 한 줄 원고도 같은 방식으로 처리.
+export function reviewLines(s: GameState, uid: string, original: string, fixed: string | null) {
+  const task = s.feed?.tasks.find(t => t.uid === uid);
+  const breaks = task && !task.cutId ? data.drafts[task.item]?.breaks : undefined;
+  const words = reviewWords(original);
+  const edges = [0, ...(breaks ?? []), words.length];
+  return edges.slice(1).map((end, i) => {
+    const start = edges[i]!;
+    const prefix = words.slice(0, start).join(' ');
+    const suffix = words.slice(end).join(' ');
+    const replacement = fixed && fixed.startsWith(prefix) && fixed.endsWith(suffix)
+      ? fixed.slice(prefix.length, fixed.length - suffix.length).trim() : null;
+    return { start, end, replacement };
+  });
+}

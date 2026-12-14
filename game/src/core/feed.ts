@@ -685,6 +685,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
       const pool = D.drafts.flatMap((d, i) => {
         if (day < 7) return d.topic?.startsWith('word:') ? [] : [i];
+        if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
         return !d.member || d.member === m.id ? [i] : [];
       });
       const item = cut ? 0 : pool[hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % pool.length]!;
