@@ -29,3 +29,12 @@ it('취소·화면 전환과 일정 경계에서 멈추고 다음 탭을 받는�
   expect(step).toHaveBeenCalledTimes(1);
   h.start(4);h.release(4);h.click(false);expect(step).toHaveBeenCalledTimes(2);
 });
+it('안내는 탭과 취소에 남고 첫 반복이 시작될 때만 해제한다',()=>{
+  vi.useFakeTimers();
+  const learned=vi.fn(),h=practiceHold(vi.fn(),learned);
+  h.start(1);vi.advanceTimersByTime(300);h.release(1);h.click(false);
+  h.start(2);h.cancel();vi.advanceTimersByTime(500);
+  expect(learned).not.toHaveBeenCalled();
+  h.start(3);vi.advanceTimersByTime(350);expect(learned).toHaveBeenCalledTimes(1);
+  vi.advanceTimersByTime(900);h.release(3);expect(learned).toHaveBeenCalledTimes(1);
+});

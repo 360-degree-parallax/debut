@@ -1,7 +1,7 @@
-import {useLayoutEffect,useRef} from 'preact/hooks';
+import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 
 // A held pointer repeats dialogue only. The browser still emits click on release.
-export function practiceHold(step:()=>void){
+export function practiceHold(step:()=>void,onFirstRepeat?:()=>void){
   let pointer:number|undefined, timer:ReturnType<typeof setTimeout>|undefined;
   let suppress=false;
   function stop(){
@@ -9,6 +9,7 @@ export function practiceHold(step:()=>void){
     pointer=undefined;
   }
   function repeat(){
+    if(!suppress)onFirstRepeat?.();
     suppress=true;
     timer=setTimeout(repeat,180);
     step();
@@ -34,13 +35,26 @@ export function practiceHold(step:()=>void){
   };
 }
 
+const hintKey='debut.practice.holdLearned';
+const hintText='꾹 누르면 대사가 계속 넘어가요';
+function needsHint(){
+  try{return localStorage.getItem(hintKey)!=='1';}catch{return true;}
+}
+
 type Props={label:string;repeatable:boolean;next:()=>void;holding:{current:boolean}};
 export function PracticeNext({label,repeatable,next,holding}:Props){
+  const [hint,setHint]=useState(needsHint);
+  const hintVisible=useRef(hint);
   const button=useRef<HTMLButtonElement>(null);
   const latest=useRef(next);
   latest.current=next;
   const state=useRef<ReturnType<typeof practiceHold>|null>(null);
-  const hold=state.current??(state.current=practiceHold(()=>latest.current()));
+  const hold=state.current??(state.current=practiceHold(()=>latest.current(),()=>{
+    if(!hintVisible.current)return;
+    hintVisible.current=false;
+    setHint(false);
+    try{localStorage.setItem(hintKey,'1');}catch{ /* Keep dismissal in memory. */ }
+  }));
   useLayoutEffect(()=>{
     const el=button.current!;
     const cancel=()=>{hold.cancel();holding.current=false;};
@@ -55,7 +69,7 @@ export function PracticeNext({label,repeatable,next,holding}:Props){
       el.removeEventListener('lostpointercapture',cancel);
     };
   },[repeatable]);
-  return <button ref={button} class="a2-next" title={repeatable?'길게 누르면 대사를 계속 넘겨요':undefined}
+  return <button ref={button} class="a2-next" aria-label={label} aria-description={repeatable?hintText:undefined}
     onContextMenu={e=>e.preventDefault()}
     onPointerDown={e=>{
       if(!repeatable || !e.isPrimary || e.button!==0)return;
@@ -73,5 +87,8 @@ export function PracticeNext({label,repeatable,next,holding}:Props){
     }}
     onPointerCancel={e=>{hold.cancel(e.pointerId);holding.current=hold.active();}}
     onPointerUp={e=>{hold.release(e.pointerId);holding.current=hold.active();}}
-    onClick={e=>hold.click(e.detail===0)}>{label}</button>;
+    onClick={e=>hold.click(e.detail===0)}>
+    {repeatable && hint && <span class="a2-hold-hint" aria-hidden="true">{hintText}</span>}
+    {label}
+  </button>;
 }
