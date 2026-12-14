@@ -8,7 +8,7 @@
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -21,6 +21,27 @@ const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 // 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
 const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
+// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
+if (process.env.CI && !process.env.LAYOUT_SIZE) {
+  const widths = SIZES.map(([width]) => width);
+  const results = new Map();
+  const worker = async () => {
+    while (widths.length) {
+      const width = widths.shift();
+      const code = await new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, process.argv.slice(1), {
+          env: { ...process.env, LAYOUT_SIZE: String(width) }, stdio: 'inherit'
+        });
+        child.once('error', reject);
+        child.once('exit', status => resolve(status ?? 1));
+      });
+      results.set(width, code);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  for (const [width] of SIZES) console.log('LAYOUT_SIZE=' + width + ' exit=' + results.get(width));
+  process.exit(SIZES.every(([width]) => results.get(width) === 0) ? 0 : 1);
+}
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
 const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-res, .hm-hero, .hm-sechead button, .chat-ai-btn, .chat-ai-input, .ai-report';
@@ -38,7 +59,17 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 /** 브라우저 안에서 sel 단추를 없어질 때까지 누름(왕복 없이 빠름). 눌림 가능 검사는 안 하므로 화면 안 · 크기 검사는 호출한 쪽이 따로 함. */
 const pressUntilGone = (page, sel, max) => page.evaluate(async ([sel, max]) => {
   const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); // 한 프레임이면 줄 넘김 다시 그리기가 끝남
-  for (let i = 0; i < max; i++) { const b = document.querySelector(sel); if (!b) break; b.click(); await frame(); }
+  let previous, repeats = 0;
+  for (let i = 0; i < max; i++) {
+    const b = document.querySelector(sel);
+    if (!b) break;
+    const text = (b.closest('.vn') ?? document.body).innerText;
+    repeats = previous === text ? repeats + 1 : 1;
+    if (repeats > 25) throw Error(sel + ' 같은 화면 26회 반복: ' + text.slice(0, 120));
+    previous = text;
+    b.click();
+    await frame();
+  }
 }, [sel, max]);
 /** 채팅 답을 누른 뒤 「입력 중」 연출이 끝나기까지(옛 1.5~1.6초 고정 대기). 연달아 두 번 비어 있어야 끝으로 봄. */
 async function chatIdle(page) {
@@ -358,7 +389,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const openWeekly = async () => {
     if (await page.locator('.studio .st-go').count()) return;
     const b = page.locator('[data-home-weekly]');
-    if (await b.count()) { await b.first().click(); await page.waitForTimeout(80); }
+    if (await b.first().isVisible()) { await b.first().click({ timeout: 3000 }); await page.waitForTimeout(80); }
   };
   const isStudio = async () => { await openWeekly(); return (await page.locator('.studio .st-go').count()) > 0; };
   const studioBtn = async (name) => { // 하루 시작 버튼이 화면 안에서 눌리는지
@@ -395,7 +426,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const empty = page.locator('.wg-row.current button[data-half]:enabled', { hasText: '＋' });
     for (let half = 0; half < 2 && await empty.count(); half++) {
       if (!(await page.locator('.studio .st-go:disabled').count())) break;
-      await empty.first().click({ force: true }); // 코치 안내가 오늘 칸 위에 겹침
+      await empty.first().scrollIntoViewIfNeeded();
+      await empty.first().evaluate(button => button.click()); // 안내가 칸 위에 겹쳐도 해당 칸의 클릭 핸들러 실행
       await page.locator('.wg-cards button:enabled').first().click({ timeout: 3000 });
       await page.locator('.wg-cta:enabled', { hasText: '시간표에 넣기' }).click({ timeout: 3000 });
       await settle(page);
@@ -532,40 +564,39 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         const report = page.getByRole('button', { name: '보고 마치기' });
         if (await report.isVisible()) {
           await rec('첫 주 보고');
-          await inView('첫 주 보고', 'button.primary.wide');
+          await inView('첫 주 보고', '.wbook button.primary');
           await report.click();
           await settle(page);
         }
         await rec('DAY 8 출근');
         return;
       }
-      if (await page.locator('.fw.tut:visible').count()) { await tutClear(name, false); continue; }
+      if (await page.locator('.tab-today .fw.tut:visible').count()) { await tutClear(name, false); continue; }
       if (until === 'morning' && day === 2) return;
       if (until === 'link' && (await page.locator('.t4-link').isVisible() ||
           await page.locator('.chat-opts .chat-opt').count() === 3 && await page.locator('.chat-title', { hasText: '표승재' }).count())) return;
-      if (repeats === 1) {
-        await rec(name + ' 진행 ' + step);
-        if (process.env.LAYOUT_PROFILE && errs.length) console.error('검사 오류', errs.at(-1));
-      }
+      if (repeats === 1) await rec(name + ' 진행 ' + step);
       if (await page.locator('.st-call:visible').count() && await studioCall(name)) continue;
       if (await page.locator('.modal:not(.wide)').count()) { await closeUrgent0(); continue; }
+      // 데스크톱은 비활성 탭의 마지막 화면까지 보여 준다. 현재 탭 안의 버튼만 누른다.
       const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
       if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
-      const action = await page.evaluate(() => [
-        'dialog[open] .we-go', 'dialog[open] .we-choice', 'dialog[open] .ws-go',
-        '.vn .choice', '.chat-opts .chat-opt', '.chat-daygo',
-        '.pf-start', '.ws-go', '.mainbtn.go', '.we-room .we-go', '.studio .st-go'
-      ].find(sel => document.querySelector(sel + ':enabled')?.offsetWidth));
+      const action = await page.evaluate(() => {
+        const selectors = document.querySelector('.tab-chat')
+          ? ['.tab-chat .chat-opts .chat-opt', '.tab-chat .chat-daygo']
+          : ['dialog[open] .we-go', 'dialog[open] .we-choice', 'dialog[open] .ws-go',
+             '.vn .choice', '.vn .chat-opt', '.pf-start', '.ws-go', '.mainbtn.go', '.we-room .we-go', '.studio .st-go'];
+        return selectors.find(sel => [...document.querySelectorAll(sel + ':enabled')].some(b => b.offsetWidth));
+      });
       if (action) {
-        await page.locator(action + ':enabled').first().click({ timeout: 3000 });
+        await page.locator(action + ':enabled:visible').first().click({ timeout: 3000 });
         if (action.includes('chat-opt')) await chatIdle(page);
-      } else if (await page.locator('.chat-back').isVisible()) {
+      } else if (await page.locator('.tab-chat, .tab-pulse').count()) {
         await chatIdle(page);
-        if (!(await page.locator('.chat-opts .chat-opt, .chat-daygo').count())) await page.locator('.mtabs button', { hasText: 'HOME' }).click();
-      } else if (await page.locator('.mtabs button.on', { hasText: 'PULSE' }).count()) {
-        await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+        if (!(await page.locator('.tab-chat .chat-opts .chat-opt:visible, .tab-chat .chat-daygo:visible').count()))
+          await page.locator('.mtabs button', { hasText: 'HOME' }).click();
       } else if (await page.locator('.run:visible').count()) await dev(page, '즉시 진행');
-      else if (await isStudio()) await studioFill(name);
+      else if (await page.locator('.studio .st-go:visible, [data-home-weekly]:visible').count() && await isStudio()) await studioFill(name);
       else await page.waitForTimeout(180);
     }
     throw Error('첫 주 진행 한도 초과 ' + until);
