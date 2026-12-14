@@ -1,3 +1,5 @@
+import { bookedDate, bookedMember, briefFor, confirmCasting, dates } from './project-casting';
+export { bookedMember } from './project-casting';
 import rules from '../../config/rules.json';
 import type { GameState, MonthReport } from './model';
 import type { Rules } from './config';
@@ -15,19 +17,12 @@ export function offerFor(st:GameState, month:number) {
   if (month < first) return;
   return projects[(month-first)%projects.length];
 }
-const contractKey = (month:number) => 'personal:book:'+month+':';
-export function bookedMember(st:GameState, month:number) {
-  const key = contractKey(month);
-  return st.processed.find(x=>x.startsWith(key))?.slice(key.length);
-}
-
-export function bookProject(st:GameState, month:number, member:string) {
+export function bookProject(st:GameState, month:number, member:string, day=dates[0]!) {
   const rep = st.reports?.find(r=>!r.closed);
   if (!rep || month!==rep.month || !rep.sheets?.length || rep.sheets.some(r=>!r.done) ||
       (rep.topics && !rep.submit) || !offerFor(st,month) || bookedMember(st,month) ||
       !st.members.some(m=>m.id===member)) return false;
-  st.processed.push(contractKey(month)+member);
-  return true;
+  return confirmCasting(st,month,offerFor(st,month)!.id,member,day);
 }
 
 export function projectFor(st:GameState, month:number) {
@@ -63,4 +58,23 @@ export function lessonFees(st:GameState, from:number, total:number) {
 
 export function firstPaid(st:Pick<GameState,'processed'>,rep:Pick<MonthReport,'month'>,member:string) {
   return st.processed.includes(`m${rep.month}:settle:${member}:black`);
+}
+
+// 하루 단위와 공백기 일괄 진행이 같은 날짜를 사용한다. 계약금은 월말에만 기장한다.
+export function assignmentAt(st:GameState, day:number) {
+  const period=rules.idol.monthDays.value;
+  const month=Math.floor(day/period);
+  if (day%period+1!==bookedDate(st,month)) return;
+  const job=projectFor(st,month+1);
+  if (!job) return;
+  return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:briefFor(job.id)};
+}
+export function completeAssignment(st:GameState) {
+  const job=assignmentAt(st,st.day);
+  if (!job) return;
+  const id='personal:work:'+st.day;
+  if (st.processed.includes(id)) return;
+  st.processed.push(id);
+  st.inbox.push({id,day:st.day,minute:st.minute,channel:'dm',from:job.member,to:'manager',text:job.brief.result,read:false});
+  st.log.push({day:st.day,minute:st.minute,eventId:id,text:job.name+' · '+job.title+' 완료'});
 }

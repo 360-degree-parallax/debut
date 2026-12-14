@@ -1,3 +1,5 @@
+import stories from '../../data/settlement-scenes.json';
+import { firstPaid } from './personal-settlement';
 import type { GameState, MonthReport, ReportPick } from './model';
 import scenes from '../../data/review.json';
 
@@ -49,3 +51,29 @@ export function reviewScenes(s: Pick<GameState,'processed'>, month: number) {
     .map(key=>({key,lines:scenes[key]}));
 }
 export const longWaitLines = scenes.long;
+
+// 그 달에 처음 받은 사람만 고른다. 이미 입금받은 사람은 전원 달성 여부에만 쓰인다.
+export function depositStories(s: GameState, rep: MonthReport) {
+  const rows = rep.sheets;
+  if (!rows?.length || rows.some(row=>!row.done)) return [];
+  const fresh = rows.filter(row=>firstPaid(s,rep,row.member)).map(row=>row.member).sort();
+  if (!fresh.length) return [];
+  const cast = rows.map(row=>row.member).sort().join('+');
+  const key = fresh.join('+');
+  const names = fresh.map(id=>s.members.find(m=>m.id===id)?.name??id).join(' · ');
+  const cohort = reviewScenes(s,rep.month).find(x=>teamKeys.has(x.key));
+  if (cast!=='T01+T02+T03+T20') return cohort ? [{names,lines:cohort.lines}] : [];
+  const result: {names:string; lines:string[]}[] = [];
+  const lookup = (table:Record<string,string[]>) => table[key];
+  if (fresh.length>1) {
+    const lines = lookup(stories.together);
+    if (lines) result.push({names,lines});
+    if (cohort?.key==='last') result.push({names:'전원 첫 입금',lines:stories.complete});
+  } else {
+    const lines = cohort?.key==='last' ? lookup(stories.last)
+      : cohort?.key==='ahead' ? scenes.ahead : lookup(stories.next);
+    if (lines) result.push({names,lines});
+  }
+  return result;
+}
+export const teamKeys = new Set(['ahead','two','three','together','last']);
