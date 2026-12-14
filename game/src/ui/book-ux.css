@@ -28,7 +28,6 @@ dialog.pf42{--ink:#ff895e;--line:#3a393e;position:fixed;box-sizing:border-box;in
 .pf42 .pf-warn{width:100%;background:#28272d;border:1px solid #424049;border-radius:10px;padding:13px;color:var(--ink);margin-bottom:8px}
 .pf42 .pf-warn.blocked{color:#ff8688}
 .pf42 .pf-warn>span:last-of-type{flex:1}
-.pf42 input{width:20px;height:20px;accent-color:var(--ink)}
 .pf42 footer{padding-top:12px}
 .pf42 footer button{text-align:center;min-height:52px;font-weight:700;border-radius:8px;background:#34333a;flex:1}
 .pf42 footer .pf-start{flex:2.35;background:var(--ink);color:#22130d}

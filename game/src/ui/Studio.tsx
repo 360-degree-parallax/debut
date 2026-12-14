@@ -1,3 +1,4 @@
+import {Button} from './kit';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
@@ -236,7 +237,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
     <section class="st-sec st-week" aria-label="이번 주">
     <div class="st-row"><b>{intro?'첫 주 · '+(s.group.name||'팀 일정'):(weekNo(s)+1)+'주차 · '+ST.goals[w.goal]}</b><ForecastTag s={s}/></div>
     {ceoPaid(s,R)&&<small class="st-memo">{ST.ceoMemo}</small>}
-    {!intro&&!w.plan&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><button aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</button>)}</div>}
+    {!intro&&!w.plan&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><Button key={t} variant="inherit" aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</Button>)}</div>}
     {rec&&<small class="st-rec" role="note">{SIGNPOST_TEXT.mock.recommend[rec.kind]}</small>}
     {!intro&&!(w.goal===3&&w.groupOnly)&&<small>{ST.brief[w.goal]}</small>}
     {hint&&<small>{hint}</small>}

@@ -1,0 +1,55 @@
+/* Last in css-order. The hit area remains independent of the visible glyph. */
+button.ds-hit, .studio .st-row button.ds-hit, .rv-move button.ds-hit {
+  box-sizing:border-box; min-width:var(--tap); min-height:var(--tap);
+  overflow-wrap:anywhere; touch-action:manipulation;
+}
+button.ds-button {
+  padding:var(--sp-2) var(--sp-4); border:0; border-radius:var(--r-md);
+  background:var(--t-surface-2); color:var(--t-text);
+  font:var(--fw-bold) var(--fs-md)/var(--lh-tight) var(--font-body); cursor:pointer;
+}
+button.ds-primary {background:var(--t-accent);color:var(--t-accent-ink)}
+button.ds-accent {background:var(--t-day-orange);color:var(--t-bg)}
+button.ds-quiet {background:transparent;color:var(--t-text-2)}
+button.ds-button:disabled {background:transparent;box-shadow:inset 0 0 0 1px var(--t-line-strong);color:var(--t-muted);cursor:not-allowed}
+button.ds-button:active:not(:disabled) {filter:brightness(.85)}
+.ds-hit:focus-visible,.ds-field input:focus-visible,.ds-check input:focus-visible {outline:2px solid var(--t-text);outline-offset:2px}
+.ds-check {display:flex;align-items:center;gap:var(--sp-2);cursor:pointer;min-height:var(--tap);color:var(--t-text-2)}
+.ds-check input[type=checkbox] {
+  appearance:none; margin:0; flex:0 0 var(--tap); width:var(--tap); height:var(--tap);
+  box-sizing:border-box;display:grid;place-items:center;cursor:inherit;padding:0;border:0;background:none;
+}
+.ds-check input::before {
+  content:"";width:20px;height:20px;box-sizing:border-box;border:1px solid var(--t-text-2);
+  border-radius:4px;grid-area:1/1;
+}
+.ds-check input:checked::before {background:var(--t-day-orange);border-color:transparent}
+.ds-check input:checked::after {
+  content:"";grid-area:1/1;width:5px;height:10px;transform:translateY(-1px) rotate(45deg);
+  border:solid var(--t-bg);border-width:0 2px 2px 0;
+}
+.ds-check:has(input:disabled) {opacity:.65;cursor:not-allowed}
+@media (forced-colors:active) {
+  .ds-check input[type=checkbox] {appearance:auto}
+  .ds-check input::before,.ds-check input:checked::after {content:none}
+}
+.ds-sheet:not(.pf42) {
+  position:fixed; inset:auto 0 0; width:min(100%,520px); max-width:100%; max-height:94dvh;
+  margin:auto; padding:var(--sp-4) var(--sp-4) max(var(--sp-4),env(safe-area-inset-bottom));
+  background:var(--t-surface);color:var(--t-text);border:1px solid var(--t-line);border-radius:var(--r-lg) var(--r-lg) 0 0;
+  overscroll-behavior:contain;
+}
+.ds-sheet::backdrop {background:var(--p-scrim)}
+.ds-tabs {display:flex;gap:var(--sp-2);border-bottom:1px solid var(--t-line);overflow:auto}
+.ds-tabs button.ds-hit {flex:1 0 auto;border:0;border-radius:0;background:none;font:inherit;color:var(--t-text-2);padding:0 var(--sp-2)}
+.ds-tabs button[aria-selected=true] {color:var(--t-text);box-shadow:inset 0 -2px var(--tab-line)}
+.ds-tabs button:focus-visible {outline-offset:-3px}
+.ds-card {background:var(--t-surface);padding:var(--sp-4);border-radius:var(--r-lg)}
+.ds-field {display:grid;gap:var(--sp-1)}
+.ds-field input {width:100%;min-width:0;min-height:var(--tap);font:inherit;font-size:16px;padding:var(--sp-2);border-radius:var(--r-sm);border:1px solid var(--t-line-strong);background:var(--t-surface-2);color:var(--t-text)}
+.ds-field small {font-size:var(--fs-sm);color:var(--t-text-2)}
+.ds-field input[aria-invalid=true] {border-color:var(--t-danger)}
+.ds-notice {border-inline-start:3px solid var(--t-line-strong);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)}
+.ds-warning {border-color:var(--t-day-orange)}
+.ds-blocked {border-color:var(--t-danger)}
+.ds-toast:not(:empty) {padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);background:var(--t-text);color:var(--t-bg);font-weight:var(--fw-medium);overflow-wrap:anywhere}

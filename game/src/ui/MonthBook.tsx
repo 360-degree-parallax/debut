@@ -1,3 +1,4 @@
+import {Button,IconButton} from './kit';
 import { projectsFor, preparationOf } from '../core/personal-settlement';
 import { CashReview, Signature, SettlementNotes, FirstDeposits, ProjectOffer } from './Review';
 import { movePick } from '../core/review';
@@ -71,9 +72,9 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
                 const l = lines[i];
                 return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{i === 0 ? "제목으로 보고" : l.text}
                   {!sub && <div class="rv-move">
-                    <button disabled={!i} aria-label={l.name+' 위로'} onClick={()=>setPicks(movePick(picks,i,-1))}>↑</button>
-                    <button disabled={i===lines.length-1} aria-label={l.name+' 아래로'} onClick={()=>setPicks(movePick(picks,i,1))}>↓</button>
-                    <button onClick={()=>setPicks(picks.filter(p=>p.kind!==l.kind))}>{l.name} 빼기</button>
+                    <IconButton variant="inherit" disabled={!i} label={l.name+' 위로'} onClick={()=>setPicks(movePick(picks,i,-1))}>↑</IconButton>
+                    <IconButton variant="inherit" disabled={i===lines.length-1} label={l.name+' 아래로'} onClick={()=>setPicks(movePick(picks,i,1))}>↓</IconButton>
+                    <Button variant="inherit" onClick={()=>setPicks(picks.filter(p=>p.kind!==l.kind))}>{l.name} 빼기</Button>
                   </div>}</> : <span class="mr-empty" aria-hidden="true">—</span>}</li>;
               })}
             </ol>
