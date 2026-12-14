@@ -90,7 +90,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       clock={v.time ? `DAY ${s.day + 1} · ${v.time}` : vnClock(s)}
       cast={BG_FIRST.has(v.id) ? [] : tutCast(v, s)}
       lines={lines}
-      controls={controls}
+      controls={v.id.startsWith('d1.') || controls}
       onSkip={skip}
       book={!replay}
       onClose={replay}
