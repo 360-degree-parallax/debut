@@ -3,8 +3,7 @@
 # 켜는 법: 저장소 Settings → Pages → Build and deployment → Source를 「GitHub Actions」로. 주소는 그대로(…github.io/debut/play/).
 name: pages
 on:
-  push:
-    branches: [main]
+  # Settings → Pages Source를 GitHub Actions로 바꾼 뒤 push 자동 배포를 켬(그 전에는 손으로만 돌려 실패 표시를 막음)
   workflow_dispatch:
 permissions:
   contents: read
