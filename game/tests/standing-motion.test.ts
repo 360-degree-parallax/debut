@@ -33,7 +33,10 @@ it('태건과 준희의 박자가 다르며 다섯 인물의 모든 동작은 �
   for (const who of Object.keys(profiles)) for (const cue of all) {
     const t = standingTrack(cue, who, 320);
     expect(t.frames.length === 0).toBe(cue === 'freeze');
-    expect(t.frames.join('')).not.toMatch(/NaN|Infinity/);
+    expect(t.frames.join('')).not.toMatch(/NaN|Infinity|rotate/);
+    expect(t.offsets).toHaveLength(t.frames.length);
+    expect([...t.offsets].sort((a,b) => a-b)).toEqual(t.offsets);
+    if (cue !== 'lean') for (const f of t.frames) expect(f).toContain('scale(1)');
     if (!t.hold) expect(t.frames.at(-1)).toBe(t.frames[0]);
   }
   expect(standingTrack('bounce','T20',380).duration).toBeLessThan(standingTrack('bounce','T02',380).duration);
@@ -43,7 +46,7 @@ it('도하가 가까이 묻는 자세는 매니저가 한 줄 답할 때만 이�
   const lines = tutScene('d1.meet')!.lines;
   expect(lines[36]?.text).toBe('누구 좋아하셨어요?');
   for (const end of [37,38]) expect(standingBeat(lines.slice(0,end),'T03')).toEqual({cue:'lean',start:36});
-  expect(standingBeat(lines.slice(0,39),'T03').cue).toBe('talk');
+  expect(standingBeat(lines.slice(0,39),'T03').cue).toBe('idle');
   expect(standingBeat(lines.slice(0,6),'T20').cue).toBe('shock');
   expect(standingBeat(lines.slice(0,7),'T01').cue).toBe('tilt');
   expect(standingBeat(lines.slice(0,8),'T20').cue).toBe('sigh');

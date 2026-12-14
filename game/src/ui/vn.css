@@ -241,4 +241,4 @@
 }
 
 /* 대본의 카메라 확대는 부모, 인물 동작은 투명 상반신만 담당한다. */
-.sl-fig.front > .sl-bust {transform-origin:50% 86%}
+.sl-fig.front > .sl-bust {transform-origin:50% 52%}

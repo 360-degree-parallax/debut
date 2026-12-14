@@ -182,37 +182,50 @@ export function VnStage(p: VnStageProps) {
   const motion = still || insert || cut === 'stairs' || img?.kind === 'cg' || hasChoices ||
     !actor || ['d1.dm', 'd1.group'].includes(p.attrs?.['data-scene'] ?? '') ? undefined : beat.cue;
   const start = beat.start;
-  const enter = cut === '01-phone' && flat.at(-2)?.ceoCut === 'stairs' ||
-    (!cut && start >= 0 && !flat.slice(0, start).some(l => (l.focus || l.who) === actor));
+  const previousPose = useRef<{ el: HTMLElement; actor: string; transform: string } | null>(null);
   const visibleArt = showShot ? shot : '';
   useLayoutEffect(() => {
     const el = stage.current?.querySelector<HTMLElement>('.sl-fig.front > .sl-bust');
+    const prev = previousPose.current;
+    previousPose.current = null;
     if (!motion || motion === 'freeze' || !el?.animate) return;
     const height = el.offsetHeight;
+    const from = prev?.actor === actor && prev.el === el ? prev.transform : 'none';
     const play = (which: typeof motion, delay = 0) => {
-      const { frames, duration, hold } = standingTrack(which, actor, height);
-      const anim = el.animate(frames.map(transform => ({ transform, easing: 'ease-in-out' })), {
-        duration, delay, iterations: which === 'idle' ? Infinity : 1, fill: hold ? 'forwards' : 'none',
-      });
+      const { frames, offsets, duration, hold } = standingTrack(which, actor, height);
+      if (which !== 'idle' && from !== 'none') {
+        frames[0] = from;
+        if (which === 'tilt') frames[1] = from;
+      }
+      const anim = el.animate(frames.map((transform, i) => ({
+        transform, offset: offsets[i], easing: 'cubic-bezier(.32,0,.24,1)',
+      })), { duration, delay, iterations: which === 'idle' ? Infinity : 1, fill: hold ? 'forwards' : 'none' });
       anim.id = which;
       running.current.push(anim);
       return { duration, hold };
     };
-    if (enter) {
-      const slide = el.animate([{translate:'0 32px'}, {translate:'0 0'}], { duration: 280, easing: 'ease-out' });
-      slide.id = 'entry';
-      running.current.push(slide);
+    if (motion === 'idle' && from !== 'none') {
+      const settle = el.animate([{ transform: from }, { transform: 'none' }],
+        { duration: 320, easing: 'ease-out' });
+      settle.id = 'settle';
+      running.current.push(settle);
+      play('idle', 320);
+    } else {
+      const action = play(motion);
+      if (motion !== 'idle' && !action.hold) play('idle', action.duration);
     }
-    const action = play(motion);
-    if (motion !== 'idle' && !action.hold) play('idle', action.duration);
-    return () => { running.current.forEach(a => a.cancel()); running.current = []; };
-  }, [motion, actor, start, visibleArt, enter]);
+    return () => {
+      previousPose.current = { el, actor, transform: getComputedStyle(el).transform };
+      running.current.forEach(a => a.cancel());
+      running.current = [];
+    };
+  }, [motion, actor, start, visibleArt]);
   useLayoutEffect(() => {
     for (const anim of running.current) {
       if (tab !== null && anim.playState === 'running') anim.pause();
       else if (tab === null && anim.playState === 'paused') anim.play();
     }
-  }, [tab, motion, actor, start, visibleArt, enter]);
+  }, [tab, motion, actor, start, visibleArt]);
   const cafe = 'scene/ceo/cafe.webp';
   const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);

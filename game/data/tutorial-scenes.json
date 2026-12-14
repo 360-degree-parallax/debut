@@ -178,8 +178,7 @@
     },
     {
      "who": "ceo",
-     "text": "앉아, 앉아. 왜 서 있어.",
-     "standingCue": "nod"
+     "text": "앉아, 앉아. 왜 서 있어."
     },
     {
      "who": "",
@@ -199,8 +198,7 @@
     },
     {
      "who": "ceo",
-     "text": "어때? 괜찮지?",
-     "standingCue": "tilt"
+     "text": "어때? 괜찮지?"
     },
     {
      "who": "",
@@ -220,8 +218,7 @@
     },
     {
      "who": "ceo",
-     "text": "어, 해. 지금 해.",
-     "standingCue": "talk"
+     "text": "어, 해. 지금 해."
     },
     {
      "who": "manager",
@@ -460,8 +457,7 @@
     },
     {
      "who": "T20",
-     "text": "안녕하세요! 오늘부터 저희와 함께하시게 된……",
-     "standingCue": "talk"
+     "text": "안녕하세요! 오늘부터 저희와 함께하시게 된……"
     },
     {
      "who": "T03",
@@ -475,8 +471,7 @@
     },
     {
      "who": "T03",
-     "text": "난 싫어.",
-     "standingCue": "freeze"
+     "text": "난 싫어."
     },
     {
      "who": "T01",
@@ -496,8 +491,7 @@
     },
     {
      "who": "T02",
-     "text": "근데 우리 매니저님 성함이 뭐냐?",
-     "standingCue": "tilt"
+     "text": "근데 우리 매니저님 성함이 뭐냐?"
     },
     {
      "who": "T20",
@@ -515,8 +509,7 @@
     },
     {
      "who": "T02",
-     "text": "잠깐만. 대표님한테 물어볼게.",
-     "standingCue": "nod"
+     "text": "잠깐만. 대표님한테 물어볼게."
     },
     {
      "who": "",
@@ -598,8 +591,7 @@
     },
     {
      "who": "T02",
-     "text": "아, 네. 감사합니다.",
-     "standingCue": "flinch"
+     "text": "아, 네. 감사합니다."
     },
     {
      "who": "",
@@ -629,8 +621,7 @@
     },
     {
      "who": "T02",
-     "text": "저기, 죄송한데.",
-     "standingCue": "talk"
+     "text": "저기, 죄송한데."
     },
     {
      "who": "manager",
@@ -638,8 +629,7 @@
     },
     {
      "who": "T02",
-     "text": "저 전화 좀 받아도 될까요?",
-     "standingCue": "tilt"
+     "text": "저 전화 좀 받아도 될까요?"
     },
     {
      "who": "",
@@ -675,8 +665,7 @@
     },
     {
      "who": "T02",
-     "text": "네. 오늘부터요.",
-     "standingCue": "nod"
+     "text": "네. 오늘부터요."
     },
     {
      "who": "",
@@ -727,8 +716,7 @@
     },
     {
      "who": "T02",
-     "text": "진태건이요!",
-     "standingCue": "talk"
+     "text": "진태건이요!"
     },
     {
      "who": "rental",
@@ -762,8 +750,7 @@
     },
     {
      "who": "T02",
-     "text": "저희 아직 성함을 몰라서요.",
-     "standingCue": "tilt"
+     "text": "저희 아직 성함을 몰라서요."
     }
    ]
   },
@@ -833,8 +820,7 @@
     },
     {
      "who": "T02",
-     "text": "까치발을 왜 들어.",
-     "standingCue": "lean"
+     "text": "까치발을 왜 들어."
     },
     {
      "who": "T20",
@@ -847,8 +833,7 @@
     },
     {
      "who": "T03",
-     "text": "얘가 원래 이렇진 않은데.",
-     "standingCue": "shake"
+     "text": "얘가 원래 이렇진 않은데."
     },
     {
      "who": "T01",
@@ -866,8 +851,7 @@
     },
     {
      "who": "T20",
-     "text": "……네?",
-     "standingCue": "flinch"
+     "text": "……네?"
     },
     {
      "who": "",
@@ -875,8 +859,7 @@
     },
     {
      "who": "T02",
-     "text": "준희야. 이름.",
-     "standingCue": "talk"
+     "text": "준희야. 이름."
     },
     {
      "who": "T20",
@@ -906,8 +889,7 @@
     },
     {
      "who": "T03",
-     "text": "저는 남도하입니다. 잘 부탁드립니다.",
-     "standingCue": "nod"
+     "text": "저는 남도하입니다. 잘 부탁드립니다."
     },
     {
      "who": "manager",
@@ -935,8 +917,7 @@
     },
     {
      "who": "T03",
-     "text": "아, 감사합니다.",
-     "standingCue": "nod"
+     "text": "아, 감사합니다."
     },
     {
      "who": "",
@@ -944,8 +925,7 @@
     },
     {
      "who": "T03",
-     "text": "어떤 거 보셨어요?",
-     "standingCue": "tilt"
+     "text": "어떤 거 보셨어요?"
     },
     {
      "who": "manager",
@@ -995,8 +975,7 @@
     },
     {
      "who": "T03",
-     "text": "아니야. 저번에 미용실 선생님은 기범이라고 하셨어.",
-     "standingCue": "shake"
+     "text": "아니야. 저번에 미용실 선생님은 기범이라고 하셨어."
     },
     {
      "who": "T01",
@@ -1033,8 +1012,7 @@
     },
     {
      "who": "T20",
-     "text": "네.",
-     "standingCue": "nod"
+     "text": "네."
     },
     {
      "who": "ceo",
@@ -1060,8 +1038,7 @@
     },
     {
      "who": "T20",
-     "text": "네?",
-     "standingCue": "flinch"
+     "text": "네?"
     },
     {
      "who": "manager",
@@ -1098,8 +1075,7 @@
     },
     {
      "who": "T02",
-     "text": "뭐요?",
-     "standingCue": "tilt"
+     "text": "뭐요?"
     },
     {
      "who": "ceo",
@@ -1125,8 +1101,7 @@
     },
     {
      "who": "ceo",
-     "text": "삼십.",
-     "standingCue": "freeze"
+     "text": "삼십."
     },
     {
      "who": "T02",
@@ -1151,8 +1126,7 @@
     },
     {
      "who": "T01",
-     "text": "저번에도 그렇게 말씀하셨잖아요.",
-     "standingCue": "talk"
+     "text": "저번에도 그렇게 말씀하셨잖아요."
     },
     {
      "who": "ceo",
@@ -1186,8 +1160,7 @@
     },
     {
      "who": "T03",
-     "text": "어, 맞네.",
-     "standingCue": "nod"
+     "text": "어, 맞네."
     },
     {
      "who": "T01",
@@ -1242,8 +1215,7 @@
     },
     {
      "who": "T03",
-     "text": "전 좋아요.",
-     "standingCue": "nod"
+     "text": "전 좋아요."
     },
     {
      "who": "T02",
@@ -1259,8 +1231,7 @@
     },
     {
      "who": "T20",
-     "text": "그럼요!",
-     "standingCue": "bounce"
+     "text": "그럼요!"
     },
     {
      "who": "manager",
@@ -1281,8 +1252,7 @@
     },
     {
      "who": "T20",
-     "text": "{그룹}!",
-     "standingCue": "talk"
+     "text": "{그룹}!"
     },
     {
      "who": "manager",
@@ -1295,8 +1265,7 @@
     },
     {
      "who": "T02",
-     "text": "다수결로 하시죠.",
-     "standingCue": "nod"
+     "text": "다수결로 하시죠."
     },
     {
      "who": "ceo",
@@ -1344,8 +1313,7 @@
    "lines": [
     {
      "who": "T20",
-     "text": "야, 그럼 우리 기념으로 하나 찍자.",
-     "standingCue": "bounce"
+     "text": "야, 그럼 우리 기념으로 하나 찍자."
     },
     {
      "who": "T03",
@@ -1374,8 +1342,7 @@
     },
     {
      "who": "T20",
-     "text": "왜?",
-     "standingCue": "tilt"
+     "text": "왜?"
     },
     {
      "who": "T01",
@@ -1395,8 +1362,7 @@
     },
     {
      "who": "T01",
-     "text": "네?",
-     "standingCue": "flinch"
+     "text": "네?"
     },
     {
      "who": "manager",
@@ -1616,8 +1582,7 @@
     },
     {
      "who": "T02",
-     "text": "여기 앉으시면 돼요.",
-     "standingCue": "talk"
+     "text": "여기 앉으시면 돼요."
     },
     {
      "who": "manager",
@@ -1657,8 +1622,7 @@
     },
     {
      "who": "T20",
-     "text": "나 형 좀 보고 해도 돼요?",
-     "standingCue": "tilt"
+     "text": "나 형 좀 보고 해도 돼요?"
     },
     {
      "who": "T02",
@@ -1671,8 +1635,7 @@
     },
     {
      "who": "T02",
-     "text": "……그럼 어떡할까?",
-     "standingCue": "tilt"
+     "text": "……그럼 어떡할까?"
     },
     {
      "who": "",
@@ -1706,8 +1669,7 @@
     },
     {
      "who": "T20",
-     "text": "여기 진짜 잘 보이네.",
-     "standingCue": "bounce"
+     "text": "여기 진짜 잘 보이네."
     },
     {
      "who": "manager",
@@ -1747,8 +1709,7 @@
     },
     {
      "who": "T20",
-     "text": "네?",
-     "standingCue": "tilt"
+     "text": "네?"
     },
     {
      "who": "manager",
@@ -1786,8 +1747,7 @@
     },
     {
      "who": "T02",
-     "text": "어디.",
-     "standingCue": "lean"
+     "text": "어디."
     },
     {
      "who": "T20",
@@ -1803,8 +1763,7 @@
     },
     {
      "who": "T02",
-     "text": "야, 우리 그냥 다 이쪽으로 좀 옮기자.",
-     "standingCue": "talk"
+     "text": "야, 우리 그냥 다 이쪽으로 좀 옮기자."
     },
     {
      "who": "T03",
@@ -1922,8 +1881,7 @@
     },
     {
      "who": "T02",
-     "text": "처음 보셨잖아요. 저희 같이 하는 거.",
-     "standingCue": "talk"
+     "text": "처음 보셨잖아요. 저희 같이 하는 거."
     },
     {
      "who": "",
@@ -2011,8 +1969,7 @@
     },
     {
      "who": "ceo",
-     "text": "어? 저기.",
-     "standingCue": "tilt"
+     "text": "어? 저기."
     },
     {
      "who": "",
@@ -2041,8 +1998,7 @@
     },
     {
      "who": "ceo",
-     "text": "태건아! 너 짐 빼!",
-     "standingCue": "talk"
+     "text": "태건아! 너 짐 빼!"
     },
     {
      "who": "",
@@ -2063,8 +2019,7 @@
     },
     {
      "who": "T02",
-     "text": "매니저님, 이건 그냥 놔둘까요?",
-     "standingCue": "tilt"
+     "text": "매니저님, 이건 그냥 놔둘까요?"
     },
     {
      "who": "manager",
@@ -2092,8 +2047,7 @@
     },
     {
      "who": "T02",
-     "text": "이렇게 하시면 돼요.",
-     "standingCue": "nod"
+     "text": "이렇게 하시면 돼요."
     },
     {
      "who": "",
@@ -2145,8 +2099,7 @@
     },
     {
      "who": "ceo",
-     "text": "응?",
-     "standingCue": "tilt"
+     "text": "응?"
     },
     {
      "who": "manager",
@@ -2545,8 +2498,7 @@
     },
     {
      "who": "T02",
-     "text": "아.",
-     "standingCue": "flinch"
+     "text": "아."
     },
     {
      "who": "",
@@ -2683,8 +2635,7 @@
     },
     {
      "who": "T02",
-     "text": "네.",
-     "standingCue": "nod"
+     "text": "네."
     },
     {
      "who": "manager",
@@ -2705,8 +2656,7 @@
     },
     {
      "who": "T02",
-     "text": "아, 잠시만요.",
-     "standingCue": "talk"
+     "text": "아, 잠시만요."
     },
     {
      "who": "",
