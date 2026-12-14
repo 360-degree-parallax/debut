@@ -71,3 +71,4 @@
 @keyframes pr-promote { from { background:var(--skill) } to { background:var(--final) } }
 @keyframes pr-gain { from { transform:scaleX(0) } to { transform:scaleX(1) } }
 @keyframes pr-highlight { 70% { box-shadow:0 0 6px 2px white } }
+.pr-motion { display:block; width:128px; margin:0 auto; }

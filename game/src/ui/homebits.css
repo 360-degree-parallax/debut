@@ -89,3 +89,4 @@
 .tb-body .guide { margin: 0; }
 .wf2 .wf-home > .wf-pad.wf-brief { flex: none; padding-bottom: 0; }
 .wrap.app .home-title.home-solo { margin: 6px 0 12px; }
+.run[data-motion] [data-body-motion] .hero-m { animation:none; }

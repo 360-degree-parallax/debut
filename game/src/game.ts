@@ -203,13 +203,13 @@ function onIdol(st: GameState, changes: IdolChange[]) {
   }
 }
 
-/** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 뉴스 한 줄, 미룬 급한 일은 브리핑 한 줄. */
+/** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 POST 알림, 미룬 급한 일은 브리핑 한 줄. */
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
   ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
   sjSync(st, R); // 표승재 이벤트: 고른 답 기록 · 때가 된 후속 한 번
   st.briefing.push(...n.lines);
-  n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
+  n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'system', from: 'system', to: 'manager', text, read: false }));
 }
 
 let monthNews: string[] = [];

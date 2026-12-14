@@ -1833,8 +1833,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await chatIdle(page);
   }
   // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
-  await closeUrgent(); await closeLife();
-  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 8000 });
+  // CI가 느리면 답장 연출 · 결과 창이 늦게 끝나 ＋가 8초 안에 안 보일 때가 있음(같은 커밋에서 통과 · 실패가 갈림) — 보일 때까지 창을 닫고 남은 답을 더 고름
+  for (let t = 0; t < 6 && !(await page.locator('.chat-plus').first().isVisible()); t++) {
+    await closeUrgent(); await closeLife();
+    const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
+    if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
+  }
+  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 15000 });
   await clockResume(page);
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');

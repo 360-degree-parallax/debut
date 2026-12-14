@@ -10,6 +10,7 @@ import {firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
 // - 글 고르기는 st.rng를 쓰지 않고 해시(hashStr)로 — 다른 엔진의 난수 순서를 바꾸지 않음.
 // - 같은 사건이 PULSE(글) · BUZZ(해석 제목) · LINK(사적 씨앗 줄)에 다르게 남음: FeedSignal. 채팅 엔진은 feedSignals()를 읽음.
 // - 숨김 값(관계 숫자 · 팬 계정 마음)은 view 함수 밖으로 나가지 않는다.
+import threadData from '../../data/buzz-threads.json';
 import feedJson from '../../data/feed.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
@@ -190,9 +191,12 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
   trim(fs.posts, R.feed.keep.posts);
   return post;
 }
-function addBuzz(st: GameState, R: Rules, tag: BuzzTag, title: string, signal: string | null, at = abs(st)): BuzzPost {
+type ThreadCopy = { body:string; replies:string[]; after?:string };
+const threads: Record<string,ThreadCopy> = threadData;
+
+function addBuzz(st: GameState, R: Rules, tag: BuzzTag, title: string, signal: string | null, at = abs(st), template?: string): BuzzPost {
   const fs = ensureFeed(st, R);
-  const b: BuzzPost = { id: `b${fs.seq++}`, at, tag, title, up: buzzUp(st, R, tag, Math.floor(at / 1440)), signal };
+  const b: BuzzPost = { id: `b${fs.seq++}`, at, tag, title, up: buzzUp(st, R, tag, Math.floor(at / 1440)), signal, template };
   fs.buzz.push(b);
   trim(fs.buzz, R.feed.keep.buzz);
   return b;
@@ -225,7 +229,7 @@ export function addSignal(st: GameState, R: Rules, kind: string, members: string
   const sig: FeedSignal = { id, day: sDay, minute: sMin, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null, ...(src ? { src } : {}), ...(opt.subjects ? { subjects: opt.subjects } : {}) };
   fs.signals.push(sig);
   trim(fs.signals, R.feed.keep.signals);
-  if (tpl && title) addBuzz(st, R, tpl.tag, title, id, opt.at ?? abs(st));
+  if (tpl && title) addBuzz(st, R, tpl.tag, title, id, opt.at ?? abs(st), tpl.title);
   return sig;
 }
 
@@ -311,14 +315,14 @@ export function feedAlumni(st: GameState, R: Rules, key: string, photo: string |
   const fs = ensureFeed(st, R);
   const a = hpick(fs.fans, `${seedKey(st)}|alumni|${key}`);
   if (a) addPost(st, R, { at: abs(st), kind: 'fan', author: a.id, photo, text, likes: likesFor(st, R, 'fan', mult), lines, signal: null });
-  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null);
+  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 
 /** 콘셉트 티저(DEC-095, concept.ts): 공식 PULSE 글 하나(좋아요 × mult) + BUZZ 글 하나. 글은 부르는 쪽이 만듦. */
 export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[], mult: number, buzz: { tag: BuzzTag; title: string } | null): void {
   if (!feedOpen(st, R)) return;
   addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: '콘셉트 티저 사진', text, likes: likesFor(st, R, 'official', mult), lines, signal: null });
-  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null);
+  if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 
 /** 데뷔곡 공개 날 PULSE(DEC-125 ⑤, song.ts): 공식 글 하나 + 팬 글들. 글(틀)은 부르는 쪽이 정함, 칸 채우기만 여기서. 올린 글 수를 돌려줌(피드가 닫혔으면 0). */
@@ -585,21 +589,21 @@ export function feedBadge(st: GameState): number {
   return (st.feed?.badge ?? 0) + openTasks(st).length + u.posts + u.buzz;
 }
 
-/** 칸 버튼을 열었음(안 읽은 글 세기의 기준). 시계 · 숫자를 바꾸지 않는 표시값. */
+/** PULSE 진입 또는 명시적 전체 읽음. BUZZ 개별 글에는 readBuzz를 쓴다. 시계 · 숫자를 바꾸지 않는 표시값. */
 export function seenTab(st: GameState, tab: 'pulse' | 'buzz'): void {
   const fs = st.feed;
   if (!fs) return;
   const seen = (fs.seen ??= { pulse: -1, buzz: -1 });
   seen[tab] = abs(st);
 }
-/** 안 읽은 글: 올라온 뒤(예약 제외) 칸을 연 적 없는 것. 공식 글(내가 올린 것)은 뺌. */
+/** 안 읽은 글: PULSE는 탭 기준, BUZZ는 제목 기준(예약 제외). 공식 글(내가 올린 것)은 뺌. */
 export function feedUnread(st: GameState): { posts: number; buzz: number } {
   const fs = st.feed;
   if (!fs) return { posts: 0, buzz: 0 };
   const now = abs(st), seen = fs.seen ?? { pulse: -1, buzz: -1 };
   return {
     posts: fs.posts.filter((p) => p.kind !== 'official' && p.at <= now && p.at > seen.pulse).length,
-    buzz: new Set(fs.buzz.filter((b) => b.at <= now && now - b.at < 48 * 60 && b.at > seen.buzz).map((b) => b.title)).size,
+    buzz: unreadBuzz(st).size,
   };
 }
 
@@ -706,11 +710,22 @@ export function feedNight(st: GameState, R: Rules): string[] {
   fanPosts(st, R, Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts)));
   // BUZZ: 오늘 글이 핫게 수보다 적으면 평소 글로 채움
   const todayBuzz = fs.buzz.filter((b) => Math.floor(b.at / 1440) === day).length;
-  const idle = D.buzz.filter((b) => b.on === 'idle');
+  // 공개 전인 소재의 후기는 평소 글로 미리 풀지 않는다.
+  const debuted = st.company.debutDay != null && st.company.debutDay <= day;
+  const teaser = fs.posts.some(p => p.kind === 'official' && p.photo === '콘셉트 티저 사진' && p.at <= abs(st));
+  const idle = D.buzz.filter(b => {
+    if (b.on !== 'idle') return false;
+    switch (threads[b.title]?.after) {
+      case 'evaluation': return debuted || !!st.opening?.evals?.length;
+      case 'teaser': return teaser;
+      case 'debut': return debuted;
+      default: return true;
+    }
+  });
   for (let i = todayBuzz; i < R.feed.hot; i++) {
     const tpl = idle[(hashStr(`${seedKey(st)}|idle|${day}`) + i) % idle.length]!;
     const who = st.members.length ? hpick(st.members, `idle|${day}|${i}`).id : null;
-    addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11);
+    addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11, tpl.title);
   }
   // 내일 올 일: 멤버 글 초안 · 악플
   if (st.members.length && reviewOpen({...st,day:day+1},R)) {
@@ -837,14 +852,52 @@ function originOf(st: GameState, signal: string | null | undefined): string | nu
   return sig?.src ? `${sig.src.kind}:${sig.src.id}` : null;
 }
 
+// 한 제목은 한 글로 묶는다. 예약분과 지난 글에는 열람 표시를 남기지 않는다.
+function recentBuzz(st: GameState) {
+  const now = abs(st);
+  return (st.feed?.buzz ?? []).filter(b => b.at <= now && now - b.at < 48 * 60);
+}
+
+function unreadBuzz(st: GameState) {
+  const seen = st.feed?.seen?.buzz ?? -1;
+  return new Set(recentBuzz(st).filter(b => !b.read && b.at > seen).map(b => b.title));
+}
+
+export function readBuzz(st: GameState, id: string) {
+  const posts = recentBuzz(st);
+  const selected = posts.find(b => b.id === id);
+  if (selected) for (const b of posts) if (b.title === selected.title) b.read = true;
+}
+
+function rankedBuzz(st: GameState, R: Rules) {
+  const now = abs(st);
+  const unread = unreadBuzz(st);
+  return recentBuzz(st)
+    .map(b => ({ at:b.at, unread:unread.has(b.title), id:b.id, tag:b.tag, title:b.title,
+      up:shown(b.up,b.at,now,R), origin:originOf(st,b.signal), ...relOf(st,b.signal) }))
+    .sort((a,b) => b.up - a.up || a.id.localeCompare(b.id))
+    .filter((h,i,all) => all.findIndex(x => x.title === h.title) === i);
+}
+
+export function buzzBoard(st: GameState, R: Rules) {
+  const posts = recentBuzz(st);
+  const signals = new Map(st.feed?.signals.map(sig => [sig.id, sig]));
+  return rankedBuzz(st,R).map(({origin, ...h}) => {
+    const post = posts.find(b => b.id === h.id)!;
+    const keywords = posts.filter(b => b.title === h.title).flatMap(b => {
+      const sig = b.signal && signals.get(b.signal);
+      if (!sig || !D.keywords[sig.kind]) return [];
+      return [fill(D.keywords[sig.kind]!, vars(st, sig.members[0] ?? null))];
+    });
+    const copy = post.template && Object.hasOwn(threads, post.template)
+      ? threads[post.template] : undefined;
+    return {...h, when:whenOf(h.at,abs(st)), keywords, body:copy?.body ?? post.excerpt?.[0], replies:copy?.replies ?? post.excerpt?.slice(1) ?? []};
+  });
+}
+
 /** 핫게 5: 최근 이틀 글 중 지금 추천이 많은 순. */
 export function hotView(st: GameState, R: Rules): HotView[] {
-  const now = abs(st);
-  const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
-  return (st.feed?.buzz ?? []).filter((b) => b.at <= now && now - b.at < 48 * 60)
-    .map((b) => ({ at: b.at, unread: b.at > seen.buzz, id: b.id, tag: b.tag, title: b.title, up: shown(b.up, b.at, now, R), origin: originOf(st, b.signal), ...relOf(st, b.signal) }))
-    .sort((a, b) => b.up - a.up || a.id.localeCompare(b.id))
-    .filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i) // 같은 제목은 하나만
+  return rankedBuzz(st,R)
     // 같은 사건 · 업무 원본에서 나온 해석 제목은 대표 하나만(추천이 가장 큰 것, 위에서 정렬됨). 빈자리를 같은 소재로 채우지 않음.
     .filter((h, _i, all) => { const o = h.origin; return o === null || all.find((x) => x.origin === o) === h; })
     .map(({ origin: _o, ...h }) => h)
@@ -869,7 +922,7 @@ export function keywordsView(st: GameState, R: Rules): string[] {
 /** 실시간 트렌드: 최근 하루 실제 신호의 키워드만(멤버 이름으로 메우지 않음). 키워드에 걸린 멤버는 언급으로만. 멤버별 순위 없음. */
 export function trendsView(st: GameState, R: Rules): TrendView[] {
   const now = abs(st);
-  const recent = (st.feed?.signals ?? []).filter((s) => now - (s.day * 1440 + s.minute) < 24 * 60 && D.keywords[s.kind]);
+  const recent = (st.feed?.signals ?? []).filter((s) => s.day * 1440 + s.minute <= now && now - (s.day * 1440 + s.minute) < 24 * 60 && D.keywords[s.kind]);
   const score = new Map<string, { n: number; members: string[] }>();
   for (const s of recent) {
     const w = fill(D.keywords[s.kind]!, vars(st, s.members[0] ?? null));
