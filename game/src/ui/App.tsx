@@ -280,7 +280,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
-  useEffect(() => bgmSituation(sit), [sit]); // 배경음: 상황이 바뀔 때만(탭을 옮겨도 곡은 그대로)
+  useEffect(() => bgmSituation(sit, s.day), [sit, s.day]); // 배경음: 상황 · 날짜가 바뀔 때만(탭을 옮겨도 곡은 그대로, 날마다 후보 곡을 돌림)
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);

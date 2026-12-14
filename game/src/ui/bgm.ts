@@ -26,9 +26,11 @@ export function indexTracks(files: readonly string[]): Map<string, { ogg?: strin
   }
   return m;
 }
-/** 상황에 쓸 곡 이름: 후보 순서대로 있는 것, 없으면 기본 후보, 그래도 없으면 null(조용히). */
-export function trackFor(sit: Situation, have: ReadonlySet<string>, map = CFG.map, fallback = CFG.fallback): string | null {
-  for (const n of [...(map[sit] ?? []), ...fallback]) if (have.has(n)) return n;
+/** 상황에 쓸 곡 이름: 그 상황 후보 중 있는 것을 turn(날짜)마다 돌려 고름(turn 0 = 맨 앞 곡). 하나도 없으면 기본 후보, 그래도 없으면 null(조용히). */
+export function trackFor(sit: Situation, have: ReadonlySet<string>, map = CFG.map, fallback = CFG.fallback, turn = 0): string | null {
+  const own = (map[sit] ?? []).filter((n) => have.has(n));
+  if (own.length) return own[(Math.max(0, Math.floor(turn)) || 0) % own.length]!;
+  for (const n of fallback) if (have.has(n)) return n;
   return null;
 }
 /** 재생해 볼 파일 순서: 브라우저가 ogg를 재생할 수 있으면 ogg → mp3, 아니면 mp3만. */
@@ -212,17 +214,20 @@ export function introCue(scene: string): Situation | undefined {
 }
 
 let base: Situation = 'title';
+let turn = 0;
 let active: { cue: Situation } | undefined;
 function refreshMusic(): void {
   const sit = active?.cue ?? base;
   if (off()) return;
   wire();
-  wanted = trackFor(sit, HAVE);
+  wanted = trackFor(sit, HAVE, CFG.map, CFG.fallback, turn);
   sync();
 }
 
-export function bgmSituation(sit: Situation): void {
+/** turn = 게임 날짜: 같은 상황이라도 날마다 다른 후보 곡(하루 안에서는 같은 곡). */
+export function bgmSituation(sit: Situation, day = 0): void {
   base = sit;
+  turn = day;
   refreshMusic();
 }
 
