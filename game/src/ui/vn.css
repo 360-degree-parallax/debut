@@ -239,6 +239,3 @@
   .sl .sl-stage[data-cut="04-tape"] {mask-image:linear-gradient(black 85%,transparent 98%)}
   .sl [data-cut="04-tape"] .sl-veil {background:linear-gradient(#0009,transparent 30%,transparent 88%,#111113)}
 }
-
-/* 대본의 카메라 확대는 부모, 인물 동작은 투명 상반신만 담당한다. */
-.sl-fig.front > .sl-bust {transform-origin:50% 52%}

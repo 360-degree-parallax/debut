@@ -36,13 +36,13 @@ it('태건과 준희의 박자가 다르며 다섯 인물의 모든 동작은 �
     expect(t.frames.join('')).not.toMatch(/NaN|Infinity|rotate/);
     expect(t.offsets).toHaveLength(t.frames.length);
     expect([...t.offsets].sort((a,b) => a-b)).toEqual(t.offsets);
-    if (cue !== 'lean') for (const f of t.frames) expect(f).toContain('scale(1)');
+    for (const f of t.frames) expect(f).toMatch(/^translateY\(-?\d+(?:\.\d+)?px\)$/);
     if (!t.hold) expect(t.frames.at(-1)).toBe(t.frames[0]);
   }
   expect(standingTrack('bounce','T20',380).duration).toBeLessThan(standingTrack('bounce','T02',380).duration);
 });
 
-it('도하가 가까이 묻는 자세는 매니저가 한 줄 답할 때만 이어진다', () => {
+it('도하가 몸을 낮춘 자세는 매니저가 한 줄 답할 때만 이어진다', () => {
   const lines = tutScene('d1.meet')!.lines;
   expect(lines[36]?.text).toBe('누구 좋아하셨어요?');
   for (const end of [37,38]) expect(standingBeat(lines.slice(0,end),'T03')).toEqual({cue:'lean',start:36});
@@ -50,4 +50,15 @@ it('도하가 가까이 묻는 자세는 매니저가 한 줄 답할 때만 이�
   expect(standingBeat(lines.slice(0,6),'T20').cue).toBe('shock');
   expect(standingBeat(lines.slice(0,7),'T01').cue).toBe('tilt');
   expect(standingBeat(lines.slice(0,8),'T20').cue).toBe('sigh');
+});
+
+it('반문과 답을 기다리는 자세는 서로 다른 높이에 머물고 작은 화면에서는 이동 폭이 줄어든다', () => {
+  for (const who of Object.keys(profiles)) {
+    const y = (cue: StandingCue, height: number, i: number) =>
+      parseFloat(standingTrack(cue, who, height).frames.at(i)!.slice('translateY('.length));
+    expect(y('tilt', 380, -1)).toBeLessThan(0);
+    expect(y('lean', 380, -1)).toBeGreaterThan(0);
+    expect(y('shock', 380, 1)).toBeLessThan(y('bounce', 380, 1));
+    expect(y('shock', 240, 1)).toBeGreaterThan(y('shock', 380, 1));
+  }
 });

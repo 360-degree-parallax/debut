@@ -1,16 +1,16 @@
 import type { StandingCue } from '../core/tutscene';
 import type { VnLine } from './vn-logic';
 
-interface Profile { strength: number; speed: number; breath: number; side: number }
+interface Profile { strength: number; speed: number; breath: number }
 export const profiles: Record<string, Profile> = {
-  T01: { strength: .7, speed: .85, breath: 6, side: -1 },
-  T02: { strength: .94, speed: .94, breath: 7, side: 1 },
-  T03: { strength: .92, speed: .9, breath: 7, side: -1 },
-  T20: { strength: 1.12, speed: 1.15, breath: 8, side: 1 },
-  ceo: { strength: 1, speed: .88, breath: 7, side: 1 },
+  T01: { strength: .7, speed: .85, breath: 6 },
+  T02: { strength: .94, speed: .94, breath: 7 },
+  T03: { strength: .92, speed: .9, breath: 7 },
+  T20: { strength: 1.12, speed: 1.15, breath: 8 },
+  ceo: { strength: 1, speed: .88, breath: 7 },
 };
 
-// 대화 상대가 답할 때 접근과 기울기만 한 줄 더 유지한다.
+// 대화 상대가 답할 때 질문을 건넨 높이만 한 줄 더 유지한다.
 export function standingBeat(lines: readonly VnLine[], front: string) {
   const i = lines.length - 1;
   const cur = lines[i];
@@ -29,24 +29,24 @@ export function standingTrack(cue: StandingCue, who: string, height: number) {
   const p = profiles[who] ?? profiles.ceo!;
   const size = Math.min(1, height / 380);
   const amount = p.strength * size;
-  const pose = (y = 0, x = 0, zoom = 1) =>
-    `translate(${x * amount * p.side}px,${y * amount}px) scale(${zoom})`;
+  // 스탠딩 원화의 가로 위치, 크기와 각도는 고정한다.
+  const pose = (y = 0) => `translateY(${y * amount}px)`;
   const base = pose();
   const track = (ms: number, frames: string[], offsets: number[], hold = false) =>
     ({ duration: Math.round(ms / p.speed), frames, offsets, hold });
   switch (cue) {
     case 'idle': return track(4200, [base, pose(-p.breath * .72 / p.strength), base], [0,.43,1]);
-    case 'talk': return track(460, [base, pose(-4), base], [0,.34,1]);
-    case 'nod': return track(520, [base, pose(who === 'T02' ? 11 : 9), base], [0,.37,1]);
-    case 'bounce': return track(580, [base, pose(-13), pose(1), base], [0,.29,.78,1]);
-    case 'shock': return track(530, [base, pose(-17), base], [0,.24,1]);
-    case 'flinch': return track(440, [base, pose(5,-4), base], [0,.28,1]);
-    case 'shake': return track(570, [base, pose(0,-6), pose(0,4), base], [0,.26,.64,1]);
-    // tilt는 이전 대본 키를 유지한다. 어깨까지 돌아가는 대신 살짝 옆으로 중심을 옮긴다.
-    case 'tilt': return track(680, [base, base, pose(2,8), pose(1,6)], [0,.16,.74,1], true);
-    case 'lean': return track(730, [base, pose(-2, 0, who === 'T02' ? 1.025 : 1.04)], [0,1], true);
-    case 'sigh': return track(1170, [base, pose(11), pose(10), base], [0,.42,.57,1]);
-    case 'laugh': return track(790, [base, pose(-10), base, pose(-5), base], [0,.19,.39,.57,1]);
+    case 'talk': return track(460, [base, pose(-6), base], [0,.34,1]);
+    case 'nod': return track(520, [base, pose(who === 'T02' ? 15 : 12), base], [0,.37,1]);
+    case 'bounce': return track(590, [base, pose(-18), pose(2), base], [0,.29,.78,1]);
+    case 'shock': return track(550, [base, pose(-23), base], [0,.24,1]);
+    case 'flinch': return track(440, [base, pose(8), base], [0,.28,1]);
+    case 'shake': return track(560, [base, pose(-9), pose(4), base], [0,.24,.61,1]);
+    // 기존 대본 키 유지. 반문은 뜸을 들여 올라가고, 대답을 기다릴 때는 천천히 낮춘다.
+    case 'tilt': return track(680, [base, base, pose(-11), pose(-8)], [0,.16,.74,1], true);
+    case 'lean': return track(730, [base, pose(12)], [0,1], true);
+    case 'sigh': return track(1170, [base, pose(15), pose(14), base], [0,.42,.57,1]);
+    case 'laugh': return track(790, [base, pose(-14), base, pose(-8), base], [0,.19,.39,.57,1]);
     case 'freeze': return track(0, [], []);
   }
 }
