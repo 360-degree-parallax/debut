@@ -1,6 +1,8 @@
 # DEBUT 게임 — 기술 사양 (아이데이션 · 첫 개발 기준)
-작성: Claude, 2026-12-11. 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10 이후는 2026-12-11 구현 기준(코드와 맞춤).**
+작성: Claude, 2026-12-11. 갱신: 2026-12-14(§42~§56 추가, DEC-139~158 구현 반영 · DEC-159 7차 밸런스는 진행 중). 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10~§41은 2026-12-11~13 구현 기준, §42~§56은 2026-12-14 구현 기준(코드와 맞춤).**
 근거: 개발 착수 인계(지움 — git 기록)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`08-spec/systems/con-05-relations-*.md`).
+
+**2026-12-14 추가 절 목차**: §42 지갑 · 대화권 · 패스 · 출석 / §43 실시간 재화(기력) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화 · 나이 문 · 안전 거르기 / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬. 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
 
 ## 0. 한 줄
 **화면 없이 돌아가는 게임 엔진을 먼저 만들고, 화면은 엔진의 결과를 보여 주기만 한다.** 같은 시드 + 같은 행동이면 언제 다시 돌려도 같은 결과가 나온다.
@@ -547,3 +549,203 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 **DEC-134 ⑤**: `rules.signpost.ceoDown`에 `step`(7) · `max`(28) — 대표 「예보 ↓」 알림 뒤 쉬는 날수 = `min(max, cooldown + step × 데뷔 평가 연장 횟수)`(14 → 21 → 28) = `ceoDownCooldown`.
 
 **#14 정리**: `rules.studio`가 `Rules.studio`(`StudioRules`)로 실림 — `studio.ts` · `studio-scenes.ts` · `opportunity.ts` · `incidents.ts` · `points.ts`는 `rules.json`을 직접 불러오지 않고 받은 `R`를 씀(`points(v,R)` · `gain(a,b,R)` · `displayChange(c,R)` · `diff(a,b,R)` · `dilemma/activity/examLead/independent/chooseRoute`에 `R`). 목표별 중심 멤버 id = `rules.studio.leadByGoal`(`['T20','T03','','T01']`) → `studio.ts lead(R,goal)`.
+
+---
+**§42 이후 (2026-12-14 추가)**: 코드를 읽고 맞춘 것. 값은 `config/rules.json`이 기준(여기 적힌 숫자는 2026-12-14 시점). **DEC-159 7차 밸런스는 진행 중**(`docs/claims.md`)이라 여론 · 인기 · 팬덤 · 관계 오름 · 체급 비용 값은 바뀔 수 있음. 숨김 값 이름이 나오지만 내부 문서라서 적음 — 화면에는 내지 않는다.
+
+## 42. 계정 지갑 · 대화권 · 매니저 패스 · 출석 — `src/core/wallet.ts` · `src/ui/wallet-store.ts` (DEC-139 · 141 · 144 · 145 · 146)
+값 `rules.wallet`(대화권 묶음 `chatPacks`만 확정, 나머지 가안) · 글 `data/shop-ui.json`(자리글, Codex) · 시험 `tests/wallet.test.ts`. 실제 결제는 **아직 없음** — 상품은 표시용이고 누르면 「준비 중」 글만 뜸. 개발 모드(`?dev`)에서만 시험 지급 버튼(`grant` · `buyPass`).
+| 항목 | 내용 |
+|---|---|
+| 게임 저장과 따로 | `Wallet`(`WALLET_VERSION` 2)은 `GameState`가 아니라 localStorage `debut-wallet`에 둠. 새 판을 시작해도 남음. 엔진은 시계를 안 읽음 — 오늘 날짜(YYYY-MM-DD)는 화면(`wallet-store.ts todayStr`)이 넘김. 개발 모드는 `?today=`로 날짜를 바꿀 수 있음 |
+| 재화 4칸 | `story`(무료 스토리 재화) · `storyPaid`(유료) · `chatFree`(무상 대화권: 출석 · 패스 보너스, 환불 대상 아님) · `chat`(유상 대화권, 구매). 쓸 때는 무상 → 유상 순(`spendChat`), 스토리는 무료 → 유료 순(`spendStory`). 모자라면 아무것도 안 바꾸고 `false`. `storyTotal` · `chatTotal`이 합 |
+| 스토리 재화는 잠김 | DEC-145로 스토리 서랍(비주얼노벨)은 뒤로 미룸. 상점에서 스토리 재화 묶음(`storyPacks`)은 숨기고 값은 보존. 잔액이 0이면 잔액 칸도 안 보임. `linkImageCost`(30, LINK 사진 해금)와 속도 영구 해금(`speedUnlock`, 가격 `null` = 미정, DEC-049)은 자리만 있음 |
+| 출석 | `checkIn(w, date, R)`: 하루 한 번, 빠진 날은 못 채움, 달이 바뀌면 그 달 체크를 비움, 기기 시계가 거꾸로 가면 `past`로 거절. 보상 = `attendChat`(5) + 마일스톤 날(`milestoneDays` 7 · 14 · 21 · 28) `milestoneChat`(10) + 연속 보너스(`streakChat` `[0,1,1,2,2]`, 6일째부터 5일 값). 연속은 어제 체크했을 때만 이어짐(`streak`). 보상은 전부 `chatFree`. `attendState`가 달력 칸(`AttendCell`)을 만듦(지갑을 안 바꿈) |
+| 출석 광고 | 광고를 먼저 보고 받는 흐름은 **화면이** 맡음(엔진은 광고를 모름). 진짜 광고 SDK는 없고 `ui/AdStub.tsx`가 `adStubSeconds`(3)초 가짜 기다림. 자동 시험(webdriver) · 개발 모드는 0초(`adWaitSeconds`). 패스가 켜진 날은 광고를 건너뜀. 앱을 열 때 출석 창이 한 번 뜸(DEC-148 ③), 사무실 탭에 오늘 안 했으면 점 하나(`attendBadge`) |
+| 매니저 패스 | `buyPass`: 30일(`passDays`), 정가 9,800원 · 출시가 6,800원(`launchOpen`: `passLaunchDate`가 정해졌고, 그 뒤 `passLaunchDays`(30)일 안이고, 이 계정이 아직 `launchUsed`가 아닐 때만). 지금 `passLaunchDate`는 `null` = 출시가 꺼짐. 사면 즉시 `passBuyChat`(100) + 접속한 날마다 `claimPass`로 `passDailyChat`(10, 하루 한 번). 이용 중에 또 사면 끝나는 날 뒤로 이어 붙임. 산 날은 즉시분이 그날 일일분을 대신함(`lastClaim`). 패스 대화권은 모두 무상 |
+| 나이 | `Wallet.age`(자기 신고 만 나이, 계정 단위, DEC-146). `parseWallet`이 모양 틀린 저장은 새 지갑으로 되돌림(저장 호환은 배포 전까지 풀어 둠) |
+| 기록 | `log`는 최근 `logMax`(50)개만(`story` · `chat` · `attend` · `spend` · `pass` …). `parseWallet`이 읽을 때는 200개까지 자름 |
+| 화면 | `ui/Shop.tsx`(패스 · 대화권 묶음 · 속도 해금) · `Attendance.tsx`(달력 + 「오늘의 멤버」 말풍선, §44) · `AgeGate.tsx`(나이 신고, §45). 윗줄 칩에서 상점으로 들어감(DEC-148 ③) |
+- **결정과 코드가 다른 곳**: DEC-146에는 「패스를 사면 바로 100장 + 매일 10장」으로 적힘 — 코드와 같음. 다만 **출시일이 `null`이라 출시가는 지금 안 켜짐**(결정은 「출시 첫 1달」이지만 날짜가 정해지지 않음).
+
+## 43. 실시간 재화(기력) — `src/core/vigor.ts` · `src/ui/vigor-store.ts` · `VigorGate.tsx` (DEC-147 · 148 · 149 · 151)
+작업 이름 `vigor`. 게임 안 매니저 「기력」(`manager.energy`)과 **다른 것**(화면 글은 `data/vigor-ui.json`이 이름을 정함). 계정 단위, 값 `rules.vigor`, 저장 localStorage `debut-vigor`(`Vigor` `VIGOR_VERSION` 1: `value` · `at` · `adDate` · `adCount`). 시험 `tests/vigor.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 쓰는 곳 | **게임 하루를 시작할 때** `dayCost`(1)을 씀. 화면 진입점은 `vigor-store.ts tryStartDay(nextDay, preview)` — 「하루 마치기」(`WorkSummary.tsx`)가 확인 시트를 열기 전에 `preview = true`로 미리 따져 보고(재화를 안 씀), 실제 시작(`VigorGate.tsx`)에서 한 번 씀 |
+| 차는 법 | 타이머 없음. 저장한 시각 `at`에서 **늦게 계산**(`vigorState`): `energyRegenMinutes`(30)분에 1. 최대 `cap`(7), 패스 중 `passCap`(14, 차는 속도는 그대로 30분에 1). 최대치 이상이면 더 안 참(패스가 끝나 남은 몫은 최대치 아래로 내려올 때까지 그대로). 시계가 거꾸로 가면 지난 시간 0 |
+| 쓰기 | `spendDay`: 튜토리얼 날(내부 날 `< tutorialDays`(7), DAY 1~7)은 무료(`isTutorialDay`). 모자라면 막고 아무것도 안 바꿈 → 화면이 모달(`VigorBlocked`). 최대치 위에서 쓰면 남는 몫부터 줄고, 아래로 내려오면 그때부터 다시 참 |
+| 광고 채우기 | `adRefill`: 보상형 광고 한 번에 `adRefill`(2), 하루(기기 날짜) `adPerDay`(3)번, **막혔을 때만** 의미 있음(이미 최대치면 `full`로 거절해 횟수를 안 씀). 최대치를 넘겨 채우지 않음. 광고 화면은 `AdStub`이 `adWaitSec`(3)초 대역 |
+| 새 계정 | `newVigor`: 가득(`cap`)으로 시작(튜토리얼 뒤 며칠 막힘 없이). 깨진 저장도 새 계정처럼 |
+| 칩 · 모달 | `VigorChip`(상태줄 `◈ 값/최대` + 다음 1까지 짧은 시간, 누르면 자세히 + 광고). 막혔을 때 모달에 「내일 예고」(`TomorrowPreview`, §44) 한 줄이 같이 뜸 |
+| 막지 않는 것 | DEC-148 ②: 0이면 **다음 날로 넘어가기만** 막음. 하루 안의 일정 · LINK · 대화는 다 됨 |
+| 시험 · 화면 검사 | 자동 시험(webdriver)에서는 `unlimited()`로 늘 통과(`?vigorblock`이면 일부러 막힘). 개발 모드 도구로 값 조절 |
+- **결정과 코드가 다른 곳(주석)**: `vigor.ts` 맨 위 주석은 아직 「1시간에 1 참 · 최대 12(패스 중 18)」(DEC-147 처음 값)이라고 적혀 있음. 실제 값은 `rules.vigor`가 정함(30분 · 7 · 14, DEC-149 · 151). 동작에는 영향 없음. DEC-155 ⑥은 「게임 1시간 = 실제 90초」(`rules.time.realMsPerGameHour` 90000) — 이것은 게임 시계이고 기력과 무관.
+
+## 44. 다시 들어오게 하는 고리 — `src/core/preview.ts` · `attend-member.ts` · `realtime-dm.ts` (DEC-152)
+값 `rules.returnLoop`(가안) · 글 `data/return-loop.json`(모두 자리글 `_todo: codex`, 틀 칸 `{이름}` `{시각}`은 화면이 채움). 난수를 쓰지 않음 — 고르기는 모두 해시(`hashStr`) · 날짜로(같은 기록 = 같은 결과).
+| 고리 | 내용 |
+|---|---|
+| ② 내일 예고 | `tomorrowPreview(st, R)`: 하루 끝(확인 시트 · 기력 모달)에 멤버 이름이 든 한 줄. `data/return-loop.json preview.priority` 순으로 처음 있는 것을 고름: `checkpoint`(내일 평가일, 말하는 이는 「대표」) → `tutorial`(내일 첫 7일 장면, 장면에서 처음 말하는 멤버) → `linkBeat`(멤버 사연 다음 단계가 내일, §48) → `chanceCard`(마감이 내일인 기회 · 급한 일 카드) → `incident`(마감이 내일인 열린 사건) → `tired`(체력 공개 띠 「낮음」 멤버) → `fallback`(해시로 고른 멤버). 숨김 값은 읽지 않음 |
+| ⑥ 오늘의 멤버 | `attend-member.ts attendMember(date)`: 출석 대화권을 건네는 멤버 4명(`attend.members` = 태건 T01 · 승재 T02 · 도하 T03 · 준희 T20, 이 순서)을 **날짜 번호(`dayNumber`)로 돌아가며** 고름. 보상 값은 안 건드림(§42). 받기 전 말(`attendLine`)과 받은 뒤 한마디(`attendThanks`)가 같은 멤버. 화면 `Attendance.tsx` `MemberBubble` |
+| ① 실시간 선톡 | 내가 **자리를 비운 실제 시간**에 멤버 한 명이 LINK를 보냄. 기록 `RtRecord`(`plan = {leftAt, dueAt}` · `lastDate`)는 게임 저장과 따로 localStorage `debut-rt`(`ui/rt-store.ts`). 페이지가 숨겨지거나 닫히면 `planLeave`(도착 시각 = 나간 시각 + `dmMinHours`(1) ~ `dmMaxHours`(6)시간 사이를 해시로), 다시 보이면 `backCheck` → `deliver`(건넴) · `wait`(오늘 이미 건넴) · `drop`(도착 시각 전에 돌아옴 · 튜토리얼 중) · `none`. **하루 1통**(`lastDate`), 튜토리얼 첫 7일은 안 옴 |
+| 선톡 내용 | `deliverDm`: LINK가 열려 있고 방이 안 닫혔을 때만. 멤버 · 글은 나간 시각 해시로 고름(멤버 풀 `dm.pools[멤버]` 12개씩, 답 칸 포함). 톡 틀 id `rt:멤버:번호`는 `chat.ts tplOf` → `rtTpl`이 답을 데이터에서 읽음. 도착 시각은 게임 시계와 따로(`ChatThread.rt.arrivedMs`) |
+| 빠른 답 | `rtAfterReply`: 선톡이 온 실제 시각부터 `fastReplyHours`(2)시간 안에 답하면 그 멤버 호감도 `fastBonusChemi`(+1)을 `applyEvent`로 반영(`rt:fast:` id, 한 통에 한 번 · `rt.bonus`). 늦어도 벌 · 덤 없음. 결과 줄은 「호감도 +1」만 보임 |
+| 약속 | DEC-152 ④(약속)는 **아직 안 만듦**. 대신 수첩 업무 장부에 `promise` 틀(`addTodo(st,'promise',…)`)만 준비됨(§47) |
+- 시험 `tests/return-loop.test.ts`. 화면 쪽 훅 `useRealtimeDm`은 `App.tsx`가 한 번 부름.
+
+## 45. AI 자유 대화 · 나이 문 · 안전 거르기 — `src/core/aichat.ts` · `aichat-safety.ts` · `aichat-mock.ts` (DEC-146 · 148)
+값 `rules.aiChat`(가안) · 글 `data/aichat-ui.json`(자리글, 가짜 답 `mockLines`) · 거르기 낱말 `data/aichat-safety.json`. **진짜 모델은 아직 안 붙음**(DEC-148 ①: OpenAI · Anthropic 쪽 후보, 말투 시험 뒤 정함). 키는 어디에도 두지 않음.
+| 항목 | 내용 |
+|---|---|
+| 한 번 보내기 | `sendAi(st, w, member, raw, date, R)`: 막히면 **아무것도 안 바꿈**(대화권 · 관계 · 기록). 순서 = ① 멤버가 내 멤버인가 · 닫힌 방인가(`member`) → ② 나이 문(`age` · `locked`) → ③ 빈 글(`empty`) · 길이 `maxChars`(200자, `long`) → ④ 안전 거르기(`safety` + 분류) → ⑤ 대화권(`tickets`, `spendChat` 1장 · 무상분 먼저) → 가짜 답 → 호감도. 판(`st`)과 지갑(`w`)은 따로 저장되니 부른 쪽이 둘 다 저장 |
+| 나이 문 | DEC-146 1단계 = **자기 신고 · 계정 단위**. `declareAge`(0~120 정수). 무료 AI 대화는 `minAgeFreeChat`(18) 이상만(`freeChatAllowed`). `aiGate`: 안 밝힘 `age` · 미만 `locked` · 대화권 0 `tickets` · 아니면 `ok`. 화면 `AgeGate.tsx`. (DEC-148 ①의 「14세 이상 가입 · 19세 미만 유료는 보호자 동의」는 **가입 · 결제 단계 일이라 아직 코드 없음**) |
+| 안전 거르기 | `checkSafety(text)`: 띄어쓰기 · 대소문자 무시하고 분류 낱말이 들어 있으면 그 분류(`sexual` · `selfHarm` · `meetup` · `violence`)를 돌려줌. 걸리면 대화권도 안 씀. 낱말은 `data/aichat-safety.json`의 **자리 값**(분류마다 서너 낱말 — 진짜 목록은 Claude가 안전 설계 때 채움). 화면은 분류별 안내 글(`aichat-ui.json warn`) |
+| 가짜 답 | `mockReply(member, text, seed)`: `mockLines` 풀에서 1~3개를 `Rng(해시)`로 고름(같은 입력 · 같은 시드 = 같은 답). 시드는 `${day}:${seq}`. 멤버 말투 구분은 모델이 붙은 뒤 |
+| 호감도 하루 한도 | 답 뒤 `capDaily`로 `relationGain`(1)을 멤버별 하루 `relationDailyCap`(3) 안에서만 올림(`chat.ts applyChatEffects`, `m.chemi` = 화면의 「호감도」). `AiChatState`(`GameState.aiChat`: `day` · `gained` · `seq` · `log`)의 `gained`는 날이 바뀌면 비움 |
+| 기록 | 멤버별 `log`(최대 `logMax` 60줄). 줄마다 `ai: true`(AI가 만든 답) · 첫 방 진입 때 고지 줄 한 번(`noteNotice`, `kind: 'notice'`) |
+| 신고 | 화면 `AiMark`(AI 꼬리표 + 신고 버튼, 44px). 신고는 **이 기기 localStorage `debut-aichat-reports`에만**(최근 50건, 서버 전송 없음 — 실제 창구는 나중) |
+| 첫 팀 지시문 | 모델이 붙을 때 쓸 글은 `link-voice.ts aiGuide`가 미리 만듦(§49) |
+| 화면 | `AiChatBar.tsx`(LINK 멤버 방 맨 아래 입력줄, 답할 대본 선택지가 있으면 숨김) · 답 말풍선마다 `typingMs`(900) 입력 중 표시 |
+- **다른 브랜치**: `claude/optimistic-rubin-ahrn7n`에 「AI 대화 안전 설계 초안(네 겹 · 자해는 도움 안내)」과 낱말 채움이 있음(`08-spec/systems/aichat-safety.md`). **이 브랜치(main 기준)에는 아직 없음** — 합쳐지면 이 절의 거르기 줄을 고칠 것.
+
+## 46. 대본 로그 — `src/ui/script-log.ts` · `VnStage.tsx` · `EmoteIcon.tsx` (DEC-150)
+이야기 화면(첫 7일 장면 · LINK 사건 장면)의 모양. 큰 일러 대신 **위 픽셀 무대 40% + 아래 대본 기둥 60%**. 순수 계산은 `script-log.ts`(시험 `tests/script-log.test.ts`), 값 `rules.scriptLog`(`autoCharMs` 60 · `autoBaseMs` 800 · `zoomMax` 1.2 · `resultLineDefault` true), 글 `data/script-log-ui.json`(`dayTitles` 등).
+| 항목 | 내용 |
+|---|---|
+| 줄 종류 | `lineKind`: `kind`가 있으면 그대로(`note` 지문 · `inner` 속마음 · `say` 대사 · `result` 결과 줄), 없으면 `who`가 비거나 `system`이면 지문, 아니면 대사(옛 대본이 그대로 열림). 매니저 대사는 왼쪽 고정 · 이름 「나」 |
+| 한 번 탭 분량 | `groupSteps`: 한 줄 = 탭 한 번. **결과 줄은 바로 앞 줄에 붙어 같이** 나옴(앞 줄이 없으면 버림). 같은 사람이 이어 말하면 이름 줄은 한 번만(`buildRows`의 `showName`), 지문 · 속마음 · 결과 줄이 끼면 다시 씀. 마지막 묶음만 진하게(`cur`), 앞은 흐림 |
+| 결과 줄 | `resultText`: 「태건 · 신뢰도 +2」 모양. **호감도 · 신뢰도 · 경계심만**(공개 세 값, DEC-138). 숨김 값은 받지도 않음. 바뀐 게 없으면 빈 글. 보일지는 설정(「대화 선택 후 관계 변화 표시」) — 기본 켬, 고르기는 게임 저장이 아니라 localStorage `debut-result-lines`(`ui/result-pref.ts`, 기본값이면 키를 지움) |
+| 감정 아이콘 | 8종(`EMOTES`: sweat · question · heart · anger · surprise · music · dots · sparkle), 줄의 `emote`가 머리 위에 뜸. 그림은 `EmoteIcon.tsx`가 직접 그림 |
+| 자동 · 건너뛰기 | ⏵ 자동 넘김은 **기본 꺼짐**. 켜면 글자 수 × 60ms + 0.8초 뒤 다음 줄(`autoDelay`), 선택지(마지막 묶음)에서 멈춤. ▶▶ = 다음 선택지(= 마지막 묶음)까지(`skipTarget`). 수첩을 열면 자동 끔 |
+| 카메라 | `camZoom`: 말하는 사람 쪽으로 1배 ~ `zoomMax`(1.2배) |
+| 장면 머리 | `sceneHeader`(`DAY 07` · 장소 · 시각)와 표지 글 `sceneMarker`. 날짜 제목은 `dayTitles` |
+| 수첩 연결 | 대본 화면에서 수첩(§47)이 같은 모양으로 열림 — `VnStage`의 `tab` 상태가 열린 탭 |
+- 읽기 모드: `readingBlocks`가 줄을 이름 · 본문 · 결과 묶음으로 합쳐 아래 기둥에 그림(속마음은 괄호, 연속 속마음은 줄바꿈으로 합침).
+
+## 47. 매니저 수첩 고도화 — `src/core/book.ts` · `todo.ts` · `notes.ts` · `replay.ts` · `book-pages.ts` · `book-schedule.ts` (DEC-153)
+§29(수첩 · 나 개편, DEC-102)와 별개로 **장면 속 서랍과 홈 수첩을 하나로** 합친 것(`ui/NotebookBook.tsx` · `BookPages.tsx` · `Notebook.tsx`). 엔진은 화면 · 브라우저 API 없음, 숨김 값은 읽지도 적지도 않음. 시험 `tests/book.test.ts` · `todo` · `notes` · `replay` · `clue` · `book-ux`. 글은 모두 데이터(Codex): `data/notebook-pages.json`(`ui` · `pages` · `todos` · `replay`) · `data/notebook-notes.json`(`ui` · `notes` · `clues`). 저장 칸 `GameState.book`(`BookState` = `todos` · `notes` · `seen`, `ensureBook`이 만듦).
+| 번호 | 기능 | 내용 |
+|---|---|---|
+| N1 | 장을 데이터로 | 장면 줄의 `page` 키 → `notebook-pages.json`의 장(`pageDef` · `shownPages`). 장 = 탭(`task` · `member`) · 제목 · 부제 · 색 · 줄(`box: done/empty`, `from` · `before`: 키 줄이 보이기 전에는 `before` 글). 지금 장: `receipt` · `schedule`(손패 오늘 일정, `builtin`) · `link` · `memo`. `book.ts`는 다른 엔진 모듈을 안 불러옴(순환 방지). 관계 값은 정수로(`relInt`) |
+| N2 | 수첩 하나로 | 탭 5개 `BOOK_TABS` = 업무 `task` · 멤버 `member` · 관계 `rel` · 기록 `rec` · 대본 `script`. 장면에서 열면 그 장면 장이 맨 앞 |
+| N3 | 업무 장부 | `todo.ts`: 장면이 할 일을 키로 적고(`addTodo`, 같은 id는 한 번) 실제로 하면 **공개 칸만 보는 조건식**(`TodoDef.done`, 대본 조건 문법)으로 체크(`syncTodos(st, test)` — 식 풀이는 부른 쪽이 `test`로 넣음). 못 한 일은 다음 날로 넘어가며 `carried` 표시, **벌칙 없음**. 약속용 `finishTodo(st, id)`. 지금 키: `junhee.ask` · `d5.official` · `promise` |
+| N4 | 멤버 관찰 노트 | `notes.ts`: `addNote(st, key)`(데이터에 있는 키만 · 한 번만). 장면 끝에서 적히거나, **기억 태그와 묶인 노트**(`NoteDef.mem`)는 `syncMemNotes`가 「그 멤버가 매니저에 대해 가진 기억이 있다」는 사실만 읽고 적음(만료 전만). 글은 고정 문장이라 숨김 값이 안 샘(낱말 시험 포함). 멤버 상세에 `noteViews` |
+| N6 | 지난 장면 다시 읽기 | `replay.ts`: 본 장면의 **id와 본 날만** 저장(`markSeen`, 글은 복사 안 함 — 다시 읽을 때 장면 데이터에서 만듦). `seenByDay`가 날짜별 목록. 같은 `VnStage`가 읽기만으로 다시 보여 줌 — **값 · 고른 답 · 봤음 기록을 안 바꿈**. 목록에서 뺄 장면 `replay.skip`(`d1.dm` 등). `book-pages.ts pastScenes`는 원고 전체 대신 실제로 본 장면 · 확정한 선택의 대사만 |
+| N7 | 단서 모으기 | `ClueDef`(`id` · `member` · `label`): 같은 `clue` id를 단 노트가 다 모이면(`clueReady`) 장면 조건식 `clue:<id>`가 참 → 「혹시…」 선택지가 열림. 진행은 `clueProgress`(모은 수 / 필요한 수), 멤버 상세에 `memberClues`. 지금 견본은 준희 묶음 하나(`d7.call`) |
+| N5 | 일정 고를 때 메모 | 홈 개선안(PR #26) 정리 뒤로 미룸 — **안 만듦** |
+| 뺀 것 | N8 직접 메모 · N9 꾸미기 | DEC-153에서 뺌 |
+| 연결 | 업무 탭 오늘 마감(`book-pages.ts dueToday`: PULSE 검수 · 게시 마감) · 말 리뷰 근거(`knownSources`, §55) |
+
+## 48. LINK 멤버 사연 · 연락 습관 · 상태 보고 묻기 — `src/core/link-status.ts` (DEC-149 ②)
+기획 `07-ideation/link-status-story-2026-12-13.md`. 값 `rules.linkStory`(가안), 글 `data/chat.json`(`memberArcs` · `memberAsk` · `profiles`, 모두 자리글 → Codex). 난수 없음: 이름 + 날짜 해시(같은 판 = 같은 결과). 숨김 값은 글 · 화면에 안 냄. 경계심은 「막는 말」 조건에만 씀(묻기가 막힌다는 사실이 신호).
+| 항목 | 내용 |
+|---|---|
+| ① 상태 문구 | 멤버별 풀(`memberPool(member, band)`)에서 프로필 상태 한 줄. 사연이 진행 중이면 `maProfile`이 사연 단계 문구 · 사진을 대신 읽어 줌 |
+| ② 멤버 사연 4개 | 네 줄기(DEC-149 확정): `ma:T01` 프사에 내가 없다(태건) · `ma:T02` 말씀드리기 목록의 마지막 한 줄(승재) · `ma:T03` 엄마가 먼저 안다(도하) · `ma:T20` 첫 번째는 아무도 모른다(준희). 단계 4개(`stage` 1~4, 4 = 풀림), 갈래 열쇠(`maKeys`가 DAY 1~4 대본에서 고른 답 `tutFlags`를 읽어 `keys`로), 풀리면 선택 자리(`maChoice`, 태건 「비용을 나눈다」 · 도하 「동선 · 안무를 조정한다」 — 지금은 고른 값만 기록)와 교차 언급(`cross`). 사연이 진행 중인 멤버에게는 공통 사연(`arcs`)이 안 걸림(`maActive`) |
+| 진행 | `maTick(st, R)`가 하루 한 번(아침 뽑기, `ch.maDay`): `arc.startDay`(DAY 5, 내부 `st.day + 1 ≥ 5`)부터 사연 깔기 → 날이 찬 사연 한 단계씩(`arc.gap` 2~3일 간격 · `holdDays` 5 · `pairWaitDays` 4 · `choiceWaitDays` 4 기다린 뒤 한도) → 교차 언급 → 짝 풀림. 동시에 3단계 이하로 진행 중인 사연은 `maxMid`(2)개까지(`midCount`). 상태 진행은 `GameState.chat.marcs[사연 id]`(`MemberArcState`) |
+| ③ 상태 보고 묻기 | 프로필 카드를 연 날(`noteCardOpen` → `ch.viewed`)에 그 멤버 상태가 오늘 바뀌었으면(`statusAskReady`, `ask.fromDay` 5부터) LINK에서 「묻기」가 열림. `statusAskReply`: 경계심이 `high`면 **막힘**(그날 밤 화제를 돌리는 톡 예약 가능, `memberAsk.blockedFollow`) · 사연 단계면 일부 털어놓고 한 단계(`tryAdvance(…,'ask')`) · 평소면 짧은 잡담(`memberAsk.normal`) |
+| ④ 연락 습관 | 멤버별 `habit`: 시간대 창 `window`(분) · 뽑기 시간대 가중 `draw`(`morning` · `slot` · `night`) · 선톡 빈도 `rate` · 형식 비율 `fmt`(`photo` · `voice` · `burst` · `long`). `habitAt`이 도착 시각, `habitFormat` · `habitLines`가 줄 모양을 정함. 승재(T02)는 아침형 · 긴 글, 준희(T20)는 밤 · 연달아 짧게 · 가끔 음성 |
+| ⑤ 단계 오름 선톡 | `noteStage`: 처음 본 관계 단계를 기준으로 그보다 오르면 그 멤버가 선톡 한 번(`stagePush.fromDay` 5, 첫 주 대본 중에는 조용히 미루고 나중에 지금 단계 몫으로 한 번). 준희의 매니저 저장 이름(하트 이름)도 단계로 바뀜(`savedName`, DEC-154) |
+| 하트 | `heart.byStage`(`[0,1,2,3,4]`) · `dropByGuard`(경계심 low 0 · mid 1 · high 9): 프로필 하트 수 계산 |
+- 같은 사연 · 선톡이 PULSE(글) · BUZZ(제목) · LINK(사적 씨앗 줄)에 다르게 남는 길(`FeedSignal`)은 §28 쪽.
+
+## 49. LINK 첫 팀 화법 · 호칭 — `src/text/link-voice.ts` · `data/link-voice.json` (PR #33 첫 팀 화법 V5.1)
+기준: `04-scenario/first-team-voice-v5.1.md`. 값 `rules.linkVoice`(가안). 첫 팀 4명(`firstTeam` T02 · T01 · T03 · T20)에게만 적용(`isFirstTeam`). 화법 같은 숨김 값을 읽지도 글자로 내지도 않음. 난수 없음 — 호출 쪽이 시드로 `roll`을 넘김.
+| 항목 | 내용 |
+|---|---|
+| 호칭 허용(플레이어가 정함) | `AddrPref`(`GameState.addr[멤버]`): `call` = `none`(안 씀) · `outside`(회사 밖에서만) · `allowed`(늘) + `banmal`(반말 허용). **호칭과 반말은 따로 합의**. 철회는 `none`으로 돌림(관계 불이익 없음). 기본 `DEFAULT_PREF`(none · false) |
+| 호칭 고르기 | `addressOptions(id, ctx, R)`: 발화 맥락 `AddressCtx`(채널 `dm` · `group` · `face` · `official` · 직접 부르기 / 제삼자 · 관계 단계 0~4 · 허용 범위 · 회사 밖 여부 · 매니저 성별 · 이름 · 톤 `plain` 등 · 호칭이 필요한가 `need`)로 `addressWeights`(후보 + 비중 `w` + 조건 `when` 낱말: `name` · `face` · `link` · `third` · `plea` …)를 거르고 비중을 다시 맞춤. 단계가 `privateMinStage`(2) 미만이면 사적 호칭 없음, 제삼자 호칭은 `thirdMinStage`(3)부터, 비중 가중은 `weightStage`(4). `pickAddress`가 한 마디를 고름(`''` = 생략 — 호칭 횟수를 맞추려 이름을 반복하지 않음). 카드가 쓰는 기본은 `cardAddress`(비중 안 씀) |
+| 멤버끼리 | 나이로만 방향(`direction`: 청자가 위면 older). `callMember`: 위면 「형」(여럿 · 단톡이면 「이름 형」), 아래면 「이름야/아」(`vocative`). 말높이 `levelTo`: 아래나 같은 나이에는 늘 반말, 위에는 기본값(`toOlder`: 예 `T01>T02` 반말 · `T03>T02` 해요)이고 해요체 · 짧은 반말 둘 다 허용. 단톡 반말은 `groupBanmalOk`(도하 → 승재는 DAY 4 밤 이후) |
+| 글 검사 | `addressViolations(speaker, text, cast)`: 아래가 위를 이름 + 야/아 · 씨로 부름 · 위가 아래를 「형」으로 부름 · 도하의 `ㅎㅎ` 같은 위반을 찾음(데이터 · AI 답 점검용) |
+| AI 지시문 | `aiGuide(st, id, ctx, R)`: 열린 개인방의 한 멤버용 지시문 줄(`link-voice.json`의 `common` · `limits` · `members` · `listener`). 계정 정보 · 내부 수치 · 비중표는 담지 않음. 모델이 붙기 전이라 **글만 만들고 아무도 안 부름**(§45) |
+- 시험 `tests/link-voice.test.ts`. LINK 사연 시험은 `tests/link-status.test.ts` · `link-events.test.ts`.
+
+## 50. 수첩 관계 지도 — `src/ui/notebook-view.ts relMapView` · `src/core/relsnap.ts` · `data/relmap.json` (DEC-150 U7)
+수첩 「관계」 탭(§47 N2)이 쓰는 지도. 시험 `tests/relmap.test.ts` · `notebook-view.test.ts`. 글 · 선 모양 · 기준은 `data/relmap.json`(가안, 글은 Codex). **공개 세 값(호감도 · 신뢰도 · 경계심)과 단계 이름만** 읽음(숨김 값 낱말은 데이터에도 없음).
+| 항목 | 내용 |
+|---|---|
+| 자리 | 가운데 = 매니저(「나」), 멤버 n명은 원 위(`ringPoints`: 4명이면 네 모서리, 오른쪽 위부터 시계 방향). 오른쪽 위 구석은 「회사」 칸. 숫자 칸 위치 `numSideOf`(맨 위 줄은 왼쪽 옆) |
+| 선 | 매니저 ↔ 멤버는 곧은 선, 멤버 ↔ 멤버는 바깥으로 휜 곡선(가운데를 지나는 쌍은 한쪽 옆으로 28 휨). 단계 이름 칩은 겹치지 않는 자리를 순서대로 찾음(`pickChip`). 선 색 · 굵기 · 점선은 단계마다 `stages.mgr`(유대 · 존중 · 애착 · 무관심) · `stages.pair`(골든 듀오 · 소울메이트 · 라이벌 · 비즈니스) · `none`(분류 전). 단계는 `rel.high`(분류 뒤)일 때만 |
+| 이번 주 변화 | `RelSnap`(`GameState.relSnap`): 주 시작 때의 공개 값 · 단계 이름만 보관(`takeRelSnap`; 콤비 · 크랙 · 충성은 안 담음). `rollRelSnap`이 하루가 넘어간 뒤 부르고, 주가 바뀌었거나 보관본이 없으면 새로 담음(같은 주에는 그대로 = 멱등). 화살표: 매니저 선은 점수 `mgrScore` = (신뢰도 + 호감도 − 경계심) ÷ 2가 주 시작보다 `arrow.min`(3) 이상 오르면 ↑ · 내리면 ↓, 멤버 쌍은 단계 순서 `rank`가 오르면 ↑ · 내리면 ↓ |
+| 목록 보기 | 지도 위 「목록으로 보기」 전환 · 선이나 얼굴을 누르면 자세히. 글 `relmap.json text` |
+
+## 51. 실력 등급 9단 · 표시 1,000점 — `src/core/grade.ts` · `points.ts` (DEC-155, DEC-108 확장)
+상태 **가안**(DEC-155). 값 `rules.notebook.skillGrade` · `rules.studio.pointScale`. 시험 `tests/grade.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 표시 점수 | 내부 실력(0~100) × `pointScale`(10)을 반올림한 **정수 점수**(`points(v, R)`) = 화면에 보이는 1,000점 만점. 내부 값은 그대로 두고 표시 층에서만 곱함(DEC-155 ①) |
+| 9단 | `SKILL_GRADES` = F · E · D · C · B · A · S · SS · SSS. 아래 경계(`skillGrade` 값, 점수): F 0 · E 100 · D 200 · C 350 · B 500 · A 650 · S 800 · SS 900 · SSS 1000(= 내부 100, 만점). `gradeOfScore(score, floors)`는 **반올림한 점수로** 가름 — 650으로 보이면 늘 A(경계에서 점수와 등급이 어긋나지 않음). `skillGrade(value, floors, pointScale)` = 내부 값 → 등급. `nextGrade`는 다음 글자(최고면 `null`) |
+| 팀 등급(별개) | `ratioGrade(팀 본업 평균 ÷ 평가 기준, edges)` → S · A · B · C · D 5단(홈 상단). 실력 등급과 이름이 겹쳐도 **별개** |
+| 쓰는 곳 | 수첩 능력 줄(`Notebook.tsx`) · 연습 결과 화면(`practice-result.ts`: 연습 전 → 후 등급 · 점수, `gradeOfScore(before…)`) · 멤버 이야기 카드(`MemberTakes.tsx`) |
+| 성장 태그 | 연습 결과 능력치 줄에 정체 · 성장 · 급성장(`practice-result.ts growthTag`). 기준 `rules.practiceTags` = 성장 `steady` 4점 · 급성장 `rapid` 22점(표시 점수 기준, 성장 계산과 독립). DEC-155에는 17로 적혔지만 **DEC-158이 22로 올림**(DEC-157 평일 성장 ×1.3 뒤 급성장이 20%로 늘어 다시 10%대로) |
+| 같이 바뀐 것(DEC-155) | 고정 4인 시작 실력 28개 다시 배분 · 첫 주 연습 성장 배율 0.2 · `basePerSlot` 11 · 의욕 배율 0.5~1.5 · 900점 위 ×0.7 · 매혹 현장 · 촬영 · 팬 업무 ×2.2 · 휴식 체력 +12 · 대중 인지 주 4% 감소 등. 값은 `rules.growth` · `fieldFactor` · `company` · `activity` 쪽(각 `source`에 근거). 균형 시뮬 결과는 §56 |
+
+## 52. 첫 주 튜토리얼 B — `src/core/tutorial-b.ts` · `first-week08.ts` (DEC-100 · 156)
+새 저장(fixed4)의 첫 7일 장면(§31)을 **원본 대본을 안 고치고 완결된 에피소드 단위로 다시 묶은 판**. 저장에는 진행 표시만 남김: `GameState.firstWeek08`(`FirstWeek08`: `edition 'B'` · 둘째 날 흐름 `day2` · `practiceAnswer` · `reference` · `video` · `draft` · `review` · `decision` · `personal[]`(주말 4칸 이름) · `weekend`).
+| 항목 | 내용 |
+|---|---|
+| 시작 | 프롤로그 마지막(`Opening.tsx`) → `act.tut.finishPrologue(x)`가 참이면 `beginTutorialB` → `beginWeek08(s, F, 'B')`: DAY 1(`s.day === 0`)이고 대본이 있을 때만, `calendar`를 `day0Weekday: 0`(월요일 시작)으로 세움. 두 번 시작 안 됨 |
+| 짧은 소개 | `shortIntro(s)` = 판 B이고 건너뛰기 · 팁 끔이 아닐 때. `firstContact`: 첫날 밤에 `s:d1.leave`는 했고 `s:d1.group`은 안 한 경우 |
+| 부분 장면 | `extras` 5개(`b.age` · `b.handover` · `b.ticket` · `b.mirror` · `b.drama`)는 원본 장면(`source`)의 줄 구간(`from`~`until`)을 잘라 만든 곁가지(`sideScene`). `editScene(sc, scenes, practiceV2, day2)`가 id별로 B판용 줄 · 날 · 시각 · 끝 버튼을 바꿈(예 `d1.meet`은 26줄까지, `d2.office`는 07:55 시작, `d2.doha`는 DAY 4로 옮기고 끝 버튼 「LINK 열기」) |
+| 둘째 날 | 오전 합동 연습을 주간표에 넣어야 외부 제안을 받음. `postLock(s)`: `day 0` → `'day2'`, `day 1`에 오전 칸이 합동 연습(`opening.fixed4.jointTask`)이 아니면 `'joint'`, 아니면 `null`(건너뛰기 · 코치 끔이면 잠금 없음). `afterJoint`: 합동 연습이 3시간 만에 끝나도 다음 제안은 오후 칸에 표시. `placeJoint`: 첫날 두 칸 고정 · 오후 합동은 추가 제안을 소비하지 않음 |
+| 공개 글 단계 | 팀 소개 글 흐름(`draft` `team`/`profile` · `review` · `decision` `keep`/`posted`)을 `introReady`가 「4일차 이후 · 주말 아님 · 아직 안 올림」일 때 열음. `materialLabel`(단체 연습 영상 / 프로필 4장) · `introCopy`(「`그룹명`입니다!」 또는 이름 줄) |
+| 주말 | `firstWeekend(s, day)`: 첫 주(`day < 7`)의 토 · 일. `prepSeason(s)`: 첫 주 뒤 · 데뷔 전 · 활동기 = **데뷔 준비 주간** — 평일 성장 보전 배율(`growth.prepWeekday` 1.3, DEC-157)이 붙는 시기. 주말 규칙은 §54 |
+- 시험 `tests/tutorial-b.test.ts` · `first-week08.test.ts`. 둘째 날 합동 연습은 `core/day2-practice.ts`, 멤버 한마디는 `first-takes.ts`, 화면은 `ui/FirstWeek08.tsx`(`FirstGrid` · `Weekend08` · `Pulse08`).
+
+## 53. 주간 계획 — `src/core/week-plan.ts` (DEC-157, Codex #44~#47)
+주간표(Studio, §41)에서 **한 주 일정을 미리 짜고 지키면 보상, 바꾸면 비용**. 값 `rules.weekPlan`(가안). 시험 `tests/week-plan.test.ts` · `week-run.test.ts` · `weekend-room.test.ts`. **7차 밸런스에서 `rules.weekPlan` 값은 안 건드림**(`claims.md`).
+| 항목 | 내용 |
+|---|---|
+| 상태 | `StudioState.plan`(`WeekPlan`): `original`(확정 때의 칸별 일 `Slots`) · `edits`(바꾼 기록) · `freeUsed` · `excluded`(빼는 칸) · `completed`(원안대로 끝낸 칸) · `orders`(오늘 칸별 실행 순서) · `gains`(오늘 연습 성장) · `closed` · `weekdaysOnly` |
+| 확정 | `confirmWeek`: 아침 · 주간 모드가 아님 · 오늘 안 시작 · 화면 편집본이 지금 상태와 같을 때(`unchanged`)만. 칸 키 = `일-am/pm`. 14칸(주말이 개인 일정인 주는 평일 **10칸**)을 다 채워 확정하면 동선(`route`) 경험 +`routeXp`(1) |
+| 변경 비용 | `editCost(s, w, next, R)`: 바꾼 칸(`changes`)마다. **오늘** 칸을 바꾸면 동선 레벨(`route`)별 `energyToday`(`[2,2,1,1]`)만큼 매니저 기력 −, 단 레벨별 `freeToday`(`[0,0,0,1]`)번은 무료. **내일** 칸은 `energyTomorrow`(`[1,0,0,0]`). 일을 기존 것은 둔 채 추가하는 경우 · 개인 일정끼리 바꾸기는 비용 없음. 오늘 빠진 멤버는 의욕 −`motivation`(1). 이미 약속된 외부 제안(`post` `booked`)을 취소하면 **위약금** `cancelWon[협상 레벨]`(`[10만,8만,6만,4만]`) + 그 일 거래처 실적 −`clientLoss[협상 레벨]`(`[5,4,3,2]`)(`recog.clients`), 카드는 `declined`. 기력 · 위약금 · 일정 비용이 모자라면 `error` 글 |
+| 저장 | `saveEdit(s, w, next, R)` = **편성 · 제안 수락 · LINK 응답의 공통 확정 지점**(예 §54 주말 초대, `weekly-link.ts`). 오래된 편집본은 「일정이 바뀌었어요」로 거절, 같은 변경은 한 번만(`award` 이벤트 id `week-plan:edit:…`). 변경 기록은 `edits`에 쌓이고 그 칸은 `excluded`에서 빠짐 |
+| 이행 추적 | `trackOrders` · `countOrder`: 칸의 일이 **원안과 같고 한 번도 안 바꾼** 칸만 `orders`에 올라 끝나면 `completed`에 들어감. 연습류(`practice_` · `train_` · `lesson_`) 결과에서 늘어난 능력은 `gains`에 모음 |
+| 보상 | 하루 끝 `settlePlan`: 오전 · 오후 **원안을 다 이행**하면 그날 연습 성장 × `growth`(0.05) 추가(`practice:날`). 주 마지막 날(`day % 7 === 6`) `planScore`(완료 칸 ÷ 센 칸, 뺀 칸 제외): `threshold`(0.8) 이상이면 전원 신뢰도 +`rapport`(1), 전부(1.0)면 동선 경험 +`routeXp`(1) |
+| 주말 | `personalDay(s, day)`: 첫 주 뒤(`day ≥ 7`) · 데뷔 전 · 활동기 · 토 · 일 = **매니저 개인 일정**(멤버 연습 없음). 그 주 계획은 `weekdaysOnly`(평일 10칸만 셈). `finishPersonalDay`가 이틀 칸을 `휴식` 기본으로 채우고 밤으로 넘김. 주말 활동 종류는 §54 |
+- 매니저 학습 한 칸 경험 `studyXp`(0.5, DEC-157 ③ — 한 능력 3레벨까지 약 10주), 외출 `outingXp`(0.2), 만남 `meetingXp`(0.3), 휴식 기력 `restEnergy`(2).
+- 시뮬은 실제 화면 흐름 없이 근사: `tests/grade-sim.ts`의 `SIM_PLAN=1`(§56).
+
+## 54. 주말 · 매니저의 방 — `src/core/weekend.ts` · `weekend-research.ts` · `src/ui/PersonalWeekend.tsx` (DEC-157 · Codex #54 · #55)
+주말(첫 주 토 · 일, 그리고 데뷔 준비 주간 토 · 일)은 **멤버 일정이 없고 매니저 개인 일정**. 하루를 반나절 두 번(am · pm) 고른다. 상태 `FirstWeek08.weekend`(`WeekendState`: `day` · `am` · `pm` · `selected` · `result`). 값은 `rules.weekPlan`(§53 끝 줄), 글 · 그림은 코드 안 + `data/` 쪽.
+| 탭 | 활동 | 보상 |
+|---|---|---|
+| 0 바깥 `places` | 음반점(기획) · 독립 서점(관찰) · 영화관(센스) · 동네 빵집(정신) | 해당 매니저 기술 경험 +`outingXp`(0.2) |
+| 1 공부 `studies` | 공연장 답사 · 건강 관리 세미나 · 보컬 수업 참관 · 계약 실무 스터디 · 인물 인터뷰 분석 | 매니저 기술 5종(`route` · `health` · `coach` · `negotiate` · `observe`) 경험 +`studyXp`(0.5) — `completeStudy`가 한 번만(이벤트 id `week-plan:study:…`) |
+| 2 만남 `people` | 방송 작가 한유리(network) · 안무가 강재욱(coach) · 헤어 디자이너 윤세진(coord) · 영상 감독 최현우(plan) | 기술 경험 +`meetingXp`(0.3). 금요일 LINK 초대(`weekendInvite`, 주마다 사람이 돌아감 `(주 번호 + 3) % 4`)를 수락해야(`answerWeekend`, `saveEdit`로 토요일 오후 칸에 넣음) 정해진 약속이 됨 — 이미 잡힌 약속은 안 덮음 |
+| 3 자료 `files` | 말 리뷰 근거 자료(`availableSources` 중 아직 못 찾은 것, §55) | `recordSource`가 수첩에 `review:<id>` 노트로 기록 — 줄 번호(`line`)가 맞아야 함. 결과 글 「수첩에 기록」 |
+| 4 쉼 `breaks` | 조금 더 자기 · 늦은 아침 · 음악 듣기 · TV 켜기 | 매니저 기력 +`restEnergy`(2, 이미 최대면 「기력 최대」) |
+| 규칙 | 내용 |
+|---|---|
+| 하루 흐름 | `selectActivity` → `doActivity`: 한 반나절에 하나, 오전을 하고 나서야 오후. 이벤트 id `weekend:날:am/pm`로 **한 번만**(`processed`). 하고 나면 주간표 `personal` 칸에 이름을 적고 첫 주면 `firstWeek08.personal[]`에도. 약속(`meeting`)이 잡힌 칸은 그 사람만 고를 수 있음. 오전에 영화관을 골랐으면 오후 힌트가 「오후 상영이 곧 시작된다」로 바뀌는 식의 짧은 이어짐 |
+| 열리는 때 | `allowed`: 오늘이고 · 첫 주 주말이거나 `personalDay` · 아침 · 실행 중 아님 · 큐 비었음 · 이 반나절 차례일 때만 |
+| 자료 탐색 | `weekendResearch(s, F)`: 주말이면 `{found, total}`(찾은 자료 수 / 전체) — 말 리뷰 화면(`WordReview.tsx`)이 「주말에 더 찾아볼 수 있어요」 안내에 씀 |
+- 첫 주 주말 · 평일은 **같은 `StudioState`**를 씀(`draft`). 데뷔 뒤에는 주말이 개인 일정이 아님.
+- **WeekGrid**: 평일 10칸(월~금 × am · pm) + 주말 개인 일정 4칸이 한 표(`ui/WeekGrid.tsx`, `week-grid.ts timetable` · `dayJobs`). 모바일 폭 화면 검사는 `tools/layout-check.mjs`(§17).
+
+## 55. PULSE 말 리뷰 — `src/core/wordReview.ts` · `src/ui/pulse/WordReview.tsx` (PULSE 멤버 글 검수, DEC-087 확장)
+기존 PULSE 멤버 글 검수(`feed.ts reviewDraft`: `ok` 그대로 게시 · `fix` 고쳐서 게시 · `block` 막기, 값 `rules.feed.review`)에 **「근거를 대조해 고치는」 단계**를 붙인 것. 원고 · 근거는 `data/feed.json drafts`(48개) · `data/review-sources.json`(근거 자료: `id` · 제목 · 보낸 이 · 메모 · 인용 · 정답 줄 번호 `key`, 멤버 전용이면 `member`).
+| 항목 | 내용 |
+|---|---|
+| 근거 모으기 | 근거 자료는 **먼저 알아야** 씀. `recordSource(s, id, line)`: 정답 줄(`key`)을 맞게 고른 때만 수첩 노트 `review:<id>`로 적음(§47 N4와 같은 칸). 알아내는 길은 주말 자료 탐색(§54) 등. `recorded` · `availableSources`(그 멤버가 내 팀에 있어야 함) · `knownSources`(수첩 「기록」) |
+| 대조 | 고치려면(`choice 'fix'`) 원고의 **단어 하나를 근거와 맞춰** 지목(`Proof` = 단어 번호 `index` + 근거 `source`). `matches(s, uid, proof)`: 그 근거를 알고 있고, 그 단어가 원고의 `words`(위험 단어) 중 하나여야 참(구두점은 뗌). 컷 사진 원고(`cutId`)는 `index -2` + `bibleEntry(cutId).evidence` + 승인된 수정안(`approvedRevision`)이 있어야 함. 대조 없이 고치면 「수첩에서 근거를 먼저 대조해 주세요」 |
+| 제출 | `submitReview(s, R, uid, version, choice, proof)`: `revision(s, uid)`가 화면 판과 다르면(원고가 바뀜 · 이미 처리됨) 거절. 통과하면 `reviewDraft`(관계 · 여론 · 사건은 §28) 호출, 보류 기록(`heldReview`)은 비움. 자동 시험 · 밸런스 시뮬의 **자동 정산**(`reviewDraft(…, auto = true)`, 관계 변화 0)과 구분되는 플레이어 확정 경로 |
+| 보류 | `holdReview`: 읽던 위치(`scroll` · `index`) · 고른 근거 · 선택을 `task.heldReview`에 임시 저장(원고 판이 같을 때만). `reviewNotice`: 마감이 지나 **자동 공개**됐거나 이미 처리했거나 원고가 바뀐 경우 글 |
+| 줄 나눔 | `reviewLines`: 단어의 **원문 인덱스를 줄바꿈과 무관하게** 유지(`drafts[].breaks`로 줄을 나눔). 고친 글과 원문의 앞 · 뒤가 같으면 사이를 교체 부분(`replacement`)으로 보여 줌 |
+| 마감 · 기록 | `dueReviews`: 오늘까지 열려 있는 검수. 수첩 업무 탭 오늘 마감(`dueToday`)에도 올라감 |
+- 시험 `tests/word-review.test.ts` · `weekend-research.test.ts`. 시뮬은 `SIM_SOCIAL`(§56)이 사람 대신 정산.
+
+## 56. 밸런스 시뮬 — `tests/grade-sim.ts` · `grade-sim.print.test.ts` (DEC-155 · 157 · 158 · 159 진행 중)
+시험 전용. 고정 4인 새 저장(`newOpeningGame(seed, R, F, 'fixed4')`)을 시작해 손패 하루 → 데뷔 평가 → (선택) 1년까지 돌려 표를 만듦. 엔진 난수와 플레이어 흉내 난수는 따로(`debut-sim`과 같음). 평소 `npm run check`에서는 **건너뜀**(`it.skipIf(!ENV.GRADE_SIM)`).
+| 환경 변수 | 뜻 |
+|---|---|
+| `GRADE_SIM=시드 수` | 켬. 시드 = `100 + (FROM + i) × 7`, 기본 40판 |
+| `GRADE_SIM_YEAR=날` | 데뷔 뒤 그 날까지 이어서 돌림(360이면 1년 · 시상 · 탈퇴 · 1위 · 돈). 없으면 140일 안에서 끝 |
+| `GRADE_SIM_OUT=파일` | 결과 JSON 경로(기본 `/tmp/grade-sim.json`). 표 만들기는 `tools/year-report.mjs` |
+| `SIM_PLAN=1` | 주간 계획 보상 근사(§53): 계획대로 한 날(85%) 그날 늘어난 능력 × `weekPlan.growth`, 주가 넘어갈 때(80%) 전원 신뢰도 +`weekPlan.rapport`. 현장 일 성장에도 붙어 실제보다 조금 후함 |
+| `NO_WEEKEND_REST=1` | 옛 방식 — 데뷔 전 주말에도 멤버가 일함. **기본은 주말 휴무**(DEC-157, 실제 게임처럼 매니저 개인 일정) |
+- 방식 4개(`SimStyle`): `practice` 연습만 · `mixed` 섞기 · `field` 현장만 · `neglect` 연습만 + 쉬는 날 · 돌봄 · 급한 일 없음.
+- 결과 `GradeRun`: 첫 주 등급 오름 · 28일 성장 태그 도수 · 평가 통과 · 탈퇴 · 데뷔 날 · 순위(첫 1위) · 시상 · 연말 실력.
+- **7차 밸런스 작업 브랜치에만 있는 것(이 브랜치에는 아직 없음)**: `GRADE_SIM_FROM`(시드 나눠 돌리기) · `GRADE_SIM_STYLES`(방식 고르기, 쉼표로) · `SIM_TUTB=1`(튜토리얼 B 첫 주, §52) · `SIM_SOCIAL=1`(LINK 보컬 요청 · PULSE 말 리뷰, §55) · `SIM_EDIT=1`(주간 일정 변경 비용, §53) · 체크포인트 측정(돈 · 매니저 기술 · 관계 · 등급 · 인지도 문 · 승급) · `07-ideation/balance-targets-2026-12-14.md` 목표표(1년차 200판 · 2~5년차 60판). 합쳐지면 이 표에 올릴 것.
+- 가장 최근 결과(DEC-158, 60시드 × 360일 섞기): 평가 59 · 60 · 55/60 · 데뷔 83일 60/60 · 탈퇴 2/60 · 1년 안 첫 1위 49/60 · 시상 65%(DEC-157). **DEC-159에서 여론 · 인기 · 팬덤 · 관계 · 체급 비용을 다시 맞추는 중**이라 이 숫자는 곧 달라질 수 있음 — 최신은 balance 목표표와 `decision-log.md`.

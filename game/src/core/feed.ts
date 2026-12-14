@@ -43,7 +43,7 @@ export interface FeedRules {
   official: { good: { fandom: number; popularity: number }; tiredBright: { opinion: number }; tiredUpdate: { opinion: number } };
   review: {
     draftEveryDays: number; okRapport: number; okChemi: number; fixGuard: number; blockGuard: number; blockGuardPerRecent: number;
-    blockMotivation: number; censorBlocks: number; censorWindow: number; censorOpinion: number; riskyOpinion: number; riskyMental: number;
+    blockMotivation: number; censorBlocks: number; censorWindow: number; censorOpinion: number; riskyOpinion: number; riskyMental: number; autoOpinionMult?: number;
   };
   troll: {
     startDay: number; everyDays: number; opinionBelow: number; popularityAtLeast: number; ignoreOpinion: number; noticeOpinion: number;
@@ -521,7 +521,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const deltas: Delta[] = fix
     ? [{ kind: 'mgr', member: m, axis: 'guard', by: V.fixGuard }]
     : [{ kind: 'mgr', member: m, axis: 'rapport', by: auto ? 0 : V.okRapport }, { kind: 'mgr', member: m, axis: 'chemi', by: auto ? 0 : V.okChemi }];
-  if (risky) deltas.push({ kind: 'group', key: 'opinion', by: V.riskyOpinion }, { kind: 'state', member: m, stat: 'mental', by: V.riskyMental });
+  if (risky) deltas.push({ kind: 'group', key: 'opinion', by: auto ? V.riskyOpinion * (V.autoOpinionMult ?? 1) : V.riskyOpinion }, { kind: 'state', member: m, stat: 'mental', by: V.riskyMental });
   apply(st, R, id, 'feed_draft', deltas.filter((x) => x.by !== 0));
   return null;
 }

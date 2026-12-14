@@ -16,7 +16,7 @@ export interface LifeRules {
     bottom: number; rapportBelow: number; days: number; signalAt: number[]; recoverPerDay: number; weakFactor: number; minDays: number;
     talk: { fit: number; near: number; wrong: number; perAptPoint: number; perMindLevel: number; max: number };
     talkWin: { rapport: number; motivation: number; mental: number };
-    promise: { days: number; margin: number; breakRapport: number; keepRapport: number };
+    promise: { days: number; margin: number; breakRapport: number; keepRapport: number; keepGuard?: number };
     money: { chance: number; perHold: number; months: number; cost: Record<MoneyKind, number>; stay: Record<MoneyKind, Partial<Record<'stamina' | 'mental' | 'motivation', number>>> };
     leave: { fandom: number; popularity: number; opinion: number; teamMotivation: number; teamMental: number };
   };

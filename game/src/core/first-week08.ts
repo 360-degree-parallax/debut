@@ -5,6 +5,7 @@ import type {Job,StudioState} from './studio';
 
 export interface FirstWeek08 {
  edition?: 'B';
+ day3?:'request'|'files'|'plan'|'retry';
  day2?:'training'|'result'|'junhee'|'plan'|'afternoon';
  practiceAnswer?:'yes'|'no';
  reference?:'full'|'face';

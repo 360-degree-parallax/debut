@@ -26,13 +26,17 @@ describe('조사', () => {
   });
 });
 
-describe('한줄평 87개', () => {
-  it('29셀 × 3, 기억형 29 · 기본형 58', () => {
-    expect(ONELINERS).toHaveLength(87);
+describe('한줄평 (29셀, 셀마다 3개 이상)', () => {
+  it('29셀 · 셀마다 3개 이상 · 기억형 1개 이상 · 기본형 1개 이상', () => {
+    // 개수를 못 박지 않음: 후보를 더 넣어도 깨지지 않게 구조만 봄(2026-12-14)
+    expect(ONELINERS.length).toBeGreaterThanOrEqual(87);
+    expect(new Set(ONELINERS.map((l) => l.id)).size).toBe(ONELINERS.length);
     const cells = new Set(ONELINERS.map((l) => `${l.target}|${l.state}|${l.band}`));
     expect(cells.size).toBe(29);
-    expect(ONELINERS.filter((l) => l.memory_any.length > 0)).toHaveLength(29);
     for (const c of cells) {
+      const all = ONELINERS.filter((l) => `${l.target}|${l.state}|${l.band}` === c);
+      expect(all.length, c).toBeGreaterThanOrEqual(3);
+      expect(all.some((l) => l.memory_any.length > 0), c).toBe(true);
       const basic = ONELINERS.filter((l) => `${l.target}|${l.state}|${l.band}` === c && l.memory_any.length === 0);
       expect(basic.length, c).toBeGreaterThanOrEqual(1);
     }

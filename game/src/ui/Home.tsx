@@ -196,9 +196,9 @@ export function SchedTiles({ slots, onSlot, onWeekly }: { slots: SchedSlot[]; on
       <ul class="hm-slots">
         {slots.map((x) => (
           <li key={x.slot}>
-            <button type="button" class={`hm-slot tile ${x.title ? 'filled' : 'empty'} ${x.locked ? 'locked' : ''}`} data-slot={x.slot} onClick={() => onSlot(x)} aria-label={`${x.name} ${x.time} ${x.title ?? HT.sched.emptySlot}`}>
+            <button type="button" class={`hm-slot tile ${x.title ? 'filled' : 'empty'} ${x.locked ? 'locked' : ''}`} data-slot={x.slot} onClick={() => onSlot(x)} aria-label={`${x.name} ${x.time} ${x.title ?? HT.sched.emptySlot}${(x.entries?.length??0)>1?' 외 '+(x.entries!.length-1)+'건':''}`}>
               <span class="hm-slot-top"><span>{x.name} <span class="num">{x.time}</span></span>{x.focus && <i>{x.focus}</i>}</span>
-              <b>{x.title ?? HT.sched.pickSlot}</b>
+              <b>{x.title ?? HT.sched.pickSlot}{(x.entries?.length??0)>1&&<small class="hm-extra"> 외 {x.entries!.length-1}건</small>}</b>
               {x.title ? (
                 <span class="hm-slot-who">
                   <span class="hm-faces">{x.ids.slice(0, 4).map((id) => <FaceCrop key={id} id={id} size={28} round />)}</span>
@@ -245,6 +245,7 @@ export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: '
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
+  cameraRequest?:()=>void;
   hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
   cta: { label: string; onClick?: () => void; disabled?: boolean; toWeekly?: boolean };
@@ -273,11 +274,11 @@ export interface HomeScreenProps {
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
   const [view, setView] = useState<HomeView>(null);
-  const [sheet, setSheet] = useState<null | 'put'>(null);
+  const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    const resume=(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
-    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
+    const resume=(s.day===2&&s.firstWeek08?.day3==='plan')||(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
+    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day,s.firstWeek08?.day3]); // 날이 바뀌면 홈으로
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);
@@ -298,7 +299,11 @@ export function HomeScreen(p: HomeScreenProps) {
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
     } else if (p.weekly) setView({ t: 'weekly' });
   };
-  const sheetEl = sheet === 'put' ? (
+  const multi=slots.find(x=>x.slot===sheet);
+  const sheetEl = multi?<Sheet label={multi.name+' 일정'} onClose={()=>setSheet(null)}>
+    <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
+    {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
+  </Sheet>:sheet === 'put' ? (
       <Sheet label={HT.confirm.title} onClose={() => setSheet(null)}>
         <p class="hm-confirm" data-confirm-put>{err || HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? '')}</p>
         <div class="hm-confirm-acts">
@@ -328,11 +333,15 @@ export function HomeScreen(p: HomeScreenProps) {
       <>
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
-          <HeroCard hero={hero} onOpen={openHero} />
+          {p.cameraRequest?<button class="hm-hero hm-camera" onClick={p.cameraRequest}>
+            <small>대표　·　오늘까지</small><b>팀 소개 영상 좀 보내 줘.</b>
+            <span>저번에 팀 한 번 보겠다고 한 데 있잖아. 일단 아는 매니저한테 먼저 좀 보여 주려고.</span>
+            <span>애들 넷 나온 거. 잘 나온 거.</span><strong>받은 영상 확인하기　›</strong>
+          </button>:<HeroCard hero={hero} onOpen={openHero} />}
           <NewsList items={news} onOpen={openNews} onMore={p.onNote} />
           {p.briefing.length > 0 && <button type="button" class="hm-brief" onClick={() => setView({ t: 'brief' })}>{HT.news.briefLine}<span aria-hidden="true"> ›</span></button>}
           {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-          <SchedTiles slots={slots} onSlot={p.onSlot ?? ((x) => setView({ t: 'weekly',half:x.slot }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
+          <SchedTiles slots={slots} onSlot={p.onSlot ?? ((x) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
           {p.bottom}
         </div>
         <MainBar label={p.cta.label} kind="go" disabled={p.cta.disabled} onClick={p.cta.toWeekly && p.weekly ? () => setView({ t: 'weekly' }) : p.cta.onClick ?? (() => undefined)} />

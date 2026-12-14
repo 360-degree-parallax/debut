@@ -182,8 +182,10 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     // DAY 3 §4 촬영: 오늘 네 명 합동 연습 · 그룹 촬영을 함 / 끝 동작까지 찍힘(오늘 판정이 성공) / 단체 영상이 나옴(찍었고 끝까지 찍었거나 다시 찍음)
     case 'shoot4': return tkAtom(st, flags, 'train_team4', false) || tkAtom(st, flags, 'field_shoot', false);
     case 'shootok': return tkAtom(st, flags, 'train_team4', true) || tkAtom(st, flags, 'field_shoot', true);
-    case 'take:full': return flags['d3.shoot'] === 'go' && (tkAtom(st, flags, 'train_team4@2', true) || tkAtom(st, flags, 'field_shoot@2', true) || flags['d3.reshoot'] === '1');
-    case 'take:cut': return flags['d3.shoot'] === 'go' && !(tkAtom(st, flags, 'train_team4@2', true) || tkAtom(st, flags, 'field_shoot@2', true) || flags['d3.reshoot'] === '1');
+    case 'take:full': if(st.firstWeek08?.day3)return !!st.firstWeek08.video;
+      return flags['d3.shoot'] === 'go' && (tkAtom(st, flags, 'train_team4@2', true) || tkAtom(st, flags, 'field_shoot@2', true) || flags['d3.reshoot'] === '1');
+    case 'take:cut': if(st.firstWeek08?.day3)return flags['d3.shoot']==='go'&&!st.firstWeek08.video;
+      return flags['d3.shoot'] === 'go' && !(tkAtom(st, flags, 'train_team4@2', true) || tkAtom(st, flags, 'field_shoot@2', true) || flags['d3.reshoot'] === '1');
     // 준희 시간 확인으로 실제로 방이 났던 날(= 추가 사용 시간이 실제로 확보됨)
     case 'extra': return flags['junhee.how'] === 'avail';
     // DAY 5: 올린 글 · 예약 · 반응
@@ -307,6 +309,40 @@ function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
   return { skill: skillHint(st, R, meta, talkId), gains };
 }
 
+// 이미 진행 중인 수요일 저장은 원래 장면 순서를 따른다.
+export function beginCameraDay(st:GameState,R:Rules){
+  const w=st.firstWeek08;
+  if(st.day!==2||!w||w.day3||!shortIntro(st)||!scenesOn(st)||tutSeen(st,'d3.files'))return;
+  w.day3='request';
+  if(tutCond(st,R,'ans:time&!done')){
+    const sc=tutScene('d3.time-a')!;
+    const v=tutView(st,R,sc);
+    saveIntroThread(st,{...v,lines:lines(st,R,sc.lines.slice(2,7),{rec:false}),after:[]},st.day*1440+462);
+    const thread=st.chat?.threads.find(t=>t.id==='intro:'+sc.id);
+    if(thread)thread.read=false;
+    tutIntroMark(st,[sc.id]);
+    for(const [k,value] of Object.entries(sc.set??{}))setFlag(st,k,value);
+  }
+}
+export function cameraAnswer(st:GameState,R:Rules,film:boolean){
+  if(st.day!==2||st.firstWeek08?.day3!=='plan'||!tutChoose(st,'d1.greet',film?'B':'A',R))return false;
+  tutDone(st,R,'d1.greet');
+  tutChoose(st,'d3.shoot',film?'go':'skip',R);
+  tutIntroMark(st,['d3.shoot']);
+  if(tutCond(st,R,'ans:front&!done'))tutDone(st,R,'d3.front');
+  return true;
+}
+export function answerRetake(st:GameState,R:Rules,id:string){
+  if(st.day!==2||st.firstWeek08?.day3!=='retry'||!st.studio||!tutChoose(st,'d3.reshoot',id,R))return false;
+  tutDone(st,R,'d3.reshoot');
+  st.firstWeek08.day3='plan';
+  st.studio.paused=false;
+  return true;
+}
+export function cameraBonus(st:GameState,R:Rules){
+  const sc=tutScene('d3.files')!;
+  return tutView(st,R,{...sc,chapter:'승재 · 개인 영상',lines:[...sc.lines.slice(7,11),sc.lines.at(-1)!]});
+}
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
@@ -353,6 +389,19 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
   }
   const b=shortIntro(st);
   if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
+  if(b&&st.day===2&&st.firstWeek08?.day3){
+    if(slot==='morning'){
+      if(st.firstWeek08.day3!=='files')return null;
+      const sc=tutScene('d3.files')!;
+      return tutView(st,R,{...sc,chapter:'DAY 3 · 사무실',time:'08:03',choice:undefined,lines:[...sc.lines.slice(3,7),...sc.lines.slice(11,15)],
+        end:{label:'일정 편성하기'}});
+    }
+    if(slot==='night'){
+      if(st.firstWeek08.day3!=='plan')return null;
+      const night=tutGet(st,R,'d3.night');
+      return night?{...night,chapter:'DAY 3 · 퇴근 직전',time:'퇴근 직전'}:null;
+    }
+  }
   if(b&&slot==='morning'){
     if(st.day===1&&st.firstWeek08?.day2==='junhee')return tutGet(st,R,'d2.practice');
     if(st.day===2&&tutSeen(st,'d3.files')&&!tutSeen(st,'d1.greet'))return tutGet(st,R,'d1.greet');
@@ -407,6 +456,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     if(id==='d1.named'&&!st.naming?.group)return false;
     if(id==='d1.night'&&st.day===0&&!st.naming?.group)fixedOfT(st)!.intro='name';
     if(id==='d1.named')fixedOfT(st)!.intro='done';
+    if(id==='d3.files'&&st.firstWeek08?.day3)st.firstWeek08.day3='plan';
     if(id==='d2.practice'&&st.firstWeek08?.day2){
       if(st.day!==1||st.firstWeek08.day2!=='junhee')return false;
       st.firstWeek08.day2='plan';

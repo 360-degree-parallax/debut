@@ -58,13 +58,14 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const filled=(pm?1:0)+days.slice(0,count/2).reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore(w.plan);
-  if(!pick)return <div class={'wg'+((pm||fixedAM)&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
+  if(!pick)return <div class={'wg'+((pm||fixedAM||s.day===2&&s.firstWeek08?.day3==='plan')&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
     <header><b>{w.week+1}주차　{w.week?ST.goals[w.goal]:guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
     {split&&s.day>=2&&<div class="we-rail" aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} class={i<filled?'lit':''}/>)}</div>}
     {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
       ask?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
       <button onClick={()=>setAsk(false)}>취소</button><button class="wg-confirm" onClick={confirmPlan}>이대로 확정</button></>:
       <button disabled={!filled} onClick={()=>setAsk(true)}>주간 일정 확정　›</button>)}
+    {s.day===2&&s.firstWeek08?.day3==='plan'&&<small>개인 영상 11개 · 단체 영상 0개<br/>그룹 연습이나 단체 촬영에서 넷을 함께 찍을 수 있어요.</small>}
     {pm&&!w.jobs.length&&<small>오전 합동 연습을 마쳤어요. 오후에는 원하는 일정을 하나 골라 보세요.</small>}
     {fixedAM&&w.jobs.length>0&&<small>오후 일정은 오전 연습을 마친 뒤에 정해요.</small>}
     {guided&&w.jobs.length<2&&<small>{!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'}</small>}
@@ -129,7 +130,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     return p.task==='train_solo'?taskDef(p.task)!.approaches.filter(a=>approachOpen(target,a,R)).map(a=>({...base,approach:a.id})):[base];
   });
   if(!future)options.push(...offerList(s,R).filter(o=>!s.firstWeek08||s.day!==1||o.job.task!=='train_team4').map(o=>o.job));
-  if(pm&&!options.some(j=>j.task==='co_report'))options.push({task:'co_report',approach:'plain',members:[]});
+  if((pm||!future&&s.day===2&&s.firstWeek08?.day3==='plan'&&half==='pm')&&!options.some(j=>j.task==='co_report'))options.push({task:'co_report',approach:'plain',members:[]});
   options.push(...fanOffers(target,R).filter(o=>!o.block).map(o=>o.job));
   const list=guided?[old??guide]:options.filter(j=>category(j)===cat);
   const joint=guided&&job?{...guide,approach:job.approach}:null;

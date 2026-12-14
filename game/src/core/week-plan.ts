@@ -218,7 +218,10 @@ export function settlePlan(s:GameState,R:Rules){
   p.closed=true;
   const {ratio,done,total}=planScore(p);
   const rewards:Delta[]=[];
-  if(ratio>=cfg.threshold)for(const m of s.members)rewards.push({kind:'mgr',member:m.id,axis:'rapport',by:cfg.rapport});
+  if(ratio>=cfg.threshold)for(const m of s.members){
+    rewards.push({kind:'mgr',member:m.id,axis:'rapport',by:cfg.rapport});
+    if(cfg.guard)rewards.push({kind:'mgr',member:m.id,axis:'guard',by:cfg.guard}); // DEC-159
+  }
   if(ratio===1)rewards.push({kind:'xp',skill:'route',by:cfg.routeXp});
   award(s,R,'close:'+w.week,rewards,'주간 일정 이행 '+done+' / '+total);
 }

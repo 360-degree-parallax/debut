@@ -13,6 +13,10 @@ export interface RecognitionRules {
   barSteps: number;
   /** DEC-132 인기 오름 체감(데뷔 평가 기준 26 위부터): 인기 구간별 배수(at 오름차순, 사이는 직선). */
   postDebutGain: { at: number; mult: number }[];
+  /** DEC-159 팬덤 오름 체감: 팬덤 구간별 배수(같은 꼴). 없으면 1. */
+  fandomGain?: { at: number; mult: number }[];
+  /** DEC-159 신뢰도(rapport) 오름 체감: 지금 신뢰도 구간별 배수(같은 꼴). 없으면 1. */
+  rapportGain?: { at: number; mult: number }[];
 }
 export const RECOG_TEXT = recJson as unknown as {
   bar: string; allOpen: string; doors: Record<string, string>; locked: string; client: string[]; open: Record<string, string>;
@@ -93,16 +97,21 @@ export const doorBar = (d: NextDoor): string => '▮'.repeat(d.filled) + '▯'.r
 
 // ── DEC-132 인기 오름 체감(데뷔 평가 기준 26 위부터) ─────────────────────
 /** 지금 인기에서 읽은 오름 배수(점 사이는 직선, 양 끝 밖은 끝 점 값). */
-export function popGainMult(R: Rules, pop: number): number {
-  const P = R.recognition.postDebutGain;
+export function curveMult(P: { at: number; mult: number }[] | undefined, x: number): number {
   if (!P?.length) return 1;
-  if (pop <= P[0]!.at) return P[0]!.mult;
+  if (x <= P[0]!.at) return P[0]!.mult;
   for (let i = 1; i < P.length; i++) {
     const a = P[i - 1]!, b = P[i]!;
-    if (pop <= b.at) return a.mult + ((b.mult - a.mult) * (pop - a.at)) / Math.max(1e-9, b.at - a.at);
+    if (x <= b.at) return a.mult + ((b.mult - a.mult) * (x - a.at)) / Math.max(1e-9, b.at - a.at);
   }
   return P[P.length - 1]!.mult;
 }
+export const popGainMult = (R: Rules, pop: number): number => curveMult(R.recognition.postDebutGain, pop);
+/** DEC-159 팬덤 · 신뢰도 오름 체감(오르는 변화만, 인기와 같은 꼴). 바뀌는 곳은 events.ts 한 군데. */
+export const adjustFandom = (st: GameState, R: Rules, by: number): number =>
+  by > 0 ? by * curveMult(R.recognition.fandomGain, st.group.fandom) : by;
+export const adjustRapport = (R: Rules, cur: number, by: number): number =>
+  by > 0 ? by * curveMult(R.recognition.rapportGain, cur) : by;
 /** 인기 변화량 하나를 적용 전에 고침: 오르는 변화만 지금 인기에 맞는 배수로. 인기가 바뀌는 곳은 events.ts 한 군데라 여기서만 부름.
  *  데뷔 날짜로는 안 가름: 균형 플레이는 데뷔(약 83일) 전에 인기가 이미 60~80이라 데뷔 뒤만 줄이면 문이 안 늦춰짐. 대신 데뷔 평가 인기 기준(26)까지는 배수 1이라 그 앞 속도 · 첫 평가는 그대로. */
 export const adjustPopularity = (st: GameState, R: Rules, by: number): number =>
