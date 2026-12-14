@@ -35,11 +35,9 @@ export function Hero({ src, members, chip, tall, hint, onPick, motionArt }: { sr
       <ul class="hero-who" style={{ '--n': n }}>
         {members.map((m, i) => {
           const mp = motionArt ? bodyMotionPath(m.id, motionArt) : '';
-          const sprite = mp && hasArt(mp)
-            ? <img class="hero-sprite" src={portraitUrl(mp)} width={128} height={128} alt="" style={{ imageRendering: 'pixelated' }} />
-            : <BodySprite id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
+          const sprite = <BodySprite motion={motionArt} id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
           return (
-            <li key={m.id} style={{ '--i': i }}>
+            <li key={m.id} data-body-motion={mp && hasArt(mp) ? motionArt : undefined} style={{ '--i': i }}>
               {onPick
                 ? <button type="button" class="hero-m" aria-label={hint ? hint(m.name) : m.name} onClick={() => onPick(m.id)}>{sprite}</button>
                 : <span class="hero-m">{sprite}</span>}

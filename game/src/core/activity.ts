@@ -514,9 +514,9 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
   return res;
 }
 
-function news(st: GameState, text: string, key: string) {
+function news(st: GameState, text: string, key: string, channel: 'news' | 'system' = 'news') {
   const id = `d${st.day}:act:${key}`;
-  if (!st.inbox.some((m) => m.id === id)) st.inbox.push({ id, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false });
+  if (!st.inbox.some((m) => m.id === id)) st.inbox.push({ id, day: st.day, minute: st.minute, channel, from: 'system', to: 'manager', text, read: false });
 }
 
 // ── 결산 · 다음 컴백 ────────────────────────────────
@@ -568,10 +568,10 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   a.lastEnd = st.day;
   a.shifts = 0;
   const L = ACT_DATA.lines;
-  news(st, L.settleNews!, `settle${a.cycle}`);
+  news(st, L.settleNews!, `settle${a.cycle}`, 'system');
   const prev = a.records.at(-2);
   const shorter = prev?.next !== undefined && prev.next !== null && next - rec.comeback < prev.next - prev.comeback;
-  news(st, fill(st, shorter ? L.ceoNextShort! : L.ceoNext!, [], { n: String(next - st.day) }), `next${a.cycle}`);
+  news(st, fill(st, shorter ? L.ceoNextShort! : L.ceoNext!, [], { n: String(next - st.day) }), `next${a.cycle}`, 'system');
   return rec;
 }
 
