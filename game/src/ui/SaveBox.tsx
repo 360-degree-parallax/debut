@@ -1,6 +1,7 @@
+import { Toast } from './kit';
 // 「나」 탭 저장 칸: 내보내기(파일 받기 · 글 복사) · 불러오기(파일 고르기 · 글 붙여넣기). 엔진은 save.ts exportSave · importSave.
 // 불러오기는 바로 바꾸지 않고 한 번 묻는다. 손으로 고친 흔적(검사합 다름)은 막지 않고 알리기만.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { exportSave, importSave } from '../core/save';
 import { closedFlowError } from '../core/opening';
@@ -16,6 +17,11 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false); // 파일 읽는 중(0.3초 넘을 때만 돌아가는 원)
 
+  useEffect(() => {
+    if (!msg || msg.bad) return;
+    const timer = setTimeout(() => setMsg(null), 5000);
+    return () => clearTimeout(timer);
+  }, [msg]);
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportSave(s)], { type: 'text/plain' }));
     const a = document.createElement('a');
@@ -70,7 +76,8 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
           </div>
         </div>
       )}
-      {msg && <p class={`small ${msg.bad ? 'err' : ''}`}>{msg.text}</p>}
+      {msg?.bad && <p class="small err" role="alert">{msg.text}</p>}
+      <Toast message={msg && !msg.bad ? msg.text : ''}/>
     </section>
   );
 }

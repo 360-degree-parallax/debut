@@ -74,15 +74,11 @@
 .hm-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); }
 .hm-lines li { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--t-surface); color: var(--t-text); }
 .hm-lines li[data-tone='down'], .hm-lines li[data-tone='neg'] { color: var(--t-text-2); }
-.hm-warn { margin: 0; font-size: var(--fs-sm); color: var(--t-urgent); }
 .hm-post { padding: var(--sp-3); border: 1px solid var(--t-line); border-radius: var(--r-md); }
 .hm-mail { padding: var(--sp-1) 0; }
 .hm-brief-lines p { margin: 0 0 var(--sp-3); font-size: var(--fs-md); line-height: var(--lh); }
 
 /* 바텀시트 둘: 재화 · 능력치 / 일정 넣기 확인 */
-.hm-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; }
-.hm-sheet-back { position: absolute; inset: 0; border: 0; border-radius: 0; padding: 0; background: var(--p-scrim); }
-.hm-sheet { position: relative; display: flex; flex-direction: column; max-height: 88%; min-height: 0; background: var(--t-surface); border-top: 1px solid var(--t-line-strong); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 0 var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); }
 .hm-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); }
 .hm-sheet-head b { font-size: var(--fs-lg); }
 .wrap.app .hm-x { width: var(--tap); min-width: var(--tap); border: 0; background: transparent; color: var(--t-text-2); font-size: var(--fs-xl); cursor: pointer; }
@@ -114,8 +110,7 @@
 .wrap.app .mtabs .mt-ico { display: block; width: 22px; height: 22px; margin: 0 auto 2px; flex: none; }
 
 /* 바텀시트는 전역 section · header 모양을 그대로 받지 않고 자기 모양 */
-.wrap.app .hm-sheet-wrap section.hm-sheet { background: var(--t-surface); border: 0; border-top: 1px solid var(--t-line-strong); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 0 var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); margin: 0; }
-.wrap.app .hm-sheet-wrap header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }
+.wrap.app .hm-sheet header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }
 
 /* 해금 안내는 아이콘 자리에 둬서 탭 이름과 내비 높이를 고정한다. */
 .wrap.app .mtabs button:disabled .mt-ico { display: none; }

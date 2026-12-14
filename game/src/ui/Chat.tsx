@@ -1,3 +1,4 @@
+import { useTabs } from './kit';
 import {promiseStory} from '../core/fandom-promise';
 import {answerFandom, fandomReplies, replyHints} from '../core/fandom-reply';
 import {openTicket,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
@@ -76,6 +77,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const cardEl = card && isMember(s, card)
     ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
     : null;
+  const linkTabs=useTabs<LinkTab>(['friends','chats','fresh'],tab,setTab);
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
   if(intro)return <FirstNight key={intro.id} inline v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
@@ -91,7 +93,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       <div class="chat-top">
         <h2>LINK</h2>
       </div>
-      <LinkTabs s={s} tab={tab} setTab={setTab} />
+      <LinkTabs s={s} tabProps={linkTabs.button} />
+      <div class="ds-list-panel" {...linkTabs.panel()}>
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
@@ -102,6 +105,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       )}
       <LinkList s={s} tab={tab} openRoom={setRoom} openCard={setCard}
         groupLock={groupLocked ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+      </div>
       {cardEl}
     </section>
   );

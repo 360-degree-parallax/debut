@@ -194,7 +194,7 @@ process.on('uncaughtException', (e) => {
   })();
 });
 const tapAll = new Map(); // key → { n, min, screens:Set, strict }
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 720, hasTouch: w < 720 });
   const page = await ctx.newPage();
@@ -999,6 +999,31 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (t === '수첩') await openNote(page); else await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
+    const selector = { LINK:'.lk-tabs', PULSE:'.pu-subtabs', POST:'.po-filters', TEAM:'.tm .nb-tabs' }[t];
+    if (selector) {
+      const tabs = page.locator(selector + ':visible [role=tab]:enabled');
+      const n = await tabs.count();
+      const selected = () => tabs.evaluateAll(els => els.findIndex(el => el.getAttribute('aria-selected') === 'true'));
+      const start = await selected();
+      if (start < 0) { errs.push(t + ' 활성 탭 없음'); continue; }
+      const rect = await tabs.first().boundingBox();
+      if (!rect || Math.abs(rect.height-44)>0.5 || (!(w>=1024 && t==='LINK') && Math.abs(rect.y-140)>0.5))
+        errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
+      await tabs.nth(start).focus();
+      for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
+        await page.keyboard.press(key);
+        await settle(page);
+        const ok = await tabs.evaluateAll((els,i) => {
+          const tab = els[i];
+          const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
+          return document.activeElement===tab && tab?.getAttribute('aria-selected')==='true' &&
+            tab.tabIndex===0 && els.filter(el=>el.tabIndex===0).length===1 &&
+            panel?.getAttribute('role')==='tabpanel' && panel.getAttribute('aria-labelledby')===tab.id;
+        },i);
+        if (!ok) errs.push(t + ' 키보드 탭 전환 실패 ' + key);
+      }
+      await tabs.nth(start).click();
+    }
   }
   // ── 홈 A(스케줄 홈, 2026-12-13): 로고 · 상시 연습실 없음 · 재화 시트 · 소식 상세(전체 화면, 뒤로) · 하단 LINK = 목록 ──
   {
@@ -1018,11 +1043,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (!(await page.locator('.hm-sheet [data-res-sheet]').count())) errs.push('홈 A: 재화 줄을 눌러도 시트가 안 열림');
       else {
         await rec('홈 A 재화 · 능력치 시트');
+        const inside = () => page.evaluate(() => !!document.activeElement?.closest('dialog.hm-sheet'));
+        if (!await inside()) errs.push('재화 시트 열 때 초점 누락');
+        for (const key of ['Shift+Tab','Tab']) {
+          await page.keyboard.press(key);
+          if (!await inside()) errs.push('재화 시트 밖으로 초점 이동 ' + key);
+        }
         const hid = await page.evaluate(() => /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(document.querySelector('.hm-sheet')?.textContent ?? ''));
         if (hid) errs.push('홈 A 재화 시트: 숨김 값 이름이 보임');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(60);
         if (await page.locator('.hm-sheet').count()) errs.push('홈 A 재화 시트: Esc로 안 닫힘');
+        if (!await page.locator('[data-home-res]:focus').count()) errs.push('재화 버튼 초점 복귀 누락');
       }
       // 소식 하나 열기 → 전체 화면 상세(메일 · PULSE) 또는 LINK 방 → 뒤로 = 원래 홈
       const news = page.locator('.hm-n');
@@ -2039,6 +2071,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await ok.count()) await ok.first().click();
   }
   await dev(page, '운동대회 시험');
+  await settle(page);
+  const stamps = page.locator('.sl-clock:visible span:first-child, .sl-clock:visible span:last-child');
+  if (!await stamps.evaluateAll(els => els.length >= 2 && els.every(el=>el.scrollWidth<=el.clientWidth+1)))
+    errs.push('운동대회 대본 날짜·시각 누락 또는 잘림');
   await adv();
   await rec(await page.locator('.modal .k-sportsInvite').count() ? '운동대회 초대' : '운동대회(안 열림)');
   if (await page.locator('.modal .life-acts button').count()) await page.locator('.modal .life-acts button').last().click();

@@ -1,3 +1,4 @@
+import { useTabs, Field } from './kit';
 // POST(메일) 탭: 메일함 · 제안 상세 · 일정 조정 · 확정서(회신 확인) 4화면. 값은 모두 core/post.ts(실제 상태)에서, 글은 data/post-ui.json(Codex 몫 초안).
 // 숨김 값은 쓰지 않는다. 열람과 처리는 따로(열어도 회신 필요는 그대로). 회신은 core/post.ts sendReply 한 곳으로만 일정 · 기록을 바꾼다.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -72,6 +73,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (view.t === 'list' && list.current) list.current.scrollTop = listTop.current;
   }, [view.t]);
   const [filter, setFilter] = useState<PostFilter>('all');
+  const filters=useTabs<PostFilter>(['all','need','done'],filter,setFilter);
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
@@ -253,12 +255,13 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         </button>
       </header>
-      {searching && <div class="po-search"><input type="search" value={q} placeholder={PT.top.searchPh} aria-label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
+      {searching && <div class="po-search"><Field compact type="search" value={q} placeholder={PT.top.searchPh} label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
       <nav class="po-filters" role="tablist" aria-label={PT.top.title}>
         {(['all', 'need', 'done'] as const).map((f) => (
-          <button key={f} type="button" role="tab" aria-selected={filter === f} class={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{PT.filters[f]}<small>{cnt[f]}</small></button>
+          <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{cnt[f]}</small></button>
         ))}
       </nav>
+      <div class="ds-list-panel" {...filters.panel()}>
       <ul class="po-list" ref={list}>
         {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : PT.empty[filter]}</li>}
         {shown.map((r) => (
@@ -274,6 +277,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

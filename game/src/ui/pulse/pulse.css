@@ -10,7 +10,7 @@
 .wrap.app .pu button { min-width: var(--tap); }
 
 /* 윗줄 55px */
-.pu-bar { flex: none; height: 55px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pu-pad); border-bottom: 1px solid var(--pu-line); }
+.pu-bar { flex: none; height: calc(var(--service-heading) - 1px); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pu-pad); border-bottom: 1px solid var(--pu-line); }
 .pu-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--pu-ac); font-size: 18px; }
 .pu-logo b { color: var(--pu-tx); letter-spacing: .02em; }
 .pu-bar-r { display: inline-flex; align-items: center; gap: 2px; }
@@ -481,3 +481,6 @@ dialog.bz-detail .bz-body h3 {color:#dedee7}
 .fp-first {margin:18px 0 0;padding:12px 14px;background:#211f2b;border-radius:10px}
 .fp-first .pu-text {margin:6px 0 0;font-size:14px}
 .fp-layer .fp-note {line-height:1.55}
+@media (min-width:1024px) {
+  .pu-bar {height:calc(var(--service-heading) + 5px)}
+}

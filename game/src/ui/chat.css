@@ -258,3 +258,11 @@ dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:9
 .sunday-answers { flex:none; display:grid; gap:7px; padding:5px 0 10px; }
 .sunday-answers .chat-opt { min-height:48px; padding:12px 14px; }
 .ticket-start,.ticket-reply { flex:none; }
+
+/* LINK 목록만 조정한다. 대화방과 데스크톱 우측 패널은 독립적이다. */
+@media (max-width:1023px) {
+  .tab-chat main.tabbed:has(.chat-top) {padding-top:0}
+  main.tabbed .pane-chat.chat:has(.chat-top) {padding-top:0;gap:0}
+  .chat-top {min-height:var(--service-heading);padding-inline:8px}
+  .chat .lk-tabs {margin-inline:8px}
+}

@@ -1,3 +1,4 @@
+import { type useTabs } from './kit';
 // LINK 첫 화면(위 탭 셋: 친구 · 대화 · 새 연락). 배치만 메신저 연애 게임식 — 그림 · 아이콘 · 색 · 글씨는 우리 것.
 // 친구 = 둥근 프사 · 관계 단계 아이콘 · 이름 · 오른쪽 상태 메시지 말풍선(비면 말풍선 없음). 대화 = 마지막 말 한 줄 · 안 읽음 빨간 원. 새 연락 = 잡연락 · 처음 온 바깥 인물.
 // 숨김 값은 안 씀(관계는 단계 아이콘만). 글은 data/chat.json profiles.ui(자리글 → Codex).
@@ -18,16 +19,17 @@ function Count({ n }: { n: number }) {
   return n > 0 ? <i class="bn lk-cnt" aria-label={`${n}개`}>{n > 9 ? '9+' : n}</i> : null;
 }
 
-export function LinkTabs({ s, tab, setTab }: { s: GameState; tab: LinkTab; setTab: (t: LinkTab) => void }) {
+export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {
   const { counts } = linkLists(s);
   const n: Record<LinkTab, number> = { friends: 0, chats: counts.chats, fresh: counts.fresh };
   return (
     <nav class="lk-tabs" role="tablist" aria-label="LINK">
-      {(['friends', 'chats', 'fresh'] as LinkTab[]).map((t) => (
-        <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} data-lk-tab={t} onClick={() => setTab(t)}>
+      {(['friends', 'chats', 'fresh'] as LinkTab[]).map((t) => {
+        const props=tabProps(t);
+        return <button key={t} {...props} class={props['aria-selected'] ? 'on' : ''} data-lk-tab={t}>
           <span>{TABS[t]}</span><Count n={n[t]} />
-        </button>
-      ))}
+        </button>;
+      })}
     </nav>
   );
 }

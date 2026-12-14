@@ -73,7 +73,7 @@
 .sl-clock span {font:inherit;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl-clock span:first-child {color:var(--t-day-orange)}
 .sl-clock span+span:before {content:'|';font:inherit;color:#ffffffa8;margin:0 9px}
-.sl-clock span:last-child {flex-shrink:0}
+.sl-clock span:first-child,.sl-clock span:last-child {flex-shrink:0}
 .sl-bar button,.sl-controls button,.sl-drawer>h2 button,.sl-drawer .sl-quote,.sl .vn-next,.sl .sl-leaf {border:0;background:transparent;color:inherit;padding:0;min-height:0;box-shadow:none}
 .sl-bar button {margin-left:auto;flex:none;background:#17141aba;color:#fff;font-size:13px;border-radius:20px;padding:0 14px;height:34px}
 .sl .vn-banner {position:absolute;top:8%;left:0;right:0;max-height:22%;overflow:auto;z-index:3}

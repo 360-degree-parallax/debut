@@ -21,12 +21,14 @@ npm run dev
 | Button | 기본 type은 button. primary 반전, secondary 회색, quiet 글자, accent 운영 강조, inherit 기존 화면 외형을 사용한다. 제출할 때만 submit 지정 | 주간 목표, 보고서의 빼기, 시작 시트 하단 |
 | IconButton | label에 대상과 방향을 포함한다. 기호는 읽기에서 제외한다. 맨 위와 맨 아래에서 불가능한 방향은 disabled | 보고 순서 위·아래, 시트 닫기 |
 | CheckRow | checked와 onChange(boolean)를 연결한다. 라벨 전체를 눌러 전환하며 키보드 Space로도 선택할 수 있다. | 시작 전 확인 생략 설정 |
-| Sheet | 열릴 때 마운트하고 onDismiss에서 닫거나 이전 단계로 돌아간다. Escape·바깥 클릭과 초점 복귀를 제공한다. 닫기 버튼은 자식으로 제공한다. | 오늘 일정 확인. 뒤로가기 이력·드래그·멤버 상세는 Preflight에서 처리 |
-| Tabs | items의 id는 인스턴스 안에서 고유하다. value와 onSelect를 함께 갱신한다. 좌우 방향키, Home, End 지원 | 카탈로그 정상·주의·실행 불가 |
-| Card | 독립적인 한 덩어리를 묶는 비대화형 면. 내부에 필요한 버튼을 둔다. | 카탈로그 합동 연습 |
-| Field | label과 입력을 연결한다. hint보다 error를 먼저 읽는다. 길이·공백·부적절한 이름 검증은 호출 화면이 맡는다. | 카탈로그 예시 입력 |
-| Notice | 정보와 주의는 status, 차단은 alert로 알린다. 본문에 원인과 해결 행동을 쓴다. | 카탈로그 일정 상태 |
-| Toast | 메시지가 없어도 마운트를 유지한다. 호출 화면이 메시지를 지우고 타이머를 정리한다. 필수 확인은 시트로 보낸다. | 카탈로그 적용·순서 변경 결과 |
+| Sheet | 열릴 때 마운트하고 onDismiss에서 닫거나 이전 단계로 돌아간다. Escape·바깥 클릭과 초점 복귀를 제공한다. 닫기 버튼은 자식으로 제공한다. | HOME 재화·능력치와 일정 넣기, 오늘 일정 확인. 뒤로가기 이력·드래그·멤버 상세는 Preflight에서 처리 |
+| Tabs | items의 id는 인스턴스 안에서 고유하다. value와 onSelect를 함께 갱신한다. 좌우 방향키, Home, End 지원 | 카탈로그는 Tabs, LINK·PULSE·POST·TEAM은 같은 useTabs로 동작을 공유 |
+| Card | 독립적인 한 덩어리를 묶는 비대화형 면. 내부에 필요한 버튼을 둔다. | HOME 재화 창의 목표·예보 |
+| Field | label과 입력을 연결한다. hint보다 error를 먼저 읽는다. 길이·공백·부적절한 이름 검증은 호출 화면이 맡는다. | POST 검색. compact는 보이는 라벨 대신 접근 가능한 이름을 제공 |
+| Notice | 정보와 주의는 status, 차단은 alert로 알린다. 본문에 원인과 해결 행동을 쓴다. | HOME 제안 상세의 일정 문제 |
+| Toast | 메시지가 없어도 마운트를 유지한다. 호출 화면이 메시지를 지우고 타이머를 정리한다. 필수 확인은 시트로 보낸다. | TEAM 설정 저장 성공은 5초간 표시. 복사·불러오기 오류는 계속 표시 |
+
+서비스 탭은 기존 로고, 읽지 않은 개수, 스와이프, 잠금 표시를 유지한다. [LINK](../../src/ui/Chat.tsx)처럼 useTabs에 선택 가능한 값만 순서대로 넣고 button과 panel의 반환 속성을 각각 탭과 본문에 연결한다. [PULSE](../../src/ui/pulse/Pulse.tsx)는 잠긴 버튼을 disabled로 렌더링한다. 단일 본문은 선택에 따라 내용을 바꾸며 카탈로그처럼 별개 패널을 유지할 때만 separate를 켠다.
 
 ## 조합 예시
 
