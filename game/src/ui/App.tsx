@@ -1,3 +1,4 @@
+import { useBack, useNavigation } from './navigation';
 import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {currentPromise} from '../core/fandom-promise';
@@ -276,6 +277,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const mailLock = postLock(s);
   const tabLocked = (t: Tab) => (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
   const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
+  useNavigation(tab);
   const practiceVisible = useRef(false);
   practiceVisible.current = tab === 'today' && !storePage && !attPop;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
@@ -448,12 +450,7 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
   useEffect(() => { playIfQuiet('open', 150); }, []); // 창이 뜰 때(다른 소리가 이미 났으면 양보)
-  useEffect(() => {
-    if (!onClose) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [onClose]);
+  useBack('overlay',onClose,10);
   return (
     <div class={`modal ${urgent ? 'urgent' : ''} ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
       <div class="modal-card">{children}</div>

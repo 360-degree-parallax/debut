@@ -1,3 +1,4 @@
+import { useBack } from '../navigation';
 import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
 import { approvedRevision, reviewPlan, type DraftChoice } from '../../core/feed';
@@ -17,6 +18,7 @@ const pending = new WeakMap<GameState, Map<string, Selection>>();
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function WordReview(props: Props) {
+  useBack(props.origin==='HOME'?'today':props.origin==='POST'?'mail':'pulse',props.back,2);
   const version = revision(props.s, props.uid);
   const previous = useRef({uid:props.uid, version});
   const changed = previous.current.uid === props.uid && previous.current.version !== version;

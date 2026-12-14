@@ -166,3 +166,9 @@ dialog.office-store.nb {padding:max(0px,env(safe-area-inset-top)) 0 env(safe-are
  .sh-page.ds-store .tickets{display:none}
  .sh-page.ds-store .hello{font-size:12px}
 }
+
+/* 상점 진입 시 비조작 제목에 초점을 둔다. 키보드 이동은 버튼 표시를 그대로 쓴다. */
+[data-store-title]:focus {outline:none;box-shadow:none}
+.sh-page.ds-store.sh-shop > header {position:sticky;top:0;z-index:3;background:var(--base)}
+.sh-page.ds-store.sh-shop {scroll-padding-top:58px}
+html[data-touch] .sh-page.ds-store button:focus {outline:none}

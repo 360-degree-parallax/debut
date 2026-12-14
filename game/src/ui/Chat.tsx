@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import { useTabs } from './kit';
 import {promiseStory} from '../core/fandom-promise';
 import {answerFandom, fandomReplies, replyHints} from '../core/fandom-reply';
@@ -258,7 +259,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   const tc = s.chat?.call;
   const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !waiting && incs.length === 0 && !typing;
   const sheetOn = firstOpen && !!first && opts.length === 0 && incs.length === 0;
-  useEffect(() => { if (!firstOpen) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setFirstOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [firstOpen]);
+  useBack('chat', sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
   if (sub) {
     const close = () => setSub(null);
     return (

@@ -18,8 +18,12 @@ function AdPrompt({ cancel, claim }: { cancel: () => void; claim: () => void }) 
   const [left,setLeft] = useState<number | null>(null);
   useEffect(() => {
     const el = dialog.current!;
+    const trigger=el.closest('.sh-att')?.querySelector<HTMLButtonElement>('.attgo');
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      if (trigger?.isConnected && !trigger.disabled) trigger.focus({preventScroll:true});
+    };
   },[]);
   useEffect(() => {
     if (!left) return;
@@ -28,7 +32,7 @@ function AdPrompt({ cancel, claim }: { cancel: () => void; claim: () => void }) 
   },[left]);
   return <dialog ref={dialog} class="sh-ad ds-dialog" aria-label={SHOP_UI.ad.title}
     onCancel={e => { e.preventDefault(); e.stopPropagation(); cancel(); }}>
-    <h3>오늘 출석할까요?</h3>
+    <h3 data-store-title tabIndex={-1} autoFocus>오늘 출석할까요?</h3>
     <p>{SHOP_UI.ad.body}</p>
     {left === null ? <button class="primary sh-ad-btn" onClick={() => setLeft(adWaitSeconds())}>{SHOP_UI.ad.watch}</button>
       : left ? <p role="status">{SHOP_UI.ad.waiting} · {left}초</p>
@@ -65,7 +69,7 @@ function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
   return <div class="nb-body sh-page sh-att ds-store">
     <header class="atthead">
       <button class="sh-back" onClick={back}>‹ {backLabel}</button>
-      <b>{T.title}</b><span class="wallet" aria-label={'대화권 '+chatTotal(w)+'장'}><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong></span>
+      <b data-store-title tabIndex={-1}>{T.title}</b><span class="wallet" aria-label={'대화권 '+chatTotal(w)+'장'}><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong></span>
     </header>
     <div class="greeting">
       <img alt="" src={portraitUrl('roster/pixel/member-bust/'+who+'/'+(v.todayDone?'smile':'neutral')+'.webp')}/>
