@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { visibleCuts, address, type Cut, type Purchase } from '../../core/pulsePhotos';
+import { visibleCuts, type Cut, type Purchase } from '../../core/pulsePhotos';
+import type { AlbumPhoto } from './album-posts';
+import { Snapshot } from './PostMedia';
+import { portraitUrl } from '../Face';
 import './album.css';
 
 export function Album({
@@ -9,10 +12,14 @@ export function Album({
   close,
   history = [],
   initial,
+  photos = [],
+  openPost,
 }: {
   cuts: Cut[];
   history?: string[];
   initial?: Cut;
+  photos?: AlbumPhoto[];
+  openPost?: (id: string) => void;
   store?: Purchase;
   demo?: boolean;
   close?: () => void;
@@ -22,14 +29,22 @@ export function Album({
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const saveKey = demo ? 'pulse.sample.free.' : 'pulse.free.';
-  async function restore() {
+  const [position, view] = useState<number>();
+  const [restored, report] = useState(false);
+  const [busy, checking] = useState(false);
+  async function restore(manual = false) {
+    checking(true);
+    report(false);
     try {
-      setOwned([]);
+
       setSaved(cuts.filter((c) => !c.paid && localStorage.getItem(saveKey + c.id) === '1').map((c) => c.id));
       if (store) setOwned(await store.list());
       setFailed(false);
+      report(manual);
     } catch {
       setFailed(true);
+    } finally {
+      checking(false);
     }
   }
   useEffect(() => {
@@ -42,43 +57,50 @@ export function Album({
   return (
     <section class="pshelf" lang="ko">
       <header>
-        <b>PULSE　/　사진첩</b>
-        {close && <button onClick={close}>닫기</button>}
+        {close && <button class="pback" aria-label="사진첩 닫기" onClick={close}>‹</button>}
+        <b>사진첩</b>
+        {!!cuts.length && <button class="prestore" disabled={busy} onClick={() => restore(true)}>소장 복원</button>}
       </header>
-      {demo && (
-        <aside>
-          체험 모드 · 도트 샘플
-          <br />
-          실제 결제 없이 이 기기에만 저장돼요.
-        </aside>
-      )}
-      <nav>
-        <button aria-pressed={showAll} onClick={() => setAll(true)}>
-          전체 {all.length}
-        </button>
-        <button aria-pressed={!showAll} onClick={() => setAll(false)}>
-          소장 {collected.length}
-        </button>
-        <button onClick={restore}>소장 복원</button>
+      <nav aria-label="사진 분류">
+        <button aria-pressed={showAll} onClick={() => setAll(true)}>전체 {all.length + photos.length}</button>
+        <button aria-pressed={!showAll} onClick={() => setAll(false)}>소장 {collected.length}</button>
       </nav>
-      {failed && <p role="alert">소장 정보를 읽지 못했어요. 저장 권한을 확인하고 복원해 주세요.</p>}
-      {!items.length && <p>{showAll ? '멤버가 올린 사진이 여기에 모여요.' : '아직 소장한 사진이 없어요.'}</p>}
-      {items.map((c) => (
-        <article key={c.id}>
-          <header>
-            <b>{c.name}</b>
-            <small>{collected.includes(c) ? '소장 중' : c.paid ? '잠금 · 미리보기' : '무료 공개'}</small>
-          </header>
-          <p>{c.caption}</p>
-          <button class="pcover" onClick={() => select(c)}>
-            <img src={c.preview} alt="" />
-            <span>
-              {c.title}
-              <small>{address(c)}</small>
-            </span>
-          </button>
-        </article>
-      ))}
+      <div class="pbody" key={String(showAll)}>
+        {demo && <aside>도트 샘플 · 실제 결제 없이 이 기기에만 저장돼요.</aside>}
+        {failed && <p role="alert">소장 정보를 읽지 못했어요. 저장 권한을 확인하고 복원해 주세요.</p>}
+        {restored && <p role="status">소장한 사진 {collected.length}장을 확인했어요.</p>}
+        {showAll && photos.length > 0 && <>
+          <h3>게시 사진</h3>
+          <div class="pgrid">
+            {photos.map((photo,i) => <button key={photo.key} class="pcover" onClick={() => view(i)}>
+              <PhotoImage photo={photo}/>
+              <b>{photo.label}</b><small>DAY {photo.day}</small>
+            </button>)}
+          </div>
+        </>}
+        {items.length > 0 && <>
+          {showAll && <h3>소장용 사진</h3>}
+          <div class="pgrid">
+            {items.map(c => <button key={c.id} class="pcover" onClick={() => select(c)}>
+              <span class="pframe"><img src={c.preview} alt=""/>
+                <span class="ptag">{collected.includes(c) ? '✓ 소장 중' : c.paid ? '잠금 · 미리보기' : '무료'}</span>
+              </span>
+              <b>{c.title}</b><small>{c.name}</small>
+            </button>)}
+          </div>
+        </>}
+        {!busy && !failed && !items.length && (!showAll || !photos.length) && <div class="pblank">
+          <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="9" width="38" height="30" rx="5"/><circle cx="16" cy="19" r="4"/>
+            <path d="M6 34 17 26 24 31 33 22 43 32"/>
+          </svg>
+          <b>{showAll ? '아직 올라온 사진이 없어요.' : '아직 소장한 사진이 없어요.'}</b>
+          <p>{showAll ? '공식 계정과 멤버가 올린 사진이 여기에 모여요.' : '소장용 사진을 앨범에 담으면 여기서 다시 볼 수 있어요.'}</p>
+          {!showAll && <button onClick={() => setAll(true)}>전체 사진 보기</button>}
+        </div>}
+      </div>
+      {position !== undefined && photos[position] && <PostViewer photos={photos} index={position}
+        move={view} close={() => view(undefined)} openPost={openPost}/>}
       {selected && (
         <Viewer
           key={selected.id}
@@ -91,6 +113,7 @@ export function Album({
             void restore();
           }}
           close={() => {
+            if (initial && close) { close(); return; }
             select(undefined);
             void restore();
           }}
@@ -98,6 +121,34 @@ export function Album({
       )}
     </section>
   );
+}
+
+function PhotoImage({photo}:{photo:AlbumPhoto}) {
+  return <span class="pframe">
+    {photo.portrait
+      ? <img class="pbust" src={portraitUrl('roster/pixel/member-bust/'+photo.portrait+'/neutral.webp')} alt={photo.label}/>
+      : <Snapshot ids={photo.ids} label={photo.label}/>}
+  </span>;
+}
+
+function PostViewer({photos,index,move,close,openPost}:{
+  photos:AlbumPhoto[]; index:number; move:(i:number)=>void; close:()=>void; openPost?:(id:string)=>void;
+}) {
+  const dlg = useRef<HTMLDialogElement>(null);
+  const photo = photos[index]!;
+  useEffect(() => { dlg.current?.showModal(); }, []);
+  return <dialog class="psheet" ref={dlg} aria-label="게시 사진" onCancel={close}>
+    <header><b>DAY {photo.day} · {photo.author}</b><button onClick={close}>닫기</button></header>
+    <PhotoImage photo={photo}/>
+    {photos.length > 1 && <div class="pstep">
+      <button disabled={!index} onClick={()=>move(index-1)}>‹ 이전</button>
+      <span aria-live="polite">{index+1} / {photos.length}</span>
+      <button disabled={index===photos.length-1} onClick={()=>move(index+1)}>다음 ›</button>
+    </div>}
+    <h2>{photo.label}</h2>
+    <p>{photo.caption}</p>
+    {openPost && <button class="paction" onClick={()=>{close(); openPost(photo.post);}}>원문 보기</button>}
+  </dialog>;
 }
 
 export function Viewer({
@@ -188,6 +239,7 @@ export function Viewer({
         <button onClick={close}>닫기</button>
       </header>
       <h2>{c.title}</h2>
+      <p>{c.caption}</p>
       <figure>
         <img
           key={src + retry}
@@ -201,7 +253,7 @@ export function Viewer({
         {state === 'wait'
           ? '소장 정보 확인 중…'
           : state === 'open'
-            ? c.alt
+            ? c.paid ? '원본을 소장하고 있어요.' : '무료 사진 · 이 브라우저에 저장돼요.'
             : state === 'pending'
               ? '구매 확인 중이에요. 다시 결제하지 않아도 돼요.'
               : state === 'failed'
@@ -229,7 +281,7 @@ export function Viewer({
           <b>✓ 소장 중</b>
         ) : (
           <button
-            class="paction"
+            class="paction" disabled={!ready}
             onClick={() => {
               try {
                 save();
