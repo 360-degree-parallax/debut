@@ -36,6 +36,8 @@ export interface Rules {
   managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
+  guardThaw: { days: number; step: number; floor: number }; // DEC-164 G1
+  openUp: { rapport: number; guardMin: number; quietDays: number; good: number }; // DEC-164 G5
   guardCrackBands: { mid: number; high: number };
   soulmate: { combiMin: number; mutualDays: number; windowDays: number };
   loyalBands: number[];
@@ -331,6 +333,8 @@ export const RULES: Rules = {
   managerAge: v(r.managerAge),
   decay: v(r.relations.decay),
   hiLo: v(r.relations.hiLo),
+  guardThaw: v(r.relations.guardThaw),
+  openUp: v(r.relations.openUp),
   guardCrackBands: v(r.relations.guardCrackBands),
   soulmate: v(r.relations.soulmate),
   loyalBands: v(r.relations.loyalBands),

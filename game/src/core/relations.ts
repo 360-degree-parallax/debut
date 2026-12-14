@@ -97,3 +97,18 @@ export function decayOneDay(st: GameState, day: number, R: Rules): void {
     rel.battle = step(rel.battle, rel.lastContact.battle, R.decay.battle);
   }
 }
+
+/** 경계심이 최근 days일 안에 오른 적이 있나(DEC-164). 기록이 없으면 오른 적 없음. */
+export function guardRaisedWithin(rel: MgrRel, day: number, days: number): boolean {
+  return rel.guardUpDay !== undefined && day - rel.guardUpDay < days;
+}
+
+/** G1 믿음이 쌓이면 풀림(DEC-164): 주가 바뀌는 날(7의 배수) 신뢰 「높음」 + 최근 경계 상승 없음 → 경계 −step, floor 아래로는 안 내림. reclassify 뒤에 부름. */
+export function thawGuardWeekly(st: GameState, R: Rules): void {
+  const T = R.guardThaw;
+  if (st.day <= 0 || st.day % 7 !== 0) return;
+  for (const rel of Object.values(st.rel.mgr)) {
+    if (!rel.high?.rapport || rel.guard <= T.floor || guardRaisedWithin(rel, st.day, T.days)) continue;
+    rel.guard = Math.max(T.floor, rel.guard - T.step);
+  }
+}

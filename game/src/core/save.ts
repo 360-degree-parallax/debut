@@ -33,6 +33,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   8: (s) => ({ ...s, version: 9 }),
   // 9 → 10: POST 제안 기록(GameState.post)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
   9: (s) => ({ ...s, version: 10 }),
+  // 10 → 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  10: (s) => ({ ...s, version: 11 }),
 };
 
 export function serialize(st: GameState): string {

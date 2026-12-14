@@ -282,7 +282,7 @@ describe('저장', () => {
     decideConcept(st, 'ceo', null, R);
     pickTitle(st, 'mass', R);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(10);
+    expect(back.version).toBe(11);
     expect(back.team!.plans.at(-1)!.budget).toMatchObject({ level: 'big', verdict: 'approve' });
   });
   it('옛 저장(예산 칸 없음): 불러와도 기본 · 예산 단계 없음, 회의 중간 저장도 그대로 이어짐', () => {

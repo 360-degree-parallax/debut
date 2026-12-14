@@ -59,6 +59,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
         // 수첩 「최근 행동」(DEC-138): 톡 밖에서 관계가 바뀐 행동은 종류만 남김(톡은 talk.ts가 고른 답 글로 덮어씀)
         if (ev.kind !== 'chat') (st.talk ??= { expDay: -1, expN: 0, paid: [], recent: {} }).recent[d.member] = { key: `ev:${ev.id}`, kind: ev.kind, day: ev.day };
       }
+      if (d.axis === 'guard' && nv > rel.guard) rel.guardUpDay = ev.day; // DEC-164: 마지막 경계 상승 날
       rel[d.axis] = nv;
     } else if (d.kind === 'pair') {
       const rel = st.rel.pairs[pairKey(d.a, d.b)];

@@ -280,7 +280,7 @@ describe('양 · 라이벌 · 숨김 · 저장', () => {
     const st = newTestGame(22);
     for (let i = 0; i < 4; i++) day(st);
     act.feed.post(st, 'group', 'plain', 'night');
-    expect(SAVE_VERSION).toBe(10); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
+    expect(SAVE_VERSION).toBe(11); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
     const back = deserialize(serialize(st));
     expect(back.feed).toEqual(st.feed);
     const old = JSON.parse(serialize(st)); delete old.feed;
