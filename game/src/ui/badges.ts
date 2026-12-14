@@ -48,7 +48,7 @@ export function newsSegBadges(s: GameState): Record<SegKey, Badge> {
   return {
     mail: mailBadge(s, ['mail', 'system']),
     news: mailBadge(s, ['news']),
-    pulse: badgeOf(tasksView(s).length, (s.feed?.badge ?? 0) + u.posts),
+    pulse: badgeOf(tasksView(s).filter(t => t.kind !== 'draft').length, (s.feed?.badge ?? 0) + u.posts),
     buzz: badgeOf(0, u.buzz),
   };
 }

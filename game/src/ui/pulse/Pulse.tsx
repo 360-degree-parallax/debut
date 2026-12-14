@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import feedUi from '../../../data/feed-ui.json';
-import { fanProfile, fansView, feedNotice, feedUnread, feedView, officialLeft, reviewPlan, scheduledOfficial, tasksView, type DraftChoice, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
+import { fanProfile, fansView, feedNotice, feedUnread, feedView, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
@@ -18,6 +18,7 @@ import { Album } from './Album';
 import { store } from './store';
 import { Buzz, HeartIcon, PostSheet, ReactIcon, TaskCard } from '../Feed';
 import './pulse.css';
+import { WordReview } from './WordReview';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const P = feedUi.pulse;
@@ -68,7 +69,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = scrolls.current[tab]; }, [tab]);
   useEffect(() => {
     if (!top) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && top.t !== 'write') pop(); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && top.t !== 'write' && !document.querySelector('dialog[open]')) pop(); };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, [top]);
@@ -146,7 +147,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
         <div class="pu-layer">
           {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
           {top.t === 'fan' && <FanScreen s={s} run={run} id={top.id} nav={nav} back={pop} />}
-          {top.t === 'review' && <ReviewScreen s={s} run={run} uid={top.uid} back={pop} />}
+          {top.t === 'review' && <WordReview s={s} run={run} uid={top.uid} back={pop} />}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
           {top.t === 'album' && <AlbumScreen s={s} cut={top.cut} back={pop} />}
           {top.t === 'hub' && <HubScreen s={s} back={pop} go={push} />}
@@ -350,67 +351,6 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
       {f.posts.length === 0 ? <p class="pu-sub">{F.recentNone}</p> : (
         <ul class="feed-list pu-list inline"><PostList list={f.posts} empty={F.recentNone} nav={nav} /></ul>
       )}
-    </Screen>
-  );
-}
-
-/**
- * 멤버 글 검수: 비공개 원문 · 사진 · 확인할 단서 · 그대로 / 수정해서 / 막기 · 공개될 문구 · 맨 아래 최종 확인.
- * 고르기만으로는 올라가지 않음 — 최종 확인을 눌러야 엔진(act.feed.review)이 한 번만 처리. 이미 처리한 검수는 빈 화면(다시 눌러도 두 번 안 됨).
- */
-function ReviewScreen({ s, run, uid, back }: { s: GameState; run: Run; uid: string; back: () => void }) {
-  const V = P.review;
-  const plan = reviewPlan(s, uid);
-  const [choice, setChoice] = useState<DraftChoice | null>(null);
-  const [marked, setMarked] = useState<number[]>([]);
-  const done = useRef(false);
-  const cut = cutById(plan?.cutId);
-  const confirm = () => {
-    if (!choice || done.current || !plan) return;
-    done.current = true;
-    run((x) => act.feed.review(x, uid, choice));
-    back();
-  };
-  if (!plan) return <Screen title={V.title} back={back}><p class="pu-empty">{V.done}</p></Screen>;
-  const out = choice ? plan.publish[choice] : null;
-  return (
-    <Screen title={V.title} back={back} foot={(
-      <>
-        <p class="pu-sub">{V.note}</p>
-        <button class="primary pu-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? V.confirm : V.confirmPick}</button>
-      </>
-    )}>
-      <div class="pu-l1"><b>{plan.member}</b><span class="pu-role">{V.private}</span></div>
-      <p class="pu-quotebox">「{plan.original}」</p>
-      {plan.cutId && (
-        <div class="pu-attach"><h3 class="pu-h">{V.photo}</h3>
-          {cut ? <img class="pu-pic" src={cut.preview} alt={cut.alt} /> : null}
-          {plan.photoNote && <p class="pu-sub">{plan.photoNote}</p>}
-        </div>
-      )}
-      <p class="pu-sub ftask-deadline">{render(feedUi.review.deadline, { 날: String(plan.deadlineDay + 1), 이름: plan.member })}</p>
-      <h3 class="pu-h">{V.clues}</h3>
-      {plan.clues.length === 0 ? <p class="pu-sub">{V.cluesNone}</p> : (
-        <>
-          <ul class="pu-clues">
-            {plan.clues.map((c, i) => {
-              const on = marked.includes(i);
-              return <li key={c}><button class={`pu-clue${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setMarked(on ? marked.filter((x) => x !== i) : [...marked, i])}><i aria-hidden="true">{on ? '✓' : ''}</i>{c}</button></li>;
-            })}
-          </ul>
-          <p class="pu-sub">{V.cluesHint}</p>
-        </>
-      )}
-      <h3 class="pu-h">{V.pick}</h3>
-      <div class="pu-seg" role="radiogroup" aria-label={V.pick}>
-        {(['ok', 'fix', 'block'] as DraftChoice[]).map((c) => (
-          <button key={c} role="radio" aria-checked={choice === c} class={choice === c ? 'on' : ''} onClick={() => setChoice(c)}>{V[c]}</button>
-        ))}
-      </div>
-      <h3 class="pu-h">{V.publish}</h3>
-      <div class="pu-publish" aria-live="polite">
-        {!choice ? <span class="pu-sub">{V.pickFirst}</span> : out === null ? <span class="pu-sub">{V.blockText}</span> : <span>「{out}」</span>}
-      </div>
     </Screen>
   );
 }
