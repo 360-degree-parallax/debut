@@ -1,3 +1,5 @@
+import { readScoop, scoopList } from '../../core/scoop';
+import { ScoopDetail, ScoopList } from './Scoop';
 import { Snapshot, Verified, photoIds } from './PostMedia';
 import {portraitUrl} from '../Face';
 import {Pulse08} from '../FirstWeek08';
@@ -28,7 +30,7 @@ import { WordReview } from './WordReview';
 type Run = (f: (s: GameState) => unknown) => void;
 const P = feedUi.pulse;
 type Top = 'pulse' | 'buzz' | 'scoop';
-type Screen = { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group' } | { t: 'fans' };
+type Screen = { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group' } | { t: 'fans' };
 const TOPS: Top[] = ['pulse', 'buzz', 'scoop'];
 const TOP_LABEL: Record<Top, string> = { pulse: 'PULSE', buzz: 'BUZZ', scoop: 'SCOOP' };
 
@@ -108,7 +110,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     if (i >= 0 && i < tabs.length) go(tabs[i]!);
   };
 
-  const scoop = s.inbox.filter((x) => x.channel === 'news').slice(-40).sort((a, b) => Number(a.read) - Number(b.read) || b.day * 1440 + b.minute - (a.day * 1440 + a.minute));
+  const scoop = tab === 'scoop' ? scoopList(s) : [];
+  const article = top?.t === 'article' ? scoop.find(a => a.message.id === top.id) : undefined;
+  const openArticle = (id:string) => {
+    push({t:'article', id});
+    run(x => readScoop(x,id));
+  };
   return (
     <section class={`pane pane-news newspane pu t-${tab}`} data-news="pulse">
       <header class="pu-bar">
@@ -131,12 +138,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
           : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} /></div>
           : tab === 'scoop' ? (
             <div class="pulse">
-              <div class="pu-scooptop"><button class="ghost nh-read" disabled={scoopN === 0} onClick={() => run((x) => { x.inbox.forEach((m) => { if (!m.incident && m.channel === 'news') m.read = true; }); })}>{P.scoop.readAll}</button></div>
+              <div class="pu-scooptop">
+                <b>주요 소식</b>
+                <button class="ghost nh-read" disabled={!scoopN} onClick={()=>run(x=>readScoop(x))}>{P.scoop.readAll}</button>
+              </div>
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.scoop = (e.currentTarget as HTMLElement).scrollTop; }}>
-                <ul class="feed-list pu-list">
-                  {scoop.length === 0 && <li class="pu-empty">{P.scoop.empty}</li>}
-                  {scoop.map((m) => <li key={m.id} class={`bf bf-news pu-item${m.read ? '' : ' new'}`}>{!m.read && <i class="bf-dot" aria-hidden="true" />}<div class="bf-body">{item(m)}</div></li>)}
-                </ul>
+                <ScoopList articles={scoop} open={openArticle} empty={P.scoop.empty}/>
               </div>
             </div>
           ) : (
@@ -154,6 +161,9 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </div>
       {top && (
         <div class="pu-layer">
+          {top.t === 'article' && <Screen title="SCOOP" back={pop}>
+            {article ? <ScoopDetail a={article}>{article.incident && item(article.message)}</ScoopDetail> : P.scoop.empty}
+          </Screen>}
           {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
           {top.t === 'fan' && <FanScreen s={s} run={run} id={top.id} nav={nav} back={pop} />}
           {top.t === 'review' && <WordReview pulseEditor s={s} run={run} uid={top.uid} back={pop} />}
