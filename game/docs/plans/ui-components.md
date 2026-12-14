@@ -1,3 +1,60 @@
 # DEBUT! UI 컴포넌트
 
 [UX/UI·BX 통합 바이블](ux-bx-bible.md) §04의 공통 규격을 Preact에서 사용한다. 이 문서는 컴포넌트의 사용법과 실제 적용 범위를 관리한다. 색상과 간격의 원본은 [tokens.css](../../src/ui/tokens.css)다.
+
+## 카탈로그 열기
+
+저장소 루트에서 다음 명령을 실행한다. 이미 의존성을 설치했다면 설치 단계는 생략한다.
+
+```sh
+cd game
+npm ci
+npm run dev
+```
+
+출력된 로컬 주소 뒤에 `/design-system.html`을 붙인다. [카탈로그](../../design-system.tsx)는 [본편 모듈](../../src/ui/kit.tsx)과 [스타일](../../src/ui/kit.css)을 직접 사용한다. 예시의 순서·입력·확인 설정은 페이지 안에서만 바뀐다. 게임 저장·재화에 접근하지 않는다. 본편 빌드의 시작 화면에는 포함되지 않는다.
+
+## 사용 기준
+
+| 컴포넌트 | 입력과 동작 | 실제 사용처 |
+|---|---|---|
+| Button | 기본 type은 button. primary 반전, secondary 회색, quiet 글자, accent 운영 강조, inherit 기존 화면 외형을 사용한다. 제출할 때만 submit 지정 | 주간 목표, 보고서의 빼기, 시작 시트 하단 |
+| IconButton | label에 대상과 방향을 포함한다. 기호는 읽기에서 제외한다. 맨 위와 맨 아래에서 불가능한 방향은 disabled | 보고 순서 위·아래, 시트 닫기 |
+| CheckRow | checked와 onChange(boolean)를 연결한다. 라벨 전체를 눌러 전환하며 키보드 Space로도 선택할 수 있다. | 시작 전 확인 생략 설정 |
+| Sheet | 열릴 때 마운트하고 onDismiss에서 닫거나 이전 단계로 돌아간다. Escape·바깥 클릭과 초점 복귀를 제공한다. 닫기 버튼은 자식으로 제공한다. | 오늘 일정 확인. 뒤로가기 이력·드래그·멤버 상세는 Preflight에서 처리 |
+| Tabs | items의 id는 인스턴스 안에서 고유하다. value와 onSelect를 함께 갱신한다. 좌우 방향키, Home, End 지원 | 카탈로그 정상·주의·실행 불가 |
+| Card | 독립적인 한 덩어리를 묶는 비대화형 면. 내부에 필요한 버튼을 둔다. | 카탈로그 합동 연습 |
+| Field | label과 입력을 연결한다. hint보다 error를 먼저 읽는다. 길이·공백·부적절한 이름 검증은 호출 화면이 맡는다. | 카탈로그 예시 입력 |
+| Notice | 정보와 주의는 status, 차단은 alert로 알린다. 본문에 원인과 해결 행동을 쓴다. | 카탈로그 일정 상태 |
+| Toast | 메시지가 없어도 마운트를 유지한다. 호출 화면이 메시지를 지우고 타이머를 정리한다. 필수 확인은 시트로 보낸다. | 카탈로그 적용·순서 변경 결과 |
+
+## 조합 예시
+
+```tsx
+import { Button, CheckRow, IconButton, Sheet } from './kit';
+
+function Confirm({checked, change, cancel, apply}: {
+  checked: boolean;
+  change: (next: boolean) => void;
+  cancel: () => void;
+  apply: () => void;
+}) {
+  return <Sheet label="일정 확인" onDismiss={cancel}>
+    <IconButton label="닫기" onClick={cancel}>×</IconButton>
+    <CheckRow checked={checked} onChange={change}>
+      다음부터 주의할 일이 없으면 바로 시작
+    </CheckRow>
+    <Button variant="accent" onClick={apply}>오늘 일정 시작</Button>
+  </Sheet>;
+}
+```
+
+확인란은 임시 상태를 바꾼다. 취소 시 버리고 시작 시에만 반영한다. 경고나 충돌이 생기면 저장한 생략 설정보다 경고가 우선한다. [실제 적용](../../src/ui/Preflight.tsx)에서 화면 진입·복귀와 실행 판정을 확인한다.
+
+## 터치와 검증
+
+- 체크 표식은 20px로 유지하고 실제 input과 아이콘 버튼의 가로·세로를 최소 44px로 잡는다. `::before`로 버튼 밖을 덮지 않는다. 인접한 칸의 이벤트가 겹치지 않아야 한다.
+- 주간표에서 ‘회복’을 선택한 뒤 다른 목표도 독립적으로 선택할 수 있어야 한다. 결재에서 항목을 아래로 옮기면 첫 줄과 제목도 함께 바뀌어야 한다. 마지막 항목의 아래로는 비활성이다.
+- 본편은 `npm run check`와 `npm run check-layout`을 실행한다. 화면 통과 여부와 별도로 출력 끝의 44px 미달 항목을 읽는다.
+- 카탈로그는 개발 서버를 켠 채 Playwright와 Chromium이 설치된 환경에서 `node tests/ui-kit.browser.mjs http://localhost:5173/design-system.html`로 검사한다. 다른 포트는 실제 주소로 바꾼다. 시스템 Chromium을 쓸 때는 CHROMIUM_PATH를 지정할 수 있다.
+- 2026.12.15 · [PR #75](https://github.com/360-degree-parallax/debut/pull/75) · 공통 9종과 사용 예 등록. 4종을 본편 3개 화면에 우선 적용했다. 기존 서비스 고유 색상과 하단 탭 구조는 유지한다.

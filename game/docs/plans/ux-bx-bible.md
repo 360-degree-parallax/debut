@@ -46,6 +46,8 @@
 
 [기본 토큰](../../src/ui/tokens.css) · [CSS 적용 순서](../../src/ui/css-order.ts) · [공통 보정](../../src/ui/uxui.css) · [좁은 화면](../../src/ui/ux-small.css)
 
+[공통 UI 컴포넌트와 실행 예](ui-components.md) · [Preact 원본](../../src/ui/kit.tsx) · [공통 스타일](../../src/ui/kit.css)
+
 ### 색과 재질
 
 | 역할 | 구현 기준 | 사용 판단 |
@@ -221,7 +223,7 @@
 |---|---:|---:|---:|---:|---:|---:|
 | 화면 검사 통과 | 302 | 301 | 303 | 302 | 304 | 303 |
 
-**터치 영역은 별도 경고가 있다.** 6개 폭 모두 진행 중 입력 요소 20px, 375px 이상에서는 보고서 순서 변경 ↓ 34px, 320px에서는 회복 34px이 관측됐다. [확인 시트](../../src/ui/Preflight.tsx)의 입력 요소는 감싸는 라벨까지 실제로 눌리는 범위를 재고, [보고서](../../src/ui/MonthBook.tsx)의 순서 버튼과 회복 버튼은 옆 동작을 잘못 누르지 않는지 확인한다. 이 수치는 허용 예외가 아니다. 이번 문서 작업에서 게임 UI는 변경하지 않았다.
+**터치 영역 후속 수정 · 12.15**　초기 측정에서 [시작 전 확인](../../src/ui/Preflight.tsx) 입력 요소 20px, [보고서](../../src/ui/MonthBook.tsx) 순서 변경 버튼 34px, 320px [주간표](../../src/ui/Studio.tsx) 회복 버튼 34px이 발견됐다. 공통 컴포넌트로 입력·조작 영역을 최소 44×44px로 맞췄다. 체크 표시 자체는 20px로 유지한다. 이 표와 §05 이미지는 변경 전 기준판의 자료다. 새 화면을 만들 때는 [검수 절차](ui-components.md#터치와-검증)에 따라 실제 요소의 크기와 동작을 확인한다.
 
 <a id="sources"></a>
 
@@ -233,5 +235,6 @@
 | 12.13 | 홈 A, 대본 로그, 서비스 분리·통합, 수첩 | [홈 시안](../../../07-ideation/home-preview.html) · [소셜 시안](../../../07-ideation/social-flow-preview.html) · [통화](prototypes/link-call.html) · [수첩](../../../07-ideation/notebook-upgrade-2026-12-13.md) · [대본 원안](../../../07-ideation/story-script-log-2026-12-13.md) |
 | 12.14 | 사원증, A2, 시작 전 시트, 업무·멤버·관계·기록·대본, PULSE 단서 검수 | [인계](../../../09-handoff/claude-ux-2026-12-14.md) · [전체 시안 폴더](../../../07-ideation/ux-2026-12-14/) · [PULSE](../../../07-ideation/ux-2026-12-14/DEBUT-PULSE.html) · [첫 주 #52](https://github.com/360-degree-parallax/debut/pull/52) |
 | 12.15 | 첫 통합본. 실제 화면 18개, 교체·보류 근거, 검수 결과 연결 | [기준판](https://github.com/360-degree-parallax/debut/tree/977dc57d476deeb5bdc6966cbac897eaa6fe7f88) · [이전 자료 정리 #72](https://github.com/360-degree-parallax/debut/pull/72) · [통합 #74](https://github.com/360-degree-parallax/debut/pull/74) |
+| 12.15 | 컴포넌트 9종 및 카탈로그, 시작 확인·주간 목표·보고 순서 터치 개선 | [공통 UI](ui-components.md) · [#75](https://github.com/360-degree-parallax/debut/pull/75) |
 
 시안의 색·수치는 당시 예시다. 최신 대사와 에셋 원본은 [작업별 바이블](../../../AGENTS.md#작업별-바이블)에서 찾는다. 제거된 구시안은 Git 기록으로 연결한다. 새 판을 만들 때 이 경로에서 갱신하고, 교체되는 부분과 계속 쓰는 부분을 나눠 적는다.
