@@ -3,7 +3,8 @@ import type { GameState } from '../../core/model';
 import { reviewPlan, type DraftChoice } from '../../core/feed';
 import { availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
 import { cutById } from '../../core/pulsePhotos';
-import { R } from '../../game';
+import { F, R } from '../../game';
+import { weekendResearch } from '../../core/weekend-research';
 import { Pfp } from '../Pfp';
 import './word-review.css';
 
@@ -90,7 +91,18 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { vers
   </div>;
 }
 
-export function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?:string; close:()=>void; compare?:(id:string)=>boolean}) {
+export function WeekendResearch({s, run}: {s:GameState; run:Run}) {
+  const [open, setOpen] = useState(false);
+  const progress = weekendResearch(s, F);
+  if (!progress) return null;
+  return <section class="st-sec st-box">
+    <b>주말 매니저 일정</b>
+    <button onClick={()=>setOpen(true)}>검수 자료 찾기　{progress.found} / {progress.total}　›</button>
+    {open && <Evidence s={s} run={run} close={()=>setOpen(false)} />}
+  </section>;
+}
+
+function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?:string; close:()=>void; compare?:(id:string)=>boolean}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [filter,setFilter] = useState(0);
   const [current,setCurrent] = useState<Source>();
@@ -100,7 +112,7 @@ export function Evidence({s, run, token, close, compare}: {s:GameState; run:Run;
   const start = useRef<{x:number;y:number;handle:boolean} | undefined>(undefined);
   const all = availableSources(s);
   const saved = all.filter(c=>recorded(s,c.id));
-  const [archive,setArchive] = useState(!token||!saved.length);
+  const [archive,setArchive] = useState(!compare || !saved.length);
   const rows = (archive ? all : saved).filter(c=>!filter || (c.member ? 2 : 1)===filter);
   const show = (c?: Source) => { setError(''); setCurrent(c); setReading(undefined); setLine(undefined); };
   const turn = (delta:number) => {

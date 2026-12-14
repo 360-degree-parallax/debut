@@ -22,7 +22,7 @@ const fmt = (n: number, sign = false) => (sign && n > 0 ? '+' : '') + n.toLocale
 const won = (n: number, sign = false) => fmt(n, sign) + '원';
 const clock = (m: number) => [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
 const tone = (n: number) => n < 0 ? 'ws-down' : n > 0 ? 'ws-up' : '';
-export function Face({id}:{id:string}) {
+function Face({id}:{id:string}) {
   const path = bodyStillPath(id);
   return <span class="ws-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)}/> : <MemberFace id={id} size={40}/>}</span>;
 }

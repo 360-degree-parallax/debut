@@ -119,7 +119,7 @@ export function Notebook({ s, run, goRoom, want, scene, start }: { s: GameState;
         ))}
       </nav>
       <div class="nb-body">
-        {tab === 'task' && <TaskTab s={s} scene={scene} pick={id=>{setPick(id);setTab('member');}}/>}
+        {tab === 'task' && <TaskTab s={s} scene={scene} />}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} />}

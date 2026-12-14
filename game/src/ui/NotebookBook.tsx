@@ -1,11 +1,4 @@
 import { availableSources, recorded } from '../core/wordReview';
-import { available,draft,ST,weekNo,weeklyProgress } from '../core/studio';
-import { todayGoal } from '../core/today';
-import { cardTitle } from '../core/hand';
-import { tasksView } from '../core/feed';
-import { memberCards } from './notebook-view';
-import { Face } from './WorkSummary';
-import { dayTitle } from './chapter';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
 import { BOOK_UI } from '../core/book';
@@ -38,9 +31,9 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
 }
 
 /** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
-export function TaskTab({ s, scene, pick }: { pick?:(id:string)=>void; s: GameState; scene?: SceneBook }) {
-  if(!scene)return <Desk s={s} pick={pick}/>;
-  const lead=leadFirst(scene.tasks,scene.active);
+export function TaskTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
+  const records = availableSources(s).filter(c => recorded(s, c.id));
+  const lead = scene ? leadFirst(scene.tasks, scene.active) : [];
   const today = !lead.some((l) => l.key === 'schedule');
   return (
     <div class="nb-task">
@@ -52,7 +45,10 @@ export function TaskTab({ s, scene, pick }: { pick?:(id:string)=>void; s: GameSt
       )}
       {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
       <TodoLedger s={s} />
-      <PulseRecords s={s}/>
+      {records.length > 0 && <details class="nb-leaf" style={{ '--ink': BOOK_UI.defaultColor } as never}>
+        <summary>PULSE 검토 기록　{records.length}</summary>
+        {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
+      </details>}
     </div>
   );
 }
@@ -94,7 +90,7 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
       <h3 class="nb-sh">{U.head}</h3>
       {days.length ? days.map((d) => (
         <section key={d.day} class="nb-seen" data-day={d.day}>
-          <h4>DAY {String(d.day+1).padStart(2,'0')}<small>{dayTitle(d.day+1)}</small></h4>
+          <h4>DAY {d.day + 1}</h4>
           <ul>
             {d.ids.map((id) => (
               <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter || id}</button></li>
@@ -125,47 +121,4 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
       ))}
     </section>
   );
-}
-function Desk({s,pick}:{s:GameState;pick?:(id:string)=>void}) {
-  const week=s.studio?.week===weekNo(s)?s.studio:available(s,R)?draft(s,R):null;
-  const goal=todayGoal(s,R);
-  const deadlines=tasksView(s).filter(x=>x.deadlineDay===s.day);
-  const cards=s.hand?.day===s.day?s.hand.cards.filter(c=>c.expires===s.day&&c.kind==='chance'&&!s.studio?.jobs.some(j=>j.card===c.uid)):[];
-  const total=deadlines.length+cards.length;
-  return <div class="desk">
-    <div class="desk-title"><b>DAY {String(s.day+1).padStart(2,'0')}</b>　매니저 수첩</div>
-    <div class="ws-paper">
-      <div class="ws-row"><b>오늘 마감</b><small>{total?total+'건':'마감 없음'}</small></div>
-      {deadlines.map(t=><div class="ws-row" key={t.uid}>{t.member} 글 검수<small>PULSE</small></div>)}
-      {cards.map(c=><div class="ws-row" key={c.uid}>{cardTitle(c)}<small>HOME</small></div>)}
-    </div>
-    <div class="desk-title">멤버 컨디션</div>
-    <div class="desk-row"><span/><small>체력</small><small>멘탈</small><small>의욕</small></div>
-    {memberCards(s,R).map(m=><button class="desk-row" key={m.id} onClick={()=>pick?.(m.id)}>
-      <span><Face id={m.id}/>{m.name}</span>
-      {m.bars.map((bar,i)=><span key={bar.label}><meter aria-label={bar.label} min="0" max="100" value={bar.pct}/><small>{m.state[i]?.word}</small></span>)}
-    </button>)}
-    <div class="desk-title">이번 주 목표</div>
-    <div class="ws-row">{week?ST.goals[week.goal]:goal.name}<b>{week?(weeklyProgress(week).reached?'달성':'진행 중'):goal.done?'완료':'진행 중'}</b></div>
-    {goal.avg!==null&&goal.target!==null&&<div class="desk-ready">
-      <div class="desk-title">데뷔 준비도</div>
-      <div class="ws-row">{goal.name}<small>{goal.done?'완료':'D−'+Math.max(0,goal.left)}</small></div>
-      <div class="ws-row">본업 평균<b>{goal.avg} / {goal.target}</b></div>
-      <meter aria-label="본업 평균" min="0" max={goal.target} value={goal.avg}/>
-      {goal.popTarget!==null&&goal.pop!==null&&<><div class="ws-row">인기<b>{goal.pop} / {goal.popTarget}</b></div>
-        <meter aria-label="인기" min="0" max={goal.popTarget} value={goal.pop}/></>}
-    </div>}
-    <TodoLedger s={s}/>
-    <PulseRecords s={s}/>
-  </div>;
-}
-
-function PulseRecords({s}:{s:GameState}){
-  const records = availableSources(s).filter(c => recorded(s, c.id));
-  return <>
-      {records.length > 0 && <details class="nb-leaf" style={{ '--ink': BOOK_UI.defaultColor } as never}>
-        <summary>PULSE 검토 기록　{records.length}</summary>
-        {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
-      </details>}
-  </>;
 }
