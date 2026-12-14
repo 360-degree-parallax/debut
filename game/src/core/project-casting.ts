@@ -1,3 +1,4 @@
+import encounters from '../../data/casting-pairs.json';
 import scripts from '../../data/project-casting.json';
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
@@ -71,6 +72,20 @@ export function castingBrief(st:GameState,month:number,job:string) {
     pitch:swap?brief.alternatePitch:brief.pitch};
 }
 
+// 배정 방향별 첫 갈등을 그 계약에 남긴다. 이후 배정으로 당시 상대를 다시 추정하지 않는다.
+const encounterKey=(pair:string)=>'personal:encounter:'+pair+':';
+export function castingEncounter(s:GameState,month:number,extra=false) {
+  const member=bookedMember(s,month,extra);
+  if(!member) return;
+  const id=contractKey(month,extra)+member;
+  const key=(Object.keys(encounters) as (keyof typeof encounters)[]).find(pair=>
+    pair.startsWith(member+':') && s.processed.includes(encounterKey(pair)+id));
+  if(!key) return;
+  const [title,...lines]=encounters[key];
+  const peer=key.split(':')[1];
+  return {title,lines,peer};
+}
+
 type Action = 'repeat'|'return'|'share'|'first'|'regular';
 export function castingPlan(st:GameState,month:number,job:string,member:string) {
   const brief=castingBrief(st,month,job);
@@ -125,7 +140,12 @@ export function confirmCasting(st:GameState,month:number,job:string,member:strin
     contacts:[{kind:'mgr',member,axis:'rapport'},...(action==='share'||action==='return'
       ? [{kind:'pair' as const,a:member,b:peer,axis:'combi' as const}]:[])],memories:[]},R).applied) return false;
   st.processed.push((extra?'personal:extraDate:':'personal:date:')+month+':'+day);
-  if (action==='repeat') st.processed.push('personal:missed:'+month+':'+peer,'personal:source:'+month+':'+peer+':'+member);
+  if (action==='repeat') {
+    st.processed.push('personal:missed:'+month+':'+peer,'personal:source:'+month+':'+peer+':'+member);
+    const pair=member+':'+peer;
+    const prefix=encounterKey(pair);
+    if(Object.hasOwn(encounters,pair) && !st.processed.some(k=>k.startsWith(prefix))) st.processed.push(prefix+id);
+  }
   if (action==='return') st.processed.push('personal:repaired:'+lost+':'+member);
   const from=action==='repeat'?peer:member;
   const who=from as keyof typeof scripts.missed;

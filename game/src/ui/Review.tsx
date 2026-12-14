@@ -1,4 +1,4 @@
-import { assigned, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
+import { assigned, castingEncounter, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
 import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
@@ -128,6 +128,7 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
   const plan = member && castingPlan(s,rep.month,offer.id,member.id);
   const message = s.inbox.find(m=>m.id===contractKey(rep.month,extra)+booked+':reply');
   const sender = s.members.find(m=>m.id===message?.from);
+  const scene=booked && castingEncounter(s,rep.month,extra);
   const dateLabel = (d:number) => 'DAY '+(rep.month*R.idol.monthDays+d);
   return <section class="rv-panel" aria-label="다음 달 개인 활동">
     <div class="rv-head"><b>{brief.repeat?'재섭외':extra?'추가 섭외':'다음 달 개인 활동'}</b><small>{booked?'확정':'선택 사항'}</small></div>
@@ -142,6 +143,14 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
     {booked ? <>
       <b>{member?.name} · 참여 확정</b>　{dateLabel(bookedDate(s,rep.month,extra))}
       {message && sender && <p class="rv-brief"><b>{sender.name}</b>　{message.text}</p>}
+      {scene && <details class="rv-story" open>
+        <summary><small>일정 확정 후 · {member?.name} × {s.members.find(m=>m.id===scene.peer)?.name}</small>
+          <b>{scene.title}</b></summary>
+        {scene.lines.map((line,i)=>{
+          const split=line.indexOf('　');
+          return <p key={i}>{split<0?line:<><b>{line.slice(0,split)}</b>{line.slice(split)}</>}</p>;
+        })}
+      </details>}
     </> : <>
       <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
       <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{taken===d && ' · 마감'}</button>)}</div>
