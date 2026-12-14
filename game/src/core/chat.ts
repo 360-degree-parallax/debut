@@ -26,6 +26,7 @@ import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
+import { isFirstTeam } from '../text/link-voice';
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
 
@@ -226,7 +227,12 @@ export function voice(st: GameState, who: string | null, v: Variants, vars: Reco
   if (m) {
     const card = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
     const lv = st.chat?.warn[m.id]?.lv ?? 0;
-    if ((card.short || lv >= 1) && parts.length > 1) parts = parts.slice(0, 1); // 말수 낮음 · 단절 신호 → 한 줄
+    if ((card.short || lv >= 1) && parts.length > 1) {
+      // 말수 낮음 · 단절 신호 → 한 줄. 첫 팀은 용건(묻는 말)이 뒤에 있으면 그 줄을 남김(V5.1: 요청 · 약속 보존)
+      const ask = isFirstTeam(m.id, R) && !parts[0]!.includes('?') ? parts.find((x) => x.includes('?')) : undefined;
+      parts = ask ? [ask] : parts.slice(0, 1);
+    }
+    if (m.id === 'T03' && isFirstTeam(m.id, R)) parts = parts.map((p) => p.replace(/\s*ㅎㅎ+/g, '').trim()).filter(Boolean); // 도하는 ㅎㅎ 금지
     if (lv >= 1) parts = parts.map((p) => p.replace(/\s*(ㅎㅎ|ㅋㅋ|!+)$/, '').replace(/!/g, '.'));
   }
   return parts;

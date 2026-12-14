@@ -3,6 +3,7 @@
 import type { Rules } from '../core/config';
 import type { Channel, GameState, Member } from '../core/model';
 import { band3, mgrType, stage, type Band3 } from '../core/relations';
+import { cardAddress, isFirstTeam, type Chan } from './link-voice';
 
 export type Register = '합쇼' | '해요';
 
@@ -41,9 +42,11 @@ export function voiceCard(st: GameState, m: Member, ctx: VoiceContext, R: Rules)
 
   // 말높이: 단계 0 또는 가드 높음 또는 격식 높음 → 합쇼. 공개(단톡)는 공식 쪽.
   const register: Register = stg === 0 || bands.guard === '높음' || speech.formal === '높음' ? '합쇼' : '해요';
-  // 호칭: 친근 호칭은 별도 합의 사건이 필요 → 지금은 늘 '매니저님'
-  const address = '매니저님';
-  const laugh = ctx.private && !ctx.serious && chemiHigh && bands.guard === '낮음' && bands.mental !== '낮음'
+  // 호칭: 사적 호칭은 플레이어가 허용한 멤버만(기본 '매니저님', 단톡 · 공식은 늘 '매니저님'). 비중으로 고르는 건 link-voice.pickAddress.
+  const chan: Chan = ctx.channel === 'dm' ? 'dm' : 'group';
+  const address = cardAddress(st, m.id, chan, stg, R);
+  const laugh = !(m.id === 'T03' && isFirstTeam(m.id, R)) // 도하는 ㅎㅎ를 쓰지 않음(V5.1)
+    && ctx.private && !ctx.serious && chemiHigh && bands.guard === '낮음' && bands.mental !== '낮음'
     && (speech.play !== '낮음' || speech.express === '높음');
   const short = bands.talk === '낮음' || bands.stamina === '낮음';
   const split = bands.talk === '높음' && bands.stamina !== '낮음' && ctx.channel === 'dm';

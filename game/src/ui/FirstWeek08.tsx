@@ -3,14 +3,11 @@ import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import type {Job,StudioState} from '../core/studio';
 import {issue} from '../core/studio';
-import {studies} from '../core/week-plan';
-import {firstWeekend,introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
+import {PersonalWeekend} from './PersonalWeekend';
+import {introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
 import {FaceCrop} from './DayParts';
 import {WeekGrid} from './WeekGrid';
 import {act,R} from '../game';
-import {weekday} from '../core/calendar';
-import {WeekendResearch} from './pulse/WordReview';
-import {gateDay} from './VigorGate';
 import {editIntro} from '../core/tutscene';
 import {timeOpen,officialLeft} from '../core/feed';
 
@@ -56,27 +53,9 @@ function GuidedGrid({s,w,joint,put,start}:Props){
 
 
 type SceneProps={s:GameState;run:(f:(x:GameState)=>void)=>void};
-const days=[['빵집','조조 영화'],['친구와 네 컷','음반점'],['빨래방','산책'],['라디오','동네 상영회']];
 export function Weekend08({s,run}:SceneProps){
- const day=s.day,sat=weekday(day,s.calendar!)===5;
- return <section class="today pane pane-today is-scene"><div class="fw8-card fw8-rest">
-   <header><b>매니저 휴무</b><em>{sat?'토요일':'일요일'}</em></header>
-   <h2>오늘은 개인 일정만 있어요.</h2>
-   <p>비워 둔 시간에는 쉬어요. 회사 비용은 들지 않아요.</p>
-   {['오전','오후'].map((time,i)=>{
-     const index=(sat?0:2)+i;
-     const selected=s.firstWeek08!.personal[index]||'휴식';
-     return <section key={time}><b>{time}</b><div class="fw8-actions">{[...days[index]!,'휴식',...studies.map(x=>x.label)].map(label=>
-       <button key={label} aria-pressed={selected===label} onClick={()=>run(x=>{
-         if(x.day===day&&firstWeekend(x))x.firstWeek08!.personal[index]=label;
-       })}>{label}</button>)}</div></section>
-   })}
-   <WeekendResearch s={s} run={run}/>
-   <button class="primary" onClick={()=>gateDay(s,run,x=>{if(x.day===day&&firstWeekend(x))act.endDay(x)})}>
-    {sat?'일요일로':'월요일 출근'}　›</button>
- </div></section>;
+ return <section class="today pane pane-today is-scene"><PersonalWeekend key={s.day} s={s} run={run}/></section>;
 }
-
 
 export function Pulse08({s,run}:SceneProps){
  const w=s.firstWeek08!;

@@ -12,6 +12,7 @@ export interface FirstWeek08 {
  review?: 'requested'|'team'|'name';
  decision?: 'keep'|'posted';
  personal: string[];
+ weekend?: import('./weekend').WeekendState;
 }
 export function beginWeek08(s:GameState,F:Fixture,edition?:"B"){
  if(s.day!==0 || s.firstWeek08 || !s.opening?.t4?.script)return;

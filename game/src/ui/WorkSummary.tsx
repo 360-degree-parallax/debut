@@ -146,7 +146,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   const tired=s.members.find(m=>band3(m.state.stamina,R.bandEdges)==='낮음');
   const night=nightView(s,R);
   const off=personalDay(s);
-  const personal=(day:number,half:string)=>s.studio?.personal?.[day%7+'-'+half]??'휴식';
+  const personal=(day:number,half:string)=>s.studio?.personal?.[day%7+'-'+half]??'개인 시간';
   const dayLog='오전 '+personal(s.day,'am')+'　·　오후 '+personal(s.day,'pm');
   const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
@@ -159,7 +159,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
   </button>);
   return <div class="ws night"  ref={top}>
-    <div class="ws-scene ws-night"  style={{backgroundImage:'url('+portraitUrl('studio/night.webp')+')'}}>
+    <div class="ws-scene ws-night"  style={{backgroundImage:'url('+portraitUrl(off?'weekend/room.webp':'studio/night.webp')+')'}}>
       <h2>오늘의 정산</h2><div><small>{off?'매니저 휴무':clock(s.minute)+'　연습실'}</small><p>{off?dayLog:epilogue(cards)}</p></div>
     </div>
     <div class="ws-paper">
