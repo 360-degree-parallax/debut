@@ -1,3 +1,4 @@
+import {portraitUrl} from '../Face';
 import {Pulse08} from '../FirstWeek08';
 import {pulseReadable} from '../../core/feed';
 // PULSE 하단 탭 화면(승인안 2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글. 글은 data/feed-ui.json pulse(자리글, Codex).
@@ -49,6 +50,8 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const badge = open ? s.feed?.badge ?? 0 : 0;
   const u = feedUnread(s);
   const tasks = open ? tasksView(s) : [];
+  const intro = !!s.firstWeek08 && s.firstWeek08.decision !== 'posted' &&
+    (s.day===4 || (s.day>=7 && !!s.firstWeek08.draft));
   const notice = open ? feedNotice(s, R) : null;
   const scoopN = unreadMail(s, ['news']);
   const count: Record<Top, number> = { pulse: open ? tasks.length + u.posts : 0, buzz: open ? u.buzz : 0, scoop: scoopN };
@@ -137,12 +140,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             </div>
           ) : (
             <div class="pulse">
-              {notice && <Notice n={notice} open={() => openNotice(notice)} />}
+              {notice && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
-                {s.firstWeek08 && (s.day===4 || (s.day>=7 && s.firstWeek08.draft && s.firstWeek08.decision!=='posted')) && <Pulse08 s={s} run={run}/>}
+                {intro && <Pulse08 s={s} run={run}/>}
                 <ul class="feed-list pu-list">
                   {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
-                  <PostList list={feedView(s, R, 'all')} empty={P.empty.feed} nav={nav} />
+                  <PostList list={feedView(s, R, 'all')} empty={intro || tasks.length ? '' : P.empty.feed} nav={nav} />
                 </ul>
               </div>
             </div>
@@ -181,7 +184,7 @@ function Notice({ n, open }: { n: FeedNotice; open: () => void }) {
 }
 
 function PostList({ list, empty, nav }: { list: PostView[]; empty: string; nav: Nav }) {
-  if (!list.length) return <li class="pu-empty">{empty}</li>;
+  if (!list.length) return empty ? <li class="pu-empty">{empty}</li> : null;
   return <>{list.map((p) => <li key={p.id} class="bf pu-item"><PostRow p={p} nav={nav} /></li>)}</>;
 }
 
@@ -194,6 +197,18 @@ function Avatar({ p, size }: { p: { kind: 'official' | 'member' | 'fan'; authorI
 }
 const hue = (k: string) => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
+function PostMedia({p}:{p:PostView}){
+  const video=p.photo==='단체 연습 영상';
+  if(p.kind!=='official'||(!video&&p.photo!=='프로필 4장'))
+    return <div class="pu-photo"><span>{p.photo}</span></div>;
+  // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
+  return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
+    style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
+    {['T01','T02','T03','T20'].map(id=><img key={id} src={portraitUrl('roster/pixel/member-bust/'+id+'/neutral.webp')} alt=""/>)}
+    <span>{p.photo}</span>
+  </div>;
+}
+
 /** 글 한 건: 39px 프사 · 표시명 · 역할 / 핸들 · 시각 · 본문 · 원글 인용 · 반응 수 · 반응 보기. 카드 배경 없이 구분선만. */
 function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }) {
   const PT = P.post;
@@ -205,7 +220,7 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
           <span class="pu-l1"><b>{p.author}</b><span class="pu-role">{p.role}</span></span>
           <span class="pu-sub">{p.handle ? `@${p.handle} · ` : ''}{p.when}</span>
         </button>
-        {p.photo && <div class="pu-photo"><span>{p.photo}</span></div>}
+        {p.photo && <PostMedia p={p}/>}
         <p class="pu-text">{p.text}</p>
         {p.quote && <QuoteBox q={p.quote} open={() => nav.openPost(p.quote!.id)} />}
         {!detail && (p.likes > 0 || p.comments > 0) && (

@@ -181,3 +181,85 @@
 .wrap.app .pu .pu-cta, .wrap.app .pu .postsheet .ps-acts .primary { background: #c2a6ff !important; color: #1a1030 !important; border: 0 !important; }
 .wrap.app .pu .pu-cta:disabled, .wrap.app .pu .postsheet .ps-acts .primary:disabled { background: #303035 !important; color: #aaa9b1 !important; }
 .wrap.app .pu .ftask-opts .primary { background: #c2a6ff !important; color: #1a1030 !important; border-color: #c2a6ff !important; }
+
+/* 공통 브랜드와 메뉴. 세 탭의 알림 색과 44px 터치 영역을 유지한다. */
+.wrap.app .pu .pu-bar {background:linear-gradient(105deg,#231e30,#141418 70%);border:0}
+.pu .pu-logo {gap:7px;transform:skew(-9deg)}
+.pu .pu-logo svg {width:29px;height:29px;stroke-width:2.6}
+.pu .pu-logo b {font-size:21px;font-weight:900;letter-spacing:-.04em}
+.wrap.app .pu .pu-bar-r {gap:0;margin-right:-6px}
+.pu [data-pulse-write] span {display:grid;place-items:center;width:32px;height:30px;border-radius:10px;background:var(--pu-ac);color:#20172e;font:500 23px/1 var(--font-body)}
+.wrap.app .pu .pu-subtabs {background:#19191e;margin:0;padding:0 3%;border-color:#302e36}
+.wrap.app .pu .pu-subtabs button {font-size:13px;letter-spacing:.035em;font-weight:700;position:relative;border:0;background:transparent;gap:4px}
+.pu .pu-subtabs .t-pulse{--channel:#c5aaff}
+.pu .pu-subtabs .t-buzz{--channel:#9de2cb}
+.pu .pu-subtabs .t-scoop{--channel:#ffd077}
+.wrap.app .pu .pu-subtabs button.on {color:var(--channel)}
+.pu .pu-subtabs .on:after {content:"";height:3px;position:absolute;bottom:0;left:15%;right:15%;border-radius:4px 4px 0 0;background:var(--channel)}
+.pu .pu-subtabs .cn {margin:0;min-width:16px;padding:0 4px;border-radius:7px;font-size:11px;line-height:16px}
+.wrap.app .pu .pu-notice {font-size:13px;background:#211e2b;border:0}
+.pu .pu-notice .pu-dot {box-shadow:0 0 0 3px #c2a6ff1f;margin-right:3px}
+
+/* 첫 인사. 초안, 검수, 게시 순서대로 필요한 조작만 보인다. */
+.wrap.app .pu .pu-intro {
+  flex:none;align-self:center;width:min(100%,540px);margin:0;padding:14px min(4.5%,22px) 10px;
+  background:var(--pu-bg);border:0;border-radius:0;color:var(--pu-tx);word-break:keep-all;overflow:visible;
+}
+.pu .pu-intro :is(.pi-meta,.pi-file,.pi-from,.pi-row) {display:flex;align-items:center;gap:8px}
+.pu .pu-intro .pi-meta {justify-content:space-between;margin-bottom:12px}
+.pu .pu-intro small {color:var(--pu-sub);font-size:12px;display:block}
+.wrap.app .pu .pu-intro h2 {color:#faf9ff;text-align:left;font-size:20px;line-height:1.22;letter-spacing:-.03em;margin:3px 0 0}
+.pu .pu-intro h2 span {color:var(--pu-ac)}
+.wrap.app .pu .pu-intro button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #414048;background:#242429;border-radius:12px;font:600 13px/1.4 var(--font-body);padding:8px 6px;color:#f4f3f9;word-break:keep-all;text-wrap:balance}
+.pu .pu-intro button svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round}
+.wrap.app .pu .pu-intro .pi-keep,.wrap.app .pu .pi-file button {flex:none;color:#cdc9d6;background:none;border:0;font-size:12px;padding:0}
+.pu .pi-cast {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px}
+.pu .pi-cast>div {--tint:#9284b0}
+.pu .pi-cast>div:nth-child(2) {--tint:#a26782}
+.pu .pi-cast>div:nth-child(3) {--tint:#6d90a8}
+.pu .pi-cast>div:nth-child(4) {--tint:#b18a5d}
+.pu .pi-photo {position:relative;display:grid;place-items:end center;height:clamp(66px,10.5dvh,115px);overflow:hidden;border-radius:12px;background:linear-gradient(150deg,var(--tint),#242330);margin-bottom:4px}
+.pu .pi-photo img {width:100%;height:100%;position:absolute;object-fit:cover;object-position:center 22%;image-rendering:pixelated}
+.pu .pi-photo i {position:absolute;bottom:4px;right:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font:900 12px/1 system-ui;color:#14121a;background:#c9b3ff;box-shadow:0 0 0 1px #17151c}
+.pu .pi-pending {color:#ffd18c}
+.pu .pi-pending .pi-photo {outline:2px solid #ffca74;outline-offset:-2px}
+.pu .pi-pending i {background:#ffca74}
+.pu .pu-intro p {font-size:14px;margin:10px 0;color:#e3e2e8}
+.pu .pu-intro .pi-copy {margin:12px 0 6px}
+.pu .pi-file {border-top:1px solid var(--pu-line);font-size:13px;color:#cdcbd5;min-height:44px}
+.pu .pi-file strong {margin-left:auto;color:var(--pu-ac)}
+.wrap.app .pu .pi-file button {color:var(--pu-ac);text-decoration:underline;text-underline-offset:3px}
+.pu .pi-row {margin-top:8px;align-items:stretch!important}
+.pu .pi-row button {flex:1;min-width:0}
+.wrap.app .pu .pi-row button[aria-pressed=true] {border-color:#bc9cff;background:#302639;color:#dfcbff}
+.pu .pu-intro .pi-review {background:#1c1b21;border:1px solid #34313c;border-radius:16px;margin:0;padding:12px;display:flex;flex-direction:column;gap:5px}
+.pu .pu-intro .pi-from {font-size:13px;gap:6px;margin-bottom:3px}
+.pu .pi-from small {color:var(--pu-ac);font-size:10px;font-weight:700;letter-spacing:.04em}
+.pu .pi-from>span:last-child {margin-left:auto;font-size:12px;color:#cdc9d6}
+.pu .pi-from mark {background:none;color:#ffca74}
+.pu .pu-intro .pi-review p {margin:0;align-self:flex-start;background:#302f37;color:white;line-height:1.5;border-radius:4px 13px 13px 13px;padding:7px 11px;font-size:14px}
+.pu .pu-intro .pi-review .pi-mine {align-self:flex-end;background:#dccaff;color:#21172b;border-radius:13px 4px 13px 13px}
+.pu .pi-actions {background:var(--pu-bg);padding:8px 0;margin-top:4px}
+.wrap.app .pu .pi-actions button {background:#2a2437;border-color:#65517e;color:#e5d7ff;min-height:48px}
+.wrap.app .pu .pi-actions .pi-primary {background:var(--pu-ac);border-color:transparent;color:#1b1425;font-weight:700}
+.wrap.app .pu .pu-intro button:active {filter:brightness(1.3)}
+@media(max-width:360px),(max-height:700px){
+ .wrap.app .pu .pu-intro {padding-top:8px;padding-bottom:0}
+ .pu .pu-intro .pi-meta {margin-bottom:6px}
+ .pu .pu-intro .pi-review {padding:8px;gap:4px}
+ .pu .pu-intro .pi-review p {font-size:13px;padding:6px 9px}
+ .pu .pi-from small {display:none}
+ .pu .pi-photo {height:65px}
+ .pu .pu-intro .pi-copy {margin:6px 0 2px}
+ .pu .pu-intro .pi-actions {padding:4px 0;margin-top:3px}
+ .wrap.app .pu .pi-actions button {min-height:44px}
+}
+.pu .pu-debut-media {position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-radius:12px;overflow:hidden;isolation:isolate;background:#282433 center 44%/cover;margin:8px 0;max-width:520px}
+.pu .pu-debut-media img {width:100%;min-width:0;aspect-ratio:3/5;object-fit:cover;object-position:50% 20%;image-rendering:pixelated}
+.pu .pu-rehearsal {padding-inline:3%}
+.pu .pu-rehearsal img {object-fit:contain;object-position:bottom;transform:scale(1.2);transform-origin:bottom}
+.pu .pu-rehearsal img:nth-child(even) {transform:scale(1.08)}
+.pu .pu-profiles {gap:2px}
+.pu .pu-profiles img {background:linear-gradient(#897a9f,#413956)}
+.pu .pu-debut-media span {position:absolute;inset:auto 0 0;padding:22px 10px 7px;font-size:12px;font-weight:600;color:white;background:linear-gradient(transparent,#090910e6)}
+.wrap.app .pu .pu-notice:disabled {opacity:1;color:#bfb8cb;background:#1c1921}
