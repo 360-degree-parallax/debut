@@ -155,7 +155,9 @@ it('첫날 제안은 DAY 2 오전 배치 뒤 같은 ID로 한 번 열리고 회�
  }
  const fit=offers.find(c=>!planOffer(b,R,c.uid).conflict);
  expect(fit).toBeDefined();
- expect(sendReply(b,R,fit!.uid,{kind:'accept'}).ok).toBe(true);
+ const sent=sendReply(b,R,fit!.uid,{kind:'accept'});
+ expect(sent.ok && sent.applied?.after[1]?.time).toBe('12:00');
+ expect(b.studio.jobs[1]?.half).toBe('pm');
  expect(b.studio.jobs[0]?.task).toBe(R.opening.fixed4.jointTask);
  expect(b.studio.jobs[1]?.card).toBe(fit!.uid);
 });

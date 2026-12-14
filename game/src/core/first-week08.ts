@@ -1,5 +1,5 @@
 import type {GameState} from './model';
-import type {Fixture} from './config';
+import {RULES, type Fixture} from './config';
 import {weekday} from './calendar';
 import type {Job,StudioState} from './studio';
 
@@ -40,4 +40,21 @@ export function introReady(s:GameState){
  const w=s.firstWeek08;
  return !!w?.draft && (w.review==='team'||w.review==='name') && w.decision!=='posted' &&
    (w.draft==='profile'||!!w.video) && s.day>=4 && !firstWeekend(s);
+}
+
+// 첫날은 두 칸 모두 고정, 둘째 날은 오전 합동 연습을 넣어야 외부 제안을 받을 수 있다.
+export function postLock(s: GameState): 'day2' | 'joint' | null {
+ const o=s.opening;
+ if(!s.firstWeek08 || o?.skipTips || o?.t4?.skipped || o?.t4?.coachOff) return null;
+ if(s.day===0) return 'day2';
+ if(s.day===1 && !(s.studio?.day===s.day && s.studio.jobs[0]?.task===RULES.opening.fixed4.jointTask)) return 'joint';
+ return null;
+}
+
+// 합동 연습이 3시간 만에 끝나도 다음 제안은 주간표의 오후 칸에 표시한다.
+export function afterJoint(s: GameState, job: Job): Job {
+ const first=s.studio?.jobs[0];
+ return s.firstWeek08 && s.day===1 && s.studio?.day===s.day &&
+   first?.task===RULES.opening.fixed4.jointTask && first.half==='am'
+   ? {...job,half:'pm'} : job;
 }

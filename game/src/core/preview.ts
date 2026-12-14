@@ -2,6 +2,7 @@
 // 엔진이 이미 아는 것(내일 평가 · 첫 7일 장면 · 멤버 사연 다음 단계 · 마감이 내일인 카드 · 사건 · 지친 멤버)을 사람 이름으로 보여 줌.
 // 고르는 순서 = data/return-loop.json preview.priority(위에서 처음 있는 것). 없으면 fallback(아무 멤버).
 // 글은 데이터 틀의 {이름} {시각}만 엔진이 채움. 숨김 값(관계 숫자 · 기질 · 확률)은 읽지도 않음(지침 「지친」 = 공개 체력 띠).
+import { postLock } from './first-week08';
 import rlJson from '../../data/return-loop.json';
 import type { Rules } from './config';
 import type { GameState } from './model';
@@ -49,7 +50,7 @@ const FINDERS: Record<string, Finder> = {
   },
   // 마감이 내일인 기회 · 급한 일 카드
   chanceCard: (st, R, d) => {
-    const c = st.hand?.cards.find((x) => (x.kind === 'chance' || x.kind === 'urgent') && x.expires === d && nameOf(st, x.members[0]));
+    const c = st.hand?.cards.find((x) => ((x.kind === 'chance' && !postLock(st)) || x.kind === 'urgent') && x.expires === d && nameOf(st, x.members[0]));
     return c ? { name: nameOf(st, c.members[0])!, member: c.members[0]!, time: R.dayStartMinute } : null;
   },
   // 마감이 내일인 열린 사건

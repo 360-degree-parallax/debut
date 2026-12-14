@@ -5,7 +5,7 @@ import {arrived,linkOpen} from '../core/chat';
 // 한 칸에 행동이 하나라도 있으면 행동 숫자, 없고 안 읽은 정보가 있으면 점, 아니면 아무것도 없음.
 // 계산만 한다(읽음 처리 · 게임 규칙은 그대로). 숨김 값은 읽지 않는다.
 import { ringing, unreadCount, waitingCount } from '../core/chat';
-import { feedUnread, tasksView } from '../core/feed';
+import { feedOpen, feedUnread, tasksView } from '../core/feed';
 import { followPending } from '../core/followup';
 import type { GameState } from '../core/model';
 import { postCounts } from '../core/post';
@@ -47,11 +47,12 @@ export type SegKey = 'mail' | 'news' | 'pulse' | 'buzz';
 /** 소식 칸별. PULSE = 검수 · 악플 대응 = 행동 / 팬 계정 변화 · 새 글 = 점. BUZZ = 점. */
 export function newsSegBadges(s: GameState): Record<SegKey, Badge> {
   const u = feedUnread(s);
+  const social = feedOpen(s, R);
   return {
     mail: mailBadge(s, ['mail', 'system']),
     news: mailBadge(s, ['news']),
-    pulse: badgeOf(tasksView(s).filter(t => t.kind !== 'draft').length, (s.feed?.badge ?? 0) + u.posts),
-    buzz: badgeOf(0, u.buzz),
+    pulse: social ? badgeOf(tasksView(s).filter(t => t.kind !== 'draft').length, (s.feed?.badge ?? 0) + u.posts) : null,
+    buzz: social ? badgeOf(0, u.buzz) : null,
   };
 }
 /** 칸 여럿을 한 배지로 합침: 행동은 더하고, 행동이 없으면 점 하나. */

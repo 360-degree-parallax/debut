@@ -1,4 +1,4 @@
-import {firstWeekend} from './first-week08';
+import {firstWeekend,postLock} from './first-week08';
 // 하루 업무 카드(DEC-078, 08-spec/systems/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
 // 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램(시기마다 3~5개, 늘 고를 수 있음. rules hand.programs).
 // 안에서는 카드 · 프로그램 하나 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
@@ -305,6 +305,17 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   if (firstWeekend(st) || !handActive(st, R)) return note;
   const h = handOf(st);
   if (h.day === st.day) return note;
+  // DAY 1에 미리 뽑은 제안은 첫 배치 가능일로 이월. 기존 저장의 열람 기록도 같은 UID로 유지.
+  if (postLock(st) === 'joint') {
+    for (const c of h.cards) {
+      if (c.day !== 0 || c.kind !== 'chance' || c.follow || c.song) continue;
+      const rec = st.post?.cases[c.uid];
+      if (rec && rec.status !== 'open') continue;
+      c.expires += st.day - c.day;
+      c.day = st.day;
+      if (rec) { rec.day = c.day; rec.expires = c.expires; }
+    }
+  }
   const first = h.day < 0;
   for (const c of [...h.cards]) {
     if (c.expires >= st.day) continue;

@@ -46,14 +46,15 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const push = (x: Screen) => setStack((a) => [...a, x]);
   const pop = () => setStack((a) => a.slice(0, -1));
   const left = open ? officialLeft(s, R) : 0;
-  const badge = s.feed?.badge ?? 0;
+  const badge = open ? s.feed?.badge ?? 0 : 0;
   const u = feedUnread(s);
   const tasks = open ? tasksView(s) : [];
   const notice = open ? feedNotice(s, R) : null;
   const scoopN = unreadMail(s, ['news']);
   const count: Record<Top, number> = { pulse: open ? tasks.length + u.posts : 0, buzz: open ? u.buzz : 0, scoop: scoopN };
   const lockDay = unlockDay(s, 'social', R);
-  const go = (t: Top) => { if (t === tab) return; scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
+  const unlocked = (t: Top) => open || t === 'scoop' || (t === 'pulse' && pulseReadable(s,R));
+  const go = (t: Top) => { if (!unlocked(t) || t === tab) return; scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
@@ -98,8 +99,9 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     if (!st || !st.ok || !t) return;
     const dx = t.clientX - st.x, dy = t.clientY - st.y;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
-    const i = TOPS.indexOf(tab) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < TOPS.length) go(TOPS[i]!);
+    const tabs = TOPS.filter(unlocked);
+    const i = tabs.indexOf(tab) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < tabs.length) go(tabs[i]!);
   };
 
   const scoop = s.inbox.filter((x) => x.channel === 'news').slice(-40).sort((a, b) => Number(a.read) - Number(b.read) || b.day * 1440 + b.minute - (a.day * 1440 + a.minute));
@@ -115,8 +117,8 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </header>
       <div class="bf-chips pu-subtabs" role="tablist" aria-label="PULSE">
         {TOPS.map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} class={`t-${k}${tab === k ? ' on' : ''}`} onClick={() => go(k)}>
-            {TOP_LABEL[k]}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!open && k !== 'scoop' && !(k==='pulse'&&pulseReadable(s,R)) ? <TutorialLock day={lockDay} /> : null}
+          <button key={k} role="tab" disabled={!unlocked(k)} aria-selected={tab === k} class={`t-${k}${tab === k ? ' on' : ''}`} onClick={() => go(k)}>
+            {TOP_LABEL[k]}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!unlocked(k) ? <TutorialLock day={lockDay} /> : null}
           </button>
         ))}
       </div>
