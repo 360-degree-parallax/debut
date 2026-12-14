@@ -2,8 +2,8 @@ import type { VnLine } from './vn-logic';
 
 export const junheeBase = 'roster/pixel/member-bust/T20/neutral.webp';
 export const junheeSurprised = 'roster/pixel/member-bust/T20/surprised.webp';
-export const speechOf = (line?: VnLine) =>
-  line?.who === 'T20' && !line.kind && !line.speakerphone ? line.text : '';
+export const speechOf = (line: VnLine | undefined, front: string) =>
+  line && front && line.who === front && !line.kind && !line.speakerphone ? line.text : '';
 
 export type Lip = 'rest' | 'part' | 'open' | 'round';
 interface Beat { lip: Lip; ms: number }

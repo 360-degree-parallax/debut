@@ -1,5 +1,63 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lipBeats, type Lip } from './face-motion';
+import type { FaceRig } from './face-rigs';
+
+// 같은 색을 크게 덮지 않도록 128칸 격자에서 세로 한 칸씩 쌓는다.
+function strip(x: number, y: number, height = 1) {
+  return height > 0 ? `M${x} ${y}h1v${height}h-1z` : '';
+}
+function PixelFace({ rig, eye, lip, speaking }: { rig: FaceRig; eye: number; lip: Lip; speaking: boolean }) {
+  const boss = rig.id === 'ceo';
+  const skin = boss ? '#cc876b' : rig.id === 'T03' ? '#f6c6bb' : '#efcfd7';
+  const lid = boss ? '#b37159' : rig.id === 'T03' ? '#e5ae9f' : rig.id === 'T01' ? '#d9bbc8' : '#e4b5c1';
+  let shadow = '', cover = '', lashes = '', seal = '', edge = '', inside = '', tongue = '';
+  if (eye) for (const [x,y,w,h,dy] of rig.eyes) {
+    for (let i = 0; i < w; i++) {
+      const t = i / (w-1);
+      const arc = 4*t*(1-t);
+      const top = y + Math.round(dy*t);
+      const bottom = top + Math.round(h*(.67+.33*arc));
+      const lash = eye === 2 ? bottom-1 : top + Math.floor(h*.45);
+      cover += strip(x+i, top, lash-top);
+      shadow += strip(x+i, lash+1);
+      lashes += strip(x+i, lash, i > 2 && i < w-3 && h > 4 && rig.id !== 'T01' ? 2 : 1);
+    }
+  }
+  const [x,y,w,dy,bend,depth] = rig.mouth;
+  // 입을 벌린 원화는 그 자체가 발화 프레임이다. 발화 후 같은 컷을 유지하는 동안에는 다시 열지 않는다.
+  if (depth ? speaking && lip === 'rest' : lip !== 'rest') {
+    for (let i = 0; i < w; i++) {
+      const t = i / (w-1);
+      const arc = 4*t*(1-t);
+      const line = y + Math.round(dy*t + bend*arc);
+      if (depth) {
+        const start = line - Math.ceil(depth*.45) - 1;
+        const bottom = boss && depth === 7 ? 74 : line + Math.ceil(depth*.6) + 1;
+        seal += strip(x+i, start, bottom-start);
+        shadow += strip(x+i,line+1);
+        edge += strip(x+i, line);
+      } else {
+        const span = lip === 'round' ? .37 : .78;
+        const height = lip === 'part' ? 1 : w < 11 || bend > 1 ? 2 : 3;
+        const gap = Math.round(height * Math.min(1, Math.max(0, span - Math.abs(2*t-1)) * 3));
+        edge += strip(x+i,line,gap+1);
+        inside += strip(x+i,line,gap);
+        if (gap > 1) tongue += strip(x+i,line+gap-1);
+      }
+    }
+  }
+  return <>
+    {cover && <path fill={lid} d={cover}/>}
+    {seal && <path fill={skin} d={seal}/>}
+    {shadow && <path fill={boss ? '#9a5747' : '#bd7e8c'} opacity=".45" d={shadow}/>}
+    {lashes && <path fill={boss ? '#492836' : '#573449'} d={lashes}/>}
+
+    {edge && <path fill={boss ? '#733d34' : '#9c586e'} d={edge}/>}
+    {inside && <path fill={boss ? '#46202a' : '#612d45'} d={inside}/>}
+    {tongue && <path fill={boss ? '#b36056' : '#d98390'} d={tongue}/>}
+  </>;
+}
+
 // 놀람은 눈이 더 크게 열리고 입꼬리가 짧아서 기본 표정과 좌표를 공유하지 않는다.
 function SurprisedFace({ eye, lip }: { eye: number; lip: Lip }) {
   const closed = eye === 2;
@@ -52,12 +110,14 @@ function Lips({ lip }: {lip: Lip}) {
   </g>;
 }
 
-export function JunheeFace({ speech, line, budget, paused, surprised }: { surprised: boolean; paused: boolean; speech: string; line: number; budget: number }) {
+export function StandingFace({ speech, line, budget, paused, rig, surprised }: { rig?: FaceRig; surprised: boolean; paused: boolean; speech: string; line: number; budget: number }) {
+  const hasSpoken = useRef(false);
   const spoken = useRef<number | null>(null);
   const [eye, setEye] = useState(0);
   const [lip, setLip] = useState<Lip>('rest');
+  const blinkable = !rig || rig.eyes.length > 0;
   useLayoutEffect(() => {
-    if (paused) { setEye(0); return; }
+    if (!blinkable || paused) { setEye(0); return; }
     let timer: ReturnType<typeof setTimeout>;
     const blink = (step: number) => {
       setEye([1,2,1,0][step]!);
@@ -66,12 +126,13 @@ export function JunheeFace({ speech, line, budget, paused, surprised }: { surpri
     };
     timer = setTimeout(() => blink(0), 3000 + Math.random()*3000);
     return () => clearTimeout(timer);
-  }, [paused]);
+  }, [paused, blinkable]);
   useLayoutEffect(() => {
     // 수첩을 닫거나 정지 설정을 풀어도 읽던 줄을 반복하지 않는다.
     if (paused || spoken.current === line) { setLip('rest'); return; }
     spoken.current = line;
     const beats = lipBeats(speech, budget);
+    if (beats.length) hasSpoken.current = true;
     let timer: ReturnType<typeof setTimeout>;
     const play = (index: number) => {
       const beat = beats[index];
@@ -84,7 +145,7 @@ export function JunheeFace({ speech, line, budget, paused, surprised }: { surpri
   if (paused) return null;
   return <svg class="sl-face-detail" viewBox="0 0 128 128" shape-rendering="crispEdges"
     aria-hidden="true" data-eye={eye} data-lip={lip}>
-    {surprised ? <SurprisedFace eye={eye} lip={lip}/> : <>
+    {rig ? <PixelFace rig={rig} eye={eye} lip={lip} speaking={hasSpoken.current || /[\p{L}\p{N}]/u.test(speech)}/> : surprised ? <SurprisedFace eye={eye} lip={lip}/> : <>
       {eye > 0 && <Lids closed={eye === 2}/>}
       {lip !== 'rest' && <Lips lip={lip}/>}
     </>}

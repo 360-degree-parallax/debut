@@ -1,4 +1,5 @@
-import { JunheeFace } from './JunheeFace';
+import { faceRig } from './face-rigs';
+import { StandingFace } from './JunheeFace';
 import { junheeBase, junheeSurprised, speechOf } from './face-motion';
 import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
@@ -79,13 +80,13 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
   const pos = { '--sl-x': `${p.at}%` } as never;
   if (b?.pixel) {
     const url = portraitUrl(b.src);
+    const rig = faceRig(b.src);
     return <div class={cls} style={pos}>
-      {p.who === 'T20' ? <span class="sl-bust sl-junhee">
+      {(rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
-        {(b.src === junheeBase || b.src === junheeSurprised) &&
-          <JunheeFace key={`face-${b.src}`} surprised={b.src === junheeSurprised}
+        <StandingFace rig={rig} key={`face-${b.src}`} surprised={b.src === junheeSurprised}
           paused={!p.animateFace} line={p.line} speech={p.speech}
-          budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>}
+          budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>
       </span> : <img class="sl-bust" src={url} alt=""/>}
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
     </div>;
@@ -259,7 +260,7 @@ export function VnStage(p: VnStageProps) {
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
                 {cut === '02-door' && <span>일신기획</span>}
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           <div class="sl-veil"/>
         </div>

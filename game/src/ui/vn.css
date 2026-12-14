@@ -241,7 +241,7 @@
 }
 
 /* 눈과 입도 같은 상하 이동을 받도록 원화와 한 칸에 겹친다. */
-.sl-junhee {position:relative}
-.sl-junhee > img,.sl-face-detail {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sl-junhee > img {image-rendering:pixelated}
-.sl-junhee > img:not([data-ready]) + .sl-face-detail {visibility:hidden}
+.sl-animated-bust {position:relative}
+.sl-animated-bust > img,.sl-face-detail {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sl-animated-bust > img {image-rendering:pixelated}
+.sl-animated-bust > img:not([data-ready]) + .sl-face-detail {visibility:hidden}
