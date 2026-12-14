@@ -1,3 +1,5 @@
+import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
+import { RosterPixel } from '../RosterPixel';
 import { readScoop, scoopList } from '../../core/scoop';
 import { ScoopDetail, ScoopList } from './Scoop';
 import { Snapshot, Verified, photoIds } from './PostMedia';
@@ -30,7 +32,7 @@ import { WordReview } from './WordReview';
 type Run = (f: (s: GameState) => unknown) => void;
 const P = feedUi.pulse;
 type Top = 'pulse' | 'buzz' | 'scoop';
-type Screen = { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group' } | { t: 'fans' };
+type Screen = { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group'; member?: string } | { t: 'fans' };
 const TOPS: Top[] = ['pulse', 'buzz', 'scoop'];
 const TOP_LABEL: Record<Top, string> = { pulse: 'PULSE', buzz: 'BUZZ', scoop: 'SCOOP' };
 
@@ -85,7 +87,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
 
   const toProfile = (p: PostView) => {
     if (p.kind === 'fan' && p.authorId) push({ t: 'fan', id: p.authorId });
-    else push({ t: 'group' });
+    else push({ t: 'group', member: p.kind === 'member' ? p.authorId ?? undefined : undefined });
   };
   const openNotice = (n: FeedNotice) => {
     if (n.kind === 'review') push({ t: 'review', uid: n.uid });
@@ -170,7 +172,11 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
           {top.t === 'album' && <AlbumScreen s={s} cut={top.cut} back={pop} />}
           {top.t === 'hub' && <HubScreen s={s} back={pop} go={push} />}
-          {top.t === 'group' && <GroupScreen s={s} nav={nav} back={pop} />}
+          {/* 상세 글·사진첩을 닫아도 프로필의 필터와 스크롤 위치를 유지한다. */}
+          {stack.map((layer,i) => layer.t === 'group' &&
+            <div key={i} class="gp-layer" hidden={layer !== top}>
+              <GroupScreen s={s} nav={nav} back={pop} initial={layer.member}/>
+            </div>)}
           {top.t === 'fans' && <FansScreen s={s} run={run} nav={nav} back={pop} openFan={(id) => push({ t: 'fan', id })} />}
         </div>
       )}
@@ -294,20 +300,68 @@ function HubScreen({ s, back, go }: { s: GameState; back: () => void; go: (x: Sc
   return (
     <Screen title={H.title} back={back}>
       <ul class="pu-menu">
-        <li><button onClick={() => go({ t: 'group' })}><b>{s.group.name || '우리 팀'}</b><span class="pu-sub">{H.group}</span><span class="pu-chev" aria-hidden="true">›</span></button></li>
+        <li><button class="gp-entry" onClick={() => go({ t: 'group' })}>
+          <GroupBanner s={s}/>
+          <span class="gp-entry-info"><span><b>{s.group.name || '우리 팀'}</b><Verified/></span>
+            <span class="pu-sub">{H.group}</span></span><span class="pu-chev" aria-hidden="true">›</span>
+        </button></li>
         <li><button onClick={() => go({ t: 'fans' })}><b>{P.tabs.fav}</b><span class="pu-sub">{H.fans}</span>{n > 0 && <b class="cn">{n}</b>}<span class="pu-chev" aria-hidden="true">›</span></button></li>
       </ul>
     </Screen>
   );
 }
 
-/** 그룹 프로필: 공식 · 멤버 글만. */
-function GroupScreen({ s, nav, back }: { s: GameState; nav: Nav; back: () => void }) {
-  return (
-    <Screen title={s.group.name || '우리 팀'} back={back}>
-      <ul class="feed-list pu-list inline"><PostList list={feedView(s, R, 'group')} empty={P.empty.group} nav={nav} /></ul>
-    </Screen>
-  );
+function GroupBanner({s}:{s:GameState}) {
+  return <span class="gp-banner" aria-hidden="true"
+    style={{backgroundImage:'url('+portraitUrl('scene/portrait/dorm-rooftop.webp')+')'}}>
+    {s.members.map(m => <RosterPixel key={m.id} id={m.id} kind="portrait" fallback={null}/>)}
+  </span>;
+}
+
+function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: () => void; initial?:string }) {
+  const [member, setMember] = useState(initial);
+  const [tab, setTab] = useState<ProfileTab>(initial ? '멤버' : '전체');
+  const name = s.group.name || '우리 팀';
+  const profile = groupProfile(s, R, tab, member);
+  const pick = (next:ProfileTab, id?:string) => { setTab(next); setMember(id); };
+  const author = s.members.find(m=>m.id === member);
+  const empty = tab === '전체' ? P.empty.group : tab === '공식' ? '아직 공식 글이 없어요.'
+    : tab === '미디어' ? '공개한 사진과 영상이 여기에 모여요.'
+    : author ? author.name+' 님이 아직 글을 올리지 않았어요.' : '아직 멤버가 올린 글이 없어요.';
+  const localNav: Nav = {...nav, toProfile: p => {
+    if (p.kind === 'fan') nav.toProfile(p);
+    else if (p.kind === 'member') pick('멤버', p.authorId ?? undefined);
+    else pick('공식');
+  }};
+  return <Screen title="공식 프로필" back={back}>
+    <GroupBanner s={s}/>
+    <div class="gp-info">
+      <span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span>
+      <div class="gp-count"><Num value={profile.count}/>게시물</div>
+      <div class="gp-count"><Num value={profile.followers}/>팔로워</div>
+      <div class="gp-count"><Num value={s.members.length}/>멤버</div>
+    </div>
+    <div class="gp-name"><b>{name}</b><Verified/></div>
+    <div class="pu-sub">{[s.company.name, s.naming?.fandomName && '팬덤 '+s.naming.fandomName].filter(Boolean).join('　·　')}</div>
+    <div class="gp-members" role="group" aria-label="멤버별 글">
+      {s.members.map(m => <button key={m.id} aria-pressed={member===m.id} onClick={()=>pick('멤버', member===m.id ? undefined : m.id)}>
+        <Pfp who={m.id} name={m.name} size={44}/><span>{m.name}</span>
+      </button>)}
+    </div>
+    <div class="gp-tabs" role="group" aria-label="게시물 종류">
+      {profileTabs.map(k=><button key={k} aria-pressed={tab===k} onClick={()=>pick(k)}>{k}</button>)}
+    </div>
+    {tab === '미디어' && profile.list.length ? <div class="gp-media">
+      {profile.list.map(p=>{
+        const cut = cutById(p.cutId);
+        return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+(cut?.title ?? p.photo)}>
+          {cut ? <img src={cut.preview} alt={cut.alt}/> : <PostMedia p={p} nav={nav}/>}
+        </button>;
+      })}
+    </div> : <ul class="feed-list pu-list inline">
+      <PostList list={profile.list} empty={empty} nav={localNav}/>
+    </ul>}
+  </Screen>;
 }
 
 /** 관심 팬: 팬 계정 8개(관심 표시) + 관심 팬 글. 열면 변화 알림을 본 것으로. */
