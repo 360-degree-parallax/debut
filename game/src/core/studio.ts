@@ -8,6 +8,7 @@ import {firstWeekend} from './first-week08';
 import {timetable, endOfDay, type Half} from './week-grid';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
+import {sjOnShootPlaced} from './seungjae';
 import text from '../../data/studio.json';
 import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
@@ -381,6 +382,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     if(w.goal===0)note='네 명 합동 촬영 완료';
   }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
+  if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);
   if(w.week>0&&(!w.mission||w.week===1)&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
     const eligible=ST.pairs.map((p,i)=>!w.moments?.some(x=>x.index===i)&&
