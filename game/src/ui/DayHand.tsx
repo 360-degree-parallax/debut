@@ -3,6 +3,7 @@ import {personalDay} from '../core/week-plan';
 import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
 import { WorkResult, NightSummary } from './WorkSummary';
+import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
@@ -600,7 +601,15 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
   const mid=s.day===1&&s.firstWeek08?.day2;
-  if (mid==='result'||mid==='junhee') {
+  if(s.day===2&&s.firstWeek08?.day3==='retry'){
+    const retry=tutScene('d3.reshoot')!;
+    body=<div class="wf-night"><div class="ws">
+      <div class="ws-head"><small>단체 영상 · 끝 동작이 잘렸어요</small><h2>다시 찍을까요?</h2></div>
+      <div class="ws-scene"><b>진태건</b><p>{retry.lines[0]!.text}</p></div>
+      <div class="ws-actions">{retry.choice!.options.map(o=>
+        <button key={o.id} class={o.id==='yes'?'ws-go':''} onClick={()=>run(x=>answerRetake(x,R,o.id))}>{o.label}</button>)}</div>
+    </div></div>;
+  }else if (mid==='result'||mid==='junhee') {
     body=<div class="wf-night"><div class="ws day2-results">
       <div class="ws-head"><small>11:00　·　오전 일정 완료</small><h2>합동 연습 결과</h2></div>
       <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,

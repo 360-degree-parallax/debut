@@ -109,6 +109,11 @@ describe('월말 회사 흐름', () => {
     expect(st.goals!['first_black']).toBeUndefined();
     expect(st.ops!.offer).toBeNull();
     for (const t of Object.values(st.settle!)) t.black = true; // 첫 흑자가 났다고 침
+    // 잔고 ≥ 고정비 n달치(DEC-159)가 아직 모자람 → 제안 없음
+    const need = fixedPerMonth('신생', R) * R.company.tierUp.find((x) => x.to === '중소')!.fixedMonths;
+    month(st);
+    if (st.company.balance < need) expect(st.ops!.offer).toBeNull();
+    st.company.balance = need * 2;
     const rep = month(st);
     expect(st.ops!.offer).toEqual({ kind: 'tier', to: '중소' });
     expect(rep.notes.join(' ')).toContain('이사 가자');
@@ -118,6 +123,18 @@ describe('월말 회사 흐름', () => {
     expect(fixedPerMonth(st.company.tier, R)).toBeGreaterThan(fixed);
     expect(goalMet(st, goal('tier_2'), R)).toBe(true);
     expect(goalMet(st, goal('tier_3'), R)).toBe(false);
+  });
+  it('DEC-159 손익 조건은 「최근 n달 합」: 적자 달이 한 번 끼어도 합이 플러스면 넘음', () => {
+    const st = debuted(3);
+    st.ops = freshOps();
+    const rec = (net: number, k: number) => ({ month: k, day: k * 28, income: {}, spend: {}, net, tier: '신생', opinion: 70 });
+    st.ops.history = [rec(500, 1), rec(-200, 2), rec(400, 3)];
+    st.ops.plus = 1; // 연속으로는 1달뿐
+    const goals = new Set(['first_black']);
+    st.company.balance = 1e12;
+    expect(tierUpCheck(st, st.ops, goals, R).missing.some((m) => m.includes('손익 합'))).toBe(false);
+    st.ops.history = [rec(100, 1), rec(-600, 2), rec(400, 3)];
+    expect(tierUpCheck(st, st.ops, goals, R).missing.some((m) => m.includes('손익 합'))).toBe(true);
   });
   it('승급 미루기: 신임은 대표 성향대로(돈 쪽 +, 체면 쪽 −) · 체급은 그대로', () => {
     const by: Record<string, number> = {};

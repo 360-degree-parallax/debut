@@ -1,4 +1,5 @@
 import {planDuo} from './duo';
+import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
 import {personalDay,trackOrders} from './week-plan';
@@ -22,7 +23,7 @@ export const ST = text;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
+type CheckIn={cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   duo?:{id:string;day:number;uid:string};
   personal?:Record<string,string>;
@@ -222,7 +223,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
-  if(step==='plan')free.push('co_report');
+  if(step==='plan'||s.day===2&&s.firstWeek08?.day3==='plan'&&jobs.some(j=>j.task==='co_report'&&j.half==='pm'))free.push('co_report');
   for(const [i,j] of jobs.entries()){
     const t=taskDef(j.task),a=t&&approachOf(t,j.approach);
     if(!t||!a||!approachOpen(s,a,R))return '지금은 이 방식으로 진행할 수 없어요.';
@@ -246,6 +247,10 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
 }
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
+  if(s.day===2&&s.firstWeek08?.day3==='plan'){
+    const row=timetable(w.jobs,R).find(r=>['practice_group','train_team4','field_shoot'].includes(r.job.task));
+    return row?{day:2,formation:true,cameraRow:row.index,at:s.minute+row.start+29,job:row.job}:undefined;
+  }
   if(shortIntro(s)&&s.day===0&&!w.checkIn&&w.jobs[0]?.task==='train_team4')
     return {day:0,formation:true,practiceV2:true,at:s.minute+practiceQuestion.at,job:w.jobs[0]};
   if(w.checkIn||!w.week||dilemma(s,w,R)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
@@ -282,6 +287,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   if(!c||!w||!s.running)return false;
   if(c.formation){
     if(accept==='special')return false;
+    if(c.cameraRow!==undefined&&!cameraAnswer(s,R,accept))return false;
     c.answer=accept?'yes':'no';
     if(c.practiceV2&&s.firstWeek08)s.firstWeek08.practiceAnswer=c.answer;
     w.selectedReply=undefined;
@@ -307,6 +313,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
 /** 검증은 복제한 큐에서 끝내고, 모든 일정이 유효할 때만 제안을 소모한다.
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
 export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
+  if(interactive&&s.day===2&&s.firstWeek08?.day3&&s.firstWeek08.day3!=='plan')return false;
   if(issue(s,w,R))return false;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const split=interactive&&s.day===1&&shortIntro(s)&&!!firstJoint(s,R)&&w.jobs.length===1;
@@ -350,6 +357,15 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     if(d===3&&c===0)note='준희가 잘린 영상';
     else if((d===2&&c===1)||d===5)note='넷이 끝까지 나온 영상';
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';
+  }
+  const camera=w.checkIn?.cameraRow;
+  if(s.day===2&&s.firstWeek08?.day3&&camera!==undefined&&w.receipts.filter(x=>x.day===s.day).length===camera){
+    s.firstWeek08.video=w.checkIn?.answer==='yes'&& !['fail','botch'].includes(r.roll.grade);
+    if(s.firstWeek08.video)note='네 명이 함께 나온 연습 영상';
+    else if(w.checkIn?.answer==='yes'&&tutCond(s,R,'extra')){
+      s.firstWeek08.day3='retry';
+      w.paused=true;
+    }
   }
   const extra=w.checkIn;
   if(extra?.day===s.day&&extra.uid===r.order.uid){

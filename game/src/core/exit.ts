@@ -269,7 +269,7 @@ function checkPromises(st: GameState, life: LifeState, R: Rules): void {
     if (!m) { p.status = 'kept'; continue; }
     const ok = m.state.motivation >= E.bottom + P.margin && m.state.mental >= E.bottom + P.margin;
     p.status = ok ? 'kept' : 'broken';
-    apply(st, R, `life:promise:${p.day}:${p.member}`, 'exit_promise', [{ kind: 'mgr', member: p.member, axis: 'rapport', by: ok ? P.keepRapport : P.breakRapport }]);
+    apply(st, R, `life:promise:${p.day}:${p.member}`, 'exit_promise', [{ kind: 'mgr', member: p.member, axis: 'rapport', by: ok ? P.keepRapport : P.breakRapport }, ...(ok && P.keepGuard ? [{ kind: 'mgr' as const, member: p.member, axis: 'guard' as const, by: P.keepGuard }] : [])]);
     addMemory(st, `life:promise:${p.day}:${p.member}`, st.day, { owner: p.member, targets: ['manager'], targetType: 'manager', tag: ok ? '약속_지킴' : '약속_깨짐', importance: 3 });
     if (!ok) life.weak[p.member] = (life.weak[p.member] ?? 0) + 1; // 다음 위기는 더 빨리
     brief(st, say(st, ok ? T().promiseKept : T().promiseBroke, p.member));
