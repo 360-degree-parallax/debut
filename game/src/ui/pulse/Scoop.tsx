@@ -1,3 +1,4 @@
+import { scoopArt } from '../StoryArt';
 import { PressFlash } from '../PublicMotion';
 import { useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
@@ -12,7 +13,7 @@ function stamp(day:number, minute:number) {
 
 function Cover({a,detail}:{a:Article;detail?:boolean}) {
   return <span class="sc-cover" aria-hidden="true"
-    style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+a.scene+'.webp')+')'}}>
+    style={{backgroundImage:'url('+portraitUrl(scoopArt(a.message.id) ?? 'scene/portrait/'+a.scene+'.webp')+')'}}>
     {a.member && <RosterPixel id={a.member} kind="portrait" fallback={null}/>}
     {detail && <PressFlash key={a.message.id} id={a.message.id}/>}
   </span>;

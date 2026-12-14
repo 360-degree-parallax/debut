@@ -3,12 +3,13 @@ import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
 import { drawLink, photos, type Photo } from './link-frames';
 import './link-photo.css';
+type Attachment = Photo | {src:string;alt:string};
 
-export function LinkPhoto({id,who,meta}:{id:Photo;who:string;meta?:string}) {
+export function LinkPhoto({id,who,meta}:{id:Attachment;who:string;meta?:string}) {
   const [open,setOpen]=useState(false);
   const [failed,setFailed]=useState(false);
-  const src=portraitUrl('art/link-live/'+id+'.webp');
-  const alt=photos[id][0];
+  const src=portraitUrl(typeof id==='string'?'art/link-live/'+id+'.webp':id.src);
+  const alt=typeof id==='string'?photos[id][0]:id.alt;
   if(failed)return <span class="chat-photo" aria-label="사진"><i aria-hidden="true"/>{meta}</span>;
   return <>
     <button class="link-thumb" type="button" aria-label={alt+' 열기'} onClick={()=>setOpen(true)}>
@@ -18,14 +19,15 @@ export function LinkPhoto({id,who,meta}:{id:Photo;who:string;meta?:string}) {
   </>;
 }
 
-function Viewer({id,src,who,close}:{id:Photo;src:string;who:string;close:()=>void}){
+function Viewer({id,src,who,close}:{id:Attachment;src:string;who:string;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const hold=useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const cancel=()=>clearTimeout(hold.current);
-  const still=useStillArt();
+  const reduced=useStillArt();
+  const still=reduced || typeof id!=='string';
   const [run,replay]=useState(0);
-  const [alt,length]=photos[id];
+  const [alt,length]=typeof id==='string'?photos[id]:[id.alt,0] as const;
   useEffect(()=>{
     const d=dialog.current!;
     d.showModal();
@@ -33,7 +35,7 @@ function Viewer({id,src,who,close}:{id:Photo;src:string;who:string;close:()=>voi
   },[]);
   useEffect(()=>{
     const ctx=canvas.current?.getContext('2d');
-    if(!ctx || still)return;
+    if(!ctx || still || typeof id!=='string')return;
     const img=new Image();
     let timer:ReturnType<typeof setTimeout>;
     const stop=()=>{
@@ -58,7 +60,7 @@ function Viewer({id,src,who,close}:{id:Photo;src:string;who:string;close:()=>voi
   return <dialog class="link-view" aria-label={alt} ref={dialog} onClose={close}
     onClick={e=>{if(e.target===dialog.current)close();}}>
     <header><span>{who}</span><button type="button" aria-label="사진 닫기" onClick={close}>×</button></header>
-    <button type="button" class="link-view-shot" disabled={still} aria-label={alt+' 다시 재생'}
+    <button type="button" class="link-view-shot" disabled={still} aria-label={still?alt:alt+' 다시 재생'}
       onContextMenu={e=>e.preventDefault()}
       onPointerDown={e=>{
         if(!e.isPrimary || e.button!==0 || still)return;

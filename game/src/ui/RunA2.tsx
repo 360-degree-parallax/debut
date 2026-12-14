@@ -1,3 +1,4 @@
+import { PracticeStill } from './StoryStill';
 import {bindReader,hasPracticeScript,readingMs,readingPage} from './practice-reading';
 import {cameraLog,cameraChoices,thirdAfternoon} from '../core/day3-practice';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
@@ -177,7 +178,7 @@ export function RunA2({s,run,onPick}:Props){
       }}>
         {shown.map((l,i)=><div key={i} data-row={i} class={l.kind||(!l.who?'note':'say')}>
           {l.who&&<b data-person={l.who}>{l.who} <time>{clock(l.at)}</time></b>}
-          {l.kind==='break'&&<time>{clock(l.at)}　</time>}{l.text}</div>)}
+          {l.kind==='break'&&<time>{clock(l.at)}　</time>}{l.text}{!l.who && <PracticeStill day={s.day} text={l.text}/>}</div>)}
         {pending&&c&&<div class="a2-choices st-call">
           {c.formation&&!camera&&chosen===undefined&&<Spotlight target=".a2-choices" label={c.practiceV2?'준희의 회전 동작':'두 답변 중 하나를 고르세요'}/>}
           {choices.filter(a=>!c.formation||a!=='special').map(a=><button class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}

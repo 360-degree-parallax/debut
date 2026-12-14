@@ -1,3 +1,5 @@
+import { Still } from './StoryStill';
+import { dormLight } from './StoryArt';
 // DEC-129 ④ 숙소 개선 · 팬 이벤트 · 대표 품의(「나」 → 회사 칸 아래). 엔진(core/dorm.ts)이 준 글 · 돈만 그림. 결재 점수 · 신임 · 대표 성향은 안 보임.
 import { DORM_TEXT, dormView, fanView } from '../core/dorm';
 import { handActive } from '../core/hand';
@@ -27,6 +29,7 @@ export function DormPanel({ s, run }: { s: GameState; run: Run }) {
     <>
       <section class="dm-sec" aria-label={v.head}>
         <h2>{v.head}</h2>
+        <Still wide src={dormLight(s.minute)}/>
         {v.closed ? <p class="hint">{v.closed}</p> : <p class="hint">{v.intro}</p>}
         <div class="dm-now">
           <span class="muted small">{v.now.label}</span>

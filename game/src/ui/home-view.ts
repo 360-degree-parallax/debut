@@ -1,3 +1,4 @@
+import { storyPath } from './StoryArt';
 import { afterJoint, postLock } from '../core/first-week08';
 import {jobName} from '../core/week-grid';
 // 홈 A(스케줄 홈) 화면 값 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만. 숨김 값은 읽지 않는다.
@@ -160,7 +161,7 @@ export function homeHero(s: GameState, R: Rules, booked: string[], slots: SchedS
   const first = slots.find((x) => x.title);
   if (first) return { kind: 'next', key: `next:${first.slot}`, stamp: HT.hero.next, kicker: `${first.name} ${first.time}${first.who ? ` · ${first.who}` : ''}`, title: first.title!, net: null, art: PRACTICE_ART };
   const g = todayGoal(s, R);
-  return { kind: 'goal', key: 'goal', stamp: HT.hero.goal, kicker: g.done ? '' : fill(HAND_DATA.home.placeGoal, { 평가: g.name, n: String(Math.max(0, g.left)) }), title: g.name, net: null, art: PRACTICE_ART };
+  return { kind: 'goal', key: 'goal', stamp: HT.hero.goal, kicker: g.done ? '' : fill(HAND_DATA.home.placeGoal, { 평가: g.name, n: String(Math.max(0, g.left)) }), title: g.name, net: null, art: !g.done && s.opening?.stage === 'play' && s.opening.step === 0 ? storyPath('home') : PRACTICE_ART };
 }
 
 // ── 도착한 소식 ──────────────────────────────────────────

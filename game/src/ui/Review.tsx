@@ -1,3 +1,6 @@
+import { Still } from './StoryStill';
+import { firstTeam, storyPath, depositArt } from './StoryArt';
+import pairs from '../../data/settlement-scenes.json';
 import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
@@ -33,6 +36,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   const skills = ['vocal','dance','rap'] as const;
   return <section class="rv-panel" aria-label="주간 평가">
     <div class="rv-head"><b>주간 평가　{w.week+1}주차</b><span>업무 {w.receipts.length}건</span></div>
+    {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
     {w.week > 0 && <p>{ST.goals[w.goal]} · {weeklyProgress(w).reached ? '달성' : '미달성'}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
     <div class="rv-head"><span>멤버별 변화</span><small>보컬 · 안무 · 랩</small></div>
@@ -85,20 +89,24 @@ export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
     if (!name) return [];
     const paid = row.done && row.paid>0 && firstPaid(s,rep,row.member);
     const waiting = s.processed.includes(`review:longWait:${rep.month}:${row.member}`);
-    return paid || waiting ? [{name, row, lines:paid ? personalLines(row.member) : longWaitLines}] : [];
+    return paid || waiting ? [{name, row, paid, lines:paid ? personalLines(row.member) : longWaitLines}] : [];
   });
   const team = depositStories(s,rep);
   if (!stories.length && !team.length) return null;
   return <section class="rv-panel" aria-label="정산 후 이야기">
     <b>정산 후 이야기</b>
-    {stories.map(({name,row,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
+    {stories.map(({name,row,paid,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
       <summary><b>{name} · {lines[0]}</b>
         {row.paid>0 && <small>첫 입금　{row.paid.toLocaleString('ko-KR')}원</small>}
       </summary>
+      {paid && <Still src={depositArt(row.member,'paid')}/>}
       {lines.slice(1).map((line,i)=><p key={i}>{line}</p>)}
+      {paid && <Still src={depositArt(row.member,'settle')}/>}
     </details>)}
     {team.map(({names,lines})=><article key={lines[0]} class="rv-story rv-team">
       <small>{names}</small><h3>{lines[0]}</h3>
+      {Object.entries(pairs.together).map(([key,story])=>story===lines && key.split('+').length===2
+        ? <Still key={key} src={storyPath('pair-'+key.replaceAll('T','').replace('+','-'))}/> : null)}
       {lines.slice(1).map((line,i)=><p key={i}>{line}</p>)}
     </article>)}
   </section>;
