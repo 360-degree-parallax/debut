@@ -23,6 +23,7 @@ export interface GradeRun {
   checks: { day: number; pass: boolean; avg: number; target: number; stage?: { value: number; target: number } }[];
   gains: number[]; // 28일 안 연습 성장(표시 점수) 도수: 0~60(60 이상은 60)
   year: Record<string, number[]> | null; // until 날의 실력 7개(내부 단위)
+  awards: { day: number; award: string; prizes: string[] }[]; // 연말 시상식 결과(상 종류 포함)
   debutDay: number | null; left: number; end: Record<string, number[]>; errors: string[];
 }
 
@@ -50,7 +51,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
   introNext(st); introDone(st, false);
   const snap = () => Object.fromEntries(st.members.map((m) => [m.id, SKILLS.map((k) => m.skills[k])]));
   const start = snap();
-  const run: GradeRun = { seed, style, start, firstWeekUps: [], tags: [0, 0, 0], checks: [], firstWin: null, ranks: [], leftYear: 0, exitOpened: 0, gains: new Array(61).fill(0), year: null, debutDay: null, left: 0, end: {}, errors };
+  const run: GradeRun = { seed, style, start, firstWeekUps: [], tags: [0, 0, 0], checks: [], firstWin: null, ranks: [], leftYear: 0, exitOpened: 0, gains: new Array(61).fill(0), year: null, awards: [], debutDay: null, left: 0, end: {}, errors };
   let prev = snap();
   while (st.opening?.stage === 'play' && st.day < maxDay) {
     if (openWeekReport(st)) closeWeekReport(st);
@@ -103,6 +104,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
     if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
   }
   run.checks = (st.opening?.evals ?? []).map((e) => ({ day: e.day, pass: e.pass, avg: e.avg, target: e.target, ...(e.stage ? { stage: { value: e.stage.value, target: e.stage.target } } : {}) }));
+  run.awards = (st.activity?.awards ?? []).map((x) => ({ day: x.day, award: x.award, prizes: [...(x.prizes ?? [])] }));
   run.debutDay = st.company.debutDay ?? null;
   run.left = st.life?.left.length ?? 0;
   run.end = snap();
