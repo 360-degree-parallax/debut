@@ -3,9 +3,9 @@
 import type { Rules } from '../core/config';
 import type { Channel, GameState, Member } from '../core/model';
 import { band3, mgrType, stage, type Band3 } from '../core/relations';
-import { cardAddress, isFirstTeam, type Chan } from './link-voice';
+import { addrPref, cardAddress, isFirstTeam, type Chan } from './link-voice';
 
-export type Register = '합쇼' | '해요';
+export type Register = '합쇼' | '해요' | '반말';
 
 export interface VoiceCard {
   address: string; // 호칭
@@ -41,7 +41,7 @@ export function voiceCard(st: GameState, m: Member, ctx: VoiceContext, R: Rules)
   const chemiHigh = rel.high?.chemi ?? false;
 
   // 말높이: 단계 0 또는 가드 높음 또는 격식 높음 → 합쇼. 공개(단톡)는 공식 쪽.
-  const register: Register = stg === 0 || bands.guard === '높음' || speech.formal === '높음' ? '합쇼' : '해요';
+  const register: Register = addrPref(st,m.id).banmal ? '반말' : stg === 0 || bands.guard === '높음' || speech.formal === '높음' ? '합쇼' : '해요';
   // 호칭: 사적 호칭은 플레이어가 허용한 멤버만(기본 '매니저님', 단톡 · 공식은 늘 '매니저님'). 비중으로 고르는 건 link-voice.pickAddress.
   const chan: Chan = ctx.channel === 'dm' ? 'dm' : 'group';
   const address = cardAddress(st, m.id, chan, stg, R);

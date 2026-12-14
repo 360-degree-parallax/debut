@@ -7,7 +7,7 @@ import {draft,firstJoint,issue,launch,pendingCheckIn,answerCheckIn} from '../src
 import {ensureHand} from '../src/core/hand';
 import {linkOpen} from '../src/core/chat';
 import {serialize,deserialize} from '../src/core/save';
-import {tutGet,tutPick,tutFlags,tutScene,takeDohaStory} from '../src/core/tutscene';
+import {tutGet,tutPick,tutFlags,tutScene,tutView,takeDohaStory} from '../src/core/tutscene';
 
 function story(begin=beginTutorialB){
  const s=newStoryGame(12345);
@@ -80,7 +80,7 @@ it('기존 저장은 원래 작명 순서, 편집본은 장면 단위로 원문 
  const old=story(beginWeek08);
  expect(old.opening?.t4?.intro).toBe('name');
  expect(tutGet(old,R,'d1.rehearsal')).toBeTruthy();
- for(const [id,size,parts] of [['d1.meet',26,['b.drama','b.age']],['d2.office',40,['b.handover']],['d2.practice',49,['b.ticket']]] as const){
+ for(const [id,size,parts] of [['d1.meet',40,['b.drama']],['d2.office',40,['b.handover']],['d2.practice',49,['b.ticket']]] as const){
    const sc=tutScene(id)!;
    expect(editScene(sc,[sc]).lines.length).toBe(size);
    expect(parts.reduce<number>((n,p)=>n+sideScene(p,[sc])!.lines.length,size)).toBe(sc.lines.length);
@@ -109,4 +109,22 @@ it('수요일 파일 뒤 인사, 목요일 선택 시 도하의 질문은 한 �
  expect(tutPick(s,R,'morning')?.choice?.options).toHaveLength(3);
  expect(act.tut.choose(s,'d2.doha','pool')).toBe(true);
  expect(act.tut.choose(s,'d2.doha','pool')).toBe(false);
+});
+
+it('장면 속 시점과 대상을 따라 말높이가 바뀐다',()=>{
+ const short=story(), old=story(beginWeek08);
+ function read(id:string,s=short){
+   return tutView(s,R,tutScene(id)!).lines.map(l=>l.text).join(' ');
+ }
+ for(const s of [short,old]){
+   expect(read('d1.meet',s)).toMatch(/도하 씨.*말씀 편하게.*준희야/);
+   expect(read('d3.files',s)).toMatch(/어떤 거요.*형도 와요.*승재야.*한 명이 없는데\./);
+   expect(read('d1.call',s)).toContain('아, 근데 매니저님. 네?');
+ }
+ expect(read('d1.meet',old)).toContain('드라마 잘 봤어요.');
+ expect(read('d1.meet')).not.toContain('드라마 잘 봤');
+ expect(read('b.drama')).toMatch(/드라마 잘 봤어\. .*난 재하\./);
+ expect(read('d4.morning')).toMatch(/승재 형.*잠시만요.*감사합니다/);
+ expect(read('d4.group')).toContain('아무것도 아니야');
+ expect(practiceLog(0,'나','yes').some(l=>l.text.endsWith('키워 줘.'))).toBe(true);
 });

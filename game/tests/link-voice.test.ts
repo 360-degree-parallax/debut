@@ -1,7 +1,7 @@
 // PR #33 첫 팀 화법 V5.1: 호칭 · 말높이 방향 · 숨김 값 낱말 · 글 점검(link-voice.ts, data/link-voice.json).
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
-import { voice } from '../src/core/chat';
+import { voice, groupSpeech, CHAT } from '../src/core/chat';
 import { newGame } from '../src/core/setup';
 import chatJson from '../data/chat.json';
 import eventsJson from '../data/link-events.json';
@@ -146,21 +146,29 @@ describe('멤버끼리 · 나이로 정한 방향', () => {
     expect(direction(null, 20)).toBe('same');
     expect(direction(21, 21)).toBe('same');
   });
-  it('말높이: 아래에게는 반말만, 위에게는 해요체와 반말 둘 다 · 쌍마다 기본값', () => {
+  it('말높이: 아래에게는 반말만, 위에게는 쌍마다 정한 한 가지', () => {
     for (const [a, b] of [['T02', 'T01'], ['T02', 'T03'], ['T02', 'T20'], ['T01', 'T03'], ['T01', 'T20'], ['T03', 'T20']] as const) {
       expect(levelTo(a, b, 'younger', R)).toEqual({ base: '반말', allowed: ['반말'] });
-      expect(levelTo(b, a, 'older', R).allowed).toEqual(['해요', '반말']);
+      expect(levelTo(b, a, 'older', R).allowed).toEqual([R.linkVoice.toOlder[`${b}>${a}`]]);
     }
     expect(levelTo('T03', 'T02', 'older', R).base).toBe('해요');
     expect(levelTo('T20', 'T01', 'older', R).base).toBe('해요');
     expect(levelTo('T20', 'T03', 'older', R).base).toBe('반말');
   });
-  it('도하 → 승재 단톡 반말은 DAY 4 밤부터, 다른 쌍은 늘 가능', () => {
+  it('도하 → 승재 단톡 반말은 DAY 4 밤부터, 다른 쌍은 조합표 유지', () => {
     expect(groupBanmalOk('T03', 'T01', 3, 'morning', R)).toBe(false);
     expect(groupBanmalOk('T03', 'T01', 3, 'night', R)).toBe(true);
     expect(groupBanmalOk('T03', 'T01', 2, 'night', R)).toBe(false);
     expect(groupBanmalOk('T03', 'T01', 5, 'morning', R)).toBe(true);
-    expect(groupBanmalOk('T20', 'T01', 0, 'morning', R)).toBe(true);
+    expect(groupBanmalOk('T20', 'T01', 0, 'morning', R)).toBe(false);
+    expect(groupBanmalOk('T01','T03',3,'morning',R)).toBe(false);
+    expect(groupBanmalOk('T01','T03',3,'night',R,false)).toBe(false);
+    expect(groupBanmalOk('T01','T03',3,'night',R,true)).toBe(true);
+    const st = start();
+    const guide = (listener:string) => aiGuide(st,'T03',{...base,listener,day:3,slot:'morning',channel:'group'},R)[0];
+    expect(guide('T01')).toContain('승재 형');
+    expect(guide('T01')).toContain('해요체만');
+    expect(guide('T20')).toContain('반말만');
   });
   it('나이는 설정 데이터와 같음(확정 나이)', () => {
     const st = start();
@@ -248,11 +256,11 @@ describe('AI 대화 지시문', () => {
     expect(g('T04')).not.toContain('맡은 멤버'); // 다른 멤버는 공통 줄만
     expect(g('T02')).toContain('해요체'); // 말 놓기 허용을 안 받았으면 해요체
   });
-  it('말 놓기 허용을 따로 기억해도 승재의 선택을 막지 않음(문구가 선택으로 남음)', () => {
+  it('승재도 별도 합의 뒤에는 반말만 쓴다', () => {
     const st = start();
     setAddrPref(st, 'T01', { banmal: true });
     const text = aiGuide(st, 'T01', { ...base, day: 8, slot: 'night' }, R).join('\n');
-    expect(text).toContain('이 멤버가 고른다');
+    expect(text).toContain('반말만 쓴다');
   });
 });
 
@@ -283,4 +291,24 @@ describe('가짜 답 · 저장 호환', () => {
     delete (st as { addr?: unknown }).addr;
     expect(addrPref(st, 'T01')).toEqual({ call: 'none', banmal: false });
   });
+});
+
+it('랜덤 단톡 전편에 두 말높이와 청자가 있고 배역을 바꾸면 대사도 달라진다',()=>{
+  const st=start();
+  st.day=8;
+  for(const g of CHAT.group) for(const row of g.lines){
+    const [role,casual,polite,to]=row;
+    expect(casual,g.id).toBeTruthy();
+    expect(politeness(casual),g.id).toBe(false);
+    expect(politeness(polite),g.id).toBe(true);
+    expect(to,g.id).toMatch(/^[ABCD*]$/);
+    expect(to).not.toBe(role);
+    const idx='ABCD'.indexOf(role);
+    const cast=Array<string>(g.cast).fill('T02');
+    cast[idx]='T20';
+    expect(groupSpeech(st,row,cast,R)).toBe(polite);
+    cast.fill('T03');cast[idx]='T20';
+    expect(groupSpeech(st,row,cast,R)).toBe(casual);
+  }
+  function politeness(value:string){return /[요죠][?!. ㅋ]*$/.test(value);}
 });

@@ -1,4 +1,5 @@
 import { deliverFollowups } from './fandom-followup';
+import {attachDuo} from './duo';
 import {completeStudy} from './week-plan';
 import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
@@ -135,6 +136,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
       shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
       boostOpportunity(st,res,R);
+      attachDuo(st,res.order.uid,res.event,R);
       applyEvent(st, res.event, R);
       recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);

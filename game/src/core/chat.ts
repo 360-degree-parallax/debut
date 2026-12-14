@@ -27,7 +27,7 @@ import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
-import { isFirstTeam } from '../text/link-voice';
+import { isFirstTeam, groupBanmalOk, groupAgreement } from '../text/link-voice';
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
 
@@ -60,9 +60,19 @@ export interface Tpl {
 }
 export interface GroupTpl {
   id: string; cast: number; when?: Cond; time?: 'day' | 'night' | 'any'; w?: number;
-  lines: [string, string][];
+  // 배역, 반말, 존대, 청자 배역(*는 참여 멤버 전체)
+  lines: [string, string, string, string][];
   join: { label: string; good: { lines: [string, string][]; eff?: Record<string, number> }; bad: { lines: [string, string][]; eff?: Record<string, number> } };
   heard?: { text: string };
+}
+export function groupSpeech(st:GameState, row:GroupTpl['lines'][number], cast:string[], R:Rules) {
+  const [role, casual, polite, to] = row;
+  const member = (key:string) => cast['ABCD'.indexOf(key)] ?? cast[0]!;
+  const from = member(role);
+  const recipients = to === '*' ? cast : [member(to)];
+  const seen = groupAgreement(st);
+  return recipients.some(id => id !== from && !groupBanmalOk(from,id,st.day,'morning',R,seen))
+    ? polite : casual;
 }
 export interface ArcDef {
   id: string; pair?: boolean; start: Cond; parts: Tpl[];
@@ -458,8 +468,9 @@ function makeThread(st: GameState, ch: ChatState, c: Cand, at: number, R: Rules,
     const cast = (c.vars['_cast'] ?? '').split('+').filter(Boolean);
     t.members = cast;
     const who = (k: string) => c.vars[`_${k}`] ?? cast[0]!;
-    g.lines.forEach(([k, text], i) => {
-      const from = who(k);
+    g.lines.forEach((row, i) => {
+      const from = who(row[0]);
+      const text = groupSpeech(st,row,cast,R);
       for (const x of voice(st, from, text, c.vars, `${id}|${i}`, R)) t.lines.push({ at: at + i * 2, from, text: x });
     });
     t.turn = 0; t.status = 'wait'; // 끼어들기 / 그냥 보기(답 안 해도 서운함 없음)

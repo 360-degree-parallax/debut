@@ -3,6 +3,7 @@
 // 새 CSS 파일을 만들면 여기에도 넣는다(빠지면 tests/css-order.test.ts가 알려 줌).
 import './pulse/album.css';
 import './homebits.css';
+import './duo.css';
 import './roster-pixel.css';
 import './num.css';
 import './activity.css';

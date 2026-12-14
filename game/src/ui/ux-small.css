@@ -40,3 +40,33 @@
 .lkc-tl .lkc-hd { grid-area: day; width: auto; justify-self: start; text-align: left; }
 .lkc-tl .lkc-ht { grid-area: txt; line-height: 1.45; }
 .lkc-tl .lkc-arc { grid-area: day; justify-self: end; margin: 0; }
+
+/* Motion only. Base styles own the final frame and hit areas. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes deb-soft { from { opacity: .38 } }
+  @keyframes deb-rise { from { translate: 0 5px; opacity: .45 } }
+  @keyframes deb-sheet { from { translate: 0 16px; opacity: .6 } }
+  @keyframes deb-line { from { scale: .4 1; opacity: .55 } }
+  @keyframes deb-read { from { clip-path: inset(0 90% 0 0) } to { clip-path: inset(0) } }
+  @keyframes deb-wait { 50% { opacity: .62 } }
+
+  .ds-sheet.hm-sheet[open] { animation: deb-sheet 200ms cubic-bezier(.2,.8,.2,1) }
+  .ds-sheet.hm-sheet[open]::backdrop { animation: deb-soft 140ms ease-out }
+  .ds-toast:not(:empty) { animation: deb-rise 140ms ease-out }
+  .st-scene button[data-selected=true]::before { animation: deb-rise 180ms ease-out }
+  .a2-log > [data-row]:last-child > b[data-person] { animation: deb-soft 180ms ease-out }
+
+  .studio .wg-tabs button, .studio .wg-people button, .po-filters button {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+  }
+  .pu .pu-subtabs .on::after { animation: deb-line 160ms cubic-bezier(.2,.8,.2,1) }
+  .brow .bub.typing .txt { animation: deb-wait 1.2s ease-in-out 3 }
+  .tm .tm-rail i { transition: width 280ms cubic-bezier(.2,.8,.2,1) }
+
+  /* Only the current successful claim sets sh-got. Never animate shop passes. */
+  .sh-att:has(.attreward.sh-got) .silverhead .code { animation: deb-read 300ms ease-out }
+  .sh-att .attreward.sh-got .amount { animation: deb-rise 180ms 100ms ease-out }
+  .sh-att:has(.attreward.sh-got) .atthead .wallet strong { animation: deb-rise 200ms 230ms ease-out }
+
+  .po-sheet .po-stamp[data-on="yes"], .mr-box .mr-stamp { animation: deb-soft 180ms ease-out }
+}

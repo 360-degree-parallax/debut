@@ -1,0 +1,90 @@
+import type {GameState} from '../core/model';
+import type {Job} from '../core/studio';
+import {planDuo,sceneById,type DuoEntry,type DuoScene} from '../core/duo';
+import {RULES} from '../core/config';
+import {SKILL_LABEL} from '../core/labels';
+import {gradeOfScore} from '../core/grade';
+import {portraitUrl} from './Face';
+import './duo.css';
+
+const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
+const speaker:Record<string,string>={승:'T01',태:'T02',도:'T03',준:'T20',나:'나'};
+const img=(id:string,body=false)=>portraitUrl('roster/pixel/'+(body?'fullbody':'portrait')+'/'+id+'.webp');
+const place=(d:DuoScene)=>d.context==='photo'||d.context==='field'?'tv':d.place.startsWith('녹음')?'record':
+  d.place.startsWith('편집')||d.place.startsWith('사무')?'office':d.place.startsWith('숙소')?'dorm':d.place.includes('밤')?'night':'day';
+
+function Lines({scene}:{scene:DuoScene}){
+  return <div class="duo-lines" tabIndex={0} aria-label={scene.title}>
+    {scene.lines.map(([k,line],i)=>{
+      const id=speaker[k];
+      return id?<div key={i} class="duo-say">{id!=='나'&&<img src={img(id)} alt=""/>}
+        <div><b>{names[id]}</b>{line}</div></div>:<p key={i}>{line}</p>;
+    })}
+  </div>;
+}
+function Pair({scene}:{scene:DuoScene}){
+  const [a,b]=scene.pair;
+  return <span class="duo-pair"><img alt="" src={img(a)}/>{names[a]} → {names[b]}<img alt="" src={img(b)}/></span>;
+}
+export function DuoHome({s,jobs}:{s:GameState;jobs:Job[]}){
+  const scene=planDuo(s,jobs,RULES)?.scene;
+  if(!scene)return null;
+  const art=portraitUrl('studio/'+place(scene)+'.webp');
+  return <details class="duo duo-home" key={scene.id}>
+    <summary>
+      <span class="duo-stage" style={{backgroundImage:'url('+art+')'}}>
+        {scene.pair.map(id=><img key={id} alt={names[id]} src={img(id,true)}/>)}<span aria-hidden="true">•••</span>
+      </span>
+      <span class="duo-title"><small>{scene.place}</small><strong>{scene.title}</strong></span>
+    </summary>
+    <Lines scene={scene}/>
+  </details>;
+}
+const grade=(n:number)=>gradeOfScore(n,RULES.notebook.skillGrade);
+function Gains({entry}:{entry:DuoEntry}){
+  return <>{entry.gains.map(({member,skill,before,regular,bonus})=>{
+    const end=before+regular+bonus;
+    return <div key={member+skill} class="duo-gain">
+      <div>{names[member]} · {SKILL_LABEL[skill]} <strong>{before} → {end} {grade(before)!==grade(end)&&' · '+grade(end)+' ↑'}</strong></div>
+      <small>{regular!==0&&'일정 '+(regular>0?'+':'')+regular+'　'}<b>자발적 성장 +{bonus}</b></small>
+    </div>;
+  })}</>;
+}
+function RecordLine({entry}:{entry:DuoEntry}){
+  const scene=sceneById(entry.id);
+  return <details class="duo duo-record">
+    <summary>
+      <span class="duo-title"><small>DAY {entry.day+1}　·　{scene.place}</small><strong>{scene.title}</strong></span>
+    </summary>
+    <Pair scene={scene}/><Gains entry={entry}/><Lines scene={scene}/>
+  </details>;
+}
+export function DuoResult({s,event}:{s:GameState;event?:string}){
+  const entry=s.duo?.find(x=>event?x.event===event:x.day===s.day);
+  if(!entry)return null;
+  const scene=sceneById(entry.id);
+  return <div class="duo duo-result">
+    <Pair scene={scene}/>
+    {entry.discovered&&<div class="duo-found">새 관계 발견　·　{entry.discovered}</div>}
+    <Gains entry={entry}/>
+    <details><summary>{scene.title}　·　대화 보기</summary><Lines scene={scene}/></details>
+  </div>;
+}
+export function DuoBook({s,focus}:{s:GameState;focus:string|null}){
+  const items=s.duo?.filter(e=>!focus||sceneById(e.id).pair.includes(focus)).reverse();
+  if(!items?.length)return null;
+  return <section class="duo-book">
+    {items.filter(e=>e.discovered).map(e=>{
+      const scene=sceneById(e.id);
+      const evidence=items.filter(x=>x.day<=e.day&&sceneById(x.id).tag===e.discovered&&sceneById(x.id).pair.join()===scene.pair.join());
+      return <details class="duo duo-tag" key={e.id}>
+        <summary><Pair scene={scene}/><span class="duo-found">{e.discovered}</span></summary>
+        <small>DAY {e.day+1}에 발견한 관계</small>
+        {evidence.map(x=><RecordLine key={x.id} entry={x}/>)}
+      </details>;
+    })}
+    <details class="duo"><summary>함께한 순간　{items.length}</summary>
+      {items.map(x=><RecordLine entry={x} key={x.id}/>)}
+    </details>
+  </section>;
+}

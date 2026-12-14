@@ -2,6 +2,7 @@ import {DormStoryBody} from './DormStoryArt';
 import { PracticeStill } from './StoryStill';
 import { answerStory, openStory, selectStory, tonight } from '../core/studio-events';
 import './studio-events.css';
+import {DuoResult} from './Duo';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog} from '../core/day1-practice';
 import {personalDay,planScore} from '../core/week-plan';
@@ -99,6 +100,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
     </div>
     {lines.map(([who,line])=><p class="ws-story" key={who}><small class="ws-accent">{who}</small>{line}</p>)}
     {(!lines.length||shoot)&&<p class={lines.length?'ws-caption':'ws-story'}>{c.text}</p>}
+    <DuoResult s={s} event={c.id}/>
     <div class="ws-paper">
       <div class="ws-row"><strong>{shoot?'촬영 기록':talk?'면담 기록':meeting?'회사 잔액 변동':fan?'방송 후 팬 반응':'체력 회복'}</strong>
         <b class={failed(c)?'ws-down':'ws-accent'}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}{shoot&&failed(c)&&' · 촬영 지연'}</b></div>
@@ -186,6 +188,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     </div>
     {!off&&!due.length&&<StudioEvent s={s} run={run}/>}
     <div class="ws-paper">
+      <DuoResult s={s}/>
       <div class="ws-row"><strong>업무 수첩</strong><b class="ws-accent">{off?'개인 일정 완료':'일정 '+cards.length+'건 완료'}</b></div>
       <button class="ws-row ws-cash" onClick={()=>setSheet('cash')}>
         <span><small>오늘 통장 변동</small><b class={'ws-big '+tone(cash.total)}>{won(cash.total,true)}</b></span>

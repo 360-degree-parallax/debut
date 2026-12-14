@@ -1,5 +1,10 @@
 {
   "studioEvents": { "value": { "firstWeek": 3, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
+  "duo": {
+    "value": { "startDay": 7, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },
+    "status": "가안",
+    "source": "첫 팀 자발적 행동 40편 2판 · 첫 주 이후 하루 한 장면, 표시 점수 · 방향별 관찰 기간(일)"
+  },
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
   "practiceTags": { "value": { "steady": 4, "rapid": 22 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
   "vigor": {
@@ -3386,11 +3391,11 @@
         "T01>T02": "반말", "T03>T02": "해요", "T20>T02": "해요",
         "T03>T01": "반말", "T20>T01": "해요", "T20>T03": "반말"
       },
-      "status": "가안", "source": "§07 여섯 조합 표 — 동생이 형에게 쓰는 기본 말높이(해요 = 해요체 위주, 반말 = 반말 위주, 부탁이면 해요체도 가능). 집필 권장안이라 이미 쓰인 대사의 어미는 고치지 않음"
+      "status": "확정", "source": "§07 여섯 조합의 말높이 고정. 승재·도하 단톡만 d4.group 전까지 상호 존대"
     },
     "groupBanmalFrom": {
-      "value": { "T03>T01": { "day": 3, "slot": "night" } },
-      "status": "확정", "source": "§07 승재와 도하 — 단톡에서 도하가 승재에게 처음 말을 놓는 때는 DAY 4 밤(day 3) d4.group"
+      "value": { "T01>T03": { "day": 3, "slot": "night" }, "T03>T01": { "day": 3, "slot": "night" } },
+      "status": "확정", "source": "§07 승재와 도하 — 단톡에서 둘이 서로 처음 말을 놓는 때는 DAY 4 밤(day 3) d4.group"
     }
   },
   "aiChat": {
