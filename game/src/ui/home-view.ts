@@ -8,7 +8,7 @@ import { pulseView } from '../core/feed';
 import { incidentDef } from '../core/incidents';
 import type { GameState, Message } from '../core/model';
 import { OC, backdropOf, settleView } from '../core/offer-card';
-import { firstJoint, participants, offerList, type Job } from '../core/studio';
+import { participants, offerList, type Job } from '../core/studio';
 import { taskDef } from '../core/tasks';
 import { todayGoal } from '../core/today';
 import { render } from '../text/josa';
@@ -83,9 +83,6 @@ export function slotsFromPlans(s: GameState, R: Rules, plans: SlotPlan[], titleO
   });
 }
 /** 아래 큰 버튼 글: 오전이 있으면 「오전 일정 시작하기」, 없으면 「오늘 일정 시작하기」. */
-export function pickLabel(s: GameState, R: Rules, jobs: Job[]) {
-  return s.day === 0 && !jobs.length && firstJoint(s, R) ? HT.sched.firstJoint : HT.sched.pick;
-}
 export const ctaLabel = (slots: SchedSlot[]): string => (slots[0]?.title ? HT.sched.startAm : HT.sched.startDay);
 
 // ── 대표 사건 한 건 ──────────────────────────────────────

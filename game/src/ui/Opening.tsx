@@ -15,7 +15,6 @@ import {
 import { act, R } from '../game';
 import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
 import { StartForm } from './StartForm';
-import { submitOnEnter } from './start-form';
 import { managerNamed, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
@@ -417,7 +416,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
               <span class="nm-row">
                 <input value={nm} maxLength={v.name.maxLen + 4} placeholder={v.name.placeholder} aria-label={v.name.placeholder}
                   onInput={(e) => { setNm((e.target as HTMLInputElement).value); setNmErr(null); }}
-                  onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
+                  onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
                 <button class="primary" disabled={!nm.trim()} onClick={submit}>{v.name.confirm}</button>
               </span>
               {nmErr && <p class="err small" role="alert">{nmErr}</p>}
@@ -460,13 +459,13 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
 const rawView = (s: GameState, id: string): TutView => tutView(s, R, tutScene(id)!);
 const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapter: 'DAY 1', lines: [], choice: null, after: [], end: null, rec: false };
 
-/** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 매니저 등록 → 일신기획 도착 → SET 2 첫 선택 → 첫 출근. */
+/** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 일신기획 도착 → 성별 → SET 2 첫 선택 → 첫 출근. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
   const [step, setStep] = useState<'a' | 'b'>('a');
   if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
-  if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep onEnd={() => setStep('b')} />;
-  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="연습실로 가기" />;
+  if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')} />;
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="연습실로 가기" />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
@@ -478,7 +477,7 @@ function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: st
       <span class="nm-row">
         <input value={nm} maxLength={maxLen + 4} placeholder={placeholder} aria-label={placeholder}
           onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
-          onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
+          onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
         <button class="primary" disabled={!nm.trim()} onClick={submit}>{confirm}</button>
       </span>
       {err && <p class="err small" role="alert">{err}</p>}
@@ -554,7 +553,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     );
   } else if (v.step === 'name') {
     stage = (
-      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.name')} run={run} keep hideEnd
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.name')} run={run} keep controls={false} hideEnd
         extra={(
           <NameField placeholder={v.name!.placeholder} confirm={v.name!.confirm} maxLen={v.name!.maxLen}
             onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, c.name); }); return e; }} />

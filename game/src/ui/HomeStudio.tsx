@@ -9,7 +9,7 @@ import { taskMinutes } from '../core/tasks';
 import { tutGet } from '../core/tutscene';
 import { act, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
-import { HT, ctaLabel, pickLabel, homeHero, homeNews, resView, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { HT, ctaLabel, homeHero, homeNews, resView, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
 import { Studio, StudioMeter } from './Studio';
 import { TutScene } from './TutScene';
 
@@ -66,7 +66,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const props: HomeScreenProps = {
     s, run, res: resView(s, R), hero, news, slots,
-    cta: notice ? { label: pickLabel(s, R, jobs), toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
+    cta: notice ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
     weekly: () => <Studio s={s} run={run} onPick={c.onPick} />,
     sheetExtra: <StudioMeter s={s} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,

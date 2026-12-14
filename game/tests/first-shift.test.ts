@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, newStoryGame, R } from '../src/game';
-import { firstJoint } from '../src/core/studio';
-import { HT, pickLabel } from '../src/ui/home-view';
+import { R } from '../src/game';
 import { checkStartName, submitOnEnter } from '../src/ui/start-form';
 import T from '../data/start-ui.json';
 
@@ -21,14 +19,5 @@ describe('첫 출근', () => {
     expect(key({isComposing:true})).toBe(false);
     expect(key({keyCode:229})).toBe(false);
     expect(key({repeat:true})).toBe(false);
-  });
-  it('첫날 빈 편성표에만 합동 연습을 안내한다', () => {
-    const s = newStoryGame(3);
-    act.nameCompany(s,'일신기획'); act.prologue(s,'한결','f','nerve');
-    act.t4.next(s); act.t4.done(s,false); act.t4.nameGroup(s,'온새미'); act.t4.done(s,false);
-    expect(pickLabel(s,R,[])).toBe(HT.sched.firstJoint);
-    expect(pickLabel(s,R,[firstJoint(s,R)!.job])).toBe(HT.sched.pick);
-    s.day = 1;
-    expect(pickLabel(s,R,[])).toBe(HT.sched.pick);
   });
 });

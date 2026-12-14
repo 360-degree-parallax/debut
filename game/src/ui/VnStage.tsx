@@ -17,7 +17,6 @@ import { MemberFace, portraitUrl } from './Face';
 import { npcBodyPath } from './Npc';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
-import START from '../../data/start-ui.json';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
 import { guessMood } from './illust';
@@ -170,7 +169,6 @@ export function VnStage(p: VnStageProps) {
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
-  const arrival = p.attrs?.['data-scene'] === 'd1.pro-a';
   const showCtl = p.controls !== false && steps.length > 0;
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
   return (
@@ -199,8 +197,6 @@ export function VnStage(p: VnStageProps) {
           {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={go}/>}
         </div>
         {hasChoices ? <div class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> : !book ? null :
-          arrival && !auto && (idx === 0 || (atEnd && p.onFinish)) ?
-          <button class="arrival-continue" onClick={go}>{atEnd ? START.continue : START.hint}　↓</button> :
           <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
             <span class="sl-cap"><i>{chapterDay}</i>{leaf.title}<span>{leaf.sub}　›</span></span>
             <div class="sl-sheet">{leaf.content}</div>
@@ -210,7 +206,7 @@ export function VnStage(p: VnStageProps) {
           <button disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>‹　이전</button>
           {book && <button onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>}
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>▷ {L.auto}</button>
-            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.attrs?.['data-scene']==='d1.name'?'입력까지':p.choices?'선택까지':'끝까지'} »</button></>}
+            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</button></>}
         </div>
       </div>
       {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
