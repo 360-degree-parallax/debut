@@ -1,16 +1,7 @@
 /* 실시간 재화(DEC-147): 상태줄 칩 · 막힘 모달. 상태줄은 44px 높이 한 줄(statusbar.css). */
-.sb2 .sb-vg { flex: none; display: inline-flex; align-items: center; gap: 4px; min-width: var(--tap); height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--t-text); font-size: inherit; cursor: pointer; white-space: nowrap; }
-.sb2 .sb-vg b { font-family: var(--font-num); }
-.sb2 .sb-vg i { font-style: normal; color: var(--t-accent); }
 .vg-card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 .vg-card h3 { margin: 0; }
 .vg-card p { margin: 0; }
 .vg-card .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .vg-ad { z-index: 60; }
-.sb2 .sb-vg small { color: var(--t-muted); font-size: var(--fs-xs); }
 /* 대화권 칩(DEC-148 ③): 값 칩과 같은 모양. 좁은 화면에서는 시간 글을 숨기고 간격을 줄임 */
-header.sbar.sb2 .sb-ct { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--t-text); font-size: inherit; cursor: pointer; white-space: nowrap; }
-.sb2 .sb-ct b { font-family: var(--font-num); }
-.sb2 .sb-ct i { font-style: normal; color: var(--t-accent); }
-@media (max-width: 359px) { .sb2 .sb-vg small { display: none; } .sb2 .sb-vg, .sb2 .sb-ct { padding: 0 2px; gap: 2px; } }
-.wrap.app .sb2 .sb-vg, .wrap.app .sb2 .sb-ct { min-width: var(--tap); }

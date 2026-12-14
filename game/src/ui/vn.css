@@ -8,7 +8,6 @@
 .sl-base button,.sl-drawer button {font-family:inherit; cursor:pointer}
 .sl-stage { position: relative; flex: 0 0 40%; min-height: 0; overflow: hidden; isolation: isolate; background: linear-gradient(to bottom, var(--t-surface-2), var(--t-bg)); transition: flex-basis .2s ease; }
 .sl-bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-.sl-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 55%; background-repeat: no-repeat; image-rendering: pixelated; }
 .sl-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .4), transparent 30%, transparent 70%, rgb(0 0 0 / .25)); pointer-events: none; }
 .sl-world { position: absolute; inset: 0; transition: transform .35s ease; pointer-events: none; }
 .sl-fig { position: absolute; bottom: 0; left: var(--sl-x, 50%); height: 78%; aspect-ratio: 1; transform: translateX(-50%); z-index: 2; transition: left .25s ease, filter .2s, height .2s; }
