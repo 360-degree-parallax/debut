@@ -4,6 +4,7 @@ import {weekday} from './calendar';
 import type {Job,StudioState} from './studio';
 
 export interface FirstWeek08 {
+ edition?: 'B';
  reference?:'full'|'face';
  video?: boolean;
  draft?: 'team'|'profile';
@@ -11,9 +12,9 @@ export interface FirstWeek08 {
  decision?: 'keep'|'posted';
  personal: string[];
 }
-export function beginWeek08(s:GameState,F:Fixture){
+export function beginWeek08(s:GameState,F:Fixture,edition?:"B"){
  if(s.day!==0 || s.firstWeek08 || !s.opening?.t4?.script)return;
- s.firstWeek08={personal:[]};
+ s.firstWeek08={personal:[],edition};
  s.calendar={...structuredClone(F.calendar),day0Weekday:0};
 }
 export function placeJoint(s:GameState,w:StudioState,joint:Job,half:'am'|'pm'){

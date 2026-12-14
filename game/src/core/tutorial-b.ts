@@ -1,0 +1,52 @@
+// 원본을 수정하지 않고 완결된 에피소드 단위로 묶는다. 저장에는 진행 표시만 남긴다.
+import type {GameState} from './model';
+import type {TutScene} from './tutscene';
+import type {Fixture} from './config';
+import {beginWeek08} from './first-week08';
+
+export function beginTutorialB(s:GameState,F:Fixture){
+  beginWeek08(s,F,'B');
+}
+export const editionB=(s:GameState)=>s.firstWeek08?.edition==='B';
+export const shortIntro=(s:GameState)=>editionB(s)&&!s.opening?.t4?.skipped&&!s.opening?.skipTips;
+
+export function firstContact(s:GameState){
+  const flags=s.opening?.t4?.flags;
+  return shortIntro(s)&&s.day===0&&s.phase==='night'&&!!flags?.['s:d1.leave']&&!flags['s:d1.group'];
+}
+
+export const extras = [
+  {id:'b.age',title:'첫날 점심 · 몇 살 같냐?',source:'d1.meet',from:51,until:65,day:1},
+  {id:'b.handover',title:'태건 · 인수인계 폴더',source:'d2.office',from:0,until:61,day:1},
+  {id:'b.ticket',title:'화요일 연습실 · 정기권 끊으실래요?',source:'d2.practice',from:0,until:21,day:2},
+  {id:'b.mirror',title:'첫 합동 연습 · 거울 너머',source:'d1.rehearsal',from:0,until:57,day:1},
+  {id:'b.drama',title:'도하 · 여덟 번째 레인',source:'d1.meet',from:26,until:51,day:3}
+] as const;
+
+export function sideScene(id:string,scenes:TutScene[]):TutScene|undefined{
+  const part=extras.find(p=>p.id===id);
+  if(!part)return;
+  const source=scenes.find(x=>x.id===part.source)!;
+  return {id,chapter:part.title,day:id==='b.drama'?3:source.day,slot:'intro',art:source.art,lines:source.lines.slice(part.from,part.until)};
+}
+export function editScene(sc:TutScene,scenes:TutScene[]):TutScene{
+  switch(sc.id){
+    case 'd1.meet': return {...sc,lines:sc.lines.slice(0,26)};
+    case 'd1.night': return {...sc,lines:sc.lines.map(l=>({...l,text:l.text.replace('내 옆에 앉아 진태건이 잘 보이네 마네 하던','벽에 바짝 붙어 제 발이 나오네 마네 하던')}))};
+    case 'b.drama': return {...sc,lines:[{...sc.lines[0]!,text:'사실 도하는 프로필을 받기 전부터 알고 있었다.'},...sc.lines.slice(1)]};
+    case 'd1.name': return {...sc,lines:[{...sc.lines[0]!,text:'자, 다들 연습 끝났지? 그럼 우리 오늘 하나만 정하고 가자.'},...sc.lines.slice(1)]};
+    case 'd3.files':return {...sc,lines:sc.lines.filter(l=>l.when!=='f:d1.greet=B')};
+    case 'd1.greet': {
+      const playback=scenes.find(x=>x.id==='d3.files')!.lines
+        .filter(l=>l.when==='f:d1.greet=B')
+        .map(l=>({...l,text:l.text.replace('그날 매니저님','방금 매니저님')}));
+      return {...sc,day:2,after:[...(sc.after??[]),...playback],chapter:'DAY 3 · 첫 단체 인사',
+        lines:[{...sc.lines[0]!,text:'야, 그럼 우리 다 같이 하나 찍자.'},...sc.lines.slice(1)]};
+    }
+    case 'd2.office': return {...sc,lines:[{...sc.lines[61]!,text:'사무실에 들어와 자리에 앉은 지 얼마 지나지 않아 준희가 들어왔다.'},...sc.lines.slice(62)]};
+    case 'd2.practice': return {...sc,lines:sc.lines.slice(21)};
+    case 'd2.doha': return {...sc,day:3,time:undefined,end:{go:'chat',label:'LINK 열기'},chapter:'DAY 4 · 도하의 질문',
+      lines:sc.lines.map(l=>({...l,text:l.text.replace('어제 말씀하신 거요.', '아까 말씀하신 거요.').replace('어제?', '아까?')}))};
+    default:return sc;
+  }
+}

@@ -1,3 +1,4 @@
+import {firstContact} from './tutorial-b';
 import {RULES} from './config';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
@@ -155,7 +156,7 @@ export function invitedGroup(st: GameState) {
 }
 export function linkOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && st.mode === 'active' && (featureOpen(st, 'link', R)
-    || invitedGroup(st));
+    || invitedGroup(st) || firstContact(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
   if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
@@ -754,7 +755,7 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 // 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
-const pendingInvite=(st:GameState)=>!!st.opening?.t4?.script && !linkOpen(st,RULES);
+const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
 export const arrived = (st: GameState, t: { at: number }) => !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 /** 그 방에서 이미 보이는 마지막 줄의 시각(도착한 대화 · 방 메시지). 새로 쓰는 줄은 이것보다 뒤에 둬야 화면에서 예전 대화 위로 안 올라감. */

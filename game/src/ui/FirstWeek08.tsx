@@ -1,3 +1,4 @@
+import {shortIntro} from '../core/tutorial-b';
 import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import type {Job,StudioState} from '../core/studio';
@@ -16,7 +17,7 @@ import {timeOpen,officialLeft} from '../core/feed';
 type Props={initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
 export function FirstGrid(p:Props){
  const {s,w,put,start}=p;
- if(s.day===1 && w.jobs.length)return <WeekGrid initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
+ if(shortIntro(s)||(s.day===1 && w.jobs.length))return <WeekGrid initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
  return <GuidedGrid {...p}/>;
 }
 function GuidedGrid({s,w,joint,put,start}:Props){

@@ -1,3 +1,5 @@
+import {firstContact} from '../core/tutorial-b';
+import {Spotlight} from './TutorialB';
 import {pendingWork} from './work-summary';
 import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
@@ -14,7 +16,7 @@ const pad=(n:number)=>String(n).padStart(2,'0');
 const clock=(m:number)=>pad(Math.floor(m/60))+':'+pad(m%60);
 const latest='debut-run-latest';
 export function ReturnBar({s,home}:{s:GameState;home:()=>void}){
-  if(s.studio?.started!==s.day||(!s.running&&s.phase!=='night'))return null;
+  if(firstContact(s)||s.studio?.started!==s.day||(!s.running&&s.phase!=='night'))return null;
   const r=s.running,receipt=pendingWork(s);
   return <button class="a2-back" onClick={()=>{
     home();
@@ -29,8 +31,8 @@ type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>v
 export function RunA2({s,run,onPick}:Props){
   const w=s.studio!,r=s.running!,v=runView(s,R)!;
   const c=w.checkIn?.day===s.day?w.checkIn:undefined;
-  const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=ST.interrupts[w.goal]!;
-  const chosen=w.selectedReply, end=endOfDay(s,R),extra=c?taskMinutes(c.job):0;
+  const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=c?.formation?{...ST.interrupts[w.goal]!,...script.formation}:ST.interrupts[w.goal]!;
+  const chosen=w.selectedReply, end=endOfDay(s,R),extra=c&&!c.formation?taskMinutes(c.job):0;
   const log=useRef<HTMLDivElement>(null),follow=useRef(true),anchor=useRef({key:'',offset:0});
   const [away,setAway]=useState(false);
   const [read,setRead]=useState(0);
@@ -39,13 +41,15 @@ export function RunA2({s,run,onPick}:Props){
   const index=Math.max(0,jobs.length-s.queue.length-1);
   const lines:{at:number;who?:string;text:string;kind?:string}[]=[];
   const first=jobs[0]?.job;
-  const quartet=first?.task==='practice_group'&&w.goal===0&&c&&s.members.length===4&&
+  const quartet=(c?.formation||first?.task==='practice_group'&&w.goal===0)&&c&&s.members.length===4&&
     ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
   for(const row of jobs.slice(0,index+1)){
     const at=R.dayStartMinute+row.start;
     lines.push({at,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
     if(row.index===0&&quartet){
       for(const l of script.practice)if(at+l.at<c.at)lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
+    }else if(c?.formation&&c.answer&&row.index===1){
+      for(const l of script.formation[c.answer==='yes'?'move':'camera'])lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
     }else{
       const ids=participants(s,row.job);
       const who=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ');
@@ -63,11 +67,11 @@ export function RunA2({s,run,onPick}:Props){
     if(row.index<index)lines.push({at:R.dayStartMinute+row.end,text:jobName(row.job)+' 완료',kind:'break'});
   }
   if(c&&s.minute>=c.at){
-    lines.push({at:c.at,text:'일정 변경 요청',kind:'break'},{at:c.at,who:t.who,text:t.line});
+    lines.push({at:c.at,text:c.formation?'연습실 · 자리 조정':'일정 변경 요청',kind:'break'},{at:c.at,who:t.who,text:t.line});
     if(c.answer){
       const yes=c.answer==='yes';
-      lines.push({at:c.at,kind:'receipt',who:s.manager.name,text:(c.special?t.special:yes?t.yes:t.no)+'\n'+(yes?durationText(extra)+' 추가':'기존 일정 유지')+(w.replyEnd?'　·　'+clock(w.replyEnd)+' 종료':'')});
-      const reaction=quartet&&!c.special?(yes?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:yes?1:0];
+      lines.push({at:c.at,kind:'receipt',who:s.manager.name,text:(c.special?t.special:yes?t.yes:t.no)+'\n'+(yes&&!c.formation?durationText(extra)+' 추가':'기존 일정 유지')+(w.replyEnd?'　·　'+clock(w.replyEnd)+' 종료':'')});
+      const reaction=c.formation?(yes?script.formation.moved:script.formation.adjusted):quartet&&!c.special?(yes?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:yes?1:0];
       if(reaction)lines.push({at:c.at,who:t.who,text:reaction});
     }
   }
@@ -111,10 +115,11 @@ export function RunA2({s,run,onPick}:Props){
           {l.who&&<b data-person={l.who}>{l.who} <time>{clock(l.at)}</time></b>}
           {l.kind==='break'&&<time>{clock(l.at)}　</time>}{l.text}</div>)}
         {pending&&c&&<div class="a2-choices st-call">
-          {choices.map(a=><button key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}
+          {c.formation&&chosen===undefined&&<Spotlight target=".a2-choices" label="두 답변 중 하나를 고르세요"/>}
+          {choices.filter(a=>!c.formation||a!=='special').map(a=><button class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}
             onClick={()=>{follow.current=true;run(x=>{if(pendingCheckIn(x)===c)x.studio!.selectedReply=a})}}>
             {a==='special'?t.special:a?t.yes:t.no}
-            <small>{clock(end+(a?extra:0))} 종료　·　{a?durationText(extra)+' 추가　'+(a==='special'?t.benefit:t.preview):'기존 일정 유지'}</small>
+            <small>{clock(end+(a?extra:0))} 종료　·　{c.formation?'기존 일정 유지':a?durationText(extra)+' 추가　'+(a==='special'?t.benefit:t.preview):'기존 일정 유지'}</small>
             {a==='special'&&<small>{opt.open?'가능':'잠김'}　{opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}{!opt.enough&&(w.goal===2?' · 기력 부족':' · 체력 부족')}</small>}
           </button>)}
           {chosen!==undefined&&<button class="a2-confirm" aria-label={'답변 확정 '+label} onClick={()=>{follow.current=true;run(x=>{

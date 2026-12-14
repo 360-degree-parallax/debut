@@ -271,7 +271,7 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
               <span>{r.grade ? GRADE_NAME[r.grade as Grade] : '완료'}</span>
             </div>
             <p>{desc}</p>
-            {members.map(row => <PracticeMember key={row.id} row={row} />)}
+            {members.map(row => <PracticeMember key={row.id} row={row} member={s.members.find(m=>m.id===row.id)} first={s.firstTakes?.[row.id]?.promotions[0]?.event===card.id} promotion={s.firstTakes?.[row.id]?.promotions.find(p=>p.event===card.id)} />)}
             {energy && <div class="pr-energy">매니저 기력　{sg(energy.by)}</div>}
             {other.length > 0 && <ChangeLines s={s} changes={other} more={0} />}
           </li>;

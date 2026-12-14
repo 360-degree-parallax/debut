@@ -1,0 +1,49 @@
+/* TEAM 개인 상세 · 연습 결과와 기록에서 같은 장면을 읽는다. */
+.wrap.app :is(.ft,.ft-replay) button:not(.on) {background:none;border:0;border-radius:0;box-shadow:none;color:inherit;min-height:44px;padding:0;font:inherit}
+.ft,.ft-replay,.ft-dialog {--hot:var(--t-day-orange);--edge:#38383f;--dim:#b6b6be;font-variant-numeric:tabular-nums}
+.ft-replay {padding:12px 0 4px;font-size:14px;text-align:left;line-height:1.55;color:#faf9f6}
+.ft-line,.ft-row,.wrap.app :is(.ft,.ft-replay) button.ft-row {display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:46px}
+.ft-row,.wrap.app :is(.ft,.ft-replay) button.ft-row {width:100%;border-bottom:1px solid var(--edge);text-align:left;padding:6px 0}
+.ft-line button {min-width:44px}
+.ft>.ft-line,.ft>.nb-tabs {flex:none}
+.ft .nb-tabs {margin-bottom:0}
+.ft-tabs {display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--edge)}
+.ft-line .ft-tabs {margin:0;border:0;min-width:100px}
+.wrap.app .ft .ft-tabs button {flex:1;color:var(--dim);font-weight:600}
+.wrap.app .ft .ft-tabs button[aria-pressed=true] {color:white;box-shadow:inset 0 -2px var(--hot)}
+.ft-hero {position:relative;isolation:isolate;background:center/cover;min-height:144px;padding:13px 40% 12px 15px;overflow:hidden;border-radius:9px;color:white;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.45;word-break:keep-all}
+.ft-hero:before {content:'';position:absolute;inset:0;background:linear-gradient(90deg,#100e13ed,#100e1390 55%,#100e131a);z-index:-2}
+.ft-hero strong {font-size:24px;margin:1px 0 12px}
+.ft-hero>.ft-bust,.ft-hero>.ft-body,.ft-hero>.dotface {position:absolute;width:min(143px,43%);height:auto;right:0;bottom:0;image-rendering:pixelated;z-index:-1}
+.ft-hero>.ft-body {width:min(128px,40%);bottom:6px;right:6px}
+.ft-replay small,.ft .ft-hero small {font-size:12px;color:#d3cfd6}
+.ft .ft-states {padding:7px 0 15px;border-bottom:1px solid var(--edge)}
+.ft-states b {font-size:16px}
+.ft-states .tm-rail {clear:both}
+.ft-speaker {color:#60d6b1}
+.ft-replay em,.ft-badge {font-style:normal;color:var(--t-day-orange)}
+.ft-badge {font-size:12px;font-weight:700}
+.ft-replay p,.ft-dialog p {font-size:15px;line-height:1.65;margin:6px 0 13px;word-break:keep-all}
+.ft-film {width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:7px}
+.ft-title {display:block;font-size:21px;line-height:1.4;margin:12px 0}
+.ft .ft-album {width:100%;margin:10px 0}
+.ft-paper {position:relative;margin:12px 1px 16px}
+.ft-paper:after {content:'';position:absolute;top:0;right:14px;width:12px;height:18px;background:var(--hot);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.ft-paper>em {font:700 11px monospace;letter-spacing:1px}
+.ft-paper strong {font-size:25px}
+.ft-paper .ft-line {min-height:32px}
+.ft-paper .ft-line strong {font-size:31px}
+.ft-paper .ft-line+.tm-rail {margin-top:4px}
+.wrap.app .ft .ft-near {display:block;text-align:left;width:calc(100% - 2px);padding:14px;background:#242429;border:1px solid #424249;border-radius:7px}
+.wrap.app .ft button.ft-warn {color:#ffab91}
+.ft .ft-skill .tm-rail {flex:1;margin:0;height:8px}
+.ft .ft-skill b:first-child {width:34px}
+.ft .ft-skill b:last-of-type {min-width:34px;text-align:right}
+.ft .ft-skill:has(.ft-speaker) {--skill:#60d6b1}
+.ft-dialog {width:min(100%,600px);max-width:100%;margin:auto auto max(70px,env(safe-area-inset-bottom));max-height:70dvh;background:#222228;color:white;border:1px solid #414147;border-radius:16px 16px 0 0;padding:6px 20px 15px}
+.ft-dialog::backdrop {background:#09090ba6}
+.ft-dialog .ft-line button {font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+  .ft-filling i {animation:ft-fill .55s ease-out forwards}
+  @keyframes ft-fill {to{width:100%}}
+}

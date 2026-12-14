@@ -54,3 +54,4 @@ import './ux-small.css';
 import './week-run.css';
 import './book-ux.css';
 import './first-week08.css';
+import './first-takes.css';
