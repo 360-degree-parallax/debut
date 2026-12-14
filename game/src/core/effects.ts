@@ -124,5 +124,6 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const f = G.innateFactor[skill] ?? 1;
   const mf = G.motivationFactor;
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;
-  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot;
+  const early = G.firstWeek && st.day < G.firstWeek.days ? G.firstWeek.factor : 1; // 첫 주(DAY 1~7)만 성장 줄임
+  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early;
 }

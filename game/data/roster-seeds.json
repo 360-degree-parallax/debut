@@ -29,7 +29,7 @@
    "id": "T03",
    "name": "남도하",
    "seed": {
-    "vocal": 2,
+    "vocal": 3,
     "dance": 4,
     "rap": 2,
     "charm": 5
@@ -233,9 +233,9 @@
    "id": "T20",
    "name": "안준희",
    "seed": {
-    "vocal": 2,
+    "vocal": 3,
     "dance": 3,
-    "rap": 2,
+    "rap": 5,
     "charm": 3
    },
    "age": null,

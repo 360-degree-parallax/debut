@@ -7,7 +7,8 @@ import { makeSettle } from '../src/core/settle-fmt';
 import { PT, applyPlan, filterRows, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, settleLines, sortRows, syncPost, markRowRead } from '../src/core/post';
 import type { GameState, Message } from '../src/core/model';
 
-function setup(day = 7, seed = 1) {
+// 시드 고정: 「겹치는 제안」 카드가 손패에 나와야 하는 시험이라 시작 실력(손패 뽑기)이 바뀌면 시드를 다시 골라야 함(2026-12-14 등급 개편, 시드 5).
+function setup(day = 7, seed = 5) {
   const s = newStoryGame(seed);
   act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
   s.day = day; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning'; ensureHand(s, R);

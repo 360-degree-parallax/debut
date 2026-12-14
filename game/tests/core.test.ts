@@ -68,11 +68,12 @@ describe('새 게임', () => {
     const by = (id: string) => seedToPotential(ROSTER.find((x) => x.id === id)!.seed, R);
     expect(by('T02')).toEqual({ size: '큼', lean: ['vocal', 'dance'] });
     expect(by('T01')).toEqual({ size: '보통', lean: [] });
-    expect(by('T20')).toEqual({ size: '작음', lean: [] });
+    expect(by('T03')).toEqual({ size: '큼', lean: ['allure'] }); // 2026-12-14 보컬 씨앗 2 → 3: 매혹 천장이 SS(900) 이상까지 열리게(옛 보통)
+    expect(by('T20')).toEqual({ size: '큼', lean: ['rap'] }); // 2026-12-14 래핑 특기: 랩 씨앗 2 → 5 · 보컬 2 → 3(사용자 확정 · 래핑 천장이 SS 이상까지 열리게, 옛 작음 · 올라운더)
     expect(by('T09')).toEqual({ size: '큼', lean: ['rap'] });
     const sizes: Record<string, number> = {};
     for (const s of ROSTER) { const k = seedToPotential(s.seed, R).size; sizes[k] = (sizes[k] ?? 0) + 1; }
-    expect(sizes).toEqual({ 보통: 15, 큼: 6, 작음: 3 });
+    expect(sizes).toEqual({ 보통: 14, 큼: 8, 작음: 2 });
   });
   it('시작 실력은 포텐 아래', () => {
     const st = fresh();
