@@ -1,0 +1,34 @@
+/* 대본의 DAY 색과 수첩 책갈피. 화면 전체가 건너뛰기 영역이다. */
+dialog.chapter-turn {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100%; height:100%; max-width:none; max-height:none;
+  background:#000; color:#faf9f7; overflow:hidden;
+  animation:chapter-black 300ms ease-in both;
+}
+.chapter-turn::backdrop {background:transparent}
+.chapter-turn.leaving {animation:chapter-out 360ms ease-in-out both}
+dialog.chapter-turn button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:15px; width:100%; height:100%; padding:0 14px 6dvh;
+  border:0; border-radius:0; box-shadow:none; background:transparent;
+  outline:0; color:inherit; cursor:pointer; font-family:var(--font-body);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.chapter-turn span {
+  display:flex;align-items:center;gap:12px;color:#ffb38b;
+  font:650 13px/1.4 var(--font-body);letter-spacing:.13em;
+  animation:chapter-black 280ms 400ms ease-out both;
+}
+.chapter-turn span::before,.chapter-turn span::after {
+  content:'';width:24px;height:1px;background:#ffb38b75;
+}
+.chapter-turn strong {
+  font:600 clamp(18px,5.7vw,26px)/1.5 var(--font-body);
+  letter-spacing:-.035em;text-align:center;word-break:keep-all;
+  animation:chapter-black 360ms 570ms ease-out both;
+}
+@keyframes chapter-black {from{opacity:0}to{opacity:1}}
+@keyframes chapter-out {from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce) {
+  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn span,.chapter-turn strong {animation:none}
+}

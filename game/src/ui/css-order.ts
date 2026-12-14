@@ -17,6 +17,7 @@ import './people.css';
 import './firstweek.css';
 import './notebook.css';
 import './vn.css';
+import './chapter.css';
 import './eval-scene.css';
 import './mock-eval.css';
 import './opening.css';
