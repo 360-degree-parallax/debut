@@ -1,6 +1,7 @@
 import type { VnLine } from './vn-logic';
 
 export const junheeBase = 'roster/pixel/member-bust/T20/neutral.webp';
+export const junheeSurprised = 'roster/pixel/member-bust/T20/surprised.webp';
 export const speechOf = (line?: VnLine) =>
   line?.who === 'T20' && !line.kind && !line.speakerphone ? line.text : '';
 

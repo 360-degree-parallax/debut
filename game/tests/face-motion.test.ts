@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
-import { junheeBase, lipBeats, speechOf } from '../src/ui/face-motion';
+import { junheeBase, junheeSurprised, lipBeats, speechOf } from '../src/ui/face-motion';
 import { vnBust } from '../src/ui/vn-art';
 import { autoDelay } from '../src/ui/script-log';
 import { tutScene } from '../src/core/tutscene';
 
-it('준희 기본 원화만 대상으로 삼고 지문·통화·타인·침묵은 말하지 않는다', () => {
+it('준희 기본·놀람 원화를 대상으로 삼고 지문·통화·타인·침묵은 말하지 않는다', () => {
   expect(vnBust('T20')?.src).toBe(junheeBase);
-  expect(vnBust('T20','surprised')?.src).not.toBe(junheeBase);
+  expect(vnBust('T20','surprised')?.src).toBe(junheeSurprised);
   const line = {who:'T20',text:'아! 안준희입니다!'};
   expect(speechOf(line)).toBe(line.text);
   expect(speechOf({...line,who:'manager'})).toBe('');
@@ -19,6 +19,7 @@ it('문장부호와 관계없이 짧은 대사는 한 번, 긴 대사는 두 번
   const lips = (text:string) => lipBeats(text,4000).map(b=>b.lip);
   expect(lips('아! 안준희입니다!')).toEqual(['rest','open']);
   expect(lips('오')).toEqual(['rest','round']);
+  expect(lipBeats('……네?', 4000)).toEqual([{ lip: 'rest', ms: 240 }, { lip: 'part', ms: 185 }]);
   expect(lips('아, 진짜. 매니저님 저 원래 안 이래요!')).toEqual(['rest','open','rest','part']);
   expect(lips('가'.repeat(100))).toEqual(['rest','open','rest','part']);
   expect(lips('가'.repeat(9))).toEqual(['rest','open']);

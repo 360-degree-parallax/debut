@@ -1,5 +1,5 @@
 import { JunheeFace } from './JunheeFace';
-import { junheeBase, speechOf } from './face-motion';
+import { junheeBase, junheeSurprised, speechOf } from './face-motion';
 import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
@@ -82,7 +82,9 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
     return <div class={cls} style={pos}>
       {p.who === 'T20' ? <span class="sl-bust sl-junhee">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
-        {b.src === junheeBase && <JunheeFace paused={!p.animateFace} line={p.line} speech={p.speech}
+        {(b.src === junheeBase || b.src === junheeSurprised) &&
+          <JunheeFace key={`face-${b.src}`} surprised={b.src === junheeSurprised}
+          paused={!p.animateFace} line={p.line} speech={p.speech}
           budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>}
       </span> : <img class="sl-bust" src={url} alt=""/>}
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}

@@ -1,5 +1,24 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lipBeats, type Lip } from './face-motion';
+// 놀람은 눈이 더 크게 열리고 입꼬리가 짧아서 기본 표정과 좌표를 공유하지 않는다.
+function SurprisedFace({ eye, lip }: { eye: number; lip: Lip }) {
+  const closed = eye === 2;
+  return <>
+    {eye > 0 && <g>
+      <path fill="#e6bec9" d="M51 61h3v-1h13v1h2v3H54v-1h-3zM83 64h8v3H82v-1h1z"/>
+      {closed && <path fill="#dfb4c0" d="M54 63h16v2h-2v1H56v-1h-2zM82 66h9v2H81v-1h1z"/>}
+      <path fill="#60354d" d={closed
+        ? 'M52 63h2v1h2v1h10v-1h3v1h-2v1H56v-1h-2v-1h-2zM81 67h3v1h5v-1h2v1h-2v1h-6v-1h-2z'
+        : 'M52 62h3v1h11v1h3v1h-4v-1H55v-1h-3zM82 66h9v1h-9z'}/>
+    </g>}
+    {lip !== 'rest' && <g>
+      <path fill="#9b5367" d={lip === 'open' ? 'M67 87h8v3h-1v1h-6v-1h-1z' : 'M68 87h6v3h-6z'}/>
+      <path fill="#68334a" d={lip === 'round' ? 'M70 87h3v2h-3z' : 'M68 87h6v2h-6z'}/>
+      <path fill="#dc8997" d="M69 89h4v1h-4z"/>
+    </g>}
+  </>;
+}
+
 
 // T20 neutral 원화의 128칸 격자. 앞머리 사이에 보이는 오른쪽 눈은 따로 그린다.
 function Lids({ closed }: { closed: boolean }) {
@@ -33,7 +52,7 @@ function Lips({ lip }: {lip: Lip}) {
   </g>;
 }
 
-export function JunheeFace({ speech, line, budget, paused }: { paused: boolean; speech: string; line: number; budget: number }) {
+export function JunheeFace({ speech, line, budget, paused, surprised }: { surprised: boolean; paused: boolean; speech: string; line: number; budget: number }) {
   const spoken = useRef<number | null>(null);
   const [eye, setEye] = useState(0);
   const [lip, setLip] = useState<Lip>('rest');
@@ -65,7 +84,9 @@ export function JunheeFace({ speech, line, budget, paused }: { paused: boolean; 
   if (paused) return null;
   return <svg class="sl-face-detail" viewBox="0 0 128 128" shape-rendering="crispEdges"
     aria-hidden="true" data-eye={eye} data-lip={lip}>
-    {eye > 0 && <Lids closed={eye === 2}/>}
-    {lip !== 'rest' && <Lips lip={lip}/>}
+    {surprised ? <SurprisedFace eye={eye} lip={lip}/> : <>
+      {eye > 0 && <Lids closed={eye === 2}/>}
+      {lip !== 'rest' && <Lips lip={lip}/>}
+    </>}
   </svg>;
 }
