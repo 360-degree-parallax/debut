@@ -124,7 +124,9 @@ async function openNote(page) {
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
 async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
+const reviewBack = '.home-a [data-review] .wr-top button:first-child';
 async function homeBack(page) {
+  if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
 }
 
@@ -452,6 +454,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await coachRec();
     await studioFill('첫 일정', 0);
     await page.locator('.studio .st-go').first().click();
+    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
     await page.waitForTimeout(80);
     await studioRun('첫 일정');
   } else {
@@ -497,6 +500,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await coachRec();
     await studioFill('DAY 2 방식', 0);
     await page.locator('.studio .st-go').first().click();
+    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
     await page.waitForTimeout(80);
     await studioRun('DAY 2');
   } else {
@@ -916,6 +920,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (kind === 'link') {
           if (!(await page.locator('.chat-log').count())) errs.push('홈 A: LINK 소식을 눌러도 대화방이 안 열림');
           else { await rec('홈 A LINK 소식 → 대화방'); await page.locator('.chat-back').click(); await page.waitForTimeout(80); }
+        } else if (kind === 'mail' && await page.locator(reviewBack).isVisible()) {
+          await rec('홈 A 검수 원고');
+          await inView('홈 A 검수 복귀', reviewBack);
+          await page.locator(reviewBack).click();
+          await page.waitForTimeout(80);
         } else if (kind === 'mail' || kind === 'pulse') {
           if (!(await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 소식을 눌러도 상세 화면이 안 열림`);
           else { await rec(`홈 A ${kind} 소식 상세`); await inView('홈 A 상세', '.hm-detail .pickback'); await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(80); }
