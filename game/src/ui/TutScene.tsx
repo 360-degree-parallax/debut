@@ -15,6 +15,7 @@ import { tutFlags, tutPick, type TutLineView, type TutView } from '../core/tutsc
 import { given } from '../core/talk';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
+import { play } from './sfx';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
 import { vnClock } from './vn-logic';
 import './firstweek.css';
@@ -172,7 +173,7 @@ export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: Tut
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [count, answer?.id]);
-  const next = () => setCount(c => Math.min(messages.length, c + 1));
+  const next = () => { play('pop'); setCount(c => Math.min(messages.length, c + 1)); };
   const content=<>
         <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
@@ -189,6 +190,7 @@ export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: Tut
           {!last ? <button class="chat-opt" onClick={next}>다음</button>
             : choice && !answer ? choice.options.map(o =>
               <button class="chat-opt" key={o.id} onClick={() => {
+                play('choice');
                 run(x => act.tut.choose(x,v.id,o.id));
                 setCount(v.lines.length + 1);
               }}>{o.label}</button>)

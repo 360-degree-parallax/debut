@@ -36,6 +36,12 @@ describe('클릭 규칙', () => {
     expect(sfxForClick(null)).toBeNull();
     expect(sfxForClick({} as Element)).toBeNull();
   });
+  it('비주얼노벨 조작: 이전 = back · 건너뛰기 = whoosh · 기록 · 수첩 = open', () => {
+    const rule = (sel: string) => CLICK_RULES.find(([s2]) => s2 === sel)?.[1];
+    expect(rule('.vn-prev')).toBe('back');
+    expect(rule('.vn-skip')).toBe('whoosh');
+    expect(rule('.vn-log, .vn-book, .sl-leaf')).toBe('open');
+  });
   it('결과 · 이야기 전용 소리는 일반 클릭에 매기지 않음', () => {
     const used = new Set<string>([...CLICK_RULES.map((r) => r[1]), ...TEXT_RULES.map((r) => r[2]), 'tap']);
     for (const n of ['heartbeat', 'moment', 'great', 'fail', 'success']) expect(used.has(n)).toBe(false);

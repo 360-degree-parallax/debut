@@ -17,6 +17,10 @@ export const CLICK_RULES: ReadonlyArray<readonly [string, SfxName]> = [
   ['.wc-info', 'open'],
   // 큰 장면 넘어가기(하루 시작 · 연습 시작)
   ['.st-go, .start-go, .stw-go', 'whoosh'],
+  // 비주얼노벨 조작(다음 줄 · 장면 끝 소리는 VnStage가 직접 냄)
+  ['.vn-prev', 'back'],
+  ['.vn-skip', 'whoosh'],
+  ['.vn-log, .vn-book, .sl-leaf', 'open'],
   // 선택지: 이야기 큰 선택 > 일반 선택지
   ['.vn-choices button', 'choiceKey'],
   ['button.choice, .co-choice, .we-choice', 'choice'],
