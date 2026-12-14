@@ -3,7 +3,8 @@ import type { Member } from '../core/model';
 import type { Promotion } from '../core/first-takes';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
-import { bodyStillPath } from './bodyPath';
+import { BodySprite } from './BodySprite';
+import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { practiceMeter, type practiceRows } from './practice-result';
 import './practice-result.css';
@@ -25,6 +26,7 @@ export function PracticeMember({ row, member, promotion, first=false }: { row: R
       <strong>{row.name}</strong><Stat stat={row.top} />
       {promotion&&<em class="ft-badge">등급 상승</em>}
     </summary>
+    {expanded && hasArt(bodyMotionPath(row.id,'signature')) && <BodySprite id={row.id} signature scale={2} className="pr-motion" />}
     {expanded&&promotion&&member&&<TakeReplay m={member} p={promotion} first={first}/>}
     <div class="pr-list">
       <div class="pr-grid pr-heading"><span>능력치</span><span>등급</span><span>현재</span><span>변화</span><span>성장 폭</span></div>
