@@ -1,4 +1,4 @@
-import { StudioAction, useStudioActions, actions, type Actor } from './StudioActions';
+import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
@@ -60,7 +60,9 @@ export function StudioScene({s,w,j,onPick,selected,speaker,cue}:{speaker?:string
   const rooms=map.rooms.filter(r=>people.some(p=>p.room===r.id));
   const current=rooms.find(r=>r.id===tab)??rooms.find(r=>r.id===base)??rooms[0];
   const available=people.filter(p=>p.room===current?.id && !p.away && p.m.id in actions && !(j && participants(s,j).includes(p.m.id))).map(p=>p.m.id as Actor);
-  const {active,greet}=useStudioActions(available,people.filter(p=>chips[p.i]?.low).map(p=>p.m.id),current?.id??"",calm||!!speaker||!!cue);
+  const resting=people.filter(p=>p.room==='dorm' && p.mode==='rest' && !p.away && p.m.id in actions).map(p=>p.m.id as Actor);
+  const pair=useDormPair(resting,current?.id!=='dorm'||calm||!!speaker||!!cue,s.day);
+  const {active,greet}=useStudioActions(available,people.filter(p=>chips[p.i]?.low).map(p=>p.m.id),current?.id??"",calm||!!speaker||!!cue||!!pair);
   if(!current)return null;
   return <div class="st-map">
     <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
@@ -74,11 +76,12 @@ export function StudioScene({s,w,j,onPick,selected,speaker,cue}:{speaker?:string
         const motion=studioMotion(mode,task);
         const talking=speaker===m.id || (!speaker && motion==='talk' && j?.members[0]===m.id);
         const art=talking?'talk':motion==='talk'?'idle':motion;
+        const partner=pair?.(m.id);
         const showCue=cue===m.id && !away;
         const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
         return <button key={m.id} type="button" data-action={mode} data-away={!!j&&participants(s,j).length>0&&!participants(s,j).includes(m.id)} data-selected={selected===m.id} onClick={()=>{greet(m.id);onPick(m.id)}}
           style={{left:left+'%',width:100/people.length+'%'}}>
-          {active?.id===m.id ? <StudioAction key={active.move} id={active.id} move={active.move}/> : idx<0 || art!=='vocal' || showCue || calm
+          {partner ? <StudioAction key={partner.move} {...partner}/> : active?.id===m.id ? <StudioAction key={active.move} id={active.id} move={active.move}/> : idx<0 || art!=='vocal' || showCue || calm
             ? <BodySprite id={m.id} className="st-body" motion={art} signature={showCue}/>
             : <i style={{backgroundImage:'url('+portraitUrl('studio/moves.webp')+')',backgroundPositionY:row*100/15+'%'}}/>}
           <span>{m.name}<small>{away?map.away:motion==='talk'?'대화':motion==='rest'?action.rest:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>

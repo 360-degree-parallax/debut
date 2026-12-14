@@ -50,3 +50,9 @@
 @keyframes artLaugh {0%,100%{transform:none}38%,68%{transform:translateY(-3px)}52%{transform:translateY(-1px)}}
 .bud-shadow {animation:artShade .75s steps(8) both}
 @keyframes artShade {0%{opacity:0}42%{opacity:.65}62%{opacity:.3}100%{opacity:.86}}
+.monthly-lights {animation:evalCurtain 1.65s steps(12) both}
+.monthly-lamp {animation:evalLight .42s steps(6) both}
+@keyframes evalLight {from{opacity:.94}to{opacity:0}}
+@keyframes evalCurtain {0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+.sh-page.ds-store .fit .look-action {position:absolute;right:0;bottom:2px;display:block;width:64px;height:64px;filter:drop-shadow(0 2px 2px #20182cab);pointer-events:none;animation:lookAction 1.85s steps(4) both}
+@keyframes lookAction {0%,100%{opacity:0}9%,87%{opacity:1}}

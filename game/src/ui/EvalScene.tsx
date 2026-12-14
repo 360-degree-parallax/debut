@@ -30,6 +30,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const scene = 'scene/ceo-office.webp';
   return (
     <VnStage state={s}
+      attrs={e && !e.debut ? {"data-monthly":String(e.step)} : undefined}
       label={v.name}
       modal="wide"
       bg={hasArt(scene) ? scene : null}

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { roomEffects } from '../src/ui/AssetMotion';
-import { actions } from '../src/ui/StudioActions';
+import { actions, eligiblePairs, fitting } from '../src/ui/StudioActions';
 import { chooseCut, cuts } from '../src/core/pulsePhotos';
 import { bibleEntry, ensureFeed, feedNight, reviewDraft, tasksView, pulseView } from '../src/core/feed';
 import { newTestGame, R } from '../src/game';
@@ -43,4 +43,17 @@ it('첫 주 뒤 검수한 PULSE 사진만 발행 기록과 사진첩에 남긴�
   reviewDraft(s,R,draft.uid,'ok');
   expect(fs.photoShelf.history).toEqual([draft.cutId]);
   expect(pulseView(s,R).some(p=>p.cutId===draft.cutId)).toBe(true);
+});
+
+it('숙소에 실제로 쉬는 두 사람만 짝지으며 네 명이면 여섯 조합이다',()=>{
+  const all=Object.keys(actions);
+  expect(eligiblePairs([])).toHaveLength(0);
+  expect(eligiblePairs(['T01','T04'])).toHaveLength(0);
+  expect(eligiblePairs(['T20','T02'])).toEqual([['T02','T20','stretch','copy']]);
+  const pairs=eligiblePairs(all);
+  expect(new Set(pairs.map(([a,b])=>[a,b].sort().join())).size).toBe(6);
+  expect(pairs.every(([a,b])=>String(a)!==String(b))).toBe(true);
+  expect(Object.keys(fitting)).toEqual(all);
+  expect(new Set(Object.values(fitting)).size).toBe(4);
+  expect(hasArt('scene/portrait/monthly-stage.webp')).toBe(true);
 });

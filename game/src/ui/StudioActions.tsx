@@ -9,7 +9,58 @@ export const actions = {
   T20:['collar','laces','knees','attention'],
 } as const;
 export type Actor = keyof typeof actions;
-type Gesture = typeof actions[Actor][number];
+export const fitting = {T01:'adjust', T02:'cuff', T03:'smooth', T20:'zip'} as const;
+// 화면 왼쪽 인물이 오른쪽을 바라보도록 그림만 반전한다. 버튼과 이름은 제자리에 둔다.
+export const dormPairs = [
+  ['T01','T02','show','agree'],
+  ['T01','T03','listen','beat'],
+  ['T01','T20','doze','wake'],
+  ['T02','T03','drink','cheers'],
+  ['T02','T20','stretch','copy'],
+  ['T03','T20','selfie','pose'],
+] as const;
+type Pair = typeof dormPairs[number];
+type Gesture = typeof actions[Actor][number] | typeof fitting[Actor] | Pair[2] | Pair[3];
+
+export function eligiblePairs(ids: string[]) {
+  return dormPairs.filter(([a,b])=>ids.includes(a) && ids.includes(b));
+}
+
+export function useDormPair(ids: Actor[], paused: boolean, day: number) {
+  const pool = ids.join(',');
+  const [pair,setPair] = useState<Pair>();
+  const cursor = useRef(day);
+  useEffect(()=>{
+    setPair(undefined);
+    const choices=eligiblePairs(pool.split(','));
+    if(paused || !choices.length)return;
+    cursor.current=day;
+    let timer:ReturnType<typeof setTimeout>;
+    const start=()=>{
+      if(document.hidden)return;
+      setPair(choices[cursor.current++ % choices.length]);
+      timer=setTimeout(()=>{
+        setPair(undefined);
+        timer=setTimeout(start,9000+Math.random()*5000);
+      },duration);
+    };
+    const reset=()=>{
+      clearTimeout(timer);
+      setPair(undefined);
+      if(!document.hidden)timer=setTimeout(start,1200);
+    };
+    reset();
+    document.addEventListener('visibilitychange',reset);
+    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',reset);};
+  },[pool,paused,day]);
+  if(paused || !pair || !ids.includes(pair[0]) || !ids.includes(pair[1]))return;
+  return (id:string)=>{
+    if(id!==pair[0] && id!==pair[1])return;
+    const other=id===pair[0]?pair[1]:pair[0];
+    return {id,move:id===pair[0]?pair[2]:pair[3],mirror:ids.indexOf(id)<ids.indexOf(other)};
+  };
+}
+
 type Point = [number,number];
 type Active = {id:Actor; move:Gesture};
 const duration = 1600;
@@ -63,6 +114,17 @@ function draw(ctx:CanvasRenderingContext2D, img:HTMLImageElement, id:Actor, move
   };
   let left:Point=[21,43], right:Point=[46,43], dx=0,dy=0,nod=0;
   switch(move){
+    case 'adjust':left=[24,32];right=[39,34];dy=frame<8?-1:0;nod=1;break;
+    case 'cuff':left=[28,40];right=[31+(frame<8?0:3),39];nod=2;break;
+    case 'smooth':left=[27,34+Math.min(frame,9)];right=[38,left[1]];nod=1;break;
+    case 'zip':right=[32,43-Math.min(11,frame)];left=[29,44];nod=frame<9?2:0;break;
+    case 'show':left=[14,34];dx=-2;break;
+    case 'agree':nod=frame>5 && frame<10?3:0;dx=-3;break;
+    case 'beat':left=[18,34+wave];right=[40,38-wave];nod=Math.sign(wave);break;
+    case 'wake':left=[14,29+wave];dx=-3;break;
+    case 'cheers':right=[27,34];left=[16,30];dx=-2;break;
+    case 'copy':left=[28,32];right=[41,31];dx=frame<6?0:wave;nod=-1;break;
+    case 'pose':left=[22,27];dx=-4;nod=frame<9?1:-1;break;
     case 'headphones':left=[23,30];right=[41,30];nod=1;break;
     case 'edit':left=[27,39];right=[33,38+Math.sign(wave)];nod=2;break;
     case 'doze':nod=frame<10?5:-1;dx=frame<10?-2:0;break;
@@ -99,7 +161,22 @@ function draw(ctx:CanvasRenderingContext2D, img:HTMLImageElement, id:Actor, move
   }
   arm(-1,handL);arm(1,handR);
   if(t<.6)return;
-  if(move==='edit'||move==='selfie'){
+  if(move==='agree'||move==='beat'){
+    const y=12+wave;
+    line([7,y],[7,y+6],2,'#ffc580');box(3,y+5,4,3,'#ffc580');box(7,y,4,2,'#ffc580');
+  }
+  if(move==='cheers'){
+    const [x,y]=handL;
+    box(x-3,y-9,7,9,ink);box(x-2,y-8,5,6,'#b7eeed');box(x-2,y-6,5,2,'#5b869e');
+  }
+  if(move==='pose'){
+    line([21,26],[19,22],3,ink);line([23,26],[25,22],3,ink);
+    line([21,26],[19,22],1,skin);line([23,26],[25,22],1,skin);
+  }
+  if(move==='zip')box(handR[0],handR[1]+2,2,3,'#cdc3de');
+  if(move==='adjust')box(handL[0]-2,handL[1]-1,4,5,'#554566');
+  if(move==='cuff')box(handR[0]-1,handR[1]+1,2,3,'#e1d8e7');
+  if(move==='edit'||move==='selfie'||move==='show'){
     const x=handL[0]-2,y=handL[1]-8;
     box(x,y,7,10,ink);box(x+1,y+1,5,7,move==='edit'?'#88a4cb':'#83748f');
     if(move==='edit'){box(x+1,y+4,5,1,'#e2eeff');box(x+3+Math.sign(wave),y+2,1,5,'#fd966b');}
@@ -114,20 +191,21 @@ function draw(ctx:CanvasRenderingContext2D, img:HTMLImageElement, id:Actor, move
   }
   if(move==='laces') {line(handL,handR,1,'#fff4eb');box(21,56,3,1,'white');}
 }
-export function StudioAction({id,move}:{id:Actor;move:Gesture}) {
+export function StudioAction({id,move,mirror=false}:{id:Actor;move:Gesture;mirror?:boolean}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const src=portraitUrl(bodyStillPath(id));
   const [ready,show]=useState(false);
   useEffect(()=>{
     const ctx=canvas.current?.getContext('2d');
     if(!ctx)return;
+    ctx.setTransform(mirror?-1:1,0,0,1,mirror?64:0,0);
     ctx.imageSmoothingEnabled=false;
     const img=new Image();
     let timer:ReturnType<typeof setTimeout>, frame=0;
     const tick=()=>{draw(ctx,img,id,move,frame++);show(true);if(frame<16)timer=setTimeout(tick,100);};
     img.onload=tick;img.src=src;
     return ()=>{img.onload=null;clearTimeout(timer);};
-  },[src,id,move]);
+  },[src,id,move,mirror]);
   return <picture class="st-body" data-gesture={move}>
     {!ready && <img src={src} alt=""/>}
     <canvas hidden={!ready} ref={canvas} width={64} height={64} style={{width:'100%',imageRendering:'pixelated'}}/>

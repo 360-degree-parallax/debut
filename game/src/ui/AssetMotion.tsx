@@ -75,3 +75,13 @@ export function Film({id,alt}:{id:string;alt:string}) {
     {!still && <div class={'art-fx take-'+id} aria-hidden="true"/>}
   </div>;
 }
+
+// 월말에만 대표의 한마디 아래에서 재생한다. 다음 줄이나 결과를 기다리게 하지 않는다.
+export function MonthlyLights() {
+  return <svg class="art-fx monthly-lights" viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <image href={portraitUrl('scene/portrait/monthly-stage.webp')} width="540" height="960"/>
+    {[98,213,334,453].map((x,i)=><g key={x} class="monthly-lamp" style={{animationDelay:i*145+'ms'}}>
+      <rect x={[0,155,274,394][i]} y="0" width={[156,120,121,146][i]} height="960" fill="#0f0b16"/>
+    </g>)}
+  </svg>;
+}

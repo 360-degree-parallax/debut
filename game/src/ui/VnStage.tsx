@@ -1,4 +1,4 @@
-import { RoomLight, ShotDetail } from './AssetMotion';
+import { MonthlyLights, RoomLight, ShotDetail } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
 import { junheeBase, junheeSurprised, speechOf } from './face-motion';
@@ -265,6 +265,7 @@ export function VnStage(p: VnStageProps) {
               </div>
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
+          {!still && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>
         </div>
         <div class="sl-bar">
