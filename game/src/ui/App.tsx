@@ -1,4 +1,5 @@
 import {ReturnBar} from './RunA2';
+import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -193,7 +194,7 @@ export function App() {
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal) {
+    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
     }
@@ -209,7 +210,7 @@ export function App() {
       };
     }
     const id = setInterval(() => {
-      if (paused || st.current.phase !== 'running' || revealRef.current) return; // 결과를 보는 동안은 시계를 멈춤
+      if (paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
       acc += (250 * speed) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
@@ -328,7 +329,7 @@ export function App() {
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
@@ -445,6 +446,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
+  const extraCards = today.filter(c=>!c.work || s.phase!=='night');
   const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
@@ -459,10 +461,10 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
         <TutPlay s={s} run={run} go={goFw} slot={s.phase === 'night' ? 'night' : 'morning'} />
         <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} home={home} after={<>
           {castVisible(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
-          {today.length > 0 && (
+          {extraCards.length > 0 && (
             <details class="more-results">
-              <summary>{HAND_DATA.home.resultMore} ({today.length})</summary>
-              {today.map((c) => <Card key={c.id} c={c} s={s} />)}
+              <summary>{HAND_DATA.home.resultMore} ({extraCards.length})</summary>
+              {extraCards.map((c) => <Card key={c.id} c={c} s={s} />)}
             </details>
           )}
         </>} />

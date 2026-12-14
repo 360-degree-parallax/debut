@@ -3,6 +3,7 @@ import { points } from './points';
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
+import { readWork, type WorkValues } from './work-receipt';
 import { activityNight, resolveOrder } from './activity';
 import { lifeNight } from './life-night';
 import { teamNight } from './concept';
@@ -30,7 +31,7 @@ import { rollRelSnap } from './relsnap';
 import { approachOf, approachOpen, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
 
 export interface Hooks {
-  onTask?: (st: GameState, r: TaskResult, before: Snapshot) => void;
+  onTask?: (st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) => void;
   onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
   /** 월말 아이돌 유형 판정에서 프로필이 바뀐 멤버(브리핑 연결은 game.ts). */
   onIdol?: (st: GameState, changes: IdolChange[]) => void;
@@ -117,6 +118,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
     if (st.minute >= st.running.endsAt) {
       const before = snapshot(st, R);
+      const work = readWork(st, st.running.order, R);
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
       shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
       boostOpportunity(st,res,R);
@@ -124,7 +126,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);
       recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
-      hooks.onTask?.(st, res, before);
+      hooks.onTask?.(st, res, before, work);
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }

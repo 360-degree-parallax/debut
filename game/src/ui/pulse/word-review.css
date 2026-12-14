@@ -18,7 +18,7 @@
 .wr .wr-author>span:last-child { margin-left:auto; font-size:13px; color:var(--wr-ink); }
 .wr small,.wr-sheet small { display:block; color:var(--wr-muted); font-size:13px; font-weight:520; line-height:1.5; }
 .wr .wr-text { border-bottom:1px solid var(--wr-line); padding:0 0 14px; }
-.wrap.app .wr .wr-text button { min-width:0; padding:0 3px; font-weight:550; font-size:17px; }
+.wrap.app .wr .wr-text button { padding:0 3px; font-weight:550; font-size:17px; }
 .wrap.app .wr .wr-text button[aria-pressed=true] { color:var(--wr-ink); text-decoration:underline 2px; text-underline-offset:6px; }
 .wr .wr-photo { display:block; max-height:24dvh; width:100%; object-fit:contain; }
 .wr .wr-hint { font-size:14px; color:var(--wr-muted); margin:16px 0; }

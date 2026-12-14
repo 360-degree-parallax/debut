@@ -61,10 +61,11 @@ export const touch = (): void => { commit((v) => { settle(v, Date.now(), VR, pas
  * 게임 하루를 시작하려 할 때. nextDay = 시작할 날의 내부 번호(0 = DAY 1). 통과하면 true(재화를 씀),
  * 모자라면 false + 모달 신호. 튜토리얼 날과 화면 검사기는 늘 통과.
  */
-export function tryStartDay(nextDay: number): boolean {
+export function tryStartDay(nextDay: number, preview = false): boolean {
   if (devFlag('vigorblock')) { blocked = true; emit(); return false; }
   if (unlimited()) return true;
-  const res = commit((v) => spendDay(v, Date.now(), VR, passActive(), isTutorialDay(nextDay, VR)));
+  const spend = (v: Vigor) => spendDay(v, Date.now(), VR, passActive(), isTutorialDay(nextDay, VR));
+  const res = preview ? spend({ ...getVigor() }) : commit(spend);
   if (res.ok) return true;
   blocked = true; emit();
   return false;
