@@ -6,6 +6,7 @@ import { chatTotal } from '../core/wallet';
 import { R } from '../game';
 import type { GameState } from '../core/model';
 import { addReport, isReported } from './aichat-store';
+import { TypingDots } from './fx-bits';
 import { commit, todayStr, useWallet } from './wallet-store';
 
 export const AI_UI = uiJson as unknown as {
@@ -70,7 +71,7 @@ export function AiChatBar({ s, run, room, aiOn, idle, plus, open, onSent }: { s:
         {note}
         {ok && <button class="chat-ai-btn primary" type="submit" disabled={!idle}>{U.send}</button>}
       </div>
-      {ok && <p class="chat-ai-left small muted">{(U.tickets ?? '').replace('{n}', String(chatTotal(w)))}</p>}
+      {ok && <p class="chat-ai-left small muted">{(U.tickets ?? '').replace('{n}', String(chatTotal(w)))}<TypingDots show={!idle} /></p>}
     </form>
   );
 }

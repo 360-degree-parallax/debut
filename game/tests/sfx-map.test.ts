@@ -4,6 +4,7 @@ import { newTestGame } from '../src/game';
 import { SFX_NAMES } from '../src/ui/sfx';
 import { CLICK_RULES, TEXT_RULES, sfxForClick } from '../src/ui/sfx-map';
 import { sfxForChange, snapOf, type SfxSnap } from '../src/ui/sfx-watch';
+import { momentSnapOf, momentsForChange } from '../src/ui/moment-watch';
 
 /** 선택자 하나만 맞는 가짜 요소 */
 const fake = (match: string, text = '') => ({ closest: (sel: string) => (sel === match ? ({ textContent: text, closest: () => null } as unknown as Element) : null), textContent: text }) as unknown as Element;
@@ -113,6 +114,7 @@ describe('상태 변화 → 소리', () => {
   it('숨김 값이 바뀌어도 소리 없음(기질 · 포텐 · 충성 · 신임 · 콤비 · 크랙 · 센스)', () => {
     const g = newTestGame();
     const a = snapOf(g);
+    const ma = momentSnapOf(g);
     const m = g.members[0]!;
     for (const k of Object.keys(m.temper)) (m.temper as Record<string, number>)[k] = 99;
     for (const k of Object.keys(m.speech)) (m.speech as Record<string, number>)[k] = 99;
@@ -127,6 +129,8 @@ describe('상태 변화 → 소리', () => {
     const b = snapOf(g);
     expect(b).toEqual(a);
     expect(sfxForChange(a, b)).toBeNull();
+    // 연출 · 진동 감시(moment-watch)도 같은 숨김 값에 반응하지 않음
+    expect(momentsForChange(ma, momentSnapOf(g))).toEqual({ fx: [], haptic: null });
   });
   it('실제 상태: 새 날로 넘기면 dayStart 또는 weekStart', () => {
     const g = newTestGame();
