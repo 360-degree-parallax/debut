@@ -1,3 +1,6 @@
+import { StudioAction, fitting, type Actor } from './StudioActions';
+import { useStillArt } from './Illust';
+import './asset-motion.css';
 import { useBack } from './navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Attendance, memberName, SHOP_UI } from './Attendance';
@@ -24,6 +27,7 @@ function useReveal(selected: string | null) {
 function Wardrobe({expanded,toggle}: {expanded:boolean; toggle:()=>void}) {
   const [member,select] = useState(ATTEND_MEMBERS[0]!);
   const details = useReveal(expanded ? member : null);
+  const still = useStillArt();
   return <section class="sh-sec extras">
     <button class="wardrobe" aria-expanded={expanded} onClick={toggle}>
       <span><span class="type">WARDROBE</span><b>코스튬 상점</b><span class="look">{expanded?'접기':'멤버별로 보기　›'}</span></span>
@@ -32,7 +36,9 @@ function Wardrobe({expanded,toggle}: {expanded:boolean; toggle:()=>void}) {
     {expanded && <div ref={details} class="ds-info">
       <div class="names">{ATTEND_MEMBERS.map(id =>
         <button key={id} aria-pressed={member===id} onClick={() => select(id)}>{memberName(id)}</button>)}</div>
-      <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)} style={{imageRendering:"pixelated"}}/><span class="type">DEBUT. / LOOK 01</span></div>
+      <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)} style={{imageRendering:"pixelated"}}/><span class="type">DEBUT. / LOOK 01</span>
+        {!still && member in fitting && <div key={member} class="look-action" aria-hidden="true"><StudioAction id={member as Actor} move={fitting[member as Actor]}/></div>}
+      </div>
       <div class="line" aria-live="polite"><b>{memberName(member)}</b>기본 착장</div>
     </div>}
   </section>;

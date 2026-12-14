@@ -1,3 +1,4 @@
+import { evaluationCut } from './StoryArt';
 import ST from '../../data/studio.json';
 import { points } from '../core/points';
 // 월말 · 데뷔 평가 장면(DEC-117, 새 저장만): A급 도장 카드(얇은 은박 2px) — 통과 · 미달 도장 + 기준 대 팀 본업 평균(공개 값만).
@@ -27,11 +28,15 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   useEffect(() => { if (v && !playJingle(evalJingle(v.pass))) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
   if (!v) return null;
   const ext = v.extension;
+  const ids=s.members.map(m=>m.id);
+  const shot=evaluationCut(ids,!!e?.debut,v.pass,v.ceoLine.kind==='pass');
+  const extensionShot=shot==='delay' && ext ? 'extend' : undefined;
   const reaction=ST.exam[((e?.step??0)+(v.pass?0:1))%ST.exam.length];
   const speaker=s.members.find(m=>m.id===reaction?.id);
   const scene = 'scene/ceo-office.webp';
   return (
     <VnStage state={s}
+      attrs={e && !e.debut ? {"data-monthly":String(e.step)} : undefined}
       label={v.name}
       modal="wide"
       bg={hasArt(scene) ? scene : null}
@@ -40,8 +45,8 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
       clock={vnClock(s)}
       cast={[{ id: 'ceo', kind: 'npc' }]}
       lines={[
-        { who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
-        ...(ext ? [{ who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short, R))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
+        { storyCut:shot, who: 'ceo', name: FW.roles.ceo ?? '', text: v.ceoLine.text }, // 대표 한마디가 도장보다 먼저
+        ...(ext ? [{ storyCut:extensionShot, who: 'ceo', name: FW.roles.ceo ?? '', text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short, R))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail }] : []),
       ]}
       choices={(
         <div class="evs">

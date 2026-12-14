@@ -1,3 +1,10 @@
+import { storyPath } from './StoryArt';
+import { MonthlyLights, RoomLight, ShotDetail } from './AssetMotion';
+import { faceRig } from './face-rigs';
+import { StandingFace } from './JunheeFace';
+import { junheeBase, junheeSurprised, speechOf } from './face-motion';
+import { standingBeat, standingTrack } from './standing-motion';
+import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
 import { BOOK_UI, type BookTab } from '../core/book';
@@ -70,12 +77,24 @@ const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
 const hasPixelBust = (w: string) => vnBust(w)?.pixel === true;
 
 /** 무대에 선 사람 한 명: 픽셀 얼굴 클로즈업(256 도트), 없으면 전신 도트. 일러스트 큰 그림은 쓰지 않음 */
-function Fig(p: { who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
+function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
   const b = vnBust(p.who, p.mood);
   const body = p.cast ? (p.cast.kind === 'member' ? bodyStillPath(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
-  if (b?.pixel) return <div class={cls} style={pos}><img class="sl-bust" src={portraitUrl(b.src)} alt="" />{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div>;
+  if (b?.pixel) {
+    const url = portraitUrl(b.src);
+    const rig = faceRig(b.src);
+    return <div class={cls} style={pos}>
+      {(rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
+        <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
+        <StandingFace rig={rig} key={`face-${b.src}`} surprised={b.src === junheeSurprised}
+          paused={!p.animateFace} line={p.line} speech={p.speech}
+          budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>
+      </span> : <img class="sl-bust" src={url} alt=""/>}
+      {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
+    </div>;
+  }
   if (p.cast && (hasArt(body) || p.cast.kind === 'member')) {
     return <div class={cls} style={pos}><div class="sl-sprite"><BodySprite still={body} scale={1} fallback={p.cast.kind === 'member' ? <MemberFace id={p.cast.id} size={64} /> : null} /></div>{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div>;
   }
@@ -100,6 +119,7 @@ export function VnStage(p: VnStageProps) {
   const hasChoices = atEnd && !!p.choices;
   const step = steps[Math.min(idx, last)] ?? [];
   const cur = step[0];
+  const still = useStillArt();
 
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, []); // 열릴 때 초점(키보드로 바로 넘김)
   useLayoutEffect(() => {
@@ -175,7 +195,66 @@ export function VnStage(p: VnStageProps) {
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
-  const bgSrc = img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+  const story = cur?.storyCut;
+  const cut = story ? undefined : cur?.ceoCut;
+  const [failed, setFailed] = useState<string[]>([]);
+  const available = (path: string) => hasArt(path) && !failed.includes(path);
+  const shot = story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const showShot = shot && (story ? !failed.includes(shot) : available(shot));
+  const insert = !!story || cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
+  const stage = useRef<HTMLDivElement>(null);
+  const running = useRef<Animation[]>([]);
+  const beat = standingBeat(flat, front);
+  const actor = showShot && !insert ? 'ceo' : front;
+  const motion = still || insert || cut === 'stairs' || img?.kind === 'cg' || hasChoices ||
+    !actor || ['d1.dm', 'd1.group'].includes(p.attrs?.['data-scene'] ?? '') ? undefined : beat.cue;
+  const start = beat.start;
+  const previousPose = useRef<{ el: HTMLElement; actor: string; transform: string } | null>(null);
+  const visibleArt = showShot ? shot : '';
+  useLayoutEffect(() => {
+    const el = stage.current?.querySelector<HTMLElement>('.sl-fig.front > .sl-bust');
+    const prev = previousPose.current;
+    previousPose.current = null;
+    if (!motion || motion === 'freeze' || !el?.animate) return;
+    const height = el.offsetHeight;
+    const from = prev?.actor === actor && prev.el === el ? prev.transform : 'none';
+    const play = (which: typeof motion, delay = 0) => {
+      const { frames, offsets, duration, hold } = standingTrack(which, actor, height);
+      if (which !== 'idle' && from !== 'none') {
+        frames[0] = from;
+        if (which === 'tilt') frames[1] = from;
+      }
+      const anim = el.animate(frames.map((transform, i) => ({
+        transform, offset: offsets[i], easing: 'cubic-bezier(.32,0,.24,1)',
+      })), { duration, delay, iterations: which === 'idle' ? Infinity : 1, fill: hold ? 'forwards' : 'none' });
+      anim.id = which;
+      running.current.push(anim);
+      return { duration, hold };
+    };
+    if (motion === 'idle' && from !== 'none') {
+      const settle = el.animate([{ transform: from }, { transform: 'none' }],
+        { duration: 320, easing: 'ease-out' });
+      settle.id = 'settle';
+      running.current.push(settle);
+      play('idle', 320);
+    } else {
+      const action = play(motion);
+      if (motion !== 'idle' && !action.hold) play('idle', action.duration);
+    }
+    return () => {
+      previousPose.current = { el, actor, transform: getComputedStyle(el).transform };
+      running.current.forEach(a => a.cancel());
+      running.current = [];
+    };
+  }, [motion, actor, start, visibleArt]);
+  useLayoutEffect(() => {
+    for (const anim of running.current) {
+      if (tab !== null && anim.playState === 'running') anim.pause();
+      else if (tab === null && anim.playState === 'paused') anim.play();
+    }
+  }, [tab, motion, actor, start, visibleArt]);
+  const cafe = 'scene/ceo/cafe.webp';
+  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
@@ -185,11 +264,19 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
-        <div class="sl-stage" aria-hidden="true">
-          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} alt=""/>}
+        <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
+          {!still && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
-            {front && img?.kind !== 'cg' && <Fig who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            {showShot ? (
+              <div class={insert ? 'sl-insert' : 'sl-fig front'}>
+                <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                {!still && cut && !hasChoices && <ShotDetail key={"fx-"+shot} cut={cut} src={shot}/>}
+                {cut === '02-door' && <span>일신기획</span>}
+              </div>
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
+          {!still && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>
         </div>
         <div class="sl-bar">

@@ -1,0 +1,87 @@
+.art-fx {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;image-rendering:pixelated}
+.sl-base[inert] .art-fx *, .sl-base[inert] .art-fx {animation-play-state:paused}
+.light-leaves {animation:artLeaves 8s steps(9) infinite alternate;opacity:.17}
+.light-dust {animation:artDust 12s steps(48) infinite;opacity:0}
+.light-monitor,.light-dusk,.light-sun {animation:artGlow 6s steps(12) infinite}
+.light-dusk {animation-duration:12s}
+.light-sun {animation-duration:10s}
+.light-traffic,.light-mirror,.light-stage {animation:artPass 15s steps(64) infinite;opacity:0}
+.light-mirror {animation-duration:14s}
+.light-stage {animation-duration:5s}
+.light-tube {animation:artTube 20s steps(3) infinite}
+.light-led,.light-windows {animation:artLed 2.3s steps(2) infinite}
+.light-windows {animation-duration:8s}
+@keyframes artLeaves {to{transform:translate(14px,6px);opacity:.08}}
+@keyframes artDust {0%{opacity:0}30%,65%{opacity:.6}100%{opacity:0;transform:translate(24px,-48px)}}
+@keyframes artGlow {0%,100%{opacity:.02}50%{opacity:.17}}
+@keyframes artPass {0%,22%{opacity:0;transform:translateX(-150px)}34%{opacity:.13}50%,100%{opacity:0;transform:translateX(525px)}}
+@keyframes artTube {0%,71%,73%,100%{opacity:.05}72%{opacity:.26}}
+@keyframes artLed {0%,30%,58%,100%{opacity:.08}38%,49%,79%{opacity:.9}}
+.shot-lid {animation:artBlink 1.1s steps(1) both}
+@keyframes artBlink {0%,72%,100%{opacity:0}60%{opacity:1}}
+.shot-gaze {animation:artLook 1.6s steps(3) both}
+@keyframes artLook {0%,72%,100%{opacity:0}100%{opacity:.84;transform:translateY(2px)}}
+.shot-point,.shot-hand,.shot-strip,.shot-paper {animation:artTouch .75s steps(5) both}
+.shot-paper {transform-origin:34px 173px;animation-name:artFold}
+.shot-peel {animation:artFade .8s steps(1) both}
+.shot-strip,.shot-hand {animation-name:artPeel}
+.shot-strip {transform-origin:141px 160px;animation-name:artPull}
+.shot-floor {animation:artFade .76s steps(1) both}
+.shot-bud {transform-origin:100px 155px;animation:artFall .75s steps(18) both}
+@keyframes artTouch {0%,100%{transform:none}55%{transform:translate(-6px,2px)}}
+@keyframes artFold {0%,100%{opacity:0}50%{opacity:.9;transform:scale(1.2)}}
+@keyframes artPeel {0%,34%{transform:none}95%,100%{transform:translate(-7px,-6px)}}
+@keyframes artPull {0%{transform:scale(.3)}100%{transform:scale(1.5)}}
+@keyframes artFade {0%{opacity:1}100%{opacity:0}}
+@keyframes artFall {0%{transform:translate(-32px,-114px) rotate(-62deg)}42%{transform:translate(-16px,0) rotate(-15deg)}62%{transform:translate(-9px,-14px) rotate(6deg)}82%{transform:translate(-4px,0) rotate(-3deg)}100%{transform:none}}
+.take-art {position:relative;overflow:hidden;border-radius:7px}
+.take-art .art-fx {animation:takeLight 2.6s steps(26) both}
+.take-T01 {background:radial-gradient(ellipse at 15% 96%,#f8574366,transparent 24%),radial-gradient(circle at 63% 27%,#ffeab6 1px,transparent 2px)}
+.take-T02 {background:linear-gradient(115deg,transparent 42%,#f7bbff38 50%,transparent 60%)}
+.take-T03 {background:radial-gradient(ellipse at 30% 30%,#ffee9970,transparent 50%)}
+.take-T20 {background:radial-gradient(ellipse at 82% 12%,#fff2ae80,transparent 43%)}
+@keyframes takeLight {0%,100%{opacity:0}45%{opacity:1;transform:translateX(3%)}}
+.live-photo {text-align:center;background:#18181c;border-radius:10px;overflow:hidden;margin:8px 0}
+.live-photo.live-photo.live-photo button {display:block;width:100%;background:transparent;border:0;padding:0;color:#e9dbff;min-height:44px;touch-action:pan-y;opacity:1}
+.live-photo img {display:block;width:100%;object-fit:contain;max-height:46dvh;image-rendering:pixelated;-webkit-touch-callout:none;user-select:none}
+.live-photo img[hidden] {display:none!important}
+.live-photo small {display:block;padding:6px;color:#bbb}
+.shot-shoulder {animation:artLaugh .9s steps(5) both}
+@keyframes artLaugh {0%,100%{transform:none}38%,68%{transform:translateY(-3px)}52%{transform:translateY(-1px)}}
+.bud-shadow {animation:artShade .75s steps(8) both}
+@keyframes artShade {0%{opacity:0}42%{opacity:.65}62%{opacity:.3}100%{opacity:.86}}
+.monthly-lights {animation:evalCurtain 1.65s steps(12) both}
+.monthly-lamp {animation:evalLight .42s steps(6) both}
+@keyframes evalLight {from{opacity:.94}to{opacity:0}}
+@keyframes evalCurtain {0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+.sh-page.ds-store .fit .look-action {position:absolute;right:0;bottom:2px;display:block;width:64px;height:64px;filter:drop-shadow(0 2px 2px #20182cab);pointer-events:none;animation:lookAction 1.85s steps(4) both}
+@keyframes lookAction {0%,100%{opacity:0}9%,87%{opacity:1}}
+
+.sc-cover .press-glint {position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 74% 35%,#fff 0 2%,#fff6dc99 9%,transparent 49%),linear-gradient(110deg,transparent 45%,#f8ebff88 65%,transparent 80%);animation:pressGlint .68s steps(9) both}
+@keyframes pressGlint {0%,22%,100%{opacity:0}32%{opacity:.93}55%{opacity:.2}}
+
+.season-fx {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;fill:#fff9eb}
+.season-fx path {animation:seasonFall 6s steps(60) infinite}
+.season-fx.spring {fill:#ffcad9}
+.season-fx.summer {fill:#fff6a3}
+.season-fx.summer path {animation-name:seasonRise;filter:drop-shadow(0 0 3px #ffcf67)}
+.season-fx.autumn {fill:#f5a652}
+@keyframes seasonFall {0%{opacity:0;transform:translate(0,-10px)}15%,75%{opacity:.94}50%{transform:translate(36px,70px) rotate(95deg)}100%{opacity:0;transform:translate(16px,156px) rotate(230deg)}}
+@keyframes seasonRise {0%,55%,100%{opacity:.05}0%{transform:translate(0,130px)}35%,70%{opacity:1}100%{transform:translate(22px,0)}}
+
+.ms-stage .debut-reveal,.bz-body button.buzz-clip {background:#140f21 center 47%/cover;display:flex;justify-content:center;align-items:center;isolation:isolate;overflow:hidden}
+.ms-stage .debut-reveal {position:absolute;inset:0;pointer-events:none;animation:debutOut 2.85s steps(14) both;padding-bottom:42px}
+.debut-reveal img,.buzz-clip.stage img {object-fit:contain;height:100%;image-rendering:pixelated;min-width:0;max-width:178px}
+.debut-reveal img {animation:debutOn 1.55s steps(9) both}
+@keyframes debutOn {0%{opacity:0}18%,64%{opacity:1;filter:brightness(.06) drop-shadow(0 -2px 3px #ffe69c)}100%{opacity:1;filter:brightness(1) drop-shadow(0 2px 4px #1f0f30)}}
+@keyframes debutOut {0%,84%{opacity:1}100%{opacity:0;visibility:hidden}}
+.bz-body button.buzz-clip {position:relative;width:100%;margin:14px auto 0;aspect-ratio:16/9;padding:0;border:0;border-radius:10px;opacity:1}
+.bz-body button.buzz-clip.burst {max-width:320px;aspect-ratio:1}
+.buzz-clip.burst img {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.buzz-clip.stage img {height:82%;filter:drop-shadow(0 3px 4px #120d21)}
+.buzz-clip.stage:has(i)::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 34%,#ffe6a761 44%,transparent 55%);animation:buzzBeam 1.6s steps(32) alternate 2}
+.buzz-clip i {position:absolute;left:0;bottom:0;width:100%;height:3px;background:#ff8d60;transform-origin:left;animation:buzzTime linear both}
+.buzz-clip span {position:absolute;bottom:8px;right:8px;background:#131118bb;border-radius:50%;color:white;font-size:22px;width:36px;line-height:36px}
+@keyframes buzzTime {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes buzzBeam {from{transform:translateX(-55%)}to{transform:translateX(55%)}}
+@keyframes buzzFrame {0%,99%{opacity:1}100%{opacity:0}}

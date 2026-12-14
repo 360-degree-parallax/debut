@@ -1,3 +1,4 @@
+import { PracticeStill } from './StoryStill';
 import { answerStory, openStory, selectStory, tonight } from '../core/studio-events';
 import './studio-events.css';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
@@ -196,14 +197,14 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       {sheet==='practice'&&<Sheet title="오늘의 연습" close={close}>
         <div class="practice-recap">{[...secondPracticeLog(s,R.dayStartMinute),
           ...(s.studio?.jobs??[]).flatMap(j=>afternoonLog(s,j,R.dayStartMinute+R.hand.slotMinutes.am))].map((line,i)=>
-          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div>
+          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}{!line.who && <PracticeStill day={s.day} text={line.text}/>}</p>)}</div>
       </Sheet>}
     </>}
     {s.day===0&&s.firstWeek08?.practiceAnswer&&<>
       <button class="ws-link" onClick={()=>setSheet('practice')}>첫 합동 연습 · 대화 다시 읽기　›</button>
       {sheet==='practice'&&<Sheet title="첫 합동 연습" close={close}>
         <div class="practice-recap">{practiceLog(R.dayStartMinute,s.manager.name,s.firstWeek08.practiceAnswer).map((line,i)=>
-          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div>
+          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}{!line.who && <PracticeStill day={s.day} text={line.text}/>}</p>)}</div>
       </Sheet>}
     </>}
     <div class="ws-row"><strong>멤버 체력</strong><small>밤 회복 전</small></div>

@@ -10,6 +10,7 @@ export interface Cut {
   caption: string;
   alt: string;
   preview: string;
+  frames?: string[];
   paid: boolean;
   // Only free media may have a public original.
   original?: string;
@@ -21,7 +22,7 @@ export interface Shelf {
 }
 export function chooseCut(s: Shelf, member: string, cuts: Cut[], interval: number) {
   if (!Number.isInteger(interval) || interval < 1 || (s.count + 1) % interval !== 0) return;
-  const paid = s.history.length % 2 === 1;
+  const paid = s.history.length % 2 === 1 && cuts.some(c => c.paid);
   return cuts.find(
     (c) =>
       c.member === member &&

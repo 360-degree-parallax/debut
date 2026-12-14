@@ -1,3 +1,4 @@
+import { linkHeader } from './StoryArt';
 import { useBack } from './navigation';
 // LINK 프로필 카드(전체 화면 시트): 프사 배경 · 큰 얼굴 · 이름 · 상태 메시지 · 「나를 ○○로 저장해 둠」 · 관계 세 값(DEC-138 공개) · 지난 상태 메시지 · 1:1 대화 / 프로필 보기.
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
@@ -27,7 +28,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
   const name = roomName(s, id);
   const c = memberColor(id);
   const photo = p?.photo ?? '';
-  const src = pfpPath(photo);
+  const src = linkHeader(id,photo,p?.history?.[0]?.arc) ?? pfpPath(photo);
   const sample = !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 지금 프사의 예시 장면을 흐리고 어둡게 깔음(U5)
   const stage = stageOfMember(s, id, R);
   const def = stageDef(stage);

@@ -1,0 +1,26 @@
+import first from '../../data/day1-practice.json';
+import second from '../../data/day2-practice.json';
+import { portraitUrl } from './Face';
+import { storyPath } from './StoryArt';
+
+export function Still({src,wide=false}:{src?:string;wide?:boolean}){
+  if(!src)return null;
+  return <img loading="lazy" src={portraitUrl(src)} alt="" width={384} height={384}
+    style={{display:'block',width:'100%',maxWidth:wide?'none':'320px',height:'auto',aspectRatio:wide?'2 / 1':'1',objectFit:'cover',objectPosition:'50% 42%',imageRendering:'pixelated',margin:'10px auto',borderRadius:'8px'}}
+    onError={e=>{e.currentTarget.style.display='none';}}/>;
+}
+
+// Anchor illustrations to the exact cue in the approved practice script.
+const cues=[
+  [first.opening[0]!.lines[5],'w1-02'],
+  [first.opening[0]!.lines[11],'w1-16'],
+  [first.opening[2]!.lines[0],'prop-phone'],
+  [first.opening[3]!.lines[9],'prop-player'],
+  [first.morning[0]!.lines[3],'prop-shoes'],
+  [first.afternoon[4]!.lines[1],'prop-bottle'],
+  [second.start[1]!.lines[9],'w1-09'],
+] as const;
+export function PracticeStill({day,text}:{day:number;text:string}){
+  const cue=cues.find(([line,id])=>day===(id==='w1-09'?1:0) && line===text);
+  return cue?<Still src={storyPath(cue[1])}/>:null;
+}

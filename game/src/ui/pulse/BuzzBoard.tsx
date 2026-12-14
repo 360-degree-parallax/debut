@@ -1,3 +1,4 @@
+import { BuzzClip, publicClip } from '../PublicMotion';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { buzzBoard, hotView, readBuzz, trendsView } from '../../core/feed';
 import type { GameState } from '../../core/model';
@@ -14,7 +15,8 @@ function Stats({post}: {post: Thread}) {
   </span>;
 }
 
-function Detail({post, close}: {post:Thread; close:()=>void}) {
+function Detail({post, close,s}: {s:GameState;post:Thread; close:()=>void}) {
+  const clip=publicClip(s,post.id);
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const modal = ref.current!;
@@ -29,6 +31,7 @@ function Detail({post, close}: {post:Thread; close:()=>void}) {
         <div class="bz-meta"><span class={'bz-tag tag-'+post.tag}>{post.tag}</span>익명 · {post.when}<Stats post={post}/></div>
         <h2 id="bz-title">{post.title}</h2>
         {post.body && <p>{post.body}</p>}
+        {clip && <BuzzClip key={post.id} clip={clip}/>}
         <h3>댓글 <em>{post.replies.length}</em></h3>
         {post.replies.map((text,i)=><div class="bz-reply" key={i}><b>익명 {i+1}</b><p>{text}</p></div>)}
         {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
@@ -80,6 +83,6 @@ export function BuzzBoard({s,run}: Props) {
     {!rows.length && <p class="bz-none">{active ? '이 키워드에 해당하는 글이 없어요.' : filter==='안 읽음' ? '새 글을 모두 읽었어요.' : '아직 올라온 글이 없어요.'}
       {(active || filter==='안 읽음') && <button onClick={()=>{setWord('');setFilter('인기순')}}>전체 글 보기</button>}</p>}
     {rows.length>0 && <p class="bz-note">최근 48시간 동안 팬들이 쓴 글이에요. 실제 상황과 다를 수 있어요.</p>}
-    {selected && <Detail post={selected} close={()=>setSelected(undefined)}/>}
+    {selected && <Detail s={s} post={selected} close={()=>setSelected(undefined)}/>}
   </section>;
 }

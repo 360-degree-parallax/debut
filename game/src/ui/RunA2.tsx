@@ -1,3 +1,5 @@
+import { taskStill } from './StoryArt';
+import { Still, PracticeStill } from './StoryStill';
 import {bindReader,hasPracticeScript,readingMs,readingPage} from './practice-reading';
 import {cameraLog,cameraChoices,thirdAfternoon} from '../core/day3-practice';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
@@ -47,7 +49,7 @@ export function RunA2({s,run,onPick}:Props){
   const day2=s.day===1&&s.firstWeek08?.day2;
   const jobs=timetable(day2==='afternoon'?w.actual?.[1]??w.jobs:w.jobs,R);
   const index=Math.max(0,jobs.length-s.queue.length-1);
-  const lines:{at:number;who?:string;text:string;kind?:string}[]=[];
+  const lines:{at:number;who?:string;text:string;task?:string;kind?:string}[]=[];
   const dialogue=useMemo(()=>c?.practiceV2
     ? practiceLog(c.at-practiceQuestion.at,s.manager.name,c.answer):null,
     [c?.practiceV2,c?.at,c?.answer,s.manager.name]);
@@ -57,7 +59,7 @@ export function RunA2({s,run,onPick}:Props){
     ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
   for(const row of jobs.slice(0,index+1)){
     const at=R.dayStartMinute+row.start;
-    lines.push({at,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
+    lines.push({at,task:row.job.task,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
     const response=s.day===2&&s.firstWeek08?.day3&&row.half==='pm'?thirdAfternoon(s,row.job,at):day2==='afternoon'&&row.half==='pm'?afternoonLog(s,row.job,at):[];
     if(camera&&row.index===c.cameraRow){
       lines.push(...cameraLog(s,at,c.answer));
@@ -175,9 +177,13 @@ export function RunA2({s,run,onPick}:Props){
         const line=Array.from(el.querySelectorAll<HTMLElement>('[data-row]')).find(n=>n.offsetTop+n.offsetHeight>=el.scrollTop);
         if(line)anchor.current={key:line.dataset.row!,offset:el.scrollTop-line.offsetTop};
       }}>
-        {shown.map((l,i)=><div key={i} data-row={i} class={l.kind||(!l.who?'note':'say')}>
+        {shown.map((l,i)=><div key={i} data-row={i} class={l.kind==='break'?undefined:l.kind||(!l.who?'note':'say')}>
           {l.who&&<b data-person={l.who}>{l.who} <time>{clock(l.at)}</time></b>}
-          {l.kind==='break'&&<time>{clock(l.at)}　</time>}{l.text}</div>)}
+          {l.kind==='break' ? <>
+            <div class="break"><time>{clock(l.at)}　</time>{l.text}</div>
+            <Still src={taskStill(l.task)} wide/>
+          </> : <>{l.text}{!l.who && <PracticeStill day={s.day} text={l.text}/>}</>}
+        </div>)}
         {pending&&c&&<div class="a2-choices st-call">
           {c.formation&&!camera&&chosen===undefined&&<Spotlight target=".a2-choices" label={c.practiceV2?'준희의 회전 동작':'두 답변 중 하나를 고르세요'}/>}
           {choices.filter(a=>!c.formation||a!=='special').map(a=><button class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}

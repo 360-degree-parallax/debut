@@ -1,6 +1,6 @@
 import type { GameState } from '../core/model';
 
-export type LogRow = {at:number; text:string; who?:string; kind?:string};
+export type LogRow = {at:number; text:string; who?:string; task?:string; kind?:string};
 
 // 자동 진행은 연습 대본이 있는 날에만 읽기 화면과 보조를 맞춘다.
 export function hasPracticeScript(s: GameState) {

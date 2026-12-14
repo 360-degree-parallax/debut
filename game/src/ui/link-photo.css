@@ -1,0 +1,9 @@
+.bub .link-thumb {display:block; width:min(49vw,202px); max-width:100%; padding:0; border:none; border-radius:var(--r-md); overflow:hidden; background:var(--t-surface-3)}
+.link-thumb img,.link-view-shot img,.link-view-shot canvas {display:block; width:100%; height:auto; image-rendering:pixelated; pointer-events:none}
+dialog.link-view {position:fixed; inset:0; margin:auto; padding:0; border:none; width:min(100vw,540px,calc(100dvh - 134px)); max-width:none; max-height:none; color:#fff; background:transparent}
+dialog.link-view::backdrop {background:#09090bf7}
+.link-view header {display:flex; align-items:center; justify-content:space-between; padding:0 8px 8px 18px; font-weight:600; font-size:16px}
+.link-view header button {width:44px; height:44px; padding:0; color:inherit; background:none; border:none; font-size:27px}
+.link-view .link-view-shot {display:block; position:relative; width:100%; padding:0; border:none; border-radius:0; background:none; opacity:1; touch-action:manipulation; user-select:none; -webkit-touch-callout:none; transform:none}
+.link-view-shot canvas {position:absolute; inset:0}
+.link-view small {display:block; text-align:center; font-size:13px; color:#bcbabe; line-height:52px; height:52px}

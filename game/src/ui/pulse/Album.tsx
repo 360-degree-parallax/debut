@@ -1,3 +1,4 @@
+import { LivePhoto } from './LivePhoto';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { visibleCuts, type Cut, type Purchase } from '../../core/pulsePhotos';
 import type { AlbumPhoto } from './album-posts';
@@ -82,7 +83,7 @@ export function Album({
           {showAll && <h3>소장용 사진</h3>}
           <div class="pgrid">
             {items.map(c => <button key={c.id} class="pcover" onClick={() => select(c)}>
-              <span class="pframe"><img src={c.preview} alt=""/>
+              <span class="pframe"><img src={portraitUrl(c.preview)} alt=""/>
                 <span class="ptag">{collected.includes(c) ? '✓ 소장 중' : c.paid ? '잠금 · 미리보기' : '무료'}</span>
               </span>
               <b>{c.title}</b><small>{c.name}</small>
@@ -235,19 +236,19 @@ export function Viewer({
   return (
     <dialog ref={dlg} class="psheet" aria-label={c.title} onCancel={close}>
       <header>
-        <b>{c.name}　/　1장</b>
+        <b>{c.name}　/　{c.frames?.length ?? 1}장</b>
         <button onClick={close}>닫기</button>
       </header>
       <h2>{c.title}</h2>
       <p>{c.caption}</p>
       <figure>
-        <img
+        {c.frames?.length && !c.paid ? <LivePhoto key={c.id+retry} cut={c} loaded={()=>setReady(true)} failed={()=>set("failed")}/> : <img
           key={src + retry}
           src={src}
           alt={state === 'open' ? c.alt : '미리보기'}
           onLoad={() => setReady(true)}
           onError={() => { setReady(false); set('failed'); }}
-        />
+        />}
       </figure>
       <p aria-live="polite">
         {state === 'wait'
