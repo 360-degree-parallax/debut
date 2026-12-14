@@ -1,6 +1,6 @@
-import { assigned, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
+import { assigned, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
-import { firstPaid, offerFor, bookedMember, bookProject } from '../core/personal-settlement';
+import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
 import type { GameState, MonthReport, ReportStamp, WeekReport } from '../core/model';
 import { cashSummary, reviewScenes } from '../core/review';
@@ -104,24 +104,34 @@ export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
 }
 
 type Run = (f:(x:GameState)=>unknown)=>void;
-export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run}) {
+type ProjectProps={s:GameState;rep:MonthReport;run:Run};
+export function ProjectOffer(props:ProjectProps) {
+  const {s,rep}=props;
+  if(!rep.sheets?.length || rep.sheets.some(row=>!row.done)) return null;
+  const offers=offersFor(s,rep.month);
+  return <>{offers.length>1 && <p class="rv-advice">제안이 두 건 왔어요. 날짜를 나눠 둘 다 맡거나 한 건만 확정해도 돼요.</p>}
+    {offers.map((offer,i)=><OfferCard {...props} key={offer.id} offer={offer} extra={i===1}/>)}</>;
+}
+function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<typeof offersFor>[number];extra:boolean}) {
   const [pick,setPick] = useState('');
-  const [day,setDay] = useState(dates[0]!);
-  const offer = offerFor(s,rep.month);
-  const booked = bookedMember(s,rep.month);
-  if (!offer || !rep.sheets?.length || rep.sheets.some(row=>!row.done)) return null;
+  const [preferred,setDay] = useState(dates[0]!);
+  const booked=bookedMember(s,rep.month,extra);
+  const taken=bookedMember(s,rep.month,!extra)?bookedDate(s,rep.month,!extra):undefined;
+  const day=preferred===taken?dates.find(d=>d!==taken)!:preferred;
   const member = s.members.find(m=>m.id===(booked??pick));
-  const share = Math.round(offer.fee*R.notebook.split.member);
+
   const brief = castingBrief(s,rep.month,offer.id);
   const asked = s.members.find(m=>m.id===brief.request);
+  const fee=quote(s,rep.month,offer,member?.id??brief.request);
+  const share=Math.round(fee*R.notebook.split.member);
   const applicant = s.members.find(m=>m.id===brief.volunteer);
   const plan = member && castingPlan(s,rep.month,offer.id,member.id);
-  const message = s.inbox.find(m=>m.id==='personal:book:'+rep.month+':'+booked+':reply');
+  const message = s.inbox.find(m=>m.id===contractKey(rep.month,extra)+booked+':reply');
   const sender = s.members.find(m=>m.id===message?.from);
   const dateLabel = (d:number) => 'DAY '+(rep.month*R.idol.monthDays+d);
   return <section class="rv-panel" aria-label="다음 달 개인 활동">
-    <div class="rv-head"><b>다음 달 개인 활동</b><small>{booked?'확정':'선택 사항'}</small></div>
-    <p><b>{offer.title}</b> · 계약금액 <Money v={offer.fee}/></p>
+    <div class="rv-head"><b>{brief.repeat?'재섭외':extra?'추가 섭외':'다음 달 개인 활동'}</b><small>{booked?'확정':'선택 사항'}</small></div>
+    <p><b>{offer.title}</b> · {member?member.name:asked?.name} 기준 <Money v={fee}/></p>
     <article class="rv-brief"><b>{brief.client}</b>
       {asked && <small>제작진 희망　{asked.name}</small>}
       <p>“{brief.brief}{brief.reason && ' '+brief.reason}”</p>
@@ -130,19 +140,18 @@ export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run})
     <p>개인 몫 <Money v={share}/> − 경비 <Money v={offer.cost}/> {offer.expense && ' ('+offer.expense+')'}</p>
     <p>다음 달 정산에 <Money v={share-offer.cost} sign/> 반영 · 이월액과 공제에 따라 입금액은 달라져요.</p>
     {booked ? <>
-      <b>{member?.name} · 참여 확정</b>　{dateLabel(bookedDate(s,rep.month))}
+      <b>{member?.name} · 참여 확정</b>　{dateLabel(bookedDate(s,rep.month,extra))}
       {message && sender && <p class="rv-brief"><b>{sender.name}</b>　{message.text}</p>}
-      {!message && plan?.action==='share' && <p>{plan.hint}</p>}
     </> : <>
       <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
-      <div class="rv-dates">{dates.map(d=><button key={d} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}</button>)}</div>
+      <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{taken===d && ' · 마감'}</button>)}</div>
       <b>누구에게 맡길까요?</b>
       <div class="rv-project">{s.members.map(m=><button key={m.id} aria-pressed={pick===m.id} onClick={()=>setPick(m.id)}>
         {m.name}<small>{m.id===asked?.id?'제작진 희망':m.id===applicant?.id?'직접 지원':'매니저 추천'}</small>
-        <small>기존 배정 {assigned(s,rep.month,m.id)}회</small><small>이월 <Money v={Math.max(0,-(s.settle?.[m.id]?.pnl??0))}/></small>
+        <small>계약 <Money v={quote(s,rep.month,offer,m.id)}/></small><small>기존 배정 {assigned(s,rep.month,m.id)+(bookedMember(s,rep.month,!extra)===m.id?1:0)}회</small><small>이월 <Money v={Math.max(0,-(s.settle?.[m.id]?.pnl??0))}/></small>
       </button>)}</div>
       {plan && <p role="status" class="rv-advice">{plan.hint}</p>}
-      <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day))}>
+      <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day,extra))}>
         {member ? member.name+' 참여 확정' : '참여할 멤버 한 명 선택'}</button>
       <p class="hint">확정 후에는 바꿀 수 없어요. 건너뛰려면 확정하지 않고 노트북을 닫으세요.</p>
     </>}

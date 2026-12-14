@@ -1,4 +1,4 @@
-import { projectFor, preparationOf } from '../core/personal-settlement';
+import { projectsFor, preparationOf } from '../core/personal-settlement';
 import { CashReview, Signature, SettlementNotes, FirstDeposits, ProjectOffer } from './Review';
 import { movePick } from '../core/review';
 // 월말 노트북(con-05-opening §4). 월말 밤에 열리고, 닫아야 다음 날로 간다. 수첩(멤버 수첩, App.tsx Notebook)과 다른 것.
@@ -215,8 +215,8 @@ export function BlackLine({ s, day }: { s: GameState; day?: number }) {
 }
 
 function Sheet({ s, sh, run, month }: { s: GameState; sh: SettleSheet; run: Run; month:number }) {
-  const project = projectFor(s,month);
-  const solo = project?.member===sh.member ? Math.round(project.fee*R.notebook.split.member) : 0;
+  const jobs=projectsFor(s,month).filter(j=>j.member===sh.member);
+  const solo=jobs.reduce((sum,j)=>sum+Math.round(j.fee*R.notebook.split.member),0);
   const flagged = sh.deductions.filter((d) => d.flagged && !d.fixed);
   const canChoose = !sh.done && flagged.length > 0;
   return (
@@ -226,7 +226,7 @@ function Sheet({ s, sh, run, month }: { s: GameState; sh: SettleSheet; run: Run;
       <table class="mb-table">
         <tbody>
           <tr><td>그룹 배분액</td><td class="num"><SettleMoney v={sh.share-solo} pre="+" /></td></tr>
-          {solo>0 && <tr><td>개인 · {project?.title}</td><td class="num"><SettleMoney v={solo} pre="+" /></td></tr>}
+          {jobs.map(j=><tr key={j.id}><td>개인 · {j.title}</td><td class="num"><SettleMoney v={Math.round(j.fee*R.notebook.split.member)} pre="+" /></td></tr>)}
           {sh.deductions.map((d) => (
             <tr key={d.id} class={d.fixed ? 'fixed' : d.flagged ? 'flag' : ''}>
               <td>{d.id==='preparation' || d.id==='album' ? '최초 1회' : '공제'} · {d.label}{d.flagged && !d.fixed && <span class="flag-tag">회사가 낼 돈 같음</span>}{d.fixed && <span class="fix-tag">바로잡음</span>}</td>

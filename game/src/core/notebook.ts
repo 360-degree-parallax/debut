@@ -1,5 +1,4 @@
-import { recordRequest } from './project-casting';
-import { offerFor, completeAssignment, preparationOf, postProject, projectFor, firstPaid, lessonFees } from './personal-settlement';
+import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
 import { recordReview, personalChat } from './review';
 // 월말 노트북(con-05-opening §4). 월말(아이돌 유형 판정과 같은 날)에 보고서를 만들어 st.reports에 쌓는다.
 // 탭: 회사 장부 · 정산서(데뷔 뒤) · 대표 보고 · 이달의 아이돌 · 목표 장부.
@@ -115,8 +114,8 @@ function sheetResult(s: SettleSheet): number {
 function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<GameState['ledger']>): SettleSheet[] {
   const N = R.notebook, D = N.deductions;
   const n = Math.max(1, st.members.length);
-  const job = projectFor(st, month);
-  const revenue = revenueOf(L) - (job?.fee ?? 0);
+  const jobs = projectsFor(st, month);
+  const revenue = revenueOf(L) - jobs.reduce((sum,j)=>sum+j.fee,0);
   const fees = lessonFees(st,L.from,L.out['레슨'] ?? 0);
   const neg = skillLevel(st, 'negotiate', R);
   return st.members.map((m) => {
@@ -129,14 +128,14 @@ function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<Game
     if (T.months === 0) add('album', '데뷔 앨범 제작비', D.debutAlbum);
     const prep = preparationOf(m.id);
     if (!T.months && prep) add('preparation', prep.label, prep.amount);
-    const solo = job?.member === m.id ? job : undefined;
-    if (solo) add('project',solo.expense,solo.cost);
+    const solo = jobs.filter(j=>j.member===m.id);
+    for(const j of solo) add(j.extra?'project_extra':'project',j.expense,j.cost);
     add('lesson', '개인 레슨', (fees.get(m.id) ?? 0) * D.lessonShare);
     add('dorm', '숙소', ((L.out['숙소'] ?? 0) / n) * D.dormShare);
     add('costume', '의상', D.costume);
     for (const x of N.suspects) add(`s_${x.id}`, x.label, x.amount, true, x.need);
     const s: SettleSheet = {
-      member: m.id, revenue, share: Math.round((revenue / n) * N.split.member) + Math.round((solo?.fee ?? 0) * N.split.member), deductions: items,
+      member: m.id, revenue, share: Math.round((revenue / n) * N.split.member) + solo.reduce((sum,j)=>sum+Math.round(j.fee*N.split.member),0), deductions: items,
       carried: Math.max(0, -T.pnl), result: 0, paid: 0, choice: null, done: false, notes: [],
     };
     s.result = sheetResult(s);
@@ -370,8 +369,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (spinFound.length) rep.carry = { found: spinFound };
   if (typeof st.company.debutDay === 'number' && st.company.debutDay < st.day) {
     rep.sheets = buildSheets(st, R, month, L);
-    const offer=offerFor(st,month);
-    if (offer) recordRequest(st,month,offer.id);
+    issueOffers(st,month);
     for (const s of rep.sheets) {
       for (const f of found) if (f.member === s.member) s.notes.push(f.text);
       if (!s.deductions.some((d) => d.flagged)) finalizeSheet(st, rep, s, R); // 고를 것이 없으면 바로 마감

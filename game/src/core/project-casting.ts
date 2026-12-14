@@ -6,22 +6,27 @@ import type { GameState } from './model';
 
 const config = rules.notebook.personalSettlement.value.casting;
 export const dates = config.days;
-export const briefFor = (id:string) => scripts[id as Exclude<keyof typeof scripts,'missed'|'return'>];
-export const contractKey = (month:number) => 'personal:book:'+month+':';
-export function bookedMember(st:GameState, month:number) {
-  const key = contractKey(month);
+export const briefFor = (id:string) => scripts[id as Exclude<keyof typeof scripts,'missed'|'return'|'severe'>];
+export const contractKey = (month:number,extra=false) => (extra?'personal:extra:':'personal:book:')+month+':';
+export function bookedMember(st:GameState, month:number,extra=false) {
+  const key = contractKey(month,extra);
   return st.processed.find(x=>x.startsWith(key))?.slice(key.length);
 }
 export function assigned(st:GameState, before:number, member:string) {
-  return st.processed.filter(x=>x.startsWith('personal:book:') && x.endsWith(':'+member) && Number(x.split(':')[2])<before).length;
+  return st.processed.filter(x=>(x.startsWith('personal:book:')||x.startsWith('personal:extra:')) &&
+    x.endsWith(':'+member) && Number(x.split(':')[2])<before).length;
 }
-export function bookedDate(st:GameState,month:number) {
-  const key='personal:date:'+month+':';
+export function bookedDate(st:GameState,month:number,extra=false) {
+  const key=(extra?'personal:extraDate:':'personal:date:')+month+':';
   return Number(st.processed.find(x=>x.startsWith(key))?.slice(key.length) ?? dates[0]);
 }
 
+export function appeal(s:GameState,job:string,id:string) {
+  const weight=config.publicWeight[job as keyof typeof config.publicWeight];
+  return (s.activity?.pub[id]??0)*weight+(s.activity?.core[id]??0)*(1-weight);
+}
 
-type Basis = 'public'|'fan'|'original';
+type Basis = 'public'|'fan'|'original'|'callback';
 const askKey = (month:number,job:string) => `personal:request:${month}:${job}:`;
 
 // 두 지표 모두 0~100. 점수가 같으면 기존 희망 멤버, 그다음에는 고정 ID 순이다.
@@ -46,10 +51,10 @@ function rankRequest(st:GameState,job:string): {request:string;basis:Basis} {
 }
 
 // 섭외가 도착한 달의 결과를 고정한다. 배정 뒤 변동은 다음 제안부터 반영한다.
-export function recordRequest(st:GameState,month:number,job:string) {
+export function recordRequest(st:GameState,month:number,job:string,callback?:string) {
   const prefix=askKey(month,job);
   if(st.processed.some(k=>k.startsWith(prefix))) return;
-  const {request,basis}=rankRequest(st,job);
+  const {request,basis}=callback?{request:callback,basis:'callback'}:rankRequest(st,job);
   if(request) st.processed.push(prefix+request+':'+basis);
 }
 
@@ -62,57 +67,69 @@ export function castingBrief(st:GameState,month:number,job:string) {
   const swap=request===brief.volunteer;
   const volunteer=swap?brief.request:brief.volunteer;
   const reason=basis==='public'?brief.publicReason:basis==='fan'?brief.fanReason:'';
-  return {...brief,request,reason,volunteer:st.members.some(m=>m.id===volunteer)?volunteer:'',
+  return {...brief,request,reason,repeat:basis==='callback',brief:basis==='callback'?brief.callback:brief.brief,volunteer:st.members.some(m=>m.id===volunteer)?volunteer:'',
     pitch:swap?brief.alternatePitch:brief.pitch};
 }
 
 type Action = 'repeat'|'return'|'share'|'first'|'regular';
 export function castingPlan(st:GameState,month:number,job:string,member:string) {
   const brief=castingBrief(st,month,job);
-  const last=bookedMember(st,month-1);
+  const current=[bookedMember(st,month),bookedMember(st,month,true)].filter(Boolean);
+  const prior=[bookedMember(st,month-1),bookedMember(st,month-1,true)].filter(Boolean);
+  const previous=current.length?current:prior;
   const count=assigned(st,month,member);
-  const missed=st.processed.find(x=>x.startsWith('personal:missed:'+(month-1)+':'))?.split(':')[3];
-  const other=[brief.volunteer,brief.request].find(id=>id!==member && st.members.some(m=>m.id===id));
-  let action:Action = count ? 'regular' : 'first';
+  const other=[brief.volunteer,brief.request].find(id=>id!==member && !current.includes(id) && st.members.some(m=>m.id===id));
+  const gap=other?count+current.filter(id=>id===member).length-assigned(st,month,other):0;
+  const lost=[month,month-1].find(n=>st.processed.includes('personal:missed:'+n+':'+member) &&
+    !st.processed.includes('personal:repaired:'+n+':'+member));
+  let action:Action=count?'regular':'first';
   let peer='';
-  if (last && last!==member && st.members.some(m=>m.id===last)) {
-    peer=last;
-    action=missed===member?'return':'share';
-  } else if (last===member && other && count-assigned(st,month,other)>=config.repeatGap) {
-    peer=other;
+  const last=previous.find(id=>id!==member && st.members.some(m=>m.id===id));
+  const source=lost && st.processed.find(k=>k.startsWith('personal:source:'+lost+':'+member+':'))?.split(':')[4];
+  if(lost && (source||last) && st.members.some(m=>m.id===(source||last))){
+    action='return';
+    peer=(source||last)!;
+  } else if ((previous.includes(member)||prior.includes(member)) && other && gap>=config.repeatGap) {
     action='repeat';
+    peer=other;
+  } else if(last){
+    action='share';
+    peer=last;
   }
+  const severe=action==='repeat' && gap>=config.severeGap;
   const name=st.members.find(m=>m.id===peer)?.name;
   const hint={
-    repeat:`지난달과 같은 멤버예요. 이번에도 기회를 놓치는 ${name}에게 설명이 필요할 수 있어요.`,
-    return:`지난달에 기다렸던 자리가 돌아왔어요. ${name}에게 인수인계를 부탁할게요.`,
-    share:`지난달 담당은 ${name}. 두 사람이 준비 자료를 같이 볼 수 있어요.`,
+    repeat:severe?`${name} 쪽에 돌아간 기회가 훨씬 적어요. 두 사람 사이가 더 나빠질 수 있어요.`:`연속 배정이에요. 이번 기회를 놓치는 ${name}에게 설명이 필요할 수 있어요.`,
+    return:`기다렸던 자리가 돌아왔어요. ${name}에게 인수인계를 부탁할게요.`,
+    share:`앞서 맡은 멤버는 ${name}. 두 사람이 준비 자료를 같이 볼 수 있어요.`,
     first:'첫 개인 활동이에요. 매니저와 함께 준비해요.',
     regular:'개인 활동 경험이 있어요. 이번에도 직접 준비해요.'
   }[action];
-  return {action,peer,hint};
+  return {action,peer,hint,severe,lost};
 }
 
-export function confirmCasting(st:GameState,month:number,job:string,member:string,day:number,R:Rules=RULES) {
-  if (!dates.includes(day) || bookedMember(st,month)) return false;
-  const {action,peer}=castingPlan(st,month,job,member);
+export function confirmCasting(st:GameState,month:number,job:string,member:string,day:number,R:Rules=RULES,extra=false) {
+  if (!dates.includes(day) || bookedMember(st,month,extra) ||
+      (bookedMember(st,month,!extra) && bookedDate(st,month,!extra)===day)) return false;
+  const {action,peer,severe,lost}=castingPlan(st,month,job,member);
   const deltas:Delta[]=[{kind:'mgr',member,axis:'rapport',by:config.trust}];
   if(action==='repeat'){
-    deltas.push({kind:'mgr',member:peer,axis:'rapport',by:config.overlookedTrust},
-      {kind:'pair',a:member,b:peer,axis:'crack',by:config.tension});
+    deltas.push({kind:'mgr',member:peer,axis:'rapport',by:severe?config.severeTrust:config.overlookedTrust},
+      {kind:'pair',a:member,b:peer,axis:'crack',by:severe?config.severeTension:config.tension});
   } else if (action==='share'||action==='return'){
     deltas.push({kind:'pair',a:member,b:peer,axis:'combi',by:config.cooperation});
     if(action==='return') deltas.push({kind:'pair',a:member,b:peer,axis:'crack',by:config.repair});
   }
-  const id=contractKey(month)+member;
+  const id=contractKey(month,extra)+member;
   if (!applyEvent(st,{id,day:st.day,minute:st.minute,kind:'personal_cast',deltas,
     contacts:[{kind:'mgr',member,axis:'rapport'},...(action==='share'||action==='return'
       ? [{kind:'pair' as const,a:member,b:peer,axis:'combi' as const}]:[])],memories:[]},R).applied) return false;
-  st.processed.push('personal:date:'+month+':'+day);
-  if (action==='repeat') st.processed.push('personal:missed:'+month+':'+peer);
+  st.processed.push((extra?'personal:extraDate:':'personal:date:')+month+':'+day);
+  if (action==='repeat') st.processed.push('personal:missed:'+month+':'+peer,'personal:source:'+month+':'+peer+':'+member);
+  if (action==='return') st.processed.push('personal:repaired:'+lost+':'+member);
   const from=action==='repeat'?peer:member;
   const who=from as keyof typeof scripts.missed;
-  const msg=action==='repeat'?scripts.missed[who]:action==='return'?scripts.return[who]:null;
+  const msg=severe?scripts.severe[who]:action==='repeat'?scripts.missed[who]:action==='return'?scripts.return[who]:null;
   if (msg) st.inbox.push({id:id+':reply',day:st.day,minute:st.minute,channel:'dm',from,to:'manager',text:msg,read:false});
   return true;
 }
