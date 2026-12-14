@@ -1,3 +1,4 @@
+import {promiseStory} from '../core/fandom-promise';
 import {answerFandom, fandomReplies, replyHints} from '../core/fandom-reply';
 import {openTicket,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
 import {SundayTicket,TicketAnswers} from './SundayTicket';
@@ -153,6 +154,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
       {row.options.map((option,i)=><button key={i} class="chat-opt" disabled={!!typing}
         onClick={()=>run(x=>answerFandom(x,room,row.key,i,anchor===null))}>
         {option.text}<small class="fx">{replyHints[option.effect as keyof typeof replyHints]}</small>
+        {promiseStory(option) && <small class="fx">약속 · {promiseStory(option)?.when==='today'?'오늘 홈에서':'내일'} · {promiseStory(option)?.title}</small>}
       </button>)}
     </div>);
   const waiting = threads.find((t) => t.status === 'wait' && t.kind !== 'call');

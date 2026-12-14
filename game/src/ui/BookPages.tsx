@@ -1,3 +1,4 @@
+import { appointments } from '../core/fandom-promise';
 import { Fragment } from 'preact';
 import { PersonalSchedule, currentDays } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
@@ -30,7 +31,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
   const done=!!latest?.reached;
   const today=s.day%7;
   const dates=w ? Array.from({length:7},(_,i)=>w.week*7+i) : currentDays(s);
-  const hasWeek=!!w || dates.some(d=>assignmentAt(s,d));
+  const hasWeek=!!w || dates.some(d=>assignmentAt(s,d)) || appointments(s).some(p=>dates.includes(p.day));
   if(week&&hasWeek)return <div class="bk-week">
     <header><b>이번 주　{padDay(dates[0]!)}–{dates[6]!+1}</b><button onClick={()=>show(false)}>오늘 보기　›</button></header>
     <div class="bk-wrow"><small>DAY</small><small>오전</small><small>오후</small></div>

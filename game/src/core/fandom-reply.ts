@@ -1,3 +1,4 @@
+import { bookPromise } from './fandom-promise';
 import { rememberReply } from './fandom-memory';
 import rules from '../../config/rules.json';
 import scripts from '../../data/fandom-reply.json';
@@ -54,6 +55,7 @@ export function answerFandom(s:GameState, room:string, key:string, index:number,
   const id = 'answered:'+key;
   s.processed.push(id);
   rememberReply(s,key,early,index);
+  bookPromise(s,key,answer);
   const at = s.day*1440+s.minute;
   const sent = Math.max(at,roomTail(s,room)+1);
   const thread: ChatThread = {

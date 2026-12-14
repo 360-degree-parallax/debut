@@ -1,3 +1,4 @@
+import { currentPromise, dismissPromise } from './core/fandom-promise';
 import { currentResponse, dismissResponse } from './core/fandom-response';
 import { currentField } from './core/personal-settlement';
 import { dismissField } from './core/project-field';
@@ -246,7 +247,7 @@ function endDayWithBriefing(st: GameState) {
 
 // ── 공백기 주간 모드(DEC-059) ──
 const weekHooks: WeekHooks = {
-  waitForField: s=>!!currentResponse(s) || !!currentField(s),
+  waitForField: s=>!!currentResponse(s) || !!currentField(s) || !!currentPromise(s),
   card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
   relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
 };
@@ -487,6 +488,9 @@ export const act = logged({
     const ok = chooseOffIncident(st, uid, opt, R, weekHooks);
     if (ok) continueWeek(st, R, F, weekHooks);
     return ok;
+  },
+  promiseDone: (st:GameState,key:string) => {
+    if(dismissPromise(st,key) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
   },
   responseDone: (st: GameState,key:string) => {
     if(dismissResponse(st,key) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);

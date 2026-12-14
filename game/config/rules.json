@@ -419,6 +419,11 @@
           "popularAt": 60,
           "performanceAt": 60,
           "response": {
+            "promise": {
+              "nextDays": 1,
+              "keep": { "rapport": 2, "chemi": 1, "guard": 0 },
+              "cancel": { "rapport": -2, "chemi": 0, "guard": 1 }
+            },
             "reply": {
               "trust": { "r": 2 }, "warm": { "c": 2 }, "ease": { "r": 1, "c": 1, "g": -1 },
               "guard": { "r": -1, "g": 1 }, "early": { "r": 2, "g": -1 }
@@ -470,7 +475,7 @@
         ]
       },
       "status": "가안",
-      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 개인 활동 현장 효과는 04-scenario/project-field.md. 공개일과 반응은 04-scenario/project-release.md. 흥행 후 팬덤은 04-scenario/project-fandom.md. 의류 전속 조건은 04-scenario/project-brand.md. 팬덤 갈등 대응은 04-scenario/fandom-response.md. 개인 LINK 후일담은 04-scenario/fandom-followup.md. 후일담 답장 효과는 04-scenario/fandom-reply.md. 금액은 게임용 가안."
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 개인 활동 현장 효과는 04-scenario/project-field.md. 공개일과 반응은 04-scenario/project-release.md. 흥행 후 팬덤은 04-scenario/project-fandom.md. 의류 전속 조건은 04-scenario/project-brand.md. 팬덤 갈등 대응은 04-scenario/fandom-response.md. 개인 LINK 후일담은 04-scenario/fandom-followup.md. 후일담 답장 효과는 04-scenario/fandom-reply.md. 약속 일정과 관계 효과는 04-scenario/fandom-promise.md. 금액은 게임용 가안."
     },
     "suspects": {
       "value": [

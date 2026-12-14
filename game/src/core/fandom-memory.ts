@@ -1,3 +1,4 @@
+import { appointments } from './fandom-promise';
 import lines from '../../data/fandom-memory.json';
 import replies from '../../data/fandom-reply.json';
 import type { GameState } from './model';
@@ -31,6 +32,7 @@ function picked(s:GameState, records:Set<string>, key:string, member:Member, job
 export function recallFandom(s:GameState, member:Member, job:Job) {
   const book = lines[member];
   const records = new Set(s.processed);
+  const outcomes=new Map(appointments(s).filter(p=>p.result).map(p=>[p.link,p]));
   let recent: {key:string; opening:string} | undefined;
   // 예약 순서는 실제로 사건을 겪은 순서다. 뒤늦게 답해도 다른 사건의 기억을 덮지 않는다.
   for (let i=s.processed.length-1; i>=0; i--) {
@@ -39,10 +41,12 @@ export function recallFandom(s:GameState, member:Member, job:Job) {
     const [, , ,who,prior,action]=key.split(':') as [string,string,string,string,Job,Action];
     if (who!==member || !Object.hasOwn(book.now,prior) || !Object.hasOwn(book.fallback,action)) continue;
     const variant = picked(s,records,key,member,prior,action);
-    const memoryKey = key+':'+(variant ?? 'scene');
+    const outcome=outcomes.get(key);
+    const memoryKey = key+':'+(outcome?.result ?? variant ?? 'scene');
     if (records.has('recalled:'+memoryKey)) continue;
     const topic = action==='wait'?prior:action;
-    const opening = variant==='early' ? lines.T01.early[prior] :
+    const opening = outcome ? (outcome.result==='keep'?outcome.story.yes:outcome.story.no) :
+      variant==='early' ? lines.T01.early[prior] :
       variant===undefined ? book.fallback[action] : book[topic][Number(variant)];
     if (!opening) continue;
     recent ??= {key:memoryKey,opening};
