@@ -656,7 +656,7 @@ export interface FeedPost {
 }
 /** 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · 쓴 사람을 따로 둠. 단체 사진이면 scope 'group'(지친 한 명이 단체를 대신하지 않음). */
 export interface PostSubjects { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
-export interface BuzzPost { id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }
+export interface BuzzPost { read?: boolean; template?: string; excerpt?: string[]; id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }
 /** 팬 계정 NPC. mood는 숨김(화면 · 글에 숫자로 안 나감). */
 export type FanStage = 'core' | 'steady' | 'quiet' | 'away';
 export interface FanAccount { id: string; mood: number; stage: FanStage; busyUntil: number | null; busyWhy: number; fav: boolean; lastDay: number | null }

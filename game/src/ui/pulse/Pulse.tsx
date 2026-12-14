@@ -20,7 +20,8 @@ import { Pfp } from '../Pfp';
 import { Num } from '../num';
 import { Album } from './Album';
 import { store } from './store';
-import { Buzz, HeartIcon, PostSheet, ReactIcon, TaskCard } from '../Feed';
+import { BuzzBoard } from './BuzzBoard';
+import { HeartIcon, PostSheet, ReactIcon, TaskCard } from '../Feed';
 import './pulse.css';
 import { WordReview } from './WordReview';
 
@@ -71,7 +72,6 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   }, [focus?.uid, focus?.n]);
   // 보고 있는 탭의 새 글만 읽은 것으로(표시값만 바뀜). 다른 탭은 건드리지 않음
   useEffect(() => { if (open && tab === 'pulse') run((x) => act.feed.tab(x, 'pulse')); }, [open, tab, u.posts]);
-  useEffect(() => { if (open && tab === 'buzz') run((x) => act.feed.tab(x, 'buzz')); }, [open, tab, u.buzz]);
   // 탭마다 스크롤 자리 되돌림
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = scrolls.current[tab]; }, [tab]);
   useEffect(() => {
@@ -128,7 +128,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </div>
       <div class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
         {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
-          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><Buzz s={s} /></div>
+          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} /></div>
           : tab === 'scoop' ? (
             <div class="pulse">
               <div class="pu-scooptop"><button class="ghost nh-read" disabled={scoopN === 0} onClick={() => run((x) => { x.inbox.forEach((m) => { if (!m.incident && m.channel === 'news') m.read = true; }); })}>{P.scoop.readAll}</button></div>

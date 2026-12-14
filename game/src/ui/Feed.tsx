@@ -1,3 +1,4 @@
+import { BuzzBoard } from './pulse/BuzzBoard';
 import { WordReview } from './pulse/WordReview';
 import { SignalIcon } from './SignalIcon';
 import { Snapshot, Verified } from './pulse/PostMedia';
@@ -11,7 +12,7 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {
-  TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen, trendsView,
+  TROLL_LABEL, fansView, feedOpen, feedUnread, hotView, mailMeta, moments, officialLeft, officialPreview, pulseView, reviewMail, scheduledOfficial, tasksView, timeOpen,
   type HotView, type PostView, type SrcView, type TaskView, type TimeId, type ToneId, type TrollChoice,
 } from '../core/feed';
 import type { GameState, Message } from '../core/model';
@@ -67,7 +68,7 @@ export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s:
     : c === 'mail' ? unreadMail(s, ['mail', 'system']) : c === 'news' ? unreadMail(s, ['news']) : c === 'pulse' ? u.posts : u.buzz);
   // 보고 있는 PULSE · BUZZ 칩의 새 글은 바로 읽은 것으로(표시값만 바뀜)
   useEffect(() => {
-    if (open && mode !== 'pulse' && (cur === 'pulse' || cur === 'buzz')) run((x) => act.feed.tab(x, cur));
+    if (open && mode !== 'pulse' && cur === 'pulse') run((x) => act.feed.tab(x, cur));
   }, [cur, u.posts, u.buzz]);
   const go = (c: Chip) => { setChip(c); setFans(false); setAlbum(null); };
   const toReview = (uid: string) => { if (mode === 'mail') goPulse?.(); else go('pulse'); setFocus(uid); }; // 홈 A: 메일 탭 → PULSE 탭으로 옮겨 감
@@ -110,7 +111,7 @@ export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s:
   if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} item={item} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
   const body = fans ? <Fans s={s} run={run} back={() => setFans(false)} />
     : album ? <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={album === true ? undefined : album} close={() => setAlbum(null)} />
-    : cur === 'buzz' ? <Buzz s={s} />
+    : cur === 'buzz' ? <BuzzBoard s={s} run={run} />
     : (
       <div class="pulse">
         {cur === 'pulse' && (
@@ -325,41 +326,6 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
   );
 }
 
-// ── BUZZ ──────────────────────────────────────────
-export function Buzz({ s }: { s: GameState }) {
-  const hot = hotView(s, R);
-  const trends = trendsView(s, R);
-  if (!hot.length && !trends.length) return <div class="buzz"><p class="muted small">아직 글이 없다.</p></div>;
-  return (
-    <div class="buzz">
-      {trends.length > 0 && (
-        <ul class="kw-row" aria-label="실시간 트렌드">
-          <li class="kw-title">실시간</li>
-          {trends.map((w, i) => <li key={w.word} class="kw"><b class="num">{i + 1}</b>{w.word}{w.members.length > 0 && <span class="kw-who">{w.members.join(' · ')}</span>}</li>)}
-        </ul>
-      )}
-      {hot.length > 0 && (
-        <>
-          <h3 class="hot-title">핫게</h3>
-          <table class="hot">
-            <thead><tr><th class="num">#</th><th>말머리</th><th>제목</th><th class="num">추천</th></tr></thead>
-            <tbody>
-              {hot.map((h, i) => (
-                <tr key={h.id}>
-                  <td class="num">{i + 1}</td><td><span class={`htag t-${h.tag}`}>{h.tag}</span></td>
-                  <td>{h.title}<Rel members={h.members} src={h.src} /></td><td class="num"><Num value={h.up} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p class="small muted buzz-note">팬들의 해석이라 사실과 다를 수 있다.</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** 글이 가리키는 멤버 · 실제 근원(업무 결과 · 사건). 둘 다 없으면 아무것도 그리지 않음. */
 /** 검수 요청 메일 밑: 아직이면 그 카드로 가는 버튼, 이미 처리했으면 결과 한 줄. */
 function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: () => void }) {
   if (rv.open) return <div class="ftask-opts rv-go"><button class="primary" onClick={go}>{RV.go}</button></div>;
