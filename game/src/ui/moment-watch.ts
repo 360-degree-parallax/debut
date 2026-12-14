@@ -5,10 +5,14 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { points } from '../core/points';
 import type { GameState, Grade } from '../core/model';
-import { R } from '../game';
+import { windowOf } from '../core/activity';
+import { calOf } from '../core/calendar';
+import { F, R } from '../game';
 import { emitFx } from './fx-bus';
 import type { FloatItem, FxEvent } from './fx-core';
 import { haptic, type HapticName } from './haptic';
+import { jingleFor } from './jingle-map';
+import { playJingle } from './jingle';
 import { resultView } from './resultView';
 import { sfxForChange, snapOf, type SfxSnap } from './sfx-watch';
 
@@ -19,6 +23,9 @@ export interface MomentSnap {
   incs: string[]; // 열린 사건 uid
   resultId: string | null; grade: Grade | null; floats: FloatItem[]; // 마지막 결과 카드의 큰 변화(공개 값만)
   ids: string[]; group: string; exitName: string;
+  news: number; // 소식(기사) 글 수
+  booked: number; // 확정된 제안(POST) 수
+  comeback: number | null; // 지금 활동 중인 컴백일(달력에 보이는 날, 활동기가 아니면 null)
 }
 
 const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
@@ -37,6 +44,11 @@ export function floatsOf(s: GameState, c: GameState['results'][number]): FloatIt
   return out;
 }
 
+/** 지금 활동(라이브) 중인 컴백일. 달력만 보며 못 읽으면 null. */
+function liveComeback(s: GameState): number | null {
+  try { const w = windowOf(s.day, calOf(s, F), R); return w.phase === 'live' ? w.comeback : null; } catch { return null; }
+}
+
 const floatCache = new WeakMap<object, FloatItem[]>(); // 결과 카드마다 한 번만 계산(그릴 때마다 다시 하지 않음)
 export function momentSnapOf(s: GameState): MomentSnap {
   const last = s.results.length ? s.results[s.results.length - 1]! : null;
@@ -48,6 +60,9 @@ export function momentSnapOf(s: GameState): MomentSnap {
     resultId: last?.id ?? null, grade: last?.roll?.grade ?? null, floats: last ? (floatCache.get(last) ?? (floatCache.set(last, floatsOf(s, last)), floatCache.get(last)!)) : [],
     ids: s.members.map((m) => m.id), group: s.group.name,
     exitName: s.life?.exits?.length ? s.life.exits[s.life.exits.length - 1]!.name : '',
+    news: s.inbox.reduce((n, m) => n + (m.channel === 'news' ? 1 : 0), 0),
+    booked: Object.values(s.post?.cases ?? {}).reduce((n, c) => n + (c.status === 'booked' ? 1 : 0), 0),
+    comeback: liveComeback(s),
   };
 }
 
@@ -102,6 +117,8 @@ export function useMomentWatch(s: GameState): void {
       last.current = { obj: s, snap };
       if (!p || p.obj !== s) return;
       const m = momentsForChange(p.snap, snap);
+      const j = jingleFor(p.snap, snap);
+      if (j) playJingle(j); // 징글이 나오면 같은 몫의 효과음은 sfx-watch가 양보
       if (m.haptic) haptic(m.haptic);
       for (const ev of m.fx) emitFx(ev);
     } catch { /* 연출은 없어도 게임은 그대로 */ }

@@ -1,9 +1,9 @@
+import {missionName} from './mission-flow';
 import {dayJobs,replaceJob,timetable} from './week-grid';
 // 주간표 일정을 바꾸거나 뺄 때 잃는 것 미리 보기(아이디어: 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md 「변경 계산」).
 // 값은 모두 실제 상태에서: 잡혀 있던 비용(jobCost) · 예정된 성장(previewOrder) · 이번 주 목표 달성 계획(weeklyProgress) · 홍보 가능일 · 팬 행사 재개최 · 제안 기한.
 // 이 엔진에서는 예약한 일정에 돈 · 기력이 먼저 나가지 않으므로(실행하는 날 정산) 「이미 낸 비용」은 0이고 줄에서 그렇게 말한다.
 // 화면 · DOM 없음. 글 틀은 화면이 data/studio-week-ui.json으로 붙인다(여기서는 id + 값만). 숨김 값은 읽지 않는다.
-import text from '../../data/studio.json';
 import type { Rules } from './config';
 import { FAN_TASK, fanBlock, type FanId } from './dorm';
 import { SKILL_LABEL } from './labels';
@@ -60,7 +60,7 @@ export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to
     if (had !== now) lines.push({ id: 'same', tone: 'lose', vars: { A: had, B: now } });
     // 이번 주 목표: 계획대로면 채우는데 바꾸면 못 채우게 되나(weeklyProgress를 계획 기록으로 두 번 계산)
     if (w.goal >= 0 && weeklyProgress(planned(w)).reached && !weeklyProgress(planned(next)).reached) {
-      lines.push({ id: 'goal', tone: 'lose', vars: { 이름: goalName(w.goal) } });
+      lines.push({ id: 'goal', tone: 'lose', vars: { 이름: missionName(w) } });
     }
     // 첫 주 홍보 일: 다시 넣을 수 있는 날
     const P = R.signpost.tutPromo;
@@ -78,5 +78,3 @@ export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to
   }
   return { lines, any: lines.some((l) => l.tone === 'lose') };
 }
-
-const goalName = (g: number): string => (text.goals as string[])[g] ?? '';

@@ -1,6 +1,6 @@
 import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
 import { AdStub } from './AdStub';
 import type { GameState } from '../core/model';
 import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartDay, useVigor } from './vigor-store';
@@ -47,11 +47,22 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
   const [ad, setAd] = useState(false);
   const left = adsLeftToday();
   const wait = st.nextInMs === null ? '' : VT.modal.wait.replace('{time}', timeText(st.nextInMs));
+  const modal=useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{
+    const el=modal.current!;
+    el.showModal();
+    return ()=>el.close();
+  },[]);
+  useLayoutEffect(()=>{
+    modal.current?.querySelector('h3')?.focus({preventScroll:true});
+  },[ad]);
   return (
-    <>
-      <div class="modal" role="dialog" aria-modal="true" aria-label={VT.modal.title}>
+    <dialog class="vg-shell" ref={modal} aria-label={ad ? VT.ad.title : VT.modal.title}
+      onCancel={e=>{e.preventDefault(); if(ad) setAd(false); else onClose();}}>
+      {ad ? <AdStub onCancel={() => setAd(false)} onDone={() => { refillByAd(); setAd(false); }} /> :
+      <div class="modal">
         <div class="modal-card vg-card">
-          <h3>{VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
+          <h3 tabIndex={-1}>{VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
           {!info && <p>{VT.modal.body}</p>}
           {wait && <p class="muted">{wait}</p>}
           {s && !info && <TomorrowPreview s={s} />}
@@ -63,9 +74,8 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
           <button class="ghost" onClick={() => { onClose(); requestMePage('shop'); }}>{shopUi.bar.shopLink}</button>
           <button class="ghost" onClick={onClose}>{VT.modal.close}</button>
         </div>
-      </div>
-      {ad && <AdStub onCancel={() => setAd(false)} onDone={() => { refillByAd(); setAd(false); }} />}
-    </>
+      </div>}
+    </dialog>
   );
 }
 

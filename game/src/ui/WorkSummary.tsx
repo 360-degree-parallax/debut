@@ -1,4 +1,6 @@
 import { PracticeStill } from './StoryStill';
+import { answerStory, openStory, selectStory, tonight } from '../core/studio-events';
+import './studio-events.css';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog} from '../core/day1-practice';
 import {personalDay,planScore} from '../core/week-plan';
@@ -130,6 +132,23 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
   </section>;
 }
 
+function StudioEvent({s,run}:{s:GameState;run:Run}){
+  const current=tonight(s);
+  const e=current??selectStory(s,R);
+  if(!e)return null;
+  const answer=e.answer===undefined?undefined:e.options?.[e.answer];
+  const member=s.members.find(m=>m.id===e.lead);
+  return <section class="se-card" aria-label="퇴근 전 한 장면">
+    <header><small>{e.parent?'지난 이야기의 뒷일':'퇴근 전'}　/　{member?.name??'업무 수첩'}</small></header>
+    {!current?<button class="se-open" onClick={()=>run(x=>{openStory(x,R)})}>{e.title}<span>읽기　›</span></button>:
+      <><strong>{e.title}</strong><p>{e.body}</p>
+        {answer?<div class="se-response" aria-live="polite"><small>{answer.label}</small><p>{answer.result}</p></div>:
+          e.options?.map((a,i)=><button key={a.label} onClick={()=>run(x=>{answerStory(x,e.id,e.source,i)})}>{a.label}</button>)}
+        {e.options&&!answer&&<small>선택 없이 하루를 마치면 이 이야기는 여기서 끝나요.</small>}
+      </>}
+  </section>;
+}
+
 export function NightSummary({s,run,member,room,finish,pending,children,records}:{
   run:Run;
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
@@ -164,6 +183,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     <div class="ws-scene ws-night"  style={{backgroundImage:'url('+portraitUrl(off?'weekend/room.webp':'studio/night.webp')+')'}}>
       <h2>오늘의 정산</h2><div><small>{off?'매니저 휴무':clock(s.minute)+'　연습실'}</small><p>{off?dayLog:epilogue(cards)}</p></div>
     </div>
+    {!off&&!due.length&&<StudioEvent s={s} run={run}/>}
     <div class="ws-paper">
       <div class="ws-row"><strong>업무 수첩</strong><b class="ws-accent">{off?'개인 일정 완료':'일정 '+cards.length+'건 완료'}</b></div>
       <button class="ws-row ws-cash" onClick={()=>setSheet('cash')}>

@@ -20,7 +20,7 @@
 .wrap.app .we-room .st-sec.st-box{padding:0;margin:0;border:0;border-top:1px solid var(--w-rule);border-radius:0;background:none;font-size:14px}
 .we-room .st-sec.st-box>b{display:none}
 .we-room .st-sec.st-box>button{width:100%}
-dialog.we-sheet{box-sizing:border-box;margin:auto auto 0;background:#19191e;border:0;border-top:1px solid #4c4951;border-radius:18px 18px 0 0;padding:11px 18px max(16px,env(safe-area-inset-bottom));max-height:95dvh;width:min(100vw,500px);max-width:100vw;overscroll-behavior:contain}
+dialog.we-sheet{box-sizing:border-box;margin:auto auto 0;background:#19191e;border:0;border-top:1px solid #4c4951;border-radius:var(--sheet-corners);padding:11px var(--sheet-gutter) max(16px,env(safe-area-inset-bottom));max-height:95dvh;width:min(100vw,500px);max-width:100vw;overscroll-behavior:contain}
 dialog.we-sheet[open]{display:flex;flex-direction:column}
 .we-sheet::backdrop{background:#07060a90}
 .we-sheet:before{content:'';margin:0 auto 5px;width:34px;height:4px;flex:none;background:#48484f;border-radius:4px}
@@ -60,7 +60,7 @@ dialog.we-sheet[open]{display:flex;flex-direction:column}
 .studio .wg-row button.we-book{border:1px solid #965938;background:#28201e;color:#faf9f7}
 .studio .wg-row .we-book small{color:#ff8954}
 @media(max-width:360px),(max-height:680px){
- dialog.we-sheet{padding:7px 12px 11px}
+ dialog.we-sheet{padding:7px var(--sheet-compact) max(11px,env(safe-area-inset-bottom))}
  .we-room b{font-size:14px}
  .we-room em,.we-room .we-hint{font-size:12px}
  .we-room .we-next{gap:6px}

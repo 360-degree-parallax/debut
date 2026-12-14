@@ -10,39 +10,36 @@ import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
+import { RULES } from '../core/config';
+import { setAmbience } from './ambience';
+import { formatOrder, indexTracks, playbackSession } from './audio-files';
+export { formatOrder, indexTracks };
 
 export type Situation = keyof typeof bgmJson.map;
 interface Loop { samples: number; rate: number }
-interface Cfg { volume: number; fadeMs: number; fallback: string[]; map: Record<Situation, string[]>; loops: Record<string, Record<string, Loop>> }
+interface Cfg { volume: number; fadeMs: number; fallback: string[]; map: Record<Situation, string[]>; memberThemes: Record<string, Situation>; loops: Record<string, Record<string, Loop>> }
 const CFG = bgmJson as unknown as Cfg;
 
 // ── 순수 부분(시험 가능) ──
 export const clamp01 = (n: number, d = CFG.volume) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d);
-/** 곡 이름(파일 이름에서 확장자 뺀 것) → 그 곡의 파일들(ogg 먼저). */
-export function indexTracks(files: readonly string[]): Map<string, { ogg?: string; mp3?: string }> {
-  const m = new Map<string, { ogg?: string; mp3?: string }>();
-  for (const f of files) {
-    const mm = /([^/]+)\.(ogg|mp3)$/i.exec(f);
-    if (!mm) continue;
-    const e = m.get(mm[1]!) ?? {};
-    e[mm[2]!.toLowerCase() as 'ogg' | 'mp3'] = f;
-    m.set(mm[1]!, e);
-  }
-  return m;
+/** 멤버 개인 장면(프로필 · 멤버 의뢰)에서 쓸 상황: 그 멤버의 테마 곡이 있으면 상황 이름, 없으면 undefined. */
+export function memberSituation(id: string | null | undefined, themes: Readonly<Record<string, string>> = CFG.memberThemes): Situation | undefined {
+  const s = id ? themes[id] : undefined;
+  return s && s in CFG.map ? (s as Situation) : undefined;
 }
+/** 장면에 서는 멤버가 딱 한 명이면 그 멤버(그 장면의 주인공), 둘 이상이거나 없으면 undefined(다 같이 나오는 장면은 원래 곡). */
+export function leadMember(ids: readonly string[]): string | undefined {
+  const u = [...new Set(ids)];
+  return u.length === 1 ? u[0] : undefined;
+}
+/** 배경음 목록에서 징글 · 환경음 폴더는 뺌(그쪽은 jingle.ts · ambience.ts가 따로 읽음). */
+export const isMusicFile = (f: string): boolean => !/^audio\/(jingle|ambience)\//.test(f);
 /** 상황에 쓸 곡 이름: 그 상황 후보 중 있는 것을 turn(날짜)마다 돌려 고름(turn 0 = 맨 앞 곡). 하나도 없으면 기본 후보, 그래도 없으면 null(조용히). */
 export function trackFor(sit: Situation, have: ReadonlySet<string>, map = CFG.map, fallback = CFG.fallback, turn = 0): string | null {
   const own = (map[sit] ?? []).filter((n) => have.has(n));
   if (own.length) return own[(Math.max(0, Math.floor(turn)) || 0) % own.length]!;
   for (const n of fallback) if (have.has(n)) return n;
   return null;
-}
-/** 재생해 볼 파일 순서: 브라우저가 ogg를 재생할 수 있으면 ogg → mp3, 아니면 mp3만. */
-export function formatOrder(t: { ogg?: string; mp3?: string }, canOgg: boolean): { fmt: 'ogg' | 'mp3'; file: string }[] {
-  const out: { fmt: 'ogg' | 'mp3'; file: string }[] = [];
-  if (canOgg && t.ogg) out.push({ fmt: 'ogg', file: t.ogg });
-  if (t.mp3) out.push({ fmt: 'mp3', file: t.mp3 });
-  return out;
 }
 /** 실제로 앞에 뜬 창을 우선하고, 일반 탭 이동은 곡을 바꾸지 않는다. */
 export function situationOf(s: GameState, chatOpen = true, want: MorningKind | null = null): Situation {
@@ -79,6 +76,12 @@ export function setBgm(on: boolean): void {
   try { if (on) store()?.removeItem(KEY_ON); else store()?.setItem(KEY_ON, 'off'); } catch { /* 저장 불가 무시 */ }
   sync();
 }
+/** 징글 동안 배경음을 dB만큼 낮춤(ms 안에 따라감). null이면 원래대로. 배경음이 꺼져 있으면 아무 일도 없음. */
+export function duckBgm(db: number | null, ms = 200): void {
+  duckMul = db == null || !Number.isFinite(db) ? 1 : Math.min(1, Math.pow(10, db / 20));
+  applyVol(Math.max(0.01, ms / 3000)); // 시정수 = 걸리는 시간의 약 1/3
+  if (cur && !cur.gain) { try { fadeVolume(cur.el, level(), ms); } catch { /* 무시 */ } }
+}
 export function setBgmVol(v: number): void {
   const c = clamp01(v);
   try { store()?.setItem(KEY_VOL, String(c)); } catch { /* 무시 */ }
@@ -86,7 +89,7 @@ export function setBgmVol(v: number): void {
 }
 
 // ── 재생(브라우저) ──
-const TRACKS = indexTracks(list);
+const TRACKS = indexTracks(list.filter(isMusicFile));
 const HAVE = new Set(TRACKS.keys());
 const off = () => typeof window === 'undefined' || typeof document === 'undefined' || !!navigator.webdriver; // 화면 검사기에서는 소리 없음(sfx.ts와 같음)
 const url = (f: string) => `${import.meta.env.BASE_URL}${f}`;
@@ -104,10 +107,11 @@ const voices = new Set<Voice>();    // cur + 페이드 아웃 중인 곡
 let token = 0;
 const fails = new Set<string>();
 
-const level = () => (bgmOn() ? bgmVol() : 0);
-function applyVol(): void {
+let duckMul = 1; // 징글이 나오는 동안 배경음을 낮추는 곱(1 = 그대로)
+const level = () => (bgmOn() ? bgmVol() * duckMul : 0);
+function applyVol(timeConstant = 0.05): void {
   try {
-    if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+    if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, timeConstant);
     if (cur && !cur.gain) cur.el.volume = level(); // AudioContext 없이 재생 중일 때만(iOS는 el.volume이 안 먹어 Web Audio 경로를 씀)
   } catch { /* 무시 */ }
 }
@@ -211,7 +215,7 @@ function sync(): void {
     else if (cur?.el.paused) cur.el.play().catch(() => {});
   } catch { /* 무시 */ }
 }
-function onGesture(): void { gestured = true; sync(); }
+function onGesture(): void { gestured = true; playbackSession(); sync(); }
 let wired = false;
 function wire(): void {
   if (wired || off()) return;
@@ -234,12 +238,17 @@ export function introCue(scene: string): Situation | undefined {
 
 let base: Situation = 'title';
 let turn = 0;
-let active: { cue: Situation } | undefined;
+interface Owner { cue: Situation; prev?: Owner; done?: boolean }
+let active: Owner | undefined;
 function refreshMusic(): void {
   const sit = active?.cue ?? base;
   if (off()) return;
   wire();
-  wanted = trackFor(sit, fails.size ? new Set([...HAVE].filter((n) => !fails.has(n))) : HAVE, CFG.map, CFG.fallback, turn); // 못 여는 곡은 건너뜀
+  const have = fails.size ? new Set([...HAVE].filter((n) => !fails.has(n))) : HAVE;
+  wanted = trackFor(sit, have, CFG.map, CFG.fallback, turn); // 못 여는 곡은 건너뜀
+  // 환경음은 멤버 테마 같은 개인 장면 동안에도 바탕 상황의 것을 이어 감
+  const amb = sit.startsWith('member-') ? trackFor(base, have, CFG.map, CFG.fallback, turn) : wanted;
+  setAmbience(sit.startsWith('member-') ? base : sit, amb, turn, RULES.sound);
   sync();
 }
 
@@ -252,12 +261,15 @@ export function bgmSituation(sit: Situation, day = 0): void {
 
 /** 장면 교체 중에는 기본곡을 끼워 넣지 않는다. 건너뛰거나 닫으면 최신 화면 곡으로 복귀. */
 export function enterIntroMusic(cue: Situation): () => void {
-  const owner = { cue };
+  const owner: Owner = { cue, prev: active }; // 겹쳐 들어가면(프롤로그 안 프로필) 닫을 때 앞의 곡으로 돌아감
   active = owner;
   refreshMusic();
   return () => {
+    owner.done = true;
     if (active !== owner) return;
-    active = undefined;
-    queueMicrotask(() => { if (!active) refreshMusic(); });
+    let p = owner.prev;
+    while (p?.done) p = p.prev;
+    active = p;
+    queueMicrotask(refreshMusic);
   };
 }

@@ -1,3 +1,5 @@
+import {reached} from './weekly-missions';
+import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
 import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
@@ -6,6 +8,7 @@ import {firstWeekend} from './first-week08';
 import {timetable, endOfDay, type Half} from './week-grid';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
+import {sjOnShootPlaced} from './seungjae';
 import text from '../../data/studio.json';
 import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
@@ -30,7 +33,9 @@ export type StudioState = {
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
+  stories?:import("./studio-events").Entry[];
   moments?:{day:number;index:number}[];
+  mission?:MissionWeek; priorSlate?:string[]; seenRequests?:number[];
   groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];
 };
@@ -104,10 +109,12 @@ export function weeklyProgress(w:StudioState){
     if(r.task==='song_rehearsal')rehearsed=true;
   }
   const ready=rehearsed||together||!!w.groupOnly&&groups.size>=2;
-  return {vocals,rehearsed,reached:[video,field,rests.size>=2,ready][w.goal]};
+  const m=currentMission(w);
+  return {vocals,rehearsed,reached:m?.task?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
 }
 export function weekHint(s:GameState,w:StudioState,R:Rules){
   const t=ST.weekly,p=weeklyProgress(w);
+  if(w.goal===4)return missionHint(w);
   if(p.reached)return w.goal===3&&p.rehearsed?t.rehearsed:w.goal===3&&w.groupOnly?t.groupDone:t.complete[w.goal];
   if(w.goal===1){
     const job=w.jobs.find(j=>external(j.task));
@@ -125,8 +132,9 @@ export function summary(w:StudioState,closed=false){
   const done=w.receipts;
   if(w.week===0)return `첫 주 · 합동 연습 ${done.filter(x=>x.task==='train_team4').length}회 · 업무 ${done.length}건`;
   const t=ST.weekly;
+  if(w.mission&&!w.mission.selected)return '자유 편성 · 업무 '+done.length+'건';
   const status=weeklyProgress(w).reached?t.finished:closed?t.missed:t.working;
-  return `DAY ${w.week*7+1}–${w.week*7+7} · ${ST.goals[w.goal]} · ${status} · 업무 ${done.length}건`;
+  return `DAY ${w.week*7+1}–${w.week*7+7} · ${missionName(w)} · ${status} · 업무 ${done.length}건`;
 }
 export const route = (w:StudioState) => w.routes[2]??-1;
 export const independent = (w:StudioState,R:Rules) => new Set(w.receipts.filter(x=>x.task==='practice_group').map(x=>x.day)).size>=R.studio.independentAfter;
@@ -140,7 +148,8 @@ function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
 }
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
-  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
+  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,stories:structuredClone(prev?.stories),priorSlate:prev?.mission?.slate.ids??prev?.priorSlate,
+    seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
   if(personalDay(s))return {...w,day:s.day,jobs:[]};
   if(w.day===s.day)return w;
   w.day=s.day;
@@ -253,7 +262,8 @@ function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
     return {day:0,formation:true,practiceV2:true,at:s.minute+practiceQuestion.at,job:w.jobs[0]};
   if(w.checkIn||!w.week||dilemma(s,w,R)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
   // 첫 체험 이후에는 주 초에 실제 연습·면담 기록을 만들 시간을 준다.
-  if(w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
+  if(w.mission&&w.seenRequests?.includes(w.goal))return;
+  if(!w.mission&&w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
   const job=[routine(),{task:'care_talk',approach:'listen',members:[lead(R,1)]},rest(),solo(lead(R,3))][w.goal];
   if(!job||w.jobs.some(j=>j.task==='care_leave'||(w.goal!==0&&j.task===job.task&&j.members.join()===job.members.join())))return;
   // A2: 편성 두 칸이 꽉 차면 요청 없음. 실행 중 수락한 추가 일정만 실제 근무 종료까지 허용.
@@ -268,6 +278,7 @@ export function pendingCheckIn(s:GameState){
 }
 export function specialOption(s:GameState,R:Rules){
   const w=s.studio!,g=w.goal,t=ST.interrupts[g]!;
+  if(!t)return {open:false,ready:false,enough:false,current:0,required:0,name:'',cost:0};
   const current=skillLevel(s,t.skill,R),required=R.studio.specialLevels[g]!;
   const jobs=s.running?[s.running.order,...s.queue]:s.queue;
   const done=w.receipts.some(r=>g===0?['practice_group','train_team4'].includes(r.task):
@@ -312,6 +323,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
 export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   if(interactive&&s.day===2&&s.firstWeek08?.day3&&s.firstWeek08.day3!=='plan')return false;
+  if(missionPending(w)||(s.studio?.week===w.week&&missionPending(s.studio)))return false;
   if(issue(s,w,R))return false;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const split=interactive&&s.day===1&&shortIntro(s)&&!!firstJoint(s,R)&&w.jobs.length===1;
@@ -351,7 +363,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   if(d===2&&c===2&&r.order.task==='train_joint'&&r.order.members.join()==='T03,T20')note='세 명 연습본';
   if(w.week>0&&r.order.task==='practice_group'&&s.members.length===4){
     if(d===3&&c===0)note='준희가 잘린 영상';
-    else if((d===2&&c===1)||d===5)note='넷이 끝까지 나온 영상';
+    else if((d===2&&c===1)||d===5||(w.mission&&w.goal===0&&d===4&&r.order.slot==='pm'))note='넷이 끝까지 나온 영상';
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';
   }
   const camera=w.checkIn?.cameraRow;
@@ -370,11 +382,13 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     if(w.goal===0)note='네 명 합동 촬영 완료';
   }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
+  if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);
-  if(w.week>0&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
-    const index=ST.pairs.findIndex((p,i)=>!w.moments?.some(x=>x.index===i)&&
+  if(w.week>0&&(!w.mission||w.week===1)&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
+    const eligible=ST.pairs.map((p,i)=>!w.moments?.some(x=>x.index===i)&&
       !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&
       w.receipts.reduce((n,x)=>n+(x.day===s.day&&x.parallel[p.a]===p.mode&&x.parallel[p.b]===p.mode?x.minutes:0),0)>=R.studio.pairMinutes);
+    const index=eligible.indexOf(true);
     if(index>=0)(w.moments??=[]).push({day:s.day,index});
   }
 }

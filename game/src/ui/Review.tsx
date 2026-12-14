@@ -1,6 +1,7 @@
 import { Still } from './StoryStill';
 import { firstTeam, storyPath, depositArt } from './StoryArt';
 import pairs from '../../data/settlement-scenes.json';
+import {missionName,missionEvidence} from '../core/mission-flow';
 import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
@@ -8,7 +9,7 @@ import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
 import type { GameState, MonthReport, ReportStamp, WeekReport } from '../core/model';
 import { cashSummary, reviewScenes } from '../core/review';
-import { ST, weeklyProgress } from '../core/studio';
+import { weeklyProgress } from '../core/studio';
 import { planScore } from '../core/week-plan';
 import { fixedPerMonth } from '../core/company';
 import { gain } from '../core/points';
@@ -37,7 +38,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   return <section class="rv-panel" aria-label="주간 평가">
     <div class="rv-head"><b>주간 평가　{w.week+1}주차</b><span>업무 {w.receipts.length}건</span></div>
     {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
-    {w.week > 0 && <p>{ST.goals[w.goal]} · {weeklyProgress(w).reached ? '달성' : '미달성'}</p>}
+    {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
     <div class="rv-head"><span>멤버별 변화</span><small>보컬 · 안무 · 랩</small></div>
     {s.members.map(m => {

@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "2026-12-13 DEBUT 오리지널 12곡 + 2026-12-14 추가 14곡 · 상황마다 앞 곡이 기본, 날마다 후보를 돌려 씀 · 장면 배정과 음량 청취 검토용",
+  "source": "2026-12-13 DEBUT 오리지널 12곡 + 2026-12-14 추가 14곡 + 멤버 테마 4곡(member-* 상황, 멤버 개인 장면에서만) · 상황마다 앞 곡이 기본, 날마다 후보를 돌려 씀 · 장면 배정과 음량 청취 검토용",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [
@@ -57,8 +57,13 @@
     "stage": [
       "stage",
       "encore"
-    ]
+    ],
+    "member-T01": ["theme-seungjae"],
+    "member-T02": ["theme-taegeon"],
+    "member-T03": ["theme-doha"],
+    "member-T20": ["theme-junhee"]
   },
+  "memberThemes": { "T01": "member-T01", "T02": "member-T02", "T03": "member-T03", "T20": "member-T20" },
   "loops": {
     "call": { "ogg": { "samples": 4576865, "rate": 44100 } },
     "evaluation": { "ogg": { "samples": 4141565, "rate": 44100 } },
@@ -85,6 +90,10 @@
     "strategy": { "ogg": { "samples": 4618473, "rate": 44100 } },
     "encore": { "ogg": { "samples": 5292000, "rate": 44100 } },
     "late-message": { "ogg": { "samples": 5292000, "rate": 44100 } },
-    "busking": { "ogg": { "samples": 4536000, "rate": 44100 } }
+    "busking": { "ogg": { "samples": 4536000, "rate": 44100 } },
+    "theme-seungjae": { "ogg": { "samples": 3848727, "rate": 44100 } },
+    "theme-taegeon": { "ogg": { "samples": 3528000, "rate": 44100 } },
+    "theme-doha": { "ogg": { "samples": 4032000, "rate": 44100 } },
+    "theme-junhee": { "ogg": { "samples": 4032000, "rate": 44100 } }
   }
 }

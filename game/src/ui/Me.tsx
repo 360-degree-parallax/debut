@@ -1,3 +1,5 @@
+import { useBack } from './navigation';
+import { useTabs } from './kit';
 import { MemberTakes } from "./MemberTakes";
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
@@ -41,6 +43,7 @@ function Rail({value,max=100}:{value:number;max?:number}) {
 }
 export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:Run;load:(g:GameState)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
   const [tab,select]=useState<Page>('그룹');
+  const teamTabs=useTabs<Page>(tabs,tab,select);
   const [settings,show]=useState(false);
   const [age,verify]=useState(false);
   const [mode,setMode]=useState('컨디션');
@@ -52,6 +55,7 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
   useLayoutEffect(()=>{
     if(!detail && tab==='멤버' && body.current)body.current.scrollTop=position.current;
   },[detail,tab]);
+  useBack('me', current ? ()=>{pick(current.id);open(null)} : age ? ()=>verify(false) : settings ? ()=>show(false) : undefined);
   if(current)return <MemberTakes s={s} m={current} note={goMember} home={goHome} pick={open}
     back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
@@ -63,8 +67,8 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
           </svg>
         </button>
       </div>
-      {!settings&&<nav class="nb-tabs" role="tablist" aria-label="TEAM">{tabs.map(t=><button key={t} role="tab" aria-selected={tab===t} class={tab===t?'on':''} onClick={()=>select(t)}>{t}</button>)}</nav>}
-      <div ref={body} class="nb-body" key={settings?'settings':tab}>
+      {!settings&&<nav class="nb-tabs" role="tablist" aria-label="TEAM">{tabs.map(t=><button key={t} {...teamTabs.button(t)} class={tab===t?'on':''}>{t}</button>)}</nav>}
+      <div {...(!settings && teamTabs.panel())} ref={body} class="nb-body" key={settings?'settings':tab}>
         {settings ? <>
           <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
           <SaveBox s={s} load={load} dev={dev}/>

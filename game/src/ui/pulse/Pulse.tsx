@@ -1,6 +1,8 @@
 import { Season } from '../PublicMotion';
 import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
+import { useBack } from '../navigation';
+import { useTabs } from '../kit';
 import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
 import { RosterPixel } from '../RosterPixel';
@@ -69,6 +71,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const lockDay = unlockDay(s, 'social', R);
   const unlocked = (t: Top) => open || t === 'scoop' || (t === 'pulse' && pulseReadable(s,R));
   const go = (t: Top) => { if (!unlocked(t) || t === tab) return; scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
+  const channels=useTabs(TOPS.filter(unlocked),tab,go);
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
@@ -83,12 +86,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   useEffect(() => { if (open && tab === 'pulse') run((x) => act.feed.tab(x, 'pulse')); }, [open, tab, u.posts]);
   // 탭마다 스크롤 자리 되돌림
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = scrolls.current[tab]; }, [tab]);
-  useEffect(() => {
-    if (!top) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && top.t !== 'write' && !document.querySelector('dialog[open]')) pop(); };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [top]);
+  useBack('pulse',top ? pop : undefined);
 
   const toProfile = (p: PostView) => {
     if (p.kind === 'fan' && p.authorId) push({ t: 'fan', id: p.authorId });
@@ -135,12 +133,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </header>
       <div class="bf-chips pu-subtabs" role="tablist" aria-label="PULSE">
         {TOPS.map((k) => (
-          <button key={k} role="tab" disabled={!unlocked(k)} aria-selected={tab === k} class={`t-${k}${tab === k ? ' on' : ''}`} onClick={() => go(k)}>
+          <button key={k} {...channels.button(k)} disabled={!unlocked(k)} class={`t-${k}${tab === k ? ' on' : ''}`}>
             {TOP_LABEL[k]}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!unlocked(k) ? <TutorialLock day={lockDay} /> : null}
           </button>
         ))}
       </div>
-      <div class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
+      <div {...channels.panel()} class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
         {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
           : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} /></div>
           : tab === 'scoop' ? (

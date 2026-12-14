@@ -35,6 +35,7 @@ export type { VnLine, VnRel } from './vn-logic';
 export interface VnCast { id: string; kind: 'member' | 'npc' }
 export interface VnStageProps {
   state?: GameState;
+  initialStep?:number; onStep?:(index:number)=>void;
   label: string;
   /** 배경 그림 경로(없으면 테마 색 그라데이션) — 장소 그림(vn-art)이 없을 때만 보임 */
   bg?: string | null;
@@ -109,7 +110,7 @@ export function VnStage(p: VnStageProps) {
   const [seen, setSeen] = useState(0);
   const open = (next: BookTab | null) => { setAuto(false); setTab(next); };
   const startY = useRef(0);
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(Math.max(0,Math.min(last,p.initialStep??0)));
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
 
   const [showResult] = useState(() => readResultLines());
@@ -121,6 +122,7 @@ export function VnStage(p: VnStageProps) {
 
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, []); // 열릴 때 초점(키보드로 바로 넘김)
   useLayoutEffect(() => {
+    if(idx!==(p.initialStep??0))p.onStep?.(idx);
     setSeen(x => Math.max(x, idx));
     if (atEnd) setAuto(false);
     root.current?.querySelector('.sl-reading')?.scrollTo(0,0);

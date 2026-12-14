@@ -31,6 +31,7 @@
 //   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
 
+import { playbackSession } from './audio-files';
 import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
 
 export const SFX_NAMES = [
@@ -146,15 +147,16 @@ function ensure(): AudioContext | null {
       const nd = noiseBuf.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') void ctx.resume().catch(() => {}); // suspended뿐 아니라 iOS 'interrupted'(전화 · 다른 앱 소리 뒤)도 다시 깨움
     return ctx;
   } catch { dead = true; return null; }
 }
 
 // 첫 사용자 동작에서 컨텍스트를 만들어 두고(자동 재생 규칙), 이후 타이머로 나는 소리도 나게 함
 if (typeof window !== 'undefined') {
-  const unlock = () => { ensure(); };
-  for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, unlock, { once: true, passive: true } as AddEventListenerOptions);
+  // 손길마다(once 아님): iOS는 전화 · 다른 앱 소리 · 화면 끔 뒤 컨텍스트가 멈춰 있어 다음 손길에 다시 깨워야 함
+  const unlock = () => { playbackSession(); ensure(); };
+  for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, unlock, { capture: true, passive: true });
 }
 
 type Out = { dry: AudioNode; wet: AudioNode };

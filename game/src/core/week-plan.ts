@@ -1,3 +1,4 @@
+import {missionPending} from './mission-flow';
 import {weekday} from './calendar';
 import type { GameState } from './model';
 import { RULES, type Rules } from './config';
@@ -68,11 +69,11 @@ function award(s:GameState,R:Rules,id:string,deltas:Delta[],log:string) {
   return applyEvent(s,{id:'week-plan:'+id,day:s.day,minute:s.minute,kind:'week_plan',deltas,contacts:[],memories:[],log},R).applied;
 }
 const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
-  w.day===v.day && w.goal===v.goal && w.plan?.edits.length===v.plan?.edits.length &&
+  w.day===v.day && w.mission?.selected===v.mission?.selected && w.goal===v.goal && w.plan?.edits.length===v.plan?.edits.length &&
   JSON.stringify(slots(w,R))===JSON.stringify(slots(v,R));
 
 export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
-  if(!w.week || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
+  if(missionPending(w) || (s.studio && missionPending(s.studio)) || !w.week || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);

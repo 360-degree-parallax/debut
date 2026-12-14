@@ -3,7 +3,7 @@ import {shortIntro,firstContact} from '../core/tutorial-b';
 import {pendingWork} from './work-summary';
 import {takeDohaStory} from '../core/tutscene';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { enterIntroMusic, introCue } from './bgm';
+import { enterIntroMusic, introCue, leadMember, memberSituation } from './bgm';
 import { SignalIcon } from './SignalIcon';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
@@ -64,7 +64,9 @@ export interface TutSceneProps {
 
 export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay }: TutSceneProps) {
   const cue = introCue(v.id);
-  useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
+  // 곡: 첫날 장면은 정해 둔 곡(cue), 그 밖에 멤버 한 명이 이끄는 장면은 그 멤버의 테마(없으면 원래 곡), 끝나면 앞 곡으로
+  const lead = cue ? undefined : leadMember(tutCast(v, s).filter((c) => c.kind === 'member').map((c) => c.id));
+  useLayoutEffect(() => { const c = cue ?? memberSituation(lead); return c ? enterIntroMusic(c) : undefined; }, [cue, lead]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
   const lines: VnLine[] = [...v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];

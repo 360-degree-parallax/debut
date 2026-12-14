@@ -15,6 +15,8 @@ import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage } from './VnStage';
 import { play } from './sfx';
+import { playJingle } from './jingle';
+import { evalJingle } from './jingle-map';
 import './eval-scene.css';
 
 const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
@@ -23,7 +25,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const e = openEval(s);
   const v = e ? evalView(e) : null;
-  useEffect(() => { if (v) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
+  useEffect(() => { if (v && !playJingle(evalJingle(v.pass))) play(v.pass ? 'great' : 'fail'); }, [e?.step, e?.day]);
   if (!v) return null;
   const ext = v.extension;
   const ids=s.members.map(m=>m.id);
