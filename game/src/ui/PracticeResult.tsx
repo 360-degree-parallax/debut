@@ -42,7 +42,7 @@ export function PracticeMember({ row }: { row: Row }) {
             <b>{label} 관찰 기록</b>{stat.note}
             <div class="pr-next"><span aria-hidden="true"><i style={{ width: progress * 100 + '%' }} /></span>
               {meter.previous !== grade && stat.value > 0 && <b>{meter.previous} → {grade}</b>}
-              {next && target !== null ? next + '등급까지 ' + (target === score ? '1점 미만' : (target - score) + '점') : '최고 등급'}
+              {next && target !== null ? next + '등급까지 ' + (target - score) + '점' : '최고 등급'}
             </div>
           </div>}
         </div>;

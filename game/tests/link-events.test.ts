@@ -28,7 +28,7 @@ const started = (seed = 7): GameState => {
 };
 const NAMES: Record<string, string> = { T01: '표승재', T02: '진태건', T03: '남도하', T20: '안준희' };
 /** 조건을 모두 갖춘 판: 업무 기록 · 승재가 제작을 맡음 · 곡 편곡 · 공개된 곡에 준희 · 공개 글 · P04 댓글 · 라이벌 · 같은 칭찬 · 도하 × 준희 업무 결과. */
-function rich(seed = 7): GameState {
+function rich(seed = 1): GameState {
   const st = started(seed);
   for (const t of ['ext_meeting', 'ext_meeting', 'field_shoot', 'train_joint', 'rel_meal']) st.processed.push(`d${st.processed.length}:${t}.small:T03`);
   st.seungjae = { events: {}, shoots: 1, centerTests: 0, shootRole: 'produce', extraTake: false, facts: {} };

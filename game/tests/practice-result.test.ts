@@ -13,9 +13,11 @@ it('연습의 최대 성장과 개인 기록을 구별하고 체력에는 태그
   expect(practiceRows('d5:field_shoot.a',members,changes)).toEqual([]);
 });
 it('수첩과 같은 실력 등급, 표시 단위와 다음 단계',()=>{
-  expect([44.9,45,60,75,90].map(v=>skillDetail(v).grade)).toEqual(['D','C','B','A','S']);
-  expect(skillDetail(56.8)).toMatchObject({score:568, next:'B',target:600});
-  expect(skillDetail(90).next).toBeNull();
+  expect([9.9,10,20,35,50,65,80,90,100].map(v=>skillDetail(v).grade)).toEqual(['F','E','D','C','B','A','S','SS','SSS']);
+  expect(skillDetail(64.96)).toMatchObject({score:650,grade:'A',next:'S',target:800});
+  expect(skillDetail(64.94)).toMatchObject({score:649,grade:'B',next:'A',target:650});
+  expect(skillDetail(56.8)).toMatchObject({score:568, grade:'B', next:'A',target:650});
+  expect(skillDetail(100)).toMatchObject({grade:'SSS',next:null,target:null,progress:1});
 });
 it('변화가 없는 실력과 상태를 분리하고 현재 실력을 모두 표시',()=>{
   const row = practiceRows('d5:practice_group.routine::q0',members,changes)[0]!;
@@ -24,7 +26,9 @@ it('변화가 없는 실력과 상태를 분리하고 현재 실력을 모두 �
   expect(row.skills.find(x=>x.label==='래핑')?.stat?.tag?.label).toBe('정체');
 });
 it('전체 실력과 이번에 오른 구간은 같은 1000점 기준을 쓴다',()=>{
-  expect(practiceMeter(568,18)).toEqual({start:55,width:56.8,previous:'C'});
-  expect(practiceMeter(602,8).previous).toBe('C');
-  expect(practiceMeter(1000,0)).toEqual({start:100,width:100,previous:'S'});
+  expect(practiceMeter(568,18)).toEqual({start:55,width:56.8,previous:'B'});
+  expect(practiceMeter(502,8).previous).toBe('C');
+  expect(practiceMeter(650,1).previous).toBe('B');
+  expect(practiceMeter(650,0).previous).toBe('A');
+  expect(practiceMeter(1000,0)).toEqual({start:100,width:100,previous:'SSS'});
 });

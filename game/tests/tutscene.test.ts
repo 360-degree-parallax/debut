@@ -595,7 +595,7 @@ describe('DAY 5 공식 글: 예약 · 말투 미리보기 · 실제 반응 장�
   it('글 고르기: 사진 속말은 첫 공식 글에서만 · 말투 미리보기는 올린 글과 같은 문구 · 대본 없는 저장엔 없음', () => {
     const seen: Record<string, string[]> = {};
     const o: Opts = { link: 'none' };
-    const st = toDay5(3, o, seen);
+    const st = toDay5(4, o, seen);
     drain(st, 'morning', o, seen);
     expect(tutPostThought(st, 'group')).toBe('‘나도 모르게 대표부터 찾게 되네.’');
     expect(tutPostThought(st, 'task')).toBe('‘오늘 뭘 했는지는 이게 제일 잘 보이는데.’');

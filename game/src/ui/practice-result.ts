@@ -2,7 +2,7 @@ import notes from '../../data/practice-notes.json';
 import { practiceTags } from '../../config/rules.json';
 import { SKILL_LABEL } from '../core/labels';
 import type { Change, GameState } from '../core/model';
-import { skillGrade } from '../core/grade';
+import { gradeOfScore, nextGrade } from '../core/grade';
 import { displayChange, points } from '../core/points';
 import { RULES } from '../core/config';
 
@@ -38,15 +38,14 @@ export function practiceRows(id: string, members: Pick<GameState['members'][numb
 
 
 export function skillDetail(value: number) {
-  const edges = RULES.notebook.skillGrade;
-  const grade = skillGrade(value, edges);
-  const next = ({ D:'C', C:'B', B:'A', A:'S', S:null } as const)[grade];
-  const start = grade === 'D' ? 0 : edges[grade];
+  const floors = RULES.notebook.skillGrade;
   const score = points(value, RULES);
+  const grade = gradeOfScore(score, floors);
+  const next = nextGrade(grade);
+  const target = next ? floors[next] : null;
   return {
-    score, grade, next,
-    target: next ? points(edges[next], RULES) : null,
-    progress: next ? Math.max(0, (value - start) / (edges[next] - start)) : 1,
+    score, grade, next, target,
+    progress: next ? Math.max(0, (score - floors[grade]) / (floors[next] - floors[grade])) : 1,
   };
 }
 
@@ -57,6 +56,6 @@ export function practiceMeter(score: number, gain: number) {
   return {
     width: Math.min(100, score * 100 / max),
     start: Math.min(100, before * 100 / max),
-    previous: skillGrade(before / RULES.studio.pointScale, RULES.notebook.skillGrade),
+    previous: gradeOfScore(before, RULES.notebook.skillGrade),
   };
 }

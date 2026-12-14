@@ -7,7 +7,7 @@ import { makeSettle } from '../src/core/settle-fmt';
 import { PT, applyPlan, filterRows, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, settleLines, sortRows, syncPost, markRowRead } from '../src/core/post';
 import type { GameState, Message } from '../src/core/model';
 
-function setup(day = 7, seed = 3) {
+function setup(day = 7, seed = 1) {
   const s = newStoryGame(seed);
   act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
   s.day = day; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning'; ensureHand(s, R);

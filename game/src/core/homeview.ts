@@ -1,7 +1,7 @@
 // 홈 개선(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 · 카드 미리보기 한 줄 · 팀 등급 · 긴 시계. 화면 · 브라우저 API 없음, 난수 · 상태 변경 없음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 센스)은 읽지 않는다. 성공 가능성은 띠(4칸)로만 내보내고 숫자는 안 냄.
 import type { Rules } from './config';
-import { skillGrade, type SkillGradeLetter } from './grade';
+import { ratioGrade, type TeamGradeLetter } from './grade';
 import { CORE_SKILLS, type GameState } from './model';
 import { debutTarget } from './opening';
 import { band3 } from './relations';
@@ -122,7 +122,7 @@ export const coreAvg = (st: GameState, id: string): number => {
   const m = st.members.find((x) => x.id === id);
   return m ? CORE_SKILLS.reduce((a, k) => a + m.skills[k], 0) / CORE_SKILLS.length : 0;
 };
-export interface TeamGrade { letter: SkillGradeLetter; avg: number; target: number }
+export interface TeamGrade { letter: TeamGradeLetter; avg: number; target: number }
 /**
  * 팀 등급: 팀 본업 평균 ÷ 지금 평가 기준 비율을 rules hand.homeView.teamGrade 경계로 S~D(1 이상 = 기준 충족 = A).
  * 평가가 진행 중이면 today.ts todayGoal(데뷔 평가는 상위 데뷔조 평균 · 연장 완화 반영)을 그대로 쓰고,
@@ -141,7 +141,7 @@ export function teamGrade(st: GameState, R: Rules): TeamGrade | null {
   }
   if (target <= 0) return null;
   const e = R.hand.homeView.teamGrade;
-  const letter = skillGrade(avg / target, e);
+  const letter = ratioGrade(avg / target, e);
   return { letter, avg, target };
 }
 

@@ -35,6 +35,7 @@
 .pr-grid > :nth-child(2) { text-align:center }
 .pr-grid > :last-child { justify-self:end; text-align:center; width:50px }
 .pr-grid strong { color:#f9f8f6; font-size:16px }
+.pr-grid > b { font-size:13px; letter-spacing:-.02em; white-space:nowrap }
 .pr-grid > :nth-child(4) { padding-right:8px }
 .pr-heading,.pr-static { padding:0 8px }
 .pr-heading { color:#b8b6bc; font-size:12px; min-height:32px; border-top:1px solid #414045 }
@@ -44,11 +45,15 @@
 
 .pr-track { display:block; padding:7px 0 11px }
 .pr-track .pr-grid { min-height:28px }
+.pr-track [data-grade="F"],.pr-track[data-grade="F"] { --skill:#8a8992 }
+.pr-track [data-grade="E"],.pr-track[data-grade="E"] { --skill:#9d9ca6 }
 .pr-track [data-grade="D"],.pr-track[data-grade="D"] { --skill:#abaab6 }
 .pr-track [data-grade="C"],.pr-track[data-grade="C"] { --skill:#8fbfea }
 .pr-track [data-grade="B"],.pr-track[data-grade="B"] { --skill:#68dbb8 }
 .pr-track [data-grade="A"],.pr-track[data-grade="A"] { --skill:#c7a0ff }
 .pr-track [data-grade="S"],.pr-track[data-grade="S"] { --skill:#ffd076 }
+.pr-track [data-grade="SS"],.pr-track[data-grade="SS"] { --skill:#ffab57 }
+.pr-track [data-grade="SSS"],.pr-track[data-grade="SSS"] { --skill:#ff7fa0 }
 .pr-track .pr-grid b { color:var(--skill) }
 .pr-rail { display:block; position:relative; height:5px; margin-top:6px; background:#454449; --final:var(--skill);
   mask-image:repeating-linear-gradient(to right,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%) }

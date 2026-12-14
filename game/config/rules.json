@@ -336,9 +336,9 @@
   },
   "notebook": {
     "skillGrade": {
-      "value": { "S": 90, "A": 75, "B": 60, "C": 45 },
+      "value": { "F": 0, "E": 100, "D": 200, "C": 350, "B": 500, "A": 650, "S": 800, "SS": 900, "SSS": 1000 },
       "status": "가안",
-      "source": "와이어프레임 v2 ⑥ 실력 7축 = 등급 글자(DEC-108). S 90 이상 · A 75 · B 60 · C 45 · 그 아래 D — 사용자 2026-12-12"
+      "source": "사용자 확정 2026-12-14, PR #31 Codex 인계 — 실력 7축 등급(와이어프레임 v2 ⑥, DEC-108의 S·A·B·C·D를 9단으로 넓힘). 값 = 1,000점 표시 점수(내부 실력 × studio.pointScale)의 아래 경계: F 0 · E 100 · D 200 · C 350 · B 500 · A 650 · S 800 · SS 900 · SSS 1000(= 내부 100, 만점). 표시 점수(반올림)와 같은 값으로 가르므로 650으로 보이면 늘 A"
     },
     "lowBar": {
       "value": 35,
@@ -645,6 +645,16 @@
       },
       "status": "가안",
       "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
+    },
+    "fixed4Start": {
+      "value": {
+        "T01": { "vocal": 22, "dance": 21, "rap": 9, "stage": 26, "variety": 17, "comm": 19, "allure": 25 },
+        "T02": { "vocal": 33, "dance": 44, "rap": 7, "stage": 22, "variety": 15, "comm": 26, "allure": 18 },
+        "T03": { "vocal": 12, "dance": 27, "rap": 6, "stage": 25, "variety": 20, "comm": 15, "allure": 43 },
+        "T20": { "vocal": 9, "dance": 16, "rap": 5, "stage": 15, "variety": 22, "comm": 26, "allure": 14 }
+      },
+      "status": "가안",
+      "source": "사용자 확정 2026-12-14(PR #31 Codex 인계) — 새 저장 고정 4인(T01 · T02 · T03 · T20)의 시작 실력 28개, 내부 단위(표시 점수 = × studio.pointScale 10). 띠(표시 점수): 약점 30~80 · 모자람 80~150 · 보통 150~230 · 강점 250~350 · 대표 강점 400~450. 멤버마다 상대 프로필로 다시 배분(일괄 차감 아님): 진태건 댄스 · 남도하 매혹이 대표 강점, 래핑은 넷 모두 약함(포텐 씨앗 랩 2). 포텐 천장을 넘으면 천장으로 깎음. 이전엔 천장 − 25~45 무작위(평균 약 320점)"
     },
     "drill": {
       "value": {
