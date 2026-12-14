@@ -344,8 +344,8 @@ describe('④ 큰 예산 저금 막대 · 회의 잠금', () => {
   });
   it('막대가 처음 차면 대표가 한 번 더 — 차도 결재는 확정이 아니라는 말', () => {
     const st = budgetGame();
+    st.company.balance = savingTarget(st, R) - 1; // DEC-164로 목표가 작아져 시작 잔고가 이미 넘을 수 있음 — 회의 전에 목표 아래로
     signpostAfterConcept(st, R);
-    st.company.balance = savingTarget(st, R) - 1;
     st.phase = 'night'; signpostNight(st, R);
     expect(ceoThreads(st, 'saving-full')).toHaveLength(0);
     st.company.balance = savingTarget(st, R);
