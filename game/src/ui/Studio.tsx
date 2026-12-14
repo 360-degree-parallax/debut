@@ -1,3 +1,4 @@
+import {DormStoryBody} from './DormStoryArt';
 import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
 import {Button} from './kit';
@@ -142,7 +143,7 @@ export function StudioLog({s}:{s:GameState}){
       {[...w.stories].reverse().map(e=>{
         const a=e.answer===undefined?undefined:e.options?.[e.answer];
         return <details key={e.id}><summary>DAY {e.day+1}　{e.title}{e.parent?' · 후속':''}</summary>
-          <p>{e.body}</p>{a&&<><b>{a.label}</b><p>{a.result}</p></>}</details>;
+          <DormStoryBody entry={e} log={w.stories}/>{a&&<><b>{a.label}</b><p>{a.result}</p></>}</details>;
       })}
     </details>}
     <Growth s={s} w={w}/>
