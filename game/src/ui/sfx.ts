@@ -21,7 +21,17 @@
 //   성장 · 관계: statUp · statDown · rankUp · levelUp · relUp · relDown · reward · unlock · trophy
 //   하루 · 사건: dayStart · dayEnd · weekStart · buzz · ring · warn · heartbeat · applause · cheer
 // 붙이는 법: 코드에서 play('이름'), 또는 버튼에 data-sfx="이름"(아래 전역 클릭). class="choice" 버튼은 저절로 choice.
+// 어디서 나는지(2026-12-14):
+//   클릭(sfx-map.ts 규칙): 아래 탭 page · 작은 탭 tap · 고르기 select · 선택지 choice · 중요 선택 choiceKey · 닫기 close · 뒤로 back · 열기 open
+//     잠긴 것 locked · 일정 넣기 slotPut · 일정 빼기 slotRemove · 업무 카드 cardFlip · 결재 · 확정 stamp · 상점 사기 coin · 하루 시작 버튼 whoosh
+//     켜고 끄는 스위치 toggleOn/toggleOff · 글 입력 keytap · 그 밖의 버튼 tap
+//   상태가 바뀔 때(sfx-watch.ts): 전화 ring · 새 톡 buzz · 등급 오름 rankUp · 데뷔 trophy · 단계 오름 levelUp · 새로 열림 unlock · 목표 이룸 reward
+//     새 주 weekStart · 새 날 dayStart · 밤 dayEnd · 기력 체력 낮음 warn · 실력 · 컨디션 오름 statUp 내림 statDown · 호감도 신뢰도 오름 relUp 내림 relDown · 돈 늘어남 coin
+//   화면 안에서 직접(play 호출): 평가 great fail · 사건 창 notify · 새 창 open · 월말 노트 page coin moment · 톡 send receive · 하루 결과 등급 소리
+//   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
+
+import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
 
 export const SFX_NAMES = [
   'tap', 'select', 'send', 'receive', 'notify', 'success', 'great', 'fail', 'coin', 'page', 'moment',
@@ -414,6 +424,17 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
 };
 
 
+/** 실제로 소리가 난 횟수. 같은 클릭에 소리가 두 번 나지 않게 비교하는 데만 쓴다. */
+let played = 0;
+let lastPlayAt = -Infinity;
+export const playedCount = (): number => played;
+
+/** waitMs 뒤에 재생하되, 부른 때(15ms 전부터)와 그 사이에 다른 소리가 났으면 건너뜀(같은 화면 갱신에서 화면이 직접 낸 소리와 겹치지 않게). */
+export function playIfQuiet(name: SfxName, waitMs = 0): void {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  setTimeout(() => { if (lastPlayAt < t0 - 15) play(name); }, waitMs);
+}
+
 /** 소리 하나 재생. 꺼져 있거나 숨은 탭 · 자동화 브라우저 · 오디오 없음이면 조용히 끝. 던지지 않는다. */
 export function play(name: SfxName): void {
   try {
@@ -427,21 +448,46 @@ export function play(name: SfxName): void {
     const c = ensure();
     if (!c || !dry || !wet || c.state === 'closed') return;
     r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
+    played++; lastPlayAt = performance.now();
   } catch { /* 소리는 없어도 게임은 그대로 */ }
 }
 
 /** 레시피 길이(ms) — 시험 · 미리 듣기용. */
 export const sfxLength = (name: SfxName): number => RECIPE[name]?.[0] ?? 0;
 
-// 전역 클릭: data-sfx="이름" 버튼은 그 소리, class="choice"(선택지) 버튼은 choice. 이미 소리를 내는 곳(chat-opt)은 손대지 않음.
+// 전역 입력: ① 클릭 — data-sfx="이름"이 먼저, 없으면 sfx-map.ts 규칙(스위치는 켬/끔). 눌린 직후 화면이 직접 낸 소리가 있으면(chat-opt · DayHand 버튼 등) 건너뜀.
+// ② 눌러도 안 되는 버튼(disabled)을 누르면 locked. ③ 글 입력 칸에서 키를 치면 keytap(같은 소리 80ms 제한이 알아서 솎음).
 if (typeof document !== 'undefined') {
+  const named = (v: string | null): SfxName | null => (v && (SFX_NAMES as readonly string[]).includes(v) ? (v as SfxName) : null);
   document.addEventListener('click', (e) => {
     try {
-      const el = (e.target as Element | null)?.closest?.('[data-sfx], button.choice');
-      if (!el || (el as HTMLButtonElement).disabled) return;
-      const named = el.getAttribute('data-sfx');
-      if (named) { if ((SFX_NAMES as readonly string[]).includes(named)) play(named as SfxName); return; }
-      play('choice');
+      const t = e.target as Element | null;
+      if (!t || typeof t.closest !== 'function') return;
+      const before = played;
+      const sw = !!t.closest(TOGGLE_SEL);
+      setTimeout(() => {
+        try {
+          if (played !== before) return; // 화면이 이미 소리를 냄
+          const d = t.closest('[data-sfx]');
+          const n = (d && named(d.getAttribute('data-sfx'))) || (sw ? toggleSfx(t) : null) || sfxForClick(t);
+          if (n) play(n);
+        } catch { /* 무시 */ }
+      }, sw ? 30 : 0); // 스위치는 화면이 새 상태를 그린 뒤에 읽음
+    } catch { /* 무시 */ }
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    try {
+      const t = e.target as Element | null;
+      const el = t?.closest?.('button:disabled, input:disabled, textarea:disabled');
+      if (el && !el.closest(LOCKED_QUIET_SEL)) play('locked');
+    } catch { /* 무시 */ }
+  }, { capture: true, passive: true });
+  document.addEventListener('keydown', (e) => {
+    try {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as Element | null;
+      if (!t?.matches?.(TYPING_SEL) || (t as HTMLInputElement).readOnly || (t as HTMLInputElement).disabled) return;
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process') play('keytap'); // Process = 한글 조합 중
     } catch { /* 무시 */ }
   }, { capture: true, passive: true });
 }
