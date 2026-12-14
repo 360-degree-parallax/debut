@@ -1,3 +1,5 @@
+import {Dash,ScriptIndex,padDay} from './BookPages';
+import {dayTitle} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
@@ -31,13 +33,14 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
 }
 
 /** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
-export function TaskTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
+export function TaskTab({ s, scene, pick, open }: { pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
   const records = availableSources(s).filter(c => recorded(s, c.id));
   const lead = scene ? leadFirst(scene.tasks, scene.active) : [];
   const today = !lead.some((l) => l.key === 'schedule');
   return (
     <div class="nb-task">
-      {today && (
+      {!scene&&<Dash s={s} pick={pick} open={open}/>}
+      {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
           <small>{BOOK_UI.todayTitle}</small>
           {scheduleRows(s).map((r) => <div key={r.slot}><time>{r.label}</time> {r.name}</div>)}
@@ -87,10 +90,11 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
           </button>
         ))}
       </>}
+      {!scene&&<ScriptIndex s={s} select={setReplay}/>}
       <h3 class="nb-sh">{U.head}</h3>
-      {days.length ? days.map((d) => (
+      {days.length ? [...days].reverse().map((d) => (
         <section key={d.day} class="nb-seen" data-day={d.day}>
-          <h4>DAY {d.day + 1}</h4>
+          <h4><em>{padDay(d.day)}</em>　{dayTitle(d.day+1)}</h4>
           <ul>
             {d.ids.map((id) => (
               <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter || id}</button></li>

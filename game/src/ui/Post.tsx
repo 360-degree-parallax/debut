@@ -64,7 +64,7 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
   );
 }
 
-export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote: () => void; item: (m: Message) => ComponentChildren }) {
+export function Post({ s, run, goNote, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; goNote: () => void; item: (m: Message) => ComponentChildren }) {
   const [view, setView] = useState<View>({ t: 'list' });
   const [filter, setFilter] = useState<PostFilter>('all');
   const [searching, setSearching] = useState(false);
@@ -81,6 +81,13 @@ export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote:
   const go = (v: View) => { setErr(''); setView(v); };
   const toList = () => { setSent(null); setPick(null); go({ t: 'list' }); };
   const open = (r: PostRow) => { setSent(null); setPick(null); go({ t: 'detail', id: r.id }); if (r.unread) run((x) => markRowRead(x, r)); };
+
+  useEffect(()=>{
+    if(!request)return;
+    const row=rows.find(x=>x.id===request.id);
+    if(row)open(row);else toList();
+    clear?.();
+  },[request]);
 
   // ── 화면 ② 제안 · 메일 상세 ──
   if (view.t !== 'list') {

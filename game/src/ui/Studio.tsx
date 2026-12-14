@@ -130,7 +130,7 @@ export function StudioMeter({s}:{s:GameState}){
   const w=draft(s,R),jobs=w.jobs,cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
   return <p class="tb-meter" data-studio-meter><b>오늘 · {capacity(s,R)-(timetable(jobs,R).at(-1)?.end??0)}분 남음</b><span>기력 {Math.floor(s.manager.energy)} → {Math.max(0,Math.floor(s.manager.energy)-energyCost(s,jobs,R))} {cost>0?'· '+money(cost):''}</span></p>
 }
-export function Studio({s,run,onPick,initialHalf}:{initialHalf?:"am"|"pm";s:GameState;run:Run;onPick:(id:string)=>void}){
+export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStart,finishEdit}:{initialIndex?:number;review?:()=>void;finishEdit?:()=>void;initialHalf?:"am"|"pm";s:GameState;run:Run;onPick:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
   const [showPractice, setShowPractice] = useState(false);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s,R,'d1.rehearsal') : null;
@@ -177,7 +177,7 @@ export function Studio({s,run,onPick,initialHalf}:{initialHalf?:"am"|"pm";s:Game
   const problem=issue(s,candidate,R);
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   return <div class="studio">
-    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} start={()=>practice?setShowPractice(true):startDay()} blocked={notice|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}
     <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
@@ -209,7 +209,7 @@ export function Studio({s,run,onPick,initialHalf}:{initialHalf?:"am"|"pm";s:Game
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
     {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
     {notice&&!joint&&<small role="alert">{notice}</small>}
-    {(joint||need||(d===3&&route(w)===0))&&<button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : startDay()}>오늘 일정 시작　→</button>}
+    {(joint||need||(d===3&&route(w)===0))&&<button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : (requestStart??startDay)()}>오늘 일정 시작　→</button>}
     {error&&<p role="alert">{error}</p>}
     </section>
     <section class="st-sec st-week" aria-label="이번 주">

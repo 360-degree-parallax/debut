@@ -1,3 +1,6 @@
+import {MemberList,Sources,SharedScenes,padDay} from './BookPages';
+import {FaceCrop} from './DayParts';
+import {noteViews} from '../core/notes';
 import { points } from '../core/points';
 // 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
@@ -11,14 +14,11 @@ import { HeardNotes } from './Chat';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';
 import { MemberFace } from './Face';
-import { IllustImg, useIllust } from './Illust';
-import { BodySprite } from './BodySprite';
 import { FeedNotes } from './Feed';
-import { NpcFace, npcHas, runSceneOf } from './Npc';
+import { NpcFace, npcHas } from './Npc';
 import { FacePh } from './DayParts';
 import { RosterPixel } from './RosterPixel';
-import { portraitUrl } from './Face';
-import { ConceptChips, KnownLine, ProfileBody } from './Profile';
+import { KnownLine, ProfileBody } from './Profile';
 import {
   RELMAP_TEXT, companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows, relMapView,
   type MapEdge, type MapNode, type MemberCardView, type RecState, type RecordRow, type RelDetail, type RelMapView,
@@ -41,7 +41,7 @@ function StateBars({ bars }: { bars: MemberCardView['bars'] }) {
     <span class="nb-sbars">
       {bars.map((b) => (
         <span key={b.label} class={`nb-sb ${b.pct < R.notebook.lowBar ? 'low' : ''}`}>
-          <span class="nb-sb-l">{b.label}</span>
+          <span class="nb-sb-l">{b.label} {Math.round(b.pct)}</span>
           <span class="nb-sb-t"><span class="nb-sb-f" style={{ width: `${b.pct}%` }} /></span>
         </span>
       ))}
@@ -71,7 +71,7 @@ function RelBars({ s, id }: { s: GameState; id: string }) {
   );
 }
 
-/** 실력 한 축: 등급 글자 + 막대(숫자 없음). A 이상은 강조색. */
+/** 실력 한 축: 점수 + 등급 + 막대. A 이상은 강조색. */
 function SkillBar({ v }: { v: number }) {
   const p = Math.max(0, Math.min(100, v));
   const g = skillGrade(v, R.notebook.skillGrade, R.studio.pointScale);
@@ -102,15 +102,16 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
-export function Notebook({ s, run, goRoom, want, scene, start }: { s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
+export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHome }: { openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
   const [pickedTab, setTab] = useState<NbTab>(start ?? 'task');
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
-  useEffect(() => { if (want) { setTab('member'); setPick(want.id); } }, [want?.n]);
+  useEffect(() => { if (want?.id) { setTab('member'); setPick(want.id); }else if(backHome){setTab('task');setPick(null)} }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   const ro = !!scene;
   return (
     <section class={`notebook nb ${scene ? 'nb-in' : 'pane pane-note'}`}>
+      {!scene&&backHome&&<header class="bk-title"><button onClick={backHome} aria-label="수첩 닫기">‹</button><b>매니저 수첩</b><small>{s.manager.name}　/　{s.company.name}</small></header>}
       <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
@@ -118,8 +119,8 @@ export function Notebook({ s, run, goRoom, want, scene, start }: { s: GameState;
           </button>
         ))}
       </nav>
-      <div class="nb-body">
-        {tab === 'task' && <TaskTab s={s} scene={scene} />}
+      <div class="nb-body" key={tab==='member'?tab+pick:tab}>
+        {tab === 'task' && <TaskTab s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} />}
@@ -134,62 +135,26 @@ function MembersTab({ s, run, ro, goRoom, pick, setPick, lead }: { s: GameState;
   const cards = memberCards(s, R);
   if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} ro={ro} goRoom={goRoom} back={() => setPick(null)} />;
   if (!cards.length) return <>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}<p class="muted">아직 연습생이 없다.</p></>;
-  return (
-    <>
-      {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
-      <p class="hint nb-hint">{nbText('members', 'hint')}</p>
-      <ul class="nb-cards">
-        {cards.map((c) => (
-          <li key={c.id}>
-            <button class="nb-mcard" aria-label={`${c.name} 자세히 보기`} onClick={() => setPick(c.id)}>
-              <span class="nb-mface"><MemberFace id={c.id} size={160} /></span>
-              <span class="nb-mtext">
-                <b class="nb-mname">{c.name}</b>
-                <ConceptChips words={c.concept} />
-                <StateBars bars={c.bars} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
+  return <>{lead.map(l=><LeafCard key={l.key} leaf={l}/>)}<MemberList s={s} pick={setPick}/></>;
 }
 
-function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; goRoom?: (id: string) => void }) {
+export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; goRoom?: (id: string) => void }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
-  const illust = useIllust(id, 'neutral');
-  const [illustBad, setIllustBad] = useState<string | null>(null);
+
+
   if (!d) return null;
   const { card } = d;
-  const big = illust && illustBad !== illust ? illust : null;
-  const scene = runSceneOf('practice_group', '실력');
+
+
   return (
     <article class="nb-detail" aria-label={`${card.name} 자세히`}>
       <div class="nb-dhead">
-        <button class="nb-back" onClick={back}>멤버 목록</button>
+        <button class="nb-back" onClick={back}>{ro?"돌아가기":"멤버 목록"}</button>
       </div>
-      <div class={`nb-hero ${big ? 'has-illust' : ''}`} style={scene ? { '--scene': `url("${portraitUrl(scene)}")` } : undefined}>
-        <div class="nb-hero-in">
-          {big
-            ? <span class="nb-illust" aria-hidden="true"><IllustImg src={big} onFail={() => setIllustBad(big)} /></span>
-            : <div class="nb-pics"><span class="nb-dname"><MemberFace id={id} size={160} /></span><BodySprite id={id} scale={2} className="body-stand" /></div>}
-          <div class="nb-hero-txt">
-            <b class="pf-name nb-hname">{card.name}</b>
-            {card.position && <span class="muted small">{card.position}</span>}
-            <ConceptChips words={card.concept} />
-            {card.profileLine && <span class="small nb-pline">{card.profileLine}</span>}
-          </div>
-        </div>
-      </div>
-      <TypeBadges c={card} />
-      <StateBars bars={card.bars} />
-      <RelBars s={s} id={id} />
-      <NoteList s={s} id={id} />
-      {d.observation && <><h3>요즘</h3><p class="small nb-obs">{d.observation}</p></>}
-      <h3>프로필</h3>
-      <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
-      <KnownLine s={s} id={id} />
+      <article class="bk-paper"><header><b>멤버 정보</b><small>{card.position}</small></header>
+        <div class="bk-row"><FaceCrop id={id} size={58} round/><span><b>{card.name}</b><small>{noteViews(s,id).at(-1)?.text??d.observation??card.profileLine}</small></span></div>
+        <StateBars bars={card.bars}/>
+      </article>
       <h3>실력</h3>
       <div class="axes">
         {d.groups.map((g) => (
@@ -201,6 +166,13 @@ function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string
           </div>
         ))}
       </div>
+      <NoteList s={s} id={id} />
+      <RelBars s={s} id={id}/>
+      <details open={!ro}><summary>프로필</summary>
+        <TypeBadges c={card} />
+        <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
+        <KnownLine s={s} id={id} />
+      </details>
       <h3>활동 이력</h3>
       {d.history.length === 0 && d.recent.length === 0 ? <p class="muted small">기록 없음</p> : (
         <>
@@ -220,6 +192,7 @@ function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string
         </>
       )}
       <MemberLayers s={s} id={id} />
+      {goRoom&&!ro&&<button class="bk-cta" onClick={()=>goRoom(id)}>{card.name} · 대화하기　›</button>}
     </article>
   );
 }
@@ -340,7 +313,7 @@ function RelTab({ s }: { s: GameState }) {
           </ul>
         </section>
       )}
-      <div ref={sheetRef}>{detail && <RelBox d={detail} onClose={() => setSel(null)} />}</div>
+      <div ref={sheetRef}>{detail && <RelBox s={s} pair={group==='pair'?sel:null} d={detail} onClose={() => setSel(null)} />}</div>
       <details class="nb-maplist">
         <summary>{RELMAP_TEXT.listOpen}</summary>
         {list}
@@ -421,7 +394,7 @@ function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
 }
 
 
-function RelBox({ d, onClose }: { d: RelDetail; onClose: () => void }) {
+function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d: RelDetail; onClose: () => void }) {
   return (
     <div class="nb-relbox" role="region" aria-label={`${d.title} 자세히`}>
       <div class="nb-relhead"><b>{d.title}</b><button class="ghost nb-x" onClick={onClose}>닫기</button></div>
@@ -430,12 +403,14 @@ function RelBox({ d, onClose }: { d: RelDetail; onClose: () => void }) {
         <Tags tags={d.tags} />
       </div>
       <p class="nb-line">{d.oneLiner ?? <span class="muted small">{nbText('rel', 'noLine')}</span>}</p>
+      {pair&&<div class="bk-pair">{pair.split('|').map(id=><span key={id}><FaceCrop id={id} size={54} round/>{s.members.find(m=>m.id===id)?.name}</span>)}</div>}
       <h3>있었던 일</h3>
       {d.causes.length === 0 ? <p class="muted small">{nbText('rel', 'noCause')}</p> : (
         <ul class="nb-list small">
           {d.causes.map((c, i) => <li key={i}><span class="muted">{dayText(c.day)}</span> {c.from} → {c.to} · {c.text} <span class={`chip nb-st ${c.status === '미해결' ? 'open' : ''}`}>{c.status}</span></li>)}
         </ul>
       )}
+      {pair&&<SharedScenes key={pair} s={s} pair={pair}/>}
     </div>
   );
 }
@@ -462,26 +437,28 @@ function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () =
     </div>
   );
 }
-type RecFilter = 'all' | 'open' | 'done';
+type RecFilter = 'all' | 'open' | 'done' | 'keywords';
 function RecordsTab({ s }: { s: GameState }) {
   const [f, setF] = useState<RecFilter>('all');
   const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
   const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
   const all = recordRows(s);
   const rows = all.filter((r) => f === 'all' || r.state === f);
-  const FILTERS: [RecFilter, string][] = [['all', '전체'], ['open', '미해결'], ['done', '해결']];
+  const FILTERS: [RecFilter, string][] = [['all', '전체'], ['open', '미해결'], ['done', '해결'],['keywords','키워드']];
   return (
     <>
       <div class="nb-seg" role="tablist" aria-label="기록 거르기">
         {FILTERS.map(([k, label]) => <button key={k} role="tab" aria-selected={f === k} class={f === k ? 'on' : ''} onClick={() => setF(k)}>{label}</button>)}
       </div>
-      <p class="hint nb-hint">{nbText('records', 'hint')}</p>
+      {(f==='all'||f==='keywords')&&<Sources s={s} all={f==='keywords'} onAll={()=>setF('keywords')}/>}
+      {f!=='keywords'&&<>
       {rows.length === 0 ? <p class="muted">{nbText('records', 'empty')}</p> : (
         <ul class="nb-recs">
-          {rows.map((r) => (
+          {rows.map((r,i) => (
             <li key={r.key} class={`nb-rec ${r.kind}`}>
+              {rows[i-1]?.day!==r.day&&<h3><em>{padDay(r.day)}</em>　{r.day===s.day?'오늘':r.day===s.day-1?'어제':''}</h3>}
               <div class="nb-rhead">
-                <span class="muted small">{dayText(r.day)}</span>
+                <span class="muted small">{String(Math.floor(r.minute/60)).padStart(2,'0')}:{String(r.minute%60).padStart(2,'0')}</span>
                 <b>{r.title}</b>
                 {r.grade && <span class="chip">{r.grade}</span>}
                 {r.state !== 'none' && <span class={`chip nb-st ${r.state}`}>{STATE_TEXT[r.state]}</span>}
@@ -494,7 +471,7 @@ function RecordsTab({ s }: { s: GameState }) {
         </ul>
       )}
       <HeardNotes s={s} />
-      <FeedNotes s={s} />
+      <FeedNotes s={s} /></>}
     </>
   );
 }

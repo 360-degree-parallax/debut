@@ -21,13 +21,13 @@ function category(j:Job){
   return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
 }
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,initialHalf,start,blocked}:{s:GameState;w:StudioState;put:(w:StudioState)=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishEdit}:{initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const days=Array.from({length:7},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const locked=(day:number)=>day<today||(!w.week&&today<2&&day!==today)||
     (day===today&&!!firstJoint(s,R))||(!w.week&&day>today&&R.opening.fixed4.cardDays.includes(day))||
     dilemma({...s,day:w.week*7+day},w,R)||(day===3&&route(w)===0);
-  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!locked(today)?{day:today,half:initialHalf,index:days[today]!.find(r=>r.half===initialHalf)?.index??-1}:null);
+  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!locked(today)?{day:today,half:initialHalf,index:initialIndex??days[today]!.find(r=>r.half===initialHalf)?.index??-1}:null);
   const [job,select]=useState<Job|null>(null);
   const [confirm,setConfirm]=useState(false);
   const [cat,filter]=useState(()=>{
@@ -40,7 +40,7 @@ export function WeekGrid({s,w,put,initialHalf,start,blocked}:{s:GameState;w:Stud
     const body=ref.current?.closest('.hm-detail-body');
     if(body)body.scrollTop=pick?0:saved.current;
   },[!!pick,job?.task,confirm]);
-  function close(){setPick(null);select(null);setConfirm(false)}
+  function close(){finishEdit?.();setPick(null);select(null);setConfirm(false)}
   const filled=days.reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
   if(!pick)return <div class="wg" ref={ref}>
     <header><b>{w.week+1}주차　{w.week?ST.goals[w.goal]:s.group.name}</b><small>{filled} / 14</small></header>
