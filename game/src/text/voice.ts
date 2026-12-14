@@ -41,7 +41,7 @@ export function voiceCard(st: GameState, m: Member, ctx: VoiceContext, R: Rules)
 
   // 말높이: 단계 0 또는 가드 높음 또는 격식 높음 → 합쇼. 공개(단톡)는 공식 쪽.
   const register: Register = stg === 0 || bands.guard === '높음' || speech.formal === '높음' ? '합쇼' : '해요';
-  // 호칭: 친근 호칭은 합의 사건 + 나이 사실이 필요 → 지금은 늘 '매니저님'(매니저 나이 미정)
+  // 호칭: 친근 호칭은 별도 합의 사건이 필요 → 지금은 늘 '매니저님'
   const address = '매니저님';
   const laugh = ctx.private && !ctx.serious && chemiHigh && bands.guard === '낮음' && bands.mental !== '낮음'
     && (speech.play !== '낮음' || speech.express === '높음');

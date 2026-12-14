@@ -286,6 +286,7 @@ export interface GameState {
   mode: Mode;
   phase: Phase;
   manager: {
+    age: number; // 극중 나이. 이용자가 입력한 나이는 Wallet에 별도 보관
     name: string;
     energy: number; // 기력 0~100 (DEC-051)
     fame: number; // 명성 (DEC-051)

@@ -155,7 +155,7 @@ describe('목소리 카드 — 화법과 관계는 따로 움직인다', () => {
     expect(c.register).toBe('합쇼');
     expect(c.laugh).toBe(false);
   });
-  it('진지한 상황엔 웃음 없음, 호칭은 매니저 나이 미정이라 매니저님', () => {
+  it('진지한 상황엔 웃음 없음, 호칭은 별도 합의 전까지 매니저님', () => {
     const st = base();
     const m = st.members[0]!;
     Object.assign(st.rel.mgr[m.id]!, { rapport: 80, chemi: 90, guard: 5 });

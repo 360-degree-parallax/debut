@@ -32,6 +32,7 @@ const r = rulesJson as Record<string, any>;
 export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
 export interface Rules {
+  managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
   guardCrackBands: { mid: number; high: number };
@@ -318,6 +319,7 @@ export interface StudioRules {
 }
 
 export const RULES: Rules = {
+  managerAge: v(r.managerAge),
   decay: v(r.relations.decay),
   hiLo: v(r.relations.hiLo),
   guardCrackBands: v(r.relations.guardCrackBands),
