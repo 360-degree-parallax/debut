@@ -1,3 +1,4 @@
+import {ReturnBar} from './RunA2';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -336,6 +337,7 @@ export function App() {
       </main>
       {dev}
       <Coach s={s} run={run} />
+      {tab!=='today'&&!storePage&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = t === 'chat' && chatLocked;

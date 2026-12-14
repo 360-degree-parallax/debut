@@ -1,0 +1,128 @@
+import {useLayoutEffect,useRef,useState} from 'preact/hooks';
+import type {GameState} from '../core/model';
+import {pendingCheckIn,specialOption,answerCheckIn,ST,participants} from '../core/studio';
+import {jobName,endOfDay,timetable} from '../core/week-grid';
+import {runView} from '../core/today';
+import {durationText} from '../core/offer-card';
+import {taskMinutes} from '../core/tasks';
+import {act,R} from '../game';
+import {StudioScene} from './Studio';
+import script from '../../data/run-a2.json';
+
+const pad=(n:number)=>String(n).padStart(2,'0');
+const clock=(m:number)=>pad(Math.floor(m/60))+':'+pad(m%60);
+const latest='debut-run-latest';
+export function ReturnBar({s,home}:{s:GameState;home:()=>void}){
+  if(s.studio?.started!==s.day||(!s.running&&s.phase!=='night'))return null;
+  const r=s.running;
+  return <button class="a2-back" onClick={()=>{
+    home();
+    requestAnimationFrame(()=>{
+      window.dispatchEvent(new Event(latest));
+      if(!r)document.querySelector('.wf-night')?.scrollIntoView({block:'start'});
+    });
+  }}><b>{r?jobName(r.order):'오늘 일정'}</b>
+    <span>{!r?'완료 · 결과 보기':pendingCheckIn(s)?'연락이 왔어요 · 답장하기':s.studio.paused?'일시 정지':durationText(r.endsAt-s.minute)+' 남음'}　›</span></button>
+}
+type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>void;note:()=>void};
+export function RunA2({s,run,onPick,note}:Props){
+  const w=s.studio!,r=s.running!,v=runView(s,R)!;
+  const c=w.checkIn?.day===s.day?w.checkIn:undefined;
+  const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=ST.interrupts[w.goal]!;
+  const chosen=w.selectedReply, end=endOfDay(s,R),extra=c?taskMinutes(c.job):0;
+  const log=useRef<HTMLDivElement>(null),follow=useRef(true),anchor=useRef({key:'',offset:0});
+  const [away,setAway]=useState(false);
+  const waiting=s.minute<r.startedAt;
+  const jobs=timetable(w.jobs,R);
+  const index=Math.max(0,jobs.length-s.queue.length-1);
+  const lines:{at:number;who?:string;text:string;kind?:string}[]=[];
+  const first=jobs[0]?.job;
+  const quartet=first?.task==='practice_group'&&w.goal===0&&c&&s.members.length===4&&
+    ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
+  for(const row of jobs.slice(0,index+1)){
+    const at=R.dayStartMinute+row.start;
+    lines.push({at,text:jobName(row.job)+' 시작',kind:'break'});
+    if(row.index===0&&quartet){
+      for(const l of script.practice)if(at+l.at<c.at)lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
+    }else{
+      const ids=participants(s,row.job);
+      const who=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ');
+      lines.push({at,text:who||'매니저'});
+      // 세 단계의 관찰 문구를 같은 업무 ID로 복원해 탭 이동이나 재접속에도 사라지지 않게 한다.
+      const order=row.index===index?r.order:{...row.job,uid:'q'+row.index};
+      let last='';
+      for(let k=0;k<3;k++){
+        const minute=at+Math.ceil(taskMinutes(row.job)*k/3);
+        const line=runView({...s,minute,running:{order,startedAt:at,endsAt:at+taskMinutes(row.job)}},R)?.line;
+        if(line&&line!==last)lines.push({at:minute,text:line});
+        last=line??'';
+      }
+    }
+    if(row.index<index)lines.push({at:R.dayStartMinute+row.end,text:jobName(row.job)+' 완료',kind:'break'});
+  }
+  if(c&&s.minute>=c.at){
+    lines.push({at:c.at,text:'일정 변경 요청',kind:'break'},{at:c.at,who:t.who,text:t.line});
+    if(c.answer){
+      const yes=c.answer==='yes';
+      lines.push({at:c.at,kind:'receipt',who:s.manager.name,text:(c.special?t.special:yes?t.yes:t.no)+'\n'+(yes?durationText(extra)+' 추가':'기존 일정 유지')+(w.replyEnd?'　·　'+clock(w.replyEnd)+' 종료':'')});
+      if(quartet&&!c.special)lines.push({at:c.at,who:t.who,text:yes?script.accepted:script.declined});
+    }
+  }
+  if(waiting)lines.push({at:s.minute,text:clock(r.startedAt)+' 시작 예정 · '+jobName(r.order)});
+  const shown=lines.filter(l=>l.at<=s.minute).sort((a,b)=>a.at-b.at);
+  const jump=()=>{
+    const el=log.current;if(!el)return;
+    const request=el.querySelector<HTMLElement>('.a2-choices:not(:has(.a2-confirm))');
+    const prompt=request?.previousElementSibling as HTMLElement|null;
+    el.scrollTop=prompt?Math.max(0,prompt.offsetTop-12):el.scrollHeight;
+    follow.current=true;setAway(false);
+  };
+  useLayoutEffect(()=>{window.addEventListener(latest,jump);return()=>window.removeEventListener(latest,jump)},[]);
+  useLayoutEffect(()=>{
+    const el=log.current;if(!el||!el.clientHeight)return;
+    if(follow.current)jump();
+    else{
+      const a=anchor.current,node=el.querySelector<HTMLElement>('[data-row="'+a.key+'"]');
+      if(node)el.scrollTop=node.offsetTop+a.offset;
+    }
+  },[shown.length,pending,chosen,r.order.uid]);
+  const label=chosen==='special'?t.special:chosen?t.yes:t.no;
+  const choices=[true,false,'special'] as const;
+  return <section class={'run a2'+(pending?' pending':'')}>
+    <div class="a2-stage"><StudioScene s={s} w={w} j={waiting?undefined:r.order} onPick={onPick}/><button onClick={note}>수첩　›</button></div>
+    <header><b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
+      <em>{pending?'응답 대기　Ⅱ':w.paused?'일시 정지':waiting?clock(r.startedAt)+' 시작':durationText(r.endsAt-s.minute)+' 남음'}</em>
+      <progress aria-label={jobName(r.order)} max={1} value={v.progress}/></header>
+    <div class="a2-window">
+      <div role="log" aria-label="현장 대화" tabIndex={0} class="a2-log" ref={log} onScroll={e=>{
+        const el=e.currentTarget;if(!el.clientHeight)return;
+        const request=el.querySelector<HTMLElement>('.a2-choices');
+        const prompt=request?.previousElementSibling as HTMLElement|null;
+        follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<12||!!(prompt&&el.scrollTop>=prompt.offsetTop-14);
+        setAway(!follow.current);
+        const line=Array.from(el.querySelectorAll<HTMLElement>('[data-row]')).find(n=>n.offsetTop+n.offsetHeight>=el.scrollTop);
+        if(line)anchor.current={key:line.dataset.row!,offset:el.scrollTop-line.offsetTop};
+      }}>
+        {shown.map((l,i)=><div key={i} data-row={i} class={l.kind||(!l.who?'note':'say')}>
+          {l.who&&<b data-person={l.who}>{l.who} <time>{clock(l.at)}</time></b>}
+          {l.kind==='break'&&<time>{clock(l.at)}　</time>}{l.text}</div>)}
+        {pending&&c&&<div class="a2-choices st-call">
+          {choices.map(a=><button key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}
+            onClick={()=>{follow.current=true;run(x=>{if(pendingCheckIn(x)===c)x.studio!.selectedReply=a})}}>
+            {a==='special'?t.special:a?t.yes:t.no}
+            <small>{clock(end+(a?extra:0))} 종료　·　{a?durationText(extra)+' 추가　'+(a==='special'?t.benefit:t.preview):'기존 일정 유지'}</small>
+            {a==='special'&&<small>{opt.open?'가능':'잠김'}　{opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}{!opt.enough&&(w.goal===2?' · 기력 부족':' · 체력 부족')}</small>}
+          </button>)}
+          {chosen!==undefined&&<button class="a2-confirm" aria-label={'답변 확정 '+label} onClick={()=>{follow.current=true;run(x=>{
+            if(pendingCheckIn(x)===c&&x.studio?.selectedReply===chosen)answerCheckIn(x,R,chosen)
+          })}}>답변 확정　·　{clock(end+(chosen?extra:0))} 종료　→</button>}
+        </div>}
+      </div>
+      {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':'최신 대화'}</button>}
+    </div>
+    <footer>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
+      <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>
+      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,r.endsAt-x.minute)})}>이번 업무 건너뛰기　›</button>
+    </>}</footer>
+  </section>
+}

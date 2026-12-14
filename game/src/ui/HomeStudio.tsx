@@ -67,7 +67,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const props: HomeScreenProps = {
     s, run, res: resView(s, R), hero, news, slots,
     cta: notice ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
-    weekly: () => <Studio s={s} run={run} onPick={c.onPick} />,
+    weekly: half => <Studio initialHalf={half} s={s} run={run} onPick={c.onPick} />,
     sheetExtra: <StudioMeter s={s} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
