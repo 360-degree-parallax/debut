@@ -5,8 +5,6 @@
 .gut-bar i.on { background: var(--t-accent); }
 .gut-hard .gut-bar i.on, .gut-shaky .gut-bar i.on { background: var(--t-warn); }
 .gut-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.fwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
 .moods { display: inline-flex; gap: 3px; min-height: 16px; }
 .mood { position: relative; display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--t-surface-3); border: 1px solid var(--t-line-strong); box-sizing: border-box; }
 .mood i { position: absolute; top: 4px; width: 2px; height: 2px; border-radius: 50%; background: var(--t-text); }
@@ -61,7 +59,6 @@
 @keyframes mo-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 @keyframes mo-talk { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .run[data-motion] .hero-m { animation: none; } }
-.tile-foot { flex-wrap: wrap; row-gap: 2px; }
 @media (max-height: 700px) {
   /* 낮은 화면: 한 줄로(이름 숨김, 막대 + 숫자만 — 이름은 읽어 주기 글에 있음). 칸이 접힌 아래로 밀리지 않게 */
   .sband { margin-bottom: 6px; padding: 4px 8px; gap: 8px; }

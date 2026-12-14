@@ -1,3 +1,4 @@
+import { FirstCounts } from './Review';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 import {F as calendarFixture} from '../game';
 import { points } from '../core/points';
@@ -594,7 +595,7 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
         <span class="muted small">DAY {rep.day + 1}</span>
       </div>
       <div class="mb-body">
-        <p>{t.counts}</p>
+        <FirstCounts counts={rep.counts}/>
         <h3>{W.stateHead}</h3>
         <ul class="mb-list wb-states">
           {t.states.map((x) => <li key={x.name}><b>{x.name}</b> — {x.word}</li>)}

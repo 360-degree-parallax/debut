@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "2026-12-13 DEBUT 오리지널 12곡 · 장면 배정과 음량 청취 검토용",
+  "source": "2026-12-13 DEBUT 오리지널 12곡 + 2026-12-14 추가 14곡 · 상황마다 앞 곡이 기본, 날마다 후보를 돌려 씀 · 장면 배정과 음량 청취 검토용",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [
@@ -12,37 +12,51 @@
       "title"
     ],
     "home": [
-      "home"
+      "home",
+      "morning-studio"
     ],
     "practice": [
-      "practice"
+      "practice",
+      "rival-stage"
     ],
     "rest": [
-      "rest"
+      "rest",
+      "bench-bossa",
+      "stair-comedy"
     ],
     "field": [
-      "field"
+      "field",
+      "busking",
+      "cafe-jazz"
     ],
     "meeting": [
-      "meeting"
+      "meeting",
+      "strategy"
     ],
     "report": [
-      "report"
+      "report",
+      "deadline"
     ],
     "night": [
-      "night"
+      "night",
+      "late-message",
+      "rainy-dorm",
+      "rooftop-sunset"
     ],
     "call": [
-      "call"
+      "call",
+      "first-audition"
     ],
     "tense": [
-      "tense"
+      "tense",
+      "empty-hall"
     ],
     "evaluation": [
       "evaluation"
     ],
     "stage": [
-      "stage"
+      "stage",
+      "encore"
     ]
   },
   "loops": {
@@ -57,6 +71,20 @@
     "rest": { "ogg": { "samples": 4379586, "rate": 44100 } },
     "stage": { "ogg": { "samples": 3848727, "rate": 44100 } },
     "tense": { "ogg": { "samples": 4495858, "rate": 44100 } },
-    "title": { "ogg": { "samples": 4130341, "rate": 44100 } }
+    "title": { "ogg": { "samples": 4130341, "rate": 44100 } },
+    "morning-studio": { "ogg": { "samples": 4884923, "rate": 44100 } },
+    "bench-bossa": { "ogg": { "samples": 3763200, "rate": 44100 } },
+    "stair-comedy": { "ogg": { "samples": 5131636, "rate": 44100 } },
+    "rooftop-sunset": { "ogg": { "samples": 4704000, "rate": 44100 } },
+    "empty-hall": { "ogg": { "samples": 4233600, "rate": 44100 } },
+    "rainy-dorm": { "ogg": { "samples": 5131636, "rate": 44100 } },
+    "rival-stage": { "ogg": { "samples": 4704000, "rate": 44100 } },
+    "deadline": { "ogg": { "samples": 4233600, "rate": 44100 } },
+    "cafe-jazz": { "ogg": { "samples": 3528000, "rate": 44100 } },
+    "first-audition": { "ogg": { "samples": 4456421, "rate": 44100 } },
+    "strategy": { "ogg": { "samples": 4618473, "rate": 44100 } },
+    "encore": { "ogg": { "samples": 5292000, "rate": 44100 } },
+    "late-message": { "ogg": { "samples": 5292000, "rate": 44100 } },
+    "busking": { "ogg": { "samples": 4536000, "rate": 44100 } }
   }
 }

@@ -5,7 +5,7 @@
 
 ## 먼저 읽을 것
 1. [회사 사정](../../../04-scenario/company-backstory-2026-12-12.md) — DEC-109 「망한 회사의 남은 것」. 대표 · 트레이너 · 선배 매니저의 사정.
-2. [톤 정리 · AI 티 검사표](../../../04-scenario/tone-guide-demot-junik-2026-12-12.md) — 데못죽 · 김준익에서 가져올 기법, 그리고 **Claude 초안이 반려된 이유 10가지**. 쓰고 나서 이 표로 스스로 검사.
+2. [시나리오 집필 바이블](../../../04-scenario/scenario-writing-bible.md) — 1~2화 원고와 준익 DB를 함께 읽고 4일차 B안의 문체와 대조한다. 구판 톤 정리는 지움(기록은 git에 보존).
 3. [첫 7일 장면 카드](../../../04-scenario/firstweek-scene-cards-2026-12-12.md) — 날마다 누가 무엇을 원하고 무엇이 일어나는지. 대사 없음.
 4. RES-097(01-market-research/res-097-demot-junik-style.md) — 본문은 못 읽었고 「직접 읽을 회차 지도」만 있음. 원작 문장 · 장면은 옮기지 않는다.
 - 반려된 것: firstweek-rewrite-draft-2026-12-12.md (지움 — git 기록)(Claude 1 · 2판). 사용자가 「전부 AI 같다」고 반려. **참고하지 말 것**(무엇을 피할지 보는 용도로만).

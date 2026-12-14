@@ -1,3 +1,4 @@
+import { assignmentAt } from './personal-settlement';
 import { points } from './points';
 // 공백기 주간 모드(DEC-059 확정: 공백기 = 주 단위). 나머지 규칙은 con-05-offseason-rules §3 · §9~§14 가안.
 // 계획(그룹 루틴 · 매니저 행동 칸) → 실행(날짜 순서로 하루씩: 사건 추첨 → 루틴 → 매니저 행동 → 밤) → 주말 묶음.
@@ -174,10 +175,15 @@ export function actionChance(st: GameState, def: ActionDef, target: string[], R:
 }
 
 /** 칸을 날짜 순서대로 배정. 2칸 행동은 이어지는 이틀(§11-1). 자리가 없으면 days = []. */
-function schedule(w: WeekState): void {
+function schedule(st:GameState,w: WeekState): void {
   let i = 0;
   for (const s of w.slots) {
     const n = actionDef(s.action)?.slots ?? 1;
+    // 멤버가 외부에 나가는 날에는 해당 멤버와의 업무만 뒤로 미룬다.
+    while (i+n<=w.days.length && w.days.slice(i,i+n).some(d=>{
+      const job=assignmentAt(st,d);
+      return job && s.target.includes(job.member);
+    })) i++;
     s.days = w.days.slice(i, i + n);
     if (s.days.length < n) s.days = [];
     i += n;
@@ -199,7 +205,7 @@ export function addSlot(st: GameState, action: string, target: string[], R: Rule
   // 같은 주 같은 행동 · 같은 대상은 한 번(관계 반복 규칙은 관계 엔진 통합 때)
   if (w.slots.some((s) => s.action === action && s.target.join('+') === target.join('+'))) return '이미 넣음';
   w.slots.push({ uid: `s${w.seq++}`, action, target: [...target], days: [], status: 'planned', grade: null });
-  schedule(w);
+  schedule(st,w);
   return null;
 }
 
@@ -207,7 +213,7 @@ export function removeSlot(st: GameState, uid: string): void {
   const w = st.week;
   if (!w || w.phase !== 'plan') return;
   w.slots = w.slots.filter((s) => s.uid !== uid);
-  schedule(w);
+  schedule(st,w);
 }
 
 export function setPreset(st: GameState, p: RoutinePreset): void {
@@ -242,7 +248,7 @@ export function planIssues(st: GameState, R: Rules): PlanIssue[] {
   if (w.dutyRequired && !w.slots.some((s) => actionDef(s.action)?.branch === 'company')) {
     out.push({ kind: 'duty', text: `회사 일이 한 칸도 없다. 그대로 두면 주말에 신임이 깎인다(${R.offseason.managerSlots.dutyPenalty}).` });
   }
-  if (w.slots.some((s) => s.days.length === 0)) out.push({ kind: 'days', text: '이틀짜리 행동을 놓을 날이 모자란다. 빼거나 순서를 바꿔야 한다.' });
+  if (w.slots.some((s) => s.days.length === 0)) out.push({ kind: 'days', text: '이번 주에 업무를 배정할 날이 부족해요. 개인 일정을 확인하고 업무를 빼거나 순서를 바꿔 주세요.' });
   const cost = w.slots.reduce((a, s) => a + (actionDef(s.action)?.energy ?? 0), 0);
   if (cost > st.manager.energy) out.push({ kind: 'energy', text: '기력이 모자라 뒤쪽 일정은 못 할 수도 있다.' });
   return out;
@@ -305,7 +311,9 @@ function runRoutine(st: GameState, d: number, R: Rules, F: Fixture): void {
   const O = R.offseason;
   const kind = routineKind(w, d, calOf(st, F), R);
   const done: Record<string, 'P' | 'R' | 'r'> = {};
+  const away=assignmentAt(st,d)?.member;
   for (const m of st.members) {
+    if (m.id===away) continue;
     const deltas: Delta[] = [];
     if (kind === 'P' && m.state.stamina >= O.practice.minStamina) {
       const P = O.practice;
@@ -482,7 +490,7 @@ function finishWeek(st: GameState, R: Rules, F: Fixture, hooks: WeekHooks): void
   const endDay = lastDay(w);
   // 멘탈: 주말에 한 번, 휴식일 × 1, 최대 +5(§10-2)
   for (const m of st.members) {
-    const rests = w.routine.filter((r) => r.done[m.id] !== 'P').length;
+    const rests = w.routine.filter((r) => r.done[m.id] === 'R' || r.done[m.id] === 'r').length;
     const by = Math.min(O.rest.mentalWeekCap, rests * O.rest.mentalPerDay);
     if (by > 0) applyEvent(st, { id: `w${w.start}:mental:${m.id}`, day: endDay, minute: st.minute, kind: 'week_mental', deltas: [{ kind: 'state', member: m.id, stat: 'mental', by }], contacts: [], memories: [] }, R);
   }
@@ -510,6 +518,10 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
     : w.preset === 'focus' ? '연습실 불이 늦게까지 켜져 있던 한 주.'
     : w.preset === 'recover' ? '모두 숨을 고른 조용한 한 주.' : '연습과 휴식이 고르게 섞인 한 주.';
   const routine: string[] = [`${PRESET_LABEL[w.preset]} 루틴 — 연습 ${P}일 · 휴식 ${w.routine.length - P}일`];
+  for (const day of w.days) {
+    const job=assignmentAt(st,day);
+    if (job && st.processed.includes('personal:work:'+day)) routine.push(`DAY ${day+1} · ${job.name} · ${job.title} 완료`);
+  }
   for (const m of st.members) {
     const b = w.before;
     const ups = SKILLS.map((k) => ({ k, by: m.skills[k] - (b?.skills[m.id]?.[k] ?? m.skills[k]) }))

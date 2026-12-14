@@ -1,3 +1,4 @@
+import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
@@ -35,7 +36,7 @@ import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { attendPopAllowed, attendPopShown, markAttendPop, takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
-import { attendState } from '../core/wallet';
+import { attendState, canSpeedUp } from '../core/wallet';
 import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
@@ -91,7 +92,9 @@ const PressNote = lazyComp(() => import('./Life').then((m) => m.PressNote));
 const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeeting));
 const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
-import { play } from './sfx';
+import { play, playIfQuiet } from './sfx';
+import { useSfxWatch } from './sfx-watch';
+import { FxStage } from './fx-stage';
 
 
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -228,7 +231,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     }
     const id = setInterval(() => {
       if (paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
-      acc += (250 * speed) / (R.realMsPerGameHour / 60);
+      const wallet = getWallet();
+      const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
+      acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
     }, 250);
@@ -253,6 +258,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   }, []);
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
+  useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
   const chatLocked = !linkOpen(s, R);
   const mailLock = postLock(s);
   const tabLocked = (t: Tab) => (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
@@ -280,7 +286,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
-  useEffect(() => bgmSituation(sit), [sit]); // 배경음: 상황이 바뀔 때만(탭을 옮겨도 곡은 그대로)
+  useEffect(() => bgmSituation(sit, s.day), [sit, s.day]); // 배경음: 상황 · 날짜가 바뀔 때만(탭을 옮겨도 곡은 그대로, 날마다 후보 곡을 돌림)
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
@@ -388,6 +394,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           );
         })}
       </nav>
+      <FxStage s={s} />
       {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
       {pick ? (revealCard ? revealModal : fixedModal) : report
@@ -421,6 +428,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '시스템';
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
+  useEffect(() => { playIfQuiet('open', 150); }, []); // 창이 뜰 때(다른 소리가 이미 났으면 양보)
   useEffect(() => {
     if (!onClose) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

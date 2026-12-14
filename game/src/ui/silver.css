@@ -10,7 +10,6 @@
 /* 장면 글(세리프) · 인용 한 줄 · 숫자(모노) */
 .scene-text p, .scene-q, .nb-line, .nb-obs, .oneliners li, .rcard .quote, blockquote { font-family: var(--font-serif); }
 .scene-text p { line-height: 1.75; color: var(--t-text); }
-.scene-q { font-weight: var(--fw-bold); }
 .num, .t-num, .sbar .sb-cell b, .pct, .c-meta, .slot-cost, .c-prev, .nr-ch i, .ch, .die, .lv-n, .peek-skills em { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
 /* 상태줄 · 탭: 단색, 포일 없음 */
@@ -81,7 +80,6 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .risk { color: var(--t-accent); }
 .timeline li.tl-now { color: var(--t-text); border-left-color: var(--t-text); }
 .scene-progress span, .progress span, .bar .fill, .dice-track .zone { background-color: var(--t-text-2); }
-.dice-track .zone { background: var(--t-accent-soft); }
 .scene .link, .pane-today.is-scene .link { color: var(--t-text-2); }
 
 /* 결과 카드: 대성공만 포일 */
@@ -94,14 +92,10 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 /* 수첩: 멤버 카드(포일) · 상세 얼굴(포일) */
 .nb-tabs button.on, .nb-seg button.on, .theme-seg button.on { background: transparent; color: var(--t-text); box-shadow: inset 0 -2px 0 var(--t-text); border-radius: 0; }
 .nb-mcard { border-radius: 12px; padding: 0; gap: 12px; align-items: stretch; min-height: 96px; overflow: clip; }
-.nb-mcard .nb-mtext { padding: 8px 12px 8px 0; justify-content: center; }
-.nb-dname { flex-wrap: wrap; }
 .nb-mcard .dotface, .nb-dname .dotface { border-radius: 7px; }
 .nb-mcard .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
-.nb-dname .dotface { width: 192px; height: 192px; max-width: 100%; border: var(--foil-w) solid transparent; }
 .nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mname b, .pf-name { font-weight: var(--fw-heavy); }
-.nb-dname .pf-name { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
 .axes .bar .track, .peek-skills .track { background: var(--t-surface-3); border-radius: 3px; }
 .axes .bar .fill { background: var(--foil); border-radius: 3px; }
 .nb-rlabel, .me-area .lv, .comp .lv { color: var(--t-text-2); }
@@ -124,10 +118,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 @media (max-width: 480px) { .slots:has(.roster-slot-members) { grid-template-columns: minmax(0, 1fr); } }
 .roster-slot-members { gap: 6px 10px; }
 /* 진행 중: 전신 128(한두 명) · 64(셋 이상) */
-.run-faces li > :first-child { grid-row: span 2; }
-.run-sprite { --roster-pixel-size: 128px; }
-.run-faces:has(li:nth-child(3)) .run-sprite { --roster-pixel-size: 64px; }
-.run-faces li { column-gap: 10px; }
 /* 선발: 목록 64 · 고른 칸 48 · 상세/면접 192(키 큰 폰) 아니면 96 */
 .sel-open { padding: 0 8px 0 0; gap: 10px; align-items: stretch; overflow: clip; border-radius: 8px 0 0 8px; }
 .sel-row { overflow: clip; }
@@ -155,8 +145,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .pf-x, .pf-acts button, .pf-gift button { min-height: 44px; }
 /* 채팅: 방 목록 48 · 전화 192(키 큰 폰) 아니면 96 */
 .chat-room { padding: 0 8px 0 0; align-items: stretch; min-height: 64px; }
-.chat-ava { width: 64px; height: auto; align-self: stretch; border-radius: 0; }
-.chat-ava .dotface { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 .chat-meta { justify-content: center; padding: 6px 0; }
 .call-face .dotface { width: 96px; height: 96px; }
 @media (min-height: 760px) and (min-width: 360px) { .call-face .dotface { width: 192px; height: 192px; } }
@@ -243,7 +231,3 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .nb-mcard, .nb-mface { --face-zoom: 1.35; --face-y: .15; }
 .nb-dname, .roster-pixel-detail, .call-face { --face-zoom: 1.25; --face-y: .1; }
 .dotface { background-image: var(--face-backdrop); background-size: var(--face-backdrop-size); background-color: var(--p-face-bg); image-rendering: pixelated; }
-.nb-dname .dotface { /* 상세: 포일 테두리 위에 같은 바탕 */
-  background-image: var(--face-backdrop), var(--foil); background-size: var(--face-backdrop-size), 100% 100%;
-  background-origin: padding-box, padding-box, padding-box, border-box; background-clip: padding-box, padding-box, padding-box, border-box;
-}

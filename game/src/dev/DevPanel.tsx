@@ -18,6 +18,7 @@ import { forceIncident } from '../core/incidents';
 import { devFollow } from '../core/followup';
 import { devPressure } from '../core/pressure';
 import { devDorm } from '../core/dorm';
+import { play, SFX_LABEL, SFX_NAMES } from '../ui/sfx';
 import { devSignpost } from '../core/signpost';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
@@ -69,6 +70,9 @@ export function DevPanel(p: {
   return (
     <section class="dev">
       <h2>개발자 도구 <span class="muted">(플레이어에게 안 보임)</span></h2>
+      <details class="row"><summary>효과음 미리 듣기 ({SFX_NAMES.length})</summary>
+        {SFX_NAMES.map((n) => <button key={n} onClick={() => play(n)}>{SFX_LABEL[n]}</button>)}
+      </details>
       <div class="row">
         <button onClick={() => run((x) => act.finishAll(x))} disabled={s.phase !== 'running'}>즉시 진행</button>
         <button disabled={!handActive(s, R)} onClick={() => run((x) => act.hand.devRedraw(x))}>손패 새로 뽑기</button>

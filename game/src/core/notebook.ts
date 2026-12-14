@@ -1,3 +1,5 @@
+import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
+import { recordReview, personalChat } from './review';
 // 월말 노트북(con-05-opening §4). 월말(아이돌 유형 판정과 같은 날)에 보고서를 만들어 st.reports에 쌓는다.
 // 탭: 회사 장부 · 정산서(데뷔 뒤) · 대표 보고 · 이달의 아이돌 · 목표 장부.
 // 숨김: 대표 성향 이름 · 관계 숫자 · 기질 · 포텐은 글에 넣지 않는다. 성향은 대표의 첫 질문으로만 드러남(manager-company §15-1).
@@ -84,6 +86,7 @@ function trainedToday(st: GameState): string[] {
 
 /** endDay가 날짜를 넘기기 전에 부름. 체급 고정비(§15-4) + 레슨. */
 export function chargeDaily(st: GameState, R: Rules): void {
+  completeAssignment(st);
   ensureLedger(st);
   const N = R.notebook;
   const deltas: Delta[] = [];
@@ -92,7 +95,12 @@ export function chargeDaily(st: GameState, R: Rules): void {
     const v = Math.round(v0 * (cuts[cat] ?? 1));
     if (v) deltas.push({ kind: 'company', key: 'balance', by: -v, cat });
   }
-  const lessons = trainedToday(st).length * N.lessonPerMemberDay * trainFeeMult(st, R); // DEC-128: 마이너스가 길면 연습실 비용 ↑
+  const trained = trainedToday(st);
+  const fee = N.lessonPerMemberDay * trainFeeMult(st, R);
+  const lessons = trained.length * fee;
+  if (lessons && !st.processed.includes(`fx${st.day}`)) {
+    st.processed.push(`lessonFee:${st.day}:${fee}:${trained.join('+')}`);
+  } // DEC-128: 마이너스가 길면 연습실 비용 ↑
   if (lessons) deltas.push({ kind: 'company', key: 'balance', by: -lessons, cat: '레슨' });
   if (deltas.length) apply(st, `fx${st.day}`, 'fixed_cost', deltas, R);
   if (isDebuted(st)) noteBreakdown(st, R); // 목표 「아무도 무너지지 않기」
@@ -106,7 +114,9 @@ function sheetResult(s: SettleSheet): number {
 function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<GameState['ledger']>): SettleSheet[] {
   const N = R.notebook, D = N.deductions;
   const n = Math.max(1, st.members.length);
-  const revenue = revenueOf(L);
+  const jobs = projectsFor(st, month);
+  const revenue = revenueOf(L) - jobs.reduce((sum,j)=>sum+j.fee,0);
+  const fees = lessonFees(st,L.from,L.out['레슨'] ?? 0);
   const neg = skillLevel(st, 'negotiate', R);
   return st.members.map((m) => {
     const T = ensureSettle(st, m.id);
@@ -116,12 +126,16 @@ function buildSheets(st: GameState, R: Rules, month: number, L: NonNullable<Game
       if (a > 0) items.push({ id, label, amount: a, suspect, flagged: suspect && neg >= need, fixed: false });
     };
     if (T.months === 0) add('album', '데뷔 앨범 제작비', D.debutAlbum);
-    add('lesson', '레슨', ((L.out['레슨'] ?? 0) / n) * D.lessonShare);
+    const prep = preparationOf(m.id);
+    if (!T.months && prep) add('preparation', prep.label, prep.amount);
+    const solo = jobs.filter(j=>j.member===m.id);
+    for(const j of solo) add(j.extra?'project_extra':'project',j.expense,j.cost);
+    add('lesson', '개인 레슨', (fees.get(m.id) ?? 0) * D.lessonShare);
     add('dorm', '숙소', ((L.out['숙소'] ?? 0) / n) * D.dormShare);
     add('costume', '의상', D.costume);
     for (const x of N.suspects) add(`s_${x.id}`, x.label, x.amount, true, x.need);
     const s: SettleSheet = {
-      member: m.id, revenue, share: Math.round((revenue / n) * N.split.member), deductions: items,
+      member: m.id, revenue, share: Math.round((revenue / n) * N.split.member) + solo.reduce((sum,j)=>sum+Math.round(j.fee*N.split.member),0), deductions: items,
       carried: Math.max(0, -T.pnl), result: 0, paid: 0, choice: null, done: false, notes: [],
     };
     s.result = sheetResult(s);
@@ -147,15 +161,9 @@ function finalizeSheet(st: GameState, rep: MonthReport, s: SettleSheet, R: Rules
       T.black = true;
       applyEff(st, `${id}:black`, 'settle_black', { 'm.loyal': X.firstBlackLoyal }, [s.member], R);
       s.notes.push(say(NB.react.firstBlack, nm));
-      const msgId = `${id}:chat`;
-      if (!st.inbox.some((x) => x.id === msgId)) {
-        st.inbox.push({ id: msgId, day: st.day, minute: st.minute, channel: 'group', from: s.member, to: 'group', text: say(NB.react.blackChat, nm), read: false });
-      }
-      // 혼자 먼저 흑자: 아직 흑자가 아닌 멤버와 쌍 크랙 +(혼자_흑자)
-      for (const o of st.members) {
-        if (o.id === s.member || ensureSettle(st, o.id).black) continue;
-        applyEff(st, `${id}:solo:${o.id}`, 'settle_solo', { 'pair.crack': X.soloBlackCrack, 'pmem:혼자_흑자:2': 1 }, [s.member, o.id], R);
-      }
+      const chat = personalChat(s.member);
+      if (chat) st.inbox.push({id:id+':dm',day:st.day,minute:st.minute,channel:'dm',
+        from:s.member,to:'manager',text:chat,read:false});
     }
   } else {
     T.pnl = s.result;
@@ -163,6 +171,7 @@ function finalizeSheet(st: GameState, rep: MonthReport, s: SettleSheet, R: Rules
       T.minus += 1;
       applyEff(st, `${id}:minus`, 'settle_minus', { 'm.motivation': X.minusMotivation }, [s.member], R);
       s.notes.push(say(NB.react.minus, nm));
+      if (!T.black && T.minus === X.longMinusMonths + 1) st.processed.push(`review:longWait:${rep.month}:${s.member}`);
       if (T.minus > X.longMinusMonths) {
         // 기억은 멤버당 한 번(같은 event id) · 로열 −는 그 뒤로도 달마다
         applyEff(st, `${id}:long`, 'settle_long_minus', { 'm.loyal': X.longMinusLoyal }, [s.member], R);
@@ -172,6 +181,25 @@ function finalizeSheet(st: GameState, rep: MonthReport, s: SettleSheet, R: Rules
     }
   }
   s.done = true;
+}
+
+// 같은 달에 받은 사람끼리는 먼저 누른 쪽에 불이익이 생기지 않게 전원 확정 뒤 비교한다.
+function finishReview(st: GameState, rep: MonthReport, R: Rules) {
+  recordReview(st,rep);
+  const rows = rep.sheets;
+  if (!rows?.length || rows.some(r=>!r.done)) return;
+  const newcomers = rows.filter(r=>firstPaid(st,rep,r.member));
+  const waiting = rows.filter(r=>!st.settle?.[r.member]?.black);
+  if (newcomers.length===1 && waiting.length===rows.length-1) {
+    const id = newcomers[0]!.member;
+    for (const other of waiting) applyEff(st,`m${rep.month}:settle:${id}:solo:${other.member}`,
+      'settle_solo',{'pair.crack':R.notebook.settleReact.soloBlackCrack,'pmem:혼자_흑자:2':1},[id,other.member],R);
+  }
+  if (newcomers.length && !waiting.length) {
+    const id = `m${rep.month}:settle:team`;
+    if (!st.inbox.some(m=>m.id===id)) st.inbox.push({id,day:st.day,minute:st.minute,channel:'group',
+      from:newcomers[0]!.member,to:'group',text:'우리 이제 다 첫 정산 받았네. 오늘 저녁 다 같이 먹자!',read:false});
+  }
 }
 
 /** 바로잡기 · 덮기. 의심 항목이 보이는(표시된) 정산서만 고를 수 있음. */
@@ -198,6 +226,7 @@ export function chooseSettle(st: GameState, member: string, choice: 'fix' | 'cov
   }
   s.choice = choice;
   finalizeSheet(st, rep, s, R);
+  finishReview(st, rep, R);
   rep.goals = goalsNow(st, R, rep.day); // 첫 흑자 등
   return true;
 }
@@ -316,6 +345,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (prev) closeNotebook(st, R); // 못 닫고 넘어간 달(주간 모드 등)은 덮기로 마감
   const L = ensureLedger(st); // 이달 장부(아래에서 새 장부로 바꿔도 이 참조로 읽음)
   const month = Math.floor(st.day / R.idol.monthDays) + 1;
+  postProject(st,month,R);
   const opsNotes = runCompanyMonth(st, R, month, judgeGoals(st, R)); // 데뷔 뒤 수입 · 활동비 · 체급 · 구조조정(company.ts)
   const book: MonthReport['book'] = { out: { ...L.out }, in: { ...L.in }, start: L.start.balance, end: st.company.balance, days: Math.max(1, st.day - L.from) };
   const rep: MonthReport = {
@@ -339,6 +369,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (spinFound.length) rep.carry = { found: spinFound };
   if (typeof st.company.debutDay === 'number' && st.company.debutDay < st.day) {
     rep.sheets = buildSheets(st, R, month, L);
+    issueOffers(st,month);
     for (const s of rep.sheets) {
       for (const f of found) if (f.member === s.member) s.notes.push(f.text);
       if (!s.deductions.some((d) => d.flagged)) finalizeSheet(st, rep, s, R); // 고를 것이 없으면 바로 마감
@@ -353,6 +384,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   });
   rep.goals = goalsNow(st, R, rep.day);
   rep.topics = buildTopics(st, R, rep, L, changes); // DEC-137 결재 보고서 꼭지 후보
+  finishReview(st, rep, R);
   st.reports.push(rep);
   if (st.reports.length > R.notebook.keepReports) st.reports.splice(0, st.reports.length - R.notebook.keepReports);
   return rep;

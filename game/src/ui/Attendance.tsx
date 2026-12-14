@@ -1,107 +1,117 @@
-// 출석 체크(DEC-139 · DEC-145): 달력형. 하루 한 번 무상 대화권을 받고, 빠진 날은 채우지 않는다. 패스가 없으면 광고 자리(가짜 기다림)를 먼저 거침. 글은 data/shop-ui.json(자리글, Codex).
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import uiJson from '../../data/shop-ui.json';
-import { attendState, checkIn, chatTotal, claimPass, passActive, type Reward } from '../core/wallet';
+import { attendancePreview, checkIn, chatTotal, claimPass, passActive } from '../core/wallet';
 import rosterSeeds from '../../data/roster-seeds.json';
 import { attendLine, attendMember, attendThanks } from '../core/attend-member';
 import { render } from '../text/josa';
-import { MemberFace } from './Face';
-import { WR, adWaitSeconds, commit, todayStr, useWallet } from './wallet-store';
+import { portraitUrl } from './Face';
+import { WR, adWaitSeconds, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
 import './shop.css';
+import './store-front.css';
 
-export const SHOP_UI = uiJson as unknown as {
-  glyph: { story: string; chat: string }; weekdays: string[];
-  me: Record<string, string>; attend: Record<string, string>; ad: Record<string, string>; age: Record<string, string>;
-  shop: Record<string, any>;
-};
+export const SHOP_UI = uiJson;
 const T = SHOP_UI.attend;
-const G = SHOP_UI.glyph;
-const pad = (n: number) => String(n).padStart(2, '0');
-const seedName = (id: string): string => (rosterSeeds as { members: { id: string; name: string }[] }).members.find((m) => m.id === id)?.name ?? '';
-/** 오늘의 멤버가 LINK처럼 건네는 말풍선(DEC-152 ⑥, 보상은 그대로). 글은 data/return-loop.json(자리글). */
-function MemberBubble({ id, text }: { id: string; text: string }) {
-  const name = seedName(id);
-  return (
-    <div class="brow them head sh-dm">
-      <span class="bav" aria-hidden="true"><MemberFace id={id} size={40} /></span>
-      <div class="bub them"><span class="chat-who">{name}</span><span class="txt">{render(text, { 이름: name }) ?? text}</span></div>
-    </div>
-  );
+export const memberName = (id: string) => rosterSeeds.members.find(m => m.id === id)?.name ?? '';
+
+function AdPrompt({ cancel, claim }: { cancel: () => void; claim: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [left,setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  },[]);
+  useEffect(() => {
+    if (!left) return;
+    const timer = setTimeout(() => setLeft(left - 1),1000);
+    return () => clearTimeout(timer);
+  },[left]);
+  return <dialog ref={dialog} class="sh-ad ds-dialog" aria-label={SHOP_UI.ad.title}
+    onCancel={e => { e.preventDefault(); e.stopPropagation(); cancel(); }}>
+    <h3>오늘 출석할까요?</h3>
+    <p>{SHOP_UI.ad.body}</p>
+    {left === null ? <button class="primary sh-ad-btn" onClick={() => setLeft(adWaitSeconds())}>{SHOP_UI.ad.watch}</button>
+      : left ? <p role="status">{SHOP_UI.ad.waiting} · {left}초</p>
+      : <button class="primary sh-ad-btn" onClick={claim}>{SHOP_UI.ad.confirm}</button>}
+    <button class="sh-ad-btn" onClick={cancel}>{SHOP_UI.ad.cancel}</button>
+  </dialog>;
 }
 
-export function Attendance({ back, backLabel = '닫기' }: { back: () => void; backLabel?: string }) {
+type Props = { back: () => void; backLabel?: string };
+export function Attendance(props: Props) {
+  const date = useWalletDate();
+  return <Calendar {...props} date={date} key={date}/>;
+}
+
+function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
   const w = useWallet();
-  const date = todayStr();
-  const v = attendState(w, date, WR);
-  const [got, setGot] = useState<Reward | null>(null);
-  const [past, setPast] = useState(false);
-  const passOn = passActive(w, date);
+  const {view:v, streak, bonus, base, daily, total} = attendancePreview(w,date,WR);
+  const [got,setGot] = useState<number | null>(null);
+  const [past,setPast] = useState(false);
+  const [ad,setAd] = useState(false);
+  const pass = passActive(w,date);
   const who = attendMember(date);
-  // 광고 자리: idle(닫힘) → ask(안내) → wait(가짜 기다림) → ready(확인 버튼)
-  const [ad, setAd] = useState<'idle' | 'ask' | 'wait' | 'ready'>('idle');
-  const [left, setLeft] = useState(0);
-  useEffect(() => {
-    if (ad !== 'wait') return;
-    if (left <= 0) { setAd('ready'); return; }
-    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
-    return () => clearTimeout(t);
-  }, [ad, left]);
   const claim = () => {
-    const r = commit((x) => {
-      const c = checkIn(x, date, WR);
-      if (c.ok) claimPass(x, date, WR); // 패스 일일 대화권은 출석할 때 같이(상점 버튼으로도 받을 수 있음)
-      return c;
+    setAd(false);
+    if (date !== todayStr()) return;
+    const result = commit(wallet => {
+      const check = checkIn(wallet,date,WR);
+      return check.ok ? claimPass(wallet,date,WR) : check.why;
     });
-    setAd('idle');
-    if (r.ok) { setGot(r.reward); setPast(false); } else if (r.why === 'past') setPast(true);
+    if (typeof result === 'number') setGot(result);
+    else if (result === 'past') setPast(true);
   };
-  const go = () => { if (passOn) claim(); else setAd('ask'); };
-  const watch = () => { const n = adWaitSeconds(); setLeft(n); setAd(n > 0 ? 'wait' : 'ready'); };
-  return (
-    <div class="nb-body sh-page sh-att">
-      <div class="sh-head">
-        <button class="nb-back sh-back" onClick={back}>{backLabel}</button>
+  const line = (text:string) => <div class="sh-dm"><div class="bub"><span class="txt">{render(text,{이름:memberName(who)})}</span></div></div>;
+  return <div class="nb-body sh-page sh-att ds-store">
+    <header class="atthead">
+      <button class="sh-back" onClick={back}>‹ {backLabel}</button>
+      <b>{T.title}</b><span class="wallet" aria-label={'대화권 '+chatTotal(w)+'장'}><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong></span>
+    </header>
+    <div class="greeting">
+      <img alt="" src={portraitUrl('roster/pixel/member-bust/'+who+'/'+(v.todayDone?'smile':'neutral')+'.webp')}/>
+      <div class="hello" aria-live="polite"><b>{memberName(who)}</b>
+        {!v.todayDone && line(attendLine(who))}
+        {got !== null && line('출석 도장 꾹!')}
+        {v.todayDone && line(attendThanks(who))}
       </div>
-      <h2 class="sh-title">{T.title}</h2>
-      <div class="sh-bal" aria-label={T.balance}>
-        <span class="muted small">{T.balance}</span>
-        <b class="sh-num">{G.chat} {chatTotal(w).toLocaleString('ko-KR')}</b>
-        {v.streak > 0 && <span class="sh-streak small muted">{T.streak} <b class="sh-num">{v.streak}</b></span>}
-      </div>
-      <p class="hint nb-hint">{T.intro}</p>
-      <MemberBubble id={who} text={attendLine(who)} />
-      <h3 class="sh-month sh-num">{v.year}-{pad(v.monthNo)}</h3>
-      <div class="sh-cal" role="grid" aria-label={`${v.year}-${pad(v.monthNo)}`}>
-        {SHOP_UI.weekdays.map((d, i) => <span key={d} class={`sh-wd ${i === 0 ? 'sun' : ''}`} role="columnheader">{d}</span>)}
-        {Array.from({ length: v.firstWeekday }, (_, i) => <span key={`b${i}`} class="sh-day blank" aria-hidden="true" />)}
-        {v.cells.map((c) => (
-          <span key={c.day} role="gridcell" class={`sh-day ${c.checked ? 'on' : ''} ${c.today ? 'today' : ''} ${c.milestone ? 'ms' : ''} ${c.missed ? 'missed' : ''}`}
-            aria-current={c.today ? 'date' : undefined}
-            aria-label={`${c.day} ${c.checked ? T.checked : c.missed ? T.missed : ''} ${c.milestone ? T.milestone : ''}`.replace(/\s+/g, ' ').trim()}>
-            <i class="sh-dn">{c.day}</i>
-            {c.checked
-              ? <b class="sh-stamp" aria-hidden="true">✓</b>
-              : <b class="sh-rw sh-num" aria-hidden="true">{G.chat}{c.reward.chat}</b>}
-            {c.milestone && <u class="sh-star" aria-hidden="true">★</u>}
-          </span>
-        ))}
-      </div>
-      <button class="primary sh-go" disabled={v.todayDone} onClick={go}>{v.todayDone ? T.done : T.button}</button>
-      {got && <p class="sh-got" role="status">{T.got} <b class="sh-num">{G.chat} +{got.chat}</b>{got.streak ? <span class="small muted"> ({T.streakGot} {G.chat}+{got.streak})</span> : null}</p>}
-      {got && <MemberBubble id={who} text={attendThanks(who)} />}
-      {past && <p class="hint" role="status">{T.past}</p>}
-      {ad !== 'idle' && (
-        <div class="modal sh-ad" role="dialog" aria-modal="true" aria-label={SHOP_UI.ad.title}>
-          <div class="modal-card sh-ad-card">
-            <h3>{SHOP_UI.ad.title}</h3>
-            <p class="hint">{SHOP_UI.ad.body}</p>
-            {ad === 'ask' && <button class="primary sh-ad-btn" onClick={watch}>{SHOP_UI.ad.watch}</button>}
-            {ad === 'wait' && <p class="sh-ad-wait sh-num" role="status">{SHOP_UI.ad.waiting} · {left}</p>}
-            {ad === 'ready' && <button class="primary sh-ad-btn" onClick={claim}>{SHOP_UI.ad.confirm}</button>}
-            {ad !== 'wait' && <button class="ghost sh-ad-btn" onClick={() => setAd('idle')}>{SHOP_UI.ad.cancel}</button>}
-          </div>
-        </div>
-      )}
     </div>
-  );
+    <div class="attpad">
+      <section class="calendar">
+        <div class="silverhead">
+          <div><small>DEBUT.　/　ATTENDANCE</small><strong>{v.year}. {String(v.monthNo).padStart(2,'0')}</strong></div>
+          <div class="type"><span class="code"/>이달 출석　<b>{v.checkedCount} / {v.daysInMonth}일</b></div>
+        </div>
+        <div class="monthgrid sh-cal" role="list" aria-label={v.year+'년 '+v.monthNo+'월 출석 달력'}>
+          {SHOP_UI.weekdays.map(d => <span class="dow" aria-hidden="true" key={d}>{d}</span>)}
+          {Array.from({length:v.firstWeekday},(_,i) => <span key={i} aria-hidden="true"/>)}
+          {v.cells.map(c => {
+            const count = c.today ? base + bonus : c.reward.chat;
+            const label = c.checked ? T.checked : c.missed ? T.missed : '대화권 '+count+'장';
+            return <span role="listitem" key={date.slice(0,7)+'-'+c.day} aria-current={c.today?'date':undefined}
+              aria-label={c.day+'일 '+label+(c.milestone?' 보너스 날':'')}
+              class={['datebox sh-day',c.milestone?'extra':'',c.checked?'done on':c.missed?'lost':'',c.today?'now':''].join(' ')}>
+              <b>{c.day}</b>
+              {c.checked ? <span class="seal">✓</span> : c.missed ? '–' : <span class="reward">+{count}</span>}
+            </span>;
+          })}
+        </div>
+        <div class="key"><span><i/>오늘</span><span>✓ 출석</span><span>– 미출석</span><span><i/>보너스 +{WR.milestoneChat}장</span></div>
+      </section>
+      <div class={'attreward'+(got !== null?' sh-got':'')} role="status">
+        <div class="line"><strong>{v.todayDone?T.got:'오늘 받을 대화권'}</strong>
+          <b class="amount">+{total}장</b>
+        </div>
+        <div class="mut">기본 {WR.attendChat}장
+          {base>WR.attendChat && ' + 보너스 '+(base-WR.attendChat)+'장'}
+          {bonus>0 && ' + '+streak+'일 연속 보너스 '+bonus+'장'}
+          {daily>0 && ' + 패스 '+daily+'장'}
+        </div>
+      </div>
+      <button class="attgo sh-go" disabled={v.todayDone || past} onClick={() => pass ? claim() : setAd(true)}>
+        {v.todayDone?'✓　'+T.done:pass?T.button:'광고 보고 출석하기　›'}
+      </button>
+      <div class="attnote">{past?T.past:v.todayDone?'내일도 출석하면 대화권을 받아요.':pass?'매니저 패스로 광고 없이 출석해요.':'실버·골드 패스 이용 시 광고 없이 출석해요.'}</div>
+    </div>
+    {ad && <AdPrompt cancel={() => setAd(false)} claim={claim}/>}
+  </div>;
 }

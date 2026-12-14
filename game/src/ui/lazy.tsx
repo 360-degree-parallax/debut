@@ -21,11 +21,15 @@ export function lazyComp<P>(load: () => Promise<ComponentType<P>>, tier: Tier = 
   } as ComponentType<P>;
 }
 
+/** 데이터 절약 모드면 미리 받기를 모두 건너뜀(화면은 열릴 때 받음). */
+const saveData = () => { try { return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData; } catch { return false; } };
+
 /** 지금 해야 하는 화면을 미리 받음(예: 프롤로그가 첫 화면이면 바로). */
-export const preloadNow = (tier?: Tier) => { for (const l of loaders) if (l.tier > 0 && (!tier || l.tier === tier)) void l.go().catch(() => undefined); };
+export const preloadNow = (tier?: Tier) => { if (saveData()) return; for (const l of loaders) if (l.tier > 0 && (!tier || l.tier === tier)) void l.go().catch(() => undefined); };
 
 /** 첫 화면을 그린 뒤 쉴 때 나머지를 하나씩 미리 받음 → 탭을 옮겨도 바로 열림. */
 export function preloadIdle() {
+  if (saveData()) return;
   const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500));
   const order = loaders.filter((l) => l.tier > 0).sort((a, b) => a.tier - b.tier);
   let i = 0;

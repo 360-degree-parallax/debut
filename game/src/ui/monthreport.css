@@ -81,3 +81,66 @@
   .mr-box { width: 56px; height: 56px; }
   .mr-ways { padding-left: var(--sp-3); }
 }
+.rv-panel,.rv-counts{margin:12px 0;padding:12px;border:1px solid var(--t-line-strong);background:var(--t-surface);color:var(--t-text);border-radius:var(--r-sm);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rv-head,.rv-counts,.rv-sign,.rv-move{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.rv-head{padding:5px 0}
+.rv-head:first-child{border-bottom:2px solid var(--t-text);padding-bottom:8px;margin-bottom:6px}
+.rv-meter{display:grid;grid-template-columns:auto minmax(12px,1fr) auto;align-items:center;gap:10px;padding:5px 0}
+.rv-meter>i{height:8px;background:var(--t-line);border-radius:2px;overflow:hidden}
+.rv-meter>i>i{display:block;height:100%;background:var(--t-text)}
+.rv-meter+.rv-meter>i>i{background:repeating-linear-gradient(-45deg,var(--t-text) 0 2px,transparent 2px 4px)}
+.rv-member{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:4px;border-top:1px solid var(--t-line);padding:6px 0}
+.rv-member span{text-align:right;font-family:var(--font-num)}
+.rv-member small{grid-column:2/-1;text-align:right}
+.rv-move{justify-content:flex-end;margin-top:4px}
+.rv-move button{min-width:44px;min-height:44px;padding:4px 10px;font-size:var(--fs-sm)}
+.rv-sign img{object-fit:contain;image-rendering:pixelated}
+.rv-sign span{flex:1;min-width:7em}
+.rv-story{border-top:1px dashed var(--t-line-strong);margin-top:12px;padding-top:12px;line-height:1.6;word-break:keep-all}
+.rv-story p{font-family:var(--font-serif);margin:6px 0}
+@media(min-width:600px){.mr .mr-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mr-sheet .mr-top{position:static;background:transparent;padding:0 0 10px}
+.mr-title{word-break:keep-all}
+.mr-sheet .mr-headline{overflow-wrap:anywhere}
+.mr-sheet .mr-items li:first-child:not(.slot){padding-top:4px;border-top:0}
+.mr-sheet .mr-items li:first-child:not(.slot)::before{top:4px}
+@media(max-width:430px){
+  .mr .mr-desk{padding:5px}
+  .mr .mr-sheet{padding:12px}
+  .mr .mr-title{font-size:17px}
+  .mr .mr-box{width:54px;height:58px}
+  .mr .mr-top{gap:6px}
+}
+.mr-sheet .mr-sign{overflow:clip;overflow-clip-margin:6px}
+.rv-story summary{min-height:44px;cursor:pointer;padding:8px 0}
+.rv-story summary small,.rv-project button>small{display:block;font-family:var(--font-num)}
+.rv-project{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.rv-project button{min-height:54px;padding:6px;white-space:normal}
+.rv-project button[aria-pressed=true]{background:var(--t-text);color:var(--t-surface);border-color:var(--t-text)}
+.rv-project button[aria-pressed=true] small{color:inherit}
+.rv-project+.primary{min-height:44px}
+.rv-panel .rv-story:first-of-type{margin-top:8px}
+.rv-team>small,.rv-brief>small{display:block;color:var(--t-muted);margin:4px 0}
+.rv-team h3{margin:4px 0 10px}
+.rv-brief{border-left:3px solid var(--t-text);background:var(--t-surface-2);padding:10px 12px;word-break:keep-all;line-height:1.55}
+.rv-brief p{margin:6px 0}
+.rv-brief p+p{border-top:1px dashed var(--t-line-strong);padding-top:10px}
+.rv-dates{display:flex;gap:8px;margin:8px 0 16px}
+.rv-dates button{flex:1;min-height:44px}
+.rv-dates button[aria-pressed=true]{background:var(--t-text);color:var(--t-surface)}
+.rv-panel .rv-project button{line-height:1.6;padding:9px 4px}
+.rv-advice{padding:8px;border:1px dashed var(--t-line-strong);word-break:keep-all}
+.rv-panel .primary{min-height:44px}
+.rv-schedule{display:grid;gap:4px;min-width:0;margin:4px 0}
+.rv-schedule>div{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;border-inline-start:3px solid var(--orange,#ff9066);background:var(--t-surface-2);padding:8px 10px;line-height:1.45;font-size:12px;word-break:keep-all}
+.rv-schedule>div>span{font-family:var(--font-num);white-space:nowrap}
+.rv-schedule>div>b{flex:1 1 10em}
+.rv-schedule>div>small{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+.rv-schedule>div.is-today>small{color:var(--orange,#ff9066)}
+.wg .rv-schedule,.bk-week .rv-schedule{margin:0 0 4px}
+
+.rv-intervene,.rv-response{border-top:1px dashed var(--t-line-strong);margin-top:14px;padding-top:12px}
+.rv-intervene{display:grid;gap:8px}
+.rv-intervene button{min-height:44px;white-space:normal;word-break:keep-all;text-align:left;line-height:1.55;padding:10px 12px}
+.rv-intervene small{color:var(--t-muted)}
+.rv-response p:first-child{font-family:inherit;margin:0 0 12px}
