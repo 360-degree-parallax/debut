@@ -37,6 +37,7 @@ import './home.css';
 import './dayhand.css';
 import './practice-result.css';
 import './work-summary.css';
+import './studio-events.css';
 import './cardboard.css';
 import './post.css';
 import './office.css';

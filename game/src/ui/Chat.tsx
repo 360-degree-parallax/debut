@@ -1,3 +1,5 @@
+import {promiseStory} from '../core/fandom-promise';
+import {answerFandom, fandomReplies, replyHints} from '../core/fandom-reply';
 import {openTicket,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
 import {SundayTicket,TicketAnswers} from './SundayTicket';
 import {lunchThread,pollId,saturday,saturdayMorning,startLunch} from '../core/day6';
@@ -145,6 +147,16 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     const a = out[j];
     if (a && a.from === b.from && a.text === b.text) out.splice(i, 1);
   }
+  const followups = fandomReplies(s,room);
+  const choicesFor = (anchor:string|null) => followups.filter(row=>row.anchor===anchor).map(row=>
+    <div key={row.key} class="sunday-answers" role="group" aria-label={anchor?'후일담 답장':'승재에게 먼저 연락하기'}>
+      <small>{anchor?'후일담 답장':'아까 못다 한 얘기 · 승재에게 먼저 연락하기'}</small>
+      {row.options.map((option,i)=><button key={i} class="chat-opt" disabled={!!typing}
+        onClick={()=>run(x=>answerFandom(x,room,row.key,i,anchor===null))}>
+        {option.text}<small class="fx">{replyHints[option.effect as keyof typeof replyHints]}</small>
+        {promiseStory(option) && <small class="fx">약속 · {promiseStory(option)?.when==='today'?'오늘 홈에서':'내일'} · {promiseStory(option)?.title}</small>}
+      </button>)}
+    </div>);
   const waiting = threads.find((t) => t.status === 'wait' && t.kind !== 'call');
   const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
   const name = roomName(s, room);
@@ -274,6 +286,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
               {b.meta===pollId ? <SaturdayPoll s={s} run={run} onVote={()=>setVotedHere(true)}/> :
               <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />}
+              {b.msg && choicesFor(b.key)}
               {pendingTicket&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
               {pendingTicket&&b.thread?.id===ticketId&&b.kind==='photo'&&<>
                 <div class="sunday-inner">{sunday.after.map(line=><p key={line}>{line}</p>)}</div>
@@ -286,6 +299,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         })}
         {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
         {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
       {plan&&!typing&&<div class="chat-opts">

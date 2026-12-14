@@ -42,7 +42,8 @@ export interface FixedIntroView {
   /** step 'name' · 'named'일 때만(이름 칸 글 · 카드) */
   name?: { placeholder: string; confirm: string; maxLen: number; title: string; text: string };
 }
-const TEAM_CARD = (OPENING_TEXT.select as unknown as { teamCard: { lead: string[]; greet: Record<string, string[]> } }).teamCard;
+// 불러오는 순서가 돌아 opening이 아직 안 읽혔을 수 있어 쓸 때 읽음
+const teamCard = () => (OPENING_TEXT.select as unknown as { teamCard: { lead: string[]; greet: Record<string, string[]> } }).teamCard;
 
 /** 소개 화면이 열려야 하나(새 저장 · 연습생기 · 아직 안 마침). 아니면 null. */
 export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView | null {
@@ -68,11 +69,11 @@ export function fixedIntroView(st: GameState, R: Rules = RULES): FixedIntroView 
     };
   }
   return {
-    step: 'greet', script: !!f.script, narration: TEAM_CARD.lead[0] ?? '',
+    step: 'greet', script: !!f.script, narration: teamCard().lead[0] ?? '',
     lines: [],
     members: st.members.map((m) => ({
       id: m.id, name: m.name, position: m.position ?? null, face: faceSpec(m.id),
-      greet: (f.script ? tutCardGreet(st, m.id) : null) ?? fill((TEAM_CARD.greet[m.id] ?? TEAM_CARD.greet['default']!)[0]!, m.name),
+      greet: (f.script ? tutCardGreet(st, m.id) : null) ?? fill((teamCard().greet[m.id] ?? teamCard().greet['default']!)[0]!, m.name),
     })),
     open: shortIntro(st) ? '첫 일정 잡기' : st.naming?.group ? TUT.greet.open : TUT.greet.nameGroup, skip: TUT.door.skip,
   };

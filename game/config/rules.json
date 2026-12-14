@@ -1,4 +1,5 @@
 {
+  "studioEvents": { "value": { "firstWeek": 3, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간" },
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
   "practiceTags": { "value": { "steady": 4, "rapid": 22 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
   "vigor": {
@@ -418,6 +419,38 @@
           "feePremium": 0.5,
           "popularAt": 60,
           "performanceAt": 60,
+          "response": {
+            "promise": {
+              "nextDays": 1,
+              "keep": { "rapport": 2, "chemi": 1, "guard": 0 },
+              "cancel": { "rapport": -2, "chemi": 0, "guard": 1 }
+            },
+            "reply": {
+              "trust": { "r": 2 }, "warm": { "c": 2 }, "ease": { "r": 1, "c": 1, "g": -1 },
+              "guard": { "r": -1, "g": 1 }, "early": { "r": 2, "g": -1 }
+            },
+            "followupDays": { "T01": 1, "T02": 1, "T03": 3, "T20": 1 },
+            "notice": { "opinion": 2, "likes": 0.8 },
+            "team": { "opinion": 1, "fandom": 1, "combi": 1, "likes": 1.3 },
+            "protect": { "rapport": 2, "mental": 3 },
+            "wait": { "rapport": -1 }
+          },
+          "brand": { "appealWeight": 0.7, "renewAt": 50, "renewBonus": 0.15,
+            "tiers": [{ "at": 80, "months": 3, "multiple": 2.7 }, { "at": 60, "months": 2, "multiple": 1.8 }] },
+          "release": {
+            "delay": { "advert": 2, "acting": 5, "editing": 3, "lyrics": 6, "music": 7 },
+            "solidAt": 40,
+            "fandom": {
+              "delay": 1, "lead": 12, "recentDays": 35,
+              "team": { "popularity": 2, "fandom": 2, "opinion": 0, "core": 0, "likes": 1.5 },
+              "solo": { "popularity": 1, "fandom": 0, "opinion": 0, "core": 2, "likes": 1.2 },
+              "split": { "popularity": 1, "fandom": 0, "opinion": -2, "core": 1, "likes": 1.8 }
+            },
+            "quiet": { "gain": 1, "likes": 0.6 },
+            "solid": { "gain": 3, "likes": 1.2 },
+            "hit": { "gain": 6, "likes": 2.4 }
+          },
+          "field": { "take": { "score": 8, "stamina": -4 }, "learn": { "score": 3, "skill": 1 }, "trust": { "score": 2, "rapport": 1 } },
           "performanceSkill": { "advert": "allure", "acting": "stage", "editing": "comm", "lyrics": "rap", "music": "vocal" },
           "severeGap": 2,
           "severeTrust": -2,
@@ -443,7 +476,7 @@
         ]
       },
       "status": "가안",
-      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 개인 활동 현장 효과는 04-scenario/project-field.md. 공개일과 반응은 04-scenario/project-release.md. 흥행 후 팬덤은 04-scenario/project-fandom.md. 의류 전속 조건은 04-scenario/project-brand.md. 팬덤 갈등 대응은 04-scenario/fandom-response.md. 개인 LINK 후일담은 04-scenario/fandom-followup.md. 후일담 답장 효과는 04-scenario/fandom-reply.md. 약속 일정과 관계 효과는 04-scenario/fandom-promise.md. 금액은 게임용 가안."
     },
     "suspects": {
       "value": [

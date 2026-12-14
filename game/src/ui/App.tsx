@@ -1,4 +1,11 @@
+import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
+import {currentPromise} from '../core/fandom-promise';
+import {FandomPromise} from './FandomPromise';
+import {currentResponse} from '../core/fandom-response';
+import {FandomResponse} from './FandomResponse';
+import {currentField} from '../core/personal-settlement';
+import {ProjectField} from './ProjectField';
 import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
@@ -214,7 +221,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
     }
@@ -235,7 +242,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
-      if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
+      if (whole > 0) {
+        acc -= whole;
+        if (!practiceVisible.current && hasPracticeScript(st.current)) return;
+        const step = readableMinutes(st.current, whole);
+        if (step > 0) { act.tick(st.current, step); redraw(st.current.phase !== 'running'); }
+      } // 일이 끝나면 바로 저장
     }, 250);
     return () => clearInterval(id);
   }, [speed]);
@@ -263,6 +275,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const mailLock = postLock(s);
   const tabLocked = (t: Tab) => (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
   const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
+  const practiceVisible = useRef(false);
+  practiceVisible.current = tab === 'today' && !storePage && !attPop;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
     if (t.tab === 'chat' && chatLocked) return;
@@ -337,7 +351,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const todo = pick ? pick.rows.map((k) => ({ key: k, text: k === 'mock' ? SIGNPOST_TEXT.mock.row : MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
   // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
-  const anyModal = !!(pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const field = currentField(s);
+  const response = currentResponse(s);
+  const promise = tab==='today' || s.week?.phase==='running' ? currentPromise(s) : undefined;
+  const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> : response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
+  const anyModal = !!(fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
@@ -359,7 +377,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
-    : lifeAct;
+    : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={!!storePage} />
@@ -420,7 +438,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         : urgent
         ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
-        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />}
+        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : fieldModal ?? (!chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />)}
     </div>
   );
 }

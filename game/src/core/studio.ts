@@ -1,5 +1,5 @@
-import {drawStory,reached} from './weekly-missions';
-import {currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
+import {reached} from './weekly-missions';
+import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
 import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
@@ -32,6 +32,7 @@ export type StudioState = {
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
+  stories?:import("./studio-events").Entry[];
   moments?:{day:number;index:number}[];
   mission?:MissionWeek; priorSlate?:string[]; seenRequests?:number[];
   groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
@@ -146,7 +147,7 @@ function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
 }
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
-  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,priorSlate:prev?.mission?.slate.ids??prev?.priorSlate,
+  const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,stories:structuredClone(prev?.stories),priorSlate:prev?.mission?.slate.ids??prev?.priorSlate,
     seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
   if(personalDay(s))return {...w,day:s.day,jobs:[]};
   if(w.day===s.day)return w;
@@ -321,7 +322,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
 export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   if(interactive&&s.day===2&&s.firstWeek08?.day3&&s.firstWeek08.day3!=='plan')return false;
-  if(w.mission&&(w.mission.intro||w.mission.editing||(!w.mission.selected&&w.mission.slate.ids.some(id=>!w.mission!.blocked.includes(id)))))return false;
+  if(missionPending(w)||(s.studio?.week===w.week&&missionPending(s.studio)))return false;
   if(issue(s,w,R))return false;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const split=interactive&&s.day===1&&shortIntro(s)&&!!firstJoint(s,R)&&w.jobs.length===1;
@@ -381,20 +382,11 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   }
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
   settle(s,w,R);
-  if(w.week>0&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
+  if(w.week>0&&(!w.mission||w.week===1)&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
     const eligible=ST.pairs.map((p,i)=>!w.moments?.some(x=>x.index===i)&&
       !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&
       w.receipts.reduce((n,x)=>n+(x.day===s.day&&x.parallel[p.a]===p.mode&&x.parallel[p.b]===p.mode?x.minutes:0),0)>=R.studio.pairMinutes);
-    let index=eligible.indexOf(true);
-    if(w.week>=2&&w.mission){
-      const prior=[...(w.history??[]),...(w.moments??[]).map(x=>x.index)];
-      const counts=new Map<string,number>();
-      for(const i of prior){const lead=ST.pairs[i]?.a;if(lead)counts.set(lead,(counts.get(lead)??0)+1)}
-      const picked=drawStory([w.mission.slate.seed,w.week,w.mission.selected,r.event.id].join('/'),
-        ST.pairs.map((p,i)=>({id:String(i),lead:p.a,eligible:!!eligible[i]})),
-        new Set(prior.map(String)),counts,ST.pairs[prior.at(-1)??-1]?.a);
-      index=picked?Number(picked.id):-1;
-    }
+    const index=eligible.indexOf(true);
     if(index>=0)(w.moments??=[]).push({day:s.day,index});
   }
 }

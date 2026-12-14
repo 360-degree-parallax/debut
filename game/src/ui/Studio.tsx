@@ -1,4 +1,4 @@
-import {missionName,missionHint,fridayOption} from '../core/mission-flow';
+import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
@@ -27,6 +27,8 @@ import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
+import {studioMotion} from './bodyPath';
+import {useStillArt} from './Illust';
 import {BodySprite} from './BodySprite';
 import {OfferCards} from './OfferCards';
 import {effectLines,settleView} from '../core/offer-card';
@@ -41,8 +43,9 @@ const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60
 const ids=['T01','T02','T03','T20'];
 import map from '../../data/studio-map.json';
 
-export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
+export function StudioScene({s,w,j,onPick,selected,speaker,cue}:{speaker?:string;cue?:string;s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
   const [tab,setTab]=useState('');
+  const calm=useStillArt();
   const chips=memberChips(s,R);
   const practice=s.minute>=map.nightAt?'night':'day';
   const base=map.rooms.find(r=>j&&(r.tasks.includes(j.task)||r.tasks.includes(j.task+':'+j.approach)))?.id??practice;
@@ -65,11 +68,18 @@ export function StudioScene({s,w,j,onPick,selected}:{s:GameState;w:StudioState;j
       {people.map(({m,i,mode,room,away})=>{
         if(room!==current.id)return null;
         const idx=ids.indexOf(m.id),row=idx+4*modes.indexOf(mode);
+        const task=j && !away && participants(s,j).includes(m.id) ? j.task : undefined;
+        const motion=studioMotion(mode,task);
+        const talking=speaker===m.id || (!speaker && motion==='talk' && j?.members[0]===m.id);
+        const art=talking?'talk':motion==='talk'?'idle':motion;
+        const showCue=cue===m.id && !away;
         const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
         return <button key={m.id} type="button" data-action={mode} data-away={!!j&&participants(s,j).length>0&&!participants(s,j).includes(m.id)} data-selected={selected===m.id} onClick={()=>onPick(m.id)}
           style={{left:left+'%',width:100/people.length+'%'}}>
-          {idx<0?<BodySprite id={m.id}/>:<i style={{backgroundImage:'url('+portraitUrl('studio/moves.webp')+')',backgroundPositionY:row*100/15+'%'}}/>}
-          <span>{m.name}<small>{away?map.away:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
+          {idx<0 || art!=='vocal' || showCue || calm
+            ? <BodySprite id={m.id} className="st-body" motion={art} signature={showCue}/>
+            : <i style={{backgroundImage:'url('+portraitUrl('studio/moves.webp')+')',backgroundPositionY:row*100/15+'%'}}/>}
+          <span>{m.name}<small>{away?map.away:motion==='talk'?'대화':motion==='rest'?action.rest:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
         </button>})}
     </div>
     <small class="st-caption">{j?taskDef(j.task)?.name:map.idle}{people.filter(p=>p.room!==current.id).map(p=>'　'+p.m.name+' · '+map.rooms.find(r=>r.id===p.room)?.name)}</small>
@@ -121,6 +131,13 @@ export function StudioLog({s}:{s:GameState}){
   <details class="st-log" open={studioDay(s)===6&&s.phase==='night'}>
     <summary>{summary(w,studioDay(s)===6&&s.phase==='night')}</summary>
     {reunions.filter(x=>x!==tonight).map(x=><p key={x.id} style={{whiteSpace:'pre-line'}}>DAY {x.reunion!+1} · {name(s,x.id)}　{reunionText(x)}</p>)}
+    {!!w.stories?.length&&<details class="se-log"><summary>퇴근 전 이야기 · {w.stories.length}편</summary>
+      {[...w.stories].reverse().map(e=>{
+        const a=e.answer===undefined?undefined:e.options?.[e.answer];
+        return <details key={e.id}><summary>DAY {e.day+1}　{e.title}{e.parent?' · 후속':''}</summary>
+          <p>{e.body}</p>{a&&<><b>{a.label}</b><p>{a.result}</p></>}</details>;
+      })}
+    </details>}
     <Growth s={s} w={w}/>
     {!todayExtra&&!c?.formation&&w.checkIn?.answer&&<p>DAY {w.checkIn.day+1} · {ST.interrupts[w.goal]!.who}　{w.checkIn.done?extraText:w.checkIn.answer==='no'?'원래 일정대로 진행':s.phase==='running'&&s.day===w.checkIn.day?'추가 일정 대기 중':'추가 일정 미완료'}</p>}
     {moments.filter(x=>x!==today).map(x=><p>DAY {x.day+1} · {momentText(x.index)}</p>)}
@@ -169,7 +186,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   const intro=w.week===0;
   const first=jobs[selected]??jobs[0]??joint?.job;
   const put=(next:StudioState)=>run(x=>setError(saveEdit(x,w,next,R)));
-  const friday=fridayOption(s,w,R);
+  const reviewFriday=fridayReview(s,w,R),friday=reviewFriday?.jobs;
   const [adding,askFriday]=useState(false);
   const removal={...w,jobs:jobs.filter((_,i)=>i!==drop)};
   const removeCost=drop>=0?editCost(s,w,removal,R):null;
@@ -191,8 +208,13 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   return <div class="studio">
     {w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}>{missionName(w)}　·　목표 변경　›</button>}
+    {w.mission?.selected&&(w.plan||w.receipts.length>0||d!==0)&&<details class="wm-proof">
+      <summary>{missionName(w)}　·　{missionHint(w)}</summary>
+      <p>{missionEvidence(w)}</p>
+    </details>}
+    {reviewFriday?.reason&&<small>오후 추가 불가 · {reviewFriday.reason}</small>}
     {friday&&<div class="st-box"><b>오늘 오후 · {w.goal===0?'합동 영상 재촬영':taskDef(friday.at(-1)!.task)?.name}</b>
-      {adding?<><small>{taskMinutes(friday.at(-1)!)}분 · 기력 {energyCost(s,friday.slice(-1),R)} · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
+      {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 기력 {energyCost(s,friday.slice(-1),R)} · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
     {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}

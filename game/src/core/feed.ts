@@ -1078,3 +1078,26 @@ export function setFav(st: GameState, R: Rules, fan: string, on: boolean): void 
   const a = ensureFeed(st, R).fans.find((f) => f.id === fan);
   if (a) a.fav = on;
 }
+
+/** 개인 활동 공개. 작성할 팬이 쉬는 날에도 BUZZ에는 공개 소식이 남는다. */
+export function feedProject(st: GameState, R: Rules, job: string, member: string,
+  copy: { author: string; text: string; lines: string[]; buzz: string }, tag: BuzzTag, mult: number) {
+  if (!feedOpen(st, R)) return;
+  const fs = ensureFeed(st, R);
+  const fan = fs.fans.find(a => a.id === copy.author && (a.stage === 'core' || a.stage === 'steady')
+    && (a.busyUntil === null || a.busyUntil < st.day));
+  const sig = addSignal(st, R, 'project_' + job, [member], fan ? copy.text : null, {}, undefined,
+    { subjects: { photo: [], pointed: [member], author: null, scope: 'member' } });
+  if (!sig) return;
+  sig.buzz = copy.buzz;
+  addBuzz(st, R, tag, copy.buzz, sig.id);
+  if (fan) addPost(st, R, { at: abs(st), kind: 'fan', author: fan.id, photo: null,
+    text: copy.text, likes: likesFor(st, R, 'fan', mult), lines: copy.lines, signal: sig.id, sigId: sig.id });
+}
+
+/** 분량 논쟁에 대한 회사의 긴급 게시물. 정기 예약 글과 별도로 처리한다. */
+export function feedResponse(st: GameState, R: Rules, text: string, photo: string | null, lines: string[], mult: number) {
+  if (!feedOpen(st,R)) return;
+  addPost(st,R,{ at: abs(st), kind: 'official', author: 'official', photo, text,
+    likes: likesFor(st,R,'official',mult), lines: [...lines], signal: null });
+}

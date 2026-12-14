@@ -34,3 +34,5 @@
  .wm-vn .wm-routes button{font-size:14px;line-height:1.3;padding:4px 6px}
  .wm-vn .wm-routes small{font-size:12px}
 }
+.wm-proof summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600}
+.wm-proof p{margin:0 0 8px;color:var(--t-text);font-size:13px}

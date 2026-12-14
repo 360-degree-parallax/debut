@@ -1,0 +1,104 @@
+import {expect,it} from 'vitest';
+import scripts from '../data/fandom-reply.json';
+import {RULES as R, TEST_FIXTURE as F} from '../src/core/config';
+import {newGame} from '../src/core/setup';
+import {ensureChat} from '../src/core/chat';
+import {advanceDays} from '../src/core/day';
+import {scheduleFollowup, deliverFollowups} from '../src/core/fandom-followup';
+import {answerFandom, fandomReplies} from '../src/core/fandom-reply';
+import {currentResponse,respond,dismissResponse} from '../src/core/fandom-response';
+import {deserialize,serialize} from '../src/core/save';
+
+const ids=['T01','T02','T03','T20'] as const;
+const jobs=['advert','acting','editing','lyrics','music'] as const;
+function setup(){
+  const s=newGame(9,[...ids],R,F);
+  s.day=34;
+  s.company.debutDay=0;
+  s.calendar={day0Weekday:0,comebacks:[]};
+  for(const r of Object.values(s.rel.mgr)) r.rapport=r.chemi=r.guard=30;
+  return s;
+}
+for(const id of ids) for(const topic of ['notice','team','protect',...jobs] as const) {
+  it.each([0,1])(id+' '+topic+' · 답장 %i',i=>{
+    const s=setup();
+    const action=topic==='notice'||topic==='team'||topic==='protect'?topic:'wait';
+    const job=topic==='notice'||topic==='team'||topic==='protect'?'editing':topic;
+    scheduleFollowup(s,id,job,action);
+    advanceDays(s,id==='T03'?3:1,R,F);
+    const row=fandomReplies(s,id)[0]!;
+    expect(row.options).toEqual(scripts.answers[id][topic]);
+    expect(row.anchor).toBe(s.inbox.filter(m=>m.id.startsWith(row.key)).at(-1)?.id);
+    expect(answerFandom(s,id,row.key,2,false)).toBe(false);
+    expect(answerFandom(s,id,row.key,i,true)).toBe(false);
+    const other=ids.find(x=>x!==id)!;
+    expect(answerFandom(s,other,row.key,i,false)).toBe(false);
+    const before=deserialize(serialize(s));
+    expect(answerFandom(s,id,row.key,i,false)).toBe(true);
+    const saved=deserialize(serialize(s));
+    const chosen=row.options[i]!;
+    const t=saved.chat!.threads.find(t=>t.id==='answered:'+row.key)!;
+    expect(t.lines.filter(l=>!l.kind).map(l=>l.text)).toEqual([chosen.text,...chosen.reply]);
+    expect(t.lines[0]!.from).toBe('manager');
+    expect(t.lines[1]!.from).toBe(id);
+    expect(t.lines.at(-1)!.kind).toBe('result');
+    expect(t.lines.at(-1)!.text).toMatch(/호감도|신뢰도|경계심/);
+    expect(saved.rel.mgr[other]).toEqual(before.rel.mgr[other]);
+    const rel=saved.rel.mgr[id]!, initial=before.rel.mgr[id]!;
+    expect(Math.sign(rel.rapport-initial.rapport)).toBe(chosen.effect==='guard'?-1:chosen.effect==='warm'?0:1);
+    expect(rel.chemi-initial.chemi).toBe(chosen.effect==='warm'?2:chosen.effect==='ease'?1:0);
+    expect(rel.guard-initial.guard).toBe(chosen.effect==='guard'?1:chosen.effect==='ease'?-1:0);
+    expect(saved.feed).toEqual(before.feed);
+    expect(fandomReplies(saved,id)).toEqual([]);
+    const snapshot=serialize(saved);
+    expect(answerFandom(saved,id,row.key,1-i,false)).toBe(false);
+    expect(serialize(saved)).toBe(snapshot);
+  });
+}
+it.each(jobs)('승재에게 먼저 연락하면 다음 날 재촉하지 않음 · %s',job=>{
+  const s=setup();
+  s.processed.push('published:personal:fandom:33:'+job+':T01:split');
+  const key=currentResponse(s)!.key;
+  expect(respond(s,key,'wait')).toBe(true);
+  dismissResponse(s,key);
+  const row=fandomReplies(s,'T01')[0]!;
+  expect(row.options).toEqual([scripts.early[job]]);
+  const before={...s.rel.mgr.T01!};
+  expect(answerFandom(s,'T01',row.key,0,true)).toBe(true);
+  expect(s.rel.mgr.T01!.rapport).toBeGreaterThan(before.rapport);
+  expect(s.rel.mgr.T01!.guard).toBe(before.guard-1);
+  const loaded=deserialize(serialize(s));
+  advanceDays(loaded,1,R,F);
+  expect(loaded.inbox.some(m=>m.id.startsWith(row.key))).toBe(false);
+  expect(fandomReplies(loaded,'T01')).toEqual([]);
+});
+it('같은 방의 이전 대화, 닫힌 방, 시점이 지난 선연락을 구분',()=>{
+  const s=setup();
+  scheduleFollowup(s,'T01','lyrics','wait');
+  const first=fandomReplies(s,'T01')[0]!;
+  s.day++;
+  deliverFollowups(s);
+  expect(answerFandom(s,'T01',first.key,0,true)).toBe(false);
+  scheduleFollowup(s,'T01','acting','team');
+  s.day++;
+  deliverFollowups(s);
+  const chat=ensureChat(s);
+  chat.closed.T01=s.day;
+  expect(answerFandom(s,'T01',first.key,0,false)).toBe(false);
+  delete chat.closed.T01;
+  expect(fandomReplies(s,'T01')).toHaveLength(2);
+  expect(answerFandom(s,'T01',first.key,0,false)).toBe(true);
+  expect(fandomReplies(s,'T01')[0]?.options).toEqual(scripts.answers.T01.team);
+});
+it('관계 상한과 하한, 팀을 떠난 멤버',()=>{
+  const s=setup();
+  scheduleFollowup(s,'T01','advert','wait');
+  const key=fandomReplies(s,'T01')[0]!.key;
+  const back=deserialize(serialize(s));
+  back.members=back.members.filter(m=>m.id!=='T01');
+  expect(answerFandom(back,'T01',key,0,true)).toBe(false);
+  s.rel.mgr.T01!.rapport=100;
+  s.rel.mgr.T01!.guard=0;
+  expect(answerFandom(s,'T01',key,0,true)).toBe(true);
+  expect(s.rel.mgr.T01).toMatchObject({rapport:100,guard:0});
+});

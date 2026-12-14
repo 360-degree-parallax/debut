@@ -112,3 +112,7 @@
 
 /* 375 폭: 요일 칸 7개가 44px 아래로 줄지 않게 칸 사이를 좁힘(320은 위에서 두 줄로 접음) */
 @media (min-width: 360px) and (max-width: 389px) { .studio .st-days { gap: 1px; } }
+.st-scene .st-body { display:block; width:64px; max-width:100%; filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)) }
+.st-body img { width:100%; height:auto }
+.a2 .st-body { max-width:min(100%,11dvh) }
+.a2.pending .st-body { max-width:min(100%,8dvh) }

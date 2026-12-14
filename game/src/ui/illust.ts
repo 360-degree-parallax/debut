@@ -34,7 +34,7 @@ export function guessMood(text: string | undefined, cfg: AliasCfg = ALIAS_CFG): 
 export function expressionFile(id: string, mood?: string, cfg: AliasCfg = ALIAS_CFG): string | null {
   const p = cfg.people[id];
   if (!p) return null;
-  return p[commonExpr(mood, cfg)] ?? p.neutral ?? null;
+  return (mood ? p[mood] : undefined) ?? p[commonExpr(mood, cfg)] ?? p.neutral ?? null;
 }
 /** 일러스트 경로(public 기준). 대상이 아니거나 파일이 목록에 없으면 null. 표정 파일만 없으면 neutral로 한 번 더 시도. */
 export function illustFor(id: string, mood?: string, has: Has = hasArt, cfg: AliasCfg = ALIAS_CFG): string | null {
