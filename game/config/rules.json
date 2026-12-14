@@ -3222,6 +3222,7 @@
     "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님)",
     "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-voice-v5.1.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
     "privateMinStage": { "value": 2, "status": "가안", "source": "§07 현재 구현과 관계 조건 — 사적 호칭 후보는 관계 단계 2 이상. 단계 값은 기획안, 크기 미정" },
+    "thirdMinStage": { "value": 3, "status": "가안", "source": "사용자 2026-12-14 — 다른 사람에게 매니저를 「우리 매니저(님)」처럼 말하는 것은 관계 3단계부터(사적 호칭 문턱 privateMinStage와 따로)" },
     "weightStage": { "value": 4, "status": "확정", "source": "§07 AI 호칭 사용 비중 — 최고 친밀도에서 사적 호칭을 허용한 여성 매니저 기준 초기값" },
     "familiar": {
       "value": { "T02": "매니저님", "T01": "매니저님", "T03": "맨님", "T20": "매니저님" },

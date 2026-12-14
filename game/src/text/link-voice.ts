@@ -10,6 +10,7 @@ export interface AddressOption { text: string; w: number; when: string[] }
 export interface LinkVoiceRules {
   firstTeam: string[];
   privateMinStage: number;
+  thirdMinStage: number;
   weightStage: number;
   familiar: Record<string, string>;
   addressWeights: Record<string, AddressOption[]>;
@@ -95,7 +96,7 @@ export function pickAddress(id: string, c: AddressCtx, R: Rules, roll: number): 
   if (id === 'T02' && c.teased && c.channel !== 'group' && c.channel !== 'official' && c.tone !== 'serious' && c.managerName) return `${c.managerName} 씨`; // 앞선 장난에 대한 답으로만
   if (c.form === 'third') {
     const t = R.linkVoice.third[id];
-    if (t && c.managerFemale && c.channel !== 'official' && c.stage >= R.linkVoice.privateMinStage && (!t.kin || privateAllowed({ ...c, channel: c.channel === 'face' ? 'face' : 'dm' }, R))) return t.text;
+    if (t && c.managerFemale && c.channel !== 'official' && c.stage >= R.linkVoice.thirdMinStage && (!t.kin || privateAllowed({ ...c, channel: c.channel === 'face' ? 'face' : 'dm' }, R))) return t.text;
     return MGR;
   }
   const opts = addressOptions(id, c, R);

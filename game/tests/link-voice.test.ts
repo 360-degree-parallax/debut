@@ -101,6 +101,9 @@ describe('매니저 호칭 · 멤버별', () => {
     expect(pick('T20', { form: 'third', permit: 'none' })).toBe('매니저님');
     expect(pick('T20', { form: 'third', channel: 'official' })).toBe('매니저님');
     expect(pick('T20', { form: 'third', stage: 0 })).toBe('매니저님');
+    // 제삼자 지칭(우리 매니저 등)은 관계 3단계부터 — 사용자 2026-12-14
+    expect(pick('T20', { form: 'third', stage: 2 })).toBe('매니저님');
+    expect(pick('T20', { form: 'third', stage: 3 })).toBe('우리 누나');
   });
   it('음성 카드: 기본은 매니저님, 허용을 기억하면 바뀌고 다른 멤버는 그대로', () => {
     const st = start();
