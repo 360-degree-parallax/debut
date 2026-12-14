@@ -1,7 +1,9 @@
+import { CashReview, Signature, SettlementNotes } from './Review';
+import { movePick } from '../core/review';
 // 월말 노트북(con-05-opening §4). 월말 밤에 열리고, 닫아야 다음 날로 간다. 수첩(멤버 수첩, App.tsx Notebook)과 다른 것.
 // 숨김 값(대표 성향 이름 · 관계 숫자 · 점수 · 신임 변화량)은 보여 주지 않는다. 엔진이 만든 글과 돈 숫자만.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useState, useRef } from 'preact/hooks';
 import './monthreport.css';
 import { play } from './sfx';
 import { idolBadge } from '../core/idol';
@@ -29,6 +31,8 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const n = view?.count ?? 3;
   const hasPrev = (s.reports ?? []).some((r) => r !== rep && r.submit);
   const sub = view?.submitted ?? null;
+  const sheet = useRef<HTMLElement>(null);
+  useEffect(() => { if (sub) sheet.current?.scrollIntoView({block:"start"}); }, [!!sub]);
   const toggle = (c: TopicView) => {
     const at = picks.findIndex((x) => x.kind === c.kind);
     if (at >= 0) setPicks(picks.filter((x) => x.kind !== c.kind));
@@ -43,7 +47,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
     <div class="mbook mr">
       {view ? (
         <div class="mr-desk">
-          <article class={`mr-sheet ${sub ? 'sealed' : ''}`} aria-label={U.title}>
+          <article ref={sheet} class={`mr-sheet ${sub ? 'sealed' : ''}`} aria-label={U.title}>
             <header class="mr-top">
               <div class="mr-titles">
                 <h2 class="mr-title">{U.title}</h2>
@@ -56,17 +60,23 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
                 </div>
               </div>
             </header>
+            <CashReview book={rep.book}/>
             {view.carryHead && <p class="mr-carry">{view.carryHead}</p>}
             <h3 class="mr-headline">
               {lines[0] ? <><span class="mr-tag">{U.headline}</span>{lines[0].text}</> : <span class="mr-empty">{U.empty}</span>}
             </h3>
-            <ol class="mr-items">
+            <ol class="mr-items" aria-live="polite">
               {Array.from({ length: n }, (_, i) => {
                 const l = lines[i];
-                return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{l.text}</> : <span class="mr-empty" aria-hidden="true">—</span>}</li>;
+                return <li key={i} class={l ? '' : 'slot'}>{l ? <><b class="mr-kind">{l.name}</b>{i === 0 ? "제목으로 보고" : l.text}
+                  {!sub && <div class="rv-move">
+                    <button disabled={!i} aria-label={l.name+' 위로'} onClick={()=>setPicks(movePick(picks,i,-1))}>↑</button>
+                    <button disabled={i===lines.length-1} aria-label={l.name+' 아래로'} onClick={()=>setPicks(movePick(picks,i,1))}>↓</button>
+                    <button onClick={()=>setPicks(picks.filter(p=>p.kind!==l.kind))}>{l.name} 빼기</button>
+                  </div>}</> : <span class="mr-empty" aria-hidden="true">—</span>}</li>;
               })}
             </ol>
-            {sub && <p class="mr-memo"><span class="mr-memo-from">{U.approverCeo}</span>{sub.memo}</p>}
+            {sub && <Signature memo={sub.memo} stamp={sub.stamp}/>}
           </article>
         </div>
       ) : (
@@ -74,8 +84,8 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
       )}
       {view && !sub && (
         <section class="mr-pick" aria-label={U.pickHead}>
-          <p class="mr-pick-head">{U.pickHead}</p>
-          <p class="mr-hint">{U.pickHint}</p>
+          <p class="mr-pick-head">보고할 항목을 골라 주세요.　{picks.length} / {n}</p>
+          <p class="mr-hint">맨 위 문장이 제목이 돼요. 보고서에서 순서를 바꿀 수 있어요.</p>
           <ul class="mr-cards">
             {view.topics.map((c) => {
               const at = picks.findIndex((x) => x.kind === c.kind);
@@ -85,7 +95,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
                 <li key={c.kind} class={`mr-card ${on ? 'on' : ''}`}>
                   <button class="mr-card-btn" aria-pressed={on} disabled={full} onClick={() => toggle(c)}>
                     <span class="mr-order" aria-hidden="true">{on ? at + 1 : ''}</span>
-                    <span class="mr-card-body"><b class="mr-kind">{c.name}</b><span class="mr-card-text">{c.text}</span>{c.fact && <span class="mr-fact">{c.fact}</span>}</span>
+                    <span class="mr-card-body"><b class="mr-kind">{c.name}</b><span class="mr-card-text">{on && picks[at]?.way==='spin' ? c.spinText : c.text}</span>{c.fact && <span class="mr-fact">{c.fact}</span>}</span>
                   </button>
                   {on && c.spinnable && (
                     <div class="mr-ways" role="radiogroup" aria-label={U.wayHead}>
@@ -104,21 +114,25 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
           </div>
         </section>
       )}
-      <div class="mr-act">
-        {view && !sub
-          ? <button class="primary wide" disabled={picks.length !== n} onClick={submit}>{U.submit}</button>
-          : <button class="primary wide" disabled={pending > 0} onClick={() => run((x) => act.closeNotebook(x))}>노트북 닫기</button>}
-        {pending > 0 && <p class="hint">{U.settleLocked}</p>}
-      </div>
+      {view && !sub && <div class="mr-act">
+        <button class="primary wide" disabled={picks.length !== n} onClick={submit}>{U.submit}　{picks.length} / {n}</button>
+      </div>}
       {rep.notes.map((t) => <p key={t} class="mb-note">{t}</p>)}
       <section class="mr-attach" aria-label={U.attach}>
         <h3 class="mr-attach-head">{U.attach}</h3>
         <Attach label="회사 장부" sum={<Sum v={total(rep.book.in) - total(rep.book.out)} />}><Book rep={rep} /></Attach>
         <Attach label="회사 손익" sum={sheetNet === null ? undefined : <Sum v={sheetNet} />}><CompanyBook s={s} /></Attach>
-        <Attach label="정산서" flag={pending > 0} open={pending > 0} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
+        {(!view || sub) && <>
+        <SettlementNotes s={s} rep={rep}/>
+        <Attach label="정산서" flag={pending > 0} open={pending > 0 || !!sub && !!rep.sheets?.length} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
+        </>}
         <Attach label="이달의 아이돌"><Idols s={s} rep={rep} /></Attach>
         <Attach label="목표 장부" sum={<span class="mr-att-sum num">{rep.goals.filter((g) => g.done && !g.locked).length}/{rep.goals.filter((g) => !g.locked).length}</span>}><Goals rep={rep} /><Alumni s={s} /></Attach>
       </section>
+      {(!view || sub) && <div class="mr-act">
+        {pending > 0 && <p class="hint">{U.settleLocked}</p>}
+        <button class="primary wide" disabled={pending > 0} onClick={() => run((x) => act.closeNotebook(x))}>노트북 닫기</button>
+      </div>}
     </div>
   );
 }
@@ -172,8 +186,9 @@ function Book({ rep }: { rep: MonthReport }) {
 }
 
 function Settle({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
-  const has = !!rep.sheets;
-  useEffect(() => { if (!has) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [has]); // 정산 숫자가 보일 때 한 번(탭을 열 때)
+
+  const paid = rep.sheets?.some(r=>r.done && r.paid>0);
+  useEffect(() => { if (!paid) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [paid]);
   if (!rep.sheets) return <p class="muted">데뷔 전이라 정산서가 없다. 연습생은 손익이 없다.</p>;
   return (
     <>
@@ -200,8 +215,8 @@ function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
   const canChoose = !sh.done && flagged.length > 0;
   return (
     <div class={`sheet ${canChoose ? 'open' : ''}`}>
-      <div class="sheet-head"><b>{nameOf(s, sh.member)}</b>
-        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>손익 <SettleMoney v={sh.result} sign /></span></div>
+      <div class="sheet-head"><b>{nameOf(s, sh.member)} · {sh.done ? '완료' : '확인 필요'}</b>
+        <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>{sh.done ? '손익' : '예상 손익'} <SettleMoney v={sh.result} sign /></span></div>
       <table class="mb-table">
         <tbody>
           <tr><td>내 몫</td><td class="num"><SettleMoney v={sh.share} pre="+" /></td></tr>
@@ -216,6 +231,7 @@ function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
       </table>
       {sh.done && sh.paid > 0 && <p class="small">입금 <SettleMoney v={sh.paid} /></p>}
       {sh.done && sh.result < 0 && <p class="small muted">마이너스는 다음 달로 넘어간다.</p>}
+      {sh.choice==='fix' && <p>공제 {sh.deductions.filter(d=>d.fixed).length}건 바로잡음 · 회사 부담 <Money v={sh.deductions.reduce((sum,d)=>sum+(d.fixed?d.amount:0),0)}/></p>}
       {canChoose && (
         <div class="row sheet-act">
           <button class="primary" onClick={() => run((x) => act.settle(x, sh.member, 'fix'))}>바로잡기 <span class="small">(회사가 <SettleMoney v={flagged.reduce((a, d) => a + d.amount, 0)} /> 부담)</span></button>

@@ -1,3 +1,4 @@
+import { recordReview } from './review';
 // 월말 노트북(con-05-opening §4). 월말(아이돌 유형 판정과 같은 날)에 보고서를 만들어 st.reports에 쌓는다.
 // 탭: 회사 장부 · 정산서(데뷔 뒤) · 대표 보고 · 이달의 아이돌 · 목표 장부.
 // 숨김: 대표 성향 이름 · 관계 숫자 · 기질 · 포텐은 글에 넣지 않는다. 성향은 대표의 첫 질문으로만 드러남(manager-company §15-1).
@@ -198,6 +199,7 @@ export function chooseSettle(st: GameState, member: string, choice: 'fix' | 'cov
   }
   s.choice = choice;
   finalizeSheet(st, rep, s, R);
+  recordReview(st, rep);
   rep.goals = goalsNow(st, R, rep.day); // 첫 흑자 등
   return true;
 }
@@ -353,6 +355,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   });
   rep.goals = goalsNow(st, R, rep.day);
   rep.topics = buildTopics(st, R, rep, L, changes); // DEC-137 결재 보고서 꼭지 후보
+  recordReview(st, rep);
   st.reports.push(rep);
   if (st.reports.length > R.notebook.keepReports) st.reports.splice(0, st.reports.length - R.notebook.keepReports);
   return rep;
