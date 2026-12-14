@@ -42,6 +42,13 @@ function noteRanks(st: GameState, run: GradeRun): void {
   for (const r of st.activity?.ranks ?? []) if (!run.ranks.some((x) => x.cycle === r.cycle && x.week === r.week)) run.ranks.push({ day: r.day, cycle: r.cycle, week: r.week, rank: r.rank, win: r.win });
 }
 
+// 실제 게임(고정 4인 대본)처럼 데뷔 준비 주간 주말은 멤버 일정 없이 넘김(매니저 개인 일정). NO_WEEKEND_REST=1이면 옛 방식.
+const SIM_ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+const restDay = (st: GameState) => {
+  if (SIM_ENV.NO_WEEKEND_REST || st.day < 7) return false;
+  st.firstWeek08 ??= { personal: [] }; // 데뷔 준비 주간 표시(평일 성장 보전 배율이 붙음)
+  return st.company.debutDay == null && st.mode === 'active' && st.day % 7 >= 5;
+};
 export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until = 0): GradeRun {
   const st: GameState = newOpeningGame(seed, R, F, 'fixed4');
   const policy = new Rng((seed * 2654435761) ^ 0x3c3c);
@@ -58,6 +65,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
     if (openReport(st)) closeNotebook(st, R);
     handleExit(st, run);
     answer(st, policy, errors, true);
+    if (restDay(st)) { st.phase = 'night'; endDay(st, R, F); continue; }
     ensureHand(st, R);
     const used = new Set<string>();
     for (const slot of ['am', 'pm'] as const) { if (style === 'neglect') placeFixed(st, slot, { type: 'practice' }); else pickSlot(st, style, slot, used, policy); }
@@ -94,6 +102,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
         answer(st, policy, errors, true);
         if (st.phase !== 'night') st.phase = 'night';
         endDay(st, R, F);
+      } else if (restDay(st)) { if (st.week) st.week = null; st.phase = 'night'; endDay(st, R, F);
       } else { if (st.week) st.week = null; playHandDay(st, sty, policy, errors); }
       noteRanks(st, run);
       if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }

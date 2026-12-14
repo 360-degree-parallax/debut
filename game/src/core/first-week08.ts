@@ -26,6 +26,10 @@ export function placeJoint(s:GameState,w:StudioState,joint:Job,half:'am'|'pm'){
  return w;
 }
 
+/** 데뷔 준비 주간(첫 주 안내 뒤 · 데뷔 전): 주말은 매니저 개인 일정이라 멤버 연습이 없는 시기. 평일 성장 보전 배율이 붙음. */
+export function prepSeason(s:GameState){
+ return !!s.firstWeek08 && s.day>=7 && s.company.debutDay==null && s.mode==='active';
+}
 export function firstWeekend(s:GameState,day=s.day){
  return !!s.firstWeek08 && day<7 && !!s.calendar && weekday(day,s.calendar)>=5;
 }
