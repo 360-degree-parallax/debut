@@ -18,7 +18,7 @@ export function PromiseLines({lines,id,name}:{lines:{who:string;text:string}[];i
 type Props={scene:NonNullable<ReturnType<typeof currentPromise>>;run:(f:(s:GameState)=>unknown)=>void};
 export function FandomPromise({scene,run}:Props) {
   const {story,key,id,name,result,shifted,moving}=scene;
-  const lines=moving?story.later:result==='keep'?story.kept:result==='cancel'?story.cancel:shifted?story.again:story.ask;
+  const lines=moving?story.later:result==='keep'?story.kept:result==='cancel'?story.cancel:shifted?story.again:scene.opening;
   return <section class="rv-field" aria-label="멤버와의 약속">
     <small>LINK　/　DAY {scene.day+1} · {shifted?'다시 잡은 약속':'오늘의 약속'}</small>
     <h2>{story.title}</h2>

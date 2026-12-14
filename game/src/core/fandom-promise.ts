@@ -1,3 +1,4 @@
+import scenes from '../../data/fandom-attitude.json';
 import stories from '../../data/fandom-promise.json';
 import rules from '../../config/rules.json';
 import { RULES } from './config';
@@ -50,8 +51,16 @@ export function appointments(s:GameState) {
   return rows.sort((a,b)=>a.day-b.day);
 }
 
+const modes=['steady','rebuilding','cautious'] as const;
+
+function meetingLines(s:GameState,link:string,code:Story) {
+  const mode=modes.find(m=>s.processed.includes('attitude:'+m+':'+link));
+  return mode && scenes[code][mode].ask;
+}
+
 export function currentPromise(s:GameState) {
-  return appointments(s).find(p=>!p.closed && p.day<=s.day);
+  const p=appointments(s).find(p=>!p.closed && p.day<=s.day);
+  return p && {...p,opening:meetingLines(s,p.link,p.code)??p.story.ask};
 }
 
 export function decidePromise(s:GameState,key:string,choice:Decision) {

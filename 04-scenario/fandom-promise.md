@@ -1,5 +1,7 @@
 # 후일담에서 잡은 약속
 
+[같은 멤버와 약속을 두 번 이상 마쳤을 때의 선톡과 만남](fandom-attitude.md)
+
 약속을 취소한 다음 날 [못다 한 얘기](fandom-repair.md)에서 사과했다면 그 대화나 후속 행동에 맞는 첫마디가 취소 대사를 대신한다.
 
 [시나리오 집필 바이블](scenario-writing-bible.md) · [첫 팀 화법](first-team-voice-v5.1.md) · [캐릭터 바이블](first-team-character-bible.md) · [후일담 답장](fandom-reply.md) · [장기 기억](fandom-memory.md)
