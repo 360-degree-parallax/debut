@@ -195,7 +195,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 대화 끝(UX U10): 이름 붙은 끝 버튼(.fw-go)이 있으면 누르고, 없으면(그냥 이어지는 장면) 화면 어디든 누르는 것 대신 Enter로 넘김 — 키보드로도 되는지 같이 확인
   const fwGo = async () => {
     await adv();
-    const g = page.locator('.fw-go').first();
+    const g = page.locator('.fw-go:visible').first();
     if (await g.count()) { await g.click(); return; }
     const root = page.locator('.vn[tabindex]').last();
     if (await root.count()) { await root.focus(); await page.keyboard.press('Enter'); }
@@ -223,7 +223,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (expectScene && (await sec.first().getAttribute('data-scene')) !== expectScene) errs.push(`${name}: 장면이 ${expectScene}가 아님`);
     await rec(`${name} 대화(첫 말풍선)`);
     await pressUntilGone(page, '.fw-next', 40);
-    const go = page.locator('.fw-go').first();
+    const go = page.locator('.fw-go:visible').first();
     if (!(await go.count())) { // 이름 붙은 끝 버튼이 없는 장면: 마지막 줄의 ▼(누르면 끝남)가 보여야 함
       const hint = page.locator('.vn-end').first();
       if (!(await hint.count())) { errs.push(`${name}: 끝 버튼도 ▼도 없음`); return false; }
@@ -275,16 +275,28 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await d.locator('button').first().click({ timeout: 3000 }).catch(() => {});
     await d.waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
   };
-  const tutClear = async (name) => {
+  const guardScreen = () => {
+    let previous, repeats = 0;
+    return async (name) => {
+      const state = await page.evaluate(() => document.body.innerText);
+      repeats = state === previous ? repeats + 1 : 1;
+      if (repeats > 25) throw Error(name + ' 같은 화면 26회 반복: ' + state.slice(0, 120));
+      previous = state;
+      return repeats;
+    };
+  };
+  const tutClear = async (name, backHome = true) => {
+    const checkScreen = guardScreen();
     await chapterSkip();
     await page.waitForTimeout(200);
-    for (let i = 0; i < 40 && (await page.locator('.fw.tut').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
-      const id = await page.locator('.fw.tut').first().getAttribute('data-scene');
+    for (let i = 0; i < 40 && (await page.locator('.fw.tut:visible').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
+      await checkScreen(name);
+      const id = await page.locator('.fw.tut:visible').first().getAttribute('data-scene');
       if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
       // DEC-153 N2: 장면 속 ☰ 수첩 = 홈 수첩과 같은 것(탭 5개). 한 장면에서 탭마다 한 번씩 열어 보고 닫음
-      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut .sl-bar button').count())) {
+      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut:visible .sl-bar button').count())) {
         seenTut.add('nb-in');
-        await page.locator('.fw.tut .sl-bar button').first().click();
+        await page.locator('.fw.tut:visible .sl-bar button').first().click();
         await page.waitForTimeout(80);
         const labs = (await page.locator('.sl-drawer .nb-tabs button').allInnerTexts()).map((t) => t.trim().slice(0, 2)).join(',');
         if (labs !== '업무,멤버,관계,기록,대본') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
@@ -294,14 +306,25 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
       }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
-      const go = page.locator('.fw.tut .fw-go').first();
-      if (!(await go.count()) && !(await page.locator('.fw.tut .vn-end').count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
+      if (await page.locator('.t4-name input').isVisible()) {
+        await rec('그룹 이름 짓기');
+        await inView('그룹 이름 짓기', '.t4-name button.primary');
+        await page.locator('.t4-name input').fill('시험팀');
+        await page.locator('.t4-name button.primary', { hasText: '이 이름으로' }).click({ timeout: 3000 });
+        await settle(page);
+        await rec(await page.locator('.t4-name-card, [data-scene="d1.named"]').count() ? '그룹 이름 결과' : '그룹 이름 결과(안 보임)');
+        continue;
+      }
+      const choice = page.locator('.fw.tut:visible .choice:enabled').first();
+      if (await choice.isVisible()) { await choice.click(); await settle(page); continue; }
+      const go = page.locator('.fw.tut:visible .fw-go').first();
+      if (!(await go.count()) && !(await page.locator('.fw.tut:visible .vn-end').count())) { errs.push(`${name}: 대본 ${id} 끝 버튼이 없음`); break; }
       await fwGo();
       await page.waitForTimeout(120);
       await adv();
-      if (await page.locator('.fw.tut .fw-go').count() && (await page.locator('.fw.tut').first().getAttribute('data-scene')) === id) { await page.locator('.fw.tut .fw-go').first().click(); await page.waitForTimeout(120); } // 고른 뒤 끝 버튼
+      if (await page.locator('.fw.tut:visible .fw-go').count() && (await page.locator('.fw.tut:visible').first().getAttribute('data-scene')) === id) { await page.locator('.fw.tut:visible .fw-go').first().click(); await page.waitForTimeout(120); } // 고른 뒤 끝 버튼
       const home = page.locator('.mtabs button', { hasText: 'HOME' });
-      if (!(await page.locator('.fw.tut').count()) && (await home.count()) && !((await home.first().getAttribute('class')) ?? '').includes('on')) await home.first().click(); // 끝 버튼이 다른 탭으로 보냈으면 돌아옴
+      if (backHome && !(await page.locator('.fw.tut:visible').count()) && (await home.count()) && !((await home.first().getAttribute('class')) ?? '').includes('on')) await home.first().click(); // 끝 버튼이 다른 탭으로 보냈으면 돌아옴
     }
   };
   const closeUrgent0 = async () => {
@@ -369,6 +392,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const studioFill = async (name, nth = 0) => {
     await rec(`${name}(주간표)`);
     await studioBtn(name);
+    const empty = page.locator('.wg-row.current button[data-half]:enabled', { hasText: '＋' });
+    for (let half = 0; half < 2 && await empty.count(); half++) {
+      if (!(await page.locator('.studio .st-go:disabled').count())) break;
+      await empty.first().click({ force: true }); // 코치 안내가 오늘 칸 위에 겹침
+      await page.locator('.wg-cards button:enabled').first().click({ timeout: 3000 });
+      await page.locator('.wg-cta:enabled', { hasText: '시간표에 넣기' }).click({ timeout: 3000 });
+      await settle(page);
+    }
     const guided=page.locator('.fw8-grid .today button[data-half]:enabled');
     for(let i=0;i<2&&await guided.count();i++){
       await guided.first().click();
@@ -439,19 +470,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
   if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
   await adv();
-  await page.locator('.t4-intro .choices .choice').first().click(); // → 그룹 이름 짓기(DEC-117)
+  await page.locator('.t4-intro .choices .choice').first().click(); // → 오늘 일정 (그룹 이름은 15시)
   await page.waitForTimeout(80);
   await adv();
-  await rec(await page.locator('.t4-intro[data-step="name"]').count() ? '그룹 이름 짓기' : '그룹 이름 짓기(안 열림)');
-  await inView('그룹 이름 짓기', '.t4-name button.primary');
-  if (await page.locator('.t4-name input').count()) {
-    await page.locator('.t4-name input').fill('시험팀');
-    await page.locator('.t4-name input').press('Enter');
-    await page.waitForTimeout(80);
-    await adv();
-    await rec(await page.locator('.t4-name-card').count() ? '그룹 이름 결과' : '그룹 이름 결과(안 보임)');
-  }
-  // 그룹 이름 뒤: Codex DAY 1 대본(#17)부터 촬영 갈래 · 첫 합동 장면이 끼어 있음 → 첫 선택지로 넘기며 오늘 일정까지
   for (let i = 0; i < 8 && !(await page.locator('.studio, .tile').count()); i++) {
     await adv();
     const c = page.locator('.t4-intro .choices .choice');
@@ -498,14 +519,61 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (hid) errs.push('결과 카드: 숨김 값 이름이 보임');
     await page.evaluate(() => { document.querySelector('.more-results').open = false; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.style.display = e.dataset.was ?? ''; }); });
   }
+  // 첫 주에는 같은 날에도 시간표와 정산이 여러 번 열린다. 현재 열린 화면에서 한 단계씩 진행한다.
+  const walkWeek = async (until) => {
+    const checkScreen = guardScreen();
+    for (let step = 0; step < 300; step++) {
+      await settle(page);
+      await chapterSkip();
+      const day = Number((await page.locator('.hm-day b').allTextContents())[0]?.match(/\d+/)?.[0]);
+      const name = 'DAY ' + day;
+      const repeats = await checkScreen(name);
+      if (until === 'week' && day === 8) {
+        const report = page.getByRole('button', { name: '보고 마치기' });
+        if (await report.isVisible()) {
+          await rec('첫 주 보고');
+          await inView('첫 주 보고', 'button.primary.wide');
+          await report.click();
+          await settle(page);
+        }
+        await rec('DAY 8 출근');
+        return;
+      }
+      if (await page.locator('.fw.tut:visible').count()) { await tutClear(name, false); continue; }
+      if (until === 'morning' && day === 2) return;
+      if (until === 'link' && (await page.locator('.t4-link').isVisible() ||
+          await page.locator('.chat-opts .chat-opt').count() === 3 && await page.locator('.chat-title', { hasText: '표승재' }).count())) return;
+      if (repeats === 1) {
+        await rec(name + ' 진행 ' + step);
+        if (process.env.LAYOUT_PROFILE && errs.length) console.error('검사 오류', errs.at(-1));
+      }
+      if (await page.locator('.st-call:visible').count() && await studioCall(name)) continue;
+      if (await page.locator('.modal:not(.wide)').count()) { await closeUrgent0(); continue; }
+      const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
+      if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
+      const action = await page.evaluate(() => [
+        'dialog[open] .we-go', 'dialog[open] .we-choice', 'dialog[open] .ws-go',
+        '.vn .choice', '.chat-opts .chat-opt', '.chat-daygo',
+        '.pf-start', '.ws-go', '.mainbtn.go', '.we-room .we-go', '.studio .st-go'
+      ].find(sel => document.querySelector(sel + ':enabled')?.offsetWidth));
+      if (action) {
+        await page.locator(action + ':enabled').first().click({ timeout: 3000 });
+        if (action.includes('chat-opt')) await chatIdle(page);
+      } else if (await page.locator('.chat-back').isVisible()) {
+        await chatIdle(page);
+        if (!(await page.locator('.chat-opts .chat-opt, .chat-daygo').count())) await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+      } else if (await page.locator('.mtabs button.on', { hasText: 'PULSE' }).count()) {
+        await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+      } else if (await page.locator('.run:visible').count()) await dev(page, '즉시 진행');
+      else if (await isStudio()) await studioFill(name);
+      else await page.waitForTimeout(180);
+    }
+    throw Error('첫 주 진행 한도 초과 ' + until);
+  };
   await tutClear('DAY 1 밤');
-  for (let i = 0; i < 20 && !(await page.locator('.fw.tut').count()); i++) await page.waitForTimeout(150); await tutClear('DAY 1 밤'); // 첫날 밤 장면(d1.night)은 조금 늦게 열림(Codex DAY 1 · #17)
-  await coachRec(); // 오늘 마치기
-  for (let k = 0; ; k++) { // 오늘 마치기 — 첫날 밤 장면(d1.night)이 버튼 위에 늦게 뜨면 그 대본을 넘기고 다시(Codex DAY 1 · #17)
-    try { await page.locator('.mainbtn.go').first().click({ timeout: 4000 }); break; } catch (e) { if (k >= 8) throw e; await tutClear('DAY 1 밤'); for (let j = 0; j < 30 && (await page.locator('.vn .chat-opt:not([disabled])').count()); j++) { if (j === 0) await rec('DAY 1 밤 LINK(' + ((await page.locator('.vn[role=dialog]').first().getAttribute('data-scene')) ?? '') + ')'); await page.locator('.vn .chat-opt:not([disabled])').first().click(); await page.waitForTimeout(80); } }
-  }
-  await page.waitForTimeout(100);
-  await closeUrgent0();
+  await coachRec();
+  await walkWeek('morning');
+  if (!seenTut.has('d1.name')) errs.push('DAY 1 그룹 이름 장면이 열리지 않음');
   await rec('DAY 2 아침');
   await tutClear('DAY 2 아침');
   if (await isStudio()) {
@@ -535,7 +603,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
-  await tutClear('DAY 2 밤');
+  await walkWeek('link');
   await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
   if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
   await coachRec();
@@ -585,6 +653,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
   }
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+  await walkWeek('week');
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
     const skipCoach = async () => { await tutClear('압박 전 대본'); for (let i = 0; i < 4; i++) { await page.waitForTimeout(150); if (!(await page.locator('.coach-skip').count())) return; await page.locator('.coach-skip').first().click(); } }; // 튜토리얼 강조는 끔(아래 화면을 가리지 않게)
