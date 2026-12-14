@@ -1,6 +1,6 @@
 // POST(메일) 탭: 메일함 · 제안 상세 · 일정 조정 · 확정서(회신 확인) 4화면. 값은 모두 core/post.ts(실제 상태)에서, 글은 data/post-ui.json(Codex 몫 초안).
 // 숨김 값은 쓰지 않는다. 열람과 처리는 따로(열어도 회신 필요는 그대로). 회신은 core/post.ts sendReply 한 곳으로만 일정 · 기록을 바꾼다.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { F, R } from '../game';
 import { hasArt } from '../art';
@@ -64,8 +64,13 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
   );
 }
 
-export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote: () => void; item: (m: Message) => ComponentChildren }) {
+export function Post({ s, run, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
   const [view, setView] = useState<View>({ t: 'list' });
+  const list = useRef<HTMLUListElement>(null);
+  const listTop = useRef(0);
+  useLayoutEffect(() => {
+    if (view.t === 'list' && list.current) list.current.scrollTop = listTop.current;
+  }, [view.t]);
   const [filter, setFilter] = useState<PostFilter>('all');
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
@@ -80,7 +85,20 @@ export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote:
   const rows = postRows(s, R, dn);
   const go = (v: View) => { setErr(''); setView(v); };
   const toList = () => { setSent(null); setPick(null); go({ t: 'list' }); };
-  const open = (r: PostRow) => { setSent(null); setPick(null); go({ t: 'detail', id: r.id }); if (r.unread) run((x) => markRowRead(x, r)); };
+  const open = (r: PostRow) => {
+    if (list.current) listTop.current = list.current.scrollTop;
+    setSent(null);
+    setPick(null);
+    go({ t: 'detail', id: r.id });
+    if (r.unread) run((x) => markRowRead(x, r));
+  };
+
+  useEffect(()=>{
+    if(!request)return;
+    const row=rows.find(x=>x.id===request.id);
+    if(row)open(row);else toList();
+    clear?.();
+  },[request]);
 
   // ── 화면 ② 제안 · 메일 상세 ──
   if (view.t !== 'list') {
@@ -208,6 +226,7 @@ export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote:
               {d.settle.net ? <><span>{C.net}</span><b data-tone={d.settle.net.tone}>{d.settle.net.text}</b></> : <b>{d.settle.note}</b>}
             </div>
           )}
+          {applied?.changeText&&<p>{applied.changeText}</p>}
           {mode === 'accept' && applied && (
             <section><h3>{C.timetable}</h3>
               {applied.moved && <p class="po-moved">{fill(C.moved, { 이름: applied.moved.name, 날: dn(applied.moved.day) })}</p>}
@@ -233,7 +252,6 @@ export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote:
         <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         </button>
-        <button type="button" class="po-note" onClick={goNote}>{PT.top.note}</button>
       </header>
       {searching && <div class="po-search"><input type="search" value={q} placeholder={PT.top.searchPh} aria-label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
       <nav class="po-filters" role="tablist" aria-label={PT.top.title}>
@@ -241,7 +259,7 @@ export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote:
           <button key={f} type="button" role="tab" aria-selected={filter === f} class={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{PT.filters[f]}<small>{cnt[f]}</small></button>
         ))}
       </nav>
-      <ul class="po-list">
+      <ul class="po-list" ref={list}>
         {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : PT.empty[filter]}</li>}
         {shown.map((r) => (
           <li key={r.id}>

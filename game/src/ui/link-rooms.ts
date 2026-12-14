@@ -1,3 +1,4 @@
+import {linkOpen} from '../core/chat';
 // LINK 첫 화면(친구 · 대화 · 새 연락)이 읽는 목록 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만.
 // 숨김 값은 읽지 않는다. 관계는 단계 번호만(core/chat.ts stageOfMember), 숫자는 안 냄.
 import { absNow, arrived, isClosed, profileOf, ringing, roomName, stageOfMember } from '../core/chat';
@@ -17,7 +18,8 @@ export const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.te
 
 /** 모든 방(멤버는 연락이 없어도 한 칸). 순서는 멤버 → 단톡 → 바깥 → 잡연락, 같은 묶음 안에서는 최근 순. */
 export function rooms(s: GameState): RoomItem[] {
-  const threads = (s.chat?.threads ?? []).filter((t) => arrived(s, t));
+  const locked=!linkOpen(s,R);
+  const threads = locked ? [] : (s.chat?.threads ?? []).filter((t) => arrived(s, t));
   const map = new Map<string, RoomItem>();
   const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
     const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, photo: '', stage: 0, changed: false, badge: null, closed: false, kind };
@@ -32,7 +34,7 @@ export function rooms(s: GameState): RoomItem[] {
     if (kind === 'member' && !isMember(s, t.room)) continue;
     touch(t.room, kind, l.at, lineText(l), !t.read);
   }
-  for (const m of s.inbox) {
+  for (const m of locked ? [] : s.inbox) {
     if (m.channel !== 'dm' && m.channel !== 'group') continue;
     const room = m.channel === 'group' ? 'group' : m.from;
     if (room !== 'group' && !isMember(s, room)) continue;
@@ -47,7 +49,7 @@ export function rooms(s: GameState): RoomItem[] {
     r.changed = !!p && !p.seen;
     r.stage = stageOfMember(s, r.id, R);
   }
-  for (const r of map.values()) r.badge = roomBadge(s, r.id, r.unread);
+  for (const r of map.values()) r.badge = locked ? null : roomBadge(s, r.id, r.unread);
   const order = { member: 0, group: 1, outsider: 2, junk: 3 };
   const mi = (id: string) => s.members.findIndex((m) => m.id === id);
   return [...map.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.kind === 'member' ? mi(a.id) - mi(b.id) : b.last - a.last));
@@ -62,7 +64,7 @@ export interface LinkLists { friends: RoomItem[]; chats: RoomItem[]; fresh: Room
  * 새 연락 = 잡연락 + 처음 연락 온 바깥 인물. 탭 숫자 = 알림이 있는 방 수.
  */
 export function linkLists(s: GameState): LinkLists {
-  const all = rooms(s);
+  const all = rooms(s).filter(r=>!s.firstWeek08||s.day>0||r.last>=0);
   const fresh = all.filter(isFresh).sort((a, b) => b.last - a.last);
   const friends = all.filter((r) => (r.kind === 'member' || (r.kind === 'outsider' && r.last >= 0)) && !isFresh(r));
   const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort((a, b) => b.last - a.last);
@@ -72,6 +74,7 @@ export function linkLists(s: GameState): LinkLists {
 
 /** 하단 「메시지」 탭 숫자 = 대화 탭 숫자 + 새 연락 탭 숫자(+ 울리는 전화). 둘 다 0이면 예전 규칙(점 · 없음). */
 export function linkTabBadge(s: GameState): Badge {
+  if(!linkOpen(s,R)) return null;
   const { counts } = linkLists(s);
   const n = counts.chats + counts.fresh + (ringing(s) ? 1 : 0);
   return n > 0 ? badgeOf(n, 0) : chatTabBadge(s);

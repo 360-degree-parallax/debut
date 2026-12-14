@@ -1,3 +1,7 @@
+import {saveEdit} from '../core/week-plan';
+import {preflight} from '../core/preflight';
+import {Preflight,skipNormal} from './Preflight';
+import {timetable} from '../core/week-grid';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
 import type { ComponentChildren } from 'preact';
@@ -9,8 +13,8 @@ import { taskMinutes } from '../core/tasks';
 import { tutGet } from '../core/tutscene';
 import { act, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
-import { HT, ctaLabel, homeHero, homeNews, resView, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
-import { Studio, StudioMeter } from './Studio';
+import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { Studio } from './Studio';
 import { TutScene } from './TutScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -26,6 +30,8 @@ export interface HomeCommon {
 
 export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
   const [showPractice, setShowPractice] = useState(false);
+  const [confirm,show]=useState(false);
+  const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const jobs = w.jobs;
   const slots = slotsFromJobs(s, R, jobs, taskMinutes);
@@ -44,6 +50,11 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     setShowPractice(false);
   };
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
+  const start=()=>{
+    if(practice){setShowPractice(true);return}
+    if(skipNormal()&&preflight(s,w,R).state==='normal')startDay();
+    else show(true);
+  };
   const problem = (h: HeroView): string => {
     const job = h.job;
     if (!job) return '';
@@ -60,19 +71,28 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       const next = { ...ww, jobs: [...ww.jobs, job] };
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
-      x.studio = next;
+      err = saveEdit(x,ww,next,R)||null;
     });
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, res: resView(s, R), hero, news, slots,
-    cta: notice ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
-    weekly: () => <Studio s={s} run={run} onPick={c.onPick} />,
-    sheetExtra: <StudioMeter s={s} />,
+    s, run, hero, news, slots,
+    cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: start },
+    editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
+    weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
+      review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
   };
-  return <HomeScreen {...props} />;
+  return <><HomeScreen {...props} />
+    {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
+      const row=timetable(w.jobs,R)[i];show(false);
+      setEditor({index:i,half:row?.half??'am'});
+    }} start={key=>{
+      const current=preflight(s,draft(s,R),R);
+      if(current.key!==key||current.reason){show(true);return}
+      show(false);startDay();
+    }}/>}</>;
 }
 
 /**
@@ -83,7 +103,7 @@ export function HandHome({ s, run, c, slots, booked, onSlot, onStart }: { s: Gam
   const hero = homeHero(s, R, booked, slots, hasArt, false);
   const news = homeNews(s, R, hero, c.todo, 3);
   const props: HomeScreenProps = {
-    s, run, res: resView(s, R), hero, news, slots,
+    s, run, hero, news, slots,
     cta: { label: ctaLabel(slots), onClick: onStart }, onSlot, tile: true,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem: () => '', accept: () => null, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,

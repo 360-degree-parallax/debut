@@ -1,8 +1,11 @@
+import {completeStudy} from './week-plan';
+import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
 import { points } from './points';
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
+import { readWork, type WorkValues } from './work-receipt';
 import { activityNight, resolveOrder } from './activity';
 import { lifeNight } from './life-night';
 import { teamNight } from './concept';
@@ -30,7 +33,7 @@ import { rollRelSnap } from './relsnap';
 import { approachOf, approachOpen, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
 
 export interface Hooks {
-  onTask?: (st: GameState, r: TaskResult, before: Snapshot) => void;
+  onTask?: (st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) => void;
   onIncident?: (st: GameState, r: IncidentResult, before: Snapshot) => void;
   /** 월말 아이돌 유형 판정에서 프로필이 바뀐 멤버(브리핑 연결은 game.ts). */
   onIdol?: (st: GameState, changes: IdolChange[]) => void;
@@ -78,7 +81,8 @@ export function startRun(st: GameState): void {
 function startNext(st: GameState): void {
   const next = st.queue.shift();
   if (!next) { st.running = null; st.phase = 'night'; return; }
-  st.running = { order: next, startedAt: st.minute, endsAt: st.minute + taskMinutes(next) };
+  const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
+  st.running = { order: next, startedAt:start, endsAt:start+taskMinutes(next) };
 }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
@@ -102,7 +106,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
   const out: TaskResult[] = [];
   let left = minutes;
   while (st.phase === 'running' && st.running && left > 0) {
-    if (hasBlocking(st)) break;
+    if (hasBlocking(st) || (st.studio?.started===st.day && st.studio.paused)) break;
     const dl = nextDeadline(st);
     const endAbs = st.day * 1440 + st.running.endsAt;
     // 주간표에서 연락을 받으면 건너뛰기와 앱 복귀도 같은 시점에 멈춘다.
@@ -116,6 +120,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
     if (st.minute >= st.running.endsAt) {
       const before = snapshot(st, R);
+      const work = readWork(st, st.running.order, R);
       const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
       shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
       boostOpportunity(st,res,R);
@@ -123,7 +128,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);
       recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
-      hooks.onTask?.(st, res, before);
+      hooks.onTask?.(st, res, before, work);
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }
@@ -146,6 +151,7 @@ export function skillAverage(st: GameState): number {
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
+  if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
   expireDue(st, R, hooks, true);
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
   teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
@@ -206,7 +212,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     if (rep) hooks.onMonth?.(st, rep);
   }
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
-  if (st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
+  if (!firstWeekend(st) && st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
 }
 
 /**

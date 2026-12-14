@@ -4,3 +4,49 @@
 .fw .fw-sub { display: block; }
 .fw .fw-skill { display: block; margin: 2px 0 0; font-size: var(--fs-2xs); color: var(--t-muted); }
 .fw .fw-result { margin: 0 0 8px; text-align: center; font-size: var(--fs-xs); color: var(--t-muted); }
+
+/* Keep the card and controls anchored. Longer lines borrow space from the portrait. */
+@media (max-width: 767px) and (min-height: 491px) {
+  .tut[data-scene^="d1."] .sl-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    clip-path: inset(0 0 var(--bottom));
+    --gap-to-card: 8px;
+  }
+  .tut[data-scene^="d1."] .sl-base:has(.sl-tags) .sl-col { --gap-to-card: 16px; }
+  .tut[data-scene^="d1."] .sl-col::after {
+    content: "";
+    flex: 0 0 calc(100% - var(--foot) + var(--gap-to-card));
+  }
+  .tut[data-scene^="d1."] :is(.sl-reading, .sl-past) {
+    position: static;
+    flex: none;
+    margin-inline: 7%;
+  }
+  .tut[data-scene^="d1."] .sl-past {
+    margin-bottom: 8px;
+    max-height: 53px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .tut[data-scene^="d1."] .sl-past small { flex: none; }
+  .tut[data-scene^="d1."] .sl-col .sl-reading {
+    min-height: calc(var(--foot) - var(--read-y) + 44px - var(--gap-to-card));
+    max-height: calc(var(--foot) - var(--gap-to-card) - 74px - env(safe-area-inset-top));
+    text-shadow: 0 1px 4px #111113, 0 0 10px #111113;
+  }
+  .tut[data-scene^="d1."] .sl-text {
+    line-height: 1.5;
+    word-break: normal;
+    text-wrap: pretty;
+  }
+  .tut[data-scene^="d1."] .sl-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.35fr;
+  }
+  .tut[data-scene^="d1."] .sl-controls button:first-of-type { text-align: left; }
+  .tut[data-scene^="d1."] .sl-controls button:last-of-type { text-align: right; }
+}

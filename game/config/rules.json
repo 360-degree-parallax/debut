@@ -24,6 +24,11 @@
     "fastReplyHours": { "value": 2, "status": "가안", "source": "DEC-152 · 선톡이 온 시각부터 이 시간 안에 답하면 빠른 답(실제 시간)" },
     "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" }
   },
+  "weekPlan": {
+    "value": { "energyToday": [2,2,1,1], "energyTomorrow": [1,0,0,0], "freeToday": [0,0,0,1], "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "routeXp": 1, "studyXp": 0.5 },
+    "status": "가안",
+    "source": "studyXp = 데뷔 준비 주간 주말 학습 반나절 경험(사용자 2026-12-14 밸런스: 1 → 0.5, 조금 느리게). 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md · 검증값. 기존 동선·협상 0~3단계에 D~A 적용. 거래처는 기존 거래 실적 단위. S 미적용"
+  },
   "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
@@ -197,10 +202,11 @@
         },
         "firstWeek": { "days": 7, "factor": 0.2 },
         "fieldFactor": { "allure": 2.2 },
-        "top": { "from": 90, "factor": 0.7 }
+        "top": { "from": 90, "factor": 0.7 },
+        "prepWeekday": 1.3
       },
       "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 4차 — fieldFactor.allure 1 → 2.2(현장 · 대외 · 활동 일에서 매혹이 더 크게: 섞기 방식 시드 60 × 360일 SSS 1판 이상 1 → 7판, 연습 위주는 23판 그대로, top은 0.7 그대로). 사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
+      "source": "prepWeekday = 데뷔 준비 주간(첫 주 뒤 · 데뷔 전, 주말은 매니저 개인 일정이라 멤버 연습 없음)에 연습 성장에 곱하는 평일 보전 배율(사용자 2026-12-14 5차: 평일 성장 올려 보전 1.3 — 시드 60 × 360일 섞기 방식, 주말 휴무 넣고 평가 1 · 2 · 3차 52 · 60 · 35 → 59 · 60 · 55/60, 데뷔 83일 그대로, 1년 안 첫 1위 38 → 49/60, 시상 63 → 65%). 사용자 2026-12-14 밸런스 결정 4차 — fieldFactor.allure 1 → 2.2(현장 · 대외 · 활동 일에서 매혹이 더 크게: 섞기 방식 시드 60 × 360일 SSS 1판 이상 1 → 7판, 연습 위주는 23판 그대로, top은 0.7 그대로). 사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
     },
     "stateDrift": {
       "value": {
@@ -838,12 +844,12 @@
     },
     "debutStage": {
       "value": {
-        "popularity": 26,
+        "popularity": 20,
         "ease": 3,
         "easeMax": 12
       },
       "status": "가안",
-      "source": "DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
+      "source": "사용자 2026-12-14 5차: popularity 26 → 20(데뷔 준비 주간 주말 휴무로 현장 일이 줄어 데뷔 평가 때 인기 약 25% 낮아짐 — 섞기 방식 3차 통과 34 → 55/60, 현장 위주 51/60 그대로). DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
     },
     "debutComebackOffset": {
       "value": 0,

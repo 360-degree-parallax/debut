@@ -1,21 +1,45 @@
-/* 상태줄 한 줄(와이어프레임 v2 DEC-108): D-day 칩 · 날짜 · 잔고 · 기력 칸 막대. 360px 아래에서도 꺾이지 않음(날짜 칸만 줄임표). silver.css는 건드리지 않고 .sb2로 이김. */
-header.sbar.sb2 { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; height: 44px; padding: 0 14px; box-sizing: border-box; font-size: var(--fs-sm); overflow: hidden; }
-.sb2 .sb-note { flex: none; color: var(--t-muted); font-size: var(--fs-xs); }
-.sb2 .sb-chip { flex: none; padding: 2px 8px; border: 1px solid var(--t-accent); border-radius: 6px; color: var(--t-accent); font-weight: var(--fw-bold); white-space: nowrap; line-height: var(--lh-tight); }
-.sb2 .sb-chip b { color: inherit; font-family: var(--font-num); }
-.sb2 .sb-date { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-text); }
-.sb2 .sb-date b { color: var(--t-text); font-family: var(--font-num); }
-.sb2 .sb-money { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--t-text); }
-.sb2 .sb-money b { font-family: var(--font-num); color: var(--t-text); }
-.sb2 .sb-money .pxi, .sb2 .sb-en .pxi { margin: 0; vertical-align: 0; }
-.sb2 .sb-en { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--t-text-2); }
-.sb2 .sb-bars { display: inline-flex; gap: 2px; align-items: center; }
-.sb2 .sb-bars i { display: block; width: 6px; height: 12px; border-radius: 1px; transform: none; background: var(--t-surface-3); }
-.sb2 .sb-bars i.on { background: var(--t-text); }
-.sb2 .sb-bars.low i.on { background: var(--t-urgent); }
-/* 좁은 화면: DAY n은 줄임표 없이 늘 보이게(요일 · 때는 420px 이하에서 뺌) */
-.sb2 .sb-date { flex: 0 1 auto; }
-@media (max-width: 420px) { .sb2 .sb-date { flex: none; } .sb2 .sb-date-rest { display: none; } }
-@media (max-width: 360px) { header.sbar.sb2 { gap: 2px; padding: 0 8px; } .sb2 .sb-chip { padding: 2px 6px; } .sb2 .sb-date { padding: 0 2px; } }
-@media (max-width: 359px) { header.sbar.sb2 { font-size: var(--fs-xs); } }
-@media (min-width: 720px) { .sb2 .sb-goal { display: inline; } }
+/* 본문 스크롤 밖의 고정 두 줄 */
+.wrap.app > header.sbar.hm-head {
+  display:grid; grid-template-rows:44px 44px; gap:0; align-items:stretch;
+  flex:none; height:88px; box-sizing:border-box; width:100%; padding:0 clamp(12px,4.6vw,22px);
+  border:0; box-shadow:inset 0 -1px var(--t-line); background:var(--t-bg); color:var(--t-text);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.hm-head .hm-top, .hm-head .hm-stats { display:grid; align-items:center; }
+.hm-head .hm-top { grid-template-columns:1fr 84px 72px; }
+.hm-head .hm-day { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--t-text-2); }
+.hm-head .hm-day b { font:700 18px/1 var(--font-num); color:var(--t-text); letter-spacing:-.5px; }
+.hm-head .hm-day span { border-left:1px solid var(--t-line-strong); padding-left:10px; line-height:1; }
+.wrap.app header.hm-head :is(.hm-top,.hm-stats) > button {
+  display:flex; align-items:center; justify-content:center; position:relative; gap:5px; height:44px;
+  min-width:44px; padding:0; margin:0; background:transparent; border:0; border-radius:6px;
+  color:var(--t-text); font-size:14px; font-weight:600; line-height:1.2; cursor:pointer;
+}
+.wrap.app header.hm-head :is(.hm-top,.hm-stats) > button:active { background:var(--t-surface); }
+.hm-head svg { width:18px; height:18px; flex:none; }
+.hm-head .hm-shop i { position:absolute; right:5px; top:8px; width:6px; height:6px; background:var(--t-day-orange); border-radius:50%; }
+.hm-head .hm-note :is(.bn,.bd) { position:absolute; top:4px; right:-5px; }
+.wrap.app header.hm-head .hm-top > button.hm-note[aria-pressed=true] { color:var(--t-day-orange); }
+.hm-head .hm-stats { grid-template-columns:minmax(0,1fr) 15% 18%; box-shadow:inset 0 1px var(--t-line); }
+.wrap.app header.hm-head .hm-stats > button.hm-res { display:grid; grid-template-columns:29% 29% 42%; gap:0; justify-items:start; text-align:left; }
+.hm-head .hm-res > * { display:flex; align-items:center; gap:5px; max-width:100%; overflow:hidden; }
+.hm-head .hm-res svg { width:16px; height:16px; color:var(--t-text-2); }
+.hm-head .hm-res .nm { overflow:hidden; text-overflow:ellipsis; }
+.hm-head .hm-res .num { font-size:14px; }
+.hm-head .hm-stats button:is(.sb-vg,.sb-ct) { font-family:var(--font-num); }
+.hm-head .hm-stats i { font-style:normal; color:var(--t-text-2); }
+.hm-head .modal { white-space:normal; }
+.hm-head .sb-vg small { display:none; }
+.wrap.app > .hm-sheet-wrap { position:fixed; z-index:65; }
+.wrap.app > .hm-sheet-wrap .hm-sheet { width:100%; max-width:760px; margin-inline:auto; box-sizing:border-box; }
+.in-meeting .modal.meeting-scene { top:calc(88px + env(safe-area-inset-top)); }
+.in-meeting .wrap.app > header.sbar.hm-head { top:env(safe-area-inset-top); max-width:760px; margin-inline:auto; }
+@media(max-width:360px) {
+  .wrap.app > header.sbar.hm-head { padding-inline:10px; }
+  .hm-head .hm-top { grid-template-columns:1fr 76px 66px; }
+  .hm-head .hm-day { gap:6px; font-size:12px; }
+  .hm-head .hm-day b { font-size:16px; }
+  .hm-head .hm-day span { padding-left:6px; }
+  .wrap.app header.hm-head :is(.hm-top,.hm-stats) > button, .hm-head .hm-res .num { font-size:13px; }
+  .hm-head .hm-res > * { gap:3px; }
+}

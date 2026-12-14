@@ -1,0 +1,106 @@
+import {useState} from 'preact/hooks';
+import {R} from '../game';
+import type {GameState} from '../core/model';
+import {knownSources,dueToday,pastScenes} from '../core/book-pages';
+import {noteViews} from '../core/notes';
+import {todayGoal} from '../core/today';
+import {dayJobs,jobName,timetable} from '../core/week-grid';
+import {draft,ST,weekNo,weeklyProgress,participants,available} from '../core/studio';
+import {tutScene,tutView} from '../core/tutscene';
+import {TutScene} from './TutScene';
+import {dayTitle} from './chapter';
+import {FaceCrop} from './DayParts';
+import {BodySprite} from './BodySprite';
+import {portraitUrl} from './Face';
+import {memberDetail} from './notebook-view';
+import {SKILL_GROUPS} from '../core/model';
+
+export const padDay=(d:number)=>'DAY '+String(d+1).padStart(2,'0');
+export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id:string)=>void}){
+  const [week,show]=useState(false);
+  const w=available(s,R)?draft(s,R):s.studio?.week===weekNo(s)?s.studio:null;
+  const due=dueToday(s,R);
+  const goal=todayGoal(s,R);
+  const targets=goal.avg!==null&&goal.target!==null;
+  const latest=w&&weeklyProgress(w);
+  const done=!!latest?.reached;
+  const today=s.day%7;
+  if(week&&w)return <div class="bk-week">
+    <header><b>이번 주　{padDay(w.week*7)}–{w.week*7+7}</b><button onClick={()=>show(false)}>오늘 보기　›</button></header>
+    <div class="bk-wrow"><small>DAY</small><small>오전</small><small>오후</small></div>
+    {Array.from({length:7},(_,i)=>{
+      const rows=timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R);
+      return <div key={i} class={'bk-wrow '+(i===today?'now':'')}><b>{String(w.week*7+i+1).padStart(2,'0')}{i===today&&<small>오늘</small>}</b>
+      {['am','pm'].map(h=><div key={h}>{rows.filter(x=>x.half===h).map(({job,index})=><div key={index}>
+        <span>{participants(s,job).map(id=><FaceCrop key={id} id={id} size={21} round/>)}</span>{jobName(job)}</div>)}</div>)}</div>
+    })}
+    <button class="bk-cta" onClick={()=>show(false)}>오늘 일정으로 돌아가기　›</button>
+  </div>;
+  return <div class="bk-dash">
+    <header><b><em>{padDay(s.day)}</em>　오늘의 업무</b>{w&&<button onClick={()=>show(true)}>주간 보기　›</button>}</header>
+    <article class="nb-leaf bk-paper" data-leaf="today"><header><b><em>01</em>　오늘 마감</b><small>미처리 {due.length}건</small></header>
+      {!due.length&&<p>오늘 마감할 업무가 없어요.</p>}
+      {due.map(row=><button class="bk-row" key={row.id} onClick={()=>open?.(row.id)} disabled={!open}>
+        {row.face?<FaceCrop id={row.face} size={32} round/>:<em>{row.deadline!%1440===1439?'오늘':String(Math.floor(row.deadline!%1440/60)).padStart(2,'0')+':'+String(row.deadline!%60).padStart(2,'0')}</em>}
+        <span>{row.title}<small>{row.senderName}　·　{row.id.startsWith('rv:')?'PULSE':'POST'}</small></span>›</button>)}
+    </article>
+    <header><b>멤버 컨디션</b><small>체력</small></header>
+    <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl('studio/day.webp')+')'}}>
+      {s.members.map(m=><button key={m.id} onClick={()=>pick(m.id)} class={m.state.stamina<R.notebook.lowBar?'low':''}>
+        <BodySprite id={m.id}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
+        <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}
+    </div>
+    <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?ST.goals[w.goal]:goal.name}</span></header>
+      {w?.week?<small>{done?'달성 완료':ST.brief[w.goal]}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
+    </div>
+    <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
+      {targets?<><header><small>본업 평균</small><em>{goal.avg} / {goal.target}</em></header>
+        <progress max={goal.target!} value={goal.avg!} aria-label="본업 평균"/>
+        {goal.popTarget!==null&&<><header><small>인기</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/></>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}
+    </div>
+    {due[0]&&open&&<button class="bk-cta" onClick={()=>open(due[0]!.id)}>{due[0].title}　›</button>}
+  </div>
+}
+export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
+  const crew=s.members.map(m=>({m,notes:noteViews(s,m.id),d:memberDetail(s,m.id,R,SKILL_GROUPS)}));
+  const latest=crew.filter(c=>c.notes.length).sort((a,b)=>b.notes.at(-1)!.day-a.notes.at(-1)!.day)[0];
+  return <div class="bk-people">
+    <header><b>담당 멤버　<em>{String(crew.length).padStart(2,'0')}</em></b><small>{padDay(s.day)}</small></header>
+    {latest&&<article class="bk-paper"><header><b>관찰 노트</b><small>{padDay(latest.notes.at(-1)!.day)}</small></header>
+      <button class="bk-row" onClick={()=>pick(latest.m.id)}><FaceCrop id={latest.m.id} size={50} round/><span>{latest.m.name}<small>{latest.notes.at(-1)!.text}</small></span>›</button>
+    </article>}
+    <ul class="nb-cards">{crew.map(({m,notes,d})=><li key={m.id}>
+      <button class="nb-mcard bk-row" onClick={()=>pick(m.id)} aria-label={m.name+' 자세히 보기'}>
+        <FaceCrop id={m.id} size={48} round/><span><strong>{m.name}</strong>
+        <small>{notes.at(-1)?.text??d?.observation??d?.card.profileLine}</small></span>
+        <small class={m.state.stamina<R.notebook.lowBar?'low':''}>체력 {Math.round(m.state.stamina)}</small>
+      </button></li>)}</ul>
+  </div>
+}
+export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=>void}){
+  const list=knownSources(s);
+  if(!list.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
+  return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+    {list.slice(0,all?list.length:2).map(c=><details key={c.id}><summary>{c.title}<small>{c.from}　·　{padDay(c.day)}</small></summary><p>{c.memo}</p></details>)}
+  </article>
+}
+export function SharedScenes({s,pair}:{s:GameState;pair:string}){
+  const [sel,select]=useState('');
+  const ids=pair.split('|');
+  const scenes=pastScenes(s,R,ids);
+  const sc=sel&&scenes.some(x=>x.id===sel)?tutScene(sel):null;
+  if(!scenes.length)return null;
+  return <div class="bk-shared"><h3>함께 본 장면</h3>
+    {scenes.map(x=><button key={x.id} class="bk-row" onClick={()=>select(x.id)}>
+      <span><em>{padDay(x.day)}</em>　{x.title}<small>{x.quote}</small></span>대본　›</button>)}
+    {sc&&<TutScene modal s={s} v={tutView(s,R,sc)} run={()=>{}} replay={()=>select('')}/>}
+  </div>
+}
+export function ScriptIndex({s,select}:{s:GameState;select:(id:string)=>void}){
+  const scenes=pastScenes(s,R);
+  const last=scenes[0];
+  if(!last)return null;
+  return <article class="bk-paper"><header><b>최근에 읽은 장면</b><small>{padDay(last.day)}</small></header>
+    <button class="bk-row nb-replay-btn" data-replay={last.id} onClick={()=>select(last.id)}>
+      <span>{dayTitle(last.day+1)??last.title}<small>{last.quote}</small></span>›</button></article>
+}

@@ -2,13 +2,14 @@
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { calOf, weekday } from '../core/calendar';
 import { points } from '../core/points';
 import { PRESSURE_TEXT } from '../core/pressure-state';
 import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
 import { todayGoal } from '../core/today';
-import { pulseView } from '../core/feed';
+import { WordReview } from './pulse/WordReview';
+import { pulseView, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { effectLines, settleView } from '../core/offer-card';
 import { taskMinutes } from '../core/tasks';
@@ -23,12 +24,19 @@ import { portraitUrl } from './Face';
 import { DDay, Money, Num } from './num';
 import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
-import { ChatChip } from './StatusBar';
+import { chatTotal } from '../core/wallet';
+import shopUi from '../../data/shop-ui.json';
 import { attendBadge, useWallet } from './wallet-store';
 import { requestMePage } from './me-nav';
 import { VigorChip } from './VigorGate';
-import { useVigor } from './vigor-store';
+
 import './home.css';
+
+/** 대화권 칩(DEC-148 ③): 누르면 상점. */
+function ChatChip() {
+  const n = chatTotal(useWallet());
+  return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
+}
 
 type Run = (f: (s: GameState) => unknown) => void;
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
@@ -41,7 +49,6 @@ const ICON = {
   note: 'M4 3H20V21H4ZM2 8H6M2 16H6M14 3V11L16 9L18 11V3',
   fans: 'M4 21V18Q4 14 12 14T20 18V21M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
   money: 'M3 7H21V19H3ZM7 7V4H17V7M16 12H21V15H16Z',
-  bolt: 'M12 3L4 14H11L10 21L20 9H13Z',
   arrow: 'M4 12H20M13 5L20 12L13 19',
 };
 
@@ -74,29 +81,35 @@ function DDayText({ r }: { r: ResView['dday'] }) {
 function ShopBtn() {
   const pending = attendBadge(useWallet());
   return (
-    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? 'SHOP · 출석 가능' : 'SHOP'} onClick={() => requestMePage('shop')}>
+    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? '스토어 · 출석 가능' : '스토어'} onClick={() => requestMePage('shop')}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" /></svg>
-      {pending && <i />}
+      스토어{pending && <i />}
     </button>
   );
 }
 
-export function HomeHeader({ s, res, onNote, onRes }: { s: GameState; res: ResView; onNote: () => void; onRes: () => void }) {
-  const v = useVigor();
-  const wd = WD[weekday(s.day, calOf(s, F))];
+export function HomeHeader({s,res,onNote,onRes,inNote}: {
+  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; inNote:boolean;
+}) {
+  const wd = WD[weekday(s.day, calOf(s,F))];
   return (
-    <header class="hm-head">
+    <header class="sbar hm-head">
       <div class="hm-top">
-        <span class="hm-day"><b>DAY {s.day + 1}</b>{wd && <span>{wd}</span>}</span>
+        <span class="hm-day"><b>DAY {String(s.day+1).padStart(2,'0')}</b><span>{wd}요일</span></span>
         <ShopBtn />
-        <button type="button" class="hm-note" data-home-note onClick={onNote}><Ico d={ICON.note} />{HT.header.notebook}<BadgeMark b={followBadge(s)} /></button>
+        <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
+          <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
+        </button>
       </div>
-      <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={`${HT.header.resTitle} · ${HT.header.resHint}`} onClick={onRes}>
-        <DDayText r={res.dday} />
-        <span><Ico d={ICON.fans} /><Num value={res.fans} /></span>
-        <span><Ico d={ICON.money} /><Money v={res.balance} /></span>
-        <span><Ico d={ICON.bolt} /><b class="num">{v.value}/{v.cap}</b></span>
-      </button>
+      <div class="hm-stats">
+        <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={HT.header.resTitle + " · " + HT.header.resHint} title={HT.header.resHint} onClick={onRes}>
+          <DDayText r={res.dday}/>
+          <span title={HT.res.fans}><Ico d={ICON.fans}/><Num value={res.fans}/></span>
+          <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
+        </button>
+        <ChatChip/>
+        <VigorChip/>
+      </div>
     </header>
   );
 }
@@ -228,19 +241,19 @@ function OfferDetail({ s, hero, problem, onBack, onPut }: { s: GameState; hero: 
   );
 }
 
-export type HomeView = null | { t: 'weekly' } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
+export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
-  res: ResView; hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
+  hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
   cta: { label: string; onClick?: () => void; disabled?: boolean; toWeekly?: boolean };
   /** 오늘 일정 칸을 눌렀을 때(카드 고르기). 없으면 주간 일정 화면을 엶 */
   onSlot?: (slot: SchedSlot) => void;
-  /** 재화 시트 아래에 더 붙일 것(오늘 남은 분 등) */
-  sheetExtra?: ComponentChildren;
   /** 주간 일정 전체 화면(주간표) 안쪽 */
-  weekly?: () => ComponentChildren;
+  cancelEdit?:()=>void;
+  editRequest?:{half:'am'|'pm';index:number}|null;
+  weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
   onNote: () => void;
   /** 오늘 아침 할 일 줄(창을 여는 것)을 눌렀을 때 */
   onTodo?: (key: string) => void;
@@ -258,12 +271,20 @@ export interface HomeScreenProps {
 }
 
 export function HomeScreen(p: HomeScreenProps) {
-  const { s, run, res, hero, news, slots } = p;
+  const { s, run, hero, news, slots } = p;
   const [view, setView] = useState<HomeView>(null);
-  const [sheet, setSheet] = useState<null | 'res' | 'put'>(null);
+  const [sheet, setSheet] = useState<null | 'put'>(null);
   const [err, setErr] = useState('');
-  useEffect(() => { setView(null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
+  useEffect(() => {
+    const resume=s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
+    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
+  useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
+  const homeScroll = useRef<HTMLDivElement>(null);
+  const lastScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (!view && homeScroll.current) homeScroll.current.scrollTop = lastScroll.current;
+  },[view]);
   const openNews = (n: NewsItem) => {
     if (n.kind === 'todo' && n.todo) p.onTodo?.(n.todo);
     else if (n.kind === 'link' && n.room) p.goRoom(n.room);
@@ -277,8 +298,7 @@ export function HomeScreen(p: HomeScreenProps) {
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
     } else if (p.weekly) setView({ t: 'weekly' });
   };
-  const sheetEl = sheet === 'res' ? <ResSheet s={s} res={res} extra={p.sheetExtra} onClose={() => setSheet(null)} />
-    : sheet === 'put' ? (
+  const sheetEl = sheet === 'put' ? (
       <Sheet label={HT.confirm.title} onClose={() => setSheet(null)}>
         <p class="hm-confirm" data-confirm-put>{err || HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? '')}</p>
         <div class="hm-confirm-acts">
@@ -290,12 +310,14 @@ export function HomeScreen(p: HomeScreenProps) {
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={back}>{p.weekly?.()}</Detail>;
+    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'offer' && hero.job) {
     body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
-    body = <Detail title={HT.detail.mail} onBack={back}><MailBody s={s} run={run} m={m} render={p.mailItem} /></Detail>;
+    const review = m && reviewMail(s,m);
+    body = review ? <WordReview s={s} run={run} uid={review.uid} origin="HOME" back={back}/> :
+      <Detail title={HT.detail.mail} onBack={back}><MailBody s={s} run={run} m={m} render={p.mailItem} /></Detail>;
   } else if (view?.t === 'pulse') {
     const post = pulseView(s, R, 30).find((x) => x.id === view.id);
     body = <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>;
@@ -304,14 +326,13 @@ export function HomeScreen(p: HomeScreenProps) {
   } else {
     body = (
       <>
-        <HomeHeader s={s} res={res} onNote={p.onNote} onRes={() => setSheet('res')} />
-        <div class="hm-scroll">
+        <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
           <HeroCard hero={hero} onOpen={openHero} />
           <NewsList items={news} onOpen={openNews} onMore={p.onNote} />
           {p.briefing.length > 0 && <button type="button" class="hm-brief" onClick={() => setView({ t: 'brief' })}>{HT.news.briefLine}<span aria-hidden="true"> ›</span></button>}
           {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-          <SchedTiles slots={slots} onSlot={p.onSlot ?? (() => setView({ t: 'weekly' }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
+          <SchedTiles slots={slots} onSlot={p.onSlot ?? ((x) => setView({ t: 'weekly',half:x.slot }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
           {p.bottom}
         </div>
         <MainBar label={p.cta.label} kind="go" disabled={p.cta.disabled} onClick={p.cta.toWeekly && p.weekly ? () => setView({ t: 'weekly' }) : p.cta.onClick ?? (() => undefined)} />

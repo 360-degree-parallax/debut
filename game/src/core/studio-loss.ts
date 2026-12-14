@@ -1,3 +1,4 @@
+import {dayJobs,replaceJob,timetable} from './week-grid';
 // 주간표 일정을 바꾸거나 뺄 때 잃는 것 미리 보기(아이디어: 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md 「변경 계산」).
 // 값은 모두 실제 상태에서: 잡혀 있던 비용(jobCost) · 예정된 성장(previewOrder) · 이번 주 목표 달성 계획(weeklyProgress) · 홍보 가능일 · 팬 행사 재개최 · 제안 기한.
 // 이 엔진에서는 예약한 일정에 돈 · 기력이 먼저 나가지 않으므로(실행하는 날 정산) 「이미 낸 비용」은 0이고 줄에서 그렇게 말한다.
@@ -16,20 +17,19 @@ export interface LossLine { id: LossId; tone: 'lose' | 'keep' | 'info'; vars: Re
 export interface LossView { lines: LossLine[]; /** 잃는 게 하나라도 있나(tone이 lose인 줄) */ any: boolean }
 
 /** 이번 주 달력 + 이미 마친 기록으로 만든 가짜 기록 줄(날짜순). 목표 달성 계획 비교용. */
-function planned(w: StudioState, replace?: { day: number; to: Job | null }): StudioState {
-  const days = Object.keys(w.calendar).map(Number).sort((a, b) => a - b);
-  const extra = days.flatMap((d) => {
-    const j = replace && replace.day === d ? replace.to : w.calendar[d];
-    return j ? [{ parallel: {}, minutes: 0, id: 'plan' + d, day: w.week * 7 + d, title: '', approach: j.approach, grade: 'success', task: j.task, members: j.members, note: '' }] : [];
-  });
-  return { ...w, receipts: [...w.receipts, ...(extra as unknown as StudioState['receipts'])] };
+function planned(w:StudioState):StudioState{
+  const extra:StudioState['receipts']=[];
+  for(let d=w.day-w.week*7;d<7;d++){
+    for(const j of dayJobs(w,d))extra.push({parallel:{},minutes:0,id:'plan'+extra.length,day:w.week*7+d,title:'',approach:j.approach,grade:'success',task:j.task,members:j.members,note:''});
+  }
+  return {...w,receipts:[...w.receipts,...extra]};
 }
 
 /**
  * from을 to로 바꾸거나(to = Job) 뺄 때(to = null) 잃는 것.
  * day = 주간표 칸(0~6)이면 달력 일정, 없으면 오늘 일정(draft jobs) 한 줄.
  */
-export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to: Job | null, day?: number): LossView {
+export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to: Job | null, day?: number, candidate?: StudioState): LossView {
   const lines: LossLine[] = [];
   const names = participants(s, from).map((id) => s.members.find((m) => m.id === id)?.name ?? '').filter(Boolean);
   const who = names.length >= s.members.length && s.members.length > 1 ? '전원' : names.join(' · ');
@@ -50,13 +50,16 @@ export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to
   }
 
   if (day !== undefined) {
+    // 달력만 비교하는 호출에서는 저장하지 않은 오늘의 자동 추천을 제외한다.
+    if(!candidate && day!==s.day%7 && !s.studio && !w.plan)w={...w,jobs:[]};
     // 이번 주 같은 일정(달력 + 이미 마친 것)이 몇 번에서 몇 번으로
-    const done = w.receipts.filter((r) => r.task === from.task && r.approach === from.approach).length;
-    const left = Object.entries(w.calendar).filter(([d, j]) => Number(d) !== day && j.task === from.task && j.approach === from.approach).length + done;
-    const had = left + 1, now = left + (to && to.task === from.task && to.approach === from.approach ? 1 : 0);
+    const row=timetable(dayJobs(w,day),R).find(x=>x.job===from || (x.job.half===from.half && x.job.task===from.task));
+    const next=candidate??replaceJob(w,day,row?.half??from.half??'am',row?.index??0,to,R);
+    const count=(plan:StudioState)=>planned(plan).receipts.filter(r=>r.task===from.task&&r.approach===from.approach).length;
+    const had=count(w),now=count(next);
     if (had !== now) lines.push({ id: 'same', tone: 'lose', vars: { A: had, B: now } });
     // 이번 주 목표: 계획대로면 채우는데 바꾸면 못 채우게 되나(weeklyProgress를 계획 기록으로 두 번 계산)
-    if (w.goal >= 0 && weeklyProgress(planned(w)).reached && !weeklyProgress(planned(w, { day, to })).reached) {
+    if (w.goal >= 0 && weeklyProgress(planned(w)).reached && !weeklyProgress(planned(next)).reached) {
       lines.push({ id: 'goal', tone: 'lose', vars: { 이름: goalName(w.goal) } });
     }
     // 첫 주 홍보 일: 다시 넣을 수 있는 날

@@ -1,0 +1,64 @@
+import type {GameState} from './model';
+import {RULES, type Fixture} from './config';
+import {weekday} from './calendar';
+import type {Job,StudioState} from './studio';
+
+export interface FirstWeek08 {
+ reference?:'full'|'face';
+ video?: boolean;
+ draft?: 'team'|'profile';
+ review?: 'requested'|'team'|'name';
+ decision?: 'keep'|'posted';
+ personal: string[];
+}
+export function beginWeek08(s:GameState,F:Fixture){
+ if(s.day!==0 || s.firstWeek08 || !s.opening?.t4?.script)return;
+ s.firstWeek08={personal:[]};
+ s.calendar={...structuredClone(F.calendar),day0Weekday:0};
+}
+export function placeJoint(s:GameState,w:StudioState,joint:Job,half:'am'|'pm'){
+ if(!s.firstWeek08 || w.day!==s.day || s.day>1 || w.started===s.day)return w;
+ if(half==='am'&&!w.jobs.length)return {...w,jobs:[{...joint,half}]};
+ // 오후 합동은 추가 제안을 소비하지 않는다. 첫 카드의 배치와 실제 훈련 기록은 각각 유지한다.
+ if(half==='pm'&&s.day===0&&w.jobs.length===1&&w.jobs[0]?.card===joint.card)
+   return {...w,jobs:[...w.jobs,{...joint,half,card:undefined}]};
+ return w;
+}
+
+/** 데뷔 준비 주간(첫 주 안내 뒤 · 데뷔 전): 주말은 매니저 개인 일정이라 멤버 연습이 없는 시기. 평일 성장 보전 배율이 붙음. */
+export function prepSeason(s:GameState){
+ return !!s.firstWeek08 && s.day>=7 && s.company.debutDay==null && s.mode==='active';
+}
+export function firstWeekend(s:GameState,day=s.day){
+ return !!s.firstWeek08 && day<7 && !!s.calendar && weekday(day,s.calendar)>=5;
+}
+
+export function introCopy(s:GameState){
+ const w=s.firstWeek08!;
+ return w.review==='name' ? `${s.group.name} 남도하입니다.` : `안녕하세요, ${s.group.name}입니다!`;
+}
+export function materialLabel(s:GameState){
+ return s.firstWeek08?.draft==='team'?'단체 연습 영상':'프로필 4장';
+}
+export function introReady(s:GameState){
+ const w=s.firstWeek08;
+ return !!w?.draft && (w.review==='team'||w.review==='name') && w.decision!=='posted' &&
+   (w.draft==='profile'||!!w.video) && s.day>=4 && !firstWeekend(s);
+}
+
+// 첫날은 두 칸 모두 고정, 둘째 날은 오전 합동 연습을 넣어야 외부 제안을 받을 수 있다.
+export function postLock(s: GameState): 'day2' | 'joint' | null {
+ const o=s.opening;
+ if(!s.firstWeek08 || o?.skipTips || o?.t4?.skipped || o?.t4?.coachOff) return null;
+ if(s.day===0) return 'day2';
+ if(s.day===1 && !(s.studio?.day===s.day && s.studio.jobs[0]?.task===RULES.opening.fixed4.jointTask)) return 'joint';
+ return null;
+}
+
+// 합동 연습이 3시간 만에 끝나도 다음 제안은 주간표의 오후 칸에 표시한다.
+export function afterJoint(s: GameState, job: Job): Job {
+ const first=s.studio?.jobs[0];
+ return s.firstWeek08 && s.day===1 && s.studio?.day===s.day &&
+   first?.task===RULES.opening.fixed4.jointTask && first.half==='am'
+   ? {...job,half:'pm'} : job;
+}

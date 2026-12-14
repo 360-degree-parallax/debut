@@ -1,3 +1,4 @@
+import { teamSize } from '../core/opening';
 import { displayChange } from '../core/points';
 // 수첩 · 나 화면이 읽는 값(W05 · W06, DEC-102). 화면 층이 쓰는 순수 함수만 — 엔진 상태를 읽고 보이는 값만 내보낸다.
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 만들지 않는다. 새 글은 data/notebook-ui.json(자리글, DEC-100).
@@ -294,7 +295,7 @@ export function goalViews(s: GameState, R: Rules): GoalView[] {
   return GOALS.map((g) => {
     const locked = g.phase === 'post' && !debuted;
     const done = !locked && (s.goals?.[g.id] !== undefined || goalMet(s, g, R));
-    const label = g.kind === 'trainees' ? `${g.label.replace('{n}', String(R.notebook.trainees))} (지금 ${s.members.length}명)` : g.label;
+    const label = g.kind === 'trainees' ? `${g.label.replace('{n}', String(teamSize(s, R)))} (지금 ${s.members.length}명)` : g.label;
     return { id: g.id, label, done, locked };
   });
 }

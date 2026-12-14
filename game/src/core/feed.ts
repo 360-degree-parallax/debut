@@ -1,3 +1,5 @@
+import {RULES} from './config';
+import {firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
 // SNS · 팬 반응(DEC-087, 08-spec/systems/con-05-sns.md). 화면 · 브라우저 API를 쓰지 않는다.
 // PULSE(공개 · 글 세 종류: 공식 · 멤버 · 팬 계정) · BUZZ(팬 커뮤니티: 핫게 · 실시간 키워드) · 팬 계정 8(숨은 마음).
 // - 숫자(좋아요 · 댓글 · 추천)는 난수가 아니라 상태에서 계산: 팔로워(팬덤 · 인기) × 시각 배율 × 여론 배율 × 그날 화제.
@@ -75,6 +77,12 @@ interface FeedData {
 }
 export const FEED_DATA = feedJson as unknown as FeedData;
 const D = FEED_DATA;
+export const bibleEntry = (id?:string) => feedJson.bible.find(b=>b.id===id);
+export function approvedRevision(id?:string) {
+  const original=cutById(id), safe=cutById(id+'-fixed');
+  return original && safe && safe.member===original.member && safe.preview &&
+    (safe.paid ? safe.product&&!safe.original : safe.original) ? safe : undefined;
+}
 export const fanDef = (id: string) => D.fans.find((f) => f.id === id);
 export const TROLL_LABEL: Record<TrollChoice, string> = { ignore: '무시한다', notice: '공지를 낸다', report: '신고 · 차단한다', legal: '법적 대응한다' };
 export const DRAFT_LABEL: Record<DraftChoice, string> = { ok: '그대로 올리게 한다', fix: '고쳐서 올리게 한다', block: '막는다' };
@@ -100,6 +108,8 @@ export function ensureFeed(st: GameState, R: Rules): FeedState {
 }
 
 /** 소식 탭 PULSE · BUZZ가 열렸는지: 멤버가 있고 첫 주 단톡이 열리는 날부터(창업 판). */
+export const pulseReadable = (s:GameState,R:Rules) => feedOpen(s,R) || (!!s.firstWeek08 && s.opening?.stage==='play');
+export const reviewOpen = (s:GameState,R:Rules) => feedOpen(s,R) && !firstWeekend(s);
 export function feedOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && featureOpen(st, 'social', R);
 }
@@ -356,7 +366,7 @@ export function moments(st: GameState): Moment[] {
 }
 
 export function officialLeft(st: GameState, R: Rules): number {
-  return feedOpen(st, R) && ensureFeed(st, R).officialDay !== st.day ? R.feed.perDay.official : 0;
+  return reviewOpen(st, R) && ensureFeed(st, R).officialDay !== st.day ? R.feed.perDay.official : 0;
 }
 /** 지난 시각은 못 고름(아침은 하루 시작 전까지만). */
 export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
@@ -365,7 +375,9 @@ export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
 
 /** 올리면 실제로 나올 공식 글(같은 시드 · 같은 문구): 사진 · 말투가 정해지면 글 · 사진 속 지친 멤버 · 신호 종류가 정해짐. 올리기와 미리보기가 같이 씀. */
 function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
-  const mo = moments(st).find((x) => x.key === photo);
+  const intro=photo==='intro08';
+  if(intro&&!introReady(st))return null;
+  const mo = intro?{key:photo,member:null,label:materialLabel(st)}:moments(st).find((x) => x.key === photo);
   if (!mo) return null;
   // 사진 속 멤버(단체면 가장 지친 사람)가 지쳤는지
   const inPhoto = mo.member ? st.members.filter((m) => m.id === mo.member) : st.members;
@@ -373,7 +385,7 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const kind = tiredOne ? (tone === 'bright' ? 'official_tired' : tone === 'update' ? 'official_honest' : 'official_good') : 'official_good';
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
-  const text = fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  const text = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
   // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
   const worry = kind === 'official_tired' || kind === 'official_honest';
   const subjects: PostSubjects = {
@@ -395,14 +407,16 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const plan = officialPlan(st, R, photo, tone);
   if (!plan) return '없는 사진';
   const { mo, tiredOne, kind, who, v, text, subjects } = plan;
-  if (!timeOpen(st, R, time)) return '이미 지난 시각';
+  const immediate=photo==='intro08'&&time==='morning';
+  if (!immediate && !timeOpen(st, R, time)) return '이미 지난 시각';
   const fs = ensureFeed(st, R);
   fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
-  const at = st.day * 1440 + Math.max(st.minute, T.times[time].minute);
+  const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
+  if(photo==='intro08'&&st.firstWeek08)st.firstWeek08.decision='posted';
   const members = who ? [who] : [];
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
   addPost(st, R, {
@@ -445,17 +459,22 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
 
 // ── ② 멤버 글 검수 ─────────────────────────────────────
 export function openTasks(st: GameState): FeedTask[] {
+  if (!reviewOpen(st,RULES)) return [];
   return (st.feed?.tasks ?? []).filter((t) => t.status === 'open');
 }
 const markRead = (st: GameState, uid: string) => { for (const m of st.inbox) if (m.id === `feed:${uid}`) m.read = true; };
 
 export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false): string | null {
+  if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
   if (!t) return '없는 검수';
   const d = D.drafts[t.item]!;
   const V = R.feed.review;
   const m = t.member;
+  const script=bibleEntry(t.cutId);
+  const replacement=choice==='fix'&&script?.evidence?approvedRevision(t.cutId):undefined;
+  if(choice==='fix'&&script?.evidence&&(!replacement||replacement.member!==m))return '수정할 자료가 없어요.';
   t.status = 'done';
   t.chosen = choice;
   if (auto) t.auto = true;
@@ -479,21 +498,26 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   }
   const shelf = fs.photoShelf ??= { count: 0, history: [] };
   shelf.count++;
-  const attachment = cutById(t.cutId);
+  const attachment = replacement??cutById(t.cutId);
   const cut = attachment?.member === m ? attachment : undefined;
   if (cut && !shelf.history.includes(cut.id)) shelf.history.push(cut.id);
   const fix = choice === 'fix';
-  const risky = !fix && d.risky;
+  const risky = !fix && (cut ? !!script?.evidence : d.risky);
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
-  const text = cut ? (fix ? cut.fixed ?? cut.caption : cut.caption) : (fix ? d.fixed : d.text);
+  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? d.fixed : d.text);
   const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
   // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
   addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
-  addPost(st, R, {
+  const published=addPost(st, R, {
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
-    lines: hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
+    lines: (!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
+  const follow=script && feedJson.bible.find(b=>b.after===script.id);
+  if(!fix&&follow?.comment&&follow.delay&&published.lines.includes(follow.comment)){
+    addPost(st,R,{at:published.at+follow.delay,kind:'member',author:m,photo:null,text:follow.text,
+      likes:likesFor(st,R,'member',1),lines:[],signal:kind,sigId:published.sigId});
+  }
   const deltas: Delta[] = fix
     ? [{ kind: 'mgr', member: m, axis: 'guard', by: V.fixGuard }]
     : [{ kind: 'mgr', member: m, axis: 'rapport', by: auto ? 0 : V.okRapport }, { kind: 'mgr', member: m, axis: 'chemi', by: auto ? 0 : V.okChemi }];
@@ -639,7 +663,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const P = R.feed.perDay;
   const day = st.day;
   // 답하지 않은 검수는 멤버가 그냥 올림(시한 = 다음 밤)
-  for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, 'ok', true);
+  if (reviewOpen(st,R)) for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, 'ok', true);
   // 숨긴 악플을 멤버가 직접 봄 → 멘탈 · 가드 · 기억 태그
   for (const h of fs.hidden.filter((x) => x.findDay <= day)) {
     const T = R.feed.troll;
@@ -676,17 +700,23 @@ export function feedNight(st: GameState, R: Rules): string[] {
     addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11);
   }
   // 내일 올 일: 멤버 글 초안 · 악플
-  if (st.members.length) {
+  if (st.members.length && reviewOpen({...st,day:day+1},R)) {
     const V = R.feed.review, T = R.feed.troll;
     if (fs.lastDraft === null || day - fs.lastDraft >= V.draftEveryDays) {
       fs.lastDraft = day;
       const m = hpick(st.members, `${seedKey(st)}|draft|${day}`);
-      const eligible = cuts.filter(c => (!c.afterDebut || st.company.debutDay != null)
-        && (!c.partner || st.members.some(other => other.id === c.partner)));
+      const eligible = cuts.filter(c => {
+        const b=bibleEntry(c.id);
+        if(c.id.startsWith('PULSE-V1-')&&(!b||b.after||day<7||b.member!==m.id))return false;
+        return (!c.afterDebut || st.company.debutDay!=null) &&
+          [c.partner,b?.partner].every(id=>!id||st.members.some(other=>other.id===id));
+      });
       const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
       // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
       const pool = D.drafts.flatMap((d, i) => {
-        if (day < 7) return d.topic?.startsWith('word:') ? [] : [i];
+        if (day < 7) return d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-') ? [] : [i];
+        const partner=feedJson.drafts[i]?.partner;
+        if(partner&&!st.members.some(x=>x.id===partner))return [];
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
         return !d.member || d.member === m.id ? [i] : [];
       });
@@ -694,7 +724,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -875,7 +905,7 @@ export function fansView(st: GameState, R: Rules): FanView[] {
 export function tasksView(st: GameState): TaskView[] {
   return openTasks(st).map((t) => {
     const name = nameOf(st, t.member);
-    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
+    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: bibleEntry(t.cutId)?.text ?? cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
     return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플', deadlineDay: null };
   });
 }
@@ -949,8 +979,8 @@ export function reviewPlan(st: GameState, uid: string): ReviewPlan | null {
   if (!t) return null;
   const d = D.drafts[t.item]!;
   const cut = cutById(t.cutId);
-  const original = cut?.caption ?? d.text;
-  const fixed = cut ? cut.fixed ?? cut.caption : d.fixed;
+  const original = bibleEntry(cut?.id)?.text ?? cut?.caption ?? d.text;
+  const fixed = cut ? approvedRevision(cut.id)?.caption ?? cut.fixed ?? cut.caption : d.fixed;
   // 단서: 글 틀에 적힌 위험 이유(있을 때만). 사진 첨부는 따로 알려 줌. 짐작해서 만들지 않음.
   const clues = cut ? [] : d.risky && d.why ? [d.why] : [];
   return {

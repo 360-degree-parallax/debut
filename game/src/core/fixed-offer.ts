@@ -11,7 +11,7 @@ import { taskDef } from './tasks';
 export function ensureFixedOffer(st: GameState, R: Rules): boolean {
   const o = st.opening;
   const S = R.opening.fixed4Schedule;
-  if (!o || !isFixed4(st) || o.stage !== 'play' || o.offer4 || st.day !== S.offerDay) return false;
+  if (!o || !isFixed4(st) || o.stage !== 'play' || o.offer4 || st.day !== (st.firstWeek08 ? 7 : S.offerDay)) return false;
   if (!handActive(st, R) || !taskDef(S.offerTask)) return false;
   const h = handOf(st);
   if (h.day !== st.day) return false; // 오늘 손패를 받은 뒤(ensureHand)

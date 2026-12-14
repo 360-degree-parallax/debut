@@ -6,6 +6,7 @@ import type { Rules } from './config';
 import type { Contact, Delta, GameEvent } from './events';
 import type { MemorySpec } from './memory';
 import { SKILLS, type GameState, type SkillId } from './model';
+import { prepSeason } from './first-week08';
 
 export type Effects = Record<string, number>;
 
@@ -127,5 +128,6 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;
   const early = G.firstWeek && st.day < G.firstWeek.days ? G.firstWeek.factor : 1; // 첫 주(DAY 1~7)만 성장 줄임
   const top = G.top && m.skills[skill] >= G.top.from ? G.top.factor : 1; // SS 근처부터 성장 둔화(SSS는 멀리)
-  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top;
+  const prep = G.prepWeekday && prepSeason(st) ? G.prepWeekday : 1; // 데뷔 준비 주간: 주말 휴무만큼 평일 성장 보전
+  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
 }

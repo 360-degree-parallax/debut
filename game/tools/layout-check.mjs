@@ -95,8 +95,13 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    if (bar && bar.classList.contains('sb2')) { // 상태줄은 한 줄(꺾임 · 잘림 없음)
-      if (hb.height > 48) probs.push(`상태줄이 꺾임(높이 ${Math.round(hb.height)}px)`);
+    if (!bar || !hb.height) probs.push('공통 상단바 없음');
+    if (bar) {
+      if (hb.height !== 88) probs.push('상단바 높이 변경 '+hb.height);
+      for (const key of ['shop','note','res']) {
+        const box = bar.querySelector('[data-home-'+key+']')?.getBoundingClientRect();
+        if (!box || box.height<44 || box.width<44 || box.right>hb.right+1 || box.bottom>hb.bottom+1) probs.push('상단바 버튼 확인 '+key);
+      }
       if (bar.scrollWidth > bar.clientWidth + 1) probs.push(`상태줄이 가로로 넘침(${bar.scrollWidth}/${bar.clientWidth})`);
     }
     if (nb && Math.abs(nb.bottom - innerHeight) > 1) probs.push(`아래 내비가 ${Math.round(nb.bottom - innerHeight)}px 밀림`);
@@ -112,11 +117,11 @@ async function dev(page, label) {
   await page.waitForTimeout(120);
 }
 
-// 수첩: 하단 탭 줄에 없음(홈 A) — 사무실 탭의 「수첩」 단추로 열음(홈 윗줄 「수첩」은 별도로 시험)
+// 수첩: 하단 탭 줄에 없음(홈 A) — 사무실에서도 공통 상단바로 연다
 async function openNote(page) {
   await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
   await page.waitForTimeout(40);
-  await page.locator('[data-me-note]').click();
+  await page.locator('[data-home-note]').click();
   await page.waitForTimeout(60);
 }
 
@@ -124,7 +129,9 @@ async function openNote(page) {
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
 async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
+const reviewBack = '.home-a [data-review] .wr-top button:first-child';
 async function homeBack(page) {
+  if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
 }
 
@@ -344,6 +351,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(`${name} 연락(일정 변경)`);
     const bs = page.locator('.st-call button:not([disabled])');
     await (await bs.count() > 1 ? bs.nth(1) : bs.first()).click();
+    const confirmReply = page.locator(".a2-choices .a2-confirm");
+    if (await confirmReply.count()) await confirmReply.click();
     await page.waitForTimeout(80);
     return true;
   };
@@ -360,6 +369,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const studioFill = async (name, nth = 0) => {
     await rec(`${name}(주간표)`);
     await studioBtn(name);
+    const guided=page.locator('.fw8-grid .today button[data-half]:enabled');
+    for(let i=0;i<2&&await guided.count();i++){
+      await guided.first().click();
+      await page.locator('.fw8-grid .st-first').click();
+      await page.waitForTimeout(80);
+    }
     const first = page.locator('.studio .st-first');
     if (await first.count()) {
       await first.nth(Math.min(nth, (await first.count()) - 1)).click();
@@ -450,7 +465,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await coachRec();
     await studioFill('첫 일정', 0);
     await page.locator('.studio .st-go').first().click();
+    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
     await page.waitForTimeout(80);
+    if(await page.locator('.fw.tut[data-scene="d1.rehearsal"]').count()) await tutClear('첫 합동 연습');
     await studioRun('첫 일정');
   } else {
     await mainBtnVisible('첫 일정');
@@ -495,6 +512,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await coachRec();
     await studioFill('DAY 2 방식', 0);
     await page.locator('.studio .st-go').first().click();
+    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
     await page.waitForTimeout(80);
     await studioRun('DAY 2');
   } else {
@@ -548,13 +566,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('.call-acts .chat-opt').first().click();
         await page.waitForTimeout(150);
         if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
-        await rec(await page.locator('.chat-log').count() ? `DAY 2 통화 뒤 승재 방(${pick})` : `DAY 2 통화 뒤(방으로 안 돌아옴, ${pick})`);
-        if (!(await page.locator('.chat-log').count())) errs.push('DAY 2 통화 뒤: 승재 방으로 돌아오지 않음');
+        const home=await page.locator('.wf-night .mainbtn.go').isVisible();
+        const room=await page.locator('.chat-log').isVisible();
+        await rec(home ? `DAY 2 통화 뒤 정산(${pick})` : `DAY 2 통화 뒤 승재 방(${pick})`);
+        if(!room&&!home)errs.push('DAY 2 통화 뒤: 정산이나 승재 방이 보이지 않음');
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
   }
   // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
-  if (await page.locator('.chat-log').count()) {
+  if (await page.locator('.chat-log').isVisible()) {
     await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
     if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
     else {
@@ -914,12 +934,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (kind === 'link') {
           if (!(await page.locator('.chat-log').count())) errs.push('홈 A: LINK 소식을 눌러도 대화방이 안 열림');
           else { await rec('홈 A LINK 소식 → 대화방'); await page.locator('.chat-back').click(); await page.waitForTimeout(80); }
+        } else if (kind === 'mail' && await page.locator(reviewBack).isVisible()) {
+          await rec('홈 A 검수 원고');
+          await inView('홈 A 검수 복귀', reviewBack);
+          await page.locator(reviewBack).click();
+          await page.waitForTimeout(80);
         } else if (kind === 'mail' || kind === 'pulse') {
           if (!(await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 소식을 눌러도 상세 화면이 안 열림`);
           else { await rec(`홈 A ${kind} 소식 상세`); await inView('홈 A 상세', '.hm-detail .pickback'); await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(80); }
         }
         if (kind === 'link' || kind === 'mail' || kind === 'pulse') {
-          if (!(await page.locator('.home-a [data-home-res]').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
+          if (!(await page.locator('.home-a .hm-scroll').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
         }
       }
       // 대표 사건 · 일정 칸 → 전체 화면 · 뒤로
@@ -927,7 +952,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('[data-home-weekly]').click(); await page.waitForTimeout(80);
         await rec('홈 A 주간 일정(전체 화면)');
         await homeBack(page);
-        if (!(await page.locator('.home-a [data-home-res]').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
+        if (!(await page.locator('.home-a .hm-scroll').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
       }
       // 하단 LINK = 대화 목록(방 안에 있었어도 목록으로)
       await page.locator('.mtabs button', { hasText: 'LINK' }).click();
@@ -1170,10 +1195,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
   // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
-  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // 홈 A 홈은 윗줄 대신 자체 윗줄을 씀 — 옛 윗줄(.sbar)은 다른 탭에서 확인
-  await page.locator('.sb-ct').click();
+  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바를 유지한다.
+  await page.locator('[data-home-shop]').click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 대화권 칩 → 상점' : '윗줄 대화권 칩 → 상점(안 열림)');
+  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 스토어 → 상점' : '윗줄 스토어 → 상점(안 열림)');
   await page.locator('.sh-back').click();
   await page.locator('.sb-vg').click();
   await page.locator('.vg-card .ghost').first().click();
@@ -1182,7 +1207,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   const sbSmall = await page.evaluate(() => [...document.querySelectorAll('.sbar button')].filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).length);
   if (sbSmall) errs.push(`윗줄: 눌림 칸 44px 미만 ${sbSmall}개`);
-  // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 사무실 탭 → 뒤로 → 홈, 시트는 그대로 둠)
+  // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
   if (await page.locator('[data-home-res]').count()) {
@@ -1191,8 +1216,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();
+    if (await page.locator('[data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
-    await closeRes(page);
   }
   // DEC-148 ③ 앱 열 때 출석 팝업(?attendpop · 날짜를 하루 뒤로 해 출석 전 상태): 다시 열면 한 번 뜸
   await page.goto(URL_ + '?dev&attendpop&today=2026-12-30');
@@ -1561,7 +1586,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.evaluate(() => { const el = document.querySelector('.pu-body'); const mk = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(100)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [mk(300)], touches: [], bubbles: true })); });
   await page.waitForTimeout(40);
   if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'BUZZ' }).count())) errs.push('PULSE: 오른쪽으로 쓸어도 SCOOP → BUZZ로 안 옮겨 감');
-  // 멤버 글 검수 카드: 시한 한 줄 + 메일 밑 「검수하러 가기」가 그 카드로 데려다 줌(P1)
+  // 멤버 글 검수 카드: 시한 한 줄 + POST와 PULSE가 동일한 검수 원고를 열어야 함
   for (let i = 0; i < 3 && !(await page.locator('.ftask-deadline').count()); i++) { // 검수 카드는 밤마다 격일로 생김 — 열릴 때까지 하루씩
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     await pulseTab(0);
@@ -1571,41 +1596,56 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await page.locator('.pu-notice.k-review').count())) errs.push('PULSE 피드: 검수할 글이 있는데 위 안내 줄이 검수 안내가 아님');
     await page.locator('.mtabs button', { hasText: 'POST' }).click();
     await page.waitForTimeout(60);
-    if (await page.locator('.po-row[data-case^="rv:"]').count()) { await page.locator('.po-row[data-case^="rv:"]').first().click(); await page.waitForTimeout(60); }
-    if (await page.locator('.rv-go button').count()) {
-      await rec('검수 요청 메일(바로가기)');
-      await page.locator('.rv-go button').first().click();
-      await page.waitForTimeout(120);
-      if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'PULSE' }).count())) errs.push('검수 바로가기: PULSE 피드로 안 옮겨 감');
-      if (!(await page.locator('.bf.ftask-focus .ftask-deadline').count())) errs.push('검수 바로가기: 그 카드가 강조되지 않음');
-      await rec('검수 바로가기 도착');
-    } else errs.push('검수 바로가기: 메일에 버튼이 없음');
+    const mail = page.locator('.po-row[data-state="need"][data-case^="rv:"]').first();
+    let uid;
+    if (await mail.count()) {
+      uid = (await mail.getAttribute('data-case')).slice(3);
+      await mail.click();
+      const review = page.locator('.wr[data-review]:visible');
+      await review.waitFor();
+      if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
+      await rec('POST 검수 원고');
+      await review.locator('.wr-top button').first().click();
+    } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
     // 멤버 글 검수 전체 화면: 원문 · 단서 · 세 선택 · 공개될 문구 · 하단 최종 확인. 고르기만으로는 안 올라감 → 최종 확인 한 번
-    await page.locator('.ftask .primary').first().click();
+    await page.locator(uid ? `[data-task="${uid}"] .primary` : '.ftask .primary').first().click();
     await page.waitForTimeout(80);
     if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
     else {
       await rec('멤버 글 검수(고르기 전)');
       if (!(await page.locator('.pu-layer [data-confirm]').isDisabled())) errs.push('멤버 글 검수: 고르기 전인데 최종 확인이 눌림');
       const posts0 = await page.locator('.pu-post').count();
-      await page.locator('.pu-seg button').nth(1).click();
+      const review = page.locator('.pu-layer .wr');
+      if (uid && await review.getAttribute('data-review') !== uid) errs.push('PULSE: POST와 다른 원고가 열림');
+      const choices = review.locator('.wr-choices button');
+      if (!(await choices.nth(1).isDisabled())) errs.push('근거 없이 수정 가능');
+      const word = review.locator('[data-word]').first();
+      await word.click();
+      const sheet = page.locator('dialog.wr-sheet[open]');
+      await sheet.waitFor();
+      if (await sheet.locator('.wr-token b').textContent() !== await word.textContent()) errs.push('단서 대조: 선택한 단어 불일치');
+      await rec('검수 원문 단어 선택 · 단서 대조');
+      await sheet.getByRole('button', {name:'닫기'}).click();
+      await sheet.waitFor({state:'hidden'});
+      if (!(await choices.nth(1).isDisabled())) errs.push('대조 취소 후 수정 잠금이 풀림');
+      await choices.nth(0).click();
       await page.waitForTimeout(60);
-      await rec('멤버 글 검수(수정해서 고름 · 공개될 문구)');
+      await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
       if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
       if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
       const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();
       if (!cb || cb.y + cb.height > h + 1) errs.push('멤버 글 검수: 최종 확인이 화면 밖');
-      await page.locator('.pu-seg button').nth(2).click();
+      await choices.nth(2).click();
       await page.waitForTimeout(40);
-      if (!(await page.locator('.pu-publish', { hasText: '올리지 않아요' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
-      await page.locator('.pu-seg button').nth(0).click();
+      if (!(await page.locator('.pu-publish', { hasText: '공개하지 않고' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
+      await choices.nth(0).click();
       await page.waitForTimeout(40);
       if ((await page.locator('.pu-post').count()) !== posts0) errs.push('멤버 글 검수: 고르기만 했는데 글이 올라감');
       await page.locator('.pu-layer [data-confirm]').click();
       await page.waitForTimeout(100);
       if (await page.locator('.pu-layer').count()) errs.push('멤버 글 검수: 최종 확인 뒤에도 화면이 안 닫힘');
-      if (await page.locator('.ftask-deadline').count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
+      if (uid && await page.locator(`[data-task="${uid}"]`).count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
     }
   } else await rec('검수 카드(없음)');
   // 공식 글 화면: 윗줄 + → 사진 · 말투 · 시각 → 같은 화면 미리보기 → 하단 고정 예약

@@ -1,0 +1,52 @@
+import { calOf,weekday } from './calendar';
+import { TEST_FIXTURE,type Rules } from './config';
+import type { GameState } from './model';
+import type { ChatState } from './chat-model';
+import { available,draft,issue,route,dilemma,type Job } from './studio';
+import { dayJobs,jobName,replaceJob,timetable } from './week-grid';
+import { editCost,saveEdit } from './week-plan';
+import copy from '../../data/weekly-link.json';
+
+const id='weekly-vocal:T01';
+const vocal:Job={task:'train_solo',approach:'vocal',members:['T01'],half:'am'};
+function preview(s:GameState,R:Rules,day:number){
+  if(day<s.day||Math.floor(day/7)!==Math.floor(s.day/7)||!available(s,R))return;
+  const d=day%7,w=draft(s,R);
+  const target=day===s.day?s:{...s,day,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day,cards:[]}:null};
+  if(dilemma(target,w,R)||d===3&&route(w)===0)return;
+  const am=timetable(dayJobs(w,d),R).filter(r=>r.half==='am');
+  const row=am.find(r=>r.job.task===vocal.task&&r.job.approach==='vocal'&&r.job.members[0]==='T01')??am[0];
+  const next=replaceJob(w,d,'am',row?.index??-1,vocal,R);
+  const cost=editCost(s,w,next,R);
+  const error=issue(target,{...next,day,jobs:dayJobs(next,d)},R)||cost.error;
+  return {w,next,cost,error,day,from:row?jobName(row.job):'빈칸',token:JSON.stringify([day,dayJobs(w,d),cost.text,w.plan?.edits.length])};
+}
+
+// 본격 운영 첫 유효 월~목, 이번 주 금요일에 실제 편성이 가능할 때만 한 번 도착.
+export function offerVocal(s:GameState,ch:ChatState,R:Rules){
+  if(s.day<7||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||
+    !s.members.some(m=>m.id==='T01')||ch.threads.some(t=>t.room==='T01'&&t.status==='wait'))return;
+  const offset=4-weekday(s.day,calOf(s,TEST_FIXTURE));
+  if(offset<1||offset>4)return;
+  const day=s.day+offset, plan=preview(s,R,day);
+  if(!plan||plan.error||!plan.cost.changes.length)return;
+  const at=s.day*1440+s.minute;
+  ch.threads.push({id,kind:'member',room:'T01',tpl:id,members:['T01'],at,lines:[{at,from:'T01',text:copy.request}],
+    turn:-1,status:'read',read:false,chosen:[],vars:{day:String(day)}});
+  s.processed.push(id);
+}
+export function vocalRequest(s:GameState,R:Rules){
+  const t=s.chat?.threads.find(t=>t.id===id&&!t.chosen.length);
+  if(t)return preview(s,R,Number(t.vars.day));
+}
+export function acceptVocal(s:GameState,R:Rules,token:string){
+  const t=s.chat?.threads.find(t=>t.id===id&&!t.chosen.length);
+  const plan=vocalRequest(s,R);
+  if(!t||!plan||plan.token!==token)return '일정이 바뀌었어요. 금요일 오전을 다시 확인해 주세요.';
+  const error=plan.error||saveEdit(s,plan.w,plan.next,R);
+  if(error)return error;
+  t.chosen.push('vocal');
+  t.status='done';t.read=true;
+  t.lines.push({at:s.day*1440+s.minute,from:'manager',text:copy.reply});
+  return '';
+}

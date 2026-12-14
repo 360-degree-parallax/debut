@@ -18,7 +18,7 @@
 .wr .wr-author>span:last-child { margin-left:auto; font-size:13px; color:var(--wr-ink); }
 .wr small,.wr-sheet small { display:block; color:var(--wr-muted); font-size:13px; font-weight:520; line-height:1.5; }
 .wr .wr-text { border-bottom:1px solid var(--wr-line); padding:0 0 14px; }
-.wrap.app .wr .wr-text button { min-width:0; padding:0 3px; font-weight:550; font-size:17px; }
+.wrap.app .wr .wr-text button { padding:0 3px; font-weight:550; font-size:17px; }
 .wrap.app .wr .wr-text button[aria-pressed=true] { color:var(--wr-ink); text-decoration:underline 2px; text-underline-offset:6px; }
 .wr .wr-photo { display:block; max-height:24dvh; width:100%; object-fit:contain; }
 .wr .wr-hint { font-size:14px; color:var(--wr-muted); margin:16px 0; }
@@ -70,3 +70,6 @@ dialog.wr-sheet.wr-down { animation:wr-out .16s ease-in forwards; }
 .wr .wr-verse>small { line-height:44px; font-variant-numeric:tabular-nums; }
 .wrap.app .wr .wr-replaced button { color:var(--wr-muted); text-decoration:line-through; }
 .wr .wr-verse .wr-edit { margin:0 0 8px 3px; font-weight:650; }
+
+.wr .wr-submit { display:grid; grid-template-columns: 25% 1fr; gap:8px; }
+.wrap.app .wr .wr-hold { border:1px solid var(--wr-line); border-radius:10px; margin-top:7px; background:#242328; }

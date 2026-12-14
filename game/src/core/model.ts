@@ -131,6 +131,7 @@ export interface Roll { target: number; roll: number; grade: Grade; skill: strin
 export interface Change { label: string; by: number; unit?: string; from?: number }
 
 export interface ResultCard {
+  work?: import('./work-receipt').WorkReceipt;
   id: string;
   day: number;
   minute: number;
@@ -279,6 +280,8 @@ export interface BookSeen { id: string; day: number }
 export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
 
 export interface GameState {
+  firstTakes?: Record<string, import('./first-takes').FirstTakes>;
+  firstWeek08?: import('./first-week08').FirstWeek08;
   version: number;
   rng: number; // 시드 난수 상태
   day: number; // 0부터
@@ -326,6 +329,8 @@ export interface GameState {
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
   // ── 월말 노트북(저장 4판, 모두 선택) ──
   ledger?: Ledger;
+  dailyCash?: { day: number; entries: { label: string; by: number }[] };
+  savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만
   settle?: Record<string, SettleTrack>;
   goals?: Record<string, number>; // 목표 id → 처음 이룬 날
@@ -672,6 +677,7 @@ export interface FeedSignal {
 export interface FeedSrc { kind: 'task' | 'incident'; id: string; label: string }
 /** 매니저가 답할 일: 멤버 글 검수 · 악플 대응. */
 export interface FeedTask {
+  heldReview?: import('./wordReview').HeldReview;
   cutId?: string;
   uid: string;
   kind: 'draft' | 'troll';
