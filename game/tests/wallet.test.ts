@@ -83,17 +83,18 @@ describe('대화권 무상 · 유상(DEC-145)', () => {
 });
 
 describe('매니저 패스(DEC-145)', () => {
-  it('구매: 즉시 100장(무상) · 30일 · 산 날은 일일분 없음 · 다음 날부터 하루 10장 한 번', () => {
+  it('구매: 즉시 100장(무상) · 30일 · 산 날부터 하루 10장 한 번', () => {
     const w = newWallet();
     expect(passActive(w, '2026-12-13')).toBe(false);
     expect(claimPass(w, '2026-12-13', W)).toBe(0);
     expect(buyPass(w, '2026-12-13', W)).toEqual({ price: W.passPrice, launch: false });
     expect([w.chatFree, w.chat]).toEqual([W.passBuyChat, 0]);
+    expect(claimPass(w, '2026-12-13', W)).toBe(W.passDailyChat);
     expect(claimPass(w, '2026-12-13', W)).toBe(0);
     expect(passDaysLeft(w, '2026-12-13')).toBe(W.passDays);
     expect(claimPass(w, '2026-12-14', W)).toBe(W.passDailyChat);
     expect(claimPass(w, '2026-12-14', W)).toBe(0);
-    expect(w.chatFree).toBe(W.passBuyChat + W.passDailyChat);
+    expect(w.chatFree).toBe(W.passBuyChat + 2 * W.passDailyChat);
     expect(passActive(w, '2027-01-11')).toBe(true); // 12-13 + 29일
     expect(passActive(w, '2027-01-12')).toBe(false);
     expect(claimPass(w, '2027-01-12', W)).toBe(0);
