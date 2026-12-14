@@ -1,0 +1,398 @@
+[
+  {
+    "code": "T01",
+    "name": "보컬 연습",
+    "category": "연습",
+    "src": "T01.webp",
+    "prototypeId": 1,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T02",
+    "name": "댄스 연습",
+    "category": "연습",
+    "src": "T02.webp",
+    "prototypeId": 3,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T03",
+    "name": "랩 연습",
+    "category": "연습",
+    "src": "T03.webp",
+    "prototypeId": 2,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T04",
+    "name": "표정 연습",
+    "category": "연습",
+    "src": "T04.webp",
+    "prototypeId": 10,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T05",
+    "name": "체력 훈련",
+    "category": "연습",
+    "src": "T05.webp",
+    "prototypeId": 11,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T06",
+    "name": "예능 연습",
+    "category": "연습",
+    "src": "T06.webp",
+    "prototypeId": 16,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T07",
+    "name": "합동 연습",
+    "category": "연습",
+    "src": "T07.webp",
+    "prototypeId": 12,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T08",
+    "name": "파트별 연습",
+    "category": "연습",
+    "src": "T08.webp",
+    "prototypeId": 13,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T09",
+    "name": "월말 평가 준비",
+    "category": "연습",
+    "src": "T09.webp",
+    "prototypeId": 14,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "T10",
+    "name": "외부 레슨",
+    "category": "연습",
+    "src": "T10.webp",
+    "prototypeId": 15,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C01",
+    "name": "셀카 촬영",
+    "category": "콘텐츠",
+    "src": "C01.webp",
+    "prototypeId": 17,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C02",
+    "name": "숏폼 촬영",
+    "category": "콘텐츠",
+    "src": "C02.webp",
+    "prototypeId": 18,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C03",
+    "name": "연습 영상 촬영",
+    "category": "콘텐츠",
+    "src": "C03.webp",
+    "prototypeId": 8,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "C04",
+    "name": "브이로그 촬영",
+    "category": "콘텐츠",
+    "src": "C04.webp",
+    "prototypeId": 19,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C05",
+    "name": "커버곡 녹음",
+    "category": "콘텐츠",
+    "src": "C05.webp",
+    "prototypeId": 20,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C06",
+    "name": "댄스 챌린지",
+    "category": "콘텐츠",
+    "src": "C06.webp",
+    "prototypeId": 21,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C07",
+    "name": "프로필 촬영",
+    "category": "콘텐츠",
+    "src": "C07.webp",
+    "prototypeId": 22,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "C08",
+    "name": "라이브 방송",
+    "category": "콘텐츠",
+    "src": "C08.webp",
+    "prototypeId": 23,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H01",
+    "name": "개인 면담",
+    "category": "케어",
+    "src": "H01.webp",
+    "prototypeId": 24,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H02",
+    "name": "둘이 식사",
+    "category": "케어",
+    "src": "H02.webp",
+    "prototypeId": 25,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H03",
+    "name": "단체 회식",
+    "category": "케어",
+    "src": "H03.webp",
+    "prototypeId": 26,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "H04",
+    "name": "숙소 휴식",
+    "category": "케어",
+    "src": "H04.webp",
+    "prototypeId": 5,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H05",
+    "name": "자유시간",
+    "category": "케어",
+    "src": "H05.webp",
+    "prototypeId": 27,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H06",
+    "name": "병원 동행",
+    "category": "케어",
+    "src": "H06.webp",
+    "prototypeId": 28,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H07",
+    "name": "멤버 간 중재",
+    "category": "케어",
+    "src": "H07.webp",
+    "prototypeId": 29,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "H08",
+    "name": "짧은 휴가",
+    "category": "케어",
+    "src": "H08.webp",
+    "prototypeId": 30,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M01",
+    "name": "방송국 방문",
+    "category": "매니저",
+    "src": "M01.webp",
+    "prototypeId": 31,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M02",
+    "name": "섭외 연락",
+    "category": "매니저",
+    "src": "M02.webp",
+    "prototypeId": 32,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M03",
+    "name": "콘텐츠 편집",
+    "category": "매니저",
+    "src": "M03.webp",
+    "prototypeId": 7,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M04",
+    "name": "시장조사",
+    "category": "매니저",
+    "src": "M04.webp",
+    "prototypeId": 33,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M05",
+    "name": "팬 반응 분석",
+    "category": "매니저",
+    "src": "M05.webp",
+    "prototypeId": 34,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M06",
+    "name": "비용 정산",
+    "category": "매니저",
+    "src": "M06.webp",
+    "prototypeId": 35,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M07",
+    "name": "스케줄 조율",
+    "category": "매니저",
+    "src": "M07.webp",
+    "prototypeId": 36,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "M08",
+    "name": "실무 공부",
+    "category": "매니저",
+    "src": "M08.webp",
+    "prototypeId": 6,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "S01",
+    "name": "챌린지 합류",
+    "category": "특별",
+    "src": "S01.webp",
+    "prototypeId": 37,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S02",
+    "name": "대체 출연",
+    "category": "특별",
+    "src": "S02.webp",
+    "prototypeId": 38,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S03",
+    "name": "가이드 녹음",
+    "category": "특별",
+    "src": "S03.webp",
+    "prototypeId": 39,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S04",
+    "name": "생일 카페 방문",
+    "category": "특별",
+    "src": "S04.webp",
+    "prototypeId": 40,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S05",
+    "name": "유닛 촬영",
+    "category": "특별",
+    "src": "S05.webp",
+    "prototypeId": 41,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "S06",
+    "name": "재계약 미팅",
+    "category": "특별",
+    "src": "S06.webp",
+    "prototypeId": 42,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "S07",
+    "name": "추가 보컬 연습",
+    "category": "특별",
+    "src": "S07.webp",
+    "prototypeId": 43,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S08",
+    "name": "출연료 재협상",
+    "category": "특별",
+    "src": "S08.webp",
+    "prototypeId": 44,
+    "width": 612,
+    "height": 408
+  },
+  {
+    "code": "S09",
+    "name": "둘만의 산책",
+    "category": "특별",
+    "src": "S09.webp",
+    "prototypeId": 45,
+    "width": 753,
+    "height": 502
+  },
+  {
+    "code": "S10",
+    "name": "합동 무대",
+    "category": "특별",
+    "src": "S10.webp",
+    "prototypeId": 46,
+    "width": 612,
+    "height": 408
+  }
+]
