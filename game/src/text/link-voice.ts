@@ -133,18 +133,28 @@ export function callMember(listenerName: string, dir: PairCall, form: 'call' | '
 }
 
 export type Level = '반말' | '해요';
-/** 말높이: 아래나 같은 나이에게는 늘 반말(존댓말 없음), 위에게는 기본값(rules toOlder)이고 해요체 · 짧은 반말 둘 다 가능. */
-export function levelTo(speaker: string, listener: string, dir: PairCall, R: Rules): { base: Level; allowed: Level[] } {
-  if (dir !== 'older') return { base: '반말', allowed: ['반말'] };
-  const base = R.linkVoice.toOlder[`${speaker}>${listener}`] ?? '해요';
-  return { base, allowed: ['해요', '반말'] }; // 위에게는 해요체와 짧은 반말이 둘 다 가능(§07 표)
+// 대본을 건너뛴 판과 예전 저장은 DAY 4 밤이 지난 뒤 전환한다.
+export function groupAgreement(st:GameState): boolean | undefined {
+  const intro = st.opening?.t4;
+  return intro?.script && !intro.skipped && !st.opening?.skipTips
+    ? !!intro.flags?.['s:d4.group'] : undefined;
 }
-/** 단톡에서 반말을 놓아도 되는 때(도하 → 승재는 DAY 4 밤 이후). 그 밖의 쌍은 늘 가능. */
-export function groupBanmalOk(speaker: string, listener: string, day: number, slot: string, R: Rules): boolean {
-  const g = R.linkVoice.groupBanmalFrom[`${speaker}>${listener}`];
+interface Moment { channel: Chan; day: number; slot: string; groupSeen?: boolean }
+/** 실제 청자 한 명에게 쓸 수 있는 말높이는 한 가지다. */
+export function levelTo(speaker: string, listener: string, dir: PairCall, R: Rules, moment?: Moment): { base: Level; allowed: Level[] } {
+  const key = `${speaker}>${listener}`;
+  const normal = dir === 'older' ? R.linkVoice.toOlder[key] ?? '해요' : '반말';
+  const base = moment?.channel === 'group' && !groupBanmalOk(speaker,listener,moment.day,moment.slot,R,moment.groupSeen)
+    ? '해요' : normal;
+  return { base, allowed: [base] };
+}
+/** 장면 진행을 모르는 독립 대본만 시간표로 판정한다. */
+export function groupBanmalOk(speaker: string, listener: string, day: number, slot: string, R: Rules, seen?: boolean): boolean {
+  const key = `${speaker}>${listener}`;
+  if (R.linkVoice.toOlder[key] === '해요') return false;
+  const g = R.linkVoice.groupBanmalFrom[key];
   if (!g) return true;
-  const SL = ['morning', 'night'];
-  return day > g.day || (day === g.day && SL.indexOf(slot) >= SL.indexOf(g.slot));
+  return seen ?? (day > g.day || (day === g.day && slot === g.slot));
 }
 
 // ── 글 검사(데이터 · AI 답 점검용) ─────────────────
@@ -174,6 +184,16 @@ export interface AiGuideCtx extends Omit<AddressCtx, 'need' | 'form'> { day: num
 export function aiGuide(st: GameState, id: string, c: AiGuideCtx, R: Rules): string[] {
   const p = (persona.members as Record<string, { name: string; wants: string; avoid: string[] }>)[id];
   if (!p || !isFirstTeam(id, R)) return persona.common.map((l) => l.replace('@@나이@@', String(R.managerAge)));
+  if (c.listener && isFirstTeam(c.listener,R) && c.listener !== id) {
+    const listener = c.listener;
+    const other = (persona.members as Record<string,{name:string}>)[listener]!;
+    const dir = R.linkVoice.toOlder[`${id}>${listener}`] ? 'older' : 'younger';
+    const groupSeen = groupAgreement(st);
+    const level = levelTo(id,listener,dir,R,{...c,groupSeen}).base;
+    const call = callMember(other.name,dir,'call',c.channel==='group');
+    return [`${p.name}의 말로 ${other.name}에게 답한다. 부를 때는 ‘${call}’. ${level==='해요'?'해요체':'반말'}만 쓴다.`,
+      ...persona.common.slice(1), p.wants, ...persona.limits];
+  }
   const direct = addressOptions(id, { ...c, form: 'direct', need: true }, R).map((o) => o.text);
   const pref = addrPref(st, id);
   const lines = [
@@ -181,7 +201,7 @@ export function aiGuide(st: GameState, id: string, c: AiGuideCtx, R: Rules): str
     `맡은 멤버: ${p.name}. ${p.wants}`,
     ...p.avoid,
     `매니저를 직접 부를 때 허용된 말: ${[...new Set(direct)].join(' · ')}. 호칭이 필요 없는 말은 생략한다.`,
-    pref.banmal ? '매니저가 말을 놓아도 된다고 했다. 그래도 쓸지는 이 멤버가 고른다.' : '매니저에게는 해요체를 쓴다.',
+    pref.banmal ? '매니저와 말을 놓기로 했다. 매니저에게는 반말만 쓴다.' : '매니저에게는 해요체를 쓴다.',
     ...persona.limits,
   ];
   return lines;

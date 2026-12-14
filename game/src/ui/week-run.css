@@ -99,3 +99,18 @@
 .a2 footer.reading { padding-inline:10px }
 .a2 footer.reading .a2-next { flex:1; max-width:150px; font-weight:700; color:var(--orange); background:#302622; border-radius:8px }
 .a2 footer.reading button:last-child { color:var(--t-text-2) }
+.a2 footer.reading .a2-next { touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
+.a2 footer.reading .a2-next:active { background:#573528 }
+
+/* Reserve the hint row above the controls so the last dialogue stays readable. */
+.a2 footer.reading:has(.a2-hold-hint) { padding-top:32px; min-height:80px }
+.a2 footer.reading .a2-next { position:relative }
+.a2 .a2-hold-hint {
+  position:absolute; left:50%; bottom:calc(100% + 7px); transform:translateX(-50%);
+  width:max-content; padding:4px 10px; border-radius:6px; background:var(--orange);
+  color:#21140e; font-size:12px; line-height:16px; font-weight:700; white-space:nowrap; pointer-events:none;
+}
+.a2 .a2-hold-hint::after {
+  content:""; position:absolute; top:100%; left:50%; margin-left:-5px;
+  border:5px solid transparent; border-top-color:var(--orange);
+}

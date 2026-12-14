@@ -1,3 +1,4 @@
+import {DuoResult} from './Duo';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {personalDay} from '../core/week-plan';
@@ -257,7 +258,7 @@ function ChangeLines({ s, changes, more }: { s: GameState; changes: Change[]; mo
 }
 
 /** 결과 도장 카드(대성공 · 성공 · 실패, 명조 24) + 변화 줄. 장면과 겹치지 않게 호출하는 쪽이 구분선 뒤 18px을 띄움. */
-function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof nightView>['rows'] }) {
+function ResultBlocks({ s, rows, summary=false }: { summary?:boolean; s: GameState; rows: ReturnType<typeof nightView>['rows'] }) {
   if (!rows.length) return null;
   return (
     <ol class="rblocks">
@@ -274,6 +275,7 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
               <span>{r.grade ? GRADE_NAME[r.grade as Grade] : '완료'}</span>
             </div>
             <p>{desc}</p>
+            {!summary&&<DuoResult s={s} event={card.id}/>}
             {members.map(row => <PracticeMember key={row.id} row={row} member={s.members.find(m=>m.id===row.id)} first={s.firstTakes?.[row.id]?.promotions[0]?.event===card.id} promotion={s.firstTakes?.[row.id]?.promotions.find(p=>p.event===card.id)} />)}
             {energy && <div class="pr-energy">매니저 기력　{sg(energy.by)}</div>}
             {other.length > 0 && <ChangeLines s={s} changes={other} more={0} />}
@@ -681,7 +683,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
             : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)}>
         {s.studio?.started===s.day && <StudioLog s={s}/>}
         <NightStage s={s} />
-        {practice.length>0 && <ResultBlocks s={s} rows={practice.map(c=>({
+        {practice.length>0 && <ResultBlocks summary s={s} rows={practice.map(c=>({
           id:c.id, title:c.title,slot:null,grade:c.roll?.grade??null,
           top:c.changes.filter(x=>x.label!=='신임'),more:0,
         }))}/>}

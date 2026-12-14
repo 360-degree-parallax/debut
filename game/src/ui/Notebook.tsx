@@ -1,4 +1,5 @@
 import { useBack } from './navigation';
+import {DuoBook} from './Duo';
 import {MemberList,Sources,SharedScenes,padDay} from './BookPages';
 import {FaceCrop} from './DayParts';
 import {noteViews} from '../core/notes';
@@ -300,6 +301,7 @@ function RelTab({ s }: { s: GameState }) {
   return (
     <>
       <RelMap map={map} focus={focus} setFocus={setFocus} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
+      {!co && <DuoBook s={s} focus={focus}/> }
       {co && (
         <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
           <h3>{RELMAP_TEXT.companyHead}</h3>

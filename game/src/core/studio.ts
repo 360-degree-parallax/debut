@@ -1,5 +1,6 @@
 import {reached} from './weekly-missions';
 import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
+import {planDuo} from './duo';
 import {cameraAnswer,tutCond} from './tutscene';
 import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
@@ -27,6 +28,7 @@ export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
 type CheckIn={cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
+  duo?:{id:string;day:number;uid:string};
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
@@ -348,6 +350,8 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   if(pm)s.firstWeek08!.day2='afternoon';
   const actual=pm?[...(w.actual?.[1]??[]),...w.jobs]:w.jobs;
   s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
+  const duo=planDuo(s,trial.queue,R);
+  s.studio.duo=duo?{id:duo.scene.id,day:s.day,uid:trial.queue[duo.index]!.uid}:undefined;
   trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);
   s.queue=trial.queue;s.phase='queue';
   return true;

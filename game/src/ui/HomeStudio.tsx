@@ -2,6 +2,7 @@ import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress} from '../core/studio';
 import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
+import {DuoHome} from './Duo';
 import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
@@ -104,7 +105,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{camera==='plan'&&<div class="hm-files">
+    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       <button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>
     </div>}</>, bottom: <>{c.bottom}
