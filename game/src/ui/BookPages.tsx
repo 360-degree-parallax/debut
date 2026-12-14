@@ -1,3 +1,4 @@
+import {missionName,missionHint} from '../core/mission-flow';
 import { Fragment } from 'preact';
 import { PersonalSchedule, currentDays } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
@@ -58,8 +59,8 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
         <BodySprite id={m.id}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
         <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}
     </div>
-    <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?ST.goals[w.goal]:goal.name}</span></header>
-      {w?.week?<small>{done?'달성 완료':ST.brief[w.goal]}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
+    <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?missionName(w):goal.name}</span></header>
+      {w?.week?<small>{done?'달성 완료':(missionHint(w)||ST.brief[w.goal])}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
     </div>
     <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
       {targets?<><header><small>본업 평균</small><em>{goal.avg} / {goal.target}</em></header>

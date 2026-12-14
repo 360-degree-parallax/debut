@@ -1,3 +1,7 @@
+import {MissionPicker,MissionVN} from './WeeklyMission';
+import {useLayoutEffect} from 'preact/hooks';
+import {dilemma,route,weeklyProgress} from '../core/studio';
+import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
 import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
@@ -35,6 +39,14 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
+  const [opened,setOpened]=useState(-1);
+  const init=needsSlate(s,w);
+  useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
+  const m=w.mission;
+  const missionRun:Run=fn=>run(x=>{fn(x);setOpened(x.day)});
+  if(init)return null;
+  if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={missionRun}/>;
+  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={missionRun}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -85,14 +97,14 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, hero, news, slots,
+    s, run, hero, news, slots,openWeek:opened===s.day,
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{c.top}{camera==='plan'&&<div class="hm-files">
+    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       <button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>
     </div>}</>, bottom: <>{c.bottom}

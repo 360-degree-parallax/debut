@@ -34,7 +34,7 @@ type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>v
 export function RunA2({s,run,onPick}:Props){
   const w=s.studio!,r=s.running!,v=runView(s,R)!;
   const c=w.checkIn?.day===s.day?w.checkIn:undefined;
-  const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=c?.formation?{...ST.interrupts[w.goal]!,...(c.practiceV2?practiceQuestion:script.formation)}:ST.interrupts[w.goal]!;
+  const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=c?.formation?{...ST.interrupts[w.goal]!,...(c.practiceV2?practiceQuestion:script.formation)}:ST.interrupts[w.goal]??ST.interrupts[0]!;
   const camera=c?.cameraRow!==undefined;
   const answers=camera?cameraChoices():t;
   const chosen=w.selectedReply, end=endOfDay(s,R),extra=c&&!c.formation?taskMinutes(c.job):0;

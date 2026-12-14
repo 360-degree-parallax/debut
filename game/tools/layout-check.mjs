@@ -569,6 +569,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           await settle(page);
         }
         await rec('DAY 8 출근');
+        const options=page.locator('.wm-opt');
+        await options.first().waitFor({state:'visible',timeout:6000});
+        if(await options.count()!==4||!await page.locator('.wm-apply').isDisabled())errs.push('DAY 8 목표 네 개와 미선택 상태 확인');
+        await inView('DAY 8 목표 선택', '.wm-apply');
+        await page.locator('[data-mission="group-video"]').click();
+        await page.locator('.wm-apply').click();
+        await page.locator('.wm-vn .vn-skip').waitFor();
+        await rec('DAY 8 준희 도입');
+        await fwGo();
+        await page.locator('.wm-change').waitFor();
+        await rec('DAY 8 주간표');
+        await homeBack(page);
         return;
       }
       if (await page.locator('.tab-today .fw.tut:visible').count()) { await tutClear(name, false); continue; }

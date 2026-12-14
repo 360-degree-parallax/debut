@@ -1,4 +1,4 @@
-// 주간 후보 DB 검증용. 편성 엔진에서 검증한 목표 ID만 받는다. 게임 RNG와 보상은 건드리지 않는다.
+// 주간 목표 추첨 및 완료 판정. 편성 엔진에서 검증한 목표 ID만 받는다. 게임 RNG와 보상은 건드리지 않는다.
 import data from '../../data/weekly-missions.json';
 import {hashStr, Rng} from './rng';
 import {weeklyProgress, type StudioState} from './studio';
@@ -6,11 +6,11 @@ import {weeklyProgress, type StudioState} from './studio';
 export const missions = data;
 export type Mission = typeof missions[number];
 
-export function reached(m: Mission, w: StudioState) {
+export function reached(m: Mission, w: StudioState):boolean {
   const receipts = w.receipts.filter(r => Math.floor(r.day / 7) === w.week);
   if (m.legacy !== undefined) {
     // 기존 판정은 goal, receipts, groupOnly만 참조한다.
-    return weeklyProgress({...w, receipts, goal: m.legacy}).reached;
+    return weeklyProgress({...w, mission:undefined, receipts, goal: m.legacy}).reached;
   }
   const rows = receipts.filter(r => r.task === m.task && (!m.approach || r.approach === m.approach));
   if (m.distinct === 'days') return new Set(rows.map(r => r.day)).size >= 2;

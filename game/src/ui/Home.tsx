@@ -1,3 +1,4 @@
+import {weeklyProgress} from '../core/studio';
 // 홈 A(스케줄 홈, 2026-12-13 확정): 윗줄(DAY · 수첩 · 재화) · 대표 사건 · 도착한 소식 · 오늘의 일정 두 칸 · 아래 큰 버튼.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
@@ -254,6 +255,7 @@ export interface HomeScreenProps {
   /** 주간 일정 전체 화면(주간표) 안쪽 */
   cancelEdit?:()=>void;
   editRequest?:{half:'am'|'pm';index:number}|null;
+  openWeek?:boolean;
   weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
   onNote: () => void;
   /** 오늘 아침 할 일 줄(창을 여는 것)을 눌렀을 때 */
@@ -277,7 +279,7 @@ export function HomeScreen(p: HomeScreenProps) {
   const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    const resume=(s.day===2&&s.firstWeek08?.day3==='plan')||(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
+    const resume=p.openWeek||(s.day===2&&s.firstWeek08?.day3==='plan')||(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
     setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day,s.firstWeek08?.day3]); // 날이 바뀌면 홈으로
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
@@ -333,6 +335,7 @@ export function HomeScreen(p: HomeScreenProps) {
       <>
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
+          {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {p.cameraRequest?<button class="hm-hero hm-camera" onClick={p.cameraRequest}>
             <small>대표　·　오늘까지</small><b>팀 소개 영상 좀 보내 줘.</b>
             <span>저번에 팀 한 번 보겠다고 한 데 있잖아. 일단 아는 매니저한테 먼저 좀 보여 주려고.</span>

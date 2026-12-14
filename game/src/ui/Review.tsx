@@ -1,3 +1,4 @@
+import {missionName,missionHint} from '../core/mission-flow';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
 import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
@@ -32,7 +33,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   const skills = ['vocal','dance','rap'] as const;
   return <section class="rv-panel" aria-label="주간 평가">
     <div class="rv-head"><b>주간 평가　{w.week+1}주차</b><span>업무 {w.receipts.length}건</span></div>
-    {w.week > 0 && <p>{ST.goals[w.goal]} · {weeklyProgress(w).reached ? '달성' : '미달성'}</p>}
+    {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&!weeklyProgress(w).reached&&<small>　{missionHint(w)}</small>}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
     <div class="rv-head"><span>멤버별 변화</span><small>보컬 · 안무 · 랩</small></div>
     {s.members.map(m => {

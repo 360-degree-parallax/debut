@@ -1,0 +1,36 @@
+.wm-picker{position:fixed;inset:0;z-index:40;background:#09090a;color:#f7f6f5;text-align:left;letter-spacing:-.035em;word-break:keep-all}
+.wm-picker>div{box-sizing:border-box;margin:auto;width:min(100%,460px);height:100%;display:flex;flex-direction:column;background:#131315;padding:env(safe-area-inset-top) 21px 0}
+.wm-picker header,.wm-picker footer{display:flex;align-items:center;gap:8px;justify-content:space-between;flex:none}
+.wm-picker header{height:58px;border-bottom:1px solid #323235}
+.wm-picker header strong{font:1000 20px Arial;letter-spacing:-1px}
+.wm-picker header i,.wm-heading b{color:#ff8c59;font-style:normal}
+.wm-picker header span{font:700 12px monospace;color:#bbb9c0}
+.wm-picker .wm-body{display:block;position:static;min-height:0;flex:1;background:none;overflow:auto;padding:0 2px}
+.wm-heading{margin:clamp(20px,5vh,54px) 0 clamp(16px,3.7vh,40px);font-size:14px}
+.wm-heading h1{font-size:clamp(23px,7.4vw,29px);letter-spacing:-.06em;margin:9px 0;line-height:1.26;color:inherit}
+.wm-picker small,.wm-routes small{font-size:13px;color:#b9b8bd;line-height:1.5;display:block;font-weight:400}
+.wm-picker button{letter-spacing:inherit;line-height:1.45;min-height:44px;color:inherit}
+.wm-picker .wm-opt{width:100%;border-radius:14px;display:flex;align-items:center;text-align:left;gap:12px;min-height:clamp(74px,11dvh,104px);padding:12px;background:#202023;border:1px solid #3b3b40;margin:0 0 10px}
+.wm-opt img,.wm-num{width:54px;height:54px;border-radius:10px;object-fit:cover;object-position:center 18%;image-rendering:pixelated;background:#535267;flex:none;display:grid;place-items:center;font:700 18px monospace}
+.wm-opt:nth-of-type(1) img{background:#95545c}.wm-opt:nth-of-type(2) img{background:#86769f}.wm-opt:nth-of-type(4) img{background:#82737a}
+.wm-opt strong{display:block;font-size:18px;letter-spacing:-.045em;margin-bottom:2px}
+.wm-opt i{margin-left:auto;width:20px;height:20px;flex:none;border-radius:50%;border:1px solid #888;display:grid;place-items:center;font:700 14px Arial}
+.wm-picker .wm-opt[aria-pressed=true]{background:#31231e;border-color:#ff8952}
+.wm-opt[aria-pressed=true] i,.wm-picker .wm-apply{background:#ff854a;color:#141414;border-color:transparent}
+.wm-picker footer{padding:14px 0 max(20px,env(safe-area-inset-bottom))}
+.wm-picker footer button{border:0;border-radius:12px;min-height:52px;font-size:16px;font-weight:700;padding:0 14px}
+.wm-picker .wm-apply{flex:1}.wm-picker .wm-apply:disabled{opacity:1;background:#303134;color:#b3b3ba}
+.wm-gains{display:flex;flex-wrap:wrap;gap:0 11px;color:#aaaab3;font-size:12px;font-weight:400;line-height:18px;margin-top:5px}
+.wm-gains span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.wm-gains svg{fill:#82c9a4;width:9px;height:11px}
+@media(prefers-reduced-motion:no-preference){.wm-opt[aria-pressed=true] svg{animation:wm-rise .4s ease-out both}.wm-gains span:nth-child(2) svg{animation-delay:60ms}.wm-gains span:nth-child(3) svg{animation-delay:120ms}}
+@keyframes wm-rise{0%{transform:translateY(3px);opacity:.5}60%{transform:translateY(-2px)}100%{transform:none;opacity:1}}
+.wm-routes{display:grid;gap:5px}.wm-routes button{min-height:46px;background:#232328;color:white;padding:6px;border:1px solid #515159;border-radius:10px}
+.wm-info{font-size:13px;padding:8px 12px;background:#202023;border-radius:10px;color:#ccc}.wm-info b{color:#ffab80;margin-right:8px}
+@media(max-height:730px),(max-width:359px){.wm-picker>div{padding-inline:14px}.wm-picker header{height:46px}.wm-heading{margin:9px 0}.wm-heading h1{margin:6px 0}.wm-picker .wm-opt{min-height:65px;gap:9px;padding:6px 9px;margin-bottom:7px}.wm-opt strong{font-size:16px;margin:0}.wm-opt small{font-size:12px}.wm-opt img,.wm-num{width:42px;height:42px}.wm-gains{margin:0}.wm-picker footer{padding:9px 0 max(12px,env(safe-area-inset-bottom))}.wm-picker footer button{min-height:46px}}
+.wm-vn .sl-past{display:none}
+@media(max-height:740px) and (max-width:767px){
+ .wm-vn.vn-has-ch .sl-base{--foot:calc(100% - 221px - env(safe-area-inset-bottom));--read-y:calc(var(--foot) - 73px)}
+ .wm-vn .wm-routes button{font-size:14px;line-height:1.3;padding:4px 6px}
+ .wm-vn .wm-routes small{font-size:12px}
+}
