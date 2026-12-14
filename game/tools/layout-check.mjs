@@ -1698,12 +1698,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await rec('POST 제안(없음)');
   await page.locator('.mtabs button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(60);
-  // PULSE 통합(2026-12-13): 윗줄 55px(로고 · 프로필 · 사진첩 · +) · 위 한 줄 PULSE · BUZZ · SCOOP · 피드 · 글 상세 · 팬 계정 · 멤버 글 검수 · 공식 글 · 기사
+  // PULSE 통합(2026-12-13): 서비스명 영역(로고 · 프로필 · 사진첩 · +) · 위 한 줄 PULSE · BUZZ · SCOOP · 피드 · 글 상세 · 팬 계정 · 멤버 글 검수 · 공식 글 · 기사
   const pulseTab = async (label) => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await (typeof label === 'number' ? page.locator('.pu-subtabs button').nth(label) : page.locator('.pu-subtabs button', { hasText: label }).first()).click(); await page.waitForTimeout(80); };
   const closePulseLayer = async () => { for (let i = 0; i < 4 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back, .pu-layer .pshelf > header button').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
   if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 위 한 줄이 PULSE · BUZZ · SCOOP 셋이 아님');
-  const barH = await page.locator('.pu-bar').evaluate((e) => e.getBoundingClientRect().height).catch(() => 0);
-  if (Math.abs(barH - 55) > 1) errs.push(`PULSE 탭: 윗줄 높이 ${Math.round(barH)}px(55px이어야 함)`);
+  // 공통 상단바와 하위 탭 사이 52px. 로고와 44px 버튼이 한 줄 안에 들어와야 한다.
+  const headerOK = await page.locator('.pu-bar').evaluate(bar => {
+    const rect = bar.getBoundingClientRect();
+    const bounds = document.querySelector('.sbar').getBoundingClientRect();
+    const controls = [...bar.querySelectorAll('.pu-logo,button')];
+    return Math.abs(rect.bottom-bounds.bottom-52)<=0.5 && rect.top>=bounds.bottom &&
+      controls.length===4 && controls.every(el=>{
+        const r=el.getBoundingClientRect();
+        return r.top>=rect.top && r.bottom<=rect.bottom && r.left>=rect.left && r.right<=rect.right &&
+          (el.tagName!=='BUTTON' || Math.min(r.width,r.height)>=44);
+      });
+  });
+  if (!headerOK) errs.push('PULSE 탭: 서비스명 52px 영역 또는 로고·버튼 배치 오류');
   await pulseTab(0);
   await rec(await page.locator('.pulse .feed-list').count() ? 'PULSE 탭(피드)' : 'PULSE(안 열림)');
   await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
