@@ -1,3 +1,4 @@
+import { storyPath } from './StoryArt';
 import { MonthlyLights, RoomLight, ShotDetail } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
@@ -185,12 +186,13 @@ export function VnStage(p: VnStageProps) {
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
-  const cut = cur?.ceoCut;
+  const story = cur?.storyCut;
+  const cut = story ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
-  const showShot = shot && available(shot);
-  const insert = cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
+  const shot = story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const showShot = shot && (story ? !failed.includes(shot) : available(shot));
+  const insert = !!story || cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
@@ -253,7 +255,7 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
-        <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? cut : undefined} aria-hidden="true">
+        <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {!still && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>

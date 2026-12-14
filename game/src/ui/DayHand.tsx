@@ -1,3 +1,5 @@
+import { Still } from './StoryStill';
+import { lineupArt } from './StoryArt';
 import {personalDay} from '../core/week-plan';
 import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
@@ -604,6 +606,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
     body=<div class="wf-night"><div class="ws">
       <div class="ws-head"><small>단체 영상 · 끝 동작이 잘렸어요</small><h2>다시 찍을까요?</h2></div>
       <div class="ws-scene"><b>진태건</b><p>{retry.lines[0]!.text}</p></div>
+      <Still src={lineupArt(s.members.map(m=>m.id),'w1-10')}/>
       <div class="ws-actions">{retry.choice!.options.map(o=>
         <button key={o.id} class={o.id==='yes'?'ws-go':''} onClick={()=>run(x=>answerRetake(x,R,o.id))}>{o.label}</button>)}</div>
     </div></div>;

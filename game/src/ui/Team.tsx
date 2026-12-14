@@ -1,3 +1,5 @@
+import { Still } from './StoryStill';
+import { lineupArt } from './StoryArt';
 // 데뷔 역할 회의 · 컴백 콘셉트 회의(DEC-095). 엔진(core/team.ts · core/concept.ts)의 화면용 값만 읽는다.
 // 숨김 값(실력 숫자 · 맞음 점수 · 대표 성향)은 쓰지 않음. 답해야 닫힘.
 import { debutIds } from './PublicMotion';
@@ -89,6 +91,7 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
     <MeetingScene kind="role" lineup={debutIds(s)} label="역할 회의" name={FW.roles.ceo} line={v.open} cardClass="tm-card tm-roles">
       <>
         <h2>데뷔 역할 회의</h2>
+        <Still src={lineupArt(debutIds(s),'debut')}/>
         <ul class="tm-hints">{v.hints.map((h, i) => <li key={i}>{h}</li>)}</ul>
         <PickRow s={s} label="리더" value={leader} set={(id) => { setLeader(id); setErr(null); }} />
         <PickRow s={s} label="센터" value={center} set={(id) => { setCenter(id); setErr(null); }} />

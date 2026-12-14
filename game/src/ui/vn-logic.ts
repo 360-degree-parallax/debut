@@ -7,7 +7,7 @@ import colorsJson from '../../data/member-colors.json';
 /** 결과 줄 한 사람 몫(호감도 c · 신뢰도 r · 경계심 g — 공개 값만, 숨김 값 칸은 없음). name은 화면에 보일 이름 */
 export interface VnRel { name: string; c?: number; r?: number; g?: number }
 /** 대본 한 줄. kind 없으면 who 빈 글 = 지문 · 있으면 대사(옛 대본 그대로). kind 'result' = 선택 결과 줄(글 없음, rel만) */
-export interface VnLine { standingCue?: StandingCue; ceoCut?: ReturnType<typeof firstCeoCut>; page?: string; focus?: string; speakerphone?: boolean; who: string; name?: string; text: string; mood?: string; kind?: 'note' | 'inner' | 'result'; /** 머리 위 감정 아이콘(8종) */ emote?: string; /** 이 사람 쪽으로 카메라를 살짝 */ cam?: string; rel?: VnRel[] }
+export interface VnLine { storyCut?: string; standingCue?: StandingCue; ceoCut?: ReturnType<typeof firstCeoCut>; page?: string; focus?: string; speakerphone?: boolean; who: string; name?: string; text: string; mood?: string; kind?: 'note' | 'inner' | 'result'; /** 머리 위 감정 아이콘(8종) */ emote?: string; /** 이 사람 쪽으로 카메라를 살짝 */ cam?: string; rel?: VnRel[] }
 
 /** 이름표가 있을 때 줄 앞의 「이름:」과 바깥 「」를 뗌(이름이 두 번 나오지 않게). 짝이 안 맞는 괄호는 그대로. */
 export function stripSpeaker(text: string, name?: string): string {

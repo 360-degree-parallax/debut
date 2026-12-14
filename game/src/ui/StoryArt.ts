@@ -1,3 +1,5 @@
+import type { GameState } from '../core/model';
+
 // Static illustrations never select a different sender or infer an event from the caption.
 export const storyPath=(key:string)=>'art/story/'+key+'.webp';
 const members=['T01','T02','T03','T20'];
@@ -33,3 +35,37 @@ export function depositArt(id:string,kind:'paid'|'settle'){
   return members.includes(id)?storyPath(kind+'-'+id):undefined;
 }
 export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm-night':minute>=1020?'dorm-pm':'dorm-am');
+
+// Match the rendered line, since choices can remove earlier lines from a scene.
+const cuts=new Map([
+  ['d1.pro-b|하하하! 야, 그렇게까지 놀랄 일이냐?', 'ceo-result'],
+  ['d1.door|어, 태건아.', 'ceo-call'],
+  ['d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
+  ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
+  ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
+  ['d7.report|다 듣고 있어. 그래서 다음 주에 네가 직접 할 게 뭐야?', 'ceo-week'],
+  ['d7.exit|팔을 들었다. 있었다.', 'prop-tape'],
+]);
+export function dialogueCut(scene:string,text:string){
+  return cuts.get((scene==='b.mirror'?'d1.rehearsal':scene)+'|'+text);
+}
+
+export function birthdayPhoto(s:GameState,msg?:GameState['inbox'][number]){
+  if(msg?.channel!=='group'||!msg.id.endsWith('#reply')||!members.includes(msg.from))return;
+  const inc=s.incidents.find(i=>i.uid+'#reply'===msg.id);
+  if(inc?.id==='birthday'&&inc.status==='done'&&inc.chosen==='party'&&inc.members[0]===msg.from)
+    return {src:storyPath('bday-'+msg.from),alt:'깜짝 생일 파티'};
+}
+
+export function evaluationCut(ids:string[],debut:boolean,pass:boolean,clearPass:boolean){
+  if(!firstTeam(ids))return;
+  if(debut)return pass?undefined:'delay';
+  return pass?(clearPass?'monthly-great':'monthly-pass'):'monthly-retry';
+}
+export const lineupArt=(ids:string[],key:'w1-10'|'w1-11'|'debut')=>firstTeam(ids)?storyPath(key):undefined;
+
+const jobs=new Map([['co_report','prop-notes'],['field_escort','prop-card'],['song_rehearsal','prop-cue']]);
+export function taskStill(task?:string){
+  const key=task && jobs.get(task);
+  return key?storyPath(key):undefined;
+}

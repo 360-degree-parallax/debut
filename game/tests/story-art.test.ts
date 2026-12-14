@@ -48,3 +48,67 @@ it('대화가 나올 때만 의자, 삼각대, 앞머리 컷을 연다',()=>{
   expect(cue).toContain('승재가 준희의 앞머리');
   expect(secondPracticeLog(newTestGame(),480).some(l=>l.text===cue)).toBe(true);
 });
+
+import { birthdayPhoto, dialogueCut, evaluationCut, lineupArt, storyPath, taskStill } from '../src/ui/StoryArt';
+import { tutScene, tutView } from '../src/core/tutscene';
+import { forceIncident, chooseIncident } from '../src/core/incidents';
+import { Rng } from '../src/core/rng';
+import { newStoryGame, R, act } from '../src/game';
+
+function quartet(){
+  const s=newStoryGame(12345);
+  act.nameCompany(s,'일신기획');act.prologue(s,'매니저','f','nerve');
+  act.t4.done(s,true);act.t4.nameGroup(s,'DEBUT');act.t4.done(s,false);
+  return s;
+}
+it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 삽화가 붙는다',()=>{
+  const s=quartet();
+  for(const [scene,keys] of Object.entries({
+    'd1.pro-b':['ceo-result'],'d1.door':['ceo-call'],'d1.call-b':['w1-01'],
+    'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':['prop-tape'],
+  })){
+    const v=tutView(s,R,tutScene(scene)!);
+    expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);
+    for(const key of keys)exists(storyPath(key));
+  }
+  expect(dialogueCut('d1.pro-a','어, 태건아.')).toBeUndefined();
+  expect(dialogueCut('d7.exit','테이프랑 같이 있을 텐데')).toBeUndefined();
+});
+it('깜짝 파티의 답장에만 생일 당사자의 사진을 붙인다',()=>{
+  for(const id of ids)for(const choice of ['party','msg','later']){
+    const s=quartet();
+    const inc=forceIncident(s,'birthday',[id])!;
+    expect(birthdayPhoto(s,s.inbox.at(-1))).toBeUndefined();
+    chooseIncident(s,inc.uid,choice,new Rng(s.rng),R);
+    const reply=s.inbox.find(m=>m.id===inc.uid+'#reply');
+    const photo=birthdayPhoto(s,reply);
+    if(choice==='party'){
+      expect(photo?.src).toBe(storyPath('bday-'+id)); exists(photo?.src);
+      expect(birthdayPhoto(s,{...reply!,from:id==='T01'?'T02':'T01'})).toBeUndefined();
+      inc.status='expired';expect(birthdayPhoto(s,reply)).toBeUndefined();
+    }else expect(photo).toBeUndefined();
+  }
+});
+it('월말 통과·근소 통과·미달, 데뷔 연기와 확정 라인업을 구분한다',()=>{
+  expect(evaluationCut(ids,false,true,true)).toBe('monthly-great');
+  expect(evaluationCut(ids,false,true,false)).toBe('monthly-pass');
+  expect(evaluationCut(ids,false,false,false)).toBe('monthly-retry');
+  expect(evaluationCut(ids,true,false,false)).toBe('delay');
+  expect(evaluationCut(ids,true,true,true)).toBeUndefined();
+  expect(evaluationCut(ids.slice(1),false,true,true)).toBeUndefined();
+  for(const k of ['monthly-great','monthly-pass','monthly-retry','delay','extend','ceo-pay','w1-36'])exists(storyPath(k));
+  for(const k of ['w1-10','w1-11','debut'] as const){
+    exists(lineupArt(ids,k));expect(lineupArt([...ids.slice(1),'T04'],k)).toBeUndefined();
+  }
+});
+it('연습 양쪽 선택지의 소품 단서와 업무별 소품',()=>{
+  for(const answer of ['yes','no'] as const){
+    const log=practiceLog(480,'매니저',answer);
+    for(const [line,id] of [[first.opening[2]!.lines[0],'phone'],[first.opening[3]!.lines[9],'player'],
+      [first.morning[0]!.lines[3],'shoes'],[first.afternoon[4]!.lines[1],'bottle']] as const){
+      expect(log.some(l=>!l.who&&l.text===line)).toBe(true);exists(storyPath('prop-'+id));
+    }
+  }
+  for(const task of ['co_report','field_escort','song_rehearsal'])exists(taskStill(task));
+  expect(taskStill('rest')).toBeUndefined();
+});

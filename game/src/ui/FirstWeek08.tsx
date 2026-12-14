@@ -1,3 +1,5 @@
+import { Still } from './StoryStill';
+import { lineupArt } from './StoryArt';
 import {shortIntro} from '../core/tutorial-b';
 import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
@@ -116,6 +118,7 @@ export function Pulse08({s,run}:SceneProps){
       {w.video&&<button onClick={()=>setChanging(!changing)} aria-expanded={changing}>{changing?'닫기':'변경'}</button>}
       <strong>{reviewing?'3/4':'4/4'} 확인</strong>
     </div>}
+    {w.video && (showAssets || w.draft==='team') && <Still src={lineupArt(s.members.map(m=>m.id),'w1-11')}/>}
     {showAssets&&<>
       <small>{changing?'자료를 바꾸면 팀 확인을 다시 받아요.':w.draft?'비공개 초안 저장됨':'첫 인사에 쓸 자료를 골라 주세요.'}</small>
       {!w.video&&<small>네 명이 나온 영상 0건 · 개인 파일은 내부용이에요.</small>}

@@ -49,6 +49,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
     })}
     <div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
     <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div>
+    {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
   </section>;
 }
 
@@ -95,6 +96,7 @@ export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
   if (!stories.length && !team.length) return null;
   return <section class="rv-panel" aria-label="정산 후 이야기">
     <b>정산 후 이야기</b>
+    {stories.some(x=>x.paid) && <Still src={storyPath('ceo-pay')}/>}
     {stories.map(({name,row,paid,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
       <summary><b>{name} · {lines[0]}</b>
         {row.paid>0 && <small>첫 입금　{row.paid.toLocaleString('ko-KR')}원</small>}
