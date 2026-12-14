@@ -1,5 +1,3 @@
-// OFFICE 매니저 탭에서 회사 장부와 담당 멤버 수첩으로 이동한다.
-// 회사 상세는 [회사], 테마 · 저장(내보내기 · 불러오기) · 플레이 기록은 [설정]. 값은 notebook-view.ts, 분야 이름은 manager.ts COMPETENCES(이름 단일 출처).
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
@@ -9,53 +7,197 @@ import { PlayLogBox } from './PlayLogBox';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
 import { SHOP_UI } from './Attendance';
-import { OfficeSummary } from './Office';
 import { AgeGate } from './AgeGate';
 import { freeChatAllowed } from '../core/aichat';
 import { useWallet } from './wallet-store';
-import { areaViews, goalViews, nbText, type SkillView } from './notebook-view';
+import { areaViews, goalViews, memberDetail, moneyView } from './notebook-view';
 import './notebook.css';
 
-type Run = (f: (s: GameState) => unknown) => void;
-type MeTab = 'home' | 'company' | 'settings';
-const TABS: [MeTab, string][] = [['home', '매니저'], ['company', '회사'], ['settings', '설정']];
+import { SKILL_GROUPS, SKILLS } from '../core/model';
+import { SKILL_LABEL } from '../core/labels';
+import { todayGoal } from '../core/today';
+import { isDebuted } from '../core/notebook';
+import { tierNow, RECOG_TEXT } from '../core/recognition-state';
+import { firstWeekend } from '../core/first-week08';
+import { studies, personalDay } from '../core/week-plan';
+import { fixedPerMonth } from '../core/company';
+import { FaceCrop } from './DayParts';
+import { BodySprite } from './BodySprite';
+import { portraitUrl } from './Face';
+import { hasArt } from '../art';
+import { bodyStillPath } from './bodyPath';
+import { skillDetail, practiceMeter } from './practice-result';
+import { Money } from './num';
+import './office.css';
 
-function Bar({ v, max = 100 }: { v: number; max?: number }) {
-  const p = Math.max(0, Math.min(100, (v / max) * 100));
-  return <span class={`bar ${p < 30 ? 'low' : ''}`}><span class="track"><span class="fill" style={{ width: `${p}%` }} /></span><em>{Math.round(v)}</em></span>;
+type Run = (f:(s:GameState)=>void)=>void;
+type PickMember = (id:string)=>void;
+const tabs = ['그룹','멤버','매니저','회사'] as const;
+type Page = typeof tabs[number];
+const pct = (v:number,max:number) => Math.max(0,Math.min(100,100*v/Math.max(1,max)));
+function Rail({value,max=100}:{value:number;max?:number}) {
+  return <span class="tm-rail" aria-hidden="true"><i style={{width:pct(value,max)+'%'}}/></span>;
 }
-
-/** goMember = 그 멤버 수첩 쪽. */
-export function MePane({ s, run, load, dev, reset, goMember }: { s: GameState; run: Run; load: (g: GameState) => void; dev: boolean; reset: () => void; goMember: (id: string) => void }) {
-  const [tab, setTab] = useState<MeTab>('home');
-  const [age, setAge] = useState(false);
-  if (age) return <section class="mgr pane pane-me me nb"><AgeGate back={() => setAge(false)} /></section>;
-  return (
-    <section class="mgr pane pane-me me nb">
-      <div class="office-brand"><i class="pxi" data-i="tab-me" aria-hidden="true" />OFFICE<small>{s.company.name || '회사'}</small></div>
-      <nav class="nb-tabs" role="tablist" aria-label="OFFICE">
-        {TABS.map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{label}</button>
-        ))}
-      </nav>
-      <div class="nb-body" key={tab}>
-        {tab === 'home' && <Home s={s} goCompany={() => setTab('company')} goMember={goMember} />}
-        {tab === 'company' && <CompanyPage s={s} run={run} />}
-        {tab === 'settings' && (
-          <>
-            <AgeEntry open={() => setAge(true)} />
-            <ThemeSwitch />
-            <SaveBox s={s} load={load} dev={dev} />
-            <PlayLogBox s={s} dev={dev} />
-            <ResetBox reset={reset} />
-          </>
-        )}
+export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:Run;load:(g:GameState)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
+  const [tab,select]=useState<Page>('그룹');
+  const [settings,show]=useState(false);
+  const [age,verify]=useState(false);
+  return <section class="mgr pane pane-me me nb tm">
+    {age ? <AgeGate back={()=>verify(false)}/> : <>
+      <div class="office-brand">{settings?'설정':'TEAM'}<small>{s.company.name}</small>
+        <button class="tm-gear" aria-label={settings?'설정 닫기':'설정'} onClick={()=>show(!settings)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
+            {settings?<path d="M5 5L19 19M5 19L19 5"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
+          </svg>
+        </button>
       </div>
-    </section>
-  );
+      {!settings&&<nav class="nb-tabs" role="tablist" aria-label="TEAM">{tabs.map(t=><button key={t} role="tab" aria-selected={tab===t} class={tab===t?'on':''} onClick={()=>select(t)}>{t}</button>)}</nav>}
+      <div class="nb-body" key={settings?'settings':tab}>
+        {settings ? <>
+          <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
+          <SaveBox s={s} load={load} dev={dev}/>
+          <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
+        </> : tab==='그룹'?<Group s={s} goMember={goMember} compare={()=>select('멤버')}/>:
+          tab==='멤버'?<Members s={s} goMember={goMember}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
+      </div>
+    </>}
+  </section>;
+}
+function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=>void}) {
+  const g=todayGoal(s,R), debuted=isDebuted(s);
+  const rank=tierNow(s,R), next=R.recognition.gates[rank+1];
+  const goals=goalViews(s,R), visible=goals.filter(x=>!x.locked);
+  return <>
+    <div class="tm-room" style={{backgroundImage:'url('+portraitUrl('studio/day.webp')+')'}}>
+      <div><small>{debuted?'활동 중':'데뷔 준비 중'}　·　{s.members.length}명</small><strong>{s.group.name||'담당 그룹'}</strong></div>
+      <div class="tm-cast">{s.members.map(m=><button key={m.id} onClick={()=>goMember(m.id)} aria-label={m.name+' 수첩 열기'}><BodySprite id={m.id} fallback={<FaceCrop id={m.id} size={44} round/>}/><b>{m.name}</b></button>)}</div>
+    </div>
+    <div class="tm-line tm-heading"><b>그룹 현황</b><button onClick={compare}>멤버 비교　›</button></div>
+    <div class="tm-data">
+      <span>인기<b>{Math.round(s.group.popularity)}</b></span>
+      <span>팬덤<b>{Math.round(s.group.fandom)}</b></span>
+      <span>인지도<b>{rank+1}<small> / {R.recognition.gates.length}단계</small></b></span>
+    </div>
+    {s.naming?.fandomName&&<p>팬덤명　{s.naming.fandomName}</p>}
+    <p class="tm-muted">{next?'인기 '+next.at+' 달성 시　'+RECOG_TEXT.doors[next.id]:RECOG_TEXT.allOpen}</p>
+    {!debuted&&<div class="tm-paper">
+      <div class="tm-line"><b>데뷔 준비도</b><em>{g.done?'평가 완료':'D−'+Math.max(0,g.left)}</em></div>
+      <p>{g.name}</p>
+      {g.avg!==null&&g.target!==null?<><div class="tm-line"><small>본업 평균</small><b>{g.avg} / {g.target}</b></div><Rail value={g.avg} max={g.target}/></>:<small>평가 기준 공개 전</small>}
+      {g.popTarget!==null&&<><div class="tm-line"><small>인기</small><b>{g.pop} / {g.popTarget}</b></div><Rail value={g.pop??0} max={g.popTarget}/></>}
+    </div>}
+    <div class="tm-line tm-heading"><b>목표 장부</b><small>{visible.filter(x=>x.done).length} / {visible.length}</small></div>
+    {visible.map(x=><div key={x.id} class="tm-goal"><em>{x.done?'✓':'○'}</em>{x.label}</div>)}
+    {visible.length<goals.length&&<p class="tm-muted">데뷔 후 목표 {goals.length-visible.length}개가 열려요.</p>}
+  </>;
 }
 
-/** 처음부터 다시: 두 번 눌러 확정(실수 방지). 지금 판 저장은 지워지니 먼저 내보내기를 권함. */
+function Members({s,goMember}:{s:GameState;goMember:PickMember}) {
+  const [mode,setMode]=useState('컨디션');
+  const [focus,pick]=useState(s.members[0]?.id);
+  const chosen=SKILLS.find(id=>SKILL_LABEL[id]===mode);
+  const member=s.members.find(m=>m.id===focus)??s.members[0];
+  if(!member)return <p>담당 멤버가 정해지면 볼 수 있어요.</p>;
+  const detail=memberDetail(s,member.id,R,SKILL_GROUPS)!;
+  return <>
+    <div class="tm-line tm-heading"><b>멤버 비교</b>
+      <select aria-label="비교할 항목" value={mode} onChange={e=>setMode(e.currentTarget.value)}>
+        {['컨디션',...SKILLS.map(k=>SKILL_LABEL[k])].map(name=><option key={name}>{name}</option>)}
+      </select>
+    </div>
+    {s.members.map(m=>{
+      const d=memberDetail(s,m.id,R,SKILL_GROUPS)!;
+      const skill=chosen&&skillDetail(m.skills[chosen]);
+      return <div key={m.id} class={'tm-member '+(member.id===m.id?'selected':'')}>
+        <button class="tm-face" aria-label={m.name+' 수첩 열기'} onClick={()=>goMember(m.id)}>{hasArt(bodyStillPath(m.id))?<span class="pr-face"><img alt="" src={portraitUrl(bodyStillPath(m.id))}/></span>:<FaceCrop id={m.id} size={44} round/>}</button>
+        <button class="tm-fields" aria-label={m.name+' 성장 보기'} aria-pressed={member.id===m.id} onClick={()=>pick(m.id)}>
+          <span class="tm-line"><b>{m.name}</b><small>{member.id===m.id?'선택됨':'상세　›'}</small></span>
+          {skill?<span class="tm-level pr-track" data-grade={skill.grade}><b>{skill.grade}</b><Rail value={practiceMeter(skill.score,0).width}/>{skill.score}</span>:
+            <span class="tm-states">{d.card.bars.map(v=><span key={v.label} class={v.pct<R.notebook.lowBar?'warn':''}>{v.label} <b>{Math.round(v.pct)}</b><Rail value={v.pct}/></span>)}</span>}
+        </button>
+      </div>;
+    })}
+    <div class="tm-line tm-heading"><b>{member.name}의 성장</b><button onClick={()=>goMember(member.id)}>수첩 열기　›</button></div>
+    {detail.growth?.items.length?<p class="tm-muted">DAY {detail.growth.sinceDay+1}부터　{detail.growth.items.map(it=>it.label+' '+skillDetail(it.before).score+' → '+skillDetail(it.after).score).join(' · ')}</p>:<p class="tm-muted">비교할 성장 기록이 아직 없어요.</p>}
+    {SKILLS.map(k=>{
+      const d=skillDetail(member.skills[k]);
+      return <div key={k} class="tm-level pr-track" data-grade={d.grade}><span>{SKILL_LABEL[k]}　<b>{d.grade}</b></span><Rail value={practiceMeter(d.score,0).width}/>{d.score}</div>;
+    })}
+  </>;
+}
+
+const vertex = (i:number,r:number) => {
+  const a=i*2*Math.PI/5;
+  return {x:100+Math.sin(a)*r,y:100-Math.cos(a)*r};
+};
+function Manager({s,goHome}:{s:GameState;goHome:()=>void}) {
+  const areas=areaViews(s,R);
+  const [index,pick]=useState(0);
+  const area=areas[index]!;
+  const polygon=(ring?:number)=>areas.map((a,i)=>{
+    const {x,y}=vertex(i,(ring??a.level)*17);
+    return x+','+y;
+  }).join(' ');
+  const canStudy=(firstWeekend(s)||personalDay(s))&&s.phase==='morning';
+  const study=studies[index]!;
+  return <>
+    <div class="tm-paper tm-pass">
+      <div class="tm-line"><small>{s.company.name}</small><em>STAFF</em></div>
+      <strong>{s.manager.name||'매니저'}</strong>
+      <div class="tm-line"><span>매니저　·　입사 {s.day+1}일째</span><i aria-hidden="true"/></div>
+      <div class="tm-line"><small>{s.group.name||'담당 그룹'}</small><b>기력　{Math.round(s.manager.energy)}</b></div>
+      <Rail value={s.manager.energy}/>
+    </div>
+    <div class="tm-line tm-heading"><b>매니저 역량</b><small>5단계</small></div>
+    <div class="tm-chart">
+      <svg viewBox="0 0 200 200" fill="none" stroke="#48484e" aria-hidden="true">
+        {[1,2,3,4,5].map(r=><polygon key={r} points={polygon(r)}/>)}
+        {areas.map((a,i)=><line key={a.id} x1="100" y1="100" x2={vertex(i,85).x} y2={vertex(i,85).y}/>)}
+        <polygon points={polygon()} fill="var(--t-day-orange)" fill-opacity=".28" stroke="var(--t-day-orange)" stroke-width="2"/>
+        {areas.map((a,i)=>{
+          const v=vertex(i,a.level*17), left=vertex(i-.5,125), right=vertex(i+.5,125);
+          return <g key={a.id}><circle cx={v.x} cy={v.y} r="3" fill="var(--t-day-orange)"/>
+            <path d={'M100 100 L'+left.x+' '+left.y+' L'+right.x+' '+right.y+'Z'} fill="transparent" stroke="none" onClick={()=>pick(i)}/></g>;
+        })}
+      </svg>
+      <div>{areas.map((a,i)=><button class="me-area" key={a.id} aria-pressed={i===index} onClick={()=>pick(i)}>{a.name}<b>{a.level}</b></button>)}</div>
+    </div>
+    <div class="tm-line tm-heading"><b>{area.name}</b><small>기술별 경험치</small></div>
+    {area.skills.map(k=><div key={k.id} class="me-skill">
+      <div class="tm-line"><b>{k.name}　{ k.level }단계</b><small>{k.xp}{k.next===null?' XP · 최고 단계':' / '+k.next+' XP'}</small></div>
+      <Rail value={k.xp} max={k.next??k.xp}/>
+      {k.unlock&&<small>다음　{k.unlock.task} · {k.unlock.approach} ({k.unlock.need})</small>}
+    </div>)}
+    {s.firstWeek08&&!isDebuted(s)&&<div class="tm-line tm-heading"><b>주말 학습</b>{canStudy?<button onClick={goHome}>개인 일정 열기　›</button>:<small>주말 개인 일정에서 선택</small>}</div>}
+    {s.firstWeek08&&!isDebuted(s)&&<p class="tm-muted">{study.label}　·　한 칸 완료 시 +{study.xp} XP</p>}
+  </>;
+}
+function CompanyPage({s,run}:{s:GameState;run:Run}){
+  const funds=moneyView(s);
+  const months=(s.ops?.history??[]).slice(-6);
+  const peak=Math.max(1,...months.map(m=>Math.abs(m.net)));
+  const report=s.reports?.filter(r=>r.closed&&r.sheets?.length).at(-1);
+  return <>
+    <div class="tm-room tm-office" style={{backgroundImage:'url('+portraitUrl('studio/office.webp')+')'}}>
+      <div><small>{funds.tier}　·　{s.group.name}</small><strong>{s.company.name}</strong></div>
+    </div>
+    <div class="tm-data">
+      <span>잔고<b><Money v={funds.balance}/></b></span>
+      <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)}/></b></span>
+      <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
+    </div>
+    <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
+    {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
+      <span><i style={{width:Math.abs(m.net)/peak*50+'%',...(m.net<0?{right:'50%',background:'#8fbfea'}:{left:'50%'})}}/></span><Money v={m.net} sign/>
+    </div>)}</div>:<p class="tm-muted">첫 월말 마감 후 손익이 표시돼요.</p>}
+    <details class="tm-more"><summary>회사 장부 · 승급 조건</summary><CompanyBook s={s}/><CompanyPanel s={s} run={run}/></details>
+    {report?<details class="tm-more"><summary>멤버 정산　{report.month}개월차</summary>
+      {report.sheets?.map(row=><div key={row.member} class="tm-line"><b>{s.members.find(m=>m.id===row.member)?.name??'이전 멤버'}</b>
+        <small>{row.result<0?'이월':'지급'}　<Money v={row.result<0?-row.result:row.paid}/></small></div>)}
+    </details>:<div class="tm-lock">멤버 정산<small>첫 정산 후</small></div>}
+    {isDebuted(s)?<DormPanel s={s} run={run}/>:<div class="tm-lock">숙소 개선 · 팬 행사<small>데뷔 후</small></div>}
+  </>;
+}
 function ResetBox({ reset }: { reset: () => void }) {
   const [ask, setAsk] = useState(false);
   return (
@@ -72,16 +214,6 @@ function ResetBox({ reset }: { reset: () => void }) {
   );
 }
 
-function SkillRow({ k }: { k: SkillView }) {
-  return (
-    <li class="me-skill">
-      <div class="me-sk-head"><b>{k.name}</b><span class="lv-n">{k.level}단계</span></div>
-      <div class="small muted">경험 {k.xp}{k.next !== null ? ` / ${k.next}` : ''}{k.next === null ? ' · 최고 단계' : ''}</div>
-      {k.unlock && <div class="small me-unlock"><span class="muted">다음 열림</span> {k.unlock.task} · {k.unlock.approach} <span class="muted">({k.unlock.need})</span></div>}
-    </li>
-  );
-}
-
 function AgeEntry({ open }: { open: () => void }) {
   const w = useWallet();
   const T = SHOP_UI.me;
@@ -89,64 +221,5 @@ function AgeEntry({ open }: { open: () => void }) {
     <button class="me-entry" onClick={open}>
       <span><b>{T.ageRow}</b><span class="sub">{w.age === null ? T.ageSubNone : freeChatAllowed(w, R.aiChat) ? T.ageSubOk : T.ageSubNo}</span></span>
     </button>
-  );
-}
-
-function Home({ s, goCompany, goMember }: { s: GameState; goCompany: () => void; goMember: (id: string) => void }) {
-  const [openArea, setOpenArea] = useState<string | null>(null);
-  const areas = areaViews(s, R);
-  const goals = goalViews(s, R);
-  const doneN = goals.filter((g) => g.done).length;
-  return (
-    <>
-      <OfficeSummary s={s} goMember={goMember} goCompany={goCompany} />
-      <div class="me-energy"><b>기력</b><Bar v={s.manager.energy} /></div>
-      <h2>역량</h2>
-      <p class="hint nb-hint">{nbText('me', 'areaHint')}</p>
-      <ul class="me-areas">
-        {areas.map((a) => {
-          const on = openArea === a.id;
-          return (
-            <li key={a.id} class={on ? 'on' : ''}>
-              <button class="me-area" aria-expanded={on} onClick={() => setOpenArea(on ? null : a.id)}>
-                <b>{a.name}</b>
-                <span class="lv" aria-label={`${a.level}단계`}>{'●'.repeat(a.level)}{'○'.repeat(5 - a.level)}</span>
-                <span class="me-caret" aria-hidden="true">{on ? '▲' : '▼'}</span>
-              </button>
-              {on && <ul class="me-skills">{a.skills.map((k) => <SkillRow key={k.id} k={k} />)}</ul>}
-            </li>
-          );
-        })}
-      </ul>
-      <h2>목표 장부 <span class="muted small">{doneN}/{goals.length}</span></h2>
-      <p class="hint nb-hint">{nbText('me', 'goalsHint')}</p>
-      <ul class="goals">
-        {goals.map((g) => (
-          <li key={g.id} class={g.locked ? 'locked' : g.done ? 'done' : ''}>
-            <span class="gmark" aria-hidden="true">{g.locked ? '–' : g.done ? '✓' : '○'}</span>
-            <span>{g.label}</span>
-            {g.locked && <span class="muted small">데뷔 뒤</span>}
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function CompanyPage({ s, run }: { s: GameState; run: Run }) {
-  return (
-    <>
-      <h2 class="t1">회사 · 그룹</h2>
-      <p class="hint nb-hint">{nbText('me', 'companyHint')}</p>
-      <div class="small">{s.company.name || '회사'} · {s.company.tier}</div>
-      {s.naming?.group && <div class="small">그룹 이름 <b>{s.group.name}</b>{s.naming.fandomName ? <> · 팬덤 이름 <b>{s.naming.fandomName}</b></> : null}</div>}
-
-      <div class="small">인기 <Bar v={s.group.popularity} /> 팬덤 <Bar v={s.group.fandom} /></div>
-      {s.checkpoint.result && <p class="small"><b>{s.checkpoint.name}</b>: {s.checkpoint.result}</p>}
-      <h2>회사 손익</h2>
-      <CompanyBook s={s} />
-      <CompanyPanel s={s} run={run} />
-      <DormPanel s={s} run={run} />
-    </>
   );
 }
