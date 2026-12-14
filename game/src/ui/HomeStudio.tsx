@@ -1,3 +1,4 @@
+import {DuoHome} from './Duo';
 import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
@@ -88,7 +89,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: c.top, bottom: <>{c.bottom}
+    problem, accept, top: <>{c.top}{!notice&&<DuoHome s={s} jobs={jobs}/>}</>, bottom: <>{c.bottom}
       {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
