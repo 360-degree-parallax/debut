@@ -2858,7 +2858,7 @@
           "extraCard": false
         },
         "normal": {
-          "costMult": 1.75,
+          "costMult": 1.45,
           "album": 1.06,
           "pub": 1.04,
           "core": 1.04,
@@ -2875,7 +2875,7 @@
         }
       },
       "status": "가안",
-      "source": "DEC-129 ② 제작비 배율은 기본 = 지금의 자동 제작비(activity.settle.productionByTier, 데뷔 앨범은 debutProduction까지) 그대로 → 기본은 전보다 싸지지 않음. 보통 · 크게는 그 배율만큼 더 나감(신생 컴백 기준 400만 → 700만 · 1200만). 효과: album = 앨범 완성도 배율(타이틀 정할 때 한 번 + 준비 카드가 쌓일 때마다, 콘셉트 배율과 곱), pub · core = 대중 인지 · 코어팬이 오르는 양 배율(공개 뒤 무대 · 예능 · 팬사인회마다), stage = 이번 컴백 활동 무대 성공 % 가산(stageChance, 쇼케이스 포함). extraCard = 콘셉트 카드 한 장 더(크게만, 풀의 네 번째 카드). 숨김 값 없이 곱 · 더하기만"
+      "source": "DEC-163(2026-12-15 사용자): 보통 costMult 1.75 → 1.45 — 첫 컴백 잔고로 보통을 고를 수 있는 판 9 → 15/48, 효과 비슷 · 추가 비용 275만 → 165만(08-spec/systems/balance-plan.md M1). DEC-129 ② 제작비 배율은 기본 = 지금의 자동 제작비(activity.settle.productionByTier, 데뷔 앨범은 debutProduction까지) 그대로 → 기본은 전보다 싸지지 않음. 보통 · 크게는 그 배율만큼 더 나감(신생 컴백 기준 400만 → 580만 · 1200만). 효과: album = 앨범 완성도 배율(타이틀 정할 때 한 번 + 준비 카드가 쌓일 때마다, 콘셉트 배율과 곱), pub · core = 대중 인지 · 코어팬이 오르는 양 배율(공개 뒤 무대 · 예능 · 팬사인회마다), stage = 이번 컴백 활동 무대 성공 % 가산(stageChance, 쇼케이스 포함). extraCard = 콘셉트 카드 한 장 더(크게만, 풀의 네 번째 카드). 숨김 값 없이 곱 · 더하기만"
     },
     "approve": {
       "value": {

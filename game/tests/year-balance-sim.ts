@@ -46,7 +46,7 @@ export const CARE = new Set(['sched_rest', 'rest_dorm', 'rest_one', 'rest_out', 
 export const PAID = new Set(['lesson_ext', 'care_clinic', 'care_leave', 'care_dinner']);
 /** DEC-129 시뮬 플레이어: 잔고가 이 값을 넘을 때만 돈으로 사는 일을 고름(완충). 균형 · 무작위 · 요청 · 조합은 BUFFER(고정비 약 11달치 — 앨범 제작비 같은 큰 지출이 와도 안 내려가게), 훈련 위주(돈 압박엔 응함)는 가난한 편이라 BUFFER_ADAPT */
 export const BUFFER = 8_000_000;
-/** DEC-129 ② 시뮬 플레이어: 제작 예산을 보통으로 올리는 잔고 기준(신생 컴백 보통 제작비 700만 + 고정비 몇 달치 완충) */
+/** DEC-129 ② 시뮬 플레이어: 제작 예산을 보통으로 올리는 잔고 기준(신생 컴백 보통 제작비(DEC-163 뒤 580만) + 고정비 몇 달치 완충) */
 export const BUDGET_COMFORT = 12_000_000;
 export const BUFFER_ADAPT = 2_000_000;
 /** DEC-129 ④ 시뮬 플레이어: 숙소를 올리는 잔고 기준(올릴 단계 구입비 + 이만큼 남아야 품의를 올림). 균형 · 요청 · 조합만. 환경 변수 NO_DORM=1이면 숙소 · 팬 이벤트를 안 삼(이전 판과 비교용) */
