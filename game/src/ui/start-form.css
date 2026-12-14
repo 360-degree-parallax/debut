@@ -1,0 +1,32 @@
+.start-form.hire {
+  width:100%; max-width:460px; height:100%; min-height:0; margin:auto;
+  padding:clamp(16px,6vw,32px); display:block; overflow:auto;
+  background:transparent; border:0; box-shadow:none; color:#fafafa;
+}
+.hire .hire-inner {display:flex; flex-direction:column; min-height:100%; justify-content:center; font-size:14px; line-height:1.5}
+.hire header {display:block; margin-bottom:32px; padding:0 0 18px}
+.hire .hire-mark {font-size:12px; letter-spacing:.12em; color:#aaa}
+.hire h1 {font-size:28px; line-height:1.3; letter-spacing:-.045em; text-align:left; margin:12px 0 6px}
+.hire header p {margin:0; color:#bbb; font-size:14px}
+.hire label {display:flex; justify-content:space-between}
+.hire label span {font-variant-numeric:tabular-nums; color:#aaa}
+.hire #hire-name,.hire .pro-gender {margin-top:8px}
+.hire #hire-name,.start-form.hire button {border:1px solid #555; border-radius:9px; background:#161616; padding:0 14px; color:#fff; min-height:48px; width:100%; font-size:16px}
+.hire #hire-name:focus {outline:1px solid white; outline-offset:0; border-color:white; box-shadow:none}
+.hire #hire-feedback {min-height:36px; padding-top:4px; color:#bbb; font-size:13px}
+.hire #hire-feedback.invalid {color:#ff8686}
+.start-form.hire button[aria-pressed=true],.start-form.hire .start-go {background:white; color:black; font-weight:700}
+.start-form.hire .start-go {margin-top:32px; min-height:52px}
+.start-form.hire .start-go:disabled {opacity:.45}
+.sl .arrival-continue {position:absolute; bottom:20%; left:6%; right:6%; min-height:48px; border:1px solid #65636a; background:#232227; border-radius:10px; color:white; font-size:15px}
+@media(max-height:600px){
+  .start-form.hire {padding:8px 16px}
+  .hire header {margin-bottom:12px; padding:0 0 8px}
+  .hire h1 {font-size:22px; margin:4px 0}
+  .start-form.hire .start-go {margin-top:14px; min-height:44px}
+  .hire #hire-feedback {min-height:26px}
+  .hire #hire-name,.hire .pro-gender {margin-top:4px}
+}
+@media(max-height:450px){
+  .hire header p,.hire .hire-mark {display:none}
+}
