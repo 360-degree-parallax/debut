@@ -80,7 +80,7 @@ function planBonus(st: GameState, rng: Rng, before: Record<string, number[]>, da
   if (!PLAN || st.day === day0) return;
   const cfg = R.weekPlan, deltas: { kind: 'skill'; member: string; skill: (typeof SKILLS)[number]; by: number }[] = [];
   if (rng.next() < 0.85) for (const m of st.members) SKILLS.forEach((k, i) => { const d = m.skills[k] - (before[m.id]?.[i] ?? m.skills[k]); if (d > 0) deltas.push({ kind: 'skill', member: m.id, skill: k, by: d * cfg.growth }); });
-  const week = st.day % 7 === 0 && rng.next() < 0.8 ? st.members.map((m) => ({ kind: 'mgr' as const, member: m.id, axis: 'rapport' as const, by: cfg.rapport })) : [];
+  const week = st.day % 7 === 0 && rng.next() < 0.8 ? st.members.flatMap((m) => [{ kind: 'mgr' as const, member: m.id, axis: 'rapport' as const, by: cfg.rapport }, ...(cfg.guard ? [{ kind: 'mgr' as const, member: m.id, axis: 'guard' as const, by: cfg.guard }] : [])]) : [];
   if (deltas.length || week.length) applyEvent(st, { id: 'sim-plan:' + day0, day: st.day, minute: 0, kind: 'week_plan', deltas: [...deltas, ...week], contacts: [], memories: [], log: '' } as never, R);
 }
 

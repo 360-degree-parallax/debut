@@ -7,7 +7,7 @@ import { noteActivity, noteGrowth, noteTraining } from './idol';
 import { noteMoney } from './ledger';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
 import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type Roll, type SkillId } from './model';
-import { adjustPopularity } from './recognition-state';
+import { adjustFandom, adjustPopularity, adjustRapport } from './recognition-state';
 import { reclassify } from './relations';
 import { evaluateTags } from './tags';
 
@@ -53,7 +53,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
     if (d.kind === 'mgr') {
       const rel = st.rel.mgr[d.member];
       if (!rel) continue;
-      const nv = clamp(rel[d.axis] + d.by);
+      const nv = clamp(rel[d.axis] + (d.axis === 'rapport' ? adjustRapport(R, rel.rapport, d.by) : d.by)); // DEC-159
       if (nv !== rel[d.axis]) {
         changed++;
         // 수첩 「최근 행동」(DEC-138): 톡 밖에서 관계가 바뀐 행동은 종류만 남김(톡은 talk.ts가 고른 답 글로 덮어씀)
@@ -85,7 +85,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       m.state[d.stat] = clamp(m.state[d.stat] + d.by);
       changed++;
     } else if (d.kind === 'group') {
-      st.group[d.key] = clamp(st.group[d.key] + (d.key === 'popularity' ? adjustPopularity(st, R, d.by) : d.by)); // DEC-132
+      st.group[d.key] = clamp(st.group[d.key] + (d.key === 'popularity' ? adjustPopularity(st, R, d.by) : d.key === 'fandom' ? adjustFandom(st, R, d.by) : d.by)); // DEC-132 · DEC-159
       changed++;
     } else if (d.kind === 'company') {
       // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100

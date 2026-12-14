@@ -127,7 +127,7 @@ describe('지친 멤버에게 연습을 시키면 신뢰도 −1 · 경계심 +1
     expect(after.f.rapport).toBeCloseTo(before.f.rapport, 5);
     expect(after.f.guard).toBeCloseTo(before.f.guard, 5);
   });
-  it('연습이 아닌 일(쉬기)에서는 관계 비용이 없음', () => {
+  it('연습이 아닌 일(쉬기)에서는 관계 비용이 없음 — 지친 멤버 쉬기는 경계심이 내려감(DEC-159 restCare)', () => {
     const s = debuted();
     s.hand!.cards = [];
     const id = s.members[0]!.id;
@@ -138,7 +138,7 @@ describe('지친 멤버에게 연습을 시키면 신뢰도 −1 · 경계심 +1
     run(s);
     const after = rel(s, id);
     expect(after.rapport).toBeCloseTo(before.rapport, 5);
-    expect(after.guard).toBeCloseTo(before.guard, 5);
+    expect(after.guard).toBeLessThan(before.guard);
   });
 });
 

@@ -28,6 +28,8 @@ export interface RaisingRules {
   familiarity: { mults: number[]; cap: number; dayRecovery: number; restExtra: number; rest: string[]; skip: string[] };
   combo: { pairs: ComboPair[] };
   overwork: { staminaBelow: number; rapport: number; guard: number; tasks: string[] };
+  /** DEC-159 지친 멤버(체력 staminaBelow 미만)가 쉬는 업무(familiarity.rest)를 하면 경계심 guard(음수). */
+  restCare?: { staminaBelow: number; guard: number };
   asks: {
     newSaveStartDay: number; minPartialDays: number; countWeights: [number, number]; kinds: AskKindDef[];
     reward: Record<'ceo' | 'member', Effects>; penalty: Record<'ceo' | 'member', Effects>;
@@ -229,6 +231,17 @@ function applyOverwork(st: GameState, res: TaskResult, R: Rules): void {
   }
 }
 
+/** DEC-159 경계심이 내려가는 길: 지친 멤버(체력 staminaBelow 미만)를 쉬게 하면 그 멤버 경계심 guard(음수). 쉬는 업무 = familiarity.rest. */
+function applyRestCare(st: GameState, res: TaskResult, R: Rules): void {
+  const C = RR(R).restCare;
+  if (!C || !RR(R).familiarity.rest.includes(res.order.task)) return;
+  const ids = res.order.members.length ? res.order.members : st.members.map((m) => m.id);
+  for (const id of ids.filter((x) => (st.members.find((m) => m.id === x)?.state.stamina ?? 100) < C.staminaBelow)) {
+    const ev = buildEvent(st, { id: `${res.event.id}:restcare:${id}`, day: res.event.day, minute: res.event.minute, kind: res.def.id }, { 'm.guard': C.guard }, { members: [id], scale: 1 }, R);
+    res.event.deltas.push(...ev.deltas);
+  }
+}
+
 function recordAm(st: GameState, res: TaskResult): void {
   if (res.order.slot === 'am') raisingOf(st).am = { day: st.day, task: res.order.task, approach: res.order.approach };
 }
@@ -369,6 +382,7 @@ export function shapeTaskResult(st: GameState, res: TaskResult, R: Rules): void 
   scaleGrowth(st, res, R);
   applyCombo(st, res, R);
   applyOverwork(st, res, R);
+  applyRestCare(st, res, R);
 }
 /** 변화를 반영한 뒤: 익숙함 셈 · 오전 기록 · 요청 진행. */
 export function recordTaskDone(st: GameState, res: TaskResult, R: Rules): void {

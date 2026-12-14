@@ -99,7 +99,12 @@ export function tierUpCheck(
   const rule = C.tierUp.find((x) => x.to === to);
   if (!to || !rule) return { to: null, ok: false, missing: [] };
   const missing: string[] = [];
-  if (ops.plus < rule.plusMonths) missing.push(`${rule.plusMonths}달 연속 플러스`);
+  // DEC-159(2026-12-14 사용자): 「n달 연속 플러스」 → 「지금 체급에서 최근 n달 손익 합이 플러스」.
+  // 컴백 앨범 제작비 · 멤버 정산이 번갈아 나가 잔고가 늘어도 두 달에 한 번꼴 적자 달이 되어, 연속 조건이 거의 안 채워졌음.
+  if (rule.plusMonths > 0) {
+    const recentNet = ops.history.filter((h) => h.tier === st.company.tier).slice(-rule.plusMonths);
+    if (recentNet.length < rule.plusMonths || recentNet.reduce((a, h) => a + h.net, 0) <= 0) missing.push(`최근 ${rule.plusMonths}달 손익 합 플러스`);
+  }
   const recent = ops.history.slice(-rule.opinionMonths);
   if (recent.length < rule.opinionMonths || recent.some((h) => h.opinion < rule.opinionMin)) missing.push('바깥 평판');
   if (rule.fixedMonths > 0 && st.company.balance < fixedPerMonth(st.company.tier, R, ops.cuts) * rule.fixedMonths) missing.push(`고정비 ${rule.fixedMonths}달치 잔고`);
