@@ -40,6 +40,27 @@ export const SFX_LABEL: Record<SfxName, string> = {
   dayStart: '아침', dayEnd: '밤', weekStart: '새 주', buzz: '진동', ring: '전화벨', warn: '주의', heartbeat: '두근', applause: '박수', cheer: '환호',
 };
 
+/** 소리별 크기 보정(dB). 들리는 크기(400ms 최대 LUFS)를 등급별 목표에 맞춤: 아주 작은 틱 -38 · 화면 조작 -32 · 결과 알림 -27 · 사건 -24 · 큰 순간 -20(미리 듣기 렌더 기준).
+ *  값은 개발 도구로 재서 정함(2026-12-14). 압축기 앞에 걸리므로 큰 값도 찢어지지 않음. */
+// SFX_TRIM_START
+export const SFX_TRIM_DB: Record<SfxName, number> = {
+  keytap: 23.1, tick: 15.7,
+  tap: 16.8, select: 6.9, send: 6.2, page: 3.6, choice: -2.1, locked: 3.6, toggleOn: 4.4, toggleOff: 7.9, open: 9.5, close: 8.4, back: 12.4, error: 7.8, pop: 10.5, whoosh: 5.2, slotPut: 3.4, slotRemove: 11.3, cardFlip: 8.9, shutter: 9.2,
+  receive: 0.1, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
+  notify: 2.4, success: 0.6, fail: -1.5, choiceKey: -1.3, rankUp: -2.5, levelUp: -3.2, reward: 1.2, unlock: -0.2, dayStart: -1.2, dayEnd: 0.3, weekStart: -1.1, cheer: 3.6,
+  great: -0.3, trophy: -3.7, moment: -4.3,
+};
+// SFX_TRIM_END
+const trimGain = (name: SfxName) => Math.pow(10, (SFX_TRIM_DB[name] ?? 0) / 20);
+/** 소리 하나 몫의 보정 단계를 dry · wet 앞에 끼움. */
+function trimmed(c: BaseAudioContext, o: Out, name: SfxName): Out {
+  const g = trimGain(name);
+  if (g === 1) return o;
+  const d = c.createGain(); d.gain.value = g; d.connect(o.dry);
+  const w = c.createGain(); w.gain.value = g; w.connect(o.wet);
+  return { dry: d, wet: w };
+}
+
 const KEY_ON = 'debut-sfx';
 const KEY_VOL = 'debut-sfx-vol';
 export const THROTTLE_MS = 80;
@@ -405,7 +426,7 @@ export function play(name: SfxName): void {
     if (!gate.pass(name, performance.now(), r[0])) return;
     const c = ensure();
     if (!c || !dry || !wet || c.state === 'closed') return;
-    r[1](c, { dry, wet }, c.currentTime + 0.01);
+    r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
   } catch { /* 소리는 없어도 게임은 그대로 */ }
 }
 
@@ -443,7 +464,7 @@ export async function renderSfx(name: SfxName, sampleRate = 44100, vol = 0.6): P
   const keep = noiseBuf;
   noiseBuf = c.createBuffer(1, sampleRate, sampleRate);
   const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  r[1](c as unknown as AudioContext, { dry: d, wet: w }, 0.02);
+  r[1](c as unknown as AudioContext, trimmed(c, { dry: d, wet: w }, name), 0.02);
   const out = await c.startRendering();
   noiseBuf = keep;
   return out;
