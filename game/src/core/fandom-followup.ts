@@ -19,7 +19,7 @@ export function deliverFollowups(s: GameState) {
   for (const key of s.processed.filter(k=>k.startsWith(prefix))) {
     const [member,job,action] = key.slice(prefix.length).split(':') as [Member,Job,Action];
     const done = 'sent:' + key;
-    if (s.processed.includes(done) || !s.members.some(m=>m.id===member)) continue;
+    if (s.processed.includes('answered:'+key) || s.processed.includes(done) || !s.members.some(m=>m.id===member)) continue;
     const story = scripts[member];
     const lines = action==='wait' ? story.wait[job] : story[action];
     s.processed.push(done);
