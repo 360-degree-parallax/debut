@@ -9,7 +9,8 @@ import stories from '../../data/studio-events.json';
 export const limits=raw.studioEvents.value;
 export const catalog=stories;
 type Row=StudioState['receipts'][number];
-type Option={label:string;result:string;later:string};
+// delay: 이 선택의 재회가 열리기까지 필요한 최소 일수(부모 사건 날짜 기준). 배송·인화·수선처럼 시간이 걸려야 하는 재회만 적는다.
+type Option={label:string;result:string;later:string;delay?:number};
 export type Entry={
   id:string;day:number;source:string;lead:string;cast:string[];
   title:string;body:string;parent?:string;options?:Option[];answer?:number;
@@ -39,9 +40,11 @@ export function candidates(s:GameState,R:Rules):Entry[]{
     const id=parent?def.id+'/after':def.id;
     if(seen.has(id)||(!parent&&!allowChoice))continue;
     const answer=parent?.answer===undefined?undefined:parent.options?.[parent.answer];
-    if(parent&&(!answer||day-parent.day>limits.followDays))continue;
+    if(parent&&(!answer||day-parent.day>limits.followDays||day-parent.day<(answer.delay??0)))continue;
     if(def.public&&!s.feed?.posts.some(p=>p.kind==='official'&&p.at<=day*1440+s.minute))continue;
-    const lead=def.lead;
+    const lead=def.lead,need=def.cast??[];
+    // cast: 그 자리에 모두 있어야 하는 멤버. 숙소 편은 넷(공통) · 두 명(조합)이 실제 참여자여야 한다.
+    if(need.some(m=>!present(s,m)))continue;
     if(lead&&(!present(s,lead)||!s.rel.mgr[lead]))continue;
     // 예비 열쇠를 맡기는 대화는 서로 신뢰가 쌓인 뒤에만.
     if(def.trust&&(!lead||!s.rel.mgr[lead]?.high?.rapport))continue;
@@ -49,7 +52,7 @@ export function candidates(s:GameState,R:Rules):Entry[]{
       if(!def.tasks.includes(r.task)||failed(r)||(def.approach&&r.approach!==def.approach))return false;
       if(def.clip&&!['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'].includes(r.note))return false;
       const cast=team(s,r);
-      return (!lead||cast.includes(lead))&&cast.every(m=>present(s,m))&&
+      return (!lead||cast.includes(lead))&&need.every(m=>cast.includes(m))&&cast.every(m=>present(s,m))&&
         (!parent||same(parent.cast,cast));
     });
     if(!row)continue;
@@ -77,6 +80,10 @@ const tones: Partial<Record<string,string>> = {
   W01:'comic', W02:'practice', W03:'daily', W04:'daily', W05:'daily', W06:'uneasy',
   W07:'daily', W08:'practice', W09:'comic', W10:'comic', W11:'daily', W12:'practice',
   W13:'daily', W14:'daily', W15:'comic',
+  W16:'comic', H02:'comic', H03:'comic', H04:'daily', H05:'comic', H06:'daily',
+  H07:'daily', H08:'daily', H09:'daily', H10:'comic', H11:'daily', H12:'daily',
+  H13:'practice', H14:'comic', H15:'daily', H16:'comic', H17:'comic', H18:'comic',
+  H19:'daily', H20:'comic',
   S01:'comic', T01:'daily', D01:'comic', J01:'uneasy',
   'pair/0':'comic', 'pair/1':'practice', 'pair/2':'practice',
   'pair/3':'daily', 'pair/4':'comic', 'pair/5':'practice',

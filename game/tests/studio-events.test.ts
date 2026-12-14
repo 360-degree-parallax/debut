@@ -60,7 +60,8 @@ for(const def of catalog)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 �
  expect(e?.options).toHaveLength(2);s.studio!.stories=[e];
  expect(answerStory(s,e.id,e.source,n)).toBe(true);
  expect(tonight(s)?.options?.[n]?.result).toBeTruthy();
- const w=s.studio!;w.started=w.day=s.day=16;w.receipts=[{...w.receipts[0]!,day:16,id:'second'}];
+ const back=14+Math.max(2,(def.options[n] as {delay?:number}).delay??0);
+ const w=s.studio!;w.started=w.day=s.day=back;w.receipts=[{...w.receipts[0]!,day:back,id:'second'}];
  const after=openStory(s,R)!;
  expect(after.parent).toBe(def.id);expect(after.body).toBe(def.options[n]!.later);
  expect(after.options).toBeUndefined();
@@ -209,4 +210,156 @@ for(const [id,task,mode,other] of [
  expect(again('T01',mode)).toBeUndefined();
  expect(again('T02',other)).toBeUndefined();
  expect(again('T02',mode)?.body).toBe(scene.options![1]!.later);
+});
+
+// ── 숙소 생활 20편(W16 + H02~H20) ───────────────────────────────────────────
+import bible from '../../04-scenario/event-production-bible.md?raw';
+const ALL4=['T01','T02','T03','T20'];
+// 원고(§11 · §10 W16)의 숙번호 → 게임 사건 번호. 숙01은 W16과 같은 편이라 한 번만 등록한다.
+const dorm:Record<string,string>={'숙01':'W16',...Object.fromEntries(Array.from({length:19},(_,i)=>['숙'+String(i+2).padStart(2,'0'),'H'+String(i+2).padStart(2,'0')]))};
+const md=bible.split('\n');
+// 원고 → 데이터 변환 규칙은 기존 W13~15 연결과 같다: 빈 줄을 없애 한 줄씩, 인용 표시(> )를 벗김, 머리 줄(업무 · task / approach)과 앵커는 제외.
+function manuscript(key:string){
+ const at=md.findIndex(l=>new RegExp('^### '+(key==='숙01'?'W16':key)+'　').test(l));
+ expect(at,key).toBeGreaterThan(0);
+ let end=md.length;
+ for(let i=at+1;i<md.length;i++)if(/^##+ /.test(md[i]!)){end=i;break;}
+ const body=md.slice(at+1,end).filter(l=>!l.startsWith('<a id'));
+ const mark=body.map((l,i)=>/^\*\*[①②]　/.test(l)?i:-1).filter(i=>i>=0);
+ expect(mark,key).toHaveLength(2);
+ const text=(rows:string[])=>rows.map(l=>l.replace(/^> ?/,'')).filter(l=>l.trim()!=='').join('\n');
+ const head=body.slice(0,mark[0]).filter(l=>l.trim()!==''&&!/^숙소 휴식 · rest_dorm \/ dorm$/.test(l));
+ const title=md[at]!.replace(/^### \S+　/,'').replace(/ · 통독용 초안$/,'');
+ const options=mark.map((m,k)=>{
+  const part=body.slice(m+1,mark[k+1]??body.length);
+  const q=part.findIndex(l=>l.startsWith('> **다시 만났을 때**'));
+  expect(q,key).toBeGreaterThan(0);
+  return {label:body[m]!.replace(/^\*\*[①②]　/,'').replace(/\*\*\s*$/,''),
+   result:text(part.slice(0,q)),
+   later:text(part.slice(q).filter(l=>l.startsWith('>')&&!l.startsWith('> **다시 만났을 때**')))};
+ });
+ return {title,body:text(head),options};
+}
+const isDorm=(d:{id:string})=>Object.values(dorm).includes(d.id);
+const dormDefs=catalog.filter(isDorm);
+// 표의 우선순위(P0 6 · P1 7 · P2 7)와 참여 조건: 공통 6(넷) · 개인 8(당사자) · 조합 6(두 명 모두)
+const plan:Record<string,{who:string[];tier:string}>={
+ '숙01':{who:ALL4,tier:'P0'},'숙02':{who:ALL4,tier:'P1'},'숙03':{who:ALL4,tier:'P1'},'숙04':{who:ALL4,tier:'P0'},'숙05':{who:ALL4,tier:'P2'},'숙06':{who:ALL4,tier:'P2'},
+ '숙07':{who:['T01'],tier:'P0'},'숙08':{who:['T01'],tier:'P2'},'숙09':{who:['T02'],tier:'P1'},'숙10':{who:['T02'],tier:'P2'},
+ '숙11':{who:['T03'],tier:'P1'},'숙12':{who:['T03'],tier:'P2'},'숙13':{who:['T20'],tier:'P0'},'숙14':{who:['T20'],tier:'P1'},
+ '숙15':{who:['T01','T02'],tier:'P1'},'숙16':{who:['T01','T03'],tier:'P2'},'숙17':{who:['T01','T20'],tier:'P0'},
+ '숙18':{who:['T02','T03'],tier:'P1'},'숙19':{who:['T02','T20'],tier:'P0'},'숙20':{who:['T03','T20'],tier:'P2'},
+};
+function dormNight(day:number,drop:string[]=[],task='rest_dorm',approach='dorm'){
+ const s=night(day,task,[],approach);
+ s.members=s.members.filter(m=>!drop.includes(m.id));
+ return s;
+}
+it('숙소 생활 20편은 숙01(W16)을 한 번만 포함해 모두 등록되고 원고와 글자 그대로 같다',()=>{
+ expect(Object.keys(dorm)).toHaveLength(20);
+ expect(dormDefs).toHaveLength(20);
+ expect(new Set(catalog.map(d=>d.id)).size).toBe(catalog.length);
+ expect(catalog.some(d=>d.id==='H01')).toBe(false);
+ expect(catalog.filter(d=>d.title==='다 보고 나면 깨워 줘')).toHaveLength(1);
+ for(const [key,id] of Object.entries(dorm)){
+  const def=catalog.find(d=>d.id===id)!,m=manuscript(key);
+  expect(def.tasks,id).toEqual(['rest_dorm']);expect(def.approach,id).toBe('dorm');
+  expect(def.title,id).toBe(m.title);
+  expect(def.body,id).toBe(m.body);
+  expect(def.options,id).toHaveLength(2);
+  for(const n of [0,1]){
+   const o=def.options[n]!;
+   expect(o.label,id+'/'+n).toBe(m.options[n]!.label);
+   expect(o.result,id+'/'+n).toBe(m.options[n]!.result);
+   expect(o.later,id+'/'+n).toBe(m.options[n]!.later);
+  }
+ }
+});
+it('기존 W04와 W01~W15는 그대로 두고 숙소 편은 따로 둔다',()=>{
+ const w04=catalog.find(d=>d.id==='W04')!;
+ expect(w04.title).toBe('일어나면 전화 줘');
+ expect(dormDefs.some(d=>d.id==='W04')).toBe(false);
+ expect(catalog.filter(d=>!isDorm(d)).map(d=>d.id)).toEqual(
+  ['W01','W02','W03','W04','W05','W06','W07','W08','W09','W10','W11','W12','S01','T01','D01','J01','W13','W14','W15']);
+});
+it('참여 조건: 공통은 넷, 개인은 당사자, 조합은 두 명 모두가 숙소 휴식에 있어야 열린다',()=>{
+ for(const [key,{who}] of Object.entries(plan)){
+  const id=dorm[key]!,def=catalog.find(d=>d.id===id)!;
+  const open=(drop:string[],task?:string,approach?:string)=>candidates(dormNight(14,drop,task,approach),R).some(e=>e.id===id);
+  expect(open([]),id).toBe(true);
+  // 필요한 사람이 한 명이라도 빠지면 열리지 않는다
+  for(const m of who)expect(open([m]),id+' − '+m).toBe(false);
+  // 필요 없는 사람이 빠진 날은 그대로 열린다(개인·조합 편)
+  for(const m of ALL4.filter(x=>!who.includes(x)))expect(open([m]),id+' − '+m).toBe(who.length===4?false:true);
+  // 연습실 기록 · 다른 방식은 숙소에 함께 있었다는 근거가 아니다
+  expect(open([],'practice_group','routine'),id).toBe(false);
+  expect(open([],'train_solo','vocal'),id).toBe(false);
+  expect(open([],'rest_dorm','other'),id).toBe(false);
+  expect(open([],'rest_one','solo'),id).toBe(false);
+  // 개인 편은 lead가 당사자, 공통·조합 편은 lead 없이 cast로 모두를 요구한다(조합이 한 사람의 출연 횟수로 세어지지 않게)
+  if(who.length===1){expect(def.lead).toBe(who[0]);expect(def.cast).toBeUndefined();}
+  else{expect(def.lead).toBeUndefined();expect(def.cast).toEqual(who);}
+  const e=candidates(dormNight(14),R).find(x=>x.id===id)!;
+  expect(e.cast).toEqual(base.members.map(m=>m.id));
+ }
+});
+it('재회 지연 일수는 시간이 걸리는 갈래에만 있고 그 전에는 열리지 않는다',()=>{
+ const delays:Record<string,[number,number]>={H07:[3,3],H08:[3,3],H12:[3,2],H15:[2,2],H17:[3,3],H19:[0,1]};
+ for(const d of dormDefs){
+  const got=d.options.map(o=>(o as {delay?:number}).delay??0);
+  expect(got,d.id).toEqual(delays[d.id]??[0,0]);
+ }
+ for(const [id,pair] of Object.entries(delays))for(const n of [0,1]){
+  const need=pair[n]!;
+  if(need<=1)continue;
+  const first=dormNight(14);
+  const e=candidates(first,R).find(x=>x.id===id)!;first.studio!.stories=[e];
+  expect(answerStory(first,id,e.source,n)).toBe(true);
+  const saved=deserialize(serialize(first)).studio!.stories;
+  for(const day of [16,14+need-1]){
+   if(day>=14+need)continue;
+   const s=dormNight(day);s.studio!.stories=structuredClone(saved);
+   expect(candidates(s,R).some(x=>x.parent===id),id+'/'+n+' day '+day).toBe(false);
+  }
+  const ok=dormNight(14+need);ok.studio!.stories=structuredClone(saved);
+  expect(candidates(ok,R).find(x=>x.parent===id)?.body,id+'/'+n).toBe(e.options![n]!.later);
+ }
+});
+for(const def of dormDefs)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 반응 · 저장 뒤 재회 · 다시 읽기에서 당시 선택 유지',()=>{
+ const gap=Math.max(2,(def.options[n] as {delay?:number}).delay??0);
+ const s=dormNight(14);
+ const e=candidates(s,R).find(x=>x.id===def.id)!;
+ expect(e.body).toBe(def.body);
+ s.studio!.stories=[e];
+ expect(answerStory(s,e.id,e.source,n)).toBe(true);
+ expect(tonight(s)?.options?.[n]?.result).toBe(def.options[n]!.result);
+ // 저장 → 불러오기: 읽던 장면은 고른 선택과 반응을 그대로 보여 준다(원고를 나중에 바꿔도)
+ const saved=deserialize(serialize(s));
+ const old=tonight(saved)!;
+ expect(old.answer).toBe(n);expect(old.body).toBe(def.body);expect(old.options![n]!.result).toBe(def.options[n]!.result);
+ old.options![n]!.later='저장 당시의 뒷일';old.options![1-n]!.later='다른 갈래의 뒷일';
+ const next=dormNight(14+gap);next.studio!.stories=deserialize(serialize(saved)).studio!.stories;
+ const after=openStory(next,R)!;
+ expect(after.id).toBe(def.id+'/after');expect(after.parent).toBe(def.id);
+ expect(after.body).toBe('저장 당시의 뒷일');expect(after.options).toBeUndefined();
+ // 다른 갈래의 뒷일은 나오지 않고, 같은 사건은 되풀이되지 않는다
+ expect(after.body).not.toBe(def.options[1-n]!.later);
+ const again=dormNight(14+gap+2);again.studio!.stories=next.studio!.stories;
+ expect(candidates(again,R).some(x=>x.id===def.id||x.id===def.id+'/after')).toBe(false);
+ // 재회도 당시 인원이 그대로여야 한다
+ const other=dormNight(14+gap,['T20']);other.studio!.stories=deserialize(serialize(saved)).studio!.stories;
+ expect(candidates(other,R).some(x=>x.parent===def.id)).toBe(false);
+ // 실제 원고의 뒷일(저장 전 상태) 그대로 연결되는지
+ const real=dormNight(14+gap);real.studio!.stories=[{...structuredClone(e),answer:n}];
+ expect(openStory(real,R)?.body).toBe(def.options[n]!.later);
+});
+it('숙소 휴식 밤에는 W04와 숙소 20편이 모두 후보에 오르고 100개 시드에서 각각 뽑힌다',()=>{
+ const counts=new Map<string,number>();
+ for(let seed=0;seed<400;seed++){
+  const s=dormNight(14+seed%3*7);s.studio!.mission!.slate.seed=seed;s.studio!.week=Math.floor(s.day/7);
+  const e=openStory(s,R);if(!e)continue;
+  counts.set(e.id,(counts.get(e.id)??0)+1);
+ }
+ for(const id of ['W04',...dormDefs.map(d=>d.id)])expect(counts.get(id),id).toBeGreaterThan(0);
+ console.log('dorm-night draws',Object.fromEntries([...counts].sort()));
 });
