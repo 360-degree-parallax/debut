@@ -595,7 +595,6 @@ describe('DAY 5 공식 글: 예약 · 말투 미리보기 · 실제 반응 장�
   it('글 고르기: 사진 속말은 첫 공식 글에서만 · 말투 미리보기는 올린 글과 같은 문구 · 대본 없는 저장엔 없음', () => {
     const seen: Record<string, string[]> = {};
     const o: Opts = { link: 'none' };
-    // 시드에 민감함(옛 main에서도 시드 1 · 2 · 5 · 6은 미리보기와 올린 글이 달랐음 — 기존 현상). 시작 실력이 바뀌어 시드를 다시 골랐음.
     const st = toDay5(6, o, seen);
     drain(st, 'morning', o, seen);
     expect(tutPostThought(st, 'group')).toBe('‘나도 모르게 대표부터 찾게 되네.’');
@@ -606,6 +605,13 @@ describe('DAY 5 공식 글: 예약 · 말투 미리보기 · 실제 반응 장�
     expect(act.feed.post(st, 'group', 'plain', 'morning')).toBeNull();
     expect(st.feed!.posts.find((p) => p.kind === 'official')!.text).toBe(preview);
     expect(tutPostThought(st, 'group')).toBeNull(); // 이미 올린 글이 있음
+    // 미리보기 = 올린 글: 피드가 아직 없는 첫 글도 시드와 상관없이 같은 문구(예전엔 시드마다 달랐음)
+    for (const sd of [1, 2, 3, 4, 5, 7, 8]) {
+      const s2 = toDay5(sd, o, {}); drain(s2, 'morning', o, {});
+      const pv = officialPreview(s2, R, 'group', 'plain');
+      expect(act.feed.post(s2, 'group', 'plain', 'morning')).toBeNull();
+      expect(s2.feed!.posts.find((p) => p.kind === 'official')!.text).toBe(pv);
+    }
     const old = toDay5(2, o, {});
     fixedOf(old)!.script = undefined;
     expect(tutPostThought(old, 'group')).toBeNull();
