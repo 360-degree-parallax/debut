@@ -3,7 +3,7 @@ import data from '../../data/feed.json';
 import sources from '../../data/review-sources.json';
 import type { GameState } from './model';
 import { ensureBook } from './todo';
-import { reviewPlan, reviewDraft, type DraftChoice } from './feed';
+import { openTasks, approvedRevision, bibleEntry, reviewPlan, reviewDraft, type DraftChoice } from './feed';
 import type { Rules } from './config';
 
 export type Source = typeof sources[number];
@@ -26,7 +26,8 @@ export function reviewWords(text: string) {
 }
 export function matches(s: GameState, uid: string, proof: Proof) {
   const t = s.feed?.tasks.find(x => x.uid === uid && x.kind === 'draft' && x.status === 'open');
-  if (!t || t.cutId || !recorded(s, proof.source)) return false;
+  if (!t || !recorded(s, proof.source)) return false;
+  if(t.cutId)return proof.index===-2 && bibleEntry(t.cutId)?.evidence===proof.source && !!approvedRevision(t.cutId);
   const d = data.drafts[t.item];
   if (!d || d.evidence !== proof.source || !d.words?.length) return false;
   const word = reviewWords(d.text)[proof.index]?.replace(/[.?!,…]+$/u, '');
@@ -47,7 +48,7 @@ export interface HeldReview {
 }
 
 export function dueReviews(s: GameState) {
-  return (s.feed?.tasks ?? []).filter(t => t.kind === 'draft' && t.status === 'open' && t.day <= s.day);
+  return openTasks(s).filter(t => t.kind === 'draft' && t.day <= s.day);
 }
 
 export function holdReview(s: GameState, uid: string, held: HeldReview) {

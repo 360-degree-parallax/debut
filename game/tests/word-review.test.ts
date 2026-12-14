@@ -1,3 +1,5 @@
+import {cuts} from '../src/core/pulsePhotos';
+import {reviewDraft} from '../src/core/feed';
 import { expect, it } from 'vitest';
 import { newTestGame, R } from '../src/game';
 import { ensureFeed } from '../src/core/feed';
@@ -91,4 +93,25 @@ it('원고 변경·자동 게시·미게시 종료를 구분한다', () => {
   expect(reviewNotice(s,uid)).toContain('종료');
   t.auto = true;
   expect(reviewNotice(s,uid)).toContain('자동 공개');
+});
+
+it('승인 원고 24편 중 준희 후속 글은 실제 댓글이 붙고 7분 뒤에만 공개한다',()=>{
+ const ids=[...data.bible.map(b=>b.id),...data.drafts.map(d=>d.topic).filter(t=>t?.startsWith('PULSE-V1-'))];
+ expect(new Set(ids).size).toBe(24);
+ const s=game(),t=s.feed!.tasks.at(-1)!;
+ t.member='T20';t.cutId='PULSE-V1-J01';
+ cuts.push({id:t.cutId,member:t.member,name:'준희',title:'연습',caption:'원본',alt:'연습',preview:'preview',original:'original',paid:false});
+ try {
+  expect(submitReview(s,R,uid,revision(s,uid)!,'ok')).toBeNull();
+  const posts=s.feed!.posts,first=posts.find(p=>p.cutId===t.cutId)!;
+  expect(first.lines).toContain('앙증맞다');
+  expect(posts.find(p=>p.text==='앙증맞다도 금지')!.at).toBe(first.at+7);
+ } finally {cuts.pop()}
+});
+it('대체 자료가 없으면 원본을 수정본으로 올리지 않는다',()=>{
+ const s=game(),t=s.feed!.tasks.at(-1)!;
+ t.cutId='PULSE-V1-S06';
+ const before=serialize(s);
+ expect(reviewDraft(s,R,uid,'fix')).toBeTruthy();
+ expect(serialize(s)).toBe(before);
 });

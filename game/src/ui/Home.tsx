@@ -265,7 +265,9 @@ export function HomeScreen(p: HomeScreenProps) {
   const [view, setView] = useState<HomeView>(null);
   const [sheet, setSheet] = useState<null | 'res' | 'put'>(null);
   const [err, setErr] = useState('');
-  useEffect(() => { setView(null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
+  useEffect(() => {
+    const resume=s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
+    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);

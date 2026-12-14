@@ -1,3 +1,4 @@
+import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
 import { points } from './points';
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
@@ -209,7 +210,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     if (rep) hooks.onMonth?.(st, rep);
   }
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
-  if (st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
+  if (!firstWeekend(st) && st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
 }
 
 /**

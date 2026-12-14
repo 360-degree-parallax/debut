@@ -1,0 +1,31 @@
+dialog.fw8-dialog{border:0;padding:0;width:min(100vw,500px);max-width:100vw;max-height:100dvh;margin:auto;background:#111115;color:#fbfaf9;overscroll-behavior:contain}
+.fw8-dialog::backdrop{background:#08080bf5}
+.fw8-grid,.fw8-card{color:#faf9f7;padding:14px;background:#141416;text-align:left}
+.fw8-grid header,.fw8-card header{display:flex;justify-content:space-between;align-items:center;background:none;min-height:32px}
+.fw8-grid .fw8-title,.fw8-card h2{font-size:19px;margin:12px 0}
+.fw8-row{display:grid;grid-template-columns:26px 1fr 1fr;text-align:center;align-items:center;gap:5px;margin:4px 0}
+.fw8-row button,.fw8-card button{font-size:13px;line-height:1.4;color:#eee;background:#232328;border:1px solid #39393d;border-radius:8px;padding:6px;min-height:46px}
+.fw8-row button span{display:flex;justify-content:center}
+.fw8-row:not(.today){opacity:.56}
+.fw8-row.today>b,.fw8-card em{color:#ff966b;font-style:normal}
+.fw8-row button:disabled{opacity:.55}
+.fw8-row button:enabled,.fw8-card button[aria-pressed=true]{border-color:#ff8758;background:#382820}
+.fw8-grid .fw8-hint{position:sticky;bottom:60px;display:flex;gap:12px;margin:10px 0;background:#fff8f2;color:#171517;border-radius:9px;font-size:14px;padding:12px;align-items:center;line-height:1.5;white-space:pre-line}
+.fw8-grid .fw8-hint b{display:block;font-size:13px}
+.fw8-grid>.st-go,.fw8-grid>.st-first,.fw8-card button.primary{border:0;min-height:50px;border-radius:9px;background:#ff895e;color:#171313;font-size:16px;width:100%;font-weight:700}
+.fw8-grid>button{position:sticky;bottom:0}
+.fw8-grid>button:disabled{background:#28282d;color:#a09da2}
+@media(max-height:740px){.fw8-grid{padding:8px}.fw8-grid .fw8-title{font-size:16px;margin:5px 0}.fw8-row button{min-height:30px;padding:3px}.fw8-row.today button{min-height:48px}.fw8-grid .fw8-hint{padding:8px}}
+.fw8-card{border-radius:14px;margin:12px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.fw8-card p{color:#bbbcc4;font-size:13px}
+.fw8-rest{overflow:auto;max-height:100%;padding-bottom:32px}
+.fw8-card section{margin:20px 0}
+.fw8-actions{display:flex;align-items:stretch;gap:6px;margin:10px 0}
+.fw8-actions>*{flex:1;min-width:0;text-align:center;display:grid;justify-items:center;gap:6px;font-size:12px}
+.fw8-card button{padding:10px 4px}
+.fw8-card>button.primary,.fw8-card .st-box button{width:100%}
+.fw8-personal{align-self:center;text-align:center;opacity:.6;font-size:12px}
+.fw8-grid .fw8-title{display:block;color:#f6f4f2}.fw8-grid .fw8-hint span,.fw8-grid .fw8-hint b{color:#251b18}
+dialog.fw8-night{padding:0;border:0;max-width:100%;width:min(100%,520px);height:100dvh;max-height:none;background:#101011;color:#f4f2ef;margin:auto}
+dialog.fw8-night::backdrop{background:#09090bf5}
+dialog.fw8-night .chat.chat-in{height:100%;min-height:0;flex-direction:column}

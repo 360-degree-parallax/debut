@@ -99,3 +99,10 @@
 .studio .wg .wg-edit{min-height:0}
 .a2 .st-map .st-rooms button{min-height:32px}
 @media(max-width:355px){.a2 .a2-choices button{padding:9px;font-size:14px}.a2 .st-map .st-rooms button{font-size:10px;padding:2px}}
+
+.wrap.app .wg .wg-plan { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; font-size:13px; background:#242328; border-radius:8px; }
+.wrap.app .wg .wg-plan b { color:var(--orange); }
+.wrap.app .wg .wg-plan small { color:#c0bec7; }
+.wrap.app .wg .wg-confirm,.wrap.app .chat-opts .chat-opt.plan-accept { background:var(--t-day-orange); color:#181416; border:0; font-weight:700; }
+.wrap.app .chat-opts .chat-opt.plan-accept:disabled { color:#aaa8b2; background:#303036; }
+.wrap.app .wg .wg-cost { margin:4px 0; padding:12px; border:1px solid #424047; background:#242328; border-radius:8px; color:#f6f4f1; font-size:14px; line-height:1.5; }

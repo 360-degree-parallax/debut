@@ -1,3 +1,4 @@
+import {RULES} from './config';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
 // 멤버 선연락 성향 × 계기 무게 × 시간대로 점수를 매기고 그날 몫(4~6)만 시각 도장을 찍어 넣는다. 사건 · 잡연락 · 매니저 먼저 톡은 몫과 따로.
@@ -149,8 +150,12 @@ export function chatOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'incident', R);
 }
 /** LINK 탭 · 방이 열렸나. 새 저장(DEC-114)은 연락 뽑기(chatOpen)보다 먼저 — 첫 이틀에 안준희 첫 연락만 들어옴. 옛 저장은 chatOpen과 같음. */
+export function invitedGroup(st: GameState) {
+  return !!st.chat?.threads.some(t=>t.id==='intro:d1.group');
+}
 export function linkOpen(st: GameState, R: Rules): boolean {
-  return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'link', R);
+  return st.members.length > 0 && st.mode === 'active' && (featureOpen(st, 'link', R)
+    || invitedGroup(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
   if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
@@ -506,6 +511,7 @@ function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread |
 }
 
 /** 아침 · 칸 끝 · 밤 뽑기 한 번. when: morning · slot · night. 이미 한 뽑기는 다시 안 함(새로고침 재추첨 없음). */
+import {offerVocal} from './weekly-link';
 export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: Rules, ctx: Ctx = {}, key?: string): ChatThread[] {
   if (!chatOpen(st, R)) return [];
   const ch = ensureChat(st);
@@ -516,6 +522,7 @@ export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: R
     ch.draws.push(k);
     const X = C(R);
     const out: ChatThread[] = [];
+    if (when === 'morning' && linkOpen(st,R)) offerVocal(st,ch,R);
     if (when === 'morning') { maTick(st, R); const a = arcStep(st, ch, rng, R); if (a) out.push(a); } // 멤버 상태 사연은 하루 한 번(link-status.ts)
     // 결과 후속 톡(P0-3, followup.ts): 몫 · 답할 것 · 한 사람 상한 안에서 먼저. 받은 멤버는 이번 뽑기에서 칸 결과 톡(trig slot)을 또 받지 않음
     const fu = followDraw(st, ch, R, X.perPerson, when, () => rng.next());
@@ -668,6 +675,7 @@ export function addResult(t: ChatThread, at: number, res: TalkResult | null): vo
 
 /** 답 고르기. 고른 답은 바꿀 수 없음(다시 읽기만). 잘못된 요청이면 false. */
 export function replyChat(st: GameState, threadId: string, optId: string, R: Rules): boolean {
+  if (pendingInvite(st)) return false;
   const ch = ensureChat(st);
   const t = ch.threads.find((x) => x.id === threadId);
   if (!t || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t)) return false;
@@ -745,7 +753,10 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 }
 
 // ── 읽음 · 읽씹 ─────────────────────────────────────
-export const arrived = (st: GameState, t: { at: number }) => t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day);
+// 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
+const pendingInvite=(st:GameState)=>!!st.opening?.t4?.script && !linkOpen(st,RULES);
+export const arrived = (st: GameState, t: { at: number }) => !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
+  || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 /** 그 방에서 이미 보이는 마지막 줄의 시각(도착한 대화 · 방 메시지). 새로 쓰는 줄은 이것보다 뒤에 둬야 화면에서 예전 대화 위로 안 올라감. */
 export function roomTail(st: GameState, room: string): number {
   let tail = -1;
@@ -958,10 +969,11 @@ export const ringing = (st: GameState): ChatCall | null => {
   const c = st.chat?.call;
   return c && c.status === 'ring' && arrived(st, c) ? c : null;
 };
-export const liveCall = (st: GameState): ChatCall | null => (st.chat?.call?.status === 'live' ? st.chat.call : null);
+export const liveCall = (st: GameState): ChatCall | null => (!pendingInvite(st) && st.chat?.call?.status === 'live' ? st.chat.call : null);
 
 /** 받기: 도트 얼굴 + 4~8줄이 대화에 들어가고 선택이 남음. later면 '나중에 걸기'를 다시 거는 것. */
 export function answerCall(st: GameState, R: Rules): boolean {
+  if (pendingInvite(st)) return false;
   const ch = st.chat;
   const c = ch?.call;
   if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
@@ -1027,6 +1039,7 @@ export function laterCall(st: GameState): boolean {
 
 /** 안 받기 → 부재중 → 잠시 뒤 톡 한 줄(멤버마다 다른 뜻). */
 export function declineCall(st: GameState, R: Rules): boolean {
+  if (pendingInvite(st)) return false;
   const c = st.chat?.call;
   if (!c || (c.status !== 'ring' && c.status !== 'later')) return false;
   missCall(st, R);
@@ -1057,6 +1070,7 @@ function missCall(st: GameState, R: Rules): void {
 
 /** 칸이 새로 시작될 때: '나중에 걸기'로 미룬 통화는 부재중. */
 export function expireLaterCall(st: GameState, R: Rules): void {
+  if (pendingInvite(st)) return;
   const c = st.chat?.call;
   if (c && c.status === 'later') missCall(st, R);
 }

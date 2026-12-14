@@ -1,3 +1,5 @@
+import {beginWeek08} from '../core/first-week08';
+import {F as calendarFixture} from '../game';
 import { points } from '../core/points';
 import { promoPoint } from '../core/signpost';
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
@@ -465,7 +467,7 @@ export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   const [step, setStep] = useState<'a' | 'b'>('a');
   if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
   if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')} />;
-  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => act.tut.finishPrologue(x))} endLabel="연습실로 가기" />;
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginWeek08(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {

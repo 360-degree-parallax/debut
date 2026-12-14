@@ -50,7 +50,7 @@
 .pu-live .pu-who2 { display: flex; flex-direction: column; min-height: 0; }
 .pu-l1 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 15px; }
 .pu-role { font-size: 12px; color: var(--pu-sub); border: 1px solid var(--pu-line); border-radius: 999px; padding: 0 7px; line-height: 18px; }
-.pu-text { margin: 2px 0 6px; font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.pu-text { white-space: pre-line; margin: 2px 0 6px; font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
 .pu-photo { margin: 6px 0; padding: 14px 10px; font-size: 13px; color: var(--pu-sub); border: 1px dashed var(--pu-line); border-radius: 10px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pu-photo img { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 6px; }
 .pu-quote { display: flex; gap: 8px; align-items: center; width: 100%; min-height: var(--tap); margin: 4px 0; padding: 8px; border: 1px solid var(--pu-line); border-radius: 10px; background: transparent; text-align: left; }

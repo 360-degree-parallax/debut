@@ -1,3 +1,4 @@
+import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
@@ -70,13 +71,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       const next = { ...ww, jobs: [...ww.jobs, job] };
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
-      x.studio = next;
+      err = saveEdit(x,ww,next,R)||null;
     });
     return err;
   };
   const props: HomeScreenProps = {
     s, run, res: resView(s, R), hero, news, slots,
-    cta: !jobs.length ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: start },
+    cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
-import { reviewPlan, type DraftChoice } from '../../core/feed';
+import { approvedRevision, reviewPlan, type DraftChoice } from '../../core/feed';
 import { holdReview, reviewNotice, availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
 import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
@@ -80,7 +80,9 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: 
       {notice && <p role="status">{notice}</p>}
       <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
         <span>{plan.deadlineDay === s.day ? '오늘' : 'DAY ' + (plan.deadlineDay + 1)} 밤까지</span></div>
-      {cut && <img class="wr-photo" src={cut.preview} alt={cut.alt} />}
+      {cut && <button aria-label="사진 대조" aria-pressed={marked===-2} onClick={()=>{mark(-2);setWord(-2)}}>
+        <img class="wr-photo" src={changed?approvedRevision(cut.id)?.preview??cut.preview:cut.preview} alt={cut.alt} />
+      </button>}
       <div class="wr-text">{reviewLines(s, uid, plan.original, changed ? plan.publish.fix : null).map(({start,end,replacement},n) =>
         <div key={start} class="wr-verse">
           <small aria-hidden="true">{pad(n+1)}</small>
@@ -107,7 +109,7 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: 
       <div class="wr-submit"><button class="wr-hold" onClick={hold}>보류</button>
       <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button></div>
     </div>
-    {word !== null && <Evidence s={s} run={run} token={words[word]} close={() => setWord(null)} compare={source => {
+    {word !== null && <Evidence s={s} run={run} token={word===-2?'첨부 사진':words[word]} close={() => setWord(null)} compare={source => {
       const test = {index:word,source};
       if (!matches(s, uid, test)) return false;
       update({proof:test, choice:'fix'});

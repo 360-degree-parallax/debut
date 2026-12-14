@@ -1,3 +1,5 @@
+import {personalDay,trackOrders} from './week-plan';
+import {firstWeekend} from './first-week08';
 import {timetable, endOfDay, type Half} from './week-grid';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
@@ -19,6 +21,8 @@ export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
 type CheckIn={day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
+  personal?:Record<string,string>;
+  plan?: import('./week-plan').WeekPlan;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
@@ -134,6 +138,7 @@ function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
   const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
+  if(personalDay(s))return {...w,day:s.day,jobs:[]};
   if(w.day===s.day)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
@@ -160,6 +165,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
     w.jobs.push({...pm,half:'pm'});
   }
   if(firstJoint(s,R))w.jobs=[];
+  if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
   return w;
 }
 export function firstJoint(s:GameState,R:Rules){
@@ -171,6 +177,14 @@ export function dilemma(s:GameState,w:StudioState,R:Rules){
 }
 export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   if(!dilemma(s,w,R)||![0,1,2].includes(n))return;
+  if(w.plan && n!==route(w)){
+    // 경로를 다시 골랐을 때 이전 경로에서만 잠겼던 칸은 복구한다.
+    for(const slot of ['2-am','2-pm','3-am','3-pm']){
+      if(w.plan.excluded[slot]==='recording:'+s.day)delete w.plan.excluded[slot];
+      if(slot.startsWith('3-')&&n!==0)continue;
+      if(!w.plan.edits.some(e=>e.slot===slot))w.plan.excluded[slot]='recording:'+s.day;
+    }
+  }
   w.routes[2]=n;
   w.jobs=[n===0?{task:'field_escort',approach:'route',members:['T01']}:n===1?routine():{task:'train_joint',approach:'free',members:['T03','T20']}];
 }
@@ -181,6 +195,10 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   if(!available(s,R)||w.day!==s.day||w.week!==weekNo(s)||w.started===s.day)return '시간표를 다시 열어 주세요.';
   const jobs=w.jobs;
   const joint=firstJoint(s,R);
+  if(firstWeekend(s)||personalDay(s))return '주말은 개인 일정만 잡을 수 있어요.';
+  if(joint && s.firstWeek08 && s.day===0 && jobs[0]?.card===joint.job.card &&
+    (jobs.length!==2 || jobs[1]?.half!=='pm'||jobs[1].task!==joint.job.task ||jobs[1].members.join()!==joint.job.members.join()))
+    return '오후 칸에도 합동 연습을 넣어 주세요.';
   if(joint&&jobs[0]?.card!==joint.job.card)return '합동 연습을 먼저 잡아 주세요.';
   if(!jobs.length)return '오늘 할 일을 하나 정해 주세요.';
   if(lessonOver(s,R,jobs))return SUPPORT_TEXT.ui.lessonLimit; // 외부 레슨 주 한도는 손패 길과 같은 셈 · 같은 글
@@ -201,7 +219,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!free.includes(j.task)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&j.approach===joint.job.approach)&&!free.includes(j.task)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
@@ -287,6 +305,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
   s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:w.jobs}});
+  trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);
   s.queue=trial.queue;s.phase='queue';
   return true;
 }

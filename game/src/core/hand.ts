@@ -1,3 +1,4 @@
+import {firstWeekend} from './first-week08';
 // 하루 업무 카드(DEC-078, 08-spec/systems/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
 // 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램(시기마다 3~5개, 늘 고를 수 있음. rules hand.programs).
 // 안에서는 카드 · 프로그램 하나 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
@@ -301,7 +302,7 @@ export interface MorningNote { lines: string[]; news: string[] }
 /** 오늘 처음이면 시한 지난 카드를 치우고 새 카드를 받음. 이미 받았으면 아무것도 안 함. */
 export function ensureHand(st: GameState, R: Rules): MorningNote {
   const note: MorningNote = { lines: [], news: [] };
-  if (!handActive(st, R)) return note;
+  if (firstWeekend(st) || !handActive(st, R)) return note;
   const h = handOf(st);
   if (h.day === st.day) return note;
   const first = h.day < 0;
@@ -433,7 +434,7 @@ export function reroll(st: GameState, R: Rules): boolean {
 }
 
 // ── 칸 채우기 ────────────────────────────────────────
-const planning = (st: GameState) => st.phase === 'morning' || st.phase === 'queue';
+const planning = (st: GameState) => !firstWeekend(st) && (st.phase === 'morning' || st.phase === 'queue');
 
 export function cardOf(st: GameState, uid: string): HandCard | undefined {
   return st.hand?.cards.find((c) => c.uid === uid);

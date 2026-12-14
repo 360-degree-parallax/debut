@@ -1,3 +1,4 @@
+import {personalDay,planScore} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -143,10 +144,14 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   const selected=s.members.find(m=>m.id===stamina);
   const tired=s.members.find(m=>band3(m.state.stamina,R.bandEdges)==='낮음');
   const night=nightView(s,R);
+  const off=personalDay(s);
+  const personal=(day:number,half:string)=>s.studio?.personal?.[day%7+'-'+half]??'휴식';
+  const dayLog='오전 '+personal(s.day,'am')+'　·　오후 '+personal(s.day,'pm');
   const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
   const [review,openReview] = useState<string>();
   const due = dueReviews(s);
+  const score=s.studio?.plan&&planScore(s.studio.plan);
   if (review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
   const reviewLinks = due.map(t=><button class="ws-link" key={t.uid} onClick={()=>{close();openReview(t.uid)}}>
     <small class="ws-accent">오늘 마감 · PULSE{t.heldReview?' · 보류 중':''}</small>
@@ -154,10 +159,10 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   </button>);
   return <div class="ws night"  ref={top}>
     <div class="ws-scene ws-night"  style={{backgroundImage:'url('+portraitUrl('studio/night.webp')+')'}}>
-      <h2>오늘의 정산</h2><div><small>{clock(s.minute)}　연습실</small><p>{epilogue(cards)}</p></div>
+      <h2>오늘의 정산</h2><div><small>{off?'매니저 휴무':clock(s.minute)+'　연습실'}</small><p>{off?dayLog:epilogue(cards)}</p></div>
     </div>
     <div class="ws-paper">
-      <div class="ws-row"><strong>업무 수첩</strong><b class="ws-accent">일정 {cards.length}건 완료</b></div>
+      <div class="ws-row"><strong>업무 수첩</strong><b class="ws-accent">{off?'개인 일정 완료':'일정 '+cards.length+'건 완료'}</b></div>
       <button class="ws-row ws-cash" onClick={()=>setSheet('cash')}>
         <span><small>오늘 통장 변동</small><b class={'ws-big '+tone(cash.total)}>{won(cash.total,true)}</b></span>
         <span><small>현재 잔액　›</small><b>{won(s.company.balance)}</b></span>
@@ -178,21 +183,22 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       <div class="ws-row">현재 체력<b>{fmt(selected.state.stamina)}</b></div>
       <button class="ws-link" onClick={()=>{setStamina(undefined);member(selected.id);}}>멤버 수첩　›</button>
     </Sheet>}
+    {score&&<div class="ws-row">주간 원안 이행<b>{score.done} / {score.total}　{Math.floor(score.ratio*100)}%</b></div>}
     {reviewLinks}
     {waiting?<button class="ws-link" onClick={()=>room(waiting)}><small class="ws-accent">● 답장 대기　·　{who?.name??'LINK'}</small>{preview??'답장을 기다리는 연락 보기'}　›</button>:
-      <div class="ws-link"><small>내일 아침</small><p>{tired?(tired.name.length===3?tired.name.slice(1):tired.name)+'의 체력이 낮아요.':night.goal.text}</p></div>}
+      <div class="ws-link"><small>내일 아침</small><p>{personalDay(s,s.day+1)?'개인 일정 · '+personal(s.day+1,'am'):tired?(tired.name.length===3?tired.name.slice(1):tired.name)+'의 체력이 낮아요.':night.goal.text}</p></div>}
     {night.note&&<p>{night.note}</p>}
     {children}
-    <div class="ws-actions"><button onClick={()=>setSheet('records')}>업무 기록</button>
+    <div class="ws-actions"><button onClick={()=>setSheet('records')}>{off?'개인 일정':'업무 기록'}</button>
       <button class="ws-go mainbtn go" onClick={()=>{if(!pending && !due.length)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
-    {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?'오늘의 업무 기록':due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
+    {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}
         <Row label="오늘 통장 변동" value={cash.total} unit="원"/>
         <div class="ws-row">현재 잔액<b>{won(s.company.balance)}</b></div>
         <small>하루를 마친 뒤 나가는 고정비는 아직 포함되지 않았어요.</small>
-      </>:sheet==='records'?cards.length?records:<p>오늘은 진행한 업무가 없어요.</p>:<>
+      </>:sheet==='records'?off?<p>{dayLog}</p>:cards.length?records:<p>오늘은 진행한 업무가 없어요.</p>:<>
         {due.length>0&&<><p>하루를 마치면 검수하지 않은 글 {due.length}건이 원문으로 공개돼요.</p>{reviewLinks}</>}
         {pending>0&&<p>{waiting?'지금 하루를 마치면 답하지 않은 연락은 밤에 멤버가 직접 결정해요.':'아직 처리하지 않은 사건이 있어요. 그대로 하루를 마칠까요?'}</p>}
         <button class="ws-link" onClick={()=>{close();finish();}}>그대로 하루 마치기　›</button>

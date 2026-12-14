@@ -226,6 +226,7 @@ export function Post({ s, run, goNote, item,request,clear }: { request?:{id:stri
               {d.settle.net ? <><span>{C.net}</span><b data-tone={d.settle.net.tone}>{d.settle.net.text}</b></> : <b>{d.settle.note}</b>}
             </div>
           )}
+          {applied?.changeText&&<p>{applied.changeText}</p>}
           {mode === 'accept' && applied && (
             <section><h3>{C.timetable}</h3>
               {applied.moved && <p class="po-moved">{fill(C.moved, { 이름: applied.moved.name, 날: dn(applied.moved.day) })}</p>}

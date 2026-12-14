@@ -729,7 +729,7 @@ function finishDebut(st: GameState, R: Rules, F: Fixture): void {
   }
   o.stage = 'done';
   st.company.debutDay = st.day;
-  st.calendar = { comebacks: [st.day + R.opening.debutComebackOffset], day0Weekday: F.calendar.day0Weekday };
+  st.calendar = { comebacks: [st.day + R.opening.debutComebackOffset], day0Weekday: st.calendar?.day0Weekday ?? F.calendar.day0Weekday };
   st.mode = modeFor(st, st.day, F, R);
 }
 
@@ -761,7 +761,7 @@ export function weekCounts(st: GameState, from: number, to: number): WeekReport[
 export function buildWeekReport(st: GameState, R: Rules): WeekReport | null {
   const o = st.opening;
   const W = R.opening.weekReport;
-  if (!o || o.stage !== 'play' || o.weekReport || st.day !== W.day) return null;
+  if (!o || o.stage !== 'play' || o.weekReport || st.day !== (st.firstWeek08 ? 7 : W.day)) return null;
   const from = o.weekStart?.day ?? 0;
   const counts = weekCounts(st, from, st.day);
   const band = (v: number) => (v < W.stateBands.low ? 'low' : v >= W.stateBands.high ? 'high' : 'mid');
