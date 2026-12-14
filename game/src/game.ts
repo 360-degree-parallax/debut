@@ -1,3 +1,4 @@
+import {countOrder,settlePlan} from './core/week-plan';
 import { readWork, type WorkValues } from './core/work-receipt';
 import { displayChange } from './core/points';
 import { recordStudio } from './core/studio';
@@ -138,6 +139,7 @@ const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find(
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) {
   recordStudio(st, r, R);
+  countOrder(st,r,before);
   const changes=diff(before,snapshot(st,R),R);
   const contact=st.studio?.checkIn;
   if(contact?.day===st.day&&contact.uid===r.order.uid){
@@ -213,6 +215,7 @@ function endDayWithBriefing(st: GameState) {
   const yLine = yesterdayLine(st); // 칸 결과 요약(DEC-100) — 없으면 예전 「업무 n건」
   const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
+  settlePlan(st,R);
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
   endDay(st, R, F, hooks);
   const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];

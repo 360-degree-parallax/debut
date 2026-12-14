@@ -72,8 +72,8 @@ const lineText = (l: LossLine): string => {
 /**
  * 바꾸기 · 빼기 전에 잃는 것 미리 보기. 값은 changeLoss(실제 상태). onGo가 있으면 [그대로 두기][바꾸기/빼기] 두 버튼, 없으면 미리 보기만.
  */
-export function LossBox({ s, w, from, to, day, mode, onKeep, onGo }: { s: GameState; w: StudioState; from: Job; to: Job | null; day?: number; mode: 'change' | 'remove' | 'replace'; onKeep?: () => void; onGo?: () => void }) {
-  const v = changeLoss(s, w, R, from, to, day);
+export function LossBox({ s, w, from, to, day, candidate, mode, onKeep, onGo }: { s: GameState; w: StudioState; from: Job; to: Job | null; day?: number; candidate?: StudioState; mode: 'change' | 'remove' | 'replace'; onKeep?: () => void; onGo?: () => void }) {
+  const v = changeLoss(s, w, R, from, to, day, candidate);
   const L = ui.loss;
   const head = mode === 'remove' ? L.headRemove : mode === 'replace' ? L.headReplace : L.headChange;
   return (

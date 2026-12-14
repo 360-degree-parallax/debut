@@ -1,3 +1,5 @@
+import {personalDay} from '../core/week-plan';
+import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
 import { WorkResult, NightSummary } from './WorkSummary';
 import { completed, kindOf, pendingWork } from './work-summary';
@@ -619,6 +621,8 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
       </div>
     );
+  } else if (homeView && available(s,R) && personalDay(s)) {
+    body=<PersonalWeekend s={s} run={run}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{
@@ -647,7 +651,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">
-        <NightSummary key={s.day} s={s} member={home.goMember} pending={openCount}
+        <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
           finish={()=>{play('tap');gateDay(s,run,x=>{if(x.phase==='night')act.endDay(x);});}}
           records={completed(s).map(c=>kindOf(c)

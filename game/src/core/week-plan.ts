@@ -1,0 +1,196 @@
+import {weekday} from './calendar';
+import type { GameState } from './model';
+import type { Rules } from './config';
+import type { TaskResult } from './tasks';
+import { applyEvent, type Delta } from './events';
+import { skillLevel } from './manager';
+import { dayJobs, timetable, type Half } from './week-grid';
+import { draft, participants, jobCost, type Job, type StudioState } from './studio';
+import { won } from './ledger';
+import type { Snapshot } from './report';
+import { SKILL_LABEL } from './labels';
+
+type Slots = Record<string, Job[]>;
+type Change = { slot: string; before: Job[]; after: Job[]; day: number };
+export interface WeekPlan {
+  original: Slots;
+  edits: Change[];
+  freeUsed: number;
+  excluded: Record<string,string>;
+  completed: string[];
+  orders?: Record<string,string[]>;
+  gains?: Delta[];
+  closed?: boolean;
+}
+// 첫 주 안내가 끝난 뒤의 데뷔 준비 주간. 활동기·공백기 및 기존 플레이 중인 판은 건드리지 않는다.
+export function personalDay(s:GameState,day=s.day) {
+  return day>=7 && !!s.firstWeek08 && !!s.calendar && s.company.debutDay==null && s.mode==='active' && weekday(day,s.calendar)>=5;
+}
+const choices=[['빵집','조조 영화'],['친구와 네 컷','음반점'],['빨래방','산책'],['라디오','동네 상영회']];
+export function personalChoices(s:GameState,day:number,half:Half){
+  if(!personalDay(s,day))return [];
+  const i=(weekday(day,s.calendar!)===5?0:2)+(half==='pm'?1:0);
+  return [...choices[i]!,'휴식'];
+}
+const halves: Half[] = ['am','pm'];
+const key = (day:number,h:Half) => day+'-'+h;
+const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card]);
+const same = (a:Job[],b:Job[]) => a.map(signature).join('|')===b.map(signature).join('|');
+function slots(w:StudioState,R:Rules) {
+  const result:Slots = {};
+  for(let d=w.day-w.week*7;d<7;d++){
+    for(const row of timetable(dayJobs(w,d),R)) (result[key(d,row.half)]??=[]).push(row.job);
+  }
+  for(const [slot,approach] of Object.entries(w.personal??{})){
+    if(Number(slot[0])>=w.day%7)result[slot]=[{task:'personal',approach,members:[]}];
+  }
+  return result;
+}
+function award(s:GameState,R:Rules,id:string,deltas:Delta[],log:string) {
+  return applyEvent(s,{id:'week-plan:'+id,day:s.day,minute:s.minute,kind:'week_plan',deltas,contacts:[],memories:[],log},R).applied;
+}
+const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
+  w.day===v.day && w.goal===v.goal && w.plan?.edits.length===v.plan?.edits.length &&
+  JSON.stringify(slots(w,R))===JSON.stringify(slots(v,R));
+
+export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
+  if(!w.week || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
+  const original=structuredClone(slots(w,R));
+  if(!Object.keys(original).length)return false;
+  const next=structuredClone(w);
+  next.plan={original,edits:[],freeUsed:0,excluded:{},completed:[]};
+  if(Object.keys(original).length===14)award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 14칸 사전 편성 · 동선 경험 획득');
+  s.studio=next;
+  return true;
+}
+
+export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
+  const cfg=R.weekPlan, route=skillLevel(s,'route',R), negotiate=skillLevel(s,'negotiate',R);
+  const before=slots(w,R),after=slots(next,R),changes:Change[]=[];
+  const dropped=new Set<string>(),cancelled:Job[]=[];
+  let energy=0,free=0;
+  for(const slot of new Set([...Object.keys(before),...Object.keys(after)])){
+    const old=before[slot]??[], jobs=after[slot]??[];
+    if(same(old,jobs))continue;
+    changes.push({slot,before:old,after:jobs,day:s.day});
+    const delay=w.week*7+Number(slot[0])-s.day;
+    for(const j of old)if(j.card && s.post?.cases[j.card]?.status==='booked' &&
+      !Object.values(after).flat().some(x=>x.card===j.card))cancelled.push(j);
+    if(!w.plan||!old.length)continue;
+    // 기존 업무를 그대로 유지하며 추가한 경우 교체 비용은 없다.
+    const remaining=jobs.map(signature);
+    if(old.every(j=>{
+      const i=remaining.indexOf(signature(j));
+      if(i<0)return false;
+      remaining.splice(i,1);
+      return true;
+    }))continue;
+    if(delay===0){
+      if(w.plan.freeUsed+free < (cfg.freeToday[route]??0))free++;
+      else energy+=cfg.energyToday[route]!;
+      const staying=new Set(jobs.flatMap(j=>participants(s,j)));
+      for(const id of old.flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
+    }else if(delay===1)energy+=cfg.energyTomorrow[route]!;
+  }
+  const fee=cancelled.length*cfg.cancelWon[negotiate]!;
+  const clientLoss=cfg.clientLoss[negotiate]!;
+  const names=s.members.filter(m=>dropped.has(m.id)).map(m=>m.name);
+  const text=[energy?'변경 기력 −'+energy:'',free?'무료 변경 '+free+'회':'',
+    names.length?names.join(' · ')+' 의욕 −'+cfg.motivation:'',
+    fee?'위약금 '+won(fee)+' · 거래처 실적 감소':''].filter(Boolean).join(' / ');
+  const error=energy>s.manager.energy?'변경할 기력이 부족해요.':
+    fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
+  return {energy,free,changes,fee,clientLoss,cancelled,dropped,text,error};
+}
+
+// 편성, 제안 수락, LINK 응답의 공통 확정 지점. 화면의 오래된 편집본은 거절한다.
+export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
+  if(s.phase!=='morning'||w.started===s.day||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
+  const c=editCost(s,w,next,R);
+  if(c.error)return c.error;
+  const out=structuredClone(next);
+  if(w.plan){
+    out.plan=structuredClone(w.plan);
+    out.plan.edits.push(...structuredClone(c.changes));
+    out.plan.freeUsed+=c.free;
+    for(const change of c.changes)delete out.plan.excluded[change.slot];
+  }
+  const deltas:Delta[]=[];
+  if(c.fee)deltas.push({kind:'company',key:'balance',by:-c.fee,cat:'위약금'});
+  if(c.energy)deltas.push({kind:'manager',key:'energy',by:-c.energy});
+  for(const member of c.dropped)deltas.push({kind:'state',stat:'motivation',member,by:-R.weekPlan.motivation});
+  if(deltas.length&&!award(s,R,'edit:'+w.week+':'+(out.plan?.edits.length??0)+':'+c.cancelled.map(j=>j.card).join(','),deltas,c.text))return '이미 처리한 변경이에요.';
+  for(const j of c.cancelled){
+    s.post!.cases[j.card!]!.status='declined';
+    if(s.hand)s.hand.cards=s.hand.cards.filter(x=>x.uid!==j.card);
+    if(s.recog)s.recog.clients[j.task]=Math.max(0,(s.recog.clients[j.task]??0)-c.clientLoss);
+  }
+  s.studio=out;
+  return '';
+}
+
+export function trackOrders(w:StudioState,day:number,ids:string[],R:Rules){
+  const plan=w.plan;
+  if(!plan)return;
+  plan.orders={}; plan.gains=[];
+  const rows=timetable(w.jobs,R);
+  for(const h of halves){
+    const slot=key(day%7,h), batch=rows.filter(x=>x.half===h);
+    if(!batch.length||plan.edits.some(e=>e.slot===slot)||!same(plan.original[slot]??[],batch.map(x=>x.job)))continue;
+    plan.orders[slot]=batch.map(row=>ids[row.index]!);
+  }
+}
+
+export function countOrder(s:GameState,r:TaskResult,before:Snapshot){
+  const w=s.studio,p=w?.plan;
+  if(!w||w.started!==s.day||!p?.orders)return;
+  const pair=Object.entries(p.orders).find(([,ids])=>ids.includes(r.order.uid));
+  if(!pair)return;
+  const [slot,ids]=pair;
+  ids.splice(ids.indexOf(r.order.uid),1);
+  if(!ids.length&&!p.completed.includes(slot))p.completed.push(slot);
+  if(!/^(practice_|train_|lesson_)/.test(r.order.task))return;
+  const seen=new Set<string>();
+  for(const d of r.event.deltas){
+    if(d.kind!=='skill'||d.by<=0||seen.has(d.member+d.skill))continue;
+    seen.add(d.member+d.skill);
+    const m=s.members.find(x=>x.id===d.member);
+    if(!m)continue;
+    const previous=before.get(m.name+' '+SKILL_LABEL[d.skill])?.v;
+    if(previous!==undefined&&m.skills[d.skill]>previous)(p.gains??=[]).push({...d,by:m.skills[d.skill]-previous});
+  }
+}
+export function finishPersonalDay(s:GameState,R:Rules,day:number){
+  if(!personalDay(s)||day!==s.day||s.phase!=='morning'||s.running||s.queue.length)return false;
+  const w=draft(s,R);
+  for(const h of halves){
+    const slot=key(day%7,h), choice=w.personal?.[slot]??'휴식';
+    const plan=w.plan;
+    if(plan && plan.original[slot]?.[0]?.approach===choice&&!plan.edits.some(e=>e.slot===slot)&&!plan.completed.includes(slot))plan.completed.push(slot);
+    (w.personal??={})[slot]=choice;
+  }
+  s.studio=w;
+  s.phase='night';
+  return true;
+}
+export function planScore(p:WeekPlan) {
+  const total=14-Object.keys(p.excluded).length;
+  const done=p.completed.filter(k=>!p.excluded[k]).length;
+  return {total,done,ratio:total?done/total:0};
+}
+export function settlePlan(s:GameState,R:Rules){
+  const w=s.studio,p=w?.plan;
+  if(!w||!p||p.closed||w.week!==Math.floor(s.day/7)||s.phase!=='night')return;
+  const cfg=R.weekPlan;
+  if(w.started===s.day&&p.gains?.length&&halves.every(h=>p.completed.includes(key(s.day%7,h)))){
+    award(s,R,'practice:'+s.day,p.gains.map(d=>({...d,by:d.by*cfg.growth})),'오전·오후 원안 이행 · 연습 추가 성장');
+    p.gains=[];
+  }
+  if(s.day%7!==6)return;
+  p.closed=true;
+  const {ratio,done,total}=planScore(p);
+  const rewards:Delta[]=[];
+  if(ratio>=cfg.threshold)for(const m of s.members)rewards.push({kind:'mgr',member:m.id,axis:'rapport',by:cfg.rapport});
+  if(ratio===1)rewards.push({kind:'xp',skill:'route',by:cfg.routeXp});
+  award(s,R,'close:'+w.week,rewards,'주간 일정 이행 '+done+' / '+total);
+}

@@ -70,3 +70,6 @@ dialog.wr-sheet.wr-down { animation:wr-out .16s ease-in forwards; }
 .wr .wr-verse>small { line-height:44px; font-variant-numeric:tabular-nums; }
 .wrap.app .wr .wr-replaced button { color:var(--wr-muted); text-decoration:line-through; }
 .wr .wr-verse .wr-edit { margin:0 0 8px 3px; font-weight:650; }
+
+.wr .wr-submit { display:grid; grid-template-columns: 25% 1fr; gap:8px; }
+.wrap.app .wr .wr-hold { border:1px solid var(--wr-line); border-radius:10px; margin-top:7px; background:#242328; }

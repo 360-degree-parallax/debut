@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
-import { reviewPlan, type DraftChoice } from '../../core/feed';
-import { availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
+import { approvedRevision, reviewPlan, type DraftChoice } from '../../core/feed';
+import { holdReview, reviewNotice, availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
 import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
@@ -18,14 +18,37 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 export function WordReview(props: Props) {
   const version = revision(props.s, props.uid);
-  if (!version) return <button onClick={props.back}>이미 처리된 글이에요. 목록으로</button>;
-  return <Editor key={props.uid + version} {...props} version={version} />;
+  const previous = useRef({uid:props.uid, version});
+  const changed = previous.current.uid === props.uid && previous.current.version !== version;
+  useLayoutEffect(() => { previous.current = {uid:props.uid, version}; }, [props.uid,version]);
+  if (!version) return <button onClick={props.back}>{reviewNotice(props.s,props.uid)}　돌아가기</button>;
+  return <Editor key={props.uid + version} {...props} version={version} changedDraft={changed} />;
 }
 
-function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { version: string }) {
+function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
   const plan = reviewPlan(s, uid)!;
   const key = uid + version;
-  const [selection, setSelection] = useState<Selection>(() => pending.get(s)?.get(key) ?? {});
+  const held = s.feed?.tasks.find(t => t.uid === uid)?.heldReview;
+  const saved = held?.version === version ? held : undefined;
+  const [notice] = useState(() => changedDraft ? '원고가 바뀌었어요. 새 원문을 확인해 주세요.' : reviewNotice(s,uid));
+  const [selection, setSelection] = useState<Selection>(() => notice ? {} : pending.get(s)?.get(key) ?? saved ?? {});
+  const [marked, mark] = useState(saved?.index);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (body.current && saved) body.current.scrollTop = saved.scroll;
+  }, []);
+  function hold() {
+    if (done.current) return;
+    run(x => {
+      if (!holdReview(x,uid,{version,index:marked,scroll:body.current?.scrollTop ?? 0,proof,choice})) {
+        setError('원고가 바뀌었어요. 다시 확인해 주세요.');
+        return;
+      }
+      done.current = true;
+      pending.get(s)?.delete(key);
+      back();
+    });
+  }
   const [word, setWord] = useState<number | null>(null);
   const [error, setError] = useState('');
   const done = useRef(false);
@@ -53,10 +76,13 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { vers
   const changed = choice === 'fix' && source;
   return <div class="wr" data-review={uid}>
     <div class="wr-top"><button onClick={back}>‹　{origin}</button><button onClick={() => setWord(-1)}>☰　업무수첩</button></div>
-    <div class="wr-body">
-      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>개인 PULSE · 공개 전</small></div>
+    <div class="wr-body" ref={body}>
+      {notice && <p role="status">{notice}</p>}
+      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
         <span>{plan.deadlineDay === s.day ? '오늘' : 'DAY ' + (plan.deadlineDay + 1)} 밤까지</span></div>
-      {cut && <img class="wr-photo" src={cut.preview} alt={cut.alt} />}
+      {cut && <button aria-label="사진 대조" aria-pressed={marked===-2} onClick={()=>{mark(-2);setWord(-2)}}>
+        <img class="wr-photo" src={changed?approvedRevision(cut.id)?.preview??cut.preview:cut.preview} alt={cut.alt} />
+      </button>}
       <div class="wr-text">{reviewLines(s, uid, plan.original, changed ? plan.publish.fix : null).map(({start,end,replacement},n) =>
         <div key={start} class="wr-verse">
           <small aria-hidden="true">{pad(n+1)}</small>
@@ -64,7 +90,7 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { vers
             {words.slice(start,end).map((w, j) => {
               const i = start+j;
               return <button key={i} aria-haspopup="dialog" data-word={i}
-                aria-pressed={(word ?? proof?.index) === i} onClick={() => setWord(i)}>{w}</button>;
+                aria-pressed={(marked ?? proof?.index) === i} onClick={() => {mark(i);setWord(i)}}>{w}</button>;
             })}
             {replacement && <div class="wr-edit">↳　{replacement}</div>}
           </div>
@@ -80,9 +106,10 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { vers
         <button key={c} aria-pressed={choice === c} disabled={c === 'fix' && !source} onClick={() => update({proof, choice:c})}>
           {['원문 유지', source ? '수정안' : '수정 잠김', '게시 안 함'][i]}</button>)}</div>
       <small>기한까지 미결정 시 원문 자동 공개</small>
-      <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button>
+      <div class="wr-submit"><button class="wr-hold" onClick={hold}>보류</button>
+      <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button></div>
     </div>
-    {word !== null && <Evidence s={s} run={run} token={words[word]} close={() => setWord(null)} compare={source => {
+    {word !== null && <Evidence s={s} run={run} token={word===-2?'첨부 사진':words[word]} close={() => setWord(null)} compare={source => {
       const test = {index:word,source};
       if (!matches(s, uid, test)) return false;
       update({proof:test, choice:'fix'});

@@ -1,3 +1,4 @@
+import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
 import {FirstGrid} from './FirstWeek08';
@@ -166,7 +167,9 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   const joint=firstJoint(s,R);
   const intro=w.week===0;
   const first=jobs[selected]??jobs[0]??joint?.job;
-  const put=(next:StudioState)=>{setError('');run(x=>{x.studio=next})};
+  const put=(next:StudioState)=>run(x=>setError(saveEdit(x,w,next,R)));
+  const removal={...w,jobs:jobs.filter((_,i)=>i!==drop)};
+  const removeCost=drop>=0?editCost(s,w,removal,R):null;
   const use=(j:Job)=>{setError('');setEdit(j);setAdd(true)};
   const options=offerList(s,R),programs=programsFor(s,R),fans=fanOffers(s,R),doors=doorNotices(s,R),rec=intro?null:mockRecommend(s,R),promo=R.signpost.tutPromo.task;
   const need=dilemma(s,w,R),cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
@@ -176,11 +179,12 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   const fxAll=detail&&edit?effectLines(s,edit,R):null;
   const client=edit?clientLevel(s,R,edit.task):0;
   const candidate=edit?{...w,jobs:add?[...jobs,edit]:[edit]}:w;
-  const problem=issue(s,candidate,R);
+  const costChange=editCost(s,w,candidate,R);
+  const problem=costChange.error||issue(s,candidate,R);
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   return <div class="studio">
-    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}
     <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
@@ -202,12 +206,13 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
       {d===0||forcedApproach(s,joint.job.task)?<button class="st-first" aria-pressed={!!jobs.length} onClick={()=>put({...w,jobs:[joint.job]})}>{d===0?(jobs.length?'오전 합동 연습 예약됨':'오전에 첫 합동 연습 넣기'):jobs.length?TUT.day2.buttonDone:TUT.day2.button}</button>:
         <div class="st-row">{taskDef(joint.job.task)!.approaches.map(a=><button class="st-first" aria-pressed={jobs[0]?.approach===a.id} onClick={()=>put({...w,jobs:[{...joint.job,approach:a.id}]})}>{a.label}</button>)}</div>}
     </div>}
-    {need&&<div class="st-box"><b>승재 · 녹화 시간 변경</b><p>{ST.call}</p><p>{ST.conflict}</p>{ST.routes.map((t,i)=><button aria-pressed={i===route(w)} onClick={()=>{chooseRoute(s,w,i,R);put(w);setEdit(null)}}>{t}<small>{ST.costs[i]}</small></button>)}</div>}
+    {need&&<div class="st-box"><b>승재 · 녹화 시간 변경</b><p>{ST.call}</p><p>{ST.conflict}</p>{ST.routes.map((t,i)=><button aria-pressed={i===route(w)} onClick={()=>{run(x=>{const next=draft(x,R);chooseRoute(x,next,i,R);x.studio=next});setEdit(null)}}>{t}<small>{ST.costs[i]}</small></button>)}</div>}
     {d===3&&route(w)===0&&<p>어제 못 찍은 영상부터. 오늘 단체 연습을 빼면 내일 같이 볼 게 없다.</p>}
     {review&&(d===4||d===5)&&<div class="st-box"><b>연습실 · 촬영본</b><p>{(d===4?ST.review:ST.reviewNext)[route(w)]}</p>{d===5&&<div class="st-row"><button onClick={()=>put({...w,jobs:[{task:'practice_group',approach:'routine',members:[]}]})}>{ST.redo[route(w)]}</button><button onClick={()=>put({...w,jobs:[{task:'rest_dorm',approach:'dorm',members:[]}]})}>쉬게 한다</button></div>}</div>}
     {jobs.map((j,i)=><div class="st-job"><button onClick={()=>setSelected(i)} aria-pressed={first===j}><b>{clock(s.minute+timetable(jobs,R)[i]!.start)}　{taskDef(j.task)?.name}</b><small>{participants(s,j).map(id=>name(s,id)).join(' · ')||'매니저'}　{taskMinutes(j)}분</small></button>
       {!joint&&!(need&&i===0)&&<button aria-label="일정 빼기" aria-expanded={drop===i} onClick={()=>setDrop(drop===i?-1:i)}>×</button>}</div>)}
-    {drop>=0&&jobs[drop]&&<LossBox s={s} w={w} from={jobs[drop]!} to={null} mode="remove" onKeep={()=>setDrop(-1)} onGo={()=>{put({...w,jobs:jobs.filter((_,n)=>n!==drop)});setDrop(-1)}}/>}
+    {removeCost&&<small>{removeCost.error||removeCost.text}</small>}
+    {drop>=0&&jobs[drop]&&<LossBox day={d} candidate={removal} s={s} w={w} from={jobs[drop]!} to={null} mode="remove" onKeep={()=>setDrop(-1)} onGo={()=>{put({...w,jobs:jobs.filter((_,n)=>n!==drop)});setDrop(-1)}}/>}
     {independent(w,R)&&<small>스스로 맞춰 보는 날엔 남은 멤버가 안무를 연습해요. 직접 정한 일정이 우선이에요.</small>}
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
     {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
@@ -218,7 +223,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
     <section class="st-sec st-week" aria-label="이번 주">
     <div class="st-row"><b>{intro?'첫 주 · '+(s.group.name||'팀 일정'):(weekNo(s)+1)+'주차 · '+ST.goals[w.goal]}</b><ForecastTag s={s}/></div>
     {ceoPaid(s,R)&&<small class="st-memo">{ST.ceoMemo}</small>}
-    {!intro&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><button aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</button>)}</div>}
+    {!intro&&!w.plan&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><button aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</button>)}</div>}
     {rec&&<small class="st-rec" role="note">{SIGNPOST_TEXT.mock.recommend[rec.kind]}</small>}
     {!intro&&!(w.goal===3&&w.groupOnly)&&<small>{ST.brief[w.goal]}</small>}
     {hint&&<small>{hint}</small>}
@@ -236,7 +241,8 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
       {!edit.card&&target.arity>0&&<div class="st-row">{s.members.map(m=><button aria-pressed={edit.members.includes(m.id)} onClick={()=>setEdit({...edit,members:edit.members.includes(m.id)?edit.members.filter(id=>id!==m.id):[...edit.members,m.id].slice(-target.arity)})}>{m.name}</button>)}</div>}
       <div class="st-row">{target.approaches.map(a=><button disabled={!approachOpen(s,a,R)} aria-pressed={edit.approach===a.id} onClick={()=>setEdit({...edit,approach:a.id})}>{a.label}{!approachOpen(s,a,R)&&<small>{approachLock(s,a,R)}</small>}</button>)}</div>
       <div class="st-row"><button aria-pressed={add} onClick={()=>setAdd(true)}>뒤에 추가</button>{!need&&<button aria-pressed={!add} onClick={()=>setAdd(false)}>기존 일정 전부 교체</button>}</div>
-      {!add&&jobs.map(j=><LossBox key={j.card??j.task+j.members.join()} s={s} w={w} from={j} to={edit} mode="replace"/>)}
+      {costChange.text&&<small>{costChange.text}</small>}
+      {!add&&jobs.map(j=><LossBox day={d} candidate={candidate} key={j.card??j.task+j.members.join()} s={s} w={w} from={j} to={edit} mode="replace"/>)}
       {client>0&&<b>{RECOG_TEXT.client[client-1]}</b>}
       {detail&&<ul class="oc-list" aria-label={detail.line.label}>{detail.detail.map(l=><li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>}
       {fxAll&&<ul class="oc-list">{fxAll.all.map(l=><li key={l.text}>{l.text}</li>)}{fxAll.xp&&<li>{fxAll.xp}</li>}</ul>}

@@ -1,3 +1,4 @@
+import {vocalRequest,acceptVocal} from '../core/weekly-link';
 import { rewardHint } from '../core/points';
 import { isTutCall } from '../core/tutscene';
 import { SignalIcon } from './SignalIcon';
@@ -86,6 +87,9 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
 function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void }) {
+  const [ticket,reviewTicket]=useState('');
+  const [planError,showPlanError]=useState('');
+  const plan=room==='T01'?vocalRequest(s,R):undefined;
   const [showFolded, setShowFolded] = useState(false);
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
@@ -226,6 +230,15 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
+      {plan&&!typing&&<div class="chat-opts">
+        {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
+          <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>
+          {plan.cost.text&&<small>{plan.cost.text}</small>}
+          {(planError||plan.error)&&<small role="alert">{planError||plan.error}</small>}
+          <button class="chat-opt" onClick={()=>reviewTicket('')}>취소</button>
+          <button class="chat-opt plan-accept" disabled={!!plan.error} onClick={()=>run(x=>{const err=acceptVocal(x,R,ticket);showPlanError(err);if(!err)reviewTicket('')})}>일정 확정하고 답장</button>
+        </>}
+      </div>}
       {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
       {(opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">

@@ -1,3 +1,4 @@
+import {personalDay,editCost,saveEdit} from './week-plan';
 // POST(메일) 화면의 엔진 값: 메일함 목록(건 ID로 묶음) · 제안 상세 정산 · 일정 조정(기존 시간표와 같은 제안 UID로 연결) · 회신 적용(검사 → 한 번에 바꿈).
 // 화면 · 브라우저 API 없음. 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성 · 성공 확률 · 대표 신임 숫자 · 대표 성향)은 읽지 않는다.
 // 예시 숫자 · 이름 · 시간을 쓰지 않는다: 값은 모두 실제 상태(손패 카드 · 주간표 · 회사 정산 미리 보기 · 받은편지)에서 나온다.
@@ -130,7 +131,8 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
     const state: PostRowState = meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : rv ? (rv.open ? 'need' : 'done') : 'info';
     const deadline = state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
     const isMember = s.members.some((m) => m.id === last.from);
-    const title = def?.title ?? (rv ? PT.row.review : clip(first.text));
+    const held = rv?.open && s.feed?.tasks.some(t => t.uid === rv.uid && t.heldReview);
+    const title = def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
     const at = last.day * 1440 + last.minute;
     const summary = state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
     rows.push({
@@ -288,7 +290,7 @@ const NONE: Omit<Plan, 'state'> = { job: null, w: null, skip: false, conflict: f
 export function moveDays(s: GameState, w: StudioState, R: Rules): number[] {
   const d = studioDay(s), out: number[] = [];
   for (let i = d + 1; i <= 6 && out.length < R.post.maxMoveDays; i++) {
-    const locked = !!w.calendar[i] || (w.week === 0 && R.opening.fixed4.cardDays.includes(i)) || dilemma({ ...s, day: w.week * 7 + i }, w, R) || (i === 3 && route(w) === 0);
+    const locked = personalDay(s,w.week*7+i) || !!w.calendar[i] || !!w.afternoons?.[i] || (w.week === 0 && R.opening.fixed4.cardDays.includes(i)) || dilemma({ ...s, day: w.week * 7 + i }, w, R) || (i === 3 && route(w) === 0);
     if (!locked) out.push(w.week * 7 + i);
   }
   return out;
@@ -319,7 +321,7 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
 export type Reply = { kind: 'accept'; move?: { jobIndex: number; day: number } | null } | { kind: 'hold' } | { kind: 'decline' };
 
 /** 회신으로 바뀌는 일정(수락만): 합친 뒤 시간표 · 옮긴 일정. 막히면 이유. */
-export interface Applied { next: StudioState; before: TimeRow[]; after: TimeRow[]; moved: { name: string; day: number } | null }
+export interface Applied { changeText:string; next: StudioState; before: TimeRow[]; after: TimeRow[]; moved: { name: string; day: number } | null }
 export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex: number; day: number } | null): Applied | { error: string } {
   const plan = planOffer(s, R, uid);
   if (plan.state === 'gone') return { error: PT.detail.gone };
@@ -339,7 +341,9 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex
   const err = issue(s, next, R); // 마감 · 가능 시간 · 참여자 · 자금 · 중복을 한 번 더 본다
   if (err) return { error: err };
   const tag = (j: Job): TimeRow['tag'] => (j.card === uid ? 'new' : 'kept');
-  return { next, before: timetable(s, w.jobs), after: timetable(s, next.jobs, tag), moved };
+  const change=editCost(s,w,next,R);
+  if(change.error)return {error:change.error};
+  return { next, changeText:change.text, before: timetable(s, w.jobs), after: timetable(s, next.jobs, tag), moved };
 }
 
 /** 보낼 회신 글(미리 보기에도 같은 글을 씀). */
@@ -366,6 +370,8 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
   if (r.kind === 'accept') {
     const a = applyPlan(s, R, uid, r.move);
     if ('error' in a) return { ok: false, error: a.error };
+    const error=saveEdit(s,draft(s,R),a.next,R);
+    if(error)return {ok:false,error};
     applied = a;
   }
   // ── 여기부터 바꿈 ──
@@ -373,7 +379,7 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
   const rec = ensurePost(s).cases[uid]!;
   rec.read = true;
   if (r.kind === 'accept' && applied) {
-    s.studio = applied.next;
+    applied.next = s.studio!;
     rec.status = 'booked';
     rec.moved = applied.moved ? { task: '', name: applied.moved.name, day: applied.moved.day } : null;
     rec.replies.push({ kind: 'accept', ...at, text }, { kind: 'confirm', ...at, text: fill(PT.reply.confirm, { 제목: rec.title }) });

@@ -2,13 +2,14 @@
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { calOf, weekday } from '../core/calendar';
 import { points } from '../core/points';
 import { PRESSURE_TEXT } from '../core/pressure-state';
 import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
 import { todayGoal } from '../core/today';
-import { pulseView } from '../core/feed';
+import { WordReview } from './pulse/WordReview';
+import { pulseView, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { effectLines, settleView } from '../core/offer-card';
 import { taskMinutes } from '../core/tasks';
@@ -269,6 +270,11 @@ export function HomeScreen(p: HomeScreenProps) {
     setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
+  const homeScroll = useRef<HTMLDivElement>(null);
+  const lastScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (!view && homeScroll.current) homeScroll.current.scrollTop = lastScroll.current;
+  },[view]);
   const openNews = (n: NewsItem) => {
     if (n.kind === 'todo' && n.todo) p.onTodo?.(n.todo);
     else if (n.kind === 'link' && n.room) p.goRoom(n.room);
@@ -300,7 +306,9 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
-    body = <Detail title={HT.detail.mail} onBack={back}><MailBody s={s} run={run} m={m} render={p.mailItem} /></Detail>;
+    const review = m && reviewMail(s,m);
+    body = review ? <WordReview s={s} run={run} uid={review.uid} origin="HOME" back={back}/> :
+      <Detail title={HT.detail.mail} onBack={back}><MailBody s={s} run={run} m={m} render={p.mailItem} /></Detail>;
   } else if (view?.t === 'pulse') {
     const post = pulseView(s, R, 30).find((x) => x.id === view.id);
     body = <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>;
@@ -310,7 +318,7 @@ export function HomeScreen(p: HomeScreenProps) {
     body = (
       <>
         <HomeHeader s={s} res={res} onNote={p.onNote} onRes={() => setSheet('res')} />
-        <div class="hm-scroll">
+        <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
           <HeroCard hero={hero} onOpen={openHero} />
           <NewsList items={news} onOpen={openNews} onMore={p.onNote} />

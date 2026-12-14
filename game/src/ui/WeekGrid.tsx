@@ -1,3 +1,4 @@
+import {personalDay,personalChoices,editCost,planScore} from '../core/week-plan';
 import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect} from 'preact/hooks';
 import {R,F} from '../game';
@@ -22,7 +23,7 @@ function category(j:Job){
   return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
 }
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishEdit}:{initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,finishEdit}:{initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const days=Array.from({length:7},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const locked=(day:number)=>firstWeekend(s,w.week*7+day)||day<today||(!w.week&&today<2&&day!==today)||
@@ -42,14 +43,26 @@ export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishE
     if(body)body.scrollTop=pick?0:saved.current;
   },[!!pick,job?.task,confirm]);
   function close(){finishEdit?.();setPick(null);select(null);setConfirm(false)}
-  const filled=days.reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
+  const filled=Object.keys(w.personal??{}).length+days.reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
+  const [ask,setAsk]=useState(false);
+  const score=w.plan&&planScore(w.plan);
   if(!pick)return <div class="wg" ref={ref}>
     <header><b>{w.week+1}주차　{w.week?ST.goals[w.goal]:s.group.name}</b><small>{filled} / {s.firstWeek08&&!w.week?10:14}</small></header>
+    {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
+      ask?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
+      <button onClick={()=>setAsk(false)}>취소</button><button class="wg-confirm" onClick={confirmPlan}>이대로 확정</button></>:
+      <button disabled={!filled} onClick={()=>setAsk(true)}>주간 일정 확정　›</button>)}
     <div class="wg-row wg-label"><span>DAY</span><span>오전</span><span>오후</span></div>
     {days.map((rows,day)=><div key={day} class={'wg-row '+(day===today?'current':'')}>
       <b>{String(w.week*7+day+1).padStart(2,'0')}<small>{day===today?'오늘':'월화수목금토일'[weekday(w.week*7+day,calOf(s,F))]}</small></b>
       {halves.map(half=>{
         if(firstWeekend(s,w.week*7+day))return <div key={half} class="fw8-personal">개인 일정</div>;
+        if(personalDay(s,w.week*7+day)){
+          const current=w.personal?.[day+'-'+half];
+          return <button key={half} disabled={locked(day)} data-day={day} data-half={half} onClick={()=>setPick({day,half,index:-1})}>
+            <strong>{current??'＋'}</strong><small>개인 일정</small>
+          </button>;
+        }
         const items=rows.filter(r=>r.half===half);
         return <div key={half}>{(items.length?items:[null]).map(row=>{
           const j=row?.job,ids=j?participants(s,j):[];
@@ -68,6 +81,16 @@ export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishE
     {!locked(today)&&<><small>{blocked}</small><button class="wg-cta st-go" disabled={!!blocked} onClick={start}>오늘 일정 시작　→</button></>}
   </div>;
   const {day,half,index}=pick;
+  if(personalDay(s,w.week*7+day))return <div class="wg wg-edit">
+    <header><button onClick={close}>‹ 주간 일정</button><b>{day===5?'토요일':'일요일'}　{labels[half]}</b></header>
+    <strong>매니저 개인 일정</strong>
+    {personalChoices(s,w.week*7+day,half).map(label=>{
+      const slot=day+'-'+half;
+      const updated={...w,personal:{...w.personal,[slot]:label}};
+      const c=editCost(s,w,updated,R);
+      return <button key={label} disabled={!!c.error} aria-pressed={w.personal?.[slot]===label} onClick={()=>{put(updated);close()}}>{label}　{c.error||c.text}</button>;
+    })}
+  </div>;
   const old=days[day]?.[index]?.job;
   const future=day!==today;
   const abs=w.week*7+day;
@@ -83,7 +106,8 @@ export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishE
   const candidate=replaceJob(w,day,half,index,job,R);
   const jobs=dayJobs(candidate,day);
   const preview={...candidate,day:target.day,jobs};
-  const problem=jobs.length?issue(target,preview,R):'';
+  const cost=editCost(s,w,candidate,R);
+  const problem=cost.error||(jobs.length?issue(target,preview,R):'');
   const art=(j:Job,big=false)=>artOf(j)?<Thumb job={j} big={big}/>:<img class={'stw-art'+(big?' big':'')} alt="" src={portraitUrl(backdropOf(j.task,hasArt))}/>;
   const def=job&&taskDef(job.task);
   const valid=job&&def&&job.members.length===def.arity;
@@ -95,9 +119,9 @@ export function WeekGrid({s,w,put,initialHalf,start,blocked,initialIndex,finishE
   return <div class="wg wg-edit" ref={ref}>
     <header><button onClick={()=>confirm?setConfirm(false):job?select(null):close()}>‹　{job||confirm?'뒤로':'주간 일정'}</button>
     <b>DAY {w.week*7+day+1}　{labels[half]}</b></header>
-    {confirm&&old?<><LossBox s={s} w={w} from={old} to={job} day={future&&half==='am'?day:undefined} mode={job?'change':'remove'}/>
+    {confirm&&old?<><LossBox s={s} w={w} from={old} to={job} day={day} candidate={candidate} mode={job?'change':'remove'}/>
       {job&&<p>변경 후　{title(job)} · {durationText(taskMinutes(job))}</p>}
-      <small>{problem}</small><button disabled={!!problem} class="wg-cta" onClick={commit}>{job?'일정 변경':'일정 빼기'}</button>
+      {cost.text&&<p class="wg-cost">{cost.text}</p>}<small>{problem}</small><button disabled={!!problem} class="wg-cta" onClick={commit}>{job?'일정 변경':'일정 빼기'}</button>
       <button onClick={close}>기존 일정 유지</button></>:job&&def?<>{art(job,true)}
       <h2>{title(job)}</h2><p>{durationText(taskMinutes(job))}　{settleView(s,job,R).line.text}</p>
       {def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>select({...job,approach:a.id})}>{a.label}</button>)}</div>}

@@ -511,6 +511,7 @@ function arcStep(st: GameState, ch: ChatState, rng: Rng, R: Rules): ChatThread |
 }
 
 /** 아침 · 칸 끝 · 밤 뽑기 한 번. when: morning · slot · night. 이미 한 뽑기는 다시 안 함(새로고침 재추첨 없음). */
+import {offerVocal} from './weekly-link';
 export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: Rules, ctx: Ctx = {}, key?: string): ChatThread[] {
   if (!chatOpen(st, R)) return [];
   const ch = ensureChat(st);
@@ -521,6 +522,7 @@ export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: R
     ch.draws.push(k);
     const X = C(R);
     const out: ChatThread[] = [];
+    if (when === 'morning' && linkOpen(st,R)) offerVocal(st,ch,R);
     if (when === 'morning') { maTick(st, R); const a = arcStep(st, ch, rng, R); if (a) out.push(a); } // 멤버 상태 사연은 하루 한 번(link-status.ts)
     // 결과 후속 톡(P0-3, followup.ts): 몫 · 답할 것 · 한 사람 상한 안에서 먼저. 받은 멤버는 이번 뽑기에서 칸 결과 톡(trig slot)을 또 받지 않음
     const fu = followDraw(st, ch, R, X.perPerson, when, () => rng.next());

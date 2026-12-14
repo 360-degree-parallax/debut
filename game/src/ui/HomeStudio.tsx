@@ -1,3 +1,4 @@
+import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
@@ -70,7 +71,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       const next = { ...ww, jobs: [...ww.jobs, job] };
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
-      x.studio = next;
+      err = saveEdit(x,ww,next,R)||null;
     });
     return err;
   };

@@ -19,3 +19,18 @@ header.sbar.sb2 { display: flex; flex-wrap: nowrap; align-items: center; gap: 10
 @media (max-width: 360px) { header.sbar.sb2 { gap: 2px; padding: 0 8px; } .sb2 .sb-chip { padding: 2px 6px; } .sb2 .sb-date { padding: 0 2px; } }
 @media (max-width: 359px) { header.sbar.sb2 { font-size: var(--fs-xs); } }
 @media (min-width: 720px) { .sb2 .sb-goal { display: inline; } }
+
+/* 좁은 창에서도 기력 네 칸과 길게 누르는 영역을 유지한다. */
+@media (max-width: 480px) {
+  .wrap.app > header.sbar.sb2 { padding-inline:6px; gap:4px; font-size:12px; }
+  .wrap.app > .sb2 .sb-date-rest { display:none; }
+  .wrap.app > .sb2 .sb-chip { padding-inline:4px; }
+  .wrap.app > .sb2 .sb-bars i { width:4px; }
+  .wrap.app > .sb2 .sb-slot:is(:has(.sb-ct),:has(.sb-vg)) button { padding-inline:1px; }
+}
+@media (max-width: 365px) {
+  .wrap.app > header.sbar.sb2 { gap:2px; padding-inline:4px; font-size:11px; }
+  .wrap.app > .sb2 :is(.sb-en,.sb-money) { gap:1px; }
+  .wrap.app > .sb2 .sb-money .pxi { display:none; }
+  .wrap.app > .sb2 .sb-chip { max-width:22vw; overflow:hidden; text-overflow:ellipsis; }
+}

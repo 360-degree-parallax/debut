@@ -77,6 +77,12 @@ interface FeedData {
 }
 export const FEED_DATA = feedJson as unknown as FeedData;
 const D = FEED_DATA;
+export const bibleEntry = (id?:string) => feedJson.bible.find(b=>b.id===id);
+export function approvedRevision(id?:string) {
+  const original=cutById(id), safe=cutById(id+'-fixed');
+  return original && safe && safe.member===original.member && safe.preview &&
+    (safe.paid ? safe.product&&!safe.original : safe.original) ? safe : undefined;
+}
 export const fanDef = (id: string) => D.fans.find((f) => f.id === id);
 export const TROLL_LABEL: Record<TrollChoice, string> = { ignore: '무시한다', notice: '공지를 낸다', report: '신고 · 차단한다', legal: '법적 대응한다' };
 export const DRAFT_LABEL: Record<DraftChoice, string> = { ok: '그대로 올리게 한다', fix: '고쳐서 올리게 한다', block: '막는다' };
@@ -464,6 +470,9 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const d = D.drafts[t.item]!;
   const V = R.feed.review;
   const m = t.member;
+  const script=bibleEntry(t.cutId);
+  const replacement=choice==='fix'&&script?.evidence?approvedRevision(t.cutId):undefined;
+  if(choice==='fix'&&script?.evidence&&(!replacement||replacement.member!==m))return '수정할 자료가 없어요.';
   t.status = 'done';
   t.chosen = choice;
   if (auto) t.auto = true;
@@ -487,21 +496,26 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   }
   const shelf = fs.photoShelf ??= { count: 0, history: [] };
   shelf.count++;
-  const attachment = cutById(t.cutId);
+  const attachment = replacement??cutById(t.cutId);
   const cut = attachment?.member === m ? attachment : undefined;
   if (cut && !shelf.history.includes(cut.id)) shelf.history.push(cut.id);
   const fix = choice === 'fix';
-  const risky = !fix && d.risky;
+  const risky = !fix && (cut ? !!script?.evidence : d.risky);
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
-  const text = cut ? (fix ? cut.fixed ?? cut.caption : cut.caption) : (fix ? d.fixed : d.text);
+  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? d.fixed : d.text);
   const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
   // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
   addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
-  addPost(st, R, {
+  const published=addPost(st, R, {
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
-    lines: hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
+    lines: (!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
+  const follow=script && feedJson.bible.find(b=>b.after===script.id);
+  if(!fix&&follow?.comment&&follow.delay&&published.lines.includes(follow.comment)){
+    addPost(st,R,{at:published.at+follow.delay,kind:'member',author:m,photo:null,text:follow.text,
+      likes:likesFor(st,R,'member',1),lines:[],signal:kind,sigId:published.sigId});
+  }
   const deltas: Delta[] = fix
     ? [{ kind: 'mgr', member: m, axis: 'guard', by: V.fixGuard }]
     : [{ kind: 'mgr', member: m, axis: 'rapport', by: auto ? 0 : V.okRapport }, { kind: 'mgr', member: m, axis: 'chemi', by: auto ? 0 : V.okChemi }];
@@ -689,12 +703,18 @@ export function feedNight(st: GameState, R: Rules): string[] {
     if (fs.lastDraft === null || day - fs.lastDraft >= V.draftEveryDays) {
       fs.lastDraft = day;
       const m = hpick(st.members, `${seedKey(st)}|draft|${day}`);
-      const eligible = cuts.filter(c => (!c.afterDebut || st.company.debutDay != null)
-        && (!c.partner || st.members.some(other => other.id === c.partner)));
+      const eligible = cuts.filter(c => {
+        const b=bibleEntry(c.id);
+        if(c.id.startsWith('PULSE-V1-')&&(!b||b.after||day<7||b.member!==m.id))return false;
+        return (!c.afterDebut || st.company.debutDay!=null) &&
+          [c.partner,b?.partner].every(id=>!id||st.members.some(other=>other.id===id));
+      });
       const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
       // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
       const pool = D.drafts.flatMap((d, i) => {
-        if (day < 7) return d.topic?.startsWith('word:') ? [] : [i];
+        if (day < 7) return d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-') ? [] : [i];
+        const partner=feedJson.drafts[i]?.partner;
+        if(partner&&!st.members.some(x=>x.id===partner))return [];
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
         return !d.member || d.member === m.id ? [i] : [];
       });
@@ -702,7 +722,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -883,7 +903,7 @@ export function fansView(st: GameState, R: Rules): FanView[] {
 export function tasksView(st: GameState): TaskView[] {
   return openTasks(st).map((t) => {
     const name = nameOf(st, t.member);
-    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
+    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: bibleEntry(t.cutId)?.text ?? cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
     return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플', deadlineDay: null };
   });
 }
@@ -957,8 +977,8 @@ export function reviewPlan(st: GameState, uid: string): ReviewPlan | null {
   if (!t) return null;
   const d = D.drafts[t.item]!;
   const cut = cutById(t.cutId);
-  const original = cut?.caption ?? d.text;
-  const fixed = cut ? cut.fixed ?? cut.caption : d.fixed;
+  const original = bibleEntry(cut?.id)?.text ?? cut?.caption ?? d.text;
+  const fixed = cut ? approvedRevision(cut.id)?.caption ?? cut.fixed ?? cut.caption : d.fixed;
   // 단서: 글 틀에 적힌 위험 이유(있을 때만). 사진 첨부는 따로 알려 줌. 짐작해서 만들지 않음.
   const clues = cut ? [] : d.risky && d.why ? [d.why] : [];
   return {

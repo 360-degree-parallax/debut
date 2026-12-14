@@ -1,8 +1,10 @@
+import {cuts} from '../src/core/pulsePhotos';
+import {reviewDraft} from '../src/core/feed';
 import { expect, it } from 'vitest';
 import { newTestGame, R } from '../src/game';
 import { ensureFeed } from '../src/core/feed';
 import { serialize, deserialize } from '../src/core/save';
-import { matches, recordSource, recorded, revision, reviewLines, reviewWords, submitReview } from '../src/core/wordReview';
+import { dueReviews, holdReview, reviewNotice, matches, recordSource, recorded, revision, reviewLines, reviewWords, submitReview } from '../src/core/wordReview';
 import data from '../data/feed.json';
 import sources from '../data/review-sources.json';
 
@@ -61,4 +63,55 @@ it('모든 검토 원고의 단어와 수정 구절이 실제 본문에 대응�
     expect(lines.filter(l=>l.replacement)).toHaveLength(1);
     expect(lines.map(l=>l.replacement||words.slice(l.start,l.end).join(' ')).join(' ')).toBe(d.fixed);
   });
+});
+
+it('보류한 단어·위치·대조 결과가 저장되고 마감은 연장되지 않는다', () => {
+  const s = game(), version = revision(s,uid)!;
+  const held = {version,index:6,scroll:52,choice:'fix' as const,proof};
+  expect(holdReview(s,uid,held)).toBe(false);
+  recordSource(s,'video',2);
+  expect(holdReview(s,uid,held)).toBe(true);
+  const x = deserialize(serialize(s));
+  expect(dueReviews(x)).toHaveLength(0);
+  x.day++;
+  expect(dueReviews(x).find(t=>t.uid===uid)?.heldReview).toEqual(held);
+  expect(submitReview(x,R,uid,version,'fix',proof)).toBeNull();
+  expect(dueReviews(x)).toHaveLength(0);
+  expect(reviewNotice(x,uid)).toContain('이미 게시');
+  expect(holdReview(x,uid,held)).toBe(false);
+});
+
+it('원고 변경·자동 게시·미게시 종료를 구분한다', () => {
+  const s = game(), version = revision(s,uid)!;
+  expect(holdReview(s,uid,{version,scroll:0})).toBe(true);
+  const t = s.feed!.tasks.find(x=>x.uid===uid)!;
+  t.item = 2;
+  expect(reviewNotice(s,uid)).toContain('바뀌었어요');
+  expect(holdReview(s,uid,{version,scroll:0})).toBe(false);
+  expect(submitReview(s,R,uid,version,'ok')).toBeTruthy();
+  expect(submitReview(s,R,uid,revision(s,uid)!,'block')).toBeNull();
+  expect(reviewNotice(s,uid)).toContain('종료');
+  t.auto = true;
+  expect(reviewNotice(s,uid)).toContain('자동 공개');
+});
+
+it('승인 원고 24편 중 준희 후속 글은 실제 댓글이 붙고 7분 뒤에만 공개한다',()=>{
+ const ids=[...data.bible.map(b=>b.id),...data.drafts.map(d=>d.topic).filter(t=>t?.startsWith('PULSE-V1-'))];
+ expect(new Set(ids).size).toBe(24);
+ const s=game(),t=s.feed!.tasks.at(-1)!;
+ t.member='T20';t.cutId='PULSE-V1-J01';
+ cuts.push({id:t.cutId,member:t.member,name:'준희',title:'연습',caption:'원본',alt:'연습',preview:'preview',original:'original',paid:false});
+ try {
+  expect(submitReview(s,R,uid,revision(s,uid)!,'ok')).toBeNull();
+  const posts=s.feed!.posts,first=posts.find(p=>p.cutId===t.cutId)!;
+  expect(first.lines).toContain('앙증맞다');
+  expect(posts.find(p=>p.text==='앙증맞다도 금지')!.at).toBe(first.at+7);
+ } finally {cuts.pop()}
+});
+it('대체 자료가 없으면 원본을 수정본으로 올리지 않는다',()=>{
+ const s=game(),t=s.feed!.tasks.at(-1)!;
+ t.cutId='PULSE-V1-S06';
+ const before=serialize(s);
+ expect(reviewDraft(s,R,uid,'fix')).toBeTruthy();
+ expect(serialize(s)).toBe(before);
 });

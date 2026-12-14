@@ -33,6 +33,7 @@ export function RunA2({s,run,onPick,note}:Props){
   const chosen=w.selectedReply, end=endOfDay(s,R),extra=c?taskMinutes(c.job):0;
   const log=useRef<HTMLDivElement>(null),follow=useRef(true),anchor=useRef({key:'',offset:0});
   const [away,setAway]=useState(false);
+  const [read,setRead]=useState(0);
   const waiting=s.minute<r.startedAt;
   const jobs=timetable(w.jobs,R);
   const index=Math.max(0,jobs.length-s.queue.length-1);
@@ -42,7 +43,7 @@ export function RunA2({s,run,onPick,note}:Props){
     ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
   for(const row of jobs.slice(0,index+1)){
     const at=R.dayStartMinute+row.start;
-    lines.push({at,text:jobName(row.job)+' 시작',kind:'break'});
+    lines.push({at,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
     if(row.index===0&&quartet){
       for(const l of script.practice)if(at+l.at<c.at)lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
     }else{
@@ -66,7 +67,8 @@ export function RunA2({s,run,onPick,note}:Props){
     if(c.answer){
       const yes=c.answer==='yes';
       lines.push({at:c.at,kind:'receipt',who:s.manager.name,text:(c.special?t.special:yes?t.yes:t.no)+'\n'+(yes?durationText(extra)+' 추가':'기존 일정 유지')+(w.replyEnd?'　·　'+clock(w.replyEnd)+' 종료':'')});
-      if(quartet&&!c.special)lines.push({at:c.at,who:t.who,text:yes?script.accepted:script.declined});
+      const reaction=quartet&&!c.special?(yes?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:yes?1:0];
+      if(reaction)lines.push({at:c.at,who:t.who,text:reaction});
     }
   }
   if(waiting)lines.push({at:s.minute,text:clock(r.startedAt)+' 시작 예정 · '+jobName(r.order)});
@@ -76,7 +78,7 @@ export function RunA2({s,run,onPick,note}:Props){
     const request=el.querySelector<HTMLElement>('.a2-choices:not(:has(.a2-confirm))');
     const prompt=request?.previousElementSibling as HTMLElement|null;
     el.scrollTop=prompt?Math.max(0,prompt.offsetTop-12):el.scrollHeight;
-    follow.current=true;setAway(false);
+    follow.current=true;setAway(false);setRead(shown.length);
   };
   useLayoutEffect(()=>{window.addEventListener(latest,jump);return()=>window.removeEventListener(latest,jump)},[]);
   useLayoutEffect(()=>{
@@ -100,6 +102,7 @@ export function RunA2({s,run,onPick,note}:Props){
         const request=el.querySelector<HTMLElement>('.a2-choices');
         const prompt=request?.previousElementSibling as HTMLElement|null;
         follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<12||!!(prompt&&el.scrollTop>=prompt.offsetTop-14);
+        if(follow.current||!away)setRead(shown.length);
         setAway(!follow.current);
         const line=Array.from(el.querySelectorAll<HTMLElement>('[data-row]')).find(n=>n.offsetTop+n.offsetHeight>=el.scrollTop);
         if(line)anchor.current={key:line.dataset.row!,offset:el.scrollTop-line.offsetTop};
@@ -119,7 +122,7 @@ export function RunA2({s,run,onPick,note}:Props){
           })}}>답변 확정　·　{clock(end+(chosen?extra:0))} 종료　→</button>}
         </div>}
       </div>
-      {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':'최신 대화'}</button>}
+      {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':shown.length>read?'새 대화 '+(shown.length-read)+'개':'최신 대화'}</button>}
     </div>
     <footer>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
       <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>
