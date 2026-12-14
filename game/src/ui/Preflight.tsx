@@ -22,7 +22,9 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
   const [skip,setSkip]=useState(skipNormal);
   const plan=preflight(s,draft(s,R),R);
   const blocked=plan.state==='blocked',normal=plan.state==='normal';
-  const end=plan.rows.at(-1)?.end??0;
+  const pm=s.day===1&&s.firstWeek08?.day2==='plan';
+  const base=pm?R.dayStartMinute:s.minute;
+  const end=(plan.rows.at(-1)?.end??0)-(s.minute-base);
   const name=(id:string)=>s.members.find(m=>m.id===id)?.name??'';
   const short=(id:string)=>name(id).length===3?name(id).slice(1):name(id);
   const half=plan.edit?.half==='pm'?'오후':'오전';
@@ -52,7 +54,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
       <p>{time(s.minute)} 시작　·　{time(s.minute+end)} 종료 예정　·　총 {durationText(end)}</p>
       <div class="pf-inner">
         {plan.rows.map(r=><button key={r.index} class="pf-job" onClick={()=>edit(r.index)}>
-          <time>{time(s.minute+r.start)}<small>{time(s.minute+r.end)}</small></time>
+          <time>{time(base+r.start)}<small>{time(base+r.end)}</small></time>
           <span><strong>{jobName(r.job)}</strong><span class="pf-cast">
             {r.ids.map(id=><span class={id===plan.off?'off':plan.low.some(m=>m.id===id)?'low':''} key={id}><FaceCrop id={id} size={32} round/></span>)}
             {r.ids.length>2&&r.ids.length===s.members.length?'전원':r.ids.map(name).join(' · ')||'매니저'}
@@ -71,7 +73,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
           if(blocked){edit(plan.edit?.index??0);return}
           if(normal)try{localStorage.setItem(key,skip?'yes':'no')}catch{}
           start(plan.key)
-        }}>{blocked?half+' 일정 수정하기':'오늘 일정 시작'}　›</button></footer>
+        }}>{blocked?half+' 일정 수정하기':pm?'오후 일정 시작':s.day===1&&s.firstWeek08?.edition==='B'&&plan.rows[0]?.job.task==='train_team4'?'오전 연습 시작':'오늘 일정 시작'}　›</button></footer>
     </>}
   </dialog>
 }

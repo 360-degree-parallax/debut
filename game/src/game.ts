@@ -364,6 +364,7 @@ export const act = logged({
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
+    if(st.day===1&&st.firstWeek08?.day2&&st.firstWeek08.day2!=='afternoon')return;
     if(shortIntro(st)&&st.day===0&&!st.opening?.t4?.flags?.['s:d1.group'])return;
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)

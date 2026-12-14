@@ -308,7 +308,7 @@ function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
 }
 
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
-  if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer);
+  if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   const out = { rec: false };
@@ -354,6 +354,7 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
   const b=shortIntro(st);
   if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
   if(b&&slot==='morning'){
+    if(st.day===1&&st.firstWeek08?.day2==='junhee')return tutGet(st,R,'d2.practice');
     if(st.day===2&&tutSeen(st,'d3.files')&&!tutSeen(st,'d1.greet'))return tutGet(st,R,'d1.greet');
     if(st.day===3&&tutFlags(st)['b.doha']==='yes'){
       const next=tutGet(st,R,'b.drama')??tutGet(st,R,'d2.doha');
@@ -406,6 +407,11 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     if(id==='d1.named'&&!st.naming?.group)return false;
     if(id==='d1.night'&&st.day===0&&!st.naming?.group)fixedOfT(st)!.intro='name';
     if(id==='d1.named')fixedOfT(st)!.intro='done';
+    if(id==='d2.practice'&&st.firstWeek08?.day2){
+      if(st.day!==1||st.firstWeek08.day2!=='junhee')return false;
+      st.firstWeek08.day2='plan';
+      st.minute=R.dayStartMinute+R.hand.slotMinutes.am;
+    }
   }
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;

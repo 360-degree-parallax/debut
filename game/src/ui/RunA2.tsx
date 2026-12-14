@@ -1,3 +1,4 @@
+import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog,practiceQuestion} from '../core/day1-practice';
 import {firstContact} from '../core/tutorial-b';
 import {Spotlight} from './TutorialB';
@@ -38,32 +39,38 @@ export function RunA2({s,run,onPick}:Props){
   const [away,setAway]=useState(false);
   const [read,setRead]=useState(0);
   const waiting=s.minute<r.startedAt;
-  const jobs=timetable(w.jobs,R);
+  const day2=s.day===1&&s.firstWeek08?.day2;
+  const jobs=timetable(day2==='afternoon'?w.actual?.[1]??w.jobs:w.jobs,R);
   const index=Math.max(0,jobs.length-s.queue.length-1);
   const lines:{at:number;who?:string;text:string;kind?:string}[]=[];
   const dialogue=useMemo(()=>c?.practiceV2
     ? practiceLog(c.at-practiceQuestion.at,s.manager.name,c.answer):null,
     [c?.practiceV2,c?.at,c?.answer,s.manager.name]);
+  const morning=useMemo(()=>day2?secondPracticeLog(s,R.dayStartMinute):null,[day2,s.firstWeek08?.practiceAnswer,s.manager.name]);
   const first=jobs[0]?.job;
   const quartet=(c?.formation||first?.task==='practice_group'&&w.goal===0)&&c&&s.members.length===4&&
     ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
   for(const row of jobs.slice(0,index+1)){
     const at=R.dayStartMinute+row.start;
     lines.push({at,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
-    if(dialogue){
+    const response=day2==='afternoon'&&row.half==='pm'?afternoonLog(s,row.job,at):[];
+    if(morning&&row.half==='am'){
+      lines.push(...morning);
+    }else if(dialogue){
       for(const l of dialogue)if(l.at>=at&&l.at<R.dayStartMinute+row.end)lines.push(l);
     }else if(row.index===0&&quartet){
       for(const l of script.practice)if(at+l.at<c.at)lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
     }else if(c?.formation&&c.answer&&row.index===1){
       for(const l of script.formation[c.answer==='yes'?'move':'camera'])lines.push({at:at+l.at,who:s.members.find(m=>m.id===l.id)?.name,text:l.text});
     }else{
+      lines.push(...response);
       const ids=participants(s,row.job);
       const who=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ');
-      lines.push({at,text:who||'매니저'});
+      if(!response.length)lines.push({at,text:who||'매니저'});
       // 세 단계의 관찰 문구를 같은 업무 ID로 복원해 탭 이동이나 재접속에도 사라지지 않게 한다.
       const order=row.index===index?r.order:{...row.job,uid:'q'+row.index};
       let last='';
-      for(let k=0;k<3;k++){
+      for(let k=response.length?1:0;k<3;k++){
         const minute=at+Math.ceil(taskMinutes(row.job)*k/3);
         const line=runView({...s,minute,running:{order,startedAt:at,endsAt:at+taskMinutes(row.job)}},R)?.line;
         if(line&&line!==last)lines.push({at:minute,text:line});

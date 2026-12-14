@@ -38,7 +38,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const jobs = w.jobs;
   const side=shortIntro(s)&&s.day>0&&s.day<5&&jobs.some(j=>j.task==='train_team4'||j.task==='practice_group')
     ? tutGet(s,R,s.day===1?'b.mirror':'b.ticket'):null;
-  const slots = slotsFromJobs(s, R, jobs, taskMinutes);
+  const pm=s.day===1&&s.firstWeek08?.day2==='plan';
+  const slots = pm?slotsFromJobs({...s,minute:R.dayStartMinute},R,[...(w.actual?.[1]??[]),...jobs],taskMinutes)
+    :slotsFromJobs(s, R, jobs, taskMinutes);
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
@@ -63,7 +65,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     const job = h.job;
     if (!job) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
-    return issue(s, { ...w, jobs: [...jobs, job] }, R);
+    return issue(s, { ...w, jobs: [...jobs, pm?{...job,half:'pm'}:job] }, R);
   };
   const accept = (h: HeroView): string | null => {
     const job = h.job;
@@ -72,7 +74,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     run((x) => {
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
-      const next = { ...ww, jobs: [...ww.jobs, job] };
+      const next = { ...ww, jobs: [...ww.jobs, pm?{...job,half:'pm' as const}:job] };
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
       err = saveEdit(x,ww,next,R)||null;
@@ -81,7 +83,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const props: HomeScreenProps = {
     s, run, hero, news, slots,
-    cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: start },
+    cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
