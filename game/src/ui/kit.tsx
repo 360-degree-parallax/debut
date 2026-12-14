@@ -37,6 +37,18 @@ export function Sheet({label,onDismiss,children,class:cls=''}:Children & {
     };
   },[]);
   return <dialog ref={dialog} aria-label={label} class={'ds-sheet '+cls}
+    onKeyDown={e=>{
+      if(e.key!=='Tab' || e.defaultPrevented) return;
+      const el=e.currentTarget;
+      const stops=Array.from(el.querySelectorAll<HTMLElement>('button,input,a[href],textarea,select,summary,[tabindex]'))
+        .filter(node=>node.tabIndex>=0 && !node.matches(':disabled') && !node.closest('[inert]') && node.getClientRects().length && getComputedStyle(node).visibility==='visible');
+      const first=stops[0], last=stops[stops.length-1];
+      if(!first || !last) { e.preventDefault(); return; }
+      if(document.activeElement===(e.shiftKey?first:last) || document.activeElement===el) {
+        e.preventDefault();
+        (e.shiftKey?last:first).focus();
+      }
+    }}
     onCancel={e=>{e.preventDefault();onDismiss()}}
     onClick={e=>{
       if(e.target!==e.currentTarget) return;
@@ -45,45 +57,60 @@ export function Sheet({label,onDismiss,children,class:cls=''}:Children & {
     }}>{children}</dialog>;
 }
 
+// Service tabs share one live panel. The catalogue can also keep each panel mounted.
+export function useTabs<T extends string>(values:readonly T[], value:T, select:(v:T)=>void, separate=false) {
+  const prefix=useId();
+  const panelId=(v:T)=>separate ? prefix+'-panel-'+v : prefix+'-panel';
+  const tabId=(v:T)=>prefix+'-tab-'+v;
+  function button(v:T) {
+    return {
+      role:'tab' as const, id:tabId(v), 'aria-selected':value===v, 'aria-controls':panelId(v),
+      tabIndex:value===v?0:-1, onClick:()=>select(v),
+      onKeyDown:(e:KeyboardEvent)=>{
+        if(e.altKey || e.ctrlKey || e.metaKey || !values.length) return;
+        const n=values.length, i=values.indexOf(v);
+        const to=({Home:0,End:n-1,ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n} as Record<string,number>)[e.key];
+        if(typeof to!=='number') return;
+        e.preventDefault();
+        const next=values[to]!;
+        select(next);
+        document.getElementById(tabId(next))?.focus();
+      }
+    };
+  }
+  const panel=(v:T=value)=>({id:panelId(v),role:'tabpanel' as const,'aria-labelledby':tabId(v),tabIndex:0});
+  return {button,panel};
+}
+
 export function Tabs({label,items,value,onSelect}:{
   label:string; items:readonly {id:string;label:string;panel:ComponentChildren}[];
   value:string; onSelect:(id:string)=>void
 }) {
-  const prefix=useId();
-  const active=Math.max(0,items.findIndex(t=>t.id===value));
+  const ids=items.map(t=>t.id);
+  const active=ids.includes(value)?value:ids[0]??'';
+  const tabs=useTabs(ids,active,onSelect,true);
   return <>
     <div role="tablist" class="ds-tabs" aria-label={label}>
-      {items.map(({id,label:name},i)=><Button variant="inherit" key={id}
-        id={prefix+'-tab-'+id} role="tab" aria-selected={i===active}
-        aria-controls={prefix+'-panel-'+id} tabIndex={i===active?0:-1}
-        onClick={()=>onSelect(id)} onKeyDown={e=>{
-          const n=items.length;
-          const to=({Home:0,End:n-1,ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n} as Record<string,number>)[e.key];
-          if(typeof to!=='number') return;
-          e.preventDefault();
-          const next=items[to]!.id;
-          onSelect(next);
-          document.getElementById(prefix+'-tab-'+next)?.focus();
-        }}>{name}</Button>)}
+      {items.map(({id,label:name})=><Button variant="inherit" key={id} {...tabs.button(id)}>{name}</Button>)}
     </div>
-    {items.map(({id,panel},i)=><div key={id} id={prefix+'-panel-'+id} role="tabpanel"
-      aria-labelledby={prefix+'-tab-'+id} tabIndex={0} hidden={i!==active}>{panel}</div>)}
+    {items.map(({id,panel})=><div key={id} {...tabs.panel(id)} hidden={id!==active}>{panel}</div>)}
   </>;
 }
 
-export function Field({label,hint,error,...props}: Omit<JSX.IntrinsicElements['input'],'id'|'role'|'type'> & {
-  label:string; hint?:string; error?:string
+export function Field({label,hint,error,type='text',compact,...props}: Omit<JSX.IntrinsicElements['input'],'id'|'role'|'type'|'list'> & {
+  label:string; hint?:string; error?:string; type?:'text'|'search'; compact?:boolean
 }) {
   const id=useId();
   return <div class="ds-field">
-    <label for={id}>{label}</label>
-    <input type="text" {...props} id={id} aria-invalid={!!error} aria-describedby={hint||error?id+'-hint':undefined}/>
-    <small id={id+'-hint'} aria-live="polite">{error||hint}</small>
+    {!compact && <label for={id}>{label}</label>}
+    {type==='search' ? <input type="search" aria-label={compact?label:undefined} {...props} id={id} aria-invalid={!!error} aria-describedby={hint||error?id+'-hint':undefined}/>
+      : <input type="text" aria-label={compact?label:undefined} {...props} id={id} aria-invalid={!!error} aria-describedby={hint||error?id+'-hint':undefined}/>}
+    {(!compact||error||hint)&&<small id={id+'-hint'} aria-live="polite">{error||hint}</small>}
   </div>;
 }
 
-export function Card({children}:Children) {
-  return <div class="ds-card">{children}</div>;
+export function Card({children,class:cls=''}:Children & {class?:string}) {
+  return <div class={('ds-card '+cls).trim()}>{children}</div>;
 }
 
 export function Notice({children,tone='info'}:Children & {tone?:'info'|'warning'|'blocked'}) {

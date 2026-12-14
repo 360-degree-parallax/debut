@@ -30,8 +30,6 @@
 .hm-head .hm-stats i { font-style:normal; color:var(--t-text-2); }
 .hm-head .modal { white-space:normal; }
 .hm-head .sb-vg small { display:none; }
-.wrap.app > .hm-sheet-wrap { position:fixed; z-index:65; }
-.wrap.app > .hm-sheet-wrap .hm-sheet { width:100%; max-width:760px; margin-inline:auto; box-sizing:border-box; }
 .in-meeting .modal.meeting-scene { top:calc(88px + env(safe-area-inset-top)); }
 .in-meeting .wrap.app > header.sbar.hm-head { top:env(safe-area-inset-top); max-width:760px; margin-inline:auto; }
 @media(max-width:360px) {

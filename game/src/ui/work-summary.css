@@ -66,7 +66,7 @@
 .wrap.app .ws .ws-actions{display:flex;position:sticky;bottom:0;z-index:5;gap:10px;margin-top:auto;padding:12px 0;background:var(--t-bg)}
 .wrap.app .ws .ws-actions button,.wrap.app .ws button.ws-go{font-weight:650;min-height:48px;border-radius:9px;background:#29282e;flex:1}
 .wrap.app .ws button.ws-go{background:var(--orange);color:#25130d;flex:2}
-.wrap.app .ws-sheet{margin:auto auto 0;width:min(100%,460px);max-width:100%;background:#202025;border:0;border-radius:18px 18px 0 0;padding:10px 12px max(26px,env(safe-area-inset-bottom));max-height:80dvh;overflow:auto;overscroll-behavior:contain}
+.wrap.app .ws-sheet{margin:auto auto 0;width:min(100%,460px);max-width:100%;background:#202025;border:0;border-radius:var(--sheet-corners);padding:10px var(--sheet-compact) max(26px,env(safe-area-inset-bottom));max-height:80dvh;overflow:auto;overscroll-behavior:contain}
 .ws-sheet::backdrop{background:#000a}
 .wrap.app .ws-sheet .ws-row>button{width:44px;font-size:23px}
 .ws-sheet .ws>img{width:100%}
