@@ -260,7 +260,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   // 대본 장면(Codex DAY 1~7, TutScene): 장면마다 첫 화면을 재고 끝까지 넘겨 닫는다(고르기가 있으면 첫 답). 끝 버튼이 다른 탭으로 보내면 스케줄로 돌아옴
   const seenTut = new Set();
+  // 하루 마치기 뒤 회차 제목 암전(chapter.ts, 약 2.8초 뒤 저절로 닫힘): 처음 한 번 재고 「건너뛰기」로 닫음. 열려 있으면 아래 화면을 누를 수 없음
+  const chapterSkip = async () => {
+    const d = page.locator('dialog.chapter-turn');
+    if (!(await d.count())) return;
+    if (!seenTut.has('chapter')) { seenTut.add('chapter'); await rec(`회차 제목(${(await d.getAttribute('aria-label')) ?? ''})`); }
+    await d.locator('button').first().click({ timeout: 3000 }).catch(() => {});
+    await d.waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+  };
   const tutClear = async (name) => {
+    await chapterSkip();
     await page.waitForTimeout(200);
     for (let i = 0; i < 40 && (await page.locator('.fw.tut').count()); i++) { // 대본 하나에 선택이 여러 번(Codex DAY 1 · #17) — 넉넉히
       const id = await page.locator('.fw.tut').first().getAttribute('data-scene');
@@ -289,6 +298,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
   };
   const closeUrgent0 = async () => {
+    await chapterSkip();
     for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
       await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
