@@ -82,11 +82,11 @@ export function AsksBand({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-function Art({ task, kind, title }: { task: string; kind: string; title: string }) {
-  const src = cardArtPath(task, taskDef(task)?.area, hasArt);
+function Art({ task, approach, kind, title }: { task: string; approach: string | null; kind: string; title: string }) {
+  const src = cardArtPath(task, taskDef(task)?.area, hasArt, approach);
   return (
     <span class={`wc-art ${src ? 'has' : `ph ph-${kind}`}`} aria-hidden="true">
-      {src ? <img src={portraitUrl(src)} alt="" draggable={false} style={{ imageRendering: 'pixelated' }} /> : <i class="wc-glyph">{title.slice(0, 1)}</i>}
+      {src ? <img src={portraitUrl(src)} alt="" draggable={false} loading="lazy" decoding="async" style={{ imageRendering: 'pixelated' }} /> : <i class="wc-glyph">{title.slice(0, 1)}</i>}
     </span>
   );
 }
@@ -186,7 +186,7 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
                     tabIndex={pi === page ? 0 : -1} onClick={() => setSel(r.uid)}
                   >
                     <span class="wc-top">
-                      <Art task={r.task} kind={bk} title={r.title} />
+                      <Art task={r.task} approach={r.approach} kind={bk} title={r.title} />
                       <span class="wc-kind">{r.cat}{r.kind !== 'grow' && KIND_NAME[r.kind as CardKind] && <em> · {KIND_NAME[r.kind as CardKind]}</em>}</span>
                       {r.ids[0] && (
                         <span class="wc-face"><FaceCrop id={r.ids[0]} size={28} round badge={r.ids.length > 1 ? `+${r.ids.length - 1}` : undefined} /><MoodRow s={s} ids={r.ids} chance={r.chance} /></span>

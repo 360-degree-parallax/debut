@@ -24,6 +24,7 @@ import {portraitUrl} from './Face';
 import {BodySprite} from './BodySprite';
 import {OfferCards} from './OfferCards';
 import {effectLines,settleView} from '../core/offer-card';
+import {CELL,DETAIL,Faces,LossBox,NowRow,Thumb,fillText,whoText} from './StudioWeek';
 import './studio.css';
 
 type Run=(cb:(x:GameState)=>unknown)=>void;
@@ -145,6 +146,8 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
   const [tab,setTab]=useState(0);
   const [person,setPerson]=useState('');
   const [add,setAdd]=useState(true);
+  const [pend,setPend]=useState<{day:number;to:Job|null}|null>(null);
+  const [drop,setDrop]=useState(-1);
   const reserve=fixedPerMonth(s.company.tier,R,s.ops?.cuts);
   const big=(s.activity?.records.length??0)>0;
   const production=productionCostAt(s,big?'big':'basic',R);
@@ -165,8 +168,15 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
     if(booking<=d)return;
     if(j)w.calendar[booking]=j;
     else delete w.calendar[booking];
-    setBooking(-1);
+    setBooking(-1);setPend(null);
     put(w);
+  };
+  /** 이미 잡힌 일정을 바꾸거나 빼려면 잃는 것을 먼저 보여 주고 한 번 더 누르게 함. 같은 일정이면 그대로 닫음. */
+  const ask=(j:Job|null)=>{
+    const cur=w.calendar[booking];
+    if(!cur){book(j);return}
+    if(j&&cur.task===j.task&&cur.approach===j.approach&&cur.members.join()===j.members.join()){setBooking(-1);setPend(null);return}
+    setPend({day:booking,to:j});
   };
   const put=(next:StudioState)=>{setError('');run(x=>{x.studio=next})};
   const use=(j:Job)=>{setError('');setEdit(j);setAdd(true)};
@@ -206,7 +216,8 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
     {d===3&&route(w)===0&&<p>어제 못 찍은 영상부터. 오늘 단체 연습을 빼면 내일 같이 볼 게 없다.</p>}
     {review&&(d===4||d===5)&&<div class="st-box"><b>연습실 · 촬영본</b><p>{(d===4?ST.review:ST.reviewNext)[route(w)]}</p>{d===5&&<div class="st-row"><button onClick={()=>put({...w,jobs:[{task:'practice_group',approach:'routine',members:[]}]})}>{ST.redo[route(w)]}</button><button onClick={()=>put({...w,jobs:[{task:'rest_dorm',approach:'dorm',members:[]}]})}>쉬게 한다</button></div>}</div>}
     {jobs.map((j,i)=><div class="st-job"><button onClick={()=>setSelected(i)} aria-pressed={first===j}><b>{clock(s.minute+elapsed(jobs.slice(0,i)))}　{taskDef(j.task)?.name}</b><small>{participants(s,j).map(id=>name(s,id)).join(' · ')||'매니저'}　{taskMinutes(j)}분</small></button>
-      {!joint&&!(need&&i===0)&&<button aria-label="일정 빼기" onClick={()=>put({...w,jobs:jobs.filter((_,n)=>n!==i)})}>×</button>}</div>)}
+      {!joint&&!(need&&i===0)&&<button aria-label="일정 빼기" aria-expanded={drop===i} onClick={()=>setDrop(drop===i?-1:i)}>×</button>}</div>)}
+    {drop>=0&&jobs[drop]&&<LossBox s={s} w={w} from={jobs[drop]!} to={null} mode="remove" onKeep={()=>setDrop(-1)} onGo={()=>{put({...w,jobs:jobs.filter((_,n)=>n!==drop)});setDrop(-1)}}/>}
     {independent(w,R)&&<small>스스로 맞춰 보는 날엔 남은 멤버가 안무를 연습해요. 직접 정한 일정이 우선이에요.</small>}
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
     {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
@@ -221,12 +232,18 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
       const booked=w.calendar[i];
       const locked=i<=d||(intro&&R.opening.fixed4.cardDays.includes(i))||dilemma({...s,day:w.week*7+i},w,R)||(i===3&&route(w)===0);
       const value=i===2&&route(w)>=0?['동행','촬영','분반'][route(w)]:i===3&&route(w)===0?'촬영':booked?booked.task==='train_solo'?'개인':booked.task==='rest_dorm'?'휴식':booked.task===promo?SIGNPOST_TEXT.promo.reserve:booked.task==='fan_host'?DORM_TEXT.fan.events[booked.approach as 'host_small']?.name??'':'합동':label;
-      return <button disabled={locked} class={i===d?'here':''} aria-pressed={booking===i} onClick={()=>setBooking(booking===i?-1:i)}><small>D{w.week*7+i+1}</small>{intro?label:value}{intro&&booked&&<small class="st-book">{value}</small>}</button>
+      const cellJob=i===d?jobs[0]:booked;
+      const who=cellJob?whoText(s,cellJob):'';
+      const aria=cellJob?fillText(CELL.has,{n:w.week*7+i+1,일정:taskDef(cellJob.task)?.name??value??"",대상:who}):!locked?fillText(CELL.add,{n:w.week*7+i+1}):undefined;
+      return <button disabled={locked} class={i===d?'here':''} aria-label={aria} aria-pressed={booking===i} onClick={()=>{setPend(null);setBooking(booking===i?-1:i)}}><small>D{w.week*7+i+1}</small><Thumb job={cellJob}/>{intro?label:value}{intro&&booked&&<small class="st-book">{value}</small>}{cellJob?<Faces s={s} job={cellJob}/>:!locked&&<i class="stw-plus" aria-hidden="true">＋</i>}</button>
     })}</div>
-    {booking>d&&<div class="st-box"><b>DAY {w.week*7+booking+1} · 기본 일정</b><small>먼저 잡힌 회사 일정이 있으면 회사 일정이 우선이에요.</small>
-      <div class="st-row"><button onClick={()=>book(routine())}>단체 연습</button><button onClick={()=>book(rest())}>휴식</button><button onClick={()=>book(null)}>기본값</button></div>
-      <small>개인 보컬 연습</small><div class="st-row">{s.members.map(m=><button onClick={()=>book(solo(m.id))}>{m.name}</button>)}</div>
-      {fans.some(f=>!f.block)&&<><small>{DORM_TEXT.fan.head}</small><div class="st-row">{fans.filter(f=>!f.block).map(f=><button onClick={()=>book(f.job)}>{DORM_TEXT.fan.events[f.id].name}</button>)}</div></>}</div>}
+    {booking>d&&<div class="st-box"><b>DAY {w.week*7+booking+1} · {w.calendar[booking]?'기본 일정':DETAIL.add}</b>
+      {w.calendar[booking]?<NowRow s={s} job={w.calendar[booking]!}/>:<small>{DETAIL.none}</small>}
+      <small>먼저 잡힌 회사 일정이 있으면 회사 일정이 우선이에요.</small>
+      <div class="st-row"><button onClick={()=>ask(routine())}>단체 연습</button><button onClick={()=>ask(rest())}>휴식</button><button onClick={()=>ask(null)}>{w.calendar[booking]?'빼고 기본값':'기본값'}</button></div>
+      <small>개인 보컬 연습</small><div class="st-row">{s.members.map(m=><button onClick={()=>ask(solo(m.id))}>{m.name}</button>)}</div>
+      {fans.some(f=>!f.block)&&<><small>{DORM_TEXT.fan.head}</small><div class="st-row">{fans.filter(f=>!f.block).map(f=><button onClick={()=>ask(f.job)}>{DORM_TEXT.fan.events[f.id].name}</button>)}</div></>}
+      {pend&&pend.day===booking&&w.calendar[booking]&&<LossBox s={s} w={w} from={w.calendar[booking]!} to={pend.to} day={booking} mode={pend.to?'change':'remove'} onKeep={()=>setPend(null)} onGo={()=>book(pend.to)}/>}</div>}
     {!intro&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><button aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</button>)}</div>}
     {rec&&<small class="st-rec" role="note">{SIGNPOST_TEXT.mock.recommend[rec.kind]}</small>}
     {!intro&&!(w.goal===3&&w.groupOnly)&&<small>{ST.brief[w.goal]}</small>}
@@ -244,6 +261,7 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
       {!edit.card&&target.arity>0&&<div class="st-row">{s.members.map(m=><button aria-pressed={edit.members.includes(m.id)} onClick={()=>setEdit({...edit,members:edit.members.includes(m.id)?edit.members.filter(id=>id!==m.id):[...edit.members,m.id].slice(-target.arity)})}>{m.name}</button>)}</div>}
       <div class="st-row">{target.approaches.map(a=><button disabled={!approachOpen(s,a,R)} aria-pressed={edit.approach===a.id} onClick={()=>setEdit({...edit,approach:a.id})}>{a.label}{!approachOpen(s,a,R)&&<small>{approachLock(s,a,R)}</small>}</button>)}</div>
       <div class="st-row"><button aria-pressed={add} onClick={()=>setAdd(true)}>뒤에 추가</button>{!need&&<button aria-pressed={!add} onClick={()=>setAdd(false)}>기존 일정 전부 교체</button>}</div>
+      {!add&&jobs.map(j=><LossBox key={j.card??j.task+j.members.join()} s={s} w={w} from={j} to={edit} mode="replace"/>)}
       {client>0&&<b>{RECOG_TEXT.client[client-1]}</b>}
       {detail&&<ul class="oc-list" aria-label={detail.line.label}>{detail.detail.map(l=><li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>}
       {fxAll&&<ul class="oc-list">{fxAll.all.map(l=><li key={l.text}>{l.text}</li>)}{fxAll.xp&&<li>{fxAll.xp}</li>}</ul>}
