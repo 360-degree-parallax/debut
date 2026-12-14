@@ -49,4 +49,5 @@
 
 ## 용량 줄임 (2026-12-14)
 - 전 곡을 ogg(Opus 48 kbps 스테레오)와 mp3(96 kbps, ogg를 못 트는 브라우저용)로 다시 만듦. 추가 14곡은 원본 wav에서, 기존 12곡은 기존 mp3에서. 오디오 폴더 66MB → 약 48MB.
+- 조용한 곡 7개(night · rainy-dorm · late-message · rooftop-sunset · empty-hall · first-audition · call)는 ogg 32 kbps · mp3 80 kbps(잔잔해서 차이가 잘 안 들림). 오디오 폴더 약 44MB.
 - 반복 지점(`loops` 표본 수)은 다시 만든 ogg · mp3를 디코드한 길이와 같음을 확인함.
