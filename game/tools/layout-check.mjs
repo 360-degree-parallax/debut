@@ -1631,8 +1631,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(80);
   if (await page.locator('.postsheet').count()) errs.push('공식 글: 예약한 뒤에도 안 닫힘');
   // 「예약 확인」 줄은 예약 시각이 오기 전까지만 뜸(feed.ts scheduledOfficial: at > 지금). 게임 시계가 계속 가므로 느린 화면 기록(rec) 뒤에 보면 이미 공개돼 사라질 수 있음 → 예약 직후에 먼저 확인
-  await page.locator('.pu-notice.k-scheduled, .pu-notice.k-review').first().waitFor({ timeout: 2000 }).catch(() => {});
-  const noticeOk = !(await page.locator('[data-pulse-write]').isEnabled()) || (await page.locator('.pu-notice.k-scheduled').count()) > 0 || (await page.locator('.pu-notice.k-review').count()) > 0;
+  // 안내 줄 순서(feed.ts feedNotice): 검수 · 대응이 있으면 그것이 예약 확인보다 먼저 — 그때 예약 확인이 안 보이는 건 맞음
+  await page.locator('.pu-notice.k-scheduled, .pu-notice.k-review, .pu-notice.k-response').first().waitFor({ timeout: 2000 }).catch(() => {});
+  const noticeOk = !(await page.locator('[data-pulse-write]').isEnabled()) || (await page.locator('.pu-notice.k-scheduled, .pu-notice.k-review, .pu-notice.k-response').count()) > 0;
   await rec('공식 글(예약한 뒤 피드)');
   if (!noticeOk) errs.push('공식 글: 예약했는데 위 안내 줄이 예약 확인이 아님');
   await clockResume(page);
