@@ -58,3 +58,9 @@ function Confirm({checked, change, cancel, apply}: {
 - 본편은 `npm run check`와 `npm run check-layout`을 실행한다. 화면 통과 여부와 별도로 출력 끝의 44px 미달 항목을 읽는다.
 - 카탈로그는 개발 서버를 켠 채 Playwright와 Chromium이 설치된 환경에서 `node tests/ui-kit.browser.mjs http://localhost:5173/design-system.html`로 검사한다. 다른 포트는 실제 주소로 바꾼다. 시스템 Chromium을 쓸 때는 CHROMIUM_PATH를 지정할 수 있다.
 - 2026.12.15 · [PR #75](https://github.com/360-degree-parallax/debut/pull/75) · 공통 9종과 사용 예 등록. 4종을 본편 3개 화면에 우선 적용했다. 기존 서비스 고유 색상과 하단 탭 구조는 유지한다.
+
+## 화면 통합 회귀 검사
+
+- HOME에서 재화 창을 열고 Tab과 Shift+Tab으로 양끝을 넘겨도 초점은 창 안에 둔다. Esc로 닫으면 원래 버튼으로 돌아간다. 대화권을 통한 상점 전환도 검사한다.
+- LINK·PULSE·POST·TEAM에서 활성 탭 하나만 Tab 순서에 넣는다. 좌우 키는 잠긴 항목을 건너뛰어 순환하고 Home과 End는 처음과 끝으로 이동한다. 표시 중인 패널과 선택한 버튼의 연결을 확인한다.
+- 긴 운동대회 제목에서도 날짜와 시각을 끝까지 읽을 수 있어야 한다. 1363px에서는 TEAM과 LINK를 동시에 열고 ‘매니저’가 한 줄인지 확인한다.
