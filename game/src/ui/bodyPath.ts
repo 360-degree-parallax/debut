@@ -13,3 +13,21 @@ export const clampBodyScale = (n: number): BodyScale => {
   return (r < 1 ? 1 : r > 3 ? 3 : r) as BodyScale;
 };
 export const bodySize = (scale: number): number => BODY_PX * clampBodyScale(scale);
+
+/** 실제 참여자만 일정에 맞춰 동작을 바꾼다. 나머지는 각자의 개인 활동을 유지한다. */
+export function studioMotion(mode: 'dance'|'phone'|'vocal'|'rest', task?: string) {
+  if (task === 'sched_rest' || task === 'care_leave') return 'rest';
+  if (task && ['care_talk','care_dinner','rel_meal','rel_mediate','ext_meeting','ext_fee','pr_fan'].includes(task)) return 'talk';
+  return ({dance:'practice',phone:'work',vocal:'vocal',rest:'rest'} as const)[mode];
+}
+
+/** 첫 주 연습 대본의 장면 시작 시각(게임 분). 문구나 플레이어 이름에 의존하지 않는다. */
+export function practiceCue(scene: 'first'|'second'|'camera', minute: number, answer?: string) {
+  if (scene === 'first') {
+    if (minute >= 21 && minute < 38) return 'T01';
+    if (answer === 'yes' && minute >= 62 && minute < 71) return 'T20';
+  }
+  if (scene === 'second' && minute >= 13 && minute < 21) return 'T20';
+  if (scene === 'camera' && answer && minute >= 34 && minute < 44) return 'T02';
+  return undefined;
+}
