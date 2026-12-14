@@ -1,28 +1,14 @@
 /* 홈 A(스케줄 홈): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 아래 큰 버튼. 색은 tokens.css 변수만(DEC-135: 한 겹 상자, 여백 4 · 8 · 12 · 16 · 24 · 32).
  * 짧은 화면에서는 가운데(.hm-scroll)만 스크롤하고 윗줄 · 아래 버튼 · 탭은 제자리. silver.css가 맨 마지막이라 겹치는 선택자는 .wrap.app을 앞에 붙임. */
 
-/* 홈이 떠 있으면 옛 상태줄은 가리고(홈 윗줄이 대신), 오늘 칸은 안에서 스크롤하지 않고 홈이 직접 나눔 */
-.wrap.app.tab-today:has(.home-a) > header.sbar { display: none; }
+/* 홈에서는 가운데 본문만 스크롤한다. */
 .wrap.app.tab-today main.tabbed .pane-today:has(.home-a) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 .wrap.app.tab-today .scene.wf2:has(.home-a) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wrap.app .home-a { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
 /* 전역 section · header 모양(테두리 · 안쪽 여백 · 바탕)은 홈 안에서 끔 — 시안은 상자 없이 구분선만 */
-.wrap.app .home-a section.hm-sec, .wrap.app .home-a header.hm-head { border: 0; border-radius: 0; background: transparent; padding: 0; margin: 0; box-shadow: none; }
-.wrap.app .home-a header.hm-head { border-bottom: 1px solid var(--t-line); }
+.wrap.app .home-a section.hm-sec { border: 0; border-radius: 0; background: transparent; padding: 0; margin: 0; box-shadow: none; }
 
-/* 윗줄 */
-.home-a .hm-head { flex: none; border-bottom: 1px solid var(--t-line); }
-.hm-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-1) var(--sp-4) 0; }
-.hm-day { display: inline-flex; align-items: baseline; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--t-text-2); }
-.hm-day b { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--t-text); }
-.wrap.app .hm-note { display: inline-flex; align-items: center; gap: 6px; min-width: var(--tap); padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--t-text); font: inherit; font-size: var(--fs-sm); position: relative; cursor: pointer; }
-.wrap.app .hm-shop { position: relative; margin-left: auto; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--t-text); display: grid; place-items: center; cursor: pointer; }
-.hm-shop i { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--t-day-orange); }
 .wrap.app .mtabs .bn, .hm-note .bn, .hm-n-side .bn { background: var(--t-day-orange); color: #18110e; }
-.hm-note .bn, .hm-note .bd { position: static; margin-left: 2px; }
-.wrap.app .hm-res { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: 0 var(--sp-4); border: 0; background: transparent; color: var(--t-text); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
-.hm-res > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
-.hm-res svg { color: var(--t-text-2); width: 16px; height: 16px; }
 .hm-dd { font-style: normal; color: var(--t-day-orange); font-family: var(--font-num); }
 .hm-dd .nm, .hm-dd b { color: inherit; }
 
@@ -123,11 +109,10 @@
   .wrap.app .home-a .hm-slot.tile { min-height: 96px; padding: var(--sp-2) var(--sp-3); gap: var(--sp-1); }
   .hm-news li:nth-child(n + 3) { display: none; }
 }
-@media (max-width: 360px) { .hm-top, .wrap.app .hm-res { padding-inline: var(--sp-3); } .hm-res > span { gap: 2px; } }
 
 /* 아래 탭 선 아이콘(홈 · LINK · PULSE · 메일 · 사무실) */
 .wrap.app .mtabs .mt-ico { display: block; width: 22px; height: 22px; margin: 0 auto 2px; flex: none; }
 
 /* 바텀시트는 전역 section · header 모양을 그대로 받지 않고 자기 모양 */
-.wrap.app .home-a section.hm-sheet { background: var(--t-surface); border: 0; border-top: 1px solid var(--t-line-strong); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 0 var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); margin: 0; }
-.wrap.app .home-a header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }
+.wrap.app .hm-sheet-wrap section.hm-sheet { background: var(--t-surface); border: 0; border-top: 1px solid var(--t-line-strong); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 0 var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); margin: 0; }
+.wrap.app .hm-sheet-wrap header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }

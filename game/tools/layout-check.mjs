@@ -95,8 +95,13 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    if (bar && bar.classList.contains('sb2')) { // 상태줄은 한 줄(꺾임 · 잘림 없음)
-      if (hb.height > 48) probs.push(`상태줄이 꺾임(높이 ${Math.round(hb.height)}px)`);
+    if (!bar || !hb.height) probs.push('공통 상단바 없음');
+    if (bar) {
+      if (hb.height !== 88) probs.push('상단바 높이 변경 '+hb.height);
+      for (const key of ['shop','note','res']) {
+        const box = bar.querySelector('[data-home-'+key+']')?.getBoundingClientRect();
+        if (!box || box.height<44 || box.width<44 || box.right>hb.right+1 || box.bottom>hb.bottom+1) probs.push('상단바 버튼 확인 '+key);
+      }
       if (bar.scrollWidth > bar.clientWidth + 1) probs.push(`상태줄이 가로로 넘침(${bar.scrollWidth}/${bar.clientWidth})`);
     }
     if (nb && Math.abs(nb.bottom - innerHeight) > 1) probs.push(`아래 내비가 ${Math.round(nb.bottom - innerHeight)}px 밀림`);
@@ -112,11 +117,11 @@ async function dev(page, label) {
   await page.waitForTimeout(120);
 }
 
-// 수첩: 하단 탭 줄에 없음(홈 A) — 사무실 탭의 「수첩」 단추로 열음(홈 윗줄 「수첩」은 별도로 시험)
+// 수첩: 하단 탭 줄에 없음(홈 A) — 사무실에서도 공통 상단바로 연다
 async function openNote(page) {
   await page.locator('.mtabs button', { hasText: 'OFFICE' }).click();
   await page.waitForTimeout(40);
-  await page.locator('[data-me-note]').click();
+  await page.locator('[data-home-note]').click();
   await page.waitForTimeout(60);
 }
 
@@ -939,7 +944,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           else { await rec(`홈 A ${kind} 소식 상세`); await inView('홈 A 상세', '.hm-detail .pickback'); await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(80); }
         }
         if (kind === 'link' || kind === 'mail' || kind === 'pulse') {
-          if (!(await page.locator('.home-a [data-home-res]').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
+          if (!(await page.locator('.home-a .hm-scroll').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
         }
       }
       // 대표 사건 · 일정 칸 → 전체 화면 · 뒤로
@@ -947,7 +952,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('[data-home-weekly]').click(); await page.waitForTimeout(80);
         await rec('홈 A 주간 일정(전체 화면)');
         await homeBack(page);
-        if (!(await page.locator('.home-a [data-home-res]').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
+        if (!(await page.locator('.home-a .hm-scroll').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
       }
       // 하단 LINK = 대화 목록(방 안에 있었어도 목록으로)
       await page.locator('.mtabs button', { hasText: 'LINK' }).click();
@@ -1190,10 +1195,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
   // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
-  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // 홈 A 홈은 윗줄 대신 자체 윗줄을 씀 — 옛 윗줄(.sbar)은 다른 탭에서 확인
-  await page.locator('.sb-ct').click();
+  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바를 유지한다.
+  await page.locator('[data-home-shop]').click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 대화권 칩 → 상점' : '윗줄 대화권 칩 → 상점(안 열림)');
+  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 스토어 → 상점' : '윗줄 스토어 → 상점(안 열림)');
   await page.locator('.sh-back').click();
   await page.locator('.sb-vg').click();
   await page.locator('.vg-card .ghost').first().click();
@@ -1202,7 +1207,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   const sbSmall = await page.evaluate(() => [...document.querySelectorAll('.sbar button')].filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).length);
   if (sbSmall) errs.push(`윗줄: 눌림 칸 44px 미만 ${sbSmall}개`);
-  // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 사무실 탭 → 뒤로 → 홈, 시트는 그대로 둠)
+  // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
   if (await page.locator('[data-home-res]').count()) {
@@ -1211,8 +1216,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();
+    if (await page.locator('[data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
-    await closeRes(page);
   }
   // DEC-148 ③ 앱 열 때 출석 팝업(?attendpop · 날짜를 하루 뒤로 해 출석 전 상태): 다시 열면 한 번 뜸
   await page.goto(URL_ + '?dev&attendpop&today=2026-12-30');

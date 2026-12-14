@@ -25,8 +25,8 @@ export function ReturnBar({s,home}:{s:GameState;home:()=>void}){
   }}><b>{receipt?.title??(r?jobName(r.order):'오늘 일정')}</b>
     <span>{!r||receipt?'완료 · 결과 보기':pendingCheckIn(s)?'연락이 왔어요 · 답장하기':s.studio.paused?'일시 정지':durationText(r.endsAt-s.minute)+' 남음'}　›</span></button>
 }
-type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>void;note:()=>void};
-export function RunA2({s,run,onPick,note}:Props){
+type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>void};
+export function RunA2({s,run,onPick}:Props){
   const w=s.studio!,r=s.running!,v=runView(s,R)!;
   const c=w.checkIn?.day===s.day?w.checkIn:undefined;
   const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=ST.interrupts[w.goal]!;
@@ -92,7 +92,7 @@ export function RunA2({s,run,onPick,note}:Props){
   const label=chosen==='special'?t.special:chosen?t.yes:t.no;
   const choices=[true,false,'special'] as const;
   return <section class={'run a2'+(pending?' pending':'')}>
-    <div class="a2-stage"><StudioScene s={s} w={w} j={waiting?undefined:r.order} onPick={onPick}/><button onClick={note}>수첩　›</button></div>
+    <div class="a2-stage"><StudioScene s={s} w={w} j={waiting?undefined:r.order} onPick={onPick}/></div>
     <header><b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
       <em>{pending?'응답 대기　Ⅱ':w.paused?'일시 정지':waiting?clock(r.startedAt)+' 시작':durationText(r.endsAt-s.minute)+' 남음'}</em>
       <progress aria-label={jobName(r.order)} max={1} value={v.progress}/></header>
