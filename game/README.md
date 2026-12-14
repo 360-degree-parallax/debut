@@ -15,7 +15,7 @@ npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data �
 `public/audio/`(하위 폴더 가능)에 `곡이름.ogg`와 `곡이름.mp3`를 넣으면 빌드 때 목록에 자동으로 잡힘(지금은 장면별 12곡: title · home · practice · rest · field · meeting · report · night · call · tense · evaluation · stage, 출처 · 라이선스는 `public/audio/README.md`). 곡 이름 → 상황 연결, 기본 크기(0.25), 반복 지점은 `data/bgm.json`.
 곡이 없으면 조용히 건너뜀. 기본 켜짐 · 작게, 「나」 → 설정에서 끄기 · 크기(localStorage `debut-bgm` · `debut-bgm-vol`). 화면 검사기(webdriver)에서는 소리 없음.
 
-플레이 주소(GitHub Pages): https://360-degree-parallax.github.io/debut/play/ — main에 합쳐져야 뜸. 게임을 고치면 `npm run build-play`로 저장소 맨 위 `play/`를 다시 만들어 같이 커밋.
+플레이 주소(GitHub Pages): https://360-degree-parallax.github.io/debut/play/ — main에 합쳐지면 자동 배포(`.github/workflows/pages.yml`: 게임 빌드 → Jekyll 사이트 → Pages, 몇 분 걸림). `play/`는 커밋하지 않음(.gitignore). 내 컴퓨터에서 보려면 `npm run build-play` 후 `play/`를 열면 됨.
 
 https://claude.ai/artifact/XeQ9t2U7A7ZgBMjpUvZ8G7 (Claude 아티팩트, 처음엔 소유자만 봄; slug `f82af2a9-2d89-46bd-b7fd-bc83ca207358`). 주소 끝에 `#dev`를 붙이면 개발자 도구. 다시 올릴 때는 `npm run build` 뒤 `dist/` 파일을 같은 slug로 게시.
 
