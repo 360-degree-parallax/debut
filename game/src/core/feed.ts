@@ -63,7 +63,7 @@ interface FeedData {
   photos: { group: string; task: string; member: string };
   official: Record<ToneId, string[]>;
   comments: Record<string, string[][]>;
-  drafts: { text: string; fixed: string; risky: boolean; why?: string }[];
+  drafts: { topic?: string; member?: string; text: string; fixed: string; risky: boolean; why?: string }[];
   fans: FanDef[];
   buzz: { on: string; tag: BuzzTag; title: string }[];
   keywords: Record<string, string>;
@@ -682,11 +682,16 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const eligible = cuts.filter(c => (!c.afterDebut || st.company.debutDay != null)
         && (!c.partner || st.members.some(other => other.id === c.partner)));
       const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
-      const item = cut ? 0 : hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % D.drafts.length;
+      // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
+      const pool = D.drafts.flatMap((d, i) => {
+        if (day < 7) return d.topic?.startsWith('word:') ? [] : [i];
+        return !d.member || d.member === m.id ? [i] : [];
+      });
+      const item = cut ? 0 : pool[hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % pool.length]!;
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (브리핑 › PULSE에서 검수)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
