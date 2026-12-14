@@ -42,4 +42,16 @@ try {
   await page.click('.sl-controls .vn-skip');
   assert.equal(await page.locator('.sl-controls button').count(),4);
   assert.ok(await page.locator('.sl-controls [aria-pressed]').isDisabled());
+  const buttons = page.locator('.sl-controls button');
+  const positions = () => buttons.evaluateAll(items => items.map(el => el.getBoundingClientRect().x));
+  const start = await positions();
+  for (let i = 0; i < 15; i++) {
+    await page.locator('.vn-end, .vn-chwrap .choice, .vn-skip:enabled, .vn-chwrap input').first().waitFor({timeout:5000});
+    if (await page.locator('.vn-chwrap input').count()) break;
+    assert.deepEqual(await positions(), start);
+    await page.locator('.vn-end, .vn-chwrap .choice, .vn-skip:enabled').first().click();
+  }
+  await page.fill('[data-scene="d1.name"] input', '일신', {timeout:3000});
+  assert.deepEqual(await positions(), start);
+  assert.ok(await page.locator('.sl-controls [aria-pressed="false"]').isDisabled());
 } finally { await browser.close(); }
