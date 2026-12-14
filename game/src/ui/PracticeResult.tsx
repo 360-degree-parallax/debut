@@ -1,3 +1,6 @@
+import { TakeReplay } from './MemberTakes';
+import type { Member } from '../core/model';
+import type { Promotion } from '../core/first-takes';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import { bodyStillPath } from './bodyPath';
@@ -12,14 +15,17 @@ function Stat({ stat }: { stat: Row['top'] }) {
   </span>;
 }
 
-export function PracticeMember({ row }: { row: Row }) {
+export function PracticeMember({ row, member, promotion, first=false }: { row: Row; member?:Member; promotion?:Promotion; first?:boolean }) {
+  const [expanded,expand]=useState(false);
   const [selected, select] = useState<Row["top"] | null>(row.top);
   const path = bodyStillPath(row.id);
-  return <details class="pr-member">
+  return <details class="pr-member" onToggle={e=>expand(e.currentTarget.open)}>
     <summary>
       <span class="pr-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)} /> : <MemberFace id={row.id} size={44} />}</span>
       <strong>{row.name}</strong><Stat stat={row.top} />
+      {promotion&&<em class="ft-badge">등급 상승</em>}
     </summary>
+    {expanded&&promotion&&member&&<TakeReplay m={member} p={promotion} first={first}/>}
     <div class="pr-list">
       <div class="pr-grid pr-heading"><span>능력치</span><span>등급</span><span>현재</span><span>변화</span><span>성장 폭</span></div>
       {row.skills.map(({ label, grade, score, stat, next, target, progress }) => {
