@@ -263,3 +263,47 @@
 .pu .pu-profiles img {background:linear-gradient(#897a9f,#413956)}
 .pu .pu-debut-media span {position:absolute;inset:auto 0 0;padding:22px 10px 7px;font-size:12px;font-weight:600;color:white;background:linear-gradient(transparent,#090910e6)}
 .wrap.app .pu .pu-notice:disabled {opacity:1;color:#bfb8cb;background:#1c1921}
+
+/* 피드와 공식 글 작성에서 같은 사진 구도를 사용한다. */
+.pu-snapshot {display:flex;align-items:flex-end;justify-content:center;overflow:hidden;isolation:isolate;position:relative;background:#282433 center 45%/cover;border-radius:12px;height:clamp(106px,19dvh,190px);margin-top:10px;padding:0 4%}
+.pu-snapshot::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#1d153837,#1d122778)}
+.pu-snapshot .roster-pixel {display:block;min-width:0;width:auto;height:94%;max-width:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 4px 5px #15092366)}
+.pu-snapshot .roster-pixel + .roster-pixel {margin-left:-4%}
+.pu-verified {display:inline-grid;place-items:center;align-self:center;border-radius:50%;background:#c2a6ff;color:#211735;font-size:11px;font-weight:900;width:15px;height:15px}
+.pu-file {display:block;padding:9px 12px;background:#23212c;color:#d7cef3;border-radius:9px;font-size:13px;margin:8px 0}
+.wrap.app .pu .pu-cut {display:block;width:100%;padding:0;overflow:hidden;border-radius:12px;background:#25232d;color:#ddcaff;font-size:13px;margin:8px 0}
+.pu-cut img {display:block;width:100%;max-height:32dvh;object-fit:cover}
+.pu-cut span {display:block;padding:8px}
+.wrap.app .pu .ftask .pu-notice {width:auto;justify-content:center;padding:0 16px;border-radius:10px;font-weight:700;background:#c2a6ff;color:#181128}
+.pu .pu-react .pr {min-width:46px}
+.pu .pu-main > .pu-text {font-size:15px;line-height:1.55}
+.postsheet .ps-title {display:flex;align-items:center;justify-content:space-between;min-height:46px}
+.postsheet .ps-title h3,.postsheet .ps-foot h3 {margin:0}
+.wrap.app .postsheet .ps-change {background:none;border:none;color:#ccb4ff;font-size:13px;padding:0 2px}
+.postsheet .ps-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wrap.app .postsheet .ps-grid .ps-opt {position:relative;padding:0;overflow:hidden;border-radius:12px;justify-content:start;background:#201f25}
+.postsheet .ps-grid .pu-snapshot {width:100%;height:clamp(70px,12dvh,125px);margin:0;border-radius:0}
+.postsheet .ps-grid .ps-opt > span:last-child {padding:8px 5px;line-height:1.4;font-size:12px;word-break:keep-all;overflow-wrap:anywhere}
+.postsheet .ps-grid .on::after {content:'✓';position:absolute;right:6px;top:6px;border-radius:50%;background:#c2a6ff;color:#15111d;padding:4px 6px}
+.postsheet .pu-live {border:1px solid #37353f;background:#1b1a20}
+.postsheet .pu-live svg {width:20px;height:20px;color:#c2a6ff;align-self:center}
+.postsheet .pu-live .pu-text {margin:8px 0;line-height:1.5;font-size:15px}
+.postsheet .pu-live .pu-snapshot {height:clamp(86px,17dvh,168px)}
+.postsheet .ps-foot .ps-group {display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.postsheet .ps-foot .ps-opts {flex:1;min-width:0}
+.postsheet .ps-foot .ps-opt {padding:3px}
+.postsheet .ps-acts .primary {max-width:none}
+@media(max-height:720px){
+  .postsheet .pu-live .pu-snapshot {height:72px}
+  .postsheet .ps-group h3 {margin-top:4px}
+  .postsheet .ps-title {min-height:36px}
+}
+@media(max-height:620px) {
+  .postsheet .pu-live {display:grid;grid-template-columns:minmax(0,1fr) 37%;gap:4px 8px;padding:6px}
+  .postsheet .pu-live .pu-snapshot {grid-column:2;grid-row:1/3;height:60px;margin:0}
+  .postsheet .pu-live .pu-text {margin:0;font-size:13px}
+  .postsheet .pu-live .pu-l1 {font-size:13px;gap:4px}
+  .postsheet .ps-body > .ps-group:nth-child(2) {display:flex;align-items:center;gap:8px;margin-top:6px}
+  .postsheet .ps-body .seg3 {flex:1}
+  .postsheet .ps-body .seg3 button {padding:2px}
+}

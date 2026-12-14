@@ -1,3 +1,4 @@
+import { Snapshot, Verified, photoIds } from './PostMedia';
 import {portraitUrl} from '../Face';
 import {Pulse08} from '../FirstWeek08';
 import {pulseReadable} from '../../core/feed';
@@ -89,7 +90,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     else if (n.kind === 'response') document.querySelector<HTMLElement>(`[data-task="${n.uid}"]`)?.scrollIntoView({ block: 'center' });
     else push({ t: 'write' });
   };
-  const nav = { toProfile, openPost: (id: string) => push({ t: 'post', id }) };
+  const nav = { members: s.members, album: (cut: Cut) => push({ t: 'album', cut }), toProfile, openPost: (id: string) => push({ t: 'post', id }) };
 
   // 좌우 스와이프: 가로로 충분히 길고 세로보다 클 때만 · 가로 사진 고르기(data-noswipe) 위에서 시작하면 무시 → 세로 스크롤과 안 부딪힘
   const onStart = (e: TouchEvent) => {
@@ -140,7 +141,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             </div>
           ) : (
             <div class="pulse">
-              {notice && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
+              {notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
                 {intro && <Pulse08 s={s} run={run}/>}
                 <ul class="feed-list pu-list">
@@ -167,7 +168,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   );
 }
 
-interface Nav { toProfile: (p: PostView) => void; openPost: (id: string) => void }
+interface Nav { members: GameState['members']; album: (cut: Cut) => void; toProfile: (p: PostView) => void; openPost: (id: string) => void }
 
 function Notice({ n, open }: { n: FeedNotice; open: () => void }) {
   const NT = P.notice;
@@ -197,10 +198,17 @@ function Avatar({ p, size }: { p: { kind: 'official' | 'member' | 'fan'; authorI
 }
 const hue = (k: string) => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-function PostMedia({p}:{p:PostView}){
+function PostMedia({p, nav}:{p:PostView; nav:Nav}){
+  const cut = cutById(p.cutId);
+  if (cut) return <button class="pu-cut" onClick={() => nav.album(cut)}>
+    <img src={cut.preview} alt={p.author+' 사진'}/><span>{cut.paid ? '소장컷' : '무료'} · 사진첩 열기 ›</span>
+  </button>;
+  if (!p.photo) return null;
   const video=p.photo==='단체 연습 영상';
-  if(p.kind!=='official'||(!video&&p.photo!=='프로필 4장'))
-    return <div class="pu-photo"><span>{p.photo}</span></div>;
+  if (p.kind !== 'official' || (!video && p.photo !== '프로필 4장')) {
+    const ids = photoIds(p, nav.members);
+    return ids.length ? <Snapshot ids={ids} label={p.photo}/> : <span class="pu-file">▧　{p.photo}</span>;
+  }
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
@@ -217,16 +225,16 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
       <button class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
       <div class="pu-main">
         <button class="pu-who2" onClick={() => nav.toProfile(p)}>
-          <span class="pu-l1"><b>{p.author}</b><span class="pu-role">{p.role}</span></span>
-          <span class="pu-sub">{p.handle ? `@${p.handle} · ` : ''}{p.when}</span>
+          <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' ? <Verified/> : p.kind === 'member' && <span class="pu-role">{p.role}</span>}</span>
+          <span class="pu-sub">{p.handle ? `@${p.handle} · ` : p.kind === 'member' && p.authorId ? `@${p.author.replace(/\s+/g, "")} · ` : ''}{p.when}</span>
         </button>
-        {p.photo && <PostMedia p={p}/>}
         <p class="pu-text">{p.text}</p>
+        <PostMedia p={p} nav={nav}/>
         {p.quote && <QuoteBox q={p.quote} open={() => nav.openPost(p.quote!.id)} />}
         {!detail && (p.likes > 0 || p.comments > 0) && (
           <button class="pu-react" onClick={() => nav.openPost(p.id)} aria-label={`${PT.reactions} ${p.comments}`}>
-            {p.likes > 0 && <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>}
-            {p.comments > 0 && <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>}
+            <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>
+            <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>
             <span class="pu-more">{PT.reactions}</span>
           </button>
         )}
@@ -254,7 +262,7 @@ function TaskRow({ t, s, run, focused, open }: { t: TaskView; s: GameState; run:
           <div class="pu-l1"><b>검수 요청 — {t.member}</b></div>
           <p class="pu-text">「{t.text}」</p>
           {t.deadlineDay !== null && <p class="pu-sub ftask-deadline">{render(feedUi.review.deadline, { 날: String(t.deadlineDay + 1), 이름: t.member })}</p>}
-          <div class="ftask-opts"><button class="primary" onClick={open}>{P.review.title}</button></div>
+          <div class="ftask-opts"><button class="primary pu-notice k-review" onClick={open}>{P.review.title} ›</button></div>
         </div>
       ) : <div data-task={t.uid}><TaskCard t={t} s={s} run={run} /></div>}
     </li>
@@ -330,8 +338,8 @@ function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; 
         <>
           <PostRow p={p} nav={nav} detail />
           <div class="pu-counts">
-            {p.likes > 0 && <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>}
-            {p.comments > 0 && <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>}
+            <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>
+            <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>
           </div>
           <h3 class="pu-h">{p.lines.length ? D.top : D.comments}</h3>
           {p.lines.length === 0 && <p class="pu-sub">{D.noComments}</p>}
