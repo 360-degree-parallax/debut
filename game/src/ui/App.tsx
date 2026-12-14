@@ -16,7 +16,7 @@ import { GRADE_NAME, chance } from '../core/judge';
 import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
-import { deserialize, serialize } from '../core/save';
+import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, newStoryGame, newTestGame, R } from '../game';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
@@ -93,7 +93,7 @@ const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
 import { play } from './sfx';
 
-const KEY = 'debut-save';
+
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
 /** 개발 전용 `?freeze`: 시계를 멈춤(화면 검사용). 직접 `window.__debutClock.step(분)`으로만 흘림. 배포판엔 없음. */
 const FREEZE = import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('freeze');
@@ -121,22 +121,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
 /** 불러오기 실패 알림(한 번만 보여 줌). */
-let loadNote: string | null = null;
-let loadedFresh = false; // 저장이 없어 새 판으로 시작(플레이 기록도 새로)
-function load(): GameState {
-  try {
-    const t = localStorage.getItem(KEY);
-    if (t) {
-      const g = deserialize(t);
-      // 예전 흐름(데뷔조 셀렉) 저장은 들어오자마자 새 판(4인 고정)으로 — 사용자 2026-12-12. 개발 모드(?dev)에서는 시험 판을 그대로 둠
-      if (DEV || !closedFlowError(g, R)) return g;
-      loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
-    }
-  } catch (e) {
-    console.warn('저장 불러오기 실패, 새로 시작', e);
-    loadNote = '예전 저장을 이어 쓸 수 없어 새 판을 시작했다.';
-  }
-  loadedFresh = true;
+function freshGame(): GameState {
   // 개발 모드 전용 `?seed=숫자` — 화면 검사가 매번 같은 판에서 시작하게(무작위로 막힌 일정 칸 때문에 흔들리지 않게)
   const devSeed = import.meta.env.MODE !== 'release' ? Number(new URLSearchParams(location.search).get('seed')) : NaN;
   return Number.isFinite(devSeed) && devSeed > 0 ? newStoryGame(devSeed) : newStoryGame();
@@ -151,7 +136,32 @@ class Keep extends Component<{ active: boolean; kind?: string; children?: Compon
 }
 
 export function App() {
-  const st = useRef<GameState>(load());
+  const [store] = useState(() => saveStore());
+  const [initial] = useState(() => store.read(g => DEV || !closedFlowError(g, R)));
+  if (initial.note === blocked) {
+    return <div class="wrap app solo-wrap"><main class="solo">
+      <section role="alert" style={{ padding: '24px' }}>
+        <p>{blocked}</p>
+        <button onClick={() => location.reload()}>다시 열기</button>
+        <button onClick={() => {
+          if (!confirm('기존 진행 기록과 백업을 모두 지울까요? 되돌릴 수 없어요.')) return;
+          store.replace();
+          if (store.write(freshGame())) alert(failed);
+          else location.reload();
+        }}>기록 지우고 새로 시작</button>
+      </section>
+    </main></div>;
+  }
+  return <Game store={store} initial={initial} />;
+}
+
+function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial: { state: GameState | null; note: string } }) {
+  const loadedFresh = !initial.state;
+  const [start] = useState(() => initial.state ?? freshGame());
+  const st = useRef(start);
+  const [notice, setNotice] = useState(initial.note);
+  const [warning, setWarning] = useState('');
+  const muted = useRef(false);
   useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
   useState(() => { if (loadedFresh) preloadNow(); }); // 새 판은 첫 화면이 프롤로그라 바로 받음(빈칸 줄이기)
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
@@ -171,8 +181,10 @@ export function App() {
   // 저장: 누른 일은 바로, 시계가 흐를 때(0.25초마다)는 모아서 1.5초에 한 번 — 저장 글이 커서(수백 KB) 매번 쓰면 느림. 창을 닫거나 숨길 때도 씀.
   const dirty = useRef(false);
   const save = () => {
-    dirty.current = false;
-    try { localStorage.setItem(KEY, serialize(st.current)); } catch { /* 저장 못 하는 환경이면 이번 창에서만 진행 */ }
+    const issue = store.write(st.current);
+    dirty.current = issue === failed;
+    if (!issue) muted.current = false;
+    setWarning(issue === limited && muted.current ? '' : issue);
   };
   const redraw = (now = true) => {
     st.current.lastReal = Date.now();
@@ -275,8 +287,19 @@ export function App() {
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
-  const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
+  const resetTo = (g: GameState) => { store.replace(); setNotice(''); st.current = g; seen.clear(); setReveal(null); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
+  const saveMessage = (warning || notice) && (
+    <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
+      {warning || notice}
+      <button style={{ display: 'block', minHeight: '44px', marginLeft: 'auto', color: 'inherit', background: 'transparent' }}
+        onClick={() => {
+          if (warning === failed) save();
+          else if (warning) { muted.current = true; setWarning(''); }
+          else setNotice('');
+        }}>{warning === failed ? '다시 저장' : '확인'}</button>
+    </section>
+  );
   const dev = DEV && (
     <details class="devdock">
       <summary>DEV</summary>
@@ -286,9 +309,8 @@ export function App() {
   if (s.opening?.stage === 'prologue') {
     return (
       <div class="wrap app solo-wrap">
-        {loadNote && <p class="hint">{loadNote}</p>}
         <main class="solo">{s.opening.t4 ? <Prologue4 s={s} run={run} /> : <Prologue run={run} />}</main>
-        {dev}
+        {dev}{saveMessage}
       </div>
     );
   }
@@ -297,7 +319,7 @@ export function App() {
       <div class="wrap app solo-wrap">
         <header class="sbar"><span class="sb-note">DAY 1 · 출근 첫날</span></header>
         <main class="solo sel-main">{fwPick(s, R) ? <FirstWeek s={s} run={run} go={goFw} /> : <Selection s={s} run={run} />}</main>
-        {dev}
+        {dev}{saveMessage}
       </div>
     );
   }
@@ -352,7 +374,7 @@ export function App() {
           <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
-      {dev}
+      {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
       {tab!=='today'&&!storePage&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
