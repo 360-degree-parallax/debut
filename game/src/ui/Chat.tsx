@@ -9,7 +9,7 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  CHAT, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+  CHAT, invitedGroup, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
 import { callReplyHint, callSkill, firstChoices, optionHint, replyHint, replySkill } from '../core/hint';
 import { Fx } from './Fx';
@@ -49,14 +49,14 @@ export { waitingCount as chatWaiting } from '../core/chat';
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
 export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [tab, setTab] = useState<LinkTab>('friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
+  const [tab, setTab] = useState<LinkTab>(s.day===0?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
   useEffect(() => { if (want) { setRoom(want.room); setCard(null); setFromHome(!!want.home); } }, [want?.n]);
   useEffect(() => { if (reset) { setRoom(null); setCard(null); setFromHome(false); } }, [reset]);
   const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   const open = chatOpen(s, R);
-  const groupLocked = !featureOpen(s, 'social', R);
+  const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
   const cardEl = card && isMember(s, card)
     ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
     : null;

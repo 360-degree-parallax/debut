@@ -1,3 +1,5 @@
+import {Pulse08} from '../FirstWeek08';
+import {pulseReadable} from '../../core/feed';
 // PULSE 하단 탭 화면(승인안 2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글. 글은 data/feed-ui.json pulse(자리글, Codex).
 // 엔진(core/feed.ts)의 view 함수 결과만 그림. 숨김 값 · 팬 성장 숫자는 쓰지 않음. 매니저는 좋아요 · 댓글을 달지 않음(반응은 읽기만).
 // 전체 화면 상세(글 · 팬 계정 · 검수 · 공식 글 · 사진첩)는 피드 위에 겹쳐 올림 — 피드는 그대로 남아 있어 뒤로 가면 탭 · 스크롤 자리가 그대로.
@@ -35,7 +37,7 @@ const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')
  * 기사(SCOOP)는 소셜 기능이 잠겨 있어도 열림.
  */
 export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; item: (m: Message) => ComponentChildren }) {
-  const [tab, setTab] = useState<Top>(open ? 'pulse' : 'scoop');
+  const [tab, setTab] = useState<Top>(pulseReadable(s,R) ? 'pulse' : 'scoop');
   const [stack, setStack] = useState<Screen[]>([]);
   const scrolls = useRef<Record<Top, number>>({ pulse: 0, buzz: 0, scoop: 0 });
   const listRef = useRef<HTMLDivElement>(null);
@@ -114,12 +116,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       <div class="bf-chips pu-subtabs" role="tablist" aria-label="PULSE">
         {TOPS.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} class={`t-${k}${tab === k ? ' on' : ''}`} onClick={() => go(k)}>
-            {TOP_LABEL[k]}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!open && k !== 'scoop' ? <TutorialLock day={lockDay} /> : null}
+            {TOP_LABEL[k]}{count[k] > 0 && <b class="cn">{count[k]}</b>}{!open && k !== 'scoop' && !(k==='pulse'&&pulseReadable(s,R)) ? <TutorialLock day={lockDay} /> : null}
           </button>
         ))}
       </div>
       <div class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
-        {!open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
+        {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
           : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><Buzz s={s} /></div>
           : tab === 'scoop' ? (
             <div class="pulse">
@@ -135,6 +137,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             <div class="pulse">
               {notice && <Notice n={notice} open={() => openNotice(notice)} />}
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
+                {s.firstWeek08 && (s.day===4 || (s.day>=7 && s.firstWeek08.draft && s.firstWeek08.decision!=='posted')) && <Pulse08 s={s} run={run}/>}
                 <ul class="feed-list pu-list">
                   {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
                   <PostList list={feedView(s, R, 'all')} empty={P.empty.feed} nav={nav} />

@@ -1,3 +1,5 @@
+import {firstWeekend,introCopy,materialLabel} from './first-week08';
+import week08 from '../../data/first-week08.json';
 // 첫 주(DAY 1~7) 대본 장면(Codex 대본 2026-12-12, docs/text-handoff/codex-day1~7-*.md). 화면 · 브라우저 API · 난수 없음 — 상태를 읽어 「어느 장면 · 어느 분기」만 고르고, 고른 답 · 장면 끝 기록만 저장한다.
 // 글 = data/tutorial-scenes.json(Codex 원문 그대로, 줄만 나눔). 분기 칸 = FixedState.flags(문자열 칸, 선택 · 없으면 기본 분기). 새 저장(FixedState.script)만 — 옛 저장 · 시험용 직접 시작은 예전 흐름 그대로.
 // 숨김 값(관계 · 기질 · 포텐 · 성공 확률 등)은 조건에도 글에도 쓰지 않는다. 조건은 실제로 일어난 일(기록 · 선택 · 게시 · 연락)만 읽는다.
@@ -167,7 +169,7 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     case 'ansB': return ans === 'front' && done;
     case 'ansC': return (ans === 'time' || ans === 'front') && !done;
     case 'ansD': return ans === 'read' || ans === 'none';
-    case 'roomok': return roomOk(st, R);
+    case 'roomok': return !!st.firstWeek08 || roomOk(st, R);
     case 'plannerKnows': return plannerKnows(st, R);
     case 'official:posted': return st.feed?.officialDay === st.day;
     case 'official:any': return st.feed?.officialDay != null && st.feed.officialDay < st.day;
@@ -305,6 +307,8 @@ function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
 }
 
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
+  if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
+  if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
@@ -333,6 +337,7 @@ export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
 const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined ? st.day >= sc.dayMin && (sc.dayMax === undefined || st.day <= sc.dayMax) : sc.day === st.day);
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
+  if (st.firstWeek08 && st.day>=5) return null;
   if (!scenesOn(st) || st.opening?.stage !== 'play' || fixedOfT(st)?.intro !== 'done' || busy(st)) return null;
   if (slot === 'morning') {
     if (st.phase !== 'morning' && st.phase !== 'queue') return null;
@@ -392,17 +397,21 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
+  if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[]}, st.day*1440+543);
+  if(st.firstWeek08 && id==='d3.files')introLog(st,'intro:files','T01',[['T01',`영상 11개 · 내부 공유　${st.group.name}_표승재.mp4`]]);
+  if(st.firstWeek08 && (id==='d3.shoot'||id==='d3.reshoot')){
+    st.firstWeek08.video=tutCond(st,R,'f:d3.shoot=go&shootok')||tutFlags(st)['d3.reshoot']==='1';
+  }
   if (view.rec) setFlag(st, `rec.${st.day}`, '1');
   return true;
 }
 // 첫날 밤에 읽은 내용과 선택한 답만 LINK에 보관. 혼잣말·다음 날의 연락 기회는 제외한다.
-function saveIntroThread(st: GameState, v: TutView): void {
+function saveIntroThread(st: GameState, v: TutView, at=absNow(st)): void {
   const chat = ensureChat(st);
   const id = 'intro:' + v.id;
   if (chat.threads.some(t => t.id === id)) return;
   const group = v.id === 'd1.group';
   const picked = v.choice?.options.find(o => o.id === v.choice?.picked);
-  const at = absNow(st);
   const lines: ChatLine[] = [...v.lines, ...(picked ? [{ who: 'manager', text: picked.label }, ...picked.lines] : []), ...v.after]
     .filter(l => l.who)
     .map(l => ({ from: l.who, at, text: l.text, ...(l.who === 'system' ? { kind: 'note' as const } : {}) }));
@@ -602,4 +611,37 @@ export function tutCallClose(st: GameState): void {
 export function tutCardGreet(st: GameState, id: string): string | null {
   const c = TS.cards[id];
   return c ? c[tutFlags(st)['d1.greet'] === 'A' ? 'A' : 'B'] ?? null : null;
+}
+
+// 공식 검수 요청과 별개인 첫 팀 소개. 승인 전까지 검색·게시·보상 대상이 아니다.
+export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'group'|'keep'){
+ const w=s.firstWeek08;
+ if(!w||s.day<2||firstWeekend(s)||w.decision==='posted')return;
+ if(action==='keep'){
+  if(s.day>=4&&w.draft)w.decision='keep';
+  return;
+ }
+ if(action==='profile'||action==='team'){
+  if((action==='team'&&!w.video)||action===w.draft)return;
+  w.draft=action;
+  delete w.review;
+  delete w.decision;
+  return;
+ }
+ if(!w.draft||s.day<3)return;
+ const key='intro:check:'+w.draft;
+ if(action==='ask'&&!w.review){
+  w.review='requested';
+  introLog(s,key,'group',[['manager',`${s.group.name} 첫 인사 · ${materialLabel(s)} 확인 부탁해.`],['T01','확인'],['T02','확인했습니다.'],['T20','확인했어요!']]);
+  introLog(s,key+':name','T03',[['T03','매니저님 저 이름이 틀렸어요'],['manager','어디? 남도하 맞는데?'],['T03','네 그 밑에요'],['manager','임재하?'],['T03','네'],['manager','그건 네가 맡았던 역할이잖아'],['T03','알아요'],['T03','근데 아까부터 다들 저거부터 읽어요']]);
+ }else if((action==='group'||action==='name')&&w.review==='requested'){
+  w.review=action==='group'?'team':'name';
+  introLog(s,key+':approved','T03',[['manager',action==='group'?'그럼 이번엔 이름만 쓰자.':'첫 줄을 네가 써 볼래?'],['T03',action==='group'?'확인했습니다.':introCopy(s)]]);
+ }
+}
+function introLog(s:GameState,id:string,room:string,rows:[string,string][]){
+ const chat=ensureChat(s),at=absNow(s),group=room==='group';
+ if(chat.threads.some(t=>t.id===id))return;
+ chat.threads.push({id,tpl:id,room,kind:group?'group':'member',members:group?s.members.map(m=>m.id):[room],at,
+   lines:rows.map(([from,text])=>({from,text,at})),turn:-1,status:'done',chosen:[],vars:{},read:true});
 }
