@@ -1,3 +1,4 @@
+import {recordSource,matches} from '../src/core/wordReview';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,F,R} from '../src/game';
 import {beginWeek08,placeJoint,firstWeekend} from '../src/core/first-week08';
@@ -51,6 +52,8 @@ it('초대 전에는 보류, 초대 완료와 재접속 뒤에는 한 번만 전
  expect(linkOpen(b,R)).toBe(true);
  expect(waitingCount(b)).toBe(1);expect(waitingRoom(b)).toBe('T20');
  expect(ringing(b)?.member).toBe('T20');
+ expect(b.chat!.threads.find(t=>t.id==='pending')?.at).toBe(b.minute);
+ expect(settleOverdue(b,R)).toBe(0);
  expect(b.chat!.threads.filter(t=>t.id==='intro:d1.group')).toHaveLength(1);
 });
 it('수요일 조기 입실은 무료이며 거절 분기가 남지 않는다',()=>{
@@ -103,4 +106,16 @@ it('팀 소개는 승인한 소재만 한 번 공개하고 소재 교체 시 재
  expect(act.feed.post(s,'intro08','plain','morning')).toBeTruthy();
  const posts=s.feed!.posts.filter(p=>p.kind==='official');
  expect(posts).toHaveLength(1);expect(posts[0]!.text).toContain('온새미 남도하입니다.');
+});
+it('토요일 기록은 재접속 후 월요일 두 번째 원고에서만 대응하는 단서로 인정한다',()=>{
+ const s=story();s.day=5;
+ expect(recordSource(s,'video',2)).toBe(true);
+ const b=deserialize(serialize(s));
+ act.endDay(b);act.endDay(b);
+ expect(b.day).toBe(7);
+ const uid='draft:second';
+ ensureFeed(b,R).tasks.push({uid,day:b.day,member:'T02',kind:'draft',item:40,status:'open',chosen:null});
+ expect(openTasks(b)[1]?.uid).toBe(uid);
+ expect(matches(b,uid,{source:'video',index:6})).toBe(true);
+ expect(matches(b,uid,{source:'schedule',index:6})).toBe(false);
 });

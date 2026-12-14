@@ -140,6 +140,12 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
 function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => void }) {
+  const modal=useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{
+    const node=modal.current!;
+    node.showModal();
+    return ()=>node.close();
+  },[]);
   const choice = v.choice;
   const answer = choice?.options.find(o => o.id === choice.picked);
   const log = useRef<HTMLDivElement>(null);
@@ -154,7 +160,7 @@ function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => vo
   }, [count, answer?.id]);
   const next = () => setCount(c => Math.min(messages.length, c + 1));
   return (
-    <section class="vn" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
+    <dialog ref={modal} onCancel={e=>e.preventDefault()} class="vn fw8-night" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
       <div class="chat chat-in" style={{ display: 'flex', width: '100%', maxWidth: 520, margin: 'auto', padding: 'max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
@@ -177,6 +183,6 @@ function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => vo
             : <button class="chat-opt" onClick={finish}>{v.end?.label}</button>}
         </div>
       </div>
-    </section>
+    </dialog>
   );
 }

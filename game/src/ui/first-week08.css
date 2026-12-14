@@ -26,3 +26,6 @@ dialog.fw8-dialog{border:0;padding:0;width:min(100vw,500px);max-width:100vw;max-
 .fw8-card>button.primary,.fw8-card .st-box button{width:100%}
 .fw8-personal{align-self:center;text-align:center;opacity:.6;font-size:12px}
 .fw8-grid .fw8-title{display:block;color:#f6f4f2}.fw8-grid .fw8-hint span,.fw8-grid .fw8-hint b{color:#251b18}
+dialog.fw8-night{padding:0;border:0;max-width:100%;width:min(100%,520px);height:100dvh;max-height:none;background:#101011;color:#f4f2ef;margin:auto}
+dialog.fw8-night::backdrop{background:#09090bf5}
+dialog.fw8-night .chat.chat-in{height:100%;min-height:0;flex-direction:column}

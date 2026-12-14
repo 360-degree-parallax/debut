@@ -411,6 +411,16 @@ function saveIntroThread(st: GameState, v: TutView, at=absNow(st)): void {
   const id = 'intro:' + v.id;
   if (chat.threads.some(t => t.id === id)) return;
   const group = v.id === 'd1.group';
+  // 첫날 보류한 대화는 초대를 읽은 시점부터 답장 시간을 센다.
+  if(group && st.day===0){
+    for(const t of chat.threads){
+      if(t.status!=='wait'||t.at>=at)continue;
+      const shift=at-t.at;
+      t.at=at;
+      for(const line of t.lines)line.at+=shift;
+    }
+    if(chat.call?.status==='ring')chat.call.at=Math.max(chat.call.at,at);
+  }
   const picked = v.choice?.options.find(o => o.id === v.choice?.picked);
   const lines: ChatLine[] = [...v.lines, ...(picked ? [{ who: 'manager', text: picked.label }, ...picked.lines] : []), ...v.after]
     .filter(l => l.who)
