@@ -182,6 +182,9 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   const costChange=editCost(s,w,candidate,R);
   const problem=costChange.error||issue(s,candidate,R);
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
+  if(s.day===1&&s.firstWeek08?.day2==='plan')return <div class="studio">
+    <WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit}
+      start={requestStart??startDay} blocked={notice}/>{error&&<p role="alert">{error}</p>}</div>;
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   return <div class="studio">
     {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}

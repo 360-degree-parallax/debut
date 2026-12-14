@@ -10,6 +10,23 @@ type Block={at:number;lines:string[]};
 export function practiceLog(start:number,manager:string,answer?:PracticeAnswer):PracticeLine[]{
   const log:PracticeLine[]=[];
   function append(blocks:Block[],until:number){
+    log.push(...timedLines(start,manager,blocks,until));
+  }
+  const q=practiceQuestion;
+  append(script.opening,q.at);
+  log.push({at:start+q.at,who:q.who,text:q.line});
+  if(!answer)return log;
+  log.push({at:start+q.at,who:manager,text:q[answer],kind:'receipt'});
+  append(answer==='yes'?script.film:script.watch,123);
+  append(script.morning,180);
+  append(script.noon,246);
+  append(answer==='yes'?script.filmReturn:script.watchReturn,257);
+  append(script.afternoon,420);
+  return log;
+}
+
+export function timedLines(start:number,manager:string,blocks:Block[],until:number){
+  const log:PracticeLine[]=[];
     blocks.forEach(({at,lines},i)=>{
       const duration=Math.min((blocks[i+1]?.at??until)-at,lines.length*2);
       const parts=lines.map(line=>{
@@ -25,16 +42,5 @@ export function practiceLog(start:number,manager:string,answer?:PracticeAnswer):
         elapsed+=weight;
       }
     });
-  }
-  const q=practiceQuestion;
-  append(script.opening,q.at);
-  log.push({at:start+q.at,who:q.who,text:q.line});
-  if(!answer)return log;
-  log.push({at:start+q.at,who:manager,text:q[answer],kind:'receipt'});
-  append(answer==='yes'?script.film:script.watch,123);
-  append(script.morning,180);
-  append(script.noon,246);
-  append(answer==='yes'?script.filmReturn:script.watchReturn,257);
-  append(script.afternoon,420);
   return log;
 }

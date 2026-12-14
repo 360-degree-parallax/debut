@@ -597,7 +597,17 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   const receipt = pendingWork(s);
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
-  if (peek && (handPlan || s.phase === 'night' || s.phase === 'running')) {
+  const mid=s.day===1&&s.firstWeek08?.day2;
+  if (mid==='result'||mid==='junhee') {
+    body=<div class="wf-night"><div class="ws day2-results">
+      <div class="ws-head"><small>11:00　·　오전 일정 완료</small><h2>합동 연습 결과</h2></div>
+      <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,
+        top:c.changes.filter(x=>x.label!=='신임'),more:0}))}/>
+      <div class="ws-actions"><button class="ws-go" disabled={mid!=='result'} onClick={()=>run(x=>{
+        if(x.day===1&&x.firstWeek08?.day2==='result')x.firstWeek08.day2='junhee';
+      })}>준희와 이야기하기　›</button></div>
+    </div></div>;
+  } else if (peek && (handPlan || s.phase === 'night' || s.phase === 'running')) {
     body = <div class="wf-pad"><MemberPeek s={s} id={peek} onBack={() => setPeek(null)} /></div>;
   } else if (subView) {
     body = (

@@ -191,12 +191,19 @@ export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   w.jobs=[n===0?{task:'field_escort',approach:'route',members:['T01']}:n===1?routine():{task:'train_joint',approach:'free',members:['T03','T20']}];
 }
 export function issue(s:GameState,w:StudioState,R:Rules){
-  return validate(s,w,R,capacity(s,R));
+  // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
+  const pm=s.day===1&&s.firstWeek08?.day2==='plan';
+  return validate(s,w,R,capacity(s,R)+(pm?R.hand.slotMinutes.am:0));
 }
 function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   if(!available(s,R)||w.day!==s.day||w.week!==weekNo(s)||w.started===s.day)return '시간표를 다시 열어 주세요.';
   const jobs=w.jobs;
   const joint=firstJoint(s,R);
+  const step=s.day===1&&s.firstWeek08?.day2;
+  if(step==='result'||step==='junhee')return '오전 연습 결과를 먼저 확인해 주세요.';
+  if(step==='plan'&&(jobs.length!==1||jobs[0]?.half!=='pm'))return '오후에 할 일을 하나 골라 주세요.';
+  if(joint&&s.day===1&&shortIntro(s)&&jobs[0]?.task===joint.job.task&&jobs[0].approach!=='order')
+    return '오늘 오전은 트레이너가 순서를 짚어요.';
   if(firstWeekend(s)||personalDay(s))return '주말은 개인 일정만 잡을 수 있어요.';
   if(joint && s.firstWeek08 && s.day===0 && jobs[0]?.card===joint.job.card &&
     (jobs.length!==2 || jobs[1]?.half!=='pm'||jobs[1].task!==joint.job.task ||jobs[1].members.join()!==joint.job.members.join()))
@@ -213,6 +220,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
+  if(step==='plan')free.push('co_report');
   for(const [i,j] of jobs.entries()){
     const t=taskDef(j.task),a=t&&approachOf(t,j.approach);
     if(!t||!a||!approachOpen(s,a,R))return '지금은 이 방식으로 진행할 수 없어요.';
@@ -298,6 +306,8 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
 export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   if(issue(s,w,R))return false;
+  const pm=s.day===1&&s.firstWeek08?.day2==='plan';
+  const split=interactive&&s.day===1&&shortIntro(s)&&!!firstJoint(s,R)&&w.jobs.length===1;
   const trial={...s,queue:[] as TaskOrder[]};
   const hand=s.hand!;
   const used=new Set<string>();
@@ -305,7 +315,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   for(const {job:j,start} of timetable(w.jobs,R)){
     if(enqueue(trial,j.task,j.approach,j.members,R))return false;
     const order=trial.queue.at(-1)!;
-    if(j.half==='pm')starts[order.uid]=s.minute+start;
+    if(j.half==='pm')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
@@ -315,7 +325,10 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
   for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
-  s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:w.jobs}});
+  if(split)s.firstWeek08!.day2='training';
+  if(pm)s.firstWeek08!.day2='afternoon';
+  const actual=pm?[...(w.actual?.[1]??[]),...w.jobs]:w.jobs;
+  s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
   trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);
   s.queue=trial.queue;s.phase='queue';
   return true;
