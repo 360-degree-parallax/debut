@@ -1,3 +1,4 @@
+import { fieldScene, fieldScore, respondField, type FieldChoice } from './project-field';
 import { castingEncounter, appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
 export { bookedMember } from './project-casting';
 import rules from '../../config/rules.json';
@@ -112,6 +113,14 @@ export function assignmentAt(st:GameState, day:number) {
   if (!job) return;
   return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:castingBrief(st,month,job.id)};
 }
+export function currentField(s:GameState) {
+  return fieldScene(s,assignmentAt(s,s.day));
+}
+
+export function chooseField(s:GameState,day:number,choice:FieldChoice) {
+  return s.day===day && respondField(s,currentField(s),choice);
+}
+
 // 전날 실제로 끝난 계약의 선택을 한 번만 이어 쓴다. 관계 효과는 선택 시 이미 적용됐다.
 function sendCastingFollowup(st:GameState) {
   const day=st.day-1;
@@ -138,7 +147,7 @@ export function completeAssignment(st:GameState) {
   st.processed.push(id);
   const m=st.members.find(row=>row.id===job.member)!;
   const skill=market.performanceSkill[job.id as keyof typeof market.performanceSkill] as keyof typeof m.skills;
-  const score=(m.skills[skill]+appeal(st,job.id,m.id))/2;
+  const score=(m.skills[skill]+appeal(st,job.id,m.id))/2+fieldScore(st,st.day);
   const hit=score>=market.performanceAt;
   const month=Math.floor(st.day/rules.idol.monthDays.value)+1;
   if(hit) st.processed.push(`personal:hit:${month}:${job.id}:${m.id}:${score}`);
