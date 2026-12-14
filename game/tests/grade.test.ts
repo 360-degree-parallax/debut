@@ -113,3 +113,30 @@ describe('고정 4인 시작 실력(opening.fixed4Start)', () => {
     }
   });
 });
+
+describe('사용자 2026-12-14 밸런스: 매력 현장 성장 · 900점 위 둔화', () => {
+  const mk = () => { const st = newOpeningGame(5, R, F, 'fixed4'); finishPrologue(st, 'x', 'f', 'nerve', R, F); st.day = 30; return st; };
+  it('값', () => {
+    expect(R.growth.innateFactor.allure).toBe(0.3);
+    expect(R.growth.fieldFactor!.allure).toBe(1);
+    expect(R.growth.top).toEqual({ from: 90, factor: 0.7 });
+    expect(R.growth.motivationFactor).toMatchObject({ at0: 0.5, at100: 1.5 });
+  });
+  it('매력: 연습 경로는 innateFactor 0.3, 현장 경로는 fieldFactor 1 (배율 3.33배)', () => {
+    const st = mk();
+    const practice = growthAmount(st, 'T03', 'allure', 1, R);
+    const field = growthAmount(st, 'T03', 'allure', 1, R, true);
+    expect(field / practice).toBeCloseTo(1 / 0.3, 10);
+    // 다른 축은 현장 값이 없으면 같음
+    expect(growthAmount(st, 'T03', 'vocal', 1, R, true)).toBe(growthAmount(st, 'T03', 'vocal', 1, R));
+  });
+  it('내부 90(화면 900) 이상이면 성장에 0.7을 곱함 · 89.9는 안 곱함', () => {
+    const st = mk();
+    const m = st.members.find((x) => x.id === 'T01')!;
+    m.potential.ceiling.vocal = 100;
+    m.skills.vocal = 89.9; const lo = growthAmount(st, 'T01', 'vocal', 1, R);
+    m.skills.vocal = 90; const hi = growthAmount(st, 'T01', 'vocal', 1, R);
+    const c = m.potential.ceiling.vocal;
+    expect(hi / lo).toBeCloseTo(0.7 * ((c - 90) / (c - 89.9)), 6);
+  });
+});

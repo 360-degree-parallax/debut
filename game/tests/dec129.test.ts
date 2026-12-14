@@ -279,3 +279,24 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     }
   });
 });
+
+describe('사용자 2026-12-14 밸런스: 외부 레슨 주 2회 한도', () => {
+  it('값 · 이번 주 둘을 마치면 레슨 줄은 이유 limit으로 닫히고 다른 줄은 안 닫힘', () => {
+    expect(R.support.lesson.perWeek).toBe(2);
+    const st = ready();
+    expect(st.phase).toBe('morning');
+    const w0 = Math.floor(st.day / 7) * 7;
+    const lesson = () => programsFor(st, R, 'am').find((p) => p.task === 'lesson_ext')!;
+    expect(lesson().why).toBeNull();
+    st.processed.push(`d${w0}:lesson_ext.am`);
+    expect(lesson().why).toBeNull(); // 한 번 썼으면 아직 한 번 남음
+    st.processed.push(`d${w0}:lesson_ext.pm`);
+    expect(lesson().why).toBe('limit');
+    expect(lesson().ok).toBe(false);
+    expect(programsFor(st, R, 'am').filter((p) => p.task !== 'lesson_ext' && p.why === 'limit')).toEqual([]);
+    // 지난 주 기록은 안 셈
+    st.processed.length = 0;
+    st.processed.push(`d${w0 - 1}:lesson_ext.am`, `d${w0 - 2}:lesson_ext.pm`);
+    expect(lesson().why).toBeNull();
+  });
+});

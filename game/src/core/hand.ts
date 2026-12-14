@@ -53,7 +53,7 @@ interface HandData {
 }
 export const HAND_DATA = handJson as unknown as HandData;
 /** DEC-129 돈으로 사는 일 화면 글(data/support.json, 자리글). */
-export const SUPPORT_TEXT = supportJson as unknown as { programNote: Record<string, string>; ui: { noMoney: string; onLeave: string } };
+export const SUPPORT_TEXT = supportJson as unknown as { programNote: Record<string, string>; ui: { noMoney: string; onLeave: string; lessonLimit: string } };
 export const SLOTS: SlotId[] = ['am', 'pm'];
 export const SLOT_NAME: Record<SlotId, string> = { am: '오전', pm: '오후' };
 export const KIND_NAME: Record<CardKind, string> = { urgent: '급한 일', grow: '키우기', chance: '기회' };
@@ -452,7 +452,7 @@ export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): b
   const h = handOf(st);
   const c = cardOf(st, uid);
   if (!planning(st) || !c || isLocked(st, slot)) return false;
-  if (!canAfford(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
+  if (!canAfford(st, R, c.task, slot) || lessonFull(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };
   return true;
@@ -472,7 +472,7 @@ export interface ProgramView {
   ok: boolean;
   /** DEC-129 돈이 드는 줄이면 한 번 값(원), 아니면 0 */
   cost: number;
-  why: 'member' | 'money' | null;
+  why: 'member' | 'money' | 'limit' | null;
 }
 /** DEC-129 돈으로 사는 줄(레슨 · 케어)이 보이는 때: 기능이 열린 뒤 · 새 저장 · 활동기 하루 모드(손패가 쓰이는 때). */
 export const supportOpen = (st: GameState, R: Rules): boolean => handActive(st, R) && featureOpen(st, R.support.openFeature as Feature, R);
@@ -489,6 +489,22 @@ export function plannedSpend(st: GameState, R: Rules, except?: SlotId): number {
   return sum;
 }
 /** 돈을 쓰고도 잔고가 minBalance 아래로 안 내려가나(칸 하나를 바꾸는 중이면 except로 그 칸은 뺌). */
+/** 이번 주(7일 묶음) 마친 외부 레슨 수 + 오늘 다른 칸에 이미 건 수(except 칸은 뺌). */
+export function lessonsUsed(st: GameState, R: Rules, except?: SlotId): number {
+  const w0 = Math.floor(st.day / 7) * 7;
+  let n = 0;
+  for (const p of st.processed) {
+    const m = /^d(\d+):lesson_ext\./.exec(p);
+    if (m && Number(m[1]) >= w0 && Number(m[1]) <= st.day && !(Number(m[1]) === st.day && st.phase !== 'morning')) n++;
+  }
+  for (const slot of SLOTS) {
+    if (slot === except || !st.hand?.slots[slot]) continue;
+    if (slotOrder(st, slot, R)?.task === 'lesson_ext') n++;
+  }
+  return n;
+}
+/** 외부 레슨 주간 한도(rules support.lesson.perWeek)가 찼나. 다른 업무는 늘 false. */
+export const lessonFull = (st: GameState, R: Rules, task: string, except?: SlotId): boolean => task === 'lesson_ext' && lessonsUsed(st, R, except) >= R.support.lesson.perWeek;
 export const canAfford = (st: GameState, R: Rules, task: string, except?: SlotId): boolean => {
   const c = taskCost(task, R);
   return c <= 0 || st.company.balance - plannedSpend(st, R, except) - c >= R.support.minBalance;
@@ -517,7 +533,7 @@ export function programsFor(st: GameState, R: Rules, slot?: SlotId): ProgramView
     if (!t) continue;
     const enough = st.members.length >= t.arity;
     const cost = taskCost(d.task, R);
-    const why = !enough ? 'member' : !canAfford(st, R, d.task, slot) ? 'money' : null;
+    const why = !enough ? 'member' : lessonFull(st, R, d.task, slot) ? 'limit' : !canAfford(st, R, d.task, slot) ? 'money' : null;
     out.push({ id: d.id, task: d.task, approach: d.approach, name: t.name, cat: catOf(d.task), arity: t.arity, ok: !why, cost, why });
   }
   return out;

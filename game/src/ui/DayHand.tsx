@@ -492,7 +492,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
         list = progs.map((d) => {
           const o = d.arity === 0 ? { task: d.task, approach: defaultApproach(s, d.task, d.approach, R) ?? d.approach, members: [] as string[] } : null;
           return {
-            key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.why === 'member' ? HAND_DATA.ui.noMember : d.why === 'money' ? SUPPORT_TEXT.ui.noMoney : HAND_DATA.programNote[d.id] ?? SUPPORT_TEXT.programNote[d.id], disabled: !d.ok,
+            key: d.id, kind: 'program', cat: CAT_NAME[d.cat], label: d.name, sub: d.why === 'member' ? HAND_DATA.ui.noMember : d.why === 'money' ? SUPPORT_TEXT.ui.noMoney : d.why === 'limit' ? SUPPORT_TEXT.ui.lessonLimit : HAND_DATA.programNote[d.id] ?? SUPPORT_TEXT.programNote[d.id], disabled: !d.ok,
             fx: o ? taskHint(s, d.task, o.approach, [], R) : undefined,
             prev: o ? previewOrder(s, o, R, pg.slot) : null, meta: d.cost > 0 ? money(d.cost) : o && !taskDef(d.task)?.nocheck ? gutText(previewOrder(s, o, R, pg.slot)?.chance ?? 0) : undefined,
             on: () => (d.arity === 0 ? place(d, []) : setProg({ slot: pg.slot, id: d.id, picked: [] })),
