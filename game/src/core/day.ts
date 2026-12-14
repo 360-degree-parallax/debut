@@ -1,3 +1,4 @@
+import { deliverFollowups } from './fandom-followup';
 import {completeStudy} from './week-plan';
 import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
@@ -204,6 +205,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   st.running = null;
   st.minute = R.dayStartMinute;
   st.phase = 'morning';
+  deliverFollowups(st);
   const cp = st.checkpoint;
   if (st.opening) {
     const lines = openingNight(st, R, F); // 창업 판: 월말 두 번 + 데뷔 평가(DEC-077)

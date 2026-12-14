@@ -144,3 +144,13 @@
 .rv-intervene button{min-height:44px;white-space:normal;word-break:keep-all;text-align:left;line-height:1.55;padding:10px 12px}
 .rv-intervene small{color:var(--t-muted)}
 .rv-response p:first-child{font-family:inherit;margin:0 0 12px}
+
+.rv-field{line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.rv-field h2{margin:4px 0 14px;font-size:1.24rem}
+.rv-field p{margin:8px 0;font-family:var(--font-serif)}
+.rv-field small{display:block;font-family:var(--font-num);color:var(--t-muted)}
+.rv-field-member{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:12px;background:var(--t-surface);border:1px solid var(--t-line-strong);border-radius:var(--r-sm)}
+.rv-field-member>div{min-width:0}
+.rv-field-member p{margin:3px 0 0}
+.rv-field button small{margin-top:4px}
+.rv-field .primary{min-height:44px}
