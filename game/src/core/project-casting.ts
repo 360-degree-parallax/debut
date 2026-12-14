@@ -1,3 +1,4 @@
+import followups from '../../data/casting-followups.json';
 import interventions from '../../data/casting-interventions.json';
 import encounters from '../../data/casting-pairs.json';
 import scripts from '../../data/project-casting.json';
@@ -87,7 +88,9 @@ export function castingEncounter(s:GameState,month:number,extra=false) {
   const options=interventions[key];
   const decision='personal:response:'+id+':';
   const chosen=options.find(o=>s.processed.includes(decision+o.id));
-  return {title,lines,peer,member,options,chosen,decision};
+  const replies:Record<string,{sender:string;lines:string[]}>=followups[key];
+  const followup=chosen && replies[chosen.id];
+  return {title,lines,peer,member,options,chosen,decision,followup};
 }
 
 // 대면 장면은 계약을 바꾸지 않는다. 응답은 해당 월의 열린 노트북에서 한 번만 받는다.

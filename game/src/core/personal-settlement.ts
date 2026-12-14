@@ -1,4 +1,4 @@
-import { appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
+import { castingEncounter, appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
 export { bookedMember } from './project-casting';
 import rules from '../../config/rules.json';
 import type { GameState, MonthReport } from './model';
@@ -112,7 +112,25 @@ export function assignmentAt(st:GameState, day:number) {
   if (!job) return;
   return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:castingBrief(st,month,job.id)};
 }
+// 전날 실제로 끝난 계약의 선택을 한 번만 이어 쓴다. 관계 효과는 선택 시 이미 적용됐다.
+function sendCastingFollowup(st:GameState) {
+  const day=st.day-1;
+  if(day<0 || !dates.includes(day%rules.idol.monthDays.value+1)) return;
+  const id='personal:followup:'+day;
+  if(st.processed.includes(id) || !st.processed.includes('personal:work:'+day)) return;
+  const job=assignmentAt(st,day);
+  if(!job) return;
+  const month=Math.floor(day/rules.idol.monthDays.value);
+  const scene=castingEncounter(st,month,job.extra);
+  if(!scene?.followup || !st.members.some(m=>m.id===scene.peer)) return;
+  const {sender,lines}=scene.followup;
+  st.processed.push(id);
+  lines.forEach((text,i)=>st.inbox.push({id:id+':'+i,day:st.day,minute:st.minute,channel:'dm',
+    from:sender,to:'manager',text,read:false}));
+}
+
 export function completeAssignment(st:GameState) {
+  sendCastingFollowup(st);
   const job=assignmentAt(st,st.day);
   if (!job) return;
   const id='personal:work:'+st.day;
