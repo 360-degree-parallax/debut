@@ -1,3 +1,4 @@
+import {DormStoryBody} from './DormStoryArt';
 import { PracticeStill } from './StoryStill';
 import { answerStory, openStory, selectStory, tonight } from '../core/studio-events';
 import './studio-events.css';
@@ -141,7 +142,7 @@ function StudioEvent({s,run}:{s:GameState;run:Run}){
   return <section class="se-card" aria-label="퇴근 전 한 장면">
     <header><small>{e.parent?'지난 이야기의 뒷일':'퇴근 전'}　/　{member?.name??'업무 수첩'}</small></header>
     {!current?<button class="se-open" onClick={()=>run(x=>{openStory(x,R)})}>{e.title}<span>읽기　›</span></button>:
-      <><strong>{e.title}</strong><p>{e.body}</p>
+      <><strong>{e.title}</strong><DormStoryBody entry={e} log={s.studio?.stories}/>
         {answer?<div class="se-response" aria-live="polite"><small>{answer.label}</small><p>{answer.result}</p></div>:
           e.options?.map((a,i)=><button key={a.label} onClick={()=>run(x=>{answerStory(x,e.id,e.source,i)})}>{a.label}</button>)}
         {e.options&&!answer&&<small>선택 없이 하루를 마치면 이 이야기는 여기서 끝나요.</small>}

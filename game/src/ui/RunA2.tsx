@@ -1,3 +1,4 @@
+import {PracticeNext} from './PracticeNext';
 import { taskStill } from './StoryArt';
 import { Still, PracticeStill } from './StoryStill';
 import {bindReader,hasPracticeScript,readingMs,readingPage} from './practice-reading';
@@ -111,6 +112,7 @@ export function RunA2({s,run,onPick}:Props){
     : morning && jobs[index]?.half==='am' ? practiceCue('second',s.minute-R.dayStartMinute)
     : dialogue && c ? practiceCue('first',s.minute-c.at+practiceQuestion.at,c.answer)
     : undefined;
+  const holding=useRef(false);
   const remaining=useRef(0);
   useLayoutEffect(()=>{
     remaining.current=reading && last?.at===minute && !last.kind ? readingMs(last.text) + 250 : 0;
@@ -125,7 +127,7 @@ export function RunA2({s,run,onPick}:Props){
   useLayoutEffect(()=>{
     if(!tutorial)return;
     return bindReader(s,limit=>{
-      if(document.hidden || w.paused || pending || s.running!==r || s.minute!==minute)return 0;
+      if(holding.current || document.hidden || w.paused || pending || s.running!==r || s.minute!==minute)return 0;
       if(!reading)return Math.min(limit,waiting?r.startedAt-minute:r.endsAt-minute);
       if(!follow.current)return 0;
       remaining.current-=250;
@@ -201,7 +203,9 @@ export function RunA2({s,run,onPick}:Props){
     </div>
     <footer class={reading?"reading":undefined}>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
       <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>
-      {reading&&<button class="a2-next" onClick={nextLine}>{away?'최신 대화':more||nextAt<r.endsAt?'다음 대사 ›':jobs[index+1]?'다음 일정 ›':'결과 보기 ›'}</button>}
+      {reading&&<PracticeNext key={r.order.uid} holding={holding} next={nextLine}
+        repeatable={!away && (more||nextAt<r.endsAt)}
+        label={away?'최신 대화':more||nextAt<r.endsAt?'다음 대사 ›':jobs[index+1]?'다음 일정 ›':'결과 보기 ›'}/>}
       <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,r.endsAt-x.minute)})}>{reading?'건너뛰기 »':'이번 업무 건너뛰기　›'}</button>
     </>}</footer>
   </section>
