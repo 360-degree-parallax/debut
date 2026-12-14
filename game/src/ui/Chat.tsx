@@ -81,7 +81,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   }}/>;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink run={run} page={fan.chosen.length} back={leave}/>;
-  if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
   return (
@@ -154,6 +154,11 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)
   const sunThread=room==='T20'&&sundayEvening(s)?ticketThread(s):undefined;
   const pendingTicket=!!sunThread&&!sunThread.chosen.length;
+  // 이번에 연 정기권 대화는 마지막 말풍선까지 독립적으로 보여 준다.
+  // 방을 나갔다 들어오면 원래 기다리던 답장을 그대로 이어갈 수 있다.
+  const [openedTicket,setOpenedTicket]=useState(pendingTicket);
+  useEffect(()=>{if(pendingTicket)setOpenedTicket(true)},[pendingTicket]);
+  const inTicket=!!sunThread&&(pendingTicket||openedTicket);
   const fresh = unreadCount(s, room) + msgs.filter((m) => !m.read && !m.incident).length + (prof && !prof.seen ? 1 : 0);
   useEffect(() => {
     if (fresh||sunThread?.lines.length===1) run((x) => {
@@ -165,7 +170,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   useEffect(()=>{
     const log=logRef.current;
     if(!log)return;
-    const first=sunThread&&log.querySelector(pendingTicket?'.ticket-start':'.ticket-reply');
+    const first=inTicket&&log.querySelector(pendingTicket?'.ticket-start':'.ticket-reply');
     if(first){
       log.scrollTop+=first.getBoundingClientRect().top-log.getBoundingClientRect().top;
       return;
@@ -293,8 +298,9 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         </>}
       </div>}
       {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
-      {(opts.length > 0 || incs.length > 0) && (
+      {!inTicket && (opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">
+          {sunThread && waiting && opts.length>0 && <small>이전 톡에 답장 · {waiting.lines.at(-1)?.text}</small>}
           {incs.map((inc) => (
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
@@ -330,7 +336,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         </div>
       )}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
-      {!pendingTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
+      {!inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
   );
 }

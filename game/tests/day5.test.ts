@@ -1,3 +1,4 @@
+import {introRole,introCopy} from '../src/core/first-week08';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,F,R} from '../src/game';
 import {beginTutorialB} from '../src/core/tutorial-b';
@@ -88,4 +89,17 @@ it('튜토리얼을 건너뛰면 첫 인사에 일반 댓글 유지',()=>{
  const s=fridayGame();s.opening!.skipTips=true;
  expect(act.feed.post(s,'intro08','plain','morning')).toBeNull();
  expect(s.feed!.posts.find(x=>x.kind==='official')!.lines).not.toContain(friday.comments[0]);
+});
+
+it.each(['group','name'] as const)('도하가 지적한 배역명은 검수 뒤 사라진다 · %s',answer=>{
+ const s=fridayGame(),w=s.firstWeek08!;
+ w.video=true;
+ editIntro(s,'team');
+ expect(introRole(w,'T03')).toBe('임재하');
+ editIntro(s,'ask');
+ expect(introRole(w,'T03')).toBe('임재하');
+ expect(introRole(w,'T02')).toBeNull();
+ editIntro(s,answer);
+ expect(introRole(w,'T03')).toBeNull();
+ expect(introCopy(s)).toBe(answer==='group'?`안녕하세요, ${s.group.name}입니다!`:`${s.group.name} 남도하입니다.`);
 });

@@ -4,7 +4,7 @@ import type {GameState} from '../core/model';
 import type {Job,StudioState} from '../core/studio';
 import {issue} from '../core/studio';
 import {PersonalWeekend} from './PersonalWeekend';
-import {introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
+import {introRole,introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
 import {FaceCrop} from './DayParts';
 import {WeekGrid} from './WeekGrid';
 import {act,R} from '../game';
@@ -62,12 +62,17 @@ export function Pulse08({s,run}:SceneProps){
  const edit=(action:Parameters<typeof editIntro>[1])=>run(x=>editIntro(x,action));
  const post=(time:'morning'|'evening')=>run(x=>act.feed.post(x,'intro08','plain',time));
  const assets=w.reference==='face'?['profile','team'] as const:['team','profile'] as const;
+ const role=introRole(w,'T03');
  const saved=w.decision==='keep'&&s.day===4;
  if(w.decision==='posted')return null;
  return <article class="fw8-card">
   <header><b>{s.company.name}</b><em>{s.day===0?'읽기 전용':w.review?'팀 확인':'나만 보기'}</em></header>
   <h2>{s.group.name}　{s.day<2?'연습실 공지':'첫 인사'}</h2>
-  <div class="fw8-actions">{s.members.map(m=><span key={m.id}><FaceCrop id={m.id} size={48}/>{m.name}</span>)}</div>
+  <div class="fw8-actions">{s.members.map(m=><span key={m.id} style={{alignContent:'start'}}>
+    <FaceCrop id={m.id} size={48}/><span>{m.name}
+      {m.id==='T03'&&role&&<em style={{display:'block'}}>〈{role} 역〉</em>}
+    </span>
+  </span>)}</div>
   {s.day===0?<p>연습실 이전 안내 · 오늘부터 새 연습실을 사용합니다.</p>:s.day===1?<>
     <p>연습 영상에서 먼저 볼 부분을 저장해 두세요.</p>
     <div class="fw8-actions">{(['full','face'] as const).map(id=><button key={id} aria-pressed={w.reference===id}
@@ -81,7 +86,8 @@ export function Pulse08({s,run}:SceneProps){
     {s.day>=3&&w.draft&&!w.review&&<button class="primary" onClick={()=>edit('ask')}>LINK로 팀에 확인받기</button>}
     {w.review==='requested'&&<>
       <b>남도하　“매니저님 저 이름이 틀렸어요”</b>
-      <p>“근데 아까부터 다들 저거부터 읽어요”</p>
+      <p>나　“{role}?”</p>
+      <p>남도하　“네”<br/>“근데 아까부터 다들 저거부터 읽어요”</p>
       <div class="fw8-actions"><button onClick={()=>edit('group')}>그럼 이번엔 이름만 쓰자.</button><button onClick={()=>edit('name')}>첫 줄을 네가 써 볼래?</button></div>
     </>}
     {introReady(s)&&officialLeft(s,R)>0&&<div class="fw8-actions">

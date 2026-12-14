@@ -195,8 +195,8 @@
   text-shadow:0 1px 4px #141414,0 0 8px #141414aa; pointer-events:none;
 }
 
-/* 수요일 영상 확인 · 퇴근. 인물과 수첩 사이에 본문을 위한 행을 확보한다. */
-.sl:is([data-scene="d3.files"],[data-scene="d3.night"]) {
+/* 수요일 영상 확인 · 퇴근, 목요일 아침. 인물과 수첩 사이에 본문을 위한 행을 확보한다. */
+.sl:is([data-scene="d3.files"],[data-scene="d3.night"],[data-scene="d4.morning"]) {
   .sl-reading.note .sl-name:empty, .sl-past {display:none}
   .sl-col {display:grid;grid-template-rows:var(--picture, 4%) calc(var(--foot) - var(--picture, 4%)) 1fr;clip-path:none}
   .sl-reading {
@@ -207,7 +207,7 @@
   .vn-next,.sl-reading.is-long + .vn-next {top:auto;bottom:calc(100% - var(--foot))}
 }
 @media(max-width:767px) and (min-height:491px){
-  .sl:is([data-scene="d3.files"],[data-scene="d3.night"]) {
+  .sl:is([data-scene="d3.files"],[data-scene="d3.night"],[data-scene="d4.morning"]) {
     .sl-base {--foot:66%;--picture:min(47%,calc(var(--foot) - 155px))}
     .sl-stage {height:var(--picture);mask-image:linear-gradient(black 72%,transparent 100%)}
     .sl-fig {height:83%;bottom:0}
