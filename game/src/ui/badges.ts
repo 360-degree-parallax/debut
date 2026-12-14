@@ -1,3 +1,4 @@
+import {arrived,linkOpen} from '../core/chat';
 // 알림 배지 분류(한 곳). 종류는 둘뿐:
 //  · 행동 배지(action) = 플레이어의 답·결정을 기다리는 것 → 빨간 숫자(9 넘으면 「9+」)
 //  · 정보 점(dot)      = 새로 왔지만 답할 것은 없는 것 → 숫자 없는 작은 점(중립색)
@@ -31,11 +32,12 @@ export const mailBadge = (s: GameState, chs: Chs): Badge => badgeOf(openIncident
 
 /** 하단 LINK(채팅) 탭: 답 기다리는 톡 · 사건 연락 · 울리는 전화 = 행동 / 안 읽은 톡 = 점. */
 export function chatTabBadge(s: GameState): Badge {
+  if(!linkOpen(s,R)) return null;
   return badgeOf(waitingCount(s) + openIncidentCount(s, ['dm', 'group']) + (ringing(s) ? 1 : 0), unreadMail(s, ['dm', 'group']) + unreadCount(s));
 }
 /** 방 한 줄: 그 방에 답할 톡이 있으면 숫자, 안 읽기만 하면 점. */
 export function roomBadge(s: GameState, room: string, unread: number): Badge {
-  const waits = (s.chat?.threads ?? []).filter((t) => t.room === room && t.status === 'wait' && t.kind !== 'call' && t.kind !== 'group').length;
+  const waits = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s,t) && t.status === 'wait' && t.kind !== 'call' && t.kind !== 'group').length;
   const inc = new Set(s.inbox.filter((m) => m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)).map((m) => m.incident));
   const incOpen = s.incidents.filter((i) => i.status === 'open' && inc.has(i.uid)).length;
   return badgeOf(waits + incOpen, unread);

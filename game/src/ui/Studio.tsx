@@ -1,5 +1,6 @@
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
+import {FirstGrid} from './FirstWeek08';
 import {WeekGrid} from './WeekGrid';
 import {tutGet} from '../core/tutscene';
 import {TutScene} from './TutScene';
@@ -177,6 +178,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
   const candidate=edit?{...w,jobs:add?[...jobs,edit]:[edit]}:w;
   const problem=issue(s,candidate,R);
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
+  if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   return <div class="studio">
     {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
     <section class="st-sec st-today" aria-label="오늘">

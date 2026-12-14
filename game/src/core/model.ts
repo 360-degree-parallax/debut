@@ -280,6 +280,7 @@ export interface BookSeen { id: string; day: number }
 export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
 
 export interface GameState {
+  firstWeek08?: import('./first-week08').FirstWeek08;
   version: number;
   rng: number; // 시드 난수 상태
   day: number; // 0부터

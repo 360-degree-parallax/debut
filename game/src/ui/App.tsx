@@ -1,3 +1,5 @@
+import {Weekend08} from './FirstWeek08';
+import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
@@ -257,7 +259,7 @@ export function App() {
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const urgent = open.find((i) => i.blocking);
-  const count: Record<Tab, Badge> = { today: null, chat: linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -309,7 +311,7 @@ export function App() {
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
-    : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => goFw({ tab: 'chat', room, focus: null })} />
+    : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
     : pick.modal === 'mock' ? <MockEval s={s} run={run} />
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
@@ -338,7 +340,7 @@ export function App() {
         </aside>
       </main>
       {dev}
-      <Coach s={s} run={run} />
+      {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
       {tab!=='today'&&!storePage&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
@@ -346,7 +348,7 @@ export function App() {
           return (
             <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
-              {locked ? <TutorialLock day={unlockDay(s, 'link', R)} /> : <BadgeMark b={count[t]} />}
+              {locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
           );
         })}
@@ -376,7 +378,7 @@ export function App() {
         : urgent
         ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
-        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => goFw({ tab: 'chat', room, focus: null })} />}
+        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : !chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />}
     </div>
   );
 }
@@ -444,6 +446,7 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 
 // ── 오늘 ───────────────────────────────────────────
 function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[]; home: HomeLinks }) {
+  if(firstWeekend(s))return <Weekend08 s={s} run={run}/>;
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();

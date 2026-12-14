@@ -1,3 +1,5 @@
+import {RULES} from './config';
+import {firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
 // SNS · 팬 반응(DEC-087, 08-spec/systems/con-05-sns.md). 화면 · 브라우저 API를 쓰지 않는다.
 // PULSE(공개 · 글 세 종류: 공식 · 멤버 · 팬 계정) · BUZZ(팬 커뮤니티: 핫게 · 실시간 키워드) · 팬 계정 8(숨은 마음).
 // - 숫자(좋아요 · 댓글 · 추천)는 난수가 아니라 상태에서 계산: 팔로워(팬덤 · 인기) × 시각 배율 × 여론 배율 × 그날 화제.
@@ -100,6 +102,8 @@ export function ensureFeed(st: GameState, R: Rules): FeedState {
 }
 
 /** 소식 탭 PULSE · BUZZ가 열렸는지: 멤버가 있고 첫 주 단톡이 열리는 날부터(창업 판). */
+export const pulseReadable = (s:GameState,R:Rules) => feedOpen(s,R) || (!!s.firstWeek08 && s.opening?.stage==='play');
+export const reviewOpen = (s:GameState,R:Rules) => feedOpen(s,R) && !firstWeekend(s);
 export function feedOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && featureOpen(st, 'social', R);
 }
@@ -356,7 +360,7 @@ export function moments(st: GameState): Moment[] {
 }
 
 export function officialLeft(st: GameState, R: Rules): number {
-  return feedOpen(st, R) && ensureFeed(st, R).officialDay !== st.day ? R.feed.perDay.official : 0;
+  return reviewOpen(st, R) && ensureFeed(st, R).officialDay !== st.day ? R.feed.perDay.official : 0;
 }
 /** 지난 시각은 못 고름(아침은 하루 시작 전까지만). */
 export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
@@ -365,7 +369,9 @@ export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
 
 /** 올리면 실제로 나올 공식 글(같은 시드 · 같은 문구): 사진 · 말투가 정해지면 글 · 사진 속 지친 멤버 · 신호 종류가 정해짐. 올리기와 미리보기가 같이 씀. */
 function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
-  const mo = moments(st).find((x) => x.key === photo);
+  const intro=photo==='intro08';
+  if(intro&&!introReady(st))return null;
+  const mo = intro?{key:photo,member:null,label:materialLabel(st)}:moments(st).find((x) => x.key === photo);
   if (!mo) return null;
   // 사진 속 멤버(단체면 가장 지친 사람)가 지쳤는지
   const inPhoto = mo.member ? st.members.filter((m) => m.id === mo.member) : st.members;
@@ -373,7 +379,7 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const kind = tiredOne ? (tone === 'bright' ? 'official_tired' : tone === 'update' ? 'official_honest' : 'official_good') : 'official_good';
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
-  const text = fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  const text = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
   // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
   const worry = kind === 'official_tired' || kind === 'official_honest';
   const subjects: PostSubjects = {
@@ -393,14 +399,16 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const plan = officialPlan(st, R, photo, tone);
   if (!plan) return '없는 사진';
   const { mo, tiredOne, kind, who, v, text, subjects } = plan;
-  if (!timeOpen(st, R, time)) return '이미 지난 시각';
+  const immediate=photo==='intro08'&&time==='morning';
+  if (!immediate && !timeOpen(st, R, time)) return '이미 지난 시각';
   const fs = ensureFeed(st, R);
   fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
-  const at = st.day * 1440 + Math.max(st.minute, T.times[time].minute);
+  const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
+  if(photo==='intro08'&&st.firstWeek08)st.firstWeek08.decision='posted';
   const members = who ? [who] : [];
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
   addPost(st, R, {
@@ -443,11 +451,13 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
 
 // ── ② 멤버 글 검수 ─────────────────────────────────────
 export function openTasks(st: GameState): FeedTask[] {
+  if (!reviewOpen(st,RULES)) return [];
   return (st.feed?.tasks ?? []).filter((t) => t.status === 'open');
 }
 const markRead = (st: GameState, uid: string) => { for (const m of st.inbox) if (m.id === `feed:${uid}`) m.read = true; };
 
 export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false): string | null {
+  if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
   if (!t) return '없는 검수';
@@ -637,7 +647,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const P = R.feed.perDay;
   const day = st.day;
   // 답하지 않은 검수는 멤버가 그냥 올림(시한 = 다음 밤)
-  for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, 'ok', true);
+  if (reviewOpen(st,R)) for (const t of fs.tasks) if (t.kind === 'draft' && t.status === 'open' && t.day <= day) reviewDraft(st, R, t.uid, 'ok', true);
   // 숨긴 악플을 멤버가 직접 봄 → 멘탈 · 가드 · 기억 태그
   for (const h of fs.hidden.filter((x) => x.findDay <= day)) {
     const T = R.feed.troll;
@@ -674,7 +684,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
     addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11);
   }
   // 내일 올 일: 멤버 글 초안 · 악플
-  if (st.members.length) {
+  if (st.members.length && reviewOpen({...st,day:day+1},R)) {
     const V = R.feed.review, T = R.feed.troll;
     if (fs.lastDraft === null || day - fs.lastDraft >= V.draftEveryDays) {
       fs.lastDraft = day;

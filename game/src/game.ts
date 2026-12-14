@@ -489,7 +489,7 @@ export const act = logged({
     post: (st: GameState, photo: string, tone: ToneId, time: TimeId) => {
       const before = st.minute;
       const err = postOfficial(st, R, photo, tone, time);
-      if (!err) tutPosted(st, R, photo, time, before); // 첫 주 대본: 사진 · 예약 여부 기록
+      if (!err) tutPosted(st, R, photo==='intro08'?'group':photo, time, before); // 첫 주 대본: 사진 · 예약 여부 기록
       return err;
     },
     review: (st: GameState, uid: string, c: DraftChoice) => reviewDraft(st, R, uid, c),
