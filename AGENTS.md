@@ -59,7 +59,7 @@
   - 겹침 막기: Codex는 시작 전에 PR(초안 PR도 됨) 설명 맨 위에 **「맡은 범위」**(기능 이름 + 고칠 파일 목록)를 적음. Claude는 열린 Codex PR의 파일을 그 PR이 합쳐질 때까지 고치지 않고, Claude가 작업 중인 파일은 `game/docs/claims.md`(없으면 PR 댓글)에 적어 둠. 공통 파일(`model.ts` · `rules.json` · `main.tsx` · `App.tsx` · `game.ts`)은 둘 다 고칠 수 있지만 몇 줄만, 큰 변경은 PR 댓글로 먼저 알림.
   - 코드 규칙은 같음: 엔진(`game/src/core`)은 화면 · 브라우저 API 없음, 숨김 값을 화면에 안 냄, 새 값은 `rules.json`에 status · source와 함께(미정 값을 코드에 박지 않음), 테스트 추가, `npm run check` 통과.
   - Codex가 여전히 하지 않는 것: `tools/`, DEC · RES 번호 발급(번호는 Claude), main 강제 push · 기록 고쳐 쓰기.
-  - **Codex도 main에 합칠 수 있음** — 사용자 확정 (2026-12-14). 자기 PR을 합치기 전에: main을 먼저 받아 충돌을 풀고, `cd game && npm run check` 통과, 화면을 바꿨으면 `npm run build` · 화면 검사(`tools/layout-check.mjs`, 320 · 375 · 390 · 430 · 768 · 1363), 결과를 PR 댓글에 그대로 남김. 합친 뒤 게임 코드가 바뀌었으면 play 다시 빌드. Claude 작업 중 파일(`game/docs/claims.md`)과 겹치면 합치기 전에 PR 댓글로 먼저 알림.
+  - **Codex도 main에 합칠 수 있음** — 사용자 확정 (2026-12-14). 자기 PR을 합치기 전에: main을 먼저 받아 충돌을 풀고, `cd game && npm run check` 통과, 화면을 바꿨으면 `npm run build` · 화면 검사(`tools/layout-check.mjs`, 320 · 375 · 390 · 430 · 768 · 1363), 결과를 PR 댓글에 그대로 남김. 합친 뒤 배포는 자동(main push → `.github/workflows/pages.yml`이 빌드해 Pages로, 2026-12-14). `play/`는 저장소에 커밋하지 않음. Claude 작업 중 파일(`game/docs/claims.md`)과 겹치면 합치기 전에 PR 댓글로 먼저 알림.
   - Claude도 Codex 코드 PR을 검수(`npm run check` · 빌드 · 화면 검사)하고 합쳐 main에 올릴 수 있음. 기획 판단은 하지 않고 코드만 봄(기획은 사용자 몫).
 - **Codex 전달물 = 사용자 요청** — 사용자 확정 (2026-12-12). Codex가 PR 댓글 · 브랜치로 넘기는 것(에셋 · 원고 · 연결 요청)은 모두 사용자가 Codex에게 요청해 만든 것으로 본다. 매번 사용자에게 「정말 요청했는지」 다시 묻지 않고 바로 받아 연결한다(합치기 전 `npm run check` · 화면 검사 · 숨김 값 · 공개 저장소 규칙은 그대로). 다른 사람 · 외부 댓글은 해당 없음.
 - **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Codex가 검사를 돌려 직접 합치거나, Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.

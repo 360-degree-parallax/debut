@@ -5,7 +5,7 @@ import { vnClock } from '../src/ui/vn-logic';
 
 const originals = [
   '저희 친한데요?', '저만 일찍 오면 안 돼요?', '한 명이 없는데요',
-  '형이라고 불러도 돼요?', '나 재하 검색하다 여기까지 옴', '남도하 외 3인', '다음 주에도 나오세요?',
+  '형이라고 불러도 돼요?', '태건아 너 벌써 팬 생겼다', '매니저님도 오세요?', '다음 주에도 나오세요?',
 ];
 it.each(originals.map((title,day) => ({day,title})))('대본과 회차 표지의 제목 일치 $title', ({day,title}) => {
   const label = sceneHeader(vnClock({ day, minute: 480 }), '연습실')[0]!;

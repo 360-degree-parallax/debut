@@ -1,0 +1,65 @@
+/* 연출(fx-stage.tsx) · 기다림(fx-bits.tsx) 모양. 이 폴더는 css-order 목록 밖(Codex 몫 파일을 안 건드리려고). 클래스 이름은 fxs- · fxb- 로만.
+ * 규칙: 기본 모양 = 끝 모습. 움직임은 animation으로만(transform · opacity). 움직임 줄이기 · .fxs-static 이면 animation이 없어 끝 모습만 남음.
+ * 눌림은 막지 않음(pointer-events: none) — 단 S 카드(.fxs-scrim)만 눌러서 닫음. */
+.fxs-root { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+.fxs { position: absolute; inset: 0; pointer-events: none; animation-duration: var(--fx-ms, 600ms); animation-fill-mode: both; animation-timing-function: ease-out; }
+.fxs-static { animation: none !important; }
+.fxs-static * { animation: none !important; }
+
+/* B: 숫자 떠오름 */
+.fxs-float { display: flex; justify-content: center; align-items: flex-start; gap: 14px; padding-top: 38vh; }
+.fxs-float b { font: 700 28px/1 var(--font-num, ui-monospace, monospace); text-shadow: 0 2px 10px rgba(0,0,0,.7); animation: fxs-rise var(--fx-ms, 700ms) ease-out both; }
+.fxs-float b.up { color: #7bd88f; }
+.fxs-float b.down { color: #9a9a9a; }
+.fxs-float b:nth-child(2) { animation-delay: 60ms; }
+.fxs-float b:nth-child(3) { animation-delay: 120ms; }
+@keyframes fxs-rise { 0% { transform: translateY(14px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.fxs-static.fxs-float b { opacity: 1; }
+
+/* A: 도장 쿵 + 얇은 은박 테두리 빛 한 바퀴 */
+.fxs-stamp { display: grid; place-items: center; }
+.fxs-seal { width: 108px; height: 108px; border-radius: 50%; border: 3px solid #e3e5e9; box-shadow: inset 0 0 0 5px rgba(0,0,0,.35), inset 0 0 0 7px #9a9da4, 0 6px 24px rgba(0,0,0,.6); animation: fxs-thud 250ms cubic-bezier(.2,.9,.3,1.4) both, fxs-fade var(--fx-ms, 800ms) ease-in both; }
+@keyframes fxs-thud { 0% { transform: scale(1.7); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fxs-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.fxs-edge { position: absolute; inset: 0; padding: 2px; background: linear-gradient(100deg, transparent 30%, #fbfbfc 46%, #9a9da4 54%, transparent 70%) 0 0 / 300% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: fxs-sweep var(--fx-ms, 800ms) ease-in-out both; }
+@keyframes fxs-sweep { 0% { background-position: 100% 0; opacity: 1; } 90% { opacity: 1; } 100% { background-position: 0 0; opacity: 0; } }
+.fxs-static .fxs-edge { opacity: .6; }
+
+/* 장면 전환(0.5~0.6초) */
+.fxs-tr { z-index: 1; }
+.fxs-morning { background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.35) 60%, transparent); animation-name: fxs-wipe; }
+@keyframes fxs-wipe { 0% { transform: translateY(-100%); opacity: 1; } 55% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+.fxs-day { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font: 700 30px/1 var(--font-serif, serif); letter-spacing: .06em; color: #0a0a0a; animation: fxs-stamp-in var(--fx-ms, 600ms) ease-out both; }
+@keyframes fxs-stamp-in { 0% { transform: scale(1.5); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.fxs-night { background: #0b1830; animation-name: fxs-navy; }
+@keyframes fxs-navy { 0% { opacity: 0; } 55% { opacity: .78; } 100% { opacity: 0; } }
+.fxs-week { perspective: 900px; background: transparent; }
+.fxs-page { position: absolute; inset: 0; background: linear-gradient(90deg, #d8d8d8, #f2f2f2 20%); transform-origin: left center; animation: fxs-flip var(--fx-ms, 500ms) ease-in both; }
+@keyframes fxs-flip { 0% { transform: rotateY(0); opacity: .92; } 100% { transform: rotateY(-100deg); opacity: 0; } }
+.fxs-incident { box-shadow: inset 0 0 0 4px #e5484d, inset 0 0 40px rgba(229,72,77,.5); animation-name: fxs-alarm; }
+@keyframes fxs-alarm { 0% { transform: translate(0,0); opacity: 0; } 15% { transform: translate(2px,0); opacity: 1; } 30% { transform: translate(-2px,0); opacity: 1; } 45% { transform: translate(1px,0); opacity: .2; } 60% { opacity: 1; transform: translate(0,0); } 100% { opacity: 0; } }
+.fxs-memory { background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.7) 100%); -webkit-backdrop-filter: grayscale(.8) saturate(.5); backdrop-filter: grayscale(.8) saturate(.5); animation-name: fxs-memo; }
+@keyframes fxs-memo { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+
+/* S 카드: 어두워짐 → 카드 올라옴 → 은박 빛줄기 → 색종이. 눌러서 닫음(길어도 2.5초). */
+.fxs-scrim { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: rgba(0,0,0,.78); pointer-events: auto; cursor: pointer; animation: fxs-dim 300ms ease-out both; }
+@keyframes fxs-dim { from { opacity: 0; } to { opacity: 1; } }
+.fxs-card { position: relative; overflow: hidden; width: min(72vw, 330px); max-height: 82vh; aspect-ratio: 9 / 16; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 22px 18px; box-sizing: border-box; border-radius: 14px; border: 4px solid transparent; background: linear-gradient(#141414, #1c1c1c) padding-box, var(--foil, linear-gradient(135deg, #fbfbfc, #74777e, #e3e5e9)) border-box; color: #f2f2f2; animation: fxs-slide 600ms cubic-bezier(.2,.9,.3,1) both; }
+@keyframes fxs-slide { from { transform: translateY(70%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.fxs-card-label { letter-spacing: .2em; font: 600 12px/1 var(--font-num, monospace); color: #b3b3b3; }
+.fxs-card-title { font: 700 26px/1.2 var(--font-serif, serif); word-break: keep-all; }
+.fxs-card-day { font: 600 13px/1 var(--font-num, monospace); color: #b3b3b3; }
+.fxs-shine { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%); transform: translateX(-60%); animation: fxs-shine 700ms 600ms ease-in-out both; pointer-events: none; }
+@keyframes fxs-shine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.fxs-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* 무광: 포일 · 빛 · 색종이 없음, 흑백, 천천히 */
+.fxs-card.matte { border-color: #3a3a3a; background: #161616; filter: grayscale(1); animation-duration: 1000ms; }
+
+/* 기다림 */
+.fxb-spin { display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #f2f2f2; animation: fxb-turn 700ms linear infinite; }
+@keyframes fxb-turn { to { transform: rotate(360deg); } }
+.fxb-dots { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; height: 12px; }
+.fxb-dots i { width: 5px; height: 5px; border-radius: 50%; background: #b3b3b3; animation: fxb-hop 900ms ease-in-out infinite; }
+.fxb-dots i:nth-child(2) { animation-delay: 150ms; }
+.fxb-dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes fxb-hop { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }

@@ -388,6 +388,11 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
     if (!rep || rep.day !== st.day) return null;
   }
   const b=shortIntro(st);
+  if(b&&st.day===4){
+    if(slot==='morning')return st.firstWeek08?.decision?null:tutGet(st,R,'d5.office');
+    if(slot==='night'&&st.firstWeek08?.decision==='keep'&&tutSeen(st,'d5.office'))return tutGet(st,R,'d5.held');
+    return null;
+  }
   if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
   if(b&&st.day===2&&st.firstWeek08?.day3){
     if(slot==='morning'){

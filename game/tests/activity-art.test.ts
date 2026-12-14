@@ -11,7 +11,7 @@ import { changeLoss } from '../src/core/studio-loss';
 import { draft, routine, rest, solo } from '../src/core/studio';
 import { taskDef } from '../src/core/tasks';
 
-const FILES = Object.keys(import.meta.glob('../public/activity-cards/*.webp')).map((f) => f.replace('../public/', ''));
+const FILES = Object.keys(import.meta.glob(['../public/activity-cards/*.webp', '!../public/activity-cards/*.sm.webp'])).map((f) => f.replace('../public/', ''));
 const all = hasArt;
 
 describe('활동 카드 그림 대응표', () => {

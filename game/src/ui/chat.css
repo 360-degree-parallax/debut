@@ -188,3 +188,73 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
 .chat-sheet-x { box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--t-text-2); font-size: var(--fs-md); cursor: pointer; }
 .chat-sheet .chat-opts.chat-first { flex: 1 1 auto; max-height: none; min-height: 0; border-top: 0; padding-top: 0; }
+
+.friday-log > * { flex: none; }
+.friday-log .friday-inner { color: var(--t-text-2); margin: 6px 4px; line-height: 1.65; font-size: var(--fs-md); word-break: keep-all; overflow-wrap: anywhere; }
+.friday-log .bub.me { align-items: flex-end; }
+.friday-log .bub.them { align-items: flex-start; }
+.chat .friday-capture { position: relative; align-self: center; box-sizing: border-box; width: min(92%, 308px); padding: 0; margin: 4px 0; border: 0; border-radius: 13px; overflow: hidden; background: #19191f; cursor: zoom-in; }
+.chat .friday-capture.sent { align-self: flex-end; width: min(268px, 70vw); max-width: 100%; }
+.friday-capture > svg:first-child, .friday-view > svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.friday-capture .friday-expand { position: absolute; width: 17px; height: 17px; right: 12px; bottom: 11px; color: #aaa9b1; }
+dialog.friday-view { width: min(96vw, 620px); max-width: 96vw; max-height: 96dvh; padding: 0; margin: auto; background: transparent; border: 0; color: white; cursor: zoom-out; }
+.friday-view::backdrop { background: #050509ed; }
+.chat .friday-view button { display: block; width: 44px; height: 44px; margin-left: auto; background: transparent; border: 0; font-size: 28px; cursor: pointer; }
+
+.lunch-poll {
+  flex:none; align-self:center; width:min(100%,365px); box-sizing:border-box;
+  border:1px solid #39383e; border-radius:16px; padding:14px; margin:8px 0;
+  background:#1a1a1e; color:#faf9f7;
+}
+.lunch-label { display:flex; gap:6px; align-items:center; color:#c5c3cb; font-size:13px; }
+.lunch-label svg,.lunch-label span { color:#ff996c; }
+.lunch-label span { margin-left:auto; }
+.lunch-poll h3 { margin:10px 0 14px; font-size:19px; line-height:1.3; color:inherit; }
+.wrap.app .chat .lunch-row {
+  width:100%; min-height:48px; padding:8px 12px; display:flex; align-items:center; gap:10px;
+  position:relative; isolation:isolate; border-radius:10px; border:1px solid #45454c;
+  background:#242428; margin-top:7px; color:inherit; font-size:15px; opacity:1; overflow:hidden;
+}
+.lunch-fill { position:absolute; inset:0 auto 0 0; z-index:-1; background:#34343b; }
+.wrap.app .chat .lunch-row[aria-pressed=true] { border-color:#ff996c; color:#ffb38e; }
+.lunch-row[aria-pressed=true] .lunch-fill { background:#513128; }
+.lunch-voters { margin-left:auto; display:flex; align-items:center; }
+.lunch-voters>* { border-radius:50%; box-shadow:0 0 0 2px #242428; }
+.lunch-voters>*+* { margin-left:-4px; }
+.lunch-voters i { font-weight:700; font-style:normal; font-size:12px; line-height:24px; width:24px; color:#181415; background:#ff996c; text-align:center; }
+.lunch-poll small { display:block; color:#bdbbc2; font-size:12px; margin-top:12px; }
+.chat-log .lunch-inner { flex:none; margin:6px; color:var(--t-text-2); font-size:15px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
+.lunch-inner p { margin:6px 0; }
+
+.lunch-row .lunch-menu { flex: 1; text-align:left; }
+.lunch-row .lunch-menu small { margin-top:3px; color:inherit; font-weight:400; }
+.lunch-start { flex:none; }
+@media(max-height:700px) {
+ .lunch-poll { padding:10px 12px; margin:3px 0; }
+ .lunch-poll h3 { margin:6px 0 8px; font-size:17px; }
+ .wrap.app .chat .lunch-row { min-height:44px; margin-top:5px; }
+ .lunch-poll>small { margin-top:7px; }
+}
+@media(max-height:700px) {
+ .chat-log .lunch-line.head { margin-top:0; }
+ .lunch-line.them .bub { flex-direction:row; align-items:center; gap:6px; }
+ .lunch-line .chat-who { white-space:nowrap; }
+ .lunch-line .bav { width:30px; height:30px; }
+ .lunch-line .bav>* { max-width:30px; max-height:30px; }
+ .lunch-line .bub .txt { padding:5px 8px; }
+}
+
+/* 일요일 LINK · 본문에 들어가는 정기권과 같은 파일을 기록에서도 연다. */
+.chat .sunday-photo { position:relative; display:block; width:min(66vw,300px); max-width:100%; min-height:44px; border:0; border-radius:7px; padding:0; cursor:zoom-in; background:transparent; }
+.sunday-photo img,.sunday-view img { display:block; width:100%; height:auto; }
+.sunday-photo svg { position:absolute; top:4px; right:4px; padding:3px; border-radius:5px; background:#151318bd; color:#fff; }
+dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:96vw; max-height:98dvh; background:transparent; border:0; padding:0; }
+.sunday-view::backdrop { background:#060609ef; }
+.sunday-view>div { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.chat .sunday-view button,.sunday-view a { display:grid; place-items:center; min-width:44px; height:44px; color:white; background:#24242b; border-radius:24px; border:none; cursor:pointer; font-size:26px; }
+.sunday-view a { font-size:14px; text-decoration:none; padding:0 16px; }
+.chat-log .sunday-inner { flex:none; margin:6px; font-size:15px; line-height:1.65; color:var(--t-text-2); word-break:keep-all; overflow-wrap:anywhere; }
+.sunday-inner p { margin:3px 0; }
+.sunday-answers { flex:none; display:grid; gap:7px; padding:5px 0 10px; }
+.sunday-answers .chat-opt { min-height:48px; padding:12px 14px; }
+.ticket-start,.ticket-reply { flex:none; }

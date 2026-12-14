@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { onceCache, stillSibling } from '../src/ui/still-frame';
 
 describe('정지 사본 찾기', () => {
-  const a = 'roster/illustration/standing/T01/idle/neutral.webp';
+  const a = 'sample/idle/neutral.webp';
   it('목록에 .still.webp가 있으면 그 경로', () => {
     expect(stillSibling(a, (p) => p === a.replace('.webp', '.still.webp'))).toBe(a.replace('.webp', '.still.webp'));
   });

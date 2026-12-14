@@ -7,7 +7,6 @@
 .stw-faces .fcrop + .fcrop { margin-left: -6px; }
 .stw-more { margin-left: 1px; white-space: nowrap; font-size: 10px; line-height: 1; opacity: .8; }
 .studio .st-days button .stw-more { display: inline; }
-.stw-plus { font-style: normal; font-size: 16px; line-height: 1; opacity: .7; }
 .stw-now { display: flex; align-items: center; gap: var(--sp-3, 12px); min-width: 0; }
 .stw-now-text { display: grid; gap: 3px; min-width: 0; justify-items: start; }
 .stw-loss { display: grid; gap: 6px; padding: var(--sp-3, 12px); border-radius: 8px; background: var(--t-surface-2); border-left: 3px solid var(--t-line-strong); min-width: 0; }

@@ -3,7 +3,9 @@
 // 값은 config/rules.json의 wallet(전부 가안, 대화권 묶음만 확정).
 
 export interface Pack { id: string; price: number; amount: number; bonus: number }
+export type Tier = 'silver' | 'gold';
 export interface WalletRules {
+  goldPass: { price: number; buy: number; daily: number };
   /** 출석 하루 기본 무상 대화권(DEC-145). */
   attendChat: number;
   milestoneDays: number[];
@@ -43,7 +45,8 @@ export interface Wallet {
   /** 유상 대화권(구매, V5 장 수). */
   chat: number;
   /** 매니저 패스. until = 마지막으로 켜진 날(포함). lastClaim = 일일 대화권을 받은 날. launchUsed = 출시가를 이미 썼는지. */
-  pass: { until: string | null; lastClaim: string | null; launchUsed: boolean };
+  speed?: 1 | 2 | 3;
+  pass: { tier?: Tier; until: string | null; lastClaim: string | null; launchUsed: boolean };
   /** 자기 신고 나이(만, 계정 단위). null = 아직 안 밝힘(DEC-146). */
   age: number | null;
   unlocks: string[];
@@ -54,7 +57,7 @@ export interface Wallet {
 export const WALLET_VERSION = 2 as const;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export const newWallet = (): Wallet => ({ version: WALLET_VERSION, story: 0, storyPaid: 0, chatFree: 0, chat: 0, pass: { until: null, lastClaim: null, launchUsed: false }, age: null, unlocks: [], attend: { month: '', days: [], last: null, streak: 0 }, log: [] });
+export const newWallet = (): Wallet => ({ version: WALLET_VERSION, speed: 1, story: 0, storyPaid: 0, chatFree: 0, chat: 0, pass: { until: null, lastClaim: null, launchUsed: false }, age: null, unlocks: [], attend: { month: '', days: [], last: null, streak: 0 }, log: [] });
 
 /** 스토리 재화 합(무료 + 유료). */
 export const storyTotal = (w: Wallet) => w.story + w.storyPaid;
@@ -186,26 +189,57 @@ export const launchOpen = (w: Wallet, date: string, R: WalletRules) =>
 /** 지금 사면 내는 값(원). */
 export const passPrice = (w: Wallet, date: string, R: WalletRules) => (launchOpen(w, date, R) ? R.passLaunchPrice : R.passPrice);
 
-/** 패스 구매(결제 없음 — 시험 · 나중에 결제가 붙는 자리, 상점 시험 지급과 같음). 즉시 무상 대화권, 이용 중에 또 사면 그 뒤로 이어 붙임. */
-export function buyPass(w: Wallet, date: string, R: WalletRules): { price: number; launch: boolean } {
-  const launch = launchOpen(w, date, R);
-  const price = launch ? R.passLaunchPrice : R.passPrice;
-  const from = passActive(w, date) ? addDays(w.pass.until!, 1) : date;
+export function passOffer(w: Wallet, date: string, R: WalletRules, tier: Tier) {
+  const offer = tier === 'gold' ? R.goldPass :
+    { price: passPrice(w,date,R), buy: R.passBuyChat, daily: R.passDailyChat };
+  return { ...offer, total: offer.buy + R.passDays * offer.daily };
+}
+
+// 기존 단일 패스는 만료 전까지 종전 활력 상한을 유지한다.
+export const boostedCap = (w: Wallet, date: string) => passActive(w,date) && w.pass.tier !== 'silver';
+export const canSpeedUp = (w: Wallet, date: string, R: WalletRules) =>
+  (passActive(w,date) && w.pass.tier === 'gold') || w.unlocks.includes(R.speedUnlock.id);
+
+export function buyPass(w: Wallet, date: string, R: WalletRules, tier: Tier = 'silver') {
+  const active = passActive(w,date);
+  if (active && (w.pass.tier ?? 'silver') !== tier) throw new Error('이용 중에는 다른 등급으로 연장할 수 없습니다.');
+  const launch = tier === 'silver' && launchOpen(w,date,R);
+  const { price, buy } = passOffer(w,date,R,tier);
+  const from = active ? addDays(w.pass.until!, 1) : date;
   w.pass.until = addDays(from, R.passDays - 1);
+  if (!active) w.pass.tier = tier;
   if (launch) w.pass.launchUsed = true;
-  w.pass.lastClaim = date; // 산 날은 즉시분이 그날 일일분을 대신함
-  w.chatFree += R.passBuyChat;
-  note(w, R, date, 'pass', R.passBuyChat, launch ? '매니저 패스 구매(출시가)' : '매니저 패스 구매');
+  // 즉시분과 일일분은 별개. 연장 시에도 오늘 받은 일일분 기록을 유지한다.
+  w.chatFree += buy;
+  note(w,R,date,'pass',buy,tier === 'gold' ? '골드 매니저 패스 구매' : '실버 매니저 패스 구매');
   return { price, launch };
+}
+
+export function dailyDue(w: Wallet, date: string, R: WalletRules) {
+  if (!passActive(w,date) || (w.pass.lastClaim && w.pass.lastClaim >= date)) return 0;
+  return w.pass.tier === 'gold' ? R.goldPass.daily : R.passDailyChat;
+}
+
+export function attendancePreview(w: Wallet, date: string, R: WalletRules) {
+  const view = attendState(w,date,R);
+  const streak = view.streak + (view.todayDone ? 0 : 1);
+  const bonus = streakBonus(streak,R);
+  const base = view.cells[view.today-1]!.reward.chat;
+  // 출석 후에는 오늘 이미 받은 패스분도 함께 표시한다.
+  const daily = view.todayDone
+    ? (w.pass.lastClaim === date ? passOffer(w,date,R,w.pass.tier ?? "silver").daily : 0)
+    : dailyDue(w,date,R);
+  return { view, streak, bonus, base, daily, total: base + bonus + daily };
 }
 
 /** 패스 일일 대화권: 켜진 날 접속해 아직 안 받았으면 한 번. 받은 양(못 받으면 0). */
 export function claimPass(w: Wallet, date: string, R: WalletRules): number {
-  if (!passActive(w, date) || w.pass.lastClaim === date) return 0;
+  const amount = dailyDue(w,date,R);
+  if (!amount) return 0;
   w.pass.lastClaim = date;
-  w.chatFree += R.passDailyChat;
-  note(w, R, date, 'pass', R.passDailyChat, '매니저 패스 일일');
-  return R.passDailyChat;
+  w.chatFree += amount;
+  note(w,R,date,'pass',amount,'매니저 패스 일일');
+  return amount;
 }
 
 /** 영구 해금(속도 같은 것). 이미 있으면 false. */
@@ -226,6 +260,8 @@ export function parseWallet(text: string | null): Wallet {
     const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
     const str = (x: unknown) => (typeof x === 'string' && DATE.test(x) ? x : null);
     const age = typeof j.age === 'number' && Number.isInteger(j.age) && j.age >= 0 && j.age <= 120 ? j.age : null;
-    return { ...newWallet(), story: num(j.story), storyPaid: num(j.storyPaid), chatFree: num(j.chatFree), chat: num(j.chat), age, pass: { until: str(j.pass?.until), lastClaim: str(j.pass?.lastClaim), launchUsed: j.pass?.launchUsed === true }, unlocks: j.unlocks.filter((x) => typeof x === 'string'), attend: { month: String(j.attend.month ?? ''), days: j.attend.days.filter((x) => Number.isInteger(x)), last: j.attend.last ?? null, streak: num(j.attend.streak) }, log: j.log.slice(-200).filter((e) => e && typeof e.why === 'string') };
+    return { ...newWallet(), story: num(j.story), storyPaid: num(j.storyPaid), chatFree: num(j.chatFree), chat: num(j.chat), age,
+      speed: j.speed === 2 || j.speed === 3 ? j.speed : 1,
+      pass: { tier: j.pass?.tier === 'gold' || j.pass?.tier === 'silver' ? j.pass.tier : undefined, until: str(j.pass?.until), lastClaim: str(j.pass?.lastClaim), launchUsed: j.pass?.launchUsed === true }, unlocks: j.unlocks.filter((x) => typeof x === 'string'), attend: { month: String(j.attend.month ?? ''), days: j.attend.days.filter((x) => Number.isInteger(x)), last: j.attend.last ?? null, streak: num(j.attend.streak) }, log: j.log.slice(-200).filter((e) => e && typeof e.why === 'string') };
   } catch { return newWallet(); }
 }

@@ -111,7 +111,6 @@
 .ps-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px 4px; }
 .ps-head b { font-size: var(--fs-md); }
 .ps-left { font-size: var(--fs-xs); color: var(--t-muted); }
-.ps-x { margin-left: auto; min-width: var(--tap); min-height: var(--tap); font-size: var(--fs-lg); align-self: center; }
 .ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px 8px; }
 .ps-group h3, .ps-preview h3 { margin: 8px 0 4px; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--t-muted); }
 .ps-opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -121,9 +120,6 @@
 .ps-opts.seg3 .ps-opt { flex: 1 1 0; min-width: 0; border-radius: 8px; }
 .ps-card { display: flex; gap: 10px; padding: 10px; border: 1px dashed var(--p-line-strong); border-radius: 8px; }
 .ps-card.empty { opacity: .6; }
-.ps-ph { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; text-align: center; background: repeating-linear-gradient(135deg, var(--p-surface-2) 0 6px, var(--p-bg) 6px 12px); }
-.ps-ph img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-.ps-ph-t { font-size: var(--fs-2xs); color: var(--p-text-2); padding: 2px; word-break: keep-all; }
 .ps-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); }
 .ps-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .ps-foot { flex: none; padding: 6px 12px 10px; border-top: 1px solid var(--line); background: var(--t-bg); }
