@@ -188,3 +188,12 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
 .chat-sheet-x { box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--t-text-2); font-size: var(--fs-md); cursor: pointer; }
 .chat-sheet .chat-opts.chat-first { flex: 1 1 auto; max-height: none; min-height: 0; border-top: 0; padding-top: 0; }
+
+.friday-log > * { flex: none; }
+.friday-log .friday-inner { color: var(--t-text-2); margin: 6px 4px; line-height: 1.65; font-size: var(--fs-md); word-break: keep-all; overflow-wrap: anywhere; }
+.friday-capture { border: 1px solid var(--t-line-strong); border-radius: var(--r-md); padding: 12px 14px; background: var(--t-surface); color: var(--t-text); }
+.friday-capture strong { font: 600 var(--fs-xs) var(--font-num); color: var(--t-accent); }
+.friday-capture p { font-size: var(--fs-sm); margin: 8px 0 0; line-height: 1.55; overflow-wrap: anywhere; }
+.friday-capture b { margin-right: 4px; }
+.friday-log .bub.me { align-items: flex-end; }
+.friday-log .bub.them { align-items: flex-start; }

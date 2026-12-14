@@ -1,3 +1,4 @@
+import {advanceFriday,friday,fridayThread} from '../core/day5';
 import {WeekendInvite} from './PersonalWeekend';
 import {firstContact} from '../core/tutorial-b';
 import {tutPick} from '../core/tutscene';
@@ -54,7 +55,7 @@ export { waitingCount as chatWaiting } from '../core/chat';
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
 export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [tab, setTab] = useState<LinkTab>(s.day===0?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
+  const [tab, setTab] = useState<LinkTab>(s.day===0||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
   useEffect(() => { if (want) { setRoom(want.room); setCard(null); setFromHome(!!want.home); } }, [want?.n]);
@@ -70,6 +71,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>;
+  const fan=room==='T02'?fridayThread(s):undefined;
+  if(fan&&!fan.read&&arrived(s,fan))return <FridayLink run={run} page={fan.chosen.length} back={leave}/>;
   if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
@@ -381,4 +384,43 @@ export function HeardNotes({ s }: { s: GameState }) {
       </ul>
     </>
   );
+}
+
+
+function FridayLink({run,page,back}:{run:Run;page:number;back:()=>void}){
+  const log=useRef<HTMLDivElement>(null);
+  const done=page>=friday.pages.length;
+  useEffect(()=>{
+    const el=log.current;
+    if(el)el.scrollTop=el.scrollHeight;
+  },[page]);
+  return <section class="phone pane pane-chat chat chat-in" data-scene="d5.link">
+    <header class="chat-bar">
+      <button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>
+      <Pfp who="T02" size={40}/><b>진태건</b>
+    </header>
+    <div ref={log} class="chat-log friday-log" aria-live="polite">
+      <p class="friday-inner">{friday.opening}</p>
+      <div class="friday-capture">
+        <strong>PULSE · 첫 인사</strong>
+        {friday.comments.map(text=><FridayComment text={text} key={text}/>)}
+      </div>
+      {friday.pages.slice(0,page).flat().map((l,i)=>!l.who
+        ? <p key={i} class="friday-inner">{l.text}</p>
+        : <div key={i} class={l.who==='manager'?'bub me':'bub them'}>
+          {l.capture&&<div class="friday-capture" aria-label="보낸 사진 · 첫 번째 댓글"><strong>PULSE</strong><FridayComment text={friday.comments[0]!}/></div>}
+          <span class="txt">{l.text}</span>
+        </div>)}
+    </div>
+    <div class="chat-opts">
+      <button class="chat-opt" onClick={()=>run(x=>advanceFriday(x,page))}>
+        {done?'대화 기록 보기':page===0?'태건이 메시지 읽기':page===friday.pages.length-1?'댓글 캡처 보내기':'다음'}
+      </button>
+    </div>
+  </section>;
+}
+
+function FridayComment({text}:{text:string}){
+  const [author,body]=text.split('　');
+  return <p><b>{author}</b> {body}</p>;
 }

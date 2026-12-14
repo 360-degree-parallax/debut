@@ -1,0 +1,91 @@
+import {it,expect} from 'vitest';
+import {act,newStoryGame,F,R} from '../src/game';
+import {beginTutorialB} from '../src/core/tutorial-b';
+import {tutPick,editIntro} from '../src/core/tutscene';
+import {ensureHand} from '../src/core/hand';
+import {feedRelease,visibleLines} from '../src/core/feed';
+import {advanceFriday,fridayThread,friday} from '../src/core/day5';
+import {serialize,deserialize} from '../src/core/save';
+
+function fridayGame(){
+ const s=newStoryGame(12345);
+ act.tut.gender(s,'f');act.tut.choose(s,'d1.pro-b','nerve');act.tut.finishPrologue(s);
+ beginTutorialB(s,F);act.t4.next(s);act.tut.nameManager(s,'한결');act.t4.done(s,false);act.t4.nameGroup(s,'온새미');
+ act.tut.done(s,'d1.named');act.tut.choose(s,'d1.greet','B');act.t4.done(s,false);
+ s.day=4;ensureHand(s,R);
+ const v=tutPick(s,R,'morning')!;
+ expect(v.lines).toHaveLength(8);expect(v.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
+ act.tut.done(s,v.id);
+ expect(tutPick(s,R,'morning')).toBeNull();
+ editIntro(s,'profile');editIntro(s,'ask');editIntro(s,'group');
+ return s;
+}
+it('보관한 금요일은 현수막집 후속 대화만 한 번',()=>{
+ const s=fridayGame();editIntro(s,'keep');s.phase='night';
+ const v=tutPick(s,R,'night')!;
+ expect(v.lines).toHaveLength(4);
+ expect(v.lines.at(-1)?.text).toContain('사장님');
+ act.tut.done(s,v.id);
+ expect(tutPick(s,R,'night')).toBeNull();expect(fridayThread(s)).toBeUndefined();
+});
+it.each(['morning','evening'] as const)('첫 인사 %s · 실시간 댓글과 태건의 캡처',time=>{
+ let s=fridayGame();
+ if(time==='evening'){
+  s.firstWeek08!.video=true;editIntro(s,'team');editIntro(s,'ask');editIntro(s,'name');
+ }
+ expect(act.feed.post(s,'intro08','plain',time)).toBeNull();
+ s=deserialize(serialize(s));
+ const post=s.feed!.posts.find(p=>p.kind==='official')!;
+ expect(fridayThread(s)).toBeUndefined();
+ if(time==='evening'){s.minute=1139;feedRelease(s,R);expect(post.rx?.pending).toBe(true)}
+ s.minute=post.at%1440;feedRelease(s,R);
+ expect(visibleLines(post,post.at,R)).toEqual([]);expect(fridayThread(s)).toBeUndefined();
+ const count=post.comments;
+ for(let m=1;m<=1440;m+=15){
+   const now=post.at+m;s.day=Math.floor(now/1440);s.minute=now%1440;
+   feedRelease(s,R);
+   if(visibleLines(post,now,R).length>=2)break;
+   expect(fridayThread(s)).toBeUndefined();
+ }
+ expect(post.comments).toBe(count);
+ expect(fridayThread(s)?.lines).toHaveLength(1);
+ advanceFriday(s,0);advanceFriday(s,1);advanceFriday(s,1);
+ s=deserialize(serialize(s));
+ for(let i=2;i<=friday.pages.length;i++)advanceFriday(s,i);
+ feedRelease(s,R);
+ const t=fridayThread(s)!;
+ expect(t.read).toBe(true);expect(t.lines.at(-1)?.text).toBe('저도 아까 캡처했어요');
+ expect(t.lines.filter(l=>l.kind==='photo').map(l=>l.text)).toEqual([friday.comments[0]]);
+ expect(t.lines.some(l=>l.text.includes('아이고'))).toBe(false);
+ expect(s.chat!.threads.filter(x=>x.id===t.id)).toHaveLength(1);
+});
+
+it('저녁 예약 후 바로 퇴근해도 다음 날 한 번만 도착',()=>{
+ const s=fridayGame();
+ expect(act.feed.post(s,'intro08','plain','evening')).toBeNull();
+ s.phase='night';s.minute=1080;
+ expect(fridayThread(s)).toBeUndefined();
+ expect(tutPick(s,R,'night')).toBeNull();
+ act.endDay(s);
+ expect(s.day).toBe(5);
+ const t=fridayThread(s)!;
+ expect(t.read).toBe(false);
+ expect(t.at).toBeGreaterThan(4*1440+1140);
+ expect(tutPick(s,R,'morning')).toBeNull();
+ feedRelease(s,R);expect(s.chat!.threads.filter(x=>x.id===t.id)).toHaveLength(1);
+});
+
+it.each(['few','order'] as const)('댓글이 모자라거나 순서가 바뀌면 선톡 없음 · %s',reason=>{
+ const s=fridayGame();
+ expect(act.feed.post(s,'intro08','plain','morning')).toBeNull();
+ const p=s.feed!.posts.find(x=>x.kind==='official')!;
+ if(reason==='few')p.comments=1;else p.lines.reverse();
+ s.day=5;feedRelease(s,R);
+ expect(fridayThread(s)).toBeUndefined();
+});
+
+it('튜토리얼을 건너뛰면 첫 인사에 일반 댓글 유지',()=>{
+ const s=fridayGame();s.opening!.skipTips=true;
+ expect(act.feed.post(s,'intro08','plain','morning')).toBeNull();
+ expect(s.feed!.posts.find(x=>x.kind==='official')!.lines).not.toContain(friday.comments[0]);
+});
