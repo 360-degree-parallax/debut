@@ -898,9 +898,9 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 조사,RES-088,"게임 안 SNS · 팬 반응 페이지 — 오토메의 모멘트(친구 피드) · 아이돌 · 연예 게임의 인스타형 피드 · 팬 댓글 · 커뮤니티 반응 · 트렌드 화면, 그리고 실제 K-POP 팬 반응 흐름(위버스 · 인스타 댓글 · X 실트 · 더쿠 등 커뮤니티)의 구조. 구조만, 개인 아이디 수집 없음 (`res-088-ingame-sns-fan`)",,,RES-088,,,,"완료(2026-12-11, 수집 38줄, 원문 대조 전, 결론은 con-05-sns)",
 조사,RES-089,"신인 아이돌 정산 · 계약 관행 — 표준전속계약서(공정위) 계약 기간 · 정산 구조(매출 − 비용 공제 · 비율) · 미정산 기간 · 위약금 · 해지 사유, 실제 분쟁 보도에서 본 신인 정산 흐름. 탈퇴 돈 붙잡기(DEC-093) 근거 (`res-089-settlement-contract`)",,,RES-089,,,,"수집 끝(2026-12-11, 43줄 A13 · B23 · C2 · D2 · U3, 원문 대조 전)",
 조사,RES-090,"연말 시상식 · 명절 특집 일정 — 연말 가요 시상식 · 가요제의 달 · 주차 · 후보 기준 · 상 갈래, 명절 아이돌 운동대회 · 특집 예능의 시기 · 섭외 · 부상 보도. 연례 행사(DEC-093) 근거 (`res-090-annual-events`)",,,RES-090,,,,"수집 끝(2026-12-11, 42줄 B39 · C1 · U2, 원문 대조 전)",
-조사,RES-091,육성 · 매니저 게임 엔딩 구조 — 육성 시뮬 · 매니지먼트 · 아이돌 게임의 플레이 기간(년 · 턴) · 엔딩 갈래 수 · 갈리는 조건 · 회차 플레이 · 계속하기. 구조만 (`res-091-sim-endings`),,,RES-091,,,,"수집 끝(2026-12-11, 50줄 A5 · B27 · C7 · D3 · U8, 원문 대조 전)",
-조사,RES-092,"신인 그룹 해외 활동 구조 — 일본 데뷔(시기 · 방식 · 싱글/앨범) · 첫 쇼케이스 투어 · 해외 팬 비중이 데뷔 뒤 몇 달 · 몇 년에 오는지, 해외 일정이 국내 활동과 어떻게 겹치는지 (`res-092-overseas`)",,,RES-092,,,,"수집 끝(2026-12-11, 103줄 B95 · U8, 원문 대조 전)",
-조사,RES-093,"콘서트 · 팬미팅 규모 — 첫 팬미팅 → 단독 콘서트 → 투어의 공연장 크기 · 회차 · 표값 · 걸린 기간, 수익 · 비용 구조(공개 보도 · 공시) (`res-093-concert-fanmeeting`)",,,RES-093,,,,"수집 끝(2026-12-11, 76줄 A19 · B50 · C2 · D4 · U1, 원문 대조 전, 표본이 대형사 쪽으로 치우침)",
+조사,RES-091,육성 · 매니저 게임 엔딩 구조 — 육성 시뮬 · 매니지먼트 · 아이돌 게임의 플레이 기간(년 · 턴) · 엔딩 갈래 수 · 갈리는 조건 · 회차 플레이 · 계속하기. 구조만 (`res-091-sim-endings`),,,RES-091,,,,"원문 대조 완료(2026-12-14; 확인 39·수정 0·확인 불가 11, 50줄 A5 · B27 · C7 · D3 · U8)",
+조사,RES-092,"신인 그룹 해외 활동 구조 — 일본 데뷔(시기 · 방식 · 싱글/앨범) · 첫 쇼케이스 투어 · 해외 팬 비중이 데뷔 뒤 몇 달 · 몇 년에 오는지, 해외 일정이 국내 활동과 어떻게 겹치는지 (`res-092-overseas`)",,,RES-092,,,,"원문 대조 완료(2026-12-14; 확인 91·수정 2·확인 불가 2·NA 8줄 재확인 안 함, 103줄 B95 · U8) — ATEEZ 첫 해외 일정 2019-03-01·뉴욕 → 2019-03-15·로스앤젤레스(4.2→4.7개월)",
+조사,RES-093,"콘서트 · 팬미팅 규모 — 첫 팬미팅 → 단독 콘서트 → 투어의 공연장 크기 · 회차 · 표값 · 걸린 기간, 수익 · 비용 구조(공개 보도 · 공시) (`res-093-concert-fanmeeting`)",,,RES-093,,,,"원문 대조 완료(2026-12-14; 확인 73·수정 1·부분 다름 1·확인 불가 1, 76줄 A19 · B56 · U1) — 잠실실내 콘서트 수용 6,000~8,000 → 약 1만 명, ATEEZ 팬 행사 2019-07-27 더 이른 행사 있음. 표본이 대형사 쪽으로 치우침",
 조사,RES-094,"아이돌 숙소 · 생활 — 숙소 방 배정 · 생활 규칙 · 휴대폰 · 연애 금지 · 독립 시기 · 생활비, 공개 인터뷰 · 보도에서 본 구조 (`res-094-dorm-life`)",,,RES-094,,,,"수집 끝(2026-12-11, 44줄 A7 · B28 · C9, 원문 대조 전)",
 조사,RES-095,"웹 텍스트 · 육성 게임 출시 · 수익 모델 — 가격(유료 · 무료 + 결제 · 광고), 무료로 주는 범위, 판매 채널(Steam · itch.io · 웹 · 모바일), 한국 인디 텍스트 게임 사례 (`res-095-release-model`)",,,RES-095,,,,"수집 끝(2026-12-11, 57줄 A52 · D2 · U3, Steam appdetails 공개 JSON 사용 — 품질 기준 3장 확인 필요, 원문 대조 전)",
 조사,RES-096,모바일 육성 · 매니지먼트 게임 화면 레퍼런스 — 우마무스메 · 블루 아카이브 · 샤이니컬러즈 · 앙상블 스타즈 · 카이로소프트 · 스타듀 밸리 · 미스틱 메신저의 화면 비중 · 버튼 · 수치 · 태그 표시 (`res-096-mobile-ui-reference`),,,RES-096,,,,"수집 끝(2026-12-12, 24줄 A5 · B5 · C2 · D4 · U8, 글만 읽어 시각 항목 대부분 미확인, 원문 대조 전)",
@@ -9859,235 +9859,235 @@ row_type,id,name,value,ref,res,market,grade,kind,status,source
 관측값,R090-040,복면가왕,run_end: 정규 방송 2026-01-04 마무리(문서 기재). 2022-09-18부터 일요일 18:05~19:55 날짜,,RES-090,KR,B,정성,"위키는 B(3자 집계), 요약 도구를 거친 값이라 원문 대조 전. 종영 이유는 페이지에 없음(모름)",https://ko.wikipedia.org/wiki/복면가왕
 관측값,R090-041,복면가왕,idol_appearance: 2018-09-16 방송 아이돌 판정단 사례(뉴이스트W JR · 모모랜드 주이·연우). 복면 가수 쪽 아이돌 비중 통계는 어느 페이지에도 없음(모름) 건,,RES-090,KR,C,정성,기사 1건과 검색 요약. 빈도 집계는 회차별 명단을 직접 세야 함,https://www.tenasia.co.kr/article/2018091580334
 관측값,R090-042,복면가왕,identity_reveal_idol_rate: 복면 가수 중 아이돌 비율 = 모름 (위키·기사에 집계 없음),,RES-090,KR,U,정성,회차별 출연자 명단을 직접 센 값이 없음,https://ko.wikipedia.org/wiki/복면가왕
-관측값,R091-001,프린세스 메이커 2,"play_span: 10세~18세 (딸 양육 8년), 달마다 상·중·하순 3구간",,RES-091,JP,B,정성,위키 요약. 한 달=3구간이면 총 약 288구간은 계산값(위키에 합계 없음),https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R091-001,프린세스 메이커 2,"play_span: 10세~18세 (딸 양육 8년), 달마다 상·중·하순 3구간",,RES-091,JP,B,정성,위키 요약. 한 달=3구간이면 총 약 288구간은 계산값(위키에 합계 없음) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Princess_Maker_2
 관측값,R091-002,프린세스 메이커 2,ending_count: 74 개,,RES-091,JP,B,수치,위키 문장. 리마스터(Regeneration)는 PS4·PS5판에서 2개 뺌 원문 대조 2026-12-11: 확인,https://en.wikipedia.org/wiki/Princess_Maker_2
-관측값,R091-003,프린세스 메이커 2,"ending_decider: 18세에 직업을 고르며 끝남. 능력치·성격·기술이 장래 결과에 영향, 직업별 적합 점수(왕비·장군은 높고 술집 점원은 낮음)",,RES-091,JP,B,정성,위키 요약. 구체 임계값은 서술 없음(모름),https://en.wikipedia.org/wiki/Princess_Maker_2
-관측값,R091-004,프린세스 메이커 2,bad_state: 모험 전투에서 져도 죽지 않음. 병은 요양·휴식 비용으로 처리. 과한 다이어트는 건강 위험. 즉사형 게임 오버는 위키에 서술 없음,,RES-091,JP,B,정성,없다는 증명 아님(서술 없음),https://en.wikipedia.org/wiki/Princess_Maker_2
-관측값,R091-005,프린세스 메이커 2,replay: 신규 게임+ 서술 없음. 설계 의도: 성공과 행복에 이르는 길이 많아 반복 플레이 유도,,RES-091,JP,B,정성,NG+ 없음이 아니라 서술 없음,https://en.wikipedia.org/wiki/Princess_Maker_2
-관측값,R091-006,프린세스 메이커 5,play_span: 게임 안 8년,,RES-091,JP,B,정성,스텁 문서. 엔딩 수·갈리는 조건·회차 서술 없음(모름),https://en.wikipedia.org/wiki/Princess_Maker_5
-관측값,R091-007,프린세스 메이커 5,ending_count:  개,,RES-091,JP,U,정성,위키에 없음,https://en.wikipedia.org/wiki/Princess_Maker_5
-관측값,R091-008,아이돌마스터(첫 작),play_span: 52 주,,RES-091,JP,B,수치,데뷔 전 3주 별도. 월은 플레이어가 고름,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
+관측값,R091-003,프린세스 메이커 2,"ending_decider: 18세에 직업을 고르며 끝남. 능력치·성격·기술이 장래 결과에 영향, 직업별 적합 점수(왕비·장군은 높고 술집 점원은 낮음)",,RES-091,JP,B,정성,위키 요약. 구체 임계값은 서술 없음(모름) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R091-004,프린세스 메이커 2,bad_state: 모험 전투에서 져도 죽지 않음. 병은 요양·휴식 비용으로 처리. 과한 다이어트는 건강 위험. 즉사형 게임 오버는 위키에 서술 없음,,RES-091,JP,B,정성,없다는 증명 아님(서술 없음) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R091-005,프린세스 메이커 2,replay: 신규 게임+ 서술 없음. 설계 의도: 성공과 행복에 이르는 길이 많아 반복 플레이 유도,,RES-091,JP,B,정성,NG+ 없음이 아니라 서술 없음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Princess_Maker_2
+관측값,R091-006,프린세스 메이커 5,play_span: 게임 안 8년,,RES-091,JP,B,정성,스텁 문서. 엔딩 수·갈리는 조건·회차 서술 없음(모름) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Princess_Maker_5
+관측값,R091-007,프린세스 메이커 5,ending_count:  개,,RES-091,JP,U,정성,"위키에 없음. 원문 대조 2026-12-14: 확인(스텁 문서, 엔딩 서술 없음 재확인). 값 NA 유지",https://en.wikipedia.org/wiki/Princess_Maker_5
+관측값,R091-008,아이돌마스터(첫 작),play_span: 52 주,,RES-091,JP,B,수치,데뷔 전 3주 별도. 월은 플레이어가 고름 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
 관측값,R091-009,아이돌마스터(첫 작),forced_retire: A·S 랭크 아이돌은 62주째에 강제 은퇴,,RES-091,JP,B,정성,아케이드는 정해진 시점까지 팬 수가 모자라면 랭크업 한도로 은퇴. 위키는 이를 '엔딩'이라 부르지 않음 원문 대조 2026-12-11: 확인,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
-관측값,R091-010,아이돌마스터(첫 작),"audition_structure: 오디션 3종(E/F 한정·전국·조건 해금 특별). 오디션 하나는 어필 9회씩 3구간 + 중간 심사. 별 개수로 합격 결정, 합격하면 TV 공연",,RES-091,JP,B,정성,구조 설명,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
-관측값,R091-011,아이돌마스터(첫 작),ending_count:  개,,RES-091,JP,U,정성,위키에 다중 엔딩·엔딩 결정 서술 없음(모름),https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
-관측값,R091-012,아이돌마스터(첫 작),replay: DLC '아이돌 드라마'(곁이야기) 추가. NG+ 서술 없음,,RES-091,JP,B,정성,,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
-관측값,R091-013,아이돌마스터 스탈릿 시즌,play_span: ,,RES-091,JP,U,정성,기간·일수 서술 없음. '업계 정점에 오를 때까지' 일정(소통·일·레슨·오디션)을 짠다는 설명만,https://en.wikipedia.org/wiki/The_Idolmaster:_Starlit_Season
-관측값,R091-014,아이돌마스터 스탈릿 시즌,ending_replay: 엔딩·NG+·게임 오버 서술 없음,,RES-091,JP,U,정성,페이지 앞 10만 글자만 읽음(뒤 7.3만 글자 미확인),https://en.wikipedia.org/wiki/The_Idolmaster:_Starlit_Season
-관측값,R091-015,Idol Manager,modes: 자유 플레이 모드와 스토리 모드. 스토리 난이도 3단. 스토리 모드에 '여러 엔딩',REF-0024,RES-091,글로벌,B,정성,엔딩 개수는 위키에 없음,https://en.wikipedia.org/wiki/Idol_Manager
-관측값,R091-016,Idol Manager,ending_claim: 스토어 페이지에 엔딩 언급 없음. 하위 이야기는 선택에 따라 여러 방식으로 전개,REF-0024,RES-091,글로벌,A,정성,없다는 증명 아님. 유저 태그에 Replay Value,https://store.steampowered.com/app/821880/Idol_Manager/?l=english
-관측값,R091-017,Idol Manager,"user_reviews: 90% 긍정 (1,366건, 영어 기준)",REF-0024,RES-091,글로벌,A,정성,스냅샷 2026-12-11. 리뷰 수는 대리 지표 원문 대조 2026-12-11: 확인,https://store.steampowered.com/app/821880/Idol_Manager/?l=english
-관측값,R091-018,Idol Manager,ending_count_walkthrough: 업적 기준 엔딩 9개 설명(구원·언론·가면·세계 정상·결혼·이별·스캔들·파산·평판 추락). 총 개수 표기는 없음 개,REF-0024,RES-091,글로벌,C,정성,팬 공략. 평판 추락 엔딩은 공식 통계 페이지에 없다고 함,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
-관측값,R091-019,Idol Manager,"ending_deciders: 돈(후원자에게 거액 지급 경로) · 아이돌 스탯(우정·영향력·연애 100) · 곡 성과(EDM 1위, 팝 3곡) · 팬 수 · 여름 대회 선발 · 연애·스캔들 사건 플래그",REF-0024,RES-091,글로벌,C,정성,한 공략자의 경로 설명. 수치(예 팬 약 140만)는 그 사람 목표값,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
-관측값,R091-020,Idol Manager,bad_endings: 파산 3번째 선언 시 게임 끝나고 직원 전원 해고. 스캔들 점수 20 이상이면 아이돌 이탈 후 오디션에서 나쁜 엔딩,REF-0024,RES-091,글로벌,C,정성,파산은 3번까지 버팀(회복 기회 2번),https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
-관측값,R091-021,Idol Manager,play_span: 스토리 1~6장 + 엔딩 뒤 시기. 150년 플레이 업적이 있어 자유 시간선은 수십 년 이상,REF-0024,RES-091,글로벌,C,정성,총 길이 서술은 없음. 업적명에서 읽은 것,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
-관측값,R091-022,Idol Manager,HLTB_main: 23 시간,REF-0024,RES-091,글로벌,B,수치,HowLongToBeat 숫자를 옮긴 사이트. HLTB 직접 접속은 차단됨,https://www.dekudeals.com/items/idol-manager-switch
-관측값,R091-023,Idol Manager,HLTB_main_extra: 45.5 시간,REF-0024,RES-091,글로벌,B,수치,같음,https://www.dekudeals.com/items/idol-manager-switch
-관측값,R091-024,Idol Manager,HLTB_completionist: 70.5 시간,REF-0024,RES-091,글로벌,B,수치,같음. 검색 요약에는 21시간으로 나온 판도 있어 시점에 따라 변함,https://www.dekudeals.com/items/idol-manager-switch
-관측값,R091-025,Idol Manager,"dev_plan_quote: 개발자 말(검색 요약으로만 확인): 엔딩 일부는 돈이 떨어져 파산하면 투자자 이벤트가 나오는 식으로 게임플레이와 연결, 일부는 이야기 사건과 연결",REF-0024,RES-091,글로벌,D,정성,원문 페이지를 직접 못 읽음. 단독 근거 금지,https://www.dekudeals.com/items/idol-manager-switch
-관측값,R091-026,Monster Prom,play_span: 프롬까지 6주 제한 (위키 서술). 한 턴에 장소를 골라 사건·능력치 획득,,RES-091,글로벌,B,정성,짧은 모드 3주·긴 모드 6주는 검색 요약만(D),https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R091-010,아이돌마스터(첫 작),"audition_structure: 오디션 3종(E/F 한정·전국·조건 해금 특별). 오디션 하나는 어필 9회씩 3구간 + 중간 심사. 별 개수로 합격 결정, 합격하면 TV 공연",,RES-091,JP,B,정성,구조 설명 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
+관측값,R091-011,아이돌마스터(첫 작),ending_count:  개,,RES-091,JP,U,정성,위키에 다중 엔딩·엔딩 결정 서술 없음(모름). 원문 대조 2026-12-14: 확인(전문에 엔딩 서술 없음). 값 NA 유지,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
+관측값,R091-012,아이돌마스터(첫 작),replay: DLC '아이돌 드라마'(곁이야기) 추가. NG+ 서술 없음,,RES-091,JP,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/The_Idolmaster_(video_game)
+관측값,R091-013,아이돌마스터 스탈릿 시즌,play_span: ,,RES-091,JP,U,정성,기간·일수 서술 없음. '업계 정점에 오를 때까지' 일정(소통·일·레슨·오디션)을 짠다는 설명만. 원문 대조 2026-12-14: 확인 불가. 이 주소는 시리즈 문서 「The Idolmaster」로 넘어가는 리다이렉트(현재 약 9.3만 글자)이고 Starlit Season 기간·엔딩 서술을 못 찾음. 값 NA 유지,https://en.wikipedia.org/wiki/The_Idolmaster:_Starlit_Season
+관측값,R091-014,아이돌마스터 스탈릿 시즌,ending_replay: 엔딩·NG+·게임 오버 서술 없음,,RES-091,JP,U,정성,페이지 앞 10만 글자만 읽음(뒤 7.3만 글자 미확인). 원문 대조 2026-12-14: 확인 불가. 위와 같은 리다이렉트 문서에서 엔딩·NG+ 서술 없음. 단 서술 없음이 없다는 증명은 아님,https://en.wikipedia.org/wiki/The_Idolmaster:_Starlit_Season
+관측값,R091-015,Idol Manager,modes: 자유 플레이 모드와 스토리 모드. 스토리 난이도 3단. 스토리 모드에 '여러 엔딩',REF-0024,RES-091,글로벌,B,정성,엔딩 개수는 위키에 없음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Idol_Manager
+관측값,R091-016,Idol Manager,ending_claim: 스토어 페이지에 엔딩 언급 없음. 하위 이야기는 선택에 따라 여러 방식으로 전개,REF-0024,RES-091,글로벌,A,정성,없다는 증명 아님. 유저 태그에 Replay Value 원문 대조 2026-12-14: 확인,https://store.steampowered.com/app/821880/Idol_Manager/?l=english
+관측값,R091-017,Idol Manager,"user_reviews: 90% 긍정 (1,366건, 영어 기준)",REF-0024,RES-091,글로벌,A,정성,"스냅샷 2026-12-11. 리뷰 수는 대리 지표 원문 대조 2026-12-11: 확인. 2026-12-14 재조회: 리뷰 수가 소폭 달라짐(Idol Manager 1,366 그대로, LLTQ 4,726, FM2024 11,726) — 스냅샷 값 유지",https://store.steampowered.com/app/821880/Idol_Manager/?l=english
+관측값,R091-018,Idol Manager,ending_count_walkthrough: 업적 기준 엔딩 9개 설명(구원·언론·가면·세계 정상·결혼·이별·스캔들·파산·평판 추락). 총 개수 표기는 없음 개,REF-0024,RES-091,글로벌,C,정성,팬 공략. 평판 추락 엔딩은 공식 통계 페이지에 없다고 함 원문 대조 2026-12-14: 확인,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
+관측값,R091-019,Idol Manager,"ending_deciders: 돈(후원자에게 거액 지급 경로) · 아이돌 스탯(우정·영향력·연애 100) · 곡 성과(EDM 1위, 팝 3곡) · 팬 수 · 여름 대회 선발 · 연애·스캔들 사건 플래그",REF-0024,RES-091,글로벌,C,정성,한 공략자의 경로 설명. 수치(예 팬 약 140만)는 그 사람 목표값 원문 대조 2026-12-14: 확인,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
+관측값,R091-020,Idol Manager,bad_endings: 파산 3번째 선언 시 게임 끝나고 직원 전원 해고. 스캔들 점수 20 이상이면 아이돌 이탈 후 오디션에서 나쁜 엔딩,REF-0024,RES-091,글로벌,C,정성,파산은 3번까지 버팀(회복 기회 2번) 원문 대조 2026-12-14: 확인. 같은 공략에 「평판 추락(Destroyed Reputation)은 공식 통계에 엔딩으로 없고 패치 1.03에서 고침」이라는 메모가 있음,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
+관측값,R091-021,Idol Manager,play_span: 스토리 1~6장 + 엔딩 뒤 시기. 150년 플레이 업적이 있어 자유 시간선은 수십 년 이상,REF-0024,RES-091,글로벌,C,정성,총 길이 서술은 없음. 업적명에서 읽은 것 원문 대조 2026-12-14: 확인,https://www.yekbot.com/idol-manager-walkthrough-for-all-achievements-endings/
+관측값,R091-022,Idol Manager,HLTB_main: 23 시간,REF-0024,RES-091,글로벌,B,수치,HowLongToBeat 숫자를 옮긴 사이트. HLTB 직접 접속은 차단됨 원문 대조 2026-12-14: 확인,https://www.dekudeals.com/items/idol-manager-switch
+관측값,R091-023,Idol Manager,HLTB_main_extra: 45.5 시간,REF-0024,RES-091,글로벌,B,수치,같음 원문 대조 2026-12-14: 확인,https://www.dekudeals.com/items/idol-manager-switch
+관측값,R091-024,Idol Manager,HLTB_completionist: 70.5 시간,REF-0024,RES-091,글로벌,B,수치,같음. 검색 요약에는 21시간으로 나온 판도 있어 시점에 따라 변함 원문 대조 2026-12-14: 확인,https://www.dekudeals.com/items/idol-manager-switch
+관측값,R091-025,Idol Manager,"dev_plan_quote: 개발자 말(검색 요약으로만 확인): 엔딩 일부는 돈이 떨어져 파산하면 투자자 이벤트가 나오는 식으로 게임플레이와 연결, 일부는 이야기 사건과 연결",REF-0024,RES-091,글로벌,D,정성,원문 페이지를 직접 못 읽음. 단독 근거 금지. 원문 대조 2026-12-14: 확인 불가. 데쿠딜스 페이지 본문에서 개발자 인용을 찾지 못함(스토어 소개문만 있음). 단독 근거 금지 유지,https://www.dekudeals.com/items/idol-manager-switch
+관측값,R091-026,Monster Prom,play_span: 프롬까지 6주 제한 (위키 서술). 한 턴에 장소를 골라 사건·능력치 획득,,RES-091,글로벌,B,정성,짧은 모드 3주·긴 모드 6주는 검색 요약만(D) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Monster_Prom
 관측값,R091-027,Monster Prom,"ending_count: 1,300개 넘는 사건, 비밀 엔딩 47개 개",,RES-091,글로벌,B,정성,확장 Second Term 엔딩 포함 여부는 문장상 불분명 원문 대조 2026-12-11: 확인,https://en.wikipedia.org/wiki/Monster_Prom
-관측값,R091-028,Monster Prom,ending_decider: 능력치가 호감도를 만들고 선택이 관계·사건·엔딩에 영향. 결말은 연애 상대가 프롬에 가는지로 갈림,,RES-091,글로벌,B,정성,,https://en.wikipedia.org/wiki/Monster_Prom
-관측값,R091-029,Monster Prom,"replay: 매 판 줄거리가 달라짐. 평론은 다양성 칭찬, 일부는 반복적이라 재플레이 제한이라 평가. 게임 오버 서술 없음",,RES-091,글로벌,B,정성,,https://en.wikipedia.org/wiki/Monster_Prom
-관측값,R091-030,Monster Prom,store_page: 나이 확인 화면에 막혀 설명·리뷰 못 읽음(우회하지 않음),,RES-091,글로벌,U,정성,생년월일 입력 필요,https://store.steampowered.com/app/743450/Monster_Prom/?l=english
-관측값,R091-031,Monster Prom,HLTB_style_time: 주 이야기 약 1시간 5분 · 추가 포함 약 18시간 48분 · 전부 약 54시간 3분,,RES-091,글로벌,D,정성,러시아어 사이트 요약만 봄. HLTB 원본 아님,https://cubiq.ru/gametime/monster-prom/
+관측값,R091-028,Monster Prom,ending_decider: 능력치가 호감도를 만들고 선택이 관계·사건·엔딩에 영향. 결말은 연애 상대가 프롬에 가는지로 갈림,,RES-091,글로벌,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R091-029,Monster Prom,"replay: 매 판 줄거리가 달라짐. 평론은 다양성 칭찬, 일부는 반복적이라 재플레이 제한이라 평가. 게임 오버 서술 없음",,RES-091,글로벌,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Monster_Prom
+관측값,R091-030,Monster Prom,store_page: 나이 확인 화면에 막혀 설명·리뷰 못 읽음(우회하지 않음),,RES-091,글로벌,U,정성,생년월일 입력 필요. 원문 대조 2026-12-14: 확인 불가. 연령 확인 화면은 우회하지 않음. 직접 확인: 스팀 상점 페이지를 브라우저에서 열 것,https://store.steampowered.com/app/743450/Monster_Prom/?l=english
+관측값,R091-031,Monster Prom,HLTB_style_time: 주 이야기 약 1시간 5분 · 추가 포함 약 18시간 48분 · 전부 약 54시간 3분,,RES-091,글로벌,D,정성,러시아어 사이트 요약만 봄. HLTB 원본 아님. 원문 대조 2026-12-14: 확인(cubiq 페이지 값 1시간 5분·18시간 48분·54시간 3분 일치). 중계 사이트라 D 유지,https://cubiq.ru/gametime/monster-prom/
 관측값,R091-032,Long Live the Queen,"play_span: 공주를 40주 동안 살려 15세에 즉위시키는 것이 목표. 주마다 오전·오후 수업 2개, 주말은 자유 시간",,RES-091,글로벌,B,정성,원문 대조 2026-12-11: 확인,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
-관측값,R091-033,Long Live the Queen,ending_count: 여러 엔딩. 개수 서술 없음. 2015 무료 업데이트로 엔딩 추가,,RES-091,글로벌,B,정성,개수는 팬 위키 대조 필요(모름),https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
-관측값,R091-034,Long Live the Queen,"ending_decider: 결혼 상대 · 이웃 나라 대응 · 마법 능력 · 아버지의 운명 · 즉위 여부. 기술 점수가 모자라면 판정에서 죽음(죽는 방식 11가지), 일부 판정 실패는 줄거리 가지를 닫음",,RES-091,글로벌,B,정성,,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
-관측값,R091-035,Long Live the Queen,bad_state: 즉위 전 사망이 곧 엔딩(나쁜 엔딩 = 게임 끝). 위키에 NG+·재플레이 모드 서술 없음,,RES-091,글로벌,B,정성,,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
-관측값,R091-036,Long Live the Queen,"user_reviews: 94% 긍정 (4,727건, 영어 기준)",,RES-091,글로벌,A,정성,스냅샷 2026-12-11. 스토어 소개문에 엔딩 수·주 수는 없음(태그에 Multiple Endings) 원문 대조 2026-12-11: 확인,https://store.steampowered.com/app/251990/Long_Live_the_Queen/?l=english
-관측값,R091-037,Persona 5,play_span: 4월 9일에 시작해 약 1년. Royal 판은 선택 3학기(1~3월) 추가,,RES-091,JP,B,정성,위키 앞 10만 글자만 읽음,https://en.wikipedia.org/wiki/Persona_5
-관측값,R091-038,Persona 5,"ending_decider: '플레이어 선택에 따라 여러 대체 엔딩'. 개수 서술 없음. 예: 심문에서 진실을 설득 못 하면 한 엔딩, 악마 제안을 받으면 한 엔딩",,RES-091,JP,B,정성,,https://en.wikipedia.org/wiki/Persona_5
-관측값,R091-039,Persona 5,bad_state: 조커가 쓰러지면 게임 끝(전투). NG+ 서술은 읽은 범위에 없음,,RES-091,JP,B,정성,뒤 11만 글자 미확인,https://en.wikipedia.org/wiki/Persona_5
-관측값,R091-040,Persona 5 Royal,store_page: 나이 확인 화면에 막혀 설명 못 읽음(우회하지 않음),,RES-091,JP,U,정성,,https://store.steampowered.com/app/1687950/Persona_5_Royal/?l=english
-관측값,R091-041,Game Dev Story (카이로소프트),play_span: Y21 M1에 끝남(게임 안 20년),,RES-091,글로벌,C,정성,팬 위키. 끝난 뒤 계속 되는지는 서술 없음,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
-관측값,R091-042,Game Dev Story (카이로소프트),score_rule: 점수 = 총 자본. 출시 게임 수·총 판매량·최고 판매작도 표시,,RES-091,글로벌,C,정성,,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
-관측값,R091-043,Game Dev Story (카이로소프트),"new_game_plus: 새 게임으로 이어지는 것: 장르·타입 레벨(재해금 필요), 개발 방향 점수. 안 이어지는 것: 직원과 레벨, 엔딩 뒤 번 장르 레벨, 상 받아 얻은 인기",,RES-091,글로벌,C,정성,'이어질 수도(모름)' 칸은 비어 있음,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
-관측값,R091-044,Game Dev Story (카이로소프트),hall_of_fame: 명예의 전당에 오르면 속편 제작 가능(평론 32점 이상 필요). 게임별 평점 1~10,,RES-091,글로벌,B,정성,위키는 기간·엔딩·파산 서술 없음,https://en.wikipedia.org/wiki/Game_Dev_Story
-관측값,R091-045,Game Dev Story (카이로소프트),continue_after_end: 팬 글(검색 요약): 20년 끝난 뒤에도 계속 플레이 가능하나 분명히 알려 주지 않음,,RES-091,글로벌,D,정성,레딧 댓글 근거. 단독 결론 금지,https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/GameDevStory
-관측값,R091-046,Football Manager,ending: 엔딩·은퇴·해고 서술 없음. FM2013 클래식 모드는 한 시즌을 8시간에 끝냄,,RES-091,글로벌,B,정성,없다는 증명 아님,https://en.wikipedia.org/wiki/Football_Manager_(series)
-관측값,R091-047,Football Manager 2024,save_import: 전작(FM2023) 커리어를 가져오는 기능이 있음,,RES-091,글로벌,A,정성,스토어는 엔딩·은퇴·해고 언급 없음. 스토어에서 이미 내려감,https://store.steampowered.com/app/2252570/Football_Manager_2024/?l=english
-관측값,R091-048,Football Manager 2024,"user_reviews: 92% 긍정 (11,723건, 영어 기준)",,RES-091,글로벌,A,정성,스냅샷 2026-12-11,https://store.steampowered.com/app/2252570/Football_Manager_2024/?l=english
-관측값,R091-049,월간아이돌,store_page: Google Play 페이지 본문이 길어 잘려 소개문(기간·엔딩) 읽지 못함,REF-0012,RES-091,KR,U,정성,기존 RES-086 행에 '5년 계약·연말 시상식 MC' 소개문 인용이 있음(재수집 안 함),https://play.google.com/store/apps/details?hl=ko&gl=KR&id=com.factory608.MI
-관측값,R091-050,아이돌 육성 게임 일반,blocked: HowLongToBeat 직접 접속 차단(우회 안 함). 시간 숫자는 중계 사이트로만 확보,,RES-091,글로벌,U,정성,직접 확인: howlongtobeat.com에서 게임 이름 검색,https://howlongtobeat.com/
-관측값,R092-001,TWICE,debut_date: 2015-10-20 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Twice_(group)
+관측값,R091-033,Long Live the Queen,ending_count: 여러 엔딩. 개수 서술 없음. 2015 무료 업데이트로 엔딩 추가,,RES-091,글로벌,B,정성,개수는 팬 위키 대조 필요(모름) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R091-034,Long Live the Queen,"ending_decider: 결혼 상대 · 이웃 나라 대응 · 마법 능력 · 아버지의 운명 · 즉위 여부. 기술 점수가 모자라면 판정에서 죽음(죽는 방식 11가지), 일부 판정 실패는 줄거리 가지를 닫음",,RES-091,글로벌,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R091-035,Long Live the Queen,bad_state: 즉위 전 사망이 곧 엔딩(나쁜 엔딩 = 게임 끝). 위키에 NG+·재플레이 모드 서술 없음,,RES-091,글로벌,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Long_Live_the_Queen_(video_game)
+관측값,R091-036,Long Live the Queen,"user_reviews: 94% 긍정 (4,727건, 영어 기준)",,RES-091,글로벌,A,정성,"스냅샷 2026-12-11. 스토어 소개문에 엔딩 수·주 수는 없음(태그에 Multiple Endings) 원문 대조 2026-12-11: 확인. 2026-12-14 재조회: 리뷰 수가 소폭 달라짐(Idol Manager 1,366 그대로, LLTQ 4,726, FM2024 11,726) — 스냅샷 값 유지",https://store.steampowered.com/app/251990/Long_Live_the_Queen/?l=english
+관측값,R091-037,Persona 5,play_span: 4월 9일에 시작해 약 1년. Royal 판은 선택 3학기(1~3월) 추가,,RES-091,JP,B,정성,전문 읽음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Persona_5
+관측값,R091-038,Persona 5,"ending_decider: '플레이어 선택에 따라 여러 대체 엔딩'. 개수 서술 없음. 예: 심문에서 진실을 설득 못 하면 한 엔딩, 악마 제안을 받으면 한 엔딩",,RES-091,JP,B,정성,원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Persona_5
+관측값,R091-039,Persona 5,bad_state: 조커가 쓰러지면 게임 끝(전투). NG+ 서술은 읽은 범위에 없음,,RES-091,JP,B,정성,전문을 다시 읽음: NG+ 서술 없음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Persona_5
+관측값,R091-040,Persona 5 Royal,store_page: 나이 확인 화면에 막혀 설명 못 읽음(우회하지 않음),,RES-091,JP,U,정성,. 원문 대조 2026-12-14: 확인 불가. 연령 확인 화면은 우회하지 않음. 직접 확인: 스팀 상점 페이지를 브라우저에서 열 것,https://store.steampowered.com/app/1687950/Persona_5_Royal/?l=english
+관측값,R091-041,Game Dev Story (카이로소프트),play_span: Y21 M1에 끝남(게임 안 20년),,RES-091,글로벌,C,정성,팬 위키. 끝난 뒤 계속 되는지는 서술 없음. 원문 대조 2026-12-14: 확인 불가. wiki.gg가 403(Blocked)을 돌려줘 우회하지 않음. 직접 확인: 링크를 브라우저로 열 것,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
+관측값,R091-042,Game Dev Story (카이로소프트),score_rule: 점수 = 총 자본. 출시 게임 수·총 판매량·최고 판매작도 표시,,RES-091,글로벌,C,정성,. 원문 대조 2026-12-14: 확인 불가. wiki.gg가 403(Blocked)을 돌려줘 우회하지 않음. 직접 확인: 링크를 브라우저로 열 것,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
+관측값,R091-043,Game Dev Story (카이로소프트),"new_game_plus: 새 게임으로 이어지는 것: 장르·타입 레벨(재해금 필요), 개발 방향 점수. 안 이어지는 것: 직원과 레벨, 엔딩 뒤 번 장르 레벨, 상 받아 얻은 인기",,RES-091,글로벌,C,정성,'이어질 수도(모름)' 칸은 비어 있음. 원문 대조 2026-12-14: 확인 불가. wiki.gg가 403(Blocked)을 돌려줘 우회하지 않음. 직접 확인: 링크를 브라우저로 열 것,https://kairosoft.wiki.gg/wiki/Endgame_(Game_Dev_Story)
+관측값,R091-044,Game Dev Story (카이로소프트),hall_of_fame: 명예의 전당에 오르면 속편 제작 가능(평론 32점 이상 필요). 게임별 평점 1~10,,RES-091,글로벌,B,정성,위키는 기간·엔딩·파산 서술 없음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Game_Dev_Story
+관측값,R091-045,Game Dev Story (카이로소프트),continue_after_end: 팬 글(검색 요약): 20년 끝난 뒤에도 계속 플레이 가능하나 분명히 알려 주지 않음,,RES-091,글로벌,D,정성,레딧 댓글 근거. 단독 결론 금지. 원문 대조 2026-12-14: 확인 불가. tvtropes 403(우회 안 함). 직접 확인: 링크를 브라우저로 열 것,https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/GameDevStory
+관측값,R091-046,Football Manager,ending: 엔딩·은퇴·해고 서술 없음. FM2013 클래식 모드는 한 시즌을 8시간에 끝냄,,RES-091,글로벌,B,정성,없다는 증명 아님 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Football_Manager_(series)
+관측값,R091-047,Football Manager 2024,save_import: 전작(FM2023) 커리어를 가져오는 기능이 있음,,RES-091,글로벌,A,정성,스토어는 엔딩·은퇴·해고 언급 없음. 스토어에서 이미 내려감 원문 대조 2026-12-14: 확인,https://store.steampowered.com/app/2252570/Football_Manager_2024/?l=english
+관측값,R091-048,Football Manager 2024,"user_reviews: 92% 긍정 (11,723건, 영어 기준)",,RES-091,글로벌,A,정성,"스냅샷 2026-12-11 원문 대조 2026-12-14: 확인. 2026-12-14 재조회: 리뷰 수가 소폭 달라짐(Idol Manager 1,366 그대로, LLTQ 4,726, FM2024 11,726) — 스냅샷 값 유지",https://store.steampowered.com/app/2252570/Football_Manager_2024/?l=english
+관측값,R091-049,월간아이돌,store_page: Google Play 페이지 본문이 길어 잘려 소개문(기간·엔딩) 읽지 못함,REF-0012,RES-091,KR,U,정성,기존 RES-086 행에 '5년 계약·연말 시상식 MC' 소개문 인용이 있음(재수집 안 함). 원문 대조 2026-12-14: 확인 불가(재수집 안 함). 기존 RES-086 소개문 행 참고,https://play.google.com/store/apps/details?hl=ko&gl=KR&id=com.factory608.MI
+관측값,R091-050,아이돌 육성 게임 일반,blocked: HowLongToBeat 직접 접속 차단(우회 안 함). 시간 숫자는 중계 사이트로만 확보,,RES-091,글로벌,U,정성,직접 확인: howlongtobeat.com에서 게임 이름 검색. 원문 대조 2026-12-14: 확인 불가. HowLongToBeat 직접 접속은 차단 상태로 두고 우회하지 않음(시간 숫자는 데쿠딜스 3행·cubiq로만),https://howlongtobeat.com/
+관측값,R092-001,TWICE,debut_date: 2015-10-20 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Twice_(group)
 관측값,R092-002,TWICE,"japan_debut: 2017-06-28 (컴필 앨범 #TWICE, 워너 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-11: 확인",https://en.wikipedia.org/wiki/Twice_(group)
-관측값,R092-003,TWICE,months_debut_to_japan: 20.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Twice_(group)
-관측값,R092-004,TWICE,"first_overseas_event: 2016-07-31 KCON LA 출연(미국, 페스티벌) 날짜",,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Twice_(group)
-관측값,R092-005,TWICE,months_debut_to_first_overseas: 9.4 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 페스티벌 출연이라 투어가 아님,https://en.wikipedia.org/wiki/Twice_(group)
-관측값,R092-006,SEVENTEEN,debut_date: 2015-05-26 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 위키 본문에 날짜 불일치 있음",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
+관측값,R092-003,TWICE,months_debut_to_japan: 20.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Twice_(group)
+관측값,R092-004,TWICE,"first_overseas_event: 2016-07-31 KCON LA 출연(미국, 페스티벌) 날짜",,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Twice_(group)
+관측값,R092-005,TWICE,months_debut_to_first_overseas: 9.4 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 페스티벌 출연이라 투어가 아님 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Twice_(group)
+관측값,R092-006,SEVENTEEN,debut_date: 2015-05-26 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 위키 본문에 날짜 불일치 있음",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
 관측값,R092-007,SEVENTEEN,"japan_debut: 2018-05-30 (일본 EP We Make You(위키 목록, 레이블 Pledis 표기)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-11: 확인",https://en.wikipedia.org/wiki/Seventeen_discography
-관측값,R092-008,SEVENTEEN,months_debut_to_japan: 36.1 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
-관측값,R092-009,SEVENTEEN,first_overseas_event: 2017-02-15 일본 투어 Say The Name #Seventeen(2/15~24) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 정확한 날짜 없음(월 초로 둠)",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
-관측값,R092-010,SEVENTEEN,months_debut_to_first_overseas: 20.7 개월,,RES-092,글로벌,B,수치,"일정 종류가 섞임(페스티벌·쇼케이스·투어). 일본 투어(Shining Diamonds 투어는 날짜 없어 빠짐, 더 이를 수 있음)",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
-관측값,R092-011,GFRIEND,debut_date: 2015-01-15 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/GFriend
-관측값,R092-012,GFRIEND,"japan_debut: 2018-05-23 (컴필 앨범, 킹 레코드(2018 계약)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/GFriend
-관측값,R092-013,GFRIEND,months_debut_to_japan: 40.2 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/GFriend
-관측값,R092-014,GFRIEND,first_overseas_event: 2018-02-28 1st Asia Tour 첫 해외 공연 신베이(대만) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/GFriend
-관측값,R092-015,GFRIEND,months_debut_to_first_overseas: 37.5 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/GFriend
-관측값,R092-016,GFRIEND,first_tour_cities: 해외 5개 도시(신베이·오사카·도쿄·케손시티·홍콩) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/GFriend
-관측값,R092-017,Stray Kids,debut_date: 2018-03-25 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 위키 본문에 날짜 불일치 있음",https://en.wikipedia.org/wiki/Stray_Kids
-관측값,R092-018,Stray Kids,"japan_debut: 2020-03-18 (컴필 SKZ2020, 에픽 레코드 재팬(날짜는 1주년 언급으로 추정)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 날짜 추정(1주년 언급)",https://en.wikipedia.org/wiki/Stray_Kids
-관측값,R092-019,Stray Kids,months_debut_to_japan: 23.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Stray_Kids
-관측값,R092-020,Stray Kids,first_overseas_event: 2019-01-19 Unveil Tour 방콕 시작(아시아 투어) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Stray_Kids
-관측값,R092-021,Stray Kids,months_debut_to_first_overseas: 9.9 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Stray_Kids
-관측값,R092-022,ATEEZ,debut_date: 2018-10-24 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Ateez
-관측값,R092-023,ATEEZ,japan_debut: 2019-12-04 (앨범 Treasure EP. Extra: Shift the Map) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Ateez
-관측값,R092-024,ATEEZ,months_debut_to_japan: 13.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Ateez
-관측값,R092-025,ATEEZ,"first_overseas_event: 2019-03-01 Expedition Tour 시작(2019-03, 정확한 날 없음, 첫 도시 뉴욕) 날짜",,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-11: 확인. 정확한 날짜 없음(월 초로 둠)",https://en.wikipedia.org/wiki/Ateez
-관측값,R092-026,ATEEZ,months_debut_to_first_overseas: 4.2 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Ateez
-관측값,R092-027,ATEEZ,first_tour_cities: 미국 5 + 유럽 10 = 15도시 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Ateez
-관측값,R092-028,ITZY,debut_date: 2019-02-12 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Itzy
-관측값,R092-029,ITZY,japan_debut: 2022-04-06 (싱글 Voltage(워너 재팬). 2021 컴필 It'z ITZY 별도) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 위키 서술이 해석 따라 다를 수 있음",https://en.wikipedia.org/wiki/Itzy
-관측값,R092-030,ITZY,months_debut_to_japan: 37.7 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Itzy
-관측값,R092-031,ITZY,first_overseas_event: 2019-11-02 Premiere Showcase Tour 시작(자카르타 표기) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Itzy
-관측값,R092-032,ITZY,months_debut_to_first_overseas: 8.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Itzy
-관측값,R092-033,TXT,debut_date: 2019-03-04 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-034,TXT,japan_debut: 2020-01-15 (싱글 앨범 Magic Hour) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-035,TXT,months_debut_to_japan: 10.4 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-036,TXT,first_overseas_event: 2019-05-09 쇼케이스 STAR in US 뉴욕 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-037,TXT,months_debut_to_first_overseas: 2.2 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-038,TXT,first_tour_cities: 미국 6도시 6회(5/9~5/24) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-039,ENHYPEN,debut_date: 2020-11-30 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Enhypen
-관측값,R092-040,ENHYPEN,"japan_debut: 2021-07-06 (싱글 Border: Hakanai, 유니버설 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Enhypen
-관측값,R092-041,ENHYPEN,months_debut_to_japan: 7.2 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Enhypen
+관측값,R092-008,SEVENTEEN,months_debut_to_japan: 36.1 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
+관측값,R092-009,SEVENTEEN,first_overseas_event: 2017-02-15 일본 투어 Say The Name #Seventeen(2/15~24) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 날짜는 위키 서술 「2017-02-15~24」로 확인(정확한 날짜 있음). Shining Diamonds Tour(2016, 일본·싱가포르 등 포함)는 날짜 서술이 없어 빠짐",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
+관측값,R092-010,SEVENTEEN,months_debut_to_first_overseas: 20.7 개월,,RES-092,글로벌,B,수치,"일정 종류가 섞임(페스티벌·쇼케이스·투어). 일본 투어(Shining Diamonds 투어는 날짜 없어 빠짐, 더 이를 수 있음) 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
+관측값,R092-011,GFRIEND,debut_date: 2015-01-15 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/GFriend
+관측값,R092-012,GFRIEND,"japan_debut: 2018-05-23 (컴필 앨범, 킹 레코드(2018 계약)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/GFriend
+관측값,R092-013,GFRIEND,months_debut_to_japan: 40.2 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/GFriend
+관측값,R092-014,GFRIEND,first_overseas_event: 2018-02-28 1st Asia Tour 첫 해외 공연 신베이(대만) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/GFriend
+관측값,R092-015,GFRIEND,months_debut_to_first_overseas: 37.5 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/GFriend
+관측값,R092-016,GFRIEND,first_tour_cities: 해외 5개 도시(신베이·오사카·도쿄·케손시티·홍콩) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/GFriend
+관측값,R092-017,Stray Kids,debut_date: 2018-03-25 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 위키 본문에 날짜 불일치 있음",https://en.wikipedia.org/wiki/Stray_Kids
+관측값,R092-018,Stray Kids,"japan_debut: 2020-03-18 (컴필 SKZ2020, 에픽 레코드 재팬(날짜는 1주년 언급으로 추정)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 날짜 추정(1주년 언급). 원문 대조 2026-12-14: 위키에 「일본 데뷔 1주년 3월 18일」 서술로 간접 확인(정확한 발매일 서술은 없음)",https://en.wikipedia.org/wiki/Stray_Kids
+관측값,R092-019,Stray Kids,months_debut_to_japan: 23.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Stray_Kids
+관측값,R092-020,Stray Kids,first_overseas_event: 2019-01-19 Unveil Tour 방콕 시작(아시아 투어) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Stray_Kids
+관측값,R092-021,Stray Kids,months_debut_to_first_overseas: 9.9 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Stray_Kids
+관측값,R092-022,ATEEZ,debut_date: 2018-10-24 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Ateez
+관측값,R092-023,ATEEZ,japan_debut: 2019-12-04 (앨범 Treasure EP. Extra: Shift the Map) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Ateez
+관측값,R092-024,ATEEZ,months_debut_to_japan: 13.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Ateez
+관측값,R092-025,ATEEZ,"first_overseas_event: 2019-03-15 Expedition Tour 시작(첫 도시 로스앤젤레스 Globe Theater, 이어 댈러스·시카고·애틀랜타 등) 날짜",,RES-092,글로벌,B,정성,"위키 영문 페이지 본문 일정표로 대조. 원문 대조 2026-12-14: 다름 → 정정(전: 2019-03-01·첫 도시 뉴욕, 월 초로 둔 값. 후: 일정표 첫 줄 2019-03-15 LA)",https://en.wikipedia.org/wiki/Ateez
+관측값,R092-026,ATEEZ,months_debut_to_first_overseas: 4.7 개월,,RES-092,글로벌,B,수치,"일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 정정(전 4.2 → 후 4.7, 첫 해외 일정 날짜가 03-15로 바뀜)",https://en.wikipedia.org/wiki/Ateez
+관측값,R092-027,ATEEZ,first_tour_cities: 미국 5 + 유럽 10 = 15도시 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Ateez
+관측값,R092-028,ITZY,debut_date: 2019-02-12 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Itzy
+관측값,R092-029,ITZY,japan_debut: 2022-04-06 (싱글 Voltage(워너 재팬). 2021 컴필 It'z ITZY 별도) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 위키 서술이 해석 따라 다를 수 있음",https://en.wikipedia.org/wiki/Itzy
+관측값,R092-030,ITZY,months_debut_to_japan: 37.7 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Itzy
+관측값,R092-031,ITZY,first_overseas_event: 2019-11-02 Premiere Showcase Tour 시작(자카르타 표기) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Itzy
+관측값,R092-032,ITZY,months_debut_to_first_overseas: 8.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Itzy
+관측값,R092-033,TXT,debut_date: 2019-03-04 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-034,TXT,japan_debut: 2020-01-15 (싱글 앨범 Magic Hour) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-035,TXT,months_debut_to_japan: 10.4 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-036,TXT,first_overseas_event: 2019-05-09 쇼케이스 STAR in US 뉴욕 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-037,TXT,months_debut_to_first_overseas: 2.2 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-038,TXT,first_tour_cities: 미국 6도시 6회(5/9~5/24) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-039,ENHYPEN,debut_date: 2020-11-30 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Enhypen
+관측값,R092-040,ENHYPEN,"japan_debut: 2021-07-06 (싱글 Border: Hakanai, 유니버설 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Enhypen
+관측값,R092-041,ENHYPEN,months_debut_to_japan: 7.2 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Enhypen
 관측값,R092-042,ENHYPEN,first_overseas_event: NA (모름: 위키가 첫 해외 일정을 밝히지 않음) 날짜,,RES-092,글로벌,U,정성,위키 본문에서 못 찾음. 없다는 뜻이 아님,https://en.wikipedia.org/wiki/Enhypen
-관측값,R092-043,aespa,debut_date: 2020-11-17 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Aespa
+관측값,R092-043,aespa,debut_date: 2020-11-17 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Aespa
 관측값,R092-044,aespa,japan_debut: 2024-07-03 (싱글 Hot Mess(레이블 위키에 없음)) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-11: 확인",https://en.wikipedia.org/wiki/Aespa
-관측값,R092-045,aespa,months_debut_to_japan: 43.5 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Aespa
-관측값,R092-046,aespa,first_overseas_event: 2022-08-06 Japan Premium Showcase 요코하마(8/6~7) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Aespa
-관측값,R092-047,aespa,months_debut_to_first_overseas: 20.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Aespa
-관측값,R092-048,IVE,debut_date: 2021-12-01 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-049,IVE,japan_debut: 2022-10-19 (Eleven 일본어 버전(일본 첫 발매)) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-050,IVE,months_debut_to_japan: 10.6 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-051,IVE,first_overseas_event: 2023-02-18 The Prom Queens 일본(요코하마) 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-052,IVE,months_debut_to_first_overseas: 14.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-053,IVE,first_tour_cities: 1차 서울·요코하마·고베 6회; 6월 동남아·대만 6곳 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Ive_(group)
-관측값,R092-054,NewJeans,debut_date: 2022-07-22 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/NewJeans
-관측값,R092-055,NewJeans,"japan_debut: 2024-05-24 (How Sweet(공식 일본 데뷔라 서술, 레이블 위키에 없음)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/NewJeans
-관측값,R092-056,NewJeans,months_debut_to_japan: 22.1 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/NewJeans
+관측값,R092-045,aespa,months_debut_to_japan: 43.5 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Aespa
+관측값,R092-046,aespa,first_overseas_event: 2022-08-06 Japan Premium Showcase 요코하마(8/6~7) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Aespa
+관측값,R092-047,aespa,months_debut_to_first_overseas: 20.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Aespa
+관측값,R092-048,IVE,debut_date: 2021-12-01 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-049,IVE,japan_debut: 2022-10-19 (Eleven 일본어 버전(일본 첫 발매)) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-050,IVE,months_debut_to_japan: 10.6 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-051,IVE,first_overseas_event: 2023-02-18 The Prom Queens 일본(요코하마) 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-052,IVE,months_debut_to_first_overseas: 14.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-053,IVE,first_tour_cities: 1차 서울·요코하마·고베 6회; 6월 동남아·대만 6곳 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Ive_(group)
+관측값,R092-054,NewJeans,debut_date: 2022-07-22 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/NewJeans
+관측값,R092-055,NewJeans,"japan_debut: 2024-05-24 (How Sweet(공식 일본 데뷔라 서술, 레이블 위키에 없음)) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/NewJeans
+관측값,R092-056,NewJeans,months_debut_to_japan: 22.1 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/NewJeans
 관측값,R092-057,NewJeans,first_overseas_event: NA (모름: 위키가 첫 해외 일정을 밝히지 않음) 날짜,,RES-092,글로벌,U,정성,위키 본문에서 못 찾음. 없다는 뜻이 아님,https://en.wikipedia.org/wiki/NewJeans
-관측값,R092-058,LE SSERAFIM,debut_date: 2022-05-02 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Le_Sserafim
-관측값,R092-059,LE SSERAFIM,japan_debut: 2023-01-25 (일본어 싱글 Fearless(EMI/유니버설 재팬 표기)) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Le_Sserafim
-관측값,R092-060,LE SSERAFIM,months_debut_to_japan: 8.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Le_Sserafim
+관측값,R092-058,LE SSERAFIM,debut_date: 2022-05-02 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Le_Sserafim
+관측값,R092-059,LE SSERAFIM,japan_debut: 2023-01-25 (일본어 싱글 Fearless(EMI/유니버설 재팬 표기)) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Le_Sserafim
+관측값,R092-060,LE SSERAFIM,months_debut_to_japan: 8.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Le_Sserafim
 관측값,R092-061,LE SSERAFIM,first_overseas_event: NA (모름: 위키가 첫 해외 일정을 밝히지 않음) 날짜,,RES-092,글로벌,U,정성,위키 본문에서 못 찾음. 없다는 뜻이 아님,https://en.wikipedia.org/wiki/Le_Sserafim
-관측값,R092-062,Dreamcatcher,debut_date: 2017-01-13 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-063,Dreamcatcher,"japan_debut: 2018-11-21 (일본어 What(예정일, 발매 확인 안 됨), 포니캐년 2018-07-15 계약) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 발매 확인 안 됨",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-064,Dreamcatcher,months_debut_to_japan: 22.2 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-065,Dreamcatcher,first_overseas_event: 2017-09-26 Fly High Concert in Japan 오사카 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-066,Dreamcatcher,months_debut_to_first_overseas: 8.4 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-067,Dreamcatcher,first_tour_cities: 2도시(오사카·도쿄 10/9) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-068,ZEROBASEONE,debut_date: 2023-07-10 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Zerobaseone
-관측값,R092-069,ZEROBASEONE,"japan_debut: 2024-03-20 (싱글 Yura Yura(3/7 발매, 공식 데뷔 3/20), Lapone/소니 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 위키 서술이 해석 따라 다를 수 있음",https://en.wikipedia.org/wiki/Zerobaseone
-관측값,R092-070,ZEROBASEONE,months_debut_to_japan: 8.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Zerobaseone
+관측값,R092-062,Dreamcatcher,debut_date: 2017-01-13 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-063,Dreamcatcher,"japan_debut: 2018-11-21 (일본어 What(예정일, 발매 확인 안 됨), 포니캐년 2018-07-15 계약) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 발매 확인 안 됨. 원문 대조 2026-12-14: 포니캐년 계약(2018-07-15, 일본 공연 다음 날)·「가을 일본 데뷔」 서술만 확인. 2018-11-21 발매일은 위키 본문에서 못 찾음 → 확인 불가(예정일 그대로, 일본 데뷔 개월 22.2도 같은 한계)",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-064,Dreamcatcher,months_debut_to_japan: 22.2 개월,,RES-092,JP,B,수치,"일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림. 원문 대조 2026-12-14: 확인 불가(입력 날짜 2018-11-21이 위키 본문에 없음, R092-063 참고)",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-065,Dreamcatcher,first_overseas_event: 2017-09-26 Fly High Concert in Japan 오사카 시작 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-066,Dreamcatcher,months_debut_to_first_overseas: 8.4 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-067,Dreamcatcher,first_tour_cities: 2도시(오사카·도쿄 10/9) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-068,ZEROBASEONE,debut_date: 2023-07-10 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Zerobaseone
+관측값,R092-069,ZEROBASEONE,"japan_debut: 2024-03-20 (싱글 Yura Yura(3/7 발매, 공식 데뷔 3/20), Lapone/소니 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 위키 서술이 해석 따라 다를 수 있음",https://en.wikipedia.org/wiki/Zerobaseone
+관측값,R092-070,ZEROBASEONE,months_debut_to_japan: 8.3 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Zerobaseone
 관측값,R092-071,ZEROBASEONE,first_overseas_event: NA (모름: 위키가 첫 해외 일정을 밝히지 않음) 날짜,,RES-092,글로벌,U,정성,위키 본문에서 못 찾음. 없다는 뜻이 아님,https://en.wikipedia.org/wiki/Zerobaseone
-관측값,R092-072,TREASURE,debut_date: 2020-08-07 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-073,TREASURE,japan_debut: 2021-03-31 (일본 데뷔 앨범 The First Step: Treasure Effect) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-074,TREASURE,months_debut_to_japan: 7.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-075,TREASURE,first_overseas_event: 2022-11-26 Hello Tour 첫 해외 삿포로(서울 11/12 시작) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-076,TREASURE,months_debut_to_first_overseas: 27.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어).,https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-077,TREASURE,first_tour_cities: 해외 16도시(9개 나라·지역) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-078,BOYNEXTDOOR,debut_date: 2023-05-30 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Boynextdoor
-관측값,R092-079,BOYNEXTDOOR,"japan_debut: 2024-07-10 (맥시 싱글 And,, 유니버설 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Boynextdoor
-관측값,R092-080,BOYNEXTDOOR,months_debut_to_japan: 13.4 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림,https://en.wikipedia.org/wiki/Boynextdoor
+관측값,R092-072,TREASURE,debut_date: 2020-08-07 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-073,TREASURE,japan_debut: 2021-03-31 (일본 데뷔 앨범 The First Step: Treasure Effect) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-074,TREASURE,months_debut_to_japan: 7.8 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-075,TREASURE,first_overseas_event: 2022-11-26 Hello Tour 첫 해외 삿포로(서울 11/12 시작) 날짜,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-076,TREASURE,months_debut_to_first_overseas: 27.6 개월,,RES-092,글로벌,B,수치,일정 종류가 섞임(페스티벌·쇼케이스·투어). 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-077,TREASURE,first_tour_cities: 해외 16도시(9개 나라·지역) 도시,,RES-092,글로벌,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 첫 해외 일정의 도시 수",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-078,BOYNEXTDOOR,debut_date: 2023-05-30 날짜,,RES-092,KR,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Boynextdoor
+관측값,R092-079,BOYNEXTDOOR,"japan_debut: 2024-07-10 (맥시 싱글 And,, 유니버설 뮤직 재팬) 날짜",,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Boynextdoor
+관측값,R092-080,BOYNEXTDOOR,months_debut_to_japan: 13.4 개월,,RES-092,JP,B,수치,일 수/30.44. 일본 데뷔 정의가 위키마다 달라 ±수 개월 흔들림 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Boynextdoor
 관측값,R092-081,BOYNEXTDOOR,first_overseas_event: NA (모름: 위키가 첫 해외 일정을 밝히지 않음) 날짜,,RES-092,글로벌,U,정성,위키 본문에서 못 찾음. 없다는 뜻이 아님,https://en.wikipedia.org/wiki/Boynextdoor
-관측값,R092-082,SEVENTEEN,"debut_note: 공식 데뷔는 쇼케이스 5/26, EP 디지털 발매 5/29(위키 서술) 날짜",,RES-092,KR,B,정성,데뷔일 기준을 쇼케이스로 잡음. 위키 디스코그래피는 발매일 5/29,https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
-관측값,R092-083,Dreamcatcher,japan_label: 포니캐년과 2018-07-15 계약 → 2021-08-31 계약 종료(위키 서술) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전. 계약 종료일 연도는 2021 섹션 서술",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-084,GFRIEND,japan_label: 킹 레코드와 2018 계약 → 일본 데뷔 컴필(2018-05-23) → 첫 일본 싱글 앨범 2018-10-10 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/GFriend
-관측값,R092-085,ENHYPEN,japan_label: 유니버설 뮤직 재팬(Virgin)으로 일본 데뷔 싱글 레이블,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Enhypen
-관측값,R092-086,ZEROBASEONE,japan_label: Lapone Entertainment / 소니 뮤직 재팬 레이블,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 전",https://en.wikipedia.org/wiki/Zerobaseone
-관측값,R092-087,TWICE,"japan_showcase: 일본 데뷔 쇼케이스 Touchdown in Japan 2017-07-02 도쿄도체육관, 약 15,000명(위키) 명",,RES-092,JP,B,정성,일본 데뷔 발매 4일 뒤 쇼케이스. 관객 수는 위키 표기(주최 발표 추정),https://en.wikipedia.org/wiki/Twice_(group)
-관측값,R092-088,aespa,"japan_tour: Synk: Hyper Line 일본 구간 2023-03~04, 4개 도시 10회 매진(서울 2/25~26 먼저) 회",,RES-092,JP,B,정성,일본 데뷔(2024-07)보다 쇼케이스·투어가 먼저. 도시 순서는 위키에 없음,https://en.wikipedia.org/wiki/Aespa
-관측값,R092-089,ATEEZ,overseas_before_japan: Expedition Tour(미국·유럽 15도시)가 일본 데뷔(2019-12)보다 먼저 도시,,RES-092,글로벌,B,정성,데뷔 약 5개월에 첫 월드 투어. 일본 데뷔는 그 뒤 약 14개월,https://en.wikipedia.org/wiki/Ateez
-관측값,R092-090,Dreamcatcher,overseas_before_japan: 일본 공연(2017-09)이 일본 레이블 계약(2018-07)보다 약 10개월 먼저 개월,,RES-092,글로벌,B,정성,"공연 날짜와 계약 날짜는 위키, 차이는 계산",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
-관측값,R092-091,TXT,overseas_before_japan: 미국 쇼케이스 6도시(2019-05)가 일본 데뷔(2020-01)보다 먼저. 데뷔 약 2개월 뒤 개월,,RES-092,글로벌,B,정성,글로벌 레이블(빅히트) 사례. 작은 기획사에 그대로 옮기기 어려움,https://en.wikipedia.org/wiki/Tomorrow_X_Together
-관측값,R092-092,Treasure,overseas_tour_scale: Hello Tour 해외 16도시 · 총 관객 약 42만 명(위키 추정치) 명,,RES-092,글로벌,B,정성,"관객 수는 위키 표기, 원문 대조 전. 일본 데뷔(2021-03)보다 일본 투어가 1년 8개월 뒤",https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R092-093,K팝 일반,"japan_album_reason: 일본어 앨범을 따로 내는 것이 현지 팬을 잡는 데 효과적이라는 전언. 실물 음반 구매 문화가 강함, 앨범·굿즈·팬미팅 부가수익 문장",,RES-092,JP,B,정성,기자 전언. 계약 구조·곡 구성 수치는 기사에 없음,https://news.mtn.co.kr/news-detail/2025111113402136146
+관측값,R092-082,SEVENTEEN,"debut_note: 공식 데뷔는 쇼케이스 5/26, EP 디지털 발매 5/29(위키 서술) 날짜",,RES-092,KR,B,정성,데뷔일 기준을 쇼케이스로 잡음. 위키 디스코그래피는 발매일 5/29 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)
+관측값,R092-083,Dreamcatcher,japan_label: 포니캐년과 2018-07-15 계약 → 2021-08-31 계약 종료(위키 서술) 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인. 계약 종료일 연도는 2021 섹션 서술",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-084,GFRIEND,japan_label: 킹 레코드와 2018 계약 → 일본 데뷔 컴필(2018-05-23) → 첫 일본 싱글 앨범 2018-10-10 날짜,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/GFriend
+관측값,R092-085,ENHYPEN,japan_label: 유니버설 뮤직 재팬(Virgin)으로 일본 데뷔 싱글 레이블,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Enhypen
+관측값,R092-086,ZEROBASEONE,japan_label: Lapone Entertainment / 소니 뮤직 재팬 레이블,,RES-092,JP,B,정성,"위키 영문 페이지 본문을 도구로 읽어 옮김, 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Zerobaseone
+관측값,R092-087,TWICE,"japan_showcase: 일본 데뷔 쇼케이스 Touchdown in Japan 2017-07-02 도쿄도체육관, 약 15,000명(위키) 명",,RES-092,JP,B,정성,일본 데뷔 발매 4일 뒤 쇼케이스. 관객 수는 위키 표기(주최 발표 추정) 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Twice_(group)
+관측값,R092-088,aespa,"japan_tour: Synk: Hyper Line 일본 구간 2023-03~04, 4개 도시 10회 매진(서울 2/25~26 먼저) 회",,RES-092,JP,B,정성,일본 데뷔(2024-07)보다 쇼케이스·투어가 먼저. 도시 순서는 위키에 없음 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Aespa
+관측값,R092-089,ATEEZ,overseas_before_japan: Expedition Tour(미국·유럽 15도시)가 일본 데뷔(2019-12)보다 먼저 도시,,RES-092,글로벌,B,정성,데뷔 약 5개월에 첫 월드 투어. 일본 데뷔는 그 뒤 약 14개월 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Ateez
+관측값,R092-090,Dreamcatcher,overseas_before_japan: 일본 공연(2017-09)이 일본 레이블 계약(2018-07)보다 약 10개월 먼저 개월,,RES-092,글로벌,B,정성,"공연 날짜와 계약 날짜는 위키, 차이는 계산 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Dreamcatcher_(group)
+관측값,R092-091,TXT,overseas_before_japan: 미국 쇼케이스 6도시(2019-05)가 일본 데뷔(2020-01)보다 먼저. 데뷔 약 2개월 뒤 개월,,RES-092,글로벌,B,정성,글로벌 레이블(빅히트) 사례. 작은 기획사에 그대로 옮기기 어려움 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Tomorrow_X_Together
+관측값,R092-092,Treasure,overseas_tour_scale: Hello Tour 해외 16도시 · 총 관객 약 42만 명(위키 추정치) 명,,RES-092,글로벌,B,정성,"관객 수는 위키 표기, 원문 대조 2026-12-14: 확인. 일본 데뷔(2021-03)보다 일본 투어가 1년 8개월 뒤",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R092-093,K팝 일반,"japan_album_reason: 일본어 앨범을 따로 내는 것이 현지 팬을 잡는 데 효과적이라는 전언. 실물 음반 구매 문화가 강함, 앨범·굿즈·팬미팅 부가수익 문장",,RES-092,JP,B,정성,기자 전언. 계약 구조·곡 구성 수치는 기사에 없음 원문 대조 2026-12-14: 확인,https://news.mtn.co.kr/news-detail/2025111113402136146
 관측값,R092-094,K팝 일반,"japan_kpop_album_export: 8978.5만 달러(지난해, 2024년 추정 기준 연도 표기) USD",,RES-092,JP,B,정성,"관세청 통계를 옮긴 기사. 연도 표기는 기사 ""지난해"" 원문 대조 2026-12-11: 확인",https://news.mtn.co.kr/news-detail/2025111113402136146
 관측값,R092-095,K팝 일반,japan_share_of_major_kpop_shows: 공연 횟수 40% · 모객 53%(지난해) %,,RES-092,JP,B,정성,"NH투자증권 이화정 연구원 집계를 옮긴 기사. ""주요 공연"" 범위는 기사에 없음 원문 대조 2026-12-11: 확인",https://news.mtn.co.kr/news-detail/2025111113402136146
-관측값,R092-096,K팝 일반,"japan_dome_tour_audience: 세븐틴 43.5만 명(지난해), NCT 127 26만, NCT 드림 23.5만, 트레저 팬콘 투어 15만(올해), TOURS 첫 투어 약 5만 명",,RES-092,JP,B,정성,"기사 값, 원문 대조 전. 돔 투어는 데뷔 수 년 뒤 단계",https://news.mtn.co.kr/news-detail/2025111113402136146
-관측값,R092-097,K팝 일반,"japan_release_count: 일본 발매 수: 트와이스 25(디지털 싱글 포함), 샤이니 22, 스키즈 12, 세븐틴 9, 트레저 6 장",,RES-092,JP,B,정성,포함 범위(싱글·디지털)가 그룹마다 다를 수 있음,https://news.mtn.co.kr/news-detail/2025111113402136146
-관측값,R092-098,K팝 일반,"japan_subsidiary_year: SM 재팬 2001(보아 진출 해), YG 2007, JYP 2010, 하이브 2021에 일본 자회사/진출 년",,RES-092,JP,B,정성,기사 서술. 자회사가 일본 활동 지원과 현지화 그룹 제작을 맡음,https://news.mtn.co.kr/news-detail/2025082016232176701
-관측값,R092-099,K팝 일반,"localized_groups: JYP 니쥬(2020)·넥스지(2024), 하이브 앤팀(2022)·아오엔(2025) 년",,RES-092,JP,B,정성,현지화 그룹 사례(본 조사 대상 아님),https://news.mtn.co.kr/news-detail/2025082016232176701
-관측값,R092-100,K팝 일반,tokyo_dome_before_3y: 에스파·아이브·뉴진스가 데뷔 3년 안에 도쿄돔(수용 5만)에 오름 년,,RES-092,JP,B,정성,기사 서술. 공연 횟수·일정은 기사에 없음,https://news.mtn.co.kr/news-detail/2025082016232176701
+관측값,R092-096,K팝 일반,"japan_dome_tour_audience: 세븐틴 43.5만 명(지난해), NCT 127 26만, NCT 드림 23.5만, 트레저 팬콘 투어 15만(올해), TOURS 첫 투어 약 5만 명",,RES-092,JP,B,정성,"기사 값, 원문 대조 2026-12-14: 확인. 돔 투어는 데뷔 수 년 뒤 단계. 원문 대조 2026-12-14: 확인(기사 2025-11-13 MTN). 단 기사는 세븐틴만 「돔 투어」로 서술, NCT 127·NCT 드림은 돔 여부 불명, 트레저는 팬콘서트 투어(돔 아님) → 지표 이름의 「돔」은 느슨함",https://news.mtn.co.kr/news-detail/2025111113402136146
+관측값,R092-097,K팝 일반,"japan_release_count: 일본 발매 수: 트와이스 25(디지털 싱글 포함), 샤이니 22, 스키즈 12, 세븐틴 9, 트레저 6 장",,RES-092,JP,B,정성,포함 범위(싱글·디지털)가 그룹마다 다를 수 있음 원문 대조 2026-12-14: 확인(샤이니는 2011 일본 데뷔 이후 22건),https://news.mtn.co.kr/news-detail/2025111113402136146
+관측값,R092-098,K팝 일반,"japan_subsidiary_year: SM 재팬 2001(보아 진출 해), YG 2007, JYP 2010, 하이브 2021에 일본 자회사/진출 년",,RES-092,JP,B,정성,기사 서술. 자회사가 일본 활동 지원과 현지화 그룹 제작을 맡음 원문 대조 2026-12-14: 확인,https://news.mtn.co.kr/news-detail/2025082016232176701
+관측값,R092-099,K팝 일반,"localized_groups: JYP 니쥬(2020)·넥스지(2024), 하이브 앤팀(2022)·아오엔(2025) 년",,RES-092,JP,B,정성,현지화 그룹 사례(본 조사 대상 아님) 원문 대조 2026-12-14: 확인,https://news.mtn.co.kr/news-detail/2025082016232176701
+관측값,R092-100,K팝 일반,tokyo_dome_before_3y: 에스파·아이브·뉴진스가 데뷔 3년 안에 도쿄돔(수용 5만)에 오름 년,,RES-092,JP,B,정성,기사 서술. 공연 횟수·일정은 기사에 없음 원문 대조 2026-12-14: 확인,https://news.mtn.co.kr/news-detail/2025082016232176701
 관측값,R092-101,K팝 일반,NA (모름: 일본 데뷔에 필요한 현지 레이블 계약 조건·일본어 곡 수는 이번 조사에서 못 찾음),,RES-092,글로벌,U,정성,검색·기사에 계약 조건 서술 없음. 레이블 이름만 일부 그룹에서 확인,https://en.wikipedia.org/wiki/Seventeen_discography
 관측값,R092-102,K팝 일반,overseas_fan_share: NA (모름: 신인 그룹 해외 팬 비중 보도를 확인하지 못함) %,,RES-092,글로벌,U,정성,검색 결과에 SM·하이브·JYP 해외 비중 제목만 있고 본문에서 숫자를 못 찾음,https://heraldk.com/?p=2514772
 관측값,R092-103,K팝 일반,overseas_vs_comeback_overlap: NA (모름: 해외 일정과 국내 컴백이 겹친 방식은 이번에 확인 못 함),,RES-092,글로벌,U,정성,위키 본문에 컴백 주간 해외 일정 정보 없음. 다음 조사: 음악방송 출연 기록과 투어 날짜 대조,https://www.musicbusinessworldwide.com/k-pop-in-crisis-around-93m-albums-were-sold-in-south-korea-in-2024-23m-fewer-than-in-2023
-관측값,R093-001,TWICE,first_fanmeeting: 2017-10-14 경희대 평화의전당,,RES-093,KR,C,정성,부산일보 제목이 「첫 팬미팅」임을 확인. 날짜·장소는 팬 위키(breezewiki.discard.no/kpop/wiki/ONCE_Begins) 서술이라 C. 원문 대조 전,https://mobile.busan.com/view/busan/view.php?code=20170920000103
-관측값,R093-002,TWICE,months_debut_to_first_fanmeeting: 23.8 개월,,RES-093,KR,C,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://mobile.busan.com/view/busan/view.php?code=20170920000103
-관측값,R093-003,TWICE,"first_concert: 2017-02-17 SK올림픽핸드볼경기장(3회, 약 15,000)",,RES-093,KR,B,정성,"위키 표의 관객 수. 3회 합계로 보임. 공식 확인 안 함. 위키 관객 15,000",https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
-관측값,R093-004,TWICE,months_debut_to_first_concert: 16.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
-관측값,R093-005,SEVENTEEN,"first_fanmeeting: 2017-02-10 잠실실내체육관(3회, 20,000)",,RES-093,KR,B,정성,위키 표. 관객 수는 3회 합계로 보임,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-006,SEVENTEEN,months_debut_to_first_fanmeeting: 20.6 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-007,SEVENTEEN,"first_concert: 2015-12-24 용산아트홀(3일, 3,200)",,RES-093,KR,B,정성,"위키 표. 앙코르 2016-02-13 SK올림픽핸드볼경기장 7,000. 위키 관객 3,200",https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-008,SEVENTEEN,months_debut_to_first_concert: 7.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-009,SEVENTEEN,"first_tour_start: 2016-07-30 Shining Diamonds Tour 17회 47,000명(서울 잠실 14,000)",,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-010,SEVENTEEN,months_debut_to_first_tour: 14.2 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
-관측값,R093-011,Stray Kids,first_fanmeeting: 2021-02-20 V LIVE(Beyond Live) 온라인,,RES-093,KR,B,정성,첫 대면 팬미팅은 2022-02-12~13 올림픽홀(2nd). 이 줄은 온라인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
-관측값,R093-012,Stray Kids,months_debut_to_first_fanmeeting: 34.9 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
-관측값,R093-013,Stray Kids,first_concert: 2019-11-23 올림픽홀,,RES-093,KR,B,정성,관객 수 위키 표에 없음(—). 장소는 ETNews 리뷰로 교차 확인 https://www.etnews.com/20191124000057,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
-관측값,R093-014,Stray Kids,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
-관측값,R093-015,TXT,first_fanmeeting: 2020-03-07 블루스퀘어 아이마켓홀(2회),,RES-093,KR,B,정성,위키 표. 팬라이브 이름,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
-관측값,R093-016,TXT,months_debut_to_first_fanmeeting: 12.1 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
-관측값,R093-017,TXT,"first_concert: 2022-07-02 잠실실내체육관(2회, 10,267)",,RES-093,KR,B,정성,"위키 표. 첫 월드투어 Act: Lovesick 시작. 위키 관객 10,267",https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
-관측값,R093-018,TXT,months_debut_to_first_concert: 39.9 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
-관측값,R093-019,ENHYPEN,first_fanmeeting: 2021-02-06 블루스퀘어 마스터카드홀+온라인,,RES-093,KR,B,정성,첫 팬미팅 EN-Connect. 온라인 병행,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
-관측값,R093-020,ENHYPEN,months_debut_to_first_fanmeeting: 2.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
-관측값,R093-021,ENHYPEN,"first_concert: 2022-09-17 SK올림픽핸드볼경기장(2회, 8,000)",,RES-093,KR,B,정성,"위키 표. Manifesto World Tour 첫 서울. 위키 관객 8,000",https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
-관측값,R093-022,ENHYPEN,months_debut_to_first_concert: 21.6 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
-관측값,R093-023,aespa,first_fanmeeting: 2022-07-30 SK올림픽핸드볼경기장,,RES-093,KR,B,정성,첫 팬미팅 My Synk. Aespa,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
-관측값,R093-024,aespa,months_debut_to_first_fanmeeting: 20.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
-관측값,R093-025,aespa,"first_tour_start: 2023-02-25 Synk: Hyper Line(31회, 20회 기준 관객 256,000)",,RES-093,KR,B,정성,첫 서울 장소는 읽은 범위에서 못 찾음(NA). 관객은 20/31회분,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
-관측값,R093-026,aespa,months_debut_to_first_tour: 27.3 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
-관측값,R093-027,ITZY,first_fanmeeting: 2022-04-09 예스24 라이브홀(대면+온라인),,RES-093,KR,D,정성,웹 검색 요약만 봄. 원문 안 읽음. 단독 결론 금지,https://www.tenasia.co.kr/article/2022041166614
-관측값,R093-028,ITZY,months_debut_to_first_fanmeeting: 37.8 개월,,RES-093,KR,D,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://www.tenasia.co.kr/article/2022041166614
-관측값,R093-029,ITZY,"first_concert: 2022-08-06 SK올림픽핸드볼경기장(2회, 10,000)",,RES-093,KR,B,정성,"위키 표. Checkmate World Tour. 그 전 2019-11-02 쇼케이스 투어(자카르타 등 해외 컨벤션홀)가 먼저였음. 위키 관객 10,000",https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
-관측값,R093-030,ITZY,months_debut_to_first_concert: 41.8 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
-관측값,R093-031,ITZY,first_tour_start: 2019-11-02 쇼케이스 투어 「Itzy? Itzy!」 자카르타 JCC 플레너리홀 시작(해외 컨벤션홀·극장),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
-관측값,R093-032,ITZY,months_debut_to_first_tour: 8.6 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
-관측값,R093-033,ATEEZ,first_fanmeeting: 2024-07-06 잠실실내체육관(2회),,RES-093,KR,B,정성,"첫 서울 팬미팅. 목록 앞부분 읽음, 더 이른 서울 팬미팅은 없음으로 보이나 확정 아님",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-034,ATEEZ,months_debut_to_first_fanmeeting: 68.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-035,ATEEZ,"first_concert: 2020-02-08 서울 올림픽홀(2회, 5,000)",,RES-093,KR,B,정성,"첫 서울 콘서트(The Fellowship: Map The Treasure 첫 장). 그 전 The Expedition Tour 2019-03-15은 해외 소극장(로스앤젤레스 Globe Theater 등)만. 위키 관객 5,000",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-036,ATEEZ,months_debut_to_first_concert: 15.5 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-037,ATEEZ,first_tour_start: 2019-03-15 The Expedition Tour 해외 소극장 투어(로스앤젤레스 Globe Theater 등 18개 도시),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-038,ATEEZ,months_debut_to_first_tour: 4.7 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
-관측값,R093-039,TREASURE,first_fanmeeting: 2021-10-02 올림픽홀,,RES-093,KR,B,정성,웹 가져오기 요약으로 읽음. 원문 대조 전,https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R093-040,TREASURE,months_debut_to_first_fanmeeting: 13.8 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/Treasure_(band)
-관측값,R093-041,TREASURE,first_concert: 2022-04-09 올림픽홀(2회),,RES-093,KR,B,정성,위키 표. 관객 수 없음,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
-관측값,R093-042,TREASURE,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
-관측값,R093-043,TREASURE,first_tour_start: 2022-11-12 Hello Tour 28회,,RES-093,KR,B,정성,위키 표. 관객은 위키 합계,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
-관측값,R093-044,TREASURE,months_debut_to_first_tour: 27.2 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
-관측값,R093-045,ZEROBASEONE,first_fanmeeting: 2023-08-15 고척스카이돔(1회),,RES-093,KR,B,정성,위키 표 「Fan concerts」. 오디션 출신이라 데뷔 때 팬덤이 이미 큼,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
-관측값,R093-046,ZEROBASEONE,months_debut_to_first_fanmeeting: 1.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
-관측값,R093-047,ZEROBASEONE,first_tour_start: 2024-09-20 Timeless World(14회),,RES-093,KR,B,정성,서울 시작 장소는 못 찾음. 위키 각주는 조선비즈 「9월 서울서 첫 투어」,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
-관측값,R093-048,ZEROBASEONE,months_debut_to_first_tour: 14.4 개월,,RES-093,KR,B,수치,일수/30.44,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
-관측값,R093-049,KSPO DOME(올림픽체조경기장),capacity_stated: 14594 명,,RES-093,KR,A,수치,한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
-관측값,R093-050,KSPO DOME(올림픽체조경기장),capacity_spec: 15000 석,,RES-093,KR,A,수치,"같은 페이지에 14,594명과 15,000석이 함께 적힘. 한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
-관측값,R093-051,티켓링크 라이브 아레나(구 SK올림픽핸드볼경기장),capacity_spec: 5003 석,,RES-093,KR,A,수치,구 이름과 같은 시설인지는 위키·보도(ITZY 등)의 「SK올림픽핸드볼경기장」과 이름 이어짐을 해석한 것. 페이지 본문에 구 이름은 확인 안 함,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030900
-관측값,R093-052,올림픽홀,capacity_spec: 2432 석,,RES-093,KR,A,수치,"같은 페이지 소개문엔 고정 2,452석 + 스탠딩 700석이라고도 적힘(두 문구 차이 약 20석)",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031000
-관측값,R093-053,블루스퀘어 우리WON뱅킹홀,capacity_seated: 1379 석,,RES-093,KR,A,수치,TEMPEST 공지의 「Blue Square SOL Travel Hall」과 같은 홀로 보이나 이름 바뀜을 확인 안 함. 홀 이름은 시기마다 다름(마스터카드홀 → SOL트래블홀 → 우리WON뱅킹홀),https://www.bluesquare.kr/pages/intro/fac.php
-관측값,R093-054,블루스퀘어 우리은행홀,capacity_seated: 1766 석,,RES-093,KR,A,수치,아이돌 콘서트보다 뮤지컬용,https://www.bluesquare.kr/pages/intro/fac.php
-관측값,R093-055,우리금융아트홀,capacity_seated: 1184 석,,RES-093,KR,A,수치,뮤지컬 전문 공연장,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031100
-관측값,R093-056,인스파이어 아레나,capacity_stated: 15000 명,,RES-093,KR,A,수치,"운영사 페이지 아님(인천시 소개). 무대 배치에 따라 12,000~15,000이라는 2차 서술도 있음(미확인)",https://www.incheon.go.kr/culture/CU020901/view?fcltySn=68
-관측값,R093-057,고척스카이돔,capacity_baseball: 16744 석,,RES-093,KR,B,수치,야구 좌석 기준. 콘서트 때 그라운드 스탠딩을 더하면 달라짐. 서울시설공단 공식 값은 못 찾음(NA),https://en.wikipedia.org/wiki/Gocheok_Sky_Dome
-관측값,R093-058,잠실실내체육관,capacity_basketball: 11069 석,,RES-093,KR,B,수치,"농구 기준. 콘서트는 약 6,000~8,000석(헤이팝 서술, 미확인). 공식 값 못 찾음",https://en.wikipedia.org/wiki/Jamsil_Arena
-관측값,R093-059,잠실실내체육관,"concert_capacity_range: 약 6,000~8,000 석",,RES-093,KR,D,정성,검색 요약만 봄. 원문 안 읽음. 단독 결론 금지. 본 조사에서 확인 못 한 공식 수용 수치,https://heypop.kr/n/92182
-관측값,R093-060,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_standard: 154000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/aespa/notice/27716?hl=ko
-관측값,R093-061,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_premium: 198000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/aespa/notice/27716?hl=ko
-관측값,R093-062,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_general: 165000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/treasure/notice/29355?hl=ko
-관측값,R093-063,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_vip_soundcheck: 198000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/treasure/notice/29355?hl=ko
-관측값,R093-064,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_1st: 132000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
-관측값,R093-065,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_2nd: 121000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
-관측값,R093-066,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_general: 143000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예,https://weverse.io/tempest/notice/30438
-관측값,R093-067,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_R: 154000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/p1harmony/notice/27834
-관측값,R093-068,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_S: 132000 원,,RES-093,KR,A,수치,위버스 공지를 웹 가져오기 도구가 요약한 값(JS 화면이라 원문 직접 대조 전). 부가세 포함. 공연마다 다름,https://weverse.io/p1harmony/notice/27834
-관측값,R093-069,JYP엔터테인먼트,q2_2025_concert_revenue: 620 억 원,,RES-093,KR,A,수치,회사 실적 노트(공시 전 IR 자료). 스트레이 키즈 월드투어 반영. 직접 읽음. 사업보고서 수치와는 별도,https://www.jype.com/board/ir-data/o486guua
-관측값,R093-070,JYP엔터테인먼트,q2_2025_total_revenue: 2158 억 원,,RES-093,KR,A,수치,회사 실적 노트. 영업이익 529억 원(+466.3%),https://www.jype.com/board/ir-data/o486guua
-관측값,R093-071,JYP엔터테인먼트,q2_2025_concert_share: 28.7 %,,RES-093,KR,B,수치,분기 하나라 연간 비중 아님. 공연이 큰 분기에 치우침(전년 같은 분기는 큰 활동이 없어 낮은 기저),https://www.jype.com/board/ir-data/o486guua
-관측값,R093-072,하이브,2025_concert_segment_revenue: 7639 억 원,,RES-093,KR,B,수치,웹 가져오기 도구 요약으로 읽음. 뉴시스 기사. 사업보고서(DART) 원문 대조 전,https://mobile.newsis.com/view/NISX20260212_0003513996
-관측값,R093-073,하이브,2025_consolidated_revenue: 26499 억 원,,RES-093,KR,B,수치,같은 기사. 영업이익이 줄어 매출이 곧 이익은 아님,https://mobile.newsis.com/view/NISX20260212_0003513996
-관측값,R093-074,하이브,2025_concert_share: 28.8 %,,RES-093,KR,B,수치,기사에 비중 없음. 직접 계산. 공연 부문 정의(MD·광팬 제외 여부) 확인 못 함,https://mobile.newsis.com/view/NISX20260212_0003513996
-관측값,R093-075,JYP·하이브·SM·YG,concert_cost_structure: ,,RES-093,KR,U,정성,DART 사업보고서 원문을 직접 읽지 못함(검색·접수번호 확인 못 함). 공연 비용(대관·무대·인건·해외 프로모터 몫) 구조는 모름,https://dart.fss.or.kr/
-관측값,R093-076,JYP엔터테인먼트,2023_operating_profit: 1694 억 원,,RES-093,KR,D,수치,제목만 봄. 단독 결론 금지,https://www.asiae.co.kr/en/article/2024030717174243494
+관측값,R093-001,TWICE,first_fanmeeting: 2017-10-14 경희대 평화의전당,,RES-093,KR,B,정성,"부산일보 기사(2017-09-20)가 「첫 팬미팅」 헤드라인과 「10월 14·15일 2회, 경희대 평화의 전당」을 직접 서술(연도는 기사 날짜로 추정). 원문 대조 2026-12-14: 확인 → 등급 C→B(전: 날짜·장소를 팬 위키로 봄). 값의 날짜는 첫날",https://mobile.busan.com/view/busan/view.php?code=20170920000103
+관측값,R093-002,TWICE,months_debut_to_first_fanmeeting: 23.8 개월,,RES-093,KR,B,수치,"일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인, 등급 C→B(첫 팬미팅 날짜를 부산일보 기사로 확인)",https://mobile.busan.com/view/busan/view.php?code=20170920000103
+관측값,R093-003,TWICE,"first_concert: 2017-02-17 SK올림픽핸드볼경기장(3회, 약 15,000)",,RES-093,KR,B,정성,"위키 표의 관객 수. 3회 합계로 보임. 공식 확인 안 함. 위키 관객 15,000 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
+관측값,R093-004,TWICE,months_debut_to_first_concert: 16.0 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Twice_concert_tours
+관측값,R093-005,SEVENTEEN,"first_fanmeeting: 2017-02-10 잠실실내체육관(3회, 20,000)",,RES-093,KR,B,정성,위키 표. 관객 수는 3회 합계로 보임 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-006,SEVENTEEN,months_debut_to_first_fanmeeting: 20.6 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-007,SEVENTEEN,"first_concert: 2015-12-24 용산아트홀(3일, 3,200)",,RES-093,KR,B,정성,"위키 표. 앙코르 2016-02-13 SK올림픽핸드볼경기장 7,000. 위키 관객 3,200 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-008,SEVENTEEN,months_debut_to_first_concert: 7.0 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-009,SEVENTEEN,"first_tour_start: 2016-07-30 Shining Diamonds Tour 17회 47,000명(서울 잠실 14,000)",,RES-093,KR,B,정성,위키 표. 관객은 위키 합계 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-010,SEVENTEEN,months_debut_to_first_tour: 14.2 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Seventeen_live_performances
+관측값,R093-011,Stray Kids,first_fanmeeting: 2021-02-20 V LIVE(Beyond Live) 온라인,,RES-093,KR,B,정성,첫 대면 팬미팅은 2022-02-12~13 올림픽홀(2nd). 이 줄은 온라인 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-012,Stray Kids,months_debut_to_first_fanmeeting: 34.9 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-013,Stray Kids,first_concert: 2019-11-23 올림픽홀,,RES-093,KR,B,정성,관객 수 위키 표에 없음(—). 장소는 ETNews 리뷰로 교차 확인 https://www.etnews.com/20191124000057 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-014,Stray Kids,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Stray_Kids_live_performances
+관측값,R093-015,TXT,first_fanmeeting: 2020-03-07 블루스퀘어 아이마켓홀(2회),,RES-093,KR,B,정성,위키 표. 팬라이브 이름 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-016,TXT,months_debut_to_first_fanmeeting: 12.1 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-017,TXT,"first_concert: 2022-07-02 잠실실내체육관(2회, 10,267)",,RES-093,KR,B,정성,"위키 표. 첫 월드투어 Act: Lovesick 시작. 위키 관객 10,267 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-018,TXT,months_debut_to_first_concert: 39.9 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Tomorrow_X_Together_live_performances
+관측값,R093-019,ENHYPEN,first_fanmeeting: 2021-02-06 블루스퀘어 마스터카드홀+온라인,,RES-093,KR,B,정성,첫 팬미팅 EN-Connect. 온라인 병행 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-020,ENHYPEN,months_debut_to_first_fanmeeting: 2.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-021,ENHYPEN,"first_concert: 2022-09-17 SK올림픽핸드볼경기장(2회, 8,000)",,RES-093,KR,B,정성,"위키 표. Manifesto World Tour 첫 서울. 위키 관객 8,000 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-022,ENHYPEN,months_debut_to_first_concert: 21.6 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Enhypen_live_performances
+관측값,R093-023,aespa,first_fanmeeting: 2022-07-30 SK올림픽핸드볼경기장,,RES-093,KR,B,정성,첫 팬미팅 My Synk. Aespa 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-024,aespa,months_debut_to_first_fanmeeting: 20.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-025,aespa,"first_tour_start: 2023-02-25 Synk: Hyper Line(31회, 20회 기준 관객 256,000)",,RES-093,KR,B,정성,첫 서울 장소는 읽은 범위에서 못 찾음(NA). 관객은 20/31회분 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-026,aespa,months_debut_to_first_tour: 27.3 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Aespa_live_performances
+관측값,R093-027,ITZY,first_fanmeeting: 2022-04-09 예스24 라이브홀(대면+온라인),,RES-093,KR,B,정성,"텐아시아 기사(2022-04-11) 직접 읽음: 「데뷔 첫 공식 팬미팅」, 2022-04-09 예스24 라이브홀, 대면 + 온라인 유료 생중계. 원문 대조 2026-12-14: 확인 → 등급 D→B",https://www.tenasia.co.kr/article/2022041166614
+관측값,R093-028,ITZY,months_debut_to_first_fanmeeting: 37.8 개월,,RES-093,KR,B,수치,"일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인, 등급 D→B",https://www.tenasia.co.kr/article/2022041166614
+관측값,R093-029,ITZY,"first_concert: 2022-08-06 SK올림픽핸드볼경기장(2회, 10,000)",,RES-093,KR,B,정성,"위키 표. Checkmate World Tour. 그 전 2019-11-02 쇼케이스 투어(자카르타 등 해외 컨벤션홀)가 먼저였음. 위키 관객 10,000 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-030,ITZY,months_debut_to_first_concert: 41.8 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-031,ITZY,first_tour_start: 2019-11-02 쇼케이스 투어 「Itzy? Itzy!」 자카르타 JCC 플레너리홀 시작(해외 컨벤션홀·극장),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-032,ITZY,months_debut_to_first_tour: 8.6 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Itzy_concert_tours
+관측값,R093-033,ATEEZ,first_fanmeeting: 2024-07-06 잠실실내체육관(2회),,RES-093,KR,B,정성,"첫 서울 팬미팅. 목록 앞부분 읽음, 더 이른 서울 팬미팅은 없음으로 보이나 확정 아님 원문 대조 2026-12-14: 부분 다름. 위키 「Fanmeetings」표 첫 줄은 2024-07-06이 맞으나, 같은 문서 「Concerts」표에 더 이른 팬 행사가 있음: Atiny Party 'Del Mundo' 2019-07-27 예스24 라이브홀(서울, 데뷔 약 9.1개월), 1주년 2019-10-24 더 리버 그랜드홀. 「팬미팅」 이름 기준이면 68.4개월, 팬 행사 기준이면 약 9개월 — 기준을 밝히고 써야 함",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-034,ATEEZ,months_debut_to_first_fanmeeting: 68.4 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-035,ATEEZ,"first_concert: 2020-02-08 서울 올림픽홀(2회, 5,000)",,RES-093,KR,B,정성,"첫 서울 콘서트(The Fellowship: Map The Treasure 첫 장). 그 전 The Expedition Tour 2019-03-15은 해외 소극장(로스앤젤레스 Globe Theater 등)만. 위키 관객 5,000 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-036,ATEEZ,months_debut_to_first_concert: 15.5 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-037,ATEEZ,first_tour_start: 2019-03-15 The Expedition Tour 해외 소극장 투어(로스앤젤레스 Globe Theater 등 18개 도시),,RES-093,KR,B,정성,위키 표. 관객은 위키 합계 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-038,ATEEZ,months_debut_to_first_tour: 4.7 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Ateez_concert_tours
+관측값,R093-039,TREASURE,first_fanmeeting: 2021-10-02 올림픽홀,,RES-093,KR,B,정성,"웹 가져오기 요약으로 읽음. 원문 대조 2026-12-14: 확인. 위키 팬미팅 표(TREASURE 1st Private Stage [TEU-DAY], 2021-10-02 올림픽홀) 직접 읽음. 원문 대조 2026-12-14: 확인",https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R093-040,TREASURE,months_debut_to_first_fanmeeting: 13.8 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/Treasure_(band)
+관측값,R093-041,TREASURE,first_concert: 2022-04-09 올림픽홀(2회),,RES-093,KR,B,정성,위키 표. 관객 수 없음 원문 대조 2026-12-14: 확인. 위키는 2022-04-09~10 이틀로 적음(값의 날짜는 첫날),https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-042,TREASURE,months_debut_to_first_concert: 20.0 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-043,TREASURE,first_tour_start: 2022-11-12 Hello Tour 28회,,RES-093,KR,B,정성,위키 표. 관객은 위키 합계 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-044,TREASURE,months_debut_to_first_tour: 27.2 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Treasure_live_performances
+관측값,R093-045,ZEROBASEONE,first_fanmeeting: 2023-08-15 고척스카이돔(1회),,RES-093,KR,B,정성,위키 표 「Fan concerts」. 오디션 출신이라 데뷔 때 팬덤이 이미 큼 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-046,ZEROBASEONE,months_debut_to_first_fanmeeting: 1.2 개월,,RES-093,KR,B,수치,일수/30.44. 데뷔일은 위키 첫 문단. 같은 행의 날짜 차이 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-047,ZEROBASEONE,first_tour_start: 2024-09-20 Timeless World(14회),,RES-093,KR,B,정성,"서울 시작 장소는 못 찾음. 위키 각주는 조선비즈 「9월 서울서 첫 투어」 원문 대조 2026-12-14: 위키 표 「Timeless World 2024-09-20~12-05(14회)」 확인, 서울 시작은 각주(조선비즈 2024-04-29 「9월 서울서 첫 투어」)로만 확인",https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-048,ZEROBASEONE,months_debut_to_first_tour: 14.4 개월,,RES-093,KR,B,수치,일수/30.44 원문 대조 2026-12-14: 확인,https://en.wikipedia.org/wiki/List_of_Zerobaseone_live_performances
+관측값,R093-049,KSPO DOME(올림픽체조경기장),capacity_stated: 14594 명,,RES-093,KR,A,수치,한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐 원문 대조 2026-12-14: 확인,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
+관측값,R093-050,KSPO DOME(올림픽체조경기장),capacity_spec: 15000 석,,RES-093,KR,A,수치,"같은 페이지에 14,594명과 15,000석이 함께 적힘. 한국체육산업개발 공식 시설 안내. 콘서트 때 판매 좌석은 무대·스탠딩 배치에 따라 달라짐 원문 대조 2026-12-14: 확인",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800
+관측값,R093-051,티켓링크 라이브 아레나(구 SK올림픽핸드볼경기장),capacity_spec: 5003 석,,RES-093,KR,A,수치,"구 이름과 같은 시설인지는 위키·보도(ITZY 등)의 「SK올림픽핸드볼경기장」과 이름 이어짐을 해석한 것. 페이지 본문에 구 이름은 확인 안 함 원문 대조 2026-12-14: 페이지 제목이 「티켓링크 라이브 아레나(핸드볼경기장)」이고 5,003석(이동석 2,100 + 고정석 2,903) 확인. 페이지는 옛 이름으로 「올림픽펜싱경기장」을 적음 — 「SK올림픽핸드볼경기장」과의 연결은 제목의 「핸드볼경기장」으로 뒷받침",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030900
+관측값,R093-052,올림픽홀,capacity_spec: 2432 석,,RES-093,KR,A,수치,"같은 페이지 소개문엔 고정 2,452석 + 스탠딩 700석이라고도 적힘(두 문구 차이 약 20석) 원문 대조 2026-12-14: 확인",https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031000
+관측값,R093-053,블루스퀘어 우리WON뱅킹홀,capacity_seated: 1379 석,,RES-093,KR,A,수치,"TEMPEST 공지의 「Blue Square SOL Travel Hall」과 같은 홀로 보이나 이름 바뀜을 확인 안 함. 홀 이름은 시기마다 다름(마스터카드홀 → SOL트래블홀 → 우리WON뱅킹홀) 원문 대조 2026-12-14: 1,379석(그라운드형 배치) 확인. 페이지에 스탠딩 약 2,400명(권장 2,000)도 적힘. 옛 이름(마스터카드홀·SOL트래블홀)은 페이지에 없음 — 위버스 공지는 「SOL트래블홀」",https://www.bluesquare.kr/pages/intro/fac.php
+관측값,R093-054,블루스퀘어 우리은행홀,capacity_seated: 1766 석,,RES-093,KR,A,수치,아이돌 콘서트보다 뮤지컬용 원문 대조 2026-12-14: 확인,https://www.bluesquare.kr/pages/intro/fac.php
+관측값,R093-055,우리금융아트홀,capacity_seated: 1184 석,,RES-093,KR,A,수치,뮤지컬 전문 공연장 원문 대조 2026-12-14: 확인,https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301031100
+관측값,R093-056,인스파이어 아레나,capacity_stated: 15000 명,,RES-093,KR,A,수치,"운영사 페이지 아님(인천시 소개). 무대 배치에 따라 12,000~15,000이라는 2차 서술도 있음(미확인) 원문 대조 2026-12-14: 확인",https://www.incheon.go.kr/culture/CU020901/view?fcltySn=68
+관측값,R093-057,고척스카이돔,capacity_baseball: 16744 석,,RES-093,KR,B,수치,"야구 좌석 기준. 콘서트 때 그라운드 스탠딩을 더하면 달라짐. 서울시설공단 공식 값은 못 찾음(NA) 원문 대조 2026-12-14: 16,744 확인. 같은 위키 문서에 콘서트 때 약 25,000명 수용이라는 서술도 있음",https://en.wikipedia.org/wiki/Gocheok_Sky_Dome
+관측값,R093-058,잠실실내체육관,capacity_basketball: 11069 석,,RES-093,KR,B,수치,"농구 기준. 콘서트 수용은 헤이팝 기사에 「약 1만 명」(R093-059). 공식 값 못 찾음 원문 대조 2026-12-14: 11,069 확인",https://en.wikipedia.org/wiki/Jamsil_Arena
+관측값,R093-059,잠실실내체육관,"concert_capacity_range: 약 10,000 명",,RES-093,KR,B,수치,"헤이팝 기사(2024-03-06) 본문 직접 읽음: 「약 만 명 정도 수용」, 정확한 좌석 수 없음. 원문 대조 2026-12-14: 다름 → 정정(전: 6,000~8,000석, 검색 요약만 본 값. 후: 약 1만 명, 대략 서술). 등급 D→B",https://heypop.kr/n/92182
+관측값,R093-060,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_standard: 154000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/aespa/notice/27716?hl=ko
+관측값,R093-061,"aespa SYNK: aeXIS LINE 서울(KSPO DOME 3회, 2025-08-29~31)",price_premium: 198000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/aespa/notice/27716?hl=ko
+관측값,R093-062,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_general: 165000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/treasure/notice/29355?hl=ko
+관측값,R093-063,"TREASURE PULSE ON 서울(KSPO DOME 3회, 2025-10-10~12)",price_vip_soundcheck: 198000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/treasure/notice/29355?hl=ko
+관측값,R093-064,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_1st: 132000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/tempest/notice/30438
+관측값,R093-065,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_fanclub_2nd: 121000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/tempest/notice/30438
+관측값,R093-066,"TEMPEST As I am 서울(블루스퀘어 SOL트래블홀 2회, 2025-11-29~30)",price_general: 143000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름. 소형 기획사(위에화) 예 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/tempest/notice/30438
+관측값,R093-067,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_R: 154000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/p1harmony/notice/27834
+관측값,R093-068,"P1Harmony MOST WANTED 서울(고려대 화정체육관 2회, 2025-08-09~10)",price_standing_S: 132000 원,,RES-093,KR,A,수치,"위버스 공지를 웹 가져오기 도구가 요약한 값. 부가세 포함. 공연마다 다름 원문 대조 2026-12-14: 확인(웹 가져오기 도구로 공지를 다시 읽음, 값·날짜·공연장 일치). 위버스는 JS 화면이라 curl로는 본문이 안 보임",https://weverse.io/p1harmony/notice/27834
+관측값,R093-069,JYP엔터테인먼트,q2_2025_concert_revenue: 620 억 원,,RES-093,KR,A,수치,회사 실적 노트(공시 전 IR 자료). 스트레이 키즈 월드투어 반영. 직접 읽음. 사업보고서 수치와는 별도 원문 대조 2026-12-14: 확인,https://www.jype.com/board/ir-data/o486guua
+관측값,R093-070,JYP엔터테인먼트,q2_2025_total_revenue: 2158 억 원,,RES-093,KR,A,수치,회사 실적 노트. 영업이익 529억 원(+466.3%) 원문 대조 2026-12-14: 확인,https://www.jype.com/board/ir-data/o486guua
+관측값,R093-071,JYP엔터테인먼트,q2_2025_concert_share: 28.7 %,,RES-093,KR,B,수치,분기 하나라 연간 비중 아님. 공연이 큰 분기에 치우침(전년 같은 분기는 큰 활동이 없어 낮은 기저) 원문 대조 2026-12-14: 확인,https://www.jype.com/board/ir-data/o486guua
+관측값,R093-072,하이브,2025_concert_segment_revenue: 7639 억 원,,RES-093,KR,B,수치,"웹 가져오기 도구 요약으로 읽음. 뉴시스 기사. 사업보고서(DART) 원문 대조 2026-12-14: 뉴시스 기사(2026-02-12) 직접 읽음, 공연 부문 7,639억(+약 69%) 확인. DART 사업보고서 대조는 안 함 → 등급 B 유지",https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-073,하이브,2025_consolidated_revenue: 26499 억 원,,RES-093,KR,B,수치,"같은 기사. 영업이익이 줄어 매출이 곧 이익은 아님 원문 대조 2026-12-14: 확인(연결 매출 2조 6,499억, 영업이익 499억 약 -73%)",https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-074,하이브,2025_concert_share: 28.8 %,,RES-093,KR,B,수치,"기사에 비중 없음. 직접 계산. 공연 부문 정의(MD·광팬 제외 여부) 확인 못 함 원문 대조 2026-12-14: 계산 확인(7,639/26,499=28.8%)",https://mobile.newsis.com/view/NISX20260212_0003513996
+관측값,R093-075,JYP·하이브·SM·YG,concert_cost_structure: ,,RES-093,KR,U,정성,"DART 사업보고서 원문을 직접 읽지 못함(검색·접수번호 확인 못 함). 공연 비용(대관·무대·인건·해외 프로모터 몫) 구조는 모름. 원문 대조 2026-12-14: 재시도 안 함(DART는 JS 화면, 값 NA 유지)",https://dart.fss.or.kr/
+관측값,R093-076,JYP엔터테인먼트,2023_operating_profit: 1694 억 원,,RES-093,KR,B,수치,"아시아경제 기사(2024-03-07, 「JYP Operating Profit Reaches 169.4 Billion KRW Last Year, Up 75.4%」) 본문 직접 읽음: 영업이익 약 1,694억, 매출 약 5,665억(+63.8%). 원문 대조 2026-12-14: 확인 → 등급 D→B(전: 제목만 봄)",https://www.asiae.co.kr/en/article/2024030717174243494
 관측값,R094-001,연습생 실태(2010 조사),trainees_per_agency: 약 100 명,,RES-094,KR,A,수치,2010년 조사를 2011년 토론회에서 발표한 값. 15년 전 자료. 대형사 위주일 수 있음. 페이지 본문을 요약 도구로 읽음 원문 대조 2026-12-11: 확인,https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
 관측값,R094-002,연습생 실태(2010 조사),trainee_period_avg: 14.57 개월,,RES-094,KR,A,수치,같은 보도자료. 준비 기간 평균은 16.30개월. 현재와 다를 수 있음 원문 대조 2026-12-11: 확인,https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
 관측값,R094-003,연습생 실태(2010 조사),trainee_contract_length_avg: 4.22 년,,RES-094,KR,A,수치,계약을 안 맺는 경우도 일부 있다고 적힘. 데뷔 후 계약은 대부분 7년(표준계약서),https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=11268
