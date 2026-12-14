@@ -194,3 +194,23 @@
   font:400 12px/1.45 var(--font-body); color:rgba(255,255,255,.73);
   text-shadow:0 1px 4px #141414,0 0 8px #141414aa; pointer-events:none;
 }
+
+/* 수요일 영상 확인 · 퇴근. 인물과 수첩 사이에 본문을 위한 행을 확보한다. */
+.sl:is([data-scene="d3.files"],[data-scene="d3.night"]) {
+  .sl-reading.note .sl-name:empty, .sl-past {display:none}
+  .sl-col {display:grid;grid-template-rows:var(--picture, 4%) calc(var(--foot) - var(--picture, 4%)) 1fr;clip-path:none}
+  .sl-reading {
+    grid-row:2;position:static;align-self:center;margin-inline:6%;max-height:calc(100% - 16px);
+    min-height:0;overflow:auto;
+  }
+  .sl-text {font-size:clamp(16px,4.65vw,19px);line-height:1.48}
+  .vn-next,.sl-reading.is-long + .vn-next {top:auto;bottom:calc(100% - var(--foot))}
+}
+@media(max-width:767px) and (min-height:491px){
+  .sl:is([data-scene="d3.files"],[data-scene="d3.night"]) {
+    .sl-base {--foot:66%;--picture:min(47%,calc(var(--foot) - 155px))}
+    .sl-stage {height:var(--picture);mask-image:linear-gradient(black 72%,transparent 100%)}
+    .sl-fig {height:83%;bottom:0}
+    .sl-bar {text-shadow:0 1px 4px #111}
+  }
+}

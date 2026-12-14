@@ -393,7 +393,7 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
     if(slot==='morning'){
       if(st.firstWeek08.day3!=='files')return null;
       const sc=tutScene('d3.files')!;
-      return tutView(st,R,{...sc,time:'08:03',choice:undefined,lines:[...sc.lines.slice(3,7),...sc.lines.slice(11,15)],
+      return tutView(st,R,{...sc,chapter:'DAY 3 · 사무실',time:'08:03',choice:undefined,lines:[...sc.lines.slice(3,7),...sc.lines.slice(11,15)],
         end:{label:'일정 편성하기'}});
     }
     if(slot==='night'){
