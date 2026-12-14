@@ -15,13 +15,14 @@ it('준희 기본 원화만 대상으로 삼고 지문·통화·타인·침묵�
   expect(lipBeats('…….',1000)).toEqual([]);
 });
 
-it('모음 폭, ㅁ 받침, 구두점에 맞춰 입을 바꾼다', () => {
+it('문장부호와 관계없이 짧은 대사는 한 번, 긴 대사는 두 번만 연다', () => {
   const lips = (text:string) => lipBeats(text,4000).map(b=>b.lip);
-  expect(lips('아')).toContain('open');
-  expect(lips('오')).toContain('round');
-  expect(lips('이')).not.toContain('open');
-  expect(lips('감사')).toEqual(['rest','open','rest','open','part']);
-  expect(lipBeats('아, 아',4000).some(b=>b.lip==='rest' && b.ms>=170)).toBe(true);
+  expect(lips('아! 안준희입니다!')).toEqual(['rest','open']);
+  expect(lips('오')).toEqual(['rest','round']);
+  expect(lips('아, 진짜. 매니저님 저 원래 안 이래요!')).toEqual(['rest','open','rest','part']);
+  expect(lips('가'.repeat(100))).toEqual(['rest','open','rest','part']);
+  expect(lips('가'.repeat(9))).toEqual(['rest','open']);
+  expect(lips('가'.repeat(10))).toEqual(['rest','open','rest','part']);
 });
 
 it('첫 만남에서 자동 넘김 직전에는 발화가 끝난다', () => {
