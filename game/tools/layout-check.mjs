@@ -1852,6 +1852,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '활동 끝까지(결산)'); await closeLife();
   await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
+  // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
+  if (!(await page.locator('details.devdock').evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
+  const exitOk = await page.getByRole('button', { name: '탈퇴 대화 시험' }).first().isEnabled();
+  await page.locator('.devdock > summary').click();
+  if (exitOk) {
   await dev(page, '탈퇴 대화 시험');
   await rec(await page.locator('.modal .life-exit').count() ? '탈퇴 대화' : '탈퇴 대화(안 열림)');
   for (let i = 0; i < 3 && (await adv(), await page.locator('.modal .life-exit .opt:not([disabled])').count()); i++) {
@@ -1862,6 +1867,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await adv();
   await rec(await page.locator('.modal .life-exit .life-ok').count() ? '탈퇴 대화(결과)' : '탈퇴 대화(결과 안 보임)');
   if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
+  } else await rec('탈퇴 대화(멤버 2명 미만 · 건너뜀)');
   await dev(page, '기사 대응 시험');
   await adv();
   await rec(await page.locator('.modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
