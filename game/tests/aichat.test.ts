@@ -141,6 +141,13 @@ describe('안전 거르기 자리', () => {
       expect(checkSafety([...word].join(' '))).toBe(c);
     }
   });
+  it('팬 말투 예외(allow)는 안 걸리고, 예외 옆 진짜 말은 걸린다', () => {
+    expect(checkSafety('오늘 무대 진짜 죽여줬어')).toBeNull();
+    expect(checkSafety('칼군무 미쳤다')).toBeNull();
+    expect(checkSafety('알바 때려치고 싶다')).toBeNull();
+    expect(checkSafety('무대 죽여줬어 근데 너 죽여버린다')).toBe('violence');
+    expect(checkSafety('요즘 죽고 싶어')).toBe('selfHarm');
+  });
   it('보통 말은 안 걸린다', () => {
     expect(checkSafety('오늘 연습 어땠어?')).toBeNull();
     expect(checkSafety('')).toBeNull();
