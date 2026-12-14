@@ -72,6 +72,16 @@ export function candidates(s:GameState,R:Rules):Entry[]{
   return pool;
 }
 
+// 편집상 주된 분위기. 저장된 구판·미분류 사건도 추첨에서 빠지지 않는다.
+const tones: Partial<Record<string,string>> = {
+  W01:'comic', W02:'practice', W03:'daily', W04:'daily', W05:'daily', W06:'uneasy',
+  W07:'daily', W08:'practice', W09:'comic', W10:'comic', W11:'daily', W12:'practice',
+  S01:'comic', T01:'daily', D01:'comic', J01:'uneasy',
+  'pair/0':'comic', 'pair/1':'practice', 'pair/2':'practice',
+  'pair/3':'daily', 'pair/4':'comic', 'pair/5':'practice',
+};
+export const storyTone=(e:Entry)=>tones[e.parent??e.id];
+
 export function selectStory(s:GameState,R:Rules){
   const w=s.studio;
   if(!w?.mission)return;
@@ -80,8 +90,13 @@ export function selectStory(s:GameState,R:Rules){
   const log=w.stories??[],counts=new Map<string,number>();
   for(const e of log)counts.set(e.lead,(counts.get(e.lead)??0)+1);
   const key=[w.mission.slate.seed,w.week,w.mission.selected,s.day,...pool.map(e=>e.source)].join('/');
-  const pick=drawStory(key,pool.map(e=>({id:e.id,lead:e.lead,eligible:true,followUp:!!e.parent})),
-    new Set(log.map(e=>e.id)),counts,log.at(-1)?.lead);
+  // 후속끼리의 순서와 원래 추첨 키는 보존한다. 다른 분위기의 첫 장면이 있을 때만 조정.
+  const last=log.at(-1);
+  const tone=last&&storyTone(last);
+  const vary=!!tone&&!pool.some(e=>e.parent)&&pool.some(e=>storyTone(e)!==tone);
+  const pick=drawStory(key,pool.map(e=>({id:e.id,lead:e.lead,eligible:true,followUp:!!e.parent,
+    toneWeight:vary&&storyTone(e)===tone?limits.repeatToneWeight:1})),
+    new Set(log.map(e=>e.id)),counts,last?.lead);
   return pool.find(e=>e.id===pick?.id);
 }
 export function openStory(s:GameState,R:Rules){

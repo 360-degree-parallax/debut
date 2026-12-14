@@ -61,7 +61,7 @@ export function drawMissions(input: Draw, saved?: Slate): Slate {
 }
 
 export type StoryCandidate = {
-  id:string; lead:string; eligible:boolean; followUp?:boolean;
+  id:string; lead:string; eligible:boolean; followUp?:boolean; toneWeight?:number;
 };
 // 날짜·약속·강제 사건을 먼저 처리한 뒤 남은 한 자리만 추첨한다.
 export function drawStory(key:string, events:StoryCandidate[], seen:ReadonlySet<string>,
@@ -71,5 +71,5 @@ export function drawStory(key:string, events:StoryCandidate[], seen:ReadonlySet<
   if (!pool.length) return;
   const follow = pool.filter(e=>e.followUp);
   return take(new Rng(hashStr('story/'+key)),follow.length?follow:pool,
-    e=>(e.lead===lastLead?0.5:1)/(1+(appearances.get(e.lead)??0)));
+    e=>(e.toneWeight??1)*(e.lead===lastLead?0.5:1)/(1+(appearances.get(e.lead)??0)));
 }

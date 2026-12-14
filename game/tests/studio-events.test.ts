@@ -160,3 +160,32 @@ it('읽던 장면은 저장 당시의 본문·선택·후속을 한 벌로 유�
  expect(openStory(next,R)?.body).toBe('이전 답의 뒷일');
  expect(catalog.find(d=>d.id===e.id)!.options[1]!.later).not.toBe('이전 답의 뒷일');
 });
+import {storyTone} from '../src/core/studio-events';
+it('선택형과 조합의 첫 장면과 후속이 같은 분위기 분류를 사용한다',()=>{
+ for(const id of [...catalog.map(d=>d.id),...ST.pairs.map((_,i)=>'pair/'+i)]){
+   const first={id,source:'a',day:14,title:'',body:'',lead:id,cast:[]};
+   expect(storyTone(first),id).toBeTruthy();
+   expect(storyTone({...first,id:id+'/after',parent:id})).toBe(storyTone(first));
+ }
+});
+it('직전과 같은 분위기도 남기되 다른 첫 장면이 있으면 덜 뽑는다. 저장 뒤에도 동일하다',()=>{
+ const s=night(16),w=s.studio!;
+ const last={id:'W09/after',parent:'W09',day:14,source:'old',lead:'W09',cast:[],title:'',body:''};
+ s.rel.mgr.T02!.high={rapport:false,chemi:false};
+ const rng=s.rng;
+ let before=0,after=0;
+ for(let seed=0;seed<500;seed++){
+   w.mission!.slate.seed=seed;
+   w.stories=[];
+   before+=Number(selectStory(s,R)?.id==='W01');
+   w.stories=[last];
+   after+=Number(selectStory(s,R)?.id==='W01');
+ }
+ expect(after).toBeGreaterThan(0);
+ expect(after).toBeLessThan(before);
+ expect(s.rng).toBe(rng);
+ expect(selectStory(deserialize(serialize(s)),R)?.id).toBe(selectStory(s,R)?.id);
+ const only=night(16,'train_variety',['T01'],'camera');
+ only.studio!.stories=[{...last,id:'D01',parent:undefined}];
+ expect(selectStory(only,R)?.id).toBe('W09');
+});
