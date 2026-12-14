@@ -1,3 +1,4 @@
+import { afterJoint, postLock } from '../core/first-week08';
 import {jobName} from '../core/week-grid';
 // 홈 A(스케줄 홈) 화면 값 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만. 숨김 값은 읽지 않는다.
 // 입력은 실제 게임 상태뿐(시안의 예시 일자 · 금액 · 수치 · 대사는 쓰지 않음). 글은 data/home-a.json(Claude 초안, Codex 몫 표시).
@@ -5,7 +6,7 @@ import type { Rules } from '../core/config';
 import { clockLabel } from '../core/homeview';
 import { HAND_DATA, SLOT_NAME, originOf, cardLeft, previewOrder, type SlotPlan } from '../core/hand';
 import { SKILL_LABEL } from '../core/labels';
-import { pulseView, reviewMail } from '../core/feed';
+import { feedOpen, pulseView, reviewMail } from '../core/feed';
 import { incidentDef } from '../core/incidents';
 import type { GameState, Message } from '../core/model';
 import { OC, backdropOf, settleView } from '../core/offer-card';
@@ -139,7 +140,7 @@ export function homeHero(s: GameState, R: Rules, booked: string[], slots: SchedS
       incident: inc.uid, msg: m?.id, room: ch === 'dm' ? (m?.channel === 'group' ? 'group' : m?.from) : undefined,
     };
   }
-  const offer = !withOffers ? undefined : offerList(s, R).find((o) => !booked.includes(o.job.card ?? ''));
+  const offer = !withOffers || postLock(s) ? undefined : offerList(s, R).find((o) => !booked.includes(o.job.card ?? ''));
   if (offer) {
     const card = s.hand?.cards.find((c) => c.uid === offer.job.card);
     const ids = participants(s, offer.job);
@@ -150,7 +151,7 @@ export function homeHero(s: GameState, R: Rules, booked: string[], slots: SchedS
       kind: 'offer', key: `offer:${offer.job.card}`, stamp: fill(HT.hero.stampOffer, { 출처: origin, 마감: left }),
       kicker: [taskDef(offer.job.task)?.area, whoOf(s, ids)].filter(Boolean).join(' · '), title: offer.title,
       net: view.st.kind === 'unknown' || view.st.kind === 'none' ? null : view.line.text, art: stageArt(backdropOf(offer.job.task, has), has),
-      card: offer.job.card, job: offer.job,
+      card: offer.job.card, job: afterJoint(s,offer.job),
     };
   }
   const first = slots.find((x) => x.title);
@@ -182,7 +183,9 @@ export function homeNews(s: GameState, R: Rules, hero: Pick<HeroView, 'msg' | 'r
   for (const r of linkRooms) {
     list.push({ key: `link:${r.id}`, kind: 'link', label: 'LINK', who: r.name, preview: clip(r.preview), at: r.last, stamp: stampOf(s, r.last), badge: r.badge ?? badgeOf(0, r.unread), face: r.kind === 'member' ? r.id : undefined, room: r.id });
   }
+  const locked = postLock(s);
   for (const m of s.inbox) {
+    if (locked && m.channel !== 'news') continue;
     if (m.channel === 'dm' || m.channel === 'group' || m.id === hero.msg) continue;
     const review = reviewMail(s,m);
     const need = review?.open || needsAnswer(s, m);
@@ -197,7 +200,7 @@ export function homeNews(s: GameState, R: Rules, hero: Pick<HeroView, 'msg' | 'r
     const at = m.day * 1440 + m.minute;
     list.push({ key: `mail:${m.id}`, kind: 'mail', label: m.channel === 'news' ? '기사' : 'MAIL', who: nameOf(s, m.from), preview: clip(m.text), at, stamp: stampOf(s, at), badge: need ? { kind: 'action', n: 1 } : { kind: 'dot' }, face: s.members.some((x) => x.id === m.from) ? m.from : undefined, msg: m.id });
   }
-  for (const p of pulseView(s, R, 12)) {
+  for (const p of feedOpen(s, R) ? pulseView(s, R, 12) : []) {
     if (!p.unread || p.scheduled) continue;
     list.push({ key: `pulse:${p.id}`, kind: 'pulse', label: 'PULSE', who: p.author, preview: clip(p.text), at: p.at, stamp: p.when, badge: { kind: 'dot' }, post: p.id });
   }

@@ -119,3 +119,54 @@ it('토요일 기록은 재접속 후 월요일 두 번째 원고에서만 대�
  expect(matches(b,uid,{source:'video',index:6})).toBe(true);
  expect(matches(b,uid,{source:'schedule',index:6})).toBe(false);
 });
+
+import {postLock} from '../src/core/first-week08';
+import {postRows,planOffer,sendReply,needsSync,syncPost} from '../src/core/post';
+import {postTabBadge,pulseTabBadge} from '../src/ui/badges';
+import {dueToday} from '../src/core/book-pages';
+import {homeHero} from '../src/ui/home-view';
+
+it('첫날 제안은 DAY 2 오전 배치 뒤 같은 ID로 한 번 열리고 회신할 수 있다',()=>{
+ const s=story();
+ const offers=s.hand!.cards.filter(c=>c.kind==='chance'&&!c.follow&&!c.song);
+ expect(offers.length).toBeGreaterThan(0);
+ expect(postLock(s)).toBe('day2');
+ expect(postRows(s,R)).toEqual([]);
+ expect(postTabBadge(s)).toBeNull();
+ expect(dueToday(s,R)).toEqual([]);
+ expect(homeHero(s,R,[],[]).kind).not.toBe('offer');
+ expect(needsSync(s)).toBe(false);
+ const uid=offers[0]!.uid;
+ const before=serialize(s);
+ expect(planOffer(s,R,uid).state).toBe('blocked');
+ for(const kind of ['hold','decline','accept'] as const)expect(sendReply(s,R,uid,{kind}).ok).toBe(false);
+ expect(serialize(s)).toBe(before);
+ const b=deserialize(before);
+ b.day=1;ensureHand(b,R);
+ expect(postLock(b)).toBe('joint');
+ expect(postTabBadge(b)).toBeNull();
+ b.studio=placeJoint(b,draft(b,R),firstJoint(b,R)!.job,'am');
+ expect(postLock(b)).toBeNull();
+ expect(postTabBadge(b)?.kind).toBe('action');
+ syncPost(b);syncPost(b);
+ for(const c of offers){
+   expect(postRows(b,R).filter(r=>r.id===c.uid)).toHaveLength(1);
+   expect(b.post!.cases[c.uid]!.expires).toBeGreaterThanOrEqual(R.hand.expireDays.chance);
+ }
+ const fit=offers.find(c=>!planOffer(b,R,c.uid).conflict);
+ expect(fit).toBeDefined();
+ const sent=sendReply(b,R,fit!.uid,{kind:'accept'});
+ expect(sent.ok && sent.applied?.after[1]?.time).toBe('12:00');
+ expect(b.studio.jobs[1]?.half).toBe('pm');
+ expect(b.studio.jobs[0]?.task).toBe(R.opening.fixed4.jointTask);
+ expect(b.studio.jobs[1]?.card).toBe(fit!.uid);
+});
+it('열리지 않은 피드 알림은 숨기고 안내 건너뛰기는 존중한다',()=>{
+ const s=story();
+ s.inbox=[];
+ ensureFeed(s,R).badge=3;
+ expect(pulseTabBadge(s)).toBeNull();
+ s.opening!.skipTips=true;
+ expect(postLock(s)).toBeNull();
+ expect(pulseTabBadge(s)?.kind).toBe('dot');
+});

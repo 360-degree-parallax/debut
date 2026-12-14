@@ -1,9 +1,11 @@
+import { timetable as weekTimes } from './week-grid';
+import { afterJoint, postLock } from './first-week08';
 import {personalDay,editCost,saveEdit} from './week-plan';
 // POST(메일) 화면의 엔진 값: 메일함 목록(건 ID로 묶음) · 제안 상세 정산 · 일정 조정(기존 시간표와 같은 제안 UID로 연결) · 회신 적용(검사 → 한 번에 바꿈).
 // 화면 · 브라우저 API 없음. 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성 · 성공 확률 · 대표 신임 숫자 · 대표 성향)은 읽지 않는다.
 // 예시 숫자 · 이름 · 시간을 쓰지 않는다: 값은 모두 실제 상태(손패 카드 · 주간표 · 회사 정산 미리 보기 · 받은편지)에서 나온다.
 import ui from '../../data/post-ui.json';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { mailMeta, reviewMail } from './feed';
 import { cardOf, cardTitle } from './hand';
 import { incidentDef } from './incidents';
@@ -72,7 +74,7 @@ export function bookedUids(s: GameState): Set<string> {
 
 /** 메일함에 보이는 제안 카드(기회형 = 바깥에서 들어온 제안). */
 const isOffer = (c: HandCard) => c.kind === 'chance' && !c.follow && !c.song;
-export const offerCards = (s: GameState): HandCard[] => (s.hand?.cards ?? []).filter((c) => isOffer(c) && c.expires >= s.day);
+export const offerCards = (s: GameState): HandCard[] => postLock(s) ? [] : (s.hand?.cards ?? []).filter((c) => isOffer(c) && c.expires >= s.day);
 
 function senderOf(task: string): { kind: SenderKind; name: string } {
   const area = taskDef(task)?.area ?? '';
@@ -83,6 +85,7 @@ function senderOf(task: string): { kind: SenderKind; name: string } {
 /** 제안 한 건(기록 또는 살아 있는 카드)의 합친 값. 기록이 없으면 카드에서. */
 interface OfferSrc { uid: string; task: string; title: string; members: string[]; reason: string; day: number; expires: number; rec: PostCase | undefined; card: HandCard | undefined }
 function offerSources(s: GameState): OfferSrc[] {
+  if (postLock(s)) return [];
   const recs = s.post?.cases ?? {};
   const out = new Map<string, OfferSrc>();
   for (const c of offerCards(s)) out.set(c.uid, { uid: c.uid, task: c.task, title: cardTitle(c), members: c.members, reason: c.reason, day: c.day, expires: c.expires, rec: recs[c.uid], card: c });
@@ -145,6 +148,7 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
 
 /** 메일함 전체 행(필터 · 정렬 전). 처리 끝난 건은 doneKeepDays보다 오래되면 뺌. */
 export function postRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
+  if (postLock(s)) return [];
   const booked = bookedUids(s);
   const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...mailRows(s, R, dn)];
   const keep = R.post.doneKeepDays;
@@ -184,6 +188,7 @@ export function markRowRead(s: GameState, row: Pick<PostRow, 'id' | 'kind' | 'ms
 
 /** 새로 보이는 제안 카드를 기록으로 옮기고 · 사라진 카드의 상태를 정리해야 하나(화면이 effect에서 부름). */
 export function needsSync(s: GameState): boolean {
+  if (postLock(s)) return false;
   const booked = bookedUids(s);
   const live = new Set(offerCards(s).map((c) => c.uid));
   if ([...live].some((u) => !s.post?.cases[u])) return true;
@@ -260,13 +265,10 @@ const whoText = (s: GameState, j: Job) => {
   if (ids.length > 1 && ids.length >= s.members.length && s.members.every((m) => ids.includes(m.id))) return PT.detail.everyone;
   return ids.map((id) => nameOf(s, id)).filter(Boolean).join(' · ');
 };
-export function timetable(s: GameState, jobs: Job[], tagOf: (j: Job) => TimeRow['tag'] = () => 'kept'): TimeRow[] {
-  let at = 0;
-  return jobs.map((j) => {
-    const row: TimeRow = { time: hhmm(s.minute + at), name: taskName(j.task), who: whoText(s, j), minutes: taskMinutes(j), tag: tagOf(j) };
-    at += taskMinutes(j);
-    return row;
-  });
+export function timetable(s: GameState, jobs: Job[], tagOf: (j: Job) => TimeRow['tag'] = () => 'kept', R: Rules = RULES): TimeRow[] {
+  return weekTimes(jobs, R).map(({job, start}) => ({
+    time: hhmm(s.minute + start), name: taskName(job.task), who: whoText(s, job), minutes: taskMinutes(job), tag: tagOf(job),
+  }));
 }
 
 export interface MoveOpt { jobIndex: number; day: number; jobName: string }
@@ -297,10 +299,12 @@ export function moveDays(s: GameState, w: StudioState, R: Rules): number[] {
 }
 
 export function planOffer(s: GameState, R: Rules, uid: string): Plan {
+  if (postLock(s)) return { ...NONE, state: 'blocked' };
   const card = cardOf(s, uid);
   if (!card || !isOffer(card) || card.expires < s.day) return { ...NONE, state: 'gone' };
-  const job = proposals(s, R).find((p) => p.job.card === uid)?.job;
-  if (!job) return { ...NONE, state: 'gone' };
+  const proposal = proposals(s, R).find((p) => p.job.card === uid);
+  if (!proposal) return { ...NONE, state: 'gone' };
+  const job = afterJoint(s, proposal.job);
   const skip = R.post.simpleTasks.includes(card.task);
   if (!available(s, R)) return { ...NONE, state: 'blocked', job, skip };
   const w = draft(s, R);
@@ -313,7 +317,7 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
   const fix = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: [...w.jobs.filter((_, n) => n !== i), job] }, R));
   const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days.map((day) => ({ jobIndex: i, day, jobName: taskName(j.task) })));
   const first = fix[0];
-  const overlap = first ? { row: timetable(s, w.jobs)[first.i]!, index: first.i } : null;
+  const overlap = first ? { row: timetable(s, w.jobs, undefined, R)[first.i]!, index: first.i } : null;
   return { state: 'ok', job, w, skip, conflict: true, overlap, moves, hard: moves.length ? '' : err };
 }
 
@@ -343,7 +347,7 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex
   const tag = (j: Job): TimeRow['tag'] => (j.card === uid ? 'new' : 'kept');
   const change=editCost(s,w,next,R);
   if(change.error)return {error:change.error};
-  return { next, changeText:change.text, before: timetable(s, w.jobs), after: timetable(s, next.jobs, tag), moved };
+  return { next, changeText:change.text, before: timetable(s, w.jobs, undefined, R), after: timetable(s, next.jobs, tag, R), moved };
 }
 
 /** 보낼 회신 글(미리 보기에도 같은 글을 씀). */
@@ -362,6 +366,7 @@ export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
 export type Sent = { ok: true; text: string; applied: Applied | null } | { ok: false; error: string };
 /** 회신 적용. 모든 검사를 먼저 끝내고 통과했을 때만 한 번에 바꾼다(실패하면 일정 · 기록 모두 그대로). */
 export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): Sent {
+  if (postLock(s)) return { ok: false, error: PT.detail.blocked };
   const card = cardOf(s, uid);
   if (!card || !isOffer(card) || card.expires < s.day) return { ok: false, error: PT.detail.gone };
   const text = replyText(s, R, uid, r, dn);

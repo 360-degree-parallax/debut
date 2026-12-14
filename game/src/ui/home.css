@@ -116,3 +116,10 @@
 /* 바텀시트는 전역 section · header 모양을 그대로 받지 않고 자기 모양 */
 .wrap.app .hm-sheet-wrap section.hm-sheet { background: var(--t-surface); border: 0; border-top: 1px solid var(--t-line-strong); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 0 var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); margin: 0; }
 .wrap.app .hm-sheet-wrap header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }
+
+/* 해금 안내는 아이콘 자리에 둬서 탭 이름과 내비 높이를 고정한다. */
+.wrap.app .mtabs button:disabled .mt-ico { display: none; }
+.wrap.app .mtabs button:disabled .tutorial-lock {
+  order: -1; height: 22px; line-height: 22px; margin: 0 0 2px;
+  color: var(--t-text-2); letter-spacing: -.02em;
+}
