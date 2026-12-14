@@ -60,9 +60,9 @@
       "source": "DEC-069 · 08-spec/systems/con-05-relations-decay.md (가드 · 하트 · 크랙 · 로열은 자연 변동 0)"
     },
     "guardThaw": {
-      "value": { "days": 7, "step": 2, "floor": 20 },
+      "value": { "days": 21, "step": 1, "floor": 20 },
       "status": "가안",
-      "source": "DEC-164 · 08-spec/systems/balance-plan.md §7 G1 — 믿음이 쌓이면 풀림: 주가 바뀔 때(날짜가 7의 배수가 되는 아침) 신뢰가 「높음」(hiLo 결과)이고 그 멤버의 경계심을 올린 일이 최근 days일 없으면 경계심 −step, floor 아래로는 안 내림(floor 20 = 설계 원안의 기본 거리감, con-05-relations-guard-revision.md). 마지막 경계 상승 날은 MgrRel.guardUpDay"
+      "source": "DEC-164 · 08-spec/systems/balance-plan.md §7 G1 — 처음 가안 2/7은 보통 1년 뒤 경계 중앙 20(목표 35~45 밖) → 시뮬 60판으로 1/21: 보통 40 · 방치 58. 믿음이 쌓이면 풀림: 주가 바뀔 때(날짜가 7의 배수가 되는 아침) 신뢰가 「높음」(hiLo 결과)이고 그 멤버의 경계심을 올린 일이 최근 days일 없으면 경계심 −step, floor 아래로는 안 내림(floor 20 = 설계 원안의 기본 거리감, con-05-relations-guard-revision.md). 마지막 경계 상승 날은 MgrRel.guardUpDay"
     },
     "openUp": {
       "value": { "rapport": 60, "guardMin": 45, "quietDays": 14, "good": -12 },

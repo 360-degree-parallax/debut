@@ -24,7 +24,7 @@ const raw = rulesJson as unknown as { relations: Record<string, { value: Record<
 
 describe('값 · 출처', () => {
   it('G1 · G5는 가안 · DEC-164', () => {
-    expect(raw.relations.guardThaw!.value).toEqual({ days: 7, step: 2, floor: 20 });
+    expect(raw.relations.guardThaw!.value).toEqual({ days: 21, step: 1, floor: 20 });
     expect(raw.relations.openUp!.value).toEqual({ rapport: 60, guardMin: 45, quietDays: 14, good: -12 });
     for (const k of ['guardThaw', 'openUp']) {
       expect(raw.relations[k]!.status).toBe('가안');
@@ -39,6 +39,8 @@ describe('값 · 출처', () => {
 });
 
 describe('G1 믿음이 쌓이면 풀림', () => {
+  // 규칙 동작만 보려고 값을 고정(7일 · −2 · 바닥 20). 실제 값은 rules.json(위 「값 · 출처」 시험).
+  const RT = { ...R, guardThaw: { days: 7, step: 2, floor: 20 } } as typeof R;
   const setup = () => {
     const st = started();
     const rel = st.rel.mgr['T01']!;
@@ -48,20 +50,20 @@ describe('G1 믿음이 쌓이면 풀림', () => {
   };
   it('신뢰 높음 + 최근 경계 상승 없음 → 주마다 −2', () => {
     const { st, rel } = setup();
-    thawGuardWeekly(st, R);
+    thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(48);
-    st.day = 21; thawGuardWeekly(st, R);
+    st.day = 21; thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(46);
   });
   it('주가 바뀌는 날(7의 배수)이 아니면 안 내려감', () => {
     const { st, rel } = setup();
-    st.day = 15; thawGuardWeekly(st, R);
+    st.day = 15; thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(50);
   });
   it('신뢰가 높음이 아니면 안 내려감', () => {
     const { st, rel } = setup();
     rel.high = { rapport: false, chemi: true };
-    thawGuardWeekly(st, R);
+    thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(50);
   });
   it('최근 7일 안에 경계가 오르면 안 내려가고, 7일이 지나면 다시 내려감', () => {
@@ -69,23 +71,23 @@ describe('G1 믿음이 쌓이면 풀림', () => {
     applyEvent(st, { id: 'x:up', day: 10, minute: 0, kind: 'cover', deltas: [{ kind: 'mgr', member: 'T01', axis: 'guard', by: 5 }], contacts: [], memories: [] }, R);
     expect(rel.guardUpDay).toBe(10);
     expect(rel.guard).toBe(55);
-    thawGuardWeekly(st, R); // 14 - 10 = 4일
+    thawGuardWeekly(st, RT); // 14 - 10 = 4일
     expect(rel.guard).toBe(55);
-    st.day = 21; thawGuardWeekly(st, R); // 11일
+    st.day = 21; thawGuardWeekly(st, RT); // 11일
     expect(rel.guard).toBe(53);
   });
   it('경계가 내려간 일은 상승으로 안 침', () => {
     const { st, rel } = setup();
     applyEvent(st, { id: 'x:down', day: 13, minute: 0, kind: 'rest', deltas: [{ kind: 'mgr', member: 'T01', axis: 'guard', by: -1 }], contacts: [], memories: [] }, R);
     expect(rel.guardUpDay).toBeUndefined();
-    thawGuardWeekly(st, R);
+    thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(47);
   });
   it('floor 20 아래로는 안 내려감', () => {
     const { st, rel } = setup();
-    rel.guard = 21; thawGuardWeekly(st, R);
+    rel.guard = 21; thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(20);
-    st.day = 21; thawGuardWeekly(st, R);
+    st.day = 21; thawGuardWeekly(st, RT);
     expect(rel.guard).toBe(20);
   });
 });
