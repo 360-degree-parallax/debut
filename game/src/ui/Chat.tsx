@@ -304,6 +304,7 @@ const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system'
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
+  const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
   const head = !prev || isNote(prev) || prev.from !== b.from;
@@ -316,9 +317,9 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: 
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
-        {b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {captured ? <FridayCapture sent/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-        {typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
+        {captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
       {!mine && (aiTail ? <span class="b-side">{time}<AiMark member={b.from} id={b.ai!} text={b.text} /></span> : time)}
     </div>
@@ -401,14 +402,11 @@ function FridayLink({run,page,back}:{run:Run;page:number;back:()=>void}){
     </header>
     <div ref={log} class="chat-log friday-log" aria-live="polite">
       <p class="friday-inner">{friday.opening}</p>
-      <div class="friday-capture">
-        <strong>PULSE · 첫 인사</strong>
-        {friday.comments.map(text=><FridayComment text={text} key={text}/>)}
-      </div>
+      <FridayCapture/>
       {friday.pages.slice(0,page).flat().map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
         : <div key={i} class={l.who==='manager'?'bub me':'bub them'}>
-          {l.capture&&<div class="friday-capture" aria-label="보낸 사진 · 첫 번째 댓글"><strong>PULSE</strong><FridayComment text={friday.comments[0]!}/></div>}
+          {l.capture&&<FridayCapture sent/>}
           <span class="txt">{l.text}</span>
         </div>)}
     </div>
@@ -420,7 +418,37 @@ function FridayLink({run,page,back}:{run:Run;page:number;back:()=>void}){
   </section>;
 }
 
-function FridayComment({text}:{text:string}){
-  const [author,body]=text.split('　');
-  return <p><b>{author}</b> {body}</p>;
+/** 대화에 첨부한 이미지는 첫 댓글만 잘라 보낸다. 확대와 대화 기록도 같은 원본을 쓴다. */
+function FridayCapture({sent=false}:{sent?:boolean}){
+  const viewer=useRef<HTMLDialogElement>(null);
+  const lines=sent?friday.comments.slice(0,1):friday.comments;
+  const label=sent?'보낸 사진 · 산들바람 댓글':'PULSE 첫 인사 댓글';
+  const picture=()=>(
+    <svg viewBox={sent?'0 0 308 116':'0 0 308 194'} role="img" aria-label={lines.join(', ')}>
+      <rect width="100%" height="100%" fill="#19191f"/>
+      <path d="M16 20h4l4-9 4 18 4-9h4" stroke="#c2a6ff" stroke-width="2" fill="none" stroke-linejoin="round"/>
+      <text x="42" y="25" font-size="15" font-weight="800" fill="#c2a6ff">PULSE</text>
+      <text x="292" y="25" text-anchor="end" font-size="13" fill="#c4c2cf">첫 인사 · 댓글</text>
+      {lines.map((text,i)=>{
+        const [author,body]=text.split('　');
+        return <g key={text} transform={`translate(0 ${38+78*i})`}>
+          <path d="M14 0H294" stroke="#393941"/>
+          <circle cx="31" cy="32" r="17" fill={i?'#483d5e':'#294e4b'}/>
+          <text x="31" y="37" font-size="14" text-anchor="middle" font-weight="700" fill={i?'#eadfff':'#b5e9da'}>{author?.[0]}</text>
+          <text x="58" y="29" font-size="14" font-weight="700" fill="#cccbd6">{author}</text>
+          <text x="58" y="54" font-size="16" fill="#faf9ff">{body}</text>
+        </g>;
+      })}
+    </svg>
+  );
+  return <>
+    <button class={`friday-capture${sent?' sent':''}`} aria-label={label+' 확대'} onClick={()=>viewer.current?.showModal()}>
+      {picture()}
+      <svg class="friday-expand" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3H8 M12 3H17V8 M17 12V17H12 M8 17H3V12" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+    </button>
+    <dialog class="friday-view" ref={viewer} aria-label={label} onClick={()=>viewer.current?.close()}>
+      <button aria-label="사진 닫기">×</button>
+      {picture()}
+    </dialog>
+  </>;
 }

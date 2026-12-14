@@ -191,9 +191,12 @@ main.tabbed .pane-chat.chat { margin: 0; }
 
 .friday-log > * { flex: none; }
 .friday-log .friday-inner { color: var(--t-text-2); margin: 6px 4px; line-height: 1.65; font-size: var(--fs-md); word-break: keep-all; overflow-wrap: anywhere; }
-.friday-capture { border: 1px solid var(--t-line-strong); border-radius: var(--r-md); padding: 12px 14px; background: var(--t-surface); color: var(--t-text); }
-.friday-capture strong { font: 600 var(--fs-xs) var(--font-num); color: var(--t-accent); }
-.friday-capture p { font-size: var(--fs-sm); margin: 8px 0 0; line-height: 1.55; overflow-wrap: anywhere; }
-.friday-capture b { margin-right: 4px; }
 .friday-log .bub.me { align-items: flex-end; }
 .friday-log .bub.them { align-items: flex-start; }
+.chat .friday-capture { position: relative; align-self: center; box-sizing: border-box; width: min(92%, 308px); padding: 0; margin: 4px 0; border: 0; border-radius: 13px; overflow: hidden; background: #19191f; cursor: zoom-in; }
+.chat .friday-capture.sent { align-self: flex-end; width: min(268px, 70vw); max-width: 100%; }
+.friday-capture > svg:first-child, .friday-view > svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.friday-capture .friday-expand { position: absolute; width: 17px; height: 17px; right: 12px; bottom: 11px; color: #aaa9b1; }
+dialog.friday-view { width: min(96vw, 620px); max-width: 96vw; max-height: 96dvh; padding: 0; margin: auto; background: transparent; border: 0; color: white; cursor: zoom-out; }
+.friday-view::backdrop { background: #050509ed; }
+.chat .friday-view button { display: block; width: 44px; height: 44px; margin-left: auto; background: transparent; border: 0; font-size: 28px; cursor: pointer; }
