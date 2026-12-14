@@ -1,3 +1,4 @@
+import {weekTwoCut} from './WeekTwoArt';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {chooseMission,finishIntro,displayMission,missionById,type MissionWeek} from '../core/mission-flow';
@@ -39,9 +40,11 @@ export function MissionPicker({s,state,run}:Props){
 }
 export function MissionVN({s,state,run}:Props){
   const a=scene(state.intro??'');
+  const ids=s.members.map(m=>m.id);
   const lines:VnLine[]=a?a.lines.map(line=>{
     const [name,body]=line.split('|');
-    return body?{who:name==='나'?'manager':a.who,name,text:body}:{who:'',text:line};
+    const storyCut=weekTwoCut(state.intro,line,ids,s.firstWeek08?.video);
+    return body?{storyCut,who:name==='나'?'manager':a.who,name,text:body}:{storyCut,who:'',text:line};
   }):[{who:'',text:ST.conflict},{who:'T01',name:'승재',text:ST.call.replace(/[“”]/g,'')}];
   const label=a?.title??'승재 · 녹화 시간 변경';
   const costs=[
