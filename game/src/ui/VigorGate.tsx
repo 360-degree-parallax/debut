@@ -1,3 +1,4 @@
+import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
 import { useEffect, useState } from 'preact/hooks';
 import { AdStub } from './AdStub';
@@ -70,5 +71,7 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
 
 /** 하루를 시작하는 단추가 부름: 재화가 있으면(또는 튜토리얼 날이면) f를 돌리고, 모자라면 막힘 모달. s.day + 1 = 시작할 날. */
 export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, f: (x: GameState) => void): void {
-  if (tryStartDay(s.day + 1)) run(f);
+  if (!tryStartDay(s.day + 1)) return;
+  if (s.opening?.flow === 'fixed4') turnPage(s.day, () => run(f));
+  else run(f);
 }

@@ -1,7 +1,11 @@
 {
-  "_about": "첫 화면(매니저 이름 · 성별, 사용자 2026-12-13)의 글. Opening.tsx StartForm이 읽음.",
-  "_todo": "codex — 제목 · 시작 버튼 글",
-  "title": "매니저 정보를 알려 주세요",
-  "nameCap": "이름",
-  "confirm": "시작하기"
+  "office": "일신기획",
+  "title": "매니저",
+  "nameCap": "매니저 이름",
+  "placeholder": "이름 입력",
+  "gender": "성별",
+  "select": "성별을 선택해 주세요.",
+  "link": "이름에 링크를 넣을 수 없어요.",
+  "wide": "이모지 등은 두 칸을 써요. 이름을 조금 줄여 주세요.",
+  "confirm": "사원증 발급받기"
 }

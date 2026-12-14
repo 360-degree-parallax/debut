@@ -1,0 +1,53 @@
+import { useState } from 'preact/hooks';
+import { hasArt } from '../art';
+import { bodyStillPath } from './bodyPath';
+import { MemberFace, portraitUrl } from './Face';
+import { practiceMeter, type practiceRows } from './practice-result';
+import './practice-result.css';
+
+type Row = ReturnType<typeof practiceRows>[number];
+function Stat({ stat }: { stat: Row['top'] }) {
+  return <span class="pr-stat">{stat.label}<b>{stat.value > 0 ? '+' : ''}{stat.value}</b>
+    {stat.tag && <span class="pr-tag" data-tier={stat.tag.index}>{stat.tag.label}</span>}
+  </span>;
+}
+
+export function PracticeMember({ row }: { row: Row }) {
+  const [selected, select] = useState<Row["top"] | null>(row.top);
+  const path = bodyStillPath(row.id);
+  return <details class="pr-member">
+    <summary>
+      <span class="pr-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)} /> : <MemberFace id={row.id} size={44} />}</span>
+      <strong>{row.name}</strong><Stat stat={row.top} />
+    </summary>
+    <div class="pr-list">
+      <div class="pr-grid pr-heading"><span>능력치</span><span>등급</span><span>현재</span><span>변화</span><span>성장 폭</span></div>
+      {row.skills.map(({ label, grade, score, stat, next, target, progress }) => {
+        const open = !!stat && selected?.change === stat.change;
+        const meter = practiceMeter(score, stat?.value ?? 0);
+        const line = <span class="pr-track" data-grade={grade} data-tier={stat?.tag?.index}>
+          <span class="pr-grid">
+          <span>{label}</span><b aria-label={grade + '등급'}>{grade}</b><strong>{score}</strong>
+          <span>{stat ? (stat.value > 0 ? '+' : '') + stat.value : '—'}</span>
+          {stat?.tag ? <span class="pr-tag" data-tier={stat.tag.index}>{stat.tag.label}</span> : <span>—</span>}
+          </span>
+          <span class="pr-rail" aria-hidden="true" style={{ '--start': meter.start + '%', '--end': meter.width + '%' }}>
+            <span data-grade={meter.previous} /><i />
+          </span>
+        </span>;
+        if (!stat?.tag) return <div class="pr-static" key={label}>{line}</div>;
+        return <div key={label}>
+          <button type="button" aria-expanded={open} onClick={() => select(open ? null : stat)}>{line}</button>
+          {open && <div class="pr-observe">
+            <b>{label} 관찰 기록</b>{stat.note}
+            <div class="pr-next"><span aria-hidden="true"><i style={{ width: progress * 100 + '%' }} /></span>
+              {meter.previous !== grade && stat.value > 0 && <b>{meter.previous} → {grade}</b>}
+              {next && target !== null ? next + '등급까지 ' + (target === score ? '1점 미만' : (target - score) + '점') : '최고 등급'}
+            </div>
+          </div>}
+        </div>;
+      })}
+      {row.stats.filter(x => !row.skills.some(skill => skill.label === x.label)).map((stat, i) => <Stat key={i} stat={stat} />)}
+    </div>
+  </details>;
+}

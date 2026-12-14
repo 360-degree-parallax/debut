@@ -1,5 +1,6 @@
 {
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
+  "practiceTags": { "value": { "steady": 4, "rapid": 15 }, "status": "가안", "source": "2026-12-14 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립" },
   "vigor": {
     "cap": { "value": 7, "status": "가안", "source": "DEC-149 · 최대치 7(사용자 2026-12-13, DEC-147의 12에서 줄임)" },
     "passCap": { "value": 14, "status": "확정", "source": "DEC-151 · 패스 동안 최대치 = 보통(7)의 2배(사용자 2026-12-13). 차는 속도는 패스도 30분에 1 그대로" },

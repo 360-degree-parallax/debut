@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { RULES } from '../core/config';
+import { dayTitle as titleForDay } from './chapter';
 import uiJson from '../../data/script-log-ui.json';
 import { BodySprite } from './BodySprite';
 import { bodyStillPath } from './bodyPath';
@@ -171,6 +172,7 @@ export function VnStage(p: VnStageProps) {
   const book = p.book !== false;
   const showCtl = p.controls !== false && steps.length > 0;
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
+  const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
@@ -183,6 +185,7 @@ export function VnStage(p: VnStageProps) {
         </div>
         <div class="sl-bar">
           <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}</span>)}</div>
+          {dayTitle && <small class="sl-subtitle">{dayTitle}</small>}
           {book ? <button onClick={() => open('task')}>☰　수첩</button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
         </div>
         {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
