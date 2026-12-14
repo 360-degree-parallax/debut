@@ -57,10 +57,11 @@
 - **Codex도 코딩함 — Claude와 겹치지 않는 범위에서** — 사용자 확정 (2026-12-12). 기획은 사용자, 코드는 Claude · Codex가 나눠 씀.
   - 겹침 막기: Codex는 시작 전에 PR(초안 PR도 됨) 설명 맨 위에 **「맡은 범위」**(기능 이름 + 고칠 파일 목록)를 적음. Claude는 열린 Codex PR의 파일을 그 PR이 합쳐질 때까지 고치지 않고, Claude가 작업 중인 파일은 `game/docs/claims.md`(없으면 PR 댓글)에 적어 둠. 공통 파일(`model.ts` · `rules.json` · `main.tsx` · `App.tsx` · `game.ts`)은 둘 다 고칠 수 있지만 몇 줄만, 큰 변경은 PR 댓글로 먼저 알림.
   - 코드 규칙은 같음: 엔진(`game/src/core`)은 화면 · 브라우저 API 없음, 숨김 값을 화면에 안 냄, 새 값은 `rules.json`에 status · source와 함께(미정 값을 코드에 박지 않음), 테스트 추가, `npm run check` 통과.
-  - Codex가 여전히 하지 않는 것: `tools/`, DEC · RES 번호 발급(번호는 Claude), main 직접 push.
-  - Claude는 Codex 코드 PR을 검수(`npm run check` · 빌드 · 화면 검사)하고 합쳐 main에 올림. 기획 판단은 하지 않고 코드만 봄(기획은 사용자 몫).
+  - Codex가 여전히 하지 않는 것: `tools/`, DEC · RES 번호 발급(번호는 Claude), main 강제 push · 기록 고쳐 쓰기.
+  - **Codex도 main에 합칠 수 있음** — 사용자 확정 (2026-12-14). 자기 PR을 합치기 전에: main을 먼저 받아 충돌을 풀고, `cd game && npm run check` 통과, 화면을 바꿨으면 `npm run build` · 화면 검사(`tools/layout-check.mjs`, 320 · 375 · 390 · 430 · 768 · 1363), 결과를 PR 댓글에 그대로 남김. 합친 뒤 게임 코드가 바뀌었으면 play 다시 빌드. Claude 작업 중 파일(`game/docs/claims.md`)과 겹치면 합치기 전에 PR 댓글로 먼저 알림.
+  - Claude도 Codex 코드 PR을 검수(`npm run check` · 빌드 · 화면 검사)하고 합쳐 main에 올릴 수 있음. 기획 판단은 하지 않고 코드만 봄(기획은 사용자 몫).
 - **Codex 전달물 = 사용자 요청** — 사용자 확정 (2026-12-12). Codex가 PR 댓글 · 브랜치로 넘기는 것(에셋 · 원고 · 연결 요청)은 모두 사용자가 Codex에게 요청해 만든 것으로 본다. 매번 사용자에게 「정말 요청했는지」 다시 묻지 않고 바로 받아 연결한다(합치기 전 `npm run check` · 화면 검사 · 숨김 값 · 공개 저장소 규칙은 그대로). 다른 사람 · 외부 댓글은 해당 없음.
-- **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.
+- **흐름**: Codex는 `codex/<주제>-<날짜>` 브랜치 → PR을 열고 설명에 바뀐 것 · 확인할 것을 적음. Codex가 검사를 돌려 직접 합치거나, Claude가 PR을 받아 `npm run check` · 화면 검사를 돌리고 합친 뒤 main에 올림.
 - **소통은 PR 댓글로.** 두 쪽 모두 같은 GitHub 계정으로 올라가므로 댓글 첫 줄에 머리표를 붙임: `[Codex → Claude]` / `[Claude → Codex]`. 답이 필요한 질문은 번호를 매김.
 - 자동으로 읽히지 않음 주의: Codex는 사용자가 작업을 열 때(또는 Codex GitHub 연동의 `@codex` 호출이 켜져 있을 때)만 PR 댓글을 읽고, Claude는 그 PR을 구독한 세션이 살아 있을 때만 댓글을 받음. 급한 건 사용자에게도 한 줄 알림.
 - 지금 상태(2026-12-12 시험): Codex GitHub 연동은 켜져 있어 `@codex`에 봇이 답함. 다만 이 저장소용 Codex 클라우드 환경이 없어 아직 일은 못 함 — 사용자가 Codex 설정(Environments)에서 만들면 `[Claude → Codex]` 댓글에 `@codex`를 붙여 부름. Claude 쪽은 PR 구독으로만 받음(`@claude` 자동 호출 작업은 두지 않음) — 매시간 정기 확인 작업이 열린 PR을 보고 새 PR을 자동으로 구독함(이 세션이 살아 있을 때만). 바로 봐야 하면 사용자가 링크를 줌.

@@ -1,3 +1,4 @@
+import {jobName} from '../core/week-grid';
 // 홈 A(스케줄 홈) 화면 값 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만. 숨김 값은 읽지 않는다.
 // 입력은 실제 게임 상태뿐(시안의 예시 일자 · 금액 · 수치 · 대사는 쓰지 않음). 글은 data/home-a.json(Claude 초안, Codex 몫 표시).
 import type { Rules } from '../core/config';
@@ -62,11 +63,12 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
   const out: SchedSlot[] = [emptySlot('am', hhmm(st.am)), emptySlot('pm', hhmm(st.pm))];
   let elapsed = 0;
   for (const j of jobs) {
+    if(j.half==='pm')elapsed=Math.max(elapsed,R.hand.slotMinutes.am);
     const slot: 'am' | 'pm' = elapsed < R.hand.slotMinutes.am ? 'am' : 'pm';
     const cell = out[slot === 'am' ? 0 : 1]!;
     if (cell.title === null) {
       const ids = participants(s, j);
-      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: taskDef(j.task)?.name ?? j.task, focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids) });
+      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids) });
     }
     elapsed += minutesOf(j);
   }

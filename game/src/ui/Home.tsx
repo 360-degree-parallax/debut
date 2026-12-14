@@ -228,7 +228,7 @@ function OfferDetail({ s, hero, problem, onBack, onPut }: { s: GameState; hero: 
   );
 }
 
-export type HomeView = null | { t: 'weekly' } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
+export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
@@ -240,7 +240,7 @@ export interface HomeScreenProps {
   /** 재화 시트 아래에 더 붙일 것(오늘 남은 분 등) */
   sheetExtra?: ComponentChildren;
   /** 주간 일정 전체 화면(주간표) 안쪽 */
-  weekly?: () => ComponentChildren;
+  weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
   onNote: () => void;
   /** 오늘 아침 할 일 줄(창을 여는 것)을 눌렀을 때 */
   onTodo?: (key: string) => void;
@@ -290,7 +290,7 @@ export function HomeScreen(p: HomeScreenProps) {
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={back}>{p.weekly?.()}</Detail>;
+    body = <Detail title={HT.sched.weeklyHead} onBack={back}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'offer' && hero.job) {
     body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
   } else if (view?.t === 'mail') {
@@ -311,7 +311,7 @@ export function HomeScreen(p: HomeScreenProps) {
           <NewsList items={news} onOpen={openNews} onMore={p.onNote} />
           {p.briefing.length > 0 && <button type="button" class="hm-brief" onClick={() => setView({ t: 'brief' })}>{HT.news.briefLine}<span aria-hidden="true"> ›</span></button>}
           {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-          <SchedTiles slots={slots} onSlot={p.onSlot ?? (() => setView({ t: 'weekly' }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
+          <SchedTiles slots={slots} onSlot={p.onSlot ?? ((x) => setView({ t: 'weekly',half:x.slot }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
           {p.bottom}
         </div>
         <MainBar label={p.cta.label} kind="go" disabled={p.cta.disabled} onClick={p.cta.toWeekly && p.weekly ? () => setView({ t: 'weekly' }) : p.cta.onClick ?? (() => undefined)} />

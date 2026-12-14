@@ -78,7 +78,8 @@ export function startRun(st: GameState): void {
 function startNext(st: GameState): void {
   const next = st.queue.shift();
   if (!next) { st.running = null; st.phase = 'night'; return; }
-  st.running = { order: next, startedAt: st.minute, endsAt: st.minute + taskMinutes(next) };
+  const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
+  st.running = { order: next, startedAt:start, endsAt:start+taskMinutes(next) };
 }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
@@ -102,7 +103,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
   const out: TaskResult[] = [];
   let left = minutes;
   while (st.phase === 'running' && st.running && left > 0) {
-    if (hasBlocking(st)) break;
+    if (hasBlocking(st) || (st.studio?.started===st.day && st.studio.paused)) break;
     const dl = nextDeadline(st);
     const endAbs = st.day * 1440 + st.running.endsAt;
     // 주간표에서 연락을 받으면 건너뛰기와 앱 복귀도 같은 시점에 멈춘다.

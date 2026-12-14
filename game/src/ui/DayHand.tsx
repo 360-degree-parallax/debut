@@ -1,3 +1,4 @@
+import {RunA2} from './RunA2';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
 import { displayChange } from '../core/points';
@@ -653,7 +654,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
       </>, briefing: lines, guide,
     }} />;
   } else if (s.phase === 'running' && s.running) {
-    body = <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
+    body = s.studio?.started===s.day ? <RunA2 s={s} run={run} note={home.goNote} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">

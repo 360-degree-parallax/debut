@@ -1,3 +1,4 @@
+import {ReturnBar} from './RunA2';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -36,7 +37,7 @@ import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
-import { mailMeta, tasksView } from '../core/feed';
+import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
 import { getWallet } from './wallet-store';
 import { pulseTabBadge, type Badge } from './badges';
@@ -180,7 +181,6 @@ export function App() {
     document.addEventListener('visibilitychange', hide);
     return () => { clearInterval(id); removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
   }, []);
-  const [pulseFocus, setPulseFocus] = useState<{ uid: string; n: number } | null>(null); // POST 검수 메일 → PULSE 검수 카드 강조
   const run: Run = (f) => { f(st.current); redraw(); };
   /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 화면은 그 결과 카드를 주사위 연출로 보여 줄 뿐. */
   const choose: Choose = (inc, opt) => run((x) => {
@@ -324,8 +324,8 @@ export function App() {
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
         <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
-          ? <Post s={s} run={run} goNote={goNoteHome} goPulse={() => { const uid = tasksView(s).find((t) => t.kind === 'draft')?.uid; if (uid) setPulseFocus((f) => ({ uid, n: (f?.n ?? 0) + 1 })); setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
-          : <NewsPane s={s} run={run} mode="pulse" focus={pulseFocus} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
+          ? <Post s={s} run={run} goNote={goNoteHome} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+          : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
@@ -337,6 +337,7 @@ export function App() {
       </main>
       {dev}
       <Coach s={s} run={run} />
+      {tab!=='today'&&!storePage&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = t === 'chat' && chatLocked;
