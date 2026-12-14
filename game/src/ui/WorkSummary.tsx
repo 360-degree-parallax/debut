@@ -1,3 +1,4 @@
+import { tryStartDay } from './vigor-store';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hasArt } from '../art';
@@ -172,7 +173,7 @@ export function NightSummary({s,member,room,finish,pending,children,records}:{
     {night.note&&<p>{night.note}</p>}
     {children}
     <div class="ws-actions"><button onClick={()=>setSheet('records')}>업무 기록</button>
-      <button class="ws-go mainbtn go" onClick={()=>pending?setSheet('confirm'):finish()}>하루 마치기　›</button></div>
+      <button class="ws-go mainbtn go" onClick={()=>{if(!pending)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
     {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?'오늘의 업무 기록':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
