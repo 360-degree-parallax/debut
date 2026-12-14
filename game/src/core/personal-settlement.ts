@@ -1,3 +1,4 @@
+import { activeBrand, brandOffer, issueBrand, renewalCandidate, signBrand } from './project-brand';
 import { queueRelease, publishDue } from './project-release';
 import { fieldScene, fieldScore, respondField, type FieldChoice } from './project-field';
 import { castingEncounter, appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
@@ -23,6 +24,8 @@ const market=rules.notebook.personalSettlement.value.casting;
 type Offer=typeof projects[number];
 const quoteKey=(month:number,id:string,member:string)=>`personal:quote:${month}:${id}:${member}:`;
 export function quote(s:GameState,month:number,job:Offer,member:string) {
+  const deal=job.id==='advert'?brandOffer(s,month,member):undefined;
+  if(deal?.signed) return deal.fee;
   const key=quoteKey(month,job.id,member);
   const value=s.processed.find(k=>k.startsWith(key));
   return value?Number(value.slice(key.length)):job.fee;
@@ -43,30 +46,36 @@ export function issueOffers(s:GameState,month:number) {
   const primary=offerFor(s,month);
   if(!primary || s.processed.includes('personal:issued:'+month)) return;
   const hits=s.processed.filter(k=>k.startsWith('personal:hit:'+month+':'))
-    .map(k=>k.split(':')).filter(row=>s.members.some(m=>m.id===row[4]))
+    .map(k=>k.split(':')).filter(row=>s.members.some(m=>m.id===row[4]) && (row[3]!=='advert'||!activeBrand(s,month+1,row[4]!)))
     .sort((a,b)=>Number(b[5])-Number(a[5]));
-  const second=hits.find(row=>row[3]!==primary.id)?.[3];
+  const renew=renewalCandidate(s,month);
+  const second=renew && primary.id!=='advert'?'advert':hits.find(row=>row[3]!==primary.id)?.[3];
   const star=castingBrief(s,month,primary.id).request;
   const popular=appeal(s,primary.id,star)>=market.popularAt;
   const extra=second ?? (popular?projects.filter(p=>p.id!==primary.id && castingBrief(s,month,p.id).request===star)
     .sort((a,b)=>appeal(s,b.id,star)-appeal(s,a.id,star))[0]?.id:undefined);
   if(extra) s.processed.push(secondKey(month)+extra);
   for(const job of offersFor(s,month)){
-    recordRequest(s,month,job.id,hits.find(row=>row[3]===job.id)?.[4]);
+    recordRequest(s,month,job.id,(job.id==='advert'?renew:undefined) ?? hits.find(row=>row[3]===job.id)?.[4]);
     for(const m of s.members){
       const premium=appeal(s,job.id,m.id)*market.feePremium/100;
-      s.processed.push(quoteKey(month,job.id,m.id)+Math.round(job.fee*(1+premium)));
+      const single=Math.round(job.fee*(1+premium));
+      s.processed.push(quoteKey(month,job.id,m.id)+single);
+      if(job.id==='advert') issueBrand(s,month,m.id,single);
     }
   }
   s.processed.push('personal:issued:'+month);
 }
 
-export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false) {
+export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false,exclusive=false) {
   const rep = st.reports?.find(r=>!r.closed);
   const job=offersFor(st,month)[extra?1:0];
   if (!rep || month!==rep.month || !rep.sheets?.length || rep.sheets.some(r=>!r.done) ||
       (rep.topics && !rep.submit) || !job || !st.members.some(m=>m.id===member)) return false;
-  return confirmCasting(st,month,job.id,member,day,RULES,extra);
+  if(exclusive && (job.id!=='advert' || !brandOffer(st,month,member))) return false;
+  if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;
+  if(exclusive) signBrand(st,month,member);
+  return true;
 }
 
 export function projectsFor(st:GameState, month:number) {

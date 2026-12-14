@@ -1,3 +1,4 @@
+import { activeBrand } from './project-brand';
 import followups from '../../data/casting-followups.json';
 import interventions from '../../data/casting-interventions.json';
 import encounters from '../../data/casting-pairs.json';
@@ -33,9 +34,9 @@ type Basis = 'public'|'fan'|'original'|'callback';
 const askKey = (month:number,job:string) => `personal:request:${month}:${job}:`;
 
 // 두 지표 모두 0~100. 점수가 같으면 기존 희망 멤버, 그다음에는 고정 ID 순이다.
-function rankRequest(st:GameState,job:string): {request:string;basis:Basis} {
+function rankRequest(st:GameState,job:string,month:number): {request:string;basis:Basis} {
   const prior=briefFor(job).request;
-  const members=st.members.map(m=>m.id).sort();
+  const members=st.members.map(m=>m.id).filter(id=>job!=='advert' || !activeBrand(st,month+1,id)).sort();
   const fallback=members.includes(prior)?prior:members[0]??'';
   const a=st.activity;
   if(!a || members.length<2) return {request:fallback,basis:'original'};
@@ -57,7 +58,7 @@ function rankRequest(st:GameState,job:string): {request:string;basis:Basis} {
 export function recordRequest(st:GameState,month:number,job:string,callback?:string) {
   const prefix=askKey(month,job);
   if(st.processed.some(k=>k.startsWith(prefix))) return;
-  const {request,basis}=callback?{request:callback,basis:'callback'}:rankRequest(st,job);
+  const {request,basis}=callback?{request:callback,basis:'callback'}:rankRequest(st,job,month);
   if(request) st.processed.push(prefix+request+':'+basis);
 }
 
@@ -66,9 +67,10 @@ export function castingBrief(st:GameState,month:number,job:string) {
   const prefix=askKey(month,job);
   const saved=st.processed.find(k=>k.startsWith(prefix))?.slice(prefix.length).split(':');
   const {request,basis}=saved?.[0] && st.members.some(m=>m.id===saved[0])
-    ? {request:saved[0],basis:saved[1]} : rankRequest(st,job);
+    ? {request:saved[0],basis:saved[1]} : rankRequest(st,job,month);
   const swap=request===brief.volunteer;
-  const volunteer=swap?brief.request:brief.volunteer;
+  const candidate=swap?brief.request:brief.volunteer;
+  const volunteer=job==='advert' && activeBrand(st,month+1,candidate)?'':candidate;
   const reason=basis==='public'?brief.publicReason:basis==='fan'?brief.fanReason:'';
   return {...brief,request,reason,repeat:basis==='callback',brief:basis==='callback'?brief.callback:brief.brief,volunteer:st.members.some(m=>m.id===volunteer)?volunteer:'',
     pitch:swap?brief.alternatePitch:brief.pitch};
@@ -169,6 +171,7 @@ export function castingPlan(st:GameState,month:number,job:string,member:string) 
 }
 
 export function confirmCasting(st:GameState,month:number,job:string,member:string,day:number,R:Rules=RULES,extra=false) {
+  if (job==='advert' && activeBrand(st,month+1,member)) return false;
   if (!dates.includes(day) || bookedMember(st,month,extra) ||
       (bookedMember(st,month,!extra) && bookedDate(st,month,!extra)===day)) return false;
   const {action,peer,severe,lost}=castingPlan(st,month,job,member);
