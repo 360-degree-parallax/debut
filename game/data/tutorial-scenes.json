@@ -224,6 +224,7 @@
     },
     {
      "who": "ceo",
+     "standingCue": "hold",
      "text": "나야."
     },
     {
@@ -232,6 +233,7 @@
     },
     {
      "who": "ceo",
+     "standingCue": "lift",
      "text": "하하하! 야, 그렇게까지 놀랄 일이냐?"
     },
     {
@@ -831,6 +833,7 @@
     },
     {
      "who": "T20",
+     "standingCue": "lift",
      "text": "아! 안준희입니다!"
     },
     {
@@ -843,6 +846,7 @@
     },
     {
      "who": "T01",
+     "standingCue": "dip",
      "text": "아, 네. 죄송합니다. 표승재입니다."
     },
     {
@@ -927,6 +931,7 @@
     },
     {
      "who": "T03",
+     "standingCue": "lift",
      "text": "아, 진짜요?"
     },
     {
@@ -1123,6 +1128,7 @@
     },
     {
      "who": "T02",
+     "standingCue": "dip",
      "text": "전적으로 동의합니다."
     },
     {

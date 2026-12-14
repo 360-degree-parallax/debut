@@ -24,7 +24,9 @@ import { skillName, payTalk, rewardOf, skillHint, type RelBy, type RewardMeta } 
 
 export type TutSlot = 'prologue' | 'intro' | 'morning' | 'night' | 'report';
 /** kind · emote · cam = 대본 로그 줄 표시(DEC-150, 없으면 who 빈 글 = 지문 · 있으면 대사). emote = 머리 위 감정 아이콘 · cam = 이 사람 쪽으로 살짝 */
-export interface TutLine { page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
+// 투명 상반신 위치만 바꾼다. 생략하면 기본 호흡.
+export type StandingCue = 'dip' | 'lift' | 'hold';
+export interface TutLine { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 /** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
 export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
 export interface TutEnd { input?: string; go?: string; label?: string }
@@ -211,7 +213,7 @@ export function tutCond(st: GameState, R: Rules, expr: string | undefined): bool
 }
 
 // ── 장면 보기 ────────────────────────────────────────
-export interface TutLineView { page?: string; focus?: string; speakerphone?: boolean; who: string; name: string; text: string; mood?: string; kind?: 'note' | 'inner'; emote?: string; cam?: string }
+export interface TutLineView { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; name: string; text: string; mood?: string; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 export interface TutOptView { gains?: ChoiceGain[]; id: string; label: string; sub?: string; /** 답 앞의 작은 기술 이름(DEC-138) */ skill?: string; lines: TutLineView[] }
 export interface TutView {
   id: string; slot: TutSlot; art: string; chapter: string;
@@ -276,7 +278,7 @@ function view1(st: GameState, R: Rules, l: TutLine, vars: Record<string, string>
   }
   const text = render(l.text, vars) ?? l.text.replace(/\{[^}]*\}/g, '');
   const name = l.name ?? (l.who ? memberName(st, l.who) ?? NAMED_NPC[l.who] ?? '' : '');
-  return { who: l.who, name, text, page: l.page, focus: l.focus, ...(l.speakerphone ? { speakerphone: true } : {}), ...(l.mood ? { mood: l.mood } : {}), ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) };
+  return { who: l.who, name, text, ...(l.standingCue ? { standingCue: l.standingCue } : {}), page: l.page, focus: l.focus, ...(l.speakerphone ? { speakerphone: true } : {}), ...(l.mood ? { mood: l.mood } : {}), ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) };
 }
 const lines = (st: GameState, R: Rules, ls: TutLine[] | undefined, out: { rec: boolean }): TutLineView[] => {
   const v = tokens(st);

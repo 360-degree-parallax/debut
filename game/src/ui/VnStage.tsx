@@ -1,3 +1,4 @@
+import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
 import { notebookPages } from './StoryBook';
 import { BOOK_UI, type BookTab } from '../core/book';
@@ -98,6 +99,7 @@ export function VnStage(p: VnStageProps) {
   const hasChoices = atEnd && !!p.choices;
   const step = steps[Math.min(idx, last)] ?? [];
   const cur = step[0];
+  const still = useStillArt();
 
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, []); // 열릴 때 초점(키보드로 바로 넘김)
   useLayoutEffect(() => {
@@ -171,7 +173,10 @@ export function VnStage(p: VnStageProps) {
   const available = (path: string) => hasArt(path) && !failed.includes(path);
   const shot = cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && available(shot);
-  const insert = cut === '02-door' || cut === '05-earbud';
+  const insert = cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
+  // 인서트와 통그림에는 호흡도 배정하지 않는다. 지문은 focus로 대상을 명시한다.
+  const cue = (cur?.focus || cur?.who) === front ? cur?.standingCue : undefined;
+  const motion = still || insert || img?.kind === 'cg' || hasChoices ? undefined : cue ?? 'idle';
   const cafe = 'scene/ceo/cafe.webp';
   const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
@@ -183,7 +188,7 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
-        <div class="sl-stage" data-cut={showShot ? cut : undefined} aria-hidden="true">
+        <div class="sl-stage" data-standing={motion} data-cut={showShot ? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
             {showShot ? (

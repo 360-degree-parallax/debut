@@ -32,7 +32,7 @@ export function tutCast(v: TutView, s: GameState): VnCast[] {
   return ids.flatMap((id): VnCast[] => (s.members.some((m) => m.id === id) ? [{ id, kind: 'member' }] : npcBodyHas(id) ? [{ id, kind: 'npc' }] : []));
 }
 
-const toVn = (l: TutLineView): VnLine => ({ page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
+const toVn = (l: TutLineView): VnLine => ({ standingCue: l.standingCue, page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
 /** 고른 답이 대본에 남는 줄: 「나」 대사(고른 글) + 공개 관계 값이 바뀌었으면 결과 줄(글 없음 · rel만, DEC-150). 바뀐 값이 없으면 결과 줄 없음 */
 function pickLines(s: GameState, v: TutView, label: string): VnLine[] {
   const rel: VnRel[] = (v.rel ?? []).map((d) => ({ name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);

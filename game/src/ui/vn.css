@@ -228,11 +228,25 @@
   .sl [data-cut="01-phone"] .sl-fig {height:min(85%,104vw);bottom:9%}
   .sl [data-cut="03-cafe"] {mask-image:linear-gradient(black 69%,transparent 94%)}
   .sl [data-cut="03-cafe"] .sl-fig {height:min(81%,98vw);bottom:11%}
-  .sl [data-cut="04-tape"] {mask-image:linear-gradient(black 75%,transparent 88%)}
-  .sl [data-cut="04-tape"] .sl-fig {height:min(76%,96vw);bottom:13%}
   .sl-base:has(.sl-stage[data-cut]) .sl-past {display:none}
 }
 /* 세로로 긴 무대에서 사물 컷의 위아래로 원래 장소가 비치지 않게 한다. */
 .sl-stage:has(.sl-insert) {background:#111113}
 .sl-stage:has(.sl-insert) .sl-bgimg {visibility:hidden}
 .sl-insert {mask-image:linear-gradient(transparent,black 9%,black 91%,transparent)}
+/* 앉은 전신의 발끝까지 보이도록 하단 페이드를 늦춘다. */
+@media(max-width:767px){
+  .sl .sl-stage[data-cut="04-tape"] {mask-image:linear-gradient(black 85%,transparent 98%)}
+  .sl [data-cut="04-tape"] .sl-veil {background:linear-gradient(#0009,transparent 30%,transparent 88%,#111113)}
+}
+
+/* 원화와 부모의 카메라 좌표는 보존하고 투명 상반신만 이동한다. */
+@media (prefers-reduced-motion: no-preference) {
+  .sl-stage[data-standing="idle"] .sl-fig.front > .sl-bust {animation:sl-breathe 4.8s ease-in-out infinite}
+  .sl-stage[data-standing="dip"] .sl-fig.front > .sl-bust {animation:sl-dip 360ms ease-in-out}
+  .sl-stage[data-standing="lift"] .sl-fig.front > .sl-bust {animation:sl-lift 320ms ease-out}
+  .sl-base[inert] .sl-stage .sl-fig.front > .sl-bust {animation-play-state:paused}
+}
+@keyframes sl-breathe {0%,100% {transform:translateY(0)} 50% {transform:translateY(-2px)}}
+@keyframes sl-dip {0%,100% {transform:translateY(0)} 40% {transform:translateY(4px)}}
+@keyframes sl-lift {0%,100% {transform:translateY(0)} 35% {transform:translateY(-4px)}}
