@@ -1,3 +1,4 @@
+import { recallFandom } from './fandom-memory';
 import { scheduleFollowup } from './fandom-followup';
 import rules from '../../config/rules.json';
 import copy from '../../data/fandom-response.json';
@@ -25,7 +26,8 @@ export function currentResponse(s: GameState) {
   if (s.processed.includes(key+':done')) return;
   const choice = actions.find(a=>s.processed.includes(key+':'+a));
   const topic = copy.topics[job];
-  return { key, id, job, name:member.name, choice, ask:topic.ask[id], notice:topic.notice,
+  const memory = choice ? undefined : recallFandom(s,id,job);
+  return { key, id, job, name:member.name, choice, memory, ask:memory?.opening ?? topic.ask[id], notice:topic.notice,
     headline:reactions[job].split.buzz.replaceAll('{이름}',()=>member.name),
     beat:choice ? copy.beats[id][choice] : null,
     reply:choice ? copy.replies[id][choice] : [], open:feedOpen(s,RULES) };
@@ -58,6 +60,7 @@ export function respond(s: GameState, key: string, action: Action) {
   const applied = applyEvent(s,{id:key+':'+action, day:s.day, minute:s.minute, kind:'fandom_response',
     deltas, contacts, memories:[], log:scene.name+' · '+copy.actions[action].result},RULES).applied;
   if (!applied) return false;
+  if (scene.memory) s.processed.push('recalled:'+scene.memory.key);
   scheduleFollowup(s,member,scene.job,action);
   if (action==='notice') feedResponse(s,RULES,scene.notice,null,copy.noticeLines,impact.notice.likes);
   if (action==='team') feedResponse(s,RULES,copy.team.text,copy.team.photo,copy.team.lines,impact.team.likes);

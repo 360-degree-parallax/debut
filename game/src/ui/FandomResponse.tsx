@@ -16,6 +16,10 @@ export function FandomResponse({scene,run}:Props) {
       <Pfp who={id} size={48}/>
       <div><b>{name}</b><p>{choice ? scene.reply[0] : scene.ask}</p></div>
     </div>
+    {scene.memory && <>
+      <p>{scene.memory.beat}</p>
+      <div class="rv-field-member"><div><b>{name}</b><p>{scene.memory.now}</p></div></div>
+    </>}
     {choice && <>
       <p>{scene.beat}</p>
       <div class="rv-field-member"><div><b>{name}</b><p>{scene.reply[1]}</p></div></div>

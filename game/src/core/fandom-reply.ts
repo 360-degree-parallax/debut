@@ -1,3 +1,4 @@
+import { rememberReply } from './fandom-memory';
 import rules from '../../config/rules.json';
 import scripts from '../../data/fandom-reply.json';
 import followups from '../../data/fandom-followup.json';
@@ -52,6 +53,7 @@ export function answerFandom(s:GameState, room:string, key:string, index:number,
   const effect = answer.effect as Effect;
   const id = 'answered:'+key;
   s.processed.push(id);
+  rememberReply(s,key,early,index);
   const at = s.day*1440+s.minute;
   const sent = Math.max(at,roomTail(s,room)+1);
   const thread: ChatThread = {
