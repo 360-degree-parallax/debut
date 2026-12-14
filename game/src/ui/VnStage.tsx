@@ -1,3 +1,5 @@
+import { JunheeFace } from './JunheeFace';
+import { junheeBase, speechOf } from './face-motion';
 import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
@@ -70,12 +72,22 @@ const INTERACTIVE = 'button, input, a, label, select, textarea, [data-vn-stop]';
 const hasPixelBust = (w: string) => vnBust(w)?.pixel === true;
 
 /** 무대에 선 사람 한 명: 픽셀 얼굴 클로즈업(256 도트), 없으면 전신 도트. 일러스트 큰 그림은 쓰지 않음 */
-function Fig(p: { who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
+function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
   const b = vnBust(p.who, p.mood);
   const body = p.cast ? (p.cast.kind === 'member' ? bodyStillPath(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
-  if (b?.pixel) return <div class={cls} style={pos}><img class="sl-bust" src={portraitUrl(b.src)} alt="" />{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div>;
+  if (b?.pixel) {
+    const url = portraitUrl(b.src);
+    return <div class={cls} style={pos}>
+      {p.who === 'T20' ? <span class="sl-bust sl-junhee">
+        <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
+        {b.src === junheeBase && <JunheeFace paused={!p.animateFace} line={p.line} speech={p.speech}
+          budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>}
+      </span> : <img class="sl-bust" src={url} alt=""/>}
+      {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
+    </div>;
+  }
   if (p.cast && (hasArt(body) || p.cast.kind === 'member')) {
     return <div class={cls} style={pos}><div class="sl-sprite"><BodySprite still={body} scale={1} fallback={p.cast.kind === 'member' ? <MemberFace id={p.cast.id} size={64} /> : null} /></div>{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div>;
   }
@@ -245,7 +257,7 @@ export function VnStage(p: VnStageProps) {
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
                 {cut === '02-door' && <span>일신기획</span>}
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           <div class="sl-veil"/>
         </div>
