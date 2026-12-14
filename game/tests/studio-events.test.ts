@@ -189,3 +189,24 @@ it('직전과 같은 분위기도 남기되 다른 첫 장면이 있으면 덜 �
  only.studio!.stories=[{...last,id:'D01',parent:undefined}];
  expect(selectStory(only,R)?.id).toBe('W09');
 });
+for(const [id,task,mode,other] of [
+ ['W13','care_talk','listen','solve'],
+ ['W14','sched_coord','consult','notify'],
+ ['W15','pr_fan','live','qna'],
+] as const)it(id+' 업무 방식과 답변한 당사자가 모두 맞아야 재회한다',()=>{
+ const first=night(14,task,['T02'],mode);
+ const scene=candidates(first,R).find(x=>x.id===id)!;
+ expect(scene.cast).toEqual(['T02']);
+ expect(candidates(night(14,task,['T02'],other),R).some(x=>x.id===id)).toBe(false);
+ first.studio!.stories=[scene];
+ expect(answerStory(first,id,scene.source,1)).toBe(true);
+ const saved=deserialize(serialize(first));
+ function again(member:string,approach:string){
+   const s=night(16,task,[member],approach);
+   s.studio!.stories=saved.studio!.stories;
+   return candidates(s,R).find(x=>x.parent===id);
+ }
+ expect(again('T01',mode)).toBeUndefined();
+ expect(again('T02',other)).toBeUndefined();
+ expect(again('T02',mode)?.body).toBe(scene.options![1]!.later);
+});

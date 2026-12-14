@@ -76,6 +76,7 @@ export function candidates(s:GameState,R:Rules):Entry[]{
 const tones: Partial<Record<string,string>> = {
   W01:'comic', W02:'practice', W03:'daily', W04:'daily', W05:'daily', W06:'uneasy',
   W07:'daily', W08:'practice', W09:'comic', W10:'comic', W11:'daily', W12:'practice',
+  W13:'daily', W14:'daily', W15:'comic',
   S01:'comic', T01:'daily', D01:'comic', J01:'uneasy',
   'pair/0':'comic', 'pair/1':'practice', 'pair/2':'practice',
   'pair/3':'daily', 'pair/4':'comic', 'pair/5':'practice',
