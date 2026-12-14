@@ -90,6 +90,8 @@ import { play } from './sfx';
 
 const KEY = 'debut-save';
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
+/** 개발 전용 `?freeze`: 시계를 멈춤(화면 검사용). 직접 `window.__debutClock.step(분)`으로만 흘림. 배포판엔 없음. */
+const FREEZE = import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('freeze');
 const DEV = import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev');
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -191,14 +193,23 @@ export function App() {
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (s.phase === 'running' && s.lastReal) {
+    if (!FREEZE && s.phase === 'running' && s.lastReal) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
     }
     redraw();
     let acc = 0;
+    let paused = FREEZE;
+    if (import.meta.env.MODE !== 'release') {
+      // 화면 검사용 손잡이: 멈춤 · 다시 흐름 · 분 단위로 직접 흘림
+      (window as unknown as { __debutClock?: unknown }).__debutClock = {
+        pause: () => { paused = true; },
+        resume: () => { paused = false; },
+        step: (min: number) => { act.tick(st.current, min); redraw(st.current.phase !== 'running'); },
+      };
+    }
     const id = setInterval(() => {
-      if (st.current.phase !== 'running' || revealRef.current) return; // 결과를 보는 동안은 시계를 멈춤
+      if (paused || st.current.phase !== 'running' || revealRef.current) return; // 결과를 보는 동안은 시계를 멈춤
       acc += (250 * speed) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장

@@ -30,6 +30,9 @@ const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너
 if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 
 // ── 기다림 도우미(고정 sleep 대신 실제 조건을 기다림) ──
+/** 게임 시계 손잡이(개발 빌드의 window.__debutClock, App.tsx). 시간에 따라 사라지는 줄(예약 확인 등)을 볼 때 잠깐 멈춤. 없으면 아무것도 안 함. */
+const clockPause = (page) => page.evaluate(() => window.__debutClock?.pause());
+const clockResume = (page) => page.evaluate(() => window.__debutClock?.resume());
 /** 화면이 그려질 때까지: 두 프레임 + 한 틱(Preact 다시 그리기 · 이벤트 뒤처리가 끝남). */
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
 /** 브라우저 안에서 sel 단추를 없어질 때까지 누름(왕복 없이 빠름). 눌림 가능 검사는 안 하므로 화면 안 · 크기 검사는 호출한 쪽이 따로 함. */
@@ -137,11 +140,27 @@ async function openLink(page, sel = '.chat-room') {
 }
 
 const rows = [];
+// 죽을 때 마지막 화면을 임시 폴더에 남김(LAYOUT_FAILSHOT=폴더, 기본 /tmp/layout-fail)
+let lastPage = null;
+process.on('uncaughtException', (e) => {
+  const dir = process.env.LAYOUT_FAILSHOT ?? '/tmp/layout-fail';
+  (async () => {
+    try {
+      (await import('node:fs')).mkdirSync(dir, { recursive: true });
+      await lastPage.screenshot({ path: `${dir}/fail-${Date.now()}.png`, timeout: 5000 });
+      console.error(`실패 화면: ${dir}`);
+      console.error(await lastPage.evaluate(() => document.body.innerText.slice(0, 600)));
+    } catch { /* 그림을 못 남겨도 원래 오류를 보임 */ }
+    console.error(e);
+    process.exit(1);
+  })();
+});
 const tapAll = new Map(); // key → { n, min, screens:Set, strict }
 const browser = await chromium.launch();
 for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 720, hasTouch: w < 720 });
   const page = await ctx.newPage();
+  lastPage = page;
   const errs = [];
   // 시간 재기: LAYOUT_PROFILE=1 이면 화면마다 걸린 초 · 그중 고정 대기(waitForTimeout) 초를 stderr에 적음
   const sleepBy = {};
@@ -1580,6 +1599,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
   } else await rec('검수 카드(없음)');
   // 공식 글 화면: 윗줄 + → 사진 · 말투 · 시각 → 같은 화면 미리보기 → 하단 고정 예약
+  await clockPause(page); // 예약 시각이 지나 「예약 확인」 줄이 사라지지 않게 이 구간은 시계를 멈춤(아래에서 다시 흘림)
   await pulseTab(0);
   await page.locator('[data-pulse-write]').click();
   await page.waitForTimeout(60);
@@ -1605,6 +1625,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const noticeOk = !(await page.locator('[data-pulse-write]').isEnabled()) || (await page.locator('.pu-notice.k-scheduled').count()) > 0 || (await page.locator('.pu-notice.k-review').count()) > 0;
   await rec('공식 글(예약한 뒤 피드)');
   if (!noticeOk) errs.push('공식 글: 예약했는데 위 안내 줄이 예약 확인이 아님');
+  await clockResume(page);
   // 글 상세(반응 보기 → 대표 댓글) · 팬 계정(프로필) · 사진첩 · 뒤로 = 피드 스크롤 그대로
   await pulseTab(0);
   const reactBtn = page.locator('.pu-react').first();
@@ -1643,8 +1664,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();
   // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
+  await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page);
-  await page.locator('.chat-room').first().click();
+  // 멤버 1:1 방만 고름(＋ 먼저 보내기는 단톡 · 대표 · 졸업 방에 없음). 목록 맨 위 방은 시간 · 안 읽음에 따라 바뀜
+  await page.locator('.chat-room[data-room]:not([data-room=ceo]):not([data-room=group]):not([data-room^="alumni:"])').first().click();
   await page.waitForTimeout(120);
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
   // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
@@ -1658,6 +1681,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
   await closeUrgent(); await closeLife();
   await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 8000 });
+  await clockResume(page);
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
