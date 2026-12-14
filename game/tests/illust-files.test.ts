@@ -43,3 +43,13 @@ describe('첫 팀과 대표의 픽셀 얼굴', () => {
     expect(cropStyle({x:50,y:25,zoom:2})).toBe('width:200%;height:auto;left:-50%;top:0%');
   });
 });
+
+import chat from '../data/chat.json';
+it('LINK 공용 및 사연 프로필 36개를 실제 픽셀 사진으로 표시한다', () => {
+  const ids = Object.keys(chat.profiles.photoDefs).filter(k=>!k.startsWith('_'));
+  expect(ids).toHaveLength(36);
+  for (const key of ids) expect(has('art/link-pfp/'+key+'.webp'),key).toBe(true);
+});
+it('인물별로 기본 포함 8개 표정 경로가 다르다', () => {
+  for (const actor of Object.values(dialogue.standing)) expect(new Set(Object.values(actor.expressions)).size).toBe(8);
+});
