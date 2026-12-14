@@ -55,7 +55,11 @@
         "neutral": "roster/pixel/member-bust/T01/neutral.webp",
         "smile": "roster/pixel/member-bust/T01/smile.webp",
         "focus": "roster/pixel/member-bust/T01/focus.webp",
-        "surprised": "roster/pixel/member-bust/T01/surprised.webp"
+        "surprised": "roster/pixel/member-bust/T01/surprised.webp",
+        "annoyed": "roster/pixel/member-bust/T01/annoyed.webp",
+        "shy": "roster/pixel/member-bust/T01/shy.webp",
+        "smirk": "roster/pixel/member-bust/T01/smirk.webp",
+        "down": "roster/pixel/member-bust/T01/down.webp"
       }
     },
     "T02": {
@@ -65,7 +69,11 @@
         "neutral": "roster/pixel/member-bust/T02/neutral.webp",
         "smile": "roster/pixel/member-bust/T02/smile.webp",
         "stern": "roster/pixel/member-bust/T02/stern.webp",
-        "tired": "roster/pixel/member-bust/T02/tired.webp"
+        "tired": "roster/pixel/member-bust/T02/tired.webp",
+        "surprised": "roster/pixel/member-bust/T02/surprised.webp",
+        "awkward": "roster/pixel/member-bust/T02/awkward.webp",
+        "relieved": "roster/pixel/member-bust/T02/relieved.webp",
+        "worried": "roster/pixel/member-bust/T02/worried.webp"
       }
     },
     "T03": {
@@ -75,7 +83,11 @@
         "neutral": "roster/pixel/member-bust/T03/neutral.webp",
         "smile": "roster/pixel/member-bust/T03/smile.webp",
         "surprised": "roster/pixel/member-bust/T03/surprised.webp",
-        "down": "roster/pixel/member-bust/T03/down.webp"
+        "down": "roster/pixel/member-bust/T03/down.webp",
+        "flatface": "roster/pixel/member-bust/T03/flatface.webp",
+        "bitter": "roster/pixel/member-bust/T03/bitter.webp",
+        "shy": "roster/pixel/member-bust/T03/shy.webp",
+        "wink": "roster/pixel/member-bust/T03/wink.webp"
       }
     },
     "T20": {
@@ -85,7 +97,11 @@
         "neutral": "roster/pixel/member-bust/T20/neutral.webp",
         "grin": "roster/pixel/member-bust/T20/grin.webp",
         "objecting": "roster/pixel/member-bust/T20/objecting.webp",
-        "uncertain": "roster/pixel/member-bust/T20/uncertain.webp"
+        "uncertain": "roster/pixel/member-bust/T20/uncertain.webp",
+        "competitive": "roster/pixel/member-bust/T20/competitive.webp",
+        "surprised": "roster/pixel/member-bust/T20/surprised.webp",
+        "shy": "roster/pixel/member-bust/T20/shy.webp",
+        "smug": "roster/pixel/member-bust/T20/smug.webp"
       }
     },
     "ceo": {
@@ -95,7 +111,11 @@
         "neutral": "roster/pixel/npc-bust/ceo/neutral.webp",
         "smile": "roster/pixel/npc-bust/ceo/smile.webp",
         "stern": "roster/pixel/npc-bust/ceo/stern.webp",
-        "pensive": "roster/pixel/npc-bust/ceo/pensive.webp"
+        "pensive": "roster/pixel/npc-bust/ceo/pensive.webp",
+        "annoyed": "roster/pixel/npc-bust/ceo/annoyed.webp",
+        "surprised": "roster/pixel/npc-bust/ceo/surprised.webp",
+        "pleased": "roster/pixel/npc-bust/ceo/pleased.webp",
+        "worried": "roster/pixel/npc-bust/ceo/worried.webp"
       }
     }
   }
