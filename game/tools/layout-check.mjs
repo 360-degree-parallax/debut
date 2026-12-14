@@ -344,6 +344,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(`${name} 연락(일정 변경)`);
     const bs = page.locator('.st-call button:not([disabled])');
     await (await bs.count() > 1 ? bs.nth(1) : bs.first()).click();
+    const confirmReply = page.locator(".a2-choices .a2-confirm");
+    if (await confirmReply.count()) await confirmReply.click();
     await page.waitForTimeout(80);
     return true;
   };
