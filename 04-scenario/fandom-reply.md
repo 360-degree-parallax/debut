@@ -1,5 +1,7 @@
 # LINK · 분량 논쟁이 지나간 뒤의 답장
 
+약속을 취소한 다음 날 [못다 한 얘기](fandom-repair.md)에서 사과했다면 그 대화나 후속 행동에 맞는 첫마디가 취소 대사를 대신한다.
+
 [시나리오 집필 바이블](scenario-writing-bible.md) · [다음 갈등](fandom-memory.md) · [약속을 잡은 경우](fandom-promise.md)
 
 [화법 바이블](first-team-voice-v5.1.md) · [대응 장면](fandom-response.md) · [후일담](fandom-followup.md) · [게임 대사](../game/data/fandom-reply.json)

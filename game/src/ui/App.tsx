@@ -1,5 +1,7 @@
 import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
+import {currentRepair} from '../core/fandom-repair';
+import {FandomRepair} from './FandomRepair';
 import {currentPromise} from '../core/fandom-promise';
 import {FandomPromise} from './FandomPromise';
 import {currentResponse} from '../core/fandom-response';
@@ -353,8 +355,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
   const field = currentField(s);
   const response = currentResponse(s);
-  const promise = tab==='today' || s.week?.phase==='running' ? currentPromise(s) : undefined;
-  const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> : response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
+  const showAppointments = tab==='today' || s.week?.phase==='running';
+  const promise = showAppointments ? currentPromise(s) : undefined;
+  const repair = showAppointments && !promise ? currentRepair(s) : undefined;
+  const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
+    repair ? <Modal wide key={repair.key}><FandomRepair scene={repair} run={run}/></Modal> :
+    response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
   const anyModal = !!(fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;

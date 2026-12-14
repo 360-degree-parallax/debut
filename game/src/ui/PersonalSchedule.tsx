@@ -1,3 +1,4 @@
+import { repairs } from '../core/fandom-repair';
 import { appointments } from '../core/fandom-promise';
 import { calOf, weekday, weekStartOf } from '../core/calendar';
 import { TEST_FIXTURE as F } from '../core/config';
@@ -12,8 +13,10 @@ export function currentDays(s:GameState) {
 
 export function PersonalSchedule({s,days}:{s:GameState;days:number[]}) {
   const jobs=days.flatMap(day=>assignmentAt(s,day)??[]);
-  const plans=appointments(s).filter(p=>days.includes(p.day));
-  if (!jobs.length && !plans.length) return null;
+  const all=appointments(s);
+  const talks=repairs(s,all).filter(r=>days.includes(r.day));
+  const plans=all.filter(p=>days.includes(p.day));
+  if (!jobs.length && !plans.length && !talks.length) return null;
   return <div class="rv-schedule" aria-label="멤버 개인 일정">
     {jobs.map(job=>{
       const done=s.processed.includes('personal:work:'+job.day);
@@ -28,6 +31,11 @@ export function PersonalSchedule({s,days}:{s:GameState;days:number[]}) {
       <span>DAY {p.day+1} · {'월화수목금토일'[weekday(p.day,calOf(s,F))]}</span>
       <b>{p.name}　{p.story.title}</b>
       <small>{p.result==='keep'?'이행':p.result==='cancel'?'취소':p.shifted?'변경':'약속'}</small>
+    </div>)}
+    {talks.map(r=><div key={r.key} class={r.day===s.day?'is-today':''}>
+      <span>DAY {r.day+1} · {'월화수목금토일'[weekday(r.day,calOf(s,F))]}</span>
+      <b>{r.p.name}　{r.p.story.title} · 못다 한 얘기</b>
+      <small>{r.stage==='acted'?'완료':r.stage==='skipped'?'지나감':r.stage==='open'?'대화':'사과'}</small>
     </div>)}
   </div>;
 }
