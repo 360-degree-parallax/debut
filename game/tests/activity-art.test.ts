@@ -1,0 +1,101 @@
+// 활동 카드 그림 대응표(data/activity-art.json) + 주간표 일정 변경 손실 미리 보기(core/studio-loss.ts).
+import { describe, expect, it } from 'vitest';
+import table from '../data/activity-art.json';
+import manifest from '../public/activity-cards/manifest.json';
+import { activityArt } from '../src/core/activity-art';
+import { cardArtPath } from '../src/core/cardboard';
+import { artList, hasArt } from '../src/art';
+import { act, newStoryGame, R } from '../src/game';
+import { ensureHand } from '../src/core/hand';
+import { changeLoss } from '../src/core/studio-loss';
+import { draft, routine, rest, solo } from '../src/core/studio';
+import { taskDef } from '../src/core/tasks';
+
+const FILES = Object.keys(import.meta.glob('../public/activity-cards/*.webp')).map((f) => f.replace('../public/', ''));
+const all = hasArt;
+
+describe('활동 카드 그림 대응표', () => {
+  it('그림 44장 + 대응표의 번호가 실제 파일 · 이름표(manifest)와 맞음', () => {
+    const codes = new Set(manifest.map((m) => m.code));
+    expect(codes.size).toBe(44);
+    expect(FILES.length).toBe(44);
+    for (const e of table.entries) {
+      expect(codes.has(e.code), e.code).toBe(true);
+      expect(FILES.includes(`${table.dir}/${e.code}.webp`), e.code).toBe(true);
+    }
+  });
+  it('대응된 업무 · 방식은 실제 업무 틀에 있음, 같은 그림 · 같은 줄을 두 번 쓰지 않음', () => {
+    const seen = new Set<string>(), codes = new Set<string>();
+    for (const e of table.entries as { code: string; task: string; approach?: string }[]) {
+      const t = taskDef(e.task);
+      expect(t, e.task).toBeTruthy();
+      if (e.approach) expect(t!.approaches.some((a) => a.id === e.approach), `${e.task}:${e.approach}`).toBe(true);
+      const key = e.task + ':' + (e.approach ?? '');
+      expect(seen.has(key)).toBe(false); seen.add(key);
+      expect(codes.has(e.code)).toBe(false); codes.add(e.code);
+    }
+  });
+  it('방식 줄이 먼저, 없으면 업무 줄, 표에 없으면 null · 파일이 없으면 null', () => {
+    expect(activityArt('train_solo', 'vocal', all)).toBe('activity-cards/T01.webp');
+    expect(activityArt('train_solo', 'rap', all)).toBe('activity-cards/T03.webp');
+    expect(activityArt('train_solo', 'weak', all)).toBeNull();
+    expect(activityArt('care_clinic', 'phone', all)).toBe('activity-cards/H06.webp');
+    expect(activityArt('lesson_ext', 'dance', all)).toBeNull();
+    expect(activityArt('practice_group', 'routine', all)).toBeNull(); // 연습 맡기기에는 다른 카드 그림을 쓰지 않음
+    expect(activityArt('pr_statement', 'apology', all)).toBeNull(); // 여론 대응도 마찬가지
+    expect(activityArt('train_solo', 'vocal', () => false)).toBeNull();
+  });
+  it('카드판 그림 길: 표 그림 → 없으면 예전 길(업무 그림 → 영역 그림 → null)', () => {
+    expect(cardArtPath('train_solo', '실력', all, 'dance')).toBe('activity-cards/T02.webp');
+    expect(cardArtPath('train_solo', '실력', (p) => p === 'cards/area-skill.png', 'weak')).toBe('cards/area-skill.png');
+    expect(cardArtPath('ext_fee', '대외', () => false, 'accept')).toBeNull();
+  });
+  it('그림 폴더가 그림 목록(virtual:art 같은 규칙)에 들어감', () => {
+    expect(artList().filter((p) => p.startsWith('activity-cards/')).length).toBe(44);
+  });
+});
+
+function setup(day = 7) {
+  const s = newStoryGame(3);
+  act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
+  s.day = day; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning'; ensureHand(s, R);
+  return s;
+}
+
+describe('일정 바꾸기 전 잃는 것 미리 보기', () => {
+  it('개인 연습을 빼면: 예정 · 성장 · 낸 돈 없음 · 같은 일정 횟수가 실제 달력에서', () => {
+    const s = setup(7); // 2주차 첫날
+    const w = draft(s, R);
+    const a = solo('T01'), b = solo('T02');
+    w.calendar[3] = a; w.calendar[4] = { ...a };
+    const v = changeLoss(s, w, R, a, null, 3);
+    const ids = v.lines.map((l) => l.id);
+    expect(ids).toContain('gone'); expect(ids).toContain('paid'); expect(ids).toContain('same');
+    expect(v.lines.find((l) => l.id === 'same')!.vars).toEqual({ A: 2, B: 1 });
+    expect(v.lines.find((l) => l.id === 'gone')!.vars.대상).toBe(s.members.find((m) => m.id === 'T01')!.name);
+    expect(v.any).toBe(true);
+    // 같은 업무 · 같은 방식으로 바꾸면 횟수는 그대로
+    expect(changeLoss(s, w, R, a, { ...b, approach: a.approach, members: ['T02'] }, 3).lines.some((l) => l.id === 'same')).toBe(false);
+  });
+  it('새 일정이 비용 · 기력을 들이면 알림 줄이 붙음(값은 jobCost · energyCost)', () => {
+    const s = setup(7);
+    const w = draft(s, R);
+    w.calendar[4] = routine();
+    const lines = changeLoss(s, w, R, routine(), { task: 'care_clinic', approach: 'together', members: ['T01'] }, 4).lines;
+    expect(lines.find((l) => l.id === 'costNew')?.vars.n).toBe(R.support.clinic.cost);
+  });
+  it('휴식을 둘에서 하나로 줄이면 「이번 주 목표」 줄이 뜸(회복 목표)', () => {
+    const s = setup(7);
+    const w = draft(s, R, 2);
+    w.goal = 2; w.calendar = { 3: rest(), 5: rest() };
+    expect(changeLoss(s, w, R, rest(), routine(), 5).lines.some((l) => l.id === 'goal')).toBe(true);
+    w.calendar = { 3: rest(), 5: rest(), 6: rest() };
+    expect(changeLoss(s, w, R, rest(), routine(), 5).lines.some((l) => l.id === 'goal')).toBe(false);
+  });
+  it('오늘 일정(칸 없음)은 같은 일정 · 목표 줄이 없음', () => {
+    const s = setup(7);
+    const w = draft(s, R);
+    const ids = changeLoss(s, w, R, w.jobs[0]!, null).lines.map((l) => l.id);
+    expect(ids).not.toContain('same'); expect(ids).not.toContain('goal');
+  });
+});

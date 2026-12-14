@@ -1,3 +1,4 @@
+import {timetable, endOfDay, type Half} from './week-grid';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
 import text from '../../data/studio.json';
@@ -13,11 +14,13 @@ import { promoDone, promoReserve, signpostOn } from './signpost-state';
 import { markBooked } from './post-state';
 
 export const ST = text;
-export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'>;
+export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
 type CheckIn={day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
+  afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
+  selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   moments?:{day:number;index:number}[];
@@ -151,6 +154,11 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(d===5&&w.receipts.some(x=>x.note==='세 명 연습본'||x.note==='준희가 잘린 영상'))w.jobs=[rest()];
   const booked=w.calendar[d];
   if(booked&&(booked.task!=='train_solo'||canSolo)&&!fanJobBlock(s,booked,R)&&!(w.week===0&&promoDone(s,R)&&promoJob(s,booked,R))&&!dilemma(s,w,R)&&!(d===3&&route(w)===0)&&booked.members.every(id=>group(s).includes(id)))w.jobs=[booked];
+  const pm=w.afternoons?.[d];
+  if(pm&&!dilemma(s,w,R)&&!(d===3&&route(w)===0)){
+    if(!booked||w.jobs[0]!==booked)w.jobs=[];
+    w.jobs.push({...pm,half:'pm'});
+  }
   if(firstJoint(s,R))w.jobs=[];
   return w;
 }
@@ -167,6 +175,9 @@ export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   w.jobs=[n===0?{task:'field_escort',approach:'route',members:['T01']}:n===1?routine():{task:'train_joint',approach:'free',members:['T03','T20']}];
 }
 export function issue(s:GameState,w:StudioState,R:Rules){
+  return validate(s,w,R,capacity(s,R));
+}
+function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   if(!available(s,R)||w.day!==s.day||w.week!==weekNo(s)||w.started===s.day)return '시간표를 다시 열어 주세요.';
   const jobs=w.jobs;
   const joint=firstJoint(s,R);
@@ -175,7 +186,9 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   if(lessonOver(s,R,jobs))return SUPPORT_TEXT.ui.lessonLimit; // 외부 레슨 주 한도는 손패 길과 같은 셈 · 같은 글
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
-  if(elapsed(jobs)>capacity(s,R))return '오늘 안에 끝낼 수 없어요.';
+  const times=timetable(jobs,R);
+  if(times.some(row=>row.job.half==='am'&&row.half!=='am'))return '오전 일정을 먼저 조정해 주세요.';
+  if((times.at(-1)?.end??0)>limit)return '오늘 안에 끝낼 수 없어요.';
   if(jobs.filter(j=>R.pressure.paidTasks.includes(j.task)).length>Object.keys(R.hand.slotMinutes).length)return '오늘은 외부 일정을 더 잡을 수 없어요.';
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
@@ -208,8 +221,11 @@ function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
   if(w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
   const job=[routine(),{task:'care_talk',approach:'listen',members:[lead(R,1)]},rest(),solo(lead(R,3))][w.goal];
   if(!job||w.jobs.some(j=>j.task==='care_leave'||(w.goal!==0&&j.task===job.task&&j.members.join()===job.members.join())))return;
-  if(issue(s,{...w,jobs:[...w.jobs,job]},R))return;
-  return {day:s.day,at:s.minute+Math.min(R.studio.interruptAfter,Math.floor(taskMinutes(w.jobs[0]!)/2)),job};
+  // A2: 편성 두 칸이 꽉 차면 요청 없음. 실행 중 수락한 추가 일정만 실제 근무 종료까지 허용.
+  const used=timetable(w.jobs,R).at(-1)?.end??0;
+  const limit=w.goal===0?R.workdayMinutes-(s.minute-R.dayStartMinute):capacity(s,R);
+  if(used>=capacity(s,R)||validate(s,{...w,jobs:[...w.jobs,job]},R,limit))return;
+  return {day:s.day,at:s.minute+timetable(w.jobs,R)[0]!.start+Math.min(R.studio.interruptAfter,Math.floor(taskMinutes(w.jobs[0]!)/2)),job};
 }
 export function pendingCheckIn(s:GameState){
   const c=s.studio?.checkIn;
@@ -237,13 +253,15 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
     c.special=true;
   }
   if(accept){
-    const start=elapsed(w.jobs),j=c.job;
+    const start=endOfDay(s,R)-R.dayStartMinute,j=c.job;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     const used=[s.running.order,...s.queue].some(q=>q.slot===slot);
     const uid='extra-'+s.day;
     s.queue.push({...j,uid,...(used?{}:{slot})});
     w.jobs.push(j);c.uid=uid;
+    if(w.actual)w.actual[studioDay(s)]=[...w.jobs];
   }
+  w.selectedReply=undefined;w.replyEnd=endOfDay(s,R);w.paused=false;
   c.answer=accept?'yes':'no';
   return true;
 }
@@ -254,10 +272,11 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   const trial={...s,queue:[] as TaskOrder[]};
   const hand=s.hand!;
   const used=new Set<string>();
-  for(const j of w.jobs){
-    const start=elapsed(trial.queue);
+  const starts:Record<string,number>={};
+  for(const {job:j,start} of timetable(w.jobs,R)){
     if(enqueue(trial,j.task,j.approach,j.members,R))return false;
     const order=trial.queue.at(-1)!;
+    if(j.half==='pm')starts[order.uid]=s.minute+start;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
@@ -267,7 +286,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
   for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로
   hand.cards=hand.cards.filter(c=>!trial.queue.some(q=>q.card===c.uid));
-  s.studio=structuredClone({...w,checkIn,baseline,started:s.day});
+  s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:w.jobs}});
   s.queue=trial.queue;s.phase='queue';
   return true;
 }
