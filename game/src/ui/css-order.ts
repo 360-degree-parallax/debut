@@ -59,3 +59,4 @@ import './first-takes.css';
 import './weekend.css';
 import './store-front.css';
 import './weekly-mission.css';
+import './kit.css';

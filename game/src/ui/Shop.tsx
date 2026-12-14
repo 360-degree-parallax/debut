@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Attendance, memberName, SHOP_UI } from './Attendance';
 import { ATTEND_MEMBERS } from '../core/attend-member';
@@ -20,15 +21,15 @@ function useReveal(selected: string | null) {
   return ref;
 }
 
-function Wardrobe() {
-  const [member,select] = useState<string | null>(null);
-  const details = useReveal(member);
+function Wardrobe({expanded,toggle}: {expanded:boolean; toggle:()=>void}) {
+  const [member,select] = useState(ATTEND_MEMBERS[0]!);
+  const details = useReveal(expanded ? member : null);
   return <section class="sh-sec extras">
-    <button class="wardrobe" aria-expanded={!!member} onClick={() => select(member ? null : ATTEND_MEMBERS[0]!)}>
-      <span><span class="type">WARDROBE</span><b>코스튬 상점</b><span class="look">{member?'접기':'멤버별로 보기　›'}</span></span>
+    <button class="wardrobe" aria-expanded={expanded} onClick={toggle}>
+      <span><span class="type">WARDROBE</span><b>코스튬 상점</b><span class="look">{expanded?'접기':'멤버별로 보기　›'}</span></span>
       <span class="cast">{ATTEND_MEMBERS.map(id => <img key={id} src={standing(id)} alt="" style={{imageRendering:"pixelated"}}/>)}</span>
     </button>
-    {member && <div ref={details} class="ds-info">
+    {expanded && <div ref={details} class="ds-info">
       <div class="names">{ATTEND_MEMBERS.map(id =>
         <button key={id} aria-pressed={member===id} onClick={() => select(id)}>{memberName(id)}</button>)}</div>
       <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)} style={{imageRendering:"pixelated"}}/><span class="type">DEBUT. / LOOK 01</span></div>
@@ -44,6 +45,7 @@ export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>v
   const [panel,setPanel] = useState('');
   const [notice,setNotice] = useState('');
   const details = useReveal(panel);
+  useBack('chat',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
   if (localCalendar) return <Attendance back={() => setLocalCalendar(false)} backLabel="SHOP"/>;
   const {view,total} = attendancePreview(w,date,WR);
   const active = passActive(w,date);
@@ -62,7 +64,7 @@ export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>v
           {gold && <> · 진행 속도 2배 / 3배<br/><b>활력 최대치 {VR.cap} → {VR.passCap}</b></>}
         </span>
         <span class="price">{!gold && price!==WR.passPrice && <s>{won(WR.passPrice)}</s>}{won(price)}
-          <span>{owned?'이용 중 · '+passDaysLeft(w,date)+'일 남음':'혜택 보기　›'}</span>
+          <span>{panel===tier?'접기　⌃':owned?'이용 중 · '+passDaysLeft(w,date)+'일 남음':'혜택 보기　›'}</span>
         </span>
         <span class="stub"><span class="pass-duration">{WR.passDays}<small>DAYS</small></span><span class="code"/></span>
       </button>
@@ -84,9 +86,9 @@ export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>v
   };
   return <div class="nb-body sh-page sh-shop ds-store">
     <header>
-      <div class="mark">DEBUT<span>.</span> <small class="type">SHOP</small></div>
+      <div class="mark" data-store-title tabIndex={-1} autoFocus={!!attend}>DEBUT<span>.</span> <small class="type">SHOP</small></div>
       <button class="wallet" aria-expanded={panel==='wallet'} onClick={() => toggle('wallet')}>
-        <span class="mut">대화권</span><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong> ›
+        <span class="mut">대화권</span><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong> <span aria-hidden="true">{panel==='wallet'?'⌃':'›'}</span>
       </button>
       <button class="sh-back" onClick={back} aria-label="닫기">×</button>
     </header>
@@ -126,7 +128,7 @@ export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>v
           }}>{T.dev} +{p.amount+p.bonus}장</button>}
         </div>)}
       </section>
-      <Wardrobe/>
+      <Wardrobe expanded={panel==='wardrobe'} toggle={()=>toggle('wardrobe')}/>
     </div>
   </div>;
 }

@@ -23,8 +23,8 @@ dialog.office-store[open] { display:flex; flex-direction:column }
 .office-store .office-brand button { margin-left:auto; font-size:14px; min-height:44px; color:inherit; background:none; border:0 }
 
 /* TEAM */
-.wrap.app.tab-me main.tabbed .pane-me.tm {background:var(--t-bg);border:0;padding:0 10px;max-width:640px;margin:auto;--hot:var(--t-day-orange);--dim:#b4b2b9;--edge:#343339}
-.tm .office-brand {min-height:46px;gap:12px}
+.wrap.app.tab-me main.tabbed .pane-me.tm {width:100%;box-sizing:border-box;background:var(--t-bg);border:0;padding:0 10px;max-width:640px;margin:auto;--hot:var(--t-day-orange);--dim:#b4b2b9;--edge:#343339}
+.tm .office-brand {min-height:calc(var(--service-heading) - 6px);gap:12px}
 .tm .office-brand small {font-style:normal}
 .tm .tm-gear,.tm .tm-line button,.tm .tm-member button,.tm .tm-cast button {background:none;border:0;box-shadow:none;color:inherit;min-height:44px;padding:0}
 .tm .tm-gear {width:44px;display:grid;place-items:center;margin-right:0}
@@ -103,3 +103,6 @@ dialog.office-store[open] { display:flex; flex-direction:column }
 .fw8-rest .fw8-actions button {min-height:44px;padding:6px}
 .tm .tm-face .pr-face {width:44px;height:44px}
 .tm .tm-face .pr-face > img {left:-28px;top:-8px}
+@media (min-width:1024px) {
+  .tm .office-brand {min-height:var(--service-heading)}
+}

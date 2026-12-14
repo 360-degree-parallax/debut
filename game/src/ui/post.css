@@ -14,13 +14,13 @@
 .post :where(footer) { background: none; }
 
 /* 윗줄: POST · 검색 · 수첩 */
-.po-top { flex: none; display: flex; align-items: center; gap: 4px; padding: 0; min-height: 52px; border-bottom: 1px solid var(--po-line); }
+.po-top { flex: none; display: flex; align-items: center; gap: 4px; padding: 0; min-height: calc(var(--service-heading) - 1px); border-bottom: 1px solid var(--po-line); }
 .po-top h1 { flex: 1 1 auto; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .02em; color: var(--po-accent); }
 .wrap.app .po-ico, .wrap.app .po-back { min-width: var(--tap); min-height: var(--tap); display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--po-text); box-shadow: none; }
 .wrap.app .po-note { min-width: var(--tap); min-height: var(--tap); padding: 0 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--po-text); font-size: 15px; font-weight: 700; }
 .wrap.app .po-ico[aria-expanded="true"] { color: var(--po-accent); }
 .po-search { flex: none; padding: 8px 0; border-bottom: 1px solid var(--po-line); }
-.wrap.app .po-search input { width: 100%; min-height: var(--tap); box-sizing: border-box; padding: 0 2px; border: 0; border-radius: 0; background: transparent; color: var(--po-text); font: inherit; font-size: 16px; outline: none; }
+.wrap.app .po-search input { width: 100%; min-height: var(--tap); box-sizing: border-box; padding: 0 2px; border: 0; border-radius: 0; background: transparent; color: var(--po-text); font: inherit; font-size: 16px; }
 .wrap.app .po-search input::placeholder { color: var(--po-muted); }
 
 /* 필터 */

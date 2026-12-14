@@ -35,8 +35,8 @@
 dialog.wr-sheet:not([open]) { display:none; }
 dialog.wr-sheet {
   position:fixed; inset:auto 0 0; margin:auto; width:min(100%,440px); max-width:100%;
-  height:min(494px,76dvh); max-height:90dvh; padding:0 18px calc(12px + env(safe-area-inset-bottom));
-  background:#1a1a1e; border:1px solid var(--wr-line); border-bottom:0; border-radius:21px 21px 0 0;
+  height:min(494px,76dvh); max-height:90dvh; padding:0 var(--sheet-gutter) calc(12px + env(safe-area-inset-bottom));
+  background:#1a1a1e; border:1px solid var(--wr-line); border-bottom:0; border-radius:var(--sheet-corners);
   overflow:hidden; animation:wr-in .22s ease-out;
 }
 dialog.wr-sheet::backdrop { background:#0007; }
