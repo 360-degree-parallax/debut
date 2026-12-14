@@ -397,7 +397,9 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
 }
 /** 공식 글 고르기 미리보기: 이 사진 · 말투로 올리면 나올 글 그대로(없는 사진이면 null). */
 export function officialPreview(st: GameState, R: Rules, photo: string, tone: ToneId): string | null {
-  return officialPlan(st, R, photo, tone)?.text ?? null;
+  // 피드가 아직 없으면 올릴 때 만들 피드(같은 salt)로 미리 봄 — 없을 때 salt 0으로 고르면 올린 글과 문구가 달라짐. 상태는 바꾸지 않음.
+  const view = st.feed ? st : { ...st, feed: freshFeed(st, R) };
+  return officialPlan(view, R, photo, tone)?.text ?? null;
 }
 
 export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneId, time: TimeId): string | null {

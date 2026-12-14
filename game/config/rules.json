@@ -3224,6 +3224,63 @@
       "source": "DEC-139 · 2026-12-13 사용자 요청(출석 체크 · 스토리 재화), 크기 미정 — LINK 사진 · 그림 한 장을 여는 스토리 재화(DEC-139 ② 이미지 해금)"
     }
   },
+  "linkVoice": {
+    "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님)",
+    "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-voice-v5.1.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
+    "privateMinStage": { "value": 2, "status": "가안", "source": "§07 현재 구현과 관계 조건 — 사적 호칭 후보는 관계 단계 2 이상. 단계 값은 기획안, 크기 미정" },
+    "thirdMinStage": { "value": 3, "status": "가안", "source": "사용자 2026-12-14 — 다른 사람에게 매니저를 「우리 매니저(님)」처럼 말하는 것은 관계 3단계부터(사적 호칭 문턱 privateMinStage와 따로)" },
+    "weightStage": { "value": 4, "status": "확정", "source": "§07 AI 호칭 사용 비중 — 최고 친밀도에서 사적 호칭을 허용한 여성 매니저 기준 초기값" },
+    "familiar": {
+      "value": { "T02": "매니저님", "T01": "매니저님", "T03": "맨님", "T20": "매니저님" },
+      "status": "확정", "source": "§07 매니저를 부르는 네 사람 · 익숙해지면 열. 도하의 맨님은 LINK 글에서만"
+    },
+    "addressWeights": {
+      "value": {
+        "T02": [
+          { "text": "매니저님", "w": 20, "when": [] },
+          { "text": "{이름} 누나", "w": 55, "when": ["name"] },
+          { "text": "누나", "w": 25, "when": [] }
+        ],
+        "T01": [
+          { "text": "매니저님", "w": 70, "when": [] },
+          { "text": "우리 매니저님", "w": 30, "when": ["third"] }
+        ],
+        "T03": [
+          { "text": "매니저님", "w": 10, "when": [] },
+          { "text": "{이름} 누나", "w": 5, "when": ["name", "face"] },
+          { "text": "누나", "w": 45, "when": ["face"] },
+          { "text": "맨님", "w": 40, "when": ["link"] }
+        ],
+        "T20": [
+          { "text": "매니저님", "w": 10, "when": [] },
+          { "text": "{이름} 누나", "w": 5, "when": ["name"] },
+          { "text": "누나", "w": 70, "when": [] },
+          { "text": "누님", "w": 15, "when": ["plea"] }
+        ]
+      },
+      "status": "확정", "source": "§07 AI 호칭 사용 비중 · 확정 초기값(표 그대로). 조건 밖 후보는 빼고 남은 것끼리 다시 맞춤. 다른 성별 매니저의 세부 비중은 미확정"
+    },
+    "third": {
+      "value": {
+        "T02": { "text": "우리 매니저", "kin": false },
+        "T01": { "text": "우리 매니저님", "kin": false },
+        "T03": { "text": "저희 맨님", "kin": true },
+        "T20": { "text": "우리 누나", "kin": true }
+      },
+      "status": "확정", "source": "§07 매니저를 부르는 네 사람 · 다른 사람에게 말할 때 열. kin = 사적 호칭 허용이 있어야 쓰는 말"
+    },
+    "toOlder": {
+      "value": {
+        "T01>T02": "반말", "T03>T02": "해요", "T20>T02": "해요",
+        "T03>T01": "반말", "T20>T01": "해요", "T20>T03": "반말"
+      },
+      "status": "가안", "source": "§07 여섯 조합 표 — 동생이 형에게 쓰는 기본 말높이(해요 = 해요체 위주, 반말 = 반말 위주, 부탁이면 해요체도 가능). 집필 권장안이라 이미 쓰인 대사의 어미는 고치지 않음"
+    },
+    "groupBanmalFrom": {
+      "value": { "T03>T01": { "day": 3, "slot": "night" } },
+      "status": "확정", "source": "§07 승재와 도하 — 단톡에서 도하가 승재에게 처음 말을 놓는 때는 DAY 4 밤(day 3) d4.group"
+    }
+  },
   "aiChat": {
     "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts · 가짜 답 aichat-mock.ts · 거르기 aichat-safety.ts, 화면은 LINK 멤버 방(Chat.tsx). DEC-146 · DEC-148.",
     "minAgeFreeChat": { "value": 18, "status": "가안", "source": "DEC-146 · 2026-12-13 나이 확인 1단계(자기 신고, 계정 단위) — 이 나이 이상만 무료 AI 대화" },
