@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import { MemberTakes } from "./MemberTakes";
+import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { CompanyBook, CompanyPanel } from './Company';
@@ -42,6 +43,17 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
   const [tab,select]=useState<Page>('그룹');
   const [settings,show]=useState(false);
   const [age,verify]=useState(false);
+  const [mode,setMode]=useState('컨디션');
+  const [detail,open]=useState<string|null>(null);
+  const [focus,pick]=useState<string|null>(null);
+  const body=useRef<HTMLDivElement>(null);
+  const position=useRef(0);
+  const current=s.members.find(m=>m.id===detail);
+  useLayoutEffect(()=>{
+    if(!detail && tab==='멤버' && body.current)body.current.scrollTop=position.current;
+  },[detail,tab]);
+  if(current)return <MemberTakes s={s} m={current} note={goMember} home={goHome} pick={open}
+    back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
     {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class="office-brand">{settings?'설정':'TEAM'}<small>{s.company.name}</small>
@@ -52,13 +64,14 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label="TEAM">{tabs.map(t=><button key={t} role="tab" aria-selected={tab===t} class={tab===t?'on':''} onClick={()=>select(t)}>{t}</button>)}</nav>}
-      <div class="nb-body" key={settings?'settings':tab}>
+      <div ref={body} class="nb-body" key={settings?'settings':tab}>
         {settings ? <>
           <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
           <SaveBox s={s} load={load} dev={dev}/>
           <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
         </> : tab==='그룹'?<Group s={s} goMember={goMember} compare={()=>select('멤버')}/>:
-          tab==='멤버'?<Members s={s} goMember={goMember}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
+          tab==='멤버'?<Members s={s} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
+            pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
       </div>
     </>}
   </section>;
@@ -92,13 +105,11 @@ function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=
   </>;
 }
 
-function Members({s,goMember}:{s:GameState;goMember:PickMember}) {
-  const [mode,setMode]=useState('컨디션');
-  const [focus,pick]=useState(s.members[0]?.id);
+function Members({s,goMember,mode,setMode,focus,pick}:{s:GameState;goMember:PickMember;mode:string;setMode:(m:string)=>void;focus:string|null;pick:PickMember}) {
   const chosen=SKILLS.find(id=>SKILL_LABEL[id]===mode);
   const member=s.members.find(m=>m.id===focus)??s.members[0];
   if(!member)return <p>담당 멤버가 정해지면 볼 수 있어요.</p>;
-  const detail=memberDetail(s,member.id,R,SKILL_GROUPS)!;
+
   return <>
     <div class="tm-line tm-heading"><b>멤버 비교</b>
       <select aria-label="비교할 항목" value={mode} onChange={e=>setMode(e.currentTarget.value)}>
@@ -110,18 +121,12 @@ function Members({s,goMember}:{s:GameState;goMember:PickMember}) {
       const skill=chosen&&skillDetail(m.skills[chosen]);
       return <div key={m.id} class={'tm-member '+(member.id===m.id?'selected':'')}>
         <button class="tm-face" aria-label={m.name+' 수첩 열기'} onClick={()=>goMember(m.id)}>{hasArt(bodyStillPath(m.id))?<span class="pr-face"><img alt="" src={portraitUrl(bodyStillPath(m.id))}/></span>:<FaceCrop id={m.id} size={44} round/>}</button>
-        <button class="tm-fields" aria-label={m.name+' 성장 보기'} aria-pressed={member.id===m.id} onClick={()=>pick(m.id)}>
-          <span class="tm-line"><b>{m.name}</b><small>{member.id===m.id?'선택됨':'상세　›'}</small></span>
+        <button class="tm-fields" aria-label={m.name+' 상세 보기'} aria-pressed={member.id===m.id} onClick={()=>pick(m.id)}>
+          <span class="tm-line"><b>{m.name}</b><small>{'상세　›'}</small></span>
           {skill?<span class="tm-level pr-track" data-grade={skill.grade}><b>{skill.grade}</b><Rail value={practiceMeter(skill.score,0).width}/>{skill.score}</span>:
             <span class="tm-states">{d.card.bars.map(v=><span key={v.label} class={v.pct<R.notebook.lowBar?'warn':''}>{v.label} <b>{Math.round(v.pct)}</b><Rail value={v.pct}/></span>)}</span>}
         </button>
       </div>;
-    })}
-    <div class="tm-line tm-heading"><b>{member.name}의 성장</b><button onClick={()=>goMember(member.id)}>수첩 열기　›</button></div>
-    {detail.growth?.items.length?<p class="tm-muted">DAY {detail.growth.sinceDay+1}부터　{detail.growth.items.map(it=>it.label+' '+skillDetail(it.before).score+' → '+skillDetail(it.after).score).join(' · ')}</p>:<p class="tm-muted">비교할 성장 기록이 아직 없어요.</p>}
-    {SKILLS.map(k=>{
-      const d=skillDetail(member.skills[k]);
-      return <div key={k} class="tm-level pr-track" data-grade={d.grade}><span>{SKILL_LABEL[k]}　<b>{d.grade}</b></span><Rail value={practiceMeter(d.score,0).width}/>{d.score}</div>;
     })}
   </>;
 }
