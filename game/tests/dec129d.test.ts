@@ -270,7 +270,7 @@ describe('숙소 효과', () => {
       return 99;
     };
     expect(days(0)).toBe(R.pressure.boredomDays);
-    expect(days(3)).toBe(R.pressure.boredomDays + D.levels[3]!.boredomDays);
+    expect(days(3)).toBe(Math.ceil(R.pressure.boredomDays + D.levels[3]!.boredomDays)); // 기준 5 + 10.5 = 15.5일 미만이면 안 지루함 → 16번째 날
     expect(dormBoredomBonus({ ...rich(), dorm: { level: 2, since: 0, judged: true, paid: 0, drops: 0, ups: 0, held: {}, notice: null, say: null } }, R)).toBe(D.levels[2]!.boredomDays);
   });
 });

@@ -198,6 +198,8 @@ export interface ActivityRules {
   ranking: {
     music: number; album: number; broadcast: number; vote: number; musicWeek: number[]; albumWeek: number[]; tierBoost: Record<string, number>;
     rivalSpread: number; rivalComebackChance: number; rivalOffFactor: number; easyNomineeRank: number;
+    /** 신인 가산: 활동 번호가 cycles 이하(데뷔 활동)인 동안 우리 점수에 boost를 곱함. */
+    rookie?: { cycles: number; boost: number };
   };
   settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; debutProduction?: number; debutPayAtSettle?: boolean; musicBands: { low: number; high: number } };
   award: { yearDays: number; day: number; rookieYears: number; spread: number; score: { nominee: number; win: number; perShow: number; per1000Fans: number; bestRankTop10: number } };

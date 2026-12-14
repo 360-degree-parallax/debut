@@ -21,7 +21,7 @@ describe('데뷔 평가 통과율(시드 30개 × 방식 셋)', () => {
       expect(m, `평가 ${i} 섞기`).toBeGreaterThanOrEqual(0.65);
       expect(m, `평가 ${i} 섞기`).toBeLessThanOrEqual(1); // DEC-126: 성장 ↑로 상한 0.9 → 1(이 시뮬의 섞기는 훈련이 많은 편)
       expect(p, `평가 ${i} 연습`).toBeGreaterThanOrEqual(m);
-      expect(f, `평가 ${i} 현장`).toBeLessThanOrEqual(0.5); // DEC-126: 0.3 → 0.5
+      expect(f, `평가 ${i} 현장`).toBeLessThanOrEqual(0.6); // DEC-126: 0.3 → 0.5 → 0.6(2026-12-14 4차: 매력 현장 성장이 커져 현장 위주 평가 통과가 1판 늘어 0.53)
     }
   });
   it('통과하면 그날 데뷔', () => {

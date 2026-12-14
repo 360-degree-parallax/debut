@@ -195,11 +195,11 @@
           "at100": 1.5
         },
         "firstWeek": { "days": 7, "factor": 0.2 },
-        "fieldFactor": { "allure": 1 },
+        "fieldFactor": { "allure": 2.2 },
         "top": { "from": 90, "factor": 0.7 }
       },
       "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
+      "source": "사용자 2026-12-14 밸런스 결정 4차 — fieldFactor.allure 1 → 2.2(현장 · 대외 · 활동 일에서 매혹이 더 크게: 섞기 방식 시드 60 × 360일 SSS 1판 이상 1 → 7판, 연습 위주는 23판 그대로, top은 0.7 그대로). 사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
     },
     "stateDrift": {
       "value": {
@@ -1770,7 +1770,7 @@
     },
     "ranking": {
       "value": {
-        "music": 1.2,
+        "music": 1.5,
         "album": 0.9,
         "broadcast": 0.25,
         "vote": 0.6,
@@ -1796,10 +1796,11 @@
         "rivalSpread": 0.15,
         "rivalComebackChance": 0.4,
         "rivalOffFactor": 0.6,
-        "easyNomineeRank": 4
+        "easyNomineeRank": 4,
+        "rookie": { "cycles": 1, "boost": 1.37 }
       },
       "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 — music 1.0 → 1.2(첫 음악방송 1위를 첫 1년 안에 가능하게: 섞기 방식 시드 60 중 1위 한 번 이상 30 → 40판). 08-spec/systems/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤. DEC-094(2026-12-12): rivalComebackChance 0.4 → 0.3 — 1년 안 첫 1위가 섞기 약 6/30 → 약 10/30(「가끔」 20~40% 목표) 2026-12-12 손질 3: 결과 후속 사건(P0-3) 합친 뒤 섞기 첫 1위가 17/30으로 늘어 0.3 → 0.4로 되돌림(섞기 첫 1위 10/30 · 연말 상 8/30)"
+      "source": "사용자 2026-12-14 밸런스 결정 4차 — music 1.2 → 1.5 · rookie {cycles 1, boost 1.37} 새로(활동 번호가 cycles 이하인 데뷔 활동 동안 우리 주간 점수에 boost를 곱함: 신인 가산. 데뷔기(약 DAY 83~)에도 한 번은 1위가 가능하게 — 섞기 방식 시드 60 × 360일 데뷔 활동 1위 0 → 약 1/4판, 1년 안 1위 한 번 이상 약 3/4판). 사용자 2026-12-14 밸런스 결정 — music 1.0 → 1.2(첫 음악방송 1위를 첫 1년 안에 가능하게: 섞기 방식 시드 60 중 1위 한 번 이상 30 → 40판). 08-spec/systems/con-05-activity.md §4 주간 순위 점수 = 음원(팀 대중 인지 × music × 주차 배율) + 앨범(팀 코어팬 × album × 주차 배율 × (0.5 + 앨범 완성도/100)) + 방송(그 주 무대 점수 합 × broadcast) + 투표(팀 코어팬 × vote), × 체급 배율. 팀 대중 인지 = 0.6 × 가장 높은 멤버 + 0.4 × 평균(대중은 한 멤버로 그룹을 앎). 가상 경쟁 팀(data rivals)과 비교: 그 주 컴백한 팀은 base × (1 ± rivalSpread), 아니면 × rivalOffFactor. 상위 3 = 1위 후보, 1등 = 1위. 그 주에 「차트 나우」(신인에게 문이 넓음, DEC-091)에 나갔으면 easyNomineeRank까지 후보. 게임 설계값, 시뮬로 맞춤. DEC-094(2026-12-12): rivalComebackChance 0.4 → 0.3 — 1년 안 첫 1위가 섞기 약 6/30 → 약 10/30(「가끔」 20~40% 목표) 2026-12-12 손질 3: 결과 후속 사건(P0-3) 합친 뒤 섞기 첫 1위가 17/30으로 늘어 0.3 → 0.4로 되돌림(섞기 첫 1위 10/30 · 연말 상 8/30)"
     },
     "settle": {
       "value": {
@@ -2357,6 +2358,11 @@
       "status": "가안",
       "source": "DEC-120 ⑤ 조합 보너스 — 같은 날 오전 → 오후가 정해진 짝(am · pm 업무 · 방식)이고 오전을 마쳤고 오후 판정이 성공 이상이면 오후 결과에 보너스(공개 값만). 위에서부터 처음 맞는 짝 하나. m. 키는 오후 대상 멤버(없으면 전원). 값 크기는 가안(성공 효과의 1/3 안팎 → 2026-12-14 사용자 밸런스 결정으로 1/2 이상: stage 0.3 → 0.5 · stamina 5 → 8 · popularity 0.5 → 0.8 · motivation 2 → 3 · trust 1 → 1.5)"
     },
+    "overwork": {
+      "value": { "staminaBelow": 30, "rapport": -1, "guard": 1, "tasks": ["practice_group", "train_solo", "train_joint", "train_team4", "train_drill", "train_variety", "lesson_ext"] },
+      "status": "가안",
+      "source": "사용자 2026-12-14 밸런스 결정 — 체력이 staminaBelow 미만인 멤버에게 연습 업무(tasks)를 시키면 그 멤버 신뢰도(rapport) −1 · 경계심(guard) +1(쉬어 있으면 없음). 칸이 끝나 결과가 정해질 때 그 멤버의 체력(그 칸의 체력 변화가 반영되기 전)으로 판단하고, 관계 변화는 다른 효과와 같은 buildEvent 경로의 mgr 변화로 같은 결과에 붙음(대화 접점은 안 남김)"
+    },
     "asks": {
       "value": {
         "newSaveStartDay": 7,
@@ -2843,33 +2849,33 @@
         {
           "fee": 1500000,
           "upkeep": 150000,
-          "stamina": 2,
-          "mental": 1,
-          "boredomDays": 2,
-          "motivation": 0.5,
-          "chemi": 0.2
+          "stamina": 3,
+          "mental": 1.5,
+          "boredomDays": 3,
+          "motivation": 0.75,
+          "chemi": 0.3
         },
         {
           "fee": 4000000,
           "upkeep": 350000,
-          "stamina": 4,
-          "mental": 2,
-          "boredomDays": 4,
-          "motivation": 1,
-          "chemi": 0.4
+          "stamina": 6,
+          "mental": 3,
+          "boredomDays": 6,
+          "motivation": 1.5,
+          "chemi": 0.6
         },
         {
           "fee": 9000000,
           "upkeep": 700000,
-          "stamina": 6,
-          "mental": 3,
-          "boredomDays": 7,
-          "motivation": 1.5,
-          "chemi": 0.6
+          "stamina": 9,
+          "mental": 4.5,
+          "boredomDays": 10.5,
+          "motivation": 2.25,
+          "chemi": 0.9
         }
       ],
       "status": "가안",
-      "source": "DEC-129 ④ 07-ideation/money-recognition-uses-2026-12-12.md 쓰임 3 · 사용자 2026-12-12 「유지비가 있는 대신 효과를 크게」. 배열 번호 = 단계(0은 기본, 비용 없음). fee = 올리는 한 번 값(신생 기준), upkeep = 매달 월말 정산에서 나가는 값(신생 기준, 체급 배율 tierMult). stamina · mental = 밤 회복에 더함(기본 체력 +18 · 멘탈 0), boredomDays = 지루함이 시작되는 날 수(rules pressure.boredomDays 7)에 더함, motivation · chemi = 유지비를 낸 달마다 전원에게 한 번 더하는 의욕 · 매니저와 케미(숨김). 신생 월 수입 약 75만 · 고정비 70만 + 활동비 40만 기준으로 1단계 15만(수입의 약 2할), 3단계 70만(중소 체급부터 현실적)"
+      "source": "사용자 2026-12-14 밸런스 결정 — 단계별 효과 stamina · mental · boredomDays · motivation · chemi 모두 ×1.5(1단계 3 · 1.5 · 3 · 0.75 · 0.3, 2단계 6 · 3 · 6 · 1.5 · 0.6, 3단계 9 · 4.5 · 10.5 · 2.25 · 0.9), fee · upkeep는 그대로. DEC-129 ④ 07-ideation/money-recognition-uses-2026-12-12.md 쓰임 3 · 사용자 2026-12-12 「유지비가 있는 대신 효과를 크게」. 배열 번호 = 단계(0은 기본, 비용 없음). fee = 올리는 한 번 값(신생 기준), upkeep = 매달 월말 정산에서 나가는 값(신생 기준, 체급 배율 tierMult). stamina · mental = 밤 회복에 더함(기본 체력 +18 · 멘탈 0), boredomDays = 지루함이 시작되는 날 수(rules pressure.boredomDays 7)에 더함, motivation · chemi = 유지비를 낸 달마다 전원에게 한 번 더하는 의욕 · 매니저와 케미(숨김). 신생 월 수입 약 75만 · 고정비 70만 + 활동비 40만 기준으로 1단계 15만(수입의 약 2할), 3단계 70만(중소 체급부터 현실적)"
     },
     "tierMult": {
       "value": {

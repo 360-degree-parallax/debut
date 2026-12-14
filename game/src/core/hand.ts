@@ -488,7 +488,6 @@ export function plannedSpend(st: GameState, R: Rules, except?: SlotId): number {
   }
   return sum;
 }
-/** 돈을 쓰고도 잔고가 minBalance 아래로 안 내려가나(칸 하나를 바꾸는 중이면 except로 그 칸은 뺌). */
 /** 이번 주(7일 묶음) 마친 외부 레슨 수 + 오늘 다른 칸에 이미 건 수(except 칸은 뺌). */
 export function lessonsUsed(st: GameState, R: Rules, except?: SlotId): number {
   const w0 = Math.floor(st.day / 7) * 7;
@@ -505,6 +504,10 @@ export function lessonsUsed(st: GameState, R: Rules, except?: SlotId): number {
 }
 /** 외부 레슨 주간 한도(rules support.lesson.perWeek)가 찼나. 다른 업무는 늘 false. */
 export const lessonFull = (st: GameState, R: Rules, task: string, except?: SlotId): boolean => task === 'lesson_ext' && lessonsUsed(st, R, except) >= R.support.lesson.perWeek;
+/** 주간표(studio.ts) 일정에 걸린 외부 레슨까지 합쳐 한도를 넘나: 이번 주 마친 수(손패 칸 포함) + 주간표 일정 수가 perWeek 초과. 손패 길과 같은 셈(lessonsUsed)을 씀. */
+export const lessonOver = (st: GameState, R: Rules, jobs: { task: string }[]): boolean =>
+  lessonsUsed(st, R) + jobs.filter((j) => j.task === 'lesson_ext').length > R.support.lesson.perWeek;
+/** 돈을 쓰고도 잔고가 minBalance 아래로 안 내려가나(칸 하나를 바꾸는 중이면 except로 그 칸은 뺌). */
 export const canAfford = (st: GameState, R: Rules, task: string, except?: SlotId): boolean => {
   const c = taskCost(task, R);
   return c <= 0 || st.company.balance - plannedSpend(st, R, except) - c >= R.support.minBalance;

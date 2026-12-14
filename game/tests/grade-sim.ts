@@ -17,10 +17,10 @@ import { companyAnswers, playHandDay, playWeek, type YearRun } from './year-sim'
 const PRACTICE = new Set(['practice_group', 'train_team4', 'train_joint', 'train_solo', 'train_variety', 'train_drill']);
 export type SimStyle = Style | 'neglect'; // neglect = 연습만 · 쉬는 날 · 돌봄 · 급한 일 카드 없음
 export interface GradeRun {
-  seed: number; style: SimStyle; firstWin: number | null; leftYear: number; exitOpened: number; start: Record<string, number[]>; // 멤버 → 실력 7개(내부 단위) 시작
+  seed: number; style: SimStyle; firstWin: number | null; ranks: { day: number; cycle: number; week: number; rank: number; win: boolean }[]; leftYear: number; exitOpened: number; start: Record<string, number[]>; // 멤버 → 실력 7개(내부 단위) 시작
   firstWeekUps: { day: number; id: string; skill: string; from: number; to: number }[]; // 점수(표시)가 낡은 등급 경계를 넘은 날(내부 날 0~6)
   tags: [number, number, number]; // 28일까지 연습 결과 능력치 줄의 정체 · 성장 · 급성장 수
-  checks: { day: number; pass: boolean; avg: number; target: number }[];
+  checks: { day: number; pass: boolean; avg: number; target: number; stage?: { value: number; target: number } }[];
   gains: number[]; // 28일 안 연습 성장(표시 점수) 도수: 0~60(60 이상은 60)
   year: Record<string, number[]> | null; // until 날의 실력 7개(내부 단위)
   debutDay: number | null; left: number; end: Record<string, number[]>; errors: string[];
@@ -36,6 +36,11 @@ function handleExit(st: GameState, run: GradeRun): void {
   if (st.life?.exit?.step === 'done') closeExit(st);
 }
 
+/** 음악방송 주간 순위를 날마다 모음(활동 상태는 활동마다 순위 기록을 비우므로). 활동 번호 · 주가 같으면 한 번만. */
+function noteRanks(st: GameState, run: GradeRun): void {
+  for (const r of st.activity?.ranks ?? []) if (!run.ranks.some((x) => x.cycle === r.cycle && x.week === r.week)) run.ranks.push({ day: r.day, cycle: r.cycle, week: r.week, rank: r.rank, win: r.win });
+}
+
 export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until = 0): GradeRun {
   const st: GameState = newOpeningGame(seed, R, F, 'fixed4');
   const policy = new Rng((seed * 2654435761) ^ 0x3c3c);
@@ -45,7 +50,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
   introNext(st); introDone(st, false);
   const snap = () => Object.fromEntries(st.members.map((m) => [m.id, SKILLS.map((k) => m.skills[k])]));
   const start = snap();
-  const run: GradeRun = { seed, style, start, firstWeekUps: [], tags: [0, 0, 0], checks: [], firstWin: null, leftYear: 0, exitOpened: 0, gains: new Array(61).fill(0), year: null, debutDay: null, left: 0, end: {}, errors };
+  const run: GradeRun = { seed, style, start, firstWeekUps: [], tags: [0, 0, 0], checks: [], firstWin: null, ranks: [], leftYear: 0, exitOpened: 0, gains: new Array(61).fill(0), year: null, debutDay: null, left: 0, end: {}, errors };
   let prev = snap();
   while (st.opening?.stage === 'play' && st.day < maxDay) {
     if (openWeekReport(st)) closeWeekReport(st);
@@ -89,13 +94,15 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
         if (st.phase !== 'night') st.phase = 'night';
         endDay(st, R, F);
       } else { if (st.week) st.week = null; playHandDay(st, sty, policy, errors); }
-      if (run.firstWin === null) { const w = st.activity?.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
+      noteRanks(st, run);
+      if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
     }
     run.year = snap();
     run.leftYear = st.life?.left.length ?? 0;
-    if (run.firstWin === null) { const w = st.activity?.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
+    noteRanks(st, run);
+    if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
   }
-  run.checks = (st.opening?.evals ?? []).map((e) => ({ day: e.day, pass: e.pass, avg: e.avg, target: e.target }));
+  run.checks = (st.opening?.evals ?? []).map((e) => ({ day: e.day, pass: e.pass, avg: e.avg, target: e.target, ...(e.stage ? { stage: { value: e.stage.value, target: e.stage.target } } : {}) }));
   run.debutDay = st.company.debutDay ?? null;
   run.left = st.life?.left.length ?? 0;
   run.end = snap();

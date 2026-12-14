@@ -469,7 +469,8 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
     broadcast: K.broadcast * a.stages.filter((s) => s.day >= from && s.day < to).reduce((x, s) => x + s.pts, 0) * boost,
     vote: K.vote * core * boost,
   };
-  const ours = parts.music + parts.album + parts.broadcast + parts.vote;
+  const rookie = K.rookie && a.cycle <= K.rookie.cycles ? K.rookie.boost : 1; // 신인(데뷔 활동) 가산
+  const ours = (parts.music + parts.album + parts.broadcast + parts.vote) * rookie;
   const rng = rngOf(a, 'rank', a.cycle, week);
   const list: RankEntry[] = [{ id: 'us', name: st.group.name, score: ours, us: true }];
   const n = Math.max(0, a.cycle - 1);
