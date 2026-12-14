@@ -123,3 +123,19 @@
   order: -1; height: 22px; line-height: 22px; margin: 0 0 2px;
   color: var(--t-text-2); letter-spacing: -.02em;
 }
+
+.wrap.app .hm-hero.hm-camera {height:auto;gap:6px;background:linear-gradient(130deg,#34251f,#19181d);line-height:1.45;word-break:keep-all}
+.hm-camera > span {font-size:14px;color:#e1deda}
+.hm-camera strong,.hm-slot .hm-extra {color:#ff986d;font-size:13px;white-space:nowrap}
+.hm-files {display:grid;gap:5px;padding:12px 14px;border:1px solid var(--t-line-strong);border-radius:12px;background:var(--t-surface)}
+.hm-files small,.hm-multi small,.hm-multi span {color:var(--t-text-2);font-size:13px}
+.wrap.app .hm-files button {color:#ff986d;text-align:left;min-height:44px}
+.hm-multi > div {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:14px 0;border-bottom:1px solid var(--t-line-strong)}
+.hm-multi small {grid-column:1/-1;font-variant-numeric:tabular-nums}
+.wrap.app .hm-multi + button {width:100%;margin-top:16px;min-height:48px}
+/* 수요일 긴 서술은 수첩 위에서 읽을 수 있게 충분한 높이를 둔다. */
+.sl:is([data-scene="d3.files"],[data-scene="d3.night"]) .sl-col:has(.sl-reading.note) {--read-y:calc(var(--foot) - 174px)}
+.sl:is([data-scene="d3.files"],[data-scene="d3.night"]) .sl-reading.note .sl-name:empty {display:none}
+@media(max-width:375px){
+ .sl:is([data-scene="d3.files"],[data-scene="d3.night"]) .sl-reading.note .sl-text {font-size:16px;line-height:25px}
+}
