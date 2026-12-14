@@ -249,7 +249,7 @@ export function App() {
   };
   /** 홈 소식 · 사건에서 연 LINK 방: 뒤로 가면 홈으로. */
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
-  const goNoteHome = () => { setNoteWant(null);setTab('note'); scrollTo(0, 0); };
+  const goNoteHome = () => { setNoteWant({id:'',n:(noteWant?.n??0)+1});setTab('note'); scrollTo(0, 0); };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);

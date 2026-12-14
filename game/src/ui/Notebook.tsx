@@ -105,7 +105,7 @@ const noop: Run = () => {};
 export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHome }: { openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
   const [pickedTab, setTab] = useState<NbTab>(start ?? 'task');
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
-  useEffect(() => { if (want) { setTab('member'); setPick(want.id); }else if(backHome){setTab('task');setPick(null)} }, [want?.n]);
+  useEffect(() => { if (want?.id) { setTab('member'); setPick(want.id); }else if(backHome){setTab('task');setPick(null)} }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   const ro = !!scene;
@@ -168,7 +168,7 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
       </div>
       <NoteList s={s} id={id} />
       <RelBars s={s} id={id}/>
-      <details><summary>프로필</summary>
+      <details open={!ro}><summary>프로필</summary>
         <TypeBadges c={card} />
         <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
         <KnownLine s={s} id={id} />
