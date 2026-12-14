@@ -68,8 +68,8 @@ describe('값 · 글', () => {
     expect(S.mock).toMatchObject({ popGoal: 1, skillGoal: 0 });
     expect(S.mock.daysBefore).toBe(10);
   });
-  it('⑥ 인기 목표 26 · 압박 세기는 그대로', () => {
-    expect(O.debutStage.popularity).toBe(26);
+  it('⑥ 인기 목표 20(사용자 2026-12-14 5차: 26 → 20) · 압박 세기는 그대로', () => {
+    expect(O.debutStage.popularity).toBe(20);
     expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
   });
   it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
@@ -91,17 +91,18 @@ describe('① 예보 줄', () => {
   it('최근 7일 증가 속도 × 남은 날로 세 칸: 닿을 듯 · 빠듯함 · 이대로면 못 닿음', () => {
     const st = newSave();
     st.day = 60;
-    goalAt(st, 20, 10, 1); // 하루 1 × 20일 = 20 ≥ 모자란 16
-    expect(popGoal(st, R)!.target).toBe(26);
+    const T = O.debutStage.popularity; // 기준에서 16 모자란 상태로 시험
+    goalAt(st, 20, T - 16, 1); // 하루 1 × 20일 = 20 ≥ 모자란 16
+    expect(popGoal(st, R)!.target).toBe(T);
     expect(popRate(st, R)).toBeCloseTo(1, 5);
     expect(forecastBucket(st, R)).toBe('up');
-    goalAt(st, 20, 10, 0.5); // 10 / 16 = 0.625 → 빠듯함
+    goalAt(st, 20, T - 16, 0.5); // 10 / 16 = 0.625 → 빠듯함
     expect(forecastBucket(st, R)).toBe('tight');
-    goalAt(st, 20, 10, 0.2); // 4 / 16 = 0.25 → ↓
+    goalAt(st, 20, T - 16, 0.2); // 4 / 16 = 0.25 → ↓
     expect(forecastBucket(st, R)).toBe('down');
-    goalAt(st, 20, 10, 0); // 안 오름
+    goalAt(st, 20, T - 16, 0); // 안 오름
     expect(forecastBucket(st, R)).toBe('down');
-    goalAt(st, 20, 10, -1); // 줄어드는 중에도 ↓(음수로 깎지 않고 0으로 봄)
+    goalAt(st, 20, T - 16, -1); // 줄어드는 중에도 ↓(음수로 깎지 않고 0으로 봄)
     expect(forecastBucket(st, R)).toBe('down');
   });
   it('인기가 이미 기준 이상이면 ↑ · 평가가 코앞인데 모자라면 ↓ · 기록이 짧으면 예보 없음', () => {

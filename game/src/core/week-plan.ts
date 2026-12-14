@@ -1,6 +1,6 @@
 import {weekday} from './calendar';
 import type { GameState } from './model';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import type { TaskResult } from './tasks';
 import { applyEvent, type Delta } from './events';
 import { XP_BASE } from './tasks';
@@ -29,7 +29,8 @@ export function personalDay(s:GameState,day=s.day) {
   return day>=7 && !!s.firstWeek08 && !!s.calendar && s.company.debutDay==null && s.mode==='active' && weekday(day,s.calendar)>=5;
 }
 export const studySkills = ['route','health','coach','negotiate','observe'] as const;
-export const studies = studySkills.map(skill => ({skill, label: SKILL_NAME[skill]+' 학습', xp: XP_BASE}));
+// 주말 학습 한 칸 경험(rules weekPlan.studyXp, 사용자 2026-12-14: 조금 느리게 0.5 — 한 능력 3레벨까지 약 10주)
+export const studies = studySkills.map(skill => ({skill, label: SKILL_NAME[skill]+' 학습', xp: RULES.weekPlan.studyXp ?? XP_BASE}));
 
 // 슬롯마다 완료 이벤트 한 번만 적용. 편집하거나 TEAM을 보는 동안에는 경험치 변화가 없다.
 export function completeStudy(s: GameState, R: Rules, half: Half) {
