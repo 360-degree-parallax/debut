@@ -213,3 +213,26 @@
     .sl-bar {text-shadow:0 1px 4px #111}
   }
 }
+
+/* 첫 출근. 종이와 글씨는 같은 정사각형을 기준으로 맞춘다. */
+@font-face {
+  font-family: IlshinSign;
+  src: url('/scene/ceo/sign.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+.sl-insert {position:absolute;left:50%;top:47%;width:100%;transform:translate(-50%,-50%);aspect-ratio:1;container-type:inline-size}
+.sl-insert span {position:absolute;top:42%;left:49%;transform:translate(-50%,-50%);font:700 9cqw/1 IlshinSign,"Noto Serif KR",Batang,serif;color:#000;white-space:nowrap}
+.sl [data-cut="03-cafe"] .sl-bgimg {object-position:50% 22%;image-rendering:pixelated}
+@media(max-width:767px){
+  .sl [data-cut="01-phone"] .sl-fig {height:min(85%,104vw);bottom:9%}
+  .sl [data-cut="03-cafe"] {mask-image:linear-gradient(black 69%,transparent 94%)}
+  .sl [data-cut="03-cafe"] .sl-fig {height:min(81%,98vw);bottom:11%}
+  .sl [data-cut="04-tape"] {mask-image:linear-gradient(black 75%,transparent 88%)}
+  .sl [data-cut="04-tape"] .sl-fig {height:min(76%,96vw);bottom:13%}
+  .sl-base:has(.sl-stage[data-cut]) .sl-past {display:none}
+}
+/* 세로로 긴 무대에서 사물 컷의 위아래로 원래 장소가 비치지 않게 한다. */
+.sl-stage:has(.sl-insert) {background:#111113}
+.sl-stage:has(.sl-insert) .sl-bgimg {visibility:hidden}
+.sl-insert {mask-image:linear-gradient(transparent,black 9%,black 91%,transparent)}

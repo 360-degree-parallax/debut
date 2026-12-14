@@ -16,7 +16,7 @@ import { given } from '../core/talk';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
-import { vnClock } from './vn-logic';
+import { firstCeoCut, vnClock } from './vn-logic';
 import './firstweek.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -66,7 +66,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   useLayoutEffect(() => cue && enterIntroMusic(cue), [cue]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
-  const lines: VnLine[] = [...v.lines.map(toVn), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
+  const lines: VnLine[] = [...v.lines.map((l, i): VnLine => ({ ...toVn(l), ceoCut: firstCeoCut(v.id, i) })), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);

@@ -166,7 +166,14 @@ export function VnStage(p: VnStageProps) {
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
-  const bgSrc = img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+  const cut = cur?.ceoCut;
+  const [failed, setFailed] = useState<string[]>([]);
+  const available = (path: string) => hasArt(path) && !failed.includes(path);
+  const shot = cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const showShot = shot && available(shot);
+  const insert = cut === '02-door' || cut === '05-earbud';
+  const cafe = 'scene/ceo/cafe.webp';
+  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
@@ -176,10 +183,15 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null}>
-        <div class="sl-stage" aria-hidden="true">
-          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} alt=""/>}
+        <div class="sl-stage" data-cut={showShot ? cut : undefined} aria-hidden="true">
+          {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
-            {front && img?.kind !== 'cg' && <Fig who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            {showShot ? (
+              <div class={insert ? 'sl-insert' : 'sl-fig front'}>
+                <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                {cut === '02-door' && <span>일신기획</span>}
+              </div>
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           <div class="sl-veil"/>
         </div>
