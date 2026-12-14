@@ -22,6 +22,7 @@ describe('guessMood', () => {
   it('짐작한 표정은 그 사람 파일로 이어짐(없으면 neutral)', () => {
     const has = () => true;
     expect(illustFor('T01', guessMood('네?'), has)).toContain('/surprised.webp');
-    expect(illustFor('T03', guessMood('네?'), has)).toContain('/neutral.webp');
+    expect(illustFor('T03', guessMood('네?'), has)).toContain('/surprised.webp');
+    expect(illustFor('T02', guessMood('네?'), has)).toContain('/neutral.webp');
   });
 });
