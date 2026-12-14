@@ -1,4 +1,5 @@
-import {editScene,shortIntro,sideScene} from './tutorial-b';
+import speechEdits from '../../data/speech-edits.json';
+import {editScene,shortIntro,sideScene,extras} from './tutorial-b';
 import {firstWeekend,introCopy,materialLabel} from './first-week08';
 import week08 from '../../data/first-week08.json';
 // 첫 주(DAY 1~7) 대본 장면(Codex 대본 2026-12-12, docs/text-handoff/codex-day1~7-*.md). 화면 · 브라우저 API · 난수 없음 — 상태를 읽어 「어느 장면 · 어느 분기」만 고르고, 고른 답 · 장면 끝 기록만 저장한다.
@@ -343,6 +344,15 @@ export function cameraBonus(st:GameState,R:Rules){
   const sc=tutScene('d3.files')!;
   return tutView(st,R,{...sc,chapter:'승재 · 개인 영상',lines:[...sc.lines.slice(7,11),sc.lines.at(-1)!]});
 }
+// 픽스 대본 보존. 회상과 이동 장면도 현재 날짜가 아니라 장면 속 시점으로 읽는다.
+const edits: Record<string, Record<string, Record<string,string>>> = speechEdits;
+function spoken(scene: string, rows: TutLine[] | undefined) {
+  const source = extras.find(part => part.id === scene)?.source ?? scene;
+  return rows?.map(l => {
+    const text = edits[scene]?.[l.who]?.[l.text] ?? edits[source]?.[l.who]?.[l.text];
+    return typeof text === 'string' ? {...l,text} : l;
+  });
+}
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
@@ -355,9 +365,9 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   return {
     ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}),
     id: sc.id, slot: sc.slot, art: sc.art ?? 'tut/office', chapter: sc.chapter ?? '',
-    lines: lines(st, R, sc.lines, out),
-    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : previewChoice(st, R, sc, o)), lines: lines(st, R, o.lines, out) })) } : null,
-    after: lines(st, R, sc.after, out),
+    lines: lines(st, R, spoken(sc.id,sc.lines), out),
+    choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : previewChoice(st, R, sc, o)), lines: lines(st, R, spoken(sc.id,o.lines), out) })) } : null,
+    after: lines(st, R, spoken(sc.id,sc.after), out),
     end: sc.end ?? null,
     rec: out.rec,
   };

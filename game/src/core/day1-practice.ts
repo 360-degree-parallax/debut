@@ -1,7 +1,9 @@
+import edits from '../../data/speech-edits.json';
 import script from '../../data/day1-practice.json';
 
 export const practiceQuestion=script.question;
 export type PracticeAnswer='yes'|'no';
+const practiceSpeech: Record<string, Record<string,string>> = edits.practice;
 export type PracticeLine={at:number;who?:string;text:string;kind?:'receipt'};
 type Block={at:number;lines:string[]};
 
@@ -32,8 +34,9 @@ export function timedLines(start:number,manager:string,blocks:Block[],until:numb
       const parts=lines.map(line=>{
         const split=line.indexOf(':');
         const who=split<0?undefined:line.slice(0,split);
-        const text=line.slice(split+1);
-        return {who:who==='나'?manager:who,text,weight:Math.ceil(text.length/18)};
+        const original=line.slice(split+1);
+        const text=practiceSpeech[who??'']?.[original]??original;
+        return {who:who==='나'?manager:who,text,weight:Math.ceil(original.length/18)};
       });
       const total=parts.reduce((n,p)=>n+p.weight,0);
       let elapsed=0;
