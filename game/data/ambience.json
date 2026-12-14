@@ -1,0 +1,28 @@
+{
+  "status": "가안",
+  "source": "2026-12-14 환경음 8곡(40초 반복, -30 LUFS) · 상황(또는 그 상황에서 고른 곡)에 따라 배경음 밑에 얇게 한 겹. 어느 상황에 무슨 소리를 깔지는 청취 검토용",
+  "_about": "byTrack = 고른 배경음 곡 이름 → 환경음(곡이 상황보다 먼저). bySituation = 상황 → 환경음 후보(날마다 돌려 씀, 빈 칸 = 환경음 없음). 파일은 public/audio/ambience/<이름>.ogg · .mp3. 소리가 이야기 값을 알려 주지 않게 화면에 보이는 상황 · 곡만 읽음.",
+  "bySituation": {
+    "title": [],
+    "home": [],
+    "practice": ["a-practice-room"],
+    "rest": [],
+    "field": ["a-street"],
+    "meeting": ["a-office"],
+    "report": ["a-office"],
+    "night": ["a-dorm-night", "a-night-insects"],
+    "call": [],
+    "tense": [],
+    "evaluation": [],
+    "stage": []
+  },
+  "byTrack": {
+    "rainy-dorm": "a-rain",
+    "cafe-jazz": "a-cafe",
+    "rooftop-sunset": "a-rooftop-wind",
+    "busking": "a-street",
+    "bench-bossa": "a-street",
+    "late-message": "a-dorm-night",
+    "rival-stage": "a-practice-room"
+  }
+}

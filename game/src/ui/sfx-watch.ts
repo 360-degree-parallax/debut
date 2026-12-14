@@ -8,6 +8,8 @@ import { postLock } from '../core/first-week08';
 import { SKILL_NAME, skillLevel } from '../core/manager';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
+import { jingleRecent } from './jingle';
+import { JINGLE_COVERS } from './jingle-map';
 import { playIfQuiet, type SfxName } from './sfx';
 
 /** 보이는 값만 모은 모양. 이름 그대로 화면에 나오는 것만. */
@@ -111,7 +113,7 @@ export function useSfxWatch(s: GameState): void {
       last.current = { obj: s, snap };
       if (!p || p.obj !== s) return;
       const n = sfxForChange(p.snap, snap);
-      if (n) playIfQuiet(n, 120); // 화면이 같은 순간에 직접 소리를 냈으면 양보
+      if (n && !(JINGLE_COVERS.has(n) && jingleRecent(400))) playIfQuiet(n, 120); // 화면이 같은 순간에 직접 소리를 냈으면 양보
     } catch { /* 소리는 없어도 게임은 그대로 */ }
   });
 }

@@ -1,6 +1,7 @@
 // 명단 프로필 카드(DEC-092) · 선물 고르기. 엔진(core/bonds.ts)의 profileView · giftBlock만 읽는다.
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)과 아직 모르는 좋아함 · 싫어함은 보여 주지 않음.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { enterIntroMusic, memberSituation } from './bgm';
 import { giftBlock, knownOf, profileView, type GiftBlock, type GiftResult } from '../core/bonds';
 import { Money } from './num';
 import type { GameState } from '../core/model';
@@ -95,6 +96,7 @@ export function ProfileBody({ s, id, run, talk, ro }: { s: GameState; id: string
 }
 
 export function ProfileCard({ s, id, run, onClose }: { s: GameState; id: string; run: Run; onClose: () => void }) {
+  useLayoutEffect(() => { const c = memberSituation(id); return c ? enterIntroMusic(c) : undefined; }, [id]); // 그 멤버의 테마 곡(없으면 그대로), 닫으면 앞 곡으로
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', k);
