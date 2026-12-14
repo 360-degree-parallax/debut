@@ -23,6 +23,6 @@ describe('guessMood', () => {
     const has = () => true;
     expect(illustFor('T01', guessMood('네?'), has)).toContain('/surprised.webp');
     expect(illustFor('T03', guessMood('네?'), has)).toContain('/surprised.webp');
-    expect(illustFor('T02', guessMood('네?'), has)).toContain('/neutral.webp');
+    expect(illustFor('T02', guessMood('네?'), has)).toContain('/surprised.webp');
   });
 });

@@ -20,7 +20,7 @@ describe('일러스트 표정 이름표', () => {
     expect(expressionFile('T20', 'smile')).toBe('grin');
     expect(expressionFile('T20', 'ok')).toBe('grin');
     expect(expressionFile('ceo', 'ok')).toBe('smile');
-    expect(expressionFile('T02', 'surprise')).toBe('neutral'); // 이름표에 없는 칸 → neutral
+    expect(expressionFile('T02', 'surprise')).toBe('surprised');
   });
   it('일러스트 없는 사람은 null', () => {
     expect(expressionFile('T05', 'smile')).toBeNull();
