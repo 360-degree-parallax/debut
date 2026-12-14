@@ -34,6 +34,7 @@ import './vigor.css';
 import './home.css';
 import './dayhand.css';
 import './practice-result.css';
+import './work-summary.css';
 import './cardboard.css';
 import './post.css';
 import './office.css';

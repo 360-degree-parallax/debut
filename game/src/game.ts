@@ -1,3 +1,4 @@
+import { readWork, type WorkValues } from './core/work-receipt';
 import { displayChange } from './core/points';
 import { recordStudio } from './core/studio';
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
@@ -135,7 +136,7 @@ function pushCard(st: GameState, card: ResultCard) {
 
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
-function onTask(st: GameState, r: TaskResult, before: Snapshot) {
+function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) {
   recordStudio(st, r, R);
   const changes=diff(before,snapshot(st,R),R);
   const contact=st.studio?.checkIn;
@@ -152,6 +153,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot) {
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
+    work: { task: r.order.task, before: work, after: readWork(st, r.order, R) },
     title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes,
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),

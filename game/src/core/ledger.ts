@@ -27,6 +27,8 @@ export function noteMoney(st: GameState, by: number, cat: string | undefined, ki
   if (!by) return;
   const L = ensureLedger(st);
   const c = cat ?? moneyCategory(kind, by);
+  if (st.dailyCash?.day !== st.day) st.dailyCash = { day: st.day, entries: [] };
+  st.dailyCash.entries.push({ label: c, by });
   const side = by < 0 ? L.out : L.in;
   side[c] = (side[c] ?? 0) + Math.abs(by);
 }
