@@ -1,0 +1,147 @@
+import { castingEncounter, appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
+export { bookedMember } from './project-casting';
+import rules from '../../config/rules.json';
+import type { GameState, MonthReport } from './model';
+import { RULES, type Rules } from './config';
+import { applyEvent } from './events';
+
+const { preparation, projects } = rules.notebook.personalSettlement.value;
+export const preparationOf = (id:string) =>
+  Object.hasOwn(preparation,id) ? preparation[id as keyof typeof preparation] : undefined;
+
+// 다음 달에 수행할 기본 외주. 계약을 확정할 때 기존 사건 장부에 대상과 귀속 월을 남긴다.
+export function offerFor(st:GameState, month:number) {
+  const debut = st.company.debutDay;
+  if (typeof debut !== 'number' || !projects.length) return;
+  const first = Math.floor((debut+1)/rules.idol.monthDays.value)+1;
+  if (month < first) return;
+  return projects[(month-first)%projects.length];
+}
+const market=rules.notebook.personalSettlement.value.casting;
+type Offer=typeof projects[number];
+const quoteKey=(month:number,id:string,member:string)=>`personal:quote:${month}:${id}:${member}:`;
+export function quote(s:GameState,month:number,job:Offer,member:string) {
+  const key=quoteKey(month,job.id,member);
+  const value=s.processed.find(k=>k.startsWith(key));
+  return value?Number(value.slice(key.length)):job.fee;
+}
+
+const secondKey=(month:number)=>'personal:second:'+month+':';
+export function offersFor(s:GameState,month:number) {
+  const primary=offerFor(s,month);
+  if(!primary) return [];
+  const key=secondKey(month);
+  const second=s.processed.find(k=>k.startsWith(key))?.slice(key.length);
+  const extra=projects.find(p=>p.id===second);
+  return extra?[primary,extra]:[primary];
+}
+
+// 제안 발송 때 후보별 견적과 재섭외를 고정한다. 과거 저장은 기본 계약액을 유지한다.
+export function issueOffers(s:GameState,month:number) {
+  const primary=offerFor(s,month);
+  if(!primary || s.processed.includes('personal:issued:'+month)) return;
+  const hits=s.processed.filter(k=>k.startsWith('personal:hit:'+month+':'))
+    .map(k=>k.split(':')).filter(row=>s.members.some(m=>m.id===row[4]))
+    .sort((a,b)=>Number(b[5])-Number(a[5]));
+  const second=hits.find(row=>row[3]!==primary.id)?.[3];
+  const star=castingBrief(s,month,primary.id).request;
+  const popular=appeal(s,primary.id,star)>=market.popularAt;
+  const extra=second ?? (popular?projects.filter(p=>p.id!==primary.id && castingBrief(s,month,p.id).request===star)
+    .sort((a,b)=>appeal(s,b.id,star)-appeal(s,a.id,star))[0]?.id:undefined);
+  if(extra) s.processed.push(secondKey(month)+extra);
+  for(const job of offersFor(s,month)){
+    recordRequest(s,month,job.id,hits.find(row=>row[3]===job.id)?.[4]);
+    for(const m of s.members){
+      const premium=appeal(s,job.id,m.id)*market.feePremium/100;
+      s.processed.push(quoteKey(month,job.id,m.id)+Math.round(job.fee*(1+premium)));
+    }
+  }
+  s.processed.push('personal:issued:'+month);
+}
+
+export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false) {
+  const rep = st.reports?.find(r=>!r.closed);
+  const job=offersFor(st,month)[extra?1:0];
+  if (!rep || month!==rep.month || !rep.sheets?.length || rep.sheets.some(r=>!r.done) ||
+      (rep.topics && !rep.submit) || !job || !st.members.some(m=>m.id===member)) return false;
+  return confirmCasting(st,month,job.id,member,day,RULES,extra);
+}
+
+export function projectsFor(st:GameState, month:number) {
+  return offersFor(st,month-1).flatMap((offer,index)=>{
+    const extra=index===1;
+    const member=bookedMember(st,month-1,extra);
+    if(!member || !st.members.some(m=>m.id===member)) return [];
+    return [{...offer,member,extra,date:bookedDate(st,month-1,extra),fee:quote(st,month-1,offer,member)}];
+  });
+}
+
+export function postProject(st:GameState, month:number, R:Rules) {
+  for(const job of projectsFor(st,month)){
+    applyEvent(st, {id:'personal:pay:'+month+(job.extra?':extra':''),day:st.day,minute:st.minute,kind:'personal_project',
+      deltas:[{kind:'company',key:'balance',cat:'개인 활동 · '+job.title,by:job.fee},
+        ...(job.cost ? [{kind:'company' as const,key:'balance' as const,cat:'개인 경비 · '+job.expense,by:-job.cost}] : [])],
+      contacts:[],memories:[]},R);
+  }
+}
+
+// 회사 장부에는 합계만 유지한다. 멤버별 실비는 해당 날짜의 레슨 결제 기록으로 대조한다.
+export function lessonFees(st:GameState, from:number, total:number) {
+  const fees = new Map<string,number>();
+  if (!total) return fees;
+  const start = st.reports?.at(-1)?.day;
+  for (const item of st.processed) {
+    if (!item.startsWith('lessonFee:')) continue;
+    const [,day,cost,people] = item.split(':');
+    if (!people || Number(day)<from || (start!==undefined && Number(day)<=start) || Number(day)>st.day) continue;
+    for (const id of people.split('+')) fees.set(id,(fees.get(id)??0)+Number(cost));
+  }
+  return fees;
+}
+
+export function firstPaid(st:Pick<GameState,'processed'>,rep:Pick<MonthReport,'month'>,member:string) {
+  return st.processed.includes(`m${rep.month}:settle:${member}:black`);
+}
+
+// 하루 단위와 공백기 일괄 진행이 같은 날짜를 사용한다. 계약금은 월말에만 기장한다.
+export function assignmentAt(st:GameState, day:number) {
+  const period=rules.idol.monthDays.value;
+  const month=Math.floor(day/period);
+  if (!dates.includes(day%period+1)) return;
+  const job=projectsFor(st,month+1).find(j=>j.date===day%period+1);
+  if (!job) return;
+  return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:castingBrief(st,month,job.id)};
+}
+// 전날 실제로 끝난 계약의 선택을 한 번만 이어 쓴다. 관계 효과는 선택 시 이미 적용됐다.
+function sendCastingFollowup(st:GameState) {
+  const day=st.day-1;
+  if(day<0 || !dates.includes(day%rules.idol.monthDays.value+1)) return;
+  const id='personal:followup:'+day;
+  if(st.processed.includes(id) || !st.processed.includes('personal:work:'+day)) return;
+  const job=assignmentAt(st,day);
+  if(!job) return;
+  const month=Math.floor(day/rules.idol.monthDays.value);
+  const scene=castingEncounter(st,month,job.extra);
+  if(!scene?.followup || !st.members.some(m=>m.id===scene.peer)) return;
+  const {sender,lines}=scene.followup;
+  st.processed.push(id);
+  lines.forEach((text,i)=>st.inbox.push({id:id+':'+i,day:st.day,minute:st.minute,channel:'dm',
+    from:sender,to:'manager',text,read:false}));
+}
+
+export function completeAssignment(st:GameState) {
+  sendCastingFollowup(st);
+  const job=assignmentAt(st,st.day);
+  if (!job) return;
+  const id='personal:work:'+st.day;
+  if (st.processed.includes(id)) return;
+  st.processed.push(id);
+  const m=st.members.find(row=>row.id===job.member)!;
+  const skill=market.performanceSkill[job.id as keyof typeof market.performanceSkill] as keyof typeof m.skills;
+  const score=(m.skills[skill]+appeal(st,job.id,m.id))/2;
+  const hit=score>=market.performanceAt;
+  const month=Math.floor(st.day/rules.idol.monthDays.value)+1;
+  if(hit) st.processed.push(`personal:hit:${month}:${job.id}:${m.id}:${score}`);
+  st.inbox.push({id,day:st.day,minute:st.minute,channel:'dm',from:job.member,to:'manager',text:job.brief.result+(hit?' 끝나고 다음 일정도 물어보셨어요.':''),read:false});
+  st.log.push({day:st.day,minute:st.minute,eventId:id,text:job.name+' · '+job.title+' 완료'});
+}

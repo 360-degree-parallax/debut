@@ -408,6 +408,43 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-manager-company.md §15-2 공제(앨범 · 레슨 · 의상 · 숙소). 예시 데뷔 앨범 −900만을 게임 돈 단위로 줄임. 숙소는 절반, 레슨은 전부 멤버 부담으로 잡힘. 2026-12-11 회사 돈 균형(tests/year-sim.ts · tests/money-balance.test.ts, 시드 30 × 방식 셋 470일): debutAlbum 60만 → 30만. 60만이면 섞기 첫 정산 흑자가 데뷔 뒤 약 11달(3번째 활동 결산)로 밀림, 30만이면 2번째 활동(첫 컴백) 결산인 약 6.4달. 실제는 흑자까지 몇 년(RES-089, 보도 · 구조만 참고)이지만 게임은 닿을 수 있는 호를 고름"
     },
+    "personalSettlement": {
+      "value": {
+        "casting": {
+          "days": [3, 10],
+          "publicWeight": { "advert": 0.75, "acting": 0.85, "editing": 0.25, "lyrics": 0.35, "music": 0.45 },
+          "trust": 1,
+          "repeatGap": 1,
+          "feePremium": 0.5,
+          "popularAt": 60,
+          "performanceAt": 60,
+          "performanceSkill": { "advert": "allure", "acting": "stage", "editing": "comm", "lyrics": "rap", "music": "vocal" },
+          "severeGap": 2,
+          "severeTrust": -2,
+          "severeTension": 4,
+          "intervention": { "trust": 1, "cooperation": 1, "ease": -1, "rivalry": 2, "cold": 1 },
+          "overlookedTrust": -1,
+          "tension": 2,
+          "repair": -2,
+          "cooperation": 1
+        },
+        "preparation": {
+          "T03": { "label": "합류 후 그룹 안무 적응", "amount": 50000 },
+          "T01": { "label": "카메라 테스트 · 무대 동선 레슨", "amount": 250000 },
+          "T20": { "label": "오디션 합류 후 보컬 · 녹음 집중 레슨", "amount": 500000 },
+          "T02": { "label": "장기 트레이닝 · 개인 연습실 대관", "amount": 850000 }
+        },
+        "projects": [
+          { "id": "advert", "title": "개인 광고 · 룩북 모델", "fee": 600000, "cost": 60000, "expense": "의상 대여" },
+          { "id": "acting", "title": "웹드라마 특별 출연", "fee": 500000, "cost": 30000, "expense": "촬영 이동" },
+          { "id": "editing", "title": "공연 비하인드 편집", "fee": 400000, "cost": 10000, "expense": "편집실 사용" },
+          { "id": "lyrics", "title": "수록곡 작사 참여", "fee": 400000, "cost": 0, "expense": "" },
+          { "id": "music", "title": "데모 공동 작곡", "fee": 550000, "cost": 45000, "expense": "녹음실 사용" }
+        ]
+      },
+      "status": "가안",
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
+    },
     "suspects": {
       "value": [
         {
