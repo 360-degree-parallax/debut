@@ -1,104 +1,130 @@
-// 상점(DEC-139 · DEC-145): 매니저 패스 · 대화권 · 영구 해금(속도, DEC-049). 스토리 재화 묶음은 나중(DEC-145)까지 숨김. 실제 결제는 아직 없음 — 누르면 준비 중 글만, 개발 모드(?dev)에서는 시험 지급 버튼.
-// 글은 data/shop-ui.json(자리글, Codex). LINK 이미지 해금은 설명 줄만(LINK 화면에서 쓸 때 연결).
-import { useState } from 'preact/hooks';
-import { buyPass, chatTotal, claimPass, grant, hasUnlock, passActive, passDaysLeft, passPrice, storyTotal, unlock, type Pack } from '../core/wallet';
-import { SHOP_UI } from './Attendance';
-import { WR, commit, todayStr, useWallet } from './wallet-store';
-import './shop.css';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Attendance, memberName, SHOP_UI } from './Attendance';
+import { ATTEND_MEMBERS } from '../core/attend-member';
+import { attendancePreview, buyPass, canSpeedUp, chatTotal, claimPass, dailyDue, grant, passActive, passDaysLeft, passOffer, storyTotal, type Tier } from '../core/wallet';
+import { portraitUrl } from './Face';
+import { WR, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
+import { VR } from './vigor-store';
 
 const T = SHOP_UI.shop;
-const G = SHOP_UI.glyph;
-const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
-const num = (n: number) => n.toLocaleString('ko-KR');
+const won = (n:number) => n.toLocaleString('ko-KR')+'원';
+const standing = (id:string) => portraitUrl('roster/illustration/standing/'+id+'/cutout-web/neutral.webp');
 
-export function Shop({ back, dev }: { back: () => void; dev: boolean }) {
+function useReveal(selected: string | null) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selected) ref.current?.scrollIntoView({ block: 'nearest' });
+  },[selected]);
+  return ref;
+}
+
+function Wardrobe() {
+  const [member,select] = useState<string | null>(null);
+  const details = useReveal(member);
+  return <section class="sh-sec extras">
+    <button class="wardrobe" aria-expanded={!!member} onClick={() => select(member ? null : ATTEND_MEMBERS[0]!)}>
+      <span><span class="type">WARDROBE</span><b>코스튬 상점</b><span class="look">{member?'접기':'멤버별로 보기　›'}</span></span>
+      <span class="cast">{ATTEND_MEMBERS.map(id => <img key={id} src={standing(id)} alt=""/>)}</span>
+    </button>
+    {member && <div ref={details} class="ds-info">
+      <div class="names">{ATTEND_MEMBERS.map(id =>
+        <button key={id} aria-pressed={member===id} onClick={() => select(id)}>{memberName(id)}</button>)}</div>
+      <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)}/><span class="type">DEBUT. / LOOK 01</span></div>
+      <div class="line" aria-live="polite"><b>{memberName(member)}</b>기본 착장</div>
+    </div>}
+  </section>;
+}
+
+export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>void}) {
   const w = useWallet();
-  const [note, setNote] = useState<string | null>(null); // 「결제 준비 중」을 보여 줄 상품 id
-  const give = (f: () => void) => { f(); setNote(null); };
-  const packs = (list: Pack[], glyph: string, kind: 'chat') => (
-    <ul class="sh-grid">
-      {list.map((p) => (
-        <li key={p.id} class="sh-card">
-          <b class="sh-amt sh-num">{glyph} {num(p.amount + p.bonus)}</b>
-          <span class="sh-bonus small muted">{p.bonus > 0 ? <>{T.bonus} <span class="sh-num">+{num(p.bonus)}</span></> : ' '}</span>
-          <span class="sh-price sh-num">{won(p.price)}</span>
-          <button class="sh-buy" onClick={() => setNote(note === p.id ? null : p.id)}>{T.buy}</button>
-          {dev && <button class="ghost sh-dev" onClick={() => give(() => commit((x) => grant(x, kind, p.amount + p.bonus, `시험 지급 ${p.id}`, todayStr(), WR)))}>{T.dev} +{num(p.amount + p.bonus)}</button>}
-          {note === p.id && <p class="sh-pend small" role="status">{T.pending}</p>}
-        </li>
-      ))}
-    </ul>
-  );
-  const date = todayStr();
-  const passOn = passActive(w, date);
-  const price = passPrice(w, date, WR);
-  const launch = price !== WR.passPrice;
-  const claimable = passOn && w.pass.lastClaim !== date;
-  const [passGot, setPassGot] = useState(0);
-  const speedOwned = hasUnlock(w, WR.speedUnlock.id);
-  const speedPrice = WR.speedUnlock.price;
-  return (
-    <div class="nb-body sh-page sh-shop">
-      <div class="sh-head">
-        <button class="nb-back sh-back" onClick={back}>닫기</button>
-      </div>
-      <h2 class="sh-title">{T.title}</h2>
-      <div class="sh-bals">
-        {storyTotal(w) > 0 && <div class="sh-bal"><span class="muted small">{T.balanceStory}</span><b class="sh-num">{G.story} {num(storyTotal(w))}</b>{w.storyPaid > 0 && <span class="muted small">{T.paidNote} <span class="sh-num">{num(w.storyPaid)}</span></span>}</div>}
-        <div class="sh-bal"><span class="muted small">{T.balanceChat}</span><b class="sh-num">{G.chat} {num(chatTotal(w))}</b>{w.chatFree > 0 && <span class="muted small">{T.freeNote} <span class="sh-num">{num(w.chatFree)}</span></span>}</div>
-      </div>
-
-      <section class="sh-sec sh-passsec">
-        <h3>{T.pass.title}</h3>
-        <p class="hint nb-hint">{T.pass.note}</p>
-        <ul class="sh-grid one">
-          <li class={`sh-card wide sh-pass ${passOn ? 'owned' : ''}`}>
-            <b class="sh-amt">{T.pass.name}</b>
-            <span class="sh-bonus small muted">{T.pass.buyNote} <span class="sh-num">{G.chat} +{num(WR.passBuyChat)}</span> · <span class="sh-num">{G.chat} +{num(WR.passDailyChat)}</span></span>
-            <span class="sh-price sh-num">
-              {launch && <><s class="sh-was muted">{won(WR.passPrice)}</s>{' '}</>}{won(price)}{launch && <span class="sh-tag small">{T.pass.launch}</span>}
-            </span>
-            {passOn && <span class="sh-owned">{T.pass.owned} · {T.pass.left} <span class="sh-num">{passDaysLeft(w, date)}{T.pass.daysUnit}</span></span>}
-            {passOn && (claimable
-              ? <button class="primary sh-buy" onClick={() => { const n = commit((x) => claimPass(x, date, WR)); setPassGot(n); }}>{T.pass.claim}</button>
-              : <span class="sh-owned small muted">{T.pass.claimed}{passGot ? <> · {T.pass.got} <span class="sh-num">{G.chat} +{passGot}</span></> : null}</span>)}
-            <button class="sh-buy" onClick={() => setNote(note === 'pass' ? null : 'pass')}>{T.buy}</button>
-            {dev && <button class="ghost sh-dev" onClick={() => give(() => commit((x) => buyPass(x, date, WR)))}>{T.dev}</button>}
-            {note === 'pass' && <p class="sh-pend small" role="status">{T.pending}</p>}
-          </li>
-        </ul>
+  const date = useWalletDate();
+  const [localCalendar,setLocalCalendar] = useState(false);
+  const [panel,setPanel] = useState('');
+  const [notice,setNotice] = useState('');
+  const details = useReveal(panel);
+  if (localCalendar) return <Attendance back={() => setLocalCalendar(false)} backLabel="SHOP"/>;
+  const {view,total} = attendancePreview(w,date,WR);
+  const active = passActive(w,date);
+  const daily = dailyDue(w,date,WR);
+  const toggle = (id:string) => { setPanel(panel===id?'':id); setNotice(''); };
+  const pending = <p class="sh-pend">{T.pending} · 지금은 실제 결제가 이루어지지 않아요.</p>;
+  const pass = (tier:Tier) => {
+    const gold = tier==='gold';
+    const {price,buy,daily:perDay,total:maximum} = passOffer(w,date,WR,tier);
+    const owned = active && (w.pass.tier??'silver')===tier;
+    return <div key={tier}>
+      <button class={'pass sh-buy '+tier} aria-expanded={panel===tier} onClick={() => toggle(tier)}>
+        <span class="type">DEBUT.　/　{tier.toUpperCase()}</span>
+        <span class="passname">{gold?'골드':'실버'} 매니저 패스<span class="sum">최대 {maximum}장</span></span>
+        <span class="benefits">즉시 {buy}장 + <b>매일 대화권 {perDay}장</b><br/>출석 광고 면제
+          {gold && <> · 진행 속도 2배 / 3배<br/><b>활력 최대치 {VR.cap} → {VR.passCap}</b></>}
+        </span>
+        <span class="price">{!gold && price!==WR.passPrice && <s>{won(WR.passPrice)}</s>}{won(price)}
+          <span>{owned?'이용 중 · '+passDaysLeft(w,date)+'일 남음':'혜택 보기　›'}</span>
+        </span>
+        <span class="stub"><span class="pass-duration">{WR.passDays}<small>DAYS</small></span><span class="code"/></span>
+      </button>
+      {owned && <button class="collect" disabled={!daily} onClick={() => {
+        const n = commit(x => claimPass(x,todayStr(),WR));
+        if (n) setNotice('패스 대화권 '+n+'장을 받았어요.');
+      }}>{daily?'오늘 대화권 '+daily+'장 받기':'오늘 패스 대화권 수령 완료'}</button>}
+      {panel===tier && <div ref={details} class="ds-info">
+        <p>구매 즉시 무상 대화권 {buy}장을 받아요. 구매일부터 {WR.passDays}일 동안 매일 {perDay}장씩 모두 받으면 총 {maximum}장이에요.</p>
+        <p>출석할 때 일일분도 함께 받아요. 스토어에서 먼저 받았다면 출석 보상만 지급돼요.</p>
+        {gold && <p>패스 이용 중 배속을 선택할 수 있어요. 활력은 {VR.energyRegenMinutes}분에 1씩 회복돼요.</p>}
+        {pending}
+        {dev && (!active || owned) && <button class="collect" onClick={() => {
+          commit(x => buyPass(x,todayStr(),WR,tier));
+          setPanel(''); setNotice('시험 지급 · 대화권 +'+buy+'장');
+        }}>{T.dev} · {gold?'골드':'실버'} {WR.passDays}일</button>}
+      </div>}
+    </div>;
+  };
+  return <div class="nb-body sh-page sh-shop ds-store">
+    <header>
+      <div class="mark">DEBUT<span>.</span> <small class="type">SHOP</small></div>
+      <button class="wallet" aria-expanded={panel==='wallet'} onClick={() => toggle('wallet')}>
+        <span class="mut">대화권</span><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong> ›
+      </button>
+      <button class="sh-back" onClick={back} aria-label="닫기">×</button>
+    </header>
+    <div class="content">
+      {panel==='wallet' && <div ref={details} class="ds-info"><p>유상 {w.chat}장 · 무상 {w.chatFree}장</p>
+        {storyTotal(w)>0 && <p>{T.balanceStory} ◆ {storyTotal(w)} · {T.paidNote} {w.storyPaid}</p>}
+      </div>}
+      <section class="sh-sec office-brand">
+        <button class="scene" onClick={attend ?? (() => setLocalCalendar(true))}>
+          <span class="crew">{ATTEND_MEMBERS.map(id => <img key={id} src={portraitUrl('roster/pixel/fullbody/'+id+'.webp')} alt=""/>)}</span>
+          <span class="copy"><span class="type">DAILY CHECK-IN</span><b>오늘의 출석</b>
+            <span class="claim">{view.todayDone?'출석 완료 ✓':'대화권 '+total+'장 받기 ›'}</span>
+          </span>
+        </button>
       </section>
-
+      <section class="sh-sec sh-pass" aria-label="매니저 패스">
+        {pass('silver')}{pass('gold')}
+        {canSpeedUp(w,date,WR) && <div class="rates">진행 속도
+          {([1,2,3] as const).map(n => <button key={n} aria-pressed={n===(w.speed??1)} onClick={() => commit(x => { x.speed=n; })}>{n}배</button>)}
+        </div>}
+      </section>
+      {notice && <p role="status">{notice}</p>}
       <section class="sh-sec">
-        <h3>{T.chat.title}</h3>
-        <p class="hint nb-hint">{T.chat.note}</p>
-        {packs(WR.chatPacks, G.chat, 'chat')}
+        <div class="line section"><h3>LINK 대화권</h3><span class="mut">멤버와의 AI 자유 대화용</span></div>
+        <div class="packs">{WR.chatPacks.map((pack,i) =>
+          <button key={pack.id} class="pack" aria-expanded={panel===pack.id} onClick={() => toggle(pack.id)}>
+            <span class="tickets" aria-hidden="true">{Array.from({length:i+1},(_,j) => <i key={j}>D</i>)}</span>
+            <span class="amount">{pack.amount+pack.bonus}<small> 장</small></span>
+            <span class="mut">{pack.bonus?<>{pack.amount}장 + <em>보너스 {pack.bonus}장</em></>:'기본 '+pack.amount+'장'}</span>
+            <span class="line">{won(pack.price)}<span class="arrow">›</span></span>
+          </button>)}</div>
+        {WR.chatPacks.filter(p => p.id===panel).map(p => <div ref={details} class="ds-info" key={p.id}>
+          <p>{p.amount+p.bonus}장 · {won(p.price)}</p>{pending}
+          {dev && <button class="collect" onClick={() => {
+            commit(x => grant(x,'chat',p.amount+p.bonus,'시험 지급 '+p.id,todayStr(),WR));
+            setPanel('');
+          }}>{T.dev} +{p.amount+p.bonus}장</button>}
+        </div>)}
       </section>
-
-      <section class="sh-sec">
-        <h3>{T.unlock.title}</h3>
-        <p class="hint nb-hint">{T.unlock.note}</p>
-        <ul class="sh-grid one">
-          <li class="sh-card wide">
-            <b class="sh-amt">{T.unlock.speedName}</b>
-            <span class="sh-bonus small muted">{T.unlock.speedDesc}</span>
-            <span class="sh-price sh-num">{speedPrice === null ? T.unlock.priceTbd : won(speedPrice)}</span>
-            {speedOwned
-              ? <span class="sh-owned">{T.unlock.owned}</span>
-              : <button class="sh-buy" onClick={() => setNote(note === 'speed' ? null : 'speed')}>{T.buy}</button>}
-            {dev && !speedOwned && <button class="ghost sh-dev" onClick={() => give(() => commit((x) => unlock(x, WR.speedUnlock.id, '시험 지급', todayStr(), WR)))}>{T.dev}</button>}
-            {note === 'speed' && <p class="sh-pend small" role="status">{T.pending}</p>}
-          </li>
-        </ul>
-      </section>
-
-      <section class="sh-sec">
-        <h3>{T.link.title}</h3>
-        <div class="sh-row">
-          <p class="hint nb-hint">{T.link.note}</p>
-          <span class="sh-price sh-num">{G.story} {WR.linkImageCost} <span class="muted small">{T.link.per}</span></span>
-        </div>
-      </section>
+      <Wardrobe/>
     </div>
-  );
+  </div>;
 }

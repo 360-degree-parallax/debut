@@ -3,7 +3,7 @@
   "practiceTags": { "value": { "steady": 4, "rapid": 22 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
   "vigor": {
     "cap": { "value": 7, "status": "가안", "source": "DEC-149 · 최대치 7(사용자 2026-12-13, DEC-147의 12에서 줄임)" },
-    "passCap": { "value": 14, "status": "확정", "source": "DEC-151 · 패스 동안 최대치 = 보통(7)의 2배(사용자 2026-12-13). 차는 속도는 패스도 30분에 1 그대로" },
+    "passCap": { "value": 14, "status": "확정", "source": "DEC-151 · 골드 패스 동안 최대치 = 보통(7)의 2배(사용자 2026-12-13). 차는 속도는 패스도 30분에 1 그대로" },
     "energyRegenMinutes": { "value": 30, "status": "가안", "source": "DEC-149 · 30분에 1 참(사용자 2026-12-13, DEC-147의 60분에서 줄임)" },
     "dayCost": { "value": 1, "status": "가안", "source": "DEC-147 · 게임 하루를 시작할 때 쓰는 양" },
     "tutorialDays": { "value": 7, "status": "가안", "source": "DEC-147 · 튜토리얼 첫 7일(내부 날 0~6, DAY 1~7)은 쓰지 않음" },
@@ -3205,6 +3205,7 @@
     "streakChat": { "value": [0, 1, 1, 2, 2], "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 연속 1~5일째 보너스 대화권, 6일째부터 5일 값 유지(DEC-144 모양 그대로, 스토리 재화에서 대화권으로)" },
     "adStubSeconds": { "value": 3, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 광고 자리(실제 광고 SDK 없음)의 가짜 기다림 초. 개발 · 시험(webdriver · ?dev)에서는 0" },
     "passDays": { "value": 30, "status": "가안", "source": "DEC-145 · 매니저 패스 이용 기간(일)" },
+    "goldPass": { "value": { "price": 14800, "buy": 150, "daily": 20 }, "status": "확정", "source": "사용자 스토어 시안 2026-12-15 · 골드 30일, 당일부터 일일 수령" },
     "passPrice": { "value": 9800, "status": "가안", "source": "DEC-145 · 매니저 패스 정가(원)" },
     "passLaunchPrice": { "value": 6800, "status": "가안", "source": "DEC-145 · 출시 첫 달 계정당 한 번 출시가(원)" },
     "passLaunchDate": { "value": null, "status": "가안", "source": "DEC-145 · 출시일(YYYY-MM-DD). null = 출시가 아직 안 켜짐(할인 없음)" },

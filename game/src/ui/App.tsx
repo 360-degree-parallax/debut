@@ -35,7 +35,7 @@ import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { attendPopAllowed, attendPopShown, markAttendPop, takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
-import { attendState } from '../core/wallet';
+import { attendState, canSpeedUp } from '../core/wallet';
 import { WR, todayStr } from './wallet-store';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
@@ -229,7 +229,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     }
     const id = setInterval(() => {
       if (paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
-      acc += (250 * speed) / (R.realMsPerGameHour / 60);
+      const wallet = getWallet();
+      const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
+      acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
     }, 250);
