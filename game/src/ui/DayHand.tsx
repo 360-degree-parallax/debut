@@ -1,3 +1,5 @@
+import { practiceRows } from './practice-result';
+import { PracticeMember } from './PracticeResult';
 import { displayChange } from '../core/points';
 import { StudioCall, StudioScene, StudioLog } from './Studio';
 import { HandHome, StudioHome } from './HomeStudio';
@@ -258,6 +260,21 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
       {rows.map((r) => {
         const card = s.results.find((c) => c.id === r.id);
         const desc = firstSentence(card?.text);
+        const members = card && practiceRows(card.id, s.members, card.changes);
+        if (card && members?.length) {
+          const shown = new Set(members.flatMap(m => m.stats.map(x => x.change)));
+          const other = card.changes.filter(x => !shown.has(x) && x.label !== '기력');
+          const energy = card.changes.find(x => x.label === '기력');
+          return <li class="pr-card" key={r.id}>
+            <div class="pr-title">{r.slot && SLOT_NAME[r.slot] + ' · '}{r.title.split(' — ')[0]}
+              <span>{r.grade ? GRADE_NAME[r.grade as Grade] : '완료'}</span>
+            </div>
+            <p>{desc}</p>
+            {members.map(row => <PracticeMember key={row.id} row={row} />)}
+            {energy && <div class="pr-energy">매니저 기력　{sg(energy.by)}</div>}
+            {other.length > 0 && <ChangeLines s={s} changes={other} more={0} />}
+          </li>;
+        }
         return (
           <li key={r.id} class={`rblock ${r.grade ? `g-${r.grade}` : 'g-none'}`}>
             <div class="stamp">

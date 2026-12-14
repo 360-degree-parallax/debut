@@ -33,6 +33,7 @@ import './tomorrow-preview.css';
 import './vigor.css';
 import './home.css';
 import './dayhand.css';
+import './practice-result.css';
 import './cardboard.css';
 import './post.css';
 import './office.css';
