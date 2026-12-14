@@ -22,6 +22,8 @@ npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data �
 
 플레이 주소(GitHub Pages): https://360-degree-parallax.github.io/debut/play/ — main에 합쳐지면 자동 배포(`.github/workflows/pages.yml`: 게임 빌드 → Jekyll 사이트 → Pages, 몇 분 걸림). `play/`는 커밋하지 않음(.gitignore). 내 컴퓨터에서 보려면 `npm run build-play` 후 `play/`를 열면 됨.
 
+Pages 설정의 Source는 **GitHub Actions**로 유지한다. 브랜치에서 직접 배포하면 빌드되지 않은 사이트가 게임을 덮어쓸 수 있다. 기본 배포가 실행 중이면 완료 후 게임을 게시한다. 배포 전에는 최종 폴더, 게시 후에는 실제 주소에서 게임 진입 문서와 첫 장면 배경·대표·멤버 등 WebP 9개를 읽어 디코딩한다. 실패하면 Actions 로그에서 마지막 검사 경로를 확인한다. 로컬 재현은 저장소 루트에서 Pillow 설치 후 `python game/tools/check-pages.py play`로 한다.
+
 https://claude.ai/artifact/XeQ9t2U7A7ZgBMjpUvZ8G7 (Claude 아티팩트, 처음엔 소유자만 봄; slug `f82af2a9-2d89-46bd-b7fd-bc83ca207358`). 주소 끝에 `#dev`를 붙이면 개발자 도구. 다시 올릴 때는 `npm run build` 뒤 `dist/` 파일을 같은 slug로 게시.
 
 ## 지금 되는 것 (v0.2, 2026-12-11)
