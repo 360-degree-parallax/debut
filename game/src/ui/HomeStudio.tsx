@@ -1,3 +1,4 @@
+import { usePreflight } from './Shift';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
 import type { ComponentChildren } from 'preact';
@@ -24,14 +25,14 @@ export interface HomeCommon {
   briefing: string[]; guide: string[];
 }
 
-export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
+export function StudioHome({ s, run, c, member }: { member:(id:string)=>void; s: GameState; run: Run; c: HomeCommon }) {
   const [showPractice, setShowPractice] = useState(false);
   const w = draft(s, R);
   const jobs = w.jobs;
   const slots = slotsFromJobs(s, R, jobs, taskMinutes);
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
-  const notice = issue(s, w, R);
+
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
   const startDay = () => {
     run((x) => {
@@ -43,6 +44,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     });
     setShowPractice(false);
   };
+  const [editIndex,openEditor]=useState<number|null>(null);
+  const check=usePreflight(s,w,()=>practice?setShowPractice(true):startDay(),openEditor,member);
+  if(editIndex!==null)return <div class="home-a"><div class="hm-detail"><button class="shift-back" onClick={()=>openEditor(null)}>‹　오늘의 일정</button><div class="hm-detail-body"><Studio s={s} run={run} onPick={member} editIndex={editIndex}/></div></div></div>;
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   const problem = (h: HeroView): string => {
     const job = h.job;
@@ -66,13 +70,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const props: HomeScreenProps = {
     s, run, res: resView(s, R), hero, news, slots,
-    cta: notice ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: () => (practice ? setShowPractice(true) : startDay()) },
-    weekly: () => <Studio s={s} run={run} onPick={c.onPick} />,
+    cta: !jobs.length ? { label: HT.sched.pick, toWeekly: true } : { label: ctaLabel(slots), onClick: check.open },
+    weekly: () => <Studio s={s} run={run} onPick={member} />,
     sheetExtra: <StudioMeter s={s} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
   };
-  return <HomeScreen {...props} />;
+  return <><HomeScreen {...props} />{check.sheet}</>;
 }
 
 /**

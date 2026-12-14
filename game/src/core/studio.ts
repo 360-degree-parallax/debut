@@ -18,6 +18,7 @@ export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
 type CheckIn={day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
+  paused?:boolean;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   moments?:{day:number;index:number}[];
@@ -132,7 +133,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
   const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
   if(w.day===s.day)return w;
-  w.day=s.day;
+  w.day=s.day;delete w.paused;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
   const plan=ST.plans[w.goal]?.[d];
@@ -166,7 +167,7 @@ export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   w.routes[2]=n;
   w.jobs=[n===0?{task:'field_escort',approach:'route',members:['T01']}:n===1?routine():{task:'train_joint',approach:'free',members:['T03','T20']}];
 }
-export function issue(s:GameState,w:StudioState,R:Rules){
+export function issue(s:GameState,w:StudioState,R:Rules, extraRequest=false){
   if(!available(s,R)||w.day!==s.day||w.week!==weekNo(s)||w.started===s.day)return '시간표를 다시 열어 주세요.';
   const jobs=w.jobs;
   const joint=firstJoint(s,R);
@@ -175,7 +176,7 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   if(lessonOver(s,R,jobs))return SUPPORT_TEXT.ui.lessonLimit; // 외부 레슨 주 한도는 손패 길과 같은 셈 · 같은 글
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
-  if(elapsed(jobs)>capacity(s,R))return '오늘 안에 끝낼 수 없어요.';
+  if(elapsed(jobs)>(extraRequest?R.workdayMinutes-(s.minute-R.dayStartMinute):capacity(s,R)))return '오늘 안에 끝낼 수 없어요.';
   if(jobs.filter(j=>R.pressure.paidTasks.includes(j.task)).length>Object.keys(R.hand.slotMinutes).length)return '오늘은 외부 일정을 더 잡을 수 없어요.';
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
   let cash=s.company.balance;
@@ -203,12 +204,13 @@ export function issue(s:GameState,w:StudioState,R:Rules){
 }
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
+  if(!w.checkIn&&elapsed(w.jobs)>=capacity(s,R))return;
   if(w.checkIn||!w.week||dilemma(s,w,R)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
   // 첫 체험 이후에는 주 초에 실제 연습·면담 기록을 만들 시간을 준다.
   if(w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
   const job=[routine(),{task:'care_talk',approach:'listen',members:[lead(R,1)]},rest(),solo(lead(R,3))][w.goal];
   if(!job||w.jobs.some(j=>j.task==='care_leave'||(w.goal!==0&&j.task===job.task&&j.members.join()===job.members.join())))return;
-  if(issue(s,{...w,jobs:[...w.jobs,job]},R))return;
+  if(issue(s,{...w,jobs:[...w.jobs,job]},R,true))return;
   return {day:s.day,at:s.minute+Math.min(R.studio.interruptAfter,Math.floor(taskMinutes(w.jobs[0]!)/2)),job};
 }
 export function pendingCheckIn(s:GameState){

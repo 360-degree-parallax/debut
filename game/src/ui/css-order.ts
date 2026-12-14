@@ -50,3 +50,4 @@ import './tokens.css';
 import './silver.css';
 import './uxui.css';
 import './ux-small.css';
+import './shift.css';

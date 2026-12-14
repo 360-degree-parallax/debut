@@ -1,3 +1,4 @@
+import { RunFeed } from './RunFeed';
 import { WorkResult, NightSummary } from './WorkSummary';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
@@ -290,7 +291,7 @@ function ResultBlocks({ s, rows }: { s: GameState; rows: ReturnType<typeof night
 
 /** 진행 중: 장면 약 300px 폭 가득 · 전신 2배 · 아래에 무엇을 하는지 · 진행 막대 · 끝난 칸의 결과. 엔진 결과는 건드리지 않음. */
 function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => void; run: Run }) {
-  if(pendingCheckIn(s))return <StudioCall s={s} run={run} onPick={onPick}/>;
+  if(s.studio?.started===s.day)return <RunFeed s={s} run={run} onPick={onPick}/>;
   const v = runView(s, R);
   if (!v) return null;
   const night = nightView(s, R);
@@ -620,7 +621,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
     );
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
-    body = <StudioHome s={s} run={run} c={{
+    body = <StudioHome member={home.goMember} s={s} run={run} c={{
       todo: todo ?? [], goNote: home.goNote, goRoom: home.goRoom, mailItem: home.mailItem, onPick: setPeek,
       bottom: <><FandomTodo s={s} run={run} />{after}</>, briefing: s.briefing, guide,
     }} />;

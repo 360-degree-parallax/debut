@@ -1,3 +1,4 @@
+import { ReturnBar } from './RunFeed';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
@@ -193,7 +194,7 @@ export function App() {
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && !s.studio?.paused && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
     }
@@ -209,7 +210,7 @@ export function App() {
       };
     }
     const id = setInterval(() => {
-      if (paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
+      if (paused || st.current.studio?.paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
       acc += (250 * speed) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
@@ -237,6 +238,7 @@ export function App() {
   const s = st.current;
   const chatLocked = !linkOpen(s, R);
   const tab = requestedTab === 'chat' && chatLocked ? 'today' : requestedTab;
+  useEffect(()=>{if(tab==='today')window.dispatchEvent(new Event('debut:home'));},[tab]);
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
     if (t.tab === 'chat' && chatLocked) return;
@@ -337,6 +339,7 @@ export function App() {
       </main>
       {dev}
       <Coach s={s} run={run} />
+      {tab!=='today'&&<ReturnBar s={s} go={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = t === 'chat' && chatLocked;

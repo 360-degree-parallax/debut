@@ -40,6 +40,8 @@ export function revision(s: GameState, uid: string) {
 
 // 자동 정산·밸런스 시뮬레이션과 구분되는 플레이어 확정 경로.
 export function submitReview(s: GameState, rules: Rules, uid: string, version: string, choice: DraftChoice, proof?: Proof) {
+  const plan=reviewPlan(s,uid);
+  if(plan&&plan.deadlineDay<s.day)return "검수 기한이 지났어요.";
   if (revision(s, uid) !== version) return '원고가 변경되었거나 이미 처리됐어요.';
   if (choice === 'fix' && (!proof || !matches(s, uid, proof))) return '수첩에서 근거를 먼저 대조해 주세요.';
   return reviewDraft(s, rules, uid, choice);

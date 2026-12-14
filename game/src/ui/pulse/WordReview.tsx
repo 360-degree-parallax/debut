@@ -90,7 +90,7 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE' }: Props & { vers
   </div>;
 }
 
-function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?:string; close:()=>void; compare:(id:string)=>boolean}) {
+export function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?:string; close:()=>void; compare?:(id:string)=>boolean}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [filter,setFilter] = useState(0);
   const [current,setCurrent] = useState<Source>();
@@ -100,7 +100,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
   const start = useRef<{x:number;y:number;handle:boolean} | undefined>(undefined);
   const all = availableSources(s);
   const saved = all.filter(c=>recorded(s,c.id));
-  const [archive,setArchive] = useState(!saved.length);
+  const [archive,setArchive] = useState(!token||!saved.length);
   const rows = (archive ? all : saved).filter(c=>!filter || (c.member ? 2 : 1)===filter);
   const show = (c?: Source) => { setError(''); setCurrent(c); setReading(undefined); setLine(undefined); };
   const turn = (delta:number) => {
@@ -164,7 +164,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
     {error && <div role="alert">{error}</div>}
     {reading ? <button class="wr-cta" disabled={line===undefined} onClick={record}>선택한 구절 기록하기</button>
       : token && !archive && <button class="wr-cta" disabled={!current} onClick={()=>{
-        if(current && compare(current.id))dismiss();
+        if(current && compare?.(current.id))dismiss();
         else setError('이 단어와 기록만으로는 수정할 근거가 부족해요.');
       }}>단서 대조하기</button>}
   </dialog>;
