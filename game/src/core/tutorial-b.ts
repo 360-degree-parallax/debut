@@ -29,10 +29,16 @@ export function sideScene(id:string,scenes:TutScene[]):TutScene|undefined{
   const source=scenes.find(x=>x.id===part.source)!;
   return {id,chapter:part.title,day:id==='b.drama'?3:source.day,slot:'intro',art:source.art,lines:source.lines.slice(part.from,part.until)};
 }
-export function editScene(sc:TutScene,scenes:TutScene[]):TutScene{
+export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false):TutScene{
   switch(sc.id){
     case 'd1.meet': return {...sc,lines:sc.lines.slice(0,26)};
-    case 'd1.night': return {...sc,lines:sc.lines.map(l=>({...l,text:l.text.replace('내 옆에 앉아 진태건이 잘 보이네 마네 하던','벽에 바짝 붙어 제 발이 나오네 마네 하던')}))};
+    case 'd1.night':
+      if(practiceV2)return {...sc,lines:[
+        {...sc.lines[0]!,text:'준희가 내 쪽으로 휴대폰을 기울였다.'},
+        {...sc.lines[2]!,text:'분명 조금 전까지만 해도 제 발이 나오네 마네 하던 애가 제 차례가 되자 카메라라도 있는 양 거울을 향해 웃어 보였다.'},
+        ...sc.lines.slice(3)
+      ]};
+      return {...sc,lines:sc.lines.map(l=>({...l,text:l.text.replace('내 옆에 앉아 진태건이 잘 보이네 마네 하던','벽에 바짝 붙어 제 발이 나오네 마네 하던')}))};
     case 'b.drama': return {...sc,lines:[{...sc.lines[0]!,text:'사실 도하는 프로필을 받기 전부터 알고 있었다.'},...sc.lines.slice(1)]};
     case 'd1.name': return {...sc,lines:[{...sc.lines[0]!,text:'자, 다들 연습 끝났지? 그럼 우리 오늘 하나만 정하고 가자.'},...sc.lines.slice(1)]};
     case 'd3.files':return {...sc,lines:sc.lines.filter(l=>l.when!=='f:d1.greet=B')};
