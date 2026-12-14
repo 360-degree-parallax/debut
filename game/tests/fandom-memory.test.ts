@@ -106,3 +106,19 @@ it('늦은 답장은 남아 있는 같은 활동의 다음 논쟁에서 우선�
   expect(recallFandom(s,'T03','music')?.opening).toBe(memory.T03.music[0]);
   expect(recallFandom(s,'T03','lyrics')?.opening).toBe(memory.T03.notice[1]);
 });
+
+it.each([0,1,'early'] as const)('개고 전 편집 대화의 저장된 선택 복원 · %s',choice=>{
+  const s=setup();
+  decide(s,'T01','editing','wait');
+  reply(s,'T01',choice==='early'?0:choice,choice==='early');
+  s.processed=s.processed.filter(k=>!k.startsWith('fandom:memory:'));
+  const thread=s.chat!.threads.find(t=>t.tpl==='fandom-reply')!;
+  const msg=thread.lines.find(l=>l.from==='manager')!;
+  msg.text=choice==='early'?'승재야, 편집에 네 이름은 그대로 두고 맡은 구간을 옆에 적으면 어떨까?':
+    choice===0?'응. 네 이름 옆에 맡은 구간까지 적자. 어디부터 어디까지 네가 편집했어?':
+    '일단 이름을 내렸다가 조용해지면 다시 올리는 건 어때?';
+  expect(open(deserialize(serialize(s)),90,'T01','editing').ask).toBe(
+    choice==='early'?memory.T01.early.editing:memory.T01.editing[choice]);
+  thread.chosen=[];
+  expect(open(s,90,'T01','editing').ask).toBe(memory.T01.fallback.wait);
+});

@@ -27,6 +27,11 @@ function picked(s:GameState, records:Set<string>, key:string, member:Member, job
   const pair = replies.answers[member][action==='wait'?job:action];
   if (pair[0]?.text===text) return '0';
   if (pair[1]?.text===text) return '1';
+  // 개고 전 문장도 실제로 보낸 후일담 스레드의 선택과 발송 순서로 복원한다.
+  if (thread?.tpl!=='fandom-reply' || thread.status!=='done' || thread.chosen.length!==1) return;
+  const index=thread.chosen[0];
+  if (records.has('sent:'+key)) return index==='0'||index==='1' ? index : undefined;
+  if (member==='T01' && action==='wait' && index==='0' && thread.at<Number(key.split(':')[2])*1440) return 'early';
 }
 
 export function recallFandom(s:GameState, member:Member, job:Job) {
