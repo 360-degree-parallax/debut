@@ -1,0 +1,9 @@
+/* 폰에서 가볍게(src/ui/perf.ts가 루트에 붙이는 클래스). 이 폴더는 css-order 목록 밖(fx.css와 같음). */
+/* 탭이 가려지면 모든 CSS 애니메이션을 멈춤 — 돌아오면 이어서 */
+html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-play-state: paused !important; }
+/* 데이터 절약: 상시 도는 장식 애니메이션을 끔(끝 모습 · 첫 모습으로 가만히). 기다림 표시(.fxb-*, 스피너)는 그대로 둠. 움직임 줄이기 설정의 모양과 같음. */
+html.is-saver .run[data-motion] .hero-m,
+html.is-saver .st-scene i,
+html.is-saver .chat-wait i,
+html.is-saver .coach-hole::after { animation: none !important; }
+html.is-saver .cboard .wcard.bk-opportunity::after { animation: none !important; background-position: 100% 0; opacity: .55; }

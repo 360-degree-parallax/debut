@@ -99,6 +99,7 @@ function Confetti({ colors }: { colors: string[] }) {
         let t0 = 0, prev = 0;
         const frame = (t: number) => {
           if (!alive) return;
+          if (document.hidden) { ctx.clearRect(0, 0, w, h); return; } // 탭이 가려지면 색종이 그리기를 끝냄(돌아와도 이어 그리지 않음)
           if (!t0) { t0 = t; prev = t; }
           const dt = Math.min((t - prev) / 1000, 0.05); prev = t;
           const el = t - t0;

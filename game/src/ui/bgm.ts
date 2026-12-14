@@ -1,7 +1,11 @@
 // 배경음: 기본 켜짐 · 작게. 설정은 localStorage(debut-bgm = 'off'면 끔, debut-bgm-vol 0~1). 어떤 호출도 던지지 않고, 파일이 없거나 재생이 막히면 조용히 넘어감.
 // 곡 목록은 빌드 때(virtual:bgm, tools/art-plugin.mjs) public/audio/** 의 ogg · mp3에서 만듦. 상황 → 곡 매핑은 data/bgm.json.
 // 소리는 모듈 하나가 쥐고 있음(화면이 다시 그려져도 새로 만들지 않음) — 탭을 옮겨도 곡이 다시 시작하지 않는다.
-// 이음새 없는 반복: Web Audio(decodeAudioData + loop). 못 쓰면 <audio loop>.
+// 재생(2026-12-14): 곡 하나당 <audio loop> 하나를 스트리밍. 파일 전체를 디코드한 AudioBuffer는 만들지 않음(곡당 약 40 MB → 압축 상태 약 1 MB).
+//  · 소리는 AudioContext가 있으면 MediaElementSource → 곡 gain → master로 보내 페이드 · 볼륨을 gain으로 처리(iOS는 el.volume이 안 먹음). 없으면 el.volume.
+//  · 반복: 요소의 loop를 그대로 씀. 헤드리스 크롬에서 재 보니 반복 이음새에 약 9~11 ms의 끊김이 있음(ogg · mp3 모두, 클릭 트랙 시험). 요소 둘을 겹치는 방법도 시험했으나
+//    시작 지연이 들쭉날쭉해 더 나빴음 → 이음새 없는 반복을 위해 디코드한 버퍼로 돌아가면 곡당 약 40 MB를 다시 잡아야 하므로, 메모리를 택하고 10 ms 안팎의 끊김을 받아들임.
+//    `data/bgm.json` loops(표본 수)는 지금 재생에 쓰지 않음(디코드 방식용, 시험이 곡 목록 확인에 씀).
 import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
@@ -87,93 +91,104 @@ const HAVE = new Set(TRACKS.keys());
 const off = () => typeof window === 'undefined' || typeof document === 'undefined' || !!navigator.webdriver; // 화면 검사기에서는 소리 없음(sfx.ts와 같음)
 const url = (f: string) => `${import.meta.env.BASE_URL}${f}`;
 
+/** 곡 하나의 재생기: <audio loop> 하나. 소리는 AudioContext가 있으면 MediaElementSource → 곡 gain → master로, 없으면 el.volume으로. */
+interface Voice { name: string; el: HTMLAudioElement; gain: GainNode | null; node: MediaElementAudioSourceNode | null; files: { fmt: 'ogg' | 'mp3'; file: string }[]; i: number }
+
 let wanted: string | null = null;   // 지금 상황이 바라는 곡
 let playing: string | null = null;  // 실제로 나오는 곡(또는 불러오는 중)
 let gestured = false;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let cur: { name: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
-let el: HTMLAudioElement | null = null; // Web Audio를 못 쓸 때만
+let cur: Voice | null = null;
+const voices = new Set<Voice>();    // cur + 페이드 아웃 중인 곡
 let token = 0;
-const buffers = new Map<string, Promise<AudioBuffer | null>>();
 const fails = new Set<string>();
 
 const level = () => (bgmOn() ? bgmVol() : 0);
 function applyVol(): void {
   try {
     if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
-    if (el) el.volume = level();
+    if (cur && !cur.gain) cur.el.volume = level(); // AudioContext 없이 재생 중일 때만(iOS는 el.volume이 안 먹어 Web Audio 경로를 씀)
   } catch { /* 무시 */ }
 }
 const canOgg = () => { try { return new Audio().canPlayType('audio/ogg') !== ''; } catch { return false; } };
 
-function load(name: string): Promise<AudioBuffer | null> {
-  let p = buffers.get(name);
-  if (!p) {
-    p = (async () => {
-      for (const { file } of formatOrder(TRACKS.get(name)!, canOgg())) {
-        try {
-          const r = await fetch(url(file));
-          if (!r.ok) continue;
-          return await ctx!.decodeAudioData(await r.arrayBuffer());
-        } catch { /* 다음 형식 */ }
-      }
-      return null;
-    })();
+/** 파일을 통째로 디코드하지 않고 브라우저가 흘려 읽게 한다(한 곡 약 1 MB 압축 상태만 잡음 — 예전 디코드 방식은 곡당 약 40 MB). */
+function makeVoice(name: string): Voice | null {
+  const files = formatOrder(TRACKS.get(name)!, canOgg());
+  if (!files.length) return null;
+  const el = new Audio();
+  el.loop = true;
+  el.preload = 'auto';
+  const v: Voice = { name, el, gain: null, node: null, files, i: 0 };
+  if (ctx && master) {
+    try {
+      v.node = ctx.createMediaElementSource(el);
+      v.gain = ctx.createGain();
+      v.gain.gain.setValueAtTime(0, ctx.currentTime);
+      v.node.connect(v.gain).connect(master);
+    } catch { v.node = v.gain = null; }
   }
-  // 디코딩한 스테레오 음원은 한 곡에 약 40MB. 최근 두 곡만 유지.
-  buffers.delete(name);
-  buffers.set(name, p);
-  if (buffers.size > 2) buffers.delete(buffers.keys().next().value!);
-  return p;
+  if (!v.gain) el.volume = 0;
+  el.addEventListener('error', () => nextFile(v));
+  el.src = url(files[0]!.file);
+  voices.add(v);
+  return v;
 }
-function loopEnd(name: string, buf: AudioBuffer): number | null {
-  // 형식마다 앞뒤 여백이 달라 정확한 반복 지점은 ogg에만 적어 둠. 그 외는 곡 전체 반복.
-  const l = CFG.loops[name]?.ogg;
-  return l && TRACKS.get(name)?.ogg && canOgg() && l.samples / l.rate <= buf.duration ? l.samples / l.rate : null;
+/** 재생이 안 되는 파일이면 다음 형식(ogg → mp3), 다 안 되면 그 곡을 포기하고 다음 후보로. */
+function nextFile(v: Voice): void {
+  if (!voices.has(v)) return;
+  const f = v.files[++v.i];
+  if (f) { v.el.src = url(f.file); v.el.play().catch(() => {}); return; }
+  fails.add(v.name);
+  release(v);
+  if (cur === v) { cur = null; playing = null; refreshMusic(); }
 }
-function stopCur(fadeMs: number): void {
-  const c = cur; cur = null;
-  if (!c || !ctx) return;
+function release(v: Voice): void {
+  voices.delete(v);
   try {
-    c.gain.gain.setValueAtTime(c.gain.gain.value, ctx.currentTime);
-    c.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + fadeMs / 1000);
-    c.src.stop(ctx.currentTime + fadeMs / 1000 + 0.05);
+    v.el.pause();
+    v.el.removeAttribute('src');
+    v.el.load(); // 받던 것 · 디코더를 놓음
+    v.node?.disconnect();
+    v.gain?.disconnect();
   } catch { /* 무시 */ }
+  if (cur === v) cur = null;
 }
-function viaElement(name: string): void {
+let jsFade = 0;
+/** Web Audio 없이 볼륨만 부드럽게(페이드 길이 동안만 도는 타이머). */
+function fadeVolume(el: HTMLAudioElement, to: number, ms: number): void {
+  const from = el.volume, t0 = Date.now();
+  const id = ++jsFade;
+  const step = () => {
+    const k = Math.min(1, (Date.now() - t0) / ms);
+    try { el.volume = from + (to - from) * k; } catch { return; }
+    if (k < 1 && id === jsFade) setTimeout(step, 40);
+  };
+  step();
+}
+function fadeOut(v: Voice, ms: number): void {
   try {
-    const f = formatOrder(TRACKS.get(name)!, canOgg())[0];
-    if (!f) return;
-    el ??= new Audio();
-    el.loop = true;
-    el.src = url(f.file);
-    el.volume = level();
-    el.play().catch(() => { /* 막히면 다음 손길에 */ });
-    playing = name;
+    if (ctx && v.gain) {
+      v.gain.gain.setValueAtTime(v.gain.gain.value, ctx.currentTime);
+      v.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + ms / 1000);
+    } else fadeVolume(v.el, 0, ms);
   } catch { /* 무시 */ }
+  setTimeout(() => release(v), ms + 80);
 }
-async function start(name: string): Promise<void> {
-  const my = ++token;
+function start(name: string): void {
+  ++token;
   playing = name;
   try {
-    const buf = ctx ? await load(name) : null;
-    if (my !== token) return; // 그 사이 다른 곡을 바랐거나 껐음 — 겹쳐 쌓지 않음
-    if (!buf || !ctx || !master) { stopCur(0); viaElement(name); return; }
-    if (el) el.pause();
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const end = loopEnd(name, buf);
-    if (end) { src.loopStart = 0; src.loopEnd = end; }
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + CFG.fadeMs / 1000);
-    src.connect(gain).connect(master);
-    stopCur(CFG.fadeMs);
-    src.start();
-    cur = { name, src, gain };
-  } catch { if (my === token) playing = null; }
+    const v = makeVoice(name);
+    if (!v) { fails.add(name); playing = null; return; }
+    const old = cur;
+    cur = v;
+    if (ctx && v.gain) v.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + CFG.fadeMs / 1000);
+    else fadeVolume(v.el, level(), CFG.fadeMs);
+    if (old) fadeOut(old, CFG.fadeMs);
+    v.el.play().catch(() => { /* 막히면 다음 손길에 */ });
+  } catch { playing = null; }
 }
 function sync(): void {
   if (off() || !gestured) return;
@@ -186,10 +201,14 @@ function sync(): void {
       master.connect(ctx.destination);
     }
     applyVol();
-    if (!on) { if (ctx?.state === 'running') void ctx.suspend().catch(() => {}); el?.pause(); return; }
+    if (!on) {
+      if (ctx?.state === 'running') void ctx.suspend().catch(() => {});
+      for (const v of [...voices]) { if (bgmOn()) v.el.pause(); else if (v === cur) { release(v); playing = null; } else release(v); } // 탭이 가려졌으면 멈춤만, 끄면 놓아 줌
+      return;
+    }
     if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
-    if (wanted && wanted !== playing && !fails.has(wanted)) void start(wanted);
-    else if (el && playing && el.paused) el.play().catch(() => {});
+    if (wanted && wanted !== playing && !fails.has(wanted)) start(wanted);
+    else if (cur?.el.paused) cur.el.play().catch(() => {});
   } catch { /* 무시 */ }
 }
 function onGesture(): void { gestured = true; sync(); }
@@ -220,7 +239,7 @@ function refreshMusic(): void {
   const sit = active?.cue ?? base;
   if (off()) return;
   wire();
-  wanted = trackFor(sit, HAVE, CFG.map, CFG.fallback, turn);
+  wanted = trackFor(sit, fails.size ? new Set([...HAVE].filter((n) => !fails.has(n))) : HAVE, CFG.map, CFG.fallback, turn); // 못 여는 곡은 건너뜀
   sync();
 }
 

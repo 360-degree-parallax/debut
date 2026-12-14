@@ -12,7 +12,12 @@ npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data �
 ```
 
 ## 배경음
-`public/audio/`(하위 폴더 가능)에 `곡이름.ogg`와 `곡이름.mp3`를 넣으면 빌드 때 목록에 자동으로 잡힘(지금은 장면별 12곡: title · home · practice · rest · field · meeting · report · night · call · tense · evaluation · stage, 출처 · 라이선스는 `public/audio/README.md`). 곡 이름 → 상황 연결, 기본 크기(0.25), 반복 지점은 `data/bgm.json`.
+`public/audio/`(하위 폴더 가능)에 `곡이름.ogg`와 `곡이름.mp3`를 넣으면 빌드 때 목록에 자동으로 잡힘(지금은 장면별 12곡: title · home · practice · rest · field · meeting · report · night · call · tense · evaluation · stage, 출처 · 라이선스는 `public/audio/README.md`). 곡 이름 → 상황 연결, 기본 크기(0.25)는 `data/bgm.json`. 재생은 곡 하나당 `<audio loop>`를 스트리밍(디코드한 버퍼 없음, 곡당 약 40 MB 절약) — 반복 이음새에 10 ms 안팎 끊김이 있음(설명은 `src/ui/bgm.ts` 머리 주석).
+
+## 폰에서 가볍게 (그림 · 움직임)
+- 큰 그림(`public/activity-cards` · `scene` · `weekend` · `first-takes`)은 `이름.sm.webp`(너비 절반, 최소 480px)를 함께 둔다. `python3 tools/make-small-images.py`로 만들고(`--check`로 빠진 것 확인) 원본을 바꾸면 다시 돌려 함께 커밋한다. 도트(`roster/`)는 또렷해야 해서 대상이 아님.
+- 어느 쪽을 쓸지는 `src/ui/art-size.ts`가 `portraitUrl()` 안에서 고름: 그림이 그려질 가로 픽셀(화면 너비 × 차지하는 비율 × devicePixelRatio)이 작은 판 너비 이하일 때만 작은 판(흐려지지 않게). 데이터 절약(saveData)이면 1.35배까지. 비율을 아는 곳은 `portraitUrl(path, 0.5)`처럼 넘긴다. 작은 판 목록은 빌드 때 `virtual:art-sm`(tools/art-plugin.mjs)이 만들고, `virtual:art` 그림 목록에는 안 들어감.
+- `src/ui/perf.ts`(App이 불러옴): 큰 그림 `<img>`에 `loading=lazy` · `decoding=async` 자동, 탭이 가려지면 루트에 `is-hidden`(CSS 애니메이션 멈춤), 데이터 절약이면 `is-saver`(상시 장식 애니메이션 끔, 모양은 `src/fx/perf.css`). 연출(fx)은 데이터 절약도 움직임 줄이기와 같게 처리, 탭이 가려졌을 땐 새 연출을 그리지 않음.
 곡이 없으면 조용히 건너뜀. 기본 켜짐 · 작게, 「나」 → 설정에서 끄기 · 크기(localStorage `debut-bgm` · `debut-bgm-vol`). 화면 검사기(webdriver)에서는 소리 없음.
 
 플레이 주소(GitHub Pages): https://360-degree-parallax.github.io/debut/play/ — main에 합쳐지면 자동 배포(`.github/workflows/pages.yml`: 게임 빌드 → Jekyll 사이트 → Pages, 몇 분 걸림). `play/`는 커밋하지 않음(.gitignore). 내 컴퓨터에서 보려면 `npm run build-play` 후 `play/`를 열면 됨.
