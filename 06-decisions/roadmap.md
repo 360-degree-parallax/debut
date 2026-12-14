@@ -23,9 +23,9 @@
 | 7. 데뷔 뒤 넓히기 | 2기 · 현장 매니저 · 인수(DEC-104), 재계약 시즌(DEC-057), 콘서트 단계(DEC-096) · 해외(DEC-097), 라이벌 회사(DEC-105) | Claude 설계 · Codex 글 | 5년 시뮬 목표표 통과 |
 
 ## 단계 7을 지금 막는 것 (기획 먼저)
-- 2기 조건(체급 3 「중견」)이 5년 시뮬에서 한 번도 안 옴 → DEC-159와 체급 값부터([목표표](../07-ideation/balance-targets-2026-12-14.md)).
+- 2기 조건(체급 3 「중견」)이 5년 시뮬에서 한 번도 안 옴 → DEC-159와 체급 값부터([목표표](../07-ideation/balance-targets-2026-12-14.md)). 대안 가안 「중소 + 2년 + 잔고 3,000만」과 현장 매니저 · 인수 값: [세대교체 7절](../08-spec/systems/con-05-next-gen.md).
 - 재계약 · 라이벌 문서는 Codex 인계만 있고 문서 없음(`09-handoff/codex-instruction-late-game-2026-12-12.md`).
-- 콘서트 · 해외는 제안 카드 하나씩뿐(`data/tasks.json` `concert_door` · `overseas_offer`), 단계표 · 해외 팬 값 없음.
+- 콘서트 · 해외는 제안 카드 하나씩뿐(`data/tasks.json` `concert_door` · `overseas_offer`). 값 가안은 씀(2026-12-14): [콘서트 4절](../08-spec/systems/con-05-concert.md) 계단 · 판매율 · 손익, [해외 4절](../08-spec/systems/con-05-overseas.md) 레이블 제안을 인지도 문 「높음」에 검 · 현지 인지. 엔진은 아직 없음.
 
 ## 버리지 않는 원칙
 - 일정이 밀리면 기능을 빼고 관문은 지킴.
