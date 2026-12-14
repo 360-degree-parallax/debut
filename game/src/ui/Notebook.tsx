@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import {MemberList,Sources,SharedScenes,padDay} from './BookPages';
 import {FaceCrop} from './DayParts';
 import {noteViews} from '../core/notes';
@@ -109,6 +110,7 @@ export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHom
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   const ro = !!scene;
+  useBack('note', scene ? undefined : tab==='member' && pick ? ()=>setPick(null) : backHome);
   return (
     <section class={`notebook nb ${scene ? 'nb-in' : 'pane pane-note'}`}>
       {!scene&&backHome&&<header class="bk-title"><button onClick={backHome} aria-label="수첩 닫기">‹</button><b>매니저 수첩</b><small>{s.manager.name}　/　{s.company.name}</small></header>}

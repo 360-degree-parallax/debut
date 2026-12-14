@@ -23,7 +23,7 @@ export function StatusBar({ s, onNote, inNote, storeOpen }: Props) {
   }, [storeOpen]);
   return <>
     <HomeHeader s={s} res={res} onNote={onNote} inNote={inNote} onRes={() => setOpen(true)} />
-    {open && <ResSheet s={s} res={res} onClose={() => setOpen(false)}
+    {open && !storeOpen && <ResSheet s={s} res={res} onClose={() => setOpen(false)}
       extra={available(s, R) ? <StudioMeter s={s} /> : null} />}
   </>;
 }

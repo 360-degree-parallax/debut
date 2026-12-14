@@ -254,3 +254,6 @@ main.tabbed .msgs { max-height: none; }
   --sheet-gutter: 18px;
   --sheet-compact: 12px;
 }
+
+/* 터치로 브라우저가 복원한 버튼에 키보드 전용 그림자를 남기지 않는다. */
+html[data-touch] button {--focus:none}

@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import { Sheet as ModalSheet, Card, Notice } from './kit';
 // 홈 A(스케줄 홈, 2026-12-13 확정): 윗줄(DAY · 수첩 · 재화) · 대표 사건 · 도착한 소식 · 오늘의 일정 두 칸 · 아래 큰 버튼.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
@@ -208,6 +209,7 @@ export function SchedTiles({ slots, onSlot, onWeekly }: { slots: SchedSlot[]; on
 
 // ── 상세 화면 ────────────────────────────────────────────
 function Detail({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
+  useBack('today',onBack);
   return (
     <div class="hm-detail" data-home-detail>
       <PickHead title={title} back={HT.detail.back} onBack={onBack} />

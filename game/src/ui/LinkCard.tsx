@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 // LINK 프로필 카드(전체 화면 시트): 프사 배경 · 큰 얼굴 · 이름 · 상태 메시지 · 「나를 ○○로 저장해 둠」 · 관계 세 값(DEC-138 공개) · 지난 상태 메시지 · 1:1 대화 / 프로필 보기.
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
 import { useEffect } from 'preact/hooks';
@@ -19,11 +20,7 @@ const dayText = (d: number) => `DAY ${d + 1}`;
 
 export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void; onProfile: () => void }) {
   const p = profileOf(s, id);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [onClose]);
+  useBack('chat',onClose,3);
   useEffect(() => { if (p && !p.seen) run((x) => act.chat.seen(x, id)); }, [id, p?.seen]);
   useEffect(() => { run((x) => act.chat.view(x, id)); }, [id, p?.status]); // 카드를 열어 봄(상태 보고 묻기 조건)
   if (!s.members.some((m) => m.id === id)) return null;

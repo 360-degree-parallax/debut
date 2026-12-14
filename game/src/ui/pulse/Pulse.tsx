@@ -1,3 +1,4 @@
+import { useBack } from '../navigation';
 import { useTabs } from '../kit';
 import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
@@ -82,12 +83,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   useEffect(() => { if (open && tab === 'pulse') run((x) => act.feed.tab(x, 'pulse')); }, [open, tab, u.posts]);
   // 탭마다 스크롤 자리 되돌림
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = scrolls.current[tab]; }, [tab]);
-  useEffect(() => {
-    if (!top) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && top.t !== 'write' && !document.querySelector('dialog[open]')) pop(); };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [top]);
+  useBack('pulse',top ? pop : undefined);
 
   const toProfile = (p: PostView) => {
     if (p.kind === 'fan' && p.authorId) push({ t: 'fan', id: p.authorId });
