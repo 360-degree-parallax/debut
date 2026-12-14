@@ -35,7 +35,13 @@ export function fxPlan(ev: FxEvent, reduced: boolean): FxPlan | null {
   return { ms: reduced ? 600 : ms, animate: !reduced, confetti: false, blocking: false };
 }
 
-export const prefersReduced = (): boolean => { try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+/** 움직임 줄이기 설정이거나 데이터 절약(navigator.connection.saveData)이면 가벼운 길(끝 모습만 · 색종이 없음). */
+export const prefersReduced = (): boolean => {
+  try {
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return true;
+    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch { return false; }
+};
 
 /** 연출을 보일 수 있는 환경인가. 자동화 브라우저(webdriver, 화면 검사기)와 화면 없는 곳에서는 아무것도 그리지 않음(sfx와 같음). */
 export function fxEnabled(nav: { webdriver?: boolean } | null = typeof navigator === 'undefined' ? null : navigator, hasDoc = typeof document !== 'undefined'): boolean {

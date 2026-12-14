@@ -44,11 +44,13 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
   const bubbleRef = useRef<HTMLDivElement>(null);
   const on = !!step;
 
-  // 대상 자리를 매 프레임 다시 잼(크기 변경 · 스크롤 · 탭 이동 · 화면 안 상태 바뀜 모두 한 번에). 바뀔 때만 다시 그림.
+  // 대상 자리를 다시 잼(크기 변경 · 스크롤 · 탭 이동 · 화면 안 상태 바뀜 모두 한 번에). 바뀔 때만 다시 그림.
+  // 움직이는 동안은 매 프레임, 자리가 20프레임 그대로면 0.25초에 한 번으로 쉬었다가(배터리), 스크롤 · 크기 · 누름 · 전환 · 화면 변화가 오면 바로 깨어남.
   useEffect(() => {
     if (!on) { setPos(null); return; }
-    let raf = 0, last = '', lastId = '';
+    let raf = 0, timer = 0, last = '', lastId = '', still = 0;
     const tick = () => {
+      raf = 0; timer = 0;
       const st = stepRef.current;
       const m = st ? measure(st.id, st.cands) : null;
       elRef.current = m?.el ?? null;
@@ -57,12 +59,19 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
         lastId = m.pos.cand.id;
         m.el.scrollIntoView({ block: 'center', inline: 'nearest' });
         if (!document.activeElement?.closest?.('.devdock')) m.el.focus({ preventScroll: true });
+        still = 0;
       } else if (!m) lastId = '';
-      if (k !== last) { last = k; setPos(m?.pos ?? null); }
-      raf = requestAnimationFrame(tick);
+      if (k !== last) { last = k; still = 0; setPos(m?.pos ?? null); } else still++;
+      if (still < 20) raf = requestAnimationFrame(tick);
+      else timer = window.setTimeout(() => { timer = 0; raf = requestAnimationFrame(tick); }, 250);
     };
+    const wake = () => { still = 0; if (timer) { clearTimeout(timer); timer = 0; } if (!raf) raf = requestAnimationFrame(tick); };
+    const evs = ['scroll', 'resize', 'pointerdown', 'keydown', 'transitionend', 'animationend', 'visibilitychange'] as const;
+    for (const e of evs) window.addEventListener(e, wake, { capture: true, passive: true });
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(wake) : null;
+    mo?.observe(document.body, { childList: true, subtree: true, attributes: true });
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); mo?.disconnect(); for (const e of evs) window.removeEventListener(e, wake, true); };
   }, [on]);
 
   // Tab은 대상 ↔ 건너뛰기 사이만 돎(개발자 서랍은 그대로 쓸 수 있음)

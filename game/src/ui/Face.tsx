@@ -2,10 +2,11 @@
 // 그림(portrait)이 있으면 <img>, 없거나 못 불러오면 도트 얼굴.
 import { useEffect, useState } from 'preact/hooks';
 import './roster-pixel.css';
+import { artFor } from './art-size';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
-/** 그림 경로: 주소 · 절대 경로는 그대로, 나머지는 사이트 기준(vite base, public/ 아래). */
-export const portraitUrl = (p: string): string => (/^(https?:|data:|blob:|\/)/.test(p) ? p : `${import.meta.env.BASE_URL}${p}`);
+/** 그림 경로: 주소 · 절대 경로는 그대로, 나머지는 사이트 기준(vite base, public/ 아래). 좁은 화면에서는 작은 판(`.sm.webp`)이 있으면 그것(art-size.ts). frac = 그림이 화면 너비에서 차지하는 최대 비율(모르면 1). */
+export const portraitUrl = (p: string, frac = 1): string => (/^(https?:|data:|blob:|\/)/.test(p) ? p : `${import.meta.env.BASE_URL}${artFor(p, frac)}`);
 
 /** 도트 얼굴(임시, 가안). */
 export function DotFace({ face, size = 36 }: { face: FaceView; size?: number }) {

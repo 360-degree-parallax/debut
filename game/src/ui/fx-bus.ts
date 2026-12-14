@@ -5,7 +5,8 @@ type Fn = (ev: FxEvent) => void;
 const subs = new Set<Fn>();
 export function subscribeFx(f: Fn): () => void { subs.add(f); return () => { subs.delete(f); }; }
 export function emitFx(ev: FxEvent): void {
-  try { if (!fxEnabled()) return; for (const f of [...subs]) f(ev); } catch { /* 연출은 없어도 게임은 그대로 */ }
+  // 탭이 가려졌으면 보는 사람이 없으니 그리지 않음
+  try { if (!fxEnabled() || document.hidden) return; for (const f of [...subs]) f(ev); } catch { /* 연출은 없어도 게임은 그대로 */ }
 }
 /** 회상 들어가기(비네트 + 색 바램). 회상 장면 코드가 아직 없어 어디서도 부르지 않음 — 회상 장면이 생기면 들어갈 때 한 번 부른다. */
 export const memoryFx = (): void => emitFx({ kind: 'transition', t: 'memory' });
