@@ -95,3 +95,5 @@ dialog.we-sheet[open]{display:flex;flex-direction:column}
 .we-lunch span { color:var(--w-muted); font-size:12px; }
 .we-room .we-lunch b { font-size:14px; }
 .we-room:has(.we-lunch) .we-room-art { max-height:26dvh; }
+.we-ticket small { display:block; margin:2px 0 0; }
+.wrap.app .we-room .we-ticket { padding-block:10px; }

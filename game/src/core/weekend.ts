@@ -1,3 +1,4 @@
+import {deliverTicket} from './day7';
 import {lunchThread} from './day6';
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -99,6 +100,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   if(a.tab===1)completeStudy(s,R,half);
   applyEvent(s,{id:eventId,kind:'weekend',day,minute:s.minute,deltas,contacts:[],memories:[],log:a.name+' · '+result},R);
   s.firstWeek08!.weekend={...w,[half]:a.name,selected:undefined,result:a.name+' · '+result};
+  if(day===6&&half==='pm')deliverTicket(s);
   return true;
 }
 

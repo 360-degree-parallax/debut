@@ -243,3 +243,18 @@ dialog.friday-view { width: min(96vw, 620px); max-width: 96vw; max-height: 96dvh
  .lunch-line .bav>* { max-width:30px; max-height:30px; }
  .lunch-line .bub .txt { padding:5px 8px; }
 }
+
+/* 일요일 LINK · 본문에 들어가는 정기권과 같은 파일을 기록에서도 연다. */
+.chat .sunday-photo { position:relative; display:block; width:min(66vw,300px); max-width:100%; min-height:44px; border:0; border-radius:7px; padding:0; cursor:zoom-in; background:transparent; }
+.sunday-photo img,.sunday-view img { display:block; width:100%; height:auto; }
+.sunday-photo svg { position:absolute; top:4px; right:4px; padding:3px; border-radius:5px; background:#151318bd; color:#fff; }
+dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:96vw; max-height:98dvh; background:transparent; border:0; padding:0; }
+.sunday-view::backdrop { background:#060609ef; }
+.sunday-view>div { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.chat .sunday-view button,.sunday-view a { display:grid; place-items:center; min-width:44px; height:44px; color:white; background:#24242b; border-radius:24px; border:none; cursor:pointer; font-size:26px; }
+.sunday-view a { font-size:14px; text-decoration:none; padding:0 16px; }
+.chat-log .sunday-inner { flex:none; margin:6px; font-size:15px; line-height:1.65; color:var(--t-text-2); word-break:keep-all; overflow-wrap:anywhere; }
+.sunday-inner p { margin:3px 0; }
+.sunday-answers { flex:none; display:grid; gap:7px; padding:5px 0 10px; }
+.sunday-answers .chat-opt { min-height:48px; padding:12px 14px; }
+.ticket-start,.ticket-reply { flex:none; }
