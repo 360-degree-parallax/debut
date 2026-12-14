@@ -25,3 +25,19 @@ describe('sfx gate', () => {
     expect(() => play('tap')).not.toThrow();
   });
 });
+
+describe('효과음 목록 (2026-12-14 추가)', async () => {
+  const { SFX_NAMES, SFX_LABEL, sfxLength } = await import('../src/ui/sfx');
+  it('모든 이름에 레시피 · 한국어 이름이 있고 길이는 40ms~2초', () => {
+    expect(SFX_NAMES.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(SFX_NAMES).size).toBe(SFX_NAMES.length);
+    for (const n of SFX_NAMES) {
+      expect(SFX_LABEL[n], n).toBeTruthy();
+      expect(sfxLength(n), n).toBeGreaterThanOrEqual(40);
+      expect(sfxLength(n), n).toBeLessThanOrEqual(2000);
+    }
+  });
+  it('브라우저 없는 곳에서 새 소리도 던지지 않음', () => {
+    for (const n of SFX_NAMES) expect(() => play(n)).not.toThrow();
+  });
+});

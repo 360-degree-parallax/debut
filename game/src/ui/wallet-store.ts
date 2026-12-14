@@ -37,6 +37,18 @@ export function todayStr(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+// 자정을 넘기거나 앱으로 돌아오면 현재 날짜의 보상과 패스 상태를 다시 읽는다.
+export function useWalletDate() {
+  const [date,setDate] = useState(todayStr);
+  useEffect(() => {
+    const refresh = () => setDate(todayStr());
+    const timer = setInterval(refresh, 1000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
+  },[]);
+  return date;
+}
+
 /** 지갑이 바뀔 때 다시 그림. */
 export function useWallet(): Wallet {
   const [, set] = useState(0);

@@ -18,13 +18,7 @@
 /* 컴백 날짜 제안 */
 .act-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; font-size: var(--fs-sm); }
 .act-plan-line { flex-basis: 100%; margin: 0; font-weight: var(--fw-bold); }
-.act-plan-q { color: inherit; opacity: .8; }
-.act-btn { min-height: var(--tap); padding: 4px 10px; font-size: var(--fs-sm); }
 .scene .act-plan { color: var(--t-text-2); }
-.scene .act-btn { background: var(--t-surface-3); color: var(--t-text); border: 1px solid var(--t-line); border-radius: var(--r-sm); }
-.scene .act-btn:disabled { color: var(--t-muted); }
-.act-btn small { opacity: .75; margin-left: 4px; }
-.act-said { flex-basis: 100%; margin: 2px 0 0; font-size: var(--fs-sm); }
 
 /* 수첩: 세 겹 */
 .act-layers { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--line); }

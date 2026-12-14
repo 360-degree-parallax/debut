@@ -1,3 +1,5 @@
+import {deliverTicket} from './day7';
+import {lunchThread} from './day6';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {applyEvent,type Delta} from './events';
@@ -78,6 +80,8 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   const eventId='weekend:'+day+':'+half;
   if(s.processed.includes(eventId))return false;
   if(a.source&&!recordSource(s,a.source,line??-1))return false;
+  const lunch=day===5 && half==='am'?lunchThread(s):undefined;
+  if(lunch)lunch.read=true;
   const cfg=R.weekPlan;
   const deltas:Delta[]=[];
   let result=reward(a,s,R);
@@ -96,6 +100,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   if(a.tab===1)completeStudy(s,R,half);
   applyEvent(s,{id:eventId,kind:'weekend',day,minute:s.minute,deltas,contacts:[],memories:[],log:a.name+' · '+result},R);
   s.firstWeek08!.weekend={...w,[half]:a.name,selected:undefined,result:a.name+' · '+result};
+  if(day===6&&half==='pm')deliverTicket(s);
   return true;
 }
 

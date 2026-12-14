@@ -1,6 +1,7 @@
 // 「나」 탭 기기 설정 칸: 타이핑 · 정지 그림 · 효과음 · 배경음. 기기 설정(localStorage), 게임 저장과 따로. (화면 테마는 흑백 하나라 고르기 없음)
 import { useState } from 'preact/hooks';
 import { bgmOn, bgmVol, setBgm, setBgmVol } from './bgm';
+import { haptic, hapticOn, setHaptic } from './haptic';
 import { play, setSfx, setSfxVol, sfxOn, sfxVol } from './sfx';
 import { readTyping, saveTyping } from './typing';
 import { readStillArt, saveStillArt } from './still-art';
@@ -17,6 +18,7 @@ export function ThemeSwitch() {
   const [resultLine, setResultLine] = useState(() => readResultLines());
   const [sfx, setSfxState] = useState(() => sfxOn());
   const [vol, setVol] = useState(() => sfxVol());
+  const [vib, setVib] = useState(() => hapticOn());
   const [bgm, setBgmState] = useState(() => bgmOn());
   const [bvol, setBvol] = useState(() => bgmVol());
   return (
@@ -58,6 +60,14 @@ export function ThemeSwitch() {
         <input id="sfx-vol" class="sfx-vol" type="range" min="0" max="100" step="5" value={Math.round(vol * 100)} disabled={!sfx} aria-valuetext={`${Math.round(vol * 100)}%`}
           onInput={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value) / 100; setVol(v); setSfxVol(v); }}
           onChange={() => play('receive')} />
+      </div>
+      <div class="theme-row" role="radiogroup" aria-label="진동">
+        <span class="theme-label">진동</span>
+        <div class="theme-seg">
+          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
+            <button key={label} role="radio" aria-checked={vib === v} class={vib === v ? 'on' : ''} onClick={() => { setHaptic(v); setVib(v); if (v) haptic('tok'); }}>{label}</button>
+          ))}
+        </div>
       </div>
       <div class="theme-row" role="radiogroup" aria-label="배경음">
         <span class="theme-label">배경음</span>

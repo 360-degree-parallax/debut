@@ -1,3 +1,5 @@
+import { PersonalSchedule } from './PersonalSchedule';
+import { assignmentAt } from '../core/personal-settlement';
 import { rewardHint } from '../core/points';
 // 공백기 한 주 화면(DEC-059, con-05-offseason-rules §9): 그룹 루틴 → 매니저 칸 → 실행 → (중요 사건) → 주말 묶음.
 // 엔진 상태를 읽어 그리기만 한다. 관계 숫자 · 기질 · 화법 · 포텐은 쓰지 않음.
@@ -37,6 +39,8 @@ export function Week({ s, run }: { s: GameState; run: Run }) {
   return (
     <section class="today week pane pane-today">
       <h2>공백기 한 주 <span class="muted small">{dayName(first)} ~ {dayName(last)} · {w.days.length}일{w.days.length < 7 ? ' (부분 주)' : ''}</span></h2>
+      <PersonalSchedule s={s} days={w.days}/>
+      {w.phase === 'plan' && w.days.some(d=>assignmentAt(s,d)) && <p class="hint">개인 일정이 있는 멤버는 그날 팀 루틴을 쉬어요. 그 멤버와 잡은 업무는 가능한 다음 날로 옮겨요.</p>}
       {w.phase === 'plan' && <Plan s={s} w={w} run={run} />}
       {w.phase === 'paused' && <Paused s={s} w={w} run={run} />}
       {w.phase === 'summary' && <Summary s={s} w={w} run={run} />}

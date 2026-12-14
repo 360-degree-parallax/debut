@@ -19,7 +19,7 @@ describe('줄 mood 검사', () => {
     expect(e[1]).toContain('lines[3]');
   });
   it('줄의 mood가 상반신 표정을 바꿈, 없으면 neutral', () => {
-    const has = (p: string) => !p.includes('/pixel/'); // 일러스트 표정 이름으로 확인(픽셀은 표정이 한 장뿐)
+    const has = (p: string) => p.startsWith('roster/pixel/');
     expect(vnBust('T01', 'surprise', has)?.src).toMatch(/surprised\.webp$/);
     expect(vnBust('T01', undefined, has)?.src).toMatch(/neutral\.webp$/);
   });

@@ -15,9 +15,61 @@
 //   coin    = 금속 틱 2번(종 비율 1 · 2.76 · 5.4, 짧은 감쇠 70ms, A6 · E7), 90ms 간격
 //   page    = 로우패스 노이즈를 600→2500Hz 부드러운 쓸림 220ms(종이 미끄러짐) + 끝에 작은 톡
 //   moment  = 사인 + 약한 톱니 코드 패드(C3 G3 E4 B4, 1.5초 스웰 후 감쇠, 로우패스) + 위에 종 E6 · C7 (900ms 지점)
+// 2026-12-14 추가(같은 재료 · 같은 톤, 레시피는 RECIPE 안 주석):
+//   선택 · 화면: choice · choiceKey · locked · toggleOn · toggleOff · open · close · back · error · pop · keytap · whoosh · tick
+//   일정 · 카드: slotPut · slotRemove · cardFlip · shine · shutter · stamp
+//   성장 · 관계: statUp · statDown · rankUp · levelUp · relUp · relDown · reward · unlock · trophy
+//   하루 · 사건: dayStart · dayEnd · weekStart · buzz · ring · warn · heartbeat · applause · cheer
+// 붙이는 법: 코드에서 play('이름'), 또는 버튼에 data-sfx="이름"(아래 전역 클릭). class="choice" 버튼은 저절로 choice.
+// 어디서 나는지(2026-12-14):
+//   클릭(sfx-map.ts 규칙): 아래 탭 page · 작은 탭 tap · 고르기 select · 선택지 choice · 중요 선택 choiceKey · 닫기 close · 뒤로 back · 열기 open
+//     잠긴 것 locked · 일정 넣기 slotPut · 일정 빼기 slotRemove · 업무 카드 cardFlip · 결재 · 확정 stamp · 상점 사기 coin · 하루 시작 버튼 whoosh
+//     켜고 끄는 스위치 toggleOn/toggleOff · 글 입력 keytap · 그 밖의 버튼 tap
+//   상태가 바뀔 때(sfx-watch.ts): 전화 ring · 새 톡 buzz · 등급 오름 rankUp · 데뷔 trophy · 단계 오름 levelUp · 새로 열림 unlock · 목표 이룸 reward
+//     새 주 weekStart · 새 날 dayStart · 밤 dayEnd · 기력 체력 낮음 warn · 실력 · 컨디션 오름 statUp 내림 statDown · 호감도 신뢰도 오름 relUp 내림 relDown · 돈 늘어남 coin
+//   화면 안에서 직접(play 호출): 평가 great fail · 사건 창 notify · 새 창 open · 월말 노트 page coin moment · 톡 send receive · 하루 결과 등급 소리
+//   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
 
-export type SfxName = 'tap' | 'select' | 'send' | 'receive' | 'notify' | 'success' | 'great' | 'fail' | 'coin' | 'page' | 'moment';
+import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
+
+export const SFX_NAMES = [
+  'tap', 'select', 'send', 'receive', 'notify', 'success', 'great', 'fail', 'coin', 'page', 'moment',
+  'choice', 'choiceKey', 'locked', 'toggleOn', 'toggleOff', 'open', 'close', 'back', 'error', 'pop', 'keytap', 'whoosh', 'tick',
+  'slotPut', 'slotRemove', 'cardFlip', 'shine', 'shutter', 'stamp',
+  'statUp', 'statDown', 'rankUp', 'levelUp', 'relUp', 'relDown', 'reward', 'unlock', 'trophy',
+  'dayStart', 'dayEnd', 'weekStart', 'buzz', 'ring', 'warn', 'heartbeat', 'applause', 'cheer',
+] as const;
+export type SfxName = (typeof SFX_NAMES)[number];
+/** 개발자 도구 미리 듣기용 한국어 이름(화면에 숨김 값 없음). */
+export const SFX_LABEL: Record<SfxName, string> = {
+  tap: '누름', select: '고름', send: '보냄', receive: '받음', notify: '알림', success: '성공', great: '대성공', fail: '실패', coin: '돈', page: '넘김', moment: '순간',
+  choice: '선택지', choiceKey: '중요 선택', locked: '잠김', toggleOn: '켬', toggleOff: '끔', open: '열기', close: '닫기', back: '뒤로', error: '안 됨', pop: '말풍선', keytap: '타자', whoosh: '전환', tick: '시간',
+  slotPut: '일정 넣기', slotRemove: '일정 빼기', cardFlip: '카드 뒤집기', shine: '은박 반짝', shutter: '셔터', stamp: '결재 도장',
+  statUp: '오름', statDown: '내림', rankUp: '등급 오름', levelUp: '단계 오름', relUp: '관계 오름', relDown: '관계 내림', reward: '보상', unlock: '새로 열림', trophy: '1위 · 시상',
+  dayStart: '아침', dayEnd: '밤', weekStart: '새 주', buzz: '진동', ring: '전화벨', warn: '주의', heartbeat: '두근', applause: '박수', cheer: '환호',
+};
+
+/** 소리별 크기 보정(dB). 들리는 크기(400ms 최대 LUFS)를 등급별 목표에 맞춤: 아주 작은 틱 -38 · 화면 조작 -32 · 결과 알림 -27 · 사건 -24 · 큰 순간 -20(미리 듣기 렌더 기준).
+ *  값은 개발 도구로 재서 정함(2026-12-14). 압축기 앞에 걸리므로 큰 값도 찢어지지 않음. */
+// SFX_TRIM_START
+export const SFX_TRIM_DB: Record<SfxName, number> = {
+  keytap: 23.1, tick: 15.7,
+  tap: 16.8, select: 6.9, send: 6.2, page: 3.6, choice: -2.1, locked: 3.6, toggleOn: 4.4, toggleOff: 7.9, open: 9.5, close: 8.4, back: 12.4, error: 7.8, pop: 10.5, whoosh: 5.2, slotPut: 3.4, slotRemove: 11.3, cardFlip: 8.9, shutter: 9.2,
+  receive: 0.1, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
+  notify: 2.4, success: 0.6, fail: -1.5, choiceKey: -1.3, rankUp: -2.5, levelUp: -3.2, reward: 1.2, unlock: -0.2, dayStart: -1.2, dayEnd: 0.3, weekStart: -1.1, cheer: 3.6,
+  great: -0.3, trophy: -3.7, moment: -4.3,
+};
+// SFX_TRIM_END
+const trimGain = (name: SfxName) => Math.pow(10, (SFX_TRIM_DB[name] ?? 0) / 20);
+/** 소리 하나 몫의 보정 단계를 dry · wet 앞에 끼움. */
+function trimmed(c: BaseAudioContext, o: Out, name: SfxName): Out {
+  const g = trimGain(name);
+  if (g === 1) return o;
+  const d = c.createGain(); d.gain.value = g; d.connect(o.dry);
+  const w = c.createGain(); w.gain.value = g; w.connect(o.wet);
+  return { dry: d, wet: w };
+}
 
 const KEY_ON = 'debut-sfx';
 const KEY_VOL = 'debut-sfx-vol';
@@ -160,7 +212,7 @@ function tone(c: AudioContext, o: Out, t: number, f0: number, f1: number, dur: n
   osc.start(t); osc.stop(t + a + (o2.hold ?? 0) + dur + 0.05);
 }
 
-const N = { G3: 196, D3: 146.83, C3: 130.81, E4: 329.63, B4: 493.88, A5: 880, C5: 523.25, E5: 659.25, G5: 783.99, GS5: 830.61, C6: 1046.5, E6: 1318.5, A6: 1760, C7: 2093, E7: 2637 };
+const N = { A3: 220, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392, A4: 440, D5: 587.33, F5: 698.46, A5b: 830.61, B5: 987.77, D6: 1174.66, G6: 1567.98, B6: 1975.53, E7b: 2637, B7: 3951.07, G3: 196, D3: 146.83, C3: 130.81, E4: 329.63, B4: 493.88, A5: 880, C5: 523.25, E5: 659.25, G5: 783.99, GS5: 830.61, C6: 1046.5, E6: 1318.5, A6: 1760, C7: 2093, E7: 2637 };
 
 /** 소리별 [길이(ms) 대략, 재생 함수] */
 const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => void]> = {
@@ -211,7 +263,177 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
     bell(c, o, t + 0.9, N.E6, { g: 0.26, dec: 0.7, send: 0.9 });
     bell(c, o, t + 1.0, N.C7, { g: 0.13, dec: 0.7, send: 0.9, amps: [1, 0.3, 0.1] });
   }],
+  // ── 선택 · 화면 ──
+  // choice: 선택지 고름 = 종이 튕김(짧은 밴드 노이즈) + 은 종 G5 → C6 빠른 두 음(「딸깍-링」), 따뜻하게
+  choice: [300, (c, o, t) => {
+    noise(c, o, t, 0.05, 'bandpass', 2600, 1400, 0.2, 0.9, 0.1, 0.003);
+    bell(c, o, t + 0.015, N.G5, { g: 0.2, dec: 0.12, send: 0.35, pan: -0.08, amps: [1, 0.3, 0.08] });
+    bell(c, o, t + 0.07, N.C6, { g: 0.22, dec: 0.2, send: 0.45, pan: 0.08, amps: [1, 0.3, 0.08] });
+  }],
+  // choiceKey: 갈림길 선택 = 낮은 종 C4 · G4 겹침 + 사인 패드가 살짝 부풂(무게 있게, 길지 않게)
+  choiceKey: [900, (c, o, t) => {
+    noise(c, o, t, 0.06, 'bandpass', 2000, 1000, 0.18, 0.9, 0.1, 0.003);
+    bell(c, o, t + 0.02, N.C4, { g: 0.36, dec: 0.55, send: 0.7, amps: [1, 0.45, 0.15] });
+    bell(c, o, t + 0.05, N.G4, { g: 0.24, dec: 0.6, send: 0.75, amps: [1, 0.35, 0.1] });
+    tone(c, o, t + 0.02, N.C5, N.C5, 0.5, 0.06, { attack: 0.25, lp: 1400, send: 0.8 });
+  }],
+  // locked: 잠긴 것 누름 = 둔한 나무 두 번(300 → 200Hz), 작게 — 벌주는 소리 아님
+  locked: [200, (c, o, t) => {
+    tone(c, o, t, 300, 210, 0.04, 0.22, { attack: 0.002, lp: 800, send: 0.04 });
+    tone(c, o, t + 0.07, 280, 190, 0.05, 0.18, { attack: 0.002, lp: 700, send: 0.04 });
+  }],
+  toggleOn: [180, (c, o, t) => { tone(c, o, t, 200, 140, 0.02, 0.18, { attack: 0.002, lp: 900, send: 0.03 }); bell(c, o, t + 0.02, N.A5, { g: 0.12, dec: 0.06, send: 0.2 }); bell(c, o, t + 0.06, N.E6, { g: 0.13, dec: 0.1, send: 0.25 }); }],
+  toggleOff: [160, (c, o, t) => { tone(c, o, t, 180, 120, 0.02, 0.16, { attack: 0.002, lp: 800, send: 0.03 }); bell(c, o, t + 0.02, N.E6, { g: 0.09, dec: 0.05, send: 0.15 }); bell(c, o, t + 0.06, N.A5, { g: 0.1, dec: 0.08, send: 0.2 }); }],
+  // open: 시트 · 서랍 열림 = 로우패스 노이즈 400 → 1800 쓸어 올림 + 작은 종 E6
+  open: [220, (c, o, t) => { noise(c, o, t, 0.13, 'lowpass', 400, 1800, 0.22, 0.7, 0.15, 0.03); bell(c, o, t + 0.1, N.E6, { g: 0.07, dec: 0.08, send: 0.3, amps: [1, 0.2, 0.05] }); }],
+  // close: 닫힘 = 반대로 1800 → 400 + 나무 톡
+  close: [200, (c, o, t) => { noise(c, o, t, 0.11, 'lowpass', 1800, 400, 0.2, 0.7, 0.1, 0.01); tone(c, o, t + 0.1, 170, 100, 0.03, 0.14, { attack: 0.002, lp: 700, send: 0.04 }); }],
+  back: [160, (c, o, t) => { tone(c, o, t, 190, 120, 0.035, 0.2, { attack: 0.002, lp: 800, send: 0.05 }); noise(c, o, t, 0.06, 'lowpass', 1500, 600, 0.1, 0.6, 0.05, 0.005); }],
+  // error: 입력이 안 됨 = 세모파 두 음이 살짝 어긋나 맥놀이(330 · 311Hz), 로우패스로 둥글게
+  error: [260, (c, o, t) => {
+    tone(c, o, t, 330, 330, 0.16, 0.1, { type: 'triangle', attack: 0.01, lp: 900, send: 0.1 });
+    tone(c, o, t, 311, 311, 0.16, 0.1, { type: 'triangle', attack: 0.01, lp: 900, send: 0.1 });
+  }],
+  // pop: 말풍선 = 사인 600 → 1200 아주 짧게 + 작은 고음 종
+  pop: [120, (c, o, t) => { tone(c, o, t, 600, 1250, 0.045, 0.2, { attack: 0.002, lp: 3000, send: 0.1 }); bell(c, o, t + 0.03, N.E7, { g: 0.04, dec: 0.04, send: 0.2 }); }],
+  // keytap: 타자 = 4kHz 대역 노이즈 15ms(아주 작게, 연속으로 써도 거슬리지 않게)
+  keytap: [40, (c, o, t) => { noise(c, o, t, 0.018, 'bandpass', 4200, 3400, 0.09, 1.4, 0.02, 0.001); }],
+  // whoosh: 화면 전환 = 밴드 노이즈 500 → 4000 300ms, 리버브 많이
+  whoosh: [360, (c, o, t) => { noise(c, o, t, 0.3, 'bandpass', 500, 4000, 0.17, 1.1, 0.5, 0.12); }],
+  // tick: 시간이 흐름 = 아주 작은 나무 틱 1kHz
+  tick: [60, (c, o, t) => { tone(c, o, t, 1100, 900, 0.015, 0.08, { attack: 0.001, lp: 2500, send: 0.05 }); }],
+
+  // ── 일정 · 카드 ──
+  // slotPut: 칸에 일정 넣기 = 카드 끼우는 딸깍(노이즈 3000 → 1500) + 나무 260 → 130 + 작은 종 C6
+  slotPut: [260, (c, o, t) => {
+    noise(c, o, t, 0.04, 'bandpass', 3000, 1500, 0.24, 1, 0.08, 0.002);
+    tone(c, o, t + 0.008, 260, 130, 0.04, 0.26, { attack: 0.002, lp: 1000, send: 0.05 });
+    bell(c, o, t + 0.05, N.C6, { g: 0.13, dec: 0.14, send: 0.35 });
+  }],
+  slotRemove: [220, (c, o, t) => {
+    tone(c, o, t, 140, 240, 0.04, 0.2, { attack: 0.002, lp: 900, send: 0.04 });
+    noise(c, o, t + 0.02, 0.08, 'lowpass', 2200, 700, 0.14, 0.6, 0.06, 0.005);
+  }],
+  // cardFlip: 카드 뒤집기 = 노이즈 1200 → 4000 쓱 90ms + 끝에 톡
+  cardFlip: [200, (c, o, t) => { noise(c, o, t, 0.09, 'bandpass', 1200, 4000, 0.22, 0.9, 0.15, 0.01); tone(c, o, t + 0.09, 420, 260, 0.025, 0.14, { attack: 0.001, lp: 1600, send: 0.06 }); }],
+  // shine: 은박 반짝(SS 카드 등) = 높은 종 B6 · E7(디튠 두 겹) + 8~11kHz 노이즈 반짝 꼬리
+  shine: [700, (c, o, t) => {
+    [N.B6, N.E7, N.B7].forEach((f, i) => bell(c, o, t + i * 0.05, f, { g: 0.08, dec: 0.4, send: 0.9, pan: (i - 1) * 0.3, detune: 12, amps: [1, 0.25, 0.08] }));
+    noise(c, o, t + 0.05, 0.6, 'bandpass', 8000, 11000, 0.06, 3, 0.95, 0.1);
+  }],
+  // shutter: 카메라 셔터(3일차 카메라) = 짧은 노이즈 딸깍 두 번 70ms 간격 + 낮은 기계 툭
+  shutter: [220, (c, o, t) => {
+    noise(c, o, t, 0.022, 'bandpass', 2600, 2000, 0.34, 1.6, 0.06, 0.001);
+    tone(c, o, t + 0.01, 120, 80, 0.03, 0.18, { attack: 0.002, lp: 500, send: 0.02 });
+    noise(c, o, t + 0.07, 0.03, 'bandpass', 3200, 2200, 0.28, 1.6, 0.08, 0.001);
+  }],
+  // stamp: 대표 결재 도장 = 사인 90 → 50Hz 쿵 + 종이 노이즈(로우패스 900)
+  stamp: [300, (c, o, t) => {
+    tone(c, o, t, 95, 48, 0.12, 0.5, { attack: 0.003, lp: 400, send: 0.15 });
+    noise(c, o, t, 0.06, 'lowpass', 1200, 500, 0.24, 0.7, 0.1, 0.002);
+    noise(c, o, t + 0.09, 0.08, 'bandpass', 2400, 1500, 0.06, 0.8, 0.08, 0.01);
+  }],
+
+  // ── 성장 · 관계 ──
+  // statUp: 작은 수치 오름 = 사인 880 → 1320 짧게 + 종 E6
+  statUp: [200, (c, o, t) => { tone(c, o, t, 880, 1320, 0.06, 0.1, { attack: 0.003, lp: 4000, send: 0.15 }); bell(c, o, t + 0.05, N.E6, { g: 0.12, dec: 0.12, send: 0.35 }); }],
+  statDown: [220, (c, o, t) => { tone(c, o, t, 660, 440, 0.09, 0.16, { attack: 0.006, lp: 1800, send: 0.12 }); }],
+  // rankUp: 등급 오름 = 종 G5 C6 E6 G6 빠르게 + 은박 반짝 꼬리
+  rankUp: [900, (c, o, t) => {
+    [N.G5, N.C6, N.E6, N.G6].forEach((f, i) => bell(c, o, t + i * 0.055, f, { g: 0.24, dec: 0.25 + i * 0.07, send: 0.6, pan: (i - 1.5) * 0.12, detune: 6 }));
+    noise(c, o, t + 0.25, 0.45, 'bandpass', 7000, 10000, 0.05, 2.5, 0.9, 0.08);
+  }],
+  // levelUp: 매니저 기술 단계 = 종 C5 · G5 두 음 뒤에 C6 E6 G6 함께(화음), 따뜻하게 길게
+  levelUp: [1000, (c, o, t) => {
+    bell(c, o, t, N.C5, { g: 0.26, dec: 0.25, send: 0.5 });
+    bell(c, o, t + 0.08, N.G5, { g: 0.26, dec: 0.25, send: 0.5 });
+    [N.C6, N.E6, N.G6].forEach((f, i) => bell(c, o, t + 0.18, f, { g: 0.17, dec: 0.7, send: 0.8, pan: (i - 1) * 0.2, detune: 5 }));
+    tone(c, o, t + 0.18, N.C4, N.C4, 0.6, 0.06, { attack: 0.15, lp: 900, send: 0.8 });
+  }],
+  // relUp: 호감도 · 신뢰도 오름 = 종 F5 → A5 느리게, 좌우로 벌림 + 낮은 사인 패드(따뜻함)
+  relUp: [800, (c, o, t) => {
+    bell(c, o, t, N.F5, { g: 0.22, dec: 0.35, send: 0.65, pan: -0.25, amps: [1, 0.28, 0.08] });
+    bell(c, o, t + 0.13, N.A5, { g: 0.24, dec: 0.45, send: 0.7, pan: 0.25, amps: [1, 0.28, 0.08] });
+    tone(c, o, t, N.F4, N.F4, 0.55, 0.05, { attack: 0.12, lp: 900, send: 0.7 });
+  }],
+  // relDown: 경계심 오름 · 관계 내림 = 종 A4 → F4 낮게, 배음 작게(어둡지만 무겁지 않게)
+  relDown: [700, (c, o, t) => {
+    bell(c, o, t, N.A4, { g: 0.2, dec: 0.3, send: 0.5, amps: [1, 0.18, 0.04] });
+    bell(c, o, t + 0.16, N.F4, { g: 0.2, dec: 0.4, send: 0.55, amps: [1, 0.18, 0.04] });
+  }],
+  // reward: 보상 받음 = 동전 틱 + 종 D6 · A6 반짝
+  reward: [600, (c, o, t) => {
+    bell(c, o, t, N.A6, { g: 0.14, dec: 0.07, send: 0.25, amps: [1, 0.7, 0.35] });
+    bell(c, o, t + 0.07, N.D6, { g: 0.22, dec: 0.3, send: 0.6 });
+    bell(c, o, t + 0.13, N.A6, { g: 0.18, dec: 0.4, send: 0.7, detune: 7 });
+  }],
+  // unlock: 새 기능 열림 = 노이즈 300 → 3000 올라감 + 종 E5 B5 E6 화음
+  unlock: [900, (c, o, t) => {
+    noise(c, o, t, 0.28, 'bandpass', 300, 3000, 0.14, 1, 0.5, 0.15);
+    [N.E5, N.B5, N.E6].forEach((f, i) => bell(c, o, t + 0.25 + i * 0.02, f, { g: 0.2, dec: 0.55, send: 0.8, pan: (i - 1) * 0.2 }));
+  }],
+  // trophy: 1위 · 시상 = great보다 큼: 패드 스웰 + 종 아르페지오 C5~C7 + 은박 꼬리, 약 1.6초
+  trophy: [1700, (c, o, t) => {
+    [N.C4, N.G4, N.E5].forEach((f, i) => tone(c, o, t, f, f, 0.9, 0.1 - i * 0.02, { type: i === 0 ? 'sawtooth' : 'sine', attack: 0.35, hold: 0.2, lp: 1200 + i * 300, send: 0.8 }));
+    [N.C5, N.E5, N.G5, N.C6, N.E6, N.G6, N.C7].forEach((f, i) => bell(c, o, t + 0.2 + i * 0.06, f, { g: 0.24, dec: 0.4 + i * 0.06, send: 0.75, pan: (i - 3) * 0.12, detune: 6 }));
+    noise(c, o, t + 0.6, 0.9, 'bandpass', 7000, 11000, 0.07, 2.5, 0.95, 0.15);
+  }],
+
+  // ── 하루 · 사건 ──
+  // dayStart: 아침 = 종 E5 G#5 B5 E6 천천히 올라감(업무폰 알람 느낌, 부드럽게)
+  dayStart: [900, (c, o, t) => { [N.E5, N.GS5, N.B5, N.E6].forEach((f, i) => bell(c, o, t + i * 0.11, f, { g: 0.22, dec: 0.3 + i * 0.05, send: 0.55, pan: (i - 1.5) * 0.15 })); }],
+  // dayEnd: 밤 = 낮은 종 G4 → D4 느리게 + 낮은 패드, 리버브 많이
+  dayEnd: [1300, (c, o, t) => {
+    bell(c, o, t, N.G4, { g: 0.24, dec: 0.6, send: 0.85, amps: [1, 0.25, 0.06] });
+    bell(c, o, t + 0.28, N.D4, { g: 0.24, dec: 0.8, send: 0.9, amps: [1, 0.25, 0.06] });
+    tone(c, o, t, N.G3, N.G3, 0.9, 0.05, { attack: 0.3, lp: 700, send: 0.9 });
+  }],
+  // weekStart: 새 주 = 종 C5 G5 C6 + 짧은 패드
+  weekStart: [900, (c, o, t) => {
+    [N.C5, N.G5, N.C6].forEach((f, i) => bell(c, o, t + i * 0.09, f, { g: 0.24, dec: 0.35 + i * 0.1, send: 0.6, pan: (i - 1) * 0.15 }));
+    tone(c, o, t, N.C4, N.C4, 0.5, 0.05, { attack: 0.15, lp: 900, send: 0.7 });
+  }],
+  // buzz: 폰 진동 = 네모파 150Hz를 로우패스 300으로, 120ms 켜짐 · 80ms 꺼짐 세 번
+  buzz: [700, (c, o, t) => { for (let i = 0; i < 3; i++) tone(c, o, t + i * 0.2, 150, 148, 0.1, 0.22, { type: 'square', attack: 0.01, hold: 0.02, lp: 300, send: 0.02 }); }],
+  // ring: 전화벨 = 종 B5 · E6 번갈아 네 번(가볍게), 두 묶음
+  ring: [1100, (c, o, t) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) bell(c, o, t + k * 0.5 + i * 0.06, i % 2 ? N.E6 : N.B5, { g: 0.15, dec: 0.08, send: 0.3, amps: [1, 0.3, 0.1] }); }],
+  // warn: 주의(체력 낮음 등) = 종 D5 두 번, 로우패스 느낌(배음 작게) — notify보다 어둡게
+  warn: [520, (c, o, t) => {
+    bell(c, o, t, N.D5, { g: 0.32, dec: 0.18, send: 0.45, amps: [1, 0.2, 0.05] });
+    bell(c, o, t + 0.16, N.D5, { g: 0.3, dec: 0.25, send: 0.5, amps: [1, 0.2, 0.05] });
+  }],
+  // heartbeat: 긴장(평가 전) = 사인 55Hz 쿵-쿵 두 번
+  heartbeat: [600, (c, o, t) => {
+    tone(c, o, t, 62, 45, 0.11, 0.55, { attack: 0.006, lp: 200, send: 0.1 });
+    tone(c, o, t + 0.2, 58, 42, 0.14, 0.42, { attack: 0.006, lp: 200, send: 0.1 });
+  }],
+  // applause: 박수 = 대역 노이즈 짧은 짝 소리 40개를 1.4초에 흩뿌림, 가운데가 가장 큼
+  applause: [1600, (c, o, t) => {
+    for (let i = 0; i < 40; i++) {
+      const at = Math.pow(Math.random(), 0.8) * 1.4;
+      const g = 0.2 * Math.sin(Math.PI * Math.min(1, at / 1.4)) + 0.05;
+      noise(c, o, t + at, 0.03, 'bandpass', rnd(1500, 2600), rnd(1200, 2000), g, 1.2, 0.4, 0.001);
+    }
+  }],
+  // cheer: 환호 = 노이즈 900 → 1400 부풀었다 줄어듦 1.2초 + 가벼운 박수
+  cheer: [1500, (c, o, t) => {
+    noise(c, o, t, 1.2, 'bandpass', 900, 1400, 0.18, 0.8, 0.6, 0.4);
+    noise(c, o, t + 0.1, 1.1, 'bandpass', 2000, 2600, 0.09, 1, 0.6, 0.35);
+    for (let i = 0; i < 18; i++) noise(c, o, t + 0.2 + Math.random() * 1, 0.03, 'bandpass', rnd(1600, 2600), 1500, 0.1, 1.2, 0.4, 0.001);
+  }],
 };
+
+
+/** 실제로 소리가 난 횟수. 같은 클릭에 소리가 두 번 나지 않게 비교하는 데만 쓴다. */
+let played = 0;
+let lastPlayAt = -Infinity;
+export const playedCount = (): number => played;
+
+/** waitMs 뒤에 재생하되, 부른 때(15ms 전부터)와 그 사이에 다른 소리가 났으면 건너뜀(같은 화면 갱신에서 화면이 직접 낸 소리와 겹치지 않게). */
+export function playIfQuiet(name: SfxName, waitMs = 0): void {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  setTimeout(() => { if (lastPlayAt < t0 - 15) play(name); }, waitMs);
+}
 
 /** 소리 하나 재생. 꺼져 있거나 숨은 탭 · 자동화 브라우저 · 오디오 없음이면 조용히 끝. 던지지 않는다. */
 export function play(name: SfxName): void {
@@ -225,6 +447,71 @@ export function play(name: SfxName): void {
     if (!gate.pass(name, performance.now(), r[0])) return;
     const c = ensure();
     if (!c || !dry || !wet || c.state === 'closed') return;
-    r[1](c, { dry, wet }, c.currentTime + 0.01);
+    r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
+    played++; lastPlayAt = performance.now();
   } catch { /* 소리는 없어도 게임은 그대로 */ }
+}
+
+/** 레시피 길이(ms) — 시험 · 미리 듣기용. */
+export const sfxLength = (name: SfxName): number => RECIPE[name]?.[0] ?? 0;
+
+// 전역 입력: ① 클릭 — data-sfx="이름"이 먼저, 없으면 sfx-map.ts 규칙(스위치는 켬/끔). 눌린 직후 화면이 직접 낸 소리가 있으면(chat-opt · DayHand 버튼 등) 건너뜀.
+// ② 눌러도 안 되는 버튼(disabled)을 누르면 locked. ③ 글 입력 칸에서 키를 치면 keytap(같은 소리 80ms 제한이 알아서 솎음).
+if (typeof document !== 'undefined') {
+  const named = (v: string | null): SfxName | null => (v && (SFX_NAMES as readonly string[]).includes(v) ? (v as SfxName) : null);
+  document.addEventListener('click', (e) => {
+    try {
+      const t = e.target as Element | null;
+      if (!t || typeof t.closest !== 'function') return;
+      const before = played;
+      const sw = !!t.closest(TOGGLE_SEL);
+      setTimeout(() => {
+        try {
+          if (played !== before) return; // 화면이 이미 소리를 냄
+          const d = t.closest('[data-sfx]');
+          const n = (d && named(d.getAttribute('data-sfx'))) || (sw ? toggleSfx(t) : null) || sfxForClick(t);
+          if (n) play(n);
+        } catch { /* 무시 */ }
+      }, sw ? 30 : 0); // 스위치는 화면이 새 상태를 그린 뒤에 읽음
+    } catch { /* 무시 */ }
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    try {
+      const t = e.target as Element | null;
+      const el = t?.closest?.('button:disabled, input:disabled, textarea:disabled');
+      if (el && !el.closest(LOCKED_QUIET_SEL)) play('locked');
+    } catch { /* 무시 */ }
+  }, { capture: true, passive: true });
+  document.addEventListener('keydown', (e) => {
+    try {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as Element | null;
+      if (!t?.matches?.(TYPING_SEL) || (t as HTMLInputElement).readOnly || (t as HTMLInputElement).disabled) return;
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process') play('keytap'); // Process = 한글 조합 중
+    } catch { /* 무시 */ }
+  }, { capture: true, passive: true });
+}
+
+/** 개발용: 소리 하나를 오프라인으로 그려 AudioBuffer로(미리 듣기 파일 만들기). 실제 재생 길과 같은 압축 · 리버브 · 마스터. */
+export async function renderSfx(name: SfxName, sampleRate = 44100, vol = 0.6): Promise<AudioBuffer | null> {
+  const r = RECIPE[name];
+  if (!r || typeof OfflineAudioContext === 'undefined') return null;
+  const c = new OfflineAudioContext(2, Math.ceil(sampleRate * (r[0] / 1000 + 1.1)), sampleRate);
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -24; comp.knee.value = 18; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+  const m = c.createGain(); m.gain.value = masterGain(vol) * 4; // 파일로 들을 때는 조금 크게(약 -6 dBFS)
+  comp.connect(m); m.connect(c.destination);
+  const d = c.createGain(); d.connect(comp);
+  const len = Math.floor(sampleRate * 1.0);
+  const ir = c.createBuffer(2, len, sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const a = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { lp += (Math.random() * 2 - 1 - lp) * 0.35; a[i] = lp * Math.pow(1 - i / len, 2.6) * 1.6; } }
+  const conv = c.createConvolver(); conv.buffer = ir;
+  const w = c.createGain(); w.gain.value = 0.22; w.connect(conv); conv.connect(comp);
+  const keep = noiseBuf;
+  noiseBuf = c.createBuffer(1, sampleRate, sampleRate);
+  const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  r[1](c as unknown as AudioContext, trimmed(c, { dry: d, wet: w }, name), 0.02);
+  const out = await c.startRendering();
+  noiseBuf = keep;
+  return out;
 }

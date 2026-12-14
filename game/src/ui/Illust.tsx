@@ -1,5 +1,4 @@
-// 큰 일러스트 한 장. 파일이 없거나 못 불러오면 fallback(도트 얼굴)을 그대로 돌려줌.
-// 움직임 줄이기 · 「그림 움직임 끄기」: 움직이는 WebP는 멈출 수 없어 정지 그림(cutout-web)으로 바꿔 보임(still-frame.ts).
+// 픽셀 상반신과 정지 그림을 지원한다.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { portraitUrl } from './Face';
@@ -51,7 +50,7 @@ export function useIllust(id: string, mood?: string): string | null {
 export function IllustImg({ src, onFail }: { src: string; onFail?: () => void }) {
   const { still, url } = useArtSrc(src, onFail);
   if (!url) return null;
-  return <img class="illust-img" src={url} alt="" aria-hidden="true" decoding="async" {...(still ? {} : { loading: 'lazy' as const, onError: onFail })} />;
+  return <img class="illust-img" style={{imageRendering:"pixelated"}} src={url} alt="" aria-hidden="true" decoding="async" {...(still ? {} : { loading: 'lazy' as const, onError: onFail })} />;
 }
 
 /** 일러스트가 있으면 그것(class 감싼 칸), 없으면 fallback. */
@@ -67,5 +66,5 @@ export function ChatFace({ id, mood, fallback, zoom = 1 }: { id: string; mood?: 
   const c = faceCrop(id, mood, undefined, undefined, zoom);
   const [bad, setBad] = useState<string | null>(null);
   if (!c || bad === c.src) return <>{fallback}</>;
-  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style} alt="" aria-hidden="true" decoding="async" onError={() => setBad(c.src)} /></span>;
+  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style+';image-rendering:pixelated'} alt="" aria-hidden="true" decoding="async" onError={() => setBad(c.src)} /></span>;
 }

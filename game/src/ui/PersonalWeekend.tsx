@@ -1,3 +1,5 @@
+import {firstSunday,sunday,sundayEvening,ticketThread} from '../core/day7';
+import {lunchThread,saturday,saturdayMorning} from '../core/day6';
 import {useRef,useState,useLayoutEffect} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
@@ -25,7 +27,10 @@ function Meter({a,s}:{a:Activity;s:GameState}){
   const pct=target?(xp-base)/(target-base):1;
   return <><small>Lv.{lv}</small><span class="we-rail" aria-label={xp+' 경험'}>{Array.from({length:10},(_,i)=><i key={i} class={i<Math.round(10*pct)?'lit':''}/>)}</span></>;
 }
-export function PersonalWeekend({s,run}:{s:GameState;run:(f:(x:GameState)=>void)=>void}){
+export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;s:GameState;run:(f:(x:GameState)=>void)=>void}){
+  const morning=saturdayMorning(s);
+  const ticket=sundayEvening(s)?ticketThread(s):undefined;
+  const lunch=morning?lunchThread(s):undefined;
   const day=s.day, w=weekendInfo(s),half=w.am?'pm':'am',label=w.am?'오후':'오전';
   const fixed=w.pm?undefined:meeting(s,day,half),later=!w.am?meeting(s,day,'pm'):undefined;
   const list=activities(s);
@@ -69,7 +74,13 @@ export function PersonalWeekend({s,run}:{s:GameState;run:(f:(x:GameState)=>void)
     <div class="we-room-art" style={{backgroundImage:art('room')}}/>
     <div class="we-pad">
       <div class="we-line"><em>{w.pm?'PM 06:00':w.am?'PM 02:00':'AM 10:32'}</em><button onClick={()=>set('week')}>주간표　›</button></div>
-      <h2>매니저의 방</h2><p aria-live="polite">{w.result??'오랜만에 알람 없이 눈을 떴다.'}</p>
+      <h2>매니저의 방</h2><p aria-live="polite">{w.result??(morning?saturday.wake:firstSunday(s)?sunday.wake:'오랜만에 알람 없이 눈을 떴다.')}</p>
+      {morning&&openRoom&&!lunch?.chosen.length&&<button class="we-lunch" onClick={()=>openRoom('group')}>
+        <em>LINK</em><b>단체 대화방 · 점심 투표</b><span>선택 사항 ›</span>
+      </button>}
+      {ticket&&openRoom&&!ticket.chosen.length&&<button class="we-lunch we-ticket" onClick={()=>openRoom('T20')}>
+        <em>LINK</em><b>안준희<small>{ticket.read?'연습실 정기권':sunday.question}</small></b><span>{ticket.read?'이어서':'읽기'} ›</span>
+      </button>}
       {(['am','pm'] as const).map(h=>{
         const item=meeting(s,day,h)??(half===h?chosen:undefined);
         return <button class="we-time" key={h} disabled={!!w[h]||(!item&&half!==h)}

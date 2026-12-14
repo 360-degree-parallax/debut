@@ -9,6 +9,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
+import {ticketThread} from './core/day7';
 import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
@@ -198,13 +199,13 @@ function onIdol(st: GameState, changes: IdolChange[]) {
   }
 }
 
-/** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 뉴스 한 줄, 미룬 급한 일은 브리핑 한 줄. */
+/** 아침 손패: 시한 지난 카드 정리 · 새 카드. 놓친 기회는 POST 알림, 미룬 급한 일은 브리핑 한 줄. */
 function handMorning(st: GameState) {
   const n = ensureHand(st, R);
   ensureFixedOffer(st, R); // 새 저장 DAY 6: 첫 외부 섭외 제안 보장(DEC-117)
   sjSync(st, R); // 표승재 이벤트: 고른 답 기록 · 때가 된 후속 한 번
   st.briefing.push(...n.lines);
-  n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text, read: false }));
+  n.news.forEach((text, i) => st.inbox.push({ id: `d${st.day}:lost${i}`, day: st.day, minute: st.minute, channel: 'system', from: 'system', to: 'manager', text, read: false }));
 }
 
 let monthNews: string[] = [];
@@ -218,7 +219,9 @@ function endDayWithBriefing(st: GameState) {
   const cpWas = st.checkpoint.done;
   settlePlan(st,R);
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
+  const sundayMessage=st.day===6?ticketThread(st):undefined;
   endDay(st, R, F, hooks);
+  if(sundayMessage&&st.day===7)sundayMessage.read=true;
   const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];
   idolNews = [];
   openingNews = [];

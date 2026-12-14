@@ -9,3 +9,9 @@ declare module 'virtual:bgm' {
   const list: string[];
   export default list;
 }
+
+declare module 'virtual:art-sm' {
+  /** 작은 판이 있는 그림: public/ 기준 원본 경로 → `이름.sm.webp`의 너비(px). tools/art-plugin.mjs가 빌드 때 만듦(만드는 법 tools/make-small-images.py). */
+  const widths: Record<string, number>;
+  export default widths;
+}

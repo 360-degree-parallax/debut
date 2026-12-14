@@ -1,3 +1,7 @@
+import {openTicket,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
+import {SundayTicket,TicketAnswers} from './SundayTicket';
+import {lunchThread,pollId,saturday,saturdayMorning,startLunch} from '../core/day6';
+import {SaturdayPoll} from './SaturdayPoll';
 import {advanceFriday,friday,fridayThread} from '../core/day5';
 import {WeekendInvite} from './PersonalWeekend';
 import {firstContact} from '../core/tutorial-b';
@@ -55,12 +59,16 @@ export { waitingCount as chatWaiting } from '../core/chat';
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
 export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [tab, setTab] = useState<LinkTab>(s.day===0||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
+  const [tab, setTab] = useState<LinkTab>(s.day===0||saturdayMorning(s)||sundayEvening(s)||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
   useEffect(() => { if (want) { setRoom(want.room); setCard(null); setFromHome(!!want.home); } }, [want?.n]);
   useEffect(() => { if (reset) { setRoom(null); setCard(null); setFromHome(false); } }, [reset]);
   const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
+  useEffect(()=>{
+    if(saturdayMorning(s)&&!lunchThread(s))run(startLunch);
+    if(reset&&(saturdayMorning(s)||sundayEvening(s)))setTab('chats');
+  },[s.day,reset]);
   const open = chatOpen(s, R);
   const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
   const cardEl = card && isMember(s, card)
@@ -73,7 +81,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   }}/>;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink run={run} page={fan.chosen.length} back={leave}/>;
-  if (room && (room !== 'group' || !groupLocked)) return <><Room s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
   return (
@@ -117,7 +125,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     const hideFrom = typing?.id === t.id ? t.lines.length - typing.hide : Infinity;
     const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
     if (isFolded) folded++;
-    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, folded: isFolded }); });
+    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   const aiLines = isMember(s, room) ? aiLog(s, room) : [];
@@ -144,11 +152,37 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   const closed = isMember(s, room) && isClosed(s, room);
   const unread = unreadMine(out, closed ? (s.chat?.closed[room] ?? 0) * 1440 : undefined); // 내 말풍선 옆 「1」: 상대가 아직 답하지 않음(닫힌 LINK로 보낸 말은 계속 남음)
   // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)
+  const sunThread=room==='T20'&&sundayEvening(s)?ticketThread(s):undefined;
+  const pendingTicket=!!sunThread&&!sunThread.chosen.length;
+  // 이번에 연 정기권 대화는 마지막 말풍선까지 독립적으로 보여 준다.
+  // 방을 나갔다 들어오면 원래 기다리던 답장을 그대로 이어갈 수 있다.
+  const [openedTicket,setOpenedTicket]=useState(pendingTicket);
+  useEffect(()=>{if(pendingTicket)setOpenedTicket(true)},[pendingTicket]);
+  const inTicket=!!sunThread&&(pendingTicket||openedTicket);
   const fresh = unreadCount(s, room) + msgs.filter((m) => !m.read && !m.incident).length + (prof && !prof.seen ? 1 : 0);
   useEffect(() => {
-    if (fresh) run((x) => { act.chat.read(x, room); for (const m of x.inbox) if (!m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)) m.read = true; });
-  }, [room, fresh]);
-  useEffect(() => { logRef.current?.scrollTo?.({ top: logRef.current.scrollHeight }); }, [out.length, typing?.id]);
+    if (fresh||sunThread?.lines.length===1) run((x) => {
+      if(sunThread)openTicket(x);
+      act.chat.read(x, room); for (const m of x.inbox) if (!m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)) m.read = true; });
+  }, [room, fresh, sunThread?.lines.length]);
+  const [votedHere,setVotedHere]=useState(false);
+  const poll=room==='group'&&saturdayMorning(s)?lunchThread(s):undefined;
+  useEffect(()=>{
+    const log=logRef.current;
+    if(!log)return;
+    const first=inTicket&&log.querySelector(pendingTicket?'.ticket-start':'.ticket-reply');
+    if(first){
+      log.scrollTop+=first.getBoundingClientRect().top-log.getBoundingClientRect().top;
+      return;
+    }
+    const start=poll&&log.querySelector('.lunch-start');
+    const card=start&&log.querySelector('.lunch-poll');
+    if(!start||!card){log.scrollTop=log.scrollHeight;return}
+    // 작은 화면에서도 두 선택지를 함께 보여 준다. 선택 후에는 결과와 대화 첫 줄부터 읽는다.
+    const origin=log.getBoundingClientRect().top-log.scrollTop;
+    const top=(poll.chosen.length?card:start).getBoundingClientRect().top;
+    log.scrollTop=Math.max(top,card.getBoundingClientRect().bottom-log.clientHeight+8)-origin;
+  },[room,out.length,typing?.id,poll?.chosen.length,pendingTicket]);
   // 효과음: 방을 연 시점의 말풍선은 기록만(연 기록 · 접힌 대화는 소리 없음), 그 뒤 새로 생긴 멤버 말풍선마다 한 번
   const heard = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -235,7 +269,18 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} /* 얼굴은 말하는 사람이 바뀌거나 날짜가 바뀔 때(알림 줄은 묶음을 안 끊음, 내가 말하면 끊김) */ />
+              {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
+              {sunThread&&b.key===ticketId+'#'+(sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
+              {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
+              {b.meta===pollId ? <SaturdayPoll s={s} run={run} onVote={()=>setVotedHere(true)}/> :
+              <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />}
+              {pendingTicket&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
+              {pendingTicket&&b.thread?.id===ticketId&&b.kind==='photo'&&<>
+                <div class="sunday-inner">{sunday.after.map(line=><p key={line}>{line}</p>)}</div>
+                <TicketAnswers run={run}/>
+              </>}
+              {poll&&(votedHere||!poll.chosen.length)&&b.key===pollId+'#'+(saturday.before.length+1)&&
+                <div class="lunch-inner">{saturday.inner.map(line=><p key={line}>{line}</p>)}</div>}
             </Fragment>
           );
         })}
@@ -253,8 +298,9 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         </>}
       </div>}
       {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
-      {(opts.length > 0 || incs.length > 0) && (
+      {!inTicket && (opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">
+          {sunThread && waiting && opts.length>0 && <small>이전 톡에 답장 · {waiting.lines.at(-1)?.text}</small>}
           {incs.map((inc) => (
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
@@ -290,7 +336,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         </div>
       )}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
-      <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />
+      {!inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
   );
 }
@@ -304,22 +350,24 @@ const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system'
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
+  const pass=b.kind==='photo'&&b.thread?.id===ticketId;
   const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';
   const mine = b.from === 'manager';
   const who = mine ? '' : b.msg ? (isMember(s, b.from) ? roomName(s, b.from) : '알림') : b.meta && b.from === 'junk' ? b.meta : roomName(s, b.from);
   const head = !prev || isNote(prev) || prev.from !== b.from;
   const tail = !next || isNote(next) || next.from !== b.from;
-  const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span> : null;
+  const clock=b.thread?.id===pollId && b.meta==='lunch-reply'?10*60+32:b.at;
+  const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
   const aiTail = !mine && b.ai !== undefined && (tail || next?.ai === undefined); // AI 답 묶음의 마지막 말풍선에만 AI · 신고 한 번
   return (
-    <div class={`brow ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
+    <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
-        {captured ? <FridayCapture sent/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-        {captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
+        {pass||captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
       {!mine && (aiTail ? <span class="b-side">{time}<AiMark member={b.from} id={b.ai!} text={b.text} /></span> : time)}
     </div>

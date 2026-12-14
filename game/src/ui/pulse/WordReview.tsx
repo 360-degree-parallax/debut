@@ -10,7 +10,7 @@ import './word-review.css';
 
 type Run = (f: (x: GameState) => unknown) => void;
 type Selection = { proof?: Proof; choice?: DraftChoice };
-type Props = { s: GameState; run: Run; uid: string; back: () => void; origin?: string };
+type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
 
 // 미확정 선택만 같은 플레이 세션에서 복원한다. 획득한 단서는 수첩에 저장한다.
 const pending = new WeakMap<GameState, Map<string, Selection>>();
@@ -25,7 +25,7 @@ export function WordReview(props: Props) {
   return <Editor key={props.uid + version} {...props} version={version} changedDraft={changed} />;
 }
 
-function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
+function Editor({ pulseEditor, s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
   const plan = reviewPlan(s, uid)!;
   const key = uid + version;
   const held = s.feed?.tasks.find(t => t.uid === uid)?.heldReview;
@@ -74,8 +74,15 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: 
   }
   const labels = { ok: '원문 게시하기', fix: '수정안 게시하기', block: '게시하지 않고 종료' };
   const changed = choice === 'fix' && source;
+  const lastSelection = useRef(selection);
+  useLayoutEffect(() => {
+    if (pulseEditor && selection.choice && lastSelection.current !== selection) {
+      body.current?.querySelector('.wr-preview')?.scrollIntoView({block:'nearest'});
+    }
+    lastSelection.current = selection;
+  }, [selection, pulseEditor]);
   return <div class="wr" data-review={uid}>
-    <div class="wr-top"><button onClick={back}>‹　{origin}</button><button onClick={() => setWord(-1)}>☰　업무수첩</button></div>
+    <div class="wr-top"><button onClick={back}>‹　{origin}</button>{pulseEditor && <b>멤버 글 검수</b>}<button onClick={() => setWord(-1)}>{pulseEditor ? '수첩' : '☰　업무수첩'}</button></div>
     <div class="wr-body" ref={body}>
       {notice && <p role="status">{notice}</p>}
       <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
@@ -96,7 +103,7 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: 
           </div>
         </div>)}</div>
       {source ? <div class="wr-page"><div class="wr-row"><strong>✓ 대조 완료</strong><small>{source.from}</small></div><b>{source.title}</b>{source.memo}</div>
-        : <p class="wr-hint">확인할 단어를 누르면 수첩 기록과 대조할 수 있어요.</p>}
+        : <p class="wr-hint">{pulseEditor ? (cut ? '사진이나 단어를 눌러 수첩과 대조해 보세요.' : '단어를 눌러 수첩과 대조해 보세요.') : '확인할 단어를 누르면 수첩 기록과 대조할 수 있어요.'}</p>}
       {choice && <div class="wr-preview pu-publish" aria-live="polite">{choice === 'block' ? '이 글은 공개하지 않고 검토를 끝내요.' :
         <><small>공개 미리보기　/　{changed ? '수정안' : '원문'}</small>「{plan.publish[choice]}」</>}</div>}
       {error && <p role="alert">{error}</p>}
@@ -105,7 +112,7 @@ function Editor({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: 
       <div class="wr-choices">{(['ok','fix','block'] as const).map((c,i) =>
         <button key={c} aria-pressed={choice === c} disabled={c === 'fix' && !source} onClick={() => update({proof, choice:c})}>
           {['원문 유지', source ? '수정안' : '수정 잠김', '게시 안 함'][i]}</button>)}</div>
-      <small>기한까지 미결정 시 원문 자동 공개</small>
+      <small>{pulseEditor ? '보류해도 기한이 지나면 원문이 올라가요.' : '기한까지 미결정 시 원문 자동 공개'}</small>
       <div class="wr-submit"><button class="wr-hold" onClick={hold}>보류</button>
       <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button></div>
     </div>
