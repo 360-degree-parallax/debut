@@ -2,6 +2,7 @@
 // 탭: 회사 장부 · 정산서(데뷔 뒤) · 대표 보고 · 이달의 아이돌 · 목표 장부.
 // 숨김: 대표 성향 이름 · 관계 숫자 · 기질 · 포텐은 글에 넣지 않는다. 성향은 대표의 첫 질문으로만 드러남(manager-company §15-1).
 // 숫자는 config/rules.json notebook(가안), 글 · 분류 · 목표는 data/notebook.json(가안).
+import { teamSize } from './opening';
 import nbJson from '../../data/notebook.json';
 import tasksJson from '../../data/tasks.json';
 import type { Rules } from './config';
@@ -258,7 +259,7 @@ export function goalMet(st: GameState, g: GoalDef, R: Rules): boolean {
   const need = R.company.goalNeeds[g.id] ?? {};
   switch (g.kind) {
     case 'debut': return debuted;
-    case 'trainees': return st.members.length >= R.notebook.trainees;
+    case 'trainees': return st.members.length >= teamSize(st, R);
     case 'incident': return st.incidents.some((i) => i.status === 'done') || !!st.week?.incidents.some((i) => i.status === 'done');
     case 'black': return Object.values(st.settle ?? {}).some((t) => t.black);
     case 'stat': {
@@ -298,7 +299,7 @@ export function judgeGoals(st: GameState, R: Rules): Set<string> {
 function goalsNow(st: GameState, R: Rules, repDay: number): MonthReport['goals'] {
   judgeGoals(st, R);
   const debuted = isDebuted(st);
-  const n = R.notebook.trainees;
+  const n = teamSize(st, R);
   return GOALS.map((g) => {
     const at = st.goals![g.id];
     const label = g.kind === 'trainees' ? `${g.label.replace('{n}', String(n))} (지금 ${st.members.length}명)` : g.label;

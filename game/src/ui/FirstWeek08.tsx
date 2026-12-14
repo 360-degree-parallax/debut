@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import type {Job,StudioState} from '../core/studio';
 import {issue} from '../core/studio';
+import {studies} from '../core/week-plan';
 import {firstWeekend,introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
 import {FaceCrop} from './DayParts';
 import {WeekGrid} from './WeekGrid';
@@ -64,7 +65,7 @@ export function Weekend08({s,run}:SceneProps){
    {['오전','오후'].map((time,i)=>{
      const index=(sat?0:2)+i;
      const selected=s.firstWeek08!.personal[index]||'휴식';
-     return <section key={time}><b>{time}</b><div class="fw8-actions">{[...days[index]!,'휴식'].map(label=>
+     return <section key={time}><b>{time}</b><div class="fw8-actions">{[...days[index]!,'휴식',...studies.map(x=>x.label)].map(label=>
        <button key={label} aria-pressed={selected===label} onClick={()=>run(x=>{
          if(x.day===day&&firstWeekend(x))x.firstWeek08!.personal[index]=label;
        })}>{label}</button>)}</div></section>

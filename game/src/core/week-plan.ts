@@ -3,7 +3,9 @@ import type { GameState } from './model';
 import type { Rules } from './config';
 import type { TaskResult } from './tasks';
 import { applyEvent, type Delta } from './events';
-import { skillLevel } from './manager';
+import { XP_BASE } from './tasks';
+import { firstWeekend } from './first-week08';
+import { skillLevel, SKILL_NAME } from './manager';
 import { dayJobs, timetable, type Half } from './week-grid';
 import { draft, participants, jobCost, type Job, type StudioState } from './studio';
 import { won } from './ledger';
@@ -26,11 +28,25 @@ export interface WeekPlan {
 export function personalDay(s:GameState,day=s.day) {
   return day>=7 && !!s.firstWeek08 && !!s.calendar && s.company.debutDay==null && s.mode==='active' && weekday(day,s.calendar)>=5;
 }
+export const studySkills = ['route','health','coach','negotiate','observe'] as const;
+export const studies = studySkills.map(skill => ({skill, label: SKILL_NAME[skill]+' 학습', xp: XP_BASE}));
+
+// 슬롯마다 완료 이벤트 한 번만 적용. 편집하거나 TEAM을 보는 동안에는 경험치 변화가 없다.
+export function completeStudy(s: GameState, R: Rules, half: Half) {
+  const first = firstWeekend(s);
+  if (!first && (!personalDay(s) || s.studio?.day !== s.day)) return false;
+  const index = (weekday(s.day,s.calendar!) === 5 ? 0 : 2) + Number(half === 'pm');
+  const label = first ? s.firstWeek08!.personal[index] : s.studio?.personal?.[key(s.day%7,half)];
+  const item = studies.find(x=>x.label===label);
+  if (!item) return false;
+  return award(s,R,'study:'+s.day+':'+half,[{kind:'xp',skill:item.skill,by:item.xp}],item.label+' · 경험 +'+item.xp);
+}
+
 const choices=[['빵집','조조 영화'],['친구와 네 컷','음반점'],['빨래방','산책'],['라디오','동네 상영회']];
 export function personalChoices(s:GameState,day:number,half:Half){
   if(!personalDay(s,day))return [];
   const i=(weekday(day,s.calendar!)===5?0:2)+(half==='pm'?1:0);
-  return [...choices[i]!,'휴식'];
+  return [...choices[i]!,'휴식',...studies.map(x=>x.label)];
 }
 const halves: Half[] = ['am','pm'];
 const key = (day:number,h:Half) => day+'-'+h;
@@ -170,6 +186,7 @@ export function finishPersonalDay(s:GameState,R:Rules,day:number){
     (w.personal??={})[slot]=choice;
   }
   s.studio=w;
+  for(const h of halves)completeStudy(s,R,h);
   s.phase='night';
   return true;
 }
