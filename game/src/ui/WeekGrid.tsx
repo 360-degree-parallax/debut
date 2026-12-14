@@ -1,7 +1,9 @@
+import {Fragment} from 'preact';
 import {shortIntro} from '../core/tutorial-b';
 import {Spotlight} from './TutorialB';
 import {placeJoint} from '../core/first-week08';
-import {personalDay,personalChoices,editCost,planScore} from '../core/week-plan';
+import {personalDay,editCost,planScore} from '../core/week-plan';
+import {people} from '../core/weekend';
 import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect} from 'preact/hooks';
 import {R,F} from '../game';
@@ -51,11 +53,14 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     if(body)body.scrollTop=pick?0:saved.current;
   },[!!pick,job?.task,confirm]);
   function close(){finishEdit?.();setPick(null);select(null);setConfirm(false)}
-  const filled=(pm?1:0)+Object.keys(w.personal??{}).length+days.reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
+  const split=personalDay(s,w.week*7+5)||firstWeekend(s,w.week*7+5);
+  const count=split?10:14;
+  const filled=(pm?1:0)+days.slice(0,count/2).reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore(w.plan);
   if(!pick)return <div class={'wg'+((pm||fixedAM)&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
-    <header><b>{w.week+1}주차　{w.week?ST.goals[w.goal]:guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{filled} / {s.firstWeek08&&!w.week?10:14}</small></header>
+    <header><b>{w.week+1}주차　{w.week?ST.goals[w.goal]:guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
+    {split&&s.day>=2&&<div class="we-rail" aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} class={i<filled?'lit':''}/>)}</div>}
     {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
       ask?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
       <button onClick={()=>setAsk(false)}>취소</button><button class="wg-confirm" onClick={confirmPlan}>이대로 확정</button></>:
@@ -65,15 +70,17 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     {guided&&w.jobs.length<2&&<small>{!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'}</small>}
     {guide&&s.day===0&&!w.jobs.length&&<Spotlight target='.wg .current button[data-half="am"]' label="오전 일정 고르기"/>}
     <div class="wg-row wg-label"><span>DAY</span><span>오전</span><span>오후</span></div>
-    {days.map((rows,day)=><div key={day} class={'wg-row '+(day===today?'current':'')}>
+    {days.map((rows,day)=><Fragment key={day}>{split&&day===5&&s.day>=2&&<div class="we-offline">매니저 휴무<small>개인 시간은 당일 선택</small></div>}<div class={'wg-row '+(day===today?'current':'')}>
       <b>{String(w.week*7+day+1).padStart(2,'0')}<small>{day===today?'오늘':'월화수목금토일'[weekday(w.week*7+day,calOf(s,F))]}</small></b>
       {halves.map(half=>{
-        if(firstWeekend(s,w.week*7+day))return <div key={half} class="fw8-personal">개인 일정</div>;
-        if(personalDay(s,w.week*7+day)){
+        if(split&&day>=5){
+          if(s.day<2)return <div key={half} class="fw8-personal">개인 일정</div>;
           const current=w.personal?.[day+'-'+half];
-          return <button key={half} disabled={locked(day)} data-day={day} data-half={half} onClick={()=>setPick({day,half,index:-1})}>
-            <strong>{current??'＋'}</strong><small>개인 일정</small>
-          </button>;
+          const booked=people.find(p=>p.name===current);
+          return <button key={half} class={'we-slot '+(booked?'we-book':'')} disabled={day<today}
+            onClick={()=>{saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;setPick({day,half,index:-1})}}>
+            {booked?<><small>{half==='am'?'11:00':'14:00'}　약속</small><strong>{booked.name}</strong></>:<><span>☕︎</span>개인 시간</>}
+          </button>
         }
         if(day===today&&half==='am'&&pm)return <div key={half}><button disabled data-day={day} data-half={half}><strong>합동 연습</strong><small>완료</small></button></div>;
         if(day===today&&half==='pm'&&fixedAM)return <div class="fw8-personal" key={half}>연습 후 편성</div>;
@@ -91,20 +98,27 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
           </button>
         })}</div>
       })}
-    </div>)}
+    </div></Fragment>)}
     {!locked(today)&&<><small>{pm&&!w.jobs.length?"":blocked}</small><button class="wg-cta st-go" disabled={!!blocked} onClick={start}>{pm?'오후 일정 시작':fixedAM?'오전 연습 시작':'오늘 일정 시작'}　→</button></>}
   </div>;
   const {day,half,index}=pick;
-  if(personalDay(s,w.week*7+day))return <div class="wg wg-edit">
-    <header><button onClick={close}>‹ 주간 일정</button><b>{day===5?'토요일':'일요일'}　{labels[half]}</b></header>
-    <strong>매니저 개인 일정</strong>
-    {personalChoices(s,w.week*7+day,half).map(label=>{
-      const slot=day+'-'+half;
-      const updated={...w,personal:{...w.personal,[slot]:label}};
-      const c=editCost(s,w,updated,R);
-      return <button key={label} disabled={!!c.error} aria-pressed={w.personal?.[slot]===label} onClick={()=>{put(updated);close()}}>{label}　{c.error||c.text}</button>;
-    })}
-  </div>;
+  if(split&&day>=5){
+    const slot=day+'-'+half, reserved=w.personal?.[slot];
+    const other=w.personal?.[day+'-'+(half==='am'?'pm':'am')];
+    const book=(name?:string)=>{
+      const personal={...w.personal};
+      if(name)personal[slot]=name;else delete personal[slot];
+      put({...w,personal});close();
+    };
+    return <div class="wg wg-edit">
+      <header><button onClick={close}>‹ 주간 일정</button><b>{day===5?'토요일':'일요일'}　{labels[half]}</b></header>
+      <strong>주말 약속　{half==='am'?'11:00':'14:00'}</strong>
+      <small>약속이 없으면 당일에 자유롭게 활동할 수 있어요.</small>
+      {people.filter(p=>p.name!==other).map(p=><button key={p.id} aria-pressed={reserved===p.name}
+        onClick={()=>book(p.name)}>{reserved===p.name?'✓ ':''}{p.name}　{p.role}<small>{p.hint}</small></button>)}
+      {reserved&&<button onClick={()=>book()}>개인 시간으로 비우기</button>}
+    </div>;
+  }
   const old=days[day]?.[index]?.job;
   const future=day!==today;
   const abs=w.week*7+day;

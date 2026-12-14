@@ -15,6 +15,7 @@ import { SKILL_LABEL } from './labels';
 type Slots = Record<string, Job[]>;
 type Change = { slot: string; before: Job[]; after: Job[]; day: number };
 export interface WeekPlan {
+  weekdaysOnly?: boolean;
   original: Slots;
   edits: Change[];
   freeUsed: number;
@@ -75,8 +76,11 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);
-  next.plan={original,edits:[],freeUsed:0,excluded:{},completed:[]};
-  if(Object.keys(original).length===14)award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 14칸 사전 편성 · 동선 경험 획득');
+  const weekdaysOnly=personalDay(s,w.week*7+5);
+  next.plan={weekdaysOnly,original,edits:[],freeUsed:0,excluded:{},completed:[]};
+  const count=weekdaysOnly?10:14;
+  if(Object.keys(original).filter(k=>!weekdaysOnly||Number(k[0])<5).length===count)
+    award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   s.studio=next;
   return true;
 }
@@ -89,6 +93,7 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   for(const slot of new Set([...Object.keys(before),...Object.keys(after)])){
     const old=before[slot]??[], jobs=after[slot]??[];
     if(same(old,jobs))continue;
+    if([...old,...jobs].every(j=>j.task==='personal'))continue;
     changes.push({slot,before:old,after:jobs,day:s.day});
     const delay=w.week*7+Number(slot[0])-s.day;
     for(const j of old)if(j.card && s.post?.cases[j.card]?.status==='booked' &&
@@ -179,7 +184,10 @@ export function countOrder(s:GameState,r:TaskResult,before:Snapshot){
 }
 export function finishPersonalDay(s:GameState,R:Rules,day:number){
   if(!personalDay(s)||day!==s.day||s.phase!=='morning'||s.running||s.queue.length)return false;
+  const state=s.firstWeek08?.weekend;
+  if(state?.day===day&&!state.pm)return false;
   const w=draft(s,R);
+  if(w.plan)w.plan.weekdaysOnly=true;
   for(const h of halves){
     const slot=key(day%7,h), choice=w.personal?.[slot]??'휴식';
     const plan=w.plan;
@@ -192,8 +200,10 @@ export function finishPersonalDay(s:GameState,R:Rules,day:number){
   return true;
 }
 export function planScore(p:WeekPlan) {
-  const total=14-Object.keys(p.excluded).length;
-  const done=p.completed.filter(k=>!p.excluded[k]).length;
+  const weekdays=p.weekdaysOnly??Object.values(p.original).some(batch=>batch.some(j=>j.task==='personal'));
+  const counted=(k:string)=>!weekdays||Number(k[0])<5;
+  const total=(weekdays?10:14)-Object.keys(p.excluded).filter(counted).length;
+  const done=new Set(p.completed.filter(k=>counted(k)&&!p.excluded[k])).size;
   return {total,done,ratio:total?done/total:0};
 }
 export function settlePlan(s:GameState,R:Rules){

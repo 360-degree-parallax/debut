@@ -1,3 +1,4 @@
+import {WeekendInvite} from './PersonalWeekend';
 import {firstContact} from '../core/tutorial-b';
 import {tutPick} from '../core/tutscene';
 import {FirstNight} from './TutScene';
@@ -78,6 +79,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
         <h2>LINK</h2>
       </div>
       <LinkTabs s={s} tab={tab} setTab={setTab} />
+      {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
