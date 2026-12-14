@@ -1,1 +1,0 @@
-import{a as e,s as t,t as n}from"./vendor-TPuMKXFa.js";import"./Face-Kn-L_dCk.js";function r({id:r,kind:i,fallback:a}){let[o,s]=e(),c=`./roster/pixel/${i}/${r}.webp`;if(!/^T(?:0[1-9]|1[0-9]|2[0-4])$/.test(r)||o===c)return n(t,{children:a});let l=i===`portrait`?96:64;return n(`img`,{class:`roster-pixel`,src:c,alt:``,width:l,height:l,onError:()=>s(c)})}export{r as t};
