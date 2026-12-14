@@ -1041,3 +1041,10 @@ export function feedProject(st: GameState, R: Rules, job: string, member: string
   if (fan) addPost(st, R, { at: abs(st), kind: 'fan', author: fan.id, photo: null,
     text: copy.text, likes: likesFor(st, R, 'fan', mult), lines: copy.lines, signal: sig.id, sigId: sig.id });
 }
+
+/** 분량 논쟁에 대한 회사의 긴급 게시물. 정기 예약 글과 별도로 처리한다. */
+export function feedResponse(st: GameState, R: Rules, text: string, photo: string | null, lines: string[], mult: number) {
+  if (!feedOpen(st,R)) return;
+  addPost(st,R,{ at: abs(st), kind: 'official', author: 'official', photo, text,
+    likes: likesFor(st,R,'official',mult), lines: [...lines], signal: null });
+}

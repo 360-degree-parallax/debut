@@ -1,4 +1,6 @@
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
+import {currentResponse} from '../core/fandom-response';
+import {FandomResponse} from './FandomResponse';
 import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {Weekend08} from './FirstWeek08';
@@ -340,8 +342,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
   // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
   const field = currentField(s);
-  const fieldModal = field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
-  const anyModal = !!(field || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const response = currentResponse(s);
+  const fieldModal = response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
+  const anyModal = !!(fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
