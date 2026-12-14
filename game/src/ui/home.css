@@ -17,12 +17,13 @@
 .hm-day b { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--t-text); }
 .wrap.app .hm-note { display: inline-flex; align-items: center; gap: 6px; min-width: var(--tap); padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--t-text); font: inherit; font-size: var(--fs-sm); position: relative; cursor: pointer; }
 .wrap.app .hm-shop { position: relative; margin-left: auto; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--t-text); display: grid; place-items: center; cursor: pointer; }
-.hm-shop i { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #ff9db4; }
+.hm-shop i { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--t-day-orange); }
+.wrap.app .mtabs .bn, .hm-note .bn, .hm-n-side .bn { background: var(--t-day-orange); color: #18110e; }
 .hm-note .bn, .hm-note .bd { position: static; margin-left: 2px; }
 .wrap.app .hm-res { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: 0 var(--sp-4); border: 0; background: transparent; color: var(--t-text); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
 .hm-res > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
 .hm-res svg { color: var(--t-text-2); width: 16px; height: 16px; }
-.hm-dd { font-style: normal; color: var(--t-urgent); font-family: var(--font-num); }
+.hm-dd { font-style: normal; color: var(--t-day-orange); font-family: var(--font-num); }
 .hm-dd .nm, .hm-dd b { color: inherit; }
 
 /* 가운데(스크롤) */

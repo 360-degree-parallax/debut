@@ -15,12 +15,12 @@ dialog.chapter-turn button {
   -webkit-tap-highlight-color:transparent; touch-action:manipulation;
 }
 .chapter-turn span {
-  display:flex;align-items:center;gap:12px;color:#ffb38b;
+  display:flex;align-items:center;gap:12px;color:var(--t-day-orange);
   font:650 13px/1.4 var(--font-body);letter-spacing:.13em;
   animation:chapter-black 280ms 400ms ease-out both;
 }
 .chapter-turn span::before,.chapter-turn span::after {
-  content:'';width:24px;height:1px;background:#ffb38b75;
+  content:'';width:24px;height:1px;background:currentColor;opacity:.46;
 }
 .chapter-turn strong {
   font:600 clamp(18px,5.7vw,26px)/1.5 var(--font-body);

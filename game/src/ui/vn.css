@@ -72,7 +72,7 @@
 .sl-bar {position:absolute;top:max(9px,env(safe-area-inset-top));left:6%;right:4%;display:flex;align-items:center;gap:10px;z-index:2}
 .sl-clock {display:flex;align-items:baseline;white-space:nowrap;overflow:hidden;text-shadow:0 1px 4px #111;font:650 14px/1.4 var(--font-body);color:white}
 .sl-clock span {font:inherit;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sl-clock span:first-child {color:#ffb38b}
+.sl-clock span:first-child {color:var(--t-day-orange)}
 .sl-clock span+span:before {content:'|';font:inherit;color:#ffffffa8;margin:0 9px}
 .sl-clock span:last-child {flex-shrink:0}
 .sl-bar button,.sl-controls button,.sl-drawer>h2 button,.sl-drawer .sl-quote,.sl .vn-next,.sl .sl-leaf {border:0;background:transparent;color:inherit;padding:0;min-height:0;box-shadow:none}
@@ -103,7 +103,7 @@
 .sl-stats {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .sl-stats span {color:#c9c4c3;font-size:13px}
 .sl-stats strong {font-size:18px;color:white;margin-left:4px}
-.sl-check {display:inline-grid;place-content:center;border-radius:4px;background:#ffac7d;font-style:normal;font-weight:750;color:#201c1a;width:16px;height:16px;margin-right:10px;vertical-align:middle}
+.sl-check {display:inline-grid;place-content:center;border-radius:4px;background:var(--t-day-orange);font-style:normal;font-weight:750;color:#201c1a;width:16px;height:16px;margin-right:10px;vertical-align:middle}
 .sl-check.empty {border:1px solid #88838a;background:#363439}
 .sl time {display:inline-block;color:#c6bfbf;width:50px;font-size:13px}
 .sl-sheet>div+div:not(.sl-stats) {border-top:1px dashed #ffffff22;padding-top:1.5dvh}
@@ -112,18 +112,18 @@
 .sl-controls button:disabled {opacity:.55}
 /* 「.wrap.app * { min-width: 0 }」가 위 min-width를 지우므로 가로 44px을 다시 지킴(320폭 「‹ 이전」 37px → 44px) */
 .wrap.app .sl-controls button {min-width:var(--tap)}
-.sl-controls button[aria-pressed=true] {color:#ffa37a}
+.sl-controls button[aria-pressed=true] {color:var(--t-day-orange)}
 .sl-controls svg {vertical-align:-3px;margin-right:4px}
 .sl-progress {position:absolute;top:-7px;width:100%;height:2px;background:#353537}
-.sl-progress i {background:#ff9068;display:block;height:100%}
+.sl-progress i {background:var(--t-day-orange);display:block;height:100%}
 .sl .vn-chwrap {bottom:var(--bottom);overflow:auto;padding:0;overscroll-behavior:contain}
 .sl .vn-choices .choices {gap:8px}
 .sl .vn-choices .choices .choice {min-height:48px;background:#262429;color:#faf8f6;gap:8px;border:1px solid #46434a;border-radius:9px;padding:10px 12px}
 .sl .vn-choices .choices .choice .c-label {font-size:15px;font-weight:580;color:#faf8f6}
-.sl .vn-choices .choices:has(li + li) .choice .c-label:before {color:#ffa37a;content:counter(slch,decimal-leading-zero) '　'}
+.sl .vn-choices .choices:has(li + li) .choice .c-label:before {color:var(--t-day-orange);content:counter(slch,decimal-leading-zero) '　'}
 .sl-tags {display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:42%}
 .sl-tags span {color:#ff807c;font-size:13px;font-weight:650;line-height:1.35;white-space:nowrap}
-.sl .vn-choices .choices .choice:hover {border-color:#ff996d}
+.sl .vn-choices .choices .choice:hover {border-color:var(--t-day-orange)}
 .sl-drawer {position:absolute;inset:0;overflow:auto;padding:6%;background:#1c1b1e;z-index:6;color:#f6f3ef}
 .sl-drawer h2 {margin:6px 0 20px;display:flex;align-items:center;justify-content:space-between}
 .sl-drawer>h2 button,.sl-drawer .sl-quote {background:#302e32;border-radius:8px;font-size:14px;min-height:42px;padding:0 14px}
@@ -131,11 +131,11 @@
 .sl-drawer .nb-in {display:flex;flex-direction:column;min-height:0}
 .nb-leaf {border-top:1px solid #ffffff23;padding:14px 14px;margin:0 0 10px;border-radius:8px;background:#242327;color:#f5f3ef}
 .nb-leaf div {margin:10px 0}
-.nb-leaf small {display:block;color:var(--ink,#ffad84)}
+.nb-leaf small {display:block;color:var(--ink,var(--t-day-orange))}
 .nb-leaf time {color:#bcb6b8;margin-right:6px}
 .sl-drawer .sl-quote {width:100%;text-align:left;padding:10px 14px;margin-bottom:8px}
-.sl-quote b {margin-right:12px;color:#ffad84}
-.sl-quote[aria-current=true] {outline:1px solid #ffad84}
+.sl-quote b {margin-right:12px;color:var(--t-day-orange)}
+.sl-quote[aria-current=true] {outline:1px solid var(--t-day-orange)}
 .sl.vn-nolines .vn-chwrap {top:35%}
 @media(max-height:700px){
   .sl-base {--read-y:51%;--foot:66%}
