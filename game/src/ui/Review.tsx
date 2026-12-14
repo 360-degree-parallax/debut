@@ -1,4 +1,4 @@
-import { assigned, castingEncounter, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
+import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
 import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
@@ -146,10 +146,15 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
       {scene && <details class="rv-story" open>
         <summary><small>일정 확정 후 · {member?.name} × {s.members.find(m=>m.id===scene.peer)?.name}</small>
           <b>{scene.title}</b></summary>
-        {scene.lines.map((line,i)=>{
-          const split=line.indexOf('　');
-          return <p key={i}>{split<0?line:<><b>{line.slice(0,split)}</b>{line.slice(split)}</>}</p>;
-        })}
+        {scene.lines.map(dialogueLine)}
+        {scene.chosen ? <div class="rv-response" role="status">
+          <p><b>내 선택</b>　{scene.chosen.label}</p>
+          {scene.chosen.lines.map(dialogueLine)}
+        </div> : !rep.closed && <div class="rv-intervene" role="group" aria-label="매니저의 선택">
+          <b>어떻게 할까?</b>
+          {scene.options.map(o=><button key={o.id} onClick={()=>run(x=>interveneCasting(x,rep.month,extra,o.id))}>{o.label}</button>)}
+          <small>한 번만 선택할 수 있어요. 선택 없이 닫아도 일정은 그대로예요.</small>
+        </div>}
       </details>}
     </> : <>
       <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
@@ -165,4 +170,9 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
       <p class="hint">확정 후에는 바꿀 수 없어요. 건너뛰려면 확정하지 않고 노트북을 닫으세요.</p>
     </>}
   </section>;
+}
+
+function dialogueLine(line:string,i:number) {
+  const split=line.indexOf('　');
+  return <p key={i}>{split<0?line:<><b>{line.slice(0,split)}</b>{line.slice(split)}</>}</p>;
 }

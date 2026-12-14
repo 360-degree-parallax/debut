@@ -1,8 +1,9 @@
+import interventions from '../../data/casting-interventions.json';
 import encounters from '../../data/casting-pairs.json';
 import scripts from '../../data/project-casting.json';
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
-import { applyEvent, type Delta } from './events';
+import { applyEvent, type Contact, type Delta } from './events';
 import type { GameState } from './model';
 
 const config = rules.notebook.personalSettlement.value.casting;
@@ -82,8 +83,49 @@ export function castingEncounter(s:GameState,month:number,extra=false) {
     pair.startsWith(member+':') && s.processed.includes(encounterKey(pair)+id));
   if(!key) return;
   const [title,...lines]=encounters[key];
-  const peer=key.split(':')[1];
-  return {title,lines,peer};
+  const peer=key.split(':')[1]!;
+  const options=interventions[key];
+  const decision='personal:response:'+id+':';
+  const chosen=options.find(o=>s.processed.includes(decision+o.id));
+  return {title,lines,peer,member,options,chosen,decision};
+}
+
+// 대면 장면은 계약을 바꾸지 않는다. 응답은 해당 월의 열린 노트북에서 한 번만 받는다.
+export function interveneCasting(s:GameState,month:number,extra:boolean,choice:string,R:Rules=RULES) {
+  const scene=castingEncounter(s,month,extra);
+  if(!scene || !s.reports?.some(r=>r.month===month && !r.closed) ||
+     s.processed.some(id=>id.startsWith(scene.decision))) return false;
+  const option=scene.options.find(o=>o.id===choice);
+  if(!option) return false;
+  const {member:a,peer:b}=scene;
+  if(![a,b].every(id=>s.members.some(m=>m.id===id))) return false;
+  const effects=config.intervention;
+  const deltas:Delta[]=[];
+  const contacts:Contact[]=[];
+  switch(option.id){
+    case 'peer':
+    case 'lead': {
+      const member=option.id==='peer'?b:a;
+      deltas.push({kind:'mgr',member,axis:'rapport',by:effects.trust});
+      contacts.push({kind:'mgr',member,axis:'rapport'});
+      break;
+    }
+    case 'bridge':
+      deltas.push({kind:'pair',a,b,axis:'combi',by:effects.cooperation},
+        {kind:'pair',a,b,axis:'crack',by:effects.ease});
+      contacts.push({kind:'pair',a,b,axis:'combi'});
+      break;
+    case 'rival':
+      deltas.push({kind:'pair',a,b,axis:'battle',by:effects.rivalry});
+      contacts.push({kind:'pair',a,b,axis:'battle'});
+      break;
+    case 'cold':
+      deltas.push({kind:'pair',a,b,axis:'crack',by:effects.cold});
+      break;
+    default: return false;
+  }
+  return applyEvent(s,{id:scene.decision+option.id,day:s.day,minute:s.minute,kind:'personal_intervention',
+    deltas,contacts,memories:[],log:scene.title+' · '+option.label},R).applied;
 }
 
 type Action = 'repeat'|'return'|'share'|'first'|'regular';

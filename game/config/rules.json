@@ -422,6 +422,7 @@
           "severeGap": 2,
           "severeTrust": -2,
           "severeTension": 4,
+          "intervention": { "trust": 1, "cooperation": 1, "ease": -1, "rivalry": 2, "cold": 1 },
           "overlookedTrust": -1,
           "tension": 2,
           "repair": -2,
@@ -442,7 +443,7 @@
         ]
       },
       "status": "가안",
-      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응은 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
     },
     "suspects": {
       "value": [

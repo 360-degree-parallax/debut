@@ -138,3 +138,9 @@
 .rv-schedule>div>small{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
 .rv-schedule>div.is-today>small{color:var(--orange,#ff9066)}
 .wg .rv-schedule,.bk-week .rv-schedule{margin:0 0 4px}
+
+.rv-intervene,.rv-response{border-top:1px dashed var(--t-line-strong);margin-top:14px;padding-top:12px}
+.rv-intervene{display:grid;gap:8px}
+.rv-intervene button{min-height:44px;white-space:normal;word-break:keep-all;text-align:left;line-height:1.55;padding:10px 12px}
+.rv-intervene small{color:var(--t-muted)}
+.rv-response p:first-child{font-family:inherit;margin:0 0 12px}
