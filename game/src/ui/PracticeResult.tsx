@@ -20,11 +20,27 @@ export function PracticeMember({ row }: { row: Row }) {
       <span class="pr-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)} /> : <MemberFace id={row.id} size={44} />}</span>
       <strong>{row.name}</strong><Stat stat={row.top} />
     </summary>
-    <div class="pr-list">{row.stats.map((stat, i) => stat.tag ?
-      <div key={i}><button type="button" aria-expanded={selected?.change === stat.change} onClick={() => select(selected?.change === stat.change ? null : stat)}>
-        <Stat stat={stat} />
-      </button>
-        {selected?.change === stat.change && <div class="pr-observe"><b>{stat.label} 관찰 기록</b>{stat.note}</div>}
-      </div> : <Stat key={i} stat={stat} />)}</div>
+    <div class="pr-list">
+      <div class="pr-grid pr-heading"><span>능력치</span><span>등급</span><span>현재</span><span>변화</span><span>성장 폭</span></div>
+      {row.skills.map(({ label, grade, score, stat, next, target, progress }) => {
+        const open = !!stat && selected?.change === stat.change;
+        const line = <span class="pr-grid">
+          <span>{label}</span><b aria-label={grade + '등급'}>{grade}</b><strong>{score}</strong>
+          <span>{stat ? (stat.value > 0 ? '+' : '') + stat.value : '—'}</span>
+          {stat?.tag ? <span class="pr-tag" data-tier={stat.tag.index}>{stat.tag.label}</span> : <span>—</span>}
+        </span>;
+        if (!stat?.tag) return <div class="pr-static" key={label}>{line}</div>;
+        return <div key={label}>
+          <button type="button" aria-expanded={open} onClick={() => select(open ? null : stat)}>{line}</button>
+          {open && <div class="pr-observe">
+            <b>{label} 관찰 기록</b>{stat.note}
+            <div class="pr-next"><span aria-hidden="true"><i style={{ width: progress * 100 + '%' }} /></span>
+              {next && target !== null ? next + '등급까지 ' + (target === score ? '1점 미만' : (target - score) + '점') : '최고 등급'}
+            </div>
+          </div>}
+        </div>;
+      })}
+      {row.stats.filter(x => !row.skills.some(skill => skill.label === x.label)).map((stat, i) => <Stat key={i} stat={stat} />)}
+    </div>
   </details>;
 }

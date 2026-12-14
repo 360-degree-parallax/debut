@@ -2,7 +2,8 @@ import notes from '../../data/practice-notes.json';
 import { practiceTags } from '../../config/rules.json';
 import { SKILL_LABEL } from '../core/labels';
 import type { Change, GameState } from '../core/model';
-import { displayChange } from '../core/points';
+import { skillGrade } from '../core/grade';
+import { displayChange, points } from '../core/points';
 import { RULES } from '../core/config';
 
 export function growthTag(points: number) {
@@ -11,7 +12,7 @@ export function growthTag(points: number) {
   return { index, label: (['정체', '성장', '급성장'] as const)[index] };
 }
 
-export function practiceRows(id: string, members: Pick<GameState['members'][number], 'id'|'name'>[], changes: Change[]) {
+export function practiceRows(id: string, members: Pick<GameState['members'][number], 'id'|'name'|'skills'>[], changes: Change[]) {
   if (!/^d\d+:(practice_group|train_team4|train_joint|train_solo|train_variety|train_drill)[.:]/.test(id)) return [];
   return members.flatMap(m => {
     const stats = changes.flatMap<{change: Change; label: string; value: number; tag: ReturnType<typeof growthTag> | null; note: string}>(change => {
@@ -26,6 +27,25 @@ export function practiceRows(id: string, members: Pick<GameState['members'][numb
       return [{ change, label, value, tag, note }];
     });
     const top = stats.filter(x => x.tag).sort((a,b) => b.value - a.value)[0];
-    return top ? [{ ...m, stats, top }] : [];
+    if (!top) return [];
+    const skills = (Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[]).map(key => {
+      const label = SKILL_LABEL[key];
+      return { label, ...skillDetail(m.skills[key]), stat: stats.find(x => x.label === label) };
+    });
+    return [{ ...m, stats, top, skills }];
   });
+}
+
+
+export function skillDetail(value: number) {
+  const edges = RULES.notebook.skillGrade;
+  const grade = skillGrade(value, edges);
+  const next = ({ D:'C', C:'B', B:'A', A:'S', S:null } as const)[grade];
+  const start = grade === 'D' ? 0 : edges[grade];
+  const score = points(value, RULES);
+  return {
+    score, grade, next,
+    target: next ? points(edges[next], RULES) : null,
+    progress: next ? Math.max(0, (value - start) / (edges[next] - start)) : 1,
+  };
 }
