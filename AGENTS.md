@@ -30,6 +30,7 @@
 |---|---|---|
 | 화면 기획·UX/UI·BX·시안 검수 | [UX/UI·BX 통합 바이블](game/docs/plans/ux-bx-bible.md) · [공통 컴포넌트](game/docs/plans/ui-components.md) | 기존 부품과 상태를 먼저 확인한다. §04 규격과 §05 해당 실화면, §06 교체 이유를 먼저 대조한다. 채택·수정 시 §09 검증과 §10 이력을 갱신한다. |
 | 공통·개인·조합 사건과 후속 | [이벤트 제작 바이블](04-scenario/event-production-bible.md) · [주간 미션](04-scenario/weekly-mission-bible.md) | 초고 전에 시나리오 집필 바이블과 화법을 먼저 적용한다. 사건 조건과 선택별 재회를 따로 대조한다. |
+| 밸런싱·수치 조정 | [밸런싱 기획](08-spec/systems/balance-plan.md) | 관계·돈·평가·이벤트 측정과 검토안. 값을 바꾸기 전에 해당 표와 측정 한계를 확인하고, 바꾼 뒤 같은 시뮬로 다시 재 §2를 갱신한다. |
 | 장면·나레이션·선택지 | [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) | DAY 4 B안의 시점과 호흡. 장면의 발생 여부는 실제 분기와 대조한다. |
 | 인물·관계 | [첫 팀 4인](04-scenario/first-team-character-bible.md) · [관계 데이터](04-scenario/first-team-character-bible.json) | 관계와 이력을 찾는다. 검토안의 동기와 장기 변화는 채택 여부를 확인한다. |
 | 대화·LINK·호칭 | [첫 팀 집필판 05.1](04-scenario/first-team-voice-v5.1.md) | §05 화법, §06 확정 선톡 40편, §07 호칭. §09~10 예시는 공통 기억에 넣지 않는다. |

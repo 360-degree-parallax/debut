@@ -7,6 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -32,6 +33,10 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: 공개할 게임과 시작 이미지 검사
+        run: |
+          python -m pip install Pillow
+          python game/tools/check-pages.py _site/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -42,5 +47,28 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}play/
     steps:
+      - name: 브랜치 기반 Pages 배포가 남아 있으면 완료까지 대기
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment" and .status != "completed") | .id')
+          for run in $runs; do
+            echo "::warning::Pages 설정의 Source를 GitHub Actions로 바꿔 주세요. 기본 배포 $run 완료 후 게임을 게시합니다."
+            while [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .status) != completed ]]; do
+              sleep 10
+            done
+          done
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game/tools
+          persist-credentials: false
+      - name: 실제 플레이 주소와 시작 이미지 검사
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python -m pip install Pillow
+          python game/tools/check-pages.py "${PAGE_URL%/}/play/"
