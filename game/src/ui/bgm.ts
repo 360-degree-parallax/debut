@@ -12,7 +12,7 @@ import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
 import { RULES } from '../core/config';
 import { setAmbience } from './ambience';
-import { formatOrder, indexTracks } from './audio-files';
+import { formatOrder, indexTracks, playbackSession } from './audio-files';
 export { formatOrder, indexTracks };
 
 export type Situation = keyof typeof bgmJson.map;
@@ -215,7 +215,7 @@ function sync(): void {
     else if (cur?.el.paused) cur.el.play().catch(() => {});
   } catch { /* 무시 */ }
 }
-function onGesture(): void { gestured = true; sync(); }
+function onGesture(): void { gestured = true; playbackSession(); sync(); }
 let wired = false;
 function wire(): void {
   if (wired || off()) return;

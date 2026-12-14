@@ -19,3 +19,11 @@ export function formatOrder(t: { ogg?: string; mp3?: string }, canOgg: boolean):
   if (t.mp3) out.push({ fmt: 'mp3', file: t.mp3 });
   return out;
 }
+
+/** iPhone · iPad: Web Audio 소리는 무음 스위치에 묶여 꺼진다. 「재생」 세션으로 바꿔 무음 스위치와 상관없이 나게 함(사파리 16.4+, 없으면 아무 일 없음). 여러 번 불러도 됨. */
+export function playbackSession(): void {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s && s.type !== 'playback') s.type = 'playback';
+  } catch { /* 무시 */ }
+}
