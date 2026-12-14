@@ -1,3 +1,4 @@
+import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
@@ -214,7 +215,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s, gameMin);
     }
@@ -235,7 +236,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
-      if (whole > 0) { acc -= whole; act.tick(st.current, whole); redraw(st.current.phase !== 'running'); } // 일이 끝나면 바로 저장
+      if (whole > 0) {
+        acc -= whole;
+        if (!practiceVisible.current && hasPracticeScript(st.current)) return;
+        const step = readableMinutes(st.current, whole);
+        if (step > 0) { act.tick(st.current, step); redraw(st.current.phase !== 'running'); }
+      } // 일이 끝나면 바로 저장
     }, 250);
     return () => clearInterval(id);
   }, [speed]);
@@ -263,6 +269,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const mailLock = postLock(s);
   const tabLocked = (t: Tab) => (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
   const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
+  const practiceVisible = useRef(false);
+  practiceVisible.current = tab === 'today' && !storePage && !attPop;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
     if (t.tab === 'chat' && chatLocked) return;

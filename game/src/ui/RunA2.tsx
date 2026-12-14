@@ -1,3 +1,4 @@
+import {bindReader,hasPracticeScript,readingMs,readingPage} from './practice-reading';
 import {cameraLog,cameraChoices,thirdAfternoon} from '../core/day3-practice';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog,practiceQuestion} from '../core/day1-practice';
@@ -95,7 +96,12 @@ export function RunA2({s,run,onPick}:Props){
     }
   }
   if(waiting)lines.push({at:s.minute,text:clock(r.startedAt)+' 시작 예정 · '+jobName(r.order)});
-  const shown=lines.filter(l=>l.at<=s.minute).sort((a,b)=>a.at-b.at);
+  const tutorial=hasPracticeScript(s);
+  const reading=tutorial && !waiting && !pending && !!(dialogue || (morning && jobs[index]?.half==='am') || (camera && c.cameraRow===index));
+  const minute=s.minute;
+  const [cursor,setCursor]=useState({minute:-1,offset:0});
+  const offset=cursor.minute===minute?cursor.offset:0;
+  const {shown,more,nextAt}=readingPage(lines,minute,offset,reading);
   const last=shown.at(-1);
   const speaker=last && !last.kind && s.minute-last.at<2 ? s.members.find(m=>m.name===last.who)?.id : undefined;
   const cue=waiting ? undefined : r.order.task==='field_shoot' ? 'T03' : camera && c.cameraRow===index
@@ -103,6 +109,38 @@ export function RunA2({s,run,onPick}:Props){
     : morning && jobs[index]?.half==='am' ? practiceCue('second',s.minute-R.dayStartMinute)
     : dialogue && c ? practiceCue('first',s.minute-c.at+practiceQuestion.at,c.answer)
     : undefined;
+  const remaining=useRef(0);
+  useLayoutEffect(()=>{
+    remaining.current=reading && last?.at===minute && !last.kind ? readingMs(last.text) + 250 : 0;
+  },[reading,minute,offset,last?.text,r.order.uid]);
+  const advance=(limit:number)=>{
+    if(more){
+      setCursor({minute,offset:offset+1});
+      return 0;
+    }
+    return Math.min(limit,nextAt-minute,r.endsAt-minute);
+  };
+  useLayoutEffect(()=>{
+    if(!tutorial)return;
+    return bindReader(s,limit=>{
+      if(document.hidden || w.paused || pending || s.running!==r || s.minute!==minute)return 0;
+      if(!reading)return Math.min(limit,waiting?r.startedAt-minute:r.endsAt-minute);
+      if(!follow.current)return 0;
+      remaining.current-=250;
+      return remaining.current>0 ? 0 : advance(limit);
+    });
+  });
+  const nextLine=()=>{
+    if(!reading || s.running!==r || s.minute!==minute)return;
+    if(!follow.current){jump();return;}
+    const step=advance(Infinity);
+    if(step>0)run(x=>{
+      const paused=w.paused;
+      if(paused)w.paused=false;
+      act.tick(x,step);
+      if(paused && x.running===r && !pendingCheckIn(x))w.paused=true;
+    });
+  };
   const jump=()=>{
     const el=log.current;if(!el)return;
     const request=el.querySelector<HTMLElement>('.a2-choices:not(:has(.a2-confirm))');
@@ -155,9 +193,10 @@ export function RunA2({s,run,onPick}:Props){
       </div>
       {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':shown.length>read?'새 대화 '+(shown.length-read)+'개':'최신 대화'}</button>}
     </div>
-    <footer>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
+    <footer class={reading?"reading":undefined}>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
       <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>
-      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,r.endsAt-x.minute)})}>이번 업무 건너뛰기　›</button>
+      {reading&&<button class="a2-next" onClick={nextLine}>{away?'최신 대화':more||nextAt<r.endsAt?'다음 대사 ›':jobs[index+1]?'다음 일정 ›':'결과 보기 ›'}</button>}
+      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,r.endsAt-x.minute)})}>{reading?'건너뛰기 »':'이번 업무 건너뛰기　›'}</button>
     </>}</footer>
   </section>
 }
