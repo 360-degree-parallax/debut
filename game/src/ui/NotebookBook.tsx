@@ -1,3 +1,4 @@
+import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
 import { BOOK_UI } from '../core/book';
@@ -31,6 +32,7 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
 
 /** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
 export function TaskTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
+  const records = availableSources(s).filter(c => recorded(s, c.id));
   const lead = scene ? leadFirst(scene.tasks, scene.active) : [];
   const today = !lead.some((l) => l.key === 'schedule');
   return (
@@ -43,6 +45,10 @@ export function TaskTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
       )}
       {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
       <TodoLedger s={s} />
+      {records.length > 0 && <details class="nb-leaf" style={{ '--ink': BOOK_UI.defaultColor } as never}>
+        <summary>PULSE 검토 기록　{records.length}</summary>
+        {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
+      </details>}
     </div>
   );
 }

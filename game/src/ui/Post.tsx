@@ -18,6 +18,7 @@ import { badgeOf, type Badge } from './badges';
 import { BodySprite } from './BodySprite';
 import { portraitUrl } from './Face';
 import './post.css';
+import { WordReview } from './pulse/WordReview';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -63,7 +64,7 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
   );
 }
 
-export function Post({ s, run, goNote, goPulse, item }: { s: GameState; run: Run; goNote: () => void; goPulse: () => void; item: (m: Message) => ComponentChildren }) {
+export function Post({ s, run, goNote, item }: { s: GameState; run: Run; goNote: () => void; item: (m: Message) => ComponentChildren }) {
   const [view, setView] = useState<View>({ t: 'list' });
   const [filter, setFilter] = useState<PostFilter>('all');
   const [searching, setSearching] = useState(false);
@@ -85,7 +86,10 @@ export function Post({ s, run, goNote, goPulse, item }: { s: GameState; run: Run
   if (view.t !== 'list') {
     const row = rows.find((r) => r.id === view.id);
     const id = view.id;
-    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail s={s} row={row} item={item} goPulse={goPulse} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    if (row?.state === 'need' && id.startsWith('rv:')) {
+      return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
+    }
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
     const d = offerDetail(s, R, id, dn);
     if (!d) return <Shell onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
     const open_ = d.state === 'need' || d.state === 'hold';
@@ -275,8 +279,8 @@ function History({ items, light }: { items: { kind: string; day: number; minute:
   );
 }
 
-/** 사건 메일 · 읽기 전용 메일 · 검수 요청: 기존 한 건 안쪽(MailItem)을 그대로 쓰고, 검수 메일은 PULSE 검수 카드로 가는 단추를 붙인다. */
-function MailDetail({ s, row, item, goPulse }: { s: GameState; row: PostRow; item: (m: Message) => ComponentChildren; goPulse: () => void }) {
+/** 사건 메일 · 읽기 전용 메일 · 검수 요청: 기존 한 건 안쪽(MailItem)을 그대로 쓰고, 처리된 검수는 결과를 표시한다. */
+function MailDetail({ s, row, item }: { s: GameState; row: PostRow; item: (m: Message) => ComponentChildren }) {
   const msgs = s.inbox.filter((m) => row.msgs.includes(m.id));
   const rv = msgs.map((m) => reviewMail(s, m)).find((x) => x);
   return (
@@ -284,9 +288,7 @@ function MailDetail({ s, row, item, goPulse }: { s: GameState; row: PostRow; ite
       <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
       <p class="po-from"><Sym kind={row.senderKind} /> <span>{PT.detail.sender} · {row.senderName}</span></p>
       {msgs.map((m) => <div key={m.id} class="po-msg">{item(m)}</div>)}
-      {rv && (rv.open
-        ? <div class="ftask-opts rv-go"><button type="button" class="primary" onClick={goPulse}>{PT.review.go}</button></div>
-        : <p class="po-small rv-done">{PT.detail.answered}</p>)}
+      {rv?.result && <p class="po-small rv-done">{{ok:'원문 게시 완료',fix:'수정안 게시 완료',block:'게시하지 않음',auto:'기한이 지나 원문 자동 게시'}[rv.result]}</p>}
     </div>
   );
 }
