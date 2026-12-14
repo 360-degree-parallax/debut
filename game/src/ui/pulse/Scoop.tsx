@@ -1,3 +1,4 @@
+import { PressFlash } from '../PublicMotion';
 import { useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Article } from '../../core/scoop';
@@ -9,10 +10,11 @@ function stamp(day:number, minute:number) {
   return 'DAY '+pad(day+1)+' · '+pad(Math.floor(minute / 60)%24)+':'+pad(minute%60);
 }
 
-function Cover({a}:{a:Article}) {
+function Cover({a,detail}:{a:Article;detail?:boolean}) {
   return <span class="sc-cover" aria-hidden="true"
     style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+a.scene+'.webp')+')'}}>
     {a.member && <RosterPixel id={a.member} kind="portrait" fallback={null}/>}
+    {detail && <PressFlash key={a.message.id} id={a.message.id}/>}
   </span>;
 }
 
@@ -52,7 +54,7 @@ export function ScoopDetail({a, children}:{a:Article;children:ComponentChildren}
       desk.current?.scrollIntoView({block:'start'});
       desk.current?.focus({preventScroll:true});
     }}><Status a={a}/><b>대응 보기 ↓</b></button>}
-    <Cover a={a}/>
+    <Cover a={a} detail/>
     {a.body && <p class="sc-body">{a.body}</p>}
     {a.incident && <div class="sc-desk" ref={desk} tabIndex={-1}>
       <strong>매니저 기록</strong>

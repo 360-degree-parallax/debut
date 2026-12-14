@@ -1,3 +1,5 @@
+import { Season } from '../PublicMotion';
+import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
 import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
@@ -325,6 +327,7 @@ function HubScreen({ s, back, go }: { s: GameState; back: () => void; go: (x: Sc
 function GroupBanner({s}:{s:GameState}) {
   return <span class="gp-banner" aria-hidden="true"
     style={{backgroundImage:'url('+portraitUrl('scene/portrait/dorm-rooftop.webp')+')'}}>
+    <Season month={dateOf(s.day,R).month}/>
     {s.members.map(m => <RosterPixel key={m.id} id={m.id} kind="portrait" fallback={null}/>)}
   </span>;
 }
