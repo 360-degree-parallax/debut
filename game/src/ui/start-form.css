@@ -1,31 +1,71 @@
+/* 일신기획 사원증 */
 .start-form.hire {
-  width:100%; max-width:460px; height:100%; min-height:0; margin:auto;
-  padding:clamp(16px,6vw,32px); display:block; overflow:auto;
-  background:transparent; border:0; box-shadow:none; color:#fafafa;
+  width:100%; max-width:480px; height:100%; min-height:0; padding:0 24px max(18px,env(safe-area-inset-bottom));
+  margin:auto; border:0; border-radius:0; box-shadow:none; overflow:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:0;
+  background:radial-gradient(ellipse at 50% 40%,#414044,#111113 74%); color:#191919;
 }
-.hire .hire-inner {display:flex; flex-direction:column; min-height:100%; justify-content:center; font-size:14px; line-height:1.5}
-.hire header {display:block; margin-bottom:32px; padding:0 0 18px}
-.hire .hire-mark {font-size:12px; letter-spacing:.12em; color:#aaa}
-.hire h1 {font-size:28px; line-height:1.3; letter-spacing:-.045em; text-align:left; margin:12px 0 6px}
-.hire header p {margin:0; color:#bbb; font-size:14px}
-.hire label {display:flex; justify-content:space-between}
-.hire label span {font-variant-numeric:tabular-nums; color:#aaa}
-.hire #hire-name,.hire .pro-gender {margin-top:8px}
-.hire #hire-name,.start-form.hire button {border:1px solid #555; border-radius:9px; background:#161616; padding:0 14px; color:#fff; min-height:48px; width:100%; font-size:16px}
-.hire #hire-name:focus {outline:1px solid white; outline-offset:0; border-color:white; box-shadow:none}
-.hire #hire-feedback {min-height:36px; padding-top:4px; color:#bbb; font-size:13px}
-.hire #hire-feedback.invalid {color:#ff8686}
-.start-form.hire button[aria-pressed=true],.start-form.hire .start-go {background:white; color:black; font-weight:700}
-.start-form.hire .start-go {margin-top:32px; min-height:52px}
-.start-form.hire .start-go:disabled {opacity:.45}
-@media(max-height:600px){
-  .start-form.hire {padding:8px 16px}
-  .hire header {margin-bottom:12px; padding:0 0 8px}
-  .hire h1 {font-size:22px; margin:4px 0}
-  .start-form.hire .start-go {margin-top:14px; min-height:44px}
-  .hire #hire-feedback {min-height:26px}
-  .hire #hire-name,.hire .pro-gender {margin-top:4px}
+.hire > * {flex:none}
+.hire-strap {
+  width:43px; height:clamp(52px,calc(50dvh - 270px),200px); position:relative; z-index:1;
+  background:repeating-linear-gradient(90deg,#242527 0 2px,#161719 2px 3px,#37383a 3px 4px);
+  box-shadow:0 0 0 1px #555,4px 4px 9px #0008;
 }
-@media(max-height:450px){
-  .hire header p,.hire .hire-mark {display:none}
+.hire-strap::before,.hire-strap::after {content:'';position:absolute}
+.hire-strap::before {
+  bottom:-16px;left:-3px;width:48px;height:32px;
+  background:linear-gradient(110deg,#717175,#ededed 32%,#79797d 45%,#f4f4f4 85%,#929292);
+  border-radius:4px;box-shadow:0 3px 5px #0008;
+}
+.hire-strap::after {bottom:-10px;left:17px;width:8px;height:8px;border:1px solid #777;border-radius:50%;background:#ddd}
+.hire .hire-inner,.start-form.hire .start-go {width:100%;max-width:350px;box-sizing:border-box}
+.hire .hire-inner {
+  padding:35px 21px 20px; background:#f3f1e9; color:#191919; border-radius:15px;
+  box-shadow:0 20px 26px #0007,0 0 0 5px #ffffff35; font:600 14px/1.45 var(--font-body);
+  color-scheme:light;
+}
+.hire-brand,.hire-code,.hire label {display:flex;align-items:center;justify-content:space-between}
+.hire-brand,.hire-code,.hire h1 small {font:600 11px monospace;letter-spacing:.08em}
+.hire-brand strong {font:900 27px/1.3 var(--font-body);letter-spacing:-.07em}
+.hire #hire-title {text-align:left;font-size:29px;line-height:1.3;font-weight:750;letter-spacing:-.055em;margin:24px 0 28px;border-top:2px solid;padding-top:15px;color:inherit}
+.hire h1 small {display:block;margin-top:4px;font-weight:400;letter-spacing:.13em}
+.hire label {letter-spacing:0}
+.hire label span {font:12px monospace;color:#666}
+.hire #hire-name {
+  box-sizing:border-box;width:100%;height:49px;padding:0;font-size:19px;font-weight:700;
+  color:#171717;background:transparent;border:0;border-radius:0;border-bottom:1px solid #818181;
+}
+.hire #hire-name::placeholder {color:#696965;font-size:16px;font-weight:500}
+.hire #hire-feedback {min-height:30px;padding-top:4px;box-sizing:border-box;font-size:12px;color:#565651}
+.hire #hire-feedback.invalid {color:#a31828}
+.hire .pro-gender {margin-top:9px}
+.hire .pro-gender button {border:1px solid #777;border-radius:3px;background:transparent;color:#191919;font-size:15px;min-height:46px}
+.hire .pro-gender button[aria-pressed=true] {background:#151515;color:white;font-weight:700}
+.hire #hire-name:focus {outline:none;box-shadow:inset 0 -2px #191919;border-bottom-color:#191919}
+.hire .hire-inner button:focus-visible {outline:2px solid #393939;outline-offset:2px}
+.hire-code {margin-top:28px;align-items:flex-end;border-top:1px dashed #888;padding-top:20px}
+.hire-code i {width:48%;height:32px;background:repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 3px,#111 3px 6px,transparent 6px 7px,#111 7px 9px,transparent 9px 13px)}
+.start-form.hire .start-go {
+  display:flex;align-items:center;justify-content:space-between;margin-top:38px;
+  min-height:54px;padding:0 19px;border:0;border-radius:9px;font-size:16px;font-weight:700;
+  background:white;color:#111;
+}
+.hire .start-go span {font-size:22px;font-weight:400}
+@media(max-height:710px){
+  .start-form.hire {padding-inline:20px}
+  .hire-strap {height:38px}
+  .hire .hire-inner {padding:21px 16px 15px}
+  .hire #hire-title {margin:8px 0 14px;font-size:23px;padding-top:8px}
+  .hire-code {margin-top:14px;padding-top:10px}
+  .hire-code i {height:20px}
+  .start-form.hire .start-go {margin-top:18px;min-height:46px}
+}
+@media(max-height:520px){
+  .start-form.hire {padding-block:10px}
+  .hire-strap,.hire .hire-code,.hire #hire-title {display:none}
+  .hire .hire-inner {padding:10px 16px}
+  .hire-brand strong {font-size:19px}
+  .hire-brand {margin-bottom:8px}
+  .hire #hire-feedback {min-height:22px}
+  .hire .pro-gender {margin-top:4px}
 }

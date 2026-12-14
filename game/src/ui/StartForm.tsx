@@ -21,13 +21,11 @@ export function StartForm({ run }: { run: Run }) {
     });
   };
   return (
-    <section class="start-form hire" aria-labelledby="hire-title">
+    <section class="start-form hire" aria-label={T.office + " " + T.title}>
+      <div class="hire-strap" aria-hidden="true" />
       <div class="hire-inner">
-        <header>
-          <div class="hire-mark">DEBUT　/　{T.office}</div>
-          <h1 id="hire-title">{T.title}</h1>
-          <p>{T.lead}</p>
-        </header>
+        <div class="hire-brand"><strong>{T.office}</strong><span>STAFF</span></div>
+        <h1 id="hire-title">{T.title}<small>ARTIST MANAGEMENT</small></h1>
         <label for="hire-name">{T.nameCap}<span>{field.length} / {R.naming.maxLen}</span></label>
         <input id="hire-name" value={raw} placeholder={T.placeholder} autocomplete="off"
           aria-describedby="hire-feedback" aria-invalid={!!problem}
@@ -43,8 +41,9 @@ export function StartForm({ run }: { run: Run }) {
               <button key={k} aria-pressed={gender === k} onClick={() => setGender(k)}>{l}</button>)}
           </div>
         </div>
-        <button class="start-go" disabled={!field.name || !gender} onClick={go}>{T.confirm}　→</button>
+        <div class="hire-code" aria-hidden="true"><i />ILSHIN　/　001</div>
       </div>
+      <button class="start-go" disabled={!field.name || !gender} onClick={go}>{T.confirm}<span aria-hidden="true">→</span></button>
     </section>
   );
 }
