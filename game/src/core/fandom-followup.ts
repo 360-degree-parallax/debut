@@ -1,3 +1,4 @@
+import { startAttitude } from './fandom-attitude';
 import rules from '../../config/rules.json';
 import scripts from '../../data/fandom-followup.json';
 import type { GameState } from './model';
@@ -21,7 +22,8 @@ export function deliverFollowups(s: GameState) {
     const done = 'sent:' + key;
     if (s.processed.includes('answered:'+key) || s.processed.includes(done) || !s.members.some(m=>m.id===member)) continue;
     const story = scripts[member];
-    const lines = action==='wait' ? story.wait[job] : story[action];
+    const lines = startAttitude(s,key,member,action==='wait'?job:action) ??
+      (action==='wait' ? story.wait[job] : story[action]);
     s.processed.push(done);
     lines.forEach((text,i)=>s.inbox.push({
       id:key+':'+i, day:s.day, minute:s.minute, channel:'dm', from:member, to:'manager', text, read:false,

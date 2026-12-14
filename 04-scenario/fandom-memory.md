@@ -1,5 +1,7 @@
 # 다시 찾아온 날
 
+약속을 취소한 다음 날 [못다 한 얘기](fandom-repair.md)에서 사과했다면 그 대화나 후속 행동에 맞는 첫마디가 취소 대사를 대신한다.
+
 [시나리오 집필 바이블](scenario-writing-bible.md) · [답장과 반응](fandom-reply.md) · [약속을 잡은 경우](fandom-promise.md)
 
 약속을 이행하거나 취소했다면 그 결과에 해당하는 첫마디를 우선한다.

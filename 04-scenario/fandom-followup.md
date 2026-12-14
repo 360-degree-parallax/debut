@@ -1,5 +1,7 @@
 # 분량 논쟁이 지나간 뒤 · 개인 LINK
 
+[같은 멤버와 약속을 두 번 이상 마쳤을 때의 선톡과 만남](fandom-attitude.md)
+
 [시나리오 집필 바이블](scenario-writing-bible.md) · [답장과 반응](fandom-reply.md) · [다음 갈등](fandom-memory.md) · [약속을 잡은 경우](fandom-promise.md)
 
 [갈등 대응 장면](fandom-response.md)에서 고른 답을 기억해 당사자가 먼저 연락한다. 승재·태건·준희는 다음 날 아침, 도하는 사흘 뒤 아침에 보낸다. 무대응을 직접 선택한 경우에는 어떤 활동에서 시작된 논쟁인지까지 기억한다. 아래에서 한 인물의 한 갈래만 도착한다.

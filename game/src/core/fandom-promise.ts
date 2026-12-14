@@ -1,3 +1,4 @@
+import scenes from '../../data/fandom-attitude.json';
 import stories from '../../data/fandom-promise.json';
 import rules from '../../config/rules.json';
 import { RULES } from './config';
@@ -45,13 +46,21 @@ export function appointments(s:GameState) {
     const day=changes.get(key)??Number(date);
     const moving=!shifted && records.has('move:'+key);
     const result=records.has('keep:'+key)?'keep':records.has('cancel:'+key)?'cancel':undefined;
-    rows.push({key,link,day,id,name:member.name,story,shifted,moving,result,closed:records.has(closed+key)});
+    rows.push({key,code:code as Story,link,day,id,name:member.name,story,shifted,moving,result,closed:records.has(closed+key)});
   }
   return rows.sort((a,b)=>a.day-b.day);
 }
 
+const modes=['steady','rebuilding','cautious'] as const;
+
+function meetingLines(s:GameState,link:string,code:Story) {
+  const mode=modes.find(m=>s.processed.includes('attitude:'+m+':'+link));
+  return mode && scenes[code][mode].ask;
+}
+
 export function currentPromise(s:GameState) {
-  return appointments(s).find(p=>!p.closed && p.day<=s.day);
+  const p=appointments(s).find(p=>!p.closed && p.day<=s.day);
+  return p && {...p,opening:meetingLines(s,p.link,p.code)??p.story.ask};
 }
 
 export function decidePromise(s:GameState,key:string,choice:Decision) {
@@ -65,11 +74,18 @@ export function decidePromise(s:GameState,key:string,choice:Decision) {
   if(choice!=='keep' && choice!=='cancel') return false;
   const member=p.id;
   const {rapport,chemi,guard}=config[choice];
-  return applyEvent(s,{id:choice+':'+key,day:s.day,minute:s.minute,kind:'fandom_promise',
+  const rel=s.rel.mgr[member]!;
+  const before={rapport:rel.rapport,guard:rel.guard};
+  const applied=applyEvent(s,{id:choice+':'+key,day:s.day,minute:s.minute,kind:'fandom_promise',
     deltas:[{kind:'mgr',member,axis:'rapport',by:rapport},{kind:'mgr',member,axis:'chemi',by:chemi},
       {kind:'mgr',member,axis:'guard',by:guard}],
     contacts:[{kind:'mgr',member,axis:'rapport'}],memories:[],
     log:p.name+' · '+p.story.title+(choice==='keep'?' 이행':' 취소')},RULES).applied;
+  if(applied && choice==='cancel') {
+    const due=s.day+config.repair.days;
+    s.processed.push(['repair',due,before.rapport-rel.rapport,rel.guard-before.guard,key].join(':'));
+  }
+  return applied;
 }
 
 export function dismissPromise(s:GameState,key:string) {

@@ -1,3 +1,4 @@
+import { startAttitude } from './fandom-attitude';
 import { bookPromise } from './fandom-promise';
 import { rememberReply } from './fandom-memory';
 import rules from '../../config/rules.json';
@@ -55,6 +56,7 @@ export function answerFandom(s:GameState, room:string, key:string, index:number,
   const id = 'answered:'+key;
   s.processed.push(id);
   rememberReply(s,key,early,index);
+  if(early && 'appointment' in answer) startAttitude(s,key,'T01',key.split(':')[4] as Job);
   bookPromise(s,key,answer);
   const at = s.day*1440+s.minute;
   const sent = Math.max(at,roomTail(s,room)+1);
