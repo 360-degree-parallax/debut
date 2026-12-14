@@ -1,3 +1,6 @@
+import { Fragment } from 'preact';
+import { PersonalSchedule, currentDays } from './PersonalSchedule';
+import { assignmentAt } from '../core/personal-settlement';
 import {extras,shortIntro} from '../core/tutorial-b';
 import {useState} from 'preact/hooks';
 import {R} from '../game';
@@ -26,19 +29,23 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
   const latest=w&&weeklyProgress(w);
   const done=!!latest?.reached;
   const today=s.day%7;
-  if(week&&w)return <div class="bk-week">
-    <header><b>이번 주　{padDay(w.week*7)}–{w.week*7+7}</b><button onClick={()=>show(false)}>오늘 보기　›</button></header>
+  const dates=w ? Array.from({length:7},(_,i)=>w.week*7+i) : currentDays(s);
+  const hasWeek=!!w || dates.some(d=>assignmentAt(s,d));
+  if(week&&hasWeek)return <div class="bk-week">
+    <header><b>이번 주　{padDay(dates[0]!)}–{dates[6]!+1}</b><button onClick={()=>show(false)}>오늘 보기　›</button></header>
     <div class="bk-wrow"><small>DAY</small><small>오전</small><small>오후</small></div>
-    {Array.from({length:7},(_,i)=>{
-      const rows=timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R);
-      return <div key={i} class={'bk-wrow '+(i===today?'now':'')}><b>{String(w.week*7+i+1).padStart(2,'0')}{i===today&&<small>오늘</small>}</b>
-      {['am','pm'].map(h=><div key={h}>{rows.filter(x=>x.half===h).map(({job,index})=><div key={index}>
-        <span>{participants(s,job).map(id=><FaceCrop key={id} id={id} size={21} round/>)}</span>{jobName(job)}</div>)}</div>)}</div>
+    {dates.map((day,i)=>{
+      const rows=w?timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R):[];
+      const fixed=s.activity?.sched[day];
+      return <Fragment key={day}><div class={'bk-wrow '+(day===s.day?'now':'')}><b>{String(day+1).padStart(2,'0')}{day===s.day&&<small>오늘</small>}</b>
+      {(['am','pm'] as const).map(h=><div key={h}>{!w&&fixed?.[h]?.label}{rows.filter(x=>x.half===h).map(({job,index})=><div key={index}>
+        <span>{participants(s,job).map(id=><FaceCrop key={id} id={id} size={21} round/>)}</span>{jobName(job)}</div>)}</div>)}</div><PersonalSchedule s={s} days={[day]}/></Fragment>
     })}
     <button class="bk-cta" onClick={()=>show(false)}>오늘 일정으로 돌아가기　›</button>
   </div>;
   return <div class="bk-dash">
-    <header><b><em>{padDay(s.day)}</em>　오늘의 업무</b>{w&&<button onClick={()=>show(true)}>주간 보기　›</button>}</header>
+    <header><b><em>{padDay(s.day)}</em>　오늘의 업무</b>{hasWeek&&<button onClick={()=>show(true)}>주간 보기　›</button>}</header>
+    <PersonalSchedule s={s} days={dates}/>
     <article class="nb-leaf bk-paper" data-leaf="today"><header><b><em>01</em>　오늘 마감</b><small>미처리 {due.length}건</small></header>
       {!due.length&&<p>오늘 마감할 업무가 없어요.</p>}
       {due.map(row=><button class="bk-row" key={row.id} onClick={()=>open?.(row.id)} disabled={!open}>

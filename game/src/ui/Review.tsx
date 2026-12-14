@@ -1,4 +1,4 @@
-import { assigned, bookedDate, briefFor, castingPlan, dates } from '../core/project-casting';
+import { assigned, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
 import { firstPaid, offerFor, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
@@ -112,7 +112,7 @@ export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run})
   if (!offer || !rep.sheets?.length || rep.sheets.some(row=>!row.done)) return null;
   const member = s.members.find(m=>m.id===(booked??pick));
   const share = Math.round(offer.fee*R.notebook.split.member);
-  const brief = briefFor(offer.id);
+  const brief = castingBrief(s,rep.month,offer.id);
   const asked = s.members.find(m=>m.id===brief.request);
   const applicant = s.members.find(m=>m.id===brief.volunteer);
   const plan = member && castingPlan(s,rep.month,offer.id,member.id);
@@ -123,8 +123,8 @@ export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run})
     <div class="rv-head"><b>다음 달 개인 활동</b><small>{booked?'확정':'선택 사항'}</small></div>
     <p><b>{offer.title}</b> · 계약금액 <Money v={offer.fee}/></p>
     <article class="rv-brief"><b>{brief.client}</b>
-      {asked && <small>희망 출연·참여자　{asked.name}</small>}
-      <p>“{brief.brief}”</p>
+      {asked && <small>제작진 희망　{asked.name}</small>}
+      <p>“{brief.brief}{brief.reason && ' '+brief.reason}”</p>
       {applicant && <p><b>{applicant.name}</b>　{brief.pitch}</p>}
     </article>
     <p>개인 몫 <Money v={share}/> − 경비 <Money v={offer.cost}/> {offer.expense && ' ('+offer.expense+')'}</p>
@@ -134,7 +134,7 @@ export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run})
       {message && sender && <p class="rv-brief"><b>{sender.name}</b>　{message.text}</p>}
       {!message && plan?.action==='share' && <p>{plan.hint}</p>}
     </> : <>
-      <b>참여일 선택</b>
+      <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
       <div class="rv-dates">{dates.map(d=><button key={d} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}</button>)}</div>
       <b>누구에게 맡길까요?</b>
       <div class="rv-project">{s.members.map(m=><button key={m.id} aria-pressed={pick===m.id} onClick={()=>setPick(m.id)}>

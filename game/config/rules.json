@@ -412,6 +412,7 @@
       "value": {
         "casting": {
           "days": [3, 10],
+          "publicWeight": { "advert": 0.75, "acting": 0.85, "editing": 0.25, "lyrics": 0.35, "music": 0.45 },
           "trust": 1,
           "repeatGap": 1,
           "overlookedTrust": -1,
@@ -434,7 +435,7 @@
         ]
       },
       "status": "가안",
-      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 정산월별 하나씩 순환. 섭외일과 연속 배정·재배정 반응은 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 정산월별 하나씩 순환. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응은 04-scenario/settlement-scenes.md. 금액은 게임용 가안."
     },
     "suspects": {
       "value": [

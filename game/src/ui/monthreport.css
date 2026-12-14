@@ -131,3 +131,10 @@
 .rv-panel .rv-project button{line-height:1.6;padding:9px 4px}
 .rv-advice{padding:8px;border:1px dashed var(--t-line-strong);word-break:keep-all}
 .rv-panel .primary{min-height:44px}
+.rv-schedule{display:grid;gap:4px;min-width:0;margin:4px 0}
+.rv-schedule>div{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;border-inline-start:3px solid var(--orange,#ff9066);background:var(--t-surface-2);padding:8px 10px;line-height:1.45;font-size:12px;word-break:keep-all}
+.rv-schedule>div>span{font-family:var(--font-num);white-space:nowrap}
+.rv-schedule>div>b{flex:1 1 10em}
+.rv-schedule>div>small{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+.rv-schedule>div.is-today>small{color:var(--orange,#ff9066)}
+.wg .rv-schedule,.bk-week .rv-schedule{margin:0 0 4px}

@@ -1,4 +1,5 @@
-import { completeAssignment, preparationOf, postProject, projectFor, firstPaid, lessonFees } from './personal-settlement';
+import { recordRequest } from './project-casting';
+import { offerFor, completeAssignment, preparationOf, postProject, projectFor, firstPaid, lessonFees } from './personal-settlement';
 import { recordReview, personalChat } from './review';
 // 월말 노트북(con-05-opening §4). 월말(아이돌 유형 판정과 같은 날)에 보고서를 만들어 st.reports에 쌓는다.
 // 탭: 회사 장부 · 정산서(데뷔 뒤) · 대표 보고 · 이달의 아이돌 · 목표 장부.
@@ -369,6 +370,8 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (spinFound.length) rep.carry = { found: spinFound };
   if (typeof st.company.debutDay === 'number' && st.company.debutDay < st.day) {
     rep.sheets = buildSheets(st, R, month, L);
+    const offer=offerFor(st,month);
+    if (offer) recordRequest(st,month,offer.id);
     for (const s of rep.sheets) {
       for (const f of found) if (f.member === s.member) s.notes.push(f.text);
       if (!s.deductions.some((d) => d.flagged)) finalizeSheet(st, rep, s, R); // 고를 것이 없으면 바로 마감

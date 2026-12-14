@@ -1,4 +1,4 @@
-import { bookedDate, bookedMember, briefFor, confirmCasting, dates } from './project-casting';
+import { bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
 export { bookedMember } from './project-casting';
 import rules from '../../config/rules.json';
 import type { GameState, MonthReport } from './model';
@@ -67,7 +67,7 @@ export function assignmentAt(st:GameState, day:number) {
   if (day%period+1!==bookedDate(st,month)) return;
   const job=projectFor(st,month+1);
   if (!job) return;
-  return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:briefFor(job.id)};
+  return {...job,day,name:st.members.find(m=>m.id===job.member)!.name,brief:castingBrief(st,month,job.id)};
 }
 export function completeAssignment(st:GameState) {
   const job=assignmentAt(st,st.day);

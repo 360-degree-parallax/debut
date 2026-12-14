@@ -20,9 +20,55 @@ export function bookedDate(st:GameState,month:number) {
   return Number(st.processed.find(x=>x.startsWith(key))?.slice(key.length) ?? dates[0]);
 }
 
+
+type Basis = 'public'|'fan'|'original';
+const askKey = (month:number,job:string) => `personal:request:${month}:${job}:`;
+
+// 두 지표 모두 0~100. 점수가 같으면 기존 희망 멤버, 그다음에는 고정 ID 순이다.
+function rankRequest(st:GameState,job:string): {request:string;basis:Basis} {
+  const prior=briefFor(job).request;
+  const members=st.members.map(m=>m.id).sort();
+  const fallback=members.includes(prior)?prior:members[0]??'';
+  const a=st.activity;
+  if(!a || members.length<2) return {request:fallback,basis:'original'};
+  const weight=config.publicWeight[job as keyof typeof config.publicWeight];
+  const rank=members.map(id=>{
+    const pub=(a.pub[id]??0)*weight;
+    const fan=(a.core[id]??0)*(1-weight);
+    return {id,pub,fan,score:pub+fan};
+  }).sort((a,b)=>b.score-a.score);
+  const first=rank[0]!;
+  if(first.score===rank.at(-1)!.score) return {request:fallback,basis:'original'};
+  const best=rank.find(row=>row.score===first.score && row.id===prior)??first;
+  const mean=(key:'pub'|'fan')=>rank.reduce((sum,row)=>sum+row[key],0)/rank.length;
+  const basis=best.pub-mean('pub')>=best.fan-mean('fan')?'public':'fan';
+  return {request:best.id,basis};
+}
+
+// 섭외가 도착한 달의 결과를 고정한다. 배정 뒤 변동은 다음 제안부터 반영한다.
+export function recordRequest(st:GameState,month:number,job:string) {
+  const prefix=askKey(month,job);
+  if(st.processed.some(k=>k.startsWith(prefix))) return;
+  const {request,basis}=rankRequest(st,job);
+  if(request) st.processed.push(prefix+request+':'+basis);
+}
+
+export function castingBrief(st:GameState,month:number,job:string) {
+  const brief=briefFor(job);
+  const prefix=askKey(month,job);
+  const saved=st.processed.find(k=>k.startsWith(prefix))?.slice(prefix.length).split(':');
+  const {request,basis}=saved?.[0] && st.members.some(m=>m.id===saved[0])
+    ? {request:saved[0],basis:saved[1]} : rankRequest(st,job);
+  const swap=request===brief.volunteer;
+  const volunteer=swap?brief.request:brief.volunteer;
+  const reason=basis==='public'?brief.publicReason:basis==='fan'?brief.fanReason:'';
+  return {...brief,request,reason,volunteer:st.members.some(m=>m.id===volunteer)?volunteer:'',
+    pitch:swap?brief.alternatePitch:brief.pitch};
+}
+
 type Action = 'repeat'|'return'|'share'|'first'|'regular';
 export function castingPlan(st:GameState,month:number,job:string,member:string) {
-  const brief=briefFor(job);
+  const brief=castingBrief(st,month,job);
   const last=bookedMember(st,month-1);
   const count=assigned(st,month,member);
   const missed=st.processed.find(x=>x.startsWith('personal:missed:'+(month-1)+':'))?.split(':')[3];

@@ -1,3 +1,4 @@
+import { PersonalSchedule } from './PersonalSchedule';
 import {Fragment} from 'preact';
 import {shortIntro} from '../core/tutorial-b';
 import {Spotlight} from './TutorialB';
@@ -99,7 +100,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
           </button>
         })}</div>
       })}
-    </div></Fragment>)}
+    </div><PersonalSchedule s={s} days={[w.week*7+day]}/></Fragment>)}
     {!locked(today)&&<><small>{pm&&!w.jobs.length?"":blocked}</small><button class="wg-cta st-go" disabled={!!blocked} onClick={start}>{pm?'오후 일정 시작':fixedAM?'오전 연습 시작':'오늘 일정 시작'}　→</button></>}
   </div>;
   const {day,half,index}=pick;

@@ -1,3 +1,5 @@
+import { PersonalSchedule, currentDays } from './PersonalSchedule';
+import { assignmentAt } from '../core/personal-settlement';
 // 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백까지 한 줄 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
 // 엔진(core/activity.ts)이 만든 글과 공개 값(팀 팬 수 · 순위 · 돈)만 그린다. 앨범 완성도 · 멤버별 인지 · 코어팬 숫자는 쓰지 않음.
 import {
@@ -15,13 +17,14 @@ const PHASE_NAME = { gap: '공백기', prep: '컴백 준비', live: '활동기' 
 /** 오늘 장면 맨 위: 단계 한 줄 + 고정 일정 한 줄(「06:00 사녹 출근 · 14:00 팬싸인회」) + 프로듀서 한 줄. */
 export function ActivityHead({ s }: { s: GameState }) {
   const v = activityView(s, R, F);
-  if (!v) return null;
+  if (!v) return <PersonalSchedule s={s} days={currentDays(s)}/>;
   const sched = v.today.map((t) => t.time).join(' · '); // 「06:00 사녹 출근 · 15:00 팬사인회」
   return (
     <div class="act-head">
       <p class="act-line"><span class={`act-phase p-${v.phase}`}>{PHASE_NAME[v.phase]}</span>{v.line}</p>
+      <PersonalSchedule s={s} days={currentDays(s)}/>
       {sched && <p class="act-sched">{sched}</p>}
-      {!sched && v.phase === 'live' && v.rest && <p class="act-sched quiet">{ACT_DATA.lines.restDay}</p>}
+      {!sched && !assignmentAt(s,s.day) && v.phase === 'live' && v.rest && <p class="act-sched quiet">{ACT_DATA.lines.restDay}</p>}
       {v.producer && <p class="act-prod">{v.producer}</p>}
       <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b> <span>(코어 <Num value={v.fans.core} /> · 라이트 <Num value={v.fans.light} />)</span></p>
     </div>
