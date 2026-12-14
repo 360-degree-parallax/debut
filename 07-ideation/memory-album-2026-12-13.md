@@ -42,7 +42,7 @@ interface AlbumCard {
   choiceKey?: string;  // 내가 고른 답 키
 }
 ```
-- 엔진(`src/core/album.ts`)은 화면 · 브라우저 API를 쓰지 않는다. 카드 목록(`data/album.json`)의 글은 `_todo: codex`.
+- 엔진(`src/core/album.ts` (아직 없음 — 계획))은 화면 · 브라우저 API를 쓰지 않는다. 카드 목록(`data/album.json` (아직 없음 — 계획))의 글은 `_todo: codex`.
 - 저장은 `GameState.album`. 저장 형식이 바뀌니 `SAVE_VERSION`을 올린다(배포 전이라 옛 저장 변환은 안 함).
 
 ## 5. 화면 (안)
