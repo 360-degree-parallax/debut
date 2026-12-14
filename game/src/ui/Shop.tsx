@@ -3,12 +3,14 @@ import { Attendance, memberName, SHOP_UI } from './Attendance';
 import { ATTEND_MEMBERS } from '../core/attend-member';
 import { attendancePreview, buyPass, canSpeedUp, chatTotal, claimPass, dailyDue, grant, passActive, passDaysLeft, passOffer, storyTotal, type Tier } from '../core/wallet';
 import { portraitUrl } from './Face';
+import { illustFor } from './illust';
 import { WR, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
 import { VR } from './vigor-store';
 
 const T = SHOP_UI.shop;
 const won = (n:number) => n.toLocaleString('ko-KR')+'원';
-const standing = (id:string) => portraitUrl('roster/illustration/standing/'+id+'/cutout-web/neutral.webp');
+// 옛 스탠딩(cutout-web)은 #66에서 지움 — 픽셀 상반신으로.
+const standing = (id:string) => portraitUrl(illustFor(id) ?? 'roster/pixel/member-bust/'+id+'/neutral.webp');
 
 function useReveal(selected: string | null) {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,12 +26,12 @@ function Wardrobe() {
   return <section class="sh-sec extras">
     <button class="wardrobe" aria-expanded={!!member} onClick={() => select(member ? null : ATTEND_MEMBERS[0]!)}>
       <span><span class="type">WARDROBE</span><b>코스튬 상점</b><span class="look">{member?'접기':'멤버별로 보기　›'}</span></span>
-      <span class="cast">{ATTEND_MEMBERS.map(id => <img key={id} src={standing(id)} alt=""/>)}</span>
+      <span class="cast">{ATTEND_MEMBERS.map(id => <img key={id} src={standing(id)} alt="" style={{imageRendering:"pixelated"}}/>)}</span>
     </button>
     {member && <div ref={details} class="ds-info">
       <div class="names">{ATTEND_MEMBERS.map(id =>
         <button key={id} aria-pressed={member===id} onClick={() => select(id)}>{memberName(id)}</button>)}</div>
-      <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)}/><span class="type">DEBUT. / LOOK 01</span></div>
+      <div class="fit"><img alt={memberName(member)+' 기본 착장'} src={standing(member)} style={{imageRendering:"pixelated"}}/><span class="type">DEBUT. / LOOK 01</span></div>
       <div class="line" aria-live="polite"><b>{memberName(member)}</b>기본 착장</div>
     </div>}
   </section>;
