@@ -1,6 +1,6 @@
 import { WordReview } from './pulse/WordReview';
 import { SignalIcon } from './SignalIcon';
-import { RosterPixel } from './RosterPixel';
+import { Snapshot, Verified } from './pulse/PostMedia';
 import { unreadMail } from './badges';
 import feedUi from '../../data/feed-ui.json';
 // 브리핑 탭(DEC-080 · DEC-087 · U11): 피드 하나 + 종류 칩(전체 · 메일 · 기사 · PULSE · BUZZ). 글은 data/feed-ui.json(자리글, Codex). 엔진은 core/feed.ts, 화면은 view 함수 결과만 그림.
@@ -35,7 +35,6 @@ interface Item { key: string; kind: Kind; at: number; unread: boolean; urgent: b
 const CHIPS: [Chip, string][] = [['all', '전체'], ['mail', '메일'], ['news', '기사'], ['pulse', 'PULSE'], ['buzz', 'BUZZ']];
 const KIND_LABEL: Record<Kind, string> = { mail: '메일', news: '기사', system: '알림', pulse: 'PULSE', task: 'PULSE', buzz: 'BUZZ' };
 const CHIP_OF: Record<Kind, Chip> = { mail: 'mail', system: 'mail', news: 'news', pulse: 'pulse', task: 'pulse', buzz: 'buzz' };
-const UI = feedUi.sheet;
 const RV = feedUi.review;
 const PW = feedUi.pulse.write;
 
@@ -136,7 +135,7 @@ export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s:
       <div class="news-head">
         {(open || socialLocked) && mode !== 'mail' && (
           <button class="primary" disabled={!left} onClick={() => setSheet(true)}>
-            올리기(남은 {left}){!open ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
+            올리기(오늘 {left}회 남음){!open ? <TutorialLock day={unlockDay(s, 'social', R)} /> : null}
           </button>
         )}
         <button class="ghost nh-read" disabled={clearable(cur) === 0} onClick={readAll}>모두 읽음</button>
@@ -223,6 +222,8 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
   const T = R.feed;
   const left = officialLeft(s, R);
   const script = !!fixedOfT(s)?.script; // 첫 주 대본 판: 올릴 글 미리보기 · 사진 속말 · 남은 시각만 · 「오늘은 보류」(Codex DAY 5)
+  const [choosing, setChoosing] = useState(true);
+  const groupIds = s.members.map(m => m.id);
   const mo = ms.find((m) => m.key === photo);
   const thought = script && mo ? tutPostThought(s, mo.member === null ? 'group' : mo.task ? 'task' : 'member') : null;
   const times = (Object.keys(T.times) as TimeId[]).filter((k) => !script || timeOpen(s, R, k));
@@ -249,7 +250,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>{PW.title}</b><span class="ps-left">남은 {left}</span>
+          <b>{PW.title}</b><span class="ps-left">오늘 {left}회 남음</span>
         </header>
         <div class="ps-body">
           {sc && (
@@ -257,11 +258,23 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
           )}
           {left === 0 && !sc && <p class="muted small">{PW.once}</p>}
           <div class="ps-group">
-            <h3><SignalIcon name="media-photo" />{PW.photo}</h3>
-            <div class="ps-opts">
-              {ms.map((m) => <button key={m.key} class={`ps-opt${photo === m.key ? ' on' : ''}`} aria-pressed={photo === m.key} disabled={left === 0} onClick={() => setPhoto(m.key)}>{m.label}</button>)}
+            <div class="ps-title">
+              <h3><SignalIcon name="media-photo" />{choosing ? PW.photo : PW.live}</h3>
+              {mo && <button class="ps-change" onClick={() => setChoosing(!choosing)}>{choosing ? '선택 유지' : '사진 변경'}</button>}
             </div>
-            {thought && <p class="pf-thought">{thought}</p>}
+            {choosing ? <div class="ps-opts ps-grid">
+              {ms.map(m => <button key={m.key} class={'ps-opt'+(photo === m.key ? ' on' : '')}
+                aria-pressed={photo === m.key} aria-label={m.label} disabled={left === 0}
+                onClick={() => { setPhoto(m.key); setChoosing(false); }}>
+                <Snapshot ids={m.member ? [m.member] : groupIds} label={m.label}/>
+                <span>{m.label}</span>
+              </button>)}
+            </div> : mo && <article class="pu-live" aria-live="polite">
+              <div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/></div>
+              <p class="pu-text">{text ?? '말투를 고르면 게시할 문구가 보여요.'}</p>
+              <Snapshot ids={mo.member ? [mo.member] : groupIds} label={mo.label}/>
+            </article>}
+            {thought && !choosing && <p class="pf-thought">{thought}</p>}
           </div>
           <div class="ps-group">
             <h3>{PW.tone}</h3>
@@ -269,6 +282,9 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
               {tones.map((k) => <button key={k} class={`ps-opt${tone === k ? ' on' : ''}`} aria-pressed={tone === k} disabled={left === 0} onClick={() => setTone(k)}>{T.tone[k].label}</button>)}
             </div>
           </div>
+          {choosing && <p class="pu-sub ps-rule">{PW.photoRule}</p>}
+        </div>
+        <footer class="ps-foot">
           <div class="ps-group">
             <h3>{PW.time}</h3>
             <div class="ps-opts seg3">
@@ -278,25 +294,9 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
               })}
             </div>
           </div>
-          <div class="ps-preview" aria-live="polite">
-            <h3>{PW.live}</h3>
-            <article class={`pu-post pu-live${photo ? '' : ' empty'}`}>
-              <span class="pu-avbox"><span class="pu-av-o" aria-hidden="true"><HeartIcon /></span></span>
-              <div class="pu-main">
-                <div class="pu-who2"><b>{group} 공식</b><span class="pu-role">{feedUi.pulse.post.official}</span></div>
-                <div class="pu-sub">{time ? T.times[time].label : '—'} · {tone ? T.tone[tone].label : '—'}</div>
-                {mo && <div class="pu-photo">{mo.member ? <RosterPixel id={mo.member} kind="portrait" fallback={<span>{mo.label}</span>} /> : null}<span>{mo.label}</span></div>}
-                {text ? <p class="pu-text">{text}</p> : <p class="pu-sub">{!photo && !tone && !time ? UI.previewEmpty : UI.needPick}</p>}
-              </div>
-            </article>
-          </div>
-          <p class="pu-sub ps-rule">{PW.photoRule}</p>
-        </div>
-        <footer class="ps-foot">
-          {!ready && left > 0 && <p class="muted small">{PW.pick}</p>}
           <div class="ps-acts">
             <button class="ghost" onClick={close}>{script ? '오늘은 보류' : '그만두기'}</button>
-            <button class="primary" data-reserve disabled={!ready} onClick={send}>{PW.reserve}</button>
+            <button class="primary" data-reserve disabled={!ready || choosing} onClick={send}>{PW.reserve}</button>
           </div>
         </footer>
       </section>

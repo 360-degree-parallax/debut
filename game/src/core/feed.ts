@@ -1,3 +1,6 @@
+import {friday,notifyFriday} from './day5';
+import {shortIntro} from './tutorial-b';
+import {ensureChat} from './chat';
 import {RULES} from './config';
 import {firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
 // SNS · 팬 반응(DEC-087, 08-spec/systems/con-05-sns.md). 화면 · 브라우저 API를 쓰지 않는다.
@@ -413,6 +416,8 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
+  if(photo==='intro08' && st.day===4 && shortIntro(st))
+    lines.splice(0,2,...friday.comments);
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
   const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
@@ -454,6 +459,14 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
       : rx.kind === 'official_tired' ? [{ kind: 'group', key: 'opinion', by: O.tiredBright.opinion }]
       : [{ kind: 'group', key: 'opinion', by: O.tiredUpdate.opinion }];
     apply(st, R, `feed:official:${p.id}`, 'feed_official', deltas, p.at);
+  }
+  if(st.day>=4 && st.day<=5 && shortIntro(st) && st.firstWeek08?.decision==='posted'){
+    const first=fs.posts.find(p=>p.kind==='official' && Math.floor(p.at/1440)===4);
+    if(first && !first.rx?.pending){
+      const shownLines=visibleLines(first,until,R);
+      if(friday.comments.every((text,i)=>shownLines[i]?.text===text))
+        notifyFriday(ensureChat(st),until);
+    }
   }
 }
 

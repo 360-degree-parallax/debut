@@ -1,3 +1,4 @@
+import {friday} from './day5';
 // 원본을 수정하지 않고 완결된 에피소드 단위로 묶는다. 저장에는 진행 표시만 남긴다.
 import type {GameState} from './model';
 import type {TutScene} from './tutscene';
@@ -31,6 +32,8 @@ export function sideScene(id:string,scenes:TutScene[]):TutScene|undefined{
 }
 export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=false):TutScene{
   switch(sc.id){
+    case 'd5.office': return {...sc,art:'tut/practice',chapter:'DAY 5 · 연습실',lines:friday.morning,end:{go:'news',label:'첫 인사 확인하기'}};
+    case 'd5.held': return {...sc,art:'tut/practice',chapter:'DAY 5 · 퇴근 전',lines:friday.keep};
     case 'd1.meet': return {...sc,lines:sc.lines.slice(0,26)};
     case 'd1.night':
       if(practiceV2)return {...sc,lines:[

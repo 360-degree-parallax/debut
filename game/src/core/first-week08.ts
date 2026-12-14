@@ -38,6 +38,10 @@ export function firstWeekend(s:GameState,day=s.day){
  return !!s.firstWeek08 && day<7 && !!s.calendar && weekday(day,s.calendar)>=5;
 }
 
+// 팀 확인 전에만 이름 밑에 배역을 병기한다. 승인한 게시물에는 본명만 남긴다.
+export function introRole(w:FirstWeek08,member:string){
+ return member==='T03' && w.draft && (!w.review||w.review==='requested') ? '임재하' : null;
+}
 export function introCopy(s:GameState){
  const w=s.firstWeek08!;
  return w.review==='name' ? `${s.group.name} 남도하입니다.` : `안녕하세요, ${s.group.name}입니다!`;
