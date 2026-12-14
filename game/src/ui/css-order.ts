@@ -52,3 +52,4 @@ import './silver.css';
 import './uxui.css';
 import './ux-small.css';
 import './week-run.css';
+import './shift.css';
