@@ -28,7 +28,7 @@
 
 | 작업 | 먼저 볼 원문 | 적용 범위 |
 |---|---|---|
-| 공통·개인·조합 사건과 후속 | [이벤트 제작 바이블](04-scenario/event-production-bible.md) · [주간 미션](04-scenario/weekly-mission-bible.md) | 실제 완료 기록, 선택, 재회 조건, 기존 약속과의 중복을 확인한다. |
+| 공통·개인·조합 사건과 후속 | [이벤트 제작 바이블](04-scenario/event-production-bible.md) · [주간 미션](04-scenario/weekly-mission-bible.md) | 초고 전에 시나리오 집필 바이블과 화법을 먼저 적용한다. 사건 조건과 선택별 재회를 따로 대조한다. |
 | 장면·나레이션·선택지 | [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) | DAY 4 B안의 시점과 호흡. 장면의 발생 여부는 실제 분기와 대조한다. |
 | 인물·관계 | [첫 팀 4인](04-scenario/first-team-character-bible.md) · [관계 데이터](04-scenario/first-team-character-bible.json) | 관계와 이력을 찾는다. 검토안의 동기와 장기 변화는 채택 여부를 확인한다. |
 | 대화·LINK·호칭 | [첫 팀 집필판 05.1](04-scenario/first-team-voice-v5.1.md) | §05 화법, §06 확정 선톡 40편, §07 호칭. §09~10 예시는 공통 기억에 넣지 않는다. |

@@ -146,3 +146,17 @@ it('2주차 조합 이력은 첫 대화 재탕 없이 후속으로 진입',()=>{
  const w=s.studio!;w.history=[0];w.receipts[0]!.parallel={T01:'vocal',T03:'vocal'};
  expect(openStory(s,R)?.id).toBe('pair/0/after');
 });
+it('읽던 장면은 저장 당시의 본문·선택·후속을 한 벌로 유지한다',()=>{
+ const s=night();
+ const e=openStory(s,R)!;
+ const saved=deserialize(serialize(s));
+ const old=tonight(saved)!;
+ old.body='이전 판에서 읽은 내용';
+ old.options![1]!.later='이전 답의 뒷일';
+ expect(answerStory(saved,e.id,e.source,1)).toBe(true);
+ expect(tonight(saved)!.body).toBe(old.body);
+ const next=night(16);
+ next.studio!.stories=deserialize(serialize(saved)).studio!.stories;
+ expect(openStory(next,R)?.body).toBe('이전 답의 뒷일');
+ expect(catalog.find(d=>d.id===e.id)!.options[1]!.later).not.toBe('이전 답의 뒷일');
+});
