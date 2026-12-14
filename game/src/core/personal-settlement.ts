@@ -1,3 +1,4 @@
+import { queueRelease, publishDue } from './project-release';
 import { fieldScene, fieldScore, respondField, type FieldChoice } from './project-field';
 import { castingEncounter, appeal, recordRequest, bookedDate, bookedMember, castingBrief, confirmCasting, dates } from './project-casting';
 export { bookedMember } from './project-casting';
@@ -139,6 +140,7 @@ function sendCastingFollowup(st:GameState) {
 }
 
 export function completeAssignment(st:GameState) {
+  publishDue(st);
   sendCastingFollowup(st);
   const job=assignmentAt(st,st.day);
   if (!job) return;
@@ -149,6 +151,7 @@ export function completeAssignment(st:GameState) {
   const skill=market.performanceSkill[job.id as keyof typeof market.performanceSkill] as keyof typeof m.skills;
   const score=(m.skills[skill]+appeal(st,job.id,m.id))/2+fieldScore(st,st.day);
   const hit=score>=market.performanceAt;
+  queueRelease(st,job.id,m.id,score);
   const month=Math.floor(st.day/rules.idol.monthDays.value)+1;
   if(hit) st.processed.push(`personal:hit:${month}:${job.id}:${m.id}:${score}`);
   st.inbox.push({id,day:st.day,minute:st.minute,channel:'dm',from:job.member,to:'manager',text:job.brief.result+(hit?' 끝나고 다음 일정도 물어보셨어요.':''),read:false});
