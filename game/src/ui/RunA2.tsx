@@ -1,3 +1,4 @@
+import {pendingWork} from './work-summary';
 import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {pendingCheckIn,specialOption,answerCheckIn,ST,participants} from '../core/studio';
@@ -14,15 +15,15 @@ const clock=(m:number)=>pad(Math.floor(m/60))+':'+pad(m%60);
 const latest='debut-run-latest';
 export function ReturnBar({s,home}:{s:GameState;home:()=>void}){
   if(s.studio?.started!==s.day||(!s.running&&s.phase!=='night'))return null;
-  const r=s.running;
+  const r=s.running,receipt=pendingWork(s);
   return <button class="a2-back" onClick={()=>{
     home();
     requestAnimationFrame(()=>{
       window.dispatchEvent(new Event(latest));
       if(!r)document.querySelector('.wf-night')?.scrollIntoView({block:'start'});
     });
-  }}><b>{r?jobName(r.order):'오늘 일정'}</b>
-    <span>{!r?'완료 · 결과 보기':pendingCheckIn(s)?'연락이 왔어요 · 답장하기':s.studio.paused?'일시 정지':durationText(r.endsAt-s.minute)+' 남음'}　›</span></button>
+  }}><b>{receipt?.title??(r?jobName(r.order):'오늘 일정')}</b>
+    <span>{!r||receipt?'완료 · 결과 보기':pendingCheckIn(s)?'연락이 왔어요 · 답장하기':s.studio.paused?'일시 정지':durationText(r.endsAt-s.minute)+' 남음'}　›</span></button>
 }
 type Props={s:GameState;run:(fn:(x:GameState)=>void)=>void;onPick:(id:string)=>void;note:()=>void};
 export function RunA2({s,run,onPick,note}:Props){

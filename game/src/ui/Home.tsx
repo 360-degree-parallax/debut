@@ -240,6 +240,8 @@ export interface HomeScreenProps {
   /** 재화 시트 아래에 더 붙일 것(오늘 남은 분 등) */
   sheetExtra?: ComponentChildren;
   /** 주간 일정 전체 화면(주간표) 안쪽 */
+  cancelEdit?:()=>void;
+  editRequest?:{half:'am'|'pm';index:number}|null;
   weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
   onNote: () => void;
   /** 오늘 아침 할 일 줄(창을 여는 것)을 눌렀을 때 */
@@ -263,6 +265,7 @@ export function HomeScreen(p: HomeScreenProps) {
   const [sheet, setSheet] = useState<null | 'res' | 'put'>(null);
   const [err, setErr] = useState('');
   useEffect(() => { setView(null); setSheet(null); setErr(''); }, [s.day]); // 날이 바뀌면 홈으로
+  useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
   const openNews = (n: NewsItem) => {
     if (n.kind === 'todo' && n.todo) p.onTodo?.(n.todo);
@@ -290,7 +293,7 @@ export function HomeScreen(p: HomeScreenProps) {
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={back}>{p.weekly?.(view.half)}</Detail>;
+    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'offer' && hero.job) {
     body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
   } else if (view?.t === 'mail') {

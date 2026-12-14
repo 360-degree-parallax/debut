@@ -155,6 +155,7 @@ export function App() {
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [requestedTab, setTab] = useState<Tab>('today');
+  const [bookPost,setBookPost]=useState<{id:string}|null>(null);
   const [noteWant, setNoteWant] = useState<{ id: string; n: number } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
@@ -248,7 +249,7 @@ export function App() {
   };
   /** 홈 소식 · 사건에서 연 LINK 방: 뒤로 가면 홈으로. */
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
-  const goNoteHome = () => { setTab('note'); scrollTo(0, 0); };
+  const goNoteHome = () => { setNoteWant(null);setTab('note'); scrollTo(0, 0); };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -325,7 +326,7 @@ export function App() {
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
         <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
-          ? <Post s={s} run={run} goNote={goNoteHome} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
+          ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} goNote={goNoteHome} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
@@ -333,7 +334,7 @@ export function App() {
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane s={s} run={run} dev={DEV} goNote={goNoteHome} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={()=>setTab('today')} openPost={id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}
