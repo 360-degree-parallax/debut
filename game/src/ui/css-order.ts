@@ -8,6 +8,7 @@ import './num.css';
 import './activity.css';
 import './chat.css';
 import './link.css';
+import './link-photo.css';
 import './shop.css';
 import './feed.css';
 import './pulse/pulse.css';
