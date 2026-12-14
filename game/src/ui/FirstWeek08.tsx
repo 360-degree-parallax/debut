@@ -53,8 +53,8 @@ function GuidedGrid({s,w,joint,put,start}:Props){
 
 
 type SceneProps={s:GameState;run:(f:(x:GameState)=>void)=>void};
-export function Weekend08({s,run}:SceneProps){
- return <section class="today pane pane-today is-scene"><PersonalWeekend key={s.day} s={s} run={run}/></section>;
+export function Weekend08({s,run,openGroup}:SceneProps & {openGroup:()=>void}){
+ return <section class="today pane pane-today is-scene"><PersonalWeekend openGroup={openGroup} key={s.day} s={s} run={run}/></section>;
 }
 
 export function Pulse08({s,run}:SceneProps){

@@ -85,3 +85,13 @@ dialog.we-sheet[open]{display:flex;flex-direction:column}
 .we-invite em,.wrap.app .we-invite div button:last-child{color:#ff8954;font-style:normal}
 .we-invite div{display:flex;gap:8px}
 .we-invite div button{flex:1}
+
+.we-room-art{width:100%}
+.wrap.app .we-room .we-lunch {
+  width:100%; display:flex; align-items:center; gap:10px; min-height:48px;
+  background:#252329; border-radius:10px; margin:0 0 12px; padding:8px 12px;
+}
+.we-lunch em { font:700 12px var(--font-num); }
+.we-lunch span { color:var(--w-muted); font-size:12px; }
+.we-room .we-lunch b { font-size:14px; }
+.we-room:has(.we-lunch) .we-room-art { max-height:26dvh; }
