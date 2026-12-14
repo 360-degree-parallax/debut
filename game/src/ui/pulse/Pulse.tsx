@@ -1,3 +1,4 @@
+import { LivePhoto } from './LivePhoto';
 import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
 import { RosterPixel } from '../RosterPixel';
@@ -225,8 +226,9 @@ const hue = (k: string) => { let h = 0; for (const c of k) h = (h * 31 + c.charC
 
 function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   const cut = cutById(p.cutId);
+  if (cut?.frames?.length && !cut.paid) return <LivePhoto key={cut.id} cut={cut} album={()=>nav.album(cut)}/>;
   if (cut) return <button class="pu-cut" onClick={() => nav.album(cut)}>
-    <img src={cut.preview} alt={p.author+' 사진'}/><span>{cut.paid ? '소장컷' : '무료'} · 사진첩 열기 ›</span>
+    <img src={portraitUrl(cut.preview)} alt={p.author+' 사진'}/><span>{cut.paid ? '소장컷' : '무료'} · 사진첩 열기 ›</span>
   </button>;
   if (!p.photo) return null;
   const video=p.photo==='단체 연습 영상';
@@ -272,7 +274,7 @@ function QuoteBox({ q, open }: { q: NonNullable<PostView['quote']>; open: () => 
   const cut = cutById(q.cutId);
   return (
     <button class="pu-quote" onClick={open} aria-label={`${P.post.quote} ${q.author}`}>
-      {cut ? <img class="pu-qthumb" src={cut.preview} alt="" /> : <span class="pu-qthumb ph" aria-hidden="true" />}
+      {cut ? <img class="pu-qthumb" src={portraitUrl(cut.preview)} alt="" /> : <span class="pu-qthumb ph" aria-hidden="true" />}
       <span class="pu-qtext"><b>{q.author}</b><span>{q.text}</span></span>
     </button>
   );
@@ -364,7 +366,7 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
       {profile.list.map(p=>{
         const cut = cutById(p.cutId);
         return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+(cut?.title ?? p.photo)}>
-          {cut ? <img src={cut.preview} alt={cut.alt}/> : <PostMedia p={p} nav={nav}/>}
+          {cut ? <img src={portraitUrl(cut.preview)} alt={cut.alt}/> : <PostMedia p={p} nav={nav}/>}
         </button>;
       })}
     </div> : <ul class="feed-list pu-list inline">

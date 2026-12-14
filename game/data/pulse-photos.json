@@ -1,4 +1,65 @@
 {
   "_about": "발행 승인된 원본만 등록. 유료 원본은 저장소에 넣지 않고 product로 서버에서 확인한다. 빈 목록이면 멤버 글은 텍스트 전용이다.",
-  "cuts": []
+  "cuts": [
+    {
+      "id": "PULSE-V1-S02",
+      "member": "T01",
+      "name": "표승재",
+      "title": "1 아니면 2",
+      "caption": "1 아니면 2\n저는 2요",
+      "alt": "사진 2장 · 거의 같은 표정. 두 번째만 입꼬리가 살짝 올라가 있다.",
+      "preview": "art/pulse/S02-1.webp",
+      "original": "art/pulse/S02-1.webp",
+      "frames": [
+        "art/pulse/S02-1.webp",
+        "art/pulse/S02-2.webp"
+      ],
+      "paid": false
+    },
+    {
+      "id": "PULSE-V1-T03",
+      "member": "T02",
+      "name": "진태건",
+      "title": "이 정도면 되나요?",
+      "caption": "셀카 올려달라고 하셔서\n\n이 정도면 되나요?",
+      "alt": "사진 · 지나치게 가까운 얼굴. 정수리와 턱이 잘려 있다.",
+      "preview": "art/pulse/T03-1.webp",
+      "original": "art/pulse/T03-1.webp",
+      "frames": [
+        "art/pulse/T03-1.webp"
+      ],
+      "paid": false
+    },
+    {
+      "id": "PULSE-V1-D05",
+      "member": "T03",
+      "name": "남도하",
+      "title": "두 번째는 실수",
+      "caption": "두 번째는 실수",
+      "alt": "사진 2장 · 정돈된 얼굴 셀카 다음에 셔터를 잘못 눌러 웃음이 터진 사진.",
+      "preview": "art/pulse/D05-1.webp",
+      "original": "art/pulse/D05-1.webp",
+      "frames": [
+        "art/pulse/D05-1.webp",
+        "art/pulse/D05-2.webp"
+      ],
+      "paid": false
+    },
+    {
+      "id": "PULSE-V1-J01",
+      "member": "T20",
+      "name": "안준희",
+      "title": "오늘은 귀엽다는 말 금지요",
+      "caption": "오늘은 귀엽다는 말 금지요\n진짜로",
+      "alt": "사진 3장 · 눈썹에 힘을 주고 찍은 셀카.",
+      "preview": "art/pulse/J01-1.webp",
+      "original": "art/pulse/J01-1.webp",
+      "frames": [
+        "art/pulse/J01-1.webp",
+        "art/pulse/J01-2.webp",
+        "art/pulse/J01-3.webp"
+      ],
+      "paid": false
+    }
+  ]
 }

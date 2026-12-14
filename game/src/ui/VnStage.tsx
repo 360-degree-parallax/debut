@@ -1,3 +1,4 @@
+import { RoomLight, ShotDetail } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
 import { junheeBase, junheeSurprised, speechOf } from './face-motion';
@@ -254,10 +255,12 @@ export function VnStage(p: VnStageProps) {
       <div class="sl-base" inert={tab !== null}>
         <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
+          {!still && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={{transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                {!still && cut && !hasChoices && <ShotDetail key={"fx-"+shot} cut={cut} src={shot}/>}
                 {cut === '02-door' && <span>일신기획</span>}
               </div>
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}

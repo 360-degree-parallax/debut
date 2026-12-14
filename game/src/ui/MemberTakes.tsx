@@ -1,3 +1,4 @@
+import { Film } from './AssetMotion';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import stories from '../../data/first-takes.json';
 import { RULES as R } from '../core/config';
@@ -47,7 +48,7 @@ export function TakeReplay({m,p,first,photo=false}:{m:Member;p:Promotion;first:b
   return <div class="ft-replay">
     {show&&copy?<>
       <div class="ft-line"><em>{day(p.day)}　/　{time}</em><small>{m.name}</small></div>
-      <img class="ft-film" src={portraitUrl('first-takes/'+m.id+'.webp')} alt={m.name+' · '+copy[0]}/>
+      <Film id={m.id} alt={m.name+' · '+copy[0]}/>
       <strong class="ft-title">{copy[0]}</strong><p>{copy[1]}</p>
       <b class="ft-speaker">{m.name}</b><p>“{copy[2]}”</p>
     </>:<>
