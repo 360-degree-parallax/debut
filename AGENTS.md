@@ -32,6 +32,7 @@
 | 장면·나레이션·선택지 | [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) | DAY 4 B안의 시점과 호흡. 장면의 발생 여부는 실제 분기와 대조한다. |
 | 인물·관계 | [첫 팀 4인](04-scenario/first-team-character-bible.md) · [관계 데이터](04-scenario/first-team-character-bible.json) | 관계와 이력을 찾는다. 검토안의 동기와 장기 변화는 채택 여부를 확인한다. |
 | 대화·LINK·호칭 | [첫 팀 집필판 05.1](04-scenario/first-team-voice-v5.1.md) | §05 화법, §06 확정 선톡 40편, §07 호칭. §09~10 예시는 공통 기억에 넣지 않는다. |
+| LINK 캐릭터 스토리·서브 인물 | [LINK 캐릭터 스토리 제작 바이블](04-scenario/link-supporting-cast-bible.md) | 연락처 진입·교차 언급·일정 이행·다음 만남. 인물과 수치는 검토안. 멤버 원고는 위 집필판 우선. |
 | 멤버 공개 게시물 | [PULSE 확정 1판](04-scenario/first-team-pulse-bible.md) | 회사 공지·팬 댓글·익명 글과 구분한다. |
 | 세계관·시즌 | [매니저판 v2](04-scenario/scenario-baseline-v2-manager.md) · [세계관과 고유명사](04-scenario/world-baseline.md) · [시즌 연속성](04-scenario/season-continuity-baseline.md) | 본편은 매니저 시점이다. 서바이벌판은 보류된 이벤트 자료다. |
 | 픽셀 이미지·모션·CG | [픽셀 에셋 제작 바이블](https://github.com/360-degree-parallax/debut/blob/43c85d95631e3dcb2773fa633befaba4fd44fbbc/game/docs/assets/asset-plan-pixel-bible.md) | 작업 브랜치에 `game/docs/assets/asset-plan-pixel-bible.md`가 있으면 그 파일을 우선한다. §1 원본·화풍과 §4 연결·검수를 적용하고 §3 신규 컷은 제안으로 구분한다. |
