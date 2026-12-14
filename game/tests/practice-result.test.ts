@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { growthTag, practiceRows, skillDetail } from '../src/ui/practice-result';
+import { growthTag, practiceRows, skillDetail, practiceMeter } from '../src/ui/practice-result';
 const members = [{id:'T03',name:'남도하',skills:{vocal:31.5,dance:45,rap:60.2,stage:75,variety:90,comm:22,allure:56}}];
 const changes = [{label:'남도하 래핑',by:0.2,from:60},{label:'남도하 보컬',by:1.5,from:30},{label:'남도하 체력',by:-8}];
 it('표시 점수 기준으로 경계를 구분한다', () => {
@@ -22,4 +22,9 @@ it('변화가 없는 실력과 상태를 분리하고 현재 실력을 모두 �
   expect(row.skills).toHaveLength(7);
   expect(row.skills.find(x=>x.label==='댄스')).toMatchObject({grade:'C',score:450,stat:undefined});
   expect(row.skills.find(x=>x.label==='래핑')?.stat?.tag?.label).toBe('정체');
+});
+it('전체 실력과 이번에 오른 구간은 같은 1000점 기준을 쓴다',()=>{
+  expect(practiceMeter(568,18)).toEqual({start:55,width:56.8,previous:'C'});
+  expect(practiceMeter(602,8).previous).toBe('C');
+  expect(practiceMeter(1000,0)).toEqual({start:100,width:100,previous:'S'});
 });

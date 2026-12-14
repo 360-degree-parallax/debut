@@ -49,3 +49,14 @@ export function skillDetail(value: number) {
     progress: next ? Math.max(0, (value - start) / (edges[next] - start)) : 1,
   };
 }
+
+/** 전체 실력은 1000점 척도, 이번 증가는 끝부분에만 표시. */
+export function practiceMeter(score: number, gain: number) {
+  const max = points(100, RULES);
+  const before = Math.max(0, score - Math.max(0, gain));
+  return {
+    width: Math.min(100, score * 100 / max),
+    start: Math.min(100, before * 100 / max),
+    previous: skillGrade(before / RULES.studio.pointScale, RULES.notebook.skillGrade),
+  };
+}
