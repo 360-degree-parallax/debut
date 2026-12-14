@@ -237,15 +237,12 @@
 
 **뒤로가기 검사 · 12.15**　[화면 이동 테스트](../../tests/navigation.browser.mjs)로 상점에서 출석 확인 취소 → 달력 → 상점 → 원래 탭 순서를 확인한다. LINK 프로필, PULSE 메뉴 위의 상점, POST 검색·상세, TEAM 설정·나이 확인과 수첩도 한 단계씩 돌아간다. 자동화와 별도로 iPhone Safari의 가장자리 쓸기와 주소창이 접힐 때의 위치를 검수한다.
 
-**추가 검토 중** · [UI 모션 검토안 §8](motion-fx-plan-2026-12-14.md#ui-motion)은 연습 전후의 멤버 동작과 출석·회신·성장 기록을 연결한다. 3초간 손을 떼고 대기와 진행이 구분되는지, 끝난 뒤 글로 결과를 읽을 수 있는지 검사한다. 출석·POST의 도장 찍기 시안은 제외한다. 상점 티켓은 현행 유지다.
-
 <a id="sources"></a>
 
 ## 10. 원본과 변경 이력
 
 | 날짜 | 바뀐 기준 | 찾아볼 곳 |
 |---|---|---|
-| 12.15 | 1차 시안의 움직임 부족과 도장 표현 반려. 날짜 인쇄와 회신 경로는 검토 중이다. 월말 결재 등 기존 장면은 별도 검토 | [모션 §8](motion-fx-plan-2026-12-14.md#ui-motion) |
 | 12.12 | 실버 B, 화면 밀도·여백·버튼, 초창기 대화와 주간 카드 | [결정 기록](../../../06-decisions/decision-log.md) · [BX 분석](bx-gap-analysis-2026-12-12.md) · [타이포](bx-typo-2026-12-12.md) · [카드](ux-bx-card-redesign.md) · [와이어 v2](wireframe-v2-2026-12-12.md) |
 | 12.13 | 홈 A, 대본 로그, 서비스 분리·통합, 수첩 | [홈 시안](../../../07-ideation/home-preview.html) · [소셜 시안](../../../07-ideation/social-flow-preview.html) · [통화](prototypes/link-call.html) · [수첩](../../../07-ideation/notebook-upgrade-2026-12-13.md) · [대본 원안](../../../07-ideation/story-script-log-2026-12-13.md) |
 | 12.14 | 사원증, A2, 시작 전 시트, 업무·멤버·관계·기록·대본, PULSE 단서 검수 | [인계](../../../09-handoff/claude-ux-2026-12-14.md) · [전체 시안 폴더](../../../07-ideation/ux-2026-12-14/) · [PULSE](../../../07-ideation/ux-2026-12-14/DEBUT-PULSE.html) · [첫 주 #52](https://github.com/360-degree-parallax/debut/pull/52) |
