@@ -27,6 +27,7 @@ export interface AskKindDef { id: string; who: ('ceo' | 'member')[]; tasks: stri
 export interface RaisingRules {
   familiarity: { mults: number[]; cap: number; dayRecovery: number; restExtra: number; rest: string[]; skip: string[] };
   combo: { pairs: ComboPair[] };
+  overwork: { staminaBelow: number; rapport: number; guard: number; tasks: string[] };
   asks: {
     newSaveStartDay: number; minPartialDays: number; countWeights: [number, number]; kinds: AskKindDef[];
     reward: Record<'ceo' | 'member', Effects>; penalty: Record<'ceo' | 'member', Effects>;
@@ -216,6 +217,18 @@ function applyCombo(st: GameState, res: TaskResult, R: Rules): void {
   res.combo = { id: c.id, labelKey: `combo.${c.id}` };
 }
 
+/** 지친 멤버(체력 staminaBelow 미만)에게 연습 업무를 시키면 그 멤버 신뢰도 −1 · 경계심 +1. 쉬어 있으면 없음. 다른 효과와 같은 buildEvent 경로(mgr 변화). */
+function applyOverwork(st: GameState, res: TaskResult, R: Rules): void {
+  const O = RR(R).overwork;
+  if (!O || !O.tasks.includes(res.order.task)) return;
+  const ids = res.order.members.length ? res.order.members : st.members.map((m) => m.id);
+  const tired = ids.filter((id) => (st.members.find((m) => m.id === id)?.state.stamina ?? 100) < O.staminaBelow);
+  for (const id of tired) {
+    const ev = buildEvent(st, { id: `${res.event.id}:overwork:${id}`, day: res.event.day, minute: res.event.minute, kind: res.def.id }, { 'm.rapport': O.rapport, 'm.guard': O.guard }, { members: [id], scale: 1 }, R);
+    res.event.deltas.push(...ev.deltas);
+  }
+}
+
 function recordAm(st: GameState, res: TaskResult): void {
   if (res.order.slot === 'am') raisingOf(st).am = { day: st.day, task: res.order.task, approach: res.order.approach };
 }
@@ -355,6 +368,7 @@ export function askLabel(st: GameState, a: Pick<AskView, 'who' | 'need' | 'label
 export function shapeTaskResult(st: GameState, res: TaskResult, R: Rules): void {
   scaleGrowth(st, res, R);
   applyCombo(st, res, R);
+  applyOverwork(st, res, R);
 }
 /** 변화를 반영한 뒤: 익숙함 셈 · 오전 기록 · 요청 진행. */
 export function recordTaskDone(st: GameState, res: TaskResult, R: Rules): void {

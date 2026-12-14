@@ -74,9 +74,9 @@ describe('④ 익숙함', () => {
       const rng = new Rng(st.rng);
       const res = resolveTask(st, { uid: `s${uid++}`, task: 'train_solo', approach: 'vocal', members: [A] }, st.minute, rng, R);
       st.rng = rng.state;
-      const other = JSON.stringify(res.event.deltas.filter((d) => d.kind !== 'skill'));
+      const other = JSON.stringify(res.event.deltas.filter((d) => d.kind !== 'skill' && d.kind !== 'mgr')); // 관계(mgr)는 지친 멤버 연습의 신뢰도 · 경계심(raising.overwork)이 붙을 수 있어 뺌
       shapeTaskResult(st, res, R); // 배율 적용 전후로 성장 말고는 같음
-      expect(JSON.stringify(res.event.deltas.filter((d) => d.kind !== 'skill'))).toBe(other);
+      expect(JSON.stringify(res.event.deltas.filter((d) => d.kind !== 'skill' && d.kind !== 'mgr'))).toBe(other);
       applyEvent(st, res.event, R); recordTaskDone(st, res, R);
     }
     for (let i = 0; i < 4; i++) { doTask(st, 'rest_dorm', 'dorm', []); doTask(st, 'practice_group', 'routine', []); }

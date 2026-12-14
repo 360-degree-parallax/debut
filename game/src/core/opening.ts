@@ -120,6 +120,13 @@ export function newOpeningGame(seed: number, R: Rules, F: Fixture, flow: Opening
   return st;
 }
 
+/** 고정 4인 시작 실력(rules opening.fixed4Start, 내부 단위)을 덮어씀. 난수는 이미 다 쓴 뒤라 판 흐름(시드)은 그대로. 포텐 천장을 넘지 않게 깎음. */
+export function applyFixedStart(m: Member, R: Rules): void {
+  const start = R.opening.fixed4Start[m.id];
+  if (!start) return;
+  for (const k of SKILLS) if (start[k] !== undefined) m.skills[k] = Math.min(m.potential.ceiling[k], start[k]!);
+}
+
 const freshFixed = (): FixedState => ({ intro: 'door', skipped: false, cardDays: [], first: null, second: null, recent: null, link: 'none', linkDay: null });
 
 /**
@@ -130,7 +137,7 @@ function assignFixed4(st: GameState, R: Rules, F: Fixture): void {
   const o = st.opening!;
   if (st.members.length) return;
   const team = withRng(st, (rng) => FIXED_TEAM.map((id) => castMember(ROSTER.find((x) => x.id === id)!, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling })));
-  for (const m of team) { joinMember(st, m, R, F); ensureTrack(st, m, R); }
+  for (const m of team) { applyFixedStart(m, R); joinMember(st, m, R, F); ensureTrack(st, m, R); }
   applyStartValues(st, R); // DEC-138 ②: 고정 4인 관계 시작값 · 매니저 기술 시작 경험(배정 직후, 첫 선택 전 한 번)
   o.firstLook = Object.fromEntries(team.map((m) => [m.id, []]));
   o.met = [];

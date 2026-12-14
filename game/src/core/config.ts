@@ -50,7 +50,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number } };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   energyRecovery: { nightlyBase: number; perIdleHour: number };
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
@@ -199,6 +199,8 @@ export interface ActivityRules {
   ranking: {
     music: number; album: number; broadcast: number; vote: number; musicWeek: number[]; albumWeek: number[]; tierBoost: Record<string, number>;
     rivalSpread: number; rivalComebackChance: number; rivalOffFactor: number; easyNomineeRank: number;
+    /** 신인 가산: 활동 번호가 cycles 이하(데뷔 활동)인 동안 우리 점수에 boost를 곱함. */
+    rookie?: { cycles: number; boost: number };
   };
   settle: { albumPerCore: number; fansignAlbum: number; albumPrice: number; productionByTier: Record<string, number>; debutProduction?: number; debutPayAtSettle?: boolean; musicBands: { low: number; high: number } };
   award: { yearDays: number; day: number; rookieYears: number; spread: number; score: { nominee: number; win: number; perShow: number; per1000Fans: number; bestRankTop10: number } };
@@ -206,7 +208,7 @@ export interface ActivityRules {
 }
 
 export interface NotebookRules {
-  skillGrade: { S: number; A: number; B: number; C: number }; // 실력 등급 경계(미만은 D)
+  skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 1,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
@@ -267,6 +269,7 @@ export interface OpeningRules {
   fixed4Script: { roomOkPercent: number; plannerKnowsPercent: number };
   /** 첫 주 대본 미룬 분기(Codex DAY 3 · 5 · 6): 합동 카드 표식이 보이는 날 범위 · 공식 글 반응으로 칠 최소 댓글 수 */
   fixed4Tut2: { joinMarkFrom: number; joinMarkTo: number; reactMinComments: number };
+  fixed4Start: Record<string, Record<string, number>>; // 새 저장 고정 4인 시작 실력(내부 단위)
   fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
   /** DEC-119(새 저장만): 월말 평가 미달 특별 훈련 주간(일 수 · 잠기는 칸 · 업무 · 방식 · 표시 시각) + 평가 대표 한마디 아슬아슬 폭 */
   drill: { days: number; slot: 'am' | 'pm'; task: string; approach: string; time: string; closeMargin: number };

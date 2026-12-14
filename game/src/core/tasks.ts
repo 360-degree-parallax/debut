@@ -142,7 +142,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
-  const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow }, R);
+  const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력' }, R);
   if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
   // 접근 방식의 고정 효과 · 기력 소모는 결과와 상관없이 그대로
   const fixed: Effects = mergeEffects(appr.always, { 'me.energy': -def.energy });

@@ -123,7 +123,7 @@
 
 /* 실력 7축: 등급 글자 + 막대(숫자 없음). A 이상은 강조색 */
 .nb-sk { display: flex; align-items: center; gap: 6px; width: 96px; }
-.nb-sk-g { min-width: 1.2em; font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--t-text-2, var(--p-text-2)); text-align: center; }
+.nb-sk-g { min-width: 1.2em; white-space: nowrap; font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--t-text-2, var(--p-text-2)); text-align: center; }
 .nb-sk-t { flex: 1 1 auto; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--t-surface-3, var(--p-surface-2)); }
 .nb-sk-f { display: block; height: 100%; background: var(--t-text-2, var(--p-text-2)); }
 .nb-sk.hi .nb-sk-g { color: var(--t-accent); }

@@ -15,7 +15,7 @@ import {DORM_TEXT} from '../core/dorm';
 import {fanCost} from '../core/dorm';
 import {mockRecommend,SIGNPOST_TEXT} from '../core/signpost';
 import {ForecastTag} from './Signpost';
-import {programsFor} from '../core/hand';
+import {SUPPORT_TEXT,lessonOver,programsFor} from '../core/hand';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
@@ -250,7 +250,7 @@ export function Studio({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>v
       <small>{problem||`남는 시간 ${capacity(s,R)-elapsed(candidate.jobs)}분`}</small>
       <div class="st-row"><button onClick={()=>setEdit(null)}>취소</button><button disabled={!!problem} onClick={()=>{put(candidate);setSelected(candidate.jobs.length-1);setEdit(null)}}>일정에 넣기</button></div></div>
     :tab===0?<OfferCards s={s} w={w} offers={options} onOpen={use}/>
-    :tab===1?<div class="st-box">{programs.map(p=><button disabled={!p.ok} onClick={()=>use({task:p.task,approach:p.approach,members:[]})}>{p.name} · {taskMinutes(p)}분 {p.cost?money(p.cost):''}{p.why==='money'?' · 잔액 부족':''}</button>)}
+    :tab===1?<div class="st-box">{programs.map(p=>{const full=p.task==='lesson_ext'&&lessonOver(s,R,[...jobs,{task:p.task}]);return <button disabled={!p.ok||full} onClick={()=>use({task:p.task,approach:p.approach,members:[]})}>{p.name} · {taskMinutes(p)}분 {p.cost?money(p.cost):''}{p.why==='money'?' · 잔액 부족':''}{p.why==='limit'||full?' · '+SUPPORT_TEXT.ui.lessonLimit:''}</button>})}
       {fans.map(f=><button disabled={!!f.block} onClick={()=>use(f.job)}>{DORM_TEXT.fan.events[f.id].name} · {taskMinutes(f.job)}분 {money(fanCost(s,f.id,R))}{f.block?' · '+f.block:''}</button>)}</div>
     :s.studio?.week===w.week?<StudioLog s={s}/>:<small>일정을 마치면 여기 남아요.</small>}
     <details class="st-log"><summary>제작비와 한 달 고정비 · {money(production+reserve)}</summary>

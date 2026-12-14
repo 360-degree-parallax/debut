@@ -4,7 +4,7 @@ import text from '../../data/studio.json';
 import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
 import { approachOpen, approachOf, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
-import { HAND_DATA, cardTitle, defaultApproach, handActive, previewOrder, programsFor, taskCost } from './hand';
+import { HAND_DATA, SUPPORT_TEXT, cardTitle, defaultApproach, handActive, lessonOver, previewOrder, programsFor, taskCost } from './hand';
 import { enqueue } from './day';
 import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
@@ -172,6 +172,7 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   const joint=firstJoint(s,R);
   if(joint&&jobs[0]?.card!==joint.job.card)return '합동 연습을 먼저 잡아 주세요.';
   if(!jobs.length)return '오늘 할 일을 하나 정해 주세요.';
+  if(lessonOver(s,R,jobs))return SUPPORT_TEXT.ui.lessonLimit; // 외부 레슨 주 한도는 손패 길과 같은 셈 · 같은 글
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
   if(elapsed(jobs)>capacity(s,R))return '오늘 안에 끝낼 수 없어요.';

@@ -35,7 +35,7 @@ export interface YearRun {
   errors: string[];
 }
 
-function companyAnswers(st: GameState, style: Style, run: YearRun): void {
+export function companyAnswers(st: GameState, style: Style, run: YearRun): void {
   const ops = st.ops;
   if (!ops) return;
   if (ops.offer?.kind === 'tier') { const to = ops.offer.to; if (answerTier(st, R, true)) run.money.tierUps.push(`${st.day}:${to}`); }
@@ -46,7 +46,7 @@ function companyAnswers(st: GameState, style: Style, run: YearRun): void {
 
 const PRESET: Record<Style, 'recover' | 'balance' | 'focus'> = { practice: 'focus', mixed: 'balance', field: 'focus' };
 
-function playWeek(st: GameState, style: Style, seen: () => void): void {
+export function playWeek(st: GameState, style: Style, seen: () => void): void {
   ensureWeek(st, R, F);
   const w = st.week;
   if (!w) return;
@@ -66,7 +66,7 @@ function playWeek(st: GameState, style: Style, seen: () => void): void {
   if (st.week && st.week.phase === 'summary') st.week = null;
 }
 
-function playHandDay(st: GameState, style: Style, policy: Rng, errors: string[]): void {
+export function playHandDay(st: GameState, style: Style, policy: Rng, errors: string[]): void {
   ensureHand(st, R);
   const used = new Set<string>();
   for (const slot of SLOTS) {

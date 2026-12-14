@@ -256,8 +256,8 @@ describe('실행', () => {
     expect(serialize(copy)).toBe(serialize(st));
   });
 
-  it('연습 성장 §10-2 예시: 보컬 30 · 포텐 90 · 센스 50 · 상태효율 1 → 4일 100% 보컬 ≈ 5.220, 30% ≈ 1.604 (DEC-126: basePerSlot 4 → 9, 예전 2.364 · 0.717)', () => {
-    for (const [share, want] of [[100, 5.2205], [30, 1.6037]] as const) {
+  it('연습 성장 §10-2 예시: 보컬 30 · 포텐 90 · 센스 50 · 상태효율 1 → 첫 주(날 0~6) 4일 100% 보컬 ≈ 1.309, 30% ≈ 0.395 (basePerSlot 11 · 첫 주 ×0.2, 2026-12-14. 첫 주 배율 없이 basePerSlot 9였을 땐 5.220 · 1.604, 예전 2.364 · 0.717)', () => {
+    for (const [share, want] of [[100, 1.3091], [30, 0.3950]] as const) {
       const st = offGame();
       const m = st.members[0]!;
       m.skills.vocal = 30; m.potential.ceiling.vocal = 90; m.sense = 50;

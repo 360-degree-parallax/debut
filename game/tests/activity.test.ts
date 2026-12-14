@@ -270,11 +270,11 @@ describe('그늘 사건(DEC-085 §5)', () => {
   });
   it('활동 중에만: 사녹 연속 · 일정 취소 · 과몰입 · 금지 촬영은 공백기엔 안 열리고, 활동 중엔 열림', () => {
     const live = ['ceo_prerec_streak', 'act_schedule_cancel', 'act_fan_obsess', 'ceo_fansign_more'];
-    const run = (phase: 'gap' | 'live') => {
+    const run = (phase: 'gap' | 'live', vit = 5) => {
       const st = quickGame(13);
       ensureActivity(st, R, F);
       st.activity!.phase = phase;
-      for (const m of st.members) { m.state.stamina = 5; m.state.mental = 5; }
+      for (const m of st.members) { m.state.stamina = vit; m.state.mental = vit; }
       const rng = new Rng(5);
       const seen = new Set<string>();
       for (let i = 0; i < 300; i++) {
@@ -283,7 +283,8 @@ describe('그늘 사건(DEC-085 §5)', () => {
       }
       return seen;
     };
-    const gap = run('gap'), on = run('live');
+    // 하루 가벼운 사건 1건(softPerDay 1)이라 지친 날(문턱 사건)에 가려지니, 멀쩡한 상태(55)도 따로 돌려 합침
+    const gap = new Set([...run('gap'), ...run('gap', 55)]), on = new Set([...run('live'), ...run('live', 55)]);
     for (const id of live) expect(gap.has(id), id).toBe(false);
     expect(on.has('act_schedule_cancel')).toBe(true);
     expect(live.some((id) => id !== 'act_schedule_cancel' && on.has(id))).toBe(true);

@@ -399,7 +399,7 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   const good = roll.grade === 'great' || roll.grade === 'success';
   const id = `d${st.day}:${order.task}.${appr.id}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
-  const ev = buildEvent(st, base, good ? def.success : def.fail, { members: order.members, scale: R.gradeScale[roll.grade] }, R);
+  const ev = buildEvent(st, base, good ? def.success : def.fail, { members: order.members, scale: R.gradeScale[roll.grade], field: true }, R);
   const ev2 = buildEvent(st, base, mergeEffects(appr.always, { 'me.energy': -def.energy }), { members: order.members, scale: 1 }, R);
   ev.deltas.push(...ev2.deltas);
   if (meta.showcase && a && !a.production) {
@@ -469,7 +469,8 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
     broadcast: K.broadcast * a.stages.filter((s) => s.day >= from && s.day < to).reduce((x, s) => x + s.pts, 0) * boost,
     vote: K.vote * core * boost,
   };
-  const ours = parts.music + parts.album + parts.broadcast + parts.vote;
+  const rookie = K.rookie && a.cycle <= K.rookie.cycles ? K.rookie.boost : 1; // 신인(데뷔 활동) 가산
+  const ours = (parts.music + parts.album + parts.broadcast + parts.vote) * rookie;
   const rng = rngOf(a, 'rank', a.cycle, week);
   const list: RankEntry[] = [{ id: 'us', name: st.group.name, score: ours, us: true }];
   const n = Math.max(0, a.cycle - 1);

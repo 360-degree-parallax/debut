@@ -13,6 +13,7 @@ export interface EffectCtx {
   members: string[]; // 대상 멤버(0~4)
   scale: number; // 숫자 효과 배율
   grow?: SkillId | 'weakest';
+  field?: boolean; // 현장 · 대외 · 활동 업무의 성장(연습이 아님): 매혹 등은 growth.fieldFactor를 씀
 }
 
 const STATE = new Set(['stamina', 'mental', 'motivation']);
@@ -55,10 +56,10 @@ export function buildEvent(
     } else if (key === 'loyal') deltas.push({ kind: 'loyal', member: id, by: v });
     else if (key.startsWith('grow@')) {
       const skill = key.slice(5) as SkillId; // 정해진 축으로 성장: m.grow@stage
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field) });
     } else if (key === 'grow') {
       const skill = ctx.grow === 'weakest' || !ctx.grow ? weakest(st, id) : ctx.grow;
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field) });
     }
   };
 
@@ -116,13 +117,15 @@ export function buildEvent(
 }
 
 /** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리 × 의욕(manager-company §8-1). 매혹은 타고남 쪽(DEC-063 · 074) 계수. */
-export function growthAmount(st: GameState, memberId: string, skill: SkillId, slots: number, R: Rules): number {
+export function growthAmount(st: GameState, memberId: string, skill: SkillId, slots: number, R: Rules, field = false): number {
   const m = st.members.find((x) => x.id === memberId);
   if (!m) return 0;
   const G = R.growth;
   const gap = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
-  const f = G.innateFactor[skill] ?? 1;
+  const f = (field ? G.fieldFactor?.[skill] : undefined) ?? G.innateFactor[skill] ?? 1; // 현장 성장은 fieldFactor가 있으면 그것(매혹은 활동으로 큼)
   const mf = G.motivationFactor;
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;
-  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot;
+  const early = G.firstWeek && st.day < G.firstWeek.days ? G.firstWeek.factor : 1; // 첫 주(DAY 1~7)만 성장 줄임
+  const top = G.top && m.skills[skill] >= G.top.from ? G.top.factor : 1; // SS 근처부터 성장 둔화(SSS는 멀리)
+  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top;
 }

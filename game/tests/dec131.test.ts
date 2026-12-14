@@ -70,7 +70,7 @@ describe('값 · 글', () => {
   });
   it('⑥ 인기 목표 26 · 압박 세기는 그대로', () => {
     expect(O.debutStage.popularity).toBe(26);
-    expect(R.pressure).toMatchObject({ boredomDays: 7, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
+    expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
   });
   it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
     expect((signpostJson as { _todo?: string })._todo).toBe('codex');
