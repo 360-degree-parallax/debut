@@ -64,7 +64,7 @@ for(const id of ids) for(const topic of topics) for(const i of [0,1,2]){
     const a=before[id]!,b=back.rel.mgr[id]!;
     expect(Math.sign(b.rapport-a.rapport)).toBe(choice==='keep'?1:-1);
     expect(b.chemi-a.chemi).toBe(choice==='keep'?1:0);
-    expect(b.guard-a.guard).toBe(choice==='keep'?0:1);
+    expect(b.guard-a.guard).toBe(choice==='keep'?Math.max(-2,-a.guard):1); // DEC-164 G2: 지킴 경계 0 → −2(0 아래로는 안 내려감)
     back.chat!.threads=[];back.inbox=[];back.day=400;
     back.processed.push('published:personal:fandom:399:'+job+':'+id+':split');
     const next=currentResponse(back)!;

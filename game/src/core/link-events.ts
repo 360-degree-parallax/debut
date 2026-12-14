@@ -5,6 +5,7 @@
 // 숨김 값(라포 · 가드 …)은 조건에 읽지도 글에 내지도 않음. 효과는 작은 묶음(rules link.fx)만. 글은 Codex 것 그대로, 줄 나누기와 표정(mood)만.
 import { feedLinkReaction, visibleLines } from './feed';
 import linkJson from '../../data/link-events.json';
+import openUpJson from '../../data/open-up.json';
 import type { Rules } from './config';
 import { CHAT, absNow, addResult, applyChatEffects, arrived, choiceEffects, ensureChat, roomTail, type Tpl } from './chat';
 import { payTalk, rewardOf, type ChoiceCtx, type RelBy, type RewardMeta } from './talk';
@@ -15,6 +16,8 @@ import type { GameState } from './model';
 import { featureOpen } from './opening';
 import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
+import { applyEvent } from './events';
+import { guardRaisedWithin } from './relations';
 
 // ── 데이터 타입 ─────────────────────────────────────
 /** [누가, 글, 표정?, 형식?]. 누가 = 멤버 id · M(매니저) · N(지문) · 바깥 방 이름(writer · ceo …). */
@@ -56,6 +59,32 @@ export interface LkBeat {
 }
 export interface LkEvent { id: string; title: string; members: string[]; gate: string[]; beats: LkBeat[] }
 export const LINK = linkJson as unknown as { status: string; events: LkEvent[] };
+
+// ── 마음 여는 장면(G5, DEC-164) ────────────────────────
+// data/open-up.json의 멤버별 장면을 LINK 사건 하나(개인톡 장면 하나 · 답 두 개)로 바꿔 LINK.events 뒤에 붙인다.
+// 글에 「(자리글)」이 하나라도 있으면 그 멤버 장면은 만들지 않음 → 플레이어에게 빈 장면이 안 보임(Codex가 글을 채우면 저절로 열림).
+export const OPEN_UP_PREFIX = 'openup_';
+export const OPEN_UP_PLACEHOLDER = '(자리글)';
+interface OpenUpScene { title: string; lines: LkLine[]; good: { label: string; lines: LkLine[] }; bad: { label: string; lines: LkLine[] } }
+export type OpenUpData = Record<string, OpenUpScene | string>;
+const filled = (lines: LkLine[]) => lines.length > 0 && lines.every((l) => !l[1].includes(OPEN_UP_PLACEHOLDER));
+export function openUpEvents(data: OpenUpData): LkEvent[] {
+  const out: LkEvent[] = [];
+  for (const [id, v] of Object.entries(data)) {
+    if (!/^T\d+$/.test(id) || typeof v === 'string') continue;
+    if (!filled(v.lines) || !filled(v.good.lines) || !filled(v.bad.lines) || v.good.label.includes(OPEN_UP_PLACEHOLDER) || v.bad.label.includes(OPEN_UP_PLACEHOLDER)) continue;
+    out.push({
+      id: OPEN_UP_PREFIX + id, title: v.title, members: [id], gate: [`openup:${id}`],
+      beats: [{ id: 'talk', ch: 'dm', room: id, lines: v.lines, opts: [{ id: 'good', label: v.good.label, fx: 'n', lines: v.good.lines }, { id: 'bad', label: v.bad.label, fx: 'n', lines: v.bad.lines }] }],
+    });
+  }
+  return out;
+}
+/** 마음 여는 장면 데이터를 바꿔 끼움(시험에서 가짜 글 주입 · 글이 채워졌을 때). 앞서 붙인 장면은 뺌. */
+export function setOpenUp(data: OpenUpData): void {
+  LINK.events = [...LINK.events.filter((e) => !e.id.startsWith(OPEN_UP_PREFIX)), ...openUpEvents(data)];
+}
+setOpenUp(openUpJson as unknown as OpenUpData);
 
 export interface LinkRules {
   firstDay: number;
@@ -156,6 +185,11 @@ export function test(st: GameState, R: Rules, c: string, ev?: LkEvState): boolea
     case 'joint': { const ns = arg.split('+').map((id) => nameOf(st, id)); return st.results.some((r) => ns.every((n) => n && r.title.includes(n))); }
     case 'praise2': return praiseBoth(st);
     case 'rule': return !!LR(R).hold[arg];
+    case 'openup': { // G5: 신뢰 · 경계 · 최근 경계 상승 없음 (아직 안 본 장면은 lkDraw가 L.ev로 거름)
+      const rel = st.rel.mgr[arg];
+      const O = R.openUp;
+      return !!rel && rel.rapport >= O.rapport && rel.guard >= O.guardMin && !guardRaisedWithin(rel, st.day, O.quietDays);
+    }
     default: return false;
   }
 }
@@ -306,6 +340,9 @@ function applyFx(st: GameState, R: Rules, e: LkEvent, b: LkBeat, o: LkOpt, t: Ch
   const eff = R.link.fx[o.fx ?? 'w'] ?? {};
   const members = fxMembers(st, e, b);
   const evId = `chat:lk:${e.id}:${b.id}:${o.id}`;
+  if (e.id.startsWith(OPEN_UP_PREFIX) && o.id === 'good') { // G5: 잘 받아 줌 = 경계 −12 (그렇지 못함은 변화 없음)
+    applyEvent(st, { id: evId + ':open', day: st.day, minute: st.minute, kind: 'chat', deltas: members.map((m) => ({ kind: 'mgr' as const, member: m, axis: 'guard' as const, by: R.openUp.good })), contacts: [], memories: [] }, R);
+  }
   if (members.length && Object.keys(eff).length) applyChatEffects(st, evId, members, choiceEffects(eff, R.chat.effectScale), R);
   addResult(t, at, payTalk(st, R, { key: evId, talkId: t.id, label: o.label, meta: rewardOf(optCtx(e, b, o, R), R), targets: reacting(st, e, b, o), split: true }));
 }

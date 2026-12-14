@@ -21,7 +21,7 @@ import { buildMonthReport, chargeDaily } from './notebook';
 import type { MonthReport } from './model';
 import { featureOpen, openingNight } from './opening';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
-import { decayOneDay, reclassify } from './relations';
+import { decayOneDay, reclassify, thawGuardWeekly } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
 import { snapshot, type Snapshot } from './report';
 import { boredomNight, debtNight } from './pressure';
@@ -199,6 +199,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   expireMemories(st, st.day, R);
   pruneMemories(st, st.day, R); // 창 밖 만료 기억은 저장에서 뺌(저장 크기)
   reclassify(st, R);
+  thawGuardWeekly(st, R); // DEC-164 G1
   rollRelSnap(st, R, F); // U7 주 시작 공개 값 보관(관계 지도 ↑↓)
   evaluateTags(st, st.day, R);
   st.queue = [];

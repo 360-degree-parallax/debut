@@ -112,7 +112,8 @@ describe('§14 예시', () => {
     expect(w.phase).toBe('summary');
     expect(w.slots.every((s) => s.status === 'done')).toBe(true);
     expect(st.rel.loyal).toEqual(loyal);
-    expect(Object.values(st.rel.mgr).map((r) => r.guard)).toEqual(guard);
+    // DEC-164 G1: 주가 바뀔 때 신뢰 높음 · 최근 경계 상승 없음 멤버는 경계심이 step(2)만큼 내려감 — 그 밖의 자동 변화는 없음
+    Object.values(st.rel.mgr).forEach((r, i) => expect([guard[i], guard[i]! - R0.guardThaw.step]).toContain(r.guard));
     expect(st.manager.xp.press).toBe(press + 2);
     expect(st.day).toBe(7);
     expect(w.summary!.map((x) => x.key)).toEqual(['mood', 'routine', 'contact', 'relation', 'next']);

@@ -59,6 +59,16 @@
       "status": "확정",
       "source": "DEC-069 · 08-spec/systems/con-05-relations-decay.md (가드 · 하트 · 크랙 · 로열은 자연 변동 0)"
     },
+    "guardThaw": {
+      "value": { "days": 7, "step": 2, "floor": 20 },
+      "status": "가안",
+      "source": "DEC-164 · 08-spec/systems/balance-plan.md §7 G1 — 믿음이 쌓이면 풀림: 주가 바뀔 때(날짜가 7의 배수가 되는 아침) 신뢰가 「높음」(hiLo 결과)이고 그 멤버의 경계심을 올린 일이 최근 days일 없으면 경계심 −step, floor 아래로는 안 내림(floor 20 = 설계 원안의 기본 거리감, con-05-relations-guard-revision.md). 마지막 경계 상승 날은 MgrRel.guardUpDay"
+    },
+    "openUp": {
+      "value": { "rapport": 60, "guardMin": 45, "quietDays": 14, "good": -12 },
+      "status": "가안",
+      "source": "DEC-164 · balance-plan.md §7 G5 — 마음 여는 장면(멤버마다 한 번, data/open-up.json): 신뢰 rapport 이상 · 경계 guardMin 이상 · 최근 quietDays일 경계 상승 없음일 때 LINK 개인톡 사건으로 열림. 잘 받아 줌(good) = 경계심 −12, 그렇지 못함 = 변화 없음(벌점 없음). 글이 「(자리글)」이면 열지 않음"
+    },
     "hiLo": {
       "value": {
         "first": 50,
@@ -422,7 +432,7 @@
           "response": {
             "promise": {
               "nextDays": 1,
-              "keep": { "rapport": 2, "chemi": 1, "guard": 0 },
+              "keep": { "rapport": 2, "chemi": 1, "guard": -2 },
               "cancel": { "rapport": -2, "chemi": 0, "guard": 1 }
             },
             "reply": {
@@ -476,7 +486,7 @@
         ]
       },
       "status": "가안",
-      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 개인 활동 현장 효과는 04-scenario/project-field.md. 공개일과 반응은 04-scenario/project-release.md. 흥행 후 팬덤은 04-scenario/project-fandom.md. 의류 전속 조건은 04-scenario/project-brand.md. 팬덤 갈등 대응은 04-scenario/fandom-response.md. 개인 LINK 후일담은 04-scenario/fandom-followup.md. 후일담 답장 효과는 04-scenario/fandom-reply.md. 약속 일정과 관계 효과는 04-scenario/fandom-promise.md. 금액은 게임용 가안."
+      "source": "사용자 요청 · 첫 팀 캐릭터 바이블과 04-scenario/monthly-review.md. 현 회사 데뷔 준비비는 첫 장에 한 번만, 개인 외주는 기본 순환과 추가 제안. 출연료·인기·성과·기회 편중 기준은 04-scenario/settlement-scenes.md. 섭외일 및 업종별 인지도 비중(나머지는 개인 팬덤), 연속 배정·재배정 반응과 매니저 개입 효과는 04-scenario/settlement-scenes.md. 개인 활동 현장 효과는 04-scenario/project-field.md. 공개일과 반응은 04-scenario/project-release.md. 흥행 후 팬덤은 04-scenario/project-fandom.md. 의류 전속 조건은 04-scenario/project-brand.md. 팬덤 갈등 대응은 04-scenario/fandom-response.md. 개인 LINK 후일담은 04-scenario/fandom-followup.md. 후일담 답장 효과는 04-scenario/fandom-reply.md. 약속 일정과 관계 효과는 04-scenario/fandom-promise.md. 금액은 게임용 가안. DEC-164 · balance-plan.md §7 G2: 약속 지킴(response.promise.keep) 경계심 0 → −2(「먼저 한 약속」을 가르는 값이 코드에 없어 −2 하나)."
     },
     "suspects": {
       "value": [
