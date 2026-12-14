@@ -647,7 +647,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   } else if (s.phase === 'night') {
     body = (
       <div class="wf-night">
-        <NightSummary key={s.day} s={s} member={home.goMember} pending={openCount}
+        <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
           finish={()=>{play('tap');gateDay(s,run,x=>{if(x.phase==='night')act.endDay(x);});}}
           records={completed(s).map(c=>kindOf(c)

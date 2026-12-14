@@ -673,6 +673,7 @@ export interface FeedSignal {
 export interface FeedSrc { kind: 'task' | 'incident'; id: string; label: string }
 /** 매니저가 답할 일: 멤버 글 검수 · 악플 대응. */
 export interface FeedTask {
+  heldReview?: import('./wordReview').HeldReview;
   cutId?: string;
   uid: string;
   kind: 'draft' | 'troll';

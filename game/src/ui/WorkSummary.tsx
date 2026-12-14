@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import { RULES as R } from '../core/config';
 import { arrived } from '../core/chat';
+import { WordReview } from './pulse/WordReview';
+import { dueReviews } from '../core/wordReview';
 import { pulseView } from '../core/feed';
 import { waitingRoom } from '../core/firstweek';
 import { GRADE_NAME } from '../core/judge';
@@ -124,7 +126,8 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
   </section>;
 }
 
-export function NightSummary({s,member,room,finish,pending,children,records}:{
+export function NightSummary({s,run,member,room,finish,pending,children,records}:{
+  run:Run;
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
   pending:number;children:ComponentChildren;records:ComponentChildren;
 }) {
@@ -142,7 +145,14 @@ export function NightSummary({s,member,room,finish,pending,children,records}:{
   const night=nightView(s,R);
   const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
-  return <div class="ws night" ref={top}>
+  const [review,openReview] = useState<string>();
+  const due = dueReviews(s);
+  if (review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
+  const reviewLinks = due.map(t=><button class="ws-link" key={t.uid} onClick={()=>{close();openReview(t.uid)}}>
+    <small class="ws-accent">오늘 마감 · PULSE{t.heldReview?' · 보류 중':''}</small>
+    {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
+  </button>);
+  return <div class="ws night"  ref={top}>
     <div class="ws-scene ws-night"  style={{backgroundImage:'url('+portraitUrl('studio/night.webp')+')'}}>
       <h2>오늘의 정산</h2><div><small>{clock(s.minute)}　연습실</small><p>{epilogue(cards)}</p></div>
     </div>
@@ -168,13 +178,14 @@ export function NightSummary({s,member,room,finish,pending,children,records}:{
       <div class="ws-row">현재 체력<b>{fmt(selected.state.stamina)}</b></div>
       <button class="ws-link" onClick={()=>{setStamina(undefined);member(selected.id);}}>멤버 수첩　›</button>
     </Sheet>}
+    {reviewLinks}
     {waiting?<button class="ws-link" onClick={()=>room(waiting)}><small class="ws-accent">● 답장 대기　·　{who?.name??'LINK'}</small>{preview??'답장을 기다리는 연락 보기'}　›</button>:
       <div class="ws-link"><small>내일 아침</small><p>{tired?(tired.name.length===3?tired.name.slice(1):tired.name)+'의 체력이 낮아요.':night.goal.text}</p></div>}
     {night.note&&<p>{night.note}</p>}
     {children}
     <div class="ws-actions"><button onClick={()=>setSheet('records')}>업무 기록</button>
-      <button class="ws-go mainbtn go" onClick={()=>{if(!pending)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
-    {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?'오늘의 업무 기록':'답하지 않은 연락이 남아 있어요'} close={close}>
+      <button class="ws-go mainbtn go" onClick={()=>{if(!pending && !due.length)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
+    {sheet&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?'오늘의 업무 기록':due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}
@@ -182,7 +193,8 @@ export function NightSummary({s,member,room,finish,pending,children,records}:{
         <div class="ws-row">현재 잔액<b>{won(s.company.balance)}</b></div>
         <small>하루를 마친 뒤 나가는 고정비는 아직 포함되지 않았어요.</small>
       </>:sheet==='records'?cards.length?records:<p>오늘은 진행한 업무가 없어요.</p>:<>
-        <p>{waiting?'지금 하루를 마치면 답하지 않은 연락은 밤에 멤버가 직접 결정해요.':'아직 처리하지 않은 사건이 있어요. 그대로 하루를 마칠까요?'}</p>
+        {due.length>0&&<><p>하루를 마치면 검수하지 않은 글 {due.length}건이 원문으로 공개돼요.</p>{reviewLinks}</>}
+        {pending>0&&<p>{waiting?'지금 하루를 마치면 답하지 않은 연락은 밤에 멤버가 직접 결정해요.':'아직 처리하지 않은 사건이 있어요. 그대로 하루를 마칠까요?'}</p>}
         <button class="ws-link" onClick={()=>{close();finish();}}>그대로 하루 마치기　›</button>
         <button class="ws-go" onClick={()=>{close();if(waiting)room(waiting);}}>{waiting?'답장하러 가기':'돌아가기'}　›</button>
       </>}

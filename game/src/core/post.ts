@@ -130,7 +130,8 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
     const state: PostRowState = meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : rv ? (rv.open ? 'need' : 'done') : 'info';
     const deadline = state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
     const isMember = s.members.some((m) => m.id === last.from);
-    const title = def?.title ?? (rv ? PT.row.review : clip(first.text));
+    const held = rv?.open && s.feed?.tasks.some(t => t.uid === rv.uid && t.heldReview);
+    const title = def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
     const at = last.day * 1440 + last.minute;
     const summary = state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
     rows.push({

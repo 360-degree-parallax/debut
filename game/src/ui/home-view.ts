@@ -5,7 +5,7 @@ import type { Rules } from '../core/config';
 import { clockLabel } from '../core/homeview';
 import { HAND_DATA, SLOT_NAME, originOf, cardLeft, previewOrder, type SlotPlan } from '../core/hand';
 import { SKILL_LABEL } from '../core/labels';
-import { pulseView } from '../core/feed';
+import { pulseView, reviewMail } from '../core/feed';
 import { incidentDef } from '../core/incidents';
 import type { GameState, Message } from '../core/model';
 import { OC, backdropOf, settleView } from '../core/offer-card';
@@ -184,7 +184,15 @@ export function homeNews(s: GameState, R: Rules, hero: Pick<HeroView, 'msg' | 'r
   }
   for (const m of s.inbox) {
     if (m.channel === 'dm' || m.channel === 'group' || m.id === hero.msg) continue;
-    const need = needsAnswer(s, m);
+    const review = reviewMail(s,m);
+    const need = review?.open || needsAnswer(s, m);
+    if (review?.open) {
+      const held = s.feed?.tasks.find(t => t.uid === review.uid)?.heldReview;
+      list.push({ key:'mail:'+m.id, kind:'mail', label:'PULSE', who:review.member,
+        preview:(held ? '보류 중 · ' : '')+'게시물 검수', at:review.deadlineDay <= s.day ? Number.MAX_SAFE_INTEGER - 1 : m.day*1440+m.minute,
+        stamp:review.deadlineDay <= s.day ? '오늘 마감' : 'DAY '+(review.deadlineDay+1), badge:{kind:'action',n:1}, face:m.from, msg:m.id });
+      continue;
+    }
     if (m.read && !need) continue;
     const at = m.day * 1440 + m.minute;
     list.push({ key: `mail:${m.id}`, kind: 'mail', label: m.channel === 'news' ? '기사' : 'MAIL', who: nameOf(s, m.from), preview: clip(m.text), at, stamp: stampOf(s, at), badge: need ? { kind: 'action', n: 1 } : { kind: 'dot' }, face: s.members.some((x) => x.id === m.from) ? m.from : undefined, msg: m.id });
