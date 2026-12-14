@@ -62,11 +62,11 @@
     "hiLo": {
       "value": {
         "first": 50,
-        "up": 55,
+        "up": 50,
         "down": 45
       },
       "status": "가안",
-      "source": "con-05-relations-bands.md — 최초 50 이상 높음, 이후 55 이상 높음 · 45 미만 낮음"
+      "source": "DEC-162(2026-12-15 사용자): up 55 → 50 — 시작 직후 재분류로 실제 문턱이 55가 되어 설계 「50 이상」과 어긋났음(balance-plan.md R3). con-05-relations-bands.md — 최초 50 이상 높음, 이후 50 이상 높음 · 45 미만 낮음"
     },
     "soulmate": {
       "value": { "combiMin": 65, "mutualDays": 3, "windowDays": 30 },
@@ -914,12 +914,12 @@
     },
     "debutStage": {
       "value": {
-        "popularity": 20,
+        "popularity": 18,
         "ease": 3,
         "easeMax": 12
       },
       "status": "가안",
-      "source": "사용자 2026-12-14 5차: popularity 26 → 20(데뷔 준비 주간 주말 휴무로 현장 일이 줄어 데뷔 평가 때 인기 약 25% 낮아짐 — 섞기 방식 3차 통과 34 → 55/60, 현장 위주 51/60 그대로). DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
+      "source": "DEC-162(2026-12-15 사용자): popularity 20 → 18 — 기회 카드 25% 플레이 통과 17% → 약 35%(측정값 재계산, balance-plan.md E1). 사용자 2026-12-14 5차: popularity 26 → 20(데뷔 준비 주간 주말 휴무로 현장 일이 줄어 데뷔 평가 때 인기 약 25% 낮아짐 — 섞기 방식 3차 통과 34 → 55/60, 현장 위주 51/60 그대로). DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
     },
     "debutComebackOffset": {
       "value": 0,
@@ -1550,9 +1550,9 @@
       "source": "08-spec/systems/con-05-chat.md §4 — 단톡 잡담 엿보기는 하루 1번(몫 안)"
     },
     "templateRest": {
-      "value": 7,
+      "value": 14,
       "status": "가안",
-      "source": "08-spec/systems/con-05-chat.md §2 — 같은 틀은 7일 쉼"
+      "source": "DEC-162(2026-12-15 사용자): 7 → 14 — 선톡 틀 반복 85% → 78%(60판 검증, balance-plan.md V1). 08-spec/systems/con-05-chat.md §2 — 같은 틀은 쉼"
     },
     "drawShare": {
       "value": {
@@ -1577,10 +1577,10 @@
         "motivation": 0.4,
         "rapport": 0.6,
         "guard": -0.8,
-        "min": 0.15
+        "min": 0.4
       },
       "status": "가안",
-      "source": "08-spec/systems/con-05-chat.md §2 · voice-card §2 — 말수 · 케미 · 의욕 · 라포가 높을수록, 가드가 높을수록 드물게. 점수 = 1 + Σ 무게 × (값−50)/50"
+      "source": "DEC-162(2026-12-15 사용자): min 0.15 → 0.4 — 말 적은 멤버(승재) 연락이 하한에 붙어 신뢰가 4배 느리던 되먹임 완화(08-spec/systems/balance-plan.md R1). 08-spec/systems/con-05-chat.md §2 · voice-card §2 — 말수 · 케미 · 의욕 · 라포가 높을수록, 가드가 높을수록 드물게. 점수 = 1 + Σ 무게 × (값−50)/50"
     },
     "timeWeight": {
       "value": {

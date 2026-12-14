@@ -182,7 +182,7 @@ describe('조건', () => {
     expect(lkTest(off, R, 'rule:ceoPast')).toBe(true);
     const st = rich();
     st.day = 25;
-    for (let i = 0; i < 60; i++) play(st, 'first');
+    for (let i = 0; i < 90; i++) play(st, 'first'); // DEC-162 선톡 틀 쉼 14일 뒤 61번째에 열림 — 여유 있게 90
     expect(Object.keys(st.link?.ev ?? {})).toContain('ep05');
   });
 });

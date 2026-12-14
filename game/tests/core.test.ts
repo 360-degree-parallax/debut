@@ -123,11 +123,11 @@ describe('사건', () => {
 });
 
 describe('분류', () => {
-  it('고저 히스테리시스: 최초 50, 이후 55/45', () => {
+  it('고저 히스테리시스: 최초 50, 이후 50/45 (DEC-162)', () => {
     expect(hiLo(50, undefined, R.hiLo)).toBe(true);
     expect(hiLo(49.9, undefined, R.hiLo)).toBe(false);
-    expect(hiLo(50, false, R.hiLo)).toBe(false); // 이전 낮음 유지
-    expect(hiLo(55, false, R.hiLo)).toBe(true);
+    expect(hiLo(49.9, false, R.hiLo)).toBe(false); // 이전 낮음 유지
+    expect(hiLo(50, false, R.hiLo)).toBe(true);
     expect(hiLo(45, true, R.hiLo)).toBe(true); // 이전 높음 유지
     expect(hiLo(44.99, true, R.hiLo)).toBe(false);
   });

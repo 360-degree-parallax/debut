@@ -68,8 +68,8 @@ describe('값 · 글', () => {
     expect(S.mock).toMatchObject({ popGoal: 1, skillGoal: 0 });
     expect(S.mock.daysBefore).toBe(10);
   });
-  it('⑥ 인기 목표 20(사용자 2026-12-14 5차: 26 → 20) · 압박 세기는 그대로', () => {
-    expect(O.debutStage.popularity).toBe(20);
+  it('⑥ 인기 목표 18(DEC-162 2026-12-15: 20 → 18) · 압박 세기는 그대로', () => {
+    expect(O.debutStage.popularity).toBe(18);
     expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
   });
   it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
