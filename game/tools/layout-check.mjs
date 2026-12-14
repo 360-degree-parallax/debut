@@ -1561,7 +1561,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.evaluate(() => { const el = document.querySelector('.pu-body'); const mk = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(100)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [mk(300)], touches: [], bubbles: true })); });
   await page.waitForTimeout(40);
   if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'BUZZ' }).count())) errs.push('PULSE: 오른쪽으로 쓸어도 SCOOP → BUZZ로 안 옮겨 감');
-  // 멤버 글 검수 카드: 시한 한 줄 + 메일 밑 「검수하러 가기」가 그 카드로 데려다 줌(P1)
+  // 멤버 글 검수 카드: 시한 한 줄 + POST와 PULSE가 동일한 검수 원고를 열어야 함
   for (let i = 0; i < 3 && !(await page.locator('.ftask-deadline').count()); i++) { // 검수 카드는 밤마다 격일로 생김 — 열릴 때까지 하루씩
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     await pulseTab(0);
@@ -1571,41 +1571,56 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await page.locator('.pu-notice.k-review').count())) errs.push('PULSE 피드: 검수할 글이 있는데 위 안내 줄이 검수 안내가 아님');
     await page.locator('.mtabs button', { hasText: 'POST' }).click();
     await page.waitForTimeout(60);
-    if (await page.locator('.po-row[data-case^="rv:"]').count()) { await page.locator('.po-row[data-case^="rv:"]').first().click(); await page.waitForTimeout(60); }
-    if (await page.locator('.rv-go button').count()) {
-      await rec('검수 요청 메일(바로가기)');
-      await page.locator('.rv-go button').first().click();
-      await page.waitForTimeout(120);
-      if (!(await page.locator('.pu-subtabs button[aria-selected="true"]', { hasText: 'PULSE' }).count())) errs.push('검수 바로가기: PULSE 피드로 안 옮겨 감');
-      if (!(await page.locator('.bf.ftask-focus .ftask-deadline').count())) errs.push('검수 바로가기: 그 카드가 강조되지 않음');
-      await rec('검수 바로가기 도착');
-    } else errs.push('검수 바로가기: 메일에 버튼이 없음');
+    const mail = page.locator('.po-row[data-state="need"][data-case^="rv:"]').first();
+    let uid;
+    if (await mail.count()) {
+      uid = (await mail.getAttribute('data-case')).slice(3);
+      await mail.click();
+      const review = page.locator('.wr[data-review]:visible');
+      await review.waitFor();
+      if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
+      await rec('POST 검수 원고');
+      await review.locator('.wr-top button').first().click();
+    } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
     // 멤버 글 검수 전체 화면: 원문 · 단서 · 세 선택 · 공개될 문구 · 하단 최종 확인. 고르기만으로는 안 올라감 → 최종 확인 한 번
-    await page.locator('.ftask .primary').first().click();
+    await page.locator(uid ? `[data-task="${uid}"] .primary` : '.ftask .primary').first().click();
     await page.waitForTimeout(80);
     if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
     else {
       await rec('멤버 글 검수(고르기 전)');
       if (!(await page.locator('.pu-layer [data-confirm]').isDisabled())) errs.push('멤버 글 검수: 고르기 전인데 최종 확인이 눌림');
       const posts0 = await page.locator('.pu-post').count();
-      await page.locator('.pu-seg button').nth(1).click();
+      const review = page.locator('.pu-layer .wr');
+      if (uid && await review.getAttribute('data-review') !== uid) errs.push('PULSE: POST와 다른 원고가 열림');
+      const choices = review.locator('.wr-choices button');
+      if (!(await choices.nth(1).isDisabled())) errs.push('근거 없이 수정 가능');
+      const word = review.locator('[data-word]').first();
+      await word.click();
+      const sheet = page.locator('dialog.wr-sheet[open]');
+      await sheet.waitFor();
+      if (await sheet.locator('.wr-token b').textContent() !== await word.textContent()) errs.push('단서 대조: 선택한 단어 불일치');
+      await rec('검수 원문 단어 선택 · 단서 대조');
+      await sheet.getByRole('button', {name:'닫기'}).click();
+      await sheet.waitFor({state:'hidden'});
+      if (!(await choices.nth(1).isDisabled())) errs.push('대조 취소 후 수정 잠금이 풀림');
+      await choices.nth(0).click();
       await page.waitForTimeout(60);
-      await rec('멤버 글 검수(수정해서 고름 · 공개될 문구)');
+      await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
       if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
       if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
       const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();
       if (!cb || cb.y + cb.height > h + 1) errs.push('멤버 글 검수: 최종 확인이 화면 밖');
-      await page.locator('.pu-seg button').nth(2).click();
+      await choices.nth(2).click();
       await page.waitForTimeout(40);
-      if (!(await page.locator('.pu-publish', { hasText: '올리지 않아요' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
-      await page.locator('.pu-seg button').nth(0).click();
+      if (!(await page.locator('.pu-publish', { hasText: '공개하지 않고' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
+      await choices.nth(0).click();
       await page.waitForTimeout(40);
       if ((await page.locator('.pu-post').count()) !== posts0) errs.push('멤버 글 검수: 고르기만 했는데 글이 올라감');
       await page.locator('.pu-layer [data-confirm]').click();
       await page.waitForTimeout(100);
       if (await page.locator('.pu-layer').count()) errs.push('멤버 글 검수: 최종 확인 뒤에도 화면이 안 닫힘');
-      if (await page.locator('.ftask-deadline').count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
+      if (uid && await page.locator(`[data-task="${uid}"]`).count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
     }
   } else await rec('검수 카드(없음)');
   // 공식 글 화면: 윗줄 + → 사진 · 말투 · 시각 → 같은 화면 미리보기 → 하단 고정 예약
