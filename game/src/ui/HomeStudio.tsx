@@ -11,7 +11,7 @@ import { hasArt } from '../art';
 import type { GameState, Message } from '../core/model';
 import { draft, issue, launch } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
-import { tutGet } from '../core/tutscene';
+import { cameraBonus,tutGet } from '../core/tutscene';
 import { act, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
 import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
@@ -36,6 +36,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const jobs = w.jobs;
+  const camera=s.day===2&&s.firstWeek08?.day3;
+  const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
   const side=shortIntro(s)&&s.day>0&&s.day<5&&jobs.some(j=>j.task==='train_team4'||j.task==='practice_group')
     ? tutGet(s,R,s.day===1?'b.mirror':'b.ticket'):null;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
@@ -57,6 +59,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   const start=()=>{
+    if(camera==='request'){openFiles();return}
     if(practice){setShowPractice(true);return}
     if(skipNormal()&&preflight(s,w,R).state==='normal')startDay();
     else show(true);
@@ -83,15 +86,20 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const props: HomeScreenProps = {
     s, run, hero, news, slots,
-    cta: !jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
+    cameraRequest:camera==='request'?openFiles:undefined,
+    cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: c.top, bottom: <>{c.bottom}
+    problem, accept, top: <>{c.top}{camera==='plan'&&<div class="hm-files">
+      <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
+      <button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>
+    </div>}</>, bottom: <>{c.bottom}
       {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
+    {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
     {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
       const row=timetable(w.jobs,R)[i];show(false);

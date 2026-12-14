@@ -9,7 +9,7 @@ import { RULES, TEST_FIXTURE } from './core/config';
 import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
-import { PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask } from './core/tutscene';
+import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -364,11 +364,12 @@ export const act = logged({
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
+    if(st.day===2&&st.firstWeek08?.day3==='retry')return;
     if(st.day===1&&st.firstWeek08?.day2&&st.firstWeek08.day2!=='afternoon')return;
     if(shortIntro(st)&&st.day===0&&!st.opening?.t4?.flags?.['s:d1.group'])return;
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
-    handMorning(st); chatPulse(st, R);
+    handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
     // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
     if (groupVoteDue(st) && rolesDoneBefore(st)) openGroupVote(st, R);
     teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)
