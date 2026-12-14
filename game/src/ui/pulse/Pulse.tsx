@@ -23,6 +23,7 @@ import { act, R } from '../../game';
 import { render } from '../../text/josa';
 import { Pfp } from '../Pfp';
 import { Num } from '../num';
+import { albumPosts, firstProfiles } from './album-posts';
 import { Album } from './Album';
 import { store } from './store';
 import { BuzzBoard } from './BuzzBoard';
@@ -170,7 +171,10 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
           {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
           {top.t === 'review' && <WordReview pulseEditor s={s} run={run} uid={top.uid} back={pop} />}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
-          {top.t === 'album' && <AlbumScreen s={s} cut={top.cut} back={pop} />}
+          {stack.map((layer,i) => layer.t === 'album' &&
+            <div key={'album'+i} class="gp-layer" hidden={layer !== top}>
+              <AlbumScreen s={s} cut={layer.cut} back={pop} openPost={nav.openPost}/>
+            </div>)}
           {top.t === 'hub' && <HubScreen s={s} back={pop} go={push} />}
           {/* 상세 글·사진첩을 닫아도 프로필의 필터와 스크롤 위치를 유지한다. */}
           {stack.map((layer,i) => layer.t === 'group' &&
@@ -233,7 +237,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
-    {['T01','T02','T03','T20'].map(id=><img key={id} src={portraitUrl('roster/pixel/member-bust/'+id+'/neutral.webp')} alt=""/>)}
+    {firstProfiles.map(([id])=><img key={id} src={portraitUrl('roster/pixel/member-bust/'+id+'/neutral.webp')} alt=""/>)}
     <span>{p.photo}</span>
   </div>;
 }
@@ -485,8 +489,8 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
   );
 }
 
-function AlbumScreen({ s, cut, back }: { s: GameState; cut?: Cut; back: () => void }) {
-  return <section class="pu-screen pu-album"><Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={cut} close={back} /></section>;
+function AlbumScreen({ s, cut, back, openPost }: { openPost:(id:string)=>void; s: GameState; cut?: Cut; back: () => void }) {
+  return <section class="pu-screen pu-album"><Album photos={albumPosts(s,R)} openPost={openPost} cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={cut} close={back} /></section>;
 }
 
 function PersonIcon() {
