@@ -1,5 +1,6 @@
 // DEC-120 ① ~ ② 카드 판(2×2 큰 카드)을 그리는 데 쓰는 순수 함수: 넘기는 면 · 종류 색 · 그림 경로 · 가장 크게 오르는 공개 값 · 익숙함 점.
 // 화면 · 브라우저 API를 쓰지 않는다. 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 성공 확률)은 받지도 내지도 않음.
+import { activityArt } from './activity-art';
 import type { Rules } from './config';
 import { growRange } from './homeview';
 import type { CardKind } from './model';
@@ -30,8 +31,10 @@ export const pageFromScroll = (left: number, width: number, n: number, per = BOA
 
 /** 업무 영역(data/tasks.json area, 한글) → 그림 파일 이름 조각: public/cards/area-<slug>.png */
 export const AREA_SLUG: Record<string, string> = { 실력: 'skill', 일정: 'schedule', 컨디션: 'condition', 회사: 'company', 관계: 'relation', 대외: 'external', 여론: 'opinion', 현장: 'field', 활동: 'activity', 고정: 'fixed' };
-/** 카드 그림 후보: 업무 그림 → 영역 그림 순. 있는 것(has)만 돌려주고, 둘 다 없으면 null(화면이 CSS 무늬로 대신). */
-export function cardArtPath(task: string, area: string | undefined, has: (p: string) => boolean): string | null {
+/** 카드 그림 후보: 활동 카드 그림(표) → 업무 그림 → 영역 그림 순. 있는 것(has)만 돌려주고, 둘 다 없으면 null(화면이 CSS 무늬로 대신). */
+export function cardArtPath(task: string, area: string | undefined, has: (p: string) => boolean, approach?: string | null): string | null {
+  const act = activityArt(task, approach, has); // 활동 카드 그림(data/activity-art.json)이 있으면 먼저
+  if (act) return act;
   const own = `cards/${task}.png`;
   if (has(own)) return own;
   const slug = area ? AREA_SLUG[area] : undefined;
