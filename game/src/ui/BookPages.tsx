@@ -1,3 +1,4 @@
+import {extras,shortIntro} from '../core/tutorial-b';
 import {useState} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
@@ -100,7 +101,9 @@ export function ScriptIndex({s,select}:{s:GameState;select:(id:string)=>void}){
   const scenes=pastScenes(s,R);
   const last=scenes[0];
   if(!last)return null;
+  const bonus=shortIntro(s)?extras.filter(p=>p.id!=='b.drama'&&s.day>=p.day):[];
   return <article class="bk-paper"><header><b>최근에 읽은 장면</b><small>{padDay(last.day)}</small></header>
     <button class="bk-row nb-replay-btn" data-replay={last.id} onClick={()=>select(last.id)}>
-      <span>{dayTitle(last.day+1)??last.title}<small>{last.quote}</small></span>›</button></article>
+      <span>{dayTitle(last.day+1)??last.title}<small>{last.quote}</small></span>›</button>
+    {!!bonus.length&&<><header><b>첫 주 번외</b></header>{bonus.map(p=><button class="bk-row" key={p.id} onClick={()=>select(p.id)}>{p.title}　›</button>)}</>}</article>
 }

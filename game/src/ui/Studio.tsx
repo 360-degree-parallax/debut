@@ -121,7 +121,7 @@ export function StudioLog({s}:{s:GameState}){
     <summary>{summary(w,studioDay(s)===6&&s.phase==='night')}</summary>
     {reunions.filter(x=>x!==tonight).map(x=><p key={x.id} style={{whiteSpace:'pre-line'}}>DAY {x.reunion!+1} · {name(s,x.id)}　{reunionText(x)}</p>)}
     <Growth s={s} w={w}/>
-    {!todayExtra&&w.checkIn?.answer&&<p>DAY {w.checkIn.day+1} · {ST.interrupts[w.goal]!.who}　{w.checkIn.done?extraText:w.checkIn.answer==='no'?'원래 일정대로 진행':s.phase==='running'&&s.day===w.checkIn.day?'추가 일정 대기 중':'추가 일정 미완료'}</p>}
+    {!todayExtra&&!c?.formation&&w.checkIn?.answer&&<p>DAY {w.checkIn.day+1} · {ST.interrupts[w.goal]!.who}　{w.checkIn.done?extraText:w.checkIn.answer==='no'?'원래 일정대로 진행':s.phase==='running'&&s.day===w.checkIn.day?'추가 일정 대기 중':'추가 일정 미완료'}</p>}
     {moments.filter(x=>x!==today).map(x=><p>DAY {x.day+1} · {momentText(x.index)}</p>)}
     {w.receipts.map(x=><p key={x.id}>DAY {x.day+1}　{x.title} {x.members.map(id=>name(s,id)).join(' · ')} <b>{x.note}</b></p>)}
     {s.members.filter(m=>modes.some(k=>minutesByMember(w,m.id,k)>0)).map(m=><p>{m.name} · 개별 시간 {modes.map(k=>{const n=minutesByMember(w,m.id,k);return n?action[k]+' '+n+'분':''}).filter(Boolean).join(' / ')||'없음'}</p>)}
