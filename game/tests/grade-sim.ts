@@ -8,6 +8,7 @@ import { closeNotebook, openReport } from '../src/core/notebook';
 import { closeWeekReport, finishPrologue, newOpeningGame, openWeekReport } from '../src/core/opening';
 import { introDone, introNext } from '../src/core/fixed4';
 import { Rng } from '../src/core/rng';
+import { applyEvent } from '../src/core/events';
 import { closeExit, exitMoney, exitTalk } from '../src/core/exit';
 import { growthTag } from '../src/ui/practice-result';
 import { points } from '../src/core/points';
@@ -49,6 +50,16 @@ const restDay = (st: GameState) => {
   st.firstWeek08 ??= { personal: [] }; // 데뷔 준비 주간 표시(평일 성장 보전 배율이 붙음)
   return st.company.debutDay == null && st.mode === 'active' && st.day % 7 >= 5;
 };
+// 주간 계획 보상 근사(SIM_PLAN=1): 계획대로 한 날(85%) 그날 늘어난 능력 × weekPlan.growth 추가,
+// 주가 넘어갈 때(80%) 모든 멤버 신뢰도 + weekPlan.rapport. 현장 일 성장에도 붙어 실제보다 조금 후함.
+const PLAN = !!SIM_ENV.SIM_PLAN;
+function planBonus(st: GameState, rng: Rng, before: Record<string, number[]>, day0: number): void {
+  if (!PLAN || st.day === day0) return;
+  const cfg = R.weekPlan, deltas: { kind: 'skill'; member: string; skill: (typeof SKILLS)[number]; by: number }[] = [];
+  if (rng.next() < 0.85) for (const m of st.members) SKILLS.forEach((k, i) => { const d = m.skills[k] - (before[m.id]?.[i] ?? m.skills[k]); if (d > 0) deltas.push({ kind: 'skill', member: m.id, skill: k, by: d * cfg.growth }); });
+  const week = st.day % 7 === 0 && rng.next() < 0.8 ? st.members.map((m) => ({ kind: 'mgr' as const, member: m.id, axis: 'rapport' as const, by: cfg.rapport })) : [];
+  if (deltas.length || week.length) applyEvent(st, { id: 'sim-plan:' + day0, day: st.day, minute: 0, kind: 'week_plan', deltas: [...deltas, ...week], contacts: [], memories: [], log: '' } as never, R);
+}
 export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until = 0): GradeRun {
   const st: GameState = newOpeningGame(seed, R, F, 'fixed4');
   const policy = new Rng((seed * 2654435761) ^ 0x3c3c);
@@ -60,12 +71,14 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
   const start = snap();
   const run: GradeRun = { seed, style, start, firstWeekUps: [], tags: [0, 0, 0], checks: [], firstWin: null, ranks: [], leftYear: 0, exitOpened: 0, gains: new Array(61).fill(0), year: null, awards: [], debutDay: null, left: 0, end: {}, errors };
   let prev = snap();
+  const planRng = new Rng(seed * 7919 + 17);
   while (st.opening?.stage === 'play' && st.day < maxDay) {
     if (openWeekReport(st)) closeWeekReport(st);
     if (openReport(st)) closeNotebook(st, R);
     handleExit(st, run);
     answer(st, policy, errors, true);
     if (restDay(st)) { st.phase = 'night'; endDay(st, R, F); continue; }
+    const planBefore = snap(), planDay0 = st.day;
     ensureHand(st, R);
     const used = new Set<string>();
     for (const slot of ['am', 'pm'] as const) { if (style === 'neglect') placeFixed(st, slot, { type: 'practice' }); else pickSlot(st, style, slot, used, policy); }
@@ -80,6 +93,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
     if (day < 7) for (const id of Object.keys(now)) SKILLS.forEach((k, i) => { const a = prev[id]![i]!, b = now[id]![i]!; if (b > a) run.firstWeekUps.push({ day, id, skill: k, from: a, to: b }); });
     prev = now;
     endDay(st, R, F);
+    planBonus(st, planRng, planBefore, planDay0);
   }
   if (until) {
     const stub = { money: { loans: 0, invest: 0, cuts: 0, tierUps: [] as string[], firstBlackDay: null, atDebut: null } } as unknown as YearRun;
@@ -103,7 +117,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
         if (st.phase !== 'night') st.phase = 'night';
         endDay(st, R, F);
       } else if (restDay(st)) { if (st.week) st.week = null; st.phase = 'night'; endDay(st, R, F);
-      } else { if (st.week) st.week = null; playHandDay(st, sty, policy, errors); }
+      } else { if (st.week) st.week = null; const b = snap(), d0 = st.day; playHandDay(st, sty, policy, errors); planBonus(st, planRng, b, d0); }
       noteRanks(st, run);
       if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
     }
