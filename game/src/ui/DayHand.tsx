@@ -328,7 +328,7 @@ function NightStage({ s }: { s: GameState }) {
   const v = nightView(s, R);
   const best = v.rows.some((r) => r.grade === 'great') ? 'great' : v.rows.some((r) => r.grade === 'success') ? 'success' : v.rows.some((r) => r.grade === 'fail' || r.grade === 'botch') ? 'fail' : null;
   useEffect(() => { if (best) play(best); }, [s.day, best]); // 결과 카드가 보일 때 하루에 한 번(가장 좋은 등급 기준)
-  return <TomorrowPreview s={s} />;
+  return <div class="night-tail"><TomorrowPreview s={s} /></div>;
 }
 
 /** 첫 이틀 튜토리얼(DEC-114) 아침 안내: 문서 원고 줄 + 처음 놓을 때 짧은 도움말. 새 저장 · 첫 이틀만. */

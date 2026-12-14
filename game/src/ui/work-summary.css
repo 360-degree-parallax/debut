@@ -78,3 +78,4 @@
 .wrap.app .ws .ws-link small{margin-bottom:4px}
 .wrap.app .ws .ws-actions{flex-shrink:0}
 .ws-sheet figure{margin:0}.ws-sheet figure img{width:100%;border-radius:8px}
+.wrap.app .ws .ws-actions .mainbtn.go{min-height:56px;width:auto}
