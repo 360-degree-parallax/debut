@@ -6,6 +6,7 @@ import { exportSave, importSave } from '../core/save';
 import { closedFlowError } from '../core/opening';
 import { R } from '../game';
 import './company.css';
+import { Spinner } from './fx-bits';
 
 type Pending = { state: GameState; notes: string[]; edited: boolean };
 
@@ -13,6 +14,7 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [paste, setPaste] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
+  const [busy, setBusy] = useState(false); // 파일 읽는 중(0.3초 넘을 때만 돌아가는 원)
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportSave(s)], { type: 'text/plain' }));
@@ -40,7 +42,8 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
   };
   const pick = async (f: File | undefined) => {
     if (!f) return;
-    try { read(await f.text()); } catch { setMsg({ text: '파일을 읽지 못했습니다.', bad: true }); }
+    setBusy(true);
+    try { read(await f.text()); } catch { setMsg({ text: '파일을 읽지 못했습니다.', bad: true }); } finally { setBusy(false); }
   };
 
   return (
@@ -50,7 +53,7 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
       <div class="row">
         <button onClick={download}>파일로 받기</button>
         <button onClick={copy}>글 복사</button>
-        <label class="filebtn">파일 불러오기<input type="file" accept=".txt,.json,text/plain,application/json" onChange={(e) => { const el = e.currentTarget as HTMLInputElement; void pick(el.files?.[0]); el.value = ''; }} /></label>
+        <label class="filebtn">파일 불러오기<Spinner busy={busy} label="불러오는 중" /><input type="file" accept=".txt,.json,text/plain,application/json" onChange={(e) => { const el = e.currentTarget as HTMLInputElement; void pick(el.files?.[0]); el.value = ''; }} /></label>
       </div>
       <details class="sv-paste">
         <summary class="small">글로 불러오기</summary>

@@ -72,17 +72,6 @@
 @media(min-width:1024px){.app .a2-back{grid-column:1;grid-row:2;z-index:6;align-self:end}.app:has(.a2-back) main.tabbed .pane:not(.pane-chat){padding-bottom:60px}}
 @media(max-height:650px){.a2 header{padding-block:6px}.a2 .st-scene button span{font-size:10px}.a2 .st-rooms{font-size:11px}.a2-log{padding:10px 12px;font-size:14px}.a2 footer{min-height:40px}}
 .wrap.app .scene.wf2 .run.a2{padding:0;margin:0;gap:0;width:100%;max-width:none;min-height:0;overflow:hidden}
-@media(max-width:480px){
- .app:has(.a2) header.sbar.sb2{gap:4px;padding-inline:6px;font-size:12px}
- .app:has(.a2) .sb2 .sb-chip{padding-inline:4px}
- .app:has(.a2) .sb2 .sb-date-rest{display:none}
- .app:has(.a2) .sb2 .sb-bars i{width:4px}
-}
-@media(max-width:365px){
- .app:has(.a2) header.sbar.sb2{gap:2px;font-size:11px}
- .app:has(.a2) .sb2 .sb-slot{min-width:0}
- .app:has(.a2) .sb2 .sb-en,.app:has(.a2) .sb2 .sb-money{gap:1px}
-}
 .studio .wg-edit h2{font-size:21px;font-weight:700;color:#f9f8f6}
 .studio .wg-edit .wg-cta{position:sticky;bottom:0;z-index:1}
 .wg [data-effect=up]{color:#ff8376}

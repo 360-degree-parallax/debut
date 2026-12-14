@@ -1,3 +1,4 @@
+import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
@@ -93,6 +94,7 @@ const RoleMeeting = lazyComp(() => import('./Team').then((m) => m.RoleMeeting));
 const SongWork = lazyComp(() => import('./SongWork').then((m) => m.SongWork));
 import { play, playIfQuiet } from './sfx';
 import { useSfxWatch } from './sfx-watch';
+import { FxStage } from './fx-stage';
 
 
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -392,6 +394,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           );
         })}
       </nav>
+      <FxStage s={s} />
       {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
       {pick ? (revealCard ? revealModal : fixedModal) : report

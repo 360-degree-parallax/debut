@@ -138,7 +138,6 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
 .dice.done.g-botch .die { border-color: var(--p-bad); color: var(--p-bad); background: var(--p-bad-bg); animation: pop .3s ease-out, shake .25s .3s; }
 .dice-body { flex: 1; min-width: 0; }
 .dice-track { position: relative; height: 8px; border-radius: 4px; background: var(--p-surface-2); overflow: visible; }
-.dice-track .zone { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px 0 0 4px; background: var(--p-accent-soft); border-right: 2px solid var(--accent); }
 .dice-track .mark { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--p-text); }
 .dice-text { font-size: var(--fs-sm); color: var(--p-text-2); margin-top: 5px; }
 .dice .grade { animation: pop .3s ease-out both; display: inline-block; }
@@ -151,7 +150,6 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
 
 /* 멤버 수첩: 7축 묶음 · 유형 배지 */
 .member { padding: 10px 0; }
-.mhead { display: flex; gap: 8px; align-items: baseline; }
 .axes { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
 .axg { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-sm); }
 .axg-name { flex: none; width: 38px; color: var(--muted); padding-top: 1px; }
@@ -175,7 +173,6 @@ button.wide { width: 100%; margin-top: 12px; padding: 9px; }
   body { font-size: var(--fs-md); }
   .wrap { padding: 0 0 72px; }
   header { position: sticky; top: 0; z-index: 20; background: var(--bg); flex-wrap: wrap; gap: 4px 12px; padding: 10px 12px; }
-  header .hide-m { display: none; }
   header .clock { order: -1; margin-left: auto; }
   main { display: block; margin: 10px 10px 0; }
   aside { display: contents; }

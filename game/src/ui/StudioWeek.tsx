@@ -41,7 +41,7 @@ export function Faces({ s, job, size = 16 }: { s: GameState; job: Job; size?: nu
 export function Thumb({ job, big }: { job: Job | undefined; big?: boolean }) {
   const src = artOf(job);
   if (!src) return null;
-  return <img class={`stw-art ${big ? 'big' : ''}`} src={portraitUrl(src)} alt="" width={612} height={408} loading="lazy" decoding="async" draggable={false} />;
+  return <img class={`stw-art ${big ? 'big' : ''}`} src={portraitUrl(src, big ? 1 : 0.5)} alt="" width={612} height={408} loading="lazy" decoding="async" draggable={false} />;
 }
 
 /** 선택한 칸의 지금 일정: 그림 · 얼굴 · 이름. */

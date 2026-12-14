@@ -1,12 +1,6 @@
 /* 작은 화면 개선 모음(UX 점검 2026-12-13 U4 · U5 · U6 · U9 · U15): 새 규칙은 여기에 둠. 색은 tokens.css 변수만(그림 위 어둡게 · 멤버 색 고리만 예외). */
 
 /* U9 윗줄 기호 이름표 · 길게 누르는 말풍선 */
-.sb2 .sb-slot { -webkit-touch-callout: none; user-select: none; position: relative; flex: none; display: inline-flex; align-items: center; height: 44px; }
-.sb2 .sb-slot:has(.sb-en) { margin-left: 0; }
-.sb2 .sb-lab { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 9px; line-height: 11px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-.sb2 .sb-slot:has(.sb-lab) .sb-vg, .sb2 .sb-slot:has(.sb-lab) .sb-ct, .sb2 .sb-slot:has(.sb-lab) .sb-en { padding-bottom: 8px; box-sizing: border-box; height: 44px; }
-.sb2 .sb-tip { position: fixed; top: calc(50px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 70; width: max-content; max-width: min(280px, 90vw); box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: var(--t-text); color: var(--t-bg); font-size: var(--fs-xs); line-height: 1.4; white-space: normal; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
-header.sbar.sb2 { overflow: visible; }
 
 /* U6 수첩 기록: 멤버 줄 × 칩. 내려간 값은 빨강 − */
 .nb-chg-rows { display: grid; gap: 6px; margin-top: 2px; }
