@@ -1,3 +1,4 @@
+import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
 import { RosterPixel } from '../RosterPixel';
 import { readScoop, scoopList } from '../../core/scoop';
@@ -12,7 +13,7 @@ import {pulseReadable} from '../../core/feed';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import feedUi from '../../../data/feed-ui.json';
-import { fanProfile, fansView, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
+import { fanProfile, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
@@ -167,7 +168,6 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             {article ? <ScoopDetail a={article}>{article.incident && item(article.message)}</ScoopDetail> : P.scoop.empty}
           </Screen>}
           {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
-          {top.t === 'fan' && <FanScreen s={s} run={run} id={top.id} nav={nav} back={pop} />}
           {top.t === 'review' && <WordReview pulseEditor s={s} run={run} uid={top.uid} back={pop} />}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
           {top.t === 'album' && <AlbumScreen s={s} cut={top.cut} back={pop} />}
@@ -177,7 +177,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             <div key={i} class="gp-layer" hidden={layer !== top}>
               <GroupScreen s={s} nav={nav} back={pop} initial={layer.member}/>
             </div>)}
-          {top.t === 'fans' && <FansScreen s={s} run={run} nav={nav} back={pop} openFan={(id) => push({ t: 'fan', id })} />}
+          {stack.map((layer,i) => (layer.t === 'fans' || layer.t === 'fan') &&
+            <div key={'fan'+i} class="gp-layer fp-layer" hidden={layer !== top}>
+              {layer.t === 'fans'
+                ? <FansScreen s={s} run={run} nav={nav} back={pop} openFan={(id) => push({ t: 'fan', id })} />
+                : <FanScreen s={s} run={run} id={layer.id} nav={nav} back={pop} />}
+            </div>).reverse()}
         </div>
       )}
     </section>
@@ -364,30 +369,53 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
   </Screen>;
 }
 
-/** 관심 팬: 팬 계정 8개(관심 표시) + 관심 팬 글. 열면 변화 알림을 본 것으로. */
+const fanTabs = ['팬 계정', '관심 글', '변화'] as const;
+
 function FansScreen({ s, run, nav, openFan, back }: { s: GameState; run: Run; nav: Nav; openFan: (id: string) => void; back: () => void }) {
-  const fans = fansView(s, R);
-  const any = fans.some((f) => f.fav);
-  useEffect(() => { if (s.feed?.badge) run((x) => act.feed.seen(x)); }, []);
-  return (
-    <Screen title={P.tabs.fav} back={back}>
+  const {accounts, favorites, changes} = fanDirectory(s,R);
+  const [tab, setTab] = useState<typeof fanTabs[number]>('팬 계정');
+  const badge = s.feed?.badge ?? 0;
+  return <Screen title={P.tabs.fav} back={back}>
+    <div class="gp-tabs fp-tabs" role="group" aria-label="관심 팬 보기">
+      {fanTabs.map(t => <button key={t} aria-pressed={tab===t} onClick={e=>{
+        e.currentTarget.closest('.pu-scroll')?.scrollTo(0,0);
+        setTab(t);
+        if (t==='변화' && badge) run(x=>act.feed.seen(x));
+      }}>{t}{t==='변화' && badge>0 && <b class="cn">{badge}</b>}</button>)}
+    </div>
+    {tab==='팬 계정' && <>
+      <div class="fp-summary"><b>관심 등록 {favorites.length}명</b><span>상대에게 알려지지 않아요.</span></div>
       <ul class="feed-list pu-list inline">
-        <li class="pu-sec"><b>{P.fan.list}</b></li>
-        {fans.map((f) => (
-          <li key={f.id} class="bf pu-item pu-fanli">
-            <button class="pu-fanrow" onClick={() => openFan(f.id)}>
-              <Avatar p={{ kind: 'fan', authorId: f.id, nick: f.nick }} size={39} />
-              <span class="pu-fantx"><span class="pu-l1"><b>{f.nick}</b><span class="pu-role">{f.type}</span></span><span class="pu-sub">@{f.handle} · {f.status}</span></span>
-              {f.fav && <span class="pu-pill">{P.fan.interest}</span>}
-            </button>
-          </li>
-        ))}
-        {!any && <li class="pu-empty">{P.empty.favNone}</li>}
-        {any && <li class="pu-sec"><b>{P.tabs.fav}</b></li>}
-        {any && <PostList list={feedView(s, R, 'fav')} empty={P.empty.fav} nav={nav} />}
+        {accounts.map(f => <li key={f.id} class="fp-row">
+          <button class="pu-fanrow" onClick={()=>openFan(f.id)}>
+            <Avatar p={{kind:'fan',authorId:f.id,nick:f.nick}} size={44}/>
+            <span class="pu-fantx">
+              <span class="pu-l1"><b>{f.nick}</b><span class="pu-role">{f.type}</span></span>
+              <span class="pu-sub">@{f.handle}</span>
+              <span class="fp-status">{f.status}</span>
+            </span>
+          </button>
+          <button class={'fp-star'+(f.fav?' pu-pill':'')} aria-label={f.nick+' 관심 등록'} aria-pressed={f.fav}
+            onClick={()=>run(x=>act.feed.interest(x,f.id,!f.fav))}>
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.4 17 14.3 18.3 21.5 12 18 5.7 21.5 7 14.3 2 9.4 9 8.5Z" fill={f.fav?'currentColor':'none'} stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+        </li>)}
       </ul>
-    </Screen>
-  );
+    </>}
+    {tab==='관심 글' && <ul class="feed-list pu-list inline">
+      <PostList list={feedView(s,R,'fav')} empty={favorites.length ? P.empty.fav : '팬 계정에서 별을 누르면 그 팬이 쓴 글이 여기에 모여요.'} nav={nav}/>
+    </ul>}
+    {tab==='변화' && <ul class="feed-list pu-list inline">
+      {!changes.length && <li class="pu-empty">관심 팬의 활동에 변화가 생기면 여기에 알려드려요.</li>}
+      {changes.map(({account:f,day,text},i)=><li key={i}>
+        <button class="pu-fanrow fp-note" onClick={()=>openFan(f.id)}>
+          <Avatar p={{kind:'fan',authorId:f.id,nick:f.nick}} size={38}/>
+          <span class="pu-fantx"><span class="pu-sub">DAY {day+1} · @{f.handle}</span>{text}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </li>)}
+    </ul>}
+  </Screen>;
 }
 
 function Screen({ title, back, children, foot }: { title: string; back: () => void; children: ComponentChildren; foot?: ComponentChildren }) {
@@ -403,7 +431,7 @@ function Screen({ title, back, children, foot }: { title: string; back: () => vo
 /** 글 상세: 반응 보기 → 대표 댓글. 매니저는 좋아요 · 댓글을 달지 않음. */
 function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; back: () => void }) {
   const D = P.detail;
-  const p = feedView(s, R, 'all', 200).find((x) => x.id === id);
+  const p = feedView(s, R, 'all', 200).find((x) => x.id === id) ?? publicFanPost(s,R,id);
   return (
     <Screen title={D.title} back={back}>
       {!p ? <p class="pu-empty">{P.empty.feed}</p> : (
@@ -431,22 +459,24 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
   const F = P.fan;
   const f: FanProfile | null = fanProfile(s, R, id);
   if (!f) return <Screen title={F.title} back={back}><p class="pu-empty">{P.empty.feed}</p></Screen>;
-  const h = hue(f.id);
+  const cover = fanCovers[f.id];
   return (
     <Screen title={F.title} back={back}>
-      <div class="pu-cover" style={{ '--h': String(h) }} aria-hidden="true" />
+      <div class="pu-cover" style={{ '--h': String(hue(f.id)), backgroundImage:cover ? 'url('+portraitUrl('scene/portrait/'+cover+'.webp')+')' : undefined }} aria-hidden="true" />
       <div class="pu-fanhead">
         <span class="pu-av76"><Avatar p={{ kind: 'fan', authorId: f.id, nick: f.nick }} size={76} /></span>
         <button class={`pu-switch${f.interest ? ' on' : ''}`} role="switch" aria-checked={f.interest} onClick={() => run((x) => act.feed.interest(x, f.id, !f.interest))}>
-          {f.interest ? F.interestOn : F.interest}
+          {f.interest ? '★ '+F.interestOn : '☆ 관심 등록'}
         </button>
       </div>
-      <h2 class="pu-fname">{f.nick}</h2>
-      <p class="pu-sub">@{f.handle} · {f.type} · {f.status}</p>
+      <div class="fp-title"><h2 class="pu-fname">{f.nick}</h2><span class="pu-role">{f.type}</span></div>
+      <p class="pu-sub">@{f.handle} · {f.status}</p>
+      {f.bio && <p class="pu-text fp-bio">{f.bio}</p>}
       <p class="pu-sub pu-hint">{F.interestHint}</p>
-      {f.bio && <><h3 class="pu-h">{F.bio}</h3><p class="pu-text">{f.bio}</p></>}
-      <h3 class="pu-h">{F.first}</h3>
-      {f.first ? <p class="pu-text">DAY {f.first.day + 1} · {f.first.text}</p> : <p class="pu-sub">{F.firstNone}</p>}
+      {f.first && <div class="fp-first">
+        <b>{F.first} · DAY {f.first.day + 1}</b>
+        <p class="pu-text">{f.first.text}</p>
+      </div>}
       <h3 class="pu-h">{F.recent}</h3>
       {f.posts.length === 0 ? <p class="pu-sub">{F.recentNone}</p> : (
         <ul class="feed-list pu-list inline"><PostList list={f.posts} empty={F.recentNone} nav={nav} /></ul>

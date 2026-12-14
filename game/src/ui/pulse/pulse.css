@@ -462,3 +462,22 @@ dialog.bz-detail .bz-body h3 {color:#dedee7}
 .gp-entry-info {display:grid;gap:3px}
 .gp-entry .gp-entry-info .pu-sub {margin:0}
 @media(min-width:620px){.gp-media{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 관심 팬 */
+.fp-tabs .cn {margin-left:5px}
+.fp-summary,.fp-row,.fp-title {display:flex;align-items:center;gap:8px}
+.fp-summary {justify-content:space-between;flex-wrap:wrap;color:var(--pu-sub);font-size:12px;padding:16px 0 5px}
+.fp-summary b,.fp-first b {color:var(--pu-ac);font-size:13px}
+.wrap.app .fp-layer .pu-fanrow {min-width:0;flex:1;box-shadow:none;border-radius:0;padding:14px 0;color:var(--pu-tx);font-size:15px;overflow-wrap:anywhere}
+.fp-layer .pu-fantx {gap:3px}
+.fp-layer .pu-l1 {flex-wrap:wrap}
+.fp-status {font-size:12px;color:#cdc7db}
+.wrap.app .fp-layer .fp-star {display:grid;place-items:center;flex:none;width:44px;height:44px;background:none;border:0;color:var(--pu-sub);box-shadow:none;padding:0}
+.wrap.app .fp-layer .fp-star[aria-pressed=true] {color:var(--pu-ac)}
+.fp-layer .pu-cover {background-size:cover;background-position:center 34%;height:clamp(100px,16dvh,180px);margin:0 -5.5556%}
+.fp-title {margin:10px 0 3px;flex-wrap:wrap}
+.fp-title .pu-fname {margin:0;color:var(--pu-tx);font-weight:750}
+.fp-layer .fp-bio {margin:12px 0 8px}
+.fp-first {margin:18px 0 0;padding:12px 14px;background:#211f2b;border-radius:10px}
+.fp-first .pu-text {margin:6px 0 0;font-size:14px}
+.fp-layer .fp-note {line-height:1.55}
