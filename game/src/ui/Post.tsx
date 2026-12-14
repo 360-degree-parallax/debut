@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import { useTabs, Field } from './kit';
 // POST(메일) 탭: 메일함 · 제안 상세 · 일정 조정 · 확정서(회신 확인) 4화면. 값은 모두 core/post.ts(실제 상태)에서, 글은 data/post-ui.json(Codex 몫 초안).
 // 숨김 값은 쓰지 않는다. 열람과 처리는 따로(열어도 회신 필요는 그대로). 회신은 core/post.ts sendReply 한 곳으로만 일정 · 기록을 바꾼다.
@@ -76,6 +77,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   const filters=useTabs<PostFilter>(['all','need','done'],filter,setFilter);
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
+  useBack('mail',searching && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
   const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [err, setErr] = useState('');
@@ -283,6 +285,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
 }
 
 function Shell({ onBack, title, foot, children }: { onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
+  useBack('mail',onBack);
   return (
     <section class="pane pane-news post" data-post="screen">
       <header class="po-bar"><Back onClick={onBack} label={PT.top.back} /><b>{title}</b></header>

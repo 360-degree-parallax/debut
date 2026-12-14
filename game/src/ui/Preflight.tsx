@@ -1,6 +1,6 @@
 import {Button,CheckRow,IconButton,Sheet} from './kit';
 import {josa} from '../text/josa';
-import {useLayoutEffect,useRef,useState} from 'preact/hooks';
+import {useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {draft} from '../core/studio';
 import {preflight} from '../core/preflight';
@@ -30,18 +30,6 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
   const short=(id:string)=>name(id).length===3?name(id).slice(1):name(id);
   const half=plan.edit?.half==='pm'?'오후':'오전';
   const goBack=()=>member?show(''):close();
-  const back=useRef(goBack);
-  back.current=goBack;
-  useLayoutEffect(()=>{
-    const token='preflight-'+Date.now();
-    history.pushState({...history.state,preflight:token},'');
-    const pop=()=>{back.current()};
-    window.addEventListener('popstate',pop);
-    return ()=>{
-      window.removeEventListener('popstate',pop);
-      if(history.state?.preflight===token)history.back();
-    };
-  },[]);
   return <Sheet class="pf42" label="오늘의 일정" onDismiss={goBack}>
     <div class="pf-grip" onPointerDown={e=>{drag.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(e.clientY-drag.current>58)goBack()}}/>
     <header><b>DAY {String(s.day+1).padStart(2,'0')}</b><IconButton variant="inherit" label="닫기" onClick={goBack}>×</IconButton></header>

@@ -1,3 +1,4 @@
+import { useBack } from './navigation';
 import { useTabs } from './kit';
 import { MemberTakes } from "./MemberTakes";
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
@@ -54,6 +55,7 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
   useLayoutEffect(()=>{
     if(!detail && tab==='멤버' && body.current)body.current.scrollTop=position.current;
   },[detail,tab]);
+  useBack('me', current ? ()=>{pick(current.id);open(null)} : age ? ()=>verify(false) : settings ? ()=>show(false) : undefined);
   if(current)return <MemberTakes s={s} m={current} note={goMember} home={goHome} pick={open}
     back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
