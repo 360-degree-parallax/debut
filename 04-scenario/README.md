@@ -2,7 +2,7 @@
 
 [시나리오 집필 바이블 · 4일차 B안 〈남도하 목격담〉](scenario-writing-bible.md) — 새 장면을 쓸 때 1~2화 원고와 준익 DB를 함께 참고한다.
 
-[DAY 2 확정 원고](day2-approved.md) · [미채택 소재 보관함](unused/README.md) · [인물별 소재 검색](unused/scenes.csv) · [채택 이력](unused/history.csv)
+[DAY 5 검토 원고 · 태건아 너 벌써 팬 생겼다](day5-draft.md) · [DAY 2 확정 원고](day2-approved.md) · [미채택 소재 보관함](unused/README.md) · [인물별 소재 검색](unused/scenes.csv) · [채택 이력](unused/history.csv)
 
 2026-12-11 정리 · Claude. 2026-12-12 폴더 정리: 옛 서바이벌판(BLOOM) 문서 27개 + 옛 기본 시나리오(`scenario-baseline.md`) 등은 [bloom-archive/](bloom-archive/README.md)로 옮겼다(서바이벌 이벤트용 보류). 아래 표의 링크는 새 경로를 가리킨다.
 **지금 기준이 맞는지는 [결정 기록](../06-decisions/decision-log.md)이 우선이다.** 이 표와 결정 기록이 다르면 결정 기록을 따른다.
