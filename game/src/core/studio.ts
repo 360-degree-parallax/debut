@@ -1,3 +1,4 @@
+import {shortIntro} from './tutorial-b';
 import {personalDay,trackOrders} from './week-plan';
 import {firstWeekend} from './first-week08';
 import {timetable, endOfDay, type Half} from './week-grid';
@@ -19,7 +20,7 @@ export const ST = text;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
+type CheckIn={formation?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
@@ -219,7 +220,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&j.approach===joint.job.approach)&&!free.includes(j.task)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!free.includes(j.task)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
@@ -234,6 +235,8 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
 }
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
+  if(shortIntro(s)&&s.day===0&&!w.checkIn&&w.jobs[0]?.task==='train_team4')
+    return {day:0,formation:true,at:s.minute+27,job:w.jobs[0]};
   if(w.checkIn||!w.week||dilemma(s,w,R)||!['T01','T02','T03','T20'].every(id=>group(s).includes(id)))return w.checkIn;
   // 첫 체험 이후에는 주 초에 실제 연습·면담 기록을 만들 시간을 준다.
   if(w.week>1&&studioDay(s)<R.studio.opportunityDay)return;
@@ -266,6 +269,12 @@ export function specialOption(s:GameState,R:Rules){
 export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   const c=pendingCheckIn(s),w=s.studio;
   if(!c||!w||!s.running)return false;
+  if(c.formation){
+    if(accept==='special')return false;
+    c.answer=accept?'yes':'no';
+    w.selectedReply=undefined;
+    return true;
+  }
   if(accept==='special'){
     if(!specialOption(s,R).open)return false;
     c.special=true;

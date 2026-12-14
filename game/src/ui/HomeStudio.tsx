@@ -1,3 +1,4 @@
+import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
 import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
@@ -29,11 +30,14 @@ export interface HomeCommon {
 }
 
 export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
+  const [bonus,readBonus]=useState<string|null>(null);
   const [showPractice, setShowPractice] = useState(false);
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const jobs = w.jobs;
+  const side=shortIntro(s)&&s.day>0&&s.day<5&&jobs.some(j=>j.task==='train_team4'||j.task==='practice_group')
+    ? tutGet(s,R,s.day===1?'b.mirror':'b.ticket'):null;
   const slots = slotsFromJobs(s, R, jobs, taskMinutes);
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
@@ -82,9 +86,11 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
+    problem, accept, top: c.top, bottom: <>{c.bottom}
+      {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
+    {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
     {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
       const row=timetable(w.jobs,R)[i];show(false);
       setEditor({index:i,half:row?.half??'am'});

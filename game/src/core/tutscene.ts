@@ -1,3 +1,4 @@
+import {editScene,shortIntro,sideScene} from './tutorial-b';
 import {firstWeekend,introCopy,materialLabel} from './first-week08';
 import week08 from '../../data/first-week08.json';
 // 첫 주(DAY 1~7) 대본 장면(Codex 대본 2026-12-12, docs/text-handoff/codex-day1~7-*.md). 화면 · 브라우저 API · 난수 없음 — 상태를 읽어 「어느 장면 · 어느 분기」만 고르고, 고른 답 · 장면 끝 기록만 저장한다.
@@ -307,6 +308,7 @@ function previewChoice(st: GameState, R: Rules, sc: TutScene, o: TutOpt) {
 }
 
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
+  if(shortIntro(st))sc=editScene(sc,TS.scenes);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   const out = { rec: false };
@@ -324,9 +326,10 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
     rec: out.rec,
   };
 }
-export const tutScene = (id: string): TutScene | undefined => TS.scenes.find((s) => s.id === id);
+export const tutScene = (id: string): TutScene | undefined => TS.scenes.find((s) => s.id === id) ?? sideScene(id,TS.scenes);
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
+  if(shortIntro(st)&&id==='d1.rehearsal')return null;
   const sc = tutScene(id);
   if (!sc || tutSeen(st, id)) return null;
   const f = fixedOfT(st);
@@ -348,7 +351,16 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
     const rep = openWeekReport(st);
     if (!rep || rep.day !== st.day) return null;
   }
-  const sc = TS.scenes.find((x) => x.slot === slot && dayOk(st, x) && !tutSeen(st, x.id) && tutCond(st, R, x.when));
+  const b=shortIntro(st);
+  if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
+  if(b&&slot==='morning'){
+    if(st.day===2&&tutSeen(st,'d3.files')&&!tutSeen(st,'d1.greet'))return tutGet(st,R,'d1.greet');
+    if(st.day===3&&tutFlags(st)['b.doha']==='yes'){
+      const next=tutGet(st,R,'b.drama')??tutGet(st,R,'d2.doha');
+      if(next)return next;
+    }
+  }
+  const sc = TS.scenes.find((x) => !(b&&x.id==='d2.doha') && x.slot === slot && dayOk(st, x) && !tutSeen(st, x.id) && tutCond(st, R, x.when));
   return sc ? tutView(st, R, sc) : null;
 }
 /** 코치 · 안내가 비켜야 하나: 지금 보일 대본 장면이 있음. */
@@ -383,9 +395,18 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   return true;
 }
 /** 장면 끝: 장면의 set · 봤음 · (통화 장면이면) 오늘 통화 사용 · (기록 줄이 보였으면) 오늘 기록 상자 접기. 두 번 불러도 한 번. */
+export function takeDohaStory(st:GameState,R:Rules){
+  if(shortIntro(st)&&tutPick(st,R,'morning')?.id==='d4.morning'&&tutDone(st,R,'d4.morning'))setFlag(st,'b.doha','yes');
+}
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
+  if(shortIntro(st)){
+    if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
+    if(id==='d1.named'&&!st.naming?.group)return false;
+    if(id==='d1.night'&&st.day===0&&!st.naming?.group)fixedOfT(st)!.intro='name';
+    if(id==='d1.named')fixedOfT(st)!.intro='done';
+  }
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');

@@ -1,4 +1,4 @@
-import {beginWeek08} from '../core/first-week08';
+import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 import {F as calendarFixture} from '../game';
 import { points } from '../core/points';
 import { promoPoint } from '../core/signpost';
@@ -467,7 +467,7 @@ export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   const [step, setStep] = useState<'a' | 'b'>('a');
   if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
   if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')} />;
-  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginWeek08(x,calendarFixture); })} endLabel="연습실로 가기" />;
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
@@ -562,7 +562,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
         )} />
     );
   } else if (!f.skipped && !f.flags?.['s:d1.named']) {
-    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel="첫 단체 인사" />;
+    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'책상 인수인계':'첫 단체 인사'} />;
   } else {
     stage = (
       <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.greet')} run={run} keep hideEnd

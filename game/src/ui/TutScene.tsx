@@ -1,3 +1,6 @@
+import {shortIntro,firstContact} from '../core/tutorial-b';
+import {pendingWork} from './work-summary';
+import {takeDohaStory} from '../core/tutscene';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { enterIntroMusic, introCue } from './bgm';
 import { SignalIcon } from './SignalIcon';
@@ -135,13 +138,22 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
 /** 오늘 화면 · 보고서 앞: 이 시간대에 보일 대본 장면이 있으면 그린다(없으면 null). */
 export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; go: (t: FwTarget) => void; slot: 'morning' | 'night' | 'report'; modal?: boolean }) {
   const v = tutPick(s, R, slot);
-  if (!v) return null;
-  return <TutScene s={s} v={v} run={run} go={go} modal={modal} />;
+  const contact=firstContact(s);
+  useLayoutEffect(()=>{
+    if(contact)go({tab:'chat',room:null,focus:null});
+  },[contact]);
+  if (!v || (s.day===0&&shortIntro(s)&&pendingWork(s))) return null;
+  if(contact)return <button class="mainbtn go first-contact" onClick={()=>go({tab:'chat',room:null,focus:null})}>LINK · {v.id==='d1.dm'?'준희에게 답장하기':'단체 톡 열기'}</button>;
+  const optional=shortIntro(s)&&v.id==='d4.morning';
+  return <TutScene s={s} v={v} run={run} go={go} modal={modal}
+    endLabel={shortIntro(s)&&v.id==='d1.leave'?'LINK 열기':undefined}
+    extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => void }) {
+export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: TutView; run: Run; finish: () => void }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
+    if(inline)return;
     const node=modal.current!;
     node.showModal();
     return ()=>node.close();
@@ -152,16 +164,14 @@ function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => vo
   const [count, setCount] = useState(answer ? v.lines.length + 1 : 1);
   const messages = [...v.lines, ...(answer ? [{ who: 'manager', name: '나', text: answer.label }, ...answer.lines] : []),
     ...(!choice || answer ? v.after : [])];
-  const shown = messages.slice(0, count);
-  const last = count >= messages.length;
+  const shown = inline ? messages : messages.slice(0, count);
+  const last = inline || count >= messages.length;
   const title = v.id === 'd1.group' ? v.chapter : shown.some(l => l.name === '안준희') ? '안준희' : v.chapter;
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [count, answer?.id]);
   const next = () => setCount(c => Math.min(messages.length, c + 1));
-  return (
-    <dialog ref={modal} onCancel={e=>e.preventDefault()} class="vn fw8-night" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
-      <div class="chat chat-in" style={{ display: 'flex', width: '100%', maxWidth: 520, margin: 'auto', padding: 'max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+  const content=<>
         <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
           {shown.map((l,i) => {
@@ -182,7 +192,11 @@ function FirstNight({ v, run, finish }: { v: TutView; run: Run; finish: () => vo
               }}>{o.label}</button>)
             : <button class="chat-opt" onClick={finish}>{v.end?.label}</button>}
         </div>
-      </div>
+    </>;
+  if(inline)return <section class="phone pane pane-chat chat chat-in" data-scene={v.id}>{content}</section>;
+  return (
+    <dialog ref={modal} onCancel={e=>e.preventDefault()} class="vn fw8-night" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
+      <div class="chat chat-in" style={{display:'flex',width:'100%',maxWidth:520,margin:'auto',padding:'max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom))',boxSizing:'border-box'}}>{content}</div>
     </dialog>
   );
 }
