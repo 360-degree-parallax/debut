@@ -1,5 +1,5 @@
 {
- "_about": "24인 이름(DEC-034·035) + 포텐 씨앗(DEC-065, 보·댄·랩·매 1~5). 원본: 08-spec/systems/con-05-member-potential.md §10. 나이 · 포지션 사실 데이터는 아직 없음(null).",
+ "_about": "24인 이름(DEC-034·035) + 포텐 씨앗(DEC-065, 보·댄·랩·매 1~5). 원본: 08-spec/systems/con-05-member-potential.md §10. 첫 팀 4인 나이 확정(2026-12-14). 미정 값은 null.",
  "members": [
   {
    "id": "T01",
@@ -10,7 +10,7 @@
     "rap": 2,
     "charm": 3
    },
-   "age": null,
+   "age": 22,
    "position": null
   },
   {
@@ -22,7 +22,7 @@
     "rap": 2,
     "charm": 4
    },
-   "age": null,
+   "age": 25,
    "position": null
   },
   {
@@ -34,7 +34,7 @@
     "rap": 2,
     "charm": 5
    },
-   "age": null,
+   "age": 21,
    "position": null
   },
   {
@@ -238,7 +238,7 @@
     "rap": 2,
     "charm": 3
    },
-   "age": null,
+   "age": 20,
    "position": null
   },
   {

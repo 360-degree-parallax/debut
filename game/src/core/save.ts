@@ -1,5 +1,7 @@
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SAVE_VERSION, type GameState } from './model';
+import roster from '../../data/roster-seeds.json';
+import { RULES } from './config';
 import { hashStr } from './rng';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
@@ -46,6 +48,17 @@ export function deserialize(text: string): GameState {
     s = f(s);
   }
   if (s.version > SAVE_VERSION) throw new Error(`더 새 버전의 저장(${s.version})`);
+  // 기존 저장에도 누락된 인물 나이만 보충한다. 영입 전 후보도 포함한다.
+  if (isObj(s.manager)) s.manager.age ??= RULES.managerAge;
+  const fillAge = (m: unknown) => {
+    if (!isObj(m) || m.age != null) return;
+    const age = roster.members.find(x => x.id === m.id)?.age;
+    if (age != null) m.age = age;
+  };
+  if (Array.isArray(s.members)) s.members.forEach(fillAge);
+  for (const pool of [s.opening?.offers, s.opening?.select?.cands]) {
+    if (Array.isArray(pool)) for (const c of pool) fillAge(c?.member);
+  }
   return s as GameState;
 }
 
