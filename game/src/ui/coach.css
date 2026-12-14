@@ -2,7 +2,7 @@
 .coach { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .coach-block { position: fixed; pointer-events: auto; touch-action: none; background: transparent; }
 .coach-hole { position: fixed; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .7); }
-.coach-hole::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--t-accent); }
+.coach-hole::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--t-day-orange); }
 @media (prefers-reduced-motion: no-preference) {
   .coach-hole::after { animation: coach-pulse 1.4s ease-in-out infinite; }
   @keyframes coach-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -11,8 +11,16 @@
 .coach-bubble::before { content: ''; position: absolute; left: var(--tail); width: 12px; height: 12px; background: var(--t-surface); border: 1px solid var(--t-line-strong); transform: rotate(45deg); }
 .coach-bubble.down::before { top: -7px; border-right: 0; border-bottom: 0; }
 .coach-bubble.up::before { bottom: -7px; border-left: 0; border-top: 0; }
-.coach-face { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--t-accent); background: var(--t-surface-2); }
+.coach-face { grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--t-day-orange); background: var(--t-surface-2); }
 .coach-face .npc-face { display: block; width: 48px; height: 48px; border-radius: 0; }
 .coach-text { margin: 0; min-height: 48px; font-size: var(--fs-md, 1rem); line-height: 1.5; word-break: keep-all; align-self: center; }
-.coach-em { color: var(--t-accent); font-weight: var(--fw-bold); }
+.coach-em { color: var(--t-day-orange); font-weight: var(--fw-bold); }
 .coach-skip { grid-column: 2; justify-self: end; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--t-muted); font: inherit; font-size: var(--fs-xs); text-decoration: underline; cursor: pointer; }
+
+/* 실행 버튼은 밝은 면과 포커스 선만 남긴다. 말풍선 그림자가 버튼 위로 흐르지 않게 한다. */
+.coach[data-target$=".mainbtn.go"] .coach-hole::after { content:none }
+.coach[data-target$=".mainbtn.go"] .coach-bubble {
+  background:#242327; border:1px solid #46434a; border-radius:9px; box-shadow:none;
+}
+.coach[data-target$=".mainbtn.go"] .coach-bubble::before { display:none }
+.coach[data-target$=".mainbtn.go"] .coach-face { box-shadow:none }

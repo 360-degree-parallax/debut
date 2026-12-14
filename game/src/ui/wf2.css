@@ -73,7 +73,7 @@
 .wf2 .brief .scene-text p { font-size: var(--fs-md); line-height: 1.7; }
 
 /* 아래 고정 주 버튼 */
-.mainbar { position: sticky; bottom: 0; z-index: 6; margin: 0 -10px; padding: 14px 14px 12px; background: linear-gradient(to bottom, transparent, var(--t-bg) 14px); flex: none; }
+.mainbar { position: sticky; bottom: 0; z-index: 6; margin: 0 -10px; padding: 14px 14px 12px; background: var(--t-bg); flex: none; }
 .main-note { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--t-muted); text-align: center; }
 .wrap.app .mainbtn { width: 100%; height: 56px; min-height: 56px; border: 0; border-radius: 14px; background: var(--t-accent); color: var(--t-accent-ink); font: inherit; font-size: var(--fs-lg); font-weight: var(--fw-bold); cursor: pointer; }
 .wrap.app .mainbtn:disabled { opacity: .45; cursor: default; }
