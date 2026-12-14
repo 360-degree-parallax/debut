@@ -1,3 +1,4 @@
+import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
 import {WeekGrid} from './WeekGrid';
 import {tutGet} from '../core/tutscene';
@@ -225,6 +226,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
       {withTake&&!jobs.some(j=>j.task==='song_rehearsal')&&<><button disabled={!!issue(s,withTake,R)} onClick={()=>put(withTake)}>오늘 리허설 추가</button><small>{issue(s,withTake,R)}</small></>}
     </section>}
     </section>
+    <WeekendResearch s={s} run={run}/>
     {!joint&&<section class="st-sec st-in" aria-label="들어온 일">
     {doors.map(x=><div class="st-box st-door" role="status">{x}</div>)}
     <div class="st-row">{['들어온 일 '+options.length,'직접 일정 잡기','주간 기록'].map((t,i)=><button aria-pressed={tab===i} onClick={()=>{setTab(i);setEdit(null)}}>{t}</button>)}</div>
