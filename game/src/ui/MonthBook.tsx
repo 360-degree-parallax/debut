@@ -1,4 +1,5 @@
-import { CashReview, Signature, SettlementNotes } from './Review';
+import { projectFor, preparationOf } from '../core/personal-settlement';
+import { CashReview, Signature, SettlementNotes, FirstDeposits, ProjectOffer } from './Review';
 import { movePick } from '../core/review';
 // 월말 노트북(con-05-opening §4). 월말 밤에 열리고, 닫아야 다음 날로 간다. 수첩(멤버 수첩, App.tsx Notebook)과 다른 것.
 // 숨김 값(대표 성향 이름 · 관계 숫자 · 점수 · 신임 변화량)은 보여 주지 않는다. 엔진이 만든 글과 돈 숫자만.
@@ -125,6 +126,8 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
         {(!view || sub) && <>
         <SettlementNotes s={s} rep={rep}/>
         <Attach label="정산서" flag={pending > 0} open={pending > 0 || !!sub && !!rep.sheets?.length} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
+        <FirstDeposits s={s} rep={rep}/>
+        <ProjectOffer key={rep.month} s={s} rep={rep} run={run}/>
         </>}
         <Attach label="이달의 아이돌"><Idols s={s} rep={rep} /></Attach>
         <Attach label="목표 장부" sum={<span class="mr-att-sum num">{rep.goals.filter((g) => g.done && !g.locked).length}/{rep.goals.filter((g) => !g.locked).length}</span>}><Goals rep={rep} /><Alumni s={s} /></Attach>
@@ -189,12 +192,13 @@ function Settle({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
 
   const paid = rep.sheets?.some(r=>r.done && r.paid>0);
   useEffect(() => { if (!paid) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [paid]);
-  if (!rep.sheets) return <p class="muted">데뷔 전이라 정산서가 없다. 연습생은 손익이 없다.</p>;
+  if (!rep.sheets) return <><p class="muted">데뷔 후 첫 정산에 한 번 반영할 준비비예요. 개인이 회사에 직접 낼 돈은 없어요.</p>
+    {s.members.map(m=><p key={m.id}><b>{m.name}</b>　<Money v={R.notebook.deductions.debutAlbum+(preparationOf(m.id)?.amount??0)}/> · {preparationOf(m.id)?.label??'앨범 제작비'}</p>)}</>;
   return (
     <>
-      <p class="hint">그룹 매출 <Money v={rep.sheets[0]?.revenue ?? 0} /> · 멤버 몫은 인원수로 나눈 뒤 배분만큼.</p>
+      <p class="hint">그룹 매출 <Money v={rep.sheets[0]?.revenue ?? 0} /> · 공동 매출은 균등 배분하고 개인 활동 몫은 참여자에게만 더해요. 남은 비용은 다음 달 수익에서 차감해요.</p>
       <BlackLine s={s} day={rep.day} />
-      {rep.sheets.map((sh) => <Sheet key={sh.member} s={s} sh={sh} run={run} />)}
+      {rep.sheets.map((sh) => <Sheet key={sh.member} s={s} sh={sh} month={rep.month} run={run} />)}
     </>
   );
 }
@@ -210,7 +214,9 @@ export function BlackLine({ s, day }: { s: GameState; day?: number }) {
   );
 }
 
-function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
+function Sheet({ s, sh, run, month }: { s: GameState; sh: SettleSheet; run: Run; month:number }) {
+  const project = projectFor(s,month);
+  const solo = project?.member===sh.member ? Math.round(project.fee*R.notebook.split.member) : 0;
   const flagged = sh.deductions.filter((d) => d.flagged && !d.fixed);
   const canChoose = !sh.done && flagged.length > 0;
   return (
@@ -219,18 +225,19 @@ function Sheet({ s, sh, run }: { s: GameState; sh: SettleSheet; run: Run }) {
         <span class={`num ${sh.result < 0 ? 'neg' : 'pos'}`}>{sh.done ? '손익' : '예상 손익'} <SettleMoney v={sh.result} sign /></span></div>
       <table class="mb-table">
         <tbody>
-          <tr><td>내 몫</td><td class="num"><SettleMoney v={sh.share} pre="+" /></td></tr>
+          <tr><td>그룹 배분액</td><td class="num"><SettleMoney v={sh.share-solo} pre="+" /></td></tr>
+          {solo>0 && <tr><td>개인 · {project?.title}</td><td class="num"><SettleMoney v={solo} pre="+" /></td></tr>}
           {sh.deductions.map((d) => (
             <tr key={d.id} class={d.fixed ? 'fixed' : d.flagged ? 'flag' : ''}>
-              <td>공제 · {d.label}{d.flagged && !d.fixed && <span class="flag-tag">회사가 낼 돈 같음</span>}{d.fixed && <span class="fix-tag">바로잡음</span>}</td>
+              <td>{d.id==='preparation' || d.id==='album' ? '최초 1회' : '공제'} · {d.label}{d.flagged && !d.fixed && <span class="flag-tag">회사가 낼 돈 같음</span>}{d.fixed && <span class="fix-tag">바로잡음</span>}</td>
               <td class="num">{d.fixed ? <s><SettleMoney v={d.amount} pre="−" /></s> : <SettleMoney v={d.amount} pre="−" />}</td>
             </tr>
           ))}
-          {sh.carried > 0 && <tr><td>지난달까지 못 갚은 돈</td><td class="num"><SettleMoney v={sh.carried} pre="−" /></td></tr>}
+          {sh.carried > 0 && <tr><td>지난달 이월액</td><td class="num"><SettleMoney v={sh.carried} pre="−" /></td></tr>}
         </tbody>
       </table>
       {sh.done && sh.paid > 0 && <p class="small">입금 <SettleMoney v={sh.paid} /></p>}
-      {sh.done && sh.result < 0 && <p class="small muted">마이너스는 다음 달로 넘어간다.</p>}
+      {sh.done && sh.result < 0 && <p class="small muted">다음 달 이월액　{Math.abs(sh.result).toLocaleString('ko-KR')}원</p>}
       {sh.choice==='fix' && <p>공제 {sh.deductions.filter(d=>d.fixed).length}건 바로잡음 · 회사 부담 <Money v={sh.deductions.reduce((sum,d)=>sum+(d.fixed?d.amount:0),0)}/></p>}
       {canChoose && (
         <div class="row sheet-act">

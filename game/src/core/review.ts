@@ -15,10 +15,13 @@ export function cashSummary(book: MonthReport['book']) {
   return { income, expense, net: income - expense, max: Math.max(income, expense, 1) };
 }
 
-type Scene = keyof typeof scenes;
+type Scene = Exclude<keyof typeof scenes,'members'>;
 const prefix = (key: Scene) => 'review:' + key + ':';
+const personal = (member:string) => Object.hasOwn(scenes.members,member)
+  ? scenes.members[member as keyof typeof scenes.members] : undefined;
+export const personalChat = (id:string) => personal(id)?.chat;
+export const personalLines = (id:string) => personal(id)?.lines ?? scenes.paid;
 
-// 기존 사건 장부에 첫 발생 월만 보관한다. 월별 보고서가 밀려나도 다시 발생하지 않는다.
 export function recordReview(s: Pick<GameState,'processed'|'settle'>, rep: Pick<MonthReport,'month'|'sheets'>) {
   const rows = rep.sheets;
   if (!rows?.length) return;
@@ -26,17 +29,23 @@ export function recordReview(s: Pick<GameState,'processed'|'settle'>, rep: Pick<
     if (!s.processed.some(id => id.startsWith(prefix(key)))) s.processed.push(prefix(key) + rep.month);
   }
   once('first');
-  const closed = rows.filter(r => r.done);
-  if (closed.some(r => r.choice === 'fix')) once('fix');
-  if (closed.some(r => r.result < 0)) once('minus');
-  const deposits = closed.filter(r => r.paid > 0);
-  if (deposits.length) once('paid');
-  if (closed.length === rows.length && deposits.length === 1 &&
-      rows.some(r => !r.paid && !s.settle?.[r.member]?.black) &&
-      s.processed.includes(prefix('paid') + rep.month)) once('ahead');
+  const closed = rows.filter(r=>r.done);
+  if (closed.some(r=>r.choice==='fix')) once('fix');
+  if (closed.some(r=>r.result<0)) once('minus');
+  if (closed.some(r=>r.paid>0)) once('paid');
+  if (closed.length!==rows.length) return;
+  if (rows.length<2) return;
+  const paid = rows.filter(r=>r.paid>0 || s.settle?.[r.member]?.black);
+  if (paid.length===rows.length) {
+    if (rows.length!==4 || s.processed.some(id=>id.startsWith(prefix('together')))) return;
+    once(s.processed.includes(prefix('paid')+rep.month) ? 'together' : 'last');
+  } else if (paid.length===1) once('ahead');
+  else if (rows.length===4 && paid.length===2) once('two');
+  else if (rows.length===4 && paid.length===3) once('three');
 }
 
 export function reviewScenes(s: Pick<GameState,'processed'>, month: number) {
-  return (Object.keys(scenes) as Scene[]).filter(key => s.processed.includes(prefix(key) + month))
-    .map(key => ({ key, lines: scenes[key] }));
+  return (Object.keys(scenes) as Scene[]).filter(key=>key!=='long' && s.processed.includes(prefix(key)+month))
+    .map(key=>({key,lines:scenes[key]}));
 }
+export const longWaitLines = scenes.long;

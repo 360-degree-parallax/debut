@@ -112,3 +112,11 @@
   .mr .mr-top{gap:6px}
 }
 .mr-sheet .mr-sign{overflow:clip;overflow-clip-margin:6px}
+.rv-story summary{min-height:44px;cursor:pointer;padding:8px 0}
+.rv-story summary small,.rv-project button small{display:block;font-family:var(--font-num)}
+.rv-project{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.rv-project button{min-height:54px;padding:6px;white-space:normal}
+.rv-project button[aria-pressed=true]{background:var(--t-text);color:var(--t-surface);border-color:var(--t-text)}
+.rv-project button[aria-pressed=true] small{color:inherit}
+.rv-project+.primary{min-height:44px}
+.rv-panel .rv-story:first-of-type{margin-top:8px}

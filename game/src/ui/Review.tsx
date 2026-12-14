@@ -1,3 +1,6 @@
+import { useState } from 'preact/hooks';
+import { firstPaid, offerFor, bookedMember, bookProject } from '../core/personal-settlement';
+import { personalLines, longWaitLines } from '../core/review';
 import type { GameState, MonthReport, ReportStamp, WeekReport } from '../core/model';
 import { cashSummary, reviewScenes } from '../core/review';
 import { ST, weeklyProgress } from '../core/studio';
@@ -66,9 +69,54 @@ export function SettlementNotes({s,rep}: {s:GameState;rep:MonthReport}) {
   const done = rep.sheets.filter(r=>r.done).length;
   return <section class="rv-panel" aria-label="멤버 정산">
     <Meter label="정산 완료" value={done} max={rep.sheets.length}/>
-    {reviewScenes(s, rep.month).map(({key,lines})=>
+    {reviewScenes(s, rep.month).filter(x=>x.key!=='paid').map(({key,lines})=>
       <article class="rv-story" key={key}><b>{lines[0]}</b>
         {lines.slice(1).map(line=><p key={line}>{line}</p>)}
       </article>)}
+  </section>;
+}
+
+export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
+  if (!rep.sheets?.length) return null;
+  const stories = rep.sheets.flatMap(row=>{
+    const name = s.members.find(m=>m.id===row.member)?.name;
+    if (!name) return [];
+    const paid = row.done && row.paid>0 && firstPaid(s,rep,row.member);
+    const waiting = s.processed.includes(`review:longWait:${rep.month}:${row.member}`);
+    return paid || waiting ? [{name, row, lines:paid ? personalLines(row.member) : longWaitLines}] : [];
+  });
+  if (!stories.length) return null;
+  return <section class="rv-panel" aria-label="정산 후 이야기">
+    <b>정산 후 이야기</b>
+    {stories.map(({name,row,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
+      <summary><b>{name} · {lines[0]}</b>
+        {row.paid>0 && <small>첫 입금　{row.paid.toLocaleString('ko-KR')}원</small>}
+      </summary>
+      {lines.slice(1).map((line,i)=><p key={i}>{line}</p>)}
+    </details>)}
+  </section>;
+}
+
+type Run = (f:(x:GameState)=>unknown)=>void;
+export function ProjectOffer({s,rep,run}: {s:GameState;rep:MonthReport;run:Run}) {
+  const [pick,setPick] = useState('');
+  const offer = offerFor(s,rep.month);
+  const booked = bookedMember(s,rep.month);
+  if (!offer || !rep.sheets?.length || rep.sheets.some(row=>!row.done)) return null;
+  const member = s.members.find(m=>m.id===(booked??pick));
+  const share = Math.round(offer.fee*R.notebook.split.member);
+  return <section class="rv-panel" aria-label="다음 달 개인 활동">
+    <div class="rv-head"><b>다음 달 개인 활동</b><small>{booked?'확정':'선택 사항'}</small></div>
+    <p><b>{offer.title}</b> · 계약금액 <Money v={offer.fee}/></p>
+    <p>개인 몫 <Money v={share}/> − 경비 <Money v={offer.cost}/> {offer.expense && ' ('+offer.expense+')'}</p>
+    <p>다음 달 정산에 <Money v={share-offer.cost} sign/> 반영 · 이월액과 공제에 따라 입금액은 달라져요.</p>
+    {booked ? <b>{member?.name} · 참여 확정</b> : <>
+      <div class="rv-project">{s.members.map(m=><button key={m.id} aria-pressed={pick===m.id} onClick={()=>setPick(m.id)}>
+        {m.name}<small>이월 <Money v={Math.max(0,-(s.settle?.[m.id]?.pnl??0))}/></small>
+      </button>)}</div>
+      <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick))}>
+        {member ? member.name+' 참여 확정' : '참여할 멤버 한 명 선택'}</button>
+      <p class="hint">확정 후에는 바꿀 수 없어요. 건너뛰려면 확정하지 않고 노트북을 닫으세요.</p>
+    </>}
   </section>;
 }
