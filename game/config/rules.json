@@ -779,7 +779,7 @@
     "debutTeamSize": {
       "value": 5,
       "status": "확정",
-      "source": "DEC-022 · DEC-077 ② · DEC-081 — 데뷔조 5명 고정. 보충 캐스팅도 5명까지만(빈자리 채우기)"
+      "source": "DEC-022 · DEC-077 ② · DEC-081 — 데뷔조 5명 고정. 보충 캐스팅도 5명까지만(빈자리 채우기). 옛 셀렉 흐름에만 씀 — 지금 새 게임은 고정 4인이라 debutTeamSizeFixed4(4, DEC-114 · 116)"
     },
     "debutTeamSizeFixed4": {
       "value": 4,
