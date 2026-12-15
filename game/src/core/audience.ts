@@ -4,6 +4,7 @@ import { followers, pulseReadable, pulseView } from './feed';
 import { fansOf } from './activity';
 
 export interface AudienceDay {
+  publicStats?:{posts:number;incoming:number;tags:number[]};
   day:number; fandom:number; popularity:number; balance:number; fans:number|null;
   followers:number|null; mentions:Record<string,number>; readable:boolean;
 }
@@ -75,7 +76,8 @@ export function audience(s:GameState,R:Rules) {
 // Record at close, including releases after the manager leaves. Never write on render.
 export function closeAudience(s:GameState,R:Rules){
   if(s.audience?.days.at(-1)?.day===s.day)return;
-  const {row,authors}=audience({...s,minute:1439},R);
+  const {row,authors,posts,incoming,tags}=audience({...s,minute:1439},R);
+  row.publicStats={posts,incoming:incoming.member+incoming.official+incoming.fan,tags};
   const past=(s.audience?.days??[]).filter(d=>d.day<s.day&&d.day>s.day-7);
   s.audience={days:[...past,row],authors};
 }

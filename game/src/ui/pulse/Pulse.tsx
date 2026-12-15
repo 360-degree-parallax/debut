@@ -1,3 +1,4 @@
+import {WeekAudience} from "./WeekAudience";
 import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
 import { Season } from '../PublicMotion';
 import { dateOf } from '../../core/bonds';
@@ -157,6 +158,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
               {notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
                 {intro && <Pulse08 s={s} run={run}/>}
+                {s.day>=7 && <WeekAudience s={s} open={nav.openPost}/>}
                 <ul class="feed-list pu-list">
                   {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
                   <PostList list={feedView(s, R, 'all')} empty={intro || tasks.length ? '' : P.empty.feed} nav={nav} />
