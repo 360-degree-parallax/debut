@@ -114,3 +114,10 @@
   content:""; position:absolute; top:100%; left:50%; margin-left:-5px;
   border:5px solid transparent; border-top-color:var(--orange);
 }
+.a2.brief .a2-log>[data-row]{margin-bottom:9px}
+.a2.brief .a2-log [data-person]{display:inline;margin-right:7px}
+.a2.brief .a2-log [data-person] time{display:none}
+.a2 .brief-bottom{padding:0 14px 6px}
+.a2 .brief-gains{color:#f6f4f1;background:#212126}
+.a2 .brief-bottom progress{display:block;margin-top:8px}
+@media(max-height:700px){.a2.brief .st-scene{height:17dvh}.a2 .brief-gain{line-height:1.5}}

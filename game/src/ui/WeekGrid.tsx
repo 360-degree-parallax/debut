@@ -147,7 +147,8 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const unchanged=old&&job&&old.task===job.task&&old.approach===job.approach&&old.members.join()===job.members.join()&&old.card===job.card;
   function commit(){
     if(problem||locked(day)||(!job&&!old))return;
-    put(candidate);close();
+    const pair=joint&&day===0&&half==='am'&&!old?placeJoint(s,candidate,joint,'pm'):candidate;
+    put(pair!==candidate&&issue(s,pair,R)?candidate:pair);close();
   }
   return <div class="wg wg-edit" ref={ref}>
     <header><button onClick={()=>confirm?setConfirm(false):job?select(null):close()}>‹　{job||confirm?'뒤로':'주간 일정'}</button>
@@ -166,7 +167,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
           <FaceCrop id={m.id} size={42}/>{m.name}<small>체력 {Math.floor(m.state.stamina)}</small></button>
       })}</div></>}
       {valid&&effectLines(s,job,R).all.map(l=><small data-effect={l.tone}>{l.text}</small>)}
-      <p role="status">{problem}</p><button class="wg-cta" disabled={!valid||!!problem} onClick={()=>unchanged?close():old?setConfirm(true):commit()}>시간표에 넣기</button>
+      <p role="status">{problem}</p><button class="wg-cta" disabled={!valid||!!problem} onClick={()=>unchanged?close():old?setConfirm(true):commit()}>시간표에 넣기{joint&&day===0&&half==='am'&&!old?' · 오전과 오후':''}</button>
     </>:<>
       {old&&!guided&&<header><b>{title(old)}</b><button onClick={()=>setConfirm(true)}>일정 빼기</button></header>}
       <div class="wg-tabs">{cats.map((c,i)=><button disabled={guided?category(guide)!==i:pm&&!options.some(j=>category(j)===i)} aria-pressed={cat===i} onClick={()=>filter(i)}>{c}</button>)}</div>
