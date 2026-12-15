@@ -598,7 +598,8 @@
    ],
    "gate": [
     "has:T03",
-    "task:ext_meeting"
+    "task:ext_meeting",
+    "day:36"
    ],
    "beats": [
     {
@@ -665,7 +666,8 @@
    ],
    "gate": [
     "has:T01",
-    "sjrole:produce"
+    "sjrole:produce",
+    "day:46"
    ],
    "beats": [
     {
@@ -966,7 +968,8 @@
    ],
    "gate": [
     "has:T01+T20",
-    "song:arranged"
+    "song:arranged",
+    "day:46"
    ],
    "beats": [
     {
@@ -1082,7 +1085,8 @@
    ],
    "gate": [
     "has:T03+T20",
-    "task:ext_meeting"
+    "task:ext_meeting",
+    "day:36"
    ],
    "beats": [
     {
@@ -1354,7 +1358,8 @@
    ],
    "gate": [
     "has:T01+T02",
-    "sjrole:produce"
+    "sjrole:produce",
+    "day:46"
    ],
    "beats": [
     {
@@ -1495,7 +1500,8 @@
    ],
    "gate": [
     "has:T02+T20",
-    "task:train_joint|train_team4"
+    "task:train_joint|train_team4",
+    "day:46"
    ],
    "beats": [
     {
@@ -1632,7 +1638,8 @@
    "gate": [
     "has:T02+T03",
     "task:field_shoot",
-    "task:ext_meeting"
+    "task:ext_meeting",
+    "day:36"
    ],
    "beats": [
     {
@@ -1741,7 +1748,8 @@
    ],
    "gate": [
     "has:T01+T03",
-    "task:ext_meeting"
+    "task:ext_meeting",
+    "day:36"
    ],
    "beats": [
     {
@@ -1832,7 +1840,8 @@
    "title": "G4 누구 소속으로 · 노바 선배 톡",
    "members": [],
    "gate": [
-    "task:ext_meeting"
+    "task:ext_meeting",
+    "day:46"
    ],
    "beats": [
     {
@@ -1889,7 +1898,8 @@
    "gate": [
     "has:T01",
     "feed:rival",
-    "task:field_shoot"
+    "task:field_shoot",
+    "day:36"
    ],
    "beats": [
     {
@@ -1938,7 +1948,8 @@
    ],
    "gate": [
     "has:T20",
-    "song:take"
+    "song:take",
+    "day:36"
    ],
    "beats": [
     {
@@ -2045,7 +2056,8 @@
    "gate": [
     "has:T20+T02",
     "praise2",
-    "song:arranged"
+    "song:arranged",
+    "day:56"
    ],
    "beats": [
     {
@@ -2461,7 +2473,8 @@
    ],
    "gate": [
     "has:T03+T20",
-    "feedline:team_search_jaeha"
+    "feedline:team_search_jaeha",
+    "day:46"
    ],
    "beats": [
     {
@@ -2532,7 +2545,8 @@
     "done:ep02",
     "pick:ep02/b1=1|2",
     "songcast:T20",
-    "feed:official"
+    "feed:official",
+    "day:52"
    ],
    "beats": [
     {
@@ -2925,7 +2939,8 @@
    "gate": [
     "has:T01+T02+T20",
     "sjrole:produce",
-    "song:arranged"
+    "song:arranged",
+    "day:56"
    ],
    "beats": [
     {
@@ -3340,7 +3355,7 @@
    "gate": [
     "has:T02",
     "tasks:ext_meeting>=1",
-    "day:10"
+    "day:46"
    ],
    "beats": [
     {
@@ -3581,7 +3596,8 @@
    ],
    "gate": [
     "has:T01+T02+T03+T20",
-    "task:rel_meal"
+    "task:rel_meal",
+    "day:56"
    ],
    "beats": [
     {
@@ -4231,7 +4247,8 @@
    ],
    "gate": [
     "song:arranged",
-    "vocals:T01+T03"
+    "vocals:T01+T03",
+    "day:46"
    ],
    "beats": [
     {
