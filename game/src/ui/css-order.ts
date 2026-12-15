@@ -33,6 +33,7 @@ import './signpost.css';
 import './offer-card.css';
 import './studio.css';
 import './studio-week.css';
+import './plan-tools.css';
 import './statusbar.css';
 import './tomorrow-preview.css';
 import './vigor.css';
