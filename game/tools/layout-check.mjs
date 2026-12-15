@@ -695,15 +695,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('.call-acts .chat-opt').first().click();
         await page.waitForTimeout(150);
         if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
-        const home=await page.locator('.wf-night .mainbtn.go').isVisible();
-        const room=await page.locator('.chat-log').isVisible();
+        // 데스크톱은 비활성 방도 옆에 남는다. 실제 선택된 탭의 복귀 동작을 확인한다.
+        const home=await page.locator('.tab-today .wf-night .mainbtn.go').isVisible();
+        const room=await page.locator('.tab-chat .chat-log').isVisible();
+        if(home)await inView('DAY 2 통화 뒤 하루 마치기','.tab-today .wf-night .mainbtn.go');
         await rec(home ? `DAY 2 통화 뒤 정산(${pick})` : `DAY 2 통화 뒤 승재 방(${pick})`);
         if(!room&&!home)errs.push('DAY 2 통화 뒤: 정산이나 승재 방이 보이지 않음');
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
   }
   // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
-  if (await page.locator('.chat-log').isVisible()) {
+  if (await page.locator('.tab-chat .chat-log').isVisible()) {
     await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
     if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
     else {
