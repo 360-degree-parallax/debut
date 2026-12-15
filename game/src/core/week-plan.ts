@@ -8,7 +8,7 @@ import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { dayJobs, timetable, type Half } from './week-grid';
-import { draft, fitDay, participants, jobCost, type Job, type StudioState } from './studio';
+import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -22,6 +22,8 @@ export interface WeekPlan {
   freeUsed: number;
   excluded: Record<string,string>;
   completed: string[];
+  /** DEC-171 ④: 카드·급한 일(카드가 붙은 일정)이나 긴 카드에 밀려 뺀 연습으로 바뀌었지만 지킨 것으로 세는 칸 */
+  kept?: string[];
   orders?: Record<string,string[]>;
   gains?: Delta[];
   closed?: boolean;
@@ -148,8 +150,25 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
     if(s.hand)s.hand.cards=s.hand.cards.filter(x=>x.uid!==j.card);
     if(s.recog)s.recog.clients[j.task]=Math.max(0,(s.recog.clients[j.task]??0)-c.clientLoss);
   }
+  if(out.plan)markKept(out.plan,c.changes,w,next,s,R);
   s.studio=out;
   return '';
+}
+
+// DEC-171 ④: 원안 칸이 카드(들어온 제안 · 외부 카드 · 급한 일)로 바뀌었거나, 긴 카드를 넣으려고 연습을 뺀 것은 이행으로 센다.
+// 칸을 비우거나 카드 없이 다른 연습으로 바꾼 것은 그대로 깨짐. 같은 칸을 다시 고치면 다시 가린다.
+function markKept(p:WeekPlan,changes:Change[],w:StudioState,next:StudioState,s:GameState,R:Rules){
+  const kept=new Set(p.kept??[]);
+  const has=(jobs:Job[],j:Job)=>jobs.some(x=>signature(x)===signature(j));
+  const added=next.jobs.filter(j=>j.card&&!has(w.jobs,j));
+  const dropFit=added.some(j=>issue(s,{...w,jobs:[...w.jobs,j]},R)===FIT_ERROR);
+  const gone=w.jobs.filter(j=>!j.card&&!has(next.jobs,j));
+  for(const {slot,before,after} of changes){
+    kept.delete(slot);
+    if(!p.original[slot]?.length)continue;
+    if(after.some(j=>j.card)||dropFit&&before.some(j=>gone.some(g=>signature(g)===signature(j))))kept.add(slot);
+  }
+  p.kept=[...kept];
 }
 
 export function trackOrders(w:StudioState,day:number,ids:string[],R:Rules){
@@ -204,7 +223,7 @@ export function planScore(p:WeekPlan) {
   const weekdays=p.weekdaysOnly??Object.values(p.original).some(batch=>batch.some(j=>j.task==='personal'));
   const counted=(k:string)=>!weekdays||Number(k[0])<5;
   const total=(weekdays?10:14)-Object.keys(p.excluded).filter(counted).length;
-  const done=new Set(p.completed.filter(k=>counted(k)&&!p.excluded[k])).size;
+  const done=new Set([...p.completed,...(p.kept??[])].filter(k=>counted(k)&&!p.excluded[k])).size;
   return {total,done,ratio:total?done/total:0};
 }
 export function settlePlan(s:GameState,R:Rules){
