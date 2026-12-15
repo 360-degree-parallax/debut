@@ -332,6 +332,7 @@ export interface GameState {
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
   // ── 월말 노트북(저장 4판, 모두 선택) ──
   ledger?: Ledger;
+  audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
   savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만

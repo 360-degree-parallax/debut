@@ -1,6 +1,7 @@
 import {useState,useEffect,useRef} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import type {GameState} from '../core/model';
+import {band3} from '../core/relations';
 import {todayGoal} from '../core/today';
 import {R} from '../game';
 import {cast,conversation,yesterday,solo,readiness,type Line} from './home-room';
@@ -13,7 +14,7 @@ import './home-room.css';
 type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;open:(x:SchedSlot)=>void;
   art:string[];urgent?:ComponentChildren;preview:boolean;paused:boolean};
 
-function StudioTalk({s,paused,goal}:{s:GameState;paused:boolean;goal:()=>void}){
+function StudioTalk({s,paused}:{s:GameState;paused:boolean}){
  const intro=yesterday(s);
  const script=conversation(s,R,intro);
  // 전날 화제는 한 번만 꺼내고 이후에는 오늘 대화만 순환한다.
@@ -25,7 +26,7 @@ function StudioTalk({s,paused,goal}:{s:GameState;paused:boolean;goal:()=>void}){
  const [hidden,hide]=useState(document.hidden);
  const [id,speech]=line??script[index%script.length]!;
  const pos=cast.indexOf(id);
- const g=todayGoal(s,R);
+
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)');
    const sync=()=>{hide(document.hidden);reduce(media.matches)};
@@ -42,6 +43,11 @@ function StudioTalk({s,paused,goal}:{s:GameState;paused:boolean;goal:()=>void}){
    return ()=>{clearTimeout(end);clearInterval(timer)};
  },[index,line,paused,hidden,reduced]);
  const x=pos*25+12.5;
+ const motion=(actor:string)=>{
+   const m=s.members.find(m=>m.id===actor);
+   if(m&&band3(m.state.stamina,R.bandEdges)==='낮음')return 'rest';
+   return actor===id&&pose?'signature':'idle';
+ };
  const hour=Math.floor(s.minute/60);
  const clock=[hour,s.minute%60].map(n=>String(n).padStart(2,'0')).join(':');
  return <section class="h6-room" style={{backgroundImage:'url('+portraitUrl('studio/'+(hour>=16?'night':'day')+'.webp')+')'}}>
@@ -49,9 +55,9 @@ function StudioTalk({s,paused,goal}:{s:GameState;paused:boolean;goal:()=>void}){
    <button class="h6-talk" onClick={next} aria-label={s.members.find(m=>m.id===id)?.name+' · '+speech+' · 다음 대화'}
      style={{'--x':x+'cqw'}}>{speech}</button>
    <div class="h6-cast">{cast.map(actor=><button key={actor} onClick={()=>override(solo(s,actor,R))}>
-     <img alt={s.members.find(m=>m.id===actor)?.name} src={portraitUrl(reduced?bodyStillPath(actor):bodyMotionPath(actor,actor===id&&pose?'signature':'idle'))}/>
+     <img alt={s.members.find(m=>m.id===actor)?.name} src={portraitUrl(reduced?bodyStillPath(actor):bodyMotionPath(actor,motion(actor)))}/>
    </button>)}</div>
-   <button class="h6-goal" onClick={goal}><b>{g.name}</b><span>{!g.done&&'D-'+Math.max(0,g.left)}　›</span></button>
+
  </section>
 }
 
@@ -72,12 +78,16 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,preview,paused}:Props){
  const click=(slot:SchedSlot)=>pm&&slot.slot==='am'?show('am'):open(slot);
  const heading=sheet==='goal'?goal.name:current?.name??(sheet==='am'?'오전 연습 기록':'데뷔 준비도');
  return <>
-   <StudioTalk s={s} paused={paused||!!sheet} goal={()=>show('goal')}/>
-   <div class="h6-stats"><div><button onClick={()=>show('stats')}>데뷔 준비도</button><button data-home-weekly onClick={weekly}>주간 일정　›</button></div>
-    <button class="h6-bars" aria-label="데뷔 준비도와 이번 주 성장 보기" onClick={()=>show('stats')}>{rows.map(r=><span key={r.label}>{r.label}<b>{r.value}</b>
-      <i><u style={{width:r.percent+'%'}}/></i></span>)}</button>
-   </div>
+   <StudioTalk s={s} paused={paused||!!sheet} />
+   <div class="h6-crew">{cast.map(id=>{
+     const m=s.members.find(m=>m.id===id)!;
+     return <button key={id} onClick={()=>show(id)} class={a.ids.includes(id)?'in':''} aria-label={m.name+' 체력 '+Math.round(m.state.stamina)}>
+       <span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
+       <i><u style={{width:m.state.stamina+'%'}}/></i></button>
+   })}</div>
+   <div class="h6-label"><span>현재 체력</span><span>이름을 눌러 일정 확인　›</span></div>
    {urgent}
+   <div class="h6-label"><strong>오늘의 업무</strong><button data-home-weekly onClick={weekly}>주간 일정　›</button></div>
    <div class="hm-slots h6-agenda"><button class={'h6-card hm-hero hm-slot '+(a.title?'filled':'empty')} data-slot={a.slot} onClick={()=>click(a)}
      style={{backgroundImage:'url('+portraitUrl(art[active]!)+')'}}
      onTouchStart={e=>touch.current=e.touches[0]!.clientX}
@@ -86,15 +96,14 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,preview,paused}:Props){
      <b>{title(a)}</b>
      <span>{a.who||(!a.title?'주간 일정에서 편성하기':'매니저')} {a.focus&&<em>　예상 성장　{a.focus}</em>}</span>
    </button>
-   <div class="h6-crew">{cast.map(id=>{
-     const m=s.members.find(m=>m.id===id)!;
-     return <button key={id} onClick={()=>show(id)} class={a.ids.includes(id)?'in':''} aria-label={m.name+' 체력 '+Math.round(m.state.stamina)}>
-       <img alt="" src={portraitUrl('roster/pixel/portrait/'+id+'.webp')}/>{m.name.slice(1)}
-       <i><u style={{width:m.state.stamina+'%'}}/></i></button>
-   })}</div>
    <div class="h6-next"><button class={'hm-slot '+(b.title?'filled':'empty')} data-slot={b.slot} onClick={()=>click(b)}>
      <img src={portraitUrl(art[1-active]!)} alt=""/><em>{pm&&b.slot==='am'?'완료':peek?'돌아가기':b.name}</em><strong>{b.time}</strong>{title(b)}
    </button><button aria-label="오전 오후 카드 전환" onClick={()=>select(!peek)}>⇄</button></div></div>
+   <button class="h6-goal" onClick={()=>show('goal')}><b>{goal.name}</b><span>{!goal.done&&'D-'+Math.max(0,goal.left)}　›</span></button>
+   <div class="h6-stats"><div><button onClick={()=>show('stats')}>데뷔 준비도</button></div>
+    <button class="h6-bars" aria-label="데뷔 준비도와 이번 주 성장 보기" onClick={()=>show('stats')}>{rows.map(r=><span key={r.label}>{r.label}<b>{r.value}</b>
+      <i><u style={{width:r.percent+'%'}}/></i></span>)}</button>
+   </div>
    {sheet&&<Sheet class="hm-sheet" label={heading} onDismiss={()=>show('')}>
      <header class="hm-sheet-head"><b>{heading}</b><button class="hm-x" onClick={()=>show('')} aria-label="닫기">×</button></header>
      <div class="hm-sheet-body">{current?<><p>체력 {Math.round(current.state.stamina)}　멘탈 {Math.round(current.state.mental)}　의욕 {Math.round(current.state.motivation)}</p>
