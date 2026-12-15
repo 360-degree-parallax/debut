@@ -47,7 +47,7 @@ function FriendRow({ r, open }: { r: RoomItem; open: () => void }) {
   return (
     <li>
       <button class="lk-friend" data-room={r.id} data-friend={r.id} onClick={open}>
-        <Pfp who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
+        <Pfp link who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
         <span class="lk-fname">{member && <StageIcon stage={r.stage} />}<b>{r.name}</b></span>
         {member && r.status ? <span class="lk-say"><span>{r.status}</span></span> : null}
       </button>
@@ -60,7 +60,7 @@ function ChatRow({ r, open }: { r: RoomItem; open: () => void }) {
   return (
     <li>
       <button class={`chat-room lk-chat ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={open}>
-        <Pfp who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
+        <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
         <span class="chat-meta">
           <span class="chat-name">{r.name}</span>
           {r.follow&&<small class="lk-follow" data-action={r.badge?.kind==='action'}>{r.follow.stamp} · {r.follow.label} {r.follow.until}</small>}

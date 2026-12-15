@@ -8,9 +8,10 @@ import { savedName } from '../core/link-status';
 import type { GameState } from '../core/model';
 import { R, act } from '../game';
 import { MemberFace, portraitUrl } from './Face';
+import { linkSelfie, linkKeepsake } from './link-portraits';
 import { ChatFace } from './Illust';
 import { memberRel } from './notebook-view';
-import { pfpPath, StageIcon } from './Pfp';
+import { Pfp, pfpPath, StageIcon } from './Pfp';
 import { memberColor } from './vn-logic';
 import './link.css';
 
@@ -28,7 +29,9 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
   const name = roomName(s, id);
   const c = memberColor(id);
   const photo = p?.photo ?? '';
-  const src = linkHeader(id,photo,p?.history?.[0]?.arc) ?? pfpPath(photo);
+  const header = linkHeader(id,photo,p?.history?.[0]?.arc);
+  const detail = header && linkKeepsake(id);
+  const src = header ?? pfpPath(photo);
   const sample = !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 지금 프사의 예시 장면을 흐리고 어둡게 깔음(U5)
   const stage = stageOfMember(s, id, R);
   const def = stageDef(stage);
@@ -43,8 +46,9 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
           {src ? <img class="lkc-bg" src={portraitUrl(src)} alt="" decoding="async" />
             : sample ? <img class="lkc-bg lkc-bgblur" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" />
               : <div class="lkc-bg lkc-bgpat" aria-hidden="true" />}
+          {detail && <div class="lkc-print" aria-hidden="true"><img src={portraitUrl(detail)} alt=""/></div>}
           <button class="lkc-x" onClick={onClose} aria-label={ui('cardClose')}>✕</button>
-          <div class="lkc-face"><ChatFace id={id} mood="neutral" fallback={<MemberFace id={id} size={112} />} /></div>
+          <div class="lkc-face">{linkSelfie(id) ? <Pfp link who={id} size={98}/> : <ChatFace id={id} mood="neutral" fallback={<MemberFace id={id} size={112} />} />}</div>
         </div>
         <div class="lkc-body">
           <h2 class="lkc-name">{name}</h2>
