@@ -363,3 +363,79 @@ it('숙소 휴식 밤에는 W04와 숙소 20편이 모두 후보에 오르고 10
  for(const id of ['W04',...dormDefs.map(d=>d.id)])expect(counts.get(id),id).toBeGreaterThan(0);
  console.log('dorm-night draws',Object.fromEntries([...counts].sort()));
 });
+
+import {openEvening,selectEvening} from '../src/core/studio-events';
+import {planDuo} from '../src/core/duo';
+
+it('퇴근 후 숙소는 빈 날만 선택하고 기록·재회는 업무 카드와 공유한다',()=>{
+ const s=night(56,'co_report'),w=s.studio!;
+ const before=serialize(s);
+ const preview=selectEvening(s,R)!;
+ expect(preview.source).toBe('visit/56');
+ expect(serialize(s)).toBe(before);
+ const e=openEvening(s,R)!;
+ expect(e).toEqual(preview);
+ expect(openEvening(s,R)).toBeUndefined();
+ expect(answerStory(s,e.id,e.source,0)).toBe(true);
+ const restored=deserialize(serialize(s));
+ expect(tonight(restored)?.answer).toBe(0);
+ expect(w.receipts.map(r=>r.task)).toEqual(['co_report']);
+ const later=night(59,'rest_dorm',[],'dorm');
+ later.studio!.stories=restored.studio!.stories;
+ expect(selectEvening(later,R)?.parent).toBe(e.id);
+ expect(selectEvening(night(),R)?.source).toBe('job/14');
+});
+it('휴무·휴가·강제 사건·답장일과 이미 충분히 읽은 주에는 숙소 제안을 보류한다',()=>{
+ const s=night(56,'co_report'),w=s.studio!;
+ expect(selectEvening(night(61,'co_report'),R)).toBeUndefined();
+ w.jobs=[{task:'care_leave',approach:'leave',members:['T01']}];
+ expect(selectEvening(s,R)).toBeUndefined();w.jobs=[];
+ s.incidents.push({status:'open',blocking:true,day:55} as typeof s.incidents[number]);
+ expect(selectEvening(s,R)).toBeUndefined();s.incidents=[];
+ w.requests=[{id:'T01',day:55,end:56}];
+ expect(selectEvening(s,R)).toBeUndefined();w.requests=[];
+ const busy=night(53,'co_report');
+ busy.studio!.requests=[{id:'T01',day:49,end:50,reunion:51},{id:'T02',day:50,end:51,reunion:52}];
+ expect(selectEvening(busy,R)).toBeUndefined();
+});
+it('초반 도입과 촬영을 비우고 같은 주의 연습 조합을 제한한다',()=>{
+ const s=start();
+ expect(planDuo(s,[routine()],R)).toBeUndefined();
+ s.day=8;expect(planDuo(s,[routine()],R)).toBeDefined();
+ s.day=9;expect(planDuo(s,[routine()],R)).toBeUndefined();
+ s.duo=[{id:'준01',day:8,event:'a',gains:[]}];
+ s.day=10;expect(planDuo(s,[routine()],R)).toBeUndefined();
+ s.day=14;expect(planDuo(s,[routine()],R)?.scene.id).toBe('준02');
+ s.members=s.members.filter(m=>m.id==='T01'||m.id==='T20');
+ expect(planDuo(s,[routine()],R)?.scene.id).toBe('준02');
+ s.members=s.members.slice(0,1);
+ expect(planDuo(s,[routine()],R)).toBeUndefined();
+});
+it('월말 미달로 주간표가 열리지 않아도 보충 연습을 마치면 조합과 숙소가 이어진다',()=>{
+ const s=start(21);
+ s.day=28;s.hand=null;
+ s.opening!.drill={from:27,to:33,task:R.opening.drill.task};
+ ensureHand(s,R);
+ expect(act.hand.start(s)).toBe(true);
+ for(let i=0;i<20&&s.phase==='running';i++){
+   for(const incident of s.incidents)incident.status='done';
+   if(s.chat)s.chat.call=null;
+   act.finishAll(s);
+ }
+ for(const incident of s.incidents)incident.status='done';
+ expect(s.duo?.at(-1)?.day).toBe(28);
+ expect(openEvening(s,R)?.source).toBe('visit/28');
+});
+it('혼자 남은 멤버의 개인 편을 같은 주에 소진하지 않고 다음 주에 이어 읽는다',()=>{
+ const s=night(70,'rest_dorm',[],'dorm');
+ s.members=s.members.filter(m=>m.id==='T20');
+ const e=openEvening(s,R)!;
+ expect(e.lead).toBe('T20');
+ expect(answerStory(s,e.id,e.source,0)).toBe(true);
+ const later=night(73,'rest_dorm',[],'dorm');
+ later.members=s.members;later.studio!.stories=s.studio!.stories;
+ expect(candidates(later,R).some(x=>x.parent===e.id)).toBe(false);
+ const next=night(77,'co_report');
+ next.members=s.members;next.studio!.stories=s.studio!.stories;
+ expect(openEvening(next,R)?.parent).toBe(e.id);
+});

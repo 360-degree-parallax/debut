@@ -326,7 +326,7 @@ export interface OffseasonRules {
 export interface StudioRules {
   firstDay: number; recordingDay: number; parallelMinutes: number; pointScale: number; parallelGrowth: number; eventGrowth: number; eventRate: number;
   specialRate: number; specialEnergy: number; specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
-  parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; interruptAfter: number; pairMinutes: number; repeatLimit: number;
+  parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; requestWeeks: number[]; interruptAfter: number; pairMinutes: number; repeatLimit: number;
   independentAfter: number; archiveWeeks: number; leadByGoal: string[];
 }
 

@@ -1,6 +1,6 @@
 import {DormStoryBody} from './DormStoryArt';
 import { PracticeStill } from './StoryStill';
-import { answerStory, openStory, selectStory, tonight } from '../core/studio-events';
+import { answerStory, openEvening, selectEvening, tonight } from '../core/studio-events';
 import './studio-events.css';
 import {DuoResult} from './Duo';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
@@ -137,13 +137,13 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
 
 function StudioEvent({s,run}:{s:GameState;run:Run}){
   const current=tonight(s);
-  const e=current??selectStory(s,R);
+  const e=current??selectEvening(s,R);
   if(!e)return null;
   const answer=e.answer===undefined?undefined:e.options?.[e.answer];
   const member=s.members.find(m=>m.id===e.lead);
   return <section class="se-card" aria-label="퇴근 전 한 장면">
-    <header><small>{e.parent?'지난 이야기의 뒷일':'퇴근 전'}　/　{member?.name??'업무 수첩'}</small></header>
-    {!current?<button class="se-open" onClick={()=>run(x=>{openStory(x,R)})}>{e.title}<span>읽기　›</span></button>:
+    <header><small>{e.parent?'지난 이야기의 뒷일':e.source.startsWith('visit/')?'퇴근 후 · 숙소':'퇴근 전'}　/　{member?.name??'업무 수첩'}</small></header>
+    {!current?<button class="se-open" onClick={()=>run(x=>{openEvening(x,R)})}>{e.title}<span>읽기　›</span></button>:
       <><strong>{e.title}</strong><DormStoryBody entry={e} log={s.studio?.stories}/>
         {answer?<div class="se-response" aria-live="polite"><small>{answer.label}</small><p>{answer.result}</p></div>:
           e.options?.map((a,i)=><button key={a.label} onClick={()=>run(x=>{answerStory(x,e.id,e.source,i)})}>{a.label}</button>)}
