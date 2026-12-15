@@ -1,4 +1,3 @@
-import {recordGrowth} from "./team-growth";
 import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
 import {attachDuo} from './duo';
@@ -6,6 +5,7 @@ import {completeStudy} from './week-plan';
 import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
 import { points } from './points';
+import {recordGrowth} from "./team-growth";
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
 // 진행 중 급한 사건(blocking)이 열리면 시계가 멈추고, 답하면 다시 간다.
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
