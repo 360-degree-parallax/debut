@@ -19,7 +19,7 @@ export function skipNormal(){
   try{return localStorage.getItem(key)==='yes'}catch{return false}
 }
 const time=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start:(key:string)=>void;edit:(index:number,day?:number)=>void}){
+export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start:(key:string)=>void;edit:(target:number|{index:number;day:number})=>void}){
   const drag=useRef(0);
   const [member,show]=useState('');
   const [skip,setSkip]=useState(skipNormal);
@@ -46,7 +46,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
           <dl><dt>예정 지출</dt><dd>{week.cost.toLocaleString('ko-KR')}원</dd>
           <dt>지출 후 잔고</dt><dd>{week.balance.toLocaleString('ko-KR')}원</dd></dl>
           <small>등록한 평일 업무 기준 · 변동 수입 제외</small>
-          {week.warnings.map(a=><button onClick={()=>edit(a.index,a.day)}>{a.text}　›</button>)}
+          {week.warnings.map(a=><button onClick={()=>edit(a)}>{a.text}　›</button>)}
         </section>}
         {plan.rows.map(r=><button key={r.index} class="pf-job" onClick={()=>edit(r.index)}>
           <time>{time(base+r.start)}<small>{time(base+r.end)}</small></time>
