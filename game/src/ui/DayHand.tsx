@@ -35,6 +35,7 @@ import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
+import {beforeReply} from '../core/link-follow';
 import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
 import { ActivityHead } from './Activity';
@@ -313,7 +314,7 @@ function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => vo
     <div class={`run ${v.strong ? 'strong' : 'quick'}`} data-motion={mo.css}>
       {s.studio?.started===s.day ? <StudioScene s={s} w={s.studio} j={r.order} onPick={onPick}/> : <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} motionArt={mo.art} />}
       <div class="scene-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
-      <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x, Math.max(1, rr.endsAt - x.minute)); }); }}>{H.skip}</button></div>
+      <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); }}>{H.skip}</button></div>
       <div class="run-info">
         <p class="run-what"><b>{v.name}</b>{v.area && <span class="run-area">{v.area}</span>}</p>
         {v.line && <p class="run-line">{v.line}</p>}

@@ -16,6 +16,7 @@ import {runView} from '../core/today';
 import {durationText} from '../core/offer-card';
 import {taskMinutes} from '../core/tasks';
 import {act,R} from '../game';
+import {beforeReply} from '../core/link-follow';
 import {watchingPractice} from './studioPerformance';
 import {practiceCue} from './bodyPath';
 import {StudioScene} from './Studio';
@@ -142,7 +143,7 @@ export function RunA2({s,run,onPick}:Props){
     if(step>0)run(x=>{
       const paused=w.paused;
       if(paused)w.paused=false;
-      act.tick(x,step);
+      act.tick(x,beforeReply(x,step));
       if(paused && x.running===r && !pendingCheckIn(x))w.paused=true;
     });
   };
@@ -207,7 +208,7 @@ export function RunA2({s,run,onPick}:Props){
       {reading&&<PracticeNext key={r.order.uid} holding={holding} next={nextLine}
         repeatable={!away && (more||nextAt<r.endsAt)}
         label={away?'최신 대화':more||nextAt<r.endsAt?'다음 대사 ›':jobs[index+1]?'다음 일정 ›':'결과 보기 ›'}/>}
-      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,r.endsAt-x.minute)})}>{reading?'건너뛰기 »':'이번 업무 건너뛰기　›'}</button>
+      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,beforeReply(x,r.endsAt-x.minute))})}>{reading?'건너뛰기 »':'이번 업무 건너뛰기　›'}</button>
     </>}</footer>
   </section>
 }

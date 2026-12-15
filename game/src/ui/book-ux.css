@@ -94,3 +94,20 @@ dialog.pf42{--ink:#ff895e;--line:#3a393e;position:fixed;box-sizing:border-box;in
 .nb.pane-note .nb-seen{border:none;padding:0;margin-top:12px}
 .nb.pane-note .nb-seen em{color:#ff9368;font-style:normal}
 .nb.pane-note .nb-seen button{border-radius:0;background:transparent;border-bottom:1px solid #353539;min-height:44px}
+
+/* 데뷔 2주년 공연 대본 */
+.one-song-card div {padding:4px 0 8px}
+.one-song-card div button,.one-song .song-choices button {min-height:44px;border-radius:8px;padding:10px;color:#faf7f5;border:1px solid #46454a;background:#242428}
+.one-song-card div button {margin:0 4px 4px 0}
+.one-song .song-choices {display:grid;gap:8px;width:100%}
+.one-song .song-choices button {font:inherit;text-align:left;word-break:keep-all;line-height:1.5}
+.one-song .song-choices button:focus-visible {outline:2px solid var(--t-day-orange)}
+.one-song:not(.vn-has-ch) .sl-base {--foot:84%}
+.one-song .sl-name:empty {display:none}
+.one-song .sl-bar button {min-width:44px;min-height:44px}
+@media(max-height:670px){
+  .one-song.vn-has-ch .sl-base {--read-y:41%;--foot:57%}
+  .one-song .song-choices button {font-size:14px;padding:8px}
+  .one-song .sl-text {font-size:16px;line-height:1.55}
+}
+.nb .one-song .song-choices button {color:#fff;opacity:1;font-weight:600}

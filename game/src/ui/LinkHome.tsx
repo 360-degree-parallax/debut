@@ -57,6 +57,7 @@ function ChatRow({ r, open }: { r: RoomItem; open: () => void }) {
         <Pfp who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
         <span class="chat-meta">
           <span class="chat-name">{r.name}</span>
+          {r.follow&&<small class="lk-follow" data-action={r.badge?.kind==='action'}>{r.follow.stamp} · {r.follow.label} {r.follow.until}</small>}
           <span class="chat-prev">{r.preview || ' '}</span>
         </span>
         <Count n={redN(r)} />
