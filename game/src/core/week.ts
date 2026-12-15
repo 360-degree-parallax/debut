@@ -1,3 +1,6 @@
+import { routineDuo } from './duo';
+import { currentPromise } from './fandom-promise';
+import { dueReviews } from './wordReview';
 import { assignmentAt } from './personal-settlement';
 import { points } from './points';
 // 공백기 주간 모드(DEC-059 확정: 공백기 = 주 단위). 나머지 규칙은 con-05-offseason-rules §3 · §9~§14 가안.
@@ -306,6 +309,10 @@ export function stepWeekDay(st: GameState, R: Rules, F: Fixture, hooks: WeekHook
   }
   runRoutine(st, d, R, F);
   for (const s of w.slots) if (s.status === 'planned' && s.days[s.days.length - 1] === d) doAction(st, s, R, hooks);
+  if(!currentPromise(st)&&!dueReviews(st).length&&!st.incidents.some(i=>i.status==='open'&&i.blocking)){
+    const duo=routineDuo(st,R);
+    if(duo)applyEvent(st,duo,R);
+  }
   advanceDays(st, 1, R, F);
   if (st.day > lastDay(w)) finishWeek(st, R, F, hooks);
 }

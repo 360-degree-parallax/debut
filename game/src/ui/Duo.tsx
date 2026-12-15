@@ -64,8 +64,10 @@ function RecordLine({entry}:{entry:DuoEntry}){
   </details>;
 }
 export function DuoResult({s,event}:{s:GameState;event?:string}){
-  const entry=s.duo?.find(x=>event?x.event===event:x.day===s.day);
-  if(!entry)return null;
+  const entries=s.duo?.filter(x=>event?x.event===event:x.day===s.day);
+  return <>{entries?.map(entry=><Result key={entry.id} entry={entry}/>)}</>;
+}
+function Result({entry}:{entry:DuoEntry}){
   const scene=sceneById(entry.id);
   return <div class="duo duo-result">
     <Pair scene={scene}/>
