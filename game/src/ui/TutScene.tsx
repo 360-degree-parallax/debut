@@ -84,11 +84,19 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
     if (t && go) go(t);
   };
   if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} session={s.opening ?? s} v={v} run={run} finish={finish} />;
+  const mark = replay ? undefined : s.opening?.t4?.reading;
+  const resume = mark?.scene === v.id ? mark : undefined;
   const art = artFor(v);
   const bgPath = BG[v.art];
   return (
     <VnStage
       key={v.id}
+      initialStep={resume?.page}
+      initialSeen={resume?.furthest}
+      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : page => run(x => {
+        const f = x.opening?.t4;
+        if (f) f.reading = { scene: v.id, page, furthest: Math.max(page, resume?.furthest ?? 0) };
+      })}
       state={s}
       label={lines.map((l) => l.text).join(' ')}
       class={`fw tut ${modal ? 'fw-modal' : ''} ${cls ?? ''}`}

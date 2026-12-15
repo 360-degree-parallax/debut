@@ -36,7 +36,7 @@ export type { VnLine, VnRel } from './vn-logic';
 export interface VnCast { id: string; kind: 'member' | 'npc' }
 export interface VnStageProps {
   state?: GameState;
-  initialStep?:number; onStep?:(index:number)=>void;
+  initialStep?:number; initialSeen?:number; onStep?:(index:number)=>void;
   label: string;
   /** 배경 그림 경로(없으면 테마 색 그라데이션) — 장소 그림(vn-art)이 없을 때만 보임 */
   bg?: string | null;
@@ -108,10 +108,11 @@ export function VnStage(p: VnStageProps) {
   const last = skipTarget(steps);
   const root = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<BookTab | null>(null); // 열린 수첩 탭(닫힘 = null)
-  const [seen, setSeen] = useState(0);
+  const bound = (n?: number) => Number.isSafeInteger(n) ? Math.max(0, Math.min(last, n!)) : 0;
+  const [seen, setSeen] = useState(() => bound(p.initialSeen));
   const open = (next: BookTab | null) => { setAuto(false); setTab(next); };
   const startY = useRef(0);
-  const [idx, setIdx] = useState(Math.max(0,Math.min(last,p.initialStep??0)));
+  const [idx, setIdx] = useState(() => bound(p.initialStep));
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
 
   const [showResult] = useState(() => readResultLines());
@@ -150,14 +151,24 @@ export function VnStage(p: VnStageProps) {
     prevLen.current = steps.length;
     if (steps.length > before && before > 0 && idx >= before - 1) setIdx(before);
   }, [steps.length]);
-  const goRef = useRef(go);
-  goRef.current = go;
-  useEffect(() => { // 자동: 글자 수 × 60ms + 0.8초 뒤 다음 줄. 마지막 줄(선택지)에서는 멈춤
-    if (!auto || idx >= last) return;
+  useLayoutEffect(() => { // 자동: 글자 수 × 60ms + 0.8초 뒤 다음 줄. 마지막 줄(선택지)에서는 멈춤
+    if (!auto || idx >= last || tab !== null) return;
+    const stop = () => setAuto(false);
+    const pause = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', pause);
+    window.addEventListener('pagehide', stop);
+    pause();
     const text = step.map((l) => l.text).join('');
-    const t = setTimeout(() => goRef.current(), autoDelay(text, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs));
-    return () => clearTimeout(t);
-  }, [auto, idx, last]);
+    // 같은 순간에 직접 넘겼으면 다음 줄이나 장면 끝을 또 누르지 않는다.
+    const t = setTimeout(() => {
+      if (!document.hidden) setIdx(current => current === idx ? idx + 1 : current);
+    }, autoDelay(text, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs));
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('visibilitychange', pause);
+      window.removeEventListener('pagehide', stop);
+    };
+  }, [auto, idx, last, tab]);
 
   const skip = () => {
     setAuto(false);
@@ -169,7 +180,7 @@ export function VnStage(p: VnStageProps) {
     advance();
   };
   const key = (e: KeyboardEvent) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); advance(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); if (!e.repeat && tab === null) advance(); }
     else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
     else if (e.key === 'Escape' && p.onClose) { e.stopPropagation(); p.onClose(); }
   };

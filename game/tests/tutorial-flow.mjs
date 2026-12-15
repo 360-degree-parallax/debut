@@ -1,0 +1,68 @@
+// CHROMIUM_PATH=... node tests/tutorial-flow.mjs http://127.0.0.1:4173/
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+try {
+  const page = await browser.newPage({ viewport: {width:390,height:844}, isMobile:true, hasTouch:true });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(7000);
+  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4173/');
+  const tap = selector => page.locator(selector).first().tap();
+  const line = () => page.locator('.sl-text').innerText();
+  const scene = id => page.locator('[data-scene="' + id + '"] .sl-text').waitFor();
+  const resume = async id => {
+    await scene(id);
+    const before = await line();
+    await page.reload();
+    await scene(id);
+    assert.equal(await line(), before, id);
+    console.log('이어 읽기', id, before.slice(0,16));
+  };
+  await page.fill('#hire-name','시연');
+  await page.getByText('여성',{exact:true}).tap();
+  await tap('.start-go');
+  await scene('d1.pro-a');
+  const first = await line();
+  for(let i=0;i<3;i++) await tap('.sl-text');
+  assert.notEqual(await line(), first);
+  await resume('d1.pro-a');
+  await tap('.vn-prev');
+  await resume('d1.pro-a');
+  await tap('.vn-log');
+  await page.locator('.sl-quote').first().waitFor();
+  assert.equal(await page.locator('.sl-quote').count(),4);
+  await tap('.sl-quote');
+  assert.equal(await line(),first);
+  await resume('d1.pro-a');
+  await tap('.sl-controls [aria-pressed]');
+  await page.locator('.sl-controls [aria-pressed=true]').waitFor();
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.locator('.sl-controls [aria-pressed=false]').waitFor();
+  await tap('.vn-skip');
+  await tap('.vn-end');
+  await resume('d1.pro-b');
+  await tap('.vn-skip');
+  await resume('d1.pro-b');
+  await tap('.fw-acts .choice');
+  await page.locator('.fw-acts .choice').first().waitFor({state:'hidden'});
+  await page.locator('.vn-prev:enabled').waitFor();
+  await resume('d1.pro-b');
+  assert.equal(await page.locator('.fw-acts .choice').count(),0);
+  const end = async () => {
+    if(await page.locator('.vn-skip:enabled').count()) await tap('.vn-skip');
+    await tap('.fw-go:visible, .vn-end:visible');
+  };
+  await end();
+  await scene('d1.door');
+  await tap('.vn-skip');
+  await tap('.t4-intro .choice');
+  await resume('d1.call');
+  await end();
+  await resume('d1.call-b');
+  await end();
+  await scene('d1.meet');
+  assert.deepEqual(errors,[]);
+  console.log('첫 만남 도착');
+} finally { await browser.close(); }

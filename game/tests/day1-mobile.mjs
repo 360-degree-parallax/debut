@@ -45,13 +45,51 @@ try {
   const buttons = page.locator('.sl-controls button');
   const positions = () => buttons.evaluateAll(items => items.map(el => el.getBoundingClientRect().x));
   const start = await positions();
-  for (let i = 0; i < 15; i++) {
-    await page.locator('.vn-end, .vn-chwrap .choice, .vn-skip:enabled, .vn-chwrap input').first().waitFor({timeout:5000});
-    if (await page.locator('.vn-chwrap input').count()) break;
-    assert.deepEqual(await positions(), start);
-    await page.locator('.vn-end, .vn-chwrap .choice, .vn-skip:enabled').first().click();
+  // 첫 만남 직후에는 주간표와 합동 연습을 거친다. 그룹명 입력은 퇴근 장면 뒤에 열린다.
+  const action = page.locator('.vn-end, .vn-chwrap .choice, .vn-skip:enabled, .vn-chwrap input, [data-home-weekly]:visible').first();
+  const advance = async () => {
+    for (let i = 0; i < 24; i++) {
+      await action.waitFor({timeout:7000});
+      if (await page.locator('.vn-chwrap input, [data-home-weekly]:visible').count()) return;
+      assert.deepEqual(await positions(), start);
+      await action.click();
+    }
+    assert.fail('장면 진행 한도 초과');
+  };
+  await advance();
+  await page.click('[data-home-weekly]');
+  for (let i=0; i<2; i++) {
+    await page.locator('.wg-row.current button[data-half]:enabled',{hasText:'＋'}).first().click();
+    await page.locator('.wg-cards button:enabled').first().click();
+    await page.locator('.wg-cta:enabled',{hasText:'시간표에 넣기'}).click();
   }
-  await page.fill('[data-scene="d1.name"] input', '일신', {timeout:3000});
+  await page.click('.studio .st-go');
+  await page.click('.pf-start');
+  await page.getByRole('button',{name:'건너뛰기 »', exact:true}).click();
+  await page.locator('.st-call .formation-answer').first().click();
+  await page.click('.a2-confirm');
+  await page.getByRole('button',{name:'건너뛰기 »', exact:true}).click();
+  // 연습 대사는 먼저 끝나고 남은 업무와 정산은 각각 따로 열린다.
+  const night = page.locator('[data-scene="d1.night"]');
+  const finish = page.getByRole('button',{name:/이번 업무 건너뛰기|건너뛰기 »/});
+  const result = page.locator('.ws-go:visible:not(.mainbtn)');
+  for (let i=0; i<8; i++) {
+    const current = night.or(finish).or(result).first();
+    await current.waitFor({timeout:8000});
+    if (await night.isVisible()) break;
+    await current.click();
+  }
+  await page.locator('[data-scene="d1.night"]').waitFor();
+  await advance();
+  const input = page.locator('[data-scene="d1.name"] input');
+  await input.fill('일신');
   assert.deepEqual(await positions(), start);
   assert.ok(await page.locator('.sl-controls [aria-pressed="false"]').isDisabled());
+  for (const event of [{isComposing:true}, {keyCode:229}, {repeat:true}]) {
+    await input.dispatchEvent('keydown', {key:'Enter', ...event});
+    assert.ok(await input.isVisible());
+  }
+  await input.press('Enter');
+  await page.waitForSelector('[data-scene="d1.named"]');
+  console.log('그룹명 입력 · 조합 중과 반복 Enter 무시 · 확정 1회');
 } finally { await browser.close(); }

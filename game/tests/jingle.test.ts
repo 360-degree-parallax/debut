@@ -1,9 +1,9 @@
 // 징글 · 환경음 고르기(순수): 순간 → 징글, 상황 · 곡 → 환경음, 간격 문, 크기. 화면에 보이는 값만 읽는다.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newStoryGame } from '../src/game';
 import ambCfg from '../data/ambience.json';
 import bgmCfg from '../data/bgm.json';
-import { ambienceActive, ambienceFor } from '../src/ui/ambience';
+import { ambienceActive, ambienceFor, ambiencePref, setAmbienceOn } from '../src/ui/ambience';
 import { JINGLE_COVERS, JINGLE_NAMES, createJingleGate, evalJingle, jingleFor, jingleLevel } from '../src/ui/jingle-map';
 import { momentSnapOf, type MomentSnap } from '../src/ui/moment-watch';
 import { RULES } from '../src/core/config';
@@ -114,6 +114,22 @@ describe('징글 간격 · 크기', () => {
     expect(RULES.sound.jingleDuckDb).toBe(-8);
     expect(Math.pow(10, RULES.sound.jingleDuckDb / 20)).toBeCloseTo(0.398, 2);
   });
+});
+
+it('환경음은 명시적 켜기만 복원하고 저장소를 읽지 못해도 조용히 시작한다', () => {
+  const data = new Map<string, string>();
+  try {
+    vi.stubGlobal('localStorage', { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v) });
+    expect(ambiencePref()).toBe(false);
+    data.set('debut-ambience', 'unknown');
+    expect(ambiencePref()).toBe(false);
+    setAmbienceOn(true);
+    expect(ambiencePref()).toBe(true);
+    setAmbienceOn(false);
+    expect(ambiencePref()).toBe(false);
+    vi.stubGlobal('localStorage', { getItem() { throw Error('blocked'); } });
+    expect(ambiencePref()).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
 });
 
 describe('환경음 고르기(상황 · 곡 → 환경음)', () => {

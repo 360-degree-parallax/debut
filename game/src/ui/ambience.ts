@@ -1,5 +1,5 @@
 // 환경음: 배경음 밑에 얇게 깔리는 40초 반복 소리 한 겹(비 · 거리 · 사무실 …). 고르는 법은 data/ambience.json — 지금 배경음 상황(또는 고른 곡)만 봄, 게임 숨김 값과 무관.
-// 설정 localStorage debut-ambience('off'면 끔, 기본 켬). 데이터 절약(saveData · is-saver)이면 켜 두었어도 꺼짐.
+// 설정 localStorage debut-ambience('on'을 직접 선택한 경우에만 켬). 데이터 절약(saveData · is-saver)이면 켜 두었어도 꺼짐.
 // 재생은 bgm.ts와 같은 방식: <audio loop> 하나를 스트리밍(통째로 디코드하지 않음). AudioContext가 있으면 MediaElementSource → gain으로 페이드, 없으면 el.volume.
 // 어떤 호출도 던지지 않고, 파일이 없거나 재생이 막히면 조용히 넘어감. 자동화 브라우저(webdriver)에서는 소리 없음.
 import list from 'virtual:bgm';
@@ -25,7 +25,7 @@ export const ambienceActive = (pref: boolean, saver: boolean): boolean => pref &
 const KEY = 'debut-ambience';
 const store = (): Storage | null => { try { return localStorage; } catch { return null; } };
 /** 사용자가 고른 설정(데이터 절약은 따로 봄). */
-export function ambiencePref(): boolean { try { return store()?.getItem(KEY) !== 'off'; } catch { return true; } }
+export function ambiencePref(): boolean { try { return store()?.getItem(KEY) === 'on'; } catch { return false; } }
 export function saveDataOn(): boolean {
   try {
     return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData || !!document.documentElement.classList.contains('is-saver');
@@ -33,7 +33,7 @@ export function saveDataOn(): boolean {
 }
 export const ambienceOn = (): boolean => ambienceActive(ambiencePref(), saveDataOn());
 export function setAmbienceOn(on: boolean): void {
-  try { if (on) store()?.removeItem(KEY); else store()?.setItem(KEY, 'off'); } catch { /* 저장 불가 무시 */ }
+  try { store()?.setItem(KEY, on ? 'on' : 'off'); } catch { /* 저장 불가 무시 */ }
   apply();
 }
 
@@ -104,7 +104,7 @@ function makeVoice(name: string): Voice | null {
   return v;
 }
 function apply(): void {
-  if (off() || !gestured) return;
+  if (off() || !gestured || (!voices.size && !ambienceOn() && !ctx)) return;
   try {
     const on = ambienceOn() && !document.hidden;
     const want = on && wanted && !fails.has(wanted) ? wanted : null;
