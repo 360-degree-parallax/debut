@@ -1,3 +1,4 @@
+import {postCounts} from '../core/post';
 import {participants} from '../core/studio';
 import {WeeklyRecord} from './WeeklyRecord';
 import {useLayoutEffect,useRef} from 'preact/hooks';
@@ -53,6 +54,7 @@ export function WeekSheet({s,close,review,finish}:{s:GameState;close:()=>void;re
       <button aria-label="닫기" onClick={close}>×</button></div>
     <div class="wf-scroll">
       <h2>오늘 마감 <em>{pad(count)}</em></h2>
+      <p>POST 전체 회신 대기 {postCounts(s,R).action}건 · 보류 포함</p>
       {!count&&<p>오늘까지 처리할 일이 없어요.</p>}
       {approvals.map(a=><button class="wf-line" key={a.id} onClick={()=>review(a.id)}>
         <small>PULSE</small><b>{a.title}</b><span>{a.held?'보류 중':'검수'} ›</span></button>)}

@@ -7,6 +7,8 @@ import {serialize,deserialize} from '../src/core/save';
 import {recordMorning,report} from '../src/core/weekly-record';
 import {phaseGoal,agenda} from '../src/core/weekly-agenda';
 import {endDay} from '../src/core/day';
+import {draft} from '../src/core/studio';
+import {people} from '../src/core/weekend';
 import {CORE_SKILLS} from '../src/core/model';
 import {stageNeed,debutTarget} from '../src/core/opening';
 import {recordPerformance,closeLevelDay,levelView} from '../src/core/group-level';
@@ -74,13 +76,23 @@ it('오늘부터 28일 · 변경된 컴백과 공연 중 가까운 날짜 우선
   expect(agenda(s,R).map(r=>r.day-s.day)).toEqual([0,10]);
   expect(phaseGoal(s,R)?.label).toContain('컴백');
 });
+it('주말 약속은 편성된 칸만 표시하고 저장된 주간표는 유지한다',()=>{
+  const s=team();s.studio=draft(s,R);
+  s.studio.personal={'5-pm':people[0]!.name,'6-am':'휴식'};
+  const before=serialize(s);
+  expect(agenda(s,R).filter(x=>x.title.includes('약속'))).toEqual([
+    expect.objectContaining({day:19,detail:people[0]!.hint,planned:false})]);
+  expect(serialize(s)).toBe(before);
+});
 it('280턴과 107주를 같은 748일 성과표와 총 기본 XP로 환산해 비교한다',()=>{
   const c=R.groupLevel, days=c.prepDays+c.months*R.idol.monthDays;
   const runs=(turns:number,seed:number)=>{
-    let bonus=0,peak=0;
+    let bonus=0,peak=0,r=seed;
     for(let d=1;d<=days;d++){
-      const x=(Math.imul(seed*days+d,2654435761)>>>0)%1000;
-      peak=Math.max(peak,x<2?c.great:x<12?c.success:0);
+      // 민감도 확인용 합성 표본. 게임 성공률이나 실제 밸런스 규칙에 넣지 않는다.
+      r=(Math.imul(r,1664525)+1013904223)>>>0;
+      const x=r/4294967296;
+      peak=Math.max(peak,x<.01?c.great:x<.045?c.success:0);
       if(Math.floor(d*turns/days)>Math.floor((d-1)*turns/days)){
         bonus+=Math.min(peak,c.base*c.bonusPercent/100);
         peak=0;
@@ -89,5 +101,5 @@ it('280턴과 107주를 같은 748일 성과표와 총 기본 XP로 환산해 �
     return c.totalTurns*c.base+bonus>=c.thresholds.at(-1)!;
   };
   const rates=[c.totalTurns,107].map(n=>Array.from({length:48},(_,i)=>runs(n,i+1)).filter(Boolean).length);
-  expect(rates[1]).toBeLessThanOrEqual(rates[0]!);
+  expect(rates).toEqual([20,19]);
 });

@@ -4,6 +4,7 @@ import {anniversary} from './group-level';
 import {debutTarget,stageNeed,teamSize,topCoreAverage} from './opening';
 import {points} from './points';
 import {offerCards,offerState} from './post';
+import {meeting} from './weekend';
 import {cardTitle} from './hand';
 
 export function phaseGoal(s:GameState,R:Rules){
@@ -48,9 +49,16 @@ export function agenda(s:GameState,R:Rules){
     const date=anniversary(s,R);
     if(date!=null&&!s.groupLevel?.graduation)add(date,'데뷔 2주년','데뷔일 기준 24개월');
   }
+  if(s.studio)for(const index of [5,6]){
+    const day=s.studio.week*7+index;
+    for(const half of ['am','pm'] as const){
+      const person=meeting(s,day,half);
+      if(person)add(day,(half==='am'?'오전':'오후')+' · '+person.name+' 약속',person.hint);
+    }
+  }
   for(const p of s.life?.promises??[])if(p.status==='open'){
     const m=s.members.find(m=>m.id===p.member);
-    if(m)add(p.due,m.name+'와의 약속','DAY '+(p.day+1)+'에 잡은 약속 · 컨디션 확인');
+    if(m)add(p.due,m.name+' · 약속 기한','DAY '+(p.day+1)+'에 잡은 약속 · 컨디션 확인');
   }
   for(const c of offerCards(s)){
     const state=offerState(s,{...c,card:c,rec:s.post?.cases[c.uid]});
