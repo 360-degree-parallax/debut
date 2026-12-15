@@ -60,6 +60,10 @@ describe('멤버 컬러 · 글자색 대비(DEC-121)', () => {
     for (const c of all) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
     for (const id of ['T01', 'T02', 'T03', 'T20', 'ceo']) expect(j.colors[id]).toBeTruthy();
   });
+  it('도하는 노랑, 준희는 민트로 구분한다', () => {
+    expect(memberColor('T03')?.bg).toBe('#FFDA52');
+    expect(memberColor('T20')?.bg).toBe('#53D9B6');
+  });
   it('inkFor: 어떤 바탕이든 글자 대비 4.5:1 이상(색 표 전체 + 극단값)', () => {
     const j = colorsJson as unknown as { colors: Record<string, string>; fallback: string[] };
     for (const bg of [...Object.values(j.colors), ...j.fallback, '#000000', '#ffffff', '#808080', '#777777', '#767676', '#ff0000', '#00ff00', '#0000ff', '#ffff00']) {
