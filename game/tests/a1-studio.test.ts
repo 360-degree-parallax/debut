@@ -134,7 +134,7 @@ describe('DEC-129 ④ 팬 행사 = 그 주 일정 한 칸', () => {
     const small = offers[0]!, mid = offers[1]!, big = offers[2]!;
     expect(small.block).toBe('');
     expect(mid.block).toBe(''); // 인기 45 = 중간 문
-    expect(big.block).not.toBe(''); // 높음 문 전
+    expect(big.block).toBe(''); // DEC-165 A1: 큰 행사도 중간 문(인기 40)부터
     expect(small.job).toEqual({ task: FAN_TASK, approach: 'host_small', members: [] });
     expect(jobCost(s, small.job, R)).toBe(R.fanEvent.events.find((e) => e.id === 'host_small')!.cost);
     const w = draft(s, R);
@@ -142,6 +142,7 @@ describe('DEC-129 ④ 팬 행사 = 그 주 일정 한 칸', () => {
     expect(issue(s, w, R)).toBe('');
     w.jobs = [small.job, mid.job];
     expect(issue(s, w, R)).toContain('하나만');
+    s.group.popularity = R.recognition.gates[1]!.at - 1;
     w.jobs = [big.job];
     expect(issue(s, w, R)).toContain('잡을 수 없는');
   });
@@ -164,6 +165,7 @@ describe('DEC-129 ④ 팬 행사 = 그 주 일정 한 칸', () => {
   });
   it('주간표에 미리 잡은(예약) 팬 행사는 그날 막혀 있으면 기본 일정으로 돌아감', () => {
     const s = debuted();
+    s.group.popularity = R.recognition.gates[1]!.at - 1; // 큰 행사 문 아래
     const w = draft(s, R);
     w.calendar[(s.day + 1) % 7] = { task: FAN_TASK, approach: 'host_big', members: [] };
     const d = (s.day + 1) % 7;

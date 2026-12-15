@@ -241,7 +241,7 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     act.hand.approach(st, 'am', 'rap');
     act.hand.program(st, 'pm', 'leave', [b!]);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(11);
+    expect(back.version).toBe(12);
     expect(back.hand!.slots.am).toMatchObject({ type: 'program', task: 'lesson_ext', approach: 'rap' });
     expect(back.hand!.slots.pm).toMatchObject({ type: 'program', task: 'care_leave' });
     const bal = back.company.balance;
@@ -257,7 +257,7 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     for (const c of st.opening!.select!.cands.slice(0, R.opening.debutTeamSize)) togglePick(st, c.member.id, R);
     expect(confirmTeam(st, R, F).error).toBeNull();
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(11);
+    expect(back.version).toBe(12);
     act.skipTips(back);
     act.hand.ensure(back);
     expect(programsFor(back, R).some((p) => p.task === 'lesson_ext')).toBe(true);

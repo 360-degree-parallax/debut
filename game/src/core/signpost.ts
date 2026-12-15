@@ -2,6 +2,9 @@
 // 값은 rules signpost(가안), 글은 data/signpost.json(자리글). 화면 · 브라우저 API 없음. 숨김 값은 안 읽음 — 인기 · 남은 날 · 잔고 · 고정비 · 본업 평균(보이는 값)만.
 import type { Rules } from './config';
 import { savingTarget } from './budget';
+import { ensureOps, fixedPerMonth } from './company';
+import { dormFee, dormLevel, dormMax, dormOn, fanBlock, FAN_IDS } from './dorm';
+import { brief } from './life';
 import type { GameState } from './model';
 import { say } from './pressure';
 import { todayGoal } from './today';
@@ -32,11 +35,33 @@ export function signpostNight(st: GameState, R: Rules): void {
     const tg = todayGoal(st, R);
     sp.mock[String(g.cycle)] = { day: next, avg: tg.avg !== null && tg.target !== null ? tg.avg >= tg.target : true, pop: g.pop >= g.target };
   }
+  spendHintNight(st, R, next);
   // 저금 막대가 처음 찼을 때 대표 말(결재가 확정이 아님을 알림)
   if (savingActive(st) && !sp.bigFull && st.company.balance >= savingTarget(st, R)) {
     sp.bigFull = true;
     say(st, 'ceo', 'saving-full', 'ceo', pickBy(SIGNPOST_TEXT.ceo.barFull, next), [], `sf${next}`);
   }
+}
+
+/** DEC-165 A3: 첫 컴백 결산을 마쳤나(records에 한 건 이상). 이보다 이르면 쓸 곳 알림을 안 냄 — 앞쪽 돈 바닥을 더 깊게 하지 않음. */
+export const afterFirstComeback = (st: GameState): boolean => (st.activity?.records.length ?? 0) > 0;
+/** DEC-165 A3: 지금 살 수 있는 것 줄들(숙소 다음 단계 · 열 수 있는 팬 행사 · 레슨). 비어 있으면 알릴 게 없음. */
+export function spendOptions(st: GameState, R: Rules): string[] {
+  const T = SIGNPOST_TEXT.spendHint, out: string[] = [];
+  if (dormOn(st) && dormLevel(st) < dormMax(R) && st.company.balance >= dormFee(st, dormLevel(st) + 1, R)) out.push(T.dorm);
+  if (FAN_IDS.some((id) => fanBlock(st, id, R) === '')) out.push(T.fan);
+  out.push(T.lesson);
+  return out;
+}
+/** 밤마다: 잔고가 고정비 fixedMonths달치를 넘은 날 수를 세고, afterDays일 이어지면 다음 날 아침 브리핑에 한 번 알림. */
+function spendHintNight(st: GameState, R: Rules, next: number): void {
+  const H = R.signpost.spendHint, sp = ensureSignpost(st);
+  const rich = afterFirstComeback(st) && st.company.balance > fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) * H.fixedMonths;
+  sp.rich = rich ? (sp.rich ?? 0) + 1 : 0;
+  if (sp.rich < H.afterDays || (sp.spendDay !== undefined && next - sp.spendDay < H.cooldown)) return;
+  sp.spendDay = next;
+  brief(st, SIGNPOST_TEXT.spendHint.head);
+  for (const l of spendOptions(st, R)) brief(st, l);
 }
 
 /** 첫 콘셉트 회의가 끝나면(concept.ts pickTitle) 대표가 「다음엔 크게」를 말하고 저금 막대가 생김. 한 번만. */
