@@ -1,5 +1,6 @@
 import {SoloPractice,GrowthSheet} from './WeekGrowth';
-import {WeekStage} from './WeekStage';
+import {project} from '../core/plan-tools';
+import {WeekStatus,WeekStage} from './WeekStage';
 import {repeatPlan,repeatable,vacant,type Cell} from '../core/week-repeat';
 import {jobCost} from '../core/studio';
 import { PersonalSchedule } from './PersonalSchedule';
@@ -34,7 +35,7 @@ function category(j:Job){
   return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
 }
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const days=Array.from({length:5},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const guide=shortIntro(s)&&s.day<2?firstJoint(s,R)?.job:undefined;
@@ -48,6 +49,8 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const entry=initialDay??today;
   const [pick,setPick]=useState<Pick|null>(()=>entry>=0&&entry<5&&initialHalf&&!disabled(initialHalf,entry)&&!(s.firstWeek08&&s.day===1&&initialHalf==='am')&&!locked(entry)?{day:entry,half:initialHalf,index:initialIndex??days[entry]!.find(r=>r.half===initialHalf)?.index??-1}:null);
   const [focus,focusOn]=useState('');
+  const [practice,setPractice]=useState('vocal');
+  const [slot,point]=useState<Cell|null>(null);
   const [extra,repeat]=useState<Cell[]>([]);
   const [chosen,select]=useState<Job|null>(null);
   const [section,sub]=useState<number|null>(null);
@@ -69,14 +72,36 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore({...w.plan,weekdaysOnly:true});
   if(!pick&&report)return <div class="wg wg-edit wk-editor" ref={ref}>
-    <header><button onClick={()=>showReport(false)}>‹　주간 일정</button><b>{w.week+1}주차</b></header>
+    <header><button onClick={()=>showReport(false)}>‹　편성</button><b>예상 성적표 · {w.week+1}주차</b></header>
     <GrowthSheet s={s} w={w}/>
     {ask&&confirmPlan&&!score?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
      <button class="wg-cta" onClick={()=>{confirmPlan();setAsk(false);showReport(false)}}>이대로 확정</button></>:
      <button class="wg-cta" onClick={()=>showReport(false)}>시간표로 돌아가기</button>}
   </div>;
-  if(!pick)return <div class="wg wk-board" ref={ref}>
+  const direct=!guide&&!pm&&today<5&&s.members.length>0&&programsFor(s,R).some(p=>p.task==='train_solo');
+  const empty=days.flatMap((rows,day)=>locked(day)?[]:halves.filter(h=>!disabled(h,day)&&!rows.some(r=>r.half===h)&&!w.pinned?.includes(day+'-'+h)).map(half=>({day,half})));
+  const targetSlot=empty.find(v=>v.day===slot?.day&&v.half===slot.half)??empty[0];
+  const chosenMember=s.members.find(m=>m.id===focus)??s.members[0];
+  const quickJob:Job={task:'train_solo',approach:practice,members:chosenMember?[chosenMember.id]:[]};
+  const quick=direct&&!pick&&targetSlot;
+  const draftSlot=quick?replaceJob(w,quick.day,quick.half,-1,quickJob,R):null;
+  const projected=quick?project(s,quick.day,R):s;
+  const warning=quick&&draftSlot?(editCost(s,w,draftSlot,R).error||issue(projected,{...draftSlot,day:projected.day,jobs:dayJobs(draftSlot,quick.day)},R)):'';
+  function edit(day:number,half:Half,index:number,j?:Job){
+    saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
+    filter(guided&&day===today?category(guide):j?category(j):0);
+    setPick({day,half,index});
+  }
+  if(!pick)return <div class={'wg wk-board'+(quick?' quick-week':'')} ref={ref}>
+    {quick?<SoloPractice goalControl={goalControl} s={projected} j={quickJob} day={quick.day} half={quick.half}
+      choose={j=>{focusOn(j.members[0]!);setPractice(j.approach)}}
+      openAll={()=>{edit(quick.day,quick.half,-1);select(quickJob)}}>
+      <WeekStatus s={s} w={w} filled={filled} count={count} slot={quick}/>
+    </SoloPractice>:<>
+    {goalControl}
     <WeekStage s={s} w={w} filled={filled} count={count} focus={focus} onFocus={focusOn}/>
+    {!guide&&!direct&&s.company.debutDay!=null&&<small>개인 연습은 데뷔 준비 기간에 편성할 수 있어요.</small>}
+    </>}
     {w.week>0&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
     <div class="wk-hints">
     {s.day===2&&s.firstWeek08?.day3==='plan'&&<small>개인 영상 11개 · 단체 영상 0개<br/>그룹 연습이나 단체 촬영에서 넷을 함께 찍을 수 있어요.</small>}
@@ -98,9 +123,12 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
           return <button key={row?.index??-1} disabled={locked(day)||disabled(half,day)||!!(!guide&&s.firstWeek08&&s.day===1&&day===today&&half==='am')} data-half={half} data-day={day}
             data-kind={j?category(j):undefined} data-match={focus&&j?(ids.includes(focus)?'yes':'no'):undefined}
             aria-label={`DAY ${w.week*7+day+1} ${labels[half]} ${j?title(j):'일정 추가'}`}
+            data-target={quick&&quick.day===day&&quick.half===half?'yes':undefined}
             onClick={()=>{
-              saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
-              filter(guided&&day===today?category(guide):j?category(j):0);setPick({day,half,index:row?.index??-1});
+              if(!j&&quick&&empty.some(v=>v.day===day&&v.half===half)){
+                if(day!==quick.day||half!==quick.half){point({day,half});return}
+              }
+              edit(day,half,row?.index??-1,j);
             }}>
             {j?<><img class="wk-tile" alt="" src={portraitUrl(artOf(j)??backdropOf(j.task,hasArt),.5)}/>
               <strong>{title(j)}</strong>
@@ -112,6 +140,12 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
       })}
     </div></Fragment>)}
     </div>
+    {quick&&draftSlot&&<>
+      {warning&&<small role="status">{warning}</small>}
+      <button class="quick-insert" disabled={!!warning} onClick={()=>{put(draftSlot);point(null)}}>
+       <span>{'월화수목금'[quick.day]} {labels[quick.half]} · {chosenMember?.name}</span><b>{title(quickJob)} 넣기　→</b>
+      </button>
+    </>}
     <PersonalSchedule s={s} days={days.map((_,i)=>w.week*7+i)}/>
     <div class="wk-actions">
     {w.week>0&&confirmPlan&&score&&<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.filter(e=>Number(e.slot[0])<5).map(e=>e.slot)).size}칸</small></div>}

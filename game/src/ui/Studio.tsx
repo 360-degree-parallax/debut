@@ -235,7 +235,6 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       start={requestStart??startDay} blocked={notice}/>{error&&<p role="alert">{error}</p>}</div>;
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   return <div class="studio">
-    {w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}>{missionName(w)}　·　목표 변경　›</button>}
     {w.mission?.selected&&(w.plan||w.receipts.length>0||d!==0)&&<details class="wm-proof">
       <summary>{missionName(w)}　·　{missionHint(w)}</summary>
       <p>{missionEvidence(w)}</p>
@@ -245,7 +244,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 기력 {energyCost(s,friday.slice(-1),R)} · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
-    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid initialDay={initialDay} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}
     <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>

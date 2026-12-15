@@ -65,3 +65,17 @@ export function growthReport(s:GameState,w:StudioState,R:Rules,final=false){
   return {id:m.id,name:m.name,estimated,slots:[...slots],done:done.length};
  });
 }
+
+// Freeze the displayed week delta before execution. Never reconstruct a past forecast
+// from Friday's member stats, including when loading an older save.
+export function weekRanges(s:GameState,w:StudioState,R:Rules){
+ const result:Record<string,{low:number;high:number}>={};
+ for(const row of growthReport(s,w,R)){
+  if(row.estimated.some(v=>v.start===null))continue;
+  result[row.id]={
+   low:row.estimated.reduce((sum,v)=>sum+v.min-v.start!,0),
+   high:row.estimated.reduce((sum,v)=>sum+v.max-v.start!,0)
+  };
+ }
+ return result;
+}

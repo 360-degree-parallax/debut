@@ -1,3 +1,4 @@
+import {weekRanges} from './week-growth';
 import {reached} from './weekly-missions';
 import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
 import {planDuo} from './duo';
@@ -35,6 +36,7 @@ export type StudioState = {
   plan?: import('./week-plan').WeekPlan;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
+  expectedGrowth?:Record<string,{low:number;high:number}>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   stories?:import("./studio-events").Entry[];
@@ -393,7 +395,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   if(split)s.firstWeek08!.day2='training';
   if(pm)s.firstWeek08!.day2='afternoon';
   const actual=pm?[...(w.actual?.[1]??[]),...w.jobs]:w.jobs;
-  s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
+  s.studio=structuredClone({...w,expectedGrowth:w.expectedGrowth??(w.receipts.length||w.plan?undefined:weekRanges(s,w,R)),checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
   const duo=planDuo(s,trial.queue,R);
   s.studio.duo=duo?{id:duo.scene.id,day:s.day,uid:trial.queue[duo.index]!.uid}:undefined;
   trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);
