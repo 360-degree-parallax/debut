@@ -6,6 +6,7 @@ import {Spotlight} from './TutorialB';
 import {placeJoint} from '../core/first-week08';
 import {personalDay,editCost,planScore} from '../core/week-plan';
 import {people} from '../core/weekend';
+import {PlanTools} from './PlanTools';
 import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect} from 'preact/hooks';
 import {R,F} from '../game';
@@ -62,6 +63,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const score=w.plan&&planScore(w.plan);
   if(!pick)return <div class={'wg'+((pm||fixedAM||s.day===2&&s.firstWeek08?.day3==='plan')&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
     <header><b>{careerCalendar(s,R).label}　{w.week?missionName(w):guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
+    {w.week>0&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
     {split&&s.day>=2&&<div class="we-rail" aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} class={i<filled?'lit':''}/>)}</div>}
     {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
       ask?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
