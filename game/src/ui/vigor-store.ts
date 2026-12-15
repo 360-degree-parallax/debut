@@ -4,7 +4,7 @@ import { useWallet, getWallet, todayStr } from './wallet-store';
 // 엔진(core/vigor.ts)은 시계를 안 읽으므로 지금 시각 · 오늘 날짜는 여기서 만들어 넘긴다.
 import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
-import { adRefill, adsLeft, isTutorialDay, parseVigor, settle, spendDay, vigorState, type Vigor, type VigorState } from '../core/vigor';
+import { parseVigor, settle, spendWeek, vigorState, type Vigor, type VigorState } from '../core/vigor';
 import vigorUi from '../../data/vigor-ui.json';
 
 const KEY = 'debut-vigor';
@@ -50,28 +50,21 @@ function commit<T>(f: (v: Vigor) => T): T {
   return out;
 }
 
-export const stateNow = (): VigorState => vigorState(getVigor(), Date.now(), VR, passActive());
-export const adsLeftToday = (): number => adsLeft(getVigor(), localDate(), VR);
-
-/** 지금 시각 기준으로 저장값을 갱신해 두기(첫 접속에 새 계정을 만들어 저장). */
-export const touch = (): void => { commit((v) => { settle(v, Date.now(), VR, passActive()); }); };
-
-/**
- * 게임 하루를 시작하려 할 때. nextDay = 시작할 날의 내부 번호(0 = DAY 1). 통과하면 true(재화를 씀),
- * 모자라면 false + 모달 신호. 튜토리얼 날과 화면 검사기는 늘 통과.
- */
-export function tryStartDay(nextDay: number, preview = false): boolean {
-  if (devFlag('vigorblock')) { blocked = true; emit(); return false; }
-  if (unlimited()) return true;
-  const spend = (v: Vigor) => spendDay(v, Date.now(), VR, passActive(), isTutorialDay(nextDay, VR));
-  const res = preview ? spend({ ...getVigor() }) : commit(spend);
-  if (res.ok) return true;
-  blocked = true; emit();
-  return false;
+function passAt(at:number){
+  const t=new Date(at);
+  const date=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');
+  return walletPassActive(getWallet(),date);
 }
+export const stateNow = (): VigorState => vigorState(getVigor(), Date.now(), VR, passAt);
+export const touch = (): void => { commit(v=>settle(v,Date.now(),VR,passAt)); };
 
-/** 광고를 다 본 뒤 호출. */
-export const refillByAd = () => commit((v) => adRefill(v, Date.now(), localDate(), VR, passActive()));
+export function tryStartDay(nextDay:number,preview=false):boolean{
+  if(devFlag('vigorblock')){blocked=true;emit();return false}
+  if(unlimited())return true;
+  const spend=(v:Vigor)=>spendWeek(v,Date.now(),VR,passAt,nextDay);
+  if(preview?spend({...getVigor()}):commit(spend))return true;
+  blocked=true;emit();return false;
+}
 
 export const isBlocked = (): boolean => blocked;
 export const closeBlocked = (): void => { blocked = false; emit(); };

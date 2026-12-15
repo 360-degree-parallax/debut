@@ -1,3 +1,4 @@
+import { tryStartDay } from './vigor-store';
 import { PersonalSchedule } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
 import { rewardHint } from '../core/points';
@@ -201,7 +202,10 @@ function Summary({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           <ul class="small">{sec.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
         </div>
       ))}
-      <button class="primary" onClick={() => run((x) => act.weekNext(x))}>{s.mode === 'offseason' ? '다음 주로' : '일상으로(하루 단위)'}</button>
+      <button class="primary" onClick={() => run(x=>{
+        if(x.week!==w||w.phase!=='summary'||!tryStartDay(x.day))return;
+        act.weekNext(x);
+      })}>{s.mode === 'offseason' ? '다음 주로' : '일상으로(하루 단위)'}</button>
     </>
   );
 }
