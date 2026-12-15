@@ -282,6 +282,7 @@ export interface BookSeen { id: string; day: number }
 export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
 
 export interface GameState {
+  groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
   firstTakes?: Record<string, import('./first-takes').FirstTakes>;
   firstWeek08?: import('./first-week08').FirstWeek08;

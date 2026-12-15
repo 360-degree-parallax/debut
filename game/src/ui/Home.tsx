@@ -1,3 +1,4 @@
+import { GroupLevel } from './GroupLevel';
 import {HomeRoom} from './HomeRoom';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
@@ -343,6 +344,7 @@ export function HomeScreen(p: HomeScreenProps) {
     body = (
       <>
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
+          <GroupLevel s={s}/>
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {p.room?<HomeRoom key={s.day} s={s} {...p.room} paused={p.room.paused||!!sheet} slots={slots} weekly={()=>setView({t:'weekly'})} open={openSlot}
