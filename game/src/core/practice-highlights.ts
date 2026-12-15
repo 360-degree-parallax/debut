@@ -24,7 +24,7 @@ export function firstHighlights(rows:PracticeLine[],start:number,answer?:Practic
 }
 export function secondHighlights(rows:PracticeLine[],start:number,answer?:PracticeAnswer){
   const i=count(second.start);
-  if(answer)return spread(excerpt(rows.slice(i),answer==='yes'?[2,3,4,5,6]:[2,3,4,5,6]),start,start+180);
+  if(answer)return spread(answer==='yes'?excerpt(rows.slice(i),[0,2,4,5,6]):rows.slice(i+2,i+7),start,start+180);
   return spread(excerpt(rows,[i+4,i+6,i+13,rows.length-5,rows.length-3]),start,start+180);
 }
 export function cameraHighlights(rows:PracticeLine[],start:number,end:number,answer?:PracticeAnswer){
