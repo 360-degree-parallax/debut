@@ -29,6 +29,7 @@ import { BodySprite } from './BodySprite';
 import { portraitUrl } from './Face';
 import { hasArt } from '../art';
 import { bodyStillPath } from './bodyPath';
+import {TeamGrowth} from './TeamGrowth';
 import { skillDetail, practiceMeter } from './practice-result';
 import { Money } from './num';
 import './office.css';
@@ -74,7 +75,7 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
           <SaveBox s={s} load={load} dev={dev}/>
           <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
         </> : tab==='그룹'?<Group s={s} goMember={goMember} compare={()=>select('멤버')}/>:
-          tab==='멤버'?<Members s={s} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
+          tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
             pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
       </div>
     </>}
@@ -109,7 +110,7 @@ function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=
   </>;
 }
 
-function Members({s,goMember,mode,setMode,focus,pick}:{s:GameState;goMember:PickMember;mode:string;setMode:(m:string)=>void;focus:string|null;pick:PickMember}) {
+function Members({s,run,goMember,mode,setMode,focus,pick}:{run:Run;s:GameState;goMember:PickMember;mode:string;setMode:(m:string)=>void;focus:string|null;pick:PickMember}) {
   const chosen=SKILLS.find(id=>SKILL_LABEL[id]===mode);
   const member=s.members.find(m=>m.id===focus)??s.members[0];
   if(!member)return <p>담당 멤버가 정해지면 볼 수 있어요.</p>;
@@ -120,6 +121,7 @@ function Members({s,goMember,mode,setMode,focus,pick}:{s:GameState;goMember:Pick
         {['컨디션',...SKILLS.map(k=>SKILL_LABEL[k])].map(name=><option key={name}>{name}</option>)}
       </select>
     </div>
+    {chosen&&<TeamGrowth key={chosen} s={s} k={chosen} run={run}/>}
     {s.members.map(m=>{
       const d=memberDetail(s,m.id,R,SKILL_GROUPS)!;
       const skill=chosen&&skillDetail(m.skills[chosen]);
