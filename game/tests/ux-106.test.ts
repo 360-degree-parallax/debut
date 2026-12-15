@@ -11,7 +11,7 @@ function setup(day=7,seed=3){
 import {nextAction,targets} from '../src/ui/week-goal';
 it('데뷔 기준과 이번 주 행동을 구분한다',()=>{
  const s=setup(),w=draft(s,R);
- expect(targets(s,R)).toMatchObject({limit:410,final:520,stage:{target:18}});
+ expect(targets(s,R)).toMatchObject({limit:410,final:R.opening.checkpoints.at(-1)!.target*10,stage:{target:18}});
  expect(nextAction({...w,jobs:[]})).toContain('편성');
  expect(nextAction({...w,calendar:{1:w.jobs[0]!}})).toContain('시작');
  expect(nextAction({...w,started:7})).toContain('이어');
