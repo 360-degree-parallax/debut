@@ -29,7 +29,7 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
   const { counts } = linkLists(s);
   const n: Record<LinkTab, number> = { friends: 0, chats: counts.chats, fresh: counts.fresh };
   return (
-    <><button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>
+    <>
     <nav class="lk-tabs" role="tablist" aria-label="LINK">
       {(['friends', 'chats', 'fresh'] as LinkTab[]).map((t) => {
         const props=tabProps(t);
@@ -37,7 +37,8 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
           <span>{TABS[t]}</span><Count n={n[t]} />
         </button>;
       })}
-    </nav></>
+    </nav>
+    <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button></>
   );
 }
 
