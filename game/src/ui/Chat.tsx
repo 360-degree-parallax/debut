@@ -83,7 +83,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
     : null;
   const linkTabs=useTabs<LinkTab>(['friends','chats','fresh'],tab,setTab);
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
-  if(intro)return <FirstNight key={intro.id} inline v={intro} run={run} finish={()=>{
+  if(intro)return <FirstNight key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>;

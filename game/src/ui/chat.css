@@ -266,3 +266,10 @@ dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:9
   .chat-top {min-height:var(--service-heading);padding-inline:8px}
   .chat .lk-tabs {margin-inline:8px}
 }
+
+.chat-opts .night-next {
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;
+  min-height:52px;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+}
+.night-next small {font-size:12px;color:var(--t-text-2);font-weight:400}
+.night-typing .txt {letter-spacing:3px;font-weight:700;color:var(--t-text-2)}
