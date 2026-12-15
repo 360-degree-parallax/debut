@@ -68,6 +68,7 @@ export interface CycleRecord {
   music: 'low' | 'mid' | 'high'; opinion: 'up' | 'flat' | 'down'; producer: string;
   next: number | null; closed: boolean;
   /** 「이번 콘셉트 평」(DEC-095, 콘셉트를 정한 순환만) */
+  albumPlan?: import('./album-board').Album;
   concept?: { name: string; title: string; text: string };
 }
 export interface AwardResult {
@@ -576,6 +577,8 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   };
   const cr = conceptReview(st, a.comeback, R);
   if (cr) rec.concept = cr;
+  const albumPlan=planFor(st,a.comeback)?.album;
+  if(albumPlan)rec.albumPlan={...albumPlan};
   budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
   a.records.push(rec);
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);

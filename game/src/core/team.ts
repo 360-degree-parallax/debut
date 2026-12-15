@@ -75,6 +75,7 @@ export const titleDef = (id: string | null | undefined) => CONCEPT_DATA.titles.f
 // ── 상태(GameState.team, 선택 칸 — 저장 판 그대로 6) ────────────────
 /** 콘셉트 회의 한 번(컴백 준비 때). 숨김 값 없음: 대표 카드 · 멤버 바람은 화면(단톡)에 보이는 것. */
 export interface ConceptMeeting {
+  board?: import('./album-board').Board;
   comeback: number;
   day: number;
   step: 'center' | 'budget' | 'concept' | 'title' | 'done'; // budget = DEC-129 ② 제작 예산(새 저장만, budgetOn)
@@ -100,6 +101,7 @@ export interface ConceptMeeting {
 }
 /** 정한 콘셉트(순환마다). fit은 숨김(0~1). */
 export interface ConceptPlan {
+  album?: import('./album-board').Album;
   comeback: number; day: number; concept: string; title: TitleId; fit: number; repeat: boolean; wanted: boolean; how: 'push' | 'members' | 'ceo';
   /** DEC-129 ② 제작 예산(옛 저장은 없음 = 기본) */
   budget?: BudgetPick;
@@ -395,5 +397,5 @@ export function conceptReview(st: GameState, comeback: number | null | undefined
   const parts = [V[fitBand(p.fit, R)]];
   if (p.repeat) parts.push(V.repeat);
   if (p.wanted) parts.push(V.wanted);
-  return { name: c.name, title: titleDef(p.title)?.name ?? '', text: parts.join(' ') };
+  return { name: p.album?.visual??c.name, title: titleDef(p.title)?.name ?? '', text: parts.join(' ') };
 }

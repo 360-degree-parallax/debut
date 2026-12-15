@@ -1,3 +1,4 @@
+import {editAlbum} from './core/album-board';
 import {availableSong,bookmark,newReading} from './core/one-song';
 import {annualDue} from './core/career-history';
 import { graduationDue, confirmGraduation, recordPerformance } from './core/group-level';
@@ -408,6 +409,7 @@ export const act = logged({
     roles: (st: GameState, d: RoleDraft) => { const e = setRoles(st, d, R); if (!e) syncSong(st); return e; },
     center: (st: GameState, center: string, parts: Record<PartAxis, Record<string, PartRank>> | null) => pickCenter(st, center, parts, R),
     budget: (st: GameState, level: BudgetLevel) => submitBudget(st, level, R),
+    editAlbum,
     concept: (st: GameState, how: 'push' | 'members' | 'ceo', card: string | null) => decideConcept(st, how, card, R),
     title: (st: GameState, id: TitleId) => pickTitle(st, id, R),
     close: (st: GameState) => closeMeeting(st),

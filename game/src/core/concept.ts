@@ -1,3 +1,4 @@
+import {approvedAlbum,look,makeBoard,matches,summary} from './album-board';
 // 컴백 콘셉트 회의 · 곡마다 센터 · 서브 「분량」 톡(DEC-095 B · C, 08-spec/systems/con-05-debut-album.md §1-3 · §2).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json team(가안), 글은 data/concepts.json(가안).
 // 흐름(컴백 준비가 시작되는 아침에 열림, 창업 판): ① 이번 곡 센터(+ 「파트 다시 나누기」 선택) → ② 단톡에서 멤버 의견 → 콘셉트 카드 3장 중
@@ -61,7 +62,19 @@ export function openConceptMeeting(st: GameState, R: Rules, comeback?: number, f
   if (c === null || !st.members.length) return null;
   const seed = seedOf(st, c);
   const pool = [...CONCEPT_DATA.concepts].sort((x, y) => hashStr(`${seed}|${x.id}`) - hashStr(`${seed}|${y.id}`));
+  // 신호가 없는 동점은 원래 시드 순서를 유지한다.
+  const recent=feedSignals(st,st.day-TEAM(R).concept.fit.buzzDays);
+  const best=(list:ConceptDef[],score:(d:ConceptDef)=>number)=>list.reduce((a,b)=>score(a)>=score(b)?a:b);
+  const trend=best(pool,d=>recent.filter(r=>d.buzz.includes(r.kind)).length);
+  const strength=best(pool.filter(d=>d!==trend),d=>mean(st.members.map(m=>mean(d.axes.map(k=>m.skills[k])))));
+  const others=pool.filter(d=>d!==trend&&d!==strength);
+  const history=t.plans.slice(-2).map(p=>p.concept);
+  const fresh=others.find(d=>!history.includes(d.id))??others[0]!;
+  pool.splice(0,pool.length,trend,strength,fresh,...others.filter(d=>d!==fresh));
   const cards = pool.slice(0, Math.min(TEAM(R).concept.cards, pool.length));
+  const board=makeBoard(st,pool.map(x=>x.id),seed);
+  if(recent.some(r=>trend.buzz.includes(r.kind)))board.evidence=trend.id;
+  const originalName=(id:string)=>board.originals[id]!.visual;
   const style = ceoStyleOf(st);
   const ceoPick = cards.reduce((x, y) => ((y.ceo[style] ?? 0) > (x.ceo[style] ?? 0) ? y : x)).id;
   const wants: Record<string, string> = {};
@@ -72,18 +85,19 @@ export function openConceptMeeting(st: GameState, R: Rules, comeback?: number, f
   let k = 0;
   const lines: ChatThread['lines'] = [
     { at: at + k++, from: 'ceo', text: M.ceoOpen },
-    { at: at + k++, from: 'ceo', text: fillT(M.ceoPush, { 콘셉트: nameOfConcept(ceoPick) }) },
+    { at: at + k++, from: 'ceo', text: fillT(M.ceoPush, { 콘셉트: originalName(ceoPick) }) },
     { at: at + k++, from: 'system', text: `프로듀서: ${M.producer}` },
   ];
   const carry = takeKeepForConcept(st, cards.map((x) => x.id), R); // 데뷔곡 첫 결산에서 가져온 것(첫 회의에 한 번)
   if (carry?.line) lines.push({ at: at + k++, from: 'system', text: `프로듀서: ${carry.line}` });
-  for (const m of st.members) lines.push({ at: at + k++, from: m.id, text: fillT(pickBy(M.want, `${seed}|w|${m.id}`), { 콘셉트: nameOfConcept(wants[m.id]) }) });
+  for (const m of st.members) lines.push({ at: at + k++, from: m.id, text: fillT(pickBy(M.want, `${seed}|w|${m.id}`), { 콘셉트: originalName(wants[m.id]!) }) });
   const th: ChatThread = {
     id: `c${st.day}.${ch.seq++}:concept:group`, kind: 'group', room: 'group', tpl: 'concept-meeting',
     members: st.members.map((m) => m.id), at, lines, turn: -1, status: 'read', read: false, chosen: [], vars: {},
   };
   ch.threads.push(th);
   t.meeting = {
+    board,
     comeback: c, day: st.day, step: 'center', cards: cards.map((x) => x.id), ceoPick, wants, thread: th.id,
     how: null, pushed: null, chosen: null, title: null, lines: [],
     ...(carry ? { keep: carry.keep, recommend: carry.recommend } : {}),
@@ -149,12 +163,17 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   const target = how === 'push' ? card : how === 'members' ? membersPick(mt) : mt.ceoPick;
   if (!target || !mt.cards.includes(target)) return '카드를 골라 주세요.';
   const deltas: Delta[] = [];
+  const draft=how==='push'?mt.board?.drafts[target]:undefined;
+  const proposal=draft?look(draft).family:target;
+  const revised=draft&&draft.visual!==mt.board?.originals[target]?.visual;
   let chosen = mt.ceoPick, said = M.ceoSelf;
   if (how !== 'ceo') {
-    if (target === mt.ceoPick) said = M.ceoSame;
+    if (target === mt.ceoPick&&!revised) said = M.ceoSame;
     else {
       const p = (C.accept[ceoStyleOf(st)]?.[how] ?? 0.3) + (st.company.trust - 50) * C.acceptPerTrust;
-      const ok = new Rng(hashStr(`${seedOf(st, mt.comeback)}|accept|${how}|${target}`)).next() < clamp(p, 0, 1);
+      const evidence=how==='push'&&mt.board?.evidence===target&&proposal===target?0.05:0;
+      const ok = new Rng(hashStr(`${seedOf(st, mt.comeback)}|accept|${how}|${target}`)).next() < clamp(p+evidence, 0, 1);
+      if(mt.board)mt.board.rejected=!ok;
       chosen = ok ? target : mt.ceoPick;
       said = ok ? M.ceoAccept : M.ceoKeep;
     }
@@ -162,7 +181,7 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   if (how === 'ceo') deltas.push({ kind: 'company', key: 'trust', by: C.trust.ceo });
   if (how === 'push' && target !== mt.ceoPick) {
     deltas.push({ kind: 'company', key: 'trust', by: C.trust.push });
-    for (const m of st.members) if (mt.wants[m.id] === target) deltas.push({ kind: 'mgr', member: m.id, axis: 'rapport', by: C.rapport.pushWanted });
+    for (const m of st.members) if (mt.wants[m.id] === proposal) deltas.push({ kind: 'mgr', member: m.id, axis: 'rapport', by: C.rapport.pushWanted });
   }
   if (how === 'members') {
     deltas.push({ kind: 'company', key: 'trust', by: C.trust.members });
@@ -172,7 +191,7 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   mt.how = how;
   mt.pushed = target;
   mt.chosen = chosen;
-  mt.lines.push(`대표: ${fillT(said, { 콘셉트: nameOfConcept(chosen) })}`);
+  mt.lines.push(`대표: ${fillT(said, { 콘셉트: approvedAlbum(mt)?.visual??nameOfConcept(chosen) })}`);
   if (how === 'members') mt.lines.push(chosen === target ? M.membersHappy : M.membersTried);
   mt.step = 'title';
   return null;
@@ -203,10 +222,13 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   if (!td) return '타이틀곡을 골라 주세요.';
   const t = ensureTeam(st);
   const C = TEAM(R).concept;
-  const c = conceptDef(mt.chosen)!;
-  const fit = conceptFit(st, c.id, R);
+  const album=approvedAlbum(mt);
+  const c = conceptDef(album?look(album).family:mt.chosen)!;
+  const base=conceptFit(st,c.id,R);
+  const fit=album?clamp(base+(matches(album)?0:-0.08),0,1):base;
+  const display=album?album.name+' · '+summary(album):c.name;
   const prev = [...t.plans].filter((p) => p.comeback < mt.comeback).sort((x, y) => x.comeback - y.comeback).at(-1);
-  const repeat = prev?.concept === c.id;
+  const repeat = album&&prev?.album?prev.album.visual===album.visual:prev?.concept === c.id;
   const wantedBy = st.members.filter((m) => mt.wants[m.id] === c.id).map((m) => m.id);
   const band = fitBand(fit, R);
   // 앨범 완성도에 곱(이번 컴백 준비 중일 때)
@@ -218,7 +240,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   const tired = (band === 'low' ? C.lowFitStamina : 0) + c.stamina;
   if (tired) for (const m of st.members) deltas.push({ kind: 'state', member: m.id, stat: 'stamina', by: -tired });
   apply(st, `team:title:${mt.comeback}`, deltas, R);
-  t.plans.push({ comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
+  t.plans.push({ ...(album?{album:{...album}}:{}), comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
   if (t.plans.length > 8) t.plans.splice(0, t.plans.length - 8);
   mt.title = title;
   const key = `${seedOf(st, mt.comeback)}|${c.id}`;
@@ -230,11 +252,11 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
     const mult = (L.min + (L.max - L.min) * fit) * (repeat ? C.repeatPub : 1);
     const lines = [...M.teaserLines[band]];
     if (repeat) lines[lines.length - 1] = M.teaserRepeat;
-    const v = { 그룹: st.group.name || '우리 팀', 콘셉트: c.name };
+    const v = { 그룹: st.group.name || '우리 팀', 콘셉트: album?album.visual:c.name };
     feedTeaser(st, R, fillT(M.teaser, v), lines, mult, { tag: band === 'low' ? '비판' : band === 'high' ? '응원' : '분석', title: fillT(M.buzz[band], v) });
   }
-  st.briefing.push(`다음 앨범 콘셉트는 「${c.name}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
-  st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${c.name}」 · 타이틀 ${td.name}` });
+  st.briefing.push(`다음 앨범 콘셉트는 「${display}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
+  st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${display}」 · 타이틀 ${td.name}` });
   mt.step = 'done';
   signpostAfterConcept(st, R); // DEC-131: 첫 콘셉트 회의가 끝나면 대표가 「다음엔 크게」
   return null;
@@ -320,7 +342,7 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
       return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name), extra: id === mt.extra };
     }),
     recommendText: mt.recommend ? SONG_TEXT.concept.recommended : '',
-    membersPick: nameOfConcept(membersPick(mt)),
+    membersPick: mt.board?.originals[membersPick(mt)]?.visual??nameOfConcept(membersPick(mt)),
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),
     lines: [...mt.lines],
     chosen: mt.chosen ? nameOfConcept(mt.chosen) : null,
