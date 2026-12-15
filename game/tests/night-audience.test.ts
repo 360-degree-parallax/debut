@@ -1,3 +1,4 @@
+import {followerChange,cashToday} from '../src/ui/work-summary';
 import {contrastPairs,risingMembers} from '../src/core/audience-casting';
 import {serialize,deserialize} from '../src/core/save';
 import {describe,it,expect} from 'vitest';
@@ -75,4 +76,22 @@ it('과거 저장과 재개, 이름과 같은 부분 문자열을 구분한다',
  closeAudience(old,R);
  const loaded=deserialize(serialize(old));
  expect(loaded.audience).toEqual(old.audience);
+});
+
+it('오늘 팔로워와 자금 증감을 분리하고 비교 기록이 없는 날을 0과 구별한다',()=>{
+ const {s}=sample();
+ expect(followerChange(s,R)).toBeNull();
+ closeAudience(s,R);
+ s.day++;
+ expect(followerChange(s,R)).toBe(0);
+ const prev=s.audience!.days[0]!;
+ prev.followers=followers(s,R)-88;
+ s.dailyCash={day:s.day,entries:[{label:'식비',by:-42000}]};
+ expect(followerChange(s,R)).toBe(88);
+ expect(cashToday(s).total).toBe(-42000);
+ prev.followers=followers(s,R)+12;
+ expect(followerChange(s,R)).toBe(-12);
+ s.day++;
+ expect(followerChange(s,R)).toBeNull();
+ expect(cashToday(s).total).toBe(0);
 });

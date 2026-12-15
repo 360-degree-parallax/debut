@@ -24,7 +24,7 @@ import { workKinds } from '../core/work-receipt';
 import { bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { ResultBody } from './ResultCard';
-import { cashToday, completed, failed, kindOf, workLines } from './work-summary';
+import { followerChange, cashToday, completed, failed, kindOf, workLines } from './work-summary';
 import './work-summary.css';
 
 type Run = (fn: (s: GameState) => void) => void;
@@ -159,6 +159,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
 }) {
   const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'>();
   const close=()=>setSheet(undefined);
+  const followersToday=followerChange(s,R);
   const cards=completed(s), cash=cashToday(s), waiting=waitingRoom(s);
   const who=s.members.find(m=>m.id===waiting);
   const thread=s.chat?.threads.find(t=>t.room===waiting && t.status==='wait' && arrived(s,t));
@@ -181,11 +182,16 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   </button>);
   return <div class="ws night"  ref={top}>
     <div class="ws-row"><h2>오늘의 정산</h2><small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small></div>
+    <div class="aud-daily">
+      <div><small>오늘 팔로워</small>
+        <b class={tone(followersToday??0)}>{followersToday==null?'—':fmt(followersToday,true)+'명'}</b>
+      </div>
+      <button type="button" class="ws-cash" onClick={()=>setSheet('cash')}>
+        <small>오늘 자금　›</small>
+        <b class={tone(cash.total)}>{won(cash.total,true)}</b>
+      </button>
+    </div>
     {off&&<p>{dayLog}</p>}
-    <button class="ws-row ws-cash" onClick={()=>setSheet('cash')}>
-      <span><small>오늘 통장 변동</small><b class={'ws-big '+tone(cash.total)}>{won(cash.total,true)}</b></span>
-      <span><small>현재 잔액　›</small><b>{won(s.company.balance)}</b></span>
-    </button>
     {reviewLinks}
     {waiting&&<button class="ws-link" onClick={()=>room(waiting)}><small class="ws-accent">답장 대기　·　{who?.name??'LINK'}</small>{preview??'답장을 기다리는 연락 보기'}　›</button>}
     {!off&&!due.length&&<StudioEvent s={s} run={run}/>}
