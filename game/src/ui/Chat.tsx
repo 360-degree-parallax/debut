@@ -124,7 +124,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   const [planError,showPlanError]=useState('');
   const plan=room==='T01'?vocalRequest(s,R):undefined;
   const [showFolded, setShowFolded] = useState(false);
-  const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
+  const [typing, setTyping] = useState<{ id: string; hide: number; continued?: boolean } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
   const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 출석 · 상점(방 안에서 보여 주고 돌아옴)
@@ -242,14 +242,15 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     if (fresh) play('receive');
   }, [out.map((b) => b.key).join('|')]);
   const advanceReply = () => {
-    if(typing) setTyping(typing.hide>1 ? {...typing,hide:typing.hide-1} : null);
+    if(typing) setTyping(typing.hide>1 ? {...typing,hide:typing.hide-1,continued:true} : null);
   };
   useEffect(() => {
     if (!typing) return;
     const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
-    const id = setTimeout(advanceReply, ms);
+    // 첫 답장만 관계별 대기 시간을 적용한다. 이어 쓰는 말풍선은 짧은 간격으로 한 줄씩.
+    const id = setTimeout(advanceReply, typing.continued ? Math.min(ms, 600) : ms);
     return () => clearTimeout(id);
-  }, [typing?.id, typing?.hide]);
+  }, [typing?.id, typing?.hide, typing?.continued]);
   // 탭 · 클릭(말풍선 영역) 또는 Enter/Space로 타이핑을 바로 끝냄
   useEffect(() => {
     if (!typeKey) return;
