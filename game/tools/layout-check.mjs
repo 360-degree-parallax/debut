@@ -593,6 +593,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       // 데스크톱은 비활성 탭의 마지막 화면까지 보여 준다. 현재 탭 안의 버튼만 누른다.
       const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
       if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
+      const manual=page.locator('.tab-chat .chat-log[data-step="manual"]:visible,dialog[open] .chat-log[data-step="manual"]:visible').first();
+      if(await manual.isVisible()){
+        await manual.evaluate(el=>el.click());
+        continue;
+      }
       const action = await page.evaluate(() => {
         const selectors = document.querySelector('.tab-chat')
           ? ['.tab-chat .chat-opts .chat-opt', '.tab-chat .chat-daygo']
@@ -613,10 +618,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
     throw Error('첫 주 진행 한도 초과 ' + until);
   };
+  const pulseGateTab = page.locator('.mtabs button', {hasText:'PULSE'});
+  const checkPulseGate = async (day, label) => {
+    if (!(await pulseGateTab.isDisabled()) || !(await pulseGateTab.textContent()).includes(label)
+        || await page.locator('[data-news="pulse"]').count()) errs.push(day + ' PULSE 조기 노출 또는 잠금 안내 누락');
+  };
+  await checkPulseGate('DAY 1', 'DAY 2');
   await tutClear('DAY 1 밤');
   await coachRec();
   await walkWeek('morning');
   if (!seenTut.has('d1.name')) errs.push('DAY 1 그룹 이름 장면이 열리지 않음');
+  await checkPulseGate('DAY 2 아침', '연습 후');
   await rec('DAY 2 아침');
   await tutClear('DAY 2 아침');
   if (await isStudio()) {
@@ -647,10 +659,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await walkWeek('link');
+  if (await pulseGateTab.isDisabled()) errs.push('DAY 2 연습 뒤 PULSE 미해금');
   await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
   if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
   await coachRec();
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
+  const contactLog=page.locator('.tab-chat .chat-log[data-step="manual"]:visible');
+  for(let line=0;line<80&&await contactLog.isVisible();line++){
+    await contactLog.evaluate(el=>el.click());
+    await settle(page);
+  }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
   // DAY 2 21:47 표승재 LINK(Codex 확정 원고 2026-12-13): 답 셋 → 전화. ①②는 매니저가 다시 걸어 바로 연결(통화 중 → 「통화 종료」), ③은 승재가 걸어 와 「받기」만. 끝나면 승재 방으로 돌아옴.
   // 화면 너비마다 다른 가지를 봄(좁은 폰 = ① 다시 발신, 768 이상 = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.

@@ -1,3 +1,4 @@
+import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
 import { Season } from '../PublicMotion';
 import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
@@ -18,7 +19,7 @@ import {pulseReadable} from '../../core/feed';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import feedUi from '../../../data/feed-ui.json';
-import { fanProfile, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
+import { archivedPersonal, fanProfile, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
@@ -249,16 +250,17 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
   const PT = P.post;
   return (
     <article class={`pu-post k-${p.kind}`} data-post={p.id}>
-      <button class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
+      <button disabled={!!p.byline} class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
       <div class="pu-main">
-        <button class="pu-who2" onClick={() => nav.toProfile(p)}>
+        <button disabled={!!p.byline} class="pu-who2" onClick={() => nav.toProfile(p)}>
           <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' ? <Verified/> : p.kind === 'member' && <span class="pu-role">{p.role}</span>}</span>
           <span class="pu-sub">{p.handle ? `@${p.handle} · ` : p.kind === 'member' && p.authorId ? `@${p.author.replace(/\s+/g, "")} · ` : ''}{p.when}</span>
         </button>
         <p class="pu-text">{p.text}</p>
+        {p.personalId&&personalPhotos[p.personalId]?<PersonalPulse key={p.id} id={p.personalId} fallback={p.attachment??p.author+" 사진"}/>:p.attachment&&<div class="pu-attachment">{p.attachment}</div>}
         <PostMedia p={p} nav={nav}/>
         {p.quote && <QuoteBox q={p.quote} open={() => nav.openPost(p.quote!.id)} />}
-        {!detail && (p.likes > 0 || p.comments > 0) && (
+        {!detail && (p.attachment || p.byline || p.likes > 0 || p.comments > 0) && (
           <button class="pu-react" onClick={() => nav.openPost(p.id)} aria-label={`${PT.reactions} ${p.comments}`}>
             <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>
             <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>
@@ -366,6 +368,10 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
     {tab === '미디어' && profile.list.length ? <div class="gp-media">
       {profile.list.map(p=>{
         const cut = cutById(p.cutId);
+        const id=p.personalId;
+        if(!cut && id && personalPhotos[id])return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+personalPhotos[id]![0]}>
+          <img src={portraitUrl(personalPath(id,0))} alt={personalPhotos[id]![0]} loading="lazy"/>
+        </button>;
         return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+(cut?.title ?? p.photo)}>
           {cut ? <img src={portraitUrl(cut.preview)} alt={cut.alt}/> : <PostMedia p={p} nav={nav}/>}
         </button>;
@@ -438,7 +444,7 @@ function Screen({ title, back, children, foot }: { title: string; back: () => vo
 /** 글 상세: 반응 보기 → 대표 댓글. 매니저는 좋아요 · 댓글을 달지 않음. */
 function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; back: () => void }) {
   const D = P.detail;
-  const p = feedView(s, R, 'all', 200).find((x) => x.id === id) ?? publicFanPost(s,R,id);
+  const p = feedView(s, R, 'all', 200).find((x) => x.id === id) ?? archivedPersonal(s,R,id) ?? publicFanPost(s,R,id);
   return (
     <Screen title={D.title} back={back}>
       {!p ? <p class="pu-empty">{P.empty.feed}</p> : (

@@ -1,7 +1,7 @@
 import {recordSource,matches} from '../src/core/wordReview';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,F,R} from '../src/game';
-import {beginWeek08,placeJoint,firstWeekend} from '../src/core/first-week08';
+import {beginWeek08,pulseLock,placeJoint,firstWeekend} from '../src/core/first-week08';
 import {draft,firstJoint,issue,launch} from '../src/core/studio';
 import {ensureChat,linkOpen,settleOverdue,waitingCount,ringing} from '../src/core/chat';
 import {waitingRoom} from '../src/core/firstweek';
@@ -70,7 +70,7 @@ it('수요일 조기 입실은 무료이며 거절 분기가 남지 않는다',(
 it('읽기 기간과 주말에 마감 검수 없음, 월요일 같은 uid로 한 번 개방',()=>{
  const s=story();
  for(s.day=0;s.day<4;s.day++){
-  expect(pulseReadable(s,R)).toBe(true);
+  expect(pulseReadable(s,R)).toBe(s.day>0);
   expect(reviewOpen(s,R)).toBe(false);feedNight(s,R);expect(openTasks(s)).toHaveLength(0);
  }
  expect(reviewOpen(s,R)).toBe(true);
@@ -169,4 +169,37 @@ it('열리지 않은 피드 알림은 숨기고 안내 건너뛰기는 존중한
  s.opening!.skipTips=true;
  expect(postLock(s)).toBeNull();
  expect(pulseTabBadge(s)?.kind).toBe('dot');
+});
+
+it('B안 첫날과 둘째 날 오전에는 기사도 숨기고, 준희 대화 후 자료 선택만 안내한다',()=>{
+ const s=story(), w=s.firstWeek08!;
+ w.edition='B';
+ s.inbox=[{id:'p-news',day:0,minute:0,channel:'news',from:'system',to:'manager',text:'기사',read:false}];
+ expect(pulseLock(s)).toBe('day2');
+ expect(pulseTabBadge(s)).toBeNull();
+ s.day=1;
+ for(const stage of [undefined,'training','result','junhee'] as const){
+   w.day2=stage;
+   expect(pulseLock(s)).toBe('practice');
+   expect(pulseReadable(s,R)).toBe(false);
+   expect(pulseTabBadge(s)).toBeNull();
+ }
+ expect(s.inbox[0]?.read).toBe(false);
+ s.inbox=[];
+ expect(act.tut.done(s,'d2.practice')).toBe(true);
+ expect(pulseReadable(s,R)).toBe(true);
+ expect(pulseTabBadge(s)).toEqual({kind:'dot'});
+ expect(reviewOpen(s,R)).toBe(false);
+ w.reference='face';
+ expect(pulseTabBadge(s)).toBeNull();
+ const loaded=deserialize(serialize(s));
+ expect(pulseReadable(loaded,R)).toBe(true);
+ delete loaded.firstWeek08!.day2;
+ expect(pulseLock(loaded)).toBeNull();
+ for(const day of [2,3,4,5,6,7]){
+   s.day=day;
+   expect(pulseLock(s)).toBeNull();
+   expect(pulseReadable(s,R)).toBe(true);
+   expect(reviewOpen(s,R)).toBe(day===4||day===7);
+ }
 });

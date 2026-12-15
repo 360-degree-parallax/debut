@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 11; // 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 12; // 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -302,6 +302,7 @@ export interface GameState {
     gender?: ManagerGender | null; // DEC-045: 플레이어가 고름. 빠른 시작(시험 멤버)은 null
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
+  oneSong?: import('./one-song').Bookmark;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
     /** 데뷔한 날(DEC-077). 데뷔 전 = null. 빠른 시작(시험 멤버)은 0(이미 데뷔한 팀으로 봄). 월말 노트북도 이 이름을 씀 */
@@ -332,6 +333,7 @@ export interface GameState {
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
   // ── 월말 노트북(저장 4판, 모두 선택) ──
   ledger?: Ledger;
+  audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
   savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만
@@ -407,6 +409,8 @@ export interface SignpostState {
   pop: { d: number; v: number }[]; down: number; ceoDay?: number;
   mock: Record<string, { day: number; avg: boolean; pop: boolean; seen?: number }>;
   bigTold?: number; bigFull?: boolean; bigDone?: boolean;
+  /** DEC-165 A3: 잔고가 고정비 N달치를 넘은 날이 이어진 수 · 쓸 곳 알림을 낸 마지막 날 */
+  rich?: number; spendDay?: number;
 }
 
 /** 품의 결과 · 이벤트 결과의 마지막 글(대표 줄 + 이유 줄). 숫자 없음. */
@@ -638,6 +642,7 @@ export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, 
 export type PostKind = 'official' | 'member' | 'fan';
 export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
 export interface FeedPost {
+  personalId?: string; attachment?: string; byline?: {name:string;handle:string}; replyAt?:number[];
   cutId?: string;
   id: string;
   at: number; // 올린 절대 게임 분(day*1440+minute)
@@ -694,6 +699,7 @@ export interface FeedTask {
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
+  personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
   seq: number;
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)

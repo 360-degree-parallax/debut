@@ -89,7 +89,7 @@ describe('열림 · 옛 저장', () => {
     expect(st.dorm).toBeUndefined();
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(11);
+    expect(SAVE_VERSION).toBe(12);
     expect(back.dorm).toBeUndefined();
     expect(dormView(back, R).now.upkeep).toBeNull();
   });
@@ -284,9 +284,9 @@ describe('팬 이벤트', () => {
     expect(openFanEvent(st, 'host_event', R)).toMatchObject({ ok: false, verdict: 'blocked', lines: [DORM_TEXT.fan.gateLocked] });
     st.group.popularity = R.recognition.gates.find((g) => g.id === 'mid')!.at;
     expect(fanGateOpen(st, 'host_event', R)).toBe(true);
+    expect(fanGateOpen(st, 'host_big', R)).toBe(true); // DEC-165 A1: 대형도 mid(인기 40)부터
+    st.group.popularity = R.recognition.gates.find((g) => g.id === 'mid')!.at - 1;
     expect(fanGateOpen(st, 'host_big', R)).toBe(false);
-    st.group.popularity = R.recognition.gates.find((g) => g.id === 'high')!.at;
-    expect(fanGateOpen(st, 'host_big', R)).toBe(true);
   });
   it('작은 이벤트는 매니저 재량(대표 결재 없음): 돈이 나가고 팬 · 의욕이 오르고 체력이 닳음, 한동안 다시 못 엶', () => {
     const st = rich();
@@ -399,7 +399,7 @@ describe('화면 값 · 저장', () => {
     openFanEvent(st, 'host_small', R);
     month(st);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(11);
+    expect(back.version).toBe(12);
     expect(back.dorm).toEqual(st.dorm);
     expect(back.fanEv).toEqual(st.fanEv);
     expect(dormView(back, R)).toEqual(dormView(st, R));

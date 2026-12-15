@@ -1,3 +1,5 @@
+import {followers,pulseReadable} from '../core/feed';
+import type {Rules} from '../core/config';
 import type { GameState, ResultCard } from '../core/model';
 import { workKinds, type WorkKind } from '../core/work-receipt';
 
@@ -52,4 +54,9 @@ export function workLines(c: ResultCard) {
       break;
   }
   return lines;
+}
+
+export function followerChange(s:GameState,R:Rules){
+  const prior=s.audience?.days.find(d=>d.day===s.day-1)?.followers;
+  return prior==null||!pulseReadable(s,R)?null:followers(s,R)-prior;
 }

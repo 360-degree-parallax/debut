@@ -1,5 +1,5 @@
+import {tutorialPages} from './tutorial-brief';
 import { Pfp } from './Pfp';
-import { PracticeNext } from './PracticeNext';
 import { nightFrame, nightProgress } from './first-night';
 import { dialogueCut } from './StoryArt';
 import {shortIntro,firstContact} from '../core/tutorial-b';
@@ -20,6 +20,7 @@ import { given } from '../core/talk';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
 import { play } from './sfx';
+import { playAlert } from './channel-alerts';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
 import { firstCeoCut, vnClock } from './vn-logic';
 import './firstweek.css';
@@ -73,7 +74,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   useLayoutEffect(() => { const c = cue ?? memberSituation(lead); return c ? enterIntroMusic(c) : undefined; }, [cue, lead]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
-  const lines: VnLine[] = [...v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
+  const pages=tutorialPages(v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), !replay&&s.day<7&&(shortIntro(s)||v.id.startsWith("d1.pro-")));
+  const lines: VnLine[] = [...pages.lines, ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);
@@ -92,9 +94,10 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   return (
     <VnStage
       key={v.id}
-      initialStep={resume?.page}
-      initialSeen={resume?.furthest}
-      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : page => run(x => {
+      initialStep={pages.resume(resume?.page)}
+      initialSeen={pages.resume(resume?.furthest)}
+      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : step => run(x => {
+        const page=pages.save(step);
         const f = x.opening?.t4;
         if (f) f.reading = { scene: v.id, page, furthest: Math.max(page, resume?.furthest ?? 0) };
       })}
@@ -165,7 +168,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-export function FirstNight({ v, run, finish, inline, session }: { session: object; inline?:boolean; v: TutView; run: Run; finish: () => void }) {
+export function FirstNight({ v, run, finish, inline, session, back }: { back?:()=>void; session: object; inline?:boolean; v: TutView; run: Run; finish: () => void }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     if(inline)return;
@@ -175,73 +178,54 @@ export function FirstNight({ v, run, finish, inline, session }: { session: objec
   },[]);
   const choice = v.choice;
   const log = useRef<HTMLDivElement>(null);
-  const holding = useRef(false);
+
   const [count, setCount] = useState(() => {
     const saved = nightProgress.get(session);
     const start = choice?.picked ? v.lines.length + 1 : 1;
     return saved?.scene === v.id ? Math.max(start, saved.count) : start;
   });
-  const { shown, title, answer, incoming, delay, last } = nightFrame(v, count);
-  const [typingAt, setTypingAt] = useState(0);
-  const typing = incoming && typingAt === count;
+  const { shown, title, answer, incoming, last } = nightFrame(v, count);
   const next = () => {
     if (last) return;
-    play('pop');
+    if (incoming) playAlert('receive'); else play('pop');
     setCount(count + 1);
   };
   useLayoutEffect(() => {
     nightProgress.set(session, { scene: v.id, count });
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [session, v.id, count, typing, last]);
-  useLayoutEffect(() => {
-    if (last) return;
-    let dots: ReturnType<typeof setTimeout>, timer: ReturnType<typeof setTimeout>;
-    const stop = () => { clearTimeout(dots); clearTimeout(timer); };
-    const schedule = () => {
-      stop();
-      if (document.hidden) return;
-      if (incoming) dots = setTimeout(() => setTypingAt(count), delay * .45);
-      timer = setTimeout(() => {
-        if (holding.current || !log.current?.getClientRects().length) schedule();
-        else next();
-      }, delay);
-    };
-    schedule();
-    document.addEventListener('visibilitychange', schedule);
-    return () => {
-      stop();
-      document.removeEventListener('visibilitychange', schedule);
-    };
-  }, [count, last, delay, incoming]);
+  }, [session, v.id, count, last]);
   const content=<>
         <header class="chat-bar">
-          {v.id==='d1.group' ? <Pfp who="group" kind="group" size={36}/> : <Pfp link who="T20" size={36}/>}
+          {back&&<button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>}
+          {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp link who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
           <span class="chat-title"><b>{title}</b></span></header>
-        <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
+        <div class="chat-log" ref={log} aria-live="polite" data-step={!last?'manual':undefined} tabIndex={last?undefined:0}
+          aria-label={last?title:'대화를 누르면 한 줄씩 읽습니다'} onClick={last ? undefined : next}
+          onKeyDown={e=>{if(!last&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}}}>
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
-            const head = shown[i-1]?.who !== l.who;
-            return <div key={i} class={`brow ${mine?'me':'them'} ${head?'head':''}`}>
-              {!mine && <span class={head?'bav':'bav gap'}>{head && <Pfp link who={l.who} size={40}/>}</span>}
+            const head=shown[i-1]?.who!==l.who;
+            return <div key={i} class={'brow '+(mine?'me':'them')+(head?' head':'')}>
+              {!mine&&<span class={head?'bav':'bav gap'}>{head&&(l.name==='알 수 없는 번호'
+                ? <Pfp kind="outsider" who="unknown" size={40}/>
+                : <Pfp link who={l.who} size={40}/>)}</span>}
               <div class={mine?'bub me':'bub them'}>
-                {!mine && head && <span class="chat-who">{l.name}</span>}
+                {!mine&&head&&<span class="chat-who">{l.name}</span>}
                 <span class="txt">{l.text}</span>
               </div>
             </div>;
           })}
-          {typing && <div class="bub them night-typing"><span class="txt" aria-label="입력 중">···</span></div>}
         </div>
-        <div class="chat-opts">
-          {!last ? <PracticeNext chat label="다음" repeatable next={next} holding={holding}/>
-            : choice && !answer ? choice.options.map(o =>
+        {last&&<div class="chat-opts">
+          {choice && !answer ? choice.options.map(o =>
               <button class="chat-opt" key={o.id} onClick={() => {
                 play('choice');
                 run(x => act.tut.choose(x,v.id,o.id));
                 setCount(v.lines.length + 1);
               }}>{o.label}</button>)
             : <button class="chat-opt" onClick={finish}>{v.end?.label}</button>}
-        </div>
+        </div>}
     </>;
   if(inline)return <section class="phone pane pane-chat chat chat-in" data-scene={v.id}>{content}</section>;
   return (

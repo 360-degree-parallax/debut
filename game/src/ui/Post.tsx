@@ -1,3 +1,5 @@
+import {checks,pending,stories} from '../core/personal-pulse';
+import {decidePersonal} from '../core/feed';
 import { useBack } from './navigation';
 import { useTabs, Field } from './kit';
 // POST(메일) 탭: 메일함 · 제안 상세 · 일정 조정 · 확정서(회신 확인) 4화면. 값은 모두 core/post.ts(실제 상태)에서, 글은 data/post-ui.json(Codex 몫 초안).
@@ -111,7 +113,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (row?.state === 'need' && id.startsWith('rv:')) {
       return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
     }
-    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
     const d = offerDetail(s, R, id, dn);
     if (!d) return <Shell onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
     const open_ = d.state === 'need' || d.state === 'hold';
@@ -305,15 +307,34 @@ function History({ items, light }: { items: { kind: string; day: number; minute:
 }
 
 /** 사건 메일 · 읽기 전용 메일 · 검수 요청: 기존 한 건 안쪽(MailItem)을 그대로 쓰고, 처리된 검수는 결과를 표시한다. */
-function MailDetail({ s, row, item }: { s: GameState; row: PostRow; item: (m: Message) => ComponentChildren }) {
+function MailDetail({ s, row, item, run }: { run: Run; s: GameState; row: PostRow; item: (m: Message) => ComponentChildren }) {
   const msgs = s.inbox.filter((m) => row.msgs.includes(m.id));
   const rv = msgs.map((m) => reviewMail(s, m)).find((x) => x);
   return (
     <div class="po-mail">
       <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
       <p class="po-from"><Sym kind={row.senderKind} /> <span>{PT.detail.sender} · {row.senderName}</span></p>
-      {msgs.map((m) => <div key={m.id} class="po-msg">{item(m)}</div>)}
+      {msgs.map((m) => <div key={m.id} class="po-msg">{item(m)}{m.id.startsWith('personal:')&&<PersonalReview s={s} id={m.id.slice(9)} run={run}/>}</div>)}
       {rv?.result && <p class="po-small rv-done">{{ok:'원문 게시 완료',fix:'수정안 게시 완료',block:'게시하지 않음',auto:'기한이 지나 원문 자동 게시'}[rv.result]}</p>}
     </div>
   );
+}
+
+function PersonalReview({s,id,run}:{s:GameState;id:string;run:Run}){
+  const [step,set]=useState(0);
+  const check=checks[id];
+  if(!check)return null;
+  const [original,evidence,revised,caption]=check;
+  const answer=s.feed?.personal?.private[id]?.answer;
+  if(!pending(s,id))return <p class="po-small">{answer===1?'수정안 게시 완료':answer===0?'게시하지 않음':'검수 기한이 지나 게시하지 않았어요.'}</p>;
+  return <section class="po-sec">
+    <h3>{step===2?'수정안 미리보기':'첨부 확인'}</h3>
+    <p class="po-reply">{step===2?<>{caption??stories[id]!.text}<br/>{revised}</>:original}</p>
+    {step===1&&<p>{evidence}</p>}
+    {step===0&&<button class="po-btn main" onClick={()=>set(1)}>자료 대조하기</button>}
+    {step===1&&revised&&<button class="po-btn main" onClick={()=>set(2)}>수정본 확인</button>}
+    {step===2&&<button class="po-btn main" onClick={()=>run(x=>decidePersonal(x,R,id,true))}>수정안 게시</button>}
+    {step>0&&<button class="po-btn" onClick={()=>set(0)}>원본 보기</button>}
+    <button class="po-btn" onClick={()=>run(x=>decidePersonal(x,R,id,false))}>게시하지 않기</button>
+  </section>;
 }

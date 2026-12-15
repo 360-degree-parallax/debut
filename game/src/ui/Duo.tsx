@@ -26,9 +26,13 @@ function Pair({scene}:{scene:DuoScene}){
   const [a,b]=scene.pair;
   return <span class="duo-pair"><img alt="" src={img(a)}/>{names[a]} → {names[b]}<img alt="" src={img(b)}/></span>;
 }
-export function DuoHome({s,jobs}:{s:GameState;jobs:Job[]}){
+export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolean}){
   const scene=planDuo(s,jobs,RULES)?.scene;
   if(!scene)return null;
+  if(compact)return <details class="duo h6-duo" key={scene.id}>
+    <summary><small>{scene.pair.map(id=>names[id]).join(' · ')}</small><strong>{scene.title}</strong></summary>
+    <Lines scene={scene}/>
+  </details>;
   const art=portraitUrl('studio/'+place(scene)+'.webp');
   return <details class="duo duo-home" key={scene.id}>
     <summary>

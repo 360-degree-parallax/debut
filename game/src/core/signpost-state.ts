@@ -12,6 +12,7 @@ export interface SignpostRulesValue {
   boredOut: { every: number };
   mock: { daysBefore: number; popGoal: number; skillGoal: number };
   saving: { bigLevel: 'big'; fixedMonths: number };
+  spendHint: { fixedMonths: number; afterDays: number; cooldown: number };
   tutPromo: { days: number[]; task: string; approach: string; tasks: string[] };
 }
 export type SignpostRules = SignpostRulesValue;
@@ -23,6 +24,7 @@ export const SIGNPOST_TEXT = signpostJson as unknown as {
   boredOut: string[];
   mock: { row: string; who: string; open: string[]; pass: string; short: string; criteria: { avg: string; pop: string }; close: string; recommend: { tag: string; pop: string; skill: string } };
   saving: { lockReason: string };
+  spendHint: { head: string; dorm: string; fan: string; lesson: string };
   promo: { ceoPoint: string; reserve: string };
 };
 

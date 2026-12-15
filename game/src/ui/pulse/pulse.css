@@ -484,3 +484,15 @@ dialog.bz-detail .bz-body h3 {color:#dedee7}
 @media (min-width:1024px) {
   .wrap.app .newspane.pu {margin:0 !important; height:100%}
 }
+.pu-attachment { border-left: 2px solid var(--pu-line); padding: 4px 10px; margin: 8px 0; white-space: pre-line; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.pu-comments li { white-space: pre-line; overflow-wrap: anywhere; }
+.pu-personal { margin: 8px 0; width: 100%; touch-action: pan-y pinch-zoom; }
+.pu-personal img { display:block; width:100%; aspect-ratio:1; object-fit:contain; }
+.wrap.app .pu .pu-personal button { padding:0; border:0; background:transparent; color:inherit; min-width:44px; min-height:44px; }
+.pu-personal .pu-frame { display:block; width:100%; border-radius:12px; overflow:hidden; cursor:zoom-in; }
+.pu-personal .pu-steps { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; font-variant-numeric:tabular-nums; }
+.pu-personal .pu-steps button { font-size:24px; }
+.pu-personal .pu-steps button:disabled { opacity:.25; }
+.pu-personal dialog { margin:auto; width:min(96vw, 78dvh, 768px); max-width:100%; background:#111114; border:0; border-radius:12px; padding:0; color:white; }
+.pu-personal dialog::backdrop { background:#000c; }
+.pu-personal .pu-closephoto { display:block; margin:0 8px 0 auto; font-size:14px; }

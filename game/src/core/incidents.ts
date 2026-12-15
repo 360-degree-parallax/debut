@@ -1,6 +1,7 @@
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
 // 사건 문장은 그대로 연락(Message)으로 들어간다. 문장 채우기는 여기서(이름 · 그룹만, 조사 엔진 사용).
+import {contrastPairs,risingMembers} from './audience-casting';
 import incidentsJson from '../../data/incidents.json';
 import { RULES, type Rules } from './config';
 import { buildEvent, type Effects } from './effects';
@@ -82,14 +83,14 @@ const byMember = (hard: ((m: Member) => boolean) | null, soft: ((m: Member) => b
   };
 
 /** 쌍 버전: 문턱을 넘은 쌍 전원, 없으면 가벼운 조건의 쌍 하나를 확률 p로. */
-const byPair = (hard: ((p: PairRel) => boolean) | null, soft: ((p: PairRel) => boolean) | null) =>
+const byPair = (hard: ((p: PairRel) => boolean) | null, soft: ((p: PairRel) => boolean) | null, shortlist?: (s:GameState,pairs:PairRel[])=>PairRel[]) =>
   (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>): Candidate[] => {
     const pairs = Object.values(st.rel.pairs);
     const hit = hard ? pairs.filter(hard) : [];
     if (hit.length) return hit.map((p) => ({ members: [p.a, p.b], hard: true }));
     const c = soft ? pairs.filter(soft) : [];
     if (!c.length || !roll(rng, t.p)) return [];
-    const p = pick(rng, c);
+    const p = pick(rng, shortlist ? shortlist(st,c) : c);
     return [{ members: rng.next() < 0.5 ? [p.a, p.b] : [p.b, p.a], hard: false }];
   };
 
@@ -173,7 +174,7 @@ const TRIGGERS: Record<string, Trigger> = {
   // 인기가 조금 붙으면 비교 글: 본업 평균이 가장 낮은 멤버
   compare_post: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100), (s) => s.members.reduce((a, b) => (coreAvg(b) < coreAvg(a) ? b : a)))(st, rng, t),
   group_silence: (st, rng, t) => byPair((p) => p.crack >= H(t), (p) => p.crack >= (t.soft ?? 100))(st, rng, t),
-  part_dispute: (st, rng, t) => byPair(null, (p) => p.battle >= (t.soft ?? 100))(st, rng, t),
+  part_dispute: (st, rng, t) => byPair(null, (p) => p.battle >= (t.soft ?? 100), contrastPairs)(st, rng, t),
   duo_request: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
   ceo_order: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
   budget_cut: (st, rng, t) => byGroup((s) => s.company.balance < H(t), (s) => s.company.trust < (t.soft ?? 0))(st, rng, t),
@@ -191,7 +192,7 @@ const TRIGGERS: Record<string, Trigger> = {
     if (!who || !st.members.length || !roll(rng, t.p)) return [];
     return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
   },
-  variety_offer: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
+  variety_offer: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100), s=>pick(rng,risingMembers(s)))(st, rng, t),
   // ── 대표 지시(회사 이익 ↔ 멤버). 확률은 t.ceo 배율로 대표 성향마다 다름 ──
   ceo_extra_gig: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
   ceo_push_one: (st, rng, t) => groupToMember((s) => s.members.length >= 2, topAllure)(st, rng, t),

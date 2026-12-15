@@ -7,6 +7,7 @@ import type { Rules } from './config';
 import { RULES } from './config';
 import { ensureOps } from './company';
 import { applyEvent, type Delta } from './events';
+import { brief } from './life';
 import { won } from './ledger';
 import { clamp, type GameState, type SpendSay } from './model';
 import { ceoStyleOf } from './notebook';
@@ -66,6 +67,7 @@ export function upgradeDorm(st: GameState, R: Rules = RULES): SpendResult {
   spend(st, R, `dorm:up${to}:${st.day}`, 'dorm_up', '숙소 개선', fee);
   d.level = to; d.since = st.day; d.judged = false; d.ups += 1;
   delete d.held[upKey(to)];
+  brief(st, DORM_TEXT.dorm.upMorning[to - 1] ?? ''); // DEC-165 A2: 올린 다음 날 아침 브리핑에 한 줄(글은 자리글)
   lines = [...lines, DORM_TEXT.dorm.done];
   setSay(st, 'dorm', lines);
   return { ok: true, verdict, lines };

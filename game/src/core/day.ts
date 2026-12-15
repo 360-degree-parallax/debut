@@ -1,3 +1,5 @@
+import {answerCheckIn} from './studio';
+import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
 import {attachDuo} from './duo';
 import {completeStudy} from './week-plan';
@@ -130,6 +132,11 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     st.minute += step;
     left -= step;
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
+    if(c?.day===st.day&&c.cameraRow!==undefined&&c.cameraPlan!==undefined&&!c.answer&&st.minute>=c.at){
+      const answer=c.cameraPlan;
+      delete c.cameraPlan;
+      if(!answerCheckIn(st,R,answer))break;
+    }
     if (st.minute >= st.running.endsAt) {
       const before = snapshot(st, R);
       const work = readWork(st, st.running.order, R);
@@ -190,6 +197,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   const idleHours = (R.workdayMinutes - worked) / 60;
   st.manager.energy = clamp(st.manager.energy + (off ? R.offseason.managerDailyEnergy : R.energyRecovery.nightlyBase + idleHours * R.energyRecovery.perIdleHour));
   familiarNight(st, R); // DEC-120 익숙함 회복(날짜가 넘어가기 전)
+  closeAudience(st,R);
   chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
   debtNight(st, R); // DEC-128 돈 압박: 마이너스 밤 수 · 대표 경고 · 둘째 단계
   boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡

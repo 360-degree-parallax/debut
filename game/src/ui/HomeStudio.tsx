@@ -1,6 +1,12 @@
+import {Sheet,Button} from './kit';
+import {cameraChoices,cameraLog} from '../core/day3-practice';
+import {cameraSlot} from '../core/studio';
+import {firstPlan} from './home-room';
+import {firstTeam,storyPath} from './StoryArt';
+import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
-import {dilemma,route,weeklyProgress} from '../core/studio';
+import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
 import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
 import {DuoHome} from './Duo';
 import {shortIntro} from '../core/tutorial-b';
@@ -37,6 +43,7 @@ export interface HomeCommon {
 export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
   const [bonus,readBonus]=useState<string|null>(null);
   const [showPractice, setShowPractice] = useState(false);
+  const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
@@ -56,14 +63,29 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const slots = pm?slotsFromJobs({...s,minute:R.dayStartMinute},R,[...(w.actual?.[1]??[]),...jobs],taskMinutes)
     :slotsFromJobs(s, R, jobs, taskMinutes);
+  const room=firstTeam(s.members.map(m=>m.id));
+  const quick=room?firstPlan(s,R):undefined;
+  const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
+  const recommended=quick?.jobs??(required?[required]:undefined);
+  const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
+  const agenda=timetable(recommended??(pm?[...(w.actual?.[1]??[]),...jobs]:jobs),R);
+  const art=displayed.map(slot=>{
+    const j=agenda.find(row=>row.half===slot.slot)?.job;
+    if(j?.task==='train_team4'||j?.task==='practice_group')return storyPath(slot.slot==='am'?'w1-10':'w1-16');
+    return (j&&activityArt(j.task,j.approach,hasArt))||'scene/practice-room.webp';
+  });
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
-  const startDay = () => {
+  const key=preflight(s,w,R).key;
+  const startDay = (film?:boolean) => {
+    if(cameraSlot(s,w,R)&&film===undefined){askCamera(key);return}
+    askCamera('');
     run((x) => {
       const ww = draft(x, R);
-      if (launch(x, ww, R, true)) {
+      if(film!==undefined&&preflight(x,ww,R).key!==cameraKey)return;
+      if (launch(x, ww, R, true, film)) {
         if (practice) act.tut.done(x, practice.id);
         act.start(x);
       }
@@ -98,14 +120,16 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, hero, news, slots,openWeek:opened===s.day,
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
     cameraRequest:camera==='request'?openFiles:undefined,
-    cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
+    cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:quick?{label:'오늘 일정 2건 편성하고 확인하기',onClick:()=>{
+      run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
+    }}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}
@@ -114,13 +138,21 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   return <><HomeScreen {...props} />
     {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
+    {cameraKey&&cameraKey===key&&cameraSlot(s,w,R)&&<Sheet class="pf42" label="단체 인사" onDismiss={()=>askCamera('')}>
+      <h2>단체 인사</h2>
+      <div class="pf-inner">
+        {cameraLog(s,0).slice(-6).map(l=><p>{l.who&&<b>{l.who}　</b>}{l.text}</p>)}
+        <div class="st-call">{[false,true].map(film=><Button onClick={()=>startDay(film)}>{film?cameraChoices().yes:cameraChoices().no}</Button>)}</div>
+      </div>
+      <button onClick={()=>askCamera('')}>일정으로 돌아가기</button>
+    </Sheet>}
     {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
       const row=timetable(w.jobs,R)[i];show(false);
       setEditor({index:i,half:row?.half??'am'});
     }} start={key=>{
       const current=preflight(s,draft(s,R),R);
       if(current.key!==key||current.reason){show(true);return}
-      show(false);startDay();
+      show(false);if(practice)setShowPractice(true);else startDay();
     }}/>}</>;
 }
 

@@ -1,0 +1,14 @@
+.chat .lk-art{display:block;padding:12px 8px;font-size:13px;text-align:left}
+.lk-art summary{cursor:pointer;padding:12px 0;font-weight:700}
+.lk-art p{color:var(--t-muted, #b9b6c0);font-size:12px;margin:4px 0 14px}
+.lk-art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 6px}
+.wrap.app .lk-art-grid button{display:grid;gap:5px;justify-items:center;background:none;color:inherit;padding:0;border:none;font-size:12px}
+.lk-art-grid img{width:min(100%,100px);aspect-ratio:1;border-radius:14px}
+.lk-art dialog{width:min(88vw,360px);padding:0;border:0;border-radius:20px;background:#222128;color:#fff;max-height:90dvh}
+.lk-art dialog::backdrop{background:#09090cca}
+.lk-art-card{text-align:center;padding-bottom:12px}
+.lk-art-header{width:100%;aspect-ratio:2;object-fit:cover}
+.lk-art-portrait{display:block;position:relative;width:48%;margin:-18% auto 12px;border-radius:18px;border:3px solid #222128}
+.lk-art-card>div{display:flex;align-items:center;justify-content:space-around}
+.wrap.app .lk-art-card button{background:transparent;border:0;color:#fff;min-height:44px;padding:8px 16px}
+.lk-art-card button:disabled{opacity:.35}

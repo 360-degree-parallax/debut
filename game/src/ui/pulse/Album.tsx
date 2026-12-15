@@ -126,7 +126,7 @@ export function Album({
 
 function PhotoImage({photo}:{photo:AlbumPhoto}) {
   return <span class="pframe">
-    {photo.portrait
+    {photo.image ? <img loading="lazy" src={portraitUrl(photo.image)} alt={photo.label} style={{objectFit:"contain"}}/> : photo.portrait
       ? <img class="pbust" src={portraitUrl('roster/pixel/member-bust/'+photo.portrait+'/neutral.webp')} alt={photo.label}/>
       : <Snapshot ids={photo.ids} label={photo.label}/>}
   </span>;

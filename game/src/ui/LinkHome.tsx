@@ -1,3 +1,4 @@
+import { LinkGallery } from './LinkGallery';
 import { type useTabs } from './kit';
 // LINK 첫 화면(위 탭 셋: 친구 · 대화 · 새 연락). 배치만 메신저 연애 게임식 — 그림 · 아이콘 · 색 · 글씨는 우리 것.
 // 친구 = 둥근 프사 · 관계 단계 아이콘 · 이름 · 오른쪽 상태 메시지 말풍선(비면 말풍선 없음). 대화 = 마지막 말 한 줄 · 안 읽음 빨간 원. 새 연락 = 잡연락 · 처음 온 바깥 인물.
@@ -71,6 +72,7 @@ export function LinkList({ s, tab, openRoom, openCard, groupLock }: { s: GameSta
       <ul class="chat-rooms lk-list" data-lk-list="friends">
         {L.friends.length === 0 && <li class="muted small chat-empty">{UI.empty as string}</li>}
         {L.friends.map((r) => <FriendRow key={r.id} r={r} open={() => (r.kind === 'member' ? openCard(r.id) : openRoom(r.id))} />)}
+        {s.day>=7 && <LinkGallery/>}
       </ul>
     );
   }
