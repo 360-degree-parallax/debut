@@ -12,7 +12,7 @@ const exchanges:Record<string,Line[]>=data.exchanges;
 const handles:Record<string,string>=data.handles;
 export const stories:Record<string,Story>={...data.stories,X01:{member:'T02',category:'일상',text:exchanges.X01![0]!.text}};
 // Reuse the original copy for personal posts without a collectible cut.
-const originals=new Set(['S01','S03','S05','T04','T05','D03','D04']);
+const originals=new Set(['S01','S03','S04','S05','T01','T04','T05','D03','D04','D05','J03']);
 for(const b of first.bible){
   const id=b.id.replace(/^PULSE-V1-/,'');
   if(originals.has(id)){
@@ -203,8 +203,8 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const id=priority.find(x=>publicPool.includes(x))??publicPool[0];
   if(id){
     const morning=['T15','T47','J25'].includes(id);
-    const evening=['D04','J22','S13','S40','T20','T46','T49','T50','X01','T14','S28','J58'].includes(id);
-    state.queue.push({id,at:start+(id==='S05'?103:morning?480:evening?1150:day===policy.start?540:720)});
+    const evening=['S04','J03','book','D20','D04','J22','S13','S40','T20','T46','T49','T50','X01','T14','S28','J58'].includes(id);
+    state.queue.push({id,at:start+(id==='S05'?103:id==='T01'?352:morning?480:evening?1150:day===policy.start?540:720)});
   }
   if(day%policy.contactEvery===0&&id!=='J15'){
     const available=pool.filter(key=>choices[key]||checks[key]);
