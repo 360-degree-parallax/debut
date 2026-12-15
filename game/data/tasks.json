@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "sched_coord", "area": "일정", "name": "일정 조율", "arity": 1, "minutes": 60, "skill": "coord", "apt": "head", "energy": 4,
-      "success": { "m.rapport": 2, "mem:일정_조정:1": 1 },
+      "success": { "m.rapport": 2, "m.motivation": 3, "mem:일정_조정:1": 1 },
       "fail": { "m.rapport": -1.5, "m.mental": -3, "mem:일정_누락:2": 1 },
       "text": { "success": "{이름:의} 겹친 일정을 다시 맞췄다. 이젠 어디로 가야 할지 분명하다.", "fail": "{이름:의} 일정이 빠진 채 전달됐다. 확인부터 다시 해야겠다.", "great": "{이름:의} 일정을 빈틈없이 정리했다. 개인 연습 시간까지 확보했다.", "botch": "{이름:이/가} 동시에 다른 곳으로 배정됐다. 급히 사과 전화를 돌렸다." },
       "approaches": [
