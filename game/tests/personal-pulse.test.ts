@@ -121,3 +121,17 @@ it('정시 라이브에 지연 정정이 붙지 않고, 기상 취소 뒤 다음
  expect(state.private.J51?.answer).toBe(1);
  expect(state.public.J41).toBeUndefined();
 });
+it('준희의 비니 요청과 음반 가게 두 컷의 촬영자 추측은 다른 원글에 남는다',()=>{
+ const s=ready();
+ for(let day=7;day<220&&!s.feed!.personal?.public.J32;day++){
+   s.day=day;s.minute=1439;feedRelease(s,R);
+ }
+ const state=s.feed!.personal!;
+ const beanie=state.archive![state.public.J26!.post]!;
+ const photos=state.archive![state.public.recordShop!.post]!;
+ expect(beanie.lines).toEqual(['모자 벗은 것도 올려주라']);
+ expect(photos.lines).toEqual(['이거 두 장 승재가 찍어줬지']);
+ expect(state.public.J27!.at).toBeLessThan(photos.at);
+ expect(state.public.J32!.at).toBeGreaterThan(photos.at);
+ expect(s.feed!.posts.find(p=>p.personalId==='J32')?.quote).toBe(photos.id);
+});
