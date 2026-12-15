@@ -1,0 +1,18 @@
+import {it,expect} from 'vitest';
+import {act,newStoryGame,R} from '../src/game';
+import {draft} from '../src/core/studio';
+import {ensureHand} from "../src/core/hand";
+function setup(day=7,seed=3){
+ const s=newStoryGame(seed);
+ act.nameCompany(s,'일신기획');act.prologue(s,'매니저','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
+ s.day=day;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
+ return s;
+}
+import {nextAction,targets} from '../src/ui/week-goal';
+it('데뷔 기준과 이번 주 행동을 구분한다',()=>{
+ const s=setup(),w=draft(s,R);
+ expect(targets(s,R)).toMatchObject({limit:410,final:520,stage:{target:18}});
+ expect(nextAction({...w,jobs:[]})).toContain('편성');
+ expect(nextAction({...w,calendar:{1:w.jobs[0]!}})).toContain('시작');
+ expect(nextAction({...w,started:7})).toContain('이어');
+});
