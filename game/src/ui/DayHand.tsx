@@ -683,10 +683,6 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
             : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)}>
         {s.studio?.started===s.day && <StudioLog s={s}/>}
         <NightStage s={s} />
-        {practice.length>0 && <ResultBlocks summary s={s} rows={practice.map(c=>({
-          id:c.id, title:c.title,slot:null,grade:c.roll?.grade??null,
-          top:c.changes.filter(x=>x.label!=='신임'),more:0,
-        }))}/>}
         <div class="wf-pad wf-after">
           <TodoRows rows={todo} />
           <FixedNight s={s} run={run} goRoom={goRoom} />
