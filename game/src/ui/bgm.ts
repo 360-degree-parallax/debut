@@ -10,8 +10,6 @@ import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
-import { RULES } from '../core/config';
-import { setAmbience } from './ambience';
 import { formatOrder, indexTracks, playbackSession } from './audio-files';
 export { formatOrder, indexTracks };
 
@@ -32,8 +30,8 @@ export function leadMember(ids: readonly string[]): string | undefined {
   const u = [...new Set(ids)];
   return u.length === 1 ? u[0] : undefined;
 }
-/** 배경음 목록에서 징글 · 환경음 폴더는 뺌(그쪽은 jingle.ts · ambience.ts가 따로 읽음). */
-export const isMusicFile = (f: string): boolean => !/^audio\/(jingle|ambience)\//.test(f);
+/** 배경음과 멤버 테마는 audio 바로 아래에 둔다. */
+export const isMusicFile = (f: string): boolean => /^audio\/[^/]+\.(?:mp3|ogg)$/i.test(f);
 /** 상황에 쓸 곡 이름: 그 상황 후보 중 있는 것을 turn(날짜)마다 돌려 고름(turn 0 = 맨 앞 곡). 하나도 없으면 기본 후보, 그래도 없으면 null(조용히). */
 export function trackFor(sit: Situation, have: ReadonlySet<string>, map = CFG.map, fallback = CFG.fallback, turn = 0): string | null {
   const own = (map[sit] ?? []).filter((n) => have.has(n));
@@ -246,9 +244,6 @@ function refreshMusic(): void {
   wire();
   const have = fails.size ? new Set([...HAVE].filter((n) => !fails.has(n))) : HAVE;
   wanted = trackFor(sit, have, CFG.map, CFG.fallback, turn); // 못 여는 곡은 건너뜀
-  // 환경음은 멤버 테마 같은 개인 장면 동안에도 바탕 상황의 것을 이어 감
-  const amb = sit.startsWith('member-') ? trackFor(base, have, CFG.map, CFG.fallback, turn) : wanted;
-  setAmbience(sit.startsWith('member-') ? base : sit, amb, turn, RULES.sound);
   sync();
 }
 

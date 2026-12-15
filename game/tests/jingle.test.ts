@@ -1,16 +1,12 @@
-// 징글 · 환경음 고르기(순수): 순간 → 징글, 상황 · 곡 → 환경음, 간격 문, 크기. 화면에 보이는 값만 읽는다.
-import { describe, expect, it, vi } from 'vitest';
+// 징글 고르기(순수): 순간 → 징글, 간격 문, 크기. 화면에 보이는 값만 읽는다.
+import { describe, expect, it } from 'vitest';
 import { newStoryGame } from '../src/game';
-import ambCfg from '../data/ambience.json';
-import bgmCfg from '../data/bgm.json';
-import { ambienceActive, ambienceFor, ambiencePref, setAmbienceOn } from '../src/ui/ambience';
 import { JINGLE_COVERS, JINGLE_NAMES, createJingleGate, evalJingle, jingleFor, jingleLevel } from '../src/ui/jingle-map';
 import { momentSnapOf, type MomentSnap } from '../src/ui/moment-watch';
 import { RULES } from '../src/core/config';
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const base = (): MomentSnap => momentSnapOf(newStoryGame(7));
-const AMB = new Set(['a-rain', 'a-practice-room', 'a-cafe', 'a-street', 'a-office', 'a-night-insects', 'a-rooftop-wind', 'a-dorm-night']);
 
 describe('징글 고르기(순간 → 징글)', () => {
   it('첫 모습 · 날이 거꾸로 간 것(불러오기)은 징글 없음', () => {
@@ -118,64 +114,13 @@ describe('징글 간격 · 크기', () => {
   });
 });
 
-it('환경음은 명시적 켜기만 복원하고 저장소를 읽지 못해도 조용히 시작한다', () => {
-  const data = new Map<string, string>();
-  try {
-    vi.stubGlobal('localStorage', { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v) });
-    expect(ambiencePref()).toBe(false);
-    data.set('debut-ambience', 'unknown');
-    expect(ambiencePref()).toBe(false);
-    setAmbienceOn(true);
-    expect(ambiencePref()).toBe(true);
-    setAmbienceOn(false);
-    expect(ambiencePref()).toBe(false);
-    vi.stubGlobal('localStorage', { getItem() { throw Error('blocked'); } });
-    expect(ambiencePref()).toBe(false);
-  } finally { vi.unstubAllGlobals(); }
-});
-
-describe('환경음 고르기(상황 · 곡 → 환경음)', () => {
-  it('상황별 기본 배정', () => {
-    expect(ambienceFor('practice', 'practice', 0, AMB)).toBe('a-practice-room');
-    expect(ambienceFor('field', 'field', 0, AMB)).toBe('a-street');
-    expect(ambienceFor('meeting', 'meeting', 0, AMB)).toBe('a-office');
-    expect(ambienceFor('report', 'report', 0, AMB)).toBe('a-office');
-    expect(ambienceFor('night', 'night', 0, AMB)).toBe('a-dorm-night');
-  });
-  it('밤은 날마다 돌려 씀, 환경음이 없는 상황은 null', () => {
-    expect(ambienceFor('night', 'night', 1, AMB)).toBe('a-night-insects');
-    expect(ambienceFor('night', 'night', 2, AMB)).toBe('a-dorm-night');
-    for (const s of ['title', 'home', 'rest', 'call', 'tense', 'evaluation', 'stage']) expect(ambienceFor(s, s, 0, AMB)).toBeNull();
-  });
-  it('고른 곡이 상황보다 먼저: 비 오는 숙소 → 비, 카페 → 카페, 옥상 → 바람', () => {
-    expect(ambienceFor('night', 'rainy-dorm', 0, AMB)).toBe('a-rain');
-    expect(ambienceFor('field', 'cafe-jazz', 0, AMB)).toBe('a-cafe');
-    expect(ambienceFor('night', 'rooftop-sunset', 0, AMB)).toBe('a-rooftop-wind');
-  });
-  it('파일이 없으면 상황 후보로, 그것도 없으면 null', () => {
-    expect(ambienceFor('night', 'rainy-dorm', 0, new Set(['a-dorm-night']))).toBe('a-dorm-night');
-    expect(ambienceFor('night', 'rainy-dorm', 0, new Set())).toBeNull();
-  });
-  it('데이터: 쓰는 환경음 이름이 8곡 안, 곡 이름은 배경음 목록에 있음', () => {
-    const used = [...Object.values(ambCfg.bySituation).flat(), ...Object.values(ambCfg.byTrack)];
-    for (const n of used) expect(AMB.has(n)).toBe(true);
-    const tracks = new Set(Object.values(bgmCfg.map).flat());
-    for (const t of Object.keys(ambCfg.byTrack)) expect(tracks.has(t)).toBe(true);
-  });
-  it('끔 · 데이터 절약이면 꺼짐', () => {
-    expect(ambienceActive(true, false)).toBe(true);
-    expect(ambienceActive(false, false)).toBe(false);
-    expect(ambienceActive(true, true)).toBe(false);
-  });
-});
-
 describe('오디오 파일', () => {
-  it('징글 14개 · 환경음 8개 · 멤버 테마 4곡이 ogg와 mp3 둘 다 있음', async () => {
+  it('징글 14개 · 멤버 테마 4곡이 ogg와 mp3 둘 다 있음', async () => {
     const spec = 'node:fs';
     const { existsSync } = (await import(/* @vite-ignore */ spec)) as { existsSync: (u: URL) => boolean };
     const pub = (f: string) => existsSync(new URL(`../public/${f}`, import.meta.url));
     for (const n of JINGLE_NAMES) for (const e of ['ogg', 'mp3']) expect(pub(`audio/jingle/j-${n}.${e}`), `${n}.${e}`).toBe(true);
-    for (const n of AMB) for (const e of ['ogg', 'mp3']) expect(pub(`audio/ambience/${n}.${e}`), `${n}.${e}`).toBe(true);
+    expect(pub('audio/ambience')).toBe(false);
     for (const n of ['theme-seungjae', 'theme-taegeon', 'theme-doha', 'theme-junhee']) for (const e of ['ogg', 'mp3']) expect(pub(`audio/${n}.${e}`), `${n}.${e}`).toBe(true);
   });
 });
