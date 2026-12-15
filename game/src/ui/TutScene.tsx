@@ -1,3 +1,4 @@
+import { Pfp } from './Pfp';
 import { PracticeNext } from './PracticeNext';
 import { nightFrame, nightProgress } from './first-night';
 import { dialogueCut } from './StoryArt';
@@ -213,14 +214,20 @@ export function FirstNight({ v, run, finish, inline, session }: { session: objec
     };
   }, [count, last, delay, incoming]);
   const content=<>
-        <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
+        <header class="chat-bar">
+          {v.id==='d1.group' ? <Pfp who="group" kind="group" size={36}/> : <Pfp link who="T20" size={36}/>}
+          <span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
-            return <div key={i} class={mine ? 'bub me' : 'bub them'}>
-              {!mine && shown[i-1]?.who !== l.who && <span class="chat-who">{l.name}</span>}
-              <span class="txt">{l.text}</span>
+            const head = shown[i-1]?.who !== l.who;
+            return <div key={i} class={`brow ${mine?'me':'them'} ${head?'head':''}`}>
+              {!mine && <span class={head?'bav':'bav gap'}>{head && <Pfp link who={l.who} size={40}/>}</span>}
+              <div class={mine?'bub me':'bub them'}>
+                {!mine && head && <span class="chat-who">{l.name}</span>}
+                <span class="txt">{l.text}</span>
+              </div>
             </div>;
           })}
           {typing && <div class="bub them night-typing"><span class="txt" aria-label="입력 중">···</span></div>}
