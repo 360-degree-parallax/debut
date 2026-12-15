@@ -557,6 +557,8 @@ export interface FixedState {
   linkDay: number | null;
   /** Codex 첫 주 대본(2026-12-13)으로 시작한 새 저장 = true. 없음(옛 저장 · 시험용 직접 시작) = 예전 소개 · 예전 첫 7일 대화 그대로 */
   script?: boolean;
+  /** 첫 주 본편에서 마지막으로 읽은 장면과 줄. 다시 읽기에는 쓰지 않는다. */
+  reading?: { scene: string; page: number; furthest: number };
   /** 첫 주 대본 분기 칸(문자열만): 고른 답 · 준희 부탁 · 이행 여부 · 먼저 연락한 멤버 · 공식 글 · 회의 선택 등. 없음 = 기본 분기 (core/tutscene.ts) */
   flags?: Record<string, string>;
 }

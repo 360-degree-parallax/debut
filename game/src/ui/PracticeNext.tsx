@@ -41,9 +41,9 @@ function needsHint(){
   try{return localStorage.getItem(hintKey)!=='1';}catch{return true;}
 }
 
-type Props={label:string;repeatable:boolean;next:()=>void;holding:{current:boolean}};
-export function PracticeNext({label,repeatable,next,holding}:Props){
-  const [hint,setHint]=useState(needsHint);
+type Props={chat?:boolean;label:string;repeatable:boolean;next:()=>void;holding:{current:boolean}};
+export function PracticeNext({chat,label,repeatable,next,holding}:Props){
+  const [hint,setHint]=useState(()=>!chat && needsHint());
   const hintVisible=useRef(hint);
   const button=useRef<HTMLButtonElement>(null);
   const latest=useRef(next);
@@ -69,7 +69,7 @@ export function PracticeNext({label,repeatable,next,holding}:Props){
       el.removeEventListener('lostpointercapture',cancel);
     };
   },[repeatable]);
-  return <button ref={button} class="a2-next" aria-label={label} aria-description={repeatable?hintText:undefined}
+  return <button ref={button} class={chat?"chat-opt night-next":"a2-next"} aria-label={label} aria-description={repeatable?hintText:undefined}
     onContextMenu={e=>e.preventDefault()}
     onPointerDown={e=>{
       if(!repeatable || !e.isPrimary || e.button!==0)return;
@@ -90,5 +90,6 @@ export function PracticeNext({label,repeatable,next,holding}:Props){
     onClick={e=>hold.click(e.detail===0)}>
     {repeatable && hint && <span class="a2-hold-hint" aria-hidden="true">{hintText}</span>}
     {label}
+    {chat && <small>{hintText}</small>}
   </button>;
 }

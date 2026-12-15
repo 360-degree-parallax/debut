@@ -1,3 +1,5 @@
+import { PracticeNext } from './PracticeNext';
+import { nightFrame, nightProgress } from './first-night';
 import { dialogueCut } from './StoryArt';
 import {shortIntro,firstContact} from '../core/tutorial-b';
 import {pendingWork} from './work-summary';
@@ -81,12 +83,20 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
     onEnd?.();
     if (t && go) go(t);
   };
-  if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} v={v} run={run} finish={finish} />;
+  if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} session={s.opening ?? s} v={v} run={run} finish={finish} />;
+  const mark = replay ? undefined : s.opening?.t4?.reading;
+  const resume = mark?.scene === v.id ? mark : undefined;
   const art = artFor(v);
   const bgPath = BG[v.art];
   return (
     <VnStage
       key={v.id}
+      initialStep={resume?.page}
+      initialSeen={resume?.furthest}
+      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : page => run(x => {
+        const f = x.opening?.t4;
+        if (f) f.reading = { scene: v.id, page, furthest: Math.max(page, resume?.furthest ?? 0) };
+      })}
       state={s}
       label={lines.map((l) => l.text).join(' ')}
       class={`fw tut ${modal ? 'fw-modal' : ''} ${cls ?? ''}`}
@@ -154,7 +164,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: TutView; run: Run; finish: () => void }) {
+export function FirstNight({ v, run, finish, inline, session }: { session: object; inline?:boolean; v: TutView; run: Run; finish: () => void }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     if(inline)return;
@@ -163,18 +173,45 @@ export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: Tut
     return ()=>node.close();
   },[]);
   const choice = v.choice;
-  const answer = choice?.options.find(o => o.id === choice.picked);
   const log = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(answer ? v.lines.length + 1 : 1);
-  const messages = [...v.lines, ...(answer ? [{ who: 'manager', name: '나', text: answer.label }, ...answer.lines] : []),
-    ...(!choice || answer ? v.after : [])];
-  const shown = inline ? messages : messages.slice(0, count);
-  const last = inline || count >= messages.length;
-  const title = v.id === 'd1.group' ? v.chapter : shown.some(l => l.name === '안준희') ? '안준희' : v.chapter;
+  const holding = useRef(false);
+  const [count, setCount] = useState(() => {
+    const saved = nightProgress.get(session);
+    const start = choice?.picked ? v.lines.length + 1 : 1;
+    return saved?.scene === v.id ? Math.max(start, saved.count) : start;
+  });
+  const { shown, title, answer, incoming, delay, last } = nightFrame(v, count);
+  const [typingAt, setTypingAt] = useState(0);
+  const typing = incoming && typingAt === count;
+  const next = () => {
+    if (last) return;
+    play('pop');
+    setCount(count + 1);
+  };
   useLayoutEffect(() => {
+    nightProgress.set(session, { scene: v.id, count });
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [count, answer?.id]);
-  const next = () => { play('pop'); setCount(c => Math.min(messages.length, c + 1)); };
+  }, [session, v.id, count, typing, last]);
+  useLayoutEffect(() => {
+    if (last) return;
+    let dots: ReturnType<typeof setTimeout>, timer: ReturnType<typeof setTimeout>;
+    const stop = () => { clearTimeout(dots); clearTimeout(timer); };
+    const schedule = () => {
+      stop();
+      if (document.hidden) return;
+      if (incoming) dots = setTimeout(() => setTypingAt(count), delay * .45);
+      timer = setTimeout(() => {
+        if (holding.current || !log.current?.getClientRects().length) schedule();
+        else next();
+      }, delay);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [count, last, delay, incoming]);
   const content=<>
         <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
@@ -186,9 +223,10 @@ export function FirstNight({ v, run, finish, inline }: { inline?:boolean; v: Tut
               <span class="txt">{l.text}</span>
             </div>;
           })}
+          {typing && <div class="bub them night-typing"><span class="txt" aria-label="입력 중">···</span></div>}
         </div>
         <div class="chat-opts">
-          {!last ? <button class="chat-opt" onClick={next}>다음</button>
+          {!last ? <PracticeNext chat label="다음" repeatable next={next} holding={holding}/>
             : choice && !answer ? choice.options.map(o =>
               <button class="chat-opt" key={o.id} onClick={() => {
                 play('choice');

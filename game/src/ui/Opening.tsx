@@ -1,3 +1,4 @@
+import { submitOnEnter } from './start-form';
 import { FirstCounts } from './Review';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 import {F as calendarFixture} from '../game';
@@ -18,7 +19,7 @@ import {
 import { act, R } from '../game';
 import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
 import { StartForm } from './StartForm';
-import { managerNamed, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
+import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face } from './Face';
@@ -62,7 +63,7 @@ export function Prologue({ run }: { run: Run }) {
           <span class="pro-cap">이름</span>
           <input value={name} maxLength={12} placeholder="매니저 이름" aria-label="이름"
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && nameOk) setStep(2); }} />
+            onKeyDown={(e) => { if (submitOnEnter(e) && nameOk) setStep(2); }} />
         </label>
         <div class="pro-field" role="group" aria-label="성별">
           <span class="pro-cap">성별</span>
@@ -88,7 +89,7 @@ export function Prologue({ run }: { run: Run }) {
           <span class="pro-cap">직접 쓰기</span>
           <input value={co} maxLength={R.naming.maxLen + 4} placeholder="회사 이름" aria-label="회사 이름 직접 쓰기"
             onInput={(e) => { setCo((e.target as HTMLInputElement).value); setCoErr(null); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && co.trim()) coOk(); }} />
+            onKeyDown={(e) => { if (submitOnEnter(e) && co.trim()) coOk(); }} />
         </label>
         {coErr && <p class="err small" role="alert">{coErr}</p>}
         <button class="primary big" disabled={!co.trim()} onClick={coOk}>이 이름으로 한다</button>
@@ -419,7 +420,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
               <span class="nm-row">
                 <input value={nm} maxLength={v.name.maxLen + 4} placeholder={v.name.placeholder} aria-label={v.name.placeholder}
                   onInput={(e) => { setNm((e.target as HTMLInputElement).value); setNmErr(null); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+                  onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
                 <button class="primary" disabled={!nm.trim()} onClick={submit}>{v.name.confirm}</button>
               </span>
               {nmErr && <p class="err small" role="alert">{nmErr}</p>}
@@ -465,9 +466,9 @@ const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapt
 /** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 일신기획 도착 → 성별 → SET 2 첫 선택 → 첫 출근. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
-  const [step, setStep] = useState<'a' | 'b'>('a');
+  const second = fixedOf(s)?.reading?.scene === 'd1.pro-b' || !!tutFlags(s)[PRO_ANSWER];
   if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
-  if (step === 'a') return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => setStep('b')} />;
+  if (!second) return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => run(x => { fixedOf(x)!.reading = { scene: 'd1.pro-b', page: 0, furthest: 0 }; })} />;
   return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
 
@@ -480,7 +481,7 @@ function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: st
       <span class="nm-row">
         <input value={nm} maxLength={maxLen + 4} placeholder={placeholder} aria-label={placeholder}
           onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+          onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
         <button class="primary" disabled={!nm.trim()} onClick={submit}>{confirm}</button>
       </span>
       {err && <p class="err small" role="alert">{err}</p>}
@@ -503,7 +504,12 @@ function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroVie
 function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
   const v = fixedIntroView(s)!;
   const f = fixedOf(s)!;
-  const [sub, setSub] = useState<'door' | 'call' | 'callb' | 'skipname'>('door');
+  const [skipName, setSkipName] = useState(false);
+  const scene = f.reading?.scene;
+  const sub = skipName ? 'skipname' : scene === 'd1.call' ? 'call' : scene === 'd1.call-b' ? 'callb' : 'door';
+  const enterCall = (scene: 'd1.call' | 'd1.call-b') => run(x => {
+    fixedOf(x)!.reading = { scene, page: 0, furthest: 0 };
+  });
   const [prof, setProf] = useState<string | null>(null);
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   const named = managerNamed(s);
@@ -518,13 +524,13 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
         <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.door')} run={run} keep hideEnd
           extra={(
             <ol class="choices">
-              <li><button class="choice k-go" onClick={() => setSub('call')}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
-              <li><button class="choice k-back" onClick={() => (named ? run((x) => act.t4.done(x, true)) : setSub('skipname'))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
+              <li><button class="choice k-go" onClick={() => enterCall('d1.call')}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+              <li><button class="choice k-back" onClick={() => (named ? run((x) => act.t4.done(x, true)) : setSkipName(true))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
             </ol>
           )} />
       );
     } else if (sub === 'call') {
-      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call')} run={run} keep controls={named} hideEnd={!named} onEnd={() => setSub('callb')} extra={named ? null : managerField(() => setSub('callb'))} />;
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call')} run={run} keep controls={named} hideEnd={!named} onEnd={() => enterCall('d1.call-b')} extra={named ? null : managerField(() => enterCall('d1.call-b'))} />;
     } else if (sub === 'callb') {
       stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call-b')} run={run} keep onEnd={() => run((x) => act.t4.next(x))} />;
     } else {
