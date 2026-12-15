@@ -41,3 +41,14 @@
   .wrap.app header.hm-head :is(.hm-top,.hm-stats) > button, .hm-head .hm-res .num { font-size:13px; }
   .hm-head .hm-res > * { gap:3px; }
 }
+.hm-head.ux-head .hm-stats {grid-template-columns:minmax(0,1fr) 84px}
+.wrap.app header.hm-head.ux-head .hm-stats > button.hm-res {grid-template-columns:35% 65%}
+.ux-head .hm-res strong {font:700 15px var(--font-num);color:var(--t-day-orange)}
+.hm-head.ux-head .hm-day b {font-family:inherit;font-size:15px;white-space:nowrap}
+.link-tickets {align-self:flex-end;min-height:40px;background:transparent;color:var(--t-text);border:none;padding:4px 16px;font-size:13px}
+@media(max-width:370px){
+ .hm-head.ux-head .hm-day b {font-size:13px}
+ .hm-head.ux-head .hm-day {gap:4px;white-space:nowrap}
+ .hm-head.ux-head .hm-top {grid-template-columns:1fr 69px 65px}
+ .hm-head.ux-head .hm-stats {grid-template-columns:minmax(0,1fr) 76px}
+}
