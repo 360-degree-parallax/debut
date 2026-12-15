@@ -112,7 +112,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:quick?{label:'오늘 일정 2건 편성하고 확인하기',onClick:()=>{
       run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
@@ -121,7 +121,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, top: <>{m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}

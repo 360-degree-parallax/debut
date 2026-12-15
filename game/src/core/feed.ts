@@ -190,6 +190,11 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
   const fs = ensureFeed(st, R);
   const post: FeedPost = { ...p, id: `p${fs.seq++}`, comments: Math.round(p.likes * R.feed.commentRate) };
   fs.posts.push(post);
+  // Keep published personal photos from older saves when the rolling feed drops them.
+  const oldest=fs.posts[0];
+  if(fs.personal && fs.posts.length>R.feed.keep.posts && oldest?.kind==='member' && oldest.personalId && oldest.attachment && !oldest.rx?.pending && oldest.at<=abs(st)){
+    (fs.personal.archive??={})[oldest.id]=oldest;
+  }
   trim(fs.posts, R.feed.keep.posts);
   return post;
 }

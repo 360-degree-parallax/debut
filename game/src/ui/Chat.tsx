@@ -376,9 +376,26 @@ const SkillTag = ({ text }: { text: string }) => (text ? <small class="chat-skil
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
+// 기존 저장본도 실제로 전달된 사진 설명 줄에서만 첨부를 연다.
+export function personalAttachments(tpl:string|undefined,from:string,text:string){
+  if(from==='manager')return [];
+  const frame=(name:string,alt:string)=>({src:'art/link-personal/'+name+'.webp',alt});
+  if(tpl==='personal:S41'&&text.startsWith('사진 3장 ·'))return [
+    {src:'art/pulse/personal/portrait-1.webp',alt:'정면을 본 승재'},
+    frame('S41-2','준희 손이 걸린 채 웃으며 돌아보는 승재'),
+    frame('S41-3','승재만 남긴 정사각형 사진'),
+  ];
+  if(text.startsWith('사진 · ')){
+    if(tpl==='personal:T39')return [frame('T39-1','태건 옆에서 웃다가 고개를 숙인 매니저')];
+    if(tpl==='personal:D33')return [frame('D33-1','눈을 살짝 감은 도하')];
+  }
+  return [];
+}
+
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
+  const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;
   const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';
   const photo=b.kind==='photo' ? attachment(b.thread?.tpl,b.from) ?? storyAttachment(b.thread?.tpl,b.from,b.thread?.vars?.['취미']) : birthdayPhoto(s,b.msg);
@@ -395,6 +412,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: 
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
+        {frames.map(frame=><LinkPhoto key={frame.src} id={frame} who={who} meta={frame.alt}/>)}
         {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
         {pass||captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
