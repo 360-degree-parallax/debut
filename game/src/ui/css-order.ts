@@ -71,3 +71,4 @@ import './weekly-mission.css';
 import './plan-tools.css';
 import './forecast.css';
 import './kit.css';
+import './career-history.css';

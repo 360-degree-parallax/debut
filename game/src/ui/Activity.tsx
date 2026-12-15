@@ -92,19 +92,21 @@ function RankCard({ s, r, close }: { s: GameState; r: WeekRank; close: () => voi
 function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () => void }) {
   const L = ACT_DATA.lines;
   const net = rec.revenue - rec.production;
+  const fans = rec.liveChange && rec.liveChange.core + rec.liveChange.light;
+  const next = rec.next==null ? null : s.calendar?.comebacks.filter(d=>d>rec.end).sort((a,b)=>a-b)[0] ?? rec.next;
   const best = rec.win ? <Rank n={1} /> : rec.bestRank ? <><Rank n={rec.bestRank} />{rec.nominee ? <> (<Rank n={1} /> 후보)</> : ''}</> : '순위 없음';
   return (
     <div class="mbook act-settle">
-      <div class="mb-head"><h2>{rec.debut ? '데뷔 활동' : `${rec.cycle}번째 활동`} 결산</h2><span class="muted small">DAY {rec.comeback + 1} ~ {rec.end + 1}</span></div>
+      <div class="mb-head"><h2>{rec.debut ? '데뷔 활동' : `컴백 활동 · ${rec.cycle}번째 앨범`} 결산</h2><span class="muted small">DAY {rec.comeback + 1} ~ {rec.end + 1}</span></div>
       <div class="mb-sum">
-        <div><span class="muted small">최고 순위</span><b>{best}</b></div>
-        <div><span class="muted small">1위</span><b>{rec.win ? '했다' : '못 했다'}</b></div>
-        <div><span class="muted small">늘어난 팬</span><b class="pos"><Num value={rec.gain.core + rec.gain.light} sign /></b></div>
+        <div><span class="muted small">최고 순위</span><b>{best}</b>{rec.bestWeek&&<small>{rec.bestWeek}주차</small>}</div>
+        <div><span class="muted small">음악방송</span><b>{rec.win?'1위':rec.nominee?'1위 후보':'무대 '+rec.shows+'회'}</b></div>
+        <div><span class="muted small">팬 순증</span><b class={fans==null?'':fans<0?'neg':'pos'}>{fans==null?'—':<Num value={fans} sign/>}</b></div>
       </div>
       <table class="mb-table">
         <tbody>
           <tr><td>팬 수</td><td class="num">코어 <Num value={rec.fans.core} /> · 라이트 <Num value={rec.fans.light} /></td></tr>
-          <tr><td>이번 활동 늘어난 팬</td><td class="num">코어 <Num value={rec.gain.core} sign /> · 라이트 <Num value={rec.gain.light} sign /></td></tr>
+          <tr><td>활동 기간 변화</td><td class="num">{rec.liveChange?<>코어 <Num value={rec.liveChange.core} sign /> · 라이트 <Num value={rec.liveChange.light} sign /></>:'시작 기록 없음'}</td></tr>
           <tr><td>음원</td><td class="num">{ACT_DATA.musicWord[rec.music]}</td></tr>
           <tr><td>여론</td><td class="num">{ACT_DATA.opinionWord[rec.opinion]}</td></tr>
           <tr><td>음방 · 팬싸</td><td class="num">무대 {rec.shows}번 · 팬싸 {rec.fansigns}번</td></tr>
@@ -115,7 +117,7 @@ function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () =
       {rec.concept && <p class="mb-note act-concept"><b>이번 콘셉트 평</b> 「{rec.concept.name}」 · {rec.concept.title} — {rec.concept.text}</p>}
       <p class="mb-note">{rec.producer}</p>
       <p class="mb-note">{rec.win ? L.win : rec.debut ? L.firstNoWin : L.noWin}</p>
-      {rec.next !== null && <p class="mb-note">{(rec.next - s.day) > 0 ? `다음 컴백: ${rec.next - s.day}일 뒤 (DAY ${rec.next + 1})` : ''}</p>}
+      <p class="mb-note">{s.mode==='offseason'?'공백기 · ':''}{next==null?'다음 컴백 미정':'다음 컴백　DAY '+(next+1)+(next>s.day?' · D−'+(next-s.day):'')}</p>
       <div class="mb-foot"><button class="primary wide" onClick={close}>결산 닫기</button></div>
     </div>
   );

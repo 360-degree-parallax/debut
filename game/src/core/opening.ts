@@ -1,3 +1,4 @@
+import { noteMoney } from './ledger';
 import { applyStartValues } from './talk';
 import { points } from './points';
 // 창업 시작 흐름(DEC-076 · 077 · 081, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
@@ -449,6 +450,7 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   if (route === 'street') {
     st.minute += C.street.minutes;
     st.manager.energy = clamp(st.manager.energy - C.street.energy);
+    noteMoney(st, -C.street.cost, '거리 캐스팅', 'casting');
     st.company.balance -= C.street.cost;
     st.manager.xp.scout = (st.manager.xp.scout ?? 0) + C.street.scoutXp;
     return draw(st, route, 1, R, F);
@@ -461,7 +463,8 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   }
   // 오디션: 하루를 다 씀 → 바로 밤
   const n = withRng(st, (rng) => rng.int(C.audition.count[0], C.audition.count[1]));
-  st.company.balance -= C.audition.fee;
+  noteMoney(st, -C.audition.fee, '오디션', 'casting');
+    st.company.balance -= C.audition.fee;
   st.manager.energy = clamp(st.manager.energy - C.audition.energy);
   st.manager.xp.scout = (st.manager.xp.scout ?? 0) + C.audition.scoutXp;
   st.queue = [];

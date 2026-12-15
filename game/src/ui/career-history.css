@@ -1,0 +1,7 @@
+.career-log {font-size:13px;line-height:1.55;padding:10px 0;overflow-wrap:anywhere;word-break:keep-all;font-variant-numeric:tabular-nums}
+.career-log p{margin:5px 0}
+.career-log summary{cursor:pointer;padding:12px 0;font-weight:650;min-height:44px}
+.career-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
+.career-weeks>div{background:color-mix(in srgb,currentColor 6%,transparent);padding:8px 1px;border-radius:5px}
+.career-weeks b{display:block;font-size:12px}
+.career-weeks small{opacity:.75}

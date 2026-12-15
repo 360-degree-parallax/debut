@@ -1,3 +1,4 @@
+import { MonthRecap } from './CareerHistory';
 import {availableSong} from '../core/one-song';
 import {OneSong} from './OneSong';
 import { useBack } from './navigation';
@@ -129,7 +130,7 @@ export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHom
         {tab === 'task' && <TaskTab s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
-        {tab === 'rec' && <RecordsTab s={s} />}
+        {tab === 'rec' && <>{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} /></>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
     </section>
