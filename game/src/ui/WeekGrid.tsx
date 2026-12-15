@@ -63,7 +63,7 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore(w.plan);
   if(!pick)return <div class={'wg'+((pm||fixedAM||s.day===2&&s.firstWeek08?.day3==='plan')&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
-    <header><b>{careerCalendar(s,R).label}　{w.week?missionName(w):guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
+    <header><b>{w.week===0?'1주차':careerCalendar(s,R).label}　{w.week?missionName(w):guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
     {w.week>0&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
     {split&&s.day>=2&&<div class="we-rail" aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} class={i<filled?'lit':''}/>)}</div>}
     {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
@@ -74,10 +74,10 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
     {pm&&!w.jobs.length&&<small>오전 합동 연습을 마쳤어요. 오후에는 원하는 일정을 하나 골라 보세요.</small>}
     {fixedAM&&w.jobs.length>0&&<small>오후 일정은 오전 연습을 마친 뒤에 정해요.</small>}
     {guided&&w.jobs.length<2&&<small>{!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'}</small>}
-    {guide&&s.day===0&&!w.jobs.length&&<Spotlight target='.wg .current button[data-half="am"]' label="오전 일정 고르기"/>}
-    <div class="wg-row wg-label"><span>DAY</span><span>오전</span><span>오후</span></div>
+    {guide&&s.day===0&&!w.jobs.length&&<Spotlight target='.wg .current button[data-half="am"]' label="1주차 · 월요일 오전 고르기"/>}
+    <div class="wg-row wg-label"><span>요일</span><span>오전</span><span>오후</span></div>
     {days.map((rows,day)=><Fragment key={day}>{split&&day===5&&s.day>=2&&<div class="we-offline">매니저 휴무<small>개인 시간은 당일 선택</small></div>}<div class={'wg-row '+(day===today?'current':'')}>
-      <b>{String(w.week*7+day+1).padStart(2,'0')}<small>{'월화수목금토일'[weekday(w.week*7+day,calOf(s,F))]+(day===today?'·오늘':'')}</small></b>
+      <b aria-current={day===today?'date':undefined}>{'월화수목금토일'[weekday(w.week*7+day,calOf(s,F))]}<small>{day===today?'오늘':String(w.week*7+day+1).padStart(2,'0')}</small></b>
       {halves.map(half=>{
         if(split&&day>=5){
           if(s.day<2)return <div key={half} class="fw8-personal">개인 일정</div>;
