@@ -1,12 +1,15 @@
 import { TakeReplay } from './MemberTakes';
-import type { Member } from '../core/model';
+import {completed} from './work-summary';
+import {points} from '../core/points';
+import {RULES} from '../core/config';
+import type { Member, GameState } from '../core/model';
 import type { Promotion } from '../core/first-takes';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import { BodySprite } from './BodySprite';
 import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
-import { practiceMeter, type practiceRows } from './practice-result';
+import { practiceMeter, practiceRows } from './practice-result';
 import './practice-result.css';
 
 type Row = ReturnType<typeof practiceRows>[number];
@@ -26,6 +29,7 @@ export function PracticeMember({ row, member, promotion, first=false }: { row: R
       <strong>{row.name}</strong><Stat stat={row.top} />
       {promotion&&<em class="ft-badge">등급 상승</em>}
     </summary>
+    <GainLine row={row}/>
     {expanded && hasArt(bodyMotionPath(row.id,'signature')) && <BodySprite id={row.id} signature scale={2} className="pr-motion" />}
     {expanded&&promotion&&member&&<TakeReplay m={member} p={promotion} first={first}/>}
     <div class="pr-list">
@@ -58,4 +62,26 @@ export function PracticeMember({ row, member, promotion, first=false }: { row: R
       {row.stats.filter(x => !row.skills.some(skill => skill.label === x.label)).map((stat, i) => <Stat key={i} stat={stat} />)}
     </div>
   </details>;
+}
+
+// 완료 카드의 시작값을 쓴다. 다음 업무까지 반영된 현재 점수로 지난 연습을 역산하지 않는다.
+function GainLine({row}:{row:Row}){
+  const {change,label,value}=row.top;
+  const before=points(change.from!,RULES),after=before+value;
+  const meter=practiceMeter(after,value);
+  return <div class="brief-gain">
+    <span>{row.name}</span><span>{label}</span>
+    <span class="brief-track" aria-hidden="true"><i style={{width:meter.start+'%'}}/><b style={{width:(meter.width-meter.start)+'%'}}/></span>
+    <span>{before} → {after}</span><strong>+{value}</strong>
+  </div>;
+}
+export function PracticeGains({s,live=false}:{s:GameState;live?:boolean}){
+  const last=completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/)).at(-1);
+  if(!last)return null;
+  const rows=practiceRows(last.id,s.members,last.changes);
+  if(!rows.length)return null;
+  return <div class="brief-gains" key={last.id}>
+    <small>{live?'앞선 연습':'마지막 연습'} · {last.title.split(' — ')[0]}</small>
+    {rows.map(row=><GainLine key={row.id} row={row}/>)}
+  </div>;
 }

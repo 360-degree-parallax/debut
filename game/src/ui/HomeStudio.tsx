@@ -1,3 +1,6 @@
+import {Sheet,Button} from './kit';
+import {cameraChoices,cameraLog} from '../core/day3-practice';
+import {cameraSlot} from '../core/studio';
 import {firstPlan} from './home-room';
 import {firstTeam,storyPath} from './StoryArt';
 import {activityArt} from '../core/activity-art';
@@ -40,6 +43,7 @@ export interface HomeCommon {
 export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommon }) {
   const [bonus,readBonus]=useState<string|null>(null);
   const [showPractice, setShowPractice] = useState(false);
+  const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
@@ -74,10 +78,14 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s, R, 'd1.rehearsal') : null;
-  const startDay = () => {
+  const key=preflight(s,w,R).key;
+  const startDay = (film?:boolean) => {
+    if(cameraSlot(s,w,R)&&film===undefined){askCamera(key);return}
+    askCamera('');
     run((x) => {
       const ww = draft(x, R);
-      if (launch(x, ww, R, true)) {
+      if(film!==undefined&&preflight(x,ww,R).key!==cameraKey)return;
+      if (launch(x, ww, R, true, film)) {
         if (practice) act.tut.done(x, practice.id);
         act.start(x);
       }
@@ -130,6 +138,14 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   return <><HomeScreen {...props} />
     {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
+    {cameraKey&&cameraKey===key&&cameraSlot(s,w,R)&&<Sheet class="pf42" label="단체 인사" onDismiss={()=>askCamera('')}>
+      <h2>단체 인사</h2>
+      <div class="pf-inner">
+        {cameraLog(s,0).slice(-6).map(l=><p>{l.who&&<b>{l.who}　</b>}{l.text}</p>)}
+        <div class="st-call">{[false,true].map(film=><Button onClick={()=>startDay(film)}>{film?cameraChoices().yes:cameraChoices().no}</Button>)}</div>
+      </div>
+      <button onClick={()=>askCamera('')}>일정으로 돌아가기</button>
+    </Sheet>}
     {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
       const row=timetable(w.jobs,R)[i];show(false);
       setEditor({index:i,half:row?.half??'am'});

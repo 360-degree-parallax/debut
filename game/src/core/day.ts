@@ -1,3 +1,4 @@
+import {answerCheckIn} from './studio';
 import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
 import {attachDuo} from './duo';
@@ -131,6 +132,11 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     st.minute += step;
     left -= step;
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
+    if(c?.day===st.day&&c.cameraRow!==undefined&&c.cameraPlan!==undefined&&!c.answer&&st.minute>=c.at){
+      const answer=c.cameraPlan;
+      delete c.cameraPlan;
+      if(!answerCheckIn(st,R,answer))break;
+    }
     if (st.minute >= st.running.endsAt) {
       const before = snapshot(st, R);
       const work = readWork(st, st.running.order, R);
