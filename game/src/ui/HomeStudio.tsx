@@ -150,9 +150,10 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       </div>
       <button onClick={()=>askCamera('')}>일정으로 돌아가기</button>
     </Sheet>}
-    {confirm&&<Preflight s={s} close={()=>show(false)} edit={(i,day=s.day%7)=>{
-      const row=timetable(dayJobs(w,day),R)[i];show(false);
-      setEditor({day,index:i,half:row?.half??'am'});
+    {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
+      const {index,day}=typeof i==="number"?{index:i,day:s.day%7}:i;
+      const row=timetable(dayJobs(w,day),R)[index];show(false);
+      setEditor({day,index,half:row?.half??'am'});
     }} start={key=>{
       const current=preflight(s,draft(s,R),R);
       if(current.key!==key||current.reason){show(true);return}
