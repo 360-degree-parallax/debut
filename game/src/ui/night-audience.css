@@ -31,3 +31,14 @@
 .wrap.app .ws.night .aud h3{color:var(--t-text);font-weight:700}
 .wrap.app .ws.night button.ws-row{min-height:46px}
 .wrap.app .ws.night .aud .aud-axis{font-variant-numeric:tabular-nums}
+.aud-follow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:14px}
+.aud-follow b{font-size:19px}
+.aud-follow span:last-child{margin-left:auto;font-size:13px;color:var(--orange)}
+.aud-history{font-size:13px;border-block:1px solid var(--edge)}
+.aud-history>summary{color:#c1c0ca;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.aud-history>summary::-webkit-details-marker{display:none}
+.aud-history>summary:after{content:'＋';font-size:16px}
+.aud-history[open]>summary:after{content:'−'}
+.aud-history .aud-head{margin:0;border:none;padding:0 0 6px}
+.aud-history .aud-value b{font-size:17px}
+.aud-history .aud-value span{color:inherit}

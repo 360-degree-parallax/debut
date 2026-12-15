@@ -12,7 +12,7 @@ import type {SchedSlot} from './home-view';
 import './home-room.css';
 
 type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;open:(x:SchedSlot)=>void;
-  art:string[];urgent?:ComponentChildren;preview:boolean;paused:boolean};
+  duo?:ComponentChildren;art:string[];urgent?:ComponentChildren;preview:boolean;paused:boolean};
 
 function StudioTalk({s,paused}:{s:GameState;paused:boolean}){
  const intro=yesterday(s);
@@ -42,7 +42,7 @@ function StudioTalk({s,paused}:{s:GameState;paused:boolean}){
    const timer=setInterval(()=>{if(!document.querySelector('dialog[open]')&&!reduced)next()},5500);
    return ()=>{clearTimeout(end);clearInterval(timer)};
  },[index,line,paused,hidden,reduced]);
- const x=pos*25+12.5;
+ const x=pos*24+14;
  const motion=(actor:string)=>{
    const m=s.members.find(m=>m.id===actor);
    if(m&&band3(m.state.stamina,R.bandEdges)==='낮음')return 'rest';
@@ -61,7 +61,7 @@ function StudioTalk({s,paused}:{s:GameState;paused:boolean}){
  </section>
 }
 
-export function HomeRoom({s,slots,weekly,open,art,urgent,preview,paused}:Props){
+export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Props){
  const [sheet,show]=useState('');
  const [peek,select]=useState(false);
  const touch=useRef<number|null>(null);
@@ -87,6 +87,7 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,preview,paused}:Props){
    })}</div>
    <div class="h6-label"><span>현재 체력</span><span>이름을 눌러 일정 확인　›</span></div>
    {urgent}
+   {duo}
    <div class="h6-label"><strong>오늘의 업무</strong><button data-home-weekly onClick={weekly}>주간 일정　›</button></div>
    <div class="hm-slots h6-agenda"><button class={'h6-card hm-hero hm-slot '+(a.title?'filled':'empty')} data-slot={a.slot} onClick={()=>click(a)}
      style={{backgroundImage:'url('+portraitUrl(art[active]!)+')'}}

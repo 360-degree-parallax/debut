@@ -149,7 +149,13 @@ export function ResSheet({ s, res, onClose, extra }: { s: GameState; res: ResVie
 
 // ── 대표 사건 ────────────────────────────────────────────
 export function HeroCard({ hero, onOpen }: { hero: HeroView; onOpen: () => void }) {
-  const live = hero.kind === 'incident' || hero.kind === 'offer';
+  if(hero.kind==='offer')return <button type="button" class="hm-hero k-offer hm-proposal" data-hero="offer" onClick={onOpen}>
+    <span class="hm-proposal-meta"><span>{hero.stamp}</span><small>{hero.kicker}</small></span>
+    <b>{hero.title}</b>
+    {hero.net&&<span class="hm-proposal-value">{hero.net}</span>}
+    <i aria-label={HT.hero.enter}><Ico d={ICON.arrow}/></i>
+  </button>;
+  const live = hero.kind === 'incident';
   return (
     <button type="button" class={`hm-hero k-${hero.kind}`} data-hero={hero.kind} onClick={onOpen} style={hero.art ? { backgroundImage: `url("${portraitUrl(hero.art)}")` } : undefined}>
       {hero.stamp && <span class="hm-stamp">{hero.stamp}</span>}
@@ -242,7 +248,7 @@ export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: '
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
-  room?:{art:string[];preview:boolean;paused:boolean};
+  room?:{duo?:ComponentChildren;art:string[];preview:boolean;paused:boolean};
   cameraRequest?:()=>void;
   hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
