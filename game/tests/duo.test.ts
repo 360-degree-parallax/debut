@@ -55,14 +55,15 @@ it('상한에서 잘린 실제 성장량과 최초 등급 승급을 함께 기�
  const s=setup(),m=s.members.find(m=>m.id==='T20')!;
  m.skills.vocal=9.5;m.potential.ceiling.vocal=10;
  const event=ev(s.day);
+ s.duo=[{id:'준02',event:'before',day:6,gains:[]}];
  s.studio!.duo={id:'준03',uid:'a',day:s.day};
  event.deltas.push({kind:'skill',skill:'vocal',member:m.id,by:.4});
- attachDuo(s,'b',event,R);expect(s.duo).toBeUndefined();
+ attachDuo(s,'b',event,R);expect(s.duo).toHaveLength(1);
  attachDuo(s,'a',event,R);applyEvent(s,event,R);
- expect(s.duo![0]!.gains[0]).toMatchObject({regular:4,bonus:1});
+ expect(s.duo!.at(-1)!.gains[0]).toMatchObject({regular:4,bonus:1});
  expect(m.skills.vocal).toBe(10);
  expect(s.firstTakes?.T20?.promotions.some(p=>p.skill==='vocal'&&p.after===100)).toBe(true);
- expect(s.duo![0]!.discovered).toBeUndefined();
+ expect(s.duo!.at(-1)!.discovered).toBeUndefined();
 });
 it('40편 원고, 12방향, 22편 성장과 선행 장면의 도달 가능성',()=>{
  expect(scenes).toHaveLength(40);
@@ -70,7 +71,11 @@ it('40편 원고, 12방향, 22편 성장과 선행 장면의 도달 가능성',(
  expect(scenes.filter(x=>x.rewards.length)).toHaveLength(22);
  expect(scenes.flatMap(x=>x.lines)).toHaveLength(472);
  const s=setup();
- for(let day=7;day<84;day++){
+ for(let day=7;day<755;day++){
+   if(day===83){
+     expect(s.duo).toHaveLength(16);
+     s.company.debutDay=83;
+   }
    s.day=day;
    const pick=planDuo(s,[routine(),job('field_shoot')],R);
    if(!pick)continue;
