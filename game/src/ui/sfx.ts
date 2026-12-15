@@ -7,7 +7,7 @@
 //   tap     = 종 E6 하나, 배음 약하게, 40ms 감쇠 + 아주 작은 볼륨(부드러운 눌림 틱)
 //   select  = 대역 통과 노이즈 60ms(종이 튕김, 2.4k→1.2k 쓸어내림) + 나무 클릭(사인 220Hz→110Hz 25ms)
 //   send    = 하이패스 노이즈를 밴드패스 800→3200Hz로 쓸어 올림 180ms(공기 같은 위쪽 스윕) + 아주 약한 종 A5
-//   receive = 은 종 두 음 E5 → G#5(장3도 위), 90ms 간격, 각 220ms 감쇠
+//   receive = LINK 말풍선 두 번 D5 → A5, 105ms 간격
 //   notify  = 종 두 번 B4 · B4(조금 낮고 존재감 큼, 배음 더 큼) 110ms 간격 + 짧은 리버브 꼬리
 //   success = 종 상승 3화음 C5 → E5 → G5(60ms 간격), 마지막 음이 길게 울림
 //   great   = 종 C5 E5 G5 C6 E6 빠른 아르페지오 + 고음 배음(디튠 두 겹으로 반짝임) + 대역 노이즈 반짝 꼬리, 약 900ms
@@ -25,7 +25,7 @@
 //   클릭(sfx-map.ts 규칙): 아래 탭 page · 작은 탭 tap · 고르기 select · 선택지 choice · 중요 선택 choiceKey · 닫기 close · 뒤로 back · 열기 open
 //     잠긴 것 locked · 일정 넣기 slotPut · 일정 빼기 slotRemove · 업무 카드 cardFlip · 결재 · 확정 stamp · 상점 사기 coin · 하루 시작 버튼 whoosh
 //     켜고 끄는 스위치 toggleOn/toggleOff · 글 입력 keytap · 그 밖의 버튼 tap
-//   상태가 바뀔 때(sfx-watch.ts): 전화 ring · 새 톡 buzz · 등급 오름 rankUp · 데뷔 trophy · 단계 오름 levelUp · 새로 열림 unlock · 목표 이룸 reward
+//   상태가 바뀔 때(sfx-watch.ts): 전화 ring · LINK receive · PULSE pulseAlert · POST postAlert · 등급 오름 rankUp · 데뷔 trophy · 단계 오름 levelUp · 새로 열림 unlock · 목표 이룸 reward
 //     새 주 weekStart · 새 날 dayStart · 밤 dayEnd · 기력 체력 낮음 warn · 실력 · 컨디션 오름 statUp 내림 statDown · 호감도 신뢰도 오름 relUp 내림 relDown · 돈 늘어남 coin
 //   화면 안에서 직접(play 호출): 평가 great fail · 사건 창 notify · 새 창 open · 월말 노트 page coin moment · 톡 send receive · 하루 결과 등급 소리
 //   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
@@ -35,7 +35,7 @@ import { playbackSession } from './audio-files';
 import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
 
 export const SFX_NAMES = [
-  'tap', 'select', 'send', 'receive', 'notify', 'success', 'great', 'fail', 'coin', 'page', 'moment',
+  'tap', 'select', 'send', 'receive', 'pulseAlert', 'postAlert', 'notify', 'success', 'great', 'fail', 'coin', 'page', 'moment',
   'choice', 'choiceKey', 'locked', 'toggleOn', 'toggleOff', 'open', 'close', 'back', 'error', 'pop', 'keytap', 'whoosh', 'tick',
   'slotPut', 'slotRemove', 'cardFlip', 'shine', 'shutter', 'stamp',
   'statUp', 'statDown', 'rankUp', 'levelUp', 'relUp', 'relDown', 'reward', 'unlock', 'trophy',
@@ -44,7 +44,7 @@ export const SFX_NAMES = [
 export type SfxName = (typeof SFX_NAMES)[number];
 /** 개발자 도구 미리 듣기용 한국어 이름(화면에 숨김 값 없음). */
 export const SFX_LABEL: Record<SfxName, string> = {
-  tap: '누름', select: '고름', send: '보냄', receive: '받음', notify: '알림', success: '성공', great: '대성공', fail: '실패', coin: '돈', page: '넘김', moment: '순간',
+  tap: '누름', select: '고름', send: '보냄', receive: 'LINK 수신', pulseAlert: 'PULSE 수신', postAlert: 'POST 수신', notify: '알림', success: '성공', great: '대성공', fail: '실패', coin: '돈', page: '넘김', moment: '순간',
   choice: '선택지', choiceKey: '중요 선택', locked: '잠김', toggleOn: '켬', toggleOff: '끔', open: '열기', close: '닫기', back: '뒤로', error: '안 됨', pop: '말풍선', keytap: '타자', whoosh: '전환', tick: '시간',
   slotPut: '일정 넣기', slotRemove: '일정 빼기', cardFlip: '카드 뒤집기', shine: '은박 반짝', shutter: '셔터', stamp: '결재 도장',
   statUp: '오름', statDown: '내림', rankUp: '등급 오름', levelUp: '단계 오름', relUp: '관계 오름', relDown: '관계 내림', reward: '보상', unlock: '새로 열림', trophy: '1위 · 시상',
@@ -57,7 +57,7 @@ export const SFX_LABEL: Record<SfxName, string> = {
 export const SFX_TRIM_DB: Record<SfxName, number> = {
   keytap: 23.1, tick: 15.7,
   tap: 16.8, select: 6.9, send: 6.2, page: 3.6, choice: -2.1, locked: 3.6, toggleOn: 4.4, toggleOff: 7.9, open: 9.5, close: 8.4, back: 12.4, error: 7.8, pop: 10.5, whoosh: 5.2, slotPut: 3.4, slotRemove: 11.3, cardFlip: 8.9, shutter: 9.2,
-  receive: 0.1, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
+  receive: -0.8, pulseAlert: 2.1, postAlert: 0.8, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
   notify: 2.4, success: 0.6, fail: -1.5, choiceKey: -1.3, rankUp: -2.5, levelUp: -3.2, reward: 1.2, unlock: -0.2, dayStart: -1.2, dayEnd: 0.3, weekStart: -1.1, cheer: 3.6,
   great: -0.3, trophy: -3.7, moment: -4.3,
 };
@@ -227,9 +227,23 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
     noise(c, o, t, 0.18, 'bandpass', 800, 3200, 0.2, 1.2, 0.35, 0.05);
     bell(c, o, t + 0.1, N.A5, { g: 0.07, dec: 0.12, send: 0.5, amps: [1, 0.15, 0.04] });
   }],
-  receive: [380, (c, o, t) => {
-    bell(c, o, t, N.E5, { g: 0.34, dec: 0.22, pan: -0.15 });
-    bell(c, o, t + 0.09, N.GS5, { g: 0.32, dec: 0.26, pan: 0.15 });
+  // LINK · 가볍게 위로 튀는 말풍선. 둘째 음에만 짧은 유리 울림을 남긴다.
+  receive: [320, (c, o, t) => {
+    tone(c, o, t, 475, N.D5, 0.102, 0.43, { attack: 0.006, send: 0.13 });
+    tone(c, o, t + 0.105, 795, N.A5, 0.18, 0.37, { attack: 0.006, send: 0.2 });
+    bell(c, o, t + 0.11, N.A5, { g: 0.11, dec: 0.17, amps: [1, 0.15, 0.025], send: 0.23 });
+  }],
+  // PULSE · 높은 세 음이 한 번 굴러서 가라앉는다. 가운데 음은 약박.
+  pulseAlert: [390, (c, o, t) => {
+    bell(c, o, t, N.C6, { g: 0.26, dec: 0.12, pan: -0.18, amps: [1, 0.19, 0.035] });
+    bell(c, o, t + 0.065, N.E6, { g: 0.19, dec: 0.11, pan: 0.18, amps: [1, 0.12, 0.02] });
+    bell(c, o, t + 0.155, N.G5, { g: 0.3, dec: 0.22, send: 0.48, amps: [1, 0.22, 0.04] });
+  }],
+  // POST · 종이가 들어오는 마찰음 뒤에 낮은 도착음 한 번.
+  postAlert: [490, (c, o, t) => {
+    noise(c, o, t, 0.145, 'bandpass', 3200, 950, 0.23, 0.72, 0.07, 0.026);
+    tone(c, o, t + 0.115, 255, 158, 0.06, 0.26, { lp: 650, send: 0.05 });
+    bell(c, o, t + 0.12, N.G4, { g: 0.36, dec: 0.35, ratios: [1, 2, 3.01], amps: [1, 0.42, 0.16], send: 0.23 });
   }],
   notify: [480, (c, o, t) => {
     bell(c, o, t, N.B4, { g: 0.42, dec: 0.2, send: 0.6, amps: [1, 0.5, 0.2] });

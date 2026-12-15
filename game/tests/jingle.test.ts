@@ -65,6 +65,8 @@ describe('징글 고르기(순간 → 징글)', () => {
     expect(jingleFor(a, n)).toBe('day-end');
     const m = clone(a); m.news = a.news + 1;
     expect(jingleFor(a, m)).toBe('news');
+    m.base.alerts.pulseAlert.push('msg:scoop');
+    expect(jingleFor(a, m)).toBeNull();
   });
   it('높은 것이 먼저: 데뷔 카드는 새 날 · 결과 · 소식보다 앞', () => {
     const a = base();
