@@ -511,7 +511,12 @@ function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; cho
 
 // ── 오늘 ───────────────────────────────────────────
 function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[]; home: HomeLinks }) {
-  if(firstWeekend(s))return <Weekend08 s={s} run={run} openRoom={home.goRoom}/>;
+  if(firstWeekend(s)){
+    const weekend=s.firstWeek08?.weekend;
+    const slot=weekend?.day===s.day&&weekend.pm?'night':'morning';
+    if(tutPick(s,R,slot))return <section class="today pane pane-today is-scene"><TutPlay s={s} run={run} go={goFw} slot={slot}/></section>;
+    return <Weekend08 s={s} run={run} openRoom={home.goRoom}/>;
+  }
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();

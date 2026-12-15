@@ -101,8 +101,8 @@ it('수요일 파일 뒤 인사, 목요일 선택 시 도하의 질문은 한 �
  const lines=morning.lines.map(l=>l.text);
  expect(lines[0]).toMatch(/아니라,$/);
  expect(lines[1]).toMatch(/^얘가 흉내 내는/);
- expect(lines.filter(t=>t.includes('방 이름'))).toHaveLength(1);
- expect(lines).toContain('그때 단톡방에 알림이 연달아 떴다.');
+ expect(lines).toContain('그때 단톡방에 두 줄이 올라왔다. 방 이름을 먼저 확인했다.');
+ expect(lines.some(t=>t.includes('다섯 명이었다.'))).toBe(true);
  takeDohaStory(s,R);
  expect(tutPick(s,R,'morning')?.id).toBe('b.drama');
  act.tut.done(s,'b.drama');

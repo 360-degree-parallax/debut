@@ -19,21 +19,34 @@ function wednesday(early:boolean){
  beginCameraDay(s,R);beginCameraDay(s,R);
  return s;
 }
-it.each([true,false])('수요일 요청 → 실행 중 카메라 선택 %s → 퇴근 6줄',film=>{
+it.each([true,false])('수요일 요청 → 실행 중 카메라 선택 %s → 촬영 후속과 퇴근',film=>{
  let s=wednesday(film);
+ if(film){
+   const alarm=tutPick(s,R,'morning')!;
+   expect(alarm.id).toBe('d3.time-a');
+   expect(alarm.lines).toHaveLength(32);
+   expect(alarm.after).toHaveLength(7);
+   expect(act.tut.done(s,alarm.id)).toBe(true);
+ }
  expect(tutPick(s,R,'morning')).toBeNull();
  const links=s.chat?.threads.filter(t=>t.id==='intro:d3.time-a')??[];
  expect(links).toHaveLength(film?1:0);
  if(film){
-   expect(links[0]?.lines).toHaveLength(5);
-   expect(links[0]?.read).toBe(false);
-   expect(links[0]?.at).toBe(2*1440+462);
+   expect(links[0]?.lines).toHaveLength(4);
+   expect(links[0]?.read).toBe(true);
+   expect(links[0]?.at).toBe(2*1440+543);
  }
  expect(launch(s,draft(s,R),R,true)).toBe(false);
  s.firstWeek08!.day3='files';
  s=deserialize(serialize(s));
  const v=tutPick(s,R,'morning')!;
- expect(v.lines).toHaveLength(8);expect(v.lines.at(-1)?.text).toBe('누가요?');expect(v.choice).toBeNull();
+ expect(v.lines).toHaveLength(17);
+ expect(v.lines.slice(-3).map(l=>l.text)).toEqual(['누가요?','지금 나한테 몇 초냐고 물어본 사람.','제 거 따로 보실래요?']);
+ expect(v.choice?.options).toHaveLength(2);
+ const option=film?'1':'2';
+ expect(act.tut.choose(s,v.id,option)).toBe(true);
+ s=deserialize(serialize(s));
+ expect(tutPick(s,R,'morning')?.choice?.options.find(o=>o.id===option)?.lines).toHaveLength(7);
  act.tut.done(s,v.id);
  expect(cameraBonus(s,R).choice?.options).toHaveLength(2);
  expect(tutPick(s,R,'morning')).toBeNull();
@@ -59,7 +72,10 @@ it.each([true,false])('수요일 요청 → 실행 중 카메라 선택 %s → �
  expect(tutFlags(s)['d1.greet']).toBe(film?'B':'A');
  act.finishAll(s);
  expect(s.phase).toBe('night');
- expect(tutPick(s,R,'night')?.lines).toHaveLength(6);
+ const night=tutPick(s,R,'night')!;
+ expect(night.lines.length).toBeGreaterThanOrEqual(6);
+ expect(night.lines.some(l=>l.text.includes('문은 괜찮았다'))).toBe(film);
+ expect(night.lines.at(-6)?.text).toContain('퇴근 직전');
  act.tut.done(s,'d3.night');
  expect(tutPick(s,R,'night')).toBeNull();
 });
@@ -74,6 +90,7 @@ it('일정이 개인 업무뿐이면 단체 인사나 촬영 결과가 생기지
 });
 it('HOME 두 칸 안에 같은 시간대의 후속 업무도 시간순으로 모두 표시',()=>{
  const s=wednesday(true);
+ act.tut.done(s,'d3.time-a');
  const jobs=[routine(),{task:'care_talk',approach:'listen',members:['T01']},{task:'co_report',approach:'plain',members:[]}];
  const slots=slotsFromJobs(s,R,jobs,taskMinutes);
  expect(slots).toHaveLength(2);
@@ -86,6 +103,7 @@ it('HOME 두 칸 안에 같은 시간대의 후속 업무도 시간순으로 모
 
 it.each(['yes','no'])('조기 입실 후 촬영 실패 시 재촬영 %s, 중복 선택 방지',id=>{
  let s=wednesday(true);
+ act.tut.done(s,'d3.time-a');
  act.tut.done(s,'d3.files');
  expect(launch(s,{...draft(s,R),jobs:[routine()]},R,true)).toBe(true);
  act.start(s);act.finishAll(s);answerCheckIn(s,R,true);

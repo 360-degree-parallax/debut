@@ -18,10 +18,13 @@ export function sundayEvening(s:GameState){
 export function deliverTicket(s:GameState){
   if(!sundayEvening(s)||ticketThread(s))return;
   const at=s.day*1440+s.minute;
+  // 이미 준희와 다음 주 출근 얘기를 나눴다면 정기권만 이어서 보낸다.
+  const flags=s.opening?.t4?.flags;
+  const follow=!!(flags?.['s:d7.call']||flags?.['s:d7.link']);
   ensureChat(s).threads.push({
     id:ticketId,tpl:ticketId,room:'T20',members:['T20'],kind:'member',at,
-    lines:[{from:'T20',text:script.question,at}],
-    turn:-1,status:'done',chosen:[],read:false,vars:{}
+    lines:[{from:'T20',text:follow?script.intro.at(-1)!.text:script.question,at}],
+    turn:-1,status:'done',chosen:[],read:false,vars:follow?{follow:'1'}:{}
   });
 }
 
@@ -29,7 +32,7 @@ export function openTicket(s:GameState){
   const t=ticketThread(s);
   if(!sundayEvening(s)||!t||t.lines.length!==1)return;
   t.read=true;
-  t.lines.push(...script.intro.map(l=>({...l,at:t.at})),
+  t.lines.push(...(t.vars.follow?[]:script.intro.map(l=>({...l,at:t.at}))),
     {from:'T20',kind:'photo',text:script.photo,at:t.at});
 }
 

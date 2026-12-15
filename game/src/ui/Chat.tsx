@@ -290,12 +290,12 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
-              {sunThread&&b.key===ticketId+'#'+(sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
+              {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
               {b.meta===pollId ? <SaturdayPoll s={s} run={run} onVote={()=>setVotedHere(true)}/> :
               <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />}
               {b.msg && choicesFor(b.key)}
-              {pendingTicket&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
+              {pendingTicket&&!sunThread?.vars.follow&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
               {pendingTicket&&b.thread?.id===ticketId&&b.kind==='photo'&&<>
                 <div class="sunday-inner">{sunday.after.map(line=><p key={line}>{line}</p>)}</div>
                 <TicketAnswers run={run}/>

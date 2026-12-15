@@ -11,25 +11,28 @@ export function cameraChoices(){
 export function cameraLog(s:GameState,start:number,answer?:'yes'|'no'){
   const sc=tutScene('d1.greet')!;
   const line=(l:TutLine)=>{
-    const who=l.who==='manager'?'나':l.who==='all'?'전원':s.members.find(m=>m.id===l.who)?.name;
+    const who=l.who==='ceo'?'대표':l.who==='manager'?'나':l.who==='all'?'전원':s.members.find(m=>m.id===l.who)?.name;
     return (who?who+':':'')+l.text.replace('{그룹}',s.group.name);
   };
   const flags=tutFlags(s);
-  const early=flags['junhee.in']?[line(tutScene('d3.time-a')!.lines[7]!)]
+  const early=flags['junhee.in']?tutScene('d3.time-a')!.lines.slice(7).map(line)
     :flags['junhee.ans']==='front'?tutScene('d3.front')!.lines.map(line):[];
   const rows:PracticeLine[]=timedLines(start,s.manager.name,[
     {at:1,lines:early},
     {at:17,lines:['안준희:그럼 우리 다 같이 하나 찍어요.',...sc.lines.slice(1,6).map(line)]},
-    {at:26,lines:[...sc.lines.slice(6,14),...sc.lines.slice(17)].map(line)}
+    {at:26,lines:sc.lines.slice(6).map(line)}
   ],29);
   if(!answer)return rows;
   const film=answer==='yes',option=sc.choice!.options[film?1:0]!;
   const after=sc.after!;
   rows.push({at:start+29,who:s.manager.name,text:option.label,kind:'receipt'});
   rows.push(...timedLines(start,s.manager.name,[
-    {at:29,lines:(option.lines??[]).filter((_,i)=>film?i!==8:i!==0).map(line)},
-    {at:34,lines:['진태건:둘, 셋!',...after.slice(1,5).map(line)]},
-    {at:44,lines:film?after.slice(10).map(line):[]}
+    {at:29,lines:(option.lines??[]).map(line)},
+    {at:34,lines:after.filter(l=>!l.when).map(line)},
+    {at:44,lines:film?[
+      ...after.filter(l=>l.when==='f:d1.greet=B').map(line),
+      ...tutScene('d3.files')!.lines.filter(l=>l.when==='f:d1.greet=B').map(l=>line(l).replace('그날 매니저님','방금 매니저님'))
+    ]:[]}
   ],58));
   return rows;
 }

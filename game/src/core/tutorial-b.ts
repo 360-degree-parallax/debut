@@ -32,8 +32,8 @@ export function sideScene(id:string,scenes:TutScene[]):TutScene|undefined{
 }
 export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=false):TutScene{
   switch(sc.id){
-    case 'd5.office': return {...sc,art:'tut/practice',chapter:'DAY 5 · 연습실',lines:friday.morning,end:{go:'news',label:'첫 인사 확인하기'}};
-    case 'd5.held': return {...sc,art:'tut/practice',chapter:'DAY 5 · 퇴근 전',lines:friday.keep};
+    case 'd5.office': return {...sc,lines:[...sc.lines,...friday.morning],end:{go:'news',label:'첫 인사 확인하기'}};
+    case 'd5.held': return {...sc,art:'tut/practice',chapter:'DAY 5 · 퇴근 전',lines:[...sc.lines,...friday.keep]};
     case 'd1.meet': return {...sc,lines:[...sc.lines.slice(0,26),...sc.lines.slice(51)]};
     case 'd1.night':
       if(practiceV2)return {...sc,lines:[

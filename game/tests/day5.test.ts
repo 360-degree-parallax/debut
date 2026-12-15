@@ -15,18 +15,20 @@ function fridayGame(){
  act.tut.done(s,'d1.named');act.tut.choose(s,'d1.greet','B');act.t4.done(s,false);
  s.day=4;ensureHand(s,R);
  const v=tutPick(s,R,'morning')!;
- expect(v.lines).toHaveLength(8);expect(v.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
+ expect(v.lines).toHaveLength(35);expect(v.lines.some(l=>l.text.includes('배를 긁고'))).toBe(true);expect(v.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
  act.tut.done(s,v.id);
  expect(tutPick(s,R,'morning')).toBeNull();
  editIntro(s,'profile');editIntro(s,'ask');editIntro(s,'group');
  return s;
 }
-it('보관한 금요일은 현수막집 후속 대화만 한 번',()=>{
+it('보관한 금요일은 사진과 현수막집 후속을 한 번씩',()=>{
  const s=fridayGame();editIntro(s,'keep');s.phase='night';
  const v=tutPick(s,R,'night')!;
- expect(v.lines).toHaveLength(4);
+ expect(v.id).toBe('d5.held');expect(v.lines).toHaveLength(10);
  expect(v.lines.at(-1)?.text).toContain('사장님');
  act.tut.done(s,v.id);
+ expect(tutPick(s,R,'night')?.id).toBe('d5.internal');
+ act.tut.done(s,'d5.internal');
  expect(tutPick(s,R,'night')).toBeNull();expect(fridayThread(s)).toBeUndefined();
 });
 it.each(['morning','evening'] as const)('첫 인사 %s · 실시간 댓글과 태건의 캡처',time=>{
@@ -66,7 +68,10 @@ it('저녁 예약 후 바로 퇴근해도 다음 날 한 번만 도착',()=>{
  expect(act.feed.post(s,'intro08','plain','evening')).toBeNull();
  s.phase='night';s.minute=1080;
  expect(fridayThread(s)).toBeUndefined();
- expect(tutPick(s,R,'night')).toBeNull();
+ expect(tutPick(s,R,'night')?.id).toBe('d5.posted');
+ act.tut.done(s,'d5.posted');
+ expect(tutPick(s,R,'night')?.id).toBe('d5.internal');
+ act.tut.done(s,'d5.internal');
  act.endDay(s);
  expect(s.day).toBe(5);
  const t=fridayThread(s)!;
