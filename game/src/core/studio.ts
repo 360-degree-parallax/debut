@@ -6,7 +6,7 @@ import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
 import {personalDay,trackOrders} from './week-plan';
 import {firstWeekend} from './first-week08';
-import {timetable, endOfDay, type Half} from './week-grid';
+import {timetable, endOfDay, morningFirst, type Half} from './week-grid';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
 import {sjOnShootPlaced} from './seungjae';
@@ -182,7 +182,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   }
   if(firstJoint(s,R))w.jobs=[];
   if(s.firstWeek08 && s.day<7){delete w.calendar[5];delete w.calendar[6];delete w.afternoons?.[5];delete w.afternoons?.[6];if(firstWeekend(s))w.jobs=[]}
-  return w;
+  return fitDay(s,w,R);
 }
 export function firstJoint(s:GameState,R:Rules){
   if(!R.opening.fixed4.cardDays.includes(s.day)||s.opening?.skipTips||s.opening?.t4?.skipped||s.opening?.t4?.coachOff)return;
@@ -206,12 +206,18 @@ export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
 }
 export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
-  const pm=s.day===1&&s.firstWeek08?.day2==='plan';
-  return validate(s,w,R,capacity(s,R)+(pm?R.hand.slotMinutes.am:0));
+  return validate(s,w,R,dayLimit(s,R));
+}
+const dayLimit=(s:GameState,R:Rules)=>capacity(s,R)+(s.day===1&&s.firstWeek08?.day2==='plan'?R.hand.slotMinutes.am:0);
+/** 오늘 일정이 오후 긴 일정 때문에 하루를 넘으면 오전으로 자동 배치한 일정표를 돌려준다(없으면 그대로). 확정 지점에서 쓴다. */
+export function fitDay(s:GameState,w:StudioState,R:Rules):StudioState{
+  if(w.day!==s.day||s.day===1&&s.firstWeek08?.day2==='plan')return w;
+  const jobs=morningFirst(w.jobs,R,dayLimit(s,R));
+  return jobs?{...w,jobs}:w;
 }
 function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   if(!available(s,R)||w.day!==s.day||w.week!==weekNo(s)||w.started===s.day)return '시간표를 다시 열어 주세요.';
-  const jobs=w.jobs;
+  let jobs=w.jobs;
   const joint=firstJoint(s,R);
   const step=s.day===1&&s.firstWeek08?.day2;
   if(step==='result'||step==='junhee')return '오전 연습 결과를 먼저 확인해 주세요.';
@@ -227,8 +233,12 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   if(lessonOver(s,R,jobs))return SUPPORT_TEXT.ui.lessonLimit; // 외부 레슨 주 한도는 손패 길과 같은 셈 · 같은 글
   const c=route(w);
   if(dilemma(s,w,R)&&(c<0||jobs[0]?.task!==['field_escort','practice_group','train_joint'][c]))return '승재에게 먼저 답해 주세요.';
-  const times=timetable(jobs,R);
+  let times=timetable(jobs,R);
   if(times.some(row=>row.job.half==='am'&&row.half!=='am'))return '오전 일정을 먼저 조정해 주세요.';
+  if((times.at(-1)?.end??0)>limit&&step!=='plan'){
+    const fit=morningFirst(jobs,R,limit); // 긴 오후 일정은 오전으로 자동 배치
+    if(fit){jobs=fit;times=timetable(jobs,R)}
+  }
   if((times.at(-1)?.end??0)>limit)return '오늘 안에 끝낼 수 없어요.';
   if(jobs.filter(j=>R.pressure.paidTasks.includes(j.task)).length>Object.keys(R.hand.slotMinutes).length)return '오늘은 외부 일정을 더 잡을 수 없어요.';
   const taken=new Set<string>(),leave=jobs.filter(j=>j.task==='care_leave');
@@ -333,6 +343,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   if(interactive&&s.day===2&&s.firstWeek08?.day3&&s.firstWeek08.day3!=='plan')return false;
   if(missionPending(w)||(s.studio?.week===w.week&&missionPending(s.studio)))return false;
   if(issue(s,w,R))return false;
+  w=fitDay(s,w,R);
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const split=interactive&&s.day===1&&shortIntro(s)&&!!firstJoint(s,R)&&w.jobs.length===1;
   const trial={...s,queue:[] as TaskOrder[]};

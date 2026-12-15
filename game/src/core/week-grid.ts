@@ -13,6 +13,18 @@ export function timetable(jobs:Job[],R:Rules){
     return {job,index,start,end,half};
   });
 }
+/** 오후 칸의 긴 일정이 하루 안에 안 들어가면 그 일정을 오전으로 올리고 오전 일정은 뒤(오후)로 보낸다 (DEC-171). 들어가는 순서가 없으면 null. */
+export function morningFirst(jobs:Job[],R:Rules,limit:number):Job[]|null{
+  const rows=timetable(jobs,R);
+  if((rows.at(-1)?.end??0)<=limit)return null;
+  for(const row of rows){
+    if(row.half!=='pm'||row.job.half!=='pm')continue;
+    const next:Job[]=[{...row.job,half:'am'},...jobs.filter(j=>j!==row.job).map(j=>({...j,half:'pm' as const}))];
+    const t=timetable(next,R);
+    if((t.at(-1)?.end??0)<=limit&&t[0]!.half==='am')return next;
+  }
+  return null;
+}
 export function dayJobs(w:StudioState,d:number){
   if(w.day===w.week*7+d)return w.jobs;
   const am=w.calendar[d],pm=w.afternoons?.[d];

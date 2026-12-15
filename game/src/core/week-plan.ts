@@ -8,7 +8,7 @@ import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { dayJobs, timetable, type Half } from './week-grid';
-import { draft, participants, jobCost, type Job, type StudioState } from './studio';
+import { draft, fitDay, participants, jobCost, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -131,7 +131,7 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   if(s.phase!=='morning'||w.started===s.day||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   const c=editCost(s,w,next,R);
   if(c.error)return c.error;
-  const out=structuredClone(next);
+  const out=structuredClone(fitDay(s,next,R)); // 비용은 고른 그대로 · 저장은 오전 자동 배치 뒤
   if(w.plan){
     out.plan=structuredClone(w.plan);
     out.plan.edits.push(...structuredClone(c.changes));
