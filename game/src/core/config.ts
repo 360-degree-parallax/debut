@@ -108,6 +108,7 @@ export interface Rules {
   /** PR #33 첫 팀 화법 V5.1 호칭 · 말높이(가안 · 확정 섞임). 엔진은 text/link-voice.ts. */
   linkVoice: LinkVoiceRules;
   /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
+  groupLevel: typeof rulesJson.groupLevel.value;
   duo: typeof rulesJson.duo.value;
   vigor: VigorRules;
   /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
@@ -331,6 +332,7 @@ export interface StudioRules {
 }
 
 export const RULES: Rules = {
+  groupLevel: rulesJson.groupLevel.value,
   duo: rulesJson.duo.value,
   managerAge: v(r.managerAge),
   decay: v(r.relations.decay),

@@ -1,4 +1,5 @@
 import { tryStartDay } from './vigor-store';
+import { GroupLevel } from './GroupLevel';
 import { PersonalSchedule } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
 import { rewardHint } from '../core/points';
@@ -42,6 +43,7 @@ export function Week({ s, run }: { s: GameState; run: Run }) {
     <section class="today week pane pane-today">
       <small class="muted">{careerCalendar({...s,day:first},R).label}</small>
       <h2>공백기 한 주 <span class="muted small">{dayName(first)} ~ {dayName(last)} · {w.days.length}일{w.days.length < 7 ? ' (부분 주)' : ''}</span></h2>
+      <GroupLevel s={s}/>
       <PersonalSchedule s={s} days={w.days}/>
       {w.phase === 'plan' && w.days.some(d=>assignmentAt(s,d)) && <p class="hint">개인 일정이 있는 멤버는 그날 팀 루틴을 쉬어요. 그 멤버와 잡은 업무는 가능한 다음 날로 옮겨요.</p>}
       {w.phase === 'plan' && <Plan s={s} w={w} run={run} />}

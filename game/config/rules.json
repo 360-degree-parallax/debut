@@ -1,4 +1,13 @@
 {
+  "groupLevel": {
+    "value": {
+      "tutorialDays": 7, "prepDays": 76, "prepTurns": 22, "debutTurns": 2, "totalTurns": 280, "months": 24,
+      "base": 100, "success": 15, "great": 30, "nominee": 15, "win": 30, "bonusPercent": 30,
+      "thresholds": [0,800,1600,2400,3500,4600,5700,6800,7900,9000,10100,11200,12300,13400,15200,16100,17000,17900,18800,19700,20600,21500,22400,23300,24200,25100,26000,26900,27800,28600]
+    },
+    "status": "가안",
+    "source": "08-spec/systems/graduation-level.md §3·5 · DEC-166~168 · 280턴 환산 및 경험치 곡선은 검토용"
+  },
   "studioEvents": { "value": { "firstWeek": 3, "visitTarget": 6, "lateVisitTarget": 7, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
   "duo": {
     "value": { "startDay": 7, "trainingWeekly": 2, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },

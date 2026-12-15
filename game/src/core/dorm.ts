@@ -1,6 +1,7 @@
 // DEC-129 ④ 숙소 개선 · 팬 이벤트 · 대표 품의. 화면 · 브라우저 API를 쓰지 않는다.
 // 큰돈은 대표 결재(공용 판정 budget.ts ceoApprove — 제작 예산(②)과 같은 길), 작은 돈은 매니저 재량. 결재받은 큰 지출의 결과는 대표 신임으로.
 // 대표 성향 · 신임 숫자 · 결재 점수는 화면으로 안 나감: 대표 말 한 줄 + 이유 한 줄만. 값은 rules.json dorm · fanEvent(가안), 글은 data/dorm.json(자리글).
+import { recordPerformance } from './group-level';
 import { ensureActivity } from './activity';
 import { ceoApprove, type Verdict } from './budget';
 import type { Rules } from './config';
@@ -172,6 +173,7 @@ export function openFanEvent(st: GameState, id: FanId, R: Rules = RULES): SpendR
   spend(st, R, `fan:${id}:${st.day}`, 'fan_event', '팬 이벤트', cost, deltas);
   const a = ensureActivity(st, R);
   if (a) for (const m of st.members) a.core[m.id] = clamp((a.core[m.id] ?? 0) + e.core * mult * (1 - (a.core[m.id] ?? 0) / 130)); // 활동 무대 fansign과 같은 모양(숨김 코어팬)
+  if (grade !== 'bad') recordPerformance(st,R,grade === 'good' ? 'great' : 'success');
   F.last[id] = st.day;
   F.count[id] = (F.count[id] ?? 0) + 1;
   if (grade === 'good') F.good += 1; else if (grade === 'bad') F.bad += 1;
