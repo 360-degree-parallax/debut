@@ -1,3 +1,4 @@
+import { careerCalendar } from '../core/calendar';
 import {DormStoryBody} from './DormStoryArt';
 import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
@@ -27,7 +28,7 @@ import {ForecastTag} from './Signpost';
 import {SUPPORT_TEXT,lessonOver,programsFor} from '../core/hand';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
-import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
+import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
 import {performance as scheduleMove,performanceNames} from './studioPerformance';
@@ -279,7 +280,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,review:requestStar
     {error&&<p role="alert">{error}</p>}
     </section>
     <section class="st-sec st-week" aria-label="이번 주">
-    <div class="st-row"><b>{intro?'첫 주 · '+(s.group.name||'팀 일정'):(weekNo(s)+1)+'주차 · '+missionName(w)}</b><ForecastTag s={s}/></div>
+    <div class="st-row"><b>{intro?'첫 주 · '+(s.group.name||'팀 일정'):careerCalendar(s,R).label+' · '+missionName(w)}</b><ForecastTag s={s}/></div>
     {ceoPaid(s,R)&&<small class="st-memo">{ST.ceoMemo}</small>}
     {!intro&&!w.mission&&!w.plan&&!w.receipts.length&&<div class="st-row">{ST.goals.map((t,i)=><Button key={t} variant="inherit" aria-pressed={i===w.goal} data-rec={rec?.goal===i?'yes':undefined} onClick={()=>{put(draft({...s,studio:{...w,goal:i,day:-1}},R));setEdit(null)}}>{t}{rec?.goal===i&&<small>{SIGNPOST_TEXT.mock.recommend.tag}</small>}</Button>)}</div>}
     {!w.mission&&rec&&<small class="st-rec" role="note">{SIGNPOST_TEXT.mock.recommend[rec.kind]}</small>}
