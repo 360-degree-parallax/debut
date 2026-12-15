@@ -247,6 +247,11 @@ game/
 
 
 ## 20. 시험 플레이 기록 — `src/core/playlog.ts` (2026-12-11)
+
+**첫 주 수동 측정** · game에서 `npm run dev -- --port 5942 --strictPort` 후 새 시크릿 창으로 [측정 화면](http://localhost:5942/tools/tutorial-timer.html)을 열어 기본 경로와 재독 경로를 각각 1배속으로 진행한다. 두 판 사이에는 시크릿 창을 모두 닫는다. 기존 저장이나 백업이 있으면 시작하지 않는다. 게임 로드부터 DAY 8 목표 변경 버튼이 보일 때까지 측정하며 날짜는 자동 저장 기준이다. 새로고침하면 중단된다.
+
+결과 JSON의 activeMs는 전경 시간이며 hiddenMs는 별도다. runMs는 응답 대기창이 없는 업무 화면 노출 시간으로 순수 대기 시간과 다르다. reviewMs는 연습 대화 재독 시간이다. taps와 optionTaps는 전체 클릭과 선택형 요소 클릭이며 결정 횟수와 다를 수 있다. deltaFrom12minMs는 목표 대비 차이다. 측정 화면은 배속이나 경로를 강제하지 않으며 원문과 이름은 내보내지 않는다. [구현](../tools/tutorial-timer.mjs) · [검증](../tests/tutorial-timer.test.mjs)
+
 | 항목 | 내용 |
 |---|---|
 | 어디에 | 엔진: 형식 · 고리 버퍼 · 내보내기(DOM 없음). 화면 층 `src/ui/playlog-store.ts`가 `localStorage` `debut-playlog`(끄기 `debut-playlog-off`)에 둠. **게임 저장과 따로** — 저장 글이 커지지 않고 저장 옮기기에 기록이 섞이지 않음. 새 판(저장 없음 · 개발자 새 판 · 빠른 시작)이면 기록도 새로, 저장 불러오기는 같은 기록에 `load` 한 줄 |
