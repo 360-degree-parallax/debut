@@ -1,4 +1,4 @@
-import { linkSelfie } from './link-portraits';
+import { linkSelfie, linkFocus } from './link-portraits';
 import { useState } from 'preact/hooks';
 import { photoSample, stageDef } from '../core/chat';
 import { portraitOf } from '../core/face';
@@ -36,7 +36,7 @@ export function Pfp({ link, who, photo, kind = 'member', ring, size = 44, label,
   return (
     <span class={`pfp ${kind !== 'member' ? 'neutral' : 'mring'} ${ring ? 'ring' : ''} ${initial ? 'has-ini' : ''}`} style={style} data-photo={photo || undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
       {src && !failed.includes(src)
-        ? <img src={portraitUrl(src)} alt="" decoding="async" loading="lazy" onError={() => fail(src)} />
+        ? <img src={portraitUrl(src)} style={selfie ? { objectPosition: linkFocus(who) } : undefined} alt="" decoding="async" loading="lazy" onError={() => fail(src)} />
         : face && !failed.includes(face)
           ? <img class="pfp-face" src={portraitUrl(face)} alt="" decoding="async" loading="lazy" onError={() => fail(face)} />
         : sample && !failed.includes(sample.src)
