@@ -513,7 +513,29 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(100);
   }
   await closeUrgent0();
-  await rec(await page.locator('.t4-note').count() ? '첫 일정' : '첫 일정(안내 안 보임)');
+  // openWeekly()로 진입 오류를 가리지 않는다. 첫 화면은 편집기나 하루 요약이 아닌 일곱 요일이다.
+  const checkWeekEntry=async label=>{
+    const grid=page.locator('.studio .wg:not(.wg-edit):visible, .studio .fw8-grid:visible');
+    if(await grid.count()!==1 || await grid.locator('.wg-row:not(.wg-label), .fw8-row:has(b)').count()!==7)
+      errs.push(label+' 첫 편성에서 주간표가 바로 열리지 않음');
+    if(await page.getByText('오늘 일정 2건 편성하고 확인하기').count())errs.push(label+' 일간 자동 편성 노출');
+  };
+  await checkWeekEntry('DAY 1');
+  await rec('첫 편성 · 주간표');
+  if(await page.locator('.studio .wg').count()){
+    const future=page.locator('.wg-row:not(.current) button[data-day]:enabled').first();
+    if(!await future.count())errs.push('첫 주에 오늘 이외의 편집 가능한 업무 칸이 없음');
+    else {
+      const d=Number(await future.getAttribute('data-day'));
+      await page.locator('.tutorial-focus button').first().click({timeout:800}).catch(()=>{});
+      await future.click();
+      const editor=page.locator('.wg-edit');
+      if(!(await editor.locator('header b').innerText()).includes('DAY '+(d+1))||
+         !await editor.locator('.wg-cards button').count())errs.push('다른 요일 편집기 진입 실패');
+      await editor.locator('header button').first().click();
+      await checkWeekEntry('다른 요일 취소 후');
+    }
+  }
   if (await isStudio()) {
     await coachRec();
     await studioFill('첫 일정', 0);
@@ -579,6 +601,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await rec('DAY 8 준희 도입');
         await fwGo();
         await page.locator('.wm-change').waitFor();
+        await checkWeekEntry('DAY 8');
         await rec('DAY 8 주간표');
         await homeBack(page);
         return;

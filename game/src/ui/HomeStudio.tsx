@@ -1,7 +1,6 @@
 import {Sheet,Button} from './kit';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
-import {firstPlan} from './home-room';
 import {firstTeam,storyPath} from './StoryArt';
 import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
@@ -50,14 +49,12 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
-  const [opened,setOpened]=useState(-1);
   const init=needsSlate(s,w);
   useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
   const m=w.mission;
-  const missionRun:Run=fn=>run(x=>{fn(x);setOpened(x.day)});
   if(init)return null;
-  if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={missionRun}/>;
-  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={missionRun}/>;
+  if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
+  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -67,9 +64,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const slots = pm?slotsFromJobs({...s,minute:R.dayStartMinute},R,[...(w.actual?.[1]??[]),...jobs],taskMinutes)
     :slotsFromJobs(s, R, jobs, taskMinutes);
   const room=firstTeam(s.members.map(m=>m.id));
-  const quick=room?firstPlan(s,R):undefined;
   const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
-  const recommended=quick?.jobs??(required?[required]:undefined);
+  const recommended=required?[required]:undefined;
   const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
   const agenda=timetable(recommended??(pm?[...(w.actual?.[1]??[]),...jobs]:jobs),R);
   const art=displayed.map(slot=>{
@@ -124,11 +120,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&s.day>=7?nextAction(w):null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
-    cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:quick?{label:'오늘 일정 2건 편성하고 확인하기',onClick:()=>{
-      run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
-    }}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
+    cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,

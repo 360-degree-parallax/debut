@@ -280,12 +280,16 @@ export interface HomeScreenProps {
 
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
-  const [view, setView] = useState<HomeView>(null);
+  const weekFirst=!!p.weekly&&!!p.openWeek;
+  const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);
   const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
-  useEffect(() => {
-    const resume=p.openWeek||(s.day===2&&s.firstWeek08?.day3==='plan')||(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
-    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day,s.firstWeek08?.day3]); // 날이 바뀌면 홈으로
+  // 처음 들어올 때만 연다. 직접 HOME으로 돌아간 뒤에는 편성 변경으로 다시 열지 않는다.
+  useLayoutEffect(() => {
+    setView(weekFirst?{t:'weekly'}:null);
+    setSheet(null);
+    setErr('');
+  }, [s.day,weekFirst,s.firstWeek08?.day2,s.firstWeek08?.day3]);
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);
