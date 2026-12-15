@@ -1,3 +1,5 @@
+import {availableSong,bookmark,newReading} from './core/one-song';
+import {annualDue} from './core/career-history';
 import { graduationDue, confirmGraduation, recordPerformance } from './core/group-level';
 import { actMeta as performanceMeta } from './core/activity';
 
@@ -257,7 +259,7 @@ function endDayWithBriefing(st: GameState) {
 const weekHooks: WeekHooks = {
   waitForField: s=>graduationDue(s,R) || !!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
   card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
-  waitForReport: st => !!openReport(st),
+  waitForReport: st => !!st.encoreOpen || annualDue(st) || !!openReport(st),
   relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
 };
 
@@ -487,8 +489,23 @@ export const act = logged({
   weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
   weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),
   weekRemove: (st: GameState, uid: string) => removeSlot(st, uid),
-  graduate: (st: GameState) => {
-    if (confirmGraduation(st,R) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
+  finishYear: (st:GameState)=>{
+    if(!annualDue(st))return;
+    st.annual!.read=true;
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
+  graduate: (st: GameState, read=false) => {
+    if(!confirmGraduation(st,R))return;
+    if(availableSong(st,R)){
+      if(!bookmark(st))st.oneSong=newReading(st,st.groupLevel!.graduation!.venue);
+      if(read && !st.oneSong?.done){st.encoreOpen=true;return;}
+    }
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
+  leaveEncore: (st:GameState)=>{
+    if(!st.encoreOpen)return;
+    delete st.encoreOpen;
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
   },
   /** 계획 확정 → 날짜 순서로 하루씩. 중요 사건이면 멈춤. force = 회사 의무 경고를 보고도 실행. */
   weekRun: (st: GameState, force = false) => {

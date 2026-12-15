@@ -4,7 +4,11 @@ import { answerStory, openEvening, selectEvening, tonight } from '../core/studio
 import './studio-events.css';
 import {DuoResult} from './Duo';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
+import {PracticeGains} from './PracticeResult';
+import {cameraLog,thirdAfternoon} from '../core/day3-practice';
+import {timetable} from '../core/week-grid';
 import {practiceLog} from '../core/day1-practice';
+import {CashFlow} from './CashFlow';
 import {personalDay} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
 import type { ComponentChildren } from 'preact';
@@ -169,6 +173,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   const night=nightView(s,R);
   const off=personalDay(s);
   const personal=(day:number,half:string)=>s.studio?.personal?.[day%7+'-'+half]??'개인 시간';
+  const camera=s.day===2&&s.studio?.checkIn?.day===2?s.studio.checkIn:undefined;
   const dayLog='오전 '+personal(s.day,'am')+'　·　오후 '+personal(s.day,'pm');
   const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
@@ -192,6 +197,16 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
         <b class={tone(cash.total)}>{won(cash.total,true)}</b>
       </button>
     </div>
+    {s.firstWeek08&&s.day<3&&<PracticeGains s={s}/>}
+    {camera?.cameraRow!==undefined&&camera.answer&&<>
+      <button class="ws-link" onClick={()=>setSheet('practice')}>단체 인사 · 대화 다시 읽기　›</button>
+      {sheet==='practice'&&<Sheet title="단체 인사" close={close}>
+        <div class="practice-recap">{timetable(s.studio!.jobs,R).flatMap(row=>{
+          const at=R.dayStartMinute+row.start;
+          return row.index===camera.cameraRow?cameraLog(s,at,camera.answer):row.half==='pm'?thirdAfternoon(s,row.job,at):[];
+        }).map((line,i)=><p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div>
+      </Sheet>}
+    </>}
     {off&&<p>{dayLog}</p>}
     {reviewLinks}
     {waiting&&<button class="ws-link" onClick={()=>room(waiting)}><small class="ws-accent">답장 대기　·　{who?.name??'LINK'}</small>{preview??'답장을 기다리는 연락 보기'}　›</button>}
@@ -220,6 +235,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       <button class="ws-go mainbtn go" onClick={()=>{if(individual||(!pending && !due.length))finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":"하루 마치기"}　›</button></div>
     {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
+        <CashFlow s={s}/>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}
         <Row label="오늘 통장 변동" value={cash.total} unit="원"/>

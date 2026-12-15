@@ -36,6 +36,8 @@ import { requestMePage } from './me-nav';
 import { VigorChip } from './VigorGate';
 
 import './home.css';
+import {headerLevel,weekTitle,exactWon} from './week-header';
+import {linkOpen} from '../core/chat';
 
 /** 대화권 칩(DEC-148 ③): 누르면 상점. */
 function ChatChip() {
@@ -88,11 +90,12 @@ function ShopBtn() {
 export function HomeHeader({s,res,onNote,onRes,inNote}: {
   s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; inNote:boolean;
 }) {
+  const level=headerLevel(s,R);
   const wd = WD[weekday(s.day, calOf(s,F))];
   return (
-    <header class="sbar hm-head">
+    <header class="sbar hm-head ux-head">
       <div class="hm-top">
-        <span class="hm-day"><b>DAY {String(s.day+1).padStart(2,'0')}</b><span>{wd}요일</span></span>
+        <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
         <ShopBtn />
         <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
           <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
@@ -100,11 +103,9 @@ export function HomeHeader({s,res,onNote,onRes,inNote}: {
       </div>
       <div class="hm-stats">
         <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={HT.header.resTitle + " · " + HT.header.resHint} title={HT.header.resHint} onClick={onRes}>
-          <DDayText r={res.dday}/>
-          <span title={HT.res.fans}><Ico d={ICON.fans}/><Num value={res.fans}/></span>
+          {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
-        <ChatChip/>
         <VigorChip/>
       </div>
     </header>
@@ -135,9 +136,9 @@ export function ResSheet({ s, res, onClose, extra }: { s: GameState; res: ResVie
       <dl class="hm-res-list" data-res-sheet>
         <div><dt>{HT.res.goal}</dt><dd><DDayText r={res.dday} />{res.dday.kind === 'goal' ? <small>{res.dday.name}</small> : <small>{s.checkpoint.name}</small>}</dd></div>
         <div><dt>{HT.res.fans}</dt><dd><Num value={res.fans} /></dd></div>
-        <div><dt>{HT.res.balance}</dt><dd><Money v={res.balance} /></dd></div>
+        <div><dt>{HT.res.balance}</dt><dd>{exactWon(res.balance)}</dd></div>
         <div><dt>{HT.res.vigor}</dt><dd><VigorChip /></dd></div>
-        <div><dt>{HT.res.chat}</dt><dd><ChatChip /></dd></div>
+        <div><dt>{HT.res.chat}</dt><dd>{!linkOpen(s,R)&&<small>LINK 잠김</small>}<ChatChip /></dd></div>
         <div><dt>{HT.res.energy}</dt><dd><span class="hm-bars" aria-label={`${HT.res.energy} ${res.energy}`}>{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span><small>{HT.res.energyNote}</small></dd></div>
       </dl>
       <h3 class="hm-sub">{HT.res.team}</h3>

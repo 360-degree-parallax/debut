@@ -1,3 +1,4 @@
+import { monthSnapshot } from './career-history';
 import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
 import { recordReview, personalChat } from './review';
 // 월말 노트북(con-05-opening §4). 월말(아이돌 유형 판정과 같은 날)에 보고서를 만들어 st.reports에 쌓는다.
@@ -349,7 +350,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   const opsNotes = runCompanyMonth(st, R, month, judgeGoals(st, R)); // 데뷔 뒤 수입 · 활동비 · 체급 · 구조조정(company.ts)
   const book: MonthReport['book'] = { out: { ...L.out }, in: { ...L.in }, start: L.start.balance, end: st.company.balance, days: Math.max(1, st.day - L.from) };
   const rep: MonthReport = {
-    month, day: st.day, book, sheets: null,
+    month, day: st.day, book, sheets: null, recap: monthSnapshot(st,L.from),
     ceo: { lines: [], trustBy: 0, question: '', reply: '' },
     idol: [], goals: [], notes: [], closed: false,
   };

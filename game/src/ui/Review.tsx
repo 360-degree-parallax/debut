@@ -1,3 +1,4 @@
+import { WeeklyTakes } from './MemberTakes';
 import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
 import { firstTeam, storyPath, depositArt } from './StoryArt';
@@ -49,8 +50,9 @@ export function WeeklyReview({ s }: { s: GameState }) {
         return <span key={k}>{d>0?'+':''}{d}</span>;
       }) : <small>비교 기록 없음</small>}</div>;
     })}
-    <div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
-    <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div>
+    {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
+    <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
+    <WeeklyTakes s={s} from={w.week*7}/>
     {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
   </section>;
 }
@@ -61,7 +63,7 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
     <div class="rv-head"><b>이달 입출금 차액</b><Money v={net} sign/></div>
     <Meter label="수입" value={income} max={max} cash/>
     <Meter label="지출" value={expense} max={max} cash/>
-    <div class="rv-head"><span>마감 잔고</span><Money v={book.end}/></div>
+    <div class="rv-head"><span>월초 → 마감</span><span>{book.start.toLocaleString()} → {book.end.toLocaleString()}원</span></div>
   </section>;
 }
 

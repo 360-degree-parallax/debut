@@ -1,3 +1,5 @@
+import {tutorialPages} from './tutorial-brief';
+import { Pfp } from './Pfp';
 import { PracticeNext } from './PracticeNext';
 import { nightFrame, nightProgress } from './first-night';
 import { dialogueCut } from './StoryArt';
@@ -73,7 +75,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   useLayoutEffect(() => { const c = cue ?? memberSituation(lead); return c ? enterIntroMusic(c) : undefined; }, [cue, lead]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
-  const lines: VnLine[] = [...v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
+  const pages=tutorialPages(v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), !replay&&s.day<7&&(shortIntro(s)||v.id.startsWith("d1.pro-")));
+  const lines: VnLine[] = [...pages.lines, ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);
@@ -92,9 +95,10 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   return (
     <VnStage
       key={v.id}
-      initialStep={resume?.page}
-      initialSeen={resume?.furthest}
-      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : page => run(x => {
+      initialStep={pages.resume(resume?.page)}
+      initialSeen={pages.resume(resume?.furthest)}
+      onStep={replay || !s.opening?.t4 || !lines.length ? undefined : step => run(x => {
+        const page=pages.save(step);
         const f = x.opening?.t4;
         if (f) f.reading = { scene: v.id, page, furthest: Math.max(page, resume?.furthest ?? 0) };
       })}
@@ -214,14 +218,20 @@ export function FirstNight({ v, run, finish, inline, session }: { session: objec
     };
   }, [count, last, delay, incoming]);
   const content=<>
-        <header class="chat-bar"><span class="chat-title"><b>{title}</b></span></header>
+        <header class="chat-bar">
+          {v.id==='d1.group' ? <Pfp who="group" kind="group" size={36}/> : <Pfp link who="T20" size={36}/>}
+          <span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" onClick={last ? undefined : next}>
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
-            return <div key={i} class={mine ? 'bub me' : 'bub them'}>
-              {!mine && shown[i-1]?.who !== l.who && <span class="chat-who">{l.name}</span>}
-              <span class="txt">{l.text}</span>
+            const head = shown[i-1]?.who !== l.who;
+            return <div key={i} class={`brow ${mine?'me':'them'} ${head?'head':''}`}>
+              {!mine && <span class={head?'bav':'bav gap'}>{head && <Pfp link who={l.who} size={40}/>}</span>}
+              <div class={mine?'bub me':'bub them'}>
+                {!mine && head && <span class="chat-who">{l.name}</span>}
+                <span class="txt">{l.text}</span>
+              </div>
             </div>;
           })}
           {typing && <div class="bub them night-typing"><span class="txt" aria-label="입력 중">···</span></div>}

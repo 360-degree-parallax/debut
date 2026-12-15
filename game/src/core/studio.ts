@@ -26,9 +26,10 @@ export const ST = text;
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
-type CheckIn={cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
+type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   duo?:{id:string;day:number;uid:string};
+  priorJobs?:Record<number,Job[]>; pinned?:string[];
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
@@ -152,6 +153,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
   const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,stories:structuredClone(prev?.stories),priorSlate:prev?.mission?.slate.ids??prev?.priorSlate,
     seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
+  if(prev?.week===week-1)w.priorJobs=structuredClone(prev.actual);
   if(personalDay(s))return {...w,day:s.day,jobs:[]};
   if(w.day===s.day)return w;
   w.day=s.day;
@@ -255,9 +257,13 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   return '';
 }
 // 주간 목표마다 한 번. 오전에 실제로 추가할 수 있는 업무만 제안한다.
+export function cameraSlot(s:GameState,w:StudioState,R:Rules){
+  if(s.day===2&&s.firstWeek08?.day3==='plan')
+    return timetable(w.jobs,R).find(r=>['practice_group','train_team4','field_shoot'].includes(r.job.task));
+}
 function checkInFor(s:GameState,w:StudioState,R:Rules):CheckIn|undefined{
   if(s.day===2&&s.firstWeek08?.day3==='plan'){
-    const row=timetable(w.jobs,R).find(r=>['practice_group','train_team4','field_shoot'].includes(r.job.task));
+    const row=cameraSlot(s,w,R);
     return row?{day:2,formation:true,cameraRow:row.index,at:s.minute+row.start+29,job:row.job}:undefined;
   }
   if(shortIntro(s)&&s.day===0&&!w.checkIn&&w.jobs[0]?.task==='train_team4')
@@ -323,7 +329,7 @@ export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
 }
 /** 검증은 복제한 큐에서 끝내고, 모든 일정이 유효할 때만 제안을 소모한다.
  * 기존 연계와 긴급 대체 판정은 각 시간대의 첫 업무만 사용한다. */
-export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
+export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,cameraPlan?:boolean){
   if(interactive&&s.day===2&&s.firstWeek08?.day3&&s.firstWeek08.day3!=='plan')return false;
   if(missionPending(w)||(s.studio?.week===w.week&&missionPending(s.studio)))return false;
   if(issue(s,w,R))return false;
@@ -342,6 +348,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false){
     if(j.card)order.card=j.card;
   }
   const checkIn=interactive?checkInFor(s,w,R):w.checkIn;
+  if(interactive&&checkIn?.cameraRow!==undefined&&cameraPlan!==undefined)checkIn.cameraPlan=cameraPlan;
   const baseline=w.baseline??Object.fromEntries(s.members.map(m=>[m.id,{vocal:m.skills.vocal,dance:m.skills.dance,rap:m.skills.rap}]));
   for(const q of trial.queue)if(q.card&&q.slot)hand.played[q.slot]=hand.cards.find(c=>c.uid===q.card)!;
   for(const c of hand.cards)if(c.kind==='chance'&&!c.follow&&!c.song&&trial.queue.some(q=>q.card===c.uid))markBooked(s,c,cardTitle(c)); // POST 메일함: 같은 제안을 「확정」으로

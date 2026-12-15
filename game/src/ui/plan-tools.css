@@ -1,0 +1,7 @@
+.ux-plan{padding:0 12px;border:1px solid var(--t-line);border-radius:12px;font-size:13px}
+.ux-plan summary{padding:13px 0;cursor:pointer;font-weight:700}
+.ux-plan div{display:flex;gap:6px;flex-wrap:wrap}
+.wrap.app .ux-plan button{width:auto;min-height:44px;flex:1 0 auto;font:inherit;padding:6px 10px;background:var(--t-surface);color:inherit;border:1px solid var(--t-line);border-radius:8px}
+.wrap.app .ux-plan button[aria-pressed=true],.wrap.app .ux-plan section button:last-child{color:var(--t-day-orange);border-color:currentColor}
+.ux-plan section{padding:12px 0;border-top:1px solid var(--t-line)}
+.ux-plan small{display:block;color:var(--t-text-2);margin-block:6px}

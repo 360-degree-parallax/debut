@@ -5,7 +5,11 @@ import { type useTabs } from './kit';
 // 숨김 값은 안 씀(관계는 단계 아이콘만). 글은 data/chat.json profiles.ui(자리글 → Codex).
 import type { ComponentChildren } from 'preact';
 import type { GameState } from '../core/model';
-import { CHAT } from '../core/chat';
+import {useWallet} from './wallet-store';
+import {chatTotal} from '../core/wallet';
+import {requestMePage} from './me-nav';
+import {R} from '../game';
+import { CHAT,linkOpen } from '../core/chat';
 import { linkLists, type RoomItem } from './link-rooms';
 import { Pfp, StageIcon } from './Pfp';
 import './link.css';
@@ -18,6 +22,12 @@ const redN = (r: RoomItem): number => (r.badge?.kind === 'action' ? r.badge.n : 
 
 function Count({ n }: { n: number }) {
   return n > 0 ? <i class="bn lk-cnt" aria-label={`${n}개`}>{n > 9 ? '9+' : n}</i> : null;
+}
+
+/** 대화권 남은 장수(#105). LINK 제목 줄 오른쪽에 둬 탭 위치(위에서 140px)를 지킴. */
+export function LinkTickets({ s }: { s: GameState }) {
+  const tickets=chatTotal(useWallet());
+  return <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>;
 }
 
 export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {
@@ -41,7 +51,7 @@ function FriendRow({ r, open }: { r: RoomItem; open: () => void }) {
   return (
     <li>
       <button class="lk-friend" data-room={r.id} data-friend={r.id} onClick={open}>
-        <Pfp who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
+        <Pfp link who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
         <span class="lk-fname">{member && <StageIcon stage={r.stage} />}<b>{r.name}</b></span>
         {member && r.status ? <span class="lk-say"><span>{r.status}</span></span> : null}
       </button>
@@ -54,9 +64,10 @@ function ChatRow({ r, open }: { r: RoomItem; open: () => void }) {
   return (
     <li>
       <button class={`chat-room lk-chat ${r.unread ? 'has-new' : ''}`} data-room={r.id} onClick={open}>
-        <Pfp who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
+        <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
         <span class="chat-meta">
           <span class="chat-name">{r.name}</span>
+          {r.follow&&<small class="lk-follow" data-action={r.badge?.kind==='action'}>{r.follow.stamp} · {r.follow.label} {r.follow.until}</small>}
           <span class="chat-prev">{r.preview || ' '}</span>
         </span>
         <Count n={redN(r)} />

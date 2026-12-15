@@ -4,6 +4,7 @@ import {WeeklyRecord} from './WeeklyRecord';
 import {useLayoutEffect,useRef} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {RULES as R} from '../core/config';
+import {careerCalendar} from '../core/calendar';
 import {focusPrompt,resolveFocus,weekOf} from '../core/week-choice';
 import {weekReview} from '../core/week-review';
 import {dayJobs,jobName,timetable} from '../core/week-grid';
@@ -25,7 +26,7 @@ export function FocusChoice({s,run}:{s:GameState;run:Run}){
   useLayoutEffect(()=>{if(discard)run(x=>resolveFocus(x,R))},[discard,s.day]);
   if(!prompt||discard)return null;
   return <section class="wf-focus">
-    <small>WEEK {pad(prompt.week)}　/　{days[s.day%7]}요일</small>
+    <small>{careerCalendar(s,R).label}　/　{days[s.day%7]}요일</small>
     <h2>{prompt.week===4?'촬영 방식 조정':prompt.week===7?'파트 연습 순서':'평가 영상 점검'}</h2>
     <p>{prompt.week===10?'촬영 기록을 보고 남은 연습 방식을 선택하세요.':'지금 진행 중인 일정에 적용돼요.'}</p>
     {prompt.options.map(o=><button key={o.id} onClick={()=>run(x=>resolveFocus(x,R,o.id))}>
@@ -50,7 +51,7 @@ export function WeekSheet({s,close,review,finish}:{s:GameState;close:()=>void;re
   const {cards,approvals,incidents,count}=weekReview(s);
   const w=s.studio?.week===week-1?s.studio:null;
   return <dialog class="wf-sheet" ref={ref} aria-label="주간 일정과 마감" onCancel={close}>
-    <div class="wf-label"><b>WEEK {pad(week)}</b><span>DAY {pad(start)} – {pad(end)}</span>
+    <div class="wf-label"><b>{careerCalendar(s,R).label}</b><span>DAY {pad(start)} – {pad(end)}</span>
       <button aria-label="닫기" onClick={close}>×</button></div>
     <div class="wf-scroll">
       <h2>오늘 마감 <em>{pad(count)}</em></h2>

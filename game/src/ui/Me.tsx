@@ -4,6 +4,7 @@ import { MemberTakes } from "./MemberTakes";
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
+import {CashFlow} from './CashFlow';
 import { CompanyBook, CompanyPanel } from './Company';
 import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
@@ -29,6 +30,7 @@ import { BodySprite } from './BodySprite';
 import { portraitUrl } from './Face';
 import { hasArt } from '../art';
 import { bodyStillPath } from './bodyPath';
+import {TeamGrowth} from './TeamGrowth';
 import { skillDetail, practiceMeter } from './practice-result';
 import { Money } from './num';
 import './office.css';
@@ -74,7 +76,7 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
           <SaveBox s={s} load={load} dev={dev}/>
           <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
         </> : tab==='그룹'?<Group s={s} goMember={goMember} compare={()=>select('멤버')}/>:
-          tab==='멤버'?<Members s={s} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
+          tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
             pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
       </div>
     </>}
@@ -109,7 +111,7 @@ function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=
   </>;
 }
 
-function Members({s,goMember,mode,setMode,focus,pick}:{s:GameState;goMember:PickMember;mode:string;setMode:(m:string)=>void;focus:string|null;pick:PickMember}) {
+function Members({s,run,goMember,mode,setMode,focus,pick}:{run:Run;s:GameState;goMember:PickMember;mode:string;setMode:(m:string)=>void;focus:string|null;pick:PickMember}) {
   const chosen=SKILLS.find(id=>SKILL_LABEL[id]===mode);
   const member=s.members.find(m=>m.id===focus)??s.members[0];
   if(!member)return <p>담당 멤버가 정해지면 볼 수 있어요.</p>;
@@ -120,6 +122,7 @@ function Members({s,goMember,mode,setMode,focus,pick}:{s:GameState;goMember:Pick
         {['컨디션',...SKILLS.map(k=>SKILL_LABEL[k])].map(name=><option key={name}>{name}</option>)}
       </select>
     </div>
+    {chosen&&<TeamGrowth key={chosen} s={s} k={chosen} run={run}/>}
     {s.members.map(m=>{
       const d=memberDetail(s,m.id,R,SKILL_GROUPS)!;
       const skill=chosen&&skillDetail(m.skills[chosen]);
@@ -195,6 +198,7 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
       <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)}/></b></span>
       <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
     </div>
+    <CashFlow s={s}/>
     <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
     {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
       <span><i style={{width:Math.abs(m.net)/peak*50+'%',...(m.net<0?{right:'50%',background:'#8fbfea'}:{left:'50%'})}}/></span><Money v={m.net} sign/>
