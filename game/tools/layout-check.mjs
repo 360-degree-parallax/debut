@@ -613,10 +613,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     }
     throw Error('첫 주 진행 한도 초과 ' + until);
   };
+  const pulseGateTab = page.locator('.mtabs button', {hasText:'PULSE'});
+  const checkPulseGate = async (day, label) => {
+    if (!(await pulseGateTab.isDisabled()) || !(await pulseGateTab.textContent()).includes(label)
+        || await page.locator('[data-news="pulse"]').count()) errs.push(day + ' PULSE 조기 노출 또는 잠금 안내 누락');
+  };
+  await checkPulseGate('DAY 1', 'DAY 2');
   await tutClear('DAY 1 밤');
   await coachRec();
   await walkWeek('morning');
   if (!seenTut.has('d1.name')) errs.push('DAY 1 그룹 이름 장면이 열리지 않음');
+  await checkPulseGate('DAY 2 아침', '연습 후');
   await rec('DAY 2 아침');
   await tutClear('DAY 2 아침');
   if (await isStudio()) {
@@ -647,6 +654,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
   await page.waitForTimeout(80);
   await walkWeek('link');
+  if (await pulseGateTab.isDisabled()) errs.push('DAY 2 연습 뒤 PULSE 미해금');
   await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
   if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
   await coachRec();

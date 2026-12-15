@@ -1,0 +1,88 @@
+import {useRef,useState} from 'preact/hooks';
+import {portraitUrl} from '../Face';
+
+export const personalPhotos:Record<string,string[]> = {
+  S18:['왼쪽 끝 승재 쪽으로 빛이 번진 강변 단체사진'],
+  S22:['파란 하늘 아래 카메라를 내려다보는 네 사람'],
+  S51:['승재가 타이머를 맞추는 동안 태건 옆 한 자리를 비워 둔 세 사람'],
+  S52:['태건 왼쪽이 비어 있는 시험 사진','화면 왼쪽에 흔들린 소매와 아래쪽에 검은 끈을 묶은 운동화가 걸렸다.'],
+  D18:['김 서린 창에 손끝으로 그린 네 사람과 옆 유리에 비친 그림'],
+  D19:['도하의 눈만 화면 아래에 걸리고 뒤로 세 사람이 얼굴을 내밀었다.'],
+  J16:['준희 옆에서 만두 두 개를 덜어 간 도하'],
+  J17:['냉장고 선반에 준희 이름을 붙인 간식 세 봉지'],
+  J33:['두 손으로 휴대폰을 든 준희와 거울 오른쪽 위에 걸린 손'],
+  X01:['가스레인지 위에서 끓는 미역국'],
+  T14:['장을 풀어 놓는 승재와 태건 앞에 요구르트 두 묶음'],
+  T15:['아침 햇살이 드는 식탁에 놓인 삶은 밤'],
+  T46:['왼쪽에 태건, 오른쪽에 도하. 수저와 밥그릇 네 개를 차려 놓은 식탁'],
+  T47:['아침에 차 안에서 찍은 빵과 우유'],
+  T48:['파란 뚜껑 하나를 포함해 네 가지 색으로 구분한 국통'],
+  T49:['예약 표시가 꺼진 밥솥과 김이 나는 밥 한 그릇'],
+  T50:['왼쪽에 도하, 오른쪽에 태건. 자리를 바꿔 앉은 두 사람과 맞은편에서 뻗은 손들'],
+  S14:['메뉴판 너머로 물티슈를 들고 웃는 태건'],
+  S17:['승재가 찍은 노을 진 골목의 태건','같은 골목에서 태건이 찍어 준 승재'],
+  S50:['준희가 포착한 승재의 웃음. 오른쪽 눈이 먼저 감겼다.'],
+  S53:['보랏빛 객석을 배경으로 도하가 찍어 준 승재'],
+  T25:['태건이 뻗은 팔을 아래에서 받쳐 주는 준희의 손'],
+  T26:['야외 무대에서 모자 챙을 들어 올린 태건'],
+  D15:['도하 얼굴 너머 파란 수국에 초점이 맞은 사진'],
+  D16:['의자에 웅크리고 과자 봉지를 뜯으며 웃는 도하'],
+  D22:['레코드숍 앞에서 니트 소매를 접는 도하'],
+  D29:['창가 화분에 넓게 펼쳐진 초록 잎'],
+  J26:['옷 가게 거울 앞에서 하늘색 비니를 써 보는 준희'],
+  J27:['비니를 벗고 머리카락이 솟은 걸 발견한 준희'],
+  J32:['줄무늬 셔츠를 입고 음반 가게 앞을 걷는 준희','쇼윈도에 얼굴이 비친 준희의 옆모습'],
+  J48:['대기실 복도에서 옷깃을 만지며 웃는 준희'],
+  D13:['창틀에 기댄 도하','고개를 숙이고 휴대폰을 보는 도하','창밖을 보며 웃는 옆모습','고개를 돌려 어깨 너머를 보는 순간','카메라를 바라보는 도하','입을 가리고 눈을 감은 채 웃는 도하'],
+  J14:['세면대 앞에서 찍은 준희','앞머리를 손으로 짚어 보는 준희','고개를 기울이고 활짝 웃는 준희','거울에 옆얼굴도 함께 찍힌 셀카'],
+  S13:['현관 거울 앞의 승재와 문을 잡은 손','옆으로 서서 슬리퍼를 든 승재'],
+  S16:['작업실에서 렌즈를 바라보는 승재'],
+  S19:['안경을 벗은 승재의 콧등에 남은 자국'],
+  T23:['렌즈를 닦기 전 뿌옇게 찍힌 태건','렌즈를 닦은 뒤 양말 무늬까지 선명해진 사진'],
+  T18:['크기순으로 늘어놓은 반찬통 뚜껑'],
+  T20:['면 굵기가 다른 국수 두 그릇'],
+};
+
+// The original and Junhee’s later quote show the same pair in the same order.
+personalPhotos.recordShop=personalPhotos.J32!;
+
+// Reuse the timer test frame in the follow-up only. The original cannot reveal the result.
+export function personalFrame(id:string,index:number){
+  if(id==='S52'&&index===0)return 'S51-1';
+  return (id==='recordShop'?'J32':id)+'-'+(index+1);
+}
+
+export function PersonalPulse({id,fallback}:{id:string;fallback:string}){
+  const [index,set]=useState(0);
+  const [failed,fail]=useState(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const start=useRef<[number,number]|undefined>(undefined);
+  const frames=personalPhotos[id]!;
+  const count=frames.length;
+  const move=(delta:number)=>set(i=>Math.max(0,Math.min(count-1,i+delta)));
+  const src=portraitUrl('art/pulse/personal/'+personalFrame(id,index)+'.webp');
+  const image=()=>failed?<div class="pu-attachment">{fallback}</div>:
+    <img src={src} alt={frames[index]} loading="lazy" draggable={false} onError={()=>fail(true)}/>;
+  const controls=()=>count>1&&<div class="pu-steps">
+    <button type="button" aria-label="이전 사진" disabled={!index} onClick={()=>move(-1)}>‹</button>
+    <span aria-live="polite">{index+1} / {count}</span>
+    <button type="button" aria-label="다음 사진" disabled={index===count-1} onClick={()=>move(1)}>›</button>
+  </div>;
+  return <div class="pu-personal" onKeyDown={e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
+  }} onTouchStart={e=>{
+    const t=e.touches[0];start.current=t&&e.touches.length===1?[t.clientX,t.clientY]:undefined;
+  }} onTouchEnd={e=>{
+    const t=e.changedTouches[0],p=start.current;start.current=undefined;
+    if(!t||!p)return;
+    const dx=t.clientX-p[0];
+    if(Math.abs(dx)>Math.max(36,Math.abs(t.clientY-p[1])*1.4))move(dx<0?1:-1);
+  }}>
+    <button class="pu-frame" type="button" disabled={failed} aria-label={frames[index]+' 크게 보기'} onClick={()=>dialog.current?.showModal()}>{image()}</button>
+    {!failed&&controls()}
+    <dialog ref={dialog} aria-label="사진 크게 보기" onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}}>
+      <button class="pu-closephoto" type="button" onClick={()=>dialog.current?.close()}>닫기</button>
+      {image()}{controls()}
+    </dialog>
+  </div>;
+}

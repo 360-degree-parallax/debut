@@ -226,6 +226,7 @@ function endDayWithBriefing(st: GameState) {
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
   const sundayMessage=st.day===6?ticketThread(st):undefined;
   endDay(st, R, F, hooks);
+  if(st.firstWeek08&&st.day>=R.feed.personal.start)feedRelease(st,R);
   if(sundayMessage&&st.day===7)sundayMessage.read=true;
   const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];
   idolNews = [];

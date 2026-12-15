@@ -1,3 +1,4 @@
+import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
 import { LinkPhoto } from './LinkPhoto';
 import { attachment } from './link-frames';
@@ -179,6 +180,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   // 방을 나갔다 들어오면 원래 기다리던 답장을 그대로 이어갈 수 있다.
   const [openedTicket,setOpenedTicket]=useState(pendingTicket);
   useEffect(()=>{if(pendingTicket)setOpenedTicket(true)},[pendingTicket]);
+  const personal=threads.find(t=>t.id.startsWith('personal:')&&personalPending(s,t.id.slice(9)))?.id.slice(9);
   const inTicket=!!sunThread&&(pendingTicket||openedTicket);
   const fresh = unreadCount(s, room) + msgs.filter((m) => !m.read && !m.incident).length + (prof && !prof.seen ? 1 : 0);
   useEffect(() => {
@@ -231,7 +233,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
-  const aiOn = isMember(s, room) && !closed;
+  const aiOn = isMember(s, room) && !closed && !personal;
   useEffect(() => { if (aiOn) run((x) => { noteNotice(x, room); }); }, [room, aiOn]); // AI 고지 줄(첫 방 진입 때 한 번)
   useEffect(() => {
     if (aiHide <= 0) return;
@@ -311,6 +313,10 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
+      {personal&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<div class="chat-opts">
+        <small>오늘 안에 답장</small>
+        {personalOptions[personal]?.map(([line],i)=><button class="chat-opt" key={i} onClick={()=>{play('send');run(x=>personalReply(x,personal,i))}}>{line}</button>)}
+      </div>}
       {plan&&!typing&&<div class="chat-opts">
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
           <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>

@@ -1,3 +1,4 @@
+import {pulseLock} from '../core/first-week08';
 import {arrived,linkOpen} from '../core/chat';
 // 알림 배지 분류(한 곳). 종류는 둘뿐:
 //  · 행동 배지(action) = 플레이어의 답·결정을 기다리는 것 → 빨간 숫자(9 넘으면 「9+」)
@@ -63,7 +64,12 @@ const mergeBadges = (all: Badge[]): Badge => {
 /** 하단 소식 탭 = 칸들을 합침: 행동은 더하고, 행동이 없으면 점 하나. */
 export const newsTabBadge = (s: GameState): Badge => mergeBadges(Object.values(newsSegBadges(s)));
 /** 하단 PULSE 탭: PULSE + BUZZ + SCOOP(기사) 칸(2026-12-13 통합). */
-export const pulseTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.pulse, b.buzz, b.news]); };
+export const pulseTabBadge = (s: GameState): Badge => {
+  if (pulseLock(s)) return null;
+  const b = newsSegBadges(s);
+  const material = s.day === 1 && s.firstWeek08?.day2 === 'plan' && !s.firstWeek08.reference;
+  return mergeBadges([b.pulse, b.buzz, b.news, material ? {kind:'dot'} : null]);
+};
 /** 하단 메일 탭: 메일 · 알림만(기사는 PULSE 탭의 SCOOP으로 옮김). */
 export const mailTabBadge = (s: GameState): Badge => { const b = newsSegBadges(s); return mergeBadges([b.mail]); };
 /** 수첩 기록 탭: 답 안 한 후속(톡 · 대응 카드) = 행동. */

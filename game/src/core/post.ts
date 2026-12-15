@@ -131,11 +131,12 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
     const rv = reviewMail(s, last);
     const def = inc ? incidentDef(inc.id) : undefined;
     const kind: PostKind = inc ? 'incident' : 'note';
-    const state: PostRowState = meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : rv ? (rv.open ? 'need' : 'done') : 'info';
-    const deadline = state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
+    const personal=last.id.startsWith('personal:')?s.feed?.personal?.private[last.id.slice(9)]:undefined;
+    const state: PostRowState = personal?(personal.answer!==undefined?'done':personal.day===s.day?'need':'expired'):meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : rv ? (rv.open ? 'need' : 'done') : 'info';
+    const deadline = personal&&state==='need'?endOfDay(personal.day):state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
     const isMember = s.members.some((m) => m.id === last.from);
     const held = rv?.open && s.feed?.tasks.some(t => t.uid === rv.uid && t.heldReview);
-    const title = def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
+    const title = personal?PT.row.review+' · '+clip(last.text,18):def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
     const at = last.day * 1440 + last.minute;
     const summary = state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
     rows.push({
