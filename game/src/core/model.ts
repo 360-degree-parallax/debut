@@ -335,6 +335,7 @@ export interface GameState {
   ledger?: Ledger;
   audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
+  cashHistory?: {day:number;label:string;by:number}[];
   savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만
   settle?: Record<string, SettleTrack>;
