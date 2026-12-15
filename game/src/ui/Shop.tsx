@@ -9,7 +9,7 @@ import { attendancePreview, buyPass, canSpeedUp, chatTotal, claimPass, dailyDue,
 import { portraitUrl } from './Face';
 import { illustFor } from './illust';
 import { WR, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
-import { VR } from './vigor-store';
+import { VR, touch } from './vigor-store';
 
 const T = SHOP_UI.shop;
 const won = (n:number) => n.toLocaleString('ko-KR')+'원';
@@ -81,9 +81,10 @@ export function Shop({back,dev,attend}: {back:()=>void;dev:boolean;attend?:()=>v
       {panel===tier && <div ref={details} class="ds-info">
         <p>구매 즉시 무상 대화권 {buy}장을 받아요. 구매일부터 {WR.passDays}일 동안 매일 {perDay}장씩 모두 받으면 총 {maximum}장이에요.</p>
         <p>출석할 때 일일분도 함께 받아요. 스토어에서 먼저 받았다면 출석 보상만 지급돼요.</p>
-        {gold && <p>패스 이용 중 배속을 선택할 수 있어요. 활력은 {VR.energyRegenMinutes}분에 1씩 회복돼요.</p>}
+        {gold && <p>패스 이용 중 배속을 선택할 수 있어요. 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 활력 {VR.passCap/2}씩 받아요.</p>}
         {pending}
         {dev && (!active || owned) && <button class="collect" onClick={() => {
+          touch();
           commit(x => buyPass(x,todayStr(),WR,tier));
           setPanel(''); setNotice('시험 지급 · 대화권 +'+buy+'장');
         }}>{T.dev} · {gold?'골드':'실버'} {WR.passDays}일</button>}

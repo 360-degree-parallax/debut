@@ -1,9 +1,9 @@
 import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
 import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
-import { AdStub } from './AdStub';
+
 import type { GameState } from '../core/model';
-import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartDay, useVigor } from './vigor-store';
+import { VT, VR, closeBlocked, isBlocked, touch, tryStartDay, useVigor } from './vigor-store';
 import shopUi from '../../data/shop-ui.json';
 import { requestMePage } from './me-nav';
 import { TomorrowPreview } from './TomorrowPreview';
@@ -18,7 +18,7 @@ export function timeText(ms: number): string {
   return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`;
 }
 
-/** 상태줄 칩: 값/최대 + 다음 1까지. 눌러서 자세히(광고 채우기도 여기서). 상태줄 높이(44px)를 다 채움. */
+/** 상태줄 칩: 값/최대 + 다음 지급까지. 눌러서 자세히. 상태줄 높이(44px)를 다 채움. */
 export function VigorChip() {
   const st = useVigor();
   useEffect(() => { touch(); }, []);
@@ -44,8 +44,7 @@ export function VigorBlocked({ s }: { s: GameState }) {
 
 function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClose: () => void }) {
   const st = useVigor();
-  const [ad, setAd] = useState(false);
-  const left = adsLeftToday();
+
   const wait = st.nextInMs === null ? '' : VT.modal.wait.replace('{time}', timeText(st.nextInMs));
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
@@ -55,33 +54,34 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
   },[]);
   useLayoutEffect(()=>{
     modal.current?.querySelector('h3')?.focus({preventScroll:true});
-  },[ad]);
+  },[]);
   return (
-    <dialog class="vg-shell" ref={modal} aria-label={ad ? VT.ad.title : VT.modal.title}
-      onCancel={e=>{e.preventDefault(); if(ad) setAd(false); else onClose();}}>
-      {ad ? <AdStub onCancel={() => setAd(false)} onDone={() => { refillByAd(); setAd(false); }} /> :
+    <dialog class="vg-shell" ref={modal} aria-label={info?'활력':VT.modal.title} onCancel={onClose}>
       <div class="modal">
         <div class="modal-card vg-card">
-          <h3 tabIndex={-1}>{VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
+          <h3 tabIndex={-1}>{info?'활력':VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
           {!info && <p>{VT.modal.body}</p>}
           {wait && <p class="muted">{wait}</p>}
           {s && !info && <TomorrowPreview s={s} />}
-          <div class="row">
-            <button class="primary" disabled={left <= 0 || st.nextInMs === null} onClick={() => setAd(true)}>{VT.modal.ad}</button>
-            <span class="muted small">{left > 0 ? VT.modal.adLeft.replace('{left}', String(left)) : VT.modal.adNone}</span>
-          </div>
-          <p class="muted small">{VT.modal.pass}</p>
+          <p>첫 주는 무료예요. 이후 새 주를 시작할 때만 활력 {VR.weekCost}개를 써요.</p>
+          <p class="muted small">매일 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 기본 {VR.cap/2}, 골드는 {VR.passCap/2}씩 자동으로 채워져요.</p>
           <button class="ghost" onClick={() => { onClose(); requestMePage('shop'); }}>{shopUi.bar.shopLink}</button>
           <button class="ghost" onClick={onClose}>{VT.modal.close}</button>
         </div>
-      </div>}
+      </div>
     </dialog>
   );
 }
 
 /** 하루를 시작하는 단추가 부름: 재화가 있으면(또는 튜토리얼 날이면) f를 돌리고, 모자라면 막힘 모달. s.day + 1 = 시작할 날. */
 export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, f: (x: GameState) => void): void {
-  if (!tryStartDay(s.day + 1)) return;
-  if (s.opening?.flow === 'fixed4') turnPage(s.day, () => run(f));
-  else run(f);
+  const day=s.day;
+  if (!tryStartDay(day+1,true)) return;
+  const advance=()=>run(x=>{
+    if(x.day!==day || !tryStartDay(day+1,true))return;
+    f(x);
+    if(x.day===day+1)tryStartDay(x.day);
+  });
+  if (s.opening?.flow === 'fixed4') turnPage(day,advance);
+  else advance();
 }
