@@ -73,14 +73,15 @@ function Records({s,m}:{s:GameState;m:Member}){
   const [open,pick]=useState<Promotion|null>(null);
   const book=s.firstTakes?.[m.id],first=book?.promotions[0];
   const copy=story(m.id);
-  if(open&&book?.promotions.includes(open))return <>
+  const all=[...(book?.promotions??[]),...(book?.later??[])];
+  if(open&&all.includes(open))return <>
     <TakeReplay m={m} p={open} first={open===first} photo={open===first}/>
     <button class="ft-row" onClick={()=>pick(null)}>기록으로 돌아가기　›</button>
   </>;
   const rows=[
     ...(book?.practice?[{...book.practice,title:'첫 연습'}]:[]),
     ...(book?.stage?[{...book.stage,title:'첫 공개 무대'}]:[]),
-    ...(book?.promotions??[]).map(p=>({...p,title:change(p),promotion:p}))
+    ...all.map(p=>({...p,title:change(p),promotion:p}))
   ].sort((a,b)=>b.day-a.day||b.minute-a.minute);
   return <>
     <div class="ft-line"><FaceCrop id={m.id} size={44} round/><b>{m.name}의 기록</b><small>{rows.length}개</small></div>
@@ -90,8 +91,8 @@ function Records({s,m}:{s:GameState;m:Member}){
     </button>}
     {!rows.length&&<p class="tm-muted">새로 완료한 연습과 첫 등급 상승이 여기에 남아요.</p>}
     {rows.map(row=>'promotion' in row
-      ? <button key={row.promotion.skill} class="ft-row" onClick={()=>pick(row.promotion)}><em>{day(row.day)}</em><b>{row.title}</b>{row.promotion.after}점　›</button>
-      : <div key={row.title} class="ft-row"><small>{day(row.day)}</small><b>{row.title}</b><small>{taskDef(row.task)?.name??'개인 연습'}</small></div>)}
+      ? <button key={row.event+row.promotion.skill} class="ft-row" onClick={()=>pick(row.promotion)}><em>{Math.floor(row.day/7)+1}주 · {day(row.day)}</em><b>{row.title}</b>{row.promotion.after}점　›</button>
+      : <div key={row.title} class="ft-row"><small>{Math.floor(row.day/7)+1}주 · {day(row.day)}</small><b>{row.title}</b><small>{taskDef(row.task)?.name??row.title}</small></div>)}
   </>;
 }
 
@@ -165,4 +166,24 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
       </>}
     </dialog>
   </section>;
+}
+
+// 기존 첫 승급 화면을 그대로 재생한다. 읽기로 능력치나 확인 상태를 변경하지 않는다.
+export function WeeklyTakes({s,from}:{s:GameState;from:number}){
+  const inWeek=(p:{day:number})=>p.day>=from&&p.day<from+7;
+  const rows=s.members.flatMap(m=>{
+    const b=s.firstTakes?.[m.id];
+    if(!b)return [];
+    const first=[b.practice&&inWeek(b.practice)?'첫 연습':'',b.stage&&inWeek(b.stage)?'첫 공개 무대':''].filter(Boolean);
+    const items=[...b.promotions,...b.later??[]].filter(inWeek);
+    if(!first.length&&!items.length)return [];
+    return [<details key={m.id}>
+      <summary>{m.name}　{[...first,...items.map(change)].join(' · ')}</summary>
+      {b.practice&&inWeek(b.practice)&&<p>{day(b.practice.day)}　{taskDef(b.practice.task)?.name??'첫 연습'}</p>}
+      {b.stage&&inWeek(b.stage)&&<p>{day(b.stage.day)}　{taskDef(b.stage.task)?.name??'첫 공개 무대'}</p>}
+      {items.map(p=><details key={p.event+p.skill}><summary>{day(p.day)}　{change(p)}</summary>
+        <TakeReplay m={m} p={p} first={p===b.promotions[0]}/></details>)}
+    </details>];
+  });
+  return rows.length?<div class="career-log"><b>이번 주 성장 기록</b>{rows}</div>:null;
 }

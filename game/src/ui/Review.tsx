@@ -1,3 +1,4 @@
+import { WeeklyTakes } from './MemberTakes';
 import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
 import { firstTeam, storyPath, depositArt } from './StoryArt';
@@ -51,6 +52,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
     })}
     {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
     <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
+    <WeeklyTakes s={s} from={w.week*7}/>
     {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
   </section>;
 }

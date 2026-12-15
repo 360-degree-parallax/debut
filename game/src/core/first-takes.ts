@@ -10,6 +10,7 @@ export interface FirstTakes {
   practice?: Stamp;
   stage?: Stamp;
   promotions: Promotion[];
+  later?: Promotion[];
 }
 
 const practice = new Set(['practice_group','train_solo','train_team4','train_joint','train_drill','train_variety','song_rehearsal']);
@@ -44,7 +45,9 @@ export function captureTakes(s: GameState, ev: GameEvent, R: Rules) {
         const floors = R.notebook.skillGrade;
         if (after<=old || gradeOfScore(old,floors)===gradeOfScore(after,floors)) continue;
         const rows = book().promotions;
-        if (!rows.some(p=>p.skill===skill)) rows.push({...stamp,skill,before:old,after});
+        const result={...stamp,skill,before:old,after};
+        if (!rows.some(p=>p.skill===skill)) rows.push(result);
+        else (book().later??=[]).push(result);
       }
     }
   };

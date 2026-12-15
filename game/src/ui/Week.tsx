@@ -1,4 +1,5 @@
 import { GroupLevel } from './GroupLevel';
+import { WeeklyTakes } from './MemberTakes';
 import { PersonalSchedule } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
 import { rewardHint } from '../core/points';
@@ -47,6 +48,7 @@ export function Week({ s, run }: { s: GameState; run: Run }) {
       {w.phase === 'plan' && w.days.some(d=>assignmentAt(s,d)) && <p class="hint">개인 일정이 있는 멤버는 그날 팀 루틴을 쉬어요. 그 멤버와 잡은 업무는 가능한 다음 날로 옮겨요.</p>}
       {w.phase === 'plan' && <Plan s={s} w={w} run={run} />}
       {w.phase === 'paused' && <Paused s={s} w={w} run={run} />}
+      {w.phase === 'summary' && <WeeklyTakes s={s} from={w.start}/>}
       {w.phase === 'summary' && <Summary s={s} w={w} run={run} />}
       {w.phase !== 'plan' && <WeekCards s={s} w={w} />}
     </section>
