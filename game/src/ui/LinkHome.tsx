@@ -5,7 +5,11 @@ import { type useTabs } from './kit';
 // 숨김 값은 안 씀(관계는 단계 아이콘만). 글은 data/chat.json profiles.ui(자리글 → Codex).
 import type { ComponentChildren } from 'preact';
 import type { GameState } from '../core/model';
-import { CHAT } from '../core/chat';
+import {useWallet} from './wallet-store';
+import {chatTotal} from '../core/wallet';
+import {requestMePage} from './me-nav';
+import {R} from '../game';
+import { CHAT,linkOpen } from '../core/chat';
 import { linkLists, type RoomItem } from './link-rooms';
 import { Pfp, StageIcon } from './Pfp';
 import './link.css';
@@ -21,9 +25,11 @@ function Count({ n }: { n: number }) {
 }
 
 export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {
+  const tickets=chatTotal(useWallet());
   const { counts } = linkLists(s);
   const n: Record<LinkTab, number> = { friends: 0, chats: counts.chats, fresh: counts.fresh };
   return (
+    <><button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>
     <nav class="lk-tabs" role="tablist" aria-label="LINK">
       {(['friends', 'chats', 'fresh'] as LinkTab[]).map((t) => {
         const props=tabProps(t);
@@ -31,7 +37,7 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
           <span>{TABS[t]}</span><Count n={n[t]} />
         </button>;
       })}
-    </nav>
+    </nav></>
   );
 }
 
