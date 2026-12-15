@@ -1,10 +1,16 @@
-// 연락처 사진과 상태에 따라 바뀌는 커버를 구분한다. LINK 밖의 인장은 유지한다.
-const covers = new Map([
-  ['T01', 'T01-1'], // 필름 카메라
-  ['T02', 'T02-0'], // 러닝 기록
-  ['T03', 'T03-1'], // 수경
-  ['T20', 'T20-1'], // 일기
+// LINK 전용 인장과 기본 커버의 소품 사진. 상태·사건별 표지는 LinkCard에서 별도로 고른다.
+const portraits = new Map([
+  ['T01', { face: 'link-pfp/ma-seungjae-shot-by-other', detail: 'T01-1' }], // 돌아보는 승재 · 필름 카메라
+  ['T02', { face: 'link-live/T02', detail: 'T02-0' }], // 연습 직후 태건 · 러닝 기록
+  ['T03', { face: 'pulse/D05-2', detail: 'T03-1' }], // 웃는 도하 · 수경
+  ['T20', { face: 'pulse/J01-3', detail: 'T20-1' }], // 윙크하는 준희 · 일기
 ]);
 
-export const linkSelfie = (id:string) => covers.has(id) ? 'art/link-live/'+id+'.webp' : undefined;
-export const linkKeepsake = (id:string) => covers.has(id) ? 'art/story/'+covers.get(id)+'.webp' : undefined;
+export function linkSelfie(id:string) {
+  const photo = portraits.get(id);
+  return photo && 'art/'+photo.face+'.webp';
+}
+export function linkKeepsake(id:string) {
+  const photo = portraits.get(id);
+  return photo && 'art/story/'+photo.detail+'.webp';
+}

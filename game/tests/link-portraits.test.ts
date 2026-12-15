@@ -5,10 +5,14 @@ import { weekendLines } from '../src/ui/first-night';
 import { saturday } from '../src/core/day6';
 import { sunday } from '../src/core/day7';
 
-const files=import.meta.glob(['../public/art/link-live/*.webp','../public/art/story/*.webp']);
-it('첫 팀은 본인 셀카와 취미 사진을 사용하고 별도 사건의 표지를 덮지 않는다',()=>{
-  for(const id of ['T01','T02','T03','T20']){
-    expect(linkSelfie(id)).toBe('art/link-live/'+id+'.webp');
+const files=import.meta.glob(['../public/art/{link-live,link-pfp,pulse}/*.webp','../public/art/story/*.webp']);
+it('첫 팀은 본인 사진와 취미 사진을 사용하고 별도 사건의 표지를 덮지 않는다',()=>{
+  const faces = {
+    T01:'link-pfp/ma-seungjae-shot-by-other', T02:'link-live/T02',
+    T03:'pulse/D05-2', T20:'pulse/J01-3',
+  };
+  for(const [id,face] of Object.entries(faces)){
+    expect(linkSelfie(id)).toBe('art/'+face+'.webp');
     for(const path of [linkSelfie(id),linkKeepsake(id),linkHeader(id,'plain-sky')]){
       expect(files['../public/'+path]).toBeDefined();
     }
