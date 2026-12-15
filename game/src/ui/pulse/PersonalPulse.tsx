@@ -2,6 +2,23 @@ import {useRef,useState} from 'preact/hooks';
 import {portraitUrl} from '../Face';
 
 export const personalPhotos:Record<string,string[]> = {
+  S18:['왼쪽 끝 승재 쪽으로 빛이 번진 강변 단체사진'],
+  S22:['파란 하늘 아래 카메라를 내려다보는 네 사람'],
+  S51:['승재가 타이머를 맞추는 동안 태건 옆 한 자리를 비워 둔 세 사람'],
+  S52:['태건 왼쪽이 비어 있는 시험 사진','화면 왼쪽에 흔들린 소매와 아래쪽에 검은 끈을 묶은 운동화가 걸렸다.'],
+  D18:['김 서린 창에 손끝으로 그린 네 사람과 옆 유리에 비친 그림'],
+  D19:['도하의 눈만 화면 아래에 걸리고 뒤로 세 사람이 얼굴을 내밀었다.'],
+  J16:['준희 옆에서 만두 두 개를 덜어 간 도하'],
+  J17:['냉장고 선반에 준희 이름을 붙인 간식 세 봉지'],
+  J33:['두 손으로 휴대폰을 든 준희와 거울 오른쪽 위에 걸린 손'],
+  X01:['가스레인지 위에서 끓는 미역국'],
+  T14:['장을 풀어 놓는 승재와 태건 앞에 요구르트 두 묶음'],
+  T15:['아침 햇살이 드는 식탁에 놓인 삶은 밤'],
+  T46:['왼쪽에 태건, 오른쪽에 도하. 수저와 밥그릇 네 개를 차려 놓은 식탁'],
+  T47:['아침에 차 안에서 찍은 빵과 우유'],
+  T48:['파란 뚜껑 하나를 포함해 네 가지 색으로 구분한 국통'],
+  T49:['예약 표시가 꺼진 밥솥과 김이 나는 밥 한 그릇'],
+  T50:['왼쪽에 도하, 오른쪽에 태건. 자리를 바꿔 앉은 두 사람과 맞은편에서 뻗은 손들'],
   S14:['메뉴판 너머로 물티슈를 들고 웃는 태건'],
   S17:['승재가 찍은 노을 진 골목의 태건','같은 골목에서 태건이 찍어 준 승재'],
   S50:['준희가 포착한 승재의 웃음. 오른쪽 눈이 먼저 감겼다.'],
@@ -29,6 +46,12 @@ export const personalPhotos:Record<string,string[]> = {
 // The original and Junhee’s later quote show the same pair in the same order.
 personalPhotos.recordShop=personalPhotos.J32!;
 
+// Reuse the timer test frame in the follow-up only. The original cannot reveal the result.
+export function personalFrame(id:string,index:number){
+  if(id==='S52'&&index===0)return 'S51-1';
+  return (id==='recordShop'?'J32':id)+'-'+(index+1);
+}
+
 export function PersonalPulse({id,fallback}:{id:string;fallback:string}){
   const [index,set]=useState(0);
   const [failed,fail]=useState(false);
@@ -37,7 +60,7 @@ export function PersonalPulse({id,fallback}:{id:string;fallback:string}){
   const frames=personalPhotos[id]!;
   const count=frames.length;
   const move=(delta:number)=>set(i=>Math.max(0,Math.min(count-1,i+delta)));
-  const src=portraitUrl('art/pulse/personal/'+(id==='recordShop'?'J32':id)+'-'+(index+1)+'.webp');
+  const src=portraitUrl('art/pulse/personal/'+personalFrame(id,index)+'.webp');
   const image=()=>failed?<div class="pu-attachment">{fallback}</div>:
     <img src={src} alt={frames[index]} loading="lazy" draggable={false} onError={()=>fail(true)}/>;
   const controls=()=>count>1&&<div class="pu-steps">
