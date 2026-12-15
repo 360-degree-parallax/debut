@@ -270,6 +270,8 @@ export interface HomeScreenProps {
   /** 제안을 일정에 넣을 때 막는 이유(빈 글이면 넣을 수 있음) · 넣기(실패하면 이유) */
   problem: (hero: HeroView) => string;
   accept: (hero: HeroView) => string | null;
+  /** 길어서 오늘 연습을 빼야 들어갈 때의 확인 글(없으면 보통 확인). */
+  drop?: (hero: HeroView) => { title: string; body: string; ok: string; cancel: string } | null;
   /** 홈 아래에 붙는 것(안내 줄 · 링크 · 결과 등) */
   top?: ComponentChildren; bottom?: ComponentChildren;
   /** 아침 브리핑 줄 · 새로 열림 줄 */
@@ -317,15 +319,16 @@ export function HomeScreen(p: HomeScreenProps) {
           </button>:<HeroCard hero={hero} onOpen={openHero} />;
   const openSlot=p.onSlot ?? ((x:SchedSlot) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }));
   const multi=slots.find(x=>x.slot===sheet);
+  const dropAsk=sheet==='put'?p.drop?.(hero):null;
   const sheetEl = multi?<Sheet label={multi.name+' 일정'} onClose={()=>setSheet(null)}>
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet label={HT.confirm.title} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? '')}</p>
+      <Sheet label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{err || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
-          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{HT.confirm.cancel}</button>
-          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{HT.confirm.ok}</button>
+          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
+          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? HT.confirm.ok}</button>
         </div>
       </Sheet>
     ) : null;

@@ -2,7 +2,7 @@ import { careerCalendar } from '../core/calendar';
 import {DormStoryBody} from './DormStoryArt';
 import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
-import {Button} from './kit';
+import {Button,Sheet} from './kit';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
@@ -28,7 +28,7 @@ import {ForecastTag} from './Signpost';
 import {SUPPORT_TEXT,lessonOver,programsFor} from '../core/hand';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
-import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
+import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,dropToFit,dropText,FIT_ERROR,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
 import {performance as scheduleMove,performanceNames} from './studioPerformance';
@@ -194,6 +194,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const [person,setPerson]=useState('');
   const [add,setAdd]=useState(true);
   const [drop,setDrop]=useState(-1);
+  const [askDrop,setAskDrop]=useState(false);
   const reserve=fixedPerMonth(s.company.tier,R,s.ops?.cuts);
   const big=(s.activity?.records.length??0)>0;
   const production=productionCostAt(s,big?'big':'basic',R);
@@ -225,7 +226,9 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const client=edit?clientLevel(s,R,edit.task):0;
   const candidate=edit?{...w,jobs:add?[...jobs,edit]:[edit]}:w;
   const costChange=editCost(s,w,candidate,R);
-  const problem=costChange.error||issue(s,candidate,R);
+  // DEC-171 ③: 길어서 안 들어가도 오늘 연습을 빼면 들어가면 에러 대신 확인(_todo: codex 문구, data/studio.json dropPractice)
+  const dropPlan=edit&&add&&!costChange.error&&issue(s,candidate,R)===FIT_ERROR?dropToFit(s,w,edit,R):null;
+  const problem=costChange.error||(dropPlan?'':issue(s,candidate,R));
   if (showPractice && practice) return <TutScene s={s} v={practice} run={run} keep onEnd={startDay} />;
   if(s.day===1&&s.firstWeek08?.day2==='plan')return <div class="studio">
     <WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit}
@@ -305,8 +308,12 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       {client>0&&<b>{RECOG_TEXT.client[client-1]}</b>}
       {detail&&<ul class="oc-list" aria-label={detail.line.label}>{detail.detail.map(l=><li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>}
       {fxAll&&<ul class="oc-list">{fxAll.all.map(l=><li key={l.text}>{l.text}</li>)}{fxAll.xp&&<li>{fxAll.xp}</li>}</ul>}
-      <small>{problem||`남는 시간 ${capacity(s,R)-(timetable(candidate.jobs,R).at(-1)?.end??0)}분`}</small>
-      <div class="st-row"><button onClick={()=>setEdit(null)}>취소</button><button disabled={!!problem} onClick={()=>{put(candidate);setSelected(candidate.jobs.length-1);setEdit(null)}}>일정에 넣기</button></div></div>
+      <small>{problem||(dropPlan?dropText(edit,dropPlan.dropped).hint:`남는 시간 ${capacity(s,R)-(timetable(candidate.jobs,R).at(-1)?.end??0)}분`)}</small>
+      <div class="st-row"><button onClick={()=>setEdit(null)}>취소</button><button disabled={!!problem} onClick={()=>{if(dropPlan){setAskDrop(true);return}put(candidate);setSelected(candidate.jobs.length-1);setEdit(null)}}>일정에 넣기</button></div>
+      {askDrop&&dropPlan&&(()=>{const T=dropText(edit,dropPlan.dropped);return <Sheet label={T.title} onDismiss={()=>setAskDrop(false)}>
+        <h2>{T.title}</h2><p>{T.body}</p>
+        <div class="st-row"><Button variant="quiet" onClick={()=>setAskDrop(false)}>{T.cancel}</Button><Button variant="primary" onClick={()=>{put({...w,jobs:dropPlan.jobs});setSelected(dropPlan.jobs.length-1);setAskDrop(false);setEdit(null)}}>{T.ok}</Button></div>
+      </Sheet>})()}</div>
     :tab===0?<OfferCards s={s} w={w} offers={options} onOpen={use}/>
     :tab===1?<div class="st-box">{programs.map(p=>{const full=p.task==='lesson_ext'&&lessonOver(s,R,[...jobs,{task:p.task}]);return <button disabled={!p.ok||full} onClick={()=>use({task:p.task,approach:p.approach,members:[]})}>{p.name} · {taskMinutes(p)}분 {p.cost?money(p.cost):''}{p.why==='money'?' · 잔액 부족':''}{p.why==='limit'||full?' · '+SUPPORT_TEXT.ui.lessonLimit:''}</button>})}
       {fans.map(f=><button disabled={!!f.block} onClick={()=>use(f.job)}>{DORM_TEXT.fan.events[f.id].name} · {taskMinutes(f.job)}분 {money(fanCost(s,f.id,R))}{f.block?' · '+f.block:''}</button>)}</div>
