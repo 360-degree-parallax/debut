@@ -16,6 +16,7 @@ import {runView} from '../core/today';
 import {durationText} from '../core/offer-card';
 import {taskMinutes} from '../core/tasks';
 import {act,R} from '../game';
+import {watchingPractice} from './studioPerformance';
 import {practiceCue} from './bodyPath';
 import {StudioScene} from './Studio';
 import script from '../../data/run-a2.json';
@@ -107,7 +108,7 @@ export function RunA2({s,run,onPick}:Props){
   const {shown,more,nextAt}=readingPage(lines,minute,offset,reading);
   const last=shown.at(-1);
   const speaker=last && !last.kind && s.minute-last.at<2 ? s.members.find(m=>m.name===last.who)?.id : undefined;
-  const cue=waiting ? undefined : r.order.task==='field_shoot' ? 'T03' : camera && c.cameraRow===index
+  const cue=waiting ? undefined : camera && c.cameraRow===index
     ? practiceCue('camera',s.minute-r.startedAt,c.answer)
     : morning && jobs[index]?.half==='am' ? practiceCue('second',s.minute-R.dayStartMinute)
     : dialogue && c ? practiceCue('first',s.minute-c.at+practiceQuestion.at,c.answer)
@@ -164,7 +165,7 @@ export function RunA2({s,run,onPick}:Props){
   const label=chosen==='special'?t.special:chosen?answers.yes:answers.no;
   const choices=camera?[false,true] as const:[true,false,'special'] as const;
   return <section class={'run a2'+(pending?' pending':'')}>
-    <div class="a2-stage"><StudioScene s={s} w={w} speaker={speaker} cue={cue} j={waiting?undefined:r.order} onPick={onPick}/></div>
+    <div class="a2-stage"><StudioScene key={r.order.uid} playback={!!dialogue && !!c && !waiting && watchingPractice(s.minute-c.at+practiceQuestion.at,c.answer)} s={s} w={w} speaker={speaker} cue={cue} j={waiting?undefined:r.order} onPick={onPick}/></div>
     <header><b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
       <em>{pending?'응답 대기　Ⅱ':w.paused?'일시 정지':waiting?clock(r.startedAt)+' 시작':durationText(r.endsAt-s.minute)+' 남음'}</em>
       <progress aria-label={jobName(r.order)} max={1} value={v.progress}/></header>

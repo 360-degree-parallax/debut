@@ -30,6 +30,9 @@ import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,launch,participants,proposals,route,ST,studioDay,summary,weekNo,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
+import {performance as scheduleMove,performanceNames} from './studioPerformance';
+import {StudioPerformance} from './StudioProps';
+import {SKILLS} from '../core/model';
 import {studioMotion} from './bodyPath';
 import {useStillArt} from './Illust';
 import {BodySprite} from './BodySprite';
@@ -46,48 +49,61 @@ const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60
 const ids=['T01','T02','T03','T20'];
 import map from '../../data/studio-map.json';
 
-export function StudioScene({s,w,j,onPick,selected,speaker,cue}:{speaker?:string;cue?:string;s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
+export function StudioScene({s,w,j,onPick,selected,speaker,cue,playback=false}:{playback?:boolean;speaker?:string;cue?:string;s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
   const [tab,setTab]=useState('');
   const calm=useStillArt();
   const chips=memberChips(s,R);
   const practice=s.minute>=map.nightAt?'night':'day';
-  const base=map.rooms.find(r=>j&&(r.tasks.includes(j.task)||r.tasks.includes(j.task+':'+j.approach)))?.id??practice;
+  const attending=j?participants(s,j):[];
+  // 개인 보컬은 부스에서 발성한 뒤 후반에 한 테이크를 녹음한다.
+  const take=!!s.running && s.running.order===j && s.minute-s.running.startedAt>=s.running.endsAt-s.minute;
+  const base=playback?practice:map.rooms.find(r=>j&&(r.tasks.includes(j.task)||r.tasks.includes(j.task+':'+j.approach)))?.id??practice;
   const people=s.members.map((m,i)=>{
     const mode=j?activity(s,w,j,m.id,R):w.duties[m.id]??modes[i%3]!;
     const away=w.jobs.some(o=>o.task==='care_leave'&&o.members.includes(m.id));
     const out=j&&dilemma(s,w,R)&&[0,2].includes(route(w))&&m.id==='T01';
-    const local=j?.members.length&&!j.members.includes(m.id)&&['tv','dorm','record','office'].includes(base);
+    const local=attending.length&&!attending.includes(m.id)&&['tv','dorm','record','office'].includes(base);
     const room=away?'dorm':out?'tv':local?practice:base;
-    return {m,i,mode,room,away};
+    const task=j && !away && !out && attending.includes(m.id)?j.task:undefined;
+    let approach=j?.approach??'';
+    if(task==='train_solo' && approach==='weak'){
+      const gap=(k:typeof SKILLS[number])=>m.potential.ceiling[k]-m.skills[k];
+      approach=SKILLS.reduce((a,k)=>gap(k)>gap(a)?k:a,SKILLS[0]!);
+    }
+    const move=ids.includes(m.id) && j && (task || away)
+      ? scheduleMove(away?'care_leave':j.task,approach,!away && playback,take && room==='record')
+      : undefined;
+    const dance=task==='train_drill'||task==='song_rehearsal'||(task==='train_solo'&&approach==='dance')||(task==='lesson_ext'&&approach==='stage');
+    return {m,i,mode:dance?'dance' as const:mode,room,away,task,move};
   });
   const rooms=map.rooms.filter(r=>people.some(p=>p.room===r.id));
   const current=rooms.find(r=>r.id===tab)??rooms.find(r=>r.id===base)??rooms[0];
-  const available=people.filter(p=>p.room===current?.id && !p.away && p.m.id in actions && !(j && participants(s,j).includes(p.m.id))).map(p=>p.m.id as Actor);
+  const available=people.filter(p=>p.room===current?.id && !p.move && !p.away && p.m.id in actions && !attending.includes(p.m.id)).map(p=>p.m.id as Actor);
   const resting=people.filter(p=>p.room==='dorm' && p.mode==='rest' && !p.away && p.m.id in actions).map(p=>p.m.id as Actor);
   const pair=useDormPair(resting,current?.id!=='dorm'||calm||!!speaker||!!cue,s.day);
   const {active,greet}=useStudioActions(available,people.filter(p=>chips[p.i]?.low).map(p=>p.m.id),current?.id??"",calm||!!speaker||!!cue||!!pair);
   if(!current)return null;
+  const visible=people.filter(p=>p.room===current.id);
   return <div class="st-map">
     <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
       <button key={r.id} type="button" aria-pressed={current.id===r.id} onClick={()=>setTab(r.id)}>{r.name} · {people.filter(p=>p.room===r.id).length}</button>)}
       <time>{clock(s.minute)}</time></div>
     <div class="st-scene" style={{backgroundImage:'url('+portraitUrl('studio/'+current.id+'.webp')+')'}}>
-      {people.map(({m,i,mode,room,away})=>{
-        if(room!==current.id)return null;
-        const idx=ids.indexOf(m.id),row=idx+4*modes.indexOf(mode);
-        const task=j && !away && participants(s,j).includes(m.id) ? j.task : undefined;
+      {visible.map(({m,i,mode,away,task,move},slot)=>{
         const motion=studioMotion(mode,task);
         const talking=speaker===m.id || (!speaker && motion==='talk' && j?.members[0]===m.id);
         const art=talking?'talk':motion==='talk'?'idle':motion;
         const partner=pair?.(m.id);
         const showCue=cue===m.id && !away;
-        const left=people.length===4?map.positions[i]!:(i+.5)*100/people.length;
-        return <button key={m.id} type="button" data-action={mode} data-away={!!j&&participants(s,j).length>0&&!participants(s,j).includes(m.id)} data-selected={selected===m.id} onClick={()=>{greet(m.id);onPick(m.id)}}
-          style={{left:left+'%',width:100/people.length+'%'}}>
-          {partner ? <StudioAction key={partner.move} {...partner}/> : active?.id===m.id ? <StudioAction key={active.move} id={active.id} move={active.move}/> : idx<0 || art!=='vocal' || showCue || calm
-            ? <BodySprite id={m.id} className="st-body" motion={art} signature={showCue}/>
-            : <i style={{backgroundImage:'url('+portraitUrl('studio/moves.webp')+')',backgroundPositionY:row*100/15+'%'}}/>}
-          <span>{m.name}<small>{away?map.away:motion==='talk'?'대화':motion==='rest'?action.rest:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
+        const visual=move ?? (!task && ids.includes(m.id) && art==='vocal'?'vocal':undefined);
+        const left=visible.length===4?map.positions[slot]!:(slot+.5)*100/visible.length;
+        return <button key={m.id} type="button" data-action={move??mode} data-away={!!attending.length&&!attending.includes(m.id)&&!away} data-selected={selected===m.id} onClick={()=>{greet(m.id);onPick(m.id)}}
+          style={{left:left+'%',width:100/visible.length+'%'}}>
+          {partner ? <StudioAction key={partner.move} {...partner}/>
+            : active?.id===m.id && !task && !away ? <StudioAction key={active.move} id={active.id} move={active.move}/>
+            : visual && !showCue ? <StudioPerformance key={visual} id={m.id} move={visual} still={calm}/>
+            : <BodySprite id={m.id} className="st-body" motion={art} signature={showCue}/>}
+          <span>{m.name}<small>{away?map.away:move?performanceNames[move]:motion==='talk'?'대화':motion==='rest'?action.rest:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
         </button>})}
     </div>
     <small class="st-caption">{j?taskDef(j.task)?.name:map.idle}{people.filter(p=>p.room!==current.id).map(p=>'　'+p.m.name+' · '+map.rooms.find(r=>r.id===p.room)?.name)}</small>
