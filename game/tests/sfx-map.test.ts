@@ -110,7 +110,7 @@ describe('상태 변화 → 소리', () => {
     expect(sfxForChange(a, { ...a, energy: 15 })).toBe('warn');
     expect(sfxForChange({ ...a, energy: 15 }, { ...a, energy: 10 })).toBeNull(); // 이미 낮은 뒤엔 반복 안 함
     expect(sfxForChange(a, { ...a, ringing: true })).toBe('ring');
-    expect(sfxForChange(a, { ...a, dms: a.dms + 1 })).toBe('buzz');
+    expect(sfxForChange(a, { ...a, alerts: { ...a.alerts, receive: ['chat:test'] } })).toBe('receive');
   });
   it('한 번에 소리 하나: 새 날과 실력이 같이 바뀌면 새 날', () => {
     const a = clone(base()); const id = firstId(a);

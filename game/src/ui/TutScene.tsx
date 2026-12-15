@@ -19,6 +19,7 @@ import { given } from '../core/talk';
 import { act, R } from '../game';
 import { npcBodyHas } from './Npc';
 import { play } from './sfx';
+import { playAlert } from './channel-alerts';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
 import { firstCeoCut, vnClock } from './vn-logic';
 import './firstweek.css';
@@ -185,7 +186,7 @@ export function FirstNight({ v, run, finish, inline, session }: { session: objec
   const typing = incoming && typingAt === count;
   const next = () => {
     if (last) return;
-    play('pop');
+    if (incoming) playAlert('receive'); else play('pop');
     setCount(count + 1);
   };
   useLayoutEffect(() => {

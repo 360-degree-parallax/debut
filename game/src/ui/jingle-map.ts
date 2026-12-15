@@ -46,6 +46,8 @@ export function jingleFor(prev: MomentSnap | null | undefined, next: MomentSnap)
   if (sfx === 'weekStart') return 'week-start';
   if (sfx === 'dayStart') return 'day-start';
   if (sfx === 'dayEnd') return 'day-end';
+  // PULSE 기사 등 서비스 수신음이 있으면 같은 갱신에서 기사 징글은 생략한다.
+  if (sfx === 'pulseAlert' || sfx === 'postAlert' || sfx === 'receive') return null;
   if (next.news > prev.news) return 'news';
   return null;
 }
