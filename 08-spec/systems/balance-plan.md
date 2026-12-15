@@ -142,7 +142,7 @@
 | M2 | 돈 | `budget.levels.big.costMult` · `signpost.saving.fixedMonths` | 3 → 2.4~2.5 · 1 → 0.5 | 크게 예산이 0/44판에서 열리게 | 반영 1.75 · 0.5 (DEC-164) |
 | M3 | 돈 | `budget.levels.*.stage` 등 효과 | 보통 +3 → +5, 크게 +6 → +9 | 비용 대비 효과 격차 축소 | 미검증 |
 | M4 | 돈 | `activity.settle.debutProduction` 또는 `company.activityPerMonth` | 0.375 → 0.3 / 40만 → 35만 | 데뷔 직후 바닥 완화. `money-balance` 시험과 함께 재야 함 | 미검증 |
-| M5 | 돈 | 후반 지출처 | `host_big` 문턱 확인, 대화권 · ◆ 쓸 곳 | 후반 쌓임 해소 | 기획 필요 |
+| M5 | 돈 | 후반 지출처 | `host_big` 문턱 확인, 대화권 · ◆ 쓸 곳 | 후반 쌓임 해소 | 기획안 [late-game-spending](late-game-spending.md) (A · B · C · D) |
 | E1 | 평가 | `opening.debutStage.popularity` | 20 → 15 / 18 / 25 | 15: mix25 55% · 보통 100%, 18: 35% · 95%, 25: 5% · 57% (기존 측정 재계산) | **18로 반영(DEC-162)** |
 | E2 | 평가 | `opening.checkpoints` 첫 월말 | 41 → 50 | 월말 평가를 보통에게도 의미 있게. 대가: 현장 위주는 늘 미달 | 미검증 |
 | E3 | 평가 | 데뷔 평가 본업 52 | 52 → 48 | 현장 위주 첫 시도 68% → 93% | 미검증 |
