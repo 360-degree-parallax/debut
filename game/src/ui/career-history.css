@@ -5,3 +5,13 @@
 .career-weeks>div{background:color-mix(in srgb,currentColor 6%,transparent);padding:8px 1px;border-radius:5px}
 .career-weeks b{display:block;font-size:12px}
 .career-weeks small{opacity:.75}
+.year-recap{padding:16px;max-height:75dvh;overflow:auto}
+.year-recap>small,.year-recap p small{color:#ff956d}
+.year-numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid #8885;padding:15px 0;margin:14px 0}
+.year-numbers b{display:block;font-size:18px;margin-top:4px}
+.year-recap button{margin-top:18px;min-height:46px}
+.career-line{border-bottom:1px solid #8885}
+.career-point{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;min-height:44px;gap:8px;border-top:1px solid #8883}
+.career-point small{font-variant-numeric:tabular-nums;color:#ff976d}
+.career-line .career-point button{background:none;border:0;color:inherit;display:flex;justify-content:space-between;gap:8px;text-align:left;align-items:center;font-size:13px;padding:8px 0;min-height:44px}
+.career-point em{font-style:normal;white-space:nowrap;opacity:.75}
