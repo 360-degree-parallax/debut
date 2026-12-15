@@ -126,7 +126,7 @@ export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHom
         ))}
       </nav>
       <div class="nb-body" key={tab==='member'?tab+pick:tab}>
-        {!scene&&run&&(tab==="script"||tab==="task"&&!s.oneSong?.done)&&availableSong(s,R)&&<OneSong s={s} run={run}/>}
+        {!scene&&run&&(tab==="script"||tab==="rec"||tab==="task"&&!s.oneSong?.done)&&(s.oneSong?.done||availableSong(s,R))&&<OneSong s={s} run={run}/>}
         {tab === 'task' && <TaskTab s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}

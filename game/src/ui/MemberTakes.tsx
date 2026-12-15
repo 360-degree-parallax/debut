@@ -1,3 +1,4 @@
+import {careerCalendar,dayLabel as day} from '../core/calendar';
 import { Film } from './AssetMotion';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import stories from '../../data/first-takes.json';
@@ -17,7 +18,10 @@ import './first-takes.css';
 
 const floors=R.notebook.skillGrade;
 const grade=(v:number)=>gradeOfScore(v,floors);
-const day=(n:number)=>'DAY '+String(n+1).padStart(2,'0');
+function recordDate(s:GameState,n:number){
+  const {label}=careerCalendar({day:n,company:s.company,opening:s.opening},R);
+  return label===day(n)?label:label+' · '+day(n);
+}
 const story=(id:string)=>stories[id as keyof typeof stories];
 const change=(p:Promotion)=>SKILL_LABEL[p.skill]+'　'+grade(p.before)+' → '+grade(p.after);
 const signed=(n:number)=>n>0?'+'+n:String(n);
@@ -91,8 +95,8 @@ function Records({s,m}:{s:GameState;m:Member}){
     </button>}
     {!rows.length&&<p class="tm-muted">새로 완료한 연습과 첫 등급 상승이 여기에 남아요.</p>}
     {rows.map(row=>'promotion' in row
-      ? <button key={row.event+row.promotion.skill} class="ft-row" onClick={()=>pick(row.promotion)}><em>{Math.floor(row.day/7)+1}주 · {day(row.day)}</em><b>{row.title}</b>{row.promotion.after}점　›</button>
-      : <div key={row.title} class="ft-row"><small>{Math.floor(row.day/7)+1}주 · {day(row.day)}</small><b>{row.title}</b><small>{taskDef(row.task)?.name??row.title}</small></div>)}
+      ? <button key={row.event+row.promotion.skill} class="ft-row" onClick={()=>pick(row.promotion)}><em>{recordDate(s,row.day)}</em><b>{row.title}</b>{row.promotion.after}점　›</button>
+      : <div key={row.title} class="ft-row"><small>{recordDate(s,row.day)}</small><b>{row.title}</b><small>{taskDef(row.task)?.name??row.title}</small></div>)}
   </>;
 }
 
