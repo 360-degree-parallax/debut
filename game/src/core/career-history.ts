@@ -4,11 +4,18 @@ import { sumOf } from './ledger';
 export function monthSnapshot(s:GameState,from:number) {
   // 마감 아침의 평가는 이번 보고서에, 마감 이후의 거래는 다음 장부에 속한다.
   const exam=s.opening?.evals?.find(e=>e.day===s.day);
-  const weeks=Array.from({length:Math.ceil((s.day-from)/7)},(_,i)=>({day:from+7*i,practice:0}));
+  const weeks=Array.from({length:Math.ceil((s.day-from)/7)},(_,i)=>({day:from+7*i,practice:0,promotions:0}));
   for (const id of s.processed) {
     const m=/^d(\d+):(?:practice_group|train_solo|train_team4|train_joint|train_drill|song_rehearsal)\./.exec(id);
-    if(!m || +m[1]!<from || +m[1]!>=s.day)continue;
-    weeks[Math.floor((+m[1]!-from)/7)]!.practice++;
+    if(!m)continue;
+    const day=Number(m[1]);
+    if(day>=from&&day<s.day)weeks[Math.floor((day-from)/7)]!.practice++;
+  }
+  for(const b of Object.values(s.firstTakes??{})){
+    if(!b)continue;
+    for(const p of [...b.promotions,...(b.later??[])]){
+      if(p.day>=from&&p.day<s.day)weeks[Math.floor((p.day-from)/7)]!.promotions++;
+    }
   }
   return {weeks, popularity:Math.round(s.group.popularity), fandom:Math.round(s.group.fandom),
     evaluation:exam && {name:exam.name, pass:exam.pass, extension:exam.extension?.days}};
