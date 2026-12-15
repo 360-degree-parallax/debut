@@ -36,6 +36,7 @@ import './statusbar.css';
 import './tomorrow-preview.css';
 import './vigor.css';
 import './home.css';
+import './home-room.css';
 import './dayhand.css';
 import './practice-result.css';
 import './work-summary.css';

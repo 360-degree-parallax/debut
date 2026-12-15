@@ -31,7 +31,7 @@ export const DORM_TEXT = dormJson as unknown as {
     head: string; intro: string; now: string; upkeepLine: string; max: string; closed: string; sendLabel: string; nextHead: string; feeLine: string; held: string; noMoney: string;
     levels: { name: string; what: string }[];
     ceo: Record<Verdict3, Record<DormStyle, string>>;
-    done: string; drop: { note: string; ceo: string[] }; result: { good: string; bad: string };
+    done: string; upMorning: string[]; drop: { note: string; ceo: string[] }; result: { good: string; bad: string };
   };
   fan: {
     head: string; intro: string; inSchedule: string; costLine: string; gateLocked: string; cooling: string; held: string; noMoney: string; sendLabel: string; directLabel: string; closed: string;
