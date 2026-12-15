@@ -1,3 +1,4 @@
+import { careerCalendar } from './calendar';
 // 홈 개선(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 · 카드 미리보기 한 줄 · 팀 등급 · 긴 시계. 화면 · 브라우저 API 없음, 난수 · 상태 변경 없음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 센스)은 읽지 않는다. 성공 가능성은 띠(4칸)로만 내보내고 숫자는 안 냄.
 import type { Rules } from './config';
@@ -152,22 +153,16 @@ export function teamGrade(st: GameState, R: Rules): TeamGrade | null {
 export type ClockLabel = { kind: 'debut'; n: number } | { kind: 'year'; year: number };
 /**
  * 위 줄 긴 시계. 데뷔 전 = 「데뷔까지 D-n」(n = 데뷔 평가 날 − 오늘, 평가를 못 넘어 연장하면 연장 일수만큼 늘어남).
- * 데뷔 뒤 = 「계약 n년차」(n = 데뷔한 날부터 한 해 364일씩 세어 1부터, 계약 5년을 넘지 않음). 둘 다 정할 수 없으면 null(예전 줄을 그대로 씀).
+ * 데뷔 뒤 = 「계약 n년차」(n = 데뷔한 날부터 한 해 12개월씩 세어 1부터, 계약 5년을 넘지 않음). 둘 다 정할 수 없으면 null(예전 줄을 그대로 씀).
  */
 export function clockLabel(st: GameState, R: Rules): ClockLabel | null {
   const d = st.company.debutDay;
   // 빠른 시작(시험 멤버) · 옛 저장은 창업 흐름(opening)이 없고 debutDay 0을 「이미 데뷔한 팀」 자리값으로 둠.
   // 첫 평가(checkpoint)가 안 끝났으면 데뷔한 것이 아님 → 데뷔일을 알 수 없으니 예전 줄(null). 「계약 n년차」는 데뷔 뒤에만.
   if (!st.opening && d === 0 && !st.checkpoint.done) return null;
-  if (typeof d === 'number' && st.day >= d) {
-    const year = Math.floor((st.day - d) / R.hand.homeView.contractYearDays) + 1;
-    return { kind: 'year', year: Math.min(R.contractYears, Math.max(1, year)) };
-  }
-  if (typeof d === 'number') return { kind: 'debut', n: Math.max(0, d - st.day) };
-  const o = st.opening;
-  const def = R.opening.checkpoints.find((c) => c.debut);
-  if (!o || !def) return null;
-  return { kind: 'debut', n: Math.max(0, def.day + o.extensions * R.opening.extension.days - st.day) };
+  const clock = careerCalendar(st,R);
+  if (clock.year != null) return { kind: 'year', year: Math.min(R.contractYears, clock.year) };
+  return clock.daysToDebut == null ? null : { kind: 'debut', n: clock.daysToDebut };
 }
 
 // ── DEC-115 ③: 진행 중 활동 움직임 ───────────────────────

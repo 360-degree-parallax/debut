@@ -1,3 +1,4 @@
+import { careerCalendar } from './calendar';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import team from '../../data/first-cast.json';
@@ -15,8 +16,7 @@ function performance(s:GameState){
   return (s as GameState & {groupLevel?:{graduation?:{day:number;venue:Venue}}}).groupLevel?.graduation;
 }
 function concertDay(s:GameState,R:Rules){
-  const debut=s.company.debutDay;
-  return debut==null ? Infinity : performance(s)?.day??(debut+24*R.idol.monthDays);
+  return performance(s)?.day ?? careerCalendar(s,R).graduation ?? Infinity;
 }
 export function availableSong(s:GameState,R:Rules){
   const ids=team.assignment.members;

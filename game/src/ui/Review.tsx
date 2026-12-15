@@ -1,3 +1,4 @@
+import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
 import { firstTeam, storyPath, depositArt } from './StoryArt';
 import pairs from '../../data/settlement-scenes.json';
@@ -36,7 +37,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   const plan = w.plan && planScore(w.plan);
   const skills = ['vocal','dance','rap'] as const;
   return <section class="rv-panel" aria-label="주간 평가">
-    <div class="rv-head"><b>주간 평가　{w.week+1}주차</b><span>업무 {w.receipts.length}건</span></div>
+    <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><span>업무 {w.receipts.length}건</span></div>
     {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
     {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}

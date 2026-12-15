@@ -7,7 +7,7 @@ import { rewardHint } from '../core/points';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { useState } from 'preact/hooks';
-import { weekday } from '../core/calendar';
+import { calOf, careerCalendar, dayLabel, weekday } from '../core/calendar';
 import { chance } from '../core/judge';
 import { SKILL_LABEL } from '../core/labels';
 import { SKILL_NAME } from '../core/manager';
@@ -24,7 +24,7 @@ import { gutText } from './HomeBits';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const dayName = (d: number) => `DAY ${d + 1} (${DAYS[weekday(d, F.calendar)]})`;
+const dateName = (s: GameState, d: number) => `${dayLabel(d)} (${DAYS[weekday(d, calOf(s,F))]})`;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
 
 const ADD_ERR: Record<string, string> = {
@@ -37,8 +37,10 @@ const ADD_ERR: Record<string, string> = {
 export function Week({ s, run }: { s: GameState; run: Run }) {
   const w = s.week!;
   const first = w.days[0]!, last = w.days[w.days.length - 1]!;
+  const dayName = (d: number) => dateName(s,d);
   return (
     <section class="today week pane pane-today">
+      <small class="muted">{careerCalendar({...s,day:first},R).label}</small>
       <h2>공백기 한 주 <span class="muted small">{dayName(first)} ~ {dayName(last)} · {w.days.length}일{w.days.length < 7 ? ' (부분 주)' : ''}</span></h2>
       <PersonalSchedule s={s} days={w.days}/>
       {w.phase === 'plan' && w.days.some(d=>assignmentAt(s,d)) && <p class="hint">개인 일정이 있는 멤버는 그날 팀 루틴을 쉬어요. 그 멤버와 잡은 업무는 가능한 다음 날로 옮겨요.</p>}
@@ -74,7 +76,7 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
         })}
       </div>
       <div class="small">
-        {w.days.map((d) => <span key={d} class="chip">{DAYS[weekday(d, F.calendar)]} {routineKind(w, d, F.calendar, R) === 'P' ? '연습' : '휴식'}</span>)}
+        {w.days.map((d) => <span key={d} class="chip">{DAYS[weekday(d, calOf(s,F))]} {routineKind(w, d, calOf(s,F), R) === 'P' ? '연습' : '휴식'}</span>)}
       </div>
       <div class="small" style={{ marginTop: '6px' }}>
         연습 비중(10% 단위):
@@ -116,7 +118,7 @@ function Slots({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           <li key={sl.uid}>
             <span class="chip">{BRANCH_LABEL[d.branch]}</span> <b>{d.name}</b>
             {sl.target.length > 0 && <> — {sl.target.map((id) => nameOf(s, id)).join(' · ')}</>}
-            <span class="muted small"> · {sl.days.length ? sl.days.map((x) => DAYS[weekday(x, F.calendar)]).join('~') : '놓을 날 없음'} · {d.slots}칸</span>
+            <span class="muted small"> · {sl.days.length ? sl.days.map((x) => DAYS[weekday(x, calOf(s,F))]).join('~') : '놓을 날 없음'} · {d.slots}칸</span>
             {' '}<button class="ghost" onClick={() => run((x) => act.weekRemove(x, sl.uid))}>빼기</button>
           </li>
         );
@@ -172,7 +174,7 @@ function Paused({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
   const msg = s.inbox.find((m) => m.id === `${inc.uid}#msg`);
   return (
     <div class="inc urgent">
-      <p class="stop">{dayName(inc.day)} — 급한 일이 생겨 이 날은 하루 단위로 펼쳐졌다. 답해야 남은 날이 이어진다.</p>
+      <p class="stop">{dateName(s,inc.day)} — 급한 일이 생겨 이 날은 하루 단위로 펼쳐졌다. 답해야 남은 날이 이어진다.</p>
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}</div>
       <p class="inc-text">{msg?.text}</p>
       {w.slots.some((x) => x.status === 'cancelled') && <p class="small muted">이 날 잡혀 있던 매니저 일정은 취소됐다.</p>}
@@ -218,7 +220,7 @@ function WeekCards({ s, w }: { s: GameState; w: WeekState }) {
       <summary class="small">이번 주 결과 카드 {cards.length}장</summary>
       {cards.map((c) => (
         <div key={c.id} class={`rcard g-${c.roll?.grade ?? 'none'}`}>
-          <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{dayName(c.day)}</span></div>
+          <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small">{dateName(s,c.day)}</span></div>
           <ResultBody c={c} s={s} />
         </div>
       ))}

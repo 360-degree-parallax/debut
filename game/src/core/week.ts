@@ -90,6 +90,7 @@ export const BRANCH_LABEL: Record<ActionBranch, string> = { personal: '개인활
 export const PRESET_LABEL: Record<RoutinePreset, string> = { recover: '회복', balance: '균형', focus: '집중' };
 
 export interface WeekHooks {
+  waitForReport?: (s: GameState) => boolean;
   waitForField?: (s:GameState)=>boolean;
   /** 결과 카드(관계 한줄평은 글 층이 채움). */
   card?: (st: GameState, card: Omit<ResultCard, 'relationNotes'>, members: string[]) => void;
@@ -278,7 +279,7 @@ export function startWeek(st: GameState, R: Rules, force = false): StartError | 
 /** 남은 날을 끝까지(중요 사건에서 멈춤). */
 export function continueWeek(st: GameState, R: Rules, F: Fixture, hooks: WeekHooks = {}): void {
   for (let g = 0; g < 8 && st.week?.phase === 'running'; g++) {
-    if(hooks.waitForField?.(st)) return;
+    if (hooks.waitForReport?.(st) || hooks.waitForField?.(st)) return;
     stepWeekDay(st, R, F, hooks);
   }
 }
