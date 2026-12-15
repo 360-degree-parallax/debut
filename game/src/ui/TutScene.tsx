@@ -197,7 +197,7 @@ export function FirstNight({ v, run, finish, inline, session, back }: { back?:()
   const content=<>
         <header class="chat-bar">
           {back&&<button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>}
-          {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
+          {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp link who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
           <span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" data-step={!last?'manual':undefined} tabIndex={last?undefined:0}
           aria-label={last?title:'대화를 누르면 한 줄씩 읽습니다'} onClick={last ? undefined : next}
@@ -205,9 +205,15 @@ export function FirstNight({ v, run, finish, inline, session, back }: { back?:()
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
-            return <div key={i} class={mine ? 'bub me' : 'bub them'}>
-              {!mine && shown[i-1]?.who !== l.who && <span class="chat-who">{l.name}</span>}
-              <span class="txt">{l.text}</span>
+            const head=shown[i-1]?.who!==l.who;
+            return <div key={i} class={'brow '+(mine?'me':'them')+(head?' head':'')}>
+              {!mine&&<span class={head?'bav':'bav gap'}>{head&&(l.name==='알 수 없는 번호'
+                ? <Pfp kind="outsider" who="unknown" size={40}/>
+                : <Pfp link who={l.who} size={40}/>)}</span>}
+              <div class={mine?'bub me':'bub them'}>
+                {!mine&&head&&<span class="chat-who">{l.name}</span>}
+                <span class="txt">{l.text}</span>
+              </div>
             </div>;
           })}
         </div>

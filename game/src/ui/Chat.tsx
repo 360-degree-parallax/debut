@@ -1,3 +1,4 @@
+import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
 import { useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
@@ -125,6 +126,13 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   );
 }
 
+function stepKey(e:KeyboardEvent){
+  if(e.target===e.currentTarget&&!e.repeat&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).click();
+  }
+}
+
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
 function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void }) {
@@ -198,7 +206,8 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   }, [room, fresh, sunThread?.lines.length]);
   const [votedHere,setVotedHere]=useState(false);
   const poll=room==='group'&&saturdayMorning(s)?lunchThread(s):undefined;
-  const weekend = poll ?? sunThread;
+  const openingThread=threads.find(t=>t.status==='wait'&&(t.tpl===LINK_THREAD||t.tpl===LEGACY_LINK));
+  const sequence=poll??sunThread??openingThread;
   const notes = new Map<number,string[]>();
   if(poll && (votedHere || !poll.chosen.length)) notes.set(saturday.before.length+1,saturday.inner);
   const photoIndex=sunThread?.lines.findIndex(l=>l.kind==='photo') ?? -1;
@@ -206,20 +215,20 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     if(!sunThread.vars.follow) notes.set(0,[sunday.thought]);
     if(photoIndex>=0) notes.set(photoIndex,sunday.after);
   }
-  const {text,positions}=weekendLines(weekend?.lines??[],notes);
+  const {text,positions}=weekendLines(sequence?.lines??[],notes);
   // 투표·정기권은 보낸 순서대로 노출한다. 기존 기록의 키와 시각은 그대로 둔다.
-  const seq=useLinkLines(weekend,text,weekend?.chosen.length ? text.length : 1);
+  const seq=useLinkLines(sequence,text,sequence?.chosen.length ? text.length : 1);
   const visibleNotes=(index:number)=> (notes.get(index)??[]).slice(0,Math.max(0,seq.count-positions[index]!-1));
-  if(weekend && seq.more){
+  if(sequence && seq.more){
     for(let i=out.length-1;i>=0;i--){
       const row=out[i]!;
-      if(row.thread===weekend && positions[Number(row.key.split('#').at(-1))]!>=seq.count)out.splice(i,1);
+      if(row.thread===sequence && positions[Number(row.key.split('#').at(-1))]!>=seq.count)out.splice(i,1);
     }
   }
   useEffect(()=>{
     const log=logRef.current;
     if(!log)return;
-    if(weekend && (seq.more || votedHere || openedTicket)){
+    if(sequence && (seq.more || votedHere || openedTicket)){
       log.scrollTop=log.scrollHeight;
       return;
     }
@@ -277,7 +286,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     run((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? after.lines.slice(before).filter((l) => l.from !== 'manager').length : 0;
-    if (added) setTyping({ id: t.id, hide: added });
+    if (added && t.tpl!==LINK_THREAD) setTyping({ id: t.id, hide: added });
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
@@ -309,12 +318,12 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     <section class="phone pane pane-chat chat chat-in">
       <div class="chat-bar">
         <button class="chat-back" onClick={back} aria-label="방 목록으로">‹</button>
-        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={36} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
+        <span class="chat-hav" aria-hidden="true">{isMember(s, room) ? <Pfp link who={room} photo={profileOf(s, room)?.photo} size={36} /> : room === 'ceo' ? <Pfp link who={room} kind="outsider" size={36} /> : <i class={`chat-glyph g-${room === 'group' ? 'group' : 'outsider'}`} />}</span>
         {isMember(s, room)
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
           : <span class="chat-title"><b>{name}</b></span>}
       </div>
-      <div class="chat-log" ref={logRef} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
+      <div class="chat-log" ref={logRef} tabIndex={seq.more||manualReply?0:undefined} onKeyDown={stepKey} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
         if(typeKey)setTypeKey(null);
         else if(seq.more)seq.next();
@@ -344,8 +353,8 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
             </Fragment>
           );
         })}
-        {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
-        {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
+        {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp link who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
@@ -445,7 +454,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: 
   return (
     <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
-      {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
+      {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (isMember(s, b.from) ? <Pfp link who={b.from} photo={profileOf(s, b.from)?.photo} size={40} /> : b.from === 'ceo' ? <Pfp link who="ceo" kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />)}</span>}
       <div class={`bub ${mine ? 'me' : 'them'}`}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {frames.map(frame=><LinkPhoto key={frame.src} id={frame} who={who} meta={frame.alt}/>)}
@@ -534,9 +543,9 @@ function FridayLink({session,run,page,back}:{session:object;run:Run;page:number;
   return <section class="phone pane pane-chat chat chat-in" data-scene="d5.link">
     <header class="chat-bar">
       <button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>
-      <Pfp who="T02" size={40}/><b>진태건</b>
+      <Pfp link who="T02" size={40}/><b>진태건</b>
     </header>
-    <div ref={log} class="chat-log friday-log" data-step={seq.more||readMore?"manual":undefined} aria-live="polite" onClick={e=>{
+    <div ref={log} class="chat-log friday-log" tabIndex={seq.more||readMore?0:undefined} onKeyDown={stepKey} data-step={seq.more||readMore?"manual":undefined} aria-live="polite" onClick={e=>{
       if(!(e.target as Element).closest('button,dialog')){if(seq.more)seq.next();else if(readMore)advance()}
     }}>
       <p class="friday-inner">{friday.opening}</p>
@@ -544,7 +553,7 @@ function FridayLink({session,run,page,back}:{session:object;run:Run;page:number;
       {lines.slice(0,seq.count).map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
         : <div key={i} class={l.who==='manager'?'brow me':'brow them head'}>
-          {l.who!=='manager'&&<span class="bav"><Pfp who={l.who} size={40}/></span>}
+          {l.who!=='manager'&&<span class="bav"><Pfp link who={l.who} size={40}/></span>}
           <div class={l.who==='manager'?'bub me':'bub them'}>
             {l.capture&&<FridayCapture sent/>}
             <span class="txt">{l.text}</span>
