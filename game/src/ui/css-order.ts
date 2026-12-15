@@ -66,4 +66,6 @@ import './weekend.css';
 import './store-front.css';
 import './asset-motion.css';
 import './weekly-mission.css';
+import './plan-tools.css';
+import './forecast.css';
 import './kit.css';

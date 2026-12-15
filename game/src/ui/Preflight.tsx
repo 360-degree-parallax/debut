@@ -9,7 +9,6 @@ import {durationText} from '../core/offer-card';
 import {FaceCrop} from './DayParts';
 import {R} from '../game';
 import {forecast} from '../core/week-forecast';
-import './forecast.css';
 import {money} from './num';
 import {lazyComp} from './lazy';
 const MemberPage=lazyComp(()=>import('./Notebook').then(m=>m.MemberPage),1);

@@ -4,7 +4,6 @@ import type {GameState} from '../core/model';
 import type {StudioState} from '../core/studio';
 import {presets,propose,canCopy,type Preset} from '../core/plan-tools';
 import {dayJobs,timetable,jobName} from '../core/week-grid';
-import './plan-tools.css';
 
 export function PlanTools({s,w,put,locked}:{s:GameState;w:StudioState;put:(w:StudioState)=>void;locked:(d:number)=>boolean}){
  const [mode,set]=useState<Preset>();
