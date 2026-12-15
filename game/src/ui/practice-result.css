@@ -87,3 +87,9 @@
   .brief-track b {animation:pr-gain .6s ease-out both}
 }
 @media(max-width:350px){.brief-gain{font-size:11px;gap:4px}}
+.live-row{display:grid;grid-template-columns:auto auto minmax(20px,1fr) auto 3ch;align-items:center;gap:6px;font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-row strong,.live-row[data-up=true]>b{color:#69dbb9;text-align:right}
+.live-row .brief-track b{animation:none}
+@media(prefers-reduced-motion:no-preference){.live-row .brief-track b{transition:width .24s linear}}
+@media(max-height:700px){.a2.pending .live-training small{display:none}.a2.pending .live-row{font-size:11px;line-height:1.35}.a2.pending.brief .st-scene{height:12dvh}}
+@media(max-width:350px){.live-row{gap:3px;font-size:11px}}

@@ -4,7 +4,8 @@ import {points} from '../core/points';
 import {RULES} from '../core/config';
 import type { Member, GameState } from '../core/model';
 import type { Promotion } from '../core/first-takes';
-import { useState } from 'preact/hooks';
+import { gradeMeter,previewPractice } from "./live-practice";
+import { useMemo,useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import { BodySprite } from './BodySprite';
 import { bodyMotionPath, bodyStillPath } from './bodyPath';
@@ -68,14 +69,33 @@ export function PracticeMember({ row, member, promotion, first=false }: { row: R
 function GainLine({row}:{row:Row}){
   const {change,label,value}=row.top;
   const before=points(change.from!,RULES),after=before+value;
-  const meter=practiceMeter(after,value);
+  const meter=gradeMeter(before,value,1);
   return <div class="brief-gain">
     <span>{row.name}</span><span>{label}</span>
-    <span class="brief-track" aria-hidden="true"><i style={{width:meter.start+'%'}}/><b style={{width:(meter.width-meter.start)+'%'}}/></span>
-    <span>{before} → {after}</span><strong>+{value}</strong>
+    <span class="brief-track" aria-hidden="true"><i style={{width:meter.base+'%'}}/><b style={{width:(meter.width-meter.base)+'%'}}/></span>
+    <span>{meter.start!==meter.grade?meter.start+" → "+meter.grade+" · ":meter.grade+" · "}{before} → {after}</span><strong>+{value}</strong>
   </div>;
 }
 export function PracticeGains({s,live=false}:{s:GameState;live?:boolean}){
+  const r=s.running;
+  const preview=useMemo(()=>live?previewPractice(s):[],[live,r,s.rng,s.studio?.checkIn?.answer]);
+  if(live&&r&&preview.length){
+    const progress=(s.minute-r.startedAt)/Math.max(1,r.endsAt-r.startedAt);
+    return <div class="brief-gains live-training">
+      <small>연습 중　·　예상 성장</small>
+      {preview.map(({id,name,top})=>{
+        const before=points(top.change.from!,RULES);
+        const m=gradeMeter(before,top.value,progress);
+        return <div class="live-row" key={id} data-up={m.start!==m.grade}>
+          <span>{name}　{top.label}</span>
+          <b>{m.start!==m.grade?m.start+' → ':''}{m.grade}</b>
+          <span class="brief-track" key={m.grade} aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
+          <span>{m.next?m.next+'까지 '+m.left:'최고 등급'}</span>
+          <strong>+{m.score-before}</strong>
+        </div>;
+      })}
+    </div>;
+  }
   const last=completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/)).at(-1);
   if(!last)return null;
   const rows=practiceRows(last.id,s.members,last.changes);

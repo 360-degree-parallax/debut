@@ -593,6 +593,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       // 데스크톱은 비활성 탭의 마지막 화면까지 보여 준다. 현재 탭 안의 버튼만 누른다.
       const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
       if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
+      const manual=page.locator('.tab-chat .chat-log[data-step="manual"]:visible,dialog[open] .chat-log[data-step="manual"]:visible').first();
+      if(await manual.isVisible()){
+        await manual.evaluate(el=>el.click());
+        continue;
+      }
       const action = await page.evaluate(() => {
         const selectors = document.querySelector('.tab-chat')
           ? ['.tab-chat .chat-opts .chat-opt', '.tab-chat .chat-daygo']
@@ -659,6 +664,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
   await coachRec();
   if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
+  const contactLog=page.locator('.tab-chat .chat-log[data-step="manual"]:visible');
+  for(let line=0;line<80&&await contactLog.isVisible();line++){
+    await contactLog.evaluate(el=>el.click());
+    await settle(page);
+  }
   await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
   // DAY 2 21:47 표승재 LINK(Codex 확정 원고 2026-12-13): 답 셋 → 전화. ①②는 매니저가 다시 걸어 바로 연결(통화 중 → 「통화 종료」), ③은 승재가 걸어 와 「받기」만. 끝나면 승재 방으로 돌아옴.
   // 화면 너비마다 다른 가지를 봄(좁은 폰 = ① 다시 발신, 768 이상 = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.
@@ -685,15 +695,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('.call-acts .chat-opt').first().click();
         await page.waitForTimeout(150);
         if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
-        const home=await page.locator('.wf-night .mainbtn.go').isVisible();
-        const room=await page.locator('.chat-log').isVisible();
+        // 데스크톱은 비활성 방도 옆에 남는다. 실제 선택된 탭의 복귀 동작을 확인한다.
+        const home=await page.locator('.tab-today .wf-night .mainbtn.go').isVisible();
+        const room=await page.locator('.tab-chat .chat-log').isVisible();
+        if(home)await inView('DAY 2 통화 뒤 하루 마치기','.tab-today .wf-night .mainbtn.go');
         await rec(home ? `DAY 2 통화 뒤 정산(${pick})` : `DAY 2 통화 뒤 승재 방(${pick})`);
         if(!room&&!home)errs.push('DAY 2 통화 뒤: 정산이나 승재 방이 보이지 않음');
       }
     } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
   }
   // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
-  if (await page.locator('.chat-log').isVisible()) {
+  if (await page.locator('.tab-chat .chat-log').isVisible()) {
     await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
     if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
     else {
