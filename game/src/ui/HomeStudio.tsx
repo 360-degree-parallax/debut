@@ -1,7 +1,6 @@
 import {Sheet,Button} from './kit';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
-import {nextAction} from './week-goal';
 import {firstPlan} from './home-room';
 import {firstTeam,storyPath} from './StoryArt';
 import {activityArt} from '../core/activity-art';
@@ -10,6 +9,7 @@ import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
 import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
 import {DuoHome} from './Duo';
+import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
 import {forecast} from '../core/week-forecast';
