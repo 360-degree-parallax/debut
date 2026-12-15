@@ -1296,6 +1296,11 @@
     }
   },
   "feed": {
+    "personal": {
+      "value": { "start": 7, "contactEvery": 3, "replyGap": 3, "quoteGap": 6, "followGap": 38 },
+      "status": "가안",
+      "source": "개인 PULSE 2판 연동 검토용. 첫 주 뒤 하루 한 소재, LINK·POST 교대. 답글·인용·후속 간격은 게임 분. 수치 확정은 별도 밸런스 검토."
+    },
     "photoInterval": {
       "value": 10,
       "status": "가안",

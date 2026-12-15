@@ -638,6 +638,7 @@ export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, 
 export type PostKind = 'official' | 'member' | 'fan';
 export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
 export interface FeedPost {
+  personalId?: string; attachment?: string; byline?: {name:string;handle:string}; replyAt?:number[];
   cutId?: string;
   id: string;
   at: number; // 올린 절대 게임 분(day*1440+minute)
@@ -694,6 +695,7 @@ export interface FeedTask {
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
+  personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
   seq: number;
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
