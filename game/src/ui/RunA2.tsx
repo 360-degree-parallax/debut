@@ -206,9 +206,9 @@ export function RunA2({s,run,onPick}:Props){
       </div>
       {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':shown.length>read?'새 대화 '+(shown.length-read)+'개':'최신 대화'}</button>}
     </div>
-    {brief&&!pending&&<div class="brief-bottom">
+    {brief&&<div class="brief-bottom">
       <PracticeGains s={s} live/>
-      <progress aria-label="현재 일정 진행률" max={1} value={v.progress}/>
+      {!pending&&<progress aria-label="현재 일정 진행률" max={1} value={v.progress}/>}
     </div>}
     <footer class={reading?"reading":undefined}>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
       <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>

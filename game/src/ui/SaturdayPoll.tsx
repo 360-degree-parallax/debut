@@ -2,7 +2,7 @@ import type {GameState} from '../core/model';
 import {lunchThread,saturday,saturdayMorning,voteLunch} from '../core/day6';
 import {Pfp} from './Pfp';
 
-export function SaturdayPoll({s,run,onVote}:{onVote:()=>void;s:GameState;run:(f:(x:GameState)=>unknown)=>void}){
+export function SaturdayPoll({s,run,onVote,reading}:{onVote:()=>void;reading?:boolean;s:GameState;run:(f:(x:GameState)=>unknown)=>void}){
   const chosen=lunchThread(s)?.chosen[0];
   const open=!chosen&&saturdayMorning(s);
   return <section class="lunch-poll" aria-label="점심 투표" aria-live="polite">
@@ -14,7 +14,7 @@ export function SaturdayPoll({s,run,onVote}:{onVote:()=>void;s:GameState;run:(f:
     {saturday.options.map(o=>{
       const mine=chosen===o.id, count=o.voters.length+Number(mine);
       const names=o.voters.map(id=>s.members.find(m=>m.id===id)?.name);
-      return <button key={o.id} class="lunch-row" disabled={!open} aria-pressed={mine}
+      return <button key={o.id} class="lunch-row" disabled={!open || reading} aria-pressed={mine}
         aria-label={[o.name,count+'표',...names,mine?'나':''].filter(Boolean).join(' · ')}
         onClick={()=>{run(x=>voteLunch(x,o.id));onVote()}}>
         <span class="lunch-fill" style={{width:count/(chosen?5:4)*100+'%'}}/>

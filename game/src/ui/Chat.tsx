@@ -1,3 +1,4 @@
+import { useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
 import { LinkPhoto } from './LinkPhoto';
@@ -85,12 +86,15 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
     : null;
   const linkTabs=useTabs<LinkTab>(['friends','chats','fresh'],tab,setTab);
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
-  if(intro)return <FirstNight key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
+  const [closedIntro,closeIntro]=useState('');
+  useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
+  const introRoom=intro?.id==='d1.group'?'group':'T20';
+  if(intro&&closedIntro!==intro.id)return <FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>;
   const fan=room==='T02'?fridayThread(s):undefined;
-  if(fan&&!fan.read&&arrived(s,fan))return <FridayLink run={run} page={fan.chosen.length} back={leave}/>;
+  if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
   if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
@@ -101,6 +105,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       </div>
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class="ds-list-panel" {...linkTabs.panel()}>
+        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} onClick={()=>closeIntro('')}>
+          <span class="chat-name">{introRoom==='group'?intro.chapter:'첫 개인 메시지'}</span>
+          <span class="chat-prev">이어서 읽기</span>
+        </button>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
@@ -190,9 +198,31 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   }, [room, fresh, sunThread?.lines.length]);
   const [votedHere,setVotedHere]=useState(false);
   const poll=room==='group'&&saturdayMorning(s)?lunchThread(s):undefined;
+  const weekend = poll ?? sunThread;
+  const notes = new Map<number,string[]>();
+  if(poll && (votedHere || !poll.chosen.length)) notes.set(saturday.before.length+1,saturday.inner);
+  const photoIndex=sunThread?.lines.findIndex(l=>l.kind==='photo') ?? -1;
+  if(sunThread && inTicket){
+    if(!sunThread.vars.follow) notes.set(0,[sunday.thought]);
+    if(photoIndex>=0) notes.set(photoIndex,sunday.after);
+  }
+  const {text,positions}=weekendLines(weekend?.lines??[],notes);
+  // 투표·정기권은 보낸 순서대로 노출한다. 기존 기록의 키와 시각은 그대로 둔다.
+  const seq=useLinkLines(weekend,text,weekend?.chosen.length ? text.length : 1);
+  const visibleNotes=(index:number)=> (notes.get(index)??[]).slice(0,Math.max(0,seq.count-positions[index]!-1));
+  if(weekend && seq.more){
+    for(let i=out.length-1;i>=0;i--){
+      const row=out[i]!;
+      if(row.thread===weekend && positions[Number(row.key.split('#').at(-1))]!>=seq.count)out.splice(i,1);
+    }
+  }
   useEffect(()=>{
     const log=logRef.current;
     if(!log)return;
+    if(weekend && (seq.more || votedHere || openedTicket)){
+      log.scrollTop=log.scrollHeight;
+      return;
+    }
     const first=inTicket&&log.querySelector(pendingTicket?'.ticket-start':'.ticket-reply');
     if(first){
       log.scrollTop+=first.getBoundingClientRect().top-log.getBoundingClientRect().top;
@@ -205,7 +235,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     const origin=log.getBoundingClientRect().top-log.scrollTop;
     const top=(poll.chosen.length?card:start).getBoundingClientRect().top;
     log.scrollTop=Math.max(top,card.getBoundingClientRect().bottom-log.clientHeight+8)-origin;
-  },[room,out.length,typing?.id,poll?.chosen.length,pendingTicket]);
+  },[room,out.length,typing?.id,poll?.chosen.length,pendingTicket,seq.count,seq.more]);
   // 효과음: 방을 연 시점의 말풍선은 기록만(연 기록 · 접힌 대화는 소리 없음), 그 뒤 새로 생긴 멤버 말풍선마다 한 번
   const heard = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -220,12 +250,13 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     }
     if (fresh) playAlert('receive');
   }, [out.map((b) => b.key).join('|')]);
+  const manualReply=!!s.firstWeek08 && s.day<7 && !!typing;
   useEffect(() => {
-    if (!typing) return;
+    if (!typing || manualReply) return;
     const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
     const id = setTimeout(() => setTyping(null), ms);
     return () => clearTimeout(id);
-  }, [typing?.id, typing?.hide]);
+  }, [typing?.id, typing?.hide,manualReply]);
   // 탭 · 클릭(말풍선 영역) 또는 Enter/Space로 타이핑을 바로 끝냄
   useEffect(() => {
     if (!typeKey) return;
@@ -283,7 +314,12 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
           : <span class="chat-title"><b>{name}</b></span>}
       </div>
-      <div class="chat-log" ref={logRef} onClick={() => typeKey && setTypeKey(null)}>
+      <div class="chat-log" ref={logRef} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
+        if((e.target as Element).closest('button,dialog'))return;
+        if(typeKey)setTypeKey(null);
+        else if(seq.more)seq.next();
+        else if(manualReply&&typing)setTyping(typing.hide>1?{...typing,hide:typing.hide-1}:null);
+      }}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
         {out.map((b, i, all) => {
@@ -295,21 +331,21 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
-              {b.meta===pollId ? <SaturdayPoll s={s} run={run} onVote={()=>setVotedHere(true)}/> :
+              {b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
               <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />}
               {b.msg && choicesFor(b.key)}
-              {pendingTicket&&!sunThread?.vars.follow&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
+              {pendingTicket&&visibleNotes(0).length>0&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
               {pendingTicket&&b.thread?.id===ticketId&&b.kind==='photo'&&<>
-                <div class="sunday-inner">{sunday.after.map(line=><p key={line}>{line}</p>)}</div>
-                <TicketAnswers run={run}/>
+                <div class="sunday-inner">{visibleNotes(photoIndex).map(line=><p key={line}>{line}</p>)}</div>
+                {!seq.more && <TicketAnswers run={run}/>}
               </>}
               {poll&&(votedHere||!poll.chosen.length)&&b.key===pollId+'#'+(saturday.before.length+1)&&
-                <div class="lunch-inner">{saturday.inner.map(line=><p key={line}>{line}</p>)}</div>}
+                <div class="lunch-inner">{visibleNotes(saturday.before.length+1).map(line=><p key={line}>{line}</p>)}</div>}
             </Fragment>
           );
         })}
         {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
-        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
@@ -326,8 +362,8 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           <button class="chat-opt plan-accept" disabled={!!plan.error} onClick={()=>run(x=>{const err=acceptVocal(x,R,ticket);showPlanError(err);if(!err)reviewTicket('')})}>일정 확정하고 답장</button>
         </>}
       </div>}
-      {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
-      {!inTicket && (opts.length > 0 || incs.length > 0) && (
+      {typing && !manualReply && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
+      {!seq.more && !inTicket && (opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts">
           {sunThread && waiting && opts.length>0 && <small>이전 톡에 답장 · {waiting.lines.at(-1)?.text}</small>}
           {incs.map((inc) => (
@@ -484,32 +520,41 @@ export function HeardNotes({ s }: { s: GameState }) {
 }
 
 
-function FridayLink({run,page,back}:{run:Run;page:number;back:()=>void}){
+function FridayLink({session,run,page,back}:{session:object;run:Run;page:number;back:()=>void}){
   const log=useRef<HTMLDivElement>(null);
   const done=page>=friday.pages.length;
+  const lines=friday.pages.slice(0,page).flat();
+  const seq=useLinkLines(session,lines.map(l=>l.text),lines.length);
   useEffect(()=>{
     const el=log.current;
     if(el)el.scrollTop=el.scrollHeight;
-  },[page]);
+  },[page,seq.count]);
+  const readMore=page>0&&page<friday.pages.length-1;
+  const advance=()=>{seq.beginPage();run(x=>advanceFriday(x,page))};
   return <section class="phone pane pane-chat chat chat-in" data-scene="d5.link">
     <header class="chat-bar">
       <button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>
       <Pfp who="T02" size={40}/><b>진태건</b>
     </header>
-    <div ref={log} class="chat-log friday-log" aria-live="polite">
+    <div ref={log} class="chat-log friday-log" data-step={seq.more||readMore?"manual":undefined} aria-live="polite" onClick={e=>{
+      if(!(e.target as Element).closest('button,dialog')){if(seq.more)seq.next();else if(readMore)advance()}
+    }}>
       <p class="friday-inner">{friday.opening}</p>
       <FridayCapture/>
-      {friday.pages.slice(0,page).flat().map((l,i)=>!l.who
+      {lines.slice(0,seq.count).map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
-        : <div key={i} class={l.who==='manager'?'bub me':'bub them'}>
-          {l.capture&&<FridayCapture sent/>}
-          <span class="txt">{l.text}</span>
+        : <div key={i} class={l.who==='manager'?'brow me':'brow them head'}>
+          {l.who!=='manager'&&<span class="bav"><Pfp who={l.who} size={40}/></span>}
+          <div class={l.who==='manager'?'bub me':'bub them'}>
+            {l.capture&&<FridayCapture sent/>}
+            <span class="txt">{l.text}</span>
+          </div>
         </div>)}
     </div>
     <div class="chat-opts">
-      <button class="chat-opt" onClick={()=>run(x=>advanceFriday(x,page))}>
-        {done?'대화 기록 보기':page===0?'태건이 메시지 읽기':page===friday.pages.length-1?'댓글 캡처 보내기':'다음'}
-      </button>
+      {!seq.more&&!readMore&&<button class="chat-opt" onClick={advance}>
+        {done?'대화 기록 보기':page===0?'태건이 메시지 읽기':'댓글 캡처 보내기'}
+      </button>}
     </div>
   </section>;
 }

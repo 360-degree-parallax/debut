@@ -5,7 +5,7 @@ import {beginCameraDay,tutPick,tutFlags} from '../src/core/tutscene';
 import {cameraLog} from '../src/core/day3-practice';
 import {practiceLog} from '../src/core/day1-practice';
 import {secondPracticeLog} from '../src/core/day2-practice';
-import {firstHighlights,secondHighlights,cameraHighlights} from '../src/core/practice-highlights';
+import {spread,firstHighlights,secondHighlights,cameraHighlights} from '../src/core/practice-highlights';
 import {draft,launch,routine,rest,pendingCheckIn,answerCheckIn} from '../src/core/studio';
 import {ensureHand} from '../src/core/hand';
 import {serialize,deserialize} from '../src/core/save';
@@ -56,4 +56,13 @@ it.each([true,false])('편성에서 고른 촬영 %s 저장 복원 후 원래 �
  expect(lines.some(l=>l.text.includes('발끝'))).toBe(film);
  act.finishAll(s);
  expect(s.studio?.checkIn?.answer).toBe(answer);
+});
+
+it('다섯 줄 모두 발화일 때도 질문과 대답 사이의 한 줄을 보존한다',()=>{
+ const rows=practiceLog(480,'한결','no');
+ const i=rows.findIndex(l=>l.kind==='receipt');
+ const block=rows.slice(i+5,i+10);
+ expect(block.every(l=>l.who)).toBe(true);
+ expect(spread(block,480,660).map(l=>l.text)).toEqual(block.map(l=>l.text));
+ expect(firstHighlights(rows,480,'no').slice(1,6).map(l=>l.text)).toEqual(block.map(l=>l.text));
 });

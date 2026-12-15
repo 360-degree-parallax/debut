@@ -593,6 +593,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       // 데스크톱은 비활성 탭의 마지막 화면까지 보여 준다. 현재 탭 안의 버튼만 누른다.
       const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
       if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
+      const manual=page.locator('.tab-chat .chat-log[data-step="manual"]:visible,dialog[open] .chat-log[data-step="manual"]:visible').first();
+      if(await manual.isVisible()){
+        await manual.evaluate(el=>el.click());
+        continue;
+      }
       const action = await page.evaluate(() => {
         const selectors = document.querySelector('.tab-chat')
           ? ['.tab-chat .chat-opts .chat-opt', '.tab-chat .chat-daygo']
