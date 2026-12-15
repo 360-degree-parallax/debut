@@ -121,6 +121,8 @@
 
 ### 03　LINK · PULSE · POST
 
+**첫 주 B안**　첫날 PULSE는 자리를 유지하고 DAY 2로 표시한다. 이튿날 오전에는 ‘연습 후’를 표시한다. 잠긴 동안 기사 배지와 PULSE 본문을 숨기며 POST는 자체 조건을 따른다. 오전 연습 결과와 준희 대화가 끝나면 자료 선택이 열리고 오후 편성 중 미선택 상태를 점으로 안내한다. DAY 3 초안 → DAY 4 팀 확인 → DAY 5 공식 게시 순이다. 건너뛰기와 자료 선택 기록이 있는 저장은 다시 잠그지 않는다.
+
 ![LINK 개인 대화, PULSE 검수 단서 대조, POST 섭외 상세](ux-bx/03.jpg)
 
 | 서비스 | 화면에서 먼저 읽는 것 | 행동과 복귀 |
@@ -249,6 +251,7 @@
 
 | 날짜 | 바뀐 기준 | 찾아볼 곳 |
 |---|---|---|
+| 12.15 | 첫 주 PULSE를 연습 자료가 생길 때 열고 기사 알림 조기 노출 방지 | [해금 조건](../../src/core/first-week08.ts) · [단계 검사](../../tests/first-week08.test.ts) |
 | 12.12 | 실버 B, 화면 밀도·여백·버튼, 초창기 대화와 주간 카드 | [결정 기록](../../../06-decisions/decision-log.md) · [BX 분석](bx-gap-analysis-2026-12-12.md) · [타이포](bx-typo-2026-12-12.md) · [카드](ux-bx-card-redesign.md) · [와이어 v2](wireframe-v2-2026-12-12.md) |
 | 12.13 | 홈 A, 대본 로그, 서비스 분리·통합, 수첩 | [홈 시안](../../../07-ideation/home-preview.html) · [소셜 시안](../../../07-ideation/social-flow-preview.html) · [통화](prototypes/link-call.html) · [수첩](../../../07-ideation/notebook-upgrade-2026-12-13.md) · [대본 원안](../../../07-ideation/story-script-log-2026-12-13.md) |
 | 12.14 | 사원증, A2, 시작 전 시트, 업무·멤버·관계·기록·대본, PULSE 단서 검수 | [인계](../../../09-handoff/claude-ux-2026-12-14.md) · [전체 시안 폴더](../../../07-ideation/ux-2026-12-14/) · [PULSE](../../../07-ideation/ux-2026-12-14/DEBUT-PULSE.html) · [첫 주 #52](https://github.com/360-degree-parallax/debut/pull/52) |
