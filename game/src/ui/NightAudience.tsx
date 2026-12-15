@@ -51,23 +51,22 @@ export function NightAudience({s}:{s:GameState}){
     <small>기록을 시작한 뒤 첫 게시물을 기준으로 집계해요. 이름은 팬 글·공개 댓글·게시판 제목마다 한 명당 한 번 세요. 게시판 반응은 같은 제목을 한 건으로 묶고, 분석·밈·정보는 기타에 포함해요.</small>
    </details>
   </>}
-  <details class="aud-history">
-    <summary>최근 7일 추이</summary>
-  <div class="aud-head"><small>날짜별 추이</small><div>{[false,true].map(m=><button key={String(m)} type="button" aria-pressed={money===m} onClick={()=>setMoney(m)}>{m?'자금':label}</button>)}</div></div>
-  <div class="aud-value"><b>{num(current)}{unit}</b><span>{before==null?'':money?'전일 대비 ':key==='fandom'?'전일 대비 ':'순증감 '}{changes}</span></div>
-  <svg viewBox="0 0 310 62" role="img" aria-label={values.map(v=>'DAY '+(v.day+1)+' '+num(v.v)+unit).join(', ')}>
-    {[8,30,52].map(y=><path key={y} stroke="currentColor" opacity=".14" d={'M5 '+y+'h300'}/>)}
-    {pts.map(({day,x,y},i)=>{const p=pts[i-1];return <g key={day}>
-      {p&&day===p.day+1&&<line x1={p.x} y1={p.y} x2={x} y2={y} stroke="currentColor" stroke-width="2"/>}
-      <circle cx={x} cy={y} r={day===s.day?4:2.7} fill={day===s.day?'var(--orange)':'currentColor'}/>
-    </g>})}
-  </svg>
-  <div class="aud-axis">{Array.from({length:7},(_,i)=><span key={i}>{i===6?'오늘':s.day+i<6?'':s.day+i-5}</span>)}</div>
-  <details><summary>날짜별 {money?'잔액':label}</summary>
-   {values.map(({day,v})=><div key={day} class="ws-row"><span>DAY {day+1}</span><b>{num(v)}{unit}</b></div>)}
-   <small>오늘은 현재까지, 지난날은 밤 마감까지 집계해요. 잔액은 고정비 차감 전이에요.</small>
-  </details>
-  </details>
+  <div class="aud-history">
+    <div class="aud-head"><h4>최근 7일 추이</h4><div role="group" aria-label="추이 항목">{[false,true].map(m=><button key={String(m)} type="button" aria-pressed={money===m} onClick={()=>setMoney(m)}>{m?'자금':label}</button>)}</div></div>
+    <div class="aud-value"><b>{num(current)}{unit}</b><span>{before==null?'':money?'전일 대비 ':key==='fandom'?'전일 대비 ':'순증감 '}{changes}</span></div>
+    <svg viewBox="0 0 310 62" role="img" aria-label={values.map(v=>'DAY '+(v.day+1)+' '+num(v.v)+unit).join(', ')}>
+      {[8,30,52].map(y=><path key={y} stroke="currentColor" opacity=".14" d={'M5 '+y+'h300'}/>)}
+      {pts.map(({day,x,y},i)=>{const p=pts[i-1];return <g key={day}>
+        {p&&day===p.day+1&&<line x1={p.x} y1={p.y} x2={x} y2={y} stroke="currentColor" stroke-width="2"/>}
+        <circle cx={x} cy={y} r={day===s.day?4:2.7} fill={day===s.day?'var(--orange)':'currentColor'}/>
+      </g>})}
+    </svg>
+    <div class="aud-axis">{Array.from({length:7},(_,i)=><span key={i}>{i===6?'오늘':s.day+i<6?'':s.day+i-5}</span>)}</div>
+    <details><summary>날짜별 {money?'잔액':label}</summary>
+     {values.map(({day,v})=><div key={day} class="ws-row"><span>DAY {day+1}</span><b>{num(v)}{unit}</b></div>)}
+     <small>오늘은 현재까지, 지난날은 밤 마감까지 집계해요. 잔액은 고정비 차감 전이에요.</small>
+    </details>
+  </div>
   {latest?.ceo.reply&&<details><summary>최근 대표 평가 · {latest.month}개월 차</summary><p>{latest.ceo.reply}</p></details>}
  </section>
 }
