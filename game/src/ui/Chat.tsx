@@ -43,7 +43,7 @@ import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-1
 import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
-import { LinkList, LinkTabs, type LinkTab } from './LinkHome';
+import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
 import { LinkCard } from './LinkCard';
 import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
@@ -100,6 +100,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
     <section class="phone pane pane-chat chat">
       <div class="chat-top">
         <h2>LINK</h2>
+        <LinkTickets s={s}/>
       </div>
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class="ds-list-panel" {...linkTabs.panel()}>

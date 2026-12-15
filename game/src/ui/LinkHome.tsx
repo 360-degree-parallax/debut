@@ -24,12 +24,16 @@ function Count({ n }: { n: number }) {
   return n > 0 ? <i class="bn lk-cnt" aria-label={`${n}개`}>{n > 9 ? '9+' : n}</i> : null;
 }
 
-export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {
+/** 대화권 남은 장수(#105). LINK 제목 줄 오른쪽에 둬 탭 위치(위에서 140px)를 지킴. */
+export function LinkTickets({ s }: { s: GameState }) {
   const tickets=chatTotal(useWallet());
+  return <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>;
+}
+
+export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {
   const { counts } = linkLists(s);
   const n: Record<LinkTab, number> = { friends: 0, chats: counts.chats, fresh: counts.fresh };
   return (
-    <><button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>
     <nav class="lk-tabs" role="tablist" aria-label="LINK">
       {(['friends', 'chats', 'fresh'] as LinkTab[]).map((t) => {
         const props=tabProps(t);
@@ -37,7 +41,7 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
           <span>{TABS[t]}</span><Count n={n[t]} />
         </button>;
       })}
-    </nav></>
+    </nav>
   );
 }
 
