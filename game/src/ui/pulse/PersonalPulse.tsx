@@ -2,6 +2,42 @@ import {useRef,useState} from 'preact/hooks';
 import {portraitUrl} from '../Face';
 
 export const personalPhotos:Record<string,string[]> = {
+  S23:['저장 공간 부족 알림이 뜬 승재의 사진첩'],
+  S25:['왼쪽에만 신문지를 채워 둔 흰 운동화 한 켤레'],
+  S27:['표승재라고 적힌 봉투 위로 삐져나온 인화 사진'],
+  S30:['멤버 네 명이 다른 색 펜으로 서명한 사진 뒷면'],
+  S34:['검은 무대 의상 안쪽에서 꺼낸 주머니 안감'],
+  S36:['담쟁이덩굴 사이로 저녁 햇살이 비치는 골목'],
+  S39:['노란 햇빛이 든 흰 벽 앞에서 브이를 하는 승재'],
+  S45:['작업실 흡음재 앞에서 얼굴만 크게 찍은 승재'],
+  S46:['벚꽃 핀 날 남색 모자를 쓰고 턱을 괸 승재'],
+  S47:['하늘을 배경으로 네 명이 둥글게 모여 찍은 인화 사진 앞면'],
+  portrait:['노을이 지는 옥상에서 카메라를 정면으로 본 승재'],
+  T02:['밥솥 두 대 앞에서 돼지고기 세 팩을 늘어놓은 태건'],
+  T16:['손바닥에 옷핀을 한 움큼 올려놓은 태건','가방 안감을 여민 옷핀 두 개'],
+  T28:['연습실 왼쪽 끝 에어컨 아래 바닥에 붙인 테이프'],
+  T30:['앞꿈치가 닳은 운동화 밑창 두 개'],
+  T32:['공연이 끝난 뒤 객석 맨 뒷줄에서 내려다본 무대'],
+  T42:['밥과 반찬을 차려 놓고 고기를 한 점 집은 태건'],
+  T44:['거울 앞에 가방과 물병이 놓인 연습실'],
+  T45:['메모지를 뒤집어 놓고 찍은 도시락'],
+  D01:['창가에 앉아 카메라를 올려다보는 도하','햇빛이 뺨에 걸린 도하의 옆얼굴','손바닥에 볼을 기대고 눈을 감은 채 웃는 도하','카메라를 기울여 가까이서 찍은 도하'],
+  D36:['나무 책상 위에 놓인 칠이 벗겨진 노란 펜'],
+  D38:['푸른 커튼을 닫고 턱을 괸 도하'],
+  J55:['붉은 머리와 눈매만 남긴 준희의 대기실 사진'],
+  S21:['카메라를 든 승재의 손등에 감긴 끈','노을 진 하늘에 비춰 본 손등에 옅게 남은 두 줄'],
+  S24:['돌려받은 책 사이에 꽂힌 승재의 옛 교복 증명사진'],
+  S26:['길이가 다른 흰 양말을 늘어놓고 바짓단을 걷어 보는 승재'],
+  S38:['작업실에서 휴대폰 화면을 내려다보는 승재','같은 자리에서 렌즈를 바라보는 승재'],
+  T13:['반숙 달걀 여섯 쪽을 손가락으로 가리키는 준희와 옆에서 웃는 태건'],
+  T17:['얼어붙은 커피 한가운데 꼿꼿이 선 숟가락을 들여다보는 태건'],
+  T21:['건조기 앞에서 양말 두 짝을 들어 보이는 태건과 빨래 바구니를 든 도하'],
+  T33:['얼음물 옆에 놓인 두 접시. 준희가 집어 가는 쪽은 노른자가 덜 익었다.'],
+  T36:['양말 뒤꿈치 겉면에 수놓은 흰 지그재그 무늬','같은 양말을 뒤집자 드러난 실밥과 솔기'],
+  D26:['도하가 칠이 벗겨진 노란 펜으로 밑줄을 긋고 있다.'],
+  D42:['녹음실 마이크 옆에 도하가 들어 보인 노란 펜. 뚜껑만 파란색이다.'],
+  J21:['태건과 나란히 앉아 같은 가는 면을 먹는 준희'],
+  J23:['세면대 위 민트색 타이머와 칫솔을 물고 안무를 맞춰 보는 준희'],
   S04:['태건이 찍은 강변 사진. 난간에 초점이 잡혀 웃는 승재가 흐릿하다.','같은 난간에 기대 선 태건을 승재가 찍었다.'],
   S15:['승재의 왼쪽 귀에 달린 작은 은색 귀걸이','준희에게 빌린 별 모양 귀걸이를 보여 주려고 오른쪽 머리를 걷은 승재'],
   S20:['별 풍선이 달린 포토존 의자에 앉아 웃는 승재'],
@@ -79,6 +115,10 @@ export function personalFrame(id:string,index:number){
   return (id==='recordShop'?'J32':id)+'-'+(index+1);
 }
 
+export function personalPath(id:string,index:number){
+  return 'art/pulse/personal/'+personalFrame(id,index)+'.webp';
+}
+
 export function PersonalPulse({id,fallback}:{id:string;fallback:string}){
   const [index,set]=useState(0);
   const [failed,fail]=useState(false);
@@ -87,7 +127,7 @@ export function PersonalPulse({id,fallback}:{id:string;fallback:string}){
   const frames=personalPhotos[id]!;
   const count=frames.length;
   const move=(delta:number)=>set(i=>Math.max(0,Math.min(count-1,i+delta)));
-  const src=portraitUrl('art/pulse/personal/'+personalFrame(id,index)+'.webp');
+  const src=portraitUrl(personalPath(id,index));
   const image=()=>failed?<div class="pu-attachment">{fallback}</div>:
     <img src={src} alt={frames[index]} loading="lazy" draggable={false} onError={()=>fail(true)}/>;
   const controls=()=>count>1&&<div class="pu-steps">
