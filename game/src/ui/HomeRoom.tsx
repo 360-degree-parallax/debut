@@ -2,6 +2,9 @@ import {useState,useEffect,useRef} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import type {GameState} from '../core/model';
 import {band3} from '../core/relations';
+import {targets} from './week-goal';
+import {draft} from '../core/studio';
+import {missionName,missionHint} from '../core/mission-flow';
 import {todayGoal} from '../core/today';
 import {R} from '../game';
 import {cast,conversation,yesterday,solo,readiness,type Line} from './home-room';
@@ -72,6 +75,8 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
  const a=slots[active]!,b=slots[1-active]!;
  const current=s.members.find(m=>m.id===sheet);
  const goal=todayGoal(s,R);
+ const target=s.day>=7?targets(s,R):undefined;
+ const week=target&&draft(s,R);
  const extra=(slot:SchedSlot)=>(slot.entries?.length??0)>1?' 외 '+(slot.entries!.length-1)+'건':'';
  const title=(slot:SchedSlot)=>slot.title?slot.title+extra(slot):'일정 고르기';
  const status=(slot:SchedSlot)=>pm&&slot.slot==='am'?'완료':preview&&slot.title?'추천':slot.name;
@@ -86,9 +91,14 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
        <i><u style={{width:m.state.stamina+'%'}}/></i></button>
    })}</div>
    <div class="h6-label"><span>현재 체력</span><span>이름을 눌러 일정 확인　›</span></div>
+   {week&&target&&<section class="h7-week">
+     <button onClick={weekly}><small>이번 주 목표　/　{week.week+1}주차</small><strong>{missionName(week)}　›</strong>
+       <span>{missionHint(week)}</span></button>
+     <button onClick={()=>show('goal')}><span>{goal.name} · D-{Math.max(0,goal.left)}</span><b>본업 {target.score} / {target.limit}　›</b></button>
+   </section>}
    {urgent}
    {duo}
-   <div class="h6-label"><strong>오늘의 업무</strong><button data-home-weekly onClick={weekly}>주간 일정　›</button></div>
+   <div class="h6-label"><strong>{week?'이번 주 · 오늘 일정':'오늘의 업무'}</strong><button data-home-weekly onClick={weekly}>주간 일정　›</button></div>
    <div class="hm-slots h6-agenda"><button class={'h6-card hm-hero hm-slot '+(a.title?'filled':'empty')} data-slot={a.slot} onClick={()=>click(a)}
      style={{backgroundImage:'url('+portraitUrl(art[active]!)+')'}}
      onTouchStart={e=>touch.current=e.touches[0]!.clientX}
@@ -100,7 +110,7 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
    <div class="h6-next"><button class={'hm-slot '+(b.title?'filled':'empty')} data-slot={b.slot} onClick={()=>click(b)}>
      <img src={portraitUrl(art[1-active]!)} alt=""/><em>{pm&&b.slot==='am'?'완료':peek?'돌아가기':b.name}</em><strong>{b.time}</strong>{title(b)}
    </button><button aria-label="오전 오후 카드 전환" onClick={()=>select(!peek)}>⇄</button></div></div>
-   <button class="h6-goal" onClick={()=>show('goal')}><b>{goal.name}</b><span>{!goal.done&&'D-'+Math.max(0,goal.left)}　›</span></button>
+   {!week&&<button class="h6-goal" onClick={()=>show('goal')}><b>{goal.name}</b><span>{!goal.done&&'D-'+Math.max(0,goal.left)}　›</span></button>}
    <div class="h6-stats"><div><button onClick={()=>show('stats')}>데뷔 준비도</button></div>
     <button class="h6-bars" aria-label="데뷔 준비도와 이번 주 성장 보기" onClick={()=>show('stats')}>{rows.map(r=><span key={r.label}>{r.label}<b>{r.value}</b>
       <i><u style={{width:r.percent+'%'}}/></i></span>)}</button>
@@ -110,8 +120,10 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
      <div class="hm-sheet-body">{current?<><p>체력 {Math.round(current.state.stamina)}　멘탈 {Math.round(current.state.mental)}　의욕 {Math.round(current.state.motivation)}</p>
       {slots.map(slot=><p key={slot.slot}>{slot.name}　{slot.ids.includes(current.id)?title(slot):'참여 일정 없음'}</p>)}</>:sheet==='am'?slots[0]?.entries?.map(row=><p>{row.time}　{row.title}</p>):<>
        {sheet==='goal'&&<p>{goal.done?'평가 완료':goal.left+'일 남음'}</p>}
+       {target&&<><p>다음 평가　본업 {target.score} / {target.limit}</p>
+       <p>최종 데뷔 조건　본업 {target.score} / {target.final} · 인기 {target.stage.value} / {target.stage.target}</p></>}
        {rows.map(r=><p>{r.label}　{r.value} {r.gain>0?'　이번 주 +'+r.gain:''}</p>)}
-       <p>보컬·댄스·랩은 네 명의 평균 점수예요. 팀워크는 이번 주 함께 연습한 날을 7일 기준으로 표시해요.</p></>}</div>
+       <p>보컬·댄스·랩은 네 명의 평균 점수예요. 합동 연습은 이번 주 함께 연습한 날을 세요.</p></>}</div>
    </Sheet>}
  </>
 }
