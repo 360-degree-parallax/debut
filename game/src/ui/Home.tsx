@@ -95,7 +95,7 @@ export function HomeHeader({s,res,onNote,onRes,inNote}: {
   return (
     <header class="sbar hm-head ux-head">
       <div class="hm-top">
-        <span class="hm-day"><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
+        <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
         <ShopBtn />
         <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
           <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>

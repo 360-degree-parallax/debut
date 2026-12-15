@@ -557,7 +557,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     for (let step = 0; step < 300; step++) {
       await settle(page);
       await chapterSkip();
-      const day = Number((await page.locator('.hm-day b').allTextContents())[0]?.match(/\d+/)?.[0]);
+      const day = Number((await page.locator(".hm-day").evaluateAll(nodes=>nodes[0]?.getAttribute("data-game-day")))??NaN);
       const name = 'DAY ' + day;
       const repeats = await checkScreen(name);
       if (until === 'week' && day === 8) {
