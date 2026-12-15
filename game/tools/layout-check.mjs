@@ -513,11 +513,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(100);
   }
   await closeUrgent0();
-  // openWeekly()로 진입 오류를 가리지 않는다. 첫 화면은 편집기나 하루 요약이 아닌 일곱 요일이다.
+  // openWeekly()로 진입 오류를 가리지 않는다. 첫 화면은 편집기나 하루 요약이 아닌 월~금 다섯 요일이다.
   const checkWeekEntry=async label=>{
     const grid=page.locator('.studio .wg:not(.wg-edit):visible, .studio .fw8-grid:visible');
-    if(await grid.count()!==1 || await grid.locator('.wg-row:not(.wg-label), .fw8-row:has(b)').count()!==7)
+    if(await grid.count()!==1 || await grid.locator('.wg-row:not(.wg-label), .fw8-row:has(b)').count()!==5)
       errs.push(label+' 첫 편성에서 주간표가 바로 열리지 않음');
+    if(await grid.locator('[data-day="5"],[data-day="6"]').count())errs.push(label+' 주말 편성 칸 노출');
+    if(await grid.locator('.wk-grid').count()){
+      const bounds=await grid.locator('.wk-grid').evaluate(el=>[el.clientWidth,el.scrollWidth]);
+      if(bounds[1]>bounds[0]+1)errs.push(label+' 주간표 가로 넘침');
+      if(await grid.locator('.wk-grid [data-col]').count()!==5)errs.push(label+' 평일 열 개수 확인');
+      if(await grid.locator('.wk-cast button').count()!==4)errs.push(label+' 멤버 체력 표시 확인');
+    }
     if(await page.getByText('오늘 일정 2건 편성하고 확인하기').count())errs.push(label+' 일간 자동 편성 노출');
   };
   await checkWeekEntry('DAY 1');
