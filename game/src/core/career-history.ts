@@ -46,3 +46,27 @@ export function closeYear(s:GameState,R:Rules,fans:number){
     prizes:a.awards.filter(r=>inside(r.day)&&r.prize).map(r=>r.award+' · '+r.prize)};
 }
 export const annualDue=(s:GameState)=>!!s.annual&&!s.annual.read&&s.day>=s.annual.day;
+
+export interface MemoryRow {key:string;day:number;label:string;script?:string;photo?:string}
+export function timeline(s:GameState,media:MemoryRow[]=[]){
+  const end=Math.min(s.day,s.groupLevel?.graduation?.day??s.day);
+  const rows:MemoryRow[]=[...media];
+  const debut=s.company.debutDay;
+  if(debut!=null && (s.opening||debut>0||s.checkpoint.done))rows.push({day:debut,key:'debut',label:'데뷔'});
+  for(const e of s.opening?.evals??[]){
+    if(!e.debut||!e.pass)rows.push({day:e.day,key:'exam:'+e.day,label:e.name+(e.pass?' · 통과':e.extension?' · 연장':' · 미달')});
+  }
+  for(const m of s.members){
+    const b=s.firstTakes?.[m.id];
+    for(const [name,p] of [['첫 연습',b?.practice],['첫 공개 무대',b?.stage],['첫 등급 상승',b?.promotions[0]]] as const){
+      if(p)rows.push({key:m.id+name,day:p.day,label:m.name+' · '+name});
+    }
+  }
+  for(const r of s.activity?.records??[])rows.push({key:'cycle:'+r.end,day:r.end,
+    label:(r.debut?'데뷔':'컴백')+' 활동 종료 · 무대 '+r.shows+'회'+(r.bestRank?' · 최고 '+r.bestRank+'위':'')});
+  for(const a of s.activity?.awards??[])if(a.prize)rows.push({key:a.award+a.day,day:a.day,label:a.award+' · '+a.prize});
+  if(s.annual?.read)rows.push({key:'first',day:s.annual.day,label:'데뷔 1주년'});
+  const g=s.groupLevel?.graduation;
+  if(g)rows.push({key:'second',day:g.day,label:'2주년 졸업 공연 · '+(g.venue==='large'?'대형 공연장':'소극장')});
+  return [...new Map(rows.filter(r=>r.day>=0&&r.day<=end).map(r=>[r.key,r])).values()].sort((a,b)=>a.day-b.day);
+}

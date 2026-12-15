@@ -34,3 +34,50 @@ export function YearRecap({year:y,done}:{year:Annual;done?:()=>void}){
     {done&&<button class="primary wide" onClick={done}>일정으로 돌아가기</button>}
   </div>;
 }
+
+import {useLayoutEffect,useRef,useState} from 'preact/hooks';
+import type {GameState} from '../core/model';
+import {timeline,type MemoryRow} from '../core/career-history';
+import {albumPosts} from './pulse/album-posts';
+import {PostViewer} from './pulse/Album';
+import {tutScene,tutView} from '../core/tutscene';
+import {TutScene} from './TutScene';
+import {seenByDay} from '../core/replay';
+
+export function CareerTimeline({s}:{s:GameState}){
+  const root=useRef<HTMLDetailsElement>(null);
+  const position=useRef<number|null>(null);
+  const [active,set]=useState<MemoryRow|null>(null);
+  const [expanded,expand]=useState(false);
+  useLayoutEffect(()=>{
+    if(!active&&position.current!=null){
+      const body=root.current?.closest('.nb-body');
+      if(body)body.scrollTop=position.current;
+      position.current=null;
+    }
+  },[active]);
+  const photos=expanded?albumPosts(s,R):[];
+  const media:MemoryRow[]=photos.map(p=>({key:'photo:'+p.key,photo:p.key,day:p.day-1,label:p.label}));
+  if(expanded)for(const d of seenByDay(s))for(const id of d.ids){
+    const sc=tutScene(id);
+    if(sc)media.push({key:'script:'+id,day:d.day,label:sc.chapter||'대본',script:id});
+  }
+  const items=expanded?timeline(s,media):[];
+  const photo=photos.find(p=>p.key===active?.photo);
+  const script=active?.script?tutScene(active.script):undefined;
+  const close=()=>set(null);
+  const visit=(r:MemoryRow)=>{
+    position.current=root.current?.closest('.nb-body')?.scrollTop??0;
+    set(r);
+  };
+  return <details ref={root} class="career-log career-line" onToggle={e=>expand(e.currentTarget.open)}>
+    <summary>우리의 2년</summary>
+    {expanded&&!items.length&&<p>아직 기록된 장면이 없어요.</p>}
+    {items.map(r=><div key={r.key} class="career-point">
+      <small>{dayLabel(r.day)}</small>
+      {r.photo||r.script?<button type="button" onClick={()=>visit(r)}>{r.label}<em>{r.photo?'사진':'대본'}　›</em></button>:<b>{r.label}</b>}
+    </div>)}
+    {photo&&<PostViewer photos={[photo]} index={0} move={()=>{}} close={close}/>}
+    {script&&<TutScene modal s={s} v={tutView(s,R,script)} run={()=>{}} replay={close}/>}
+  </details>;
+}
