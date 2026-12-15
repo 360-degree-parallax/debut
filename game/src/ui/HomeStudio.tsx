@@ -12,6 +12,8 @@ import {missionName,missionHint,needsSlate,prepareMissions} from '../core/missio
 import {DuoHome} from './Duo';
 import {shortIntro} from '../core/tutorial-b';
 import {saveEdit} from '../core/week-plan';
+import {forecast} from '../core/week-forecast';
+import {dayJobs} from '../core/week-grid';
 import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
@@ -46,7 +48,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [showPractice, setShowPractice] = useState(false);
   const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
-  const [editor,setEditor]=useState<{index:number;half:'am'|'pm'}|null>(null);
+  const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const [opened,setOpened]=useState(-1);
   const init=needsSlate(s,w);
@@ -97,7 +99,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const start=()=>{
     if(camera==='request'){openFiles();return}
     if(practice){setShowPractice(true);return}
-    if(skipNormal()&&preflight(s,w,R).state==='normal')startDay();
+    if(skipNormal()&&preflight(s,w,R).state==='normal'&&(s.day<7||!forecast(s,w,R).warnings.length))startDay();
     else show(true);
   };
   const problem = (h: HeroView): string => {
@@ -128,7 +130,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
     }}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
-    weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
+    weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
     problem, accept, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
@@ -148,9 +150,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       </div>
       <button onClick={()=>askCamera('')}>일정으로 돌아가기</button>
     </Sheet>}
-    {confirm&&<Preflight s={s} close={()=>show(false)} edit={i=>{
-      const row=timetable(w.jobs,R)[i];show(false);
-      setEditor({index:i,half:row?.half??'am'});
+    {confirm&&<Preflight s={s} close={()=>show(false)} edit={(i,day=s.day%7)=>{
+      const row=timetable(dayJobs(w,day),R)[i];show(false);
+      setEditor({day,index:i,half:row?.half??'am'});
     }} start={key=>{
       const current=preflight(s,draft(s,R),R);
       if(current.key!==key||current.reason){show(true);return}

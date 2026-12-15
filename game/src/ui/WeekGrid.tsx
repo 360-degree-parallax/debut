@@ -31,7 +31,7 @@ function category(j:Job){
   return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
 }
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,finishEdit}:{initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const days=Array.from({length:7},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const guide=shortIntro(s)&&s.day<2?firstJoint(s,R)?.job:undefined;
@@ -42,11 +42,12 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const locked=(day:number)=>firstWeekend(s,w.week*7+day)||day<today||(!w.week&&today<2&&day!==today)||
     (day===today&&!guide&&!!firstJoint(s,R)&&!(s.firstWeek08&&s.day===1))||(!w.week&&day>today&&R.opening.fixed4.cardDays.includes(day))||
     dilemma({...s,day:w.week*7+day},w,R)||(day===3&&route(w)===0);
-  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!disabled(initialHalf)&&!(s.firstWeek08&&s.day===1&&initialHalf==='am')&&!locked(today)?{day:today,half:initialHalf,index:initialIndex??days[today]!.find(r=>r.half===initialHalf)?.index??-1}:null);
+  const entry=initialDay??today;
+  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!disabled(initialHalf)&&!(s.firstWeek08&&s.day===1&&initialHalf==='am')&&!locked(entry)?{day:entry,half:initialHalf,index:initialIndex??days[entry]!.find(r=>r.half===initialHalf)?.index??-1}:null);
   const [job,select]=useState<Job|null>(null);
   const [confirm,setConfirm]=useState(false);
   const [cat,filter]=useState(()=>{
-    const j=days[today]?.find(row=>row.half===initialHalf)?.job;
+    const j=days[entry]?.find(row=>row.half===initialHalf)?.job;
     return j?category(j):0;
   });
   const ref=useRef<HTMLDivElement>(null);

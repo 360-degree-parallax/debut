@@ -8,6 +8,8 @@ import {jobName} from '../core/week-grid';
 import {durationText} from '../core/offer-card';
 import {FaceCrop} from './DayParts';
 import {R} from '../game';
+import {forecast} from '../core/week-forecast';
+import './forecast.css';
 import {money} from './num';
 import {lazyComp} from './lazy';
 const MemberPage=lazyComp(()=>import('./Notebook').then(m=>m.MemberPage),1);
@@ -17,12 +19,13 @@ export function skipNormal(){
   try{return localStorage.getItem(key)==='yes'}catch{return false}
 }
 const time=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start:(key:string)=>void;edit:(index:number)=>void}){
+export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start:(key:string)=>void;edit:(index:number,day?:number)=>void}){
   const drag=useRef(0);
   const [member,show]=useState('');
   const [skip,setSkip]=useState(skipNormal);
   const plan=preflight(s,draft(s,R),R);
-  const blocked=plan.state==='blocked',normal=plan.state==='normal';
+  const week=s.day>=7&&s.day%7<5?forecast(s,draft(s,R),R):null;
+  const blocked=plan.state==='blocked',normal=plan.state==='normal'&&!week?.warnings.length;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const base=pm?R.dayStartMinute:s.minute;
   const end=(plan.rows.at(-1)?.end??0)-(s.minute-base);
@@ -37,6 +40,14 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
       <h2>오늘의 일정 <small>{plan.rows.length}건</small></h2>
       <p>{time(s.minute)} 시작　·　{time(s.minute+end)} 종료 예정　·　총 {durationText(end)}</p>
       <div class="pf-inner">
+        {week&&<section class="ux-forecast">
+          <strong>이번 주 남은 편성</strong>
+          <p>{week.objective}</p>
+          <dl><dt>예정 지출</dt><dd>{week.cost.toLocaleString('ko-KR')}원</dd>
+          <dt>지출 후 잔고</dt><dd>{week.balance.toLocaleString('ko-KR')}원</dd></dl>
+          <small>등록한 평일 업무 기준 · 변동 수입 제외</small>
+          {week.warnings.map(a=><button onClick={()=>edit(a.index,a.day)}>{a.text}　›</button>)}
+        </section>}
         {plan.rows.map(r=><button key={r.index} class="pf-job" onClick={()=>edit(r.index)}>
           <time>{time(base+r.start)}<small>{time(base+r.end)}</small></time>
           <span><strong>{jobName(r.job)}</strong><span class="pf-cast">
