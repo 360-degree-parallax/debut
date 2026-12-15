@@ -305,6 +305,7 @@ export interface GameState {
     gender?: ManagerGender | null; // DEC-045: 플레이어가 고름. 빠른 시작(시험 멤버)은 null
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
+  encoreOpen?: boolean;
   oneSong?: import('./one-song').Bookmark;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)

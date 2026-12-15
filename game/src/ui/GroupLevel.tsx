@@ -21,7 +21,7 @@ export function GroupLevel({s}:{s:GameState}) {
 
 const venue = (g:Graduation) => g.venue==='large' ? '대형 공연장' : '소극장';
 
-export function GraduationCard({result,done}:{result:Graduation;done:()=>void}) {
+export function GraduationCard({result,done,read}:{result:Graduation;done:()=>void;read?:()=>void}) {
   return <section class="gl-result">
     <small>1부 졸업　/　DAY {result.day+1}</small>
     <h2>{result.name}<br/>데뷔 2주년 콘서트</h2>
@@ -29,6 +29,7 @@ export function GraduationCard({result,done}:{result:Graduation;done:()=>void}) 
       <dt>공연장</dt><dd>{venue(result)}</dd>
       <dt>그룹 레벨</dt><dd>Lv.{result.level}</dd>
     </dl>
-    <button type="button" class="primary" onClick={done}>졸업 기록하고 계속하기</button>
+    {read&&<button type="button" class="primary" onClick={read}>〈한 곡만요〉 읽기</button>}
+    <button type="button" class={read?'ghost':'primary'} onClick={done}>{read?'수첩에 남기고 계속하기':'졸업 기록하고 계속하기'}</button>
   </section>;
 }
