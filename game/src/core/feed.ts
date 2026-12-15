@@ -2,7 +2,7 @@ import {friday,notifyFriday} from './day5';
 import {shortIntro} from './tutorial-b';
 import {ensureChat} from './chat';
 import {RULES} from './config';
-import {firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
+import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
 // SNS · 팬 반응(DEC-087, 08-spec/systems/con-05-sns.md). 화면 · 브라우저 API를 쓰지 않는다.
 // PULSE(공개 · 글 세 종류: 공식 · 멤버 · 팬 계정) · BUZZ(팬 커뮤니티: 핫게 · 실시간 키워드) · 팬 계정 8(숨은 마음).
 // - 숫자(좋아요 · 댓글 · 추천)는 난수가 아니라 상태에서 계산: 팔로워(팬덤 · 인기) × 시각 배율 × 여론 배율 × 그날 화제.
@@ -112,7 +112,7 @@ export function ensureFeed(st: GameState, R: Rules): FeedState {
 }
 
 /** 소식 탭 PULSE · BUZZ가 열렸는지: 멤버가 있고 첫 주 단톡이 열리는 날부터(창업 판). */
-export const pulseReadable = (s:GameState,R:Rules) => feedOpen(s,R) || (!!s.firstWeek08 && s.opening?.stage==='play');
+export const pulseReadable = (s:GameState,R:Rules) => feedOpen(s,R) || (!!s.firstWeek08 && s.opening?.stage==='play' && !pulseLock(s));
 export const reviewOpen = (s:GameState,R:Rules) => feedOpen(s,R) && !firstWeekend(s);
 export function feedOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && featureOpen(st, 'social', R);

@@ -55,6 +55,16 @@ export function introReady(s:GameState){
    (w.draft==='profile'||!!w.video) && s.day>=4 && !firstWeekend(s);
 }
 
+/** 새 첫 주는 둘째 날 오전 합동과 준희 대화 뒤 자료 선택부터. 이전 판은 오전 분할이 없다. */
+export function pulseLock(s:GameState): 'day2' | 'practice' | null {
+ const w=s.firstWeek08,o=s.opening;
+ if(!w||o?.stage!=='play'||o.skipTips||o.t4?.skipped||o.t4?.coachOff||s.day>1)return null;
+ if(w.reference||w.draft||w.review||w.decision)return null;
+ if(s.day===0)return 'day2';
+ if(w.edition!=='B'||w.day2==='plan'||w.day2==='afternoon'||s.phase==='night')return null;
+ return 'practice';
+}
+
 // 첫날은 두 칸 모두 고정, 둘째 날은 오전 합동 연습을 넣어야 외부 제안을 받을 수 있다.
 export function postLock(s: GameState): 'day2' | 'joint' | null {
  const o=s.opening;

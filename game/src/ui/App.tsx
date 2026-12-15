@@ -64,7 +64,7 @@ import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
 import { Clock, Dur, Num } from './num';
-import { postLock } from '../core/first-week08';
+import { postLock, pulseLock } from '../core/first-week08';
 import { postTabBadge } from './badges';
 import { companyOffer } from '../core/company';
 import { lazyComp, preloadIdle, preloadNow } from './lazy';
@@ -277,14 +277,15 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
   const chatLocked = !linkOpen(s, R);
   const mailLock = postLock(s);
-  const tabLocked = (t: Tab) => (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
+  const pulseGate = pulseLock(s);
+  const tabLocked = (t: Tab) => (t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
   const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
   useNavigation(tab);
   const practiceVisible = useRef(false);
   practiceVisible.current = tab === 'today' && !storePage && !attPop;
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
-    if (t.tab === 'chat' && chatLocked) return;
+    if ((t.tab === 'chat' && chatLocked) || (t.tab === 'news' && pulseGate)) return;
     if (t.room) setChatWant({ room: t.room, n: (chatWant?.n ?? 0) + 1 });
     setTab(t.tab === 'news' ? 'pulse' : t.tab); // 첫 7일 「소식」 단추 = 홈 A의 PULSE 탭
     scrollTo(0, 0);
@@ -394,11 +395,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
-        <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
+        {(!pulseGate || tab === 'mail') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
-        </Keep>
+        </Keep>}
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
@@ -416,7 +417,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           return (
             <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
-              {t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
+              {t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
           );
         })}
