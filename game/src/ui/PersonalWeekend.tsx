@@ -79,7 +79,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
         <em>LINK</em><b>단체 대화방 · 점심 투표</b><span>선택 사항 ›</span>
       </button>}
       {ticket&&openRoom&&!ticket.chosen.length&&<button class="we-lunch we-ticket" onClick={()=>openRoom('T20')}>
-        <em>LINK</em><b>안준희<small>{ticket.read?'연습실 정기권':sunday.question}</small></b><span>{ticket.read?'이어서':'읽기'} ›</span>
+        <em>LINK</em><b>안준희<small>{ticket.read?'연습실 정기권':ticket.lines[0]!.text}</small></b><span>{ticket.read?'이어서':'읽기'} ›</span>
       </button>}
       {(['am','pm'] as const).map(h=>{
         const item=meeting(s,day,h)??(half===h?chosen:undefined);

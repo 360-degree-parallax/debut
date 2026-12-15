@@ -184,7 +184,8 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     case 'met:done': return !!flags['met'];
     // DAY 3 §4 촬영: 오늘 네 명 합동 연습 · 그룹 촬영을 함 / 끝 동작까지 찍힘(오늘 판정이 성공) / 단체 영상이 나옴(찍었고 끝까지 찍었거나 다시 찍음)
     case 'shoot4': return tkAtom(st, flags, 'train_team4', false) || tkAtom(st, flags, 'field_shoot', false);
-    case 'shootok': return tkAtom(st, flags, 'train_team4', true) || tkAtom(st, flags, 'field_shoot', true);
+    case 'shootok': if(st.firstWeek08?.day3)return !!st.firstWeek08.video&&!flags['d3.reshoot'];
+      return tkAtom(st, flags, 'train_team4', true) || tkAtom(st, flags, 'field_shoot', true);
     case 'take:full': if(st.firstWeek08?.day3)return !!st.firstWeek08.video;
       return flags['d3.shoot'] === 'go' && (tkAtom(st, flags, 'train_team4@2', true) || tkAtom(st, flags, 'field_shoot@2', true) || flags['d3.reshoot'] === '1');
     case 'take:cut': if(st.firstWeek08?.day3)return flags['d3.shoot']==='go'&&!st.firstWeek08.video;
@@ -317,15 +318,6 @@ export function beginCameraDay(st:GameState,R:Rules){
   const w=st.firstWeek08;
   if(st.day!==2||!w||w.day3||!shortIntro(st)||!scenesOn(st)||tutSeen(st,'d3.files'))return;
   w.day3='request';
-  if(tutCond(st,R,'ans:time&!done')){
-    const sc=tutScene('d3.time-a')!;
-    const v=tutView(st,R,sc);
-    saveIntroThread(st,{...v,lines:lines(st,R,sc.lines.slice(2,7),{rec:false}),after:[]},st.day*1440+462);
-    const thread=st.chat?.threads.find(t=>t.id==='intro:'+sc.id);
-    if(thread)thread.read=false;
-    tutIntroMark(st,[sc.id]);
-    for(const [k,value] of Object.entries(sc.set??{}))setFlag(st,k,value);
-  }
 }
 export function cameraAnswer(st:GameState,R:Rules,film:boolean){
   if(st.day!==2||st.firstWeek08?.day3!=='plan'||!tutChoose(st,'d1.greet',film?'B':'A',R))return false;
@@ -388,8 +380,26 @@ export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
 const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined ? st.day >= sc.dayMin && (sc.dayMax === undefined || st.day <= sc.dayMax) : sc.day === st.day);
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
-  if (st.firstWeek08 && st.day>=5) return null;
+  if (st.firstWeek08 && st.day>=5 && (!shortIntro(st)||st.day>7)) return null;
   if (!scenesOn(st) || st.opening?.stage !== 'play' || fixedOfT(st)?.intro !== 'done' || busy(st)) return null;
+  // 첫 주 주말은 오전/오후 개인 일정으로 진행한다. 회사 업무나 손패를 만들지 않는다.
+  if(shortIntro(st)&&firstWeekend(st)){
+    const w=st.firstWeek08?.weekend;
+    const am=w?.day===st.day&&!!w.am,pm=w?.day===st.day&&!!w.pm;
+    if(slot==='report'||slot!==(pm?'night':'morning'))return null;
+    const ids=st.day===5
+      ? !am ? [] : pm ? ['d6.chair','d6.ask','d6.meet-known','d6.meet-known-b','d6.meet-unknown']
+        : ['d6.fatigue','d6.visit','d6.doha','d6.pick']
+      : !am ? ['d7.report'] : pm ? ['d7.exit']
+        : ['d7.rental','d7.rental-pre','d7.call','d7.link'];
+    for(const id of ids){
+      const sc=tutScene(id)!;
+      if(tutSeen(st,id)||!tutCond(st,R,sc.when))continue;
+      // 일요일의 대화와 월요일 정산 창은 별개다. 휴무일에는 업무 탭으로 보내지 않는다.
+      return tutView(st,R,{...sc,end:undefined});
+    }
+    return null;
+  }
   if (slot === 'morning') {
     if (st.phase !== 'morning' && st.phase !== 'queue') return null;
     if (st.day > 0 && handActive(st, R) && st.hand?.day !== st.day) return null;
@@ -400,23 +410,31 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
     if (!rep || rep.day !== st.day) return null;
   }
   const b=shortIntro(st);
-  if(b&&st.day===4){
-    if(slot==='morning')return st.firstWeek08?.decision?null:tutGet(st,R,'d5.office');
-    if(slot==='night'&&st.firstWeek08?.decision==='keep'&&tutSeen(st,'d5.office'))return tutGet(st,R,'d5.held');
-    return null;
-  }
+  if(b&&st.day===4&&slot==='morning')return st.firstWeek08?.decision?null:tutGet(st,R,'d5.office');
   if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
   if(b&&st.day===2&&st.firstWeek08?.day3){
     if(slot==='morning'){
+      if(st.firstWeek08.day3==='request'){
+        if(tutCond(st,R,'ans:time&!done'))return tutGet(st,R,'d3.time-a');
+        if(tutCond(st,R,'!ans:time&!ans:front'))return tutGet(st,R,'d3.none');
+      }
       if(st.firstWeek08.day3!=='files')return null;
       const sc=tutScene('d3.files')!;
-      return tutView(st,R,{...sc,chapter:'DAY 3 · 사무실',time:'08:03',choice:undefined,lines:[...sc.lines.slice(3,7),...sc.lines.slice(11,15)],
+      return tutView(st,R,{...sc,chapter:'DAY 3 · 사무실',time:tutSeen(st,'d3.time-a')?'09:30':'08:03',
         end:{label:'일정 편성하기'}});
     }
     if(slot==='night'){
       if(st.firstWeek08.day3!=='plan')return null;
       const night=tutGet(st,R,'d3.night');
-      return night?{...night,chapter:'DAY 3 · 퇴근 직전',time:'퇴근 직전'}:null;
+      if(!night)return null;
+      // 실행 중 고른 답은 그대로 읽는다. 결과를 확정하기 전에 촬영 성공이나 재촬영을 가정하지 않는다.
+      const before:TutLineView[]=[];
+      for(const id of ['d3.shoot','d3.reshoot']){
+        const shot=tutView(st,R,tutScene(id)!);
+        const answer=shot.choice?.options.find(o=>o.id===shot.choice?.picked);
+        if(answer)before.push(...answer.lines,...shot.after);
+      }
+      return {...night,lines:[...before,...night.lines],chapter:'DAY 3 · 퇴근 직전',time:'퇴근 직전'};
     }
   }
   if(b&&slot==='morning'){
