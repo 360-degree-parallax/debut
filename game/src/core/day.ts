@@ -5,6 +5,7 @@ import {attachDuo} from './duo';
 import {completeStudy} from './week-plan';
 import {firstWeekend} from './first-week08';
 import {boostOpportunity} from './opportunity';
+import { SKILL_LABEL } from "./labels";
 import { points } from './points';
 import {recordGrowth} from "./team-growth";
 // 하루 흐름: 아침 → 업무 큐 짜기 → 진행(게임 분 단위) → 밤 정산 → 다음 날.
@@ -113,6 +114,33 @@ function expireDue(st: GameState, R: Rules, hooks: Hooks, force = false) {
   for (const r of res) hooks.onIncident?.(st, r, before);
 }
 
+// 네 번의 연속 일요일부터 지금까지 팀 전체 본업이 그대로일 때만 회복 효과를 붙인다.
+// 보정도 기존 업무 사건에 함께 기록한다. 반영 후 현재 실력이 달라져 같은 주에 다시 받을 수 없다.
+function recoveryGrowth(st: GameState, res: TaskResult, R: Rules) {
+  const bonus = R.growth.recoveryPoints ?? 0;
+  if (bonus <= 0 || st.company.debutDay == null || !st.growthMarks) return;
+  if (!['rest_dorm', 'rest_out', 'rest_one', 'sched_rest', 'care_talk'].includes(res.def.id)) return;
+  if (res.roll.grade !== 'success' && res.roll.grade !== 'great') return;
+  const sunday = st.day - st.day % 7 - 1;
+  if (sunday - 21 < st.company.debutDay) return;
+  for (let day = sunday; day >= sunday - 21; day -= 7) {
+    const mark = st.growthMarks.find(v => v.day === day);
+    if (!mark || Object.keys(mark.members).length !== st.members.length) return;
+    if (st.members.some(m => CORE_SKILLS.some(k => mark.members[m.id]?.[k] !== m.skills[k]))) return;
+  }
+  const gains: string[] = [];
+  for (const m of st.members) {
+    if (res.def.arity && !res.order.members.includes(m.id)) continue;
+    const skill = [...CORE_SKILLS].sort((a,b) => m.skills[a] - m.skills[b])
+      .find(k => points(m.potential.ceiling[k],R) >= points(m.skills[k],R) + bonus);
+    if (!skill) continue;
+    const by = Math.min(bonus / R.studio.pointScale, m.potential.ceiling[skill] - m.skills[skill]);
+    res.event.deltas.push({ kind: 'skill', member: m.id, skill, by });
+    gains.push(m.name + ' ' + SKILL_LABEL[skill] + ' +' + bonus);
+  }
+  if (gains.length) res.note = [res.note, (res.def.id === 'care_talk' ? '면담 효과 · ' : '회복 효과 · ') + gains.join(' · ')].filter(Boolean).join('\n');
+}
+
 /**
  * 게임 시간을 minutes만큼 흘린다. 끝난 업무는 판정 → 사건 반영 → 문턱 사건 검사.
  * 급한 사건이 열려 있으면 멈춘다(남은 분은 버림 — 화면 시계도 멈춤).
@@ -145,6 +173,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
       boostOpportunity(st,res,R);
       attachDuo(st,res.order.uid,res.event,R);
+      recoveryGrowth(st, res, R);
       applyEvent(st, res.event, R);
       recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
       out.push(res);

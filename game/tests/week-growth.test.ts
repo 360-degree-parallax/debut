@@ -82,3 +82,72 @@ it('예상이 없는 구버전 확정 일정은 실행할 때 과거 수치를 �
  expect(launch(s,s.studio!,R)).toBe(true);
  expect(s.studio?.expectedGrowth).toBeUndefined();
 });
+
+import {enqueue, finishAll, startRun} from '../src/core/day';
+import {recordGrowth} from '../src/core/team-growth';
+import {CORE_SKILLS} from '../src/core/model';
+
+function plateau(seed=3) {
+  const s=setup(112, seed);
+  s.company.debutDay=84;
+  for (const m of s.members) {
+    m.skills.vocal=35;
+    m.skills.dance=25;
+    m.skills.rap=30;
+  }
+  for (s.day=90; s.day<=111; s.day+=7) recordGrowth(s);
+  s.day=112;
+  return s;
+}
+function recover(s:ReturnType<typeof setup>, task='rest_dorm', approach='dorm', members:string[]=[]) {
+  expect(enqueue(s,task,approach,members,R)).toBeNull();
+  startRun(s);
+  const [result]=finishAll(s,R);
+  expect(result).toBeDefined();
+  return result!;
+}
+it('3주 정체 뒤 단체 휴식은 각자 성장 여력이 있는 가장 낮은 본업에 표시 1점만 더한다',()=>{
+  const s=plateau(), [one,two]=s.members;
+  one!.potential.ceiling.dance=25;
+  for (const k of CORE_SKILLS) two!.potential.ceiling[k]=two!.skills[k];
+  const result=recover(s);
+  expect(result.note).toContain('회복 효과');
+  expect(points(one!.skills.rap,R)).toBe(301);
+  expect(two!.skills.rap).toBe(30);
+  expect(points(s.members[2]!.skills.dance,R)).toBe(251);
+  expect(result.event.deltas.filter(d=>d.kind==='skill')).toHaveLength(s.members.length-1);
+});
+it('개인 휴식은 해당 멤버만 적용하고 저장 후 같은 주의 재지급을 막는다',()=>{
+  const s=plateau(), id=s.members[1]!.id;
+  const r=recover(s,'rest_one','one',[id]);
+  expect(r.event.deltas.filter(d=>d.kind==='skill').map(d=>d.member)).toEqual([id]);
+  const next=deserialize(serialize(s));
+  next.day++;
+  next.phase='morning';
+  next.minute=R.dayStartMinute;
+  expect(recover(next).event.deltas.some(d=>d.kind==='skill')).toBe(false);
+});
+it('데뷔 전·기록 부족·멤버 교체·표시 1점 미만의 실제 성장도 정체 보정에서 제외한다',()=>{
+  for (const change of [
+    (s:ReturnType<typeof setup>)=>s.company.debutDay=null,
+    (s:ReturnType<typeof setup>)=>s.company.debutDay=91,
+    (s:ReturnType<typeof setup>)=>s.growthMarks!.splice(1,1),
+    (s:ReturnType<typeof setup>)=>delete s.growthMarks![0]!.members[s.members[0]!.id],
+    (s:ReturnType<typeof setup>)=>s.members[0]!.skills.rap+=0.001,
+  ]) {
+    const s=plateau();
+    change(s);
+    expect(recover(s).event.deltas.some(d=>d.kind==='skill')).toBe(false);
+  }
+});
+it('면담은 성공한 대상에게만 회복 효과를 준다',()=>{
+  const seen=new Set<boolean>();
+  for(let seed=1;seed<=40&&seen.size<2;seed++){
+    const s=plateau(seed),id=s.members[0]!.id;
+    const result=recover(s,'care_talk','listen',[id]);
+    const success=['success','great'].includes(result.roll.grade);
+    seen.add(success);
+    expect(result.event.deltas.filter(d=>d.kind==='skill').map(d=>d.member)).toEqual(success?[id]:[]);
+  }
+  expect(seen.size).toBe(2);
+});
