@@ -1,5 +1,6 @@
 import { photoIds } from './PostMedia';
-import { feedView, followers } from '../../core/feed';
+import { personalPhotos } from './PersonalPulse';
+import { feedView, followers, pulseView } from '../../core/feed';
 import type { Rules } from '../../core/config';
 import type { GameState } from '../../core/model';
 import { cutById } from '../../core/pulsePhotos';
@@ -9,6 +10,14 @@ export type ProfileTab = typeof profileTabs[number];
 
 export function groupProfile(s: GameState, rules: Rules, tab: ProfileTab, member?: string) {
   const posts = feedView(s, rules, 'group', 200);
+  if(tab==='미디어' && s.feed){
+    const present=new Set(posts.map(p=>p.id));
+    const saved=Object.values(s.feed.personal?.archive??{}).filter(p=>
+      p.kind==='member' && p.personalId && personalPhotos[p.personalId] && !present.has(p.id));
+    const older=pulseView({...s,feed:{...s.feed,posts:saved}},rules,saved.length);
+    posts.push(...older.filter(p=>!p.scheduled));
+    posts.sort((a,b)=>b.at-a.at);
+  }
   const list = posts.filter(p => {
     switch (tab) {
       case '전체': return true;
@@ -16,6 +25,7 @@ export function groupProfile(s: GameState, rules: Rules, tab: ProfileTab, member
       case '멤버': return p.kind === 'member' && (!member || p.authorId === member);
       case '미디어':
         if (cutById(p.cutId)) return true;
+        if (p.kind==='member' && p.personalId && personalPhotos[p.personalId]) return true;
         if (!p.photo) return false;
         if (p.kind === 'official' && ['단체 연습 영상', '프로필 4장'].includes(p.photo)) return true;
         return photoIds(p, s.members).length > 0;

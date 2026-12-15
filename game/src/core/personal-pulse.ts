@@ -11,10 +11,11 @@ type Line={name:string;text:string;label?:string};
 const exchanges:Record<string,Line[]>=data.exchanges;
 const handles:Record<string,string>=data.handles;
 export const stories:Record<string,Story>={...data.stories,X01:{member:'T02',category:'일상',text:exchanges.X01![0]!.text}};
-// Two earlier originals are in the bible but have no collectible cut.
+// Reuse the original copy for personal posts without a collectible cut.
+const originals=new Set(['S01','S03','S04','S05','T01','T02','T04','T05','D01','D03','D04','D05','J03']);
 for(const b of first.bible){
-  if(b.id==='PULSE-V1-S05'||b.id==='PULSE-V1-T05'){
-    const id=b.id.slice(-3);
+  const id=b.id.replace(/^PULSE-V1-/,'');
+  if(originals.has(id)){
     stories[id]={text:b.text,category:'일상',member:b.member};
     media[id]=b.media;
   }
@@ -66,7 +67,7 @@ function append(p:FeedPost,text:string,at:number){
 }
 function remember(state:PersonalState,id:string,p:FeedPost){
   state.public[id]={at:p.at,post:p.id};
-  if(Object.values(parents).includes(id)||fanTalk[id]) (state.archive??={})[p.id]=p;
+  if(p.attachment||Object.values(parents).includes(id)||fanTalk[id]) (state.archive??={})[p.id]=p;
 }
 function publish(s:GameState,id:string,at:number,send:Publish,policy:Rules["feed"]["personal"],text?:string,attachment?:string){
   const state=s.feed!.personal!,story=stories[id]!;
@@ -202,8 +203,8 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const id=priority.find(x=>publicPool.includes(x))??publicPool[0];
   if(id){
     const morning=['T15','T47','J25'].includes(id);
-    const evening=['J22','S13','S40','T20','T46','T49','T50','X01','T14','S28','J58'].includes(id);
-    state.queue.push({id,at:start+(id==='S05'?103:morning?480:evening?1150:day===policy.start?540:720)});
+    const evening=['T02','S04','J03','book','D20','D04','J22','S13','S40','T20','T46','T49','T50','X01','T14','S28','J58'].includes(id);
+    state.queue.push({id,at:start+(id==='S05'?103:id==='T01'?352:morning?480:evening?1150:day===policy.start?540:720)});
   }
   if(day%policy.contactEvery===0&&id!=='J15'){
     const available=pool.filter(key=>choices[key]||checks[key]);

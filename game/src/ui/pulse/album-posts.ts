@@ -1,5 +1,6 @@
 import type { Rules } from '../../core/config';
 import type { GameState } from '../../core/model';
+import { personalPath, personalPhotos } from './PersonalPulse';
 import { groupProfile } from './group-profile';
 import { photoIds } from './PostMedia';
 
@@ -16,14 +17,26 @@ export interface AlbumPhoto {
   label: string;
   caption: string;
   portrait?: string;
+  image?: string;
   ids: string[];
 }
 
 export function albumPosts(s: GameState, rules: Rules): AlbumPhoto[] {
+  const shown=new Set<string>();
   return groupProfile(s, rules, '미디어').list.flatMap<AlbumPhoto>(p => {
     // 전용 컷은 별도 소장 권한과 미리보기를 사용한다.
-    if (p.cutId || !p.photo || p.photo === '단체 연습 영상') return [];
+    if (p.cutId || p.photo === '단체 연습 영상') return [];
     const info = { post:p.id, author:p.author, day:Math.floor(p.at/1440)+1, caption:p.text };
+    const id=p.personalId;
+    if(p.kind==='member' && id && personalPhotos[id]){
+      return personalPhotos[id]!.flatMap((label,i)=>{
+        const image=personalPath(id,i);
+        if(shown.has(image))return [];
+        shown.add(image);
+        return [{...info,key:image,image,label,ids:[]}];
+      });
+    }
+    if(!p.photo)return [];
     if (p.kind === 'official' && p.photo === '프로필 4장') {
       return firstProfiles.map(([id,name]) => ({
         ...info, key:p.id+'-'+id, label:name+' 프로필', portrait:id, ids:[id],

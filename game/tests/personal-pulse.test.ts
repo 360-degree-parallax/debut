@@ -135,3 +135,26 @@ it('준희의 비니 요청과 음반 가게 두 컷의 촬영자 추측은 다�
  expect(state.public.J32!.at).toBeGreaterThan(photos.at);
  expect(s.feed!.posts.find(p=>p.personalId==='J32')?.quote).toBe(photos.id);
 });
+
+import {personalAttachments} from '../src/ui/Chat';
+it('LINK 사진은 전달된 줄에만 붙고 승재 정면만 선택에 따라 공개된다',()=>{
+ const files=new Set<string>();
+ for(const index of [0,1]){
+   const s=ready();
+   for(let day=7;day<245;day++){
+     s.day=day;s.minute=1439;feedRelease(s,R);
+     for(const [id,x] of Object.entries(s.feed!.personal!.private)){
+       if(x.day!==day||!['S41','T39','D33'].includes(id))continue;
+       const t=s.chat!.threads.find(t=>t.tpl==='personal:'+id)!;
+       const frames=()=>t.lines.flatMap(l=>personalAttachments(t.tpl,l.from,l.text));
+       expect(frames()).toHaveLength(id==='S41'?3:0);
+       respond(s,id,index);
+       expect(frames()).toHaveLength(id==='S41'?3:index===0?1:0);
+       for(const f of frames())if(f.src.startsWith('art/link-personal/'))files.add('../public/'+f.src);
+     }
+   }
+   expect(!!s.feed!.personal!.public.portrait).toBe(index===0);
+   for(const id of ['S41','T39','D33'])expect(s.feed!.personal!.public[id]).toBeUndefined();
+ }
+ expect([...files].sort()).toEqual(Object.keys(import.meta.glob('../public/art/link-personal/*.webp',{query:'?url'})).sort());
+});

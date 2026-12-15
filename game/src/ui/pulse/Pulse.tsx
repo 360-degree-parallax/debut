@@ -1,4 +1,4 @@
-import {PersonalPulse,personalPhotos} from "./PersonalPulse";
+import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
 import { Season } from '../PublicMotion';
 import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
@@ -368,6 +368,10 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
     {tab === '미디어' && profile.list.length ? <div class="gp-media">
       {profile.list.map(p=>{
         const cut = cutById(p.cutId);
+        const id=p.personalId;
+        if(!cut && id && personalPhotos[id])return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+personalPhotos[id]![0]}>
+          <img src={portraitUrl(personalPath(id,0))} alt={personalPhotos[id]![0]} loading="lazy"/>
+        </button>;
         return <button key={p.id} onClick={()=>nav.openPost(p.id)} aria-label={p.author+' · '+(cut?.title ?? p.photo)}>
           {cut ? <img src={portraitUrl(cut.preview)} alt={cut.alt}/> : <PostMedia p={p} nav={nav}/>}
         </button>;
