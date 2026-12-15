@@ -146,7 +146,7 @@ export function StudioEvent({s,run,weekly=false}:{s:GameState;run:Run;weekly?:bo
   if(!e)return null;
   const answer=e.answer===undefined?undefined:e.options?.[e.answer];
   const member=s.members.find(m=>m.id===e.lead);
-  return <section class="se-card" aria-label="퇴근 전 한 장면">
+  const card=<section class="se-card" aria-label="퇴근 전 한 장면">
     <header><small>{e.parent?'지난 이야기의 뒷일':e.source.startsWith('visit/')?'퇴근 후 · 숙소':'퇴근 전'}　/　{member?.name??'업무 수첩'}</small></header>
     {!current?<button class="se-open" onClick={()=>run(x=>{if(weekly)openWeekStory(x,e.id,e.source);else openEvening(x,R)})}>{e.title}<span>읽기　›</span></button>:
       <><strong>{e.title}</strong><DormStoryBody entry={e} log={s.studio?.stories}/>
@@ -155,6 +155,7 @@ export function StudioEvent({s,run,weekly=false}:{s:GameState;run:Run;weekly?:bo
         {e.options&&!answer&&<small>선택 없이 {weekly?'주간 결산을':'하루를'} 마치면 이 이야기는 여기서 끝나요.</small>}
       </>}
   </section>;
+  return weekly?<div class="ws" style={{flex:"none"}}>{card}</div>:card;
 }
 
 export function NightSummary({s,run,member,room,finish,pending,children,records}:{
