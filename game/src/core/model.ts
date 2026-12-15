@@ -246,6 +246,7 @@ export interface SettleSheet {
 }
 export interface ReportLine { key: ReportLineKey; title: string; text: string; score: number }
 export interface MonthReport {
+  recap?: ReturnType<typeof import('./career-history').monthSnapshot>;
   month: number; // 1부터
   day: number;
   book: { out: Record<string, number>; in: Record<string, number>; start: number; end: number; days: number };

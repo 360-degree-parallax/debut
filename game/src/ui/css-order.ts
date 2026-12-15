@@ -67,3 +67,4 @@ import './store-front.css';
 import './asset-motion.css';
 import './weekly-mission.css';
 import './kit.css';
+import './career-history.css';
