@@ -1,3 +1,5 @@
+import {annualDue} from '../core/career-history';
+import {YearRecap} from './CareerHistory';
 import { GraduationCard } from './GroupLevel';
 import { concert } from '../core/group-level';
 import { ringing, liveCall } from '../core/chat';
@@ -368,9 +370,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
     repair ? <Modal wide key={repair.key}><FandomRepair scene={repair} run={run}/></Modal> :
     response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
-  const graduation = !storePage && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
-    && s.phase!=='running' && !isBlocked() ? concert(s,R) : undefined;
-  const anyModal = !!(graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const canRecap = !storePage && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
+    && s.phase!=='running' && !isBlocked();
+  const year = canRecap && annualDue(s) ? s.annual : undefined;
+  const graduation = canRecap && !year ? concert(s,R) : undefined;
+  const anyModal = !!(year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
@@ -430,7 +434,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <FxStage s={s} />
       {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-      {graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}/></Modal>
+      {year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}/></Modal>
         : pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />

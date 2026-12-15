@@ -1,3 +1,4 @@
+import {closeYear} from './career-history';
 import { closeLevelDay } from './group-level';
 // 활동기 순환(DEC-085 · DEC-090, 08-spec/systems/con-05-activity.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 공백(주 모드) → 대표가 컴백 날짜 → 준비 6주(하루) → 쇼케이스 → 활동 4주(하루) → 결산 → 공백.
@@ -91,6 +92,7 @@ export interface ActivityState {
   ranks: WeekRank[];
   fansigns: number;
   shows: number;
+  debutFans?: number;
   liveStart?: {core:number;light:number};
   startFans: { core: number; light: number };
   startOpinion: number;
@@ -191,6 +193,10 @@ export function ensureActivity(st: GameState, R: Rules, F: Fixture = TEST_FIXTUR
     a.pub[m.id] ??= A(R).fans.start.pub[0];
     a.core[m.id] ??= A(R).fans.start.core[0];
     a.marks[m.id] ??= { fansign: 0, variety: 0, stage: 0 };
+  }
+  if(st.day===st.company.debutDay && a.debutFans==null){
+    const fans=fansOf(a,st,R);
+    a.debutFans=fans.core+fans.light;
   }
   syncPhase(st, a, R, F);
   return a;
@@ -635,6 +641,10 @@ export function rivalDebutNews(st: GameState, R: Rules): boolean {
 /** 밤 정산(day.ts endDay, 날짜가 넘어가기 전): 주간 순위 · 결산 · 공백기 식음 · 연말 시상식 · 세 겹 갱신. */
 export function activityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
   settleActivityNight(st, R, F);
+  if(st.activity && !st.annual){
+    const fans=fansOf(st.activity,st,R);
+    closeYear(st,R,fans.core+fans.light);
+  }
   closeLevelDay(st, R);
 }
 

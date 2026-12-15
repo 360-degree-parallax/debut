@@ -1,3 +1,4 @@
+import {annualDue} from './core/career-history';
 import { graduationDue, confirmGraduation, recordPerformance } from './core/group-level';
 import { actMeta as performanceMeta } from './core/activity';
 
@@ -257,7 +258,7 @@ function endDayWithBriefing(st: GameState) {
 const weekHooks: WeekHooks = {
   waitForField: s=>graduationDue(s,R) || !!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
   card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
-  waitForReport: st => !!openReport(st),
+  waitForReport: st => annualDue(st) || !!openReport(st),
   relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
 };
 
@@ -487,6 +488,11 @@ export const act = logged({
   weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
   weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),
   weekRemove: (st: GameState, uid: string) => removeSlot(st, uid),
+  finishYear: (st:GameState)=>{
+    if(!annualDue(st))return;
+    st.annual!.read=true;
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
   graduate: (st: GameState) => {
     if (confirmGraduation(st,R) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
   },
