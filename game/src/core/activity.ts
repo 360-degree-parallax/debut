@@ -1,3 +1,4 @@
+import { closeLevelDay } from './group-level';
 // 활동기 순환(DEC-085 · DEC-090, 08-spec/systems/con-05-activity.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 공백(주 모드) → 대표가 컴백 날짜 → 준비 6주(하루) → 쇼케이스 → 활동 4주(하루) → 결산 → 공백.
 // - 준비: 주마다 고정 일정이 칸 하나를 잠그고, 손패에 준비 카드가 더해짐. 앨범 완성도(숨김)가 쌓임 → 보이는 건 프로듀서 한 줄.
@@ -625,6 +626,11 @@ export function rivalDebutNews(st: GameState, R: Rules): boolean {
 
 /** 밤 정산(day.ts endDay, 날짜가 넘어가기 전): 주간 순위 · 결산 · 공백기 식음 · 연말 시상식 · 세 겹 갱신. */
 export function activityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
+  settleActivityNight(st, R, F);
+  closeLevelDay(st, R);
+}
+
+function settleActivityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
   rivalDebutNews(st, R); // 새 저장: NHF가 우리 데뷔 전에 먼저 데뷔(DEC-117)
   const a = ensureActivity(st, R, F);
   if (!a) return;

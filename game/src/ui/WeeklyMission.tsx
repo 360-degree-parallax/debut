@@ -6,7 +6,7 @@ import {draft,chooseRoute,ST} from '../core/studio';
 import {backdropOf} from '../core/offer-card';
 import {activityArt} from '../core/activity-art';
 import {hasArt} from '../art';
-import {calOf,weekday} from '../core/calendar';
+import {calOf,weekday,careerCalendar,dayLabel} from '../core/calendar';
 import {F,R} from '../game';
 import {VnStage,type VnLine} from './VnStage';
 import {portraitUrl} from './Face';
@@ -14,15 +14,14 @@ import scenes from '../../data/week2-intros.json';
 import './weekly-mission.css';
 
 type Props={s:GameState;run:(fn:(s:GameState)=>unknown)=>void;state:MissionWeek};
-const title=(day:number)=>'DAY '+String(day+1).padStart(2,'0');
 const scene=(id:string)=>scenes[id as keyof typeof scenes];
 export function MissionPicker({s,state,run}:Props){
   const [pick,set]=useState('');
   const list=state.slate.ids.flatMap(id=>{const m=missionById(id);return m?[displayMission(m,state)]:[]});
   const chosen=list.find(m=>m.id===pick);
   return <section class="wm-picker" aria-label="이번 주 목표"><div>
-    <header><strong>DEBUT<i>!</i></strong><span>WEEK　{String(state.slate.week+1).padStart(2,'0')}</span></header>
-    <div class="wm-body"><div class="wm-heading"><b>{title(s.day)}　{'월화수목금토일'[weekday(s.day,calOf(s,F))]}요일</b><h1>이번 주 목표 고르기</h1><small>한 가지만 골라 주세요.</small></div>
+    <header><strong>DEBUT<i>!</i></strong><span>{careerCalendar(s,R).label}</span></header>
+    <div class="wm-body"><div class="wm-heading"><b>{dayLabel(s.day)}　{'월화수목금토일'[weekday(s.day,calOf(s,F))]}요일</b><h1>이번 주 목표 고르기</h1><small>한 가지만 골라 주세요.</small></div>
     {list.map((m,n)=>{
       const blocked=state.blocked.includes(m.id);
       const who=scene(m.id)?.who;
@@ -53,7 +52,7 @@ export function MissionVN({s,state,run}:Props){
     ['목요일 오전은 촬영','목요일 일정 유지','목요일 일정 유지'],
     ['목요일에 단체 연습','오늘 단체 연습','넷이 함께 연습할 날 필요']
   ];
-  return <VnStage state={s} class="wm-vn" label={label} chapter={label} clock={title(s.day)}
+  return <VnStage state={s} class="wm-vn" label={label} chapter={label} clock={dayLabel(s.day)}
     bg={'scene/portrait/'+(a?.bg??'practice-room')+'.webp'} cast={[{id:a?.who??'T01',kind:'member'}]}
     lines={lines} initialStep={state.page} onStep={i=>run(x=>{x.studio!.mission!.page=i})}
     onFinish={a?()=>run(x=>finishIntro(x.studio!)):undefined}

@@ -37,3 +37,27 @@ export function modeFor(
   if (st.opening && st.company.debutDay == null) return 'active';
   return modeOn(day, calOf(st, F), R);
 }
+
+// UX-01. 저장·주간 미션 키는 계속 0부터 센다. 화면에만 DAY 01부터 표시한다.
+export const dayLabel = (day: number) => 'DAY ' + String(day + 1).padStart(2, '0');
+export const gameYearDays = (R: Rules) => 12 * R.idol.monthDays;
+type Timeline = { day: number; company: { debutDay?: number | null }; opening?: { extensions: number } | null };
+
+export function careerCalendar(s: Timeline, R: Rules) {
+  const planned = R.opening.checkpoints.find(c => c.debut)?.day;
+  const evaluation = planned == null || !s.opening ? null : planned + s.opening.extensions * R.opening.extension.days;
+  const debut = s.company.debutDay;
+  const post = debut != null && s.day >= debut;
+  const elapsed = post ? s.day - debut : null;
+  const graduation = post ? debut + 2 * gameYearDays(R) : null;
+  const target = debut ?? evaluation;
+  // DAY 84(일)이 데뷔일이면 DAY 85~91이 데뷔 후 첫 주다.
+  const week = elapsed == null ? Math.floor(s.day / 7) + 1 : Math.ceil(elapsed / 7);
+  const label = elapsed === 0 ? '데뷔일' : elapsed != null ? '데뷔 후 '+week+'주차'
+    : week === 1 ? dayLabel(s.day) : '준비 '+week+'주차';
+  return {
+    label, week, elapsed, graduation,
+    daysToDebut: target == null ? null : Math.max(0, target - s.day),
+    year: elapsed == null ? null : Math.floor(elapsed / gameYearDays(R)) + 1,
+  };
+}
