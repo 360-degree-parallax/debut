@@ -1,3 +1,10 @@
+import {OneSong} from './OneSong';
+import {availableSong,bookmark} from '../core/one-song';
+import {annualDue} from '../core/career-history';
+import {YearRecap} from './CareerHistory';
+import { GraduationCard } from './GroupLevel';
+import { concert } from '../core/group-level';
+import { ringing, liveCall } from '../core/chat';
 import { useBack, useNavigation } from './navigation';
 import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
@@ -30,6 +37,7 @@ import { type GameState, type Incident, type Message, type ResultCard, type Roll
 import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, newStoryGame, newTestGame, R } from '../game';
+import {beforeReply,dueLink} from '../core/link-follow';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
@@ -227,7 +235,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
     if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
-      if (gameMin > 0) act.tick(s, gameMin);
+      if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
     redraw();
     let acc = 0;
@@ -237,11 +245,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       (window as unknown as { __debutClock?: unknown }).__debutClock = {
         pause: () => { paused = true; },
         resume: () => { paused = false; },
-        step: (min: number) => { act.tick(st.current, min); redraw(st.current.phase !== 'running'); },
+        step: (min: number) => { act.tick(st.current,beforeReply(st.current,min)); redraw(st.current.phase !== 'running'); },
       };
     }
     const id = setInterval(() => {
-      if (paused || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
       const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
@@ -250,7 +258,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         acc -= whole;
         if (!practiceVisible.current && hasPracticeScript(st.current)) return;
         const step = readableMinutes(st.current, whole);
-        if (step > 0) { act.tick(st.current, step); redraw(st.current.phase !== 'running'); }
+        if (step > 0) { act.tick(st.current,beforeReply(st.current,step)); redraw(st.current.phase !== 'running'); }
       } // 일이 끝나면 바로 저장
     }, 250);
     return () => clearInterval(id);
@@ -309,7 +317,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => bgmSituation(sit, s.day), [sit, s.day]); // 배경음: 상황 · 날짜가 바뀔 때만(탭을 옮겨도 곡은 그대로, 날마다 후보 곡을 돌림)
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
-  const urgent = open.find((i) => i.blocking);
+  const deadline=dueLink(s);
+  const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
@@ -365,7 +374,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
     repair ? <Modal wide key={repair.key}><FandomRepair scene={repair} run={run}/></Modal> :
     response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
-  const anyModal = !!(fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const canRecap = !storePage && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
+    && s.phase!=='running' && !isBlocked();
+  const year = canRecap && annualDue(s) ? s.annual : undefined;
+  const graduation = canRecap && !year ? concert(s,R) : undefined;
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
@@ -425,7 +438,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <FxStage s={s} />
       {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-      {pick ? (revealCard ? revealModal : fixedModal) : report
+      {s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
+           read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
+        : pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
           </Modal>

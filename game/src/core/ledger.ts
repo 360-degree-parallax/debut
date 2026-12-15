@@ -27,6 +27,10 @@ export function noteMoney(st: GameState, by: number, cat: string | undefined, ki
   if (!by) return;
   const L = ensureLedger(st);
   const c = cat ?? moneyCategory(kind, by);
+  const since=st.day-st.day%7-21;
+  if(!st.cashHistory)st.cashHistory=(st.dailyCash?.entries??[]).map(e=>({...e,day:st.dailyCash!.day}));
+  if(st.cashHistory[0] && st.cashHistory[0].day<since)st.cashHistory=st.cashHistory.filter(e=>e.day>=since);
+  st.cashHistory.push({day:st.day,label:c,by});
   if (st.dailyCash?.day !== st.day) st.dailyCash = { day: st.day, entries: [] };
   st.dailyCash.entries.push({ label: c, by });
   const side = by < 0 ? L.out : L.in;

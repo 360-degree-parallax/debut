@@ -67,6 +67,9 @@
 .b-unr { font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--t-accent); }
 .b-meta .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
 .pfp img.pfp-face { image-rendering: pixelated; object-fit: cover; } /* 멤버 픽셀 얼굴(LINK 인장) */
+.lk-chat .lk-follow{font-size:12px;color:var(--t-text-2);line-height:1.5;white-space:normal}
+.lk-chat .lk-follow[data-action=true]{color:var(--t-day-orange);font-weight:700}
+.chat-rooms .lk-chat:has(.lk-follow){height:auto;min-height:78px}
 
 /* 표지는 장면과 사물 사진 한 장. 사건을 담은 커버에는 사물 사진을 겹치지 않는다. */
 .lkc .lkc-hero { overflow: visible; }

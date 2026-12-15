@@ -84,7 +84,7 @@ export function readiness(s:GameState,R:Rules){
    return {label:SKILL_LABEL[k],value:String(points(v,R)),percent:v,gain:points(v,R)-points(base,R)};
  });
  const days=new Set(w?.receipts.filter(r=>['practice_group','train_team4'].includes(r.task)).map(r=>r.day));
- return [...rows,{label:'팀워크',value:days.size+'일',percent:days.size/7*100,gain:0}];
+ return [...rows,{label:'합동 연습',value:days.size+'일',percent:days.size/7*100,gain:0}];
 }
 export function firstPlan(s:GameState,R:Rules){
  if(!s.firstWeek08||s.day!==0||s.phase!=='morning')return;

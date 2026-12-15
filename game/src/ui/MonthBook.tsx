@@ -1,3 +1,4 @@
+import { MonthRecap } from './CareerHistory';
 import {Button,IconButton} from './kit';
 import { projectsFor, preparationOf } from '../core/personal-settlement';
 import { CashReview, Signature, SettlementNotes, FirstDeposits, ProjectOffer } from './Review';
@@ -63,6 +64,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
               </div>
             </header>
             <CashReview book={rep.book}/>
+            <MonthRecap rep={rep}/>
             {view.carryHead && <p class="mr-carry">{view.carryHead}</p>}
             <h3 class="mr-headline">
               {lines[0] ? <><span class="mr-tag">{U.headline}</span>{lines[0].text}</> : <span class="mr-empty">{U.empty}</span>}

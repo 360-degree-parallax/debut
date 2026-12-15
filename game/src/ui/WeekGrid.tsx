@@ -6,10 +6,11 @@ import {Spotlight} from './TutorialB';
 import {placeJoint} from '../core/first-week08';
 import {personalDay,editCost,planScore} from '../core/week-plan';
 import {people} from '../core/weekend';
+import {PlanTools} from './PlanTools';
 import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect} from 'preact/hooks';
 import {R,F} from '../game';
-import {weekday,calOf} from '../core/calendar';
+import {weekday,calOf,careerCalendar} from '../core/calendar';
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
 import type {GameState} from '../core/model';
@@ -30,7 +31,7 @@ function category(j:Job){
   return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
 }
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,finishEdit}:{initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const days=Array.from({length:7},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const guide=shortIntro(s)&&s.day<2?firstJoint(s,R)?.job:undefined;
@@ -41,11 +42,12 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const locked=(day:number)=>firstWeekend(s,w.week*7+day)||day<today||(!w.week&&today<2&&day!==today)||
     (day===today&&!guide&&!!firstJoint(s,R)&&!(s.firstWeek08&&s.day===1))||(!w.week&&day>today&&R.opening.fixed4.cardDays.includes(day))||
     dilemma({...s,day:w.week*7+day},w,R)||(day===3&&route(w)===0);
-  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!disabled(initialHalf)&&!(s.firstWeek08&&s.day===1&&initialHalf==='am')&&!locked(today)?{day:today,half:initialHalf,index:initialIndex??days[today]!.find(r=>r.half===initialHalf)?.index??-1}:null);
+  const entry=initialDay??today;
+  const [pick,setPick]=useState<Pick|null>(()=>initialHalf&&!disabled(initialHalf)&&!(s.firstWeek08&&s.day===1&&initialHalf==='am')&&!locked(entry)?{day:entry,half:initialHalf,index:initialIndex??days[entry]!.find(r=>r.half===initialHalf)?.index??-1}:null);
   const [job,select]=useState<Job|null>(null);
   const [confirm,setConfirm]=useState(false);
   const [cat,filter]=useState(()=>{
-    const j=days[today]?.find(row=>row.half===initialHalf)?.job;
+    const j=days[entry]?.find(row=>row.half===initialHalf)?.job;
     return j?category(j):0;
   });
   const ref=useRef<HTMLDivElement>(null);
@@ -61,7 +63,8 @@ export function WeekGrid({s,w,put,confirmPlan,initialHalf,start,blocked,initialI
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore(w.plan);
   if(!pick)return <div class={'wg'+((pm||fixedAM||s.day===2&&s.firstWeek08?.day3==='plan')&&w.jobs.length?' wg-day2-ready':'')} ref={ref}>
-    <header><b>{w.week+1}주차　{w.week?missionName(w):guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
+    <header><b>{careerCalendar(s,R).label}　{w.week?missionName(w):guide&&!s.naming?.group?'첫 합동 연습':s.group.name}</b><small>{split?'평일 업무 ':''}{filled} / {count}</small></header>
+    {w.week>0&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
     {split&&s.day>=2&&<div class="we-rail" aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} class={i<filled?'lit':''}/>)}</div>}
     {w.week>0&&confirmPlan&&(score?<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.map(e=>e.slot)).size}칸</small></div>:
       ask?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>

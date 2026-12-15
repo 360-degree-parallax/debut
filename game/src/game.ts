@@ -1,3 +1,8 @@
+import {availableSong,bookmark,newReading} from './core/one-song';
+import {annualDue} from './core/career-history';
+import { graduationDue, confirmGraduation, recordPerformance } from './core/group-level';
+import { actMeta as performanceMeta } from './core/activity';
+
 import { currentRepair, dismissRepair } from './core/fandom-repair';
 import { currentPromise, dismissPromise } from './core/fandom-promise';
 import { currentResponse, dismissResponse } from './core/fandom-response';
@@ -19,7 +24,7 @@ import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDon
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
-import { chooseSettle, closeNotebook } from './core/notebook';
+import { chooseSettle, closeNotebook, openReport } from './core/notebook';
 import { submitReport } from './core/month-report';
 import { pairKey, type GameState, type ResultCard } from './core/model';
 import { diff, snapshot, type Snapshot } from './core/report';
@@ -157,6 +162,9 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
   }
   const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
   const fan = r.order.task === FAN_TASK ? openFanEvent(st, r.order.approach as FanId, R) : null; // A1: 주간표에 잡은 팬 행사 — 돈 · 효과 · 대표 결재는 여기서(DEC-129 ④), 결재 말은 결과 글 끝에
+  const meta = performanceMeta(r.order.task);
+  if (meta?.stage || meta?.fansign || ['fan_meeting','concert_door'].includes(r.order.task))
+    recordPerformance(st, R, r.roll.grade);
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '') + (fan ? ` ${fan.lines.join(' ')}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
@@ -249,8 +257,9 @@ function endDayWithBriefing(st: GameState) {
 
 // ── 공백기 주간 모드(DEC-059) ──
 const weekHooks: WeekHooks = {
-  waitForField: s=>!!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
+  waitForField: s=>graduationDue(s,R) || !!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
   card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
+  waitForReport: st => !!st.encoreOpen || annualDue(st) || !!openReport(st),
   relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
 };
 
@@ -480,6 +489,24 @@ export const act = logged({
   weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
   weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),
   weekRemove: (st: GameState, uid: string) => removeSlot(st, uid),
+  finishYear: (st:GameState)=>{
+    if(!annualDue(st))return;
+    st.annual!.read=true;
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
+  graduate: (st: GameState, read=false) => {
+    if(!confirmGraduation(st,R))return;
+    if(availableSong(st,R)){
+      if(!bookmark(st))st.oneSong=newReading(st,st.groupLevel!.graduation!.venue);
+      if(read && !st.oneSong?.done){st.encoreOpen=true;return;}
+    }
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
+  leaveEncore: (st:GameState)=>{
+    if(!st.encoreOpen)return;
+    delete st.encoreOpen;
+    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
+  },
   /** 계획 확정 → 날짜 순서로 하루씩. 중요 사건이면 멈춤. force = 회사 의무 경고를 보고도 실행. */
   weekRun: (st: GameState, force = false) => {
     const err = startWeek(st, R, force);
@@ -508,7 +535,11 @@ export const act = logged({
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   /** 월말 결재 보고서(DEC-137): 꼭지 셋을 올림 */
   submitReport: (st: GameState, picks: ReportPick[]) => submitReport(st, R, picks),
-  closeNotebook: (st: GameState) => closeNotebook(st, R),
+  closeNotebook: (st: GameState) => {
+    if (!openReport(st)) return;
+    closeNotebook(st, R);
+    if (st.week?.phase === 'running') continueWeek(st,R,F,weekHooks);
+  },
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */

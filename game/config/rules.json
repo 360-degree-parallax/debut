@@ -1,4 +1,13 @@
 {
+  "groupLevel": {
+    "value": {
+      "tutorialDays": 7, "prepDays": 76, "prepTurns": 22, "debutTurns": 2, "totalTurns": 280, "months": 24,
+      "base": 100, "success": 15, "great": 30, "nominee": 15, "win": 30, "bonusPercent": 30,
+      "thresholds": [0,800,1600,2400,3500,4600,5700,6800,7900,9000,10100,11200,12300,13400,15200,16100,17000,17900,18800,19700,20600,21500,22400,23300,24200,25100,26000,26900,27800,28600]
+    },
+    "status": "가안",
+    "source": "08-spec/systems/graduation-level.md §3·5 · DEC-166~168 · 280턴 환산 및 경험치 곡선은 검토용"
+  },
   "studioEvents": { "value": { "firstWeek": 3, "visitTarget": 6, "lateVisitTarget": 7, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
   "duo": {
     "value": { "startDay": 7, "trainingWeekly": 2, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },
@@ -8,13 +17,12 @@
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
   "practiceTags": { "value": { "steady": 4, "rapid": 22 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
   "vigor": {
-    "cap": { "value": 7, "status": "가안", "source": "DEC-149 · 최대치 7(사용자 2026-12-13, DEC-147의 12에서 줄임)" },
-    "passCap": { "value": 14, "status": "확정", "source": "DEC-151 · 골드 패스 동안 최대치 = 보통(7)의 2배(사용자 2026-12-13). 차는 속도는 패스도 30분에 1 그대로" },
-    "energyRegenMinutes": { "value": 30, "status": "가안", "source": "DEC-149 · 30분에 1 참(사용자 2026-12-13, DEC-147의 60분에서 줄임)" },
-    "dayCost": { "value": 1, "status": "가안", "source": "DEC-147 · 게임 하루를 시작할 때 쓰는 양" },
-    "tutorialDays": { "value": 7, "status": "가안", "source": "DEC-147 · 튜토리얼 첫 7일(내부 날 0~6, DAY 1~7)은 쓰지 않음" },
-    "adRefill": { "value": 2, "status": "확정", "source": "DEC-151 · 보상형 광고 한 번에 +2, 막혔을 때만(사용자 2026-12-13, DEC-147 가안 그대로)" },
-    "adPerDay": { "value": 3, "status": "확정", "source": "DEC-151 · 광고로 채울 수 있는 하루(기기 날짜) 횟수(사용자 2026-12-13)" },
+    "cap": { "value": 8, "status": "확정", "source": "2026-12-15 주간 진행 · 기본 하루 한도" },
+    "passCap": { "value": 16, "status": "확정", "source": "2026-12-15 주간 진행 · 골드 하루 한도" },
+    "morningHour": { "value": 6, "status": "가안", "source": "DEC-166 · 기기 시간 오전 지급" },
+    "eveningHour": { "value": 18, "status": "가안", "source": "DEC-166 · 기기 시간 오후 지급" },
+    "weekCost": { "value": 1, "status": "가안", "source": "주간 진행 · 새 주 시작 시 한 번" },
+    "tutorialDays": { "value": 7, "status": "확정", "source": "첫 주 무료" },
     "adWaitSec": { "value": 3, "status": "가안", "source": "DEC-147 · 광고 대역 화면 대기 초(진짜 광고 SDK 전 자리)" }
   },
   "scriptLog": {

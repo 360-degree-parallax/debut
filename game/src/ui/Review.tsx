@@ -1,3 +1,5 @@
+import { WeeklyTakes } from './MemberTakes';
+import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
 import { firstTeam, storyPath, depositArt } from './StoryArt';
 import pairs from '../../data/settlement-scenes.json';
@@ -36,7 +38,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   const plan = w.plan && planScore(w.plan);
   const skills = ['vocal','dance','rap'] as const;
   return <section class="rv-panel" aria-label="주간 평가">
-    <div class="rv-head"><b>주간 평가　{w.week+1}주차</b><span>업무 {w.receipts.length}건</span></div>
+    <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><span>업무 {w.receipts.length}건</span></div>
     {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
     {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
@@ -48,8 +50,9 @@ export function WeeklyReview({ s }: { s: GameState }) {
         return <span key={k}>{d>0?'+':''}{d}</span>;
       }) : <small>비교 기록 없음</small>}</div>;
     })}
-    <div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
-    <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div>
+    {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
+    <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
+    <WeeklyTakes s={s} from={w.week*7}/>
     {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
   </section>;
 }
@@ -60,7 +63,7 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
     <div class="rv-head"><b>이달 입출금 차액</b><Money v={net} sign/></div>
     <Meter label="수입" value={income} max={max} cash/>
     <Meter label="지출" value={expense} max={max} cash/>
-    <div class="rv-head"><span>마감 잔고</span><Money v={book.end}/></div>
+    <div class="rv-head"><span>월초 → 마감</span><span>{book.start.toLocaleString()} → {book.end.toLocaleString()}원</span></div>
   </section>;
 }
 

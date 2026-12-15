@@ -1,3 +1,4 @@
+import {followInfo} from '../core/link-follow';
 import {linkOpen} from '../core/chat';
 // LINK 첫 화면(친구 · 대화 · 새 연락)이 읽는 목록 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만.
 // 숨김 값은 읽지 않는다. 관계는 단계 번호만(core/chat.ts stageOfMember), 숫자는 안 냄.
@@ -8,6 +9,7 @@ import { RULES as R } from '../core/config';
 import { badgeOf, chatTabBadge, roomBadge, type Badge } from './badges';
 
 export interface RoomItem {
+  follow?:ReturnType<typeof followInfo>;
   id: string; name: string; last: number; preview: string; unread: number;
   status: string | null; photo: string; stage: number; /** 프로필이 바뀜(안 본 것) */ changed: boolean;
   badge: Badge; closed: boolean; kind: 'member' | 'group' | 'outsider' | 'junk';
@@ -65,9 +67,12 @@ export interface LinkLists { friends: RoomItem[]; chats: RoomItem[]; fresh: Room
  */
 export function linkLists(s: GameState): LinkLists {
   const all = rooms(s).filter(r=>!s.firstWeek08||s.day>0||r.last>=0);
-  const fresh = all.filter(isFresh).sort((a, b) => b.last - a.last);
+  for(const r of all)if(r.last>=0)r.follow=followInfo(s,r.id,r.last,r.badge?.kind==='action',r.unread);
+  const priority=(a:RoomItem,b:RoomItem)=>Number(b.badge?.kind==='action')-Number(a.badge?.kind==='action')||
+    (a.follow?.due??Infinity)-(b.follow?.due??Infinity)||b.last-a.last;
+  const fresh = all.filter(isFresh).sort(priority);
   const friends = all.filter((r) => (r.kind === 'member' || (r.kind === 'outsider' && r.last >= 0)) && !isFresh(r));
-  const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort((a, b) => b.last - a.last);
+  const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort(priority);
   const n = (xs: RoomItem[]) => xs.filter((r) => r.badge).length;
   return { friends, chats, fresh, counts: { chats: n(chats), fresh: n(fresh) } };
 }

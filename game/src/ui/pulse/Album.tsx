@@ -132,7 +132,7 @@ function PhotoImage({photo}:{photo:AlbumPhoto}) {
   </span>;
 }
 
-function PostViewer({photos,index,move,close,openPost}:{
+export function PostViewer({photos,index,move,close,openPost}:{
   photos:AlbumPhoto[]; index:number; move:(i:number)=>void; close:()=>void; openPost?:(id:string)=>void;
 }) {
   const dlg = useRef<HTMLDialogElement>(null);

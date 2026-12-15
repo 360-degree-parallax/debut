@@ -1,3 +1,5 @@
+import {closeYear} from './career-history';
+import { closeLevelDay } from './group-level';
 // 활동기 순환(DEC-085 · DEC-090, 08-spec/systems/con-05-activity.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 공백(주 모드) → 대표가 컴백 날짜 → 준비 6주(하루) → 쇼케이스 → 활동 4주(하루) → 결산 → 공백.
 // - 준비: 주마다 고정 일정이 칸 하나를 잠그고, 손패에 준비 카드가 더해짐. 앨범 완성도(숨김)가 쌓임 → 보이는 건 프로듀서 한 줄.
@@ -57,6 +59,8 @@ export interface WeekRank {
   /** 음원 점수(결산 글 · 시상식 계산용, 숨김) */ music: number;
 }
 export interface CycleRecord {
+  bestWeek?: number;
+  liveChange?: {core:number;light:number};
   cycle: number; comeback: number; end: number; debut: boolean;
   bestRank: number | null; nominee: boolean; win: boolean; shows: number; fansigns: number;
   fans: { core: number; light: number }; gain: { core: number; light: number };
@@ -88,6 +92,8 @@ export interface ActivityState {
   ranks: WeekRank[];
   fansigns: number;
   shows: number;
+  debutFans?: number;
+  liveStart?: {core:number;light:number};
   startFans: { core: number; light: number };
   startOpinion: number;
   production: number;
@@ -188,6 +194,10 @@ export function ensureActivity(st: GameState, R: Rules, F: Fixture = TEST_FIXTUR
     a.core[m.id] ??= A(R).fans.start.core[0];
     a.marks[m.id] ??= { fansign: 0, variety: 0, stage: 0 };
   }
+  if(st.day===st.company.debutDay && a.debutFans==null){
+    const fans=fansOf(a,st,R);
+    a.debutFans=fans.core+fans.light;
+  }
   syncPhase(st, a, R, F);
   return a;
 }
@@ -217,9 +227,11 @@ function syncPhase(st: GameState, a: ActivityState, R: Rules, F: Fixture): void 
     const missed = Math.max(0, Math.min(prepDaysOf(R), st.day - prepStartOf(w.comeback!, cal, R)));
     a.album = clamp(P.albumBase + avgCore * P.albumPerCore + (P.debutAlbumBonus * missed) / prepDaysOf(R));
     a.sched = {}; a.stages = []; a.ranks = []; a.fansigns = 0; a.shows = 0; a.production = 0;
+    delete a.liveStart;
     a.startFans = fansOf(a, st, R);
     a.startOpinion = st.group.opinion;
   }
+  if(w.phase==='live' && st.day===w.comeback) a.liveStart ??= fansOf(a,st,R);
   a.phase = w.phase;
   a.comeback = w.comeback;
 }
@@ -551,9 +563,12 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   const want = first ? a.comeback! + C.firstGapDays : a.comeback! + (C.cycleDaysByTier[st.company.tier] ?? C.firstGapDays);
   const next = Math.max(want, st.day + C.minLeadDays);
   st.calendar = { ...cal, comebacks: [...cal.comebacks.filter((x) => x !== next), next].sort((x, y) => x - y) };
+  const best = ranks.reduce<WeekRank|undefined>((p,r)=>!p||p.rank>r.rank?r:p,undefined);
   const rec: CycleRecord = {
+    bestWeek:best?.week,
+    liveChange:a.liveStart && {core:fans.core-a.liveStart.core,light:fans.light-a.liveStart.light},
     cycle: a.cycle, comeback: a.comeback!, end: st.day, debut: first,
-    bestRank: ranks.length ? Math.min(...ranks.map((r) => r.rank)) : null,
+    bestRank: best?.rank ?? null,
     nominee: ranks.some((r) => r.nominee), win: ranks.some((r) => r.win), shows: a.shows, fansigns: a.fansigns,
     fans, gain, albumSales, revenue, production: a.production,
     music: band(mean(ranks.map((r) => r.music)), S.musicBands), opinion: op > 2 ? 'up' : op < -2 ? 'down' : 'flat',
@@ -625,6 +640,15 @@ export function rivalDebutNews(st: GameState, R: Rules): boolean {
 
 /** 밤 정산(day.ts endDay, 날짜가 넘어가기 전): 주간 순위 · 결산 · 공백기 식음 · 연말 시상식 · 세 겹 갱신. */
 export function activityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
+  settleActivityNight(st, R, F);
+  if(st.activity && !st.annual){
+    const fans=fansOf(st.activity,st,R);
+    closeYear(st,R,fans.core+fans.light);
+  }
+  closeLevelDay(st, R);
+}
+
+function settleActivityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
   rivalDebutNews(st, R); // 새 저장: NHF가 우리 데뷔 전에 먼저 데뷔(DEC-117)
   const a = ensureActivity(st, R, F);
   if (!a) return;

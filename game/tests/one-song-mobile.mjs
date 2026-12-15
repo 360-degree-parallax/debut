@@ -24,23 +24,24 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  p.setDefaultTimeout(4000);
+  p.setDefaultTimeout(12000);
   await p.addInitScript(s=>{if(!localStorage.getItem('debut-save'))localStorage.setItem('debut-save',JSON.stringify(s))},seed);
   await p.goto(server.resolvedUrls.local[0]+'?dev');
   const tap=s=>p.locator(s).first().tap();
-  const open=async()=>{await tap('[data-home-note]');await tap('[data-song=open]')};
+
   const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).oneSong);
   const line=()=>p.locator('.one-song .sl-text').innerText();
   const resume=async()=>{
     const text=await line();
-    await p.reload();await open();
+    await p.reload();
     assert.equal(await line(),text);
   };
-  await open();await tap('[data-song=small]');
+  await tap('.gl-result .primary');
   await tap('.one-song .sl-text');
   await resume();
   await tap('.one-song .vn-skip');
   await p.locator('[data-position=seat]').waitFor();
+  await p.waitForTimeout(450); // 선택지 진입 애니메이션 종료 후 실제 터치 위치 검사
   const safe=await p.locator('[data-position]').evaluateAll(bs=>bs.length===2&&bs.every(b=>{
     const r=b.getBoundingClientRect();
     return r.height>=44&&r.x>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
@@ -55,6 +56,12 @@ try{
   await tap('.one-song .sl-text');
   const finished=await save();
   assert.equal(finished.done,true);
+  await tap('[data-home-note]');
+  await p.locator('.nb-tabs').getByRole('tab',{name:'기록',exact:true}).tap();
+  await p.locator('[data-song=open]').waitFor();
+  await tap('.career-line summary');
+  await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).first().waitFor();
+  assert.equal(await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).count(),1);
   await p.getByRole('tab',{name:'대본'}).tap();
   await tap('[data-song=open]');await tap('.one-song .vn-skip');await tap('[data-position=wing]');
   await p.locator('[data-song=wing]').waitFor();

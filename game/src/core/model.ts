@@ -246,6 +246,7 @@ export interface SettleSheet {
 }
 export interface ReportLine { key: ReportLineKey; title: string; text: string; score: number }
 export interface MonthReport {
+  recap?: ReturnType<typeof import('./career-history').monthSnapshot>;
   month: number; // 1부터
   day: number;
   book: { out: Record<string, number>; in: Record<string, number>; start: number; end: number; days: number };
@@ -282,6 +283,8 @@ export interface BookSeen { id: string; day: number }
 export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
 
 export interface GameState {
+  annual?: import('./career-history').Annual;
+  groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
   firstTakes?: Record<string, import('./first-takes').FirstTakes>;
   firstWeek08?: import('./first-week08').FirstWeek08;
@@ -302,6 +305,7 @@ export interface GameState {
     gender?: ManagerGender | null; // DEC-045: 플레이어가 고름. 빠른 시작(시험 멤버)은 null
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
+  encoreOpen?: boolean;
   oneSong?: import('./one-song').Bookmark;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
@@ -333,8 +337,10 @@ export interface GameState {
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
   // ── 월말 노트북(저장 4판, 모두 선택) ──
   ledger?: Ledger;
+  growthMarks?: import("./team-growth").GrowthMark[];
   audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
+  cashHistory?: {day:number;label:string;by:number}[];
   savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만
   settle?: Record<string, SettleTrack>;

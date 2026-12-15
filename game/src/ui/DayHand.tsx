@@ -1,3 +1,7 @@
+import { FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
+import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
+import { weekReview } from '../core/week-review';
+import { WordReview } from './pulse/WordReview';
 import {DuoResult} from './Duo';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
@@ -35,6 +39,7 @@ import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
+import {beforeReply} from '../core/link-follow';
 import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
 import { ActivityHead } from './Activity';
@@ -313,7 +318,7 @@ function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => vo
     <div class={`run ${v.strong ? 'strong' : 'quick'}`} data-motion={mo.css}>
       {s.studio?.started===s.day ? <StudioScene s={s} w={s.studio} j={r.order} onPick={onPick}/> : <Hero tall src={src} members={heroMembers(s, ids)} chip={v.approach ? `${chip} · ${v.approach}` : chip} hint={(n) => fmt(H.peekHint, { 이름: n })} onPick={onPick} motionArt={mo.art} />}
       <div class="scene-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
-      <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x, Math.max(1, rr.endsAt - x.minute)); }); }}>{H.skip}</button></div>
+      <div class="run-skip"><button type="button" onClick={() => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); }}>{H.skip}</button></div>
       <div class="run-info">
         <p class="run-what"><b>{v.name}</b>{v.area && <span class="run-area">{v.area}</span>}</p>
         {v.line && <p class="run-line">{v.line}</p>}
@@ -408,7 +413,21 @@ function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room
 }
 
 /** openApproach = 손패 카드 uid: 그 카드를 빈 칸에 넣고 방식 고르기 화면을 바로 엶(첫 7일 안내 버튼용, 선택). */
-export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, home }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren; todo?: TodoRow[]; home: HomeLinks }) {
+export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, todo, home }: { s: GameState; run: Run; goChat: () => void; goRoom?: (room: string | null) => void; openApproach?: string | null; after?: ComponentChildren; todo?: TodoRow[]; home: HomeLinks }) {
+  const run:Run=fn=>dispatch(x=>{
+    const before=x.phase;
+    const result=fn(x);
+    if(before!=='running' && x.phase==='running')scheduleFocus(x,R);
+    return result;
+  });
+  const [sheetDay,setSheetDay]=useState<number>();
+  const [reviewId,setReviewId]=useState<string>();
+  const weekly=!!s.firstWeek08 && s.day>=7;
+  const finishDay=()=>{
+    setSheetDay(undefined);
+    play('tap');
+    gateDay(s,run,x=>{if(x.phase==='night'){rememberShoot(x);act.endDay(x)}});
+  };
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -603,7 +622,11 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
   const mid=s.day===1&&s.firstWeek08?.day2;
-  if(s.day===2&&s.firstWeek08?.day3==='retry'){
+  if(reviewId){
+    body=<WordReview s={s} run={run} uid={reviewId} origin="HOME" back={()=>{setReviewId(undefined);setSheetDay(s.day)}}/>;
+  } else if(focusPrompt(s,R)){
+    body=<FocusChoice s={s} run={run}/>;
+  } else if(s.day===2&&s.firstWeek08?.day3==='retry'){
     const retry=tutScene('d3.reshoot')!;
     body=<div class="wf-night"><div class="ws">
       <div class="ws-head"><small>단체 영상 · 끝 동작이 잘렸어요</small><h2>다시 찍을까요?</h2></div>
@@ -650,6 +673,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{
+      top:weekly?<WeekStrip s={s} open={()=>setSheetDay(s.day)}/>:null,
       todo: todo ?? [], goNote: home.goNote, goRoom: home.goRoom, mailItem: home.mailItem, onPick: setPeek,
       bottom: <><FandomTodo s={s} run={run} />{after}</>, briefing: s.briefing, guide,
     }} />;
@@ -677,7 +701,7 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
       <div class="wf-night">
         <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
-          finish={()=>{play('tap');gateDay(s,run,x=>{if(x.phase==='night')act.endDay(x);});}}
+          finish={()=>weekly&&weekReview(s).cards.length?setSheetDay(s.day):finishDay()}
           records={completed(s).map(c=>kindOf(c)
             ? <WorkResult key={c.id} s={s} c={c} run={run} member={home.goMember} history/>
             : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)}>
@@ -699,6 +723,9 @@ export function DayHand({ s, run, goChat, goRoom, openApproach, after, todo, hom
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
+      {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
+        review={id=>{setSheetDay(undefined);setReviewId(id)}}
+        finish={s.phase==='night'?finishDay:undefined}/>}
       {body}
     </div>
   );

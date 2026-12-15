@@ -1,3 +1,4 @@
+import {postGroups,labels,type Focus} from "../core/post-filter";
 import {checks,pending,stories} from '../core/personal-pulse';
 import {decidePersonal} from '../core/feed';
 import { useBack } from './navigation';
@@ -76,7 +77,8 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (view.t === 'list' && list.current) list.current.scrollTop = listTop.current;
   }, [view.t]);
   const [filter, setFilter] = useState<PostFilter>('all');
-  const filters=useTabs<PostFilter>(['all','need','done'],filter,setFilter);
+  const [focus,setFocus]=useState<Focus|null>(null);
+  const filters=useTabs<PostFilter>(['all','need','done'],filter,f=>{setFocus(null);setFilter(f)});
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   useBack('mail',searching && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
@@ -217,8 +219,8 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
     const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : [...d.history, { kind: mode === 'accept' ? 'accept' as const : mode, day: s.day, minute: s.minute, text }];
     return (
-      <Shell onBack={done ? toList : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
-        foot={done ? <div class="po-acts"><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
+      <Shell onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
+        foot={done ? <div class="po-acts"><button type="button" class="po-btn" onClick={()=>go({t:'detail',id})}>원문 보기</button><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
           <div class="po-acts">
             <button type="button" class="po-btn main" disabled={!!planErr} onClick={submit}>{mode === 'accept' ? C.confirm : C.send}</button>
             <button type="button" class="po-btn" onClick={() => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })}>{C.cancel}</button>
@@ -249,8 +251,8 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   }
 
   // ── 화면 ① 메일함 ──
-  const shown = filterRows(rows, filter, q);
-  const cnt = { all: rows.length, need: rows.filter((r) => r.bucket === 'need').length, done: rows.filter((r) => r.bucket !== 'need').length };
+  const groups=postGroups(rows,s.day,id=>planOffer(s,R,id).conflict);
+  const shown=filterRows(groups[focus??filter],'all',q);
   return (
     <section class="pane pane-news post" data-post="list">
       <header class="po-top">
@@ -262,12 +264,16 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
       {searching && <div class="po-search"><Field compact type="search" value={q} placeholder={PT.top.searchPh} label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
       <nav class="po-filters" role="tablist" aria-label={PT.top.title}>
         {(['all', 'need', 'done'] as const).map((f) => (
-          <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{cnt[f]}</small></button>
+          <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{groups[f].length}</small></button>
         ))}
       </nav>
+      {filter!=='done'&&s.day>=7&&<div class="po-week" role="group" aria-label="회신 분류">
+        {(Object.keys(labels) as Focus[]).map(k=><button type="button" key={k} aria-pressed={focus===k}
+          onClick={()=>setFocus(focus===k?null:k)}>{labels[k]} {groups[k].length}</button>)}
+      </div>}
       <div class="ds-list-panel" {...filters.panel()}>
       <ul class="po-list" ref={list}>
-        {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : PT.empty[filter]}</li>}
+        {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : focus ? labels[focus]+' 메일이 없어요.' : PT.empty[filter]}</li>}
         {shown.map((r) => (
           <li key={r.id}>
             <button type="button" class="po-row" data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
