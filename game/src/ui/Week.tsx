@@ -20,6 +20,7 @@ import { ComebackPlan } from './Activity';
 import { Num } from './num';
 import { ResultBody } from './ResultCard';
 import { gutText } from './HomeBits';
+import { gateWeek } from './VigorGate';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -98,8 +99,8 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
 
       {issues.map((i) => <p key={i.kind} class={i.kind === 'energy' ? 'hint' : 'err'}>{i.text}</p>)}
       <div class="row">
-        <button class="primary" disabled={blocked || duty} onClick={() => run((x) => act.weekRun(x))}>이 계획으로 한 주 보내기</button>
-        {duty && !blocked && <button onClick={() => run((x) => act.weekRun(x, true))}>회사 일 없이 그대로 보내기</button>}
+        <button class="primary" disabled={blocked || duty} onClick={() => gateWeek(s, w.days[0]!, run, (x) => act.weekRun(x))}>이 계획으로 한 주 보내기</button>
+        {duty && !blocked && <button onClick={() => gateWeek(s, w.days[0]!, run, (x) => act.weekRun(x, true))}>회사 일 없이 그대로 보내기</button>}
       </div>
     </>
   );

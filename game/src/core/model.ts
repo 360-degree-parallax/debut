@@ -331,6 +331,8 @@ export interface GameState {
   textPicks: Record<string, { key: string; id: string }>; // 한줄평 선택 저장
   briefing: string[]; // 다음 아침 브리핑 줄(글 엔진이 채움)
   lastReal: number | null; // 마지막 실제 시각(ms). 창을 닫았다 열 때 따라잡기용 — 화면 층만 씀
+  /** 활력(DEC-169)을 이미 낸 주의 첫날(내부 번호). 같은 주를 이어 하면 다시 쓰지 않음. 없으면 아직 안 냄(선택 칸 — 저장 판 번호 그대로). */
+  vigorWeek?: number;
   // ── 월말 노트북(저장 4판, 모두 선택) ──
   ledger?: Ledger;
   audience?: { days: import("./audience").AudienceDay[]; authors: string[] };

@@ -43,6 +43,7 @@
 .po-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--po-muted); }
 .po-tag[data-state="need"], .po-tag[data-state="hold"] { color: var(--po-accent); }
 .po-tag[data-state="expired"] { color: var(--po-muted); }
+.po-group { padding: 12px 0 4px; color: var(--po-muted); font-size: 13px; font-weight: 700; border-bottom: 0 !important; }
 .po-empty { padding: 48px 0; text-align: center; color: var(--po-muted); font-size: 15px; }
 .po-sym { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--po-line); color: var(--po-accent); background: transparent; }
 .po-sym.k-member { color: var(--po-text); }

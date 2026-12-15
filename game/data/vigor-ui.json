@@ -1,11 +1,12 @@
 {
   "status": "가안",
   "_todo": "codex",
-  "_about": "DEC-147 실시간 재화 화면 글. 이름은 아직 정하지 않음 — 「기력」은 게임 안 매니저 수치라 쓰지 않음. 값이 「(자리글)」인 칸을 Codex가 채우고, 다 채우면 _todo를 지움. {n} {time} {left} {cap} {max} 자리는 화면이 채움. 실제 광고가 아님(대역).",
+  "_about": "DEC-147 · DEC-169 실시간 재화(활력) 화면 글. 활력 = 새 주를 시작할 때 쓰는 계정 재화, 기력 = 매니저 업무 여력, 체력 = 멤버 상태(UX-09). 이름은 아직 정하지 않음 — 「기력」은 게임 안 매니저 수치라 쓰지 않음. 값이 「(자리글)」인 칸을 Codex가 채우고, 다 채우면 _todo를 지움. {n} {time} {left} {cap} {max} 자리는 화면이 채움. 실제 광고가 아님(대역).",
   "chip": { "name": "활력", "_todo_name": "codex", "full": "가득", "_todo_full": "codex", "next": "{time} 뒤 +1", "_todo_next": "codex", "label": "활력 {n}/{max}", "_todo_label": "codex" },
   "modal": {
     "title": "오늘은 여기까지", "_todo_title": "codex",
-    "body": "하루를 시작하려면 활력이 1 필요해요.", "_todo_body": "codex",
+    "body": "새 주를 시작하려면 활력이 1 필요해요.", "_todo_body": "codex",
+    "about": "활력은 새 주를 시작할 때 1씩 써요. 이번 주 남은 날을 이어 할 때는 쓰지 않아요. 매니저 기력이나 멤버 체력과는 따로 차요.", "_todo_about": "codex",
     "wait": "다음 1이 차기까지 {time}", "_todo_wait": "codex",
     "ad": "광고 보고 채우기", "_todo_ad": "codex",
     "adLeft": "오늘 {left}번 남음", "_todo_adLeft": "codex",

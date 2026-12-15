@@ -4,7 +4,7 @@ import { useWallet, getWallet, todayStr } from './wallet-store';
 // 엔진(core/vigor.ts)은 시계를 안 읽으므로 지금 시각 · 오늘 날짜는 여기서 만들어 넘긴다.
 import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
-import { adRefill, adsLeft, isTutorialDay, parseVigor, settle, spendDay, vigorState, type Vigor, type VigorState } from '../core/vigor';
+import { adRefill, adsLeft, parseVigor, settle, spendWeek, vigorState, weekCharge, type Vigor, type VigorState } from '../core/vigor';
 import vigorUi from '../../data/vigor-ui.json';
 
 const KEY = 'debut-vigor';
@@ -57,17 +57,20 @@ export const adsLeftToday = (): number => adsLeft(getVigor(), localDate(), VR);
 export const touch = (): void => { commit((v) => { settle(v, Date.now(), VR, passActive()); }); };
 
 /**
- * 게임 하루를 시작하려 할 때. nextDay = 시작할 날의 내부 번호(0 = DAY 1). 통과하면 true(재화를 씀),
- * 모자라면 false + 모달 신호. 튜토리얼 날과 화면 검사기는 늘 통과.
+ * 날을 시작하려 할 때(DEC-169: 활력은 새 주를 시작할 때 1). day = 시작할 날(0 = DAY 1), weekKey = 그 주의 첫날,
+ * paidWeek = 이 판이 이미 값을 낸 주. 통과하면 'free' | 'paid'(안 씀) | 'charged'(씀), 모자라면 null + 모달 신호.
+ * 첫 주와 화면 검사기는 늘 통과.
  */
-export function tryStartDay(nextDay: number, preview = false): boolean {
-  if (devFlag('vigorblock')) { blocked = true; emit(); return false; }
-  if (unlimited()) return true;
-  const spend = (v: Vigor) => spendDay(v, Date.now(), VR, passActive(), isTutorialDay(nextDay, VR));
+export function tryStartWeek(day: number, weekKey: number, paidWeek: number | undefined, preview = false): 'free' | 'paid' | 'charged' | null {
+  if (devFlag('vigorblock')) { blocked = true; emit(); return null; }
+  const kind = weekCharge(day, weekKey, paidWeek, VR);
+  if (kind !== 'charge') return kind;
+  if (unlimited()) return 'charged';
+  const spend = (v: Vigor) => spendWeek(v, Date.now(), VR, passActive(), false);
   const res = preview ? spend({ ...getVigor() }) : commit(spend);
-  if (res.ok) return true;
+  if (res.ok) return 'charged';
   blocked = true; emit();
-  return false;
+  return null;
 }
 
 /** 광고를 다 본 뒤 호출. */

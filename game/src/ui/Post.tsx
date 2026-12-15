@@ -13,7 +13,7 @@ import { reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { backdropOf } from '../core/offer-card';
 import {
-  PT, applyPlan, filterRows, markRowRead, minutesText, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, syncPost,
+  PT, applyPlan, deadlineGroups, filterRows, markRowRead, minutesText, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, syncPost,
   type Applied, type MoveOpt, type PostFilter, type PostRow, type Reply, type SenderKind, type SettleLines, type TimeRow,
 } from '../core/post';
 import { participants } from '../core/studio';
@@ -250,6 +250,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
 
   // ── 화면 ① 메일함 ──
   const shown = filterRows(rows, filter, q);
+  const groups = deadlineGroups(shown); // 같은 날 마감 2건 이상(UX-07) — 머리줄만, 답은 건마다
   const cnt = { all: rows.length, need: rows.filter((r) => r.bucket === 'need').length, done: rows.filter((r) => r.bucket !== 'need').length };
   return (
     <section class="pane pane-news post" data-post="list">
@@ -268,8 +269,10 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
       <div class="ds-list-panel" {...filters.panel()}>
       <ul class="po-list" ref={list}>
         {shown.length === 0 && <li class="po-empty">{q ? PT.empty.search : PT.empty[filter]}</li>}
-        {shown.map((r) => (
-          <li key={r.id}>
+        {shown.map((r) => {
+          const g = groups.find((x) => x.ids[0] === r.id);
+          return [g && <li key={'due:' + g.day} class="po-group"><span>{fill(PT.row.groupDue, { 날: dn(g.day), n: String(g.ids.length) })}</span></li>,
+          <li key={r.id} data-group={groups.some((x) => x.ids.includes(r.id)) ? 'due' : undefined}>
             <button type="button" class="po-row" data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
               <Sym kind={r.senderKind} />
               <span class="po-main">
@@ -278,8 +281,8 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
               </span>
               <span class="po-tag" data-state={r.state}>{(PT.state as Record<string, string>)[r.state]}</span>
             </button>
-          </li>
-        ))}
+          </li>];
+        })}
       </ul>
       </div>
     </section>

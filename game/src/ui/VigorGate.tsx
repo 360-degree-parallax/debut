@@ -3,7 +3,9 @@ import { turnPage } from './chapter';
 import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
 import { AdStub } from './AdStub';
 import type { GameState } from '../core/model';
-import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartDay, useVigor } from './vigor-store';
+import { VT, adsLeftToday, closeBlocked, isBlocked, refillByAd, touch, tryStartWeek, useVigor } from './vigor-store';
+import { calOf, weekStartOf } from '../core/calendar';
+import { F } from '../game';
 import shopUi from '../../data/shop-ui.json';
 import { requestMePage } from './me-nav';
 import { TomorrowPreview } from './TomorrowPreview';
@@ -65,6 +67,7 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
           <h3 tabIndex={-1}>{VT.modal.title} <span class="muted">{st.value}/{st.cap}</span></h3>
           {!info && <p>{VT.modal.body}</p>}
           {wait && <p class="muted">{wait}</p>}
+          <p class="muted small vg-about">{VT.modal.about}</p>
           {s && !info && <TomorrowPreview s={s} />}
           <div class="row">
             <button class="primary" disabled={left <= 0 || st.nextInMs === null} onClick={() => setAd(true)}>{VT.modal.ad}</button>
@@ -79,9 +82,24 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
   );
 }
 
-/** 하루를 시작하는 단추가 부름: 재화가 있으면(또는 튜토리얼 날이면) f를 돌리고, 모자라면 막힘 모달. s.day + 1 = 시작할 날. */
+/** 날이 속한 주의 첫날(활력을 낸 주를 셀 때 쓰는 열쇠). */
+export const vigorWeekOf = (s: GameState, day: number): number => weekStartOf(day, calOf(s, F));
+
+/**
+ * 하루를 시작하는 단추가 부름(s.day + 1 = 시작할 날). 새 주의 첫 날이면 활력 1(DEC-169), 같은 주 · 첫 주는 그냥 지나감.
+ * 모자라면 막힘 모달. 값을 낸 주는 판에 적어 두어(vigorWeek) 이어 하기 · 불러오기에서 다시 쓰지 않는다.
+ */
 export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, f: (x: GameState) => void): void {
-  if (!tryStartDay(s.day + 1)) return;
-  if (s.opening?.flow === 'fixed4') turnPage(s.day, () => run(f));
-  else run(f);
+  gateWeek(s, s.day + 1, run, f);
+}
+
+/** 주를 시작하는 단추(공백기 「한 주 보내기」 등)와 gateDay가 같이 씀. 통과하면 f를 돌리고 true. */
+export function gateWeek(s: GameState, day: number, run: (f: (x: GameState) => void) => void, f: (x: GameState) => void): boolean {
+  const key = vigorWeekOf(s, day);
+  const kind = tryStartWeek(day, key, s.vigorWeek);
+  if (!kind) return false;
+  const g = (x: GameState) => { if (kind === 'charged') x.vigorWeek = key; f(x); };
+  if (s.opening?.flow === 'fixed4' && day === s.day + 1) turnPage(s.day, () => run(g));
+  else run(g);
+  return true;
 }
