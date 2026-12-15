@@ -1,3 +1,4 @@
+import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
 // 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
 //     mem:태그:중요도[:u](대상 → 매니저) · pmem:…(쌍 서로) · cmem:…(→ 회사) · resolve:태그 · rival(1 한쪽 · 2 서로) · m.grow(연습 칸)
@@ -129,5 +130,7 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const early = G.firstWeek && st.day < G.firstWeek.days ? G.firstWeek.factor : 1; // 첫 주(DAY 1~7)만 성장 줄임
   const top = G.top && m.skills[skill] >= G.top.from ? G.top.factor : 1; // SS 근처부터 성장 둔화(SSS는 멀리)
   const prep = G.prepWeekday && prepSeason(st) ? G.prepWeekday : 1; // 데뷔 준비 주간: 주말 휴무만큼 평일 성장 보전
-  return G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
+  const career = st.company.debutDay != null && st.day >= st.company.debutDay && st.day - st.company.debutDay < gameYearDays(R) &&
+    (skill === 'vocal' || skill === 'dance' || skill === 'rap') ? G.firstCareerYear ?? 1 : 1;
+  return career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
 }

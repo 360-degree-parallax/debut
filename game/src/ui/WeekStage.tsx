@@ -54,3 +54,22 @@ export function WeekStage({s,w,filled,count,focus,onFocus}:{
   </div>}
  </>;
 }
+
+export function WeekStatus({s,w,filled,count,slot}:{
+ s:GameState;w:StudioState;filled:number;count:number;slot:{day:number;half:'am'|'pm'};
+}){
+ const [more,toggle]=useState(false);
+ const plan=forecast(s,w,R);
+ const goal=plan.objective==='이미 달성'?'달성':plan.objective==='일정 조건 충족 예정'?'충족 예정':plan.objective==='자유 편성'?'자유 편성':'확인 필요';
+ return <section class="week-status">
+  <button aria-expanded={more} onClick={()=>toggle(!more)}>
+   <span class="week-ring" style={{background:'conic-gradient(#fa4458 '+filled/count*100+'%,#494854 0)'}}><b>{filled}<small>/{count}</small></b></span>
+   <span>주간 편성<b>{'월화수목금'[slot.day]} {slot.half==='am'?'오전':'오후'} 비움</b></span>
+   <span>{missionName(w)}<b class={goal==='확인 필요'?'warn':''}>{goal}</b></span>
+   <span>예정 지출<b>{plan.cost.toLocaleString('ko-KR')}원 {more?'−':'›'}</b></span>
+  </button>
+  {more&&<div>{plan.objective} · 예상 잔고 {plan.balance.toLocaleString('ko-KR')}원
+    {plan.warnings.map(v=><p>{v.text}</p>)}</div>}
+  {!more&&plan.warnings.length>0&&<small>일정 확인 필요 · {plan.warnings.length}건</small>}
+ </section>;
+}

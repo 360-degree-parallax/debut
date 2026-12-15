@@ -9,7 +9,7 @@ export function PlanTools({s,w,put,locked}:{s:GameState;w:StudioState;put:(w:Stu
  const [mode,set]=useState<Preset>();
  const preview=mode&&propose(s,w,R,mode,locked);
  return <details class="ux-plan" onToggle={e=>{if(!e.currentTarget.open)set(undefined)}}>
-   <summary>일정 복사 · 추천 · 고정</summary>
+   <summary><b>주간표</b><span>복사　·　추천　·　고정　⌄</span></summary>
    <div>{presets.map(p=><button key={p} disabled={p===presets[0]&&!canCopy(w)} aria-pressed={p===mode} onClick={()=>set(p)}>{p}</button>)}</div>
    {!canCopy(w)&&<small>복사할 지난주 일반 일정이 없어요.</small>}
    <details><summary>추천에서 제외할 일정　{w.pinned?.length??0}</summary>

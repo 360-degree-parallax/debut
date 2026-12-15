@@ -7,9 +7,9 @@
 .wk-title b{flex:1}.wk-title span{background:#eb3243;font-size:12px;padding:4px 7px;border-radius:5px}.wk-title strong{font-size:12px;white-space:nowrap}
 .wk-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .wrap.app .studio .wk-cast button{display:grid;justify-items:center;gap:4px;padding:3px 0;color:white;font-size:clamp(11px,3vw,13px);background:transparent;border:0;text-shadow:0 1px 3px #000;font-weight:650}
-.wk-cast img{width:100%;height:clamp(64px,10dvh,100px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 3px 2px #18081566)}
+.wk-stage .wk-cast img{width:100%;height:clamp(64px,10dvh,100px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 3px 2px #18081566)}
 .wk-cast i{display:block;width:85%;height:4px;background:#534756;border-radius:6px}
-.wk-cast button[aria-pressed=true] img{transform:translateY(-4px)}
+.wk-stage .wk-cast button[aria-pressed=true] img{transform:translateY(-4px)}
 .wk-member,.wk-budget>div,.wk-multi{padding:12px;background:var(--t-surface-2);border-radius:10px}
 .wk-member button{float:right}.wk-member p,.wk-budget p{margin:4px 0;font-size:13px}
 .studio .wk-budget>button{width:100%;font-size:13px;padding-inline:12px}
@@ -95,9 +95,6 @@
 .grow-line:last-child{padding-bottom:0}
 .grow-line small{display:block;text-align:right}
 @media(max-width:359px){.grow-line,.grow-cost,.grow-stage>b{font-size:11px}.grow-people{gap:1px}.grow-stage>img{right:-15px}.grow-meter strong{font-size:20px}}
-.grow-overview{padding:12px;background:#22212b;border-radius:10px;color:white}
-.grow-overview>div{display:grid;grid-template-columns:48px 1fr 80px;align-items:center;gap:6px;margin-top:8px;font-size:13px}
-.grow-overview strong{text-align:right;color:#80ebc2}
 .wrap.app .studio .wk-editor .grow-tabs>div+div button{background:none}
 .wrap.app .studio .wk-editor .grow-meter em{font-style:normal}
 .wrap.app .studio .wk-editor .grow-meter strong{display:block;margin:1px 0;font-size:21px}
@@ -109,3 +106,103 @@
 .wrap.app .studio .wk-editor:has(.grow-focus)>.wg-cta{position:static}
 .grow-stage>img{height:122%}
 .grow-meter .grow-bar{margin:5px 0}
+
+/* 선택한 멤버 → 성장 전망 → 카드 → 시간표 */
+.wrap.app :is(.studio,.grow-sheet) .grow-people button{
+ display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
+ width:42px;min-height:52px;padding:0;color:#fff;background:transparent;
+ border:0;border-radius:6px;font-size:11px
+}
+.wrap.app :is(.studio,.grow-sheet) .grow-people button[aria-pressed=true]{background:transparent;color:#ffda82}
+.grow-people button[aria-pressed=true] .fcrop{outline:2px solid #ffda82}
+.grow-stage{padding:12px;gap:4px;min-height:128px;align-content:center;text-shadow:0 1px 3px #15131d}
+.grow-stage>img{height:121%}
+.grow-stage>b{color:#ffda82}
+.grow-people{gap:1px}
+.quick-week.wg,.quick-week .grow-focus{gap:6px}
+.quick-week .grow-meter{display:grid;grid-template-columns:1fr auto;gap:5px;padding:8px 11px}
+.quick-week .grow-meter>div:first-child{display:contents}
+.quick-week .grow-meter>div:first-child b,.quick-week .grow-meter>div:nth-child(4){display:none}
+.quick-week .grow-meter em{grid-column:2;grid-row:1;align-self:center}
+.quick-week .grow-meter strong{grid-column:1;grid-row:1;margin:0;font-size:18px}
+.quick-week .grow-meter .grow-bar{grid-column:1/-1;margin:1px 0 3px}
+.quick-week .grow-meter i{font-size:14px}
+.wrap.app .studio .week-status>button{background:#22222b;border:0;border-radius:10px;display:grid;grid-template-columns:40px 1fr 1.2fr 1fr;align-items:center;width:100%;gap:6px;padding:8px}
+.week-status button>span{display:grid;gap:3px;font-size:11px;color:#bdbbc9;text-align:center;min-width:0;overflow-wrap:anywhere}
+.week-status button>span+span+span{border-left:1px solid #44434f}
+.week-status button b{font-size:13px;color:white}
+.week-status button>span:nth-child(3) b,.team-scores strong{color:#80ebc2}
+.week-status button b.warn,.week-status>small{color:#ffd278}
+.week-status>div{padding:9px;font-size:13px}
+.week-ring{border-radius:50%;padding:3px}
+.week-ring b{display:flex;align-items:center;justify-content:center;background:#22222b;border-radius:50%;height:34px}
+.week-ring small{font-size:10px}
+.quick-label,.quick-week .ux-plan>summary{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.quick-label small{color:#c4c1ce;font-size:11px}
+.wrap.app .studio .quick-label button,.quick-week .ux-plan>summary span{font-size:12px;color:#cccbd5;font-weight:600}
+.wrap.app .studio .quick-label button{background:none;border:0;min-height:44px;margin:-6px 0;padding:3px 4px}
+.quick-week .grow-deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wrap.app .studio .quick-week .grow-deck button{align-items:stretch;padding:0 0 8px;gap:1px;position:relative}
+.quick-week .grow-deck button img{height:clamp(56px,9vh,96px);margin-bottom:4px}
+.wrap.app .studio .quick-week .grow-deck button :is(b,strong){text-align:left;padding:0 8px;font-size:14px}
+.wrap.app .studio .quick-week .grow-deck button strong{font-size:16px}
+.quick-week .grow-deck button[aria-pressed=true]:after{content:'✓';background:#f2384a;color:white;position:absolute;right:6px;top:6px;border-radius:50%;width:19px;line-height:19px;text-align:center}
+.quick-week .ux-plan{border:0;padding:0}
+.quick-week .ux-plan>summary{padding:7px 0}
+.quick-week .wk-grid{grid-template-rows:auto repeat(2,minmax(50px,auto));gap:4px}
+.quick-week .wk-grid .wg-row{gap:4px}
+.quick-week .wk-grid .wg-row>b small{display:none}
+.quick-week .wk-grid .wg-row>b{padding:2px;font-size:13px}
+.wrap.app .studio .quick-week .wk-grid button[data-kind]{justify-content:center;isolation:isolate;padding:6px 0 3px;line-height:1.15}
+.quick-week .wk-tile{position:absolute;inset:0;width:100%;height:100%;opacity:.62;mask-image:linear-gradient(#000,#0002);z-index:-1}
+.quick-week .wk-grid button :is(strong,small){text-shadow:0 1px 3px #000}
+.wrap.app .studio .quick-week .wk-grid button[data-target=yes]{border:1px solid #ff4050;color:#ff6371;background:#401b26}
+.wrap.app .studio .quick-insert{display:flex;align-items:center;justify-content:space-between;background:#ef3346;color:white;border:0;border-radius:11px;min-height:48px;padding:7px 14px;margin-top:4px;font-size:15px}
+.quick-insert span{font-size:13px}
+.wrap.app .studio .quick-insert:disabled{opacity:.5}
+.grow-sheet{gap:8px}
+.grow-sheet article{padding:4px 12px}
+.grow-sheet .grow-line{padding:7px 0}
+.grow-sheet .grow-line small{color:#ffd47f}
+.grow-budget{background:#22222b;padding:9px;border-radius:9px}
+.team-scores{display:grid;background:#22222b;padding:5px;border-radius:11px}
+.wrap.app .team-scores>button,.team-scores>div{display:grid;grid-template-columns:44px 1fr 75px 43px;width:100%;align-items:center;gap:5px;padding:5px 7px;text-align:right;background:none;color:#f7f6fa;font-size:13px;border:0;min-height:39px;border-radius:7px}
+.team-scores>div{font-size:11px;color:#c9c7d5;min-height:24px}
+.team-scores>div span:first-child,.team-scores>div span:nth-child(2),.team-scores button>b{text-align:left}
+.wrap.app .team-scores>button[aria-pressed=true]{background:#3c3229;color:#ffdc85}
+.team-scores button .grow-bar i{background:#ff797a}
+.team-scores button:nth-of-type(2) .grow-bar i{background:#75c6fc}
+.team-scores button:nth-of-type(3) .grow-bar i{background:#ffcf73}
+.team-scores button:nth-of-type(4) .grow-bar i{background:#c29cff}
+.team-scores .grow-bar{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .grow-bar :is(b,em),.team-scores .grow-bar i{animation:weekly-gain .65s ease-out both;transform-origin:left}
+ .grow-sheet .grow-stage>b,.grow-line strong{animation:weekly-promotion .48s ease-out both}
+}
+@keyframes weekly-gain{from{transform:scaleX(0)}}
+@keyframes weekly-promotion{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:359px){
+ .grow-stage>img{height:108%;right:-15px;top:auto;bottom:0}
+ .grow-stage{padding:8px}.grow-stage strong{font-size:20px}
+ .grow-people{gap:0}.wrap.app :is(.studio,.grow-sheet) .grow-people button{width:36px}
+ .week-status button b{font-size:11px}.quick-week .grow-meter strong{font-size:15px}
+ .wrap.app .studio .quick-week .grow-deck button :is(b,strong){font-size:13px;padding:0 4px}
+ .team-scores>div,.wrap.app .team-scores>button{grid-template-columns:38px 1fr 66px 38px;font-size:11px}
+}
+.quick-week .grow-focus>.week-status{padding:0;border:0;background:none}
+.quick-week .grow-stage{min-height:110px;padding:6px 9px;gap:2px}
+.quick-week .grow-stage strong{font-size:20px}
+.quick-week .grow-meter{padding:5px 9px;gap:2px}
+.quick-week .grow-meter .grow-bar{margin:3px 0}
+.quick-week .quick-label>b{display:flex;align-items:center;gap:6px}
+.quick-week .wk-hints:empty{display:none}
+.quick-week .ux-plan>summary{padding:3px 0}
+.quick-week .grow-deck button img{height:clamp(52px,7vh,76px)}
+.wrap.app .studio .quick-week .week-status>button{padding:5px}
+.wrap.app .studio .quick-week .grow-deck button{padding-bottom:5px}
+.wrap.app .studio .quick-week .grow-deck button strong{font-size:15px}
+
+.grow-people i,.quick-label .wm-change span{display:none}
+.quick-week .grow-people i{display:block;height:3px;width:30px}
+.wrap.app .studio .quick-label .wm-change{width:auto;margin:-6px 0}
+@media(max-width:359px){.quick-label b small{display:none}}

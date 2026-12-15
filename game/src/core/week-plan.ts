@@ -1,3 +1,4 @@
+import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
 import {weekday} from './calendar';
 import type { GameState } from './model';
@@ -82,6 +83,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
   const count=10;
   if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
+  next.expectedGrowth=weekRanges(s,next,R);
   s.studio=next;
   return true;
 }

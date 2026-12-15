@@ -1,3 +1,4 @@
+import {weekRanges} from './week-growth';
 import {reached} from './weekly-missions';
 import {missionPending,currentMission,missionName,missionHint,type MissionWeek} from './mission-flow';
 import {planDuo} from './duo';
@@ -6,7 +7,8 @@ import {practiceQuestion} from './day1-practice';
 import {shortIntro} from './tutorial-b';
 import {personalDay,trackOrders} from './week-plan';
 import {firstWeekend} from './first-week08';
-import {timetable, endOfDay, morningFirst, type Half} from './week-grid';
+import {timetable, endOfDay, morningFirst, jobName, type Half} from './week-grid';
+import {render} from '../text/josa';
 import {skillLevel,SKILL_NAME} from './manager';
 import {settle,type Request} from './studio-scenes';
 import {sjOnShootPlaced} from './seungjae';
@@ -14,7 +16,7 @@ import text from '../../data/studio.json';
 import type { GameState, TaskOrder, Grade } from './model';
 import type { Rules } from './config';
 import { approachOpen, approachOf, forcedApproach, taskDef, taskMinutes, type TaskResult } from './tasks';
-import { HAND_DATA, SUPPORT_TEXT, cardTitle, defaultApproach, handActive, lessonOver, previewOrder, programsFor, taskCost } from './hand';
+import { HAND_DATA, SUPPORT_TEXT, catOf, cardTitle, defaultApproach, handActive, lessonOver, previewOrder, programsFor, taskCost } from './hand';
 import { enqueue } from './day';
 import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
@@ -34,6 +36,7 @@ export type StudioState = {
   plan?: import('./week-plan').WeekPlan;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
+  expectedGrowth?:Record<string,{low:number;high:number}>;
   checkIn?:CheckIn; baseline?:Record<string,{vocal:number;dance:number;rap:number}>;
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   stories?:import("./studio-events").Entry[];
@@ -208,6 +211,31 @@ export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
   return validate(s,w,R,dayLimit(s,R));
 }
+/** 하루에 안 들어갈 때 validate가 돌려주는 말. UI가 「연습을 뺄까요?」 확인으로 바꿀지 가릴 때 쓴다. */
+export const FIT_ERROR='오늘 안에 끝낼 수 없어요.';
+/**
+ * DEC-171 ③: 새 카드(job)가 오전 자동 배치로도 안 들어갈 때, 오늘 이미 잡은 연습·훈련 일정(카드가 아닌 것)을
+ * 빼면 들어가는지 본다. 가장 적게 빼는 쪽(하나 → 둘, 짧은 것부터)을 골라 {jobs: 뺀 뒤 일정(새 카드 포함), dropped}를 돌려준다.
+ * 안 들어가거나 다른 이유로 막히면 null. 외부 카드 · 고정 일정(합동 연습 · 주 첫 단계 · 미션)은 validate가 막아 빼지 않는다.
+ */
+export function dropToFit(s:GameState,w:StudioState,job:Job,R:Rules):{jobs:Job[];dropped:Job[]}|null{
+  if(issue(s,{...w,jobs:[...w.jobs,job]},R)!==FIT_ERROR)return null;
+  const pool=w.jobs.map((j,i)=>({j,i})).filter(x=>!x.j.card&&catOf(x.j.task)==='training')
+    .sort((a,b)=>taskMinutes(a.j)-taskMinutes(b.j)||b.i-a.i);
+  const ok=(gone:number[])=>{
+    const jobs=[...w.jobs.filter((_,i)=>!gone.includes(i)),job];
+    return issue(s,{...w,jobs},R)===''?{jobs,dropped:gone.map(i=>w.jobs[i]!)}:null;
+  };
+  for(const x of pool){const r=ok([x.i]);if(r)return r}
+  for(const [n,a] of pool.entries())for(const b of pool.slice(n+1)){const r=ok([a.i,b.i].sort((p,q)=>p-q));if(r)return r}
+  return null;
+}
+/** 「연습을 뺄까요?」 확인 글(data/studio.json dropPractice). 카드 이름 · 뺄 연습 이름에 조사를 맞춘다. */
+export function dropText(job:Job,dropped:Job[]){
+  const T=ST.dropPractice;
+  const body=render(T.body,{업무:taskDef(job.task)?.name??job.task,일정:dropped.map(jobName).join(' · ')})??'';
+  return {title:T.title,body,ok:T.ok,cancel:T.cancel,hint:T.hint};
+}
 const dayLimit=(s:GameState,R:Rules)=>capacity(s,R)+(s.day===1&&s.firstWeek08?.day2==='plan'?R.hand.slotMinutes.am:0);
 /** 오늘 일정이 오후 긴 일정 때문에 하루를 넘으면 오전으로 자동 배치한 일정표를 돌려준다(없으면 그대로). 확정 지점에서 쓴다. */
 export function fitDay(s:GameState,w:StudioState,R:Rules):StudioState{
@@ -367,7 +395,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
   if(split)s.firstWeek08!.day2='training';
   if(pm)s.firstWeek08!.day2='afternoon';
   const actual=pm?[...(w.actual?.[1]??[]),...w.jobs]:w.jobs;
-  s.studio=structuredClone({...w,checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
+  s.studio=structuredClone({...w,expectedGrowth:w.expectedGrowth??(w.receipts.length||w.plan?undefined:weekRanges(s,w,R)),checkIn,baseline,started:s.day,starts,paused:false,selectedReply:undefined,replyEnd:undefined,actual:{...w.actual,[studioDay(s)]:actual}});
   const duo=planDuo(s,trial.queue,R);
   s.studio.duo=duo?{id:duo.scene.id,day:s.day,uid:trial.queue[duo.index]!.uid}:undefined;
   trackOrders(s.studio,s.day,trial.queue.map(q=>q.uid),R);

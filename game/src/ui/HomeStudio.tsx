@@ -22,7 +22,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import type { GameState, Message } from '../core/model';
-import { draft, issue, launch } from '../core/studio';
+import { draft, issue, launch, dropToFit, dropText, FIT_ERROR } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
 import { act, R } from '../game';
@@ -102,7 +102,16 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     const job = h.job;
     if (!job) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
-    return issue(s, { ...w, jobs: [...jobs, pm?{...job,half:'pm'}:job] }, R);
+    const next = pm?{...job,half:'pm' as const}:job;
+    const e = issue(s, { ...w, jobs: [...jobs, next] }, R);
+    return e === FIT_ERROR && dropToFit(s, w, next, R) ? '' : e; // 연습을 빼면 들어가면 확인 창으로 안내(DEC-171 ③)
+  };
+  // _todo: codex 문구 — 글은 data/studio.json dropPractice
+  const drop = (h: HeroView) => {
+    const job = h.job;
+    const next = job && (pm?{...job,half:'pm' as const}:job);
+    const r = next && issue(s, { ...w, jobs: [...jobs, next] }, R) === FIT_ERROR ? dropToFit(s, w, next, R) : null;
+    return r && next ? dropText(next, r.dropped) : null;
   };
   const accept = (h: HeroView): string | null => {
     const job = h.job;
@@ -111,7 +120,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     run((x) => {
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
-      const next = { ...ww, jobs: [...ww.jobs, pm?{...job,half:'pm' as const}:job] };
+      const add = pm?{...job,half:'pm' as const}:job;
+      let next = { ...ww, jobs: [...ww.jobs, add] };
+      if (issue(x, next, R) === FIT_ERROR) { const r = dropToFit(x, ww, add, R); if (r) next = { ...ww, jobs: r.jobs }; } // 확인한 뒤에만 불리는 길
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
       err = saveEdit(x,ww,next,R)||null;
@@ -127,7 +138,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, drop, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}
