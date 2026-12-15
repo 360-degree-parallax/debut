@@ -39,5 +39,5 @@ export function endOfDay(s:GameState,R:Rules){
 
 export function jobName(j:Job){
   if(j.task==='practice_group')return '그룹 연습';
-  return (j.task==='train_solo'&&({dance:'댄스 연습',rap:'랩 연습',vocal:'보컬 연습'} as Record<string,string>)[j.approach])||taskDef(j.task)?.name||j.task;
+  return (j.task==='train_solo'&&({dance:'댄스 연습',weak:'약점 보완',rap:'랩 연습',vocal:'보컬 연습'} as Record<string,string>)[j.approach])||taskDef(j.task)?.name||j.task;
 }

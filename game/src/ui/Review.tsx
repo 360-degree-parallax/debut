@@ -14,7 +14,7 @@ import { cashSummary, reviewScenes } from '../core/review';
 import { weeklyProgress } from '../core/studio';
 import { planScore } from '../core/week-plan';
 import { fixedPerMonth } from '../core/company';
-import { gain } from '../core/points';
+import { GrowthSheet } from './WeekGrowth';
 import { R } from '../game';
 import { Money } from './num';
 import { portraitUrl } from './Face';
@@ -34,22 +34,16 @@ export function FirstCounts({ counts }: Pick<WeekReport,'counts'>) {
 
 export function WeeklyReview({ s }: { s: GameState }) {
   const w = s.studio;
-  if (!w || s.phase !== 'night' || s.day%7 !== 6 || w.week !== Math.floor(s.day/7)) return null;
+  if (!w || s.phase !== 'night' || w.week !== Math.floor(s.day/7)) return null;
+  if(s.day%7!==6)return null;
   const plan = w.plan && planScore(w.plan);
-  const skills = ['vocal','dance','rap'] as const;
+
   return <section class="rv-panel" aria-label="주간 평가">
     <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><span>업무 {w.receipts.length}건</span></div>
     {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
     {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
     {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
-    <div class="rv-head"><span>멤버별 변화</span><small>보컬 · 안무 · 랩</small></div>
-    {s.members.map(m => {
-      const before = w.baseline?.[m.id];
-      return <div class="rv-member" key={m.id}><b>{m.name}</b>{before ? skills.map(k => {
-        const d = gain(before[k], m.skills[k], R);
-        return <span key={k}>{d>0?'+':''}{d}</span>;
-      }) : <small>비교 기록 없음</small>}</div>;
-    })}
+    <details><summary>멤버별 성장 상세</summary><GrowthSheet s={s} w={w} final/></details>
     {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
     <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
     <WeeklyTakes s={s} from={w.week*7}/>
