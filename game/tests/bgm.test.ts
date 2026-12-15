@@ -84,10 +84,10 @@ describe('멤버 테마 상황', () => {
     expect(leadMember(['T01', 'T02'])).toBeUndefined();
     expect(leadMember([])).toBeUndefined();
   });
-  it('배경음 목록에서 징글 · 환경음 폴더는 빠짐', () => {
+  it('배경음 목록에서 하위 폴더는 빠짐', () => {
     expect(isMusicFile('audio/theme-doha.ogg')).toBe(true);
     expect(isMusicFile('audio/jingle/j-news.ogg')).toBe(false);
-    expect(isMusicFile('audio/ambience/a-rain.mp3')).toBe(false);
+    expect(isMusicFile('audio/archive/test.mp3')).toBe(false);
   });
 });
 

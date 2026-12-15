@@ -139,8 +139,8 @@ export interface Rules {
   fanEvent: FanRules;
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
   post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
-  /** 징글 · 환경음 값(가안). 화면 전용(src/ui/jingle.ts · ambience.ts), 엔진은 읽지 않음. */
-  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number; ambienceVolume: number; ambienceFadeMs: number };
+  /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
+  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */

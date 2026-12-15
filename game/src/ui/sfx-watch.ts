@@ -1,6 +1,7 @@
 // 상태가 바뀔 때 나는 소리(화면 전용). 화면에 보이는 값만 읽고, 한 번 갱신에 소리는 최대 하나.
 // 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성 · 성공 확률 · 대표 신임 · 대표 성향)은 스냅샷에 넣지 않는다.
 // 호감도 = chemi · 신뢰도 = rapport · 경계심 = guard(관계 세 값은 공개). 경계심은 오르면 나쁨.
+import { arrivals, newAlert, playAlert, type Arrivals } from './channel-alerts';
 import { useEffect, useRef } from 'preact/hooks';
 import { calOf, weekday } from '../core/calendar';
 import { linkOpen, ringing } from '../core/chat';
@@ -18,7 +19,7 @@ export interface SfxSnap {
   tier: number; // 회사 체급 순서(신생 0 …). 모르는 이름은 -1
   debuted: boolean; balance: number; reportDay: number; goals: number;
   energy: number; levels: number; // 기력 · 매니저 기술 단계 합
-  linkOpen: boolean; mailOpen: boolean; ringing: boolean; dms: number;
+  linkOpen: boolean; mailOpen: boolean; ringing: boolean; alerts: Arrivals;
   members: Record<string, { skill: number; vit: [number, number, number]; stamina: number }>; // 실력 합 · [체력, 멘탈, 의욕]
   rel: Record<string, [number, number, number]>; // [호감도, 신뢰도, 경계심] 반올림
 }
@@ -50,22 +51,20 @@ export function snapOf(s: GameState): SfxSnap {
     const x = s.rel.mgr[m.id];
     if (x) rel[m.id] = [Math.round(r1(x.chemi)), Math.round(r1(x.rapport)), Math.round(r1(x.guard))];
   }
-  let dms = 0;
-  for (const m of s.inbox) if (m.channel === 'dm') dms++;
   return {
     day: s.day, phase: s.phase, weekday: weekday(s.day, calOf(s, F)),
     tier: tiers.indexOf(s.company.tier),
     debuted: s.company.debutDay != null, balance: r1(s.company.balance), reportDay: s.reports?.length ? s.reports[s.reports.length - 1]!.day : -1, // 월말 장부를 마지막으로 낸 날
     goals: Object.keys(s.goals ?? {}).length,
     energy: r1(s.manager.energy), levels: Object.keys(SKILL_NAME).reduce((a, k) => a + skillLevel(s, k, R), 0),
-    linkOpen: linkOpen(s, R), mailOpen: !postLock(s), ringing: !!ringing(s), dms,
+    linkOpen: linkOpen(s, R), mailOpen: !postLock(s), ringing: !!ringing(s), alerts: arrivals(s),
     members, rel,
   };
 }
 
 /**
  * 앞 모습 → 지금 모습, 낼 소리 하나(없으면 null). 첫 모습(prev 없음) · 날이 거꾸로 간 것(불러오기)은 null.
- * 높은 것부터: 전화 > 등급 > 데뷔 > 단계 > 새로 열림 > 목표 > 새 주 > 새 날 > 밤 > 주의 > 새 톡 > 실력 · 컨디션 > 관계 > 돈
+ * 높은 것부터: 전화 > 등급 > 데뷔 > 단계 > 새로 열림 > 목표 > 새 주 > 새 날 > 밤 > 주의 > 서비스 수신 > 실력 · 컨디션 > 관계 > 돈
  */
 export function sfxForChange(prev: SfxSnap | null | undefined, next: SfxSnap): SfxName | null {
   if (!prev || next.day < prev.day) return null;
@@ -93,7 +92,8 @@ export function sfxForChange(prev: SfxSnap | null | undefined, next: SfxSnap): S
     if (a && b) relNet += (a[0] - b[0]) + (a[1] - b[1]) - (a[2] - b[2]); // 경계심은 내려가야 좋아짐
   }
   if (lowNow || (next.energy < LOW && prev.energy >= LOW) || (next.balance < 0 && prev.balance >= 0)) return 'warn';
-  if (next.dms > prev.dms) return 'buzz';
+  const alert = newAlert(prev.alerts, next.alerts);
+  if (alert) return alert;
   if (skill >= SKILL_STEP || vitUp) return 'statUp';
   if (skill <= -SKILL_STEP || vitDown) return 'statDown';
   if (relNet >= REL_STEP) return 'relUp';
@@ -113,6 +113,10 @@ export function useSfxWatch(s: GameState): void {
       last.current = { obj: s, snap };
       if (!p || p.obj !== s) return;
       const n = sfxForChange(p.snap, snap);
+      if (n === 'receive' || n === 'postAlert' || n === 'pulseAlert') {
+        playAlert(n);
+        return;
+      }
       if (n && !(JINGLE_COVERS.has(n) && jingleRecent(400))) playIfQuiet(n, 120); // 화면이 같은 순간에 직접 소리를 냈으면 양보
     } catch { /* 소리는 없어도 게임은 그대로 */ }
   });

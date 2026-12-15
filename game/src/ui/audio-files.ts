@@ -1,4 +1,4 @@
-// 오디오 파일 목록 정리(순수): 파일 경로 → 곡 이름별 ogg · mp3, 재생해 볼 형식 순서. bgm.ts · jingle.ts · ambience.ts가 같이 씀.
+// 오디오 파일 목록 정리(순수): 파일 경로 → 곡 이름별 ogg · mp3, 재생해 볼 형식 순서. bgm.ts · jingle.ts가 같이 씀.
 
 /** 곡 이름(파일 이름에서 확장자 뺀 것) → 그 곡의 파일들(ogg 먼저). */
 export function indexTracks(files: readonly string[]): Map<string, { ogg?: string; mp3?: string }> {

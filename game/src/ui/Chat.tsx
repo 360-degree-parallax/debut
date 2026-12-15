@@ -45,6 +45,7 @@ import { LinkCard } from './LinkCard';
 import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
+import { playAlert } from './channel-alerts';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
 import { Attendance } from './Attendance';
@@ -215,7 +216,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
       seen.add(b.key);
       if (b.from !== 'manager' && b.from !== 'system') fresh = true;
     }
-    if (fresh) play('receive');
+    if (fresh) playAlert('receive');
   }, [out.map((b) => b.key).join('|')]);
   useEffect(() => {
     if (!typing) return;
