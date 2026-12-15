@@ -75,7 +75,7 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
         })}
       </div>
       <div class="small">
-        {w.days.map((d) => <span key={d} class="chip">{DAYS[weekday(d, calOf(s,F))]} {routineKind(w, d, F.calendar, R) === 'P' ? '연습' : '휴식'}</span>)}
+        {w.days.map((d) => <span key={d} class="chip">{DAYS[weekday(d, calOf(s,F))]} {routineKind(w, d, calOf(s,F), R) === 'P' ? '연습' : '휴식'}</span>)}
       </div>
       <div class="small" style={{ marginTop: '6px' }}>
         연습 비중(10% 단위):
@@ -117,7 +117,7 @@ function Slots({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
           <li key={sl.uid}>
             <span class="chip">{BRANCH_LABEL[d.branch]}</span> <b>{d.name}</b>
             {sl.target.length > 0 && <> — {sl.target.map((id) => nameOf(s, id)).join(' · ')}</>}
-            <span class="muted small"> · {sl.days.length ? sl.days.map((x) => DAYS[weekday(x, F.calendar)]).join('~') : '놓을 날 없음'} · {d.slots}칸</span>
+            <span class="muted small"> · {sl.days.length ? sl.days.map((x) => DAYS[weekday(x, calOf(s,F))]).join('~') : '놓을 날 없음'} · {d.slots}칸</span>
             {' '}<button class="ghost" onClick={() => run((x) => act.weekRemove(x, sl.uid))}>빼기</button>
           </li>
         );
