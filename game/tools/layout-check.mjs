@@ -91,7 +91,7 @@ async function measure(page) {
       .filter((el) => el.offsetParent !== null && el.scrollHeight > el.clientHeight + 1)
       .map((el) => el.className.split(' ')[0] || el.tagName.toLowerCase());
     // 눌림 칸(선택지 · 카드 버튼) 안 글이 칸 밖으로 넘치면(자식 아래쪽이 칸 아래보다 2px 넘게 처짐) 겹침으로 본다
-    const clip = [...document.querySelectorAll('.chat-opt, .choice, .ti-member, .nb-mcard, .sel-open')]
+    const clip = [...document.querySelectorAll('.chat-opt, .choice, .ti-member, .meet-profiles button, .nb-mcard, .sel-open')]
       .filter((b) => b.offsetParent !== null && b.scrollHeight > b.clientHeight + 1)
       .map((b) => b.className.split(' ')[0]);
     return { clip, w: d.scrollWidth <= d.clientWidth && !clip.length, h: d.scrollHeight <= innerHeight, sw: d.scrollWidth, cw: d.clientWidth, sh: d.scrollHeight, ih: innerHeight, inner };
@@ -495,9 +495,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     await adv();
   }
-  await rec(await page.locator('.t4-intro .ti-member').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
+  await rec(await page.locator('.t4-intro .meet-profiles button').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
   await inView('단체 인사', '.t4-intro .choices .choice');
-  await page.locator('.t4-intro .ti-member').first().click(); // 프로필은 선택 — 닫으면 같은 화면
+  await page.locator('.t4-intro .meet-profiles button').first().click(); // 프로필은 선택 — 닫으면 같은 화면
   await page.waitForTimeout(340);
   await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
   if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();

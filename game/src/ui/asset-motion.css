@@ -17,23 +17,6 @@
 @keyframes artPass {0%,22%{opacity:0;transform:translateX(-150px)}34%{opacity:.13}50%,100%{opacity:0;transform:translateX(525px)}}
 @keyframes artTube {0%,71%,73%,100%{opacity:.05}72%{opacity:.26}}
 @keyframes artLed {0%,30%,58%,100%{opacity:.08}38%,49%,79%{opacity:.9}}
-.shot-lid {animation:artBlink 1.1s steps(1) both}
-@keyframes artBlink {0%,72%,100%{opacity:0}60%{opacity:1}}
-.shot-gaze {animation:artLook 1.6s steps(3) both}
-@keyframes artLook {0%,72%,100%{opacity:0}100%{opacity:.84;transform:translateY(2px)}}
-.shot-point,.shot-hand,.shot-strip,.shot-paper {animation:artTouch .75s steps(5) both}
-.shot-paper {transform-origin:34px 173px;animation-name:artFold}
-.shot-peel {animation:artFade .8s steps(1) both}
-.shot-strip,.shot-hand {animation-name:artPeel}
-.shot-strip {transform-origin:141px 160px;animation-name:artPull}
-.shot-floor {animation:artFade .76s steps(1) both}
-.shot-bud {transform-origin:100px 155px;animation:artFall .75s steps(18) both}
-@keyframes artTouch {0%,100%{transform:none}55%{transform:translate(-6px,2px)}}
-@keyframes artFold {0%,100%{opacity:0}50%{opacity:.9;transform:scale(1.2)}}
-@keyframes artPeel {0%,34%{transform:none}95%,100%{transform:translate(-7px,-6px)}}
-@keyframes artPull {0%{transform:scale(.3)}100%{transform:scale(1.5)}}
-@keyframes artFade {0%{opacity:1}100%{opacity:0}}
-@keyframes artFall {0%{transform:translate(-32px,-114px) rotate(-62deg)}42%{transform:translate(-16px,0) rotate(-15deg)}62%{transform:translate(-9px,-14px) rotate(6deg)}82%{transform:translate(-4px,0) rotate(-3deg)}100%{transform:none}}
 .take-art {position:relative;overflow:hidden;border-radius:7px}
 .take-art .art-fx {animation:takeLight 2.6s steps(26) both}
 .take-T01 {background:radial-gradient(ellipse at 15% 96%,#f8574366,transparent 24%),radial-gradient(circle at 63% 27%,#ffeab6 1px,transparent 2px)}
@@ -46,10 +29,6 @@
 .live-photo img {display:block;width:100%;object-fit:contain;max-height:46dvh;image-rendering:pixelated;-webkit-touch-callout:none;user-select:none}
 .live-photo img[hidden] {display:none!important}
 .live-photo small {display:block;padding:6px;color:#bbb}
-.shot-shoulder {animation:artLaugh .9s steps(5) both}
-@keyframes artLaugh {0%,100%{transform:none}38%,68%{transform:translateY(-3px)}52%{transform:translateY(-1px)}}
-.bud-shadow {animation:artShade .75s steps(8) both}
-@keyframes artShade {0%{opacity:0}42%{opacity:.65}62%{opacity:.3}100%{opacity:.86}}
 .monthly-lights {animation:evalCurtain 1.65s steps(12) both}
 .monthly-lamp {animation:evalLight .42s steps(6) both}
 @keyframes evalLight {from{opacity:.94}to{opacity:0}}

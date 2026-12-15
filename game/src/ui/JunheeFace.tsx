@@ -32,10 +32,15 @@ function PixelFace({ rig, eye, lip, speaking }: { rig: FaceRig; eye: number; lip
       const line = y + Math.round(dy*t + bend*arc);
       if (depth) {
         const start = line - Math.ceil(depth*.45) - 1;
-        const bottom = boss && depth === 7 ? 74 : line + Math.ceil(depth*.6) + 1;
+        const bottom = line + Math.ceil(depth*.6) + 1;
         seal += strip(x+i, start, bottom-start);
         shadow += strip(x+i,line+1);
         edge += strip(x+i, line);
+      } else if (rig.id === "T02" || boss || (rig.id === "T01" && rig.mood === "neutral")) {
+        // 양 끝은 원화로 남기고, 입술 중앙만 한두 칸 연다.
+        const distance = Math.abs(2*t-1);
+        const radius = lip === "round" ? .32 : lip === "part" ? .46 : .66;
+        if (distance < radius) inside += strip(x+i, line, lip !== "part" && distance < radius*.58 ? 2 : 1);
       } else {
         const span = lip === 'round' ? .37 : .78;
         const height = lip === 'part' ? 1 : w < 11 || bend > 1 ? 2 : 3;
@@ -53,7 +58,7 @@ function PixelFace({ rig, eye, lip, speaking }: { rig: FaceRig; eye: number; lip
     {lashes && <path fill={boss ? '#492836' : '#573449'} d={lashes}/>}
 
     {edge && <path fill={boss ? '#733d34' : '#9c586e'} d={edge}/>}
-    {inside && <path fill={boss ? '#46202a' : '#612d45'} d={inside}/>}
+    {inside && <path fill={boss ? "#592f35" : rig.id === "T02" || (rig.id === "T01" && rig.mood === "neutral") ? "#81475c" : "#612d45"} d={inside}/>}
     {tongue && <path fill={boss ? '#b36056' : '#d98390'} d={tongue}/>}
   </>;
 }
@@ -91,23 +96,11 @@ function Lids({ closed }: { closed: boolean }) {
 }
 
 function Lips({ lip }: {lip: Lip}) {
-  if (lip === 'round') return <g>
-    <path fill="#f1d2da" d="M58 84h11v2h9v4H64v-2h-6z"/>
-    <path fill="#98546a" d="M65 86h7v1h1v2h-1v1h-6v-1h-2v-2h1z"/>
-    <path fill="#603047" d="M65 87h7v1h-6z"/>
-    <path fill="#df8796" d="M66 88h6v1h-6z"/>
-  </g>;
-  const wide = lip === 'open';
-  return <g>
-    <path fill="#9f576d" d={wide
-      ? 'M59 84h3v1h4v1h10v2h-1v2h-2v1h-6v-1h-2v-1h-2v-2h-2v-2h-2z'
-      : 'M59 84h3v1h4v1h10v1h-2v1h-2v1h-6v-1h-2v-1h-2v-1h-2z'}/>
-    <path fill="#642d47" d={wide
-      ? 'M63 86h3v1h9v1h-1v1h-2v1h-5v-1h-2v-1h-1v-1h-1z'
-      : 'M64 86h2v1h8v1h-8v-1h-2z'}/>
-    {wide && <><path fill="#ffe4e0" d="M64 86h2v1h8v1h-8v-1h-2z"/>
-      <path fill="#dd8796" d="M67 89h6v1h-6z"/></>}
-  </g>;
+  // 준희의 기울어진 미소에 맞춰 가운데만 연다.
+  const opening = lip === "round" ? "M67 87h5v2h-5z"
+    : lip === "part" ? "M64 86h3v1h6v1h-6v-1h-3z"
+    : "M62 86h5v1h8v1h-2v1h-6v-1h-3v-1h-2z";
+  return <path fill="#87495f" d={opening}/>;
 }
 
 export function StandingFace({ speech, line, budget, paused, rig, surprised }: { rig?: FaceRig; surprised: boolean; paused: boolean; speech: string; line: number; budget: number }) {

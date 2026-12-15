@@ -1,5 +1,5 @@
 import { storyPath } from './StoryArt';
-import { MonthlyLights, RoomLight, ShotDetail } from './AssetMotion';
+import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
 import { junheeBase, junheeSurprised, speechOf } from './face-motion';
@@ -190,7 +190,7 @@ export function VnStage(p: VnStageProps) {
   const lastPerson = [...flat].reverse().find(l => l.focus || hasFig(l.who));
   const front = lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : '');
   const lastFace = [...flat].reverse().find(l => l.who === front);
-  const mood = lastFace?.mood ?? guessMood(lastFace?.text ?? '');
+  const mood = (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood ?? guessMood(lastFace?.text ?? '');
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
@@ -205,8 +205,9 @@ export function VnStage(p: VnStageProps) {
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
-  const actor = showShot && !insert ? 'ceo' : front;
-  const motion = still || insert || cut === 'stairs' || img?.kind === 'cg' || hasChoices ||
+  const actor = front;
+  const staticArt = !!showShot || img?.kind === 'cg';
+  const motion = still || staticArt || insert || cut === 'stairs' || hasChoices ||
     !actor || ['d1.dm', 'd1.group'].includes(p.attrs?.['data-scene'] ?? '') ? undefined : beat.cue;
   const start = beat.start;
   const previousPose = useRef<{ el: HTMLElement; actor: string; transform: string } | null>(null);
@@ -266,17 +267,16 @@ export function VnStage(p: VnStageProps) {
       <div class="sl-base" inert={tab !== null}>
         <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
-          {!still && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
-          <div class="sl-world" style={{transform: `scale(${zoom})`}}>
+          {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
+          <div class="sl-world" style={staticArt ? {transition: 'none'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
-                {!still && cut && !hasChoices && <ShotDetail key={"fx-"+shot} cut={cut} src={shot}/>}
                 {cut === '02-door' && <span>일신기획</span>}
               </div>
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
-          {!still && p.attrs?.["data-monthly"] && <MonthlyLights/>}
+          {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>
         </div>
         <div class="sl-bar">

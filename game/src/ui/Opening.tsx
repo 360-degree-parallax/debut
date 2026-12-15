@@ -490,21 +490,11 @@ function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: st
 
 function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroView>>; meet: (id: string) => void }) {
   return (
-    <div class="team-intro" aria-label="담당 네 명">
-      <h2>우리 팀 <span class="muted">{v.members.length}명</span></h2>
-      <ul class="ti-list t4-four">
-        {v.members.map((m) => (
-          <li key={m.id}>
-            <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-              <span class="roster-pixel-frame roster-pixel-list ti-body-px"><BodySprite id={m.id} scale={2} fallback={<RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} />} /></span>
-              <span class="ti-body">
-                <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
-                <span class="ti-greet">{m.greet}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div class="meet-profiles" role="group" aria-label="멤버 프로필">
+      <span>프로필</span>
+      {v.members.map(m => (
+        <button key={m.id} type="button" onClick={() => meet(m.id)} aria-label={m.name + " 프로필 보기"}>{m.name}</button>
+      ))}
     </div>
   );
 }
