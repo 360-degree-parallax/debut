@@ -19,7 +19,7 @@ import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDon
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
-import { chooseSettle, closeNotebook } from './core/notebook';
+import { chooseSettle, closeNotebook, openReport } from './core/notebook';
 import { submitReport } from './core/month-report';
 import { pairKey, type GameState, type ResultCard } from './core/model';
 import { diff, snapshot, type Snapshot } from './core/report';
@@ -251,6 +251,7 @@ function endDayWithBriefing(st: GameState) {
 const weekHooks: WeekHooks = {
   waitForField: s=>!!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
   card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
+  waitForReport: st => !!openReport(st),
   relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
 };
 
@@ -508,7 +509,11 @@ export const act = logged({
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   /** 월말 결재 보고서(DEC-137): 꼭지 셋을 올림 */
   submitReport: (st: GameState, picks: ReportPick[]) => submitReport(st, R, picks),
-  closeNotebook: (st: GameState) => closeNotebook(st, R),
+  closeNotebook: (st: GameState) => {
+    if (!openReport(st)) return;
+    closeNotebook(st, R);
+    if (st.week?.phase === 'running') continueWeek(st,R,F,weekHooks);
+  },
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */
