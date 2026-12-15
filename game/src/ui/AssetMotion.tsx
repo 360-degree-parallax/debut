@@ -33,41 +33,6 @@ export function RoomLight({src}:{src:string}) {
   </svg>;
 }
 
-// 256칸 원화에서 움직이는 부분만 별도로 그린다. 끝 프레임은 원화에 맞춘다.
-export function ShotDetail({cut,src}:{cut:string;src:string}) {
-  const phone = cut==='01-phone';
-  const patch = (points:string, name:string) => <image href={portraitUrl(src)} width="256" height="256"
-    class={name} style={{clipPath:'polygon('+points+')'}}/>;
-  return <svg class="art-fx" viewBox="0 0 256 256" aria-hidden="true">
-    {(phone || cut==='03-cafe') && <g class="shot-lid" transform={phone?'translate(114 92)':'translate(123 94)'}>
-      <path fill="#bf7c64" d="M0 8l10-6 20-2 4 9-10 5H4z"/>
-      <path fill="#502a39" d="M0 9h10V8h10V6h9V4h4v4h-5v2H17v2H4z"/>
-    </g>}
-    {phone && patch('3% 98%,10% 86%,23% 80%,29% 89%,32% 98%','shot-shoulder')}
-    {cut==='03-cafe' && <path class="shot-gaze" fill="#573142" d="M136 97h8v9h-8z"/>}
-    {cut==='02-door' && <>
-      <path class="shot-paper" fill="#d6bda1" d="M34 137l40 36H32z"/>
-      {patch('82% 45%,100% 39%,100% 59%,93% 52%,92% 49%,82% 49%','shot-point')}
-    </>}
-    {cut==='04-tape' && <g class="shot-peel">
-      <path fill="#453033" d="M130 155l10 3 8-2 5 6-24 3z"/>
-      <path class="shot-strip" fill="none" stroke="#ff9947" stroke-width="4" d="M141 160l-11-2-8-6"/>
-      {patch('43% 52%,48% 52%,52% 57%,50% 61%,46% 61%,43% 57%','shot-hand')}
-    </g>}
-    {cut==='05-earbud' && <g class="shot-floor">
-      <defs><linearGradient id="earbud-floor" x2="0" y2="1">
-        <stop stop-color="#674e58"/><stop offset="1" stop-color="#836466"/>
-      </linearGradient></defs>
-      <path fill="url(#earbud-floor)" d="M46 111h71l58 20 23 25-14 28H45z"/>
-      <path fill="#efb985" d="M58 190L183 135 225 152 136 191z"/>
-      <path fill="#fac48d" d="M59 190L178 141 221 155 136 191z"/>
-      <path fill="#563c47" opacity=".4" d="M45 157h160v3H45z"/>
-      <path fill="#4c3344" class="bud-shadow" d="M59 162l70-27 65 21-28 17-95 8z"/>
-      {patch('21% 61%,23% 53%,31% 44%,38% 44%,46% 55%,66% 59%,70% 63%,68% 70%,61% 70%,44% 67%,34% 72%,28% 71%,22% 67%','shot-bud')}
-    </g>}
-  </svg>;
-}
-
 export function Film({id,alt}:{id:string;alt:string}) {
   const still=useStillArt();
   return <div class="take-art">

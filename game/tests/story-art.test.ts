@@ -10,8 +10,8 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 74장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(74);
+it('신규 원화 73장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(73);
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));
@@ -46,7 +46,7 @@ it('대화가 나올 때만 의자, 삼각대, 앞머리 컷을 연다',()=>{
   }
   const cue=second.start[1]!.lines[9];
   expect(cue).toContain('승재가 준희의 앞머리');
-  expect(secondPracticeLog(newTestGame(),480).some(l=>l.text===cue)).toBe(true);
+  expect(secondPracticeLog(newTestGame(),480).some(l=>!l.who && l.text===cue)).toBe(true);
 });
 
 import { birthdayPhoto, dialogueCut, evaluationCut, lineupArt, storyPath, taskStill } from '../src/ui/StoryArt';
@@ -64,7 +64,7 @@ function quartet(){
 it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 삽화가 붙는다',()=>{
   const s=quartet();
   for(const [scene,keys] of Object.entries({
-    'd1.pro-b':['ceo-result'],'d1.door':['ceo-call'],'d1.call-b':['w1-01'],
+    'd1.pro-b':['ceo-result'],'d1.door':[],'d1.call-b':['w1-01'],
     'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':['prop-tape'],
   })){
     const v=tutView(s,R,tutScene(scene)!);
@@ -111,4 +111,12 @@ it('연습 양쪽 선택지의 소품 단서와 업무별 소품',()=>{
   }
   for(const task of ['co_report','field_escort','song_rehearsal'])exists(taskStill(task));
   expect(taskStill('rest')).toBeUndefined();
+});
+
+it('대표의 전화 응답은 스탠딩으로 두고 첫 만남의 마지막 지문은 준희에게 돌린다',()=>{
+  const s=quartet();
+  const call=tutView(s,R,tutScene('d1.door')!).lines.find(l=>l.text==='어, 태건아.');
+  expect(call?.who).toBe('ceo');
+  expect(dialogueCut('d1.door',call!.text)).toBeUndefined();
+  expect(tutView(s,R,tutScene('d1.meet')!).lines.at(-1)).toMatchObject({who:'',focus:'T20',mood:'smug'});
 });

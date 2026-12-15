@@ -255,3 +255,16 @@
   width:min(100%,100cqh);
   top:50%;
 }
+
+/* 첫 만남은 팀 선택이 아니다. 이름으로 프로필을 열고 다음 행동은 한 줄에 둔다. */
+.sl[data-scene="d1.meet"] .vn-choices {gap:8px}
+.sl .meet-profiles {display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;border-block:1px solid #ffffff38}
+.sl .meet-profiles span {font-size:12px;color:#b3b3b3;padding-right:6px}
+.sl .meet-profiles button {min-height:44px;font-size:14px;font-weight:600;color:#f2f2f2;padding:0;border:0;background:none}
+.sl .meet-profiles button:is(:hover,:focus-visible,:active) {color:var(--t-day-orange);background:#1c1c1c}
+.sl[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice {background:#f2f2f2;border:0;min-height:48px}
+.sl[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice .c-label {color:#0a0a0a;font-weight:700}
+@media (max-height:590px) {
+  .sl[data-scene="d1.meet"] .vn-choices {gap:3px}
+  .sl[data-scene="d1.meet"] .vn-chwrap {top:auto;min-height:98px}
+}
