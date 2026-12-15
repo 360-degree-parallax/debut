@@ -4,6 +4,7 @@ import { MemberTakes } from "./MemberTakes";
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
+import {CashFlow} from './CashFlow';
 import { CompanyBook, CompanyPanel } from './Company';
 import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
@@ -195,6 +196,7 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
       <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)}/></b></span>
       <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
     </div>
+    <CashFlow s={s}/>
     <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
     {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
       <span><i style={{width:Math.abs(m.net)/peak*50+'%',...(m.net<0?{right:'50%',background:'#8fbfea'}:{left:'50%'})}}/></span><Money v={m.net} sign/>

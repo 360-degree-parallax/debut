@@ -302,6 +302,7 @@ export interface GameState {
     gender?: ManagerGender | null; // DEC-045: 플레이어가 고름. 빠른 시작(시험 멤버)은 null
   };
   group: { name: string; popularity: number; fandom: number; opinion: number };
+  oneSong?: import('./one-song').Bookmark;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
     /** 데뷔한 날(DEC-077). 데뷔 전 = null. 빠른 시작(시험 멤버)은 0(이미 데뷔한 팀으로 봄). 월말 노트북도 이 이름을 씀 */
@@ -334,6 +335,7 @@ export interface GameState {
   ledger?: Ledger;
   audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
+  cashHistory?: {day:number;label:string;by:number}[];
   savedWorkShots?: string[];
   reports?: MonthReport[]; // 최근 몇 달만
   settle?: Record<string, SettleTrack>;

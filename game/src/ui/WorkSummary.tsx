@@ -5,6 +5,7 @@ import './studio-events.css';
 import {DuoResult} from './Duo';
 import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
 import {practiceLog} from '../core/day1-practice';
+import {CashFlow} from './CashFlow';
 import {personalDay} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
 import type { ComponentChildren } from 'preact';
@@ -219,6 +220,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       <button class="ws-go mainbtn go" onClick={()=>{if(!pending && !due.length)finish();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>하루 마치기　›</button></div>
     {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
+        <CashFlow s={s}/>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}
         <Row label="오늘 통장 변동" value={cash.total} unit="원"/>
