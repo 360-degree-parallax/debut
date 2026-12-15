@@ -18,7 +18,7 @@ export const scenes=content as DuoScene[];
 export const sceneById=(id:string)=>scenes.find(x=>x.id===id)!;
 type Job=Pick<TaskOrder,'task'|'members'>;
 const cast=['T01','T02','T03','T20'];
-const training=['practice_group','train_team4','song_rehearsal'];
+const training=['practice_group','train_team4','song_rehearsal','train_drill'];
 const location=(job:Job)=>{
   if(training.includes(job.task))return ['practice','lounge','outing'];
   if(job.task==='field_shoot')return ['photo','drive','field','outing'];
@@ -30,12 +30,23 @@ const location=(job:Job)=>{
 // A preview never consumes random numbers or marks a scene watched.
 export function planDuo(s:GameState,jobs:Job[],R:Rules){
   const log=s.duo??[];
+  const full=cast.every(id=>s.members.some(m=>m.id===id));
   if(s.opening?.flow!=='fixed4'||s.company.debutDay!=null||s.day<R.duo.startDay||
     (s.calendar?weekday(s.day,s.calendar):s.day%7)>=5||log.some(x=>x.day===s.day)||
-    !cast.every(id=>s.members.some(m=>m.id===id))||jobs.some(j=>j.task==='care_leave'))return;
+    (!full&&!s.firstWeek08)||jobs.some(j=>j.task==='care_leave'))return;
   const seen=(id:string)=>log.some(x=>x.id===id);
   const contexts=jobs.map(location);
+  // 촬영·현장 기회는 드물다. 반복할 수 있는 연습 일정만 주차별로 나눈다.
+  if(s.firstWeek08 && !contexts.some(c=>c.includes('field'))){
+    const week=Math.floor(s.day/7);
+    const count=log.filter(e=>Math.floor(e.day/7)===week).length;
+    const cap=week===1||week===3?1:R.duo.trainingWeekly;
+    if(count>=cap||week===1&&(s.day===7||s.day===R.studio.recordingDay))return;
+  }
   const choices=scenes.flatMap(scene=>{
+    // 나머지 팀원이 나오지 않는 두 사람 원고만 결원 때도 사용한다.
+    if(!full&&(!['승01','태01','승02','승03','태02','도08','준01','준02','준03','준04','준05','준07'].includes(scene.id)||
+      !scene.pair.every(id=>s.members.some(m=>m.id===id))))return [];
     if(seen(scene.id)||scene.after&&!seen(scene.after))return [];
     if(scene.pair[0]==='T20'&&scene.tag==='동경'&&seen('승08')&&!seen('준10'))return [];
     const index=contexts.findIndex(c=>c.includes(scene.context)||scene.context==='edit'&&c.includes('practice'));

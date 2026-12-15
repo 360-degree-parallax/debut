@@ -388,7 +388,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
   if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);
-  if(w.week>0&&(!w.mission||w.week===1)&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
+  if(w.week>0&&(!w.mission||(w.week===1&&!w.moments?.length))&&!dilemma(s,w,R)&&!w.moments?.some(x=>x.day===s.day)){
     const eligible=ST.pairs.map((p,i)=>!w.moments?.some(x=>x.index===i)&&
       !w.jobs.some(j=>j.task==='care_leave'&&j.members.some(id=>id===p.a||id===p.b))&&
       w.receipts.reduce((n,x)=>n+(x.day===s.day&&x.parallel[p.a]===p.mode&&x.parallel[p.b]===p.mode?x.minutes:0),0)>=R.studio.pairMinutes);

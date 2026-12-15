@@ -60,6 +60,9 @@ export function settle(s:GameState,w:StudioState,R:Rules){
     return;
   }
   if(last&&s.day-last.end!<cfg.sceneGap)return;
+  // 새 부탁만 분산한다. 이미 온 부탁의 답장과 재회는 실제 수행일 그대로 둔다.
+  const threshold=cfg.requestWeeks[list.length];
+  if(w.mission&&threshold!==undefined&&w.week+1<threshold)return;
   const p=data.find(x=>active[x.id]===x.mode&&!list.some(y=>y.id===x.id));
   if(p){list.push({id:p.id,day:s.day});send(s,p.id,p.ask)}
 }

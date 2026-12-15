@@ -1,7 +1,7 @@
 {
-  "studioEvents": { "value": { "firstWeek": 3, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
+  "studioEvents": { "value": { "firstWeek": 3, "visitTarget": 6, "lateVisitTarget": 7, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
   "duo": {
-    "value": { "startDay": 7, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },
+    "value": { "startDay": 7, "trainingWeekly": 2, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },
     "status": "가안",
     "source": "첫 팀 자발적 행동 40편 2판 · 첫 주 이후 하루 한 장면, 표시 점수 · 방향별 관찰 기간(일)"
   },
@@ -35,7 +35,7 @@
     "status": "가안",
     "source": "guard = DEC-159 가안: 한 주 원안 80% 이상 지키면 멤버 모두 경계심 −1(믿을 만한 매니저). 주말 혼합형 UX 사용자 승인 2026-12-14 · 외출 경험 0.2, 약속 경험 0.3, 매니저 휴식 기력 2. studyXp = 데뷔 준비 주간 주말 학습 반나절 경험(사용자 2026-12-14 밸런스: 1 → 0.5, 조금 느리게). 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md · 검증값. 기존 동선·협상 0~3단계에 D~A 적용. 거래처는 기존 거래 실적 단위. S 미적용"
   },
-  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
+  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialEnergy": 8, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "requestWeeks": [2, 5, 8, 11], "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
     "decay": {

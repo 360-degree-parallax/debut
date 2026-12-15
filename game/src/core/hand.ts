@@ -1,3 +1,4 @@
+import {planDuo} from './duo';
 import {firstWeekend,postLock} from './first-week08';
 // 하루 업무 카드(DEC-078, 08-spec/systems/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
 // 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램(시기마다 3~5개, 늘 고를 수 있음. rules hand.programs).
@@ -673,6 +674,12 @@ export function startHandDay(st: GameState, R: Rules): boolean {
       h.played[slot] = o.card;
       h.cards = h.cards.filter((c) => c.uid !== o.card!.uid);
     }
+  }
+  // 보충 주간에는 스튜디오 편성을 거치지 않는다. 실제로 잠긴 보충 연습 한 칸에만 연결.
+  const drill=st.queue.find(q=>q.task===R.opening.drill.task);
+  if(drill&&st.studio&&drillOn(st)&&!st.queue.some(q=>q.task==='care_leave')){
+    const pair=planDuo(st,[drill],R);
+    if(pair)st.studio.duo={day:st.day,id:pair.scene.id,uid:drill.uid};
   }
   startRun(st);
   return true;
