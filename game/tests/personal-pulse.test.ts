@@ -31,6 +31,7 @@ it('창가 여섯 장과 다섯 답글 · 읽는 시각, 저장, 중복 방지',
  feedRelease(s,R);
  const p=s.feed!.posts.find(p=>p.personalId==='D13')!;
  expect(p?.attachment).toContain('④');
+ expect(feedView(s,R).find(v=>v.id===p.id)?.personalId).toBe('D13');
  expect(feedView(s,R).find(v=>v.id===p.id)?.lines).toEqual([]);
  const b=deserialize(serialize(s));b.minute+=16;feedRelease(b,R);
  expect(b.feed!.posts.filter(x=>x.personalId==='D13')).toHaveLength(1);

@@ -1,3 +1,4 @@
+import {PersonalPulse,personalPhotos} from "./PersonalPulse";
 import { Season } from '../PublicMotion';
 import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
@@ -256,7 +257,7 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
           <span class="pu-sub">{p.handle ? `@${p.handle} · ` : p.kind === 'member' && p.authorId ? `@${p.author.replace(/\s+/g, "")} · ` : ''}{p.when}</span>
         </button>
         <p class="pu-text">{p.text}</p>
-        {p.attachment&&<div class="pu-attachment">{p.attachment}</div>}
+        {p.personalId&&personalPhotos[p.personalId]?<PersonalPulse key={p.id} id={p.personalId} fallback={p.attachment??p.author+" 사진"}/>:p.attachment&&<div class="pu-attachment">{p.attachment}</div>}
         <PostMedia p={p} nav={nav}/>
         {p.quote && <QuoteBox q={p.quote} open={() => nav.openPost(p.quote!.id)} />}
         {!detail && (p.attachment || p.byline || p.likes > 0 || p.comments > 0) && (
