@@ -45,6 +45,7 @@ import './work-summary.css';
 import './night-audience.css';
 import './group-level.css';
 import './studio-events.css';
+import './forecast.css';
 import './cardboard.css';
 import './post.css';
 import './office.css';
