@@ -1,3 +1,4 @@
+import {WeeklyAgenda} from './WeeklyAgenda';
 import {Dash,ScriptIndex,padDay} from './BookPages';
 import {dayTitle} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
@@ -47,6 +48,7 @@ export function TaskTab({ s, scene, pick, open }: { pick:(id:string)=>void;open?
         </article>
       )}
       {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
+      {!scene&&s.day>=7&&<WeeklyAgenda s={s}/>}
       <TodoLedger s={s} />
       {records.length > 0 && <details class="nb-leaf" style={{ '--ink': BOOK_UI.defaultColor } as never}>
         <summary>PULSE 검토 기록　{records.length}</summary>

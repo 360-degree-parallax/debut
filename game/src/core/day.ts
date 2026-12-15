@@ -1,3 +1,4 @@
+import {recordMorning} from './weekly-record';
 import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
 import {attachDuo} from './duo';
@@ -230,6 +231,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   }
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
   if (!firstWeekend(st) && st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
+  recordMorning(st,R);
 }
 
 /**

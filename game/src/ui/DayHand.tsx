@@ -1,4 +1,4 @@
-import { FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
+import { CurrentWork, FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
 import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
 import { weekReview } from '../core/week-review';
 import { WordReview } from './pulse/WordReview';
@@ -425,7 +425,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const finishDay=()=>{
     setSheetDay(undefined);
     play('tap');
-    gateDay(s,run,x=>{if(x.phase==='night'){rememberShoot(x);act.endDay(x)}});
+    gateDay(s,run,x=>{if(x.phase==='night'&&(!weekly||!weekReview(x).approvals.length)){rememberShoot(x);act.endDay(x)}});
   };
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
@@ -700,7 +700,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       <div class="wf-night">
         <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
-          finish={()=>weekly&&weekReview(s).cards.length?setSheetDay(s.day):finishDay()}
+          finish={()=>weekly&&weekReview(s).count?setSheetDay(s.day):finishDay()}
           records={completed(s).map(c=>kindOf(c)
             ? <WorkResult key={c.id} s={s} c={c} run={run} member={home.goMember} history/>
             : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)}>
@@ -722,6 +722,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
+      {weekly&&s.phase==="running"&&!peek&&!receipt&&<CurrentWork s={s}/>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}
         finish={s.phase==='night'?finishDay:undefined}/>}
