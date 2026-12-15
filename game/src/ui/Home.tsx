@@ -1,7 +1,8 @@
+import {HomeRoom} from './HomeRoom';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
 import { Sheet as ModalSheet, Card, Notice } from './kit';
-// 홈 A(스케줄 홈, 2026-12-13 확정): 윗줄(DAY · 수첩 · 재화) · 대표 사건 · 도착한 소식 · 오늘의 일정 두 칸 · 아래 큰 버튼.
+// 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
 import type { ComponentChildren } from 'preact';
@@ -241,6 +242,7 @@ export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: '
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
+  room?:{art:string[];preview:boolean;paused:boolean};
   cameraRequest?:()=>void;
   hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
@@ -296,6 +298,12 @@ export function HomeScreen(p: HomeScreenProps) {
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
     } else if (p.weekly) setView({ t: 'weekly' });
   };
+  const headline=p.cameraRequest?<button class="hm-hero hm-camera" onClick={p.cameraRequest}>
+            <small>대표　·　오늘까지</small><b>팀 소개 영상 좀 보내 줘.</b>
+            <span>저번에 팀 한 번 보겠다고 한 데 있잖아. 일단 아는 매니저한테 먼저 좀 보여 주려고.</span>
+            <span>애들 넷 나온 거. 잘 나온 거.</span><strong>받은 영상 확인하기　›</strong>
+          </button>:<HeroCard hero={hero} onOpen={openHero} />;
+  const openSlot=p.onSlot ?? ((x:SchedSlot) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }));
   const multi=slots.find(x=>x.slot===sheet);
   const sheetEl = multi?<Sheet label={multi.name+' 일정'} onClose={()=>setSheet(null)}>
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
@@ -328,18 +336,15 @@ export function HomeScreen(p: HomeScreenProps) {
   } else {
     body = (
       <>
-        <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
+        <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
-          {p.cameraRequest?<button class="hm-hero hm-camera" onClick={p.cameraRequest}>
-            <small>대표　·　오늘까지</small><b>팀 소개 영상 좀 보내 줘.</b>
-            <span>저번에 팀 한 번 보겠다고 한 데 있잖아. 일단 아는 매니저한테 먼저 좀 보여 주려고.</span>
-            <span>애들 넷 나온 거. 잘 나온 거.</span><strong>받은 영상 확인하기　›</strong>
-          </button>:<HeroCard hero={hero} onOpen={openHero} />}
-          <NewsList items={news} onOpen={openNews} onMore={p.onNote} />
+          {p.room?<HomeRoom key={s.day} s={s} {...p.room} paused={p.room.paused||!!sheet} slots={slots} weekly={()=>setView({t:'weekly'})} open={openSlot}
+            urgent={p.cameraRequest||hero.kind==='incident'||hero.kind==='offer'?headline:null}/>:headline}
+          {(news.length>0||!p.room)&&<NewsList items={news} onOpen={openNews} onMore={p.onNote} />}
           {p.briefing.length > 0 && <button type="button" class="hm-brief" onClick={() => setView({ t: 'brief' })}>{HT.news.briefLine}<span aria-hidden="true"> ›</span></button>}
           {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-          <SchedTiles slots={slots} onSlot={p.onSlot ?? ((x) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }))} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
+          {!p.room&&<SchedTiles slots={slots} onSlot={openSlot} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />}
           {p.bottom}
         </div>
         <MainBar label={p.cta.label} kind="go" disabled={p.cta.disabled} onClick={p.cta.toWeekly && p.weekly ? () => setView({ t: 'weekly' }) : p.cta.onClick ?? (() => undefined)} />

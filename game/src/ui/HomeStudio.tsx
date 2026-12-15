@@ -1,6 +1,9 @@
+import {firstPlan} from './home-room';
+import {firstTeam,storyPath} from './StoryArt';
+import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
-import {dilemma,route,weeklyProgress} from '../core/studio';
+import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
 import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
 import {DuoHome} from './Duo';
 import {shortIntro} from '../core/tutorial-b';
@@ -56,6 +59,17 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const slots = pm?slotsFromJobs({...s,minute:R.dayStartMinute},R,[...(w.actual?.[1]??[]),...jobs],taskMinutes)
     :slotsFromJobs(s, R, jobs, taskMinutes);
+  const room=firstTeam(s.members.map(m=>m.id));
+  const quick=room?firstPlan(s,R):undefined;
+  const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
+  const recommended=quick?.jobs??(required?[required]:undefined);
+  const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
+  const agenda=timetable(recommended??(pm?[...(w.actual?.[1]??[]),...jobs]:jobs),R);
+  const art=displayed.map(slot=>{
+    const j=agenda.find(row=>row.half===slot.slot)?.job;
+    if(j?.task==='train_team4'||j?.task==='practice_group')return storyPath(slot.slot==='am'?'w1-10':'w1-16');
+    return (j&&activityArt(j.task,j.approach,hasArt))||'scene/practice-room.webp';
+  });
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
@@ -98,9 +112,11 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const props: HomeScreenProps = {
-    s, run, hero, news, slots,openWeek:opened===s.day,
+    s, run, hero, news, slots:displayed,room:room?{art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
     cameraRequest:camera==='request'?openFiles:undefined,
-    cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
+    cta: camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:quick?{label:'오늘 일정 2건 편성하고 확인하기',onClick:()=>{
+      run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
+    }}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
@@ -120,7 +136,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     }} start={key=>{
       const current=preflight(s,draft(s,R),R);
       if(current.key!==key||current.reason){show(true);return}
-      show(false);startDay();
+      show(false);if(practice)setShowPractice(true);else startDay();
     }}/>}</>;
 }
 
