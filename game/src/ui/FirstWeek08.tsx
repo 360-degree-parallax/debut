@@ -40,12 +40,12 @@ function GuidedGrid({s,w,joint,put,start}:Props){
   <header><b>주간 일정</b><small>1주차　DAY 0{s.day+1}</small></header>
   <strong class="fw8-title">오늘 일정부터 잡아 볼까요?</strong>
   <div class="fw8-row"><span/><small>오전</small><small>오후</small></div>
-  {Array.from('월화수목금토일').map((day,i)=><div class={'fw8-row '+(i===s.day?'today':'')} key={day}>
+  {Array.from('월화수목금').map((day,i)=><div class={'fw8-row '+(i===s.day?'today':'')} key={day}>
     <b>{day}</b>{['오전','오후'].map((l,j)=>{
       const done=i<s.day || (i===s.day&&j<n);
       const active=i===s.day&&j===n&&!choose;
       return <button key={l} data-day={i} data-half={j?'pm':'am'} disabled={!active}
-        onClick={()=>setChoose(true)}>{done?<><strong>합동 연습</strong><span>{joint.members.map(id=><FaceCrop id={id} key={id} size={21} round/>)}</span></>:i===s.day?'＋ '+l+' 고르기':i>=5?'개인 일정':'잠김'}</button>
+        onClick={()=>setChoose(true)}>{done?<><strong>합동 연습</strong><span>{joint.members.map(id=><FaceCrop id={id} key={id} size={21} round/>)}</span></>:i===s.day?'＋ '+l+' 고르기':'잠김'}</button>
     })}
   </div>)}
   <div class="fw8-hint" aria-live="polite"><FaceCrop id="T02" size={46}/><span><b>진태건</b>{hint}</span></div>

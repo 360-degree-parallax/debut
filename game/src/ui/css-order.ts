@@ -70,3 +70,4 @@ import './asset-motion.css';
 import './weekly-mission.css';
 import './kit.css';
 import './career-history.css';
+import './week-planner.css';
