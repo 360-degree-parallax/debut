@@ -31,6 +31,7 @@ it.each([true,false])('첫날 영상 경로 %s와 이튿날 회수',film=>{
  expect(raw).toEqual(copy);
  s.firstWeek08!.practiceAnswer=answer;
  const next=secondHighlights(secondPracticeLog(s,480),480,answer);
+ expect(next[0]?.text).toContain(film?"어제 보내 주신":"오른발");
  expect(next.map(l=>l.text).join('')).toContain(film?'열세 번째':'오른발');
  expect(next.at(-1)!.at).toBeLessThan(660);
 });
