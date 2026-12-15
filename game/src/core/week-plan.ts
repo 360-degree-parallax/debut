@@ -77,10 +77,10 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);
-  const weekdaysOnly=personalDay(s,w.week*7+5);
+  const weekdaysOnly=true;
   next.plan={weekdaysOnly,original,edits:[],freeUsed:0,excluded:{},completed:[]};
-  const count=weekdaysOnly?10:14;
-  if(Object.keys(original).filter(k=>!weekdaysOnly||Number(k[0])<5).length===count)
+  const count=10;
+  if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   s.studio=next;
   return true;

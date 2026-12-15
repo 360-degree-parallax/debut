@@ -101,10 +101,11 @@ it('2주차 토요일에 저장한 개인 일정만 한 번 이행한다',()=>{
 it('녹화 사건의 잠금만 이행률에서 빼며 경로를 바꾸면 다음 날 두 칸을 복구한다',()=>{
  const s=setup(),w=draft(s,R);
  expect(confirmWeek(s,w,R)).toBe(true);
+ expect(planScore(s.studio!.plan!).total).toBe(10); // 평일 5일, 오전·오후
  s.day=R.studio.recordingDay;
  const current=draft(s,R);
  chooseRoute(s,current,0,R);
- expect(planScore(current.plan!).total).toBe(10);
+ expect(planScore(current.plan!).total).toBe(6);
  chooseRoute(s,current,1,R);
- expect(planScore(current.plan!).total).toBe(12);
+ expect(planScore(current.plan!).total).toBe(8);
 });

@@ -1,0 +1,45 @@
+/* 월~금 5열. 각 요일의 오전·오후는 한 행씩 높이를 공유한다. */
+.wg.wk-board,.wg.wk-editor{--orange:#ff535e;gap:10px;background:var(--t-surface);color:var(--t-text);padding:0 0 12px}
+.wk-board .wk-stage{min-height:155px;display:grid;align-content:space-between;gap:12px;padding:10px 8px 12px;background-size:cover;background-position:center;isolation:isolate;position:relative;color:#fff;border-radius:12px;overflow:hidden}
+.wk-stage:before{content:'';position:absolute;inset:0;background:linear-gradient(#150e2244,transparent 55%,#101016eb);z-index:-1}
+.wk-title,.wk-budget>button,.wk-actions,.wk-plan{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wk-title{background:#15131be8;padding:7px;border-radius:8px;font-weight:700}
+.wk-title b{flex:1}.wk-title span{background:#eb3243;font-size:12px;padding:4px 7px;border-radius:5px}.wk-title strong{font-size:12px;white-space:nowrap}
+.wk-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.wrap.app .studio .wk-cast button{display:grid;justify-items:center;gap:4px;padding:3px 0;color:white;font-size:clamp(11px,3vw,13px);background:transparent;border:0;text-shadow:0 1px 3px #000;font-weight:650}
+.wk-cast img{width:100%;height:clamp(64px,10dvh,100px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 3px 2px #18081566)}
+.wk-cast i{display:block;width:85%;height:4px;background:#534756;border-radius:6px}
+.wk-cast button[aria-pressed=true] img{transform:translateY(-4px)}
+.wk-member,.wk-budget>div,.wk-multi{padding:12px;background:var(--t-surface-2);border-radius:10px}
+.wk-member button{float:right}.wk-member p,.wk-budget p{margin:4px 0;font-size:13px}
+.studio .wk-budget>button{width:100%;font-size:13px;padding-inline:12px}
+.wk-budget>button span:last-child{color:var(--orange)}
+.wk-hints:empty{display:none}.wk-hints small{color:var(--t-text-2)}
+.wk-grid{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(80px,auto));gap:6px 4px}
+.wk-grid .wg-row{display:grid;grid-row:1/4;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;min-width:0;gap:6px}
+.wk-grid .wg-label{padding:0;align-items:center;font-size:11px}
+.wk-grid .wg-row>b{border-radius:6px;background:#292930;color:#fcfbff;padding:4px 0;font-size:14px}
+.wk-grid .wg-row.current>b{background:#ed3848;color:#fff}
+.wk-grid .wg-row>b small{font-size:10px}
+.wrap.app .studio .wk-grid .wg-row button{display:flex;position:relative;min-height:48px;min-width:0;width:100%;padding:0 0 5px;align-items:center;justify-content:center;gap:3px;line-height:1.26;font-size:12px;background:#24242b;color:#faf9ff;border-radius:7px;border:1px solid #37363f;overflow-wrap:anywhere}
+.wrap.app .studio .wk-grid button[data-kind]{justify-content:start}
+.wk-grid .wk-tile{display:block;width:100%;height:clamp(34px,5.4dvh,65px);object-fit:cover;border-radius:6px 6px 0 0}
+.wk-grid strong,.wk-grid small{padding-inline:2px}
+.wrap.app .studio .wk-grid button:not([data-kind]){border:1px dashed #555461;color:#b6b5c1;background:#19191f;padding:3px;font-size:12px}
+.wrap.app .studio .wk-grid button:enabled:not([data-kind]){font-size:20px}
+.wrap.app .studio .wk-grid .current button:enabled,.wrap.app .studio .wk-grid button[data-match=yes]{border-color:var(--orange);background:#351c23;color:#fff}
+.wk-grid button[data-match=no]{opacity:.45}
+.wk-pin{position:absolute;right:0;top:0;font-size:10px;font-style:normal;background:#17171ae8;padding:2px;color:white}
+.wk-actions{flex-wrap:wrap}.wk-actions>small,.wk-actions>.wg-plan{width:100%}
+.wrap.app .studio .wk-actions button{flex:1 0 110px;padding:8px 4px;font-weight:700;min-height:48px;font-size:13px;margin:0}
+.wrap.app .studio .wk-actions .wg-cta,.wrap.app .studio .wk-editor .wg-cta{background:#ed3445;color:white}
+.wk-editor .wg-frame i{font-family:inherit;font-weight:700}
+.studio .wk-editor .wg-cards button{border-radius:12px;clip-path:none;overflow:hidden}
+.wk-editor .wg-cards button b{font-size:15px}
+.wk-editor .wg-cards button small{line-height:1.4}
+.wk-multi>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0}
+.wk-multi>div>div{display:grid;gap:4px;text-align:center}
+.studio .wk-multi button{padding:4px;font-size:12px}
+.wk-multi button:disabled:not([aria-pressed=true]){opacity:.32}
+.wk-editor p[role=status]:not(:empty){color:var(--orange)}
+@media(max-width:359px){.wk-grid{grid-template-columns:22px repeat(5,minmax(0,1fr));column-gap:3px}.wk-grid .wg-row button strong{font-size:11px}.wk-cast span b{display:block}}
