@@ -152,3 +152,7 @@
 .po-mail .rv-go { margin-top: 14px; }
 .wrap.app .po-mail .rv-go button { min-height: var(--tap); min-width: var(--tap); padding: 0 16px; border: 0; border-radius: 10px; background: var(--po-accent); color: #0b1a2a; font-weight: 800; font-size: 15px; }
 .po-mail .opts button, .po-mail .opt { min-height: var(--tap); }
+
+.po-week {display:flex;flex:none;border-bottom:1px solid var(--po-line)}
+.wrap.app .po-week button {flex:1;min-height:var(--tap);background:transparent;color:var(--po-muted);font-size:12px;padding:2px;border:0}
+.wrap.app .po-week button[aria-pressed=true] {color:var(--po-accent);font-weight:800;box-shadow:inset 0 -2px currentColor}
