@@ -300,7 +300,7 @@ export function VnStage(p: VnStageProps) {
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={readEl}>
-            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : now.who === 'T20' ? '#ffbd5a' : memberColor(now.who)?.bg ?? '#cfccca'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
+            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : memberColor(now.who)?.bg ?? '#cfccca'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
             <div class="sl-text">{now.text}</div>
             {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
           </div>}
