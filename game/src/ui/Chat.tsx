@@ -121,10 +121,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
-    <section class={`phone pane pane-chat chat${split ? ' lk-wide' : ''}`}>
+    <section class={`phone pane pane-chat chat${split ? ' lk-wide' : tab==='gallery' ? ' lk-album' : ''}`}>
       <div class="chat-top">
         <h2>LINK</h2>
-        <LinkTickets s={s}/>
+        {tab!=='gallery' && <LinkTickets s={s}/>}
       </div>
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
