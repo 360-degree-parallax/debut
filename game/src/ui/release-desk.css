@@ -1,0 +1,29 @@
+.rd-collection,.rd-conflict,.rd-parts { font:14px/1.5 var(--font-ko); color:var(--fl-plum); overflow-wrap:anywhere; min-width:0; }
+.rd-collection,.rd-conflict { background:var(--fl-pearl); border:var(--fl-surface-edge); border-radius:14px; padding:8px 12px; margin:10px 0; }
+.rd-collection summary { cursor:pointer; padding:10px 0; min-height:44px; font-weight:700; }
+.rd-collection>summary { font-size:16px; }
+.rd-collection>summary span { display:inline-block; margin-left:8px; font:13px var(--font-ko); }
+.rd-tabs,.rd-row,.rd-shares,.rd-fields { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.rd-tabs { margin:4px 0 10px; }
+.rd-tabs button { flex:1 1 auto; }
+.rd-collection button,.rd-conflict button,.rd-parts button,.rd-fields input {
+  border:var(--fl-surface-edge); color:var(--fl-plum); background:white; border-radius:10px;
+  padding:6px 10px; min-height:44px; font:600 14px var(--font-ko); cursor:pointer;
+}
+.rd-collection button[aria-pressed=true],.rd-conflict button:first-of-type,.rd-parts .rd-main:enabled { color:white; background:var(--fl-violet); }
+.rd-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:8px; align-items:start; }
+.rd-list details { background:white; border:var(--fl-surface-edge); border-radius:12px; padding:0 12px; min-width:0; }
+.rd-list summary small { display:block; color:var(--fl-violet); font:600 13px var(--font-time); }
+.rd-list p,.rd-conflict p,.rd-parts p { color:inherit; margin:6px 0 10px; }
+.rd-row { margin:6px 0; }
+.rd-row>:first-child { margin-right:auto; }
+.rd-track { padding:6px 0 10px; border-top:var(--fl-surface-edge); }
+.rd-shares { margin-top:4px; }
+.rd-shares span { background:var(--fl-pearl); border-radius:8px; padding:4px 8px; }
+.rd-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.rd-fields label { display:flex; align-items:center; gap:4px; }
+.rd-fields input { width:68px; margin-left:auto; text-align:center; font:16px var(--font-time); }
+.rd-conflict button { margin:0 6px 4px 0; }
+.rd-conflict button:only-of-type { background:white; color:var(--fl-plum); }
+.rd-collection summary:focus-visible { outline:2px solid var(--fl-violet); outline-offset:2px; }
+@media(max-width:480px) { .rd-fields { grid-template-columns:1fr; } }

@@ -7,7 +7,7 @@ import {missionName,missionEvidence} from '../core/mission-flow';
 import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
-import { firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
+import { projectAvailability, firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
 import type { GameState, MonthReport, ReportStamp, WeekReport } from '../core/model';
 import { cashSummary, reviewScenes } from '../core/review';
@@ -149,6 +149,10 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
   const sender = s.members.find(m=>m.id===message?.from);
   const scene=booked && castingEncounter(s,rep.month,extra);
   const dateLabel = (d:number) => 'DAY '+(rep.month*R.idol.monthDays+d);
+  const available = member && !booked ? projectAvailability(s,rep.month,member.id,day,extra) : undefined;
+  const alternative = available?.hard && member ? dates.find(d => d !== day && !projectAvailability(s,rep.month,member.id,d,extra).hard) : undefined;
+  const reason = available?.hard === 'fixed' ? '고정 방송' : available?.hard === 'comeback_live' ? '컴백 활동'
+    : available?.hard === 'comeback_prep' ? '컴백 준비' : '기존 개인 일정';
   const terms=<>
     {deal && (!booked || deal.signed) && <article class="rv-brief">
       <b>{deal.months}개월 의류 전속{deal.renewal?' 재계약':''} · 총 <Money v={deal.fee}/></b>
@@ -200,9 +204,19 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
         <small>{option?'단건':'계약'} <Money v={quote(s,rep.month,offer,m.id)}/></small><small>기존 배정 {assigned(s,rep.month,m.id)+(bookedMember(s,rep.month,!extra)===m.id?1:0)}회</small><small>이월 <Money v={Math.max(0,-(s.settle?.[m.id]?.pnl??0))}/></small>
       </button>;})}</div>
       {terms}
-      {plan && <p role="status" class="rv-advice">{plan.hint}</p>}
+      {plan && !available?.hard && <p role="status" class="rv-advice">{plan.hint}</p>}
+      {available?.hard ? <div class="rd-conflict" role="group" aria-label="섭외 일정 충돌">
+        <b>{member?.name} · {dateLabel(day)}</b>
+        <p role="status">{reason}과 겹쳐요. {alternative ? '다른 참여일을 선택해 주세요.' : '제작진이 제시한 날짜가 모두 찼어요.'}</p>
+        {alternative && <button type="button" onClick={()=>setDay(alternative)}>{dateLabel(alternative)}로 변경</button>}
+        <button type="button" onClick={()=>{setPick('');setExclusive(false)}}>이 배정 취소</button>
+      </div> : <>
+      {available?.practice && <div class="rd-conflict">
+        <p>{member?.name}의 자유 연습이 잡혀 있어요. 다른 멤버의 연습은 그대로 진행돼요.</p>
+        <button type="button" onClick={()=>{setPick('');setExclusive(false)}}>기존 연습 유지</button>
+      </div>}
       <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day,extra,exclusive))}>
-        {member ? member.name+(exclusive?' 전속 계약 확정':' 참여 확정') : '참여할 멤버 한 명 선택'}</button>
+        {member ? member.name+(available?.practice?' 연습 대신 참여 확정':exclusive?' 전속 계약 확정':' 참여 확정') : '참여할 멤버 한 명 선택'}</button></>}
       <p class="hint">확정 후에는 바꿀 수 없어요. 건너뛰려면 확정하지 않고 노트북을 닫으세요.</p>
     </>}
   </section>;

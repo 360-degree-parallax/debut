@@ -13,6 +13,8 @@ import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first
 // - 글 고르기는 st.rng를 쓰지 않고 해시(hashStr)로 — 다른 엔진의 난수 순서를 바꾸지 않음.
 // - 같은 사건이 PULSE(글) · BUZZ(해석 제목) · LINK(사적 씨앗 줄)에 다르게 남음: FeedSignal. 채팅 엔진은 feedSignals()를 읽음.
 // - 숨김 값(관계 숫자 · 팬 계정 마음)은 view 함수 밖으로 나가지 않는다.
+import { dueTeasers, markPublished } from './teaser-plan';
+import { planFor } from './team';
 import threadData from '../../data/buzz-threads.json';
 import feedJson from '../../data/feed.json';
 import type { Rules } from './config';
@@ -466,7 +468,35 @@ function personalPublisher(s:GameState,R:Rules):Publish {
 export function decidePersonal(s:GameState,R:Rules,id:string,approve:boolean){
   if(reviewOpen(s,R))reviewPersonal(s,R,id,approve,personalPublisher(s,R));
 }
+// 공개 시점의 확정 데이터만 쓴다. 생성한 글이 피드에서 밀려나도 published가 원본이다.
+export function publishTeasers(st: GameState, R: Rules): number {
+  if (!st.teasers || !feedOpen(st, R)) return 0;
+  let count = 0;
+  for (const item of dueTeasers(st, st.day)) {
+    const { comeback, step, combined } = item;
+    const plan = planFor(st, comeback);
+    const archive = st.albumShelf?.find(a => a.day === comeback);
+    if (!plan && !archive) continue;
+    const album = plan?.album ?? archive;
+    const tracks = st.producing?.[String(comeback)]?.tracks ?? archive?.tracks;
+    const heading = [st.group.name, album?.name].filter(Boolean).join(' · ') || '새 앨범';
+    const list = tracks?.map((track, index) =>
+      String(index + 1).padStart(2, '0') + ' ' + (track.kind === 'title' ? '타이틀곡' : '수록곡 ' + index)
+    ).join('  /  ');
+    const title = step === 'tracklist' ? (combined ? '트랙리스트 · 영상 티저' : '트랙리스트')
+      : step === 'teaser' ? '영상 티저' : step === 'mv' ? '뮤직비디오' : '콘셉트 포토';
+    const text = [heading, title + ' 공개', step === 'tracklist' ? list : '', '발매 DAY ' + (comeback + 1)].filter(Boolean).join(' · ');
+    if (!markPublished(st, comeback, step, st.day)) continue;
+    if (combined && step === 'tracklist') markPublished(st, comeback, 'teaser', st.day);
+    addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: step === 'concept_photo' ? TEASER_PHOTO : null,
+      text, likes: likesFor(st, R, 'official', 1), lines: [], signal: null });
+    count++;
+  }
+  return count;
+}
+
 export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
+  publishTeasers(st, R);
   const fs = st.feed;
   if (!fs) return;
   const due = fs.posts.filter((p) => p.rx?.pending && p.at <= until).sort((a, b) => a.at - b.at);
