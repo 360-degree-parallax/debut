@@ -35,7 +35,7 @@ npm run dev
 | [`00-overview/`](00-overview/project-vision.md) | 프로젝트 정의 · 3C · 시장조사 통합본 · 전략 리뷰 |
 | `01-market-research/` | 시장조사 원문(RES별 문서 · 원자료 CSV) |
 | `02-product/` · `03-gtm/` | 제품 3C · BM 가격 · 마케팅 |
-| [`04-scenario/`](04-scenario/README.md) | 매니저판 시나리오 · 세계관 · 첫 팀 캐릭터 · 첫 주 장면. 옛 서바이벌(블룸)판은 `bloom-archive/` |
+| [04-scenario](04-scenario/README.md) | 매니저 본편의 세계관·캐릭터·첫 주 장면과 추후 출시할 [프로젝트 블룸](04-scenario/bloom-archive/side-content.md) |
 | `05-validation/` | 검증: [RES 번호 장부](05-validation/res-ledger.md) · [조사 품질 기준](05-validation/research-quality-standard.md) · 실험 · 매출 모델 · [플레이 시험 질문지](05-validation/playtest-1-questionnaire-2026-12-13.md) |
 | `06-decisions/` | [결정 기록(DEC)](06-decisions/decision-log.md) · 일정표 |
 | [`07-ideation/`](07-ideation/README.md) | 기획안(결정 전후): 방향 정리 · 주간표 전환 · 목표 미리 알기 · 돈 쓸 곳 · 대화 화면 · 1년 밸런스 시뮬 |
@@ -61,8 +61,12 @@ npm run dev
 - 정규 설정과 AI 개인 플레이 기록은 분리하는 방향을 검토한다.
 - 조사와 아이디어를 덮어쓰지 않고 결정 기록에 채택/보류/폐기 사유를 남긴다.
 
-## 지난 기준 (참고)
-- 2026-12-11 통합 기준본(전면 수정 전 스냅샷): [current-baseline](00-overview/current-baseline-2026-12-11.md)
-- 옛 서바이벌판(PROJECT : BLOOM, DEC-076으로 이벤트용 보류): [04-scenario/bloom-archive/](04-scenario/bloom-archive/README.md)
+## 후속 콘텐츠와 상품 기획
+
+- [PROJECT : BLOOM](04-scenario/bloom-archive/side-content.md) · 출시 예정인 서바이벌 사이드 기능. 방송·인물·관계·가격 기획 원문을 보존한다.
 - [매니저판 BM 검토](07-ideation/bm-management-chat-2026-12-13.md) · [LINK 대화권의 산정 근거](02-product/bloom-bm-pricing.md) · [실제 지급 설정](game/config/rules.json)
+
+## 지난 기준 (참고)
+
+- 2026-12-11 통합 기준본(전면 수정 전 스냅샷): [current-baseline](00-overview/current-baseline-2026-12-11.md)
 - 전략 재평가 · 리뷰: [strategy-update](00-overview/strategy-update-2026-12-10.md) · [review](00-overview/review-2026-12-10.md) · [매출 모델](05-validation/revenue-model.md)
