@@ -91,3 +91,54 @@
 | C | 11 · 14 · 15 · 06 | solo-career.ts · manager-career.ts · company-growth.ts · save-slots.ts | model.ts · rules.json · ui/save-store.ts |
 
 메인이 세 갈래를 합치고 `SAVE_VERSION`을 한 번 올린 뒤 개발 PR을 연다.
+
+## Codex 검토 반영 (2026-12-16)
+
+[Codex 검토](https://github.com/360-degree-parallax/debut/pull/165)를 반영해 위 설계에서 바뀐 점. 참조 원문: [management-review](../../07-ideation/management-review.md), PR #162 `collection-season-review.md`, PR #163 `entry-feedback.md`(모두 상세 검토안, 사용자 확정 전).
+
+- **08** 파트 몫은 곡(트랙)마다 `{center, parts}`. 처음 값은 `pickCenter`가 정한 `team.roles` 등급 × `team.parts.weight`(자체 계산 없음). 포지션은 만들 때의 사본 `snapshot`으로 보존, 나중에 역할이 바뀌어도 자동으로 안 바뀜(`resyncFromRoles`로만).
+- **09** 기존 `feedTeaser` 콘셉트 사진 = 첫 공개(나간 것으로 시작). 순서 콘셉트 포토 → 트랙리스트 → 영상 티저. 뮤비는 선택 단계. 남은 날이 `combineWithinDays`(가안 1) 이하면 트랙리스트 + 영상 같은 날 허용. 나간 단계는 다시 안 냄. 컴백 날이 바뀌면 안 나간 단계만 이동.
+- **09 기존 버그 수정(흐름 변경 1줄):** `proposeShift`로 컴백을 옮기면 `team.plans[].comeback`이 옛 날짜로 남아 `planFor`가 비었다(컨셉 효과 · 결산 `albumPlan` 유실). 수락 직후 `relinkComeback`이 plan · meeting · producing · teasers를 새 날짜로 옮긴다.
+- **24** 실제 발매(활동 첫날)에 등록, 결산 때 성적(sales · bestRank · win)만 갱신. 발매일 · 참여 멤버 · 센터 · 곡별 파트 보존. `records` · `plans` 둘 다 8개 제한(테스트).
+- **26** 앨범 보드 의상 설명으로 기록하던 훅 삭제. 승인된 실제 의상 id(`approved && artMatched`, costume-guard와 같은 조건, 상품 목록은 인자로 받음) + 가진 의상 + 무대 당일 정보가 있을 때만 착용 기록. 지금 가진 의상은 없음. 세트 완성(네 명)은 가안.
+- **13** 가진 곡(데뷔곡 · 지난 컴백 타이틀)만 세트리스트, 가진 승인 의상만, 실제 팔린 좌석(정수) 기준. 이미 낸 의상 값은 다시 안 뺌(`billed`). 적자 그대로 반영. 졸업 공연과 상태 분리. 콘서트 트로피는 `concert.trophy`(기본 끔, 미확정).
+- **27** 첫 1위는 트로피 하나(`first_win`), 나머지 1위는 `show_win`. 후보는 트로피가 아님(`nominationsOf`). `ranks`가 컴백마다 비워지고 `records`가 8개라서 `trophies.kept`에 보관 — 실제 1위 · 실제 수상 직후 `syncTrophies` 기록 훅(activity.ts 2줄). 옛 저장은 남은 기록에서 복원. 다시 보기는 상태 · 보상 불변.
+- **11** 고정 방송 · 컴백 준비/활동 · 이미 잡힌 일과 겹치면 `negotiate`(다른 날) 또는 `decline`만, 다른 날이 없으면 `decline`만. 자유 연습과 겹치면 `swap` 또는 `keep`. 방송 불참 선택지 없음. 실제 공개된 활동만 장기 기록.
+- **14** 월말 `monthEndReview` 뒤에만 승진 · 연봉 협상(확인 한 번에 협상 한 번). 맡기기는 스태프 일 위임이고 DEC-104 현장 매니저 고용과 별개(엔진 상태 없음). 멤버 일정 불변.
+- **15** 사옥 단계 = 체급만. 시설 구매와 분리. 장부 요약에서 투자 · 대출 유입과 영업이익 분리.
+- **06** 슬롯을 불러오면 원래 장면(`resumePoint`)으로, 두 번 불러도 보상 중복 없음(테스트).
+
+## 화면 연결 지점 (프론트 인계)
+
+모두 `game/src/core/`. 반환 오류는 화면 글이 아니라 코드 문자열. 「자동」은 엔진 흐름에서 이미 불림(기록만).
+
+| 과제 | 함수 | 부를 곳 |
+|---|---|---|
+| 08 | `startProduction(s, comeback, R)` | 컨셉 회의가 끝나 `team.plans`에 계획이 생긴 뒤 |
+| 08 | `setPartShares(s, comeback, parts, R, trackId?)` · `resyncFromRoles` · `productionView` · `stageShares` · `partSkew` | 파트 배분 화면 |
+| 08 | `lockReleased(s)` | 발매 뒤(아직 흐름에 안 붙음) |
+| 09 | `startTeaserPlan(s, comeback, R)` | 컨셉 결정 직후 |
+| 09 | `dueTeasers(s, day)` → `markPublished(s, comeback, step, day)` | 하루 시작에 PULSE 공식 글 · BUZZ를 띄우고, 올린 직후 표시. false면 올리지 않음 |
+| 09 | `setTeaserDay` · `addOptionalStep(…'mv'…)` · `removeOptionalStep` | 티저 일정 편집 |
+| 09 | `relinkComeback` | 자동(proposeShift 안). `noRoom`이면 화면 처리 필요 |
+| 24 | `registerRelease` · `recordAlbum` | 자동(발매 첫날 · 결산) |
+| 24 | `shelfInOrder` · `shelfByCenter` · `shelfByMember` · `shelfWins` | 앨범 컬렉션 화면 |
+| 26 | `eligibleProducts(products)` · `grantCostume(s, products, id, day, {billed})` | 의상 구매 · 선물 완료 때 |
+| 26 | `recordWear(s, R, {day, member, costume, stage}, products)` | 방송 · 콘서트 · 촬영 당일 착용이 정해질 때 |
+| 26 | `ownedCostumes` · `wearCount` · `setComplete` · `completedSets` | 의상 컬렉션 화면(세트는 가안) |
+| 13 | `openTiers` · `missingFor` · `ownedSongs` · `makePlan` · `setPlan` · `settleConcert`(미리보기) | 콘서트 준비 화면 |
+| 13 | `applyConcert(s, R, plan, {products})` · `flopChoices` · `chooseRescue` | 공연 날 · 예매 실패 때 |
+| 27 | `trophiesOf` · `nominationsOf` · `replayOf` | 트로피 전시 화면 |
+| 27 | `syncTrophies` | 자동(1위 · 수상 직후) |
+| 11 | `scheduleConflict` · `soloOptions` → `chooseSolo` → `commitSolo` | 개인 활동 제안 화면. `choices`에 있는 것만 보여 줌 |
+| 11 | `releaseSolo` · `creditPublished` | 개인 일이 실제로 공개될 때 · 하루 끝 |
+| 14 | `monthEndReview(s, R)` | 월말 보고(buildMonthReport · runCompanyMonth) |
+| 14 | `promote` · `canNegotiate` · `negotiate` · `delegate` · `takeBack` · `freedMinutes` | 커리어 화면 |
+| 15 | `buyFacility` · `chargeUpkeep` · `officeStage` · `companySummary` | 회사 화면 · 월말 |
+| 06 | `slotStore`(list · write · read · delete) · `saveMeta` · `resumePoint` | 저장 · 불러오기 화면 |
+
+### 확인할 것 (Codex · 사용자)
+1. 11: 자유 연습과 겹칠 때 `keep`(일정 유지)을 클라이언트 거절과 같게 보고 관계 −1을 줬다. 맞는지.
+2. 26: 멤버 전용 의상은 「같은 의상을 네 명이 입으면 세트」에 걸릴 수 없다. 세트를 묶음 id 기준으로 바꿀지.
+3. 09: 컴백을 옮길 자리가 없으면(`noRoom`) 티저 일정은 옛 날짜에 남는다. 화면에서 어떻게 알릴지.
+4. 작업자가 정한 가안: 파트 최소 10% · 센터 25% · 수록곡 2 · 티저 21/14/7/3일 전 · 콘서트 비용 4:4:2 · 취소 뒤 3달 지연 · 승진 성과 = 1위 또는 시상 · 스태프 4종과 칸 수 · 월급 값 · 첫 주 책갈피 7일.

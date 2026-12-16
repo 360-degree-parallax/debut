@@ -1,4 +1,5 @@
 import {closeYear} from './career-history';
+import { syncTrophies } from './trophies';
 import { closeLevelDay } from './group-level';
 // 활동기 순환(DEC-085 · DEC-090, 08-spec/systems/con-05-activity.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 공백(주 모드) → 대표가 컴백 날짜 → 준비 6주(하루) → 쇼케이스 → 활동 4주(하루) → 결산 → 공백.
@@ -522,6 +523,7 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
     nominee, win: rank === 1, easy, words: rankWords(parts, list), seen: false, music: parts.music,
   };
   a.ranks.push(res);
+  if (res.win) syncTrophies(st, R); // 27 트로피: 실제 1위만 보관(기록만, 다른 값 안 바뀜)
   a.stats.bestRank = a.stats.bestRank === null ? rank : Math.min(a.stats.bestRank, rank);
   if (nominee) { a.stats.nominees++; a.year.nominee++; }
   if (res.win) { a.stats.wins++; a.year.win++; }
@@ -630,6 +632,7 @@ function judgeAwards(st: GameState, a: ActivityState, R: Rules): AwardResult[] {
     const r: AwardResult = { year: y.year, day: st.day, award: aw.name, prize, prizes, lines, seen: false };
     out.push(r);
     a.awards.push(r);
+    if (prizes.length) syncTrophies(st, R); // 27 트로피: 실제 수상만 보관(기록만)
     const L = ACT_DATA.lines;
     news(st, fill(st, prize ? L.award! : L.awardNone!, [], { 시상식: `「${aw.name}」`, 상: prizes.join(' · ') }), `award${y.year}.${aw.id}`);
   }
