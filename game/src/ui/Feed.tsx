@@ -215,7 +215,10 @@ export function HeartIcon() {
  * 지난 시각은 못 고름 · 하루 한 번(남은 횟수 0이면 막힘) · 두 번 눌러도 한 번만(ref 잠금 + 엔진이 이미 올렸으면 거절).
  * 예약한 글은 시각 전에는 피드에 안 나옴(엔진). 사진 소장 · 유료 원본 규칙은 사진첩(pulse-photos.md) — 여기서 결제하지 않음.
  */
+import {FilmDesk} from './EndingPlan';
+import {footage} from '../core/ending';
 export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: () => void }) {
+  const [film,showFilm]=useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [tone, setTone] = useState<ToneId | null>(null);
   const [time, setTime] = useState<TimeId | null>(null);
@@ -248,12 +251,13 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
     if (err) sent.current = false; else close();
   };
   const group = s.group.name || '우리 팀';
+  if(film)return <div class="postsheet pu-screen"><header class="ps-head pu-top"><button onClick={()=>showFilm(false)}>‹ 공식 글</button>보관한 영상</header><FilmDesk s={s} run={run} close={close}/></div>;
   return (
     <div class="ps-wrap">
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>{PW.title}</b><span class="ps-left">오늘 {left}회 남음</span>
+          <b>{PW.title}</b>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
         </header>
         <div class="ps-body">
           {sc && (

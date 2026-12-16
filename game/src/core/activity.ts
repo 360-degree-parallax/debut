@@ -22,7 +22,7 @@ import { fixedRival } from './rival';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
-import { addSignal, feedOpen } from './feed';
+import { addSignal, feedOpen, airEnding } from './feed';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
@@ -459,6 +459,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (meta.stage) {
     const sched = a.sched[st.day];
     const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
+    if(it?.show && ['act_live','act_prerec'].includes(def.id))airEnding(st,R,it.show,grade);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;

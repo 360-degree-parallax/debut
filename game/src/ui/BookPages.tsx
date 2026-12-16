@@ -1,3 +1,4 @@
+import {targets,markReference,sameAir} from '../core/ending';
 import { buzzRecords, sourceName } from '../core/buzzNotes';
 import { BuzzClip } from './PublicMotion';
 import {scraps} from './pulse/Stories';
@@ -92,12 +93,13 @@ export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
       </button></li>)}</ul>
   </div>
 }
-export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=>void}){
+export function Sources({s,all=false,onAll,run,openWeek}:{s:GameState;openWeek?:()=>void;run?:(f:(s:GameState)=>void)=>void;all?:boolean;onAll?:()=>void}){
   const list=knownSources(s);
   const history=all?reviewHistory(s):[];
   const notes=all?buzzRecords(s,R):[];
   const saved=all?scraps(s):[];
-  if(!list.length && !history.length && !saved.length && !s.feed?.buzzNotes?.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
+  const endings=s.endingRecords??[];
+  if(!endings.length && !list.length && !history.length && !saved.length && !s.feed?.buzzNotes?.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
   return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
     {!all && !!s.feed?.buzzNotes?.length && <p>BUZZ 스크랩　{s.feed.buzzNotes.length}건</p>}
     {notes.length>0&&<><h3>BUZZ 스크랩</h3>{notes.map(({note,post,clip,expired})=>
@@ -106,7 +108,22 @@ export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=
           <small>{expired?'원문 만료':post?'원문 보기':'열람 불가'}</small>
         </summary>
         {(expired||post)&&<p>“{note.quote}”</p>}
+        {run&&note.stage&&(post||expired)&&<div class="ep-list">{targets(s).length?targets(s).map(a=>{
+          const marked=!!note.air&&sameAir(note.air,a);
+          return <button key={a.day} class="ep-action" aria-pressed={marked} onClick={()=>run(x=>markReference(x,note.id,note.line,a))}>
+            {a.label} · {marked?'참고 해제':'다음 무대에 참고'}</button>
+        }):<small>연결할 방송이 없어요.</small>}
+          {openWeek&&note.air&&targets(s).some(a=>sameAir(a,note.air!))&&
+           (available(s,R)&&s.day%7<5?<button class="ep-action" onClick={openWeek}>주간표 열기 ›</button>:<small>평일 편성 시간에 주간표에서 확인하세요.</small>)}</div>}
         {post&&<div class="bz-body"><strong>{post.title}</strong><p>{post.body}</p>{clip&&<BuzzClip clip={clip}/>}</div>}
+      </details>)}</>}
+    {all&&endings.length>0&&<><h3>무대 준비 기록</h3>{endings.slice().reverse().map(e=>
+      <details key={e.cycle+'-'+e.day}>
+        <summary>{padDay(e.day)} · {e.aired==='duo'?'두 사람 엔딩':e.aired?'준희 단독 엔딩':e.day<s.day?'방송 기록 없음':'방송 전'}</summary>
+        {e.kind!=='keep'&&<p>{padDay(e.prepared)}　{e.kind==='duo'?'두 사람 리허설':'태건 개인 촬영'} {e.ok?'완료':'미완료'}</p>}
+        {e.kind==='solo'&&e.ok&&<p>{e.published?'공식 영상 공개':'영상 보관 중'}</p>}
+        {e.kind==='duo'&&e.ok&&e.aired==='single'&&<p>리허설은 마쳤지만 방송에는 단독 구도가 쓰였다.</p>}
+        {e.aired&&<div class="bz-body ep-outcome"><BuzzClip clip={{kind:'stage',shot:e.shot,ids:e.aired==='duo'?['T20','T02']:['T20']}}/></div>}
       </details>)}</>}
     {saved.length>0&&<><h3>PULSE 스크랩</h3>{saved.map(p=><details key={p.id}><summary>{p.author} · {padDay(Math.floor(p.at/1440))}</summary><p>{p.text}</p></details>)}</>}
     {history.length>0&&<><h3>검수 기록</h3>{history.map((v,j)=><details key={j}>
