@@ -47,10 +47,10 @@
 /* 타이틀 확정 뒤에만 열리는 회의 기록 */
 .tm-release { background:var(--fl-surface); color:var(--fl-plum); border:var(--fl-surface-edge); border-radius:12px; padding:0 12px; font:14px/1.5 var(--font-ko); }
 .tm-release summary { cursor:pointer; padding:12px 0; min-height:44px; font-weight:700; }
-.tm-release h3 { margin:8px 0; font-size:15px; color:var(--fl-plum); }
-.tm-release section { border-top:var(--fl-surface-edge); padding-bottom:8px; }
+.tm-release h3 { margin:10px 0; font-size:15px; color:var(--fl-violet); }
+.tm-release .tm-release-block { border-top:var(--fl-surface-edge); padding-bottom:8px; }
 .tm-release .tm-dates,.tm-release .tm-shares { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin:4px 0; }
 .tm-release .tm-dates b { flex:1; min-width:90px; }
 .tm-release .tm-dates button { min-width:44px; min-height:44px; border-radius:10px; background:var(--fl-violet); color:white; font-size:18px; }
-.tm-release .tm-shares span { white-space:nowrap; }
+.tm-release .tm-shares span { white-space:nowrap; background:var(--fl-pearl); padding:3px 8px; border-radius:6px; }
 .tm-release .tm-track { margin:8px 0 0; font-weight:700; }

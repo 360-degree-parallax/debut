@@ -241,7 +241,7 @@ function ReleaseSummary({s, comeback, run}: {s: GameState; comeback: number; run
   });
   return <details class="tm-release fl-surface">
     <summary>공개 일정과 곡별 파트 확인</summary>
-    <section>
+    <div class="tm-release-block">
       <h3>공개 계획 · 컴백 DAY {comeback + 1}</h3>
       {!plan && <p>공개 일정을 잡을 수 있는 날짜가 부족해요.</p>}
       {plan?.items.map(item => <div key={item.step} class="tm-dates">
@@ -257,12 +257,12 @@ function ReleaseSummary({s, comeback, run}: {s: GameState; comeback: number; run
       </div>)}
       {plan?.items.some((it, i) => it.day === plan.items[i-1]?.day) && <p>트랙리스트와 영상 티저를 함께 공개합니다.</p>}
       <div role="status">{notice}</div>
-    </section>
-    {production && <section><h3>곡별 파트</h3>
+    </div>
+    {production && <div class="tm-release-block"><h3>곡별 파트</h3>
       {production.tracks.map((track,i) => <div key={track.id}>
         <div class="tm-track">{track.kind === 'title' ? '타이틀곡' : '수록곡 ' + i}</div>
         <div class="tm-shares">{s.members.map(m => <span key={m.id}>{m.name}{m.id === track.center ? ' (센터)' : ''} <b class="fl-time">{track.parts[m.id]}%</b></span>)}</div>
       </div>)}
-    </section>}
+    </div>}
   </details>;
 }
