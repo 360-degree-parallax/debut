@@ -392,9 +392,9 @@ function FixedMorning({ s }: { s: GameState }) {
   );
 }
 /** 밤: 「오늘 기록」 한 줄(실제 결과에 맞는 줄만) + 첫 LINK 안내([열기] [나중에]). 날짜 넘기기를 막지 않음. */
-function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room: string | null) => void }) {
-  const rec = fixedRecord(s);
-  const lk = linkPrompt(s);
+function FixedNight({ s, run, goRoom, mode }: { s: GameState; run: Run; goRoom?: (room: string | null) => void; mode: 'record' | 'link' }) {
+  const rec = mode==='record'?fixedRecord(s):null;
+  const lk = mode==='link'?linkPrompt(s):null;
   if (!rec && !lk) return null;
   return (
     <div class="t4-night">
@@ -701,6 +701,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       <div class="wf-night">
         <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
+          tutorialLink={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:null}
           finish={()=>weekly&&weekReview(s).count?setSheetDay(s.day):finishDay()}
           records={completed(s).map(c=>kindOf(c)
             ? <WorkResult key={c.id} s={s} c={c} run={run} member={home.goMember} history/>
@@ -709,7 +710,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         <NightStage s={s} />
         <div class="wf-pad wf-after">
           <TodoRows rows={todo} />
-          <FixedNight s={s} run={run} goRoom={goRoom} />
+          <FixedNight s={s} run={run} goRoom={goRoom} mode="record" />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}
         </div>
@@ -723,7 +724,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
-      {weekly&&s.phase==="running"&&!peek&&!receipt&&<CurrentWork s={s}/>}
+      {weekly&&s.phase==="running"&&!peek&&!receipt&&s.studio?.started!==s.day&&<CurrentWork s={s}/>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}
         finish={s.phase==='night'?finishDay:undefined}/>}

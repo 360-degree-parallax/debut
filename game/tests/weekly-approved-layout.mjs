@@ -1,0 +1,142 @@
+/* Approved weekly UX browser contract. Run against the DEV server:
+ * CHROMIUM_PATH=/path/to/chromium node tests/weekly-approved-layout.mjs http://127.0.0.1:5174/
+ * Fixture states are real serialized games created by production engine APIs.
+ */
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+const require=createRequire(import.meta.url);
+const {chromium}=require('playwright');
+const url=process.argv[2]??'http://127.0.0.1:5174/';
+const shots=process.env.WEEKLY_SHOTS;
+if(shots)await mkdir(shots,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+const viewports=process.env.WEEKLY_SIZE?[process.env.WEEKLY_SIZE.split('x').map(Number)]:[[667,375],[844,390],[1363,800]];
+async function seed(page,kind){
+ await page.goto(new URL('/__weekly_seed__',url).href);
+ await page.evaluate(async kind=>{
+  const {newStoryGame,act,R}=await import('/src/game.ts');
+  const {ensureHand}=await import('/src/core/hand.ts');
+  const {prepareMissions,chooseMission,finishIntro}=await import('/src/core/mission-flow.ts');
+  const {draft,launch,routine,solo,pendingCheckIn,answerCheckIn}=await import('/src/core/studio.ts');
+  const {buildWeekReport}=await import('/src/core/opening.ts');
+  const {serialize}=await import('/src/core/save.ts');
+  const s=newStoryGame(1234);
+  act.nameCompany(s,'일신기획');act.prologue(s,'매니저','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
+  const day=kind==='first'?0:kind==='weekReview'?13:7;
+  s.day=day;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';s.calendar={comebacks:[],day0Weekday:0};s.firstWeek08={personal:[],edition:'B'};
+  ensureHand(s,R);
+  if(day>=7){
+    prepareMissions(s,R);const mission=s.studio?.mission;
+    const id=mission?.slate.ids.find(i=>!mission.blocked.includes(i));
+    if(id){chooseMission(s,id,R);finishIntro(s.studio);}
+  }
+  let w=draft(s,R);
+  if(day>=7){w.calendar={1:solo('T01'),4:routine()};w.afternoons={0:solo('T02')};w.jobs=[routine(),{...solo('T02'),half:'pm'}];}
+  s.studio=w;
+  if(kind==='weekReport'){
+   if(!buildWeekReport(s,R))throw Error('fixture: first-week report unavailable');
+  }
+  if(kind==='weekReview'){
+   s.phase='night';s.minute=R.dayStartMinute+540;
+  }
+  if(kind==='run'||kind==='pending'||kind==='night'){
+    if(!launch(s,w,R,true))throw Error('fixture: cannot launch');
+    act.start(s);
+    if(kind==='run'){s.studio.paused=true;}
+    else if(kind==='pending'){
+      for(let i=0;i<8&&!pendingCheckIn(s)&&s.phase==='running';i++)act.tick(s,30);
+      if(!pendingCheckIn(s))throw Error('fixture: pending check-in unavailable');
+    } else {
+      for(let i=0;i<30&&s.phase==='running';i++){
+        if(pendingCheckIn(s))answerCheckIn(s,R,false);
+        else act.tick(s,1000);
+      }
+      if(s.phase!=='night')throw Error('fixture: day not finished '+s.phase);
+      for(const row of s.results)if(row.work)row.work.viewed=true;
+    }
+  }
+  localStorage.setItem('debut-save',serialize(s));
+  localStorage.removeItem('debut-preflight-skip');
+  localStorage.removeItem('debut-preflight-normal');
+ },kind);
+ await page.goto(new URL('?dev&seed=1234',url).href);
+ await page.addStyleTag({content:'.devdock{display:none!important}'});
+ await page.evaluate(()=>document.fonts.ready);
+}
+async function calendar(page){
+ if(!await page.locator('.week-a-overview:visible').count()){
+  const btn=page.locator('[data-home-weekly]:visible').first();
+  if(await btn.count())await btn.click();
+  else await page.getByText('주간 일정',{exact:true}).first().click();
+ }
+ await page.locator('.week-a-overview:visible').waitFor();
+}
+async function fit(page,root,label){
+ const el=page.locator(root).first();
+ await el.waitFor();
+ const bounds=await el.evaluate(e=>{
+  const r=e.getBoundingClientRect(),nav=document.querySelector('.mtabs')?.getBoundingClientRect(),dialog=e.closest('[role="dialog"],dialog');
+  return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,limit:dialog?innerHeight:(nav?.top??innerHeight),vw:innerWidth,scroll:e.scrollHeight,client:e.clientHeight};
+ });
+ assert.ok(bounds.w>0&&bounds.h>0,label+': empty');
+ assert.ok(bounds.x>=-1&&bounds.x+bounds.w<=bounds.vw+2,label+': horizontal clipping '+JSON.stringify(bounds));
+ assert.ok(bounds.y>=-1&&bounds.bottom<=bounds.limit+2,label+': vertical clipping '+JSON.stringify(bounds));
+ if(shots)await page.screenshot({path:path.join(shots,label+'.png')});
+ console.log(label,JSON.stringify(bounds));
+}
+try{
+ for(const [width,height] of viewports){
+  const page=await browser.newPage({viewport:{width,height}});page.setDefaultTimeout(25000);
+  const tag=width+'x'+height,errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/__weekly_seed__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Weekly fixture</title>'}));
+  try{
+   await seed(page,'calendar');await calendar(page);
+   assert.equal(await page.locator('.week-a-overview .wa-slot').count(),10);
+   await fit(page,'.week-a-overview',tag+'-calendar');
+   await page.locator('.week-a-overview .wa-slot.empty:enabled').first().click();
+   await fit(page,'.ac-editor',tag+'-editor');
+   const repeat=page.locator('.wk-repeat-open:visible').first();
+   assert.equal(await repeat.count(),1);
+   {
+    await repeat.click();
+    await fit(page,'.wk-repeat-screen',tag+'-repeat');
+   }
+   await seed(page,'calendar');await calendar(page);
+   await page.getByRole('button',{name:'예상 성적표'}).first().click();
+   await fit(page,'.wk-growth-report',tag+'-growth');
+   const memberRows=page.locator('.wk-growth-report .team-scores button');
+   assert.equal(await memberRows.count(),4);
+   const rowBounds=await memberRows.evaluateAll(rows=>rows.map(row=>({row:row.getBoundingClientRect().bottom,panel:row.closest('.grow-summary-panel').getBoundingClientRect().bottom,h:row.offsetHeight})));
+   assert.ok(rowBounds.every(b=>b.row<=b.panel+2),'all four member rows fit '+JSON.stringify(rowBounds));
+   await seed(page,'calendar');await calendar(page);
+   await page.locator('.week-a-overview .st-go:enabled').click();
+   await fit(page,'.pf42',tag+'-preflight');
+   await seed(page,'run');
+   await fit(page,'.run.a2',tag+'-run');
+   assert.equal(await page.locator('.run.a2 .a2-next,.run.a2 .a2-confirm').count(),0);
+   assert.equal(await page.getByText('이번 업무 건너뛰기',{exact:false}).count(),0);
+   await seed(page,'pending');await page.locator('.a2-choices button:enabled').first().waitFor();await fit(page,'.run.a2',tag+'-pending');
+   const options=page.locator('.a2-choices button:enabled');
+   assert.ok(await options.count()>=2);
+   await options.last().click();
+   await page.locator('.a2-choices').waitFor({state:'detached'});
+   assert.equal(await page.locator('.a2-confirm').count(),0);
+   await seed(page,'night');
+   const later=page.getByRole('button',{name:'나중에 걸기'});
+   if(await later.waitFor({state:'visible',timeout:2000}).then(()=>true,()=>false)){await later.click();await later.waitFor({state:'detached'});}
+   await fit(page,'.ws-night-a',tag+'-night');
+   await seed(page,'weekReview');await fit(page,'.rv-week-a:visible',tag+'-week-review');
+   await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
+   await seed(page,'first');await calendar(page);await fit(page,'.week-a-overview',tag+'-first-calendar');
+   assert.equal(await page.locator('.week-a-overview .wa-slot').count(),10);
+   assert.deepEqual(errors,[]);
+  }catch(e){
+    console.error(tag,errors,e);
+    if(shots)await page.screenshot({path:path.join(shots,tag+'-error.png')});
+    throw e;
+  }finally{await page.close();}
+ }
+}finally{await browser.close();}

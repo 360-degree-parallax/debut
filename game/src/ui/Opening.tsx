@@ -22,7 +22,7 @@ import { StartForm } from './StartForm';
 import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
-import { Face } from './Face';
+import { Face, MemberFace } from './Face';
 import { BodySprite } from './BodySprite';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
@@ -30,6 +30,7 @@ import { VnStage, type VnCast, type VnLine } from './VnStage';
 import { RosterPixel } from './RosterPixel';
 import { ProfileCard } from './Profile';
 import './opening.css';
+import './report-a.css';
 import './company.css';
 import { Dur, Money, Num } from './num';
 
@@ -584,13 +585,37 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
   const W = OPENING_TEXT.weekReport;
   const t = weekReportText(s, rep, R);
   const promo = promoPoint(s, R); // A1: 첫 주 홍보 일을 한 번도 안 했으면 대표가 한 줄 짚음(DEC-131 ⑤)
+  const [detail,setDetail]=useState(false);
   return (
-    <div class="mbook wbook">
+    <div class="mbook wbook wbook-a">
       <div class="mb-head">
         <b>노트북 · {W.title}</b>
         <span class="muted small">DAY {rep.day + 1}</span>
       </div>
-      <div class="mb-body">
+      <div class="mb-body" hidden={detail}>
+        <div class="ra-grid">
+          <section class="ra-panel wb-growth" aria-label="첫 주 멤버 변화">
+            <div class="ra-caption"><b>멤버별 변화</b><span>주요 성장 합계</span></div>
+            <div class="ra-member-list">{s.members.map(m=>{
+              const g=t.growth?.find(x=>x.name===m.name);
+              const gain=g?g.items.reduce((v,x)=>v+points(x.by,R),0):null;
+              const state=t.states.find(x=>x.name===m.name);
+              return <div class="ra-member ra-week-member" key={m.id}><MemberFace id={m.id} size={32}/><b>{m.name}</b><span>{state?.word??'—'}</span>
+                <strong class={gain===null?'':gain<0?'ra-down':'ra-up'}>{gain===null?'—':gain>0?'+'+gain:gain}</strong>
+              </div>;
+            })}</div>
+            {!t.growth&&<p class="ra-empty">{W.noBaseline}</p>}
+          </section>
+          <section class="ra-panel ra-week-panel">
+            <div class="ra-caption"><b>첫 주 업무</b><span>실행 기록</span></div>
+            <FirstCounts counts={rep.counts}/>
+            {t.goal&&<div class="ra-objective"><small>{W.goalHead}</small><p class="wb-goal">{t.goal}</p></div>}
+            <div class="ra-line ra-ceo"><span>대표 의견</span><b>{t.trust}</b></div>
+            <button class="ra-line ra-subtle" onClick={()=>setDetail(true)}>보고서 상세 보기 <b>›</b></button>
+          </section>
+        </div>
+      </div>
+      <div class="mb-body ra-book-detail" hidden={!detail}>
         <FirstCounts counts={rep.counts}/>
         <h3>{W.stateHead}</h3>
         <ul class="mb-list wb-states">
@@ -627,7 +652,8 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
         {promo && <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class="bubble wb-promo"><b>대표</b> {promo}</p></div>}
         <p class="mb-note">{t.trust}</p>
       </div>
-      <div class="mb-foot">
+      <div class="mb-foot ra-actions">
+        <button class="ra-tab" onClick={()=>setDetail(!detail)}>{detail?'요약으로 돌아가기':'성장 상세'}</button>
         <button class="primary wide" onClick={() => run((x) => act.closeWeekReport(x))}>{W.close}</button>
       </div>
     </div>

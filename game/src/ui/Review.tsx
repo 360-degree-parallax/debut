@@ -17,7 +17,10 @@ import { fixedPerMonth } from '../core/company';
 import { GrowthSheet } from './WeekGrowth';
 import { R } from '../game';
 import { Money } from './num';
-import { portraitUrl } from './Face';
+import { portraitUrl, MemberFace } from './Face';
+import { growthReport } from '../core/week-growth';
+import { OPENING_TEXT } from '../core/opening';
+import './report-a.css';
 import './monthreport.css';
 
 function Meter({ label, value, max, cash = false }: { label: string; value: number; max: number; cash?: boolean }) {
@@ -33,21 +36,53 @@ export function FirstCounts({ counts }: Pick<WeekReport,'counts'>) {
 }
 
 export function WeeklyReview({ s }: { s: GameState }) {
+  const [detail,setDetail]=useState(false);
   const w = s.studio;
   if (!w || s.phase !== 'night' || w.week !== Math.floor(s.day/7)) return null;
   if(s.day%7!==6)return null;
   const plan = w.plan && planScore(w.plan);
-
-  return <section class="rv-panel" aria-label="주간 평가">
-    <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><span>업무 {w.receipts.length}건</span></div>
-    {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':weeklyProgress(w).reached?'great':'retry'))}/>}
-    {w.week > 0 && (!w.mission||w.mission.selected) && <p>{missionName(w)} · {weeklyProgress(w).reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
-    {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
-    <details><summary>멤버별 성장 상세</summary><GrowthSheet s={s} w={w} final/></details>
-    {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
-    <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
-    <WeeklyTakes s={s} from={w.week*7}/>
-    {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
+  const reached=weeklyProgress(w).reached;
+  const hasGoal=w.week>0&&(!w.mission||w.mission.selected);
+  const rows=growthReport(s,w,R,true).map(row=>({...row,gain:row.estimated.every(x=>x.start!=null)
+    ?row.estimated.reduce((sum,x)=>sum+x.now-x.start!,0):null}));
+  const statusWord=(id:string)=>{
+    const m=s.members.find(m=>m.id===id);
+    if(!m)return '—';
+    const v=Math.min(m.state.stamina,m.state.mental,m.state.motivation);
+    const bands=R.opening.weekReport.stateBands;
+    return OPENING_TEXT.weekReport.state[v<bands.low?'low':v>=bands.high?'high':'mid'];
+  };
+  const gains=(n:number|null)=>n===null?'—':(n>0?'+':'')+n.toLocaleString('ko-KR');
+  return <section class={'rv-panel rv-week-a'+(detail?' ra-expanded':'')} aria-label="주간 평가">
+    {!detail?<div class="ra-grid">
+      <section class="ra-panel" aria-label="주간 멤버 성장">
+        <div class="ra-caption"><b>멤버별 성장</b><span>상태 / 주요 실력 합계</span></div>
+        <div class="ra-member-list">{rows.map(row=><div key={row.id} class="ra-member ra-week-member">
+          <MemberFace id={row.id} size={32}/><b>{row.name}</b><span>{statusWord(row.id)}</span>
+          <strong class={row.gain===null?'':row.gain<0?'ra-down':'ra-up'}>{gains(row.gain)}</strong>
+        </div>)}
+        {!rows.length&&<p class="ra-empty">등록된 멤버 없음</p>}</div>
+      </section>
+      <section class="ra-panel ra-week-panel" aria-label="주간 목표 및 실행">
+        <div class="ra-caption"><b>주간 평가</b><span>{careerCalendar(s,R).label}</span></div>
+        {hasGoal?<div class="ra-objective"><small>주간 목표</small><div><b>{missionName(w)}</b><strong class={reached?'ra-up':'ra-down'}>{reached?'달성':'미달성'}</strong></div>
+          {w.mission?.selected&&<small>{missionEvidence(w)}</small>}</div>:<div class="ra-objective"><small>{w.week===0?'첫 주 활동':'주간 목표'}</small><b>{w.week===0?'첫 주 업무 기록':'선택한 목표 없음'}</b></div>}
+        <div class="ra-line"><span>완료한 업무</span><b>{w.receipts.length}건</b></div>
+        {plan&&plan.total>0&&<div class="ra-line"><span>원안 이행</span><b>{plan.done} / {plan.total}건</b></div>}
+        {!s.reports?.some(r=>r.day===s.day)&&<div class="ra-line"><span>회사 잔고</span><b><Money v={s.company.balance}/></b></div>}
+        <button class="ra-line ra-subtle" onClick={()=>setDetail(true)}>평가 상세 보기 <b>›</b></button>
+      </section>
+    </div>:<div class="ra-review-detail">
+      <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><button class="ra-tab" onClick={()=>setDetail(false)}>요약으로 돌아가기</button></div>
+      {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':reached?'great':'retry'))}/>}
+      {hasGoal&&<p>{missionName(w)} · {reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
+      {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
+      <details open><summary>멤버별 성장 상세</summary><GrowthSheet s={s} w={w} final/></details>
+      {!s.reports?.some(r=>r.day===s.day)&&<><div class="rv-head"><span>회사 잔고</span><Money v={s.company.balance}/></div>
+      <div class="rv-head"><span>월 고정비</span><Money v={fixedPerMonth(s.company.tier,R,s.ops?.cuts)}/></div></>}
+      <WeeklyTakes s={s} from={w.week*7}/>
+      {w.week===0 && <Still src={storyPath('w1-36')} wide/>}
+    </div>}
   </section>;
 }
 
