@@ -4,7 +4,7 @@
 
 [DAY 7 검토 원고 · 다음 주에도 나오세요?](day7-draft.md) · [준희의 연습실 정기권](day7-ticket.svg)
 
-[DAY 6 검토 원고 · 매니저님도 오세요?](day6-draft.md) · [DAY 5 검토 원고 · 태건아 너 벌써 팬 생겼다](day5-draft.md) · [DAY 2 확정 원고](day2-approved.md) · [미채택 소재 보관함](unused/README.md) · [인물별 소재 검색](unused/scenes.csv) · [채택 이력](unused/history.csv)
+[DAY 6 검토 원고 · 매니저님도 오세요?](day6-draft.md) · [DAY 5 검토 원고 · 태건아 너 벌써 팬 생겼다](day5-draft.md) · [DAY 2 확정 원고](day2-approved.md) · [미채택 시나리오 검수 기록](unused/README.md) · [소재별 판정 49건](unused/scenes.csv) · [채택 이력](unused/history.csv)
 
 **2026-12-16** · 매니저 본편과 [출시 예정 사이드 기능 PROJECT : BLOOM](bloom-archive/side-content.md)을 구분한다. 블룸 폴더의 31개 원본은 삭제 대상에서 제외한다. 아래 표의 DEC 번호와 승인 표시는 해당 원안 작성 시점의 이력이다.
 
