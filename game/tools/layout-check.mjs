@@ -1208,7 +1208,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const teamSettings = async () => { if (await page.locator('.pane-me .nb-tabs').count()) await page.locator('.pane-me .tm-gear').click(); await page.waitForTimeout(60); };
   await openNote(page);
   await page.waitForTimeout(60);
-  // DEC-153 N2: 수첩은 하나 — 홈에서 열면 업무(오늘 일정 장이 맨 앞)가 먼저, 탭은 업무 · 멤버 · 관계 · 기록 · 대본
+  // 홈은 인물별 기록, 장면 속은 대본과 업무를 바로 찾는 기존 수첩.
+  const people = page.locator('.pane-note .nb-people button');
+  const labels = await people.allTextContents();
+  if (labels[0] !== '전체' || labels.length < 4 || await people.locator('*').count())
+    errs.push('수첩 인물 탭은 전체와 이름만 표시해야 함');
+  await tap44('수첩 인물 탭');
+  await people.nth(1).click();
+  if (await page.locator('.pane-note .nb-body h2').first().textContent() !== labels[1]+'의 기록')
+    errs.push('수첩 선택한 멤버의 기록이 아님');
+  await rec('인물별 수첩');
+  await people.first().click();
+  await nbTab('업무');
   const nbTabs = await page.locator('.nb-tabs').filter({ hasText: '업무' }).first().locator('button').allInnerTexts();
   if (nbTabs.map((t) => t.trim().slice(0, 2)).join(',') !== '업무,멤버,관계,기록,대본') errs.push(`수첩 탭 순서가 다름: ${nbTabs.join(',')}`);
   await rec(await page.locator('.nb-task .nb-leaf').count() >= 1 ? '수첩 업무(오늘 장)' : '수첩 업무(장 없음)');

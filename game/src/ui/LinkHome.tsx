@@ -27,7 +27,7 @@ function Count({ n }: { n: number }) {
 /** 대화권 남은 장수(#105). LINK 제목 줄 오른쪽에 둬 탭 위치(위에서 140px)를 지킴. */
 export function LinkTickets({ s }: { s: GameState }) {
   const tickets=chatTotal(useWallet());
-  return <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('shop')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>;
+  return <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>;
 }
 
 export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<typeof useTabs<LinkTab>>["button"] }) {

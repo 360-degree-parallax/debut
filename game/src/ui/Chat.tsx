@@ -311,7 +311,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     const close = () => setSub(null);
     return (
       <section class="phone pane pane-chat chat chat-in">
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop back={close} dev={false} />}</div>
+        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets back={close} dev={false} />}</div>
       </section>
     );
   }

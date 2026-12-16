@@ -418,7 +418,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'note'}><Notebook s={s} load={g=>{playLogLoaded(g);resetTo(g);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}{saveMessage}

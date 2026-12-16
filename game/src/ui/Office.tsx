@@ -10,7 +10,8 @@ export function Storefront({ page, setPage, dev }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const shopTop = useRef<number | undefined>(undefined);
-  const back = () => setPage(page === 'shop' ? null : 'shop');
+  const origin = useRef<MeOpen>(page === 'tickets' ? 'tickets' : 'shop');
+  const back = () => setPage(page === 'attend' ? origin.current : null);
   useLayoutEffect(() => {
     const el = dialog.current!;
     const opener = document.activeElement;
@@ -23,7 +24,7 @@ export function Storefront({ page, setPage, dev }: {
   }, []);
   useLayoutEffect(() => {
     const el = dialog.current!;
-    const returning = page === 'shop' && shopTop.current !== undefined;
+    const returning = page !== 'attend' && shopTop.current !== undefined;
     const scroller = el.querySelector<HTMLElement>('.sh-shop');
     if (returning && scroller) scroller.scrollTop = shopTop.current!;
     el.querySelector<HTMLElement>(returning ? '.scene' : '[data-store-title]')?.focus({ preventScroll:true });
@@ -33,11 +34,11 @@ export function Storefront({ page, setPage, dev }: {
     setPage('attend');
   };
   return (
-    <dialog ref={dialog} class="office-store nb" aria-label={page==='shop'?'SHOP':'출석'}
+    <dialog ref={dialog} class="office-store nb" aria-label={page==='attend'?'출석':'STORE'}
       onCancel={e => { e.preventDefault(); back(); }}>
       <div class="store-body" key={page}>
-        {page === 'shop' ? <Shop back={back} dev={dev} attend={attend} />
-          : <Attendance back={back} backLabel="SHOP" />}
+        {page !== 'attend' ? <Shop tickets={page==='tickets'} back={back} dev={dev} attend={attend} />
+          : <Attendance back={back} backLabel="STORE" />}
       </div>
     </dialog>
   );

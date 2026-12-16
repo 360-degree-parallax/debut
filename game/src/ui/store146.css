@@ -1,0 +1,96 @@
+dialog.office-store.nb:has(.store146){width:min(100%,1360px);background:#f9f7ff;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.sh-page.store146{container-type:inline-size;display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:0;color:#34274c;background:#faf9ff;font:15px/1.4 var(--font-body);letter-spacing:-.025em}
+.store146 *{box-sizing:border-box}
+.store146 button{margin:0;min-height:44px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:4px;border-radius:10px}
+.store146 button:focus-visible{outline:2px solid #6735ca;outline-offset:-2px}
+.store146 button:active{opacity:.8}
+.store146 header{display:flex;align-items:center;gap:10px;padding:4px 2%;background:linear-gradient(105deg,#fff8ff,#e9dfff,#c5f8fa);font-size:20px}
+.store146 header small{margin-left:auto;font-size:12px}
+.store146 .sh-back{width:44px;background:white}
+.store146 .store-grid{display:grid;grid-template-columns:30% 70%;flex:1;min-height:0;font-size:clamp(14px,1.8cqw,23px)}
+.store146 nav,.store146 .catalog{overflow:auto;overscroll-behavior:contain;padding:1.5cqw 2cqw}
+.store146 nav{background:#fff;border-right:1px solid #e6ddf4;display:grid;grid-template-rows:auto repeat(4,minmax(44px,1fr))}
+.store146 .office-brand{display:block;font:inherit;letter-spacing:inherit}
+.store146 nav button{display:flex;width:100%;height:100%;align-items:center;justify-content:space-between;font-weight:700;text-align:left;padding-inline:1.2cqw}
+.store146 nav .wallet{font-size:.9em;border-radius:0;border-bottom:1px solid #e6ddf4}
+.store146 nav .wallet b{font-size:1.25em}
+.store146 nav button[aria-pressed=true],.store146 nav button:hover{background:linear-gradient(110deg,#eae1ff,#e9edff);color:#5823ac}
+.store146 nav .scene small{color:#7639bc;font:inherit;font-size:.8em}
+.store146 .sh-pass,.store146 .packs{display:grid;gap:1.2cqw;min-height:100%}
+.store146 .sh-pass{grid-template-rows:1fr 1fr auto;align-content:start}
+.store146 .pass-group{display:flex;flex-direction:column;gap:6px}
+.store146 .sh-buy{--m:#a3b3da;--p:#e4ebff;--edge:#727bb0;display:flex;align-items:center;flex:1;gap:2cqw;padding:1cqw 1.7cqw;min-height:104px;text-align:left;background:linear-gradient(114deg,var(--m),white 21%,var(--p) 49%,var(--m) 68%,var(--p) 81%,white 91%,var(--m));border:1px solid var(--m);box-shadow:inset 0 0 0 .35cqw #ffffff66}
+.store146 .sh-buy.gold{--m:#efb359;--p:#ffedbe;--edge:#aa621a;color:#603413}
+.store146 .sh-buy .days{font-size:clamp(26px,4.6cqw,60px);line-height:1;font-weight:800;text-align:center;border-right:1px solid #3b205f35;padding-right:2cqw}
+.store146 .days small,.store146 .benefits small,.store146 .look-info small{display:block;font:bold clamp(10px,1.22cqw,16px)/1.4 monospace;letter-spacing:.09em}
+.store146 .days small{margin-top:6px;font-size:clamp(11px,1.4cqw,18px)}
+.store146 .benefits,.store146 .cost{display:grid;gap:.3cqw;white-space:nowrap}
+.store146 .benefits{font-size:.9em}
+.store146 .benefits b{font-size:1.15em}
+.store146 .sh-buy svg{width:20%;max-height:14cqw;margin-left:auto;color:var(--edge)}
+.store146 .cost{padding-left:1.4cqw;border-left:1px dashed var(--edge);align-self:stretch;align-content:center}
+.store146 .cost small{font-size:.7em}
+.store146 .ds-info,.store146 .rates{background:white;padding:12px;border-radius:12px;border:1px solid #e6ddf4;font-size:.95em}
+.store146 .ds-info p{margin:4px 0}
+.store146 .collect,.store146 .rates button[aria-pressed=true],.store146 .look-tabs button[aria-pressed=true]{background:#6842b3;color:white}
+.store146 .ticket-shop{height:100%}
+.store146 .packs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.store146 .pack{display:grid;position:relative;align-content:center;gap:5px;min-height:105px;text-align:left;padding:1.45cqw;border:1px solid #d9cbf7;background:linear-gradient(125deg,#fff,#f0e9ff 60%,#dcfaff);font-weight:700}
+.store146 .pack .mut{font-size:.78em;font-weight:400;color:#524568}
+.store146 .pack .line{color:#6337ad}
+.store146 .tickets{position:absolute;right:2.5cqw;top:25%;width:5.8cqw;height:8cqw;--h:258}
+.store146 .pack:nth-child(2) .tickets{--h:209}
+.store146 .pack:nth-child(3) .tickets{--h:322}
+.store146 .tickets i{display:grid;place-items:center;position:absolute;inset:0;background:linear-gradient(140deg,white,hsl(var(--h) 90% 82%),hsl(var(--h) 75% 54%));border-radius:7px;border:1px solid white;box-shadow:0 3px 8px #39077730;transform:rotate(calc(14deg - var(--n)*8deg)) translateX(calc(var(--n)*-.7cqw));font:3cqw monospace;color:white}
+.store146 .tickets i:after{content:'';position:absolute;bottom:18%;width:100%;border-bottom:1px dashed white}
+.store146 .look-room{height:100%;display:flex;flex-direction:column;gap:1cqw}
+.store146 .look-tabs{display:flex;gap:4px}
+.store146 .look-tabs button{background:#f0ecf7;padding-inline:1cqw;font-weight:600}
+.store146 .look-card{display:grid;grid-template-columns:49% 51%;flex:1;min-height:194px;border-radius:14px;overflow:hidden;border:1px solid #e1daf7}
+.store146 .look-zoom,.store146 .look-large{background:radial-gradient(#60408326 .8px,transparent 1px) 0 0/8px 8px,linear-gradient(145deg,#fff,var(--tone));border:0;padding:0}
+.store146 .look-zoom{position:relative;border-radius:0}
+.store146 .look-art{position:absolute;inset:0;margin:auto;aspect-ratio:.51;height:auto;width:min(98%,48cqh);background-repeat:no-repeat;background-size:auto 100%;filter:drop-shadow(0 4px 3px #42285622)}
+.store146 .look-zoom{container-type:size}
+.store146 .look-zoom>span:first-child{position:absolute;top:0;left:5%;font-size:28cqh;font-weight:800;color:color-mix(in srgb,var(--tone) 65%,white)}
+.store146 .look-zoom b,.store146 .look-large button{position:absolute;bottom:8px;right:8px;background:white;border-radius:50%;width:32px;line-height:32px;color:#492777}
+.store146 .look-info{display:flex;flex-direction:column;gap:3px;min-height:0;padding:1.3cqw;font-size:.93em}
+.store146 .look-info strong{font-size:1.5em}
+.store146 .look-info em{font-size:.85em;background:#f0eafa;border-radius:12px;padding:3px 6px;color:#6842b3;font-style:normal}
+.store146 .look-motion{flex:1;position:relative;min-height:60px;background:linear-gradient(transparent 84%,var(--tone) 84%,var(--tone) 85%,transparent 85%)}
+.store146 .look-motion img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.store146 .look-info button{flex:1;padding:0}
+.store146 .look-large{width:min(92vw,68dvh);height:94dvh;max-height:96dvh;border-radius:16px;container-type:size}
+.store146 .look-large button{top:6px;bottom:auto;width:44px;font-size:24px}
+.store146 .look-large::backdrop{background:#23133e80;backdrop-filter:blur(4px)}
+@container (max-width:640px){
+ .store146 .store-grid{display:flex;flex-direction:column}
+ .store146 nav{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;flex:none;padding:0 3%}
+ .store146 nav .wallet{grid-column:1/-1}
+ .store146 .catalog{flex:1;padding:3%}
+ .store146 .sh-pass,.store146 .packs{min-height:0}
+ .store146 .sh-buy{gap:2cqw;padding:3cqw}
+ .store146 .sh-buy svg{display:none}
+ .store146 .cost{margin-left:auto;font-size:13px}
+ .store146 .packs{grid-template-columns:1fr}
+ .store146 .pack{padding-left:5cqw;min-height:90px}
+ .store146 .tickets{width:12cqw;height:15cqw;right:7cqw;top:14%}
+ .store146 .look-card{grid-template-columns:47% 53%;min-height:280px;max-height:100vw}
+ .store146 .look-info{padding:8px}
+ .store146 .look-tabs button{flex:1}
+ .store146 .look-info small{letter-spacing:0}
+}
+.store146 .office-brand .scene{color:#34274c}
+.store146 .days{white-space:nowrap}
+.store146 .pack,.store146 .silver{color:#312954}
+.store146 .ticket-shop:has(.ds-info) .packs{min-height:0}
+.store146 .pack .amount{font-size:1.2em}
+.store146 .sh-pass:has(.ds-info){grid-template-rows:auto auto auto}
+@container (max-width:380px){
+ .store146 .sh-buy{padding:6px;gap:5px}
+ .store146 .benefits small{letter-spacing:0;font-size:9px}
+ .store146 .cost{font-size:12px}
+}
+.store146 .ticket-detail{width:min(90vw,420px);margin:auto;color:#34274c;padding:20px}
+.store146 .ticket-detail::backdrop{background:#21163685}
+.store146 .ticket-detail button{display:block;width:100%;margin-top:8px;background:#eee9ff;color:#422275}
+.store146 .ticket-detail .collect{background:#6842b3;color:white}

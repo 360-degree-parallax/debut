@@ -69,7 +69,6 @@
 .a2 footer button{border:none;background:none;padding:0;min-height:44px;font-size:13px;color:#dedce0}
 .a2 footer button:last-child,.app .a2-back span{color:var(--orange)}
 .app button.a2-back{margin:5px 10px;background:#242329;border:1px solid #403d45;font-size:13px;text-align:left;color:white;padding:10px 12px;min-height:44px;flex-shrink:0;border-radius:7px}
-@media(min-width:1024px){.app .a2-back{grid-column:1;grid-row:2;z-index:6;align-self:end}.app:has(.a2-back) main.tabbed .pane:not(.pane-chat){padding-bottom:60px}}
 @media(max-height:650px){.a2 header{padding-block:6px}.a2 .st-scene button span{font-size:10px}.a2 .st-rooms{font-size:11px}.a2-log{padding:10px 12px;font-size:14px}.a2 footer{min-height:40px}}
 .wrap.app .scene.wf2 .run.a2{padding:0;margin:0;gap:0;width:100%;max-width:none;min-height:0;overflow:hidden}
 .studio .wg-edit h2{font-size:21px;font-weight:700;color:#f9f8f6}

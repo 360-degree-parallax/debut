@@ -1,7 +1,7 @@
 // 상점과 출석은 독립 화면으로 열고 이전 탭을 유지한다.
 import { useEffect } from 'preact/hooks';
 
-export type MeOpen = 'attend' | 'shop';
+export type MeOpen = 'attend' | 'shop' | 'tickets';
 let pending: MeOpen | null = null;
 const subs = new Set<() => void>();
 

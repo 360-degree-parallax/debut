@@ -84,25 +84,28 @@ button.primary .nm small, button.primary small { color: inherit; opacity: .85; }
 .rs-more[open] > summary { color: var(--t-text-2); }
 .rcard.reveal .primary.wide { margin-top: var(--sp-3); }
 
-/* ── DEC-135 UX 2차: PC 넓은 화면(≥1024px)은 두 칸. 왼쪽 = 지금 탭 화면, 오른쪽 = 메시지(톡) 늘 열림.
-   휴대폰 · 태블릿(≤1023px)은 그대로. 오버레이(.vn · .modal · .coach)는 position:fixed라 칸과 상관없음. 시작 흐름(.solo-wrap)은 한 칸 그대로.
-   main.tabbed를 display:contents로 풀어 판(pane)이 바로 격자 칸이 되게 함(JS 없음 · 톡 상태는 하나라 방 열림이 유지됨). */
-@media (min-width: 1024px) {
+/* 가로에서는 선택한 서비스 하나가 본문 전체를 쓴다. */
+@media (orientation:landscape) {
   .wrap.app:not(.solo-wrap) {
-    max-width: none; width: 100%; display: grid; justify-content: center; column-gap: var(--sp-4);
-    grid-template-columns: minmax(0, 520px) minmax(0, 440px); grid-template-rows: auto minmax(0, 1fr) auto;
+    width:100%; max-width:none;
+    padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
   }
-  .wrap.app:not(.solo-wrap):not(:has(.pane-chat)) { grid-template-columns: minmax(0, 520px); } /* 톡이 아직 잠겼으면 한 칸 */
-  .wrap.app:not(.solo-wrap) > header.sbar { grid-column: 1; grid-row: 1; }
-  .wrap.app:not(.solo-wrap) > main.tabbed { display: contents; }
-  .wrap.app:not(.solo-wrap) > .mtabs { grid-column: 1; grid-row: 3; }
-  /* 왼쪽: 지금 탭의 판 */
-  .wrap.app:not(.solo-wrap) main.tabbed .pane { grid-column: 1; grid-row: 2; min-height: 0; margin: 0; }
-  .wrap.app:not(.solo-wrap) main.tabbed .pane:not(.pane-chat) { padding-inline: var(--sp-3); }
-  /* 오른쪽: 메시지 판(방 목록 · 열린 방)은 늘 열려 있고 위에서 아래까지 */
-  .wrap.app:not(.solo-wrap) main.tabbed .pane-chat.chat {
-    display: flex; grid-column: 2; grid-row: 1 / -1; height: 100%; padding: var(--sp-2) var(--sp-3) 0; border-left: 1px solid var(--t-line); overflow: hidden;
+  .wrap.app.tab-me main.tabbed .pane-me.tm, .wrap.app .mtabs button {max-width:none}
+}
+
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px) {
+  body:not(.in-meeting) .wrap.app:not(.solo-wrap) > header.sbar.hm-head.ux-head {
+    height:44px; grid-template-rows:44px; grid-template-columns:minmax(0,1fr) minmax(225px,38%);
+    padding-inline:12px; column-gap:12px;
   }
-  /* 메시지 탭을 누르면 왼쪽엔 브리핑을 보여 줌(톡을 두 번 그리지 않음). 내비 「메시지」는 그대로 눌림 표시 */
-  .wrap.app.tab-chat:not(.solo-wrap) main.tabbed .pane-news.newspane { display: flex; height: 100%; }
+  .hm-head.ux-head .hm-stats {box-shadow:none}
+  .hm-head.ux-head .hm-top {grid-template-columns:minmax(0,1fr) 76px 66px}
+  .wrap.app .mtabs {padding:0 0 env(safe-area-inset-bottom)}
+  .wrap.app .mtabs button {flex-direction:row; gap:6px; min-height:46px; padding:0 2px}
+  .wrap.app .mtabs .mt-ico {margin:0; width:18px; height:18px}
+  .wrap.app .mtabs button :is(.bn,.bd) {position:static}
+  .wrap.app .chat .chat-top {min-height:46px}
+  .wrap.app .chat .chat-top + .lk-tabs {
+    position:relative; margin:-46px 150px 0 94px; height:46px; flex:none;
+  }
 }
