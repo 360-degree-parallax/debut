@@ -51,7 +51,7 @@ import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
 import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, readRoom, replyChat, seenProfile, sendFirst,
+  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
@@ -449,6 +449,7 @@ export const act = logged({
     read: (st: GameState, room: string) => { readRoom(st, room); return discoverFromChat(st); }, // 힌트 톡을 읽으면 좋아함 · 싫어함을 알아냄
     reply: (st: GameState, thread: string, opt: string) => { const r = replyChat(st, thread, opt, R); sjSync(st, R); return r; },
     seen: (st: GameState, member: string) => seenProfile(st, member),
+    dismissJunk: (st: GameState) => dismissJunk(st),
     view: (st: GameState, member: string) => noteCardOpen(st, member), // 프로필 카드를 열어 봄(상태 보고 묻기 조건, link-status.ts)
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
     answer: (st: GameState) => answerCall(st, R),

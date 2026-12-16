@@ -96,3 +96,13 @@ export function unreadMine(bubbles: { key: string; at: number; from: string; kin
   });
   return out;
 }
+
+/** 새 연락 미리보기에 보일 줄: 도착했지만 아직 안 읽은 말(읽음 상태는 건드리지 않는 읽기 전용). 잡연락은 보낸 곳 이름도 같이. */
+export function previewLines(s: GameState, room: string): { key: string; text: string; from: string }[] {
+  const out: { key: string; at: number; text: string; from: string }[] = [];
+  for (const t of s.chat?.threads ?? []) {
+    if (t.room !== room || !arrived(s, t) || t.read) continue;
+    t.lines.forEach((l, i) => { if (l.kind !== 'result' && l.from !== 'manager' && (l.at <= absNow(s) || arrived(s, l))) out.push({ key: `${t.id}#${i}`, at: l.at, text: lineText(l), from: l.meta && room === 'junk' ? l.meta : roomName(s, room) }); });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}

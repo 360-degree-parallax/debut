@@ -56,9 +56,27 @@ try {
           if (await tab.isEnabled()) await tab.click({ trial:true });
         }
       }
-      if (compact && label === 'LINK') {
-        const list = await page.locator('.lk-list').boundingBox();
-        assert.ok(list.height >= 200, key);
+      if (label === 'LINK') {
+        // 탭 순서는 친구 / 대화 / 사진첩(새 연락은 대화 탭 안의 묶음)
+        assert.deepEqual(await page.locator('.lk-tabs button').evaluateAll((b) => b.map((x) => x.dataset.lkTab)), ['friends', 'chats', 'gallery'], key);
+        await page.locator('[data-lk-tab=chats]').click();
+        if (compact) {
+          const list = await page.locator('.lk-listpane, .lk-list').first().boundingBox();
+          assert.ok(list.height >= 200, key);
+        }
+        // 가로 화면(폭 600 이상)에서는 목록 38% · 상세 62% 두 열, 사진첩은 서비스 전체 폭
+        const wide = await page.evaluate(() => matchMedia('(min-width: 600px) and (orientation: landscape)').matches);
+        assert.equal(await page.locator('.lk-split').count(), Number(wide), key + ' 두 열');
+        if (wide) {
+          const [l, r] = await page.evaluate(() => ['.lk-listpane', '.lk-detail'].map((q) => document.querySelector(q).getBoundingClientRect().width));
+          assert.ok(Math.abs(l / (l + r) - 0.38) < 0.02, key + ' 38%');
+        }
+        await page.locator('[data-lk-tab=gallery]').click();
+        assert.equal(await page.locator('.lk-split').count(), 0, key + ' 사진첩은 두 열 아님');
+        const gl = await page.locator('.gl').boundingBox();
+        assert.ok(gl.x >= 0 && gl.x + gl.width <= width, key + ' 사진첩 폭');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), key + ' 사진첩 넘침');
+        await page.locator('[data-lk-tab=friends]').click();
       }
     }
     console.log(width + '×' + height + ' OK');

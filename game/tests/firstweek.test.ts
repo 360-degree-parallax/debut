@@ -260,7 +260,7 @@ describe('우선순위 · 손패 · 안내 건너뛰기', () => {
 
 describe('저장 · 불러오기 · 빨리 감기', () => {
   it('저장 판 번호 7(DEC-138) · 대화 도중 저장해 불러오면 같은 장면을 처음부터', () => {
-    expect(SAVE_VERSION).toBe(12);
+    expect(SAVE_VERSION).toBe(13);
     const st = morning(3);
     const before = view(st);
     const back = deserialize(serialize(st));
