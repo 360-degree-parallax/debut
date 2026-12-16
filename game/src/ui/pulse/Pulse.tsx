@@ -84,7 +84,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const go = (t: Top) => { if (!unlocked(t) || t === tab) return; if(top?.t==='buzz'||top?.t==='article')setStack([]); scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
   const channels=useTabs(TOPS.filter(unlocked),tab,go);
   // 전체 메뉴 「BUZZ」 · 「SCOOP」: 잠긴 채널은 열지 않고, 열린 채널은 겹친 화면을 닫고 그 채널로
-  useShellRequest(['buzz','scoop'],(t)=>{ if(t==='weekly'||!unlocked(t)) return; setStack([]); go(t); });
+  useShellRequest(['buzz','scoop'],(t)=>{ if(!unlocked(t)) return; setStack([]); go(t); });
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
