@@ -708,6 +708,8 @@ export function shiftBlock(st: GameState, dir: ShiftDir, R: Rules, F: Fixture = 
     }
   }
   const target = c + (dir === 'pull' ? -S.days : S.days);
+  const show=st.concert?.plan?.day;
+  if(show!=null&&show>=target-prepDaysOf(R)&&show<target+liveDaysOf(R))return '예매를 시작한 공연과 겹쳐요.';
   if (!canRelinkComeback(st, c, target, R)) return '티저 공개 일정을 먼저 조정해 주세요. 기존 컴백일은 그대로예요.';
   void F;
   return null;

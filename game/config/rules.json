@@ -3823,7 +3823,7 @@
         },
         "chief": {
           "minTier": 2,
-          "months": 18,
+          "months": 9,
           "wins": 3,
           "trustBand": 3
         }

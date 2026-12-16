@@ -1,3 +1,4 @@
+import {CareerDesk} from './OfficeDesk';
 import { MonthRecap } from './CareerHistory';
 import {Button,IconButton} from './kit';
 import { projectsFor, preparationOf } from '../core/personal-settlement';
@@ -130,6 +131,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
         <SettlementNotes s={s} rep={rep}/>
         <Attach label="정산서" flag={pending > 0} open={pending > 0 || !!sub && !!rep.sheets?.length} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
         <FirstDeposits s={s} rep={rep}/>
+        {s.career?.review?.month===rep.month&&<CareerDesk s={s} run={run} reviewOnly/>}
         <ProjectOffer key={rep.month} s={s} rep={rep} run={run}/>
         </>}
         <Attach label="이달의 아이돌"><Idols s={s} rep={rep} /></Attach>

@@ -30,12 +30,18 @@ export interface ConcertRules {
 }
 export interface SetlistItem { song: string; members: string[] }
 export interface ConcertPlan {
+  bookedSell?:number;
+  recording?:number;
+  encore?:string;
   /** 계단 번호 1~5 */ tier: number; kind: ConcertKind; day: number; price: PriceId; setlist: SetlistItem[]; costume?: string;
   /** 투어 도시 수(기본 1) */ cities?: number;
   /** 같은 주 라이벌 공연이 있나(부르는 쪽이 넘김) */ rival?: boolean;
   /** 표가 안 팔릴 때 고른 것 */ rescue?: Rescue;
 }
 export interface ConcertResult {
+  program?:SetlistItem[];
+  encore?:string;
+  viewed?:boolean;
   tier: number; kind: ConcertKind; day: number; price: PriceId; cities: number; costume?: string; rescue?: Rescue;
   sell: number; /** 판 좌석(좌석 × 도시) · 실제 팔린 좌석(정수) */ seats: number; seatsSold: number; revenue: number;
   /** costume = 값을 아직 안 낸 의상값(이미 낸 것은 0, 중복 차감 없음) */
@@ -56,6 +62,7 @@ export function ownedSongs(s: GameState): OwnedSong[] {
   if (rec) out.push({ id: `debut:${rec.song}`, kind: 'debut', day: rec.day });
   const seen = new Set<number>();
   for (const p of s.team?.plans ?? []) if (p.comeback <= s.day && !seen.has(p.comeback)) { seen.add(p.comeback); out.push({ id: `title:${p.comeback}`, kind: 'title', day: p.comeback }); }
+  for(const a of s.albumShelf??[])if(a.day<=s.day&&!seen.has(a.day)){seen.add(a.day);out.push({id:'title:'+a.day,kind:'title',day:a.day})}
   for (const r of s.activity?.records ?? []) if (r.comeback <= s.day && !seen.has(r.comeback)) { seen.add(r.comeback); out.push({ id: `title:${r.comeback}`, kind: 'title', day: r.comeback }); }
   return out.sort((a, b) => a.day - b.day);
 }
@@ -103,7 +110,7 @@ export function checkPlan(s: GameState, R: Rules, p: ConcertPlan, o: ConcertOpts
   if (!Number.isInteger(p.day) || p.day < s.day + t.prepWeeks * 7) return 'day';
   const songs = new Set(ownedSongs(s).map((x) => x.id));
   if (!p.setlist.length) return 'no_songs';
-  if (p.setlist.some((x) => !songs.has(x.song) || x.members.some((m) => !s.members.some((y) => y.id === m)))) return 'setlist';
+  if (p.setlist.some((x) => !songs.has(x.song) || !x.members.length || x.members.some((m) => !s.members.some((y) => y.id === m)))) return 'setlist';
   if (p.costume !== undefined && (!productOf(o.products ?? [], p.costume) || !ownsCostume(s, p.costume))) return 'costume';
   return null;
 }
@@ -133,6 +140,7 @@ export function stageSkew(s: GameState, p: ConcertPlan): number {
 /** 표가 안 팔림 고르기를 하기 전의 판매율(0.2~1). */
 export function baseSell(s: GameState, R: Rules, p: ConcertPlan): number {
   const t = T(R, p.tier)!, S = R.concert.sell;
+  if(p.bookedSell!=null)return p.bookedSell;
   const v = S.base + (s.group.fandom - t.sellFandom) * S.perFandom + (s.group.opinion - S.opinionRef) * S.perOpinion
     + R.concert.price[p.price].sell - (p.rival ? S.rivalPenalty : 0);
   return clamp(v, S.min, S.max);
@@ -166,10 +174,10 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
   const costume = p.costume ? unbilledCost(s, p.costume) : 0; // 값을 이미 낸 의상은 0(중복 차감 없음)
   const cancelled = p.rescue === 'cancel' && isFlop(s, R, p);
   const sell = cancelled ? 0 : sellThrough(s, R, p);
-  const resc = p.rescue && !cancelled ? C.flop[p.rescue as 'discount' | 'invite'] : undefined;
+  const resc = p.rescue && p.rescue!=='cancel' && !cancelled ? C.flop[p.rescue as 'discount' | 'invite'] : undefined;
   const seats = t.seats * cities;
-  const seatsSold = cancelled ? 0 : Math.round(seats * sell);
-  const revenue = cancelled ? 0 : Math.round(seatsSold * (t.revenue / t.seats) * (fm?.revenue ?? 1) * C.price[p.price].revenue * (resc?.revenue ?? 1));
+  const seatsSold = cancelled ? 0 : Math.round(seats * (p.rescue==='invite'?baseSell(s,R,p):sell));
+  const revenue = cancelled || !t.seats ? 0 : Math.round(seatsSold * (t.revenue / t.seats) * (fm?.revenue ?? 1) * C.price[p.price].revenue * (resc?.revenue ?? 1));
   const base = cancelled ? Math.round(prep * C.flop.cancel.lossShare) : prep;
   const sp = C.costSplit;
   const rent = Math.round(base * sp.rent), production = Math.round(base * sp.production);
@@ -179,7 +187,13 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
   const profit = revenue - total;
   const memberPool = Math.round(Math.max(0, profit) * R.notebook.split.member);
   const shares = stageShares(s, p);
-  const memberShares = Object.fromEntries(Object.entries(shares).map(([id, w]) => [id, Math.round(memberPool * w)]));
+  const memberShares:Record<string,number>={};
+  let cumulative=0,paid=0;
+  for(const [id,w] of Object.entries(shares)){
+    cumulative+=w;
+    memberShares[id]=Math.round(memberPool*cumulative)-paid;
+    paid+=memberShares[id]!;
+  }
   const flop = cancelled || sell < C.result.mid.min;
   const band = sell >= C.result.high.min ? 'high' : sell >= C.result.mid.min ? 'mid' : 'low';
   let fandom = 0;
@@ -198,10 +212,14 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
 }
 
 /** 결산을 장부에 넣음: 잔고 · 팬덤 · 여론 · 체력 · 기록. 같은 공연(날 · 계단 · 종류)은 한 번만. 넣었으면 true. */
+import {noteMoney} from './ledger';
 export function applyConcert(s: GameState, R: Rules, p: ConcertPlan, o: ConcertOpts = {}): boolean {
   const c = ensureConcert(s);
   if (c.history.some((h) => h.day === p.day && h.tier === p.tier && h.kind === p.kind)) return false;
   const r = settleConcert(s, R, p);
+  noteMoney(s,r.revenue,'공연 매출','concert');
+  noteMoney(s,-r.cost.total,'공연 비용','concert');
+  noteMoney(s,-r.memberPool,'공연 정산','concert');
   s.company.balance += r.companyNet;
   s.group.fandom = clamp(s.group.fandom + r.fandom);
   s.group.opinion = clamp(s.group.opinion + r.opinion);
@@ -211,6 +229,9 @@ export function applyConcert(s: GameState, R: Rules, p: ConcertPlan, o: ConcertO
     const onStage = new Set(p.setlist.flatMap((x) => x.members));
     for (const m of s.members) if (onStage.has(m.id)) recordWear(s, R, { day: Math.min(r.day, s.day), member: m.id, costume: r.costume, stage: 'concert' }, o.products ?? []);
   }
+  r.program = p.setlist;
+  r.viewed=false;
+  if(p.encore)r.encore=p.encore;
   c.history.push(r);
   if (c.plan && c.plan.day === p.day && c.plan.tier === p.tier) delete c.plan;
   return true;

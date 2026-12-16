@@ -469,6 +469,11 @@ export function decidePersonal(s:GameState,R:Rules,id:string,approve:boolean){
   if(reviewOpen(s,R))reviewPersonal(s,R,id,approve,personalPublisher(s,R));
 }
 // 공개 시점의 확정 데이터만 쓴다. 생성한 글이 피드에서 밀려나도 published가 원본이다.
+export function announceShow(st:GameState,R:Rules,day:number,kind:string,status:string){
+  if(!feedOpen(st,R))return;
+  const text=[st.group.name,kind==='concert'?'콘서트':'팬미팅','DAY '+(day+1),status].filter(Boolean).join(' · ');
+  addPost(st,R,{at:abs(st),kind:'official',author:'official',photo:null,text,likes:likesFor(st,R,'official',1),lines:[],signal:null});
+}
 export function publishTeasers(st: GameState, R: Rules): number {
   if (!st.teasers || !feedOpen(st, R)) return 0;
   let count = 0;
