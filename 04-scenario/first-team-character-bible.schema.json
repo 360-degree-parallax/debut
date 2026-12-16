@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 3
+      "const": 4
     },
     "status": {
       "const": "proposal"
@@ -38,7 +38,12 @@
           "pleasure",
           "hook",
           "firstImpression",
-          "careerNote"
+          "careerNote",
+          "family",
+          "trainingMonths",
+          "competition",
+          "dailyLife",
+          "closeness"
         ],
         "properties": {
           "id": {
@@ -178,6 +183,30 @@
             "maxLength": 400
           },
           "careerNote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "trainingMonths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "competition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "dailyLife": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "closeness": {
             "type": "string",
             "minLength": 1,
             "maxLength": 400
