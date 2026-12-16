@@ -38,6 +38,7 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
   const finish = useRef(onEnd);
   finish.current = onEnd;
   const [final, setFinal] = useState(() => prefersReduced() || (kind === 'win' && !chart));
+  const [award, setAward] = useState(false);
   const label = (chart?.name ?? title) + (kind === 'win' ? ' 첫 1위' : ' 데뷔 확정');
   const advance = () => (final ? finish.current() : setFinal(true));
   useEffect(() => {
@@ -52,6 +53,7 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       return;
     }
     const audio = new AbortController();
+    let trophyVisible = false;
     const duration = kind === 'win' ? 13 : 12;
     let frame = 0,
       timer = 0,
@@ -85,6 +87,10 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       const tick = (now: number) => {
         const t = final ? duration : Math.min(duration, (now - start) / 1000);
         try {
+          if (!trophyVisible && kind === 'win' && t >= 7.8) {
+            trophyVisible = true;
+            setAward(true);
+          }
           draw(t);
         } catch {
           close();
@@ -140,7 +146,20 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       />
       <button
         type="button"
-        style="position:absolute;right:max(10px,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom,0px);min-height:44px;padding:0 8px;border:none;background:transparent;color:white;text-shadow:0 1px 4px black;font:600 13px var(--font-ko)"
+        style={{
+          position: 'absolute',
+          right: award ? '40%' : 'max(10px,env(safe-area-inset-right))',
+          bottom: award ? 'auto' : 'env(safe-area-inset-bottom,0px)',
+          top: award ? 'max(4px,env(safe-area-inset-top))' : 'auto',
+          minHeight: 44,
+          padding: '0 8px',
+          border: 'none',
+          borderRadius: 16,
+          background: '#100b238c',
+          color: 'white',
+          textShadow: '0 1px 4px black',
+          font: '600 13px var(--font-ko)',
+        }}
       >
         {final ? '닫기' : '건너뛰기'}
       </button>
