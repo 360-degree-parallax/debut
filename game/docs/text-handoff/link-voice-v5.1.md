@@ -22,7 +22,7 @@
 <a id="review-1216"></a>
 ## 2026-12-16 · 구 선톡 40편 검수
 
-[구 JSON 원문](https://github.com/360-degree-parallax/debut/blob/5bef113c7e0cde88fba52569257d297003aa9410/game/data/drafts/link-member-first-2026-12-13.json)의 첫말 40개와 선택 뒤 응답 80개를 대조했다. 아래 표는 구안의 편집 기록이다. **발송 가능한 원고는 이 표에서 가져오지 않는다.** [집필판 §06](../../../04-scenario/first-team-voice-v5.1.md)의 별도 승인본은 승재 8·태건 10·도하 12·준희 10편이다.
+[구 JSON 원문](https://github.com/360-degree-parallax/debut/blob/5bef113c7e0cde88fba52569257d297003aa9410/game/data/drafts/link-member-first-2026-12-13.json)의 첫말 40개와 선택 뒤 응답 80개를 대조했다. 아래 표는 구안의 편집 기록이다. **발송 가능한 원고는 이 표에서 가져오지 않는다.** 문서 상단에 연결된 집필판 §06의 별도 승인본은 승재 8·태건 10·도하 12·준희 10편이다.
 
 [인물 바이블](../../../04-scenario/first-team-character-bible.md)과 [집필 바이블](../../../04-scenario/scenario-writing-bible.md)을 우선한다. 준익 DB R-junik-001·002, E-junik-001·002에서는 여럿 앞에서 한 말과 개인톡에서 확인할 일을 나눠 읽었다. 사건과 가족사를 옮기지 않는다.
 
