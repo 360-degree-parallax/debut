@@ -163,10 +163,10 @@ export function StudioEvent({s,run,weekly=false}:{s:GameState;run:Run;weekly?:bo
   return weekly?<div class="ws" style={{flex:"none"}}>{card}</div>:card;
 }
 
-export function NightSummary({s,run,member,room,finish,pending,children,records}:{
+export function NightSummary({s,run,member,room,finish,pending,children,records,tutorialLink}:{
   run:Run;
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
-  pending:number;children:ComponentChildren;records:ComponentChildren;
+  pending:number;children:ComponentChildren;records:ComponentChildren;tutorialLink?:ComponentChildren;
 }) {
   const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'>();
   const close=()=>setSheet(undefined);
@@ -239,10 +239,12 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
           <button type="button" onClick={()=>setSheet('cash')}><small>오늘 자금　›</small><b class={tone(cash.total)}>{won(cash.total,true)}</b></button>
         </div>
         <button class="ra-line" onClick={()=>setSheet('records')}><span>{off?'개인 일정':'완료한 업무'}</span><b>{off?'보기':cards.length+'건'}　›</b></button>
+        {tutorialLink?<div class="ra-tutorial-link">{tutorialLink}</div>:<>
         {(pending>0||due.length>0||waiting)?<button class="ra-line" onClick={waiting&&!due.length&&pending<=1?()=>room(waiting):details}><span>확인할 연락·업무</span><b>{pending>0?pending+'건':due.length>0?'검수 '+due.length+'건':who?.name??'답장'}　›</b></button>:
           <div class="ra-line"><span>확인할 연락·업무</span><b>없음</b></div>}
         {story?<button class="ra-line" onClick={details}><span>퇴근 전 이야기 · 상세</span><b>읽기　›</b></button>:
           <button class="ra-line ra-subtle" onClick={details}><span>상세 보기</span><b>›</b></button>}
+        </>}
       </section>
     </div>)}
     <div class="ra-detail" hidden={!showDetails}>
@@ -287,6 +289,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
       </Sheet>}
     </>}
     {night.note&&<p>{night.note}</p>}
+    {showDetails&&tutorialLink}
     {children}
     <div class="ws-link"><small>내일 아침</small><p>{personalDay(s,s.day+1)?'개인 일정 · '+personal(s.day+1,'am'):night.goal.text}</p></div>
     </div>

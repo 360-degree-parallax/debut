@@ -136,3 +136,11 @@
  }
  .wrap.app .ws.night.ws-night-a .ra-money>button,.wrap.app .ws.night.ws-night-a .ra-money>div {min-height:43px}
 }
+
+/* 첫 LINK는 정산의 상세 기록이 아니라 현재 응답 가능한 안내다. */
+.wrap.app .ws-night-a .ra-tutorial-link{min-height:0;flex:none}
+.wrap.app .ws-night-a .ra-tutorial-link .t4-link{margin:0;padding:3px 0 0;border:0}
+.wrap.app .ws-night-a .ra-tutorial-link .t4-prev{font-size:11px;line-height:1.25;margin:0 0 3px}
+.wrap.app .ws-night-a .ra-tutorial-link .t4-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:0;margin:0;list-style:none}
+.wrap.app .ws-night-a .ra-tutorial-link .choice{min-height:44px;width:100%;padding:4px 6px}
+.wrap.app .ws-night-a .ra-tutorial-link .choice .c-label{font-size:11px}

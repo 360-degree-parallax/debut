@@ -1,3 +1,6 @@
+import {ShowDesk} from './ShowDesk';
+import {CareerDesk,CompanyDesk,ranks} from './OfficeDesk';
+import {upkeepPerMonth} from '../core/company-growth';
 import {Collection} from './ReleaseDesk';
 import { useBack } from './navigation';
 import { useTabs } from './kit';
@@ -44,7 +47,7 @@ const pct = (v:number,max:number) => Math.max(0,Math.min(100,100*v/Math.max(1,ma
 function Rail({value,max=100}:{value:number;max?:number}) {
   return <span class="tm-rail" aria-hidden="true"><i style={{width:pct(value,max)+'%'}}/></span>;
 }
-export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:Run;load:(g:GameState)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
+export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
   const [tab,select]=useState<Page>('그룹');
   const teamTabs=useTabs<Page>(tabs,tab,select);
   const [settings,show]=useState(false);
@@ -76,14 +79,14 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
           <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
           <SaveBox s={s} load={load} dev={dev}/>
           <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
-        </> : tab==='그룹'?<Group s={s} goMember={goMember} compare={()=>select('멤버')}/>:
+        </> : tab==='그룹'?<Group s={s} run={run} goMember={goMember} compare={()=>select('멤버')}/>:
           tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
-            pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
+            pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} run={run} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
       </div>
     </>}
   </section>;
 }
-function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=>void}) {
+function Group({s,goMember,compare,run}:{s:GameState;run:Run;goMember:PickMember;compare:()=>void}) {
   const g=todayGoal(s,R), debuted=isDebuted(s);
   const rank=tierNow(s,R), next=R.recognition.gates[rank+1];
   const goals=goalViews(s,R), visible=goals.filter(x=>!x.locked);
@@ -98,6 +101,7 @@ function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=
       <span>팬덤<b>{Math.round(s.group.fandom)}</b></span>
       <span>인지도<b>{rank+1}<small> / {R.recognition.gates.length}단계</small></b></span>
     </div>
+    <ShowDesk s={s} run={run}/>
     <Collection s={s}/>
     {s.naming?.fandomName&&<p>팬덤명　{s.naming.fandomName}</p>}
     <p class="tm-muted">{next?'인기 '+next.at+' 달성 시　'+RECOG_TEXT.doors[next.id]:RECOG_TEXT.allOpen}</p>
@@ -144,7 +148,7 @@ const vertex = (i:number,r:number) => {
   const a=i*2*Math.PI/5;
   return {x:100+Math.sin(a)*r,y:100-Math.cos(a)*r};
 };
-function Manager({s,goHome}:{s:GameState;goHome:()=>void}) {
+function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
   const areas=areaViews(s,R);
   const [index,pick]=useState(0);
   const area=areas[index]!;
@@ -158,10 +162,11 @@ function Manager({s,goHome}:{s:GameState;goHome:()=>void}) {
     <div class="tm-paper tm-pass">
       <div class="tm-line"><small>{s.company.name}</small><em>STAFF</em></div>
       <strong>{s.manager.name||'매니저'}</strong>
-      <div class="tm-line"><span>매니저　·　입사 {s.day+1}일째</span><i aria-hidden="true"/></div>
+      <div class="tm-line"><span>{ranks[s.career?.rank??"manager"]}　·　입사 {s.day+1}일째</span><i aria-hidden="true"/></div>
       <div class="tm-line"><small>{s.group.name||'담당 그룹'}</small><b>기력　{Math.round(s.manager.energy)}</b></div>
       <Rail value={s.manager.energy}/>
     </div>
+    <CareerDesk s={s} run={run}/>
     <div class="tm-line tm-heading"><b>매니저 역량</b><small>5단계</small></div>
     <div class="tm-chart">
       <svg viewBox="0 0 200 200" fill="none" stroke="#48484e" aria-hidden="true">
@@ -197,9 +202,10 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
     </div>
     <div class="tm-data">
       <span>잔고<b><Money v={funds.balance}/></b></span>
-      <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)}/></b></span>
+      <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)+upkeepPerMonth(s)}/></b></span>
       <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
     </div>
+    <CompanyDesk s={s} run={run}/>
     <CashFlow s={s}/>
     <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
     {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
