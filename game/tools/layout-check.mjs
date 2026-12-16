@@ -44,7 +44,7 @@ if (process.env.CI && !process.env.LAYOUT_SIZE) {
 }
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-res, .hm-hero, .hm-sechead button, .chat-ai-btn, .chat-ai-input, .ai-report';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-reward, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .chat-ai-btn, .chat-ai-input, .ai-report';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -129,7 +129,7 @@ async function fixedBars(page) {
     if (!bar || !hb.height) probs.push('공통 상단바 없음');
     if (bar) {
       if (hb.height !== 88) probs.push('상단바 높이 변경 '+hb.height);
-      for (const key of ['shop','note','res']) {
+      for (const key of ['menu','note','res']) {
         const box = bar.querySelector('[data-home-'+key+']')?.getBoundingClientRect();
         if (!box || box.height<44 || box.width<44 || box.right>hb.right+1 || box.bottom>hb.bottom+1) probs.push('상단바 버튼 확인 '+key);
       }
@@ -1352,10 +1352,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
-  // POST 통합 인계: SHOP은 HOME 윗줄 가방 단추로 여는 독립 창(.office-store), 출석은 SHOP 안 「출석」 줄에서
+  // UX 인계 02-shell: STORE는 하단 여섯째 탭(.pane-store), 출석은 STORE 안 「출석」 줄에서. 윗줄 스토어 입구는 없음
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
-  await page.locator('[data-home-shop]').click();
+  if (await page.locator('[data-home-shop]').count()) errs.push('윗줄 스토어 입구가 남음(하단 STORE와 중복)');
+  if (await page.locator('.mtabs button').count() !== 6) errs.push('하단 탭이 6개가 아님');
+  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
   await page.locator('.office-store .office-brand button').click();
   await page.waitForTimeout(60);
@@ -1386,9 +1388,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-sec').last().scrollIntoViewIfNeeded();
   await rec(await page.locator('.sh-pend').count() ? '상점(아래로 · 결제 준비 중)' : '상점(결제 준비 중 안 보임)');
   await shopTap('상점 아래');
+  await page.keyboard.press('Escape'); // 상품 확인창만 닫힘(STORE는 그대로)
+  await page.waitForTimeout(60);
+  if (await page.locator('.product-confirm[open]').count()) errs.push('상품 확인창: Esc로 안 닫힘');
+  if (!(await page.locator('.pane-store').isVisible())) errs.push('상품 확인창을 닫았더니 STORE까지 닫힘');
   await page.locator('.sh-back').click(); // 닫기
   await page.waitForTimeout(60);
-  if (await page.locator('dialog.office-store[open]').count()) errs.push('SHOP: 닫기를 눌러도 창이 남음');
+  if (await page.locator('.pane-store').isVisible()) errs.push('SHOP: 닫기를 눌러도 판이 남음');
   // DEC-146 나이 확인(TEAM → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
@@ -1404,10 +1410,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
   // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
-  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바를 유지한다.
-  await page.locator('[data-home-shop]').click();
+  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바 · 하단 STORE 탭을 유지한다.
+  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 스토어 → 상점' : '윗줄 스토어 → 상점(안 열림)');
+  await rec(await page.locator('.sh-sec').count() === 4 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
   await page.locator('.sh-back').click();
   await page.locator('.sb-vg').click();
   await page.locator('.vg-card .ghost').first().click();
@@ -1428,14 +1434,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('[data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   }
-  // DEC-148 ③ 앱 열 때 출석 팝업(?attendpop · 날짜를 하루 뒤로 해 출석 전 상태): 다시 열면 한 번 뜸
+  // 첫 접속 출석 창은 없앰(사용자 확정 2026-12-16): 예전 ?attendpop 주소로 열어도 창이 뜨지 않아야 함
   await page.goto(URL_ + '?dev&attendpop&today=2026-12-30');
   await page.waitForTimeout(300);
-  await rec(await page.locator('.modal .sh-cal').count() ? '앱 열 때 출석 팝업' : '앱 열 때 출석 팝업(안 뜸)');
-  await shopTap('앱 열 때 출석 팝업');
-  await page.locator('.modal .sh-back').click();
-  await page.waitForTimeout(60);
-  if (await page.locator('.modal .sh-cal').count()) errs.push('출석 팝업: 닫아도 남음');
+  await rec(await page.locator('.modal .sh-cal').count() === 0 ? '앱 열 때 출석 창 없음' : '앱 열 때 출석 창(없어야 함)');
+  if (await page.locator('.modal .sh-cal').count()) errs.push('출석 창이 첫 접속에 자동으로 뜸');
   await page.goto(URL_ + '?dev&seed=12345');
   await page.waitForTimeout(100);
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();

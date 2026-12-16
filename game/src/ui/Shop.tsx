@@ -17,15 +17,16 @@ function useReveal(selected: string | null) {
   return ref;
 }
 
-function TicketDetail({close,children}:{close:()=>void;children:ComponentChildren}) {
+/** 상품 확인창(공통): 대화권 · 패스가 같은 모양. 확인창만 팝업이고 닫으면(취소 · 뒤로 가기 한 번 · Esc) 상품 목록과 위치가 그대로. */
+function ProductConfirm({title,close,children}:{title:string;close:()=>void;children:ComponentChildren}) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=ref.current!;
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog class="ds-info ticket-detail" aria-label="LINK 대화권" ref={ref} onClose={close}>
-    <strong>LINK 대화권</strong>
+  return <dialog class="ds-info ticket-detail product-confirm" aria-label={title} ref={ref} onClose={close}>
+    <strong>{title}</strong>
     {children}
     <button onClick={()=>ref.current?.close()}>닫기</button>
   </dialog>;
@@ -42,7 +43,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
   const [panel,setPanel] = useState('');
   const [notice,setNotice] = useState('');
   const details = useReveal(panel);
-  useBack('chat',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
+  useBack('store',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
   if (localCalendar) return <Attendance back={() => setLocalCalendar(false)} backLabel="SHOP"/>;
   const {view,total} = attendancePreview(w,date,WR);
   const active = passActive(w,date);
@@ -81,7 +82,8 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
         const n = commit(x => claimPass(x,todayStr(),WR));
         if (n) setNotice('패스 대화권 '+n+'장을 받았어요.');
       }}>{daily?'오늘 대화권 '+daily+'장 받기':'오늘 패스 대화권 수령 완료'}</button>}
-      {panel===tier && <div ref={details} class="ds-info">
+      {panel===tier && <ProductConfirm title={(gold?'골드':'실버')+' 매니저 패스'} close={()=>setPanel('')}>
+        <p>{WR.passDays}일 · {won(price)}</p>
         <p>구매 즉시 무상 대화권 {buy}장을 받아요. 구매일부터 {WR.passDays}일 동안 매일 {perDay}장씩 모두 받으면 총 {maximum}장이에요.</p>
         <p>출석할 때 일일분도 함께 받아요. 스토어에서 먼저 받았다면 출석 보상만 지급돼요.</p>
         {gold && <p>패스 이용 중 배속을 선택할 수 있어요. 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 활력 {VR.passCap/2}씩 받아요.</p>}
@@ -91,7 +93,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
           commit(x => buyPass(x,todayStr(),WR,tier));
           setPanel(''); setNotice('시험 지급 · 대화권 +'+buy+'장');
         }}>{T.dev} · {gold?'골드':'실버'} {WR.passDays}일</button>}
-      </div>}
+      </ProductConfirm>}
     </div>;
   };
   return <div class="sh-page sh-shop store146">
@@ -130,13 +132,13 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
             <span class="mut">{pack.bonus?<>{pack.amount}장 + <em>보너스 {pack.bonus}장</em></>:'기본 '+pack.amount+'장'}</span>
             <span class="line">{won(pack.price)}<span class="arrow">›</span></span>
           </button>)}</div>
-        {WR.chatPacks.filter(p => p.id===panel).map(p => <TicketDetail key={p.id} close={()=>setPanel('')}>
+        {WR.chatPacks.filter(p => p.id===panel).map(p => <ProductConfirm title="LINK 대화권" key={p.id} close={()=>setPanel('')}>
           <p>{p.amount+p.bonus}장 · {won(p.price)}</p>{pending}
           {dev && <button class="collect" onClick={() => {
             commit(x => grant(x,'chat',p.amount+p.bonus,'시험 지급 '+p.id,todayStr(),WR));
             setPanel('');
           }}>{T.dev} +{p.amount+p.bonus}장</button>}
-        </TicketDetail>)}
+        </ProductConfirm>)}
       </div>}
       {shelf==='look' && <Wardrobe/>}
       </div>

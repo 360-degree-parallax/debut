@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
 // Keep leaves inactive services mounted. Only the foreground service owns Back.
-type Scope = 'today'|'chat'|'pulse'|'mail'|'me'|'note'|'overlay';
+type Scope = 'today'|'chat'|'pulse'|'mail'|'me'|'note'|'store'|'overlay';
 type Layer = { scope:Scope; depth:number; back:()=>void };
 const layers = new Set<Layer>();
 let service = 'today';

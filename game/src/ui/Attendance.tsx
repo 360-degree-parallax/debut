@@ -5,6 +5,7 @@ import rosterSeeds from '../../data/roster-seeds.json';
 import { attendLine, attendMember, attendThanks } from '../core/attend-member';
 import { render } from '../text/josa';
 import { portraitUrl } from './Face';
+import { GiftIcon } from './GiftIcon';
 import { WR, adWaitSeconds, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
 import './shop.css';
 import './store-front.css';
@@ -90,19 +91,20 @@ function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
           {Array.from({length:v.firstWeekday},(_,i) => <span key={i} aria-hidden="true"/>)}
           {v.cells.map(c => {
             const count = c.today ? base + bonus : c.reward.chat;
-            const label = c.checked ? T.checked : c.missed ? T.missed : '대화권 '+count+'장';
+            const unclaimed = c.today && !c.checked;
+            const label = c.checked ? T.checked : c.missed ? T.missed : (unclaimed ? '오늘 받을 수 있는 ' : '')+'대화권 '+count+'장';
             return <span role="listitem" key={date.slice(0,7)+'-'+c.day} aria-current={c.today?'date':undefined}
               aria-label={c.day+'일 '+label+(c.milestone?' 보너스 날':'')}
-              class={['datebox sh-day',c.milestone?'extra':'',c.checked?'done on':c.missed?'lost':'',c.today?'now':''].join(' ')}>
+              class={['datebox sh-day',c.milestone?'extra':'',c.checked?'done on':c.missed?'lost':'',c.today?'now':'',unclaimed?'unclaimed':''].join(' ')}>
               <b>{c.day}</b>
-              {c.checked ? <span class="seal">✓</span> : c.missed ? '–' : <span class="reward">+{count}</span>}
+              {c.checked ? <span class="seal">✓</span> : c.missed ? '–' : <span class="reward">{unclaimed && <GiftIcon size={12}/>}+{count}</span>}
             </span>;
           })}
         </div>
         <div class="key"><span><i/>오늘</span><span>✓ 출석</span><span>– 미출석</span><span><i/>보너스 +{WR.milestoneChat}장</span></div>
       </section>
       <div class={'attreward'+(got !== null?' sh-got':'')} role="status">
-        <div class="line"><strong>{v.todayDone?T.got:'오늘 받을 대화권'}</strong>
+        <div class="line"><strong><GiftIcon size={18}/>{v.todayDone?T.got:'오늘 받을 대화권'}</strong>
           <b class="amount">+{total}장</b>
         </div>
         <div class="mut">기본 {WR.attendChat}장

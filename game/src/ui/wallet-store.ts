@@ -2,7 +2,7 @@
 // 엔진(core/wallet.ts)은 시계를 안 읽으므로 오늘 날짜(YYYY-MM-DD)는 여기서 만들어 넘긴다.
 import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
-import { attendState, newWallet, parseWallet, type Wallet } from '../core/wallet';
+import { attendancePreview, attendState, dailyDue, newWallet, parseWallet, type Wallet } from '../core/wallet';
 import type { Badge } from './badges';
 
 const KEY = 'debut-wallet';
@@ -56,8 +56,13 @@ export function useWallet(): Wallet {
   return getWallet();
 }
 
-/** 사무실 탭 점: 오늘 출석을 안 했으면(정보 점, 숫자 없음). */
-export const attendBadge = (w: Wallet): Badge => (attendState(w, todayStr(), WR).todayDone ? null : { kind: 'dot' });
+/** 오늘 받을 수 있는 대화권(출석 + 패스 일일분). 이미 다 받았으면 0. 출석과 패스분을 한 번씩만 센다. */
+export function pendingReward(w: Wallet, date = todayStr()): number {
+  const view = attendState(w, date, WR);
+  return view.todayDone ? dailyDue(w, date, WR) : attendancePreview(w, date, WR).total;
+}
+/** STORE 탭 · 메뉴 점: 오늘 받을 보상이 있으면(정보 점, 숫자 없음). */
+export const attendBadge = (w: Wallet): Badge => (pendingReward(w) > 0 ? { kind: 'dot' } : null);
 
 /** 출석 광고 자리의 기다림 초. 자동 시험(webdriver) · 개발 모드(?dev)에서는 0 — 화면 검사가 빠르게. 실제 광고 SDK는 아직 없음. */
 export function adWaitSeconds(): number {
