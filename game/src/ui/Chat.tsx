@@ -45,6 +45,8 @@ import './chat.css';
 import { Clock } from './num';
 import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
 import { LinkCard } from './LinkCard';
+import { LinkPreview } from './LinkPreview';
+import { useWide } from './link-wide';
 import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
@@ -70,11 +72,12 @@ export { waitingCount as chatWaiting } from '../core/chat';
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
 export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [tab, setTab] = useState<LinkTab>(s.day===0||saturdayMorning(s)||sundayEvening(s)||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 새 연락(link-home-profile §3-1)
+  const [tab, setTab] = useState<LinkTab>(s.day===0||saturdayMorning(s)||sundayEvening(s)||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 사진첩(새 연락은 대화 탭 위쪽 묶음)
+  const [preview, setPreview] = useState<string | null>(null); // 새 연락 미리보기(읽음 처리 없음)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
-  useEffect(() => { if (want) { setRoom(want.room); setCard(null); setFromHome(!!want.home); } }, [want?.n]);
-  useEffect(() => { if (reset) { setRoom(null); setCard(null); setFromHome(false); } }, [reset]);
+  useEffect(() => { if (want) { setRoom(want.room); setCard(null); setPreview(null); setFromHome(!!want.home); } }, [want?.n]);
+  useEffect(() => { if (reset) { setRoom(null); setCard(null); setPreview(null); setFromHome(false); } }, [reset]);
   const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   useEffect(()=>{
     if(saturdayMorning(s)&&!lunchThread(s))run(startLunch);
@@ -85,7 +88,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const cardEl = card && isMember(s, card)
     ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
     : null;
-  const linkTabs=useTabs<LinkTab>(['friends','chats','fresh'],tab,setTab);
+  const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab,setTab);
+  const wide=useWide();
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
   const [closedIntro,closeIntro]=useState('');
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
@@ -96,31 +100,49 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   }}/>;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
-  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
+  const roomOk = !!room && (room !== 'group' || !groupLocked);
+  if (roomOk && !wide) return <><Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
+  const openPreview = (id: string) => { setPreview(id); setRoom(null); };
+  const enter = (id: string) => { setPreview(null); setRoom(id); }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
+  const drop = () => { run((x) => act.chat.dismissJunk(x)); setPreview(null); };
+  const previewEl = preview ? <LinkPreview s={s} id={preview} embedded={wide} onClose={() => setPreview(null)} onOpen={() => enter(preview)} onDelete={drop} /> : null;
+  if (previewEl && !wide) return <section class="phone pane pane-chat chat chat-in">{previewEl}</section>;
+  const picked = tab === 'friends' ? card : roomOk ? room : preview;
+  const split = wide && tab !== 'gallery';
+  const list = (
+    <LinkList s={s} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked}
+      groupLock={groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+  );
+  const detail = tab === 'chats'
+    ? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
+      : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
+    : <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
-    <section class="phone pane pane-chat chat">
+    <section class={`phone pane pane-chat chat${split ? ' lk-wide' : ''}`}>
       <div class="chat-top">
         <h2>LINK</h2>
         <LinkTickets s={s}/>
       </div>
       <LinkTabs s={s} tabProps={linkTabs.button} />
-      <div class="ds-list-panel" {...linkTabs.panel()}>
+      <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
+        <div class="lk-listpane">
         {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} onClick={()=>closeIntro('')}>
           <span class="chat-name">{introRoom==='group'?intro.chapter:'첫 개인 메시지'}</span>
           <span class="chat-prev">이어서 읽기</span>
         </button>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
-      {open && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
+      {open && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)}에게 다시 걸기로 했다.
           <button onClick={() => run((x) => act.chat.answer(x))}>다시 걸기</button>
         </p>
       )}
-      <LinkList s={s} tab={tab} openRoom={setRoom} openCard={setCard}
-        groupLock={groupLocked ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+        {list}
+        </div>
+        {split && <div class="lk-detail" data-lk-detail>{detail}</div>}
       </div>
       {cardEl}
     </section>

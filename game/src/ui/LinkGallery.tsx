@@ -66,3 +66,8 @@ export function LinkGallery(){
     </dialog>
   </li>;
 }
+
+/** 사진첩 탭(임시: D 단계에서 새 사진첩으로 교체). */
+export function LinkGalleryTab({s}:{s:{day:number}}){
+  return <ul class="chat-rooms lk-list" data-lk-list="gallery">{s.day>=7 && <LinkGallery/>}</ul>;
+}
