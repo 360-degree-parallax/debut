@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEBUT · 이벤트 편성 DB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#29243e;font:15px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1280px;padding:clamp(14px,3vw,44px);margin:auto}header{background:linear-gradient(110deg,#ede2ff,#fff5fa 52%,#d3f8fb);padding:26px;border-radius:24px}small,.key{font:600 12px/1.6 ui-monospace,monospace;color:#694b9b}h1,h2,p{margin:4px 0}h1{letter-spacing:-.05em;font-size:clamp(26px,4vw,46px)}h2{font-size:21px}nav,section{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}input,button,select{background:white;border:1px solid #e1dcee;padding:10px 13px;font:inherit;color:inherit;border-radius:12px;max-width:100%;min-width:0}select,input{flex:1 1 145px}button,summary,select{cursor:pointer}button:hover,button.on{background:#533695;color:white}#bar{display:flex;align-items:center;justify-content:space-between}article,details{background:white;border-radius:16px;padding:16px;margin:9px 0}summary{font-weight:650}p{color:#5c546f}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:10px}article{margin:0;display:flex;flex-direction:column;gap:6px}article button{text-align:left;padding:0;border:0;font-size:17px;font-weight:700;color:#392864}article button:hover{background:none;color:#6c4fc0;text-decoration:underline}article footer{margin-top:auto;font-size:13px;color:#676176}dialog{width:min(680px,96vw);max-height:90dvh;border:0;border-radius:22px;padding:20px;background:#f8f7fc;color:inherit}dialog::backdrop{background:#18102b96}dialog nav{margin-top:0;position:sticky;top:-20px;padding:10px 0;background:#f8f7fc;justify-content:space-between}dialog a{color:#5c429b}ol{padding-left:24px}li{padding:5px}pre{font:13px/1.6 monospace;white-space:pre-wrap;word-break:break-all}strong{color:#6246ab}#units button{font-size:14px}#more{margin:18px auto;width:100%}#notice{font-size:13px}label{display:flex;gap:6px;align-items:center}label input{flex:none}
+</style>
+<main><header><small>DEBUT　 /　 EVENT INDEX　 02</small><h1>이벤트 편성 DB</h1><p id="total"></p><p id="notice">원고와 업무, 결과를 각각 센 수치야. 각 항목에서 조건과 연결 기록을 확인할 수 있어.</p></header>
+<nav id="units"></nav>
+<section><input id="q" type="search" placeholder="ID · 제목 · 조건" aria-label="검색"><select id="route" aria-label="진행 경로"></select><select id="group" aria-label="분류"></select><select id="cast" aria-label="인물"></select><select id="period" aria-label="시기"></select><button id="reset">초기화</button></section>
+<details><summary>시기와 경로를 읽는 법</summary><p>입사 첫날은 DAY 1, 실제 데뷔일은 +0일이야. 데뷔 월별 필터는 날짜가 명시된 첫 후보일만 보여 줘. 일정·재적·선택·성공 여부에 따라 실제 발생은 달라져.</p><p>진행 경로는 탐색용 분류야. 관련 ID는 조건과 소재를 함께 살펴볼 때 사용해. 모든 연결을 완료해야 한다는 의미는 없어. 인물 필터는 데이터에 명시된 멤버를 기준으로 해. 상황에 따라 배정되는 배역은 원본에서 확인해.</p><p>선택지, 지연과 조건식은 원본에 명시된 범위까지 표시해. 미확정 개인 서사와 CG 후보는 집계에서 제외했어.</p></details>
+<section id="bar"><strong id="count" role="status"></strong><label><input type="checkbox" id="only">연결 있는 항목만</label></section>
+<div id="grid"></div><button id="more">더 보기</button></main>
+<dialog id="dlg"><nav><button id="back">← 이전 항목</button><button id="close">닫기</button></nav><div id="body"></div></dialog>
+<script type="application/json" id="data">DATAHERE</script>
+<script>
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),all=db.live,idx=new Map(all.map(x=>[x.id,x])),reverse=new Map(all.map(x=>[x.id,[]]))
+const names={T01:'표승재',T02:'진태건',T03:'남도하',T20:'안준희'},esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const human=s=>String(s).replace(/T01|T02|T03|T20/g,k=>names[k]),cast=x=>human(x.cast.join(' · ')),uniq=k=>[...new Set(all.map(x=>x[k]))]
+for(const x of all){for(const r of x.refs) reverse.get(r).push(x.id)}
+const months=x=>Math.floor(x.offset/db.month)+1
+let unit='',limit=48,stack=[]
+$('total').textContent=all.length+'개 항목　 /　 '+uniq('group').length+'개 분류　 /　 '+all.reduce((n,x)=>n+x.refs.length,0)+'개 연결'
+function select(id,label,items){$(id).replaceChildren(new Option(label,''));for(const [v,t] of items)$(id).add(new Option(t,v))}
+for(const k of ['route','group'])select(k,k==='route'?'모든 진행 경로':'전체 분류',uniq(k).sort().map(v=>[v,v]))
+select('cast','멤버 지정',Object.entries(names))
+select('period','모든 시기',[['start','입사일 기준 조건'],['deb','데뷔일 기준 조건'],...['데뷔 전','데뷔 후','준비·활동기','컴백 준비','활동기','공백기','주간','주말','월말','생일 아침','조건 발생','졸업'].map(v=>[v,v]),...Array.from({length:24},(_,i)=>['m'+(i+1),'첫 후보 · '+(i+1)+'개월차'])])
+function period(x,k){if(!k)return true;if(k==='start')return !!x.day;if(k==='deb')return x.offset!=null;if(k[0]==='m')return x.offset!=null&&months(x)===+k.slice(1);if(k==='데뷔 후')return x.offset!=null||['활동기','준비·활동기','컴백 준비','공백기','졸업','데뷔 후'].includes(x.period);if(k==='활동기'||k==='컴백 준비')return x.period===k||x.period==='준비·활동기';return x.period===k}
+function btn(id,label){return '<button data-row="'+esc(id)+'">'+esc(label)+'</button>'}
+function tags(x){return '<small>'+esc(x.group)+'　/　'+esc(x.id)+'</small>'}
+function when(x){return esc(x.period)+(x.day&&!x.period.startsWith('DAY')?' · DAY '+(x.day[0]+1)+'부터':'')}
+const hay=all.map(x=>(JSON.stringify(x)+' '+cast(x)).toLowerCase())
+function render(){
+ const q=$('q').value.trim().toLowerCase(),rows=all.filter((x,i)=>(!unit||x.unit===unit)&&['route','group'].every(k=>!$(k).value||$(k).value===x[k])&&(!$('cast').value||x.cast.includes($('cast').value))&&period(x,$('period').value)&&(!$('only').checked||x.refs.length+reverse.get(x.id).length)&&hay[i].includes(q))
+ $('count').textContent=rows.length+'개 일치'
+ $('units').innerHTML=['',...uniq('unit')].map(k=>'<button data-unit="'+k+'" class="'+(unit===k?'on':'')+'">'+(k||'전체')+' '+all.filter(x=>!k||x.unit===k).length+'</button>').join('')
+ $('grid').innerHTML=rows.slice(0,limit).map(x=>'<article>'+tags(x)+btn(x.id,x.title)+'<strong>'+when(x)+'</strong><p>'+esc(human(x.condition))+'</p><footer>'+esc(cast(x))+'　연결 '+(x.refs.length+reverse.get(x.id).length)+'</footer></article>').join('')||'<p>조건에 맞는 항목이 없어. 필터를 초기화해 봐.</p>'
+ $('more').hidden=limit>=rows.length
+}
+const source=(p,line)=>'<a target="_blank" rel="noopener" href="https://github.com/360-degree-parallax/debut/blob/main/game/'+esc(p)+(line?'#L'+line:'')+'">'+esc(p)+'</a>'
+function path(v){
+ if(typeof v==='string')return esc(v)
+ const {id,ch,label,options,delay,expire,step,...conditions}=v
+ return '<b>'+esc([id,step,ch,label].filter(Boolean).join(' · '))+'</b>'+(delay!=null?'　+'+esc([delay].flat().join('~'))+'일':'')+(expire!=null?'　응답 '+esc(expire)+'일':'')+(Object.keys(conditions).length?'<p>'+esc(human(JSON.stringify(conditions)))+'</p>':'')+(options?'<ul>'+options.map(o=>'<li>'+path(o)+'</li>').join('')+'</ul>':'')
+}
+function detail(id){
+ let x=idx.get(id);if(!x)return
+ const links=(caption,ids)=>ids.length?'<b>'+caption+'</b><section>'+ids.map(k=>btn(k,k+' · '+idx.get(k).title)).join('')+'</section>':''
+ $('body').innerHTML=tags(x)+'<h2>'+esc(x.title)+'</h2><strong>'+when(x)+'</strong><p>'+esc(x.route+'　'+cast(x))+'</p><article>'+esc(human(x.condition))+(x.follow?'<p>'+esc(x.follow)+'</p>':'')+'</article>'+(x.paths.length?'<h3>진행과 선택</h3><ol>'+x.paths.map(z=>'<li>'+path(z)+'</li>').join('')+'</ol>':'')+links('참조하는 항목',x.refs)+links('여기서 이어서 볼 항목',reverse.get(id))+'<details><summary>전체 조건과 원본 키</summary><pre>'+esc(JSON.stringify(x,null,2))+'</pre></details>'+[...new Set([x.src,x.engine,x.related,x.calendar].filter(Boolean))].map(p=>source(p,p===x.engine?x.line:null)).join('<br>')
+ $('back').disabled=stack.length<2;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0
+}
+document.addEventListener('click',e=>{let {unit:k,row:id}=e.target.dataset;if(k!==undefined){unit=k;limit=48;render()}if(id){stack.push(id);detail(id)}})
+$('back').onclick=()=>{stack.pop();detail(stack.at(-1))}
+$('close').onclick=()=>$('dlg').close();$('dlg').onclose=()=>stack=[]
+for(const k of ['q','group','route','period','cast','only'])$(k).oninput=()=>{limit=48;render()}
+$('reset').onclick=()=>{for(const k of ['q','group','route','period','cast'])$(k).value='';$('only').checked=false;unit='';limit=48;render()}
+$('more').onclick=()=>{limit+=48;render()};render()
+</script></html>
