@@ -332,9 +332,7 @@
   .vn.sl.vn-cinema .vn-choices :is(.choice,.opt) :is(.fw-sub,.fx,.small,.muted,.pct,.st-reward,.fw-skill,.sl-tags span){color:var(--fl-plum-2)}
   .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button):enabled:is(:hover,:focus-visible){background:var(--fl-lilac)}
   .vn.sl.vn-cinema button:focus-visible{outline:2px solid var(--fl-mint);outline-offset:2px}
-  .vn.sl.vn-cinema .vn-choices .meet-profiles{background:var(--fl-surface);border:var(--fl-surface-edge);padding:0 8px;border-radius:12px;text-shadow:none}
-  .vn.sl.vn-cinema .meet-profiles :is(span,button){color:var(--fl-plum)}
-  .vn.sl.vn-cinema .meet-profiles button:hover{background:var(--fl-lilac)}
+  .vn.sl.vn-cinema[data-scene="d1.meet"] .meet-profiles{display:none}
   .vn.sl.vn-cinema[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice{background:var(--fl-violet)}
   .vn.sl.vn-cinema[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice .c-label{color:var(--fl-pearl)}
   .vn-cinema .sl-base:has(.pro-field) .vn-choices{background:var(--fl-plum);border-radius:16px;padding:14px}
