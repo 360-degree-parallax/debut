@@ -313,7 +313,7 @@ describe('말풍선 · 표정', () => {
 
 describe('저장', () => {
   it('판 번호 7(DEC-138) · link 칸이 없는 옛 저장도 정상으로 이어진다', () => {
-    expect(SAVE_VERSION).toBe(13);
+    expect(SAVE_VERSION).toBe(14);
     const st = rich();
     const old = deserialize(serialize(st));
     old.link = undefined; // 이 칸이 없던 옛 저장

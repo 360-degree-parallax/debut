@@ -39,6 +39,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   11: (s) => ({ ...s, version: 12 }),
   // 12 → 13: LINK 사진첩(GameState.gallery)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
   12: (s) => ({ ...s, version: 13 }),
+  // 13 → 14: 후속 과제 엔진(producing · teasers · albumShelf · concert · costumes · soloCareer · career · facilities)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  13: (s) => ({ ...s, version: 14 }),
 };
 
 export function serialize(st: GameState): string {
