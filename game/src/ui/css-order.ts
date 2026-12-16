@@ -83,4 +83,5 @@ import './office-desk.css';
 import './shell.css';
 import './operations.css';
 import './service-clear.css';
+import './photo-home.css';
 import './call.css';
