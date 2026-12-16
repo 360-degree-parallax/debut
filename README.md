@@ -64,5 +64,5 @@ npm run dev
 ## 지난 기준 (참고)
 - 2026-12-11 통합 기준본(전면 수정 전 스냅샷): [current-baseline](00-overview/current-baseline-2026-12-11.md)
 - 옛 서바이벌판(PROJECT : BLOOM, DEC-076으로 이벤트용 보류): [04-scenario/bloom-archive/](04-scenario/bloom-archive/README.md)
-- 2026-12-11 BM 안(블룸 기준, 회차/시즌 패스 · LINK 대화권 V5): [bloom-bm-pricing](02-product/bloom-bm-pricing.md) — 매니저판 BM은 [초안](07-ideation/bm-manager-draft-2026-12-13.md)(결정 전)
+- [매니저판 BM 검토](07-ideation/bm-management-chat-2026-12-13.md) · [LINK 대화권의 산정 근거](02-product/bloom-bm-pricing.md) · [실제 지급 설정](game/config/rules.json)
 - 전략 재평가 · 리뷰: [strategy-update](00-overview/strategy-update-2026-12-10.md) · [review](00-overview/review-2026-12-10.md) · [매출 모델](05-validation/revenue-model.md)
