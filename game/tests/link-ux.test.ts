@@ -5,6 +5,11 @@ import { act, newTestGame } from '../src/game';
 import { linkLists, linkTabBadge, previewLines } from '../src/ui/link-rooms';
 import { chatTabCount } from '../src/ui/LinkHome';
 import { clearDrafts, currentChoice, getDraft, isCommitEnter, sendDraft, setDraft, type Choice } from '../src/ui/link-drafts';
+import { GALLERY, galleryDef, galleryItems, photoId, syncGallery } from '../src/ui/gallery-defs';
+import { toggleHeart } from '../src/core/gallery';
+import { attachment } from '../src/ui/link-frames';
+import { deserialize, serialize } from '../src/core/save';
+import { SAVE_VERSION } from '../src/core/model';
 import type { GameState } from '../src/core/model';
 import rooms_src from '../src/ui/link-rooms.ts?raw';
 import home_src from '../src/ui/LinkHome.tsx?raw';
@@ -115,5 +120,71 @@ describe('답장 초안 · 보내기', () => {
     expect(isCommitEnter({ key: 'Enter', keyCode: 229 })).toBe(false);
     expect(isCommitEnter({ key: 'Enter', repeat: true })).toBe(false);
     expect(isCommitEnter({ key: 'a' })).toBe(false);
+  });
+});
+
+describe('사진첩', () => {
+  const photoThread = (room: string, tpl: string, at: number, vars: Record<string, string> = {}) => ({
+    id: `p-${tpl}-${room}`, kind: 'member' as const, room, tpl, members: [room], at,
+    lines: [{ at, from: room, text: '사진', kind: 'photo' as const, meta: '' }], turn: -1, status: 'read' as const, read: true, chosen: [], vars,
+  });
+  const world2 = () => {
+    const st = newTestGame(41);
+    const ch = ensureChat(st);
+    const [a] = st.members;
+    return { st, ch, id: a!.id };
+  };
+  it('받은 것만 목록에 있고 미획득은 보이지 않음 · 얻은 순', () => {
+    const { st, ch } = world2();
+    expect(galleryItems(st)).toEqual([]);
+    ch.threads.push(photoThread('T01', 'lf_cat', 100), photoThread('T02', 'mem_rest', 50));
+    syncGallery(st);
+    expect(galleryItems(st).map((x) => x.id)).toEqual(['live:tea:T02', 'live:cat:T01']);
+    expect(GALLERY.length).toBeGreaterThan(galleryItems(st).length); // 정의가 더 많아도 안 얻은 것은 안 나옴
+    expect(galleryItems(st).every((x) => st.gallery?.[x.id])).toBe(true);
+  });
+  it('최초 획득 시점은 다시 동기화해도 덮이지 않음', () => {
+    const { st, ch } = world2();
+    ch.threads.push(photoThread('T01', 'lf_cat', 100));
+    syncGallery(st);
+    const first = st.gallery!['live:cat:T01']!.at;
+    ch.threads[0]!.lines[0]!.at = 90;
+    syncGallery(st); syncGallery(st);
+    expect(st.gallery!['live:cat:T01']!.at).toBe(first);
+    expect(first).toBe(100);
+  });
+  it('하트: 켜고 끄기 · 하트 필터 · 얻지 않은 장면은 하트 불가 · 인물/그룹 필터', () => {
+    const { st, ch } = world2();
+    ch.threads.push(photoThread('T01', 'lf_cat', 100), photoThread('T02', 'mem_rest', 120));
+    syncGallery(st);
+    expect(toggleHeart(st, 'live:cat:T03')).toBe(false);
+    expect(st.gallery!['live:cat:T03']).toBeUndefined();
+    expect(toggleHeart(st, 'live:cat:T01')).toBe(true);
+    expect(galleryItems(st, { kind: 'heart' }).map((x) => x.id)).toEqual(['live:cat:T01']);
+    expect(galleryItems(st, { kind: 'who', who: 'T02' }).map((x) => x.id)).toEqual(['live:tea:T02']);
+    expect(galleryItems(st, { kind: 'group' })).toEqual([]);
+    expect(toggleHeart(st, 'live:cat:T01')).toBe(false); // 마지막 하트 해제 → 하트 필터는 빈 목록
+    expect(galleryItems(st, { kind: 'heart' })).toEqual([]);
+  });
+  it('저장 슬롯이 달라도 하트가 새지 않음 · 저장 → 복원하면 그대로', () => {
+    const a = world2(); const b = world2();
+    a.ch.threads.push(photoThread('T01', 'lf_cat', 100));
+    syncGallery(a.st); toggleHeart(a.st, 'live:cat:T01');
+    expect(b.st.gallery).toBeUndefined();
+    const back = deserialize(serialize(a.st));
+    expect(back.gallery).toEqual(a.st.gallery);
+    expect(back.version).toBe(SAVE_VERSION);
+  });
+  it('원화 모음은 만나지 않은 인물이면 열리지 않음(DAY 8 이후여도)', () => {
+    const { st } = world2();
+    st.day = 20;
+    syncGallery(st);
+    expect(galleryItems(st).some((x) => x.id.startsWith('cast:'))).toBe(false);
+  });
+  it('받은 사진 연결은 기존 첨부 규칙(attachment)과 같은 그림을 가리킴', () => {
+    for (const [tpl, from] of [['lf_cat', 'T01'], ['lf_window', 'T02'], ['mem_rest', 'T03'], ['sl_great_photo', 'T20']] as const) {
+      const id = photoId(tpl, from)!;
+      expect(galleryDef(id)?.image).toBe('art/link-live/' + attachment(tpl, from) + '.webp');
+    }
   });
 });

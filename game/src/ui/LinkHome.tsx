@@ -93,9 +93,9 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ s, tab, openRoom, previewRoom, openCard, picked, groupLock }: { s: GameState; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren }) {
+export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren }) {
   const L = linkLists(s);
-  if (tab === 'gallery') return <LinkGalleryTab s={s} />;
+  if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
     return (
       <ul class="chat-rooms lk-list" data-lk-list="friends">

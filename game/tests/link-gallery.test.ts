@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {castArt} from '../src/ui/LinkGallery';
+import {castArt} from '../src/ui/link-cast';
 import {photos} from '../src/ui/link-frames';
 import {photoIds} from '../src/core/chat';
 import {cuts} from '../src/core/pulsePhotos';
