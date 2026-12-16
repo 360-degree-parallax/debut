@@ -190,6 +190,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
      <button class="ws-go mainbtn go" onClick={finish}>하루 마치기　›</button></div>
   </div>;
   const due = dueReviews(s);
+  const individual=!!s.firstWeek08&&s.day>=7&&due.length>0;
 
   if (review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
   const reviewLinks = due.map(t=><button class="ws-link" key={t.uid} onClick={()=>{close();openReview(t.uid)}}>
@@ -242,7 +243,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     {children}
     <div class="ws-link"><small>내일 아침</small><p>{personalDay(s,s.day+1)?'개인 일정 · '+personal(s.day+1,'am'):night.goal.text}</p></div>
     <div class="ws-actions"><button onClick={()=>setSheet('records')}>{off?'개인 일정':'업무 기록'}</button>
-      <button class="ws-go mainbtn go" onClick={()=>{if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{friday?'주간 성적표':'하루 마치기'}　›</button></div>
+      <button class="ws-go mainbtn go" onClick={()=>{if(individual)finish();else if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":friday?"주간 성적표":"하루 마치기"}　›</button></div>
     {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>
         <CashFlow s={s}/>

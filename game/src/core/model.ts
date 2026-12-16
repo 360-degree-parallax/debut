@@ -315,6 +315,7 @@ export interface GameState {
   group: { name: string; popularity: number; fandom: number; opinion: number };
   encoreOpen?: boolean;
   oneSong?: import('./one-song').Bookmark;
+  weeklyRecord?: import("./weekly-record").WeeklyRecord;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
     /** 데뷔한 날(DEC-077). 데뷔 전 = null. 빠른 시작(시험 멤버)은 0(이미 데뷔한 팀으로 봄). 월말 노트북도 이 이름을 씀 */

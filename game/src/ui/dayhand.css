@@ -238,3 +238,9 @@
 .wf-sheet .wf-date span{font-size:13px;word-break:keep-all}
 .wf-sheet .wf-next:only-child{background:#17171b;color:white}
 .wf-focus h2{color:#17171b}
+
+.weekly-details{font-size:13px;line-height:1.65;overflow-wrap:anywhere;text-align:left}
+.weekly-details summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:11px 0;font-weight:600}
+.weekly-details details{padding-left:10px}
+.weekly-details p{margin:6px 0}
+.wf-live{padding:6px 12px;font-size:12px;line-height:1.45;overflow-wrap:anywhere;flex:none}
