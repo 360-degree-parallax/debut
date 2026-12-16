@@ -1,3 +1,4 @@
+import {Spotlight} from './TutorialB';
 import {ForecastTag} from './Signpost';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
@@ -31,7 +32,6 @@ const picture=(j:Job)=>artOf(j)??(j.task==='practice_group'?'activity-cards/T07.
  j.task==='sched_rest'?'activity-cards/H05.webp':['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!);
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
-import {Spotlight} from './TutorialB';
 export function WeekAC({s,w,guide,hint,put,report,edit,locked,goalControl,start,blocked,onTools}:{
  guide?:{disabled:(h:Half,d:number)=>boolean;pm:boolean;fixedAM:boolean;spot:boolean};hint?:string;
  s:GameState;w:StudioState;put:(next:StudioState)=>void;report:()=>void;
@@ -171,7 +171,7 @@ export function WeekAC({s,w,guide,hint,put,report,edit,locked,goalControl,start,
    <button class="wa-quiet" onClick={()=>setMode('tools')}>편성 도구　›</button></div>
   </div>
   {guide?.spot&&<Spotlight target='.wg .current button[data-half="am"]' label="1주차 · 월요일 오전 고르기"/>}
-  <div class="wa-grid wk-grid"  aria-label="이번 주 시간표">
+  <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
    <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
    {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>
     <b class={'wa-day'+(s.day%7===d?' today':'')} aria-current={s.day%7===d?'date':undefined}>{n} <small>{s.day%7===d?'오늘':String(w.week*7+d+1).padStart(2,'0')}</small></b>

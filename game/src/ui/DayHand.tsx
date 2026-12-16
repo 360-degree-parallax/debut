@@ -629,7 +629,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   } else if(s.day===2&&s.firstWeek08?.day3==='retry'){
     const retry=tutScene('d3.reshoot')!;
     const who='T02';
-    body=<VnStage state={s} label={retry.chapter??'단체 영상'} class="fw tut" chapter={retry.chapter}
+    body=<VnStage state={s} label={retry.chapter??'단체 영상'} banner="단체 영상 · 끝 동작이 잘렸어요" class="fw tut" chapter={retry.chapter}
       bg="scene/portrait/practice-room.webp" cast={[{id:who,kind:'member'}]}
       lines={[{who,name:'진태건',text:retry.lines[0]!.text,storyCut:lineupArt(s.members.map(m=>m.id),'w1-10')}]}
       choices={<ol class="choices fw-acts">{retry.choice!.options.map(o=>
