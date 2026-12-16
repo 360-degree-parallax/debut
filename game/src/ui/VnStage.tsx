@@ -47,7 +47,7 @@ export interface VnStageProps {
   art?: string;
   cast?: VnCast[];
   lines: VnLine[];
-  /** 마지막 줄을 다 보인 뒤 대본 기둥 맨 아래에 뜨는 선택지 칸 */
+  /** 마지막 줄을 다 보인 뒤 나타나는 선택지. 가로형은 오른쪽, 좁은 세로폰은 아래쪽. */
   choices?: ComponentChildren;
   /** 장면 표지(대본 맨 위 가운데 굵은 줄)에 쓰는 장면 제목(예: DAY 1 · 출근 첫날) */
   chapter?: string;
@@ -220,6 +220,7 @@ export function VnStage(p: VnStageProps) {
     return () => observer.disconnect();
   }, [now?.text, now?.note, now?.results.length]);
   const past = blocks.at(-2);
+  const speakerColor = now && /^T\d+$/.test(now.who) ? memberColor(now.who)?.bg : undefined;
   const flat = useMemo(() => steps.slice(0, idx + 1).flat(), [steps, idx]);
   const castOf = (w: string) => cast.find((c) => c.id === w);
   const hasFig = (w: string) => hasPixelBust(w) || !!castOf(w);
@@ -337,7 +338,7 @@ export function VnStage(p: VnStageProps) {
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={readEl}>
-            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : memberColor(now.who)?.bg ?? 'var(--fl-pearl)'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
+            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : speakerColor ?? 'var(--fl-pearl)'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
             <div class="sl-text">{now.text}</div>
             {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
           </div>}
