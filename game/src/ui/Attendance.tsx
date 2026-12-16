@@ -90,7 +90,7 @@ function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
       <div class="daily-month"><strong>{v.year}.{String(v.monthNo).padStart(2,'0')}</strong>
         <span>{v.todayDone?streak+'일 연속 출석':'오늘 출석하면 '+streak+'일 연속'}</span>
       </div>
-      <div class="daily-grid" style={{gridTemplateRows:'auto repeat('+rows+', minmax(0,1fr))'}} role="list" aria-label={v.monthNo+'월 출석 달력 · '+v.checkedCount+'일 출석'}>
+      <div class="daily-grid sh-cal" style={{gridTemplateRows:'auto repeat('+rows+', minmax(0,1fr))'}} role="list" aria-label={v.monthNo+'월 출석 달력 · '+v.checkedCount+'일 출석'}>
           {SHOP_UI.weekdays.map(d => <span class="daily-week" aria-hidden="true" key={d}>{d}</span>)}
           {Array.from({length:v.firstWeekday},(_,i) => <span key={i} aria-hidden="true"/>)}
           {v.cells.map(c => {
