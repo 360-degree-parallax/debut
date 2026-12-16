@@ -34,14 +34,14 @@ C는 추천안이다. 월요일 아침, 합동 연습 직후, 컨디션 저하, 
 
 | 번호 | 과제 | 다음에 결정할 것 | 기획 상태 |
 |---|---|---|---|
-| 08 | 앨범 프로듀싱 | 기존 콘셉트 보드에 타이틀곡·센터·파트 배분을 연결하는 순서 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 09 | 컴백 티저 | 콘셉트 포토·트랙리스트·티저의 공개 순서와 일정 변경 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 10 | 음악방송 현장 | 대기실·사전 녹화·생방송 중 직접 개입할 사건과 자동 진행 범위 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 11 | 개인 활동 | 광고·화보·드라마 섭외와 팀 일정 충돌 시 선택과 장기 영향 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 12 | 팬덤 성장 | 팬덤명·응원봉 해금과 팬 규모에 따른 문화 변화 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 13 | 콘서트 | 공연장·세트리스트·의상·좌석 판매를 실제 공연 결과에 연결 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 14 | 매니저 커리어 | 승진·연봉 협상·사내 영향력과 업무 위임으로 확보할 시간 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
-| 15 | 회사 경영 | 제작비·투자·정산과 회사 성장에 따른 사옥 변화 | 검토 대기 · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 08 | 앨범 프로듀싱 | 기존 콘셉트 보드에 타이틀곡·센터·파트 배분을 연결하는 순서 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 09 | 컴백 티저 | 콘셉트 포토·트랙리스트·티저의 공개 순서와 일정 변경 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 10 | 음악방송 현장 | 대기실·사전 녹화·생방송 중 직접 개입할 사건과 자동 진행 범위 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 11 | 개인 활동 | 광고·화보·드라마 섭외와 팀 일정 충돌 시 선택과 장기 영향 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 12 | 팬덤 성장 | 팬덤명·응원봉 해금과 팬 규모에 따른 문화 변화 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 13 | 콘서트 | 공연장·세트리스트·의상·좌석 판매를 실제 공연 결과에 연결 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 14 | 매니저 커리어 | 승진·연봉 협상·사내 영향력과 업무 위임으로 확보할 시간 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
+| 15 | 회사 경영 | 제작비·투자·정산과 회사 성장에 따른 사옥 변화 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
 
 ### P2 · 관계와 캐릭터
 
