@@ -280,7 +280,10 @@ export interface BookTodo { id: string; key: string; day: number; label?: string
 export interface BookNote { key: string; day: number }
 /** 지난 장면 다시 읽기(DEC-153 N6): 본 장면 id + 본 날만 저장(글은 복사하지 않음) */
 export interface BookSeen { id: string; day: number }
-export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
+export interface BookState {
+  reviews?: { day:number; member:string; topic:string; action:'ok'|'fix'|'block'|'expired'; photo?:'selfie'|'omit' }[];
+  todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[]
+}
 
 export interface GameState {
   annual?: import('./career-history').Annual;
@@ -648,6 +651,7 @@ export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, 
 export type PostKind = 'official' | 'member' | 'fan';
 export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
 export interface FeedPost {
+  reviewPhoto?: 'selfie';
   personalId?: string; attachment?: string; byline?: {name:string;handle:string}; replyAt?:number[];
   cutId?: string;
   id: string;

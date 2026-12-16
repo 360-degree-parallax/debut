@@ -15,6 +15,7 @@ import './shop.css';
 import './feed.css';
 import './pulse/pulse.css';
 import './pulse/word-review.css';
+import './pulse/proof-desk.css';
 import './npc.css';
 import './wf2.css';
 import './people.css';
