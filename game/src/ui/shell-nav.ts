@@ -10,10 +10,11 @@ import { R } from '../game';
 export type ShellTarget = 'weekly' | 'buzz' | 'scoop';
 export type MenuId = ShellTarget | 'note' | 'attend';
 
-let pending: { t: ShellTarget } | null = null;
+type Destination = ShellTarget | "home" | "menu" | "resources";
+let pending: { t: Destination } | null = null;
 const subs = new Set<() => void>();
 
-export function requestShell(t: ShellTarget): void {
+export function requestShell(t: Destination): void {
   const mine = { t };
   pending = mine;
   subs.forEach((fn) => fn());
@@ -21,13 +22,13 @@ export function requestShell(t: ShellTarget): void {
 }
 
 /** 받을 수 있는 요청만 꺼내 fn에 넘김. 마운트 때 이미 쌓인 요청도 한 번 받음. */
-export function useShellRequest(kinds: readonly ShellTarget[], fn: (t: ShellTarget) => void): void {
+export function useShellRequest<T extends Destination>(kinds: readonly T[], fn: (t: T) => void): void {
   const latest = useRef(fn);
   latest.current = fn;
   useEffect(() => {
     const take = () => {
-      if (!pending || !kinds.includes(pending.t)) return;
-      const { t } = pending;
+      const t = kinds.find(id => id === pending?.t);
+      if (!t) return;
       pending = null;
       latest.current(t);
     };

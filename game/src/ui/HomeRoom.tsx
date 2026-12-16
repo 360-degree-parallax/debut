@@ -92,7 +92,7 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
    })}</div>
    <div class="h6-label"><span>현재 체력</span><span>이름을 눌러 일정 확인　›</span></div>
    {week&&target&&<section class="h7-week">
-     <button onClick={weekly}><small>이번 주 목표　/　{week.week+1}주차</small><strong>{missionName(week)}　›</strong>
+     <button onClick={weekly}><small>{week.mission?.selected?'이번 주 목표':'이번 주 일정'}　/　{week.week+1}주차</small><strong>{missionName(week)}　›</strong>
        <span>{missionHint(week)}</span></button>
      <button onClick={()=>show('goal')}><span>{goal.name} · D-{Math.max(0,goal.left)}</span><b>본업 {target.score} / {target.limit}　›</b></button>
    </section>}

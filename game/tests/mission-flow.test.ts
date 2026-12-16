@@ -9,7 +9,7 @@ function setup(day=7,seed=3){
  s.day=day;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
  return s;
 }
-import {missionEvidence,missionName,prepareMissions,chooseMission,finishIntro,missionPool,fridayOption,fridayReview} from '../src/core/mission-flow';
+import {enterFreeWeek,missionPending,missionEvidence,missionName,prepareMissions,chooseMission,finishIntro,missionPool,fridayOption,fridayReview} from '../src/core/mission-flow';
 import {weeklyProgress,routine,rest,solo,specialOption} from '../src/core/studio';
 import {finishPersonalDay,confirmWeek} from '../src/core/week-plan';
 import {closeWeekReport} from "../src/core/opening";
@@ -183,4 +183,21 @@ it('첫 주 촬영본이 없으면 영상 시청 장면만 생략하고 목표�
  expect(s.studio!.mission!.intro).toBeUndefined();
  expect(missionName(s.studio!)).toBe('합동 영상');
  expect(weeklyProgress(s.studio!).reached).toBe(false);
+});
+
+it('두 번째 주부터 선택 대기 없이 편성하고 기존 선택은 유지한다',()=>{
+ const s=start();
+ delete s.studio!.mission;
+ enterFreeWeek(s,R);
+ expect(missionName(s.studio!)).toBe('자유 편성');
+ expect(missionPending(s.studio!)).toBe(false);
+ const old=start();
+ enterFreeWeek(old,R);
+ expect(old.studio!.mission!.slate.ids).toEqual([]);
+ const active=start();
+ const m=active.studio!.mission!;
+ const id=m.slate.ids.find(i=>!m.blocked.includes(i))!;
+ expect(chooseMission(active,id,R)).toBe(true);
+ enterFreeWeek(active,R);
+ expect(active.studio!.mission!.selected).toBe(id);
 });

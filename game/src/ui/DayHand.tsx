@@ -3,12 +3,12 @@ import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
 import { weekReview } from '../core/week-review';
 import { WordReview } from './pulse/WordReview';
 import {DuoResult} from './Duo';
-import { Still } from './StoryStill';
+import { VnStage } from './VnStage';
 import { lineupArt } from './StoryArt';
 import {personalDay} from '../core/week-plan';
 import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
-import { WorkResult, NightSummary } from './WorkSummary';
+import { WorkResult, NightSummary, MemberGrowth } from './WorkSummary';
 import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
@@ -628,18 +628,22 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body=<FocusChoice s={s} run={run}/>;
   } else if(s.day===2&&s.firstWeek08?.day3==='retry'){
     const retry=tutScene('d3.reshoot')!;
-    body=<div class="wf-night"><div class="ws">
-      <div class="ws-head"><small>단체 영상 · 끝 동작이 잘렸어요</small><h2>다시 찍을까요?</h2></div>
-      <div class="ws-scene"><b>진태건</b><p>{retry.lines[0]!.text}</p></div>
-      <Still src={lineupArt(s.members.map(m=>m.id),'w1-10')}/>
-      <div class="ws-actions">{retry.choice!.options.map(o=>
-        <button key={o.id} class={o.id==='yes'?'ws-go':''} onClick={()=>run(x=>answerRetake(x,R,o.id))}>{o.label}</button>)}</div>
-    </div></div>;
+    const who='T02';
+    body=<VnStage state={s} label={retry.chapter??'단체 영상'} banner="단체 영상 · 끝 동작이 잘렸어요" class="fw tut" chapter={retry.chapter}
+      bg="scene/portrait/practice-room.webp" cast={[{id:who,kind:'member'}]}
+      lines={[{who,name:'진태건',text:retry.lines[0]!.text,storyCut:lineupArt(s.members.map(m=>m.id),'w1-10')}]}
+      choices={<ol class="choices fw-acts">{retry.choice!.options.map(o=>
+        <li key={o.id}><button class="choice k-go fw-go" onClick={()=>run(x=>answerRetake(x,R,o.id))}><span class="c-body">{o.label}</span></button></li>)}</ol>}/>;
   }else if (mid==='result'||mid==='junhee') {
-    body=<div class="wf-night"><div class="ws day2-results">
-      <div class="ws-head"><small>11:00　·　오전 일정 완료</small><h2>합동 연습 결과</h2></div>
-      <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,
-        top:c.changes.filter(x=>x.label!=='신임'),more:0}))}/>
+    body=<div class="wf-night"><div class="ws night ws-night-a day2-results">
+      <header class="ra-header"><h2>합동 연습 결과</h2><small>11:00　·　오전 일정 완료</small></header>
+      <div class="ra-grid">
+        <MemberGrowth s={s} cards={practice}/>
+        <section class="ra-panel"><div class="ra-caption"><b>오전 업무 기록</b></div>
+          <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,
+            top:c.changes.filter(x=>x.label!=='신임'),more:0}))}/>
+        </section>
+      </div>
       <div class="ws-actions"><button class="ws-go" disabled={mid!=='result'} onClick={()=>run(x=>{
         if(x.day===1&&x.firstWeek08?.day2==='result')x.firstWeek08.day2='junhee';
       })}>준희와 이야기하기　›</button></div>

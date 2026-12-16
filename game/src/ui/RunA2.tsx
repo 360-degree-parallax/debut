@@ -59,10 +59,10 @@ export function RunA2({s,run,onPick}:Props){
   const first=jobs[0]?.job;
   const quartet=(c?.formation||first?.task==='practice_group'&&w.goal===0)&&c&&s.members.length===4&&
     ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
-  const brief=!!s.firstWeek08&&s.day<7;
-  for(const row of jobs.slice(brief?index:0,index+1)){
+
+  for(const row of jobs.slice(0,index+1)){
     const at=R.dayStartMinute+row.start;
-    if(!brief)lines.push({at,task:row.job.task,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
+    lines.push({at,task:row.job.task,text:jobName(row.job)+' 시작'+(jobs[row.index+1]?'　·　다음 '+jobName(jobs[row.index+1]!.job):''),kind:'break'});
     const response=s.day===2&&s.firstWeek08?.day3&&row.half==='pm'?thirdAfternoon(s,row.job,at):day2==='afternoon'&&row.half==='pm'?afternoonLog(s,row.job,at):[];
     if(camera&&row.index===c.cameraRow){
       if(c.cameraPlan===undefined)lines.push(...cameraHighlights(cameraLog(s,at,c.answer),at,R.dayStartMinute+row.end,c.answer));
@@ -103,7 +103,7 @@ export function RunA2({s,run,onPick}:Props){
   }
   if(waiting)lines.push({at:s.minute,text:clock(r.startedAt)+' 시작 예정 · '+jobName(r.order)});
   const tutorial=hasPracticeScript(s);
-  const reading=!brief && tutorial && !waiting && !pending && !!(dialogue || (morning && jobs[index]?.half==='am') || (camera && c.cameraRow===index));
+  const reading=tutorial && !waiting && !pending && !!(dialogue || (morning && jobs[index]?.half==='am') || (camera && c.cameraRow===index));
   const minute=s.minute;
   const [cursor,setCursor]=useState({minute:-1,offset:0});
   const offset=cursor.minute===minute?cursor.offset:0;
@@ -116,7 +116,7 @@ export function RunA2({s,run,onPick}:Props){
     const aliases=name.length>1?s.members.filter(m=>m.name.endsWith(name)):[];
     return aliases.length===1?aliases[0]:undefined;
   };
-  const speaker=last && !last.kind && s.minute-last.at<(brief?18:2) ? memberFor(last.who)?.id : undefined;
+  const speaker=last && !last.kind && s.minute-last.at<2 ? memberFor(last.who)?.id : undefined;
   const cue=waiting ? undefined : camera && c.cameraRow===index
     ? practiceCue('camera',s.minute-r.startedAt,c.answer)
     : morning && jobs[index]?.half==='am' ? practiceCue('second',s.minute-R.dayStartMinute)
@@ -158,7 +158,7 @@ export function RunA2({s,run,onPick}:Props){
     }
   },[shown.length,pending,r.order.uid]);
   const choices=camera?[false,true] as const:[true,false,'special'] as const;
-  return <section class={'run a2 a2-live'+(brief?' brief':'')+(pending?' pending':'')}>
+  return <section class={'run a2 a2-live'+(pending?' pending':'')}>
     <header>
       <b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
       <progress aria-label="현재 일정 진행률" max={1} value={v.progress}/>
@@ -181,8 +181,8 @@ export function RunA2({s,run,onPick}:Props){
               {l.who&&<b class="a2-speaker" data-person={l.who} title={clock(l.at)}>{member?<FaceCrop id={member.id} round size={17}/>:<FacePh label={l.who} round size={17}/>}<span>{l.who}</span></b>}
               {l.kind==='break' ? <>
                 <div class="break"><time>{clock(l.at)}　</time>{l.text}</div>
-                {!brief&&<Still src={taskStill(l.task)} wide/>}
-              </> : <div class="a2-text">{l.text}{!brief && !l.who && <PracticeStill day={s.day} text={l.text}/>}</div>}
+                {<Still src={taskStill(l.task)} wide/>}
+              </> : <div class="a2-text">{l.text}{!l.who && <PracticeStill day={s.day} text={l.text}/>}</div>}
             </div>;
           })}
           {pending&&c&&<div class="a2-choices st-call">

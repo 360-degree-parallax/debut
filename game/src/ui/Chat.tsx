@@ -97,8 +97,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
   const cardOf = (pane?: boolean) => card
     ? isMember(s, card)
-      ? <LinkCard s={s} id={card} run={run} pane={pane} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); setTab('chats'); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
-      : <LinkWork s={s} id={card} pane={pane} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); setTab('chats'); }} />
+      ? <LinkCard s={s} id={card} run={run} pane={pane} onClose={() => setCard(null)} onTalk={() => { if(intro)closeIntro(intro.id);setRoom(card); setCard(null); setTab('chats'); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+      : <LinkWork s={s} id={card} pane={pane} onClose={() => setCard(null)} onTalk={() => { if(intro)closeIntro(intro.id);setRoom(card); setCard(null); setTab('chats'); }} />
     : null;
   const cardEl = cardOf();
   const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab,(v)=>{setCard(null);setPreview(null);setTab(v)}); // 탭을 옮기면 다른 탭의 프로필 · 미리보기는 닫음
@@ -107,29 +107,30 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const [closedIntro,closeIntro]=useState('');
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
   const introRoom=intro?.id==='d1.group'?'group':'T20';
-  if(intro&&closedIntro!==intro.id)return <FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
+  const firstNight=intro&&closedIntro!==intro.id&&tab==='chats'?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
-  }}/>;
+  }}/>:null;
+  if(firstNight&&!wide)return firstNight;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
   const roomOk = !!room && (room !== 'group' || !groupLocked);
   if (roomOk && !wide) return <><Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
-  const openPreview = (id: string) => { setPreview(id); setRoom(null); };
-  const enter = (id: string) => { setPreview(null); setRoom(id); }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
+  const openPreview = (id: string) => { if(intro)closeIntro(intro.id); setPreview(id); setRoom(null); };
+  const enter = (id: string) => { if(intro)closeIntro(intro.id); setPreview(null); setRoom(id); }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
   const drop = () => { run((x) => act.chat.dismissJunk(x)); setPreview(null); };
   const previewEl = preview ? <LinkPreview s={s} id={preview} embedded={wide} onClose={() => setPreview(null)} onOpen={() => enter(preview)} onDelete={drop} /> : null;
   if (previewEl && !wide) return <section class="phone pane pane-chat chat chat-in">{previewEl}</section>;
   const picked = tab === 'friends' ? card : roomOk ? room : preview;
   const split = wide && tab !== 'gallery';
   const list = (
-    <LinkList s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked}
-      groupLock={groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+    <LinkList s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={firstNight?null:picked} excludeRoom={intro?introRoom:undefined}
+      groupLock={!(intro&&introRoom==='group') && groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'
-    ? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
+    ? firstNight??(roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
@@ -141,9 +142,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
         <div class="lk-listpane">
-        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} onClick={()=>closeIntro('')}>
-          <span class="chat-name">{introRoom==='group'?intro.chapter:'첫 개인 메시지'}</span>
-          <span class="chat-prev">이어서 읽기</span>
+        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} aria-current={firstNight?'true':undefined} onClick={()=>{setRoom(null);setPreview(null);closeIntro('')}}>
+          {introRoom==='group'?<i class="chat-glyph g-group"/>:<Pfp link who={introRoom} size={40}/>}
+          <span class="chat-meta"><span class="chat-name">{introRoom==='group'?intro.chapter:roomName(s,introRoom)}</span>
+          <span class="chat-prev">이어서 읽기</span></span>
         </button>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
@@ -299,13 +301,12 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     }
     if (fresh) playAlert('receive');
   }, [out.map((b) => b.key).join('|')]);
-  const manualReply=!!s.firstWeek08 && s.day<7 && !!typing;
   useEffect(() => {
-    if (!typing || manualReply) return;
+    if (!typing) return;
     const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
     const id = setTimeout(() => setTyping(null), ms);
     return () => clearTimeout(id);
-  }, [typing?.id, typing?.hide,manualReply]);
+  }, [typing?.id, typing?.hide]);
   // 탭 · 클릭(말풍선 영역) 또는 Enter/Space로 타이핑을 바로 끝냄
   useEffect(() => {
     if (!typeKey) return;
@@ -375,11 +376,11 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
           : <span class="chat-title"><b>{name}</b></span>}
       </div>
-      <div class="chat-log" ref={logRef} tabIndex={seq.more||manualReply?0:undefined} onKeyDown={stepKey} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
+      <div class="chat-log" ref={logRef} tabIndex={seq.more?0:undefined} onKeyDown={stepKey} data-step={seq.more?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
         if(typeKey)setTypeKey(null);
         else if(seq.more)seq.next();
-        else if(manualReply&&typing)setTyping(typing.hide>1?{...typing,hide:typing.hide-1}:null);
+        else if(typing)setTyping(null);
       }}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
         {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
@@ -406,7 +407,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           );
         })}
         {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
-        {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp link who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {typing && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{isMember(s, room) ? <Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /> : room === 'ceo' ? <Pfp link who={room} kind="outsider" size={40} /> : <i class="chat-glyph g-outsider" />}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
@@ -423,7 +424,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
           <button class="chat-opt plan-accept" disabled={!!plan.error} onClick={()=>run(x=>{const err=acceptVocal(x,R,ticket);showPlanError(err);if(!err)reviewTicket('')})}>일정 확정하고 답장</button>
         </>}
       </div>}
-      {typing && !manualReply && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
+      {typing && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
       {!seq.more && !inTicket && (opts.length > 0 || incs.length > 0) && (
         <div class="chat-opts lk-chips">
           {sunThread && waiting && opts.length>0 && <small>이전 톡에 답장 · {waiting.lines.at(-1)?.text}</small>}
@@ -461,7 +462,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         </div>
       )}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
-      {!seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
+      {!seq.more && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
   );
 }

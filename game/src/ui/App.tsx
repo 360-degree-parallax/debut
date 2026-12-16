@@ -480,7 +480,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {TABS.map(([t, label]) => {
           const locked = tabLocked(t);
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>

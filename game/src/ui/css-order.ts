@@ -86,6 +86,7 @@ import './operations.css';
 import './service-clear.css';
 import './pulse/pulse-light.css';
 import './call.css';
+import './photo-home.css';
 
 import './preflight-a.css';
 

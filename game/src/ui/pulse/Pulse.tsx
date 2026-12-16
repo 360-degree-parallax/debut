@@ -91,7 +91,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   };
   const channels=useTabs(TOPS.filter(unlocked),tab,go);
   // 전체 메뉴 「BUZZ」 · 「SCOOP」: 잠긴 채널은 열지 않고, 열린 채널은 겹친 화면을 닫고 그 채널로
-  useShellRequest(['buzz','scoop'],(t)=>{ if(t==='weekly'||!unlocked(t)) return; setStack([]); go(t); });
+  useShellRequest(['buzz','scoop'],(t)=>{ if(!unlocked(t)) return; setStack([]); go(t); });
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
@@ -140,6 +140,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
 
   const list=open&&tab==='pulse'?(scope==='saved'?scraps(s):feedView(s,R,scope)):[];
   const [picked, pick] = useState<Partial<Record<typeof scope,string>>>({});
+  const showIntro=intro&&scope==='all'&&(!picked.all||picked.all==='intro08'||!list.length);
+  const introRow=(active:boolean)=><button class="pl-first" aria-pressed={active} onClick={()=>pick({...picked,all:'intro08'})}>
+    <small>{s.company.name}　·　{s.group.name}</small><b>{s.day<2?'연습실 공지':'첫 인사'}</b>
+    <span>{s.day===1?'연습 영상 확인':s.firstWeek08?.review?'멤버 검수':'공식 글'}</span>
+  </button>;
+  const introPanel=<div class="pl-detail"><div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div></div>;
   const current = list.find(p=>p.id===picked[scope]) ?? list[0];
   const split=top?.t==='buzz'||top?.t==='article';
 
@@ -169,7 +175,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </div>
       </header>
       <div {...channels.panel()} class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
-        {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
+        {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pl-feed"><div class="pulse">{introRow(true)}</div>{introPanel}</div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
           : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} selected={top?.t==='buzz'?top.id:undefined} openPost={id=>setStack([{t:'buzz',id}])} /></div>
           : tab === 'scoop' ? (
             <div class="pulse">
@@ -190,20 +196,20 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
                 {scope==='all' && notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
                 <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { positions.current[scope] = scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
                   {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
-                  {intro && <Pulse08 s={s} run={run}/>}
+                  {intro&&scope==='all'&&introRow(showIntro)}
 
                   <ul class="feed-list pu-list">
                     {scope==='all'&&tasks.length>0&&<li><details class="pl-tasks" ref={tasksRef} open={notice?.kind==='response'||!list.length}>
                       <summary>처리할 업무 {tasks.length}건　·　{tasks[0]?.kind==='draft'?'멤버 글 검수':'응답 대기'}</summary>
                       <ul>{tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}</ul></details></li>}
-                    <PostList list={list} selected={current?.id} select={id=>pick({...picked,[scope]:id})} empty={scope==='saved'?'게시물에서 스크랩한 글이 여기에 모여요.':scope==='fav'?P.empty.fav:scope==='all'&&(intro||tasks.length)?'':P.empty.feed} nav={nav} />
+                    <PostList list={list} selected={showIntro?undefined:current?.id} select={id=>pick({...picked,[scope]:id})} empty={scope==='saved'?'게시물에서 스크랩한 글이 여기에 모여요.':scope==='fav'?P.empty.fav:scope==='all'&&(intro||tasks.length)?'':P.empty.feed} nav={nav} />
                   </ul>
                 </div>
               </div>
-              <div class="pl-detail">
+              {showIntro?introPanel:<div class="pl-detail">
                 {current ? <PostScreen key={current.id} s={s} run={run} id={current.id} nav={nav} /> :
                   <p class="pu-empty">{scope==='fav'?'관심 팬의 글이 여기에 표시돼요.':P.empty.feed}</p>}
-              </div>
+              </div>}
             </div>
           )}
       </div>

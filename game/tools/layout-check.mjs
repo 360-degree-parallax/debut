@@ -163,13 +163,13 @@ async function dev(page, label) {
 async function openNote(page) {
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await page.waitForTimeout(40);
-  await page.locator('[data-home-note]').click();
+  await page.locator('[data-home-note]:visible, .ph-dock .ph-glass button:last-child:visible').click();
   await page.waitForTimeout(60);
 }
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
-async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
+async function openRes(page) { await page.locator('[data-home-res]:visible, .ph-wallet > button:first-child:visible').click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .wr-top button:first-child';
 async function hearCall(page) {
@@ -188,9 +188,10 @@ async function finishCall(page) {
     if(await button.count())await button.click();
   }
 }
-async function homeBack(page) {
+async function homeBack(page, overview = true) {
   if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
+  if (overview && await page.locator('.ph-goal').isVisible()) await page.locator('.ph-goal').click();
 }
 
 // LINK 첫 화면은 위 탭 셋(친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위 묶음. 방 줄(.chat-room)은 대화 · 친구 탭에 있어, 찾는 칸이 보일 때까지 탭을 옮긴다.
@@ -653,19 +654,32 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           await settle(page);
         }
         await rec('DAY 8 출근');
-        const options=page.locator('.wm-opt');
-        await options.first().waitFor({state:'visible',timeout:6000});
-        if(await options.count()!==4||!await page.locator('.wm-apply').isDisabled())errs.push('DAY 8 목표 네 개와 미선택 상태 확인');
-        await inView('DAY 8 목표 선택', '.wm-apply');
-        await page.locator('[data-mission="group-video"]').click();
-        await page.locator('.wm-apply').click();
-        await page.locator('.wm-vn .vn-skip').waitFor();
-        await rec('DAY 8 준희 도입');
-        await fwGo();
-        await page.locator('.wm-change').waitFor();
+        await page.locator('.photo-home .ph-hello').waitFor();
+        if(await page.locator('.wm-opt,.wm-apply,.wm-change').count())errs.push('DAY 8 주간 목표 선택창 노출');
+        await page.locator('.ph-dock [data-home-weekly]').click();
         await checkWeekEntry('DAY 8');
         await rec('DAY 8 주간표');
-        await homeBack(page);
+        await homeBack(page, false);
+        await page.locator('.photo-home .ph-hello').waitFor();
+        const checkArt=async path=>{
+          const loaded=await page.locator('.photo-home').evaluate(async (el,path)=>{
+            const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+            if(!url?.includes(path))return false;
+            const image=new Image();
+            image.src=url;
+            return image.decode().then(()=>image.naturalWidth>0,()=>false);
+          },path);
+          if(!loaded)errs.push('HOME 배경 로드 실패 '+path);
+        };
+        await checkArt('first-takes/T20');
+        await rec('DAY 8 인물 홈');
+        await page.locator('.ph-switch').click();
+        await page.locator('.ph-cast').waitFor();
+        if(await page.locator('.ph-cast button').count()!==4)errs.push('연습실 멤버 네 명 확인');
+        await checkArt('studio/day');
+        await rec('DAY 8 연습실');
+        await page.locator('.ph-switch').click();
+        await page.locator('.ph-hello').waitFor();
         return;
       }
       if (await page.locator('.tab-today .fw.tut:visible').count()) { await tutClear(name, false); continue; }
@@ -1163,7 +1177,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if ((await page.locator('.hm-slot').count()) !== 2) errs.push('홈 A: 오늘의 일정 칸이 둘이 아님');
       await inView('홈 A', '.home-a .mainbtn');
       // 재화 · 능력치 시트(바텀시트 ①): 열기 → 숨김 값 이름 없음 → Esc로 닫으면 홈 그대로
-      await page.locator('[data-home-res]').click();
+      await page.locator('[data-home-res]:visible, .ph-wallet > button:first-child:visible').click();
       await page.waitForTimeout(80);
       if (!(await page.locator('.hm-sheet [data-res-sheet]').count())) errs.push('홈 A: 재화 줄을 눌러도 시트가 안 열림');
       else {
@@ -2086,17 +2100,21 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // CI가 느리면 답장 연출 · 결과 창이 늦게 끝나 ＋가 8초 안에 안 보일 때가 있음(같은 커밋에서 통과 · 실패가 갈림) — 보일 때까지 창을 닫고 남은 답을 더 고름
   // ＋는 결과 카드(주사위 → 「확인」) 뒤에서도 visible로 잡히므로 창이 떠 있는 동안도 계속 닫음
   for (let t = 0; t < 6 && (!(await page.locator('.chat-plus').first().isVisible()) || (await page.locator('.modal').count())); t++) {
-    const rc = page.locator('.modal .rcard button.primary');
-    if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
+    const result = page.locator('.modal .dbx-die.major:visible, .modal .rcard:visible').first();
+    if (await result.isVisible()) {
+      await result.locator('article > button, button.primary').first().click({ timeout: 8000 });
+      await result.waitFor({ state: 'hidden', timeout: 8000 });
+      continue;
+    }
     await closeUrgent(); await closeLife();
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
   await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 15000 });
-  await clockResume(page);
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
+  await clockResume(page);
   await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');

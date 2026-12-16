@@ -280,3 +280,19 @@
     & .ps-foot .ps-acts button {flex:1}
   }
 }
+
+.wrap.app main.tabbed .newspane.pu.pl {
+  & .pl-first {display:grid;width:100%;text-align:left;gap:5px;padding:var(--pl-pad);color:var(--pu-tx);background:white;border:0;border-bottom:1px solid var(--pu-line)}
+  & .pl-first[aria-pressed=true] {background:#f2edff;box-shadow:inset 3px 0 var(--pu-ac)}
+  & .pl-first small,& .pl-first span {color:var(--pu-sub);font-size:.86em}
+  & .pl-detail>.pu-scrollbox {width:100%}
+  & .pu-intro {
+    & :is(h2,p,.pi-file,.pi-from>span:last-child) {color:var(--pu-tx)}
+    & button,& .pi-review,& .pi-review .pi-mine {background:#f3efff;color:var(--pu-tx);border-color:var(--pu-line)}
+    & .pi-review p {background:white;color:var(--pu-tx)}
+    & .pi-pending,& .pi-from mark {color:#93520b}
+    & .pi-photo {background:linear-gradient(135deg,#efe6ff,#daf6fb)}
+    & .pi-photo img {object-fit:contain;object-position:center;transform:scale(1.24);transform-origin:50% 30%}
+    & button:is([aria-pressed=true],.pi-primary) {background:var(--pu-ac);color:white}
+  }
+}

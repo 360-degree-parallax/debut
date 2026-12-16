@@ -114,6 +114,23 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
 export function needsSlate(s:GameState,w:StudioState){
   return !(s.opening?.weekReport&&!s.opening.weekReport.closed)&&w.week>0&&!w.mission&&!w.plan&&!w.receipts.length&&w.started===undefined&&s.day%7===0;
 }
+// 기존 저장의 선택과 진행 중인 도입부는 유지하고 미선택 주차만 자유 편성으로 전환한다.
+export function enterFreeWeek(s:GameState,R:Rules){
+  if(!available(s,R))return;
+  const w=draft(s,R);
+  if(needsSlate(s,w)){
+    w.mission={slate:{seed:s.rng,week:w.week,ids:[]},blocked:[],previous:w.priorSlate??[],seen:[],groupOnly:false,rehearsal:false};
+  }
+  const m=w.mission;
+  if(!m)return;
+  delete m.editing;
+  if(!m.selected&&!m.intro){
+    m.slate.ids=[];
+    m.blocked=[];
+    w.goal=4;
+  }
+  s.studio=w;
+}
 export function prepareMissions(s:GameState,R:Rules){
   if(!available(s,R))return;
   const w=draft(s,R);

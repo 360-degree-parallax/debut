@@ -147,3 +147,12 @@
 
 /* 완료 CTA는 기존 공용 56px 터치 기준을 유지한다. */
 .wrap.app .ws.night.ws-night-a .ra-actions .ws-go.mainbtn.go{min-height:56px}
+
+/* 오전 결과와 밤의 업무 기록에 같은 상세 내역을 사용한다. */
+.wrap.app .ws-night-a {
+  & .pr-card {padding:6px 4px;background:var(--ra-paper);color:var(--ra-ink);border:0}
+  & .pr-card :is(p,.pr-stat,.pr-observe,.pr-observe b,.pr-stat b,.pr-energy) {color:var(--ra-ink)}
+  & .pr-card :is(.pr-member,.pr-list) {border-color:var(--ra-line)}
+  & .pr-card :is(.pr-tag,.pr-list button[aria-expanded=true],.pr-face) {background:var(--ra-wash);color:var(--ra-ac)}
+  & .pr-card .pr-title span {color:var(--ra-ac)}
+}

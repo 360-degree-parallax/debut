@@ -1,3 +1,4 @@
+import {Spotlight} from './TutorialB';
 import {ForecastTag} from './Signpost';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
@@ -31,7 +32,8 @@ const picture=(j:Job)=>artOf(j)??(j.task==='practice_group'?'activity-cards/T07.
  j.task==='sched_rest'?'activity-cards/H05.webp':['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!);
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
-export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onTools}:{
+export function WeekAC({s,w,guide,hint,put,report,edit,locked,goalControl,start,blocked,onTools}:{
+ guide?:{disabled:(h:Half,d:number)=>boolean;pm:boolean;fixedAM:boolean;spot:boolean};hint?:string;
  s:GameState;w:StudioState;put:(next:StudioState)=>void;report:()=>void;
  edit:(d:number,h:Half,i:number,j?:Job)=>void;locked:(d:number)=>boolean;
  goalControl?:ComponentChildren;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void;
@@ -41,7 +43,11 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
  const viewRef=useRef<HTMLDivElement>(null);
  const toolsVisible=mode==='tools'&&!ending;
  useEffect(()=>{onTools?.(toolsVisible);return ()=>{if(toolsVisible)onTools?.(false)}},[toolsVisible,onTools]);
- const cells=board(s,w,R);
+ const cells=board(s,w,R).map(c=>{
+  if(!guide)return c;
+  const done=guide.pm&&c.day===s.day%7&&c.half==='am';
+  return {...c,past:c.past||done,fixed:locked(c.day)||guide.disabled(c.half,c.day)||!!w.pinned?.includes(c.day+'-'+c.half)};
+ });
  const [who,focus]=useState(s.members[0]!.id);
  const initial=(cells.find(c=>!c.fixed&&!c.job)??cells[s.day%7]??cells[0]!).key;
  const [anchor,anchorAt]=useState(initial);
@@ -145,23 +151,26 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
   const rows=timetable(scheduled,R).filter(r=>r.half===c.half);
   const list=rows.flatMap(r=>bundle(r.job));
   const ids=[...new Set(list.flatMap(j=>participants(s,j)))];
-  const title=c.job?scheduleName(c.job)+(list.length>1?' 외 '+(list.length-1):''):c.fixed?'예약':'';
+  const title=guide&&c.day===s.day%7&&c.past?'합동 연습':
+    guide?.fixedAM&&c.day===s.day%7&&c.half==='pm'?'연습 후 편성':c.job?scheduleName(c.job)+(list.length>1?' 외 '+(list.length-1):''):c.fixed?'예약':'';
   const single=ids.length===1?s.members.find(x=>x.id===ids[0]):undefined;
   const whoLabel=ids.length===s.members.length?'단체':single?.name??(ids.length?ids.length+'명':'매니저');
-  const disabled=c.past||locked(c.day)||!!w.pinned?.includes(c.day+'-'+c.half);
+  const disabled=(!!guide&&c.fixed)||c.past||locked(c.day)||!!w.pinned?.includes(c.day+'-'+c.half);
   return <button key={c.key} class={'wa-slot'+(c.job?' booked':' empty')+(c.fixed?' fixed':'')+(c.past?' done':'')+(c.job&&category(c.job)===1?' content':'')}
     data-day={c.day} data-half={c.half} aria-label={c.label+' '+(c.past?'완료 ':c.fixed?'고정 ':'')+describe(s,c.job)} disabled={disabled}
-    onClick={()=>openCell(c)}>
+    onClick={()=>guide?edit(c.day,c.half,c.index,c.job):openCell(c)}>
     {c.fixed&&<small class="wa-lock">{c.past?'완료':'고정'}</small>}
     {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}
   </button>;
  }
  if(!ending&&!confirm&&mode==='calendar')return <div class="wg wac week-a-overview" ref={viewRef}>
   <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
+   {hint&&<small class="wa-hint">{hint}</small>}
    <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>setMode('tools')}>{missionName(w)}　›</button>)}
    <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
    <button class="wa-quiet" onClick={()=>setMode('tools')}>편성 도구　›</button></div>
   </div>
+  {guide?.spot&&<Spotlight target='.wg .current button[data-half="am"]' label="1주차 · 월요일 오전 고르기"/>}
   <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
    <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
    {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>
@@ -172,16 +181,16 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
   <div class="wa-footer">
    <div class="wa-summary"><span>예정 지출 <b>{money(cost)}</b></span>{fixedCount>0&&<span>고정 {fixedCount}칸</span>}{weekForecast.warnings.length>0&&<button class="wa-quiet wa-warn" onClick={()=>setMode('tools')}>주의 {weekForecast.warnings.length}건　›</button>}</div>
    <div class="wa-actions">{blocked&&<small role="status">{blocked}</small>}
-    <button onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>오늘 일정 시작　›</button></div>
+    <button onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>{guide?.pm?'오후 일정 시작':guide?.fixedAM?'오전 연습 시작':'오늘 일정 시작'}　›</button></div>
   </div>
  </div>;
  if(!ending&&!confirm&&mode==='tools')return <div class="wg wac ac-tools-page" ref={viewRef}>
   <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>편성 도구</b></div>
   {goalControl}{w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
   <section><b>{weekForecast.objective}　·　예정 지출 {money(cost)}</b>{weekForecast.warnings.map(v=><p>{v.text}</p>)}</section>
-  <PlanTools s={s} w={w} put={put} locked={locked}/>
+  {!guide&&<> <PlanTools s={s} w={w} put={put} locked={locked}/>
   <div class="ac-row"><button onClick={()=>{const free=cells.filter(c=>!c.fixed&&!c.job);if(free.length){openCell(free[0]!)}}} disabled={!cells.some(c=>!c.fixed&&!c.job)}>빈칸 여러 개 편성</button>
-   {targets(s).length>0&&<button class="ep-open" onClick={()=>prep(true)}>엔딩 준비</button>}</div>
+   {targets(s).length>0&&<button class="ep-open" onClick={()=>prep(true)}>엔딩 준비</button>}</div></>}
   <small>아래에서 오늘의 상세 업무와 제안을 확인할 수 있어요.</small>
  </div>;
  const repeatableCell=(c:typeof cell)=>!c.fixed&&!c.job&&!locked(c.day)&&!w.pinned?.includes(c.day+'-'+c.half);

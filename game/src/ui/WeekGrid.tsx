@@ -93,7 +93,12 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     setPick({day,half,index});
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
-  if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
+  const hint=s.day===2&&s.firstWeek08?.day3==='plan'?'개인 영상 11개 · 단체 영상 0개. 그룹 연습이나 단체 촬영에서 넷을 함께 찍을 수 있어요.':
+    pm&&!w.jobs.length?'오전 합동 연습을 마쳤어요. 오후에는 원하는 일정을 하나 골라 보세요.':
+    fixedAM&&w.jobs.length>0?'오후 일정은 오전 연습을 마친 뒤에 정해요.':
+    guided&&w.jobs.length<2?(!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'):'';
+  if(!pick&&(direct||(!w.week&&today<5&&s.members.length)))return <WeekAC hint={hint}
+    guide={guide||pm?{disabled,pm,fixedAM,spot:!!guide&&s.day===0&&!w.jobs.length}:undefined} s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&w.week>0&&!score);showReport(true)}}/>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}
@@ -110,10 +115,6 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   </div>;
   if(!pick){
     const prev=forecast(s,w,R);
-    const hint=s.day===2&&s.firstWeek08?.day3==='plan'?'개인 영상 11개 · 단체 영상 0개. 그룹 연습이나 단체 촬영에서 넷을 함께 찍을 수 있어요.':
-      pm&&!w.jobs.length?'오전 합동 연습을 마쳤어요. 오후에는 원하는 일정을 하나 골라 보세요.':
-      fixedAM&&w.jobs.length>0?'오후 일정은 오전 연습을 마친 뒤에 정해요.':
-      guided&&w.jobs.length<2?(!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'):'';
     const fixed=(d:number,h:Half)=>locked(d)||disabled(h,d)||!!(!guide&&s.firstWeek08&&s.day===1&&d===today&&h==='am');
     return <div class="wg week-a-overview" ref={ref}>
       <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{filled}<small>/10</small></strong><ForecastTag s={s}/></span>

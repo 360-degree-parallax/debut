@@ -171,6 +171,28 @@ export function StudioEvent({s,run,weekly=false}:{s:GameState;run:Run;weekly?:bo
   return weekly?<div class="ws" style={{flex:"none"}}>{card}</div>:card;
 }
 
+export function MemberGrowth({s,cards}:{s:GameState;cards:ReturnType<typeof completed>}){
+  const growth=s.members.map(m=>{
+    const changed=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[]).map(axis=>({
+      axis, label:SKILL_LABEL[axis],
+      gain:cards.flatMap(c=>c.changes).filter(c=>c.label===m.name+' '+SKILL_LABEL[axis]&&c.from!==undefined)
+        .reduce((sum,c)=>sum+displayChange(c,R),0),
+    })).filter(x=>x.gain!==0).sort((a,b)=>b.gain-a.gain);
+    const key=changed.find(x=>x.gain>0)??changed.at(-1);
+    return {member:m,key,stat:key&&skillDetail(m.skills[key.axis])};
+  });
+  return <section class="ra-panel" aria-label="오늘의 멤버 성장">
+        <div class="ra-caption"><b>멤버별 변화</b><span>주요 성장</span></div>
+        <div class="ra-member-list">{growth.map(({member:m,key,stat})=><div key={m.id} class="ra-member">
+          <MemberFace id={m.id} size={32}/><b>{m.name}</b>
+          {key&&stat?<><span class="ra-skill">{key.label} · {stat.grade}</span>
+            <span role="meter" aria-label={key.label+' '+stat.grade+' 등급 진행률'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stat.progress*100)} class="ra-track"><i style={{width:Math.min(100,stat.progress*100)+'%'}}/></span>
+            <strong class={tone(key.gain)}>{fmt(key.gain,true)}</strong></>:<span class="ra-nochange">변화 없음</span>}
+        </div>)}
+        {!growth.length&&<p class="ra-empty">등록된 멤버 없음</p>}</div>
+      </section>;
+}
+
 export function NightSummary({s,run,member,room,finish,pending,children,records,tutorialLink}:{
   run:Run;
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
@@ -213,15 +235,6 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     <small class="ws-accent">오늘 마감 · PULSE{t.heldReview?' · 보류 중':''}</small>
     {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
   </button>);
-  const growth=s.members.map(m=>{
-    const changed=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[]).map(axis=>({
-      axis, label:SKILL_LABEL[axis],
-      gain:cards.flatMap(c=>c.changes).filter(c=>c.label===m.name+' '+SKILL_LABEL[axis]&&c.from!==undefined)
-        .reduce((sum,c)=>sum+displayChange(c,R),0),
-    })).filter(x=>x.gain!==0).sort((a,b)=>b.gain-a.gain);
-    const key=changed.find(x=>x.gain>0)??changed.at(-1);
-    return {member:m,key,stat:key&&skillDetail(m.skills[key.axis])};
-  });
   const story=!off&&!due.length&&(tonight(s)??selectEvening(s,R));
   const details=()=>setShowDetails(true);
   return <div class={'ws night ws-night-a'+(showDetails?' ra-expanded':'')} ref={top}>
@@ -231,16 +244,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
       {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
     </header>
     {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">
-      <section class="ra-panel" aria-label="오늘의 멤버 성장">
-        <div class="ra-caption"><b>멤버별 변화</b><span>주요 성장</span></div>
-        <div class="ra-member-list">{growth.map(({member:m,key,stat})=><div key={m.id} class="ra-member">
-          <MemberFace id={m.id} size={32}/><b>{m.name}</b>
-          {key&&stat?<><span class="ra-skill">{key.label} · {stat.grade}</span>
-            <span role="meter" aria-label={key.label+' '+stat.grade+' 등급 진행률'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stat.progress*100)} class="ra-track"><i style={{width:Math.min(100,stat.progress*100)+'%'}}/></span>
-            <strong class={tone(key.gain)}>{fmt(key.gain,true)}</strong></>:<span class="ra-nochange">변화 없음</span>}
-        </div>)}
-        {!growth.length&&<p class="ra-empty">등록된 멤버 없음</p>}</div>
-      </section>
+      <MemberGrowth s={s} cards={cards}/>
       <section class="ra-panel ra-day-panel" aria-label="오늘의 회사 변화">
         <div class="ra-money">
           <div><small>팔로워</small><b class={tone(followersToday??0)}>{followersToday==null?'—':fmt(followersToday,true)+'명'}</b></div>
@@ -265,7 +269,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
         <b class={tone(cash.total)}>{won(cash.total,true)}</b>
       </button>
     </div>
-    {s.firstWeek08&&s.day<3&&<PracticeGains s={s}/>}
+    {!off&&<PracticeGains s={s} compact/>}
     {camera?.cameraRow!==undefined&&camera.answer&&<>
       <button class="ws-link" onClick={()=>setSheet('practice')}>단체 인사 · 대화 다시 읽기　›</button>
       {sheet==='practice'&&<Sheet title="단체 인사" close={close}>

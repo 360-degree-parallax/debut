@@ -25,7 +25,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
   const [skip,setSkip]=useState(skipNormal);
   const w=draft(s,R);
   const plan=preflight(s,w,R);
-  const week=s.day>=7&&s.day%7<5?forecast(s,w,R):null;
+  const week=s.day%7<5?forecast(s,w,R):null;
   const blocked=plan.state==='blocked',normal=plan.state==='normal'&&!week?.warnings.length;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
   const base=pm?R.dayStartMinute:s.minute;
