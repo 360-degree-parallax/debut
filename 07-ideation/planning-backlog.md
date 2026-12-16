@@ -24,11 +24,11 @@ C는 추천안이다. 월요일 아침, 합동 연습 직후, 컨디션 저하, 
 |---|---|---|---|
 | 01 | HOME 메인 화면 | 시간대별 공간과 멤버 배치, 오늘의 결정 한 가지를 보여줄 위치 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
 | 02 | 멤버 터치 인터랙션 | 컨디션과 관계에 따른 반응, 반복 터치, 대화 종료 후 복귀 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
-| 03 | 통합 알림 | LINK·SNS·일정·사건의 우선순위와 읽음, 원래 화면 복귀 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
+| 03 | 통합 알림 | LINK·SNS·일정·사건의 우선순위와 읽음, 원래 화면 복귀 | [검토 요청](entry-feedback.md) · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) · [#163](https://github.com/360-degree-parallax/debut/pull/163) |
 | 04 | 비주얼노벨 화면 | 대사창·표정·선택지·로그·장면 전환과 수동 진행 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
-| 05 | 관계 변화 연출 | 호감·신뢰 변화와 관계 해금을 언제 어떻게 알릴지 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
+| 05 | 관계 변화 연출 | 호감·신뢰 변화와 관계 해금을 언제 어떻게 알릴지 | [검토 요청](entry-feedback.md) · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) · [#163](https://github.com/360-degree-parallax/debut/pull/163) |
 | 06 | 세이브·로드 | 자동 저장, 수동 슬롯, 진행 중 장면을 불러올 기준 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
-| 07 | 타이틀·게임 진입 | 첫 시작과 복귀의 로딩·모션·이어하기 동선 | 검토 대기 · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) |
+| 07 | 타이틀·게임 진입 | 첫 시작과 복귀의 로딩·모션·이어하기 동선 | [검토 요청](entry-feedback.md) · Codex · [#159](https://github.com/360-degree-parallax/debut/pull/159) · [#163](https://github.com/360-degree-parallax/debut/pull/163) |
 
 ### P1 · 아이돌 매니지먼트
 
@@ -60,13 +60,13 @@ C는 추천안이다. 월요일 아침, 합동 연습 직후, 컨디션 저하, 
 
 | 번호 | 과제 | 다음에 결정할 것 | 기획 상태 |
 |---|---|---|---|
-| 24 | 앨범 컬렉션 | 실제 발매 이력을 앨범별로 감상하는 방식 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
-| 25 | 포토카드 | 멤버별 앞뒷면·친필 메시지·기존 등급 표시와 수집 경로 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) |
-| 26 | 의상 컬렉션 | 기존 옷장과 무대별 코디·착용 기록·세트 수집 연결 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
-| 27 | 트로피 전시 | 첫 1위·신인상·본상 기록에서 시상 장면 다시 보기 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
-| 28 | 시즌 결산 | 1·2주년의 선택 기록과 관계 하이라이트 선정 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) |
-| 29 | 본편 이후 생활 | 2주년 공연 다음 날 같은 저장에서 이어갈 활동과 관계 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) |
-| 30 | 차기 시즌 | 신규 그룹 담당 시 기존 멤버 재회와 경력 계승 범위 | 검토 대기 · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) |
+| 24 | 앨범 컬렉션 | 실제 발매 이력을 앨범별로 감상하는 방식 | 검토 대기 · [연동 조건](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
+| 25 | 포토카드 | 멤버별 앞뒷면·친필 메시지·기존 등급 표시와 수집 경로 | [검토 요청](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) |
+| 26 | 의상 컬렉션 | 기존 옷장과 무대별 코디·착용 기록·세트 수집 연결 | 검토 대기 · [연동 조건](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
+| 27 | 트로피 전시 | 첫 1위·신인상·본상 기록에서 시상 장면 다시 보기 | 검토 대기 · [연동 조건](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
+| 28 | 시즌 결산 | 1·2주년의 선택 기록과 관계 하이라이트 선정 | [검토 요청](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) |
+| 29 | 본편 이후 생활 | 2주년 공연 다음 날 같은 저장에서 이어갈 활동과 관계 | [검토 요청](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) |
+| 30 | 차기 시즌 | 신규 그룹 담당 시 기존 멤버 재회와 경력 계승 범위 | [검토 요청](collection-season-review.md) · Codex · [#158](https://github.com/360-degree-parallax/debut/pull/158) · [#162](https://github.com/360-degree-parallax/debut/pull/162) |
 
 ## 기존 작업과의 경계
 
