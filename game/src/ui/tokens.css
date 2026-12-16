@@ -119,7 +119,7 @@ body { background: var(--t-bg); color: var(--t-text); font-family: var(--font-bo
 section, .modal-card { color: var(--p-text); }
 :focus-visible { outline: none; box-shadow: var(--focus); }
 .num, .t-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-/* 제목 체계 v2 (bx-typo-2026-12-12): T1 화면 제목 · T2 묶음 머리 · T3 항목 제목 · K 머리말. --p-*는 --t-*를 가리키므로 업무폰 틀 · 종이 면 모두 같은 색 */
+/* 기존 제목 체계 (현행 규격은 UX·BX 바이블 §04): T1 화면 제목 · T2 묶음 머리 · T3 항목 제목 · K 머리말. --p-*는 --t-*를 가리키므로 업무폰 틀 · 종이 면 모두 같은 색 */
 .k { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--p-muted, var(--t-muted)); letter-spacing: var(--ls-label); }
 
 /* ── 전체 틀: 상태줄(업무 티커) ───────────────────── */

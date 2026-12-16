@@ -44,6 +44,9 @@
 | T24 | 이범진 | 허세 | 홍보형 |
 
 ## 출처 문서
+
+아래 인원 구분은 [블룸 원안](../../../04-scenario/bloom-archive/side-content.md)의 자료 분류다. 본편에서는 [인물 ID와 소속](../../data/first-cast.json)으로 대조한다. T20 안준희가 첫 팀에 속하며 T04·T05는 다른 팀이다. 본편 첫 팀의 외형과 이력은 [현재 캐릭터 바이블](../../../04-scenario/first-team-character-bible.md)을 우선한다.
+
 - T06~T24: `04-scenario/bloom-archive/bloom-cast-19-sheets-claude.md` 각 멤버 「방송 / 실제 / 팬덤 / 회사」 줄의 첫 칸(방송)과 끝 칸(회사)을 8자 안팎으로 줄임.
 - T01~T05: 이름이 바뀐 적이 있어(core5 검토 문서는 옛 이름) id로 맞춤. 방송 = `bloom-archive/bloom-cast-v5-feature-schema-claude.md` 24인 표의 방송 라벨 · 팬 별명, 회사 포지션 = `bloom-archive/bloom-cast-v5-names-appearance-claude.md` 역할 칸(주인공 · 리더 · 센터 · 메인보컬 · 분위기). 문서끼리 다르면 v5 · 최신 날짜 우선.
-- T01은 속 사정(편집팀 출신)이 시즌 비밀이라 칩에 쓰지 않음.
+- T01의 편집팀 출신 설정은 블룸 원안의 비밀이다. 본편 표승재의 경력이나 칩에 넣지 않는다.
