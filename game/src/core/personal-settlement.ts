@@ -1,3 +1,5 @@
+import { scheduleConflict, isHard } from './solo-career';
+import { weekday } from './calendar';
 import { activeBrand, brandOffer, issueBrand, renewalCandidate, signBrand } from './project-brand';
 import { queueRelease, publishDue } from './project-release';
 import { fieldScene, fieldScore, respondField, type FieldChoice } from './project-field';
@@ -67,12 +69,27 @@ export function issueOffers(s:GameState,month:number) {
   s.processed.push('personal:issued:'+month);
 }
 
+/** 월말에 받은 다음 달 제안. 계약서에서 제공한 참여일만 대체일로 쓸 수 있다. */
+export function projectAvailability(st:GameState, month:number, member:string, date:number, extra=false) {
+  const day = month * RULES.idol.monthDays + date - 1;
+  const other = bookedMember(st,month,!extra);
+  const reserved = !!other && bookedDate(st,month,!extra) === date;
+  const conflicts = scheduleConflict(st,member,[day]);
+  const hard = reserved ? 'booked' : conflicts.find(c => isHard(c.kind))?.kind;
+  const w = st.week;
+  const routine = w?.days.includes(day) && st.calendar &&
+    RULES.offseason.routinePresets[w.preset].pattern[weekday(day,st.calendar)] === 'P';
+  const practice = !hard && (!!routine || conflicts.some(c=>c.kind==='practice'));
+  return { day, hard, practice };
+}
+
 export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false,exclusive=false) {
   const rep = st.reports?.find(r=>!r.closed);
   const job=offersFor(st,month)[extra?1:0];
   if (!rep || month!==rep.month || !rep.sheets?.length || rep.sheets.some(r=>!r.done) ||
       (rep.topics && !rep.submit) || !job || !st.members.some(m=>m.id===member)) return false;
   if(exclusive && (job.id!=='advert' || !brandOffer(st,month,member))) return false;
+  if(projectAvailability(st,month,member,day,extra).hard) return false;
   if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;
   if(exclusive) signBrand(st,month,member);
   return true;

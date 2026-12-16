@@ -25,6 +25,7 @@ import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen, airEnding } from './feed';
 import { recordAlbum, registerRelease } from './album-shelf';
+import { publishTeasers } from './feed';
 import { lockReleased } from './album-producing';
 import { canRelinkComeback, relinkComeback } from './teaser-plan';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
@@ -374,6 +375,7 @@ export function todaySchedule(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE
 
 /** 아침(손패를 받은 뒤, hand.ts ensureHand): 고정 일정으로 칸을 잠그고, 준비 기간이면 준비 카드를 더함. */
 export function activityMorning(st: GameState, R: Rules, first = false): void {
+  publishTeasers(st, R);
   const a = ensureActivity(st, R);
   if (!a || !st.hand) return;
   const sc = todaySchedule(st, R);

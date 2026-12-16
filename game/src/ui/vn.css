@@ -335,7 +335,8 @@
     display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,2vh,16px);counter-reset:vn-answer
   }
   .vn.sl.vn-cinema .vn-choices .choices{gap:8px}
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide){
+  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide),
+  .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name{
     position:relative;box-sizing:border-box;width:100%;min-height:44px;padding:clamp(8px,1.7vh,14px) 16px;
     background:var(--fl-surface);color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:14px;backdrop-filter:blur(12px);
     font:700 clamp(15px,1.3vw,17px)/1.5 var(--font-ko);text-shadow:none;box-shadow:none;overflow-wrap:anywhere;word-break:keep-all
@@ -355,6 +356,21 @@
   .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide):enabled:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--fl-lilac)}
   .vn.sl.vn-cinema button:focus-visible{outline:2px solid var(--fl-mint);outline-offset:2px}
   .vn-cinema .sl-base:has(.pro-field) .vn-choices{background:var(--fl-plum);border-radius:16px;padding:14px}
+  /* 그룹명은 단독 선택지 한 줄로 표시한다. */
+  .vn-cinema.t4-intro[data-step="name"] .sl-stage::after{content:none}
+  .vn-cinema.t4-intro[data-step="name"] .vn-choices{background:none;padding:0}
+  .vn-cinema.t4-intro[data-step="name"] .t4-name{margin:0}
+  .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name:focus-within{background:var(--fl-lilac);box-shadow:var(--fl-focus)}
+  .vn-cinema.t4-intro[data-step="name"] .nm-row input{
+    background:transparent;border:0;border-radius:0;padding:0;color:var(--fl-plum);caret-color:var(--fl-violet);font:inherit;font-size:16px
+  }
+  .vn-cinema.t4-intro[data-step="name"] .nm-row input::placeholder{color:var(--fl-plum-2);opacity:1}
+  .vn-cinema.t4-intro[data-step="name"] .nm-row .primary{
+    background:var(--fl-violet);color:var(--fl-pearl);border:0;border-radius:10px;padding:0 12px;font:700 14px/1.4 var(--font-ko)
+  }
+  .vn-cinema.t4-intro[data-step="name"] .nm-row .primary:disabled{background:var(--fl-disabled-bg);color:var(--fl-disabled-ink);opacity:1}
+  .vn-cinema.t4-intro[data-step="name"] .nm-row input:focus-visible{outline:none;box-shadow:none}
+  .vn-cinema.t4-intro[data-step="name"] .err{margin:4px 0 0;color:var(--fl-plum)}
 }
 /* 가로폰에서도 웹과 같은 인물 비율과 본문 시작선(72%)을 쓴다. */
 @media (orientation:landscape) and (max-height:540px) {
@@ -386,7 +402,8 @@
     inset:calc(var(--vn-top) + 46px) max(3.7%,env(safe-area-inset-right)) calc(var(--vn-foot) + var(--vn-reading-height) + 4px) auto;
     width:min(44%,max(304px,36%))
   }
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide){
+  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide),
+  .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name{
     font-size:14px;padding-right:12px;border-radius:11px
   }
   .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child)){padding-left:40px}

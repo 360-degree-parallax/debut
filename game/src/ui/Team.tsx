@@ -1,3 +1,4 @@
+import { PartEditor } from './ReleaseDesk';
 import { checkTeaserPlan, setTeaserDay, type TeaserStep } from '../core/teaser-plan';
 import {AlbumBoard} from './AlbumBoard';
 import {approvedAlbum,summary} from '../core/album-board';
@@ -141,6 +142,7 @@ function BudgetStep({ s, call, err }: { s: GameState; run: Run; err: string | nu
 const KIND_OF: Record<string, string> = { center: 'concept-center', budget: 'concept-budget', concept: 'concept-cards', title: 'concept-title', done: 'concept-done' };
 
 export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
+  const [editing,setEditing] = useState(false);
   const v = conceptMeetingView(s);
   const [center, setCenter] = useState<string | null>(null);
   const [redo, setRedo] = useState(false);
@@ -219,8 +221,8 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
         {v.step === 'done' && (
           <>
             <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-            <ReleaseSummary s={s} comeback={mt.comeback} run={run}/>
-            <button class="primary wide tm-ok" onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
+            <ReleaseSummary s={s} comeback={mt.comeback} run={run} onEdit={setEditing}/>
+            <button class="primary wide tm-ok" disabled={editing} onClick={() => run((x) => act.team.close(x))}>{editing ? '파트 편집을 마쳐 주세요' : '회의 마치기'}</button>
           </>
         )}
       </>
@@ -230,7 +232,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
 
 const releaseLabels = { concept_photo: '콘셉트 포토', tracklist: '트랙리스트', teaser: '영상 티저', mv: '뮤직비디오' };
 
-function ReleaseSummary({s, comeback, run}: {s: GameState; comeback: number; run: Run}) {
+function ReleaseSummary({s, comeback, run, onEdit}: {s: GameState; comeback: number; run: Run; onEdit:(editing:boolean)=>void}) {
   const [notice, setNotice] = useState('');
   const plan = s.teasers?.[String(comeback)];
   const production = s.producing?.[String(comeback)];
@@ -258,11 +260,6 @@ function ReleaseSummary({s, comeback, run}: {s: GameState; comeback: number; run
       {plan?.items.some((it, i) => it.day === plan.items[i-1]?.day) && <p>트랙리스트와 영상 티저를 함께 공개합니다.</p>}
       <div role="status">{notice}</div>
     </div>
-    {production && <div class="tm-release-block"><h3>곡별 파트</h3>
-      {production.tracks.map((track,i) => <div key={track.id}>
-        <div class="tm-track">{track.kind === 'title' ? '타이틀곡' : '수록곡 ' + i}</div>
-        <div class="tm-shares">{s.members.map(m => <span key={m.id}>{m.name}{m.id === track.center ? ' (센터)' : ''} <b class="fl-time">{track.parts[m.id]}%</b></span>)}</div>
-      </div>)}
-    </div>}
+    <PartEditor s={s} comeback={comeback} run={run} onEdit={onEdit}/>
   </details>;
 }
