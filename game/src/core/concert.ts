@@ -1,8 +1,10 @@
 // 13 콘서트 · 팬미팅(엔진만, 08-spec/systems/con-05-concert.md §1~4). 값은 rules.json `concert`.
 // 돈 · 팬 · 체력을 바꾸는 계산은 함수로만 두고 기존 흐름에서 부르지 않는다(화면이 붙을 때 applyConcert를 부름).
 // 재사용: 인지도 문(recognition-state) · 멤버 정산 비율(R.notebook.split) · 활동 기록(activity.stats). 화면 · 브라우저 API 없음.
+// 기준: 세트리스트는 보유곡만(데뷔곡 공개 기록 · 이미 나온 컴백 타이틀) · 의상은 실제 의상 id를 가진 것만 · 수입은 실제 팔린 좌석(좌석 × 판매율, 정수).
+// 손익은 적자도 그대로(바닥을 깔지 않음). 졸업 공연(groupLevel.graduation)과 상태를 나누지 않고 읽지도 않음(s.concert만 씀).
 import type { Rules } from './config';
-import { isCostume, recordWear } from './costumes';
+import { markBilled, ownsCostume, productOf, recordWear, unbilledCost, type CostumeProduct } from './costumes';
 import { clamp, type GameState } from './model';
 import { tierAtLeast, type GateId } from './recognition-state';
 
@@ -23,6 +25,8 @@ export interface ConcertRules {
   result: { high: { min: number; opinion: number }; mid: { min: number; opinion: number }; low: { opinion: number; delayMonths: number } };
   flop: { discount: { sell: number; revenue: number; opinion: number }; invite: { sell: number; revenue: number; opinion: number }; cancel: { lossShare: number; opinion: number } };
   costSplit: { rent: number; production: number; labor: number };
+  /** 콘서트 트로피(미확정, 기본 꺼짐) */
+  trophy: boolean;
 }
 export interface SetlistItem { song: string; members: string[] }
 export interface ConcertPlan {
@@ -33,13 +37,28 @@ export interface ConcertPlan {
 }
 export interface ConcertResult {
   tier: number; kind: ConcertKind; day: number; price: PriceId; cities: number; costume?: string; rescue?: Rescue;
-  sell: number; revenue: number; cost: { rent: number; production: number; labor: number; total: number }; profit: number;
+  sell: number; /** 판 좌석(좌석 × 도시) · 실제 팔린 좌석(정수) */ seats: number; seatsSold: number; revenue: number;
+  /** costume = 값을 아직 안 낸 의상값(이미 낸 것은 0, 중복 차감 없음) */
+  cost: { rent: number; production: number; labor: number; costume: number; total: number }; profit: number;
   memberPool: number; memberShares: Record<string, number>; companyNet: number;
   fandom: number; opinion: number; stamina: number;
   flop: boolean; cancelled: boolean; goalLine: boolean; goodReview: boolean; delayUntil: number | null;
 }
 export interface ConcertState { plan?: ConcertPlan; history: ConcertResult[] }
-export interface ConcertOpts { overseas?: boolean }
+export interface ConcertOpts { overseas?: boolean; /** 승인 의상 상품 데이터(costume-guard와 같은 조건). 의상을 쓸 때만 필요 */ products?: readonly CostumeProduct[] }
+
+/** 보유곡 한 곡(세트리스트 song 값). */
+export interface OwnedSong { id: string; kind: 'debut' | 'title'; day: number }
+/** 보유곡: 데뷔곡 공개 기록 + 이미 나온 컴백의 타이틀곡(콘셉트 기록 · 활동 기록). 읽기만 함. 나오지 않은 기획 · 후보곡은 아님. */
+export function ownedSongs(s: GameState): OwnedSong[] {
+  const out: OwnedSong[] = [];
+  const rec = s.song?.record;
+  if (rec) out.push({ id: `debut:${rec.song}`, kind: 'debut', day: rec.day });
+  const seen = new Set<number>();
+  for (const p of s.team?.plans ?? []) if (p.comeback <= s.day && !seen.has(p.comeback)) { seen.add(p.comeback); out.push({ id: `title:${p.comeback}`, kind: 'title', day: p.comeback }); }
+  for (const r of s.activity?.records ?? []) if (r.comeback <= s.day && !seen.has(r.comeback)) { seen.add(r.comeback); out.push({ id: `title:${r.comeback}`, kind: 'title', day: r.comeback }); }
+  return out.sort((a, b) => a.day - b.day);
+}
 
 export function ensureConcert(s: GameState): ConcertState {
   return (s.concert ??= { history: [] });
@@ -82,8 +101,10 @@ export function checkPlan(s: GameState, R: Rules, p: ConcertPlan, o: ConcertOpts
   if (p.kind === 'fanmeet' && p.tier > R.concert.fanmeet.maxTier) return 'fanmeet_tier';
   if (!Object.hasOwn(R.concert.price, p.price)) return 'price';
   if (!Number.isInteger(p.day) || p.day < s.day + t.prepWeeks * 7) return 'day';
-  if (p.setlist.some((x) => !x.song || x.members.some((m) => !s.members.some((y) => y.id === m)))) return 'setlist';
-  if (p.costume !== undefined && !isCostume(p.costume)) return 'costume';
+  const songs = new Set(ownedSongs(s).map((x) => x.id));
+  if (!p.setlist.length) return 'no_songs';
+  if (p.setlist.some((x) => !songs.has(x.song) || x.members.some((m) => !s.members.some((y) => y.id === m)))) return 'setlist';
+  if (p.costume !== undefined && (!productOf(o.products ?? [], p.costume) || !ownsCostume(s, p.costume))) return 'costume';
   return null;
 }
 /** 계획 만들기(저장은 setPlan). 문제가 있으면 error id. */
@@ -142,14 +163,19 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
   const fm = kindMul(R, p.kind);
   const cities = citiesOf(R, p);
   const prep = Math.round(t.prepCost * (fm?.cost ?? 1) * cities);
+  const costume = p.costume ? unbilledCost(s, p.costume) : 0; // 값을 이미 낸 의상은 0(중복 차감 없음)
   const cancelled = p.rescue === 'cancel' && isFlop(s, R, p);
   const sell = cancelled ? 0 : sellThrough(s, R, p);
   const resc = p.rescue && !cancelled ? C.flop[p.rescue as 'discount' | 'invite'] : undefined;
-  const revenue = cancelled ? 0 : Math.round(t.revenue * (fm?.revenue ?? 1) * cities * sell * C.price[p.price].revenue * (resc?.revenue ?? 1));
-  const total = cancelled ? Math.round(prep * C.flop.cancel.lossShare) : prep;
+  const seats = t.seats * cities;
+  const seatsSold = cancelled ? 0 : Math.round(seats * sell);
+  const revenue = cancelled ? 0 : Math.round(seatsSold * (t.revenue / t.seats) * (fm?.revenue ?? 1) * C.price[p.price].revenue * (resc?.revenue ?? 1));
+  const base = cancelled ? Math.round(prep * C.flop.cancel.lossShare) : prep;
   const sp = C.costSplit;
-  const rent = Math.round(total * sp.rent), production = Math.round(total * sp.production);
-  const cost = { rent, production, labor: total - rent - production, total };
+  const rent = Math.round(base * sp.rent), production = Math.round(base * sp.production);
+  const costCostume = cancelled ? 0 : costume;
+  const total = base + costCostume;
+  const cost = { rent, production, labor: base - rent - production, costume: costCostume, total };
   const profit = revenue - total;
   const memberPool = Math.round(Math.max(0, profit) * R.notebook.split.member);
   const shares = stageShares(s, p);
@@ -164,7 +190,7 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
   if (!cancelled && p.rescue === 'discount') opinion += C.flop.discount.opinion;
   return {
     tier: p.tier, kind: p.kind, day: p.day, price: p.price, cities, ...(p.costume ? { costume: p.costume } : {}), ...(p.rescue ? { rescue: p.rescue } : {}),
-    sell, revenue, cost, profit, memberPool, memberShares, companyNet: profit - memberPool,
+    sell, seats, seatsSold, revenue, cost, profit, memberPool, memberShares, companyNet: profit - memberPool,
     fandom, opinion, stamina: fm?.stamina ?? C.concertStamina,
     flop, cancelled, goalLine: !cancelled && band === 'high', goodReview: !cancelled && band === 'high',
     delayUntil: flop ? p.day + C.result.low.delayMonths * monthDays(R) : null,
@@ -172,7 +198,7 @@ export function settleConcert(s: GameState, R: Rules, p: ConcertPlan): ConcertRe
 }
 
 /** 결산을 장부에 넣음: 잔고 · 팬덤 · 여론 · 체력 · 기록. 같은 공연(날 · 계단 · 종류)은 한 번만. 넣었으면 true. */
-export function applyConcert(s: GameState, R: Rules, p: ConcertPlan): boolean {
+export function applyConcert(s: GameState, R: Rules, p: ConcertPlan, o: ConcertOpts = {}): boolean {
   const c = ensureConcert(s);
   if (c.history.some((h) => h.day === p.day && h.tier === p.tier && h.kind === p.kind)) return false;
   const r = settleConcert(s, R, p);
@@ -180,7 +206,11 @@ export function applyConcert(s: GameState, R: Rules, p: ConcertPlan): boolean {
   s.group.fandom = clamp(s.group.fandom + r.fandom);
   s.group.opinion = clamp(s.group.opinion + r.opinion);
   if (!r.cancelled) for (const m of s.members) m.state.stamina = clamp(m.state.stamina + r.stamina);
-  if (r.costume && !r.cancelled) for (const m of s.members) recordWear(s, R, { day: r.day, member: m.id, costume: r.costume, stage: 'concert' });
+  if (r.costume && !r.cancelled) {
+    markBilled(s, r.costume); // 의상값은 결산에서 한 번만
+    const onStage = new Set(p.setlist.flatMap((x) => x.members));
+    for (const m of s.members) if (onStage.has(m.id)) recordWear(s, R, { day: Math.min(r.day, s.day), member: m.id, costume: r.costume, stage: 'concert' }, o.products ?? []);
+  }
   c.history.push(r);
   if (c.plan && c.plan.day === p.day && c.plan.tier === p.tier) delete c.plan;
   return true;
