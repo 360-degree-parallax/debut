@@ -379,3 +379,35 @@
   & .wk-forecast strong{font-size:18px}
  }
 }
+/* 작은 가로폰은 편성 화면 안에서만 상단 두 줄을 합친다. */
+@media(max-width:640px) and (orientation:landscape),(max-height:360px) and (orientation:landscape){
+ body:not(.in-meeting) .wrap.app.tab-today:has(.studio>:is(.week-a-overview,.wk-activity-editor)){
+  &>header.sbar.hm-head.ux-head{height:36px;grid-template:36px / 1fr 39%;padding-inline:5px;column-gap:5px}
+  & .hm-head :is(.hm-top,.hm-stats){grid-template-rows:36px;height:36px}
+  & .hm-head .hm-top{grid-template-columns:1fr 62px 60px}
+  & .hm-head :is(.hm-top,.hm-stats)>button{height:36px;min-height:0}
+  &>nav.mtabs{padding:0 0 env(safe-area-inset-bottom)}
+  &>nav.mtabs button{flex-direction:row;gap:3px;padding:0;min-height:34px;font-size:11px}
+  &>nav.mtabs button :is(.bd,.bn){position:static}
+  &>nav.mtabs .mt-ico{width:14px;height:14px;margin:0}
+  & .hm-detail .pickhead,& .hm-detail .pickback{height:30px;min-height:30px}
+  & .hm-detail .pickhead h2{font-size:15px}
+  & .studio>.week-a-overview{min-height:0;gap:2px}
+  & .week-a-overview :is(.wa-castmenu summary,button:not(.wa-slot)){min-height:30px;padding:1px 5px;font-size:11px}
+  & .week-a-overview .wa-head{gap:3px;flex-wrap:nowrap}
+  & .week-a-overview .wa-hint{order:0;flex:1;font-size:10px}
+  & .week-a-overview .wa-footer{gap:3px}
+  & .week-a-overview .wa-actions{gap:3px}
+  & .wk-activity-editor .wk-editor-body{grid-template-columns:104px minmax(0,1fr)}
+  & .wk-activity-panel:has(.wk-selected-context){grid-template-columns:45% minmax(0,1fr)}
+  & .wk-activity-editor .wk-selected-context{flex-flow:row wrap;align-content:safe center;justify-content:flex-start;gap:2px 6px}
+  & .wk-selected-context .wk-approach{flex-basis:100%}
+  & .wk-activity-editor .wk-selected-context small{font-size:10px;line-height:1.2}
+  & .wk-activity-editor .wk-member-list>button{gap:3px;padding:0 2px}
+  & .wk-activity-editor .wk-flow-foot{flex-wrap:nowrap}
+  & .wk-activity-editor .wk-flow-foot>div{flex-basis:0}
+  & .wk-activity-editor .wk-flow-head button{min-height:22px;padding:1px}
+  & .wk-activity-editor .wk-member-list>button{flex-basis:24px;min-height:24px}
+  & .wk-activity-editor .wk-flow-foot button{font-size:11px;padding-inline:6px;min-width:0}
+ }
+}
