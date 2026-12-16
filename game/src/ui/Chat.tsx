@@ -47,6 +47,7 @@ import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
 import { LinkCard } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
+import { currentChoice, getDraft, sendDraft, setDraft, type Choice } from './link-drafts';
 import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
@@ -314,6 +315,18 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  // 답장 칩: 누르면 초안만 바뀜. 보내기는 따로(한 번만). 효과는 기존 선택 id에만 연결.
+  const choices: Choice[] = [];
+  if (!seq.more && !inTicket) {
+    if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); run(x => personalReply(x, personal, i)); } }));
+    if (!typing) for (const inc of incs) for (const o of incidentDef(inc.id)!.options) if (optionOpen(s, o, R)) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
+    if (waiting) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
+  }
+  const [draftKey, setDraftKey] = useState<string | null>(() => getDraft(room)?.key ?? null);
+  const cur = currentChoice(room, choices);
+  const pick = (c: Choice) => { setDraft(room, c); setDraftKey(c.key); };
+  const clear = () => { setDraft(room, null); setDraftKey(null); };
+  const sendNow = () => { if (sendDraft(room, choices)) setDraftKey(null); };
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
   const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 보내기 아래 시트
   const sendFirst = (kind: string) => {
@@ -381,9 +394,9 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
-      {!seq.more&&personal&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<div class="chat-opts">
+      {!seq.more&&personal&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<div class="chat-opts lk-chips">
         <small>오늘 안에 답장</small>
-        {personalOptions[personal]?.map(([line],i)=><button class="chat-opt" key={i} onClick={()=>{play('send');run(x=>personalReply(x,personal,i))}}>{line}</button>)}
+        {choices.map(c=><ChipBtn key={c.key} c={c} on={draftKey===c.key} pick={pick}/>)}
       </div>}
       {!seq.more&&plan&&!typing&&<div class="chat-opts">
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
@@ -396,25 +409,24 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
       </div>}
       {typing && !manualReply && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
       {!seq.more && !inTicket && (opts.length > 0 || incs.length > 0) && (
-        <div class="chat-opts">
+        <div class="chat-opts lk-chips">
           {sunThread && waiting && opts.length>0 && <small>이전 톡에 답장 · {waiting.lines.at(-1)?.text}</small>}
           {incs.map((inc) => (
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
-              {incidentDef(inc.id)!.options.map((o) => (
-                <button key={o.id} class="chat-opt" disabled={!optionOpen(s, o, R)} onClick={() => { play('send'); choose(inc, o.id); }}>
-                  {o.label}<Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}
-                </button>
-              ))}
+              {incidentDef(inc.id)!.options.map((o) => {
+                const c = choices.find((x) => x.key === `i:${inc.uid}:${o.id}`)!;
+                return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} disabled={!optionOpen(s, o, R)} extra={<><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</>} />;
+              })}
             </div>
           ))}
-          {waiting && opts.map((o) => (
-            <button key={o.id} class={`chat-opt ${o.line ? 'line' : ''}`} onClick={() => reply(waiting, o.id)}>
-              {o.label}<Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} />
-            </button>
-          ))}
+          {waiting && opts.map((o) => {
+            const c = choices.find((x) => x.key === `r:${o.id}`)!;
+            return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} line={!!o.line} extra={<><Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} /></>} />;
+          })}
         </div>
       )}
+      {choices.length > 0 && <ChoiceComposer cur={cur} clear={clear} send={sendNow} />}
       {sheetOn && first && (
         <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
           <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 보내기" onClick={(e) => e.stopPropagation()}>
@@ -435,6 +447,25 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       {!seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
+  );
+}
+
+/** 답장 칩 하나(눌러도 보내지지 않고 초안만 바뀜). */
+function ChipBtn({ c, on, pick, disabled, line, extra }: { c: Choice; on: boolean; pick: (c: Choice) => void; disabled?: boolean; line?: boolean; extra?: preact.ComponentChildren }) {
+  return <button type="button" class={`chat-opt lk-chip ${line ? 'line' : ''}`} aria-pressed={on} disabled={disabled} data-chip={c.key} onClick={() => pick(c)}>{c.label}{extra}</button>;
+}
+
+/** 초안 칸 + 보내기. 초안은 고른 답 그대로(고칠 수 없음 — 고치면 그 답의 효과가 붙은 말이 아니게 됨). */
+function ChoiceComposer({ cur, clear, send }: { cur?: Choice; clear: () => void; send: () => void }) {
+  const U = CHAT.profiles.ui as unknown as Record<string, string>;
+  return (
+    <form class="chat-ai chat-composer lk-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <div class="chat-ai-row">
+        <input class="chat-ai-input" type="text" readOnly value={cur?.label ?? ''} placeholder={U.talkPlaceholder} aria-label={U.talkPlaceholder} data-draft={cur ? 'on' : 'off'} />
+        {cur && <button type="button" class="chat-ai-btn" onClick={clear}>{U.talkClear}</button>}
+        <button class="chat-ai-btn primary" type="submit" disabled={!cur} data-lk-send>{U.talkSend}</button>
+      </div>
+    </form>
   );
 }
 

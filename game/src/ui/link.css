@@ -114,3 +114,15 @@
 .lk-detail .chat-back { display: none; }
 .lk-listpane { display: contents; }
 .lk-split > .lk-listpane { display: flex; }
+
+/* 대화창: 답장 칩(짧으면 나란히, 길면 줄바꿈) · 초안 칸 · 시각 칸은 말풍선 옆 가로세로 가운데, 안 읽음 숫자는 따로 위에 */
+.lk-chips { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.lk-chips > small, .lk-chips > .chat-inc { flex: 1 1 100%; }
+.lk-chips .chat-inc { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk-chips .chat-inc > span { flex: 1 1 100%; }
+.lk-chips .lk-chip { width: auto; flex: 1 1 auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.lk-chip[aria-pressed="true"] { border-color: var(--t-accent); background: var(--t-accent-soft); }
+.lk-compose { padding-top: 6px; }
+.brow > .b-meta, .brow > .b-side, .brow > .t { align-self: center; }
+.brow .b-meta { position: relative; align-items: center; justify-content: center; }
+.brow .b-meta .b-unr { position: absolute; bottom: 100%; right: 0; }
