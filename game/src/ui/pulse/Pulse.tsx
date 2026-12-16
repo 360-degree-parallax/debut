@@ -20,7 +20,7 @@ import {pulseReadable} from '../../core/feed';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import feedUi from '../../../data/feed-ui.json';
-import { archivedPersonal, fanProfile, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
+import { privateDraft, archivedPersonal, fanProfile, feedNotice, feedUnread, feedView, reviewPlan, officialLeft, scheduledOfficial, tasksView, type FanProfile, type FeedNotice, type PostView, type TaskView } from '../../core/feed';
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
@@ -228,6 +228,7 @@ function Avatar({ p, size }: { p: { kind: 'official' | 'member' | 'fan'; authorI
 const hue = (k: string) => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
 function PostMedia({p, nav}:{p:PostView; nav:Nav}){
+  if (p.reviewPhoto === 'selfie') return <img class="wr-photo" style={{maxWidth:'100%',maxHeight:'50dvh'}} src={portraitUrl(personalPath('J14',2))} alt="안준희 셀카"/>;
   const cut = cutById(p.cutId);
   if (cut?.frames?.length && !cut.paid) return <LivePhoto key={cut.id} cut={cut} album={()=>nav.album(cut)}/>;
   if (cut) return <button class="pu-cut" onClick={() => nav.album(cut)}>
@@ -299,7 +300,7 @@ function TaskRow({ t, s, run, focused, open }: { t: TaskView; s: GameState; run:
           </div>
           <p class="pu-text">{draft.original}</p>
           <div class="pu-draft-bottom">
-            <small class="ftask-deadline">기한이 지나면 원문이 올라가요.</small>
+            <small class="ftask-deadline">{s.feed?.tasks.some(x=>x.uid===t.uid&&privateDraft(x)) ? "기한이 지나면 게시하지 않아요." : "기한이 지나면 원문이 올라가요."}</small>
             <div class="ftask-opts"><button class="primary pu-notice k-review" onClick={open}>{held ? '검수 이어서' : P.review.title} ›</button></div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
 import {friday,notifyFriday} from './day5';
 import {shortIntro} from './tutorial-b';
@@ -495,12 +496,28 @@ export function openTasks(st: GameState): FeedTask[] {
 }
 const markRead = (st: GameState, uid: string) => { for (const m of st.inbox) if (m.id === `feed:${uid}`) m.read = true; };
 
-export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false): string | null {
+// 이 원고의 원본 사진은 비공개다. 교체 또는 제외를 결정하기 전에는 발행할 수 없다.
+export function privateDraft(t:FeedTask) {
+  return t.kind === 'draft' && !t.cutId && D.drafts[t.item]?.topic === 'word:2';
+}
+
+export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit'): string | null {
   if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
   if (!t) return '없는 검수';
   const d = D.drafts[t.item]!;
+  if (privateDraft(t) && choice !== 'block') {
+    if (auto) {
+      t.status = 'done';
+      t.chosen = 'expired';
+      (ensureBook(st).reviews ??= []).push({day:st.day,member:t.member,topic:d.topic!,action:'expired'});
+      delete t.heldReview;
+      markRead(st, uid);
+      return null;
+    }
+    if (choice !== 'fix' || (photo !== 'selfie' && photo !== 'omit')) return '본문과 첨부 사진을 모두 확인해 주세요.';
+  }
   const V = R.feed.review;
   const m = t.member;
   const script=bibleEntry(t.cutId);
@@ -541,6 +558,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
   addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
   const published=addPost(st, R, {
+    ...(privateDraft(t) && photo === 'selfie' ? {reviewPhoto:'selfie' as const} : {}),
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
     lines: (!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
@@ -766,7 +784,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -785,7 +803,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { personalId?:string; attachment?:string; byline?:FeedPost["byline"]; /** 역할 이름(공식 · 멤버 · 팬 유형) · 핸들(팬 계정만, 없으면 null) */ role: string; handle: string | null; /** 멤버 글이면 멤버 id · 팬 글이면 팬 계정 id · 공식은 null(프사 · 프로필 이동용) */ authorId: string | null; /** 인용한 원글(있을 때만) */ quote: QuoteView | null; cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
+export interface PostView { reviewPhoto?:FeedPost['reviewPhoto']; personalId?:string; attachment?:string; byline?:FeedPost["byline"]; /** 역할 이름(공식 · 멤버 · 팬 유형) · 핸들(팬 계정만, 없으면 null) */ role: string; handle: string | null; /** 멤버 글이면 멤버 id · 팬 글이면 팬 계정 id · 공식은 null(프사 · 프로필 이동용) */ authorId: string | null; /** 인용한 원글(있을 때만) */ quote: QuoteView | null; cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
@@ -793,12 +811,12 @@ export interface TrendView { word: string; members: string[] }
 export interface FanView { id: string; nick: string; handle: string; type: string; fav: boolean; status: string; last: string | null }
 export interface TaskView { cutId?: string; uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null; /** 검수만: 이 DAY(0부터) 밤까지 답이 없으면 멤버가 원문으로 올림 */ deadlineDay: number | null }
 /** 검수 요청 메일이 가리키는 검수 한 건(메일 → 그 카드로 가는 버튼 · 이미 처리했으면 결과). 메일 읽음과 승인은 따로. 검수 메일이 아니면 null. */
-export interface ReviewMail { uid: string; member: string; open: boolean; deadlineDay: number; result: 'ok' | 'fix' | 'block' | 'auto' | null }
+export interface ReviewMail { uid: string; member: string; open: boolean; deadlineDay: number; result: 'ok' | 'fix' | 'block' | 'auto' | 'expired' | null }
 export function reviewMail(st: GameState, m: Message): ReviewMail | null {
   const uid = /^feed:(draft:.+)$/.exec(m.id)?.[1];
   const t = uid ? st.feed?.tasks.find((x) => x.uid === uid && x.kind === 'draft') : undefined;
   if (!t) return null;
-  return { uid: t.uid, member: nameOf(st, t.member), open: t.status === 'open', deadlineDay: t.day, result: t.status === 'open' ? null : t.auto ? 'auto' : (t.chosen as 'ok' | 'fix' | 'block') };
+  return { uid: t.uid, member: nameOf(st, t.member), open: t.status === 'open', deadlineDay: t.day, result: t.status === 'open' ? null : t.auto ? 'auto' : (t.chosen as 'ok' | 'fix' | 'block' | 'expired') };
 }
 
 const whenOf = (at: number, now: number) => {
@@ -853,7 +871,7 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
-      id: p.id, cutId: p.cutId, kind: p.kind, author:p.byline?.name??author, byline:p.byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
+      id: p.id, reviewPhoto:p.reviewPhoto, cutId: p.cutId, kind: p.kind, author:p.byline?.name??author, byline:p.byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
       role: p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬', handle: p.kind === 'fan' ? p.byline?.handle??fanDef(p.author)?.handle ?? null : null,
       authorId: p.kind === 'official' ? null : p.author, quote: quoteOf(st, p, now),
       lines, similar: Math.max(0, comments - Math.max(3,lines.length)),

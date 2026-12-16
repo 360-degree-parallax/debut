@@ -3,7 +3,7 @@ import data from '../../data/feed.json';
 import sources from '../../data/review-sources.json';
 import type { GameState } from './model';
 import { ensureBook } from './todo';
-import { openTasks, approvedRevision, bibleEntry, reviewPlan, reviewDraft, type DraftChoice } from './feed';
+import { privateDraft, openTasks, approvedRevision, bibleEntry, reviewPlan, reviewDraft, type DraftChoice } from './feed';
 import type { Rules } from './config';
 
 export type Source = typeof sources[number];
@@ -30,6 +30,7 @@ export function matches(s: GameState, uid: string, proof: Proof) {
   if(t.cutId)return proof.index===-2 && bibleEntry(t.cutId)?.evidence===proof.source && !!approvedRevision(t.cutId);
   const d = data.drafts[t.item];
   if (!d || d.evidence !== proof.source || !d.words?.length) return false;
+  if (d.topic === "word:2" && proof.index < 4) return false; // 첫 문장의 같은 “사진을”은 낮잠 사진을 가리키지 않는다.
   const word = reviewWords(d.text)[proof.index]?.replace(/[.?!,…]+$/u, '');
   return !!word && d.words.includes(word);
 }
@@ -40,6 +41,8 @@ export function revision(s: GameState, uid: string) {
 }
 
 export interface HeldReview {
+  photo?: 'selfie' | 'omit';
+  filter?: number;
   version: string;
   index?: number;
   scroll: number;
@@ -63,6 +66,7 @@ export function holdReview(s: GameState, uid: string, held: HeldReview) {
 export function reviewNotice(s: GameState, uid: string) {
   const task = s.feed?.tasks.find(t => t.uid === uid && t.kind === 'draft');
   if (!task) return '이 검수 요청을 찾을 수 없어요.';
+  if (task.chosen === 'expired') return '기한이 지나 게시하지 않았어요.';
   if (task.auto) return '기한이 지나 원문이 자동 공개됐어요.';
   if (task.status === 'done') return task.chosen === 'block' ? '게시하지 않고 종료한 글이에요.' : '이미 게시한 글이에요.';
   if (task.heldReview && task.heldReview.version !== revision(s, uid)) return '원고가 바뀌었어요. 새 원문을 확인해 주세요.';
@@ -70,13 +74,28 @@ export function reviewNotice(s: GameState, uid: string) {
 }
 
 // 자동 정산·밸런스 시뮬레이션과 구분되는 플레이어 확정 경로.
-export function submitReview(s: GameState, rules: Rules, uid: string, version: string, choice: DraftChoice, proof?: Proof) {
+export function submitReview(s: GameState, rules: Rules, uid: string, version: string, choice: DraftChoice, proof?: Proof, photo?: HeldReview['photo']) {
   if (revision(s, uid) !== version) return '원고가 변경되었거나 이미 처리됐어요.';
   if (choice === 'fix' && (!proof || !matches(s, uid, proof))) return '수첩에서 근거를 먼저 대조해 주세요.';
-  const result = reviewDraft(s, rules, uid, choice);
   const task = s.feed?.tasks.find(t => t.uid === uid);
-  if (!result && task) delete task.heldReview;
+  const result = reviewDraft(s, rules, uid, choice, false, photo);
+  if (!result && task) {
+    delete task.heldReview;
+    const topic = !task.cutId && data.drafts[task.item]?.topic;
+    if (topic && topic.startsWith('word:')) {
+      (ensureBook(s).reviews ??= []).push({day:s.day, member:task.member, topic, action:choice,
+        photo:privateDraft(task) && choice==='fix' ? photo : undefined});
+    }
+  }
   return result;
+}
+
+export function reviewHistory(s:GameState) {
+  return [...(s.book?.reviews ?? [])].reverse().map(entry=>{
+    const draft = data.drafts.find(d=>d.topic===entry.topic);
+    const source = entry.action==='fix' && sources.find(c=>c.id===draft?.evidence);
+    return {...entry, original:draft?.text, edited:entry.action==='fix'?draft?.fixed:undefined, reason:source && source.title};
+  });
 }
 
 // 줄바꿈과 무관하게 단어의 원문 인덱스를 유지한다. 기존 한 줄 원고도 같은 방식으로 처리.
@@ -93,4 +112,20 @@ export function reviewLines(s: GameState, uid: string, original: string, fixed: 
       ? fixed.slice(prefix.length, fixed.length - suffix.length).trim() : null;
     return { start, end, replacement };
   });
+}
+
+// 첫 어절 번호를 저장 키로 유지한다. 평문도 같은 길이의 구절로 묶어 정답을 암시하지 않는다.
+const phraseStarts: Record<string,number[]> = {
+  'word:0':[0,1,2,3,6,7,8,10], 'word:1':[0,1,2,3,5,6,7,8,10,11,12,14],
+  'word:2':[0,1,2,4,7,8,9,10], 'word:3':[0,2,3,5,7,8,9,10,12,13,14],
+  'word:4':[0,1,3,4,5,6,7,9,11,13], 'word:5':[0,3,4,5,7,8,10,11],
+  'word:6':[0,2,3,4,5,6,7,9,10,11], 'word:7':[0,1,3,5,8,10,12,13],
+  'word:8':[0,1,3,6,7,9,10,11], 'word:9':[0,1,2,3,4,5,7,9,10,12],
+  'word:10':[0,1,3,4,5,6,8], 'word:11':[0,1,3,4,5,6,8,9,10,11,12,14],
+};
+export function reviewPhrases(item:number, start:number, end:number) {
+  const draft=data.drafts[item]!;
+  const words=reviewWords(draft.text);
+  const indices=[start,...(phraseStarts[draft.topic??'']??[]).filter(i=>i>start&&i<end)];
+  return indices.map((index,j)=>({index,text:words.slice(index,indices[j+1]??end).join(' ')}));
 }

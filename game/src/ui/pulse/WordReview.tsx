@@ -1,3 +1,5 @@
+import { ProofDesk } from "./ProofDesk";
+import feedData from "../../../data/feed.json";
 import { useBack } from '../navigation';
 import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
@@ -24,6 +26,9 @@ export function WordReview(props: Props) {
   const changed = previous.current.uid === props.uid && previous.current.version !== version;
   useLayoutEffect(() => { previous.current = {uid:props.uid, version}; }, [props.uid,version]);
   if (!version) return <button onClick={props.back}>{reviewNotice(props.s,props.uid)}　돌아가기</button>;
+  const task = props.s.feed?.tasks.find(t => t.uid === props.uid);
+  if (task && !task.cutId && feedData.drafts[task.item]?.topic?.startsWith("word:"))
+    return <ProofDesk key={props.uid + version} {...props} version={version} />;
   return <Editor key={props.uid + version} {...props} version={version} changedDraft={changed} />;
 }
 
