@@ -1,3 +1,4 @@
+import {fansOf} from './activity';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {anniversary} from './group-level';
@@ -26,9 +27,11 @@ export function phaseGoal(s:GameState,R:Rules){
   if(show!=null&&show>=s.day&&!s.groupLevel?.graduation)dates.push({day:show,title:'2주년 공연'});
   dates.sort((a,b)=>a.day-b.day);
   const rank=s.activity?.ranks.filter(r=>r.cycle===s.activity?.cycle&&r.day<=s.day).at(-1);
+  const fans=s.activity?fansOf(s.activity,s,R):undefined;
+  const totalFans=fans?fans.core+fans.light:s.group.fandom;
   const status=s.mode==='offseason'
     ?'평균 체력 '+Math.round(s.members.reduce((n,m)=>n+m.state.stamina,0)/Math.max(1,s.members.length))
-    :'팬 '+s.group.fandom.toLocaleString('ko-KR')+'명 · 음악방송 '+(rank?rank.rank+'위':'집계 전');
+    :'팬 '+totalFans.toLocaleString('ko-KR')+'명 · 음악방송 '+(rank?rank.rank+'위':'집계 전');
   const deadlines=dates.map(d=>d.title+' D−'+(d.day-s.day));
   return {label:deadlines[0]??(s.mode==='offseason'?'공백기':'활동기'),detail:[status,...deadlines.slice(1)].join(' · ')};
 }

@@ -1,3 +1,5 @@
+import {deskView} from '../core/operations';
+import {PersonalSchedule,currentDays} from './PersonalSchedule';
 import {WeeklyAgenda} from './WeeklyAgenda';
 import {Dash,ScriptIndex,padDay} from './BookPages';
 import {dayTitle} from './chapter';
@@ -34,12 +36,16 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
 }
 
 /** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
-export function TaskTab({ s, scene, pick, open }: { pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
+export function TaskTab({ s, scene, pick, open, month, openWeek }: { month?:boolean;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
+  const [page,select]=useState(month?1:0);
   const records = availableSources(s).filter(c => recorded(s, c.id));
   const lead = scene ? leadFirst(scene.tasks, scene.active) : [];
   const today = !lead.some((l) => l.key === 'schedule');
   return (
     <div class="nb-task">
+      {!scene&&<div class="op-seg" role="group" aria-label="업무 분류">{['오늘의 업무','월간 목표','프로젝트','약속'].map((name,i)=>
+        <button key={name} aria-pressed={page===i} onClick={()=>select(i)}>{name}</button>)}</div>}
+      {page!==0&&!scene?<Operations s={s} page={page} openWeek={openWeek}/>:<>
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
       {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
@@ -54,6 +60,7 @@ export function TaskTab({ s, scene, pick, open }: { pick:(id:string)=>void;open?
         <summary>PULSE 검토 기록　{records.length}</summary>
         {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
       </details>}
+      </>}
     </div>
   );
 }
@@ -127,4 +134,41 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
       ))}
     </section>
   );
+}
+
+import {todayGoal} from '../core/today';
+import {available} from '../core/studio';
+import {missionName,missionHint} from '../core/mission-flow';
+function Operations({s,page,openWeek}:{s:GameState;page:number;openWeek?:()=>void}){
+  const {month,goal,report,reportMonth,projects,promises,rows}=deskView(s,R);
+  const g=todayGoal(s,R);
+  return <section class="op-book" aria-label={['','월간 목표','프로젝트','약속'][page]}>
+    {page===1&&<>
+      <article><small>MONTH {String(month).padStart(2,'0')}　/　DAY {s.day+1}</small>
+        <h3>{goal?.label??g.name}</h3><p>{goal?.detail??(g.done?'완료':'D−'+g.left)}</p>
+        {g.avg!=null&&g.target!=null&&g.target>0&&<label>본업 평균　{g.avg} / {g.target}
+          <progress value={g.avg} max={g.target}/></label>}
+        {s.studio?.mission?.selected&&<p>이번 주　{missionName(s.studio)}<br/>{missionHint(s.studio)}</p>}
+        {openWeek&&available(s,R)&&s.day%7<5&&<button onClick={openWeek}>주간표 열기　›</button>}
+      </article>
+      <article><h3>월말 대표 보고</h3>
+        {report?<><small>{reportMonth}개월 차 · {report.stampLabel}</small>
+          {report.lines.map(l=><p key={l.kind}><b>{l.name}</b>　{l.text}</p>)}<p>{report.memo}</p></>:
+          <p>첫 보고를 마치면 이곳에서 보고 내용과 대표님의 메모를 다시 볼 수 있어요.</p>}
+        <details><summary>앞으로 4주　{rows.length}건</summary>{rows.map((r,i)=><p key={i}>DAY {r.day+1}　{r.title} · {r.planned?'예정':'확정'}</p>)}</details>
+      </article>
+    </>}
+    {page===2&&<>
+      {s.studio?.mission?.selected&&<article><small>이번 주 목표</small><h3>{missionName(s.studio)}</h3><p>{missionHint(s.studio)}</p></article>}
+      <article><h3>개인 프로젝트</h3>{!projects.length&&<p>이번 달과 다음 달에 확정된 개인 일정이 없어요.</p>}
+        {projects.map(j=>{
+          const day=(j.month-1)*R.idol.monthDays+j.date-1;
+          return <p key={day+'-'+j.id}><small>DAY {day+1}　{ s.processed.includes('personal:work:'+day)?'완료':day===s.day?'오늘':day>s.day?'확정':'지난 일정'}</small><br/>
+            <b>{s.members.find(m=>m.id===j.member)?.name}</b>　{j.title}</p>})}</article>
+    </>}
+    {page===3&&<><article><h3>다가오는 약속</h3>
+      {!promises.length&&<p>앞으로 4주 안에 정해진 약속이 없어요.</p>}
+      {promises.map((r,i)=><p key={i}><small>DAY {r.day+1}</small>　<b>{r.title}</b><br/>{r.detail}</p>)}</article>
+      <article><h3>이번 주 개인 일정</h3><PersonalSchedule s={s} days={currentDays(s)}/><p class="op-empty">이번 주에는 개인 일정이 없어요.</p></article></>}
+  </section>;
 }
