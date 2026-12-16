@@ -18,6 +18,11 @@ try {
   assert.equal(await page.locator('[data-home-shop]').count(),0);
   const clock=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('debut-save')||'{}');const g=s.state??s;return [g.day,g.minute]});
   const timeBefore=await clock();
+  // 오늘 받을 보상: 첫 접속 자동 창 없이 STORE 점과 HOME 안내로만(둘은 같이 보이거나 같이 없음)
+  assert.equal(await page.locator('.modal .sh-cal').count(),0);
+  const storeDot=page.locator('.mtabs button',{hasText:'STORE'}).locator('.bd');
+  assert.equal(await storeDot.count()>0,await page.locator('[data-home-reward]').count()>0);
+  const hadReward=await storeDot.count()>0;
   await page.locator('.mtabs button',{hasText:'STORE'}).click();
   await page.locator('.pane-store').waitFor();
   const shot=async name=>{
@@ -64,6 +69,27 @@ try {
   await click('.office-store .sh-back');
   await page.locator('.pane-store').waitFor({state:'hidden'});
   assert.deepEqual(await clock(),timeBefore); // STORE에 다녀와도 게임 시각은 그대로
+  // 수령 직후 잔액 동기화 · 한 번만 지급 · 점과 안내 사라짐
+  console.log('보상 안내 흐름',hadReward?'검사함':'오늘 보상 없음(생략)');
+  if(hadReward){
+    await click('[data-home-reward]');
+    await page.locator('.sh-att').waitFor();
+    const wallet=()=>page.evaluate(()=>{const w=JSON.parse(localStorage.getItem('debut-wallet'))||{chat:0,chatFree:0};return w.chat+w.chatFree});
+    const was=await wallet();
+    await click('.sh-go');
+    const ad=page.locator('.sh-ad .sh-ad-btn.primary');
+    if(await ad.count()){ await ad.click(); await ad.click(); }
+    await page.locator('.sh-got').waitFor();
+    const now=await wallet();
+    assert.ok(now>was);
+    assert.equal(Number((await page.locator('.atthead .wallet strong').innerText()).replace(/,/g,'')),now); // 화면 잔액 = 저장 잔액
+    assert.equal(await page.locator('.sh-go').isDisabled(),true);
+    await click('.office-store .sh-back');
+    await page.locator('.pane-store').waitFor({state:'hidden'});
+    assert.equal(await storeDot.count(),0);
+    assert.equal(await page.locator('[data-home-reward]').count(),0);
+    assert.equal(await wallet(),now); // 다시 열어도 추가 지급 없음
+  }
   // 패스 설명은 공통 확인창: 첫 뒤로 가기는 확인창만, 두 번째는 원래 서비스로
   await page.locator('.mtabs button',{hasText:'STORE'}).click();
   await page.locator('.store146 nav .sh-sec button').nth(0).click();
