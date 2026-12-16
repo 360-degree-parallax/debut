@@ -282,6 +282,7 @@
     --font-ko:'Noto Sans KR Variable',sans-serif;
     --font-display:'Space Grotesk Variable',sans-serif;
     --vn-margin:clamp(20px,7vw,160px);
+    --vn-reading-height:clamp(98px,19vh,164px);
     --vn-foot:calc(48px + env(safe-area-inset-bottom) + clamp(0px,2vh,16px));
     --vn-top:clamp(4px,3vh,24px);
     --vn-gap:clamp(12px,3vw,44px);
@@ -292,8 +293,17 @@
   /* 대본이 뜨는 높이보다 먼저 어깨가 배경에 섞이게 한다. 사물 컷은 기존 농도를 유지한다. */
   .vn-cinema .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 43%,#0a0a0a40 52%,#0a0a0ac9 64%,#0a0a0af5 76%,#0a0a0afc)}
   .vn-cinema .sl-stage:has(.sl-insert) .sl-veil,.vn-cinema.vn-has-ch .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 53%,#0a0a0a55 62%,#0a0a0ae0 80%,#0a0a0afc)}
+  /* 화자명이 없는 첫 줄은 대사보다 높다. 글이 시작하기 전에 어깨와 배경이 어두워지도록 맞춘다. */
+  .vn.sl.vn-cinema .sl-base:has(.sl-reading .sl-name:empty) .sl-veil{
+    --line-top:calc(100% - var(--vn-foot) - min(40%,var(--vn-reading-height)));
+    background:linear-gradient(#0a0a0aa8,transparent 17%,transparent clamp(44%,calc(var(--line-top) - 23%),49%),
+      #0a0a0a80 calc(var(--line-top) - clamp(24px,calc(20vh - 55px),11%)),#0a0a0aeb calc(var(--line-top) - 1%),#0a0a0afc 94%)
+  }
   .vn.sl.vn-cinema .sl-fig{height:68%;width:auto;top:2%;bottom:auto;mask-image:linear-gradient(black 80%,transparent 100%)}
   .vn.sl.vn-cinema.vn-has-ch .sl-fig{height:77%;mask-image:linear-gradient(black 82%,transparent 100%)}
+  @media (max-height:500px) and (orientation:landscape) {
+    .vn.sl.vn-cinema .sl-base:has(.sl-reading .sl-name:empty) .sl-fig:has(.sl-bust){height:64%}
+  }
   .vn.sl.vn-cinema .sl-insert{width:min(100%,65dvh);top:40%}
   .vn-cinema .sl-world{translate:0;transition:translate .3s ease,transform .35s ease}
   .vn-cinema.vn-has-ch .sl-world{translate:-19% 0}
@@ -312,7 +322,7 @@
   .vn.sl.vn-cinema .sl-col{display:block;clip-path:none}
   .vn-cinema :is(.sl-past,.sl-leaf,.sl-progress,.vn-compact){display:none}
   .vn-cinema .vn-en,.vn-cinema .vn-next-label{display:inline;font-family:var(--font-display),var(--font-ko)}
-  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{position:absolute;inset: auto var(--vn-margin) var(--vn-foot);margin:0;height:clamp(98px,19vh,164px);max-height:40%;padding:0 4px 4px;overflow:auto;text-shadow:0 2px 5px #000}
+  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{position:absolute;inset: auto var(--vn-margin) var(--vn-foot);margin:0;height:var(--vn-reading-height);max-height:40%;padding:0 4px 4px;overflow:auto;text-shadow:0 2px 5px #000}
   .vn-cinema .sl-name:not(:empty){font-size:clamp(17px,1.8vw,24px);font-weight:800;line-height:1.2;height:auto;border-left:4px solid var(--fl-lilac);padding-left:12px;margin:0 0 clamp(6px,1.7vh,15px)}
   .vn-cinema .sl-name:empty{display:none}
   .vn.sl.vn-cinema .sl-reading .sl-text{font:500 clamp(17px,1.8vw,24px)/1.55 var(--font-ko);letter-spacing:-.01em;color:var(--fl-pearl)}
