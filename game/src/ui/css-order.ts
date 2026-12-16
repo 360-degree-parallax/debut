@@ -83,6 +83,7 @@ import './office-desk.css';
 import './shell.css';
 import './operations.css';
 import './service-clear.css';
+import './pulse/pulse-light.css';
 import './call.css';
 
 import './preflight-a.css';
