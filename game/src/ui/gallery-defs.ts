@@ -2,6 +2,7 @@
 // 얻는 때 = 받은 사진 말풍선이 실제로 도착했을 때 · 깜짝 생일 파티 답을 받았을 때. 기존 영구 기록(chat.threads · incidents)에서 도출하므로 따로 저장하지 않고,
 // 최초 시점과 하트만 GameState.gallery에 둠. 아직 못 만난 인물의 그림은 얻은 것이 아니라 목록에 없음.
 import { absNow, arrived, roomName } from '../core/chat';
+import { RECORD_PHOTO } from '../core/first-takes';
 import { acquire } from '../core/gallery';
 import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
@@ -20,6 +21,7 @@ const SRC = { photo: '받은 사진', hobby: '취미 사진', party: '깜짝 생
 const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_window: 'bus', mem_rest: 'tea' };
 
 export const GALLERY: GalleryDef[] = [
+  {id:RECORD_PHOTO,image:'first-takes/T01.webp',who:'T01',title:'첫 녹음',source:'스토리',group:false},
   ...(Object.entries(TPL_LIVE).flatMap(([tpl, key]) => M.map((m) => ({ id: `live:${key}:${m}`, image: live(key), who: m, title: photos[key][0], source: SRC.photo, group: false, tpl })))),
   ...M.map((m) => ({ id: `live:${m}`, image: live(m), who: m, title: photos[m][0], source: SRC.photo, group: false })),
   ...[...general.entries()].flatMap(([tpl, title]) => M.map((m) => ({ id: `story:${tpl}:${m}`, image: story(tpl), who: m, title, source: SRC.photo, group: false }))),

@@ -8,6 +8,7 @@ import './duo.css';
 import './roster-pixel.css';
 import './num.css';
 import './activity.css';
+import './milestones.css';
 import './chat.css';
 import './link.css';
 import './link-photo.css';
@@ -88,3 +89,4 @@ import './call.css';
 import './preflight-a.css';
 
 import './report-a.css';
+import './reveal-fx.css';

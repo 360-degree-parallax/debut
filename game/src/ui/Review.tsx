@@ -1,3 +1,5 @@
+import { firstDepositScene } from './milestones';
+import { DepositStage } from './Milestones';
 import { WeeklyTakes } from './MemberTakes';
 import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
@@ -126,9 +128,11 @@ export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
     return paid || waiting ? [{name, row, paid, lines:paid ? personalLines(row.member) : longWaitLines}] : [];
   });
   const team = depositStories(s,rep);
+  const scene = firstDepositScene(s,rep);
   if (!stories.length && !team.length) return null;
   return <section class="rv-panel" aria-label="정산 후 이야기">
     <b>정산 후 이야기</b>
+    {scene && <DepositStage key={rep.month} scene={scene} rep={rep} group={s.group.name}/>}
     {stories.some(x=>x.paid) && <Still src={storyPath('ceo-pay')}/>}
     {stories.map(({name,row,paid,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
       <summary><b>{name} · {lines[0]}</b>

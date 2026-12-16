@@ -68,13 +68,25 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
   const [tab, setTab] = useState<LinkTab>(s.day===0||saturdayMorning(s)||sundayEvening(s)||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 사진첩(새 연락은 대화 탭 위쪽 묶음)
   const [preview, setPreview] = useState<string | null>(null); // 새 연락 미리보기(읽음 처리 없음)
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
-  useEffect(() => { if (want) { setRoom(want.room); setCard(null); setPreview(null); setFromHome(!!want.home); } }, [want?.n]);
+  useEffect(() => {
+    if (!want) return;
+    setCard(null);
+    setPreview(null);
+    if ('gallery' in want) {
+      setTab('gallery');
+      setRoom(null);
+      setFromHome(false);
+    } else {
+      setRoom(want.room);
+      setFromHome(!!want.home);
+    }
+  }, [want?.n]);
   useEffect(() => { if (reset) { setRoom(null); setCard(null); setPreview(null); setFromHome(false); } }, [reset]);
   const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   useEffect(()=>{

@@ -1,3 +1,4 @@
+import { useFanNotice } from './Milestones';
 import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
 import {availableSong,bookmark} from '../core/one-song';
@@ -32,10 +33,12 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
-import { GRADE_NAME, chance } from '../core/judge';
+import { RECORD_PHOTO } from '../core/first-takes';
+import { DiceFX, PhotoReward } from './RevealFX';
+import { chance } from '../core/judge';
 import { gutText } from './HomeBits';
 import { SKILL_NAME, needText, skillLevel } from '../core/manager';
-import { type GameState, type Incident, type Message, type ResultCard, type Roll } from '../core/model';
+import { type GameState, type Incident, type Message, type ResultCard } from '../core/model';
 import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, newStoryGame, newTestGame, R } from '../game';
@@ -185,6 +188,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const loadedFresh = !initial.state;
   const [start] = useState(() => initial.state ?? freshGame());
   const st = useRef(start);
+  const fans = useFanNotice(start);
   const [notice, setNotice] = useState(initial.note);
   const [warning, setWarning] = useState('');
   const muted = useRef(false);
@@ -197,7 +201,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
   const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean;work?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
-  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
+  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
@@ -213,6 +217,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setWarning(issue === limited && muted.current ? '' : issue);
   };
   const redraw = (now = true) => {
+    fans.observe(st.current);
     st.current.lastReal = Date.now();
     if (now) save(); else dirty.current = true;
     setN((n) => n + 1);
@@ -286,6 +291,24 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
+  const recorded=!!s.gallery?.[RECORD_PHOTO];
+  const previous=useRef({s,recorded,last:s.results.at(-1)});
+  const [fees,setFees]=useState<ResultCard[]>([]);
+  const latest=s.results.at(-1);
+  const [reward,setReward]=useState<GameState|null>(null);
+  useEffect(()=>{
+    const prior=previous.current;
+    if(prior.s!==s) { setReward(null);setFees([]); }
+    else {
+      if(recorded&&!prior.recorded) setReward(s);
+      if(!REDUCED && latest && latest!==prior.last) {
+        const start=prior.last?s.results.lastIndexOf(prior.last)+1:0;
+        const added=s.results.slice(start).filter(c=>c.work?.task==='ext_fee'&&c.roll);
+        if(added.length) setFees(queue=>queue.concat(added));
+      }
+    }
+    previous.current={s,recorded,last:latest};
+  },[s,recorded,latest]);
   useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
   const chatLocked = !linkOpen(s, R);
   const mailLock = postLock(s);
@@ -394,6 +417,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
+  const fee=fees.find(c=>s.results.includes(c));
+  const dismissFee=()=>setFees(queue=>queue.filter(c=>c!==fee));
   const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
@@ -420,6 +445,17 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
+        <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
+      </Modal>}
+      {!fee&&reward===s&&recorded&&!anyModal&&!chatLocked&&canRecap&&<PhotoReward s={s} run={run} leave={album=>{
+        setReward(null);
+        if(album) {
+          setChatWant({gallery:true,n:(chatWant?.n??0)+1});
+          setTab('chat');
+          scrollTo(0,0);
+        }
+      }}/>}
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
@@ -452,6 +488,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         })}
       </nav>
       <FxStage s={s} />
+      {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
         setNoteWant({id:'',n:(noteWant?.n??0)+1,work:true});setTab('note');scrollTo(0,0);
@@ -796,51 +833,15 @@ const ERR_TEXT: Record<string, string> = {
 const DICE_MS = 900; // 사건 선택
 const DICE_SHORT_MS = 450; // 업무 결과
 
-function Dice({ roll, ms, onDone }: { roll: Roll; ms: number; onDone?: () => void }) {
-  const instant = REDUCED || ms <= 0;
-  const [shown, setShown] = useState(instant ? roll.roll : 1);
-  const [done, setDone] = useState(instant);
-  const doneRef = useRef(onDone);
-  doneRef.current = onDone;
-  useEffect(() => {
-    if (instant) { doneRef.current?.(); return; }
-    let alive = true, i = 0, timer = 0;
-    const t0 = performance.now();
-    const step = () => {
-      if (!alive) return;
-      const el = performance.now() - t0;
-      if (el >= ms) { setShown(roll.roll); setDone(true); doneRef.current?.(); return; }
-      i++;
-      setShown(((roll.roll * 37 + i * 53) % 100) + 1); // 보여 주기용 숫자(정해진 순서)
-      const p = el / ms;
-      timer = window.setTimeout(step, 28 + 150 * p * p); // 점점 느려지다 멈춤
-    };
-    step();
-    return () => { alive = false; clearTimeout(timer); };
-  }, []);
-  return (
-    <div class={`dice ${done ? `done g-${roll.grade}` : 'rolling'}`}>
-      <span class="die" aria-hidden={!done}>{shown}</span>
-      <div class="dice-body">
-        <div class="dice-text">
-          {/* DEC-118: 기준 · 굴림 숫자는 결과에서도 숨김(사용자 2026-12-12) — 판정 종류와 단계만 */}
-          <span class="d-step d-target">{roll.skill ? `${SKILL_NAME[roll.skill] ?? roll.skill} 판정` : '판정'}</span>
-          {done && <span class="d-step d-grade"> · <b class="grade">{GRADE_NAME[roll.grade]}</b></span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** 결과 카드. 처음 보는 카드면 짧은 주사위 연출 뒤 본문이 열림. */
 function Card({ c, s }: { c: ResultCard; s: GameState }) {
-  const [fresh] = useState(() => !seen.has(c.id));
+  const [fresh] = useState(() => !seen.has(c.id) && c.work?.task!=='ext_fee');
   const [open, setOpen] = useState(!fresh || !c.roll || REDUCED);
   useEffect(() => { seen.add(c.id); }, []);
   return (
     <div class={`rcard ${fresh && !REDUCED ? 'enter' : ''} ${c.strong ? 'strong' : ''} ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
       <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}<span class="muted small"><Clock min={c.minute} /></span></div>
-      {c.roll && !open && <Dice roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
+      {c.roll && !open && <DiceFX roll={c.roll} ms={fresh ? (c.strong ? DICE_MS : DICE_SHORT_MS) : 0} onDone={() => setOpen(true)} />}
       {open && <CardBody c={c} s={s} />}
     </div>
   );
@@ -850,21 +851,12 @@ const CardBody = ResultBody;
 
 /** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
 function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
-  const [open, setOpen] = useState(!c.roll || REDUCED);
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (open) btn.current?.focus(); }, [open]);
-  return (
-    <div class={`rcard reveal ${open ? `g-${c.roll?.grade ?? 'none'}` : 'g-none'}`}>
-      <div class="rc-head"><b>{c.title}</b>{c.approach && <span class="chip">{c.approach}</span>}</div>
-      {c.roll && !open && <Dice roll={c.roll} ms={DICE_MS} onDone={() => setOpen(true)} />}
-      {open && (
-        <>
-          <CardBody c={c} s={s} />
-          <button ref={btn} class="primary wide" onClick={onClose}>확인</button>
-        </>
-      )}
-    </div>
-  );
+  if(c.roll&&!REDUCED) return <DiceFX card={c} s={s} roll={c.roll} ms={c.work?.task==='ext_fee'&&!c.strong?DICE_SHORT_MS:DICE_MS} onDone={onClose}/>;
+  return <div class={`rcard reveal g-${c.roll?.grade??'none'}`}>
+    <div class="rc-head"><b>{c.title}</b>{c.approach&&<span class="chip">{c.approach}</span>}</div>
+    <CardBody c={c} s={s}/>
+    <button class="primary wide" onClick={onClose}>확인</button>
+  </div>;
 }
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──

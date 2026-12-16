@@ -4,6 +4,9 @@ import type { Rules } from './config';
 import { gradeOfScore } from './grade';
 import { points } from './points';
 
+import { acquire } from './gallery';
+export const RECORD_PHOTO='record:T01';
+
 interface Stamp { event: string; day: number; minute: number; task: string }
 export interface Promotion extends Stamp { skill: SkillId; before: number; after: number }
 export interface FirstTakes {
@@ -29,10 +32,12 @@ export function captureTakes(s: GameState, ev: GameEvent, R: Rules) {
   }
   const training = practice.has(ev.kind);
   const performing = stage.has(ev.kind);
-  if (!before.size && !training && !performing) return;
+  const recording=ev.kind==='act_prep_record' && s.members.some(m=>m.id==='T01');
+  if (!recording && !before.size && !training && !performing) return;
   const stamp = { event:ev.id, day:ev.day, minute:ev.minute, task:ev.kind };
   const actors = new Set(ev.actors?.length ? ev.actors : ev.deltas.flatMap(d=>'member' in d?[d.member]:[]));
   return () => {
+    if (recording) acquire(s, RECORD_PHOTO, ev.day*1440+ev.minute);
     for (const member of s.members) {
       const id = member.id;
       const book = (): FirstTakes => (s.firstTakes ??= {})[id] ??= { promotions:[] };
