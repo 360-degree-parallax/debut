@@ -81,6 +81,13 @@ async function calendar(page){
 async function checkSlots(page){
  const grid=page.locator('.week-a-overview:visible');
  assert.equal(await grid.locator('.wa-slot').count(),10);
+ assert.ok(await grid.evaluate(el=>el.classList.contains('wac')));
+ assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),6);
+ if(await grid.getAttribute('data-first')){
+   assert.equal(await page.locator('.hm-day b').innerText(),'데뷔 준비 1주차');
+   assert.ok(await grid.locator('[data-day="0"][data-half="am"]').isEnabled());
+   assert.ok(await grid.locator('[data-day="0"][data-half="pm"]').isDisabled());
+ }
  assert.ok(await grid.evaluate(el=>{
    const footer=el.querySelector('.wa-footer').getBoundingClientRect();
    return [...el.querySelectorAll('.wa-slot')].every(slot=>{
