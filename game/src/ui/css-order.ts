@@ -79,3 +79,4 @@ import './ending.css';
 import './album-board.css';
 import './store146.css';
 import './shell.css';
+import './operations.css';

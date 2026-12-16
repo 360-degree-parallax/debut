@@ -211,7 +211,7 @@ describe('저장', () => {
     const st = selected();
     nights(st, 70);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(13);
+    expect(back.version).toBe(14);
     expect(back.alumni).toEqual(st.alumni);
     nights(st, 200); nights(back, 200);
     expect(back.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id)).toEqual(st.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id));

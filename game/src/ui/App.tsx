@@ -195,7 +195,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const noteOrigin = useRef<Tab>('today');
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
-  const [noteWant, setNoteWant] = useState<{ id: string; n: number } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
+  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
@@ -427,7 +427,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: goNoteHome, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
+        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>

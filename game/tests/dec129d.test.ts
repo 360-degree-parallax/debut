@@ -89,7 +89,7 @@ describe('열림 · 옛 저장', () => {
     expect(st.dorm).toBeUndefined();
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(13);
+    expect(SAVE_VERSION).toBe(14);
     expect(back.dorm).toBeUndefined();
     expect(dormView(back, R).now.upkeep).toBeNull();
   });
@@ -399,7 +399,7 @@ describe('화면 값 · 저장', () => {
     openFanEvent(st, 'host_small', R);
     month(st);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(13);
+    expect(back.version).toBe(14);
     expect(back.dorm).toEqual(st.dorm);
     expect(back.fanEv).toEqual(st.fanEv);
     expect(dormView(back, R)).toEqual(dormView(st, R));

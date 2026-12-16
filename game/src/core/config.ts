@@ -7,6 +7,8 @@ import type { ProfileRules } from './bonds';
 import type { NamingRules } from './naming';
 import type { LifeRules } from './life';
 import type { TeamRules } from './team';
+import type { ProducingRules } from './album-producing';
+import type { TeaserRules } from './teaser-plan';
 import type { AlumniRules } from './alumni';
 import type { FollowRules } from './followup';
 import type { RaisingRules } from './raising';
@@ -25,6 +27,8 @@ import type { WalletRules } from './wallet';
 import type { AiChatRules } from './aichat';
 import type { VigorRules } from './vigor';
 import type { ReturnLoopRules } from './realtime-dm';
+import type { ConcertRules } from './concert';
+import type { CostumeRules } from './costumes';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -91,6 +95,10 @@ export interface Rules {
   life: LifeRules;
   /** 팀 역할 · 콘셉트 회의(DEC-095, 가안). 엔진은 team.ts · concept.ts. */
   team: TeamRules;
+  /** 앨범 프로듀싱(08, 가안). 엔진은 album-producing.ts. */
+  producing: ProducingRules;
+  /** 컴백 티저 일정(09, 가안). 엔진은 teaser-plan.ts. */
+  teasers: TeaserRules;
   /** 떠난 멤버 근황(DEC-098, 가안). 엔진은 alumni.ts · alumni-night.ts. */
   alumni: AlumniRules;
   /** 결과 후속 사건(DEC-100 P0-3, 가안). 엔진은 followup.ts. */
@@ -141,6 +149,8 @@ export interface Rules {
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
   post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
   /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
+  concert: ConcertRules;
+  costumes: CostumeRules;
   sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
 }
 
@@ -380,6 +390,8 @@ export const RULES: Rules = {
   activity: Object.fromEntries(Object.entries(r.activity).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ActivityRules,
   life: Object.fromEntries(Object.entries(r.life).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LifeRules,
   team: Object.fromEntries(Object.entries(r.team).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TeamRules,
+  producing: Object.fromEntries(Object.entries(r.producing).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ProducingRules,
+  teasers: Object.fromEntries(Object.entries(r.teasers).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TeaserRules,
   alumni: Object.fromEntries(Object.entries(r.alumni).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AlumniRules,
   hint: Object.fromEntries(Object.entries(r.hint).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HintRules,
   followup: Object.fromEntries(Object.entries(r.followup).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FollowRules,
@@ -404,6 +416,8 @@ export const RULES: Rules = {
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
+  concert: Object.fromEntries(Object.entries(r.concert).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ConcertRules,
+  costumes: Object.fromEntries(Object.entries(r.costumes).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CostumeRules,
   sound: Object.fromEntries(Object.entries(r.sound).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['sound'],
 };
 

@@ -188,7 +188,7 @@ const chipFx = (p: TaskPreview | null): FxChip[] => {
 
 /** 오늘 할 일 줄(DEC-117, 새 저장): 아침 창이 겹친 날 창 하나만 띄우고 나머지를 여기 줄로 — 누르면 그 창이 열림. */
 /** 홈 A가 App에 기대는 이동: 수첩 열기 · 홈에서 연 LINK 방(뒤로 = 홈) · 메일 한 건 그리기. */
-export interface HomeLinks { goMember: (id: string) => void; goNote: () => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
+export interface HomeLinks { goMember: (id: string) => void; goNote: (month?:boolean) => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
 export interface TodoRow { key: string; text: string; on: () => void }
 function TodoRows({ rows }: { rows?: TodoRow[] }) {
   if (!rows?.length) return null;

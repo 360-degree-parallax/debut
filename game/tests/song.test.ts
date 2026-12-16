@@ -105,7 +105,7 @@ describe('1. 열리는 조건 — 새 저장 · 셋째 달 첫날부터 · 데�
     expect(back.song).toBeUndefined();
     expect(songMeetingOpen(back)).toBe(false);
     expect(songView(back, R)).toBeNull();
-    expect(back.version).toBe(13);
+    expect(back.version).toBe(14);
   });
   it('옛 시기(데뷔 뒤)에 열린 곡 상태가 있는 저장은 그대로 이어짐 · 새로 안 열림', () => {
     const st = debuted();

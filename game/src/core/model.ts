@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 13; // 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 14; // 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -290,8 +290,20 @@ export interface BookState {
 }
 
 export interface GameState {
+  /** 앨범 프로듀싱(08, album-producing.ts): 컴백 번호 → 트랙 · 파트 몫 · 잠금. 선택 칸. */
+  producing?: Record<string, import('./album-producing').AlbumProduction>;
+  /** 컴백 티저 일정(09, teaser-plan.ts): 컴백 번호 → 단계 날짜. 선택 칸. */
+  teasers?: Record<string, import('./teaser-plan').TeaserPlan>;
+  /** 앨범 컬렉션(24, album-shelf.ts): 컴백 결산마다 기록, 개수 제한 없음. 선택 칸. */
+  albumShelf?: import('./album-shelf').AlbumEntry[];
   endingRecords?: import('./ending').EndingRecord[];
   annual?: import('./career-history').Annual;
+  /** 13 콘서트 · 팬미팅: 짜는 중인 계획 + 끝난 공연 기록(concert.ts ensureConcert). 선택 칸 */
+  concert?: import('./concert').ConcertState;
+  /** 26 의상 컬렉션: 착용 기록(costumes.ts ensureCostumes). 선택 칸 */
+  costumes?: import('./costumes').CostumeState;
+  /** 27 트로피 보관(trophies.ts syncTrophies). 선택 칸 — 옛 저장은 없어도 기록에서 읽어 복원 */
+  trophies?: import('./trophies').TrophyState;
   groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
   firstTakes?: Record<string, import('./first-takes').FirstTakes>;
@@ -415,6 +427,12 @@ export interface GameState {
   fanEv?: FanEventState | null;
   /** DEC-131 목표 미리 알기 기록(signpost.ts): 인기 기록 · 예보 ↓ 이어진 날 · 모의 평가 · 큰 예산 저금 · 튜토리얼 홍보. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   signpost?: SignpostState | null;
+  /** 11 개인 활동 판정층(solo-career.ts): 화보 횟수 · 잡힌 개인 일 · 멤버별 노출 · 팀 부담. 광고 · 드라마 횟수는 processed에서 읽음(선택 칸 — 판 번호 그대로) */
+  soloCareer?: import('./solo-career').SoloState;
+  /** 14 매니저 커리어(manager-career.ts): 자리 · 월급 · 영향력 · 맡긴 일 · 이력(선택 칸 — 판 번호 그대로) */
+  career?: import('./manager-career').CareerState;
+  /** 15 회사 시설(company-growth.ts): 산 시설 · 유지비(선택 칸 — 판 번호 그대로) */
+  facilities?: import('./company-growth').Facility[];
 }
 
 /**

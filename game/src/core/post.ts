@@ -170,6 +170,18 @@ export function filterRows(rows: PostRow[], f: PostFilter, query = ''): PostRow[
   return sortRows(rows.filter((r) => hit(r) && (f === 'all' || r.bucket === f)));
 }
 
+/** 같은 날 마감하는 회신 필요 건(UX-07). 2건 이상인 날만. 묶어서 보여 줄 뿐, 수락 · 보류 · 거절은 건마다 따로 한다(일괄 처리 없음). */
+export interface DeadlineGroup { day: number; ids: string[] }
+export function deadlineGroups(rows: PostRow[]): DeadlineGroup[] {
+  const by = new Map<number, string[]>();
+  for (const r of sortRows(rows)) {
+    if (r.bucket !== 'need' || r.deadline === null) continue;
+    const d = Math.floor(r.deadline / 1440);
+    by.set(d, [...(by.get(d) ?? []), r.id]);
+  }
+  return [...by].filter(([, ids]) => ids.length > 1).map(([day, ids]) => ({ day, ids }));
+}
+
 /** 하단 POST 탭 배지: 회신 필요(보류 포함) 건 수 = 행동, 없고 안 읽은 건이 있으면 점. 같은 제안은 한 번만 센다. */
 export function postCounts(s: GameState, R: Rules): { action: number; info: number } {
   const rows = postRows(s, R);

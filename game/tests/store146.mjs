@@ -80,7 +80,11 @@ try {
     const ad=page.locator('.sh-ad .sh-ad-btn.primary');
     if(await ad.count()){ await ad.click(); await ad.click(); }
     await page.locator('.sh-got').waitFor();
+    await click(".op-ok"); await page.locator(".op-ok").waitFor({state:"detached"});
     const now=await wallet();
+    await click('.op-replay'); await page.locator('.op-ok').waitFor();
+    await page.keyboard.press('Escape'); await page.locator('.op-ok').waitFor({state:'detached'});
+    assert.equal(await wallet(),now);
     assert.ok(now>was);
     assert.equal(Number((await page.locator('.atthead .wallet strong').innerText()).replace(/,/g,'')),now); // 화면 잔액 = 저장 잔액
     assert.equal(await page.locator('.sh-go').isDisabled(),true);

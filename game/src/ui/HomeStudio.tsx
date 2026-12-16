@@ -34,7 +34,7 @@ import { TutScene } from './TutScene';
 type Run = (f: (s: GameState) => unknown) => void;
 export interface HomeCommon {
   todo: { key: string; text: string; on: () => void }[];
-  goNote: () => void;
+  goNote: (month?:boolean) => void;
   goRoom: (room: string) => void;
   mailItem: (m: Message) => ComponentChildren;
   onPick: (id: string) => void;

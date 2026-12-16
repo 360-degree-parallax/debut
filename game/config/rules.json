@@ -3506,5 +3506,464 @@
     "jingleGain": { "value": 0.35, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글 크기(효과음 크기 0.6일 때). 징글 -16 LUFS · 배경음 -17.2 LUFS(기본 크기 0.25)라 그대로 내면 배경음보다 크게 들려 낮춤. 청취 검토용" },
     "jingleGapMs": { "value": 4000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 징글은 앞 징글 뒤 이 시간(ms) 안에는 나오지 않음(큰 순간 징글은 800ms)" },
     "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" }
+  },
+  "producing": {
+    "_about": "앨범 프로듀싱(08, 가안). 엔진은 src/core/album-producing.ts. 파트 등급은 pickCenter가 정한 team.roles에서 읽고 곡(트랙)마다 파트 몫을 따로 둠. 지금 흐름에는 적용하지 않음.",
+    "partTotal": { "value": 100, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 파트 몫 합" },
+    "minShare": { "value": 10, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 멤버 최소 몫 %" },
+    "centerMinShare": { "value": 25, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 센터 최소 몫 %" },
+    "bSideCount": { "value": 2, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 B면 곡 수" },
+    "centerStageBonus": { "value": 10, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 센터 무대 몫 가산 점" }
+  },
+  "teasers": {
+    "_about": "컴백 티저 일정(09, 가안). 엔진은 src/core/teaser-plan.ts. 기존 feedTeaser(콘셉트 티저 1개)의 콘셉트 포토를 첫 공개로 인정. 순서 콘셉트 포토 → 트랙리스트 → 영상 티저, 뮤비는 선택.",
+    "order": { "value": ["concept_photo","tracklist","teaser","mv"], "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 단계 순서 고정(콘셉트 포토 → 트랙리스트 → 영상 티저 → 뮤비(선택))" },
+    "optional": { "value": ["mv"], "status": "가안", "source": "07-ideation/management-review.md · 09 뮤비 별도 공개는 미확정 — 필수 단계로 강제하지 않음(Codex 검토 2026-12-16)" },
+    "optionalDefault": { "value": false, "status": "가안", "source": "09 기본 일정에는 뮤비를 넣지 않음. 뮤비는 addOptionalStep으로 따로 넣을 때만" },
+    "combineWithinDays": { "value": 1, "status": "가안", "source": "09 컴백까지 남은 날이 하루 이하면 트랙리스트 + 영상 티저 통합 공개 허용(Codex 검토 2026-12-16)" },
+    "daysBefore": { "value": {"concept_photo":21,"tracklist":14,"teaser":7,"mv":3}, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 컴백 날 기준 며칠 전" },
+    "gapIdeal": { "value": 4, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 단계 사이 이상적 간격(일)" },
+    "gapBuzzMax": { "value": 0.1, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 간격 화제 보너스 최대" }
+  },
+  "albumShelf": {
+    "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 실제 발매(활동 첫날)에 등록하고 결산 때 성적만 갱신. 엔진은 src/core/album-shelf.ts."
+  },
+  "concert": {
+    "_about": "CON-05 팬미팅 · 콘서트(08-spec/systems/con-05-concert.md, 엔진은 src/core/concert.ts). 계단 다섯 · 순서는 매니저 · 매진 실패 있음 · 투어는 해외와 묶음은 DEC-096 확정, 숫자는 §4 가안. 돈은 게임 돈 단위(시작 잔고 300만). 함수로만 있고 기존 흐름에서 부르지 않음.",
+    "tiers": {
+      "value": [
+        {
+          "id": "small",
+          "seats": 1200,
+          "openFandom": 55,
+          "gate": "mid",
+          "needNominee": false,
+          "needWin": false,
+          "minCompanyTier": null,
+          "prepWeeks": 2,
+          "prepCost": 4000000,
+          "revenue": 7000000,
+          "fandomHigh": 3,
+          "fandomMid": 1,
+          "sellFandom": 55
+        },
+        {
+          "id": "mid",
+          "seats": 2400,
+          "openFandom": 70,
+          "gate": null,
+          "needNominee": true,
+          "needWin": false,
+          "minCompanyTier": null,
+          "prepWeeks": 3,
+          "prepCost": 10000000,
+          "revenue": 18000000,
+          "fandomHigh": 4,
+          "fandomMid": 2,
+          "sellFandom": 70
+        },
+        {
+          "id": "arena",
+          "seats": 5000,
+          "openFandom": 85,
+          "gate": "high",
+          "needNominee": false,
+          "needWin": true,
+          "minCompanyTier": null,
+          "prepWeeks": 4,
+          "prepCost": 30000000,
+          "revenue": 55000000,
+          "fandomHigh": 5,
+          "fandomMid": 2,
+          "sellFandom": 85
+        },
+        {
+          "id": "dome",
+          "seats": 15000,
+          "openFandom": 95,
+          "gate": "top",
+          "needNominee": false,
+          "needWin": false,
+          "minCompanyTier": "중소",
+          "prepWeeks": 6,
+          "prepCost": 90000000,
+          "revenue": 160000000,
+          "fandomHigh": 6,
+          "fandomMid": 3,
+          "sellFandom": 95
+        },
+        {
+          "id": "tour",
+          "seats": 0,
+          "openFandom": 0,
+          "gate": null,
+          "needNominee": false,
+          "needWin": false,
+          "minCompanyTier": null,
+          "prepWeeks": 4,
+          "prepCost": 30000000,
+          "revenue": 50000000,
+          "fandomHigh": 6,
+          "fandomMid": 3,
+          "sellFandom": 85,
+          "needSuccessTier": 3,
+          "needOverseas": true,
+          "perCity": true
+        }
+      ],
+      "status": "가안",
+      "source": "con-05-concert.md §1 · §4 표 — 계단 다섯(DEC-096 확정)의 열림 팬덤 · 문 · 1위 후보/첫 1위 · 체급 · 준비 주 · 준비비 · 다 팔리면 매출 · 팬덤 오름(80%↑ / 50~80%). 투어(tour)는 도시마다(perCity) 준비비 · 매출, 3단 이상 성공 + 해외 활동 필요. sellFandom = 판매율 식의 기준 팬덤(투어는 3단 값)"
+    },
+    "sell": {
+      "value": {
+        "base": 0.6,
+        "perFandom": 0.02,
+        "opinionRef": 50,
+        "perOpinion": 0.005,
+        "rivalPenalty": 0.1,
+        "min": 0.2,
+        "max": 1
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §4 판매율 = 0.6 + (팬덤 − 열림 팬덤) × 0.02 + (여론 − 50) × 0.005 + 표값 칸, 같은 주 라이벌 공연 −0.1, 0.2~1로 자름"
+    },
+    "price": {
+      "value": {
+        "cheap": {
+          "sell": 0.15,
+          "revenue": 0.8
+        },
+        "normal": {
+          "sell": 0,
+          "revenue": 1
+        },
+        "high": {
+          "sell": -0.15,
+          "revenue": 1.2
+        }
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §4 표값 칸: 싸게 +0.15(매출 ×0.8) · 보통 · 비싸게 −0.15(매출 ×1.2)"
+    },
+    "fanmeet": {
+      "value": {
+        "cost": 0.4,
+        "revenue": 0.4,
+        "fandom": 1.5,
+        "stamina": -8,
+        "maxTier": 4
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §4 팬미팅 = 준비비 · 매출 ×0.4, 팬덤 오름 ×1.5, 체력 −8. 투어는 콘서트만"
+    },
+    "concertStamina": {
+      "value": -15,
+      "status": "가안",
+      "source": "con-05-concert.md §4 공연 날 멤버 체력 −15"
+    },
+    "result": {
+      "value": {
+        "high": {
+          "min": 0.8,
+          "opinion": 2,
+          "goalLine": true,
+          "goodReview": true
+        },
+        "mid": {
+          "min": 0.5,
+          "opinion": 0
+        },
+        "low": {
+          "opinion": -2,
+          "delayMonths": 3
+        }
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §4 결과 표: 80%↑ 여론 +2 · 목표 장부 줄 · 좋은 후기 / 50~80% 여론 0 / 50% 미만 여론 −2 · 다음 계단 3달 늦게 열림"
+    },
+    "flop": {
+      "value": {
+        "discount": {
+          "sell": 0.15,
+          "revenue": 0.85,
+          "opinion": 0
+        },
+        "invite": {
+          "sell": 0.1,
+          "revenue": 1,
+          "opinion": -1
+        },
+        "cancel": {
+          "lossShare": 0.5,
+          "opinion": -3
+        }
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §4 「표가 안 팔림」 고르기: 할인 판매율 +0.15 · 매출 ×0.85 / 초대권 +0.1 · 여론 −1 / 취소 준비비 절반 손해 · 여론 −3. 판매율 50% 미만일 때만 열림"
+    },
+    "costSplit": {
+      "value": {
+        "rent": 0.4,
+        "production": 0.4,
+        "labor": 0.2
+      },
+      "status": "가안",
+      "source": "con-05-concert.md §2-5 손익 = 매출 − 대관 · 제작 · 인건비. 세 몫의 비율은 가안(합 1)"
+    },
+    "trophy": {
+      "value": false,
+      "status": "가안",
+      "source": "collection-season-review 27 — 콘서트 트로피는 미확정. 꺼 두면 트로피 목록에 콘서트를 넣지 않음(켜기 전 사용자 확정 필요)"
+    }
+  },
+  "costumes": {
+    "_about": "의상 컬렉션(엔진은 src/core/costumes.ts). 보유 · 착용은 실제 의상 id(승인 상품, costume-guard 조건 approved && artMatched)와 무대 당일 착용 정보가 있을 때만 기록. 앨범 보드의 outfit 설명글로는 만들지 않음. 착용 기록이 logCap을 넘으면 오래된 것부터 멤버 · 의상별 횟수로 접음. 세트 완성(네 명 착용)은 가안이라 보상 · 흐름에 연결하지 않음.",
+    "setMin": {
+      "value": 1,
+      "status": "가안",
+      "source": "07-ideation/planning-backlog.md 26 — 세트 완성 = 같은 의상을 네 멤버가 모두 이 횟수 이상 입음"
+    },
+    "logCap": {
+      "value": 200,
+      "status": "가안",
+      "source": "26 — 착용 기록 줄 수 상한. 넘으면 foldKeep 줄만 남기고 접음"
+    },
+    "foldKeep": {
+      "value": 100,
+      "status": "가안",
+      "source": "26 — 접은 뒤 남기는 최근 착용 기록 줄 수"
+    }
+  },
+  "soloCareer": {
+    "_about": "11 개인 활동 판정층(src/core/solo-career.ts). 기존 제안 · 정산은 그대로, 그 위의 겹침 판정 · 고르기 결과 · 장기 영향만. 모두 가안.",
+    "kinds": {
+      "value": {
+        "advert": "advert",
+        "shoot": "shoot",
+        "drama": "acting"
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 종류 이름 → 기존 제안 id(화보 shoot만 새 종류, 기존 제안 목록에는 넣지 않음)"
+    },
+    "shoot": {
+      "value": {
+        "fee": 900000,
+        "cost": 60000,
+        "days": 1
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 화보 한 건 계약액 · 경비 · 걸리는 날(기존 광고 60만 · 드라마 50만과 같은 자릿수)"
+    },
+    "teamLoss": {
+      "value": {
+        "practice": {
+          "opinion": 0,
+          "motivation": 1
+        }
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C · Codex 검토(2026-12-16) — 값은 모두 가안(기획 검토 대기). 팀 고정 방송 · 컴백 일정은 비우는 길 자체가 없어 손해 값을 두지 않음. 자유 연습을 교체할 때만 팀 의욕 손해(합산해 돌려줌, 적용은 화면이 붙을 때)"
+    },
+    "declineClient": {
+      "value": -1,
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 거절하면 그 클라이언트와 관계(recog.clients 횟수)에 더하는 값"
+    },
+    "exposureGain": {
+      "value": {
+        "advert": 2,
+        "shoot": 3,
+        "acting": 4
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받은 일 하나가 노출에 더하는 값"
+    },
+    "strainGain": {
+      "value": 1,
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 팀 일정이 빠진 개인 일 하나가 팀 부담에 더하는 값(종류 하나당)"
+    },
+    "decay": {
+      "value": {
+        "exposureHalfDays": 30,
+        "strainHalfDays": 14
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 반감기(일). 노출 · 팀 부담은 날이 지나면 절반씩 줄어듦"
+    }
+  },
+  "managerCareer": {
+    "_about": "14 매니저 커리어(src/core/manager-career.ts). 승진 판정 · 연봉 협상 · 영향력 · 맡기기. 신임 숫자는 구간만 읽음. 모두 가안.",
+    "ranks": {
+      "value": [
+        "manager",
+        "senior",
+        "chief"
+      ],
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리 순서(실장 chief는 con-05-manager-company §15-4 체급 3부터 시험)"
+    },
+    "trustEdges": {
+      "value": [
+        20,
+        40,
+        60,
+        80
+      ],
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 회사 신임 0~100을 5구간(위험 · 불만 · 보통 · 만족 · 아주 만족)으로 나누는 경계 — 구간 번호만 밖으로"
+    },
+    "promotion": {
+      "value": {
+        "senior": {
+          "minTier": 0,
+          "months": 6,
+          "wins": 1,
+          "trustBand": 2
+        },
+        "chief": {
+          "minTier": 2,
+          "months": 18,
+          "wins": 3,
+          "trustBand": 3
+        }
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 다음 자리 조건: 체급 번호 이상 · 지금 자리에서 근속 달 · 1위 횟수 또는 시상 · 신임 구간. 실장 minTier 2 = 중견(§15-4 체급 3)"
+    },
+    "salary": {
+      "value": {
+        "manager": 1500000,
+        "senior": 2200000,
+        "chief": 3200000
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리별 월급(원)"
+    },
+    "influence": {
+      "value": {
+        "trustBand": 12,
+        "wins": 4,
+        "prizes": 6,
+        "months": 0.5,
+        "negotiate": 5,
+        "max": 100
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 식의 가중치(신임 구간 · 1위 · 상 · 근속 달 · 협상 기술 단계), 0~max로 자름. 숨김 — 구간 번호만 밖으로"
+    },
+    "influenceEdges": {
+      "value": [
+        20,
+        45,
+        70
+      ],
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 → 구간 번호 경계"
+    },
+    "negotiation": {
+      "value": {
+        "percentPerInfluence": 0.3,
+        "partialFactor": 2,
+        "offendedPercent": 40
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 요구 인상률(%) ≤ 영향력 × 이 값이면 받아들임, 그 두 배까지는 일부만, 40%를 넘으면 불쾌 · 그 사이는 거절"
+    },
+    "delegation": {
+      "value": {
+        "minutes": {
+          "road": 60,
+          "trainer": 90,
+          "pr": 60,
+          "legal": 45
+        },
+        "abilityBase": 2,
+        "abilityPerTier": 1
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · ⑦ 스태프 맡기기: 일 종류별 매니저가 아끼는 하루 시간(분) · 스태프 능력 = 기본 + 체급 번호 × 단계당"
+    }
+  },
+  "companyGrowth": {
+    "_about": "15 회사 경영(src/core/company-growth.ts). 시설 구입 · 유지비 · 효과 · 사옥 단계 · 장부 요약. 시설 값은 08-spec/systems/late-game-spending.md B(가안). 모두 가안.",
+    "facilities": {
+      "value": {
+        "practice": {
+          "price": 6000000,
+          "upkeep": 300000,
+          "max": 1
+        },
+        "booth": {
+          "price": 5000000,
+          "upkeep": 0,
+          "max": 1
+        },
+        "staff": {
+          "price": 0,
+          "upkeep": 600000,
+          "max": 0
+        }
+      },
+      "status": "가안",
+      "source": "08-spec/systems/late-game-spending.md B — 전용 연습실 600만 + 매달 30만 · 녹음 부스 500만 · 스태프 한 명 매달 60만(max 0 = 체급 칸 수가 한도)"
+    },
+    "staffSlots": {
+      "value": {
+        "신생": 2,
+        "중소": 4,
+        "중견": 6,
+        "대형": 8,
+        "공룡": 10
+      },
+      "status": "가안",
+      "source": "con-05-manager-company.md §15-4 신생 스태프 2칸 · 중소 4칸(중견 이상은 같은 폭으로 늘린 가안)"
+    },
+    "effects": {
+      "value": {
+        "practiceGain": 0.1,
+        "studioTime": -0.2,
+        "energyPerStaff": 1
+      },
+      "status": "가안",
+      "source": "late-game-spending.md B — 연습 성장 +10% · 녹음 · 스튜디오 시간 −20% · 스태프 한 명당 매니저 하루 기력 +1"
+    },
+    "office": {
+      "value": {
+        "stages": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6"
+        ]
+      },
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 사옥 단계 id 여섯(체급 번호 하나로만 정함 — Codex 검토 2026-12-16: 시설 구입과 사옥 승급 분리, 시설 수 가산 없음). 표시 글 없음"
+    },
+    "buyMinBalance": {
+      "value": 0,
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
+    }
+  },
+  "saveSlots": {
+    "_about": "06 세이브 · 로드 수동 슬롯(src/core/save-slots.ts · src/ui/save-store.ts). 모두 가안.",
+    "count": {
+      "value": 3,
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 수동 슬롯 수"
+    },
+    "prefix": {
+      "value": "debut-slot-",
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 저장소 키 앞부분(자동 저장 키 debut-save와 겹치지 않게)"
+    },
+    "readingUntilDay": {
+      "value": 7,
+      "status": "가안",
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 첫 주 본편 책갈피(opening.t4.reading)를 이어 읽을 마지막 날(이후 다시 읽기는 책갈피 아님)"
+    }
   }
 }

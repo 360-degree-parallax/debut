@@ -1,0 +1,69 @@
+// 앨범 컬렉션(24, 08-spec/systems/backlog-engine.md). 화면 · 브라우저 API 없음.
+// activity.records · team.plans는 각각 8개까지만 보관(옛 것은 지워짐)이라 앨범은 따로 쌓는다. 개수 제한 없음.
+// 등록은 실제 발매(컴백 날 활동 첫날) — registerRelease. 결산(CycleRecord이 만들어질 때) — recordAlbum은 성적만 갱신하고 발매 때 기록
+// (참여 멤버 · 발매일 · 센터 · 파트)은 그대로 둔다. 두 훅 모두 GameState.albumShelf 말고는 아무 값도 바꾸지 않음(프로듀싱 기록도 만들지 않음).
+import type { CycleRecord } from './activity';
+import type { Rules } from './config';
+import type { GameState } from './model';
+import { albumParts, defaultTracks, positionSnapshot } from './album-producing';
+import { planFor, type TitleId } from './team';
+
+export interface AlbumEntryTrack { id: string; kind: 'title' | 'b'; center: string | null; parts: Record<string, number> }
+export interface AlbumEntry {
+  cycle: number;
+  /** 발매일(컴백 날) */
+  day: number; name: string; theme: string; visual: string; sound: string; title: TitleId | null;
+  /** 발매 때 활동에 참여한 멤버 */
+  members?: string[];
+  /** 발매 때 센터(포지션) · 앨범 전체 파트 몫(곡 평균) · 곡마다의 배분 사본 */
+  center?: string; parts?: Record<string, number>; tracks?: AlbumEntryTrack[];
+  sales?: number; bestRank?: number; win?: boolean;
+}
+
+export const ensureShelf = (s: GameState): AlbumEntry[] => (s.albumShelf ??= []);
+
+/** 발매 때 기록: 앨범 정보 + 참여 멤버 + 센터 + 파트(프로듀싱 기록이 있으면 그것, 없으면 그때 포지션으로 계산해 저장은 선반에만). */
+function snapshotEntry(s: GameState, cycle: number, comeback: number, album: { name: string; theme: string; visual: string; sound: string }, R: Rules): AlbumEntry {
+  const prod = s.producing?.[String(comeback)];
+  const snap = prod?.snapshot ?? positionSnapshot(s);
+  const tracks = (prod?.tracks ?? defaultTracks(s, R, snap)).map((t) => ({ id: t.id, kind: t.kind, center: t.center, parts: { ...t.parts } }));
+  return {
+    cycle, day: comeback, name: album.name, theme: album.theme, visual: album.visual, sound: album.sound,
+    title: planFor(s, comeback)?.title ?? null,
+    members: s.members.map((m) => m.id),
+    ...(snap.center ? { center: snap.center } : {}),
+    parts: albumParts(tracks), tracks,
+  };
+}
+
+/** 실제 발매(컴백 날 활동 첫날)에 선반에 올린다. 같은 순환이 이미 있으면 그대로(false). 확정 앨범 정보(team.plans)가 없으면 false. 성적은 결산 때. */
+export function registerRelease(s: GameState, cycle: number, comeback: number, R: Rules): boolean {
+  const album = planFor(s, comeback)?.album;
+  if (!album) return false;
+  const shelf = ensureShelf(s);
+  if (shelf.some((x) => x.cycle === cycle)) return false;
+  shelf.push(snapshotEntry(s, cycle, comeback, album, R));
+  return true;
+}
+
+/** 결산 기록 하나로 성적(판매 · 최고 순위 · 1위)을 갱신한다. 발매 때 올라간 항목이 있으면 참여 멤버 · 센터 · 파트는 그대로 둠.
+ *  없으면(발매 훅을 놓친 옛 판) 지금 상태로 새로 올림. 앨범 정보(albumPlan)가 없는 기록은 false. */
+export function recordAlbum(s: GameState, rec: CycleRecord, R: Rules): boolean {
+  const a = rec.albumPlan;
+  if (!a) return false;
+  const shelf = ensureShelf(s);
+  const i = shelf.findIndex((x) => x.cycle === rec.cycle);
+  const base = i >= 0 ? shelf[i]! : snapshotEntry(s, rec.cycle, rec.comeback, a, R);
+  const e: AlbumEntry = { ...base, sales: rec.albumSales, ...(rec.bestRank != null ? { bestRank: rec.bestRank } : {}), win: rec.win };
+  if (i >= 0) shelf[i] = e; else shelf.push(e);
+  return true;
+}
+
+/** 발매 순서(오래된 것부터). */
+export const shelfInOrder = (s: GameState): AlbumEntry[] => [...(s.albumShelf ?? [])].sort((x, y) => x.day - y.day || x.cycle - y.cycle);
+/** 그 멤버가 센터였던 앨범. */
+export const shelfByCenter = (s: GameState, member: string): AlbumEntry[] => shelfInOrder(s).filter((e) => e.center === member);
+/** 그 멤버가 참여한 앨범(발매 때 활동에 있던 멤버). */
+export const shelfByMember = (s: GameState, member: string): AlbumEntry[] => shelfInOrder(s).filter((e) => e.members?.includes(member));
+/** 음악방송 1위를 한 앨범. */
+export const shelfWins = (s: GameState): AlbumEntry[] => shelfInOrder(s).filter((e) => e.win);
