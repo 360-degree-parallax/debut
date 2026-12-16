@@ -2,7 +2,11 @@
 
 ## 공식 UX/UI·BX · 2026-12-16 사용자 확정
 
-Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04](game/docs/plans/ux-bx-bible.md#fanlight)와 [FANLIGHT 토큰](game/src/ui/fanlight-tokens.css)을 먼저 확인한다. 색은 FANLIGHT, 표면은 CLEAR, 한글은 Noto Sans KR, 영문 제목은 Space Grotesk, 시각·순번은 DM Mono다. 과거 흑백·오렌지 화면과 tokens.css의 기존 값은 호환용이다. VN의 흑색 그라데이션은 유지한다.
+**모든 UX 작업의 필수 선행 절차** · Codex와 Claude 모두 신규 기획, 시안, 구현, 모션, 부분 수정, 튜토리얼, 검수에 적용한다.
+
+1. 작업 시작 전에 최신 [UX/UI·BX 통합 바이블](game/docs/plans/ux-bx-bible.md)의 §01, [§04 제작 규격](game/docs/plans/ux-bx-bible.md#fanlight), §05 해당 화면과 §06 변경 이력을 읽는다. 색·타이포·표면 기준은 §04에 통합한다. CSS와 과거 캡처만으로 판단하지 않는다.
+2. 적용할 절과 해당 화면의 확정 결정, 예외를 작업 기록에 명시한다. 인계·PR이 있으면 본문에 남긴다. 새 화면은 가장 가까운 기존 동작을 근거로 삼고 미확정 사항을 구분한다.
+3. 완료 전 §09로 검수하고 적용 결과와 미확인 항목을 남긴다. 새로 확정한 변경은 같은 작업에서 이 바이블에 갱신한다. 별도 디자인 토큰 문서에 중복 관리하지 않는다.
 
 ## 바이블 자동 생성·갱신 — Codex와 Claude 공통
 
