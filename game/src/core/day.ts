@@ -210,6 +210,7 @@ export function skillAverage(st: GameState): number {
 /** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
 import {energyBonus} from './company-growth';
 import {freedMinutes} from './manager-career';
+import showRules from '../../config/rules.json';
 import {finishShow} from './shows';
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
@@ -239,7 +240,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   // 매니저 기력: 활동기는 기본 회복 + 업무를 안 건 시간만큼 더, 공백기는 하루 고정값
   const worked = Math.max(0, Math.min(R.workdayMinutes, st.minute - R.dayStartMinute));
   const rec=st.concert?.plan;
-  const studio=rec?.recording?Math.min(60,rec.recording):0;
+  const studio=rec?.recording?Math.min(showRules.showOperations.value.dailyMinutes,rec.recording):0;
   if(rec?.recording)rec.recording-=studio;
   const returned = st.career?.delegated.length ? freedMinutes(st) : 0;
   const idleHours = (R.workdayMinutes - Math.max(0,worked-returned)) / 60;

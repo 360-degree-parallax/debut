@@ -69,3 +69,16 @@ it('월말 보고에서 시설 유지비와 승진 심사를 한 번만 처리�
   expect(monthEndReview(s,R).ok).toBe(true);
   expect(promote(s)).toBe(true);expect(s.career!.rank).toBe('chief');
 });
+it('공연 굿즈의 수입과 제작비는 표 매출과 따로 한 번만 기록한다',()=>{
+  const {s,plan}=fixture();s.group.fandom=100;s.group.opinion=100;
+  expect(reserveShow(s,R,plan)).toBe(true);
+  const p=s.concert!.plan!;p.goods=true;p.encore=p.setlist[0]!.song;
+  const cash=s.company.balance;
+  const preview=settleConcert(s,R,p);
+  s.day=plan.day;
+  expect(finishShow(s,R)).toBe(true);
+  expect(s.ledger!.in['공연 굿즈']).toBe(preview.goods!.revenue);
+  expect(s.ledger!.out['공연 굿즈 제작']).toBe(preview.goods!.cost);
+  expect(s.company.balance-cash).toBe(preview.companyNet);
+  expect(finishShow(s,R)).toBe(false);
+});

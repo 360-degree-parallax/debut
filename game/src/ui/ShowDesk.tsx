@@ -1,7 +1,8 @@
 import {useState} from 'preact/hooks';
 import {R} from '../game';
 import type {DeskProps} from './OfficeDesk';
-import {stageShares,ownedSongs,missingFor,settleConcert,isFlop,type ConcertResult,type ConcertPlan,type PriceId,type SetlistItem} from '../core/concert';
+import rules from '../../config/rules.json';
+import {showGoods,stageShares,ownedSongs,missingFor,settleConcert,isFlop,type ConcertResult,type ConcertPlan,type PriceId,type SetlistItem} from '../core/concert';
 import {reserveShow,rescueShow,showDates,recordMinutes} from '../core/shows';
 import {eligibleProducts,ownsCostume} from '../core/costumes';
 import products from '../../data/costume-products.json';
@@ -24,10 +25,11 @@ function Seats({ratio}:{ratio:number}){
       return <i class={i<Math.round(ratio*144)?'lit':''} style={{animationDelay:i*7+'ms'}}/>
     })}</div>)}</div>
 }
-function Ticket({s,r}:{s:GameState;r:ConcertResult}){
+export function Ticket({s,r}:{s:GameState;r:ConcertResult}){
   return <article class="od-ticket"><small>DAY {r.day+1}　/　{halls[r.tier-1]}</small>
     <strong>{s.group.name} · {concert(r)} {r.cancelled?'취소':''}</strong>
     {!r.cancelled&&<span>{r.seatsSold.toLocaleString()} / {r.seats.toLocaleString()}석 · 팬덤 {r.fandom>0?'+':''}{r.fandom}</span>}
+    {r.goods&&<span>한정 굿즈 {r.goods.sold}/{r.goods.quantity}개 · 매출 {won(r.goods.revenue)} · 제작비 {won(r.goods.cost)}</span>}
     <span>매출 {won(r.revenue)} · 비용 {won(r.cost.total)}</span>
     <span>멤버 정산 {won(r.memberPool)} · 회사 손익 {won(r.companyNet,true)}</span>
     <details><summary>비용과 멤버별 정산</summary>
@@ -66,6 +68,8 @@ export function ShowDesk({s,run}:DeskProps){
   const wear=eligibleProducts(products.products).filter(x=>ownsCostume(s,x.id));
   const plan:ConcertPlan={kind,price,tier,day:dates[date]??dates[0]??0,setlist:list,encore:encore||undefined,costume:costume||undefined};
   const result=settleConcert(s,R,pending??plan);
+  const offer=pending&&result.sell>=R.concert.result.high.min?showGoods(s,R,pending):null;
+  const tired=pending?.setlist.find(t=>t.song===pending.encore)?.members.filter(id=>s.members.some(m=>m.id===id&&m.state.stamina<R.studio.lowStamina));
   const ratio=stageShares(s,plan);
   const reorder=(from:number,to:number)=>{
     if(from<0||from>=list.length||to<0||to>=list.length)return;
@@ -83,6 +87,11 @@ export function ShowDesk({s,run}:DeskProps){
       <article><b>DAY {pending.day+1} · 공연 후 자동 결산</b>
         {pending.setlist.map(t=><span>{song(s,t.song)}</span>)}
         {pending.encore&&<span>앙코르 · {song(s,pending.encore)}</span>}
+        {pending.encore&&<><span>앙코르 출연 체력 −{rules.showOperations.value.encoreStamina}</span>
+        {!!tired?.length&&<b>{s.members.filter(m=>tired.includes(m.id)).map(m=>m.name).join(' · ')} 체력 낮음</b>}
+        <button onClick={()=>run(x=>{if(x.concert?.plan)delete x.concert.plan.encore})}>앙코르 제외</button></>}
+        {offer&&<button disabled={!!pending.goods} onClick={()=>run(x=>{if(x.concert?.plan===pending)pending.goods=true})}>
+          한정 굿즈 {offer.quantity}개 · {won(offer.cost)} {pending.goods?'제작 예약됨':'제작하기'}</button>}
         {isFlop(s,R,pending)&&!pending.rescue&&<>
           <p>예매가 저조해요. 그대로 진행하거나 한 번만 대책을 선택할 수 있어요.</p>
           {(['discount','invite','cancel'] as const).map(k=><button onClick={()=>{if(confirm('선택한 대책을 적용할까요? 변경할 수 없어요.'))run(x=>rescueShow(x,R,k))}}>

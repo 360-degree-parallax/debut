@@ -1,3 +1,4 @@
+import rules from '../../config/rules.json';
 import {announceShow} from './feed';
 import {studioTimeMult} from './company-growth';
 import type {GameState} from './model';
@@ -8,13 +9,13 @@ import {scheduleConflict,isHard} from './solo-career';
 import products from '../../data/costume-products.json';
 
 // 공연용 음원 녹음은 곡당 한 시간으로 가정한다.
-export const recordMinutes=(s:GameState,n:number)=>Math.round(n*60*studioTimeMult(s));
+export const recordMinutes=(s:GameState,n:number)=>Math.round(n*rules.showOperations.value.recordMinutes*studioTimeMult(s));
 const options={products:products.products};
 export function showDates(s:GameState,R:Rules,tier:number){
   const first=s.day+R.concert.tiers[tier-1]!.prepWeeks*7;
   const end=(s.company.debutDay??s.day)+2*gameYearDays(R);
   const dates:number[]=[];
-  for(let d=first;d<end&&dates.length<4;d++){
+  for(let d=first;d<end&&dates.length<rules.showOperations.value.dates;d++){
     if(s.calendar&&weekday(d,s.calendar)>=5)continue;
     if(s.members.some(m=>scheduleConflict(s,m.id,[d],R).some(x=>isHard(x.kind))))continue;
     dates.push(d);

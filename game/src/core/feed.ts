@@ -473,6 +473,12 @@ export function announceShow(st:GameState,R:Rules,day:number,kind:string,status:
   if(!feedOpen(st,R))return;
   const text=[st.group.name,kind==='concert'?'콘서트':'팬미팅','DAY '+(day+1),status].filter(Boolean).join(' · ');
   addPost(st,R,{at:abs(st),kind:'official',author:'official',photo:null,text,likes:likesFor(st,R,'official',1),lines:[],signal:null});
+  const fan=ensureFeed(st,R).fans.find(a=>a.stage==='core'||a.stage==='steady');
+  if(fan&&status==='예매 오픈'){
+    const lines=hpick(D.comments.fan!,seedKey(st)+'|show|'+day);
+    const schedule=[st.group.name,kind==='concert'?'콘서트':'팬미팅','DAY '+(day+1),'D−'+(day-st.day)].join(' · ');
+    addPost(st,R,{at:abs(st),kind:'fan',author:fan.id,photo:null,text:schedule,lines,likes:likesFor(st,R,'fan',1),signal:null});
+  }
 }
 export function publishTeasers(st: GameState, R: Rules): number {
   if (!st.teasers || !feedOpen(st, R)) return 0;
