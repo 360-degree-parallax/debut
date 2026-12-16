@@ -292,6 +292,10 @@ export interface BookState {
 export interface GameState {
   endingRecords?: import('./ending').EndingRecord[];
   annual?: import('./career-history').Annual;
+  /** 13 콘서트 · 팬미팅: 짜는 중인 계획 + 끝난 공연 기록(concert.ts ensureConcert). 선택 칸 */
+  concert?: import('./concert').ConcertState;
+  /** 26 의상 컬렉션: 착용 기록(costumes.ts ensureCostumes). 선택 칸 */
+  costumes?: import('./costumes').CostumeState;
   groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
   firstTakes?: Record<string, import('./first-takes').FirstTakes>;
