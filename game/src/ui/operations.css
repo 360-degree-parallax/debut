@@ -173,9 +173,25 @@
  .wrap.app.tab-today:has(.h6,.wk-board) .act-head .act-fans{order:-1;color:var(--fl-lilac)}
 }
 /* Keep the actionable schedule together, before reports and level history. */
-.wrap.app .h6 .h6-label:has(+.h6-agenda),.wrap.app .h6 .h6-agenda,.wrap.app .h6 .h6-next{order:-1}
+.wrap.app .h6 .h6-label:has(+.h6-agenda),.wrap.app .h6 .h6-agenda{order:-1}
 .wrap.app .studio .ux-plan details summary{min-height:44px}
 @media(min-height:541px){
  .wrap.app .h6 .h6-room{height:clamp(165px,25dvh,270px)}
  .wrap.app .hm-scroll.h6{gap:6px}
+}
+.wrap.app .hm-scroll.h6>.hm-hero{order:-3}
+@media(min-height:700px) and (max-height:850px){
+ .wrap.app .h6 .h6-room{height:clamp(165px,21dvh,179px)}
+}
+.wrap.app .h6 .hm-proposal-meta span{background:#412d62;color:var(--fl-lilac)}
+.wrap.app .h6 .hm-hero.hm-proposal{background:var(--op-panel)}
+@media(min-width:600px) and (max-height:540px){
+ .wrap.app .h6 .hm-hero.hm-proposal{grid-template-columns:auto minmax(0,1fr) auto 24px;min-height:44px;padding:5px 10px}
+ .wrap.app .h6 .hm-hero.hm-proposal b{grid-column:2;font-size:14px}
+ .wrap.app .h6 .hm-proposal-value{grid-column:3}
+ .wrap.app .h6 .hm-hero.hm-proposal i{grid-column:4;grid-row:1}
+}
+@media(min-width:950px) and (min-height:700px) and (max-height:850px){
+ .wrap.app .h6 .h6-card{height:132px}
+ .wrap.app .hm-scroll.h6{gap:4px}
 }
