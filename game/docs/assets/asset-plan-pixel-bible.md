@@ -10,7 +10,7 @@
 
 [픽셀 기준](pixel-production.md) · [얼굴 기준](pixel-face-source.md) · [모션 기준](asset-plan-member-motion.md) · [인물 설정](../../../04-scenario/first-team-character-bible.md) · [게시물 설정](../../../04-scenario/first-team-pulse-bible.md) · [집필 바이블](../../../04-scenario/scenario-writing-bible.md)
 
-아래 표는 실제 게임 원본을 읽는다. 대본은 장면과 감정을 정한다. 첫 팀 네 명의 얼굴은 [멤버 바이블의 기본 인장](../../../04-scenario/first-team-character-bible.md#faces)을 따른다. 단체 전신의 키와 체형은 같은 바이블의 「키와 체형」을 참고하며 고정 순위를 두지 않는다. 상반신 neutral은 의상·자세·좌표를 정하고 대표의 얼굴은 기존 neutral을 따른다. 이전 스탠딩은 참조에서 제외한다. 서로 충돌하면 새 외형을 추측하지 말고 해당 컷을 보류한다.
+아래 표는 실제 게임 원본을 읽는다. 대본은 장면과 감정을 정한다. 첫 팀 네 명의 얼굴은 [멤버 바이블의 기본 인장](../../../04-scenario/first-team-character-bible.md#faces)을 따른다. 단체 전신은 [확정 신장과 체형 제안](../../../04-scenario/first-team-character-bible.md#키와-체형)을 따른다. 같은 바닥과 굽에서 도하가 승재보다 크게 보이는지 확인한다. 상반신 neutral은 의상·자세·좌표를 정하고 대표의 얼굴은 기존 neutral을 따른다. 이전 스탠딩은 참조에서 제외한다. 서로 충돌하면 새 외형을 추측하지 말고 해당 컷을 보류한다.
 
 | 표승재 T01 | 진태건 T02 | 남도하 T03 | 안준희 T20 | 대표 ceo |
 |---|---|---|---|---|
