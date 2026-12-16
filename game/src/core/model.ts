@@ -651,6 +651,7 @@ export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, 
 export type PostKind = 'official' | 'member' | 'fan';
 export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
 export interface FeedPost {
+  material?:string; quoteLine?:number;
   reviewPhoto?: 'selfie';
   personalId?: string; attachment?: string; byline?: {name:string;handle:string}; replyAt?:number[];
   cutId?: string;
@@ -709,6 +710,7 @@ export interface FeedTask {
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
+  scraps?: string[]; storyFaves?:string[]; storyLog?:Record<string,string>;
   personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
   seq: number;

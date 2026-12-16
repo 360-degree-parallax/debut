@@ -5,7 +5,7 @@ import type { Rules } from '../../core/config';
 import type { GameState } from '../../core/model';
 import { cutById } from '../../core/pulsePhotos';
 
-export const profileTabs = ['전체', '공식', '멤버', '미디어'] as const;
+export const profileTabs = ['전체', '공식', '멤버', '미디어', '인용'] as const;
 export type ProfileTab = typeof profileTabs[number];
 
 export function groupProfile(s: GameState, rules: Rules, tab: ProfileTab, member?: string) {
@@ -17,6 +17,11 @@ export function groupProfile(s: GameState, rules: Rules, tab: ProfileTab, member
     const older=pulseView({...s,feed:{...s.feed,posts:saved}},rules,saved.length);
     posts.push(...older.filter(p=>!p.scheduled));
     posts.sort((a,b)=>b.at-a.at);
+  }
+  if(tab==='인용'){
+    const ids=new Set(posts.map(p=>p.id));
+    const list=pulseView(s,rules,200).filter(p=>!p.scheduled&&p.kind==='fan'&&p.quote&&ids.has(p.quote.id));
+    return {list,count:posts.length,followers:followers(s,rules)};
   }
   const list = posts.filter(p => {
     switch (tab) {
