@@ -93,7 +93,7 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren }) {
+export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, excludeRoom }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; excludeRoom?:string; groupLock?: ComponentChildren }) {
   const L = linkLists(s);
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
@@ -110,7 +110,7 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
       {groupLock}
       {L.fresh.length > 0 && <FreshGroup rows={L.fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
       {empty && <li class="muted small chat-empty">{UI.empty as string}</li>}
-      {L.chats.map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
+      {L.chats.filter(r=>r.id!==excludeRoom).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
     </ul>
   );
 }

@@ -298,7 +298,7 @@ export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
   const photo = !!p.room && !!p.weekly;
   const [board,showBoard] = useState(false);
-  // 첫 편성, 튜토리얼, 주간 목표 직후에는 기존 편성 진입을 유지한다.
+  // 첫 주 필수 편성 단계에서만 주간표로 바로 진입한다.
   const weekFirst=!!p.weekly&&!!p.openWeek;
   useBack('today',board?()=>showBoard(false):undefined,0);
   const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);

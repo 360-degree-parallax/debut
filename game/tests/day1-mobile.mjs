@@ -65,19 +65,26 @@ try {
   }
   await page.click('.studio .st-go');
   await page.click('.pf-start');
-  await page.getByRole('button',{name:'건너뛰기 »', exact:true}).click();
-  await page.locator('.st-call .formation-answer').first().click();
-  await page.click('.a2-confirm');
-  await page.getByRole('button',{name:'건너뛰기 »', exact:true}).click();
+  // A-03에서 플레이어용 건너뛰기·확정 버튼이 없어졌다. 시험판 시계만 진전시켜 응답을 확인한다.
+  const tick=()=>page.evaluate(()=>window.__debutClock.step(1440));
+  await page.locator('.a2').waitFor();
+  await tick();
+  const answer=page.locator('.st-call .formation-answer').first();
+  await answer.waitFor();
+  assert.equal(await page.locator('.a2-confirm,.a2-next').count(),0);
+  await answer.click(); // 한 번 누르면 반영되고 대화가 이어진다.
+  await page.locator('.a2-choices').waitFor({state:'detached'});
+  await tick();
   // 연습 대사는 먼저 끝나고 남은 업무와 정산은 각각 따로 열린다.
   const night = page.locator('[data-scene="d1.night"]');
-  const finish = page.getByRole('button',{name:/이번 업무 건너뛰기|건너뛰기 »/});
+  const running = page.locator('.a2:visible');
   const result = page.locator('.ws-go:visible:not(.mainbtn)');
   for (let i=0; i<8; i++) {
-    const current = night.or(finish).or(result).first();
+    const current = night.or(running).or(result).first();
     await current.waitFor({timeout:8000});
     if (await night.isVisible()) break;
-    await current.click();
+    if(await running.isVisible())await tick();
+    else await result.first().click();
   }
   await page.locator('[data-scene="d1.night"]').waitFor();
   await advance();

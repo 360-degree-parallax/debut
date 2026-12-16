@@ -11,7 +11,6 @@ import './link-gallery.css';
 type Run = (f: (s: GameState) => unknown) => void;
 const UI = CHAT.profiles.ui as unknown as Record<string, string>;
 const dayText = (at: number) => `DAY ${Math.floor(at / 1440) + 1}`;
-const same = (a: GalleryFilter, b: GalleryFilter) => a.kind === b.kind && (a.kind !== 'who' || (b.kind === 'who' && a.who === b.who));
 
 /** 사진첩 한 장 그림(실패하면 글 대체) */
 function Shot({ it, fit, failed, fail }: { it: GalleryItem; fit: 'cover' | 'contain'; failed: boolean; fail: () => void }) {
@@ -34,11 +33,13 @@ export function LinkGalleryTab({ s, run }: { s: GameState; run: Run }) {
   const n = items.length;
   const at = Math.min(index, Math.max(0, n - 1));
   const cur = items[at];
-  const go = (d: number) => setIndex(Math.max(0, Math.min(n - 1, at + d)));
+  const go = (d: number) => { if (n > 1) setIndex((at+d+n)%n); };
+  const neighbors = n>2 ? [-1,0,1] : n===2 ? [0,1] : [0];
   const pick = (f: GalleryFilter) => { setFilter(f); setIndex(0); };
   useEffect(() => { if (index !== at) setIndex(at); }, [index, at]); // 마지막 하트를 풀어 목록이 줄어도 범위 안에
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (!big && e.target instanceof HTMLSelectElement) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
       else if (e.key === 'Escape' && big) { e.preventDefault(); setBig(false); }
@@ -51,49 +52,56 @@ export function LinkGalleryTab({ s, run }: { s: GameState; run: Run }) {
     onPointerMove: (e: PointerEvent) => { if (start.current && Math.abs(e.clientX - start.current.x) > 10) dragged.current = true; },
     onPointerUp: (e: PointerEvent) => {
       const st = start.current; start.current = null;
-      if (!st) return;
+      if (!st || st.id!==e.pointerId) return;
       const dx = e.clientX - st.x;
-      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 40) { dragged.current=true;go(dx < 0 ? 1 : -1); }
       if (dragged.current) setTimeout(() => { dragged.current = false; }, 0); // 드래그 직후 탭으로 열리지 않게
     },
     onPointerCancel: () => { start.current = null; dragged.current = false; },
   };
-  const open = () => { if (!dragged.current && cur) setBig(true); };
-  const heart = () => cur && run((x) => { toggleHeart(x, cur.id); });
-  const chip = (label: string, f: GalleryFilter) => <button class="gl-chip" aria-pressed={same(filter, f)} data-gl-filter={f.kind === 'who' ? 'who:' + f.who : f.kind} onClick={() => pick(f)}>{label}</button>;
+
+  const heart = () => !dragged.current && cur && run((x) => { toggleHeart(x, cur.id); });
+  const groupValue=filter.kind==='who'?filter.who:filter.kind==='group'?'group':'';
   return (
     <div class="gl" data-lk-list="gallery">
       <div class="gl-filters" role="group" aria-label="사진첩 필터">
-        {chip(UI.galleryAll!, { kind: 'all' })}
-        {people.map(([who, name]) => chip(name, { kind: 'who', who }))}
-        {hasGroup && chip(UI.galleryGroup!, { kind: 'group' })}
-        {chip(UI.galleryHeart!, { kind: 'heart' })}
+        <button class="gl-chip" data-gl-filter="all" aria-pressed={filter.kind==='all'} onClick={()=>pick({kind:'all'})}>{UI.galleryAll}</button>
+        <select class="gl-chip" aria-label="인물 필터" value={groupValue} onChange={e=>{
+          const who=e.currentTarget.value;
+          pick(!who?{kind:'all'}:who==='group'?{kind:'group'}:{kind:'who',who});
+        }}>
+          <option value="">인물별</option>
+          {people.map(([who,name])=><option key={who} value={who}>{name}</option>)}
+          {hasGroup&&<option value="group">{UI.galleryGroup}</option>}
+        </select>
+        <button class="gl-chip" data-gl-filter="heart" aria-label={UI.galleryHeart} aria-pressed={filter.kind==='heart'} onClick={()=>pick(filter.kind==='heart'?{kind:'all'}:{kind:'heart'})}>{filter.kind==='heart'?'♥':'♡'}</button>
       </div>
       {!cur ? (
         <p class="muted small gl-empty" data-gl-empty>{filter.kind === 'heart' ? UI.galleryHeartEmpty : UI.galleryEmpty}</p>
       ) : (
         <>
           <div class="gl-stage" data-gl-stage {...swipe}>
-            {[at - 1, at, at + 1].map((i) => {
+            {neighbors.map((offset) => {
+              const i=(at+offset+n)%n;
               const it = items[i];
               if (!it) return null;
               const mid = i === at;
               return (
-                <div key={it.id} class={`gl-card${mid ? ' mid' : ''}`} style={{ '--i': i - at } as Record<string, number>} data-gl-card={it.id} aria-hidden={mid ? undefined : 'true'}>
-                  <button class="gl-open" tabIndex={mid ? 0 : -1} aria-label={mid ? `${it.title} 크게 보기` : `${it.title} 보기`} onClick={() => (mid ? open() : go(i - at))}>
+                <div key={it.id} class={`gl-card${mid ? ' mid' : ''}`} style={{ '--i': offset } as Record<string, number>} data-gl-card={it.id} aria-hidden={mid ? undefined : 'true'}>
+                  <button class="gl-open" tabIndex={mid ? 0 : -1} aria-label={mid ? `${it.title} 크게 보기` : `${it.title} 보기`} onClick={() => { if (dragged.current) return; if (mid) setBig(true); else go(offset); }}>
                     <Shot it={it} fit="cover" failed={failed.has(it.id)} fail={() => setFailed(new Set(failed).add(it.id))} />
                   </button>
+                  {mid && <div class="gl-info">
+                    <span class="num gl-count" aria-live="polite">{String(at+1).padStart(2,'0')} / {String(n).padStart(2,'0')}</span>
+                    <b class="gl-title">{cur.title}</b>
+                    <small class="gl-meta">{cur.name} · {dayText(cur.at)} · {cur.source}</small>
+                    <button class={`gl-heart${cur.heart ? ' on' : ''}`} aria-pressed={cur.heart} aria-label={cur.heart ? UI.galleryHeartOn : UI.galleryHeartOff} data-gl-heart onClick={heart}><span aria-hidden="true">{cur.heart ? '♥' : '♡'}</span></button>
+                  </div>}
                 </div>
               );
             })}
-            {at > 0 && <button class="gl-arrow prev" aria-label={UI.galleryPrev} onClick={() => go(-1)}>‹</button>}
-            {at < n - 1 && <button class="gl-arrow next" aria-label={UI.galleryNext} onClick={() => go(1)}>›</button>}
-          </div>
-          <div class="gl-info">
-            <span class="num gl-count" aria-live="polite">{at + 1} / {n}</span>
-            <b class="gl-title">{cur.title}</b>
-            <small class="gl-meta">{cur.name} · {dayText(cur.at)} · {cur.source}</small>
-            <button class={`gl-heart${cur.heart ? ' on' : ''}`} aria-pressed={cur.heart} aria-label={cur.heart ? UI.galleryHeartOn : UI.galleryHeartOff} data-gl-heart onClick={heart}><span aria-hidden="true">{cur.heart ? '♥' : '♡'}</span></button>
+            {n > 1 && <button class="gl-arrow prev" aria-label={UI.galleryPrev} onClick={() => !dragged.current && go(-1)}>‹</button>}
+            {n > 1 && <button class="gl-arrow next" aria-label={UI.galleryNext} onClick={() => !dragged.current && go(1)}>›</button>}
           </div>
           {big && <Viewer it={cur} at={at} n={n} go={go} close={() => setBig(false)} failed={failed.has(cur.id)} fail={() => setFailed(new Set(failed).add(cur.id))} />}
         </>
@@ -109,14 +117,15 @@ function Viewer({ it, at, n, go, close, failed, fail }: { it: GalleryItem; at: n
   useEffect(() => { const el = d.current!; el.showModal(); return () => el.close(); }, []);
   return (
     <dialog ref={d} class="gl-view" aria-label={it.title} onClose={close} onCancel={(e) => { e.preventDefault(); close(); }}
-      onPointerDown={(e) => { x0.current = e.clientX; }}
+      onPointerCancel={()=>{x0.current=null}}
+      onPointerDown={(e) => { x0.current = (e.target as Element).closest('button')?null:e.clientX; }}
       onPointerUp={(e) => { const s0 = x0.current; x0.current = null; if (s0 !== null && Math.abs(e.clientX - s0) > 40) go(e.clientX < s0 ? 1 : -1); }}>
       <header><span class="num">{at + 1} / {n}</span><b>{it.title}</b><button aria-label={UI.galleryClose} onClick={close}>×</button></header>
       <div class="gl-view-shot"><Shot it={it} fit="contain" failed={failed} fail={fail} /></div>
-      <footer>
-        <button disabled={at === 0} onClick={() => go(-1)}>{UI.galleryPrev}</button>
-        <button disabled={at >= n - 1} onClick={() => go(1)}>{UI.galleryNext}</button>
-      </footer>
+      {n>1&&<footer>
+        <button aria-label={UI.galleryPrev} onClick={() => go(-1)}>‹</button>
+        <button aria-label={UI.galleryNext} onClick={() => go(1)}>›</button>
+      </footer>}
     </dialog>
   );
 }

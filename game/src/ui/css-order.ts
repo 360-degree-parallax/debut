@@ -8,6 +8,7 @@ import './duo.css';
 import './roster-pixel.css';
 import './num.css';
 import './activity.css';
+import './milestones.css';
 import './chat.css';
 import './link.css';
 import './link-photo.css';
@@ -83,5 +84,11 @@ import './office-desk.css';
 import './shell.css';
 import './operations.css';
 import './service-clear.css';
-import './photo-home.css';
+import './pulse/pulse-light.css';
 import './call.css';
+import './photo-home.css';
+
+import './preflight-a.css';
+
+import './report-a.css';
+import './reveal-fx.css';

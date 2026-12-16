@@ -654,24 +654,29 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           await settle(page);
         }
         await rec('DAY 8 출근');
-        const options=page.locator('.wm-opt');
-        await options.first().waitFor({state:'visible',timeout:6000});
-        if(await options.count()!==4||!await page.locator('.wm-apply').isDisabled())errs.push('DAY 8 목표 네 개와 미선택 상태 확인');
-        await inView('DAY 8 목표 선택', '.wm-apply');
-        await page.locator('[data-mission="group-video"]').click();
-        await page.locator('.wm-apply').click();
-        await page.locator('.wm-vn .vn-skip').waitFor();
-        await rec('DAY 8 준희 도입');
-        await fwGo();
-        await page.locator('.wm-change').waitFor();
+        await page.locator('.photo-home .ph-hello').waitFor();
+        if(await page.locator('.wm-opt,.wm-apply,.wm-change').count())errs.push('DAY 8 주간 목표 선택창 노출');
+        await page.locator('.ph-dock [data-home-weekly]').click();
         await checkWeekEntry('DAY 8');
         await rec('DAY 8 주간표');
         await homeBack(page, false);
         await page.locator('.photo-home .ph-hello').waitFor();
+        const checkArt=async path=>{
+          const loaded=await page.locator('.photo-home').evaluate(async (el,path)=>{
+            const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+            if(!url?.includes(path))return false;
+            const image=new Image();
+            image.src=url;
+            return image.decode().then(()=>image.naturalWidth>0,()=>false);
+          },path);
+          if(!loaded)errs.push('HOME 배경 로드 실패 '+path);
+        };
+        await checkArt('first-takes/T20');
         await rec('DAY 8 인물 홈');
         await page.locator('.ph-switch').click();
         await page.locator('.ph-cast').waitFor();
         if(await page.locator('.ph-cast button').count()!==4)errs.push('연습실 멤버 네 명 확인');
+        await checkArt('studio/day');
         await rec('DAY 8 연습실');
         await page.locator('.ph-switch').click();
         await page.locator('.ph-hello').waitFor();
@@ -1141,7 +1146,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const start = await selected();
       if (start < 0) { errs.push(t + ' 활성 탭 없음'); continue; }
       const rect = await tabs.first().boundingBox();
-      if (!rect || Math.abs(rect.height-44)>0.5 || (!(w>=1024 && t==='LINK') && Math.abs(rect.y-140)>0.5))
+      if (!rect || Math.abs(rect.height-44)>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-140)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
@@ -1911,19 +1916,25 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const pulseTab = async (label) => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await (typeof label === 'number' ? page.locator('.pu-subtabs button').nth(label) : page.locator('.pu-subtabs button', { hasText: label }).first()).click(); await page.waitForTimeout(80); };
   const closePulseLayer = async () => { for (let i = 0; i < 4 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back, .pu-layer .pshelf > header button').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
   if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 위 한 줄이 PULSE · BUZZ · SCOOP 셋이 아님');
-  // 공통 상단바와 하위 탭 사이 52px. 로고와 44px 버튼이 한 줄 안에 들어와야 한다.
+  // 공통 바 아래 서비스 로고, 세 채널, 네 동작이 헤더에 들어간다. 좁은 데스크톱 창은 두 줄.
   const headerOK = await page.locator('.pu-bar').evaluate(bar => {
     const rect = bar.getBoundingClientRect();
     const bounds = document.querySelector('.sbar').getBoundingClientRect();
     const controls = [...bar.querySelectorAll('.pu-logo,button')];
-    return Math.abs(rect.bottom-bounds.bottom-52)<=0.5 && rect.top>=bounds.bottom &&
-      controls.length===4 && controls.every(el=>{
+    const compact=matchMedia('(max-height:560px), (max-width:900px)').matches;
+    const stacked=matchMedia('(max-width:420px) and (min-height:561px)').matches;
+    const tabs=bar.querySelector('.pu-subtabs').getBoundingClientRect();
+    const actions=bar.querySelector('.pu-bar-r').getBoundingClientRect();
+    if (stacked ? tabs.top < actions.bottom-1 : tabs.right > actions.left+1) return false;
+    return Math.abs(rect.height-(stacked?92:compact?48:52))<=1 && rect.top>=bounds.bottom-1 &&
+      controls.length===8 && controls.every(el=>{
         const r=el.getBoundingClientRect();
+        if (el.matches('.pu-logo') && !r.width) return matchMedia('(max-width:620px)').matches;
         return r.top>=rect.top && r.bottom<=rect.bottom && r.left>=rect.left && r.right<=rect.right &&
           (el.tagName!=='BUTTON' || Math.min(r.width,r.height)>=44);
       });
   });
-  if (!headerOK) errs.push('PULSE 탭: 서비스명 52px 영역 또는 로고·버튼 배치 오류');
+  if (!headerOK) errs.push('PULSE 탭: 서비스명·채널 영역 또는 로고·버튼 배치 오류');
   await pulseTab(0);
   await rec(await page.locator('.pulse .feed-list').count() ? 'PULSE 탭(피드)' : 'PULSE(안 열림)');
   await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
@@ -1964,6 +1975,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
     // 멤버 글 검수 전체 화면: 원문 · 단서 · 세 선택 · 공개될 문구 · 하단 최종 확인. 고르기만으로는 안 올라감 → 최종 확인 한 번
+    if(await page.locator('.pl-tasks:not([open])').count()) await page.locator('.pl-tasks summary').click();
     await page.locator(uid ? `[data-task="${uid}"] .primary` : '.ftask .primary').first().click();
     await page.waitForTimeout(80);
     if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
@@ -2049,17 +2061,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
   await page.locator('.pu-menu button').nth(1).click(); await page.waitForTimeout(60);
   await rec('PULSE 관심 팬(목록)');
-  if ((await page.locator('.pu-fanrow').count()) !== 8) errs.push('관심 팬: 팬 계정이 8명이 아님');
+  if ((await page.locator('.fp-row .pu-fanrow').count()) < 8) errs.push('관심 팬: 기본 팬 8명 누락');
   await page.locator('.pu-fanrow').first().click(); await page.waitForTimeout(80);
   await rec('팬 계정(프로필)');
   if (!(await page.locator('.pu-cover').count()) || !(await page.locator('.pu-av76').count())) errs.push('팬 계정: 커버 · 76px 프사가 없음');
   const av = await page.locator('.pu-av76 .pu-av-f').boundingBox();
-  if (!av || Math.abs(av.width - 76) > 1) errs.push(`팬 계정: 프사 크기 ${av ? Math.round(av.width) : '?'}px(76px)`);
+  const fanSize = await page.evaluate(()=>matchMedia('(max-height:560px), (max-width:900px)').matches?54:76);
+  if (!av || Math.abs(av.width - fanSize)>1) errs.push('팬 계정: 프사 크기 오류');
   await page.locator('.pu-switch').click(); await page.waitForTimeout(60);
   if ((await page.locator('.pu-switch').getAttribute('aria-checked')) !== 'true') errs.push('팬 계정: 관심을 눌러도 안 켜짐');
   await rec('팬 계정(관심 켬)');
-  await page.locator('.pu-layer .pu-back').first().click(); await page.waitForTimeout(60);
-  if (!(await page.locator('.pu-pill').count())) errs.push('관심 팬: 켠 관심 표시가 목록에 안 보임');
+  if (!(await page.locator('.fp-row[aria-current=true] .pu-pill').count())) errs.push('관심 팬: 켠 관심 표시가 목록에 안 보임');
   await closePulseLayer();
   await page.locator('[data-pulse-album]').click();
   await page.waitForTimeout(60);

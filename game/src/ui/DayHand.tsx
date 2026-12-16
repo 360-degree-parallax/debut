@@ -3,12 +3,12 @@ import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
 import { weekReview } from '../core/week-review';
 import { WordReview } from './pulse/WordReview';
 import {DuoResult} from './Duo';
-import { Still } from './StoryStill';
+import { VnStage } from './VnStage';
 import { lineupArt } from './StoryArt';
 import {personalDay} from '../core/week-plan';
 import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
-import { WorkResult, NightSummary } from './WorkSummary';
+import { WorkResult, NightSummary, MemberGrowth } from './WorkSummary';
 import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
@@ -392,9 +392,9 @@ function FixedMorning({ s }: { s: GameState }) {
   );
 }
 /** 밤: 「오늘 기록」 한 줄(실제 결과에 맞는 줄만) + 첫 LINK 안내([열기] [나중에]). 날짜 넘기기를 막지 않음. */
-function FixedNight({ s, run, goRoom }: { s: GameState; run: Run; goRoom?: (room: string | null) => void }) {
-  const rec = fixedRecord(s);
-  const lk = linkPrompt(s);
+function FixedNight({ s, run, goRoom, mode }: { s: GameState; run: Run; goRoom?: (room: string | null) => void; mode: 'record' | 'link' }) {
+  const rec = mode==='record'?fixedRecord(s):null;
+  const lk = mode==='link'?linkPrompt(s):null;
   if (!rec && !lk) return null;
   return (
     <div class="t4-night">
@@ -628,18 +628,22 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body=<FocusChoice s={s} run={run}/>;
   } else if(s.day===2&&s.firstWeek08?.day3==='retry'){
     const retry=tutScene('d3.reshoot')!;
-    body=<div class="wf-night"><div class="ws">
-      <div class="ws-head"><small>단체 영상 · 끝 동작이 잘렸어요</small><h2>다시 찍을까요?</h2></div>
-      <div class="ws-scene"><b>진태건</b><p>{retry.lines[0]!.text}</p></div>
-      <Still src={lineupArt(s.members.map(m=>m.id),'w1-10')}/>
-      <div class="ws-actions">{retry.choice!.options.map(o=>
-        <button key={o.id} class={o.id==='yes'?'ws-go':''} onClick={()=>run(x=>answerRetake(x,R,o.id))}>{o.label}</button>)}</div>
-    </div></div>;
+    const who='T02';
+    body=<VnStage state={s} label={retry.chapter??'단체 영상'} class="fw tut" chapter={retry.chapter}
+      bg="scene/portrait/practice-room.webp" cast={[{id:who,kind:'member'}]}
+      lines={[{who,name:'진태건',text:retry.lines[0]!.text,storyCut:lineupArt(s.members.map(m=>m.id),'w1-10')}]}
+      choices={<ol class="choices fw-acts">{retry.choice!.options.map(o=>
+        <li key={o.id}><button class="choice k-go fw-go" onClick={()=>run(x=>answerRetake(x,R,o.id))}><span class="c-body">{o.label}</span></button></li>)}</ol>}/>;
   }else if (mid==='result'||mid==='junhee') {
-    body=<div class="wf-night"><div class="ws day2-results">
-      <div class="ws-head"><small>11:00　·　오전 일정 완료</small><h2>합동 연습 결과</h2></div>
-      <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,
-        top:c.changes.filter(x=>x.label!=='신임'),more:0}))}/>
+    body=<div class="wf-night"><div class="ws night ws-night-a day2-results">
+      <header class="ra-header"><h2>합동 연습 결과</h2><small>11:00　·　오전 일정 완료</small></header>
+      <div class="ra-grid">
+        <MemberGrowth s={s} cards={practice}/>
+        <section class="ra-panel"><div class="ra-caption"><b>오전 업무 기록</b></div>
+          <ResultBlocks s={s} rows={practice.map(c=>({id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,
+            top:c.changes.filter(x=>x.label!=='신임'),more:0}))}/>
+        </section>
+      </div>
       <div class="ws-actions"><button class="ws-go" disabled={mid!=='result'} onClick={()=>run(x=>{
         if(x.day===1&&x.firstWeek08?.day2==='result')x.firstWeek08.day2='junhee';
       })}>준희와 이야기하기　›</button></div>
@@ -701,6 +705,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       <div class="wf-night">
         <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
           room={id=>goRoom ? goRoom(id) : goChat()}
+          tutorialLink={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:null}
           finish={()=>weekly&&weekReview(s).count?setSheetDay(s.day):finishDay()}
           records={completed(s).map(c=>kindOf(c)
             ? <WorkResult key={c.id} s={s} c={c} run={run} member={home.goMember} history/>
@@ -709,7 +714,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         <NightStage s={s} />
         <div class="wf-pad wf-after">
           <TodoRows rows={todo} />
-          <FixedNight s={s} run={run} goRoom={goRoom} />
+          <FixedNight s={s} run={run} goRoom={goRoom} mode="record" />
           {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
           {after}
         </div>
@@ -723,7 +728,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
-      {weekly&&s.phase==="running"&&!peek&&!receipt&&<CurrentWork s={s}/>}
+      {weekly&&s.phase==="running"&&!peek&&!receipt&&s.studio?.started!==s.day&&<CurrentWork s={s}/>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}
         finish={s.phase==='night'?finishDay:undefined}/>}

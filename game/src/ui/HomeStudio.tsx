@@ -3,10 +3,10 @@ import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
 import {firstTeam,storyPath} from './StoryArt';
 import {activityArt} from '../core/activity-art';
-import {MissionPicker,MissionVN} from './WeeklyMission';
+import {MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
-import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
+import {missionName,missionHint,needsSlate,enterFreeWeek} from '../core/mission-flow';
 import {DuoHome} from './Duo';
 import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
@@ -49,15 +49,12 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
-  const init=needsSlate(s,w);
-  useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
   const m=w.mission;
-  const [missionDay,setMissionDay]=useState<number|null>(null);
-  const choosing=init||!!m?.intro||!!m?.editing||!!(m&&!m.selected);
-  useLayoutEffect(()=>{if(choosing)setMissionDay(s.day)},[choosing,s.day]);
+  const init=needsSlate(s,w)||!!m?.editing||!!(m&&!m.selected&&!m.intro&&m.slate.ids.length);
+  useLayoutEffect(()=>{if(init)run(x=>enterFreeWeek(x,R))},[init,s.day]);
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
-  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
+
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -98,7 +95,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const start=()=>{
     if(camera==='request'){openFiles();return}
     if(practice){setShowPractice(true);return}
-    if(skipNormal()&&preflight(s,w,R).state==='normal'&&(s.day<7||!forecast(s,w,R).warnings.length))startDay();
+    if(skipNormal()&&preflight(s,w,R).state==='normal'&&!forecast(s,w,R).warnings.length)startDay();
     else show(true);
   };
   const problem = (h: HeroView): string => {
@@ -134,7 +131,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&s.day>=7?nextAction(w):null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:(!room||s.day<3||missionDay===s.day)&&camera!=='request'&&camera!=='files',
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:(!room||s.day<3)&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},

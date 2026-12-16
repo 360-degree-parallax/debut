@@ -1,0 +1,152 @@
+/* 확정 주간 UX · 실행 전 확인. Sheet의 dismiss/focus 정책은 그대로 유지하되 좌우에
+ * 오늘 타임라인과 실행 영향도를 두고, 넘치는 업무·주의 목록만 안에서 스크롤한다. */
+.wrap.app dialog.pf42.pf-wide {
+  --ink: var(--fl-violet);
+  --line: var(--fl-line);
+  width: min(100%, 920px);
+  max-height: 94dvh;
+  padding: 0 16px max(8px, env(safe-area-inset-bottom));
+  color: var(--fl-plum);
+  background: linear-gradient(120deg,#fffaff,#faf8fd 70%,#f4fbfc);
+}
+.wrap.app .pf-wide .pf-wide-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 4px;
+  color: var(--fl-plum-2);
+  min-height: 44px; padding:0; position:static; background:transparent; border:0; flex:0 0 auto;
+}
+.wrap.app .pf-wide .pf-wide-head button {
+  font-size: 26px; width: 44px; margin: 0; color: var(--fl-plum);
+  text-align: center; border: 0; background: transparent;
+}
+.wrap.app .pf-wide .pf-wide-head h2 {
+  color: var(--fl-plum);
+  font: 750 18px/1.35 var(--font-ko);
+  margin: 0;
+}
+.pf-wide .pf-wide-head>span { font: 500 11px/1.3 var(--font-time); white-space: nowrap; }
+.wrap.app .pf-wide .pf-grip { display: none; }
+.pf-wide .pf-split {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 0;
+}
+.pf-wide .pf-split>section {
+  min-width: 0; min-height: 0;
+  border: var(--fl-surface-edge); border-radius: 9px;
+  background: white; padding: 8px;
+  display: flex; flex-direction: column;
+}
+.pf-wide .pf-panel-head {
+  display: flex; flex: 0 0 auto;
+  align-items: center; justify-content: space-between; gap: 8px;
+  color: var(--fl-plum-2); font-size: 12px; font-weight: 500;
+  padding: 0 3px 5px; line-height: 1.35;
+}
+.pf-wide .pf-clock { font: 500 10px/1.3 var(--font-time); white-space: nowrap; }
+.pf-wide .pf-job-list,.pf-wide .pf-check-details {
+  min-height: 0; overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #d3c4e9 transparent;
+}
+.pf-wide .pf-job-list { flex: 1; display: flex; flex-direction: column; }
+.wrap.app .pf-wide .pf-job {
+  display: grid; grid-template-columns: 46px minmax(0,1fr) auto 9px;
+  align-items: center; gap: 8px; flex: 1 0 auto; width: 100%;
+  min-height: 66px; padding: 9px 4px;
+  border: 0; border-top: 1px solid var(--fl-line); border-radius: 0;
+  color: var(--fl-plum); background: transparent; font-size: 14px;
+}
+.wrap.app .pf-wide .pf-job>time {
+  position: static; border: 0; color: var(--fl-plum-2);
+  font: 650 12px/1.3 var(--font-time); text-align: left;
+}
+.pf-wide .pf-job>time::after { display: none; }
+.wrap.app .pf-wide .pf-job small {
+  display: block; margin-top: 3px;
+  font: 500 10px/1.4 var(--font-ko); color: var(--fl-plum-2);
+}
+.wrap.app .pf-wide .pf-job>time small { font-family: var(--font-time); }
+.pf-wide .pf-job-copy { min-width:0; overflow-wrap:anywhere; }
+.pf-wide .pf-job-copy strong { display: block; font: 740 14px/1.3 var(--font-ko); }
+.wrap.app .pf-wide .pf-cast { margin: 0; flex-wrap: nowrap; gap: 3px; }
+.pf-wide .pf-cast:empty { display: none; }
+.pf-wide .pf-cast .low { outline: 1px solid #a56924; }
+.pf-wide .pf-cast .off { outline: 1px solid #c54566; }
+.pf-wide .pf-row-arrow { color: var(--fl-plum-2); text-align: right; grid-column: 4; }
+.wrap.app .pf-wide .pf-totals {
+  flex: 0 0 auto; align-items: start; gap: 8px;
+  border: 0; margin: 0 0 5px; padding: 0 3px 2px;
+}
+.wrap.app .pf-wide .pf-totals>div { font-size: 11px; line-height:1.35; color: var(--fl-plum-2); }
+.wrap.app .pf-wide .pf-totals>div+div { border: 0; padding-left: 0; }
+.wrap.app .pf-wide .pf-totals b { margin-top: 2px; font: 750 20px/1.3 var(--font-ko); color:var(--fl-plum); }
+.pf-wide .pf-check-details { flex:1; padding: 0 4px; }
+.wrap.app .pf-wide .pf-warn {
+  display: flex; width: 100%; align-items: center; gap: 6px;
+  background: #fff3e2; border: 1px solid #f3e2cb; border-radius: 6px;
+  padding: 6px 8px; margin: 0 0 6px; color: #875c32; min-height: 44px;
+  font: 600 12px/1.35 var(--font-ko);
+}
+.wrap.app .pf-wide .pf-warn.blocked { background: #fdf0f3; color:#a54a61; border-color:#f4d5dd; }
+.wrap.app .pf-wide .pf-warn>span:last-of-type { flex: 1; min-width: 0; }
+.wrap.app .pf-wide .pf-warn small { display: block; margin-top: 3px; font-size: 10px; color: inherit; }
+.wrap.app .pf-wide .pf-warn-text {
+  margin: 0 0 6px; padding: 6px 8px; background: #fff3e2; color: #875c32;
+  font-size: 12px; line-height: 1.45; border-radius: 6px;
+}
+.wrap.app .pf-wide .pf-week-forecast { border:0; border-top: 1px solid var(--fl-line); border-radius:0; padding:5px 0 0; background:transparent; color:var(--fl-plum); }
+.pf-wide .pf-week-forecast>div { display:flex; align-items:start; justify-content:space-between; gap:6px; font-size:11px; line-height:1.3; color:var(--fl-plum-2); }
+.pf-wide .pf-week-forecast strong { color: var(--fl-plum); }
+.pf-wide .pf-week-forecast dl { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) auto; gap:4px; margin:4px 0; font-size:10px; line-height:1.3; }
+.pf-wide .pf-week-forecast dt { color:var(--fl-plum-2); }
+.pf-wide .pf-week-forecast dd { margin:0; font-weight:700; text-align:right; }
+.wrap.app .pf-wide .pf-week-forecast small { font-size:9px; line-height:1.3; margin-top:0; color:var(--fl-plum-2); }
+.wrap.app .pf-wide .ds-check { margin: 0; min-height: 36px; font-size: 11px; line-height: 1.4; }
+.wrap.app .pf-wide .ds-check input { width: 36px; height: 36px; flex-basis: 36px; }
+.wrap.app .pf-wide footer {
+  display:flex; flex:0 0 auto; align-items:center; justify-content:end; gap:8px;
+  border-top: 1px solid var(--fl-line); padding: 7px 0 0;
+}
+.pf-wide .pf-bottom-summary { margin-right:auto; font:700 12px/1.3 var(--font-ko); white-space:nowrap; }
+.wrap.app .pf-wide footer button {
+  flex: 0 0 auto; min-height: 44px;
+  border: var(--fl-surface-edge); border-radius: 8px; color: var(--fl-plum);
+  font: 700 13px/1.25 var(--font-ko); padding: 0 16px;
+}
+.wrap.app .pf-wide footer .pf-start { flex: 0 0 auto; min-width: 160px; color:white; background:var(--fl-violet); }
+.wrap.app .pf-wide .pf-inner { min-height: 0; flex:1; overflow:auto; }
+@media (min-width: 600px) and (max-height: 560px) {
+  .wrap.app dialog.pf42.pf-wide {
+    inset: max(44px,env(safe-area-inset-top)) 0 max(46px,env(safe-area-inset-bottom));
+    width: min(calc(100% - 24px), 920px); max-height: none; height: auto; margin: 0 auto;
+    border-radius: 10px; padding: 0 12px 6px;
+  }
+  .pf-wide .pf-split { padding: 4px 0 8px; gap: 9px; grid-template-columns: 1.15fr 1fr; }
+  .wrap.app .pf-wide .pf-wide-head { min-height: 42px; }
+  .wrap.app .pf-wide .pf-job { min-height: 62px; }
+  .pf-wide .pf-split>section { padding:6px 8px; }
+}
+@media (min-width: 600px) and (max-height: 560px) and (max-width: 760px) {
+  .wrap.app .pf-wide .pf-job { grid-template-columns: 42px minmax(0,1fr) 72px 8px; gap:5px; }
+  .wrap.app .pf-wide .pf-cast { flex-wrap:wrap; }
+  .wrap.app .pf-wide .pf-cast>span { width:21px; height:21px; }
+  .wrap.app .pf-wide .pf-cast>span>* { max-width:100%; max-height:100%; }
+}
+@media (max-width:599px) {
+  .wrap.app dialog.pf42.pf-wide { max-height:92dvh; padding:0 10px 8px; }
+  .pf-wide .pf-split { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(105px,1fr) minmax(122px,1fr); overflow:auto; }
+  .wrap.app .pf-wide .pf-wide-head h2 { font-size:16px; }
+  .wrap.app .pf-wide .pf-grip { display:block; min-height: 16px; }
+  .pf-wide .pf-grip::after { margin: 5px auto; }
+  .wrap.app .pf-wide footer button { padding:0 10px; font-size:12px; }
+  .wrap.app .pf-wide footer .pf-start { min-width: 0; flex: 1; }
+  .pf-wide .pf-bottom-summary { font-size:11px; }
+}
+
+.wrap.app .pf-wide :is(button,input):focus-visible {outline:2px solid var(--fl-violet);outline-offset:-2px;box-shadow:none;}

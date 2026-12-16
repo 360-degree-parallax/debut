@@ -58,6 +58,12 @@ export interface SchedItem { task: string; approach: string; members: string[]; 
 export interface DaySched { am?: SchedItem; pm?: SchedItem; rest?: boolean }
 export interface ActStage { day: number; pts: number; grade: Grade; show: string | null }
 export type RankWords = Record<'music' | 'album' | 'broadcast' | 'vote', 'strong' | 'mid' | 'weak'>;
+/** 최초 우승 판정 당시 공개된 점수. 이후 활동기에 ranks가 초기화돼도 유지한다. */
+export interface FirstChart {
+  day: number; rank: 1; name: string; total: number;
+  parts: [number, number, number, number]; // 음원 · 앨범 · 방송 · 투표 (가산 포함)
+  rivals: { name: string; score: number }[];
+}
 export interface WeekRank {
   cycle: number; week: number; day: number; rank: number; teams: number; top: string[];
   nominee: boolean; win: boolean; easy: boolean; words: RankWords; seen: boolean;
@@ -96,6 +102,7 @@ export interface ActivityState {
   sched: Record<string, DaySched>;
   stages: ActStage[];
   ranks: WeekRank[];
+  firstChart?: FirstChart;
   fansigns: number;
   shows: number;
   debutFans?: number;
@@ -481,7 +488,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
 export interface RankEntry { id: string; name: string; score: number; us: boolean }
 
 /** 그 주(0~3) 순위표. 시드 고정 — 같은 상태면 같은 결과. */
-export function weekRanking(st: GameState, a: ActivityState, week: number, R: Rules): { list: RankEntry[]; parts: Record<'music' | 'album' | 'broadcast' | 'vote', number> } {
+export function weekRanking(st: GameState, a: ActivityState, week: number, R: Rules): { list: RankEntry[]; rookie: number; parts: Record<'music' | 'album' | 'broadcast' | 'vote', number> } {
   const K = A(R).ranking;
   const c = a.comeback!;
   const from = c + week * 7, to = from + 7;
@@ -510,7 +517,7 @@ export function weekRanking(st: GameState, a: ActivityState, week: number, R: Ru
     list.push({ id: 'nova', name: a.nova.name, score: s, us: false });
   }
   list.sort((x, y) => y.score - x.score);
-  return { list, parts };
+  return { list, parts, rookie };
 }
 
 function rankWords(parts: Record<'music' | 'album' | 'broadcast' | 'vote', number>, list: RankEntry[]): RankWords {
@@ -520,7 +527,7 @@ function rankWords(parts: Record<'music' | 'album' | 'broadcast' | 'vote', numbe
 }
 
 function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): WeekRank {
-  const { list, parts } = weekRanking(st, a, week, R);
+  const { list, parts, rookie } = weekRanking(st, a, week, R);
   const rank = list.findIndex((x) => x.us) + 1;
   const from = a.comeback! + week * 7;
   const easy = a.stages.some((s) => s.day >= from && s.day < from + 7 && SHOWS.find((x) => x.id === s.show)?.easyNominee);
@@ -533,6 +540,14 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
   if (res.win) syncTrophies(st, R); // 27 트로피: 실제 1위만 보관(기록만, 다른 값 안 바뀜)
   a.stats.bestRank = a.stats.bestRank === null ? rank : Math.min(a.stats.bestRank, rank);
   if (nominee) { a.stats.nominees++; a.year.nominee++; }
+  if (res.win && a.stats.wins === 0) {
+    const winner = list[0]!;
+    a.firstChart = {
+      day: st.day, rank: 1, name: winner.name, total: winner.score,
+      parts: [parts.music * rookie, parts.album * rookie, parts.broadcast * rookie, parts.vote * rookie],
+      rivals: list.slice(1, 3).map(({ name, score }) => ({ name, score })),
+    };
+  }
   if (res.win) { a.stats.wins++; a.year.win++; }
   if (rank <= 10) a.year.top10++;
   news(st, `${ACT_DATA.lines.rankNews} ${st.group.name} ${rank}위${res.win ? ' — 1위!' : nominee ? ' — 1위 후보' : ''}.`, `rank${a.cycle}.${week}`);

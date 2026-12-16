@@ -11,6 +11,7 @@ import { BodySprite } from './BodySprite';
 import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { practiceMeter, practiceRows } from './practice-result';
+import { FaceCrop } from './DayParts';
 import './practice-result.css';
 
 type Row = ReturnType<typeof practiceRows>[number];
@@ -76,11 +77,33 @@ function GainLine({row}:{row:Row}){
     <span>{meter.start!==meter.grade?meter.start+" → "+meter.grade+" · ":meter.grade+" · "}{before} → {after}</span><strong>+{value}</strong>
   </div>;
 }
-export function PracticeGains({s,live=false}:{s:GameState;live?:boolean}){
+function CompactGains({rows,progress,heading,live=false}:{rows:Row[];progress:number;heading:string;live?:boolean}){
+  if(!rows.length)return null;
+  return <div class="brief-bottom a2-gains">
+    <div class={'brief-gains compact-gains'+(live?' live-training':'')} style={{'--gain-cols':Math.min(rows.length,4)}}>
+      <small><b>{heading}</b>{live&&<span>연습 중</span>}</small>
+      {rows.map(({id,name,top})=>{
+        const before=points(top.change.from!,RULES),m=gradeMeter(before,top.value,progress);
+        const change=m.score-before;
+        const grade=m.start!==m.grade?m.start+' → '+m.grade:m.grade;
+        const next=m.next?m.next+'까지 '+m.left:'최고 등급';
+        return <div class="live-row compact-gain" key={id} data-up={m.start!==m.grade}
+          aria-label={name+' '+top.label+' '+grade+' +'+change+' · '+next} title={next}>
+          <FaceCrop id={id} round size={17}/><b class="gain-name">{name}</b>
+          <span class="gain-skill">{top.label} {grade}</span>
+          <span class="brief-track" aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
+          <strong>+{change}</strong>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+export function PracticeGains({s,live=false,compact=false}:{s:GameState;live?:boolean;compact?:boolean}){
   const r=s.running;
   const preview=useMemo(()=>live?previewPractice(s):[],[live,r,s.rng,s.studio?.checkIn?.answer]);
   if(live&&r&&preview.length){
     const progress=(s.minute-r.startedAt)/Math.max(1,r.endsAt-r.startedAt);
+    if(compact)return <CompactGains rows={preview} progress={progress} heading="예상 성장" live/>;
     return <div class="brief-gains live-training">
       <small>연습 중　·　예상 성장</small>
       {preview.map(({id,name,top})=>{
@@ -100,6 +123,7 @@ export function PracticeGains({s,live=false}:{s:GameState;live?:boolean}){
   if(!last)return null;
   const rows=practiceRows(last.id,s.members,last.changes);
   if(!rows.length)return null;
+  if(compact)return <CompactGains rows={rows} progress={1} heading={live?'앞선 연습':'마지막 연습'}/>;
   return <div class="brief-gains" key={last.id}>
     <small>{live?'앞선 연습':'마지막 연습'} · {last.title.split(' — ')[0]}</small>
     {rows.map(row=><GainLine key={row.id} row={row}/>)}

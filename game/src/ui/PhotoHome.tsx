@@ -37,18 +37,19 @@ type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;note:()=>void;overview
 export function PhotoHome({s,slots,weekly,note,overview,proceed,label,disabled,alert}:Props){
   const [room,setRoom]=useState(readRoom);
   const [actor,pick]=useState<Actor|null>(null);
-  const [met,meet]=useState(false);
+  const [met,meet]=useState(s.day===0);
   const wallet=useWallet();
   const member=s.members.find(x=>x.id===actor);
   const name=(id:Actor)=>s.members.find(x=>x.id===id)!.name;
   const clock=[Math.floor(s.minute/60),s.minute%60].map(v=>String(v).padStart(2,'0')).join(':');
   const day='월화수목금토일'[weekday(s.day,calOf(s,F))];
-  const location=room?'studio/day.webp':'first-takes/T20.webp';
+  // 배포 빌드의 CSS는 assets/ 안에 있으므로 문서 위치를 기준으로 경로를 확정한다.
+  const location=new URL(portraitUrl(room?'studio/day.webp':'first-takes/T20.webp'),document.baseURI).href;
   function toggle(){
     setRoom(!room);
     try{localStorage.setItem(modeKey,room?'0':'1')}catch{/* 저장 제한 환경에서도 현재 화면 전환 */}
   }
-  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':'url("'+portraitUrl(location)+'")'}}>
+  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':'url("'+location+'")'}}>
     <div class="ph-top">
       <button class="ph-glass ph-date" onClick={overview}><b>{clock}</b>{day}요일　·　연습실 <Icon id="go"/></button>
       <div class="ph-glass ph-wallet">

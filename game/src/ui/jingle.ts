@@ -21,7 +21,7 @@ let ctx: AudioContext | null = null;
 let cur: { el: HTMLAudioElement; stop: () => void } | null = null;
 
 /** 징글 하나. 시작했으면 true(호출한 쪽은 같은 몫의 효과음을 내지 않음), 못 내면 false(효과음으로 대신). */
-export function playJingle(name: JingleName): boolean {
+export function playJingle(name: JingleName, scene?: AbortSignal): boolean {
   try {
     if (typeof document === 'undefined' || document.hidden) return false;
     if (typeof navigator !== 'undefined' && navigator.webdriver) return false;
@@ -30,7 +30,7 @@ export function playJingle(name: JingleName): boolean {
     const files = t ? formatOrder(t, canOgg()) : [];
     if (!files.length) return false;
     const now = performance.now();
-    if (!gate.pass(name, now)) return false;
+    if (scene?.aborted || (!gate.pass(name, now) && !scene)) return false;
     lastAt = now;
     cur?.stop();
     const S = RULES.sound;
@@ -53,11 +53,13 @@ export function playJingle(name: JingleName): boolean {
     const stop = () => {
       if (done) return;
       done = true;
+      scene?.removeEventListener('abort', stop);
       clearTimeout(guard);
       duckBgm(null, S.jingleDuckReleaseMs);
       try { el.pause(); el.removeAttribute('src'); el.load(); node?.disconnect(); gain?.disconnect(); } catch { /* 무시 */ }
       if (cur?.el === el) cur = null;
     };
+    scene?.addEventListener('abort', stop, { once: true });
     el.addEventListener('ended', () => setTimeout(stop, 50));
     el.addEventListener('error', () => { const f = files[++i]; if (f) { el.src = url(f.file); el.play().catch(stop); } else stop(); });
     el.src = url(files[0]!.file);

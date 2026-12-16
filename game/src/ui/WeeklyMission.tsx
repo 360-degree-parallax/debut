@@ -56,7 +56,7 @@ export function MissionVN({s,state,run}:Props){
     bg={'scene/portrait/'+(a?.bg??'practice-room')+'.webp'} cast={[{id:a?.who??'T01',kind:'member'}]}
     lines={lines} initialStep={state.page} onStep={i=>run(x=>{x.studio!.mission!.page=i})}
     onFinish={a?()=>run(x=>finishIntro(x.studio!)):undefined}
-    choices={a?undefined:<div class="wm-routes">{ST.routes.map((t,i)=><button onClick={()=>run(x=>{
+    choices={a?undefined:<ol class="choices fw-acts">{ST.routes.map((t,i)=><li key={t}><button class="choice k-go fw-go" onClick={()=>run(x=>{
       const next=draft(x,R);chooseRoute(x,next,i,R);delete next.mission!.page;x.studio=next;
-    })}>{t}<small>{costs[s.studio!.goal]?.[i]??ST.costs[i]}</small></button>)}</div>}/>
+    })}><span class="c-body">{t}<small class="c-sub">{costs[s.studio!.goal]?.[i]??ST.costs[i]}</small></span></button></li>)}</ol>}/>
 }
