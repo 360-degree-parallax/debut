@@ -2089,6 +2089,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const rc = page.locator('.modal .rcard button.primary');
     if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     await closeUrgent(); await closeLife();
+    // 넓은 결과 창(.modal.wide, 예: 「전화한다」 변화 n개 → 확인)은 위 두 함수가 안 닫음 — 확인 버튼으로 닫음
+    const wideOk = page.locator('.modal button.primary, .modal button:has-text("확인")');
+    if (await page.locator('.modal').count() && await wideOk.count()) { await wideOk.first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
