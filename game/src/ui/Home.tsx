@@ -275,7 +275,7 @@ export interface HomeScreenProps {
   editRequest?:{half:'am'|'pm';index:number}|null;
   openWeek?:boolean;
   weekly?: (half?:SchedSlot['slot']) => ComponentChildren;
-  onNote: () => void;
+  onNote: (month?:boolean) => void;
   /** 오늘 아침 할 일 줄(창을 여는 것)을 눌렀을 때 */
   onTodo?: (key: string) => void;
   goRoom: (room: string) => void;
@@ -366,6 +366,9 @@ export function HomeScreen(p: HomeScreenProps) {
     body = (
       <>
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
+          {p.room&&<div class="op-quick"><button onClick={()=>p.onNote(true)}>월간 목표　›</button>
+            {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}
+            <button onClick={()=>p.onNote()}>수첩</button></div>}
           <GroupLevel s={s}/>
           <RewardNotice s={s} />
           {p.top}

@@ -7,7 +7,7 @@ import type { GameState } from './model';
 export type WearStage = 'show' | 'concert' | 'shoot';
 const STAGES: readonly WearStage[] = ['show', 'concert', 'shoot'];
 /** 상품 데이터 한 줄(ui/costume-guard.ts의 CostumeProduct와 같은 꼴 + 값). */
-export interface CostumeProduct { id: string; member: string; setId?: string; artMatched?: boolean; approved?: boolean; price?: number }
+export interface CostumeProduct { id: string; member: string; setId?: string; name?: string; artMatched?: boolean; approved?: boolean; price?: number }
 export interface OwnedCostume {
   id: string; day: number;
   /** 값(가안, 상품 데이터에서 복사) */ price?: number;

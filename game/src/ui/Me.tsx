@@ -1,3 +1,4 @@
+import {Collection} from './ReleaseDesk';
 import { useBack } from './navigation';
 import { useTabs } from './kit';
 import { MemberTakes } from "./MemberTakes";
@@ -97,6 +98,7 @@ function Group({s,goMember,compare}:{s:GameState;goMember:PickMember;compare:()=
       <span>팬덤<b>{Math.round(s.group.fandom)}</b></span>
       <span>인지도<b>{rank+1}<small> / {R.recognition.gates.length}단계</small></b></span>
     </div>
+    <Collection s={s}/>
     {s.naming?.fandomName&&<p>팬덤명　{s.naming.fandomName}</p>}
     <p class="tm-muted">{next?'인기 '+next.at+' 달성 시　'+RECOG_TEXT.doors[next.id]:RECOG_TEXT.allOpen}</p>
     {!debuted&&<div class="tm-paper">

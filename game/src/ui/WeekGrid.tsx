@@ -93,7 +93,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
   if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
-  if(!pick)return <div class={'wg wk-board'+(quick?' quick-week':'')} ref={ref}>
+  if(!pick)return <div class={'wg wk-board'+(w.week>0&&!direct?' op-live':'')+(quick?' quick-week':'')} ref={ref}>
     {quick?<SoloPractice goalControl={goalControl} s={projected} j={quickJob} day={quick.day} half={quick.half}
       choose={j=>{focusOn(j.members[0]!);setPractice(j.approach)}}
       openAll={()=>{edit(quick.day,quick.half,-1);select(quickJob)}}>
