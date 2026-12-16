@@ -46,3 +46,9 @@
   .bz-grid .bz-sources{padding:0;gap:4px}
   .bz-grid.has-media:has(.bz-sources){grid-template-rows:88px auto auto}
 }
+@media(min-width:660px) and (min-height:541px){
+  .bz-reading .bz-body .buzz-clip{height:clamp(144px,23dvh,260px);aspect-ratio:auto}
+  .bz-grid.has-media:has(.bz-sources){display:flex;flex-direction:column}
+  .bz-grid.has-media .bz-sources{order:1}
+  .bz-grid.has-media .bz-proof{order:2}
+}
