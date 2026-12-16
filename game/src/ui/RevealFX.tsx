@@ -51,6 +51,7 @@ function Medal({star,side}:{star:boolean;side:string}) {
 export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=>void}) {
   const [index,setIndex]=useState(0);
   const [profile,setProfile]=useState(false);
+  const [skip,setSkip]=useState(false);
   const row=rows[index]!;
   const badge=reviewBadge(row)!;
   const id=row.member;
@@ -62,9 +63,10 @@ export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=
   const strengths=[...new Set(axes)].map(k=>SKILL_LABEL[k]).join(' · ');
   const prev=labels(row.before);
   const last=index===rows.length-1;
-  const next=()=>{setProfile(false);if(last)finish();else setIndex(index+1)};
+  const next=()=>{setProfile(false);setSkip(false);if(last)finish();else setIndex(index+1)};
   return <Stage kind="dbx-review" label="이달의 아이돌" close={()=>profile?setProfile(false):next()}>
-    <div key={index} class={'dbx-idol'+(badge.top?' special':'')+(prev?' compare':'')}
+    <div key={index} class={'dbx-idol'+(badge.top?' special':'')+(prev?' compare':'')+(skip?' dbx-skip':'')}
+      onClick={e=>{if(!(e.target as Element).closest('button')) setSkip(true)}}
       style={{'--accent':accent,'--light':light,'--dark':dark,'--x':x+'%'}}>
       <div class="stage"/><div class="sceneInner">
         <div class="display">
@@ -134,6 +136,7 @@ export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>v
   const label=roll.skill?(SKILL_NAME[roll.skill]??roll.skill)+' 판정':'판정';
   return <div class={'dbx-die '+(card?'major':'inline')+(landed?(good?' won':' lost'):' rolling')}
       style={{'--c':landed?color:'#c9c6ff','--z':z,'--ms':ms+'ms',backgroundImage:card?'linear-gradient(90deg,#131125ce,#151429fa 78%),url('+portraitUrl('scene/ceo-office.webp')+')':undefined}}>
+    {!landed&&<button class="dbx-jump" aria-label="판정 결과 바로 보기" onClick={()=>card?land(true):onDone()}/>}
     <div class="scene" aria-hidden="true"><div class="ring"/>
       <div class="cube">{['rotateY(0deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(90deg)','rotateY(180deg)'].map((r,j)=>
         <div class="face" style={{'--r':r}}><div><svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="var(--c)" d={!j&&landed?mark:j%2?grades.great[2]:'M50 7L88 50 50 93 12 50Z M50 28L31 50 50 72 69 50Z'}/></svg></div></div>)}</div>
@@ -144,7 +147,7 @@ export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>v
       {card&&<h2>{card.title}　<small>{card.approach}</small></h2>}
       <h1 aria-live="polite">{landed?GRADE_NAME[roll.grade]:'판정 중…'}</h1>
       {card&&landed&&s&&<><ResultBody c={card} s={s}/>
-        <button onClick={onDone}>확인　›</button></>}
+        <button autoFocus onClick={onDone}>확인　›</button></>}
     </article>
   </div>;
 }
