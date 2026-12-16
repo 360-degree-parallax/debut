@@ -296,7 +296,11 @@
   /* FANLIGHT C · 대사와 독백은 펄 패널 위에서 읽는다. */
   .vn.sl.vn-cinema .sl-stage .sl-veil{background:linear-gradient(90deg,#120e2c80,transparent 55%),linear-gradient(transparent 58%,#16152b88)}
   .vn.sl.vn-cinema .sl-fig{height:86%;width:auto;top:2%;bottom:auto;mask-image:linear-gradient(black 88%,transparent 100%)}
-  .vn.sl.vn-cinema.vn-has-ch .sl-fig{height:86%;mask-image:linear-gradient(black 88%,transparent 100%)}
+  /* 머리 위 2%는 유지하고, 원화 하단의 투명 여백(최대 6/256)과 호흡만큼 대화창 뒤로 겹친다. */
+  .vn-cinema .sl-stage.fit-dialogue .sl-fig:has(> .sl-bust){
+    height:calc(98% - var(--vn-reading-height) - var(--vn-foot) + 3dvh);
+    mask-image:none;
+  }
   .vn.sl.vn-cinema .sl-insert{width:min(100%,65dvh);top:40%}
   .vn-cinema .sl-world{translate:0;transition:translate .3s ease,transform .35s ease}
   .vn-cinema.vn-has-ch .sl-world:has(.sl-fig:only-child){translate:8% 0}

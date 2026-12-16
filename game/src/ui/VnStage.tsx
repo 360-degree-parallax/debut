@@ -302,7 +302,7 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
-        <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={staticArt ? {transition: 'none'} : {transform: `scale(${zoom})`}}>

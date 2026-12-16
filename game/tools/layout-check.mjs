@@ -548,6 +548,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const cinemaMeet = await page.evaluate(() => matchMedia('(min-width:768px), (orientation:landscape)').matches);
   const profileButtons = page.locator('.t4-intro .meet-profiles button:visible');
   if (await profileButtons.count() !== (cinemaMeet ? 0 : 4)) throw Error('단체 첫 만남 프로필 노출 오류');
+  if (cinemaMeet) {
+    const overlap = await page.locator('.t4-intro .sl-fig.front').evaluate(fig => {
+      const panel = fig.closest('.sl-base').querySelector('.sl-reading');
+      return (fig.getBoundingClientRect().bottom - panel.getBoundingClientRect().top) / innerHeight;
+    });
+    if (overlap < .025 || overlap > .035) throw Error('첫 만남 인물과 대화창 경계 어긋남 ' + overlap);
+  }
   await rec(cinemaMeet ? '단체 인사(일정만)' : '단체 인사(네 명)');
   await inView('단체 인사', '.t4-intro .choices .choice');
   if (!cinemaMeet) {
