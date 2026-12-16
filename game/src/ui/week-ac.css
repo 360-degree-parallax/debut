@@ -257,3 +257,11 @@
 
 .wrap.app .studio:has(>.week-a-overview),.wrap.app .studio:has(>.wk-flow){position:relative}
 .wrap.app .studio:has(>.week-a-overview)>.st-save-error,.wrap.app .studio:has(>.wk-flow)>.st-save-error{display:flex;align-items:center;justify-content:space-between;gap:10px;position:absolute;bottom:48px;left:8px;right:8px;z-index:12;padding:8px 12px;background:var(--fl-surface);border:var(--fl-surface-edge);color:var(--fl-plum);border-radius:8px;font-size:12px}
+
+/* 목표 예보는 기본 시간표의 주차 옆에서 바로 확인한다. */
+.week-a-overview .wa-count{display:flex;align-items:center;gap:4px}
+.week-a-overview .wa-count .fc{position:relative;align-items:flex-start}
+.wrap.app .studio .week-a-overview .wa-count button.fc-tag{border:0;padding:0 4px;min-height:44px;font-size:11px;background:transparent;color:var(--fl-violet)}
+.wrap.app .studio .week-a-overview .wa-count .fc-down{color:var(--t-warn)}
+.wrap.app .studio .week-a-overview .wa-count .fc-up{color:var(--t-good)}
+.week-a-overview .wa-count .fc-hint{position:absolute;top:100%;left:0;z-index:10;width:max-content;max-width:24ch;white-space:normal;text-align:left;padding:8px;background:var(--fl-surface);border:var(--fl-surface-edge);border-radius:8px}

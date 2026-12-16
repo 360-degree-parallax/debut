@@ -1,3 +1,4 @@
+import {ForecastTag} from './Signpost';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {useEffect,useLayoutEffect,useRef,useState} from 'preact/hooks';
@@ -156,7 +157,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
   </button>;
  }
  if(!ending&&!confirm&&mode==='calendar')return <div class="wg wac week-a-overview" ref={viewRef}>
-  <div class="wa-head"><span><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong></span>
+  <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
    <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>setMode('tools')}>{missionName(w)}　›</button>)}
    <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
    <button class="wa-quiet" onClick={()=>setMode('tools')}>편성 도구　›</button></div>

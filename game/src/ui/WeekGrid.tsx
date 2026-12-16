@@ -1,3 +1,4 @@
+import {ForecastTag} from './Signpost';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
@@ -115,7 +116,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
       guided&&w.jobs.length<2?(!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'):'';
     const fixed=(d:number,h:Half)=>locked(d)||disabled(h,d)||!!(!guide&&s.firstWeek08&&s.day===1&&d===today&&h==='am');
     return <div class="wg week-a-overview" ref={ref}>
-      <div class="wa-head"><span><b>{w.week+1}주차</b>　<strong>{filled}<small>/10</small></strong></span>
+      <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{filled}<small>/10</small></strong><ForecastTag s={s}/></span>
        {hint&&<small class="wa-hint">{hint}</small>}
        <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>openTools(true)}>{missionName(w)}　›</button>)}<details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(m=><button key={m.id} onClick={()=>{focusOn(m.id);openTools(true)}}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+m.id+'.webp')}/><span>{m.name} <b>{Math.floor(m.state.stamina)}</b></span></button>)}</div></details>
        <button class="wa-quiet" onClick={()=>openTools(true)}>편성 도구　›</button></div>
