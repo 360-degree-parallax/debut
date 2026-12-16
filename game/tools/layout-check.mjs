@@ -518,12 +518,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
     await adv();
   }
-  await rec(await page.locator('.t4-intro .meet-profiles button').count() === 4 ? '단체 인사(네 명)' : '단체 인사(네 명 안 맞음)');
+  const cinemaMeet = await page.evaluate(() => matchMedia('(min-width:768px), (orientation:landscape)').matches);
+  const profileButtons = page.locator('.t4-intro .meet-profiles button:visible');
+  if (await profileButtons.count() !== (cinemaMeet ? 0 : 4)) throw Error('단체 첫 만남 프로필 노출 오류');
+  await rec(cinemaMeet ? '단체 인사(일정만)' : '단체 인사(네 명)');
   await inView('단체 인사', '.t4-intro .choices .choice');
-  await page.locator('.t4-intro .meet-profiles button').first().click(); // 프로필은 선택 — 닫으면 같은 화면
-  await page.waitForTimeout(340);
-  await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
-  if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  if (!cinemaMeet) {
+    await profileButtons.first().click();
+    await page.waitForTimeout(340);
+    await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
+    if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
+  }
   await adv();
   await page.locator('.t4-intro .choices .choice').first().click(); // → 오늘 일정 (그룹 이름은 15시)
   await page.waitForTimeout(80);
