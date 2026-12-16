@@ -1,3 +1,5 @@
+import { rookieWin } from './milestones';
+import { RookieStage } from './Milestones';
 import { PersonalSchedule, currentDays } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
 // 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백까지 한 줄 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
@@ -60,7 +62,7 @@ export function ActivityOverlay({ s, run }: { s: GameState; run: Run }) {
       <div class="modal-card act-card">
         {p.kind === 'rank' && <RankCard s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />}
         {p.kind === 'settle' && <Settle s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} />}
-        {p.kind === 'award' && <Awards list={p.list} close={() => run((x) => markSeen(x, 'award'))} />}
+        {p.kind === 'award' && <Awards group={s.group.name} list={p.list} close={() => run((x) => markSeen(x, 'award'))} />}
       </div>
     </div>
   );
@@ -124,10 +126,12 @@ function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () =
   );
 }
 
-function Awards({ list, close }: { list: AwardResult[]; close: () => void }) {
+function Awards({ list, close, group }: { group:string; list: AwardResult[]; close: () => void }) {
+  const win=rookieWin(list);
   const L = ACT_DATA.lines;
   return (
     <div class="mbook act-award">
+      {win && <RookieStage {...win} group={group}/> }
       <div class="mb-head"><h2>연말 시상식</h2></div>
       <ul class="mb-list">
         {list.map((a, i) => (

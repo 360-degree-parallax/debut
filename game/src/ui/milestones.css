@@ -1,0 +1,81 @@
+.ms-fan {
+  --u:min(.078125vw,.13889vh);
+  position:fixed; inset:12% auto auto 50%; z-index:25000; pointer-events:none;
+  display:flex; align-items:center; gap:calc(20 * var(--u)); width:max-content;
+  min-width:calc(588 * var(--u)); max-width:90vw; padding:calc(16 * var(--u)) calc(32 * var(--u));
+  border:1px solid #eae8ff; border-radius:calc(32 * var(--u)); color:#fff;
+  background:radial-gradient(circle at 15% 50%,#6851aa70,transparent 20%),#17152cf5;
+  text-align:center; box-shadow:0 5px 22px #1b113e55; transform:translateX(-50%);
+  animation:ms-toast 3.2s both;
+}
+.ms-fan svg {width:calc(110 * var(--u));animation:ms-beat .44s .5s}
+.ms-fan div {flex:1;min-width:0}
+.ms-fan strong {display:block;font-size:max(16px,37 * var(--u));line-height:1.35}
+.ms-fan small {display:flex;justify-content:center;gap:.45em;color:#95f4e5;white-space:pre;font-size:max(12px,24 * var(--u));font-weight:700}
+.ms-fan span {max-width:13em;overflow:hidden;text-overflow:ellipsis}
+.ms-fan::before,.ms-fan::after {content:'✦';position:absolute;left:-7%;top:26%;font-size:1.4em;animation:ms-spark 1.06s .54s both}
+.ms-fan::after {left:103%;top:56%}
+dialog.ms-stage {
+  --u:min(.078125vw,.13889vh);
+  position:fixed; inset:0; margin:0; padding:0; border:0; max-width:none; max-height:none;
+  width:100%;height:100%;overflow:hidden;text-align:left;line-height:1.2;letter-spacing:normal;
+  background:radial-gradient(ellipse at 73% 10%,#824dc75c,transparent 40%),#151326;
+  color:white; font-family:inherit;animation:ms-in .32s both;
+}
+dialog.ms-stage[open] {display:grid;grid-template-columns:55% 45%}
+.ms-stage::backdrop {background:#100d19}
+.ms-stage button {margin:0;padding:0;border:0;background:transparent;color:inherit;box-shadow:none;min-width:0;min-height:0;height:auto}
+.ms-stage .ms-x {position:absolute;top:1.5%;right:1%;width:clamp(40px,6vh,54px);height:clamp(40px,6vh,54px);border-radius:50%;font-size:24px;background:#100c224d;z-index:2}
+.ms-stage button:focus-visible {outline:2px solid white;outline-offset:2px}
+.ms-again {margin:.4em auto;display:block}
+.ms-photo,.ms-bow {position:relative;overflow:hidden}
+.ms-photo>img,.ms-bow>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;border-radius:0}
+.ms-photo>img {opacity:0;transition:opacity .22s}
+.ms-photo>img.is-on {opacity:1;z-index:1}
+.ms-photo::after,.ms-bow::after {content:'';position:absolute;inset:0;background:linear-gradient(transparent 57%,#120e20ec);z-index:1}
+.ms-photo>div {position:absolute;bottom:9%;left:7%;z-index:2}
+.ms-photo small,.ms-pay small {font-size:max(10px,20 * var(--u));letter-spacing:.12em;font-weight:700;color:#9af5df}
+.ms-photo strong {display:flex;align-items:center;gap:.35em;font-size:calc(61 * var(--u));margin-top:.25em}
+.ms-photo i {display:grid;place-items:center;width:1.4em;aspect-ratio:1;border-radius:50%;background:#9af5df;color:#151326;font:900 .46em sans-serif}
+.ms-pay {align-self:center;margin:0 10% 0 9%;height:82%;display:flex;flex-direction:column;justify-content:flex-start}
+.ms-pay>strong {font-size:calc(48 * var(--u));margin-top:.5em}
+.ms-people {display:grid;grid-template-columns:repeat(4,1fr);gap:3%;padding:min(9%,6vh) 0 min(8%,5vh);border-bottom:1px solid #ffffff26}
+.ms-people button {display:flex;flex-direction:column;align-items:center;gap:.45em;font-size:max(11px,23 * var(--u));font-weight:700;--tone:#ffa2c1}
+.ms-people button:nth-child(2){--tone:#8addfb}
+.ms-people button:nth-child(3){--tone:#ffe193}
+.ms-people button:nth-child(4){--tone:#d9b2ff}
+.ms-people img {width:100%;height:min(17vh,9.6vw);object-fit:cover;border-radius:.78em;opacity:.6}
+.ms-people [aria-pressed=true] img {outline:max(2px,4 * var(--u)) solid var(--tone);opacity:1}
+.ms-link {margin-top:min(6%,4vh);font-size:max(11px,23 * var(--u));color:#d9c2ff;font-weight:700;animation:ms-up .42s both}
+.ms-link p {margin:.55em 0 0;white-space:pre-line;padding:min(4%,2.4vh) 5%;background:#ede9ff;border-radius:.8em;color:#201930;font-size:max(13px,29 * var(--u));line-height:1.45;word-break:keep-all}
+.ms-stage:has(.ms-bow) {background:radial-gradient(circle at 78% 26%,#b8843f50,transparent 30%),linear-gradient(#13101d,#2d1a35,#110d1f)}
+.ms-bow {animation:ms-in .88s .32s both}
+.ms-bow::after {background:linear-gradient(90deg,transparent 88%,#241629),linear-gradient(#1a0f2688,transparent 30%,transparent 70%,#140f22b0)}
+.ms-honour {display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:4%;padding-bottom:2%}
+.ms-v {width:calc(346 * var(--u));filter:drop-shadow(0 0 14px #e5994645);animation:ms-scale .85s both}
+.ms-star {transform-origin:6px -71px;animation:ms-beat 1.52s infinite}
+.ms-honour div {animation:ms-up .56s .75s both;max-width:94%;color:#ffde9f}
+.ms-honour span {font-size:calc(29 * var(--u));letter-spacing:.18em;font-weight:700}
+.ms-honour strong {display:block;color:#fff6dd;font-size:calc(84 * var(--u));margin:.38em 0 .25em}
+.ms-honour strong::after {content:'✦';display:block;font-size:.22em;color:#ffde9f;margin:1.25em auto 0;width:18em;background:linear-gradient(#efd39c88,#efd39c88) center / 100% 1px no-repeat}
+.ms-honour b {display:block;color:white;font-size:calc(47 * var(--u));overflow-wrap:anywhere}
+.ms-dust {position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(black,transparent 34%,transparent 78%,black)}
+.ms-dust i {position:absolute;width:.48vw;height:.24vw;background:#ffe4a1;animation:ms-fall 6s linear infinite}
+@keyframes ms-toast {0%,100%{transform:translate(-50%,-180%);opacity:0}15%,92%{transform:translate(-50%,0);opacity:1}}
+@keyframes ms-beat {50%{transform:scale(1.15)}}
+@keyframes ms-spark {from{opacity:0}20%{opacity:1}to{transform:translateY(-150%) scale(0);opacity:0}}
+@keyframes ms-up {from{opacity:0;transform:translateY(2.5vh)}}
+@keyframes ms-in {from{opacity:0}}
+@keyframes ms-scale {from{transform:scale(0)}}
+@keyframes ms-fall {to{transform:translateY(105vh) rotate(700deg)}}
+.ms-still,.ms-still *,.ms-still::before,.ms-still::after {animation:none!important;transition:none!important}
+
+.ms-link.ms-dm p {font-size:max(12px,25 * var(--u));line-height:1.32}
+@media (max-aspect-ratio: 5/3) {
+  .ms-bow img {object-fit:contain}
+  .ms-pay {justify-content:center}
+}
+@media (min-aspect-ratio: 5/2) {
+  .ms-people {max-width:80%}
+  .ms-photo>img {object-position:50% 36%}
+}

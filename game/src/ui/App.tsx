@@ -1,3 +1,4 @@
+import { useFanNotice } from './Milestones';
 import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
 import {availableSong,bookmark} from '../core/one-song';
@@ -187,6 +188,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const loadedFresh = !initial.state;
   const [start] = useState(() => initial.state ?? freshGame());
   const st = useRef(start);
+  const fans = useFanNotice(start);
   const [notice, setNotice] = useState(initial.note);
   const [warning, setWarning] = useState('');
   const muted = useRef(false);
@@ -215,6 +217,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setWarning(issue === limited && muted.current ? '' : issue);
   };
   const redraw = (now = true) => {
+    fans.observe(st.current);
     st.current.lastReal = Date.now();
     if (now) save(); else dirty.current = true;
     setN((n) => n + 1);
@@ -485,6 +488,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         })}
       </nav>
       <FxStage s={s} />
+      {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
         setNoteWant({id:'',n:(noteWant?.n??0)+1,work:true});setTab('note');scrollTo(0,0);
