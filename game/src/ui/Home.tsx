@@ -1,4 +1,5 @@
 import { GroupLevel } from './GroupLevel';
+import {PhotoHome} from './PhotoHome';
 import {HomeRoom} from './HomeRoom';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
@@ -295,17 +296,27 @@ export interface HomeScreenProps {
 
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
+  const photo = !!p.room && !!p.weekly;
+  const [board,showBoard] = useState(false);
+  // 첫 편성, 튜토리얼, 주간 목표 직후에는 기존 편성 진입을 유지한다.
   const weekFirst=!!p.weekly&&!!p.openWeek;
+  useBack('today',board?()=>showBoard(false):undefined,0);
   const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);
   const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
   // 처음 들어올 때만 연다. 직접 HOME으로 돌아간 뒤에는 편성 변경으로 다시 열지 않는다.
   useLayoutEffect(() => {
+    showBoard(false);
     setView(weekFirst?{t:'weekly'}:null);
     setSheet(null);
     setErr('');
   }, [s.day,weekFirst,s.firstWeek08?.day2,s.firstWeek08?.day3]);
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
+  useShellRequest(['home'],()=>{
+    if(!photo || p.editRequest || sheet)return;
+    showBoard(false);
+    setView(null);
+  });
   useShellRequest(['weekly'],()=>{ if(p.weekly) { setSheet(null); setView({t:'weekly'}); } }); // 전체 메뉴 「주간표」
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);
@@ -362,9 +373,16 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>;
   } else if (view?.t === 'brief') {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
+  } else if (photo && !board) {
+    const weekly=()=>setView({t:'weekly'});
+    body=<PhotoHome s={s} slots={slots} weekly={weekly} note={()=>p.onNote()} overview={()=>showBoard(true)}
+      alert={!!p.cameraRequest||hero.kind==='offer'||hero.kind==='incident'||!!news.length}
+      label={p.cameraRequest || s.day<3 ? p.cta.label : p.cta.label==='이번 주 이어하기'?'남은 주 이어가기':'이번 주 진행'}
+      disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {
     body = (
       <>
+        {photo&&<button class="ph-return" onClick={()=>showBoard(false)}>‹　홈으로</button>}
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.room&&<div class="op-quick"><button onClick={()=>p.onNote(true)}>월간 목표　›</button>
             {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}
