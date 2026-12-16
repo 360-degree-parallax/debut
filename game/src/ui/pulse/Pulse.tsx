@@ -36,7 +36,7 @@ import { Num } from '../num';
 import { albumPosts, firstProfiles } from './album-posts';
 import { Album } from './Album';
 import { store } from './store';
-import { BuzzBoard } from './BuzzBoard';
+import { BuzzBoard, BuzzDetail } from './BuzzBoard';
 import { HeartIcon, PostSheet, ReactIcon, TaskCard } from '../Feed';
 import { useShellRequest } from '../shell-nav';
 import './pulse.css';
@@ -45,7 +45,7 @@ import { WordReview } from './WordReview';
 type Run = (f: (s: GameState) => unknown) => void;
 const P = feedUi.pulse;
 type Top = 'pulse' | 'buzz' | 'scoop';
-type Screen = { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group'; member?: string } | { t: 'fans' };
+type Screen = {t:'buzz';id:string} | { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group'; member?: string } | { t: 'fans' };
 const TOPS: Top[] = ['pulse', 'buzz', 'scoop'];
 const TOP_LABEL: Record<Top, string> = { pulse: 'PULSE', buzz: 'BUZZ', scoop: 'SCOOP' };
 
@@ -78,7 +78,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const count: Record<Top, number> = { pulse: open ? tasks.length + u.posts : 0, buzz: open ? u.buzz : 0, scoop: scoopN };
   const lockDay = unlockDay(s, 'social', R);
   const unlocked = (t: Top) => open || t === 'scoop' || (t === 'pulse' && pulseReadable(s,R));
-  const go = (t: Top) => { if (!unlocked(t) || t === tab) return; scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
+  const go = (t: Top) => { if (!unlocked(t) || t === tab) return; if(top?.t==='buzz'||top?.t==='article')setStack([]); scrolls.current[tab] = listRef.current?.scrollTop ?? 0; setTab(t); };
   const channels=useTabs(TOPS.filter(unlocked),tab,go);
   // 전체 메뉴 「BUZZ」 · 「SCOOP」: 잠긴 채널은 열지 않고, 열린 채널은 겹친 화면을 닫고 그 채널로
   useShellRequest(['buzz','scoop'],(t)=>{ if(t==='weekly'||!unlocked(t)) return; setStack([]); go(t); });
@@ -126,12 +126,12 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   };
 
   const list=open&&tab==='pulse'?(scope==='saved'?scraps(s):feedView(s,R,scope)):[];
-  const split=tab==='pulse'&&!!top&&['fan','fans','group','post'].includes(top.t);
+  const split=top?.t==='buzz'||top?.t==='article'||tab==='pulse'&&!!top&&['fan','fans','group','post'].includes(top.t);
   useEffect(()=>{if(tab==='pulse'&&listRef.current)listRef.current.scrollTop=positions.current[scope]},[scope,tab]);
   const scoop = tab === 'scoop' ? scoopList(s) : [];
   const article = top?.t === 'article' ? scoop.find(a => a.message.id === top.id) : undefined;
   const openArticle = (id:string) => {
-    push({t:'article', id});
+    setStack([{t:'article',id}]);
     run(x => readScoop(x,id));
   };
   return (
@@ -153,7 +153,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </div>
       <div {...channels.panel()} class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
         {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
-          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} /></div>
+          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} selected={top?.t==='buzz'?top.id:undefined} openPost={id=>setStack([{t:'buzz',id}])} /></div>
           : tab === 'scoop' ? (
             <div class="pulse">
               <div class="pu-scooptop">
@@ -184,7 +184,8 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </div>
       {top && (
         <div class="pu-layer">
-          {top.t === 'article' && <Screen title="SCOOP" back={pop}>
+          {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
+          {top.t === 'article' && <Screen key={top.id} title="SCOOP" back={pop}>
             {article ? <ScoopDetail a={article}>{article.incident && item(article.message)}</ScoopDetail> : P.scoop.empty}
           </Screen>}
           {stack.map((layer,i)=>layer.t==='post'&&<div class="gp-layer" key={'post'+i} hidden={layer!==top}>

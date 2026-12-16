@@ -1,3 +1,5 @@
+import { buzzRecords, sourceName } from '../core/buzzNotes';
+import { BuzzClip } from './PublicMotion';
 import {scraps} from './pulse/Stories';
 import {missionName,missionHint} from '../core/mission-flow';
 import { repairs } from '../core/fandom-repair';
@@ -93,9 +95,19 @@ export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
 export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=>void}){
   const list=knownSources(s);
   const history=all?reviewHistory(s):[];
+  const notes=all?buzzRecords(s,R):[];
   const saved=all?scraps(s):[];
-  if(!list.length&&!history.length&&!saved.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
+  if(!list.length && !history.length && !saved.length && !s.feed?.buzzNotes?.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
   return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+    {!all && !!s.feed?.buzzNotes?.length && <p>BUZZ 스크랩　{s.feed.buzzNotes.length}건</p>}
+    {notes.length>0&&<><h3>BUZZ 스크랩</h3>{notes.map(({note,post,clip,expired})=>
+      <details key={note.id+'-'+note.line}>
+        <summary>{sourceName[note.source]} · {padDay(Math.floor(note.at/1440))}
+          <small>{expired?'원문 만료':post?'원문 보기':'열람 불가'}</small>
+        </summary>
+        {(expired||post)&&<p>“{note.quote}”</p>}
+        {post&&<div class="bz-body"><strong>{post.title}</strong><p>{post.body}</p>{clip&&<BuzzClip clip={clip}/>}</div>}
+      </details>)}</>}
     {saved.length>0&&<><h3>PULSE 스크랩</h3>{saved.map(p=><details key={p.id}><summary>{p.author} · {padDay(Math.floor(p.at/1440))}</summary><p>{p.text}</p></details>)}</>}
     {history.length>0&&<><h3>검수 기록</h3>{history.map((v,j)=><details key={j}>
       <summary>{s.members.find(m=>m.id===v.member)?.name} · {{ok:'원문 게시',fix:'교정 후 게시',block:'게시 반려',expired:'기한 만료'}[v.action]}　{padDay(v.day)}</summary>

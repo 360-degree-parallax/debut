@@ -722,6 +722,7 @@ export interface FeedState {
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
   posts: FeedPost[];
   buzz: BuzzPost[];
+  buzzNotes?: { id:string; at:number; line:number; source:'text'|'stage'|'burst'; quote:string }[];
   fans: FanAccount[];
   officialDay: number | null; // 공식 글을 올린 마지막 날(하루 1번)
   blocks: number[]; // 멤버 글을 막은 날들
