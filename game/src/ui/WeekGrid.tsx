@@ -2,7 +2,7 @@ import {ForecastTag} from './Signpost';
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
-import {WeekAC} from "./WeekAC";
+import {WeekAC,slotArt} from "./WeekAC";
 import {SoloPractice,GrowthSheet,WeekRepeatView} from './WeekGrowth';
 import {forecast} from '../core/week-forecast';
 import {money} from './num';
@@ -13,7 +13,6 @@ import {repeatPlan,repeatable,vacant,type Cell} from '../core/week-repeat';
 import {jobCost} from '../core/studio';
 import { PersonalSchedule } from './PersonalSchedule';
 import {shortIntro} from '../core/tutorial-b';
-import {Spotlight} from './TutorialB';
 import {placeJoint} from '../core/first-week08';
 import {editCost,planScore} from '../core/week-plan';
 
@@ -115,13 +114,12 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
       fixedAM&&w.jobs.length>0?'오후 일정은 오전 연습을 마친 뒤에 정해요.':
       guided&&w.jobs.length<2?(!w.jobs.length?'오전 칸을 눌러 네 명의 합동 연습을 잡아 주세요.':'오후에도 네 명이 함께 연습해요. 연습 방식을 골라 보세요.'):'';
     const fixed=(d:number,h:Half)=>locked(d)||disabled(h,d)||!!(!guide&&s.firstWeek08&&s.day===1&&d===today&&h==='am');
-    return <div class="wg week-a-overview" ref={ref}>
+    return <div class="wg week-a-overview" data-first={guide&&s.day===0&&!w.jobs.length?true:undefined} ref={ref}>
       <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{filled}<small>/10</small></strong><ForecastTag s={s}/></span>
        {hint&&<small class="wa-hint">{hint}</small>}
        <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>openTools(true)}>{missionName(w)}　›</button>)}<details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(m=><button key={m.id} onClick={()=>{focusOn(m.id);openTools(true)}}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+m.id+'.webp')}/><span>{m.name} <b>{Math.floor(m.state.stamina)}</b></span></button>)}</div></details>
        <button class="wa-quiet" onClick={()=>openTools(true)}>편성 도구　›</button></div>
       </div>
-      {guide&&s.day===0&&!w.jobs.length&&<Spotlight target='.wg .current button[data-half="am"]' label="1주차 · 월요일 오전 고르기"/>}
       <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
        <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
        {days.map((rows,day)=><div class={'wg-row '+(day===today?'current':'')} data-col={day} key={day}>
@@ -134,7 +132,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
          const label=done&&day===today?'합동 연습':j?title(j)+(items.length>1?' 외 '+(items.length-1):''):day===today&&half==='pm'&&fixedAM?'연습 후 편성':locked(day)?(day<today?'—':day===1&&!w.week?(half==='am'?'합동 연습':'연습 후 편성'):'예약'):'';
          const single=ids.length===1?s.members.find(m=>m.id===ids[0]):undefined;
          return <div key={half}><button class={'wa-slot'+(j?' booked':' empty')+(protectedSlot?' fixed':'')+(done?' done':'')+(j&&category(j)===1?' content':'')}
-          disabled={fixed(day,half)} data-day={day} data-half={half} data-kind={j?category(j):undefined}
+          style={slotArt(j)} disabled={fixed(day,half)} data-day={day} data-half={half} data-kind={j?category(j):undefined}
           aria-label={'DAY '+(w.week*7+day+1)+' '+labels[half]+' '+(label||'일정 추가')}
           onClick={()=>items.length>1?openSlots({day,half}):edit(day,half,row?.index??-1,j)}>
           {protectedSlot&&<small class="wa-lock">{done?'완료':'고정'}</small>}
