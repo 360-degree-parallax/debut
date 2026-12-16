@@ -29,6 +29,10 @@ const cards={
 const background=(path:string)=>'url("'+portraitUrl(path)+'")';
 const picture=(j:Job)=>artOf(j)??(j.task==='practice_group'?'activity-cards/T07.webp':j.task==='rest_dorm'?'activity-cards/H04.webp':
  j.task==='sched_rest'?'activity-cards/H05.webp':['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!);
+// 첫 주와 본편의 배정 칸은 같은 활동 그림과 대체 배경을 쓴다.
+export function slotArt(job?:Job){
+ return job?{'--week-art':'url("'+new URL(portraitUrl(picture(job),.33),document.baseURI).href+'")'}:undefined;
+}
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
 export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onTools}:{
@@ -150,7 +154,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
   const whoLabel=ids.length===s.members.length?'단체':single?.name??(ids.length?ids.length+'명':'매니저');
   const disabled=c.past||locked(c.day)||!!w.pinned?.includes(c.day+'-'+c.half);
   return <button key={c.key} class={'wa-slot'+(c.job?' booked':' empty')+(c.fixed?' fixed':'')+(c.past?' done':'')+(c.job&&category(c.job)===1?' content':'')}
-    data-day={c.day} data-half={c.half} aria-label={c.label+' '+(c.past?'완료 ':c.fixed?'고정 ':'')+describe(s,c.job)} disabled={disabled}
+    style={slotArt(c.job)} data-day={c.day} data-half={c.half} aria-label={c.label+' '+(c.past?'완료 ':c.fixed?'고정 ':'')+describe(s,c.job)} disabled={disabled}
     onClick={()=>openCell(c)}>
     {c.fixed&&<small class="wa-lock">{c.past?'완료':'고정'}</small>}
     {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}

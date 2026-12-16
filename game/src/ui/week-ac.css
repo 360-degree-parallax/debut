@@ -265,3 +265,117 @@
 .wrap.app .studio .week-a-overview .wa-count .fc-down{color:var(--t-warn)}
 .wrap.app .studio .week-a-overview .wa-count .fc-up{color:var(--t-good)}
 .week-a-overview .wa-count .fc-hint{position:absolute;top:100%;left:0;z-index:10;width:max-content;max-width:24ch;white-space:normal;text-align:left;padding:8px;background:var(--fl-surface);border:var(--fl-surface-edge);border-radius:8px}
+
+/* B — 첫 주와 본편 모두 배정한 시간만 그림으로 채운다. */
+.wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row button.wa-slot.booked{
+ background:linear-gradient(0deg,#150d2df7,#1e143888 52%,#20133116),var(--week-art) center 40%/cover,#36235d;
+ color:white;border:0;justify-content:flex-end;gap:2px;text-shadow:0 1px 4px #140827;
+ padding:4px clamp(5px,1vw,12px);align-items:flex-start
+}
+.week-a-overview .booked .wa-person{color:white}
+.week-a-overview .booked .wa-lock{color:white;background:#211438de;padding:2px 4px;border-radius:5px}
+.week-a-overview .booked.done{filter:saturate(.5)}
+.wrap.app .studio .week-a-overview[data-first] .wa-grid .current button.wa-slot[data-half=am]{
+ outline:2px solid var(--fl-violet);outline-offset:-2px;color:var(--fl-violet);background:#f2ebff;border:0
+}
+.week-a-overview[data-first] .wa-hint{color:var(--fl-violet);font-weight:700}
+
+/* 03 — 공통 멤버 열과 활동·예상 효과. 추가 선택지는 목록 안에서만 스크롤한다. */
+.wrap.app .studio .wg.wk-flow.wk-activity-editor{
+ & .wk-editor-body{
+  display:grid;grid-template-columns:minmax(106px,21fr) minmax(0,79fr);grid-template-rows:minmax(0,1fr);
+  gap:clamp(5px,1vw,14px);min-height:0;align-items:stretch;overflow:hidden
+ }
+ & .wk-member-list,& .wk-activity-panel{
+  padding:4px;background:#ffffffdc;border:1px solid var(--fl-line);border-radius:10px;min-height:0;min-width:0
+ }
+ & .wk-member-list{grid-area:1/1/2/2;display:flex;flex-flow:column nowrap;gap:2px;overflow:auto;margin:0}
+ & .wk-member-list>button{flex:1 0 27px;min-height:27px;max-height:76px;padding:1px 5px;border-color:transparent}
+ & .wk-member-list>button[aria-pressed=true]{border-color:var(--fl-violet);background:#f1ebff}
+ & .wk-member-list>small{text-align:center;flex:none;padding:2px}
+ & .wk-member-extras{flex:none}
+ & .wk-member-extras button{min-height:24px;padding:2px}
+ & .wk-activity-panel{
+  grid-area:1/2/2/3;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px 8px;padding:5px 8px;
+  overflow:visible;align-items:stretch
+ }
+ & :is(.ac-types,.grow-tabs){grid-area:1/1/2/-1}
+ & :is(.wk-subtypes,.wk-existing){grid-area:2/1/3/-1}
+ & .grow-tabs{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0}
+ & .grow-tabs>.wg-tabs:first-child{flex:1;min-width:220px}
+ & :is(.compact-solo,.wk-fallback-cards){display:contents}
+ & :is(.wk-card-list,.grow-deck){
+  grid-area:3/1/4/2;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(30px,1fr);
+  align-content:stretch;gap:3px;overflow:auto;margin:0;max-height:none;padding:0;min-width:0
+ }
+ & .wk-fallback-cards:last-child>.wk-card-list{grid-column:1/-1}
+ & .wk-activity{
+  display:flex;flex-direction:row;align-items:center;min-height:0;height:100%;gap:6px;padding:0 6px 0 0;
+  border:1px solid var(--fl-line);overflow:hidden;justify-content:flex-start
+ }
+ & .wk-activity[aria-pressed=true]{border-color:var(--fl-violet);box-shadow:inset 0 0 0 1px var(--fl-violet)}
+ & .wk-activity[aria-pressed=true]:after{display:none}
+ & .wk-activity>:is(i,img,.wg-frame){
+  width:25%;height:100%;object-fit:cover;background-position:center;background-size:cover;
+  flex:none;min-height:0;max-height:none;margin:0
+ }
+ & .wk-activity:only-child>:is(i,img,.wg-frame){width:52%}
+ & .wk-activity>span:not(.wg-frame){flex:1;justify-content:space-between;padding:0}
+ & .wk-activity>strong{margin-left:auto;padding:0}
+ & .wk-activity b{font-size:clamp(11px,1.4vw,15px);padding:0}
+ & :is(.wk-forecast,.wk-selected-context){
+  grid-area:3/2/4/3;display:flex;flex-flow:column nowrap;align-items:stretch;justify-content:safe center;
+  overflow:auto;min-height:0;max-height:none;background:linear-gradient(120deg,#f1ebff,#e1faf8);
+  padding:5px clamp(7px,1.2vw,18px);gap:5px;border:0;font-size:clamp(12px,1.5vw,16px)
+ }
+ & .wk-forecast strong{display:block;color:#087766;font-size:clamp(18px,2.5vw,30px);line-height:1.2}
+ & .wk-forecast :is(.grow-bar,progress){flex:none;width:100%;height:6px;accent-color:var(--fl-violet)}
+ & :is(.wk-partner,.wk-more-cards){grid-area:4/1/5/-1}
+ & .wk-more-cards[open]{grid-row:3/5;z-index:1;background:white;overflow:auto;max-height:none}
+}
+@media(max-height:450px){
+ .wrap.app .studio .wg.wk-flow.wk-activity-editor{
+  gap:2px;
+  & .wk-flow-head button{min-height:24px;font-size:14px}
+  & .wk-flow-foot{padding-top:3px}
+  & .wk-flow-foot button{min-height:32px;padding:3px 8px}
+  & .wk-activity-panel{gap:2px 6px;padding:3px 5px}
+  & :is(.wg-tabs,.ac-types,.wk-subtypes) button{min-height:22px;padding-block:1px}
+  & .wk-member-list .fcrop{width:24px!important;height:24px!important}
+  & .wk-activity:only-child{flex-direction:column;padding:0;gap:0}
+  & .wk-activity:only-child>.wg-frame{width:100%;flex:1;min-height:0}
+  & .wk-activity:only-child>span:not(.wg-frame){width:100%;padding:4px;flex:none}
+ }
+}
+.wrap.app .studio .week-a-overview .wa-slot.booked strong{font-size:clamp(12px,1.65vw,18px);line-height:1.18}
+.wrap.app .studio .wg.wk-flow.wk-activity-editor{
+ & .wa-subhead>small{color:var(--fl-plum-2)}
+ & .wk-more-cards:not([open]){max-height:none}
+ & .wk-activity-panel:has(.wk-more-cards:not([open])) .wk-forecast{grid-row-end:5}
+ & .wk-member-list .wk-member-extras button{min-height:22px}
+ & .wk-activity-panel .wk-activity:only-child>i{flex:1;width:100%;min-height:0}
+ & .wk-activity-panel .wk-activity:only-child:has(>i){flex-direction:column;gap:1px;padding:0}
+ & .wk-activity-panel .wk-activity:only-child:has(>i)>span{flex:none;padding:4px 8px;width:100%}
+}
+@media(max-height:540px){
+ .wrap.app .studio .wg.wk-flow.wk-activity-editor{
+  & .wk-member-list{padding:2px;gap:1px}
+  & .wk-member-list>button{flex-basis:25px;min-height:25px}
+  & .wk-activity-panel :is(.ac-types,.wg-tabs,.wk-subtypes) button{min-height:22px;padding:1px 4px}
+  & .wk-activity-panel .grow-tabs{gap:2px}
+  & .wk-activity-panel :is(.wk-card-list,.grow-deck){grid-auto-rows:minmax(25px,1fr);gap:2px}
+  & .wk-activity-panel :is(.wk-card-list,.grow-deck):has(>button:nth-child(4)){
+   grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(30px,1fr)
+  }
+  & .wk-activity-panel :is(.wk-card-list,.grow-deck):has(>button:nth-child(4)) .wk-activity{
+   display:grid;grid-template-columns:29% minmax(0,1fr);grid-template-rows:1fr 1fr;gap:0 5px;padding:0 3px 0 0
+  }
+  & :is(.wk-card-list,.grow-deck):has(>button:nth-child(4)) .wk-activity>:is(i,img,.wg-frame){grid-row:1/3;width:100%;min-height:0}
+  & :is(.wk-card-list,.grow-deck):has(>button:nth-child(4)) .wk-activity>span:not(.wg-frame){grid-row:1/3;flex-direction:column;align-items:flex-start}
+  & .grow-deck .wk-activity>strong{margin:0;font-size:10px}
+  & .wk-forecast,& .wk-selected-context{gap:3px;padding:3px 6px;line-height:1.15}
+  & .wk-selected-context small{font-size:11px}
+  & .wk-forecast strong{font-size:18px}
+ }
+}
