@@ -100,7 +100,9 @@ export interface LinkRules {
 }
 
 // ── 저장 칸(선택 · 옛 저장은 없음) ───────────────────
+import {earlyAnswer,onPause,scriptId,startQuestion,type QuestionWork} from './call-work';
 export interface LkEvState {
+  question?:QuestionWork;
   start: number; // 처음 연 날
   i: number; // 다음(또는 지금 기다리는) 장면 번호
   due: number; // 이 날부터 다음 장면이 올 수 있음
@@ -422,14 +424,23 @@ export function lkChoose(st: GameState, optId: string, R: Rules): boolean {
   const f = beatOf(eid, bid);
   const es = st.link?.ev[eid];
   const t = ch.threads.find((x) => x.id === c.thread);
-  const o = lkCallOptions(st, R).find((x) => x.id === optId) && f?.b.opts?.find((x) => x.id === optId);
+  const early=onPause(c)&&optId===earlyAnswer.id;
+  const o:LkOpt|undefined = early ? {...earlyAnswer,fx:'n',lines:[['T03','아, 네. 그럼 내일 뵐게요.']]} :
+    lkCallOptions(st, R).find((x) => x.id === optId) && f?.b.opts?.find((x) => x.id === optId);
   if (!f || !es || !t || !o) return false;
+  if(c.script===scriptId){
+    if(es.question)return false;
+    es.question=startQuestion(t.at,optId);
+    // 첫 줄은 수신 기록. 먼저 답하면 듣지 않은 문장은 통화 전문에도 남지 않는다.
+    if(early)t.lines.splice(1+(c.cursor!+1));
+  }
   const at = (t.lines.at(-1)?.at ?? absNow(st)) + 1;
   t.lines.push({ at, from: 'manager', text: o.label });
   const resp = build(st, es, o.lines ?? [], at + 1);
   t.lines.push(...resp);
   t.lines.push({ at: at + 1 + resp.length, from: 'system', text: CHAT.notes.callEnd!, kind: 'note' });
   (o.to ?? []).forEach((x, i) => addTo(st, es, `${t.id}:to${i}:${optId}`, x.room, x.lines, at + 1, f.e, f.b));
+  if(early)addTo(st,es,t.id+':page','T03',f.b.missed??[],at+7+resp.length,f.e,f.b);
   t.chosen.push(optId);
   t.turn = -1; t.status = 'done';
   applyFx(st, R, f.e, f.b, o, t, at + 2 + resp.length);

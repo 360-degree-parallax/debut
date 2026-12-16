@@ -16,13 +16,13 @@ export interface CareerReview { month: number; to: Rank; promoted: boolean; nego
  * delegated = ⑦ 스태프 업무 맡기기(로드 · 트레이너 · 홍보 · 법무). DEC-104 「현장 매니저 고용」(못 가는 현장의 칸을 대신 맡는 새 직원)과는 별개 —
  * 그 상태는 여기 없고(단계 7에서 따로), 맡기기는 멤버 일정 · 손패 칸을 바꾸지 않는다.
  */
-export interface CareerState { rank: Rank; salary: number; influence: number; delegated: string[]; history: CareerEntry[]; review?: CareerReview }
+export interface CareerState { authority?: boolean; rank: Rank; salary: number; influence: number; delegated: string[]; history: CareerEntry[]; review?: CareerReview }
 const RANKS = C.ranks.value as Rank[];
 
 export function ensureCareer(s: GameState): CareerState {
   if (!s.career) {
     const salary = C.salary.value.manager;
-    s.career = { rank: 'manager', salary, influence: 0, delegated: [], history: [{ day: s.day, kind: 'start', rank: 'manager', salary }] };
+    s.career = { rank: 'manager', salary, influence: 0, delegated: [], history: [{ day: 0, kind: 'start', rank: 'manager', salary }] };
   }
   return s.career;
 }
@@ -32,7 +32,7 @@ const tierIndex = (s: GameState, R: Rules) => Math.max(0, R.company.tiers.indexO
 export const trustBand = (s: GameState): number => C.trustEdges.value.filter((e) => s.company.trust >= e).length;
 const sinceDay = (c: CareerState) => c.history.filter((h) => h.kind !== 'raise').at(-1)?.day ?? 0;
 /** 지금 자리에서 근속 달. */
-export const tenureMonths = (s: GameState, R: Rules = RULES): number => Math.max(0, Math.floor((s.day - sinceDay(ensureCareer(s))) / R.idol.monthDays));
+export const tenureMonths = (s: GameState, R: Rules = RULES): number => Math.max(0, Math.floor((s.day + 1 - sinceDay(ensureCareer(s))) / R.idol.monthDays));
 const winsOf = (s: GameState) => s.activity?.stats.wins ?? 0;
 const prizesOf = (s: GameState) => s.activity?.awards.filter((a) => a.prize || a.prizes?.length).length ?? 0;
 
@@ -92,7 +92,7 @@ export function refreshInfluence(s: GameState, R: Rules = RULES): void { ensureC
 export type NegotiationStage = 'accepted' | 'partial' | 'refused' | 'offended' | 'closed';
 /** 월급을 askPercent(%) 올려 달라는 요구 → 결과 단계만. */
 export function negotiate(s: GameState, askPercent: number, R: Rules = RULES): NegotiationStage {
-  if (!canNegotiate(s)) return 'closed';
+  if (!Number.isInteger(askPercent) || askPercent < 0 || !canNegotiate(s)) return 'closed';
   const N = C.negotiation.value;
   const allowed = influenceScore(s, R) * N.percentPerInfluence;
   if (askPercent > N.offendedPercent) return 'offended';

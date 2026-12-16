@@ -1,3 +1,4 @@
+import {SlotDesk} from './SlotDesk';
 import { useState } from 'preact/hooks';
 import type { GameState, ManagerGender } from '../core/model';
 import { act, R } from '../game';
@@ -29,6 +30,7 @@ export function StartForm({ run }: { run: Run }) {
         </svg>
         <strong>DEBUT</strong>
         <span>ARTIST MANAGEMENT</span>
+        <SlotDesk/>
       </div>
       <div class="hire-pass fl-surface">
         <div class="hire-strap" aria-hidden="true" />

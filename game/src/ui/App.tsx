@@ -1,3 +1,4 @@
+import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
 import {availableSong,bookmark} from '../core/one-song';
 import {annualDue} from '../core/career-history';
@@ -195,7 +196,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const noteOrigin = useRef<Tab>('today');
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
-  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
+  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean;work?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
@@ -337,7 +338,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
-  const resetTo = (g: GameState) => { store.replace(); setNotice(''); st.current = g; seen.clear(); setReveal(null); redraw(); };
+  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = g; seen.clear(); setReveal(null); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
     <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
@@ -405,6 +406,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   if (askLine) askShown.current = true;
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
+  const performed = s.concert?.history.find(h=>h.viewed===false);
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
@@ -430,9 +432,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
-          <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={g=>{playLogLoaded(g);resetTo(g);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={(g:GameState,manual=false)=>{playLogLoaded(g);resetTo(g,manual);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}{saveMessage}
@@ -451,9 +453,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       </nav>
       <FxStage s={s} />
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-      {s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
+       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
+        setNoteWant({id:'',n:(noteWant?.n??0)+1,work:true});setTab('note');scrollTo(0,0);
+      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
-        : pick ? (revealCard ? revealModal : fixedModal) : report
+        : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
           </Modal>

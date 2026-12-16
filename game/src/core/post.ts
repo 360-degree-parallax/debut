@@ -149,10 +149,13 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
 }
 
 /** 메일함 전체 행(필터 · 정렬 전). 처리 끝난 건은 doneKeepDays보다 오래되면 뺌. */
+import {questionRow} from './call-work';
 export function postRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
   if (postLock(s)) return [];
   const booked = bookedUids(s);
   const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...mailRows(s, R, dn)];
+  const question=questionRow(s);
+  if(question)rows.push(question);
   const keep = R.post.doneKeepDays;
   return rows.filter((r) => r.bucket === 'need' || r.unread || s.day - Math.floor(r.at / 1440) <= keep);
 }

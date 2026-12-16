@@ -1,3 +1,4 @@
+import {SlotDesk} from './SlotDesk';
 import { Toast } from './kit';
 // 「나」 탭 저장 칸: 내보내기(파일 받기 · 글 복사) · 불러오기(파일 고르기 · 글 붙여넣기). 엔진은 save.ts exportSave · importSave.
 // 불러오기는 바로 바꾸지 않고 한 번 묻는다. 손으로 고친 흔적(검사합 다름)은 막지 않고 알리기만.
@@ -11,7 +12,7 @@ import { Spinner } from './fx-bits';
 
 type Pending = { state: GameState; notes: string[]; edited: boolean };
 
-export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: GameState) => void; dev?: boolean }) {
+export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: GameState,manual?:boolean) => void; dev?: boolean }) {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [paste, setPaste] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
@@ -55,6 +56,7 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
   return (
     <section class="savebox">
       <h2>저장</h2>
+      <SlotDesk s={s} dev={dev} load={load}/>
       <p class="small muted">자동으로 저장된다. 다른 기기로 옮기거나 따로 보관하려면 내보낸다.</p>
       <div class="row">
         <button onClick={download}>파일로 받기</button>
