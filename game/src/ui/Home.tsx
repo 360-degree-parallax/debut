@@ -31,8 +31,10 @@ import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
 import shopUi from '../../data/shop-ui.json';
-import { attendBadge, useWallet } from './wallet-store';
+import { attendBadge, pendingReward, useWallet } from './wallet-store';
+import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
+import { rewardAlertsOn, useShellRequest } from './shell-nav';
 import { VigorChip } from './VigorGate';
 
 import './home.css';
@@ -76,19 +78,30 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
-/** HOME 윗줄 SHOP(POST 통합 인계): 가방 아이콘 + 오늘 출석 전이면 점. 누르면 독립 SHOP 화면(Storefront). */
-function ShopBtn() {
-  const pending = attendBadge(useWallet());
+/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · 수첩 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
+function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
+  const pending = alert && !!attendBadge(useWallet());
   return (
-    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? '스토어 · 출석 가능' : '스토어'} onClick={() => requestMePage('shop')}>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" /></svg>
-      스토어{pending && <i />}
+    <button type="button" class="hm-menu" data-home-menu aria-haspopup="dialog" aria-label={pending ? '전체 메뉴 · 오늘 받을 보상' : '전체 메뉴'} onClick={onMenu}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      메뉴{pending && <i />}
     </button>
   );
 }
 
-export function HomeHeader({s,res,onNote,onRes,inNote}: {
-  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; inNote:boolean;
+/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 달력. 다 받았거나 튜토리얼 중이면 안 보임. */
+function RewardNotice({ s }: { s: GameState }) {
+  const n = pendingReward(useWallet());
+  if (!n || !rewardAlertsOn(s)) return null;
+  return (
+    <button type="button" class="hm-reward fl-surface" data-home-reward onClick={() => requestMePage('attend')}>
+      <GiftIcon /><span>오늘 받을 보상</span><b>+{n}장</b><span aria-hidden="true">›</span>
+    </button>
+  );
+}
+
+export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
+  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; onMenu:()=>void; inNote:boolean;
 }) {
   const level=headerLevel(s,R);
   const wd = WD[weekday(s.day, calOf(s,F))];
@@ -96,7 +109,7 @@ export function HomeHeader({s,res,onNote,onRes,inNote}: {
     <header class="sbar hm-head ux-head">
       <div class="hm-top">
         <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
-        <ShopBtn />
+        <MenuBtn onMenu={onMenu} alert={rewardAlertsOn(s)} />
         <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
           <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
         </button>
@@ -293,6 +306,7 @@ export function HomeScreen(p: HomeScreenProps) {
     setErr('');
   }, [s.day,weekFirst,s.firstWeek08?.day2,s.firstWeek08?.day3]);
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
+  useShellRequest(['weekly'],()=>{ if(p.weekly) { setSheet(null); setView({t:'weekly'}); } }); // 전체 메뉴 「주간표」
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
@@ -353,6 +367,7 @@ export function HomeScreen(p: HomeScreenProps) {
       <>
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
+          <RewardNotice s={s} />
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {p.room?<HomeRoom key={s.day} s={s} {...p.room} paused={p.room.paused||!!sheet} slots={slots} weekly={()=>setView({t:'weekly'})} open={openSlot}

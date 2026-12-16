@@ -1,0 +1,25 @@
+/* 공통 틀 보조(UX 인계 02-shell): 전체 메뉴 · 오늘 받을 보상 안내 · STORE 탭 · 보상 연출. 색은 fanlight-tokens.css */
+.hm-menu-list { list-style:none; margin:0; padding:0; display:grid; gap:2px }
+.hm-menu-list button { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 4px; background:none; border:0; color:var(--t-text); font:600 var(--fs-md)/1.3 var(--font-ko); text-align:left; border-bottom:1px solid var(--t-line); border-radius:0 }
+.hm-menu-list button > span:first-of-type { flex:1 }
+.hm-menu-list button:disabled { color:var(--t-muted); opacity:.68 }
+.hm-menu-list .bd { position:static }
+.hm-menu-list .gift-ico { color:var(--t-day-orange) }
+
+.hm-reward { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; margin:8px 0; padding:0 14px; box-sizing:border-box; border:var(--fl-surface-edge); border-radius:12px; background:var(--fl-surface); color:var(--fl-plum); font:600 var(--fs-md)/1.3 var(--font-ko); text-align:left }
+.hm-reward > span:first-of-type { flex:1 }
+.hm-reward b { font-family:var(--font-time); color:var(--fl-violet) }
+.hm-reward .gift-ico { color:var(--fl-violet) }
+
+/* 하단 STORE 탭: 서비스 판은 탭 줄 위를 채우고(탭 줄은 그대로 보임) 아래 서비스는 숨겨 둔 채 살아 있음 */
+.wrap.app .pane-store { display:none }
+.wrap.app.tab-store main.tabbed { overflow:hidden; padding:0 }
+.wrap.app.tab-store main.tabbed .pane-store { display:flex; flex-direction:column; height:100%; margin:0; padding:0; border:0 }
+.pane-store > .store-body { display:flex; flex:1; flex-direction:column; min-height:0 }
+.pane-store .store146 { height:100% }
+
+/* 출석 수령 연출: 도장 + 선물 한 번 튀어 오름. 움직임 줄이기에서는 정지 */
+.sh-att .attreward.sh-got .gift-ico { animation:gift-pop .6s ease-out 1 }
+.sh-att .attreward .gift-ico { color:var(--fl-violet); margin-right:6px; vertical-align:-4px }
+@keyframes gift-pop { 0% { transform:scale(.6) rotate(-12deg); opacity:0 } 60% { transform:scale(1.25) rotate(6deg); opacity:1 } 100% { transform:none } }
+@media (prefers-reduced-motion:reduce) { .sh-att .attreward.sh-got .gift-ico { animation:none } }

@@ -42,7 +42,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
   const [panel,setPanel] = useState('');
   const [notice,setNotice] = useState('');
   const details = useReveal(panel);
-  useBack('chat',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
+  useBack('store',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
   if (localCalendar) return <Attendance back={() => setLocalCalendar(false)} backLabel="SHOP"/>;
   const {view,total} = attendancePreview(w,date,WR);
   const active = passActive(w,date);
