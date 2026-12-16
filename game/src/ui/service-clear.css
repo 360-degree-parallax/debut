@@ -1,1 +1,115 @@
-/* STORE 기준 공통 서비스 화면 */
+/* 운영 화면에만 밝은 종이색을 적용한다. VN, 사진 뷰어와 원화는 자체 배경을 유지한다. */
+.wrap.app:not(.solo-wrap):has(>nav.mtabs) {
+  --clear-head:linear-gradient(105deg,#fff8ff,#e9dfff 55%,#c5f8fa);
+  --clear-choice:linear-gradient(110deg,#eee4ff,#e9edff);
+  --t-bg:#faf9ff; --t-surface:white; --t-surface-2:#f4efff; --t-surface-3:#ebe4f7;
+  --t-text:var(--fl-plum); --t-text-2:var(--fl-plum-2); --t-muted:#716386;
+  --t-line:var(--fl-line); --t-line-strong:#c4b6db;
+  --t-accent:var(--fl-violet); --t-accent-ink:white; --t-day-orange:var(--fl-violet);
+  --t-accent-soft:#eee6ff; --t-urgent:#bf2355; --t-danger:#b21d51;
+  --t-grow:#5d3bae; --t-chance:#246477; --t-good:#146958; --t-bad:#b21d51;
+  --t-down:#715f86; --t-warn:#915113; --t-warn-soft:#fff0d9;
+  --p-bg:var(--t-bg); --p-surface:white; --p-surface-2:var(--t-surface-2);
+  --p-text:var(--t-text); --p-text-2:var(--t-text-2); --p-muted:var(--t-muted);
+  --p-line:var(--t-line); --p-line-strong:var(--t-line-strong);
+  --p-accent:var(--fl-violet); --p-accent-ink:white; --p-accent-soft:var(--t-accent-soft);
+  --fg:var(--t-text); --muted:var(--t-muted); --line:var(--t-line); --accent:var(--fl-violet);
+  --bg:var(--t-bg); --card:white; --new:var(--t-accent-soft);
+  --shadow-1:0 3px 12px #36235d0c; --shadow-2:0 12px 32px #36235d22;
+  color-scheme:light; background:var(--t-bg); color:var(--t-text); font-family:var(--font-ko);
+}
+.wrap.app:not(.solo-wrap)>header.hm-head.ux-head,
+.wrap.app:not(.solo-wrap)>nav.mtabs {
+  color:var(--fl-plum); background:#fffffffa; border-color:var(--fl-line);
+  font-family:var(--font-ko); box-shadow:none;
+}
+.wrap.app header.hm-head.ux-head :is(.hm-top,.hm-stats) {background:transparent;border-color:var(--fl-line);box-shadow:none}
+.wrap.app header.hm-head.ux-head :is(button,.hm-day b,.hm-day strong) {color:var(--fl-plum)}
+.wrap.app header.hm-head.ux-head .hm-res strong {color:var(--fl-violet)}
+.wrap.app>nav.mtabs button {color:var(--fl-plum-2);border-color:transparent;background:transparent;font-family:var(--font-display)}
+.wrap.app>nav.mtabs button:is(.on,[aria-current=page]) {
+  color:var(--fl-violet);background:var(--clear-choice);border-color:transparent;
+  box-shadow:inset 0 0 0 3px white;border-radius:13px;font-weight:700
+}
+.wrap.app>nav.mtabs button .bn {color:white;background:#cc215c}
+.wrap.app>nav.mtabs button .bd {background:var(--fl-violet)}
+.wrap.app>nav.mtabs button:disabled {color:#74658a}
+.wrap.app .hm-head :focus-visible,.wrap.app>nav.mtabs button:focus-visible {outline:2px solid var(--fl-violet);outline-offset:-3px}
+.wrap.app:not(.solo-wrap)>main.tabbed {background:var(--t-bg)}
+.wrap.app main.tabbed :is(.pane-me.tm,.pane-note,.pane-chat.chat,.pane-news.post,.pane-news.pu) {
+  font-family:var(--font-ko);color-scheme:light;color:var(--fl-plum);background:var(--t-bg);border-color:var(--fl-line)
+}
+.wrap.app main.tabbed :is(.pane-me.tm>.office-brand,.pane-note>.bk-title,.chat-top,.pu .pu-bar,.po-top,.act-head){
+  background:var(--clear-head);color:var(--fl-plum);border-color:var(--fl-line)
+}
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu .pu-subtabs,.pu .gp-tabs,.op-seg){
+  background:white;border-color:var(--fl-line);color:var(--fl-plum-2)
+}
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu-subtabs,.gp-tabs) button {color:var(--fl-plum-2);border-color:transparent}
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu-subtabs,.gp-tabs) button:is(.on,[aria-selected=true],[aria-pressed=true]){
+  color:var(--fl-violet);border-color:currentColor;font-weight:700
+}
+.wrap.app .pane-note :is(.nb-body,.nb-index),.wrap.app .pane-me .nb-body {color:var(--fl-plum);background:var(--t-bg)}
+.wrap.app .op-quick button,.wrap.app .op-seg button {border-color:var(--fl-line)}
+.wrap.app .op-quick button:first-child,.wrap.app .op-seg button[aria-pressed=true] {background:var(--clear-choice);color:var(--fl-violet)}
+.wrap.app .home-a .mainbar {background:white;border-color:var(--fl-line);box-shadow:none}
+.wrap.app .home-a .mainbar button.mainbtn.go:not(:disabled) {background:var(--fl-violet);color:white;border-color:transparent}
+.wrap.app .home-a .hm-hero:not(.hm-proposal),.wrap.app .tm-room,.wrap.app .h6-room {--t-text:white;--t-text-2:#fff;--t-muted:#eee6ff;color:white}
+.wrap.app .home-a .hm-stamp {color:white}
+.wrap.app .pane-chat.chat .lk-listpane {background:white;border-color:var(--fl-line)}
+.wrap.app .pane-chat.chat .lk-detail {background:linear-gradient(125deg,#faf7ff,#effbff)}
+.wrap.app .pane-chat.chat .lk-list .chat-room:is(.on,[aria-current=true]) {background:var(--clear-choice);color:var(--fl-violet)}
+.wrap.app main.tabbed .post.pane-news {
+  --po-bg:#faf9ff; --po-line:var(--fl-line); --po-accent:#245eaa;
+  --po-text:var(--fl-plum); --po-text-2:var(--fl-plum-2); --po-muted:var(--t-muted);
+  --po-up:#b52050; --po-down:#215f9a;
+  border:none;border-radius:0
+}
+.wrap.app .pane-news.post .po-top {margin-inline:-5.556%;padding-inline:5.556%}
+.wrap.app .pane-news.post .po-filters button.on {color:var(--po-accent)}
+.wrap.app main.tabbed .newspane.pu {
+  --pu-bg:#faf9ff;--pu-sub:var(--fl-plum-2);--pu-line:var(--fl-line);--pu-ac:var(--fl-violet);--pu-tx:var(--fl-plum)
+}
+.wrap.app .newspane.pu :is(.pu-body,.pulse,.pu-scrollbox,.pu-list,.pu-layer,.ps-wrap,.pu-screen,.ps-foot) {
+  background:var(--pu-bg);color:var(--pu-tx);border-color:var(--pu-line)
+}
+.wrap.app .newspane.pu .pu-notice {background:#f0ebff;color:var(--pu-ac);border-color:var(--pu-line)}
+.wrap.app .newspane.pu [data-pulse-write] span {color:white}
+
+/* 세부 화면에 직접 지정돼 있던 다크 팔레트와 보조 글자 대비 */
+.wrap.app main.tabbed .chat-top .lk-tabs {background:transparent}
+.wrap.app main.tabbed .chat-top .lk-tabs button.on {box-shadow:inset 0 -2px var(--fl-violet)}
+.wrap.app .pane-me.tm .office-brand {margin-inline:-10px;padding-inline:10px}
+.wrap.app.tab-me main.tabbed .pane-me.tm {
+  --dim:var(--fl-plum-2);--edge:var(--fl-line);--hot:var(--fl-violet)
+}
+.wrap.app .pane-me.tm :is(.tm-paper,select) {
+  background:white;color:var(--fl-plum);border-color:var(--fl-line);box-shadow:var(--shadow-1);border-radius:12px
+}
+.wrap.app .tm .tm-rail,.wrap.app .tm-months>div>span:nth-child(2) {background:#e6def2}
+.wrap.app .tm .tm-states>span:not(.warn) {--skill:#8e72d4}
+.wrap.app .tm :is(.me-area[aria-pressed=true],.theme-seg button.on) {
+  background:var(--clear-choice);color:var(--fl-violet);border-color:var(--fl-line)
+}
+.wrap.app .pane-note :is(.bk-title button,.nb-seg button,.bk-paper header,.bk-paper header button,.bk-week header button) {color:var(--fl-plum)}
+.wrap.app .pane-note :is(.bk-title,.bk-paper,.bk-week,.bk-people,.bk-dash,.nb-rec) small,
+.wrap.app .gl-progress :is(span,small),.wrap.app .hm-proposal-value {color:var(--fl-plum-2)}
+.wrap.app .pane-note .bk-crew :is(button,b,small) {color:white}
+.wrap.app .pane-note :is(.nb-seg button.on,.nb-seen em,.bk-paper em,.bk-week em) {color:var(--fl-violet)}
+.wrap.app .pane-note .nb-seg button.on {background:var(--clear-choice);border-radius:10px}
+.wrap.app .pane-note :is(.bk-paper,.bk-paper header,.bk-row,.bk-wrow,.bk-goal,.bk-paper details,.bk-people li) {border-color:var(--fl-line)}
+.wrap.app .pane-note .bk-wrow.now {background:#efeaff;color:var(--fl-violet)}
+.wrap.app .pane-note .bk-paper:after {background:var(--fl-lilac)}
+.wrap.app .pane-note .bk-cta {background:var(--fl-violet);color:white}
+.wrap.app .gl-progress progress {background:#e5dff0;color:var(--fl-violet)}
+.wrap.app .gl-progress progress::-webkit-progress-bar {background:#e5dff0}
+.wrap.app .gl-progress progress::-webkit-progress-value {background:var(--fl-violet)}
+.wrap.app .gl-progress progress::-moz-progress-bar {background:var(--fl-violet)}
+.wrap.app .newspane.pu .bz-board {--mint:#116858;--weak:var(--fl-plum-2);--rule:var(--fl-line);color:var(--fl-plum)}
+.wrap.app .newspane.pu .sc-story {border-color:var(--fl-line);color:var(--fl-plum)}
+.wrap.app .newspane.pu :is(.sc-meta,.sc-status,.sc-copy small) {color:var(--fl-plum-2)}
+.wrap.app .newspane.pu .sc-meta b {color:#8a5210}
+.wrap.app .newspane.pu .sc-desk button.opt {background:white;color:var(--fl-plum);border-color:var(--fl-line)}
+.wrap.app .newspane.pu .sc-desk .opt :is(.pct,.lock) {color:var(--fl-plum-2)}
+.wrap.app .newspane.pu .pu-subtabs .t-buzz.on {color:#116858}
+.wrap.app .newspane.pu .pu-subtabs .t-scoop.on {color:#8a5210}
