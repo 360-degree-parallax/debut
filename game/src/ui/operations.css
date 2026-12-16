@@ -168,3 +168,7 @@
  .wrap.app .hm-scroll.h6:has(.op-quick) .h6-room{grid-column:2;grid-row:1;height:142px;min-height:142px}
  .wrap.app .h6 .h6-cast{inset:51px 0 2px}
 }
+@media(min-width:600px) and (max-height:540px){
+ .wrap.app.tab-today:has(.h6,.wk-board) .act-head{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;margin-bottom:4px;padding-bottom:3px}
+ .wrap.app.tab-today:has(.h6,.wk-board) .act-head .act-fans{order:-1;color:var(--fl-lilac)}
+}

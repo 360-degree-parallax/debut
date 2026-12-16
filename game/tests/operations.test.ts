@@ -1,4 +1,5 @@
 // UX-07 승인 · 만료 업무 묶음: 같은 날 마감하는 회신 필요 건을 한 머리줄로 모으되, 답은 건마다 따로.
+import {activityView,ensureActivity} from '../src/core/activity';
 // 창을 닫거나 읽기만 해서는 승인되지 않고, 한 건 처리 뒤 저장 · 복귀하면 미결 건만 남으며, POST 목록과 하단 배지 수가 같다.
 import { describe, expect, it } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
@@ -115,4 +116,13 @@ describe('출석 지급과 다시 보기',()=>{
     expect(deskView(s,R).month).toBe(1);
     expect(serialize(s)).toBe(before);
   });
+});
+
+it('활동기 월간 목표와 HOME에서 같은 전체 팬 수를 표시한다',()=>{
+  const s=setup();
+  s.company.debutDay=6;
+  const a=ensureActivity(s,R)!;
+  a.phase='live';a.comeback=s.day;
+  const {core,light}=activityView(s,R)!.fans;
+  expect(deskView(s,R).goal?.detail).toContain('팬 '+(core+light).toLocaleString('ko-KR')+'명');
 });
