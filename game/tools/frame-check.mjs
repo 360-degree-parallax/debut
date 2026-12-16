@@ -19,9 +19,18 @@ try {
     await page.getByRole('button', {name:'빠른 시작(시험 멤버)'}).first().click();
     await dock.click();
     const compact = height <= 540;
+    // 6탭 명세(UX 인계 02-shell): HOME LINK PULSE POST TEAM STORE, STORE가 마지막. 상단 스토어 입구는 없음
+    const tabButtons = page.locator('.mtabs button');
+    assert.equal(await tabButtons.count(), 6, width + ' 탭 수');
+    assert.deepEqual((await tabButtons.allInnerTexts()).map((t) => t.split('\n')[0].trim()), ['HOME', 'LINK', 'PULSE', 'POST', 'TEAM', 'STORE'], width + ' 탭 순서');
+    for (const tabBox of await tabButtons.all()) {
+      const box = await tabBox.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width && box.width >= 44 && box.height >= 44, width + ' 탭 크기');
+    }
+    assert.equal(await page.locator('[data-home-shop]').count(), 0, width + ' 윗줄 스토어 중복');
     for (const [label, selector] of Object.entries({
       HOME: null, LINK: '.lk-tabs', PULSE: '.pu-subtabs', POST: '.po-filters',
-      TEAM: '.tm .nb-tabs', 수첩: '.pane-note .nb-tabs',
+      TEAM: '.tm .nb-tabs', STORE: '.store146 nav .sh-sec', 수첩: '.pane-note .nb-tabs',
     })) {
       const key = width + ' ' + label;
       if (label === '수첩') await page.locator('[data-home-note]').click();
@@ -43,7 +52,7 @@ try {
         for (const tab of await tabs.all()) {
           const box = await tab.boundingBox();
           assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, key);
-          if (!compact && label !== '수첩') assert.equal(box.y, 140, key);
+          if (!compact && label !== '수첩' && label !== 'STORE') assert.equal(box.y, 140, key);
           if (await tab.isEnabled()) await tab.click({ trial:true });
         }
       }

@@ -25,3 +25,5 @@
 @media (prefers-reduced-motion:reduce) { .sh-att .attreward.sh-got .gift-ico { animation:none } }
 .sh-att .datebox.unclaimed .reward { display:inline-flex; align-items:center; gap:2px }
 .sh-att .datebox.unclaimed .gift-ico { color:var(--fl-lilac) }
+/* 개발 도구 서랍(?dev)이 STORE 오른쪽 아래 버튼을 가리지 않게. 열어 둔 서랍은 그대로. */
+.wrap.app.tab-store .devdock:not([open]) { display:none }
