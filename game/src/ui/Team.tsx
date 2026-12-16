@@ -1,3 +1,4 @@
+import { checkTeaserPlan, setTeaserDay, type TeaserStep } from '../core/teaser-plan';
 import {AlbumBoard} from './AlbumBoard';
 import {approvedAlbum,summary} from '../core/album-board';
 import { Still } from './StoryStill';
@@ -218,10 +219,50 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
         {v.step === 'done' && (
           <>
             <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            <ReleaseSummary s={s} comeback={mt.comeback} run={run}/>
             <button class="primary wide tm-ok" onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
           </>
         )}
       </>
     </MeetingScene>
   );
+}
+
+const releaseLabels = { concept_photo: '콘셉트 포토', tracklist: '트랙리스트', teaser: '영상 티저', mv: '뮤직비디오' };
+
+function ReleaseSummary({s, comeback, run}: {s: GameState; comeback: number; run: Run}) {
+  const [notice, setNotice] = useState('');
+  const plan = s.teasers?.[String(comeback)];
+  const production = s.producing?.[String(comeback)];
+  if (!plan && !production) return null;
+  const move = (step: TeaserStep, day: number) => run(st => {
+    const error = setTeaserDay(st, comeback, step, day, R);
+    setNotice(error ? '공개 순서와 날짜를 확인해 주세요.' : releaseLabels[step] + ' · DAY ' + (day + 1) + '에 공개할 예정이에요.');
+  });
+  return <details class="tm-release fl-surface">
+    <summary>공개 일정과 곡별 파트 확인</summary>
+    <div class="tm-release-block">
+      <h3>공개 계획 · 컴백 DAY {comeback + 1}</h3>
+      {!plan && <p>공개 일정을 잡을 수 있는 날짜가 부족해요.</p>}
+      {plan?.items.map(item => <div key={item.step} class="tm-dates">
+        <b>{releaseLabels[item.step]}</b>
+        <span class="fl-time">DAY {(item.publishedDay ?? item.day) + 1}</span>
+        {item.published ? <span>공개 완료</span> : <>{[-1,1].map(delta => {
+          const day = item.day + delta;
+          const label = releaseLabels[item.step] + (delta < 0 ? ' 하루 앞당기기' : ' 하루 미루기');
+          const blocked = day < s.day || checkTeaserPlan({...plan, items: plan.items.map(t => t === item ? {...t, day} : t)}, R).length > 0;
+          return <button type="button" key={delta} aria-label={label} disabled={blocked}
+            onClick={() => move(item.step, day)}>{delta < 0 ? '−' : '+'}</button>;
+        })}</>}
+      </div>)}
+      {plan?.items.some((it, i) => it.day === plan.items[i-1]?.day) && <p>트랙리스트와 영상 티저를 함께 공개합니다.</p>}
+      <div role="status">{notice}</div>
+    </div>
+    {production && <div class="tm-release-block"><h3>곡별 파트</h3>
+      {production.tracks.map((track,i) => <div key={track.id}>
+        <div class="tm-track">{track.kind === 'title' ? '타이틀곡' : '수록곡 ' + i}</div>
+        <div class="tm-shares">{s.members.map(m => <span key={m.id}>{m.name}{m.id === track.center ? ' (센터)' : ''} <b class="fl-time">{track.parts[m.id]}%</b></span>)}</div>
+      </div>)}
+    </div>}
+  </details>;
 }

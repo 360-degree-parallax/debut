@@ -1,3 +1,5 @@
+import { startProduction } from './album-producing';
+import { startTeaserPlan } from './teaser-plan';
 import {approvedAlbum,look,makeBoard,matches,summary} from './album-board';
 // 컴백 콘셉트 회의 · 곡마다 센터 · 서브 「분량」 톡(DEC-095 B · C, 08-spec/systems/con-05-debut-album.md §1-3 · §2).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json team(가안), 글은 data/concepts.json(가안).
@@ -243,6 +245,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   t.plans.push({ ...(album?{album:{...album}}:{}), comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
   if (t.plans.length > 8) t.plans.splice(0, t.plans.length - 8);
   mt.title = title;
+  startProduction(st, mt.comeback, R);
   const key = `${seedOf(st, mt.comeback)}|${c.id}`;
   const producer = pickBy(M.producerFit[band], `${key}|pd`);
   mt.lines.push(fillT(M.titlePicked, { 타이틀: td.name, 곡: td.line }), `프로듀서: ${producer}`);
@@ -255,6 +258,7 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
     const v = { 그룹: st.group.name || '우리 팀', 콘셉트: album?album.visual:c.name };
     feedTeaser(st, R, fillT(M.teaser, v), lines, mult, { tag: band === 'low' ? '비판' : band === 'high' ? '응원' : '분석', title: fillT(M.buzz[band], v) });
   }
+  startTeaserPlan(st, mt.comeback, R);
   st.briefing.push(`다음 앨범 콘셉트는 「${display}」, 타이틀곡은 ${td.name}. 프로듀서: ${producer}`);
   st.log.push({ day: st.day, minute: st.minute, eventId: `team:concept:${mt.comeback}`, text: `콘셉트 「${display}」 · 타이틀 ${td.name}` });
   mt.step = 'done';

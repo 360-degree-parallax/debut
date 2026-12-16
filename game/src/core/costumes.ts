@@ -7,7 +7,7 @@ import type { GameState } from './model';
 export type WearStage = 'show' | 'concert' | 'shoot';
 const STAGES: readonly WearStage[] = ['show', 'concert', 'shoot'];
 /** 상품 데이터 한 줄(ui/costume-guard.ts의 CostumeProduct와 같은 꼴 + 값). */
-export interface CostumeProduct { id: string; member: string; artMatched?: boolean; approved?: boolean; price?: number }
+export interface CostumeProduct { id: string; member: string; setId?: string; artMatched?: boolean; approved?: boolean; price?: number }
 export interface OwnedCostume {
   id: string; day: number;
   /** 값(가안, 상품 데이터에서 복사) */ price?: number;
@@ -84,7 +84,7 @@ function fold(c: CostumeState, R: Rules): void {
  * 같은 날 · 멤버 · 의상 · 무대 종류는 한 번만. 새로 남겼으면 true. 흐름에서 자동으로 부르지 않음(화면 · 무대 흐름이 사실을 넘길 때만).
  */
 export function recordWear(s: GameState, R: Rules, e: WearEntry, products: readonly CostumeProduct[]): boolean {
-  if (!isCostume(e.costume, products) || !ownsCostume(s, e.costume) || !s.members.some((m) => m.id === e.member)) return false;
+  if (productOf(products, e.costume)?.member !== e.member || !ownsCostume(s, e.costume) || !s.members.some((m) => m.id === e.member)) return false;
   if (!Number.isInteger(e.day) || e.day > s.day || !STAGES.includes(e.stage)) return false;
   const c = ensureCostumes(s);
   if (c.foldedDay !== undefined && e.day < c.foldedDay) return false;
@@ -94,8 +94,14 @@ export function recordWear(s: GameState, R: Rules, e: WearEntry, products: reado
   return true;
 }
 
-/** 세트 완성(가안): 모든 멤버가 같은 의상을 setMin번 이상 입음. 확정 전이라 보상 · 흐름에 연결하지 않음. */
-export const setComplete = (s: GameState, R: Rules, costume: string): boolean =>
-  s.members.length > 0 && s.members.every((m) => wearCount(s, m.id, costume) >= R.costumes.setMin);
+/** 승인된 전용 상품만 묶는다. 상품 식별자만 남은 옛 저장도 현재 카탈로그로 판정한다. */
+export function setComplete(s: GameState, R: Rules, setId: string, products: readonly CostumeProduct[]): boolean {
+  if (!setId.trim() || !s.members.length) return false;
+  const items = eligibleProducts(products).filter(p => p.setId === setId && ownsCostume(s, p.id));
+  return s.members.every(m => items.some(p => p.member === m.id && wearCount(s, m.id, p.id) >= R.costumes.setMin));
+}
 
-export const completedSets = (s: GameState, R: Rules): string[] => ownedCostumes(s).filter((id) => setComplete(s, R, id));
+export function completedSets(s: GameState, R: Rules, products: readonly CostumeProduct[]): string[] {
+  const ids = new Set(products.flatMap(p => p.setId ? [p.setId] : []));
+  return [...ids].filter(id => setComplete(s, R, id, products));
+}

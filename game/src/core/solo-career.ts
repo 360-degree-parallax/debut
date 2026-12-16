@@ -99,7 +99,7 @@ export interface SoloResult {
   conflicts: Conflict[];
   /** 받기 · 교체: 비워진 자유 연습이 팀에 주는 손해(합) */
   teamLoss?: { opinion: number; motivation: number; dropped: number };
-  /** 거절 · 유지: 클라이언트(업무 id) 관계 변화 */
+  /** 명시적 거절: 클라이언트(업무 id) 관계 변화 */
   client?: { task: string; by: number };
   /** 대체일 협의: 옮긴 새 날짜 */
   dates?: number[];
@@ -109,7 +109,8 @@ export function chooseSolo(s: GameState, q: SoloRequest, R: Rules = RULES): Solo
   const o = soloOptions(s, q, R);
   const conflicts = o.conflicts;
   if (!o.choices.includes(q.action)) return { ok: false, reason: q.action === 'take' && conflicts.some((c) => c.kind === 'booked') ? 'booked' : 'not_offered', conflicts };
-  if (q.action === 'decline' || q.action === 'keep') return { ok: true, conflicts, client: { task: K[q.kind], by: C.declineClient.value } };
+  if (q.action === 'keep') return { ok: true, conflicts };
+  if (q.action === 'decline') return { ok: true, conflicts, client: { task: K[q.kind], by: C.declineClient.value } };
   if (q.action === 'take') return { ok: true, conflicts, teamLoss: { opinion: 0, motivation: 0, dropped: 0 } };
   if (q.action === 'swap') {
     const loss = { opinion: 0, motivation: 0, dropped: 0 };
@@ -132,10 +133,11 @@ const memAt = (s: GameState, member: string, day: number): Mem => {
 export const exposureOf = (s: GameState, member: string, day = s.day) => memAt(s, member, day).exposure;
 export const teamStrainOf = (s: GameState, member: string, day = s.day) => memAt(s, member, day).strain;
 
-/** 고른 결과를 적는다. 받기 · 교체 · 협의는 일정만 잡아 둠(노출 · 팀 부담은 releaseSolo로 실제 공개될 때). 거절 · 유지는 클라이언트 관계만. 기존 흐름에서 부르지 않음. */
+/** 고른 결과를 적는다. 받기 · 교체 · 협의는 일정만 잡아 둠(노출 · 팀 부담은 releaseSolo로 실제 공개될 때). 유지는 변경 없음, 명시적 거절만 클라이언트 관계에 반영. 기존 흐름에서 부르지 않음. */
 export function commitSolo(s: GameState, q: SoloRequest, r: SoloResult): boolean {
   if (!r.ok) return false;
-  if (q.action === 'decline' || q.action === 'keep') {
+  if (q.action === 'keep') return true;
+  if (q.action === 'decline') {
     const c = s.recog?.clients;
     if (r.client && c && c[r.client.task] !== undefined) c[r.client.task] = Math.max(0, c[r.client.task]! + r.client.by);
     return true;

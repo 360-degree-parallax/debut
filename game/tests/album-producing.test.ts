@@ -114,3 +114,27 @@ describe('앨범 프로듀싱(08)', () => {
     expect(Object.hasOwn(JSON.parse(serialize(s)), 'producing')).toBe(true);
   });
 });
+
+import { newTestGame } from '../src/game';
+import { openConceptMeeting, decideConcept, pickTitle } from '../src/core/concept';
+import { ensureActivity } from '../src/core/activity';
+
+it('타이틀을 확정하면 파트와 공개 계획이 생기고 발매일에 잠긴다', () => {
+  const s = newTestGame(518);
+  s.company.debutDay = 0;
+  s.day = 10;
+  const day = s.day + 42;
+  s.calendar = { comebacks: [day], day0Weekday: 0 };
+  const meeting = openConceptMeeting(s, R, day, true)!;
+  meeting.step = 'concept';
+  expect(decideConcept(s, 'push', meeting.ceoPick, R)).toBeNull();
+  expect(pickTitle(s, 'mass', R)).toBeNull();
+  const p = s.producing![String(day)]!;
+  expect(p.locked).toBe(false);
+  expect(s.teasers![String(day)]!.items[0]).toMatchObject({ step: 'concept_photo', published: true, publishedDay: s.day });
+  const saved = deserialize(serialize(s));
+  saved.day = day;
+  ensureActivity(saved, R);
+  expect(saved.producing![String(day)]!.locked).toBe(true);
+  expect(saved.albumShelf?.[0]?.tracks).toEqual(p.tracks);
+});

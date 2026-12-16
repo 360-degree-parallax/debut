@@ -91,7 +91,8 @@ describe('11 고르는 길(불참 선택지 없음)', () => {
     const sw = chooseSolo(s, req(s, { action: 'swap' }));
     expect(sw.teamLoss).toEqual({ opinion: 0, motivation: 1, dropped: 1 });
     const keep = chooseSolo(s, req(s, { action: 'keep' }));
-    expect(keep).toMatchObject({ ok: true, client: { task: 'shoot' } });
+    expect(keep.ok).toBe(true);
+    expect(keep.client).toBeUndefined();
     expect(keep.teamLoss).toBeUndefined();
   });
   it('고정 방송 + 자유 연습이 같이 있으면 고정 방송 규칙(교체 불가)', () => {
@@ -169,8 +170,10 @@ describe('11 장기 영향(실제 공개된 활동만)', () => {
     const s = game();
     practiceHand(s, 10);
     const q = req(s, { action: 'keep' });
-    commitSolo(s, q, chooseSolo(s, q));
-    expect(s.soloCareer).toBeUndefined();
+    s.recog = { best: 0, clients: { shoot: 4 }, doors: {} };
+    const before = structuredClone(s);
+    expect(commitSolo(s, q, chooseSolo(s, q))).toBe(true);
+    expect(s).toEqual(before);
   });
   it('대체일 협의는 날짜만 옮겨 잡고 이력은 공개 때', () => {
     const s = game();
