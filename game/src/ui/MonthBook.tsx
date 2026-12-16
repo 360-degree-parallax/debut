@@ -1,3 +1,5 @@
+import { IdolReveal } from './RevealFX';
+import { reviewQueue } from './reveal-flow';
 import {CareerDesk} from './OfficeDesk';
 import { MonthRecap } from './CareerHistory';
 import {Button,IconButton} from './kit';
@@ -27,6 +29,9 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 
 /** 월말 결재 보고서(DEC-137): 책상 위 A4 한 장. 꼭지 셋을 골라 올리면 도장 + 붉은 펜 메모. 장부 · 손익 · 정산서 · 이달의 아이돌 · 목표는 아래 「첨부」. */
 export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
+  const [showTypes,setTypes]=useState(false);
+  const rows=reviewQueue(rep);
+  const close=()=>run(x=>act.closeNotebook(x));
   const pending = pendingSheets(rep);
   const view = reportView(rep, R);
   const [picks, setPicks] = useState<ReportPick[]>([]);
@@ -49,6 +54,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const lines = sub ? sub.lines : picks.map((pk) => { const t = view!.topics.find((x) => x.kind === pk.kind)!; return { kind: pk.kind, name: t.name, text: pk.way === 'spin' ? t.spinText : t.text, way: pk.way }; });
   return (
     <div class="mbook mr">
+      {showTypes&&rows.length>0&&<IdolReveal s={s} rows={rows} finish={close}/>}
       {view ? (
         <div class="mr-desk">
           <article ref={sheet} class={`mr-sheet ${sub ? 'sealed' : ''}`} aria-label={U.title}>
@@ -139,7 +145,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
       </section>
       {(!view || sub) && <div class="mr-act">
         {pending > 0 && <p class="hint">{U.settleLocked}</p>}
-        <button class="primary wide" disabled={pending > 0} onClick={() => run((x) => act.closeNotebook(x))}>노트북 닫기</button>
+        <button class="primary wide" disabled={pending > 0} onClick={() => rows.length?setTypes(true):close()}>{rows.length?"유형 확인 후 닫기":"노트북 닫기"}</button>
       </div>}
     </div>
   );
