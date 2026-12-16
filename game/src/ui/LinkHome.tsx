@@ -100,7 +100,7 @@ export function LinkList({ s, tab, openRoom, previewRoom, openCard, picked, grou
     return (
       <ul class="chat-rooms lk-list" data-lk-list="friends">
         {L.friends.length === 0 && <li class="muted small chat-empty">{UI.empty as string}</li>}
-        {L.friends.map((r) => <FriendRow key={r.id} r={r} picked={picked === r.id} open={() => (r.kind === 'member' ? openCard(r.id) : openRoom(r.id))} />)}
+        {L.friends.map((r) => <FriendRow key={r.id} r={r} picked={picked === r.id} open={() => openCard(r.id)} />)}
       </ul>
     );
   }

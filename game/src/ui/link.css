@@ -35,14 +35,10 @@
 
 /* 프로필 카드: 전체 화면 시트 */
 .lkc { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; background: var(--t-bg); color: var(--t-text); }
-.lkc-sheet { width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; background: var(--t-bg); }
-.lkc-hero { position: relative; flex: none; height: 38%; min-height: 150px; max-height: 300px; background: var(--mc, var(--t-surface-3)); color: var(--mi, var(--t-text)); }
+.lkc-sheet { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--mc, var(--t-bg)); }
 .lkc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lkc-scene { font-size: var(--fs-sm); opacity: .9; }
 .lkc .lkc-x { position: absolute; top: 8px; right: 8px; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: var(--fs-lg); cursor: pointer; }
-.lkc-face { position: absolute; left: 50%; bottom: -44px; transform: translateX(-50%); width: 104px; height: 104px; border-radius: 50%; overflow: hidden; border: 3px solid var(--t-bg); background: var(--t-surface-2); }
-.lkc-face .dotface { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
-.lkc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 52px 16px 8px; text-align: center; }
 .lkc-name { margin: 0; color: var(--t-text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
 .lkc-status { margin: 6px 0 0; color: var(--t-text); font-size: var(--fs-lg); line-height: 1.4; }
 .lkc-status.empty, .lkc-hist .empty { color: var(--t-muted); }
@@ -72,23 +68,6 @@
 .chat-rooms .lk-chat:has(.lk-follow){height:auto;min-height:78px}
 
 /* 표지는 장면과 사물 사진 한 장. 사건을 담은 커버에는 사물 사진을 겹치지 않는다. */
-.lkc .lkc-hero { overflow: visible; }
-.lkc .lkc-face { display:grid; place-items:center; box-sizing:border-box; }
-.lkc-hero .lkc-bgblur { transform:none; clip-path:inset(0); }
-.lkc-print {
-  position:absolute; left:7%; bottom:16%; width:min(27%,116px); aspect-ratio:1;
-  background:#f5ede0; padding:5px 5px 13px; box-sizing:border-box;
-  transform:rotate(-8deg); box-shadow:0 3px 9px #14081866;
-}
-.lkc-print img { width:100%; height:100%; object-fit:cover; }
-.lkc-print::after {
-  content:''; position:absolute; top:-5px; width:47%; left:25%; height:13%;
-  transform:rotate(4deg); background:#ffeccda8;
-}
-.lkc[data-lk-card="T02"] .lkc-print, .lkc[data-lk-card="T20"] .lkc-print {
-  left:auto; right:6%; transform:rotate(7deg);
-}
-@media(max-height:520px){.lkc-print{width:72px}}
 
 /* 새 연락 묶음(대화 탭 맨 위, 접힘) · 미리보기 · 두 열 */
 .lk-fresh { border-bottom: 1px solid var(--t-line); }
@@ -126,3 +105,32 @@
 .brow > .b-meta, .brow > .b-side, .brow > .t { align-self: center; }
 .brow .b-meta { position: relative; align-items: center; justify-content: center; }
 .brow .b-meta .b-unr { position: absolute; bottom: 100%; right: 0; }
+
+/* 프로필: 한 장의 사진이 영역 전체를 채우고 아래 약 60%에서 검정이 짙어짐 */
+.lkc-bg { object-fit: cover; }
+.lkc-bgpat { background: linear-gradient(160deg, var(--mc, var(--t-surface-3)), var(--t-surface)); }
+.lkc-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.18) 0, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.88) 72%, #000 100%); pointer-events: none; }
+.lkc-over { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 auto; min-height: 0; color: #f2f2f2; }
+.lkc-scroll { min-height: 0; overflow-y: auto; padding: 56px 16px 8px; text-align: left; }
+.lkc-name { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: #fff; font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
+.lkc-stage { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--mc, #f2f2f2); }
+.lkc-stage .stage-icon { stroke: currentColor; }
+.lkc-status { margin: 6px 0 0; color: #f2f2f2; font-size: var(--fs-md); line-height: 1.4; }
+.lkc-status.empty { color: #b3b3b3; }
+.lkc-bars { border-color: rgba(255,255,255,.22); color: #f2f2f2; margin-top: 10px; padding: 8px 0; gap: 6px; }
+.lkc-bt { background: rgba(255,255,255,.22); }
+.lkc-bf { background: var(--mc, var(--t-accent)); }
+.lkc .lkc-plus { min-height: var(--tap); padding: 0 4px; border: 0; background: transparent; color: #f2f2f2; font: inherit; font-weight: var(--fw-bold); text-decoration: underline; cursor: pointer; }
+.lkc-more { padding-bottom: 6px; }
+.lkc-facts { margin: 8px 0 0; display: grid; gap: 4px; }
+.lkc-facts div { display: grid; grid-template-columns: 4.5em 1fr; gap: 8px; font-size: var(--fs-sm); }
+.lkc-facts dt { color: #b3b3b3; } .lkc-facts dd { margin: 0; }
+.lkc .lkc-h, .lkc .lkc-hd, .lkc .lkc-arc, .lkc .lkc-saved { color: #cfcfcf; }
+.lkc .lkc-hist li { color: #f2f2f2; border-color: rgba(255,255,255,.18); }
+.lkc-acts { background: transparent; border-top: 0; padding-top: 6px; }
+.lkc-acts.one { grid-template-columns: 1fr; }
+.lkc .lkc-acts button:not(.primary) { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+.lkc-lastk { color: #b3b3b3; }
+.lkc.lkc-pane { position: relative; inset: auto; z-index: auto; flex: 1 1 auto; min-height: 0; height: 100%; display: block; }
+.lkc.lkc-pane .lkc-sheet { width: 100%; }
+@media (max-height: 520px) { .lkc-scroll { padding-top: 24px; } .lkc-bars { margin-top: 6px; } }

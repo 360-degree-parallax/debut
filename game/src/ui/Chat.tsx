@@ -44,7 +44,7 @@ import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
 import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
-import { LinkCard } from './LinkCard';
+import { LinkCard, LinkWork } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
 import { currentChoice, getDraft, sendDraft, setDraft, type Choice } from './link-drafts';
@@ -86,9 +86,12 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   },[s.day,reset]);
   const open = chatOpen(s, R);
   const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
-  const cardEl = card && isMember(s, card)
-    ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+  const cardOf = (pane?: boolean) => card
+    ? isMember(s, card)
+      ? <LinkCard s={s} id={card} run={run} pane={pane} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); setTab('chats'); }} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+      : <LinkWork s={s} id={card} pane={pane} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); setTab('chats'); }} />
     : null;
+  const cardEl = cardOf();
   const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab,setTab);
   const wide=useWide();
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
@@ -119,7 +122,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const detail = tab === 'chats'
     ? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
-    : <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
+    : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
     <section class={`phone pane pane-chat chat${split ? ' lk-wide' : ''}`}>
       <div class="chat-top">
@@ -145,7 +148,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
         </div>
         {split && <div class="lk-detail" data-lk-detail>{detail}</div>}
       </div>
-      {cardEl}
+      {split && tab === 'friends' ? null : cardEl}
     </section>
   );
 }
