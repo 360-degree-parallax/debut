@@ -21,6 +21,9 @@ export function scraps(s:GameState) {
 }
 const stills:Record<string,string>={'m:T01':'S45','m:T02':'T04','m:T03':'D01','m:T20':'J31'};
 export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;material:string}){
+  if(material==='group'&&ids.length===4&&['T01','T02','T03','T20'].every(id=>ids.includes(id))) {
+    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S47',0))} alt={label}/>;
+  }
   const photo=stills[material];
   if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;
