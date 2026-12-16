@@ -1,8 +1,8 @@
-# 후속 과제 엔진 인계 — 08 · 09 · 11 · 13 · 14 · 15 · 24 · 26 · 27 · 06 (2026-12-16)
+# 후속 과제 엔진 설계 — 08 · 09 · 11 · 13 · 14 · 15 · 24 · 26 · 27 · 06 (2026-12-16)
 
-작성: Claude(메인). 사용자 지시(2026-12-16): PR #157의 08·09·11·13·14·15, #158의 24·26·27, #159의 06 과제를 **데이터 구조 · 상태 관리 · 계산식 · 조건 판정 · 저장 · 테스트까지만** 만든다. 기존 화면 · UI/UX · CSS · 모션 · 대사 · 나레이션 · 캐릭터 설정 · 이미지 에셋은 고치지 않는다. 끝나면 이 문서는 지운다(git 기록에 남음).
+작성: Claude(메인). 사용자 지시(2026-12-16): PR #157의 08·09·11·13·14·15, #158의 24·26·27, #159의 06 과제를 **데이터 구조 · 상태 관리 · 계산식 · 조건 판정 · 저장 · 테스트까지만** 만든다. 기존 화면 · UI/UX · CSS · 모션 · 대사 · 나레이션 · 캐릭터 설정 · 이미지 에셋은 고치지 않는다. 구현: [#165](https://github.com/360-degree-parallax/debut/pull/165). 값은 모두 가안이고, 기획이 정해지면 이 문서와 `rules.json`을 함께 고친다.
 
-과제 원문: [후속 기획 백로그](../07-ideation/planning-backlog.md). 과제들의 기획 상태는 아직 「검토 대기」다. 그래서 **새 값은 모두 `rules.json`에 status 「가안」**으로 넣는다. 확정 원문이 있는 값(콘서트 DEC-096 등)만 그 원문을 source로 적는다.
+과제 원문: [후속 기획 백로그](../../07-ideation/planning-backlog.md). 과제들의 기획 상태는 아직 「검토 대기」다. 그래서 **새 값은 모두 `rules.json`에 status 「가안」**으로 넣는다. 확정 원문이 있는 값(콘서트 DEC-096 등)만 그 원문을 source로 적는다.
 
 ## 공통 규칙
 
@@ -39,7 +39,7 @@
 
 ## 묶음 B — 무대 (13 · 26 · 27)
 
-**있는 것:** 콘서트 기획 [con-05-concert.md](../08-spec/systems/con-05-concert.md) §1~4(DEC-096 확정, 값은 §4 가안, 코드 없음), 일 `concert_door` · `fan_meeting`(tasks.json), 졸업 공연 `groupLevel.graduation`(group-level.ts), 시상 `activity.awards: AwardResult[]` · `ranks[].win` · `stats` · `annual.prizes/firsts`, `pendingActivity`/`markSeen`(activity.ts:785), 의상은 화면 쪽 `Wardrobe.tsx` · `costume-guard.ts`(빈 상품 목록)뿐, 컴백마다 `album-board.json` visual 줄의 `outfit` 글.
+**있는 것:** 콘서트 기획 [con-05-concert.md](../../08-spec/systems/con-05-concert.md) §1~4(DEC-096 확정, 값은 §4 가안, 코드 없음), 일 `concert_door` · `fan_meeting`(tasks.json), 졸업 공연 `groupLevel.graduation`(group-level.ts), 시상 `activity.awards: AwardResult[]` · `ranks[].win` · `stats` · `annual.prizes/firsts`, `pendingActivity`/`markSeen`(activity.ts:785), 의상은 화면 쪽 `Wardrobe.tsx` · `costume-guard.ts`(빈 상품 목록)뿐, 컴백마다 `album-board.json` visual 줄의 `outfit` 글.
 
 **13 콘서트** — `concert.ts`
 - con-05-concert.md §1~4를 그대로 옮긴다. `rules.json` `concert` 묶음(계단 다섯 · 열리는 조건 · 준비 주 · 표값 칸 · 매진률 식 · 라이벌 공연 감점 · 결과 표 · 망했을 때 고르기). §4의 값 표가 기준.
@@ -58,7 +58,7 @@
 
 ## 묶음 C — 경영 · 저장 (11 · 14 · 15 · 06)
 
-**있는 것:** 개인 활동 파이프라인 `personal-settlement.ts`(제안 · 예약 · 정산) · `project-casting/brand/field/release/fandom.ts`, 일정 옮기기 `post.ts`(`post.maxMoveDays`), 고정 칸 `activity.isLocked`, `recog.clients`; 매니저 `manager {xp, apt, fame(안 쓰임), conscience, energy}` · `manager.ts` 역량 단계, 회사 `company.ts`(체급 · 월 수입 · 고정비 · 체급 오름 · 구조조정 · 투자 · 대출) · `budget.ts`(제작비) · `ledger.ts`(월 장부) · `ops.history`, 기획 [con-05-manager-company.md](../08-spec/systems/con-05-manager-company.md) §15-4(체급 · 실장 자리 체급 3) · §15-5 · ⑦ 맡기기, [late-game-spending.md](../08-spec/systems/late-game-spending.md) B(연습실 600만 · 부스 500만 · 스태프 60만/달); 저장 `save.ts`(serialize · migrations · export/import) · `ui/save-store.ts`(메인 1 + 백업 2).
+**있는 것:** 개인 활동 파이프라인 `personal-settlement.ts`(제안 · 예약 · 정산) · `project-casting/brand/field/release/fandom.ts`, 일정 옮기기 `post.ts`(`post.maxMoveDays`), 고정 칸 `activity.isLocked`, `recog.clients`; 매니저 `manager {xp, apt, fame(안 쓰임), conscience, energy}` · `manager.ts` 역량 단계, 회사 `company.ts`(체급 · 월 수입 · 고정비 · 체급 오름 · 구조조정 · 투자 · 대출) · `budget.ts`(제작비) · `ledger.ts`(월 장부) · `ops.history`, 기획 [con-05-manager-company.md](../../08-spec/systems/con-05-manager-company.md) §15-4(체급 · 실장 자리 체급 3) · §15-5 · ⑦ 맡기기, [late-game-spending.md](../../08-spec/systems/late-game-spending.md) B(연습실 600만 · 부스 500만 · 스태프 60만/달); 저장 `save.ts`(serialize · migrations · export/import) · `ui/save-store.ts`(메인 1 + 백업 2).
 
 **11 개인 활동** — `solo-career.ts`
 - 기존 제안 · 정산은 그대로 쓰고 **바꾸지 않는다**(`issueOffers` 동작 그대로). 새로 만드는 건 그 위의 판정층.

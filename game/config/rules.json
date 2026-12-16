@@ -3509,18 +3509,18 @@
   },
   "producing": {
     "_about": "앨범 프로듀싱(08, 가안). 엔진은 src/core/album-producing.ts. 지금 흐름에는 적용하지 않음.",
-    "partTotal": { "value": 100, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 파트 몫 합" },
-    "minShare": { "value": 10, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 멤버 최소 몫 %" },
-    "centerMinShare": { "value": 25, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 센터 최소 몫 %" },
-    "bSideCount": { "value": 2, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 B면 곡 수" },
-    "centerStageBonus": { "value": 10, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 센터 무대 몫 가산 점" }
+    "partTotal": { "value": 100, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 파트 몫 합" },
+    "minShare": { "value": 10, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 멤버 최소 몫 %" },
+    "centerMinShare": { "value": 25, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 센터 최소 몫 %" },
+    "bSideCount": { "value": 2, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 B면 곡 수" },
+    "centerStageBonus": { "value": 10, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 08 센터 무대 몫 가산 점" }
   },
   "teasers": {
     "_about": "컴백 티저 일정(09, 가안). 엔진은 src/core/teaser-plan.ts. 기존 feedTeaser(콘셉트 티저 1개)는 그대로.",
-    "order": { "value": ["concept_photo","tracklist","teaser","mv"], "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 단계 순서 고정(콘셉트 포토 맨 앞)" },
-    "daysBefore": { "value": {"concept_photo":21,"tracklist":14,"teaser":7,"mv":3}, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 컴백 날 기준 며칠 전" },
-    "gapIdeal": { "value": 4, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 단계 사이 이상적 간격(일)" },
-    "gapBuzzMax": { "value": 0.1, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 간격 화제 보너스 최대" }
+    "order": { "value": ["concept_photo","tracklist","teaser","mv"], "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 단계 순서 고정(콘셉트 포토 맨 앞)" },
+    "daysBefore": { "value": {"concept_photo":21,"tracklist":14,"teaser":7,"mv":3}, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 컴백 날 기준 며칠 전" },
+    "gapIdeal": { "value": 4, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 단계 사이 이상적 간격(일)" },
+    "gapBuzzMax": { "value": 0.1, "status": "가안", "source": "08-spec/systems/backlog-engine.md · 09 간격 화제 보너스 최대" }
   },
   "albumShelf": {
     "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 엔진은 src/core/album-shelf.ts."
@@ -3735,7 +3735,7 @@
         "drama": "acting"
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 종류 이름 → 기존 제안 id(화보 shoot만 새 종류, 기존 제안 목록에는 넣지 않음)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 종류 이름 → 기존 제안 id(화보 shoot만 새 종류, 기존 제안 목록에는 넣지 않음)"
     },
     "shoot": {
       "value": {
@@ -3744,7 +3744,7 @@
         "days": 1
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 화보 한 건 계약액 · 경비 · 걸리는 날(기존 광고 60만 · 드라마 50만과 같은 자릿수)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 화보 한 건 계약액 · 경비 · 걸리는 날(기존 광고 60만 · 드라마 50만과 같은 자릿수)"
     },
     "teamLoss": {
       "value": {
@@ -3762,12 +3762,12 @@
         }
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받으면 빠지는 팀 일정 종류별 팀 쪽 손해(여론 · 그날 팀 의욕). 합산해 돌려줌, 적용은 화면이 붙을 때"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받으면 빠지는 팀 일정 종류별 팀 쪽 손해(여론 · 그날 팀 의욕). 합산해 돌려줌, 적용은 화면이 붙을 때"
     },
     "declineClient": {
       "value": -1,
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 거절하면 그 클라이언트와 관계(recog.clients 횟수)에 더하는 값"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 거절하면 그 클라이언트와 관계(recog.clients 횟수)에 더하는 값"
     },
     "exposureGain": {
       "value": {
@@ -3776,12 +3776,12 @@
         "acting": 4
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받은 일 하나가 노출에 더하는 값"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받은 일 하나가 노출에 더하는 값"
     },
     "strainGain": {
       "value": 1,
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 팀 일정이 빠진 개인 일 하나가 팀 부담에 더하는 값(종류 하나당)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 팀 일정이 빠진 개인 일 하나가 팀 부담에 더하는 값(종류 하나당)"
     },
     "decay": {
       "value": {
@@ -3789,7 +3789,7 @@
         "strainHalfDays": 14
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 반감기(일). 노출 · 팀 부담은 날이 지나면 절반씩 줄어듦"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 반감기(일). 노출 · 팀 부담은 날이 지나면 절반씩 줄어듦"
     }
   },
   "managerCareer": {
@@ -3801,7 +3801,7 @@
         "chief"
       ],
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리 순서(실장 chief는 con-05-manager-company §15-4 체급 3부터 시험)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리 순서(실장 chief는 con-05-manager-company §15-4 체급 3부터 시험)"
     },
     "trustEdges": {
       "value": [
@@ -3811,7 +3811,7 @@
         80
       ],
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 회사 신임 0~100을 5구간(위험 · 불만 · 보통 · 만족 · 아주 만족)으로 나누는 경계 — 구간 번호만 밖으로"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 회사 신임 0~100을 5구간(위험 · 불만 · 보통 · 만족 · 아주 만족)으로 나누는 경계 — 구간 번호만 밖으로"
     },
     "promotion": {
       "value": {
@@ -3829,7 +3829,7 @@
         }
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 다음 자리 조건: 체급 번호 이상 · 지금 자리에서 근속 달 · 1위 횟수 또는 시상 · 신임 구간. 실장 minTier 2 = 중견(§15-4 체급 3)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 다음 자리 조건: 체급 번호 이상 · 지금 자리에서 근속 달 · 1위 횟수 또는 시상 · 신임 구간. 실장 minTier 2 = 중견(§15-4 체급 3)"
     },
     "salary": {
       "value": {
@@ -3838,7 +3838,7 @@
         "chief": 3200000
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리별 월급(원)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 자리별 월급(원)"
     },
     "influence": {
       "value": {
@@ -3850,7 +3850,7 @@
         "max": 100
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 식의 가중치(신임 구간 · 1위 · 상 · 근속 달 · 협상 기술 단계), 0~max로 자름. 숨김 — 구간 번호만 밖으로"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 식의 가중치(신임 구간 · 1위 · 상 · 근속 달 · 협상 기술 단계), 0~max로 자름. 숨김 — 구간 번호만 밖으로"
     },
     "influenceEdges": {
       "value": [
@@ -3859,7 +3859,7 @@
         70
       ],
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 → 구간 번호 경계"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 영향력 점수 → 구간 번호 경계"
     },
     "negotiation": {
       "value": {
@@ -3868,7 +3868,7 @@
         "offendedPercent": 40
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 요구 인상률(%) ≤ 영향력 × 이 값이면 받아들임, 그 두 배까지는 일부만, 40%를 넘으면 불쾌 · 그 사이는 거절"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 요구 인상률(%) ≤ 영향력 × 이 값이면 받아들임, 그 두 배까지는 일부만, 40%를 넘으면 불쾌 · 그 사이는 거절"
     },
     "delegation": {
       "value": {
@@ -3882,7 +3882,7 @@
         "abilityPerTier": 1
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · ⑦ 스태프 맡기기: 일 종류별 매니저가 아끼는 하루 시간(분) · 스태프 능력 = 기본 + 체급 번호 × 단계당"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · ⑦ 스태프 맡기기: 일 종류별 매니저가 아끼는 하루 시간(분) · 스태프 능력 = 기본 + 체급 번호 × 단계당"
     }
   },
   "companyGrowth": {
@@ -3941,12 +3941,12 @@
         "facilityBonusAt": 3
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 사옥 단계 id 여섯(체급 번호 + 시설 수가 문턱 이상이면 한 칸 위). 표시 글 없음"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 사옥 단계 id 여섯(체급 번호 + 시설 수가 문턱 이상이면 한 칸 위). 표시 글 없음"
     },
     "buyMinBalance": {
       "value": 0,
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
     }
   },
   "saveSlots": {
@@ -3954,17 +3954,17 @@
     "count": {
       "value": 3,
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 수동 슬롯 수"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 수동 슬롯 수"
     },
     "prefix": {
       "value": "debut-slot-",
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 저장소 키 앞부분(자동 저장 키 debut-save와 겹치지 않게)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 저장소 키 앞부분(자동 저장 키 debut-save와 겹치지 않게)"
     },
     "readingUntilDay": {
       "value": 7,
       "status": "가안",
-      "source": "후속 과제 엔진 인계 09-handoff/engine-backlog-20261216.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 첫 주 본편 책갈피(opening.t4.reading)를 이어 읽을 마지막 날(이후 다시 읽기는 책갈피 아님)"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 첫 주 본편 책갈피(opening.t4.reading)를 이어 읽을 마지막 날(이후 다시 읽기는 책갈피 아님)"
     }
   }
 }

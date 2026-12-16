@@ -1,4 +1,4 @@
-// 앨범 컬렉션(24, 09-handoff/engine-backlog-20261216.md). 화면 · 브라우저 API 없음.
+// 앨범 컬렉션(24, 08-spec/systems/backlog-engine.md). 화면 · 브라우저 API 없음.
 // activity.records · team.plans는 8개까지만 보관(옛 것은 지워짐)이라 앨범은 따로 쌓는다. 개수 제한 없음.
 // 기록 훅 recordAlbum은 결산 기록(CycleRecord)이 만들어질 때 한 번 부름 — GameState.albumShelf 말고는 아무 값도 바꾸지 않음.
 import type { CycleRecord } from './activity';

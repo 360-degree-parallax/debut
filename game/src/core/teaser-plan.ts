@@ -1,4 +1,4 @@
-// 컴백 티저 일정(09, 09-handoff/engine-backlog-20261216.md). 화면 · 브라우저 API 없음. 순수 함수 + 선택 칸 GameState.teasers.
+// 컴백 티저 일정(09, 08-spec/systems/backlog-engine.md). 화면 · 브라우저 API 없음. 순수 함수 + 선택 칸 GameState.teasers.
 // 기존 feedTeaser(콘셉트 정할 때 티저 1개)는 그대로. proposeShift 결과는 부르는 쪽이 shiftTeasers로 넘김(여기서 자동으로 부르지 않음).
 import type { Rules } from './config';
 import type { GameState } from './model';

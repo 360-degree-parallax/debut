@@ -1,4 +1,4 @@
-// 앨범 프로듀싱(08, 09-handoff/engine-backlog-20261216.md). 화면 · 브라우저 API 없음. 지금 흐름에는 적용하지 않는 판정 · 계산만.
+// 앨범 프로듀싱(08, 08-spec/systems/backlog-engine.md). 화면 · 브라우저 API 없음. 지금 흐름에는 적용하지 않는 판정 · 계산만.
 // 센터 · 타이틀 · 파트 등급은 이미 있는 team.roles · ConceptPlan에서 읽는다(다시 저장하지 않음). 여기엔 새로 생기는 것(트랙 · 파트 몫 · 잠금)만 둔다.
 import type { Rules } from './config';
 import type { GameState } from './model';
