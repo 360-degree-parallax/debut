@@ -1,15 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>표승재</title>
   <defs>
-    <linearGradient id="sky" x2=".82" y2="1">
-      <stop stop-color="#fff3fd"/><stop offset=".56" stop-color="#dbb6ff"/><stop offset="1" stop-color="#fbeaff"/>
+    <linearGradient id="violet" x2=".3" y2="1">
+      <stop stop-color="#36235d"/><stop offset=".72" stop-color="#7142ca"/><stop offset="1" stop-color="#dbb6ff"/>
     </linearGradient>
-    <radialGradient id="mint" cx="0" cy="1" r=".83">
-    </radialGradient>
   </defs>
-  <path fill="url(#sky)" d="M0 0h512v512H0z"/>
-  <path fill="url(#mint)" d="M0 0h512v512H0z"/>
-  <ellipse cx="256" cy="260" rx="211" ry="66" transform="rotate(-20 256 260)" fill="none" stroke="#7142ca" stroke-width="5"/>
-  <path fill="#36235d" fill-rule="evenodd" transform="translate(41 0) skewX(-9)" d="M143 119H248Q390 119 390 256T248 393H143ZM213 181V331H247Q319 331 319 256T247 181Z"/>
-  <path fill="#7142ca" d="M393 78Q396 128 444 131Q396 134 393 184Q390 134 342 131Q390 128 393 78"/>
-  <path fill="#fff3fd" d="M127 278Q129 319 169 321Q129 323 127 364Q125 323 85 321Q125 319 127 278"/>
+  <rect width="96" height="96" fill="url(#violet)"/>
+  <image href="../roster/pixel/portrait/T01.webp" x="-24" y="-25" width="144" height="144" style="image-rendering:pixelated"/>
+  <path fill="#bafffc" d="M82 38h3v6h5v3h-5v6h-3v-6h-5v-3h5z"/>
 </svg>

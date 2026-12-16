@@ -29,6 +29,9 @@ def check_app(root, html):
                b'href="./app-icons/debut-180.png"', b'name="apple-mobile-web-app-capable" content="yes"']):
         raise ValueError('Missing home screen links')
     manifest = json.loads(read('manifest.webmanifest'))
+    title = '데뷔만 시키고 퇴사하겠습니다'
+    if f'<title>{title}</title>'.encode() not in html or manifest.get('name') != title:
+        raise ValueError('Game title mismatch')
     expected = dict(id='./', start_url='./', scope='./', display='standalone', orientation='landscape')
     if any(manifest.get(k) != v for k, v in expected.items()):
         raise ValueError('Invalid game launch settings')

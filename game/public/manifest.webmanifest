@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "DEBUT",
-  "short_name": "DEBUT",
+  "name": "데뷔만 시키고 퇴사하겠습니다",
+  "short_name": "데퇴사",
   "lang": "ko",
   "description": "네 명의 아이돌과 함께하는 매니지먼트 게임",
   "start_url": "./",

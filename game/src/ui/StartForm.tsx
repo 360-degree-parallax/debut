@@ -25,10 +25,10 @@ export function StartForm({ run }: { run: Run }) {
     <section class="start-form hire" aria-label={T.office + " " + T.title}>
       <div class="hire-mark">
         <svg aria-hidden="true" viewBox="0 0 440 210" fill="none">
-          <ellipse cx="220" cy="105" rx="225" ry="60" transform="rotate(-18 220 105)" stroke="currentColor" />
-          <path fill="currentColor" d="M365 0Q366 27 392 28Q366 29 365 56Q364 29 338 28Q364 27 365 0M52 145Q53 161 69 162Q53 163 52 179Q51 163 35 162Q51 161 52 145"/>
+          <ellipse cx="220" cy="105" rx="225" ry="81" transform="rotate(-7 220 105)" stroke="currentColor" />
+          <path transform="translate(12 -9)" fill="currentColor" d="M365 0Q366 27 392 28Q366 29 365 56Q364 29 338 28Q364 27 365 0"/><path transform="translate(-19 4)" fill="currentColor" d="M52 145Q53 161 69 162Q53 163 52 179Q51 163 35 162Q51 161 52 145"/>
         </svg>
-        <strong>DEBUT</strong>
+        <strong aria-label="데뷔만 시키고 퇴사하겠습니다">데뷔만 시키고<br/>퇴사하겠습니다</strong>
         <span>ARTIST MANAGEMENT</span>
         <SlotDesk/>
       </div>
