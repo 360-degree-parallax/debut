@@ -20,6 +20,8 @@
 
 /* 출석 수령 연출: 도장 + 선물 한 번 튀어 오름. 움직임 줄이기에서는 정지 */
 .sh-att .attreward.sh-got .gift-ico { animation:gift-pop .6s ease-out 1 }
-.sh-att .attreward .gift-ico { color:var(--fl-violet); margin-right:6px; vertical-align:-4px }
+.sh-att .attreward .gift-ico { color:var(--fl-lilac); margin-right:6px; vertical-align:-4px }
 @keyframes gift-pop { 0% { transform:scale(.6) rotate(-12deg); opacity:0 } 60% { transform:scale(1.25) rotate(6deg); opacity:1 } 100% { transform:none } }
 @media (prefers-reduced-motion:reduce) { .sh-att .attreward.sh-got .gift-ico { animation:none } }
+.sh-att .datebox.unclaimed .reward { display:inline-flex; align-items:center; gap:2px }
+.sh-att .datebox.unclaimed .gift-ico { color:var(--fl-lilac) }

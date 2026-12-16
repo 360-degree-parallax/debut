@@ -10,9 +10,14 @@ const members = [
 ];
 const motions = [['기본','idle'],['연습','practice'],['포즈','signature']] as const;
 
+// 출석 달력 등 다른 화면에 다녀와도 보던 멤버 · 동작 탭을 그대로(같은 플레이 세션 안)
+const memory = { index: 0, motion: 0 };
+
 export function Wardrobe() {
-  const [index, select] = useState(0);
-  const [motion, setMotion] = useState(0);
+  const [index, setIndex] = useState(memory.index);
+  const [motion, setMotion] = useState(memory.motion);
+  const select = (i: number) => { memory.index = i; setIndex(i); };
+  const pick = (i: number) => { memory.motion = i; setMotion(i); };
   const zoom = useRef<HTMLDialogElement>(null);
   const still = useStillArt();
   const {id,tone,x} = members[index]!;
@@ -32,7 +37,7 @@ export function Wardrobe() {
         <div>팀 연습복　<em>착용 중</em></div>
         <div class="look-motion"><img alt={name+' 게임 도트'} src={portraitUrl('roster/pixel/fullbody/'+id+suffix+'.webp')}/></div>
         {still ? <small>정지 화면</small> : <div class="look-tabs">{motions.map(([label,key],i)=>
-          <button key={key} aria-pressed={motion===i} onClick={()=>setMotion(i)}>{label}</button>)}</div>}
+          <button key={key} aria-pressed={motion===i} onClick={()=>pick(i)}>{label}</button>)}</div>}
       </div>
     </div>
     <dialog ref={zoom} class="look-large" aria-label={name+' 전신'} onClick={()=>zoom.current?.close()}>
