@@ -1,3 +1,5 @@
+import {describe} from '../core/week-ac';
+import {WeekAC} from "./WeekAC";
 import {SoloPractice,GrowthSheet} from './WeekGrowth';
 import {project} from '../core/plan-tools';
 import {WeekStatus,WeekStage} from './WeekStage';
@@ -92,6 +94,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     filter(guided&&day===today?category(guide):j?category(j):0);
     setPick({day,half,index});
   }
+  if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
   if(!pick)return <div class={'wg wk-board'+(quick?' quick-week':'')} ref={ref}>
     {quick?<SoloPractice goalControl={goalControl} s={projected} j={quickJob} day={quick.day} half={quick.half}
       choose={j=>{focusOn(j.members[0]!);setPractice(j.approach)}}
@@ -211,8 +214,8 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     <header><button onClick={()=>confirm?setConfirm(false):chosen&&!focused?(()=>{select(null);repeat([])})():close()}>‹　{(chosen&&!focused)||confirm?'뒤로':'주간 일정'}</button>
     <b>{'월화수목금'[day]}요일 {labels[half]}　·　DAY {w.week*7+day+1}</b></header>
     {!confirm&&(!job||focused)&&tabs}
-    {old&&!guiding&&!confirm&&(!job||focused)&&<div class="grow-old"><b>{title(old)}</b><button onClick={()=>{select(null);repeat([]);setConfirm(true)}}>일정 빼기</button></div>}
-    {confirm&&old?<><LossBox s={s} w={w} from={old} to={job} day={day} candidate={candidate} mode={job?'change':'remove'}/>
+    {old&&!guiding&&!confirm&&(!job||focused)&&<div class="grow-old"><b>{describe(s,old)}</b><button onClick={()=>{select(null);repeat([]);setConfirm(true)}}>일정 빼기</button></div>}
+    {confirm&&old?<>{(old.watch||old.alongside)&&<p>교체할 시간대 전체　{describe(s,old)}</p>}<LossBox s={s} w={w} from={old} to={job} day={day} candidate={candidate} mode={job?'change':'remove'}/>
       {job&&<p>변경 후　{title(job)} · {durationText(taskMinutes(job))}</p>}
       {cost.text&&<p class="wg-cost">{cost.text}</p>}<small>{problem}</small><button disabled={!!problem} class="wg-cta" onClick={commit}>{job?'일정 변경':'일정 빼기'}</button>
       <button onClick={close}>기존 일정 유지</button></>:job&&def?<>{focused?<><SoloPractice s={target} j={job} choose={j=>{select(j);repeat([])}} day={day} half={half}

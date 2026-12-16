@@ -101,6 +101,9 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  alongside?: Pick<TaskOrder,'task'|'approach'|'members'>[];
+  watch?: boolean;
+  concurrent?: boolean; // 파생 결과. 시간과 자동 활동은 대표 주문에서 한 번만 처리
   uid: string; // 큐 안에서 유일
   task: string; // data/tasks.json id
   approach: string; // 접근 방식 id

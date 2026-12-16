@@ -71,4 +71,5 @@ import './weekly-mission.css';
 import './kit.css';
 import './career-history.css';
 import './week-planner.css';
+import './week-ac.css';
 import './album-board.css';

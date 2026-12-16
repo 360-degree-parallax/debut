@@ -4,6 +4,10 @@ import type {Job,StudioState} from './studio';
 import {taskDef,taskMinutes} from './tasks';
 
 export type Half='am'|'pm';
+export const sideUid=(uid:string,index:number)=>uid+"-"+index;
+export function bundle(j:Job):Job[]{
+  return [j,...(j.alongside??[]).map(x=>({...x,watch:j.watch,concurrent:true}))];
+}
 export function timetable(jobs:Job[],R:Rules){
   let end=0;
   return jobs.map((job,index)=>{
