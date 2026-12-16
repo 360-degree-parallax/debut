@@ -50,16 +50,25 @@ describe('15 회사 시설', () => {
     expect(studioTimeMult(s)).toBeCloseTo(0.8);
     expect(energyBonus(s)).toBe(1);
   });
-  it('사옥 단계: 체급 + 시설 3개 이상이면 한 칸 위', () => {
+  it('사옥 단계: 회사 체급으로만 오른다(시설을 사도 안 바뀜)', () => {
     const s = game();
-    const base = officeStage(s);
-    expect(base).toBe('s1');
-    buyFacility(s, 'practice'); buyFacility(s, 'booth');
     expect(officeStage(s)).toBe('s1');
-    buyFacility(s, 'staff');
+    buyFacility(s, 'practice'); buyFacility(s, 'booth'); buyFacility(s, 'staff');
+    expect(officeStage(s)).toBe('s1');
+    s.company.tier = R.company.tiers[1]!;
     expect(officeStage(s)).toBe('s2');
     s.company.tier = '공룡';
-    expect(officeStage(s)).toBe('s6');
+    expect(officeStage(s)).toBe('s5'); // 체급이 다섯이라 마지막 단계 s6은 체급 오름 6단계가 생길 때까지 비어 있음
+  });
+  it('장부 요약: 투자 · 대출 유입은 영업이익과 분리', () => {
+    const s = game();
+    s.ops = { plus: 0, bestPlus: 0, minus: 0, offer: null, cuts: {}, loan: null, invested: true, lastBreak: null, history: [
+      { month: 1, day: 30, income: { 음원: 100, 투자: 5000, 대출: 300 }, spend: { 고정비: 40 }, net: 60, tier: '신생', opinion: 0 },
+      { month: 2, day: 60, income: { 음원: 10 }, spend: { 고정비: 40 }, net: -30, tier: '신생', opinion: 0 },
+    ] };
+    const sum = companySummary(s);
+    expect(sum.months[0]).toEqual({ month: 1, income: 100, spend: 40, net: 60, investment: 5000, loan: 300 });
+    expect(sum.totals).toMatchObject({ net: 30, investment: 5000, loan: 300 });
   });
   it('장부 요약은 읽기만 하고 판을 바꾸지 않는다 · 저장 왕복', () => {
     const s = game();

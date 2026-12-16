@@ -3748,21 +3748,13 @@
     },
     "teamLoss": {
       "value": {
-        "fixed": {
-          "opinion": 1,
-          "motivation": 2
-        },
-        "comeback_prep": {
-          "opinion": 1,
-          "motivation": 3
-        },
-        "comeback_live": {
-          "opinion": 2,
-          "motivation": 4
+        "practice": {
+          "opinion": 0,
+          "motivation": 1
         }
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 받으면 빠지는 팀 일정 종류별 팀 쪽 손해(여론 · 그날 팀 의욕). 합산해 돌려줌, 적용은 화면이 붙을 때"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C · Codex 검토(2026-12-16) — 값은 모두 가안(기획 검토 대기). 팀 고정 방송 · 컴백 일정은 비우는 길 자체가 없어 손해 값을 두지 않음. 자유 연습을 교체할 때만 팀 의욕 손해(합산해 돌려줌, 적용은 화면이 붙을 때)"
     },
     "declineClient": {
       "value": -1,
@@ -3937,11 +3929,10 @@
           "s4",
           "s5",
           "s6"
-        ],
-        "facilityBonusAt": 3
+        ]
       },
       "status": "가안",
-      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 사옥 단계 id 여섯(체급 번호 + 시설 수가 문턱 이상이면 한 칸 위). 표시 글 없음"
+      "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 사옥 단계 id 여섯(체급 번호 하나로만 정함 — Codex 검토 2026-12-16: 시설 구입과 사옥 승급 분리, 시설 수 가산 없음). 표시 글 없음"
     },
     "buyMinBalance": {
       "value": 0,

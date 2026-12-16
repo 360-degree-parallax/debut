@@ -6,6 +6,8 @@ import { serialize, exportSave } from '../src/core/save';
 import { decodeSlot, resumePoint, saveMeta, slotCount, slotKey } from '../src/core/save-slots';
 import { saveStore, slotNewer, slotStore } from '../src/ui/save-store';
 import { newStoryGame } from '../src/game';
+import { ensureActivity, markSeen, pendingActivity } from '../src/core/activity';
+import { applyEvent } from '../src/core/events';
 
 const fake = () => {
   const map = new Map<string, string>();
@@ -117,5 +119,59 @@ describe('06 saveMeta · resumePoint', () => {
     const s = game(2); s.week = { phase: 'summary' } as any;
     const st = slotStore(() => db); st.write(1, s);
     expect(resumePoint(st.read(1).state!)).toEqual(resumePoint(s));
+  });
+});
+
+describe('06 불러오기: 있던 장면으로 돌아가고 보상은 다시 안 준다', () => {
+  const withRank = () => {
+    const s = game(40);
+    const a = ensureActivity(s, R)!;
+    a.ranks.push({ cycle: 1, week: 1, day: 39, rank: 1, teams: 5, top: [], nominee: true, win: true, easy: false, words: {} as any, seen: false, music: 0 });
+    return s;
+  };
+  it('안 본 결과가 있던 저장은 불러오면 같은 결과 화면으로 돌아간다', () => {
+    const { db } = fake();
+    const st = slotStore(() => db);
+    const s = withRank();
+    st.write(1, s);
+    const back = st.read(1).state!;
+    expect(resumePoint(back)).toEqual({ kind: 'pending', what: 'rank' });
+    expect(pendingActivity(back)?.kind).toBe('rank');
+  });
+  it('이미 본 결과로 저장한 슬롯은 불러와도 다시 뜨지 않는다 · 두 번 불러도 같다', () => {
+    const { db } = fake();
+    const st = slotStore(() => db);
+    const s = withRank();
+    markSeen(s, 'rank');
+    st.write(1, s);
+    const one = st.read(1).state!, two = st.read(1).state!;
+    expect(resumePoint(one).kind).toBe('day');
+    expect(pendingActivity(one)).toBeNull();
+    expect(serialize(one)).toBe(serialize(two));
+    markSeen(one, 'rank'); markSeen(one, 'settle'); markSeen(one, 'award');
+    expect(serialize(one)).toBe(serialize(two));
+  });
+  it('이미 처리된 사건은 불러온 뒤 다시 적용해도 돈 · 기록이 늘지 않는다', () => {
+    const { db } = fake();
+    const st = slotStore(() => db);
+    const s = game(5);
+    const ev = { id: 'slot:test:reward', day: 5, minute: 0, kind: 'test', deltas: [{ kind: 'company' as const, key: 'balance' as const, by: 1000, cat: '시험' }], contacts: [], memories: [] };
+    expect(applyEvent(s, ev, R).applied).toBe(true);
+    st.write(2, s);
+    const back = st.read(2).state!;
+    const bal = back.company.balance, n = back.processed.length;
+    expect(applyEvent(back, ev, R).applied).toBe(false);
+    const again = st.read(2).state!;
+    expect(applyEvent(again, ev, R).applied).toBe(false);
+    expect([back.company.balance, back.processed.length]).toEqual([bal, n]);
+    expect(again.company.balance).toBe(bal);
+  });
+  it('불러오기는 슬롯 글을 바꾸지 않는다(읽기만)', () => {
+    const { db, map } = fake();
+    const st = slotStore(() => db);
+    st.write(3, withRank());
+    const raw = map.get(slotKey(3));
+    st.read(3); st.read(3);
+    expect(map.get(slotKey(3))).toBe(raw);
   });
 });

@@ -10,7 +10,13 @@ import type { GameState } from './model';
 const C = rules.managerCareer;
 export type Rank = 'manager' | 'senior' | 'chief';
 export interface CareerEntry { day: number; kind: 'start' | 'promote' | 'raise'; rank: Rank; salary: number }
-export interface CareerState { rank: Rank; salary: number; influence: number; delegated: string[]; history: CareerEntry[] }
+/** 월말 승진 자격 확인 기록. 있어야 승진 · 연봉 협상이 열림. */
+export interface CareerReview { month: number; to: Rank; promoted: boolean; negotiated: boolean }
+/**
+ * delegated = ⑦ 스태프 업무 맡기기(로드 · 트레이너 · 홍보 · 법무). DEC-104 「현장 매니저 고용」(못 가는 현장의 칸을 대신 맡는 새 직원)과는 별개 —
+ * 그 상태는 여기 없고(단계 7에서 따로), 맡기기는 멤버 일정 · 손패 칸을 바꾸지 않는다.
+ */
+export interface CareerState { rank: Rank; salary: number; influence: number; delegated: string[]; history: CareerEntry[]; review?: CareerReview }
 const RANKS = C.ranks.value as Rank[];
 
 export function ensureCareer(s: GameState): CareerState {
@@ -45,15 +51,33 @@ export function promotionCheck(s: GameState, R: Rules = RULES): PromotionCheck {
   return { to, ok: !missing.length, missing };
 }
 
-export function promote(s: GameState, R: Rules = RULES): boolean {
-  const chk = promotionCheck(s, R);
-  if (!chk.ok || !chk.to) return false;
+/**
+ * 월말 승진 자격 확인(월말 정산 훅에서 한 번). 같은 달에 두 번 불러도 처음 결과 그대로. 자격이 있으면 review를 남겨 승진 · 연봉 협상을 열고, 없으면 닫음.
+ * 자동 승진 없음(promote를 따로 불러야 함). month 기본 = 지금 날이 속한 달(1부터).
+ */
+export function monthEndReview(s: GameState, R: Rules = RULES, month = Math.floor(s.day / R.idol.monthDays) + 1): PromotionCheck {
   const c = ensureCareer(s);
+  const chk = promotionCheck(s, R);
+  if (c.review?.month === month) return { to: c.review.to, ok: true, missing: [] };
+  if (chk.ok && chk.to) c.review = { month, to: chk.to, promoted: false, negotiated: false };
+  else delete c.review;
+  return chk;
+}
+
+/** 승진: 월말 확인으로 자격이 열렸고 지금도 조건이 맞을 때만. */
+export function promote(s: GameState, R: Rules = RULES): boolean {
+  const c = ensureCareer(s);
+  const chk = promotionCheck(s, R);
+  if (!c.review || c.review.promoted || !chk.ok || !chk.to || chk.to !== c.review.to) return false;
   c.rank = chk.to;
   c.salary = Math.max(c.salary, C.salary.value[chk.to]);
   c.history.push({ day: s.day, kind: 'promote', rank: chk.to, salary: c.salary });
+  c.review.promoted = true;
   return true;
 }
+
+/** 연봉 협상이 열려 있는지: 월말 승진 자격 확인 뒤, 이번 확인에서 아직 협상 안 했을 때만. */
+export const canNegotiate = (s: GameState): boolean => !!s.career?.review && !s.career.review.negotiated;
 
 function influenceScore(s: GameState, R: Rules): number {
   const W = C.influence.value;
@@ -65,9 +89,10 @@ export const influenceBand = (s: GameState, R: Rules = RULES): number => C.influ
 /** 저장 칸의 영향력을 지금 값으로 맞춤(내부 값, 화면에 내지 않음). */
 export function refreshInfluence(s: GameState, R: Rules = RULES): void { ensureCareer(s).influence = Math.round(influenceScore(s, R)); }
 
-export type NegotiationStage = 'accepted' | 'partial' | 'refused' | 'offended';
+export type NegotiationStage = 'accepted' | 'partial' | 'refused' | 'offended' | 'closed';
 /** 월급을 askPercent(%) 올려 달라는 요구 → 결과 단계만. */
 export function negotiate(s: GameState, askPercent: number, R: Rules = RULES): NegotiationStage {
+  if (!canNegotiate(s)) return 'closed';
   const N = C.negotiation.value;
   const allowed = influenceScore(s, R) * N.percentPerInfluence;
   if (askPercent > N.offendedPercent) return 'offended';
@@ -78,6 +103,8 @@ export function negotiate(s: GameState, askPercent: number, R: Rules = RULES): N
 export function raiseSalary(s: GameState, askPercent: number, R: Rules = RULES): NegotiationStage {
   const stage = negotiate(s, askPercent, R);
   const c = ensureCareer(s);
+  if (stage === 'closed') return stage;
+  c.review!.negotiated = true; // 확인 한 번에 협상 한 번(결과가 거절 · 불쾌여도 소진)
   const pct = stage === 'accepted' ? askPercent : stage === 'partial' ? Math.floor(influenceScore(s, R) * C.negotiation.value.percentPerInfluence) : 0;
   if (pct > 0) { c.salary = Math.round(c.salary * (1 + pct / 100)); c.history.push({ day: s.day, kind: 'raise', rank: c.rank, salary: c.salary }); }
   return stage;
@@ -86,7 +113,7 @@ export function raiseSalary(s: GameState, askPercent: number, R: Rules = RULES):
 // ── 맡기기(⑦) ─────────────────────────────────────
 const MIN = C.delegation.value.minutes as Record<string, number>;
 export const delegableKinds = () => Object.keys(MIN);
-/** 맡길 수 있는 만큼(스태프 수)만 맡김. 이미 맡겼거나 모르는 일 · 자리 없음이면 false. */
+/** 스태프 업무 맡기기(DEC-104 현장 매니저와 별개, 멤버 일정은 안 바뀜). 맡길 수 있는 만큼(스태프 수)만 맡김. 이미 맡겼거나 모르는 일 · 자리 없음이면 false. */
 export function delegate(s: GameState, kind: string, R: Rules = RULES): boolean {
   const c = ensureCareer(s);
   if (!(kind in MIN) || c.delegated.includes(kind) || c.delegated.length >= staffCount(s)) return false;

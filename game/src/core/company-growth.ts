@@ -3,6 +3,7 @@
 // 나머지는 순수 조회. 기존 흐름에서 부르지 않는다. 장부 요약은 ledger · ops.history · CycleRecord를 읽기만 하고 새 장부를 만들지 않는다.
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
+import { FINANCE_IN } from './company';
 import { applyEvent } from './events';
 import type { GameState } from './model';
 
@@ -49,29 +50,37 @@ export const studioTimeMult = (s: GameState): number => 1 + (facilityCount(s, 'b
 /** 매니저 하루 기력에 더하는 값. */
 export const energyBonus = (s: GameState): number => staffCount(s) * E.energyPerStaff;
 
-/** 사옥 단계 id: 체급 번호 + (시설 수가 문턱 이상이면 한 칸 위). 표시 글 없음. */
+/**
+ * 사옥 단계 id = 회사 체급만(실제로 확정된 체급 오름). 시설을 사도 사옥은 안 바뀌고, 사옥 승급은 체급 오름으로만 일어남.
+ * 시설 구입(buyFacility)과 사옥 단계는 서로 영향 없음. 표시 글 없음.
+ */
 export function officeStage(s: GameState, R: Rules = RULES): string {
   const O = C.office.value;
   const t = Math.max(0, R.company.tiers.indexOf(s.company.tier));
-  const up = facilitiesOf(s).length >= O.facilityBonusAt ? 1 : 0;
-  return O.stages[Math.min(O.stages.length - 1, t + up)]!;
+  return O.stages[Math.min(O.stages.length - 1, t)]!;
 }
 
 export interface CompanySummary {
-  /** 월말 손익(ops.history 그대로) */
-  months: { month: number; income: number; spend: number; net: number }[];
+  /** 월말 손익. income · net은 영업(번 돈)만 — 투자 · 대출로 들어온 돈은 따로(investment · loan) */
+  months: { month: number; income: number; spend: number; net: number; investment: number; loan: number }[];
   /** 컴백(활동 순환)별 제작비 · 매출 · 차액(CycleRecord) */
   comebacks: { cycle: number; comeback: number; production: number; revenue: number; net: number }[];
   invested: boolean;
-  totals: { net: number; production: number; revenue: number };
+  /** net = 영업이익 합(투자 · 대출 제외). investment · loan = 들어온 돈 합(영업이익에 안 섞음) */
+  totals: { net: number; production: number; revenue: number; investment: number; loan: number };
 }
-/** 장부 요약: 읽기만 함. 새 장부 없음. */
+/** 장부 요약: 읽기만 함. 새 장부 없음. 투자 유입은 영업이익과 분리해서 돌려줌. */
 export function companySummary(s: GameState): CompanySummary {
   const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
-  const months = (s.ops?.history ?? []).map((h) => ({ month: h.month, income: sum(h.income), spend: sum(h.spend), net: h.net }));
+  const [LOAN, INVEST] = FINANCE_IN;
+  const months = (s.ops?.history ?? []).map((h) => {
+    const loan = h.income[LOAN!] ?? 0, investment = h.income[INVEST!] ?? 0;
+    return { month: h.month, income: sum(h.income) - loan - investment, spend: sum(h.spend), net: h.net, investment, loan };
+  });
   const comebacks = (s.activity?.records ?? []).map((r) => ({ cycle: r.cycle, comeback: r.comeback, production: r.production, revenue: r.revenue, net: r.revenue - r.production }));
+  const add = (k: 'net' | 'investment' | 'loan') => months.reduce((a, m) => a + m[k], 0);
   return {
     months, comebacks, invested: !!s.ops?.invested,
-    totals: { net: months.reduce((a, m) => a + m.net, 0), production: comebacks.reduce((a, c) => a + c.production, 0), revenue: comebacks.reduce((a, c) => a + c.revenue, 0) },
+    totals: { net: add('net'), production: comebacks.reduce((a, c) => a + c.production, 0), revenue: comebacks.reduce((a, c) => a + c.revenue, 0), investment: add('investment'), loan: add('loan') },
   };
 }
