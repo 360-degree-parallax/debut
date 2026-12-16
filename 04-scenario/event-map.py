@@ -318,7 +318,29 @@ for r in rows:
 assert all(index[k]['offset']==v for k,v in offsets.items())
 assert {r['id'] for r in rows if r['group'] in ('야간','조합극')}=={x['id'] for f in ('duo','studio-events') for x in read(f)}
 assert not any(r['id'].startswith('OTR-') for r in rows)
-db=dict(version=2,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+# 한 항목당 대표 유형 하나. 미분류·중복·삭제된 ID를 기본값으로 덮지 않는다.
+def unique_keys(pairs):
+    obj={}
+    for k,v in pairs:
+        if k in obj:raise ValueError('중복된 분류 키 '+k)
+        obj[k]=v
+    return obj
+
+catalog=json.loads((base/'event-types.json').read_text(encoding='utf8'),object_pairs_hook=unique_keys)
+types=catalog['types']
+if set(types)!=set('MAIN PERSONAL UNIT BOND PROMISE TRAINING CAREER MANAGEMENT CRISIS DAILY CALENDAR MILESTONE'.split()):
+    raise ValueError('확정된 12개 유형을 확인하세요')
+by_id=catalog['byId']
+if set(index)!=set(by_id):
+    raise ValueError(f'미분류 {sorted(index.keys()-by_id.keys())} · 원본 없음 {sorted(by_id.keys()-index.keys())}')
+for r in rows:
+    code=by_id[r['id']]
+    primary,_,sub=code.partition('-')
+    if primary not in types or sub not in types[primary]['subtypes']:
+        raise ValueError(f"유형 오류 {r['id']} {code}")
+    r.update(type=primary,subtype=code)
+print({t:sum(r['type']==t for r in rows) for t in types})
+db=dict(version=3,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
 raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
 template=(base/'event-map-view.html.in').read_text().rstrip()
 assert template.count('DATAHERE')==1
