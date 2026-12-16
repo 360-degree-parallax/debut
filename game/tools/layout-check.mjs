@@ -1500,7 +1500,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
   }
   await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤)' : '출석 체크(출석 뒤 표시 안 맞음)');
-  if (await page.locator('.sh-att .sh-dm').count() !== 2) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
+  if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1 || !await page.locator('.sh-att .op-replay').count() || !await page.locator('.op-receipt[open] .op-total').count()) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
   if(await page.locator(".op-ok").count()){await page.locator(".op-ok").click();await page.locator(".op-ok").waitFor({state:"detached"});}
   await shopTap('출석 체크 뒤');
   await page.locator('.sh-back').click(); // 「SHOP으로」

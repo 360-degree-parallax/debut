@@ -32,7 +32,7 @@ export interface WalletRules {
 }
 
 export type LogKind = 'story' | 'storyPaid' | 'chat' | 'chatFree' | 'unlock' | 'spend' | 'spendChat' | 'attend' | 'pass';
-export interface WalletLog { at: string; kind: LogKind; amount: number; why: string }
+export interface WalletLog { attendanceBefore?: number; at: string; kind: LogKind; amount: number; why: string }
 export interface Attend { month: string; days: number[]; last: string | null; streak: number }
 export interface Wallet {
   version: 2;
@@ -75,7 +75,7 @@ export const weekdayOf = (y: number, m: number, d: number) => new Date(Date.UTC(
 const dayNo = (date: string) => { const { y, m, d } = parts(date); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 
 function note(w: Wallet, R: WalletRules, at: string, kind: LogKind, amount: number, why: string) {
-  w.log.push({ at, kind, amount, why });
+  w.log.push({ at, kind, amount, why, ...(kind === 'attend' ? {attendanceBefore:chatTotal(w)-amount} : {}) });
   if (w.log.length > R.logMax) w.log.splice(0, w.log.length - R.logMax);
 }
 
