@@ -86,7 +86,7 @@ it('주말 약속은 편성된 칸만 표시하고 저장된 주간표는 유지
 });
 it('280턴과 107주를 같은 748일 성과표와 총 기본 XP로 환산해 비교한다',()=>{
   const c=R.groupLevel, days=c.prepDays+c.months*R.idol.monthDays;
-  const runs=(turns:number,seed:number)=>{
+  const runs=(turns:number,seed:number,cap:number)=>{
     let bonus=0,peak=0,r=seed;
     for(let d=1;d<=days;d++){
       // 민감도 확인용 합성 표본. 게임 성공률이나 실제 밸런스 규칙에 넣지 않는다.
@@ -94,12 +94,13 @@ it('280턴과 107주를 같은 748일 성과표와 총 기본 XP로 환산해 �
       const x=r/4294967296;
       peak=Math.max(peak,x<.01?c.great:x<.045?c.success:0);
       if(Math.floor(d*turns/days)>Math.floor((d-1)*turns/days)){
-        bonus+=Math.min(peak,c.base*c.bonusPercent/100);
+        bonus+=Math.min(peak,Math.floor(c.base*cap/100));
         peak=0;
       }
     }
     return c.totalTurns*c.base+bonus>=c.thresholds.at(-1)!;
   };
-  const rates=[c.totalTurns,107].map(n=>Array.from({length:48},(_,i)=>runs(n,i+1)).filter(Boolean).length);
-  expect(rates).toEqual([20,19]);
+  const rates=(cap:number)=>[c.totalTurns,107].map(n=>Array.from({length:48},(_,i)=>runs(n,i+1,cap)).filter(Boolean).length);
+  expect(rates(30)).toEqual([20,19]); // DEC-170 이전 비교군
+  expect(rates(c.bonusPercent)).toEqual([0,0]); // 현행 10% 상한
 });

@@ -18,7 +18,7 @@ export const PhotoGlyph = () => (
 );
 
 /** 멤버 밖 사람 얼굴(LINK 인장, 사용자 2026-12-13) */
-const NPC_FACE: Record<string, string> = { ceo: 'roster/pixel/npc-bust/ceo/neutral.webp' };
+export const NPC_FACE: Record<string, string> = { ceo: 'roster/pixel/npc-bust/ceo/neutral.webp' };
 
 /** 둥근 칸. who = 멤버 id면 멤버 색 · 사진 / 아니면 중립 색 + 바깥 · 단톡 모양. ring = 프로필 바뀜 고리(멤버 색). */
 export function Pfp({ link, who, photo, kind = 'member', ring, size = 44, label, name }: { link?: boolean; who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string; name?: string }) {

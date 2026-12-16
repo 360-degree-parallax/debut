@@ -1,3 +1,5 @@
+import {StudioEvent} from './WorkSummary';
+import {DuoResult} from './Duo';
 import {WeeklyRecord} from './WeeklyRecord';
 import { tryStartDay } from './vigor-store';
 import { GroupLevel } from './GroupLevel';
@@ -204,6 +206,9 @@ function Paused({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
 function Summary({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
   return (
     <>
+      {[...new Set(s.duo?.filter(e=>w.days.includes(e.day)).map(e=>e.event))].map(event=>
+        <DuoResult key={event} s={s} event={event}/>)}
+      <StudioEvent s={s} run={run} weekly/>
       {w.summary!.map((sec) => (
         <div key={sec.key} class="card">
           <b>{sec.title}</b>

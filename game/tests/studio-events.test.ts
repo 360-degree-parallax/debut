@@ -1,3 +1,4 @@
+import {nightDays} from '../src/core/career-scenes';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
@@ -20,6 +21,16 @@ import {catalog,candidates,selectStory,openStory,answerStory,limits,tonight} fro
 import {taskDef} from '../src/core/tasks';
 type Row=StudioState['receipts'][number];
 const base=start(14);
+// 기존 원고·참여자 검사는 첫 공개가 가능한 구간에서 실행한다.
+function period(s:typeof base,id:string){
+ if(nightDays[id]===undefined)return s;
+ const w=s.studio!;
+ s.company.debutDay=83;
+ s.day+=665;
+ w.started=w.day=s.day;w.week=Math.floor(s.day/7);
+ for(const r of w.receipts)r.day=s.day;
+ return s;
+}
 function night(day=14,task='practice_group',members:string[]=[],approach='routine'){
  const s=structuredClone(base);s.day=day;s.phase='night';
  const w=s.studio!;w.week=Math.floor(day/7);w.started=w.day=day;
@@ -52,7 +63,7 @@ for(const def of catalog)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 �
  const task=def.tasks[0]!,t=taskDef(task)!;
  expect(t).toBeDefined();
  const ids=base.members.map(m=>m.id).sort(a=>a===def.lead?-1:1).slice(0,t.arity);
- const s=night(14,task,ids,def.approach??t.approaches[0]!.id);
+ const s=period(night(14,task,ids,def.approach??t.approaches[0]!.id),def.id);
  if(def.trust)s.rel.mgr.T02!.high={rapport:true,chemi:false};
  if(def.clip)s.studio!.receipts[0]!.note='네 명 합동 촬영 완료';
  if(def.public)s.feed={posts:[{kind:'official',at:1}]} as typeof s.feed;
@@ -60,7 +71,7 @@ for(const def of catalog)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 �
  expect(e?.options).toHaveLength(2);s.studio!.stories=[e];
  expect(answerStory(s,e.id,e.source,n)).toBe(true);
  expect(tonight(s)?.options?.[n]?.result).toBeTruthy();
- const back=14+Math.max(2,(def.options[n] as {delay?:number}).delay??0);
+ const back=s.day+Math.max(2,(def.options[n] as {delay?:number}).delay??0);
  const w=s.studio!;w.started=w.day=s.day=back;w.receipts=[{...w.receipts[0]!,day:back,id:'second'}];
  const after=openStory(s,R)!;
  expect(after.parent).toBe(def.id);expect(after.body).toBe(def.options[n]!.later);
@@ -99,13 +110,14 @@ for(const [i,p] of ST.pairs.entries())it('조합 '+i+' 동시 참여·휴가·�
 it('100개 시드 × 12주 정산 추첨 · 중복과 상한 검사',()=>{
  const counts=new Map<string,number>();
  let max=0,total=0;
- for(let seed=0;seed<100;seed++){
+ for(const post of [false,true])for(let seed=0;seed<100;seed++){
   const s=night(),w=s.studio!;w.mission!.slate.seed=seed;
+  if(post)s.company.debutDay=83;
   if(seed%2)s.feed={posts:[{kind:'official',at:1}]} as typeof s.feed;
   for(let week=2;week<14;week++){
-   w.week=week;
+   w.week=week+(post?94:0);
    for(let d=0;d<5;d++){
-    const day=week*7+d;s.day=w.started=w.day=day;
+    const day=w.week*7+d;s.day=w.started=w.day=day;
     const def=catalog[(seed+week*5+d)%catalog.length]!;
     const task=def.tasks[0]!,t=taskDef(task)!;
     const members=s.members.map(m=>m.id).sort(a=>a===def.lead?-1:1).slice(0,t.arity);
@@ -115,7 +127,7 @@ it('100개 시드 × 12주 정산 추첨 · 중복과 상한 검사',()=>{
     if(e.options)answerStory(s,e.id,e.source,seed%2);
     counts.set(e.id,(counts.get(e.id)??0)+1);total++;
    }
-   const rows=(w.stories??[]).filter(e=>Math.floor(e.day/7)===week);
+   const rows=(w.stories??[]).filter(e=>Math.floor(e.day/7)===w.week);
    max=Math.max(max,rows.length);
    expect(rows.length).toBeLessThanOrEqual(limits.weekly);
    expect(rows.filter(e=>e.options).length).toBeLessThanOrEqual(limits.choices);
@@ -195,15 +207,15 @@ for(const [id,task,mode,other] of [
  ['W14','sched_coord','consult','notify'],
  ['W15','pr_fan','live','qna'],
 ] as const)it(id+' 업무 방식과 답변한 당사자가 모두 맞아야 재회한다',()=>{
- const first=night(14,task,['T02'],mode);
+ const first=period(night(14,task,['T02'],mode),id);
  const scene=candidates(first,R).find(x=>x.id===id)!;
  expect(scene.cast).toEqual(['T02']);
- expect(candidates(night(14,task,['T02'],other),R).some(x=>x.id===id)).toBe(false);
+ expect(candidates(period(night(14,task,['T02'],other),id),R).some(x=>x.id===id)).toBe(false);
  first.studio!.stories=[scene];
  expect(answerStory(first,id,scene.source,1)).toBe(true);
  const saved=deserialize(serialize(first));
  function again(member:string,approach:string){
-   const s=night(16,task,[member],approach);
+   const s=period(night(16,task,[member],approach),id);
    s.studio!.stories=saved.studio!.stories;
    return candidates(s,R).find(x=>x.parent===id);
  }
@@ -250,8 +262,8 @@ const plan:Record<string,{who:string[];tier:string}>={
  '숙15':{who:['T01','T02'],tier:'P1'},'숙16':{who:['T01','T03'],tier:'P2'},'숙17':{who:['T01','T20'],tier:'P0'},
  '숙18':{who:['T02','T03'],tier:'P1'},'숙19':{who:['T02','T20'],tier:'P0'},'숙20':{who:['T03','T20'],tier:'P2'},
 };
-function dormNight(day:number,drop:string[]=[],task='rest_dorm',approach='dorm'){
- const s=night(day,task,[],approach);
+function dormNight(id:string,day:number,drop:string[]=[],task='rest_dorm',approach='dorm'){
+ const s=period(night(day,task,[],approach),id);
  s.members=s.members.filter(m=>!drop.includes(m.id));
  return s;
 }
@@ -285,7 +297,7 @@ it('기존 W04와 W01~W15는 그대로 두고 숙소 편은 따로 둔다',()=>{
 it('참여 조건: 공통은 넷, 개인은 당사자, 조합은 두 명 모두가 숙소 휴식에 있어야 열린다',()=>{
  for(const [key,{who}] of Object.entries(plan)){
   const id=dorm[key]!,def=catalog.find(d=>d.id===id)!;
-  const open=(drop:string[],task?:string,approach?:string)=>candidates(dormNight(14,drop,task,approach),R).some(e=>e.id===id);
+  const open=(drop:string[],task?:string,approach?:string)=>candidates(dormNight(id,14,drop,task,approach),R).some(e=>e.id===id);
   expect(open([]),id).toBe(true);
   // 필요한 사람이 한 명이라도 빠지면 열리지 않는다
   for(const m of who)expect(open([m]),id+' − '+m).toBe(false);
@@ -299,7 +311,7 @@ it('참여 조건: 공통은 넷, 개인은 당사자, 조합은 두 명 모두�
   // 개인 편은 lead가 당사자, 공통·조합 편은 lead 없이 cast로 모두를 요구한다(조합이 한 사람의 출연 횟수로 세어지지 않게)
   if(who.length===1){expect(def.lead).toBe(who[0]);expect(def.cast).toBeUndefined();}
   else{expect(def.lead).toBeUndefined();expect(def.cast).toEqual(who);}
-  const e=candidates(dormNight(14),R).find(x=>x.id===id)!;
+  const e=candidates(dormNight(id,14),R).find(x=>x.id===id)!;
   expect(e.cast).toEqual(base.members.map(m=>m.id));
  }
 });
@@ -312,22 +324,22 @@ it('재회 지연 일수는 시간이 걸리는 갈래에만 있고 그 전에�
  for(const [id,pair] of Object.entries(delays))for(const n of [0,1]){
   const need=pair[n]!;
   if(need<=1)continue;
-  const first=dormNight(14);
+  const first=dormNight(id,14);
   const e=candidates(first,R).find(x=>x.id===id)!;first.studio!.stories=[e];
   expect(answerStory(first,id,e.source,n)).toBe(true);
   const saved=deserialize(serialize(first)).studio!.stories;
   for(const day of [16,14+need-1]){
    if(day>=14+need)continue;
-   const s=dormNight(day);s.studio!.stories=structuredClone(saved);
+   const s=dormNight(id,day);s.studio!.stories=structuredClone(saved);
    expect(candidates(s,R).some(x=>x.parent===id),id+'/'+n+' day '+day).toBe(false);
   }
-  const ok=dormNight(14+need);ok.studio!.stories=structuredClone(saved);
+  const ok=dormNight(id,14+need);ok.studio!.stories=structuredClone(saved);
   expect(candidates(ok,R).find(x=>x.parent===id)?.body,id+'/'+n).toBe(e.options![n]!.later);
  }
 });
 for(const def of dormDefs)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 반응 · 저장 뒤 재회 · 다시 읽기에서 당시 선택 유지',()=>{
  const gap=Math.max(2,(def.options[n] as {delay?:number}).delay??0);
- const s=dormNight(14);
+ const s=dormNight(def.id,14);
  const e=candidates(s,R).find(x=>x.id===def.id)!;
  expect(e.body).toBe(def.body);
  s.studio!.stories=[e];
@@ -338,25 +350,25 @@ for(const def of dormDefs)for(const n of [0,1])it(def.id+' 선택 '+n+' 즉시 �
  const old=tonight(saved)!;
  expect(old.answer).toBe(n);expect(old.body).toBe(def.body);expect(old.options![n]!.result).toBe(def.options[n]!.result);
  old.options![n]!.later='저장 당시의 뒷일';old.options![1-n]!.later='다른 갈래의 뒷일';
- const next=dormNight(14+gap);next.studio!.stories=deserialize(serialize(saved)).studio!.stories;
+ const next=dormNight(def.id,14+gap);next.studio!.stories=deserialize(serialize(saved)).studio!.stories;
  const after=openStory(next,R)!;
  expect(after.id).toBe(def.id+'/after');expect(after.parent).toBe(def.id);
  expect(after.body).toBe('저장 당시의 뒷일');expect(after.options).toBeUndefined();
  // 다른 갈래의 뒷일은 나오지 않고, 같은 사건은 되풀이되지 않는다
  expect(after.body).not.toBe(def.options[1-n]!.later);
- const again=dormNight(14+gap+2);again.studio!.stories=next.studio!.stories;
+ const again=dormNight(def.id,14+gap+2);again.studio!.stories=next.studio!.stories;
  expect(candidates(again,R).some(x=>x.id===def.id||x.id===def.id+'/after')).toBe(false);
  // 재회도 당시 인원이 그대로여야 한다
- const other=dormNight(14+gap,['T20']);other.studio!.stories=deserialize(serialize(saved)).studio!.stories;
+ const other=dormNight(def.id,14+gap,['T20']);other.studio!.stories=deserialize(serialize(saved)).studio!.stories;
  expect(candidates(other,R).some(x=>x.parent===def.id)).toBe(false);
  // 실제 원고의 뒷일(저장 전 상태) 그대로 연결되는지
- const real=dormNight(14+gap);real.studio!.stories=[{...structuredClone(e),answer:n}];
+ const real=dormNight(def.id,14+gap);real.studio!.stories=[{...structuredClone(e),answer:n}];
  expect(openStory(real,R)?.body).toBe(def.options[n]!.later);
 });
-it('숙소 휴식 밤에는 W04와 숙소 20편이 모두 후보에 오르고 100개 시드에서 각각 뽑힌다',()=>{
+it('데뷔 전후 숙소 휴식에서 W04와 숙소 20편이 각 시기에 뽑힌다',()=>{
  const counts=new Map<string,number>();
- for(let seed=0;seed<400;seed++){
-  const s=dormNight(14+seed%3*7);s.studio!.mission!.slate.seed=seed;s.studio!.week=Math.floor(s.day/7);
+ for(const era of ['W04','W16'])for(let seed=0;seed<400;seed++){
+  const s=dormNight(era,14+seed%3*7);s.studio!.mission!.slate.seed=seed;s.studio!.week=Math.floor(s.day/7);
   const e=openStory(s,R);if(!e)continue;
   counts.set(e.id,(counts.get(e.id)??0)+1);
  }

@@ -31,8 +31,10 @@ import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
 import shopUi from '../../data/shop-ui.json';
-import { attendBadge, useWallet } from './wallet-store';
+import { attendBadge, pendingReward, useWallet } from './wallet-store';
+import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
+import { rewardAlertsOn, useShellRequest } from './shell-nav';
 import { VigorChip } from './VigorGate';
 
 import './home.css';
@@ -76,19 +78,30 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
-/** HOME 윗줄 SHOP(POST 통합 인계): 가방 아이콘 + 오늘 출석 전이면 점. 누르면 독립 SHOP 화면(Storefront). */
-function ShopBtn() {
-  const pending = attendBadge(useWallet());
+/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · 수첩 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
+function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
+  const pending = alert && !!attendBadge(useWallet());
   return (
-    <button type="button" class="hm-shop" data-home-shop aria-label={pending ? '스토어 · 출석 가능' : '스토어'} onClick={() => requestMePage('shop')}>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4" /></svg>
-      스토어{pending && <i />}
+    <button type="button" class="hm-menu" data-home-menu aria-haspopup="dialog" aria-label={pending ? '전체 메뉴 · 오늘 받을 보상' : '전체 메뉴'} onClick={onMenu}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      메뉴{pending && <i />}
     </button>
   );
 }
 
-export function HomeHeader({s,res,onNote,onRes,inNote}: {
-  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; inNote:boolean;
+/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 달력. 다 받았거나 튜토리얼 중이면 안 보임. */
+function RewardNotice({ s }: { s: GameState }) {
+  const n = pendingReward(useWallet());
+  if (!n || !rewardAlertsOn(s)) return null;
+  return (
+    <button type="button" class="hm-reward fl-surface" data-home-reward onClick={() => requestMePage('attend')}>
+      <GiftIcon /><span>오늘 받을 보상</span><b>+{n}장</b><span aria-hidden="true">›</span>
+    </button>
+  );
+}
+
+export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
+  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; onMenu:()=>void; inNote:boolean;
 }) {
   const level=headerLevel(s,R);
   const wd = WD[weekday(s.day, calOf(s,F))];
@@ -96,7 +109,7 @@ export function HomeHeader({s,res,onNote,onRes,inNote}: {
     <header class="sbar hm-head ux-head">
       <div class="hm-top">
         <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
-        <ShopBtn />
+        <MenuBtn onMenu={onMenu} alert={rewardAlertsOn(s)} />
         <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
           <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
         </button>
@@ -270,6 +283,8 @@ export interface HomeScreenProps {
   /** 제안을 일정에 넣을 때 막는 이유(빈 글이면 넣을 수 있음) · 넣기(실패하면 이유) */
   problem: (hero: HeroView) => string;
   accept: (hero: HeroView) => string | null;
+  /** 길어서 오늘 연습을 빼야 들어갈 때의 확인 글(없으면 보통 확인). */
+  drop?: (hero: HeroView) => { title: string; body: string; ok: string; cancel: string } | null;
   /** 홈 아래에 붙는 것(안내 줄 · 링크 · 결과 등) */
   top?: ComponentChildren; bottom?: ComponentChildren;
   /** 아침 브리핑 줄 · 새로 열림 줄 */
@@ -280,13 +295,18 @@ export interface HomeScreenProps {
 
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
-  const [view, setView] = useState<HomeView>(null);
+  const weekFirst=!!p.weekly&&!!p.openWeek;
+  const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);
   const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
-  useEffect(() => {
-    const resume=p.openWeek||(s.day===2&&s.firstWeek08?.day3==='plan')||(s.day===1&&s.firstWeek08?.day2==='plan')||s.firstWeek08 && s.day===0 && s.studio?.day===s.day && s.studio.jobs.length && s.studio.started!==s.day;
-    setView(resume ? {t:'weekly'} : null); setSheet(null); setErr(''); }, [s.day,s.firstWeek08?.day3]); // 날이 바뀌면 홈으로
+  // 처음 들어올 때만 연다. 직접 HOME으로 돌아간 뒤에는 편성 변경으로 다시 열지 않는다.
+  useLayoutEffect(() => {
+    setView(weekFirst?{t:'weekly'}:null);
+    setSheet(null);
+    setErr('');
+  }, [s.day,weekFirst,s.firstWeek08?.day2,s.firstWeek08?.day3]);
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
+  useShellRequest(['weekly'],()=>{ if(p.weekly) { setSheet(null); setView({t:'weekly'}); } }); // 전체 메뉴 「주간표」
   const back = () => { setView(null); setErr(''); };
   const homeScroll = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
@@ -313,15 +333,16 @@ export function HomeScreen(p: HomeScreenProps) {
           </button>:<HeroCard hero={hero} onOpen={openHero} />;
   const openSlot=p.onSlot ?? ((x:SchedSlot) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }));
   const multi=slots.find(x=>x.slot===sheet);
+  const dropAsk=sheet==='put'?p.drop?.(hero):null;
   const sheetEl = multi?<Sheet label={multi.name+' 일정'} onClose={()=>setSheet(null)}>
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet label={HT.confirm.title} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? '')}</p>
+      <Sheet label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{err || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
-          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{HT.confirm.cancel}</button>
-          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{HT.confirm.ok}</button>
+          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
+          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? HT.confirm.ok}</button>
         </div>
       </Sheet>
     ) : null;
@@ -346,6 +367,7 @@ export function HomeScreen(p: HomeScreenProps) {
       <>
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
+          <RewardNotice s={s} />
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {p.room?<HomeRoom key={s.day} s={s} {...p.room} paused={p.room.paused||!!sheet} slots={slots} weekly={()=>setView({t:'weekly'})} open={openSlot}

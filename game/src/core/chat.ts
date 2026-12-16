@@ -790,6 +790,15 @@ export function seenProfile(st: GameState, id: string): void {
   if (p) p.seen = true;
 }
 
+/** 잡연락(광고)을 지움. 저장 상태에서 빼므로 다시 불러와도 되살아나지 않고, 친구에도 들어가지 않음. 지운 수를 돌려줌. */
+export function dismissJunk(st: GameState): number {
+  const ch = st.chat;
+  if (!ch) return 0;
+  const before = ch.threads.length;
+  ch.threads = ch.threads.filter((t) => t.room !== 'junk');
+  return before - ch.threads.length;
+}
+
 /** 방을 열면 도착한 것을 읽음으로. 프로필 점도 지움. */
 export function readRoom(st: GameState, room: string): void {
   const ch = ensureChat(st);

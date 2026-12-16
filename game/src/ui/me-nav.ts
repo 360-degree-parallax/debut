@@ -1,7 +1,7 @@
-// 상점과 출석은 독립 화면으로 열고 이전 탭을 유지한다.
+// STORE 탭의 상점 · 출석 요청 신호. 첫 접속 때 출석 창이 저절로 뜨던 규칙은 없앴다(2026-12-16 사용자 확정: 하단 STORE 점 + HOME 「오늘 받을 보상」 안내만).
 import { useEffect } from 'preact/hooks';
 
-export type MeOpen = 'attend' | 'shop';
+export type MeOpen = 'attend' | 'shop' | 'tickets';
 let pending: MeOpen | null = null;
 const subs = new Set<() => void>();
 
@@ -13,10 +13,3 @@ export function takeMeRequest(): MeOpen | null { const p = pending; pending = nu
 export function useMeRequest(fn: () => void): void {
   useEffect(() => { subs.add(fn); if (pending) fn(); return () => { subs.delete(fn); }; }, []);
 }
-
-/** 오늘 출석 팝업을 이미 띄웠나(기기 하루 한 번, localStorage `debut-attend-shown`). */
-const SHOWN_KEY = 'debut-attend-shown';
-export const attendPopShown = (today: string, store: Pick<Storage, 'getItem'> | null): boolean => { try { return store?.getItem(SHOWN_KEY) === today; } catch { return false; } };
-export function markAttendPop(today: string, store: Pick<Storage, 'setItem'> | null): void { try { store?.setItem(SHOWN_KEY, today); } catch { /* 저장 못 하면 이번 창에서만 */ } }
-/** 자동 시험(webdriver)에서는 `?attendpop`이 있을 때만 띄움. */
-export const attendPopAllowed = (webdriver: boolean, search: string): boolean => !webdriver || new URLSearchParams(search).has('attendpop');

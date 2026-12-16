@@ -1,3 +1,4 @@
+import {BuzzClip} from './PublicMotion';
 // 결과 카드 본문(DEC-135 P2): 위에 큰 도장(등급) + 멤버 그림 위 큰 +N → 효과 한 줄 → 나머지 자세히는 접음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 성공 확률)은 Change에 없으므로 여기서도 그리지 않음.
 import { points } from '../core/points';
@@ -91,10 +92,12 @@ export function ResultTop({ c, s }: { c: ResultCard; s: GameState }) {
 
 /** 결과 본문: 큰 요약 → 효과 한 줄 → 접힌 자세히(변화 전부 · 관계 줄). */
 export function ResultBody({ c, s }: { c: ResultCard; s: GameState }) {
+  const ending=s.endingRecords?.find(e=>e.day===c.day&&e.aired&&/^d[0-9]+:act_(live|prerec)\./.test(c.id));
   const hasMore = c.changes.length > 0 || !!c.combo || c.relationNotes.length > 0;
   return (
     <div class="rc-body rc2">
       <ResultTop c={c} s={s} />
+      {ending&&<div class="bz-body ep-outcome"><BuzzClip clip={{kind:"stage",shot:ending.shot,ids:ending.aired==="duo"?["T20","T02"]:["T20"]}}/><b>{ending.aired==="duo"?"준희 · 태건 두 사람 엔딩":ending.kind==="duo"&&ending.ok?"리허설 완료 · 본방은 준희 단독":"준희 단독 엔딩"}</b></div>}
       <p class="rs-text">{c.text}</p>
       {hasMore && (
         <details class="ch-more rs-more">

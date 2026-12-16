@@ -1,5 +1,5 @@
 // AI 자유 대화 입력줄(DEC-148 ④) + AI 말풍선 꼬리표(AI · 신고). LINK 멤버 방 맨 아래. 답은 가짜(core/aichat-mock) — 글은 data/aichat-ui.json(자리글, Codex).
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import uiJson from '../../data/aichat-ui.json';
 import { aiGate, sendAi } from '../core/aichat';
 import { chatTotal } from '../core/wallet';
@@ -7,6 +7,7 @@ import { R } from '../game';
 import type { GameState } from '../core/model';
 import { addReport, isReported } from './aichat-store';
 import { TypingDots } from './fx-bits';
+import { isCommitEnter } from './link-drafts';
 import { commit, todayStr, useWallet } from './wallet-store';
 
 export const AI_UI = uiJson as unknown as {
@@ -35,13 +36,15 @@ export function AiChatBar({ s, run, room, aiOn, idle, plus, open, onSent }: { s:
   const w = useWallet();
   const [text, setText] = useState('');
   const [warn, setWarn] = useState<string | null>(null);
+  const busy = useRef(false);
   const gate = aiGate(w, R.aiChat);
   const showField = aiOn && (idle || !!plus); // 답할 대본 선택지가 있으면(idle 아님 + ＋ 없음) 입력줄 전체를 숨김
   if (!showField && !plus) return null;
   const U = AI_UI.ui;
   const send = (e: Event) => {
     e.preventDefault();
-    if (!idle) return;
+    if (!idle || busy.current) return;
+    busy.current = true; queueMicrotask(() => { busy.current = false; });
     let res: ReturnType<typeof sendAi> | null = null;
     commit((x) => { run((st) => { res = sendAi(st, x, room, text, todayStr(), R); }); });
     const r = res as ReturnType<typeof sendAi> | null;
@@ -60,7 +63,7 @@ export function AiChatBar({ s, run, room, aiOn, idle, plus, open, onSent }: { s:
   else if (gate === 'tickets') {
     field = <input class="chat-ai-input" type="text" disabled placeholder={AI_UI.empty.need} aria-label={AI_UI.empty.need} />;
     note = <button type="button" class="chat-ai-chip" onClick={() => open('attend')}>{AI_UI.empty.attend}</button>;
-  } else field = <input class="chat-ai-input" type="text" value={text} disabled={!idle} placeholder={idle ? U.placeholder : U.typing} aria-label={U.placeholder} autocomplete="off" onInput={(e) => { setText((e.target as HTMLInputElement).value); setWarn(null); }} />;
+  } else field = <input class="chat-ai-input" type="text" value={text} disabled={!idle} placeholder={idle ? U.placeholder : U.typing} aria-label={U.placeholder} autocomplete="off" onKeyDown={(e) => { if (e.key === 'Enter' && !isCommitEnter(e)) e.preventDefault(); }} onInput={(e) => { setText((e.target as HTMLInputElement).value); setWarn(null); }} />;
   const ok = gate === 'ok';
   return (
     <form class="chat-ai chat-composer" onSubmit={send}>

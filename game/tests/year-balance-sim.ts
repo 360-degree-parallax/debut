@@ -151,7 +151,8 @@ function scanRanges(st: GameState, out: string[]): void {
   if (!Number.isFinite(st.company.balance)) out.push(`company.balance=${st.company.balance}`);
 }
 
-type Ctx = { st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[]; dormDay: number };
+type GrowthPolicy = 'focus' | 'field';
+type Ctx = { policy?: GrowthPolicy; st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[]; dormDay: number };
 
 // ── 보조: 칸 고르기 ───────────────────────────────────────
 const tiredNow = (st: GameState) => {
@@ -202,6 +203,9 @@ function planFor(ctx: Ctx, o: Opt): Plan {
     const pool = [...ids];
     const members = arity >= ids.length ? ids : Array.from({ length: arity }, () => pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!);
     return { members: o.card ? o.card.members : members, approach: openAppr.length > 1 ? openAppr[ctx.pol.int(0, openAppr.length - 1)]!.id : null };
+  }
+  if (ctx.policy === 'focus' && !o.card && arity === 1 && TRAIN.has(o.task)) {
+    return {members:[ids[0]!],approach:o.task==='train_solo'?'vocal':null};
   }
   if (ctx.strat === 'spam') { // 방식 · 대상을 안 돌림: 기본 방식 + 가장 약한 멤버(들)
     const w = [...st.members].sort((a, b) => avg(CORE_SKILLS.map((k) => a.skills[k])) - avg(CORE_SKILLS.map((k) => b.skills[k]))).map((m) => m.id);
@@ -341,6 +345,8 @@ function scoreOpt(ctx: Ctx, slot: SlotId, o: Opt): number {
   const tired = tiredNow(st);
   const ch = chanceOf(st, o, slot, ctx) / 100;
   const fm = famMult(st, o);
+  if (ctx.policy==='focus' && !o.card && TRAIN.has(o.task) && o.prog?.arity===1 && slot==='am') return 120;
+  if (ctx.policy==='field' && FIELD.has(o.task)) return 110+ch;
   switch (ctx.strat) {
     case 'spam': return (TRAIN.has(o.task) ? 100 : 0) + (o.task === 'train_solo' ? 30 : growthy(o.task) ? 10 : 0);
     case 'train': return paidTrain(ctx, o) + (ctx.adapt && debtStage(st) === 2 && o.card?.title === PRESSURE_TEXT.card.title ? 140 : 0) + (TRAIN.has(o.task) ? 100 : 0) + (growthy(o.task) ? 20 : 0) * fm + ch * 10 + (o.kind === 'card' ? 2 : 0);
@@ -575,6 +581,7 @@ function targetsFor(ctx: Ctx, id: string): string[] | null {
   if (n === 0) return [];
   if (def.target === 'heart') return null;
   if (n > ids.length) return null;
+  if (ctx.policy==='focus')return ids.slice(0,n);
   if (ctx.strat === 'random') { const pool = [...ids]; const out: string[] = []; for (let i = 0; i < n; i++) out.push(pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!); return out; }
   return [...ctx.st.members].sort((a, b) => a.state.mental - b.state.mental).slice(0, n).map((m) => m.id);
 }
@@ -591,7 +598,7 @@ function playWeek(ctx: Ctx): boolean {
     const preset = strat === 'random' ? (['recover', 'balance', 'focus'] as const)[pol.int(0, 2)]! : strat === 'train' || strat === 'spam' || strat === 'goal' ? (tired && strat === 'goal' ? 'recover' : 'focus') : strat === 'care' ? 'recover' : tired ? 'recover' : 'balance';
     act.weekPreset(st, preset);
     bump(run.tasks, `w:preset_${preset}`, null);
-    const list = strat === 'random' ? ACTIONS.map((a) => a.id).sort(() => pol.next() - 0.5) : WEEK_PLAN[strat];
+    const list = ctx.policy==='field'?WEEK_PLAN.goal:ctx.policy==='focus'?WEEK_PLAN.train:strat === 'random' ? ACTIONS.map((a) => a.id).sort(() => pol.next() - 0.5) : WEEK_PLAN[strat];
     for (const id of list) {
       const def = actionDef(id);
       if (!def || actionLock(st, def, R)) continue;
@@ -633,11 +640,11 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, dorm: { level: 0, asked: 0, approved: 0, held: 0, rejected: 0, ups: 0, drops: 0, paid: 0, fan: {}, fanAsked: 0, fanGood: 0, fanBad: 0, upkeep: 0 }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
-export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
+export function simulateYear(label: Strat, seed: number, until = 364, study?: {observe:(s: GameState)=>boolean; policy?:GrowthPolicy; sameStart:boolean}): YearRun {
   const t0 = Date.now();
   const run = freshRun(seed, label);
   const strat: Strat = label === 'bfirst' ? 'balanced' : label === 'trainad' ? 'train' : label;
-  const pol = new Rng((seed * 2654435761) ^ 0x7b7b ^ (STRATS.indexOf(strat) * 977));
+  const pol = new Rng((seed * 2654435761) ^ 0x7b7b ^ (STRATS.indexOf(study?.sameStart?'balanced':strat) * 977));
   let st: GameState;
   try {
     st = newStoryGame(seed);
@@ -658,6 +665,12 @@ export function simulateYear(label: Strat, seed: number, until = 364): YearRun {
   let lastCeoDay: number | undefined;
   try {
     for (let guard = 0; guard < until * 4 && st.day < until; guard++) {
+      if(study){
+        if(study.observe(st))break;
+        const preparing=study.sameStart&&st.company.debutDay==null;
+        ctx.strat=preparing?'balanced':strat;
+        ctx.policy=preparing?undefined:study.policy;
+      }
       const day0 = st.day;
       housekeeping(ctx);
       if (st.mode === 'offseason' && st.opening?.stage !== 'play') {

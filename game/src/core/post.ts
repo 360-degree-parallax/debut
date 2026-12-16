@@ -1,3 +1,4 @@
+import {prepBlock,prepName} from "./ending";
 import { timetable as weekTimes } from './week-grid';
 import { afterJoint, postLock } from './first-week08';
 import {personalDay,editCost,saveEdit} from './week-plan';
@@ -316,7 +317,9 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
   const locked = dilemma(s, w, R);
   const days = moveDays(s, w, R);
   const fix = locked || !days.length ? [] : w.jobs.map((j, i) => ({ j, i })).filter(({ j, i }) => !j.card && !issue(s, { ...w, jobs: [...w.jobs.filter((_, n) => n !== i), job] }, R));
-  const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days.map((day) => ({ jobIndex: i, day, jobName: taskName(j.task) })));
+  const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days
+    .filter(day=>!j.ending||(!prepBlock({...s,day},j)&&!w.pinned?.includes((day-w.week*7)+'-am')))
+    .map(day=>({jobIndex:i,day,jobName:j.ending?prepName[j.ending.kind]:taskName(j.task)})));
   const first = fix[0];
   const overlap = first ? { row: timetable(s, w.jobs, undefined, R)[first.i]!, index: first.i } : null;
   return { state: 'ok', job, w, skip, conflict: true, overlap, moves, hard: moves.length ? '' : err };
@@ -340,7 +343,7 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex
     const opt = move ? plan.moves.find((m) => m.jobIndex === move.jobIndex && m.day === move.day) : undefined;
     if (!opt) return { error: plan.hard || PT.adjust.none };
     const mv = w.jobs[opt.jobIndex]!;
-    next = { ...w, jobs: [...w.jobs.filter((_, n) => n !== opt.jobIndex), job], calendar: { ...w.calendar, [opt.day - w.week * 7]: mv } };
+    next = { ...w, jobs: [...w.jobs.filter((_, n) => n !== opt.jobIndex), job], calendar: { ...w.calendar, [opt.day - w.week * 7]: mv.ending?{...mv,half:"am"}:mv } };
     moved = { name: opt.jobName, day: opt.day };
   }
   const err = issue(s, next, R); // 마감 · 가능 시간 · 참여자 · 자금 · 중복을 한 번 더 본다

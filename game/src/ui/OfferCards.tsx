@@ -5,7 +5,7 @@ import { R } from '../game';
 import { hasArt } from '../art';
 import { RECOG_TEXT } from '../core/recognition-state';
 import { taskDef, taskMinutes } from '../core/tasks';
-import { issue, participants, type Job, type StudioState, type offerList } from '../core/studio';
+import { issue, participants, dropToFit, dropText, FIT_ERROR, type Job, type StudioState, type offerList } from '../core/studio';
 import { HAND_DATA } from '../core/hand';
 import { OC, backdropOf, durationParts, effectLines, settleView } from '../core/offer-card';
 import { render } from '../text/josa';
@@ -102,7 +102,9 @@ function Card({ s, w, o, active, onGo, onOpen }: { s: GameState; w: StudioState;
   const bg = backdropOf(job.task, hasArt);
   const who = participants(s, job);
   const view = settleView(s, job, R), fx = effectLines(s, job, R);
-  const problem = booked ? '' : issue(s, { ...w, jobs: [...w.jobs, job] }, R);
+  const raw = booked ? '' : issue(s, { ...w, jobs: [...w.jobs, job] }, R);
+  const canDrop = raw === FIT_ERROR && !!dropToFit(s, w, job, R); // 연습을 빼면 들어감 · 눌러 보면 확인(DEC-171 ③)
+  const problem = canDrop ? dropText(job, dropToFit(s, w, job, R)!.dropped).hint : raw; // _todo: codex 문구
   const place = placeName(bg);
   const name = taskDef(job.task)?.name ?? o.title;
   return <article class="oc-card" data-active={active ? 'yes' : undefined} data-urgent={o.urgent ? 'yes' : undefined} aria-label={o.title}

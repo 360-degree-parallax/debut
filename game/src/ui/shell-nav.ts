@@ -1,0 +1,56 @@
+// 전체 메뉴 · 바로가기 요청(UX 인계 02-shell §2). 서비스 안쪽 상태(주간표 · PULSE 채널)를 바깥에서 열 때 쓰는 신호.
+// 요청은 받을 화면이 아직 없으면 잠깐 쥐고 있다가(마운트 때 꺼냄) 곧 버린다 — 나중에 엉뚱하게 열리지 않게.
+import { useEffect, useRef } from 'preact/hooks';
+import { pulseLock } from '../core/first-week08';
+import { feedOpen } from '../core/feed';
+import { inOpening } from '../core/opening';
+import type { GameState } from '../core/model';
+import { R } from '../game';
+
+export type ShellTarget = 'weekly' | 'buzz' | 'scoop';
+export type MenuId = ShellTarget | 'note' | 'attend';
+
+let pending: { t: ShellTarget } | null = null;
+const subs = new Set<() => void>();
+
+export function requestShell(t: ShellTarget): void {
+  const mine = { t };
+  pending = mine;
+  subs.forEach((fn) => fn());
+  setTimeout(() => { if (pending === mine) pending = null; }, 600);
+}
+
+/** 받을 수 있는 요청만 꺼내 fn에 넘김. 마운트 때 이미 쌓인 요청도 한 번 받음. */
+export function useShellRequest(kinds: readonly ShellTarget[], fn: (t: ShellTarget) => void): void {
+  const latest = useRef(fn);
+  latest.current = fn;
+  useEffect(() => {
+    const take = () => {
+      if (!pending || !kinds.includes(pending.t)) return;
+      const { t } = pending;
+      pending = null;
+      latest.current(t);
+    };
+    subs.add(take);
+    take();
+    return () => { subs.delete(take); };
+  }, []);
+}
+
+/** 보상 알림(하단 STORE 점 · HOME 안내)을 보여도 되는 때: 오프닝과 첫 이틀(튜토리얼) 동안은 숨김. */
+export const rewardAlertsOn = (s: GameState): boolean => !inOpening(s) && !(s.firstWeek08 && s.day < 2);
+
+export interface MenuItem { id: MenuId; label: string; locked: boolean; lockNote?: 'day2' | 'practice' | 'social' }
+
+/** 전체 메뉴 줄. 잠긴 서비스는 줄은 보이되 눌러도 열리지 않음(딥링크도 App이 같은 규칙으로 막음). */
+export function menuItems(s: GameState): MenuItem[] {
+  const gate = pulseLock(s);
+  const social = !feedOpen(s, R);
+  return [
+    { id: 'weekly', label: '주간표', locked: false },
+    { id: 'note', label: '수첩', locked: false },
+    { id: 'buzz', label: 'BUZZ', locked: !!gate || social, lockNote: gate ?? 'social' },
+    { id: 'scoop', label: 'SCOOP', locked: !!gate, lockNote: gate ?? undefined },
+    { id: 'attend', label: '출석', locked: false },
+  ];
+}

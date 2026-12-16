@@ -126,7 +126,7 @@
 .sh-page.ds-store .attnote{text-align:center;margin-top:9px;font-size:12px;color:#bcbcc5}
 @container(max-width:350px){.sh-page.ds-store .attpad{padding:12px 9px 0}.sh-page.ds-store .monthgrid{padding:8px;gap:3px}.sh-page.ds-store .greeting{height:125px}.sh-page.ds-store .hello p{font-size:13px}.sh-page.ds-store .atthead{padding:5px 12px}.sh-page.ds-store .silverhead{padding:12px}.sh-page.ds-store .silverhead strong{font-size:23px}.sh-page.ds-store .datebox{min-height:47px}}
 
-dialog.office-store.nb {padding:max(0px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);background:#111113}
+.office-store.nb {padding:0;background:#111113}
 .office-store .store-body{display:flex;flex:1;flex-direction:column;min-height:0}
 .store-body>.ds-store{flex:1;width:100%}
 .modal-card>.sh-att.ds-store{padding:0 0 12px}

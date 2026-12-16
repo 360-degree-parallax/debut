@@ -1,3 +1,5 @@
+import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
+import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
 import {friday,notifyFriday} from './day5';
 import {shortIntro} from './tutorial-b';
@@ -192,7 +194,7 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
   fs.posts.push(post);
   // Keep published personal photos from older saves when the rolling feed drops them.
   const oldest=fs.posts[0];
-  if(fs.personal && fs.posts.length>R.feed.keep.posts && oldest?.kind==='member' && oldest.personalId && oldest.attachment && !oldest.rx?.pending && oldest.at<=abs(st)){
+  if(fs.personal && fs.posts.length>R.feed.keep.posts && oldest && ((oldest.kind==='member' && oldest.personalId && oldest.attachment) || (oldest.kind==='official' && oldest.photo==='단체 연습 영상')) && !oldest.rx?.pending && oldest.at<=abs(st)){
     (fs.personal.archive??={})[oldest.id]=oldest;
   }
   trim(fs.posts, R.feed.keep.posts);
@@ -374,8 +376,10 @@ export function moments(st: GameState): Moment[] {
     const card = today.slice().reverse().find((c) => (c.title.split(' — ')[1] ?? '').split(' · ').includes(m.name));
     const task = card ? (card.title.split(' — ')[0] ?? '').replace(/^(오전|오후) · /, '') : null;
     const v = { 이름: m.name, 업무: task ?? '' };
-    out.push({ key: `m:${m.id}`, label: fill(task ? D.photos.task : D.photos.member, v), member: m.id, ...(task ? { task: true } : {}) });
+    const photoLabel:Record<string,string>={T01:'작업실',T02:'운동 후',T03:'창가',T20:'손하트'};
+    out.push({ key: `m:${m.id}`, label: !task&&photoLabel[m.id]?m.name+' · '+photoLabel[m.id]:fill(task ? D.photos.task : D.photos.member, v), member: m.id, ...(task ? { task: true } : {}) });
   }
+  if(hasClip(st)) out.push(...clips.map(c=>({...c,member:null})));
   return out;
 }
 
@@ -399,7 +403,8 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const kind = tiredOne ? (tone === 'bright' ? 'official_tired' : tone === 'update' ? 'official_honest' : 'official_good') : 'official_good';
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
-  const text = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  const caption = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  const text = photo.startsWith('clip:') ? mo.label+' · 촬영 표승재\n'+caption : caption;
   // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
   const worry = kind === 'official_tired' || kind === 'official_honest';
   const subjects: PostSubjects = {
@@ -436,7 +441,7 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const members = who ? [who] : [];
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
   addPost(st, R, {
-    at, kind: 'official', author: 'official', photo: mo.label, text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
+    at, material:photo, kind: 'official', author: 'official', photo: mo.label, text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
     rx: { pending: true, kind, who: members, mult, subjects },
   });
   // 실제 공개를 선택한 단체 사진만 후속 연락의 계기로 쓴다.
@@ -477,7 +482,11 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
       : [{ kind: 'group', key: 'opinion', by: O.tiredUpdate.opinion }];
     apply(st, R, `feed:official:${p.id}`, 'feed_official', deltas, p.at);
   }
-  if(feedOpen(st,R))releasePersonal(st,R,until,personalPublisher(st,R));
+  if(feedOpen(st,R)){
+    const send=personalPublisher(st,R);
+    releasePersonal(st,R,until,send);
+    releaseStories(st,until,send);
+  }
   if(st.day>=4 && st.day<=5 && shortIntro(st) && st.firstWeek08?.decision==='posted'){
     const first=fs.posts.find(p=>p.kind==='official' && Math.floor(p.at/1440)===4);
     if(first && !first.rx?.pending){
@@ -495,12 +504,28 @@ export function openTasks(st: GameState): FeedTask[] {
 }
 const markRead = (st: GameState, uid: string) => { for (const m of st.inbox) if (m.id === `feed:${uid}`) m.read = true; };
 
-export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false): string | null {
+// 이 원고의 원본 사진은 비공개다. 교체 또는 제외를 결정하기 전에는 발행할 수 없다.
+export function privateDraft(t:FeedTask) {
+  return t.kind === 'draft' && !t.cutId && D.drafts[t.item]?.topic === 'word:2';
+}
+
+export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit'): string | null {
   if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
   if (!t) return '없는 검수';
   const d = D.drafts[t.item]!;
+  if (privateDraft(t) && choice !== 'block') {
+    if (auto) {
+      t.status = 'done';
+      t.chosen = 'expired';
+      (ensureBook(st).reviews ??= []).push({day:st.day,member:t.member,topic:d.topic!,action:'expired'});
+      delete t.heldReview;
+      markRead(st, uid);
+      return null;
+    }
+    if (choice !== 'fix' || (photo !== 'selfie' && photo !== 'omit')) return '본문과 첨부 사진을 모두 확인해 주세요.';
+  }
   const V = R.feed.review;
   const m = t.member;
   const script=bibleEntry(t.cutId);
@@ -541,6 +566,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
   addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
   const published=addPost(st, R, {
+    ...(privateDraft(t) && photo === 'selfie' ? {reviewPhoto:'selfie' as const} : {}),
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
     lines: (!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
@@ -592,7 +618,7 @@ export function answerTroll(st: GameState, R: Rules, uid: string, resp: TrollCho
 // ── ④ 팬 계정 ─────────────────────────────────────────
 export function toggleFav(st: GameState, R: Rules, fan: string): void {
   const a = ensureFeed(st, R).fans.find((f) => f.id === fan);
-  if (a) a.fav = !a.fav;
+  if (a) a.fav = !a.fav;else setFav(st,R,fan,!st.feed?.storyFaves?.includes(fan));
 }
 export function seenFeed(st: GameState): void {
   if (st.feed) st.feed.badge = 0;
@@ -766,7 +792,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (POST에서 검토)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -785,7 +811,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
 }
 
 // ── 화면용(숨김 값 없음) ──────────────────────────────
-export interface PostView { personalId?:string; attachment?:string; byline?:FeedPost["byline"]; /** 역할 이름(공식 · 멤버 · 팬 유형) · 핸들(팬 계정만, 없으면 null) */ role: string; handle: string | null; /** 멤버 글이면 멤버 id · 팬 글이면 팬 계정 id · 공식은 null(프사 · 프로필 이동용) */ authorId: string | null; /** 인용한 원글(있을 때만) */ quote: QuoteView | null; cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
+export interface PostView { material?:string; reviewPhoto?:FeedPost['reviewPhoto']; personalId?:string; attachment?:string; byline?:FeedPost["byline"]; /** 역할 이름(공식 · 멤버 · 팬 유형) · 핸들(팬 계정만, 없으면 null) */ role: string; handle: string | null; /** 멤버 글이면 멤버 id · 팬 글이면 팬 계정 id · 공식은 null(프사 · 프로필 이동용) */ authorId: string | null; /** 인용한 원글(있을 때만) */ quote: QuoteView | null; cutId?: string; /** 올라온 시각(절대 분) · 안 읽음(내 공식 글 · 예약은 제외) — 브리핑 피드가 시간순 · 맨 위 고정에 씀 */ at: number; unread: boolean; id: string; kind: PostKind; author: string; tag: string; photo: string | null; text: string; likes: number; comments: number; lines: string[]; similar: number; when: string; frozen: boolean; scheduled: boolean; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 export interface HotView { at: number; unread: boolean; id: string; tag: BuzzTag; title: string; up: number; members: string[]; subjects: SubjectsView | null; src: SrcView | null }
 /** 글이 가리키는 실제 근원(업무 결과 · 사건). 없으면 null — 만들어 내지 않음. */
 export interface SrcView { kind: 'task' | 'incident'; id: string; label: string; day: number }
@@ -793,12 +819,12 @@ export interface TrendView { word: string; members: string[] }
 export interface FanView { id: string; nick: string; handle: string; type: string; fav: boolean; status: string; last: string | null }
 export interface TaskView { cutId?: string; uid: string; kind: 'draft' | 'troll'; member: string; text: string; why: string | null; /** 검수만: 이 DAY(0부터) 밤까지 답이 없으면 멤버가 원문으로 올림 */ deadlineDay: number | null }
 /** 검수 요청 메일이 가리키는 검수 한 건(메일 → 그 카드로 가는 버튼 · 이미 처리했으면 결과). 메일 읽음과 승인은 따로. 검수 메일이 아니면 null. */
-export interface ReviewMail { uid: string; member: string; open: boolean; deadlineDay: number; result: 'ok' | 'fix' | 'block' | 'auto' | null }
+export interface ReviewMail { uid: string; member: string; open: boolean; deadlineDay: number; result: 'ok' | 'fix' | 'block' | 'auto' | 'expired' | null }
 export function reviewMail(st: GameState, m: Message): ReviewMail | null {
   const uid = /^feed:(draft:.+)$/.exec(m.id)?.[1];
   const t = uid ? st.feed?.tasks.find((x) => x.uid === uid && x.kind === 'draft') : undefined;
   if (!t) return null;
-  return { uid: t.uid, member: nameOf(st, t.member), open: t.status === 'open', deadlineDay: t.day, result: t.status === 'open' ? null : t.auto ? 'auto' : (t.chosen as 'ok' | 'fix' | 'block') };
+  return { uid: t.uid, member: nameOf(st, t.member), open: t.status === 'open', deadlineDay: t.day, result: t.status === 'open' ? null : t.auto ? 'auto' : (t.chosen as 'ok' | 'fix' | 'block' | 'expired') };
 }
 
 const whenOf = (at: number, now: number) => {
@@ -807,7 +833,7 @@ const whenOf = (at: number, now: number) => {
 };
 
 /** 인용한 원글 한 줄(실제 글이 남아 있을 때만). */
-export interface QuoteView { id: string; author: string; text: string; cutId?: string }
+export interface QuoteView { fan?:string; id: string; author: string; text: string; cutId?: string }
 
 /** 글이 가리키는 사람(이름): 사진 속 · 걱정 댓글이 지목한 · 쓴 사람. 단체 사진이면 지목된 사람만 members에(전체를 한 명이 대신하지 않음). */
 export interface SubjectsView { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
@@ -835,12 +861,18 @@ export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string
 }
 
 /** 인용한 원글: 글 id가 가리키는 글이 지금 보이는 상태로 남아 있을 때만. 없으면 null(줄 · 숫자를 그리지 않음). */
-function quoteOf(st: GameState, p: FeedPost, now: number): QuoteView | null {
+function quoteOf(st: GameState, p: FeedPost, now: number,R:Rules): QuoteView | null {
   if (!p.quote) return null;
   const o = st.feed?.posts.find((x) => x.id === p.quote) ?? st.feed?.personal?.archive?.[p.quote];
   if (!o || o.at > now || o.rx?.pending) return null;
   const author = o.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : o.kind === 'member' ? nameOf(st, o.author) || '멤버' : fanDef(o.author)?.nick ?? '팬 계정';
-  return { id: o.id, author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
+  if(p.quoteLine!==undefined){
+    const line=visibleLines(o,now,R)[p.quoteLine]?.text;
+    if(!line)return null;
+    const [name,...rest]=line.split('　');
+    return {id:o.id,author:name!,text:rest.join('　'),fan:lineAuthor(st,line)?.id};
+  }
+  return { id: o.id, author:o.byline?.name??author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
 }
 
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
@@ -853,9 +885,9 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
-      id: p.id, cutId: p.cutId, kind: p.kind, author:p.byline?.name??author, byline:p.byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
+      id: p.id, material:p.material, reviewPhoto:p.reviewPhoto, cutId: p.cutId, kind: p.kind, author:p.byline?.name??author, byline:p.byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
       role: p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬', handle: p.kind === 'fan' ? p.byline?.handle??fanDef(p.author)?.handle ?? null : null,
-      authorId: p.kind === 'official' ? null : p.author, quote: quoteOf(st, p, now),
+      authorId: p.kind === 'official' ? null : identity(st,p), quote: quoteOf(st, p, now,R),
       lines, similar: Math.max(0, comments - Math.max(3,lines.length)),
       when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at || !!p.rx?.pending, ...relOf(st, p.sigId ?? p.signal),
     };
@@ -976,12 +1008,17 @@ export function mailMeta(st: GameState, m: Message): MailMeta {
 const STATUS: Record<FanStage, string> = { core: '요즘 자주 올림', steady: '가끔 올림', quiet: '조용함', away: '떠남' };
 export function fansView(st: GameState, R: Rules): FanView[] {
   const fs = ensureFeed(st, R);
-  return fs.fans.map((a) => {
+  const active=fs.fans.map((a) => {
     const def = fanDef(a.id)!;
-    const last = fs.posts.slice().reverse().find((p) => p.author === a.id);
+    const last = fs.posts.slice().reverse().find((p) => p.kind==="fan" && identity(st,p)===a.id && p.at<=abs(st));
     const busy = a.busyUntil !== null && a.busyUntil >= st.day && a.stage !== 'away';
     return { id: a.id, nick: def.nick, handle: def.handle, type: def.type, fav: a.fav, status: busy ? `조용함 · ${def.life[a.busyWhy]}` : STATUS[a.stage], last: last?.text ?? null };
   });
+  return active.concat(extras(st).map(id=>{
+    const {nick,handle}=publicName(st,id)!;
+    const last=fs.posts.slice().reverse().find(p=>p.kind==='fan'&&p.at<=abs(st)&&identity(st,p)===id);
+    return {id,nick,handle,type:'팬',fav:!!fs.storyFaves?.includes(id),status:last?'최근 대화에 참여':'팬 계정',last:last?.text??null};
+  }));
 }
 
 export function tasksView(st: GameState): TaskView[] {
@@ -1005,6 +1042,7 @@ export type FeedScope = 'all' | 'group' | 'fav';
  */
 export function feedView(st: GameState, R: Rules, scope: FeedScope = 'all', limit = 30): PostView[] {
   const fav = new Set((st.feed?.fans ?? []).filter((f) => f.fav).map((f) => f.id));
+  for(const id of st.feed?.storyFaves??[])fav.add(id);
   return pulseView(st, R, 200)
     .filter((p) => !p.scheduled)
     .filter((p) => scope === 'all' || (scope === 'group' ? p.kind !== 'fan' : p.kind === 'fan' && !!p.authorId && fav.has(p.authorId)))
@@ -1079,12 +1117,12 @@ export interface FanProfile {
 export function fanProfile(st: GameState, R: Rules, id: string): FanProfile | null {
   const def = fanDef(id);
   const v = fansView(st, R).find((f) => f.id === id);
-  if (!def || !v) return null;
-  const mine = (st.feed?.posts ?? []).filter((p) => p.kind === 'fan' && p.author === id && p.at <= abs(st)).sort((a, b) => a.at - b.at);
+  if (!v) return null;
+  const mine = (st.feed?.posts ?? []).filter((p) => p.kind === 'fan' && identity(st,p) === id && p.at <= abs(st) && !p.rx?.pending).sort((a, b) => a.at - b.at);
   const first = mine[0];
   const posts = pulseView(st, R, 200).filter((p) => p.kind === 'fan' && p.authorId === id && !p.scheduled).slice(0, 8);
   return {
-    id, nick: def.nick, handle: def.handle, type: def.type, interest: v.fav, status: v.status, bio: def.bio ?? '',
+    id, nick:v.nick, handle:v.handle, type:v.type, interest:v.fav, status:v.status, bio:def?.bio??publicName(st,id)?.bio??'',
     first: first ? { day: Math.floor(first.at / 1440), text: first.text } : null, posts,
   };
 }
@@ -1093,6 +1131,11 @@ export function fanProfile(st: GameState, R: Rules, id: string): FanProfile | nu
 export function setFav(st: GameState, R: Rules, fan: string, on: boolean): void {
   const a = ensureFeed(st, R).fans.find((f) => f.id === fan);
   if (a) a.fav = on;
+  else if(extras(st).includes(fan)){
+    const fs=ensureFeed(st,R), ids=new Set(fs.storyFaves);
+    if(on)ids.add(fan);else ids.delete(fan);
+    fs.storyFaves=[...ids];
+  }
 }
 
 /** 개인 활동 공개. 작성할 팬이 쉬는 날에도 BUZZ에는 공개 소식이 남는다. */
@@ -1121,6 +1164,45 @@ export function feedResponse(st: GameState, R: Rules, text: string, photo: strin
 // Older public originals can be opened from a later quotation without bumping the timeline.
 export function archivedPersonal(s:GameState,R:Rules,id:string){
   const fs=s.feed,old=fs?.personal?.archive?.[id];
-  if(!fs||!old||old.at>abs(s))return;
+  if(!fs||!old||old.at>abs(s)||old.rx?.pending)return;
   return pulseView({...s,feed:{...fs,posts:[old]}},R)[0];
+}
+
+import {broadcasts,footage,sameAir,type Air} from './ending';
+
+// 방송에 나온 사람만 공개 글에 연결한다. 매니저 수첩이나 준비 일정을 참조하지 않는다.
+export function airEnding(s:GameState,R:Rules,show:string,grade:string){
+ const air=broadcasts(s).find(b=>b.day===s.day&&b.show===show);
+ if(!air || !feedOpen(s,R))return;
+ const plan=s.endingRecords?.find(x=>sameAir(x,air));
+ if(plan?.aired)return;
+ const duo=!!(plan?.kind==='duo'&&plan.ok&&plan.prepared<s.day&&s.members.some(m=>m.id==='T02')&&
+   (grade==='great'||grade==='success'));
+ const record:import("./ending").EndingRecord=plan??{...air,kind:'keep' as const,prepared:s.day,ok:true};
+ if(!plan)(s.endingRecords??=[]).push(record);
+ const last=s.endingRecords?.find(x=>x.cycle===air.cycle&&x.aired);
+ record.aired=duo?'duo':'single';
+ const first=!last&&!plan&&s.members.some(m=>m.id==='T02');
+ record.shot=duo?'duo':first?'first':'single';
+ const title=duo?'준희가 옆으로 비키니까 태건이 나오네 ㅋㅋ':first?'준희 엔딩에 옆에서 브이 한 거 누구야?':'오늘 준희 엔딩 봤어?';
+ const b=addBuzz(s,R,'밈',air.label+' · '+title,null);
+ b.excerpt=duo?['준희가 갑자기 옆으로 가길래 자리 잘못 잡았나 했는데. 태건이 들어오라고 비켜 준 거였어 ㅋㅋ','둘이 눈 마주치자마자 웃는 거 봐']:
+   first?['오른쪽에서 손 들어오잖아. 준희가 그거 보고 웃은 거 같은데 나만 보여?','준희는 마이크 두 손으로 들고 있음']:
+   ['마이크 한 손으로 옮기더니 직접 브이 하더라. 손가락 펴기도 전에 카메라 빠질까 봐 내가 다 급했음','캡처했는데 손만 흔들림 ㅋㅋ'];
+ record.buzz=b.id;
+}
+
+export const endingPhoto='태건 · 엔딩 연습 영상';
+export function publishEnding(s:GameState,R:Rules,air:Omit<Air,'label'>){
+ const take=footage(s).find(x=>sameAir(x,air));
+ if(!take||!s.members.some(m=>m.id==='T02')||!officialLeft(s,R)||scheduledOfficial(s))return false;
+ const fs=ensureFeed(s,R);
+ const p=addPost(s,R,{at:abs(s),kind:'official',author:'official',photo:endingPhoto,
+   text:'카메라를 찾은 태건이의 첫 번째 테이크 ✌',likes:likesFor(s,R,'official',1),lines:[],signal:null});
+ fs.officialDay=s.day;
+ take.published=p.id;
+ const b=addBuzz(s,R,'밈','태건이 엔딩 연습 영상 올라옴 · DAY '+(s.day+1),null);
+ take.filmBuzz=b.id;
+ b.excerpt=['태건이 브이 할 때 손가락 하나씩 펴는 거 봐 ㅋㅋ','가위바위보 맨날 늦게 낼 듯'];
+ return true;
 }

@@ -314,7 +314,7 @@ describe('P1 · 검수 시한과 바로가기', () => {
     const st = draftGame();
     const t = openTasks(st).find((x) => x.kind === 'draft')!;
     const mail = st.inbox.find((m) => m.id === `feed:${t.uid}`)!;
-    expect(mail.text).toContain('POST에서 검토'); // 실제 검토 탭
+    expect(mail.text).toContain('PULSE에서 검수');
     expect(mail.text).not.toContain('소식 ›');
     expect(reviewMail(st, mail)).toMatchObject({ uid: t.uid, open: true, result: null });
     mail.read = true; // 메일을 읽는다고 승인되진 않음

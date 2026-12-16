@@ -35,7 +35,7 @@ describe('그룹 레벨과 1부 졸업',()=>{
     recordPerformance(s,R,'success');
     const loaded=deserialize(serialize(s));
     endDay(loaded,R,F);
-    expect(loaded.groupLevel).toMatchObject({turns:25,bonus:30,closed:85});
+    expect(loaded.groupLevel).toMatchObject({turns:25,bonus:Math.floor(R.groupLevel.base*R.groupLevel.bonusPercent/100),closed:85});
     const g=serialize(loaded);
     loaded.day--;
     closeLevelDay(loaded,R);
@@ -55,7 +55,7 @@ describe('그룹 레벨과 1부 졸업',()=>{
     expect(s.groupLevel?.pending).toBe(30);
     expect(act.dorm.fan(s,'host_small').ok).toBe(false);
     closeLevelDay(s,R);
-    expect(s.groupLevel?.bonus).toBe(30);
+    expect(s.groupLevel?.bonus).toBe(Math.floor(R.groupLevel.base*R.groupLevel.bonusPercent/100));
   });
   it.each(['great','fail'] as const)('%s 성적으로 280턴을 환산하며 졸업 날짜는 같다',grade=>{
     const s=team(0,null);

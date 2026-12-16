@@ -1,0 +1,45 @@
+.ep-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ep-plan .ep-list button{flex:auto}
+.studio .wac.ep-plan{gap:15px;align-items:start;padding:14px}
+.studio .ep-plan .ac-left,.studio .ep-plan .ac-right{gap:12px}
+.studio .ep-plan button{min-height:39px}
+.ep-plan .ep-quote{border-left:3px solid #268468;padding:6px;background:#fff9}
+.ep-plan strong{line-height:1.45;font-size:16px}
+.ep-plan small{line-height:1.45;font-size:13px}
+.ep-plan p{margin:4px 0;line-height:1.5}
+.wrap.app button.ep-action,.wrap.app .ep-film button{background:#24232c;border:1px solid #494557;border-radius:9px;color:#e0d5ff;font-size:14px;min-height:40px;padding:8px 12px}
+.wrap.app button.ep-action[aria-pressed=true],.wrap.app .ep-film button[aria-pressed=true]{color:#a1efd6;border-color:#78baaa}
+.ep-film{overflow:auto;padding:14px 6%;color:#eeeef2;background:#18171d}
+.ep-film .bz-body .buzz-clip{height:clamp(95px,24dvh,260px);aspect-ratio:auto;margin:10px 0}
+.ep-film .ep-list:last-child button:last-child{background:#c2a6ff;color:#141418;flex:1}
+@media(max-height:540px){.studio .ep-plan .ac-left,.studio .ep-plan .ac-right{gap:6px}.ep-plan strong{font-size:14px}.studio .wac.ep-plan{padding:8px}.studio .ep-plan button{min-height:34px}}
+.ep-outcome.bz-body .buzz-clip{height:clamp(100px,26dvh,250px);aspect-ratio:auto}
+.bz-body button.ep-shot{display:flex;align-items:flex-end;justify-content:center;background-size:cover;background-position:center;isolation:isolate;overflow:hidden;padding:0}
+.bz-body button.ep-shot img{height:98%;width:auto;max-width:52%;image-rendering:pixelated;object-fit:contain;object-position:bottom}
+.bz-body .ep-shot .ep-v{position:absolute;width:auto;height:42%;top:48%;left:65%;pointer-events:none}
+.bz-body .ep-duo .ep-v{left:44%;height:35%;top:57%}
+.bz-body .ep-single .ep-v,.bz-body .ep-film .ep-v{transform:rotate(57deg);transform-origin:12% 60%;left:58%}
+.ep-shot.playing .ep-v{animation:epGesture 1.4s steps(10) both}
+.ep-duo.playing img:nth-child(2){animation:epEnter 1.3s steps(10) both}
+.ep-duo.playing img:first-child{animation:epSlide 1.2s steps(10) both}
+@keyframes epGesture{0%,45%{translate:210% 0}100%{translate:0 0}}
+@keyframes epEnter{0%,25%{translate:230% 0}100%{translate:0 0}}
+@keyframes epSlide{0%,18%{translate:50% 0}100%{translate:0 0}}
+body:has(.ep-plan) .act-head{display:none}
+.studio .ep-plan .ep-list button{flex:1;white-space:nowrap}
+.studio .ep-plan .ep-list{flex-wrap:wrap}
+.studio .ep-plan .ac-left .ep-list:last-child{display:grid;grid-template-columns:1fr 1fr}
+.studio .ep-plan .ac-left .ep-list:last-child button:first-child{grid-column:1/-1}
+@media(max-height:540px){
+ .studio .wac.ep-plan{grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:9px}
+ .studio .ep-plan .ac-right .ep-list{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+ .studio .ep-plan .ac-left .ep-list:last-child{grid-template-columns:1fr}
+ .studio .ep-plan .ac-left,.studio .ep-plan .ac-right{gap:4px}
+ .studio .ep-plan .ep-list button{padding:2px 4px;min-height:30px}
+ .studio .ep-plan .ep-quote{max-height:32px;overflow:auto;padding:2px}
+}
+@media(max-height:540px){
+ .studio .ep-plan .ac-left .ep-list:last-child{grid-template-columns:1fr 1fr}
+ .studio .ep-plan .ac-left .ep-list:last-child button{padding:3px 1px;white-space:normal}
+ .studio .ep-plan .ep-quote{line-height:14px;max-height:30px;font-size:11px}
+}

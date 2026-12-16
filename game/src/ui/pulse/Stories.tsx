@@ -1,0 +1,30 @@
+import { fanRecord } from '../../core/pulseStories';
+import { archivedPersonal, pulseView } from '../../core/feed';
+import { R } from '../../game';
+import type {GameState} from '../../core/model';
+import { Snapshot } from './PostMedia';
+import { portraitUrl } from '../Face';
+import {personalPath} from './PersonalPulse';
+
+const art=import.meta.glob<string>('../../../../04-scenario/pulse-art/*.svg',{eager:true,import:'default',query:'?url'});
+export function fanArt(id:string,part:'icon'|'cover') {
+  const n=fanRecord(id)?.number;
+  if(!n||n>20)return;
+  return art['../../../../04-scenario/pulse-art/'+String(n).padStart(2,'0')+'-'+part+'.svg'];
+}
+export function scraps(s:GameState) {
+  const posts=pulseView(s,R,200);
+  return (s.feed?.scraps??[]).flatMap(id=>{
+    const post=posts.find(p=>p.id===id)??archivedPersonal(s,R,id);
+    return post&&!post.scheduled?[post]:[];
+  });
+}
+const stills:Record<string,string>={'m:T01':'S45','m:T02':'T04','m:T03':'D01','m:T20':'J31'};
+export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;material:string}){
+  const photo=stills[material];
+  if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
+    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;
+  }
+  if(material.startsWith('clip:'))return <span class="ot-clip"><Snapshot ids={ids.filter(id=>id!=='T01'||material==='clip:solo')} label={label}/><small>▷ {label}</small></span>;
+  return <Snapshot ids={ids} label={label}/>;
+}

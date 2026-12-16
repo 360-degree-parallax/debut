@@ -92,8 +92,8 @@ describe('경계심이 내려가는 길', () => {
     return s;
   };
   const run = (s: GameState) => { expect(act.hand.start(s)).toBe(true); for (let i = 0; i < 20 && s.phase === 'running'; i++) act.finishAll(s); };
-  it('지친 멤버(체력 50 미만)를 쉬게 하면 경계심 −1 · 안 지친 멤버는 그대로', () => {
-    expect((R.raising as unknown as { restCare: { staminaBelow: number; guard: number } }).restCare).toEqual({ staminaBelow: 50, guard: -1 });
+  it('지친 멤버(체력 50 미만)를 쉬게 하면 경계심이 내려감(DEC-170: −2) · 안 지친 멤버는 그대로', () => {
+    expect((R.raising as unknown as { restCare: { staminaBelow: number; guard: number } }).restCare).toEqual({ staminaBelow: 50, guard: -2 });
     const s = debuted(); s.hand!.cards = [];
     const [tired, fine] = s.members.map((m) => m.id) as [string, string];
     for (const m of s.members) m.state.stamina = 90;

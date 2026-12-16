@@ -12,11 +12,11 @@ export function scoopArt(id:string) {
   return key && articles.includes(key) ? storyPath(key) : undefined;
 }
 
-const general=new Map([
+export const general=new Map([
   ['mo_lyric','가사 노트와 연필'],['mem_bday','냉장고에 남은 케이크'],
   ['pr_combi_photo','편의점 봉투 두 개'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
 ]);
-const hobbies=new Map([
+export const hobbies=new Map([
   ['T01',['영상 편집','필름 카메라']],['T02',['새벽 러닝','요리']],
   ['T03',['사진 찍히기 연습','바다 수영']],['T20',['청소','일기']],
 ]);

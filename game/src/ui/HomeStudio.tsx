@@ -1,7 +1,6 @@
 import {Sheet,Button} from './kit';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
-import {firstPlan} from './home-room';
 import {firstTeam,storyPath} from './StoryArt';
 import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
@@ -23,7 +22,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import type { GameState, Message } from '../core/model';
-import { draft, issue, launch } from '../core/studio';
+import { draft, issue, launch, dropToFit, dropText, FIT_ERROR } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
 import { act, R } from '../game';
@@ -50,14 +49,12 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [confirm,show]=useState(false);
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
-  const [opened,setOpened]=useState(-1);
   const init=needsSlate(s,w);
   useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
   const m=w.mission;
-  const missionRun:Run=fn=>run(x=>{fn(x);setOpened(x.day)});
   if(init)return null;
-  if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={missionRun}/>;
-  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={missionRun}/>;
+  if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
+  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -67,9 +64,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const slots = pm?slotsFromJobs({...s,minute:R.dayStartMinute},R,[...(w.actual?.[1]??[]),...jobs],taskMinutes)
     :slotsFromJobs(s, R, jobs, taskMinutes);
   const room=firstTeam(s.members.map(m=>m.id));
-  const quick=room?firstPlan(s,R):undefined;
   const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
-  const recommended=quick?.jobs??(required?[required]:undefined);
+  const recommended=required?[required]:undefined;
   const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
   const agenda=timetable(recommended??(pm?[...(w.actual?.[1]??[]),...jobs]:jobs),R);
   const art=displayed.map(slot=>{
@@ -106,7 +102,16 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     const job = h.job;
     if (!job) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
-    return issue(s, { ...w, jobs: [...jobs, pm?{...job,half:'pm'}:job] }, R);
+    const next = pm?{...job,half:'pm' as const}:job;
+    const e = issue(s, { ...w, jobs: [...jobs, next] }, R);
+    return e === FIT_ERROR && dropToFit(s, w, next, R) ? '' : e; // 연습을 빼면 들어가면 확인 창으로 안내(DEC-171 ③)
+  };
+  // _todo: codex 문구 — 글은 data/studio.json dropPractice
+  const drop = (h: HeroView) => {
+    const job = h.job;
+    const next = job && (pm?{...job,half:'pm' as const}:job);
+    const r = next && issue(s, { ...w, jobs: [...jobs, next] }, R) === FIT_ERROR ? dropToFit(s, w, next, R) : null;
+    return r && next ? dropText(next, r.dropped) : null;
   };
   const accept = (h: HeroView): string | null => {
     const job = h.job;
@@ -115,7 +120,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     run((x) => {
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
-      const next = { ...ww, jobs: [...ww.jobs, pm?{...job,half:'pm' as const}:job] };
+      const add = pm?{...job,half:'pm' as const}:job;
+      let next = { ...ww, jobs: [...ww.jobs, add] };
+      if (issue(x, next, R) === FIT_ERROR) { const r = dropToFit(x, ww, add, R); if (r) next = { ...ww, jobs: r.jobs }; } // 확인한 뒤에만 불리는 길
       const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
       if (e) { err = e; return; }
       err = saveEdit(x,ww,next,R)||null;
@@ -124,16 +131,14 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&s.day>=7?nextAction(w):null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:opened===s.day,
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
-    cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:quick?{label:'오늘 일정 2건 편성하고 확인하기',onClick:()=>{
-      run(x=>{if(!saveEdit(x,w,quick,R))show(true)});
-    }}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: HT.sched.pick, toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
+    cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, drop, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}

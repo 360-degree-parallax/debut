@@ -22,7 +22,7 @@ import { fixedRival } from './rival';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
-import { addSignal, feedOpen } from './feed';
+import { addSignal, feedOpen, airEnding } from './feed';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
@@ -68,6 +68,7 @@ export interface CycleRecord {
   music: 'low' | 'mid' | 'high'; opinion: 'up' | 'flat' | 'down'; producer: string;
   next: number | null; closed: boolean;
   /** 「이번 콘셉트 평」(DEC-095, 콘셉트를 정한 순환만) */
+  albumPlan?: import('./album-board').Album;
   concept?: { name: string; title: string; text: string };
 }
 export interface AwardResult {
@@ -458,6 +459,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (meta.stage) {
     const sched = a.sched[st.day];
     const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
+    if(it?.show && ['act_live','act_prerec'].includes(def.id))airEnding(st,R,it.show,grade);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;
@@ -576,6 +578,8 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   };
   const cr = conceptReview(st, a.comeback, R);
   if (cr) rec.concept = cr;
+  const albumPlan=planFor(st,a.comeback)?.album;
+  if(albumPlan)rec.albumPlan={...albumPlan};
   budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
   a.records.push(rec);
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);

@@ -257,9 +257,10 @@ describe('실행', () => {
     expect(serialize(copy)).toBe(serialize(st));
   });
 
-  it('연습 성장 §10-2 예시: 보컬 30 · 포텐 90 · 센스 50 · 상태효율 1 → 첫 주(날 0~6) 4일 100% 보컬 ≈ 1.309, 30% ≈ 0.395 (basePerSlot 11 · 첫 주 ×0.2, 2026-12-14. 첫 주 배율 없이 basePerSlot 9였을 땐 5.220 · 1.604, 예전 2.364 · 0.717)', () => {
-    for (const [share, want] of [[100, 1.3091], [30, 0.3950]] as const) {
-      const st = offGame();
+  it('연습 성장 §10-2 · 데뷔한 시험 팀 첫 주의 4일 연습과 첫해 배율 적용 전 기준을 비교한다', () => {
+    for (const [factor, share, want] of [[1, 100, 1.3091], [1, 30, 0.3950], [0.9, 100, 1.1792], [0.9, 30, 0.3556]] as const) {
+      const rules = { ...R0, growth: { ...R0.growth, firstCareerYear: factor } };
+      const st = offGame(7, rules);
       const m = st.members[0]!;
       m.skills.vocal = 30; m.potential.ceiling.vocal = 90; m.sense = 50;
       m.state.stamina = 100; m.state.motivation = 50; // 의욕 계수 1.0
@@ -267,7 +268,7 @@ describe('실행', () => {
       for (const k of Object.keys(w.mix) as (keyof typeof w.mix)[]) w.mix[k] = 0;
       w.mix.vocal = share;
       w.mix.dance = 100 - share;
-      run(st, R0, FOFF, true); // 균형: 월 · 화 · 목 · 금 연습 = 4일
+      run(st, rules, FOFF, true); // 균형: 월 · 화 · 목 · 금 연습 = 4일
       expect(w.routine.filter((r) => r.done[m.id] === 'P')).toHaveLength(4);
       expect(m.skills.vocal - 30).toBeCloseTo(want, 2);
     }

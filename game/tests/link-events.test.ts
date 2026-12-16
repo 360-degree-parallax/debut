@@ -313,7 +313,7 @@ describe('말풍선 · 표정', () => {
 
 describe('저장', () => {
   it('판 번호 7(DEC-138) · link 칸이 없는 옛 저장도 정상으로 이어진다', () => {
-    expect(SAVE_VERSION).toBe(12);
+    expect(SAVE_VERSION).toBe(13);
     const st = rich();
     const old = deserialize(serialize(st));
     old.link = undefined; // 이 칸이 없던 옛 저장
@@ -443,4 +443,20 @@ it('EP02 첫 연락 뒤 한 달 넘게 지나도 공개곡이 나오면 이어�
   s.song!.record = record;
   for (let i = 0; i < 40; i++) play(s, 'first');
   expect(s.link!.ev.drawing?.picks.reply).toBe('send');
+});
+
+describe('V3 · 사건 시작 분산 (balance-plan §4 V3, DEC-170)', () => {
+  const memberEv = LINK.events.filter((e) => e.members.length > 0 && !e.id.startsWith('openup_'));
+  const floorOf = (e: { gate: string[] }) => Math.max(0, ...e.gate.filter((g) => /^day:\d+$/.test(g)).map((g) => Number(g.slice(4))));
+  it('멤버 사건 중 DAY 36(내부 35) 전에 열 수 있는 것은 절반 이하, 모두 내부 80일 전에는 열 수 있음', () => {
+    const early = memberEv.filter((e) => floorOf(e) < 36).length;
+    expect(early / memberEv.length).toBeLessThanOrEqual(0.5);
+    expect(memberEv.filter((e) => floorOf(e) >= 36).length).toBeGreaterThanOrEqual(Math.floor(memberEv.length / 3));
+    expect(memberEv.filter((e) => floorOf(e) >= 50).length).toBeGreaterThanOrEqual(3);
+    for (const e of LINK.events) expect(floorOf(e)).toBeLessThanOrEqual(60);
+  });
+  it('첫 주 · rice · slate · 튜토리얼 주간 사건 날짜는 그대로', () => {
+    const f = (id: string) => floorOf(LINK.events.find((e) => e.id === id)!);
+    expect([f('rice'), f('slate'), f('g2'), f('g1'), f('l03'), f('l04'), f('g3'), f('ep05')]).toEqual([14, 21, 8, 9, 9, 0, 14, 20]);
+  });
 });

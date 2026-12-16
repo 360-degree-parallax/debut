@@ -1,3 +1,5 @@
+import {AlbumBoard} from './AlbumBoard';
+import {approvedAlbum,summary} from '../core/album-board';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 // 데뷔 역할 회의 · 컴백 콘셉트 회의(DEC-095). 엔진(core/team.ts · core/concept.ts)의 화면용 값만 읽는다.
@@ -146,6 +148,11 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   if (!v) return null;
   const pickC = center ?? s.members.find((m) => m.name === v.center)?.id ?? null;
   const call = (f: (x: GameState) => string | null) => run((x) => setErr(f(x)));
+  const mt=s.team!.meeting!;
+  const album=approvedAlbum(mt);
+  if(v.step==='concept'&&mt.board)return <MeetingScene kind="concept-cards" label="콘셉트 회의" cardClass="tm-card tm-concept ab-shell">
+    <AlbumBoard s={s} v={v} call={call} err={err}/>
+  </MeetingScene>;
   return (
     <MeetingScene kind={KIND_OF[v.step] ?? 'concept-cards'} label="콘셉트 회의" name={FW.roles.ceo} line={v.step === 'center' ? `센터는 곡마다 다시 정한다.${v.center ? ` 지금 센터는 ${v.center}.` : ''}` : undefined} cardClass="tm-card tm-concept">
       <>
@@ -197,7 +204,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
         {v.step === 'title' && (
           <>
             <ul class="tm-lines">{v.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-            <p class="small">콘셉트 「{v.chosen}」. 타이틀곡 후보 셋 중 하나를 고른다.</p>
+            {album?<p><b>〈{album.name}〉</b>　{summary(album)}</p>:<p class="small">콘셉트 「{v.chosen}」. 타이틀곡 후보 셋 중 하나를 고른다.</p>}
             <div class="nm-cands">
               {v.titles.map((t) => (
                 <button key={t.id} class="nm-cand tm-title" onClick={() => call((x) => act.team.title(x, t.id))}>

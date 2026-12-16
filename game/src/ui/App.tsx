@@ -26,6 +26,7 @@ import { vnClock } from './vn-logic';
 import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
+import { pressHint } from '../core/press';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
@@ -53,9 +54,10 @@ import { DayHand, useHandMode, type HomeLinks } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
-import { attendPopAllowed, attendPopShown, markAttendPop, takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
-import { attendState, canSpeedUp } from '../core/wallet';
-import { WR, todayStr } from './wallet-store';
+import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
+import { canSpeedUp } from '../core/wallet';
+import { WR, todayStr, attendBadge, useWallet } from './wallet-store';
+import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -102,7 +104,6 @@ const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
 const Week = lazyComp(() => import('./Week').then((m) => m.Week));
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
-const Attendance = lazyComp(() => import('./Attendance').then((m) => m.Attendance));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
 const GroupVoteScene = lazyComp(() => import('./Naming').then((m) => m.GroupVoteScene));
 const LifeOverlay = lazyComp(() => import('./Life').then((m) => m.LifeOverlay));
@@ -129,8 +130,9 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
 // 아래 탭 다섯(홈 A · POST 통합 인계, 2026-12-13): HOME · LINK · PULSE · POST · TEAM. 수첩(note)은 탭 줄에 없고 홈 윗줄 「수첩」 단추로만 연다. 각 탭은 그 서비스의 첫 화면.
-type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'note' | 'me';
-const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', 'POST'], ['me', 'TEAM']];
+// 2026-12-16(UX 인계 02-shell): 여섯째 탭 STORE를 맨 끝에 붙임. 상단 스토어 입구는 없앰(하단 STORE 하나).
+type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'note' | 'me' | 'store';
+const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', 'POST'], ['me', 'TEAM'], ['store', 'STORE']];
 /** 아래 탭 선 아이콘(시안 모양, 장식) */
 const TAB_PATH: Partial<Record<Tab, string>> = {
   today: 'M3 10L12 3L21 10V21H15V14H9V21H3Z',
@@ -138,6 +140,7 @@ const TAB_PATH: Partial<Record<Tab, string>> = {
   pulse: 'M2 12H6L10 3L14 21L18 12H22',
   mail: 'M2 5H22V19H2ZM2 6L12 14L22 6',
   me: 'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2M18 5a3 3 0 0 1 0 6M19 14q4 1 4 6',
+  store: 'M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4',
 };
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -249,7 +252,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
       const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
@@ -264,22 +267,22 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     return () => clearInterval(id);
   }, [speed]);
 
+  // STORE는 하단 여섯째 탭. 한 번 열면 닫을 때까지 마운트해 두어 상점 위치(분류 · 스크롤 · 착장 탭)를 지키고, 원래 서비스도 그대로 살아 있다.
   const [storePage, setStorePage] = useState<MeOpen | null>(null);
+  const storeOrigin = useRef<Tab>('today');
+  const storeFront = useRef(false); // STORE를 보는 동안 게임 시계는 멈춤(진입 전과 같은 시각으로 돌아오게)
+  const openStore = (page: MeOpen) => {
+    if (tabRef.current !== 'store') storeOrigin.current = tabRef.current;
+    setStorePage(page);
+    setTab('store');
+    scrollTo(0, 0);
+  };
+  const closeStore = () => { setStorePage(null); setTab(storeOrigin.current); scrollTo(0, 0); };
   useMeRequest(() => {
     const next = takeMeRequest();
-    if (next) setStorePage(next);
+    if (next) openStore(next);
   });
-  // 앱 열 때 출석 한 번(DEC-148 ③): 조용한 화면에서 오늘 출석 전이면 하루 한 번만. 다른 창이 떠 있으면 이번엔 건너뜀(기록 안 함)
-  const [attPop, setAttPop] = useState(false);
-  const quietNow = useRef(false);
-  useEffect(() => {
-    const today = todayStr();
-    if (!quietNow.current || !attendPopAllowed(!!navigator.webdriver, location.search)) return;
-    let store: Storage | null = null; try { store = localStorage; } catch { /* 저장소 없음 */ }
-    if (attendPopShown(today, store) || attendState(getWallet(), today, WR).todayDone) return;
-    markAttendPop(today, store);
-    setAttPop(true);
-  }, []);
+  const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
   useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
@@ -287,10 +290,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const mailLock = postLock(s);
   const pulseGate = pulseLock(s);
   const tabLocked = (t: Tab) => (t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
-  const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
+  const tab = tabLocked(requestedTab) || (requestedTab === 'store' && !storePage) ? 'today' : requestedTab;
+  const tabRef = useRef<Tab>(tab);
+  tabRef.current = tab;
+  storeFront.current = tab === 'store';
   useNavigation(tab);
   const practiceVisible = useRef(false);
-  practiceVisible.current = tab === 'today' && !storePage && !attPop;
+  practiceVisible.current = tab === 'today';
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
     if ((t.tab === 'chat' && chatLocked) || (t.tab === 'news' && pulseGate)) return;
@@ -311,6 +317,15 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setTab('note');
     scrollTo(0, 0);
   };
+  /** 전체 메뉴: 주간표 · 수첩 · BUZZ · SCOOP · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
+  const goMenu = (id: MenuId) => {
+    if (id === 'attend') { openStore('attend'); return; }
+    if (id === 'note') { goNoteHome(); return; }
+    if (menuItems(s).find((m) => m.id === id)?.locked) return;
+    setTab(id === 'weekly' ? 'today' : 'pulse');
+    requestShell(id);
+    scrollTo(0, 0);
+  };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -319,7 +334,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
   const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
-  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null }; // 출석 점은 HOME 윗줄 SHOP에만(POST 통합 인계)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState) => { store.replace(); setNotice(''); st.current = g; seen.clear(); setReveal(null); redraw(); };
@@ -374,12 +389,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
     repair ? <Modal wide key={repair.key}><FandomRepair scene={repair} run={run}/></Modal> :
     response ? <Modal wide key={response.key}><FandomResponse scene={response} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
-  const canRecap = !storePage && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
+  const canRecap = tab !== 'store' && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
   const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
-  quietNow.current = !storePage && !anyModal && !inOpening(s);
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
     <Modal urgent={reveal.urgent} onClose={() => setReveal(null)}>
@@ -403,8 +417,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
-      <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={!!storePage} />
-      {storePage && <Storefront dev={DEV} page={storePage} setPage={setStorePage} />}
+      <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
       <VigorBlocked s={s} />
       <main class="tabbed">
         {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
@@ -418,17 +431,18 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g) => { playLogLoaded(g); resetTo(g); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          <Keep active={tab === 'note'}><Notebook s={s} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
+          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
+          <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={g=>{playLogLoaded(g);resetTo(g);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
-      {tab!=='today'&&!storePage&&<ReturnBar s={s} home={()=>setTab('today')}/>}
+      {tab!=='today'&&tab!=='store'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = tabLocked(t);
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
@@ -436,7 +450,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         })}
       </nav>
       <FxStage s={s} />
-      {attPop && !anyModal && <Modal wide onClose={() => setAttPop(false)}><Attendance back={() => setAttPop(false)} /></Modal>}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
       {s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
@@ -482,8 +495,11 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
 
 /** 메일 · 기사 · 알림 한 건의 안쪽(보낸 이 · 글 · 칩 · 사건 선택지). 업무폰 목록과 브리핑 피드가 같이 씀. */
 export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; choose: Choose; meta?: ReturnType<typeof mailMeta> }) {
+  const [pending,setPending]=useState<string>();
   const mm = meta ?? mailMeta(s, m);
   const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
+  const selected=inc && pending && m.channel==='news' && incidentDef(inc.id)?.options.find(o=>o.id===pending);
+  const hint=inc && selected ? pressHint(s,inc.id,R) : null;
   return (
     <>
       <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
@@ -498,7 +514,18 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
-      {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
+      {inc && inc.status === 'open' && (selected ?
+        <div class="sc-confirm">
+          <strong>{selected.label}</strong>
+          {hint && <p>{hint.lines.find(l=>l.id===pending)?.text}</p>}
+          {hint && pending==='cover' && <p>{hint.money
+            ? '회사 잔고 '+(s.company.balance/10000).toLocaleString('ko-KR')+'만 원 → '+((s.company.balance-hint.cost)/10000).toLocaleString('ko-KR')+'만 원'
+            : '회사 잔고가 부족해 인맥을 씁니다. 회사 신임과 매니저 기력이 줄어듭니다.'}</p>}
+          <Fx text={optionHint(s,selected,inc.members,R)} />
+          <div><button onClick={()=>setPending(undefined)}>다시 선택</button>
+          <button disabled={!optionOpen(s,selected,R)} onClick={()=>choose(inc,selected.id)}>대응 확정</button></div>
+        </div> :
+        <Options s={s} inc={inc} choose={m.channel==='news'?(_,id)=>setPending(id):choose} compact />)}
       {inc && inc.status !== 'open' && (
         <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
       )}

@@ -115,3 +115,38 @@ it('대체 자료가 없으면 원본을 수정본으로 올리지 않는다',()
  expect(reviewDraft(s,R,uid,'fix')).toBeTruthy();
  expect(serialize(s)).toBe(before);
 });
+
+for (const photo of ['selfie','omit'] as const) {
+  it('준희의 부탁과 사진을 별도로 확인하고 한 번만 게시 · '+photo,()=>{
+    const s=game(), task=s.feed!.tasks.at(-1)!;
+    task.item=data.drafts.findIndex(d=>d.topic==='word:2');
+    task.member='T03';
+    if (!s.members.some(m=>m.id==='T20')) s.members[1]!.id='T20';
+    const v=revision(s,uid)!;
+    const p={source:'sleep',index:4};
+    expect(recordSource(s,'sleep',2)).toBe(true);
+    expect(matches(s,uid,{source:'sleep',index:1})).toBe(false);
+    expect(submitReview(s,R,uid,v,'ok',p,photo)).toBeTruthy();
+    expect(submitReview(s,R,uid,v,'fix',p)).toBeTruthy();
+    expect(submitReview(s,R,uid,v,'fix',undefined,photo)).toBeTruthy();
+    expect(task.status).toBe('open');
+    expect(holdReview(s,uid,{version:v,photo,proof:p,choice:'fix',scroll:42,index:4,filter:2})).toBe(true);
+    const x=deserialize(serialize(s));
+    expect(x.feed!.tasks.at(-1)?.heldReview?.photo).toBe(photo);
+    expect(submitReview(x,R,uid,v,'fix',p,photo)).toBeNull();
+    expect(submitReview(x,R,uid,v,'fix',p,photo)).toBeTruthy();
+    const published=x.feed!.posts.filter(post=>post.text===data.drafts[task.item]!.fixed);
+    expect(published).toHaveLength(1);
+    expect(published[0]?.reviewPhoto).toBe(photo==='selfie'?photo:undefined);
+    expect(deserialize(serialize(x)).book?.reviews).toHaveLength(1);
+  });
+}
+it('개인 사진은 보류 기한이 지나도 원문이나 사진이 올라가지 않는다',()=>{
+  const s=game(), t=s.feed!.tasks.at(-1)!;
+  t.item=data.drafts.findIndex(d=>d.topic==='word:2');
+  const n=s.feed!.posts.length;
+  expect(reviewDraft(s,R,uid,'ok',true)).toBeNull();
+  expect(t.chosen).toBe('expired');
+  expect(s.feed!.posts).toHaveLength(n);
+  expect(s.book?.reviews?.at(-1)?.action).toBe('expired');
+});

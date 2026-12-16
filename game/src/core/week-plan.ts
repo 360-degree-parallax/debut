@@ -1,3 +1,4 @@
+import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
 import {weekday} from './calendar';
 import type { GameState } from './model';
@@ -7,8 +8,8 @@ import { applyEvent, type Delta } from './events';
 import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
-import { dayJobs, timetable, type Half } from './week-grid';
-import { draft, participants, jobCost, type Job, type StudioState } from './studio';
+import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
+import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -22,6 +23,8 @@ export interface WeekPlan {
   freeUsed: number;
   excluded: Record<string,string>;
   completed: string[];
+  /** DEC-171 ④: 카드·급한 일(카드가 붙은 일정)이나 긴 카드에 밀려 뺀 연습으로 바뀌었지만 지킨 것으로 세는 칸 */
+  kept?: string[];
   orders?: Record<string,string[]>;
   gains?: Delta[];
   closed?: boolean;
@@ -53,7 +56,7 @@ export function personalChoices(s:GameState,day:number,half:Half){
 }
 const halves: Half[] = ['am','pm'];
 const key = (day:number,h:Half) => day+'-'+h;
-const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card]);
+const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card,j.alongside,j.watch,j.ending]);
 const same = (a:Job[],b:Job[]) => a.map(signature).join('|')===b.map(signature).join('|');
 function slots(w:StudioState,R:Rules) {
   const result:Slots = {};
@@ -77,11 +80,12 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);
-  const weekdaysOnly=personalDay(s,w.week*7+5);
+  const weekdaysOnly=true;
   next.plan={weekdaysOnly,original,edits:[],freeUsed:0,excluded:{},completed:[]};
-  const count=weekdaysOnly?10:14;
-  if(Object.keys(original).filter(k=>!weekdaysOnly||Number(k[0])<5).length===count)
+  const count=10;
+  if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
+  next.expectedGrowth=weekRanges(s,next,R);
   s.studio=next;
   return true;
 }
@@ -101,9 +105,13 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
       !Object.values(after).flat().some(x=>x.card===j.card))cancelled.push(j);
     if(!w.plan||!old.length)continue;
     // 기존 업무를 그대로 유지하며 추가한 경우 교체 비용은 없다.
-    const remaining=jobs.map(signature);
-    if(old.every(j=>{
-      const i=remaining.indexOf(signature(j));
+    const assignments=(list:Job[])=>list.flatMap(job=>[
+      ...bundle(job).map(x=>signature({...x,alongside:undefined,watch:undefined})),
+      ...(job.watch?['watch']:[])
+    ]);
+    const remaining=assignments(jobs);
+    if(assignments(old).every(j=>{
+      const i=remaining.indexOf(j);
       if(i<0)return false;
       remaining.splice(i,1);
       return true;
@@ -111,8 +119,8 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
     if(delay===0){
       if(w.plan.freeUsed+free < (cfg.freeToday[route]??0))free++;
       else energy+=cfg.energyToday[route]!;
-      const staying=new Set(jobs.flatMap(j=>participants(s,j)));
-      for(const id of old.flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
+      const staying=new Set(jobs.flatMap(bundle).flatMap(j=>participants(s,j)));
+      for(const id of old.flatMap(bundle).flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
     }else if(delay===1)energy+=cfg.energyTomorrow[route]!;
   }
   const fee=cancelled.length*cfg.cancelWon[negotiate]!;
@@ -131,7 +139,7 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   if(s.phase!=='morning'||w.started===s.day||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   const c=editCost(s,w,next,R);
   if(c.error)return c.error;
-  const out=structuredClone(next);
+  const out=structuredClone(fitDay(s,next,R)); // 비용은 고른 그대로 · 저장은 오전 자동 배치 뒤
   if(w.plan){
     out.plan=structuredClone(w.plan);
     out.plan.edits.push(...structuredClone(c.changes));
@@ -148,8 +156,25 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
     if(s.hand)s.hand.cards=s.hand.cards.filter(x=>x.uid!==j.card);
     if(s.recog)s.recog.clients[j.task]=Math.max(0,(s.recog.clients[j.task]??0)-c.clientLoss);
   }
+  if(out.plan)markKept(out.plan,c.changes,w,next,s,R);
   s.studio=out;
   return '';
+}
+
+// DEC-171 ④: 원안 칸이 카드(들어온 제안 · 외부 카드 · 급한 일)로 바뀌었거나, 긴 카드를 넣으려고 연습을 뺀 것은 이행으로 센다.
+// 칸을 비우거나 카드 없이 다른 연습으로 바꾼 것은 그대로 깨짐. 같은 칸을 다시 고치면 다시 가린다.
+function markKept(p:WeekPlan,changes:Change[],w:StudioState,next:StudioState,s:GameState,R:Rules){
+  const kept=new Set(p.kept??[]);
+  const has=(jobs:Job[],j:Job)=>jobs.some(x=>signature(x)===signature(j));
+  const added=next.jobs.filter(j=>j.card&&!has(w.jobs,j));
+  const dropFit=added.some(j=>issue(s,{...w,jobs:[...w.jobs,j]},R)===FIT_ERROR);
+  const gone=w.jobs.filter(j=>!j.card&&!has(next.jobs,j));
+  for(const {slot,before,after} of changes){
+    kept.delete(slot);
+    if(!p.original[slot]?.length)continue;
+    if(after.some(j=>j.card)||dropFit&&before.some(j=>gone.some(g=>signature(g)===signature(j))))kept.add(slot);
+  }
+  p.kept=[...kept];
 }
 
 export function trackOrders(w:StudioState,day:number,ids:string[],R:Rules){
@@ -160,7 +185,10 @@ export function trackOrders(w:StudioState,day:number,ids:string[],R:Rules){
   for(const h of halves){
     const slot=key(day%7,h), batch=rows.filter(x=>x.half===h);
     if(!batch.length||plan.edits.some(e=>e.slot===slot)||!same(plan.original[slot]??[],batch.map(x=>x.job)))continue;
-    plan.orders[slot]=batch.map(row=>ids[row.index]!);
+    plan.orders[slot]=batch.flatMap(row=>{
+      const uid=ids[row.index]!;
+      return [uid,...(row.job.alongside??[]).map((_,i)=>sideUid(uid,i))];
+    });
   }
 }
 
@@ -204,7 +232,7 @@ export function planScore(p:WeekPlan) {
   const weekdays=p.weekdaysOnly??Object.values(p.original).some(batch=>batch.some(j=>j.task==='personal'));
   const counted=(k:string)=>!weekdays||Number(k[0])<5;
   const total=(weekdays?10:14)-Object.keys(p.excluded).filter(counted).length;
-  const done=new Set(p.completed.filter(k=>counted(k)&&!p.excluded[k])).size;
+  const done=new Set([...p.completed,...(p.kept??[])].filter(k=>counted(k)&&!p.excluded[k])).size;
   return {total,done,ratio:total?done/total:0};
 }
 export function settlePlan(s:GameState,R:Rules){

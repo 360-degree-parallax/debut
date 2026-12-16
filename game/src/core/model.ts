@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 12; // 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 13; // 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -101,6 +101,10 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  ending?: import('./ending').Prep;
+  alongside?: Pick<TaskOrder,'task'|'approach'|'members'>[];
+  watch?: boolean;
+  concurrent?: boolean; // 파생 결과. 시간과 자동 활동은 대표 주문에서 한 번만 처리
   uid: string; // 큐 안에서 유일
   task: string; // data/tasks.json id
   approach: string; // 접근 방식 id
@@ -280,9 +284,13 @@ export interface BookTodo { id: string; key: string; day: number; label?: string
 export interface BookNote { key: string; day: number }
 /** 지난 장면 다시 읽기(DEC-153 N6): 본 장면 id + 본 날만 저장(글은 복사하지 않음) */
 export interface BookSeen { id: string; day: number }
-export interface BookState { todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[] }
+export interface BookState {
+  reviews?: { day:number; member:string; topic:string; action:'ok'|'fix'|'block'|'expired'; photo?:'selfie'|'omit' }[];
+  todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[]
+}
 
 export interface GameState {
+  endingRecords?: import('./ending').EndingRecord[];
   annual?: import('./career-history').Annual;
   groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
@@ -363,6 +371,8 @@ export interface GameState {
   post?: PostState | null;
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
+  /** LINK 사진첩: 장면 id → 최초 획득 게임 시점(절대 분) · 하트. 그림 정의는 ui/gallery-defs.ts, 목록은 얻은 것만(이 칸에서 도출 가능한 건 따로 저장 안 함). */
+  gallery?: Record<string, { at: number; heart: boolean }>;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */
   aiChat?: import('./aichat').AiChatState | null;
   /** 매니저를 사적으로 부르는 말(호칭)과 반말 허용을 멤버마다 따로 기억(PR #33). 없으면 기본(매니저님 · 해요체). 호감도에 영향 없음 */
@@ -649,6 +659,8 @@ export const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, 
 export type PostKind = 'official' | 'member' | 'fan';
 export type BuzzTag = '응원' | '분석' | '밈' | '비판' | '정보';
 export interface FeedPost {
+  material?:string; quoteLine?:number;
+  reviewPhoto?: 'selfie';
   personalId?: string; attachment?: string; byline?: {name:string;handle:string}; replyAt?:number[];
   cutId?: string;
   id: string;
@@ -706,12 +718,14 @@ export interface FeedTask {
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
+  scraps?: string[]; storyFaves?:string[]; storyLog?:Record<string,string>;
   personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
   seq: number;
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
   posts: FeedPost[];
   buzz: BuzzPost[];
+  buzzNotes?: { stage?:boolean;air?:import('./ending').Air; id:string; at:number; line:number; source:'text'|'stage'|'burst'; quote:string }[];
   fans: FanAccount[];
   officialDay: number | null; // 공식 글을 올린 마지막 날(하루 1번)
   blocks: number[]; // 멤버 글을 막은 날들

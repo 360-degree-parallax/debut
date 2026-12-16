@@ -1,14 +1,32 @@
-.chat .lk-art{display:block;padding:12px 8px;font-size:13px;text-align:left}
-.lk-art summary{cursor:pointer;padding:12px 0;font-weight:700}
-.lk-art p{color:var(--t-muted, #b9b6c0);font-size:12px;margin:4px 0 14px}
-.lk-art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 6px}
-.wrap.app .lk-art-grid button{display:grid;gap:5px;justify-items:center;background:none;color:inherit;padding:0;border:none;font-size:12px}
-.lk-art-grid img{width:min(100%,100px);aspect-ratio:1;border-radius:14px}
-.lk-art dialog{width:min(88vw,360px);padding:0;border:0;border-radius:20px;background:#222128;color:#fff;max-height:90dvh}
-.lk-art dialog::backdrop{background:#09090cca}
-.lk-art-card{text-align:center;padding-bottom:12px}
-.lk-art-header{width:100%;aspect-ratio:2;object-fit:cover}
-.lk-art-portrait{display:block;position:relative;width:48%;margin:-18% auto 12px;border-radius:18px;border:3px solid #222128}
-.lk-art-card>div{display:flex;align-items:center;justify-content:space-around}
-.wrap.app .lk-art-card button{background:transparent;border:0;color:#fff;min-height:44px;padding:8px 16px}
-.lk-art-card button:disabled{opacity:.35}
+/* LINK 사진첩: 서비스 전체 폭. 중앙 카드(높이 약 92% · 폭은 본문 76%와 높이의 1.67배 중 작은 값) + 양옆 다음 카드 일부 */
+.gl { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; }
+.gl-filters { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 0 8px 2px; scrollbar-width: none; }
+.chat .gl-chip { flex: none; min-height: var(--tap); padding: 0 14px; border-radius: 999px; border: 1px solid var(--t-line-strong); background: transparent; color: var(--t-text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.chat .gl-chip[aria-pressed="true"] { background: var(--t-text); color: var(--t-bg); border-color: var(--t-text); font-weight: var(--fw-bold); }
+.gl-empty { margin: auto; text-align: center; }
+.gl-stage { position: relative; flex: 1 1 auto; min-height: 120px; overflow: hidden; container-type: size; touch-action: pan-y; user-select: none; }
+.gl-card { position: absolute; top: 50%; left: 50%; width: min(76cqw, calc(92cqh * 1.67)); height: min(92cqh, calc(76cqw / 1.67)); transform: translate(calc(-50% + var(--i) * (min(76cqw, calc(92cqh * 1.67)) + 12px)), -50%) scale(.92); opacity: .55; transition: transform .22s ease, opacity .22s ease; }
+.gl-card.mid { transform: translate(-50%, -50%); opacity: 1; }
+.chat .gl-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: var(--r-lg, 14px); overflow: hidden; background: var(--t-surface-2); cursor: pointer; }
+.gl-img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.gl-img.cover { object-fit: cover; } .gl-img.contain { object-fit: contain; }
+.gl-fail { display: grid; place-items: center; width: 100%; height: 100%; color: var(--t-muted); font-size: var(--fs-sm); }
+.chat .gl-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; font-size: var(--fs-xl); cursor: pointer; z-index: 2; }
+.gl-arrow.prev { left: 4px; } .gl-arrow.next { right: 4px; }
+.gl-info { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; padding: 0 12px 8px; }
+.gl-count { grid-column: 1; font-size: var(--fs-xs); color: var(--t-muted); }
+.gl-title { grid-column: 1; font-size: var(--fs-md); }
+.gl-meta { grid-column: 1; color: var(--t-text-2); font-size: var(--fs-xs); }
+.chat .gl-heart { grid-column: 2; grid-row: 1 / span 3; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--t-text-2); font-size: 26px; cursor: pointer; }
+.chat .gl-heart.on { color: var(--t-danger, #e5484d); }
+dialog.gl-view { position: fixed; inset: 0; margin: auto; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; color: #fff; background: #09090bf7; display: flex; flex-direction: column; }
+dialog.gl-view:not([open]) { display: none; }
+.gl-view header { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; min-height: 52px; }
+.gl-view header b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-view header button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 27px; }
+.gl-view-shot { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
+.gl-view-shot .gl-img { width: 100%; height: 100%; }
+.gl-view footer { flex: none; display: flex; justify-content: space-between; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+.gl-view footer button { min-width: 88px; min-height: 44px; border: 1px solid rgba(255,255,255,.3); border-radius: 10px; background: transparent; color: #fff; font: inherit; }
+.gl-view footer button:disabled { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .gl-card { transition: none; } }

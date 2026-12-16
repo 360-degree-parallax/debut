@@ -1,4 +1,4 @@
-import {dayJobs,timetable,replaceJob,jobName,type Half} from './week-grid';
+import {bundle,dayJobs,timetable,replaceJob,jobName,type Half} from './week-grid';
 import {issue,offerList,rest,routine,solo,dilemma,route,jobCost,type Job,type StudioState} from './studio';
 import {taskDef} from './tasks';
 import {editCost} from './week-plan';
@@ -20,7 +20,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
  const edits:string[]=[],skipped:string[]=[];
  const off=mode==='외부 활동',copy=mode==='지난주 복사';
  const options=offerList(s,R).map(o=>o.job).filter(external);
- const names=(j:Job)=>jobName(j)+' '+j.members.map(id=>s.members.find(m=>m.id===id)?.name).join('·');
+ const names=(job:Job)=>bundle(job).map(j=>jobName(j)+' '+j.members.map(id=>s.members.find(m=>m.id===id)?.name).join('·')).join(' + ')+(job.watch?' + 참관':'');
  const today=s.day%7;
  for(let d=today;d<5&&w.week>0;d++){
    const t=project(s,d,R);
@@ -31,7 +31,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
      const current=timetable(dayJobs(next,d),R).filter(row=>row.half===half);
      const old=current[0];
      if(w.pinned?.includes(d+'-'+half)||current.length>1||old?.job.card||old?.job.task==='care_leave')continue;
-     const before=previous.filter(r=>r.half===half);
+     const before=previous.filter(r=>r.half===half&&!r.job.ending);
      const member=[...s.members].sort((a,b)=>b.state.stamina-a.state.stamina)[d%s.members.length];
      const training=member&&member.state.stamina>R.studio.lowStamina?solo(member.id):rest();
      const free=options.find(o=>!dayJobs(next,d).some(j=>j.card===o.card));

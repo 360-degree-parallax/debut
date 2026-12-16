@@ -37,6 +37,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   10: (s) => ({ ...s, version: 11 }),
   // 11 → 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
   11: (s) => ({ ...s, version: 12 }),
+  // 12 → 13: LINK 사진첩(GameState.gallery)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  12: (s) => ({ ...s, version: 13 }),
 };
 
 export function serialize(st: GameState): string {
