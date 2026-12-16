@@ -27,6 +27,8 @@ import type { WalletRules } from './wallet';
 import type { AiChatRules } from './aichat';
 import type { VigorRules } from './vigor';
 import type { ReturnLoopRules } from './realtime-dm';
+import type { ConcertRules } from './concert';
+import type { CostumeRules } from './costumes';
 
 type V<T> = { value: T; status: string; source: string };
 const v = <T>(x: unknown) => (x as V<T>).value;
@@ -147,6 +149,8 @@ export interface Rules {
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
   post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
   /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
+  concert: ConcertRules;
+  costumes: CostumeRules;
   sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
 }
 
@@ -412,6 +416,8 @@ export const RULES: Rules = {
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
+  concert: Object.fromEntries(Object.entries(r.concert).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ConcertRules,
+  costumes: Object.fromEntries(Object.entries(r.costumes).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CostumeRules,
   sound: Object.fromEntries(Object.entries(r.sound).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['sound'],
 };
 

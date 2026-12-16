@@ -27,6 +27,7 @@ import { recordAlbum } from './album-shelf';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
+import { recordComebackWear } from './costumes';
 
 // ── 데이터 ──────────────────────────────────────────
 export interface ActMeta { stage?: boolean; showcase?: boolean; prerec?: boolean; fansign?: boolean; variety?: boolean; album?: number; albumBy?: SkillId; pub?: number; core?: number }
@@ -462,6 +463,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
     const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
     if(it?.show && ['act_live','act_prerec'].includes(def.id))airEnding(st,R,it.show,grade);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
+    recordComebackWear(st, R, a.comeback); // 26 기록만(다른 값 안 바꿈)
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;
     if (grade === 'great' && ck) ck.stage++;
