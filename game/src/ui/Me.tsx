@@ -78,6 +78,12 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
         {settings ? <>
           <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
           <SaveBox s={s} load={load} dev={dev}/>
+          {/iPhone|iPod/.test(navigator.userAgent) && <details class="savebox">
+            <summary>아이폰 홈 화면에서 플레이하기</summary>
+            <p>기존 기록은 브라우저에서 ‘파일로 받기’로 먼저 저장해 주세요.</p>
+            <p>Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기를 켜고 추가하세요.</p>
+            <p>홈 화면의 DEBUT 아이콘으로 실행한 뒤 이곳에서 ‘파일 불러오기’를 선택하세요.</p>
+          </details>}
           <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
         </> : tab==='그룹'?<Group s={s} run={run} goMember={goMember} compare={()=>select('멤버')}/>:
           tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus}

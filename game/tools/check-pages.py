@@ -1,4 +1,5 @@
 """Check the packaged or published game and decode opening images."""
+import json
 import sys
 import time
 from io import BytesIO
@@ -19,6 +20,32 @@ images = [
 ]
 
 
+def check_app(root, html):
+    def read(path):
+        with urlopen(urljoin(root.rstrip('/') + '/', path), timeout=15) as response:
+            return response.read()
+
+    if not all(tag in html for tag in [b'href="./manifest.webmanifest"',
+               b'href="./app-icons/debut-180.png"', b'name="apple-mobile-web-app-capable" content="yes"']):
+        raise ValueError('Missing home screen links')
+    manifest = json.loads(read('manifest.webmanifest'))
+    expected = dict(id='./', start_url='./', scope='./', display='standalone', orientation='landscape')
+    if any(manifest.get(k) != v for k, v in expected.items()):
+        raise ValueError('Invalid game launch settings')
+    icons = {icon['sizes']: icon['src'] for icon in manifest['icons']}
+    for size in [180, 192, 512]:
+        path = f'app-icons/debut-{size}.png'
+        if size != 180 and icons.get(f'{size}x{size}') != path:
+            raise ValueError(f'Missing manifest icon {path}')
+        with Image.open(BytesIO(read(path)), formats=['PNG']) as image:
+            image.load()
+            if image.size != (size, size):
+                raise ValueError(f'Invalid icon dimensions {path}')
+    if b'self.addEventListener' not in read('sw.js'):
+        raise ValueError('Missing service worker')
+    print('Checked standalone landscape launch, icons and service worker')
+
+
 def check(root):
     for path in ['', *images]:
         url = urljoin(root.rstrip('/') + '/', path or ('./' if root.startswith('http') else 'index.html'))
@@ -30,6 +57,7 @@ def check(root):
         if not path:
             if b'id="app"' not in data or b'./assets/index-' not in data:
                 raise ValueError(f'{url}: missing game entry')
+            check_app(root, data)
             continue
         with Image.open(BytesIO(data), formats=['WEBP']) as image:
             image.load()

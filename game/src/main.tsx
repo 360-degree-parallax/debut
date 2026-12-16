@@ -19,3 +19,10 @@ if (mountLandscape(root)) {
 } else {
   render(<App />, root);
 }
+
+if (import.meta.env.PROD && window === window.top && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .catch(error => console.warn('DEBUT 서비스 워커 등록 실패', error));
+  }, { once: true });
+}
