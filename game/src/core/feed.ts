@@ -823,15 +823,21 @@ export function feedNight(st: GameState, R: Rules): string[] {
           [c.partner,b?.partner].every(id=>!id||st.members.some(other=>other.id===id));
       });
       const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
-      // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
+      // 첫 주도 작성자를 확인한다. 이전 시드의 선택이 유효하면 그대로 쓴다.
       const pool = D.drafts.flatMap((d, i) => {
-        if (day < 7) return d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-') ? [] : [i];
+        if (day < 7 && (d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-'))) return [];
         const partner=feedJson.drafts[i]?.partner;
         if(partner&&!st.members.some(x=>x.id===partner))return [];
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
-        return !d.member || d.member === m.id ? [i] : [];
+        return day < 7 || !d.member || d.member === m.id ? [i] : [];
       });
-      const item = cut ? 0 : pool[hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % pool.length]!;
+      const roll = hashStr(`${seedKey(st)}|${m.id}|draft|${day}`);
+      const picked = pool[roll % pool.length]!;
+      const owner = D.drafts[picked]?.member;
+      const eligibleDrafts = owner && owner !== m.id
+        ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
+        : pool;
+      const item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
