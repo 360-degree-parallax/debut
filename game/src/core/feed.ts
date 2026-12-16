@@ -327,10 +327,12 @@ export function feedAlumni(st: GameState, R: Rules, key: string, photo: string |
   if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 
+/** 콘셉트 티저 공식 글의 사진 칸 글(teaser-plan.ts가 첫 공개를 알아볼 때 읽음). */
+export const TEASER_PHOTO = '콘셉트 티저 사진';
 /** 콘셉트 티저(DEC-095, concept.ts): 공식 PULSE 글 하나(좋아요 × mult) + BUZZ 글 하나. 글은 부르는 쪽이 만듦. */
 export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[], mult: number, buzz: { tag: BuzzTag; title: string } | null): void {
   if (!feedOpen(st, R)) return;
-  addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: '콘셉트 티저 사진', text, likes: likesFor(st, R, 'official', mult), lines, signal: null });
+  addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: TEASER_PHOTO, text, likes: likesFor(st, R, 'official', mult), lines, signal: null });
   if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 

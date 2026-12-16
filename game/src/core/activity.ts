@@ -23,7 +23,8 @@ import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } fr
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen, airEnding } from './feed';
-import { recordAlbum } from './album-shelf';
+import { recordAlbum, registerRelease } from './album-shelf';
+import { relinkComeback } from './teaser-plan';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
@@ -234,7 +235,7 @@ function syncPhase(st: GameState, a: ActivityState, R: Rules, F: Fixture): void 
     a.startFans = fansOf(a, st, R);
     a.startOpinion = st.group.opinion;
   }
-  if(w.phase==='live' && st.day===w.comeback) a.liveStart ??= fansOf(a,st,R);
+  if(w.phase==='live' && st.day===w.comeback) { a.liveStart ??= fansOf(a,st,R); registerRelease(st, a.cycle, w.comeback!, R); } // 24: 실제 발매(활동 첫날)에 앨범 등록(기록만)
   a.phase = w.phase;
   a.comeback = w.comeback;
 }
@@ -585,7 +586,7 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   if(albumPlan)rec.albumPlan={...albumPlan};
   budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
   a.records.push(rec);
-  recordAlbum(st, rec); // 24 앨범 컬렉션: 기록만(다른 값은 바뀌지 않음)
+  recordAlbum(st, rec, R); // 24 앨범 컬렉션: 결산 성적 갱신(기록만, 다른 값은 바뀌지 않음)
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);
   a.year.fans += gain.core + gain.light;
   a.lastEnd = st.day;
@@ -724,6 +725,7 @@ export function proposeShift(st: GameState, dir: ShiftDir, R: Rules, F: Fixture 
   if (dir === 'push' && a.phase === 'prep') prepStart[nc] = curStart; // 준비 중 미루기 = 준비가 길어짐
   st.calendar = { ...cal, comebacks: cal.comebacks.map((x) => (x === c ? nc : x)), prepStart };
   a.comeback = nc;
+  relinkComeback(st, c, nc, R); // 콘셉트 계획 · 프로듀싱 · 티저 일정을 새 컴백 날로 옮김(안 옮기면 planFor(nc)가 비어 앨범 정보가 사라짐)
   return { ok: true, accepted, line: fill(st, ACT_DATA.lines.shiftOk!, [], { 방향: dir === 'pull' ? '일주일 당기기로' : '일주일 미루기로' }) };
 }
 
