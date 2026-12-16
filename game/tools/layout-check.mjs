@@ -163,13 +163,13 @@ async function dev(page, label) {
 async function openNote(page) {
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await page.waitForTimeout(40);
-  await page.locator('[data-home-note]').click();
+  await page.locator('[data-home-note]:visible, .ph-dock .ph-glass button:last-child:visible').click();
   await page.waitForTimeout(60);
 }
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
-async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
+async function openRes(page) { await page.locator('[data-home-res]:visible, .ph-wallet > button:first-child:visible').click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .wr-top button:first-child';
 async function hearCall(page) {
@@ -666,6 +666,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await checkWeekEntry('DAY 8');
         await rec('DAY 8 주간표');
         await homeBack(page);
+        await page.locator('.photo-home .ph-hello').waitFor();
+        await rec('DAY 8 인물 홈');
+        await page.locator('.ph-switch').click();
+        await page.locator('.ph-cast').waitFor();
+        if(await page.locator('.ph-cast button').count()!==4)errs.push('연습실 멤버 네 명 확인');
+        await rec('DAY 8 연습실');
+        await page.locator('.ph-switch').click();
+        await page.locator('.ph-hello').waitFor();
         return;
       }
       if (await page.locator('.tab-today .fw.tut:visible').count()) { await tutClear(name, false); continue; }
@@ -1163,7 +1171,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if ((await page.locator('.hm-slot').count()) !== 2) errs.push('홈 A: 오늘의 일정 칸이 둘이 아님');
       await inView('홈 A', '.home-a .mainbtn');
       // 재화 · 능력치 시트(바텀시트 ①): 열기 → 숨김 값 이름 없음 → Esc로 닫으면 홈 그대로
-      await page.locator('[data-home-res]').click();
+      await page.locator('[data-home-res]:visible, .ph-wallet > button:first-child:visible').click();
       await page.waitForTimeout(80);
       if (!(await page.locator('.hm-sheet [data-res-sheet]').count())) errs.push('홈 A: 재화 줄을 눌러도 시트가 안 열림');
       else {
