@@ -31,6 +31,9 @@ import {
 import { TutorialLock } from './TutorialLock';
 import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
 import { LeafCard, NoteList, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
+import { useTabs } from './kit';
+import { SaveBox } from './SaveBox';
+import { ThemeSwitch } from './ThemeSwitch';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -107,17 +110,53 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
-export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHome }: { openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
-  const [pickedTab, setTab] = useState<NbTab>(start ?? 'task');
+export function Notebook({ s, load, run, goRoom, want, scene, start, openPost, backHome }: { load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
+  const [pickedTab, setTab] = useState<NbTab>(start ?? (scene ? 'task' : 'rec'));
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
-  useEffect(() => { if (want?.id) { setTab('member'); setPick(want.id); }else if(backHome){setTab('task');setPick(null)} }, [want?.n]);
+  const [person, selectPerson] = useState('');
+  const [utility, openUtility] = useState<'save' | 'settings' | null>(null);
+  const active = s.members.some(m => m.id === person) ? person : '';
+  const people = useTabs(['', ...s.members.map(m => m.id)], active, id => {
+    openUtility(null);
+    selectPerson(id);
+    setPick(null);
+    setTab('rec');
+  });
+  useEffect(() => {
+    if (scene) return;
+    openUtility(null);
+    selectPerson('');
+    setTab(want?.id ? 'member' : 'rec');
+    setPick(want?.id || null);
+  }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
   const ro = !!scene;
-  useBack('note', scene ? undefined : tab==='member' && pick ? ()=>setPick(null) : backHome);
+  useBack('note', scene ? undefined : utility ? () => openUtility(null) : active ? () => selectPerson('') : tab==='member' && pick ? ()=>setPick(null) : backHome);
   return (
     <section class={`notebook nb ${scene ? 'nb-in' : 'pane pane-note'}`}>
-      {!scene&&backHome&&<header class="bk-title"><button onClick={backHome} aria-label="수첩 닫기">‹</button><b>매니저 수첩</b><small>{s.manager.name}　/　{s.company.name}</small></header>}
+      {!scene && <>
+        <header class="bk-title">
+          {backHome && <button onClick={backHome} aria-label="수첩 닫기">‹</button>}
+          <b>수첩</b>
+          <div class="nb-tools">
+            {load && <button aria-pressed={utility==='save'} onClick={()=>openUtility(utility==='save'?null:'save')}>저장 관리</button>}
+            <button aria-pressed={utility==='settings'} onClick={()=>openUtility(utility==='settings'?null:'settings')}>설정</button>
+          </div>
+        </header>
+        <nav class="nb-tabs nb-people" role="tablist" aria-label="인물별 기록">
+          <button {...people.button('')} class={!active?'on':''}>전체</button>
+          {s.members.map(m=><button key={m.id} {...people.button(m.id)} class={active===m.id?'on':''}>{m.name}</button>)}
+        </nav>
+      </>}
+      {utility ? <div class="nb-body" key={utility}>
+        {utility==='save' && load ? <SaveBox s={s} load={load}/> : <ThemeSwitch/>}
+      </div> : active ? <div class="nb-body" key={active} {...people.panel()}>
+        <h2>{s.members.find(m=>m.id===active)?.name}의 기록</h2>
+        <SharedScenes s={s} pair={active}/>
+        <NoteList s={s} id={active}/>
+        <MemberHistory s={s} id={active}/>
+      </div> : <div class="nb-index" {...(scene ? {} : people.panel())}>
       <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
@@ -133,6 +172,7 @@ export function Notebook({ s, run, goRoom, want, scene, start, openPost, backHom
         {tab === 'rec' && <>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} /></>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
+      </div>}
     </section>
   );
 }
@@ -180,6 +220,17 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
         <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
         <KnownLine s={s} id={id} />
       </details>
+      <MemberHistory s={s} id={id} />
+      <MemberLayers s={s} id={id} />
+      {goRoom&&!ro&&<button class="bk-cta" onClick={()=>goRoom(id)}>{card.name} · 대화하기　›</button>}
+    </article>
+  );
+}
+
+function MemberHistory({ s, id }: { s: GameState; id: string }) {
+  const d = memberDetail(s, id, R, SKILL_GROUPS);
+  if (!d) return null;
+  return <>
       <h3>활동 이력</h3>
       {d.history.length === 0 && d.recent.length === 0 ? <p class="muted small">기록 없음</p> : (
         <>
@@ -198,10 +249,7 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
           <ul class="nb-list small">{d.growth.items.map((x) => <li key={x.label}>{x.label} {points(x.before, R)} → {points(x.after, R)}</li>)}</ul>
         </>
       )}
-      <MemberLayers s={s} id={id} />
-      {goRoom&&!ro&&<button class="bk-cta" onClick={()=>goRoom(id)}>{card.name} · 대화하기　›</button>}
-    </article>
-  );
+  </>;
 }
 
 // ── 관계 ─────────────────────────────────────────
