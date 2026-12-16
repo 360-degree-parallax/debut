@@ -270,3 +270,13 @@
     & .pu-bar .pu-subtabs {order:2;flex:0 0 100%}
   }
 }
+@media(max-width:420px) {
+  .wrap.app main.tabbed .newspane.pu.pl .postsheet {
+    & .ps-body .ps-grid {grid-template-columns:repeat(2,minmax(44px,1fr))}
+    & .ps-grid .pu-snapshot {height:9dvh}
+    & .ps-opts .ps-opt {min-width:44px;padding-inline:0}
+    & .pl-options {padding-inline:5px}
+    & .ps-foot {flex-direction:column;align-items:stretch;gap:4px;padding-inline:5px}
+    & .ps-foot .ps-acts button {flex:1}
+  }
+}
