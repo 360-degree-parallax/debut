@@ -47,9 +47,9 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
           <small>등록한 평일 업무 기준 · 변동 수입 제외</small>
           {week.warnings.map(a=><button onClick={()=>edit(a)}>{a.text}　›</button>)}
         </section>}
-        {plan.rows.map(r=><button key={r.index} class="pf-job" onClick={()=>edit(r.index)}>
+        {plan.rows.map((r,i)=><button key={i} class="pf-job" onClick={()=>edit(r.index)}>
           <time>{time(base+r.start)}<small>{time(base+r.end)}</small></time>
-          <span><strong>{jobName(r.job)}</strong><span class="pf-cast">
+          <span><strong>{jobName(r.job)}{r.job.watch?" · 참관":""}</strong><span class="pf-cast">
             {r.ids.map(id=><span class={id===plan.off?'off':plan.low.some(m=>m.id===id)?'low':''} key={id}><FaceCrop id={id} size={32} round/></span>)}
             {r.ids.length>2&&r.ids.length===s.members.length?'전원':r.ids.map(name).join(' · ')||'매니저'}
           </span></span>›</button>)}

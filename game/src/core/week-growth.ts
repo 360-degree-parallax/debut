@@ -2,7 +2,7 @@ import type {GameState,SkillId} from './model';
 import type {Rules} from './config';
 import type {Job,StudioState} from './studio';
 import {participants} from './studio';
-import {dayJobs} from './week-grid';
+import {dayJobs,bundle} from './week-grid';
 import {buildEvent} from './effects';
 import {approachOf,taskDef} from './tasks';
 import {taskFamiliarity} from './raising';
@@ -34,6 +34,7 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
    if(d.kind==='skill'&&d.skill===axis&&d.member===id)gain+=d.by*mult;
    if(d.kind==='state'&&d.stat==='stamina'&&d.member===id)energy-=d.by;
   }
+  if(j.watch&&gain>0)gain+=R.weekPlan.watchPoints/R.studio.pointScale;
   return {gain,energy:Math.round(energy)};
  });
  const lo=Math.min(...results.map(v=>v.gain)),hi=Math.max(...results.map(v=>v.gain));
@@ -50,7 +51,7 @@ export function growthReport(s:GameState,w:StudioState,R:Rules,final=false){
    const start=w.baseline?.[m.id]?.[axis]??(!w.receipts.length&&!final?m.skills[axis]:undefined),now=points(m.skills[axis],R);
    let lo=0,hi=0;
    if(!final)for(let day=s.day%7;day<5;day++){
-    for(const [index,j] of dayJobs(w,day).entries()){
+    for(const [index,j] of dayJobs(w,day).flatMap(bundle).entries()){
      if(!participants(s,j).includes(m.id))continue;
      const row=practiceRange({...s,day:w.week*7+day},j,m.id,R,axis);
      if(row?.axis!==axis)continue;

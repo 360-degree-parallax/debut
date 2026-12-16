@@ -18,14 +18,14 @@ export function forecast(s:GameState,w:StudioState,R:Rules){
    const plan=preflight(state,{...w,day:abs,jobs},R);
    const who=(id:string)=>s.members.find(m=>m.id===id)?.name??'';
    const warn=(index:number,text:string)=>{
-     if(!fixed)warnings.push({day,index,text:'월화수목금'[day]+' '+(plan.rows[index]?.half==='pm'?'오후':'오전')+' · '+text});
+     if(!fixed)warnings.push({day,index,text:'월화수목금'[day]+' '+(plan.rows.find(r=>r.index===index)?.half==='pm'?'오후':'오전')+' · '+text});
    };
    if(plan.reason)warn(plan.edit?.index??0,plan.off?who(plan.off)+' 휴가와 겹쳐요':plan.reason);
    for(const m of plan.low){
      const row=plan.rows.find(r=>r.ids.includes(m.id)&&!r.job.task.startsWith('rest')&&r.job.task!=='care_leave');
      if(row)warn(row.index,who(m.id)+' 현재 체력 낮음');
    }
-   for(const {job,index} of timetable(jobs,R)){
+   for(const {job,index} of plan.rows){
      const price=jobCost(state,job,R);
      cost+=price;
      if(price&&s.company.balance-cost<R.support.minBalance)warn(index,'예정 지출을 감당하기 어려워요');

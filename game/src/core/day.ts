@@ -1,3 +1,4 @@
+import {sideUid} from './week-grid';
 import {answerCheckIn} from './studio';
 import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
@@ -167,18 +168,26 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       if(!answerCheckIn(st,R,answer))break;
     }
     if (st.minute >= st.running.endsAt) {
-      const before = snapshot(st, R);
-      const work = readWork(st, st.running.order, R);
-      const res = withRng(st, (rng) => resolveOrder(st, st.running!.order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
-      shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
-      boostOpportunity(st,res,R);
-      attachDuo(st,res.order.uid,res.event,R);
-      recoveryGrowth(st, res, R);
-      applyEvent(st, res.event, R);
-      recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
-      out.push(res);
-      recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
-      hooks.onTask?.(st, res, before, work);
+      const main=st.running.order;
+      const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
+      for(const order of orders){
+        const before = snapshot(st, R);
+        const work = readWork(st, order, R);
+        const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
+        shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
+        if(order.watch){
+          for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
+          if(!order.concurrent)res.event.deltas.push({kind:'manager',key:'energy',by:-R.weekPlan.watchEnergy});
+        }
+        boostOpportunity(st,res,R);
+        attachDuo(st,res.order.uid,res.event,R);
+        recoveryGrowth(st, res, R);
+        applyEvent(st, res.event, R);
+        recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
+        out.push(res);
+        recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
+        hooks.onTask?.(st, res, before, work);
+      }
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }

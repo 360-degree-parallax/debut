@@ -8,7 +8,7 @@ import { applyEvent, type Delta } from './events';
 import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
-import { dayJobs, timetable, type Half } from './week-grid';
+import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
 import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
@@ -56,7 +56,7 @@ export function personalChoices(s:GameState,day:number,half:Half){
 }
 const halves: Half[] = ['am','pm'];
 const key = (day:number,h:Half) => day+'-'+h;
-const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card]);
+const signature = (j:Job) => JSON.stringify([j.task,j.approach,[...j.members].sort(),j.card,j.alongside,j.watch]);
 const same = (a:Job[],b:Job[]) => a.map(signature).join('|')===b.map(signature).join('|');
 function slots(w:StudioState,R:Rules) {
   const result:Slots = {};
@@ -105,9 +105,13 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
       !Object.values(after).flat().some(x=>x.card===j.card))cancelled.push(j);
     if(!w.plan||!old.length)continue;
     // 기존 업무를 그대로 유지하며 추가한 경우 교체 비용은 없다.
-    const remaining=jobs.map(signature);
-    if(old.every(j=>{
-      const i=remaining.indexOf(signature(j));
+    const assignments=(list:Job[])=>list.flatMap(job=>[
+      ...bundle(job).map(x=>signature({...x,alongside:undefined,watch:undefined})),
+      ...(job.watch?['watch']:[])
+    ]);
+    const remaining=assignments(jobs);
+    if(assignments(old).every(j=>{
+      const i=remaining.indexOf(j);
       if(i<0)return false;
       remaining.splice(i,1);
       return true;
@@ -115,8 +119,8 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
     if(delay===0){
       if(w.plan.freeUsed+free < (cfg.freeToday[route]??0))free++;
       else energy+=cfg.energyToday[route]!;
-      const staying=new Set(jobs.flatMap(j=>participants(s,j)));
-      for(const id of old.flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
+      const staying=new Set(jobs.flatMap(bundle).flatMap(j=>participants(s,j)));
+      for(const id of old.flatMap(bundle).flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
     }else if(delay===1)energy+=cfg.energyTomorrow[route]!;
   }
   const fee=cancelled.length*cfg.cancelWon[negotiate]!;
@@ -181,7 +185,10 @@ export function trackOrders(w:StudioState,day:number,ids:string[],R:Rules){
   for(const h of halves){
     const slot=key(day%7,h), batch=rows.filter(x=>x.half===h);
     if(!batch.length||plan.edits.some(e=>e.slot===slot)||!same(plan.original[slot]??[],batch.map(x=>x.job)))continue;
-    plan.orders[slot]=batch.map(row=>ids[row.index]!);
+    plan.orders[slot]=batch.flatMap(row=>{
+      const uid=ids[row.index]!;
+      return [uid,...(row.job.alongside??[]).map((_,i)=>sideUid(uid,i))];
+    });
   }
 }
 
