@@ -3506,5 +3506,23 @@
     "jingleGain": { "value": 0.35, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글 크기(효과음 크기 0.6일 때). 징글 -16 LUFS · 배경음 -17.2 LUFS(기본 크기 0.25)라 그대로 내면 배경음보다 크게 들려 낮춤. 청취 검토용" },
     "jingleGapMs": { "value": 4000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 징글은 앞 징글 뒤 이 시간(ms) 안에는 나오지 않음(큰 순간 징글은 800ms)" },
     "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" }
+  },
+  "producing": {
+    "_about": "앨범 프로듀싱(08, 가안). 엔진은 src/core/album-producing.ts. 지금 흐름에는 적용하지 않음.",
+    "partTotal": { "value": 100, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 파트 몫 합" },
+    "minShare": { "value": 10, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 멤버 최소 몫 %" },
+    "centerMinShare": { "value": 25, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 센터 최소 몫 %" },
+    "bSideCount": { "value": 2, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 B면 곡 수" },
+    "centerStageBonus": { "value": 10, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 08 센터 무대 몫 가산 점" }
+  },
+  "teasers": {
+    "_about": "컴백 티저 일정(09, 가안). 엔진은 src/core/teaser-plan.ts. 기존 feedTeaser(콘셉트 티저 1개)는 그대로.",
+    "order": { "value": ["concept_photo","tracklist","teaser","mv"], "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 단계 순서 고정(콘셉트 포토 맨 앞)" },
+    "daysBefore": { "value": {"concept_photo":21,"tracklist":14,"teaser":7,"mv":3}, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 컴백 날 기준 며칠 전" },
+    "gapIdeal": { "value": 4, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 단계 사이 이상적 간격(일)" },
+    "gapBuzzMax": { "value": 0.1, "status": "가안", "source": "09-handoff/engine-backlog-20261216.md · 09 간격 화제 보너스 최대" }
+  },
+  "albumShelf": {
+    "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 엔진은 src/core/album-shelf.ts."
   }
 }

@@ -23,6 +23,7 @@ import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } fr
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen, airEnding } from './feed';
+import { recordAlbum } from './album-shelf';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
@@ -582,6 +583,7 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   if(albumPlan)rec.albumPlan={...albumPlan};
   budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
   a.records.push(rec);
+  recordAlbum(st, rec); // 24 앨범 컬렉션: 기록만(다른 값은 바뀌지 않음)
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);
   a.year.fans += gain.core + gain.light;
   a.lastEnd = st.day;

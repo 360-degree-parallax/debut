@@ -290,6 +290,12 @@ export interface BookState {
 }
 
 export interface GameState {
+  /** 앨범 프로듀싱(08, album-producing.ts): 컴백 번호 → 트랙 · 파트 몫 · 잠금. 선택 칸. */
+  producing?: Record<string, import('./album-producing').AlbumProduction>;
+  /** 컴백 티저 일정(09, teaser-plan.ts): 컴백 번호 → 단계 날짜. 선택 칸. */
+  teasers?: Record<string, import('./teaser-plan').TeaserPlan>;
+  /** 앨범 컬렉션(24, album-shelf.ts): 컴백 결산마다 기록, 개수 제한 없음. 선택 칸. */
+  albumShelf?: import('./album-shelf').AlbumEntry[];
   endingRecords?: import('./ending').EndingRecord[];
   annual?: import('./career-history').Annual;
   groupLevel?: import('./group-level').LevelState;
