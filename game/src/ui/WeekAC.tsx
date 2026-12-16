@@ -160,25 +160,10 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
     {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}
   </button>;
  }
- if(!ending&&!confirm&&mode==='calendar')return <div class="wg wac week-a-overview" ref={viewRef}>
-  <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
-   <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>setMode('tools')}>{missionName(w)}　›</button>)}
-   <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
-   <button class="wa-quiet" onClick={()=>setMode('tools')}>편성 도구　›</button></div>
-  </div>
-  <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
-   <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
-   {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>
-    <b class={'wa-day'+(s.day%7===d?' today':'')} aria-current={s.day%7===d?'date':undefined}>{n} <small>{s.day%7===d?'오늘':String(w.week*7+d+1).padStart(2,'0')}</small></b>
-    {cells.filter(c=>c.day===d).map(c=><div key={c.key}>{calendarSlot(c)}</div>)}
-   </div>)}
-  </div>
-  <div class="wa-footer">
-   <div class="wa-summary"><span>예정 지출 <b>{money(cost)}</b></span>{fixedCount>0&&<span>고정 {fixedCount}칸</span>}{weekForecast.warnings.length>0&&<button class="wa-quiet wa-warn" onClick={()=>setMode('tools')}>주의 {weekForecast.warnings.length}건　›</button>}</div>
-   <div class="wa-actions">{blocked&&<small role="status">{blocked}</small>}
-    <button onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>오늘 일정 시작　›</button></div>
-  </div>
- </div>;
+ if(!ending&&!confirm&&mode==='calendar')return <WeekOverview s={s} w={w} viewRef={viewRef} assignedCount={assignedCount}
+   fixedCount={fixedCount} weekForecast={weekForecast} who={who} select={select} goalControl={goalControl}
+   tools={()=>setMode('tools')} slot={(day,half)=>calendarSlot(cells.find(c=>c.day===day&&c.half===half)!)}
+   blocked={blocked} report={report} start={start} disabled={!!blocked||locked(s.day%7)}/>;
  if(!ending&&!confirm&&mode==='tools')return <div class="wg wac ac-tools-page" ref={viewRef}>
   <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>편성 도구</b></div>
   {goalControl}{w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
@@ -246,5 +231,36 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
    <button onClick={backToCalendar}>취소</button>
    <button class="ac-go" disabled={!!result.error} onClick={()=>cell.job||result.cost?review(true):commit()}>{choice==='clear'&&!selected?'배정 해제':cell.job?'변경하기':'배정하기'}　›</button>
   </footer>
+ </div>;
+}
+
+
+// HOME 첫 화면. 주차별 편성 규칙은 호출부에 두고 화면 구조는 공유한다.
+export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,who,select,goalControl,
+ tools,slot,blocked,report,start,disabled,first,hint,startLabel='오늘 일정 시작',reportDisabled}:{
+ s:GameState;w:StudioState;viewRef:import('preact').Ref<HTMLDivElement>;assignedCount:number;fixedCount:number;
+ weekForecast:ReturnType<typeof forecast>;who?:string;select:(id:string)=>void;goalControl?:ComponentChildren;
+ tools:()=>void;slot:(day:number,half:Half)=>ComponentChildren;blocked:string;report:()=>void;start:()=>void;
+ disabled:boolean;first?:boolean;hint?:string;startLabel?:string;reportDisabled?:boolean;
+}){
+ return <div class="wg wac week-a-overview" ref={viewRef} data-first={first||undefined}>
+  <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
+   {hint&&<small class="wa-hint">{hint}</small>}
+   <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>tools()}>{missionName(w)}　›</button>)}
+   <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
+   <button class="wa-quiet" onClick={()=>tools()}>편성 도구　›</button></div>
+  </div>
+  <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
+   <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
+   {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>
+    <b class={'wa-day'+(s.day%7===d?' today':'')} aria-current={s.day%7===d?'date':undefined}>{n} <small>{s.day%7===d?'오늘':String(w.week*7+d+1).padStart(2,'0')}</small></b>
+    {(['am','pm'] as const).map(h=><div key={h}>{slot(d,h)}</div>)}
+   </div>)}
+  </div>
+  <div class="wa-footer">
+   <div class="wa-summary"><span>예정 지출 <b>{money(weekForecast.cost)}</b></span>{fixedCount>0&&<span>고정 {fixedCount}칸</span>}{weekForecast.warnings.length>0&&<button class="wa-quiet wa-warn" onClick={()=>tools()}>주의 {weekForecast.warnings.length}건　›</button>}</div>
+   <div class="wa-actions">{blocked&&<small role="status">{blocked}</small>}
+    <button disabled={reportDisabled} onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={disabled} onClick={start}>{startLabel}　›</button></div>
+  </div>
  </div>;
 }
