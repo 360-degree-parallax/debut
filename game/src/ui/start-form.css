@@ -73,7 +73,8 @@
   .hire-pass {padding-block:15px 12px}
   .hire-strap::after {height:18px;bottom:-8px}
 }
-@media(max-width:559px) and (orientation:portrait) {
+/* 마우스로 조작하는 좁은 데스크톱 창 전용 */
+@media(max-width:559px) and (pointer:fine) {
   .start-form.hire {grid-template-columns:min(100%,370px);align-content:safe center;gap:clamp(32px,7dvh,76px)}
   .hire-mark {width:68%;justify-self:center;font-size:min(18vw,86px)}
   .hire-strap {height:8px;width:52px;bottom:auto;top:14px;border-radius:8px;background:var(--fl-lilac);box-shadow:inset 0 1px 3px #36235d55}

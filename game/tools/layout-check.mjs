@@ -22,6 +22,16 @@ const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
 // CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
+// 실제 터치 기기는 항상 가로 뷰포트를 사용한다. 회전·터치 검사는 한 번만 실행한다.
+// 아래 고정 폭 회귀 검사는 좁은 데스크톱 창까지 포함해 기존 6개 크기를 유지한다.
+if (!process.env.LAYOUT_SIZE) {
+  const result = await new Promise((resolve, reject) => {
+    const mobile = spawn(process.execPath, ['tools/mobile-landscape.mjs', URL_], { stdio: 'inherit' });
+    mobile.on('error', reject);
+    mobile.on('exit', code => resolve(code ?? 1));
+  });
+  if (result !== 0) process.exit(1);
+}
 if (process.env.CI && !process.env.LAYOUT_SIZE) {
   const widths = SIZES.map(([width]) => width);
   const results = new Map();
@@ -196,7 +206,7 @@ process.on('uncaughtException', (e) => {
 const tapAll = new Map(); // key → { n, min, screens:Set, strict }
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 for (const theme of THEMES) for (const [w, h] of SIZES) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 720, hasTouch: w < 720 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   // 답장 칩은 초안만 바꾸고 「보내기」로 한 번 보냄. 아래 오래된 흐름 검사는 칩을 누르면 바로 답하는 걸 가정하므로, 칩 클릭 직후 보내기까지 눌러 줌(칩 → 초안 → 보내기 자체는 LINK 검사에서 따로 봄).
   {
