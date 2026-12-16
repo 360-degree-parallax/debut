@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { memberName } from './Attendance';
 import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
+import { shownCostumesOf } from './costume-guard';
 
 // Horizontal background positions for the approved 2172 × 724 character sheet.
 const members = [
@@ -22,6 +23,7 @@ export function Wardrobe() {
   const still = useStillArt();
   const {id,tone,x} = members[index]!;
   const name = memberName(id);
+  const products = shownCostumesOf(id); // 원화 · 도트 대조 전 상품은 걸러짐. 지금은 팀 연습복만
   const suffix = still ? '' : '-'+motions[motion]![1];
   const art = () => <span class="look-art" role="img" aria-label={name+' 전신'}
     style={{backgroundImage:'url('+portraitUrl('roster/pixel/wardrobe/training.png')+')',backgroundPosition:x+'% center'}}/>;
@@ -34,7 +36,7 @@ export function Wardrobe() {
       </button>
       <div class="look-info">
         <small>OVERTIME　/　TRAINING</small><strong>{name}</strong>
-        <div>팀 연습복　<em>착용 중</em></div>
+        <div data-costume-count={products.length}>팀 연습복　<em>착용 중</em></div>
         <div class="look-motion"><img alt={name+' 게임 도트'} src={portraitUrl('roster/pixel/fullbody/'+id+suffix+'.webp')}/></div>
         {still ? <small>정지 화면</small> : <div class="look-tabs">{motions.map(([label,key],i)=>
           <button key={key} aria-pressed={motion===i} onClick={()=>pick(i)}>{label}</button>)}</div>}
