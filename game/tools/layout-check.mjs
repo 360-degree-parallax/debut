@@ -2067,6 +2067,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec(await page.locator('.buzz .hot tbody tr').count() >= 5 ? 'BUZZ' : 'BUZZ(핫게 5 아님)');
   await closeUrgent(); await closeLife();
+  // 결과 창(.rs 판정 카드 · 넓은 창, 예: 「전화한다」 변화 n개 → 확인)은 closeUrgent · closeLife가 못 닫을 때가 있음 — 확인 버튼으로 닫음. 닫았으면 true
+  const closeResult = async () => {
+    const ok = page.locator('.modal button.primary, .modal button:has-text("확인")');
+    if (!(await page.locator('.modal').count()) || !(await ok.count())) return false;
+    await ok.first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(150); return true;
+  };
   // 채팅(LINK): 방 하나 열기 → 전화가 걸려 옴(개발자 도구) → 받기
   await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page, '.chat-room[data-room^="T"]');
@@ -2079,6 +2085,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (!(await o.count())) { await page.waitForTimeout(400); continue; }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 떠 있으면 먼저 닫음
+    await closeResult();
     await o.first().click();
     await chatIdle(page);
   }
@@ -2089,9 +2096,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const rc = page.locator('.modal .rcard button.primary');
     if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     await closeUrgent(); await closeLife();
-    // 넓은 결과 창(.modal.wide, 예: 「전화한다」 변화 n개 → 확인)은 위 두 함수가 안 닫음 — 확인 버튼으로 닫음
-    const wideOk = page.locator('.modal button.primary, .modal button:has-text("확인")');
-    if (await page.locator('.modal').count() && await wideOk.count()) { await wideOk.first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
+    if (await closeResult()) continue;
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
