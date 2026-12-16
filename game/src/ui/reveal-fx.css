@@ -1,0 +1,159 @@
+/* Scoped motion from DEBUT Idol Type, Dice and Rewards. */
+.dbx-idol{position:relative;isolation:isolate;overflow:hidden;container-type:size;min-height:0;--foil:linear-gradient(118deg,#6e7396,#e9efff 15%,#a5b0d5 22%,#fff 30%,var(--light) 46%,#fff 55%,#9193ba 67%,#f6faff 80%,#7c83a1);--trim:linear-gradient(135deg,var(--accent),white 26%,var(--accent) 43%,var(--dark) 69%,var(--light) 79%,var(--accent))}
+.dbx-idol.special{--trim:linear-gradient(135deg,#fe91bd,#fffbb2,#8bfff6,#a19eff,#f9abfe,#fff,#a1ebff,#ffdb97,#ff8fce)}
+.dbx-idol .stage{position:absolute;inset:0;background:radial-gradient(ellipse at 28% 68%,color-mix(in srgb,var(--accent) 55%,#17162c) 0%,transparent 48%),radial-gradient(ellipse at 70% -20%,#60518677,transparent 66%),linear-gradient(120deg,#211d39,#100f22 75%,#25223d);z-index:-3}
+.dbx-idol .stage:before,.dbx-idol .stage:after{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 160deg at 24% -100%,#fff0 0 9deg,#fff1 10deg 12deg,#fff0 16deg 25deg);mask-image:linear-gradient(black,transparent 92%)}
+.dbx-idol .stage:after{background:radial-gradient(#fff2 .85px,transparent 1px) 0 0/.56em .56em;mask-image:linear-gradient(100deg,#0007,transparent 54%,#0005)}
+.dbx-idol .sceneInner{position:absolute;inset:0;display:grid;grid-template-columns:48% 52%}
+.dbx-idol .display{display:grid;place-items:center;position:relative;perspective:1050px;container-type:size}
+.dbx-idol .disc{position:absolute;width:91%;height:19%;bottom:-5%;border:1px solid #ffffff60;border-radius:50%;box-shadow:0 0 1.5em #fff2,0 0 0 .6em #ffffff08,0 0 0 .66em #fff3,0 0 0 2.4em #ffffff05}
+.dbx-idol .particles{position:absolute;inset:0;pointer-events:none}
+.dbx-idol .particles i{position:absolute;color:var(--light);font:1.4em/1 serif;animation:dbx-glow 2s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px var(--light))}
+@keyframes dbx-glow{from{opacity:.22;scale:.45}to{opacity:1;scale:1}}
+.dbx-idol .card{position:relative;width:min(61cqh,82cqw);aspect-ratio:.69;transform-style:preserve-3d;animation:dbx-turn 1.05s cubic-bezier(.22,.64,.2,1) both;box-shadow:0 1.25em 1.5em #10031e55;border-radius:6%/4%;container-type:inline-size}
+@keyframes dbx-turn{0%{transform:translateY(10%) rotateY(-164deg) rotateZ(-8deg) scale(.76);opacity:.25}26%{opacity:1;transform:rotateY(-145deg) rotateZ(-6deg) scale(.92)}75%{transform:rotateY(8deg) rotateZ(2deg) scale(1.035)}100%{transform:rotateY(0deg)}}
+.dbx-idol .cardFace,.dbx-idol .reverse{position:absolute;inset:0;backface-visibility:hidden;border-radius:inherit;overflow:hidden;background:var(--trim);padding:1.65cqw}
+.dbx-idol .reverse{transform:rotateY(180deg);background:radial-gradient(ellipse,var(--dark),#201738);box-shadow:inset 0 0 0 1cqw var(--light);display:grid;place-items:center}
+.dbx-idol .reverse svg{width:80%}
+.dbx-idol .cardFace:after,.dbx-idol .wash{content:'';position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 40%,#fff3 46%,#fffd 50%,#fff3 53%,transparent 60%);animation:dbx-shine 1s .51s both;pointer-events:none}
+@keyframes dbx-shine{from{transform:translateX(-85%)}to{transform:translateX(85%)}}
+.dbx-idol .portrait{position:relative;height:100%;border-radius:5%/3.5%;overflow:hidden;background:#211633}
+.dbx-idol .portrait img{width:100%;height:100%;object-fit:cover;object-position:var(--x) 50%}
+.dbx-idol .portrait:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0804219c,transparent 21%,transparent 51%,#151226cc 80%,var(--dark));box-shadow:inset 0 0 0 .42cqw #fff8;border-radius:inherit}
+.dbx-idol .inset{position:absolute;inset:2.75%;border:.4cqw solid #ffffff96;border-radius:4%;z-index:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,0 14%,7% 14%,7% 86%,93% 86%,93% 14%,0 14%)}
+.dbx-idol .cat,.dbx-idol .sig{position:absolute;z-index:2;left:8%;right:8%;display:flex;align-items:center;justify-content:space-between;font:5cqw sans-serif;letter-spacing:.13em}
+.dbx-idol .cat{top:5.5%}
+.dbx-idol .sig{bottom:6.2%;display:block;text-align:center;font-size:10cqw;line-height:1.1;letter-spacing:-.04em}
+.dbx-idol .sig small{display:block;font:4cqw monospace;letter-spacing:.2em;margin-top:1.3cqw;color:white}
+.dbx-idol .ribbon{position:absolute;left:8%;right:8%;bottom:20%;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent);z-index:2}
+.dbx-idol .ribbon:before{content:'✦';position:absolute;left:50%;translate:-50% -50%;font:10cqw serif;text-shadow:0 0 .5em var(--accent)}
+.dbx-idol .info{position:relative;align-self:center;padding:0 10% 0 2%;display:grid;gap:3.4cqh}
+.dbx-idol .row{gap:.82em;color:var(--light);font-weight:700;animation:dbx-arrive .5s .36s both}
+.dbx-idol .row strong{font:normal .85em sans-serif;letter-spacing:.15em}
+.dbx-idol .row:after{content:'';height:1px;background:linear-gradient(90deg,var(--light),transparent);flex:1;opacity:.6}
+.dbx-idol .idTitle{animation:dbx-arrive .5s .66s both}
+.dbx-idol h1,.dbx-idol h2,.dbx-idol p{margin:0}
+.dbx-idol h1{display:flex;align-items:center;font-size:clamp(24px,5.15cqw,96px);line-height:1.18;letter-spacing:-.055em;gap:.25em;font-weight:700;text-shadow:0 .07em .65em #c8baff29}
+.dbx-idol .ribbonIcon{position:relative;width:1.57em;flex:none;display:inline-flex;overflow:hidden}
+.dbx-idol .ribbonIcon svg{width:100%;display:block}
+.dbx-idol .wash{animation-delay:1s;clip-path:ellipse(28% 17%)}
+.dbx-idol .who{display:flex;align-items:center;gap:.62em;font-size:1.1em;margin-bottom:.36em;font-weight:bold}
+.dbx-idol .who span{padding:.15em .68em;border:1px solid #fff3;background:#ffffff10;border-radius:2em;font-size:.72em;color:#ede8fe}
+.dbx-idol.special .who span{background:var(--trim);color:#311849}
+.dbx-idol .reason{border:1px solid #f6eaff30;background:#ffffff0c;padding:.78em 1.1em;border-radius:.9em;animation:dbx-arrive .47s .87s both}
+.dbx-idol .reason small{display:block;font-weight:700;color:#cfc7e4;margin-bottom:.34em}
+.dbx-idol .reason p{font-size:1.03em;font-weight:700}
+.dbx-idol .actions{gap:.6em;animation:dbx-arrive .5s 1.05s both}
+.dbx-idol .actions button{flex:1;border-radius:.9em;height:clamp(44px,3.15em,85px);background:#ffffff14;border:1px solid #ffffff26}
+.dbx-idol .actions button:last-child{flex:1.24;color:#281940;background:linear-gradient(105deg,#faf7ff,#d9d1ff 65%,#b6faff);border:0}
+@keyframes dbx-arrive{from{opacity:0;transform:translateY(.75em)}}
+.dbx-idol.special .reason p{font-size:.91em}
+.dbx-idol.special .cardFace{padding:2cqw}
+.dbx-idol.special .ribbon:before{content:'★'}
+.dbx-idol .portrait:after{background:linear-gradient(180deg,#08042186,transparent 21%,transparent 58%,#151226cc 81%,var(--dark))}
+.dbx-idol .cardFace:after{opacity:.74}
+.dbx-idol .reason small{font-size:.89em}
+.dbx-die .scene{height:100%;position:relative;display:grid;place-items:center;perspective:46em;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--c) 24%,transparent),transparent)}
+.dbx-die .ring,.dbx-die .ring:before,.dbx-die .ring:after,.dbx-die .halo{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);width:17em;height:17em}
+.dbx-die .ring:before,.dbx-die .ring:after{content:"";inset:4%;width:auto;height:auto}
+.dbx-die .ring:after{inset:1.7%;background:repeating-conic-gradient(var(--c) 0 .36deg,transparent .36deg 3deg);mask:radial-gradient(closest-side,transparent 97%,black 97%);opacity:.68}
+.dbx-die .ring{animation:dbx-orbit 65s linear infinite}
+.dbx-die .ring:before{box-shadow:0 0 2em #ffffff14,inset 0 0 2em #ffffff12}
+.dbx-die .ring b{position:absolute;color:var(--c);transform:translate(-50%,-50%);font-size:1.5em;text-shadow:0 0 10px}
+@keyframes dbx-orbit{to{rotate:360deg}}
+.dbx-die .cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateZ(var(--z)) rotateX(-20deg) rotateY(32deg)}
+.dbx-die .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:13%;background:linear-gradient(125deg,white,#77758c 23%,#fbfbff 46%,#9998ae 68%,#fff);padding:.22em;transform:var(--r) translateZ(calc(var(--s)/2 - .04em));box-shadow:inset 0 0 .12em white}
+.dbx-die .face div{display:grid;place-items:center;height:100%;border-radius:11%;background:linear-gradient(150deg,#ffffff75,transparent 38%,#14132955 70%,#ffffff33),color-mix(in srgb,var(--c) 36%,#151329);box-shadow:inset 0 0 .55em #141428,inset 0 0 0 .08em #fff8,inset 0 0 0 .35em #100c2722,inset 0 0 0 .4em #fff6}
+.dbx-die .face svg{width:70%;filter:drop-shadow(0 2px 1px #151329)}
+.dbx-die .face:nth-child(2){filter:brightness(.74)}
+.dbx-die .face:nth-child(3){filter:brightness(1.35)}
+.dbx-die .scene:before{content:"";position:absolute;top:80%;width:10em;height:1em;background:#08061299;filter:blur(.5em);border-radius:100%}
+.dbx-photo .blurPic,.dbx-photo .fullPic,.dbx-photo .fullPic img,.dbx-photo .lightLeak,.dbx-photo .photoCorners,.dbx-photo .tryStage{position:absolute;inset:0;width:100%;height:100%}
+.dbx-photo .blurPic{object-fit:cover;filter:blur(34px) brightness(.54);transform:scale(1.12);pointer-events:none}
+.dbx-photo .fullPic img{object-fit:cover;object-position:center 40%;animation:dbx-expose 1s ease-out both}
+.dbx-photo .fullPic:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0e0a22ed,transparent 42%,transparent 73%,#10092080);animation:dbx-caption .42s .47s both}
+@keyframes dbx-expose{0%{clip-path:inset(49.9% 28%);filter:brightness(2)}35%{clip-path:inset(11% 9%);filter:brightness(1.36)}100%{clip-path:inset(0);filter:brightness(1)}}
+.dbx-photo .lightLeak{pointer-events:none;background:linear-gradient(118deg,transparent 32%,#ffbbdf55 42%,#fffaddbb 50%,#b7fbff44 54%,transparent 66%);animation:dbx-leak 1.08s .08s both}
+@keyframes dbx-leak{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.dbx-photo .photoCorners{pointer-events:none;animation:dbx-focusR 1s both}
+.dbx-photo .photoCorners i{position:absolute;width:6%;height:11%;border:2px solid #fff;border-width:2px 0 0 2px}
+.dbx-photo .photoCorners i:nth-child(2){right:0;transform:rotate(90deg);width:5%;height:12%}
+.dbx-photo .photoCorners i:nth-child(3){bottom:0;left:0;transform:rotate(180deg) scaleX(-1)}
+.dbx-photo .photoCorners i:last-child{bottom:0;right:0;transform:rotate(180deg)}
+@keyframes dbx-focusR{0%{transform:scale(.44);opacity:0}38%{opacity:1}80%{transform:scale(.94,.87);opacity:1}100%{transform:scale(1.04);opacity:0}}
+.dbx-photo .photoTop,.dbx-photo .picBottom{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none;animation:dbx-caption .48s .72s both}
+.dbx-photo .photoTop{top:7%;font-weight:700}
+.dbx-photo .photoTop span,.dbx-photo .newTag{display:flex;gap:.55em;align-items:center;border-radius:2em;padding:.54em 1em;font-size:.9em;background:#211b38a8;backdrop-filter:blur(12px);border:1px solid #fff6}
+.dbx-photo .photoTop svg{color:#bafffc}
+.dbx-photo .photoTop small,.dbx-photo .edition,.dbx-photo .lookLetter{font:normal .84em sans-serif;letter-spacing:.12em}
+.dbx-photo .picBottom{bottom:8%;align-items:flex-end;animation-delay:.88s}
+.dbx-photo .picBottom span{display:flex;align-items:center;margin-bottom:.4em;font-weight:700;text-shadow:0 1px 6px #201736}
+.dbx-photo .picBottom i{height:.85em;width:1px;background:#fff8;margin:0 .8em}
+.dbx-photo .photoBtns,.dbx-photo .dressRow,.dbx-photo .stagePose{display:flex;gap:.66em;pointer-events:auto}
+.dbx-photo .photoBtns button,.dbx-photo .dressRow button{height:clamp(44px,3.1em,86px);background:#fbf8ff;color:#382b57;padding:0 1.3em;border-radius:1em}
+.dbx-photo .photoBtns .lovePic,.dbx-photo .unzoom{aspect-ratio:1;padding:0;border:1px solid #fff7;color:white;backdrop-filter:blur(9px);background:#28213b70}
+.dbx-photo .lovePic[aria-pressed=true] svg{fill:#ff6796;stroke:#ff6796}
+.dbx-photo .unzoom{display:none;position:absolute;right:3%;top:6%;width:44px;border-radius:50%}
+@keyframes dbx-caption{from{opacity:0;translate:0 12px}to{opacity:1;translate:0}}
+
+/* Full bleed, including the rotated landscape frame. */
+dialog.dbx-stage[open],.wrap.app .modal:has(.dbx-die.major) .modal-card {
+  width:100%;max-width:none;height:100%;max-height:none;inset:0;margin:0;padding:0;
+  overflow:hidden;border:0;border-radius:0;background:#131125;color:#fff;
+  font-size:clamp(12px,min(1.9vw,4dvh),30px);line-height:1.45;word-break:keep-all;
+}
+.wrap.app .modal:has(.dbx-die.major){padding:0}
+dialog.dbx-stage button,.dbx-die button{font:inherit;font-weight:700;cursor:pointer;color:inherit;border:0}
+.dbx-stage .dbx-idol{height:100%;color:white}
+.dbx-idol .row,.dbx-idol .actions{display:flex;align-items:center}
+.dbx-idol .card{padding:0;margin:0;border:none;background:none}
+.dbx-idol .display{min-width:0}
+.dbx-idol .info{min-width:0;max-height:98dvh;overflow-y:auto}
+.dbx-idol .info h1,.dbx-idol .sig,.dbx-idol .cat{color:white}
+.dbx-idol .reason p+p{font-weight:400;font-size:.9em;margin-top:.35em}
+.dbx-idol.compare *,.dbx-idol.compare .cardFace:after{animation:none}
+.dbx-idol.compare .info{animation:dbx-arrive .28s both}
+.dbx-idol .actions button:first-child{color:#fff;background:#ffffff19}
+.dbx-photo button.fullPic{padding:0;background:transparent;border-radius:0}
+.dbx-photo .photoTop{padding-right:52px}
+.dbx-photo .picBottom h1{font-size:2.85em;margin:0;line-height:1.1;color:white}
+.dbx-photo .photoBtns .lovePic{font-size:1.5em;height:max(44px,2.07em)}
+.dbx-photo .photoBtns .lovePic[aria-pressed=true]{color:#ff6997}
+.dbx-photo.zoom :is(.picBottom,.photoTop,.lightLeak,.photoCorners),.dbx-photo.zoom .fullPic:after{display:none}
+.dbx-photo.zoom .fullPic img{object-fit:contain;animation:none}
+.dbx-photo .dbx-close{position:absolute;top:5%;right:3%;width:44px;height:44px;border-radius:50%;background:#18112a9e;font-size:23px}
+.dbx-die{display:grid;grid-template-columns:48% 47%;align-items:center;height:100%;background:center/cover;color:#faf8ff;--s:7.4em;overflow:hidden}
+.dbx-die.inline{height:clamp(144px,40dvh,230px);font-size:clamp(7px,2dvh,11px);background-color:#17152c;border-radius:14px}
+.dbx-die.inline article{font-size:1.55em}
+.dbx-die.inline article h1{font-size:1.65em}
+.dbx-die .scene{overflow:hidden;width:100%;padding:0;border:0}
+.dbx-die .face{width:auto;height:auto;margin:0;display:block;overflow:visible}
+.dbx-die .face svg{height:70%}
+.dbx-die.rolling .cube{animation:dbx-roll var(--ms) ease-out both}
+.dbx-die.lost .cube{animation:dbx-sink .21s ease-out}
+.dbx-die.won .halo{animation:dbx-wave .48s forwards}
+.dbx-die .scene i{position:absolute;color:var(--c);text-shadow:0 0 .5em currentColor;animation:dbx-spark var(--t) ease-out forwards}
+.dbx-die article{max-height:94dvh;overflow:auto;padding:1em 0}
+.dbx-die article small{font-size:.86em;color:var(--c);letter-spacing:.08em}
+.dbx-die article h2{font-size:1.26em;margin:.25em 0;border-bottom:1px solid #fff3;padding-bottom:.6em;color:#fff}
+.dbx-die article h1{font-size:3.45em;line-height:1.16;margin:.22em 0;letter-spacing:-.065em;color:var(--c)}
+.dbx-die.rolling article h1{font-size:2em}
+.dbx-die:not(.rolling) article h1{animation:dbx-arrive .19s both}
+.dbx-die article .rs-stamp{display:none}
+.dbx-die article .rc-body{display:flex;flex-direction:column;background:none;animation:dbx-arrive .21s .1s both;--t-text:white;--t-muted:#ded9f6;color:white}
+.dbx-die article .rs-text{order:-1;color:white;margin:.25em 0}
+.dbx-die article button{float:right;min-height:44px;margin-top:.7em;border-radius:.65em;background:#eeeaff;color:#211e31;padding:.65em 1.5em}
+@keyframes dbx-roll{
+  0%{transform:translateY(1em) rotateZ(30deg) rotateX(-380deg) rotateY(752deg)}
+  42%{transform:translateY(-2em) rotateZ(-20deg) rotateX(-210deg) rotateY(380deg)}
+  88%{transform:translateY(.55em) rotateZ(0deg) rotateX(-14deg) rotateY(25deg)}
+  100%{transform:translateY(0) rotateZ(var(--z)) rotateX(-20deg) rotateY(32deg)}
+}
+@keyframes dbx-sink{from{translate:0 -4%}50%{translate:0 5%}to{translate:0 0}}
+@keyframes dbx-wave{from{scale:.48;opacity:1}to{scale:1.24;opacity:0}}
+@keyframes dbx-spark{from{transform:rotate(var(--a)) translateX(4em)}to{transform:rotate(var(--a)) translateX(11em) scale(.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  dialog.dbx-stage[open] *,dialog.dbx-stage[open] *:after,.dbx-die *{animation:none!important}
+  .dbx-stage .photoCorners,.dbx-stage .lightLeak,.dbx-stage .wash,.dbx-stage .cardFace:after,.dbx-die .scene i,.dbx-die .halo{display:none}
+}
+.dbx-idol .dbx-tag{display:inline-block;margin:.4em .4em 0 0;padding:.12em .65em;border-radius:2em;background:#fff2;color:var(--light);font-size:.84em}
