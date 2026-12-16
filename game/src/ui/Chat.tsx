@@ -92,7 +92,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       : <LinkWork s={s} id={card} pane={pane} onClose={() => setCard(null)} onTalk={() => { setRoom(card); setCard(null); setTab('chats'); }} />
     : null;
   const cardEl = cardOf();
-  const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab,setTab);
+  const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab,(v)=>{setCard(null);setPreview(null);setTab(v)}); // 탭을 옮기면 다른 탭의 프로필 · 미리보기는 닫음
   const wide=useWide();
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
   const [closedIntro,closeIntro]=useState('');
@@ -322,7 +322,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   const choices: Choice[] = [];
   if (!seq.more && !inTicket) {
     if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); run(x => personalReply(x, personal, i)); } }));
-    if (!typing) for (const inc of incs) for (const o of incidentDef(inc.id)!.options) if (optionOpen(s, o, R)) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
+    for (const inc of incs) for (const o of incidentDef(inc.id)!.options) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
     if (waiting) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
   }
   const [draftKey, setDraftKey] = useState<string | null>(() => getDraft(room)?.key ?? null);
@@ -418,13 +418,13 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
             <div key={inc.uid} class="chat-inc">
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
               {incidentDef(inc.id)!.options.map((o) => {
-                const c = choices.find((x) => x.key === `i:${inc.uid}:${o.id}`)!;
+                const c = choices.find((x) => x.key === `i:${inc.uid}:${o.id}`) ?? { key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => {} };
                 return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} disabled={!optionOpen(s, o, R)} extra={<><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</>} />;
               })}
             </div>
           ))}
           {waiting && opts.map((o) => {
-            const c = choices.find((x) => x.key === `r:${o.id}`)!;
+            const c = choices.find((x) => x.key === `r:${o.id}`) ?? { key: `r:${o.id}`, label: o.label, run: () => {} };
             return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} line={!!o.line} extra={<><Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} /></>} />;
           })}
         </div>
@@ -462,11 +462,11 @@ function ChipBtn({ c, on, pick, disabled, line, extra }: { c: Choice; on: boolea
 function ChoiceComposer({ cur, clear, send }: { cur?: Choice; clear: () => void; send: () => void }) {
   const U = CHAT.profiles.ui as unknown as Record<string, string>;
   return (
-    <form class="chat-ai chat-composer lk-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
-      <div class="chat-ai-row">
-        <input class="chat-ai-input" type="text" readOnly value={cur?.label ?? ''} placeholder={U.talkPlaceholder} aria-label={U.talkPlaceholder} data-draft={cur ? 'on' : 'off'} />
-        {cur && <button type="button" class="chat-ai-btn" onClick={clear}>{U.talkClear}</button>}
-        <button class="chat-ai-btn primary" type="submit" disabled={!cur} data-lk-send>{U.talkSend}</button>
+    <form class="lk-compose chat-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <div class="lk-compose-row">
+        <input class="lk-draft-input" type="text" readOnly value={cur?.label ?? ''} placeholder={U.talkPlaceholder} aria-label={U.talkPlaceholder} data-draft={cur ? 'on' : 'off'} />
+        {cur && <button type="button" class="lk-compose-btn" onClick={clear}>{U.talkClear}</button>}
+        <button class="lk-compose-btn primary" type="submit" disabled={!cur} data-lk-send>{U.talkSend}</button>
       </div>
     </form>
   );

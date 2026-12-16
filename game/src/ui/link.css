@@ -38,7 +38,7 @@
 .lkc-sheet { position: relative; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--mc, var(--t-bg)); }
 .lkc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lkc-scene { font-size: var(--fs-sm); opacity: .9; }
-.lkc .lkc-x { position: absolute; top: 8px; right: 8px; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: var(--fs-lg); cursor: pointer; }
+.lkc .lkc-x { z-index: 3; position: absolute; top: 8px; right: 8px; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: var(--fs-lg); cursor: pointer; }
 .lkc-name { margin: 0; color: var(--t-text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
 .lkc-status { margin: 6px 0 0; color: var(--t-text); font-size: var(--fs-lg); line-height: 1.4; }
 .lkc-status.empty, .lkc-hist .empty { color: var(--t-muted); }
@@ -85,12 +85,11 @@
 .lk-prev-acts { flex: none; display: flex; gap: 8px; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--t-line); }
 .lk-prev-acts button { flex: 1 1 0; min-height: var(--tap); font: inherit; cursor: pointer; }
 .lk-pick { margin: auto; text-align: center; }
-.lk-split { display: grid; grid-template-columns: 38% 62%; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.ds-list-panel.lk-split { display: grid; grid-template-columns: 38% 62%; grid-template-rows: minmax(0, 1fr); gap: 0; min-height: 0; flex: 1 1 auto; overflow: hidden; }
 .lk-split > .lk-listpane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; border-right: 1px solid var(--t-line); }
 .lk-split > .lk-listpane .chat-rooms { overflow: visible; flex: none; }
 .lk-split > .lk-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .lk-detail > .chat-in { flex: 1 1 auto; min-height: 0; height: auto; }
-.lk-detail .chat-back { display: none; }
 .lk-listpane { display: contents; }
 .lk-split > .lk-listpane { display: flex; }
 
@@ -101,7 +100,12 @@
 .lk-chips .chat-inc > span { flex: 1 1 100%; }
 .lk-chips .lk-chip { width: auto; flex: 1 1 auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .lk-chip[aria-pressed="true"] { border-color: var(--t-accent); background: var(--t-accent-soft); }
-.lk-compose { padding-top: 6px; }
+.lk-compose { flex: none; padding: 6px 0 10px; border-top: 1px solid var(--t-line); }
+.lk-compose-row { display: flex; gap: 6px; }
+.lk-draft-input { flex: 1 1 0; min-width: 0; width: 0; min-height: var(--tap); padding: 0 10px; text-overflow: ellipsis; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface); color: var(--t-text); font: inherit; font-size: var(--fs-md); }
+.lk-compose-btn { flex: none; min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); cursor: pointer; font-size: var(--fs-sm); }
+.lk-compose-btn.primary { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); font-weight: var(--fw-bold); }
+.lk-compose-btn:disabled { opacity: .45; cursor: default; }
 .brow > .b-meta, .brow > .b-side, .brow > .t { align-self: center; }
 .brow .b-meta { position: relative; align-items: center; justify-content: center; }
 .brow .b-meta .b-unr { position: absolute; bottom: 100%; right: 0; }
