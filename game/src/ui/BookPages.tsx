@@ -1,3 +1,4 @@
+import {scraps} from './pulse/Stories';
 import {missionName,missionHint} from '../core/mission-flow';
 import { repairs } from '../core/fandom-repair';
 import { appointments } from '../core/fandom-promise';
@@ -92,8 +93,10 @@ export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
 export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=>void}){
   const list=knownSources(s);
   const history=all?reviewHistory(s):[];
-  if(!list.length&&!history.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
+  const saved=all?scraps(s):[];
+  if(!list.length&&!history.length&&!saved.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
   return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+    {saved.length>0&&<><h3>PULSE 스크랩</h3>{saved.map(p=><details key={p.id}><summary>{p.author} · {padDay(Math.floor(p.at/1440))}</summary><p>{p.text}</p></details>)}</>}
     {history.length>0&&<><h3>검수 기록</h3>{history.map((v,j)=><details key={j}>
       <summary>{s.members.find(m=>m.id===v.member)?.name} · {{ok:'원문 게시',fix:'교정 후 게시',block:'게시 반려',expired:'기한 만료'}[v.action]}　{padDay(v.day)}</summary>
       <p>{v.original}</p>{v.edited&&<p>↳ {v.edited} · {v.reason}</p>}

@@ -1,3 +1,6 @@
+import {fanArt,OfficialPhoto,scraps} from './Stories';
+import {fanRecord,lineAuthor,toggleScrap} from '../../core/pulseStories';
+import {pulseView} from '../../core/feed';
 import {WeekAudience} from "./WeekAudience";
 import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
 import { Season } from '../PublicMotion';
@@ -5,7 +8,7 @@ import { dateOf } from '../../core/bonds';
 import { LivePhoto } from './LivePhoto';
 import { useBack } from '../navigation';
 import { useTabs } from '../kit';
-import { fanDirectory, publicFanPost, fanCovers } from './fan-profile';
+import { fanDirectory, publicFanPost } from './fan-profile';
 import { groupProfile, profileTabs, type ProfileTab } from './group-profile';
 import { RosterPixel } from '../RosterPixel';
 import { readScoop, scoopList } from '../../core/scoop';
@@ -55,6 +58,8 @@ const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')
  */
 export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; item: (m: Message) => ComponentChildren }) {
   const [tab, setTab] = useState<Top>(pulseReadable(s,R) ? 'pulse' : 'scoop');
+  const [scope,filter] = useState<'all'|'group'|'fav'|'saved'>('all');
+  const positions=useRef({all:0,group:0,fav:0,saved:0});
   const [stack, setStack] = useState<Screen[]>([]);
   const scrolls = useRef<Record<Top, number>>({ pulse: 0, buzz: 0, scoop: 0 });
   const listRef = useRef<HTMLDivElement>(null);
@@ -82,7 +87,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const [hl, setHl] = useState<string | null>(null);
   useEffect(() => {
     if (!focus) return;
-    setStack([]); setTab('pulse'); setHl(focus.uid);
+    setStack([]); filter('all'); setTab('pulse'); setHl(focus.uid);
     const w = setTimeout(() => document.querySelector<HTMLElement>(`[data-task="${focus.uid}"]`)?.scrollIntoView({ block: 'center' }), 30);
     const t = setTimeout(() => setHl(null), 2400);
     return () => { clearTimeout(w); clearTimeout(t); };
@@ -102,7 +107,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     else if (n.kind === 'response') document.querySelector<HTMLElement>(`[data-task="${n.uid}"]`)?.scrollIntoView({ block: 'center' });
     else push({ t: 'write' });
   };
-  const nav = { members: s.members, album: (cut: Cut) => push({ t: 'album', cut }), toProfile, openPost: (id: string) => push({ t: 'post', id }) };
+  const nav = { openFan:(id:string)=>push({t:'fan',id}), members: s.members, album: (cut: Cut) => push({ t: 'album', cut }), toProfile, openPost: (id: string) => push({ t: 'post', id }) };
 
   // 좌우 스와이프: 가로로 충분히 길고 세로보다 클 때만 · 가로 사진 고르기(data-noswipe) 위에서 시작하면 무시 → 세로 스크롤과 안 부딪힘
   const onStart = (e: TouchEvent) => {
@@ -120,6 +125,9 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     if (i >= 0 && i < tabs.length) go(tabs[i]!);
   };
 
+  const list=open&&tab==='pulse'?(scope==='saved'?scraps(s):feedView(s,R,scope)):[];
+  const split=tab==='pulse'&&!!top&&['fan','fans','group','post'].includes(top.t);
+  useEffect(()=>{if(tab==='pulse'&&listRef.current)listRef.current.scrollTop=positions.current[scope]},[scope,tab]);
   const scoop = tab === 'scoop' ? scoopList(s) : [];
   const article = top?.t === 'article' ? scoop.find(a => a.message.id === top.id) : undefined;
   const openArticle = (id:string) => {
@@ -127,7 +135,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
     run(x => readScoop(x,id));
   };
   return (
-    <section class={`pane pane-news newspane pu t-${tab}`} data-news="pulse">
+    <section class={`pane pane-news newspane pu t-${tab}${split?' ot-split':''}`} data-news="pulse">
       <header class="pu-bar">
         <span class="pu-logo"><HeartIcon /><b>{P.title}</b></span>
         <span class="pu-bar-r">
@@ -158,13 +166,17 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             </div>
           ) : (
             <div class="pulse">
+              <div class="gp-tabs ot-scope" role="group" aria-label="피드 필터">
+                {(['all','group','fav','saved'] as const).map((k,i)=><button key={k} aria-pressed={scope===k} onClick={()=>{setStack([]);filter(k)}}>{['전체','우리 팀','관심 팬','스크랩'][i]}</button>)}
+              </div>
               {notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
-              <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
+              <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { positions.current[scope] = scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
+                {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
                 {intro && <Pulse08 s={s} run={run}/>}
-                {s.day>=7 && <WeekAudience s={s} open={nav.openPost}/>}
+
                 <ul class="feed-list pu-list">
-                  {tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
-                  <PostList list={feedView(s, R, 'all')} empty={intro || tasks.length ? '' : P.empty.feed} nav={nav} />
+                  {scope==='all'&&tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}
+                  <PostList list={list} empty={scope==='saved'?'게시물에서 스크랩한 글이 여기에 모여요.':scope==='fav'?P.empty.fav:scope==='all'&&(intro||tasks.length)?'':P.empty.feed} nav={nav} />
                 </ul>
               </div>
             </div>
@@ -175,7 +187,9 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
           {top.t === 'article' && <Screen title="SCOOP" back={pop}>
             {article ? <ScoopDetail a={article}>{article.incident && item(article.message)}</ScoopDetail> : P.scoop.empty}
           </Screen>}
-          {top.t === 'post' && <PostScreen s={s} id={top.id} nav={nav} back={pop} />}
+          {stack.map((layer,i)=>layer.t==='post'&&<div class="gp-layer" key={'post'+i} hidden={layer!==top}>
+            <PostScreen s={s} run={run} id={layer.id} nav={nav} back={pop}/>
+          </div>)}
           {top.t === 'review' && <WordReview pulseEditor s={s} run={run} uid={top.uid} back={pop} />}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
           {stack.map((layer,i) => layer.t === 'album' &&
@@ -200,7 +214,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   );
 }
 
-interface Nav { members: GameState['members']; album: (cut: Cut) => void; toProfile: (p: PostView) => void; openPost: (id: string) => void }
+interface Nav { openFan:(id:string)=>void; members: GameState['members']; album: (cut: Cut) => void; toProfile: (p: PostView) => void; openPost: (id: string) => void }
 
 function Notice({ n, open }: { n: FeedNotice; open: () => void }) {
   const NT = P.notice;
@@ -225,6 +239,8 @@ function PostList({ list, empty, nav }: { list: PostView[]; empty: string; nav: 
 function Avatar({ p, size }: { p: { kind: 'official' | 'member' | 'fan'; authorId: string | null; author?: string; nick?: string }; size: number }) {
   if (p.kind === 'member' && p.authorId) return <Pfp who={p.authorId} size={size} name={p.author} />;
   if (p.kind === 'official') return <span class="pu-av-o" style={{ '--sz': `${size}px` }} aria-hidden="true"><HeartIcon /></span>;
+  const icon=p.authorId&&fanArt(p.authorId,'icon');
+  if(icon)return <img class="ot-avatar pu-av-f" style={{"--sz":size+"px"}} width={size} height={size} src={icon} alt=""/>;
   const nm = (p.nick ?? p.author ?? '?').trim();
   return <span class="pu-av-f" style={{ '--sz': `${size}px`, '--h': String(hue(p.authorId ?? nm)) }} aria-hidden="true">{Array.from(nm)[0]}</span>;
 }
@@ -241,6 +257,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   const video=p.photo==='단체 연습 영상';
   if (p.kind !== 'official' || (!video && p.photo !== '프로필 4장')) {
     const ids = photoIds(p, nav.members);
+    if(p.material&&p.material!=='intro08'&&ids.length)return <OfficialPhoto material={p.material} ids={ids} label={p.photo}/>;
     return ids.length ? <Snapshot ids={ids} label={p.photo}/> : <span class="pu-file">▧　{p.photo}</span>;
   }
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
@@ -256,13 +273,13 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
   const PT = P.post;
   return (
     <article class={`pu-post k-${p.kind}`} data-post={p.id}>
-      <button disabled={!!p.byline} class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
+      <button disabled={!!p.byline&&!fanRecord(p.authorId??"")} class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
       <div class="pu-main">
-        <button disabled={!!p.byline} class="pu-who2" onClick={() => nav.toProfile(p)}>
+        <button disabled={!!p.byline&&!fanRecord(p.authorId??"")} class="pu-who2" onClick={() => nav.toProfile(p)}>
           <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' ? <Verified/> : p.kind === 'member' && <span class="pu-role">{p.role}</span>}</span>
           <span class="pu-sub">{p.handle ? `@${p.handle} · ` : p.kind === 'member' && p.authorId ? `@${p.author.replace(/\s+/g, "")} · ` : ''}{p.when}</span>
         </button>
-        <p class="pu-text">{p.text}</p>
+        {detail?<p class="pu-text">{p.text}</p>:<button class="pu-text ot-body" onClick={()=>nav.openPost(p.id)}>{p.text}</button>}
         {p.personalId&&personalPhotos[p.personalId]?<PersonalPulse key={p.id} id={p.personalId} fallback={p.attachment??p.author+" 사진"}/>:p.attachment&&<div class="pu-attachment">{p.attachment}</div>}
         <PostMedia p={p} nav={nav}/>
         {p.quote && <QuoteBox q={p.quote} open={() => nav.openPost(p.quote!.id)} />}
@@ -282,7 +299,7 @@ function QuoteBox({ q, open }: { q: NonNullable<PostView['quote']>; open: () => 
   const cut = cutById(q.cutId);
   return (
     <button class="pu-quote" onClick={open} aria-label={`${P.post.quote} ${q.author}`}>
-      {cut ? <img class="pu-qthumb" src={portraitUrl(cut.preview)} alt="" /> : <span class="pu-qthumb ph" aria-hidden="true" />}
+      {q.fan?<Avatar p={{kind:'fan',authorId:q.fan,nick:q.author}} size={38}/>:cut ? <img class="pu-qthumb" src={portraitUrl(cut.preview)} alt="" /> : <span class="pu-qthumb ph" aria-hidden="true">↗</span>}
       <span class="pu-qtext"><b>{q.author}</b><span>{q.text}</span></span>
     </button>
   );
@@ -346,7 +363,7 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
   const pick = (next:ProfileTab, id?:string) => { setTab(next); setMember(id); };
   const author = s.members.find(m=>m.id === member);
   const empty = tab === '전체' ? P.empty.group : tab === '공식' ? '아직 공식 글이 없어요.'
-    : tab === '미디어' ? '공개한 사진과 영상이 여기에 모여요.'
+    : tab === '인용' ? '우리 팀의 글을 인용하면 여기에 모여요.' : tab === '미디어' ? '공개한 사진과 영상이 여기에 모여요.'
     : author ? author.name+' 님이 아직 글을 올리지 않았어요.' : '아직 멤버가 올린 글이 없어요.';
   const localNav: Nav = {...nav, toProfile: p => {
     if (p.kind === 'fan') nav.toProfile(p);
@@ -355,6 +372,7 @@ function GroupScreen({ s, nav, back, initial }: { s: GameState; nav: Nav; back: 
   }};
   return <Screen title="공식 프로필" back={back}>
     <GroupBanner s={s}/>
+    {s.day>=7&&<WeekAudience s={s} open={nav.openPost}/>}
     <div class="gp-info">
       <span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span>
       <div class="gp-count"><Num value={profile.count}/>게시물</div>
@@ -393,6 +411,7 @@ const fanTabs = ['팬 계정', '관심 글', '변화'] as const;
 function FansScreen({ s, run, nav, openFan, back }: { s: GameState; run: Run; nav: Nav; openFan: (id: string) => void; back: () => void }) {
   const {accounts, favorites, changes} = fanDirectory(s,R);
   const [tab, setTab] = useState<typeof fanTabs[number]>('팬 계정');
+  const recent=feedView(s,R,'fav',200).filter(p=>p.quote).slice(0,8);
   const badge = s.feed?.badge ?? 0;
   return <Screen title={P.tabs.fav} back={back}>
     <div class="gp-tabs fp-tabs" role="group" aria-label="관심 팬 보기">
@@ -425,7 +444,10 @@ function FansScreen({ s, run, nav, openFan, back }: { s: GameState; run: Run; na
       <PostList list={feedView(s,R,'fav')} empty={favorites.length ? P.empty.fav : '팬 계정에서 별을 누르면 그 팬이 쓴 글이 여기에 모여요.'} nav={nav}/>
     </ul>}
     {tab==='변화' && <ul class="feed-list pu-list inline">
-      {!changes.length && <li class="pu-empty">관심 팬의 활동에 변화가 생기면 여기에 알려드려요.</li>}
+      {recent.map(p=><li key={p.id}><button class="pu-fanrow fp-note" onClick={()=>nav.openPost(p.id)}>
+        <Avatar p={p} size={38}/><span class="pu-fantx"><b>{p.author} · {p.quote?.author} 인용</b><span class="pu-sub">{p.text}</span></span>
+      </button></li>)}
+      {!changes.length && !recent.length && <li class="pu-empty">관심 팬의 활동에 변화가 생기면 여기에 알려드려요.</li>}
       {changes.map(({account:f,day,text},i)=><li key={i}>
         <button class="pu-fanrow fp-note" onClick={()=>openFan(f.id)}>
           <Avatar p={{kind:'fan',authorId:f.id,nick:f.nick}} size={38}/>
@@ -448,7 +470,10 @@ function Screen({ title, back, children, foot }: { title: string; back: () => vo
 }
 
 /** 글 상세: 반응 보기 → 대표 댓글. 매니저는 좋아요 · 댓글을 달지 않음. */
-function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; back: () => void }) {
+function PostScreen({ s, run, id, nav, back }: { s: GameState; run:Run; id: string; nav: Nav; back: () => void }) {
+  const [quoted,setQuoted]=useState(false);
+  const quotes=pulseView(s,R,200).filter(x=>!x.scheduled&&x.quote?.id===id);
+  const saved=s.feed?.scraps?.includes(id)??false;
   const D = P.detail;
   const p = feedView(s, R, 'all', 200).find((x) => x.id === id) ?? archivedPersonal(s,R,id) ?? publicFanPost(s,R,id);
   return (
@@ -456,17 +481,27 @@ function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; 
       {!p ? <p class="pu-empty">{P.empty.feed}</p> : (
         <>
           <PostRow p={p} nav={nav} detail />
+          {p.quote?.fan&&<button class="ot-reply" onClick={()=>nav.openFan(p.quote!.fan!)}>{p.quote.author} 프로필 보기 ›</button>}
           <div class="pu-counts">
             <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>
             <span class="pr"><ReactIcon kind="comment" /><b><Num value={p.comments} /></b></span>
           </div>
+          <div class="gp-tabs ot-scope">
+            <button aria-pressed={!quoted} onClick={()=>setQuoted(false)}>답글 {p.comments}</button>
+            <button aria-pressed={quoted} onClick={()=>setQuoted(true)}>인용 {quotes.length}</button>
+            <button aria-pressed={saved} onClick={()=>run(x=>toggleScrap(x,id))}>{saved?'스크랩 취소':'수첩 스크랩'}</button>
+          </div>
+          {quoted?<ul class="feed-list pu-list inline"><PostList list={quotes} empty="아직 인용한 글이 없어요." nav={nav}/></ul>:<>
           <h3 class="pu-h">{p.lines.length ? D.top : D.comments}</h3>
           {p.lines.length === 0 && <p class="pu-sub">{D.noComments}</p>}
           <ul class="pu-comments">
-            {p.lines.map((l, i) => <li key={i} class={i === 0 ? 'top' : ''}>{l}</li>)}
+            {p.lines.map((l,i)=>{
+              const fan=lineAuthor(s,l);
+              return <li key={i} class={i===0?'top':''}>{fan?<><button class="ot-reply" onClick={()=>nav.openFan(fan.id)}><Avatar p={{kind:'fan',authorId:fan.id,nick:fan.nick}} size={30}/>{fan.nick}</button>{l.slice(l.indexOf('　')+1)}</>:l}</li>;
+            })}
           </ul>
           {p.similar > 0 && <p class="pu-sub">+{p.similar}</p>}
-          <p class="pu-sub pu-note">{D.note}</p>
+          <p class="pu-sub pu-note">{D.note}</p></>}
         </>
       )}
     </Screen>
@@ -475,13 +510,16 @@ function PostScreen({ s, id, nav, back }: { s: GameState; id: string; nav: Nav; 
 
 /** 팬 계정: 가로 커버 + 겹친 76px 프사 · 비공개 관심 · 소개 · 첫 언급(실제 기록만) · 최근 글. */
 function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: string; nav: Nav; back: () => void }) {
+  const [view,change]=useState('글');
   const F = P.fan;
   const f: FanProfile | null = fanProfile(s, R, id);
   if (!f) return <Screen title={F.title} back={back}><p class="pu-empty">{P.empty.feed}</p></Screen>;
-  const cover = fanCovers[f.id];
+  const cover=fanArt(f.id,'cover');
+  const posts=pulseView(s,R,200).filter(p=>!p.scheduled&&(view==='답글'?p.lines.some(l=>lineAuthor(s,l)?.id===id):
+    p.kind==='fan'&&p.authorId===id&&(view==='글'||(view==='인용'?p.quote:p.photo||p.cutId||p.attachment))));
   return (
     <Screen title={F.title} back={back}>
-      <div class="pu-cover" style={{ '--h': String(hue(f.id)), backgroundImage:cover ? 'url('+portraitUrl('scene/portrait/'+cover+'.webp')+')' : undefined }} aria-hidden="true" />
+      <div class="pu-cover" style={{ '--h': String(hue(f.id)), backgroundImage:cover ? 'url('+cover+')' : undefined }} aria-hidden="true" />
       <div class="pu-fanhead">
         <span class="pu-av76"><Avatar p={{ kind: 'fan', authorId: f.id, nick: f.nick }} size={76} /></span>
         <button class={`pu-switch${f.interest ? ' on' : ''}`} role="switch" aria-checked={f.interest} onClick={() => run((x) => act.feed.interest(x, f.id, !f.interest))}>
@@ -490,15 +528,15 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
       </div>
       <div class="fp-title"><h2 class="pu-fname">{f.nick}</h2><span class="pu-role">{f.type}</span></div>
       <p class="pu-sub">@{f.handle} · {f.status}</p>
-      {f.bio && <p class="pu-text fp-bio">{f.bio}</p>}
+      {f.bio && f.bio!=='—' && <p class="pu-text fp-bio">{f.bio}</p>}
       <p class="pu-sub pu-hint">{F.interestHint}</p>
-      {f.first && <div class="fp-first">
-        <b>{F.first} · DAY {f.first.day + 1}</b>
+      {f.first && f.posts.length>1 && <div class="fp-first">
+        <b>보관 중인 이전 글 · DAY {f.first.day + 1}</b>
         <p class="pu-text">{f.first.text}</p>
       </div>}
-      <h3 class="pu-h">{F.recent}</h3>
-      {f.posts.length === 0 ? <p class="pu-sub">{F.recentNone}</p> : (
-        <ul class="feed-list pu-list inline"><PostList list={f.posts} empty={F.recentNone} nav={nav} /></ul>
+      <div class="gp-tabs">{['글','사진','인용','답글'].map(k=><button key={k} aria-pressed={view===k} onClick={()=>change(k)}>{k}</button>)}</div>
+      {posts.length === 0 ? <p class="pu-sub">{F.recentNone}</p> : (
+        <ul class="feed-list pu-list inline"><PostList list={posts} empty={F.recentNone} nav={nav} /></ul>
       )}
     </Screen>
   );
