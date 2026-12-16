@@ -56,6 +56,7 @@ export function ScoopDetail({a, children}:{a:Article;children:ComponentChildren}
       desk.current?.focus({preventScroll:true});
     }}><Status a={a}/><b>대응 보기 ↓</b></button>}
     <Cover a={a} detail/>
+    <small class="sc-caption">자료 화면</small>
     {a.body && <p class="sc-body">{a.body}</p>}
     {a.incident && <div class="sc-desk" ref={desk} tabIndex={-1}>
       <strong>매니저 기록</strong>

@@ -26,6 +26,7 @@ import { vnClock } from './vn-logic';
 import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
+import { pressHint } from '../core/press';
 import { incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
@@ -494,8 +495,11 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
 
 /** 메일 · 기사 · 알림 한 건의 안쪽(보낸 이 · 글 · 칩 · 사건 선택지). 업무폰 목록과 브리핑 피드가 같이 씀. */
 export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; choose: Choose; meta?: ReturnType<typeof mailMeta> }) {
+  const [pending,setPending]=useState<string>();
   const mm = meta ?? mailMeta(s, m);
   const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
+  const selected=inc && pending && m.channel==='news' && incidentDef(inc.id)?.options.find(o=>o.id===pending);
+  const hint=inc && selected ? pressHint(s,inc.id,R) : null;
   return (
     <>
       <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
@@ -510,7 +514,18 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
-      {inc && inc.status === 'open' && <Options s={s} inc={inc} choose={choose} compact />}
+      {inc && inc.status === 'open' && (selected ?
+        <div class="sc-confirm">
+          <strong>{selected.label}</strong>
+          {hint && <p>{hint.lines.find(l=>l.id===pending)?.text}</p>}
+          {hint && pending==='cover' && <p>{hint.money
+            ? '회사 잔고 '+(s.company.balance/10000).toLocaleString('ko-KR')+'만 원 → '+((s.company.balance-hint.cost)/10000).toLocaleString('ko-KR')+'만 원'
+            : '회사 잔고가 부족해 인맥을 씁니다. 회사 신임과 매니저 기력이 줄어듭니다.'}</p>}
+          <Fx text={optionHint(s,selected,inc.members,R)} />
+          <div><button onClick={()=>setPending(undefined)}>다시 선택</button>
+          <button disabled={!optionOpen(s,selected,R)} onClick={()=>choose(inc,selected.id)}>대응 확정</button></div>
+        </div> :
+        <Options s={s} inc={inc} choose={m.channel==='news'?(_,id)=>setPending(id):choose} compact />)}
       {inc && inc.status !== 'open' && (
         <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
       )}

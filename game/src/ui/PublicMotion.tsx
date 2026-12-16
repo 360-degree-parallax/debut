@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
-import { cutById } from '../core/pulsePhotos';
+import type { Clip } from '../core/buzzNotes';
+export { publicClip } from '../core/buzzNotes';
 import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
@@ -49,23 +50,6 @@ export function DebutReveal({ids}:{ids:string[]}){
     {ids.map((id,i)=><img key={id} src={portraitUrl(bodyStillPath(id))}
       style={{animationDelay:(i*.13)+'s',width:94/ids.length+'%'}} alt=""/>)}
   </div>;
-}
-
-type Clip={kind:'stage';ids:string[]}|{kind:'burst';frames:string[]};
-export function publicClip(s:GameState,id:string):Clip|undefined {
-  const now=s.day*1440+s.minute;
-  const b=s.feed?.buzz.find(x=>x.id===id);
-  if(!b?.signal || b.at>now || now-b.at>=2880)return;
-  const sig=s.feed?.signals.find(x=>x.id===b.signal);
-  if(!sig || sig.day*1440+sig.minute!==b.at)return;
-  if(sig.kind==='stage' && sig.src?.kind==='task' && sig.members.length && sig.members.every(m=>roster.test(m)))
-    return {kind:'stage',ids:sig.members};
-  if(!['draft_ok','draft_fix','draft_risky'].includes(sig.kind))return;
-  const post=s.feed?.posts.find(p=>p.sigId===sig.id && p.kind==='member' && p.author===sig.members[0]
-    && p.at===b.at && !p.rx?.pending && p.cutId);
-  const cut=cutById(post?.cutId);
-  if(cut && cut.member===post?.author && !cut.paid && cut.frames && cut.frames.length>1)
-    return {kind:'burst',frames:cut.frames};
 }
 
 export function BuzzClip({clip}:{clip:Clip}){
