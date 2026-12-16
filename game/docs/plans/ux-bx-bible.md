@@ -307,6 +307,8 @@ FANLIGHT는 공통 색과 활자, CLEAR는 반투명 표면과 얇은 경계의 
 
 ## 10. 원본과 변경 이력
 
+- 2026-12-16 · 웹·가로폰 공통 VN은 B 시네마틱을 채택했다. 흑색 그라데이션, FANLIGHT / CLEAR, 분리된 배경과 인물, 대사를 유지하는 선택 화면을 적용한다.
+
 - 2026-12-16 · [PR #161](https://github.com/360-degree-parallax/debut/pull/161) · 공식 UX/UI·BX는 FANLIGHT / CLEAR로 확정했다. 이전 흑백·오렌지와 Pretendard / IBM Plex Mono가 신규 VN에 다시 적용된 혼선을 바로잡았다. B안의 흑색 그라데이션은 유지하며 세부 화면은 별도 검토한다.
 
 - 2026-12-16 · #147 편집장 시안 채택. 단서 대조 즉시 수정안이 선택되던 수첩 원고에 교정 적용·복원 단계를 추가했다. [원문과 판정](../../src/core/wordReview.ts) · [저장 및 만료 검사](../../tests/word-review.test.ts).
