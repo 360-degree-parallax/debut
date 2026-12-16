@@ -1,3 +1,5 @@
+import {EndingPlan} from './EndingPlan';
+import {targets} from '../core/ending';
 import {useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
@@ -29,6 +31,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
  edit:(d:number,h:Half,i:number,j?:Job)=>void;locked:(d:number)=>boolean;
  goalControl?:ComponentChildren;start:()=>void;blocked:string;
 }){
+ const [ending,prep]=useState(false);
  const cells=board(s,w,R);
  const [who,focus]=useState(s.members[0]!.id);
  const [keys,choose]=useState<number[]>(()=>[(cells.find(c=>!c.fixed&&!c.job)??cells[s.day%7]!).key]);
@@ -96,6 +99,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
   return personal?scheduleName(personal):m&&['train_solo','co_report'].includes(j.task)?'자율 활동':scheduleName(j)+(list.length>1?' 외 '+(list.length-1):'');
  }
  const roster=[['all','전체'],...s.members.map(x=>[x.id,x.name]),['manager','매니저']] as [string,string][];
+ if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
  if(confirm)return <div class="wg wac ac-check">
    <strong>편성 변경　{result.edits.length}칸</strong>
    {result.edits.map(t=><div>{t}</div>)}{result.skipped.map(t=><small>제외　{t}</small>)}
@@ -121,7 +125,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
       if(cell.job?.watch){select('manager');pick('clear')}else link(!pair);
     }}>매니저 · 연습 참관　{watch?'●':'○'}<small>성장 +{R.weekPlan.watchPoints} · 기력 −{R.weekPlan.watchEnergy}{cell.job?.watch?'　해제하기':''}</small></button>:
     <small>{manager?'참관은 같은 시간의 개인 연습에 적용돼요.':custom?'선택한 일정으로 시간대 전체를 변경해요.':'단체 일정은 같은 칸의 개인 배정을 교체해요.'}</small>}
-   <div class="ac-row"><button onClick={report}>예상 성적표　›</button><button class="st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>오늘 일정 시작</button></div>
+   <div class="ac-row"> {targets(s).length>0&&<button class="ep-open" onClick={()=>prep(true)}>엔딩 준비</button>}<button onClick={report}>예상 성적표　›</button><button class="st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>오늘 일정 시작</button></div>
   </div>
   <div class="ac-right">
    <div class="ac-row"><b>{w.week+1}주차 · {money(cost)} 예정</b><button aria-pressed={multi} onClick={()=>{toggle(!multi);choose([cell.key])}}>여러 칸</button>

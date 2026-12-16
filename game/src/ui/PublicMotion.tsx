@@ -66,6 +66,21 @@ export function BuzzClip({clip}:{clip:Clip}){
   },[take,length,still]);
   if(failed)return null;
   const play=!!take && !still;
+  if(clip.kind==='stage'&&clip.shot){
+    const film=clip.shot==='film',duo=clip.shot==='duo';
+    return <button type="button" key={take} disabled={still} class={'buzz-clip ep-shot ep-'+clip.shot+(play?' playing':'')}
+      style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+(film?'practice-room':'monthly-stage')+'.webp')+')'}}
+      aria-label={(film?'태건 개인 영상':duo?'준희와 태건의 엔딩':'준희 엔딩')+(still?'':' 다시 재생')} onClick={()=>setTake(n=>n+1)}>
+      {clip.ids.map(id=><img key={id} alt="" src={portraitUrl('roster/pixel/member-bust/'+id+'/'+(id==='T02'?'smile':'grin')+'.webp')}/>)}
+      <svg viewBox="0 0 180 80" class="ep-v" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#232135" d="M43 42H70V46H180V80H64V70H42Z"/>
+        <path fill="#fff2eb" d="M40 42H69V72H40Z"/>
+        <path stroke="#502a46" stroke-width="2" fill="#ffc3ab" d="M49 48H38V33H34V9H30V5H24V9H22V32H18V26H14V18H10V12H4V17H1V22H5V29H9V36H13V43H8V55H14V61H22V66H49Z"/>
+        <path fill="#df8f8c" d="M10 43H25V49H16V53H27V57H15V54H10ZM33 36H38V48H48V54H36V44H26V40H33Z"/>
+      </svg>
+      {play&&<i style={{animationDuration:length+'ms'}}/>}
+    </button>
+  }
   return <button type="button" class={'buzz-clip '+clip.kind} key={take} disabled={still}
     onClick={()=>setTake(n=>n+1)} aria-label={(clip.kind==='stage'?'현장 직캠':'공개 연속 사진')+(still?'':' 다시 재생')}
     style={clip.kind==='stage'?{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}:undefined}>

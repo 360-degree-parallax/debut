@@ -6,7 +6,7 @@ import {editCost} from './week-plan';
 import {project} from './plan-tools';
 
 export type Cell={day:number;half:Half};
-export const repeatable=(job:Job)=>!job.card&&['train_solo','practice_group','rest_dorm'].includes(job.task);
+export const repeatable=(job:Job)=>!job.ending&&!job.card&&['train_solo','practice_group','rest_dorm'].includes(job.task);
 export function vacant(s:GameState,w:StudioState,cell:Cell,R:Rules){
  const {day,half}=cell;
  if(day<0||day>4||day<s.day%7||w.week!==Math.floor(s.day/7)||w.pinned?.includes(day+'-'+half))return false;

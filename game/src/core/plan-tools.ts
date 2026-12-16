@@ -31,7 +31,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
      const current=timetable(dayJobs(next,d),R).filter(row=>row.half===half);
      const old=current[0];
      if(w.pinned?.includes(d+'-'+half)||current.length>1||old?.job.card||old?.job.task==='care_leave')continue;
-     const before=previous.filter(r=>r.half===half);
+     const before=previous.filter(r=>r.half===half&&!r.job.ending);
      const member=[...s.members].sort((a,b)=>b.state.stamina-a.state.stamina)[d%s.members.length];
      const training=member&&member.state.stamina>R.studio.lowStamina?solo(member.id):rest();
      const free=options.find(o=>!dayJobs(next,d).some(j=>j.card===o.card));

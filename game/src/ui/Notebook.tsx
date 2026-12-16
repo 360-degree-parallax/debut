@@ -110,7 +110,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
-export function Notebook({ s, load, run, goRoom, want, scene, start, openPost, backHome }: { load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
+export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number } | null; scene?: SceneBook; start?: NbTab }) {
   const [pickedTab, setTab] = useState<NbTab>(start ?? (scene ? 'task' : 'rec'));
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
   const [person, selectPerson] = useState('');
@@ -169,7 +169,7 @@ export function Notebook({ s, load, run, goRoom, want, scene, start, openPost, b
         {tab === 'task' && <TaskTab s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
-        {tab === 'rec' && <>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} /></>}
+        {tab === 'rec' && <>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} /></>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
       </div>}
@@ -494,7 +494,7 @@ function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () =
   );
 }
 type RecFilter = 'all' | 'open' | 'done' | 'keywords';
-function RecordsTab({ s }: { s: GameState }) {
+function RecordsTab({ s,run,openWeek }: { s: GameState;run?:Run;openWeek?:()=>void }) {
   const [f, setF] = useState<RecFilter>('all');
   const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
   const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
@@ -506,7 +506,7 @@ function RecordsTab({ s }: { s: GameState }) {
       <div class="nb-seg" role="tablist" aria-label="기록 거르기">
         {FILTERS.map(([k, label]) => <button key={k} role="tab" aria-selected={f === k} class={f === k ? 'on' : ''} onClick={() => setF(k)}>{label}</button>)}
       </div>
-      {(f==='all'||f==='keywords')&&<Sources s={s} all={f==='keywords'} onAll={()=>setF('keywords')}/>}
+      {(f==='all'||f==='keywords')&&<Sources s={s} openWeek={openWeek} run={run} all={f==='keywords'} onAll={()=>setF('keywords')}/>}
       {f!=='keywords'&&<>
       {rows.length === 0 ? <p class="muted">{nbText('records', 'empty')}</p> : (
         <ul class="nb-recs">

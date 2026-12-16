@@ -1,3 +1,4 @@
+import {prepName,sameAir,type Air,type Prep} from './ending';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {bundle,dayJobs,jobName,timetable,replaceJob,type Half} from './week-grid';
@@ -18,7 +19,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(!!job.card||!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner'].includes(job.task)||
+    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -31,6 +32,7 @@ export function category(j:Job){
  return /^(field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
 }
 export function scheduleName(j:Job){
+ if(j.ending)return prepName[j.ending.kind];
  if(j.task==='sched_rest'&&j.approach==='half')return '개인 휴식';
  if(j.task==='train_variety'&&j.approach==='camera')return '카메라 연습';
  if(j.task==='pr_fan'&&j.approach==='letter')return '영상 편지';
@@ -77,6 +79,11 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:stri
  let next=w;
  const edits:string[]=[],skipped:string[]=[];
  const fail=(error:string)=>({next:w,edits,skipped,error,cost:''});
+ if(typeof choice!=='string'&&choice.ending){
+  const e=choice.ending;
+  if(keys.length!==1||board(s,w,R).some(c=>c.key!==keys[0]&&c.job?.ending&&sameAir(c.job.ending,e)))
+    return fail('같은 방송에는 한 번만 준비할 수 있어요.');
+ }
  if(typeof choice!=='string'&&choice.card&&(keys.length!==1||keys[0]!%5!==s.day%7))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
  for(const cell of board(s,w,R)){
   const {day,half,job,label}=cell;
@@ -104,4 +111,23 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:stri
  }
  if(cash<s.company.balance&&cash<R.support.minBalance)return fail('남은 일정 비용이 부족해요.');
  return {next,edits,skipped,error:'',cost:c.text};
+}
+
+// 고정 방송일에는 손패 화면으로 전환된다. 주간표에서 실제 실행할 수 있는 앞선 날만 쓴다.
+export function prepOptions(s:GameState,w:StudioState,R:Rules,air:Air,kind:Prep['kind']){
+ const cells=board(s,w,R);
+ const scheduled=cells.find(c=>c.job?.ending&&sameAir(c.job.ending,air));
+ const ending:Prep={kind,day:air.day,cycle:air.cycle,show:air.show};
+ const job:Job=kind==='duo'?{task:'train_joint',approach:'free',members:['T20','T02'],ending}:
+   {task:'train_solo',approach:'dance',members:['T02'],ending};
+ return cells.flatMap(c=>{
+   if(c.fixed||c.job?.alongside?.length||c.job?.watch||w.week*7+c.day>=air.day||
+     scheduled&&scheduled.key!==c.key||c.job?.ending&&!sameAir(c.job.ending,air))return [];
+   const result=arrange(s,w,R,[c.key],'all',job,false);
+   if(result.error)return [];
+   const day=dayJobs(result.next,c.day);
+   if(!timetable(day,R).some(x=>x.job.ending&&sameAir(x.job.ending,air)&&x.half===c.half))return [];
+   return [{cell:c,result,change:editCost(s,w,result.next,R)}];
+ }).sort((a,b)=>Number(!!a.cell.job)-Number(!!b.cell.job)||a.change.energy-b.change.energy||
+   b.cell.day-a.cell.day||b.cell.key-a.cell.key);
 }

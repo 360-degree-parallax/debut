@@ -101,6 +101,7 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  ending?: import('./ending').Prep;
   alongside?: Pick<TaskOrder,'task'|'approach'|'members'>[];
   watch?: boolean;
   concurrent?: boolean; // 파생 결과. 시간과 자동 활동은 대표 주문에서 한 번만 처리
@@ -289,6 +290,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  endingRecords?: import('./ending').EndingRecord[];
   annual?: import('./career-history').Annual;
   groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
@@ -722,7 +724,7 @@ export interface FeedState {
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
   posts: FeedPost[];
   buzz: BuzzPost[];
-  buzzNotes?: { id:string; at:number; line:number; source:'text'|'stage'|'burst'; quote:string }[];
+  buzzNotes?: { stage?:boolean;air?:import('./ending').Air; id:string; at:number; line:number; source:'text'|'stage'|'burst'; quote:string }[];
   fans: FanAccount[];
   officialDay: number | null; // 공식 글을 올린 마지막 날(하루 1번)
   blocks: number[]; // 멤버 글을 막은 날들

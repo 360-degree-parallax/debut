@@ -1167,3 +1167,42 @@ export function archivedPersonal(s:GameState,R:Rules,id:string){
   if(!fs||!old||old.at>abs(s)||old.rx?.pending)return;
   return pulseView({...s,feed:{...fs,posts:[old]}},R)[0];
 }
+
+import {broadcasts,footage,sameAir,type Air} from './ending';
+
+// 방송에 나온 사람만 공개 글에 연결한다. 매니저 수첩이나 준비 일정을 참조하지 않는다.
+export function airEnding(s:GameState,R:Rules,show:string,grade:string){
+ const air=broadcasts(s).find(b=>b.day===s.day&&b.show===show);
+ if(!air || !feedOpen(s,R))return;
+ const plan=s.endingRecords?.find(x=>sameAir(x,air));
+ if(plan?.aired)return;
+ const duo=!!(plan?.kind==='duo'&&plan.ok&&plan.prepared<s.day&&s.members.some(m=>m.id==='T02')&&
+   (grade==='great'||grade==='success'));
+ const record:import("./ending").EndingRecord=plan??{...air,kind:'keep' as const,prepared:s.day,ok:true};
+ if(!plan)(s.endingRecords??=[]).push(record);
+ const last=s.endingRecords?.find(x=>x.cycle===air.cycle&&x.aired);
+ record.aired=duo?'duo':'single';
+ const first=!last&&!plan&&s.members.some(m=>m.id==='T02');
+ record.shot=duo?'duo':first?'first':'single';
+ const title=duo?'준희가 옆으로 비키니까 태건이 나오네 ㅋㅋ':first?'준희 엔딩에 옆에서 브이 한 거 누구야?':'오늘 준희 엔딩 봤어?';
+ const b=addBuzz(s,R,'밈',air.label+' · '+title,null);
+ b.excerpt=duo?['준희가 갑자기 옆으로 가길래 자리 잘못 잡았나 했는데. 태건이 들어오라고 비켜 준 거였어 ㅋㅋ','둘이 눈 마주치자마자 웃는 거 봐']:
+   first?['오른쪽에서 손 들어오잖아. 준희가 그거 보고 웃은 거 같은데 나만 보여?','준희는 마이크 두 손으로 들고 있음']:
+   ['마이크 한 손으로 옮기더니 직접 브이 하더라. 손가락 펴기도 전에 카메라 빠질까 봐 내가 다 급했음','캡처했는데 손만 흔들림 ㅋㅋ'];
+ record.buzz=b.id;
+}
+
+export const endingPhoto='태건 · 엔딩 연습 영상';
+export function publishEnding(s:GameState,R:Rules,air:Omit<Air,'label'>){
+ const take=footage(s).find(x=>sameAir(x,air));
+ if(!take||!s.members.some(m=>m.id==='T02')||!officialLeft(s,R)||scheduledOfficial(s))return false;
+ const fs=ensureFeed(s,R);
+ const p=addPost(s,R,{at:abs(s),kind:'official',author:'official',photo:endingPhoto,
+   text:'카메라를 찾은 태건이의 첫 번째 테이크 ✌',likes:likesFor(s,R,'official',1),lines:[],signal:null});
+ fs.officialDay=s.day;
+ take.published=p.id;
+ const b=addBuzz(s,R,'밈','태건이 엔딩 연습 영상 올라옴 · DAY '+(s.day+1),null);
+ take.filmBuzz=b.id;
+ b.excerpt=['태건이 브이 할 때 손가락 하나씩 펴는 거 봐 ㅋㅋ','가위바위보 맨날 늦게 낼 듯'];
+ return true;
+}

@@ -26,6 +26,7 @@ import { promoDone, promoReserve, signpostOn } from './signpost-state';
 import { markBooked } from './post-state';
 
 export const ST = text;
+import { prepBlock,recordPrep } from './ending';
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
@@ -178,7 +179,7 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   if(d===2&&w.goal===0)w.jobs=[routine()];
   if(d===5&&w.receipts.some(x=>x.note==='세 명 연습본'||x.note==='준희가 잘린 영상'))w.jobs=[rest()];
   const booked=w.calendar[d];
-  if(booked&&(booked.task!=='train_solo'||canSolo)&&!fanJobBlock(s,booked,R)&&!(w.week===0&&promoDone(s,R)&&promoJob(s,booked,R))&&!dilemma(s,w,R)&&!(d===3&&route(w)===0)&&booked.members.every(id=>group(s).includes(id)))w.jobs=[booked];
+  if(booked&&(booked.task!=='train_solo'||canSolo||booked.ending?.kind==='solo')&&!fanJobBlock(s,booked,R)&&!(w.week===0&&promoDone(s,R)&&promoJob(s,booked,R))&&!dilemma(s,w,R)&&!(d===3&&route(w)===0)&&booked.members.every(id=>group(s).includes(id)))w.jobs=[booked];
   const pm=w.afternoons?.[d];
   if(pm&&!dilemma(s,w,R)&&!(d===3&&route(w)===0)){
     if(!booked||w.jobs[0]!==booked)w.jobs=[];
@@ -298,6 +299,8 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   }
   if(step==='plan'||s.day===2&&s.firstWeek08?.day3==='plan'&&jobs.some(j=>j.task==='co_report'&&j.half==='pm'))free.push('co_report');
   for(const [i,j] of jobs.entries()){
+    const problem=prepBlock(s,j);
+    if(problem)return problem;
     const t=taskDef(j.task),a=t&&approachOf(t,j.approach);
     if(!t||!a||!approachOpen(s,a,R))return '지금은 이 방식으로 진행할 수 없어요.';
     if(t.arity!==j.members.length||new Set(j.members).size!==t.arity||j.members.some(id=>!group(s).includes(id)))return '참여할 멤버를 다시 골라 주세요.';
@@ -305,7 +308,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!j.ending&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
@@ -411,6 +414,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}
     if(j.card)order.card=j.card;
+    if(j.ending)order.ending={...j.ending};
   }
   const checkIn=interactive?checkInFor(s,w,R):w.checkIn;
   if(interactive&&checkIn?.cameraRow!==undefined&&cameraPlan!==undefined)checkIn.cameraPlan=cameraPlan;
@@ -457,6 +461,8 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     extra.failed=!r.def.nocheck&&(r.roll.grade==='fail'||r.roll.grade==='botch');
     if(w.goal===0)note='네 명 합동 촬영 완료';
   }
+  const result=recordPrep(s,r.order,r.roll.grade);
+  if(result)note=result;
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
   if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);

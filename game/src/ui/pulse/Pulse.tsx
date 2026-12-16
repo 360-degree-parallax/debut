@@ -1,3 +1,6 @@
+import {footage} from '../../core/ending';
+import {endingPhoto} from '../../core/feed';
+import {BuzzClip} from '../PublicMotion';
 import {fanArt,OfficialPhoto,scraps} from './Stories';
 import {fanRecord,lineAuthor,toggleScrap} from '../../core/pulseStories';
 import {pulseView} from '../../core/feed';
@@ -141,7 +144,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
         <span class="pu-bar-r">
           <button class="pu-ib" data-pulse-hub aria-label={P.bar.hub} disabled={!open} onClick={() => push({ t: 'hub' })}><PersonIcon />{badge > 0 && <i class="pu-ibdot" aria-hidden="true" />}</button>
           <button class="pu-ib" data-pulse-album aria-label={P.bar.album} disabled={!open} onClick={() => push({ t: 'album' })}><AlbumIcon /></button>
-          <button class="pu-ib" data-pulse-write aria-label={P.bar.write} disabled={!(left > 0 || (open && scheduledOfficial(s)))} onClick={() => push({ t: 'write' })}><span aria-hidden="true">+</span></button>
+          <button class="pu-ib" data-pulse-write aria-label={P.bar.write} disabled={!(left > 0 || (open && (scheduledOfficial(s)||footage(s).length)))} onClick={() => push({ t: 'write' })}><span aria-hidden="true">+</span></button>
         </span>
       </header>
       <div class="bf-chips pu-subtabs" role="tablist" aria-label="PULSE">
@@ -254,6 +257,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   if (cut) return <button class="pu-cut" onClick={() => nav.album(cut)}>
     <img src={portraitUrl(cut.preview)} alt={p.author+' 사진'}/><span>{cut.paid ? '소장컷' : '무료'} · 사진첩 열기 ›</span>
   </button>;
+  if(p.kind==='official'&&p.photo===endingPhoto)return <div class="bz-body"><BuzzClip clip={{kind:'stage',shot:'film',ids:['T02']}}/></div>;
   if (!p.photo) return null;
   const video=p.photo==='단체 연습 영상';
   if (p.kind !== 'official' || (!video && p.photo !== '프로필 4장')) {

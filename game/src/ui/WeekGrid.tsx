@@ -1,3 +1,5 @@
+import {EndingPlan} from './EndingPlan';
+import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
 import {WeekAC} from "./WeekAC";
 import {SoloPractice,GrowthSheet} from './WeekGrowth';
@@ -33,6 +35,7 @@ const labels={am:'오전',pm:'오후'};
 type Pick={day:number;half:Half;index:number};
 export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
+  const [ending,prep]=useState(false);
   const days=Array.from({length:5},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
   const guide=shortIntro(s)&&s.day<2?firstJoint(s,R)?.job:undefined;
   const pm=s.day===1&&s.firstWeek08?.day2==='plan';
@@ -88,6 +91,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     filter(guided&&day===today?category(guide):j?category(j):0);
     setPick({day,half,index});
   }
+  if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
   if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
   if(!pick)return <div class={'wg wk-board'+(quick?' quick-week':'')} ref={ref}>
     {quick?<SoloPractice goalControl={goalControl} s={projected} j={quickJob} day={quick.day} half={quick.half}
@@ -97,7 +101,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     </SoloPractice>:<>
     {goalControl}
     <WeekStage s={s} w={w} filled={filled} count={count} focus={focus} onFocus={focusOn}/>
-    {!guide&&!direct&&s.company.debutDay!=null&&<small>개인 연습은 데뷔 준비 기간에 편성할 수 있어요.</small>}
+    {targets(s).length?<button class="ep-action" onClick={()=>prep(true)}>엔딩 준비　›</button>:!guide&&!direct&&s.company.debutDay!=null&&<small>개인 연습은 데뷔 준비 기간에 편성할 수 있어요.</small>}
     </>}
     {w.week>0&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
     <div class="wk-hints">

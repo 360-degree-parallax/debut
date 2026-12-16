@@ -75,6 +75,7 @@ import './kit.css';
 import './career-history.css';
 import './week-planner.css';
 import './week-ac.css';
+import './ending.css';
 import './album-board.css';
 import './store146.css';
 import './shell.css';
