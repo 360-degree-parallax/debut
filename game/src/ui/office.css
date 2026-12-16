@@ -103,6 +103,3 @@ dialog.office-store[open] { display:flex; flex-direction:column }
 .fw8-rest .fw8-actions button {min-height:44px;padding:6px}
 .tm .tm-face .pr-face {width:44px;height:44px}
 .tm .tm-face .pr-face > img {left:-28px;top:-8px}
-@media (min-width:1024px) {
-  .tm .office-brand {min-height:var(--service-heading)}
-}

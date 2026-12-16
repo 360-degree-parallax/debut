@@ -481,9 +481,6 @@ dialog.bz-detail .bz-body h3 {color:#dedee7}
 .fp-first {margin:18px 0 0;padding:12px 14px;background:#211f2b;border-radius:10px}
 .fp-first .pu-text {margin:6px 0 0;font-size:14px}
 .fp-layer .fp-note {line-height:1.55}
-@media (min-width:1024px) {
-  .wrap.app .newspane.pu {margin:0 !important; height:100%}
-}
 .pu-attachment { border-left: 2px solid var(--pu-line); padding: 4px 10px; margin: 8px 0; white-space: pre-line; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .pu-comments li { white-space: pre-line; overflow-wrap: anywhere; }
 .pu-personal { margin: 8px 0; width: 100%; touch-action: pan-y pinch-zoom; }
