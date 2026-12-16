@@ -18,7 +18,7 @@ function game(): GameState {
   s.group.fandom = 60; s.group.opinion = 50; s.group.popularity = 45;
   return s;
 }
-const PRODUCTS: CostumeProduct[] = [{ id: 'c1', member: 'T01', approved: true, artMatched: true, price: 500000 }, { id: 'c2', member: 'T01', approved: true, artMatched: false }];
+const PRODUCTS: CostumeProduct[] = [{ id: 'c1', member: game().members[0]!.id, approved: true, artMatched: true, price: 500000 }, { id: 'c2', member: 'T01', approved: true, artMatched: false }];
 /** 이미 나온 컴백 하나(보유곡 title:100) */
 const withSong = (s: GameState) => { s.team = { roles: {}, set: false, roleOpen: false, setDay: null, meeting: null, subTold: [], plans: [{ comeback: 100, day: 80, concept: 'x', title: 'a' as never, fit: 0, repeat: false, wanted: false, how: 'ceo' }] }; return s; };
 const plan = (o: Partial<ConcertPlan> = {}): ConcertPlan => ({ tier: 1, kind: 'concert', day: 500, price: 'normal', setlist: [], ...o });
@@ -227,7 +227,7 @@ describe('장부 반영 · 저장', () => {
     expect(s.group.fandom).toBe(68); expect(s.group.opinion).toBe(52);
     s.members.forEach((m, i) => expect(m.state.stamina).toBe(Math.max(0, sta[i]! - 15)));
     expect(s.concert!.plan).toBeUndefined();
-    expect(s.costumes!.worn).toHaveLength(3); // 무대에 선 멤버만
+    expect(s.costumes!.worn.map(w => w.member)).toEqual([ids[0]]); // 전용 의상의 실제 출연자만
     expect(wearCount(s, ids[3]!, 'c1')).toBe(0);
   });
   it('저장 왕복', () => {

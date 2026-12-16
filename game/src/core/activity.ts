@@ -25,7 +25,8 @@ import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
 import { addSignal, feedOpen, airEnding } from './feed';
 import { recordAlbum, registerRelease } from './album-shelf';
-import { relinkComeback } from './teaser-plan';
+import { lockReleased } from './album-producing';
+import { canRelinkComeback, relinkComeback } from './teaser-plan';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
 import { levelRule } from './budget-state';
 import { budgetResult } from './budget';
@@ -235,7 +236,11 @@ function syncPhase(st: GameState, a: ActivityState, R: Rules, F: Fixture): void 
     a.startFans = fansOf(a, st, R);
     a.startOpinion = st.group.opinion;
   }
-  if(w.phase==='live' && st.day===w.comeback) { a.liveStart ??= fansOf(a,st,R); registerRelease(st, a.cycle, w.comeback!, R); } // 24: 실제 발매(활동 첫날)에 앨범 등록(기록만)
+  if (w.phase === 'live' && st.day === w.comeback) {
+    a.liveStart ??= fansOf(a, st, R);
+    lockReleased(st);
+    registerRelease(st, a.cycle, st.day, R);
+  }
   a.phase = w.phase;
   a.comeback = w.comeback;
 }
@@ -700,6 +705,8 @@ export function shiftBlock(st: GameState, dir: ShiftDir, R: Rules, F: Fixture = 
       if (nc - prepDaysOf(R) <= lastWeekDay) return '이번 주 계획이 이미 잡혔다';
     }
   }
+  const target = c + (dir === 'pull' ? -S.days : S.days);
+  if (!canRelinkComeback(st, c, target, R)) return '티저 공개 일정을 먼저 조정해 주세요. 기존 컴백일은 그대로예요.';
   void F;
   return null;
 }

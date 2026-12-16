@@ -12,7 +12,7 @@ import { shownCostumes } from '../src/ui/costume-guard';
 import { visuals } from '../src/core/album-board';
 
 const game = () => newGame(7, F.memberIds, R, F);
-const P = (id: string, o: Partial<CostumeProduct> = {}): CostumeProduct => ({ id, member: 'T01', approved: true, artMatched: true, ...o });
+const P = (id: string, o: Partial<CostumeProduct> = {}): CostumeProduct => ({ id, member: game().members[0]!.id, approved: true, artMatched: true, ...o });
 const PRODUCTS = [P('c1'), P('c2', { price: 300000 }), P('x1', { approved: false }), P('x2', { artMatched: false })];
 
 describe('실제 의상 id', () => {
@@ -53,14 +53,22 @@ describe('착용 기록', () => {
     expect(recordWear(s, R, { ...e, stage: 'x' as never }, PRODUCTS)).toBe(false);
     expect(recordWear(s, R, e, [])).toBe(false); // 상품 데이터 없이는 기록 없음
   });
-  it('세트 완성(가안): 네 멤버 모두 입어야', () => {
-    const s = ready();
-    expect(setComplete(s, R, 'c1')).toBe(false);
-    s.members.slice(0, -1).forEach((m) => recordWear(s, R, { day: 1, member: m.id, costume: 'c1', stage: 'show' }, PRODUCTS));
-    expect(setComplete(s, R, 'c1')).toBe(false);
-    recordWear(s, R, { day: 1, member: s.members.at(-1)!.id, costume: 'c1', stage: 'concert' }, PRODUCTS);
-    expect(setComplete(s, R, 'c1')).toBe(true);
-    expect(completedSets(s, R)).toEqual(['c1']);
+  it('각자 전용 상품을 입어야 한 세트로 인정하며 타인 착용과 승인 취소를 제외한다', () => {
+    const s = game();
+    const catalog = s.members.map(m => P('look-' + m.id, { member: m.id, setId: 'tour' }));
+    for (const item of catalog) {
+      expect(setComplete(s, R, 'tour', catalog)).toBe(false);
+      grantCostume(s, catalog, item.id, 0);
+      const e = { day: 0, member: item.member, costume: item.id, stage: 'concert' as const };
+      expect(recordWear(s, R, {...e, member: s.members.find(m => m.id !== item.member)!.id}, catalog)).toBe(false);
+      expect(recordWear(s, R, e, catalog)).toBe(true);
+    }
+    expect(completedSets(deserialize(serialize(s)), R, catalog)).toEqual(['tour']);
+    catalog[0]!.artMatched = false;
+    expect(completedSets(s, R, catalog)).toEqual([]);
+    catalog[0]!.artMatched = true;
+    catalog[0]!.setId = 'other';
+    expect(completedSets(s, R, catalog)).toEqual([]);
   });
   it('상한을 넘으면 오래된 것부터 접어 횟수만 남기고, 총 횟수는 그대로', () => {
     const s = ready(); s.day = 1000; const m = s.members[0]!.id; const cap = R.costumes.logCap;

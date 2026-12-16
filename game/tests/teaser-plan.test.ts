@@ -209,3 +209,37 @@ describe('proposeShift 뒤 컴백 연결(09)', () => {
     expect(planFor(s, 67)).toBeDefined();
   });
 });
+
+describe('컴백 변경 전 검사', () => {
+  it('공개할 날이 없으면 회의·앨범·티저 모두 원래 날짜에 남긴다', () => {
+    const s = teamGame(7, 60);
+    startProduction(s, 60, R);
+    startTeaserPlan(s, 60, R);
+    s.day = 55;
+    const before = serialize(s);
+    expect(relinkComeback(s, 60, 55, R)).toBe('noRoom');
+    expect(serialize(s)).toBe(before);
+  });
+  it('사진 공개 후 단 하루만 남으면 트랙리스트와 영상만 묶는다', () => {
+    const s = teamGame(7, 60);
+    startTeaserPlan(s, 60, R);
+    markPublished(s, 60, 'concept_photo', 39);
+    s.day = 55;
+    expect(relinkComeback(s, 60, 55, R)).toBeNull();
+    expect(days(s.teasers!['55']!)).toEqual([39,55,55]);
+    expect(isPublished(s, 55, 'concept_photo')).toBe(true);
+  });
+  it('이미 티저 일정이 있는 날로 제안해도 신임과 횟수를 쓰지 않는다', () => {
+    const s = quickGame(1);
+    ensureHand(s, RULES);
+    const c = s.activity!.comeback!;
+    startTeaserPlan(s, c, RULES);
+    const other = c + RULES.activity.shift.days;
+    startTeaserPlan(s, other, RULES);
+    const before = serialize(s);
+    const result = proposeShift(s, 'push', RULES, TEST_FIXTURE);
+    expect(result.ok).toBe(false);
+    expect(result.line).toContain('티저');
+    expect(serialize(s)).toBe(before);
+  });
+});

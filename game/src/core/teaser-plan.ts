@@ -159,11 +159,12 @@ export function dueTeasers(s: GameState, day: number): DueTeaser[] {
  * 컴백이 from → to로 바뀌었을 때(proposeShift 수락 뒤) 안 나간 단계만 같은 간격(to − from)으로 옮김. 나간 단계는 그대로.
  * 오늘 · 마지막으로 나간 날 이전으로는 못 가고, 겹치면 하루씩 밀거나 당겨 맞춤(통합 공개 쌍은 같은 날 유지). 자리가 없으면 아무것도 바꾸지 않고 'noRoom'.
  */
-export function shiftTeasers(s: GameState, from: number, to: number, R: Rules): string | null {
+function shiftedPlan(s: GameState, from: number, to: number, R: Rules): TeaserPlan | 'noRoom' | null {
   const key = String(from);
   const p = s.teasers?.[key];
   if (!p) return null;
   if (from === to) return null;
+  if (s.teasers?.[String(to)]) return 'noRoom';
   const delta = to - from;
   const lastPub = p.items.reduce((a, it) => (it.published ? Math.max(a, it.day) : a), s.day - 1);
   const days: number[] = [];
@@ -180,12 +181,31 @@ export function shiftTeasers(s: GameState, from: number, to: number, R: Rules): 
   for (let i = p.items.length - 1; i >= 0; i--) {
     if (p.items[i]!.published) { ceil = p.items[i]!.day - 1; continue; }
     if (days[i]! > ceil) days[i] = ceil;
-    ceil = days[i]! - 1;
+    const a = p.items[i - 1], b = p.items[i]!;
+    const pair = a && !a.published && canCombine(a.step, b.step, days[i]!, to, R);
+    // 이미 묶인 공개일 또는 별도 공개가 불가능한 마지막 날짜만 합친다.
+    const floor = Math.max(s.day, lastPub + 1);
+    const earlier = p.items.slice(0, i).filter(item => !item.published).length;
+    const combine = pair && (a.day === b.day || days[i]! - floor < earlier);
+    ceil = days[i]! - (combine ? 0 : 1);
+    if (combine) days[i - 1] = ceil;
   }
   const next: TeaserPlan = { comeback: to, items: p.items.map((it, i) => (it.published ? { ...it } : { ...it, day: days[i]! })) };
   const bad = next.items.some((it) => !it.published && (it.day < s.day || it.day > to));
   if (bad || checkTeaserPlan(next, R).length) return 'noRoom';
-  delete s.teasers![key];
+  return next;
+}
+
+export function canRelinkComeback(s: GameState, from: number, to: number, R: Rules): boolean {
+  if (from === to) return true;
+  return !s.producing?.[String(to)] && !s.teasers?.[String(to)] &&
+    !s.team?.plans.some(p => p.comeback === to) && shiftedPlan(s, from, to, R) !== 'noRoom';
+}
+
+export function shiftTeasers(s: GameState, from: number, to: number, R: Rules): string | null {
+  const next = shiftedPlan(s, from, to, R);
+  if (!next || next === 'noRoom') return next;
+  delete s.teasers![String(from)];
   s.teasers![String(to)] = next;
   return null;
 }
@@ -199,6 +219,7 @@ export function shiftTeasers(s: GameState, from: number, to: number, R: Rules): 
  */
 export function relinkComeback(s: GameState, from: number, to: number, R: Rules): string | null {
   if (from === to) return null;
+  if (!canRelinkComeback(s, from, to, R)) return 'noRoom';
   for (const p of s.team?.plans ?? []) if (p.comeback === from) p.comeback = to;
   if (s.team?.meeting && s.team.meeting.comeback === from) s.team.meeting.comeback = to;
   const prod = s.producing?.[String(from)];
