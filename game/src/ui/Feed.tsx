@@ -1,7 +1,6 @@
 import {OfficialPhoto} from './pulse/Stories';
 import { BuzzBoard } from './pulse/BuzzBoard';
 import { WordReview } from './pulse/WordReview';
-import { SignalIcon } from './SignalIcon';
 import { Snapshot, Verified } from './pulse/PostMedia';
 import { unreadMail } from './badges';
 import feedUi from '../../data/feed-ui.json';
@@ -219,22 +218,22 @@ import {FilmDesk} from './EndingPlan';
 import {footage} from '../core/ending';
 export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: () => void }) {
   const [film,showFilm]=useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [tone, setTone] = useState<ToneId | null>(null);
+  const [photo, setPhoto] = useState<string>('group');
+  const [tone, setTone] = useState<ToneId>('plain');
   const [time, setTime] = useState<TimeId | null>(null);
   const sent = useRef(false); // 두 번 눌림 막기(올린 뒤 화면이 닫히기 전 같은 틱의 연타)
   const ms = moments(s);
   const T = R.feed;
   const left = officialLeft(s, R);
   const script = !!fixedOfT(s)?.script; // 첫 주 대본 판: 올릴 글 미리보기 · 사진 속말 · 남은 시각만 · 「오늘은 보류」(Codex DAY 5)
-  const [choosing, setChoosing] = useState(true);
+
   const groupIds = s.members.map(m => m.id);
-  const mo = ms.find((m) => m.key === photo);
+  const mo = ms.find((m) => m.key === photo) ?? ms[0];
   const thought = script && mo ? tutPostThought(s, mo.member === null ? 'group' : mo.task ? 'task' : 'member') : null;
   const times = (Object.keys(T.times) as TimeId[]).filter((k) => timeOpen(s, R, k));
   const tones = Object.keys(T.tone) as ToneId[];
   const ready = !!(photo && tone && time) && left > 0 && timeOpen(s, R, time);
-  const text = photo && tone ? officialPreview(s, R, photo, tone) : null;
+  const text = mo ? officialPreview(s, R, mo.key, tone) : null;
   const sc = scheduledOfficial(s);
   const reserved=s.feed?.posts.find(p=>p.id===sc?.id);
   const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -247,7 +246,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
     if (!ready || sent.current) return;
     sent.current = true;
     let err: string | null = null;
-    run((x) => { err = act.feed.post(x, photo!, tone!, time!); });
+    run((x) => { err = act.feed.post(x, photo, tone, time!); });
     if (err) sent.current = false; else close();
   };
   const group = s.group.name || '우리 팀';
@@ -259,42 +258,42 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
           <b>{PW.title}</b>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
         </header>
-        <div class="ps-body">
+        <div class={sc?"ps-body pl-reserved":"ps-body"}>
           {sc && (
             <p class="pu-reserved" role="status">{render(PW.scheduled, { 시각: clock(sc.minute) })}</p>
           )}
-          {left === 0 && !sc && <p class="muted small">{PW.once}</p>}
+          {left === 0 && !sc && <p class="pl-once">{PW.once}</p>}
           {sc?<article class="pu-live"><div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/></div>
             <p class="pu-text">{sc.text}</p>
             {reserved?.material&&reserved.photo&&<OfficialPhoto material={reserved.material} label={reserved.photo} ids={reserved.rx?.subjects?.photo??groupIds}/>}
             <p class="pu-sub">공개 전 · 나만 볼 수 있어요.</p>
           </article>:<>
-          <div class="ps-group">
-            <div class="ps-title">
-              <h3><SignalIcon name="media-photo" />{choosing ? PW.photo : PW.live}</h3>
-              {mo && <button class="ps-change" onClick={() => setChoosing(!choosing)}>{choosing ? '선택 유지' : '사진 변경'}</button>}
+          <div class="pl-options">
+            <div class="ps-group">
+              <h3><em>01</em> 오늘의 사진</h3>
+              <div class="ps-opts ps-grid">
+                {ms.map(m => <button key={m.key} class={'ps-opt'+(mo?.key === m.key ? ' on' : '')}
+                  aria-pressed={mo?.key === m.key} aria-label={m.label} disabled={!left}
+                  onClick={() => setPhoto(m.key)}>
+                  <OfficialPhoto material={m.key} ids={m.member ? [m.member] : groupIds} label={m.label}/>
+                  <span>{m.key==="group"?"단체 사진":m.label}</span>
+                </button>)}
+              </div>
             </div>
-            {choosing ? <div class="ps-opts ps-grid">
-              {ms.map(m => <button key={m.key} class={'ps-opt'+(photo === m.key ? ' on' : '')}
-                aria-pressed={photo === m.key} aria-label={m.label} disabled={left === 0}
-                onClick={() => { setPhoto(m.key); setChoosing(false); }}>
-                <OfficialPhoto material={m.key} ids={m.member ? [m.member] : groupIds} label={m.label}/>
-                <span>{m.label}</span>
-              </button>)}
-            </div> : mo && <article class="pu-live" aria-live="polite">
-              <div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/></div>
-              <p class="pu-text">{text ?? '말투를 고르면 게시할 문구가 보여요.'}</p>
-              <OfficialPhoto material={mo.key} ids={mo.member ? [mo.member] : groupIds} label={mo.label}/>
-            </article>}
-            {thought && !choosing && <p class="pf-thought">{thought}</p>}
-          </div>
-          <div class="ps-group">
-            <h3>{PW.tone}</h3>
-            <div class="ps-opts seg3">
-              {tones.map((k) => <button key={k} class={`ps-opt${tone === k ? ' on' : ''}`} aria-pressed={tone === k} disabled={left === 0} onClick={() => setTone(k)}>{T.tone[k].label}</button>)}
+            <div class="ps-group pl-tone">
+              <h3><em>02</em> {PW.tone}</h3>
+              <div class="ps-opts seg3">
+                {tones.map(k=><button key={k} class={'ps-opt'+(tone===k?' on':'')} aria-pressed={tone===k} disabled={!left} onClick={()=>setTone(k)}>{T.tone[k].label}</button>)}
+              </div>
             </div>
           </div>
-          {choosing && <p class="pu-sub ps-rule">{PW.photoRule}</p>}</>}
+          {mo && <article class="pu-live" aria-live="polite">
+            <small class="pl-eyebrow">PUBLIC PREVIEW</small>
+            <div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/>{time&&<small>{clock(T.times[time].minute)}</small>}</div>
+            <p class="pu-text">{text}</p>
+            <OfficialPhoto key={mo.key} material={mo.key} ids={mo.member ? [mo.member] : groupIds} label={mo.label}/>
+            {thought && <p class="pf-thought">{thought}</p>}
+          </article>}</>}
         </div>
         {!sc&&<footer class="ps-foot">
           <div class="ps-group">
@@ -310,7 +309,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
           {times.length===0&&<p class="pu-sub">오늘 예약 가능한 시각이 지났어요.</p>}
           <div class="ps-acts">
             <button class="ghost" onClick={close}>{script ? '오늘은 보류' : '그만두기'}</button>
-            <button class="primary" data-reserve disabled={!ready || choosing} onClick={send}>{PW.reserve}</button>
+            <button class="primary" data-reserve disabled={!ready} onClick={send}>{time?clock(T.times[time].minute)+' ':''}{PW.reserve}</button>
           </div>
         </footer>}
       </section>
