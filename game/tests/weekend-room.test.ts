@@ -81,3 +81,18 @@ it('금요일 LINK 응답은 토요일 오후 한 칸에만 반영되고 이미 
   expect(answerWeekend(y,R,11,false)).toBe(true);
   expect(meeting(y,12,'pm')).toBeUndefined();
 });
+
+it('휴식 미리보기 · 음악 듣기 한 번만 실행하고 오후 약속과 기력 상한을 유지한다',()=>{
+  const s=setup();
+  s.manager.energy=99;
+  s.studio!.personal={'5-pm':'한유리'};
+  expect(activities(s).find(a=>a.id==='rest-2')?.name).toBe('음악 듣기');
+  expect(weekendInfo(s).am).toBeUndefined();
+  expect(selectActivity(s,12,'am','rest-2')).toBe(true);
+  expect(s.manager.energy).toBe(99);
+  expect(doActivity(s,R,12,'am','rest-2')).toBe(true);
+  expect(s.manager.energy).toBe(100);
+  expect(doActivity(s,R,12,'am','rest-2')).toBe(false);
+  expect(selectActivity(s,12,'pm','rest-2')).toBe(false);
+  expect(meeting(s,12,'pm')?.name).toBe('한유리');
+});

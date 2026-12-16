@@ -1,3 +1,4 @@
+import {FirstSettlement, type SettlementProps} from './FirstSettlement';
 import { WeeklyTakes } from './MemberTakes';
 import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
@@ -116,7 +117,8 @@ export function SettlementNotes({s,rep}: {s:GameState;rep:MonthReport}) {
   </section>;
 }
 
-export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
+export function FirstDeposits(props: SettlementProps) {
+  const {s,rep}=props;
   if (!rep.sheets?.length) return null;
   const stories = rep.sheets.flatMap(row=>{
     const name = s.members.find(m=>m.id===row.member)?.name;
@@ -129,6 +131,7 @@ export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
   if (!stories.length && !team.length) return null;
   return <section class="rv-panel" aria-label="정산 후 이야기">
     <b>정산 후 이야기</b>
+    <FirstSettlement {...props}/>
     {stories.some(x=>x.paid) && <Still src={storyPath('ceo-pay')}/>}
     {stories.map(({name,row,paid,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
       <summary><b>{name} · {lines[0]}</b>

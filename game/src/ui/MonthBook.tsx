@@ -18,7 +18,7 @@ import { BadgeMark } from './BadgeMark';
 import { settleBadge } from './badges';
 import { blackPair, pendingSheets } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
-import type { GameState, IdolProfile, MonthReport, ReportPick, ReportWay, SettleSheet, TopicKind } from '../core/model';
+import type { GameState, Incident, IdolProfile, MonthReport, ReportPick, ReportWay, SettleSheet, TopicKind } from '../core/model';
 import { act, R } from '../game';
 import { REPORT_UI, repeatPicks, reportView, type TopicView } from '../core/month-report';
 import { CompanyBook } from './Company';
@@ -28,7 +28,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
 
 /** 월말 결재 보고서(DEC-137): 책상 위 A4 한 장. 꼭지 셋을 골라 올리면 도장 + 붉은 펜 메모. 장부 · 손익 · 정산서 · 이달의 아이돌 · 목표는 아래 「첨부」. */
-export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run: Run }) {
+export function MonthBook({ s, rep, run, choose }: { choose: (inc: Incident, opt:string)=>void; s: GameState; rep: MonthReport; run: Run }) {
   const [showTypes,setTypes]=useState(false);
   const rows=reviewQueue(rep);
   const close=()=>run(x=>act.closeNotebook(x));
@@ -136,7 +136,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
         {(!view || sub) && <>
         <SettlementNotes s={s} rep={rep}/>
         <Attach label="정산서" flag={pending > 0} open={pending > 0 || !!sub && !!rep.sheets?.length} pend={pending} sum={bp.members ? <span class="mr-att-sum num">{bp.blackMembers}/{bp.members}명</span> : undefined}><Settle s={s} rep={rep} run={run} /></Attach>
-        <FirstDeposits s={s} rep={rep}/>
+        <FirstDeposits s={s} rep={rep} choose={choose} run={run}/>
         {s.career?.review?.month===rep.month&&<CareerDesk s={s} run={run} reviewOnly/>}
         <ProjectOffer key={rep.month} s={s} rep={rep} run={run}/>
         </>}

@@ -435,7 +435,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
     : pick.modal === 'mock' ? <MockEval s={s} run={run} />
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
-    : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
+    : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} choose={choose} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     : lifeAct ?? fieldModal;
@@ -492,7 +492,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
         : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
-            <MonthBook s={s} rep={report} run={run} />
+            <MonthBook s={s} rep={report} choose={choose} run={run} />
           </Modal>
         : week1
         ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
