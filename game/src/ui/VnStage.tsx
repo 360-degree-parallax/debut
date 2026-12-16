@@ -29,7 +29,8 @@ import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
 import { guessMood } from './illust';
-import { memberColor, stripSpeaker, type VnLine } from './vn-logic';
+import { SpeakerSign } from './SpeakerSign';
+import { stripSpeaker, type VnLine } from './vn-logic';
 import '@fontsource-variable/noto-sans-kr';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource/dm-mono/latin-500.css';
@@ -220,7 +221,6 @@ export function VnStage(p: VnStageProps) {
     return () => observer.disconnect();
   }, [now?.text, now?.note, now?.results.length]);
   const past = blocks.at(-2);
-  const speakerColor = now && /^T\d+$/.test(now.who) ? memberColor(now.who)?.bg : undefined;
   const flat = useMemo(() => steps.slice(0, idx + 1).flat(), [steps, idx]);
   const castOf = (w: string) => cast.find((c) => c.id === w);
   const hasFig = (w: string) => hasPixelBust(w) || !!castOf(w);
@@ -338,7 +338,7 @@ export function VnStage(p: VnStageProps) {
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={readEl}>
-            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : speakerColor ?? 'var(--fl-pearl)'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
+            <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}</b>
             <div class="sl-text">{now.text}</div>
             {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
           </div>}

@@ -1,3 +1,4 @@
+.sl-name .sl-sign{display:none}
 /* DAY 2 승인 시안. 읽는 첫 행을 화면 높이의 55%에 둔다. */
 .vn.sl, .modal.vn.sl {
   position:fixed; inset:0; z-index:60; width:100%; height:100%; max-width:none; max-height:none;
@@ -281,24 +282,24 @@
   .vn.sl.vn-cinema {
     --font-ko:'Noto Sans KR Variable',sans-serif;
     --font-display:'Space Grotesk Variable',sans-serif;
-    --vn-margin:clamp(20px,7vw,160px);
-    --vn-reading-height:clamp(98px,19vh,164px);
-    --vn-foot:calc(48px + env(safe-area-inset-bottom) + clamp(0px,2vh,16px));
+    --vn-margin:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right));
+    --vn-reading-height:max(94px,23dvh);
+    --vn-foot:max(6dvh,env(safe-area-inset-bottom));
+    --vn-paper:linear-gradient(121deg,#ffeffbfa,#f5f1ffed 42%,#defbffed 84%,#fff4f8);
+    --vn-control:calc(var(--vn-foot) + var(--vn-reading-height) - clamp(22px,7.9dvh,52px) - 22px);
     --vn-top:clamp(4px,3vh,24px);
     --vn-gap:clamp(12px,3vw,44px);
     font-family:var(--font-ko);color:var(--fl-pearl);background:#0a0a0a;
   }
   .vn.sl.vn-cinema .sl-base{inset:0;background:none}
   .vn.sl.vn-cinema .sl-stage{inset:0;width:100%;height:100%;mask-image:none}
-  /* 대본이 뜨는 높이보다 먼저 어깨가 배경에 섞이게 한다. 사물 컷은 기존 농도를 유지한다. */
-  .vn-cinema .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 43%,#0a0a0a40 52%,#0a0a0ac9 64%,#0a0a0af5 76%,#0a0a0afc)}
-  .vn-cinema .sl-stage:has(.sl-insert) .sl-veil,.vn-cinema.vn-has-ch .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 53%,#0a0a0a55 62%,#0a0a0ae0 80%,#0a0a0afc)}
-  /* 나레이션(화자명 없음)도 대사와 같은 그라데이션을 쓴다 — 사용자 확정 2026-12-16. */
-  .vn.sl.vn-cinema .sl-fig{height:68%;width:auto;top:2%;bottom:auto;mask-image:linear-gradient(black 80%,transparent 100%)}
-  .vn.sl.vn-cinema.vn-has-ch .sl-fig{height:77%;mask-image:linear-gradient(black 82%,transparent 100%)}
+  /* FANLIGHT C · 대사와 독백은 펄 패널 위에서 읽는다. */
+  .vn.sl.vn-cinema .sl-stage .sl-veil{background:linear-gradient(90deg,#120e2c80,transparent 55%),linear-gradient(transparent 58%,#16152b88)}
+  .vn.sl.vn-cinema .sl-fig{height:86%;width:auto;top:2%;bottom:auto;mask-image:linear-gradient(black 88%,transparent 100%)}
+  .vn.sl.vn-cinema.vn-has-ch .sl-fig{height:86%;mask-image:linear-gradient(black 88%,transparent 100%)}
   .vn.sl.vn-cinema .sl-insert{width:min(100%,65dvh);top:40%}
   .vn-cinema .sl-world{translate:0;transition:translate .3s ease,transform .35s ease}
-  .vn-cinema.vn-has-ch .sl-world{translate:-19% 0}
+  .vn-cinema.vn-has-ch .sl-world:has(.sl-fig:only-child){translate:8% 0}
   .vn-cinema:not(.vn-has-ch) .sl-world:has(.sl-fig){transform-origin:50% 26%}
   .vn-cinema .sl-sprite{bottom:23%}
   .vn.sl.vn-cinema .sl-bar{inset:max(var(--vn-top),env(safe-area-inset-top)) max(var(--vn-gap),env(safe-area-inset-right)) auto max(var(--vn-gap),env(safe-area-inset-left));width:auto;gap:8px;z-index:4}
@@ -314,41 +315,55 @@
   .vn.sl.vn-cinema .sl-col{display:block;clip-path:none}
   .vn-cinema :is(.sl-past,.sl-leaf,.sl-progress,.vn-compact){display:none}
   .vn-cinema .vn-en,.vn-cinema .vn-next-label{display:inline;font-family:var(--font-display),var(--font-ko)}
-  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{position:absolute;inset: auto var(--vn-margin) var(--vn-foot);margin:0;height:var(--vn-reading-height);max-height:40%;padding:0 4px 4px;overflow:auto;text-shadow:0 2px 5px #000}
-  .vn-cinema .sl-name{font-size:clamp(17px,1.8vw,24px);font-weight:800;line-height:1.2;height:auto;border-left:4px solid var(--fl-lilac);padding-left:12px;margin:0 0 clamp(6px,1.7vh,15px)}
-  /* 화자가 없어도 이름 한 줄과 아래 여백을 남겨 대사와 서술의 본문 시작선을 맞춘다. */
-  .vn.sl.vn-cinema .sl-reading .sl-name:empty{display:block;visibility:hidden;height:1.2em}
-  .vn.sl.vn-cinema .sl-reading .sl-text{font:500 clamp(17px,1.8vw,24px)/1.55 var(--font-ko);letter-spacing:-.01em;color:var(--fl-pearl)}
-  .vn-cinema .sl-reading.note .sl-text{font-weight:400}
-  .vn-cinema .sl-result{color:var(--fl-mint);text-align:left}
-  .vn.sl.vn-cinema .sl-col .vn-next{inset:auto var(--vn-margin) calc(var(--vn-foot) - 46px) auto;width:92px;height:44px;color:var(--fl-pearl);font:700 15px var(--font-ko);background:var(--fl-violet);border-radius:24px}
-  .vn-cinema .sl-controls{left:auto;right:var(--vn-margin);bottom:calc(var(--vn-foot) - 46px);justify-content:flex-end;gap:clamp(10px,1.8vw,24px)}
-  .vn-cinema .sl-base:has(.vn-next) .sl-controls{right:calc(var(--vn-margin) + 112px)}
-  .vn-cinema .sl-controls button{font:700 clamp(13px,1.2vw,16px) var(--font-ko);color:var(--fl-pearl)}
-  .vn-cinema .sl-controls button[aria-pressed=true]{color:var(--fl-mint)}
+  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{
+    position:absolute;inset:auto var(--vn-margin) var(--vn-foot);margin:0;height:var(--vn-reading-height);
+    max-height:none;padding:clamp(6px,3.6dvh,30px) clamp(14px,2.6vw,48px) 6px;overflow:auto;text-shadow:none;
+    border:2px solid white;border-radius:clamp(16px,2.6vw,46px);color:#36235d;background:var(--vn-paper);
+    box-shadow:0 .5vw 1.4vw #69289e31;backdrop-filter:blur(12px);scrollbar-width:thin
+  }
+  .vn.sl.vn-cinema .sl-reading .sl-name{
+    display:flex;align-items:center;gap:1.1vw;height:clamp(23px,3vw,42px);padding:0;border:0;
+    font:700 clamp(13px,1.67vw,22px)/1.2 var(--font-ko);color:#251542;margin:0 0 clamp(4px,.65vw,12px)
+  }
+  .vn.sl.vn-cinema .sl-name>span{display:inline-flex;align-items:center;background:#d9c1ff;border-radius:2em;padding:.24em .7em}
+  .vn.sl.vn-cinema .sl-name .sl-sign{display:block;height:1.55em;width:auto;color:#36235d}
+  .vn.sl.vn-cinema .sl-reading .sl-name:empty{display:flex;visibility:hidden}
+  .vn.sl.vn-cinema .sl-reading :is(.sl-text,.sl-result){color:#36235d;text-shadow:none}
+  .vn.sl.vn-cinema .sl-reading .sl-text{font:400 clamp(15px,1.97vw,26px)/1.42 var(--font-ko);letter-spacing:-.015em}
+  .vn.sl.vn-cinema .sl-col .vn-next{
+    inset:auto calc(var(--vn-margin) + 1.3vw) var(--vn-control) auto;
+    width:64px;height:44px;color:#5f3698;font:700 clamp(12px,1.4vw,16px) var(--font-ko);background:transparent;border:0;box-shadow:none
+  }
+  .vn-cinema .sl-controls{left:auto;right:calc(var(--vn-margin) + 2vw);bottom:var(--vn-control);justify-content:flex-end;gap:clamp(2px,1vw,18px)}
+  .vn-cinema .sl-base:has(.vn-next) .sl-controls{right:calc(var(--vn-margin) + 1.3vw + 64px)}
+  .vn-cinema .sl-controls button{font:700 clamp(11px,1.2vw,15px) var(--font-ko);color:#554372;text-shadow:none;background:none;padding-inline:4px}
+  .vn-cinema .sl-controls button[aria-pressed=true]{color:#7d46db}
   .vn-cinema.vn-has-ch .sl-controls button:disabled:not(.vn-prev){display:none}
-  .vn.sl.vn-cinema .vn-banner{inset:14% auto auto 4%;max-width:45%;max-height:37%}
-  .vn.sl.vn-cinema .sl-base .vn-chwrap{inset:calc(var(--vn-top) + 50px) 3.7% calc(var(--vn-foot) + clamp(100px,19vh,164px)) auto;width:clamp(304px,34%,540px);display:flex;flex-direction:column;overflow:auto;scrollbar-color:var(--fl-lilac) transparent;padding:4px}
-  .vn-cinema .vn-choices{margin-block:auto;flex:none;gap:10px;text-shadow:0 1px 3px #000}
+  .vn.sl.vn-cinema .sl-base .vn-chwrap{
+    inset:calc(var(--vn-top) + 50px) auto calc(var(--vn-foot) + var(--vn-reading-height) + 4dvh) var(--vn-margin);
+    width:min(48%,max(266px,34%));display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;
+    scrollbar-color:var(--fl-lilac) transparent;padding:0
+  }
+  .vn.sl.vn-cinema.vn-nolines .sl-base .vn-chwrap{bottom:18%}
+  .vn-cinema .vn-choices{margin:auto 0 0;flex:none;gap:1vw;text-shadow:none}
   .vn-cinema .vn-choices :is(button,input){text-shadow:none}
   /* 모든 답변은 오른쪽 한 열. 단독 진행에는 순번을 붙이지 않는다. */
   .vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){
-    display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,2vh,16px);counter-reset:vn-answer
+    display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,2vh,16px)
   }
-  .vn.sl.vn-cinema .vn-choices .choices{gap:8px}
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide),
+  .vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){gap:clamp(6px,1vw,14px)}
+  .vn.sl.vn-cinema .vn-choices :is(.choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide),
   .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name{
-    position:relative;box-sizing:border-box;width:100%;min-height:44px;padding:clamp(8px,1.7vh,14px) 16px;
-    background:var(--fl-surface);color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:14px;backdrop-filter:blur(12px);
-    font:700 clamp(15px,1.3vw,17px)/1.5 var(--font-ko);text-shadow:none;box-shadow:none;overflow-wrap:anywhere;word-break:keep-all
+    position:relative;box-sizing:border-box;width:100%;min-height:44px;padding:clamp(8px,1.3vw,20px) max(32px,4vw) clamp(8px,1.3vw,20px) max(14px,1.7vw);
+    background:var(--vn-paper);color:#36235d;border:2px solid white;border-radius:5vw;backdrop-filter:blur(12px);
+    font:700 clamp(14px,1.7vw,21px)/1.5 var(--font-ko);text-align:left;justify-content:flex-start;
+    text-shadow:none;box-shadow:0 .5vw 1.4vw #69289e31;overflow-wrap:anywhere;word-break:keep-all
   }
   .vn.sl.vn-cinema .vn-choices :is(.choices .choice .c-label,.song-opt b){font:inherit;color:inherit}
   .vn.sl.vn-cinema .vn-choices .choices .choice .c-label::before{content:none}
-  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child)){
-    counter-increment:vn-answer;padding-left:50px;text-align:left
-  }
-  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child))::before{
-    content:counter(vn-answer,decimal-leading-zero);position:absolute;left:16px;top:clamp(8px,1.7vh,14px);font:500 15px/1.7 var(--font-time);color:var(--fl-violet)
+  .vn.sl.vn-cinema .vn-choices :is(.choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide)::before{
+    content:'';position:absolute;right:max(16px,2vw);top:50%;width:.55em;height:.55em;border:solid currentColor;
+    border-width:1.5px 1.5px 0 0;transform:translateY(-50%) rotate(45deg)
   }
   .vn.sl.vn-cinema .vn-choices :is(.choice,.opt,.life-acts button,.song-opt,.wm-routes button) :is(.c-sub,.fx,small,.small,.muted,.pct,.st-reward,.fw-skill,.sl-tags span,.song-row,.song-row i,.lock){
     font-size:13px;font-weight:500;color:var(--fl-plum-2)
@@ -376,9 +391,8 @@
 /* 가로폰에서도 웹과 같은 인물 비율과 본문 시작선(72%)을 쓴다. */
 @media (orientation:landscape) and (max-height:540px) {
   .vn.sl.vn-cinema{
-    --vn-foot:calc(46px + env(safe-area-inset-bottom));
-    --vn-reading-height:max(48px,calc(28dvh - var(--vn-foot)));
-    --vn-margin:max(7vw,env(safe-area-inset-left),env(safe-area-inset-right))
+    --vn-reading-height:max(86px,23dvh);
+    --vn-control:calc(var(--vn-foot) + var(--vn-reading-height) - 44px)
   }
   /* 상단 표시는 웹 비율로 줄이고, 실제 터치 영역은 44px 이상 유지한다. */
   .vn.sl.vn-cinema .sl-bar{
@@ -396,21 +410,13 @@
     background:var(--fl-surface);border:var(--fl-surface-edge);border-radius:20px
   }
   .vn-cinema .sl-bar > button svg{width:clamp(14px,4dvh,17px);height:auto}
-  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{padding-bottom:0}
-  .vn.sl.vn-cinema .sl-name{font-size:16px;margin-bottom:4px;padding-left:8px;border-left-width:3px}
-  .vn.sl.vn-cinema .sl-reading .sl-text{font-size:16px;line-height:1.45}
-  .vn.sl.vn-cinema .sl-base .vn-chwrap{
-    inset:calc(var(--vn-top) + 46px) max(3.7%,env(safe-area-inset-right)) calc(var(--vn-foot) + var(--vn-reading-height) + 4px) auto;
-    width:min(44%,max(304px,36%))
-  }
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide),
-  .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name{
-    font-size:14px;padding-right:12px;border-radius:11px
-  }
-  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child)){padding-left:40px}
-  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child))::before{
-    font-size:13px;left:12px;top:10px
-  }
+  .vn.sl.vn-cinema .sl-base .sl-col .sl-reading{padding-top:8px}
+  .vn.sl.vn-cinema .sl-base .vn-chwrap{top:calc(var(--vn-top) + 44px)}
+  .vn.sl.vn-cinema .sl-reading .sl-text{font-size:clamp(14px,1.97vw,18px);line-height:1.34}
+  .vn.sl.vn-cinema .sl-reading .sl-name{margin-bottom:5px}
+  .vn.sl.vn-cinema.t4-intro[data-step="name"] .t4-name{padding-right:10px}
+  .vn.sl.vn-cinema .vn-choices .choices .choice{min-height:44px}
+
 }
 @media (prefers-reduced-motion:reduce) {
   .vn-cinema .sl-world{transition:none}
