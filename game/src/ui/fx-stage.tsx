@@ -1,11 +1,12 @@
 // 연출 무대: 화면 위에 결과 연출(B 숫자 · A 도장) · 장면 전환 · S 카드를 덮어 그린다(연출 기획안 2026-12-14).
-// 지키는 것: ① 아무 데나 누르면 바로 끝(눌림은 막지 않고 그대로 아래 버튼에 전달, S 카드만 눌러서 닫음) ② 길어도 2.5초 ③ 자동화 브라우저(webdriver)에서는 아무것도 안 그림 ④ 움직임 줄이기면 끝 모습만 ⑤ 던지지 않음.
+// 지키는 것: ① 아무 데나 누르면 바로 끝(눌림은 막지 않고 그대로 아래 버튼에 전달, S 카드만 눌러서 닫음) ② 일반 효과 최대 2.5초, 첫 무대와 첫 1위는 별도 재생 ③ 자동화 브라우저(webdriver)에서는 아무것도 안 그림 ④ 움직임 줄이기면 끝 모습만 ⑤ 던지지 않음.
 // 숨김 값은 읽지 않음(감시는 moment-watch.ts, 화면에 보이는 값만). 움직임은 CSS transform · opacity, 캔버스는 S 카드 색종이에만.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import fxUi from '../../data/fx-ui.json'; // 자리글 — _todo: codex
 import type { GameState } from '../core/model';
 import '../fx/fx.css';
 import { CONFETTI_MS, cardColors, confettiPieces, fxEnabled, fxPlan, prefersReduced, stepPiece, type FxEvent, type FxPlan } from './fx-core';
+import { FirstShow } from './FirstShow';
 import { subscribeFx } from './fx-bus';
 import { useMomentWatch } from './moment-watch';
 
@@ -17,6 +18,8 @@ const slot = (ev: FxEvent): string => (ev.kind === 'float' ? 'float' : ev.kind =
 
 export function FxStage({ s }: { s: GameState }) {
   useMomentWatch(s);
+  const [shows, setShows] = useState<{kind: 'debut' | 'win'; title: string; id: number}[]>([]);
+  useEffect(() => setShows([]), [s]);
   const [list, setList] = useState<Active[]>([]);
   const timers = useRef(new Map<number, number>());
   const end = (id?: number) => {
@@ -28,6 +31,11 @@ export function FxStage({ s }: { s: GameState }) {
     if (!fxEnabled()) return;
     const off = subscribeFx((ev) => {
       try {
+        if (ev.kind === 'card' && ev.card !== 'exit') {
+          const show = { kind: ev.card, title: ev.title, id: ++seq };
+          setShows(queue => [...queue, show]);
+          return;
+        }
         const plan = fxPlan(ev, prefersReduced());
         if (!plan) return;
         const a: Active = { id: ++seq, ev, plan };
@@ -42,6 +50,10 @@ export function FxStage({ s }: { s: GameState }) {
     return () => { off(); document.removeEventListener('pointerdown', stop, true); document.removeEventListener('keydown', stop, true); for (const t of timers.current.values()) clearTimeout(t); timers.current.clear(); };
   }, []);
 
+  const show = shows[0];
+  if (show) return <FirstShow key={show.id} kind={show.kind} title={show.title}
+    chart={show.kind === 'win' ? s.activity?.firstChart : undefined}
+    onEnd={() => setShows(queue => queue.slice(1))} />;
   if (!fxEnabled() || !list.length) return null;
   return (
     <div class="fxs-root" aria-hidden="false">

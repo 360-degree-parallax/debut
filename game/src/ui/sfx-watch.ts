@@ -113,6 +113,7 @@ export function useSfxWatch(s: GameState): void {
       last.current = { obj: s, snap };
       if (!p || p.obj !== s) return;
       const n = sfxForChange(p.snap, snap);
+      if (n === 'trophy') return; // 첫 무대가 회상과 팡파르를 직접 재생한다.
       if (n === 'receive' || n === 'postAlert' || n === 'pulseAlert') {
         playAlert(n);
         return;

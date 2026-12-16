@@ -53,7 +53,7 @@ const floatCache = new WeakMap<object, FloatItem[]>(); // 결과 카드마다 �
 export function momentSnapOf(s: GameState): MomentSnap {
   const last = s.results.length ? s.results[s.results.length - 1]! : null;
   return {
-    base: snapOf(s),
+    base: { ...snapOf(s), debuted: s.company.debutDay != null && s.day >= s.company.debutDay && !!s.naming?.group },
     wins: s.activity?.stats?.wins ?? 0,
     exits: s.life?.exits?.length ?? 0,
     incs: s.incidents.filter((i) => i.status === 'open').map((i) => i.uid),
@@ -118,7 +118,7 @@ export function useMomentWatch(s: GameState): void {
       if (!p || p.obj !== s) return;
       const m = momentsForChange(p.snap, snap);
       const j = jingleFor(p.snap, snap);
-      if (j) playJingle(j); // 징글이 나오면 같은 몫의 효과음은 sfx-watch가 양보
+      if (j && j !== 'debut-fanfare' && j !== 'first-place') playJingle(j); // 징글이 나오면 같은 몫의 효과음은 sfx-watch가 양보
       if (m.haptic) haptic(m.haptic);
       for (const ev of m.fx) emitFx(ev);
     } catch { /* 연출은 없어도 게임은 그대로 */ }
