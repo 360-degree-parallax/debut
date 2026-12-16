@@ -12,6 +12,8 @@ import {skillLevel} from '../core/manager';
 import {WeekendResearch} from './pulse/WordReview';
 import {portraitUrl} from './Face';
 import {gateDay} from './VigorGate';
+import {useStillArt} from './Illust';
+import {useBack} from './navigation';
 import './weekend.css';
 
 const tabs=['외출','자기계발','약속','조사','휴식'];
@@ -38,6 +40,13 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
   const chosen=fixed??list.find(a=>a.id===w.selected)??list.find(a=>!!old&&(a.hint===old||a.name===old));
   const [page,set]=useState<'pick'|'detail'|'week'|'research'|null>(null);
   const [tab,change]=useState(0),[focus,view]=useState<Activity>(),[error,warn]=useState('');
+  const still=useStillArt();
+  const [restId,preview]=useState('rest-2');
+  const [wide,expand]=useState(false);
+  const resting=page==='pick'&&tab===4;
+  const leave=()=>{expand(false);change(0);set(null)};
+  const back=()=>{if(resting&&wide)expand(false);else if(resting)change(0);else set(null)};
+  useBack('today',page?back:undefined,12);
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -70,8 +79,20 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
     <em>{reward(later,s,R)}</em>›</button>;
   const options=list.filter(a=>a.tab===tab);
   const locked=focus&&(later?.id===focus.id||fixed?.id===focus.id);
-  return <div class="we-room">
-    <div class="we-room-art" style={{backgroundImage:art('room')}}/>
+  const rests=['rest-0','rest-2','rest-1','rest-3'].map(id=>list.find(a=>a.id===id)!);
+  const selected=rests.find(a=>a.id===restId)??rests[0]!;
+  const energy=Number(s.manager.energy.toFixed(2));
+  const after=Number(Math.min(100,s.manager.energy+R.weekPlan.restEnergy).toFixed(2));
+  const time=(day%7===5?'토요일':'일요일')+'　'+label;
+  const next=later?'14:00　'+later.name+' 약속':w.am?'18:00　오늘의 정산':'14:00　오후 자유 시간';
+  function spendRest(){
+    run(x=>{
+      if(selectActivity(x,day,half,selected.id)&&doActivity(x,R,day,half,selected.id))leave();
+      else warn('일정을 다시 확인해 주세요.');
+    });
+  }
+  return <div class="we-room" data-still={still?'yes':'no'} style={{'--room-art':art('room-04')}}>
+    <div class="we-room-art" style={{backgroundImage:art('room-04')}}/>
     <div class="we-pad">
       <div class="we-line"><em>{w.pm?'PM 06:00':w.am?'PM 02:00':'AM 10:32'}</em><button onClick={()=>set('week')}>주간표　›</button></div>
       <h2>매니저의 방</h2><p aria-live="polite">{w.result??(morning?saturday.wake:firstSunday(s)?sunday.wake:'오랜만에 알람 없이 눈을 떴다.')}</p>
@@ -91,7 +112,31 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       <WeekendResearch s={s} run={run}/>
       <button class="we-go" onClick={start}>{w.pm?(firstWeekend(s)?day===5?'일요일로':'월요일 출근':'오늘의 정산'):label+(chosen?' 시작하기':' 활동 고르기')}<span>→</span></button>
     </div>
-    <dialog class="we-sheet" ref={dialog} onCancel={e=>{e.preventDefault();set(null)}} onClick={e=>{if(e.target===dialog.current&&e.clientY<e.currentTarget.getBoundingClientRect().top)set(null)}}>
+    <dialog class={'we-sheet'+(resting?' rest-screen':'')} ref={dialog} aria-label={resting?'휴식':label+' 활동'} onCancel={e=>{e.preventDefault();back()}} onClick={e=>{if(e.target===dialog.current&&e.clientY<e.currentTarget.getBoundingClientRect().top)set(null)}}>
+      {resting?<div class={wide?'rest-wide':'rest-menu'}>
+        <div class="rest-art" key={selected.id}>
+          <Shot a={selected}/>
+          {wide&&<header><button aria-label="활동 목록으로" onClick={back}>←</button>휴식　<small>{time}</small></header>}
+          <div class="rest-caption">
+            {!wide&&<small>{time}</small>}
+            {wide&&<em>✦　기력 {energy} → {after}</em>}
+            <h2>{selected.name}</h2>
+            {wide?<><p>{selected.id==='rest-2'?'헤드폰을 쓰고 좋아하는 앨범을 처음부터 듣는다.':selected.hint}</p><small>{next}</small></>:<span>기력 {energy} → {after}</span>}
+          </div>
+          {!wide&&<button class="rest-preview" aria-label={selected.name+' 크게 보기'} onClick={()=>expand(true)}/>}
+        </div>
+        <div class="rest-list">
+          {!wide&&<div><button onClick={back} aria-label="활동 종류로">☾　휴식</button><button aria-label="닫기" onClick={leave}>×</button></div>}
+          {rests.map(a=><button key={a.id} class="rest-row" aria-pressed={selected.id===a.id}
+            onClick={()=>{preview(a.id);if(!wide)expand(true)}}>
+            {wide?<Shot a={a}/>:<i/>}<strong>{a.name}</strong>
+            {wide?(a.id===selected.id?'✓':''):<span>{reward(a,s,R)}</span>}
+          </button>)}
+          {!wide&&<small>{later?'오후 2시 '+later.name+' 약속은 유지돼요.':next}</small>}
+          {error&&<span role="alert">{error}</span>}
+          <button class="rest-send" onClick={spendRest}>{label} 보내기　→</button>
+        </div>
+      </div>:<>
       <div class="we-line"><strong>{page==='week'?'주간 일정':page==='research'?'자료 조사':page==='detail'&&locked?'확정된 약속':label+' 활동'}</strong><button aria-label="닫기" onClick={()=>set(null)}>✕</button></div>
       {page==='pick'&&<nav>{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>change(i)}>{t}</button>)}</nav>}
       <div class={'we-scroll '+(page==='pick'?'we-pick':'')} ref={body}>
@@ -135,6 +180,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
         {error&&<p role="alert">{error}</p>}
       </div>
       {page==='pick'&&tab!==2&&appointment}
+      </>}
     </dialog>
   </div>
 }
