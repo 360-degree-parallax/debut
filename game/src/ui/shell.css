@@ -1,4 +1,4 @@
-/* 공통 틀 보조(UX 인계 02-shell): 전체 메뉴 · 오늘 받을 보상 안내 · STORE 탭 · 보상 연출. 색은 fanlight-tokens.css */
+/* 공통 틀 보조(UX 인계 02-shell): 전체 메뉴 · 오늘 받을 보상 안내 · STORE 탭 · 보상 연출. 색은 통합 바이블 §04 참조 */
 .hm-menu-list { list-style:none; margin:0; padding:0; display:grid; gap:2px }
 .hm-menu-list button { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 4px; background:none; border:0; color:var(--t-text); font:600 var(--fs-md)/1.3 var(--font-ko); text-align:left; border-bottom:1px solid var(--t-line); border-radius:0 }
 .hm-menu-list button > span:first-of-type { flex:1 }
