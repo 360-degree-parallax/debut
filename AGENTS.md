@@ -1,5 +1,9 @@
 # DEBUT 협업 규칙
 
+## 공식 UX/UI·BX · 2026-12-16 사용자 확정
+
+Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04](game/docs/plans/ux-bx-bible.md#fanlight)와 [FANLIGHT 토큰](game/src/ui/fanlight-tokens.css)을 먼저 확인한다. 색은 FANLIGHT, 표면은 CLEAR, 한글은 Noto Sans KR, 영문 제목은 Space Grotesk, 시각·순번은 DM Mono다. 과거 흑백·오렌지 화면과 tokens.css의 기존 값은 호환용이다. VN의 흑색 그라데이션은 유지한다.
+
 ## 바이블 자동 생성·갱신 — Codex와 Claude 공통
 
 사용자가 따로 요청하지 않아도 기획·집필·디자인·에셋 제작·구현·검수·수정 때마다 적용한다. 두 도구는 이 파일을 함께 따른다. 기존 분야별 집필·제작·협업 절차도 유지한다.
