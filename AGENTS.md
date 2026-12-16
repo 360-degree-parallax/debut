@@ -41,6 +41,7 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 |---|---|---|
 | 게임 기획 이론·외부 강의 추가 | [게임 기획 이론 바이블](08-spec/design-theory/README.md) | 규칙·동기·보상과 시각 연출을 검토할 때 참조한다. 강의별 근거와 적용 가설을 나누고 확정 사양은 해당 분야 원문에서 확인한다. |
 | 화면 기획·UX/UI·BX·시안 검수 | [UX/UI·BX 통합 바이블](game/docs/plans/ux-bx-bible.md) · [공통 컴포넌트](game/docs/plans/ui-components.md) | 기존 부품과 상태를 먼저 확인한다. §04 규격과 §05 해당 실화면, §06 교체 이유를 먼저 대조한다. 채택·수정 시 §09 검증과 §10 이력을 갱신한다. |
+| 이벤트 편성·분기·후속·CG | [이벤트맵](04-scenario/event-map.html) · [편성 DB](04-scenario/event-map.json) · [24개월 개인 서사](04-scenario/first-team-career-arcs.md) | 기획·집필·구현·수정 전에 해당 ID와 연결 사건을 찾고 발생 기간, 활동 단계, 선행 선택과 실제 이행 여부, 불발·이월 경로, 후속과 CG 조건을 대조한다. |
 | 공통·개인·조합 사건과 후속 | [이벤트 제작 바이블](04-scenario/event-production-bible.md) · [주간 미션](04-scenario/weekly-mission-bible.md) | 초고 전에 시나리오 집필 바이블과 화법을 먼저 적용한다. 사건 조건과 선택별 재회를 따로 대조한다. |
 | 밸런싱·수치 조정 | [밸런싱 기획](08-spec/systems/balance-plan.md) | 관계·돈·평가·이벤트 측정과 검토안. 값을 바꾸기 전에 해당 표와 측정 한계를 확인하고, 바꾼 뒤 같은 시뮬로 다시 재 §2를 갱신한다. |
 | 장면·나레이션·선택지 | [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) | DAY 4 B안의 시점과 호흡. 장면의 발생 여부는 실제 분기와 대조한다. |
@@ -53,6 +54,12 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 | 픽셀 이미지·모션·CG | [픽셀 에셋 제작 바이블](https://github.com/360-degree-parallax/debut/blob/43c85d95631e3dcb2773fa633befaba4fd44fbbc/game/docs/assets/asset-plan-pixel-bible.md) | 작업 브랜치에 `game/docs/assets/asset-plan-pixel-bible.md`가 있으면 그 파일을 우선한다. §1 원본·화풍과 §4 연결·검수를 적용하고 §3 신규 컷은 제안으로 구분한다. |
 
 최신 사용자 지시와 [결정 기록](06-decisions/decision-log.md)을 우선한다. 날짜나 판 번호만으로 검토안이 확정본을 대체하지 않는다. 새 판이 채택되면 이 표와 아래 절차에서 해당 링크를 함께 교체하고 README에는 판별 목록을 복제하지 않는다.
+
+### 이벤트맵 사용과 갱신
+
+- DB는 편성 검토용이다. 기존 원고(`live`), 개인 서사 검토안(`arcs`), CG 후보(`cg`)를 구분한다. 미등재 사건은 원고와 엔진에서도 찾는다. 제안만으로 해금 조건을 확정하지 않는다.
+- 실제 데뷔일 기준 [첫 후보일](game/src/core/career-scenes.ts)과 목표 기간을 구분한다. `offset: null`은 별도 데뷔일 조건 미지정이다. 선택한 경로와 실제 완료·취소를 나눠 후속 장면을 확인한다. CG의 `related`는 소재 연결이다.
+- 편성이나 연결을 바꾸면 같은 변경에서 DB의 해당 ID를 갱신하고, HTML의 `script#data`에 같은 JSON을 반영한다. 두 데이터의 일치와 선행·후속·CG 참조를 검증한다.
 
 ## 폴더 지도 — 2026-12-13 정리
 - 글을 새로 둘 곳: 기획안 `07-ideation/` · 시스템 설계서 `08-spec/systems/` · 시나리오 · 세계관 `04-scenario/`(프로젝트 블룸 전용 기획은 `04-scenario/bloom-archive/`) · 검증 · RES 장부 `05-validation/` · 결정 `06-decisions/` · 열린 인계 · 지시서 `09-handoff/`(끝나면 지움) · 게임 문서 `game/docs/`(`assets/` 에셋 지시서 · `plans/` 화면 · 구조 기획 · `text-handoff/` 화면 글 인계). 자세한 표는 `README.md` 「폴더 지도」.
