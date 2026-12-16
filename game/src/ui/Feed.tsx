@@ -329,7 +329,7 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
 /** 검수 요청 메일 밑: 아직이면 그 카드로 가는 버튼, 이미 처리했으면 결과 한 줄. */
 function ReviewLink({ rv, go }: { rv: ReturnType<typeof reviewMail> & {}; go: () => void }) {
   if (rv.open) return <div class="ftask-opts rv-go"><button class="primary" onClick={go}>{RV.go}</button></div>;
-  const text = render(RV.result[rv.result ?? 'ok'], { 이름: rv.member });
+  const text = rv.result==='expired'?'기한이 지나 게시하지 않았어요.':render(RV.result[rv.result ?? 'ok'], { 이름: rv.member });
   return <p class="small muted rv-done">{text}</p>;
 }
 

@@ -8,6 +8,7 @@ import {extras,shortIntro} from '../core/tutorial-b';
 import {useState} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
+import {reviewHistory} from '../core/wordReview';
 import {knownSources,dueToday,pastScenes} from '../core/book-pages';
 import {noteViews} from '../core/notes';
 import {todayGoal} from '../core/today';
@@ -90,8 +91,14 @@ export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
 }
 export function Sources({s,all=false,onAll}:{s:GameState;all?:boolean;onAll?:()=>void}){
   const list=knownSources(s);
-  if(!list.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
+  const history=all?reviewHistory(s):[];
+  if(!list.length&&!history.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
   return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+    {history.length>0&&<><h3>검수 기록</h3>{history.map((v,j)=><details key={j}>
+      <summary>{s.members.find(m=>m.id===v.member)?.name} · {{ok:'원문 게시',fix:'교정 후 게시',block:'게시 반려',expired:'기한 만료'}[v.action]}　{padDay(v.day)}</summary>
+      <p>{v.original}</p>{v.edited&&<p>↳ {v.edited} · {v.reason}</p>}
+      {v.photo&&<small>{v.photo==='omit'?'첨부 제외':'준희 셀카로 교체'}</small>}
+    </details>)}</>}
     {list.slice(0,all?list.length:2).map(c=><details key={c.id}><summary>{c.title}<small>{c.from}　·　{padDay(c.day)}</small></summary><p>{c.memo}</p></details>)}
   </article>
 }

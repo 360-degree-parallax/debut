@@ -321,7 +321,7 @@ function MailDetail({ s, row, item, run }: { run: Run; s: GameState; row: PostRo
       <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
       <p class="po-from"><Sym kind={row.senderKind} /> <span>{PT.detail.sender} · {row.senderName}</span></p>
       {msgs.map((m) => <div key={m.id} class="po-msg">{item(m)}{m.id.startsWith('personal:')&&<PersonalReview s={s} id={m.id.slice(9)} run={run}/>}</div>)}
-      {rv?.result && <p class="po-small rv-done">{{ok:'원문 게시 완료',fix:'수정안 게시 완료',block:'게시하지 않음',auto:'기한이 지나 원문 자동 게시'}[rv.result]}</p>}
+      {rv?.result && <p class="po-small rv-done">{{expired:'기한이 지나 게시하지 않았어요.',ok:'원문 게시 완료',fix:'수정안 게시 완료',block:'게시하지 않음',auto:'기한이 지나 원문 자동 게시'}[rv.result]}</p>}
     </div>
   );
 }
