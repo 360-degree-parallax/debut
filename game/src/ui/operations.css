@@ -172,3 +172,10 @@
  .wrap.app.tab-today:has(.h6,.wk-board) .act-head{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;margin-bottom:4px;padding-bottom:3px}
  .wrap.app.tab-today:has(.h6,.wk-board) .act-head .act-fans{order:-1;color:var(--fl-lilac)}
 }
+/* Keep the actionable schedule together, before reports and level history. */
+.wrap.app .h6 .h6-label:has(+.h6-agenda),.wrap.app .h6 .h6-agenda,.wrap.app .h6 .h6-next{order:-1}
+.wrap.app .studio .ux-plan details summary{min-height:44px}
+@media(min-height:541px){
+ .wrap.app .h6 .h6-room{height:clamp(165px,25dvh,270px)}
+ .wrap.app .hm-scroll.h6{gap:6px}
+}
