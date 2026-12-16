@@ -30,6 +30,9 @@ import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readin
 import { vnBust, vnImage } from './vn-art';
 import { guessMood } from './illust';
 import { memberColor, stripSpeaker, type VnLine } from './vn-logic';
+import '@fontsource-variable/noto-sans-kr';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/dm-mono/latin-500.css';
 import './vn.css';
 
 export type { VnLine, VnRel } from './vn-logic';
@@ -110,11 +113,19 @@ export function VnStage(p: VnStageProps) {
   const [tab, setTab] = useState<BookTab | null>(null); // 열린 수첩 탭(닫힘 = null)
   const bound = (n?: number) => Number.isSafeInteger(n) ? Math.max(0, Math.min(last, n!)) : 0;
   const [seen, setSeen] = useState(() => bound(p.initialSeen));
-  const open = (next: BookTab | null) => { setAuto(false); setTab(next); };
+  const [artOnly, setArtOnly] = useState(false);
+  const [menu, setMenu] = useState(false);
   const startY = useRef(0);
   const [idx, setIdx] = useState(() => bound(p.initialStep));
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
 
+  const open = (next: BookTab | null) => { setMenu(false); setAuto(false); setTab(next); };
+  const showArt = (value: boolean) => {
+    setAuto(false);
+    setMenu(false);
+    setArtOnly(value);
+    root.current?.focus({ preventScroll: true });
+  };
   const [showResult] = useState(() => readResultLines());
   const atEnd = steps.length === 0 || idx >= last;
   const hasChoices = atEnd && !!p.choices;
@@ -177,10 +188,17 @@ export function VnStage(p: VnStageProps) {
   };
   const tap = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
+    if (menu) { setMenu(false); return; }
+    if (hasChoices) return;
     advance();
   };
   const key = (e: KeyboardEvent) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); if (!e.repeat && tab === null) advance(); }
+    if (artOnly) {
+      if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); showArt(false); }
+      return;
+    }
+    if (menu && e.key === 'Escape') { e.stopPropagation(); setMenu(false); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); if (!e.repeat && !hasChoices && !menu && tab === null) advance(); }
     else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
     else if (e.key === 'Escape' && p.onClose) { e.stopPropagation(); p.onClose(); }
   };
@@ -192,7 +210,14 @@ export function VnStage(p: VnStageProps) {
   const readEl = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = readEl.current;
-    if (el) el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
+    if (!el) return;
+    const measure = () => el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    const body = el.querySelector('.sl-text');
+    if (body) observer.observe(body);
+    return () => observer.disconnect();
   }, [now?.text, now?.note, now?.results.length]);
   const past = blocks.at(-2);
   const flat = useMemo(() => steps.slice(0, idx + 1).flat(), [steps, idx]);
@@ -274,8 +299,8 @@ export function VnStage(p: VnStageProps) {
   const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
-    <div ref={root} class={`${modalCls} vn sl ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
-      <div class="sl-base" inert={tab !== null}>
+    <div ref={root} class={`${modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
+      <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class="sl-stage" data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
@@ -294,17 +319,29 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}</span>)}</div>
           {dayTitle && <small class="sl-subtitle">{dayTitle}</small>}
           {book ? <button class="vn-book" onClick={() => open('task')}>☰　수첩</button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
+          <button class="vn-view" aria-label="그림만 보기" onClick={() => showArt(true)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="vn-menu" aria-label="장면 메뉴" aria-expanded={menu} onClick={() => {setAuto(false);setMenu(!menu);}}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          </button>
+          {menu && <div class="vn-actions">
+            <button onClick={() => showArt(true)}>그림만 보기</button>
+            {book && <button onClick={() => open('script')}>대화 기록</button>}
+            {book && <button onClick={() => open('task')}>수첩</button>}
+            <button onClick={() => showArt(false)}>닫기</button>
+          </div>}
         </div>
         {p.banner && <div class="vn-banner" data-vn-stop>{p.banner}</div>}
         <div class="sl-col" onClick={tap} onTouchStart={e => startY.current = e.touches[0]?.clientY ?? 0}
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
           {now && <div class={`sl-reading ${now.note?'note':''}`} aria-live="polite" ref={readEl}>
-            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : memberColor(now.who)?.bg ?? '#cfccca'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
+            <b class="sl-name" style={{color: now.who === 'T02' ? '#ff9bbb' : memberColor(now.who)?.bg ?? 'var(--fl-pearl)'}}>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</b>
             <div class="sl-text">{now.text}</div>
             {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
           </div>}
-          {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}/>}
+          {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}><span class="vn-next-label">{atEnd ? '계속' : '다음'}　›</span></button>}
         </div>
         {hasChoices ? <div class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> : !book ? null :
           <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
@@ -314,11 +351,12 @@ export function VnStage(p: VnStageProps) {
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
           <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>‹　이전</button>
-          {book && <button class="vn-log" onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> 기록</button>}
-          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>▷ {L.auto}</button>
-            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip}>{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</button></>}
+          {book && <button class="vn-log" onClick={() => open('script')}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="2" y="1.5" width="12" height="13" rx="1.5"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> <span class="vn-compact">기록</span><span class="vn-en">LOG</span></button>}
+          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}><span class="vn-compact">▷ {L.auto}</span><span class="vn-en">{auto ? 'Ⅱ' : '▷'} AUTO</span></button>
+            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><span class="vn-compact">{p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'} »</span><span class="vn-en">SKIP »</span></button></>}
         </div>
       </div>
+      {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
       {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
         <h2>{BOOK_UI.title}<button class="sl-close" onClick={() => open(null)}>{BOOK_UI.close}</button></h2>
         {p.state && <Notebook s={p.state} start={tab} scene={{
