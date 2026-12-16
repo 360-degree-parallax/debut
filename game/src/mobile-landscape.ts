@@ -42,6 +42,9 @@ export function mountLandscape(root: HTMLElement): boolean {
   };
   fit();
   new ResizeObserver(fit).observe(root);
+  // 홈 화면 웹 앱 복귀 시 바뀐 안전 영역을 같은 게임 문서에 반영한다.
+  window.addEventListener('pageshow', fit);
+  window.addEventListener('resize', fit);
   window.visualViewport?.addEventListener('resize', fit);
   frame.addEventListener('load', () => {
     frame.contentDocument?.addEventListener('focusin', fit);

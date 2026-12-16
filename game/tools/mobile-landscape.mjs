@@ -9,6 +9,9 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH 
 try {
   for (const [width,height] of [[390,844],[320,568],[375,667],[430,932],[768,1024],[844,390]]) {
     const page = await browser.newPage({ viewport:{width,height}, hasTouch:true, isMobile:true });
+    if (width === 390) {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value:true}));
+    }
     page.setDefaultTimeout(9000);
     const errors = [];
     page.on('pageerror', err=>errors.push(err.message));
