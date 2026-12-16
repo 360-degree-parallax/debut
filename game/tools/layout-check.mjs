@@ -188,9 +188,10 @@ async function finishCall(page) {
     if(await button.count())await button.click();
   }
 }
-async function homeBack(page) {
+async function homeBack(page, overview = true) {
   if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
+  if (overview && await page.locator('.ph-goal').isVisible()) await page.locator('.ph-goal').click();
 }
 
 // LINK 첫 화면은 위 탭 셋(친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위 묶음. 방 줄(.chat-room)은 대화 · 친구 탭에 있어, 찾는 칸이 보일 때까지 탭을 옮긴다.
@@ -665,7 +666,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('.wm-change').waitFor();
         await checkWeekEntry('DAY 8');
         await rec('DAY 8 주간표');
-        await homeBack(page);
+        await homeBack(page, false);
         await page.locator('.photo-home .ph-hello').waitFor();
         await rec('DAY 8 인물 홈');
         await page.locator('.ph-switch').click();
