@@ -44,4 +44,4 @@
 1. 예전 회사 이름(실존 이름 금지).
 2. ~~대표 책임~~ → 일부(사용자 2026-12-12).
 3. 이적·재도전 표시만으로 같은 전 소속사를 추정하지 않는다. 라이벌 편성은 [배정 데이터](../game/data/first-cast.json)를 참조한다.
-5. 첫 주 사건을 쓸 때는 [집필 바이블](scenario-writing-bible.md#first-week-continuity)을 따른다.
+4. 첫 주 사건을 쓸 때는 [집필 바이블](scenario-writing-bible.md#first-week-continuity)을 따른다.

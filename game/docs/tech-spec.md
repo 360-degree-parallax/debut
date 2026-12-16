@@ -558,7 +558,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 **§42 이후 (2026-12-14 추가)**: 코드를 읽고 맞춘 것. 값은 `config/rules.json`이 기준(여기 적힌 숫자는 2026-12-14 시점). **DEC-159 7차 밸런스는 진행 중**(`docs/claims.md`)이라 여론 · 인기 · 팬덤 · 관계 오름 · 체급 비용 값은 바뀔 수 있음. 숨김 값 이름이 나오지만 내부 문서라서 적음 — 화면에는 내지 않는다.
 
 ## 42. 계정 지갑 · 대화권 · 매니저 패스 · 출석 — `src/core/wallet.ts` · `src/ui/wallet-store.ts` (DEC-139 · 141 · 144 · 145 · 146)
-값 `rules.wallet`(대화권 묶음 `chatPacks`만 확정, 나머지 가안) · 글 `data/shop-ui.json`(자리글, Codex) · 시험 `tests/wallet.test.ts`. 실제 결제는 **아직 없음** — 상품은 표시용이고 누르면 「준비 중」 글만 뜸. 개발 모드(`?dev`)에서만 시험 지급 버튼(`grant` · `buyPass`).
+[지갑 규칙](../config/rules.json) · [화면 문구](../data/shop-ui.json) · [지갑 엔진](../src/core/wallet.ts). 개발용 지급과 실결제를 구분한다.
 | 항목 | 내용 |
 |---|---|
 | 게임 저장과 따로 | `Wallet`(`WALLET_VERSION` 2)은 `GameState`가 아니라 localStorage `debut-wallet`에 둠. 새 판을 시작해도 남음. 엔진은 시계를 안 읽음 — 오늘 날짜(YYYY-MM-DD)는 화면(`wallet-store.ts todayStr`)이 넘김. 개발 모드는 `?today=`로 날짜를 바꿀 수 있음 |
@@ -566,25 +566,23 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 스토리 재화는 잠김 | DEC-145로 스토리 서랍(비주얼노벨)은 뒤로 미룸. 상점에서 스토리 재화 묶음(`storyPacks`)은 숨기고 값은 보존. 잔액이 0이면 잔액 칸도 안 보임. `linkImageCost`(30, LINK 사진 해금)와 속도 영구 해금(`speedUnlock`, 가격 `null` = 미정, DEC-049)은 자리만 있음 |
 | 출석 | `checkIn(w, date, R)`: 하루 한 번, 빠진 날은 못 채움, 달이 바뀌면 그 달 체크를 비움, 기기 시계가 거꾸로 가면 `past`로 거절. 보상 = `attendChat`(5) + 마일스톤 날(`milestoneDays` 7 · 14 · 21 · 28) `milestoneChat`(10) + 연속 보너스(`streakChat` `[0,1,1,2,2]`, 6일째부터 5일 값). 연속은 어제 체크했을 때만 이어짐(`streak`). 보상은 전부 `chatFree`. `attendState`가 달력 칸(`AttendCell`)을 만듦(지갑을 안 바꿈) |
 | 출석 광고 | 광고를 먼저 보고 받는 흐름은 **화면이** 맡음(엔진은 광고를 모름). 진짜 광고 SDK는 없고 `ui/AdStub.tsx`가 `adStubSeconds`(3)초 가짜 기다림. 자동 시험(webdriver) · 개발 모드는 0초(`adWaitSeconds`). 패스가 켜진 날은 광고를 건너뜀. 앱을 열 때 출석 창이 한 번 뜸(DEC-148 ③), 사무실 탭에 오늘 안 했으면 점 하나(`attendBadge`) |
-| 매니저 패스 | `buyPass`: 30일(`passDays`), 정가 9,800원 · 출시가 6,800원(`launchOpen`: `passLaunchDate`가 정해졌고, 그 뒤 `passLaunchDays`(30)일 안이고, 이 계정이 아직 `launchUsed`가 아닐 때만). 지금 `passLaunchDate`는 `null` = 출시가 꺼짐. 사면 즉시 `passBuyChat`(100) + 접속한 날마다 `claimPass`로 `passDailyChat`(10, 하루 한 번). 이용 중에 또 사면 끝나는 날 뒤로 이어 붙임. 산 날은 즉시분이 그날 일일분을 대신함(`lastClaim`). 패스 대화권은 모두 무상 |
+| 매니저 패스 | 30일 실버 9,800원(즉시 100장·일일 10장), 골드 14,800원(즉시 150장·일일 20장). 구매 즉시분과 일일분은 별도다. 이용 중인 등급만 연장할 수 있고, 당일 일일분을 두 번 지급하지 않는다. |
 | 나이 | `Wallet.age`(자기 신고 만 나이, 계정 단위, DEC-146). `parseWallet`이 모양 틀린 저장은 새 지갑으로 되돌림(저장 호환은 배포 전까지 풀어 둠) |
 | 기록 | `log`는 최근 `logMax`(50)개만(`story` · `chat` · `attend` · `spend` · `pass` …). `parseWallet`이 읽을 때는 200개까지 자름 |
-| 화면 | `ui/Shop.tsx`(패스 · 대화권 묶음 · 속도 해금) · `Attendance.tsx`(달력 + 「오늘의 멤버」 말풍선, §44) · `AgeGate.tsx`(나이 신고, §45). 윗줄 칩에서 상점으로 들어감(DEC-148 ③) |
-- **결정과 코드가 다른 곳**: DEC-146에는 「패스를 사면 바로 100장 + 매일 10장」으로 적힘 — 코드와 같음. 다만 **출시일이 `null`이라 출시가는 지금 안 켜짐**(결정은 「출시 첫 1달」이지만 날짜가 정해지지 않음).
+| 화면 | 하단 STORE에서 [상점](../src/ui/Shop.tsx)과 [출석](../src/ui/Attendance.tsx)을 연다. 출석과 패스 일일분을 받은 뒤 재진입 시 잔액을 확인한다. |
 
-## 43. 실시간 재화(기력) — `src/core/vigor.ts` · `src/ui/vigor-store.ts` · `VigorGate.tsx` (DEC-147 · 148 · 149 · 151)
-작업 이름 `vigor`. 게임 안 매니저 「기력」(`manager.energy`)과 **다른 것**(화면 글은 `data/vigor-ui.json`이 이름을 정함). 계정 단위, 값 `rules.vigor`, 저장 localStorage `debut-vigor`(`Vigor` `VIGOR_VERSION` 1: `value` · `at` · `adDate` · `adCount`). 시험 `tests/vigor.test.ts`.
-| 항목 | 내용 |
+## 43. 계정 활력 · 주간 진행
+
+[계산](../src/core/vigor.ts) · [저장과 진행](../src/ui/vigor-store.ts) · [활력 안내](../src/ui/VigorGate.tsx). 매니저 개인의 게임 내 기력과 별도인 계정 자원이다.
+
+| 확인 항목 | 규칙 |
 |---|---|
-| 쓰는 곳 | **게임 하루를 시작할 때** `dayCost`(1)을 씀. 화면 진입점은 `vigor-store.ts tryStartDay(nextDay, preview)` — 「하루 마치기」(`WorkSummary.tsx`)가 확인 시트를 열기 전에 `preview = true`로 미리 따져 보고(재화를 안 씀), 실제 시작(`VigorGate.tsx`)에서 한 번 씀 |
-| 차는 법 | 타이머 없음. 저장한 시각 `at`에서 **늦게 계산**(`vigorState`): `energyRegenMinutes`(30)분에 1. 최대 `cap`(7), 패스 중 `passCap`(14, 차는 속도는 그대로 30분에 1). 최대치 이상이면 더 안 참(패스가 끝나 남은 몫은 최대치 아래로 내려올 때까지 그대로). 시계가 거꾸로 가면 지난 시간 0 |
-| 쓰기 | `spendDay`: 튜토리얼 날(내부 날 `< tutorialDays`(7), DAY 1~7)은 무료(`isTutorialDay`). 모자라면 막고 아무것도 안 바꿈 → 화면이 모달(`VigorBlocked`). 최대치 위에서 쓰면 남는 몫부터 줄고, 아래로 내려오면 그때부터 다시 참 |
-| 광고 채우기 | `adRefill`: 보상형 광고 한 번에 `adRefill`(2), 하루(기기 날짜) `adPerDay`(3)번, **막혔을 때만** 의미 있음(이미 최대치면 `full`로 거절해 횟수를 안 씀). 최대치를 넘겨 채우지 않음. 광고 화면은 `AdStub`이 `adWaitSec`(3)초 대역 |
-| 새 계정 | `newVigor`: 가득(`cap`)으로 시작(튜토리얼 뒤 며칠 막힘 없이). 깨진 저장도 새 계정처럼 |
-| 칩 · 모달 | `VigorChip`(상태줄 `◈ 값/최대` + 다음 1까지 짧은 시간, 누르면 자세히 + 광고). 막혔을 때 모달에 「내일 예고」(`TomorrowPreview`, §44) 한 줄이 같이 뜸 |
-| 막지 않는 것 | DEC-148 ②: 0이면 **다음 날로 넘어가기만** 막음. 하루 안의 일정 · LINK · 대화는 다 됨 |
-| 시험 · 화면 검사 | 자동 시험(webdriver)에서는 `unlimited()`로 늘 통과(`?vigorblock`이면 일부러 막힘). 개발 모드 도구로 값 조절 |
-- **결정과 코드가 다른 곳(주석)**: `vigor.ts` 맨 위 주석은 아직 「1시간에 1 참 · 최대 12(패스 중 18)」(DEC-147 처음 값)이라고 적혀 있음. 실제 값은 `rules.vigor`가 정함(30분 · 7 · 14, DEC-149 · 151). 동작에는 영향 없음. DEC-155 ⑥은 「게임 1시간 = 실제 90초」(`rules.time.realMsPerGameHour` 90000) — 이것은 게임 시계이고 기력과 무관.
+| 신규 시작 | 기본 한도 8. 첫 주인 DAY 1~7은 무료다. |
+| 차감 | DAY 8부터 새 주가 시작될 때만 1을 쓴다. 진행 중인 주의 일정과 대화에 다시 부과하지 않는다. |
+| 등급 | 일반과 실버는 8, 골드는 16. 구 지갑의 등급 정보가 없는 활성 패스는 `boostedCap`의 호환 처리를 따른다. |
+| 충전 | 기기 현지 시각 오전 6시와 오후 6시의 지급 시점을 기준으로 정산한다. 설정값은 `rules.vigor`를 확인한다. |
+| 구 저장 | 버전 1에서 남은 양은 `parseVigor`가 환산한다. 시간당 회복·하루당 차감 방식은 적용하지 않는다. |
+
 
 ## 44. 다시 들어오게 하는 고리 — `src/core/preview.ts` · `attend-member.ts` · `realtime-dm.ts` (DEC-152)
 값 `rules.returnLoop`(가안) · 글 `data/return-loop.json`(모두 자리글 `_todo: codex`, 틀 칸 `{이름}` `{시각}`은 화면이 채움). 난수를 쓰지 않음 — 고르기는 모두 해시(`hashStr`) · 날짜로(같은 기록 = 같은 결과).
