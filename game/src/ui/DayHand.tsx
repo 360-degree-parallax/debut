@@ -724,7 +724,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
       {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
-      {weekly&&s.phase==="running"&&!peek&&!receipt&&<CurrentWork s={s}/>}
+      {weekly&&s.phase==="running"&&!peek&&!receipt&&s.studio?.started!==s.day&&<CurrentWork s={s}/>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}
         finish={s.phase==='night'?finishDay:undefined}/>}
