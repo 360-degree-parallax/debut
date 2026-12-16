@@ -154,7 +154,8 @@ async function dev(page, label) {
   const dock = page.locator('details.devdock');
   if (!(await dock.evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
   await page.getByRole('button', { name: label }).first().click();
-  await page.locator('.devdock > summary').click();
+  // 전화가 top layer로 열리면 뒤쪽 메뉴를 누르지 않고 검사 도구 자체를 접는다.
+  await dock.evaluate(el=>{ el.open=false; });
   await page.waitForTimeout(120);
 }
 
@@ -180,6 +181,7 @@ async function hearCall(page) {
   throw Error('전화 발화가 끝나지 않음');
 }
 async function finishCall(page) {
+  if(await page.locator('[data-phone=answer]').count()) await page.locator('[data-phone=answer]').click();
   await hearCall(page);
   for(const id of ['end','choice','send','close']){
     const button=page.locator('[data-phone='+id+']').first();
@@ -1073,7 +1075,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec('첫 손패(DAY 2)');
   const closeUrgent = async () => {
-    for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+    for (let i = 0; i < 20; i++) {
+      if(await page.locator('.call-modal').count()){
+        if(await page.locator('[data-phone=decline]').count()) await page.locator('[data-phone=decline]').click();
+        else await finishCall(page);
+        continue;
+      }
+      if(!(await page.locator('.modal:not(.wide)').count()))break;
       await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
       const ok = page.locator('.modal button.primary');
@@ -2169,9 +2177,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '전화 걸려 오게(채팅 시험)');
   await page.waitForTimeout(350);
   await rec(await page.locator('.call-modal').count() ? '전화 창' : '전화 창(안 열림)');
-  if (await page.locator('[data-phone=answer]').count()) {
+  if (!await page.locator('[data-phone=answer]').count()) errs.push('시험 전화 받기 버튼이 없음');
+  else {
     await page.locator('[data-phone=answer]').click();
     await page.waitForTimeout(350);
+    if(!await page.locator('.ph-line').isVisible()) errs.push('수신 후 전화 대사가 보이지 않음');
     await rec(await page.locator('.ph-line').count() ? '통화 중' : '통화 중(안 열림)');
     await finishCall(page);
     if(await page.locator('.call-modal').count())errs.push('답변 후 통화가 남음');
