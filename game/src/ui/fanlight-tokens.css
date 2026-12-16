@@ -1,0 +1,30 @@
+/*
+ * 공통 화면 토큰(UX 인계 02-shell §1). 화면 CSS가 가장 먼저 읽도록 css-order.ts 맨 위에서 불러온다.
+ * 새로 정의만 한다: 앱 전체의 검은색을 일괄 치환하지 않는다(DEC-135 흑백 틀은 그대로).
+ * 지금 쓰는 곳: STORE · 전체 메뉴 · 출석 보상 안내. 다른 서비스는 서비스 인계 때 하나씩 옮긴다.
+ * 예외(바꾸지 않음): VN 암전 · 사진 감상 배경 · 프로필 그라데이션 · 서비스별 식별색 · 멤버 고유색(도하 노랑, 준희 라일락) · 수집 등급색.
+ */
+:root {
+  /* 색 5 — FANLIGHT */
+  --fl-pearl: #FFF3FD;   /* 펄 화이트: 밝은 면 */
+  --fl-mint: #BAFFFC;    /* 민트: 보조 강조 */
+  --fl-lilac: #DBB6FF;   /* 라일락: 선택 면 */
+  --fl-violet: #7142CA;  /* 바이올렛: 실행 버튼 · 고른 탭 */
+  --fl-plum: #36235D;    /* 딥 플럼: 밝은 면 위 글자 */
+  --fl-plum-2: #5b4a7e;  /* 밝은 면 위 보조 글자(펄 면 대비 6:1 이상) */
+  --fl-line: #e6ddf4;    /* 얇은 경계 */
+  --fl-surface: rgba(255, 243, 253, .86); /* CLEAR: 반투명 표면 */
+  --fl-surface-edge: 1px solid var(--fl-line);
+  --fl-disabled-bg: #ece6f5;
+  --fl-disabled-ink: #7a6e92;
+  /* 글꼴: 불러오지 못하면 앱 기본 글꼴로 내려간다 */
+  --font-display: 'Space Grotesk', var(--font-body, system-ui), sans-serif; /* 영문 제목 */
+  --font-ko: 'Noto Sans KR', var(--font-body, system-ui), sans-serif;      /* 한글 */
+  --font-time: 'DM Mono', var(--font-num, ui-monospace), monospace;        /* 시각 · 순번 */
+  /* 포커스: 밝은 면 위(바이올렛 2px) · 어두운 면 위(기존 --focus) */
+  --fl-focus: 0 0 0 2px #fff, 0 0 0 4px var(--fl-violet);
+}
+/* 밝은 FANLIGHT 면(STORE · 전체 메뉴 · 보상 안내) 안에서만 포커스와 비활성 상태를 맞춘다. */
+.fl-surface :focus-visible { outline: none; box-shadow: var(--fl-focus); }
+.fl-surface :is(button, [role=button]):disabled { background: var(--fl-disabled-bg); color: var(--fl-disabled-ink); cursor: not-allowed; }
+.fl-time { font-family: var(--font-time); font-variant-numeric: tabular-nums; }
