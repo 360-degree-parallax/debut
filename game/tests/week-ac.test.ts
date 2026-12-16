@@ -14,7 +14,7 @@ function setup(){
   s.day=7;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
   return s;
 }
-import {arrange,board} from '../src/core/week-ac';
+import {arrange,board,scheduleOptions,category} from '../src/core/week-ac';
 import {bundle} from '../src/core/week-grid';
 import {preflight} from '../src/core/preflight';
 import {growthReport} from '../src/core/week-growth';
@@ -88,4 +88,37 @@ it('네 멤버와 매니저가 동시에 일해도 원안 이행은 한 칸이�
  expect(s.studio!.plan!.completed).toEqual(['0-am']);
  expect(s.studio!.plan!.orders!['0-am']).toEqual([]);
  expect(s.minute).toBe(R.dayStartMinute+120);
+});
+
+it('제안 없는 평일에도 연습·콘텐츠·케어·매니저를 각각 고를 수 있다',()=>{
+ const s=setup();
+ s.hand!.cards=[];
+ for(const d of [0,1,4]){
+  const options=scheduleOptions(s,d,R);
+  expect(new Set(options.map(category))).toEqual(new Set([0,1,2,3]));
+  expect(options.some(x=>x.task==='field_shoot')).toBe(false);
+ }
+});
+for(const [task,arity] of [['train_variety',1],['pr_fan',1],['care_talk',1],['sched_rest',1],['rel_meal',2],['pr_monitor',0],['co_report',0]] as const){
+ it(task+' 선택 → 여러 칸 → 저장 → 실행',()=>{
+  const s=setup(),w=draft(s,R);
+  const option=scheduleOptions(s,1,R).find(j=>j.task===task&&!j.card)!;
+  const job={...option,members:s.members.slice(0,arity).map(m=>m.id)};
+  const a=arrange(s,w,R,[0,6],s.members[0]!.id,job);
+  expect(a.error).toBe('');
+  expect(a.edits).toHaveLength(2);
+  expect(saveEdit(s,w,a.next,R)).toBe('');
+  const saved=deserialize(serialize(s));
+  expect(saved.studio!.afternoons![1]).toMatchObject(job);
+  expect(launch(saved,saved.studio!,R)).toBe(true);
+  act.start(saved);act.finishAll(saved);
+  expect(saved.studio?.receipts[0]).toMatchObject(job);
+ });
+}
+it('제안 중복과 해금되지 않은 방식은 거절한다',()=>{
+ const s=setup(),w=draft(s,R);
+ const job={task:'pr_fan',approach:'live',members:[s.members[0]!.id]};
+ expect(arrange(s,w,R,[0],job.members[0]!,job).error).toBeTruthy();
+ expect(arrange(s,w,R,[0,5],job.members[0]!,{...job,card:'sample'}).error).toContain('오늘 한 칸');
+ expect(scheduleOptions({...s,day:0},0,R).some(x=>!x.card&&x.task==='pr_fan')).toBe(false);
 });

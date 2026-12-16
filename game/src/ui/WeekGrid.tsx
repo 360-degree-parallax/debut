@@ -1,4 +1,4 @@
-import {describe} from '../core/week-ac';
+import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
 import {WeekAC} from "./WeekAC";
 import {SoloPractice,GrowthSheet} from './WeekGrowth';
 import {project} from '../core/plan-tools';
@@ -21,7 +21,7 @@ import {hasArt} from '../art';
 import {portraitUrl} from './Face';
 import type {GameState} from '../core/model';
 import {jobName as title,dayJobs,timetable,replaceJob,type Half} from '../core/week-grid';
-import {studioDay,issue,participants,route,dilemma,firstJoint,ST,offerList,fanOffers,type Job,type StudioState} from '../core/studio';
+import {studioDay,issue,participants,route,dilemma,firstJoint,ST,weeklyPrograms,type Job,type StudioState} from '../core/studio';
 import {programsFor} from '../core/hand';
 import {taskDef,taskMinutes,approachOpen} from '../core/tasks';
 import {backdropOf,durationText,effectLines,settleView} from '../core/offer-card';
@@ -30,12 +30,6 @@ import {Thumb,LossBox,artOf} from './StudioWeek';
 
 const halves=['am','pm'] as const;
 const labels={am:'오전',pm:'오후'};
-const cats=['연습','콘텐츠','케어','매니저'];
-function category(j:Job){
-  if(/^(train|lesson|practice|song)/.test(j.task))return 0;
-  if(/^(care|rest|rel)/.test(j.task))return 2;
-  return /^(field|fan|concert|variety|pr_fan)/.test(j.task)?1:3;
-}
 type Pick={day:number;half:Half;index:number};
 export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
@@ -162,13 +156,8 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const abs=w.week*7+day;
   // 미래 날짜는 검증용 상태에만 적용하고 오늘의 제안은 옮기지 않는다.
   const target=future?{...s,day:abs,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day:abs,cards:[]}:null}:s;
-  const options:Job[]=programsFor(target,R).flatMap(p=>{
-    const base={task:p.task,approach:p.approach,members:[]};
-    return p.task==='train_solo'?taskDef(p.task)!.approaches.filter(a=>approachOpen(target,a,R)).map(a=>({...base,approach:a.id})):[base];
-  });
-  if(!future)options.push(...offerList(s,R).filter(o=>!s.firstWeek08||s.day!==1||o.job.task!=='train_team4').map(o=>o.job));
+  const options=scheduleOptions(s,day,R).filter(j=>!j.card||!s.firstWeek08||s.day!==1||j.task!=='train_team4');
   if(!future&&(pm||s.day===2&&s.firstWeek08?.day3==='plan'&&half==='pm')&&!options.some(j=>j.task==='co_report'))options.push({task:'co_report',approach:'plain',members:[]});
-  options.push(...fanOffers(target,R).filter(o=>!o.block).map(o=>o.job));
   const guiding=guided&&!future;
   const groupOf=(j:Job)=>j.task==='lesson_ext'?2:j.task==='train_solo'||taskDef(j.task)?.arity===1?0:1;
   const groups=['개인','단체','레슨'];
@@ -196,6 +185,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const art=(j:Job,big=false)=>artOf(j)?<Thumb job={j} big={big}/>:<img class={'stw-art'+(big?' big':'')} alt="" src={portraitUrl(backdropOf(j.task,hasArt))}/>;
   const def=job&&taskDef(job.task);
   const valid=job&&def&&job.members.length===def.arity;
+  const basicOnly=job&&!job.card&&weeklyPrograms(target,R).some(p=>p.task===job.task);
   const base={day,half};
   const allow=!!job&&valid&&!old&&!joint&&!finishEdit&&repeatable(job)&&vacant(s,w,base,R);
   const batch=allow&&extra.length?repeatPlan(s,w,job,[base,...extra],R):null;
@@ -223,7 +213,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
         {other.length>0&&<details><summary>{other.map(j=>title(j)).join(' · ')}</summary>{cards}</details>}</>:<>{art(job,true)}
       <h2>{title(job)}</h2><p>{durationText(taskMinutes(job))}　{settleView(s,job,R).line.text}</p>
       {!future&&fixedAM&&<p>트레이너가 순서를 짚는다</p>}
-      {(future||!fixedAM)&&def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>select({...job,approach:a.id})}>{a.label}</button>)}</div>}
+      {(future||!fixedAM)&&!basicOnly&&def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>select({...job,approach:a.id})}>{a.label}</button>)}</div>}
       {!!def.arity&&<><b>참여 멤버　{job.members.length} / {def.arity}</b>
       <div class="wg-people">{s.members.map(m=>{
         const on=job.members.includes(m.id);

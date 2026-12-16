@@ -208,6 +208,17 @@ export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   w.routes[2]=n;
   w.jobs=[n===0?{task:'field_escort',approach:'route',members:['T01']}:n===1?routine():{task:'train_joint',approach:'free',members:['T03','T20']}];
 }
+// 기본 주간표에서 열어 둔 방식만 허용한다. 유료 촬영과 섭외는 원래 카드가 필요하다.
+export const weeklyBasics=[
+  {task:'train_variety',approach:'camera'},
+  {task:'sched_rest',approach:'half'},
+  {task:'pr_fan',approach:'letter'},
+  {task:'pr_monitor',approach:'quick'},
+  {task:'co_report',approach:'plain'},
+];
+export function weeklyPrograms(s:GameState,R:Rules){
+  return s.day>=7&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
+}
 export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
   return validate(s,w,R,dayLimit(s,R));
@@ -274,6 +285,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   let cash=s.company.balance;
   const free=programsFor(s,R).map(p=>p.task);
   // A+C: same duration, one explicit assignment per member and at most one manager.
+  const basics=weeklyPrograms(s,R);
   const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&w.week>0&&studioDay(s)<5;
   for(const j of jobs){
     if(!j.alongside?.length&&!j.watch)continue;
@@ -293,7 +305,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!free.includes(j.task)&&!report(j)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';

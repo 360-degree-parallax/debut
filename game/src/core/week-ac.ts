@@ -3,7 +3,9 @@ import type {Rules} from './config';
 import {bundle,dayJobs,jobName,timetable,replaceJob,type Half} from './week-grid';
 import {project} from './plan-tools';
 import {editCost} from './week-plan';
-import {issue,firstJoint,dilemma,route,jobCost,rest,routine,type StudioState,type Job} from './studio';
+import {programsFor} from './hand';
+import {taskDef,approachOpen} from './tasks';
+import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,rest,routine,type StudioState,type Job} from './studio';
 
 export const periods=Array.from({length:10},(_,key)=>{
  const day=key%5,half:Half=key<5?'am':'pm';
@@ -16,19 +18,47 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(!!job.card||!['practice_group','rest_dorm','train_solo','co_report'].includes(job.task)||
+    !!job&&(!!job.card||!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
 }
 export type Choice='dance'|'vocal'|'rap'|'group'|'rest'|'watch'|'report'|'clear';
+export const categories=['연습','콘텐츠','케어','매니저'] as const;
+export function category(j:Job){
+ if(/^(train|lesson|practice|song)/.test(j.task))return 0;
+ if(/^(care|rest|rel|sched_rest)/.test(j.task))return 2;
+ return /^(field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
+}
+export function scheduleName(j:Job){
+ if(j.task==='sched_rest'&&j.approach==='half')return '개인 휴식';
+ if(j.task==='train_variety'&&j.approach==='camera')return '카메라 연습';
+ if(j.task==='pr_fan'&&j.approach==='letter')return '영상 편지';
+ if(j.task==='pr_monitor'&&j.approach==='quick')return '여론 모니터링';
+ if(j.task==='field_shoot')return '단체 촬영';
+ if(j.task==='rest_dorm')return '함께 휴식';
+ return jobName(j);
+}
+export function scheduleOptions(s:GameState,day:number,R:Rules):Job[]{
+ const t=project(s,day,R);
+ const standard=programsFor(t,R).flatMap(p=>{
+  if(p.task!=='train_solo')return [{task:p.task,approach:p.approach,members:[]} as Job];
+  return taskDef(p.task)!.approaches.filter(a=>approachOpen(t,a,R)).map(a=>({task:p.task,approach:a.id,members:[]} as Job));
+ });
+ return [...standard,...weeklyPrograms(t,R).map(p=>({...p,members:[]})),
+  ...(t.day===s.day?offerList(s,R).map(o=>o.job):[]),...fanOffers(t,R).filter(o=>!o.block).map(o=>o.job)];
+}
 export function describe(s:GameState,j?:Job){
- return j?bundle(j).map(x=>[s.members.find(m=>m.id===x.members[0])?.name,jobName(x)].filter(Boolean).join(' ')).join(' · ')+(j.watch?' · 참관':''):'빈칸';
+ return j?bundle(j).map(x=>[s.members.find(m=>m.id===x.members[0])?.name,scheduleName(x)].filter(Boolean).join(' ')).join(' · ')+(j.watch?' · 참관':''):'빈칸';
 }
 function compose(old:Job|undefined,who:string,choice:Choice,pair:boolean):Job|null|string{
  if(who==='all')return choice==='group'?routine():choice==='rest'?rest():null;
  const manager=who==='manager';
  if(old&&['practice_group','rest_dorm'].includes(old.task)&&(manager||choice==='clear'))return '전체에서 단체 일정을 먼저 변경해 주세요.';
+ if(old&&!['train_solo','co_report','practice_group','rest_dorm'].includes(old.task)){
+  if(manager&&choice==='watch')return '참관할 개인 연습이 필요해요.';
+  if(choice==='clear')return old.members.includes(who)||manager&&!old.members.length?null:'선택한 인물의 배정이 없어요.';
+ }
  const jobs=(old?bundle(old):[]).filter(x=>x.task==='train_solo'||x.task==='co_report')
    .map(({task,approach,members})=>({task,approach,members}));
  const personal=jobs.filter(j=>j.task==='train_solo'&&!(choice==='clear'&&j.members.includes(who)));
@@ -43,18 +73,19 @@ function compose(old:Job|undefined,who:string,choice:Choice,pair:boolean):Job|nu
  const [main,...alongside]=personal;
  return main?{...main,...(alongside.length?{alongside}:{}),...(watch?{watch:true}:{})}:null;
 }
-export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:string,choice:Choice,pair=false){
+export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:string,choice:Choice|Job,pair=false){
  let next=w;
  const edits:string[]=[],skipped:string[]=[];
  const fail=(error:string)=>({next:w,edits,skipped,error,cost:''});
+ if(typeof choice!=='string'&&choice.card&&(keys.length!==1||keys[0]!%5!==s.day%7))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
  for(const cell of board(s,w,R)){
   const {day,half,job,label}=cell;
   if(!keys.includes(cell.key))continue;
   if(cell.fixed){skipped.push(label+' 고정');continue}
-  const j=compose(job,who,choice,pair);
+  const j=typeof choice==="string"?compose(job,who,choice,pair):choice;
   if(typeof j==='string'){skipped.push(label+' '+j);continue}
   const from=describe(s,job),to=describe(s,j??undefined);
-  if(from===to){skipped.push(label+' 동일');continue}
+  if(from===to&&job?.card===j?.card&&job?.approach===j?.approach){skipped.push(label+' 동일');continue}
   const i=timetable(dayJobs(next,day),R).find(r=>r.half===half)?.index??-1;
   next=replaceJob(next,day,half,i,j,R);
   edits.push(label+'　'+from+' → '+to);
