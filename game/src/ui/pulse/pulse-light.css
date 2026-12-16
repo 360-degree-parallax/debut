@@ -97,7 +97,7 @@
   & .pl-summary .pl-author small {flex:none}
   & .pu-quote,& .fp-first {background:#f6f3ff;color:var(--pu-tx);border-color:var(--pu-line)}
   & .pl-filter {display:flex;gap:.4em;overflow:auto;padding:.65em 0;scrollbar-width:none}
-  & .pl-filter button {min-height:2.35em;min-width:0;padding:0 .8em;font-size:.9em;flex:none;border-radius:2em;background:#f6f4fb}
+  & .pl-filter button {min-height:44px;min-width:44px;padding:0 .8em;font-size:.9em;flex:none;border-radius:2em;background:#f6f4fb}
   & .pl-filter button[aria-pressed=true],& .pu-switch.on {background:var(--pu-ac);color:white}
   & .pl-search {width:100%;border-radius:.75em;padding:.65em 1em;font:inherit;color:var(--pu-tx);border:1px solid var(--pu-line);background:#fbfaff}
   & .fp-row {border-color:var(--pu-line);padding:0 .6em}
@@ -146,7 +146,7 @@
 }
 @media(max-height:560px), (max-width:900px) {
   .wrap.app main.tabbed .newspane.pu.pl {
-    --pl-head:39px;--pl-row:32px;--pl-size:clamp(11px,1.5vw,14px);
+    --pl-head:48px;--pl-size:clamp(11px,1.5vw,14px);
     & .pu-bar button {padding:0 .5em}
     & .pl-summary {padding:.7em var(--pl-pad);gap:.55em}
     & .pl-thumb {width:4.3em;height:4.3em}
@@ -158,12 +158,12 @@
       & .pl-options {padding:.4em var(--pl-pad);gap:.4em}
       & .ps-group h3,& .pl-eyebrow {display:none}
       & .ps-opts {gap:.35em}
-      & .ps-grid .pu-snapshot {height:clamp(28px,calc(24dvh - 57px),52px)}
+      & .ps-grid .pu-snapshot {height:clamp(22px,calc(24dvh - 71px),52px)}
       & .ps-grid .ps-opt>span:last-child {padding:.15em}
       & .ps-foot {padding:.35em var(--pl-pad)}
       & .ps-acts button {padding:0 .8em}
       & .pu-live {display:block;padding:.5em var(--pl-pad)}
-      & .pu-live .pu-snapshot {height:25dvh}
+      & .pu-live .pu-snapshot {height:clamp(55px,calc(100dvh - 316px),25dvh)}
     }
   }
 }
@@ -207,7 +207,7 @@
 @media(max-height:560px), (max-width:900px) {
   .wrap.app main.tabbed .newspane.pu.pl {
     & :is(.pl-detail,.pl-directory) .pu-screen[role=region]>.pu-top {display:none}
-    & .pl-detail .pu-scroll>.pu-post :is(.pu-who2,.pu-avbox) {min-height:32px;height:32px;align-items:center}
+    & .pl-detail .pu-scroll>.pu-post :is(.pu-who2,.pu-avbox) {min-height:44px;height:44px;align-items:center}
     & .pl-detail .pu-scroll>.pu-post .pu-avbox {width:32px;min-width:32px}
     & .pl-detail .pu-who2 {flex-direction:row;gap:.65em;justify-content:start}
     & .pl-detail .pu-avbox>:first-child {width:32px;height:32px}
@@ -217,11 +217,11 @@
     & .pl-directory .fp-summary {font-size:.8em;padding:.3em 0}
     & .pl-directory .fp-status {display:none}
     & .pl-directory .fp-row {min-height:0}
-    & .pl-directory .pu-fanrow {min-height:0;padding:.35em 0}
+    & .pl-directory .pu-fanrow {min-height:44px;padding:.35em 0}
     & .pl-directory .pu-fanrow .pu-av-f {width:34px;height:34px}
     & .pl-directory .pl-search {padding:.35em .75em}
     & .pl-directory .pu-cover {height:19dvh}
-    & .pl-directory .pu-switch {min-height:28px;padding:0 .7em}
+    & .pl-directory .pu-switch {min-height:44px;padding:0 .7em}
     & .pl-directory .fp-title {margin:.3em 0 0}
     & .pl-directory .pu-hint {display:none}
     & .pl-directory .pu-fname {font-size:1.22em}
@@ -242,5 +242,32 @@
     & .pu-bar button {padding:0 4px}
     & .pu-bar [data-pulse-write] {padding:0 .4em}
     & .pl-summary .pl-stats small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+}
+
+.wrap.app main.tabbed .newspane.pu.pl {
+  & button:not(:disabled) {min-width:44px;min-height:44px}
+  & .pl-directory .fp-row {flex-shrink:0}
+  @media(max-width:620px) {
+    & .pu-logo {display:none}
+    & .pu-bar {gap:2px;padding:0 3px}
+    & .pu-bar button {padding:0 .28em}
+  }
+}
+@media(max-height:390px) {
+  .wrap.app main.tabbed .newspane.pu.pl .postsheet {
+    & .pl-options {padding-block:1px;gap:2px}
+    & .ps-grid {gap:2px}
+    & .ps-foot {padding-block:2px}
+    & .ps-body .ps-grid .ps-opt {min-height:44px}
+  }
+}
+@media(max-width:420px) and (min-height:561px) {
+  .wrap.app main.tabbed .newspane.pu.pl {
+    --pl-head:92px;
+    & .pu-bar {flex-wrap:wrap;padding:0 6px}
+    & .pu-bar .pu-logo {display:flex}
+    & .pu-bar .pu-bar-r {order:1}
+    & .pu-bar .pu-subtabs {order:2;flex:0 0 100%}
   }
 }
