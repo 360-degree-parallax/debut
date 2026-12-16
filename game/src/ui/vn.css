@@ -256,7 +256,9 @@
   top:50%;
 }
 
-/* 첫 만남은 팀 선택이 아니다. 이름으로 프로필을 열고 다음 행동은 한 줄에 둔다. */
+/* 좁은 세로폰에서만 첫 만남 프로필을 제공한다. */
+.sl .meet-profiles{display:none}
+@media (width < 768px) and (orientation:portrait) {
 .sl[data-scene="d1.meet"] .vn-choices {gap:8px}
 .sl .meet-profiles {display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;border-block:1px solid #ffffff38}
 .sl .meet-profiles span {font-size:12px;color:#b3b3b3;padding-right:6px}
@@ -267,6 +269,7 @@
 @media (max-height:590px) {
   .sl[data-scene="d1.meet"] .vn-choices {gap:3px}
   .sl[data-scene="d1.meet"] .vn-chwrap {top:auto;min-height:98px}
+}
 }
 
 /* FANLIGHT B. 세로폰의 기존 대본과 수첩은 그대로 유지한다. */
@@ -288,12 +291,13 @@
   .vn.sl.vn-cinema .sl-stage{inset:0;width:100%;height:100%;mask-image:none}
   /* 대본이 뜨는 높이보다 먼저 어깨가 배경에 섞이게 한다. 사물 컷은 기존 농도를 유지한다. */
   .vn-cinema .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 43%,#0a0a0a40 52%,#0a0a0ac9 64%,#0a0a0af5 76%,#0a0a0afc)}
-  .vn-cinema .sl-stage:has(.sl-insert) .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 53%,#0a0a0a55 62%,#0a0a0ae0 80%,#0a0a0afc)}
+  .vn-cinema .sl-stage:has(.sl-insert) .sl-veil,.vn-cinema.vn-has-ch .sl-veil{background:linear-gradient(#0a0a0aa8,transparent 17%,transparent 53%,#0a0a0a55 62%,#0a0a0ae0 80%,#0a0a0afc)}
   .vn.sl.vn-cinema .sl-fig{height:68%;width:auto;top:2%;bottom:auto;mask-image:linear-gradient(black 80%,transparent 100%)}
+  .vn.sl.vn-cinema.vn-has-ch .sl-fig{height:77%;mask-image:linear-gradient(black 82%,transparent 100%)}
   .vn.sl.vn-cinema .sl-insert{width:min(100%,65dvh);top:40%}
   .vn-cinema .sl-world{translate:0;transition:translate .3s ease,transform .35s ease}
   .vn-cinema.vn-has-ch .sl-world{translate:-19% 0}
-  .vn-cinema .sl-world:has(.sl-fig){transform-origin:50% 26%}
+  .vn-cinema:not(.vn-has-ch) .sl-world:has(.sl-fig){transform-origin:50% 26%}
   .vn-cinema .sl-sprite{bottom:23%}
   .vn.sl.vn-cinema .sl-bar{inset:max(var(--vn-top),env(safe-area-inset-top)) max(var(--vn-gap),env(safe-area-inset-right)) auto max(var(--vn-gap),env(safe-area-inset-left));width:auto;gap:8px;z-index:4}
   .vn-cinema .sl-clock{font:600 clamp(13px,1.3vw,17px)/1.5 var(--font-ko);color:var(--fl-pearl);margin-right:auto}
@@ -324,17 +328,30 @@
   .vn.sl.vn-cinema .sl-base .vn-chwrap{inset:calc(var(--vn-top) + 50px) 3.7% calc(var(--vn-foot) + clamp(100px,19vh,164px)) auto;width:clamp(304px,34%,540px);display:flex;flex-direction:column;overflow:auto;scrollbar-color:var(--fl-lilac) transparent;padding:4px}
   .vn-cinema .vn-choices{margin-block:auto;flex:none;gap:10px;text-shadow:0 1px 3px #000}
   .vn-cinema .vn-choices :is(button,input){text-shadow:none}
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button){
-    color:var(--fl-plum);background:var(--fl-surface);border:var(--fl-surface-edge);border-radius:14px;backdrop-filter:blur(12px);padding:clamp(8px,1.7vh,14px) 16px;min-height:44px;text-shadow:none;font-family:var(--font-ko)
+  /* 모든 답변은 오른쪽 한 열. 단독 진행에는 순번을 붙이지 않는다. */
+  .vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){
+    display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,2vh,16px);counter-reset:vn-answer
   }
-  .vn.sl.vn-cinema .vn-choices .choices .choice .c-label{font:700 clamp(15px,1.3vw,17px)/1.5 var(--font-ko);color:var(--fl-plum)}
-  .vn.sl.vn-cinema .vn-choices .choices .choice .c-label:before{font:500 15px var(--font-time);color:var(--fl-violet)}
-  .vn.sl.vn-cinema .vn-choices :is(.choice,.opt) :is(.fw-sub,.fx,.small,.muted,.pct,.st-reward,.fw-skill,.sl-tags span){color:var(--fl-plum-2)}
-  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button):enabled:is(:hover,:focus-visible){background:var(--fl-lilac)}
+  .vn.sl.vn-cinema .vn-choices .choices{gap:8px}
+  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide){
+    position:relative;box-sizing:border-box;width:100%;min-height:44px;padding:clamp(8px,1.7vh,14px) 16px;
+    background:var(--fl-surface);color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:14px;backdrop-filter:blur(12px);
+    font:700 clamp(15px,1.3vw,17px)/1.5 var(--font-ko);text-shadow:none;box-shadow:none;overflow-wrap:anywhere;word-break:keep-all
+  }
+  .vn.sl.vn-cinema .vn-choices :is(.choices .choice .c-label,.song-opt b){font:inherit;color:inherit}
+  .vn.sl.vn-cinema .vn-choices .choices .choice .c-label::before{content:none}
+  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child)){
+    counter-increment:vn-answer;padding-left:50px;text-align:left
+  }
+  .vn.sl.vn-cinema .vn-choices :is(.choices li:not(:only-child) .choice,:is(.opts,.life-acts,.song-choices,.song-opts,.wm-routes)>button:not(:only-child))::before{
+    content:counter(vn-answer,decimal-leading-zero);position:absolute;left:16px;top:clamp(8px,1.7vh,14px);font:500 15px/1.7 var(--font-time);color:var(--fl-violet)
+  }
+  .vn.sl.vn-cinema .vn-choices :is(.choice,.opt,.life-acts button,.song-opt,.wm-routes button) :is(.c-sub,.fx,small,.small,.muted,.pct,.st-reward,.fw-skill,.sl-tags span,.song-row,.song-row i,.lock){
+    font-size:13px;font-weight:500;color:var(--fl-plum-2)
+  }
+  .vn.sl.vn-cinema .vn-choices .song-pick:has(.song-opts){padding:0;background:none;border:0}
+  .vn.sl.vn-cinema .vn-choices :is(.choices .choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide):enabled:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--fl-lilac)}
   .vn.sl.vn-cinema button:focus-visible{outline:2px solid var(--fl-mint);outline-offset:2px}
-  .vn.sl.vn-cinema[data-scene="d1.meet"] .meet-profiles{display:none}
-  .vn.sl.vn-cinema[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice{background:var(--fl-violet)}
-  .vn.sl.vn-cinema[data-scene="d1.meet"] .vn-choices .choices li:only-child .choice .c-label{color:var(--fl-pearl)}
   .vn-cinema .sl-base:has(.pro-field) .vn-choices{background:var(--fl-plum);border-radius:16px;padding:14px}
 }
 @media (prefers-reduced-motion:reduce) {
