@@ -302,6 +302,8 @@ export interface GameState {
   concert?: import('./concert').ConcertState;
   /** 26 의상 컬렉션: 착용 기록(costumes.ts ensureCostumes). 선택 칸 */
   costumes?: import('./costumes').CostumeState;
+  /** 27 트로피 보관(trophies.ts syncTrophies). 선택 칸 — 옛 저장은 없어도 기록에서 읽어 복원 */
+  trophies?: import('./trophies').TrophyState;
   groupLevel?: import('./group-level').LevelState;
   duo?: import('./duo').DuoEntry[];
   firstTakes?: Record<string, import('./first-takes').FirstTakes>;

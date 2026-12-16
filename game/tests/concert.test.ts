@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import {
-  applyConcert, baseSell, chooseRescue, ensureConcert, flopChoices, makePlan, missingFor, openTiers, prepStartDay, sellThrough, setPlan,
+  applyConcert, baseSell, chooseRescue, ensureConcert, flopChoices, makePlan, missingFor, openTiers, ownedSongs, prepStartDay, sellThrough, setPlan,
   settleConcert, stageShares, stageSkew, type ConcertPlan,
 } from '../src/core/concert';
 import { ensureActivity } from '../src/core/activity';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
+import { grantCostume, ownedCostumes, wearCount, type CostumeProduct } from '../src/core/costumes';
 import type { GameState } from '../src/core/model';
 
 const C = R.concert;
@@ -17,6 +18,9 @@ function game(): GameState {
   s.group.fandom = 60; s.group.opinion = 50; s.group.popularity = 45;
   return s;
 }
+const PRODUCTS: CostumeProduct[] = [{ id: 'c1', member: 'T01', approved: true, artMatched: true, price: 500000 }, { id: 'c2', member: 'T01', approved: true, artMatched: false }];
+/** 이미 나온 컴백 하나(보유곡 title:100) */
+const withSong = (s: GameState) => { s.team = { roles: {}, set: false, roleOpen: false, setDay: null, meeting: null, subTold: [], plans: [{ comeback: 100, day: 80, concept: 'x', title: 'a' as never, fit: 0, repeat: false, wanted: false, how: 'ceo' }] }; return s; };
 const plan = (o: Partial<ConcertPlan> = {}): ConcertPlan => ({ tier: 1, kind: 'concert', day: 500, price: 'normal', setlist: [], ...o });
 
 describe('계단 열림', () => {
@@ -173,14 +177,32 @@ describe('표가 안 팔림 고르기', () => {
 
 describe('계획 · 세트리스트', () => {
   it('준비 주를 채운 날만, 닫힌 계단 · 없는 멤버 · 없는 의상은 거절', () => {
-    const s = game();
-    expect(makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 13, price: 'normal' })).toEqual({ error: 'day' });
-    const ok = makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 14, price: 'normal' });
+    const s = withSong(game());
+    const one = [{ song: 'title:100', members: [s.members[0]!.id] }];
+    expect(makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 13, price: 'normal', setlist: one })).toEqual({ error: 'day' });
+    const ok = makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 14, price: 'normal', setlist: one });
     expect('plan' in ok && prepStartDay(R, ok.plan)).toBe(s.day);
-    expect(makePlan(s, R, { tier: 2, kind: 'concert', day: s.day + 30, price: 'normal' })).toEqual({ error: 'closed' });
-    expect(makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 14, price: 'normal', setlist: [{ song: 'a', members: ['없음'] }] })).toEqual({ error: 'setlist' });
-    expect(makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 14, price: 'normal', costume: 'nope' })).toEqual({ error: 'costume' });
-    expect('plan' in makePlan(s, R, { tier: 1, kind: 'concert', day: s.day + 14, price: 'normal', costume: 'training' })).toBe(true);
+    expect(makePlan(s, R, { tier: 2, kind: 'concert', day: s.day + 30, price: 'normal', setlist: one })).toEqual({ error: 'closed' });
+    const base = { tier: 1, kind: 'concert' as const, day: s.day + 14, price: 'normal' as const };
+    const ids = s.members.map((m) => m.id);
+    const set = [{ song: 'title:100', members: ids }];
+    expect(makePlan(s, R, base)).toEqual({ error: 'no_songs' });
+    expect(makePlan(s, R, { ...base, setlist: [{ song: 'title:100', members: ['없음'] }] })).toEqual({ error: 'setlist' });
+    expect(makePlan(s, R, { ...base, setlist: [{ song: '없는곡', members: ids }] })).toEqual({ error: 'setlist' }); // 보유곡만
+    expect(makePlan(s, R, { ...base, setlist: set, costume: 'nope' }, { products: PRODUCTS })).toEqual({ error: 'costume' });
+    expect(makePlan(s, R, { ...base, setlist: set, costume: 'c1' }, { products: PRODUCTS })).toEqual({ error: 'costume' }); // 안 가짐
+    grantCostume(s, PRODUCTS, 'c1', 1); grantCostume(s, [{ ...PRODUCTS[1]!, artMatched: true }], 'c2', 1);
+    expect(makePlan(s, R, { ...base, setlist: set, costume: 'c2' }, { products: PRODUCTS })).toEqual({ error: 'costume' }); // 승인 조건 미달
+    expect('plan' in makePlan(s, R, { ...base, setlist: set, costume: 'c1' }, { products: PRODUCTS })).toBe(true);
+    expect(makePlan(s, R, { ...base, setlist: set, costume: 'c1' })).toEqual({ error: 'costume' }); // 상품 데이터 없이는 의상 없음
+  });
+  it('보유곡: 나오지 않은 컴백 · 아무것도 없으면 빈 목록', () => {
+    const s = game();
+    expect(ownedSongs(s)).toEqual([]);
+    withSong(s);
+    expect(ownedSongs(s).map((x) => x.id)).toEqual(['title:100']);
+    s.team!.plans[0]!.comeback = s.day + 5;
+    expect(ownedSongs(s)).toEqual([]);
   });
   it('무대 몫 합 1 · 쏠림', () => {
     const s = game(); const ids = s.members.map((m) => m.id);
@@ -193,17 +215,20 @@ describe('계획 · 세트리스트', () => {
 
 describe('장부 반영 · 저장', () => {
   it('applyConcert는 한 번만, 잔고 · 팬덤 · 여론 · 체력 반영, 기록 남김', () => {
-    const s = game(); s.group.fandom = 65;
-    const p = plan({ costume: 'training' }); setPlan(s, p);
+    const s = withSong(game()); s.group.fandom = 65;
+    grantCostume(s, PRODUCTS, 'c1', 1);
+    const ids = s.members.map((m) => m.id);
+    const p = plan({ costume: 'c1', setlist: [{ song: 'title:100', members: ids.slice(0, 3) }] }); setPlan(s, p);
     const bal = s.company.balance, sta = s.members.map((m) => m.state.stamina);
-    expect(applyConcert(s, R, p)).toBe(true);
-    expect(applyConcert(s, R, p)).toBe(false);
+    expect(applyConcert(s, R, p, { products: PRODUCTS })).toBe(true);
+    expect(applyConcert(s, R, p, { products: PRODUCTS })).toBe(false);
     const h = s.concert!.history; expect(h).toHaveLength(1);
     expect(s.company.balance).toBe(bal + h[0]!.companyNet);
     expect(s.group.fandom).toBe(68); expect(s.group.opinion).toBe(52);
     s.members.forEach((m, i) => expect(m.state.stamina).toBe(Math.max(0, sta[i]! - 15)));
     expect(s.concert!.plan).toBeUndefined();
-    expect(s.costumes!.worn).toHaveLength(s.members.length);
+    expect(s.costumes!.worn).toHaveLength(3); // 무대에 선 멤버만
+    expect(wearCount(s, ids[3]!, 'c1')).toBe(0);
   });
   it('저장 왕복', () => {
     const s = game(); s.group.fandom = 65; const p = plan(); setPlan(s, p); applyConcert(s, R, p);
@@ -214,5 +239,55 @@ describe('장부 반영 · 저장', () => {
     const s = game(); const before = JSON.stringify(s);
     openTiers(s, R); sellThrough(s, R, plan()); settleConcert(s, R, plan()); flopChoices(s, R, plan()); stageSkew(s, plan());
     expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('13 실제 좌석 · 의상값 · 적자 · 졸업 공연과 분리', () => {
+  it('수입은 실제 팔린 좌석(정수) 기준', () => {
+    const s = game(); s.group.fandom = 65;
+    const r = settleConcert(s, R, plan());
+    const t = C.tiers[0]!;
+    expect(Number.isInteger(r.seatsSold)).toBe(true);
+    expect(r.seats).toBe(t.seats);
+    expect(r.seatsSold).toBe(Math.round(t.seats * r.sell));
+    const mul = C.price.normal.revenue;
+    expect(r.revenue).toBe(Math.round(r.seatsSold * (t.revenue / t.seats) * mul));
+    const tour = settleConcert(s, R, plan({ tier: 5, cities: 3 }));
+    expect(tour.seats).toBe(C.tiers[4]!.seats * 3);
+  });
+  it('의상값: 이미 낸 의상은 0, 못 낸 의상은 첫 결산에서 한 번만', () => {
+    const s = withSong(game()); s.group.fandom = 65;
+    const members = [{ song: 'title:100', members: [s.members[0]!.id] }];
+    grantCostume(s, PRODUCTS, 'c1', 1); // billed
+    const paid = settleConcert(s, R, plan({ costume: 'c1', setlist: members }));
+    expect(paid.cost.costume).toBe(0);
+    expect(paid.cost.total).toBe(settleConcert(s, R, plan({ setlist: members })).cost.total);
+    s.costumes!.owned[0]!.billed = false;
+    const due = settleConcert(s, R, plan({ costume: 'c1', setlist: members }));
+    expect(due.cost.costume).toBe(500000);
+    expect(due.cost.total).toBe(paid.cost.total + 500000);
+    expect(due.profit).toBe(paid.profit - 500000);
+    const bal = s.company.balance;
+    applyConcert(s, R, plan({ costume: 'c1', setlist: members }), { products: PRODUCTS });
+    expect(s.company.balance).toBe(bal + due.companyNet);
+    expect(settleConcert(s, R, plan({ day: 900, costume: 'c1', setlist: members })).cost.costume).toBe(0); // 두 번째 공연엔 없음
+  });
+  it('적자를 그대로 장부에 반영(바닥 없음)', () => {
+    const s = game(); s.group.fandom = 40; s.group.opinion = 30;
+    const p = plan({ day: 777 });
+    const r = settleConcert(s, R, p);
+    expect(r.profit).toBeLessThan(0);
+    expect(r.companyNet).toBe(r.profit);
+    const bal = s.company.balance;
+    applyConcert(s, R, p);
+    expect(s.company.balance).toBe(bal + r.profit);
+    expect(ownedCostumes(s)).toEqual([]);
+  });
+  it('졸업 공연 상태와 섞이지 않음', () => {
+    const s = game(); s.group.fandom = 65;
+    const gl = JSON.stringify(s.groupLevel ?? null);
+    applyConcert(s, R, plan());
+    expect(JSON.stringify(s.groupLevel ?? null)).toBe(gl);
+    expect(Object.keys(s.concert!).sort()).toEqual(['history']);
   });
 });

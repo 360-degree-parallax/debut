@@ -1,12 +1,21 @@
-// 26 의상 컬렉션(엔진만). 목록은 데이터에서 만든다: 연습복 + 앨범 보드 visual 줄의 컴백 무대 의상. 새 그림 · 상품 · 글을 만들지 않는다(costume-guard.ts는 그대로).
-// 가진 의상은 따로 저장하지 않고 팀 앨범 기록(team.plans)에서 읽는다. 새로 저장하는 것은 착용 기록뿐. 화면 · 브라우저 API 없음.
-import { visuals } from './album-board';
+// 26 의상 컬렉션(엔진만). 실제 의상 id(상품 데이터)와 무대 당일 착용 정보가 함께 있을 때만 보유 · 착용으로 기록한다.
+// 앨범 보드 visual의 outfit 글(설명)로는 보유 · 착용을 만들지 않는다. 지금은 승인된 상품이 없어 보유는 빈 목록이다.
+// 상품 데이터는 호출하는 쪽이 넘긴다(승인 조건은 costume-guard와 같음: approved && artMatched). ui를 불러오지 않는다. 화면 · 브라우저 API 없음.
 import type { Rules } from './config';
 import type { GameState } from './model';
 
 export type WearStage = 'show' | 'concert' | 'shoot';
+const STAGES: readonly WearStage[] = ['show', 'concert', 'shoot'];
+/** 상품 데이터 한 줄(ui/costume-guard.ts의 CostumeProduct와 같은 꼴 + 값). */
+export interface CostumeProduct { id: string; member: string; artMatched?: boolean; approved?: boolean; price?: number }
+export interface OwnedCostume {
+  id: string; day: number;
+  /** 값(가안, 상품 데이터에서 복사) */ price?: number;
+  /** 값을 이미 냈나(구매 흐름이 냈으면 true, 콘서트 결산이 처음 한 번만 낼 것이면 false) */ billed: boolean;
+}
 export interface WearEntry { day: number; member: string; costume: string; stage: WearStage }
 export interface CostumeState {
+  owned: OwnedCostume[];
   worn: WearEntry[];
   /** 접은 옛 기록: `멤버|의상` → 횟수 */
   tally: Record<string, number>;
@@ -15,33 +24,38 @@ export interface CostumeState {
 }
 export interface CostumeRules { setMin: number; logCap: number; foldKeep: number }
 
-export const TRAINING = 'training';
-export const stageCostumeId = (visual: string) => `stage:${visual}`;
-
-export interface CostumeDef { id: string; kind: 'training' | 'stage'; visual?: string }
-/** 목록 전체: 연습복 + 앨범 보드 visual마다 한 벌. */
-export const CATALOG: readonly CostumeDef[] = [
-  { id: TRAINING, kind: 'training' },
-  ...visuals.map((v) => ({ id: stageCostumeId(v.visual), kind: 'stage' as const, visual: v.visual })),
-];
-export const isCostume = (id: string) => CATALOG.some((c) => c.id === id);
+/** costume-guard와 같은 조건: 승인되고 원화 대조까지 끝난 상품만. */
+export const isEligible = (p: CostumeProduct): boolean => p.approved === true && p.artMatched === true;
+export const eligibleProducts = (products: readonly CostumeProduct[]): CostumeProduct[] => products.filter(isEligible);
+export const productOf = (products: readonly CostumeProduct[], id: string): CostumeProduct | undefined => eligibleProducts(products).find((p) => p.id === id);
+/** 실제 의상 id인가(승인 상품 목록 기준). */
+export const isCostume = (id: string, products: readonly CostumeProduct[]): boolean => !!productOf(products, id);
 
 export function ensureCostumes(s: GameState): CostumeState {
-  return (s.costumes ??= { worn: [], tally: {} });
+  const c = (s.costumes ??= { owned: [], worn: [], tally: {} });
+  c.owned ??= []; // 옛 저장(owned 없음)
+  return c;
 }
 
-/** 가진 의상: 연습복 + 팀 앨범 기록에 나온 컴백 의상(저장 칸 없이 읽음). */
-export function ownedCostumes(s: GameState): string[] {
-  const out = new Set<string>([TRAINING]);
-  for (const p of s.team?.plans ?? []) {
-    const id = p.album ? stageCostumeId(p.album.visual) : '';
-    if (isCostume(id)) out.add(id);
-  }
-  for (const r of s.activity?.records ?? []) {
-    const id = r.albumPlan ? stageCostumeId(r.albumPlan.visual) : '';
-    if (isCostume(id)) out.add(id);
-  }
-  return CATALOG.filter((c) => out.has(c.id)).map((c) => c.id);
+/** 가진 의상 id. 실제 의상을 들인 적이 없으면 빈 목록. 읽기만 함. */
+export const ownedCostumes = (s: GameState): string[] => (s.costumes?.owned ?? []).map((o) => o.id);
+export const ownsCostume = (s: GameState, id: string): boolean => ownedCostumes(s).includes(id);
+
+/** 의상 들이기(구매 · 지급이 끝난 뒤 부름). 승인 상품이 아니면 false, 이미 있으면 false. billed 기본 true = 값은 이미 냈음. */
+export function grantCostume(s: GameState, products: readonly CostumeProduct[], id: string, day: number, opts: { billed?: boolean } = {}): boolean {
+  const p = productOf(products, id);
+  if (!p || !Number.isInteger(day) || ownsCostume(s, id)) return false;
+  ensureCostumes(s).owned.push({ id, day, ...(p.price !== undefined ? { price: p.price } : {}), billed: opts.billed ?? true });
+  return true;
+}
+/** 아직 값을 안 낸 의상의 값(콘서트 결산이 한 번만 더함). */
+export const unbilledCost = (s: GameState, id: string): number => {
+  const o = s.costumes?.owned.find((x) => x.id === id);
+  return o && !o.billed ? o.price ?? 0 : 0;
+};
+export function markBilled(s: GameState, id: string): void {
+  const o = s.costumes?.owned.find((x) => x.id === id);
+  if (o) o.billed = true;
 }
 
 const key = (member: string, costume: string) => `${member}|${costume}`;
@@ -65,27 +79,23 @@ function fold(c: CostumeState, R: Rules): void {
   c.worn = c.worn.slice(cut);
 }
 
-/** 착용 기록 한 줄. 같은 날 · 멤버 · 의상 · 무대 종류는 한 번만(다시 불러도 같음). 새로 남겼으면 true. */
-export function recordWear(s: GameState, R: Rules, e: WearEntry): boolean {
-  if (!isCostume(e.costume) || !s.members.some((m) => m.id === e.member)) return false;
+/**
+ * 착용 기록 한 줄. 필요한 것: 실제(승인) 의상 id · 이미 가진 의상 · 있는 멤버 · 무대 당일(day, 오늘 이전) · 무대 종류.
+ * 같은 날 · 멤버 · 의상 · 무대 종류는 한 번만. 새로 남겼으면 true. 흐름에서 자동으로 부르지 않음(화면 · 무대 흐름이 사실을 넘길 때만).
+ */
+export function recordWear(s: GameState, R: Rules, e: WearEntry, products: readonly CostumeProduct[]): boolean {
+  if (!isCostume(e.costume, products) || !ownsCostume(s, e.costume) || !s.members.some((m) => m.id === e.member)) return false;
+  if (!Number.isInteger(e.day) || e.day > s.day || !STAGES.includes(e.stage)) return false;
   const c = ensureCostumes(s);
   if (c.foldedDay !== undefined && e.day < c.foldedDay) return false;
   if (c.worn.some((w) => w.day === e.day && w.member === e.member && w.costume === e.costume && w.stage === e.stage)) return false;
-  c.worn.push({ ...e });
+  c.worn.push({ day: e.day, member: e.member, costume: e.costume, stage: e.stage });
   fold(c, R);
   return true;
 }
 
-/** 컴백 무대 훅(기록만): 이번 컴백 앨범의 의상을 멤버 전원이 입은 것으로. 다른 값은 건드리지 않음. */
-export function recordComebackWear(s: GameState, R: Rules, comeback: number | null | undefined): void {
-  if (comeback == null) return;
-  const visual = s.team?.plans.find((p) => p.comeback === comeback)?.album?.visual;
-  if (!visual) return;
-  for (const m of s.members) recordWear(s, R, { day: s.day, member: m.id, costume: stageCostumeId(visual), stage: 'show' });
-}
-
-/** 세트 완성: 모든 멤버가 같은 의상을 setMin번 이상 입음. */
+/** 세트 완성(가안): 모든 멤버가 같은 의상을 setMin번 이상 입음. 확정 전이라 보상 · 흐름에 연결하지 않음. */
 export const setComplete = (s: GameState, R: Rules, costume: string): boolean =>
-  isCostume(costume) && s.members.length > 0 && s.members.every((m) => wearCount(s, m.id, costume) >= R.costumes.setMin);
+  s.members.length > 0 && s.members.every((m) => wearCount(s, m.id, costume) >= R.costumes.setMin);
 
-export const completedSets = (s: GameState, R: Rules): string[] => CATALOG.filter((c) => setComplete(s, R, c.id)).map((c) => c.id);
+export const completedSets = (s: GameState, R: Rules): string[] => ownedCostumes(s).filter((id) => setComplete(s, R, id));
