@@ -32,9 +32,9 @@
 .op-book .rv-schedule+.op-empty{display:none}
 .wrap.app .studio .wac{font-family:var(--font-ko);color:var(--fl-plum)}
 .wrap.app .studio .wac .ac-link,.wrap.app .studio .wm-change,.wrap.app .studio .ux-plan>summary{min-height:44px}
-.wrap.app .studio .op-live{background:#231937;border-radius:12px;padding:8px;gap:8px;--orange:var(--fl-lilac)}
-.wrap.app .op-live .wk-grid .wg-row button{background:#3b2f55;color:var(--fl-pearl);border:1px solid #ffffff28}
-.wrap.app .op-live .wk-grid .wg-row.current b{color:var(--fl-mint)}
+.wrap.app .studio .op-live{background:var(--clear-head);border-radius:12px;padding:8px;gap:8px;--orange:var(--fl-violet)}
+.wrap.app .op-live .wk-grid .wg-row button{background:white;color:var(--fl-plum);border:var(--fl-surface-edge)}
+.wrap.app .op-live .wk-grid .wg-row.current b{color:white}
 .wrap.app .op-live .wk-actions button:not(:disabled){background:var(--fl-violet);color:white}
 @media(min-width:600px) and (max-height:540px){
  .wrap.app .h6 .h6-room{height:165px;min-height:165px}
