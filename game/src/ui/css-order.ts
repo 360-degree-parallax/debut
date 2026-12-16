@@ -1,7 +1,6 @@
 // CSS 덮는 순서를 한곳에 고정. Vite는 CSS를 한 파일로 합칠 때 처음 import된 순서대로 붙임.
 // 화면을 늦게 받게(lazy) 나눠도 덮는 순서가 바뀌지 않게, 모든 CSS를 여기서 예전 순서대로 먼저 부른다.
 // 새 CSS 파일을 만들면 여기에도 넣는다(빠지면 tests/css-order.test.ts가 알려 줌).
-import './fanlight-tokens.css';
 import './pulse/album.css';
 import './homebits.css';
 import './duo.css';
