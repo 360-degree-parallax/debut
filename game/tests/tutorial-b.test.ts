@@ -124,7 +124,7 @@ it('장면 속 시점과 대상을 따라 말높이가 바뀐다',()=>{
  expect(read('d1.meet',old)).toContain('드라마 잘 봤어요.');
  expect(read('d1.meet')).not.toContain('드라마 잘 봤');
  expect(read('b.drama')).toMatch(/드라마 잘 봤어\. .*난 재하\./);
- expect(read('d4.morning')).toMatch(/승재 형.*잠시만요.*감사합니다/);
- expect(read('d4.group')).toContain('아무것도 아니야');
- expect(practiceLog(0,'나','yes').some(l=>l.text.endsWith('키워 줘.'))).toBe(true);
+ expect(read('d4.morning')).toMatch(/승재 형.*잠깐만.*감사합니다/);
+ expect(read('d4.group')).toContain('아무것도 아니에요');
+ expect(practiceLog(0,'나','yes').some(l=>l.text.endsWith('키워 주세요.'))).toBe(true);
 });

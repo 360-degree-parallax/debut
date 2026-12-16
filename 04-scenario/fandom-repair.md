@@ -18,7 +18,7 @@
 
 ## 집필과 통독
 
-[집필 바이블](scenario-writing-bible.md)의 DAY 4 B안, DAY 1 삼각대와 휴대폰, DAY 2 두 번째 출근과 거울 연습, [첫 팀 화법](first-team-voice-v5.1.md) §02의 식당 사건 뒤 사과, §05~09, [인물 관계](first-team-character-bible.json)를 대조했다. [준익 DB 관계](../research-db/chars/relations-junik.csv)와 [사건](../research-db/chars/events-junik.csv)에서는 팬에게 보이는 반응을 당사자가 의식하는 맥락만 참고했다.
+[집필 바이블](scenario-writing-bible.md)의 DAY 4 B안, DAY 1 삼각대와 휴대폰, DAY 2 두 번째 출근과 거울 연습, [첫 팀 화법](first-team-character-bible.md#voice) §02의 식당 사건 뒤 사과, §05~09, [인물 관계](first-team-character-bible.json)를 대조했다. [준익 DB 관계](../research-db/chars/relations-junik.csv)와 [사건](../research-db/chars/events-junik.csv)에서는 팬에게 보이는 반응을 당사자가 의식하는 맥락만 참고했다.
 
 - 승재는 S05처럼 상대가 어디까지 볼지가 궁금하다. 두 편집안 중 마음에 드는 쪽에 ‘이거 말고요’라는 이름을 붙였다.
 - 태건은 T18에서 매니저도 나온 사진을 찾는다. 어제 같이 못 찍어서 서운했냐고 확인하는 대신 삼각대를 다 접은 뒤 누구의 폰으로 찍을지 남겼다.

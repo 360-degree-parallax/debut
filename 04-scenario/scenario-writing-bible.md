@@ -18,7 +18,7 @@
 
 1. **1화와 2화에서 문장의 호흡을 먼저 읽는다.** [첫 출근 원고](../game/data/tutorial-scenes.json)의 첫날 장면과 [1일차 연습](../game/data/day1-practice.json), [두 번째 출근 확정 원고](day2-approved.md)와 [2일차 연습](../game/data/day2-practice.json)을 함께 본다. 작가가 쓴 시나리오가 매니저의 어휘와 시점, 묘사 밀도의 기준이다. 분기 한쪽에서만 들은 말을 모두가 아는 사실처럼 쓰지 않는다.
 2. **준익 DB에서 사람과 업계의 구체적인 사정을 찾는다.** [인물 카드](../research-db/chars/cards/junik.jsonl) · [관계](../research-db/chars/relations-junik.csv) · [사건](../research-db/chars/events-junik.csv) · [RES-053 §6](../01-market-research/res-053-junik-ip.md) · [RES-059](../01-market-research/res-059-junik-notes.md) · [RES-078](../01-market-research/res-078-junik-notes.md). 한 사람이 누구 앞에서 말을 바꾸는지, 당사자와 팬이 같은 일을 얼마나 다르게 보는지 살핀다. DB에는 조사와 리뷰가 섞여 있다. 원작의 대사나 고유 사건을 옮기거나 조사자의 해석을 원문으로 인용하지 않는다.
-3. **우리 인물과 채널에 맞춘다.** [4인 캐릭터 바이블](first-team-character-bible.md)에서 관계를, [화법 매뉴얼](first-team-voice-v5.1.md)에서 상대별 호칭과 말끝을 확인한다. [PULSE 바이블](first-team-pulse-bible.md)은 멤버가 직접 올리는 공개 글에 적용한다. 아래 목격담은 일반 이용자가 쓴 익명 글이다.
+3. **우리 인물과 채널에 맞춘다.** [4인 캐릭터 바이블](first-team-character-bible.md)에서 관계를, [화법 매뉴얼](first-team-character-bible.md#voice)에서 상대별 호칭과 말끝을 확인한다. [PULSE 바이블](first-team-pulse-bible.md)은 멤버가 직접 올리는 공개 글에 적용한다. 아래 목격담은 일반 이용자가 쓴 익명 글이다.
 
 ## 장면 설계
 
@@ -217,7 +217,7 @@ DAY 3~7의 기준은 [게임 장면 원문](../game/data/tutorial-scenes.json)�
 
 - 전날 일을 먼저 한 번 꺼낸다. DAY 1 준희를 따로 찍었다면 영상을 같이 보자고 한다. 발을 짚어 준 경로에서는 오늘 오른발도 봐 달라고 한다. [둘째 날 연습](../game/data/day2-practice.json)에서 나오는 열세 번째 영상과 웃음소리는 미리 말하지 않는다. 선택 기록이 없으면 공통 대화로 간다.
 - 촬영 기준은 선택한 다음 날에만, 단체 영상은 실제로 남았을 때만 언급한다. 다섯 명의 사진, 준희의 타이머 사진, 승재의 두 줄은 전날 약속을 지킨 뒤 당사자가 말을 건다. 취소·미이행은 결과를 추정하지 않는다.
-- 매니저에게 건네는 네 사람의 말은 기존 관계 단계 0, 1, 2 이상으로 나눈다. 둘 사이의 말은 [대면 호칭표](first-team-voice-v5.1.md)와 여섯 조합의 현재 관계를 따른다. 예컨대 준희가 태건에게 옆에서 같이 해 달라고 할 때와 누가 먼저 틀리는지 해 보자고 할 때 모두 형이라 부른다. 관계 판정과 획득 점수는 말하지 않는다.
+- 매니저에게 건네는 네 사람의 말은 기존 관계 단계 0, 1, 2 이상으로 나눈다. 둘 사이의 말은 [대면 호칭표](first-team-character-bible.md#voice)와 여섯 조합의 현재 관계를 따른다. 예컨대 준희가 태건에게 옆에서 같이 해 달라고 할 때와 누가 먼저 틀리는지 해 보자고 할 때 모두 형이라 부른다. 관계 판정과 획득 점수는 말하지 않는다.
 - 도트를 누르면 그 멤버가 매니저에게 말한다. 말풍선을 누르면 대화로 돌아간다. 읽는 동안 관계나 기억을 수정하지 않는다. 5.5초 자동 전환은 숨김 상태와 시트에서 쉬고 모션 줄이기에서는 직접 넘긴다.
 
 <a id="first-week-continuity"></a>
