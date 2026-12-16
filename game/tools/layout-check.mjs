@@ -154,7 +154,8 @@ async function dev(page, label) {
   const dock = page.locator('details.devdock');
   if (!(await dock.evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
   await page.getByRole('button', { name: label }).first().click();
-  await page.locator('.devdock > summary').click();
+  // 전화가 top layer로 열리면 뒤쪽 메뉴를 누르지 않고 검사 도구 자체를 접는다.
+  await dock.evaluate(el=>{ el.open=false; });
   await page.waitForTimeout(120);
 }
 
@@ -171,6 +172,22 @@ async function openNote(page) {
 async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .wr-top button:first-child';
+async function hearCall(page) {
+  for(let i=0;i<60;i++){
+    const next=page.locator('[data-phone=next]');
+    if(!await next.count())return;
+    await next.click();
+  }
+  throw Error('전화 발화가 끝나지 않음');
+}
+async function finishCall(page) {
+  if(await page.locator('[data-phone=answer]').count()) await page.locator('[data-phone=answer]').click();
+  await hearCall(page);
+  for(const id of ['end','choice','send','close']){
+    const button=page.locator('[data-phone='+id+']').first();
+    if(await button.count())await button.click();
+  }
+}
 async function homeBack(page) {
   if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
@@ -750,17 +767,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (!(await page.locator('.call-modal').count())) errs.push('DAY 2 LINK: 승재 전화가 안 울림');
         else {
           await rec('DAY 2 전화 울림(승재가 걸어 옴)');
-          if ((await page.locator('.call-acts button').count()) !== 1) errs.push('DAY 2 전화 울림: 받기 버튼만 있어야 함');
-          await inView('DAY 2 전화 울림', '.call-acts .primary');
-          await page.locator('.call-acts .primary').click();
+          if ((await page.locator('.ph-actions button').count()) !== 1) errs.push('DAY 2 전화 울림: 받기 버튼만 있어야 함');
+          await inView('DAY 2 전화 울림', '[data-phone=answer]');
+          await page.locator('[data-phone=answer]').click();
           await page.waitForTimeout(150);
         }
       }
       if (!(await page.locator('.call-modal').count())) errs.push(`DAY 2 LINK(${pick}): 통화 화면이 안 뜸`);
       else {
         await rec(`DAY 2 통화 중(${pick})`);
-        await inView('DAY 2 통화 중', '.call-acts .chat-opt');
-        await page.locator('.call-acts .chat-opt').first().click();
+        await hearCall(page);
+        await inView('DAY 2 통화 중', '[data-phone=end]');
+        await page.locator('[data-phone=end]').click();
         await page.waitForTimeout(150);
         if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
         // 데스크톱은 비활성 방도 옆에 남는다. 실제 선택된 탭의 복귀 동작을 확인한다.
@@ -1057,7 +1075,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await rec('첫 손패(DAY 2)');
   const closeUrgent = async () => {
-    for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
+    for (let i = 0; i < 20; i++) {
+      if(await page.locator('.call-modal').count()){
+        if(await page.locator('[data-phone=decline]').count()) await page.locator('[data-phone=decline]').click();
+        else await finishCall(page);
+        continue;
+      }
+      if(!(await page.locator('.modal:not(.wide)').count()))break;
       await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
       const ok = page.locator('.modal button.primary');
@@ -1664,16 +1688,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&seed=12345&vigorblock');
     await page.waitForTimeout(250);
     for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
-      if (await page.locator('.call-modal .call-acts .ghost').count()) { await page.locator('.call-modal .call-acts .ghost').first().click(); await page.waitForTimeout(120); continue; }
-      if (await page.locator('.call-modal .chat-opt').count()) { await page.locator('.call-modal .chat-opt').first().click(); await page.waitForTimeout(120); continue; } // 받은 채로 저장된 통화는 답 하나로 끝냄
+      if (await page.locator('[data-phone=decline]').count()) { await page.locator('[data-phone=decline]').first().click(); await page.waitForTimeout(120); continue; }
+      if (await page.locator('.call-modal').count()) { await finishCall(page); await page.waitForTimeout(120); continue; } // 받은 채로 저장된 통화는 답 하나로 끝냄
       if (i >= 3) break;
       await page.waitForTimeout(200);
     }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 있으면 정리
-    // 전화창(.modal.call-modal, 예: 「남도하 전화」)이 아래 버튼을 덮으면 누르기가 시간 초과 — 안 받기(울리는 중) · 통화 끝내기(통화 중) 뒤에 누름(검사 스크립트만 고침)
-    for (let i = 0; i < 4 && (await page.locator('.modal.call-modal').count()); i++) {
-      const decline = page.locator('.call-modal .call-acts .ghost');
-      if (await decline.count()) await decline.first().click(); else await page.locator('.call-modal .call-acts .chat-opt, .call-modal .call-acts button').first().click();
+    // 전화창(.call-modal, 예: 「남도하 전화」)이 아래 버튼을 덮으면 누르기가 시간 초과 — 안 받기(울리는 중) · 통화 끝내기(통화 중) 뒤에 누름(검사 스크립트만 고침)
+    for (let i = 0; i < 4 && (await page.locator('.call-modal').count()); i++) {
+      const decline = page.locator('[data-phone=decline]');
+      if (await decline.count()) await decline.first().click(); else await finishCall(page);
       await page.waitForTimeout(150);
     }
     if (await page.locator('.wf-night .mainbtn.go').count()) {
@@ -2153,11 +2177,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '전화 걸려 오게(채팅 시험)');
   await page.waitForTimeout(350);
   await rec(await page.locator('.call-modal').count() ? '전화 창' : '전화 창(안 열림)');
-  if (await page.locator('.call-acts button.primary').count()) {
-    await page.locator('.call-acts button.primary').click();
+  if (!await page.locator('[data-phone=answer]').count()) errs.push('시험 전화 받기 버튼이 없음');
+  else {
+    await page.locator('[data-phone=answer]').click();
     await page.waitForTimeout(350);
-    await rec(await page.locator('.call-lines').count() ? '통화 중' : '통화 중(안 열림)');
-    await page.locator('.call-acts .chat-opt').first().click();
+    if(!await page.locator('.ph-line').isVisible()) errs.push('수신 후 전화 대사가 보이지 않음');
+    await rec(await page.locator('.ph-line').count() ? '통화 중' : '통화 중(안 열림)');
+    await finishCall(page);
+    if(await page.locator('.call-modal').count())errs.push('답변 후 통화가 남음');
     await page.waitForTimeout(80);
   }
   // 떠난 멤버 근황(DEC-098): 개발자 시험으로 소식 + 바깥 인물 톡 → 그 방(답 셋)

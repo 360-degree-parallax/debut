@@ -69,6 +69,7 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
   );
 }
 
+import {question,questionId,planOf,workAction,workLine} from '../core/call-work';
 export function Post({ s, run, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
   const [view, setView] = useState<View>({ t: 'list' });
   const list = useRef<HTMLUListElement>(null);
@@ -112,6 +113,21 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   if (view.t !== 'list') {
     const row = rows.find((r) => r.id === view.id);
     const id = view.id;
+    const w=question(s);
+    if(id===questionId&&row&&w){
+      const phase=planOf(s,w);
+      return <Shell title={row.title} onBack={toList} foot={
+        phase==='draft'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
+        phase==='declined'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
+        <section class="op-book"><article><small>남도하　/　촬영 질문지</small><h3>{workLine(s,w)}</h3>
+          <p>수신 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
+          {phase==='draft'&&<p>통화 당일에 질문지 편성이 마감돼요. 이후에는 현장에서 소개 순서를 조율할 수 있어요.</p>}
+          {phase==='sent'&&<p>내일 회신이 도착해요.</p>}
+          {phase==='first'&&<p>변경 확정 · 단체 인사 → 도하 재연</p>}
+          {phase==='relay'&&<p>도하 재연 → 멤버 소개</p>}
+        </article></section>
+      </Shell>;
+    }
     if (row?.state === 'need' && id.startsWith('rv:')) {
       return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
     }

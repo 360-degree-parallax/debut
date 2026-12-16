@@ -36,6 +36,9 @@ export interface ChatThread {
 }
 
 export interface ChatCall {
+  cursor?:number;
+  receipt?:boolean;
+  seconds?:number;
   id: string;
   member: string;
   script: string;

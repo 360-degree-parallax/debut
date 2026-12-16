@@ -20,7 +20,7 @@ import {FirstNight} from './TutScene';
 import {vocalRequest,acceptVocal} from '../core/weekly-link';
 import { rewardHint } from '../core/points';
 import { isTutCall } from '../core/tutscene';
-import { SignalIcon } from './SignalIcon';
+
 // 채팅 탭(LINK, DEC-084 · 086 · 088, con-05-chat §6): 방 목록 → 방 안 말풍선 · 답 고르기 · 「먼저 보내기」(멤버 방 안, DEC-099) · 걸려 온 전화.
 // 선택지마다 효과 한 줄(DEC-099, 글은 core/hint.ts).
 // 화면은 엔진(core/chat.ts) 상태를 읽고 act.chat만 부른다. 숨김 값(관계 숫자 · 기질 · 화법)은 쓰지 않음 — 타자 속도(ms)만 연출에 씀.
@@ -29,18 +29,15 @@ import { featureOpen, unlockDay } from '../core/opening';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  CHAT, invitedGroup, arrived, callDefOf, chatOpen, firstLeft, isClosed, liveCall, callOptions, profileOf, ringing, roomName, threadOptions, typingMs, unreadCount,
+  CHAT, invitedGroup, arrived, chatOpen, firstLeft, isClosed, profileOf, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
-import { callReplyHint, callSkill, firstChoices, optionHint, replyHint, replySkill } from '../core/hint';
+import { firstChoices, optionHint, replyHint, replySkill } from '../core/hint';
 import { Fx } from './Fx';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
-import { MemberFace, PreloadArt } from './Face';
-import { IllustOr } from './Illust';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
-import { faceSpec } from '../core/face';
 import './chat.css';
 import { Clock } from './num';
 import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
@@ -140,7 +137,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       {open && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
-          {roomName(s, later.member)}에게 다시 걸기로 했다.
+          {roomName(s, later.member)} · 다음 일정 시작 전까지
           <button onClick={() => run((x) => act.chat.answer(x))}>다시 걸기</button>
         </p>
       )}
@@ -177,6 +174,10 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   const out: Bubble[] = [];
   let folded = 0;
   for (const t of threads) {
+    if(t.kind==='call'&&t.status==='done'){
+      out.push({key:t.id+'#call',at:t.at,from:'system',text:'통화 기록',kind:'note',thread:t});
+      continue;
+    }
     const hideFrom = typing?.id === t.id ? t.lines.length - typing.hide : Infinity;
     const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
     if (isFolded) folded++;
@@ -495,6 +496,12 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
 }
 
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean }) {
+  if(b.thread?.kind==='call'&&b.thread.status==='done'){
+    const t=b.thread;
+    return <details class="ph-history"><summary><Clock min={t.at}/> 통화 기록　⌄</summary>
+      {t.lines.filter(l=>l.kind!=='note').map((l,i)=><p key={i}><b>{l.from==='manager'?'나':l.from==='system'?'':roomName(s,l.from)}</b>　{l.text}</p>)}
+    </details>;
+  }
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
   if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
@@ -541,35 +548,7 @@ function TypedText({ text, done }: { text: string; done?: () => void }) {
   );
 }
 
-/** 걸려 온 전화(밤 · 위기에만, 하루 최대 1통): 도트 얼굴 + 짧은 대화 + 받기 / 나중에 걸기 / 안 받기. 다른 창이 없을 때만 뜸. */
-export function IncomingCall({ s, run, onEnd }: { s: GameState; run: Run; onEnd?: (room: string) => void }) {
-  const ring = ringing(s);
-  const live = liveCall(s);
-  const c = live ?? ring;
-  if (!c) return null;
-  const def = callDefOf(c.script);
-  const name = roomName(s, c.member);
-  const t = live ? s.chat?.threads.find((x) => x.id === live.thread) : undefined;
-  const scripted = isTutCall(c.script); // 첫 주 대본 전화(DAY 2 승재): 받기만 · 끝나면 그 방으로
-  return (
-    <div class="modal call-modal" role="dialog" aria-modal="true" aria-label={`${name} 전화`}>
-      <div class="modal-card call-card">
-        {ring && <PreloadArt src={faceSpec(c.member, def?.face ?? 'flat').portrait} />}
-        <div class="call-face"><IllustOr id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} className="call-illust" fallback={<MemberFace id={c.member} mood={live ? def?.face ?? 'flat' : 'flat'} size={96} />} /></div>
-        <p class="call-name"><b>{name}</b><span><SignalIcon name={live ? 'call-active' : 'call-incoming'} />{live ? '통화 중'  : c.urgent ? '전화가 온다 · 급한 듯하다' : '전화가 온다'}</span></p>
-        {t && <div class="call-lines">{t.lines.filter((l) => l.kind !== 'note').map((l, i) => <p key={i} class={l.from === 'manager' ? 'me' : ''}>{l.text}</p>)}</div>}
-        <div class="call-acts">
-          {ring && <>
-            <button class="primary" onClick={() => run((x) => act.chat.answer(x))}>받기</button>
-            {!scripted && <button onClick={() => run((x) => act.chat.later(x))}>나중에 걸기</button>}
-            {!scripted && <button class="ghost" onClick={() => run((x) => act.chat.decline(x))}>안 받기</button>}
-          </>}
-          {live && callOptions(s, R).map((o) => <button key={o.id} class="chat-opt" onClick={() => { run((x) => act.chat.callChoose(x, o.id)); if (scripted) onEnd?.(c.member); }}>{o.label}<Fx text={callReplyHint(s, o.id, R)} /><SkillTag text={callSkill(s, o.id, R)} /></button>)}
-        </div>
-      </div>
-    </div>
-  );
-}
+export {IncomingCall} from './Call';
 
 /** 수첩 '들은 것': 멤버 · 바깥 인물 · 잡연락이 흘린 조각(교차 언급). 최근 것부터. */
 export function HeardNotes({ s }: { s: GameState }) {
