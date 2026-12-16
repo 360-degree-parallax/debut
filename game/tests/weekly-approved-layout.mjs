@@ -12,7 +12,7 @@ const url=process.argv[2]??'http://127.0.0.1:5174/';
 const shots=process.env.WEEKLY_SHOTS;
 if(shots)await mkdir(shots,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
-const viewports=process.env.WEEKLY_SIZE?[process.env.WEEKLY_SIZE.split('x').map(Number)]:[[667,375],[844,390],[1363,800]];
+const viewports=process.env.WEEKLY_SIZE?[process.env.WEEKLY_SIZE.split('x').map(Number)]:[[734,373],[667,375],[844,390],[1363,800]];
 async function seed(page,kind){
  await page.goto(new URL('/__weekly_seed__',url).href);
  await page.evaluate(async kind=>{
@@ -63,6 +63,11 @@ async function seed(page,kind){
  },kind);
  await page.goto(new URL('?dev&seed=1234',url).href);
  await page.addStyleTag({content:'.devdock{display:none!important}'});
+ // The mobile frame can already exclude the notch while CSS reserves its safe area.
+ if(page.viewportSize().width===734)await page.addStyleTag({content:`
+   .wrap.app:not(.solo-wrap){padding-inline:59px!important}
+   .wrap.app>nav.mtabs{padding-bottom:21px!important}
+ `});
  await page.evaluate(()=>document.fonts.ready);
 }
 async function calendar(page){
@@ -72,6 +77,45 @@ async function calendar(page){
   else await page.getByText('주간 일정',{exact:true}).first().click();
  }
  await page.locator('.week-a-overview:visible').waitFor();
+}
+async function checkSlots(page){
+ const grid=page.locator('.week-a-overview:visible');
+ assert.equal(await grid.locator('.wa-slot').count(),10);
+ assert.ok(await grid.evaluate(el=>{
+   const footer=el.querySelector('.wa-footer').getBoundingClientRect();
+   return [...el.querySelectorAll('.wa-slot')].every(slot=>{
+     const r=slot.getBoundingClientRect();
+     return r.height>=44 && r.bottom<=footer.top+1;
+   });
+ }),'all ten slots above footer');
+}
+async function dismissCall(page){
+ const later=page.getByRole('button',{name:'나중에 걸기'});
+ if(await later.waitFor({state:'visible',timeout:3000}).then(()=>true,()=>false)){
+   await later.click();await later.waitFor({state:'detached'});
+ }
+}
+async function checkNight(page,tag){
+ const root=page.locator('.ws-night-a:visible');
+ assert.equal(await root.locator('.ra-member').count(),4);
+ assert.ok(await root.locator('.ra-panel').evaluateAll(panels=>panels.every(p=>
+   p.scrollHeight<=p.clientHeight+1 && p.scrollWidth<=p.clientWidth+1
+ )),tag+' summary panels should fit without scrolling');
+ await root.locator('.ra-actions button').first().click();
+ const sheet=root.locator('dialog.ws-sheet[open]');
+ await sheet.evaluate(el=>el.scrollTop=el.scrollHeight);
+ const close=sheet.getByRole('button',{name:'닫기'});
+ assert.ok(await close.evaluate(el=>el.getBoundingClientRect().top>=el.closest('dialog').getBoundingClientRect().top-1),'close remains visible');
+ await close.click();
+ await root.locator('.ra-day-panel button.ra-line').last().click();
+ const detail=root.locator('.ra-detail:visible');
+ await detail.waitFor();
+ assert.ok(await detail.evaluate(el=>{
+   el.scrollTop=el.scrollHeight;
+   return el.getBoundingClientRect().bottom<=el.parentElement.querySelector('.ra-actions').getBoundingClientRect().top+1
+     && el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+ }),tag+' records clear of buttons');
+ await root.getByText('정산으로 돌아가기').click();
 }
 async function fit(page,root,label){
  const el=page.locator(root).first();
@@ -94,8 +138,16 @@ try{
   await page.route('**/__weekly_seed__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Weekly fixture</title>'}));
   try{
    await seed(page,'calendar');await calendar(page);
-   assert.equal(await page.locator('.week-a-overview .wa-slot').count(),10);
+   await checkSlots(page);
    await fit(page,'.week-a-overview',tag+'-calendar');
+   if(width===734){
+     await seed(page,'first');await calendar(page);await checkSlots(page);
+     await seed(page,'night');
+     await dismissCall(page);
+     await checkNight(page,tag);
+     assert.deepEqual(errors,[]);
+     continue;
+   }
    await page.locator('.week-a-overview .wa-slot.empty:enabled').first().click();
    await fit(page,'.ac-editor',tag+'-editor');
    const repeat=page.locator('.wk-repeat-open:visible').first();
@@ -125,13 +177,13 @@ try{
    await page.locator('.a2-choices').waitFor({state:'detached'});
    assert.equal(await page.locator('.a2-confirm').count(),0);
    await seed(page,'night');
-   const later=page.getByRole('button',{name:'나중에 걸기'});
-   if(await later.waitFor({state:'visible',timeout:2000}).then(()=>true,()=>false)){await later.click();await later.waitFor({state:'detached'});}
+   await dismissCall(page);
    await fit(page,'.ws-night-a',tag+'-night');
+   await checkNight(page,tag);
    await seed(page,'weekReview');await fit(page,'.rv-week-a:visible',tag+'-week-review');
    await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
    await seed(page,'first');await calendar(page);await fit(page,'.week-a-overview',tag+'-first-calendar');
-   assert.equal(await page.locator('.week-a-overview .wa-slot').count(),10);
+   await checkSlots(page);
    assert.deepEqual(errors,[]);
   }catch(e){
     console.error(tag,errors,e);
