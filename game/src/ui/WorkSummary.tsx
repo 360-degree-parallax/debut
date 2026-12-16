@@ -1,3 +1,5 @@
+import { useMemo } from 'preact/hooks';
+import { DiceFX } from './RevealFX';
 import { GrowthSheet } from './WeekGrowth';
 import {DormStoryBody} from './DormStoryArt';
 import { PracticeStill } from './StoryStill';
@@ -63,12 +65,16 @@ function Meter({label,from,to}:{label:ComponentChildren;from:number;to:number}) 
 }
 const cuts = [['C03','안무 영상'],['C02','숏폼 촬영'],['C01','비하인드']] as const;
 const image = (code:string)=>portraitUrl('activity-cards/'+code+'.webp');
+const rolled=new WeakSet<ResultCard>();
 export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultCard;run:Run;member:(id:string)=>void;history?:boolean}) {
   const top = useRef<HTMLElement>(null);
   useEffect(()=>{ if (!history) top.current?.closest('.pane-today')?.scrollTo(0,0); },[history]);
   const [cut,setCut]=useState(0);
   const [sheet,setSheet]=useState<'detail'|'saved'>();
   const start=useRef(0);
+  const [finished,setFinished]=useState<ResultCard>();
+  const first=useMemo(()=>!history && !rolled.has(c),[history,c]);
+  useEffect(()=>{ if(!history&&c.roll)rolled.add(c); },[history,c]);
   const kind=kindOf(c);
   if(!kind || !c.work)return null;
   const {before,after}=c.work;
@@ -94,6 +100,8 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
     return diffs.every(n=>n===diffs[0]) ? <Row label={'전원 '+label} value={diffs[0]!}/> :
       diffs.map((n,i)=><Row key={i} label={after.people[i]!.name+' '+label} value={n}/>);
   };
+  if(!history&&first&&c.roll&&finished!==c&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    return <DiceFX key={c.id} roll={c.roll} ms={c.strong?900:450} onDone={()=>setFinished(c)}/>;
   const lines = workLines(c);
   return <section ref={top} class="ws">
     <div class="ws-head"><small>{clock(c.minute)} 종료　·　{c.approach}</small><h2>{workKinds[kind]}</h2></div>
