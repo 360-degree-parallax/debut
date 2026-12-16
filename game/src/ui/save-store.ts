@@ -1,6 +1,7 @@
 // 브라우저 저장소와 게임 엔진 사이. 현재 기록을 먼저 확정하고 남는 공간만 백업에 쓴다.
 import { importSave, serialize } from '../core/save';
 import { SAVE_VERSION, type GameState } from '../core/model';
+import { decodeSlot, encodeSlot, slotCount, slotKey, validSlot, type SaveMeta } from '../core/save-slots';
 
 const main = 'debut-save';
 const recent = main + '-backup-1';
@@ -85,4 +86,57 @@ export function saveStore(storage: () => Slots = () => localStorage) {
     } catch { return failed; }
   }
   return { read, write, replace };
+}
+
+// ── 수동 슬롯(06). 자동 저장(메인 키 + 백업 2)과 키가 달라 서로 건드리지 않는다. ──
+export const slotNewer = '더 새 판 게임이 쓴 슬롯이라 덮어쓰지 않았어요.';
+export const slotBad = '슬롯 번호가 맞지 않아요.';
+export type SlotInfo =
+  | { index: number; status: 'empty' }
+  | { index: number; status: 'ok'; meta: SaveMeta; edited: boolean }
+  | { index: number; status: 'newer' | 'broken' };
+
+export function slotStore(storage: () => Slots = () => localStorage) {
+  const info = (index: number): SlotInfo => {
+    const raw = storage().getItem(slotKey(index));
+    if (raw === null) return { index, status: 'empty' };
+    const r = decodeSlot(raw);
+    return r.kind === 'ok' ? { index, status: 'ok', meta: r.meta, edited: r.edited } : { index, status: r.kind };
+  };
+  return {
+    list(): SlotInfo[] {
+      try { return Array.from({ length: slotCount() }, (_, i) => info(i + 1)); }
+      catch { return Array.from({ length: slotCount() }, (_, i) => ({ index: i + 1, status: 'broken' as const })); }
+    },
+    /** 쓰기. 더 새 판이 쓴 슬롯은 덮지 않음. 빈 글 = 성공, 아니면 안내 글. */
+    write(index: number, state: GameState): string {
+      if (!validSlot(index)) return slotBad;
+      try {
+        const db = storage();
+        const old = db.getItem(slotKey(index));
+        if (old !== null && decodeSlot(old).kind === 'newer') return slotNewer;
+        db.setItem(slotKey(index), encodeSlot(state));
+        return '';
+      } catch { return failed; }
+    },
+    read(index: number): { state: GameState | null; note: string } {
+      if (!validSlot(index)) return { state: null, note: slotBad };
+      try {
+        const raw = storage().getItem(slotKey(index));
+        if (raw === null) return { state: null, note: '' };
+        const r = decodeSlot(raw);
+        return r.kind === 'ok' ? { state: r.state, note: '' } : { state: null, note: r.kind === 'newer' ? slotNewer : blocked };
+      } catch { return { state: null, note: blocked }; }
+    },
+    delete(index: number): string {
+      if (!validSlot(index)) return slotBad;
+      try {
+        const db = storage();
+        const old = db.getItem(slotKey(index));
+        if (old !== null && decodeSlot(old).kind === 'newer') return slotNewer;
+        db.removeItem(slotKey(index));
+        return '';
+      } catch { return failed; }
+    },
+  };
 }

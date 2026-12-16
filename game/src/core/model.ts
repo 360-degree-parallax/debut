@@ -425,6 +425,12 @@ export interface GameState {
   fanEv?: FanEventState | null;
   /** DEC-131 목표 미리 알기 기록(signpost.ts): 인기 기록 · 예보 ↓ 이어진 날 · 모의 평가 · 큰 예산 저금 · 튜토리얼 홍보. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로 6, 옛 저장은 없는 채로 읽음) */
   signpost?: SignpostState | null;
+  /** 11 개인 활동 판정층(solo-career.ts): 화보 횟수 · 잡힌 개인 일 · 멤버별 노출 · 팀 부담. 광고 · 드라마 횟수는 processed에서 읽음(선택 칸 — 판 번호 그대로) */
+  soloCareer?: import('./solo-career').SoloState;
+  /** 14 매니저 커리어(manager-career.ts): 자리 · 월급 · 영향력 · 맡긴 일 · 이력(선택 칸 — 판 번호 그대로) */
+  career?: import('./manager-career').CareerState;
+  /** 15 회사 시설(company-growth.ts): 산 시설 · 유지비(선택 칸 — 판 번호 그대로) */
+  facilities?: import('./company-growth').Facility[];
 }
 
 /**
