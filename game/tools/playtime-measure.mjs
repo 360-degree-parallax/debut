@@ -149,8 +149,8 @@ for (let it = 0; it < 4000; it++) {
   try {
     if (await has('.modal:not(.wide) .opt:not([disabled])')) { await tap(page.locator('.modal .opt:not([disabled])'), '창 고르기'); acted = 'modal-opt'; }
     else if (await has('button.primary.wide')) { await tap(page.locator('button.primary.wide'), '보고 닫기'); acted = 'wide'; }
-    else if (await has('.call-modal .call-acts .primary')) { await tap(page.locator('.call-modal .call-acts .primary'), '전화 받기'); acted = 'call'; }
-    else if (await has('.call-modal .call-acts button')) { await tap(page.locator('.call-modal .call-acts .chat-opt, .call-modal .call-acts button'), '전화 끝'); acted = 'call2'; }
+    else if (await has('[data-phone=answer]')) { await tap(page.locator('[data-phone=answer]'), '전화 받기'); acted = 'call'; }
+    else if (await has('.call-modal .ph-actions button')) { await tap(page.locator('.call-modal .ph-actions button'), '전화 끝'); acted = 'call2'; }
     else if (await has('.vn .fw-next')) { await tap(page.locator('.vn .fw-next'), '다음'); acted = 'next'; }
     else if (await has('.t4-name input')) { await page.locator('.t4-name input').fill('시험팀'); await tap(page.locator('.t4-name input'), '그룹 이름 넣기'); await page.locator('.t4-name input').press('Enter'); await page.waitForTimeout(80); acted = 'name'; } // 그룹 이름 짓기(전화의 이름 칸은 없어짐)
     else if (await has('.fw-acts .choice:not([disabled])')) { await tap(page.locator('.fw-acts .choice:not([disabled])'), '대본 고르기'); acted = 'fwchoice'; }
