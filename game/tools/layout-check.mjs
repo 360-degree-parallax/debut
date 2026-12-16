@@ -2100,17 +2100,21 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // CI가 느리면 답장 연출 · 결과 창이 늦게 끝나 ＋가 8초 안에 안 보일 때가 있음(같은 커밋에서 통과 · 실패가 갈림) — 보일 때까지 창을 닫고 남은 답을 더 고름
   // ＋는 결과 카드(주사위 → 「확인」) 뒤에서도 visible로 잡히므로 창이 떠 있는 동안도 계속 닫음
   for (let t = 0; t < 6 && (!(await page.locator('.chat-plus').first().isVisible()) || (await page.locator('.modal').count())); t++) {
-    const rc = page.locator('.modal .rcard button.primary');
-    if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
+    const result = page.locator('.modal .dbx-die.major:visible, .modal .rcard:visible').first();
+    if (await result.isVisible()) {
+      await result.locator('article > button, button.primary').first().click({ timeout: 8000 });
+      await result.waitFor({ state: 'hidden', timeout: 8000 });
+      continue;
+    }
     await closeUrgent(); await closeLife();
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
   await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 15000 });
-  await clockResume(page);
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
+  await clockResume(page);
   await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
   const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
   await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
