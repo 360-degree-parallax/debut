@@ -52,7 +52,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const init=needsSlate(s,w);
   useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
   const m=w.mission;
-  const [openingMission]=useState(()=>init||!!m?.intro||!!m?.editing||!!(m&&!m.selected));
+  const [missionDay,setMissionDay]=useState<number|null>(null);
+  const choosing=init||!!m?.intro||!!m?.editing||!!(m&&!m.selected);
+  useLayoutEffect(()=>{if(choosing)setMissionDay(s.day)},[choosing,s.day]);
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
   if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
@@ -132,7 +134,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&s.day>=7?nextAction(w):null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:(!room||s.day<3||openingMission)&&camera!=='request'&&camera!=='files',
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:(!room||s.day<3||missionDay===s.day)&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
