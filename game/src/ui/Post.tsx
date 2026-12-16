@@ -117,8 +117,8 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if(id===questionId&&row&&w){
       const phase=planOf(s,w);
       return <Shell title={row.title} onBack={toList} foot={
-        phase==='draft'?<button class="po-btn main" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
-        phase==='declined'?<button class="po-btn main" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
+        phase==='draft'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
+        phase==='declined'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
         <section class="op-book"><article><small>남도하　/　촬영 질문지</small><h3>{workLine(s,w)}</h3>
           <p>수신 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
           {phase==='draft'&&<p>통화 당일에 질문지 편성이 마감돼요. 이후에는 현장에서 소개 순서를 조율할 수 있어요.</p>}

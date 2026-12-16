@@ -11,14 +11,14 @@ dialog.ph-phone[open]{
 }
 .ph-screen>header{grid-column:1/-1;display:flex;align-items:center;gap:1.3cqw;border-bottom:1px solid #ffffff26;color:white;background:none;padding:0 1cqw;font:650 clamp(12px,1.6cqw,19px) monospace;letter-spacing:.08em}
 .ph-screen time{margin-left:auto;color:#dacfee}.ph-screen header span{color:#bafffc;font-size:12px}
-.ph-screen>aside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqh;min-height:0}
+.ph-screen>aside{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqh;min-height:0}
 .ph-disc{display:grid;place-items:center;isolation:isolate;position:relative;width:min(20cqw,40cqh);aspect-ratio:1;margin:8cqh 0;border-radius:50%;background:#513c80;box-shadow:0 0 24px #ba9dff45}
 .ph-disc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #f6edff}
 .ph-disc:before,.ph-disc:after{content:"";position:absolute;inset:-12%;border:1px solid #d4acff55;border-radius:50%}
 .ph-disc:after{inset:-20%;border:0;background:repeating-conic-gradient(#d9baffaa 0deg .6deg,transparent .6deg 3deg);mask-image:radial-gradient(closest-side,transparent 95%,black 96%);z-index:-1}
 .ph-screen aside strong{font-size:clamp(19px,min(3.5cqw,7cqh),36px);line-height:1.2}
 .ph-screen aside small{font:500 clamp(13px,1.9cqw,20px) monospace;color:#cebde8}
-.ph-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding-inline:2%}
+.ph-scroll{grid-column:2;grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain;padding-inline:2%}
 .ph-content{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding-block:3cqh}
 .ph-state{display:flex;align-items:center;gap:9px;color:#bafffc;font-weight:650;font-size:clamp(14px,1.95cqw,21px)}
 .ph-state:before{content:'';width:8px;height:8px;border-radius:100%;background:#bafffc;box-shadow:0 0 9px #bafffc}
@@ -48,3 +48,4 @@ dialog.ph-phone[open]{
 }
 @keyframes ph-eq{to{transform:scaleY(.32)}}
 @keyframes ph-ring{50%{transform:scale(1.09);opacity:.18}}
+.wrap.app .post .po-foot button.ph-post{color:white;background:var(--fl-violet);font-weight:700;min-height:44px;justify-content:center;flex:1}
