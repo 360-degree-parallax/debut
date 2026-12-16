@@ -79,6 +79,7 @@ import './ending.css';
 import './album-board.css';
 import './store146.css';
 import './release-desk.css';
+import './office-desk.css';
 import './shell.css';
 import './operations.css';
 import './service-clear.css';

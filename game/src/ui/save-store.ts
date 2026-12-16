@@ -115,17 +115,17 @@ export function slotStore(storage: () => Slots = () => localStorage) {
         const db = storage();
         const old = db.getItem(slotKey(index));
         if (old !== null && decodeSlot(old).kind === 'newer') return slotNewer;
-        db.setItem(slotKey(index), encodeSlot(state));
+        db.setItem(slotKey(index), JSON.stringify({...JSON.parse(encodeSlot(state)), savedAt: Date.now()}));
         return '';
       } catch { return failed; }
     },
-    read(index: number): { state: GameState | null; note: string } {
+    read(index: number): { state: GameState | null; note: string; savedAt?:number } {
       if (!validSlot(index)) return { state: null, note: slotBad };
       try {
         const raw = storage().getItem(slotKey(index));
         if (raw === null) return { state: null, note: '' };
         const r = decodeSlot(raw);
-        return r.kind === 'ok' ? { state: r.state, note: '' } : { state: null, note: r.kind === 'newer' ? slotNewer : blocked };
+        return r.kind === 'ok' ? { state: r.state, note: '', savedAt:Number(JSON.parse(raw).savedAt)||undefined } : { state: null, note: r.kind === 'newer' ? slotNewer : blocked };
       } catch { return { state: null, note: blocked }; }
     },
     delete(index: number): string {

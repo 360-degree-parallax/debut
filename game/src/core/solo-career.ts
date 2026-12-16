@@ -56,6 +56,7 @@ export function soloCounts(s: GameState, member: string): { ads: number; shoots:
 /** 그 멤버가 그 날 비어 있지 않은 까닭들. 비면 겹침 없음. */
 export function scheduleConflict(s: GameState, member: string, dates: number[], R: Rules = RULES): Conflict[] {
   const out: Conflict[] = [];
+  if(s.concert?.plan&&dates.includes(s.concert.plan.day))out.push({day:s.concert.plan.day,kind:'booked'});
   const cal = s.calendar;
   for (const day of dates) {
     if (assignmentAt(s, day)?.member === member || s.soloCareer?.sched.some((x) => x.member === member && x.day === day)) out.push({ day, kind: 'booked' });

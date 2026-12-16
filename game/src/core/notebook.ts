@@ -339,6 +339,8 @@ function goalsNow(st: GameState, R: Rules, repDay: number): MonthReport['goals']
 
 // ── 월말 ──────────────────────────────────────────
 /** endDay가 월말(아이돌 유형 판정 직후)에 부름. 같은 날 두 번 부르면 아무것도 안 함. */
+import {chargeUpkeep} from './company-growth';
+import {monthEndReview} from './manager-career';
 export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[]): MonthReport | null {
   st.reports ??= [];
   if (st.reports.some((r) => r.day === st.day)) return null;
@@ -346,6 +348,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   if (prev) closeNotebook(st, R); // 못 닫고 넘어간 달(주간 모드 등)은 덮기로 마감
   const L = ensureLedger(st); // 이달 장부(아래에서 새 장부로 바꿔도 이 참조로 읽음)
   const month = Math.floor(st.day / R.idol.monthDays) + 1;
+  chargeUpkeep(st,month,R);
   postProject(st,month,R);
   const opsNotes = runCompanyMonth(st, R, month, judgeGoals(st, R)); // 데뷔 뒤 수입 · 활동비 · 체급 · 구조조정(company.ts)
   const book: MonthReport['book'] = { out: { ...L.out }, in: { ...L.in }, start: L.start.balance, end: st.company.balance, days: Math.max(1, st.day - L.from) };
@@ -360,6 +363,7 @@ export function buildMonthReport(st: GameState, R: Rules, changes: IdolChange[])
   const scores = Object.fromEntries(rep.ceo.lines.map((l) => [l.key, l.score]));
   rep.ceo.trustBy = ceoTrustChange(style, scores, R);
   if (rep.ceo.trustBy) apply(st, `m${month}:ceo`, 'ceo_report', [{ kind: 'company', key: 'trust', by: rep.ceo.trustBy }], R);
+  monthEndReview(st,R,month);
   rep.ceo.question = pick(NB.ceoQuestion[style], `q${month}:${st.day}`);
   const mood = rep.ceo.trustBy >= 0.5 ? 'up' : rep.ceo.trustBy <= -0.5 ? 'down' : 'flat';
   rep.ceo.reply = pick(NB.ceoReply[mood], `r${month}:${st.day}`);

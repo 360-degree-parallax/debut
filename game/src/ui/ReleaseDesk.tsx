@@ -1,3 +1,4 @@
+import {Ticket} from './ShowDesk';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {checkProduction, setPartShares, type AlbumTrack} from '../core/album-producing';
@@ -64,7 +65,7 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
 
 const prizes:Record<TrophyKind,string>={first_win:'첫 음악방송 1위',show_win:'음악방송 1위',rookie:'신인상',main:'본상',popular:'인기상',concert:'콘서트'};
 const stages={show:'방송',concert:'콘서트',shoot:'촬영'};
-const tabs=['앨범','의상','트로피'] as const;
+const tabs=['앨범','의상','트로피','공연'] as const;
 
 export function Collection({s,catalog=products.products}:{s:GameState;catalog?:readonly CostumeProduct[]}) {
   const [tab,select]=useState<typeof tabs[number]>('앨범');
@@ -72,13 +73,15 @@ export function Collection({s,catalog=products.products}:{s:GameState;catalog?:r
   const awards=trophiesOf(s,R).slice().sort((a,b)=>b.day-a.day);
   const owned=eligibleProducts(catalog).filter(p=>ownsCostume(s,p.id));
   const sets=completedSets(s,R,catalog);
-  const counts=[albums.length,owned.length,awards.length];
+  const tickets=(s.concert?.history??[]).filter(r=>!r.cancelled).reverse();
+  const counts=[albums.length,owned.length,awards.length,tickets.length];
   return <details class="rd-collection fl-surface">
-    <summary>컬렉션 <span>앨범 {albums.length} · 의상 {owned.length} · 트로피 {awards.length}</span></summary>
+    <summary>컬렉션 <span>앨범 {albums.length} · 의상 {owned.length} · 트로피 {awards.length} · 공연 {tickets.length}</span></summary>
     <div class="rd-tabs" role="group" aria-label="컬렉션 분류">
       {tabs.map((t,i)=><button type="button" key={t} onClick={()=>select(t)} aria-pressed={tab===t}>{t} {counts[i]}</button>)}
     </div>
     <div class="rd-list" key={tab}>
+      {tab==='공연'&&(!tickets.length?<p>첫 공연을 마치면 티켓이 남아요.</p>:tickets.map(r=><Ticket key={r.day} s={s} r={r}/>))}
       {tab==='앨범'&&(!albums.length?<p>첫 앨범을 발매하면 이곳에 기록돼요.</p>:albums.map(a=>
         <details key={a.cycle}><summary><small>DAY {a.day+1} · {a.win?'1위':a.bestRank!=null?'최고 '+a.bestRank+'위':'발매'}</small>{a.name}</summary>
           <p>{[a.theme,a.visual,a.sound].filter(Boolean).join(' · ')}</p>

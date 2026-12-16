@@ -3528,6 +3528,19 @@
   "albumShelf": {
     "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 실제 발매(활동 첫날)에 등록하고 결산 때 성적만 갱신. 엔진은 src/core/album-shelf.ts."
   },
+  "showOperations": {
+    "value": {
+      "recordMinutes": 60,
+      "dailyMinutes": 60,
+      "dates": 4,
+      "delegation": {"manager": 0, "senior": 2, "chief": 4},
+      "raiseOptions": [0, 5, 10, 20],
+      "goods": {"quantityShare": 0.2, "cost": 1500, "price": 3000},
+      "encoreStamina": 3
+    },
+    "status": "가안",
+    "source": "08-spec/systems/backlog-engine.md 운영 화면 검수 기준 · 공연 음원, 앙코르, 한정 굿즈, 승진 후 위임과 인상 선택"
+  },
   "concert": {
     "_about": "CON-05 팬미팅 · 콘서트(08-spec/systems/con-05-concert.md, 엔진은 src/core/concert.ts). 계단 다섯 · 순서는 매니저 · 매진 실패 있음 · 투어는 해외와 묶음은 DEC-096 확정, 숫자는 §4 가안. 돈은 게임 돈 단위(시작 잔고 300만). 함수로만 있고 기존 흐름에서 부르지 않음.",
     "tiers": {
@@ -3823,7 +3836,7 @@
         },
         "chief": {
           "minTier": 2,
-          "months": 18,
+          "months": 9,
           "wins": 3,
           "trustBand": 3
         }
