@@ -105,6 +105,10 @@ describe('출석 지급과 다시 보기',()=>{
       const receipt=collectAttendance(w,date,R.wallet);
       const expected=(day===21?17:7)+(claimed||!tier?0:tier==='gold'?20:10);
       expect(chatTotal(w)-before).toBe(expected);
+      expect(receipt).toMatchObject({before,amount:expected});
+      w.chat+=9; // 재진입 시 현재 잔액으로 과거 기록을 역산하지 않는다.
+      expect(attendanceReceipt(parseWallet(JSON.stringify(w)),date,R.wallet)).toEqual(receipt);
+      w.chat-=9;
       expect(collectAttendance(w,date,R.wallet)).toBe('already');
       expect(attendanceReceipt(parseWallet(JSON.stringify(w)),date,R.wallet)).toEqual(receipt);
       expect(attendanceReceipt(w,'2027-01-01',R.wallet)).toBeUndefined();
