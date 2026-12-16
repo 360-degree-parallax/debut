@@ -1132,7 +1132,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const start = await selected();
       if (start < 0) { errs.push(t + ' 활성 탭 없음'); continue; }
       const rect = await tabs.first().boundingBox();
-      if (!rect || Math.abs(rect.height-44)>0.5 || (!(w>=1024 && t==='LINK') && Math.abs(rect.y-140)>0.5))
+      if (!rect || Math.abs(rect.height-44)>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-140)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
@@ -1902,17 +1902,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const pulseTab = async (label) => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await (typeof label === 'number' ? page.locator('.pu-subtabs button').nth(label) : page.locator('.pu-subtabs button', { hasText: label }).first()).click(); await page.waitForTimeout(80); };
   const closePulseLayer = async () => { for (let i = 0; i < 4 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back, .pu-layer .pshelf > header button').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
   if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 위 한 줄이 PULSE · BUZZ · SCOOP 셋이 아님');
-  // 공통 바 아래 서비스 로고, 세 채널, 네 동작이 한 줄에 들어간다.
+  // 공통 바 아래 서비스 로고, 세 채널, 네 동작이 헤더에 들어간다. 좁은 데스크톱 창은 두 줄.
   const headerOK = await page.locator('.pu-bar').evaluate(bar => {
     const rect = bar.getBoundingClientRect();
     const bounds = document.querySelector('.sbar').getBoundingClientRect();
     const controls = [...bar.querySelectorAll('.pu-logo,button')];
     const compact=matchMedia('(max-height:560px), (max-width:900px)').matches;
-    return Math.abs(rect.height-(compact?39:52))<=1 && rect.top>=bounds.bottom-1 &&
+    const stacked=matchMedia('(max-width:420px) and (min-height:561px)').matches;
+    const tabs=bar.querySelector('.pu-subtabs').getBoundingClientRect();
+    const actions=bar.querySelector('.pu-bar-r').getBoundingClientRect();
+    if (stacked ? tabs.top < actions.bottom-1 : tabs.right > actions.left+1) return false;
+    return Math.abs(rect.height-(stacked?92:compact?48:52))<=1 && rect.top>=bounds.bottom-1 &&
       controls.length===8 && controls.every(el=>{
         const r=el.getBoundingClientRect();
+        if (el.matches('.pu-logo') && !r.width) return matchMedia('(max-width:620px)').matches;
         return r.top>=rect.top && r.bottom<=rect.bottom && r.left>=rect.left && r.right<=rect.right &&
-          (el.tagName!=='BUTTON' || Math.min(r.width,r.height)>=(compact?32:44));
+          (el.tagName!=='BUTTON' || Math.min(r.width,r.height)>=44);
       });
   });
   if (!headerOK) errs.push('PULSE 탭: 서비스명·채널 영역 또는 로고·버튼 배치 오류');
