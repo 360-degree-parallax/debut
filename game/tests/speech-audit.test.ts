@@ -28,7 +28,7 @@ it('단톡 30편 × 네 명 배역 순열 × d4.group 전후, 저장 복원 포�
           const [role,casual,polite,to]=row;
           const from=cast['ABCD'.indexOf(role)];
           const targets=to==='*'?cast:[cast['ABCD'.indexOf(to)]];
-          const pairs=['T03>T02','T20>T02','T20>T01',...after?[]:['T01>T03','T03>T01']];
+          const pairs=['T03>T02','T20>T02','T20>T01','T01>T02','T03>T01','T20>T03'];
           const high=targets.some(id=>pairs.includes(`${from}>${id}`));
           expect(groupSpeech(st,row,cast,R),g.id).toBe(high?polite:casual);
         }
@@ -41,7 +41,7 @@ it('연습 기록과 다시 읽기는 원본의 발화 시점을 유지한다',(
   const s=story();
   const text=(id:string)=>tutView(s,R,tutScene(id)!).lines.map(l=>l.text).join(' ');
   expect(text('b.mirror')).toContain('여기서 형 다 보여요.');
-  expect(text('d1.meet')).toContain('승재 형도 인사드려야지.');
+  expect(text('d1.meet')).toContain('승재 형도 인사드려야죠.');
   expect(text('d1.meet')).not.toContain('승재야, 너도');
   expect(secondPracticeLog(s,0).map(l=>l.text).join(' ')).toMatch(/저 지금 형 안 보고 했어요.*어떻게 알아요/);
   expect(cameraLog(s,0,'no').map(l=>l.text)).toContain('아, 형 들어오니까 되게 좁네요.');
@@ -59,9 +59,9 @@ function story(){
   return s;
 }
 
-it('같은 사진을 다시 찍자고 해도 준희가 부른 형에 따라 말끝이 다르다',()=>{
+it('같은 사진을 다시 찍자고 해도 준희는 어느 형에게나 존대한다',()=>{
   const st=story();
   const row=CHAT.group.find(g=>g.id==='g_combi_photo')!.lines[3]!;
   expect(groupSpeech(st,row,['T01','T20'],R)).toBe('다시 찍어요');
-  expect(groupSpeech(st,row,['T03','T20'],R)).toBe('다시 찍자');
+  expect(groupSpeech(st,row,['T03','T20'],R)).toBe('다시 찍어요');
 });

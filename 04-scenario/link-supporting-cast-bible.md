@@ -43,7 +43,7 @@
 | 분기 | 수락·대안·거절·무응답 중 가능한 길, 취소·실패·기한 경과, 다음 만남의 첫 문장, 사진 공개 범위 |
 | 이행 | 대상 멤버, 실제 업무와 접근법, 결과 근거, 중복 지급 방지, 기록만 남기는 길. 마지막에 수치와 효과 예고를 붙인다. |
 
-**원고 순서** · [집필 바이블](scenario-writing-bible.md) → [첫날](../game/data/tutorial-scenes.json)과 [첫 연습](../game/data/day1-practice.json) → [두 번째 출근](day2-approved.md)과 [두 번째 연습](../game/data/day2-practice.json) → 준익 [관계](../research-db/chars/relations-junik.csv)·[사건](../research-db/chars/events-junik.csv) → [4인](first-team-character-bible.md)·[관계 원문](first-team-character-bible.json)·[화법 §05~09](first-team-voice-v5.1.md) → 실제 직전 분기. R-junik-001~002와 E-junik-001~002에서 참고한 건 열심히 편집해 주던 사람의 사정과 그 결과를 보는 당사자의 해석이 다를 수 있다는 점이다. 공개 글을 새로 쓸 때는 [PULSE](first-team-pulse-bible.md)도 연다.
+**원고 순서** · [집필 바이블](scenario-writing-bible.md) → [첫날](../game/data/tutorial-scenes.json)과 [첫 연습](../game/data/day1-practice.json) → [두 번째 출근](day2-approved.md)과 [두 번째 연습](../game/data/day2-practice.json) → 준익 [관계](../research-db/chars/relations-junik.csv)·[사건](../research-db/chars/events-junik.csv) → [4인](first-team-character-bible.md)·[관계 원문](first-team-character-bible.json)·[화법 §05~09](first-team-character-bible.md#voice) → 실제 직전 분기. R-junik-001~002와 E-junik-001~002에서 참고한 건 열심히 편집해 주던 사람의 사정과 그 결과를 보는 당사자의 해석이 다를 수 있다는 점이다. 공개 글을 새로 쓸 때는 [PULSE](first-team-pulse-bible.md)도 연다.
 
 ## 05. 현재 첫 주에서 가져올 것
 

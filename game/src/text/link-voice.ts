@@ -133,7 +133,7 @@ export function callMember(listenerName: string, dir: PairCall, form: 'call' | '
 }
 
 export type Level = '반말' | '해요';
-// 대본을 건너뛴 판과 예전 저장은 DAY 4 밤이 지난 뒤 전환한다.
+// 이전 저장의 장면 기록은 유지한다. 형에게는 장면 시점과 무관하게 존대한다.
 export function groupAgreement(st:GameState): boolean | undefined {
   const intro = st.opening?.t4;
   return intro?.script && !intro.skipped && !st.opening?.skipTips

@@ -4,7 +4,7 @@
 
 [시나리오 집필 바이블](scenario-writing-bible.md) · [다음 갈등](fandom-memory.md) · [약속을 잡은 경우](fandom-promise.md)
 
-[화법 바이블](first-team-voice-v5.1.md) · [대응 장면](fandom-response.md) · [후일담](fandom-followup.md) · [게임 대사](../game/data/fandom-reply.json)
+[캐릭터 바이블 화법편](first-team-character-bible.md#voice) · [대응 장면](fandom-response.md) · [후일담](fandom-followup.md) · [게임 대사](../game/data/fandom-reply.json)
 
 각 답장 아래의 ‘다음 갈등’은 해당 기억이 선택될 때의 첫마디다. 약속 결과가 있으면 이행 또는 취소 뒤의 대사로 바뀐다.
 

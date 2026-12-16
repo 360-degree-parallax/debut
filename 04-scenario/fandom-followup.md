@@ -6,7 +6,7 @@
 
 [갈등 대응 장면](fandom-response.md)에서 고른 답을 기억해 당사자가 먼저 연락한다. 승재·태건·준희는 다음 날 아침, 도하는 사흘 뒤 아침에 보낸다. 무대응을 직접 선택한 경우에는 어떤 활동에서 시작된 논쟁인지까지 기억한다. 아래에서 한 인물의 한 갈래만 도착한다.
 
-[첫 팀 화법 바이블](first-team-voice-v5.1.md) · [승재의 편집 설정](first-team-character-bible.md) · [게임 원고](../game/data/fandom-followup.json)
+[첫 팀 캐릭터 바이블 화법편](first-team-character-bible.md#voice) · [승재의 편집 설정](first-team-character-bible.md) · [게임 원고](../game/data/fandom-followup.json)
 
 ## 읽는 법
 

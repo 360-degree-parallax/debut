@@ -651,12 +651,12 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 같은 사연 · 선톡이 PULSE(글) · BUZZ(제목) · LINK(사적 씨앗 줄)에 다르게 남는 길(`FeedSignal`)은 §28 쪽.
 
 ## 49. LINK 첫 팀 화법 · 호칭 — `src/text/link-voice.ts` · `data/link-voice.json` (PR #33 첫 팀 화법 V5.1)
-기준: `04-scenario/first-team-voice-v5.1.md`. 값 `rules.linkVoice`(가안). 첫 팀 4명(`firstTeam` T02 · T01 · T03 · T20)에게만 적용(`isFirstTeam`). 화법 같은 숨김 값을 읽지도 글자로 내지도 않음. 난수 없음 — 호출 쪽이 시드로 `roll`을 넘김.
+기준: `04-scenario/first-team-character-bible.md`. 값 `rules.linkVoice`(가안). 첫 팀 4명(`firstTeam` T02 · T01 · T03 · T20)에게만 적용(`isFirstTeam`). 화법 같은 숨김 값을 읽지도 글자로 내지도 않음. 난수 없음 — 호출 쪽이 시드로 `roll`을 넘김.
 | 항목 | 내용 |
 |---|---|
 | 호칭 허용(플레이어가 정함) | `AddrPref`(`GameState.addr[멤버]`): `call` = `none`(안 씀) · `outside`(회사 밖에서만) · `allowed`(늘) + `banmal`(반말 허용). **호칭과 반말은 따로 합의**. 철회는 `none`으로 돌림(관계 불이익 없음). 기본 `DEFAULT_PREF`(none · false) |
 | 호칭 고르기 | `addressOptions(id, ctx, R)`: 발화 맥락 `AddressCtx`(채널 `dm` · `group` · `face` · `official` · 직접 부르기 / 제삼자 · 관계 단계 0~4 · 허용 범위 · 회사 밖 여부 · 매니저 성별 · 이름 · 톤 `plain` 등 · 호칭이 필요한가 `need`)로 `addressWeights`(후보 + 비중 `w` + 조건 `when` 낱말: `name` · `face` · `link` · `third` · `plea` …)를 거르고 비중을 다시 맞춤. 단계가 `privateMinStage`(2) 미만이면 사적 호칭 없음, 제삼자 호칭은 `thirdMinStage`(3)부터, 비중 가중은 `weightStage`(4). `pickAddress`가 한 마디를 고름(`''` = 생략 — 호칭 횟수를 맞추려 이름을 반복하지 않음). 카드가 쓰는 기본은 `cardAddress`(비중 안 씀) |
-| 멤버끼리 | 나이로만 방향(`direction`: 청자가 위면 older). `callMember`: 위면 「형」(여럿 · 단톡이면 「이름 형」), 아래면 「이름야/아」(`vocative`). 말높이 `levelTo`: 도하→태건, 준희→태건·승재만 해요체. 승재↔도하는 단톡에서만 DAY 4 밤 `d4.group` 전까지 서로 존대. 랜덤 단톡은 [배역, 반말, 존대, 청자]로 작성하고 청자 *는 참여 멤버 전체를 가리킨다. 한 명이라도 존대 대상이면 전체에게 존대한다. |
+| 멤버끼리 | 나이로만 방향(`direction`: 청자가 위면 older). `callMember`: 위면 「형」(여럿 · 단톡이면 「이름 형」), 아래면 「이름야/아」(`vocative`). 말높이 `levelTo`: 동생은 모든 형에게 해요체, 형은 동생에게 반말. DAY 4 전후 동일. 랜덤 단톡은 [배역, 반말, 존대, 청자]로 작성하고 청자 *는 참여 멤버 전체를 가리킨다. 한 명이라도 존대 대상이면 전체에게 존대한다. |
 | 글 검사 | `addressViolations(speaker, text, cast)`: 아래가 위를 이름 + 야/아 · 씨로 부름 · 위가 아래를 「형」으로 부름 · 도하의 `ㅎㅎ` 같은 위반을 찾음(데이터 · AI 답 점검용) |
 | AI 지시문 | `aiGuide(st, id, ctx, R)`: 열린 개인방의 한 멤버용 지시문 줄(`link-voice.json`의 `common` · `limits` · `members` · `listener`). 계정 정보 · 내부 수치 · 비중표는 담지 않음. 모델이 붙기 전이라 **글만 만들고 아무도 안 부름**(§45) |
 - 시험 `tests/link-voice.test.ts`. LINK 사연 시험은 `tests/link-status.test.ts` · `link-events.test.ts`.

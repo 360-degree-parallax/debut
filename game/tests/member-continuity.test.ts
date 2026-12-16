@@ -11,14 +11,14 @@ const face = [
 ] as const;
 
 for(const [who,direction,rows] of face){
-  it(direction+' 대면에서 형 호칭을 유지하고 서로 말을 놓는다',()=>{
-    expect(R.linkVoice.toOlder[direction]).toBe('반말');
+  it(direction+' 대면에서 형 호칭과 존대를 유지한다',()=>{
+    expect(R.linkVoice.toOlder[direction]).toBe('해요');
     for(const [id,positions] of Object.entries(rows)){
       const parts=positions.map((i:number)=>{
         const [speaker,text]=sceneById(id).lines[i]!;
         expect(speaker).toBe(who);
-        const toMember=text.split('매니저님')[0]!;
-        expect(toMember,id+' '+text).not.toMatch(/요[.?!, ]|습니다|세요|제가|저는|저한테/);
+        const toMember=text.split('매니저님,')[0]!;
+        expect(toMember,id+' '+text).toMatch(/(?:요|네|죠)(?:[?!.… ]|$)/);
         return toMember;
       });
       expect(parts.join(' '),id).not.toMatch(/(?:태건|승재|도하)[아야]/);
@@ -26,7 +26,7 @@ for(const [who,direction,rows] of face){
   });
 }
 it('상대가 바뀌는 순간에는 매니저에게 다시 존대한다',()=>{
-  expect(sceneById('승03').lines[2]![1]).toMatch(/갈게\. 매니저님.*주세요/);
+  expect(sceneById('승03').lines[2]![1]).toMatch(/갈게요\. 매니저님.*주세요/);
   expect(sceneById('준07').lines[8]).toEqual(['준','알아요! 한 정거장만요!']);
   expect(sceneById('준08').lines[0]![1]).toContain('도하 형 어디 계세요');
   expect(sceneById('승05').lines[8]).toEqual(['도','네.']);

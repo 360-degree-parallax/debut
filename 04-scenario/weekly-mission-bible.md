@@ -181,7 +181,7 @@
 
 ## 8　집필 전 마지막 확인
 
-[시나리오 집필 바이블](scenario-writing-bible.md) · [캐릭터](first-team-character-bible.md) · [화법](first-team-voice-v5.1.md) · [공개 글](first-team-pulse-bible.md) · [첫 연습](../game/data/day1-practice.json) · [두 번째 출근](day2-approved.md) · [둘째 날 연습](../game/data/day2-practice.json) · [준익 사건 DB](../research-db/chars/events-junik.csv) · [관계 DB](../research-db/chars/relations-junik.csv)
+[시나리오 집필 바이블](scenario-writing-bible.md) · [캐릭터](first-team-character-bible.md) · [화법](first-team-character-bible.md#voice) · [공개 글](first-team-pulse-bible.md) · [첫 연습](../game/data/day1-practice.json) · [두 번째 출근](day2-approved.md) · [둘째 날 연습](../game/data/day2-practice.json) · [준익 사건 DB](../research-db/chars/events-junik.csv) · [관계 DB](../research-db/chars/relations-junik.csv)
 
 먼저 현장의 사정을 한 줄 적는다. 매니저가 그 일을 하다 잠깐 다른 생각을 해도 된다. 멤버가 서로 대답하게 두고, 마지막에 이미 보인 감정을 해설하지 않는다. 분량이 길면 장면 하나를 덜어낸다. 문장 안의 시간을 잘게 자르지 않는다. 준익 DB에서 참고하는 것은 같은 일을 본 사람과 공개본을 본 사람의 정보 차이다. 대사·사건을 그대로 옮기지 않는다.
 

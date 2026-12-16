@@ -13,7 +13,7 @@
 
 여론은 논쟁으로 먼저 2점 내려간다. 팬덤과 신뢰도 상승에는 기존 성장 보정이 적용된다. 공식 게시물은 일반 예약 글과 별도로 올라간다. 사진은 기존 피드의 사진 설명 형식을 쓴다. 두 비공개 선택은 공식 게시물을 남기지 않는다. 선택 직후 저장을 불러오면 같은 대화를 이어서 읽으며 수치와 게시물은 한 번만 반영된다.
 
-[첫 팀 화법 바이블](first-team-voice-v5.1.md) · [승재의 편집과 출연 설정](first-team-character-bible.md) · [게임 원고](../game/data/fandom-response.json)
+[첫 팀 캐릭터 바이블 화법편](first-team-character-bible.md#voice) · [승재의 편집과 출연 설정](first-team-character-bible.md) · [게임 원고](../game/data/fandom-response.json)
 
 ## 활동별 첫마디
 
