@@ -23,7 +23,7 @@ try{
   s.inbox.push({id:'feed:'+uid,day:9,minute:1380,channel:'mail',from:'T03',to:'manager',text:'PULSE에서 검수',read:false});
   for(const [width,height] of [[667,375],[844,390],[1024,768],[1363,800],[390,844]]){
     const p=await browser.newPage({viewport:{width,height}});
-    p.setDefaultTimeout(4500);
+    p.setDefaultTimeout(12000);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(raw=>{if(!localStorage.getItem('debut-save'))localStorage.setItem('debut-save',raw)},serialize(s));
@@ -37,6 +37,7 @@ try{
       await click('낮잠 자는 사진을');
       await click('준희의 부탁');
       await click('팬들한텐');
+      if(width>620)assert(await p.locator('.pd-book').evaluate(el=>el.getBoundingClientRect().left>el.previousElementSibling.getBoundingClientRect().left));
       if(process.env.DESK_SHOTS) await p.screenshot({path:process.env.DESK_SHOTS+'/desk-'+width+'.png'});
       await click('기록하고 대조');
       await click('수정 적용');

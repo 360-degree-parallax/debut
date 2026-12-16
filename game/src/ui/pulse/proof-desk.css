@@ -43,13 +43,23 @@
 }
 .wrap.app .wr.pd .pd-book h3 {color:#fff3fd;font-size:16px;margin:6px 0}
 .pd .pd-book em {color:#bafffc}
-@media(max-height:480px) {
-  .wrap.app .wr.pd {position:fixed;inset:0;z-index:120;padding:0 2vw}
+@media(min-width:621px), (max-height:480px) {
+  .wrap.app.tab-news .wr.pd {position:fixed;inset:0;z-index:120;width:100vw;height:100dvh;max-width:none;padding:0 max(2vw, (100vw - 1220px) / 2)}
   .wrap.app .wr.pd .wr-top {min-height:44px}
   .pd .pd-book,.pd .pd-paper {padding:8px 12px}
   .pd .pd-foot {padding:1px 0}
 }
-@media(max-height:480px) {
+@media(min-width:621px), (max-height:480px) {
   .wrap.app.tab-pulse:has(.pu-layer .pd) :is(.mtabs,.sbar),
   .wrap.app.tab-mail:has(.pd) :is(.mtabs,.sbar) {visibility:hidden}
+}
+@media(min-width:900px) and (min-height:560px) {
+  .wrap.app.tab-news .wr.pd {padding-block:3vh}
+  .pd .pd-book,.pd .pd-paper {padding:clamp(20px,3vw,44px)}
+  .pd .pd-row {margin-bottom:12px}
+  .pd .pd-line {margin:8px 0}
+  .pd .pd-foot {padding-top:14px}
+}
+@container (min-width:581px) {
+  .pd .wr-top button:last-child {visibility:hidden}
 }
