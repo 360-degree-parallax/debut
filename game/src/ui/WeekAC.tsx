@@ -1,12 +1,14 @@
 import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
-import {useState} from 'preact/hooks';
+import {useLayoutEffect,useRef,useState} from 'preact/hooks';
+import {useBack} from './navigation';
+import {missionName,missionHint,missionEvidence} from '../core/mission-flow';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
-import {energyCost, type StudioState,type Job} from '../core/studio';
+import {energyCost,participants, type StudioState,type Job} from '../core/studio';
 import {arrange,board,describe,category,categories,scheduleOptions,scheduleName,type Choice} from '../core/week-ac';
-import {bundle,dayJobs,type Half} from '../core/week-grid';
+import {bundle,dayJobs,timetable,type Half} from '../core/week-grid';
 import {forecast} from '../core/week-forecast';
 import {practiceRange,rankBand} from '../core/week-growth';
 import {artOf} from './StudioWeek';
@@ -32,6 +34,8 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
  goalControl?:ComponentChildren;start:()=>void;blocked:string;
 }){
  const [ending,prep]=useState(false);
+ const [mode,setMode]=useState<'calendar'|'edit'|'tools'>('calendar');
+ const viewRef=useRef<HTMLDivElement>(null);
  const cells=board(s,w,R);
  const [who,focus]=useState(s.members[0]!.id);
  const [keys,choose]=useState<number[]>(()=>[(cells.find(c=>!c.fixed&&!c.job)??cells[s.day%7]!).key]);
@@ -77,7 +81,8 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
    const first=list.find(j=>j.task===(i===1?'pr_fan':'care_talk')&&!j.card);
    if(first)extra(first);else basic('rest');
  }
- const cost=forecast(s,w,R).cost;
+ const weekForecast=forecast(s,w,R);
+ const cost=weekForecast.cost;
  const total=(state:StudioState)=>[0,1,2,3,4].slice(s.day%7).reduce((n,d)=>n+energyCost(s,dayJobs(state,d),R),0);
  function select(id:string){
   focus(id);link(false);
@@ -90,7 +95,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
  }
  function commit(){
   if(result.error)return;
-  put(result.next);review(false);toggle(false);choose([cell.key]);link(false);
+  put(result.next);review(false);toggle(false);choose([cell.key]);link(false);setMode('calendar');
  }
  function label(j:Job){
   const list=bundle(j);
@@ -99,15 +104,75 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked}:{
   return personal?scheduleName(personal):m&&['train_solo','co_report'].includes(j.task)?'자율 활동':scheduleName(j)+(list.length>1?' 외 '+(list.length-1):'');
  }
  const roster=[['all','전체'],...s.members.map(x=>[x.id,x.name]),['manager','매니저']] as [string,string][];
+ function backToCalendar(){review(false);toggle(false);link(false);setMode('calendar')}
+ function openCell(c:typeof cell){
+  if(c.past||locked(c.day)||w.pinned?.includes(c.day+'-'+c.half))return;
+  if(c.fixed){edit(c.day,c.half,c.index,c.job);return}
+  choose([c.key]);toggle(false);review(false);link(false);
+  if(c.job){
+   const job=c.job;const ids=participants(s,job);const member=ids.length===1?ids[0]:ids.length?'all':'manager';
+   if(member)select(member);
+  }
+  setMode('edit');
+ }
+ useBack('today',ending?()=>prep(false):confirm?()=>review(false):mode!=='calendar'?backToCalendar:undefined,2);
+ useLayoutEffect(()=>{const body=viewRef.current?.closest('.hm-detail-body');if(body)body.scrollTop=0},[mode,confirm,ending]);
+ const assignedCount=cells.filter(c=>!!c.job).length;
+ const fixedCount=cells.filter(c=>c.fixed&&!c.past).length;
+ function calendarSlot(c:typeof cell){
+  const scheduled=c.past?w.actual?.[c.day]??[]:dayJobs(w,c.day);
+  const rows=timetable(scheduled,R).filter(r=>r.half===c.half);
+  const list=rows.flatMap(r=>bundle(r.job));
+  const ids=[...new Set(list.flatMap(j=>participants(s,j)))];
+  const title=c.job?scheduleName(c.job)+(list.length>1?' 외 '+(list.length-1):''):c.fixed?'예약':'';
+  const single=ids.length===1?s.members.find(x=>x.id===ids[0]):undefined;
+  const whoLabel=ids.length===s.members.length?'단체':single?.name??(ids.length?ids.length+'명':'매니저');
+  const disabled=c.past||locked(c.day)||!!w.pinned?.includes(c.day+'-'+c.half);
+  return <button key={c.key} class={'wa-slot'+(c.job?' booked':' empty')+(c.fixed?' fixed':'')+(c.past?' done':'')+(c.job&&category(c.job)===1?' content':'')}
+    data-day={c.day} data-half={c.half} aria-label={c.label+' '+(c.past?'완료 ':c.fixed?'고정 ':'')+describe(s,c.job)} disabled={disabled}
+    onClick={()=>openCell(c)}>
+    {c.fixed&&<small class="wa-lock">{c.past?'완료':'고정'}</small>}
+    {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}
+  </button>;
+ }
+ if(!ending&&!confirm&&mode==='calendar')return <div class="wg wac week-a-overview" ref={viewRef}>
+  <div class="wa-head"><span><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong></span>
+   <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>setMode('tools')}>{missionName(w)}　›</button>)}
+   <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
+   <button class="wa-quiet" onClick={()=>setMode('tools')}>편성 도구　›</button></div>
+  </div>
+  <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
+   <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
+   {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>
+    <b class={'wa-day'+(s.day%7===d?' today':'')} aria-current={s.day%7===d?'date':undefined}>{n} <small>{s.day%7===d?'오늘':String(w.week*7+d+1).padStart(2,'0')}</small></b>
+    {cells.filter(c=>c.day===d).map(c=><div key={c.key}>{calendarSlot(c)}</div>)}
+   </div>)}
+  </div>
+  <div class="wa-footer">
+   <div class="wa-summary"><span>예정 지출 <b>{money(cost)}</b></span>{fixedCount>0&&<span>고정 {fixedCount}칸</span>}{weekForecast.warnings.length>0&&<button class="wa-quiet wa-warn" onClick={()=>setMode('tools')}>주의 {weekForecast.warnings.length}건　›</button>}</div>
+   <div class="wa-actions">{blocked&&<small role="status">{blocked}</small>}
+    <button onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={!!blocked||locked(s.day%7)} onClick={start}>오늘 일정 시작　›</button></div>
+  </div>
+ </div>;
+ if(!ending&&!confirm&&mode==='tools')return <div class="wg wac ac-tools-page" ref={viewRef}>
+  <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>편성 도구</b></div>
+  {goalControl}{w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
+  <section><b>{weekForecast.objective}　·　예정 지출 {money(cost)}</b>{weekForecast.warnings.map(v=><p>{v.text}</p>)}</section>
+  <PlanTools s={s} w={w} put={put} locked={locked}/>
+  <div class="ac-row"><button onClick={()=>{const free=cells.filter(c=>!c.fixed&&!c.job);if(free.length){choose(free.map(c=>c.key));toggle(true);setMode('edit')}}} disabled={!cells.some(c=>!c.fixed&&!c.job)}>빈칸 여러 개 편성</button>
+   {targets(s).length>0&&<button class="ep-open" onClick={()=>prep(true)}>엔딩 준비</button>}</div>
+  <small>아래에서 오늘의 상세 업무와 제안을 확인할 수 있어요.</small>
+ </div>;
  if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
- if(confirm)return <div class="wg wac ac-check">
+ if(confirm)return <div class="wg wac ac-check" ref={viewRef}>
    <strong>편성 변경　{result.edits.length}칸</strong>
    {result.edits.map(t=><div>{t}</div>)}{result.skipped.map(t=><small>제외　{t}</small>)}
    <b>남은 일정 기력 {total(w)} → {total(result.next)}　·　지출 {money(cost)} → {money(forecast(s,result.next,R).cost)}</b>
    <b>{result.error||result.cost}</b>
    <div class="ac-row"><button onClick={()=>review(false)}>취소</button><button class="ac-go" disabled={!!result.error} onClick={commit}>변경 적용</button></div>
  </div>;
- return <div class="wg wac">
+ return <div class="wg wac ac-editor" ref={viewRef}>
+  <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>{cell.label} 편성</b></div>
   <div class="ac-left">
    <div class="ac-hero" style={{backgroundImage:'linear-gradient(90deg,#251433ed,transparent),'+background(manager?'studio/office.webp':'studio/day.webp')}}>
     {m&&<img alt="" src={portraitUrl('roster/pixel/member-bust/'+who+'/'+(who==='T20'?'grin':'smile')+'.webp')}/>}
