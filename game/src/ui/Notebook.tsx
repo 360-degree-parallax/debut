@@ -110,7 +110,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
-export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number; month?:boolean } | null; scene?: SceneBook; start?: NbTab }) {
+export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number; month?:boolean;work?:boolean } | null; scene?: SceneBook; start?: NbTab }) {
   const [pickedTab, setTab] = useState<NbTab>(start ?? (scene ? 'task' : 'rec'));
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
   const [person, selectPerson] = useState('');
@@ -126,7 +126,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
     if (scene) return;
     openUtility(null);
     selectPerson('');
-    setTab(want?.month?'task':want?.id ? 'member' : 'rec');
+    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'rec');
     setPick(want?.id || null);
   }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
@@ -166,7 +166,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
       </nav>
       <div class="nb-body" key={tab==='member'?tab+pick:tab}>
         {!scene&&run&&(tab==="script"||tab==="rec"||tab==="task"&&!s.oneSong?.done)&&(s.oneSong?.done||availableSong(s,R))&&<OneSong s={s} run={run}/>}
-        {tab === 'task' && <TaskTab key={want?.n} month={want?.month} openWeek={openWeek} s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
+        {tab === 'task' && <TaskTab key={want?.n} month={want?.month} work={want?.work} run={ro?undefined:run} openWeek={openWeek} s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} /></>}

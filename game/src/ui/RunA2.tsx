@@ -1,4 +1,3 @@
-import {PracticeNext} from './PracticeNext';
 import { taskStill } from './StoryArt';
 import { Still, PracticeStill } from './StoryStill';
 import {bindReader,hasPracticeScript,readingMs,readingPage} from './practice-reading';
@@ -17,8 +16,8 @@ import {jobName,endOfDay,timetable} from '../core/week-grid';
 import {runView} from '../core/today';
 import {durationText} from '../core/offer-card';
 import {taskMinutes} from '../core/tasks';
-import {act,R} from '../game';
-import {beforeReply} from '../core/link-follow';
+import {R} from '../game';
+import {FaceCrop,FacePh} from './DayParts';
 import {watchingPractice} from './studioPerformance';
 import {practiceCue} from './bodyPath';
 import {StudioScene} from './Studio';
@@ -46,10 +45,8 @@ export function RunA2({s,run,onPick}:Props){
   const pending=!!pendingCheckIn(s), opt=specialOption(s,R),t=c?.formation?{...ST.interrupts[w.goal]!,...(c.practiceV2?practiceQuestion:script.formation)}:ST.interrupts[w.goal]??ST.interrupts[0]!;
   const camera=c?.cameraRow!==undefined;
   const answers=camera?cameraChoices():t;
-  const chosen=w.selectedReply, end=endOfDay(s,R),extra=c&&!c.formation?taskMinutes(c.job):0;
+  const end=endOfDay(s,R),extra=c&&!c.formation?taskMinutes(c.job):0;
   const log=useRef<HTMLDivElement>(null),follow=useRef(true),anchor=useRef({key:'',offset:0});
-  const [away,setAway]=useState(false);
-  const [read,setRead]=useState(0);
   const waiting=s.minute<r.startedAt;
   const day2=s.day===1&&s.firstWeek08?.day2;
   const jobs=timetable(day2==='afternoon'?w.actual?.[1]??w.jobs:w.jobs,R);
@@ -112,13 +109,19 @@ export function RunA2({s,run,onPick}:Props){
   const offset=cursor.minute===minute?cursor.offset:0;
   const {shown,more,nextAt}=readingPage(lines,minute,offset,reading);
   const last=shown.at(-1);
-  const speaker=last && !last.kind && s.minute-last.at<(brief?18:2) ? s.members.find(m=>m.name===last.who)?.id : undefined;
+  const memberFor=(name?:string)=>{
+    if(!name)return;
+    const exact=s.members.find(m=>m.name===name);
+    if(exact)return exact;
+    const aliases=name.length>1?s.members.filter(m=>m.name.endsWith(name)):[];
+    return aliases.length===1?aliases[0]:undefined;
+  };
+  const speaker=last && !last.kind && s.minute-last.at<(brief?18:2) ? memberFor(last.who)?.id : undefined;
   const cue=waiting ? undefined : camera && c.cameraRow===index
     ? practiceCue('camera',s.minute-r.startedAt,c.answer)
     : morning && jobs[index]?.half==='am' ? practiceCue('second',s.minute-R.dayStartMinute)
     : dialogue && c ? practiceCue('first',s.minute-c.at+practiceQuestion.at,c.answer)
     : undefined;
-  const holding=useRef(false);
   const remaining=useRef(0);
   useLayoutEffect(()=>{
     remaining.current=reading && last?.at===minute && !last.kind ? readingMs(last.text) + 250 : 0;
@@ -133,30 +136,17 @@ export function RunA2({s,run,onPick}:Props){
   useLayoutEffect(()=>{
     if(!tutorial)return;
     return bindReader(s,limit=>{
-      if(holding.current || document.hidden || w.paused || pending || s.running!==r || s.minute!==minute)return 0;
+      if(document.hidden || w.paused || pending || s.running!==r || s.minute!==minute)return 0;
       if(!reading)return Math.min(limit,waiting?r.startedAt-minute:r.endsAt-minute);
       if(!follow.current)return 0;
       remaining.current-=250;
       return remaining.current>0 ? 0 : advance(limit);
     });
   });
-  const nextLine=()=>{
-    if(!reading || s.running!==r || s.minute!==minute)return;
-    if(!follow.current){jump();return;}
-    const step=advance(Infinity);
-    if(step>0)run(x=>{
-      const paused=w.paused;
-      if(paused)w.paused=false;
-      act.tick(x,beforeReply(x,step));
-      if(paused && x.running===r && !pendingCheckIn(x))w.paused=true;
-    });
-  };
   const jump=()=>{
     const el=log.current;if(!el)return;
-    const request=el.querySelector<HTMLElement>('.a2-choices:not(:has(.a2-confirm))');
-    const prompt=request?.previousElementSibling as HTMLElement|null;
-    el.scrollTop=prompt?Math.max(0,prompt.offsetTop-12):el.scrollHeight;
-    follow.current=true;setAway(false);setRead(shown.length);
+    follow.current=true;
+    el.scrollTop=el.scrollHeight;
   };
   useLayoutEffect(()=>{window.addEventListener(latest,jump);return()=>window.removeEventListener(latest,jump)},[]);
   useLayoutEffect(()=>{
@@ -166,57 +156,54 @@ export function RunA2({s,run,onPick}:Props){
       const a=anchor.current,node=el.querySelector<HTMLElement>('[data-row="'+a.key+'"]');
       if(node)el.scrollTop=node.offsetTop+a.offset;
     }
-  },[shown.length,pending,chosen,r.order.uid]);
-  const label=chosen==='special'?t.special:chosen?answers.yes:answers.no;
+  },[shown.length,pending,r.order.uid]);
   const choices=camera?[false,true] as const:[true,false,'special'] as const;
-  return <section class={'run a2'+(brief?' brief':'')+(pending?' pending':'')}>
-    <div class="a2-stage"><StudioScene key={r.order.uid} playback={!!dialogue && !!c && !waiting && watchingPractice(s.minute-c.at+practiceQuestion.at,c.answer)} s={s} w={w} speaker={speaker} cue={cue} j={waiting?undefined:r.order} onPick={onPick}/></div>
-    <header><b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
-      <em>{pending?'응답 대기　Ⅱ':w.paused?'일시 정지':waiting?clock(r.startedAt)+' 시작':durationText(r.endsAt-s.minute)+' 남음'}</em>
-      {(!brief||pending)&&<progress aria-label={jobName(r.order)} max={1} value={v.progress}/>}</header>
-    <div class="a2-window">
-      <div role="log" aria-label="현장 대화" tabIndex={0} class="a2-log" ref={log} onScroll={e=>{
-        const el=e.currentTarget;if(!el.clientHeight)return;
-        const request=el.querySelector<HTMLElement>('.a2-choices');
-        const prompt=request?.previousElementSibling as HTMLElement|null;
-        follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<12||!!(prompt&&el.scrollTop>=prompt.offsetTop-14);
-        if(follow.current||!away)setRead(shown.length);
-        setAway(!follow.current);
-        const line=Array.from(el.querySelectorAll<HTMLElement>('[data-row]')).find(n=>n.offsetTop+n.offsetHeight>=el.scrollTop);
-        if(line)anchor.current={key:line.dataset.row!,offset:el.scrollTop-line.offsetTop};
-      }}>
-        {shown.map((l,i)=><div key={i} data-row={i} class={l.kind==='break'?undefined:l.kind||(!l.who?'note':'say')}>
-          {l.who&&<b data-person={l.who}>{l.who} <time>{clock(l.at)}</time></b>}
-          {l.kind==='break' ? <>
-            <div class="break"><time>{clock(l.at)}　</time>{l.text}</div>
-            {!brief&&<Still src={taskStill(l.task)} wide/>}
-          </> : <>{l.text}{!brief && !l.who && <PracticeStill day={s.day} text={l.text}/>}</>}
-        </div>)}
-        {pending&&c&&<div class="a2-choices st-call">
-          {c.formation&&!camera&&chosen===undefined&&<Spotlight target=".a2-choices" label={c.practiceV2?'준희의 회전 동작':'두 답변 중 하나를 고르세요'}/>}
-          {choices.filter(a=>!c.formation||a!=='special').map(a=><button class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open} aria-pressed={chosen===a}
-            onClick={()=>{follow.current=true;run(x=>{if(pendingCheckIn(x)===c)x.studio!.selectedReply=a})}}>
-            {a==='special'?t.special:a?answers.yes:answers.no}
-            {camera?null:c.practiceV2?<small>{a?practiceQuestion.film:practiceQuestion.watch}</small>:<small>{clock(end+(a?extra:0))} 종료　·　{c.formation?'기존 일정 유지':a?durationText(extra)+' 추가　'+(a==='special'?t.benefit:t.preview):'기존 일정 유지'}</small>}
-            {a==='special'&&<small>{opt.open?'가능':'잠김'}　{opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}{!opt.enough&&(w.goal===2?' · 기력 부족':' · 체력 부족')}</small>}
-          </button>)}
-          {chosen!==undefined&&<button class="a2-confirm" aria-label={'답변 확정 '+label} onClick={()=>{follow.current=true;run(x=>{
-            if(pendingCheckIn(x)===c&&x.studio?.selectedReply===chosen)answerCheckIn(x,R,chosen)
-          })}}>답변 확정　·　{clock(end+(chosen?extra:0))} 종료　→</button>}
-        </div>}
+  return <section class={'run a2 a2-live'+(brief?' brief':'')+(pending?' pending':'')}>
+    <header>
+      <b>{jobName(r.order)} <small>{pad(index+1)} / {pad(jobs.length)}</small></b>
+      <progress aria-label="현재 일정 진행률" max={1} value={v.progress}/>
+      <em role="status" title={pending?'응답할 때까지 일시 정지 · 오늘 '+clock(end)+' 종료':undefined}>{pending?'응답 대기　Ⅱ':w.paused?'일시 정지':waiting?clock(r.startedAt)+' 시작':durationText(r.endsAt-s.minute)+' 남음'}</em>
+      <button class="a2-pause" type="button" disabled={pending} aria-label={w.paused?'계속하기':'일시 정지'} title={w.paused?'계속하기':'일시 정지'}
+        onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))x.studio!.paused=!w.paused})}>{w.paused?'▷':'Ⅱ'}</button>
+    </header>
+    <div class="a2-workspace">
+      <div class="a2-stage"><StudioScene key={r.order.uid} playback={!!dialogue && !!c && !waiting && watchingPractice(s.minute-c.at+practiceQuestion.at,c.answer)} s={s} w={w} speaker={speaker} cue={cue} j={waiting?undefined:r.order} onPick={onPick}/></div>
+      <div class="a2-window">
+        <div role="log" aria-label="연습 대화" tabIndex={0} class="a2-log" ref={log} onScroll={e=>{
+          const el=e.currentTarget;if(!el.clientHeight)return;
+          follow.current=el.scrollHeight-el.clientHeight-el.scrollTop<12;
+          const line=Array.from(el.querySelectorAll<HTMLElement>('[data-row]')).find(n=>n.offsetTop+n.offsetHeight>=el.scrollTop);
+          if(line)anchor.current={key:line.dataset.row!,offset:el.scrollTop-line.offsetTop};
+        }}>
+          {shown.map((l,i)=>{
+            const member=memberFor(l.who);
+            return <div key={i} data-row={i} class={l.kind==='break'?'a2-break':l.kind||(!l.who?'note':'say')} data-latest={i===shown.length-1&&!l.kind||undefined}>
+              {l.who&&<b class="a2-speaker" data-person={l.who} title={clock(l.at)}>{member?<FaceCrop id={member.id} round size={17}/>:<FacePh label={l.who} round size={17}/>}<span>{l.who}</span></b>}
+              {l.kind==='break' ? <>
+                <div class="break"><time>{clock(l.at)}　</time>{l.text}</div>
+                {!brief&&<Still src={taskStill(l.task)} wide/>}
+              </> : <div class="a2-text">{l.text}{!brief && !l.who && <PracticeStill day={s.day} text={l.text}/>}</div>}
+            </div>;
+          })}
+          {pending&&c&&<div class="a2-choices st-call">
+            {c.formation&&!camera&&<Spotlight target=".a2-choices" label={c.practiceV2?'준희의 회전 동작':'두 답변 중 하나를 고르세요'}/>}
+            {choices.filter(a=>!c.formation||a!=='special').map(a=>{
+              const text=a==='special'?t.special:a?answers.yes:answers.no;
+              const effect=camera?'':c.practiceV2?(a?practiceQuestion.film:practiceQuestion.watch):
+                clock(end+(a?extra:0))+' 종료 · '+(c.formation?'기존 일정 유지':a?durationText(extra)+' 추가 · '+(a==='special'?t.benefit:t.preview):'기존 일정 유지');
+              const requirement=a==='special'?(opt.open?'가능':'잠김')+' · '+opt.name+' '+opt.current+'/'+opt.required+' · '+(opt.ready?'✓':'○')+' '+t.condition+(!opt.enough?(w.goal===2?' · 기력 부족':' · 체력 부족'):''):'';
+              const detail=a==='special'&&!opt.open?'잠김 · '+(!opt.enough?(w.goal===2?'기력 부족':'체력 부족'):!opt.ready?'조건 미충족':opt.current+'/'+opt.required):clock(end+(a?extra:0))+' 종료';
+              return <button type="button" class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open}
+                aria-label={[text,effect,requirement].filter(Boolean).join(' · ')} title={[text,effect,requirement].filter(Boolean).join(' · ')}
+                onClick={()=>{follow.current=true;run(x=>{if(pendingCheckIn(x)===c)answerCheckIn(x,R,a)})}}>
+                <span>{text}</span>
+                {!c.formation&&<small>{detail}</small>}
+              </button>;
+            })}
+          </div>}
+        </div>
       </div>
-      {away&&<button class="a2-jump" onClick={jump}>↓ {pending?'선택지로 이동':shown.length>read?'새 대화 '+(shown.length-read)+'개':'최신 대화'}</button>}
     </div>
-    {brief&&<div class="brief-bottom">
-      <PracticeGains s={s} live/>
-      {!pending&&<progress aria-label="현재 일정 진행률" max={1} value={v.progress}/>}
-    </div>}
-    <footer class={reading?"reading":undefined}>{pending?<><span>선택할 때까지 시간 정지</span><em>오늘 {clock(end)} 종료</em></>:<>
-      <button onClick={()=>run(x=>{if(x.running===r)x.studio!.paused=!w.paused})}>{w.paused?'▷　계속하기':'Ⅱ　일시 정지'}</button>
-      {reading&&<PracticeNext key={r.order.uid} holding={holding} next={nextLine}
-        repeatable={!away && (more||nextAt<r.endsAt)}
-        label={away?'최신 대화':more||nextAt<r.endsAt?'다음 대사 ›':jobs[index+1]?'다음 일정 ›':'결과 보기 ›'}/>}
-      <button disabled={w.paused} onClick={()=>run(x=>{if(x.running===r&&!pendingCheckIn(x))act.tick(x,beforeReply(x,r.endsAt-x.minute))})}>{reading?'건너뛰기 »':'이번 업무 건너뛰기　›'}</button>
-    </>}</footer>
+    <PracticeGains s={s} live compact/>
   </section>
 }

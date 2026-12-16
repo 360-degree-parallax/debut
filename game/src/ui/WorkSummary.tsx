@@ -31,6 +31,11 @@ import { MemberFace, portraitUrl } from './Face';
 import { ResultBody } from './ResultCard';
 import { followerChange, cashToday, completed, failed, kindOf, workLines } from './work-summary';
 import './work-summary.css';
+import { SKILL_LABEL } from '../core/labels';
+import { displayChange } from '../core/points';
+import { skillDetail } from './practice-result';
+import { WeeklyReview } from './Review';
+import './report-a.css';
 
 type Run = (fn: (s: GameState) => void) => void;
 const fmt = (n: number, sign = false) => (sign && n > 0 ? '+' : '') + n.toLocaleString('ko-KR',{maximumFractionDigits:1});
@@ -181,9 +186,12 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
   const [review,openReview] = useState<string>();
   const [showGrades,setGrades]=useState(false);
+  const sunday=s.day%7===6&&s.studio?.week===Math.floor(s.day/7);
+  const [showWeekly,setShowWeekly]=useState(sunday);
+  const [showDetails,setShowDetails]=useState(false);
   const friday=s.day%7===4&&s.studio?.week===Math.floor(s.day/7);
   const nextPage=()=>{if(friday)setGrades(true);else finish()};
-  useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0)},[showGrades]);
+  useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0)},[showGrades,showDetails,showWeekly]);
   if(showGrades&&friday&&s.studio)return <div class="ws night" ref={top}>
     <GrowthSheet s={s} w={s.studio} final/>
     <div class="ws-actions"><button onClick={()=>setGrades(false)}>오늘의 정산</button>
@@ -197,8 +205,47 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     <small class="ws-accent">오늘 마감 · PULSE{t.heldReview?' · 보류 중':''}</small>
     {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
   </button>);
-  return <div class="ws night"  ref={top}>
-    <div class="ws-row"><h2>오늘의 정산</h2><small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small></div>
+  const growth=s.members.map(m=>{
+    const changed=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[]).map(axis=>({
+      axis, label:SKILL_LABEL[axis],
+      gain:cards.flatMap(c=>c.changes).filter(c=>c.label===m.name+' '+SKILL_LABEL[axis]&&c.from!==undefined)
+        .reduce((sum,c)=>sum+displayChange(c,R),0),
+    })).filter(x=>x.gain!==0).sort((a,b)=>b.gain-a.gain);
+    const key=changed.find(x=>x.gain>0)??changed.at(-1);
+    return {member:m,key,stat:key&&skillDetail(m.skills[key.axis])};
+  });
+  const story=!off&&!due.length&&(tonight(s)??selectEvening(s,R));
+  const details=()=>setShowDetails(true);
+  return <div class={'ws night ws-night-a'+(showDetails?' ra-expanded':'')} ref={top}>
+    <header class="ra-header">
+      <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
+      <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
+      {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
+    </header>
+    {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">
+      <section class="ra-panel" aria-label="오늘의 멤버 성장">
+        <div class="ra-caption"><b>멤버별 변화</b><span>주요 성장</span></div>
+        <div class="ra-member-list">{growth.map(({member:m,key,stat})=><div key={m.id} class="ra-member">
+          <MemberFace id={m.id} size={32}/><b>{m.name}</b>
+          {key&&stat?<><span class="ra-skill">{key.label} · {stat.grade}</span>
+            <span role="meter" aria-label={key.label+' '+stat.grade+' 등급 진행률'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stat.progress*100)} class="ra-track"><i style={{width:Math.min(100,stat.progress*100)+'%'}}/></span>
+            <strong class={tone(key.gain)}>{fmt(key.gain,true)}</strong></>:<span class="ra-nochange">변화 없음</span>}
+        </div>)}
+        {!growth.length&&<p class="ra-empty">등록된 멤버 없음</p>}</div>
+      </section>
+      <section class="ra-panel ra-day-panel" aria-label="오늘의 회사 변화">
+        <div class="ra-money">
+          <div><small>팔로워</small><b class={tone(followersToday??0)}>{followersToday==null?'—':fmt(followersToday,true)+'명'}</b></div>
+          <button type="button" onClick={()=>setSheet('cash')}><small>오늘 자금　›</small><b class={tone(cash.total)}>{won(cash.total,true)}</b></button>
+        </div>
+        <button class="ra-line" onClick={()=>setSheet('records')}><span>{off?'개인 일정':'완료한 업무'}</span><b>{off?'보기':cards.length+'건'}　›</b></button>
+        {(pending>0||due.length>0||waiting)?<button class="ra-line" onClick={waiting&&!due.length&&pending<=1?()=>room(waiting):details}><span>확인할 연락·업무</span><b>{pending>0?pending+'건':due.length>0?'검수 '+due.length+'건':who?.name??'답장'}　›</b></button>:
+          <div class="ra-line"><span>확인할 연락·업무</span><b>없음</b></div>}
+        {story?<button class="ra-line" onClick={details}><span>퇴근 전 이야기 · 상세</span><b>읽기　›</b></button>:
+          <button class="ra-line ra-subtle" onClick={details}><span>상세 보기</span><b>›</b></button>}
+      </section>
+    </div>)}
+    <div class="ra-detail" hidden={!showDetails}>
     <div class="aud-daily">
       <div><small>오늘 팔로워</small>
         <b class={tone(followersToday??0)}>{followersToday==null?'—':fmt(followersToday,true)+'명'}</b>
@@ -242,7 +289,10 @@ export function NightSummary({s,run,member,room,finish,pending,children,records}
     {night.note&&<p>{night.note}</p>}
     {children}
     <div class="ws-link"><small>내일 아침</small><p>{personalDay(s,s.day+1)?'개인 일정 · '+personal(s.day+1,'am'):night.goal.text}</p></div>
-    <div class="ws-actions"><button onClick={()=>setSheet('records')}>{off?'개인 일정':'업무 기록'}</button>
+    </div>
+    <div class="ws-actions ra-actions">
+      <span class="ra-finish-note">{off?'매니저 휴무':cards.length+'건 업무 완료'}</span>
+      <button onClick={()=>showDetails?setShowDetails(false):setSheet('records')}>{showDetails?'정산으로 돌아가기':'업무 기록'}</button>
       <button class="ws-go mainbtn go" onClick={()=>{if(individual)finish();else if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":friday?"주간 성적표":"하루 마치기"}　›</button></div>
     {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
       {sheet==='cash'?<>

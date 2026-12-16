@@ -16,7 +16,7 @@ import {pending,reunionText} from '../core/studio-scenes';
 import {fixedPerMonth} from '../core/company';
 import {productionCostAt,recentSupport} from '../core/budget';
 import {songDef} from '../core/song';
-import {useState} from 'preact/hooks';
+import {useState,useCallback} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {approachLock,approachOpen,forcedApproach,taskDef,taskMinutes} from '../core/tasks';
@@ -179,6 +179,7 @@ export function StudioMeter({s}:{s:GameState}){
 export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:requestStart,finishEdit}:{initialDay?:number;initialIndex?:number;review?:()=>void;finishEdit?:()=>void;initialHalf?:"am"|"pm";s:GameState;run:Run;onPick:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
   const [showPractice, setShowPractice] = useState(false);
+  const [legacyOpen,setLegacyOpen]=useState(false);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s,R,'d1.rehearsal') : null;
   const startDay = () => run(x => {
     if (launch(x,w,R,true)) {
@@ -214,6 +215,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const put=(next:StudioState)=>run(x=>setError(saveEdit(x,w,next,R)));
   const reviewFriday=fridayReview(s,w,R),friday=reviewFriday?.jobs;
   const [adding,askFriday]=useState(false);
+  const showTools=useCallback((opened:boolean)=>{setLegacyOpen(opened);if(!opened){setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}},[]);
   const removal={...w,jobs:jobs.filter((_,i)=>i!==drop)};
   const removeCost=drop>=0?editCost(s,w,removal,R):null;
   const use=(j:Job)=>{setError('');setEdit(j);setAdd(true)};
@@ -234,7 +236,10 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
     <WeekGrid s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit}
       start={requestStart??startDay} blocked={notice}/>{error&&<p role="alert">{error}</p>}</div>;
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
+  const hasCalendar=!joint&&!need&&!(d===3&&route(w)===0);
+  const showLegacy=!hasCalendar||legacyOpen;
   return <div class="studio">
+    {showLegacy&&<>
     {w.mission?.selected&&(w.plan||w.receipts.length>0||d!==0)&&<details class="wm-proof">
       <summary>{missionName(w)}　·　{missionHint(w)}</summary>
       <p>{missionEvidence(w)}</p>
@@ -244,7 +249,9 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 기력 {energyCost(s,friday.slice(-1),R)} · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
-    {!joint&&!need&&!(d===3&&route(w)===0)&&<WeekGrid initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    </>}
+    {hasCalendar&&<WeekGrid onTools={showTools} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    {showLegacy&&<>
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}
     <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
@@ -324,5 +331,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       <p>최근 {R.budget.support.reportDays}일 · 보고서 {support.report?'작성함':'없음'} · 대표 면담 {support.ceo?'진행함':'없음'}</p>
     </details>
     </section>}
+    </>}
+    {!showLegacy&&error&&<div class="st-save-error" role="alert"><span>{error}</span><button onClick={()=>setError('')}>닫기</button></div>}
   </div>
 }

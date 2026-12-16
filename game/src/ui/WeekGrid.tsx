@@ -2,7 +2,7 @@ import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
 import {WeekAC} from "./WeekAC";
-import {SoloPractice,GrowthSheet} from './WeekGrowth';
+import {SoloPractice,GrowthSheet,WeekRepeatView} from './WeekGrowth';
 import {forecast} from '../core/week-forecast';
 import {money} from './num';
 import {missionName,missionHint,missionEvidence} from '../core/mission-flow';
@@ -18,7 +18,7 @@ import {editCost,planScore} from '../core/week-plan';
 
 import {PlanTools} from './PlanTools';
 import {firstWeekend} from '../core/first-week08';
-import {useState,useRef,useLayoutEffect} from 'preact/hooks';
+import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
 import {R} from '../game';
 
 import {hasArt} from '../art';
@@ -35,7 +35,7 @@ import {Thumb,LossBox,artOf} from './StudioWeek';
 const halves=['am','pm'] as const;
 const labels={am:'오전',pm:'오후'};
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
+export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onTools}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void}){
   const today=studioDay(s);
   const [ending,prep]=useState(false);
   const days=Array.from({length:5},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
@@ -53,6 +53,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const [tools,openTools]=useState(false);
   const [chooseSlot,openSlots]=useState<Cell|null>(null);
   const [extra,repeat]=useState<Cell[]>([]);
+  const [repeatMode,setRepeatMode]=useState(false);
   const [chosen,select]=useState<Job|null>(null);
   const [section,sub]=useState<number|null>(null);
   const [report,showReport]=useState(false);
@@ -61,24 +62,27 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     const j=days[entry]?.find(row=>row.half===initialHalf)?.job;
     return j?category(j):0;
   });
+  const toolsVisible=tools&&!pick&&!report&&!ending&&!chooseSlot;
+  useEffect(()=>{onTools?.(toolsVisible);return ()=>{if(toolsVisible)onTools?.(false)}},[toolsVisible,onTools]);
   const ref=useRef<HTMLDivElement>(null);
   const saved=useRef(0);
   useLayoutEffect(()=>{
     const body=ref.current?.closest('.hm-detail-body');
     if(body)body.scrollTop=pick||report?0:saved.current;
   },[!!pick,chosen?.task,confirm,report,tools,chooseSlot]);
-  useBack('today',tools?()=>openTools(false):chooseSlot?()=>openSlots(null):undefined,2);
-  function close(){sub(null);repeat([]);finishEdit?.();setPick(null);select(null);setConfirm(false)}
+  useBack('today',repeatMode?()=>{setRepeatMode(false);repeat([])}:report?()=>showReport(false):confirm?()=>{setConfirm(false)}:pick?close:tools?()=>openTools(false):chooseSlot?()=>openSlots(null):undefined,2);
+  function close(){sub(null);repeat([]);setRepeatMode(false);finishEdit?.();setPick(null);select(null);setConfirm(false)}
   const count=10;
   const filled=(pm?1:0)+days.slice(0,count/2).reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
   const [ask,setAsk]=useState(false);
   const score=w.plan&&planScore({...w.plan,weekdaysOnly:true});
-  if(!pick&&report)return <div class="wg wg-edit wk-editor" ref={ref}>
-    <header><button onClick={()=>showReport(false)}>‹　편성</button><b>예상 성적표 · {w.week+1}주차</b></header>
+  if(!pick&&report)return <div class="wg wg-edit wk-editor wk-flow wk-growth-report" ref={ref}>
+    <header class="wk-flow-head"><button onClick={()=>showReport(false)}>‹　예상 성적표</button><small>{w.week+1}주차 / 편성 결과 예측</small></header>
     <GrowthSheet s={s} w={w}/>
-    {ask&&confirmPlan&&!score?<><small>확정 후 오늘·내일 일정을 바꾸면 기력이 들 수 있어요. 빈칸 추가는 무료예요.</small>
-     <button class="wg-cta" onClick={()=>{confirmPlan();setAsk(false);showReport(false)}}>이대로 확정</button></>:
-     <button class="wg-cta" onClick={()=>showReport(false)}>시간표로 돌아가기</button>}
+    <footer class="wk-flow-foot"><div><b>{filled}/10칸 편성</b><small>{ask&&confirmPlan&&!score?'확정 후 오늘·내일 변경 시 기력이 들 수 있어요. 빈칸 추가는 무료예요.':'예상 범위는 컨디션·사건에 따라 변동'}</small></div>
+     <button onClick={()=>showReport(false)}>편성으로</button>
+     <button class="wg-cta" onClick={()=>{if(ask&&confirmPlan&&!score){confirmPlan();setAsk(false)}showReport(false)}}>{ask&&confirmPlan&&!score?'이대로 확정':'확인'}　›</button>
+    </footer>
   </div>;
   const direct=!guide&&!pm&&today<5&&s.members.length>0&&programsFor(s,R).some(p=>p.task==='train_solo');
   function edit(day:number,half:Half,index:number,j?:Job){
@@ -88,7 +92,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     setPick({day,half,index});
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
-  if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
+  if(!pick&&direct&&w.week>0)return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}
@@ -166,7 +170,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const solo=list.find(j=>j.task==='train_solo'&&!j.card);
   const personal=!guiding&&solo&&!chosen&&!confirm&&s.members.length>0;
   const initial=old?.task==='train_solo'&&!old.card&&list.some(j=>j.approach===old.approach)?old:solo;
-  const defaultId=s.members.find(m=>m.id===(old?.members[0]||focus))?.id??s.members[0]?.id;
+  const defaultId=s.members.find(m=>m.id===(focus||old?.members[0]))?.id??s.members[0]?.id;
   const job=chosen??(personal&&initial&&defaultId?{...initial,members:[defaultId]}:null);
   const focused=job?.task==='train_solo'&&!job.card&&!guiding&&!!job.members.length;
   const other=list.filter(j=>!focused||j.task!=='train_solo'||j.card);
@@ -194,48 +198,72 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     const pair=joint&&day===0&&half==='am'&&!old?placeJoint(s,candidate,joint,'pm'):candidate;
     put(pair!==candidate&&issue(s,pair,R)?candidate:pair);close();
   }
-  const cards=<div class="wg-cards">{other.map(j=><button onClick={()=>{repeat([]);select(j)}}>
-    <span class="wg-frame">{art(j)}<i>{cats[category(j)]}</i></span>
-    <b>{title(j)}</b><small>{jobCost(target,j,R).toLocaleString('ko-KR')}원 · {participants(s,j).length?participants(s,j).length+'명':taskDef(j.task)?.arity?taskDef(j.task)?.arity+'명':'매니저'}　{durationText(taskMinutes(j))}</small>
-    <small>{settleView(s,j,R).line.text}</small></button>)}</div>;
-  return <div class="wg wg-edit wk-editor" ref={ref}>
-    <header><button onClick={()=>confirm?setConfirm(false):chosen&&!focused?(()=>{select(null);repeat([])})():close()}>‹　{(chosen&&!focused)||confirm?'뒤로':'주간 일정'}</button>
-    <b>{'월화수목금'[day]}요일 {labels[half]}　·　DAY {w.week*7+day+1}</b></header>
-    {!confirm&&(!job||focused)&&tabs}
-    {old&&!guiding&&!confirm&&(!job||focused)&&<div class="grow-old"><b>{describe(s,old)}</b><button onClick={()=>{select(null);repeat([]);setConfirm(true)}}>일정 빼기</button></div>}
-    {confirm&&old?<>{(old.watch||old.alongside)&&<p>교체할 시간대 전체　{describe(s,old)}</p>}<LossBox s={s} w={w} from={old} to={job} day={day} candidate={candidate} mode={job?'change':'remove'}/>
-      {job&&<p>변경 후　{title(job)} · {durationText(taskMinutes(job))}</p>}
-      {cost.text&&<p class="wg-cost">{cost.text}</p>}<small>{problem}</small><button disabled={!!problem} class="wg-cta" onClick={commit}>{job?'일정 변경':'일정 빼기'}</button>
-      <button onClick={close}>기존 일정 유지</button></>:job&&def?<>{focused?<><SoloPractice s={target} j={job} choose={j=>{select(j);repeat([])}} day={day} half={half}
-        board={days.map(rows=>halves.map(h=>rows.filter(r=>r.half===h).map(r=>title(r.job).split('(')[0]).join(' · ')||null))}/>
-        {other.length>0&&<details><summary>{other.map(j=>title(j)).join(' · ')}</summary>{cards}</details>}</>:<>{art(job,true)}
-      <h2>{title(job)}</h2><p>{durationText(taskMinutes(job))}　{settleView(s,job,R).line.text}</p>
-      {!future&&fixedAM&&<p>트레이너가 순서를 짚는다</p>}
-      {(future||!fixedAM)&&!basicOnly&&def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>select({...job,approach:a.id})}>{a.label}</button>)}</div>}
-      {!!def.arity&&<><b>참여 멤버　{job.members.length} / {def.arity}</b>
-      <div class="wg-people">{s.members.map(m=>{
-        const on=job.members.includes(m.id);
-        return <button aria-pressed={on} disabled={!!job.card} onClick={()=>{repeat([]);select({...job,members:on?job.members.filter(id=>id!==m.id):[...job.members,m.id].slice(-def.arity)})}}>
-          <FaceCrop id={m.id} size={42}/>{m.name}<small>체력 {Math.floor(m.state.stamina)}</small></button>
-      })}</div></>}
-      {valid&&effectLines(s,job,R).all.map(l=><small data-effect={l.tone}>{l.text}</small>)}
-      </>}
-      {allow&&<details class="wk-multi"><summary>같은 일정 반복{extra.length?' · 추가 '+extra.length+'칸':''}</summary>
-        <small>추가할 빈칸을 눌러 주세요. 다시 누르면 해제돼요.</small>
-        <div>{[...'월화수목금'].map((name,d)=><div key={name}><b>{name}</b>{halves.map(h=>{
-          const first=day===d&&h===half;
-          const found=extra.find(v=>v.day===d&&v.half===h);
-          const slot={day:d,half:h};
-          return <button key={h} disabled={first||locked(d)||disabled(h,d)||!vacant(s,w,slot,R)} aria-label={name+'요일 '+labels[h]}
-            aria-pressed={first||!!found} onClick={()=>repeat(found?extra.filter(v=>v!==found):[...extra,slot])}>
-            {first?'선택':found?'✓':labels[h]}</button>
-        })}</div>)}</div>
-        {batch&&!batch.error&&<p>{1+extra.length}칸 · 일정 비용 {batch.price.toLocaleString('ko-KR')}원　{batch.change}</p>}
-      </details>}
-      <p role="status">{problem||batch?.error}</p><button class="wg-cta" disabled={!valid||!!problem||!!batch?.error} onClick={()=>unchanged?close():old?setConfirm(true):commit()}>{focused?title(job)+' · 시간표에 넣기':'시간표에 넣기'}{batch?' · '+(1+extra.length)+'칸':''}{joint&&day===0&&half==='am'&&!old?' · 오전과 오후':''}</button>
-    </>:<>
-      {cards}
-      {!list.length&&<p>현재 배치할 수 있는 일정이 없어요.</p>}
-    </>}
-  </div>
+  const pickCard=(j:Job)=>{
+    repeat([]);setRepeatMode(false);
+    const arity=taskDef(j.task)?.arity??0;
+    const initialMembers=j.card?j.members:arity===1&&defaultId?[defaultId]:arity===s.members.length?s.members.map(m=>m.id):j.members;
+    select({...j,members:initialMembers});
+  };
+  const same=(a:Job,b:Job)=>a.task===b.task&&a.approach===b.approach&&a.card===b.card;
+  const cards=<div class="wg-cards wk-card-list">{other.map(j=><button class="wk-activity" aria-pressed={!!job&&same(job,j)} onClick={()=>pickCard(j)}>
+    <span class="wg-frame">{art(j)}</span>
+    <span><b>{title(j)}</b><small>{money(jobCost(target,j,R))} · {durationText(taskMinutes(j))}</small></span></button>)}</div>;
+  if(repeatMode&&allow&&job){
+    const selected=[base,...extra];
+    const owner=job.members.length===1?s.members.find(m=>m.id===job.members[0]):undefined;
+    return <div class="wg wg-edit wk-editor wk-flow wk-repeat-screen" ref={ref}>
+     <WeekRepeatView title={title(job)} person={owner&&{id:owner.id,name:owner.name}} count={selected.length}
+      price={money(batch?.price??jobCost(target,job,R))} detail={batch?.change} error={problem||batch?.error}
+      back={()=>{repeat([]);setRepeatMode(false)}} apply={commit}
+      tiles={days.flatMap((rows,d)=>halves.map(h=>{
+       const slot={day:d,half:h},first=day===d&&h===half,found=extra.find(v=>v.day===d&&v.half===h);
+       const blockedSlot=locked(d)||disabled(h,d)||!vacant(s,w,slot,R);
+       const existing=rows.filter(r=>r.half===h).map(r=>title(r.job)).join(' · ');
+       return {day:d,half:h,selected:first||!!found,disabled:first||blockedSlot,fixed:blockedSlot&&!existing,
+        title:first||found?title(job):existing||(blockedSlot?'예약':'빈칸'),
+        onClick:()=>repeat(found?extra.filter(v=>v!==found):[...extra,slot])};
+      }))}/>
+    </div>;
+  }
+  if(confirm&&old)return <div class="wg wg-edit wk-editor wk-flow" ref={ref}>
+   <header class="wk-flow-head"><button onClick={()=>setConfirm(false)}>‹　편성 변경</button><small>{'월화수목금'[day]}요일 {labels[half]}</small></header>
+   <div class="wk-change-scroll">{(old.watch||old.alongside)&&<p>교체할 시간대 전체　{describe(s,old)}</p>}<LossBox s={s} w={w} from={old} to={job} day={day} candidate={candidate} mode={job?'change':'remove'}/>
+    {job&&<p>변경 후　{title(job)} · {durationText(taskMinutes(job))}</p>}{cost.text&&<p class="wg-cost">{cost.text}</p>}<small>{problem}</small></div>
+   <footer class="wk-flow-foot"><div/><button onClick={close}>기존 일정 유지</button><button disabled={!!problem} class="wg-cta" onClick={commit}>{job?'일정 변경':'일정 빼기'}</button></footer>
+  </div>;
+  const members=job?.members??(defaultId?[defaultId]:[]);
+  const setMember=(id:string)=>{
+    focusOn(id);repeat([]);
+    if(guiding||job?.card)return;
+    if(job&&def?.arity===1)select({...job,members:[id]});
+    else if(job&&def&&def.arity>1){const on=job.members.includes(id);select({...job,members:on?job.members.filter(v=>v!==id):[...job.members,id].slice(-def.arity)})}
+  };
+  return <div class="wg wg-edit wk-editor wk-flow wk-activity-editor" ref={ref}>
+    <header class="wk-flow-head"><button onClick={close}>‹　일정 선택</button><b class="wk-flow-date">{'월화수목금'[day]}요일 {labels[half]} · DAY {w.week*7+day+1}</b></header>
+    <div class="wk-editor-body">
+     <aside class="wk-member-list wg-people" aria-label="참여 멤버">{s.members.map(m=><button aria-pressed={members.includes(m.id)} disabled={!!job?.card||!!guiding}
+      onClick={()=>setMember(m.id)}><FaceCrop id={m.id} round size={28}/><span><b>{m.name}</b><small>체력 {Math.floor(m.state.stamina)}</small></span></button>)}
+      {job&&def?.arity===0&&<small>매니저 업무</small>}{job&&def&&def.arity>1&&<small>참여 멤버 {job.members.length}/{def.arity}</small>}
+     </aside>
+     <div class="wk-activity-panel">
+      {tabs}
+      {old&&!guiding&&<div class="wk-existing"><small>{describe(s,old)}</small><button onClick={()=>{select(null);repeat([]);setConfirm(true)}}>일정 빼기</button></div>}
+      {focused&&job?<SoloPractice s={target} j={job} choose={j=>{select(j);repeat([])}} day={day} half={half}/>:
+       <div class="wk-fallback-cards">{cards}{!list.length&&<p>현재 배치할 수 있는 일정이 없어요.</p>}</div>}
+      {focused&&other.length>0&&<details class="wk-more-cards"><summary>다른 카드 {other.length}개</summary>{cards}</details>}
+      {job&&def&&!focused&&<div class="wk-selected-context">
+       <small>{title(job)} · {durationText(taskMinutes(job))}</small>
+       {!future&&fixedAM&&<small>트레이너가 순서를 짚는다</small>}
+       {(future||!fixedAM)&&!basicOnly&&def.approaches.length>1&&job.task!=='train_solo'&&<div class="wg-tabs wk-approach">{def.approaches.map(a=><button disabled={!approachOpen(target,a,R)} aria-pressed={job.approach===a.id} onClick={()=>{repeat([]);select({...job,approach:a.id})}}>{a.label}</button>)}</div>}
+       <small>{settleView(s,job,R).line.text}</small>
+       {valid&&effectLines(s,job,R).all.map(l=><small data-effect={l.tone}>{l.text}</small>)}
+      </div>}
+     </div>
+    </div>
+    <footer class="wk-flow-foot"><div><b>{job?'예정 지출 '+money(jobCost(target,job,R)):'일정을 골라 주세요.'}</b><small role="status">{problem||(job?durationText(taskMinutes(job)):'')}</small></div>
+     {allow&&<button class="wk-repeat-open" onClick={()=>setRepeatMode(true)}>반복 편성</button>}
+     <button onClick={close}>취소</button>
+     <button class="wg-cta" disabled={!valid||!!problem} onClick={()=>unchanged?close():old?setConfirm(true):commit()}>시간표에 넣기{joint&&day===0&&half==='am'&&!old?' · 오전과 오후':''}　›</button>
+    </footer>
+  </div>;
 }

@@ -1,3 +1,4 @@
+import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {deskView} from '../core/operations';
 import {PersonalSchedule,currentDays} from './PersonalSchedule';
 import {WeeklyAgenda} from './WeeklyAgenda';
@@ -36,8 +37,18 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
 }
 
 /** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
-export function TaskTab({ s, scene, pick, open, month, openWeek }: { month?:boolean;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
-  const [page,select]=useState(month?1:0);
+export function TaskTab({ s, scene, pick, open, month, work, run, openWeek }: { month?:boolean;work?:boolean;run?:(f:(x:GameState)=>unknown)=>void;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
+  const [page,select]=useState(work?3:month?1:0);
+  const w=question(s);
+  const call=w&&<section class="op-book"><article>
+    <small>DAY {Math.floor(w.at/1440)+1}　/　남도하 · 전화</small><h3>{workLine(s,w)}</h3>
+    {w.prop&&w.plan!=='prop'&&<p>촬영 소품 · 수영 고글</p>}
+    {w.rehearsed!=null?<p>DAY {w.rehearsed+1} · 그룹 연습에서 확인 완료</p>:
+     w.plan==='prop'?<><p>질문지 맨 뒷장 · 팀 소개 순서</p>
+       {run&&<button onClick={()=>run(x=>workAction(x,'draft'))}>순서 변경 요청 초안 만들기</button>}</>:
+     ['relay','first'].includes(planOf(s,w))?<p>다음 그룹 연습에서 인사 순서 확인</p>:
+     open&&<button onClick={()=>open(questionId)}>POST에서 확인　›</button>}
+  </article></section>;
   const records = availableSources(s).filter(c => recorded(s, c.id));
   const lead = scene ? leadFirst(scene.tasks, scene.active) : [];
   const today = !lead.some((l) => l.key === 'schedule');
@@ -45,6 +56,7 @@ export function TaskTab({ s, scene, pick, open, month, openWeek }: { month?:bool
     <div class="nb-task">
       {!scene&&<div class="op-seg" role="group" aria-label="업무 분류">{['오늘의 업무','월간 목표','프로젝트','약속'].map((name,i)=>
         <button key={name} aria-pressed={page===i} onClick={()=>select(i)}>{name}</button>)}</div>}
+      {!scene&&(page===3||page===0&&w?.rehearsed==null)&&call}
       {page!==0&&!scene?<Operations s={s} page={page} openWeek={openWeek}/>:<>
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
       {scene&&today && (

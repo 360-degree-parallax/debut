@@ -195,7 +195,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const noteOrigin = useRef<Tab>('today');
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
-  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
+  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean;work?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
@@ -451,7 +451,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       </nav>
       <FxStage s={s} />
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-      {s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
+       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
+        setNoteWant({id:'',n:(noteWant?.n??0)+1,work:true});setTab('note');scrollTo(0,0);
+      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
         : pick ? (revealCard ? revealModal : fixedModal) : report
         ? <Modal wide>
