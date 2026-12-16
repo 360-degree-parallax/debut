@@ -157,3 +157,7 @@ dialog.dbx-stage button,.dbx-die button{font:inherit;font-weight:700;cursor:poin
   .dbx-stage .photoCorners,.dbx-stage .lightLeak,.dbx-stage .wash,.dbx-stage .cardFace:after,.dbx-die .scene i,.dbx-die .halo{display:none}
 }
 .dbx-idol .dbx-tag{display:inline-block;margin:.4em .4em 0 0;padding:.12em .65em;border-radius:2em;background:#fff2;color:var(--light);font-size:.84em}
+.dbx-die{position:relative}
+.dbx-die button.dbx-jump{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;padding:0;background:transparent}
+.dbx-idol.dbx-skip *,.dbx-idol.dbx-skip .cardFace:after{animation:none}
+.dbx-idol:is(.dbx-skip,.compare) .cardFace:after,.dbx-idol:is(.dbx-skip,.compare) .wash{display:none}
