@@ -1,0 +1,231 @@
+{
+  "width": 1688,
+  "height": 780,
+  "cuts": [
+    {
+      "id": "B01",
+      "event": "B01",
+      "member": "T01",
+      "title": "매니저님 몇 점이에요?",
+      "moment": "리듬 게임에서 기록을 깬 승재가 내 점수를 묻는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B01.webp"
+    },
+    {
+      "id": "B02",
+      "event": "B02",
+      "member": "T01",
+      "title": "맨 처음에 보이는 거",
+      "moment": "편집실에서 영상 첫 화면 후보를 가리킨다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B02.webp"
+    },
+    {
+      "id": "B03",
+      "event": "B03",
+      "member": "T01",
+      "title": "현상 완료",
+      "moment": "현상한 사진을 한 장씩 살펴본다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B03.webp"
+    },
+    {
+      "id": "B04",
+      "event": "B04",
+      "member": "T01",
+      "title": "매니저님도 한 장",
+      "moment": "이번에는 렌즈를 내 쪽으로 돌린다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B04.webp"
+    },
+    {
+      "id": "B05",
+      "event": "B05",
+      "member": "T02",
+      "title": "이거 두 개 사면",
+      "moment": "마트에서 행사 상품 두 개를 같이 사자고 한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B05.webp"
+    },
+    {
+      "id": "B06",
+      "event": "B06",
+      "member": "T02",
+      "title": "조수석",
+      "moment": "밤에 돌아오는 차 안에서 태건이 조수석에 잠들었다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B06.webp"
+    },
+    {
+      "id": "B07",
+      "event": "B07",
+      "member": "T02",
+      "title": "저희 집에서요?",
+      "moment": "가족과 영상 통화를 하다가 옛날 사진 이야기에 웃는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B07.webp"
+    },
+    {
+      "id": "B08",
+      "event": "B08",
+      "member": "T02",
+      "title": "저 오늘 늦게 일어날게요",
+      "moment": "아침에 베개에 머리를 기댄 채 눈을 뜬다.",
+      "scope": "연출 시안",
+      "file": "art/bond/B08.webp"
+    },
+    {
+      "id": "B09",
+      "event": "B09",
+      "member": "T03",
+      "title": "지금 몇 화예요?",
+      "moment": "대기실에서 드라마를 곁눈질하던 나를 돌아본다.",
+      "scope": "도입 한정",
+      "file": "art/bond/B09.webp"
+    },
+    {
+      "id": "B10",
+      "event": "B10",
+      "member": "T03",
+      "title": "질문 하나만 남겨 주세요",
+      "moment": "도하가 질문지에서 남겨 두고 싶은 문항을 짚는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B10.webp"
+    },
+    {
+      "id": "B11",
+      "event": "B11",
+      "member": "T03",
+      "title": "이거 어디서 찾으셨어요?",
+      "moment": "차 뒷자리에서 옛 인터뷰 영상을 발견한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B11.webp"
+    },
+    {
+      "id": "B12",
+      "event": "B12",
+      "member": "T03",
+      "title": "오늘은 제가 할까요?",
+      "moment": "내 쪽으로 손을 내밀며 자기가 하겠다고 한다.",
+      "scope": "연출 시안",
+      "file": "art/bond/B12.webp"
+    },
+    {
+      "id": "B13",
+      "event": "B13",
+      "member": "T20",
+      "title": "지금 한 번만 보실래요?",
+      "moment": "연습실에서 방금 익힌 동작을 보여 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B13.webp"
+    },
+    {
+      "id": "B14",
+      "event": "B14",
+      "member": "T20",
+      "title": "아까 왜 저 아니었어요?",
+      "moment": "첫 소절을 다른 사람에게 맡긴 이유를 묻는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B14.webp"
+    },
+    {
+      "id": "B15",
+      "event": "B15",
+      "member": "T20",
+      "title": "저 이거 맞아요?",
+      "moment": "소파에서 성격 검사를 하다 내게 질문한다.",
+      "scope": "도입 한정",
+      "file": "art/bond/B15.webp"
+    },
+    {
+      "id": "B16-drinks",
+      "event": "B16",
+      "member": "T20",
+      "title": "이거 매니저님 거죠?",
+      "moment": "같은 메뉴를 두 잔 사 와서 자기 것을 먼저 맛본다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B16-drinks.webp"
+    },
+    {
+      "id": "B16-water",
+      "event": "B16",
+      "member": "T20",
+      "title": "이거 매니저님 거죠?",
+      "moment": "준희는 초코라테를 마시고 내게 생수를 내민다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B16-water.webp"
+    },
+    {
+      "id": "B17-T01",
+      "event": "B17",
+      "member": "T01",
+      "title": "거리감",
+      "moment": "편집 중간본을 생략하고 완성본만 건넨다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T01.webp"
+    },
+    {
+      "id": "B17-T02",
+      "event": "B17",
+      "member": "T02",
+      "title": "거리감",
+      "moment": "연습실을 나서다 자기 가능 시간만 알려 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T02.webp"
+    },
+    {
+      "id": "B17-T03",
+      "event": "B17",
+      "member": "T03",
+      "title": "거리감",
+      "moment": "방송 작가에게 직접 연락한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T03.webp"
+    },
+    {
+      "id": "B17-T20",
+      "event": "B17",
+      "member": "T20",
+      "title": "거리감",
+      "moment": "승재에게 영상을 보여 주며 밝게 나를 돌려보낸다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T20.webp"
+    },
+    {
+      "id": "B18-T01",
+      "event": "B18",
+      "member": "T01",
+      "title": "관계 회복",
+      "moment": "편집 중인 영상을 나에게 먼저 보여 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T01.webp"
+    },
+    {
+      "id": "B18-T02",
+      "event": "B18",
+      "member": "T02",
+      "title": "관계 회복",
+      "moment": "빈 연습실을 발견하고 먼저 나를 부른다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T02.webp"
+    },
+    {
+      "id": "B18-T03",
+      "event": "B18",
+      "member": "T03",
+      "title": "관계 회복",
+      "moment": "새 질문지를 들고 나를 찾아온다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T03.webp"
+    },
+    {
+      "id": "B18-T20",
+      "event": "B18",
+      "member": "T20",
+      "title": "관계 회복",
+      "moment": "새로 찍은 연습 영상을 가장 먼저 내민다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T20.webp"
+    }
+  ]
+}
