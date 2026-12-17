@@ -71,3 +71,39 @@
 .wrap.app .tm .office-menu button[aria-pressed=true] {background:#eee7ff;color:var(--fl-violet)}
 .office-board .tm-heading {margin:0}
 .office-board .tm-chart svg {max-height:175px}
+
+.funds-overview {display:grid;gap:9px;grid-template-columns:1.1fr 1fr;height:100%;font-variant-numeric:tabular-nums}
+.wrap.app .tm .funds-overview>section {display:flex;flex-direction:column;justify-content:space-evenly;min-width:0;padding:6px 16px;border-radius:12px;background:white;border:1px solid var(--fl-line);font-size:clamp(13px,1.45vw,18px)}
+.wrap.app .tm .funds-overview>section:first-child {color:white;background:linear-gradient(130deg,#322154,#553595)}
+.wrap.app .tm .funds-overview>section:first-child :is(small,b,span,strong){color:inherit}
+.wrap.app .tm .funds-overview>section:first-child small {font-size:.86em;opacity:.85}
+.funds-overview section>div {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.funds-overview section>div:first-child b{font-size:1.1em}
+.funds-overview section>strong {font-size:clamp(24px,3.6vw,42px);line-height:1.25}
+.wrap.app .tm .funds-overview section>strong.shortfall {color:#ffb1ce}
+.funds-overview section>strong.fund-alert {font-size:1em;color:#af254f}
+.fund-pair,.fund-bars {padding-block:6px;border-bottom:1px solid var(--fl-line)}
+.fund-pair span {flex:1}
+.fund-pair span b {display:block;font-size:1.27em}
+.fund-bars span {flex:1;font-size:.86em;text-align:center;align-self:end}
+.fund-bars i {display:block;border-radius:4px 4px 0 0}
+.xp-left {display:none}
+@media(max-width:599px){.funds-overview {display:flex;flex-direction:column;height:auto}.funds-overview>section{gap:8px}}
+@media(min-width:600px) and (orientation:landscape){
+ .wrap.app .tm .team-board.office-board {display:flex;flex-direction:column;gap:5px;padding:4px 0}
+ .wrap.app .tm .office-board>section {flex:1;min-height:0;padding:0}
+ .wrap.app .tm .office-board .office-menu {flex:none;display:flex;gap:5px;border:0}
+ .wrap.app .tm .office-board .office-menu>b, .wrap.app .tm .office-board .office-menu button small{display:none}
+ .wrap.app .tm .office-board .office-menu button {flex:1;align-items:center;white-space:nowrap;border:1px solid var(--fl-line);padding:0 3px;font-size:clamp(12px,1.48vw,17px);color:var(--fl-plum)}
+ .wrap.app .tm .office-board .office-menu button[aria-pressed=true]{background:var(--fl-violet);color:white}
+ .wrap.app .tm .office-board .office-menu button b{color:inherit;font-size:inherit}
+ .company-all .office-menu {order:2}
+ .wrap.app .tm .manager-all .skill-info {display:flex;flex-direction:column;background:white;border-radius:10px;padding:0 10px}
+ .wrap.app .tm .skill-info>.tm-heading:first-child{display:none}
+ .wrap.app .tm .skill-info .me-skill {flex:1;display:grid;grid-template-columns:1.25fr 1fr 2.1fr auto;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--fl-line);border-radius:0;margin:0;padding:4px 0;font-size:clamp(12px,1.45vw,17px)}
+ .wrap.app .tm .skill-info .me-skill .tm-line {padding:0;gap:3px;flex-wrap:wrap}
+ .wrap.app .tm .skill-info .me-skill :is(small,b){font-size:inherit;line-height:1.3}
+ .wrap.app .tm .skill-info .me-skill .xp-left{display:block;color:var(--fl-violet)}
+ .wrap.app .tm .skill-info>.tm-muted{font-size:12px;margin:0}
+ .wrap.app .tm .skill-info>.tm-heading{padding:2px 0}
+}

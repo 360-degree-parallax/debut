@@ -103,7 +103,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
   if(!history&&first&&c.roll&&finished!==c&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     return <DiceFX key={c.id} roll={c.roll} ms={c.strong?900:450} onDone={()=>setFinished(c)}/>;
   const lines = workLines(c);
-  return <section ref={top} class="ws">
+  return <section ref={top} class={history?"ws":"ws result-wide"}>
     <div class="ws-head"><small>{clock(c.minute)} 종료　·　{c.approach}</small><h2>{workKinds[kind]}</h2></div>
     <div class="ws-scene" style={{backgroundImage:'url('+image(hero)+')'}}
       onTouchStart={e=>start.current=e.touches[0]!.clientX}
@@ -116,6 +116,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
         })}>{saved?'저장됨':'컷 저장'}</button>
         <button aria-label="이전 컷" onClick={()=>flip(-1)}>‹</button><button aria-label="다음 컷" onClick={()=>flip(1)}>›</button></>}
     </div>
+    <div class="result-copy">
     {lines.map(([who,line])=><p class="ws-story" key={who}><small class="ws-accent">{who}</small>{line}</p>)}
     {(!lines.length||shoot)&&<p class={lines.length?'ws-caption':'ws-story'}>{c.text}</p>}
     <DuoResult s={s} event={c.id}/>
@@ -135,9 +136,10 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
       {meeting&&<><strong class={'ws-big '+tone(money)}>{won(money,true)}</strong>
         <div class="ws-row">미팅 전<b>{won(before.balance)}</b></div><div class="ws-row">미팅 후<b>{won(after.balance)}</b></div></>}
       {fan&&<>{after.fans!=null&&before.fans!=null ? <Row label={'팬 '+fmt(after.fans)+'명'} value={after.fans-before.fans} unit="명"/> :
-        <Row label={'팬덤 '+fmt(after.fandom)} value={after.fandom-before.fandom}/>}
-        {posts.length?posts.slice(0,3).map(p=><p key={p.id}><small>{p.author}　·　PULSE</small><br/>{p.text}</p>):<p>아직 올라온 반응이 없어요.</p>}</>}
+        <Row label={'팬덤　'+fmt(before.fandom)+' → '+fmt(after.fandom)} value={after.fandom-before.fandom}/>}
+        {posts.length?posts.slice(0,3).map(p=><p key={p.id}><small>{p.author}　·　PULSE</small><br/>{p.text}</p>):null}</>}
       {!shoot&&!meeting&&!fan&&!talk&&after.people.map((m,i)=><Meter key={m.id} label={<><Face id={m.id}/>{m.name}</>} from={before.people[i]!.stamina} to={m.stamina}/>)}
+    </div>
     </div>
     <div class="ws-actions"><button onClick={()=>setSheet('detail')}>상세 보기</button>
       {!history&&<button class="ws-go" onClick={()=>run(x=>{if(c.work)c.work.viewed=true;})}>{completed(s).some(v=>v!==c&&kindOf(v)&&!v.work?.viewed)?'다음 결과':s.phase==='night'?'오늘의 정산':'다음 일정'}　›</button>}</div>
@@ -176,7 +178,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
   pending:number;children:ComponentChildren;records:ComponentChildren;tutorialLink?:ComponentChildren;
 }) {
-  const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'>();
+  const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'|'trend'>();
   const close=()=>setSheet(undefined);
   const followersToday=followerChange(s,R);
   const cards=completed(s), cash=cashToday(s), waiting=waitingRoom(s);
@@ -228,6 +230,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     <header class="ra-header">
       <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
       <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
+      {!showDetails&&!showWeekly&&<button class="ra-tab" onClick={()=>setSheet('trend')}>최근 7일　↗</button>}
       {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
     </header>
     {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">
@@ -302,11 +305,11 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     <div class="ws-link"><small>내일 아침</small><p>{personalDay(s,s.day+1)?'개인 일정 · '+personal(s.day+1,'am'):night.goal.text}</p></div>
     </div>
     <div class="ws-actions ra-actions">
-      <span class="ra-finish-note">{off?'매니저 휴무':cards.length+'건 업무 완료'}</span>
+      <span class="ra-finish-note">내일　{personalDay(s,s.day+1)?personal(s.day+1,'am'):night.goal.text}</span>
       <button onClick={()=>showDetails?setShowDetails(false):setSheet('records')}>{showDetails?'정산으로 돌아가기':'업무 기록'}</button>
       <button class="ws-go mainbtn go" onClick={()=>{if(individual)finish();else if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":friday?"주간 성적표":"하루 마치기"}　›</button></div>
-    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
-      {sheet==='cash'?<>
+    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='trend'?'최근 7일':sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
+      {sheet==='trend'?<NightAudience s={s}/>:sheet==='cash'?<>
         <CashFlow s={s}/>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
         {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}

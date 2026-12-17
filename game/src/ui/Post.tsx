@@ -89,7 +89,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   const filters=useTabs<PostFilter>(['all','need','done'],filter,f=>{toList();setFocus(null);setFilter(f)});
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
-  useBack('mail',(wide?q:searching) && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
+  useBack('mail',searching && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
   const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [err, setErr] = useState('');
@@ -163,11 +163,11 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
               <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'hold' })}>{PT.detail.hold}</button>
               <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'decline' })}>{PT.detail.decline}</button>
             </div>
-          ) : undefined}>
+          ) : wide&&d.history.length>1?<details class="mail-history"><summary>최근 회신　<b>{(PT.state as Record<string,string>)[d.state]}</b><span>회신 이력　›</span></summary><History items={d.history}/></details>:undefined}>
           <p class="po-due" data-state={d.state}>{open_ ? <><span>{PT.detail.deadline}</span> <b>{d.deadlineText}</b></> : <b>{(PT.state as Record<string, string>)[d.state]}</b>}</p>
           <h2 class="po-title">{d.title}</h2>
           {!wide&&<p class="po-from"><Sym kind={d.senderKind} /> <span>{PT.detail.sender} · {d.senderName}</span></p>}
-          {d.job && bg && hasArt(bg) && (
+          {(!wide||expanded) && d.job && bg && hasArt(bg) && (
             <div class="po-art" style={{ backgroundImage: `url(${portraitUrl(bg)})` }} role="img" aria-label={d.title}>
               {ids.map((m) => <span key={m} class="po-sprite"><BodySprite id={m} /></span>)}
             </div>
@@ -176,10 +176,10 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
             <div><dt>{PT.detail.when}</dt><dd>{minutesText(d.minutes)}</dd></div>
             <div><dt>{PT.detail.who}</dt><dd>{d.everyone ? PT.detail.everyone : d.who.join(' · ') || '—'}</dd></div>
           </dl>
-          <p class="po-body">{d.reason}</p>
+          <div class="offer-copy"><p class="po-body">{d.reason}</p>
           {d.settle && <section class="po-sec" aria-label={PT.detail.settle}><h3>{PT.detail.settle}</h3><Money l={d.settle} /><p class="po-small">{PT.detail.netNote}</p></section>}
-          {d.history.length > 1 && <History items={d.history} />}
-          {err && <p class="po-err" role="alert">{err}</p>}
+          {(!wide||open_) && d.history.length > 1 && <History items={d.history} />}
+          {err && <p class="po-err" role="alert">{err}</p>}</div>
           {!open_ && d.state === 'expired' && <p class="po-small">{PT.detail.gone}</p>}
         </Shell>
       );
@@ -291,7 +291,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
       <header class="po-top">
         <h1>{PT.top.title}{wide&&<small>업무 메일</small>}</h1>
         {wide&&<button class="read-toggle" disabled={!current&&!expanded} aria-pressed={expanded} onClick={()=>{if(!expanded)read();expand(!expanded)}}>{expanded?'목록 보기':'본문 확대'}</button>}
-        <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
+        <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if(wide)toList(); if (searching) setQ(''); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         </button>
       </header>
@@ -303,7 +303,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{groups[f].length}</small></button>
         ))}
       </nav>
-      {wide&&search}
+      {wide&&searching&&search}
       {filter!=='done'&&s.day>=7&&<div class="po-week" role="group" aria-label="회신 분류">
         {(Object.keys(labels) as Focus[]).map(k=><button type="button" key={k} aria-pressed={focus===k}
           onClick={()=>{toList();setFocus(focus===k?null:k)}}>{labels[k]} {groups[k].length}</button>)}

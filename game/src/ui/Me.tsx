@@ -8,6 +8,7 @@ import { MemberTakes } from "./MemberTakes";
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
+import {cashFlow} from '../core/cash-flow';
 import {CashFlow} from './CashFlow';
 import { CompanyBook, CompanyPanel } from './Company';
 import { DormPanel } from './Dorm';
@@ -197,15 +198,15 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
   }).join(' ');
   const canStudy=(firstWeekend(s)||personalDay(s))&&s.phase==='morning';
   const study=studies[index]!;
-  return <div class="team-board office-board">
+  return <div class="team-board office-board manager-all">
     <section class="office-menu">
       <b>매니저 역량</b>
       {areas.map((a,i)=><button class="me-area" key={a.id} aria-pressed={!career&&i===index}
         onClick={()=>{pick(i);showCareer(false)}}><b>{a.name}　{a.level}단계</b>
         <small>{a.skills.map(k=>k.name).join(' · ')}</small></button>)}
-      <button aria-pressed={career} onClick={()=>showCareer(true)}>사원증 · 커리어</button>
+      <button aria-pressed={career} onClick={()=>showCareer(!career)}>사원증 · 커리어</button>
     </section>
-    <section key={career?'career':index}>
+    <section class={career?"career-info":"skill-info"} key={career?'career':index}>
     {career?<div>
     <div class="tm-paper tm-pass">
       <div class="tm-line"><small>{s.company.name}</small><em>STAFF</em></div>
@@ -232,11 +233,40 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
     {area.skills.map(k=><div key={k.id} class="me-skill">
       <div class="tm-line"><b>{k.name}　{ k.level }단계</b><small>{k.xp}{k.next===null?' XP · 최고 단계':' / '+k.next+' XP'}</small></div>
       <Rail value={k.xp} max={k.next??k.xp}/>
-      {k.unlock&&<small>다음　{k.unlock.task} · {k.unlock.approach} ({k.unlock.need})</small>}
+      <small>{k.unlock&&<>{k.unlock.task} · {k.unlock.approach} ({k.unlock.need})</>}</small>
+      <b class="xp-left">{k.next===null?'최고 단계':'다음 단계까지 '+Math.max(0,k.next-k.xp)+' XP'}</b>
     </div>)}
     {s.firstWeek08&&!isDebuted(s)&&<div class="tm-line tm-heading"><b>주말 학습</b>{canStudy?<button onClick={goHome}>개인 일정 열기　›</button>:<small>주말 개인 일정에서 선택</small>}</div>}
     {s.firstWeek08&&!isDebuted(s)&&<p class="tm-muted">{study.label}　·　한 칸 완료 시 +{study.xp} XP</p>}
     </>}
+    </section>
+  </div>;
+}
+function CompanySummary({s}:{s:GameState}){
+  const f=cashFlow(s,R);
+  const week=f.weeks.find(w=>w.start===s.day-s.day%7);
+  const months=(s.ops?.history??[]).slice(-6);
+  const peak=Math.max(1,...months.map(m=>Math.abs(m.net)));
+  const balance=s.company.balance;
+  const won=(v:number)=>(v===0?0:v).toLocaleString('ko-KR')+'원';
+  const cost=f.fixed+f.booked;
+  return <div class="funds-overview">
+    <section>
+      <div><b>{s.company.name}</b><span>이번 주 지출 후 예상 잔고</span></div>
+      <strong class={f.remaining<0?'shortfall':''}>{won(f.remaining)}</strong>
+      <div>현재 잔고<b>{won(balance)}</b></div>
+      <div>남은 고정비<b>{won(-f.fixed)}</b></div>
+      <div>시작 전 일정비<b>{won(-f.booked)}</b></div>
+      <small>변동 수입 · 레슨비 · 진행 중인 업무 제외</small>
+    </section>
+    <section>
+      <div><b>{months.length?'월별 손익':'이번 주 거래'}</b><span>{months.length?'최근 '+months.length+'개월':(Math.floor(s.day/7)+1)+'주차'}</span></div>
+      {months.length?<div class="fund-bars">{months.map(m=><span key={m.day} title={won(m.net)}>
+        <i style={{height:Math.max(2,Math.abs(m.net)/peak*44)+'px',background:m.net<0?'#c64663':'#7950cc'}}/>
+        {m.month}개월</span>)}</div>:<div class="fund-pair"><span>수입<b>{won(week?.income??0)}</b></span><span>지출<b>{won(week?.spent??0)}</b></span></div>}
+      {months.length?<div>최근 월 손익<b>{won(months.at(-1)!.net)}</b></div>:<div>이번 주 순증감<b>{won(week?.net??0)}</b></div>}
+      <div>잔고 대비 예정 지출<b>{balance>0?(100*cost/balance).toFixed(1)+'%':cost>0?'잔고 부족':'—'}</b></div>
+      {f.remaining<0&&<strong class="fund-alert">예정 지출이 잔고를 초과해요.</strong>}
     </section>
   </div>;
 }
@@ -245,14 +275,17 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
   const months=(s.ops?.history??[]).slice(-6);
   const peak=Math.max(1,...months.map(m=>Math.abs(m.net)));
   const report=s.reports?.filter(r=>r.closed&&r.sheets?.length).at(-1);
-  const [page,setPage]=useState(0);
-  return <div class="team-board office-board">
+  const [page,setPage]=useState(-1);
+  useBack('me',page>=0?()=>setPage(-1):undefined,2);
+  return <div class="team-board office-board company-all">
     <section class="office-menu">
       <b>{s.company.name}　<Money v={funds.balance}/></b>
-      {['월별 손익','회사 장부 · 승급 조건','멤버 정산','숙소 · 팬 행사','사옥 · 시설'].map((name,i)=>
-        <button key={name} aria-pressed={page===i} onClick={()=>setPage(i)}>{name}</button>)}
+      {['장부 · 손익','승급 조건','멤버 정산','숙소 · 팬 행사','사옥 · 시설'].map((name,i)=>
+        <button key={name} aria-pressed={page===i} onClick={()=>setPage(page===i?-1:i)}>{name}</button>)}
     </section>
     <section key={page}>
+    {page===-1?<CompanySummary s={s}/>:<>
+    <button class="fund-back" onClick={()=>setPage(-1)}>‹　회사 요약</button>
     {page===0?<div>
     <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
     {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
@@ -276,7 +309,7 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
       <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
     </div>
     <CompanyDesk s={s} run={run}/>
-    </div>}
+    </div>}</>}
     </section>
   </div>;
 }
