@@ -93,3 +93,4 @@ import './report-a.css';
 import './reveal-fx.css';
 import './photo-home.css';
 import './store03.css';
+import './social-wide.css';

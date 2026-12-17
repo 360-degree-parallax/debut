@@ -273,6 +273,8 @@ FANLIGHT는 공통 색과 활자, CLEAR는 반투명 표면과 얇은 경계의 
 
 ## 09. 제작·검수 체크리스트
 
+- [ ] 첫 주 자유 편성에서 LINK 답장 3개와 마지막 말풍선, 새 연락 삭제 대비, PULSE·BUZZ·SCOOP 첫 공개 및 TEAM 네 탭의 주요 정보를 가로폰에서 확인한다.
+
 - [ ] [폰](../../tools/mobile-landscape.mjs)과 [PC](../../tools/desktop-landscape.mjs)에서 입력 유지, 전체 영역 사용, HOME 일정과 말풍선 분리, 주간표 및 여섯 탭 이동을 확인한다.
 
 - [ ] [주간 화면 검사](../../tests/weekly-approved-layout.mjs)에서 첫 주와 본편 모두 734×373에 좌우 59px, 하단 21px 여백을 둔다. 오후 다섯 칸이 버튼 위에서 끝나는지, 정산의 네 명과 자금이 스크롤 없이 보이는지 확인한다. 업무 기록을 끝까지 내려도 닫기와 정산 복귀가 가능해야 한다.
@@ -333,6 +335,8 @@ FANLIGHT는 공통 색과 활자, CLEAR는 반투명 표면과 얇은 경계의 
 <a id="sources"></a>
 
 ## 10. 원본과 변경 이력
+
+- 2026-12-17 · [#214](https://github.com/360-degree-parallax/debut/pull/214) 자유 편성 첫 주는 그룹명 확정 시 PULSE 팬 글, BUZZ 응원 글, SCOOP 명단을 한 번 채운다. 기존 첫 주 저장은 빈 채널만 보충한다. LINK·PULSE·TEAM에서 일정 복귀는 HOME으로 통일한다. 가로폰에서 LINK 본문·답장, TEAM 2열 비교, SCOOP 첫 기사 제목과 명단을 확인한다.
 
 - 2026-12-17 · [#213](https://github.com/360-degree-parallax/debut/pull/213) 전체 화면 공통 배율을 낮추고 배경과 조작부의 안전 여백을 분리했다.
 

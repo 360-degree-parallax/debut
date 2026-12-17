@@ -475,7 +475,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       </main>
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
-      {tab!=='today'&&tab!=='store'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
+      {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = tabLocked(t);
