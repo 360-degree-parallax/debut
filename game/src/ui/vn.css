@@ -431,3 +431,48 @@
 .vn.sl.vn-cinema .sl-stage:is([data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert .sl-bust {
   width:100%; height:100%; object-fit:contain;
 }
+
+/* 가로 VN · 선택지는 대화창과 상단 시계 사이에 배치 */
+.vn.sl.vn-cinema .sl-base .vn-chwrap:has(:is(.opts,.choices,.fw-result,.life-acts,.song-opts,.wm-routes)){
+  width:min(45%,max(300px,38vw));bottom:calc(var(--vn-foot) + var(--vn-reading-height) + 2dvh);
+  top:calc(var(--vn-top) + 43px)
+}
+.vn.sl.vn-cinema.vn-has-ch .sl-world:has(.sl-fig:only-child){translate:13% 0}
+.vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){gap:clamp(4px,1.55dvh,12px)}
+.vn.sl.vn-cinema .sl-base .vn-choices :is(.choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide){
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  padding:clamp(4px,1.4dvh,12px) 2.1em clamp(4px,1.4dvh,12px) 1.15em;
+  min-height:clamp(44px,12dvh,70px);font-size:clamp(13px,3.65dvh,22px);line-height:1.25;
+  gap:2px;border-radius:1.25em;border-width:1px
+}
+.vn.sl.vn-cinema .sl-base .vn-choices :is(.opt small,.choice .c-sub,.choice .sl-tags span){
+  font:500 clamp(11px,2.9dvh,16px)/1.25 var(--font-ko);color:#574375;margin:0
+}
+.vn.sl.vn-cinema .vn-choices .choice .sl-tags{display:flex;flex-direction:row;gap:.65em;flex-wrap:wrap}
+.vn.sl.vn-cinema .vn-choices .choice .c-body{display:flex;flex-direction:column;gap:1px}
+.vn.sl.vn-cinema .vn-choices .fw-result{
+  display:grid;gap:.35em;text-align:left;padding:.8em 1.15em;margin:0;
+  color:#fff;background:#211937f5;border:1px solid #d6cdff80;border-radius:1em;
+  font:600 clamp(12px,3.3dvh,19px)/1.4 var(--font-ko);box-shadow:0 4px 18px #14083342
+}
+.vn-choices .fw-result b{font-size:1.13em;font-weight:800}
+.vn-choices .fw-result .gain{color:#7ff7d9}
+.vn-choices .fw-result .loss{color:#ff9db3}
+.vn.sl.vn-cinema .sl-base .vn-choices:has(.fw-result) .choices .choice.fw-go{align-items:center}
+.vn.sl.vn-cinema .vn-chwrap:has(.opts .opt:nth-child(4)){width:58%}
+.vn.sl.vn-cinema .vn-choices .opts:has(.opt:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.vn.sl.vn-cinema .sl-base:has(.opt:nth-child(4)) .sl-world{translate:23% 0}
+@media(max-height:360px){
+  .vn.sl.vn-cinema.vn-has-ch{--vn-reading-height:82px;--vn-foot:3dvh}
+  .vn.sl.vn-cinema .sl-base .vn-choices :is(.choice,.opts .opt){padding:3px 1.75em 3px .85em}
+}
+.vn.sl.vn-cinema .sl-base .vn-chwrap:has(.choices li:nth-child(3)){width:44%}
+.vn.sl.vn-cinema .sl-base .vn-choices .choices:has(li:nth-child(3)) .choice{
+  font-size:clamp(12px,3.4dvh,21px);padding-block:clamp(3px,1dvh,10px)
+}
+.vn.sl.vn-cinema .vn-choices:has(.opts,.choices){animation-name:choice-fade}
+@keyframes choice-fade{from{opacity:0}to{opacity:1}}
+@media(max-height:360px){
+  .vn.sl.vn-cinema .sl-base .vn-chwrap:has(.choices li:nth-child(3)){width:49%}
+  .vn.sl.vn-cinema .sl-base:has(.choices li:nth-child(3)) .sl-world:has(.sl-fig:only-child){translate:17% 0}
+}

@@ -10,7 +10,7 @@ import { RECORD_PHOTO } from '../core/first-takes';
 import { portraitUrl, MemberFace } from './Face';
 import { memberCards } from './notebook-view';
 import { R } from '../game';
-import { ResultBody } from './ResultCard';
+import { ResultBody, ResultTop } from './ResultCard';
 import { useBack } from './navigation';
 import { reviewBadge, type Review } from './reveal-flow';
 import './reveal-fx.css';
@@ -124,6 +124,7 @@ const grades={great:['#ffd482','-12deg','M50 2 Q57 41 97 50 Q58 55 50 98 Q42 58 
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>void;card?:ResultCard;s?:GameState}) {
   const [landed,land]=useState(reduced);
+  const [detail,showDetail]=useState(false);
   const cb=useRef(onDone);
   cb.current=onDone;
   useEffect(()=>{
@@ -143,11 +144,17 @@ export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>v
       {landed&&good&&<div class="halo"/>}
       {landed&&Array.from({length:good?22:8},(_,i)=><i style={{'--a':i*137+'deg','--t':510+i%6*86+'ms'}}>✦</i>)}
     </div>
-    <article><small>{card?'BUSINESS　/　':''}{label}</small>
-      {card&&<h2>{card.title}　<small>{card.approach}</small></h2>}
+    <article><small>{label}</small>
+      {card&&<h2>{card.title}</h2>}
       <h1 aria-live="polite">{landed?GRADE_NAME[roll.grade]:'판정 중…'}</h1>
-      {card&&landed&&s&&<><ResultBody c={card} s={s}/>
-        <button autoFocus onClick={onDone}>확인　›</button></>}
+      {card&&landed&&s&&<>
+        {card.approach&&<p>{card.approach}</p>}
+        {detail?<div class="die-detail"><ResultBody c={card} s={s}/></div>:
+          <ResultTop c={card} s={s}/>}
+        <footer>
+          <button class="die-more" aria-expanded={detail} onClick={()=>showDetail(!detail)}>{detail?'요약 보기':'결과 상세'}</button>
+          <button autoFocus onClick={onDone}>확인　›</button>
+        </footer></>}
     </article>
   </div>;
 }
