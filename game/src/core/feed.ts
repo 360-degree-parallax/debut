@@ -734,6 +734,35 @@ function fanNight(st: GameState, R: Rules, sigs: FeedSignal[]): string[] {
   return lines;
 }
 
+/** 자유 편성 첫 주. 확정된 그룹의 소식만 채우며 활동 보상과 공식 글 횟수는 건드리지 않는다. */
+export function openingSocial(st: GameState, R: Rules) {
+  if (!st.firstWeek08?.free || st.day >= 7 || !st.naming?.group || !st.group.name ||
+      !feedOpen(st,R) || st.feed?.openingCovered) return;
+  const fs = ensureFeed(st,R);
+  fs.openingCovered = true;
+  const at = abs(st);
+  if (!fs.posts.some(p=>p.at<=at && !p.rx?.pending)) {
+    for (const id of ['fan_light','fan_all']) {
+      const text = fanDef(id)?.posts[0];
+      if (!text) continue;
+      addPost(st,R,{kind:'fan',author:id,text,at,photo:null,signal:null,
+        likes:likesFor(st,R,'fan',1),lines:[]});
+    }
+  }
+  if (!fs.buzz.some(b=>b.at<=at)) {
+    const v = vars(st,st.members[0]!.id);
+    for (const title of ['오늘의 {그룹} 응원 출석','{이름} 생각나서 들어옴']) {
+      const tpl = D.buzz.find(t=>t.on==='idle' && t.title===title);
+      if (tpl) addBuzz(st,R,tpl.tag,fill(title,v),null,at,title);
+    }
+  }
+  if (!st.inbox.some(m=>m.channel==='news')) {
+    st.inbox.push({id:'opening:lineup',channel:'news',from:'system',to:'manager',
+      day:st.day,minute:st.minute,read:false,
+      text:`[${st.company.name}] ${st.members.length}인조 신인 그룹 ‘${st.group.name}’ 멤버 공개`});
+  }
+}
+
 function fanPosts(st: GameState, R: Rules, n: number) {
   const fs = ensureFeed(st, R);
   const active = fs.fans.filter((a) => a.stage === 'core' || a.stage === 'steady').sort((a, b) => (a.stage === b.stage ? a.id.localeCompare(b.id) : a.stage === 'core' ? -1 : 1));

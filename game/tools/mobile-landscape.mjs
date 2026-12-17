@@ -62,6 +62,21 @@ try {
         (!notch || (top.left>=59/.85 && top.right<=innerWidth-34/.85));
     },width===390), 'HOME safe area '+width);
     if (width === 390) {
+      const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
+      await tab('PULSE');
+      await game.locator('.pl-summary').first().waitFor();
+      await game.locator('button.t-buzz').tap();
+      await game.locator('.bz-post').first().waitFor();
+      await game.locator('button.t-scoop').tap();
+      const lead=game.locator('.sc-story.lead');
+      await lead.waitFor();
+      assert.equal(await lead.locator('.sc-lineup picture').count(),4);
+      assert.ok(await lead.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.mtabs').getBoundingClientRect().top));
+      await tab('TEAM');
+      await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap();
+      assert.equal(await game.locator('.tm-roster .tm-member').count(),4);
+      assert.ok(await game.locator('.tm .nb-body').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+      await tab('HOME');
       await page.evaluate(()=>document.querySelector('#app').style.padding='');
       await page.setViewportSize({width:height,height:width});
     }

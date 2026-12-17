@@ -49,7 +49,7 @@ import {
 } from './core/week';
 import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
-import { answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
+import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
@@ -397,7 +397,11 @@ export const act = logged({
   // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──
   gift: (st: GameState, member: string, tag: string) => giveGift(st, member, tag, R),
   nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
-  nameGroup: (st: GameState, pick: number | string) => nameGroup(st, pick, R),
+  nameGroup: (st: GameState, pick: number | string) => {
+    const error = nameGroup(st, pick, R);
+    if (!error) openingSocial(st,R);
+    return error;
+  },
   openGroupVote: (st: GameState) => openGroupVote(st, R),
   // ── 숙소 개선 · 팬 이벤트(DEC-129 ④, core/dorm.ts): 큰돈은 대표 결재(품의) ──
   dorm: {
@@ -579,7 +583,11 @@ export const act = logged({
 /** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
 export function enterMain(st: GameState): GameState {
   const o=st.opening, fixed=o?.t4;
-  if (!fixed || !o || o.flow!=='fixed4' || st.day>=7 || st.firstWeek08?.free) return st;
+  if (!fixed || !o || o.flow!=='fixed4' || st.day>=7) return st;
+  if (st.firstWeek08?.free) {
+    openingSocial(st,R);
+    return st;
+  }
   const fresh=o.stage==='prologue';
   if (fresh) {
     const gender=tutFlags(st)[PRO_GENDER];
@@ -606,5 +614,6 @@ export function enterMain(st: GameState): GameState {
     for(const {s} of subjects(st))pickOneLiner(st,s,R);
     handMorning(st);
   }
+  openingSocial(st,R);
   return st;
 }

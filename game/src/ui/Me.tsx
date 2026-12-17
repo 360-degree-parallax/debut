@@ -109,20 +109,25 @@ function Group({s,goMember,compare,run}:{s:GameState;run:Run;goMember:PickMember
   const rank=tierNow(s,R), next=R.recognition.gates[rank+1];
   const goals=goalViews(s,R), visible=goals.filter(x=>!x.locked);
   return <>
+    <div class="tm-overview">
     <div class="tm-room" style={{backgroundImage:'url('+portraitUrl('studio/day.webp')+')'}}>
       <div><small>{debuted?'활동 중':'데뷔 준비 중'}　·　{s.members.length}명</small><strong>{s.group.name||'담당 그룹'}</strong></div>
       <div class="tm-cast">{s.members.map(m=><button key={m.id} onClick={()=>goMember(m.id)} aria-label={m.name+' 수첩 열기'}><BodySprite id={m.id} fallback={<FaceCrop id={m.id} size={44} round/>}/><b>{m.name}</b></button>)}</div>
     </div>
+    <div>
     <div class="tm-line tm-heading"><b>그룹 현황</b><button onClick={compare}>멤버 비교　›</button></div>
     <div class="tm-data">
       <span>인기<b>{Math.round(s.group.popularity)}</b></span>
       <span>팬덤<b>{Math.round(s.group.fandom)}</b></span>
       <span>인지도<b>{rank+1}<small> / {R.recognition.gates.length}단계</small></b></span>
     </div>
+    </div></div>
+    <div class="tm-overview tm-work"><div>
     <ShowDesk s={s} run={run}/>
     <Collection s={s}/>
     {s.naming?.fandomName&&<p>팬덤명　{s.naming.fandomName}</p>}
     <p class="tm-muted">{next?'인기 '+next.at+' 달성 시　'+RECOG_TEXT.doors[next.id]:RECOG_TEXT.allOpen}</p>
+    </div><div>
     {!debuted&&<div class="tm-paper">
       <div class="tm-line"><b>데뷔 준비도</b><em>{g.done?'평가 완료':'D−'+Math.max(0,g.left)}</em></div>
       <p>{g.name}</p>
@@ -132,6 +137,7 @@ function Group({s,goMember,compare,run}:{s:GameState;run:Run;goMember:PickMember
     <div class="tm-line tm-heading"><b>목표 장부</b><small>{visible.filter(x=>x.done).length} / {visible.length}</small></div>
     {visible.map(x=><div key={x.id} class="tm-goal"><em>{x.done?'✓':'○'}</em>{x.label}</div>)}
     {visible.length<goals.length&&<p class="tm-muted">데뷔 후 목표 {goals.length-visible.length}개가 열려요.</p>}
+    </div></div>
   </>;
 }
 
@@ -147,6 +153,7 @@ function Members({s,run,goMember,mode,setMode,focus,pick}:{run:Run;s:GameState;g
       </select>
     </div>
     {chosen&&<TeamGrowth key={chosen} s={s} k={chosen} run={run}/>}
+    <div class="tm-roster">
     {s.members.map(m=>{
       const d=memberDetail(s,m.id,R,SKILL_GROUPS)!;
       const skill=chosen&&skillDetail(m.skills[chosen]);
@@ -159,6 +166,7 @@ function Members({s,run,goMember,mode,setMode,focus,pick}:{run:Run;s:GameState;g
         </button>
       </div>;
     })}
+    </div>
   </>;
 }
 
@@ -177,6 +185,7 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
   const canStudy=(firstWeekend(s)||personalDay(s))&&s.phase==='morning';
   const study=studies[index]!;
   return <>
+    <div class="tm-overview"><div>
     <div class="tm-paper tm-pass">
       <div class="tm-line"><small>{s.company.name}</small><em>STAFF</em></div>
       <strong>{s.manager.name||'매니저'}</strong>
@@ -185,6 +194,7 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
       <Rail value={s.manager.energy}/>
     </div>
     <CareerDesk s={s} run={run}/>
+    </div><div>
     <div class="tm-line tm-heading"><b>매니저 역량</b><small>5단계</small></div>
     <div class="tm-chart">
       <svg viewBox="0 0 200 200" fill="none" stroke="#48484e" aria-hidden="true">
@@ -207,6 +217,7 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
     </div>)}
     {s.firstWeek08&&!isDebuted(s)&&<div class="tm-line tm-heading"><b>주말 학습</b>{canStudy?<button onClick={goHome}>개인 일정 열기　›</button>:<small>주말 개인 일정에서 선택</small>}</div>}
     {s.firstWeek08&&!isDebuted(s)&&<p class="tm-muted">{study.label}　·　한 칸 완료 시 +{study.xp} XP</p>}
+    </div></div>
   </>;
 }
 function CompanyPage({s,run}:{s:GameState;run:Run}){
@@ -215,6 +226,7 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
   const peak=Math.max(1,...months.map(m=>Math.abs(m.net)));
   const report=s.reports?.filter(r=>r.closed&&r.sheets?.length).at(-1);
   return <>
+    <div class="tm-overview">
     <div class="tm-room tm-office" style={{backgroundImage:'url('+portraitUrl('studio/office.webp')+')'}}>
       <div><small>{funds.tier}　·　{s.group.name}</small><strong>{s.company.name}</strong></div>
     </div>
@@ -223,7 +235,8 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
       <span>월 고정비<b><Money v={fixedPerMonth(funds.tier,R,s.ops?.cuts)+upkeepPerMonth(s)}/></b></span>
       <span>최근 손익<b>{funds.monthNet===null?'마감 전':<Money v={funds.monthNet} sign/>}</b></span>
     </div>
-    <CompanyDesk s={s} run={run}/>
+    </div>
+    <div class="tm-overview"><div><CompanyDesk s={s} run={run}/></div><div>
     <CashFlow s={s}/>
     <div class="tm-line tm-heading"><b>월별 손익</b><small>최근 6개월</small></div>
     {months.length?<div class="tm-months">{months.map(m=><div key={m.day}><small>{m.month}개월차</small>
@@ -235,6 +248,7 @@ function CompanyPage({s,run}:{s:GameState;run:Run}){
         <small>{row.result<0?'이월':'지급'}　<Money v={row.result<0?-row.result:row.paid}/></small></div>)}
     </details>:<div class="tm-lock">멤버 정산<small>첫 정산 후</small></div>}
     {isDebuted(s)?<DormPanel s={s} run={run}/>:<div class="tm-lock">숙소 개선 · 팬 행사<small>데뷔 후</small></div>}
+    </div></div>
   </>;
 }
 function ResetBox({ reset }: { reset: () => void }) {

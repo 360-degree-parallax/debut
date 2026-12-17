@@ -8,7 +8,10 @@ export function scoopArticle(s: GameState, message: Message) {
   const group = s.group.name || '신인 그룹';
   const byline = message.text.match(/^\[([^\]]+)\]\s*/);
   const key = /^feed:news:([^:]+):/.exec(message.id)?.[1];
-  const body = key ? copy.feed[key as keyof typeof copy.feed] : undefined;
+  const lineup = message.id === 'opening:lineup' ? s.members.map(m=>m.id) : undefined;
+  const body = lineup
+    ? s.members.map(m=>m.name).join(' · ') + '  /  ' + s.company.name
+    : key ? copy.feed[key as keyof typeof copy.feed] : undefined;
   const text = message.text.slice(byline?.[0].length ?? 0);
   const title = entry?.[1] && (name || !entry[1].includes('{이름}'))
     ? entry[1].replace('{이름}',()=>name ?? '').replace('{그룹}',()=>group)
@@ -16,7 +19,7 @@ export function scoopArticle(s: GameState, message: Message) {
   const category = entry?.[0] ?? (message.id.startsWith('alumni:') ? '근황' : message.id.includes(':act:rank') ? '차트' : '연예');
   const scene = entry?.[3] ?? (/녹음/.test(title) ? 'recording-booth' : /연습|평가/.test(title) ? 'practice-room'
     : /대응|관리/.test(title) ? 'ilshin-office' : 'backstage');
-  return {message, title, category, scene, member: name ? incident?.members[0] : undefined,
+  return {message, lineup, title, category, scene, member: name ? incident?.members[0] : undefined,
     byline: byline?.[1], body: entry?.[2] ?? body, incident, pending: incident?.status === 'open'};
 }
 

@@ -1,3 +1,5 @@
+import {feedView,buzzBoard,officialLeft} from '../src/core/feed';
+import {scoopList,readScoop} from '../src/core/scoop';
 import {describe,expect,it} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
 import {arrange,board} from '../src/core/week-ac';
@@ -59,5 +61,35 @@ describe('첫날부터 본편',()=>{
    expect(s.firstWeek08.day2).toBe(day===1?'plan':undefined);
    expect(s.firstWeek08.day3).toBeUndefined();
   }
+ });
+});
+
+describe('첫 주 공개 채널',()=>{
+ it('이름 확정 후 실제 명단을 공개하고 저장 복귀 때 읽음을 유지한다',()=>{
+  const s=fresh();
+  expect(feedView(s,R).length).toBeGreaterThan(0);
+  expect(buzzBoard(s,R).some(b=>b.title.includes(s.group.name)&&b.body)).toBe(true);
+  const article=scoopList(s)[0]!;
+  expect(article.title).toContain(s.group.name);
+  for(const m of s.members)expect(article.body).toContain(m.name);
+  readScoop(s,article.message.id);
+  const saved=serialize(s);
+  expect(serialize(enterMain(deserialize(saved)))).toBe(saved);
+ });
+ it('기존 첫 주 빈 채널만 보충하고 공식 발행 횟수와 자원, 난수는 보존한다',()=>{
+  const s=fresh();
+  s.day=1;
+  delete s.feed!.openingCovered;
+  s.feed!.buzz=[];
+  s.inbox=s.inbox.filter(m=>m.channel!=='news');
+  const snapshot=()=>JSON.stringify([s.feed!.posts,s.group,s.company,s.manager,s.rng,officialLeft(s,R)]);
+  const before=snapshot();
+  enterMain(s);
+  expect(snapshot()).toBe(before);
+  expect(buzzBoard(s,R)).toHaveLength(2);
+  expect(scoopList(s)).toHaveLength(1);
+  s.feed!.buzz=[];
+  enterMain(s);
+  expect(buzzBoard(s,R)).toHaveLength(0);
  });
 });

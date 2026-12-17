@@ -736,6 +736,7 @@ export interface FeedTask {
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
 }
 export interface FeedState {
+  openingCovered?: boolean; // 첫 주 공개분은 목록 삭제·만료 후에도 복원하지 않는다.
   scraps?: string[]; storyFaves?:string[]; storyLog?:Record<string,string>;
   personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
