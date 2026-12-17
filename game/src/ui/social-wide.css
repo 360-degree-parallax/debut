@@ -81,3 +81,9 @@
 }
 .sc-lineup picture {width:25%;height:100%}
 .sc-lineup picture img {width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.wrap.app .mtabs button .home-complete {
+  display:inline-block;position:static;border-radius:8px;padding:2px 4px;
+  background:var(--fl-violet);color:white;font:700 10px/1.2 var(--font-ko)
+}
+.wrap.app .mtabs button:has(.home-complete){gap:3px}
+@media(max-width:720px){.wrap.app .mtabs button:has(.home-complete) .mt-ico{display:none}}

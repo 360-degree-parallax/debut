@@ -32,7 +32,7 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
-  assignFixed4, OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
+  OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
@@ -584,22 +584,15 @@ export const act = logged({
 export function enterMain(st: GameState): GameState {
   const o=st.opening, fixed=o?.t4;
   if (!fixed || !o || o.flow!=='fixed4' || st.day>=7) return st;
+  // 면접·전화·첫 만남 도중 재접속하면 마지막 대사에서 이어 간다.
+  if (o.stage!=='play') return st;
   if (st.firstWeek08?.free) {
     openingSocial(st,R);
     return st;
   }
-  const fresh=o.stage==='prologue';
-  if (fresh) {
-    const gender=tutFlags(st)[PRO_GENDER];
-    if (!managerNamed(st) || (gender!=='m' && gender!=='f')) return st;
-    st.manager.gender=gender;
-    nameCompany(st,'일신기획',R);
-    o.stage='play';
-    assignFixed4(st,R,F);
-  }
-  if(o.stage!=='play')return st;
+  if (st.day===0 && fixed.script && !fixed.skipped &&
+      (fixed.intro==='door'||fixed.intro==='greet')) return st;
   o.skipTips=true;
-  fixed.skipped=true;
   fixed.coachOff=true;
   fixed.intro='done';
   delete fixed.reading;
@@ -610,10 +603,6 @@ export function enterMain(st: GameState): GameState {
   delete week.day3;
   // 이미 끝난 오전은 유지하고 오후 편성으로 이어간다.
   if (week.day2==='result'||week.day2==='junhee') week.day2='plan';
-  if(fresh){
-    for(const {s} of subjects(st))pickOneLiner(st,s,R);
-    handMorning(st);
-  }
   openingSocial(st,R);
   return st;
 }

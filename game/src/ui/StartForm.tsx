@@ -1,7 +1,7 @@
 import {SlotDesk} from './SlotDesk';
 import { useState } from 'preact/hooks';
 import type { GameState, ManagerGender } from '../core/model';
-import { act, enterMain, R } from '../game';
+import { act, R } from '../game';
 import { checkStartName, submitOnEnter } from './start-form';
 import T from '../../data/start-ui.json';
 import './start-form.css';
@@ -20,7 +20,7 @@ export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
     run((s) => {
       const failure = act.tut.nameManager(s, field.name);
       if (failure) setError(failure);
-      else {act.tut.gender(s, gender);enterMain(s)}
+      else act.tut.gender(s, gender);
     });
   };
   return (

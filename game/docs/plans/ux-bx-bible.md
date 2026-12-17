@@ -332,9 +332,13 @@ FANLIGHT는 공통 색과 활자, CLEAR는 반투명 표면과 얇은 경계의 
 
 **뒤로가기 검사 · 12.15**　[화면 이동 테스트](../../tests/navigation.browser.mjs)로 상점에서 출석 확인 취소 → 달력 → 상점 → 원래 탭 순서를 확인한다. LINK 프로필, PULSE 메뉴 위의 상점, POST 검색·상세, TEAM 설정·나이 확인과 수첩도 한 단계씩 돌아간다. 자동화와 별도로 iPhone Safari의 가장자리 쓸기와 주소창이 접힐 때의 위치를 검수한다.
 
+**첫 출근과 일정 복귀**　면접 → 승재 전화 → 네 명과 첫 만남 → 그룹명 → HOME 순서를 확인한다. 첫날 개인 연습 후 퇴근 장면을 보고 다시 열면 다음 대화로 이어져야 한다. LINK·PULSE·TEAM에서 완료된 일정은 하단 HOME에만 표시한다.
+
 <a id="sources"></a>
 
 ## 10. 원본과 변경 이력
+
+- 2026-12-17 · [#215](https://github.com/360-degree-parallax/debut/pull/215) 첫 연습 전 도입부와 첫 주 평일 사건을 복구하고 자유 편성은 유지한다. 일정 완료 표시는 HOME 탭에 넣는다.
 
 - 2026-12-17 · [#214](https://github.com/360-degree-parallax/debut/pull/214) 자유 편성 첫 주는 그룹명 확정 시 PULSE 팬 글, BUZZ 응원 글, SCOOP 명단을 한 번 채운다. 기존 첫 주 저장은 빈 채널만 보충한다. LINK·PULSE·TEAM에서 일정 복귀는 HOME으로 통일한다. 가로폰에서 LINK 본문·답장, TEAM 2열 비교, SCOOP 첫 기사 제목과 명단을 확인한다.
 

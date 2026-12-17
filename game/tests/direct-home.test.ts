@@ -7,12 +7,22 @@ import {draft,launch,firstJoint} from '../src/core/studio';
 import {postLock,pulseLock} from '../src/core/first-week08';
 import {featureOpen} from '../src/core/opening';
 import {serialize,deserialize} from '../src/core/save';
+import {beginTutorialB} from '../src/core/tutorial-b';
+import {F} from '../src/game';
 import {tutPick} from '../src/core/tutscene';
 
 function fresh(){
  const s=newStoryGame(12345);
  act.tut.nameManager(s,'한결');
  act.tut.gender(s,'m');
+ expect(enterMain(s).opening?.stage).toBe('prologue');
+ act.tut.choose(s,'d1.pro-b','nerve');
+ expect(act.tut.finishPrologue(s)).toBe(true);
+ beginTutorialB(s,F);
+ expect(enterMain(s).opening?.t4?.intro).toBe('door');
+ act.t4.next(s);
+ expect(enterMain(s).opening?.t4?.intro).toBe('greet');
+ act.t4.done(s,false);
  enterMain(s);
  expect(act.nameGroup(s,'여름소년')).toBeNull();
  return s;
@@ -37,7 +47,7 @@ describe('첫날부터 본편',()=>{
   for(let i=0;i<5;i++){
    expect(s.day).toBe(i);
    expect(firstJoint(s,R)).toBeUndefined();
-   expect(tutPick(s,R,'morning')).toBeNull();
+   if(!i)expect(tutPick(s,R,'morning')).toBeNull();
    const w=draft(s,R);
    const plan=arrange(s,w,R,[i],'T01','vocal');
    expect(plan.error).toBe('');
@@ -47,6 +57,18 @@ describe('첫날부터 본편',()=>{
    act.endDay(s);
   }
   expect(s.day).toBe(5);
+ });
+ it('자유 편성 첫날 퇴근 장면은 한 번만 뜨고 옛 저장에서도 다음 대화가 열린다',()=>{
+  const s=fresh();
+  const plan=arrange(s,draft(s,R),R,[0],'T01','vocal');
+  launch(s,plan.next!,R,true);
+  act.start(s);act.finishAll(s);
+  expect(tutPick(s,R,'night')?.id).toBe('d1.leave');
+  expect(act.tut.done(s,'d1.leave')).toBe(true);
+  s.opening!.t4!.skipped=true;
+  const resumed=enterMain(deserialize(serialize(s)));
+  expect(tutPick(resumed,R,'night')?.id).toBe('d1.dm');
+  expect(act.tut.done(resumed,'d1.leave')).toBe(false);
  });
  it('기존 오전 완료와 재촬영 저장 전환 시 멤버와 기록 보존',()=>{
   for(const day of [1,2]){
