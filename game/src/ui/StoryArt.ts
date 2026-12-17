@@ -43,7 +43,6 @@ const cuts=new Map([
   ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
   ['d7.report|다 듣고 있어. 그래서 다음 주에 네가 직접 할 게 뭐야?', 'ceo-week'],
-  ['d7.exit|팔을 들었다. 있었다.', 'prop-tape'],
 ]);
 export function dialogueCut(scene:string,text:string){
   return cuts.get((scene==='b.mirror'?'d1.rehearsal':scene)+'|'+text);
