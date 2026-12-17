@@ -97,3 +97,4 @@ import './social-wide.css';
 import './team-board.css';
 import './social-reader.css';
 import './home-a.css';
+import './fullscreen-edges.css';
