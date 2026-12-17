@@ -58,7 +58,6 @@ export interface Rules {
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
   growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
-  energyRecovery: { nightlyBase: number; perIdleHour: number };
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
   contractYears: number;
@@ -66,7 +65,7 @@ export interface Rules {
   dayStartMinute: number;
   realMsPerGameHour: number;
   skillLevels: number[];
-  judge: { base: number; perLevel: number; aptWeight: number; lowEnergy: [number, number][]; relWeight: number; greatShare: number; botchShare: number; min: number; max: number };
+  judge: { base: number; perLevel: number; aptWeight: number; relWeight: number; greatShare: number; botchShare: number; min: number; max: number };
   gradeScale: Record<'great' | 'success' | 'fail' | 'botch', number>;
   /** 아이돌 유형 판정(DEC-074, 가안). */
   idol: { monthDays: number; keepMargin: number; confirmMonths: number; replaceGap: number; windowDays: number };
@@ -130,6 +129,8 @@ export interface Rules {
   signpost: SignpostRules;
   /** 주간 운영(Studio, game/docs/plans/studio.md). 가안. */
   weekPlan: typeof rulesJson.weekPlan.value;
+  /** 주간 일정 A+B(평일 3블록 · 개인 연습 종목, 09-handoff/weekly-ab.md). 가안. 엔진은 week-blocks.ts. */
+  weekBlocks: { defaultFocus: Record<string,string>; defaults: string[]; extraTasks: string[]; text: { closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; desc: Record<string,string> } };
   studio: StudioRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
@@ -275,7 +276,7 @@ export interface HomeViewRules {
   growRef: { gap: number; motivation: number };
   contractYearDays: number;
 }
-export interface HandViewRules { risks: number; topChanges: number; lowEnergy: number; lowBalance: number; goalSoonDays: number; gainDays: number; strongFirst: string[] }
+export interface HandViewRules { risks: number; topChanges: number; lowBalance: number; goalSoonDays: number; gainDays: number; strongFirst: string[] }
 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
 export interface OpeningRules {
@@ -300,9 +301,9 @@ export interface OpeningRules {
     bias: Record<string, number>;
     answerBands: { low: number; high: number };
   };
-  street: { minutes: number; energy: number; cost: number; scoutXp: number; sizeShift: [number, number]; skillBelowCeiling: [number, number] };
-  audition: { fee: number; energy: number; count: [number, number]; scoutXp: number; skillBelowCeiling: [number, number] };
-  released: { minutes: number; energy: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
+  street: { minutes: number; cost: number; scoutXp: number; sizeShift: [number, number]; skillBelowCeiling: [number, number] };
+  audition: { fee: number; count: [number, number]; scoutXp: number; skillBelowCeiling: [number, number] };
+  released: { minutes: number; need: Record<string, number>; networkXp: number; skillBelowCeiling: [number, number]; memoryTag: string; memoryImportance: 1 | 2 | 3 | 4 };
   debutTeamSize: number;
   /** 새 저장(fixed4, DEC-116)의 데뷔조 인원 */
   debutTeamSizeFixed4: number;
@@ -327,15 +328,14 @@ export interface OffseasonRules {
   practiceMix: Record<string, number>;
   practice: { slotsPerDay: number; stamina: number; minStamina: number; staminaRef: number };
   rest: { stamina: number; mentalPerDay: number; mentalWeekCap: number };
-  managerSlots: { bands: [number, number][]; dutyMinDays: number; dutyPenalty: number };
-  managerDailyEnergy: number;
+  managerSlots: { slots: number; dutyMinDays: number; dutyPenalty: number };
   incidents: { perWeek: { normal: number; major: number }; sameTargetDays: number; rateScale: number };
 }
 
 /** 주간 운영 값(rules.json studio). leadByGoal = 주간 목표마다 중심 멤버 id(빈 칸 = 없음). */
 export interface StudioRules {
   firstDay: number; recordingDay: number; parallelMinutes: number; pointScale: number; parallelGrowth: number; eventGrowth: number; eventRate: number;
-  specialRate: number; specialEnergy: number; specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
+  specialRate: number;  specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
   parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; requestWeeks: number[]; interruptAfter: number; pairMinutes: number; repeatLimit: number;
   independentAfter: number; archiveWeeks: number; leadByGoal: string[];
 }
@@ -359,7 +359,6 @@ export const RULES: Rules = {
   seedSizeRule: v(r.member.seedSizeRule),
   growth: v(r.member.growth),
   stateDrift: v(r.member.stateDrift),
-  energyRecovery: v(r.manager.energyRecovery),
   incidents: v(r.incidents.limits),
   contractYears: v(r.contract.years),
   workdayMinutes: v(r.time.workdayMinutes),
@@ -411,6 +410,7 @@ export const RULES: Rules = {
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   weekPlan: r.weekPlan.value,
+  weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],

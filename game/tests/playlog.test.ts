@@ -78,7 +78,7 @@ describe('act 기록(game.ts)', () => {
     expect(log.entries.some((e) => e.a === 'tick')).toBe(false); // 시계는 안 적음
     const fixed = acts.find((e) => e.a === 'hand.fixed')!;
     expect(fixed.x).toEqual(['am', 'practice']);
-    expect(Object.keys(fixed.r!).sort()).toEqual(['bal', 'en', 'n', 'open']);
+    expect(Object.keys(fixed.r!).sort()).toEqual(['bal', 'n', 'open']);
     expect(acts.some((e) => Array.isArray(e.r?.g))).toBe(true); // 결과 카드 등급
     const placed = acts.find((e) => e.a === 'hand.place');
     if (placed) expect(typeof placed.r!.card).toBe('string');

@@ -77,12 +77,13 @@ describe('일정 바꾸기 전 잃는 것 미리 보기', () => {
     // 같은 업무 · 같은 방식으로 바꾸면 횟수는 그대로
     expect(changeLoss(s, w, R, a, { ...b, approach: a.approach, members: ['T02'] }, 3).lines.some((l) => l.id === 'same')).toBe(false);
   });
-  it('새 일정이 비용 · 기력을 들이면 알림 줄이 붙음(값은 jobCost · energyCost)', () => {
+  it('새 일정이 비용을 들이면 알림 줄이 붙고, 기력 알림 줄은 없음(값은 jobCost)', () => {
     const s = setup(7);
     const w = draft(s, R);
     w.calendar[4] = routine();
     const lines = changeLoss(s, w, R, routine(), { task: 'care_clinic', approach: 'together', members: ['T01'] }, 4).lines;
     expect(lines.find((l) => l.id === 'costNew')?.vars.n).toBe(R.support.clinic.cost);
+    expect(lines.some((l) => (l.id as string) === 'energyNew')).toBe(false);
   });
   it('휴식을 둘에서 하나로 줄이면 「이번 주 목표」 줄이 뜸(회복 목표)', () => {
     const s = setup(7);

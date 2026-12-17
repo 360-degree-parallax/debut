@@ -16,7 +16,7 @@ export interface PlayLogEntry {
   /** 종류: act 행동 · screen 화면 · day 하루 끝 · new 새 판 · load 불러오기 */ k: 'act' | 'screen' | 'day' | 'new' | 'load';
   /** 행동 이름(act.hand.place 같은 경로) 또는 화면 이름 */ a: string;
   /** 고른 것(id · 짧은 글만) */ x?: string[];
-  /** 보이는 결과(잔고 · 기력 · 결과 카드 등급 · 열린 사건 id …) */ r?: Record<string, string | number | boolean | string[]>;
+  /** 보이는 결과(잔고 · 결과 카드 등급 · 열린 사건 id …) */ r?: Record<string, string | number | boolean | string[]>;
   /** 개발자 전용 숨김 값(개발자 모드일 때만 기록, 기본 내보내기에서 빠짐) */ dev?: Record<string, unknown>;
 }
 
@@ -45,10 +45,10 @@ export function phaseOf(st: GameState): string {
   return a === 'prep' ? 'prep' : a === 'live' ? 'live' : 'gap';
 }
 
-/** 보이는 값만: 잔고 · 매니저 기력 · 멤버 수 · 열린 연락 수(화면 위 상태 줄에 보이는 것). */
+/** 보이는 값만: 잔고 · 멤버 수 · 열린 연락 수(화면 위 상태 줄에 보이는 것). */
 export function visibleOf(st: GameState): Record<string, number> {
   return {
-    bal: st.company.balance, en: Math.round(st.manager.energy), n: st.members.length,
+    bal: st.company.balance, n: st.members.length,
     open: st.incidents.filter((i) => i.status === 'open').length,
   };
 }

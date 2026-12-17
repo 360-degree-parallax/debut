@@ -32,7 +32,7 @@ export function CareerDesk({s,run,reviewOnly=false}:DeskProps&{reviewOnly?:boole
     <span role="status">{note}</span>
     {!reviewOnly&&<>
       <header><b>업무 위임 · {c.delegated.length}/{maxJobs}</b><strong>하루 {freedMinutes(view)}분 확보</strong></header>
-      <p>{c.rank==='manager'?'선임 승진 후 회사에서 채용한 스태프에게 일을 맡길 수 있어요.':'스태프 한 명당 한 가지 업무를 맡아요. 확보한 시간만큼 기력을 회복하고, 맡긴 업무의 기술 경험치는 쌓이지 않아요.'}</p>
+      <p>{c.rank==='manager'?'선임 승진 후 회사에서 채용한 스태프에게 일을 맡길 수 있어요.':'스태프 한 명당 한 가지 업무를 맡아요. 맡긴 업무의 기술 경험치는 쌓이지 않아요.'}</p>
       <div class="od-row">{Object.entries(skills).map(([id,min])=>{
         const on=c.delegated.includes(id);
         return <button key={id} aria-pressed={on} disabled={!on&&c.delegated.length>=maxJobs} onClick={()=>run(x=>on?takeBack(x,id):delegate(x,id))}>{jobs[id]} · {min}분 {on?'회수':'맡기기'}</button>
@@ -44,7 +44,7 @@ export function CareerDesk({s,run,reviewOnly=false}:DeskProps&{reviewOnly?:boole
 
 const facilities=rules.companyGrowth.facilities.value;
 const names={practice:'전용 연습실',booth:'녹음 부스',staff:'스태프'};
-const effect={practice:'연습 성장 +10%',booth:'공연용 녹음 시간 −20%',staff:'매일 기력 +1 · 업무 위임 가능'};
+const effect={practice:'연습 성장 +10%',booth:'공연용 녹음 시간 −20%',staff:'업무 위임 가능'};
 function Building({stage}:{stage:number}){
   return <svg class="od-city" viewBox="0 0 160 74" aria-hidden="true" shape-rendering="crispEdges">
     <path fill="#DBB6FF" d="M0 70V43H9V29H28V41H39V35H63V47H119V24H143V40H160V70Z"/>

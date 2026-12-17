@@ -7,7 +7,7 @@ export type PaidKind = 'lesson' | 'clinic' | 'leave' | 'dinner';
 export interface SupportRules {
   openFeature: string;
   programs: { id: string; task: string; approach: string }[];
-  lesson: { cost: number; grow: number; growMult: number; stamina: number; motivation: number; managerEnergy: number; perWeek: number };
+  lesson: { cost: number; grow: number; growMult: number; stamina: number; motivation: number; perWeek: number };
   clinic: { cost: number };
   leave: { cost: number; stamina: number; mental: number; motivation: number; rapport: number };
   dinner: { cost: number; motivation: number; mental: number; chemi: number; rapport: number };

@@ -9,7 +9,6 @@ function setup(){
  const s=newStoryGame(3);
  act.nameCompany(s,'일신기획');act.prologue(s,'매니저','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
  s.day=7;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
- s.manager.energy=100;
  for(const [uid,kind,task,approach,members] of [['o1','chance','care_talk','listen',['T01']],['u1','urgent','care_talk','listen',['T01']],['long1','chance','field_shoot','tight',[]]] as const)
   s.hand!.cards.push({uid,kind,task,approach,members:[...members],reason:'t',need:kind==='urgent'?'sched_coord':null,day:s.day,expires:s.day+1} as never);
  return s;

@@ -35,7 +35,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
   const half=plan.edit?.half==='pm'?'오후':'오전';
   const goBack=()=>member?show(''):close();
   const title=member?'멤버 수첩':'오늘의 일정 확인';
-  const hasWarnings=blocked||plan.low.length>0||plan.shortage||plan.repeat;
+  const hasWarnings=blocked||plan.low.length>0||plan.repeat;
   return <Sheet class="pf42 pf-wide" label="오늘의 일정" onDismiss={goBack}>
     <div class="pf-grip" onPointerDown={e=>{drag.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(e.clientY-drag.current>58)goBack()}}/>
     <header class="pf-wide-head">
@@ -67,7 +67,6 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
         <section class="pf-checks" aria-label="실행 전 확인">
           <div class="pf-panel-head">실행 전 확인</div>
           <div class="pf-totals">
-            <div>매니저 기력<b>{Math.floor(s.manager.energy)} → {Math.max(0,Math.floor(s.manager.energy-plan.energy))}</b></div>
             <div>예상 지출<b>{plan.cost?money(plan.cost):'0원'}</b></div>
           </div>
           <div class="pf-check-details" tabIndex={0} aria-label="일정 주의 사항과 주간 예상 지출">
@@ -75,7 +74,6 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
               {plan.off&&<FaceCrop id={plan.off} size={24} round/>}
               <span>{plan.off?short(plan.off)+josa(short(plan.off),'은/는')+' 오늘 휴가예요':plan.reason}<small>{plan.off?half+' 연습 멤버를 바꿔 주세요.':half+' 일정을 확인해 주세요.'}</small></span>›</button>:
               plan.low.map(m=><button key={m.id} class="pf-warn" onClick={()=>show(m.id)}><FaceCrop id={m.id} size={24} round/><span>{short(m.id)}의 체력이 낮아요<small>체력 {Math.round(s.members.find(x=>x.id===m.id)!.state.stamina)}　·　멤버 수첩</small></span>›</button>)}
-            {!blocked&&plan.shortage&&<p class="pf-warn-text">기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</p>}
             {!blocked&&plan.repeat&&<p class="pf-warn-text">같은 연습이 이어져서 평소보다 덜 늘어요.</p>}
             {week?.warnings.map((a,i)=><button key={i} type="button" class="pf-warn pf-week-warn" onClick={()=>edit(a)}><span>{a.text}</span>›</button>)}
             {week&&<section class="pf-week-forecast">

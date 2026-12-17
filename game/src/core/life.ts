@@ -22,7 +22,7 @@ export interface LifeRules {
   };
   press: {
     truth: Record<PressKind, number>;
-    cover: { cost: number; trust: number; energy: number; guard: number };
+    cover: { cost: number; trust: number; guard: number };
     resurface: { after: number; chancePerDay: number; window: number; opinion: number; fandom: number; guard: number; mental: number };
     reveal: { true: { popularity: number; fandom: number; opinion: number; rapport: number; mental: number }; false: { opinion: number; popularity: number; rapport: number } };
     wait: { days: number; trueDrift: number; falseDrift: number; fandomRef: number; defend: number };

@@ -1,0 +1,83 @@
+// 주간 확정 뒤 평일을 하루씩 다시 누르지 않고 이어 간다(09-handoff/weekly-ab.md §2-5).
+// 실제 판정 · 사건 · 정산은 기존 일 단위 명령(시작 → 진행 → 하루 마치기)을 그대로 부른다. 여기서는 멈출 때만 정한다.
+// 실제 선택이 필요한 순간(급한 사건 · 전화 · 평가 · 보고 · 회의 · 제안 · 목표 고르기 · 단체 인사 촬영 여부)에서 멈추고,
+// 선택이 끝나면 같은 함수를 다시 불러 남은 날만 이어 간다. 화면 · 브라우저 API를 쓰지 않는다.
+import type {GameState} from './model';
+import type {Rules} from './config';
+import {morningKinds} from './morning';
+import {pendingLife} from './life-night';
+import {pendingActivity} from './activity';
+import {currentField} from './personal-settlement';
+import {currentResponse} from './fandom-response';
+import {currentPromise} from './fandom-promise';
+import {currentRepair} from './fandom-repair';
+import {missionPending} from './mission-flow';
+import {firstWeekend} from './first-week08';
+import {preflight} from './preflight';
+import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay} from './studio';
+import {personalDay} from './week-plan';
+import {weekendInvite} from './weekend';
+
+export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit';
+export interface AutoHooks{
+  start:(st:GameState)=>void;
+  finish:(st:GameState)=>void;
+  /** 하루 마치기. 계정 활력 등으로 넘어갈 수 없으면 false */
+  endDay:(st:GameState)=>boolean;
+}
+export interface RunLog{from:number;to:number;stop:AutoStop;before:Snap;seen?:boolean}
+export interface Snap{balance:number;fandom:number;popularity:number;members:Record<string,{skills:Record<string,number>;stamina:number;mental:number}>}
+export function snap(st:GameState):Snap{
+  return {balance:st.company.balance,fandom:st.group.fandom,popularity:st.group.popularity,
+    members:Object.fromEntries(st.members.map(m=>[m.id,{skills:{...m.skills},stamina:m.state.stamina,mental:m.state.mental}]))};
+}
+
+/** 아침에 플레이어의 선택이 필요한 창이 있으면 그 이유. 없으면 ''. */
+export function needsChoice(st:GameState,R?:Rules){
+  if(R&&weekendInvite(st,R))return 'invite'; // 금요일 아침 주말 약속 제안: 답하기 전에는 금요일을 시작하지 않는다
+  if(morningKinds(st,true).length)return 'morning';
+  if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
+  if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
+  return '';
+}
+/** 이번 주가 자동 진행 대상인가: 첫 주 안내(DAY 1~7)가 끝났고 · 평일 계획을 확정했고 · 평일이다. */
+export function autoReason(st:GameState,R:Rules):AutoStop|''{
+  if(st.day<7&&!st.firstWeek08?.free)return 'tutorial';
+  if(firstWeekend(st)||personalDay(st)||studioDay(st)>=5)return 'weekend';
+  const w=st.studio;
+  if(!w||w.week!==Math.floor(st.day/7)||!w.plan)return 'unconfirmed';
+  return '';
+}
+
+/**
+ * 평일을 이어 간다. phase가 morning · running · night 어디서 불러도 같은 위치에서 이어진다(재접속 · 사건 뒤 재시작).
+ * 하루의 시작 · 판정 · 정산은 hooks(기존 act 명령)가 하므로 보상 · 비용 · 계정 활력은 평소와 같은 경로로 한 번씩만 처리된다.
+ */
+export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:AutoStop;days:number}{
+  let days=0;
+  for(let guard=0;guard<maxDays*3+3;guard++){
+    if(st.phase==='running'){
+      h.finish(st);
+      if(st.phase==='running')return {stop:pendingCheckIn(st)?'choice':'event',days};
+    }
+    if(st.phase==='night'){
+      if(needsChoice(st))return {stop:'choice',days};
+      const before=st.day;
+      if(!h.endDay(st)||st.day===before)return {stop:'vigor',days};
+      days++;
+      if(days>=maxDays)return {stop:'limit',days};
+      continue;
+    }
+    if(st.phase!=='morning'&&st.phase!=='queue')return {stop:'event',days};
+    const why=autoReason(st,R);
+    if(why)return {stop:why,days};
+    if(needsChoice(st,R))return {stop:'choice',days};
+    const w=draft(st,R);
+    if(missionPending(w))return {stop:'mission',days};
+    if(cameraSlot(st,w,R)||dilemma(st,w,R)&&route(w)<0)return {stop:'choice',days}; // 단체 인사 촬영 여부 · 녹음 날 승재 답
+    if(!w.jobs.length)return {stop:'empty',days};
+    if(preflight(st,w,R).state==='blocked'||!launch(st,w,R,true))return {stop:'blocked',days};
+    h.start(st);
+  }
+  return {stop:'limit',days};
+}

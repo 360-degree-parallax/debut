@@ -53,13 +53,13 @@ describe('새 공백기 카드 9장: 데이터', () => {
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);
     expect(OLD_COUNT).toBe(17);
   });
-  it('갈래 · 칸 · 대상 · 기력이 틀 안에 있다', () => {
+  it('갈래 · 칸 · 대상이 틀 안에 있고 기력 값은 없다', () => {
     for (const d of news as ActionDef[]) {
       expect(['personal', 'social', 'company']).toContain(d.branch);
       expect([1, 2]).toContain(d.slots);
       expect(['none', 'member', 'pair']).toContain(d.target);
-      expect(d.energy).toBeGreaterThanOrEqual(0);
-      expect(d.energy).toBeLessThanOrEqual(12 * d.slots); // 기존 1칸 6~12 · 2칸 18~20 범위
+      expect('energy' in d).toBe(false);
+      expect(JSON.stringify(d)).not.toContain('me.energy');
       expect(targetCount(d)).toBe(d.target === 'pair' ? 2 : d.target === 'none' ? 0 : 1);
     }
   });
@@ -95,7 +95,7 @@ describe('새 공백기 카드 9장: 데이터', () => {
 });
 
 describe('새 카드: 한 주 안에서 돌아감', () => {
-  it('카드마다 8개 시드에서 넣기 → 실행 → 결과 · 기력 · 효과가 맞다', () => {
+  it('카드마다 8개 시드에서 넣기 → 실행 → 결과 · 효과가 맞다(기력 변화 없음)', () => {
     for (const id of NEW_IDS) {
       const def = actionDef(id)!;
       let good = 0;
@@ -103,7 +103,6 @@ describe('새 카드: 한 주 안에서 돌아감', () => {
         const st = offGame(seed);
         expect(actionLock(st, def, R0)).toBeNull();
         expect(addSlot(st, id, targetsOf(def), R0)).toBeNull();
-        const energy0 = st.manager.energy;
         const xp0 = { ...st.manager.xp };
         const combi0 = def.target === 'pair' ? Object.values(st.rel.pairs).map((p) => [p.combi, p.battle]) : [];
         expect(startWeek(st, R0, true)).toBeNull();
@@ -111,9 +110,7 @@ describe('새 카드: 한 주 안에서 돌아감', () => {
         answerAll(st, R0);
         const slot = st.week!.slots[0]!;
         expect(slot.status).toBe('done');
-        // 기력: 비용 - 회복 (밤 회복은 매니저에게 없음). 회복 카드는 +5.
-        const gain = (def.effects?.['me.energy'] ?? 0);
-        expect(st.manager.energy).toBeLessThanOrEqual(energy0 - def.energy + gain + 100); // 상한 100
+        expect('energy' in st.manager).toBe(false);
         for (const [k, by] of Object.entries(def.xp ?? {})) expect((st.manager.xp[k] ?? 0) - (xp0[k] ?? 0)).toBeGreaterThanOrEqual(by);
         const ok = !def.check || slot.grade === 'great' || slot.grade === 'success';
         if (ok) good++;
@@ -128,16 +125,15 @@ describe('새 카드: 한 주 안에서 돌아감', () => {
 });
 
 describe('새 카드: 선택이 한 장으로 쏠리지 않음', () => {
-  /** 칸당 값: 기술 경험치 + 관계 · 신임 상승(+3 ≈ 경험치 2) + 기력 회복(10당 1), 비용 = 칸당 기력(최소 5). */
+  /** 칸당 값: 기술 경험치 + 관계 · 신임 상승(+3 ≈ 경험치 2). 기력이 없어졌으므로 비용은 모두 같은 값(5)으로 두고 값만 비교. */
   const val = (d: ActionDef) => {
     const eff = { ...(d.effects ?? {}), ...(d.success ?? {}) };
     const rel = Object.entries(eff).filter(([k, v]) => v > 0 && /^(m\.|pair\.)/.test(k)).reduce((s, [, v]) => s + v * 0.7, 0);
     const xp = Object.values(d.xp ?? {}).reduce((s, v) => s + v, 0);
     const trust = (eff['co.trust'] ?? 0) * 2;
-    const heal = (eff['me.energy'] ?? 0) / 10;
-    return (xp + rel + trust + heal) / d.slots;
+    return (xp + rel + trust) / d.slots;
   };
-  const cost = (d: ActionDef) => Math.max(5, d.energy / d.slots - (d.effects?.['me.energy'] ?? 0));
+  const cost = (_d: ActionDef) => 5;
   it('새 카드 어느 것도 같은 갈래 기존 카드의 값 대비 효율이 1.6배를 넘지 않는다', () => {
     const olds = ACTIONS.filter((a) => !NEW_IDS.includes(a.id));
     const maxOld = Math.max(...olds.filter((a) => val(a) > 0).map((a) => val(a) / cost(a)));
@@ -187,7 +183,7 @@ describe('공백기 여러 판(시드 12 × 6주): 새 카드를 섞어 넣어�
           expect(Number.isFinite(m.state.stamina)).toBe(true);
           expect(m.state.stamina).toBeGreaterThanOrEqual(0);
         }
-        expect(Number.isFinite(st.manager.energy)).toBe(true);
+        expect('energy' in st.manager).toBe(false);
         if ((st.week?.phase as string) === 'summary') {
           st.week = null;
           openWeek(st, R, FOFF);

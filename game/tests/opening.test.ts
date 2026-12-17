@@ -284,13 +284,13 @@ describe('보충 캐스팅 세 길(빈자리 채우기)', () => {
     return st;
   }
 
-  it('길거리: 시간 · 기력 · 돈을 쓰고 1명. 발굴 경험이 오름', () => {
+  it('길거리: 시간 · 돈을 쓰고 1명(기력 소모 없음). 발굴 경험이 오름', () => {
     const st = withVacancy(4);
-    const e = st.manager.energy, b = st.company.balance, xp = st.manager.xp.scout ?? 0;
+    const b = st.company.balance, xp = st.manager.xp.scout ?? 0;
     const got = castRoute(st, 'street', R, F);
     expect(got).toHaveLength(1);
     expect(st.minute).toBe(R.dayStartMinute + O.street.minutes);
-    expect(st.manager.energy).toBe(e - O.street.energy);
+    expect('energy' in st.manager).toBe(false);
     expect(st.company.balance).toBe(b - O.street.cost);
     expect(st.manager.xp.scout).toBe(xp + O.street.scoutXp);
   });

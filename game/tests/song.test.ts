@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES as BASE, TEST_FIXTURE as F } from '../src/core/config';
 import { ensureActivity } from '../src/core/activity';
 import { closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, togglePick } from '../src/core/opening';
-import { CORE_SKILLS, type GameState } from '../src/core/model';
+import { CORE_SKILLS, SAVE_VERSION, type GameState } from '../src/core/model';
 import { morningKinds } from '../src/core/morning';
 import { deserialize, serialize } from '../src/core/save';
 import {
@@ -105,7 +105,7 @@ describe('1. 열리는 조건 — 새 저장 · 셋째 달 첫날부터 · 데�
     expect(back.song).toBeUndefined();
     expect(songMeetingOpen(back)).toBe(false);
     expect(songView(back, R)).toBeNull();
-    expect(back.version).toBe(14);
+    expect(back.version).toBe(SAVE_VERSION);
   });
   it('옛 시기(데뷔 뒤)에 열린 곡 상태가 있는 저장은 그대로 이어짐 · 새로 안 열림', () => {
     const st = debuted();

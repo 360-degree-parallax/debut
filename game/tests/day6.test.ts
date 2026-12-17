@@ -30,7 +30,7 @@ it.each(['cutlet','kimchi'])('첫 토요일 %s · 한 표만 기록하고 원고
  expect(lunchThread(s)?.read).toBe(false);
  expect(linkLists(s).chats.some(r=>r.id==='group'&&r.unread>0)).toBe(true);
  expect(lunchThread(s)?.lines.map(l=>l.text)).toEqual(['다시 해 봐','여기다요?','어','점심 뭐 먹을래','똑같잖아']);
- expect(selectActivity(s,5,'am','rest-0')).toBe(true);
+ expect(selectActivity(s,5,'am','free')).toBe(true);
  const {chat,...rest}=structuredClone(s);
  const pending=waitingCount(s);
  expect(voteLunch(s,'pizza')).toBe(false);
@@ -46,8 +46,8 @@ it.each(['cutlet','kimchi'])('첫 토요일 %s · 한 표만 기록하고 원고
  expect(saved.chat!.threads.filter(t=>t.id===pollId)).toHaveLength(1);
  expect(lunchThread(saved)?.chosen).toEqual([id]);
  expect(lunchThread(saved)?.lines.at(-1)?.text).toBe(id==='kimchi'?'저희는 안 먹었는데요':'야 그럼 내가 이걸 왜 여기다 또 올려');
- expect(weekendInfo(saved).selected).toBe('rest-0');
- expect(doActivity(saved,R,5,'am','rest-0')).toBe(true);
+ expect(weekendInfo(saved).selected).toBe('free');
+ expect(doActivity(saved,R,5,'am','free')).toBe(true);
  expect(meeting(saved,5,'pm')?.name).toBe('최현우');
  expect(doActivity(saved,R,5,'pm','meet-3')).toBe(true);
  expect(lunchThread(saved)?.chosen).toEqual([id]);
@@ -70,7 +70,7 @@ it.each([true,false])('오전 활동 완료로만 마감 · 읽음 %s',read=>{
  expect(s.manager).toEqual(control.manager);
  expect(s.members).toEqual(control.members);
  expect(weekendInfo(s)).toEqual(weekendInfo(control));
- selectActivity(s,5,'pm','rest-1');doActivity(s,R,5,'pm','rest-1');
+ selectActivity(s,5,'pm','free');doActivity(s,R,5,'pm','free');
  act.endDay(s);expect(s.day).toBe(6);
  expect(saturdayMorning(s)).toBe(false);
  expect(voteLunch(s,'cutlet')).toBe(false);

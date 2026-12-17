@@ -49,7 +49,7 @@ describe('효과 한 줄 — 예시', () => {
     expect(h).toMatch(/· 필요: 협상$/);
   });
   it('매니저 비용은 뒤 문장(나는 …), 대표는 주어가 바뀌면 쉼표로', () => {
-    expect(effectHint(st, { 'm.rapport': 1, 'me.energy': -12 }, R, { members: [a] })).toBe('조금 가까워질 것 같다. 나는 꽤 지친다.');
+    expect(effectHint(st, { 'm.rapport': 1, 'me.conscience': -2 }, R, { members: [a] })).toBe('조금 가까워질 것 같다. 나는 마음이 꽤 무거워진다.');
     expect(effectHint(st, { 'all.rapport': 2, 'co.trust': -2 }, R)).toBe('멤버들은 가까워지고, 대표 눈 밖에 꽤 날 수 있다.');
   });
   it('조각은 maxClauses개까지(큰 것부터)', () => {

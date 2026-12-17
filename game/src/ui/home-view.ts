@@ -34,12 +34,12 @@ export function stampOf(s: GameState, at: number): string {
 
 // ── 윗줄: 재화 ───────────────────────────────────────────
 export type DDayView = { kind: 'debut'; n: number } | { kind: 'year'; year: number } | { kind: 'goal'; n: number; name: string; done: boolean };
-export interface ResView { dday: DDayView; fans: number; balance: number; energy: number }
+export interface ResView { dday: DDayView; fans: number; balance: number }
 export function resView(s: GameState, R: Rules): ResView {
   const c = clockLabel(s, R);
   const cp = s.checkpoint;
   const dday: DDayView = c?.kind === 'debut' ? { kind: 'debut', n: c.n } : c?.kind === 'year' ? { kind: 'year', year: c.year } : { kind: 'goal', n: Math.max(0, cp.day - s.day), name: cp.name, done: cp.done };
-  return { dday, fans: Math.round(s.group.fandom), balance: s.company.balance, energy: Math.round(s.manager.energy) };
+  return { dday, fans: Math.round(s.group.fandom), balance: s.company.balance };
 }
 
 // ── 오늘의 일정 두 칸 ────────────────────────────────────

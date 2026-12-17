@@ -542,6 +542,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('첫날 연습실');
   if(await page.locator('.ph-cast button').count()!==4) errs.push('연습실 멤버 수');
   await openWeekly();
+  // 주간 A+B(DEC-173): 본편 · 자유 첫 주는 블록 3장(월·화 / 수·목 / 금) 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
+  await page.locator('.wb-overview').waitFor();
+  await rec('첫 주 블록 편성');
+  if(await page.locator('.wb-overview .wb-card:enabled').count()!==3) errs.push('첫 주 평일 블록 3장 편성 불가');
+  if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
+  await page.locator('.wb-overview .wb-link').click();
   await page.locator('.wa-grid').waitFor();
   await rec('첫 주 자유 편성');
   if(await page.locator('.wa-grid [data-half]:enabled').count()!==10) errs.push('첫 주 평일 10칸 편성 불가');
@@ -689,7 +695,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
-      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 기력']]) {
+      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 예약 비용']]) {
         if (!(await page.locator(sel).count())) errs.push(`TEAM 재화와 능력치: ${nm}이 없음`);
       }
       await closeRes(page);

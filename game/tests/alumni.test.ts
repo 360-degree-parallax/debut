@@ -6,7 +6,7 @@ import { replyChat, roomName, threadOptions } from '../src/core/chat';
 import { RULES, TEST_FIXTURE as F, type Rules } from '../src/core/config';
 import { exitMoney, exitTalk } from '../src/core/exit';
 import { lifeNight } from '../src/core/life-night';
-import type { GameState, Member } from '../src/core/model';
+import { SAVE_VERSION, type GameState, type Member } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
 import { ensureFeed, pulseView } from '../src/core/feed';
@@ -211,7 +211,7 @@ describe('저장', () => {
     const st = selected();
     nights(st, 70);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(14);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.alumni).toEqual(st.alumni);
     nights(st, 200); nights(back, 200);
     expect(back.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id)).toEqual(st.inbox.filter((m) => m.id.startsWith('alumni:')).map((m) => m.id));

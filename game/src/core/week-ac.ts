@@ -19,7 +19,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner'].includes(job.task)||
+    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','song_rehearsal','rest_out'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -128,6 +128,6 @@ export function prepOptions(s:GameState,w:StudioState,R:Rules,air:Air,kind:Prep[
    const day=dayJobs(result.next,c.day);
    if(!timetable(day,R).some(x=>x.job.ending&&sameAir(x.job.ending,air)&&x.half===c.half))return [];
    return [{cell:c,result,change:editCost(s,w,result.next,R)}];
- }).sort((a,b)=>Number(!!a.cell.job)-Number(!!b.cell.job)||a.change.energy-b.change.energy||
+ }).sort((a,b)=>Number(!!a.cell.job)-Number(!!b.cell.job)||
    b.cell.day-a.cell.day||b.cell.key-a.cell.key);
 }

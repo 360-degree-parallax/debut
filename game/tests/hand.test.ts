@@ -151,10 +151,9 @@ describe('칸 → 업무', () => {
     st.members.forEach((m, i) => expect(m.skills.vocal + m.skills.dance + m.skills.rap).toBeGreaterThan(skills[i]!));
   });
 
-  it('쉬게 하기 방향: 숙소 = 모두 조금 · 한 명 = 그 멤버 크게 + 다른 쪽 크랙 · 외출 = 멘탈 + 잔고 − · 매니저 기력 +', () => {
+  it('쉬게 하기 방향: 숙소 = 모두 조금 · 한 명 = 그 멤버 크게 + 다른 쪽 크랙 · 외출 = 멘탈 + 잔고 − · 매니저 개인 기력 변화 없음', () => {
     const base = fresh(8);
     for (const m of base.members) { m.state.stamina = 40; m.state.mental = 40; }
-    base.manager.energy = 50;
     const play = (pick: Parameters<typeof placeFixed>[2]) => {
       const st = deserialize(serialize(base));
       placeFixed(st, 'am', pick);
@@ -177,7 +176,7 @@ describe('칸 → 업무', () => {
     expect(out.members[1]!.state.mental).toBeGreaterThan(dorm.members[1]!.state.mental);
     expect(out.company.balance).toBeLessThan(dorm.company.balance);
     expect(dorm.company.balance).toBe(base.company.balance);
-    for (const st of [dorm, one, out]) expect(st.manager.energy).toBeGreaterThan(base.manager.energy);
+    for (const st of [dorm, one, out]) expect(st.manager).toEqual(base.manager); // 쉬게 하기는 매니저 값을 건드리지 않음(기력 회복 폐지)
   });
 
   it('데뷔 뒤 외출은 가끔 목격담(여론 −)', () => {

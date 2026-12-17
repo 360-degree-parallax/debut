@@ -1,7 +1,7 @@
 /*
  * 호환용 토큰 · 신규 및 수정 화면은 fanlight-tokens.css와 game/docs/plans/ux-bx-bible.md §04를 우선한다.
  * 아래는 기존 흑백 화면의 적용 이력(사용자 확정 2026-12-13 「테마는 흑백 하나로」). 일본 어드벤처 게임 UI 결: 검정 면 · 흰 글 · 회색 · 1px 흰 가는 선.
- * - 기본은 흑백. DAY 강조는 오렌지, 경고는 빨강(--t-danger: 오류 · 급한 일 · 위험 · 기력 바닥). 강조(--t-accent)는 흰색 → 눌린 · 주 상태는 흰 면 + 검정 글(반전).
+ * - 기본은 흑백. DAY 강조는 오렌지, 경고는 빨강(--t-danger: 오류 · 급한 일 · 위험). 강조(--t-accent)는 흰색 → 눌린 · 주 상태는 흰 면 + 검정 글(반전).
  * - 카드 갈래(급한 일 · 키우기 · 기회)는 글자 이름표 · 모양으로 구분(색 구분 없음). 오르내림 숫자는 흰색 · 회색(+ ▲▼)으로.
  * - 실존 OS · 메신저와 닮지 않게: 상태줄은 '업무 티커' 한 줄, 아이콘은 자체 도형(잘린 모서리).
  * - 숫자는 고정폭(--font-num). 대비: 본문 글자 4.5:1 이상, 보조 · 큰 글 3:1 이상(주석의 값은 면 #141414 기준 계산값).
@@ -136,11 +136,6 @@ header.sbar {
 .sbar .sb-dday b { color: var(--t-accent-ink); }
 .sbar .sb-goal { font-weight: var(--fw-medium); } /* 평가 이름: 좁은 화면에서는 오늘 장면 위 목표 줄에만(DEC-100) */
 @media (max-width: 719px) { .sbar .sb-goal { display: none; } }
-/* 기력: 칸 4개 막대(자체 모양) */
-.sb-energy { display: inline-flex; gap: 2px; vertical-align: -1px; }
-.sb-energy i { width: 8px; height: 12px; background: var(--t-surface-3); transform: skewX(-12deg); }
-.sb-energy i.on { background: var(--t-accent); }
-.sb-energy.low i.on { background: var(--t-danger); }
 
 /* ── 한 화면(DEC-082): 상태줄 + 가운데 + 아래 탭이 100dvh에 딱 맞음. 페이지는 스크롤하지 않음 ── */
 html, body { height: 100%; }
@@ -199,7 +194,6 @@ main.tabbed .msgs { max-height: none; }
   .sbar { gap: 2px 4px; padding: 6px 8px; }
   .sbar .sb-cell { padding: 2px 5px; font-size: clamp(11px, 3.2vw, 13px); white-space: nowrap; }
   .sbar .sb-dday { margin-left: 0; }
-  .sb-energy i { width: 6px; }
 }
 /* 모달(사건 · 노트북)은 화면 안에서만 */
 .modal-card { max-height: calc(100dvh - 24px); overflow: auto; border: 1px solid var(--p-line); } /* 다크에서 바탕과 갈리게 테두리 */

@@ -28,7 +28,6 @@
   .pr-face { width:40px; height:40px }
   .pr-face > img { left:-30px; top:-10px }
 }
-.pr-energy { padding:11px 0 6px; text-align:right; color:#c5c3c6; border-top:1px solid #414045; font-size:13px }
 .pr-observe { padding:0 8px }
 .pr-grid { display:grid; grid-template-columns:1fr 15% 20% 19% 54px; align-items:center; font-size:14px; color:#d5d3d7; text-align:right; font-variant-numeric:tabular-nums; min-height:44px }
 .pr-grid > :first-child { text-align:left }

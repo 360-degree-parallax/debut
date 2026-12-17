@@ -18,13 +18,13 @@ export interface SfxSnap {
   day: number; phase: string; weekday: number;
   tier: number; // 회사 체급 순서(신생 0 …). 모르는 이름은 -1
   debuted: boolean; balance: number; reportDay: number; goals: number;
-  energy: number; levels: number; // 기력 · 매니저 기술 단계 합
+  levels: number; // 매니저 기술 단계 합
   linkOpen: boolean; mailOpen: boolean; ringing: boolean; alerts: Arrivals;
   members: Record<string, { skill: number; vit: [number, number, number]; stamina: number }>; // 실력 합 · [체력, 멘탈, 의욕]
   rel: Record<string, [number, number, number]>; // [호감도, 신뢰도, 경계심] 반올림
 }
 
-/** 낮음 기준(기력 · 체력): 이 아래로 처음 내려갈 때 주의 소리 */
+/** 낮음 기준(체력): 이 아래로 처음 내려갈 때 주의 소리 */
 export const LOW = 20;
 /** 컨디션(체력 · 멘탈 · 의욕) 한 칸이 이만큼 바뀌면 소리 */
 export const VIT_STEP = 8;
@@ -56,7 +56,7 @@ export function snapOf(s: GameState): SfxSnap {
     tier: tiers.indexOf(s.company.tier),
     debuted: s.company.debutDay != null, balance: r1(s.company.balance), reportDay: s.reports?.length ? s.reports[s.reports.length - 1]!.day : -1, // 월말 장부를 마지막으로 낸 날
     goals: Object.keys(s.goals ?? {}).length,
-    energy: r1(s.manager.energy), levels: Object.keys(SKILL_NAME).reduce((a, k) => a + skillLevel(s, k, R), 0),
+    levels: Object.keys(SKILL_NAME).reduce((a, k) => a + skillLevel(s, k, R), 0),
     linkOpen: linkOpen(s, R), mailOpen: !postLock(s), ringing: !!ringing(s), alerts: arrivals(s),
     members, rel,
   };
@@ -91,7 +91,7 @@ export function sfxForChange(prev: SfxSnap | null | undefined, next: SfxSnap): S
     const a = next.rel[id], b = prev.rel[id];
     if (a && b) relNet += (a[0] - b[0]) + (a[1] - b[1]) - (a[2] - b[2]); // 경계심은 내려가야 좋아짐
   }
-  if (lowNow || (next.energy < LOW && prev.energy >= LOW) || (next.balance < 0 && prev.balance >= 0)) return 'warn';
+  if (lowNow || (next.balance < 0 && prev.balance >= 0)) return 'warn';
   const alert = newAlert(prev.alerts, next.alerts);
   if (alert) return alert;
   if (skill >= SKILL_STEP || vitUp) return 'statUp';

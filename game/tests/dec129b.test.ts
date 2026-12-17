@@ -8,7 +8,7 @@ import {
 } from '../src/core/budget';
 import { conceptMeetingOpen, conceptMeetingView, decideConcept, openConceptMeeting, pickCenter, pickTitle } from '../src/core/concept';
 import { RULES as R, type Rules } from '../src/core/config';
-import type { CeoStyle, GameState } from '../src/core/model';
+import { SAVE_VERSION, type CeoStyle, type GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { PART_AXES, centerId, conceptEffect, ensureTeam, partsOf, type RoleDraft } from '../src/core/team';
 import { act, newStoryGame } from '../src/game';
@@ -282,7 +282,7 @@ describe('저장', () => {
     decideConcept(st, 'ceo', null, R);
     pickTitle(st, 'mass', R);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(14);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.team!.plans.at(-1)!.budget).toMatchObject({ level: 'big', verdict: 'approve' });
   });
   it('옛 저장(예산 칸 없음): 불러와도 기본 · 예산 단계 없음, 회의 중간 저장도 그대로 이어짐', () => {

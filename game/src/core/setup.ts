@@ -79,7 +79,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
   const st: GameState = {
     version: SAVE_VERSION, rng: rng.state, day: 0, minute: R.dayStartMinute, mode: modeOn(0, F.calendar, R), phase: 'morning',
     manager: {
-      name: '매니저', age: R.managerAge, energy: F.manager.energy, fame: F.manager.fame,
+      name: '매니저', age: R.managerAge, fame: F.manager.fame,
       xp: { ...F.manager.xp }, apt: { ...F.manager.apt }, conscience: F.manager.conscience,
     },
     group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: 0 }, // 대표 성향은 시드로(숨김) · 빠른 시작 = 이미 데뷔한 시험 팀

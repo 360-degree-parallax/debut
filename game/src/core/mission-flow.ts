@@ -6,7 +6,7 @@ import {debtStage} from './pressure-state';
 import {timetable} from './week-grid';
 
 import {personalDay} from './week-plan';
-import {draft,available,issue,proposals,energyCost,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
+import {draft,available,issue,proposals,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
 import {drawMissions,missions,type Mission,type Slate} from './weekly-missions';
 
 export type MissionWeek = {
@@ -80,7 +80,7 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
     const booked=[w.calendar[d],w.afternoons?.[d]&&{...w.afternoons[d]!,half:'pm' as const}].filter((j):j is Job=>!!j);
     const list=[...booked.filter(j=>j.half!=='pm'),...jobs,...booked.filter(j=>j.half==='pm')];
     const x:GameState={...s,day,minute:day===s.day?s.minute:R.dayStartMinute,hand:{...s.hand!,day}};
-    return !issue(x,{...w,day,jobs:list},R)&&energyCost(x,list,R)<=s.manager.energy;
+    return !issue(x,{...w,day,jobs:list},R);
   }
   const legal=(j:Job)=>days.some(d=>fits(d,[j]));
   const free=programs.map(p=>({task:p.task,approach:p.approach,members:team.slice(0,p.arity)}));
@@ -168,8 +168,8 @@ export function fridayReview(s:GameState,w:StudioState,R:Rules):{jobs?:Job[];rea
   for(const job of candidates){
     const jobs:Job[]=[...w.jobs,{...job,half:'pm'}];
     const problem=issue(s,{...w,jobs},R);
-    if(!problem&&energyCost(s,jobs,R)<=s.manager.energy)return {jobs};
-    reason=problem||'오늘 일정을 더 잡기엔 기력이 부족해요.';
+    if(!problem)return {jobs};
+    reason=problem;
   }
   return {reason};
 }

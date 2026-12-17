@@ -7,7 +7,7 @@ import {missionName,missionHint,missionEvidence} from '../core/mission-flow';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
-import {energyCost,participants, type StudioState,type Job} from '../core/studio';
+import {participants, type StudioState,type Job} from '../core/studio';
 import {arrange,board,describe,category,categories,scheduleOptions,scheduleName,type Choice} from '../core/week-ac';
 import {bundle,dayJobs,timetable,type Half} from '../core/week-grid';
 import {forecast} from '../core/week-forecast';
@@ -100,7 +100,6 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
  }
  const weekForecast=forecast(s,w,R);
  const cost=weekForecast.cost;
- const total=(state:StudioState)=>[0,1,2,3,4].slice(s.day%7).reduce((n,d)=>n+energyCost(s,dayJobs(state,d),R),0);
  function select(id:string){
   focus(id);link(false);
   if(s.members.some(x=>x.id===id))remember(id);
@@ -192,7 +191,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
  if(confirm)return <div class="wg wac ac-check wk-flow" ref={viewRef}>
    <header class="wk-flow-head"><button onClick={()=>review(false)}>‹　편성 변경</button><small>{result.edits.length}칸</small></header>
    <div class="wk-change-scroll">{result.edits.map(t=><p>{t}</p>)}{result.skipped.map(t=><small>제외　{t}</small>)}
-   <b>남은 일정 기력 {total(w)} → {total(result.next)}　·　지출 {money(cost)} → {money(nextForecast.cost)}</b>
+   <b>지출 {money(cost)} → {money(nextForecast.cost)}</b>
    <p>{result.error||result.cost}</p></div>
    <footer class="wk-flow-foot"><div/><button onClick={()=>review(false)}>취소</button><button class="ac-go" disabled={!!result.error} onClick={commit}>변경 적용</button></footer>
  </div>;
@@ -225,8 +224,8 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
     </div>
    </div>
   </div>
-  <footer class="wk-flow-foot"><div><b>{priceDelta<0?'예정 지출 절감':'예정 지출'} {money(Math.abs(priceDelta))}</b><small role="status">{result.error||(gain?'체력 −'+gain.lowEnergy+'~'+gain.highEnergy:custom?taskMinutes(custom)+'분':action)}</small></div>
-   {m&&solo&&<button class="ac-link" aria-pressed={watch} title={'성장 +'+R.weekPlan.watchPoints+' · 기력 −'+R.weekPlan.watchEnergy} onClick={()=>{if(cell.job?.watch){select('manager');pick('clear')}else link(!pair)}}>참관 {watch?'●':'○'}</button>}
+  <footer class="wk-flow-foot"><div><b>{priceDelta<0?'예정 지출 절감':'예정 지출'} {money(Math.abs(priceDelta))}</b><small role="status">{result.error||(gain?'체력 −'+gain.lowDrain+'~'+gain.highDrain:custom?taskMinutes(custom)+'분':action)}</small></div>
+   {m&&solo&&<button class="ac-link" aria-pressed={watch} title={'성장 +'+R.weekPlan.watchPoints} onClick={()=>{if(cell.job?.watch){select('manager');pick('clear')}else link(!pair)}}>참관 {watch?'●':'○'}</button>}
    <button class="wk-repeat-open" disabled={!allowRepeat} onClick={()=>{choose([anchor]);setMode('repeat')}}>반복 편성</button>
    <button onClick={backToCalendar}>취소</button>
    <button class="ac-go" disabled={!!result.error} onClick={()=>cell.job||result.cost?review(true):commit()}>{choice==='clear'&&!selected?'배정 해제':cell.job?'변경하기':'배정하기'}　›</button>

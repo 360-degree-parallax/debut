@@ -38,7 +38,6 @@ export interface TaskDef {
   minutes: number;
   skill: string;
   apt: string;
-  energy: number;
   /** 첫 이틀 튜토리얼 전용 업무(손패 보장으로만 나옴) */
   tutorial?: boolean;
   success: Effects;
@@ -60,7 +59,6 @@ export const TASKS: TaskDef[] = (tasksJson as unknown as { tasks: TaskDef[] }).t
 for (const t of TASKS) {
   if (!t.paid) continue;
   Object.assign(t.success, paidSuccess(t.paid, RULES));
-  if (t.paid === 'lesson') t.energy = RULES.support.lesson.managerEnergy;
   for (const a of t.approaches) a.always = mergeEffects(a.always, { 'co.balance': -paidKindCost(t.paid, RULES) });
 }
 export const AREAS: string[] = [...new Set(TASKS.map((t) => t.area))];
@@ -144,8 +142,8 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   const base = { id, day: st.day, minute, kind: order.task };
   const ev = buildEvent(st, base, payEffects(st, R, def.id, good ? def.success : def.fail), { members: order.members, scale, grow: appr.grow, field: def.area !== '실력' }, R);
   if (good) noteClient(st, R, def.id); // DEC-129 ③ 단골 등급(돈 버는 일을 성공으로 마친 횟수, 이번 보수는 올리기 전 등급)
-  // 접근 방식의 고정 효과 · 기력 소모는 결과와 상관없이 그대로
-  const fixed: Effects = mergeEffects(appr.always, { 'me.energy': -def.energy });
+  // 접근 방식의 고정 효과는 결과와 상관없이 그대로
+  const fixed: Effects = mergeEffects(appr.always);
   if (appr.stubbornGuard) {
     for (const mid of order.members) {
       const m = st.members.find((x) => x.id === mid);
@@ -183,7 +181,7 @@ export function xpRange(def: Pick<TaskDef, 'nocheck' | 'skill'>, appr: Pick<Appr
 // 숨김: 관계 숫자 · 기질 · 포텐 · 센스 · 자질 · 양심은 넣지 않음. 관계에 닿는지는 bond(참/거짓)로만.
 
 /** 미리 보기에 보일 수 있는 값(보이는 지표만). */
-export type PreviewKey = 'stamina' | 'mental' | 'motivation' | 'energy' | 'balance' | 'trust' | 'popularity' | 'fandom' | 'opinion';
+export type PreviewKey = 'stamina' | 'mental' | 'motivation' | 'balance' | 'trust' | 'popularity' | 'fandom' | 'opinion';
 export type PreviewWho = 'member' | 'all' | 'others' | 'me' | 'group' | 'company';
 /** 효과 폭: 대성공 ~ 대실패 네 결과에서 나올 수 있는 가장 작은 값 ~ 큰 값. exact=false면 기질이 크기를 바꿈 → 방향만 보여 줌. */
 export interface PreviewFx { key: PreviewKey; who: PreviewWho; lo: number; hi: number; exact: boolean }
@@ -201,8 +199,6 @@ export interface TaskPreview {
   chance: number | null;
   /** 공개 역량 기여: 매니저 세부 기술 단계 × 단계당 값(자질 · 관계 몫은 숨김이라 뺌) */
   skill: { id: string; level: number; bonus: number } | null;
-  /** 매니저 기력(결과와 상관없이 드는 몫) */
-  energy: number;
   /** 업무 시간(분, 칸에 걸면 칸 시간으로 고정) */
   minutes: number;
   /** 자랄 수 있는 멤버 실력 축(얼마인지는 숨김 값이라 방향만) */
@@ -216,13 +212,13 @@ export interface TaskPreview {
   familiar: Familiar | null;
 }
 /** 미리 보기 칸 이름(시험에서 allowlist 확인용). */
-export const PREVIEW_FIELDS: (keyof TaskPreview)[] = ['task', 'approach', 'name', 'approachLabel', 'open', 'need', 'check', 'chance', 'skill', 'energy', 'minutes', 'grows', 'effects', 'bond', 'risk', 'familiar'];
+export const PREVIEW_FIELDS: (keyof TaskPreview)[] = ['task', 'approach', 'name', 'approachLabel', 'open', 'need', 'check', 'chance', 'skill', 'minutes', 'grows', 'effects', 'bond', 'risk', 'familiar'];
 
 const FX_MAP: Record<string, [PreviewKey, PreviewWho]> = {
   'm.stamina': ['stamina', 'member'], 'm.mental': ['mental', 'member'], 'm.motivation': ['motivation', 'member'],
   'all.stamina': ['stamina', 'all'], 'all.mental': ['mental', 'all'], 'all.motivation': ['motivation', 'all'],
   'others.stamina': ['stamina', 'others'], 'others.mental': ['mental', 'others'], 'others.motivation': ['motivation', 'others'],
-  'me.energy': ['energy', 'me'], 'co.balance': ['balance', 'company'], 'co.trust': ['trust', 'company'],
+  'co.balance': ['balance', 'company'], 'co.trust': ['trust', 'company'],
   'group.popularity': ['popularity', 'group'], 'group.fandom': ['fandom', 'group'], 'group.opinion': ['opinion', 'group'],
 };
 const BOND = /^(m|all|others)\.(rapport|chemi|guard|loyal)$|^(pair|opair|team)\.|^(mem|pmem|cmem|resolve):|^rival$/;
@@ -255,7 +251,7 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
       sums[i]!.set(id, (sums[i]!.get(id) ?? 0) + v);
     }
   };
-  const fixed = mergeEffects(appr.always, { 'me.energy': -def.energy });
+  const fixed = mergeEffects(appr.always);
   grades.forEach((g, i) => {
     const good = g === 'great' || g === 'success';
     add(i, payEffects(st, R, def.id, good ? def.success : def.fail), R.gradeScale[g] * (scaleByApproach ? appr.scale ?? 1 : 1));
@@ -281,13 +277,11 @@ export function previewTask(st: GameState, order: Pick<TaskOrder, 'task' | 'appr
   const check = !def.nocheck;
   const spec = checkSpec(def, appr, order.members);
   const level = check && def.skill ? skillLevel(st, def.skill, R) : 0;
-  const always = appr.always?.['me.energy'] ?? 0;
   return {
     task: def.id, approach: appr.id, name: def.name, approachLabel: appr.label,
     open: approachOpen(st, appr, R), need: appr.need ? { ...appr.need } : null,
     check, chance: check ? chance(st, spec, R) : null,
     skill: check && def.skill ? { id: def.skill, level, bonus: level * R.judge.perLevel } : null,
-    energy: Math.max(0, def.energy - always),
     minutes: taskMinutes({ task: def.id, approach: appr.id }),
     ...previewEffects(st, def, appr, R),
     risk: !!def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay,

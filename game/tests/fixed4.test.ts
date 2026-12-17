@@ -86,10 +86,10 @@ describe('새 저장: 고정 4인 배정', () => {
 
   it('안내 건너뛰기: 네 명 그대로, 일정 · 재화 · 해금이 안 바뀐다', () => {
     const st = started(4);
-    const snap = JSON.stringify({ m: st.members, b: st.company.balance, e: st.manager.energy, d: st.day, hand: st.hand, skip: st.opening!.skipTips });
+    const snap = JSON.stringify({ m: st.members, b: st.company.balance, d: st.day, hand: st.hand, skip: st.opening!.skipTips });
     expect(act.t4.done(st, true)).toBe(true);
     expect(fixedIntroView(st)!.step).toBe('name'); // 건너뛰어도 이름은 지음
-    expect(JSON.stringify({ m: st.members, b: st.company.balance, e: st.manager.energy, d: st.day, hand: st.hand, skip: st.opening!.skipTips })).toBe(snap);
+    expect(JSON.stringify({ m: st.members, b: st.company.balance, d: st.day, hand: st.hand, skip: st.opening!.skipTips })).toBe(snap);
     expect(fixedOf(st)!.skipped).toBe(true);
     expect(featureOpen(st, 'approach', R)).toBe(false); // 모든 기능을 여는 skipTips가 아님
     expect(act.t4.nameGroup(st, '온새미')).toBeNull();

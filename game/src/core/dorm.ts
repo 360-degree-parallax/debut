@@ -169,7 +169,6 @@ export function openFanEvent(st: GameState, id: FanId, R: Rules = RULES): SpendR
   }
   if (e.fandom) deltas.push({ kind: 'group', key: 'fandom', by: e.fandom * mult });
   if (e.popularity) deltas.push({ kind: 'group', key: 'popularity', by: e.popularity * mult });
-  if (e.energy) deltas.push({ kind: 'manager', key: 'energy', by: e.energy });
   spend(st, R, `fan:${id}:${st.day}`, 'fan_event', '팬 이벤트', cost, deltas);
   const a = ensureActivity(st, R);
   if (a) for (const m of st.members) a.core[m.id] = clamp((a.core[m.id] ?? 0) + e.core * mult * (1 - (a.core[m.id] ?? 0) / 130)); // 활동 무대 fansign과 같은 모양(숨김 코어팬)

@@ -1,4 +1,4 @@
-// 실시간 선톡 기록 저장(DEC-152 ①): localStorage `debut-rt`. 게임 저장(`debut-save`) · 기력(`debut-vigor`)과 따로.
+// 실시간 선톡 기록 저장(DEC-152 ①): localStorage `debut-rt`. 게임 저장(`debut-save`) · 활력(`debut-vigor`)과 따로.
 // 엔진(core/realtime-dm.ts)은 시계를 안 읽으므로 지금 시각 · 오늘 날짜는 여기서 만들어 넘긴다. 페이지가 숨겨지면 「나감」, 다시 보이면 「돌아옴」.
 import { useEffect } from 'preact/hooks';
 import { RULES } from '../core/config';

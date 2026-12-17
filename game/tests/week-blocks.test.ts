@@ -1,0 +1,137 @@
+// 주간 일정 A+B(09-handoff/weekly-ab.md §5 인수 검사 중 엔진으로 재현할 수 있는 것).
+import {expect,it} from 'vitest';
+import {act,newStoryGame,R} from '../src/game';
+import {ensureHand} from '../src/core/hand';
+import {draft,pendingCheckIn,answerCheckIn,dilemma,route,chooseRoute} from '../src/core/studio';
+
+import {weekendInvite,answerWeekend,meeting} from '../src/core/weekend';
+import {serialize,deserialize} from '../src/core/save';
+import {saveEdit,confirmWeek} from '../src/core/week-plan';
+import {board} from '../src/core/week-ac';
+import {bundle} from '../src/core/week-grid';
+import {BLOCKS,ACTS,assignBlock,blockOptions,blockView,blocksFilled,practiceFocus,savePracticeFocus,actFor,effectOf,FOCUS_SKILL} from '../src/core/week-blocks';
+import {runWeekdays,autoReason} from '../src/core/week-auto';
+import {taskDef} from '../src/core/tasks';
+import {openIncidents,incidentDef,optionOpen} from '../src/core/incidents';
+import {declineCall} from '../src/core/chat';
+import {openEval} from '../src/core/opening';
+
+function setup(seed=3){
+  const s=newStoryGame(seed);
+  act.nameCompany(s,'일신기획');
+  act.prologue(s,'한결','f','nerve');
+  act.t4.done(s,true);
+  act.t4.nameGroup(s,'테스트');
+  act.t4.done(s,false);
+  s.day=7;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
+  s.calendar??={comebacks:[],day0Weekday:0} as never;
+  s.firstWeek08??={personal:[]} as never;
+  return s;
+}
+const plan=(s:ReturnType<typeof setup>,acts:string[])=>{
+  let w=draft(s,R);
+  acts.forEach((id,b)=>{const r=assignBlock(s,w,R,b,id);expect(r.error,id).toBe('');w=r.next});
+  expect(saveEdit(s,draft(s,R),w,R)).toBe('');
+  return s.studio!;
+};
+
+it('평일은 3블록, 블록 하나가 그 날짜들의 오전 · 오후를 같은 활동으로 채운다',()=>{
+  expect(BLOCKS.map(b=>b.days)).toEqual([[0,1],[2,3],[4]]);
+  const s=setup(),w=plan(s,['practice','joint','dorm']);
+  const cells=board(s,w,R);
+  expect(cells.filter(c=>!c.fixed).length).toBeGreaterThan(4);
+  for(const c of cells.filter(c=>!c.fixed||c.job?.task==='train_team4')){
+    const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(c.day));
+    expect(actFor(s,R,c.job),c.label).toBe(['practice','joint','dorm'][b]);
+  }
+  expect(blocksFilled(s,w,R)).toBe(true);
+  expect(blockView(s,w,R,2).label).toBe('금');
+});
+
+it('연습 한 번으로 네 명이 각자 저장된 종목을 연습한다(매력 = 매혹 축)',()=>{
+  const s=setup();
+  const f=practiceFocus(s,R);
+  expect(Object.keys(f).sort()).toEqual(s.members.map(m=>m.id).sort());
+  const w=plan(s,['practice']);
+  const job=board(s,w,R)[0]!.job!;
+  const jobs=bundle(job);
+  expect(jobs).toHaveLength(s.members.length);
+  for(const j of jobs)expect(j.approach).toBe(f[j.members[0]!]);
+  const charm=taskDef('train_solo')!.approaches.find(a=>a.id==='charm');
+  expect(charm?.grow).toBe(FOCUS_SKILL.charm);
+});
+
+it('도하만 매력 → 댄스: 취소하면 그대로, 저장하면 도하만 바뀌고 저장 · 재접속 뒤에도 유지',()=>{
+  const s=setup();
+  const before=practiceFocus(s,R);
+  const doha=s.members.find(m=>m.id==='T03')?.id??s.members[2]!.id;
+  // 취소 = 저장을 부르지 않음
+  expect(practiceFocus(s,R)).toEqual(before);
+  expect(savePracticeFocus(s,R,{...before,[doha]:'dance'})).toBe('');
+  const after=practiceFocus(s,R);
+  for(const m of s.members)expect(after[m.id]).toBe(m.id===doha?'dance':before[m.id]);
+  const back=deserialize(serialize(s));
+  expect(practiceFocus(back,R)[doha]).toBe('dance');
+  // 다음 배정부터 새 종목
+  const w=plan(back,['practice']);
+  expect(bundle(board(back,w,R)[0]!.job!).find(j=>j.members[0]===doha)?.approach).toBe('dance');
+  expect(savePracticeFocus(s,R,{[doha]:'piano' as never})).not.toBe('');
+});
+
+it('고정 칸은 블록 배정이 덮지 않는다',()=>{
+  const s=setup();
+  const w=draft(s,R);w.pinned=['1-pm'];
+  const r=assignBlock(s,w,R,0,'dorm');
+  expect(r.error).toBe('');
+  expect(r.skipped.some(x=>x.includes('고정'))).toBe(true);
+});
+
+it('효과 문구는 실제 업무 정의에서 읽고, 연결할 일이 없는 카드는 이유와 함께 잠긴다',()=>{
+  const s=setup(),opts=blockOptions(s,draft(s,R),R,0);
+  expect(opts).toHaveLength(ACTS.length);
+  const dorm=opts.find(o=>o.act.id==='dorm')!;
+  expect(dorm.error).toBe('');
+  expect(dorm.cost).toMatch(/체력 \+/);
+  for(const id of ['busking','audition','model','open','photo','fanlive'])expect(opts.find(o=>o.act.id===id)!.error).not.toBe('');
+  expect(effectOf(s,R,null)).toEqual({gain:'',cost:''});
+});
+
+it('편성 · 예측만으로는 시간 · 보상 · 비용이 생기지 않는다',()=>{
+  const s=setup(),snap=JSON.stringify([s.day,s.minute,s.company.balance,s.members]);
+  blockOptions(s,draft(s,R),R,1);
+  assignBlock(s,draft(s,R),R,1,'trip');
+  expect(JSON.stringify([s.day,s.minute,s.company.balance,s.members])).toBe(snap);
+});
+
+it('확정한 평일은 하루씩 다시 누르지 않고 금요일 밤을 지나 주말에서 멈춘다 · 다시 불러도 중복 없음',()=>{
+  const s=setup(5);
+  plan(s,['practice','joint','dorm']);
+  expect(autoReason(s,R)).toBe('unconfirmed');
+  expect(confirmWeek(s,s.studio!,R)).toBe(true);
+  const hooks={start:(x:typeof s)=>act.start(x),finish:(x:typeof s)=>{act.finishAll(x)},endDay:(x:typeof s)=>{act.endDay(x);return true}};
+  let guard=0,r,invited=false;
+  do{
+    r=runWeekdays(s,R,hooks);
+    // 사건 · 전화 등 선택이 필요하면 첫 선택지로 답하고 이어 간다(실제 화면에서는 플레이어가 고름)
+    for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
+    if(s.chat?.call)declineCall(s,R);
+    if(pendingCheckIn(s))answerCheckIn(s,R,false);
+    if(weekendInvite(s,R)){invited=true;expect(answerWeekend(s,R,s.day,true)).toBe(true);}
+    if(s.phase==='morning'&&dilemma(s,draft(s,R),R)&&route(draft(s,R))<0){const w=draft(s,R);chooseRoute(s,w,1,R);s.studio=w;}
+    if(s.opening?.weekReport&&!s.opening.weekReport.closed)act.closeWeekReport(s);
+    while(openEval(s))act.closeEval(s);
+  }while(r.stop!=='weekend'&&++guard<12&&s.day%7<5);
+  expect(s.day%7).toBe(5);
+  // 금요일에 수락한 약속은 토요일 한 칸에 고정된다
+  expect(invited).toBe(true);
+  expect(meeting(s,s.day,'am')).toBeTruthy();
+  const snapshot=serialize(s);
+  // 주말에서 다시 불러도 아무 일도 생기지 않는다(재접속)
+  const again=deserialize(snapshot);
+  expect(runWeekdays(again,R,hooks).stop).toBe('weekend');
+  expect(serialize(again)).toBe(snapshot);
+  // 날마다 받은 결과가 있고, 같은 날 같은 업무 결과가 두 번 쌓이지 않았다
+  const ids=s.results.filter(c=>c.day>=7&&c.day<12).map(c=>c.id);
+  expect(ids.length).toBeGreaterThan(0);
+  expect(new Set(ids).size).toBe(ids.length);
+});

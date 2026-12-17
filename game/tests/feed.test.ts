@@ -176,14 +176,14 @@ function trollGame(seed: number): GameState {
 }
 
 describe('③ 악플 · 루머 대응', () => {
-  it('법적 대응은 돈 · 기력, 알리면 멘탈 지금 −', () => {
+  it('법적 대응은 돈만 들고 기력은 없음, 알리면 멘탈 지금 −', () => {
     const st = trollGame(11);
     const t = openTasks(st).find((x) => x.kind === 'troll')!;
     expect(t).toBeTruthy();
-    const bal = st.company.balance, en = st.manager.energy, mental = st.members.find((m) => m.id === t.member)!.state.mental;
+    const bal = st.company.balance, mental = st.members.find((m) => m.id === t.member)!.state.mental;
     expect(act.feed.troll(st, t.uid, 'legal', true)).toBeNull();
     expect(st.company.balance).toBe(bal - R.feed.troll.legalCost);
-    expect(st.manager.energy).toBeLessThan(en);
+    expect('energy' in st.manager).toBe(false);
     expect(st.members.find((m) => m.id === t.member)!.state.mental).toBeLessThan(mental);
     expect(st.feed!.hidden.length).toBe(0);
   });
@@ -280,7 +280,7 @@ describe('양 · 라이벌 · 숨김 · 저장', () => {
     const st = newTestGame(22);
     for (let i = 0; i < 4; i++) day(st);
     act.feed.post(st, 'group', 'plain', 'night');
-    expect(SAVE_VERSION).toBe(14); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
+    expect(SAVE_VERSION).toBe(16); // 6 = 채팅(chat.ts). feed는 선택 칸이라 따로 올리지 않음
     const back = deserialize(serialize(st));
     expect(back.feed).toEqual(st.feed);
     const old = JSON.parse(serialize(st)); delete old.feed;

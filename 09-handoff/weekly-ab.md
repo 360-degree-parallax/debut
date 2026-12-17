@@ -1,6 +1,6 @@
 # Claude 실행 지시서 · 주간 일정 A+B와 매니저의 주말
 
-2026-12-17 · 360-degree-parallax/debut · 기준 main `2ee6d58` · **시안 채택, 게임 구현 대기**. 이 문서는 개발 인계다. 문서나 HTML을 열어 본 것만으로 게임에 적용됐다고 보고하지 않는다.
+2026-12-17 · 360-degree-parallax/debut · 기준 main `2ee6d58` · **시안 채택, 게임 구현 검토 PR 중**(브랜치 `claude/sweet-cannon-stx4qd`, 기준 main `7e752d0`, DEC-173 · [기술 사양 §57](../game/docs/tech-spec.md)). 병합 전까지 이 문서를 유지한다. 구현 범위 · 남은 일은 PR 설명이 원본이다. 이 문서는 개발 인계다. 문서나 HTML을 열어 본 것만으로 게임에 적용됐다고 보고하지 않는다.
 
 ## 처음 받았다면
 

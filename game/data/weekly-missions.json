@@ -7,7 +7,7 @@
   {"id": "escort", "category": "대외 활동", "name": "현장 동행", "condition": "멤버 한 명의 현장에 동행하기", "gains": ["동선 경험치"], "gate": "당사자와 동행 제안", "task": "field_escort"},
   {"id": "meeting", "category": "대외 활동", "name": "섭외 미팅", "condition": "섭외 담당자와 미팅 마치기", "gains": ["인맥 경험치"], "gate": "섭외 미팅 제안", "task": "ext_meeting"},
   {"id": "solo-show", "category": "대외 활동", "name": "단독 예능", "condition": "단독 예능 일정 한 건 마치기", "gains": ["인맥 경험치"], "gate": "데뷔 후 high 이상, 단독 예능 제안", "task": "variety_solo"},
-  {"id": "rest", "category": "멤버 관리", "name": "회복", "condition": "이번 주 이틀은 넷이 숙소에서 쉬기", "gains": ["체력", "멘탈", "매니저 기력"], "gate": "서로 다른 이틀 가능", "legacy": 2},
+  {"id": "rest", "category": "멤버 관리", "name": "회복", "condition": "이번 주 이틀은 넷이 숙소에서 쉬기", "gains": ["체력", "멘탈"], "gate": "서로 다른 이틀 가능", "legacy": 2},
   {"id": "listen", "category": "멤버 관리", "name": "개인 면담", "condition": "두 명의 이야기를 따로 듣기", "gains": ["마음 경험치"], "gate": "서로 다른 두 명과 면담 두 칸", "task": "care_talk", "approach": "listen", "distinct": "members"},
   {"id": "meal", "category": "멤버 관리", "name": "같이 먹는 한 끼", "condition": "멤버 둘과 식사 자리 갖기", "gains": ["마음 경험치"], "gate": "두 명과 식사 가능", "task": "rel_meal"},
   {"id": "mediate", "category": "멤버 관리", "name": "갈등 중재", "condition": "당사자 둘의 갈등 중재하기", "gains": ["중재 경험치"], "gate": "실제 갈등이 있는 당사자", "task": "rel_mediate"},

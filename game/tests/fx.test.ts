@@ -82,7 +82,7 @@ describe('상태 변화 → 연출 · 진동', () => {
   it('전화는 진동 phone, 주의는 long', () => {
     const a = base();
     expect(momentsForChange(a, { ...clone(a), base: { ...clone(a.base), ringing: true } }).haptic).toBe('phone');
-    const w = clone(a); w.base.energy = 15; a.base.energy = 50;
+    const w = clone(a); w.base.balance = -1; a.base.balance = 100;
     expect(momentsForChange(a, w).haptic).toBe('long');
   });
   it('숨김 값이 바뀌어도 연출 · 진동 없음(기질 · 화법 · 포텐 · 센스 · 콤비 · 크랙 · 충성 · 대표 신임 · 대표 성향 · 양심)', () => {

@@ -26,7 +26,7 @@
 //     잠긴 것 locked · 일정 넣기 slotPut · 일정 빼기 slotRemove · 업무 카드 cardFlip · 결재 · 확정 stamp · 상점 사기 coin · 하루 시작 버튼 whoosh
 //     켜고 끄는 스위치 toggleOn/toggleOff · 글 입력 keytap · 그 밖의 버튼 tap
 //   상태가 바뀔 때(sfx-watch.ts): 전화 ring · LINK receive · PULSE pulseAlert · POST postAlert · 등급 오름 rankUp · 데뷔 trophy · 단계 오름 levelUp · 새로 열림 unlock · 목표 이룸 reward
-//     새 주 weekStart · 새 날 dayStart · 밤 dayEnd · 기력 체력 낮음 warn · 실력 · 컨디션 오름 statUp 내림 statDown · 호감도 신뢰도 오름 relUp 내림 relDown · 돈 늘어남 coin
+//     새 주 weekStart · 새 날 dayStart · 밤 dayEnd · 체력 낮음 warn · 실력 · 컨디션 오름 statUp 내림 statDown · 호감도 신뢰도 오름 relUp 내림 relDown · 돈 늘어남 coin
 //   화면 안에서 직접(play 호출): 평가 great fail · 사건 창 notify · 새 창 open · 월말 노트 page coin moment · 톡 send receive · 하루 결과 등급 소리
 //   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.

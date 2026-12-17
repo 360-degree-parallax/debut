@@ -83,7 +83,6 @@
 .nb-rhead { display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: baseline; }
 
 /* 나 */
-.me-energy { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .me-area { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--p-text); text-align: left; font-size: var(--fs-md); }
 .me-area .lv { color: var(--accent); letter-spacing: var(--ls-label); font-size: var(--fs-xs); margin-left: auto; }
 .me-skills { list-style: none; padding: 0 12px 8px; margin: 0; }

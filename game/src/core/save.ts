@@ -41,6 +41,13 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   12: (s) => ({ ...s, version: 13 }),
   // 13 → 14: 후속 과제 엔진(producing · teasers · albumShelf · concert · costumes · soloCareer · career · facilities)은 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
   13: (s) => ({ ...s, version: 14 }),
+  // 14 → 15: 매니저 개인 기력 폐지(2026-12-17) — 옛 기력 필드 값은 버리고 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  14: (s) => {
+    const { energy: _gone, ...manager } = (s.manager ?? {}) as Record<string, unknown>;
+    return { ...s, version: 15, manager };
+  },
+  // 15 → 16: 주간 일정 A+B(practiceFocus · studio.runLog)는 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  15: (s) => ({ ...s, version: 16 }),
 };
 
 export function serialize(st: GameState): string {
@@ -108,7 +115,7 @@ function missingParts(s: Record<string, any>): string[] {
   if (!Array.isArray(s.members) || s.members.some((m: unknown) => !isObj(m) || typeof m.id !== 'string')) out.push('멤버');
   if (!isObj(s.company) || !isNum(s.company.balance) || !isNum(s.company.trust)) out.push('회사');
   if (!isObj(s.group) || !['popularity', 'fandom', 'opinion'].every((k) => isNum(s.group[k]))) out.push('그룹');
-  if (!isObj(s.manager) || !isNum(s.manager.energy)) out.push('매니저');
+  if (!isObj(s.manager) || !isNum(s.manager.fame)) out.push('매니저');
   if (!isObj(s.rel) || !isObj(s.rel.mgr) || !isObj(s.rel.pairs)) out.push('관계');
   if (!Array.isArray(s.processed)) out.push('처리한 사건');
   return out;

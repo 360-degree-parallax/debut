@@ -20,7 +20,6 @@ export interface WeekPlan {
   weekdaysOnly?: boolean;
   original: Slots;
   edits: Change[];
-  freeUsed: number;
   excluded: Record<string,string>;
   completed: string[];
   /** DEC-171 ④: 카드·급한 일(카드가 붙은 일정)이나 긴 카드에 밀려 뺀 연습으로 바뀌었지만 지킨 것으로 세는 칸 */
@@ -81,7 +80,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);
   const weekdaysOnly=true;
-  next.plan={weekdaysOnly,original,edits:[],freeUsed:0,excluded:{},completed:[]};
+  next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[]};
   const count=10;
   if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
@@ -91,10 +90,9 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
 }
 
 export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
-  const cfg=R.weekPlan, route=skillLevel(s,'route',R), negotiate=skillLevel(s,'negotiate',R);
+  const cfg=R.weekPlan, negotiate=skillLevel(s,'negotiate',R);
   const before=slots(w,R),after=slots(next,R),changes:Change[]=[];
   const dropped=new Set<string>(),cancelled:Job[]=[];
-  let energy=0,free=0;
   for(const slot of new Set([...Object.keys(before),...Object.keys(after)])){
     const old=before[slot]??[], jobs=after[slot]??[];
     if(same(old,jobs))continue;
@@ -117,21 +115,18 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
       return true;
     }))continue;
     if(delay===0){
-      if(w.plan.freeUsed+free < (cfg.freeToday[route]??0))free++;
-      else energy+=cfg.energyToday[route]!;
       const staying=new Set(jobs.flatMap(bundle).flatMap(j=>participants(s,j)));
       for(const id of old.flatMap(bundle).flatMap(j=>participants(s,j)))if(!staying.has(id))dropped.add(id);
-    }else if(delay===1)energy+=cfg.energyTomorrow[route]!;
+    }
   }
   const fee=cancelled.length*cfg.cancelWon[negotiate]!;
   const clientLoss=cfg.clientLoss[negotiate]!;
   const names=s.members.filter(m=>dropped.has(m.id)).map(m=>m.name);
-  const text=[energy?'변경 기력 −'+energy:'',free?'무료 변경 '+free+'회':'',
+  const text=[
     names.length?names.join(' · ')+' 의욕 −'+cfg.motivation:'',
     fee?'위약금 '+won(fee)+' · 거래처 실적 감소':''].filter(Boolean).join(' / ');
-  const error=energy>s.manager.energy?'변경할 기력이 부족해요.':
-    fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
-  return {energy,free,changes,fee,clientLoss,cancelled,dropped,text,error};
+  const error=fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
+  return {changes,fee,clientLoss,cancelled,dropped,text,error};
 }
 
 // 편성, 제안 수락, LINK 응답의 공통 확정 지점. 화면의 오래된 편집본은 거절한다.
@@ -143,12 +138,10 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   if(w.plan){
     out.plan=structuredClone(w.plan);
     out.plan.edits.push(...structuredClone(c.changes));
-    out.plan.freeUsed+=c.free;
     for(const change of c.changes)delete out.plan.excluded[change.slot];
   }
   const deltas:Delta[]=[];
   if(c.fee)deltas.push({kind:'company',key:'balance',by:-c.fee,cat:'위약금'});
-  if(c.energy)deltas.push({kind:'manager',key:'energy',by:-c.energy});
   for(const member of c.dropped)deltas.push({kind:'state',stat:'motivation',member,by:-R.weekPlan.motivation});
   if(deltas.length&&!award(s,R,'edit:'+w.week+':'+(out.plan?.edits.length??0)+':'+c.cancelled.map(j=>j.card).join(','),deltas,c.text))return '이미 처리한 변경이에요.';
   for(const j of c.cancelled){
@@ -218,10 +211,10 @@ export function finishPersonalDay(s:GameState,R:Rules,day:number){
   const w=draft(s,R);
   if(w.plan)w.plan.weekdaysOnly=true;
   for(const h of halves){
-    const slot=key(day%7,h), choice=w.personal?.[slot]??'휴식';
+    const slot=key(day%7,h), choice=w.personal?.[slot];
+    if(!choice)continue; // 비운 칸은 비운 채로(주간 일정 A+B — 휴식 기본값 없음)
     const plan=w.plan;
     if(plan && plan.original[slot]?.[0]?.approach===choice&&!plan.edits.some(e=>e.slot===slot)&&!plan.completed.includes(slot))plan.completed.push(slot);
-    (w.personal??={})[slot]=choice;
   }
   s.studio=w;
   for(const h of halves)completeStudy(s,R,h);

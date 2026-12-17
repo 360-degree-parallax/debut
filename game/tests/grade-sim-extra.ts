@@ -29,10 +29,10 @@ export interface Snap {
 }
 export interface FirstGrade { ss: number | null; sss: number | null; sigSS: number | null; sigSSS: number | null } // 날(처음 닿은 날). sig = 포텐 lean 능력
 export interface SocialLog {
-  vocal: { offered: number | null; offeredDay: number | null; accepted: number; ignored: number; failed: number; costs: { energy: number; motivation: number; won: number } };
+  vocal: { offered: number | null; offeredDay: number | null; accepted: number; ignored: number; failed: number; costs: { motivation: number; won: number } };
   review: { ok: number; fix: number; block: number; skipped: number; failed: number };
 }
-export interface EditLog { weeks: number; edits: number; cancels: number; energy: number; motivation: number; won: number; cancelFees: number; clientLoss: number; failed: number }
+export interface EditLog { weeks: number; edits: number; cancels: number; motivation: number; won: number; cancelFees: number; clientLoss: number; failed: number }
 export interface MoneyLog { balanceAt: Record<string, number>; minBalance: number; minDay: number; recoverDay: number | null; loans: number; cancelFees: number }
 
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -88,7 +88,7 @@ const REVIEW: Record<SimStyleLike, number> = { practice: 1, mixed: 0.7, field: 0
 const FOUND = 0.7; // 주말 조사로 근거를 찾아 둔 몫
 const srcKey = (id: string) => sources.find((s) => s.id === id)?.key;
 
-export const newSocial = (): SocialLog => ({ vocal: { offered: null, offeredDay: null, accepted: 0, ignored: 0, failed: 0, costs: { energy: 0, motivation: 0, won: 0 } }, review: { ok: 0, fix: 0, block: 0, skipped: 0, failed: 0 } });
+export const newSocial = (): SocialLog => ({ vocal: { offered: null, offeredDay: null, accepted: 0, ignored: 0, failed: 0, costs: { motivation: 0, won: 0 } }, review: { ok: 0, fix: 0, block: 0, skipped: 0, failed: 0 } });
 const motiv = (st: GameState) => st.members.reduce((a, m) => a + m.state.motivation, 0);
 
 /** 아침 계획 전에: LINK 아침 뽑기(보컬 부탁이 오면) → 답하기, 열린 검수 처리. 밤에는 PULSE 밤 글(검수 요청)을 만듦(nightFeed). */
@@ -103,9 +103,9 @@ export function socialMorning(st: GameState, style: SimStyleLike, rng: Rng, log:
         const w0 = draft(st, R);
         if (!w0.plan && rng.next() < 0.5) confirmWeek(st, w0, R); // 주 계획을 확정해 둔 플레이어만 변경 비용을 냄
         plan = vocalRequest(st, R) ?? plan;
-        const e0 = st.manager.energy, m0 = motiv(st), b0 = st.company.balance;
+        const m0 = motiv(st), b0 = st.company.balance;
         const err = acceptVocal(st, R, plan.token);
-        if (err) { log.vocal.failed++; errors.push('보컬 부탁 ' + err); } else { log.vocal.accepted++; log.vocal.costs.energy += e0 - st.manager.energy; log.vocal.costs.motivation += m0 - motiv(st); log.vocal.costs.won += b0 - st.company.balance; }
+        if (err) { log.vocal.failed++; errors.push('보컬 부탁 ' + err); } else { log.vocal.accepted++; log.vocal.costs.motivation += m0 - motiv(st); log.vocal.costs.won += b0 - st.company.balance; }
       } else log.vocal.ignored++;
     }
   }
@@ -129,7 +129,7 @@ export function socialMorning(st: GameState, style: SimStyleLike, rng: Rng, log:
 export function socialNight(st: GameState): void { feedNight(st, R); }
 
 // ── 주간 계획 변경 비용(SIM_EDIT) ───────────────────────────────
-export const newEdit = (): EditLog => ({ weeks: 0, edits: 0, cancels: 0, energy: 0, motivation: 0, won: 0, cancelFees: 0, clientLoss: 0, failed: 0 });
+export const newEdit = (): EditLog => ({ weeks: 0, edits: 0, cancels: 0, motivation: 0, won: 0, cancelFees: 0, clientLoss: 0, failed: 0 });
 
 export class EditPlanner {
   private editAt = -1; private weekOf = -1;
@@ -148,7 +148,7 @@ export class EditPlanner {
     if (!available(st, R)) { this.log.failed++; return; }
     let w = draft(st, R);
     if (!w.plan) { confirmWeek(st, w, R); w = draft(st, R); }
-    const e0 = st.manager.energy, m0 = motiv(st), b0 = st.company.balance;
+    const m0 = motiv(st), b0 = st.company.balance;
     const member = st.members[this.rng.int(0, st.members.length - 1)]!;
     const next = replaceJob(w, st.day % 7, 'am', 0, this.rng.next() < 0.5 ? solo(member.id) : rest(), R);
     const c = editCost(st, w, next, R);
@@ -156,7 +156,6 @@ export class EditPlanner {
     if (err) {
       // 일정이 안 맞아 못 저장하면 엔진이 매겼을 비용만 같은 이벤트로 적용
       const deltas = [
-        ...(c.energy ? [{ kind: 'manager' as const, key: 'energy' as const, by: -c.energy }] : []),
         ...[...c.dropped].map((member) => ({ kind: 'state' as const, stat: 'motivation' as const, member, by: -R.weekPlan.motivation })),
       ];
       if (deltas.length) applyEvent(st, { id: 'sim-edit:' + st.day, day: st.day, minute: st.minute, kind: 'week_plan', deltas, contacts: [], memories: [], log: '' } as never, R);
@@ -164,7 +163,6 @@ export class EditPlanner {
     }
     this.log.edits++;
     this.log.cancelFees += c.fee;
-    this.log.energy += e0 - st.manager.energy;
     this.log.motivation += m0 - motiv(st);
     this.log.won += b0 - st.company.balance;
   }

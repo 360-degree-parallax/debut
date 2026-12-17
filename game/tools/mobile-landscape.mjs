@@ -133,6 +133,10 @@ try {
     await game.locator('.ph-cast').waitFor();
     assert.equal(await game.locator('.ph-cast button').count(),4);
     await game.locator('[data-home-weekly]').tap();
+    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 칸별 표는 「칸별 편집」 뒤.
+    await game.locator('.wb-overview').waitFor();
+    assert.ok(await game.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
+    await game.locator('.wb-overview .wb-link').tap();
     await game.locator('.wa-grid').waitFor();
     await page.setViewportSize({width,height});
     await game.locator('.devdock > summary').tap();

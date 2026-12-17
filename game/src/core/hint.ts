@@ -204,7 +204,7 @@ export function firstChoices(st: GameState, room: string, R: Rules): { left: num
   };
 }
 
-/** 하루 업무 카드 · 방식. 판정 없는 고정 메뉴는 「잘되면」 없이. 기력은 늘 듦. */
+/** 하루 업무 카드 · 방식. 판정 없는 고정 메뉴는 「잘되면」 없이. */
 export function taskHint(st: GameState, task: string, approach: string | null, members: string[], R: Rules): string {
   const t = taskDef(task);
   if (!t) return '';
@@ -213,7 +213,7 @@ export function taskHint(st: GameState, task: string, approach: string | null, m
   const succ: Effects = Object.fromEntries(Object.entries(t.success).map(([k, v]) => [k, v * sc]));
   let grow: Effects = {};
   if (a?.grow && a.grow !== 'weakest' && succ['m.grow']) { grow = { [`m.grow@${a.grow}`]: succ['m.grow'] }; delete succ['m.grow']; }
-  const eff = mergeEffects(succ, grow, a?.always, t.energy ? { 'me.energy': -t.energy } : {});
+  const eff = mergeEffects(succ, grow, a?.always);
   return effectHint(st, eff, R, { members, judged: !t.nocheck, need: a?.need });
 }
 

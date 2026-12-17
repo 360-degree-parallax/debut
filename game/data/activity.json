@@ -113,36 +113,35 @@
   },
   "tasks": [
     {
-      "id": "act_prep_concept", "area": "활동", "name": "콘셉트 회의", "arity": 0, "minutes": 240, "skill": "plan", "apt": "head", "energy": 3, "nocheck": true,
+      "id": "act_prep_concept", "area": "활동", "name": "콘셉트 회의", "arity": 0, "minutes": 240, "skill": "plan", "apt": "head", "nocheck": true,
       "success": { "all.motivation": 2, "all.stamina": -3 }, "fail": {},
       "text": { "success": "대표 · 프로듀서와 콘셉트 회의를 했다. 화이트보드에 낱말이 가득 찼다.", "great": "콘셉트 회의를 했다.", "fail": "콘셉트 회의를 했다.", "botch": "콘셉트 회의를 했다." },
       "approaches": [{ "id": "go", "label": "회의에 들어간다", "mod": 0 }],
       "act": { "album": 3 }
     },
     {
-      "id": "act_prep_record", "area": "활동", "name": "녹음", "arity": 0, "minutes": 240, "skill": "coach", "apt": "feel", "energy": 3, "nocheck": true,
+      "id": "act_prep_record", "area": "활동", "name": "녹음", "arity": 0, "minutes": 240, "skill": "coach", "apt": "feel", "nocheck": true,
       "success": { "all.grow@vocal": 0.25, "all.grow@rap": 0.15, "all.stamina": -6 }, "fail": {},
       "text": { "success": "녹음실에서 반나절. 같은 소절을 열 번 넘게 불렀다.", "great": "녹음을 마쳤다.", "fail": "녹음을 마쳤다.", "botch": "녹음을 마쳤다." },
       "approaches": [{ "id": "go", "label": "녹음실로", "mod": 0 }],
       "act": { "album": 3, "albumBy": "vocal" }
     },
     {
-      "id": "act_prep_dance", "area": "활동", "name": "안무 연습", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "energy": 3, "nocheck": true,
+      "id": "act_prep_dance", "area": "활동", "name": "안무 연습", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "nocheck": true,
       "success": { "all.grow@dance": 0.3, "all.stamina": -8 }, "fail": {},
       "text": { "success": "안무가와 새 안무를 땄다. 거울 앞에서 동선을 몇 번이고 맞췄다.", "great": "안무 연습을 마쳤다.", "fail": "안무 연습을 마쳤다.", "botch": "안무 연습을 마쳤다." },
       "approaches": [{ "id": "go", "label": "연습실로", "mod": 0 }],
       "act": { "album": 3, "albumBy": "dance" }
     },
     {
-      "id": "act_prep_shoot", "area": "활동", "name": "재킷 · 뮤비 · 티저 촬영", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 5, "nocheck": true,
+      "id": "act_prep_shoot", "area": "활동", "name": "재킷 · 뮤비 · 티저 촬영", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "nocheck": true,
       "success": { "all.stamina": -9, "all.mental": -1, "all.grow@allure": 0.1 }, "fail": {},
       "text": { "success": "새벽부터 세트장. 같은 표정을 몇십 번 지었다.", "great": "촬영을 마쳤다.", "fail": "촬영을 마쳤다.", "botch": "촬영을 마쳤다." },
       "approaches": [{ "id": "go", "label": "세트장으로", "mod": 0 }],
       "act": { "album": 3, "albumBy": "allure", "pub": 0.5 }
     },
     {
-      "id": "act_card_song", "area": "활동", "name": "곡 고르기 의견", "arity": 0, "minutes": 240, "skill": "plan", "apt": "head", "energy": 3,
-      "success": { "all.motivation": 2 }, "fail": { "all.motivation": -1 },
+      "id": "act_card_song", "area": "활동", "name": "곡 고르기 의견", "arity": 0, "minutes": 240, "skill": "plan", "apt": "head", "success": { "all.motivation": 2 }, "fail": { "all.motivation": -1 },
       "text": { "success": "매니저 의견이 회의록에 한 줄 남았다.", "great": "매니저가 고른 곡이 타이틀이 됐다.", "fail": "의견은 냈지만 묻혔다.", "botch": "대표가 「그건 매니저가 볼 게 아니고」라고 잘랐다." },
       "approaches": [
         { "id": "hit", "label": "귀에 꽂히는 곡을 민다", "mod": 0, "always": { "co.trust": 0.5 } },
@@ -151,8 +150,7 @@
       "act": { "album": 4 }
     },
     {
-      "id": "act_card_part", "area": "활동", "name": "파트 분배 의견", "arity": 1, "minutes": 240, "skill": "mediate", "apt": "feel", "energy": 4,
-      "success": { "m.motivation": 4, "m.rapport": 1 }, "fail": { "others.motivation": -2, "opair.crack": 1 },
+      "id": "act_card_part", "area": "활동", "name": "파트 분배 의견", "arity": 1, "minutes": 240, "skill": "mediate", "apt": "feel", "success": { "m.motivation": 4, "m.rapport": 1 }, "fail": { "others.motivation": -2, "opair.crack": 1 },
       "text": { "success": "{이름:의} 파트가 한 소절 늘었다. 다른 멤버들도 고개를 끄덕였다.", "great": "파트 분배가 모두 수긍하는 쪽으로 정리됐다.", "fail": "{이름:의} 파트가 늘었지만 단톡이 조용해졌다.", "botch": "파트 이야기를 꺼냈다가 연습실 공기가 얼었다." },
       "approaches": [
         { "id": "even", "label": "고르게 나누자고 한다", "mod": 5 },
@@ -161,8 +159,7 @@
       "act": { "album": 2 }
     },
     {
-      "id": "act_card_rec_coach", "area": "활동", "name": "녹음 코칭", "arity": 1, "minutes": 240, "skill": "coach", "apt": "feel", "energy": 4,
-      "success": { "m.grow@vocal": 0.6, "m.mental": 3, "m.chemi": 1 }, "fail": { "m.mental": -3 },
+      "id": "act_card_rec_coach", "area": "활동", "name": "녹음 코칭", "arity": 1, "minutes": 240, "skill": "coach", "apt": "feel", "success": { "m.grow@vocal": 0.6, "m.mental": 3, "m.chemi": 1 }, "fail": { "m.mental": -3 },
       "text": { "success": "{이름:의} 녹음 옆을 지켰다. 마지막 테이크가 제일 좋았다.", "great": "{이름:이/가} 막히던 고음을 한 번에 냈다.", "fail": "{이름:은/는} 끝까지 마음에 안 든다는 얼굴이었다.", "botch": "{이름:이/가} 녹음실에서 울었다." },
       "approaches": [
         { "id": "cheer", "label": "옆에서 북돋는다", "mod": 5 },
@@ -171,15 +168,13 @@
       "act": { "album": 4 }
     },
     {
-      "id": "act_card_dance_extra", "area": "활동", "name": "안무 보충", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "energy": 3,
-      "success": { "all.grow@dance": 0.35, "all.stamina": -7 }, "fail": { "all.stamina": -9, "all.mental": -2 },
+      "id": "act_card_dance_extra", "area": "활동", "name": "안무 보충", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "success": { "all.grow@dance": 0.35, "all.stamina": -7 }, "fail": { "all.stamina": -9, "all.mental": -2 },
       "text": { "success": "보충 연습으로 동선이 맞아 들어갔다.", "great": "마지막 대형이 처음으로 깔끔하게 섰다.", "fail": "보충 연습을 했지만 다들 지쳐 있었다.", "botch": "보충 연습 중에 둘이 부딪혔다. 크게 다치진 않았다." },
       "approaches": [{ "id": "go", "label": "보충 연습을 잡는다", "mod": 0 }],
       "act": { "album": 3 }
     },
     {
-      "id": "act_card_looks", "area": "활동", "name": "외모 관리 지시", "arity": 1, "minutes": 240, "skill": "mind", "apt": "feel", "energy": 4,
-      "success": { "m.mental": -2 }, "fail": { "m.mental": -5, "m.guard": 2 },
+      "id": "act_card_looks", "area": "활동", "name": "외모 관리 지시", "arity": 1, "minutes": 240, "skill": "mind", "apt": "feel", "success": { "m.mental": -2 }, "fail": { "m.mental": -5, "m.guard": 2 },
       "text": { "success": "{이름}에게 관리 이야기를 전했다. {이름:은/는} 짧게 「네」라고만 했다.", "great": "{이름:과/와} 먹는 것 · 자는 것까지 같이 이야기했다. 표정이 조금 풀렸다.", "fail": "{이름:은/는} 그날 저녁을 걸렀다.", "botch": "{이름:은/는} 숙소 화장실에서 오래 나오지 않았다." },
       "approaches": [
         { "id": "relay", "label": "대표 말 그대로 전한다", "mod": 5, "always": { "co.trust": 1.5, "m.stamina": -4, "me.conscience": -1, "mem:관리_지시:2:u": 1 } },
@@ -190,39 +185,35 @@
       "act": { "album": 1, "pub": 0.5 }
     },
     {
-      "id": "act_card_teaser", "area": "활동", "name": "티저 반응 보기", "arity": 0, "minutes": 240, "skill": "press", "apt": "head", "energy": 3,
-      "success": { "all.motivation": 3 }, "fail": { "all.mental": -3 },
+      "id": "act_card_teaser", "area": "활동", "name": "티저 반응 보기", "arity": 0, "minutes": 240, "skill": "press", "apt": "head", "success": { "all.motivation": 3 }, "fail": { "all.mental": -3 },
       "text": { "success": "PULSE 댓글을 같이 봤다. 좋은 말이 먼저 눈에 들어왔다.", "great": "티저 조회수 글이 커뮤니티에 올라왔다.", "fail": "나쁜 댓글 하나가 오래 남았다.", "botch": "누군가 몰래 악플을 끝까지 읽고 있었다." },
       "approaches": [
         { "id": "together", "label": "다 같이 본다", "mod": 0 },
-        { "id": "filter", "label": "매니저가 먼저 골라서 보여 준다", "mod": 10, "always": { "me.energy": -3 } }
+        { "id": "filter", "label": "매니저가 먼저 골라서 보여 준다", "mod": 10, "always": {} }
       ],
       "act": { "pub": 1 }
     },
     {
-      "id": "act_card_rehearsal", "area": "활동", "name": "쇼케이스 리허설", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 4,
-      "success": { "all.grow@stage": 0.4, "all.stamina": -6 }, "fail": { "all.stamina": -8 },
+      "id": "act_card_rehearsal", "area": "활동", "name": "쇼케이스 리허설", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "success": { "all.grow@stage": 0.4, "all.stamina": -6 }, "fail": { "all.stamina": -8 },
       "text": { "success": "쇼케이스 동선을 처음부터 끝까지 맞췄다.", "great": "리허설이 실전처럼 흘렀다.", "fail": "리허설이 자꾸 끊겼다.", "botch": "리허설 도중 음향이 나갔다. 다들 멍하니 서 있었다." },
       "approaches": [{ "id": "go", "label": "리허설을 잡는다", "mod": 0 }],
       "act": { "album": 2 }
     },
     {
-      "id": "act_showcase_rehearsal", "area": "활동", "name": "쇼케이스 리허설", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 5, "nocheck": true,
+      "id": "act_showcase_rehearsal", "area": "활동", "name": "쇼케이스 리허설", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "nocheck": true,
       "success": { "all.stamina": -6, "all.mental": -2 }, "fail": {},
       "text": { "success": "쇼케이스장 리허설. 객석이 비어 있어도 손이 떨렸다.", "great": "리허설을 마쳤다.", "fail": "리허설을 마쳤다.", "botch": "리허설을 마쳤다." },
       "approaches": [{ "id": "go", "label": "리허설", "mod": 0 }],
       "act": {}
     },
     {
-      "id": "act_showcase", "area": "활동", "name": "쇼케이스", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 6,
-      "success": { "all.stamina": -10, "all.motivation": 4, "group.popularity": 1.5, "group.fandom": 1 }, "fail": { "all.stamina": -12, "all.mental": -4 },
+      "id": "act_showcase", "area": "활동", "name": "쇼케이스", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "success": { "all.stamina": -10, "all.motivation": 4, "group.popularity": 1.5, "group.fandom": 1 }, "fail": { "all.stamina": -12, "all.mental": -4 },
       "text": { "success": "쇼케이스를 마쳤다. 기자석에서 셔터 소리가 쏟아졌다.", "great": "쇼케이스가 끝나자 객석이 한참 일어서 있었다.", "fail": "쇼케이스를 마쳤다. 두 번째 곡에서 박자가 흔들렸다.", "botch": "쇼케이스 중에 인이어가 빠졌다. 기사 제목이 걱정이다." },
       "approaches": [{ "id": "go", "label": "본무대", "mod": 0 }],
       "act": { "stage": true, "showcase": true, "pub": 2, "core": 2 }
     },
     {
-      "id": "act_prerec", "area": "활동", "name": "음방 사전녹화", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 6,
-      "success": { "all.stamina": -11, "group.popularity": 0.5, "all.grow@stage": 0.12 }, "fail": { "all.stamina": -12, "all.mental": -2 },
+      "id": "act_prerec", "area": "활동", "name": "음방 사전녹화", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "success": { "all.stamina": -11, "group.popularity": 0.5, "all.grow@stage": 0.12 }, "fail": { "all.stamina": -12, "all.mental": -2 },
       "text": { "success": "새벽 출근, 반나절 대기, 무대 세 번. 마지막 테이크가 방송에 나간다.", "great": "사녹 무대가 깔끔했다. 현장 팬들이 이름을 불렀다.", "fail": "대기만 길었다. 무대는 아쉬웠다.", "botch": "대기실에서 졸던 멤버가 큐를 놓쳤다." },
       "approaches": [
         { "id": "greet", "label": "출근길에 인사 시간을 준다", "mod": 0, "always": { "all.stamina": -2, "group.fandom": 0.3 } },
@@ -232,8 +223,7 @@
       "act": { "stage": true, "prerec": true, "pub": 0.35, "core": 0.15 }
     },
     {
-      "id": "act_live", "area": "활동", "name": "음방 생방송", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "energy": 5,
-      "success": { "all.stamina": -8, "group.popularity": 0.5, "all.grow@stage": 0.12 }, "fail": { "all.stamina": -9, "all.mental": -3 },
+      "id": "act_live", "area": "활동", "name": "음방 생방송", "arity": 0, "minutes": 240, "skill": "route", "apt": "nerve", "success": { "all.stamina": -8, "group.popularity": 0.5, "all.grow@stage": 0.12 }, "fail": { "all.stamina": -9, "all.mental": -3 },
       "text": { "success": "생방 무대를 마쳤다. 대기 시간은 짧았다.", "great": "생방에서 엔딩 표정이 화제가 됐다.", "fail": "생방에서 음이 한 번 흔들렸다.", "botch": "생방 중 마이크가 꺼졌다. 다시 할 수 없는 무대다." },
       "approaches": [
         { "id": "greet", "label": "출근길에 인사 시간을 준다", "mod": 0, "always": { "all.stamina": -2, "group.fandom": 0.3 } },
@@ -243,8 +233,7 @@
       "act": { "stage": true, "pub": 0.35, "core": 0.15 }
     },
     {
-      "id": "act_fansign", "area": "활동", "name": "팬사인회", "arity": 0, "minutes": 240, "skill": "press", "apt": "feel", "energy": 5,
-      "success": { "all.stamina": -6, "group.fandom": 1.2, "all.motivation": 2 }, "fail": { "all.stamina": -6, "all.mental": -4 },
+      "id": "act_fansign", "area": "활동", "name": "팬사인회", "arity": 0, "minutes": 240, "skill": "press", "apt": "feel", "success": { "all.stamina": -6, "group.fandom": 1.2, "all.motivation": 2 }, "fail": { "all.stamina": -6, "all.mental": -4 },
       "text": { "success": "팬사인회. 한 사람씩 이름을 부르고 눈을 맞췄다.", "great": "편지를 받은 멤버가 차에서 몰래 울었다.", "fail": "줄이 길어 시간이 모자랐다. 몇몇 팬은 말을 다 못 했다.", "botch": "한 팬의 말 한마디가 멤버 하나를 오래 붙잡았다." },
       "approaches": [
         { "id": "face", "label": "대면 팬사인회", "mod": 0, "always": { "all.stamina": -3 } },
@@ -253,8 +242,7 @@
       "act": { "core": 0.8, "fansign": true }
     },
     {
-      "id": "act_variety", "area": "활동", "name": "예능 · 라디오 · 자컨", "arity": 1, "minutes": 240, "skill": "press", "apt": "talk", "energy": 4,
-      "success": { "m.grow@variety": 0.5, "m.stamina": -5, "group.popularity": 0.8 }, "fail": { "m.mental": -4, "m.stamina": -5 },
+      "id": "act_variety", "area": "활동", "name": "예능 · 라디오 · 자컨", "arity": 1, "minutes": 240, "skill": "press", "apt": "talk", "success": { "m.grow@variety": 0.5, "m.stamina": -5, "group.popularity": 0.8 }, "fail": { "m.mental": -4, "m.stamina": -5 },
       "text": { "success": "{이름:이/가} 방송에서 한 마디로 웃음을 땄다.", "great": "{이름:의} 한 장면이 짤로 돌기 시작했다.", "fail": "{이름:은/는} 방송 내내 말을 아꼈다.", "botch": "{이름:의} 말 한 줄이 앞뒤 잘려 퍼졌다." },
       "approaches": [
         { "id": "script", "label": "대본대로 가자고 한다", "mod": 10 },
