@@ -92,7 +92,7 @@ function startNext(st: GameState): void {
     st.running=null;
     if(st.day===1&&st.firstWeek08?.day2==='training'&&st.studio?.started===st.day){
       // 오전 결과를 정산하되 밤 이벤트나 LINK를 시작하지 않는다.
-      st.firstWeek08.day2='result';
+      st.firstWeek08.day2=st.firstWeek08.free?'plan':'result';
       st.studio.jobs=[];
       delete st.studio.started;
       st.phase='morning';

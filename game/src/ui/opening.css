@@ -128,3 +128,9 @@
 .start-form .start-go { min-height: 52px; margin-top: 8px; }
 .start-form .start-go:disabled { opacity: .45; }
 .start-form .pro-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* 가로폰 높이에서도 옛 저장 검사용 면접은 확인 버튼 안쪽에서만 스크롤한다. */
+@media (max-height: 540px) {
+  .sel-detail { overflow-y: auto; }
+  .sel-detail > * { flex-shrink: 0; }
+}

@@ -138,6 +138,7 @@ export function nameFandom(st: GameState, raw: string, R: Rules): string | null 
 export interface FixedHint { lines: Line[]; hint: string | null }
 /** 오늘 탭 첫 이틀 안내(아침 계획 단계). 건너뛴 판은 줄 없이 짧은 도움말만, 그 밖의 날 · 옛 저장은 null. */
 export function fixedMorning(st: GameState, R: Rules): FixedHint | null {
+  if(st.firstWeek08?.free)return null;
   const f = fixedOf(st);
   if (!f || f.intro !== 'done' || (st.phase !== 'morning' && st.phase !== 'queue')) return null;
   const days = R.opening.fixed4.cardDays;

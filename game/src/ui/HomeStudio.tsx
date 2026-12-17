@@ -95,7 +95,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const start=()=>{
     if(camera==='request'){openFiles();return}
     if(practice){setShowPractice(true);return}
-    if(skipNormal()&&preflight(s,w,R).state==='normal'&&(s.day<7||!forecast(s,w,R).warnings.length))startDay();
+    if(skipNormal()&&preflight(s,w,R).state==='normal'&&!forecast(s,w,R).warnings.length)startDay();
     else show(true);
   };
   const problem = (h: HeroView): string => {
@@ -129,9 +129,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     });
     return err;
   };
-  const weeklyAction=room&&s.day>=7?nextAction(w):null;
+  const weeklyAction=room&&(s.firstWeek08?.free||s.day>=7)?nextAction(w):null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:camera!=='request'&&camera!=='files',
+    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:!room&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start },
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},

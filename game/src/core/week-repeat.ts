@@ -10,7 +10,7 @@ export const repeatable=(job:Job)=>!job.ending&&!job.card&&['train_solo','practi
 export function vacant(s:GameState,w:StudioState,cell:Cell,R:Rules){
  const {day,half}=cell;
  if(day<0||day>4||day<s.day%7||w.week!==Math.floor(s.day/7)||w.pinned?.includes(day+'-'+half))return false;
- if(!w.week&&R.opening.fixed4.cardDays.includes(day))return false;
+ if(!s.firstWeek08?.free&&!w.week&&R.opening.fixed4.cardDays.includes(day))return false;
  const t=project(s,day,R);
  if(firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0)return false;
  const list=dayJobs(w,day);

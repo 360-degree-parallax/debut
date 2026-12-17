@@ -210,7 +210,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const junhee={...solo('T20'),approach:'dance'};
   const extra={...w,jobs:[...jobs,junhee]};
   const joint=firstJoint(s,R);
-  const intro=w.week===0;
+  const intro=w.week===0&&!s.firstWeek08?.free;
   const first=jobs[selected]??jobs[0]??joint?.job;
   const put=(next:StudioState)=>run(x=>setError(saveEdit(x,w,next,R)));
   const reviewFriday=fridayReview(s,w,R),friday=reviewFriday?.jobs;

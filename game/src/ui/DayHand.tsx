@@ -422,7 +422,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   });
   const [sheetDay,setSheetDay]=useState<number>();
   const [reviewId,setReviewId]=useState<string>();
-  const weekly=!!s.firstWeek08 && s.day>=7;
+  const weekly=!!s.firstWeek08 && (s.day>=7||s.firstWeek08?.free);
   const finishDay=()=>{
     setSheetDay(undefined);
     play('tap');

@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execSync} from 'node:child_process';
+const require=createRequire(import.meta.url);
+const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+try {
+  const page=await browser.newPage({viewport:{width:1897,height:850}});
+  page.setDefaultTimeout(10000);
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto(new URL('?seed=12345',process.argv[2]).href);
+  const game=page.frameLocator('iframe[title=DEBUT]');
+  await game.locator('#hire-name').fill('한결');
+  await game.locator('.pro-gender button').first().click();
+  async function fit(width,height){
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(()=>{
+      const f=document.querySelector('iframe'), r=f.getBoundingClientRect();
+      const k=Math.min(innerWidth/844,innerHeight/390);
+      return f.contentWindow.innerWidth===844 && f.contentWindow.innerHeight===390 &&
+        Math.abs(r.width-844*k)<1 && Math.abs(r.height-390*k)<1 &&
+        Math.abs(2*r.x+r.width-innerWidth)<1 && Math.abs(2*r.y+r.height-innerHeight)<1;
+    });
+  }
+  await fit(1363,800);
+  assert.equal(await game.locator('#hire-name').inputValue(),'한결');
+  await game.locator('.start-go').click();
+  await game.getByPlaceholder('그룹 이름').fill('여름소년');
+  await game.locator('.start-go').click();
+  await game.locator('.ph-switch').click();
+  for(const [w,h] of [[1897,850],[1920,1080],[1363,800],[2560,1080],[768,1024],[844,390]]){
+    await fit(w,h);
+    assert.equal(await game.locator('.ph-cast button').count(),4);
+    await game.locator('[data-home-weekly]').click();
+    await game.locator('.wa-grid').waitFor();
+    await game.locator('.mtabs button').first().click();
+    await game.locator('.ph-cast').waitFor();
+    console.log('PC',w+'×'+h,'OK');
+  }
+  await fit(1920,1080);
+  for(const tab of ['LINK','PULSE','POST','TEAM','STORE','HOME']){
+    await game.locator('.mtabs button',{hasText:tab}).click();
+    await game.locator('.mtabs button[aria-current=page]',{hasText:tab}).waitFor();
+  }
+  assert.deepEqual(errors,[]);
+} finally {await browser.close()}
