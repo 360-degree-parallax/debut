@@ -433,6 +433,7 @@
 }
 
 /* 가로 VN · 선택지는 대화창과 상단 시계 사이에 배치 */
+@media (min-width:768px), (orientation:landscape) {
 .vn.sl.vn-cinema .sl-base .vn-chwrap:has(:is(.opts,.choices,.fw-result,.life-acts,.song-opts,.wm-routes)){
   width:min(45%,max(300px,38vw));bottom:calc(var(--vn-foot) + var(--vn-reading-height) + 2dvh);
   top:calc(var(--vn-top) + 43px)
@@ -475,4 +476,5 @@
 @media(max-height:360px){
   .vn.sl.vn-cinema .sl-base .vn-chwrap:has(.choices li:nth-child(3)){width:49%}
   .vn.sl.vn-cinema .sl-base:has(.choices li:nth-child(3)) .sl-world:has(.sl-fig:only-child){translate:17% 0}
+}
 }
