@@ -133,9 +133,9 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const weeklyAction=room&&(s.firstWeek08?.free||s.day>=7)?nextAction(w):null;
-  // 주간 일정 A+B: 평일을 확정한 주는 하루씩 시작하지 않고 남은 평일을 이어 간다(멈춘 이유가 풀린 뒤에도 같은 버튼).
+  // 주간 일정 A+B: 평일을 확정한 주는 하루씩 시작하지 않고 남은 평일을 이어 간다. 연락 · 장면으로 멈춘 뒤에는 답하면 DayHand가 스스로 이어 감(이 버튼은 주 시작용).
   const wait=!autoReason(s,R)&&s.phase==='morning'?needsChoice(s,R):'';
-  const auto=!autoReason(s,R)&&s.phase==='morning'?(wait?{label:wait==='invite'?'주말 약속 제안에 답해 주세요':'먼저 답할 일이 있어요',onClick:()=>{}}:{label:'평일 일정 이어 가기',onClick:()=>runWeek(run)}):null;
+  const auto=!autoReason(s,R)&&s.phase==='morning'?(wait?{label:wait==='invite'?'주말 약속 제안에 답해 주세요':'먼저 답할 일이 있어요',onClick:()=>{}}:{label:'이번 주 평일 진행하기',onClick:()=>runWeek(run)}):null;
   const props: HomeScreenProps = {
     s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:!room&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,

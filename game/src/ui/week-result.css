@@ -51,3 +51,6 @@
   &>.ws-actions button.ws-go{flex:1;min-height:44px;font-size:16px}
  }
 }
+/* 평일 진행 중 밤에 잠깐 멈춤(답하면 스스로 이어 감) */
+.wrap.app .wk-pause-line{margin:8px 0;font-family:var(--font-ko);font-size:14px;font-weight:500;line-height:1.5}
+.wrap.app .wk-pause-line b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.8}

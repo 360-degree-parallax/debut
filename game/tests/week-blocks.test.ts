@@ -163,3 +163,20 @@ it('주간 결과 카드: 사건에 답하고 이어 가도(카드를 본 뒤에
   expect(act.week.run(s).days).toBe(0);
   expect(s.studio!.runLog!.seen).toBe(true);
 });
+
+it('평일 진행: 연락 · 사건 멈춤은 카드 없이 답한 뒤 스스로 이어 가고, 카드는 평일이 끝나야 뜬다',async()=>{
+  const {weekCard,paused,canResume}=await import('../src/ui/week-run');
+  const {snap,needsChoice}=await import('../src/core/week-auto');
+  const s=setup(5);
+  plan(s,['practice','joint','dorm']);
+  expect(confirmWeek(s,s.studio!,R)).toBe(true);
+  s.studio!.runLog={from:7,to:8,stop:'choice',before:snap(s)};
+  expect(weekCard(s)).toBeUndefined();
+  expect(paused(s)).toBeTruthy();
+  expect(canResume(s)).toBe(!needsChoice(s,R));
+  s.studio!.runLog.stop='weekend';
+  expect(paused(s)).toBeUndefined();
+  expect(weekCard(s)).toBeTruthy();
+  act.week.seen(s);
+  expect(weekCard(s)).toBeUndefined();
+});
