@@ -29,7 +29,7 @@ const remarks:Record<Actor,string[]>={
 };
 export function solo(s:GameState,id:Actor,R:Rules):Line{
  const rel=s.rel.mgr[id];
- const level=rel?stage(rel,R.stageWidth):0;
+ const level=rel?stage(rel,R):0;
  return [id,remarks[id][level>=2?2:level]!];
 }
 export function exchange(s:GameState,index:number,R:Rules):Line[]{

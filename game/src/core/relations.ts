@@ -1,6 +1,6 @@
 // 관계 값 · 분류 · 자연 변동. DEC-053 · 056 · 069 · 071. 경계 숫자는 config(가안).
 import type { Rules } from './config';
-import { clamp, type GameState, type MgrRel, type PairRel } from './model';
+import type { GameState, MgrRel, PairRel } from './model';
 
 export type Band3 = '낮음' | '보통' | '높음';
 
@@ -62,10 +62,25 @@ export function loyalStep(v: number, edges: number[]): (typeof LOYAL_STEPS)[numb
   return LOYAL_STEPS[i] as (typeof LOYAL_STEPS)[number];
 }
 
-/** 매니저 관계 단계 0~4. DEC-056 식, 경계 폭은 가안. */
-export function stage(rel: MgrRel, width: number): number {
-  const s = clamp((rel.rapport + rel.chemi - rel.guard) / 2);
-  return Math.min(4, Math.floor(s / width));
+/** 관계 점수 0~100: (호감도 + 신뢰도 + (100 − 경계심)) / 3. 값은 화면에 안 냄 — 단계만(DEC-176). */
+export function relScore(rel: { chemi: number; rapport: number; guard: number }): number {
+  return (rel.chemi + rel.rapport + (100 - rel.guard)) / 3;
+}
+
+/** 점수 → 단계(0 ~ cuts.length). 오를 때는 경계 값에서 바로, 내려갈 때는 지금 단계의 경계보다 margin 넘게 떨어져야(DEC-176).
+ *  prev가 없으면(옛 저장 · 처음) 점수만으로 정함. */
+export function stageOfScore(score: number, cuts: number[], margin: number, prev?: number): number {
+  const up = cuts.filter((c) => score >= c).length;
+  if (prev === undefined) return up;
+  const down = cuts.filter((c) => score >= c - margin).length;
+  return Math.max(up, Math.min(prev, down));
+}
+
+/** 매니저 관계 단계 0~4 — 게임 전체가 이 하나를 씀(DEC-176: 프로필 단계 이름 · 홈 혼잣말 · LINK 입력 중 시간 · 단계가 걸린 대사).
+ *  말높이 · 호칭은 단계로 바꾸지 않음. 경계 값은 rules chat.relStage(가안). */
+export function stage(rel: { chemi: number; rapport: number; guard: number; stage?: number }, R: Rules): number {
+  const S = R.chat.relStage;
+  return stageOfScore(relScore(rel), S.cuts, S.downMargin, rel.stage);
 }
 
 /** 값이 바뀐 뒤 고저 이력을 다시 판정. 같은 값이면 결과가 같다(멱등). */
@@ -73,6 +88,7 @@ export function reclassify(st: GameState, R: Rules): void {
   for (const rel of Object.values(st.rel.mgr)) {
     const p = rel.high;
     rel.high = { rapport: hiLo(rel.rapport, p?.rapport, R.hiLo), chemi: hiLo(rel.chemi, p?.chemi, R.hiLo) };
+    rel.stage = stage(rel, R); // 내려갈 때의 여유 판정 기준(DEC-176)
   }
   for (const rel of Object.values(st.rel.pairs)) {
     const p = rel.high;

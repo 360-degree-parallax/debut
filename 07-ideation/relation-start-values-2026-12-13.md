@@ -15,7 +15,7 @@
 | T02 태건 | 35 | 48 | 35 | 24 → 1단계 |
 | T03 도하 | 40 | 40 | 45 | 17.5 → 0단계 |
 | T20 준희 | 47 | 45 | 20 | 36 → 1단계 |
-출처: `game/config/rules.json` talk.start(DEC-138 ②), 단계 폭 20(stageWidth).
+출처: `game/config/rules.json` talk.start(DEC-138 ②), 단계 폭 20(stageWidth). (2026-12-17 DEC-176으로 단계 식이 하나로 합쳐져 stageWidth는 없어짐)
 
 ## 3. 레퍼런스 (근거 등급: 공략 · 위키 = 2차, C)
 | 게임 | 관계를 어디서 시작하나 | 출처 |

@@ -1,4 +1,4 @@
-// 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07, handoff link-voice-v5.1.md).
+// 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07, handoff link-voice-v5.1.md). DEC-176: 관계 단계로 바꾸지 않음 — 플레이어 허용으로만.
 // 규칙값은 config/rules.json linkVoice. 화면 · 브라우저 API 없음. 화법 같은 숨김 값을 읽지 않고 글자로도 내지 않음.
 // 구분: 화자 · 실제 청자(매니저 / 멤버) · 채널 · 대면 여부 · 직접 부르기 / 제삼자에게 말하기.
 import persona from '../../data/link-voice.json';
@@ -9,10 +9,6 @@ import { jongOf } from './josa';
 export interface AddressOption { text: string; w: number; when: string[] }
 export interface LinkVoiceRules {
   firstTeam: string[];
-  privateMinStage: number;
-  thirdMinStage: number;
-  weightStage: number;
-  familiar: Record<string, string>;
   addressWeights: Record<string, AddressOption[]>;
   third: Record<string, { text: string; kin: boolean }>;
   toOlder: Record<string, '반말' | '해요'>;
@@ -36,7 +32,6 @@ export type Tone = 'plain' | 'plea' | 'joy' | 'thanks' | 'apology' | 'serious';
 export interface AddressCtx {
   channel: Chan;
   form: 'direct' | 'third';
-  stage: number; // 매니저와의 관계 단계 0~4
   permit: CallPermit;
   outside: boolean; // 지금 회사 밖인가
   managerFemale: boolean;
@@ -51,9 +46,9 @@ export const MGR = '매니저님';
 
 export const isFirstTeam = (id: string, R: Rules): boolean => R.linkVoice.firstTeam.includes(id);
 
-function privateAllowed(c: AddressCtx, R: Rules): boolean {
+/** 사적 호칭을 쓸 수 있나: 플레이어가 허용한 범위만 본다. 관계 단계로는 열지 않음(DEC-176). */
+function privateAllowed(c: AddressCtx): boolean {
   if (c.channel === 'group' || c.channel === 'official') return false; // 단톡 · 공식 업무는 늘 매니저님
-  if (c.stage < R.linkVoice.privateMinStage) return false;
   if (c.permit === 'none') return false;
   if (c.permit === 'outside' && !c.outside) return false;
   return true;
@@ -77,13 +72,7 @@ export function addressOptions(id: string, c: AddressCtx, R: Rules): { text: str
   const L = R.linkVoice;
   if (!isFirstTeam(id, R) || !c.need) return [];
   const fallback = [{ text: MGR, p: 1 }];
-  if (!privateAllowed(c, R) || !c.managerFemale) return fallback;
-  if (c.stage < L.weightStage) {
-    // 익숙해진 단계(최고 친밀 아래): 늘 쓰는 한 가지. 도하의 맨님은 LINK 글에서만.
-    const f = L.familiar[id] ?? MGR;
-    if (f === '맨님' && c.channel !== 'dm') return fallback;
-    return [{ text: f, p: 1 }];
-  }
+  if (!privateAllowed(c) || !c.managerFemale) return fallback;
   const ok = (L.addressWeights[id] ?? []).filter((o) => o.when.every((w) => whenOk(w, c)));
   const sum = ok.reduce((a, o) => a + o.w, 0);
   if (!ok.length || sum <= 0) return fallback;
@@ -96,7 +85,9 @@ export function pickAddress(id: string, c: AddressCtx, R: Rules, roll: number): 
   if (id === 'T02' && c.teased && c.channel !== 'group' && c.channel !== 'official' && c.tone !== 'serious' && c.managerName) return `${c.managerName} 씨`; // 앞선 장난에 대한 답으로만
   if (c.form === 'third') {
     const t = R.linkVoice.third[id];
-    if (t && c.managerFemale && c.channel !== 'official' && c.stage >= R.linkVoice.thirdMinStage && (!t.kin || privateAllowed({ ...c, channel: c.channel === 'face' ? 'face' : 'dm' }, R))) return t.text;
+    // 「우리 매니저님」 같은 말도 관계 단계가 아니라 플레이어의 호칭 허용으로만 엶(DEC-176). kin이면 허용 범위(회사 밖만 등)까지 따름.
+    const permitted = t?.kin ? privateAllowed({ ...c, channel: c.channel === 'face' ? 'face' : 'dm' }) : c.permit !== 'none';
+    if (t && c.managerFemale && c.channel !== 'official' && permitted) return t.text;
     return MGR;
   }
   const opts = addressOptions(id, c, R);
@@ -106,9 +97,9 @@ export function pickAddress(id: string, c: AddressCtx, R: Rules, roll: number): 
 }
 
 /** 카드(voiceCard)가 쓰는 기본 호칭: 저장된 허용 범위만 보고 비중은 쓰지 않음(발화 쪽이 pickAddress로 고름). */
-export function cardAddress(st: GameState, id: string, channel: Chan, stageNo: number, R: Rules): string {
+export function cardAddress(st: GameState, id: string, channel: Chan, R: Rules): string {
   const pref = addrPref(st, id);
-  const c: AddressCtx = { channel, form: 'direct', stage: stageNo, permit: pref.call, outside: false, managerFemale: st.manager.gender === 'f', managerName: null, tone: 'plain', need: true };
+  const c: AddressCtx = { channel, form: 'direct', permit: pref.call, outside: false, managerFemale: st.manager.gender === 'f', managerName: null, tone: 'plain', need: true };
   const o = addressOptions(id, c, R);
   return o.length === 1 ? o[0]!.text : MGR;
 }

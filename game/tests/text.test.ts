@@ -147,7 +147,7 @@ describe('목소리 카드 — 화법과 관계는 따로 움직인다', () => {
     expect(hi.register).toBe('합쇼');
     expect(lo.relType).toBe(hi.relType);
   });
-  it('같은 화법 · 가드 상승 → 공식 쪽으로', () => {
+  it('같은 화법 · 가드 상승이나 관계 0단계여도 말높이는 그대로(DEC-176), 웃음만 빠짐', () => {
     const st = base();
     const m = st.members[0]!;
     m.speech.formal = 10;
@@ -156,8 +156,24 @@ describe('목소리 카드 — 화법과 관계는 따로 움직인다', () => {
     expect(voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R).register).toBe('해요');
     st.rel.mgr[m.id]!.guard = 85;
     const c = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
-    expect(c.register).toBe('합쇼');
+    expect(c.register).toBe('해요');
     expect(c.laugh).toBe(false);
+    expect(c.period).toBe(false); // 경계심으로 마침표도 바뀌지 않음(DEC-176)
+    Object.assign(st.rel.mgr[m.id]!, { rapport: 0, chemi: 0, guard: 100 });
+    reclassify(st, R);
+    const far = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
+    expect(far.stage).toBe(0);
+    expect(far.register).toBe('해요');
+  });
+  it('첫 팀은 격식이 높게 뽑혀도 매니저에게 해요체(DEC-176, 화법편 §05)', () => {
+    const st = base();
+    const m = st.members.find((x) => x.id === 'T03')!;
+    m.speech.formal = 95;
+    for (const [rapport, chemi, guard] of [[0, 0, 100], [100, 100, 0]] as const) {
+      Object.assign(st.rel.mgr[m.id]!, { rapport, chemi, guard });
+      reclassify(st, R);
+      expect(voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R).register).toBe('해요');
+    }
   });
   it('진지한 상황엔 웃음 없음, 호칭은 별도 합의 전까지 매니저님', () => {
     const st = base();
