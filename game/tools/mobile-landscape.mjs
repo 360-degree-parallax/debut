@@ -44,6 +44,27 @@ try {
     await input.fill('여름소년');
     await game.locator('.start-go').tap();
     await game.locator('.photo-home').waitFor();
+    if (width === 390) {
+      await page.setViewportSize({width:393,height:795});
+      await page.evaluate(()=>{
+        document.querySelector('#app').style.padding='59px 0 34px';
+        dispatchEvent(new Event('resize'));
+      });
+      await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerWidth>900);
+    }
+    assert.ok(await game.locator('.photo-home').evaluate((el,notch)=>{
+      const box=s=>document.querySelector(s).getBoundingClientRect();
+      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-goal');
+      const bubble=box('.ph-hello'), dock=box('.ph-dock'), nav=box('.mtabs');
+      return home.x===0 && home.y===0 && Math.abs(home.right-innerWidth)<1 &&
+        Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
+        goal.bottom<=bubble.top && bubble.bottom<=dock.top && dock.bottom<=nav.top &&
+        (!notch || (top.left>=59/.85 && top.right<=innerWidth-34/.85));
+    },width===390), 'HOME safe area '+width);
+    if (width === 390) {
+      await page.evaluate(()=>document.querySelector('#app').style.padding='');
+      await page.setViewportSize({width:height,height:width});
+    }
     await game.locator('.ph-switch').tap();
     await game.locator('.ph-cast').waitFor();
     assert.equal(await game.locator('.ph-cast button').count(),4);
