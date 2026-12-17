@@ -281,12 +281,12 @@
   }
 }
 
-/* 멤버 글 검수(WordReview) · PULSE 안 · FANLIGHT 라이트. HOME · POST에서 여는 같은 편집기와 원고 교정(.pd)은 건드리지 않는다.
+/* 멤버 글 검수(WordReview) · PULSE와 POST에서 여는 편집기(.wr-light) · FANLIGHT 라이트. HOME · 오늘의 정산에서 여는 같은 편집기와 원고 교정(.pd)은 건드리지 않는다.
    가로 600px 이상은 왼쪽 원문 · 오른쪽 미리보기와 처리 버튼으로 나눠 한 화면에 둔다. 좁은 화면은 원문만 스크롤하고 버튼은 아래에 고정한다. */
-.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr:not(.pd) {
-  --wr-ink:var(--fl-violet);--wr-muted:var(--fl-plum-2);--wr-line:var(--fl-line);--wr-mint:#116858;
+:is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
+  --wr-ink:var(--fl-violet);--wr-muted:var(--fl-plum-2);--wr-line:var(--fl-line);--wr-mint:#116858;--wr-pad:var(--pl-pad,clamp(10px,1.45vw,26px));
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
-  padding:0 var(--pl-pad);background:white;color:var(--fl-plum);font-family:var(--font-ko);font-size:15px;line-height:1.5;
+  padding:0 var(--wr-pad);background:white;color:var(--fl-plum);font-family:var(--font-ko);font-size:15px;line-height:1.5;
   & :focus-visible {outline:none;box-shadow:var(--fl-focus)}
   & small {color:var(--fl-plum-2)}
   & .wr-top {min-height:44px;border-bottom:1px solid var(--fl-line);font-size:15px}
@@ -341,13 +341,13 @@
   & .wr-cta:disabled {background:var(--fl-disabled-bg);color:var(--fl-disabled-ink);cursor:not-allowed}
 }
 @media (min-width:600px) and (orientation:landscape) {
-  .wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr:not(.pd) {
-    grid-template-columns:minmax(0,1fr) clamp(250px,38%,420px);grid-template-rows:auto minmax(0,1fr);column-gap:var(--pl-pad);
+  :is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
+    grid-template-columns:minmax(0,1fr) clamp(250px,38%,420px);grid-template-rows:auto minmax(0,1fr);column-gap:var(--wr-pad);
     & .wr-top {grid-column:1/-1}
     & .wr-body {grid-column:1;grid-row:2;align-self:stretch}
     & .wr-actions {
       grid-column:2;grid-row:2;min-height:0;overflow:auto;scrollbar-width:none;
-      padding:10px 0 10px var(--pl-pad);border-top:0;border-left:1px solid var(--fl-line);
+      padding:10px 0 10px var(--wr-pad);border-top:0;border-left:1px solid var(--fl-line);
     }
     /* 버튼은 엄지가 닿는 아래쪽에 모은다. 넘칠 때도 위가 잘리지 않게 justify-content 대신 margin-top:auto. */
     & .wr-actions>:first-child {margin-top:auto}
@@ -359,7 +359,7 @@
   }
 }
 @media (min-width:600px) and (orientation:landscape) and (max-height:480px) {
-  .wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr:not(.pd) {
+  :is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
     & .wr-body {padding:8px 0}
     & .wr-author {margin-bottom:8px}
     & .wr-actions {gap:5px;padding-block:8px}
@@ -368,7 +368,7 @@
 }
 
 /* 검수 중 여는 단서 대조 · 업무수첩 시트도 같은 라이트 면을 쓴다. */
-.wrap.app main.tabbed .newspane.pu.pl .pu-layer dialog.wr-sheet {
+:is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer,.wrap.app .wr.wr-light) dialog.wr-sheet {
   --wr-ink:var(--fl-violet);--wr-muted:var(--fl-plum-2);--wr-line:var(--fl-line);--wr-mint:#116858;
   background:white;color:var(--fl-plum);border-color:var(--fl-line);font-family:var(--font-ko);
   &::backdrop {background:#36235d4d}
