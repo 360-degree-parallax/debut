@@ -75,7 +75,14 @@ try {
       assert.equal(await lead.locator('.sc-lineup picture').count(),4);
       assert.ok(await lead.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.mtabs').getBoundingClientRect().top));
       await tab('TEAM');
-      await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap();
+      await game.locator(".tm-cast button").nth(2).tap();
+      assert.equal(await game.locator(".compare-detail .compare-head b").textContent(),"남도하");
+      await game.locator(".compare-modes button",{hasText:"댄스"}).tap();
+      assert.equal(await game.locator(".compare-chart>div").count(),4);
+      await game.locator(".team-apply").tap();
+      await game.locator(".compare-slots button").first().tap();
+      await game.locator(".team-apply").tap();
+      await game.locator(".compare-growth [role=status]",{hasText:"편성 완료"}).waitFor();
       assert.equal(await game.locator('.tm-roster .tm-member').count(),4);
       assert.ok(await game.locator('.tm .nb-body').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
       await tab('HOME');

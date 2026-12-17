@@ -871,7 +871,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const rect = await tabs.first().boundingBox();
       const compact = w>=600 && w>h && h<=540;
       const compactLink = compact && t==='LINK';
-      const tabY = compactLink ? 44 : compact ? 96 : 140;
+      // TEAM의 44px 탭은 52px 브랜드 줄 하단 46px에 배치한다.
+      const inlineTeam = t==='TEAM' && w>=600 && w>h;
+      const tabY = inlineTeam ? (compact?50:94) : compactLink ? 44 : compact ? 96 : 140;
       if (!rect || Math.abs(rect.height-(compactLink?46:44))>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
@@ -1308,6 +1310,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
   await teamTab('회사');
+  await page.locator('.office-menu button',{hasText:'숙소'}).click();
   await rec('나 회사');
   // DEC-129 ④ 숙소 · 팬 이벤트(나 → 회사): 개발자 도구로 데뷔 · 돈을 채운 뒤 품의 → 결과 줄, 팬 이벤트(소규모 바로 · 팬미팅 품의)
   await dev(page, '숙소 · 팬 이벤트 시험');

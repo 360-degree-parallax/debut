@@ -340,6 +340,8 @@ FANLIGHT는 공통 색과 활자, CLEAR는 반투명 표면과 얇은 경계의 
 
 ## 10. 원본과 변경 이력
 
+- 2026-12-17 · [#216](https://github.com/360-degree-parallax/debut/pull/216) 가로 TEAM은 브랜드와 탭을 한 줄에 둔다. 멤버를 선택해 능력치를 바꾸고, 평일 개인 연습을 확정한 뒤 주간표에서 대상을 확인한다. 매니저 역량·회사 장부는 좌우로 나눠 검수한다.
+
 - 2026-12-17 · [#215](https://github.com/360-degree-parallax/debut/pull/215) 첫 연습 전 도입부와 첫 주 평일 사건을 복구하고 자유 편성은 유지한다. 일정 완료 표시는 HOME 탭에 넣는다.
 
 - 2026-12-17 · [#214](https://github.com/360-degree-parallax/debut/pull/214) 자유 편성 첫 주는 그룹명 확정 시 PULSE 팬 글, BUZZ 응원 글, SCOOP 명단을 한 번 채운다. 기존 첫 주 저장은 빈 채널만 보충한다. LINK·PULSE·TEAM에서 일정 복귀는 HOME으로 통일한다. 가로폰에서 LINK 본문·답장, TEAM 2열 비교, SCOOP 첫 기사 제목과 명단을 확인한다.
