@@ -159,7 +159,7 @@ async function fixedBars(page) {
 
 async function dev(page, label) {
   const dock = page.locator('details.devdock');
-  if (!(await dock.evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
+  await dock.evaluate((e) => { e.open = true; }); // 닫힌 DEV 단추는 누르지 않고 연다(아래 init 스타일로 클릭이 통과함)
   await page.getByRole('button', { name: label }).first().click();
   // 전화가 top layer로 열리면 뒤쪽 메뉴를 누르지 않고 검사 도구 자체를 접는다.
   await dock.evaluate(el=>{ el.open=false; });
@@ -232,6 +232,12 @@ const tapAll = new Map(); // key → { n, min, screens:Set, strict }
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  // 닫힌 DEV 단추(고정 위치)가 아래 버튼을 가려 클릭이 시간 초과되는 일을 막음 — 검사 중에는 클릭이 그대로 통과. 열기 · 닫기는 open 속성으로.
+  await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '.devdock:not([open]){pointer-events:none!important}';
+    document.head.append(st);
+  }));
   const page = await ctx.newPage();
   // 답장 칩은 초안만 바꾸고 「보내기」로 한 번 보냄. 아래 오래된 흐름 검사는 칩을 누르면 바로 답하는 걸 가정하므로, 칩 클릭 직후 보내기까지 눌러 줌(칩 → 초안 → 보내기 자체는 LINK 검사에서 따로 봄).
   {
@@ -2007,9 +2013,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
-  if (!(await page.locator('details.devdock').evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
+  await page.locator('details.devdock').evaluate((e) => { e.open = true; });
   const exitOk = await page.getByRole('button', { name: '탈퇴 대화 시험' }).first().isEnabled();
-  await page.locator('.devdock > summary').click();
+  await page.locator('details.devdock').evaluate((e) => { e.open = false; });
   if (exitOk) {
   await dev(page, '탈퇴 대화 시험');
   await rec(await page.locator('.modal .life-exit').count() ? '탈퇴 대화' : '탈퇴 대화(안 열림)');
