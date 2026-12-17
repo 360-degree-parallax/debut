@@ -6,11 +6,13 @@
 //  · 반복: 요소의 loop를 그대로 씀. 헤드리스 크롬에서 재 보니 반복 이음새에 약 9~11 ms의 끊김이 있음(ogg · mp3 모두, 클릭 트랙 시험). 요소 둘을 겹치는 방법도 시험했으나
 //    시작 지연이 들쭉날쭉해 더 나빴음 → 이음새 없는 반복을 위해 디코드한 버퍼로 돌아가면 곡당 약 40 MB를 다시 잡아야 하므로, 메모리를 택하고 10 ms 안팎의 끊김을 받아들임.
 //    `data/bgm.json` loops(표본 수)는 지금 재생에 쓰지 않음(디코드 방식용, 시험이 곡 목록 확인에 씀).
+// 숨김 · 복귀(2026-12-17): 화면이 가려지면 멈추고, 돌아오면 다시 틂. iOS가 돌아온 뒤 컨텍스트를 멈춘 채 두면 다음 탭에서 컨텍스트 · 요소를 새로 만든다(audio-wake.ts).
 import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
 import { formatOrder, indexTracks, playbackSession } from './audio-files';
+import { createWaker, guardAudio } from './audio-wake';
 export { formatOrder, indexTracks };
 
 export type Situation = keyof typeof bgmJson.map;
@@ -100,6 +102,7 @@ let playing: string | null = null;  // 실제로 나오는 곡(또는 불러오�
 let gestured = false;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+const waker = createWaker(); // 돌아온 뒤 소리가 실제로 나는지 재는 것(audio-wake.ts)
 let cur: Voice | null = null;
 const voices = new Set<Voice>();    // cur + 페이드 아웃 중인 곡
 let token = 0;
@@ -204,6 +207,7 @@ function sync(): void {
     }
     applyVol();
     if (!on) {
+      waker.reset(); // 일부러 멈춘 것: 고장으로 재지 않음
       if (ctx?.state === 'running') void ctx.suspend().catch(() => {});
       for (const v of [...voices]) { if (bgmOn()) v.el.pause(); else if (v === cur) { release(v); playing = null; } else release(v); } // 탭이 가려졌으면 멈춤만, 끄면 놓아 줌
       return;
@@ -213,13 +217,28 @@ function sync(): void {
     else if (cur?.el.paused) cur.el.play().catch(() => {});
   } catch { /* 무시 */ }
 }
-function onGesture(): void { gestured = true; playbackSession(); sync(); }
+/** 돌아온 뒤 컨텍스트가 고장 나 있으면(audio-wake.ts) 탭 안에서 다 놓고 새로 만든다: 곡은 처음부터 페이드 인. 소리 크기 · 켬/끔 설정은 그대로. */
+function rebuild(): void {
+  const old = ctx;
+  for (const v of [...voices]) release(v); // 옛 컨텍스트에 묶인 요소는 새 컨텍스트에 다시 못 이음 → 요소째 새로
+  cur = null;
+  playing = null;
+  ctx = null;
+  master = null;
+  try { void old?.close().catch(() => {}); } catch { /* 무시 */ }
+}
 let wired = false;
 function wire(): void {
   if (wired || off()) return;
   wired = true;
-  for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, onGesture, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', sync);
+  guardAudio({
+    ctx: () => ctx,
+    wanted: () => gestured && bgmOn(),
+    rebuild,
+    hide: sync,
+    show: sync,
+    gesture: () => { gestured = true; playbackSession(); sync(); }, // rebuild 뒤면 여기서 새 컨텍스트 · 새 요소로 다시 틂(탭 안이라 iOS도 허락)
+  }, waker);
 }
 
 // 프롤로그의 화면 내부 단계는 GameState가 바뀌지 않아도 전환된다.

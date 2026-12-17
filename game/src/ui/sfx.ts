@@ -32,6 +32,7 @@
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
 
 import { playbackSession } from './audio-files';
+import { guardAudio } from './audio-wake';
 import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
 
 export const SFX_NAMES = [
@@ -152,12 +153,24 @@ function ensure(): AudioContext | null {
   } catch { dead = true; return null; }
 }
 
-// 첫 사용자 동작에서 컨텍스트를 만들어 두고(자동 재생 규칙), 이후 타이머로 나는 소리도 나게 함
-if (typeof window !== 'undefined') {
-  // 손길마다(once 아님): iOS는 전화 · 다른 앱 소리 · 화면 끔 뒤 컨텍스트가 멈춰 있어 다음 손길에 다시 깨워야 함
-  const unlock = () => { playbackSession(); ensure(); };
-  for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, unlock, { capture: true, passive: true });
+/** 돌아온 뒤 컨텍스트가 고장 나 있으면(audio-wake.ts) 놓아 준다. 바로 이어지는 ensure()가 탭 안에서 새로 만든다. */
+function drop(): void {
+  const old = ctx;
+  ctx = master = dry = wet = null;
+  noiseBuf = null;
+  try { void old?.close().catch(() => {}); } catch { /* 무시 */ }
 }
+
+// 첫 사용자 동작에서 컨텍스트를 만들어 두고(자동 재생 규칙), 이후 타이머로 나는 소리도 나게 함.
+// 손길마다(once 아님): iOS는 전화 · 다른 앱 · 화면 끔 뒤 컨텍스트가 멈춰 있어 다음 손길에 다시 깨워야 하고, 깨워도 안 나면 새로 만든다.
+// 화면이 가려지면 멈춤(남은 꼬리 소리도 끊음), 돌아오면 깨움.
+guardAudio({
+  ctx: () => ctx,
+  wanted: () => !!ctx && sfxOn(),
+  rebuild: drop,
+  hide: () => { if (ctx?.state === 'running') void ctx.suspend().catch(() => {}); },
+  gesture: () => { playbackSession(); ensure(); },
+});
 
 type Out = { dry: AudioNode; wet: AudioNode };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);

@@ -1,5 +1,17 @@
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
+// iOS 홈 화면 웹 앱이 가로로 돌 때 레이아웃 뷰포트를 화면보다 짧게(상태 막대 높이만큼) 잡아
+// 아래에 검은 띠가 남는 경우가 있다(아이폰 실기 캡처: 393px 중 334px). 웹 앱은 늘 화면 전체를 쓰므로
+// 폭이 화면과 같고 높이만 조금 모자라면 화면 높이로 채운다. 키보드·분할 화면처럼 크게 줄어든 경우는 그대로 둔다.
+export function fillScreenHeight(view: { w: number; h: number }, screenSize: { w: number; h: number }): number | null {
+  const long = Math.max(screenSize.w, screenSize.h), short = Math.min(screenSize.w, screenSize.h);
+  if (!view.w || !view.h || !short) return null;
+  const land = view.w > view.h;
+  const w = land ? long : short, h = land ? short : long;
+  const gap = h - view.h;
+  return Math.abs(view.w - w) <= 1 && gap > 0 && gap <= 100 ? h : null;
+}
+
 export function mountLandscape(root: HTMLElement): boolean {
   if (window !== window.top) return false;
   const touch = matchMedia('(pointer: coarse)').matches ||
@@ -16,8 +28,15 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   root.append(frame);
+  // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
   const fit = () => {
+    if (standalone) {
+      root.style.height = '';
+      const fill = fillScreenHeight({ w: root.clientWidth, h: root.clientHeight }, { w: screen.width, h: screen.height });
+      if (fill) root.style.height = fill + 'px';
+    }
     const css = getComputedStyle(root);
     const w = root.clientWidth, h = root.clientHeight;
     if (!w || !h) return;

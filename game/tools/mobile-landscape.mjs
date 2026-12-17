@@ -67,6 +67,15 @@ try {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
       await tab('PULSE');
       await game.locator('.pl-summary').first().waitFor();
+      // 상태줄 · 본문 · 아래 탭 바탕은 화면 양 끝까지, 탭 단추는 노치 안전 여백 안에 둔다.
+      assert.ok(await game.locator('nav.mtabs').evaluate(nav=>{
+        const left=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-left'));
+        const right=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-right'));
+        const edge=s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs(r.left)<1&&Math.abs(r.right-innerWidth)<1;};
+        const buttons=[...nav.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+        return left>0 && right>0 && edge('nav.mtabs') && edge('header.sbar') && edge('main.tabbed') &&
+          buttons[0].left>=left-1 && buttons.at(-1).right<=innerWidth-right+1;
+      }),'full-bleed tab bar inside safe area');
       await game.locator('button.t-buzz').tap();
       await game.locator('.bz-post').first().waitFor();
       const toggle=game.locator('.read-toggle');
@@ -141,6 +150,24 @@ try {
     }
     assert.deepEqual(errors,[]);
     console.log(width+'×'+height+' OK');
+    await page.close();
+  }
+  // iOS 홈 화면 웹 앱이 가로 뷰포트를 화면보다 59px 짧게 잡는 경우(아이폰 실기 캡처 393 중 334): 화면 끝까지 채운다.
+  for (const standalone of [true,false]) {
+    const page = await browser.newPage({ viewport:{width:852,height:334}, hasTouch:true, isMobile:true });
+    await page.addInitScript(on => {
+      if (on) Object.defineProperty(navigator, 'standalone', {value:true});
+      Object.defineProperty(screen, 'width', {get:()=>393});
+      Object.defineProperty(screen, 'height', {get:()=>852});
+    }, standalone);
+    await page.goto(new URL('?dev&seed=12345',process.argv[2]).href);
+    await page.frameLocator('iframe[title=DEBUT]').locator('#hire-name').waitFor();
+    const want = standalone ? 393 : 334;
+    await page.waitForFunction(h=>{
+      const app=document.querySelector('#app').getBoundingClientRect(), frame=document.querySelector('iframe').getBoundingClientRect();
+      return Math.abs(app.height-h)<1 && Math.abs(frame.bottom-h)<1 && Math.abs(frame.right-852)<1;
+    }, want);
+    console.log('852×334 '+(standalone?'홈 화면 웹 앱 → 393':'Safari → 334')+' OK');
     await page.close();
   }
 } finally { await browser.close(); }
