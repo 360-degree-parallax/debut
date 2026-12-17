@@ -1705,6 +1705,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await review.waitFor();
       if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
       await rec('POST 검수 원고');
+      // POST 검수도 PULSE와 같은 라이트 BX · 배치(2026-12-17). 고르면 PULSE 쪽 「고르기 전」 검사가 깨지므로 고르기 전 상태만 본다.
+      const pfit = await page.evaluate(() => {
+        const wr = document.querySelector('.wr[data-review]');
+        const L = wr.getBoundingClientRect();
+        const inside = (sel) => { const e = wr.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= Math.max(L.top, 0) - 1 && b.bottom <= Math.min(L.bottom, innerHeight) + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
+        const body = wr.querySelector('.wr-body');
+        return { light: wr.classList.contains('wr-light'), bg: getComputedStyle(wr).backgroundColor, photo: !!wr.querySelector('.wr-photo'),
+          text: inside('.wr-text'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'), scroll: body.scrollHeight - body.clientHeight };
+      });
+      if (!pfit.light || pfit.bg !== 'rgb(255, 255, 255)') errs.push('POST 검수: 라이트 면이 아님 ' + JSON.stringify(pfit));
+      if (!pfit.choices || !pfit.hold || !pfit.cta) errs.push('POST 검수: 처리 버튼이 화면 밖 ' + JSON.stringify(pfit));
+      if (w > h && w >= 800 && !pfit.photo && (!pfit.text || pfit.scroll > 1)) errs.push('POST 검수: 가로 한 화면에 원문이 안 들어감 ' + JSON.stringify(pfit));
       await review.locator('.wr-top button').first().click();
     } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
@@ -1733,6 +1745,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await choices.nth(0).click();
       await page.waitForTimeout(60);
       await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
+      // 라이트 BX · 한 화면(2026-12-17): 흰 면, 버튼 묶음은 늘 레이어 안. 가로 800px 이상에서 사진 없는 글은 원문 · 미리보기까지 스크롤 없이 보인다.
+      const fit = await page.evaluate(() => {
+        const L = document.querySelector('.pu-layer').getBoundingClientRect();
+        const inside = (sel) => { const e = document.querySelector('.pu-layer ' + sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= L.top - 1 && b.bottom <= L.bottom + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
+        const body = document.querySelector('.pu-layer .wr-body');
+        return { bg: getComputedStyle(document.querySelector('.pu-layer .wr')).backgroundColor, photo: !!document.querySelector('.pu-layer .wr-photo'),
+          text: inside('.wr-text'), preview: inside('.wr-preview'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'),
+          scroll: body.scrollHeight - body.clientHeight };
+      });
+      if (fit.bg !== 'rgb(255, 255, 255)') errs.push('멤버 글 검수: 라이트 면이 아님 ' + fit.bg);
+      if (!fit.choices || !fit.hold || !fit.cta) errs.push('멤버 글 검수: 처리 버튼이 레이어 밖 ' + JSON.stringify(fit));
+      if (w > h && w >= 800 && !fit.photo && (!fit.text || !fit.preview || fit.scroll > 1)) errs.push('멤버 글 검수: 가로 한 화면에 원문 · 미리보기가 안 들어감 ' + JSON.stringify(fit));
       if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
       if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
       const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();

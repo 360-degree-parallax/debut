@@ -279,3 +279,111 @@
     & .ps-foot .ps-acts button {flex:1}
   }
 }
+
+/* 멤버 글 검수(WordReview) · PULSE와 POST에서 여는 편집기(.wr-light) · FANLIGHT 라이트. HOME · 오늘의 정산에서 여는 같은 편집기와 원고 교정(.pd)은 건드리지 않는다.
+   가로 600px 이상은 왼쪽 원문 · 오른쪽 미리보기와 처리 버튼으로 나눠 한 화면에 둔다. 좁은 화면은 원문만 스크롤하고 버튼은 아래에 고정한다. */
+:is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
+  --wr-ink:var(--fl-violet);--wr-muted:var(--fl-plum-2);--wr-line:var(--fl-line);--wr-mint:#116858;--wr-pad:var(--pl-pad,clamp(10px,1.45vw,26px));
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  padding:0 var(--wr-pad);background:white;color:var(--fl-plum);font-family:var(--font-ko);font-size:15px;line-height:1.5;
+  & :focus-visible {outline:none;box-shadow:var(--fl-focus)}
+  & small {color:var(--fl-plum-2)}
+  & .wr-top {min-height:44px;border-bottom:1px solid var(--fl-line);font-size:15px}
+  & .wr-top b {font-size:16px;font-weight:700;color:var(--fl-plum)}
+  & .wr-top button {color:var(--fl-violet);font-size:14px;font-weight:650;padding:0 .4em}
+  & .wr-body {padding:10px 0}
+  & .wr-body>p[role=status] {margin:0 0 8px;padding:.45em .8em;border-radius:10px;background:#f3edff;color:var(--fl-violet);font-size:13px;font-weight:600}
+  & .wr-author {margin:0 0 8px;gap:10px}
+  & .wr-author b {display:block;font-size:15px;line-height:1.3}
+  & .wr-author small {font-size:12px}
+  & .wr-author>span:last-child {flex:none;padding:.25em .75em;border-radius:999px;background:#f3edff;color:var(--fl-violet);font-size:12px;font-weight:700}
+  & .wr-body>button:has(.wr-photo) {display:block;width:100%;margin:0 0 10px;border-radius:12px;overflow:hidden;background:#f6f3fb}
+  & .wr-body>button[aria-pressed=true]:has(.wr-photo) {box-shadow:0 0 0 2px var(--fl-violet)}
+  & .wr-photo {max-height:30dvh}
+  & .wr-text {border:1px solid var(--fl-line);border-radius:12px;padding:8px 10px;background:#faf8ff}
+  & .wr-verse {margin:0;grid-template-columns:22px minmax(0,1fr)}
+  & .wr-verse+.wr-verse {margin-top:6px}
+  & .wr-verse>small {font-family:var(--font-time);font-size:11px;line-height:44px;color:#8a7ca6}
+  & .wr-verse>div {display:flex;flex-wrap:wrap;gap:3px 4px}
+  /* 한 줄짜리 글은 줄 번호를 빼고 그 폭을 단어에 준다. */
+  & .wr-text:not(:has(.wr-verse+.wr-verse)) .wr-verse {grid-template-columns:minmax(0,1fr)}
+  & .wr-text:not(:has(.wr-verse+.wr-verse)) .wr-verse>small {display:none}
+  & .wr-text button {
+    max-width:100%;padding:0 8px;border:1px solid #ddd3ef;border-radius:8px;background:white;
+    color:var(--fl-plum);font-size:15px;font-weight:550;overflow-wrap:anywhere;
+  }
+  & .wr-text button[aria-pressed=true] {background:#efe5ff;border-color:var(--fl-violet);color:var(--fl-violet);text-decoration:none;box-shadow:inset 0 0 0 1px var(--fl-violet)}
+  & .wr-replaced button {color:#8f84a6;text-decoration:line-through}
+  & .wr-edit {width:100%;margin:4px 0 0 3px;color:var(--wr-mint);font-weight:650}
+  & .wr-hint {margin:6px 0 0;font-size:12px;color:var(--fl-plum-2)}
+  & .wr-page {margin:10px 0 0 7px;background:white;border-color:var(--fl-line);box-shadow:0 2px 0 #efe8fa;color:var(--fl-plum);font-size:14px}
+  & .wr-page::before {background:#cbbfe3;box-shadow:0 9px #cbbfe3,0 54px #cbbfe3,0 63px #cbbfe3}
+  & .wr-page::after {background:var(--fl-lilac)}
+  & .wr-page>b {color:var(--fl-violet);font-size:16px;margin:6px 0 4px}
+  & .wr-page .wr-row {color:var(--wr-mint)}
+  & [role=alert] {margin:8px 0 0;color:#c4323a;font-size:13px;font-weight:600}
+  & .wr-actions {display:flex;flex-direction:column;gap:5px;padding:8px 0 10px;border-top:1px solid var(--fl-line)}
+  & .wr-preview {margin:0;padding:6px 10px;border:1px solid #dccdf8;border-radius:10px;background:#f6f1ff;color:var(--fl-plum);font-size:14px;line-height:1.45}
+  & .wr-preview small {display:inline;margin-right:.4em;color:var(--fl-violet);font-size:12px;font-weight:650}
+  & .wr-choices {margin:0;gap:6px}
+  & .wr-choices button {
+    flex:1;min-width:0;min-height:44px;padding:0 6px;border:1px solid #d6cbea;border-radius:10px;
+    background:white;color:var(--fl-plum);font-size:14px;font-weight:650;white-space:nowrap;
+  }
+  & .wr-choices button[aria-pressed=true] {background:#efe5ff;border-color:var(--fl-violet);color:var(--fl-violet);box-shadow:inset 0 0 0 1px var(--fl-violet)}
+  & .wr-choices button[aria-pressed=true]::before {content:'✓ '}
+  & .wr-choices button:disabled {border-style:dashed;border-color:#cfc4e2;background:var(--fl-disabled-bg);color:var(--fl-disabled-ink);cursor:not-allowed}
+  & .wr-actions>small {margin:0;text-align:center;font-size:12px}
+  & .wr-submit {grid-template-columns:minmax(72px,28%) 1fr;gap:6px}
+  & .wr-hold {min-height:44px;margin:0;border:1px solid var(--fl-line);border-radius:10px;background:#f4f0fb;color:var(--fl-plum);font-weight:650}
+  & .wr-cta {min-height:44px;margin:0;border-radius:10px;background:var(--fl-violet);color:white;font-size:15px;font-weight:700}
+  & .wr-cta:disabled {background:var(--fl-disabled-bg);color:var(--fl-disabled-ink);cursor:not-allowed}
+}
+@media (min-width:600px) and (orientation:landscape) {
+  :is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
+    grid-template-columns:minmax(0,1fr) clamp(250px,38%,420px);grid-template-rows:auto minmax(0,1fr);column-gap:var(--wr-pad);
+    & .wr-top {grid-column:1/-1}
+    & .wr-body {grid-column:1;grid-row:2;align-self:stretch}
+    & .wr-actions {
+      grid-column:2;grid-row:2;min-height:0;overflow:auto;scrollbar-width:none;
+      padding:10px 0 10px var(--wr-pad);border-top:0;border-left:1px solid var(--fl-line);
+    }
+    /* 버튼은 엄지가 닿는 아래쪽에 모은다. 넘칠 때도 위가 잘리지 않게 justify-content 대신 margin-top:auto. */
+    & .wr-actions>:first-child {margin-top:auto}
+    /* 사진이 붙은 글은 사진을 왼쪽 열 왼편에 세워 원문과 나란히 둔다. */
+    & .wr-body:has(>button>.wr-photo) {display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);column-gap:12px;align-content:start}
+    & .wr-body:has(>button>.wr-photo)>* {grid-column:2}
+    & .wr-body>button:has(.wr-photo) {grid-column:1;grid-row:1/span 8;align-self:start;margin:0}
+    & .wr-photo {width:100%;max-height:calc(100dvh - 240px);min-height:120px;object-fit:cover}
+  }
+}
+@media (min-width:600px) and (orientation:landscape) and (max-height:480px) {
+  :is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer .wr,.wrap.app .wr.wr-light):not(.pd) {
+    & .wr-body {padding:8px 0}
+    & .wr-author {margin-bottom:8px}
+    & .wr-actions {gap:5px;padding-block:8px}
+    & .wr-actions>small {line-height:1.35}
+  }
+}
+
+/* 검수 중 여는 단서 대조 · 업무수첩 시트도 같은 라이트 면을 쓴다. */
+:is(.wrap.app main.tabbed .newspane.pu.pl .pu-layer,.wrap.app .wr.wr-light) dialog.wr-sheet {
+  --wr-ink:var(--fl-violet);--wr-muted:var(--fl-plum-2);--wr-line:var(--fl-line);--wr-mint:#116858;
+  background:white;color:var(--fl-plum);border-color:var(--fl-line);font-family:var(--font-ko);
+  &::backdrop {background:#36235d4d}
+  & :focus-visible {outline:none;box-shadow:var(--fl-focus)}
+  & .wr-grip::before {background:#cfc3e6}
+  & .wr-grip button {color:var(--fl-plum-2)}
+  & .wr-tabs {color:var(--fl-plum-2)}
+  & .wr-tabs button[aria-pressed=true] {color:var(--fl-violet);box-shadow:inset 0 -2px var(--fl-violet)}
+  & .wr-page {background:#faf8ff;border-color:var(--fl-line);box-shadow:0 2px 0 #efe8fa;color:var(--fl-plum)}
+  & .wr-page::before {background:#cbbfe3;box-shadow:0 9px #cbbfe3,0 54px #cbbfe3,0 63px #cbbfe3}
+  & .wr-page::after {background:var(--fl-lilac)}
+  & .wr-page>b {color:var(--fl-violet)}
+  & .wr-line span {color:var(--fl-violet)}
+  & .wr-leaf {color:var(--fl-plum-2)}
+  & [role=alert] {color:#c4323a}
+  & button:disabled {color:var(--fl-disabled-ink)}
+  & .wr-cta {background:var(--fl-violet);color:white}
+  & .wr-cta:disabled {background:var(--fl-disabled-bg);color:var(--fl-disabled-ink)}
+}
