@@ -20,4 +20,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm i -g playwright && npx playwright install --with-deps chromium
+      # 가로 아이폰 크기(844×390) 화면마다 PNG를 남겨 PR에서 눈으로 확인한다. 검사가 실패해도 그때까지 찍힌 그림을 올린다.
       - run: npm run check-layout
+        env:
+          LAYOUT_SHOTS: ${{ runner.temp }}/layout-shots
+          LAYOUT_SHOT_W: '844'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-shots-844x390
+          path: ${{ runner.temp }}/layout-shots
+          if-no-files-found: ignore
+          retention-days: 14
