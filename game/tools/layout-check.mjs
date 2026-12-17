@@ -170,14 +170,14 @@ async function dev(page, label) {
 async function openNote(page) {
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await page.waitForTimeout(40);
-  await page.locator('[data-home-note]').click();
+  await page.locator('[data-home-note]:visible,.ph-dock button:has-text("수첩"):visible').first().click();
   await page.waitForTimeout(60);
 }
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
-async function openRes(page) { await page.locator('[data-home-res]').click(); await page.waitForTimeout(80); }
-async function closeRes(page) { if (await page.locator('.hm-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); } }
+async function openRes(page) { await page.locator('[data-home-res]:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
+async function closeRes(page) { if(await page.locator('.team-resources').count()){await page.locator('.team-resources button',{hasText:'돌아가기'}).click(); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .wr-top button:first-child';
 async function hearCall(page) {
   for(let i=0;i<60;i++){
@@ -563,10 +563,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await homeBack(page);
     await openRes(page); // 홈 A: 본업 평균 · 인기 · 다음 문은 재화 · 능력치 시트 안
     const goalPop = (await page.locator('.hm-goal p', { hasText: '인기' }).count()) > 0;
-    if (!goalPop) errs.push('압박: 재화 시트 목표 줄에 인기 기준이 안 보임');
+    if (!goalPop) errs.push('압박: TEAM 목표 줄에 인기 기준이 안 보임');
     if (!(await page.locator('.hm-goal .st-meter').count())) errs.push('인지도 문: 재화 시트에 「다음 문」 막대가 안 보임');
     else if (!(await page.locator('.hm-goal .st-meter i').count()) || ((await page.locator('.hm-goal .st-meter').first().textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
-    await rec(goalPop ? '압박 재화 시트 목표 줄(인기)' : '압박 재화 시트 목표 줄(인기 안 보임)');
+    await rec(goalPop ? '압박 TEAM 목표 줄(인기)' : '압박 TEAM 목표 줄(인기 안 보임)');
     await closeRes(page);
     await dev(page, '압박: 대표 경고');
     await room('압박 대표 경고 톡', '.chat-room[data-room=ceo]');
@@ -594,14 +594,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '예보: ↓ (인기 평평)');
     await homeBack(page);
     await openRes(page); // 홈 A: 예보 꼬리표는 재화 시트의 목표 줄 옆
-    const tag = page.locator('.hm-sheet .fc-tag.fc-down');
+    const tag = page.locator('.pane-me .fc-tag.fc-down');
     if (!(await tag.count())) errs.push('예보: 재화 시트 인기 줄 옆에 ↓ 꼬리표가 안 보임');
-    await rec(await tag.count() ? '예보 재화 시트(↓ 꼬리표)' : '예보 재화 시트(꼬리표 안 보임)');
+    await rec(await tag.count() ? 'TEAM 예보(↓ 꼬리표)' : 'TEAM 예보(꼬리표 안 보임)');
     if (await tag.count()) {
       await tag.first().click(); await page.waitForTimeout(40);
       if (!(await page.locator('.fc-hint').count())) errs.push('예보: 꼬리표를 눌러도 도움말 한 줄이 안 열림');
-      await rec('예보 재화 시트(도움말 한 줄)');
-      const txt = await page.locator('.hm-sheet .fc').first().innerText();
+      await rec('TEAM 예보(도움말 한 줄)');
+      const txt = await page.locator('.pane-me .fc').first().innerText();
       if (/[0-9]|%/.test(txt)) errs.push(`예보: 꼬리표에 숫자 · 퍼센트 — ${txt}`);
     }
     await closeRes(page);
@@ -678,13 +678,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     {
       await homeBack(page);
       await rec('홈 A 주간표 날(스케줄 홈)');
-      const hero = await page.locator('.hm-hero').first().boundingBox();
+      const hero = await page.locator('.hm-hero,.ph-task').first().boundingBox();
       const goBox = await page.locator('.home-a .mainbtn').first().boundingBox();
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
-      for (const [sel, nm] of [['.hm-sheet .sband', '등급 · 멤버 점수'], ['.hm-sheet .hm-goal', '본업 평균 · 인기'], ['.hm-sheet [data-studio-meter]', '남은 분 · 기력']]) {
-        if (!(await page.locator(sel).count())) errs.push(`홈 A 재화 시트: ${nm}이 없음`);
+      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 기력']]) {
+        if (!(await page.locator(sel).count())) errs.push(`TEAM 재화와 능력치: ${nm}이 없음`);
       }
       await closeRes(page);
       await postFlow();
@@ -900,29 +900,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await page.locator('.home-a').count())) errs.push('홈 A: 홈 화면(.home-a)이 안 뜸');
     else {
       await rec('홈 A');
-      for (const [sel, nm] of [['.hm-head', '윗줄'], ['.hm-res', '재화 줄'], ['.hm-hero', '대표 사건'], ['.hm-slots', '오늘의 일정 두 칸'], ['.home-a .mainbtn', '아래 큰 버튼']]) if (!(await page.locator(sel).count())) errs.push(`홈 A: ${nm}(${sel})이 없음`);
       if (await page.locator('.home-a .home-title, .home-a .hero, .home-a .hero-m, .home-a .tbrief, .home-a .contacts').count()) errs.push('홈 A: 옛 로고 · 상시 연습실 · 브리핑 카드 · 연락 줄이 남아 있음');
-      if ((await page.locator('.hm-slot').count()) !== 2) errs.push('홈 A: 오늘의 일정 칸이 둘이 아님');
+      const photo=await page.locator('.photo-home').count();
+      for(const sel of (photo?['.ph-top','.ph-wallet','.ph-task','.ph-stamina','.ph-start']:['.hm-head','.hm-res','.hm-hero','.hm-slots','.home-a .mainbtn']))if(!await page.locator(sel).count())errs.push('홈 항목 누락 '+sel);
+      if(photo&&await page.locator('.ph-stamina span').count()!==4)errs.push('체력 누락');
+      if(!photo&&await page.locator('.hm-slot').count()!==2)errs.push('일정 누락');
       await inView('홈 A', '.home-a .mainbtn');
-      // 재화 · 능력치 시트(바텀시트 ①): 열기 → 숨김 값 이름 없음 → Esc로 닫으면 홈 그대로
-      await page.locator('[data-home-res]').click();
-      await page.waitForTimeout(80);
-      if (!(await page.locator('.hm-sheet [data-res-sheet]').count())) errs.push('홈 A: 재화 줄을 눌러도 시트가 안 열림');
-      else {
-        await rec('홈 A 재화 · 능력치 시트');
-        const inside = () => page.evaluate(() => !!document.activeElement?.closest('dialog.hm-sheet'));
-        if (!await inside()) errs.push('재화 시트 열 때 초점 누락');
-        for (const key of ['Shift+Tab','Tab']) {
-          await page.keyboard.press(key);
-          if (!await inside()) errs.push('재화 시트 밖으로 초점 이동 ' + key);
-        }
-        const hid = await page.evaluate(() => /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(document.querySelector('.hm-sheet')?.textContent ?? ''));
-        if (hid) errs.push('홈 A 재화 시트: 숨김 값 이름이 보임');
-        await page.keyboard.press('Escape');
-        await page.waitForTimeout(60);
-        if (await page.locator('.hm-sheet').count()) errs.push('홈 A 재화 시트: Esc로 안 닫힘');
-        if (!await page.locator('[data-home-res]:focus').count()) errs.push('재화 버튼 초점 복귀 누락');
-      }
+      await openRes(page);
+      await page.locator('.team-resources').waitFor();
+      await rec('TEAM 재화와 능력치');
+      if(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(await page.locator('.team-resources').innerText()))errs.push('숨김 값');
+      await closeRes(page);
+      if(!await page.locator('.home-a').isVisible())errs.push('TEAM 복귀 실패');
       // 소식 하나 열기 → 전체 화면 상세(메일 · PULSE) 또는 LINK 방 → 뒤로 = 원래 홈
       const news = page.locator('.hm-n');
       if (!(await news.count())) await rec('홈 A(소식 없음)');
@@ -943,7 +932,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           else { await rec(`홈 A ${kind} 소식 상세`); await inView('홈 A 상세', '.hm-detail .pickback'); await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(80); }
         }
         if (kind === 'link' || kind === 'mail' || kind === 'pulse') {
-          if (!(await page.locator('.home-a .hm-scroll').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
+          if (!(await page.locator('.home-a .hm-scroll,.photo-home').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
         }
       }
       // 대표 사건 · 일정 칸 → 전체 화면 · 뒤로
@@ -951,7 +940,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('[data-home-weekly]').click(); await page.waitForTimeout(80);
         await rec('홈 A 주간 일정(전체 화면)');
         await homeBack(page);
-        if (!(await page.locator('.home-a .hm-scroll').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
+        if (!(await page.locator('.home-a .hm-scroll,.photo-home').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
       }
       // 하단 LINK = 대화 목록(방 안에 있었어도 목록으로)
       await page.locator('.mtabs button', { hasText: 'LINK' }).click();
@@ -977,7 +966,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const full = await page.evaluate(() => { const c = document.querySelector('.lkc-sheet'), i = document.querySelector('.lkc-bg'); if (!c || !i) return false; const a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1; });
       if (!full) errs.push('프로필: 사진이 상세 영역 전체를 채우지 않음');
       for (const o of await page.evaluate(() => [...document.querySelectorAll('.lkc-acts button, .lkc-x, .lkc-plus')].map((e) => [e.className, Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)]))) if (o[1] + 0.5 < TAP) errs.push(`프로필: ${o[0]} ${Math.round(o[1])}px`);
-      await page.locator('[data-lk-plus]').click(); await page.waitForTimeout(60);
+      await page.locator('.lkc-more').waitFor(); await page.waitForTimeout(60);
       await rec('프로필 ＋(펼침)');
       const txt = await page.locator('.lkc').innerText();
       if (/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성|성공 확률|undefined|NaN/.test(txt)) errs.push('프로필: 숨김 값 이름 · 깨진 값이 보임');
@@ -1073,16 +1062,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await openNote(page);
   await page.waitForTimeout(60);
   // 홈은 인물별 기록, 장면 속은 대본과 업무를 바로 찾는 기존 수첩.
-  const people = page.locator('.pane-note .nb-people button');
+  const people = page.locator('.pane-note .person-pick option');
   const labels = await people.allTextContents();
-  if (labels[0] !== '전체' || labels.length < 4 || await people.locator('*').count())
-    errs.push('수첩 인물 탭은 전체와 이름만 표시해야 함');
-  await tap44('수첩 인물 탭');
-  await people.nth(1).click();
+  if (labels[0] !== '전체 멤버' || labels.length < 4 || await people.locator('*').count())
+    errs.push('수첩 인물 선택은 전체와 이름만 표시해야 함');
+  await tap44('수첩 인물 선택');
+  await page.locator('.person-pick').selectOption({index:1});
   if (await page.locator('.pane-note .nb-body h2').first().textContent() !== labels[1]+'의 기록')
     errs.push('수첩 선택한 멤버의 기록이 아님');
   await rec('인물별 수첩');
-  await people.first().click();
+  await page.locator('.person-pick').selectOption({index:0});
   await nbTab('업무');
   const nbTabs = await page.locator('.nb-tabs').filter({ hasText: '업무' }).first().locator('button').allInnerTexts();
   if (nbTabs.map((t) => t.trim().slice(0, 2)).join(',') !== '업무,멤버,관계,기록,대본') errs.push(`수첩 탭 순서가 다름: ${nbTabs.join(',')}`);
@@ -1291,13 +1280,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
-  if (await page.locator('[data-home-res]').count()) {
+  if (await page.locator('[data-home-res]:visible,.ph-wallet button:first-child:visible').first().count()) {
     await openRes(page);
-    await page.locator('.hm-sheet .sb-ct').click();
+    await page.locator('.pane-me .sb-ct').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();
-    if (await page.locator('[data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
+    if (await page.locator('dialog:visible [data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   }
   // 첫 접속 출석 창은 없앰(사용자 확정 2026-12-16): 예전 ?attendpop 주소로 열어도 창이 뜨지 않아야 함
