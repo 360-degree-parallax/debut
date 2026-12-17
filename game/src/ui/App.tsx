@@ -475,11 +475,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       </main>
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
-      {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
+      {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = tabLocked(t);
-          const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me') &&
+          const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
             <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>

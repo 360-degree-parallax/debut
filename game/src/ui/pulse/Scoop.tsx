@@ -36,11 +36,11 @@ function Status({a}:{a:Article}) {
     : inc.status==='expired' ? '시한 지남' : '대응 완료'}</span>;
 }
 
-export function ScoopList({articles, open, empty}:{articles:Article[];open:(id:string)=>void;empty:string}) {
+export function ScoopList({articles, open, empty,selected,compact}:{selected?:string;compact?:boolean;articles:Article[];open:(id:string)=>void;empty:string}) {
   if (!articles.length) return <p class="pu-empty">{empty}</p>;
   return <div class="sc-list">{articles.map((a,i)=>
-    <button key={a.message.id} data-scoop={a.message.id} class={'sc-story'+(i===0?' lead':'')} onClick={()=>open(a.message.id)}>
-      <Cover a={a}/>
+    <button key={a.message.id} data-scoop={a.message.id} aria-current={selected===a.message.id} class={'sc-story'+(i===0?' lead':'')} onClick={()=>open(a.message.id)}>
+      {!compact&&<Cover a={a}/>}
       <span class="sc-copy">
         <Meta a={a}/><strong>{a.title}</strong><Status a={a}/>
       </span>
@@ -57,9 +57,9 @@ export function ScoopDetail({a, children}:{a:Article;children:ComponentChildren}
       desk.current?.scrollIntoView({block:'start'});
       desk.current?.focus({preventScroll:true});
     }}><Status a={a}/><b>대응 보기 ↓</b></button>}
+    {a.body && <p class="sc-body">{a.body}</p>}
     <Cover a={a} detail/>
     <small class="sc-caption">자료 화면</small>
-    {a.body && <p class="sc-body">{a.body}</p>}
     {a.incident && <div class="sc-desk" ref={desk} tabIndex={-1}>
       <strong>매니저 기록</strong>
       {children}

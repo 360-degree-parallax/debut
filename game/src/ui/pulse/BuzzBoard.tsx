@@ -1,6 +1,6 @@
 import { buzzLines, saveBuzzLine, sourceName, type BuzzNote } from '../../core/buzzNotes';
 import { BuzzClip, publicClip } from '../PublicMotion';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { buzzBoard, hotView, readBuzz, trendsView } from '../../core/feed';
 import type { GameState } from '../../core/model';
 import { R } from '../../game';
@@ -72,16 +72,17 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
   </section>
 }
 
-export function BuzzBoard({s,run,selected,openPost}:Props & {selected?:string;openPost?:(id:string)=>void}) {
+export function BuzzBoard({s,run,selected,openPost,split,reset,expanded}:Props & {split?:boolean;reset?:()=>void;expanded?:boolean;selected?:string;openPost?:(id:string)=>void}) {
   const [local,setLocal]=useState<string>();
   const [filter,setFilter] = useState<'인기순'|'최신순'|'안 읽음'>('인기순');
   const [word,setWord] = useState('');
 
   const all = buzzBoard(s,R);
-  const trends = trendsView(s,R);
+  const ranked = trendsView(s,R);
+  const trends = split&&!ranked.length ? [...new Set(all.map(h=>h.tag).filter(Boolean))].map(word=>({word})) : ranked;
   const active = trends.find(t => t.word === word);
   const ranks = new Map(hotView(s,R).map((h,i)=>[h.id,i+1]));
-  const rows = all.filter(h => (!active || h.keywords.includes(active.word) || h.title.includes(active.word))
+  const rows = all.filter(h => (!active || (ranked.length ? h.keywords.includes(active.word) || h.title.includes(active.word) : h.tag===active.word))
     && (filter !== '안 읽음' || h.unread));
   if (filter === '인기순') rows.sort((a,b)=>(ranks.get(a.id) ?? Infinity)-(ranks.get(b.id) ?? Infinity));
   else rows.sort((a,b)=>b.at-a.at);
@@ -89,22 +90,27 @@ export function BuzzBoard({s,run,selected,openPost}:Props & {selected?:string;op
     (openPost??setLocal)(post.id);
     if (post.unread) run(x=>readBuzz(x,post.id));
   }
+  const current=all.find(h=>h.id===selected)??rows[0];
+  useEffect(()=>{
+    if(split&&expanded&&current&&!selected)open(current);
+  },[split,expanded]);
   if(local)return <BuzzDetail s={s} run={run} id={local} close={()=>setLocal(undefined)}/>;
-  return <section class="bz-board" aria-label="BUZZ 커뮤니티">
+  const board=<section class="bz-board" aria-label="BUZZ 커뮤니티">
     {trends.length>0 && <div class="bz-trends">
-      <h3><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M1 13L7 7L10 10L17 3M11 3H17V9" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>실시간 키워드</h3>
+      <h3><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M1 13L7 7L10 10L17 3M11 3H17V9" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>{ranked.length?'지금 뜨는 키워드':'게시글 태그'}</h3>
       <div class="bz-chips" data-noswipe>{trends.map((t,i)=>
-        <button key={t.word} aria-pressed={active===t} onClick={()=>setWord(active===t?'':t.word)}>
-          <b>{i+1}</b>{t.word}{active===t && ' ×'}
+        <button key={t.word} aria-pressed={active===t} onClick={()=>{reset?.();setWord(active===t?'':t.word)}}>
+          {ranked.length?<b>{i+1}</b>:'#'}{t.word}{active===t && ' ×'}
         </button>)}</div>
     </div>}
     <div class="bz-sort">
-      {(['인기순','최신순','안 읽음'] as const).map(k=><button key={k} aria-pressed={filter===k} onClick={()=>setFilter(k)}>{k}</button>)}
+      {(['인기순','최신순','안 읽음'] as const).map(k=><button key={k} aria-pressed={filter===k} onClick={()=>{reset?.();setFilter(k)}}>{k}</button>)}
       <span aria-live="polite">{rows.length}개</span>
     </div>
+    <div class="bz-rows">
     {rows.map(h=>{
       const rank = filter==='인기순' && !active && ranks.get(h.id);
-      return <button aria-current={selected===h.id} class="bz-post" data-buzz={h.id} key={h.id} onClick={()=>open(h)}>
+      return <button aria-current={(split?current?.id:selected)===h.id} class="bz-post" data-buzz={h.id} key={h.id} onClick={()=>open(h)}>
         <span class="bz-meta">{rank && <b class="bz-rank">HOT {rank}</b>}
           <span class={'bz-tag tag-'+h.tag}>{h.tag}</span><span>{h.when}</span>
           {h.unread && <i role="img" aria-label="안 읽음"/>}
@@ -117,5 +123,12 @@ export function BuzzBoard({s,run,selected,openPost}:Props & {selected?:string;op
       {(active || filter==='안 읽음') && <button onClick={()=>{setWord('');setFilter('인기순')}}>전체 글 보기</button>}</p>}
     {rows.length>0 && <p class="bz-note">최근 48시간 동안 팬들이 쓴 글이에요. 실제 상황과 다를 수 있어요.</p>}
 
+    </div>
   </section>;
+  if(!split)return board;
+  return <div class="read-pair">{board}
+    <div class="read-body" onClick={()=>{if(current?.unread)open(current)}}>
+      {current&&<BuzzDetail s={s} run={run} key={current.id} id={current.id} close={()=>reset?.()}/>}
+    </div>
+  </div>;
 }

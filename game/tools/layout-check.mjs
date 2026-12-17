@@ -1624,13 +1624,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(40);
     if (f !== '전체') await rec(`POST 메일함(${f})`);
   }
-  await page.locator('.po-ico').click();
+  if(await page.locator('.po-ico').isVisible()) await page.locator('.po-ico').click();
   await page.waitForTimeout(40);
   await page.locator('.po-search input').fill('없는낱말없는낱말');
   await page.waitForTimeout(40);
   if (await page.locator('.po-row').count()) errs.push('POST 검색: 없는 낱말인데 메일이 남음');
   await rec('POST 검색(결과 없음)');
-  await page.locator('.po-ico').click();
+  if(await page.locator('.po-ico').isVisible()) await page.locator('.po-ico').click();
+  else await page.locator('.po-search input').fill('');
   await page.waitForTimeout(40);
   let postOffer = page.locator('.po-row[data-state="need"][data-case^="h"]');
   for (let i = 0; i < 4 && !(await postOffer.count()); i++) { // 제안 메일이 있는 날까지 하루씩
@@ -1701,6 +1702,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await mail.count()) {
       uid = (await mail.getAttribute('data-case')).slice(3);
       await mail.click();
+      if(await page.locator('.mail-reader').isVisible()){
+        await rec('POST 검수 미리보기');
+        await page.locator('.mail-draft .po-btn').click();
+      }
       const review = page.locator('.wr[data-review]:visible');
       await review.waitFor();
       if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
