@@ -181,3 +181,36 @@
  & :is(.pr-stat b,.pr-grid strong,.pr-grid b) {color:var(--ra-ink)}
  & .pr-list button[aria-expanded=true] {background:var(--ra-wash)}
 }
+
+@media(min-width:600px) and (orientation:landscape){
+ .wrap.app.tab-today .scene.wf2:has(>.wf-night,>.result-wide),
+ .wrap.app.tab-today .wf-night {display:flex;flex-direction:column;min-height:0;flex:1;height:100%}
+ .wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid){
+   min-height:0;gap:4px;padding:0 6px;
+   & >.ra-header{min-height:32px}
+   & >.ra-header small{margin:0}
+   & >.ra-header .ra-tab:first-of-type{margin-left:auto}
+   & >.ra-header .ra-tab{background:transparent;border:0;min-height:34px}
+   & >.ra-grid{flex:1;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
+   & >.ra-grid>.ra-panel{display:flex;flex-direction:column;justify-content:space-around;padding:4px 10px;gap:0;overflow:auto}
+   & .ra-member{flex:1;font-size:clamp(12px,1.45vw,16px)}
+   & .ra-track i{background:linear-gradient(90deg,#7443d2,#aa87ff)}
+   & .ra-money{flex:1.65;min-height:45px}
+   & .ra-money>*{background:#f8f6ff;border-radius:9px;padding:4px 9px;min-height:44px}
+   & .ra-money b{font-size:clamp(16px,2.55vw,30px)}
+   & .ra-line{flex:1;min-height:30px;font-size:clamp(12px,1.4vw,16px)}
+   & >.ra-actions{padding:0;background:none;position:static}
+   & >.ra-actions .ra-finish-note{order:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   & >.ra-actions button{background:none;border:0;font-size:13px;color:#65577f;min-height:44px;padding:0 8px;box-shadow:none}
+   & >.ra-actions .ws-go.mainbtn.go{order:2;flex:none;width:148px;min-width:0;min-height:56px;background:linear-gradient(#ede6fc,#ede6fc) center/100% 34px no-repeat;color:#5833a5}
+ }
+}
+@media(min-width:600px) and (orientation:landscape) and (max-height:355px){
+ .wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid){
+   gap:1px;
+   & >.ra-header,& >.ra-header .ra-tab{min-height:28px;padding-block:0}
+   & >.ra-grid>.ra-panel{padding-block:0}
+   & .ra-money,& .ra-money>*{min-height:39px;padding-block:0}
+   & .ra-line{min-height:26px;padding:0}
+ }
+}

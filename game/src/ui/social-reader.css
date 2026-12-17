@@ -71,7 +71,8 @@
     & .po-top {margin:0;padding:0 var(--read-pad);height:51px;min-height:51px;box-sizing:border-box}
     & .po-top h1 {display:flex;align-items:center;gap:10px;color:var(--fl-violet)}
     & .po-top small {font-size:15px;color:var(--fl-plum)}
-    & .po-ico {display:none}
+    & .po-ico {display:grid;order:1;min-height:44px;min-width:44px}
+    & .read-toggle {order:2}
     & .mail-index {padding:0 10px}
     & .po-search {order:0;padding:3px 0 5px;border:0}
     & .po-search input {padding:0 9px;min-height:44px;height:44px;font-size:1em;border:var(--read-line);border-radius:8px}
@@ -102,4 +103,37 @@
     & .mail-draft>div {display:flex;gap:12px;align-items:center;background:#eeeafa;border-radius:12px;padding:10px;margin:12px 0;white-space:pre-wrap}
     & .mail-draft img {width:30%;max-height:150px;object-fit:contain}
   }
+}
+.offer-copy {display:contents}
+@media(min-width:600px) and (orientation:landscape){
+ .wrap.app.tab-mail main.tabbed .mail-reader {
+  & .po-scroll,& .offer-copy,& .po-list,& .mail-history {scrollbar-width:thin;scrollbar-color:#d1c7e7 transparent}
+  & :is(.po-scroll,.offer-copy,.po-list,.mail-history)::-webkit-scrollbar{width:4px;background:transparent}
+  & :is(.po-scroll,.offer-copy,.po-list,.mail-history)::-webkit-scrollbar-thumb{background:#d1c7e7;border-radius:9px}
+  & .po-scroll:has(.offer-copy){display:flex;flex-direction:column;padding:0}
+  & .po-scroll:has(.offer-copy)>:not(.offer-copy){flex:none}
+  & .po-facts{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 5px;padding:4px 0;border-bottom:var(--read-line)}
+  & .po-facts>div{gap:7px;padding:0;border:0}
+  & .po-facts :is(dd,dt){width:auto;margin:0;font-size:1em;color:var(--fl-violet)}
+  & .offer-copy{display:block;overflow:auto;flex:1;min-height:54px}
+  & .po-body{font-size:1em;line-height:1.6;margin:0}
+  & .mail-history{max-height:32dvh;overflow:auto}
+  & .mail-history summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  & .mail-history summary span{margin-left:auto;color:var(--fl-violet)}
+  & .po-foot:has(.mail-history){padding:0}
+  & .po-due{margin:0;font-size:.93em}
+  & .po-title{font-size:1.28em;margin:4px 0}
+ }
+}
+@media(min-width:600px) and (orientation:landscape){
+ .wrap.app.tab-mail main.tabbed .mail-reader .offer-copy {
+   & .po-sec {padding:3px 0;margin:4px 0 0}
+   & .po-sec h3 {display:inline;margin:0 9px 0 0}
+   & .po-note-line {display:inline;font-size:1em}
+   & .po-small {font-size:.91em;line-height:1.3;margin:2px 0}
+   & .po-money {display:flex;gap:12px;flex-wrap:wrap}
+   & .po-money>div {padding:0;gap:4px}
+   & .po-money :is(dd,dt) {font-size:.96em}
+ }
+ .wrap.app.tab-mail main.tabbed .mail-reader:not(.reading-full) .offer-copy .po-sec:has(.po-note-line) .po-small{display:none}
 }
