@@ -6,7 +6,7 @@ import {throughIntro} from './intro-check.mjs';
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
-// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
+// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음). CI는 844×390 그림을 layout-shots-844x390 아티팩트로 올린다.
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
@@ -1711,6 +1711,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await review.waitFor();
       if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
       await rec('POST 검수 원고');
+      // POST 검수도 PULSE와 같은 라이트 BX · 배치(2026-12-17). 고르면 PULSE 쪽 「고르기 전」 검사가 깨지므로 고르기 전 상태만 본다.
+      const pfit = await page.evaluate(() => {
+        const wr = document.querySelector('.wr[data-review]');
+        const L = wr.getBoundingClientRect();
+        const inside = (sel) => { const e = wr.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= Math.max(L.top, 0) - 1 && b.bottom <= Math.min(L.bottom, innerHeight) + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
+        const body = wr.querySelector('.wr-body');
+        return { light: wr.classList.contains('wr-light'), bg: getComputedStyle(wr).backgroundColor, photo: !!wr.querySelector('.wr-photo'),
+          text: inside('.wr-text'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'), scroll: body.scrollHeight - body.clientHeight };
+      });
+      if (!pfit.light || pfit.bg !== 'rgb(255, 255, 255)') errs.push('POST 검수: 라이트 면이 아님 ' + JSON.stringify(pfit));
+      if (!pfit.choices || !pfit.hold || !pfit.cta) errs.push('POST 검수: 처리 버튼이 화면 밖 ' + JSON.stringify(pfit));
+      if (w > h && w >= 800 && !pfit.photo && (!pfit.text || pfit.scroll > 1)) errs.push('POST 검수: 가로 한 화면에 원문이 안 들어감 ' + JSON.stringify(pfit));
       await review.locator('.wr-top button').first().click();
     } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
@@ -1739,6 +1751,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await choices.nth(0).click();
       await page.waitForTimeout(60);
       await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
+      // 라이트 BX · 한 화면(2026-12-17): 흰 면, 버튼 묶음은 늘 레이어 안. 가로 800px 이상에서 사진 없는 글은 원문 · 미리보기까지 스크롤 없이 보인다.
+      const fit = await page.evaluate(() => {
+        const L = document.querySelector('.pu-layer').getBoundingClientRect();
+        const inside = (sel) => { const e = document.querySelector('.pu-layer ' + sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= L.top - 1 && b.bottom <= L.bottom + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
+        const body = document.querySelector('.pu-layer .wr-body');
+        return { bg: getComputedStyle(document.querySelector('.pu-layer .wr')).backgroundColor, photo: !!document.querySelector('.pu-layer .wr-photo'),
+          text: inside('.wr-text'), preview: inside('.wr-preview'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'),
+          scroll: body.scrollHeight - body.clientHeight };
+      });
+      if (fit.bg !== 'rgb(255, 255, 255)') errs.push('멤버 글 검수: 라이트 면이 아님 ' + fit.bg);
+      if (!fit.choices || !fit.hold || !fit.cta) errs.push('멤버 글 검수: 처리 버튼이 레이어 밖 ' + JSON.stringify(fit));
+      if (w > h && w >= 800 && !fit.photo && (!fit.text || !fit.preview || fit.scroll > 1)) errs.push('멤버 글 검수: 가로 한 화면에 원문 · 미리보기가 안 들어감 ' + JSON.stringify(fit));
       if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
       if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
       const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();

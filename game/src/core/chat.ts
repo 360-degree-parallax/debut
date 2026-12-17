@@ -16,7 +16,7 @@ import { applyEvent } from './events';
 import { hasBlocking } from './incidents';
 import { CORE_SKILLS, type GameState, type Member, type SpeechId } from './model';
 import { featureOpen } from './opening';
-import { band3, stage } from './relations';
+import { band3, relScore, stage } from './relations';
 import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
@@ -215,7 +215,7 @@ export function typingMs(st: GameState, id: string, R: Rules): number {
   const rel = st.rel.mgr[id];
   if (!rel) return T.baseMs;
   const lv = st.chat?.warn[id]?.lv ?? 0;
-  return Math.max(T.minMs, T.baseMs + T.perStage * stage(rel, R.stageWidth) + T.perWarn * lv);
+  return Math.max(T.minMs, T.baseMs + T.perStage * stage(rel, R) + T.perWarn * lv);
 }
 
 function variant(v: Variants, style: Style, seed: string): string {
@@ -276,7 +276,7 @@ function memberCond(st: GameState, m: Member, c: Cond | undefined, R: Rules, ctx
   if (c.guard && guardBand(rel.guard, R) !== c.guard) return null;
   if (c.rapport && (rel.high?.rapport ?? false) !== (c.rapport === 'high')) return null;
   if (c.chemi && (rel.high?.chemi ?? false) !== (c.chemi === 'high')) return null;
-  if (c.stage !== undefined && stage(rel, R.stageWidth) < c.stage) return null;
+  if (c.stage !== undefined && stage(rel, R) < c.stage) return null;
   if (c.mem && !st.memories.some((x) => x.owner === m.id && x.tag === c.mem && (x.status === 'active' || x.status === 'unresolved'))) return null;
   if (c.slot && ctx.slotGrade?.[m.id] !== c.slot) return null;
   if (c.period && (c.period === 'post') !== isPost(st)) return null;
@@ -1125,15 +1125,11 @@ function profileNow(st: GameState, m: Member, R: Rules): { status: string; photo
   return { status: pickOf(pool, `${m.id}:${pool}:${wk}`, m.id), photo: photoOf(pool, `${m.id}:${wk}`), arc: false };
 }
 
-/** 관계 세 값 → 점수(0~100): (호감도 + 신뢰도 + (100 − 경계심)) / 3. 값은 화면에 안 냄 — 단계만 */
-export function relScore(rel: { chemi: number; rapport: number; guard: number }): number {
-  return (rel.chemi + rel.rapport + (100 - rel.guard)) / 3;
-}
-/** 관계 단계 번호(0 ~ cuts.length). 경계 값 이상이면 한 단계씩 오름. 모르는 사람(관계 없음)은 0 */
-export function relStageOf(rel: { chemi: number; rapport: number; guard: number } | undefined, R: Rules): number {
-  if (!rel) return 0;
-  const sc = relScore(rel);
-  return C(R).relStage.cuts.filter((c) => sc >= c).length;
+/** 관계 세 값 → 점수(0~100). 식은 relations.relScore 하나(DEC-176) */
+export { relScore };
+/** 관계 단계 번호(0 ~ cuts.length) — relations.stage와 같은 값(DEC-176). 모르는 사람(관계 없음)은 0 */
+export function relStageOf(rel: { chemi: number; rapport: number; guard: number; stage?: number } | undefined, R: Rules): number {
+  return rel ? stage(rel, R) : 0;
 }
 /** 이 멤버의 지금 관계 단계 번호 */
 export const stageOfMember = (st: GameState, id: string, R: Rules): number => relStageOf(st.rel.mgr[id], R);

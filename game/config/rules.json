@@ -114,11 +114,6 @@
       "status": "가안",
       "source": "con-05-relations-bands.md — 이탈 · 고민 · 유보 · 잔류 · 정착(이름은 DEC-071 확정)"
     },
-    "stageWidth": {
-      "value": 20,
-      "status": "가안",
-      "source": "DEC-056 식 S=clamp((라포+케미-가드)/2), 단계 0~4. 경계 20 폭은 bands.md 가안"
-    },
     "tags": {
       "value": {
         "reliance": {
@@ -1681,9 +1676,9 @@
       "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 A — 지난 상태 메시지 기록 최대 줄 수(저장 크기)"
     },
     "relStage": {
-      "value": { "cuts": [45, 55, 65, 75] },
+      "value": { "cuts": [45, 55, 65, 75], "downMargin": 3 },
       "status": "가안",
-      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 B — 관계 5단계 경계. 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3 (시작값 40 · 50 · 35 → 약 52 = 첫 단계). 단계가 오르면 프로필 바뀜. DEC-154: 시작값을 약 10 낮춰 경계도 10씩 내림(오르는 속도 · 시작 단계는 그대로, 준희만 1단계에서 시작) 고리가 켜짐"
+      "source": "game/docs/plans/link-home-profile-2026-12-13.md §4 B — 관계 5단계 경계. 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3. DEC-154: 시작값을 약 10 낮춰 경계도 10씩 내림(준희만 1단계에서 시작). DEC-176: 게임 전체가 쓰는 관계 단계는 이 식 하나(옛 relations.stageWidth 식 폐지). 내려갈 때는 지금 단계의 경계보다 downMargin(3점) 넘게 떨어져야 내려감 — 경계에서 단계가 오락가락하지 않게"
     }
   },
   "activity": {
@@ -3319,15 +3314,8 @@
     }
   },
   "linkVoice": {
-    "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님)",
+    "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님). DEC-176: 관계 단계로 말높이 · 호칭을 바꾸지 않음 — 처음부터 끝까지 매니저님 · 해요체, 플레이어가 호칭 · 반말을 따로 허용한 멤버만 바뀜",
     "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-character-bible.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
-    "privateMinStage": { "value": 2, "status": "가안", "source": "§07 현재 구현과 관계 조건 — 사적 호칭 후보는 관계 단계 2 이상. 단계 값은 기획안, 크기 미정" },
-    "thirdMinStage": { "value": 3, "status": "가안", "source": "사용자 2026-12-14 — 다른 사람에게 매니저를 「우리 매니저(님)」처럼 말하는 것은 관계 3단계부터(사적 호칭 문턱 privateMinStage와 따로)" },
-    "weightStage": { "value": 4, "status": "확정", "source": "§07 AI 호칭 사용 비중 — 최고 친밀도에서 사적 호칭을 허용한 여성 매니저 기준 초기값" },
-    "familiar": {
-      "value": { "T02": "매니저님", "T01": "매니저님", "T03": "맨님", "T20": "매니저님" },
-      "status": "확정", "source": "§07 매니저를 부르는 네 사람 · 익숙해지면 열. 도하의 맨님은 LINK 글에서만"
-    },
     "addressWeights": {
       "value": {
         "T02": [
@@ -3352,7 +3340,7 @@
           { "text": "누님", "w": 15, "when": ["plea"] }
         ]
       },
-      "status": "확정", "source": "§07 AI 호칭 사용 비중 · 확정 초기값(표 그대로). 조건 밖 후보는 빼고 남은 것끼리 다시 맞춤. 다른 성별 매니저의 세부 비중은 미확정"
+      "status": "확정", "source": "§07 AI 호칭 사용 비중 · 확정 초기값(표 그대로). 조건 밖 후보는 빼고 남은 것끼리 다시 맞춤. 다른 성별 매니저의 세부 비중은 미확정. DEC-176: 관계 단계와 무관하게, 플레이어가 사적 호칭을 허용한 여성 매니저에게만 적용"
     },
     "third": {
       "value": {
@@ -3361,7 +3349,7 @@
         "T03": { "text": "저희 맨님", "kin": true },
         "T20": { "text": "우리 누나", "kin": true }
       },
-      "status": "확정", "source": "§07 매니저를 부르는 네 사람 · 다른 사람에게 말할 때 열. kin = 사적 호칭 허용이 있어야 쓰는 말"
+      "status": "확정", "source": "§07 매니저를 부르는 네 사람 · 다른 사람에게 말할 때 열. DEC-176: 관계 단계로 열지 않고, 플레이어가 호칭을 허용한 멤버만 씀(kin이면 허용 범위 안에서만). kin = 사적 호칭 허용 범위(회사 밖만 등)를 그대로 따르는 말"
     },
     "toOlder": {
       "value": {

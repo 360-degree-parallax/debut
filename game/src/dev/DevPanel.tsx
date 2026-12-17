@@ -137,7 +137,7 @@ export function DevPanel(p: {
               <tr key={m.id}>
                 <td>{m.name}</td>
                 <td>{f1(r.rapport)} · {f1(r.chemi)} · {f1(r.guard)} {r.heart === null ? '(하트 비활성)' : ''}</td>
-                <td>{mgrType(r)} / 가드 {band3(r.guard, R.guardCrackBands)} / 단계 {stage(r, R.stageWidth)}</td>
+                <td>{mgrType(r)} / 가드 {band3(r.guard, R.guardCrackBands)} / 단계 {stage(r, R)}</td>
                 <td>{f1(s.rel.loyal[m.id] ?? 0)} {loyalStep(s.rel.loyal[m.id] ?? 0, R.loyalBands)}</td>
                 <td>{m.potential.size} {m.potential.lean.map((k) => SKILL_LABEL[k]).join('+') || '올라운더'}</td>
                 <td>{m.sense}</td>
