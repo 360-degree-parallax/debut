@@ -31,7 +31,8 @@ import {
 import { TutorialLock } from './TutorialLock';
 import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
 import { LeafCard, NoteList, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
-import { useTabs } from './kit';
+import {dueToday,knownSources} from '../core/book-pages';
+import {scraps} from './pulse/Stories';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
 import './notebook.css';
@@ -116,12 +117,6 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
   const [person, selectPerson] = useState('');
   const [utility, openUtility] = useState<'save' | 'settings' | null>(null);
   const active = s.members.some(m => m.id === person) ? person : '';
-  const people = useTabs(['', ...s.members.map(m => m.id)], active, id => {
-    openUtility(null);
-    selectPerson(id);
-    setPick(null);
-    setTab('rec');
-  });
   useEffect(() => {
     if (scene) return;
     openUtility(null);
@@ -139,24 +134,24 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
         <header class="bk-title">
           {backHome && <button onClick={backHome} aria-label="수첩 닫기">‹</button>}
           <b>수첩</b>
+          <select class="person-pick" aria-label="인물별 기록" value={active} onChange={e=>{selectPerson(e.currentTarget.value);openUtility(null);setPick(null);setTab('rec')}}>
+            <option value="">전체 멤버</option>
+            {s.members.map(m=><option value={m.id} key={m.id}>{m.name}</option>)}
+          </select>
           <div class="nb-tools">
             {load && <button aria-pressed={utility==='save'} onClick={()=>openUtility(utility==='save'?null:'save')}>저장 관리</button>}
             <button aria-pressed={utility==='settings'} onClick={()=>openUtility(utility==='settings'?null:'settings')}>설정</button>
           </div>
         </header>
-        <nav class="nb-tabs nb-people" role="tablist" aria-label="인물별 기록">
-          <button {...people.button('')} class={!active?'on':''}>전체</button>
-          {s.members.map(m=><button key={m.id} {...people.button(m.id)} class={active===m.id?'on':''}>{m.name}</button>)}
-        </nav>
       </>}
       {utility ? <div class="nb-body" key={utility}>
         {utility==='save' && load ? <SaveBox s={s} load={load}/> : <ThemeSwitch/>}
-      </div> : active ? <div class="nb-body" key={active} {...people.panel()}>
+      </div> : active ? <div class="nb-body" key={active}>
         <h2>{s.members.find(m=>m.id===active)?.name}의 기록</h2>
         <SharedScenes s={s} pair={active}/>
         <NoteList s={s} id={active}/>
         <MemberHistory s={s} id={active}/>
-      </div> : <div class="nb-index" {...(scene ? {} : people.panel())}>
+      </div> : <div class="nb-index">
       <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
@@ -169,7 +164,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
         {tab === 'task' && <TaskTab key={want?.n} month={want?.month} work={want?.work} run={ro?undefined:run} openWeek={openWeek} s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
-        {tab === 'rec' && <>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}<RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} /></>}
+        {tab === 'rec' && <RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} open={scene?undefined:openPost} archive={<>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}</>}/>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
       </div>}
@@ -493,22 +488,32 @@ function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () =
     </div>
   );
 }
-type RecFilter = 'all' | 'open' | 'done' | 'keywords';
-function RecordsTab({ s,run,openWeek }: { s: GameState;run?:Run;openWeek?:()=>void }) {
-  const [f, setF] = useState<RecFilter>('all');
+type RecFilter = 'all' | 'open' | 'done' | 'keywords' | 'scraps' | 'archive';
+function RecordsTab({ s,run,openWeek,archive,open }: { archive:import("preact").ComponentChildren;open?:(id:string)=>void; s: GameState;run?:Run;openWeek?:()=>void }) {
+  const [f, setF] = useState<RecFilter>('open');
   const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
   const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
   const all = recordRows(s);
   const rows = all.filter((r) => f === 'all' || r.state === f);
-  const FILTERS: [RecFilter, string][] = [['all', '전체'], ['open', '미해결'], ['done', '해결'],['keywords','키워드']];
+  const due=dueToday(s,R);
+  const FILTERS: [RecFilter,string,number?][] = [
+    ['open','미해결',due.length+all.filter(r=>r.state==='open').length],
+    ['done','해결',all.filter(r=>r.state==='done').length],
+    ['keywords','키워드',knownSources(s).length],
+    ['scraps','스크랩',scraps(s).length+(s.feed?.buzzNotes?.length??0)],
+    ['all','전체 기록'],['archive','우리의 2년']
+  ];
   return (
-    <>
+    <div class="rec-desk">
       <div class="nb-seg" role="tablist" aria-label="기록 거르기">
-        {FILTERS.map(([k, label]) => <button key={k} role="tab" aria-selected={f === k} class={f === k ? 'on' : ''} onClick={() => setF(k)}>{label}</button>)}
+        {FILTERS.map(([k,label,count])=><button key={k} role="tab" aria-label={label} aria-selected={f===k} class={f===k?'on':''} onClick={()=>setF(k)}>{label}<span>{count}</span></button>)}
       </div>
-      {(f==='all'||f==='keywords')&&<Sources s={s} openWeek={openWeek} run={run} all={f==='keywords'} onAll={()=>setF('keywords')}/>}
-      {f!=='keywords'&&<>
-      {rows.length === 0 ? <p class="muted">{nbText('records', 'empty')}</p> : (
+      <div class="rec-page" key={f}>
+      {f==='archive'&&archive}
+      {(f==='keywords'||f==='scraps')&&<Sources s={s} openWeek={openWeek} run={run} all only={f}/>}
+      {(f==='all'||f==='open')&&due.map(x=><button key={x.id} class="rec-due" disabled={!open} onClick={()=>open?.(x.id)}>{x.title}<small>오늘 마감　·　{x.id.startsWith('rv:')?'PULSE':'POST'} ›</small></button>)}
+      {(f==='open'||f==='done'||f==='all')&&<>
+      {rows.length === 0 ? (f==='open'||f==='all')&&due.length?null:<p class="muted">{f==='open'?'지금 처리할 일이 없어요.':nbText('records', 'empty')}</p> : (
         <ul class="nb-recs">
           {rows.map((r,i) => (
             <li key={r.key} class={`nb-rec ${r.kind}`}>
@@ -526,8 +531,8 @@ function RecordsTab({ s,run,openWeek }: { s: GameState;run?:Run;openWeek?:()=>vo
           ))}
         </ul>
       )}
-      <HeardNotes s={s} />
-      <FeedNotes s={s} /></>}
-    </>
+      {f==='all'&&<><HeardNotes s={s} /><FeedNotes s={s} /></>}</>}
+      </div>
+    </div>
   );
 }

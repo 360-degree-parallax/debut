@@ -15,6 +15,8 @@ import {Sheet} from './kit';
 import {solo} from './home-room';
 import type {SchedSlot} from './home-view';
 import './photo-home.css';
+import './home-a.css';
+import {galleryItems,homePhoto,setHomePhoto,syncGallery} from './gallery-defs';
 
 const actors=['T01','T02','T20','T03'] as const;
 type Actor=typeof actors[number];
@@ -33,49 +35,62 @@ function Icon({id}:{id:keyof typeof paths}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[id]}/></svg>
 }
 
-type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;note:()=>void;overview:()=>void;proceed:()=>void;label:string;disabled?:boolean;alert:boolean};
-export function PhotoHome({s,slots,weekly,note,overview,proceed,label,disabled,alert}:Props){
+type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;note:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;urgent?:{label:string;open:()=>void};proceed:()=>void;label:string;disabled?:boolean;};
+export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,disabled}:Props){
   const [room,setRoom]=useState(readRoom);
   const [actor,pick]=useState<Actor|null>(null);
   const wallet=useWallet();
+  const [choosing,setChoosing]=useState(false);
+  const [broken,markBroken]=useState('');
+  const photo=homePhoto(s);
+  const current=slots.find(x=>x.title && x.slot===(s.minute<720?'am':'pm'))??slots.find(x=>x.title);
+  const pictures=choosing?galleryItems(s):[];
   const member=s.members.find(x=>x.id===actor);
   const name=(id:Actor)=>s.members.find(x=>x.id===id)!.name;
   const clock=[Math.floor(s.minute/60),s.minute%60].map(v=>String(v).padStart(2,'0')).join(':');
   const day='월화수목금토일'[weekday(s.day,calOf(s,F))];
   // 배포 빌드의 CSS는 assets/ 안에 있으므로 문서 위치를 기준으로 경로를 확정한다.
-  const location=new URL(portraitUrl(room?'studio/day.webp':'first-takes/T20.webp'),document.baseURI).href;
+  const location=new URL(portraitUrl(room?'studio/day.webp':broken===photo.id?'art/story/w1-10.webp':photo.image),document.baseURI).href;
   function toggle(){
     setRoom(!room);
     try{localStorage.setItem(modeKey,room?'0':'1')}catch{/* 저장 제한 환경에서도 현재 화면 전환 */}
   }
   return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':'url("'+location+'")'}}>
     <div class="ph-top">
-      <button class="ph-glass ph-date" onClick={overview}><b>{clock}</b>{day}요일　·　연습실 <Icon id="go"/></button>
+      <div class="ph-date"><b>{clock}</b> {day}요일 · 연습실　<small>{weekTitle(s)}</small></div>
       <div class="ph-glass ph-wallet">
         <button aria-label="회사 자금과 자원" onClick={()=>requestShell('resources')}><Icon id="wallet"/>₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</button>
         <VigorChip/>
         <button aria-label="대화권" onClick={()=>requestMePage('tickets')}><Icon id="ticket"/>{chatTotal(wallet)}장</button>
       </div>
+      <button class="ph-switch" onClick={toggle}>{room?'사진 보기':'연습실 보기'}</button>
+      <button class="ph-glass ph-change" onClick={()=>{run(x=>syncGallery(x));setChoosing(true)}}>사진 변경</button>
       <button class="ph-glass ph-icon" aria-label="출석 보상" onClick={()=>requestMePage('attend')}>
         <GiftIcon/>{rewardAlertsOn(s)&&attendBadge(wallet)&&<i/>}
       </button>
       <button class="ph-glass ph-icon" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><Icon id="menu"/></button>
     </div>
-    <div class="ph-row">
-      <button class="ph-ink ph-goal" onClick={overview}><b>{s.group.name||'우리 팀'}</b><span>{weekTitle(s)}　·　{slots.find(x=>x.title)?.title||'오늘의 업무'}</span>{alert&&<i/>}<Icon id="go"/></button>
-      <button class="ph-ink ph-switch" onClick={toggle}>{room?'인물 보기':'연습실 보기'}</button>
-    </div>
+    {!room&&<img hidden src={location} alt="" onError={()=>markBroken(photo.id)}/>}
     {room?<div class="ph-cast">{actors.map(id=>
       <button key={id} onClick={()=>pick(id)} data-id={id}>
         <span>{name(id)}</span>
         <picture><source media="(prefers-reduced-motion: reduce)" srcSet={portraitUrl(bodyStillPath(id))}/>
           <img src={portraitUrl(bodyMotionPath(id,'idle'))} alt=""/></picture>
-      </button>)}</div>:<>
-      <button class="ph-hello" onClick={()=>pick('T20')}><small>{name('T20')}</small>{solo(s,'T20',R)[1]}</button>
-      <strong class="ph-caption">JUNHEE</strong>
-    </>}
+      </button>)}</div>:null}
+    <div class="photo-brief">
+      <div class="ph-task"><b>{current?.title||'오늘의 업무'}</b>　{current?.who}　{current?.focus}</div>
+      <div class="ph-stamina">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<i style={{width:Math.max(0,Math.min(100,m.state.stamina))+'%'}}/></span>)}</div>
+      {urgent&&<button onClick={urgent.open}>{urgent.label}　›</button>}
+    </div>
+    {choosing&&<Sheet class="ph-album" label="HOME 사진 변경" onDismiss={()=>setChoosing(false)}>
+      <header><b>LINK 사진첩　·　HOME 사진 변경</b><button onClick={()=>setChoosing(false)}>닫기</button></header>
+      {!pictures.length&&<p>첫 합동 연습을 마치면 단체 사진을 소장할 수 있어요.</p>}
+      <div>{pictures.map(it=><button key={it.id} aria-pressed={it.id===photo.id} onClick={()=>{
+        run(x=>setHomePhoto(x,it.id));markBroken('');if(room)toggle();setChoosing(false);
+      }}><img loading="lazy" alt="" src={portraitUrl(it.image)}/>{it.title}<small>{it.id===photo.id?'✓ HOME 사용 중':'HOME으로 지정'}</small></button>)}</div>
+    </Sheet>}
     <div class="ph-dock">
-      <div class="ph-glass"><button data-home-weekly onClick={weekly}><Icon id="week"/>주간표</button><button onClick={note}><Icon id="note"/>수첩</button></div>
+      <div class="ph-glass"><button onClick={month}>월간 목표</button><button data-home-weekly onClick={weekly}><Icon id="week"/>주간표</button><button onClick={note}><Icon id="note"/>수첩</button></div>
       <button class="ph-start mainbtn go" disabled={disabled} onClick={proceed}>{label}<Icon id="arrow"/></button>
     </div>
     {member&&actor&&<Sheet class="ph-sheet" label={member.name} onDismiss={()=>pick(null)}>

@@ -3,7 +3,7 @@
 // 최초 시점과 하트만 GameState.gallery에 둠. 아직 못 만난 인물의 그림은 얻은 것이 아니라 목록에 없음.
 import { absNow, arrived, roomName } from '../core/chat';
 import { RECORD_PHOTO } from '../core/first-takes';
-import { acquire } from '../core/gallery';
+import { acquire, GROUP_SHOT, restorePractice } from '../core/gallery';
 import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
 import { photos } from './link-frames';
@@ -21,6 +21,7 @@ const SRC = { photo: '받은 사진', hobby: '취미 사진', party: '깜짝 생
 const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_window: 'bus', mem_rest: 'tea' };
 
 export const GALLERY: GalleryDef[] = [
+  {id:GROUP_SHOT,image:'art/story/w1-10.webp',who:'단체',title:'첫 합동 연습',source:'스토리',group:true},
   {id:RECORD_PHOTO,image:'first-takes/T01.webp',who:'T01',title:'첫 녹음',source:'스토리',group:false},
   ...(Object.entries(TPL_LIVE).flatMap(([tpl, key]) => M.map((m) => ({ id: `live:${key}:${m}`, image: live(key), who: m, title: photos[key][0], source: SRC.photo, group: false, tpl })))),
   ...M.map((m) => ({ id: `live:${m}`, image: live(m), who: m, title: photos[m][0], source: SRC.photo, group: false })),
@@ -47,7 +48,7 @@ const castMet = (st: GameState, who: string): boolean => (st.chat?.threads ?? []
 
 /** 지금까지 받은 것을 사진첩에 얻음으로 기록(최초 시점 유지). 새로 얻은 수를 돌려줌. 화면이 사진첩을 열 때 부름. */
 export function syncGallery(st: GameState): number {
-  let n = 0;
+  let n = Number(restorePractice(st));
   const now = absNow(st);
   for (const t of st.chat?.threads ?? []) {
     if (!arrived(st, t) || t.room === 'junk') continue;
@@ -80,4 +81,16 @@ export function galleryItems(st: GameState, f: GalleryFilter = { kind: 'all' }):
   }
   out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   return out.filter((x) => f.kind === 'all' || (f.kind === 'who' ? x.who === f.who : f.kind === 'group' ? x.group : x.heart));
+}
+
+export function homePhoto(s:GameState){
+  const chosen=Object.keys(s.gallery??{}).find(id=>s.gallery?.[id]?.home&&BY_ID.has(id));
+  return BY_ID.get(chosen??GROUP_SHOT)!;
+}
+export function setHomePhoto(s:GameState,id:string){
+  const entry=s.gallery?.[id];
+  if(!entry||!BY_ID.has(id))return false;
+  for(const it of Object.values(s.gallery!))delete it.home;
+  entry.home=true;
+  return true;
 }

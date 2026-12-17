@@ -19,3 +19,17 @@ export function toggleHeart(st: GameState, id: string): boolean {
 }
 
 export const hasHeart = (st: GameState, id: string): boolean => !!st.gallery?.[id]?.heart;
+
+export const GROUP_SHOT='story:first-team';
+export function collectPractice(s:GameState,task:string,at:number){
+  if(!['train_team4','practice_group'].includes(task) ||
+    !['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))return false;
+  return acquire(s,GROUP_SHOT,at);
+}
+export function restorePractice(s:GameState){
+  if(s.gallery?.[GROUP_SHOT])return false;
+  const receipt=s.studio?.receipts.find(r=>['train_team4','practice_group'].includes(r.task));
+  const take=Object.values(s.firstTakes??{}).map(x=>x.practice).find(x=>x && ['train_team4','practice_group'].includes(x.task));
+  if(take)return collectPractice(s,take.task,take.day*1440+take.minute);
+  return !!receipt && collectPractice(s,receipt.task,receipt.day*1440);
+}

@@ -93,14 +93,15 @@ export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
       </button></li>)}</ul>
   </div>
 }
-export function Sources({s,all=false,onAll,run,openWeek}:{s:GameState;openWeek?:()=>void;run?:(f:(s:GameState)=>void)=>void;all?:boolean;onAll?:()=>void}){
-  const list=knownSources(s);
-  const history=all?reviewHistory(s):[];
-  const notes=all?buzzRecords(s,R):[];
-  const saved=all?scraps(s):[];
-  const endings=s.endingRecords??[];
+export function Sources({s,all=false,onAll,run,openWeek,only}:{only?:"keywords"|"scraps";s:GameState;openWeek?:()=>void;run?:(f:(s:GameState)=>void)=>void;all?:boolean;onAll?:()=>void}){
+  const list=only==='scraps'?[]:knownSources(s);
+  const history=all&&only!=='scraps'?reviewHistory(s):[];
+  const notes=all&&only!=='keywords'?buzzRecords(s,R):[];
+  const saved=all&&only!=='keywords'?scraps(s):[];
+  const endings=only==='scraps'?[]:s.endingRecords??[];
+  if(only==='scraps'&&!notes.length&&!saved.length)return <p>스크랩한 글이 없어요.</p>;
   if(!endings.length && !list.length && !history.length && !saved.length && !s.feed?.buzzNotes?.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
-  return <article class="bk-paper"><header><b>수첩 키워드　<em>{list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+  return <article class="bk-paper"><header><b>{only==='scraps'?'스크랩':'수첩 키워드'}　<em>{only==='scraps'?notes.length+saved.length:list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
     {!all && !!s.feed?.buzzNotes?.length && <p>BUZZ 스크랩　{s.feed.buzzNotes.length}건</p>}
     {notes.length>0&&<><h3>BUZZ 스크랩</h3>{notes.map(({note,post,clip,expired})=>
       <details key={note.id+'-'+note.line}>

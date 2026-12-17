@@ -5,7 +5,7 @@ import { CHAT } from '../core/chat';
 import { toggleHeart } from '../core/gallery';
 import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
-import { galleryItems, syncGallery, type GalleryFilter, type GalleryItem } from './gallery-defs';
+import { homePhoto, setHomePhoto, galleryItems, syncGallery, type GalleryFilter, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -28,7 +28,7 @@ export function LinkGalleryTab({ s, run }: { s: GameState; run: Run }) {
   const start = useRef<{ x: number; id: number } | null>(null);
   const all = galleryItems(s);
   const items = galleryItems(s, filter);
-  const people = [...new Map(all.map((x) => [x.who, x.name])).entries()];
+  const people = [...new Map(all.filter(x=>x.who!=='단체').map((x) => [x.who, x.name])).entries()];
   const hasGroup = all.some((x) => x.group);
   const n = items.length;
   const at = Math.min(index, Math.max(0, n - 1));
@@ -65,6 +65,7 @@ export function LinkGalleryTab({ s, run }: { s: GameState; run: Run }) {
   return (
     <div class="gl" data-lk-list="gallery">
       <div class="gl-filters" role="group" aria-label="사진첩 필터">
+        {cur && <button class="gl-chip" disabled={failed.has(cur.id)} aria-pressed={homePhoto(s).id===cur.id} onClick={()=>{run(x=>setHomePhoto(x,cur.id));try{localStorage.setItem('debut.home.room','0')}catch{/* 저장 제한 환경 */}}}>{homePhoto(s).id===cur.id?'✓ HOME 사용 중':'HOME으로 지정'}</button>}
         <button class="gl-chip" data-gl-filter="all" aria-pressed={filter.kind==='all'} onClick={()=>pick({kind:'all'})}>{UI.galleryAll}</button>
         <select class="gl-chip" aria-label="인물 필터" value={groupValue} onChange={e=>{
           const who=e.currentTarget.value;
