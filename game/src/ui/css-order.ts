@@ -95,3 +95,4 @@ import './photo-home.css';
 import './store03.css';
 import './social-wide.css';
 import './team-board.css';
+import './social-reader.css';
