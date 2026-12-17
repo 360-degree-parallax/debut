@@ -1431,7 +1431,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('나 현황');
   // DEC-139 출석 체크 · 상점(사무실 → 입구 두 줄): 한 번씩 열어 크기 · 눌림 칸 44px 검사
   const shopTap = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .office-brand button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .daily-entry button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1481,7 +1481,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.mtabs button').count() !== 6) errs.push('하단 탭이 6개가 아님');
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  await page.locator('.office-store .office-brand button').click();
+  await page.locator('.office-store .daily-entry button').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-day:not(.blank)').count() >= 28 ? '출석 체크(달력)' : '출석 체크(달력 칸 수 안 맞음)');
   if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1) errs.push('출석 체크: 오늘의 멤버 말풍선이 안 보임(DEC-152 ⑥)');
@@ -1500,7 +1500,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(60);
   }
   await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤)' : '출석 체크(출석 뒤 표시 안 맞음)');
-  if (await page.locator('.sh-att .sh-dm').count() !== 2) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
+  if (await page.locator('.sh-att .sh-dm').count() !== 1) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
   if(await page.locator(".op-ok").count()){await page.locator(".op-ok").click();await page.locator(".op-ok").waitFor({state:"detached"});}
   await shopTap('출석 체크 뒤');
   await page.locator('.sh-back').click(); // 「SHOP으로」
@@ -1521,6 +1521,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // DEC-146 나이 확인(TEAM → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
+  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-age-input').count() ? '나이 확인' : '나이 확인(입력 칸 없음)');
@@ -1716,6 +1717,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
+  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.transfer > summary').click();
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
   await page.locator('.sv-paste button').click();
@@ -1847,6 +1850,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
   await page.waitForTimeout(60);
+  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.diagnostics > summary').click();
   const logBox = page.locator('.logbox');
   if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');
   else {

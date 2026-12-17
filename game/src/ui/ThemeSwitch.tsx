@@ -12,7 +12,7 @@ import logUi from '../../data/script-log-ui.json';
 const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
 const RESULT_LABEL = logUi.resultSetting; // 「(자리글)」 → Codex
 
-export function ThemeSwitch() {
+export function ThemeSwitch({audio=true}:{audio?:boolean}) {
   const [typing, setTyping] = useState(() => readTyping());
   const [still, setStill] = useState(() => readStillArt());
   const [resultLine, setResultLine] = useState(() => readResultLines());
@@ -21,68 +21,25 @@ export function ThemeSwitch() {
   const [vib, setVib] = useState(() => hapticOn());
   const [bgm, setBgmState] = useState(() => bgmOn());
   const [bvol, setBvol] = useState(() => bgmVol());
-  return (
-    <section class="themebox">
-      <div class="theme-row" role="radiogroup" aria-label="대화 타이핑 효과">
-        <span class="theme-label">대화 타이핑 효과</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={typing === v} class={typing === v ? 'on' : ''} onClick={() => { saveTyping(v); setTyping(v); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row" role="radiogroup" aria-label={STILL_LABEL}>
-        <span class="theme-label">{STILL_LABEL}</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={still === v} class={still === v ? 'on' : ''} onClick={() => { saveStillArt(v); setStill(v); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row" role="radiogroup" aria-label={RESULT_LABEL}>
-        <span class="theme-label">{RESULT_LABEL}</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={resultLine === v} class={resultLine === v ? 'on' : ''} onClick={() => { saveResultLines(v); setResultLine(v); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row" role="radiogroup" aria-label="효과음">
-        <span class="theme-label">효과음</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={sfx === v} class={sfx === v ? 'on' : ''} onClick={() => { setSfx(v); setSfxState(v); if (v) play('tap'); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row">
-        <label class="theme-label" for="sfx-vol">효과음 크기</label>
-        <input id="sfx-vol" class="sfx-vol" type="range" min="0" max="100" step="5" value={Math.round(vol * 100)} disabled={!sfx} aria-valuetext={`${Math.round(vol * 100)}%`}
-          onInput={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value) / 100; setVol(v); setSfxVol(v); }}
-          onChange={() => play('receive')} />
-      </div>
-      <div class="theme-row" role="radiogroup" aria-label="진동">
-        <span class="theme-label">진동</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={vib === v} class={vib === v ? 'on' : ''} onClick={() => { setHaptic(v); setVib(v); if (v) haptic('tok'); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row" role="radiogroup" aria-label="배경음">
-        <span class="theme-label">배경음</span>
-        <div class="theme-seg">
-          {([[true, '켜기'], [false, '끄기']] as const).map(([v, label]) => (
-            <button key={label} role="radio" aria-checked={bgm === v} class={bgm === v ? 'on' : ''} onClick={() => { setBgm(v); setBgmState(v); }}>{label}</button>
-          ))}
-        </div>
-      </div>
-      <div class="theme-row">
-        <label class="theme-label" for="bgm-vol">배경음 크기</label>
-        <input id="bgm-vol" class="sfx-vol" type="range" min="0" max="100" step="5" value={Math.round(bvol * 100)} disabled={!bgm} aria-valuetext={`${Math.round(bvol * 100)}%`}
-          onInput={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value) / 100; setBvol(v); setBgmVol(v); }} />
-      </div>
-      <p class="small muted">이 기기에만 적용된다. 게임 저장과는 따로.</p>
-    </section>
-  );
+  function control(label:string,on:boolean,change:(v:boolean)=>void,level?:number,adjust?:(v:number)=>void){
+    const percent=Math.round((level??0)*100);
+    return <div class="pref-line">
+      <span>{label}</span>
+      {adjust&&<>
+        <input aria-label={label+' 크기'} type="range" min="0" max="100" step="5" value={percent} disabled={!on}
+          onInput={e=>adjust(Number(e.currentTarget.value)/100)} onChange={()=>{if(label==='효과음')play('receive')}}/>
+        <output>{percent}</output>
+      </>}
+      <button role="switch" aria-label={label} aria-checked={on} onClick={()=>change(!on)}/>
+    </div>;
+  }
+  return audio?<>
+    {control('효과음',sfx,v=>{setSfx(v);setSfxState(v);if(v)play('tap')},vol,v=>{setVol(v);setSfxVol(v)})}
+    {control('배경음',bgm,v=>{setBgm(v);setBgmState(v)},bvol,v=>{setBvol(v);setBgmVol(v)})}
+    {control('진동',vib,v=>{setHaptic(v);setVib(v);if(v)haptic('tok')})}
+  </>:<>
+    {control('대화 타이핑 효과',typing,v=>{saveTyping(v);setTyping(v)})}
+    {control(STILL_LABEL,still,v=>{saveStillArt(v);setStill(v)})}
+    {control(RESULT_LABEL,resultLine,v=>{saveResultLines(v);setResultLine(v)})}
+  </>;
 }
