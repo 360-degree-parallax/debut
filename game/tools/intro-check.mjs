@@ -16,5 +16,14 @@ export async function throughIntro(game) {
   await end('d1.call');
   await end('d1.call-b');
   await click('d1.meet','.vn-skip');
+  const meet = scene('d1.meet');
+  await meet.locator('.choice.k-go').first().waitFor();
+  if (await meet.evaluate(() => matchMedia('(min-width:768px), (orientation:landscape)').matches)) {
+    const overlap = await meet.locator('.sl-fig.front').evaluate(fig => {
+      const panel = fig.closest('.sl-base').querySelector('.sl-reading');
+      return (fig.getBoundingClientRect().bottom - panel.getBoundingClientRect().top) / innerHeight;
+    });
+    if (overlap < .025 || overlap > .035) throw Error('첫 만남 인물과 대화창 경계 어긋남 ' + overlap);
+  }
   await click('d1.meet','.choice.k-go');
 }
