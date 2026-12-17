@@ -1,0 +1,142 @@
+"""Event map art index. No runtime imports or changes to the event count."""
+import ast
+import json
+import re
+from pathlib import Path
+
+
+def dimensions(path):
+    with path.open('rb') as f:
+        h = f.read(30)
+    if h[:4] != b'RIFF' or h[8:12] != b'WEBP':
+        raise ValueError(path)
+    def le(start, length):
+        return int.from_bytes(h[start:start + length], 'little')
+    if h[12:16] == b'VP8X':
+        return le(24, 3) + 1, le(27, 3) + 1
+    if h[12:16] == b'VP8L':
+        return (le(21, 4) & 16383) + 1, ((le(21, 4) >> 14) & 16383) + 1
+    if h[12:16] == b'VP8 ':
+        return le(26, 2) & 16383, le(28, 2) & 16383
+    raise ValueError(path)
+
+
+def inventory(game, index):
+    base = Path(__file__).parent
+    root = game / 'public'
+    ui = game / 'src/ui'
+    def read(p):
+        return json.loads((game / p).read_text(encoding='utf8'))
+    def source(p):
+        return (ui / p).read_text(encoding='utf8')
+    rows = []
+    def add(channel, key, name, file='', event='', state='연결', note='', member='', size=None):
+        if event:
+            assert event in index, event
+        local = bool(file and (root / file).is_file())
+        if local:
+            size = dimensions(root / file)
+        elif file and not size:
+            state = '파일 누락'
+        w, h = size or (0, 0)
+        target = 2 if channel == 'VN' else 1 if channel in ('LINK', 'PULSE') else None
+        rows.append(dict(channel=channel, key=key, name=name, file=file, event=event,
+                         state=state, note=note, member=member, local=local, w=w, h=h,
+                         improve=bool(w and target and w != h * target)))
+
+    # The archive contains completed art, including scenes not yet approved for play.
+    pack = json.loads((base / 'cg-bond-inventory.json').read_text(encoding='utf8'))
+    for c in pack['cuts']:
+        add('VN', c['id'], c['title'], c['file'], state='미연동',
+            note=c['moment'] + ' · 관계 원화 보유, 본편 호출 미확인', member=c['member'],
+            size=(pack['width'], pack['height']))
+    story = source('StoryArt.ts')
+    for scene, line, key in re.findall(r"\['(d\d[^|]+)\|([^']+)', '([^']+)'\]", story):
+        add('VN', key, index['TUT/'+scene]['title'], 'art/story/'+key+'.webp',
+            'TUT/'+scene, note='대사 기준 · '+line)
+    for key, name in zip(re.findall(r"'(\d\d-[a-z]+)'", source('vn-logic.ts').split('function firstCeoCut')[1].split('return undefined')[0]),
+                         ['전화', '일신기획 문', '카페', '테이프', '이어폰'], strict=True):
+        add('VN', key, '대표 · '+name, 'scene/ceo/ceo-'+key+'.webp',
+            'TUT/d1.pro-'+('a' if key[:2] < '03' else 'b'), note='firstCeoCut · 줄 순서 기준')
+    for mission, key in dict.fromkeys(re.findall(r"\['([^|]+)\|[^']+', '([^']+)'\]", source('WeekTwoArt.ts'))):
+        event = 'WEEK/'+mission
+        add('VN', key, index[event]['title'], 'art/story/week2/'+key+'.webp', event,
+            note='2주 차 · 고정 팀 및 대사 조건')
+    for key, name in zip(['monthly-great','monthly-pass','monthly-retry','delay','extend'],
+                         ['월말 우수','월말 통과','월말 재도전','데뷔 연기','기간 연장']):
+        add('VN', key, name, 'art/story/'+key+'.webp', note='EvalScene · 평가 결과별 분기')
+    for m in ['T01','T02','T03','T20']:
+        first = m == 'T01'
+        add('무대·보상', 'record:T01' if first else 'stage:'+m, '첫 녹음' if first else '첫 무대 소개',
+            'first-takes/'+m+'.webp', 'PHOTO/record:T01' if first else '',
+            note='첫 무대 및 녹음 완료 시 LINK 해금' if first else '첫 무대 연출 전용 · 개별 해금 규칙 없음', member=m)
+
+    chat = read('data/chat.json')
+    live = dict(re.findall(r"(\w+): '([a-z]+)'", source('gallery-defs.ts').split('const TPL_LIVE:')[1].split('};')[0]))
+    general = dict(re.findall(r"\['(\w+)','([^']+)'\]", story.split('export const general=')[1].split(']);')[0]))
+    for t in chat['templates']:
+        if t.get('fmt') != 'photo':
+            continue
+        k = t['id']
+        event = 'CHAT/templates/'+k
+        def photo(file, title, who=''):
+            add('LINK', k, title, 'art/'+file+'.webp', event, note='사진 도착 후 LINK 사진첩 동기화', member=who)
+        if k in live:
+            photo('link-live/'+live[k], {'cat':'숙소 앞 고양이','tea':'복숭아 아이스티','bus':'비 오는 밤 버스'}[live[k]])
+        elif k in general:
+            photo('story/'+k, general[k])
+        elif k == 'sl_great_photo':
+            for m in ['T01','T02','T03','T20']:
+                photo('link-live/'+m, '연습 후 사진', m)
+        elif k == 'lf_hobby_photo':
+            for m, a, b in re.findall(r"\['(T\d+)',\['([^']+)','([^']+)'", story):
+                for n, title in enumerate([a,b]):
+                    photo('story/'+m+'-'+str(n), title, m)
+        else:
+            add('LINK', k, '팬 반응 캡처' if k=='lf_capture' else t.get('meta',k),
+                event=event, state='신규 제작', note='사진 형식만 있고 첨부 경로 없음')
+    for m, obj in chat['profiles']['habitText']['photoMeta'].items():
+        if read('config/rules.json')['linkStory']['habit']['value'][m]['fmt'].get('photo',0):
+            reuse = m == 'T20'
+            add('LINK', 'habit:'+m, obj['text'], 'art/link-pfp/fired-floor.webp' if reuse else '',
+                state='재사용 검토' if reuse else '신규 제작', member=m,
+                note='연락 습관 · '+('기존 인장 후보, 채팅에는 미연결' if reuse else '사진 설명만 존재'))
+        add('LINK', 'party:'+m, '깜짝 생일 파티', 'art/story/bday-'+m+'.webp',
+            'INC/birthday', note='파티 선택 후 본인 단체방 답장 · 사진첩 저장', member=m)
+    for path, defs in read('data/alumni.json')['link'].items():
+        for i, t in enumerate(defs):
+            if t.get('fmt') == 'photo':
+                add('LINK', f'alumni:{path}:{i}', t['meta'], state='신규 제작', note='퇴소 후 연락 · 사진 설명만 존재')
+    for key, name in re.findall(r"frame\('([A-Z]\d+-\d+)','([^']+)'\)", source('Chat.tsx')):
+        add('LINK', key, name, 'art/link-personal/'+key+'.webp', note='개인 대화 표시 · 사진첩 별도 등록 없음')
+    add('LINK','S41-1','정면을 본 승재','art/pulse/personal/portrait-1.webp',note='개인 대화 · PULSE와 공유 · 사진첩 별도 등록 없음')
+    for key, who, label in re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)",', source('link-cast.ts')):
+        add('LINK 원화', 'cast:'+key, label, 'art/link-cast/'+key+'.webp', member=who, note='DAY 8 이후 만난 인물 · 사진첩 전용')
+
+    pulse = source('pulse/PersonalPulse.tsx').split('};')[0]
+    frames = dict(re.findall(r'^\s*(\w+):\s*(\[.*\]),$', pulse, re.M))
+    stories = read('data/personal-pulse.json')['stories']
+    bible = read('data/feed.json')['bible']
+    members = {b['id'].split('-')[-1]:b['member'] for b in bible}
+    members.update({k:v['member'] for k,v in stories.items()})
+    for k, texts in frames.items():
+        for i, title in enumerate(ast.literal_eval(texts),1):
+            key = 'S51-1' if k=='S52' and i==1 else f'{k}-{i}'
+            add('PULSE', k+'-'+str(i), title, 'art/pulse/personal/'+key+'.webp',
+                member=members.get(k,''), note='개인 피드 · '+('시험 사진 재사용' if key=='S51-1' else '사진 확대'))
+    cuts = read('data/pulse-photos.json')['cuts']
+    for c in cuts:
+        for i, file in enumerate(c.get('frames') or [c['preview']],1):
+            add('PULSE', c['id']+'-'+str(i), c['title'], file, member=c['member'], note='소장 사진 · 피드 프레임')
+    for item in bible:
+        if item['media'].startswith(('사진 ·','사진 2장','사진 3장','사진 4장')) and item['id'].split('-')[-1] not in frames and not any(c['id']==item['id'] for c in cuts):
+            add('PULSE',item['id'],item['media'],member=item['member'],state='기획 확인',note='원고만 확인 · 공개 여부 확정 후 제작 판단')
+    used = {x['file'] for x in rows}
+    for folder, channel in [('pulse','PULSE'),('link-personal','LINK'),('link-live','LINK'),('bond','VN')]:
+        for p in sorted((root/'art'/folder).rglob('*.webp')):
+            f = p.relative_to(root).as_posix()
+            if f not in used:
+                add(channel,p.stem,p.stem,f,state='연결 확인',note='현재 색인에서 사용처를 찾지 못함')
+    if not live or not general or not frames or not any(r['channel'] == 'LINK 원화' for r in rows):
+        raise ValueError('CG 원본 목록 파싱 실패 · UI 선언 형식 확인 필요')
+    return rows

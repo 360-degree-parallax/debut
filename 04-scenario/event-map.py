@@ -355,6 +355,9 @@ for choice,v in b16['branches'].items():
     assert v['cg']==('water' if choice=='water' else 'drinks')
     assert (game/'public'/b16['art'][v['cg']]).is_file()
 db['bondPlan']=plan
+sys.dont_write_bytecode = True
+from cg_index import inventory
+db['cg'] = inventory(game, index)
 raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
 template=(base/'event-map-view.html.in').read_text().rstrip()
 assert template.count('DATAHERE')==1
