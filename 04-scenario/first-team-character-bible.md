@@ -1011,7 +1011,7 @@
 
 ### 확정 화법과 개발 제안 · 첫 팀 네 명만 적용
 
-**현재 동작**　[setup.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/core/setup.ts)의 castMember가 네 축을 무작위로 뽑는다. [voice.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/text/voice.ts)는 관계 0단계, 높은 가드, 높은 격식 중 하나면 합쇼체를 고른다. [chat.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/core/chat.ts)의 styleOf는 이때 공통 격식 변형을 우선하며 그 외에는 직설성·표현성·장난기 중 가장 높은 값을 쓴다. voice는 피로·말수·단절 경고에 따라 여러 말풍선 중 첫 줄만 남길 수 있다. 위 동작은 해당 함수를 거치는 문구에 한정된다. 2026-12-17 DEC-176으로 관계 단계와 가드는 말투를 바꾸지 않는다. 첫 팀 네 명은 늘 해요체이고, 합쇼체는 격식이 높은 다른 멤버에게만 남는다.
+**현재 동작**　[setup.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/core/setup.ts)의 castMember가 네 축을 무작위로 뽑는다. [voice.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/text/voice.ts)는 관계 0단계, 높은 가드, 높은 격식 중 하나면 합쇼체를 고른다. [chat.ts](https://github.com/360-degree-parallax/debut/blob/bc50d2836464e6ee1fe9c16bad55336545359cef/game/src/core/chat.ts)의 styleOf는 이때 공통 격식 변형을 우선하며 그 외에는 직설성·표현성·장난기 중 가장 높은 값을 쓴다. voice는 피로·말수·단절 경고에 따라 여러 말풍선 중 첫 줄만 남길 수 있다. 위 동작은 해당 함수를 거치는 문구에 한정된다. 2026-12-17 DEC-176으로 관계 단계와 가드는 말투와 마침표를 바꾸지 않는다. 첫 팀 네 명은 늘 해요체이고, 합쇼체는 격식이 높은 다른 멤버에게만 남는다.
 
 **확정 방향**　첫 팀 전용 문구는 인물 ID와 대화 목적을 먼저 확인한다. 공손한 표현과 평소 표현을 같은 인물 안에서 고른다. 말높이를 적용한 뒤에도 승재가 물은 평가 기준이나 도하가 정한 청취 순서가 남아야 한다. 4축은 다음과 같이 작가가 변형을 고를 때 참고한다.
 

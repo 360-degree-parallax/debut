@@ -158,6 +158,7 @@ describe('목소리 카드 — 화법과 관계는 따로 움직인다', () => {
     const c = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);
     expect(c.register).toBe('해요');
     expect(c.laugh).toBe(false);
+    expect(c.period).toBe(false); // 경계심으로 마침표도 바뀌지 않음(DEC-176)
     Object.assign(st.rel.mgr[m.id]!, { rapport: 0, chemi: 0, guard: 100 });
     reclassify(st, R);
     const far = voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R);

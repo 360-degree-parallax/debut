@@ -58,6 +58,7 @@ export function voiceCard(st: GameState, m: Member, ctx: VoiceContext, R: Rules)
     else if ((rel.high?.rapport ?? false) && bands.motivation === '높음') extra = 'report';
     else if (bands.motivation === '높음') extra = 'suggest';
   }
-  const period = bands.guard === '높음' || register === '합쇼' || ctx.serious;
+  // 마침표도 경계심으로 바꾸지 않음(DEC-176). 합쇼체이거나 진지한 상황일 때만.
+  const period = register === '합쇼' || ctx.serious;
   return { address, register, period, laugh, split, extra, short, bands, speech, relType: mgrType(rel), stage: stg };
 }
