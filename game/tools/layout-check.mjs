@@ -31,6 +31,12 @@ if (!process.env.LAYOUT_SIZE) {
     mobile.on('exit', code => resolve(code ?? 1));
   });
   if (result !== 0) process.exit(1);
+  const desktop = spawn(process.execPath, ['tools/desktop-landscape.mjs', URL_], { stdio: 'inherit' });
+  const status = await new Promise((resolve, reject) => {
+    desktop.once('error', reject);
+    desktop.once('exit', resolve);
+  });
+  if (status !== 0) process.exit(1);
 }
 if (process.env.CI && !process.env.LAYOUT_SIZE) {
   const widths = SIZES.map(([width]) => width);
@@ -263,7 +269,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     };
   }
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(URL_ + '?dev&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
+  await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('debut-theme', 'light'); /* 옛 값은 무시되는지 같이 확인 */ });
   await page.reload();
   await page.waitForTimeout(200);
@@ -1288,11 +1294,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   }
   // 첫 접속 출석 창은 없앰(사용자 확정 2026-12-16): 예전 ?attendpop 주소로 열어도 창이 뜨지 않아야 함
-  await page.goto(URL_ + '?dev&attendpop&today=2026-12-30');
+  await page.goto(URL_ + '?dev&layoutProbe&attendpop&today=2026-12-30');
   await page.waitForTimeout(300);
   await rec(await page.locator('.modal .sh-cal').count() === 0 ? '앱 열 때 출석 창 없음' : '앱 열 때 출석 창(없어야 함)');
   if (await page.locator('.modal .sh-cal').count()) errs.push('출석 창이 첫 접속에 자동으로 뜸');
-  await page.goto(URL_ + '?dev&seed=12345');
+  await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
   await page.waitForTimeout(100);
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
@@ -1415,7 +1421,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
     if (await page.locator('.night .night-tail .pv-line').count() !== 1 || !((await page.locator('.night .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
-    await page.goto(URL_ + '?dev&seed=12345&vigorblock');
+    await page.goto(URL_ + '?dev&layoutProbe&seed=12345&vigorblock');
     await page.waitForTimeout(250);
     for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
       if (await page.locator('[data-phone=decline]').count()) { await page.locator('[data-phone=decline]').first().click(); await page.waitForTimeout(120); continue; }
@@ -1438,7 +1444,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.vg-card .ghost').last().click();
       await page.waitForTimeout(60);
     } else errs.push('기력 막힘 창: 밤 화면으로 다시 열리지 않음');
-    await page.goto(URL_ + '?dev&seed=12345');
+    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
@@ -2064,11 +2070,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const rtDone = () => page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('debut-rt') ?? '{}').lastDate != null; } catch { return false; } }, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
   let before = {};
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto(URL_ + '?dev&seed=12345');
+    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '빠른 시작(시험 멤버)');
     await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
-    await page.goto(URL_ + '?dev&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
+    await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
     await page.waitForTimeout(250);
     await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
     // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음

@@ -1,7 +1,12 @@
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
 export function mountLandscape(root: HTMLElement): boolean {
-  if (window !== window.top || !(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches)) return false;
+  if (window !== window.top) return false;
+  const touch = matchMedia('(pointer: coarse)').matches ||
+    (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches);
+  // 기존 화면별 회귀 검사는 실제 문서 폭을 직접 지정한다.
+  const params = new URLSearchParams(location.search);
+  if (!touch && import.meta.env.MODE !== 'release' && params.has('dev') && params.has('layoutProbe')) return false;
 
   const frame = document.createElement('iframe');
   frame.title = 'DEBUT';
@@ -18,6 +23,18 @@ export function mountLandscape(root: HTMLElement): boolean {
     const w = root.clientWidth - x - parseFloat(css.paddingRight);
     const h = root.clientHeight - y - parseFloat(css.paddingBottom);
     if (w <= 0 || h <= 0) return;
+    // PC는 기준 가로폰과 같은 CSS·좌표계를 유지하고 바깥 문서만 확대한다.
+    // 세로로 좁힌 PC 창에서도 키보드와 마우스 방향은 유지한다.
+    if (!touch) {
+      const width = 844, height = 390;
+      const scale = Math.min(w / width, h / height);
+      frame.style.width = width + 'px';
+      frame.style.height = height + 'px';
+      frame.style.left = x + (w - width * scale) / 2 + 'px';
+      frame.style.top = y + (h - height * scale) / 2 + 'px';
+      frame.style.transform = 'scale(' + scale + ')';
+      return;
+    }
     const turn = h > w;
     const long = Math.max(w, h), short = Math.min(w, h);
     const scale = Math.min(1, long / 640, short / 320);
