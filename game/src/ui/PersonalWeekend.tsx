@@ -5,7 +5,7 @@ import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {firstWeekend} from '../core/first-week08';
 import {finishPersonalDay} from '../core/week-plan';
-import {weekendInvite,answerWeekend,activities,meeting,weekendInfo,selectActivity,doActivity,reward,IDLE_ID,type Activity} from '../core/weekend';
+import {weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,IDLE_ID,type Activity} from '../core/weekend';
 import {availableSources} from '../core/wordReview';
 import {jobName,timetable} from '../core/week-grid';
 import {skillLevel} from '../core/manager';
@@ -31,7 +31,9 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
   const morning=saturdayMorning(s);
   const ticket=sundayEvening(s)?ticketThread(s):undefined;
   const lunch=morning?lunchThread(s):undefined;
-  const day=s.day, w=weekendInfo(s),half=w.am?'pm':'am',label=w.am?'오후':'오전';
+  // 주간 일정 A+B: 본편 주말은 하루 한 가지(첫 주 주말은 승인 원고대로 오전 · 오후)
+  const one=!firstWeekend(s);
+  const day=s.day, w=weekendInfo(s),half=w.am?'pm':'am',label=one?'오늘':w.am?'오후':'오전';
   const fixed=w.pm?undefined:meeting(s,day,half),later=!w.am?meeting(s,day,'pm'):undefined;
   const list=activities(s);
   const old=firstWeekend(s)?s.firstWeek08?.personal[(day%7-5)*2+Number(half==='pm')]:s.studio?.week===Math.floor(day/7)?s.studio.personal?.[day%7+'-'+half]:undefined;
@@ -90,11 +92,11 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       {ticket&&openRoom&&!ticket.chosen.length&&<button class="we-lunch we-ticket" onClick={()=>openRoom('T20')}>
         <em>LINK</em><b>안준희<small>{ticket.read?'연습실 정기권':ticket.lines[0]!.text}</small></b><span>{ticket.read?'이어서':'읽기'} ›</span>
       </button>}
-      {(['am','pm'] as const).map(h=>{
+      {(one?['am'] as const:['am','pm'] as const).map(h=>{
         const item=meeting(s,day,h)??(half===h?chosen:undefined);
         return <button class="we-time" key={h} disabled={!!w[h]||(!item&&half!==h)}
           onClick={()=>item?.tab===2&&meeting(s,day,h)?detail(item):set('pick')}>
-          <span>{h==='am'?'오전':'오후'}</span>{item?.tab===2&&<Shot a={item}/>}
+          <span>{one?'오늘':h==='am'?'오전':'오후'}</span>{item?.tab===2&&<Shot a={item}/>}
           <b>{w[h]??item?.name??'개인 시간'}{item?.tab===2&&<small>{h==='am'?'11:00':'14:00'}　·　{item.hint}</small>}</b>{w[h]?'완료':item||half===h?'›':''}</button>
       })}
       <WeekendResearch s={s} run={run}/>
@@ -154,12 +156,14 @@ export function WeekendInvite({s,run}:{s:GameState;run:(f:(x:GameState)=>void)=>
   const [open,toggle]=useState(false);
   if(!person)return null;
   const day=s.day;
-  const answer=(yes:boolean)=>run(x=>{answerWeekend(x,R,day,yes);toggle(false)});
+  const conflict=inviteConflict(s,R);
+  const answer=(yes:boolean,replace=false)=>run(x=>{answerWeekend(x,R,day,yes,replace);toggle(false)});
   return <div class="we-invite">
     <button class="we-next" aria-expanded={open} onClick={()=>toggle(!open)}>
-      <Shot a={person}/><b>{person.name}　{person.role}<small>토요일 오후 2시　·　{person.hint}</small></b>
+      <Shot a={person}/><b>{person.name}　{person.role}<small>토요일{firstWeekend(s,s.day+1)?' 오후 2시':''}　·　{person.hint}</small></b>
       <em>{reward(person,R)}</em>›</button>
-    {open&&<><p>토요일 두 시에 시간 괜찮으세요?</p>
-      <div><button onClick={()=>answer(false)}>다음에 뵐게요</button><button onClick={()=>answer(true)}>약속 잡기</button></div></>}
+    {open&&<><p>{firstWeekend(s,s.day+1)?'토요일 두 시에 시간 괜찮으세요?':'토요일에 시간 괜찮으세요?'}</p>
+      {conflict&&<p>토요일에 잡아 둔 「{conflict}」 대신 이 약속이 들어가요.</p>}
+      <div><button onClick={()=>answer(false)}>다음에 뵐게요</button><button onClick={()=>answer(true,!!conflict)}>{conflict?'약속으로 바꾸기':'약속 잡기'}</button></div></>}
   </div>
 }

@@ -536,6 +536,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('첫날 연습실');
   if(await page.locator('.ph-cast button').count()!==4) errs.push('연습실 멤버 수');
   await openWeekly();
+  // 주간 A+B(DEC-173): 본편 · 자유 첫 주는 블록 3장(월·화 / 수·목 / 금) 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
+  await page.locator('.wb-overview').waitFor();
+  await rec('첫 주 블록 편성');
+  if(await page.locator('.wb-overview .wb-card:enabled').count()!==3) errs.push('첫 주 평일 블록 3장 편성 불가');
+  if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
+  await page.locator('.wb-overview .wb-link').click();
   await page.locator('.wa-grid').waitFor();
   await rec('첫 주 자유 편성');
   if(await page.locator('.wa-grid [data-half]:enabled').count()!==10) errs.push('첫 주 평일 10칸 편성 불가');

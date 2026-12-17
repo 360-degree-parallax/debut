@@ -18,7 +18,10 @@ import {editCost,planScore} from '../core/week-plan';
 import {PlanTools} from './PlanTools';
 import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
-import {R} from '../game';
+import {act,R} from '../game';
+import {WeekBlocks} from './WeekBlocks';
+import {WeekendPlanFor} from './WeekendPlanFor';
+import {runWeek} from './week-run';
 
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
@@ -34,7 +37,7 @@ import {Thumb,LossBox,artOf} from './StudioWeek';
 const halves=['am','pm'] as const;
 const labels={am:'오전',pm:'오후'};
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onTools}:{goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void}){
+export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onTools,run}:{run?:(f:(x:GameState)=>void)=>void;goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void}){
   const today=studioDay(s);
   const [ending,prep]=useState(false);
   const days=Array.from({length:5},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
@@ -49,6 +52,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const entry=initialDay??today;
   const [pick,setPick]=useState<Pick|null>(()=>entry>=0&&entry<5&&initialHalf&&!disabled(initialHalf,entry)&&!(s.firstWeek08&&!s.firstWeek08.free&&s.day===1&&initialHalf==='am')&&!locked(entry)?{day:entry,half:initialHalf,index:initialIndex??days[entry]!.find(r=>r.half===initialHalf)?.index??-1}:null);
   const [focus,focusOn]=useState('');
+  const [cellMode,setCellMode]=useState(false);
   const [tools,openTools]=useState(false);
   const [chooseSlot,openSlots]=useState<Cell|null>(null);
   const [extra,repeat]=useState<Cell[]>([]);
@@ -91,7 +95,12 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     setPick({day,half,index});
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
-  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/>;
+  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free)&&run&&!cellMode)return <WeekBlocks s={s} w={w} put={put} blocked={blocked}
+    saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
+    confirm={()=>runWeek(run)} confirmLabel={w.plan?'평일 일정 이어 가기':'평일 일정 확정'}
+    detail={()=>setCellMode(true)} weekend={<WeekendPlanFor s={s} run={run}/>}
+    notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>;
+  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/></>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}

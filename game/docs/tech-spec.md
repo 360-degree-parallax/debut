@@ -4,7 +4,7 @@
 
 **2026-12-16 신규 플레이 기준** · 네 명을 직접 배정하는 [첫 팀](text-handoff/fixed-quartet.md), [주간 편성](plans/week-ac.md), [화면과 서비스](plans/ux-bx-bible.md#screens), [1부 졸업](../../08-spec/systems/graduation-level.md)을 먼저 확인한다. 아래 구현 시점별 표에 남은 선발 명단과 임시 테마는 당시 테스트와 이전 저장을 위한 기록이다.
 
-**2026-12-14 추가 절 목차**: §42 지갑 · 대화권 · 패스 · 출석 / §43 실시간 재화(기력) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화 · 나이 문 · 안전 거르기 / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬. 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
+**2026-12-14 추가 절 목차**: §42 지갑 · 대화권 · 패스 · 출석 / §43 실시간 재화(기력) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화 · 나이 문 · 안전 거르기 / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬 / §57 주간 일정 A+B(2026-12-17, DEC-173). 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
 
 ## 0. 한 줄
 **화면 없이 돌아가는 게임 엔진을 먼저 만들고, 화면은 엔진의 결과를 보여 주기만 한다.** 같은 시드 + 같은 행동이면 언제 다시 돌려도 같은 결과가 나온다.
@@ -705,7 +705,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 저장 | `saveEdit(s, w, next, R)` = **편성 · 제안 수락 · LINK 응답의 공통 확정 지점**(예 §54 주말 초대, `weekly-link.ts`). 오래된 편집본은 「일정이 바뀌었어요」로 거절, 같은 변경은 한 번만(`award` 이벤트 id `week-plan:edit:…`). 변경 기록은 `edits`에 쌓이고 그 칸은 `excluded`에서 빠짐 |
 | 이행 추적 | `trackOrders` · `countOrder`: 칸의 일이 **원안과 같고 한 번도 안 바꾼** 칸만 `orders`에 올라 끝나면 `completed`에 들어감. 연습류(`practice_` · `train_` · `lesson_`) 결과에서 늘어난 능력은 `gains`에 모음 |
 | 보상 | 하루 끝 `settlePlan`: 오전 · 오후 **원안을 다 이행**하면 그날 연습 성장 × `growth`(0.05) 추가(`practice:날`). 주 마지막 날(`day % 7 === 6`) `planScore`(완료 칸 ÷ 센 칸, 뺀 칸 제외): `threshold`(0.8) 이상이면 전원 신뢰도 +`rapport`(1), 전부(1.0)면 동선 경험 +`routeXp`(1) |
-| 주말 | `personalDay(s, day)`: 첫 주 뒤(`day ≥ 7`) · 데뷔 전 · 활동기 · 토 · 일 = **매니저 개인 일정**(멤버 연습 없음). 그 주 계획은 `weekdaysOnly`(평일 10칸만 셈). `finishPersonalDay`가 이틀 칸을 `휴식` 기본으로 채우고 밤으로 넘김. 주말 활동 종류는 §54 |
+| 주말 | `personalDay(s, day)`: 첫 주 뒤(`day ≥ 7`) · 데뷔 전 · 활동기 · 토 · 일 = **매니저 개인 일정**(멤버 연습 없음). 그 주 계획은 `weekdaysOnly`(평일 10칸만 셈). `finishPersonalDay`가 그날을 밤으로 넘긴다 — **2026-12-17(DEC-173) 빈 칸은 비운 채로 둔다**(옛 `휴식` 기본값 없음, 보상 없음). 주말 활동 종류는 §54 |
 - 매니저 학습 한 칸 경험 `studyXp`(0.5, DEC-157 ③ — 한 능력 3레벨까지 약 10주), 외출 `outingXp`(0.2), 만남 `meetingXp`(0.3).
 - 시뮬은 실제 화면 흐름 없이 근사: `tests/grade-sim.ts`의 `SIM_PLAN=1`(§56).
 
@@ -721,7 +721,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 
 | 규칙 | 내용 |
 |---|---|
-| 하루 흐름 | `selectActivity` → `doActivity`: 한 반나절에 하나, 오전을 하고 나서야 오후. 이벤트 id `weekend:날:am/pm`로 **한 번만**(`processed`). 하고 나면 주간표 `personal` 칸에 이름을 적고 첫 주면 `firstWeek08.personal[]`에도. 약속(`meeting`)이 잡힌 칸은 그 사람만 고를 수 있음. 오전에 영화관을 골랐으면 오후 힌트가 「오후 상영이 곧 시작된다」로 바뀌는 식의 짧은 이어짐 |
+| 하루 흐름 | **DEC-173: 본편 주말은 하루 한 가지**(`doActivity`가 오전에 고른 활동으로 그날 오후까지 채움 · 칸 키 `<날>-am`). 첫 주 주말(DAY 6 · 7)만 승인된 원고대로 오전 · 오후 두 번. 미리 고르기 `planWeekend(s, R, day, id|null)` · 비우기 `skipDay` · 금요일에 수락한 약속은 비우거나 다른 활동으로 덮지 못함(`inviteConflict`, LINK에서 「약속으로 바꾸기」로만 교체). 옛 설명: `selectActivity` → `doActivity`: 한 반나절에 하나, 오전을 하고 나서야 오후. 이벤트 id `weekend:날:am/pm`로 **한 번만**(`processed`). 하고 나면 주간표 `personal` 칸에 이름을 적고 첫 주면 `firstWeek08.personal[]`에도. 약속(`meeting`)이 잡힌 칸은 그 사람만 고를 수 있음. 오전에 영화관을 골랐으면 오후 힌트가 「오후 상영이 곧 시작된다」로 바뀌는 식의 짧은 이어짐 |
 | 열리는 때 | `allowed`: 오늘이고 · 첫 주 주말이거나 `personalDay` · 아침 · 실행 중 아님 · 큐 비었음 · 이 반나절 차례일 때만 |
 | 자료 탐색 | `weekendResearch(s, F)`: 주말이면 `{found, total}`(찾은 자료 수 / 전체) — 말 리뷰 화면(`WordReview.tsx`)이 「주말에 더 찾아볼 수 있어요」 안내에 씀 |
 - 첫 주 주말 · 평일은 **같은 `StudioState`**를 씀(`draft`). 데뷔 뒤에는 주말이 개인 일정이 아님.
@@ -752,3 +752,19 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 결과 `GradeRun`: 첫 주 등급 오름 · 28일 성장 태그 도수 · 평가 통과 · 탈퇴 · 데뷔 날 · 순위(첫 1위) · 시상 · 연말 실력.
 - **7차 밸런스 작업 브랜치에만 있는 것(이 브랜치에는 아직 없음)**: `GRADE_SIM_FROM`(시드 나눠 돌리기) · `GRADE_SIM_STYLES`(방식 고르기, 쉼표로) · `SIM_TUTB=1`(튜토리얼 B 첫 주, §52) · `SIM_SOCIAL=1`(LINK 보컬 요청 · PULSE 말 리뷰, §55) · `SIM_EDIT=1`(주간 일정 변경 비용, §53) · 체크포인트 측정(돈 · 매니저 기술 · 관계 · 등급 · 인지도 문 · 승급) · `07-ideation/balance-targets-2026-12-14.md` 목표표(1년차 200판 · 2~5년차 60판). 합쳐지면 이 표에 올릴 것.
 - 가장 최근 결과(DEC-158, 60시드 × 360일 섞기): 평가 59 · 60 · 55/60 · 데뷔 83일 60/60 · 탈퇴 2/60 · 1년 안 첫 1위 49/60 · 시상 65%(DEC-157). **DEC-159에서 여론 · 인기 · 팬덤 · 관계 · 체급 비용을 다시 맞추는 중**이라 이 숫자는 곧 달라질 수 있음 — 최신은 balance 목표표와 `decision-log.md`.
+
+## 57. 주간 일정 A+B — `src/core/week-blocks.ts` · `week-auto.ts` · `src/ui/WeekBlocks.tsx` · `WeekRunSummary.tsx` · `week-run.ts` (DEC-173)
+본편(2주차부터)과 자유 편성 첫 주의 주간표는 **평일 3블록**(월·화 / 수·목 / 금)과 **주말 2일**(토 / 일, 하루 한 가지)로 짠다. 내부 저장은 그대로 `StudioState`의 10칸(`calendar` · `afternoons`) — 블록은 화면 단위이고 `assignBlock`이 칸마다 `arrange(…,'all',job)`을 불러 같은 활동을 채운다. 시험 `tests/week-blocks.test.ts` · `weekend-room.test.ts` · `no-manager-energy.test.ts`. 값 `rules.weekBlocks`(모두 가안, source 있음).
+| 항목 | 내용 |
+|---|---|
+| 블록 | `BLOCKS`: `mt`[0,1] · `wt`[2,3] · `fr`[4]. 지난 날 · 고정 칸(`pinned` · 녹음 날 분기 · 이미 시작한 날)은 건너뛰고 `skipped`로 알림 |
+| 활동 20종 | `ACTS` 5분류(`BLOCK_CATS` 연습 · 단체 훈련 · 콘텐츠 · 외부 활동 · 휴식) × 4. 실제 업무로 이어지는 것만 열림 — 연습(`train_solo` 멤버별 묶음) · 집중 레슨(`lesson_ext` 한 명 + 나머지 `train_solo`, 돈 · 한도 잠금) · 특기 훈련(가장 높은 종목) · 모의 평가(`train_solo weak`) · 합동 연습 / 안무 합(`train_team4` free / order) · 라이브 연습(`practice_group routine`) · 무대 리허설(`song_rehearsal`, 제안이 있을 때만) · 자체 콘텐츠(`pr_fan letter`) · 숏폼(`train_variety camera`) · 숙소 휴식(`rest_dorm`) · 자유 시간(`sched_rest half`) · 단체 회식(`care_dinner`) · 근교 여행(`rest_out out`). **연결할 업무가 없는 화보 · 라이브 방송 · 외부 활동 4종은 잠그고 이유를 보여 준다**(`text.card` · `text.external`) |
+| 개인 연습 | `GameState.practiceFocus`(멤버 ID → `vocal` · `dance` · `rap` · `charm`). 없으면 `rules.weekBlocks.defaultFocus`(T01 댄스 · T02 보컬 · T03 매력 · T20 랩, 시안 초깃값) → 그것도 없으면 가장 높은 종목. `savePracticeFocus`만 저장(잘못된 값은 거절). 매력은 `train_solo` 방식 `charm`(성장 축 `allure`). 이미 배정 · 실행한 칸은 바뀌지 않고 다음 배정부터 적용 |
+| 효과 문구 | `effectOf`: 업무 정의(`success` + 방식 `always`)에서 성장 · 팀워크 · 팬덤 · 인지도 · 호감도 · 멘탈과 체력 · 비용을 읽는다. 문구만으로 없는 효과를 약속하지 않는다 |
+| 묶음 검사 | `studio.ts issue`: `SOLO_GROUP`(train_solo · lesson_ext · pr_fan letter · train_variety camera · sched_rest half)끼리 멤버가 겹치지 않는 동시 묶음 허용, 함께 도는 일은 주 업무보다 길 수 없음. `weekBlocks.extraTasks`(train_team4 · song_rehearsal · rest_out)는 본편 평일에만 추가 허용 |
+| 자동 진행 | `act.week.run(st, canAdvance)` → `runWeekdays`: 아침이면 시작 → `finishAll` → 밤이면 `endDay`를 금요일 밤까지 되풀이. 멈춤(`AutoStop`): `tutorial` · `weekend` · `unconfirmed` · `invite`(금요일 주말 약속) · `morning`(아침 창) · `scene`(장면 · 현장 · 약속 · 회복) · `incident`(막는 사건) · `mission` · `choice`(체크인 · 녹음 날 분기 · 카메라 칸) · `empty` · `blocked` · `event` · `vigor`. 멈춘 뒤 HOME 「평일 일정 이어 가기」 또는 밤 정산의 「하루 마치기」가 남은 날을 이어 간다(`DayHand finishDay`) |
+| 결과 | `StudioState.runLog`(`from` · `to` · `stop` · 시작 직전 `snap`) → `WeekRunSummary`: 자금 · 팬덤 · 업무 수 합계, 멤버별 능력 · 체력 변화, 날짜별 기록. 닫으면 `act.week.seen`. 같은 주에 이어 가면 기록을 이어 붙임 |
+| 중복 방지 | 업무 결과 · 보상은 기존 하루 판정(`act.start` · `finishAll` · `endDay`)을 그대로 거치므로 지급 지점이 하나. 주말에서 다시 불러도 상태가 바뀌지 않음(테스트: 재접속 뒤 `serialize` 동일, 결과 id 중복 없음). 계정 활력은 새 주 첫날(`day % 7 === 0`)에만 쓰이며 자동 진행은 주말에서 멈추므로 주 안에서 추가 차감 없음 |
+| 저장 | `SAVE_VERSION` 15(개인 기력 삭제) → 16(`practiceFocus`). 옛 저장 변환은 판 번호만 올림(배포 전 정책) |
+- 첫 주(튜토리얼, DAY 0~6)는 승인 원고 때문에 기존 칸별 표(WeekAC)와 주말 오전 · 오후를 유지한다. 블록 화면의 「칸별 편집」은 같은 10칸 편집기(WeekAC)로 간다.
+- 화면: `WeekGrid`가 `run`을 받으면 블록 개요(`WeekBlocks`) → 고르기(`BlockPicker`, 왼쪽 약 53% 그림 · 오른쪽 분류 탭 · 4행 · 배정 버튼) / `FocusEditor`(네 명 × 네 종목) / `WeekendPlan`(토 · 일 카드). CSS `week-blocks.css`(FANLIGHT 토큰, `css-order.ts` 등록).

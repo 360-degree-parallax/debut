@@ -11,7 +11,11 @@ import {portraitUrl} from './Face';
 import {points} from '../core/points';
 import './week-blocks.css';
 
-const art=(p:string)=>'url("'+portraitUrl(p)+'")';
+// base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
+const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
+const art=(p:string)=>'url("'+abs(portraitUrl(p))+'")';
+// 주말 그림은 2×2 묶음(weekend/places · people): 칸 위치가 있으면 그 칸만 보인다.
+const bg=(p:string,pos?:string)=>({'--wb-art':art(p),...(pos?{'--wb-pos':pos,'--wb-size':'200% 200%'}:{})});
 const face=(id:string)=>portraitUrl('roster/pixel/portrait/'+id+'.webp');
 
 export interface WeekBlocksProps{
@@ -106,22 +110,21 @@ function FocusEditor({s,initial,back,save}:{s:GameState;initial:Record<string,Fo
   const low=s.members.map(m=>({m,f:draft[m.id]!})).sort((a,b)=>a.m.skills[FOCUS_SKILL[a.f]]-b.m.skills[FOCUS_SKILL[b.f]])[0];
   return <div class="wb wb-focus-edit">
     <header class="wb-head"><button class="wb-back" aria-label="뒤로" onClick={back}>←</button><h2>개인 연습 설정</h2>
-      <button class="wb-ghost" onClick={()=>set(Object.fromEntries(s.members.map(m=>[m.id,defaultFocus(s,R,m.id)])))}>↺ 기본 설정</button></header>
-    {low&&<p class="wb-notice">{low.m.name.slice(1)}의 {FOCUS_LABEL[low.f]} 종목이 지금 가장 낮아요.</p>}
+      <button class="wb-ghost" onClick={()=>set(Object.fromEntries(s.members.map(m=>[m.id,defaultFocus(s,R,m.id)])))}>↺ 기본 설정</button>
+      <button class="wb-cta" onClick={()=>setError(save(draft))}>설정 저장　✓</button></header>
+    <p class="wb-notice">‘연습’과 ‘집중 레슨’에 적용돼요. 바꿀 때까지 다음 주에도 그대로예요.{low?` 지금 고른 종목 가운데 ${low.m.name.slice(1)}의 ${FOCUS_LABEL[low.f]}가 가장 낮아요.`:''}</p>
     <div class="wb-cols">{s.members.map(m=><section key={m.id} class="wb-col">
       <div class="wb-face" style={{'--wb-art':art('roster/pixel/portrait/'+m.id+'.webp')}}><b>{m.name}</b><small>{FOCUS_LABEL[draft[m.id]!]} 연습</small></div>
       {FOCI.map(f=>{const v=points(m.skills[FOCUS_SKILL[f]],R);return <button key={f} role="radio" aria-checked={draft[m.id]===f} onClick={()=>set({...draft,[m.id]:f})}>
         <i aria-hidden="true">{draft[m.id]===f?'✓':''}</i><b>{FOCUS_LABEL[f]}</b><span class="wb-bar"><span style={{width:Math.min(100,v/10)+'%'}}/></span><span class="fl-time">{v}</span></button>})}
     </section>)}</div>
-    <footer class="wb-bottom"><small>‘연습’과 ‘집중 레슨’에 적용돼요. 바꿀 때까지 다음 주에도 그대로예요. 이미 끝난 연습은 바뀌지 않아요.</small>
-      <button class="wb-cta" onClick={()=>setError(save(draft))}>설정 저장　✓</button></footer>
     {error&&<p class="wb-error" role="alert">{error}</p>}
   </div>;
 }
 
 // ── 주말: 매니저의 방 위 토 · 일 카드 두 장. 하루에 하나, 비워 둘 수 있다. 금요일에 잡은 약속은 비우기로 지우지 않는다. ──
-export interface WeekendSlot{day:number;label:string;item?:{name:string;tab:number;art:string;gain:string};meeting:boolean;done:boolean}
-export interface WeekendPick{id:string;tab:number;name:string;hint:string;gain:string;art:string}
+export interface WeekendSlot{day:number;label:string;item?:{name:string;tab:number;art:string;gain:string;pos?:string};meeting:boolean;done:boolean}
+export interface WeekendPick{id:string;tab:number;name:string;hint:string;gain:string;art:string;pos?:string}
 export function WeekendPlan({slots,options,plan,confirm,note}:{slots:WeekendSlot[];options:(day:number)=>WeekendPick[];
   plan:(day:number,id:string|null)=>string;confirm?:()=>void;note?:string}){
   const [open,setOpen]=useState<number|null>(null);
@@ -133,7 +136,7 @@ export function WeekendPlan({slots,options,plan,confirm,note}:{slots:WeekendSlot
   if(slot){
     const list=options(slot.day),pick=list.find(o=>o.id===chosen)??list.find(o=>o.tab===tab);
     return <div class="wb wb-pick">
-      <section class="wb-art" style={{'--wb-art':art(pick?.art??'weekend/room.webp')}}>
+      <section class="wb-art" style={bg(pick?.art??'weekend/room.webp',pick?.pos)}>
         <header><button class="wb-back" aria-label="매니저의 방" onClick={()=>setOpen(null)}>←</button><b>매니저의 방</b><span class="fl-time">{slot.label}</span></header>
         <div class="wb-desc"><small>✧ 나의 주말 / {WEEKEND_TABS[pick?.tab??tab]}</small><h2>{pick?.name??'비워 두기'}</h2><p>{pick?.hint??'이날은 쉬어도 돼요.'}</p>
           {pick?.gain&&<p class="wb-chips"><span>{pick.gain}</span></p>}</div>
@@ -141,8 +144,8 @@ export function WeekendPlan({slots,options,plan,confirm,note}:{slots:WeekendSlot
       <section class="wb-list">
         <div class="wb-tabs" role="tablist">{WEEKEND_TABS.map((t,i)=><button role="tab" aria-selected={tab===i} onClick={()=>{setTab(i);choose(list.find(o=>o.tab===i)?.id??'')}}>{t}</button>)}</div>
         {list.filter(o=>o.tab===tab).map(o=><button key={o.id} class="wb-row" aria-pressed={pick?.id===o.id} onClick={()=>{setError('');choose(o.id)}}>
-          <img alt="" src={portraitUrl(o.art,.33)}/><span><b>{o.name}</b><small>{o.gain}</small></span><i aria-hidden="true">{pick?.id===o.id?'✓':''}</i></button>)}
-        {!list.some(o=>o.tab===tab)&&<p class="wb-notice">{tab===3?'지금 확인할 수 있는 자료를 모두 수첩에 기록했어요.':'지금 고를 수 있는 일정이 없어요.'}</p>}
+          <em class="wb-thumb" aria-hidden="true" style={bg(o.art,o.pos)}/><span><b>{o.name}</b><small>{o.gain}</small></span><i aria-hidden="true">{pick?.id===o.id?'✓':''}</i></button>)}
+        {!list.some(o=>o.tab===tab)&&<p class="wb-notice">{tab===3?'지금 확인할 수 있는 자료를 모두 수첩에 기록했어요.':tab===2?'약속은 금요일 LINK로 온 제안을 수락하면 토요일에 잡혀요.':'지금 고를 수 있는 일정이 없어요.'}</p>}
         <div class="wb-bottom"><button class="wb-ghost" onClick={()=>{const e=plan(slot.day,null);setError(e);if(!e)setOpen(null)}}>비워 두기</button>
           <button class="wb-cta" disabled={!pick} onClick={()=>{if(!pick)return;const e=plan(slot.day,pick.id);setError(e);if(!e)setOpen(null)}}>{slot.label} 일정으로 배정　→</button></div>
         {error&&<p class="wb-error" role="alert">{error}</p>}
@@ -152,7 +155,7 @@ export function WeekendPlan({slots,options,plan,confirm,note}:{slots:WeekendSlot
   return <div class="wb-weekend">
     <p class="wb-notice">☾ 개인 시간　토요일과 일요일에 한 가지씩 고를 수 있어요.</p>
     <div class="wb-cards">{slots.map(x=><button key={x.day} class={'wb-card'+(x.item?'':' wb-empty')} disabled={x.done}
-      style={x.item?{'--wb-art':art(x.item.art)}:undefined} onClick={()=>{setOpen(x.day);setTab(x.item?.tab??0);choose('');setError('')}}>
+      style={x.item?bg(x.item.art,x.item.pos):undefined} onClick={()=>{setOpen(x.day);setTab(x.item?.tab??0);choose('');setError('')}}>
       <span class="wb-day">{x.label}</span>{!x.done&&<span class="wb-edit" aria-hidden="true">{x.meeting?'🔒':'✎'}</span>}
       <span class="wb-foot"><small>{x.item?WEEKEND_TABS[x.item.tab]:'나의 주말'}{x.meeting?' · 확정된 약속':''}</small><strong>{x.item?.name??'비워 두기'}</strong>{x.item?.gain&&<em><b>{x.item.gain}</b></em>}</span>
     </button>)}</div>

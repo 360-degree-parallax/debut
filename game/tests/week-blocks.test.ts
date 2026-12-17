@@ -3,7 +3,7 @@ import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {draft,pendingCheckIn,answerCheckIn,dilemma,route,chooseRoute} from '../src/core/studio';
-import {preflight} from '../src/core/preflight';
+
 import {weekendInvite,answerWeekend,meeting} from '../src/core/weekend';
 import {serialize,deserialize} from '../src/core/save';
 import {saveEdit,confirmWeek} from '../src/core/week-plan';
@@ -112,14 +112,12 @@ it('확정한 평일은 하루씩 다시 누르지 않고 금요일 밤을 지�
   let guard=0,r,invited=false;
   do{
     r=runWeekdays(s,R,hooks);
-    if(process.env.DBG)console.log(s.day,s.phase,s.minute,r,JSON.stringify(s.studio?.checkIn)?.slice(0,300),s.studio?.paused,s.incidents.filter(i=>i.status==="open").map(i=>i.id+":"+i.blocking),JSON.stringify(s.running)?.slice(0,150));
     // 사건 · 전화 등 선택이 필요하면 첫 선택지로 답하고 이어 간다(실제 화면에서는 플레이어가 고름)
     for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
     if(s.chat?.call)declineCall(s,R);
     if(pendingCheckIn(s))answerCheckIn(s,R,false);
     if(weekendInvite(s,R)){invited=true;expect(answerWeekend(s,R,s.day,true)).toBe(true);}
     if(s.phase==='morning'&&dilemma(s,draft(s,R),R)&&route(draft(s,R))<0){const w=draft(s,R);chooseRoute(s,w,1,R);s.studio=w;}
-    if(r.stop==='blocked'&&process.env.DBG)console.log(preflight(s,draft(s,R),R).reason);
     if(s.opening?.weekReport&&!s.opening.weekReport.closed)act.closeWeekReport(s);
     while(openEval(s))act.closeEval(s);
   }while(r.stop!=='weekend'&&++guard<12&&s.day%7<5);

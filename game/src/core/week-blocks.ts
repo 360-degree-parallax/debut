@@ -158,7 +158,8 @@ export function effectOf(s:GameState,R:Rules,j:Job|null){
     stamina=x===j?st:stamina;
     money+=jobCost(s,x,R);
   }
-  const gain=[...new Set(gains)].slice(0,2).join(' · ');
+  const uniq=[...new Set(gains)];
+  const gain=uniq.slice(0,2).join(' · ')+(uniq.length>2?' 외 '+(uniq.length-2):'');
   const cost=[stamina?'체력 '+(stamina>0?'+':'−')+Math.abs(Math.round(stamina)):'',money>0?won(money):''].filter(Boolean).join(' · ');
   return {gain,cost};
 }

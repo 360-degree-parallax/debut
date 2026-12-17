@@ -39,6 +39,8 @@ import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
+import { autoReason, needsChoice } from '../core/week-auto';
+import { tryStartDay } from './vigor-store';
 import {beforeReply} from '../core/link-follow';
 import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
@@ -421,7 +423,9 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const finishDay=()=>{
     setSheetDay(undefined);
     play('tap');
-    gateDay(s,run,x=>{if(x.phase==='night'&&(!weekly||!weekReview(x).approvals.length)){rememberShoot(x);act.endDay(x)}});
+    gateDay(s,run,x=>{if(x.phase==='night'&&(!weekly||!weekReview(x).approvals.length)){rememberShoot(x);act.endDay(x);
+      // 주간 일정을 확정한 평일이면 다음 날부터 이어서 자동 진행(week-auto). 새 주 첫날은 autoReason이 막아 활력을 두 번 쓰지 않는다.
+      if((x.phase as string)==='morning'&&!autoReason(x,R)&&!needsChoice(x,R)){tryStartDay(x.day);act.week.run(x,d=>tryStartDay(d))}}});
   };
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
