@@ -453,6 +453,7 @@
       "phase": "p2",
       "topic": "draft:T03:22",
       "text": "재하 대사요? 아직 기억나요. 오늘은 춤 좀 봐 주세요",
+      "alternate": "오늘은 무대 위의 저도 한번 봐 주세요.",
       "fixed": "재하 기억해 주셔서 고마워요. 오늘은 춤 좀 봐 주세요",
       "risky": false,
       "_todo": "codex"

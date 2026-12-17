@@ -1717,36 +1717,27 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if(await page.locator('.pl-tasks:not([open])').count()) await page.locator('.pl-tasks summary').click();
     await page.locator(uid ? `[data-task="${uid}"] .primary` : '.ftask .primary').first().click();
     await page.waitForTimeout(80);
-    if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
-    else {
-      await rec('멤버 글 검수(고르기 전)');
-      if (!(await page.locator('.pu-layer [data-confirm]').isDisabled())) errs.push('멤버 글 검수: 고르기 전인데 최종 확인이 눌림');
-      const posts0 = await page.locator('.pu-post').count();
+    {
       const review = page.locator('.pu-layer .wr');
+      await review.waitFor();
       if (uid && await review.getAttribute('data-review') !== uid) errs.push('PULSE: POST와 다른 원고가 열림');
-      const choices = review.locator('.wr-choices button');
-      if (!(await choices.nth(1).isDisabled())) errs.push('근거 없이 수정 가능');
-      const word = review.locator('[data-word]').first();
-      await word.click();
-      const sheet = page.locator('dialog.wr-sheet[open]');
-      await sheet.waitFor();
-      if (await sheet.locator('.wr-token b').textContent() !== await word.textContent()) errs.push('단서 대조: 선택한 단어 불일치');
-      await rec('검수 원문 단어 선택 · 단서 대조');
-      await sheet.getByRole('button', {name:'닫기'}).click();
-      await sheet.waitFor({state:'hidden'});
-      if (!(await choices.nth(1).isDisabled())) errs.push('대조 취소 후 수정 잠금이 풀림');
-      await choices.nth(0).click();
-      await page.waitForTimeout(60);
-      await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
-      if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
-      if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
-      const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();
-      if (!cb || cb.y + cb.height > h + 1) errs.push('멤버 글 검수: 최종 확인이 화면 밖');
-      await choices.nth(2).click();
-      await page.waitForTimeout(40);
-      if (!(await page.locator('.pu-publish', { hasText: '공개하지 않고' }).count())) errs.push('멤버 글 검수: 막기를 골랐는데 올리지 않는다는 글이 안 보임');
-      await choices.nth(0).click();
-      await page.waitForTimeout(40);
+      const posts0 = await page.locator('.pu-post').count();
+      if (await review.locator('[data-confirm]').count()) errs.push('검수 중 확정 버튼 노출');
+      const word = review.locator('[data-word], .pd-cut').first();
+      if(await word.count()){
+        await word.click();
+        if(await word.getAttribute('aria-pressed')!=='true'||!await review.locator('.pd-book').isVisible())errs.push('단서 대조: 구절과 수첩을 동시에 볼 수 없음');
+        if(await review.getByText('수정 적용',{exact:true}).count())errs.push('근거 없이 수정 가능');
+      }
+      await rec('검수 원고와 업무수첩');
+      await review.getByRole('button',{name:'게시 안 함'}).click();
+      if(!await review.locator('.pu-publish',{hasText:'공개하지 않고'}).count())errs.push('미게시 안내 누락');
+      await review.getByRole('button',{name:'다시 수정'}).click();
+      await review.locator('[data-next]').click();
+      await rec('멤버 글 검수(게시 전 확인)');
+      if(!await review.locator('.pd-copy').innerText())errs.push('게시 문구 누락');
+      const cb=await review.locator('[data-confirm]').boundingBox();
+      if (!cb || cb.y+cb.height>h+1) errs.push('멤버 글 검수: 최종 확인이 화면 밖');
       if ((await page.locator('.pu-post').count()) !== posts0) errs.push('멤버 글 검수: 고르기만 했는데 글이 올라감');
       await page.locator('.pu-layer [data-confirm]').click();
       await page.waitForTimeout(100);

@@ -75,7 +75,7 @@ interface FeedData {
   photos: { group: string; task: string; member: string };
   official: Record<ToneId, string[]>;
   comments: Record<string, string[][]>;
-  drafts: { topic?: string; member?: string; text: string; fixed: string; risky: boolean; why?: string }[];
+  drafts: { topic?: string; member?: string; text: string; fixed: string; alternate?: string; risky: boolean; why?: string }[];
   fans: FanDef[];
   buzz: { on: string; tag: BuzzTag; title: string }[];
   keywords: Record<string, string>;
@@ -552,12 +552,13 @@ export function privateDraft(t:FeedTask) {
   return t.kind === 'draft' && !t.cutId && D.drafts[t.item]?.topic === 'word:2';
 }
 
-export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit'): string | null {
+export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftChoice, auto = false, photo?: 'selfie' | 'omit', alternate = false): string | null {
   if (!reviewOpen(st,R)) return '아직 검수할 수 없어요.';
   const fs = ensureFeed(st, R);
   const t = fs.tasks.find((x) => x.uid === uid && x.kind === 'draft' && x.status === 'open');
   if (!t) return '없는 검수';
   const d = D.drafts[t.item]!;
+  if (alternate && (choice !== 'fix' || t.cutId || !d.alternate || d.risky)) return '원고의 표현을 다시 확인해 주세요.';
   if (privateDraft(t) && choice !== 'block') {
     if (auto) {
       t.status = 'done';
@@ -603,7 +604,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const fix = choice === 'fix';
   const risky = !fix && (cut ? !!script?.evidence : d.risky);
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
-  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? d.fixed : d.text);
+  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (alternate ? d.alternate! : fix ? d.fixed : d.text);
   const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
   // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
