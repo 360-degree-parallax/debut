@@ -40,7 +40,7 @@ C는 추천안이다. 월요일 아침, 합동 연습 직후, 컨디션 저하, 
 | 11 | 개인 활동 | 광고·화보·드라마 섭외와 팀 일정 충돌 시 선택과 장기 영향 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
 | 12 | 팬덤 성장 | 팬덤명·응원봉 해금과 팬 규모에 따른 문화 변화 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) |
 | 13 | 콘서트 | 공연장·세트리스트·의상·좌석 판매를 실제 공연 결과에 연결 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
-| 14 | 매니저 커리어 | 승진·연봉 협상·사내 영향력과 업무 위임으로 확보할 시간 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
+| 14 | 매니저 커리어 | 승진·연봉 협상·사내 영향력(업무 위임은 2026-12-17 삭제, DEC-177) | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
 | 15 | 회사 경영 | 제작비·투자·정산과 회사 성장에 따른 사옥 변화 | [검토 요청](management-review.md) · Codex · [#157](https://github.com/360-degree-parallax/debut/pull/157) · 엔진 가안 Claude [#165](https://github.com/360-degree-parallax/debut/pull/165) |
 
 ### P2 · 관계와 캐릭터

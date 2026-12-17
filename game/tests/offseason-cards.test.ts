@@ -51,7 +51,7 @@ describe('새 공백기 카드 9장: 데이터', () => {
   it('모두 읽히고 아이디가 겹치지 않는다', () => {
     expect(news.every(Boolean)).toBe(true);
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);
-    expect(OLD_COUNT).toBe(17);
+    expect(OLD_COUNT).toBe(15); // 2026-12-17 휴식 · 가족 · 친구 만나기 삭제(매니저 기력 폐지로 효과 없음)
   });
   it('갈래 · 칸 · 대상이 틀 안에 있고 기력 값은 없다', () => {
     for (const d of news as ActionDef[]) {

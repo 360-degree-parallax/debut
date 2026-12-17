@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
-import { buyFacility } from '../src/core/company-growth';
 import { deserialize, serialize } from '../src/core/save';
 import type { GameState } from '../src/core/model';
 import {
-  canNegotiate, delegate, ensureCareer, freedMinutes, influenceBand, monthEndReview, negotiate, promote, promotionCheck, raiseSalary, refreshInfluence,
-  skillGainMult, staffAbility, takeBack, tenureMonths, trustBand,
+  canNegotiate, ensureCareer, influenceBand, monthEndReview, negotiate, promote, promotionCheck, raiseSalary, refreshInfluence,
+  tenureMonths, trustBand,
 } from '../src/core/manager-career';
+import * as career from '../src/core/manager-career';
 
 const game = () => { const s = newGame(7, F.memberIds, R, F); s.company.balance = 50_000_000; ensureCareer(s); return s; };
 const wins = (s: GameState, n: number, prize = false) => {
@@ -128,56 +128,29 @@ describe('14 연봉 협상 · 영향력', () => {
   });
 });
 
-describe('14 맡기기 · 현장 매니저(DEC-104)와 분리', () => {
-  it('맡기기는 멤버 일정 · 손패 · 활동 일정을 바꾸지 않는다', () => {
-    const s = game(); buyFacility(s, 'staff'); buyFacility(s, 'staff');
-    (s as any).activity = { sched: { 5: { am: { members: [s.members[0]!.id], task: 't' } } } };
-    s.hand = { day: s.day, seq: 0, cards: [], rerolls: 0, played: {}, slots: { am: { type: 'practice' }, pm: null } };
-    s.calendar = { comebacks: [100], day0Weekday: 0 };
-    const before = JSON.stringify({ a: s.activity, h: s.hand, c: s.calendar, m: s.members, p: s.processed });
-    delegate(s, 'road'); delegate(s, 'trainer'); takeBack(s, 'road');
-    expect(JSON.stringify({ a: s.activity, h: s.hand, c: s.calendar, m: s.members, p: s.processed })).toBe(before);
-  });
-  it('현장 매니저 고용 상태를 쓰지 않고 그쪽 이름의 일은 맡길 수 없다', () => {
-    const s = game(); buyFacility(s, 'staff');
-    expect(delegate(s, 'field')).toBe(false);
-    expect(delegate(s, 'fieldManager')).toBe(false);
-    expect(Object.keys(ensureCareer(s)).sort()).toEqual(['delegated', 'history', 'influence', 'rank', 'salary']);
-  });
-});
-
-describe('14 맡기기', () => {
-  it('스태프가 있어야 맡길 수 있고, 확보 시간은 맡긴 일의 합', () => {
+describe('14 맡기기 삭제(2026-12-17, 매니저 기력 폐지로 효과 없음)', () => {
+  it('맡기기 함수와 상태가 없다', () => {
     const s = game();
-    expect(delegate(s, 'road')).toBe(false);
-    buyFacility(s, 'staff'); buyFacility(s, 'staff');
-    expect(delegate(s, 'road')).toBe(true);
-    expect(delegate(s, 'road')).toBe(false);
-    expect(delegate(s, 'unknown')).toBe(false);
-    expect(delegate(s, 'trainer')).toBe(true);
-    expect(delegate(s, 'pr')).toBe(false); // 스태프 2명이 한도
-    expect(freedMinutes(s)).toBe(60 + 90);
-    expect(takeBack(s, 'road')).toBe(true);
-    expect(freedMinutes(s)).toBe(90);
-  });
-  it('맡긴 일은 역량이 안 자라고, 결과 기준은 스태프 능력', () => {
-    const s = game(); buyFacility(s, 'staff'); delegate(s, 'road');
-    expect(skillGainMult(s, 'road')).toBe(0);
-    expect(skillGainMult(s, 'trainer')).toBe(1);
-    expect(staffAbility(s)).toBe(2);
-    s.company.tier = '중견';
-    expect(staffAbility(s)).toBe(4);
-  });
-  it('스태프가 줄면(구조조정) 모자란 몫은 시간으로 안 셈', () => {
-    const s = game(); buyFacility(s, 'staff'); buyFacility(s, 'staff');
-    delegate(s, 'road'); delegate(s, 'trainer');
-    s.facilities = s.facilities!.slice(0, 1);
-    expect(freedMinutes(s)).toBe(60);
+    for (const name of ['delegate', 'takeBack', 'freedMinutes', 'skillGainMult', 'staffAbility', 'delegableKinds']) expect(name in career).toBe(false);
+    expect(Object.keys(ensureCareer(s)).sort()).toEqual(['history', 'influence', 'rank', 'salary']);
   });
   it('저장 왕복', () => {
-    const s = game(); buyFacility(s, 'staff'); delegate(s, 'pr'); raiseSalary(s, 1);
+    const s = game(); raiseSalary(s, 1);
     const text = serialize(s);
     expect(serialize(deserialize(text))).toBe(text);
-    expect(deserialize(text).career!.delegated).toEqual(['pr']);
+    expect('delegated' in deserialize(text).career!).toBe(false);
+  });
+  it('16판 저장: 맡기기 · 스태프 · 휴식 · 가족 칸을 버린다', () => {
+    const s = game();
+    const old = JSON.parse(serialize(s));
+    old.version = 16;
+    old.career = { ...old.career, delegated: ['pr'], authority: 1 };
+    old.facilities = [{ id: 'staff', bought: 1, upkeep: 600_000 }, { id: 'practice', bought: 1, upkeep: 300_000 }];
+    old.week = { slots: [{ uid: 'a', action: 'p_rest' }, { uid: 'b', action: 'p_family' }, { uid: 'c', action: 'p_selfstudy' }] };
+    const back = deserialize(JSON.stringify(old)) as any;
+    expect(back.version).toBe(17);
+    expect(Object.keys(back.career).sort()).toEqual(['history', 'influence', 'rank', 'salary']);
+    expect(back.facilities.map((f: any) => f.id)).toEqual(['practice']);
+    expect(back.week.slots.map((x: any) => x.action)).toEqual(['p_selfstudy']);
   });
 });

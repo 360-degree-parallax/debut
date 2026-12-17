@@ -93,13 +93,13 @@ describe('매니저 칸(§11-1)', () => {
 });
 
 describe('§14 예시', () => {
-  it('① 일반 주 4칸: 대표 보고 · 미디어 교육 · 식사 · 휴식 — 로열 · 가드 자동 변화 없음', () => {
+  it('① 일반 주 4칸: 대표 보고 · 미디어 교육 · 식사 · 자율 공부 — 로열 · 가드 자동 변화 없음', () => {
     const st = offGame();
-    for (const [a, t] of [['c_report', []], ['p_edu_media', []], ['s_meal', [A]], ['p_rest', []]] as const) {
+    for (const [a, t] of [['c_report', []], ['p_edu_media', []], ['s_meal', [A]], ['p_selfstudy', []]] as const) {
       expect(addSlot(st, a, [...t], R0)).toBeNull();
     }
     expect(slotsUsed(st.week!)).toBe(4);
-    expect(addSlot(st, 'p_family', [], R0)).toBe('칸 부족');
+    expect(addSlot(st, 'p_culture', [], R0)).toBe('칸 부족');
     expect(planIssues(st, R0).some((i) => i.kind === 'duty')).toBe(false);
     const loyal = { ...st.rel.loyal };
     const guard = Object.values(st.rel.mgr).map((r) => r.guard);
@@ -137,12 +137,12 @@ describe('§14 예시', () => {
     expect(addSlot(st2, 'p_edu_long', [], R0)).toBe('칸 부족');
   });
 
-  it('③ 회사 생략(친목 2 · 휴식 2): 경고 뒤 실행 가능, 주말에 신임 -2', () => {
+  it('③ 회사 생략(친목 2 · 개인활동 2): 경고 뒤 실행 가능, 주말에 신임 -2', () => {
     const st = offGame();
     addSlot(st, 's_promise', [A], R0);
     addSlot(st, 's_promise', [B], R0);
-    addSlot(st, 'p_rest', [], R0);
-    addSlot(st, 'p_family', [], R0);
+    addSlot(st, 'p_selfstudy', [], R0);
+    addSlot(st, 'p_culture', [], R0);
     expect(planIssues(st, R0).map((i) => i.kind)).toContain('duty');
     expect(run(st)).toBe('회사 의무');
     expect(st.week!.phase).toBe('plan');
@@ -161,7 +161,7 @@ describe('§14 예시', () => {
     expect(w.days).toEqual([0, 1, 2]);
     expect(w.budget).toBe(2);
     expect(w.dutyRequired).toBe(false);
-    addSlot(st, 'p_rest', [], R0);
+    addSlot(st, 'p_selfstudy', [], R0);
     expect(run(st, R0, Fx)).toBeNull(); // 회사 칸 없어도 경고 없음
     expect(w.routine.map((r) => r.day)).toEqual([0, 1, 2]);
     expect(st.day).toBe(3);
@@ -177,7 +177,7 @@ describe('§14 예시', () => {
     for (const m of st.members) m.state.stamina = 40; // 월 연습 -5 → 화요일 아침 35 → 과로 사건(hard · 중요)
     addSlot(st, 'c_report', [], R0); // 월
     addSlot(st, 's_meal', [A], R0); // 화 — 사건 날이라 취소
-    addSlot(st, 'p_rest', [], R0); // 수
+    addSlot(st, 'p_selfstudy', [], R0); // 수
     const relStart = clone(st);
     expect(run(st)).toBeNull();
     const w = st.week!;

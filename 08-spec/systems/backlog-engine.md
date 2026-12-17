@@ -68,12 +68,12 @@
 - 장기 영향 `GameState.soloCareer?: Record<멤버, { ads, shoots, dramas, exposure, teamStrain }>` — 누적 · 감쇠 식. 지금 흐름엔 적용하지 않음.
 
 **14 매니저 커리어** — `manager-career.ts`
-- 상태 `GameState.career?: { rank: 'manager'|'senior'|'chief', salary, influence, delegated: string[], history }`. 실장(chief)은 §15-4대로 체급 3부터 시험.
+- 상태 `GameState.career?: { rank: 'manager'|'senior'|'chief', salary, influence, history }`. 실장(chief)은 §15-4대로 체급 3부터 시험.
 - 승진 조건 판정(체급 · 근속 달 · 성과: 1위 · 시상 · 신임 구간 — 숫자 신임은 화면에 내지 않음), 연봉 협상(요구액 · 영향력 → 결과 단계만 반환), 영향력 계산(회사 신임 구간 · 성과 · 근속).
-- 맡기기: `delegated`에 넣은 일 종류는 매니저 시간을 안 씀 → 하루 확보 시간(분) 계산, 결과는 스태프 능력 기준 · 매니저 역량은 안 자람(⑦). 스태프 수는 15의 시설에서 읽음.
+- ~~맡기기(⑦)~~ — 2026-12-17 삭제(DEC-177). 매니저 기력 폐지로 확보 시간이 쓰일 곳이 없어져 「맡긴 역량은 안 자람」이라는 손해만 남았음.
 
 **15 회사 경영** — `company-growth.ts`
-- 시설 `GameState.facilities?: { id, bought, upkeep }[]` — late-game-spending B의 연습실 · 녹음 부스 · 스태프(값 그대로, 가안). 사기 · 유지비 · 효과(연습 +10% · 녹음 시간 −20% · 기력 +1)는 함수로만.
+- 시설 `GameState.facilities?: { id, bought, upkeep }[]` — late-game-spending B의 연습실 · 녹음 부스(값 그대로, 가안). 사기 · 유지비 · 효과(연습 +10% · 녹음 시간 −20%)는 함수로만. 스태프는 효과가 기력 +1 · 업무 위임이라 2026-12-17 삭제(DEC-177).
 - 사옥 단계 `officeStage(s, R)`: 체급(§15-4 사옥 표) + 시설 수로 정함. 표시 글 없이 단계 id만.
 - 회사 장부 요약: 컴백별 제작비(`budget`) · 투자(`ops.invested`) · 정산 손익을 묶은 조회 함수. 새 장부를 만들지 않고 `ledger` · `ops.history` · `CycleRecord`를 읽는다.
 
@@ -104,7 +104,7 @@
 - **13** 가진 곡(데뷔곡 · 지난 컴백 타이틀)만 세트리스트, 가진 승인 의상만, 실제 팔린 좌석(정수) 기준. 이미 낸 의상 값은 다시 안 뺌(`billed`). 적자 그대로 반영. 졸업 공연과 상태 분리. 콘서트 트로피는 `concert.trophy`(기본 끔, 미확정).
 - **27** 첫 1위는 트로피 하나(`first_win`), 나머지 1위는 `show_win`. 후보는 트로피가 아님(`nominationsOf`). `ranks`가 컴백마다 비워지고 `records`가 8개라서 `trophies.kept`에 보관 — 실제 1위 · 실제 수상 직후 `syncTrophies` 기록 훅(activity.ts 2줄). 옛 저장은 남은 기록에서 복원. 다시 보기는 상태 · 보상 불변.
 - **11** 고정 방송 · 컴백 준비/활동 · 이미 잡힌 일과 겹치면 `negotiate`(다른 날) 또는 `decline`만, 다른 날이 없으면 `decline`만. 자유 연습과 겹치면 `swap` 또는 `keep`. 방송 불참 선택지 없음. 실제 공개된 활동만 장기 기록.
-- **14** 월말 `monthEndReview` 뒤에만 승진 · 연봉 협상(확인 한 번에 협상 한 번). 맡기기는 스태프 일 위임이고 DEC-104 현장 매니저 고용과 별개(엔진 상태 없음). 멤버 일정 불변.
+- **14** 월말 `monthEndReview` 뒤에만 승진 · 연봉 협상(확인 한 번에 협상 한 번). 맡기기는 2026-12-17 삭제(DEC-177). 멤버 일정 불변.
 - **15** 사옥 단계 = 체급만. 시설 구매와 분리. 장부 요약에서 투자 · 대출 유입과 영업이익 분리.
 - **06** 슬롯을 불러오면 원래 장면(`resumePoint`)으로, 두 번 불러도 보상 중복 없음(테스트).
 
@@ -133,7 +133,7 @@
 | 11 | `scheduleConflict` · `soloOptions` → `chooseSolo` → `commitSolo` | 개인 활동 제안 화면. `choices`에 있는 것만 보여 줌 |
 | 11 | `releaseSolo` · `creditPublished` | 개인 일이 실제로 공개될 때 · 하루 끝 |
 | 14 | `monthEndReview(s, R)` | 월말 보고(buildMonthReport · runCompanyMonth) |
-| 14 | `promote` · `canNegotiate` · `negotiate` · `delegate` · `takeBack` · `freedMinutes` | 커리어 화면 |
+| 14 | `promote` · `canNegotiate` · `negotiate` | 커리어 화면 |
 | 15 | `buyFacility` · `chargeUpkeep` · `officeStage` · `companySummary` | 회사 화면 · 월말 |
 | 06 | `slotStore`(list · write · read · delete) · `saveMeta` · `resumePoint` | 저장 · 불러오기 화면 |
 
@@ -170,5 +170,5 @@
 
 - 06 · 타이틀의 첫 출근 화면은 저장 기록이 있을 때 불러오기를 표시한다. TEAM 설정과 수첩 저장에서 3칸을 관리한다. 불러올 때 슬롯은 그대로 두고 자동 저장과 백업을 순환한다. 더 높은 버전의 슬롯은 보호한다.
 - 13 · 그룹에서 졸업 전, 컴백·고정 일정과 겹치지 않는 평일을 선택한다. 예매 당시 판매율을 보존한다. 초대 좌석은 매출에서 제외한다. 공연 당일 밤 한 번 정산하고 다음 화면에서 무대와 티켓을 확인한다. 녹음은 곡당 60분 가안이며 하루 최대 60분씩 기력 회복에 반영한다. 투어는 해외 활동 조건이 열릴 때까지 잠근다.
-- 14 · 24개월 안에 실장으로 플레이할 기간을 남기기 위해 선임 승진 6개월, 선임 이후 9개월을 적용한다. 월말에 한 번 평가하고 선임은 위임 2건, 실장은 4건까지 담당한다. 선임 승진 시 인상 대신 위임 한도 1건을 더 받을 수 있다. 스태프 수를 초과할 수 없다.
-- 15 · 연습실은 연습 성장, 부스는 공연 녹음 시간, 스태프는 일일 기력과 업무 위임에 연결한다. 회사의 기존 체급 명칭과 장부를 유지한다.
+- 14 · 24개월 안에 실장으로 플레이할 기간을 남기기 위해 선임 승진 6개월, 선임 이후 9개월을 적용한다. 월말에 한 번 평가한다. 업무 위임과 승진 뒤 위임 한도 선택은 2026-12-17 삭제(DEC-177).
+- 15 · 연습실은 연습 성장, 부스는 공연 녹음 시간, 스태프는 일일 기력과 업무 위임에 연결했으나 2026-12-17 기력 폐지 뒤 삭제(DEC-177). 회사의 기존 체급 명칭과 장부를 유지한다.
