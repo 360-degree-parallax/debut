@@ -6,7 +6,7 @@ import {F, R} from '../game';
 import {portraitUrl} from './Face';
 import {bodyMotionPath,bodyStillPath} from './bodyPath';
 import {weekTitle} from './week-header';
-import {requestShell,rewardAlertsOn} from './shell-nav';
+import {requestShell,useShellRequest,rewardAlertsOn} from './shell-nav';
 import {attendBadge,useWallet} from './wallet-store';
 import {requestMePage} from './me-nav';
 import {GiftIcon} from './GiftIcon';
@@ -38,6 +38,7 @@ function Icon({id}:{id:keyof typeof paths}){
 type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;note:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;urgent?:{label:string;open:()=>void};proceed:()=>void;label:string;disabled?:boolean;};
 export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,disabled}:Props){
   const [room,setRoom]=useState(readRoom);
+  useShellRequest(['showPhoto'],()=>setRoom(false));
   const [actor,pick]=useState<Actor|null>(null);
   const wallet=useWallet();
   const [choosing,setChoosing]=useState(false);
