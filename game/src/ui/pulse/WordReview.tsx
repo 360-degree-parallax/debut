@@ -84,15 +84,18 @@ function Editor({ pulseEditor, s, run, uid, back, version, origin = 'PULSE', cha
   const lastSelection = useRef(selection);
   useLayoutEffect(() => {
     if (pulseEditor && selection.choice && lastSelection.current !== selection) {
-      body.current?.querySelector('.wr-preview')?.scrollIntoView({block:'nearest'});
+      body.current?.closest('.wr')?.querySelector('.wr-preview')?.scrollIntoView({block:'nearest'});
     }
     lastSelection.current = selection;
   }, [selection, pulseEditor]);
+  // PULSE 안에서는 미리보기를 처리 버튼 위에 둬서 가로 한 화면에서 원문 · 미리보기 · 버튼을 함께 본다.
+  const preview = choice && <div class="wr-preview pu-publish" aria-live="polite">{choice === 'block' ? '이 글은 공개하지 않고 검토를 끝내요.' :
+    <><small>공개 미리보기　/　{changed ? '수정안' : '원문'}</small>「{plan.publish[choice]}」</>}</div>;
   return <div class="wr" data-review={uid}>
     <div class="wr-top"><button onClick={back}>‹　{origin}</button>{pulseEditor && <b>멤버 글 검수</b>}<button onClick={() => setWord(-1)}>{pulseEditor ? '수첩' : '☰　업무수첩'}</button></div>
     <div class="wr-body" ref={body}>
       {notice && <p role="status">{notice}</p>}
-      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
+      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={pulseEditor ? 36 : 44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
         <span>{plan.deadlineDay === s.day ? '오늘' : 'DAY ' + (plan.deadlineDay + 1)} 밤까지</span></div>
       {cut && <button aria-label="사진 대조" aria-pressed={marked===-2} onClick={()=>{mark(-2);setWord(-2)}}>
         <img class="wr-photo" src={changed?approvedRevision(cut.id)?.preview??cut.preview:cut.preview} alt={cut.alt} />
@@ -111,11 +114,11 @@ function Editor({ pulseEditor, s, run, uid, back, version, origin = 'PULSE', cha
         </div>)}</div>
       {source ? <div class="wr-page"><div class="wr-row"><strong>✓ 대조 완료</strong><small>{source.from}</small></div><b>{source.title}</b>{source.memo}</div>
         : <p class="wr-hint">{pulseEditor ? (cut ? '사진이나 단어를 눌러 수첩과 대조해 보세요.' : '단어를 눌러 수첩과 대조해 보세요.') : '확인할 단어를 누르면 수첩 기록과 대조할 수 있어요.'}</p>}
-      {choice && <div class="wr-preview pu-publish" aria-live="polite">{choice === 'block' ? '이 글은 공개하지 않고 검토를 끝내요.' :
-        <><small>공개 미리보기　/　{changed ? '수정안' : '원문'}</small>「{plan.publish[choice]}」</>}</div>}
+      {!pulseEditor && preview}
       {error && <p role="alert">{error}</p>}
     </div>
     <div class="wr-actions">
+      {pulseEditor && preview}
       <div class="wr-choices">{(['ok','fix','block'] as const).map((c,i) =>
         <button key={c} aria-pressed={choice === c} disabled={c === 'fix' && !source} onClick={() => update({proof, choice:c})}>
           {['원문 유지', source ? '수정안' : '수정 잠김', '게시 안 함'][i]}</button>)}</div>

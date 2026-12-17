@@ -1727,6 +1727,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await choices.nth(0).click();
       await page.waitForTimeout(60);
       await rec('멤버 글 검수(원문 유지 · 공개될 문구)');
+      // 라이트 BX · 한 화면(2026-12-17): 흰 면, 버튼 묶음은 늘 레이어 안. 가로 800px 이상에서 사진 없는 글은 원문 · 미리보기까지 스크롤 없이 보인다.
+      const fit = await page.evaluate(() => {
+        const L = document.querySelector('.pu-layer').getBoundingClientRect();
+        const inside = (sel) => { const e = document.querySelector('.pu-layer ' + sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= L.top - 1 && b.bottom <= L.bottom + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
+        const body = document.querySelector('.pu-layer .wr-body');
+        return { bg: getComputedStyle(document.querySelector('.pu-layer .wr')).backgroundColor, photo: !!document.querySelector('.pu-layer .wr-photo'),
+          text: inside('.wr-text'), preview: inside('.wr-preview'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'),
+          scroll: body.scrollHeight - body.clientHeight };
+      });
+      if (fit.bg !== 'rgb(255, 255, 255)') errs.push('멤버 글 검수: 라이트 면이 아님 ' + fit.bg);
+      if (!fit.choices || !fit.hold || !fit.cta) errs.push('멤버 글 검수: 처리 버튼이 레이어 밖 ' + JSON.stringify(fit));
+      if (w > h && w >= 800 && !fit.photo && (!fit.text || !fit.preview || fit.scroll > 1)) errs.push('멤버 글 검수: 가로 한 화면에 원문 · 미리보기가 안 들어감 ' + JSON.stringify(fit));
       if (!(await page.locator('.pu-publish', { hasText: '「' }).count())) errs.push('멤버 글 검수: 고른 뒤 공개될 문구가 안 보임');
       if (await page.locator('.pu-layer [data-confirm]').isDisabled()) errs.push('멤버 글 검수: 고른 뒤에도 최종 확인이 안 눌림');
       const cb = await page.locator('.pu-layer [data-confirm]').boundingBox();
