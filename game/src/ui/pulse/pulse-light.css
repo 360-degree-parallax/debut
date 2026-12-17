@@ -198,8 +198,7 @@
   & .sc-detail .sc-jump,& .sc-desk .opts button.opt {background:#fff6e9;border-color:#eddac3;color:var(--pu-tx)}
   & .sc-desk :is(strong,.chip,.chip.need),& .sc-desk .opt :is(.pct,.lock),& .sc-detail .sc-status {color:#865110}
   & .bz-board .bz-tag,& .bz-reading .bz-tag {background:#e3f9f5;color:#116858}
-  & .bz-body aside {background:#f1faf9}
-  & .bz-body aside strong,& .bz-body h3,& .bz-proof b {color:var(--pu-tx)}
+  & .bz-body h3,& .bz-proof b {color:var(--pu-tx)}
   & .pu-screen .pu-scroll {scrollbar-width:thin}
   & .pu-screen .pu-top {padding:0 var(--pl-pad)}
   & .postsheet .pu-live .pu-snapshot {object-position:center 46%}
