@@ -7,14 +7,16 @@ import T from '../../data/start-ui.json';
 import './start-form.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-export function StartForm({ run }: { run: Run }) {
+export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
   const [raw, setRaw] = useState('');
   const [gender, setGender] = useState<ManagerGender | null>(null);
   const [error, setError] = useState<string | null>(null);
   const field = checkStartName(raw, R);
   const problem = field.error || error;
   const go = () => {
-    if (!gender || !field.name) return;
+    if (!field.name) return;
+    if(group){run(s=>setError(act.nameGroup(s,field.name)));return}
+    if (!gender) return;
     run((s) => {
       const failure = act.tut.nameManager(s, field.name);
       if (failure) setError(failure);
@@ -36,25 +38,25 @@ export function StartForm({ run }: { run: Run }) {
         <div class="hire-strap" aria-hidden="true" />
         <div class="hire-inner">
           <div class="hire-brand"><strong>{T.office}</strong><span>STAFF</span></div>
-          <h1 id="hire-title">{T.title}</h1>
-          <label for="hire-name">{T.nameCap}<span>{field.length} / {R.naming.maxLen}</span></label>
-          <input id="hire-name" value={raw} placeholder={T.placeholder} autocomplete="off"
+          <h1 id="hire-title">{group?'그룹 이름 정하기':T.title}</h1>
+          <label for="hire-name">{group?'그룹명':T.nameCap}<span>{field.length} / {R.naming.maxLen}</span></label>
+          <input id="hire-name" value={raw} placeholder={group?'그룹 이름':T.placeholder} autocomplete="off"
             aria-describedby="hire-feedback" aria-invalid={!!problem}
             onInput={e => { setRaw(e.currentTarget.value); setError(null); }}
             onKeyDown={e => { if (submitOnEnter(e)) go(); }} />
           <div id="hire-feedback" role="status" class={problem ? 'invalid' : ''}>
-            {problem || (field.name && !gender ? T.select : '')}
+            {problem || (field.name && !group && !gender ? T.select : '')}
           </div>
-          <div role="group" aria-label={T.gender}>
+          {!group&&<div role="group" aria-label={T.gender}>
             <div>{T.gender}</div>
             <div class="pro-gender">
               {([['f','여성'],['m','남성']] as const).map(([k,l]) =>
                 <button key={k} aria-pressed={gender === k} onClick={() => setGender(k)}>{l}</button>)}
             </div>
-          </div>
+          </div>}
           <div class="hire-code" aria-hidden="true"><i />ILSHIN　/　001</div>
         </div>
-        <button class="start-go" disabled={!field.name || !gender} onClick={go}>{T.confirm}<span aria-hidden="true">→</span></button>
+        <button class="start-go" disabled={!field.name || (!group&&!gender)} onClick={go}>{group?'시작하기':T.confirm}<span aria-hidden="true">→</span></button>
       </div>
     </section>
   );

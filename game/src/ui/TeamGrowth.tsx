@@ -6,31 +6,36 @@ import type {GameState,SkillId} from '../core/model';
 import {R} from '../game';
 import {skillDetail} from './practice-result';
 
-export function TeamGrowth({s,k,run}:{s:GameState;k:SkillId;run:(f:(s:GameState)=>unknown)=>void}){
- const [id,pick]=useState(''),[slot,select]=useState(''),[status,notify]=useState('');
- const options=id?trainingChoices(s,id,k,R):[];
+export function TeamGrowth({s,k,run,id}:{s:GameState;k:SkillId;id:string;run:(f:(s:GameState)=>unknown)=>void}){
+ const [editing,edit]=useState(false),[slot,select]=useState(''),[status,notify]=useState('');
+ const member=s.members.find(m=>m.id===id)!;
+ const label=SKILL_LABEL[k];
+ const options=editing?trainingChoices(s,id,k,R):[];
  const chosen=options.find(x=>x.label===slot);
- const name=s.members.find(m=>m.id===id)?.name;
- return <section class="tm-block">
-  <div class="tm-line tm-heading"><b>{SKILL_LABEL[k]} 성장</b><small>이번 주부터 최근 4주 · — 기록 없음</small></div>
-  {s.members.map(m=>{
-   const detail=skillDetail(m.skills[k]);
-   return <div key={m.id} style={{paddingBlock:8,borderBottom:'1px solid var(--t-line)'}}>
-    <div class="tm-line"><b>{m.name}　{detail.grade} · {detail.score}</b>
-     {['vocal','dance','rap'].includes(k)&&s.day>=7&&<button style={{minHeight:44}} onClick={()=>{pick(m.id);select('');notify('')}}>주간표에 추가　›</button>}</div>
-    <div class="tm-line">{growth(s,m.id,k,R).map((n,i)=><small>{i?i+'주 전':'이번 주'} {n==null?'—':n>0?'+'+n:n}</small>)}</div>
-   </div>;
-  })}
-  {name&&<div><p>{name} · {SKILL_LABEL[k]} 개인 연습</p>
-   {options.length?<div aria-label="주간표 빈칸">{[...'월화수목금'].map(day=><div class="tm-line"><b>{day}</b>{['오전','오후'].map(half=>{
-     const o=options.find(v=>v.label===day+' '+half);
-     return !o?<small>{half} · 불가</small>:<button style={{minHeight:44,margin:3}} aria-pressed={slot===o.label} onClick={()=>select(o.label)}>{o.label===slot?'✓ ':''}{o.label}</button>})}</div>)}</div>:<p>지금 추가할 수 있는 평일 빈칸이 없어요. HOME에서 목표와 일정을 확인해 주세요.</p>}
-   <div class="tm-line"><button onClick={()=>pick('')}>취소</button>
-   {chosen&&<button onClick={()=>run(x=>{
+ const marks=growth(s,id,k,R).reverse();
+ const max=Math.max(1,...marks.map(n=>Math.abs(n??0)));
+ const d=skillDetail(member.skills[k]);
+ if(editing)return <div class="compare-plan">
+   <b>{member.name} · {label} 개인 연습</b>
+   {options.length?<div class="compare-slots">{options.map(o=>
+     <button key={o.label} aria-pressed={slot===o.label} onClick={()=>select(o.label)}>{o.label}</button>)}</div>:
+     <p>지금 편성할 수 있는 평일 빈칸이 없어요.</p>}
+   <button onClick={()=>edit(false)}>취소</button>
+   {chosen&&<button class="team-apply" onClick={()=>run(x=>{
      const err=saveEdit(x,chosen.w,chosen.next,R);
-     notify(err||name+' · '+chosen.label+' 개인 연습을 추가했어요.');
-     if(!err)pick('');
-   })}>{slot} 편성 확정</button>}</div></div>}
-  <p role="status">{status}</p>
- </section>
+     notify(err||chosen.label+' 편성 완료');
+     edit(false);
+   })}>{slot} 편성 확정</button>}
+ </div>;
+ return <div class="compare-growth">
+   <div class="tm-line"><b>{label}　{d.grade}등급　{d.score}점</b><small>{d.target==null?'최고 등급':d.next+'까지 '+(d.target-d.score)+'점'}</small></div>
+   <progress max="1" value={d.progress} aria-label="현재 등급 진척도"/>
+   <strong>최근 4주 성장</strong>
+   <div class="compare-chart">{marks.map((n,i)=><div key={i}>
+     <i style={{height:(Math.abs(n??0)/max*100)+'%'}}/>
+     <b>{n==null?'—':n>0?'+'+n:n}</b><small>{i===3?'이번 주':(3-i)+'주 전'}</small>
+   </div>)}</div>
+   <footer>{s.phase==='morning'&&s.day%7<5&&['vocal','dance','rap'].includes(k)&&<button class="team-apply" onClick={()=>{edit(true);select('');notify('')}}>개인 연습 편성</button>}
+   <span role="status">{status}</span></footer>
+ </div>;
 }

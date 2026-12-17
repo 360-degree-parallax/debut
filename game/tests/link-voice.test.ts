@@ -146,24 +146,21 @@ describe('멤버끼리 · 나이로 정한 방향', () => {
     expect(direction(null, 20)).toBe('same');
     expect(direction(21, 21)).toBe('same');
   });
-  it('말높이: 아래에게는 반말만, 위에게는 쌍마다 정한 한 가지', () => {
+  it('말높이: 아래에게는 반말만, 위에게는 모두 존대', () => {
     for (const [a, b] of [['T02', 'T01'], ['T02', 'T03'], ['T02', 'T20'], ['T01', 'T03'], ['T01', 'T20'], ['T03', 'T20']] as const) {
       expect(levelTo(a, b, 'younger', R)).toEqual({ base: '반말', allowed: ['반말'] });
-      expect(levelTo(b, a, 'older', R).allowed).toEqual([R.linkVoice.toOlder[`${b}>${a}`]]);
+      expect(levelTo(b, a, 'older', R).allowed).toEqual(['해요']);
     }
     expect(levelTo('T03', 'T02', 'older', R).base).toBe('해요');
     expect(levelTo('T20', 'T01', 'older', R).base).toBe('해요');
-    expect(levelTo('T20', 'T03', 'older', R).base).toBe('반말');
   });
-  it('도하 → 승재 단톡 반말은 DAY 4 밤부터, 다른 쌍은 조합표 유지', () => {
-    expect(groupBanmalOk('T03', 'T01', 3, 'morning', R)).toBe(false);
-    expect(groupBanmalOk('T03', 'T01', 3, 'night', R)).toBe(true);
-    expect(groupBanmalOk('T03', 'T01', 2, 'night', R)).toBe(false);
-    expect(groupBanmalOk('T03', 'T01', 5, 'morning', R)).toBe(true);
-    expect(groupBanmalOk('T20', 'T01', 0, 'morning', R)).toBe(false);
-    expect(groupBanmalOk('T01','T03',3,'morning',R)).toBe(false);
-    expect(groupBanmalOk('T01','T03',3,'night',R,false)).toBe(false);
-    expect(groupBanmalOk('T01','T03',3,'night',R,true)).toBe(true);
+  it('단톡 진행과 무관하게 동생은 존대하고 형은 반말한다', () => {
+    for (const seen of [undefined,false,true]) {
+      for (const day of [0,3,10]) {
+        expect(groupBanmalOk('T03','T01',day,'night',R,seen)).toBe(false);
+        expect(groupBanmalOk('T01','T03',day,'night',R,seen)).toBe(true);
+      }
+    }
     const st = start();
     const guide = (listener:string) => aiGuide(st,'T03',{...base,listener,day:3,slot:'morning',channel:'group'},R)[0];
     expect(guide('T01')).toContain('승재 형');
@@ -307,7 +304,7 @@ it('랜덤 단톡 전편에 두 말높이와 청자가 있고 배역을 바꾸�
     const cast=Array<string>(g.cast).fill('T02');
     cast[idx]='T20';
     expect(groupSpeech(st,row,cast,R)).toBe(polite);
-    cast.fill('T03');cast[idx]='T20';
+    cast.fill('T03');cast[idx]='T02';
     expect(groupSpeech(st,row,cast,R)).toBe(casual);
   }
   function politeness(value:string){return /[요죠][?!. ㅋ]*$/.test(value);}

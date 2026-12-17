@@ -151,7 +151,7 @@ export const rest = ():Job=>({task:'rest_dorm',approach:'dorm',members:[]});
 export const solo = (id:string):Job=>({task:'train_solo',approach:'vocal',members:[id]});
 /** 새 주의 처음 일정표: 첫 주에는 튜토리얼 홍보 일을 DAY 5 칸에 예약해 둠(DEC-131 ⑤ → A1). 플레이어가 바꿀 수 있음. */
 function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
-  const r=week===0?promoReserve(s,R):null;
+  const r=week===0&&!s.firstWeek08?.free?promoReserve(s,R):null;
   return r?{[r.day]:{task:r.task,approach:r.approach,members:[]}}:{};
 }
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
@@ -194,7 +194,7 @@ export function firstJoint(s:GameState,R:Rules){
   return proposals(s,R).find(o=>o.job.task===R.opening.fixed4.jointTask);
 }
 export function dilemma(s:GameState,w:StudioState,R:Rules){
-  return s.day===R.studio.recordingDay && w.week===weekNo(s) && ['T01','T02','T03','T20'].every(id=>group(s).includes(id)) && s.members.length===4;
+  return !s.firstWeek08?.free&&s.day===R.studio.recordingDay && w.week===weekNo(s) && ['T01','T02','T03','T20'].every(id=>group(s).includes(id)) && s.members.length===4;
 }
 export function chooseRoute(s:GameState,w:StudioState,n:number,R:Rules){
   if(!dilemma(s,w,R)||![0,1,2].includes(n))return;
@@ -218,7 +218,7 @@ export const weeklyBasics=[
   {task:'co_report',approach:'plain'},
 ];
 export function weeklyPrograms(s:GameState,R:Rules){
-  return s.day>=7&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
+  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
 }
 export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
@@ -287,11 +287,11 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const free=programsFor(s,R).map(p=>p.task);
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
-  const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&w.week>0&&studioDay(s)<5;
+  const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5;
   for(const j of jobs){
     if(!j.alongside?.length&&!j.watch)continue;
     const parts=bundle(j), ids=parts.flatMap(x=>x.members);
-    if(!w.week||studioDay(s)>=5||dilemma(s,w,R)||j.card||j.task!=='train_solo'||!free.includes(j.task)||
+    if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||j.task!=='train_solo'||!free.includes(j.task)||
       new Set(ids).size!==ids.length||parts.filter(report).length+Number(!!j.watch)>1||
       parts.some(x=>!report(x)&&(x.task!=='train_solo'||!['vocal','dance','rap'].includes(x.approach)||x.members.length!==1))||
       parts.some(x=>x.card||taskMinutes(x)!==taskMinutes(j)||report(x)&&x.members.length!==0)||

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {throughIntro} from './intro-check.mjs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -40,7 +41,75 @@ try {
     await check();
     assert.equal(await input.inputValue(),'Test');
     await game.locator('.start-go').tap();
-    await input.waitFor({state:'detached'});
+    await throughIntro(game);
+    await game.getByPlaceholder('그룹 이름').waitFor();
+    await input.fill('여름소년');
+    await game.locator('.start-go').tap();
+    await game.locator('.photo-home').waitFor();
+    if (width === 390) {
+      await page.setViewportSize({width:393,height:795});
+      await page.evaluate(()=>{
+        document.querySelector('#app').style.padding='59px 0 34px';
+        dispatchEvent(new Event('resize'));
+      });
+      await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerWidth>900);
+    }
+    assert.ok(await game.locator('.photo-home').evaluate((el,notch)=>{
+      const box=s=>document.querySelector(s).getBoundingClientRect();
+      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-goal');
+      const bubble=box('.ph-hello'), dock=box('.ph-dock'), nav=box('.mtabs');
+      return home.x===0 && home.y===0 && Math.abs(home.right-innerWidth)<1 &&
+        Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
+        goal.bottom<=bubble.top && bubble.bottom<=dock.top && dock.bottom<=nav.top &&
+        (!notch || (top.left>=59/.85 && top.right<=innerWidth-34/.85));
+    },width===390), 'HOME safe area '+width);
+    if (width === 390) {
+      const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
+      await tab('PULSE');
+      await game.locator('.pl-summary').first().waitFor();
+      await game.locator('button.t-buzz').tap();
+      await game.locator('.bz-post').first().waitFor();
+      const toggle=game.locator('.read-toggle');
+      const checkExpand=async list=>{
+        await toggle.tap();
+        assert.ok(await game.locator(list).first().isHidden());
+        await toggle.tap();
+        assert.ok(await game.locator(list).first().isVisible());
+      };
+      const second=game.locator('.bz-post').nth(1);
+      await second.tap();
+      await checkExpand('.bz-post');
+      assert.equal(await game.locator('#bz-title').textContent(),await second.locator('strong').textContent());
+      await game.locator('button.t-scoop').tap();
+      const lead=game.locator('.sc-detail');
+      await lead.waitFor();
+      assert.equal(await lead.locator('.sc-lineup picture').count(),4);
+      assert.ok(await lead.evaluate(el=>el.closest('.read-body').getBoundingClientRect().bottom<=document.querySelector('.mtabs').getBoundingClientRect().top+1));
+      await game.locator('.sc-story').first().tap();
+      await checkExpand('.sc-story');
+      await tab('POST');
+      await game.locator('.mail-body .po-scroll').waitFor();
+      await checkExpand('.po-row');
+      await tab('TEAM');
+      await game.locator(".tm-cast button").nth(2).tap();
+      assert.equal(await game.locator(".compare-detail .compare-head b").textContent(),"남도하");
+      await game.locator(".compare-modes button",{hasText:"댄스"}).tap();
+      assert.equal(await game.locator(".compare-chart>div").count(),4);
+      await game.locator(".team-apply").tap();
+      await game.locator(".compare-slots button").first().tap();
+      await game.locator(".team-apply").tap();
+      await game.locator(".compare-growth [role=status]",{hasText:"편성 완료"}).waitFor();
+      assert.equal(await game.locator('.tm-roster .tm-member').count(),4);
+      assert.ok(await game.locator('.tm .nb-body').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+      await tab('HOME');
+      await page.evaluate(()=>document.querySelector('#app').style.padding='');
+      await page.setViewportSize({width:height,height:width});
+    }
+    await game.locator('.ph-switch').tap();
+    await game.locator('.ph-cast').waitFor();
+    assert.equal(await game.locator('.ph-cast button').count(),4);
+    await game.locator('[data-home-weekly]').tap();
+    await game.locator('.wa-grid').waitFor();
     await page.setViewportSize({width,height});
     await game.locator('.devdock > summary').tap();
     await game.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().tap();

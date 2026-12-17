@@ -25,7 +25,7 @@ export function growth(s:GameState,id:string,k:SkillId,R:Rules){
  });
 }
 export function trainingChoices(s:GameState,id:string,approach:SkillId,R:Rules){
- if(!available(s,R)||s.day<7||!['vocal','dance','rap'].includes(approach))return [];
+ if(!available(s,R)||(s.day<7&&!s.firstWeek08?.free)||!['vocal','dance','rap'].includes(approach))return [];
  const w=draft(s,R);
  if(missionPending(w))return [];
  const choices=[];

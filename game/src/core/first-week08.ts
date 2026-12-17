@@ -4,6 +4,7 @@ import {weekday} from './calendar';
 import type {Job,StudioState} from './studio';
 
 export interface FirstWeek08 {
+ free?: boolean;
  edition?: 'B';
  day3?:'request'|'files'|'plan'|'retry';
  day2?:'training'|'result'|'junhee'|'plan'|'afternoon';

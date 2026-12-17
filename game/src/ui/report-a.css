@@ -92,13 +92,13 @@
   .wrap.app .modal.wide .modal-card:has(>.wbook-a) {width:min(94vw,920px)}
 }
 @media(min-width:600px) and (max-height:540px) {
-  .wrap.app .scene.wf2:has(>.wf-night>.ws-night-a:not(.ra-expanded)) {min-height:0;height:100%}
-  .wrap.app .scene.wf2:has(>.wf-night>.ws-night-a:not(.ra-expanded))>.wf-night {min-height:0}
-  .wrap.app .ws.night.ws-night-a:not(.ra-expanded) {min-height:0}
-  .wrap.app .ws.night.ws-night-a:not(.ra-expanded)>:is(.ra-grid,.rv-week-a) {flex:1;min-height:0}
-  .wrap.app .ws.night.ws-night-a:not(.ra-expanded)>.rv-week-a {display:flex;overflow:auto}
-  .wrap.app .ws.night.ws-night-a:not(.ra-expanded)>.rv-week-a>.ra-grid {flex:1}
-  .wrap.app .ws.night.ws-night-a:not(.ra-expanded)>.rv-week-a>.ra-review-detail {flex:1;overflow:auto}
+  .wrap.app .scene.wf2:has(>.wf-night>.ws-night-a) {min-height:0;height:100%}
+  .wrap.app .scene.wf2:has(>.wf-night>.ws-night-a)>.wf-night {min-height:0}
+  .wrap.app .ws.night.ws-night-a {min-height:0}
+  .wrap.app .ws.night.ws-night-a>:is(.ra-grid,.rv-week-a) {flex:1;min-height:0}
+  .wrap.app .ws.night.ws-night-a>.rv-week-a {display:flex;overflow:auto}
+  .wrap.app .ws.night.ws-night-a>.rv-week-a>.ra-grid {flex:1}
+  .wrap.app .ws.night.ws-night-a>.rv-week-a>.ra-review-detail {flex:1;overflow:auto}
   .wrap.app :is(.ws-night-a,.rv-week-a,.wbook-a) .ra-panel {padding:7px 9px;gap:3px}
   .ra-member {min-height:31px;padding:1px 0;grid-template-columns:28px minmax(38px,auto) auto minmax(20px,1fr) 41px;gap:5px}
   .ra-week-member {grid-template-columns:28px minmax(38px,1fr) minmax(38px,1.4fr) minmax(41px,auto)}
@@ -147,3 +147,37 @@
 
 /* 완료 CTA는 기존 공용 56px 터치 기준을 유지한다. */
 .wrap.app .ws.night.ws-night-a .ra-actions .ws-go.mainbtn.go{min-height:56px}
+
+/* Only the long record scrolls. Keep both navigation rows outside its scrollport. */
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px) {
+ .wrap.app .ws.night.ws-night-a {
+  gap:4px;padding-top:0;
+  & >header.ra-header {padding:0 4px;height:auto;min-height:32px}
+  & >.ra-detail:not([hidden]) {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;gap:6px}
+  & >.ra-detail>* {flex-shrink:0}
+  & .ra-detail .aud-daily {padding:0 0 4px}
+  & .ra-detail .aud-daily b {font-size:18px;margin:0}
+  & .ra-detail .brief-gain {line-height:1.5}
+  & .ra-detail .brief-gains {padding:4px 8px}
+  & .ra-detail .brief-gains small {font-size:12px;margin:0}
+  & .ra-detail .brief-gain strong {color:#146958}
+  & >.ra-grid .ra-panel {padding:4px 8px;gap:2px}
+  & >.ra-grid .ra-member {min-height:25px;padding:0}
+  & >.ra-grid .ra-member .dotface {width:24px;height:24px}
+  & >.ra-actions {position:static}
+ }
+}
+.wrap.app .ws-night-a dialog.ws-sheet {
+ margin:auto;width:min(680px,94vw);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));
+ border-radius:14px;padding:0 8px 12px;background:var(--t-bg);
+ & >.ws {gap:6px}
+ & >.ws>.ws-row:first-child {position:sticky;top:0;background:var(--t-bg);z-index:6}
+ & .pr-card {background:white;border-color:var(--ra-line);color:var(--ra-ink);padding:8px 10px}
+ & :is(.pr-member,.pr-heading,.pr-energy) {border-color:var(--ra-line)}
+ & .pr-member summary {min-height:44px;padding:3px 0}
+ & .pr-face {width:32px;height:32px}
+ & .pr-face>img {inset:0;width:100%;height:100%;object-fit:cover}
+ & :is(.pr-stat,.pr-observe,.pr-observe b,.pr-grid,.pr-energy,.pr-next) {color:var(--ra-dim)}
+ & :is(.pr-stat b,.pr-grid strong,.pr-grid b) {color:var(--ra-ink)}
+ & .pr-list button[aria-expanded=true] {background:var(--ra-wash)}
+}

@@ -41,7 +41,7 @@ import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type GameState, type Incident, type Message, type ResultCard } from '../core/model';
 import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
-import { act, newStoryGame, newTestGame, R } from '../game';
+import { act, enterMain, newStoryGame, newTestGame, R } from '../game';
 import {beforeReply,dueLink} from '../core/link-follow';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
@@ -186,7 +186,7 @@ export function App() {
 
 function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial: { state: GameState | null; note: string } }) {
   const loadedFresh = !initial.state;
-  const [start] = useState(() => initial.state ?? freshGame());
+  const [start] = useState(() => enterMain(initial.state ?? freshGame()));
   const st = useRef(start);
   const fans = useFanNotice(start);
   const [notice, setNotice] = useState(initial.note);
@@ -361,7 +361,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
-  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = g; seen.clear(); setReveal(null); redraw(); };
+  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); setReveal(null); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
     <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
@@ -380,10 +380,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
-  if (s.opening?.stage === 'prologue') {
+  if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group)) {
     return (
       <div class="wrap app solo-wrap">
-        <main class="solo">{s.opening.t4 ? <Prologue4 s={s} run={run} /> : <Prologue run={run} />}</main>
+        <main class="solo">{s.opening?.t4 ? <Prologue4 s={s} run={run} /> : <Prologue run={run} />}</main>
         {dev}{saveMessage}
       </div>
     );
@@ -468,21 +468,23 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
           <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={(g:GameState,manual=false)=>{playLogLoaded(g);resetTo(g,manual);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
-      {tab!=='today'&&tab!=='store'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
+      {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.map(([t, label]) => {
           const locked = tabLocked(t);
+          const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
+            s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
-              {t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
+              {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
           );
         })}

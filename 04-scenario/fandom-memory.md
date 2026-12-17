@@ -8,7 +8,7 @@
 
 팬덤의 분량 논쟁을 겪은 멤버가 다음 갈등에서 지난 대화를 먼저 꺼낸다. 첫 사건에서는 [기존의 첫마디](fandom-response.md)가 나온다. 두 번째부터 이전 대화 한 줄기에 이번 활동의 행동과 대사를 이어 붙인다.
 
-[첫 팀 화법 바이블](first-team-voice-v5.1.md) · [승재의 편집 설정](first-team-character-bible.md) · [이전 LINK 대화](fandom-reply.md) · [게임 원고](../game/data/fandom-memory.json)
+[첫 팀 캐릭터 바이블 화법편](first-team-character-bible.md#voice) · [승재의 편집 설정](first-team-character-bible.md) · [이전 LINK 대화](fandom-reply.md) · [게임 원고](../game/data/fandom-memory.json)
 
 ## 기억하는 기준
 

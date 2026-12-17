@@ -414,7 +414,7 @@ export function drillMorning(st: GameState, R: Rules): void {
 function fixedJointCard(st: GameState, h: HandState, R: Rules): number {
   const t4 = st.opening?.flow === 'fixed4' ? st.opening.t4 : null;
   const F4 = R.opening.fixed4;
-  if (!t4 || !F4.cardDays.includes(st.day) || t4.cardDays.includes(st.day)) return 0;
+  if (st.firstWeek08?.free || !t4 || !F4.cardDays.includes(st.day) || t4.cardDays.includes(st.day)) return 0;
   t4.cardDays.push(st.day);
   if (h.cards.some((c) => (c.task === TEAM4_TASK || c.task === JOINT_TASK) && c.expires >= st.day)) return 0;
   if (!F4.jointTeam.every((id) => st.members.some((m) => m.id === id)) || !taskDef(F4.jointTask)) return 0;

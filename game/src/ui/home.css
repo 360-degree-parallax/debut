@@ -112,11 +112,11 @@
 /* 바텀시트는 전역 section · header 모양을 그대로 받지 않고 자기 모양 */
 .wrap.app .hm-sheet header.hm-sheet-head { border: 0; background: transparent; padding: 0; margin: 0; }
 
-/* 해금 안내는 아이콘 자리에 둬서 탭 이름과 내비 높이를 고정한다. */
-.wrap.app .mtabs button:disabled .mt-ico { display: none; }
+/* 잠긴 서비스도 같은 아이콘과 이름을 유지한다. */
+.wrap.app .mtabs button:disabled {position:relative}
 .wrap.app .mtabs button:disabled .tutorial-lock {
-  order: -1; height: 22px; line-height: 22px; margin: 0 0 2px;
-  color: var(--t-text-2); letter-spacing: -.02em;
+  position:absolute;bottom:1px;left:50%;transform:translateX(-50%);margin:0;
+  color:var(--fl-plum-2);font-size:9px;line-height:10px;letter-spacing:-.02em;
 }
 
 .wrap.app .hm-hero.hm-camera {height:auto;gap:6px;background:linear-gradient(130deg,#34251f,#19181d);line-height:1.45;word-break:keep-all}

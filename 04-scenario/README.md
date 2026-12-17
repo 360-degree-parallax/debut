@@ -4,25 +4,30 @@
 
 [DAY 7 검토 원고 · 다음 주에도 나오세요?](day7-draft.md) · [준희의 연습실 정기권](day7-ticket.svg)
 
-[DAY 6 검토 원고 · 매니저님도 오세요?](day6-draft.md) · [DAY 5 검토 원고 · 태건아 너 벌써 팬 생겼다](day5-draft.md) · [DAY 2 확정 원고](day2-approved.md) · [미채택 소재 보관함](unused/README.md) · [인물별 소재 검색](unused/scenes.csv) · [채택 이력](unused/history.csv)
+[DAY 6 검토 원고 · 매니저님도 오세요?](day6-draft.md) · [DAY 5 검토 원고 · 태건아 너 벌써 팬 생겼다](day5-draft.md) · [DAY 2 확정 원고](day2-approved.md) · [미채택 시나리오 검수 기록](unused/README.md) · [소재별 판정 49건](unused/scenes.csv) · [채택 이력](unused/history.csv)
 
-2026-12-11 정리 · Claude. 2026-12-12 폴더 정리: 옛 서바이벌판(BLOOM) 문서 27개 + 옛 기본 시나리오(`scenario-baseline.md`) 등은 [bloom-archive/](bloom-archive/README.md)로 옮겼다(서바이벌 이벤트용 보류). 아래 표의 링크는 새 경로를 가리킨다.
-**지금 기준이 맞는지는 [결정 기록](../06-decisions/decision-log.md)이 우선이다.** 이 표와 결정 기록이 다르면 결정 기록을 따른다.
+**2026-12-16** · 매니저 본편과 [출시 예정 사이드 기능 PROJECT : BLOOM](bloom-archive/side-content.md)을 구분한다. 블룸 폴더의 31개 원본은 삭제 대상에서 제외한다. 아래 표의 DEC 번호와 승인 표시는 해당 원안 작성 시점의 이력이다.
 
-## 1. 확정 기준 — 먼저 읽기
+## 1. 매니저 본편 · 먼저 읽기
 | 문서 | 무엇 | 근거 |
 |---|---|---|
 | [scenario-baseline-v2-manager](scenario-baseline-v2-manager.md) | **본편 기본 시나리오 v2 — 매니저판(신생 기획사 창업기)** | DEC-076 |
-| [scenario-baseline](bloom-archive/scenario-baseline.md) | 옛 기본 시나리오(빙의 연습생 · 서바이벌) — 서바이벌 이벤트용 보류 | DEC-075 · 076 |
-| [world-baseline](world-baseline.md) | 세계관 · 고유명사(BLOOM · BLUV는 이벤트용 보류, PULSE · LINK · BUZZ 유지) | 사용자 확정 2026-12-11 · DEC-076 |
+| [첫 담당 팀](first-team-character-bible.md) | 얼굴·체형·연습생 이력·개인별 서바이벌 경험 | 본편 캐릭터 기준 |
+| [세계관과 고유명사](world-baseline.md) | 반타 그룹, SNS와 프로그램 팬덤의 구분 | 본편과 블룸의 공유 범위 |
 | [season-continuity-baseline](season-continuity-baseline.md) | 시즌제 연속성 · 유저 플로우(S1은 v2로 바뀜) | 사용자 승인 2026-12-11 · DEC-076 |
+
+### PROJECT : BLOOM · 사이드 기능 기획 원전
+
+| 문서 | 당시 내용 | 근거 |
+|---|---|---|
+| [시나리오 원안](bloom-archive/scenario-baseline.md) | 연습생 시점과 서바이벌 구조 | [현재 적용 범위](bloom-archive/side-content.md) |
 | [bloom-cast-v5-names-appearance-claude](bloom-archive/bloom-cast-v5-names-appearance-claude.md) | 24인 이름 · 외형 원칙 | DEC-035 · 036 |
 | [bloom-class-uniform-system-v1](bloom-archive/bloom-class-uniform-system-v1.md) | 레벨 L1~L4 · 모노크롬 연습복 · 실버 견장 | 사용자 재픽스 · DEC-038 |
 | [bloom-cast-uniform-styling-claude](bloom-archive/bloom-cast-uniform-styling-claude.md) | 연습복 착용 규칙 · 24인 조합 | DEC-038 |
 | [bloom-first-assessment-ep1-claude](bloom-archive/bloom-first-assessment-ep1-claude.md) | EP1 첫 평가 · 24인 초기 레벨 | DEC-039 |
 | [bloom-relationship-map-claude](bloom-archive/bloom-relationship-map-claude.md) §5 | 숙소 = 레벨방 | DEC-040(추첨방은 DEC-037, 입소 첫날만) |
 
-## 2. 상세 · 가안 — 기준을 채우는 문서
+## 2. PROJECT : BLOOM · 상세 설계와 가안
 | 문서 | 무엇 | 상태 |
 |---|---|---|
 | [bloom-cast-v5-appearance-detail-claude](bloom-archive/bloom-cast-v5-appearance-detail-claude.md) · [feature-schema](bloom-archive/bloom-cast-v5-feature-schema-claude.md) | 24인 외형 상세 · 특징 스키마 | DEC-036 기준 상세 |

@@ -734,6 +734,35 @@ function fanNight(st: GameState, R: Rules, sigs: FeedSignal[]): string[] {
   return lines;
 }
 
+/** 자유 편성 첫 주. 확정된 그룹의 소식만 채우며 활동 보상과 공식 글 횟수는 건드리지 않는다. */
+export function openingSocial(st: GameState, R: Rules) {
+  if (!st.firstWeek08?.free || st.day >= 7 || !st.naming?.group || !st.group.name ||
+      !feedOpen(st,R) || st.feed?.openingCovered) return;
+  const fs = ensureFeed(st,R);
+  fs.openingCovered = true;
+  const at = abs(st);
+  if (!fs.posts.some(p=>p.at<=at && !p.rx?.pending)) {
+    for (const id of ['fan_light','fan_all']) {
+      const text = fanDef(id)?.posts[0];
+      if (!text) continue;
+      addPost(st,R,{kind:'fan',author:id,text,at,photo:null,signal:null,
+        likes:likesFor(st,R,'fan',1),lines:[]});
+    }
+  }
+  if (!fs.buzz.some(b=>b.at<=at)) {
+    const v = vars(st,st.members[0]!.id);
+    for (const title of ['오늘의 {그룹} 응원 출석','{이름} 생각나서 들어옴']) {
+      const tpl = D.buzz.find(t=>t.on==='idle' && t.title===title);
+      if (tpl) addBuzz(st,R,tpl.tag,fill(title,v),null,at,title);
+    }
+  }
+  if (!st.inbox.some(m=>m.channel==='news')) {
+    st.inbox.push({id:'opening:lineup',channel:'news',from:'system',to:'manager',
+      day:st.day,minute:st.minute,read:false,
+      text:`[${st.company.name}] ${st.members.length}인조 신인 그룹 ‘${st.group.name}’ 멤버 공개`});
+  }
+}
+
 function fanPosts(st: GameState, R: Rules, n: number) {
   const fs = ensureFeed(st, R);
   const active = fs.fans.filter((a) => a.stage === 'core' || a.stage === 'steady').sort((a, b) => (a.stage === b.stage ? a.id.localeCompare(b.id) : a.stage === 'core' ? -1 : 1));
@@ -823,15 +852,21 @@ export function feedNight(st: GameState, R: Rules): string[] {
           [c.partner,b?.partner].every(id=>!id||st.members.some(other=>other.id===id));
       });
       const cut = chooseCut(fs.photoShelf ?? { count: 0, history: [] }, m.id, eligible, R.feed.photoInterval);
-      // 첫 주는 기존 시드 순서를 유지하고, 이후에는 작성자에 맞는 수첩 원고도 섞는다.
+      // 첫 주도 작성자를 확인한다. 이전 시드의 선택이 유효하면 그대로 쓴다.
       const pool = D.drafts.flatMap((d, i) => {
-        if (day < 7) return d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-') ? [] : [i];
+        if (day < 7 && (d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-'))) return [];
         const partner=feedJson.drafts[i]?.partner;
         if(partner&&!st.members.some(x=>x.id===partner))return [];
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
-        return !d.member || d.member === m.id ? [i] : [];
+        return day < 7 || !d.member || d.member === m.id ? [i] : [];
       });
-      const item = cut ? 0 : pool[hashStr(`${seedKey(st)}|${m.id}|draft|${day}`) % pool.length]!;
+      const roll = hashStr(`${seedKey(st)}|${m.id}|draft|${day}`);
+      const picked = pool[roll % pool.length]!;
+      const owner = D.drafts[picked]?.member;
+      const eligibleDrafts = owner && owner !== m.id
+        ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
+        : pool;
+      const item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',

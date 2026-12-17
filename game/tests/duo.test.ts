@@ -69,7 +69,7 @@ it('40편 원고, 12방향, 22편 성장과 선행 장면의 도달 가능성',(
  expect(scenes).toHaveLength(40);
  expect(new Set(scenes.map(x=>x.pair.join()))).toHaveLength(12);
  expect(scenes.filter(x=>x.rewards.length)).toHaveLength(22);
- expect(scenes.flatMap(x=>x.lines)).toHaveLength(472);
+ expect(scenes.flatMap(x=>x.lines)).toHaveLength(474);
  const s=setup();
  for(let day=7;day<755;day++){
    if(day===83){

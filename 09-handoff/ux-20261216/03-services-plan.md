@@ -364,7 +364,7 @@
 
 - [DEBUT 시나리오 집필 바이블](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/scenario-writing-bible.md)
 - [첫 담당 4인 캐릭터 바이블 · 검토안](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/first-team-character-bible.md)
-- [DEBUT!　첫 팀 캐릭터 바이블](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/first-team-voice-v5.1.md)
+- [DEBUT!　첫 팀 캐릭터 바이블](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/first-team-character-bible.md#voice)
 - [DEBUT · LINK 캐릭터 스토리 제작 바이블](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/link-supporting-cast-bible.md)
 - [DEBUT 기본 시나리오 v2 — 매니저판 (가안)](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/scenario-baseline-v2-manager.md)
 - [DEBUT 세계관 및 고유명사 — 확정 기준안](https://github.com/360-degree-parallax/debut/blob/7488675f61b61cbcae727f85a7a8e10a503c905c/04-scenario/world-baseline.md)
@@ -542,4 +542,4 @@
 
 **첫 검수는 한 주만 본다.** 네 명의 마지막 단체 연습을 교체하는 순간, 플레이어가 누가 빠지고 무엇을 얻는지 말할 수 있는지 확인한다. 금요일에는 결과 설명을 숨기고 장면부터 보여 준다. 선택의 흔적을 못 찾으면 먼저 카메라 위치와 동작을 다시 잡는다.
 
-**검토 근거**　[기획 이론 목차](../../08-spec/design-theory/README.md) · [첫 팀 화법](../../04-scenario/first-team-voice-v5.1.md) · [가로 UX](../../game/docs/plans/ux-bx-bible.md) · [주간표와 고정 칸](../../game/src/core/week-ac.ts) · [편성 변경 비용](../../game/src/core/week-plan.ts) · [주간 목표 원문](../../game/data/weekly-missions.json) · [비용 설정](../../game/config/rules.json) · [POST 조정](../../game/src/core/post.ts) · [공식 발행](../../game/src/core/feed.ts) · [수첩 A안 #154](https://github.com/360-degree-parallax/debut/pull/154) · [#147 범위](https://github.com/360-degree-parallax/debut/pull/147)
+**검토 근거**　[기획 이론 목차](../../08-spec/design-theory/README.md) · [첫 팀 화법](../../04-scenario/first-team-character-bible.md#voice) · [가로 UX](../../game/docs/plans/ux-bx-bible.md) · [주간표와 고정 칸](../../game/src/core/week-ac.ts) · [편성 변경 비용](../../game/src/core/week-plan.ts) · [주간 목표 원문](../../game/data/weekly-missions.json) · [비용 설정](../../game/config/rules.json) · [POST 조정](../../game/src/core/post.ts) · [공식 발행](../../game/src/core/feed.ts) · [수첩 A안 #154](https://github.com/360-degree-parallax/debut/pull/154) · [#147 범위](https://github.com/360-degree-parallax/debut/pull/147)

@@ -10,8 +10,8 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 73장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(73);
+it('신규 원화 72장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(72);
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));
@@ -64,8 +64,8 @@ function quartet(){
 it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 삽화가 붙는다',()=>{
   const s=quartet();
   for(const [scene,keys] of Object.entries({
-    'd1.pro-b':['ceo-result'],'d1.door':[],'d1.call-b':['w1-01'],
-    'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':['prop-tape'],
+    'd1.pro-b':[],'d1.door':[],'d1.call-b':['w1-01'],
+    'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':[],
   })){
     const v=tutView(s,R,tutScene(scene)!);
     expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);

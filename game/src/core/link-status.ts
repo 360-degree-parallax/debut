@@ -10,7 +10,6 @@ import type { GameState, Member } from './model';
 import { absNow, ensureChat, guardBand, roomName, stageOfMember, voice } from './chat';
 import type { Tpl } from './chat';
 import { hashStr } from './rng';
-import { groupBanmalOk, groupAgreement } from '../text/link-voice';
 import { tutFlags } from './tutscene';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -192,9 +191,6 @@ function openChoice(st: GameState, ch: ChatState, def: MemberArcDef, a: MemberAr
 
 /** 교차 언급: 다른 멤버가 이 사연을 비추는 선톡 한 통 + 수첩 「들은 것」에 한 줄(§E) */
 function crossMsg(st: GameState, ch: ChatState, def: MemberArcDef, a: MemberArcState, R: Rules): void {
-  // 승재의 후일담은 단톡에서 두 사람이 실제로 말을 놓은 다음에만 보낸다.
-  const transition = R.linkVoice.groupBanmalFrom[`${def.cross.from}>${def.member}`];
-  if (transition && !groupBanmalOk(def.cross.from,def.member,st.day,'morning',R,groupAgreement(st))) return;
   a.crossed = true;
   const from = def.cross.from;
   const t = pushMsg(st, ch, from, `ma:cross:${def.member}`, def.cross.text.text, R);

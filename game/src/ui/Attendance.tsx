@@ -7,7 +7,7 @@ import { render } from '../text/josa';
 import { portraitUrl } from './Face';
 import { GiftIcon } from './GiftIcon';
 import { WR, adWaitSeconds, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
-import {attendanceReceipt,collectAttendance,type Receipt} from '../core/operations';
+import {collectAttendance,type Receipt} from '../core/operations';
 import {useBack} from './navigation';
 import {useStillArt} from './Illust';
 import './shop.css';
@@ -53,11 +53,8 @@ export function Attendance(props: Props) {
 
 function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
   const w = useWallet();
-  const {view:v, streak, bonus, base, daily, total} = attendancePreview(w,date,WR);
-  const [got,setGot] = useState<Receipt|null>(null);
-  const [display,show]=useState(false);
-  const receipt=got??attendanceReceipt(w,date,WR);
-  const balance=useRef<HTMLSpanElement>(null);
+  const {view:v, streak, total} = attendancePreview(w,date,WR);
+  const [receipt,setReceipt]=useState<(Receipt & {after:number})|null>(null);
   const still=useStillArt();
   const [past,setPast] = useState(false);
   const [ad,setAd] = useState(false);
@@ -66,25 +63,27 @@ function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
   const claim = () => {
     setAd(false);
     if (date !== todayStr()) return;
-    const result=commit(wallet=>collectAttendance(wallet,date,WR));
-    if(typeof result==='object'){setGot(result);show(true)}
+    const result=commit(wallet=>{
+      const r=collectAttendance(wallet,date,WR);
+      return typeof r==='object'?{...r,after:chatTotal(wallet)}:r;
+    });
+    if(typeof result==='object')setReceipt(result);
     else if (result === 'past') setPast(true);
   };
   const line = (text:string) => <div class="sh-dm"><div class="bub"><span class="txt">{render(text,{이름:memberName(who)})}</span></div></div>;
   return <div class="nb-body sh-page sh-att ds-store op-att" data-who={who}>
     <header class="atthead">
-      <button class="sh-back" onClick={back}>‹ {backLabel}</button>
-      <b data-store-title tabIndex={-1}>{T.title}</b><span ref={balance} class="wallet" aria-label={'대화권 '+chatTotal(w)+'장'}><i>▤</i><strong>{chatTotal(w).toLocaleString('ko-KR')}</strong></span>
+      <button class="sh-back" onClick={back} aria-label={backLabel}>‹</button>
+      <b data-store-title tabIndex={-1}>출석 달력</b>
     </header>
     <div class="greeting">
       <img alt="" src={portraitUrl('roster/pixel/member-bust/'+who+'/'+(v.todayDone?(who==='T03'?'wink':who==='T20'?'grin':'smile'):'neutral')+'.webp')}/>
       <div class="hello" aria-live="polite"><b>{memberName(who)}</b>
         {!v.todayDone && line(attendLine(who))}
-        {got && line('대화권 '+got.amount+'장 받았어요.')}
         {v.todayDone && line(attendThanks(who))}
       </div>
     </div>
-    <div class="attpad">
+    <div class={v.todayDone?"attpad sh-got":"attpad"}>
       <section class="calendar">
         <div class="silverhead">
           <div><small>DEBUT.　/　ATTENDANCE</small><strong>{v.year}. {String(v.monthNo).padStart(2,'0')}</strong></div>
@@ -105,58 +104,36 @@ function Calendar({ back, backLabel = '닫기', date }: Props & {date:string}) {
             </span>;
           })}
         </div>
-        <div class="key"><span><i/>오늘</span><span>✓ 출석</span><span>– 미출석</span><span><i/>보너스 +{WR.milestoneChat}장</span></div>
       </section>
-      <div class={'attreward'+(got !== null?' sh-got':'')} role="status">
-        <div class="line"><strong><GiftIcon size={18}/>{v.todayDone?T.got:'오늘 받을 대화권'}</strong>
-          <b class="amount">+{receipt?.amount??total}장</b>
-        </div>
-        <div class="mut">기본 {WR.attendChat}장
-          {base>WR.attendChat && ' + 보너스 '+(base-WR.attendChat)+'장'}
-          {bonus>0 && ' + '+streak+'일 연속 보너스 '+bonus+'장'}
-          {(receipt?.pass??daily)>0 && ' + 패스 '+(receipt?.pass??daily)+'장'}
-        </div>
-      </div>
-      <div class="op-claim"><button class="attgo sh-go" disabled={v.todayDone || past} onClick={() => pass ? claim() : setAd(true)}>
-        {v.todayDone?'✓　'+T.done:pass?T.button:'광고 보고 출석하기　›'}
-      </button>
-      {v.todayDone&&<button class="op-replay" disabled={!receipt} onClick={()=>show(true)}>획득 다시 보기</button>}</div>
-      <div class="attnote">{past?T.past:v.todayDone?'내일도 출석하면 대화권을 받아요.':pass?'매니저 패스로 광고 없이 출석해요.':'실버·골드 패스 이용 시 광고 없이 출석해요.'}</div>
+      {!v.todayDone&&(past?<p role="status">{T.past}</p>:
+        <div class="daily-action">
+          <strong>오늘의 보상　LINK 대화권 {total}장</strong>
+          <button class="attgo sh-go" onClick={()=>pass?claim():setAd(true)}>
+            {pass?total+'장 받기':'광고 보고 '+total+'장 받기'}
+          </button>
+        </div>)}
     </div>
-    {display&&receipt&&<Tickets r={receipt} still={still} target={balance.current} close={()=>show(false)}/>}
+    {receipt&&<Tickets r={receipt} still={still} close={()=>setReceipt(null)}/>}
     {ad && <AdPrompt cancel={() => setAd(false)} claim={claim}/>}
   </div>;
 }
 
-function Tickets({r,still,target,close}:{r:Receipt;still:boolean;target:HTMLElement|null;close:()=>void}){
-  const ref=useRef<HTMLDialogElement>(null),flying=useRef(false);
+function Tickets({r,still,close}:{r:Receipt & {after:number};still:boolean;close:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=ref.current!;
     el.showModal();
     return ()=>el.close();
   },[]);
-  function finish(){
-    if(flying.current)return;
-    const ticket=ref.current?.querySelector('.op-tickets');
-    if(!target||!ticket||still){close();return}
-    flying.current=true;
-    const a=ticket.getBoundingClientRect(),b=target.getBoundingClientRect();
-    const dx=b.x+b.width/2-a.x-a.width/2,dy=b.y+b.height/2-a.y-a.height/2;
-    const fly=ticket.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale(.1)',opacity:.25}],
-      {duration:500,easing:'ease-in',fill:'forwards'});
-    fly.onfinish=()=>{
-      if(!ref.current)return;
-      target.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],320);
-      close();
-    };
-  }
   useBack('store',close,4);
   return <dialog ref={ref} class="op-receipt" data-gold={r.base>WR.attendChat?'yes':'no'}
     data-still={still?'yes':'no'} aria-label="대화권 획득" onCancel={e=>{e.preventDefault();close()}}>
-    <div class="op-tickets" aria-hidden="true"><i>LINK</i><i>LINK</i><i>LINK</i><span>✦　✧　　　　　✦　✧</span></div>
-    <div class="op-total"><b>대화권 +{r.amount}장</b>
-      <p>출석 {WR.attendChat}장{r.base>WR.attendChat&&' · 보너스 '+(r.base-WR.attendChat)+'장'}
-      {r.streak>0&&' · 연속 '+r.streak+'장'}{r.pass>0&&' · 패스 '+r.pass+'장'}</p></div>
-    <button class="op-ok" onClick={finish}>확인</button>
+    <div class="gift03" aria-hidden="true"><i/><i/><i>LINK</i></div>
+    <small>DAILY CHECK-IN</small>
+    <h2>LINK 대화권 <b>+{r.amount}장</b></h2>
+    {r.amount!==WR.attendChat&&<div>기본 {WR.attendChat}장{r.base>WR.attendChat&&' · 보너스 '+(r.base-WR.attendChat)+'장'}
+      {r.streak>0&&' · 연속 '+r.streak+'장'}{r.pass>0&&' · 패스 '+r.pass+'장'}</div>}
+    <p>보유 대화권　<b>{(r.after-r.amount).toLocaleString('ko-KR')}장　→　{r.after.toLocaleString('ko-KR')}장</b></p>
+    <button class="op-ok" onClick={close}>확인</button>
   </dialog>;
 }

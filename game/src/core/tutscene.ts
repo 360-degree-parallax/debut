@@ -67,6 +67,8 @@ export const tutSeen = (st: GameState, id: string): boolean => !!tutFlags(st)[`s
 /** 대본 장면이 켜진 판: 새 저장 · 대본으로 시작함 · 「안내 건너뛰기」 아님 · 첫 주 안내 건너뛰기 아님. */
 export function scenesOn(st: GameState): boolean {
   const f = fixedOfT(st);
+  // 자유 편성은 조작 안내만 끈다. 도입부를 생략했던 기존 저장도 오늘부터 사건을 받는다.
+  if (st.firstWeek08?.free && st.day<5) return !!f;
   return !!f && !!f.script && !f.skipped && !st.opening?.skipTips;
 }
 
@@ -445,7 +447,8 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
       if(next)return next;
     }
   }
-  const sc = TS.scenes.find((x) => !(b&&x.id==='d2.doha') && x.slot === slot && dayOk(st, x) && !tutSeen(st, x.id) && tutCond(st, R, x.when));
+  // 강제 영상 촬영을 전제로 하는 파일 확인 장면은 자유 편성에서 열지 않는다.
+  const sc = TS.scenes.find((x) => !(st.firstWeek08?.free && x.id==='d3.files') && !(b&&x.id==='d2.doha') && x.slot === slot && dayOk(st, x) && !tutSeen(st, x.id) && tutCond(st, R, x.when));
   return sc ? tutView(st, R, sc) : null;
 }
 /** 코치 · 안내가 비켜야 하나: 지금 보일 대본 장면이 있음. */

@@ -3367,7 +3367,7 @@
   },
   "linkVoice": {
     "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님)",
-    "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-voice-v5.1.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
+    "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-character-bible.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
     "privateMinStage": { "value": 2, "status": "가안", "source": "§07 현재 구현과 관계 조건 — 사적 호칭 후보는 관계 단계 2 이상. 단계 값은 기획안, 크기 미정" },
     "thirdMinStage": { "value": 3, "status": "가안", "source": "사용자 2026-12-14 — 다른 사람에게 매니저를 「우리 매니저(님)」처럼 말하는 것은 관계 3단계부터(사적 호칭 문턱 privateMinStage와 따로)" },
     "weightStage": { "value": 4, "status": "확정", "source": "§07 AI 호칭 사용 비중 — 최고 친밀도에서 사적 호칭을 허용한 여성 매니저 기준 초기값" },
@@ -3412,14 +3412,14 @@
     },
     "toOlder": {
       "value": {
-        "T01>T02": "반말", "T03>T02": "해요", "T20>T02": "해요",
-        "T03>T01": "반말", "T20>T01": "해요", "T20>T03": "반말"
+        "T01>T02": "해요", "T03>T02": "해요", "T20>T02": "해요",
+        "T03>T01": "해요", "T20>T01": "해요", "T20>T03": "해요"
       },
-      "status": "확정", "source": "§07 여섯 조합의 말높이 고정. 승재·도하 단톡만 d4.group 전까지 상호 존대"
+      "status": "확정", "source": "캐릭터 바이블 §07 · 형에게 여섯 방향 모두 존대"
     },
     "groupBanmalFrom": {
-      "value": { "T01>T03": { "day": 3, "slot": "night" }, "T03>T01": { "day": 3, "slot": "night" } },
-      "status": "확정", "source": "§07 승재와 도하 — 단톡에서 둘이 서로 처음 말을 놓는 때는 DAY 4 밤(day 3) d4.group"
+      "value": {},
+      "status": "확정", "source": "멤버 간 말높이는 단톡 진행과 무관하다."
     }
   },
   "aiChat": {

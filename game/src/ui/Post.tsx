@@ -10,7 +10,9 @@ import type { ComponentChildren } from 'preact';
 import { F, R } from '../game';
 import { hasArt } from '../art';
 import { calOf, weekday } from '../core/calendar';
-import { reviewMail } from '../core/feed';
+import { useWide } from './link-wide';
+import { cutById } from '../core/pulsePhotos';
+import { reviewPlan, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { backdropOf } from '../core/offer-card';
 import {
@@ -71,6 +73,11 @@ function Rows({ rows, label }: { rows: TimeRow[]; label?: string }) {
 
 import {question,questionId,planOf,workAction,workLine} from '../core/call-work';
 export function Post({ s, run, item,request,clear }: { request?:{id:string}|null;clear?:()=>void; s: GameState; run: Run; item: (m: Message) => ComponentChildren }) {
+  const wide=useWide();
+  const [expanded,expand]=useState(false);
+  const [reviewing,setReviewing]=useState(false);
+  useEffect(()=>expand(false),[wide]);
+  useBack('mail',expanded?()=>expand(false):undefined,3);
   const [view, setView] = useState<View>({ t: 'list' });
   const list = useRef<HTMLUListElement>(null);
   const listTop = useRef(0);
@@ -79,10 +86,10 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   }, [view.t]);
   const [filter, setFilter] = useState<PostFilter>('all');
   const [focus,setFocus]=useState<Focus|null>(null);
-  const filters=useTabs<PostFilter>(['all','need','done'],filter,f=>{setFocus(null);setFilter(f)});
+  const filters=useTabs<PostFilter>(['all','need','done'],filter,f=>{toList();setFocus(null);setFilter(f)});
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
-  useBack('mail',searching && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
+  useBack('mail',(wide?q:searching) && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
   const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [err, setErr] = useState('');
@@ -93,7 +100,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
 
   const rows = postRows(s, R, dn);
   const go = (v: View) => { setErr(''); setView(v); };
-  const toList = () => { setSent(null); setPick(null); go({ t: 'list' }); };
+  const toList = () => { setReviewing(false);expand(false);setSent(null); setPick(null); go({ t: 'list' }); };
   const open = (r: PostRow) => {
     if (list.current) listTop.current = list.current.scrollTop;
     setSent(null);
@@ -110,13 +117,13 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   },[request]);
 
   // ── 화면 ② 제안 · 메일 상세 ──
-  if (view.t !== 'list') {
+  const detail = (view:Exclude<View,{t:'list'}>,preview=false) => {
     const row = rows.find((r) => r.id === view.id);
     const id = view.id;
     const w=question(s);
     if(id===questionId&&row&&w){
       const phase=planOf(s,w);
-      return <Shell title={row.title} onBack={toList} foot={
+      return <Shell preview={preview} title={row.title} onBack={toList} foot={
         phase==='draft'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
         phase==='declined'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
         <section class="op-book"><article><small>남도하　/　촬영 질문지</small><h3>{workLine(s,w)}</h3>
@@ -131,9 +138,9 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (row?.state === 'need' && id.startsWith('rv:')) {
       return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
     }
-    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell preview={preview} onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
     const d = offerDetail(s, R, id, dn);
-    if (!d) return <Shell onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
+    if (!d) return <Shell preview={preview} onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
     const open_ = d.state === 'need' || d.state === 'hold';
 
     if (view.t === 'detail') {
@@ -149,7 +156,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
         go({ t: 'confirm', id, mode: 'accept' });
       };
       return (
-        <Shell onBack={toList} title={PT.top.title}
+        <Shell preview={preview} onBack={toList} title={wide?d.senderName+'　→　담당 매니저':PT.top.title}
           foot={open_ ? (
             <div class="po-acts">
               <button type="button" class="po-btn main" disabled={plan?.state === 'blocked' || plan?.state === 'booked'} onClick={startAccept}>{PT.detail.accept}</button>
@@ -159,7 +166,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           ) : undefined}>
           <p class="po-due" data-state={d.state}>{open_ ? <><span>{PT.detail.deadline}</span> <b>{d.deadlineText}</b></> : <b>{(PT.state as Record<string, string>)[d.state]}</b>}</p>
           <h2 class="po-title">{d.title}</h2>
-          <p class="po-from"><Sym kind={d.senderKind} /> <span>{PT.detail.sender} · {d.senderName}</span></p>
+          {!wide&&<p class="po-from"><Sym kind={d.senderKind} /> <span>{PT.detail.sender} · {d.senderName}</span></p>}
           {d.job && bg && hasArt(bg) && (
             <div class="po-art" style={{ backgroundImage: `url(${portraitUrl(bg)})` }} role="img" aria-label={d.title}>
               {ids.map((m) => <span key={m} class="po-sprite"><BodySprite id={m} /></span>)}
@@ -181,12 +188,12 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     // ── 화면 ③ 일정 조정 ──
     if (view.t === 'adjust') {
       const plan = planOffer(s, R, id);
-      if (plan.state !== 'ok' || !plan.conflict) return <Shell onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
+      if (plan.state !== 'ok' || !plan.conflict) return <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
       const moves = plan.moves.filter((m) => m.jobIndex === (plan.overlap?.index ?? -1));
       const sel = pick && moves.find((m) => m.jobIndex === pick.jobIndex && m.day === pick.day) ? pick : null;
       const offerRow: TimeRow = { time: plan.overlap?.row.time ?? '', name: d.title, who: d.everyone ? PT.detail.everyone : d.who.join(' · '), minutes: d.minutes, tag: 'new' };
       return (
-        <Shell onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
+        <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
           foot={
             <div class="po-acts">
               {moves.length > 0 && <button type="button" class="po-btn main" disabled={!sel} onClick={() => go({ t: 'confirm', id, mode: 'accept' })}>{PT.adjust.go}</button>}
@@ -235,7 +242,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
     const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : [...d.history, { kind: mode === 'accept' ? 'accept' as const : mode, day: s.day, minute: s.minute, text }];
     return (
-      <Shell onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
+      <Shell preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
         foot={done ? <div class="po-acts"><button type="button" class="po-btn" onClick={()=>go({t:'detail',id})}>원문 보기</button><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
           <div class="po-acts">
             <button type="button" class="po-btn main" disabled={!!planErr} onClick={submit}>{mode === 'accept' ? C.confirm : C.send}</button>
@@ -266,27 +273,40 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     );
   }
 
+  // 편성 조정과 회신 확정은 원래의 독립 화면을 쓴다.
+  if(view.t!=='list'&&(!wide||view.t!=='detail'))return detail(view);
   // ── 화면 ① 메일함 ──
   const groups=postGroups(rows,s.day,id=>planOffer(s,R,id).conflict);
   const shown=filterRows(groups[focus??filter],'all',q);
   const deadlines=deadlineGroups(shown);
+  const current=wide?(view.t==='detail'?rows.find(r=>r.id===view.id):shown[0]):undefined;
+  const review=current?.state==='need'&&current.id.startsWith('rv:');
+  if(review&&reviewing&&view.t==='detail')return detail(view);
+  const plan=review&&current?reviewPlan(s,current.id.slice(3)):null;
+  const photo=plan&&cutById(plan.cutId);
+  const read=()=>{if(current?.unread)run(x=>markRowRead(x,current))};
+  const search=<div class="po-search"><Field compact type="search" value={q} placeholder={wide?'보낸 사람 · 제목 검색':PT.top.searchPh} label={PT.top.searchLabel} onInput={e=>{toList();setQ((e.target as HTMLInputElement).value)}} /></div>;
   return (
-    <section class="pane pane-news post" data-post="list">
+    <section class={'pane pane-news post'+(wide?' mail-reader':'')+(expanded?' reading-full':'')} data-post="list">
       <header class="po-top">
-        <h1>{PT.top.title}</h1>
+        <h1>{PT.top.title}{wide&&<small>업무 메일</small>}</h1>
+        {wide&&<button class="read-toggle" disabled={!current&&!expanded} aria-pressed={expanded} onClick={()=>{if(!expanded)read();expand(!expanded)}}>{expanded?'목록 보기':'본문 확대'}</button>}
         <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         </button>
       </header>
-      {searching && <div class="po-search"><Field compact type="search" value={q} placeholder={PT.top.searchPh} label={PT.top.searchLabel} onInput={(e) => setQ((e.target as HTMLInputElement).value)} /></div>}
+      <div class="mail-pair">
+      <div class="mail-index">
+      {!wide&&searching&&search}
       <nav class="po-filters" role="tablist" aria-label={PT.top.title}>
         {(['all', 'need', 'done'] as const).map((f) => (
           <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{groups[f].length}</small></button>
         ))}
       </nav>
+      {wide&&search}
       {filter!=='done'&&s.day>=7&&<div class="po-week" role="group" aria-label="회신 분류">
         {(Object.keys(labels) as Focus[]).map(k=><button type="button" key={k} aria-pressed={focus===k}
-          onClick={()=>setFocus(focus===k?null:k)}>{labels[k]} {groups[k].length}</button>)}
+          onClick={()=>{toList();setFocus(focus===k?null:k)}}>{labels[k]} {groups[k].length}</button>)}
       </div>}
       <div class="ds-list-panel" {...filters.panel()}>
       <ul class="po-list" ref={list}>
@@ -295,7 +315,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           const day=deadlines.find(g=>g.ids[0]===r.id);
           return [day&&<li class="po-group" key={'due:'+day.day}>{fill(PT.row.groupDue,{날:dn(day.day),n:String(day.ids.length)})}</li>,
           <li key={r.id}>
-            <button type="button" class="po-row" data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
+            <button type="button" class="po-row" aria-current={current?.id===r.id} data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
               <Sym kind={r.senderKind} />
               <span class="po-main">
                 <span class="po-t">{r.unread && <i class="po-dot" role="img" aria-label={PT.row.unread} />}<b>{r.title}</b></span>
@@ -307,15 +327,27 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
         })}
       </ul>
       </div>
+      </div>
+      {wide&&<div class="mail-body" key={current?.id} onClickCapture={read}>
+        {!current?null:
+          review?<article class="mail-draft">
+            <small>{current.senderName}　→　담당 매니저</small>
+            <h2>{current.title}</h2>
+            <p class="po-due">{current.summary}</p>
+            {plan&&<div>{photo&&<img src={photo.preview} alt={photo.alt}/>}{plan.original}</div>}
+            <button class="po-btn main" onClick={()=>{expand(false);go({t:'detail',id:current.id});setReviewing(true)}}>원문 검수하기</button>
+          </article>:detail({t:'detail',id:current.id},view.t==='list')}
+      </div>}
+      </div>
     </section>
   );
 }
 
-function Shell({ onBack, title, foot, children }: { onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
-  useBack('mail',onBack);
+function Shell({ preview,onBack, title, foot, children }: { preview?:boolean;onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
+  useBack('mail',preview?undefined:onBack);
   return (
     <section class="pane pane-news post" data-post="screen">
-      <header class="po-bar"><Back onClick={onBack} label={PT.top.back} /><b>{title}</b></header>
+      <header class="po-bar">{!preview&&<Back onClick={onBack} label={PT.top.back} />}<b>{title}</b></header>
       <div class="po-scroll">{children}</div>
       {foot && <footer class="po-foot">{foot}</footer>}
     </section>

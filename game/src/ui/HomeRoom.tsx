@@ -75,7 +75,7 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
  const a=slots[active]!,b=slots[1-active]!;
  const current=s.members.find(m=>m.id===sheet);
  const goal=todayGoal(s,R);
- const target=s.day>=7?targets(s,R):undefined;
+ const target=targets(s,R);
  const week=target&&draft(s,R);
  const extra=(slot:SchedSlot)=>(slot.entries?.length??0)>1?' 외 '+(slot.entries!.length-1)+'건':'';
  const title=(slot:SchedSlot)=>slot.title?slot.title+extra(slot):'일정 고르기';

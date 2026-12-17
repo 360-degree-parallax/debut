@@ -1,3 +1,5 @@
+import { useWide } from '../link-wide';
+import '../social-reader.css';
 import {footage} from '../../core/ending';
 import {endingPhoto} from '../../core/feed';
 import {BuzzClip} from '../PublicMotion';
@@ -61,6 +63,8 @@ const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')
  * 기사(SCOOP)는 소셜 기능이 잠겨 있어도 열림.
  */
 export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; item: (m: Message) => ComponentChildren }) {
+  const wide=useWide();
+  const [expanded,expand]=useState(false);
   const [tab, setTab] = useState<Top>(pulseReadable(s,R) ? 'pulse' : 'scoop');
   const [scope,filter] = useState<'all'|'group'|'fav'|'saved'>('all');
   const positions=useRef({all:0,group:0,fav:0,saved:0});
@@ -84,6 +88,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const unlocked = (t: Top) => open || t === 'scoop' || (t === 'pulse' && pulseReadable(s,R));
   const go = (t: Top) => {
     if (!unlocked(t)) return;
+    expand(false);
     setStack([]);
     if (t === tab) return;
     scrolls.current[tab] = listRef.current?.scrollTop ?? 0;
@@ -91,7 +96,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   };
   const channels=useTabs(TOPS.filter(unlocked),tab,go);
   // 전체 메뉴 「BUZZ」 · 「SCOOP」: 잠긴 채널은 열지 않고, 열린 채널은 겹친 화면을 닫고 그 채널로
-  useShellRequest(['buzz','scoop'],(t)=>{ if(t==='weekly'||!unlocked(t)) return; setStack([]); go(t); });
+  useShellRequest(['buzz','scoop'],(t)=>{ if(!unlocked(t)) return; setStack([]); go(t); });
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
@@ -107,7 +112,9 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   useEffect(() => { if (open && tab === 'pulse') run((x) => act.feed.tab(x, 'pulse')); }, [open, tab, u.posts]);
   // 탭마다 스크롤 자리 되돌림
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = scrolls.current[tab]; }, [tab]);
-  useBack('pulse',top ? pop : undefined);
+  const reader=wide && (tab==='scoop'||(tab==='buzz'&&open));
+  useEffect(()=>expand(false),[tab,wide]);
+  useBack('pulse',reader&&expanded?()=>expand(false):top ? pop : undefined);
 
   const toProfile = (p: PostView) => {
     if (p.kind === 'fan' && p.authorId) push({ t: 'fan', id: p.authorId });
@@ -141,25 +148,28 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const list=open&&tab==='pulse'?(scope==='saved'?scraps(s):feedView(s,R,scope)):[];
   const [picked, pick] = useState<Partial<Record<typeof scope,string>>>({});
   const current = list.find(p=>p.id===picked[scope]) ?? list[0];
-  const split=top?.t==='buzz'||top?.t==='article';
+  const inReader=top?.t==='buzz'||top?.t==='article';
 
   useEffect(()=>{if(tab==='pulse'&&listRef.current)listRef.current.scrollTop=positions.current[scope]},[scope,tab]);
   const scoop = tab === 'scoop' ? scoopList(s) : [];
-  const article = top?.t === 'article' ? scoop.find(a => a.message.id === top.id) : undefined;
+  const article = (top?.t==='article'?scoop.find(a=>a.message.id===top.id):undefined) ?? (reader?scoop[0]:undefined);
   const openArticle = (id:string) => {
     setStack([{t:'article',id}]);
     run(x => readScoop(x,id));
   };
   return (
-    <section class={`pane pane-news newspane pu pl t-${tab}${split?' ot-split':''}`} data-news="pulse">
+    <section class={`pane pane-news newspane pu pl t-${tab}${reader?' reading-wide':''}${reader&&expanded?' reading-full':''}`} data-news="pulse">
       <header class="pu-bar">
         <span class="pu-logo"><HeartIcon /><b>{P.title}</b></span>
-        <span class="pu-bar-r">
+        {reader?<span class="pu-bar-r"><button class="read-toggle" aria-pressed={expanded} onClick={()=>{
+          if(!expanded&&article)openArticle(article.message.id);
+          expand(!expanded);
+        }}>{expanded?'목록 보기':'본문 확대'}</button></span>:<span class="pu-bar-r">
           <button class="pl-fans" disabled={!open} onClick={()=>setStack([{t:'fans'}])}>☆ 관심 팬</button>
           <button class="pu-ib" data-pulse-hub aria-label={P.bar.hub} disabled={!open} onClick={() => setStack([{ t: 'hub' }])}><PersonIcon />{badge > 0 && <i class="pu-ibdot" aria-hidden="true" />}</button>
           <button class="pu-ib" data-pulse-album aria-label={P.bar.album} disabled={!open} onClick={() => setStack([{ t: 'album' }])}><AlbumIcon /></button>
           <button class="pu-ib" data-pulse-write aria-label={P.bar.write} disabled={!(left > 0 || (open && (scheduledOfficial(s)||footage(s).length)))} onClick={() => setStack([{ t: 'write' }])}><span aria-hidden="true">＋ 공식 글</span></button>
-        </span>
+        </span>}
       <div class="bf-chips pu-subtabs" role="tablist" aria-label="PULSE">
         {TOPS.map((k) => (
           <button key={k} {...channels.button(k)} disabled={!unlocked(k)} class={`t-${k}${tab === k ? ' on' : ''}`}>
@@ -170,16 +180,21 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
       </header>
       <div {...channels.panel()} class="seg-body pu-body" onTouchStart={onStart} onTouchEnd={onEnd}>
         {!open && tab==='pulse' && pulseReadable(s,R) ? <div class="pu-scrollbox"><Pulse08 s={s} run={run}/></div> : !open && tab !== 'scoop' ? <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={lockDay} /></p>
-          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard s={s} run={run} selected={top?.t==='buzz'?top.id:undefined} openPost={id=>setStack([{t:'buzz',id}])} /></div>
+          : tab === 'buzz' ? <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.buzz = (e.currentTarget as HTMLElement).scrollTop; }}><BuzzBoard split={reader} reset={()=>setStack([])} expanded={expanded} s={s} run={run} selected={top?.t==='buzz'?top.id:undefined} openPost={id=>setStack([{t:'buzz',id}])} /></div>
           : tab === 'scoop' ? (
+            <div class={reader?'read-pair':'scoop-single'}>
             <div class="pulse">
               <div class="pu-scooptop">
-                <b>주요 소식</b>
+                <b>{reader?'ENTERTAINMENT':'주요 소식'}</b>
                 <button class="ghost nh-read" disabled={!scoopN} onClick={()=>run(x=>readScoop(x))}>{P.scoop.readAll}</button>
               </div>
               <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { scrolls.current.scoop = (e.currentTarget as HTMLElement).scrollTop; }}>
-                <ScoopList articles={scoop} open={openArticle} empty={P.scoop.empty}/>
+                <ScoopList selected={article?.message.id} compact={reader} articles={scoop} open={openArticle} empty={P.scoop.empty}/>
               </div>
+            </div>
+            {reader&&<div key={article?.message.id} class="read-body" onClick={()=>{if(article&&!article.message.read)openArticle(article.message.id)}}>
+              {article&&<ScoopDetail a={article}>{article.incident&&item(article.message)}</ScoopDetail>}
+            </div>}
             </div>
           ) : (
             <div class="pl-feed">
@@ -207,7 +222,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
             </div>
           )}
       </div>
-      {top && (
+      {top && !(reader&&inReader) && (
         <div class="pu-layer">
           {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
           {top.t === 'article' && <Screen key={top.id} title="SCOOP" back={pop}>

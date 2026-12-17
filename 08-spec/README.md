@@ -10,7 +10,7 @@
 
 ### 루프
 - [con-05-day-loop.md](systems/con-05-day-loop.md) — CON-05 Day 루프 — 하루 단위 · 지표로 진행을 제어 (가안)
-- [con-05-main-loop-pm.md](systems/con-05-main-loop-pm.md) — CON-05 메인 진행 — 프린세스 메이커식, 그런데 그룹 (가안)
+- [첫 팀의 운영과 선택](design-theory/game-design.md#first-team-loop) · [주간 편성](../game/docs/plans/week-ac.md)
 - [con-05-opening.md](systems/con-05-opening.md) — CON-05 시작 흐름 — 창업 · 캐스팅 · 첫 주 · 월말 노트북 (가안)
 - [con-05-task-cards.md](systems/con-05-task-cards.md) — CON-05 하루 업무 카드 — 오전 · 오후 두 칸 + 남는 손패 (가안)
 - [con-05-devices.md](systems/con-05-devices.md) — CON-05 화면 = 현실 물건 — 매니저의 업무폰 · 노트북 (기획 1차)
@@ -53,7 +53,7 @@
 - [con-05-idol-growth-v2.md](systems/con-05-idol-growth-v2.md) — CON-05 7축 성장 및 포텐 연결 제안
 - [con-05-idol-types-proposal.md](systems/con-05-idol-types-proposal.md) — CON-05 아이돌 역량 7축·유형 표시 제안
 - [con-05-member-potential.md](systems/con-05-member-potential.md) — CON-05 멤버 바탕 지표 — 포텐 · 센스 · 기질 (2026-12-11)
-- [con-05-pixel-idol.md](systems/con-05-pixel-idol.md) — CON-05 도트 아이돌 육성 — 매니저가 키우는 다섯 명 (가안)
+- [첫 팀 인장과 외형](../04-scenario/first-team-character-bible.md#faces) · [인물과 사건 집필 기준](../04-scenario/scenario-writing-bible.md#first-week-continuity)
 - [con-05-voice-card-integration.md](systems/con-05-voice-card-integration.md) — CON-05 화법 통합 Voice Card — 개발용 상세 가안
 - [con-05-voice-card-rules.md](systems/con-05-voice-card-rules.md) — CON-05 지표 연동 Voice Card
 - [con-05-voice-disposition-proposal.md](systems/con-05-voice-disposition-proposal.md) — CON-05 인물 고유 화법 지표 확장안

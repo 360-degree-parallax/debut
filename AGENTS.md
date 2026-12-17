@@ -41,21 +41,30 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 |---|---|---|
 | 게임 기획 이론·외부 강의 추가 | [게임 기획 이론 바이블](08-spec/design-theory/README.md) | 규칙·동기·보상과 시각 연출을 검토할 때 참조한다. 강의별 근거와 적용 가설을 나누고 확정 사양은 해당 분야 원문에서 확인한다. |
 | 화면 기획·UX/UI·BX·시안 검수 | [UX/UI·BX 통합 바이블](game/docs/plans/ux-bx-bible.md) · [공통 컴포넌트](game/docs/plans/ui-components.md) | 기존 부품과 상태를 먼저 확인한다. §04 규격과 §05 해당 실화면, §06 교체 이유를 먼저 대조한다. 채택·수정 시 §09 검증과 §10 이력을 갱신한다. |
+| 이벤트 편성·분기·후속·CG | [12개 대표 유형과 판정 기준](04-scenario/event-production-bible.md#event-types) · [이벤트맵](04-scenario/event-map.html) · [편성 DB](04-scenario/event-map.json) | 기획·집필·구현·수정 전에 해당 ID와 연결 사건을 찾고 발생 기간, 활동 단계, 선행 선택과 실제 이행 여부, 불발·이월 경로, 후속과 CG 조건을 대조한다. |
 | 공통·개인·조합 사건과 후속 | [이벤트 제작 바이블](04-scenario/event-production-bible.md) · [주간 미션](04-scenario/weekly-mission-bible.md) | 초고 전에 시나리오 집필 바이블과 화법을 먼저 적용한다. 사건 조건과 선택별 재회를 따로 대조한다. |
 | 밸런싱·수치 조정 | [밸런싱 기획](08-spec/systems/balance-plan.md) | 관계·돈·평가·이벤트 측정과 검토안. 값을 바꾸기 전에 해당 표와 측정 한계를 확인하고, 바꾼 뒤 같은 시뮬로 다시 재 §2를 갱신한다. |
 | 장면·나레이션·선택지 | [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) | DAY 4 B안의 시점과 호흡. 장면의 발생 여부는 실제 분기와 대조한다. |
 | 인물·관계 | [첫 팀 4인](04-scenario/first-team-character-bible.md) · [관계 데이터](04-scenario/first-team-character-bible.json) | 관계와 이력을 찾는다. 검토안의 동기와 장기 변화는 채택 여부를 확인한다. |
-| 대화·LINK·호칭 | [첫 팀 집필판 05.1](04-scenario/first-team-voice-v5.1.md) | §05 화법, §06 확정 선톡 40편, §07 호칭. §09~10 예시는 공통 기억에 넣지 않는다. |
+| 대화·LINK·호칭 | [첫 팀 캐릭터 바이블 화법편](04-scenario/first-team-character-bible.md#voice) | 동생은 모든 채널에서 형에게 존대한다. §05 화법, §06 확정 선톡 40편, §07 호칭. §09~10 예시는 공통 기억에 넣지 않는다. |
 | LINK 캐릭터 스토리·서브 인물 | [LINK 캐릭터 스토리 제작 바이블](04-scenario/link-supporting-cast-bible.md) | 연락처 진입·교차 언급·일정 이행·다음 만남. 인물과 수치는 검토안. 멤버 원고는 위 집필판 우선. |
 | PULSE 팬 계정과 팬덤 서사 | [팬덤 캐릭터 제작 바이블](04-scenario/pulse-fandom-bible.md) | 표시명·아이디, 첫 등장, 인용 관계, 휴식과 복귀, 공개 범위를 확인한다. |
 | 멤버 공개 게시물 | [PULSE 확정 1판](04-scenario/first-team-pulse-bible.md) | 회사 공지·팬 댓글·익명 글과 구분한다. |
-| 세계관·시즌 | [매니저판 v2](04-scenario/scenario-baseline-v2-manager.md) · [세계관과 고유명사](04-scenario/world-baseline.md) · [시즌 연속성](04-scenario/season-continuity-baseline.md) | 본편은 매니저 시점이다. 서바이벌판은 보류된 이벤트 자료다. |
+| 세계관·시즌 | [매니저판 v2](04-scenario/scenario-baseline-v2-manager.md) · [세계관과 고유명사](04-scenario/world-baseline.md) · [시즌 연속성](04-scenario/season-continuity-baseline.md) | 본편은 매니저 시점이다. [PROJECT : BLOOM](04-scenario/bloom-archive/side-content.md)은 추후 출시할 사이드 기능이다. 본편 초안 정리 시 블룸 전용 기획과 원문을 삭제하지 않는다. 공유 설정은 인물 ID와 현행 바이블을 대조한다. |
 | 픽셀 이미지·모션·CG | [픽셀 에셋 제작 바이블](https://github.com/360-degree-parallax/debut/blob/43c85d95631e3dcb2773fa633befaba4fd44fbbc/game/docs/assets/asset-plan-pixel-bible.md) | 작업 브랜치에 `game/docs/assets/asset-plan-pixel-bible.md`가 있으면 그 파일을 우선한다. §1 원본·화풍과 §4 연결·검수를 적용하고 §3 신규 컷은 제안으로 구분한다. |
 
 최신 사용자 지시와 [결정 기록](06-decisions/decision-log.md)을 우선한다. 날짜나 판 번호만으로 검토안이 확정본을 대체하지 않는다. 새 판이 채택되면 이 표와 아래 절차에서 해당 링크를 함께 교체하고 README에는 판별 목록을 복제하지 않는다.
 
+### 이벤트맵 사용과 갱신
+
+- 플레이어가 이 사건에서 경험하는 핵심 변화로 대표 유형 하나와 세부 유형을 정한다. [분류표](04-scenario/event-types.json)에서 ID별로 관리한다. 발생 조건·시기·매체·보상은 별도 속성이다. [멤버 바이블](04-scenario/first-team-character-bible.md)의 이력과 관계를 대조한다.
+
+- [편성 DB](04-scenario/event-map.json)는 기존 게임의 사건·원고·업무 정의를 출처별로 모은 색인이다. 정의 수는 플레이 중 실제로 본 편수와 다르다. 미등재 사건도 원고와 엔진에서 찾는다. 미확정 24개월 개인 서사와 CG 후보는 편성·선행 조건·회수·집계에 넣지 않는다.
+- 입사 기준 날짜와 [실제 데뷔일 기준 첫 후보일](game/src/core/career-scenes.ts)을 구분한다. 첫 후보일에는 참여자·선택·완료·취소·기한을 다시 확인한다. 기간이 없는 사건을 상시 발생으로 간주하지 않는다.
+- 원본 편성이나 연결을 바꿀 때 같은 변경에서 저장소 루트 기준 `python3 04-scenario/event-map.py`로 JSON과 HTML을 함께 갱신한다. `python3 04-scenario/event-map.py --check`로 참조와 최신 여부를 확인한다. 새 원본이나 엔진 분기는 추출 규칙에도 반영한다.
+
 ## 폴더 지도 — 2026-12-13 정리
-- 글을 새로 둘 곳: 기획안 `07-ideation/` · 시스템 설계서 `08-spec/systems/` · 시나리오 · 세계관 `04-scenario/`(옛 서바이벌판은 `04-scenario/bloom-archive/`) · 검증 · RES 장부 `05-validation/` · 결정 `06-decisions/` · 열린 인계 · 지시서 `09-handoff/`(끝나면 지움) · 게임 문서 `game/docs/`(`assets/` 에셋 지시서 · `plans/` 화면 · 구조 기획 · `text-handoff/` 화면 글 인계). 자세한 표는 `README.md` 「폴더 지도」.
+- 글을 새로 둘 곳: 기획안 `07-ideation/` · 시스템 설계서 `08-spec/systems/` · 시나리오 · 세계관 `04-scenario/`(프로젝트 블룸 전용 기획은 `04-scenario/bloom-archive/`) · 검증 · RES 장부 `05-validation/` · 결정 `06-decisions/` · 열린 인계 · 지시서 `09-handoff/`(끝나면 지움) · 게임 문서 `game/docs/`(`assets/` 에셋 지시서 · `plans/` 화면 · 구조 기획 · `text-handoff/` 화면 글 인계). 자세한 표는 `README.md` 「폴더 지도」.
 - 끝난 인계 · 검토 · 초안은 남기지 않고 지운다(git 기록에 남음). 지운 문서를 가리키던 곳은 「(지움 — git 기록)」으로 표시.
 
 ## 시나리오 집필 전 필수 참조와 AI 문체 검수 — 사용자 확정 (2026-12-15)
@@ -68,7 +77,7 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 
 1. [시나리오 집필 바이블](04-scenario/scenario-writing-bible.md) 전문을 읽는다. DAY 4 B안 〈남도하 목격담〉에서 매니저가 업무상 확인하는 것과 개인적으로 궁금한 것, 서술자가 알 수 있는 범위를 짚는다.
 2. [첫 출근의 DAY 1](game/data/tutorial-scenes.json)과 [1일차 연습](game/data/day1-practice.json), [두 번째 출근 확정 원고](04-scenario/day2-approved.md)와 [2일차 연습](game/data/day2-practice.json)을 함께 읽는다. 대사 앞뒤의 행동, 긴 지문을 끌고 가는 호흡, 장면을 끊는 위치를 확인한다. 업계 상황과 팬의 시선은 집필 바이블이 지정한 [준익 DB의 관계](research-db/chars/relations-junik.csv)·[사건](research-db/chars/events-junik.csv)에서 관련 사례를 대조한다. 원작 대사·고유 사건은 옮기지 않고 조사자의 해석을 설정으로 확정하지 않는다.
-3. [캐릭터 바이블](04-scenario/first-team-character-bible.md)과 [인물·관계 원문](04-scenario/first-team-character-bible.json)에서 두 사람의 관계와 이력을 확인한다. [화법 바이블](04-scenario/first-team-voice-v5.1.md)의 해당 인물과 유사 상황 원문, §05 검수표, §07 호칭, §08~09 매니저 시점을 대조한다. LINK는 §06의 해당 인물 확정 선톡을, 멤버 공개 글은 [PULSE 바이블](04-scenario/first-team-pulse-bible.md)의 해당 인물 원고를 읽는다. 회사 공지·팬 댓글·익명 글은 발화자와 독자를 따로 정한다.
+3. [캐릭터 바이블](04-scenario/first-team-character-bible.md)과 [인물·관계 원문](04-scenario/first-team-character-bible.json)에서 두 사람의 관계와 이력을 확인한다. [캐릭터 바이블 화법편](04-scenario/first-team-character-bible.md#voice)의 해당 인물과 유사 상황 원문, §05 검수표, §07 호칭, §08~09 매니저 시점을 대조한다. LINK는 §06의 해당 인물 확정 선톡을, 멤버 공개 글은 [PULSE 바이블](04-scenario/first-team-pulse-bible.md)의 해당 인물 원고를 읽는다. 회사 공지·팬 댓글·익명 글은 발화자와 독자를 따로 정한다.
 4. 직전 장면과 실제 선택지, 다음 장면의 진입 조건을 읽는다. 누가 어디서 무엇을 직접 봤는지, 무엇을 약속했고 실제로 했는지 확인한다. 사용자 최신 지시와 확정 원고를 우선한다. 사용자가 변경을 요청하지 않은 DAY 1~3 확정 문장과 선톡 40편은 보존한다. 비교 예시·가안·다른 분기의 사건을 공통 이력으로 만들지 않는다.
 
 ### 2. 장면을 먼저 쓰고 효과를 연결한다
@@ -91,9 +100,9 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 | 회상이 줄거리 요약으로 시작함 | 지난 선택 때문에 오늘 달라진 부탁, 거리, 준비물, 생략한 행동부터 찾는다. 다른 활동으로 넘어갈 때는 현재 용건으로 이어지는 계기를 확인한다. |
 | 채널마다 같은 설명이 반복됨 | 공개 글을 읽은 뒤 개인톡에서 새로 알게 되는 게 무엇인지 본다. 둘만 아는 사정은 공개 동의 없이 게시물이나 다른 멤버 대사에 옮기지 않는다. |
 
-**이름을 가리는 법**　[화법 바이블 §06](04-scenario/first-team-voice-v5.1.md)에서 상대의 대답이 왜 필요한지 비교한다. S05의 승재는 파일을 지금 보내면 끝까지 볼 시간이 있는지 확인한다. D21의 도하는 가사를 모르는 사람이 실제로 들은 단어를 원한다. J03의 준희는 점심이 늦어진다는 답을 듣고 자기 아침 시간을 바꾼다. 새 대사에서도 그 인물이 왜 지금 그 말을 하는지 설명할 수 있어야 한다.
+**이름을 가리는 법**　[캐릭터 바이블 화법편 §06](04-scenario/first-team-character-bible.md#voice)에서 상대의 대답이 왜 필요한지 비교한다. S05의 승재는 파일을 지금 보내면 끝까지 볼 시간이 있는지 확인한다. D21의 도하는 가사를 모르는 사람이 실제로 들은 단어를 원한다. J03의 준희는 점심이 늦어진다는 답을 듣고 자기 아침 시간을 바꾼다. 새 대사에서도 그 인물이 왜 지금 그 말을 하는지 설명할 수 있어야 한다.
 
-**개고 예시**　태건의 서운함을 “같이 찍고 싶었는데 먼저 가신다니까 서운해요”로 정리하기 전에 [화법 바이블 §06 T18](04-scenario/first-team-voice-v5.1.md)을 본다. 매니저가 “내가 한 장 눌러 주고 갈게”라고 하면 태건은 “넷이 찍은 건 벌써 있어요”라고 답할 수 있다. 누구와 찍고 싶었는지가 여기서 드러난다. 이 문답을 다른 장면의 고정 결말로 복제하지 않는다.
+**개고 예시**　태건의 서운함을 “같이 찍고 싶었는데 먼저 가신다니까 서운해요”로 정리하기 전에 [캐릭터 바이블 화법편 §06 T18](04-scenario/first-team-character-bible.md#voice)을 본다. 매니저가 “내가 한 장 눌러 주고 갈게”라고 하면 태건은 “넷이 찍은 건 벌써 있어요”라고 답할 수 있다. 누구와 찍고 싶었는지가 여기서 드러난다. 이 문답을 다른 장면의 고정 결말로 복제하지 않는다.
 
 ### 4. 완료 전 분기 통독과 기록
 

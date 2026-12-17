@@ -1,6 +1,6 @@
 # 한 곡만요
 
-첫 팀 네 명의 데뷔 2주년 공연을 수첩에서 읽는 독립 에피소드다. [시나리오 기준](../../../04-scenario/scenario-writing-bible.md)과 [화법 기준](../../../04-scenario/first-team-voice-v5.1.md)을 따른다.
+첫 팀 네 명의 데뷔 2주년 공연을 수첩에서 읽는 독립 에피소드다. [시나리오 기준](../../../04-scenario/scenario-writing-bible.md)과 [화법 기준](../../../04-scenario/first-team-character-bible.md#voice)을 따른다.
 
 첫날 준희의 연습 기록과 공연장, 매니저가 한 곡을 듣는 위치를 구분한다. 재독으로 보상이나 게시 기록을 만들지 않는다.
 

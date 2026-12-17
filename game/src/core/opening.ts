@@ -134,7 +134,7 @@ const freshFixed = (): FixedState => ({ intro: 'door', skipped: false, cardDays:
  * 첫 담당팀 배정(DEC-114): 프롤로그(이름 · 회사 이름)를 마친 바로 뒤, 후보 선발 · 질문권 없이 data/first-cast.json의 네 명을 연습생으로 들임.
  * 셀렉 확정(confirmTeam)과 같이 첫 주 보고 기준(baseline · weekStart)을 이때 적는다. 두 번 불러도 한 번만(이미 있으면 아무것도 안 함).
  */
-function assignFixed4(st: GameState, R: Rules, F: Fixture): void {
+export function assignFixed4(st: GameState, R: Rules, F: Fixture): void {
   const o = st.opening!;
   if (st.members.length) return;
   const team = withRng(st, (rng) => FIXED_TEAM.map((id) => castMember(ROSTER.find((x) => x.id === id)!, rng, R, F, { skillBelowCeiling: R.opening.select.skillBelowCeiling })));

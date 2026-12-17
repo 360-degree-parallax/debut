@@ -1,0 +1,352 @@
+"""기존 게임 원본 → 편성 색인. python3 04-scenario/event-map.py [--check]"""
+import json, re, sys
+from pathlib import Path
+
+base = Path(__file__).resolve().parent
+game = base.parent / 'game'
+def read(f):
+    return json.loads((game / (f'data/{f}.json' if '/' not in f else f)).read_text(encoding='utf8'))
+
+def dump(v):
+    return json.dumps(v,ensure_ascii=False,separators=(',',':'))
+
+def subset(obj,keys):
+    return {k:obj[k] for k in keys.split() if k in obj}
+
+def options(items):
+    return [subset(a,'id label when need check delay role') for a in items]
+
+rules=read('config/rules.json')
+rows=[]
+def add(group,code,title,src,engine,condition,period='조건 발생',cast=None,paths=None,refs=None,**extra):
+    assert title and (game/src).is_file() and (game/engine).is_file(),(code,src,engine)
+    entry=dict(id=code,title=title,group=group,period=period,condition=condition,cast=cast or [],paths=paths or [],refs=refs or [],src=src,engine=engine)
+    entry.update(extra)
+    rows.append(entry)
+    return entry
+
+def data(f):return f'data/{f}.json'
+def core(f):return f'src/core/{f}.ts'
+def day(n):return 'DAY '+str(n+1)
+def span(a,b):
+    return day(a)+(' 이후' if b is None else ' ~ '+day(b) if a!=b else '')
+def edges(text):
+    return list(dict.fromkeys(re.findall(r'seen:([\w.-]+)',text)))
+
+tut=read('tutorial-scenes')['scenes']
+tids={x['id'] for x in tut}
+for x in tut:
+    k=x['id']
+    a=x.get('dayMin',x.get('day'))
+    b=x.get('dayMax',x.get('day'))
+    cond=x.get('when','')
+    paths=options(x.get('choice',{}).get('options',[]))
+    flags=list(dict.fromkeys(z['when'] for z in x.get('after',[]) if 'when' in z))
+    add('첫 주','TUT/'+k,x.get('chapter') or k,data('tutorial-scenes'),core('tutscene'),
+        x['slot']+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
+        day=[a,b],flags=flags,action=x.get('end'),choice=x.get('choice',{}).get('id'))
+
+for x in read('firstweek')['scenes']:
+    add('기존 선발 흐름','OLD/'+x['id'],x['id'],data('firstweek'),core('firstweek'),'선발 흐름의 단계별 원고 · 고정 팀과 구분',day(x['day']),
+        paths=[dict(step=v['id'],phase=v.get('phase'),options=options(v.get('actions',[]))) for v in x['variants']],day=[x['day']]*2)
+for n in [1,2]:
+    f=f'day{n}-practice'
+    for key,v in read(f).items():
+        if isinstance(v,list):
+            add('연습 진행','PRACTICE/'+f+'/'+key,f'{n}일차 연습 · '+key,data(f),core(f),'연습 단계별 대사 묶음',day(n-1),day=[n-1]*2,steps=[x['at'] for x in v])
+
+# 데뷔 전후를 따로 판정하는 unlocked()와 동일한 ID 표를 읽는다.
+calendar=(game/core('career-scenes')).read_text()
+offsets={k:int(v) for k,v in re.findall(r'([승태도준WH]\d+):([0-9]+)',calendar)}
+endDay=int(re.search(r'day-debut<(\d+)',calendar)[1])
+tasks={x['id']:x['name'] for f in ('tasks','activity') for x in read(f)['tasks']}
+context={'practice':'연습','photo':'촬영','drive':'이동','field':'현장','edit':'편집 또는 연습','out':'외출'}
+for f in ['duo','studio-events']:
+    for x in read(f):
+        k=x['id']
+        d=offsets.get(k)
+        period='데뷔 전' if d is None else f'데뷔 +{d}일 ~ +{endDay-1}일'
+        meta=dict(offset=d,until=endDay-1 if d is not None else None,calendar=core('career-scenes'))
+        if f=='duo':
+            gate=day(rules['duo']['value']['startDay'])+' 이후 평일 · '+context.get(x['context'],x['context'])+' · 참여·결원·당일 기록 확인'
+            if x['rewards']:gate+=' · 두 사람의 체력 확인'
+            if k=='태05':gate+=' · 도07과 같은 현장에 이어서 편성'
+            add('조합극',k,x['title'],data(f),core(f),gate,period,x['pair'],refs=[x['after']] if x['after'] else [],**meta,**subset(x,'place context tag'))
+        else:
+            limit=rules['studioEvents']['value']
+            gate=' · '.join(tasks.get(t,t) for t in x['tasks'])
+            if d is not None:
+                gate+=' / 활동 중 완료 업무'
+                if k!='W15':gate+=' 또는 공백기 주간 기록'
+            else:gate+=f" / {limit['firstWeek']}주차 이후 준비기 조건"
+            add('야간',k,x['title'],data(f),core(f),gate,period,x.get('cast'),options(x['options']),
+                ['TASK/'+t for t in x['tasks'] if t in tasks],**meta,**subset(x,'tasks lead approach trust'),
+                follow=f"답변·참여자 및 선택별 지연 확인 · 원 사건 후 {limit['followDays']}일 이내",followDays=limit['followDays'])
+
+liveIds='ceo_fansign_more ceo_prerec_streak ceo_overseas_add act_sasaeng_cam act_schedule_cancel act_fan_obsess'.split()
+for x in read('incidents')['incidents']:
+    k=x['id'];t=x.get('t',{})
+    p={'pre':'데뷔 전','post':'데뷔 후'}.get(t.get('period'),'조건 발생')
+    if k in liveIds:p='활동기'
+    if k=='ceo_diet_order':p='준비·활동기'
+    if k=='birthday':p='생일 아침'
+    start=t.get('day') if k!='birthday' else None
+    cond=' · '.join(filter(None,[x.get('family'),x.get('side'),x['channel'],day(start)+' 이후' if start!=None else '',
+        '생일 당일 별도 호출' if k=='birthday' else '조건 판정 및 추첨' if t else '관련 사건에서 직접 호출']))
+    add('돌발·요청','INC/'+k,x['title'],data('incidents'),core('incidents'),cond,p,paths=options(x['options']),day=[start,None] if start!=None else None,
+        follow=f"응답 기한 {x['deadline']}분 · 재발 대기 {x['cooldown']}일",**subset(x,'default blocking channel press pair t'))
+
+link=rules['link']
+for x in read('link-events')['events']:
+    gates=x['gate']
+    a=max([int(s[4:]) for s in gates if s.startswith('day:')],default=None)
+    b=min([int(s[5:])-1 for s in gates if s.startswith('!day:')],default=None)
+    refs=[]
+    for s in gates:
+        if s.startswith(('done:','pick:','seen:')):refs.append('LINK/'+s.split(':')[1].split('/')[0])
+        if s.startswith(('task:','tasks:')):refs+=['TASK/'+k for k in s.split(':')[1].split('>=')[0].split('|') if k in tasks]
+        if s.startswith('sjrole:'):refs.append('SJ/seungjae_shoot_role')
+    phases=[]
+    for i,z in enumerate(x['beats']):
+        h=subset(z,'id ch who if req night room')
+        if i:h['delay']=z.get('delay',link['gap']['value'])
+        if z.get('opts'):
+            h.update(options=options(z['opts']),expire=z.get('expire',link['expire']['value']))
+        if z.get('missed'):h['missed']=True
+        if z.get('unread'):h['unread']=True
+        phases.append(h)
+    add('LINK 연속','LINK/'+x['id'],x['title'],data('link-events'),core('link-events'),' & '.join(gates),span(a,b) if a!=None else '조건 발생',
+        x['members'],phases,list(dict.fromkeys(refs)),day=[a,b] if a!=None else None,gate=gates,follow='새 사건 시작 간격 '+str(link['startGap']['value'])+'일 · 진행 중인 장면 우선')
+for i,x in enumerate(read('seungjae-events')['events']):
+    r=rules['seungjae']['shoot']['value']
+    add('LINK 개인','SJ/'+x['id'],x['title'],data('seungjae-events'),core('seungjae'),'고정 팀 촬영 카드 배치' if not i else '센터 테이크 호출 시 · 재촬영 시간과 도하 참여 확인',
+        span(r['minDay'],None) if not i else '조건 발생',r['members'] if not i else ['T01'],options(x['options']),['TASK/'+r['task']] if not i else [],day=[r['minDay'],None] if not i else None)
+
+chat=read('chat')
+def excerpt(z):
+    if isinstance(z,dict):return excerpt(next(iter(z.values()),''))
+    if isinstance(z,list):return excerpt(z[0]) if z else ''
+    return str(z)[:36]
+for part,group in [('templates','개인톡'),('outsiders','외부 연락'),('group','단톡'),('calls','통화'),('arcs','연속 대화')]:
+    for x in chat[part]:
+        c=x.get('when') or x.get('start') or {}
+        a=c.get('minDay')
+        p={'pre':'데뷔 전','post':'데뷔 후'}.get(c.get('period'),'조건 발생')
+        title=excerpt(x.get('open') or (x['lines'][0][1] if part=='group' else x.get('lines') or x.get('parts',[{}])[0].get('open')))
+        paths=options(x.get('choices',[]))
+        for turn in x.get('turns',[]):
+            paths.extend(options(turn.get('replies',[])))
+        for z in x.get('parts',[]):
+            paths.append(subset(z,'id trig topic when'))
+        gate=' · '.join(str(x[k]) for k in ['trig','topic','role','time','phase'] if k in x)
+        add(group,'CHAT/'+part+'/'+x['id'],title or x['id'],data('chat'),core('chat'),gate or '대화 양식 · 실제 호출 조건은 원본 확인',p,
+            paths=paths,day=[a,None] if a!=None else None,when=c,count=x.get('cast'),missed=bool(x.get('missed')),unit='양식')
+for x in chat['memberArcs']['list']:
+    add('멤버 상태','STATUS/'+x['id'],x['title'],data('chat'),core('link-status'),'상태 메시지·프로필 연동',cast=[x['member']],
+        paths=[{'step':str(i+1),'label':excerpt(z['status'])} for i,z in enumerate(x['stages'])],keys=x.get('keys'))
+for x in read('weekly-missions'):
+    add('주간 미션','WEEK/'+x['id'],x['name'],data('weekly-missions'),core('weekly-missions'),x['category']+' · '+str(x.get('gate') or '선정 조건 확인'),'주간',follow=x['condition'],unit='미션')
+activity=read('activity')
+prep={t:(p['weeks'],kind) for p in activity['prepWeeks'] for kind in ['fixed','cards'] for t in p[kind]}
+for f in ['tasks','activity']:
+    for x in read(f)['tasks']:
+        k=x['id'];gate=x['area'];p='조건 발생'
+        if k in prep:
+            weeks,kind=prep[k];p='컴백 준비'
+            gate+=f" · 준비 {min(weeks)+1}~{max(weeks)+1}주차 "+('고정' if kind=='fixed' else '카드')
+        elif f=='activity':p='활동기'
+        elif k=='ext_fee':p='데뷔 후'
+        add('업무','TASK/'+k,x['name'],data(f),core('activity' if f=='activity' else 'tasks'),gate,p,paths=options(x.get('approaches',[])),unit='업무',**subset(x,'minutes arity skill apt nocheck'))
+for x in read('studio-scenes'):
+    add('개인 연습','STUDIO/'+x['id'],x['mode']+' · 개인 연습',data('studio-scenes'),core('studio-scenes'),'개인 연습 및 재회 원고',cast=[x['id']],paths=[k for k in ['ask','lesson','talk','later','returnScene'] if x.get(k)])
+market=rules['notebook']['personalSettlement']['value']['casting']
+release=market['release'];fan=release['fandom']
+for k,name in zip(['advert','acting','editing','lyrics','music'],['광고','연기','편집','작사','작곡']):
+    f=read('project-field')[k]
+    root='JOB/'+k+'/'
+    add('개인 활동',root+'cast',name+' · 섭외',data('project-casting'),core('project-casting'),'제안 및 후보 확인',paths=['지원','추천','결과'])
+    add('개인 활동',root+'field',name+' · '+f['title'],data('project-field'),core('project-field'),'예약 당일 · 출석·미정산 · 재촬영은 체력 확인',paths=[dict(id=u,label=v) for u,v in f['choices'].items()],refs=[root+'cast'])
+    add('개인 활동',root+'release',name+' · 공개',data('project-release'),core('project-release'),'현장 판정 후 '+str(release['delay'][k])+'일 · 성과 등급 고정',paths=list(read('project-release')[k]),refs=[root+'field'],delay=release['delay'][k])
+    add('팬덤',root+'fan',name+' · 공개 후 반응',data('project-fandom'),core('project-fandom'),f"공개 후 {fan['delay']}일 · 2명 이상 · 인지도와 최근 {fan['recentDays']}일 연속 공개 여부",paths=list(read('project-fandom')[k]),refs=[root+'release'],delay=fan['delay'])
+    add('팬덤',root+'reply',name+' · 대응',data('fandom-response'),core('fandom-response'),'해당 팬덤 대응 안건 확인',paths=list(read('fandom-response')['actions']),refs=[root+'fan'])
+for k,v in read('casting-interventions').items():
+    assert k in read('casting-followups')
+    add('섭외 조합','CAST/'+k,'개인 섭외 · 두 멤버의 조율',data('casting-interventions'),core('project-casting'),'해당 조합과 순서 확인',cast=k.split(':'),paths=options(v),follow='선택별 후일담',related=data('casting-followups'))
+config=market['response']['promise']
+for k,v in read('fandom-promise').items():
+    days=config['nextDays'] if v['when']=='tomorrow' else 0
+    add('약속','PROMISE/'+k,v['title'],data('fandom-promise'),core('fandom-promise'),f"후속 답장과 당사자 일치 · 예약 +{days}일",cast=[v['member']],paths=['이행','한 차례 연기','취소'],delay=days,follow='취소한 경우에만 회복 예약')
+    z=read('fandom-repair')[k]
+    add('관계 회복','REPAIR/'+k,v['title']+' · 회복',data('fandom-repair'),core('fandom-repair'),f"약속 취소 후 {config['repair']['days']}일 경과",cast=[v['member']],paths=['사과',z['action'],'중단'],refs=['PROMISE/'+k],delay=config['repair']['days'])
+
+def system(k,title,file,gate,choices=(),period='조건 발생',refs=None,group='주요 사건',src=None,cast=None):
+    path=core(file) if '/' not in file else file
+    add(group,k,title,src or path,path,gate,period,cast,list(choices),refs)
+system('PHOTO/record:T01','첫 녹음','first-takes','승재가 팀에 있는 상태로 녹음 완료 · 최초 해금',['하트','LINK 사진첩'],'컴백 준비',['TASK/act_prep_record'],'CG',cast=['T01'])
+system('SHOW/meeting','콘셉트 회의','concept','컴백 준비 회의 진입',['센터·파트','예산','콘셉트','타이틀'],'컴백 준비')
+system('SHOW/shift','컴백 일정 조정','activity','일정 변경 제안 가능 시',['앞당기기','미루기'])
+system('SHOW/ending','방송 엔딩 준비','ending','예정된 생방송·사전 녹화',['개인','조합'],'활동기')
+for x in activity['awards']:
+    system('PRIZE/'+x['id'],x['name'],'activity','시상 판정 · 해당 회차의 성적 및 자격 확인',read('life')['awards']['kinds'],'데뷔 후',src=data('activity'))
+system('SHOW/plan','콘서트 예약','shows','공연장·일정·공연안 판정')
+system('SHOW/rescue','공연 흥행 부진','shows','공연일 이내 · 부진 판정 · 구제책 미사용',['할인','초대','취소'],refs=['SHOW/plan'])
+system('LIFE/exit','탈퇴 면담','exit','위기 누적 후 야간 판정',['대화','금전 협상','잔류·이탈'],src=data('life'))
+system('LIFE/press','기사 대응','press','기사 유형이 지정된 사건',['덮기','밝히기','기다리기'],refs=['INC/'+x['id'] for x in read('incidents')['incidents'] if x.get('press')],src=data('life'))
+for k,title,choices in [('sports','운동대회',['참가','거절','부상']),('masked','복면 예능',['섭외','라운드','정체 공개'])]:
+    system('LIFE/'+k,title,'life','방송 제안 도착 후',choices,src=data('life'))
+for k,title,gate,refs in [('fans','팬 1만 돌파','코어와 라이트 팬 합계 첫 상향 돌파',[]),('rookie','신인상','미열람 V 어워즈 결과에 신인상 포함',['PRIZE/v_awards']),('deposit','첫 입금','월말 정산서 전부 처리 · 첫 양수 지급 멤버 존재',[])]:
+    system('MILE/'+k,title,'src/ui/milestones.ts',gate,refs=refs)
+system('MONTH/grade','월말 유형 공개','src/ui/reveal-flow.ts','이전 유형에 없던 배지 획득 · 월말 보고서 닫기',period='월말')
+song=read('one-song')
+system('END/one-song',song['title'],'one-song','기념 공연일 도달·첫 팀 전원 · 공연장 및 첫날 기록별 분기',options(song['routes']),'졸업',src=data('one-song'))
+
+for member,topics in read('fandom-reply')['answers'].items():
+    delay=market['response']['followupDays'][member]
+    for topic,opts in topics.items():
+        job=topic in release['delay']
+        code='REPLY/'+member+'/'+topic
+        gate=f"대응 +{delay}일 아침 · 마지막 메시지 도착·미답변·멤버 재적 확인"
+        if member=='T01' and job:gate+=' · 관망 시 당일 먼저 연락 가능'
+        refs=['JOB/'+k+'/reply' for k in release['delay'] if not job or topic==k]
+        add('팬덤 후속',code,member+' · '+topic+' 후일담',data('fandom-reply'),core('fandom-reply'),gate,cast=[member],
+            paths=[dict(label=o['text'],**subset(o,'effect appointment')) for o in opts],refs=refs,delay=delay,related=data('fandom-followup'))
+        for o in opts:
+            if 'appointment' in o:
+                target=next(v for v in rows if v['id']=='PROMISE/'+o['appointment'])
+                assert target['cast']==[member]
+                target['refs'].append(code)
+for k,v in read('fandom-promise').items():
+    add('관계 변화','HISTORY/'+k,v['title']+' · 다음 반응',data('fandom-attitude'),core('fandom-attitude'),
+        f"해당 멤버가 실제로 마친 약속 최근 {config['historySize']}건 · 마지막 이행과 회복 행동 확인",cast=[v['member']],
+        paths=['연속 이행','재이행 또는 회복 행동','경계'],refs=['PROMISE/'+k,'REPAIR/'+k])
+for i,x in enumerate(read('feed')['buzz']):
+    add('PULSE 반응','BUZZ/'+str(i+1),x['title'],data('feed'),core('feed'),x['on']+' · '+x['tag'],unit='양식',signal=x['on'])
+for k,lines in read('pulse-stories')['threads'].items():
+    add('PULSE 대화','PULSE/'+k,lines[0][1],data('pulse-stories'),core('pulseStories'),f'스레드 {k} · {len(lines)}개 발화',unit='양식')
+for k,v in read('first-takes').items():
+    system('TAKE/'+k,v[0],'src/ui/MemberTakes.tsx','첫 기록·성장 화면용 멤버별 원고',group='성장 기록',src=data('first-takes'),cast=[k])
+for n,title,gate in [(5,'금요일 댓글 확인','축약 도입 · 공식 글 게시와 댓글 노출 확인'),(6,'토요일 점심 투표','첫 주말 오전 일정 전'),(7,'일요일 저녁 답장','첫 주말 오후 일정 후')]:
+    f='day'+str(n)
+    system('FIRST/'+f,title,f,gate,options(read(f).get('options',read(f).get('answers',[]))),span(n-1,5 if n==5 else n-1),group='첫 주 연락',src=data(f))
+    rows[-1]['day']=[n-1,5 if n==5 else n-1]
+schedule=rules['opening']['fixed4Schedule']['value']
+nova=schedule['novaDebutDay']
+system('RIVAL/nova','라이벌 선데뷔','rival','고정 팀 진행 · 우리 데뷔일과 독립',period=day(nova),group='라이벌',src=data('first-cast'))
+rows[-1]['day']=[nova,nova]
+system('FIRST/offer','첫 고정 제안','fixed-offer','고정 팀 손패 배부 후 · firstWeek08이면 DAY 8, 그 외 '+day(schedule['offerDay']),refs=['TASK/'+schedule['offerTask']],group='첫 주 연락')
+system('LINK/vocal-request','승재의 금요일 보컬 요청','weekly-link','고정 팀 · 월~목 · 금요일 편성 변경 가능 · 승재 미응답 대화 없음',period='DAY 8 이후',group='LINK 개인',src=data('weekly-link'),cast=['T01'])
+rows[-1]['day']=[7,None]
+system('SONG/demo','데뷔곡 제작','song','데뷔곡 회의 진입 조건 충족',['데모','편곡','파트','테이크','공개'],'데뷔 전',group='프로듀싱')
+system('ALBUM/tracks','앨범 제작','album-producing','제작안과 팀 역할 확인',['트랙','파트 배분','발매 확정'],'컴백 준비',['SHOW/meeting'],'프로듀싱')
+system('ALBUM/teaser','공개 일정','teaser-plan','공개일 도래 · 이미 공개된 단계 제외',['콘셉트 포토','트랙리스트','영상 티저','선택 MV'],'컴백 준비',['SHOW/meeting','SHOW/shift'],'프로듀싱')
+system('COMPANY/tier','체급 승급 제안','company','월 마감 시 승급 조건 충족',['수락','보류'],'월말',group='회사 운영')
+system('COMPANY/cut','구조조정','company','비용 절감 안건 발생',period='월말',group='회사 운영')
+system('COMPANY/invest','투자 제안','company','재무 제안 생성 시',['투자','거절'],group='회사 운영')
+system('CAREER/promotion','매니저 승진 심사','manager-career','승진 자격 검토 및 미처리 심사 확인',period='월말',group='회사 운영')
+system('CAREER/pay','연봉 협상','manager-career','협상 가능 조건 확인',group='회사 운영')
+system('SOLO/conflict','개인 일정과 팀 일정 중복','solo-career','멤버 일정 중복 시 가능한 조정안 조회',group='개인 활동')
+system('WEEKEND/invite','주말 약속','weekend','약속 제안과 응답 확인',period='주말',group='주말')
+system('WEEKEND/action','주말 일정','weekend','주말 행동과 예약 상태 확인',['자기계발','약속','조사','휴식'],'주말',group='주말')
+system('POST/offer','제안 검토','post','미처리 제안·기한·일정 확인',['일정 조정','답장'],group='POST')
+system('POST/check','게시 전 검수','wordReview','원고·검수 대상과 단서 확인',group='POST')
+ann=rules['idol']['monthDays']['value']*rules['groupLevel']['value']['months']
+system('END/show','졸업 공연','group-level','기념일 도달 · 공연 미확정 · 최고 레벨이면 대형',['소형','대형'],f'데뷔 +{ann}일 이후',group='졸업')
+rows[-1]['offset']=ann
+index={r['id']:r for r in rows}
+assert len(index)==len(rows)
+index['END/one-song']['refs']=['END/show']
+index['END/one-song']['offset']=ann
+for k,period,cond in [('sports','데뷔 후','대회 전 초대 · 최소 팀 인원 충족'),('masked','공백기','데뷔 후 공백기 · 기존 섭외 없음 · 최소 간격과 추첨')]:
+    index['LIFE/'+k].update(engine=core('annual'),period=period,condition=cond)
+for x in read('studio-events'):
+    k=x['id'];r=index[k]
+    if k not in offsets:continue
+    reason={'W05':'광고·연기 현장 완료','W14':'약속 이행','W15':'실제 라이브 필요'}.get(k,'전원 루틴과 휴식 기록' if x.get('approach')=='dorm' else '산책 또는 관계 대화')
+    r['condition']=r['condition'].split(' / ')[0]+' · 활동 업무 성공 / '+('공백기 주간 결산 · ' if k!='W15' else '')+reason
+# 관련 기록은 탐색 경로다. OR 조건이나 취소 경로를 필수 선행으로 바꾸지 않는다.
+for x in read('weekly-missions'):
+    r=index['WEEK/'+x['id']]
+    r['condition']=('2주차 고정 · 3주차부터 후보' if 'legacy' in x else '3주차부터 후보')+' · '+r['condition']
+    r['day']=[7 if 'legacy' in x else 14,None]
+for r in rows:
+    k=r['id']
+    if r['group']=='PULSE 반응':
+        s=r['signal']
+        if 'INC/'+s in index:r['refs'].append('INC/'+s)
+        if s.startswith('award_'):r['refs']+=['PRIZE/'+x['id'] for x in activity['awards']]
+        for prefix,target in [('sports_','LIFE/sports'),('masked_','LIFE/masked'),('exit_','LIFE/exit'),('rival_debut','RIVAL/nova'),('press_','LIFE/press'),('draft_','POST/check')]:
+            if s.startswith(prefix):r['refs'].append(target)
+    if k.startswith('LINK/') and any(g.startswith(('song','changedVerse')) for g in r.get('gate',[])):r['refs'].append('SONG/demo')
+    if k.startswith('SJ/') and not r['refs']:r['refs'].append('SONG/demo')
+    if k=='LIFE/exit':r['refs'].append('INC/exit_after')
+    if k=='INC/sports_injury':r['refs'].append('LIFE/sports')
+    if r['group']=='조합극' and k=='도07' and '태05' not in r['refs']:r['refs'].append('태05')
+    if k.startswith('TASK/act_prep_'):r['refs'].append('SHOW/meeting')
+    if k.startswith('TUT/'):
+        r['cast']=sorted(set(z.get('who') for z in next(x['lines'] for x in tut if x['id']==k[4:]) if z.get('who') in ('T01','T02','T03','T20')))
+    if r.get('lead') in ['T01','T02','T03','T20'] and r['lead'] not in r['cast']:r['cast'].append(r['lead'])
+    if r['group']=='LINK 연속':
+        for g in r['gate']:
+            if g.startswith('has:'):r['cast']=list(dict.fromkeys(r['cast']+g[4:].split('+')))
+    if r['group']=='야간' and r['offset'] is None:r['day']=[(rules['studioEvents']['value']['firstWeek']-1)*7,None]
+    if r['group']=='조합극':r['day']=[rules['duo']['value']['startDay'],None]
+    if r['group']=='돌발·요청' and k!='INC/birthday' and r.get('t'):
+        lines=(game/r['engine']).read_text().splitlines()
+        pos=next((i for i,s in enumerate(lines) if s.startswith('  '+k[4:]+': (st,')),None)
+        if pos!=None:r['line']=pos+1
+    r['refs']=list(dict.fromkeys(r['refs']))
+    if r.get('offset')!=None:assert r['offset']>=0
+    if r['group']=='첫 주':r['route']='도입·첫 주'
+    elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
+    elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
+    elif r['group'] in ['야간','조합극','개인 연습','주간 미션','성장 기록']:r['route']='육성·일상'
+    elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
+    elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
+    elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름']:r['route']='도입·첫 주'
+    elif k.startswith(('END/','MILE/','MONTH/','PRIZE/')):r['route']='결산·수상·졸업'
+    elif r['group']=='주말':r['route']='주말'
+    elif r['group']=='업무' and not k.startswith('TASK/act_'):r['route']='일반 업무'
+    else:r['route']='제작·활동'
+
+for r in rows:
+    for ref in r['refs']:assert ref in index and ref!=r['id'],(r['id'],ref)
+    if r.get('day'):
+        a,b=r['day']
+        assert a is not None and (b is None or a<=b)
+    if r.get('related'):assert (game/r['related']).is_file()
+    if 'unit' not in r:r['unit']='시스템' if r['src'].startswith('src/') else '사건·장면'
+assert all(index[k]['offset']==v for k,v in offsets.items())
+assert {r['id'] for r in rows if r['group'] in ('야간','조합극')}=={x['id'] for f in ('duo','studio-events') for x in read(f)}
+assert not any(r['id'].startswith('OTR-') for r in rows)
+# 한 항목당 대표 유형 하나. 미분류·중복·삭제된 ID를 기본값으로 덮지 않는다.
+def unique_keys(pairs):
+    obj={}
+    for k,v in pairs:
+        if k in obj:raise ValueError('중복된 분류 키 '+k)
+        obj[k]=v
+    return obj
+
+catalog=json.loads((base/'event-types.json').read_text(encoding='utf8'),object_pairs_hook=unique_keys)
+types=catalog['types']
+if set(types)!=set('MAIN PERSONAL UNIT BOND PROMISE TRAINING CAREER MANAGEMENT CRISIS DAILY CALENDAR MILESTONE'.split()):
+    raise ValueError('확정된 12개 유형을 확인하세요')
+by_id=catalog['byId']
+if set(index)!=set(by_id):
+    raise ValueError(f'미분류 {sorted(index.keys()-by_id.keys())} · 원본 없음 {sorted(by_id.keys()-index.keys())}')
+for r in rows:
+    code=by_id[r['id']]
+    primary,_,sub=code.partition('-')
+    if primary not in types or sub not in types[primary]['subtypes']:
+        raise ValueError(f"유형 오류 {r['id']} {code}")
+    r.update(type=primary,subtype=code)
+print({t:sum(r['type']==t for r in rows) for t in types})
+db=dict(version=3,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
+template=(base/'event-map-view.html.in').read_text().rstrip()
+assert template.count('DATAHERE')==1
+for ext,value in [('json',raw),('html',template.replace('DATAHERE',raw))]:
+    path=base/('event-map.'+ext)
+    if '--check' in sys.argv:
+        if path.read_text()!=value+'\n':sys.exit('갱신 필요 '+path.name)
+    else:path.write_text(value+'\n',encoding='utf8')
+print(len(rows),'records,',len(set(x['group'] for x in rows)),'groups,',sum(len(x['refs']) for x in rows),'references')

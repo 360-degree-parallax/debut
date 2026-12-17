@@ -1,6 +1,8 @@
-# DEBUT 게임 — 기술 사양 (아이데이션 · 첫 개발 기준)
+# DEBUT 게임 기술 사양
 작성: Claude, 2026-12-11. 갱신: 2026-12-14(§42~§56 추가, DEC-139~158 구현 반영 · DEC-159 7차 밸런스는 진행 중). 상태: **기술 선택 확정(사용자 선택지, 2026-12-11) · 엔진 세부는 [제안]. §10~§41은 2026-12-11~13 구현 기준, §42~§56은 2026-12-14 구현 기준(코드와 맞춤).**
 근거: 개발 착수 인계(지움 — git 기록)(Codex, `codex/con05-relations`) · DEC-041~068 · 관계 원문(`08-spec/systems/con-05-relations-*.md`).
+
+**2026-12-16 신규 플레이 기준** · 네 명을 직접 배정하는 [첫 팀](text-handoff/fixed-quartet.md), [주간 편성](plans/week-ac.md), [화면과 서비스](plans/ux-bx-bible.md#screens), [1부 졸업](../../08-spec/systems/graduation-level.md)을 먼저 확인한다. 아래 구현 시점별 표에 남은 선발 명단과 임시 테마는 당시 테스트와 이전 저장을 위한 기록이다.
 
 **2026-12-14 추가 절 목차**: §42 지갑 · 대화권 · 패스 · 출석 / §43 실시간 재화(기력) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화 · 나이 문 · 안전 거르기 / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬. 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
 
@@ -15,8 +17,7 @@
 | P0-2 | 사건 처리 → 관계 변화 → 기억 → 분류·꼬리표 → 저장 | 중복 사건 변화 0 · 모든 축 0~100 · 7일 일괄 = 하루씩 |
 | P0-3 | 글 엔진: 한줄평 87개 · 조사 · 목소리 카드 계산 | 29셀 모두 fallback · 숫자 노출 0 · 미인지 기억 누출 0 |
 | P0-4 | 최소 화면: 아침 브리핑 → 업무 큐 → 결과 → 밤 정산 → 다음 날 | 브라우저에서 1일 → 7일, 새로고침해도 같은 상태 |
-- 테스트 멤버 3명은 **시험용**이다. 데뷔조 인원 결정이 아니다(S2 미정).
-- 하지 않음: 서바이벌 편입 · 본편 · 연애 개인 스토리 · 결제 · AI 채팅 · 빙의(DEC-068 보류). (5명 고정은 DEC-077로 확정되어 §10 셀렉이 따름. 12주 고정은 하지 않음.)
+- 초기 시험용 3인 데이터는 신규 게임의 첫 팀과 분리한다. 결제·AI 대화의 실제 연결 여부는 해당 기능별 구현을 확인한다.
 
 ## 2. 기술 선택 [제안]
 | 칸 | 안 | 까닭 |
@@ -132,11 +133,15 @@ game/
 - 카드 한 장 = 칸 시간(240분)만큼 업무 하나를 큐에 거는 것. 판정 · 효과 · 결과 카드는 기존 `day.ts` 그대로.
 - 안 고른 칸의 남는 시간에 따로 주는 효과는 없다.
 
-## 11. 창업 시작 · 데뷔조 셀렉 — `src/core/opening.ts` (DEC-076 · 077 · 081 · 100)
+## 11. 첫 팀 배정과 선발형 저장의 호환
+
+신규 시작은 [fixed4](../src/core/fixed4.ts)에서 [assignment](../data/first-cast.json)의 네 ID를 사용한다. 면접·선발 단계를 건너뛰며, 다른 20명은 라이벌 편성을 따른다.
+
+### DEC-081 선발형 저장·회귀 시험 전용
 기준 문서: 08-spec/systems/con-05-opening.md §2-2. 값: `config/rules.json` opening · `data/opening.json`.
 | 항목 | 내용 |
 |---|---|
-| 새 판 | `newOpeningGame(seed, R, F)`: 멤버 0명 · 프롤로그. 후보 8명을 시드로 뽑고(`makeSelectCand`) 나머지 씨앗은 길마다 보충 풀로 나눔(`routeShares`) |
+| 선발형 시험 초기화 | `newOpeningGame(seed, R, F)`: 멤버 0명 · 프롤로그. 후보 8명을 시드로 뽑고(`makeSelectCand`) 나머지 씨앗은 길마다 보충 풀로 나눔(`routeShares`) |
 | 단계 | `stage`: prologue → select → play → done. 셀렉 전에는 `featureOpen`이 모두 닫힘 |
 | 프롤로그 | `finishPrologue(name, gender, answer)`: 이름 · 성별 · 대답 하나(자질 +`prologueAptBonus`) |
 | 셀렉 입력 | `askQuestion(id, qId)`: 질문권 3번을 8명이 나눠 씀. 막힘 사유 = 단계 · 없는 후보 · 없는 질문 · 질문권 · 이미 물음. `togglePick(id)`: 5명까지 고르기 · 빼기 |
@@ -197,7 +202,7 @@ game/
 ## 15. 저장 — `src/core/save.ts`
 | 항목 | 내용 |
 |---|---|
-| `SAVE_VERSION` | **6**(`model.ts`). 3: 실력 7축 · 4: 월말 노트북 + 창업 시작 · 5: 데뷔조 셀렉 · 6: LINK 채팅. 그 뒤 칸(소식 · 활동 · 프로필 · 이름 · 돈 · 탈퇴/기사/연례)은 선택 칸이라 판 번호를 올리지 않음 |
+| `SAVE_VERSION` | [model.ts](../src/core/model.ts)의 상수를 따른다. 2026-12-16 대조값은 14다. 변환 범위는 [save.ts](../src/core/save.ts)를 확인한다. |
 | `serialize` · `deserialize` · `clone` | JSON 글 ↔ 판. 불러올 때 버전이 낮으면 `MIGRATIONS`를 차례로 거침. 번호가 없거나 더 새 버전이면 오류 |
 | 변환 3→4 | `opening` null · `otherCompany` [] · `calendar` null · `debutDay`(없으면 0 = 이미 데뷔한 팀) · 매니저 성별 null |
 | 변환 4→5 | 끝의 데뷔조 고르기(`debutPick`) 단계를 없앰: 그 단계였으면 `play`로 돌리고 평가를 다음 날 밤으로 다시 돌림(통과하면 본업 상위 5명으로 바로 데뷔). `select` · `weekStart` · `weekReport`는 빈 값 |
@@ -212,23 +217,22 @@ game/
 - 시험용 값은 `fixtures/test-start.json`만(멤버 3명 · 관계 시작값 · 시험판 속도). 창업 판은 fixture의 멤버를 쓰지 않음(옛 시작은 개발자 도구 「빠른 시작」 · 테스트).
 - `npm run check` = 타입 검사 + Vitest + `tools/check-config.mjs`(status 없는 값 차단).
 
-## 17. 화면 검사 — `tools/layout-check.mjs` (DEC-082)
+## 17. 화면 검사 · [검사 도구](../tools/layout-check.mjs)
 | 항목 | 내용 |
 |---|---|
 | 입력 | 주소(기본 `http://localhost:4173/`). 먼저 `npm run build` 뒤 `npx vite preview --port 4173`. Playwright 필요(없으면 전역 설치를 찾음) |
-| 테마 | 다크 · 라이트 두 바퀴(`localStorage` `debut-theme`를 넣고 불러옴, 줄마다 테마 표시). 하나만: `LAYOUT_THEMES=light`. `LAYOUT_SHOTS=폴더`면 390×844 그림을 남김 |
-| 화면 크기 | 320×568 · 375×667 · 390×844 · 430×932 · 768×1024 · 1363×800(공통 화면 계약) |
-| 화면 | 프롤로그 · 회사 이름 짓기 · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · (빠른 시작 뒤) 탭 다섯 · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 사건 창 · 월말 노트북 · 떠난 멤버 톡 · 노트북 목표 장부(거쳐 간 사람, DEC-098) · 수첩 [멤버 목록 · 멤버 상세][관계 세 묶음 · 칸 자세히][기록 거르기 셋] · 나 [현황(분야 펼침)][회사][설정](W05 · W06). 이 안쪽 탭들은 터치 칸 44px 미만이면 오류로 셈 |
-| 출력 | 테마 × 화면 × 크기 표: 가로 넘침 없음 · 세로 넘침 없음 · 안에서 스크롤하는 칸(`main` · `.pane-today` · `.modal-card` · `.choices` · `.sel-grid` · `.sel-qa`) |
+| 구분 | 도구의 회귀 검사와 실제 가로 화면 검수를 구분한다. |
+| 가로 화면 검수 | 568×320, 667×375, 844×390, 932×430, 1024×768, 1363×800 |
+| 화면 | 프롤로그 · 회사 이름 · 4인 인사 · 합동 연습 · 업무 탭 · 수첩 · 주간표. 선발은 별도 호환 시험이다. |
+| 출력 | 바깥 넘침과 내부 스크롤 영역을 구분한다. |
 | 규칙 | 페이지 전체가 가로 · 세로로 넘치면 안 됨. 안쪽 작은 영역의 스크롤만 허용 |
 | 누르는 칸 44px | 화면마다 보이는 `button` · `summary` · `a[href]` · `[role=tab]` · 입력 칸의 작은 쪽이 44px 미만이면 모아서 마지막에 「종류 · 최소 px · 몇 번 · 어느 화면」으로 보고. **실패로 세는 곳** = 새 화면(소식 `.newspane`)과 메인 내비 `.mtabs` · 고르기 `.choices .choice` · `.modal .opt` · `.pf-choice`(`STRICT`). 나머지는 보고만(다른 화면이 고쳐지면 `STRICT`에 더함). 공유 단추는 `tokens.css --tap: 44px` + `.wrap.app button, summary { min-height: var(--tap) }` |
 | 고정 줄 | 탭 화면마다 위 줄(`header.sbar`)은 맨 위, 아래 내비(`.mtabs`, 보이는 크기에서)는 맨 아래에 붙어 있어야 함 |
 - 안 맞는 화면이 있으면 종료 코드 1, 모두 통과하면 0. [확인 필요] CI 연결 여부(`npm run check`에는 안 들어 있음).
 
-## 18. 화면 테마 — 다크 · 라이트 (`src/ui/theme.ts` · `ThemeSwitch.tsx` · `tokens.css`)
-- `<html data-theme="dark|light">`. 고르기는 「나」 탭 「화면: 시스템 · 다크 · 라이트」. 기기 설정이라 게임 저장이 아니라 `localStorage` `debut-theme`(시스템이면 키 없음 → `prefers-color-scheme`, 기본 다크).
-- 첫 그림 전에 `index.html` 안 짧은 스크립트가 같은 규칙으로 붙임(깜빡임 없음) · `<meta name="theme-color">`도 바꿈. 규칙을 바꾸면 `theme.ts`와 둘 다 고친다.
-- 색은 `tokens.css` 변수만: `--t-*`(업무폰 틀) · `--p-*`(종이 면 카드 · 모달 · 소식 · 셀렉). 테마마다 값 한 벌, 본문 글자는 면 위 4.5:1 이상(주석에 계산값). 다른 CSS 파일에 색 값을 직접 쓰지 않는다.
+## 18. 공통 화면
+
+[UX·BX 바이블](plans/ux-bx-bible.md#fanlight)에서 색·글꼴·여백을 확인한다. 가로 운영 화면은 상하단을 고정하고, 수첩은 위에서 열며 STORE는 하단 여섯째 탭이다. 옛 테마 이름만 보고 새 화면의 색을 정하지 않는다.
 
 ## 19. 멤버 프로필 놀이 · 이름 짓기 — `src/core/bonds.ts` · `src/core/naming.ts` (DEC-092 · DEC-091)
 | 항목 | 내용 |
@@ -554,7 +558,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 **§42 이후 (2026-12-14 추가)**: 코드를 읽고 맞춘 것. 값은 `config/rules.json`이 기준(여기 적힌 숫자는 2026-12-14 시점). **DEC-159 7차 밸런스는 진행 중**(`docs/claims.md`)이라 여론 · 인기 · 팬덤 · 관계 오름 · 체급 비용 값은 바뀔 수 있음. 숨김 값 이름이 나오지만 내부 문서라서 적음 — 화면에는 내지 않는다.
 
 ## 42. 계정 지갑 · 대화권 · 매니저 패스 · 출석 — `src/core/wallet.ts` · `src/ui/wallet-store.ts` (DEC-139 · 141 · 144 · 145 · 146)
-값 `rules.wallet`(대화권 묶음 `chatPacks`만 확정, 나머지 가안) · 글 `data/shop-ui.json`(자리글, Codex) · 시험 `tests/wallet.test.ts`. 실제 결제는 **아직 없음** — 상품은 표시용이고 누르면 「준비 중」 글만 뜸. 개발 모드(`?dev`)에서만 시험 지급 버튼(`grant` · `buyPass`).
+[지갑 규칙](../config/rules.json) · [화면 문구](../data/shop-ui.json) · [지갑 엔진](../src/core/wallet.ts). 개발용 지급과 실결제를 구분한다.
 | 항목 | 내용 |
 |---|---|
 | 게임 저장과 따로 | `Wallet`(`WALLET_VERSION` 2)은 `GameState`가 아니라 localStorage `debut-wallet`에 둠. 새 판을 시작해도 남음. 엔진은 시계를 안 읽음 — 오늘 날짜(YYYY-MM-DD)는 화면(`wallet-store.ts todayStr`)이 넘김. 개발 모드는 `?today=`로 날짜를 바꿀 수 있음 |
@@ -562,25 +566,23 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 스토리 재화는 잠김 | DEC-145로 스토리 서랍(비주얼노벨)은 뒤로 미룸. 상점에서 스토리 재화 묶음(`storyPacks`)은 숨기고 값은 보존. 잔액이 0이면 잔액 칸도 안 보임. `linkImageCost`(30, LINK 사진 해금)와 속도 영구 해금(`speedUnlock`, 가격 `null` = 미정, DEC-049)은 자리만 있음 |
 | 출석 | `checkIn(w, date, R)`: 하루 한 번, 빠진 날은 못 채움, 달이 바뀌면 그 달 체크를 비움, 기기 시계가 거꾸로 가면 `past`로 거절. 보상 = `attendChat`(5) + 마일스톤 날(`milestoneDays` 7 · 14 · 21 · 28) `milestoneChat`(10) + 연속 보너스(`streakChat` `[0,1,1,2,2]`, 6일째부터 5일 값). 연속은 어제 체크했을 때만 이어짐(`streak`). 보상은 전부 `chatFree`. `attendState`가 달력 칸(`AttendCell`)을 만듦(지갑을 안 바꿈) |
 | 출석 광고 | 광고를 먼저 보고 받는 흐름은 **화면이** 맡음(엔진은 광고를 모름). 진짜 광고 SDK는 없고 `ui/AdStub.tsx`가 `adStubSeconds`(3)초 가짜 기다림. 자동 시험(webdriver) · 개발 모드는 0초(`adWaitSeconds`). 패스가 켜진 날은 광고를 건너뜀. 앱을 열 때 출석 창이 한 번 뜸(DEC-148 ③), 사무실 탭에 오늘 안 했으면 점 하나(`attendBadge`) |
-| 매니저 패스 | `buyPass`: 30일(`passDays`), 정가 9,800원 · 출시가 6,800원(`launchOpen`: `passLaunchDate`가 정해졌고, 그 뒤 `passLaunchDays`(30)일 안이고, 이 계정이 아직 `launchUsed`가 아닐 때만). 지금 `passLaunchDate`는 `null` = 출시가 꺼짐. 사면 즉시 `passBuyChat`(100) + 접속한 날마다 `claimPass`로 `passDailyChat`(10, 하루 한 번). 이용 중에 또 사면 끝나는 날 뒤로 이어 붙임. 산 날은 즉시분이 그날 일일분을 대신함(`lastClaim`). 패스 대화권은 모두 무상 |
+| 매니저 패스 | 30일 실버 9,800원(즉시 100장·일일 10장), 골드 14,800원(즉시 150장·일일 20장). 구매 즉시분과 일일분은 별도다. 이용 중인 등급만 연장할 수 있고, 당일 일일분을 두 번 지급하지 않는다. |
 | 나이 | `Wallet.age`(자기 신고 만 나이, 계정 단위, DEC-146). `parseWallet`이 모양 틀린 저장은 새 지갑으로 되돌림(저장 호환은 배포 전까지 풀어 둠) |
 | 기록 | `log`는 최근 `logMax`(50)개만(`story` · `chat` · `attend` · `spend` · `pass` …). `parseWallet`이 읽을 때는 200개까지 자름 |
-| 화면 | `ui/Shop.tsx`(패스 · 대화권 묶음 · 속도 해금) · `Attendance.tsx`(달력 + 「오늘의 멤버」 말풍선, §44) · `AgeGate.tsx`(나이 신고, §45). 윗줄 칩에서 상점으로 들어감(DEC-148 ③) |
-- **결정과 코드가 다른 곳**: DEC-146에는 「패스를 사면 바로 100장 + 매일 10장」으로 적힘 — 코드와 같음. 다만 **출시일이 `null`이라 출시가는 지금 안 켜짐**(결정은 「출시 첫 1달」이지만 날짜가 정해지지 않음).
+| 화면 | 하단 STORE에서 [상점](../src/ui/Shop.tsx)과 [출석](../src/ui/Attendance.tsx)을 연다. 출석과 패스 일일분을 받은 뒤 재진입 시 잔액을 확인한다. |
 
-## 43. 실시간 재화(기력) — `src/core/vigor.ts` · `src/ui/vigor-store.ts` · `VigorGate.tsx` (DEC-147 · 148 · 149 · 151)
-작업 이름 `vigor`. 게임 안 매니저 「기력」(`manager.energy`)과 **다른 것**(화면 글은 `data/vigor-ui.json`이 이름을 정함). 계정 단위, 값 `rules.vigor`, 저장 localStorage `debut-vigor`(`Vigor` `VIGOR_VERSION` 1: `value` · `at` · `adDate` · `adCount`). 시험 `tests/vigor.test.ts`.
-| 항목 | 내용 |
+## 43. 계정 활력 · 주간 진행
+
+[계산](../src/core/vigor.ts) · [저장과 진행](../src/ui/vigor-store.ts) · [활력 안내](../src/ui/VigorGate.tsx). 매니저 개인의 게임 내 기력과 별도인 계정 자원이다.
+
+| 확인 항목 | 규칙 |
 |---|---|
-| 쓰는 곳 | **게임 하루를 시작할 때** `dayCost`(1)을 씀. 화면 진입점은 `vigor-store.ts tryStartDay(nextDay, preview)` — 「하루 마치기」(`WorkSummary.tsx`)가 확인 시트를 열기 전에 `preview = true`로 미리 따져 보고(재화를 안 씀), 실제 시작(`VigorGate.tsx`)에서 한 번 씀 |
-| 차는 법 | 타이머 없음. 저장한 시각 `at`에서 **늦게 계산**(`vigorState`): `energyRegenMinutes`(30)분에 1. 최대 `cap`(7), 패스 중 `passCap`(14, 차는 속도는 그대로 30분에 1). 최대치 이상이면 더 안 참(패스가 끝나 남은 몫은 최대치 아래로 내려올 때까지 그대로). 시계가 거꾸로 가면 지난 시간 0 |
-| 쓰기 | `spendDay`: 튜토리얼 날(내부 날 `< tutorialDays`(7), DAY 1~7)은 무료(`isTutorialDay`). 모자라면 막고 아무것도 안 바꿈 → 화면이 모달(`VigorBlocked`). 최대치 위에서 쓰면 남는 몫부터 줄고, 아래로 내려오면 그때부터 다시 참 |
-| 광고 채우기 | `adRefill`: 보상형 광고 한 번에 `adRefill`(2), 하루(기기 날짜) `adPerDay`(3)번, **막혔을 때만** 의미 있음(이미 최대치면 `full`로 거절해 횟수를 안 씀). 최대치를 넘겨 채우지 않음. 광고 화면은 `AdStub`이 `adWaitSec`(3)초 대역 |
-| 새 계정 | `newVigor`: 가득(`cap`)으로 시작(튜토리얼 뒤 며칠 막힘 없이). 깨진 저장도 새 계정처럼 |
-| 칩 · 모달 | `VigorChip`(상태줄 `◈ 값/최대` + 다음 1까지 짧은 시간, 누르면 자세히 + 광고). 막혔을 때 모달에 「내일 예고」(`TomorrowPreview`, §44) 한 줄이 같이 뜸 |
-| 막지 않는 것 | DEC-148 ②: 0이면 **다음 날로 넘어가기만** 막음. 하루 안의 일정 · LINK · 대화는 다 됨 |
-| 시험 · 화면 검사 | 자동 시험(webdriver)에서는 `unlimited()`로 늘 통과(`?vigorblock`이면 일부러 막힘). 개발 모드 도구로 값 조절 |
-- **결정과 코드가 다른 곳(주석)**: `vigor.ts` 맨 위 주석은 아직 「1시간에 1 참 · 최대 12(패스 중 18)」(DEC-147 처음 값)이라고 적혀 있음. 실제 값은 `rules.vigor`가 정함(30분 · 7 · 14, DEC-149 · 151). 동작에는 영향 없음. DEC-155 ⑥은 「게임 1시간 = 실제 90초」(`rules.time.realMsPerGameHour` 90000) — 이것은 게임 시계이고 기력과 무관.
+| 신규 시작 | 기본 한도 8. 첫 주인 DAY 1~7은 무료다. |
+| 차감 | DAY 8부터 새 주가 시작될 때만 1을 쓴다. 진행 중인 주의 일정과 대화에 다시 부과하지 않는다. |
+| 등급 | 일반과 실버는 8, 골드는 16. 구 지갑의 등급 정보가 없는 활성 패스는 `boostedCap`의 호환 처리를 따른다. |
+| 충전 | 기기 현지 시각 오전 6시와 오후 6시의 지급 시점을 기준으로 정산한다. 설정값은 `rules.vigor`를 확인한다. |
+| 구 저장 | 버전 1에서 남은 양은 `parseVigor`가 환산한다. 시간당 회복·하루당 차감 방식은 적용하지 않는다. |
+
 
 ## 44. 다시 들어오게 하는 고리 — `src/core/preview.ts` · `attend-member.ts` · `realtime-dm.ts` (DEC-152)
 값 `rules.returnLoop`(가안) · 글 `data/return-loop.json`(모두 자리글 `_todo: codex`, 틀 칸 `{이름}` `{시각}`은 화면이 채움). 난수를 쓰지 않음 — 고르기는 모두 해시(`hashStr`) · 날짜로(같은 기록 = 같은 결과).
@@ -651,12 +653,12 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 같은 사연 · 선톡이 PULSE(글) · BUZZ(제목) · LINK(사적 씨앗 줄)에 다르게 남는 길(`FeedSignal`)은 §28 쪽.
 
 ## 49. LINK 첫 팀 화법 · 호칭 — `src/text/link-voice.ts` · `data/link-voice.json` (PR #33 첫 팀 화법 V5.1)
-기준: `04-scenario/first-team-voice-v5.1.md`. 값 `rules.linkVoice`(가안). 첫 팀 4명(`firstTeam` T02 · T01 · T03 · T20)에게만 적용(`isFirstTeam`). 화법 같은 숨김 값을 읽지도 글자로 내지도 않음. 난수 없음 — 호출 쪽이 시드로 `roll`을 넘김.
+기준: `04-scenario/first-team-character-bible.md`. 값 `rules.linkVoice`(가안). 첫 팀 4명(`firstTeam` T02 · T01 · T03 · T20)에게만 적용(`isFirstTeam`). 화법 같은 숨김 값을 읽지도 글자로 내지도 않음. 난수 없음 — 호출 쪽이 시드로 `roll`을 넘김.
 | 항목 | 내용 |
 |---|---|
 | 호칭 허용(플레이어가 정함) | `AddrPref`(`GameState.addr[멤버]`): `call` = `none`(안 씀) · `outside`(회사 밖에서만) · `allowed`(늘) + `banmal`(반말 허용). **호칭과 반말은 따로 합의**. 철회는 `none`으로 돌림(관계 불이익 없음). 기본 `DEFAULT_PREF`(none · false) |
 | 호칭 고르기 | `addressOptions(id, ctx, R)`: 발화 맥락 `AddressCtx`(채널 `dm` · `group` · `face` · `official` · 직접 부르기 / 제삼자 · 관계 단계 0~4 · 허용 범위 · 회사 밖 여부 · 매니저 성별 · 이름 · 톤 `plain` 등 · 호칭이 필요한가 `need`)로 `addressWeights`(후보 + 비중 `w` + 조건 `when` 낱말: `name` · `face` · `link` · `third` · `plea` …)를 거르고 비중을 다시 맞춤. 단계가 `privateMinStage`(2) 미만이면 사적 호칭 없음, 제삼자 호칭은 `thirdMinStage`(3)부터, 비중 가중은 `weightStage`(4). `pickAddress`가 한 마디를 고름(`''` = 생략 — 호칭 횟수를 맞추려 이름을 반복하지 않음). 카드가 쓰는 기본은 `cardAddress`(비중 안 씀) |
-| 멤버끼리 | 나이로만 방향(`direction`: 청자가 위면 older). `callMember`: 위면 「형」(여럿 · 단톡이면 「이름 형」), 아래면 「이름야/아」(`vocative`). 말높이 `levelTo`: 도하→태건, 준희→태건·승재만 해요체. 승재↔도하는 단톡에서만 DAY 4 밤 `d4.group` 전까지 서로 존대. 랜덤 단톡은 [배역, 반말, 존대, 청자]로 작성하고 청자 *는 참여 멤버 전체를 가리킨다. 한 명이라도 존대 대상이면 전체에게 존대한다. |
+| 멤버끼리 | 나이로만 방향(`direction`: 청자가 위면 older). `callMember`: 위면 「형」(여럿 · 단톡이면 「이름 형」), 아래면 「이름야/아」(`vocative`). 말높이 `levelTo`: 동생은 모든 형에게 해요체, 형은 동생에게 반말. DAY 4 전후 동일. 랜덤 단톡은 [배역, 반말, 존대, 청자]로 작성하고 청자 *는 참여 멤버 전체를 가리킨다. 한 명이라도 존대 대상이면 전체에게 존대한다. |
 | 글 검사 | `addressViolations(speaker, text, cast)`: 아래가 위를 이름 + 야/아 · 씨로 부름 · 위가 아래를 「형」으로 부름 · 도하의 `ㅎㅎ` 같은 위반을 찾음(데이터 · AI 답 점검용) |
 | AI 지시문 | `aiGuide(st, id, ctx, R)`: 열린 개인방의 한 멤버용 지시문 줄(`link-voice.json`의 `common` · `limits` · `members` · `listener`). 계정 정보 · 내부 수치 · 비중표는 담지 않음. 모델이 붙기 전이라 **글만 만들고 아무도 안 부름**(§45) |
 - 시험 `tests/link-voice.test.ts`. LINK 사연 시험은 `tests/link-status.test.ts` · `link-events.test.ts`.

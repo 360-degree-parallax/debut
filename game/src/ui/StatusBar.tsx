@@ -6,7 +6,7 @@ import { R } from '../game';
 import { GiftIcon } from './GiftIcon';
 import { HomeHeader, ResSheet, Sheet } from './Home';
 import { resView } from './home-view';
-import { menuItems, rewardAlertsOn, type MenuId } from './shell-nav';
+import { useShellRequest, menuItems, rewardAlertsOn, type MenuId } from './shell-nav';
 import { StudioMeter } from './Studio';
 import { TutorialLock } from './TutorialLock';
 import { attendBadge, useWallet } from './wallet-store';
@@ -25,6 +25,7 @@ interface Props {
 export function StatusBar({ s, onNote, inNote, storeOpen, go }: Props) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : setOpen(true));
   const res = resView(s, R);
   const reward = rewardAlertsOn(s) && !!attendBadge(useWallet());
   useEffect(() => {
