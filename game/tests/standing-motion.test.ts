@@ -7,7 +7,7 @@ import { scenes } from '../data/tutorial-scenes.json';
 
 const all: StandingCue[] = ['idle','talk','nod','bounce','shock','flinch','shake','tilt','lean','sigh','laugh','freeze'];
 
-it('첫날 대면 장면과 두 선택 양쪽에 반응이 있고 간판·전신·이어폰과 채팅에는 없다', () => {
+it('첫날 대면 장면과 두 선택 양쪽에 반응이 있고 간판·양말과 채팅에는 없다', () => {
   const state = newStoryGame(12345);
   const active = scenes.filter(s => s.day === 0 && !['d1.dm','d1.group'].includes(s.id));
   expect(active).toHaveLength(12);
@@ -19,7 +19,7 @@ it('첫날 대면 장면과 두 선택 양쪽에 반응이 있고 간판·전신
     for (const [i, l] of [...v.lines,...v.after,...(v.choice?.options.flatMap(o => o.lines) ?? [])].entries()) {
       if (!l.standingCue) continue;
       expect(profiles[l.who]).toBeDefined();
-      expect(['stairs','02-door','04-tape','05-earbud']).not.toContain(firstCeoCut(id,i));
+      expect(['stairs','02-door','04-tape']).not.toContain(firstCeoCut(id,i));
       used.add(l.standingCue);
     }
   }

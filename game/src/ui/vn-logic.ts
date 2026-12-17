@@ -87,7 +87,6 @@ export function firstCeoCut(scene: string, line: number) {
   if (scene === 'd1.pro-b') {
     if (line < 3) return '03-cafe';
     if (line >= 4 && line < 7) return '04-tape';
-    if (line >= 8 && line < 10) return '05-earbud';
   }
   return undefined;
 }

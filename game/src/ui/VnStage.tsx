@@ -238,7 +238,7 @@ export function VnStage(p: VnStageProps) {
   const available = (path: string) => hasArt(path) && !failed.includes(path);
   const shot = story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
-  const insert = !!story || cut === '02-door' || cut === '04-tape' || cut === '05-earbud';
+  const insert = !!story || cut === '02-door' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
