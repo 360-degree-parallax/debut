@@ -341,6 +341,20 @@ for r in rows:
     r.update(type=primary,subtype=code)
 print({t:sum(r['type']==t for r in rows) for t in types})
 db=dict(version=3,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+# 검토 중인 원고와 확정된 편성은 실플레이 원본 수에 합산하지 않는다.
+plan=json.loads((base/'bond-plan.json').read_text(),object_pairs_hook=unique_keys)
+for key,item in plan.items():
+    if key!='B16-P': assert item['type'].removeprefix('BOND-') in types['BOND']['subtypes']
+    if 'requires' in item: assert item['requires'] in plan
+assert plan['B17']['routes'].keys()==plan['B18']['routes'].keys()=={'T01','T02','T03','T20'}
+for member,route in plan['B17']['routes'].items():
+    assert member in index[route['from']]['cast']
+b16=plan['B16']
+assert b16['branches'].keys()==plan['B16-P']['choices'].keys()
+for choice,v in b16['branches'].items():
+    assert v['cg']==('water' if choice=='water' else 'drinks')
+    assert (game/'public'/b16['art'][v['cg']]).is_file()
+db['bondPlan']=plan
 raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
 template=(base/'event-map-view.html.in').read_text().rstrip()
 assert template.count('DATAHERE')==1

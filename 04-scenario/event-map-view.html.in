@@ -4,6 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#29243e;font:15px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1280px;padding:clamp(14px,3vw,44px);margin:auto}header{background:linear-gradient(110deg,#ede2ff,#fff5fa 52%,#d3f8fb);padding:26px;border-radius:24px}small,.key{font:600 12px/1.6 ui-monospace,monospace;color:#694b9b}h1,h2,p{margin:4px 0}h1{letter-spacing:-.05em;font-size:clamp(26px,4vw,46px)}h2{font-size:21px}nav,section{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}input,button,select{background:white;border:1px solid #e1dcee;padding:10px 13px;font:inherit;color:inherit;border-radius:12px;max-width:100%;min-width:0}select,input{flex:1 1 145px}button,summary,select{cursor:pointer}button:hover,button.on{background:#533695;color:white}#bar{display:flex;align-items:center;justify-content:space-between}article,details{background:white;border-radius:16px;padding:16px;margin:9px 0}summary{font-weight:650}p{color:#5c546f}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:10px}article{margin:0;display:flex;flex-direction:column;gap:6px}article button{text-align:left;padding:0;border:0;font-size:17px;font-weight:700;color:#392864}article button:hover{background:none;color:#6c4fc0;text-decoration:underline}article footer{margin-top:auto;font-size:13px;color:#676176}dialog{width:min(680px,96vw);max-height:90dvh;border:0;border-radius:22px;padding:20px;background:#f8f7fc;color:inherit}dialog::backdrop{background:#18102b96}dialog nav{margin-top:0;position:sticky;top:-20px;padding:10px 0;background:#f8f7fc;justify-content:space-between}dialog a{color:#5c429b}ol{padding-left:24px}li{padding:5px}pre{font:13px/1.6 monospace;white-space:pre-wrap;word-break:break-all}strong{color:#6246ab}#units button{font-size:14px}#more{margin:18px auto;width:100%}#notice{font-size:13px}label{display:flex;gap:6px;align-items:center}label input{flex:none}
 </style>
 <main><header><small>DEBUT　 /　 EVENT INDEX　 03</small><h1>이벤트 편성 DB</h1><p id="total"></p><p id="notice">원고와 업무, 결과를 각각 센 수치야. 각 항목에서 조건과 연결 기록을 확인할 수 있어.</p></header>
+<details style="padding:14px;background:white;border-radius:16px;margin:14px 0"><summary style="cursor:pointer;font-weight:bold">관계 편성안 · B09 / B15–18　(실플레이 집계 제외)</summary><div id="bondPlan"></div></details>
 <nav id="units" aria-label="자료 종류"></nav>
 <div id="types" aria-label="대표 유형"></div>
 <style>
@@ -54,6 +55,22 @@ function render(){
  $('more').hidden=limit>=rows.length
 }
 const source=(p,line)=>'<a target="_blank" rel="noopener" href="https://github.com/360-degree-parallax/debut/blob/main/game/'+esc(p)+(line?'#L'+line:'')+'">'+esc(p)+'</a>'
+const bond=db.bondPlan
+$('bondPlan').innerHTML=Object.entries(bond).map(([id,v])=>{
+ const lines=arr=>(arr||[]).map(t=>'<div>'+esc(t)+'</div>').join('')
+ let content=lines([v.scene,...(v.lines||[])])
+ if(v.choices) content+='<p>'+Object.values(v.choices).map(esc).join(' ／ ')+'</p>'
+ if(v.end||v.hold) content+=lines([v.end||v.hold])
+ if(v.branches) {
+   for(const [key,b] of Object.entries(v.branches)) content+='<p><b>'+esc(bond[v.requires].choices[key])+'</b> '+esc(b.reaction)+'</p>'+lines(b.lines)
+   for(const [key,file] of Object.entries(v.art)) content+='<img loading="lazy" style="width:100%;max-width:844px;display:block;margin:8px auto" alt="'+(key==='water'?'생수':'음료 두 잔')+'" src="../game/public/'+esc(file)+'">'
+ }
+ for(const [m,r] of Object.entries(v.routes||{})) {
+   content+='<p><b>'+names[m]+'</b> '+(r.from?'<button data-row="'+esc(r.from)+'">'+esc(r.from)+'</button> '+esc(r.gate):'')+'</p>'
+   content+=lines([r.start,r.choices?.join(' ／ '),r.loss,r.act,r.next,r.line].filter(Boolean))
+ }
+ return '<details style="margin:12px 0"><summary style="cursor:pointer">'+esc([id,names[v.member],v.title,v.series,v.status].filter(Boolean).join(' · '))+'</summary>'+content+'</details>'
+}).join('')
 function path(v){
  if(typeof v==='string')return esc(v)
  const {id,ch,label,options,delay,expire,step,...conditions}=v
