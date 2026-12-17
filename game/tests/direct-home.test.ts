@@ -1,3 +1,5 @@
+import {trainingChoices} from '../src/core/team-growth';
+import {saveEdit} from '../src/core/week-plan';
 import {feedView,buzzBoard,officialLeft} from '../src/core/feed';
 import {scoopList,readScoop} from '../src/core/scoop';
 import {describe,expect,it} from 'vitest';
@@ -114,4 +116,15 @@ describe('첫 주 공개 채널',()=>{
   enterMain(s);
   expect(buzzBoard(s,R)).toHaveLength(0);
  });
+});
+
+it('TEAM 첫 주 개인 연습은 선택 전까지 비어 있고 확정한 칸은 다시 제안하지 않는다',()=>{
+ const s=fresh(),id=s.members[2]!.id;
+ const before=serialize(s);
+ const options=trainingChoices(s,id,'dance',R);
+ expect(options.length).toBeGreaterThan(0);
+ expect(serialize(s)).toBe(before);
+ const o=options[0]!;
+ expect(saveEdit(s,o.w,o.next,R)).toBeFalsy();
+ expect(trainingChoices(s,id,'dance',R).some(a=>a.label===o.label)).toBe(false);
 });
