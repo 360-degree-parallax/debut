@@ -32,7 +32,7 @@ import { render } from '../text/josa';
 export type TimeId = 'morning' | 'evening' | 'night';
 export type ToneId = 'bright' | 'plain' | 'update';
 export type DraftChoice = 'ok' | 'fix' | 'block';
-export type TrollChoice = 'ignore' | 'notice' | 'report' | 'legal';
+export type TrollChoice = 'ignore' | 'notice' | 'legal'; // 신고 · 차단(report)은 2026-12-17 삭제: 기력 비용이 빠져 무시보다 손해 없이 낫기만 했음(DEC-177)
 
 export interface FeedRules {
   personal:{start:number;contactEvery:number;replyGap:number;quoteGap:number;followGap:number};
@@ -94,7 +94,7 @@ export function approvedRevision(id?:string) {
     (safe.paid ? safe.product&&!safe.original : safe.original) ? safe : undefined;
 }
 export const fanDef = (id: string) => D.fans.find((f) => f.id === id);
-export const TROLL_LABEL: Record<TrollChoice, string> = { ignore: '무시한다', notice: '공지를 낸다', report: '신고 · 차단한다', legal: '법적 대응한다' };
+export const TROLL_LABEL: Record<TrollChoice, string> = { ignore: '무시한다', notice: '공지를 낸다', legal: '법적 대응한다' };
 export const DRAFT_LABEL: Record<DraftChoice, string> = { ok: '그대로 올리게 한다', fix: '고쳐서 올리게 한다', block: '막는다' };
 
 // ── 기본 ────────────────────────────────────────────

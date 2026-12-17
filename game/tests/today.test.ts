@@ -131,7 +131,7 @@ describe('미리 보기는 순수 · 보이는 칸만', () => {
     const p = (ap: string) => previewTask(st, { task: 'pr_fan', approach: ap, members: m }, R)!;
     const fd = (ap: string) => p(ap).effects.find((e) => e.key === 'fandom')!;
     expect(fd('live').hi).toBeGreaterThan(fd('letter').hi);
-    for (const ap of ['live', 'letter', 'qna']) expect(p(ap).effects.some((e) => (e.key as string) === 'energy')).toBe(false);
+    for (const ap of ['live', 'letter']) expect(p(ap).effects.some((e) => (e.key as string) === 'energy')).toBe(false);
     expect(p('live').grows).toEqual(expect.arrayContaining(['comm', 'allure']));
   });
 });

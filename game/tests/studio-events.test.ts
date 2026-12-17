@@ -205,7 +205,7 @@ it('직전과 같은 분위기도 남기되 다른 첫 장면이 있으면 덜 �
 for(const [id,task,mode,other] of [
  ['W13','care_talk','listen','solve'],
  ['W14','sched_coord','consult','notify'],
- ['W15','pr_fan','live','qna'],
+ ['W15','pr_fan','live','letter'],
 ] as const)it(id+' 업무 방식과 답변한 당사자가 모두 맞아야 재회한다',()=>{
  const first=period(night(14,task,['T02'],mode),id);
  const scene=candidates(first,R).find(x=>x.id===id)!;

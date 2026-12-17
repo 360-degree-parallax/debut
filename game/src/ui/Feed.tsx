@@ -184,7 +184,7 @@ export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run })
       <p class="ptext">{t.text}</p>
       {!resp ? (
         <div class="ftask-opts">
-          {(['ignore', 'notice', 'report', 'legal'] as TrollChoice[]).map((c) => (
+          {(['ignore', 'notice', 'legal'] as TrollChoice[]).map((c) => (
             <button key={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
               {TROLL_LABEL[c]}{c === 'legal' ? <> · <Money v={cost} /></> : ''}
             </button>

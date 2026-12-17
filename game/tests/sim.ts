@@ -61,7 +61,7 @@ export const field: Strategy = (st, d) => {
   const [a, b, c] = ids(st) as [string, string, string];
   const who = [a, b, c][d % 3]!;
   const plan: Plan = [];
-  if (!tired(st, who)) plan.push(['field_escort', 'room', [who]]);
+  if (!tired(st, who)) plan.push(['field_escort', 'route', [who]]);
   plan.push(['field_shoot', d % 2 ? 'tight' : 'breaks', []]);
   plan.push(['pr_fan', 'live', [[a, b, c][(d + 1) % 3]!]]);
   plan.push(['ext_meeting', 'small', []]);

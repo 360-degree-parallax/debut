@@ -241,14 +241,14 @@ describe('④ 팬 계정', () => {
 describe('양 · 라이벌 · 숨김 · 저장', () => {
   it('30시드: 하루 글 3~8 · 핫게 5 · 키워드 3~5 · 숨김 낱말 없음', () => {
     const choices: DraftChoice[] = ['ok', 'fix', 'block'];
-    const trolls: TrollChoice[] = ['ignore', 'notice', 'report', 'legal'];
+    const trolls: TrollChoice[] = ['ignore', 'notice', 'legal'];
     for (let seed = 1; seed <= 30; seed++) {
       const st = newTestGame(seed * 101);
       for (let d = 0; d < 10; d++) {
         day(st, (x) => {
           for (const t of openTasks(x)) {
             if (t.kind === 'draft') act.feed.review(x, t.uid, choices[(seed + d) % 3]!);
-            else act.feed.troll(x, t.uid, trolls[(seed + d) % 4]!, (seed + d) % 2 === 0);
+            else act.feed.troll(x, t.uid, trolls[(seed + d) % 3]!, (seed + d) % 2 === 0);
           }
           if ((seed + d) % 2) act.feed.post(x, moments(x)[(d % moments(x).length)]!.key, (['bright', 'plain', 'update'] as const)[d % 3]!, 'night');
         });
