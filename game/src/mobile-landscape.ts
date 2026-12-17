@@ -1,5 +1,5 @@
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
-// 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
+// 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
 export function mountLandscape(root: HTMLElement): boolean {
   if (window !== window.top) return false;
   const touch = matchMedia('(pointer: coarse)').matches ||
@@ -19,42 +19,39 @@ export function mountLandscape(root: HTMLElement): boolean {
 
   const fit = () => {
     const css = getComputedStyle(root);
-    const x = parseFloat(css.paddingLeft), y = parseFloat(css.paddingTop);
-    const w = root.clientWidth - x - parseFloat(css.paddingRight);
-    const h = root.clientHeight - y - parseFloat(css.paddingBottom);
-    if (w <= 0 || h <= 0) return;
-    // PC는 기준 가로폰과 같은 CSS·좌표계를 유지하고 바깥 문서만 확대한다.
-    // 세로로 좁힌 PC 창에서도 키보드와 마우스 방향은 유지한다.
-    if (!touch) {
-      const width = 844, height = 390;
-      const scale = Math.min(w / width, h / height);
-      frame.style.width = width + 'px';
-      frame.style.height = height + 'px';
-      frame.style.left = x + (w - width * scale) / 2 + 'px';
-      frame.style.top = y + (h - height * scale) / 2 + 'px';
-      frame.style.transform = 'scale(' + scale + ')';
-      return;
-    }
-    const turn = h > w;
-    const long = Math.max(w, h), short = Math.min(w, h);
-    const scale = Math.min(1, long / 640, short / 320);
-    const width = Math.round(long / scale);
-    const height = Math.min(Math.round(short / scale), Math.floor(width * .75));
-    const offset = (short - height * scale) / 2;
-    frame.style.width = width + 'px';
-    frame.style.height = height + 'px';
-    frame.style.left = (turn ? x + w - offset : x) + 'px';
-    frame.style.top = (turn ? y : y + offset) + 'px';
+    const w = root.clientWidth, h = root.clientHeight;
+    if (!w || !h) return;
+    const turn = touch && h > w;
+    const long = turn ? h : w, short = turn ? w : h;
+    // 모든 탭이 한 배율을 쓴다. 짧은 폰에서는 최소 터치 크기를,
+    // 넓은 화면에서는 가로형 메뉴가 유지되는 높이(540px)를 지킨다.
+    const base = Math.min(long / 1024, short / 480);
+    const scale = touch && short <= 540
+      ? Math.min(1, long / 720, short / 360, Math.max(.85, base))
+      : Math.max(short / 540, base);
+    frame.style.width = long / scale + 'px';
+    frame.style.height = short / scale + 'px';
+    frame.style.left = (turn ? w : 0) + 'px';
+    frame.style.top = '0px';
     frame.style.transform = (turn ? 'rotate(90deg) ' : '') + 'scale(' + scale + ')';
 
+    // 안전 영역은 바깥 화면에서 한 번만 측정하고 회전한 게임 좌표계에 맞춘다.
+    const doc = frame.contentDocument?.documentElement;
+    if (doc) {
+      const edges = ['top','right','bottom','left'];
+      const inset = [css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft];
+      edges.forEach((edge,i)=>doc.style.setProperty('--game-'+edge,
+        Math.ceil(parseFloat(inset[(i+Number(turn))%4]!)/scale)+'px'));
+      doc.dataset.fitted = 'true';
+    }
     // 키보드가 입력란을 덮으면 화면 크기를 바꾸지 않고 입력란까지 이동한다.
     const view = window.visualViewport;
     const active = frame.contentDocument?.activeElement;
     if (view && view.scale === 1 && active?.matches('input, textarea, [contenteditable=true]')) {
       const rect = active.getBoundingClientRect();
-      const bottom = (turn ? y : y + offset) + (turn ? rect.right : rect.bottom) * scale;
+      const bottom = (turn ? rect.right : rect.bottom) * scale;
       const shift = Math.max(0, bottom + 12 - view.height - view.offsetTop);
-      if (shift) frame.style.top = (turn ? y : y + offset) - shift + 'px';
+      if (shift) frame.style.top = -shift + 'px';
     }
   };
   fit();

@@ -17,10 +17,9 @@ try {
     await page.setViewportSize({width,height});
     await page.waitForFunction(()=>{
       const f=document.querySelector('iframe'), r=f.getBoundingClientRect();
-      const k=Math.min(innerWidth/844,innerHeight/390);
-      return f.contentWindow.innerWidth===844 && f.contentWindow.innerHeight===390 &&
-        Math.abs(r.width-844*k)<1 && Math.abs(r.height-390*k)<1 &&
-        Math.abs(2*r.x+r.width-innerWidth)<1 && Math.abs(2*r.y+r.height-innerHeight)<1;
+      return Math.abs(r.width-innerWidth)<3 && Math.abs(r.height-innerHeight)<3 &&
+        Math.abs(r.x)<1 && Math.abs(r.y)<1 &&
+        Math.abs(r.width/f.contentWindow.innerWidth-r.height/f.contentWindow.innerHeight)<0.01;
     });
   }
   await fit(1363,800);
