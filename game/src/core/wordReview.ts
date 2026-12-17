@@ -40,7 +40,22 @@ export function revision(s: GameState, uid: string) {
   return p && JSON.stringify([p.memberId, p.deadlineDay, p.original, p.publish.fix, p.cutId]);
 }
 
+// 사진과 근거가 설정된 원고는 자유 교정으로 우회할 수 없다.
+export function expressions(item:number, cutId?:string) {
+  const d=data.drafts[item];
+  if (!d || cutId || d.evidence || d.risky || d.text===d.fixed) return [];
+  return d.alternate ? [d.text,d.fixed,d.alternate] : [d.text,d.fixed];
+}
+
+function validEdit(s:GameState, uid:string, proof?:Proof, alternate=false) {
+  const task=s.feed?.tasks.find(t=>t.uid===uid && t.kind==='draft' && t.status==='open');
+  if(!task)return false;
+  if(proof)return !alternate && matches(s,uid,proof);
+  return !!expressions(task.item,task.cutId)[alternate?2:1];
+}
+
 export interface HeldReview {
+  alternate?: boolean;
   photo?: 'selfie' | 'omit';
   filter?: number;
   version: string;
@@ -58,7 +73,7 @@ export function holdReview(s: GameState, uid: string, held: HeldReview) {
   const task = s.feed?.tasks.find(t => t.uid === uid && t.kind === 'draft' && t.status === 'open');
   if (!task || revision(s, uid) !== held.version) return false;
   if (held.proof && !matches(s, uid, held.proof)) return false;
-  if (held.choice === 'fix' && !held.proof) return false;
+  if (held.choice === 'fix' && !validEdit(s,uid,held.proof,held.alternate)) return false;
   task.heldReview = {...held};
   return true;
 }
@@ -74,11 +89,11 @@ export function reviewNotice(s: GameState, uid: string) {
 }
 
 // 자동 정산·밸런스 시뮬레이션과 구분되는 플레이어 확정 경로.
-export function submitReview(s: GameState, rules: Rules, uid: string, version: string, choice: DraftChoice, proof?: Proof, photo?: HeldReview['photo']) {
+export function submitReview(s: GameState, rules: Rules, uid: string, version: string, choice: DraftChoice, proof?: Proof, photo?: HeldReview['photo'], alternate=false) {
   if (revision(s, uid) !== version) return '원고가 변경되었거나 이미 처리됐어요.';
-  if (choice === 'fix' && (!proof || !matches(s, uid, proof))) return '수첩에서 근거를 먼저 대조해 주세요.';
+  if (choice === 'fix' && !validEdit(s,uid,proof,alternate)) return '수첩에서 근거를 먼저 대조해 주세요.';
   const task = s.feed?.tasks.find(t => t.uid === uid);
-  const result = reviewDraft(s, rules, uid, choice, false, photo);
+  const result = reviewDraft(s, rules, uid, choice, false, photo, alternate);
   if (!result && task) {
     delete task.heldReview;
     const topic = !task.cutId && data.drafts[task.item]?.topic;
@@ -117,7 +132,7 @@ export function reviewLines(s: GameState, uid: string, original: string, fixed: 
 // 첫 어절 번호를 저장 키로 유지한다. 평문도 같은 길이의 구절로 묶어 정답을 암시하지 않는다.
 const phraseStarts: Record<string,number[]> = {
   'word:0':[0,1,2,3,6,7,8,10], 'word:1':[0,1,2,3,5,6,7,8,10,11,12,14],
-  'word:2':[0,1,2,4,7,8,9,10], 'word:3':[0,2,3,5,7,8,9,10,12,13,14],
+  'word:2':[0,4,7,8], 'word:3':[0,2,3,5,7,8,9,10,12,13,14],
   'word:4':[0,1,3,4,5,6,7,9,11,13], 'word:5':[0,3,4,5,7,8,10,11],
   'word:6':[0,2,3,4,5,6,7,9,10,11], 'word:7':[0,1,3,5,8,10,12,13],
   'word:8':[0,1,3,6,7,9,10,11], 'word:9':[0,1,2,3,4,5,7,9,10,12],
@@ -126,6 +141,12 @@ const phraseStarts: Record<string,number[]> = {
 export function reviewPhrases(item:number, start:number, end:number) {
   const draft=data.drafts[item]!;
   const words=reviewWords(draft.text);
-  const indices=[start,...(phraseStarts[draft.topic??'']??[]).filter(i=>i>start&&i<end)];
+  const custom = phraseStarts[draft.topic??''];
+  // 앞부분과 뒷부분도 선택 가능하게 두고, 연속된 표현을 한 번에 짚는다.
+  const target = (i:number)=>draft.words?.includes(words[i]!.replace(/[.?!,…]+$/u,''))??false;
+  const indices=[start];
+  for(let i=start+1;i<end;i++){
+    if(custom ? custom.includes(i) : target(i)!==target(i-1)||/[.?!]$/u.test(words[i-1]!))indices.push(i);
+  }
   return indices.map((index,j)=>({index,text:words.slice(index,indices[j+1]??end).join(' ')}));
 }

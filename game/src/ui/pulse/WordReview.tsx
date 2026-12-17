@@ -1,22 +1,15 @@
 import { ProofDesk } from "./ProofDesk";
-import feedData from "../../../data/feed.json";
 import { useBack } from '../navigation';
 import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
-import { approvedRevision, reviewPlan, type DraftChoice } from '../../core/feed';
-import { holdReview, reviewNotice, availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
-import { cutById } from '../../core/pulsePhotos';
-import { F, R } from '../../game';
+import { reviewNotice, availableSources, recorded, recordSource, revision, type Source } from '../../core/wordReview';
+import { F } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
-import { Pfp } from '../Pfp';
 import './word-review.css';
 
 type Run = (f: (x: GameState) => unknown) => void;
-type Selection = { proof?: Proof; choice?: DraftChoice };
 type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
 
-// 미확정 선택만 같은 플레이 세션에서 복원한다. 획득한 단서는 수첩에 저장한다.
-const pending = new WeakMap<GameState, Map<string, Selection>>();
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function WordReview(props: Props) {
@@ -26,110 +19,7 @@ export function WordReview(props: Props) {
   const changed = previous.current.uid === props.uid && previous.current.version !== version;
   useLayoutEffect(() => { previous.current = {uid:props.uid, version}; }, [props.uid,version]);
   if (!version) return <button onClick={props.back}>{reviewNotice(props.s,props.uid)}　돌아가기</button>;
-  const task = props.s.feed?.tasks.find(t => t.uid === props.uid);
-  if (task && !task.cutId && feedData.drafts[task.item]?.topic?.startsWith("word:"))
-    return <ProofDesk key={props.uid + version} {...props} version={version} />;
-  return <Editor key={props.uid + version} {...props} version={version} changedDraft={changed} />;
-}
-
-function Editor({ pulseEditor, s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
-  const plan = reviewPlan(s, uid)!;
-  const key = uid + version;
-  const held = s.feed?.tasks.find(t => t.uid === uid)?.heldReview;
-  const saved = held?.version === version ? held : undefined;
-  const [notice] = useState(() => changedDraft ? '원고가 바뀌었어요. 새 원문을 확인해 주세요.' : reviewNotice(s,uid));
-  const [selection, setSelection] = useState<Selection>(() => notice ? {} : pending.get(s)?.get(key) ?? saved ?? {});
-  const [marked, mark] = useState(saved?.index);
-  const body = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (body.current && saved) body.current.scrollTop = saved.scroll;
-  }, []);
-  function hold() {
-    if (done.current) return;
-    run(x => {
-      if (!holdReview(x,uid,{version,index:marked,scroll:body.current?.scrollTop ?? 0,proof,choice})) {
-        setError('원고가 바뀌었어요. 다시 확인해 주세요.');
-        return;
-      }
-      done.current = true;
-      pending.get(s)?.delete(key);
-      back();
-    });
-  }
-  const [word, setWord] = useState<number | null>(null);
-  const [error, setError] = useState('');
-  const done = useRef(false);
-  const cut = cutById(plan.cutId);
-  const words = reviewWords(plan.original);
-  const { choice, proof } = selection;
-  const source = proof && matches(s, uid, proof) ? availableSources(s).find(c => c.id === proof.source) : undefined;
-  const update = (v: Selection) => {
-    if (!pending.has(s)) pending.set(s, new Map());
-    pending.get(s)!.set(key, v);
-    setSelection(v);
-    setError('');
-  };
-  function confirm() {
-    if (!choice || done.current) return;
-    done.current = true;
-    run(x => {
-      const result = submitReview(x, R, uid, version, choice, proof);
-      if (result) { done.current = false; setError(result); return; }
-      pending.get(s)?.delete(key);
-      back();
-    });
-  }
-  const labels = { ok: '원문 게시하기', fix: '수정안 게시하기', block: '게시하지 않고 종료' };
-  const changed = choice === 'fix' && source;
-  const lastSelection = useRef(selection);
-  useLayoutEffect(() => {
-    if (pulseEditor && selection.choice && lastSelection.current !== selection) {
-      body.current?.querySelector('.wr-preview')?.scrollIntoView({block:'nearest'});
-    }
-    lastSelection.current = selection;
-  }, [selection, pulseEditor]);
-  return <div class="wr" data-review={uid}>
-    <div class="wr-top"><button onClick={back}>‹　{origin}</button>{pulseEditor && <b>멤버 글 검수</b>}<button onClick={() => setWord(-1)}>{pulseEditor ? '수첩' : '☰　업무수첩'}</button></div>
-    <div class="wr-body" ref={body}>
-      {notice && <p role="status">{notice}</p>}
-      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
-        <span>{plan.deadlineDay === s.day ? '오늘' : 'DAY ' + (plan.deadlineDay + 1)} 밤까지</span></div>
-      {cut && <button aria-label="사진 대조" aria-pressed={marked===-2} onClick={()=>{mark(-2);setWord(-2)}}>
-        <img class="wr-photo" src={changed?approvedRevision(cut.id)?.preview??cut.preview:cut.preview} alt={cut.alt} />
-      </button>}
-      <div class="wr-text">{reviewLines(s, uid, plan.original, changed ? plan.publish.fix : null).map(({start,end,replacement},n) =>
-        <div key={start} class="wr-verse">
-          <small aria-hidden="true">{pad(n+1)}</small>
-          <div class={replacement ? 'wr-replaced' : ''}>
-            {words.slice(start,end).map((w, j) => {
-              const i = start+j;
-              return <button key={i} aria-haspopup="dialog" data-word={i}
-                aria-pressed={(marked ?? proof?.index) === i} onClick={() => {mark(i);setWord(i)}}>{w}</button>;
-            })}
-            {replacement && <div class="wr-edit">↳　{replacement}</div>}
-          </div>
-        </div>)}</div>
-      {source ? <div class="wr-page"><div class="wr-row"><strong>✓ 대조 완료</strong><small>{source.from}</small></div><b>{source.title}</b>{source.memo}</div>
-        : <p class="wr-hint">{pulseEditor ? (cut ? '사진이나 단어를 눌러 수첩과 대조해 보세요.' : '단어를 눌러 수첩과 대조해 보세요.') : '확인할 단어를 누르면 수첩 기록과 대조할 수 있어요.'}</p>}
-      {choice && <div class="wr-preview pu-publish" aria-live="polite">{choice === 'block' ? '이 글은 공개하지 않고 검토를 끝내요.' :
-        <><small>공개 미리보기　/　{changed ? '수정안' : '원문'}</small>「{plan.publish[choice]}」</>}</div>}
-      {error && <p role="alert">{error}</p>}
-    </div>
-    <div class="wr-actions">
-      <div class="wr-choices">{(['ok','fix','block'] as const).map((c,i) =>
-        <button key={c} aria-pressed={choice === c} disabled={c === 'fix' && !source} onClick={() => update({proof, choice:c})}>
-          {['원문 유지', source ? '수정안' : '수정 잠김', '게시 안 함'][i]}</button>)}</div>
-      <small>{pulseEditor ? '보류해도 기한이 지나면 원문이 올라가요.' : '기한까지 미결정 시 원문 자동 공개'}</small>
-      <div class="wr-submit"><button class="wr-hold" onClick={hold}>보류</button>
-      <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button></div>
-    </div>
-    {word !== null && <Evidence s={s} run={run} token={word===-2?'첨부 사진':words[word]} close={() => setWord(null)} compare={source => {
-      const test = {index:word,source};
-      if (!matches(s, uid, test)) return false;
-      update({proof:test, choice:'fix'});
-      return true;
-    }} />}
-  </div>;
+  return <ProofDesk key={props.uid + version} {...props} version={version} changed={changed} />;
 }
 
 export function WeekendResearch({s, run}: {s:GameState; run:Run}) {
@@ -143,7 +33,7 @@ export function WeekendResearch({s, run}: {s:GameState; run:Run}) {
   </section>;
 }
 
-function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?:string; close:()=>void; compare?:(id:string)=>boolean}) {
+function Evidence({s, run, close}: {s:GameState; run:Run; close:()=>void}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [filter,setFilter] = useState(0);
   const [current,setCurrent] = useState<Source>();
@@ -153,7 +43,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
   const start = useRef<{x:number;y:number;handle:boolean} | undefined>(undefined);
   const all = availableSources(s);
   const saved = all.filter(c=>recorded(s,c.id));
-  const [archive,setArchive] = useState(!compare || !saved.length);
+  const [archive,setArchive] = useState(true);
   const rows = (archive ? all : saved).filter(c=>!filter || (c.member ? 2 : 1)===filter);
   const show = (c?: Source) => { setError(''); setCurrent(c); setReading(undefined); setLine(undefined); };
   const turn = (delta:number) => {
@@ -180,7 +70,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
     });
   }
   const read = (c:Source) => {setReading(c);setLine(undefined);setError('');};
-  return <dialog class="wr-sheet" ref={ref} aria-label={token ? '단서 대조' : '업무수첩'}
+  return <dialog class="wr-sheet" ref={ref} aria-label="업무수첩"
     onCancel={e=>{e.preventDefault();dismiss();}}
     onClick={e=>{if(e.target===e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top)dismiss();}}
     onTouchStart={e=>{const t=e.touches[0];if(t)start.current={x:t.clientX,y:t.clientY,handle:!!(e.target as Element).closest('.wr-grip')};}}
@@ -191,8 +81,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
       if(from.handle && dy>45)dismiss();
       else if(!reading && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);
     }}>
-    <div class="wr-grip"><div class="wr-row"><b>{token?'단서 대조':'업무수첩'}</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
-    {token && <div class="wr-token">선택한 단어　<b>{token}</b></div>}
+    <div class="wr-grip"><div class="wr-row"><b>업무수첩</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
     <div class="wr-scroll">
       <div class="wr-tabs">{['전체','업무','멤버'].map((label,i)=><button key={i} aria-pressed={filter===i} onClick={()=>{show();setFilter(i);}}>{label}</button>)}
         <button onClick={()=>{show();setArchive(!archive);setFilter(0);}}>{archive?'수첩 보기':'출처 찾기'}　›</button></div>
@@ -215,10 +104,6 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
       </div>
     </div>
     {error && <div role="alert">{error}</div>}
-    {reading ? <button class="wr-cta" disabled={line===undefined} onClick={record}>선택한 구절 기록하기</button>
-      : token && !archive && <button class="wr-cta" disabled={!current} onClick={()=>{
-        if(current && compare?.(current.id))dismiss();
-        else setError('이 단어와 기록만으로는 수정할 근거가 부족해요.');
-      }}>단서 대조하기</button>}
+    {reading && <button class="wr-cta" disabled={line===undefined} onClick={record}>선택한 구절 기록하기</button>}
   </dialog>;
 }

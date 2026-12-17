@@ -150,3 +150,38 @@ it('개인 사진은 보류 기한이 지나도 원문이나 사진이 올라가
   expect(s.feed!.posts).toHaveLength(n);
   expect(s.book?.reviews?.at(-1)?.action).toBe('expired');
 });
+
+import { expressions, reviewPhrases } from '../src/core/wordReview';
+it('공개 전 48편 모두 구절 대조, 표현 선택, 원문 유지 중 유효한 동선이 있다',()=>{
+  for(const [item,d] of data.drafts.entries()){
+    const s=game(), t=s.feed!.tasks.at(-1)!;
+    t.item=item;
+    const options=expressions(item);
+    if(!d.evidence){
+      if(d.fixed!==d.text)expect(options).toContain(d.fixed);
+      else expect(options).toEqual([]);
+      continue;
+    }
+    expect(options).toEqual([]);
+    const src=sources.find(c=>c.id===d.evidence)!;
+    if(src.member)s.members[1]!.id=src.member;
+    expect(recordSource(s,src.id,src.key)).toBe(true);
+    const lines=reviewLines(s,uid,d.text,d.fixed);
+    expect(lines.some(l=>l.replacement),String(item)).toBe(true);
+    const buttons=lines.flatMap(l=>reviewPhrases(item,l.start,l.end));
+    expect(buttons.some(b=>matches(s,uid,{index:b.index,source:src.id})),String(item)).toBe(true);
+    expect(submitReview(s,R,uid,revision(s,uid)!,'fix',undefined,undefined,true)).toBeTruthy();
+  }
+});
+it('도하의 표현 변경은 보류한 뒤에도 선택한 문구로 한 번만 게시된다',()=>{
+  const s=game(),t=s.feed!.tasks.at(-1)!;
+  t.item=data.drafts.findIndex(d=>d.topic==='draft:T03:22');
+  t.member='T03';
+  const version=revision(s,uid)!;
+  expect(holdReview(s,uid,{version,choice:'fix',alternate:true,scroll:0})).toBe(true);
+  const x=deserialize(serialize(s))!;
+  expect(x.feed!.tasks.at(-1)?.heldReview?.alternate).toBe(true);
+  expect(submitReview(x,R,uid,version,'fix',undefined,undefined,true)).toBeNull();
+  expect(submitReview(x,R,uid,version,'fix',undefined,undefined,true)).toBeTruthy();
+  expect(x.feed!.posts.filter(p=>p.text===expressions(t.item)[2])).toHaveLength(1);
+});
