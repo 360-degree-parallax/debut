@@ -76,14 +76,15 @@ export interface SimResult {
   total: number;
   avgCore: number;
   passed: boolean;
-  /** 하루 끝마다 평균 상태(멤버 평균 · 매니저 기력). */
-  days: { stamina: number; mental: number; motivation: number; energy: number }[];
+  /** 하루 끝마다 평균 상태(멤버 평균). */
+  days: { stamina: number; mental: number; motivation: number }[];
   errors: string[];
 }
 
 /** 전략대로 n일 진행. 사건은 policy 난수로 답(blocking은 늘, 나머지는 answerRate 확률). */
-export function simulate(strategy: Strategy, seed: number, n = F.checkpoint.day, answerRate = 0.7): SimResult {
+export function simulate(strategy: Strategy, seed: number, n = F.checkpoint.day, answerRate = 0.7, prepare?: (st: GameState) => void): SimResult {
   const st = newGame(seed, F.memberIds, R, F);
+  prepare?.(st); // 시험이 시작 상태를 손봄(예: 매니저 값 잠그기)
   const policy = new Rng(seed ^ 0x5a5a);
   const errors: string[] = [];
   const days: SimResult['days'] = [];
@@ -113,7 +114,7 @@ export function simulate(strategy: Strategy, seed: number, n = F.checkpoint.day,
     if (st.phase === 'running') errors.push(`하루가 끝나지 않음 d${d}`);
     endDay(st, R, F);
     const avg = (k: 'stamina' | 'mental' | 'motivation') => st.members.reduce((a, m) => a + m.state[k], 0) / st.members.length;
-    days.push({ stamina: avg('stamina'), mental: avg('mental'), motivation: avg('motivation'), energy: st.manager.energy });
+    days.push({ stamina: avg('stamina'), mental: avg('mental'), motivation: avg('motivation') });
   }
   const incidents: Record<string, number> = {};
   for (const i of st.incidents) incidents[i.id] = (incidents[i.id] ?? 0) + 1;

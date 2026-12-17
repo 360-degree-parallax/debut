@@ -78,7 +78,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   if(!pick&&report)return <div class="wg wg-edit wk-editor wk-flow wk-growth-report" ref={ref}>
     <header class="wk-flow-head"><button onClick={()=>showReport(false)}>‹　예상 성적표</button><small>{w.week+1}주차 / 편성 결과 예측</small></header>
     <GrowthSheet s={s} w={w}/>
-    <footer class="wk-flow-foot"><div><b>{filled}/10칸 편성</b><small>{ask&&confirmPlan&&!score?'확정 후 오늘·내일 변경 시 기력이 들 수 있어요. 빈칸 추가는 무료예요.':'예상 범위는 컨디션·사건에 따라 변동'}</small></div>
+    <footer class="wk-flow-foot"><div><b>{filled}/10칸 편성</b><small>{ask&&confirmPlan&&!score?'확정 후 오늘 일정을 바꾸면 멤버 의욕이 떨어질 수 있어요. 빈칸 추가는 무료예요.':'예상 범위는 컨디션·사건에 따라 변동'}</small></div>
      <button onClick={()=>showReport(false)}>편성으로</button>
      <button class="wg-cta" onClick={()=>{if(ask&&confirmPlan&&!score){confirmPlan();setAsk(false)}showReport(false)}}>{ask&&confirmPlan&&!score?'이대로 확정':'확인'}　›</button>
     </footer>

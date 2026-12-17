@@ -45,7 +45,6 @@
     }
   },
   "manager": {
-    "energy": 100,
     "fame": 10,
     "xp": {
       "route": 4,

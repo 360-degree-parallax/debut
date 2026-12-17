@@ -33,9 +33,11 @@ const places:Activity[]=[
   {name:'영화관',hint:'조조 상영까지 20분 남았다.',skill:'sense'},
   {name:'동네 빵집',hint:'소금빵이 막 나왔다.',skill:'mind'},
 ].map((a,image)=>({...a,image,tab:0,id:'out-'+image}));
-const training=['공연장 답사','건강 관리 세미나','보컬 수업 참관','계약 실무 스터디','인물 인터뷰 분석'];
-const breaks:Activity[]=[['조금 더 자기','이불 속이 아직 따뜻하다.'],['늦은 아침','토스트에 커피 한 잔.'],['음악 듣기','오래된 테이프를 꺼낸다.'],['TV 켜기','여행 프로가 한창이다.']]
-  .map(([name,hint],image)=>({name:name!,hint:hint!,image,tab:4,id:'rest-'+image}));
+// 주말 자기계발 기본 선택 4개. 5번째 「인물 인터뷰 분석」(observe)은 목록에서 뺐다(2026-12-17). 관찰 기술과 진행 기록은 그대로.
+const training=['공연장 답사','건강 관리 세미나','보컬 수업 참관','계약 실무 스터디'];
+// 비워 두기: 목록(4분류 16종)에는 없고, 방의 「비워 두기」 버튼으로만 고른다. 보상 · 회복 없음(2026-12-17 휴식 탭 폐지).
+export const IDLE_ID='free';
+export const idle:Activity={id:IDLE_ID,name:'개인 시간',hint:'아무 일정도 잡지 않는다.',tab:4};
 export function weekendInfo(s:GameState):WeekendState {
   const state=s.firstWeek08?.weekend;
   return state?.day===s.day?state:{day:s.day};
@@ -48,17 +50,16 @@ export function activities(s:GameState):Activity[]{
   const w=weekendInfo(s),pm=!!w.am;
   return [
     ...places.map(a=>pm&&a.image===2?{...a,hint:'오후 상영이 곧 시작된다.'}:a),
-    ...studies.map((a,i)=>({id:a.skill,tab:1,skill:a.skill,name:training[i]!,hint:a.label})),
+    ...studies.slice(0,training.length).map((a,i)=>({id:a.skill,tab:1,skill:a.skill,name:training[i]!,hint:a.label})),
     ...people.filter(p=>!pm?p.id!==meeting(s,s.day,'pm')?.id:p.name!==w.am),
     ...availableSources(s).filter(c=>!recorded(s,c.id)).map(c=>({
       tab:3,id:'file-'+c.id,source:c.id,name:c.title,hint:c.from
-    })),
-    ...breaks.map(a=>pm&&a.image===1?{...a,name:'오후 간식'}:a)
+    }))
   ];
 }
-export function reward(a:Activity,s:GameState,R:Rules){
+export function reward(a:Activity,R:Rules){
+  if(a.id===IDLE_ID)return '비워 둠';
   if(a.tab===3)return '단서 탐색';
-  if(a.tab===4)return s.manager.energy>=100?'기력 최대':'기력 +'+Number(Math.min(100-s.manager.energy,R.weekPlan.restEnergy).toFixed(2));
   return SKILL_NAME[a.skill!]+(a.tab===1?' +'+R.weekPlan.studyXp:' ↑');
 }
 function allowed(s:GameState,day:number,half:Half,id:string){
@@ -66,7 +67,7 @@ function allowed(s:GameState,day:number,half:Half,id:string){
   if(day!==s.day||!s.firstWeek08||(!firstWeekend(s)&&!personalDay(s))||s.phase!=='morning'||s.running||s.queue.length||w.pm||half!==(w.am?'pm':'am'))return;
   const fixed=meeting(s,day,half);
   if(fixed&&fixed.id!==id)return;
-  return activities(s).find(a=>a.id===id);
+  return id===IDLE_ID?idle:activities(s).find(a=>a.id===id);
 }
 export function selectActivity(s:GameState,day:number,half:Half,id:string){
   if(!allowed(s,day,half,id))return false;
@@ -84,8 +85,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   if(lunch)lunch.read=true;
   const cfg=R.weekPlan;
   const deltas:Delta[]=[];
-  let result=reward(a,s,R);
-  if(a.tab===4)deltas.push({kind:'manager',key:'energy',by:cfg.restEnergy});
+  let result=reward(a,R);
   if(a.tab===0||a.tab===2){
     const by=a.tab===0?cfg.outingXp:cfg.meetingXp;
     deltas.push({kind:'xp',skill:a.skill!,by});

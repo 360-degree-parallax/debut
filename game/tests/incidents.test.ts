@@ -15,7 +15,7 @@ const MEMBER_KEYS = new Set(['stamina', 'mental', 'motivation', 'rapport', 'chem
 const SCOPE_KEYS: Record<string, Set<string>> = {
   m: MEMBER_KEYS, all: MEMBER_KEYS, others: MEMBER_KEYS,
   opair: new Set(['combi', 'battle', 'crack']), pair: new Set(['combi', 'battle', 'crack']),
-  group: new Set(['popularity', 'fandom', 'opinion']), co: new Set(['balance', 'trust']), me: new Set(['energy', 'conscience']),
+  group: new Set(['popularity', 'fandom', 'opinion']), co: new Set(['balance', 'trust']), me: new Set(['conscience']),
 };
 /** effects.ts가 읽는 키인가. 틀린 키는 조용히 무시되므로 데이터에서 막는다. */
 function validKey(k: string): boolean {

@@ -1,6 +1,6 @@
 import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
-// 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<energy|conscience>
+// 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<conscience>
 //     mem:태그:중요도[:u](대상 → 매니저) · pmem:…(쌍 서로) · cmem:…(→ 회사) · resolve:태그 · rival(1 한쪽 · 2 서로) · m.grow(연습 칸)
 // 기질(DEC-061): 근성이 높을수록 의욕이 덜 깎이고, 기복이 클수록 멘탈이 크게 흔들림.
 import type { Rules } from './config';
@@ -113,7 +113,7 @@ export function buildEvent(
       if (key !== 'crack') contacts.push({ kind: 'pair', a, b, axis: key as 'combi' });
     } else if (scope === 'group') deltas.push({ kind: 'group', key: key as 'popularity', by: v });
     else if (scope === 'co') deltas.push({ kind: 'company', key: key as 'balance', by: v });
-    else if (scope === 'me') deltas.push({ kind: 'manager', key: key as 'energy', by: v });
+    else if (scope === 'me') deltas.push({ kind: 'manager', key: key as 'conscience', by: v });
   }
   return { ...base, deltas, contacts, memories, resolve, rivalry };
 }

@@ -17,7 +17,7 @@ import { resultView, type RvItem } from './resultView';
 /** 「변화 n개」 접기 글자(자리글 · _todo: codex — 화면 글은 Codex가 정함). */
 const DETAIL_LABEL = (n: number) => `변화 ${n}개`;
 
-const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
+const MGR_LABEL = /^(.+ 경험|.+ 단계)$/;
 const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
 
 /** 실력은 획득 점수와 변동 전후를 함께 표시한다. 나머지는 「체력 −6」. */

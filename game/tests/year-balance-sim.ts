@@ -113,7 +113,6 @@ export interface YearRun {
   dorm: { level: number; asked: number; approved: number; held: number; rejected: number; ups: number; drops: number; paid: number; fan: Record<string, number>; fanAsked: number; fanGood: number; fanBad: number; upkeep: number };
   rel: { rapport: number; chemi: number; guard: number }; // 해 끝 멤버 평균 라포 · 케미 · 경계(숨은 값, 보고서용)
   stuckDays: number;
-  minEnergy: { day: number; week: number }; // 매니저 기력 가장 낮은 값(하루 모드 · 공백기 주 모드 따로)
   meetingsSkipped: number;
   offered: Record<string, number>; chosen: Record<string, number>; approaches: Record<string, number>; // 카드: '종류:업무' → 손패에 온 횟수 · 고른 횟수 / '업무.방식' → 마친 횟수
   ops: { months: number; plus: number; minus: number; income: Record<string, number>; spend: Record<string, number> };
@@ -147,7 +146,6 @@ function scanRanges(st: GameState, out: string[]): void {
   }
   for (const k of ['popularity', 'fandom', 'opinion'] as const) { const x = st.group[k]; if (!(x >= 0 && x <= 100.0001)) out.push(`group.${k}=${x}`); }
   if (!(st.company.trust >= 0 && st.company.trust <= 100)) out.push(`company.trust=${st.company.trust}`);
-  if (!(st.manager.energy >= 0 && st.manager.energy <= 100)) out.push(`manager.energy=${st.manager.energy}`);
   if (!Number.isFinite(st.company.balance)) out.push(`company.balance=${st.company.balance}`);
 }
 
@@ -637,7 +635,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   incidents: {}, offIncidents: {},
   days: { total: 0, hand: 0, week: 0, noFree: 0, noCards: 0, oneKind: 0, locked: 0 },
   statusDays: { lowDays: 0, breakdowns: 0, under20: 0 }, lowest: { stamina: 100, mental: 100, motivation: 100 }, under30: { stamina: 0, mental: 0, motivation: 0 }, follow: { made: 0, card: 0 }, exits: 0, left: 0,
-  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, dorm: { level: 0, asked: 0, approved: 0, held: 0, rejected: 0, ups: 0, drops: 0, paid: 0, fan: {}, fanAsked: 0, fanGood: 0, fanBad: 0, upkeep: 0 }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, minEnergy: { day: 100, week: 100 }, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
+  fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, dorm: { level: 0, asked: 0, approved: 0, held: 0, rejected: 0, ups: 0, drops: 0, paid: 0, fan: {}, fanAsked: 0, fanGood: 0, fanBad: 0, upkeep: 0 }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
 export function simulateYear(label: Strat, seed: number, until = 364, study?: {observe:(s: GameState)=>boolean; policy?:GrowthPolicy; sameStart:boolean}): YearRun {
@@ -725,7 +723,6 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
       { const b = forecastBucket(st, R); const cd = st.signpost?.ceoDay; if (cd !== undefined && cd !== lastCeoDay) { lastCeoDay = cd; (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 }).ceoMsgs++; }
       if (b) { const sp = (run.sp ??= { fcDays: 0, up: 0, tight: 0, down: 0, mock: null, ceoMsgs: 0 }); const n = Math.max(1, st.day - day0); sp.fcDays += n; sp[b === 'tight' ? 'tight' : b] += n; } }
       const s0 = snap(st);
-      { const me = st.mode === 'offseason' ? 'week' : 'day'; run.minEnergy[me] = Math.min(run.minEnergy[me], st.manager.energy); }
       for (const k of ['stamina', 'mental', 'motivation'] as const) { run.lowest[k] = Math.min(run.lowest[k], s0.min[k]); if (s0.min[k] < 30) run.under30[k] += st.day - day0; }
       if (s0.min.stamina < 20 || s0.min.mental < 20) run.statusDays.under20 += st.day - day0;
       if (s0.stamina < 40 || s0.mental < 30) run.statusDays.lowDays += st.day - day0;

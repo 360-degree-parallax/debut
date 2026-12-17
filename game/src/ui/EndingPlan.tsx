@@ -37,7 +37,7 @@ export function EndingPlan({s,w,put,back}:{s:GameState;w:StudioState;put:(w:Stud
      <small>{kind==='duo'?'리허설·본방 모두 성공하면 두 사람이 잡혀요.':'촬영 성공 후 PULSE에 보관 · 공개 시 공식 발행 1회'}</small>
      {chosen?<><div class="ep-list">{options.map(o=><button key={o.cell.key} aria-pressed={o===chosen} onClick={()=>setKey(o.cell.key)}>{o.cell.label}</button>)}</div>
       <b>{chosen.cell.label}　{describe(s,chosen.cell.job)} → {prepName[kind]}</b>
-      <small>{chosen.result.cost||'변경 비용 없음'} · 업무 기력 −{taskDef(kind==='duo'?'train_joint':'train_solo')!.energy}</small>
+      <small>{chosen.result.cost||'변경 비용 없음'}</small>
       {chosen.cell.job?.task==='train_variety'&&chosen.cell.job.approach==='camera'&&<small>이 칸의 카메라 연습이 빠져요.</small>}
       <button class="ac-go" onClick={()=>{put(chosen.result.next);back()}}>{chosen.cell.label} {chosen.cell.job?'교체':'배정'}</button>
      </>:<p>{selected?.job?.ending?.kind===kind?'이미 이 방송에 준비해 둔 일정이에요.':'방송 전까지 가능한 칸이 없어요. 출석과 고정 일정을 확인해 주세요.'}</p>}

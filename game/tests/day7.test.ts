@@ -18,7 +18,7 @@ function sundayGame(vote=false){
  act.endDay(s);
  if(vote)voteLunch(s,'kimchi');
  selectActivity(s,5,'am','out-1');doActivity(s,R,5,'am','out-1');
- selectActivity(s,5,'pm','rest-1');doActivity(s,R,5,'pm','rest-1');
+ selectActivity(s,5,'pm','free');doActivity(s,R,5,'pm','free');
  act.endDay(s);
  return s;
 }
@@ -26,8 +26,8 @@ function evening(vote=false){
  const s=sundayGame(vote);
  expect(s.day).toBe(6);
  expect(ticketThread(s)).toBeUndefined();
- expect(selectActivity(s,6,'am','rest-0')).toBe(true);
- expect(doActivity(s,R,6,'am','rest-0')).toBe(true);
+ expect(selectActivity(s,6,'am','free')).toBe(true);
+ expect(doActivity(s,R,6,'am','free')).toBe(true);
  expect(selectActivity(s,6,'pm','out-3')).toBe(true);
  expect(ticketThread(s)).toBeUndefined();
  expect(doActivity(s,R,6,'pm','out-3')).toBe(true);
@@ -77,7 +77,7 @@ it.each([true,false])('미응답으로 출근 가능 · 열람 %s',read=>{
 
 it('튜토리얼 건너뛰기에는 일요일 연락을 추가하지 않는다',()=>{
  const s=sundayGame();s.opening!.skipTips=true;
- selectActivity(s,6,'am','rest-0');doActivity(s,R,6,'am','rest-0');
+ selectActivity(s,6,'am','free');doActivity(s,R,6,'am','free');
  selectActivity(s,6,'pm','out-0');doActivity(s,R,6,'pm','out-0');
  expect(ticketThread(s)).toBeUndefined();
 });

@@ -12,12 +12,10 @@
     "fans": "팬덤",
     "balance": "자금",
     "vigor": "행동력",
-    "energy": "기력",
     "chat": "대화권",
     "team": "멤버 실력",
     "shop": "상점 열기",
     "close": "닫기",
-    "energyNote": "일정마다 기력이 든다.",
     "goalDone": "{평가} 끝"
   },
   "hero": {

@@ -221,8 +221,7 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
       <div class="tm-line"><small>{s.company.name}</small><em>STAFF</em></div>
       <strong>{s.manager.name||'매니저'}</strong>
       <div class="tm-line"><span>{ranks[s.career?.rank??"manager"]}　·　입사 {s.day+1}일째</span><i aria-hidden="true"/></div>
-      <div class="tm-line"><small>{s.group.name||'담당 그룹'}</small><b>기력　{Math.round(s.manager.energy)}</b></div>
-      <Rail value={s.manager.energy}/>
+      <div class="tm-line"><small>{s.group.name||'담당 그룹'}</small></div>
     </div>
     <CareerDesk s={s} run={run}/>
     <div class="tm-chart">

@@ -42,7 +42,6 @@ function openingDay1(seed = 5): GameState {
 describe('선택 전 미리 보기 = 실행 판정', () => {
   it('모든 업무 · 열린 방식: previewTask.chance = resolveTask의 roll.target(같은 상태)', () => {
     const st = fresh(3);
-    st.manager.energy = 55; // 기력 벌점 구간도 같이
     const ids = st.members.map((m) => m.id);
     let n = 0;
     for (const t of TASKS) for (const a of t.approaches) {
@@ -122,18 +121,17 @@ describe('미리 보기는 순수 · 보이는 칸만', () => {
     expect(a.chance! - b.chance!).toBe(10);
     expect(a.effects).toEqual(b.effects);
     expect(a.grows).toEqual(b.grows);
-    expect(a.energy).toBe(b.energy);
     expect(a.bond && b.bond).toBe(true);
     expect(TODAY_TEXT.appr['train_joint.order']).toBeTruthy(); // 숨은 영향 한 줄 자리(Codex)
   });
 
-  it('팬 소통 방송: 방식마다 보상 폭이 다름(배율) · 질문 골라 주기는 기력이 더 듦', () => {
+  it('팬 소통 방송: 방식마다 보상 폭이 다름(배율) · 어느 방식에도 기력 소모 없음', () => {
     const st = fresh(5);
     const m = [st.members[0]!.id];
     const p = (ap: string) => previewTask(st, { task: 'pr_fan', approach: ap, members: m }, R)!;
     const fd = (ap: string) => p(ap).effects.find((e) => e.key === 'fandom')!;
     expect(fd('live').hi).toBeGreaterThan(fd('letter').hi);
-    expect(p('qna').energy).toBe(p('live').energy + 2);
+    for (const ap of ['live', 'letter', 'qna']) expect(p(ap).effects.some((e) => (e.key as string) === 'energy')).toBe(false);
     expect(p('live').grows).toEqual(expect.arrayContaining(['comm', 'allure']));
   });
 });
@@ -151,11 +149,10 @@ describe('아침 목표 · 위험 · 멤버 줄', () => {
   it('위험은 최대 rules 개수 · 보이는 지표만(체력 낮은 멤버가 맨 앞)', () => {
     const st = fresh(5);
     st.members[0]!.state.stamina = incidentDef('sick')!.t!.hard! + 1;
-    st.manager.energy = 10;
     const rs = todayRisks(st, R);
     expect(rs.length).toBeLessThanOrEqual(R.hand.view!.risks);
     expect(rs.map((r) => r.kind)).toContain('stamina');
-    for (const r of rs) expect(['stamina', 'mental', 'motivation', 'opinion', 'energy', 'balance']).toContain(r.kind);
+    for (const r of rs) expect(['stamina', 'mental', 'motivation', 'opinion', 'balance']).toContain(r.kind);
     expect(memberChips(st, R)[0]!.bands.stamina).toBe('낮음');
   });
 });

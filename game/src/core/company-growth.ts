@@ -47,8 +47,6 @@ const E = C.effects.value;
 export const practiceMult = (s: GameState): number => 1 + (facilityCount(s, 'practice') ? E.practiceGain : 0);
 /** 녹음 · 스튜디오 일 걸리는 시간 배수. */
 export const studioTimeMult = (s: GameState): number => 1 + (facilityCount(s, 'booth') ? E.studioTime : 0);
-/** 매니저 하루 기력에 더하는 값. */
-export const energyBonus = (s: GameState): number => staffCount(s) * E.energyPerStaff;
 
 /**
  * 사옥 단계 id = 회사 체급만(실제로 확정된 체급 오름). 시설을 사도 사옥은 안 바뀌고, 사옥 승급은 체급 오름으로만 일어남.

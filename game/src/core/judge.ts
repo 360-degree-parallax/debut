@@ -1,4 +1,4 @@
-// 판정: 기술 단계 + 자질 + 기력 (+ 관계) → 성공 가능성(%) · d100 · 4단계. 식은 가안, 공개는 DEC-073.
+// 판정: 기술 단계 + 자질 (+ 관계) → 성공 가능성(%) · d100 · 4단계. 식은 가안, 공개는 DEC-073.
 import type { Rules } from './config';
 import { skillLevel } from './manager';
 import type { GameState, Grade, Roll } from './model';
@@ -11,7 +11,6 @@ export function chance(st: GameState, c: CheckSpec, R: Rules): number {
   let t = J.base + (c.mod ?? 0);
   if (c.skill) t += skillLevel(st, c.skill, R) * J.perLevel;
   if (c.apt) t += ((st.manager.apt[c.apt] ?? 50) - 50) * J.aptWeight;
-  for (const [below, pen] of J.lowEnergy) if (st.manager.energy < below) { t += pen; break; }
   if (c.members?.length) {
     const avg = c.members.reduce((a, id) => a + (st.rel.mgr[id]?.rapport ?? 50), 0) / c.members.length;
     t += (avg - 50) * J.relWeight;

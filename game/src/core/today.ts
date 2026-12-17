@@ -23,7 +23,7 @@ interface TodayText {
 }
 export const TODAY_TEXT = todayJson as unknown as TodayText;
 
-const DEF_VIEW: HandViewRules = { risks: 2, topChanges: 3, lowEnergy: 30, lowBalance: 1000000, goalSoonDays: 7, gainDays: 7, strongFirst: [] };
+const DEF_VIEW: HandViewRules = { risks: 2, topChanges: 3, lowBalance: 1000000, goalSoonDays: 7, gainDays: 7, strongFirst: [] };
 const V = (R: Rules): HandViewRules => R.hand.view ?? DEF_VIEW;
 const nameOf = (st: GameState, id?: string) => (id ? st.members.find((m) => m.id === id)?.name ?? '' : '');
 const pick = (xs: string[] | undefined, salt: string) => (xs?.length ? xs[hashStr(salt) % xs.length]! : '');
@@ -69,10 +69,10 @@ export function memberChips(st: GameState, R: Rules): MemberChip[] {
   });
 }
 
-export type RiskKind = 'stamina' | 'mental' | 'motivation' | 'opinion' | 'energy' | 'balance';
+export type RiskKind = 'stamina' | 'mental' | 'motivation' | 'opinion' | 'balance';
 export interface RiskLine { kind: RiskKind; members: string[]; text: string }
 /**
- * 가장 급한 위험 1~2줄(rules hand.view.risks). 보이는 지표만: 멤버 체력 · 멘탈 · 의욕(급한 일 선, hand.ts urgentNeeds) · 여론 · 매니저 기력 · 잔고.
+ * 가장 급한 위험 1~2줄(rules hand.view.risks). 보이는 지표만: 멤버 체력 · 멘탈 · 의욕(급한 일 선, hand.ts urgentNeeds) · 여론 · 잔고.
  * 관계(경계 · 틈)처럼 숨김 지표에서 나온 급한 일은 여기 안 넣음(손패 카드 이유 글로만).
  */
 export function todayRisks(st: GameState, R: Rules): RiskLine[] {
@@ -85,7 +85,6 @@ export function todayRisks(st: GameState, R: Rules): RiskLine[] {
     if (had) { if (had.members.length < 2) had.members.push(...n.members); continue; }
     cand.push({ kind: k, members: [...n.members], sev: 1 + n.severity });
   }
-  if (st.manager.energy < v.lowEnergy) cand.push({ kind: 'energy', members: [], sev: 1 + (v.lowEnergy - st.manager.energy) / v.lowEnergy });
   if (st.company.balance < v.lowBalance) cand.push({ kind: 'balance', members: [], sev: 1 });
   return cand.sort((a, b) => b.sev - a.sev).slice(0, v.risks).map((c) => ({
     kind: c.kind, members: c.members,
@@ -164,7 +163,7 @@ export function rankChanges(st: GameState, changes: Change[], n: number): { top:
     const p = memberPart(c);
     if (p && skillWords.includes(p)) return 0;
     if (p && stateWords.includes(p)) return 1;
-    if (/^(기력|.+ 경험|.+ 단계)$/.test(c.label)) return /단계$/.test(c.label) ? 1.5 : 3;
+    if (/^(.+ 경험|.+ 단계)$/.test(c.label)) return /단계$/.test(c.label) ? 1.5 : 3;
     return 2;
   };
   const scale = (c: Change) => (c.unit === '원' ? Math.abs(c.by) / 100000 : Math.abs(c.by));

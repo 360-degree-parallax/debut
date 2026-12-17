@@ -71,7 +71,7 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
         <b>{w.days.length < 7 ? "주 시작" : "월요일"} 브리핑</b>
         <ul class="small">
           {s.members.map((m) => <li key={m.id}>{m.name}: 체력 {m.state.stamina < 25 ? '바닥 — 연습 대신 쉬게 됨' : m.state.stamina < 50 ? '조금 지침' : '괜찮음'}</li>)}
-          <li>매니저 칸 {w.budget}개 (주 시작 기력 {Math.round(s.manager.energy)}){w.dutyRequired ? ' · 회사 일 1칸은 꼭' : ''}</li>
+          <li>매니저 칸 {w.budget}개{w.dutyRequired ? ' · 회사 일 1칸은 꼭' : ''}</li>
         </ul>
       </div>
       <ComebackPlan s={s} />
@@ -107,7 +107,7 @@ function Plan({ s, w, run }: { s: GameState; w: WeekState; run: Run }) {
       <Slots s={s} w={w} run={run} />
       <Actions s={s} w={w} run={run} />
 
-      {issues.map((i) => <p key={i.kind} class={i.kind === 'energy' ? 'hint' : 'err'}>{i.text}</p>)}
+      {issues.map((i) => <p key={i.kind} class="err">{i.text}</p>)}
       <div class="row">
         <button class="primary" disabled={blocked || duty} onClick={() => run((x) => act.weekRun(x))}>이 계획으로 한 주 보내기</button>
         {duty && !blocked && <button onClick={() => run((x) => act.weekRun(x, true))}>회사 일 없이 그대로 보내기</button>}
@@ -163,7 +163,7 @@ function ActionCard({ s, w, a, run, onErr }: { s: GameState; w: WeekState; a: Ac
   const full = slotsUsed(w) + a.slots > w.budget;
   return (
     <div class={`task ${lock ? 'lock' : ''}`}>
-      <div><b>{a.name}</b> <span class="muted small"><Num value={a.slots} unit="칸" /> · 기력 <Num value={a.energy} />{p !== null ? <> · {SKILL_NAME[a.check!.skill]} 판정 {gutText(p)}</> : ''}</span></div>
+      <div><b>{a.name}</b> <span class="muted small"><Num value={a.slots} unit="칸" /> {p !== null ? <> · {SKILL_NAME[a.check!.skill]} 판정 {gutText(p)}</> : ''}</span></div>
       <div class="small muted">{a.desc}</div>
       {lock ? <div class="small lock">{lock}</div> : (
         <div class="row">

@@ -99,11 +99,11 @@ function span(lo: number, hi: number, one: (v: number) => string): string {
   if (lo === hi) return one(lo);
   return `${one(lo)}~${one(hi)}`; // 예: 「−50만~−30만」
 }
-/** 줄 안 낱말(실력 · 기력 · 돈)은 data/hand.json home.line에서 받음. */
-export interface LineWords { skill: string; energy: string; money: string }
+/** 줄 안 낱말(실력 · 돈)은 data/hand.json home.line에서 받음. */
+export interface LineWords { skill: string; money: string }
 /**
- * 칸에 넣었거나 고른 카드의 공개 값 변화 한 줄. 예: 「실력 +1~2 · 기력 −12 · 돈 −30만」.
- * 실력(growRange) · 기력(energy) · 돈(balance)만 — 체력 · 멘탈 · 의욕 · 인기 등은 칩이 따로 보여 주고, 관계 · 판정 확률은 안 넣음.
+ * 칸에 넣었거나 고른 카드의 공개 값 변화 한 줄. 예: 「실력 +1~2 · 돈 −30만」.
+ * 실력(growRange) · 돈(balance)만 — 체력 · 멘탈 · 의욕 · 인기 등은 칩이 따로 보여 주고, 관계 · 판정 확률은 안 넣음.
  * 보일 것이 없으면 null.
  */
 export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords): string | null {
@@ -111,10 +111,6 @@ export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords): strin
   const parts: string[] = [];
   const gr = growRange(pv.task, pv.approach, R);
   if (gr) parts.push(`${W.skill} +${gr[0] === gr[1] ? gr[0] : `${gr[0]}~${gr[1]}`}`);
-  const en = pv.effects.find((e) => e.key === 'energy' && e.who === 'me');
-  const energy = en ? en : null;
-  if (energy && (energy.lo !== 0 || energy.hi !== 0)) parts.push(`${W.energy} ${span(energy.lo, energy.hi, (v) => `${sgn(v)}${Math.abs(Math.round(v))}`)}`);
-  else if (pv.energy) parts.push(`${W.energy} ${MINUS}${pv.energy}`);
   const bal = pv.effects.find((e) => e.key === 'balance' && e.who === 'company');
   if (bal) parts.push(`${W.money} ${span(bal.lo, bal.hi, moneyText)}`);
   return parts.length ? parts.join(' · ') : null;

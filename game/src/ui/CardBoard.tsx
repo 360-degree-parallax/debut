@@ -29,13 +29,6 @@ export interface CardRow {
 }
 
 const FX_NAMES: Record<string, string> = { stamina: '체력', mental: '멘탈', motivation: '의욕', balance: '잔고', trust: '신임', popularity: '인기', fandom: '팬덤', opinion: '여론' };
-const MINUS = '−';
-const energyOf = (pv: TaskPreview | null): number => {
-  if (!pv) return 0;
-  if (pv.energy) return pv.energy;
-  const e = pv.effects.find((x) => x.key === 'energy' && x.who === 'me' && x.hi < 0);
-  return e ? Math.abs(Math.round(e.lo)) : 0;
-};
 
 /** 요청한 사람 얼굴: 대표는 NPC 그림, 멤버는 둥근 얼굴. */
 function AskFace({ who }: { who: string }) {
@@ -175,7 +168,6 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
               const fam = taskFamiliarity(s, r.task, r.members, R, r.approach);
               const lv = fam?.level ?? 0;
               const gain = bigGain(r.pv, R, { skill: H.line.skill }, FX_NAMES);
-              const en = energyOf(r.pv);
               const mark = tutCardMark(s, R, r.task, r.uid); // 첫 주 대본: 「준희가 먼저 세기로 한 부분」(약속을 이행하기 전)
               const combo = am ? comboPreview(s, am.approach ? { task: am.task, approach: am.approach } : am.task, { task: r.task, approach: r.approach }, R) : null;
               const pin = cardAsks(asks, kinds, r.task, r.approach, r.members.length ? r.members : s.members.map((m) => m.id)).length > 0;
@@ -204,7 +196,6 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
                       {gain ? <><b class="wc-num">{gain.value}</b><small>{gain.label}</small></> : <small class="wc-none">{r.who || r.cat}</small>}
                     </span>
                     <span class="wc-sub">
-                      {en > 0 && <span class="wc-en">{H.line.energy} {MINUS}{en}</span>}
                       {fam && (
                         <span class="wc-dots" role="img" aria-label={`${raisingText('familiar.head')} ${lv}/${famDots(lv).length}`}>
                           {famDots(lv).map((f, i) => <i key={i} class={f ? 'on' : ''} />)}

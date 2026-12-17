@@ -359,11 +359,10 @@ export function specialOption(s:GameState,R:Rules){
     g===1?r.task==='care_talk'&&r.members.includes(lead(R,1)):
     g===3&&r.task==='train_solo'&&r.approach==='vocal'&&r.members.includes(lead(R,3)));
   const ready=g===2?!jobs.some(j=>R.pressure.paidTasks.includes(j.task)||j.task.startsWith('field_')||j.task.startsWith('ext_')):done;
-  const enough=g===2?s.manager.energy>=R.studio.specialEnergy+energyCost(s,jobs,R):
-    g!==3||(s.members.find(m=>m.id===lead(R,3))?.state.stamina??0)>=R.studio.specialStamina+
+  const enough=g!==3||(s.members.find(m=>m.id===lead(R,3))?.state.stamina??0)>=R.studio.specialStamina+
     jobs.reduce((n,j)=>n+(participants(s,j).includes(lead(R,3))?Math.max(0,-(taskDef(j.task)?.success?.['all.stamina']??taskDef(j.task)?.success?.['m.stamina']??0)):0),0)
     +Math.abs(taskDef('train_solo')!.success['m.stamina']??0);
-  return {open:current>=required&&ready&&enough,ready,enough,current,required,name:SKILL_NAME[t.skill],cost:g===2?R.studio.specialEnergy:g===3?R.studio.specialStamina:0};
+  return {open:current>=required&&ready&&enough,ready,enough,current,required,name:SKILL_NAME[t.skill],cost:g===3?R.studio.specialStamina:0};
 }
 export function answerCheckIn(s:GameState,R:Rules,accept:boolean|'special'){
   const c=pendingCheckIn(s),w=s.studio;
@@ -479,8 +478,6 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     if(index>=0)(w.moments??=[]).push({day:s.day,index});
   }
 }
-export const energyCost=(s:GameState,jobs:Job[],R:Rules)=>jobs.flatMap(bundle).reduce((n,j)=>n+(previewOrder(s,j,R)?.energy??0)+(j.watch&&!j.concurrent?R.weekPlan.watchEnergy:0),0);
-
 export function examLead(s:GameState,R:Rules){
   const left=s.checkpoint.day-s.day;
   if(!s.checkpoint.done&&left>0&&left<=R.studio.examLead)

@@ -68,15 +68,13 @@ export function effectLines(s: GameState, job: Job, R: Rules): { top: FxLine[]; 
   const lines: FxLine[] = [];
   for (const e of p.effects) {
     if (e.key === 'balance') continue; // 돈은 정산 줄에서만(두 번 쓰지 않음)
-    if (e.key === 'energy' && e.lo === -p.energy && e.hi === -p.energy) continue;
     const who = e.who === 'company' ? OC.fx.who.company : memberWho(s, job, e.who);
     const body = !e.exact ? (e.hi <= 0 ? '↓' : e.lo >= 0 ? '↑' : '↕') : e.lo === e.hi ? sg(e.lo) : `${sg(e.lo)}~${sg(e.hi)}`;
     const tone = e.hi <= 0 ? 'down' : e.lo >= 0 ? 'up' : 'flat';
     const memberKey = e.key === 'stamina' || e.key === 'mental' || e.key === 'motivation';
-    const prio = e.key === 'stamina' && e.lo < 0 ? 0 : tone === 'down' && memberKey ? 1 : tone === 'down' ? 2 : memberKey ? 4 : e.key === 'energy' ? 6 : 5;
+    const prio = e.key === 'stamina' && e.lo < 0 ? 0 : tone === 'down' && memberKey ? 1 : tone === 'down' ? 2 : memberKey ? 4 : 5;
     lines.push({ text: `${who} ${nm(e)} ${body}`, tone, prio });
   }
-  if (p.energy) lines.push({ text: `${OC.fx.who.me} ${OC.fx.name.energy} −${p.energy}`, tone: 'down', prio: 6 });
   if (p.grows.length) lines.push({ text: `${memberWho(s, job, participants(s, job).length > 1 && participants(s, job).length === s.members.length ? 'all' : 'member')} ${p.grows.map((g) => SKILL_LABEL[g]).join(' · ')} ↑`, tone: 'up', prio: 3 });
   lines.sort((a, b) => a.prio - b.prio);
   const t = taskDef(job.task), a = t && approachOf(t, job.approach), x = t && a ? xpRange(t, a) : null;

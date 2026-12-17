@@ -199,13 +199,13 @@ describe('기사 대응', () => {
     expect(st.inbox.some((m) => m.text.includes('덮었다'))).toBe(true);
   });
 
-  it('덮기: 잔고가 모자라면 인맥(신임 · 기력)을 씀 — 손해 없는 길 없음', () => {
+  it('덮기: 잔고가 모자라면 인맥(신임만)을 씀 — 손해 없는 길 없음', () => {
     const st = game();
     st.company.balance = 0;
-    const tr = st.company.trust, en = st.manager.energy;
+    const tr = st.company.trust, mgr = JSON.stringify(st.manager);
     pressOnIncident(st, R, open(st), 'cover');
     expect(st.company.trust).toBeLessThan(tr);
-    expect(st.manager.energy).toBeLessThan(en);
+    expect(JSON.stringify(st.manager)).toBe(mgr); // 매니저 기력은 없으므로 매니저 값은 그대로
   });
 
   it('밝히기: 사실이면 라이트(인기) ↓ · 코어(팬덤) ↑ · 라포 ↑, 아니면 해명이 바로 이김', () => {

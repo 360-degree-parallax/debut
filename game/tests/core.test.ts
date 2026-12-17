@@ -254,14 +254,14 @@ describe('판정(DEC-073)', () => {
     expect(gradeOf(60, 92, R)).toBe('fail');
     expect(gradeOf(60, 93, R)).toBe('botch');
   });
-  it('성공 가능성은 5~95, 기술 단계 · 기력이 반영된다', () => {
+  it('성공 가능성은 5~95, 기술 단계가 반영되고 기력(폐지) 값은 영향이 없다', () => {
     const st = fresh();
     const lo = chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R);
     st.manager.xp.press = 20;
     const hi = chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R);
     expect(hi - lo).toBe(3 * R.judge.perLevel);
-    st.manager.energy = 10;
-    expect(chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R)).toBeLessThan(hi);
+    (st.manager as unknown as Record<string, number>).energy = 10; // 옛 필드가 남아 있어도 판정에 안 쓴다
+    expect(chance(st, { skill: 'press', apt: 'talk', mod: 0 }, R)).toBe(hi);
     expect(chance(st, { skill: 'press', apt: 'talk', mod: -500 }, R)).toBe(R.judge.min);
     expect(chance(st, { skill: 'press', apt: 'talk', mod: 500 }, R)).toBe(R.judge.max);
   });

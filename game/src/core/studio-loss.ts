@@ -2,17 +2,17 @@ import {missionName} from './mission-flow';
 import {dayJobs,replaceJob,timetable} from './week-grid';
 // 주간표 일정을 바꾸거나 뺄 때 잃는 것 미리 보기(아이디어: 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md 「변경 계산」).
 // 값은 모두 실제 상태에서: 잡혀 있던 비용(jobCost) · 예정된 성장(previewOrder) · 이번 주 목표 달성 계획(weeklyProgress) · 홍보 가능일 · 팬 행사 재개최 · 제안 기한.
-// 이 엔진에서는 예약한 일정에 돈 · 기력이 먼저 나가지 않으므로(실행하는 날 정산) 「이미 낸 비용」은 0이고 줄에서 그렇게 말한다.
+// 이 엔진에서는 예약한 일정에 돈이 먼저 나가지 않으므로(실행하는 날 정산) 「이미 낸 비용」은 0이고 줄에서 그렇게 말한다.
 // 화면 · DOM 없음. 글 틀은 화면이 data/studio-week-ui.json으로 붙인다(여기서는 id + 값만). 숨김 값은 읽지 않는다.
 import type { Rules } from './config';
 import { FAN_TASK, fanBlock, type FanId } from './dorm';
 import { SKILL_LABEL } from './labels';
 import type { GameState } from './model';
-import { jobCost, energyCost, participants, proposals, weeklyProgress, type Job, type StudioState } from './studio';
+import { jobCost, participants, proposals, weeklyProgress, type Job, type StudioState } from './studio';
 import { previewOrder } from './hand';
 import { taskDef } from './tasks';
 
-export type LossId = 'gone' | 'grow' | 'paid' | 'cost' | 'costNew' | 'energyNew' | 'same' | 'goal' | 'promo' | 'fan' | 'offer';
+export type LossId = 'gone' | 'grow' | 'paid' | 'cost' | 'costNew' | 'same' | 'goal' | 'promo' | 'fan' | 'offer';
 export interface LossLine { id: LossId; tone: 'lose' | 'keep' | 'info'; vars: Record<string, string | number> }
 export interface LossView { lines: LossLine[]; /** 잃는 게 하나라도 있나(tone이 lose인 줄) */ any: boolean }
 
@@ -38,15 +38,13 @@ export function changeLoss(s: GameState, w: StudioState, R: Rules, from: Job, to
   const pv = taskDef(from.task) ? previewOrder(s, from, R) : null;
   if (pv?.grows.length) lines.push({ id: 'grow', tone: 'lose', vars: { 축: pv.grows.map((g) => SKILL_LABEL[g]).join(' · ') } });
 
-  // 돈 · 기력: 예약은 실행하는 날 정산 → 아직 나간 것 없음. 새 일정이 비용을 새로 잡으면 알림.
+  // 돈: 예약은 실행하는 날 정산 → 아직 나간 것 없음. 새 일정이 비용을 새로 잡으면 알림.
   lines.push({ id: 'paid', tone: 'keep', vars: {} });
   const oldCost = jobCost(s, from, R);
   if (oldCost > 0) lines.push({ id: 'cost', tone: 'keep', vars: { n: oldCost } });
   if (to) {
     const nc = jobCost(s, to, R);
     if (nc > 0) lines.push({ id: 'costNew', tone: 'info', vars: { n: nc } });
-    const ne = energyCost(s, [to], R);
-    if (ne > 0) lines.push({ id: 'energyNew', tone: 'info', vars: { n: ne } });
   }
 
   if (day !== undefined) {

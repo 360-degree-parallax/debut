@@ -28,7 +28,7 @@
     "title": "회사 정산"
   },
   "fx": {
-    "name": { "stamina": "체력", "mental": "멘탈", "motivation": "의욕", "energy": "기력", "balance": "잔고", "trust": "신임", "popularity": "인기", "fandom": "팬덤", "opinion": "여론" },
+    "name": { "stamina": "체력", "mental": "멘탈", "motivation": "의욕", "balance": "잔고", "trust": "신임", "popularity": "인기", "fandom": "팬덤", "opinion": "여론" },
     "who": { "all": "모두", "others": "다른 멤버", "group": "팀", "company": "회사", "me": "매니저", "member": "멤버" },
     "more": "{이름} 외 {n}명",
     "manager": "매니저 {축} 경험",

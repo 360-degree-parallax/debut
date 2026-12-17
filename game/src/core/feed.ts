@@ -57,7 +57,7 @@ export interface FeedRules {
   };
   troll: {
     startDay: number; everyDays: number; opinionBelow: number; popularityAtLeast: number; ignoreOpinion: number; noticeOpinion: number;
-    reportEnergy: number; legalCost: number; legalEnergy: number; legalOpinion: number; legalMental: number; tellMental: number;
+    legalCost: number; legalOpinion: number; legalMental: number; tellMental: number;
     tellRapport: number; findAfterDays: number; foundMental: number; foundGuard: number;
   };
   fans: { moodStart: number; core: number; quiet: number; away: number; lifeEvery: number; lifeDays: [number, number]; drift: number };
@@ -641,9 +641,8 @@ export function answerTroll(st: GameState, R: Rules, uid: string, resp: TrollCho
   const deltas: Delta[] = [];
   if (resp === 'ignore' && rumor) deltas.push({ kind: 'group', key: 'opinion', by: T.ignoreOpinion });
   if (resp === 'notice') { deltas.push({ kind: 'group', key: 'opinion', by: T.noticeOpinion }); addSignal(st, R, 'notice', [m]); }
-  if (resp === 'report') deltas.push({ kind: 'manager', key: 'energy', by: -T.reportEnergy });
   if (resp === 'legal') {
-    deltas.push({ kind: 'company', key: 'balance', by: -T.legalCost, cat: '법적 대응' }, { kind: 'manager', key: 'energy', by: -T.legalEnergy }, { kind: 'group', key: 'opinion', by: T.legalOpinion });
+    deltas.push({ kind: 'company', key: 'balance', by: -T.legalCost, cat: '법적 대응' }, { kind: 'group', key: 'opinion', by: T.legalOpinion });
     addSignal(st, R, 'legal', [m]);
     news(st, 'legal', m);
   }

@@ -25,31 +25,33 @@ function play(s:ReturnType<typeof setup>,w:ReturnType<typeof draft>){
  expect(s.phase).toBe('night');
 }
 
-it('기력 부족과 낡은 편집은 원자적으로 거절하고 복원해도 이행에서 빠진다',()=>{
+it('오늘 칸 변경에는 기력 비용이 없고 멤버 의욕만 깎인다. 낡은 편집은 원자적으로 거절하고 복원해도 이행에서 빠진다',()=>{
  const s=setup(),w=draft(s,R);
  expect(confirmWeek(s,w,R)).toBe(true);
  const base=draft(s,R),next=replaceJob(base,0,'am',0,solo,R);
- s.manager.energy=0;
- const snapshot=serialize(s);
- expect(saveEdit(s,base,next,R)).toContain('기력');
- expect(serialize(s)).toEqual(snapshot);
- s.manager.energy=80;
+ const cost=editCost(s,base,next,R);
+ expect('energy' in cost).toBe(false);
+ expect(cost.text).not.toContain('기력');
+ expect(cost.dropped.size).toBeGreaterThan(0);
+ const manager=JSON.stringify(s.manager),motivation=Object.fromEntries(s.members.map(m=>[m.id,m.state.motivation]));
  expect(saveEdit(s,base,next,R)).toBe('');
- expect(s.manager.energy).toBe(78);
+ expect(JSON.stringify(s.manager)).toBe(manager);
+ for(const id of cost.dropped)expect(s.members.find(m=>m.id===id)!.state.motivation).toBeLessThan(motivation[id]!);
+ const snapshot=serialize(s);
  expect(saveEdit(s,base,next,R)).toBeTruthy();
- expect(s.manager.energy).toBe(78);
+ expect(serialize(s)).toEqual(snapshot);
  const current=draft(s,R);
  expect(saveEdit(s,current,replaceJob(current,0,'am',0,w.jobs[0]!,R),R)).toBe('');
  expect(deserialize(serialize(s)).studio!.plan!.edits).toHaveLength(2);
 });
-it('오후 휴식 변경도 목표 손실과 내일 변경 비용을 계산한다',()=>{
+it('오후 휴식 변경도 목표 손실을 계산하고 기력 비용은 없다',()=>{
  const s=setup(),w=draft(s,R);
  s.manager.xp.route=0;w.goal=2;w.jobs=[practice];w.afternoons={1:{task:'rest_dorm',approach:'dorm',members:[]},4:{task:'rest_dorm',approach:'dorm',members:[]}};
  s.studio=w;confirmWeek(s,w,R);
  const old=draft(s,R),next=replaceJob(old,1,'pm',0,practice,R);
  expect(changeLoss(s,old,R,old.afternoons![1]!,practice,1,next).lines.some(l=>l.id==='goal')).toBe(true);
- expect(editCost(s,old,next,R).energy).toBe(1);
- expect(editCost(s,old,replaceJob(old,4,'pm',0,solo,R),R).energy).toBe(0);
+ expect('energy' in editCost(s,old,next,R)).toBe(false);
+ expect(editCost(s,old,replaceJob(old,4,'pm',0,solo,R),R).error).toBe('');
 });
 it('실제 영수증 2칸만 이행하며 하루·주간 중복 보상을 막는다',()=>{
  const s=setup(),w=draft(s,R);

@@ -29,18 +29,18 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
   const effects=g==='success'||g==='great'?def.success:def.fail;
   const ev=buildEvent(s,{day:s.day,minute:s.minute,id:'preview',kind:j.task},effects,
     {members:[id],scale:R.gradeScale[g]*(a.scale??1),grow:axis,field:def.area!=='실력'},R);
-  let gain=0,energy=0;
+  let gain=0,drain=0;
   for(const d of ev.deltas){
    if(d.kind==='skill'&&d.skill===axis&&d.member===id)gain+=d.by*mult;
-   if(d.kind==='state'&&d.stat==='stamina'&&d.member===id)energy-=d.by;
+   if(d.kind==='state'&&d.stat==='stamina'&&d.member===id)drain-=d.by;
   }
   if(j.watch&&gain>0)gain+=R.weekPlan.watchPoints/R.studio.pointScale;
-  return {gain,energy:Math.round(energy)};
+  return {gain,drain:Math.round(drain)};
  });
  const lo=Math.min(...results.map(v=>v.gain)),hi=Math.max(...results.map(v=>v.gain));
  const cap=Math.max(raw,m.potential.ceiling[axis]);
  return {axis,now,min:points(Math.min(cap,raw+lo),R),max:points(Math.min(cap,raw+hi),R),
-  lowEnergy:Math.min(...results.map(v=>v.energy)),highEnergy:Math.max(...results.map(v=>v.energy))};
+  lowDrain:Math.min(...results.map(v=>v.drain)),highDrain:Math.max(...results.map(v=>v.drain))};
 }
 
 export const axes=['vocal','dance','rap'] as const satisfies readonly SkillId[];

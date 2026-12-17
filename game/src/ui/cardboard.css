@@ -52,7 +52,6 @@
 .wc-big small { font-size: var(--fs-xs); color: var(--t-text-2); white-space: nowrap; }
 .wc-big small.wc-none { color: var(--t-muted); }
 .wc-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 10px; font-size: var(--fs-xs); color: var(--t-text-2); min-height: 16px; }
-.wc-en { font-family: var(--font-num); white-space: nowrap; }
 .wc-dots { display: inline-flex; gap: 3px; margin-left: auto; }
 .wc-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--t-line-strong); box-sizing: border-box; }
 .wc-dots i.on { background: var(--t-text-2); border-color: var(--t-text-2); }

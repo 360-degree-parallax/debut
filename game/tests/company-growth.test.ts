@@ -3,8 +3,9 @@ import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
 import { serialize, deserialize } from '../src/core/save';
 import {
-  buyBlock, buyFacility, chargeUpkeep, companySummary, energyBonus, officeStage, practiceMult, staffCount, studioTimeMult, upkeepPerMonth,
+  buyBlock, buyFacility, chargeUpkeep, companySummary, officeStage, practiceMult, staffCount, studioTimeMult, upkeepPerMonth,
 } from '../src/core/company-growth';
+import * as companyGrowth from '../src/core/company-growth';
 
 const game = () => { const s = newGame(7, F.memberIds, R, F); s.company.balance = 20_000_000; return s; };
 
@@ -44,11 +45,11 @@ describe('15 회사 시설', () => {
   });
   it('효과 배수', () => {
     const s = game();
-    expect([practiceMult(s), studioTimeMult(s), energyBonus(s)]).toEqual([1, 1, 0]);
+    expect([practiceMult(s), studioTimeMult(s)]).toEqual([1, 1]);
     buyFacility(s, 'practice'); buyFacility(s, 'booth'); buyFacility(s, 'staff');
     expect(practiceMult(s)).toBeCloseTo(1.1);
     expect(studioTimeMult(s)).toBeCloseTo(0.8);
-    expect(energyBonus(s)).toBe(1);
+    expect('energyBonus' in companyGrowth).toBe(false); // 스태프가 매니저 기력을 올려 주지 않음(기력 폐지)
   });
   it('사옥 단계: 회사 체급으로만 오른다(시설을 사도 안 바뀜)', () => {
     const s = game();

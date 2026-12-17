@@ -46,7 +46,7 @@ export interface GradeRun {
   tierUps: { day: number; to: string }[]; // 회사 승급 날(승급 제안을 받아들인 날)
   contracts: { years: number; list: { member: string; kind: string; from: number; until: number }[]; exits: { member: string; day: number; result: string | null }[]; ended: number }; // 엔진에는 2기 · 재계약 제안 사건이 없음 → 멤버 계약 조건(life.contracts)과 탈퇴 기록만
   social: SocialLog | null; // SIM_SOCIAL=1일 때만
-  edit: EditLog | null; // SIM_EDIT=1일 때만: weeks(변경을 굴린 주) · edits · cancels · energy · motivation(멤버 의욕 합 감소) · won · clientLoss · failed
+  edit: EditLog | null; // SIM_EDIT=1일 때만: weeks(변경을 굴린 주) · edits · cancels · motivation(멤버 의욕 합 감소) · won · clientLoss · failed
   tutb: boolean; // SIM_TUTB=1
 }
 

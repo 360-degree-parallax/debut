@@ -111,7 +111,6 @@ const BLOCK_TEXT: Record<CastBlock, string> = {
   닫힘: '아직 안 열림',
   단계: '지금은 못 함',
   시간: '오늘 시간이 모자람',
-  기력: '기력이 모자람',
   잔고: '잔고가 모자람',
   기술: needText(R.opening.released.need),
   '후보 없음': '더 만날 사람이 없음',
@@ -121,9 +120,9 @@ const BLOCK_TEXT: Record<CastBlock, string> = {
 
 function routeCost(r: CastRoute): ComponentChildren {
   const C = R.opening;
-  if (r === 'street') return <><Dur min={C.street.minutes} /> · 기력 <Num value={C.street.energy} /> · <Money v={C.street.cost} /></>;
-  if (r === 'audition') return <>하루 전부 · 기력 <Num value={C.audition.energy} /> · 대관비 <Money v={C.audition.fee} /></>;
-  return <><Dur min={C.released.minutes} /> · 기력 <Num value={C.released.energy} /> · {needText(C.released.need)}</>;
+  if (r === 'street') return <><Dur min={C.street.minutes} /> · <Money v={C.street.cost} /></>;
+  if (r === 'audition') return <>하루 전부 · 대관비 <Money v={C.audition.fee} /></>;
+  return <><Dur min={C.released.minutes} /> · {needText(C.released.need)}</>;
 }
 
 export function Casting({ s, run }: { s: GameState; run: Run }) {

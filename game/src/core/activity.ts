@@ -12,7 +12,7 @@ import actJson from '../../data/activity.json';
 import rosterJson from '../../data/roster-seeds.json';
 import { calOf, weekday, type Calendar } from './calendar';
 import { TEST_FIXTURE, type Fixture, type Rules } from './config';
-import { buildEvent, mergeEffects, type Effects } from './effects';
+import { buildEvent, type Effects } from './effects';
 import { applyEvent, type Delta } from './events';
 import { gradeOf } from './judge';
 import { skillLevel } from './manager';
@@ -430,7 +430,7 @@ export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rn
   const id = `d${st.day}:${order.task}.${appr.id}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };
   const ev = buildEvent(st, base, good ? def.success : def.fail, { members: order.members, scale: R.gradeScale[roll.grade], field: true }, R);
-  const ev2 = buildEvent(st, base, mergeEffects(appr.always, { 'me.energy': -def.energy }), { members: order.members, scale: 1 }, R);
+  const ev2 = buildEvent(st, base, appr.always ?? {}, { members: order.members, scale: 1 }, R);
   ev.deltas.push(...ev2.deltas);
   if (meta.showcase && a && !a.production) {
     const S = A(R).settle; // 데뷔 앨범은 debutProduction 배율(연습생 기간 동안 대표가 미리 낸 몫을 뺀 나머지, 가안)

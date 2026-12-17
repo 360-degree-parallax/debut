@@ -18,8 +18,8 @@ function saturday(){
  return s;
 }
 function rest(s:ReturnType<typeof saturday>,half:'am'|'pm'){
- expect(selectActivity(s,s.day,half,'rest-0')).toBe(true);
- expect(doActivity(s,R,s.day,half,'rest-0')).toBe(true);
+ expect(selectActivity(s,s.day,half,'free')).toBe(true);
+ expect(doActivity(s,R,s.day,half,'free')).toBe(true);
 }
 for(const path of ['team','history','later'])it('토요일 자료 '+path+' → 일요일 보고와 대관 → 월요일 실제 정산',()=>{
  let s=saturday();

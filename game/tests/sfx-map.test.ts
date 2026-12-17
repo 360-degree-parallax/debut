@@ -102,13 +102,13 @@ describe('상태 변화 → 소리', () => {
     expect(sfxForChange(a, { ...a, rel: { [id]: [51, 50, 50] } })).toBeNull(); // 작은 변화
   });
   it('돈 · 주의 · 전화 · 톡', () => {
-    const a = clone(base()); a.balance = 3_000_000; a.reportDay = 10; a.energy = 50;
+    const a = clone(base()); a.balance = 3_000_000; a.reportDay = 10;
     expect(sfxForChange(a, { ...a, balance: a.balance + 300_000 })).toBe('coin');
     expect(sfxForChange(a, { ...a, balance: a.balance + 2_000_000 })).toBe('reward');
     expect(sfxForChange(a, { ...a, balance: a.balance - 500_000 })).toBeNull(); // 줄어듦은 소리 없음
     expect(sfxForChange(a, { ...a, balance: a.balance + 300_000, reportDay: 40 })).toBeNull(); // 월말 정산은 노트가 소리
-    expect(sfxForChange(a, { ...a, energy: 15 })).toBe('warn');
-    expect(sfxForChange({ ...a, energy: 15 }, { ...a, energy: 10 })).toBeNull(); // 이미 낮은 뒤엔 반복 안 함
+    expect(sfxForChange(a, { ...a, balance: -1 })).toBe('warn'); // 잔고가 처음 마이너스가 되면 주의
+    expect(sfxForChange({ ...a, balance: -1 }, { ...a, balance: -5 })).toBeNull(); // 이미 낮은 뒤엔 반복 안 함
     expect(sfxForChange(a, { ...a, ringing: true })).toBe('ring');
     expect(sfxForChange(a, { ...a, alerts: { ...a.alerts, receive: ['chat:test'] } })).toBe('receive');
   });

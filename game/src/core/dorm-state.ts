@@ -17,7 +17,7 @@ export interface DormRules {
 /** 우리가 여는 팬 행사(host_*). ③ 손패 업무 fan_meeting(바깥에서 들어온 팬미팅 제안)과 따로. */
 export type FanId = 'host_small' | 'host_event' | 'host_big';
 export const FAN_IDS: FanId[] = ['host_small', 'host_event', 'host_big'];
-export interface FanEventRule { id: FanId; cost: number; gate: string; cooldown: number; core: number; fandom: number; popularity: number; motivation: number; stamina: number; energy: number }
+export interface FanEventRule { id: FanId; cost: number; gate: string; cooldown: number; core: number; fandom: number; popularity: number; motivation: number; stamina: number }
 export interface FanRules {
   events: FanEventRule[];
   mood: { good: number; bad: number; mult: { good: number; normal: number; bad: number } };

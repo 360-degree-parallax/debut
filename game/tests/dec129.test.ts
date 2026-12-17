@@ -5,7 +5,7 @@ import supportJson from '../data/support.json';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { growthAmount } from '../src/core/effects';
 import { canAfford, leaveConflict, plannedSpend, programsFor, supportOpen, taskCost } from '../src/core/hand';
-import { SKILLS, type GameState } from '../src/core/model';
+import { SAVE_VERSION, SKILLS, type GameState } from '../src/core/model';
 import { finishPrologue, newOpeningGame, confirmTeam, togglePick } from '../src/core/opening';
 import { familiarity, raisingOf } from '../src/core/raising';
 import { deserialize, serialize } from '../src/core/save';
@@ -241,7 +241,7 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     act.hand.approach(st, 'am', 'rap');
     act.hand.program(st, 'pm', 'leave', [b!]);
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(14);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.hand!.slots.am).toMatchObject({ type: 'program', task: 'lesson_ext', approach: 'rap' });
     expect(back.hand!.slots.pm).toMatchObject({ type: 'program', task: 'care_leave' });
     const bal = back.company.balance;
@@ -257,7 +257,7 @@ describe('저장 · 옛 저장 · 숨김 값', () => {
     for (const c of st.opening!.select!.cands.slice(0, R.opening.debutTeamSize)) togglePick(st, c.member.id, R);
     expect(confirmTeam(st, R, F).error).toBeNull();
     const back = deserialize(serialize(st));
-    expect(back.version).toBe(14);
+    expect(back.version).toBe(SAVE_VERSION);
     act.skipTips(back);
     act.hand.ensure(back);
     expect(programsFor(back, R).some((p) => p.task === 'lesson_ext')).toBe(true);

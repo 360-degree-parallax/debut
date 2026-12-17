@@ -178,7 +178,6 @@ const TRIGGERS: Record<string, Trigger> = {
   duo_request: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
   ceo_order: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
   budget_cut: (st, rng, t) => byGroup((s) => s.company.balance < H(t), (s) => s.company.trust < (t.soft ?? 0))(st, rng, t),
-  mgr_burnout: (st, rng, t) => byGroup((s) => s.manager.energy <= H(t), () => false)(st, rng, t),
   fan_letter: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),
   sasaeng: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),
   live_slip: (st, rng, t) => byMember(null, (m) => m.skills.comm < (t.soft ?? 0))(st, rng, t),

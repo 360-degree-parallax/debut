@@ -51,7 +51,7 @@ interface HandData {
   ui: { programRow: string; programRowNote: string; programAsk: string; pickOne: string; pickTwo: string; noMember: string; emptyHand: string; who: string; left: { today: string; tomorrow: string; days: string } };
   programNote: Record<string, string>;
   /** 와이어프레임 v2(DEC-108) 화면 고정 글(data/hand.json home, _todo codex) */
-  home: Record<'title' | 'pickCard' | 'pickHead' | 'putIn' | 'startDay' | 'endDay' | 'back' | 'filterAll' | 'filterLabel' | 'success' | 'more' | 'everyone' | 'emptyTile' | 'locked' | 'waitOne' | 'waitMany' | 'waitOther' | 'arc' | 'brief' | 'paperTag' | 'placeGoal' | 'runChip' | 'peekHint' | 'resultMore' | 'gutLabel' | 'skip', string> & { places: Record<string, string>; gut: Record<'high' | 'fair' | 'shaky' | 'hard', string>; mood: Record<'up' | 'mid' | 'tense', string>; line: { skill: string; energy: string; money: string }; clock: { debut: string; year: string }; band: { label: string; grade: string }; motion: Record<string, { css: string; art: string }>; today: Record<'title' | 'unread', string> };
+  home: Record<'title' | 'pickCard' | 'pickHead' | 'putIn' | 'startDay' | 'endDay' | 'back' | 'filterAll' | 'filterLabel' | 'success' | 'more' | 'everyone' | 'emptyTile' | 'locked' | 'waitOne' | 'waitMany' | 'waitOther' | 'arc' | 'brief' | 'paperTag' | 'placeGoal' | 'runChip' | 'peekHint' | 'resultMore' | 'gutLabel' | 'skip', string> & { places: Record<string, string>; gut: Record<'high' | 'fair' | 'shaky' | 'hard', string>; mood: Record<'up' | 'mid' | 'tense', string>; line: { skill: string; money: string }; clock: { debut: string; year: string }; band: { label: string; grade: string }; motion: Record<string, { css: string; art: string }>; today: Record<'title' | 'unread', string> };
 }
 export const HAND_DATA = handJson as unknown as HandData;
 /** DEC-129 돈으로 사는 일 화면 글(data/support.json, 자리글). */
@@ -729,7 +729,7 @@ export function previewOrder(st: GameState, order: { task: string; approach: str
 }
 
 /** 칸 하나의 계획: 무엇이 걸렸나 · 미리 보기 · 충돌. 화면이 칸 줄에 그대로 씀(숨김 값 없음). */
-export type SlotConflict = 'energy' | 'sameMember' | 'shift';
+export type SlotConflict = 'sameMember' | 'shift';
 export interface SlotPlan {
   slot: SlotId;
   /** empty = 아직 안 고름(그대로 두면 연습 맡기기) */
@@ -737,7 +737,7 @@ export interface SlotPlan {
   locked: boolean;
   order: { task: string; approach: string; members: string[] } | null;
   preview: TaskPreview | null;
-  /** energy = 두 칸 기력이 지금 기력보다 많음 · sameMember = 같은 멤버가 두 칸 연달아 · shift = 오전 결과로 오후 가능성이 달라질 수 있음 */
+  /** sameMember = 같은 멤버가 두 칸 연달아 · shift = 오전 결과로 오후 가능성이 달라질 수 있음 */
   conflicts: SlotConflict[];
   /** DEC-120 ⑤ 오후 칸에만: 오전 업무와 정해진 짝이면 조합(글 키 · 오르는 공개 값 이름) */
   combo: ComboView | null;
@@ -751,16 +751,12 @@ export function slotPlans(st: GameState, R: Rules): SlotPlan[] {
   });
   const [am, pm] = out as [SlotPlan, SlotPlan];
   if (am.order && pm.order) pm.combo = comboPreview(st, am.order, pm.order, R);
-  const cost = (x: SlotPlan) => x.preview?.energy ?? 0;
-  if (cost(am) + cost(pm) > st.manager.energy) { am.conflicts.push('energy'); pm.conflicts.push('energy'); }
   const both = am.order && pm.order ? am.order.members.filter((id) => pm.order!.members.includes(id)) : [];
   if (both.length && am.kind !== 'empty' && pm.kind !== 'empty') pm.conflicts.push('sameMember');
-  // 오후 가능성: 오전 뒤 기력이 낮은 칸 문턱을 넘거나 · 같은 기술 경험 · 같은 멤버와의 사이가 바뀔 수 있으면 표시
+  // 오후 가능성: 같은 기술 경험 · 같은 멤버와의 사이가 바뀔 수 있으면 표시
   if (pm.preview?.check && am.preview) {
-    const after = st.manager.energy - cost(am);
-    const edge = R.judge.lowEnergy.some(([below]) => st.manager.energy >= below && after < below);
     const sameSkill = !!am.preview.check && am.preview.skill?.id === pm.preview.skill?.id && !!pm.preview.skill;
-    if (edge || sameSkill || (both.length && am.preview.bond)) pm.conflicts.push('shift');
+    if (sameSkill || (both.length && am.preview.bond)) pm.conflicts.push('shift');
   }
   return out;
 }

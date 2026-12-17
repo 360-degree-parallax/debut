@@ -3,36 +3,36 @@
   "status": "가안",
   "fixed": [
     {
-      "id": "practice_group", "area": "고정", "name": "연습 맡기기", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "energy": 2, "nocheck": true,
+      "id": "practice_group", "area": "고정", "name": "연습 맡기기", "arity": 0, "minutes": 240, "skill": "coach", "apt": "head", "nocheck": true,
       "success": { "all.grow@vocal": 0.3, "all.grow@dance": 0.3, "all.grow@rap": 0.3, "all.grow@stage": 0.15, "all.grow@variety": 0.15, "all.grow@comm": 0.15, "all.stamina": -8, "all.motivation": -0.5 },
       "fail": {},
       "text": { "success": "트레이너에게 맡긴 그룹 연습이 끝났다. 고르게 조금씩 늘었다.", "great": "트레이너에게 맡긴 그룹 연습이 끝났다.", "fail": "트레이너에게 맡긴 그룹 연습이 끝났다.", "botch": "트레이너에게 맡긴 그룹 연습이 끝났다." },
       "approaches": [{ "id": "routine", "label": "루틴대로", "mod": 0 }]
     },
     {
-      "id": "rest_dorm", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
-      "success": { "all.stamina": 12, "all.mental": 3, "me.energy": 4 },
+      "id": "rest_dorm", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "nocheck": true,
+      "success": { "all.stamina": 12, "all.mental": 3 },
       "fail": {},
       "text": { "success": "다들 숙소에서 쉬었다. 거실에 늦게까지 TV 소리가 났다.", "great": "다들 숙소에서 쉬었다.", "fail": "다들 숙소에서 쉬었다.", "botch": "다들 숙소에서 쉬었다." },
       "approaches": [{ "id": "dorm", "label": "숙소에서 쉬기", "mod": 0 }]
     },
     {
-      "id": "rest_one", "area": "고정", "name": "쉬게 하기", "arity": 1, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
-      "success": { "m.stamina": 22, "m.mental": 8, "m.rapport": 2, "others.motivation": -1, "opair.crack": 1.5, "me.energy": 4 },
+      "id": "rest_one", "area": "고정", "name": "쉬게 하기", "arity": 1, "minutes": 240, "skill": "health", "apt": "feel", "nocheck": true,
+      "success": { "m.stamina": 22, "m.mental": 8, "m.rapport": 2, "others.motivation": -1, "opair.crack": 1.5 },
       "fail": {},
       "text": { "success": "{이름:만} 반나절 빼 줬다. 연습실에서 누가 '왜 쟤만'이라고 중얼거렸다.", "great": "{이름:만} 반나절 빼 줬다.", "fail": "{이름:만} 반나절 빼 줬다.", "botch": "{이름:만} 반나절 빼 줬다." },
       "approaches": [{ "id": "one", "label": "한 명 빼 주기", "mod": 0 }]
     },
     {
-      "id": "rest_out", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "energy": 0, "nocheck": true,
-      "success": { "all.mental": 10, "all.motivation": 3, "all.stamina": 3, "all.chemi": 1.5, "co.balance": -300000, "me.energy": 4 },
+      "id": "rest_out", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "nocheck": true,
+      "success": { "all.mental": 10, "all.motivation": 3, "all.stamina": 3, "all.chemi": 1.5, "co.balance": -300000 },
       "fail": {},
       "risk": { "after": "debut", "effects": { "group.opinion": -3 }, "note": "외출 사진이 목격담으로 커뮤니티에 돌았다." },
       "text": { "success": "다 같이 바람을 쐬고 왔다. 돌아오는 차 안이 시끄러웠다.", "great": "다 같이 바람을 쐬고 왔다.", "fail": "다 같이 바람을 쐬고 왔다.", "botch": "다 같이 바람을 쐬고 왔다." },
       "approaches": [{ "id": "out", "label": "다 같이 외출", "mod": 0 }]
     },
     {
-      "id": "fan_host", "area": "현장", "name": "팬 행사", "arity": 0, "minutes": 240, "skill": "press", "apt": "talk", "energy": 4, "nocheck": true, "_todo": "codex",
+      "id": "fan_host", "area": "현장", "name": "팬 행사", "arity": 0, "minutes": 240, "skill": "press", "apt": "talk", "nocheck": true, "_todo": "codex",
       "_note": "A1(DEC-133): 우리가 여는 팬 행사(DEC-129 ④ host_small · host_event · host_big)를 주간표 일정 한 칸으로. 방식 id = 행사 id. 돈 · 효과 · 대표 결재는 하루 업무 뒤 dorm.ts openFanEvent가 처리(값은 rules fanEvent) — 여기 효과는 비워 둠. 이름 · 방식 이름 · 결과 글은 자리글(Codex).",
       "success": {}, "fail": {},
       "text": { "success": "행사를 무사히 마쳤다. 팬들이 오래 남아 있었다.", "great": "행사가 기대 이상으로 잘 끝났다.", "fail": "행사는 끝났지만 빈자리가 눈에 띄었다.", "botch": "진행이 꼬였다. 정리하는 데 시간이 걸렸다." },
@@ -170,7 +170,7 @@
     "gut": { "high": "이건 되겠는데.", "fair": "이 정도면 해볼 만해.", "shaky": "될지 좀 불안한데.", "hard": "이건 좀 어렵겠는데." },
     "gutLabel": "감",
     "mood": { "up": "신남", "mid": "보통", "tense": "긴장" },
-    "line": { "skill": "실력", "energy": "기력", "money": "돈" },
+    "line": { "skill": "실력", "money": "돈" },
     "clock": { "debut": "데뷔까지", "year": "계약 {n}년차" },
     "skip": "건너뛰기",
     "band": { "label": "팀", "grade": "등급" },

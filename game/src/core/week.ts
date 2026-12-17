@@ -33,7 +33,6 @@ export interface ActionDef {
   branch: ActionBranch;
   name: string;
   slots: 1 | 2;
-  energy: number;
   target: 'none' | 'member' | 'pair' | 'heart';
   desc: string;
   need?: Record<string, number>;
@@ -58,7 +57,6 @@ export interface OffOption {
 
 export interface OffWhen {
   preset?: RoutinePreset;
-  energyMax?: number;
   staminaMax?: number;
   gapMax?: number;
   crackMin?: number;
@@ -114,17 +112,13 @@ const nameOf = (st: GameState, id: string) => st.members.find((m) => m.id === id
 const lastDay = (w: WeekState) => w.days[w.days.length - 1]!;
 
 // ── 칸 수 · 달력 ────────────────────────────────────
-/** 주 시작 기력 → 기본 칸(§11-1). 5칸 조건(체급 · 신임 · 스태프)은 아직 없음. */
-export function baseSlots(energy: number, R: Rules): number {
-  let n = 0;
-  for (const [min, slots] of R.offseason.managerSlots.bands) if (energy >= min) n = slots;
-  return n;
-}
+/** 기본 칸(§11-1). 매니저 개인 기력이 없어졌으므로(2026-12-17) 늘 고정값. 5칸 조건(체급 · 신임 · 스태프)은 아직 없음. */
+export const baseSlots = (R: Rules): number => R.offseason.managerSlots.slots;
 
 /** 부분 주 = ceil(칸 × 공백기 일수 / 7), 최소 1, 날짜 수를 넘지 않음(§3 · §11-1). */
-export function weekBudget(energy: number, offDays: number, R: Rules): number {
+export function weekBudget(offDays: number, R: Rules): number {
   if (offDays <= 0) return 0;
-  return Math.min(offDays, Math.max(1, Math.ceil((baseSlots(energy, R) * offDays) / 7)));
+  return Math.min(offDays, Math.max(1, Math.ceil((baseSlots(R) * offDays) / 7)));
 }
 
 /** day부터 그 주 일요일까지, 끊기지 않고 이어지는 공백기 날짜. */
@@ -148,7 +142,7 @@ export function openWeek(st: GameState, R: Rules, F: Fixture): void {
   if (!days.length) { st.week = null; return; }
   st.week = {
     start: weekStartOf(st.day, calOf(st, F)), days,
-    budget: weekBudget(st.manager.energy, days.length, R),
+    budget: weekBudget(days.length, R),
     dutyRequired: days.length >= R.offseason.managerSlots.dutyMinDays, dutyExcused: false,
     preset: prev?.preset ?? 'balance',
     mix: { ...(prev?.mix ?? (R.offseason.practiceMix as Record<SkillId, number>)) },
@@ -243,7 +237,7 @@ export function shiftMix(st: GameState, skill: SkillId, dir: 1 | -1): void {
   }
 }
 
-export interface PlanIssue { kind: 'duty' | 'days' | 'energy'; text: string }
+export interface PlanIssue { kind: 'duty' | 'days'; text: string }
 
 /** 실행 전에 보일 경고. duty는 경고 뒤 생략 가능(§11-1), days는 실행 불가. */
 export function planIssues(st: GameState, R: Rules): PlanIssue[] {
@@ -254,8 +248,6 @@ export function planIssues(st: GameState, R: Rules): PlanIssue[] {
     out.push({ kind: 'duty', text: `회사 일이 한 칸도 없다. 그대로 두면 주말에 신임이 깎인다(${R.offseason.managerSlots.dutyPenalty}).` });
   }
   if (w.slots.some((s) => s.days.length === 0)) out.push({ kind: 'days', text: '이번 주에 업무를 배정할 날이 부족해요. 개인 일정을 확인하고 업무를 빼거나 순서를 바꿔 주세요.' });
-  const cost = w.slots.reduce((a, s) => a + (actionDef(s.action)?.energy ?? 0), 0);
-  if (cost > st.manager.energy) out.push({ kind: 'energy', text: '기력이 모자라 뒤쪽 일정은 못 할 수도 있다.' });
   return out;
 }
 
@@ -353,11 +345,6 @@ function doAction(st: GameState, s: WeekSlot, R: Rules, hooks: WeekHooks): void 
   const d = st.day;
   const before = snapshot(st, R);
   const title = def.name + (s.target.length ? ` — ${s.target.map((id) => nameOf(st, id)).join(' · ')}` : '');
-  if (st.manager.energy < def.energy) {
-    s.status = 'skipped';
-    hooks.card?.(st, { id: `w${d}:${s.uid}:skip`, day: d, minute: st.minute, title, approach: BRANCH_LABEL[def.branch], text: '기력이 모자라 하지 못했다.', roll: null, changes: [] }, s.target);
-    return;
-  }
   let roll: Roll | null = null;
   let eff: Effects = def.effects ?? {};
   let scale = 1;
@@ -369,7 +356,6 @@ function doAction(st: GameState, s: WeekSlot, R: Rules, hooks: WeekHooks): void 
   }
   const id = `w${d}:${def.id}:${s.target.join('+')}:${s.uid}`;
   const ev = buildEvent(st, { id, day: d, minute: st.minute, kind: def.id }, eff, { members: s.target, scale }, R);
-  ev.deltas.push({ kind: 'manager', key: 'energy', by: -def.energy });
   if (roll) ev.deltas.push({ kind: 'xp', skill: def.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   for (const [k, by] of Object.entries(def.xp ?? {})) ev.deltas.push({ kind: 'xp', skill: k, by });
   applyEvent(st, ev, R);
@@ -387,7 +373,6 @@ function candidates(st: GameState, def: OffIncidentDef, R: Rules, F: Fixture): s
   const w = st.week!;
   const c = def.when;
   if (c.preset && w.preset !== c.preset) return [];
-  if (c.energyMax !== undefined && st.manager.energy > c.energyMax) return [];
   if (c.noComeback && nextComeback(st.day, calOf(st, F)) !== null) return [];
   if (c.afterBranch && !w.slots.some((s) => s.status === 'done' && actionDef(s.action)?.branch === c.afterBranch)) return [];
   if (c.afterAction && !w.slots.some((s) => s.status === 'done' && s.action === c.afterAction)) return [];
@@ -548,7 +533,7 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
     const def = actionDef(s.action)!;
     const who = s.target.length ? ` (${s.target.map((id) => nameOf(st, id)).join(' · ')})` : '';
     const res = s.status === 'done' ? (s.grade ? GRADE_NAME[s.grade as Grade] : '마침')
-      : s.status === 'cancelled' ? '사건 때문에 취소' : s.status === 'skipped' ? '기력이 모자라 못 함' : '못 함';
+      : s.status === 'cancelled' ? '사건 때문에 취소' : '못 함';
     routine.push(`매니저 · ${BRANCH_LABEL[def.branch]} — ${def.name}${who}: ${res}`);
   }
   if (dutyMissed) routine.push(`회사 일을 한 번도 하지 않아 신임이 깎였다(${R.offseason.managerSlots.dutyPenalty}).`);
@@ -562,7 +547,7 @@ function weekSummary(st: GameState, w: WeekState, dutyMissed: boolean, R: Rules,
   if (modeOn(st.day, calOf(st, F), R) === 'active') next.push('이제부터 컴백 준비 — 하루 단위로 돌아간다.');
   else {
     const days = offDaysFrom(st.day, calOf(st, F), R);
-    next.push(`다음 주 공백기 ${days.length}일 · 매니저 칸 ${weekBudget(st.manager.energy, days.length, R)}개(기력 기준)`);
+    next.push(`다음 주 공백기 ${days.length}일 · 매니저 칸 ${weekBudget(days.length, R)}개`);
   }
   const cb = nextComeback(st.day, calOf(st, F));
   if (cb !== null) next.push(`컴백까지 ${cb - st.day}일.`);

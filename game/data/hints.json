@@ -36,7 +36,6 @@
     "group.opinion": { "band": "group", "who": "", "+": { "c": "반응이 {adv}우호적이고", "f": "반응이 {adv}우호적일 것 같다" }, "-": { "c": "반응이 {adv}싸늘해지고", "f": "반응이 {adv}싸늘해질 것 같다" } },
     "co.trust": { "band": "trust", "+": { "who": "ceo", "c": "{adv}믿음을 보내고", "f": "{adv}믿음을 보낼 것 같다" }, "-": { "who": "", "c": "대표 눈 밖에 {adv}나고", "f": "대표 눈 밖에 {adv}날 수 있다" } },
     "co.balance": { "band": "money", "who": "", "tail": true, "+": { "c": "수입이 {adv}생기고", "f": "수입이 {adv}생긴다" }, "-": { "c": "비용이 {adv}들고", "f": "비용이 {adv}든다" } },
-    "me.energy": { "band": "energy", "who": "me", "tail": true, "+": { "c": "{adv}숨을 돌리고", "f": "{adv}숨을 돌린다" }, "-": { "c": "{adv}지치고", "f": "{adv}지친다" } },
     "me.conscience": { "band": "conscience", "who": "me", "tail": true, "+": { "c": "마음이 {adv}편해지고", "f": "마음이 {adv}편해진다" }, "-": { "c": "마음이 {adv}무거워지고", "f": "마음이 {adv}무거워진다" } }
   },
   "notes": { "callNight": "밤에만", "callUsed": "오늘은 이미 걸었다" }

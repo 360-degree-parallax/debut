@@ -65,7 +65,7 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
           {s && !info && <TomorrowPreview s={s} />}
           <p>새로 시작할 수 있는 주　{Math.floor(st.value/VR.weekCost)}주</p>
           <p>활력은 기본 {VR.cap}개, 골드 패스는 {VR.passCap}개까지 충전돼요. 진행 중인 주는 활력이 없어도 이어갈 수 있어요.</p>
-          <p>매니저 기력은 업무에, 멤버 체력은 연습과 활동에 쓰여요.</p>
+          <p>멤버 체력은 연습과 활동에 쓰여요.</p>
           <p>첫 주는 무료예요. 이후 새 주를 시작할 때만 활력 {VR.weekCost}개를 써요.</p>
           <p class="muted small">매일 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 기본 {VR.cap/2}, 골드는 {VR.passCap/2}씩 자동으로 채워져요.</p>
           <button class="ghost" onClick={() => { onClose(); requestMePage('shop'); }}>{shopUi.bar.shopLink}</button>

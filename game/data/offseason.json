@@ -8,12 +8,9 @@
       "branch": "personal",
       "name": "휴식",
       "slots": 1,
-      "energy": 0,
       "target": "none",
       "desc": "하루 푹 쉰다. 성장 기회는 없다.",
-      "effects": {
-        "me.energy": 25
-      },
+      "effects": {},
       "text": {
         "success": "전화를 꺼 두고 하루 쉬었다.",
         "fail": "쉬었다."
@@ -24,12 +21,9 @@
       "branch": "personal",
       "name": "가족 · 친구 만나기",
       "slots": 1,
-      "energy": 0,
       "target": "none",
       "desc": "오랜만에 사람을 만나 숨을 돌린다.",
-      "effects": {
-        "me.energy": 15
-      },
+      "effects": {},
       "text": {
         "success": "오랜만에 편한 사람들과 밥을 먹었다.",
         "fail": "잠깐 얼굴만 보고 왔다."
@@ -40,7 +34,6 @@
       "branch": "personal",
       "name": "미디어 교육",
       "slots": 1,
-      "energy": 10,
       "target": "none",
       "desc": "인터뷰 · 기자 응대를 배운다. 교육비는 개인 돈 기능 전이라 받지 않음(시험).",
       "effects": {},
@@ -57,7 +50,6 @@
       "branch": "personal",
       "name": "건강 관리 교육",
       "slots": 1,
-      "energy": 10,
       "target": "none",
       "desc": "멤버 컨디션 관리를 배운다.",
       "effects": {},
@@ -74,7 +66,6 @@
       "branch": "personal",
       "name": "트레이닝 참관",
       "slots": 1,
-      "energy": 10,
       "target": "none",
       "desc": "트레이너 수업을 옆에서 보고 배운다.",
       "effects": {},
@@ -91,7 +82,6 @@
       "branch": "personal",
       "name": "협상 집중 과정(긴 교육)",
       "slots": 2,
-      "energy": 20,
       "target": "none",
       "desc": "이틀짜리 과정. 연속 이틀이 필요하다.",
       "effects": {},
@@ -108,7 +98,6 @@
       "branch": "personal",
       "name": "업계 모임",
       "slots": 1,
-      "energy": 12,
       "target": "none",
       "desc": "다른 회사 사람들과 얼굴을 튼다.",
       "check": {
@@ -117,9 +106,7 @@
         "mod": 0
       },
       "success": {},
-      "fail": {
-        "me.energy": -5
-      },
+      "fail": {},
       "text": {
         "success": "명함 몇 장과 좋은 인상을 남겼다.",
         "fail": "어색하게 구석에 있다가 나왔다."
@@ -130,7 +117,6 @@
       "branch": "personal",
       "name": "운전·동선 연수",
       "slots": 1,
-      "energy": 8,
       "target": "none",
       "desc": "방송국 입구부터 대기실까지, 멤버를 어디서 만나 어디로 보낼지 실습한다.",
       "effects": {},
@@ -147,7 +133,6 @@
       "branch": "personal",
       "name": "심리 상담 강좌",
       "slots": 1,
-      "energy": 6,
       "target": "none",
       "desc": "말이 줄거나 일정이 버거워 보일 때 무엇부터 물어볼지 상담 사례를 듣는다.",
       "effects": {},
@@ -164,7 +149,6 @@
       "branch": "personal",
       "name": "보컬·안무 이론",
       "slots": 2,
-      "energy": 12,
       "target": "none",
       "desc": "같은 후렴을 다른 테이크로 보고, 보컬과 동선 중 어디부터 짚을지 메모한다.",
       "effects": {},
@@ -182,7 +166,6 @@
       "branch": "personal",
       "name": "외국어 강좌",
       "slots": 2,
-      "energy": 10,
       "target": "none",
       "desc": "해외 행사에서 자주 묻는 질문과 일정이 바뀌었을 때 쓸 말을 연습한다.",
       "effects": {},
@@ -199,12 +182,9 @@
       "branch": "personal",
       "name": "전시·공연 관람",
       "slots": 1,
-      "energy": 0,
       "target": "none",
       "desc": "공연이나 전시를 보고 온다. 다음에 같이 보러 가고 싶은 장면만 하나 적어 둔다.",
-      "effects": {
-        "me.energy": 5
-      },
+      "effects": {},
       "xp": {
         "plan": 1
       },
@@ -218,7 +198,6 @@
       "branch": "personal",
       "name": "자율 공부",
       "slots": 1,
-      "energy": 5,
       "target": "none",
       "desc": "자꾸 찾게 되는 업무 자료를 모아 다음 현장에서 꺼내 볼 메모로 정리한다.",
       "effects": {},
@@ -235,7 +214,6 @@
       "branch": "social",
       "name": "식사",
       "slots": 1,
-      "energy": 8,
       "target": "member",
       "desc": "한 명과 밥을 먹으며 이야기를 듣는다.",
       "check": {
@@ -260,7 +238,6 @@
       "branch": "social",
       "name": "산책하며 듣기",
       "slots": 1,
-      "energy": 6,
       "target": "member",
       "desc": "걸으면서 요즘 고민을 듣는다.",
       "check": {
@@ -286,7 +263,6 @@
       "branch": "social",
       "name": "약속 지키기",
       "slots": 1,
-      "energy": 5,
       "target": "member",
       "desc": "전에 해 주기로 한 것을 챙긴다.",
       "effects": {
@@ -303,7 +279,6 @@
       "branch": "social",
       "name": "두 사람 사이 중재",
       "slots": 1,
-      "energy": 12,
       "target": "pair",
       "desc": "부딪친 두 사람의 이야기를 같이 듣는다.",
       "check": {
@@ -329,7 +304,6 @@
       "branch": "social",
       "name": "둘의 합동 취미",
       "slots": 1,
-      "energy": 6,
       "target": "pair",
       "desc": "둘이 고른 취미에 시간을 내준다. 연습 목표나 촬영은 잡아 두지 않는다.",
       "check": {
@@ -351,7 +325,6 @@
       "branch": "social",
       "name": "공정한 미니 대결",
       "slots": 1,
-      "energy": 6,
       "target": "pair",
       "desc": "같은 기준으로 짧게 한 번씩 해 본다. 끝나면 서로 잘된 부분을 하나씩 말한다.",
       "check": {
@@ -373,7 +346,6 @@
       "branch": "romance",
       "name": "데이트",
       "slots": 1,
-      "energy": 10,
       "target": "heart",
       "desc": "하트 대상과 서로 뜻이 맞을 때만. 대상이 정해지지 않으면 잠김.",
       "effects": {},
@@ -387,7 +359,6 @@
       "branch": "romance",
       "name": "관계에 대한 대화",
       "slots": 1,
-      "energy": 8,
       "target": "heart",
       "desc": "서로 마음을 확인한다. 거절도 존중한다.",
       "effects": {},
@@ -401,7 +372,6 @@
       "branch": "company",
       "name": "대표 보고",
       "slots": 1,
-      "energy": 8,
       "target": "none",
       "desc": "그룹 근황과 다음 계획을 보고한다.",
       "check": {
@@ -425,7 +395,6 @@
       "branch": "company",
       "name": "예산 검토",
       "slots": 1,
-      "energy": 10,
       "target": "none",
       "desc": "다음 분기 예산을 맞춰 본다.",
       "check": {
@@ -448,7 +417,6 @@
       "branch": "company",
       "name": "컴백 회의",
       "slots": 1,
-      "energy": 10,
       "target": "none",
       "desc": "다음 앨범 방향을 회사와 맞춘다.",
       "check": {
@@ -473,7 +441,6 @@
       "branch": "company",
       "name": "외부 협상",
       "slots": 2,
-      "energy": 18,
       "target": "none",
       "desc": "광고 · 행사 조건을 협상한다. 연속 이틀이 필요하다.",
       "check": {
@@ -498,7 +465,6 @@
       "branch": "company",
       "name": "홍보사·방송국 미팅",
       "slots": 1,
-      "energy": 9,
       "target": "none",
       "desc": "외부 담당자에게 팀을 소개하고, 다음에 어느 자리로 연락할 수 있을지 알아본다.",
       "check": {
@@ -682,8 +648,7 @@
           "id": "fact",
           "label": "사실부터 확인한다",
           "effects": {
-            "group.opinion": 1,
-            "me.energy": -5
+            "group.opinion": 1
           },
           "reply": null
         },
@@ -714,50 +679,6 @@
       ]
     },
     {
-      "id": "OFF-EVT-05",
-      "title": "매니저 번아웃",
-      "channel": "system",
-      "major": false,
-      "target": "none",
-      "when": {
-        "energyMax": 24
-      },
-      "p": 0,
-      "hard": true,
-      "text": "몸이 무겁다. 이대로면 일을 그르칠 것 같다.",
-      "default": {
-        "fixed": "rest"
-      },
-      "options": [
-        {
-          "id": "delegate",
-          "label": "일을 나눠 맡긴다",
-          "effects": {
-            "me.energy": 10,
-            "co.trust": -1
-          },
-          "reply": null
-        },
-        {
-          "id": "rest",
-          "label": "하루 쉰다",
-          "effects": {
-            "me.energy": 20
-          },
-          "reply": null
-        },
-        {
-          "id": "push",
-          "label": "버틴다",
-          "effects": {
-            "me.energy": -5,
-            "co.trust": 1
-          },
-          "reply": null
-        }
-      ]
-    },
-    {
       "id": "OFF-EVT-06",
       "title": "업계 모임의 섭외 힌트",
       "channel": "mail",
@@ -776,7 +697,6 @@
           "id": "follow",
           "label": "바로 연락한다",
           "effects": {
-            "me.energy": -5,
             "group.popularity": 1
           },
           "reply": null
@@ -850,8 +770,7 @@
           "id": "apart",
           "label": "따로따로 듣는다",
           "effects": {
-            "pair.crack": -2,
-            "me.energy": -5
+            "pair.crack": -2
           },
           "reply": null
         },
@@ -1119,8 +1038,7 @@
           "id": "review",
           "label": "조건부터 살펴본다",
           "effects": {
-            "m.loyal": 1,
-            "me.energy": -8
+            "m.loyal": 1
           },
           "reply": null
         },

@@ -83,7 +83,7 @@ it('현행 두 칸과 같은 그룹 연습 두 번이면 경험·피로·잔액�
  for(let n=0;n<20&&a.phase==='running';n++){for(const i of a.incidents)i.status='done';if(a.chat)a.chat.call=null;act.finishAll(a)}
  play(b,w);
  expect(b.members.map(m=>[m.skills,m.state])).toEqual(a.members.map(m=>[m.skills,m.state]));
- expect(b.company.balance).toBe(a.company.balance);expect(b.manager.energy).toBe(a.manager.energy);
+ expect(b.company.balance).toBe(a.company.balance);expect(b.manager).toEqual(a.manager);
 });
 it('개인 시간은 별도 기록한다. 단체 연습 성장치를 두 번 주지 않는다',()=>{
  const s=setup(),w=draft(s,R);w.jobs=[solo];w.duties.T01='rest';const before=structuredClone(s.members.find(m=>m.id==='T01')!.skills);
@@ -262,7 +262,7 @@ for(const goal of [0,1,2,3])it('특기 선택 조건과 저장 복귀 · '+goal,
    m.state.stamina=3;expect(answerCheckIn(s,R,'special')).toBe(false);m.state.stamina=100;
  }
  if(goal===2){
-   s.manager.energy=0;expect(answerCheckIn(s,R,'special')).toBe(false);s.manager.energy=100;
+   expect(specialOption(s,R).enough).toBe(true); // 기력 조건 없음(폐지): 막는 것은 현장 일정이 잡혀 있는지뿐
    s.queue.push({...practice,uid:'future',task:'field_shoot'});
    expect(answerCheckIn(s,R,'special')).toBe(false);s.queue.pop();
  }

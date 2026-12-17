@@ -28,13 +28,13 @@ describe('stampOf: 소식 시각 글', () => {
 });
 
 describe('resView: 윗줄 재화는 실제 상태', () => {
-  it('팬 · 자금 · 기력이 상태 값 그대로', () => {
+  it('팬 · 자금이 상태 값 그대로, 기력 칸 없음', () => {
     const s = setup(7);
-    s.group.fandom = 1234.6; s.company.balance = 5_000_000; s.manager.energy = 61.4;
+    s.group.fandom = 1234.6; s.company.balance = 5_000_000;
     const r = resView(s, R);
     expect(r.fans).toBe(1235);
     expect(r.balance).toBe(5_000_000);
-    expect(r.energy).toBe(61);
+    expect('energy' in r).toBe(false);
   });
 });
 

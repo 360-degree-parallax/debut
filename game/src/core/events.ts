@@ -19,7 +19,7 @@ export type Delta =
   | { kind: 'state'; member: string; stat: 'stamina' | 'mental' | 'motivation'; by: number }
   | { kind: 'group'; key: 'popularity' | 'fandom' | 'opinion'; by: number }
   | { kind: 'company'; key: 'balance' | 'trust'; by: number; cat?: string } // cat = 장부 분류(없으면 사건 종류로)
-  | { kind: 'manager'; key: 'energy' | 'conscience'; by: number }
+  | { kind: 'manager'; key: 'conscience'; by: number }
   | { kind: 'xp'; skill: string; by: number };
 
 /** 접점: 그 축에 의미 있는 경험이 있었음(자연 변동 시계를 되돌림). */

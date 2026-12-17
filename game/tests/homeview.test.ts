@@ -43,11 +43,12 @@ describe('표정', () => {
 });
 
 describe('카드 미리보기 한 줄', () => {
-  it('연습 카드: 실력 범위 · 기력 · 숨김 값 이름 없음', () => {
+  it('연습 카드: 실력 범위 · 숨김 값 이름 없음, 기력 줄 없음', () => {
     const st = fresh();
     const pv = previewOrder(st, { task: 'train_solo', approach: TASKS.find((t) => t.id === 'train_solo')!.approaches[0]!.id, members: [st.members[0]!.id] }, R)!;
     const line = valueLine(pv, R, W)!;
-    expect(line).toMatch(/^실력 \+\d+~\d+ · 기력 −\d+/);
+    expect(line).toMatch(/^실력 \+\d+~\d+/);
+    expect(line).not.toMatch(/기력/);
     expect(line).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|%/);
   });
   it('모든 업무 · 방식의 줄에 숨김 값 · 확률이 없음', () => {

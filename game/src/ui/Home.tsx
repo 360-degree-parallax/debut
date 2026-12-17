@@ -159,7 +159,7 @@ export function TeamResources({s,res,back,company,members,manager}:{s:GameState;
         <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
         <div>행동력 <VigorChip/></div>
         <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button>
-        <button onClick={manager}>매니저 기력 ›<b>{Math.round(res.energy)}</b></button>
+        <button onClick={manager}>매니저 역량 ›</button>
       </div>
       <button onClick={members}>멤버 실력　›</button>
       <StatusBand s={s}/>

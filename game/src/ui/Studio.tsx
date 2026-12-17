@@ -28,7 +28,7 @@ import {ForecastTag} from './Signpost';
 import {SUPPORT_TEXT,lessonOver,programsFor} from '../core/hand';
 import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
-import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,energyCost,independent,issue,jobCost,dropToFit,dropText,FIT_ERROR,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
+import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,independent,issue,jobCost,dropToFit,dropText,FIT_ERROR,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
 import {portraitUrl} from './Face';
 import {performance as scheduleMove,performanceNames} from './studioPerformance';
@@ -124,7 +124,7 @@ export function StudioCall({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string
     <button disabled={!opt.open} onClick={()=>run(x=>answerCheckIn(x,R,'special'))}>
       {t.special}<span class="st-reward">{t.benefit}{opt.cost?' −'+opt.cost:''}</span>
       <small>{opt.open?'가능':'잠김'} · {opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}
-      {!opt.enough&&(s.studio!.goal===2?' · 기력 부족':' · 체력 부족')} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small>
+      {!opt.enough&&' · 체력 부족'} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small>
     </button>
   </section></div>
 }
@@ -171,10 +171,10 @@ export function StudioLog({s}:{s:GameState}){
     {w.archive.map(x=><p>{x}</p>)}
   </details></>
 }
-/** 오늘 남은 분 · 기력 변화 · 예약 비용 한 줄(홈 맨 위 「오늘 브리핑」 카드 안, U1). 옛 위치는 장면 위 한 줄이었음. */
+/** 오늘 남은 분 · 예약 비용 한 줄(홈 맨 위 「오늘 브리핑」 카드 안, U1). 옛 위치는 장면 위 한 줄이었음. */
 export function StudioMeter({s}:{s:GameState}){
   const w=draft(s,R),jobs=w.jobs,cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
-  return <p class="tb-meter" data-studio-meter><b>오늘 · {capacity(s,R)-(timetable(jobs,R).at(-1)?.end??0)}분 남음</b><span>기력 {Math.floor(s.manager.energy)} → {Math.max(0,Math.floor(s.manager.energy)-energyCost(s,jobs,R))} {cost>0?'· '+money(cost):''}</span></p>
+  return <p class="tb-meter" data-studio-meter><b>오늘 · {capacity(s,R)-(timetable(jobs,R).at(-1)?.end??0)}분 남음</b><span>{cost>0?'예약 비용 '+money(cost):''}</span></p>
 }
 export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:requestStart,finishEdit}:{initialDay?:number;initialIndex?:number;review?:()=>void;finishEdit?:()=>void;initialHalf?:"am"|"pm";s:GameState;run:Run;onPick:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
@@ -246,7 +246,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
     </details>}
     {reviewFriday?.reason&&<small>오후 추가 불가 · {reviewFriday.reason}</small>}
     {friday&&<div class="st-box"><b>오늘 오후 · {w.goal===0?'합동 영상 재촬영':taskDef(friday.at(-1)!.task)?.name}</b>
-      {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 기력 {energyCost(s,friday.slice(-1),R)} · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
+      {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
     </>}
@@ -283,7 +283,6 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
     {drop>=0&&jobs[drop]&&<LossBox day={d} candidate={removal} s={s} w={w} from={jobs[drop]!} to={null} mode="remove" onKeep={()=>setDrop(-1)} onGo={()=>{put({...w,jobs:jobs.filter((_,n)=>n!==drop)});setDrop(-1)}}/>}
     {independent(w,R)&&<small>스스로 맞춰 보는 날엔 남은 멤버가 안무를 연습해요. 직접 정한 일정이 우선이에요.</small>}
     {jobs.some(j=>(taskFamiliarity(s,j.task,j.members,R,j.approach)?.mult??1)<1)&&<small>반복 패널티 · 같은 연습이 이어져서 평소보다 덜 늘어요.</small>}
-    {energyCost(s,jobs,R)>s.manager.energy&&<small>기력이 부족해요. 뒤에 잡은 일은 힘에 부칠 수 있어요.</small>}
     {notice&&!joint&&<small role="alert">{notice}</small>}
     {(joint||need||(d===3&&route(w)===0))&&<button class="st-go" disabled={!!notice||!!edit} onClick={() => practice ? setShowPractice(true) : (requestStart??startDay)()}>오늘 일정 시작　→</button>}
     {error&&<p role="alert">{error}</p>}

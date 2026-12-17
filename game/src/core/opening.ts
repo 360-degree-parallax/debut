@@ -393,7 +393,7 @@ export function minutesLeft(st: GameState, R: Rules): number {
   return R.workdayMinutes - (st.minute - R.dayStartMinute) - queued;
 }
 
-export type CastBlock = '닫힘' | '단계' | '시간' | '기력' | '잔고' | '기술' | '후보 없음' | '빈자리 없음' | '오늘 후보';
+export type CastBlock = '닫힘' | '단계' | '시간' | '잔고' | '기술' | '후보 없음' | '빈자리 없음' | '오늘 후보';
 
 /** 길을 지금 쓸 수 있나. null이면 가능. */
 /** 캐스팅 단계: 연습생기, 또는 데뷔 뒤 탈퇴로 빈자리가 생겼을 때(DEC-093, life.refill). */
@@ -412,13 +412,11 @@ export function routeBlock(st: GameState, route: CastRoute, R: Rules): CastBlock
   if (route === 'audition') {
     if (st.minute !== R.dayStartMinute || st.queue.length > 0) return '시간'; // 하루를 통째로
     if (st.company.balance < C.audition.fee) return '잔고';
-    if (st.manager.energy < C.audition.energy) return '기력';
     return null;
   }
   if (route === 'released' && !meetsNeed(st, C.released.need, R)) return '기술';
   const def = route === 'street' ? C.street : C.released;
   if (left < def.minutes) return '시간';
-  if (st.manager.energy < def.energy) return '기력';
   if (route === 'street' && st.company.balance < C.street.cost) return '잔고';
   return null;
 }
@@ -449,7 +447,6 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   const C = R.opening;
   if (route === 'street') {
     st.minute += C.street.minutes;
-    st.manager.energy = clamp(st.manager.energy - C.street.energy);
     noteMoney(st, -C.street.cost, '거리 캐스팅', 'casting');
     st.company.balance -= C.street.cost;
     st.manager.xp.scout = (st.manager.xp.scout ?? 0) + C.street.scoutXp;
@@ -457,7 +454,6 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   }
   if (route === 'released') {
     st.minute += C.released.minutes;
-    st.manager.energy = clamp(st.manager.energy - C.released.energy);
     st.manager.xp.network = (st.manager.xp.network ?? 0) + C.released.networkXp;
     return draw(st, route, 1, R, F);
   }
@@ -465,7 +461,6 @@ export function castRoute(st: GameState, route: CastRoute, R: Rules, F: Fixture)
   const n = withRng(st, (rng) => rng.int(C.audition.count[0], C.audition.count[1]));
   noteMoney(st, -C.audition.fee, '오디션', 'casting');
     st.company.balance -= C.audition.fee;
-  st.manager.energy = clamp(st.manager.energy - C.audition.energy);
   st.manager.xp.scout = (st.manager.xp.scout ?? 0) + C.audition.scoutXp;
   st.queue = [];
   st.minute = R.dayStartMinute + R.workdayMinutes;
@@ -528,7 +523,7 @@ export function castSeen(c: Candidate): Seen {
 export const castQuestionsLeft = (c: Candidate, R: Rules): number => Math.max(0, (R.opening.castQuestions[c.route] ?? 0) - (c.asked?.length ?? 0));
 
 export type CastAskBlock = '없는 후보' | '없는 질문' | '질문권' | '이미 물음';
-/** 보충 후보에게 면접 질문 하나(길마다 몇 번만). 시간 · 기력은 안 씀(만난 자리에서 묻는 것). */
+/** 보충 후보에게 면접 질문 하나(길마다 몇 번만). 시간은 안 씀(만난 자리에서 묻는 것). */
 export function askCandidate(st: GameState, id: string, qId: string, R: Rules): CastAskBlock | null {
   const c = st.opening?.offers.find((x) => x.member.id === id);
   if (!c) return '없는 후보';

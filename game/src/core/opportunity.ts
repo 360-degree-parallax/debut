@@ -19,6 +19,5 @@ export function boostOpportunity(s:GameState,r:TaskResult,R:Rules){
     const focus=g!==0||(d.member===lead(0)&&d.kind==='skill'&&d.skill==='stage');
     d.by*=c.special&&focus?cfg.specialRate:cfg.eventRate;
   }
-  if(c.special&&g===2)ds.push({kind:'manager',key:'energy',by:-cfg.specialEnergy});
   if(c.special&&g===3)ds.push({kind:'state',member:lead(3),stat:'stamina',by:-cfg.specialStamina});
 }

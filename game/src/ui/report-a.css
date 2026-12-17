@@ -173,11 +173,11 @@
  & >.ws {gap:6px}
  & >.ws>.ws-row:first-child {position:sticky;top:0;background:var(--t-bg);z-index:6}
  & .pr-card {background:white;border-color:var(--ra-line);color:var(--ra-ink);padding:8px 10px}
- & :is(.pr-member,.pr-heading,.pr-energy) {border-color:var(--ra-line)}
+ & :is(.pr-member,.pr-heading) {border-color:var(--ra-line)}
  & .pr-member summary {min-height:44px;padding:3px 0}
  & .pr-face {width:32px;height:32px}
  & .pr-face>img {inset:0;width:100%;height:100%;object-fit:cover}
- & :is(.pr-stat,.pr-observe,.pr-observe b,.pr-grid,.pr-energy,.pr-next) {color:var(--ra-dim)}
+ & :is(.pr-stat,.pr-observe,.pr-observe b,.pr-grid,.pr-next) {color:var(--ra-dim)}
  & :is(.pr-stat b,.pr-grid strong,.pr-grid b) {color:var(--ra-ink)}
  & .pr-list button[aria-expanded=true] {background:var(--ra-wash)}
 }

@@ -36,7 +36,7 @@ export function pressOnIncident(st: GameState, R: Rules, inc: Incident, optId: s
     const byMoney = st.company.balance >= C.cost;
     const deltas: Delta[] = byMoney
       ? [{ kind: 'company', key: 'balance', by: -C.cost, cat: '기사 대응' }]
-      : [{ kind: 'company', key: 'trust', by: C.trust }, { kind: 'manager', key: 'energy', by: C.energy }];
+      : [{ kind: 'company', key: 'trust', by: C.trust }];
     // 「나를 지운 회사」: 기사에 걸린 멤버 가드 ↑(멤버가 없으면 모두 조금)
     const who = mem.length ? mem : st.members.map((m) => m.id);
     const g = mem.length ? C.guard : C.guard / 2;

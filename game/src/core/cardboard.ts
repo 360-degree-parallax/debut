@@ -49,13 +49,13 @@ export interface BigGain { label: string; value: string; /** 숫자 없이 방�
 const n1 = (v: number) => `${Math.round(v * 10) / 10}`;
 /**
  * 카드에서 가장 크게 오르는 공개 값 하나. 실력(growRange) 우선, 없으면 보이는 지표(인기 · 팬덤 · 신임 · 체력 …) 중 가장 큰 쪽, 없으면 돈, 그래도 없으면 null.
- * 기력 · 관계 · 확률은 안 넣음. names = 효과 키 → 화면 이름.
+ * 관계 · 확률은 안 넣음. names = 효과 키 → 화면 이름.
  */
 export function bigGain(pv: TaskPreview | null, R: Rules, words: { skill: string }, names: Record<string, string>): BigGain | null {
   if (!pv) return null;
   const gr = growRange(pv.task, pv.approach, R);
   if (gr) return { label: words.skill, value: `+${gr[0] === gr[1] ? gr[0] : `${gr[0]}~${gr[1]}`}`, dir: false };
-  const ups = pv.effects.filter((e) => e.key !== 'energy' && e.key !== 'balance' && e.hi > 0);
+  const ups = pv.effects.filter((e) => e.key !== 'balance' && e.hi > 0);
   ups.sort((a, b) => Number(b.exact) - Number(a.exact) || b.hi - a.hi);
   const top = ups[0];
   if (top) {

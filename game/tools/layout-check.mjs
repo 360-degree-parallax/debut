@@ -683,7 +683,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
-      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 기력']]) {
+      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 예약 비용']]) {
         if (!(await page.locator(sel).count())) errs.push(`TEAM 재화와 능력치: ${nm}이 없음`);
       }
       await closeRes(page);

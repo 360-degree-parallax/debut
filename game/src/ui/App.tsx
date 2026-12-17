@@ -567,7 +567,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {hint && <p>{hint.lines.find(l=>l.id===pending)?.text}</p>}
           {hint && pending==='cover' && <p>{hint.money
             ? '회사 잔고 '+(s.company.balance/10000).toLocaleString('ko-KR')+'만 원 → '+((s.company.balance-hint.cost)/10000).toLocaleString('ko-KR')+'만 원'
-            : '회사 잔고가 부족해 인맥을 씁니다. 회사 신임과 매니저 기력이 줄어듭니다.'}</p>}
+            : '회사 잔고가 부족해 인맥을 씁니다. 회사 신임이 줄어듭니다.'}</p>}
           <Fx text={optionHint(s,selected,inc.members,R)} />
           <div><button onClick={()=>setPending(undefined)}>다시 선택</button>
           <button disabled={!optionOpen(s,selected,R)} onClick={()=>choose(inc,selected.id)}>대응 확정</button></div>
@@ -747,7 +747,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
         {TASKS.filter((x) => x.area === area).map((x) => (
           <button key={x.id} class={`task ${x.id === taskId ? 'on' : ''}`} onClick={() => chooseTask(x)}>
             <b>{x.name}</b>
-            <span class="muted small"><Dur min={x.minutes} /> · {x.arity ? <>멤버 <Num value={x.arity} unit="명" /></> : '멤버 없이'} · {SKILL_NAME[x.skill]} <Num value={skillLevel(s, x.skill, R)} unit="단계" /> · 기력 <Num value={x.energy} /></span>
+            <span class="muted small"><Dur min={x.minutes} /> · {x.arity ? <>멤버 <Num value={x.arity} unit="명" /></> : '멤버 없이'} · {SKILL_NAME[x.skill]} <Num value={skillLevel(s, x.skill, R)} unit="단계" /></span>
           </button>
         ))}
       </div>
@@ -778,7 +778,7 @@ function Planner({ s, run }: { s: GameState; run: Run }) {
         })}
       </div>}
       <p class="hint">
-        {!appr ? '방식을 고르세요. 성공 가능성은 내 기술 단계 · 자질 · 기력 · 멤버와의 사이로 정해진다.'
+        {!appr ? '방식을 고르세요. 성공 가능성은 내 기술 단계 · 자질 · 멤버와의 사이로 정해진다.'
           : pick.length < t.arity ? `멤버를 ${t.arity - pick.length}명 더 고르세요.`
             : `${t.name}${apprOpen ? ' · ' + appr.label : ''}${pick.length ? ' — ' + pick.map((id) => nameOf(s, id)).join(' · ') : ''}. 「큐에 넣기」를 누르세요.`}
       </p>

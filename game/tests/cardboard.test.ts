@@ -7,7 +7,7 @@ import tasks from '../data/tasks.json';
 import type { TaskPreview } from '../src/core/tasks';
 
 const pv = (over: Partial<TaskPreview>): TaskPreview => ({
-  task: 'care_talk', approach: 'x', name: '', approachLabel: '', open: true, need: null, check: true, chance: 50, skill: null, energy: 0, minutes: 60,
+  task: 'care_talk', approach: 'x', name: '', approachLabel: '', open: true, need: null, check: true, chance: 50, skill: null, minutes: 60,
   grows: [], effects: [], bond: false, risk: false, familiar: null, ...over,
 });
 
@@ -71,13 +71,12 @@ describe('가장 크게 오르는 공개 값', () => {
     const p = pv({ effects: [
       { key: 'trust', who: 'company', lo: 1, hi: 2, exact: true },
       { key: 'popularity', who: 'group', lo: 3, hi: 6, exact: true },
-      { key: 'energy', who: 'me', lo: -3, hi: -3, exact: true },
     ] });
     expect(bigGain(p, R, W, N)).toEqual({ label: '인기', value: '+3~6', dir: false });
     expect(bigGain(pv({ effects: [{ key: 'popularity', who: 'group', lo: -1, hi: 4, exact: false }] }), R, W, N)).toEqual({ label: '인기', value: '↑', dir: true });
   });
-  it('기력만 드는 업무 · 미리 보기 없음은 null, 돈은 마지막 차례', () => {
-    expect(bigGain(pv({ effects: [{ key: 'energy', who: 'me', lo: -3, hi: -3, exact: true }] }), R, W, N)).toBeNull();
+  it('오르는 값이 없는 업무 · 미리 보기 없음은 null, 돈은 마지막 차례', () => {
+    expect(bigGain(pv({ effects: [{ key: 'stamina', who: 'member', lo: -3, hi: -3, exact: true }] }), R, W, N)).toBeNull();
     expect(bigGain(null, R, W, N)).toBeNull();
     expect(bigGain(pv({ effects: [{ key: 'balance', who: 'company', lo: 100000, hi: 300000, exact: true }] }), R, W, { balance: '잔고' })?.value).toBe('+30만');
   });

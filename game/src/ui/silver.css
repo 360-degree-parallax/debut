@@ -16,8 +16,6 @@
 header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-line); }
 .sbar .sb-dday { clip-path: none; background: transparent; border: 1px solid var(--t-line-strong); color: var(--t-text); }
 .sbar .sb-dday b { color: var(--t-text); }
-.sb-energy i { transform: none; border-radius: 1px; }
-.sb-energy i.on { background: var(--t-text-2); }
 .wrap.app .mtabs { background: var(--t-bg); }
 .mtabs button { border-radius: 0; font-weight: var(--fw-medium); letter-spacing: .02em; }
 .mtabs button.on { background: transparent; color: var(--t-text); font-weight: var(--fw-bold); box-shadow: inset 0 2px 0 var(--t-text); }
@@ -194,8 +192,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
   .sbar .sb-cell { padding: 2px 4px; gap: 3px; font-size: clamp(10px, 3vw, 12px); flex: 0 1 auto; min-width: 0; }
   .sbar .sb-dday { padding: 2px 5px; margin-right: 3px; }
   .sbar .pxi { margin-right: 2px; }
-  .sb-energy { gap: 1px; }
-  .sb-energy i { width: 4px; }
 }
 @media (max-width: 359px) { .sbar .sb-cell .pxi { display: none; } }
 

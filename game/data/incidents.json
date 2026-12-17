@@ -10,7 +10,7 @@
       "default": { "by": "grit", "high": "endure", "low": "rest" },
       "options": [
         { "id": "rest", "label": "오늘은 쉬어", "effects": { "m.stamina": 18, "m.rapport": 1.5, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "감사해요. 푹 쉴게요" },
-        { "id": "clinic", "label": "병원 같이 가자", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 15, "m.chemi": 2, "me.energy": -8, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 6, "me.energy": -8 }, "reply": "네, 같이 가 주시면 좋겠어요" },
+        { "id": "clinic", "label": "병원 같이 가자", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 15, "m.chemi": 2, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 6 }, "reply": "네, 같이 가 주시면 좋겠어요" },
         { "id": "endure", "label": "조금만 버텨 보자", "effects": { "m.stamina": -8, "m.mental": -4, "m.guard": 3, "me.conscience": -2, "group.popularity": 0.5 }, "reply": "알겠어요" }
       ]
     },
@@ -20,7 +20,7 @@
       "text": "자요? 그냥요. 잠이 안 와서요",
       "default": { "fixed": "ignore" },
       "options": [
-        { "id": "call", "label": "전화한다", "check": { "skill": "mind", "apt": "feel", "mod": 5 }, "success": { "m.mental": 10, "m.chemi": 3, "me.energy": -8, "mem:고민_공감:2": 1 }, "fail": { "m.mental": 3, "me.energy": -8 }, "reply": "목소리 들으니까 좀 낫네요" },
+        { "id": "call", "label": "전화한다", "check": { "skill": "mind", "apt": "feel", "mod": 5 }, "success": { "m.mental": 10, "m.chemi": 3, "mem:고민_공감:2": 1 }, "fail": { "m.mental": 3 }, "reply": "목소리 들으니까 좀 낫네요" },
         { "id": "tomorrow", "label": "내일 얘기하자", "effects": { "m.mental": -2, "m.chemi": 0.5 }, "reply": "네 내일 봬요" },
         { "id": "ignore", "label": "읽고 답하지 않는다", "effects": { "m.mental": -5, "m.guard": 2, "mem:감정_무시:1": 1 }, "reply": null }
       ]
@@ -31,7 +31,7 @@
       "text": "트레이너: {이름} 씨가 이번 주 연습에 자꾸 늦거나 빠졌습니다. 확인 부탁드립니다.",
       "default": { "fixed": "ignore" },
       "options": [
-        { "id": "ask", "label": "따로 불러 이유를 묻는다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.motivation": 12, "m.rapport": 1.5, "me.energy": -4 }, "fail": { "m.motivation": 3, "m.guard": 1, "me.energy": -4 }, "reply": "사실 요즘 좀 지쳤어요" },
+        { "id": "ask", "label": "따로 불러 이유를 묻는다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.motivation": 12, "m.rapport": 1.5 }, "fail": { "m.motivation": 3, "m.guard": 1 }, "reply": "사실 요즘 좀 지쳤어요" },
         { "id": "penalty", "label": "벌점을 준다", "effects": { "m.motivation": -4, "m.guard": 3, "co.trust": 1, "mem:공개_질책:2": 1 }, "reply": "죄송합니다" },
         { "id": "ignore", "label": "모른 척한다", "effects": { "m.motivation": -3 }, "reply": null }
       ]
@@ -42,7 +42,7 @@
       "text": "매니저님, 내일 일정 회사에서 정한 거 맞아요? 근거 자료 받을 수 있을까요",
       "default": { "fixed": "brush" },
       "options": [
-        { "id": "send", "label": "자료를 보내 준다", "effects": { "m.guard": -3, "m.rapport": 1, "me.energy": -3 }, "reply": "확인했습니다" },
+        { "id": "send", "label": "자료를 보내 준다", "effects": { "m.guard": -3, "m.rapport": 1 }, "reply": "확인했습니다" },
         { "id": "brush", "label": "그냥 하라고 한다", "effects": { "m.guard": 3, "m.rapport": -1, "mem:회사편_들음:2:u": 1 }, "reply": "네." }
       ]
     },
@@ -52,8 +52,8 @@
       "text": "매니저님 이번 달 정산 언제 나와요? 저희 아직 마이너스예요?",
       "default": { "fixed": "company" },
       "options": [
-        { "id": "explain", "label": "구조를 설명해 준다", "effects": { "m.rapport": 1, "m.guard": -1, "me.energy": -3 }, "reply": "아 그렇구나… 알겠어요" },
-        { "id": "audit", "label": "내역을 같이 대조한다", "need": { "negotiate": 1 }, "check": { "skill": "negotiate", "apt": "head", "mod": 10 }, "success": { "m.loyal": 2, "m.rapport": 2, "m.guard": -2, "mem:약속_이행:2": 1 }, "fail": { "m.rapport": 0.5, "me.energy": -5 }, "reply": "같이 봐 주셔서 고마워요" },
+        { "id": "explain", "label": "구조를 설명해 준다", "effects": { "m.rapport": 1, "m.guard": -1 }, "reply": "아 그렇구나… 알겠어요" },
+        { "id": "audit", "label": "내역을 같이 대조한다", "need": { "negotiate": 1 }, "check": { "skill": "negotiate", "apt": "head", "mod": 10 }, "success": { "m.loyal": 2, "m.rapport": 2, "m.guard": -2, "mem:약속_이행:2": 1 }, "fail": { "m.rapport": 0.5 }, "reply": "같이 봐 주셔서 고마워요" },
         { "id": "company", "label": "회사에 물어보라고 한다", "effects": { "m.guard": 2, "m.loyal": -1 }, "reply": "네…" }
       ]
     },
@@ -64,7 +64,7 @@
       "default": { "by": "grit", "high": "leave", "low": "send_home" },
       "options": [
         { "id": "send_home", "label": "들어가서 재운다", "effects": { "m.stamina": 6, "m.motivation": -4, "m.rapport": 0.5 }, "reply": "조금만 더 하고 싶었는데… 들어갈게요" },
-        { "id": "coach", "label": "한 시간만 같이 봐 준다", "check": { "skill": "coach", "apt": "head", "mod": 5 }, "success": { "m.grow": 1, "m.motivation": 4, "m.chemi": 1.5, "me.energy": -8, "m.stamina": -4 }, "fail": { "m.stamina": -6, "me.energy": -8, "m.mental": -2 }, "reply": "아까 안 맞던 구간, 내일 다시 해 볼게요." },
+        { "id": "coach", "label": "한 시간만 같이 봐 준다", "check": { "skill": "coach", "apt": "head", "mod": 5 }, "success": { "m.grow": 1, "m.motivation": 4, "m.chemi": 1.5, "m.stamina": -4 }, "fail": { "m.stamina": -6, "m.mental": -2 }, "reply": "아까 안 맞던 구간, 내일 다시 해 볼게요." },
         { "id": "leave", "label": "모른 척 지나간다", "effects": { "m.grow": 0.4, "m.stamina": -10, "m.mental": -2 }, "reply": null }
       ]
     },
@@ -75,7 +75,7 @@
       "default": { "by": "stubborn", "high": "send", "low": "later" },
       "options": [
         { "id": "send", "label": "다녀오라고 한다", "effects": { "m.mental": 10, "m.rapport": 1.5, "co.trust": -1.5, "group.popularity": -0.3, "mem:거절_존중:2": 1 }, "reply": "정말 감사해요. 금방 올게요" },
-        { "id": "drive", "label": "직접 데려다준다", "need": { "route": 1 }, "effects": { "m.mental": 12, "m.chemi": 2.5, "me.energy": -12, "co.trust": -1, "mem:위기_보호:2": 1 }, "reply": "같이 가 주시는 거예요? 고마워요" },
+        { "id": "drive", "label": "직접 데려다준다", "need": { "route": 1 }, "effects": { "m.mental": 12, "m.chemi": 2.5, "co.trust": -1, "mem:위기_보호:2": 1 }, "reply": "같이 가 주시는 거예요? 고마워요" },
         { "id": "later", "label": "주말까지 미루자", "effects": { "m.mental": -6, "m.guard": 2, "mem:감정_무시:1": 1 }, "reply": "…네 알겠어요" }
       ]
     },
@@ -85,9 +85,9 @@
       "text": "모니터링: 커뮤니티에 「{그룹} 실력 순위」 글이 올라왔다. 맨 아래 칸에 {이름:이/가} 있다. 본인도 봤을 수 있다.",
       "default": { "fixed": "ignore" },
       "options": [
-        { "id": "talk", "label": "같이 읽고 얘기한다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.mental": 6, "m.motivation": 8, "m.chemi": 2, "me.energy": -5, "mem:고민_공감:2": 1 }, "fail": { "m.mental": -6, "me.energy": -5 }, "reply": "솔직히 그 글에 제 이름 있는 게 싫었어요." },
+        { "id": "talk", "label": "같이 읽고 얘기한다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "m.mental": 6, "m.motivation": 8, "m.chemi": 2, "mem:고민_공감:2": 1 }, "fail": { "m.mental": -6 }, "reply": "솔직히 그 글에 제 이름 있는 게 싫었어요." },
         { "id": "prove", "label": "연습으로 보여 주자고 한다", "effects": { "m.motivation": 7, "m.mental": -4, "m.grow": 0.5, "m.stamina": -6 }, "reply": "네. 다음엔 순위 바꿔 볼게요" },
-        { "id": "hide", "label": "글을 못 보게 거른다", "need": { "press": 1 }, "effects": { "m.mental": 2, "group.opinion": 0.5, "me.energy": -3 }, "reply": null },
+        { "id": "hide", "label": "글을 못 보게 거른다", "need": { "press": 1 }, "effects": { "m.mental": 2, "group.opinion": 0.5 }, "reply": null },
         { "id": "ignore", "label": "모른 척한다", "effects": { "m.mental": -7, "m.motivation": -3 }, "reply": null }
       ]
     },
@@ -98,7 +98,7 @@
       "default": { "fixed": "watch" },
       "options": [
         { "id": "group", "label": "단톡에서 정리한다", "check": { "skill": "mediate", "apt": "talk", "mod": -5 }, "success": { "pair.crack": -3, "all.rapport": 0.5 }, "fail": { "pair.crack": 2, "mem:공개_질책:1": 1 }, "reply": "네" },
-        { "id": "dm", "label": "둘에게 따로 연락한다", "check": { "skill": "mediate", "apt": "feel", "mod": 5 }, "success": { "pair.crack": -4, "m.chemi": 1, "me.energy": -4 }, "fail": { "pair.crack": 1, "me.energy": -4 }, "reply": "네. 제가 아까 왜 답을 못 했는지부터 말씀드릴게요." },
+        { "id": "dm", "label": "둘에게 따로 연락한다", "check": { "skill": "mediate", "apt": "feel", "mod": 5 }, "success": { "pair.crack": -4, "m.chemi": 1 }, "fail": { "pair.crack": 1 }, "reply": "네. 제가 아까 왜 답을 못 했는지부터 말씀드릴게요." },
         { "id": "watch", "label": "지켜본다", "effects": { "pair.crack": 1.5 }, "reply": null }
       ]
     },
@@ -120,7 +120,7 @@
       "text": "매니저님, {이름B:이랑/랑} 같이 커버 영상 찍어 보고 싶은데 회사에 말해 주실 수 있어요?",
       "default": { "fixed": "later" },
       "options": [
-        { "id": "plan", "label": "내가 기획해서 올린다", "need": { "plan": 1 }, "check": { "skill": "plan", "apt": "feel", "mod": 5 }, "success": { "pair.combi": 3, "m.motivation": 6, "group.fandom": 1, "m.grow@variety": 0.6, "m.grow@comm": 0.4, "me.energy": -6, "pmem:합동_성공:2": 1 }, "fail": { "m.motivation": 2, "me.energy": -6 }, "reply": "진짜요? 대박" },
+        { "id": "plan", "label": "내가 기획해서 올린다", "need": { "plan": 1 }, "check": { "skill": "plan", "apt": "feel", "mod": 5 }, "success": { "pair.combi": 3, "m.motivation": 6, "group.fandom": 1, "m.grow@variety": 0.6, "m.grow@comm": 0.4, "pmem:합동_성공:2": 1 }, "fail": { "m.motivation": 2 }, "reply": "진짜요? 대박" },
         { "id": "pass_up", "label": "회사에 그대로 올린다", "effects": { "m.motivation": 3, "co.trust": 0.5, "mem:약속_이행:1": 1 }, "reply": "말해 주셔서 고마워요" },
         { "id": "later", "label": "데뷔 준비 끝나고 하자", "effects": { "m.motivation": -4, "pair.combi": 0.5 }, "reply": "네… 알겠어요" }
       ]
@@ -143,19 +143,8 @@
       "default": { "fixed": "cut" },
       "options": [
         { "id": "cut", "label": "시간을 줄인다", "effects": { "co.balance": 300000, "all.motivation": -4, "all.mental": -2 }, "reply": null },
-        { "id": "report", "label": "성과를 정리해 설득한다", "check": { "skill": "office", "apt": "head", "mod": 0 }, "success": { "co.trust": 2 }, "fail": { "co.trust": -1, "all.motivation": -2, "me.energy": -4 }, "reply": null },
-        { "id": "night", "label": "싼 밤 시간대로 옮긴다", "effects": { "co.balance": 200000, "all.stamina": -5, "me.energy": -3 }, "reply": null }
-      ]
-    },
-    {
-      "id": "mgr_burnout", "side": "회사", "channel": "system", "title": "몸이 무겁다", "blocking": true, "deadline": 60, "cooldown": 4,
-      "t": { "hard": 20 },
-      "text": "아침에 눈을 뜨기가 힘들었다. 머리가 멍하고 손이 느리다. 이대로면 실수가 나올 것 같다.",
-      "default": { "fixed": "push" },
-      "options": [
-        { "id": "half_day", "label": "반차를 낸다", "effects": { "me.energy": 30, "co.trust": -2 }, "reply": null },
-        { "id": "coffee", "label": "커피로 버틴다", "effects": { "me.energy": 10, "me.conscience": -1 }, "reply": null },
-        { "id": "push", "label": "그냥 일한다", "effects": { "me.energy": 3, "all.rapport": -0.5 }, "reply": null }
+        { "id": "report", "label": "성과를 정리해 설득한다", "check": { "skill": "office", "apt": "head", "mod": 0 }, "success": { "co.trust": 2 }, "fail": { "co.trust": -1, "all.motivation": -2 }, "reply": null },
+        { "id": "night", "label": "싼 밤 시간대로 옮긴다", "effects": { "co.balance": 200000, "all.stamina": -5 }, "reply": null }
       ]
     },
     {
@@ -165,7 +154,7 @@
       "default": { "fixed": "shelf" },
       "options": [
         { "id": "hand", "label": "직접 전해 준다", "effects": { "m.mental": 6, "m.motivation": 5, "m.chemi": 1 }, "reply": "이걸 다 저한테요? 다 읽을게요" },
-        { "id": "video", "label": "답장 영상을 찍자고 한다", "effects": { "m.mental": 3, "m.motivation": 3, "m.grow@comm": 0.8, "group.fandom": 1, "group.opinion": 0.5, "m.stamina": -3, "me.energy": -3 }, "reply": "떨리는데… 해 볼게요" },
+        { "id": "video", "label": "답장 영상을 찍자고 한다", "effects": { "m.mental": 3, "m.motivation": 3, "m.grow@comm": 0.8, "group.fandom": 1, "group.opinion": 0.5, "m.stamina": -3 }, "reply": "떨리는데… 해 볼게요" },
         { "id": "shelf", "label": "나중에 한꺼번에 준다", "effects": { "m.mental": 1 }, "reply": null }
       ]
     },
@@ -176,7 +165,7 @@
       "default": { "by": "swing", "high": "curtain", "low": "guard" },
       "options": [
         { "id": "guard", "label": "경비 업체를 부른다", "effects": { "co.balance": -150000, "m.mental": 2, "group.opinion": 0.5, "mem:위기_보호:1": 1 }, "reply": "네, 안에 있을게요" },
-        { "id": "go", "label": "직접 가서 정리한다", "check": { "skill": "route", "apt": "nerve", "mod": 0 }, "success": { "m.mental": 5, "m.rapport": 2, "me.energy": -6, "mem:위기_보호:2": 1 }, "fail": { "m.mental": -4, "group.opinion": -2, "me.energy": -6 }, "reply": "와 주셔서 다행이에요" },
+        { "id": "go", "label": "직접 가서 정리한다", "check": { "skill": "route", "apt": "nerve", "mod": 0 }, "success": { "m.mental": 5, "m.rapport": 2, "mem:위기_보호:2": 1 }, "fail": { "m.mental": -4, "group.opinion": -2 }, "reply": "와 주셔서 다행이에요" },
         { "id": "curtain", "label": "커튼 치고 신경 쓰지 말라고 한다", "effects": { "m.mental": -6, "m.guard": 2, "mem:감정_무시:1": 1 }, "reply": "…네" }
       ]
     },
@@ -221,7 +210,7 @@
       "options": [
         { "id": "share", "label": "단톡에 공유한다", "effects": { "all.motivation": 3, "m.mental": 3, "m.motivation": 2, "group.opinion": 0.5 }, "reply": "헐 이거 저예요?" },
         { "id": "praise", "label": "본인에게만 칭찬한다", "effects": { "m.motivation": 6, "m.mental": 4, "m.chemi": 1.5, "mem:공로_인정:1": 1 }, "reply": "진짜요? 기분 좋다" },
-        { "id": "use", "label": "다음 콘텐츠에 살린다", "need": { "plan": 1 }, "effects": { "group.popularity": 1.5, "group.fandom": 0.5, "group.opinion": 1.5, "m.grow@stage": 0.5, "m.motivation": 3, "me.energy": -4 }, "reply": null },
+        { "id": "use", "label": "다음 콘텐츠에 살린다", "need": { "plan": 1 }, "effects": { "group.popularity": 1.5, "group.fandom": 0.5, "group.opinion": 1.5, "m.grow@stage": 0.5, "m.motivation": 3 }, "reply": null },
         { "id": "skip", "label": "그냥 넘긴다", "effects": {}, "reply": null }
       ]
     },
@@ -256,7 +245,7 @@
         {"id": "follow", "label": "그대로 넣는다", "effects": {"co.balance": 600000, "co.trust": 2, "all.stamina": -10, "all.mental": -3, "me.conscience": -1, "cmem:일정_강행:2:u": 1}, "reply": null},
         {"id": "adjust", "label": "하나만 받자고 조율한다", "need": {"coord": 1}, "check": {"skill": "negotiate", "apt": "talk", "mod": 5}, "success": {"co.balance": 300000, "co.trust": 1, "all.stamina": -4}, "fail": {"co.balance": 300000, "co.trust": -1, "all.stamina": -6}, "reply": null},
         {"id": "refuse", "label": "쉬는 날은 못 뺀다고 거절한다", "effects": {"co.trust": -4, "all.rapport": 1, "me.conscience": 1}, "reply": null},
-        {"id": "secret", "label": "받아 두고 몰래 쉬는 순서를 짠다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.balance": 600000, "co.trust": 1, "all.stamina": -4, "me.energy": -6}, "fail": {"co.balance": 600000, "co.trust": -3, "all.stamina": -8, "me.energy": -6}, "reply": null}
+        {"id": "secret", "label": "받아 두고 몰래 쉬는 순서를 짠다", "check": {"skill": "office", "apt": "nerve", "mod": -5}, "success": {"co.balance": 600000, "co.trust": 1, "all.stamina": -4}, "fail": {"co.balance": 600000, "co.trust": -3, "all.stamina": -8}, "reply": null}
       ],
       "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안"
     },
@@ -319,7 +308,7 @@
       "default": {"fixed": "adjust"},
       "options": [
         {"id": "follow", "label": "하루를 통째로 비운다", "effects": {"all.stamina": 12, "all.mental": 4, "co.balance": -300000, "co.trust": 2, "group.popularity": -0.5, "cmem:휴식_보장:1": 1}, "reply": null},
-        {"id": "adjust", "label": "반나절씩 나눠 쉬게 한다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"all.stamina": 8, "all.mental": 2, "co.trust": 1}, "fail": {"all.stamina": 4, "me.energy": -5}, "reply": null},
+        {"id": "adjust", "label": "반나절씩 나눠 쉬게 한다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"all.stamina": 8, "all.mental": 2, "co.trust": 1}, "fail": {"all.stamina": 4}, "reply": null},
         {"id": "refuse", "label": "지금은 쉴 때가 아니라고 한다", "effects": {"co.trust": -3, "all.stamina": -3, "all.motivation": -2}, "reply": null}
       ],
       "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · 인정 = 쉬게 하라는데 일정이 꽉 참"
@@ -345,7 +334,7 @@
         {"id": "follow", "label": "그대로 전한다", "effects": {"co.trust": 2, "m.motivation": 3, "m.mental": -8, "m.guard": 4, "mem:회사편_들음:2:u": 1}, "reply": "…알겠어요. 더 할게요"},
         {"id": "adjust", "label": "한 번 더 기회를 달라고 한다", "check": {"skill": "office", "apt": "talk", "mod": 0}, "success": {"m.motivation": 2, "mem:위기_보호:2": 1}, "fail": {"co.trust": -2}, "reply": null},
         {"id": "refuse", "label": "지금 말하면 무너진다고 거절한다", "effects": {"co.trust": -3, "me.conscience": 1}, "reply": null},
-        {"id": "secret", "label": "말 대신 개인 연습을 늘려 준다", "effects": {"m.grow": 1, "m.stamina": -6, "me.energy": -5}, "reply": null}
+        {"id": "secret", "label": "말 대신 개인 연습을 늘려 준다", "effects": {"m.grow": 1, "m.stamina": -6}, "reply": null}
       ],
       "source": "manager-company §15-1 대표 지시(성향별 풀) · DEC-058 · DEC-083 — 수치 가안 · DEC-077 데뷔 평가"
     },
@@ -355,7 +344,7 @@
       "text": "밤 열한 시. 연습실 불이 아직 켜져 있다. {이름:이/가} 혼자 거울 앞에 서 있다.",
       "default": {"fixed": "pass"},
       "options": [
-        {"id": "stay", "label": "같이 남아 봐 준다", "check": {"skill": "coach", "apt": "feel", "mod": 5}, "success": {"m.grow": 1, "m.chemi": 2, "me.energy": -6, "mem:고민_공감:1": 1}, "fail": {"m.grow": 0.5, "me.energy": -6}, "reply": null},
+        {"id": "stay", "label": "같이 남아 봐 준다", "check": {"skill": "coach", "apt": "feel", "mod": 5}, "success": {"m.grow": 1, "m.chemi": 2, "mem:고민_공감:1": 1}, "fail": {"m.grow": 0.5}, "reply": null},
         {"id": "home", "label": "이제 들어가 자라고 한다", "effects": {"m.stamina": 6, "m.motivation": -2, "m.rapport": 0.5}, "reply": "네, 조금만 더 하고요"},
         {"id": "pass", "label": "모른 척 지나간다", "effects": {"m.grow": 0.5, "m.stamina": -6}, "reply": null}
       ],
@@ -368,7 +357,7 @@
       "default": {"fixed": "cheer"},
       "options": [
         {"id": "cheer", "label": "잘하고 있다고 말해 준다", "effects": {"m.mental": 4, "m.motivation": 2}, "reply": "…네. 믿어 볼게요"},
-        {"id": "check", "label": "마지막으로 같이 점검한다", "check": {"skill": "coach", "apt": "head", "mod": 0}, "success": {"m.grow": 0.5, "m.mental": 3, "mem:고민_공감:2": 1}, "fail": {"m.mental": -2, "me.energy": -4}, "reply": "지금 연습실로 갈게요"},
+        {"id": "check", "label": "마지막으로 같이 점검한다", "check": {"skill": "coach", "apt": "head", "mod": 0}, "success": {"m.grow": 0.5, "m.mental": 3, "mem:고민_공감:2": 1}, "fail": {"m.mental": -2}, "reply": "지금 연습실로 갈게요"},
         {"id": "honest", "label": "부족한 점을 솔직하게 말한다", "effects": {"m.motivation": 3, "m.mental": -4, "m.guard": 1}, "reply": "알아요. 저도"}
       ],
       "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안 · DEC-077 월말 평가"
@@ -403,7 +392,7 @@
       "text": "{이름:이/가} 점심을 또 걸렀다. 물병만 들고 연습실 구석에 앉아 있다.",
       "default": {"fixed": "rule"},
       "options": [
-        {"id": "eat", "label": "같이 밥 먹으러 나간다", "effects": {"m.stamina": 6, "m.chemi": 1.5, "me.energy": -3, "mem:식사_동행:1": 1}, "reply": null},
+        {"id": "eat", "label": "같이 밥 먹으러 나간다", "effects": {"m.stamina": 6, "m.chemi": 1.5, "mem:식사_동행:1": 1}, "reply": null},
         {"id": "trainer", "label": "트레이너에게 식단을 다시 짜 달라고 한다", "check": {"skill": "health", "apt": "head", "mod": 0}, "success": {"m.stamina": 5, "m.mental": 1}, "fail": {"m.stamina": -2}, "reply": null},
         {"id": "rule", "label": "회사 기준대로 하라고 둔다", "effects": {"m.stamina": -4, "m.guard": 2}, "reply": null}
       ],
@@ -415,7 +404,7 @@
       "text": "오늘이 {이름} 생일이다. 단톡은 아직 조용하다. 다들 바빠서 모르는 것 같다.",
       "default": {"fixed": "later"},
       "options": [
-        {"id": "party", "label": "깜짝 파티를 준비한다", "effects": {"m.chemi": 2, "m.rapport": 1.5, "m.mental": 3, "all.motivation": 2, "co.balance": -50000, "me.energy": -4, "mem:생일_챙김:2": 1}, "reply": "헐 이거 다 준비하신 거예요? 진짜 고마워요"},
+        {"id": "party", "label": "깜짝 파티를 준비한다", "effects": {"m.chemi": 2, "m.rapport": 1.5, "m.mental": 3, "all.motivation": 2, "co.balance": -50000, "mem:생일_챙김:2": 1}, "reply": "헐 이거 다 준비하신 거예요? 진짜 고마워요"},
         {"id": "msg", "label": "축하 톡만 보낸다", "effects": {"m.rapport": 0.5, "m.mental": 1, "mem:생일_챙김:1": 1}, "reply": "고마워요 매니저님"},
         {"id": "later", "label": "바빠서 못 챙긴다", "effects": {"m.mental": -2, "m.rapport": -0.5, "mem:생일_잊음:2": 1}, "reply": null}
       ],
@@ -427,8 +416,8 @@
       "text": "새벽 다섯 시 헤어숍. {이름:이/가} 의자에 앉은 채 고개를 떨구고 졸고 있다. 다음 순서다.",
       "default": {"fixed": "wake"},
       "options": [
-        {"id": "swap", "label": "순서를 뒤로 바꿔 준다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"m.stamina": 6, "mem:휴식_보장:1": 1}, "fail": {"m.stamina": 2, "me.energy": -3}, "reply": null},
-        {"id": "blanket", "label": "담요를 덮어 주고 스태프에게 양해를 구한다", "effects": {"m.stamina": 4, "m.chemi": 1, "me.energy": -3}, "reply": null},
+        {"id": "swap", "label": "순서를 뒤로 바꿔 준다", "check": {"skill": "coord", "apt": "head", "mod": 5}, "success": {"m.stamina": 6, "mem:휴식_보장:1": 1}, "fail": {"m.stamina": 2}, "reply": null},
+        {"id": "blanket", "label": "담요를 덮어 주고 스태프에게 양해를 구한다", "effects": {"m.stamina": 4, "m.chemi": 1}, "reply": null},
         {"id": "wake", "label": "깨운다", "effects": {"m.stamina": -2, "group.popularity": 0.3}, "reply": null}
       ],
       "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
@@ -452,7 +441,7 @@
       "default": {"fixed": "leave"},
       "options": [
         {"id": "phone", "label": "폰은 내일 아침까지 맡기자고 한다", "check": {"skill": "mind", "apt": "feel", "mod": 0}, "success": {"m.mental": 5, "mem:위기_보호:1": 1}, "fail": {"m.guard": 3, "m.mental": -2}, "reply": null},
-        {"id": "read", "label": "좋은 댓글만 같이 골라 읽는다", "effects": {"m.mental": 3, "m.chemi": 1.5, "me.energy": -3}, "reply": null},
+        {"id": "read", "label": "좋은 댓글만 같이 골라 읽는다", "effects": {"m.mental": 3, "m.chemi": 1.5}, "reply": null},
         {"id": "leave", "label": "모른 척 둔다", "effects": {"m.mental": -4}, "reply": null}
       ],
       "source": "DEC-083 무대 아래 · scenario-baseline-v2-manager — 수치 가안"
@@ -476,10 +465,10 @@
       "text": "대표: 이번 주 사녹 자리 들어온 거 전부 받았어요. 새벽 출근 며칠만 더 버팁시다. 얼굴 비추는 게 다예요.",
       "default": {"fixed": "follow"},
       "options": [
-        {"id": "follow", "label": "버틴다", "effects": {"co.trust": 2, "all.stamina": -8, "all.mental": -3, "me.energy": -4, "cmem:일정_강행:2:u": 1}, "reply": null},
+        {"id": "follow", "label": "버틴다", "effects": {"co.trust": 2, "all.stamina": -8, "all.mental": -3, "cmem:일정_강행:2:u": 1}, "reply": null},
         {"id": "adjust", "label": "가장 지친 멤버 하나만 빼 달라고 한다", "check": {"skill": "negotiate", "apt": "talk", "mod": 0}, "success": {"co.trust": 0.5, "all.stamina": -3}, "fail": {"co.trust": -1, "all.stamina": -6}, "reply": null},
         {"id": "refuse", "label": "일정을 줄이자고 한다", "effects": {"co.trust": -3, "all.stamina": 4, "all.rapport": 1}, "reply": null},
-        {"id": "secret", "label": "대기실에서 몰래 교대로 재운다", "check": {"skill": "route", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "all.stamina": 3, "me.energy": -6}, "fail": {"co.trust": -2, "me.energy": -6}, "reply": null}
+        {"id": "secret", "label": "대기실에서 몰래 교대로 재운다", "check": {"skill": "route", "apt": "nerve", "mod": -5}, "success": {"co.trust": 1, "all.stamina": 3}, "fail": {"co.trust": -2}, "reply": null}
       ],
       "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
@@ -516,7 +505,7 @@
       "options": [
         {"id": "guard", "label": "경호를 붙인다", "effects": {"co.balance": -400000, "m.mental": 2, "m.rapport": 1}, "reply": null},
         {"id": "notice", "label": "금지 촬영 공지를 올린다", "check": {"skill": "press", "apt": "head", "mod": 0}, "success": {"group.opinion": 1, "m.mental": 1}, "fail": {"group.opinion": -1, "m.mental": -2}, "reply": null},
-        {"id": "route", "label": "동선을 매일 바꾼다", "effects": {"me.energy": -6, "m.mental": 2, "all.stamina": -2}, "reply": null}
+        {"id": "route", "label": "동선을 매일 바꾼다", "effects": {"m.mental": 2, "all.stamina": -2}, "reply": null}
       ],
       "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
     },
@@ -539,7 +528,7 @@
       "default": {"by": "stubborn", "high": "leave", "low": "phone"},
       "options": [
         {"id": "phone", "label": "폰을 잠깐 맡기자고 한다", "effects": {"m.mental": 4, "m.guard": 2, "m.rapport": -0.5}, "reply": "…오늘만이에요"},
-        {"id": "together", "label": "같이 보면서 좋은 글만 짚어 준다", "effects": {"m.chemi": 2, "m.mental": 2, "me.energy": -4}, "reply": "이건 좀 웃기네요"},
+        {"id": "together", "label": "같이 보면서 좋은 글만 짚어 준다", "effects": {"m.chemi": 2, "m.mental": 2}, "reply": "이건 좀 웃기네요"},
         {"id": "leave", "label": "그냥 둔다", "effects": {"m.mental": -4}, "reply": null}
       ],
       "source": "08-spec/systems/con-05-activity.md §5 그늘 정면(DEC-085) · RES-053 · RES-054 · RES-059(구조만) — 수치 가안, 정답 없음(회사 · 팬 · 멤버가 다른 쪽으로 움직임)"
@@ -550,7 +539,7 @@
       "text": "매니저님, 발목이 좀 부었어요. 내일 일정 괜찮을까요?",
       "default": { "by": "grit", "high": "push", "low": "rest" },
       "options": [
-        { "id": "clinic", "label": "지금 병원에 데려간다", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 12, "m.rapport": 2, "me.energy": -8, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 5, "me.energy": -8 }, "reply": "같이 와 주셔서 덜 무서워요" },
+        { "id": "clinic", "label": "지금 병원에 데려간다", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 12, "m.rapport": 2, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 5 }, "reply": "같이 와 주셔서 덜 무서워요" },
         { "id": "rest", "label": "며칠 일정을 빼고 쉬게 한다", "effects": { "m.stamina": 15, "m.rapport": 1, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "죄송해요. 빨리 나을게요" },
         { "id": "push", "label": "다음 일정은 그대로 간다", "effects": { "m.stamina": -6, "m.mental": -4, "m.guard": 3, "me.conscience": -2 }, "reply": "…네" }
       ]
@@ -561,8 +550,8 @@
       "text": "단톡방 인원이 하나 줄었다. 아무도 먼저 말을 꺼내지 않는다.",
       "default": { "fixed": "wait" },
       "options": [
-        { "id": "gather", "label": "다 같이 모여 이야기한다", "effects": { "all.mental": 4, "all.motivation": 3, "all.rapport": 1, "me.energy": -6 }, "reply": null },
-        { "id": "each", "label": "한 명씩 따로 만난다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "all.mental": 6, "all.rapport": 2, "me.energy": -12 }, "fail": { "all.mental": 2, "me.energy": -12 }, "reply": null },
+        { "id": "gather", "label": "다 같이 모여 이야기한다", "effects": { "all.mental": 4, "all.motivation": 3, "all.rapport": 1 }, "reply": null },
+        { "id": "each", "label": "한 명씩 따로 만난다", "check": { "skill": "mind", "apt": "feel", "mod": 0 }, "success": { "all.mental": 6, "all.rapport": 2 }, "fail": { "all.mental": 2 }, "reply": null },
         { "id": "wait", "label": "일정으로 바쁘게 지나가게 둔다", "effects": { "all.mental": -3, "all.guard": 1 }, "reply": null }
       ]
     },

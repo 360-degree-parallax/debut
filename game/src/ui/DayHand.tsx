@@ -102,8 +102,8 @@ function Choices({ list, shared, keys = true, numbered = true }: { list: Choice[
 }
 
 
-// ── 미리 보기 줄(DEC-100 P0-2): 공개 역량 기여 · 기력 · 보이는 효과 폭 · 자라는 축 · 관계 닿음 ──
-const FX_NAME: Record<string, string> = { stamina: '체력', mental: '멘탈', motivation: '의욕', energy: '기력', balance: '잔고', trust: '신임', popularity: '인기', fandom: '팬덤', opinion: '여론' };
+// ── 미리 보기 줄(DEC-100 P0-2): 공개 역량 기여 · 보이는 효과 폭 · 자라는 축 · 관계 닿음 ──
+const FX_NAME: Record<string, string> = { stamina: '체력', mental: '멘탈', motivation: '의욕', balance: '잔고', trust: '신임', popularity: '인기', fandom: '팬덤', opinion: '여론' };
 const WHO_NAME: Record<string, string> = { all: '모두 ', others: '다른 멤버 ', group: '', company: '', member: '', me: '' };
 const n1 = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 10000)}만` : `${Math.round(v * 10) / 10}`);
 const sg = (v: number) => (v > 0 ? `+${n1(v)}` : v < 0 ? `−${n1(-v)}` : '0');
@@ -115,9 +115,8 @@ function fxText(e: TaskPreview['effects'][number]): string {
 function previewItems(p: TaskPreview) {
   const items: string[] = [];
   if (p.skill && p.skill.level > 0) items.push(`${SKILL_NAME[p.skill.id] ?? p.skill.id} ${p.skill.level}단계 +${p.skill.bonus}`);
-  if (p.energy) items.push(`기력 −${p.energy}`);
   for (const g of p.grows) items.push(`${SKILL_LABEL[g]} ↑`);
-  for (const e of p.effects) if (e.key !== 'energy' || e.lo !== -p.energy || e.hi !== -p.energy) items.push(fxText(e));
+  for (const e of p.effects) items.push(fxText(e));
   if (p.bond) items.push('관계 영향');
   if (p.risk) items.push('덤 위험');
   return items;
@@ -174,9 +173,7 @@ const chipFx = (p: TaskPreview | null): FxChip[] => {
   const add = (c: FxChip) => { if (!out.some((x) => x.text === c.text && x.kind === c.kind)) out.push(c); };
   if (!p) return out;
   for (const g of p.grows) add({ kind: 'up', text: SKILL_LABEL[g] });
-  if (p.energy) add({ kind: 'down', text: FX_NAME.energy! });
   for (const e of p.effects) {
-    if (e.key === 'energy' && p.energy && e.lo === -p.energy && e.hi === -p.energy) continue;
     const text = `${WHO_NAME[e.who] ?? ''}${FX_NAME[e.key] ?? e.key}`.trim();
     if (e.lo >= 0 && e.hi > 0) add({ kind: 'up', text });
     else if (e.hi <= 0 && e.lo < 0) add({ kind: 'down', text });
@@ -235,7 +232,7 @@ function PickCards({ s, rows, sel, setSel, filter, setFilter, am, run }: { s: Ga
 }
 
 // ── ③ 진행 · 결과 ───────────────────────────────────────
-const MGR_LABEL = /^(기력|.+ 경험|.+ 단계)$/;
+const MGR_LABEL = /^(.+ 경험|.+ 단계)$/;
 const firstSentence = (t: string | undefined): string => {
   const f = (t ?? '').trim().split(/(?<=[.!?])\s/)[0] ?? '';
   return f.length > 70 ? `${f.slice(0, 68)}…` : f;
@@ -273,8 +270,7 @@ function ResultBlocks({ s, rows, summary=false }: { summary?:boolean; s: GameSta
         const members = card && practiceRows(card.id, s.members, card.changes);
         if (card && members?.length) {
           const shown = new Set(members.flatMap(m => m.stats.map(x => x.change)));
-          const other = card.changes.filter(x => !shown.has(x) && x.label !== '기력');
-          const energy = card.changes.find(x => x.label === '기력');
+          const other = card.changes.filter(x => !shown.has(x));
           return <li class="pr-card" key={r.id}>
             <div class="pr-title">{r.slot && SLOT_NAME[r.slot] + ' · '}{r.title.split(' — ')[0]}
               <span>{r.grade ? GRADE_NAME[r.grade as Grade] : '완료'}</span>
@@ -282,7 +278,6 @@ function ResultBlocks({ s, rows, summary=false }: { summary?:boolean; s: GameSta
             <p>{desc}</p>
             {!summary&&<DuoResult s={s} event={card.id}/>}
             {members.map(row => <PracticeMember key={row.id} row={row} member={s.members.find(m=>m.id===row.id)} first={s.firstTakes?.[row.id]?.promotions[0]?.event===card.id} promotion={s.firstTakes?.[row.id]?.promotions.find(p=>p.event===card.id)} />)}
-            {energy && <div class="pr-energy">매니저 기력　{sg(energy.by)}</div>}
             {other.length > 0 && <ChangeLines s={s} changes={other} more={0} />}
           </li>;
         }

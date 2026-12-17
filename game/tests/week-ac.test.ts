@@ -41,12 +41,11 @@ it('같은 시간 두 연습과 참관은 120분, 기력과 결과는 한 번만
  const w=two.next;
  expect(preflight(s,w,R).rows.map(r=>r.ids)).toEqual([[a],[b]]);
  expect(growthReport(s,w,R).filter(x=>x.slots.length)).toHaveLength(2);
- const energy=s.manager.energy,cost=preflight(s,w,R).energy;
- expect(cost).toBe(4+R.weekPlan.watchEnergy);
+ expect('energy' in preflight(s,w,R)).toBe(false); // 참관도 기력 비용 없음
  expect(launch(s,w,R)).toBe(true);
  act.start(s);s=deserialize(serialize(s));act.finishAll(s);
  expect(s.minute).toBe(R.dayStartMinute+120);
- expect(s.manager.energy).toBe(energy-cost);
+ expect('energy' in s.manager).toBe(false);
  expect(s.studio?.receipts).toHaveLength(2);
  expect(s.studio?.receipts.filter(r=>r.parallel[c])).toHaveLength(1);
  expect(s.studio?.receipts.some(r=>r.parallel[b])).toBe(false);

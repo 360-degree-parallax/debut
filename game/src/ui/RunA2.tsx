@@ -191,8 +191,8 @@ export function RunA2({s,run,onPick}:Props){
               const text=a==='special'?t.special:a?answers.yes:answers.no;
               const effect=camera?'':c.practiceV2?(a?practiceQuestion.film:practiceQuestion.watch):
                 clock(end+(a?extra:0))+' 종료 · '+(c.formation?'기존 일정 유지':a?durationText(extra)+' 추가 · '+(a==='special'?t.benefit:t.preview):'기존 일정 유지');
-              const requirement=a==='special'?(opt.open?'가능':'잠김')+' · '+opt.name+' '+opt.current+'/'+opt.required+' · '+(opt.ready?'✓':'○')+' '+t.condition+(!opt.enough?(w.goal===2?' · 기력 부족':' · 체력 부족'):''):'';
-              const detail=a==='special'&&!opt.open?'잠김 · '+(!opt.enough?(w.goal===2?'기력 부족':'체력 부족'):!opt.ready?'조건 미충족':opt.current+'/'+opt.required):clock(end+(a?extra:0))+' 종료';
+              const requirement=a==='special'?(opt.open?'가능':'잠김')+' · '+opt.name+' '+opt.current+'/'+opt.required+' · '+(opt.ready?'✓':'○')+' '+t.condition+(!opt.enough?' · 체력 부족':''):'';
+              const detail=a==='special'&&!opt.open?'잠김 · '+(!opt.enough?'체력 부족':!opt.ready?'조건 미충족':opt.current+'/'+opt.required):clock(end+(a?extra:0))+' 종료';
               return <button type="button" class={c.formation?"formation-answer":undefined} key={String(a)} disabled={a==='special'&&!opt.open}
                 aria-label={[text,effect,requirement].filter(Boolean).join(' · ')} title={[text,effect,requirement].filter(Boolean).join(' · ')}
                 onClick={()=>{follow.current=true;run(x=>{if(pendingCheckIn(x)===c)answerCheckIn(x,R,a)})}}>

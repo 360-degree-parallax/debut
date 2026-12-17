@@ -128,6 +128,6 @@ export function prepOptions(s:GameState,w:StudioState,R:Rules,air:Air,kind:Prep[
    const day=dayJobs(result.next,c.day);
    if(!timetable(day,R).some(x=>x.job.ending&&sameAir(x.job.ending,air)&&x.half===c.half))return [];
    return [{cell:c,result,change:editCost(s,w,result.next,R)}];
- }).sort((a,b)=>Number(!!a.cell.job)-Number(!!b.cell.job)||a.change.energy-b.change.energy||
+ }).sort((a,b)=>Number(!!a.cell.job)-Number(!!b.cell.job)||
    b.cell.day-a.cell.day||b.cell.key-a.cell.key);
 }

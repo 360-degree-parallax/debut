@@ -52,7 +52,7 @@ describe('달력(DEC-059)', () => {
     openWeek(st, R0, F);
     const w = st.week!;
     expect(w.days).toEqual([56, 57, 58, 59]); // 목~일 부분 주(§3)
-    expect(w.budget).toBe(weekBudget(st.manager.energy, 4, R0));
+    expect(w.budget).toBe(weekBudget(4, R0));
     expect(w.dutyRequired).toBe(true); // 4일 이상이면 회사 의무
   });
 
@@ -65,22 +65,19 @@ describe('달력(DEC-059)', () => {
 });
 
 describe('매니저 칸(§11-1)', () => {
-  it('기력별 2 · 3 · 4칸, 부분 주는 ceil(칸 × 일수/7), 최소 1, 날짜 수까지', () => {
-    expect(weekBudget(10, 7, R)).toBe(2);
-    expect(weekBudget(30, 7, R)).toBe(3);
-    expect(weekBudget(60, 7, R)).toBe(4);
-    expect(weekBudget(60, 3, R)).toBe(2); // §14 예시 ceil(4×3/7)
-    expect(weekBudget(60, 4, R)).toBe(3);
-    expect(weekBudget(10, 3, R)).toBe(1);
-    expect(weekBudget(10, 1, R)).toBe(1);
-    expect(weekBudget(60, 0, R)).toBe(0);
+  it('기본 4칸 고정(기력 폐지), 부분 주는 ceil(칸 × 일수/7), 최소 1, 날짜 수까지', () => {
+    expect(weekBudget(7, R)).toBe(4);
+    expect(weekBudget(3, R)).toBe(2); // §14 예시 ceil(4×3/7)
+    expect(weekBudget(4, R)).toBe(3);
+    expect(weekBudget(1, R)).toBe(1);
+    expect(weekBudget(0, R)).toBe(0);
   });
 
-  it('주 시작 기력으로 칸을 정한다', () => {
+  it('주 시작 때 매니저 개인 값과 상관없이 칸이 같다', () => {
     const st = newGame(7, ids, R0, FOFF);
-    st.manager.energy = 30;
+    (st.manager as unknown as Record<string, number>).energy = 0; // 옛 필드가 남아 있어도 읽지 않음
     openWeek(st, R0, FOFF);
-    expect(st.week!.budget).toBe(3);
+    expect(st.week!.budget).toBe(weekBudget(st.week!.days.length, R0));
   });
 
   it('연애는 하트 대상이 정해지지 않으면 잠김', () => {
@@ -306,8 +303,8 @@ describe('실행', () => {
 });
 
 describe('데이터(data/offseason.json)', () => {
-  it('공백기 사건 14종 · 기본 선택지가 있음 · 네 갈래 행동이 모두 있음', () => {
-    expect(OFF_INCIDENTS.map((d) => d.id)).toEqual(Array.from({ length: 14 }, (_, i) => `OFF-EVT-${String(i + 1).padStart(2, '0')}`));
+  it('공백기 사건 13종(OFF-EVT-05 매니저 번아웃은 기력 폐지로 삭제) · 기본 선택지가 있음 · 네 갈래 행동이 모두 있음', () => {
+    expect(OFF_INCIDENTS.map((d) => d.id)).toEqual(Array.from({ length: 14 }, (_, i) => `OFF-EVT-${String(i + 1).padStart(2, '0')}`).filter((id) => id !== 'OFF-EVT-05'));
     for (const d of OFF_INCIDENTS) {
       const opts = d.options.map((o) => o.id);
       if ('fixed' in d.default) expect(opts).toContain(d.default.fixed);

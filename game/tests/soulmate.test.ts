@@ -60,7 +60,6 @@ describe('소울메이트 판정', () => {
       const rng = new Rng(20261212 + i);
       for (let day = 0; day < 30; day += 2) {
         st.day = day;
-        st.manager.energy = 70;
         const task = resolveTask(st, { uid: String(day), task: 'train_joint', approach: 'order', members: [a,b] }, 540, rng, R);
         applyEvent(st, task.event, R);
       }
