@@ -31,7 +31,6 @@ import { DDay, Money, Num } from './num';
 import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
-import shopUi from '../../data/shop-ui.json';
 import { attendBadge, pendingReward, useWallet } from './wallet-store';
 import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
@@ -42,10 +41,14 @@ import './home.css';
 import {headerLevel,weekTitle,exactWon} from './week-header';
 import {linkOpen} from '../core/chat';
 
-/** 대화권 칩(DEC-148 ③): 누르면 상점. */
 function ChatChip() {
-  const n = chatTotal(useWallet());
-  return <button class="sb-ct" aria-label={shopUi.bar.chatLabel.replace('{n}', String(n))} onClick={() => requestMePage('shop')}><i aria-hidden="true">{shopUi.glyph.chat}</i><b>{n.toLocaleString('ko-KR')}</b></button>;
+  const wallet = useWallet();
+  const count = chatTotal(wallet).toLocaleString('ko-KR');
+  const detail = '유상 '+wallet.chat+'장 · 무상 '+wallet.chatFree+'장';
+  return <span class="ticket-count" title={detail} aria-label={'LINK 대화권 '+count+'장 · '+detail}>
+    <Ico d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM16 6V9M16 10V14M16 15V18"/>
+    <b>{count}</b>장
+  </span>;
 }
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -120,7 +123,7 @@ export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
-        <VigorChip/>
+        <VigorChip/><ChatChip/>
       </div>
     </header>
   );
@@ -152,7 +155,7 @@ export function ResSheet({ s, res, onClose, extra }: { s: GameState; res: ResVie
         <div><dt>{HT.res.fans}</dt><dd><Num value={res.fans} /></dd></div>
         <div><dt>{HT.res.balance}</dt><dd>{exactWon(res.balance)}</dd></div>
         <div><dt>{HT.res.vigor}</dt><dd><VigorChip /></dd></div>
-        <div><dt>{HT.res.chat}</dt><dd>{!linkOpen(s,R)&&<small>LINK 잠김</small>}<ChatChip /></dd></div>
+        <div><dt>{HT.res.chat}</dt><dd>{!linkOpen(s,R)&&<small>LINK 잠김</small>}<button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('shop')}><ChatChip /></button></dd></div>
         <div><dt>{HT.res.energy}</dt><dd><span class="hm-bars" aria-label={`${HT.res.energy} ${res.energy}`}>{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span><small>{HT.res.energyNote}</small></dd></div>
       </dl>
       <h3 class="hm-sub">{HT.res.team}</h3>
