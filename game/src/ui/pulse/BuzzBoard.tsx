@@ -59,7 +59,6 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
         {editing && clip && <div class="bz-sources">{sources.map(k=>
           <button key={k} aria-pressed={source===k} onClick={()=>choose(k)}>{sourceName[k]}</button>)}</div>}
       </div>
-      {post.src && <aside>나만 보는 기록　·　DAY {post.src.day+1}<strong>{post.src.label}</strong></aside>}
       <h3>댓글 <em>{post.replies.length}</em></h3>
       {post.replies.map((text,i)=><div class="bz-reply" key={i}><b>익명 {i+1}</b><p>{text}</p></div>)}
       {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
