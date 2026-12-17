@@ -191,6 +191,7 @@ async function finishCall(page) {
 async function homeBack(page) {
   if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
+  if(await page.locator('.ph-goal').isVisible()) await page.locator('.ph-goal').click();
 }
 
 // LINK 첫 화면은 위 탭 셋(친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위 묶음. 방 줄(.chat-room)은 대화 · 친구 탭에 있어, 찾는 칸이 보일 때까지 탭을 옮긴다.
@@ -514,295 +515,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.start-form .pro-gender button', { hasText: '여성' }).click();
   await inView('첫 화면', '.start-form button.start-go');
   await page.locator('.start-form button.start-go').click();
-  await page.waitForTimeout(80);
-  await rec('프롤로그');
-  await fwGo(); // 도착 장면 끝 → SET 2
-  await page.waitForTimeout(80);
-  await adv();
-  await rec('프롤로그 질문');
-  await page.locator('.fw-acts .choice').first().click();
-  await page.waitForTimeout(60);
-  await adv();
-  await fwGo(); // 출근한다
-  await page.waitForTimeout(100);
-  await adv();
-  await rec(await page.locator('.t4-intro[data-step="door"]').count() ? '첫 출근' : '첫 출근(안 열림)');
-  await adv();
-  await page.locator('.t4-intro .choices .choice').first().click(); // 연습실 문 열기 → 전화(매니저 이름)
-  await page.waitForTimeout(80);
-  await adv();
-  await rec('연습실 전화');
-  if (await page.locator('.t4-name input').count()) errs.push('전화: 첫 화면에서 이름을 지었는데 이름 칸이 또 나옴');
-  await fwGo(); // 전화 → 전화 뒷이야기
-  await page.waitForTimeout(80);
-  await adv();
-  await fwGo(); // 전화 뒷이야기 → 첫 만남
-  await page.waitForTimeout(80);
-  await adv();
-  if (await page.locator('.fw-acts .choice').count()) { // Codex DAY 1 대본(#17)부터 첫 만남 인사 고르기가 없을 수 있음 — 있으면 찍고 고름
-    await rec('첫 만남 인사 고르기');
-    await page.locator('.fw-acts .choice').first().click();
-    await page.waitForTimeout(60);
-    await adv();
-  }
-  const cinemaMeet = await page.evaluate(() => matchMedia('(min-width:768px), (orientation:landscape)').matches);
-  const profileButtons = page.locator('.t4-intro .meet-profiles button:visible');
-  if (await profileButtons.count() !== (cinemaMeet ? 0 : 4)) throw Error('단체 첫 만남 프로필 노출 오류');
-  await rec(cinemaMeet ? '단체 인사(일정만)' : '단체 인사(네 명)');
-  await inView('단체 인사', '.t4-intro .choices .choice');
-  if (!cinemaMeet) {
-    await profileButtons.first().click();
-    await page.waitForTimeout(340);
-    await rec(await page.locator('.pf-card').count() ? '단체 인사 프로필' : '단체 인사 프로필(안 열림)');
-    if (await page.locator('.pf-x').count()) await page.locator('.pf-x').click();
-  }
-  await adv();
-  await page.locator('.t4-intro .choices .choice').first().click(); // → 오늘 일정 (그룹 이름은 15시)
-  await page.waitForTimeout(80);
-  await adv();
-  for (let i = 0; i < 8 && !(await page.locator('.studio, .tile').count()); i++) {
-    await adv();
-    const c = page.locator('.t4-intro .choices .choice');
-    if (!(await c.count())) break;
-    await c.first().click(); // 마지막은 오늘 일정 열기
-    await page.waitForTimeout(100);
-  }
-  await closeUrgent0();
-  // openWeekly()로 진입 오류를 가리지 않는다. 첫 화면은 편집기나 하루 요약이 아닌 월~금 다섯 요일이다.
-  const checkWeekEntry=async label=>{
-    const grid=page.locator('.studio .wg:not(.wg-edit):visible, .studio .fw8-grid:visible');
-    if(await grid.count()!==1 || await grid.locator('.wg-row:not(.wg-label), .fw8-row:has(b)').count()!==5)
-      errs.push(label+' 첫 편성에서 주간표가 바로 열리지 않음');
-    if(await grid.locator('[data-day="5"],[data-day="6"]').count())errs.push(label+' 주말 편성 칸 노출');
-    if(await grid.locator('.wk-grid').count()){
-      const bounds=await grid.locator('.wk-grid').evaluate(el=>[el.clientWidth,el.scrollWidth]);
-      if(bounds[1]>bounds[0]+1)errs.push(label+' 주간표 가로 넘침');
-      if(await grid.locator('.wk-grid [data-col]').count()!==5)errs.push(label+' 평일 열 개수 확인');
-      if(await grid.locator('.wk-cast button').count()!==4)errs.push(label+' 멤버 체력 표시 확인');
-    }
-    if(await page.getByText('오늘 일정 2건 편성하고 확인하기').count())errs.push(label+' 일간 자동 편성 노출');
-  };
-  await checkWeekEntry('DAY 1');
-  await rec('첫 편성 · 주간표');
-  if(await page.locator('.studio .wg').count()){
-    const future=page.locator('.wg-row:not(.current) button[data-day]:enabled').first();
-    if(!await future.count())errs.push('첫 주에 오늘 이외의 편집 가능한 업무 칸이 없음');
-    else {
-      const d=Number(await future.getAttribute('data-day'));
-      await page.locator('.tutorial-focus button').first().click({timeout:800}).catch(()=>{});
-      await future.click();
-      const editor=page.locator('.wg-edit');
-      if(!(await editor.locator('header b').innerText()).includes('DAY '+(d+1))||
-         !await editor.locator('.wg-cards button').count())errs.push('다른 요일 편집기 진입 실패');
-      await editor.locator('header button').first().click();
-      await checkWeekEntry('다른 요일 취소 후');
-    }
-  }
-  if (await isStudio()) {
-    await coachRec();
-    await studioFill('첫 일정', 0);
-    await page.locator('.studio .st-go').first().click();
-    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
-    await page.waitForTimeout(80);
-    if(await page.locator('.fw.tut[data-scene="d1.rehearsal"]').count()) await tutClear('첫 합동 연습');
-    await studioRun('첫 일정');
-  } else {
-    await mainBtnVisible('첫 일정');
-    await coachRec(); // 튜토리얼 강조 1단계: 오전 칸
-    await page.locator('.tile:not(.locked)').first().click(); // 오전 칸 → 카드 목록
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.wcard').count() ? '첫 일정 카드(첫 합동 연습)' : '첫 일정 카드(없음)');
-    await coachRec(); // 2~3단계: 카드 고르기 · 넣기
-    await coachTap('card');
-    await page.locator('.mainbtn:not([disabled])').first().click();
-    await page.waitForTimeout(60);
-    await rec('첫 일정(오전만 채움)');
-    await mainBtnVisible('첫 일정(오전만 채움)');
-    await coachRec(); // 4단계: 하루 시작
-    await page.locator('.mainbtn.go').first().click(); // 오후는 비워 둠
-    await page.waitForTimeout(80);
 
-  }
-  for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
-  await page.waitForTimeout(80);
-  await rec(await page.locator('.t4-rec').count() ? '첫 결과(오늘 기록)' : '첫 결과(기록 안 보임)');
-  if (await page.locator('.more-results').count()) { // 결과 카드(DEC-135 P2): 큰 요약 → 한 줄 → 접힌 자세히. 숨김 값 이름이 없어야 함
-    await page.evaluate(() => { document.querySelector('.more-results').open = true; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.dataset.was = e.style.display; e.style.display = 'none'; }); document.querySelector('.more-results').scrollIntoView({ block: 'start' }); }); // 튜토리얼 덮개가 눌림을 막을 수 있어 직접 엶 · 그림용으로 잠깐 가림
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.more-results .rcard .rs').count() ? '결과 카드(요약)' : '결과 카드(요약 없음)');
-    if (await page.locator('.more-results .rs-more > summary').count()) { await page.evaluate(() => { document.querySelector('.more-results .rs-more').open = true; }); await rec('결과 카드(자세히 펼침)'); }
-    const hid = await page.evaluate(() => /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(document.querySelector('.more-results')?.textContent ?? ''));
-    if (hid) errs.push('결과 카드: 숨김 값 이름이 보임');
-    await page.evaluate(() => { document.querySelector('.more-results').open = false; document.querySelectorAll('.vn[role=dialog]').forEach((e) => { e.style.display = e.dataset.was ?? ''; }); });
-  }
-  // 첫 주에는 같은 날에도 시간표와 정산이 여러 번 열린다. 현재 열린 화면에서 한 단계씩 진행한다.
-  const walkWeek = async (until) => {
-    const checkScreen = guardScreen();
-    for (let step = 0; step < 300; step++) {
-      await settle(page);
-      await chapterSkip();
-      const day = Number((await page.locator(".hm-day").evaluateAll(nodes=>nodes[0]?.getAttribute("data-game-day")))??NaN);
-      const name = 'DAY ' + day;
-      const repeats = await checkScreen(name);
-      if (until === 'week' && day === 8) {
-        const report = page.getByRole('button', { name: '보고 마치기' });
-        if (await report.isVisible()) {
-          await rec('첫 주 보고');
-          await inView('첫 주 보고', '.wbook button.primary');
-          await report.click();
-          await settle(page);
-        }
-        await rec('DAY 8 출근');
-        const options=page.locator('.wm-opt');
-        await options.first().waitFor({state:'visible',timeout:6000});
-        if(await options.count()!==4||!await page.locator('.wm-apply').isDisabled())errs.push('DAY 8 목표 네 개와 미선택 상태 확인');
-        await inView('DAY 8 목표 선택', '.wm-apply');
-        await page.locator('[data-mission="group-video"]').click();
-        await page.locator('.wm-apply').click();
-        await page.locator('.wm-vn .vn-skip').waitFor();
-        await rec('DAY 8 준희 도입');
-        await fwGo();
-        await page.locator('.wm-change').waitFor();
-        await checkWeekEntry('DAY 8');
-        await rec('DAY 8 주간표');
-        await homeBack(page);
-        return;
-      }
-      if (await page.locator('.tab-today .fw.tut:visible').count()) { await tutClear(name, false); continue; }
-      if (until === 'morning' && day === 2) return;
-      if (until === 'link' && (await page.locator('.t4-link').isVisible() ||
-          await page.locator('.chat-opts .chat-opt').count() === 3 && await page.locator('.chat-title', { hasText: '표승재' }).count())) return;
-      if (repeats === 1) await rec(name + ' 진행 ' + step);
-      if (await page.locator('.st-call:visible').count() && await studioCall(name)) continue;
-      if (await page.locator('.modal:not(.wide)').count()) { await closeUrgent0(); continue; }
-      // 데스크톱은 비활성 탭의 마지막 화면까지 보여 준다. 현재 탭 안의 버튼만 누른다.
-      const finish = page.locator('dialog[open] .ws-link', { hasText: '그대로 하루 마치기' });
-      if (day > 2 && await finish.isVisible()) { await finish.click(); continue; }
-      const manual=page.locator('.tab-chat .chat-log[data-step="manual"]:visible,dialog[open] .chat-log[data-step="manual"]:visible').first();
-      if(await manual.isVisible()){
-        await manual.evaluate(el=>el.click());
-        continue;
-      }
-      const action = await page.evaluate(() => {
-        const selectors = document.querySelector('.tab-chat')
-          ? ['.tab-chat .chat-opts .chat-opt', '.tab-chat .chat-daygo']
-          : ['dialog[open] .we-go', 'dialog[open] .we-choice', 'dialog[open] .ws-go',
-             '.vn .choice', '.vn .chat-opt', '.pf-start', '.ws-go', '.mainbtn.go', '.we-room .we-go', '.studio .st-go'];
-        return selectors.find(sel => [...document.querySelectorAll(sel + ':enabled')].some(b => b.offsetWidth));
-      });
-      if (action) {
-        await page.locator(action + ':enabled:visible').first().click({ timeout: 3000 });
-        if (action.includes('chat-opt')) await chatIdle(page);
-      } else if (await page.locator('.tab-chat, .tab-pulse').count()) {
-        await chatIdle(page);
-        if (!(await page.locator('.tab-chat .chat-opts .chat-opt:visible, .tab-chat .chat-daygo:visible').count()))
-          await page.locator('.mtabs button', { hasText: 'HOME' }).click();
-      } else if (await page.locator('.run:visible').count()) await dev(page, '즉시 진행');
-      else if (await page.locator('.studio .st-go:visible, [data-home-weekly]:visible').count() && await isStudio()) await studioFill(name);
-      else await page.waitForTimeout(180);
-    }
-    throw Error('첫 주 진행 한도 초과 ' + until);
-  };
-  const pulseGateTab = page.locator('.mtabs button', {hasText:'PULSE'});
-  const checkPulseGate = async (day, label) => {
-    if (!(await pulseGateTab.isDisabled()) || !(await pulseGateTab.textContent()).includes(label)
-        || await page.locator('[data-news="pulse"]').count()) errs.push(day + ' PULSE 조기 노출 또는 잠금 안내 누락');
-  };
-  await checkPulseGate('DAY 1', 'DAY 2');
-  await tutClear('DAY 1 밤');
-  await coachRec();
-  await walkWeek('morning');
-  if (!seenTut.has('d1.name')) errs.push('DAY 1 그룹 이름 장면이 열리지 않음');
-  await checkPulseGate('DAY 2 아침', '연습 후');
-  await rec('DAY 2 아침');
-  await tutClear('DAY 2 아침');
-  if (await isStudio()) {
-    await coachRec();
-    await studioFill('DAY 2 방식', 0);
-    await page.locator('.studio .st-go').first().click();
-    if(await page.locator('.pf42 .pf-start').count())await page.locator('.pf42 .pf-start').click();
-    await page.waitForTimeout(80);
-    await studioRun('DAY 2');
-  } else {
-    await coachRec();
-    await page.locator('.tile:not(.locked)').first().click();
-    await page.waitForTimeout(60);
-    await coachRec(); // 카드 고르기(DAY 2는 합동 연습 카드가 첫 칸이 아님)
-    await coachTap('card');
-    await page.locator('.mainbtn:not([disabled])').first().click(); // 카드 놓기 → 방식 고르기 목록
-    await page.waitForTimeout(80);
-    await rec(await page.locator('.choices .choice').count() >= 2 ? 'DAY 2 방식' : 'DAY 2 방식(목록 안 보임)');
-    await coachRec();
-    await page.locator('.choices .choice:not([disabled])').first().click();
-    await page.waitForTimeout(60);
-    await coachRec();
-    await page.locator('.mainbtn.go').first().click();
-    await page.waitForTimeout(80);
-    for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
-    await page.waitForTimeout(80);
-  }
-  for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) { await closeUrgent0(); if (await page.locator('.run').count()) await dev(page, '즉시 진행'); }
-  await page.waitForTimeout(80);
-  await walkWeek('link');
-  if (await pulseGateTab.isDisabled()) errs.push('DAY 2 연습 뒤 PULSE 미해금');
-  await rec(await page.locator('.t4-link').count() ? 'DAY 2 LINK' : 'DAY 2 LINK(안내 안 보임)');
-  if (await page.locator('.t4-link').count()) await inView('DAY 2 LINK', '.t4-link .choices .choice'); // Codex DAY 1 대본(#17)부터 첫 LINK가 DAY 1 밤으로 옮겨 DAY 2 안내가 없을 수 있음
-  await coachRec();
-  if (await page.locator('.t4-link .choice.k-go').count()) { await page.locator('.t4-link .choice.k-go').click(); await page.waitForTimeout(100); }
-  const contactLog=page.locator('.tab-chat .chat-log[data-step="manual"]:visible');
-  for(let line=0;line<80&&await contactLog.isVisible();line++){
-    await contactLog.evaluate(el=>el.click());
-    await settle(page);
-  }
-  await rec(await page.locator('.chat-opts .chat-opt').count() ? 'DAY 2 LINK 방(답 고르기)' : 'DAY 2 LINK 방(답 안 보임)');
-  // DAY 2 21:47 표승재 LINK(Codex 확정 원고 2026-12-13): 답 셋 → 전화. ①②는 매니저가 다시 걸어 바로 연결(통화 중 → 「통화 종료」), ③은 승재가 걸어 와 「받기」만. 끝나면 승재 방으로 돌아옴.
-  // 화면 너비마다 다른 가지를 봄(좁은 폰 = ① 다시 발신, 768 이상 = ③ 승재가 걸어 옴). LAYOUT_D2=redial|ask|favor로 고정할 수 있음.
-  {
-    const pick = process.env.LAYOUT_D2 ?? (w >= 768 ? 'favor' : 'redial');
-    const opts = page.locator('.chat-opts .chat-opt');
-    if ((await opts.count()) === 3) {
-      await opts.nth({ redial: 0, ask: 1, favor: 2 }[pick]).click();
-      await page.waitForTimeout(150);
-      if (pick === 'favor') {
-        if (!(await page.locator('.call-modal').count())) errs.push('DAY 2 LINK: 승재 전화가 안 울림');
-        else {
-          await rec('DAY 2 전화 울림(승재가 걸어 옴)');
-          if ((await page.locator('.ph-actions button').count()) !== 1) errs.push('DAY 2 전화 울림: 받기 버튼만 있어야 함');
-          await inView('DAY 2 전화 울림', '[data-phone=answer]');
-          await page.locator('[data-phone=answer]').click();
-          await page.waitForTimeout(150);
-        }
-      }
-      if (!(await page.locator('.call-modal').count())) errs.push(`DAY 2 LINK(${pick}): 통화 화면이 안 뜸`);
-      else {
-        await rec(`DAY 2 통화 중(${pick})`);
-        await hearCall(page);
-        await inView('DAY 2 통화 중', '[data-phone=end]');
-        await page.locator('[data-phone=end]').click();
-        await page.waitForTimeout(150);
-        if (await page.locator('.call-modal').count()) errs.push('DAY 2 통화: 종료 뒤에도 통화 화면이 남음');
-        // 데스크톱은 비활성 방도 옆에 남는다. 실제 선택된 탭의 복귀 동작을 확인한다.
-        const home=await page.locator('.tab-today .wf-night .mainbtn.go').isVisible();
-        const room=await page.locator('.tab-chat .chat-log').isVisible();
-        if(home)await inView('DAY 2 통화 뒤 하루 마치기','.tab-today .wf-night .mainbtn.go');
-        await rec(home ? `DAY 2 통화 뒤 정산(${pick})` : `DAY 2 통화 뒤 승재 방(${pick})`);
-        if(!room&&!home)errs.push('DAY 2 통화 뒤: 정산이나 승재 방이 보이지 않음');
-      }
-    } else errs.push('DAY 2 LINK 방: 답이 셋이 아님');
-  }
-  // 통화가 끝난 승재 방에서 뒤로 가기 없이 스케줄로 갈 수 있어야 함(하루 마치기 · 밤 버튼이 닿음)
-  if (await page.locator('.tab-chat .chat-log').isVisible()) {
-    await page.locator('.chat-daygo').waitFor({ timeout: 8000 }).catch(() => {}); // 승재 뒷줄이 「입력 중」으로 나오는 동안은 안 보임
-    if (!(await page.locator('.chat-daygo').count())) errs.push('DAY 2 통화 뒤: 방 안에 「스케줄로 · 하루 마치기」 버튼이 없음');
-    else {
-      await inView('DAY 2 통화 뒤', '.chat-daygo');
-      await page.locator('.chat-daygo').click(); await page.waitForTimeout(100);
-      if (!(await page.locator('.pane-today').count()) || !(await page.locator('button:has-text("하루 마치기"), .wf-night .mainbtn.go').count())) errs.push('DAY 2 통화 뒤: 스케줄로 갔는데 하루 마치기 · 밤 버튼이 안 보임');
-      for (let i = 0; i < 4 && (await page.locator('.coach-skip').count()); i++) { await page.locator('.coach-skip').first().click(); await page.waitForTimeout(150); } // 튜토리얼 강조는 끔(아래 탭을 가리지 않게)
-    }
-  }
-  await page.locator('.mtabs button', { hasText: 'HOME' }).click();
-  await walkWeek('week');
+  await page.getByPlaceholder('그룹 이름').waitFor();
+  await page.locator('#hire-name').fill('여름소년');
+  await page.locator('.start-go').click();
+  await page.locator('.photo-home').waitFor();
+  await rec('첫날 본편 HOME');
+  await inView('본편 홈', '.ph-start');
+  if(await page.locator('.mtabs button:disabled, .tutorial-lock, .coach-skip, .fw.tut').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
+  await page.locator('.ph-switch').click();
+  await page.locator('.ph-cast').waitFor();
+  await rec('첫날 연습실');
+  if(await page.locator('.ph-cast button').count()!==4) errs.push('연습실 멤버 수');
+  await openWeekly();
+  await page.locator('.wa-grid').waitFor();
+  await rec('첫 주 자유 편성');
+  if(await page.locator('.wa-grid [data-half]:enabled').count()!==10) errs.push('첫 주 평일 10칸 편성 불가');
+  await homeBack(page);
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
     const skipCoach = async () => { await tutClear('압박 전 대본'); for (let i = 0; i < 4; i++) { await page.waitForTimeout(150); if (!(await page.locator('.coach-skip').count())) return; await page.locator('.coach-skip').first().click(); } }; // 튜토리얼 강조는 끔(아래 화면을 가리지 않게)

@@ -91,3 +91,4 @@ import './preflight-a.css';
 
 import './report-a.css';
 import './reveal-fx.css';
+import './photo-home.css';

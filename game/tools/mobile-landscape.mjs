@@ -40,7 +40,15 @@ try {
     await check();
     assert.equal(await input.inputValue(),'Test');
     await game.locator('.start-go').tap();
-    await input.waitFor({state:'detached'});
+    await game.getByPlaceholder('그룹 이름').waitFor();
+    await input.fill('여름소년');
+    await game.locator('.start-go').tap();
+    await game.locator('.photo-home').waitFor();
+    await game.locator('.ph-switch').tap();
+    await game.locator('.ph-cast').waitFor();
+    assert.equal(await game.locator('.ph-cast button').count(),4);
+    await game.locator('[data-home-weekly]').tap();
+    await game.locator('.wa-grid').waitFor();
     await page.setViewportSize({width,height});
     await game.locator('.devdock > summary').tap();
     await game.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().tap();

@@ -76,7 +76,7 @@ const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
   JSON.stringify(slots(w,R))===JSON.stringify(slots(v,R));
 
 export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
-  if(missionPending(w) || (s.studio && missionPending(s.studio)) || !w.week || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
+  if(missionPending(w) || (s.studio && missionPending(s.studio)) || (!w.week&&!s.firstWeek08?.free) || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);

@@ -1,7 +1,7 @@
 import { submitOnEnter } from './start-form';
 import { FirstCounts } from './Review';
-import {beginTutorialB,shortIntro} from '../core/tutorial-b';
-import {F as calendarFixture} from '../game';
+import {shortIntro} from '../core/tutorial-b';
+
 import { points } from '../core/points';
 import { promoPoint } from '../core/signpost';
 // 창업 시작 흐름 화면: 프롤로그 · 데뷔조 셀렉(DEC-081) · 보충 캐스팅(후보 카드) · 7일째 대표 첫 주 보고. 엔진 상태를 읽어 그리기만 한다.
@@ -19,7 +19,7 @@ import {
 import { act, R } from '../game';
 import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
 import { StartForm } from './StartForm';
-import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
+import { managerNamed, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face, MemberFace } from './Face';
@@ -464,13 +464,9 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
 const rawView = (s: GameState, id: string): TutView => tutView(s, R, tutScene(id)!);
 const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapter: 'DAY 1', lines: [], choice: null, after: [], end: null, rec: false };
 
-/** 새 저장 프롤로그(회사 이름은 일신기획 고정이라 입력 없음): 일신기획 도착 → 성별 → SET 2 첫 선택 → 첫 출근. */
+/** 본편 시작 전 등록. 기존 그룹명은 다시 묻지 않는다. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
-  const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
-  const second = fixedOf(s)?.reading?.scene === 'd1.pro-b' || !!tutFlags(s)[PRO_ANSWER];
-  if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
-  if (!second) return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => run(x => { fixedOf(x)!.reading = { scene: 'd1.pro-b', page: 0, furthest: 0 }; })} />;
-  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
+  return <StartForm key={s.opening?.stage} run={run} group={s.opening?.stage==='play'} />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {

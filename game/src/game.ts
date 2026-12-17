@@ -32,7 +32,7 @@ import { diff, snapshot, type Snapshot } from './core/report';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
-  OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
+  assignFixed4, OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
@@ -574,3 +574,37 @@ export const act = logged({
   },
 });
 
+
+
+/** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
+export function enterMain(st: GameState): GameState {
+  const o=st.opening, fixed=o?.t4;
+  if (!fixed || !o || o.flow!=='fixed4' || st.day>=7 || st.firstWeek08?.free) return st;
+  const fresh=o.stage==='prologue';
+  if (fresh) {
+    const gender=tutFlags(st)[PRO_GENDER];
+    if (!managerNamed(st) || (gender!=='m' && gender!=='f')) return st;
+    st.manager.gender=gender;
+    nameCompany(st,'일신기획',R);
+    o.stage='play';
+    assignFixed4(st,R,F);
+  }
+  if(o.stage!=='play')return st;
+  o.skipTips=true;
+  fixed.skipped=true;
+  fixed.coachOff=true;
+  fixed.intro='done';
+  delete fixed.reading;
+  if(fixed.link==='none')fixed.link='later';
+  st.calendar??={...structuredClone(F.calendar),day0Weekday:0};
+  const week=st.firstWeek08??={personal:[]};
+  week.free=true;
+  delete week.day3;
+  // 이미 끝난 오전은 유지하고 오후 편성으로 이어간다.
+  if (week.day2==='result'||week.day2==='junhee') week.day2='plan';
+  if(fresh){
+    for(const {s} of subjects(st))pickOneLiner(st,s,R);
+    handMorning(st);
+  }
+  return st;
+}
