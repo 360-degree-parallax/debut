@@ -46,6 +46,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     const { energy: _gone, ...manager } = (s.manager ?? {}) as Record<string, unknown>;
     return { ...s, version: 15, manager };
   },
+  // 15 → 16: 주간 일정 A+B(practiceFocus · studio.runLog)는 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
+  15: (s) => ({ ...s, version: 16 }),
 };
 
 export function serialize(st: GameState): string {

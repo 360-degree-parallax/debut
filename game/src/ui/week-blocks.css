@@ -1,0 +1,101 @@
+/* 주간 일정 A+B(09-handoff/weekly-ab.md). FANLIGHT 색 · CLEAR 표면 · Noto Sans KR / Space Grotesk / DM Mono(ux-bx-bible §04). */
+.studio:has(>.wb),.studio:has(.wb){container-type:inline-size}
+.wb{--wb-gap:clamp(8px,1.6cqw,18px);font-family:var(--font-ko);color:var(--fl-plum);letter-spacing:-.02em;background:linear-gradient(125deg,var(--fl-pearl),#eee6ff 55%,#e6fbfb);border-radius:16px;padding:var(--wb-gap);display:flex;flex-direction:column;gap:var(--wb-gap);min-height:min(100%,640px)}
+.wb :focus-visible{outline:none;box-shadow:var(--fl-focus)}
+.wb button{font:inherit;color:inherit;cursor:pointer}
+.wb button:disabled{cursor:not-allowed}
+.wb-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wb-head h2{margin:0;font-size:clamp(18px,2.4cqw,26px);font-weight:800;display:flex;align-items:baseline;gap:10px;flex:1 1 auto}
+.wb-head h2 small{font-size:12px;color:var(--fl-violet);letter-spacing:.12em}
+.wb-toggle{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px #7142ca1a}
+.wb-toggle button{border:0;background:none;border-radius:999px;padding:6px 22px;font-weight:700;min-height:34px}
+.wb-toggle button[aria-selected=true]{background:var(--fl-plum);color:#fff}
+.wb-ghost,.wb-link{background:#fff;border:var(--fl-surface-edge);border-radius:999px;padding:7px 16px;font-weight:700;min-height:34px}
+.wb-link{background:none;border:0;text-decoration:underline;color:var(--fl-plum-2)}
+.wb-notice{margin:0;font-size:13px;color:var(--fl-plum-2);background:#f2eaff;border-radius:10px;padding:6px 10px;align-self:flex-start}
+.wb-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--wb-gap);flex:1 1 auto;min-height:0}
+.wb-card{position:relative;border:0;border-radius:18px;min-height:clamp(150px,34cqh,420px);aspect-ratio:auto;background:var(--wb-art) center/cover,#3a2a5c;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 18px #36235d26}
+.wb-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#1d1238e0)}
+.wb-card>*{position:relative;z-index:1}
+.wb-day{margin:12px;align-self:flex-start;background:#1d1238b3;color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.wb-edit,.wb-lock{position:absolute;top:12px;right:12px;background:#fff;color:var(--fl-plum);border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;font-size:14px;padding:0 8px}
+.wb-foot{display:flex;flex-direction:column;gap:2px;padding:12px 14px;color:#fff}
+.wb-foot small{opacity:.85;font-size:12px}
+.wb-foot strong{font-size:clamp(17px,2.2cqw,26px);font-weight:800}
+.wb-foot em{font-style:normal;font-size:12px}
+.wb-foot em b{color:var(--fl-mint);font-weight:700}
+.wb-card.past,.wb-card.fixed{filter:saturate(.6)}
+.wb-bottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wb-focus{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
+.wb-focus img{border-radius:50%;border:2px solid #fff;background:#efe6ff;margin-right:-8px}
+.wb-focus span{display:flex;flex-direction:column;margin-left:16px;min-width:0}
+.wb-focus small{color:var(--fl-plum-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-cta{background:linear-gradient(90deg,var(--fl-violet),#8b5cf6);color:#fff!important;border:0;border-radius:14px;padding:12px 26px;font-weight:800;font-size:15px;min-height:46px;box-shadow:0 6px 16px #7142ca40}
+.wb-cta:disabled{background:var(--fl-disabled-bg);color:var(--fl-disabled-ink)!important;box-shadow:none}
+.wb-error{margin:0;color:#b4235a;font-size:13px}
+/* 활동 고르기: 왼쪽 약 53% 그림, 오른쪽 목록 */
+.wb-pick{flex-direction:row;padding:0;overflow:hidden;gap:0}
+.wb-art{flex:0 0 53%;position:relative;background:var(--wb-art) center/cover,#3a2a5c;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:320px}
+.wb-art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#1d123855,#0000 30%,#1d1238e6 75%)}
+.wb-art>*{position:relative;z-index:1}
+.wb-art header{display:flex;align-items:center;gap:10px;padding:14px}
+.wb-art header .fl-time{margin-left:auto;background:#1d1238b3;border-radius:999px;padding:4px 12px;font-size:12px}
+.wb-back{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--fl-plum)!important;font-size:18px}
+.wb-desc{padding:16px;display:flex;flex-direction:column;gap:6px}
+.wb-desc h2{margin:0;font-size:clamp(22px,3cqw,34px)}
+.wb-desc p{margin:0;font-size:13px}
+.wb-desc small{color:var(--fl-mint);letter-spacing:.1em}
+.wb-chips{display:flex;gap:6px;flex-wrap:wrap}
+.wb-chips span{border:1px solid #ffffff80;border-radius:999px;padding:3px 10px;font-size:12px}
+.wb-why{color:#ffd1e1}
+.wb-members{display:flex;align-items:center;gap:10px;background:#1d123899;border:1px solid #ffffff55;border-radius:12px;padding:6px 10px;color:#fff!important;flex-wrap:wrap}
+.wb-members span{display:flex;align-items:center;gap:4px;font-size:12px}
+.wb-members img{border-radius:50%;background:#efe6ff}
+.wb-members b{margin-left:auto;color:var(--fl-mint);font-size:12px}
+.wb-list{flex:1 1 47%;display:flex;flex-direction:column;gap:8px;padding:12px;background:#fbf7ff;min-width:0;overflow:auto}
+.wb-tabs{display:flex;border-bottom:1px solid var(--fl-line)}
+.wb-tabs button{flex:1;border:0;background:none;padding:8px 4px;font-weight:700;font-size:13px;border-bottom:3px solid transparent;white-space:nowrap}
+.wb-tabs button[aria-selected=true]{color:var(--fl-violet);border-color:var(--fl-violet)}
+.wb-row{display:flex;align-items:center;gap:12px;border:1px solid var(--fl-line);border-radius:14px;background:#fff;padding:6px;text-align:left;min-height:56px}
+.wb-row img{width:clamp(56px,9cqw,110px);aspect-ratio:1;object-fit:cover;border-radius:10px;flex:none}
+.wb-row span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.wb-row b{font-size:15px}
+.wb-row small{color:var(--fl-plum-2);font-size:12px}
+.wb-row i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--fl-line);display:grid;place-items:center;font-style:normal;flex:none}
+.wb-row[aria-pressed=true]{border-color:var(--fl-violet);background:#f3ecff;box-shadow:0 0 0 1px var(--fl-violet)}
+.wb-row[aria-pressed=true] i{background:var(--fl-violet);color:#fff;border-color:var(--fl-violet)}
+.wb-list .wb-cta{margin-top:auto}
+/* 개인 연습 설정 */
+.wb-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--wb-gap);flex:1}
+.wb-col{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding-bottom:8px;box-shadow:0 4px 14px #36235d14}
+.wb-face{background:var(--wb-art) center 20%/cover,linear-gradient(#c9b6ff,#fbd2e8);min-height:clamp(70px,20cqh,240px);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;text-shadow:0 1px 3px #1d1238}
+.wb-face small{color:var(--fl-mint)}
+.wb-col button{display:grid;grid-template-columns:22px auto 1fr 32px;align-items:center;gap:6px;border:0;background:none;margin:0 6px;border-radius:10px;padding:5px 6px;font-size:13px;min-height:32px}
+.wb-col button i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--fl-line);font-style:normal;display:grid;place-items:center;font-size:11px}
+.wb-col button[aria-checked=true]{background:#f1e8ff}
+.wb-col button[aria-checked=true] i{background:var(--fl-violet);border-color:var(--fl-violet);color:#fff}
+.wb-bar{height:5px;background:#ece6f5;border-radius:9px;overflow:hidden}
+.wb-bar span{display:block;height:100%;background:#b9a3e8}
+.wb-col button[aria-checked=true] .wb-bar span{background:var(--fl-violet)}
+/* 주말 */
+.wb-weekend .wb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wb-empty{background:#ffffffaa;border:2px dashed var(--fl-lilac)}
+.wb-empty::after{display:none}
+.wb-empty .wb-foot{color:var(--fl-plum)}
+/* 낮은 가로폰(높이 ≤ 420): 카드 · 목록을 줄여 한 화면에 */
+@media (max-height:420px){
+ .wb{gap:6px;padding:8px}
+ .wb-card{min-height:120px}
+ .wb-row{min-height:44px;padding:4px}
+ .wb-row img{width:44px}
+ .wb-face{min-height:52px;padding:6px}
+ .wb-col button{min-height:26px;padding:2px 4px}
+ .wb-cta{min-height:38px;padding:8px 18px}
+ .wb-art{min-height:0}
+ .wb-desc{padding:8px}
+}
+@container (max-width:560px){
+ .wb-cards{grid-template-columns:1fr}
+ .wb-pick{flex-direction:column}
+ .wb-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

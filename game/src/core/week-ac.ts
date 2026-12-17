@@ -19,7 +19,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner'].includes(job.task)||
+    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','song_rehearsal','rest_out'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });

@@ -80,6 +80,8 @@ function teamMorning(st: GameState) {
   if (conceptDue(st, R)) openConceptMeeting(st, R);
 }
 
+import { savePracticeFocus, type Focus } from './core/week-blocks';
+import { runWeekdays, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
@@ -365,6 +367,23 @@ export const act = logged({
     named: (st: GameState) => tutMarkNamed(st),
   },
   closeWeekReport: (st: GameState) => closeWeekReport(st),
+  // 주간 일정 A+B(09-handoff/weekly-ab.md): 개인 연습 종목 저장 · 확정한 평일 이어 가기. 하루 명령은 아래 start · finishAll · endDay 그대로.
+  week: {
+    focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),
+    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => {
+      const from = st.day, before = snap(st);
+      const r = runWeekdays(st, R, {
+        start: (x) => act.start(x),
+        finish: (x) => { act.finishAll(x); },
+        endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+      });
+      const w = st.studio;
+      const prev = w?.runLog && !w.runLog.seen && w.runLog.from < from ? w.runLog : undefined; // 사건 뒤 이어 가면 같은 주 기록을 이어 붙임
+      if (w && (r.days > 0 || prev)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      return r;
+    },
+    seen: (st: GameState) => { if (st.studio?.runLog) st.studio.runLog.seen = true; },
+  },
   /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
   fw: { seen: (st: GameState, key: string) => fwMark(st, key) },
   /** 지난주 요청 결과를 한 번 보여 줬음(DEC-120 ⑥). 효과 · 난수 없음 */

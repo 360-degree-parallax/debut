@@ -37,6 +37,8 @@ export type StudioState = {
   priorJobs?:Record<number,Job[]>; pinned?:string[];
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
+  /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
+  runLog?: import('./week-auto').RunLog;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
   selectedReply?:boolean|'special'; replyEnd?:number; actual?:Record<number,Job[]>;
   expectedGrowth?:Record<string,{low:number;high:number}>;
@@ -221,6 +223,7 @@ export const weeklyBasics=[
 export function weeklyPrograms(s:GameState,R:Rules){
   return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
 }
+const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['train_variety','camera'],['sched_rest','half']];
 export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
   return validate(s,w,R,dayLimit(s,R));
@@ -292,10 +295,14 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   for(const j of jobs){
     if(!j.alongside?.length&&!j.watch)continue;
     const parts=bundle(j), ids=parts.flatMap(x=>x.members);
-    if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||j.task!=='train_solo'||!free.includes(j.task)||
+    // 주간 일정 A+B: 네 명이 같은 시간에 각자 하는 일(개인 연습 · 레슨 + 연습 · 영상 편지 · 카메라 연습 · 반나절 휴식)도 한 칸에 묶는다.
+    // 함께 도는 일은 주 업무보다 길 수 없다(주 업무가 끝날 때 함께 정산).
+    const together=(x:Job)=>x.task==='train_solo'?['vocal','dance','rap','charm','weak'].includes(x.approach):
+      j.task!=='train_solo'&&(x.task===j.task||j.task==='lesson_ext'&&x.task==='train_solo')&&SOLO_GROUP.some(([t,a])=>t===x.task&&(a===''||a===x.approach));
+    if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||!SOLO_GROUP.some(([t])=>t===j.task)||(j.task!=='train_solo'&&!basics.some(b=>b.task===j.task)&&!free.includes(j.task))||
       new Set(ids).size!==ids.length||parts.filter(report).length+Number(!!j.watch)>1||
-      parts.some(x=>!report(x)&&(x.task!=='train_solo'||!['vocal','dance','rap'].includes(x.approach)||x.members.length!==1))||
-      parts.some(x=>x.card||taskMinutes(x)!==taskMinutes(j)||report(x)&&x.members.length!==0)||
+      parts.some(x=>!report(x)&&(!together(x)||x.members.length!==1))||
+      parts.some(x=>x.card||(j.task==='train_solo'?taskMinutes(x)!==taskMinutes(j):taskMinutes(x)>taskMinutes(j))||report(x)&&x.members.length!==0)||
       ids.some(id=>!group(s).includes(id)||leave.some(l=>l.members.includes(id))))return '동시 일정의 참여자와 업무를 확인해 주세요.';
   }
   if(step==='plan'||s.day===2&&s.firstWeek08?.day3==='plan'&&jobs.some(j=>j.task==='co_report'&&j.half==='pm'))free.push('co_report');
@@ -309,7 +316,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!j.ending&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!j.ending&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&R.weekBlocks.extraTasks.includes(j.task))&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';

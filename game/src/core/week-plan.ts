@@ -211,10 +211,10 @@ export function finishPersonalDay(s:GameState,R:Rules,day:number){
   const w=draft(s,R);
   if(w.plan)w.plan.weekdaysOnly=true;
   for(const h of halves){
-    const slot=key(day%7,h), choice=w.personal?.[slot]??'휴식';
+    const slot=key(day%7,h), choice=w.personal?.[slot];
+    if(!choice)continue; // 비운 칸은 비운 채로(주간 일정 A+B — 휴식 기본값 없음)
     const plan=w.plan;
     if(plan && plan.original[slot]?.[0]?.approach===choice&&!plan.edits.some(e=>e.slot===slot)&&!plan.completed.includes(slot))plan.completed.push(slot);
-    (w.personal??={})[slot]=choice;
   }
   s.studio=w;
   for(const h of halves)completeStudy(s,R,h);

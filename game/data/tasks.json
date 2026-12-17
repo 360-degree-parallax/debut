@@ -84,6 +84,7 @@
         { "id": "vocal", "label": "보컬 위주", "mod": 0, "grow": "vocal" },
         { "id": "dance", "label": "댄스 위주", "mod": 0, "grow": "dance" },
         { "id": "rap", "label": "래핑 위주", "mod": 0, "grow": "rap" },
+        { "id": "charm", "label": "매력 위주", "mod": 0, "grow": "allure", "_note": "주간 일정 A+B 개인 연습 종목 「매력」(09-handoff/weekly-ab.md). 매혹(allure) 축. 성장 · 체력은 다른 종목과 같음" },
         { "id": "weak", "label": "약점 짚어 주기", "mod": 10, "need": { "coach": 2 }, "grow": "weakest", "scale": 1.3 }
       ]
     },

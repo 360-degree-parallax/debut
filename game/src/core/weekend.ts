@@ -99,9 +99,38 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   s.studio=studio;
   if(a.tab===1)completeStudy(s,R,half);
   applyEvent(s,{id:eventId,kind:'weekend',day,minute:s.minute,deltas,contacts:[],memories:[],log:a.name+' · '+result},R);
-  s.firstWeek08!.weekend={...w,[half]:a.name,selected:undefined,result:a.name+' · '+result};
+  // 주간 일정 A+B(2026-12-17): 주말은 하루에 한 가지. 오전 활동을 마치면 그날 개인 시간이 끝난다(오후 칸 = 같은 활동으로 닫음).
+  // 첫 주 주말(DAY 6 · 7)은 승인된 튜토리얼 원고가 오전 · 오후 장면에 묶여 있어 두 칸을 그대로 둔다.
+  const single=half==='am'&&!firstWeekend(s);
+  s.firstWeek08!.weekend={...w,[half]:a.name,...(single?{pm:a.name}:{}),selected:undefined,result:a.name+' · '+result};
   if(day===6&&half==='pm')deliverTicket(s);
   return true;
+}
+/** 하루를 비우고 끝낸다(활동 · 보상 없음). 일요일 정기권 같은 필수 사건은 그대로 받는다. */
+export function skipDay(s:GameState,R:Rules,day:number){
+  return selectActivity(s,day,'am',IDLE_ID)&&doActivity(s,R,day,'am',IDLE_ID);
+}
+const weekendDay=(s:GameState,day:number)=>Math.floor(day/7)===Math.floor(s.day/7)&&day>=s.day&&(personalDay(s,day)||firstWeekend(s,day));
+/** 목록 화면용: 오늘이 아닌 날도 고를 수 있는 4분류 16종(조사는 지금 미기록 자료). */
+export function weekendOptions(s:GameState):Activity[]{
+  return [...places,...studies.slice(0,training.length).map((a,i)=>({id:a.skill,tab:1,skill:a.skill,name:training[i]!,hint:a.label})),...people,
+    ...availableSources(s).filter(c=>!recorded(s,c.id)).map(c=>({tab:3,id:'file-'+c.id,source:c.id,name:c.title,hint:c.from}))];
+}
+export const storeLabel=(a:Activity)=>a.tab===1?a.hint:a.name;
+/** 주말 미리 편성: 그날 하나만(오전 칸에 저장). null = 비워 두기. 확정된 약속(금요일 LINK)은 비우기 · 교체로 지우지 않는다. */
+export function planWeekend(s:GameState,R:Rules,day:number,id:string|null):string{
+  if(!weekendDay(s,day))return '지금 편성할 수 있는 주말이 아니에요.';
+  if(day===s.day&&(weekendInfo(s).am||s.phase!=='morning'))return '이미 지난 시간이에요.';
+  const w=draft(s,R),slot=day%7+'-am';
+  const now=w.personal?.[slot];
+  if(now&&people.some(p=>p.name===now)&&id!==people.find(p=>p.name===now)!.id)return '확정된 약속이에요. 바꾸려면 LINK에서 상대에게 먼저 알려야 해요.';
+  const a=id?weekendOptions(s).find(x=>x.id===id):undefined;
+  if(id&&!a)return '지금 고를 수 없는 활동이에요.';
+  if(a?.tab===2&&!(day%7===5&&now===a.name))return '약속은 금요일 LINK에서 상대가 제안할 때 잡을 수 있어요.';
+  const personal={...(w.personal??{})};
+  if(a)personal[slot]=storeLabel(a);else delete personal[slot];
+  delete personal[day%7+'-pm'];
+  return saveEdit(s,w,{...w,personal},R);
 }
 
 // 금요일 LINK의 제안은 수락할 때만 주간표에 넣는다. 이미 잡힌 약속은 덮어쓰지 않는다.
@@ -110,15 +139,25 @@ export function weekendInvite(s:GameState,R:Rules){
      s.phase!=='morning'||s.running||s.queue.length||s.processed.includes('weekend-invite:'+s.day))return;
   const w=draft(s,R);
   const person=people[(w.week+people.length-1)%people.length]!;
-  if(w.started===s.day||w.personal?.['5-pm']||w.personal?.['5-am']===person.name)return;
+  const sat=w.personal?.[inviteSlot(s)];
+  if(w.started===s.day||sat&&people.some(p=>p.name===sat)||w.personal?.['5-am']===person.name)return;
   return person;
 }
-export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean){
+/** 토요일에 이미 고른 활동(약속이 아닌 것). 제안을 받으면 이 활동과 바뀐다 — 화면이 교체 전에 보여 주고 고르게 한다. */
+// 첫 주 토요일은 튜토리얼 원고대로 오후 두 시 칸, 그 뒤 주말은 하루 한 칸(오전 칸에 저장).
+const inviteSlot=(s:GameState)=>firstWeekend(s,s.day+1)?'5-pm':'5-am';
+export function inviteConflict(s:GameState,R:Rules){
+  const sat=draft(s,R).personal?.[inviteSlot(s)];
+  return sat&&!people.some(p=>p.name===sat)?sat:undefined;
+}
+// 주간 일정 A+B: 주말은 하루 한 칸이라 약속은 토요일 칸(5-am)에 넣는다. 이미 고른 활동이 있으면 replace=true일 때만 바꾼다.
+export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace=false){
   const p=weekendInvite(s,R);
   if(day!==s.day||!p)return false;
   if(yes){
+    if(inviteConflict(s,R)&&!replace)return false;
     const w=draft(s,R);
-    if(saveEdit(s,w,{...w,personal:{...w.personal,'5-pm':p.name}},R))return false;
+    if(saveEdit(s,w,{...w,personal:{...w.personal,[inviteSlot(s)]:p.name}},R))return false;
   }
   s.processed.push('weekend-invite:'+day);
   return true;

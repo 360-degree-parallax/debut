@@ -3913,6 +3913,55 @@
       "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
     }
   },
+  "weekBlocks": {
+    "_about": "주간 일정 A+B(09-handoff/weekly-ab.md · DEC-173). 평일 3블록(월·화 / 수·목 / 금)이 그 날짜의 오전 · 오후 칸을 같은 활동으로 채운다(src/core/week-blocks.ts). 성장 · 비용 · 체력 값은 기존 업무 정의(tasks.json · hand.json)를 그대로 쓰고 여기에는 새 수치를 두지 않는다.",
+    "defaultFocus": {
+      "value": { "T01": "dance", "T02": "vocal", "T03": "charm", "T20": "rap" },
+      "status": "가안",
+      "source": "09-handoff/weekly-ab.html 개인 연습 설정 시안 초깃값(승재 댄스 · 태건 보컬 · 도하 매력 · 준희 랩). 시드 표(data/roster-seeds.json)의 강점과 대조: 도하 매력 5 · 준희 랩 5. 표에 없는 멤버는 지금 가장 높은 종목"
+    },
+    "extraTasks": {
+      "value": ["train_team4", "song_rehearsal", "rest_out"],
+      "status": "가안",
+      "source": "09-handoff/weekly-ab.md §3 단체 훈련 · 휴식 카드. 기존 주간표는 기본 프로그램(hand.programs) · 기본 방식(studio.ts weeklyBasics)만 직접 넣게 했다. 카드 없이 돈이 들지 않는 팀 연습(train_team4 · song_rehearsal — 리허설은 곡 리허설 제안이 있을 때만)과 손패 휴식 메뉴에 있던 다 같이 외출(rest_out)을 블록에서 고를 수 있게 연다. 유료 촬영 · 섭외는 그대로 카드 필요"
+    },
+    "defaults": {
+      "value": ["practice", "joint", "practice"],
+      "status": "가안",
+      "source": "09-handoff/weekly-ab.md §4 P0-2 첫 기본표는 구현 가안 — 월·화 연습 · 수·목 합동 연습 · 금 연습. 플레이어가 아무것도 바꾸지 않아도 시작할 수 있게 하는 값"
+    },
+    "text": {
+      "value": {
+        "closed": "지금은 고를 수 없는 일정이에요.",
+        "money": "회사 자금이 부족해요. TEAM에서 자금을 확인해 주세요.",
+        "limit": "이번 주 레슨 횟수를 모두 썼어요.",
+        "member": "멤버가 모자라요.",
+        "card": "촬영 · 방송 제안이 들어오면 HOME 제안함에서 잡을 수 있어요.",
+        "external": "데뷔 전 외부 활동은 제안 카드로만 열려요.",
+        "past": "이미 지난 날이에요.",
+        "fixed": "약속 · 방송 등 고정 일정만 있는 블록이에요.",
+        "song": "곡이 정해지고 리허설할 곡이 생기면 열려요.",
+        "desc": {
+          "practice": "각자 정해 둔 종목을 연습해요. 종목은 바꿀 때까지 유지돼요.",
+          "lesson": "종목이 가장 낮은 멤버부터 하루 한 명씩 외부 레슨을 받고, 나머지는 각자 연습해요.",
+          "specialty": "멤버마다 지금 가장 높은 종목을 더 키워요.",
+          "mock": "트레이너가 멤버별 약한 능력을 짚어 줘요.",
+          "joint": "네 명이 먼저 맞춰 보는 합동 연습이에요.",
+          "choreo": "트레이너가 순서를 짚으며 안무를 맞춰요.",
+          "live": "트레이너에게 맡겨 노래 · 춤 · 무대를 고르게 연습해요.",
+          "rehearsal": "곡 리허설로 무대 합을 맞춰요.",
+          "letter": "멤버별 영상 편지를 찍어 팬에게 보내요.",
+          "camera": "카메라 앞 동선과 표정을 연습해요.",
+          "dorm": "다 같이 숙소에서 쉬어요.",
+          "free": "멤버마다 반나절씩 쉬게 해요.",
+          "dinner": "다 같이 밥을 먹어요. 비용이 들어요.",
+          "trip": "다 같이 바람을 쐬고 와요. 비용이 들고, 데뷔 뒤에는 목격담 위험이 있어요."
+        }
+      },
+      "status": "가안",
+      "source": "화면 문구 — 09-handoff/weekly-ab.md §2 · §3. 효과 줄은 문구가 아니라 업무 정의에서 읽는다(effectOf). 잠긴 카드 이유는 실제 연결이 없는 사유"
+    }
+  },
   "saveSlots": {
     "_about": "06 세이브 · 로드 수동 슬롯(src/core/save-slots.ts · src/ui/save-store.ts). 모두 가안.",
     "count": {
