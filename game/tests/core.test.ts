@@ -138,8 +138,8 @@ describe('분류', () => {
   it('로열 5단계 · 단계 0~4', () => {
     expect([0, 19.9, 20, 59, 80, 100].map((v) => loyalStep(v, R.loyalBands))).toEqual(['이탈', '이탈', '고민', '유보', '정착', '정착']);
     const rel = { rapport: 100, chemi: 100, guard: 0, heart: null, high: null, lastContact: { rapport: 0, chemi: 0 } };
-    expect(stage(rel, R.stageWidth)).toBe(4);
-    expect(stage({ ...rel, rapport: 0, chemi: 0, guard: 100 }, R.stageWidth)).toBe(0);
+    expect(stage(rel, R)).toBe(4);
+    expect(stage({ ...rel, rapport: 0, chemi: 0, guard: 100 }, R)).toBe(0);
   });
 });
 

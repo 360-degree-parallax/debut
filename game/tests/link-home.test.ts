@@ -6,6 +6,7 @@ import { linkLists, linkTabBadge, unreadMine, isFresh } from '../src/ui/link-roo
 import { pfpPath } from '../src/ui/Pfp';
 import { act, newStoryGame, newTestGame } from '../src/game';
 import { deserialize, serialize } from '../src/core/save';
+import { reclassify, stage } from '../src/core/relations';
 
 const rel = (chemi: number, rapport: number, guard: number) => ({ chemi, rapport, guard });
 
@@ -34,6 +35,41 @@ describe('관계 단계(가안 경계)', () => {
     const c = R.chat.relStage.cuts[0]!;
     expect(relStageOf(rel(c, c, 100 - c), R)).toBe(1);
     expect(relStageOf(rel(c - 1, c - 1, 100 - c + 1), R)).toBe(0);
+  });
+  it('게임 전체가 쓰는 단계(relations.stage)와 프로필 단계가 같은 값(DEC-176)', () => {
+    for (const [c, r, g] of [[28, 32, 50], [60, 70, 30], [40, 40, 10], [90, 90, 5], [10, 10, 95]] as const) {
+      expect(stage(rel(c, r, g), R)).toBe(relStageOf(rel(c, r, g), R));
+    }
+    expect(stage(rel(60, 70, 30), R)).toBe(3); // 옛 말투 식이면 2단계였던 값
+  });
+  it('내려갈 때는 경계보다 여유(downMargin) 넘게 떨어져야 — 경계에서 오락가락하지 않음', () => {
+    const { cuts, downMargin } = R.chat.relStage;
+    const c = cuts[1]!; // 2단계 경계
+    const at = (score: number, prev?: number) => stage({ chemi: score, rapport: score, guard: 100 - score, stage: prev }, R);
+    expect(at(c)).toBe(2); // 오를 때는 경계에서 바로
+    expect(at(c - 1)).toBe(1); // 이전 단계를 모르면 점수만
+    expect(at(c - 1, 2)).toBe(2); // 2단계였으면 경계 바로 아래에선 유지
+    expect(at(c - downMargin, 2)).toBe(2);
+    expect(at(c - downMargin - 0.5, 2)).toBe(1); // 여유보다 더 떨어지면 한 단계 내려감
+    expect(at(c - 1, 1)).toBe(1);
+    expect(at(c, 1)).toBe(2); // 다시 오르는 건 경계에서 바로
+    expect(at(10, 4)).toBe(0); // 크게 떨어지면 여러 단계 한꺼번에
+  });
+  it('reclassify가 단계를 기록해 다음 판정의 기준으로 씀', () => {
+    const st = newTestGame(11);
+    const id = st.members[0]!.id;
+    const r = st.rel.mgr[id]!;
+    const c = R.chat.relStage.cuts[1]!;
+    Object.assign(r, { chemi: c, rapport: c, guard: 100 - c });
+    reclassify(st, R);
+    expect(r.stage).toBe(2);
+    Object.assign(r, { chemi: c - 2, rapport: c - 2, guard: 100 - c + 2 });
+    expect(stageOfMember(st, id, R)).toBe(2);
+    reclassify(st, R);
+    expect(r.stage).toBe(2);
+    Object.assign(r, { chemi: c - 5, rapport: c - 5, guard: 100 - c + 5 });
+    reclassify(st, R);
+    expect(r.stage).toBe(1);
   });
   it('고정 4인 시작값(DEC-154): 준희만 1단계, 나머지는 첫 단계', () => {
     const st = newStoryGame(7);

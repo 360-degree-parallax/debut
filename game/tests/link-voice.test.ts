@@ -16,7 +16,7 @@ import { voiceCard } from '../src/text/voice';
 
 const start = () => newGame(123, ['T02', 'T01', 'T03', 'T20', 'T04'], R, F);
 const CAST: CastAge[] = [{ id: 'T02', name: '진태건', age: 25 }, { id: 'T01', name: '표승재', age: 22 }, { id: 'T03', name: '남도하', age: 21 }, { id: 'T20', name: '안준희', age: 20 }];
-const base: AddressCtx = { channel: 'dm', form: 'direct', stage: 4, permit: 'allowed', outside: false, managerFemale: true, managerName: '서연', tone: 'plain', need: true };
+const base: AddressCtx = { channel: 'dm', form: 'direct', permit: 'allowed', outside: false, managerFemale: true, managerName: '서연', tone: 'plain', need: true };
 const opts = (id: string, o: Partial<AddressCtx> = {}) => Object.fromEntries(addressOptions(id, { ...base, ...o }, R).map((x) => [x.text, Math.round(x.p * 100)]));
 const pick = (id: string, o: Partial<AddressCtx> = {}, roll = 0) => pickAddress(id, { ...base, ...o }, R, roll);
 
@@ -35,11 +35,10 @@ describe('규칙값', () => {
 });
 
 describe('매니저 호칭 · 멤버별', () => {
-  it('처음(단계 0~1)과 허용 전에는 네 명 모두 매니저님', () => {
+  it('허용 전에는 네 명 모두 매니저님 — 관계 단계로는 바뀌지 않음(DEC-176)', () => {
     for (const id of R.linkVoice.firstTeam) {
-      expect(pick(id, { stage: 0 })).toBe('매니저님');
-      expect(pick(id, { stage: 1, permit: 'allowed' })).toBe('매니저님');
-      expect(pick(id, { permit: 'none' })).toBe('매니저님');
+      for (const r of [0, 0.5, 0.99]) expect(pick(id, { permit: 'none' }, r)).toBe('매니저님');
+      expect(pick(id, { permit: 'none', form: 'third' })).toBe('매니저님');
     }
   });
   it('태건: 이름 누나 · 누나 · 매니저님, 이름이 없으면 이름 칸 후보를 뺌', () => {
@@ -94,16 +93,16 @@ describe('매니저 호칭 · 멤버별', () => {
   it('이름을 정하지 않았으면 이름이 들어가는 말이 안 나옴', () => {
     for (const id of R.linkVoice.firstTeam) for (const r of [0, 0.2, 0.5, 0.8, 0.99]) expect(pick(id, { managerName: null }, r)).not.toMatch(/undefined|\{|^ /);
   });
-  it('제삼자 지칭: 태건 우리 매니저 · 도하 저희 맨님 · 준희 우리 누나(허용이 있을 때), 아니면 매니저님', () => {
+  it('제삼자 지칭: 태건 우리 매니저 · 도하 저희 맨님 · 준희 우리 누나(호칭 허용이 있을 때만), 아니면 매니저님', () => {
     expect(pick('T02', { form: 'third' })).toBe('우리 매니저');
     expect(pick('T03', { form: 'third' })).toBe('저희 맨님');
     expect(pick('T20', { form: 'third' })).toBe('우리 누나');
     expect(pick('T20', { form: 'third', permit: 'none' })).toBe('매니저님');
     expect(pick('T20', { form: 'third', channel: 'official' })).toBe('매니저님');
-    expect(pick('T20', { form: 'third', stage: 0 })).toBe('매니저님');
-    // 제삼자 지칭(우리 매니저 등)은 관계 3단계부터 — 사용자 2026-12-14
-    expect(pick('T20', { form: 'third', stage: 2 })).toBe('매니저님');
-    expect(pick('T20', { form: 'third', stage: 3 })).toBe('우리 누나');
+    // DEC-176: 「우리 매니저(님)」도 관계 단계가 아니라 호칭 허용으로만 엶
+    expect(pick('T01', { form: 'third', permit: 'none' })).toBe('매니저님');
+    expect(pick('T02', { form: 'third', permit: 'none' })).toBe('매니저님');
+    expect(pick('T20', { form: 'third', permit: 'outside', outside: false })).toBe('매니저님'); // 사적 호칭(kin)은 허용 범위까지
   });
   it('음성 카드: 기본은 매니저님, 허용을 기억하면 바뀌고 다른 멤버는 그대로', () => {
     const st = start();
@@ -249,7 +248,7 @@ describe('AI 대화 지시문', () => {
     expect(g('T01')).toContain('매니저님을 유지');
     expect(g('T20', { permit: 'none' })).toContain('허용된 말: 매니저님');
     expect(allowed(g('T20', { permit: 'none' }))).not.toContain('누나');
-    expect(allowed(g('T02', { stage: 1 }))).not.toContain('누나');
+    expect(allowed(g('T02', { permit: 'none' }))).not.toContain('누나');
     expect(g('T04')).not.toContain('맡은 멤버'); // 다른 멤버는 공통 줄만
     expect(g('T02')).toContain('해요체'); // 말 놓기 허용을 안 받았으면 해요체
   });

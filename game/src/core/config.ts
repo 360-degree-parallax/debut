@@ -45,7 +45,6 @@ export interface Rules {
   guardCrackBands: { mid: number; high: number };
   soulmate: { combiMin: number; mutualDays: number; windowDays: number };
   loyalBands: number[];
-  stageWidth: number;
   tags: {
     reliance: { on: { chemiMin: number; mentalMax: number }; off: { chemiBelow: number; mentalAtLeast: number } };
     wariness: { on: { guardMin: number; memoryTag: string }; off: { guardBelow: number } };
@@ -164,8 +163,8 @@ export interface HintRules {
 export interface ChatRules {
   /** 프로필 기록 최대 줄 수(가안) */
   profileHistoryMax: number;
-  /** 관계 단계 경계(가안): 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3, 경계 값마다 한 단계 오름 */
-  relStage: { cuts: number[] };
+  /** 관계 단계(DEC-176, 가안): 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3, 경계 값마다 한 단계 오름. 내려갈 때는 경계보다 downMargin 넘게 떨어져야 */
+  relStage: { cuts: number[]; downMargin: number };
   quota: [number, number];
   replyable: [number, number];
   perPerson: number;
@@ -352,7 +351,6 @@ export const RULES: Rules = {
   guardCrackBands: v(r.relations.guardCrackBands),
   soulmate: v(r.relations.soulmate),
   loyalBands: v(r.relations.loyalBands),
-  stageWidth: v(r.relations.stageWidth),
   tags: v(r.relations.tags),
   memoryLifetime: v(r.memory.lifetimeDays),
   bandEdges: v(r.member.bandEdges),

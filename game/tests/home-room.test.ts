@@ -34,7 +34,9 @@ it('세 단계에서 네 사람이 각각 매니저에게 다르게 말을 건�
  const s=story();
  for(const id of cast){
    const variants=[0,1,2].map(level=>{
-     Object.assign(s.rel.mgr[id]!,{chemi:level*R.stageWidth,rapport:level*R.stageWidth,guard:0});
+     const v=[40,50,60][level]!; // 점수 40 · 50 · 60 → 관계 단계 0 · 1 · 2(DEC-176 식, 경계 45 · 55 · 65)
+     Object.assign(s.rel.mgr[id]!,{chemi:v,rapport:v,guard:100-v});
+     delete s.rel.mgr[id]!.stage;
      return solo(s,id,R)[1];
    });
    expect(new Set(variants).size).toBe(3);

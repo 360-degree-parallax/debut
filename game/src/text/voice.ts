@@ -37,14 +37,15 @@ export function voiceCard(st: GameState, m: Member, ctx: VoiceContext, R: Rules)
     stamina: b(m.state.stamina), mental: b(m.state.mental), motivation: b(m.state.motivation),
   };
   const speech = { formal: b(m.speech.formal), direct: b(m.speech.direct), express: b(m.speech.express), play: b(m.speech.play) };
-  const stg = stage(rel, R.stageWidth);
+  const stg = stage(rel, R);
   const chemiHigh = rel.high?.chemi ?? false;
 
-  // 말높이: 단계 0 또는 가드 높음 또는 격식 높음 → 합쇼. 공개(단톡)는 공식 쪽.
-  const register: Register = addrPref(st,m.id).banmal ? '반말' : stg === 0 || bands.guard === '높음' || speech.formal === '높음' ? '합쇼' : '해요';
+  // 말높이: 멤버마다 하나로 고정 — 관계 단계 · 경계심으로 바꾸지 않음(DEC-176). 반말은 플레이어가 따로 허용한 멤버만.
+  // 첫 팀 네 명은 매니저에게 늘 해요체(화법편 §05). 그 밖의 멤버는 타고난 격식이 높으면 합쇼체.
+  const register: Register = addrPref(st,m.id).banmal ? '반말' : !isFirstTeam(m.id, R) && speech.formal === '높음' ? '합쇼' : '해요';
   // 호칭: 사적 호칭은 플레이어가 허용한 멤버만(기본 '매니저님', 단톡 · 공식은 늘 '매니저님'). 비중으로 고르는 건 link-voice.pickAddress.
   const chan: Chan = ctx.channel === 'dm' ? 'dm' : 'group';
-  const address = cardAddress(st, m.id, chan, stg, R);
+  const address = cardAddress(st, m.id, chan, R);
   const laugh = !(m.id === 'T03' && isFirstTeam(m.id, R)) // 도하는 ㅎㅎ를 쓰지 않음(V5.1)
     && ctx.private && !ctx.serious && chemiHigh && bands.guard === '낮음' && bands.mental !== '낮음'
     && (speech.play !== '낮음' || speech.express === '높음');

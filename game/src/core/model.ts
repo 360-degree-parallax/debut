@@ -60,6 +60,8 @@ export interface MgrRel {
   lastContact: { rapport: number; chemi: number };
   /** 경계심이 마지막으로 오른 날(DEC-164 G1 · G5 「최근 경계를 올린 일」). 없으면 아직 없음 */
   guardUpDay?: number;
+  /** 마지막으로 판정한 관계 단계(DEC-176, reclassify가 씀). 내려갈 때 여유를 두는 기준. 없으면 점수만으로 판정 */
+  stage?: number;
 }
 
 export interface PairRel {
