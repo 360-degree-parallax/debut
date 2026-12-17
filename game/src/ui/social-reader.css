@@ -32,7 +32,7 @@
     & .bz-trends {padding:8px 0 0;margin:0;border:none}
     & .bz-trends h3 {margin:0 0 3px;color:var(--fl-plum);font-size:1.05em}
     & .bz-chips {gap:4px;padding:0}
-    & .bz-chips button,& .bz-sort button {min-height:34px;border:0;background:#f4f1fc;color:var(--fl-plum);padding:3px 9px;font-size:.96em;border-radius:16px}
+    & .bz-chips button,& .bz-sort button {min-height:44px;border:0;background:#f4f1fc;color:var(--fl-plum);padding:3px 9px;font-size:.96em;border-radius:16px}
     & .bz-chips button[aria-pressed=true],& .bz-sort button[aria-pressed=true]{color:white;background:var(--fl-violet)}
     & .bz-sort {padding:5px 0;margin:0;gap:4px;display:flex;align-items:center;border:none;flex:none}
     & .bz-sort span {margin-left:auto;font-size:.9em}
@@ -51,7 +51,8 @@
     & .bz-body {padding:var(--read-pad);overflow:auto}
     & .bz-body .bz-grid {display:block}
     & .bz-body h2,& .sc-detail h2 {font-size:1.35em;margin:6px 0;line-height:1.35;color:var(--fl-plum)}
-    & .bz-reading button.bz-line {font-size:1em;padding:3px 0;min-height:32px}
+    & .read-pair .bz-reading :is(.bz-actions,.bz-sources) button,& .bz-reading button.bz-line {min-height:44px;min-width:44px}
+    & .bz-reading button.bz-line {font-size:1em;padding:3px 0}
     & .bz-reading .bz-actions {padding:4px var(--read-pad);flex:none}
     & .bz-reading .bz-actions button:last-child {flex:0 0 auto;min-width:100px;margin-left:auto}
     & .bz-reading .bz-body .bz-stats {display:flex}
