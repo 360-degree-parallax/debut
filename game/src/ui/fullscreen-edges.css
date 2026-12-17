@@ -1,0 +1,11 @@
+/* 아이폰 가로 화면에서 상태줄 · 본문 · 아래 탭의 바탕과 구분선을 화면 양 끝까지 채운다.
+   글자와 단추는 그대로 노치 · 다이내믹 아일랜드 안전 여백(--game-left/right) 안에 둔다.
+   왼쪽 · 오른쪽 투명 테두리 폭만큼 바깥으로 넓히고 같은 만큼 바깥 여백을 빼므로 안쪽 내용 위치는 바뀌지 않는다.
+   사진 HOME(.photo-home)은 자체 여백을 쓰고, 회의 장면은 상태줄을 고정 위치로 띄우므로 제외한다. */
+html[data-fitted]:not(.in-meeting) .wrap.app:not(.solo-wrap):not(.tab-today:has(.photo-home)) > :is(header.sbar, main.tabbed, nav.mtabs) {
+  width:auto; align-self:stretch;
+  margin-inline:calc(-1 * var(--game-left, 0px)) calc(-1 * var(--game-right, 0px));
+  border-left:var(--game-left, 0px) solid transparent;
+  border-right:var(--game-right, 0px) solid transparent;
+  background-clip:border-box;
+}
