@@ -1,0 +1,100 @@
+// 평일 자동 진행 결과(09-handoff/weekly-ab.md §2-5) — HOME 결과 카드 한 장(2026-12-17 무트 확정 ①+③, 목업 week-3/4).
+// 옛 팝업(주간 진행 결과 시트) · 업무마다 뜨던 결과 카드 · 「오늘의 정산 → 하루 마치기」를 이 카드 하나로 합친다.
+// 왼쪽: 이번 주 장면 한 장. 오른쪽: 기간 · 멈춘 이유 · 합계 3칸 · 멤버 변화(펼치면 날짜별 기록) · 버튼 하나.
+// 값은 진행 직전 스냅숏(core/week-auto snap)과 지금 상태의 차이, 그리고 그 기간의 업무 결과 카드(s.results)만 쓴다.
+import {useState} from 'preact/hooks';
+import type {GameState, ResultCard} from '../core/model';
+import type {RunLog} from '../core/week-auto';
+import {R} from '../game';
+import {points} from '../core/points';
+import {SKILL_LABEL} from '../core/labels';
+import {won} from '../core/ledger';
+import {GRADE_NAME} from '../core/judge';
+import {workKinds} from '../core/work-receipt';
+import {hasArt} from '../art';
+import {MemberFace, portraitUrl} from './Face';
+import {failed, kindOf} from './work-summary';
+import {weekRange} from './week-run';
+import './week-result.css';
+
+const STOP:Record<string,string>={
+  weekend:'금요일까지 마쳤어요. 주말 일정을 확인해 주세요.',
+  choice:'답이 필요한 연락이 있어 잠시 멈췄어요.',event:'진행 중 사건이 생겨 멈췄어요. 답한 뒤 이어 갈 수 있어요.',
+  mission:'이번 주 목표를 먼저 골라 주세요.',blocked:'일정을 그대로 진행할 수 없어 멈췄어요. 주간 일정을 확인해 주세요.',
+  empty:'빈 날이 있어 멈췄어요.',vigor:'활력이 부족해 다음 날로 넘어가지 못했어요.',limit:'이어서 진행할 수 있어요.',
+  unconfirmed:'평일 일정을 먼저 확정해 주세요.',tutorial:'첫 주 안내 중이에요.',
+};
+export function stopText(stop:string){return STOP[stop]??''}
+/** 멈춘 이유별 버튼 한 개. go = 평일을 이어 감(그 밖은 카드만 닫고 홈에서 할 일을 함) */
+const NEXT:Record<string,[string,boolean]>={
+  weekend:['주말 일정 정하기',false],limit:['평일 이어 가기',true],choice:['답하러 가기',false],event:['사건 확인하기',false],
+  mission:['이번 주 목표 고르기',false],blocked:['주간 일정 확인하기',false],empty:['주간 일정 확인하기',false],
+  unconfirmed:['주간 일정 확인하기',false],
+};
+export function nextStep(log:RunLog):[string,boolean]{
+  if(log.seen)return ['평일 이어 가기',true]; // 사건 · 연락에 답한 뒤 밤: 하루 마치기 대신 평일을 이어 감
+  return NEXT[log.stop]??['확인',false];
+}
+
+const DAYS='월화수목금토일';
+const dayName=(d:number)=>DAYS[d%7]+'요일';
+const RANK:Record<string,number>={great:3,success:2,fail:1,botch:0};
+const rank=(c:ResultCard)=>RANK[c.roll?.grade??'']??1;
+/** 결과 카드와 같은 장면 그림(WorkSummary WorkResult hero) */
+function heroOf(c:ResultCard){
+  const k=kindOf(c);
+  return k==='field_shoot'?(failed(c)?'C07':'C03'):k==='pr_fan'?'C08':k==='ext_meeting'?'S06':k==='care_talk'?'H01':'H04';
+}
+const fmt1=(n:number)=>n.toLocaleString('ko-KR',{maximumFractionDigits:1});
+const signed=(n:number)=>(n>0?'+':n<0?'−':'')+fmt1(Math.abs(n));
+
+function Face({id}:{id:string}){
+  const path='roster/pixel/member-bust/'+id+'/neutral.webp';
+  return <span class="wk-face">{hasArt(path)?<img alt="" src={portraitUrl(path)}/>:<MemberFace id={id} size={24}/>}</span>;
+}
+
+export function WeekResult({s,log,next}:{s:GameState;log:RunLog;next:(go:boolean)=>void}){
+  const [open,setOpen]=useState(false);
+  const {cards,first,last}=weekRange(s,log);
+  const works=cards.filter(c=>kindOf(c));
+  const best=works.reduce<ResultCard|undefined>((b,c)=>!b||rank(c)>rank(b)?c:b,undefined);
+  const rows=s.members.flatMap(m=>{
+    const b=log.before.members[m.id];
+    if(!b)return [];
+    const items=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[])
+      .map(k=>({label:SKILL_LABEL[k] as string,d:points(m.skills[k],R)-points(b.skills[k]??m.skills[k],R)}))
+      .filter(x=>x.d).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,2);
+    const stamina=Math.round(m.state.stamina-b.stamina);
+    if(items.length<2&&stamina)items.push({label:'체력',d:stamina});
+    return [{m,items}];
+  });
+  const money=s.company.balance-log.before.balance;
+  const fanFrom=Math.round(log.before.fandom*10)/10, fanTo=Math.round(s.group.fandom*10)/10;
+  const [label,go]=nextStep(log);
+  return <section class="ws result-wide wk-result" aria-label="이번 주 평일 결과">
+    <div class="ws-head"><h2>이번 주 평일 결과</h2>
+      <small>DAY {first+1}{last>first?'–'+(last+1):''} · {DAYS[first%7]}{last>first?'–'+DAYS[last%7]:''}</small></div>
+    <div class="ws-scene" style={{backgroundImage:'url('+portraitUrl('activity-cards/'+(best?heroOf(best):'H04')+'.webp')+')'}}>
+      {best&&<span class="wk-tag">이번 주 장면 · {dayName(best.day)} {workKinds[kindOf(best)!]}</span>}
+    </div>
+    <div class="result-copy">
+      <p class="wk-stop">{stopText(log.seen?'limit':log.stop)}</p>
+      <dl class="wk-total">
+        <div><dt>자금</dt><dd>{won(money,true)}</dd></div>
+        <div><dt>팬덤</dt><dd>{signed(Math.round((fanTo-fanFrom)*10)/10)}<small>{fmt1(fanFrom)} → {fmt1(fanTo)}</small></dd></div>
+        <div><dt>업무</dt><dd>{cards.length}건</dd></div>
+      </dl>
+      <div class="wk-members">
+        <button class="wk-more" aria-expanded={open} onClick={()=>setOpen(!open)}>
+          <span>멤버 변화</span><b>{open?'접기':'자세히'}<i aria-hidden="true">{open?'⌃':'⌄'}</i></b></button>
+        <ul>{rows.map(({m,items})=><li key={m.id}><Face id={m.id}/><strong>{m.name}</strong>
+          <span>{items.length?items.map(x=><em key={x.label} class={x.d<0?'wk-down':''}>{x.label} <b>{signed(x.d)}</b></em>):<em>변화 없음</em>}</span></li>)}</ul>
+        {open&&<><p class="wk-log-head">날짜별 기록 {cards.length}건</p>
+          <ol class="wk-log">{cards.map(c=><li key={c.id}>
+            <small>{DAYS[c.day%7]} {c.minute<13*60?'오전':'오후'}</small><span>{c.title}</span>
+            <b class={c.roll&&!failed(c)?'wk-good':''}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}</b></li>)}</ol></>}
+      </div>
+    </div>
+    <div class="ws-actions"><button class="ws-go" onClick={()=>next(go)}>{label}<i aria-hidden="true">›</i></button></div>
+  </section>;
+}

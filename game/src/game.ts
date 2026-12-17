@@ -378,11 +378,18 @@ export const act = logged({
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
       });
       const w = st.studio;
-      const prev = w?.runLog && !w.runLog.seen && w.runLog.from < from ? w.runLog : undefined; // 사건 뒤 이어 가면 같은 주 기록을 이어 붙임
-      if (w && (r.days > 0 || prev)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      // 같은 주에 이어 가면(사건 · 연락에 답한 뒤, 이미 결과 카드를 본 뒤에도) 한 주 기록으로 이어 붙임 — 카드는 늘 이번 주 합계
+      const old = w?.runLog, prev = old && Math.floor(old.from / 7) === Math.floor(from / 7) && old.from <= from ? old : undefined;
+      if (w && (r.days > 0 || (prev && !prev.seen))) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
       return r;
     },
-    seen: (st: GameState) => { if (st.studio?.runLog) st.studio.runLog.seen = true; },
+    /** 주간 결과 카드를 봄. 그 기간 업무 결과도 본 것으로 둬서 하루 단위 결과 카드가 다시 뜨지 않게 함 */
+    seen: (st: GameState) => {
+      const log = st.studio?.runLog;
+      if (!log) return;
+      log.seen = true;
+      for (const c of st.results) if (c.work && c.day >= log.from && c.day <= log.to) c.work.viewed = true;
+    },
   },
   /** 첫 7일 대화 한 장면을 봄으로 저장(마지막 버튼 · 닫기 · 건너뛰기). 효과 · 난수 없음 */
   fw: { seen: (st: GameState, key: string) => fwMark(st, key) },

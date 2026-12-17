@@ -9,6 +9,8 @@ import {personalDay} from '../core/week-plan';
 import {PersonalWeekend} from './PersonalWeekend';
 import {RunA2} from './RunA2';
 import { WorkResult, NightSummary } from './WorkSummary';
+import { WeekResult } from './WeekResult';
+import { runWeek, weekCard } from './week-run';
 import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
@@ -618,6 +620,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
 
   // ── 화면 ──
   const receipt = pendingWork(s);
+  const weekLog = weekCard(s);
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
   const mid=s.day===1&&s.firstWeek08?.day2;
@@ -667,6 +670,9 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
       </div>
     );
+  } else if (weekLog) {
+    // 평일 자동 진행 결과(2026-12-17 ①+③): 주간 결과 카드 한 장이 팝업 · 업무별 결과 · 오늘의 정산 · 하루 마치기를 대신함
+    body = <WeekResult s={s} log={weekLog} next={(go) => { run((x) => act.week.seen(x)); if (go) runWeek(run); }} />;
   } else if (homeView && available(s,R) && personalDay(s)) {
     body=<PersonalWeekend s={s} run={run}/>;
   } else if (homeView && available(s,R)) {
@@ -721,9 +727,9 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   }
   return (
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
-      {guide.length > 0 && !homeView && <div class="wf-pad">{newsRows}</div>}
-      {planning && !peek && <div class="wf-pad"><ActivityHead s={s} /></div>}
-      {weekly&&s.phase==="running"&&!peek&&!receipt&&s.studio?.started!==s.day&&<CurrentWork s={s}/>}
+      {guide.length > 0 && !homeView && !weekLog && <div class="wf-pad">{newsRows}</div>}
+      {planning && !peek && !weekLog && <div class="wf-pad"><ActivityHead s={s} /></div>}
+      {weekly&&s.phase==="running"&&!peek&&!receipt&&!weekLog&&s.studio?.started!==s.day&&<CurrentWork s={s}/>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}
         finish={s.phase==='night'?finishDay:undefined}/>}

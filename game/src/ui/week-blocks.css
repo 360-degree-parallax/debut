@@ -118,12 +118,4 @@
  .wb.wb-pick{flex-direction:column}
  .wb .wb-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* 평일 진행 결과 */
-.wb-run{font-family:var(--font-ko);color:var(--fl-plum)}
-.wb-run h2{margin:0 0 4px;font-size:20px}
-.wb-run ul{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
-.wb-run-total{grid-template-columns:repeat(3,1fr)}
-.wb-run-total li{background:#f3ecff;border-radius:10px;padding:8px;text-align:center}
-.wb-run-members li{display:grid;grid-template-columns:5em 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--fl-line);padding:4px 0}
-.wb-run details p{margin:4px 0;font-size:13px}
 .wb-back-blocks{margin:4px 0}

@@ -19,7 +19,6 @@ import {FandomResponse} from './FandomResponse';
 import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {Weekend08} from './FirstWeek08';
-import {WeekRunSummary} from './WeekRunSummary';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
 import { pendingWork } from './work-summary';
@@ -479,7 +478,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </aside>
       </main>
       {dev}{saveMessage}
-      {!anyModal&&s.studio?.runLog&&!s.studio.runLog.seen&&<WeekRunSummary s={s} log={s.studio.runLog} close={()=>run(x=>act.week.seen(x))}/>}{/* 주간 일정 A+B 평일 진행 결과 */}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
       {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
