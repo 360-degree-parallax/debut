@@ -15,7 +15,7 @@ export interface Facility { id: FacilityId; bought: number; upkeep: number }
 export const facilitiesOf = (s: GameState): Facility[] => s.facilities ?? [];
 export const facilityCount = (s: GameState, id: FacilityId): number => facilitiesOf(s).filter((f) => f.id === id).length;
 // 스태프(staff) 시설은 2026-12-17 삭제 — 매니저 기력 폐지로 효과(하루 기력 · 업무 위임)가 없어짐. 옛 저장의 스태프는 save.ts 16 → 17에서 버림.
-const limitOf = (id: FacilityId): number => C.facilities.value[id].max;
+const limitOf = (id: FacilityId): number => (C.facilities.value as Record<string, { max: number } | undefined>)[id]?.max ?? 0; // 없는 시설 id(옛 staff 등)는 살 수 없음
 
 export type BuyBlock = 'full' | 'money';
 /** 못 사는 까닭(없으면 null). full = 칸이 다 참, money = 산 뒤 잔고가 모자람. */
