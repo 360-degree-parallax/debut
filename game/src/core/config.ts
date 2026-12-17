@@ -130,7 +130,12 @@ export interface Rules {
   /** 주간 운영(Studio, game/docs/plans/studio.md). 가안. */
   weekPlan: typeof rulesJson.weekPlan.value;
   /** 주간 일정 A+B(평일 3블록 · 개인 연습 종목, 09-handoff/weekly-ab.md). 가안. 엔진은 week-blocks.ts. */
-  weekBlocks: { defaultFocus: Record<string,string>; defaults: string[]; extraTasks: string[]; text: { closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; desc: Record<string,string> } };
+  weekBlocks: { defaultFocus: Record<string,string>; defaults: string[]; extraTasks: string[];
+    /** DEC-178 제안으로 여는 블록 카드(활동 id → 업무 id)와 제안 수명(다음 주 금요일, longShare만큼은 그다음 주 금요일). */
+    offers: { acts: Record<string,string>; longShare: number };
+    /** DEC-178 블록 목록에 보이기 시작하는 날(내부 day). */
+    fromDay: { fanlive: number; offer: number; open: number };
+    text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; desc: Record<string,string> } };
   studio: StudioRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;

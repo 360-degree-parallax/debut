@@ -1,6 +1,7 @@
 import {bundle,dayJobs,timetable,replaceJob,jobName,type Half} from './week-grid';
 import {issue,offerList,rest,routine,solo,dilemma,route,jobCost,type Job,type StudioState} from './studio';
 import {taskDef} from './tasks';
+import {blockOfferTask} from './hand';
 import {editCost} from './week-plan';
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -13,7 +14,8 @@ export function canCopy(w:StudioState){
 }
 export function project(s:GameState,d:number,R:Rules){
  const day=s.day-s.day%7+d;
- return day===s.day?s:{...s,day,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day,cards:[]}:null};
+ // 앞날 손패는 비운다. 다만 블록용 제안(DEC-178)은 시한 안이면 그날에도 남아 있으므로 그대로 둔다(앞날 칸 검사용).
+ return day===s.day?s:{...s,day,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day,cards:s.hand.cards.filter(c=>c.kind==='chance'&&c.expires>=day&&blockOfferTask(R,c.task))}:null};
 }
 export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:number)=>false){
  let next=structuredClone(w);

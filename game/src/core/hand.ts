@@ -229,16 +229,44 @@ function pickWeighted(rng: Rng, xs: Cand[]): Cand | undefined {
   return xs[xs.length - 1];
 }
 
+// ── 블록용 제안(DEC-178) ─────────────────────────────────
+/** 주간 블록 카드로 넣을 수 있는 제안 업무인가(rules weekBlocks.offers.acts). */
+export const blockOfferTask = (R: Rules, task: string) => Object.values(R.weekBlocks.offers.acts).includes(task);
+/** 이번 주 계획(StudioState)의 칸에 이미 넣은 제안 카드 uid. 꽉 참 · 다시 뽑기에서 밀지 않는다. */
+export function plannedCards(st: GameState): Set<string> {
+  const w = st.studio, out = new Set<string>();
+  if (!w) return out;
+  for (const j of [...(w.jobs ?? []), ...Object.values(w.calendar ?? {}), ...Object.values(w.afternoons ?? {})]) if (j?.card) out.add(j.card);
+  return out;
+}
+/** uid에서 0~1 값(난수 흐름을 건드리지 않고 제안마다 수명을 고르게 섞는다). */
+function uidShare(uid: string): number {
+  let h = 2166136261;
+  for (const ch of uid) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 1000) / 1000;
+}
+/**
+ * 블록용 제안의 시한: 들어온 다음 주 금요일(주중에 들어오면 확정한 평일이 금요일 밤까지 쭉 돌아 다음 주에야 넣을 수 있음).
+ * 일부(longShare)는 그다음 주 금요일까지. 원래 시한이 더 길면 그대로.
+ */
+export function blockOfferExpires(day: number, uid: string, base: number, R: Rules): number {
+  const weeks = uidShare(uid) < R.weekBlocks.offers.longShare ? 2 : 1;
+  return Math.max(base, Math.floor(day / 7) * 7 + 4 + 7 * weeks);
+}
+
 function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
+  const uid = `h${st.day}.${h.seq++}`;
+  const base = st.day + Math.max(1, c.days) - 1;
   const card: HandCard = {
-    uid: `h${st.day}.${h.seq++}`, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
-    reason: c.reason, need: c.need, day: st.day, expires: st.day + Math.max(1, c.days) - 1,
+    uid, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
+    reason: c.reason, need: c.need, day: st.day, expires: c.kind === 'chance' && blockOfferTask(R, c.task) ? blockOfferExpires(st.day, uid, base, R) : base,
     ...(c.title ? { title: c.title } : {}),
   };
   h.cards.push(card);
-  // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일은 밀지 않음
+  // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일 · 블록에 넣은 제안은 밀지 않음
+  const keep = plannedCards(st);
   while (h.cards.length > R.hand.draw.max) {
-    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && x !== card && !x.song);
+    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && x !== card && !x.song && !keep.has(x.uid));
     if (!drop) break;
     h.cards.splice(h.cards.indexOf(drop), 1);
   }
@@ -259,8 +287,9 @@ export function addSongCard(st: GameState, R: Rules, o: { task: string; approach
     day: st.day, expires: Math.max(st.day, o.expires), song: true, ...(o.title ? { title: o.title } : {}),
   };
   h.cards.push(card);
+  const keep = plannedCards(st);
   while (h.cards.length > R.hand.draw.max) {
-    const drop = h.cards.find((x) => x.kind === 'grow' && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && !x.song);
+    const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !keep.has(x.uid));
     if (!drop) break;
     h.cards.splice(h.cards.indexOf(drop), 1);
   }
@@ -367,6 +396,7 @@ function pressureCards(st: GameState, h: HandState, R: Rules): void {
   if (debtStage(st) !== 2) return;
   const P = R.pressure;
   const paid = (c: HandCard) => P.paidTasks.includes(c.task);
+  const keep = plannedCards(st);
   let need = P.paidCards - h.cards.filter(paid).length;
   const tasks = P.paidTasks.filter((t) => taskDef(t) && !(t === 'ext_fee' && !debuted(st)));
   for (let i = 0; need > 0 && i < tasks.length; i++) {
@@ -376,15 +406,17 @@ function pressureCards(st: GameState, h: HandState, R: Rules): void {
     const tpl = HAND_DATA.chance.find((c) => c.task === task);
     const members = t.arity === 1 ? [st.members.reduce((a, b) => (b.skills.stage + b.skills.allure > a.skills.stage + a.skills.allure ? b : a)).id] : [];
     if (t.arity === 2 || (t.arity === 1 && !members[0])) continue;
+    const uid = `h${st.day}.${h.seq++}`, base = st.day + Math.max(1, P.paidCardDays) - 1;
     const card: HandCard = {
-      uid: `h${st.day}.${h.seq++}`, kind: 'chance', task, approach: tpl?.approach ?? null, members,
-      reason: fill(st, PRESSURE_TEXT.card.reason[0] ?? '', members, { 업무: t.name }), need: null, day: st.day, expires: st.day + Math.max(1, P.paidCardDays) - 1,
+      uid, kind: 'chance', task, approach: tpl?.approach ?? null, members,
+      reason: fill(st, PRESSURE_TEXT.card.reason[0] ?? '', members, { 업무: t.name }), need: null, day: st.day,
+      expires: blockOfferTask(R, task) ? blockOfferExpires(st.day, uid, base, R) : base, // DEC-178 블록용 제안 수명
       title: PRESSURE_TEXT.card.title,
     };
     h.cards.push(card);
     need--;
     while (h.cards.length > R.hand.draw.max + P.paidCards) { // 돈 되는 일 카드는 밀지 않음
-      const drop = h.cards.find((x) => x.kind === 'grow' && !x.song) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !paid(x));
+      const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !paid(x) && !keep.has(x.uid));
       if (!drop) break;
       h.cards.splice(h.cards.indexOf(drop), 1);
     }
@@ -435,10 +467,11 @@ export const rerollsLeft = (st: GameState, R: Rules) => (featureOpen(st, 'reroll
 export function reroll(st: GameState, R: Rules): boolean {
   const h = handOf(st);
   if (!planning(st) || rerollsLeft(st, R) <= 0) return false;
-  const gone = h.cards.filter((c) => c.kind !== 'urgent' && !c.song);
+  const keep = plannedCards(st); // DEC-178: 주간 블록에 넣은 제안은 남김
+  const gone = h.cards.filter((c) => c.kind !== 'urgent' && !c.song && !keep.has(c.uid));
   if (!gone.length) return false;
   const exclude = new Set(gone.map((c) => keyOf(c.task, c.members)));
-  h.cards = h.cards.filter((c) => c.kind === 'urgent' || c.song);
+  h.cards = h.cards.filter((c) => c.kind === 'urgent' || c.song || keep.has(c.uid));
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && !h.cards.some((c) => c.uid === p.card)) h.slots[s] = null; }
   h.rerolls++;
   drawCards(st, gone.length, R, { allowUrgent: false, exclude });

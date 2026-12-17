@@ -19,7 +19,7 @@ export const scenes=content as DuoScene[];
 export const sceneById=(id:string)=>scenes.find(x=>x.id===id)!;
 type Job=Pick<TaskOrder,'task'|'members'>;
 const cast=['T01','T02','T03','T20'];
-const training=['practice_group','train_team4','song_rehearsal','train_drill'];
+const training=['practice_group','train_team4','train_open','song_rehearsal','train_drill'];
 const location=(job:Job)=>{
   if(training.includes(job.task))return ['practice','lounge','outing'];
   if(job.task==='field_shoot')return ['photo','drive','field','outing'];

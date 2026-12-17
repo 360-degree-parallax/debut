@@ -217,13 +217,14 @@ export const weeklyBasics=[
   {task:'train_variety',approach:'camera'},
   {task:'sched_rest',approach:'half'},
   {task:'pr_fan',approach:'letter'},
+  {task:'pr_fan',approach:'live'}, // DEC-178 라이브 방송 블록(둘째 주부터)
   {task:'pr_monitor',approach:'quick'},
   {task:'co_report',approach:'plain'},
 ];
 export function weeklyPrograms(s:GameState,R:Rules){
   return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
 }
-const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['train_variety','camera'],['sched_rest','half']];
+const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['pr_fan','live'],['train_variety','camera'],['sched_rest','half']];
 export function issue(s:GameState,w:StudioState,R:Rules){
   // 오후 편성표의 시각은 오전 8시 기준이다. 이미 마친 오전 분량을 두 번 차감하지 않는다.
   return validate(s,w,R,dayLimit(s,R));

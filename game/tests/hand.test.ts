@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { endDay, finishAll } from '../src/core/day';
 import {
-  HAND_DATA, drawCards, ensureHand, handActive, placeCard, placeFixed, reroll, rerollLimit, rerollsLeft, setApproach,
+  HAND_DATA, blockOfferTask, drawCards, ensureHand, handActive, placeCard, placeFixed, reroll, rerollLimit, rerollsLeft, setApproach,
   slotTakenByIncident, startHandDay, urgentNeeds,
 } from '../src/core/hand';
 import { chooseIncident, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
@@ -77,12 +77,15 @@ describe('손패 뽑기', () => {
     drawCards(st, 4, R, { allowUrgent: false });
     const kinds = new Set(h.cards.map((c) => c.kind));
     expect(kinds.has('grow') && kinds.has('chance')).toBe(true); // 적은 쪽을 채움
+    const lost = h.cards.filter((c) => c.kind === 'chance' && !blockOfferTask(R, c.task)).length; // DEC-178 블록용 제안은 다음 주 금요일까지 남음
     st.day += Math.max(H.expireDays.grow, H.expireDays.chance);
     st.mode = 'active';
     const note = ensureHand(st, R);
-    expect(h.cards.every((c) => c.day === st.day)).toBe(true);
-    expect(note.news.length).toBeGreaterThan(0);
-    expect(note.news[0]).toContain('다른 회사');
+    expect(h.cards.every((c) => c.day === st.day || blockOfferTask(R, c.task))).toBe(true);
+    if (lost) {
+      expect(note.news.length).toBeGreaterThan(0);
+      expect(note.news[0]).toContain('다른 회사');
+    }
   });
 
   it('연습생 0~1명이어도 오류 없이 뽑음(멤버 없는 카드만)', () => {

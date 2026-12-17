@@ -1,7 +1,7 @@
 // 주간 일정 A+B(09-handoff/weekly-ab.md §5 인수 검사 중 엔진으로 재현할 수 있는 것).
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
-import {ensureHand} from '../src/core/hand';
+import {blockOfferTask,ensureHand} from '../src/core/hand';
 import {draft,pendingCheckIn,answerCheckIn,dilemma,route,chooseRoute} from '../src/core/studio';
 
 import {weekendInvite,answerWeekend,meeting} from '../src/core/weekend';
@@ -86,13 +86,17 @@ it('고정 칸은 블록 배정이 덮지 않는다',()=>{
   expect(r.skipped.some(x=>x.includes('고정'))).toBe(true);
 });
 
-it('효과 문구는 실제 업무 정의에서 읽고, 연결할 일이 없는 카드는 이유와 함께 잠긴다',()=>{
-  const s=setup(),opts=blockOptions(s,draft(s,R),R,0);
-  expect(opts).toHaveLength(ACTS.length);
+it('효과 문구는 실제 업무 정의에서 읽고, 열릴 시기가 아닌 카드는 목록에 없으며 제안이 없으면 잠긴다(DEC-178)',()=>{
+  const s=setup();
+  s.hand!.cards=s.hand!.cards.filter(c=>!blockOfferTask(R,c.task));
+  const opts=blockOptions(s,draft(s,R),R,0),ids=opts.map(o=>o.act.id);
+  expect(ids.length).toBeLessThan(ACTS.length);
   const dorm=opts.find(o=>o.act.id==='dorm')!;
   expect(dorm.error).toBe('');
   expect(dorm.cost).toMatch(/체력 \+/);
-  for(const id of ['busking','audition','model','open','photo','fanlive'])expect(opts.find(o=>o.act.id===id)!.error).not.toBe('');
+  for(const id of ['busking','open','adshoot'])expect(ids).not.toContain(id);
+  for(const id of ['photo','escort'])expect(opts.find(o=>o.act.id===id)!.error).toBe(R.weekBlocks.text.offer);
+  expect(opts.find(o=>o.act.id==='fanlive')!.error).toBe('');
   expect(effectOf(s,R,null)).toEqual({gain:'',cost:''});
 });
 

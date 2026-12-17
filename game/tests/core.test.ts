@@ -273,8 +273,8 @@ describe('판정(DEC-073)', () => {
     st.manager.xp.coord = 10;
     expect(enqueue(st, 'sched_coord', 'backup', [ids[0]!], R)).toBeNull();
   });
-  it('업무 30개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
-    expect(TASKS).toHaveLength(30);
+  it('업무 31개(튜토리얼 합동 연습 · 보충 연습 · 데뷔곡 리허설 · DEC-129 외부 레슨 · 짧은 휴가 · 회식 · DEC-178 공개 연습 포함) · 접근 방식마다 확률이 계산되고 효과 키가 모두 처리된다', () => {
+    expect(TASKS).toHaveLength(31);
     const st = fresh();
     st.group.popularity = 100; // DEC-129 ③ 인지도 문이 걸린 방식도 열려 있게
     st.manager.xp = Object.fromEntries(Object.keys(st.manager.xp).map((k) => [k, 20]));
