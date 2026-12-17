@@ -25,11 +25,11 @@ const dayText = (d: number) => `DAY ${d + 1}`;
 /** 전면 이미지 위에 검정 그라데이션을 깔고 그 위에 관계와 행동을 놓음. 시트(전체 화면)와 가로 상세 영역이 같은 본문을 씀. */
 export function LinkCard({ s, id, run, onClose, onTalk, onProfile, pane }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void; onProfile: () => void; pane?: boolean }) {
   const p = profileOf(s, id);
-  const [more, setMore] = useState(false);
+  const [past, setPast] = useState(0);
   useBack('chat', pane ? undefined : onClose, 3);
   useEffect(() => { if (p && !p.seen) run((x) => act.chat.seen(x, id)); }, [id, p?.seen]);
   useEffect(() => { run((x) => act.chat.view(x, id)); }, [id, p?.status]); // 카드를 열어 봄(상태 보고 묻기 조건)
-  useEffect(() => { setMore(false); }, [id]);
+  useEffect(() => { setPast(0); }, [id]);
   if (!s.members.some((m) => m.id === id)) return null;
   const name = roomName(s, id);
   const c = memberColor(id);
@@ -41,7 +41,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile, pane }: { s: 
   const stage = stageOfMember(s, id, R);
   const def = stageDef(stage);
   const rel = memberRel(s, id);
-  const hist = p?.history ?? [];
+  const hist = (p?.history ?? []).filter((h,i)=>i!==0||h.status!==p?.status);
   const empty = ui('cardEmptyStatus');
   const pv = profileView(s, id);
   const k = knownOf(s, id);
@@ -73,21 +73,18 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile, pane }: { s: 
                 ))}
               </ul>
             )}
-            <button class="lkc-plus" aria-expanded={more} data-lk-plus onClick={() => setMore(!more)}>{more ? ui('profileMore') : ui('profilePlus')}</button>
-            {more && (
               <div class="lkc-more">
                 <p class="lkc-saved"><StageIcon stage={stage} />{ui('cardSaved').replace('{이름}', savedName(s, id, def.saved, R))}</p>
                 <dl class="lkc-facts">{rows.filter(([, v]) => v).map(([k2, v]) => <div key={k2}><dt>{k2}</dt><dd>{v}</dd></div>)}</dl>
-                <h3 class="lkc-h">{ui('cardHistory')}</h3>
+                <h3 class="lkc-h">{ui('cardHistory')} {hist.length>1&&<><button aria-label="앞 기록" onClick={()=>setPast((past+hist.length-1)%hist.length)}>‹</button>{past%hist.length+1}/{hist.length}<button aria-label="다음 기록" onClick={()=>setPast((past+1)%hist.length)}>›</button></>}</h3>
                 {hist.length === 0 ? <p class="small">{ui('cardEmptyHistory')}</p> : (
                   <ol class="lkc-hist lkc-tl">
-                    {hist.map((h, i) => (
+                    {hist.filter((_,i)=>i===past%hist.length).map((h, i) => (
                       <li key={i}><i class="lkc-dot" aria-hidden="true" /><span class="num lkc-hd">{dayText(h.day)}</span><span class={`lkc-ht ${h.status ? '' : 'empty'}`}>{h.status || empty}</span>{h.arc && <small class="lkc-arc">{ui('cardArc')}</small>}</li>
                     ))}
                   </ol>
                 )}
               </div>
-            )}
           </div>
           <div class="lkc-acts">
             <button data-lk-act="profile" onClick={onProfile}>{ui('profileNote')}</button>

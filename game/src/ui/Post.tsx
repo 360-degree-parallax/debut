@@ -240,7 +240,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     const C = PT.confirm;
     const stamp = mode === 'accept' ? C.stampAccept : mode === 'hold' ? C.stampHold : C.stampDecline;
     const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
-    const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : [...d.history, { kind: mode === 'accept' ? 'accept' as const : mode, day: s.day, minute: s.minute, text }];
+    const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : d.history;
     return (
       <Shell preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
         foot={done ? <div class="po-acts"><button type="button" class="po-btn" onClick={()=>go({t:'detail',id})}>원문 보기</button><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
@@ -250,6 +250,16 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           </div>
         )}>
         <article class="po-sheet" data-sent={done ? 'yes' : undefined} data-mode={mode} aria-label={heading}>
+          <div class="reply-plan">
+          {mode === 'accept' && applied && (
+            <section><h3>{C.timetable}</h3>
+              {applied.moved && <p class="po-moved">{fill(C.moved, { 이름: applied.moved.name, 날: dn(applied.moved.day) })}</p>}
+              <div class="po-ba"><div><small>{C.before}</small><Rows rows={applied.before} label={C.before} /></div><div><small>{C.after}</small><Rows rows={applied.after} label={C.after} /></div></div>
+            </section>
+          )}
+            <History items={hist} light />
+          </div>
+          <div class="reply-copy">
           <header><span class="po-sheet-h">{heading}</span><span class="po-stamp" aria-hidden={done ? undefined : 'true'} data-on={done ? 'yes' : 'no'}>{stamp}</span></header>
           <h2>{d.title}</h2>
           {mode === 'accept' && d.settle && (
@@ -258,16 +268,10 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
             </div>
           )}
           {applied?.changeText&&<p>{applied.changeText}</p>}
-          {mode === 'accept' && applied && (
-            <section><h3>{C.timetable}</h3>
-              {applied.moved && <p class="po-moved">{fill(C.moved, { 이름: applied.moved.name, 날: dn(applied.moved.day) })}</p>}
-              <div class="po-ba"><div><small>{C.before}</small><Rows rows={applied.before} label={C.before} /></div><div><small>{C.after}</small><Rows rows={applied.after} label={C.after} /></div></div>
-            </section>
-          )}
-          <section><h3>{C.preview}</h3><p class="po-reply">{text}</p></section>
-          <History items={hist} light />
+          {!done&&<section><h3>{C.preview}</h3><p class="po-reply">{text}</p></section>}
           {done && <p class="po-sent" role="status">{mode === 'accept' ? C.sentAccept : mode === 'hold' ? C.sentHold : C.sentDecline}</p>}
           {(planErr || err) && <p class="po-err" role="alert">{planErr || err}</p>}
+          </div>
         </article>
       </Shell>
     );

@@ -56,8 +56,8 @@ try {
     }
     assert.ok(await game.locator('.photo-home').evaluate((el,notch)=>{
       const box=s=>document.querySelector(s).getBoundingClientRect();
-      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-goal');
-      const bubble=box('.ph-hello'), dock=box('.ph-dock'), nav=box('.mtabs');
+      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-task');
+      const bubble=box('.ph-stamina'), dock=box('.ph-dock'), nav=box('.mtabs');
       return home.x===0 && home.y===0 && Math.abs(home.right-innerWidth)<1 &&
         Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
         goal.bottom<=bubble.top && bubble.bottom<=dock.top && dock.bottom<=nav.top &&

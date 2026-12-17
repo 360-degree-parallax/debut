@@ -10,7 +10,7 @@ import { R } from '../game';
 export type ShellTarget = 'weekly' | 'buzz' | 'scoop';
 export type MenuId = ShellTarget | 'note' | 'attend';
 
-type Destination = ShellTarget | "home" | "menu" | "resources";
+type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto";
 let pending: { t: Destination } | null = null;
 const subs = new Set<() => void>();
 

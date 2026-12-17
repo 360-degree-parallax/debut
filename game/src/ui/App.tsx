@@ -315,6 +315,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const pulseGate = pulseLock(s);
   const tabLocked = (t: Tab) => (t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock);
   const tab = tabLocked(requestedTab) || (requestedTab === 'store' && !storePage) ? 'today' : requestedTab;
+  const [resourceFrom,returnTo]=useState<{tab:Tab}|null>(null);
+  const viewResources=()=>{returnTo({tab:tab==='store'?'today':tab});setTab('me')};
+  const leaveResources=()=>{if(resourceFrom)setTab(resourceFrom.tab);returnTo(null)};
+  useEffect(()=>{if(tab!=='me')returnTo(null)},[tab]);
   const tabRef = useRef<Tab>(tab);
   tabRef.current = tab;
   storeFront.current = tab === 'store';
@@ -444,7 +448,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
-      <StatusBar s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
       {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
         <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
       </Modal>}
@@ -468,7 +472,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane resourceFrom={resourceFrom} leaveResources={leaveResources} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
           <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={(g:GameState,manual=false)=>{playLogLoaded(g);resetTo(g,manual);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>

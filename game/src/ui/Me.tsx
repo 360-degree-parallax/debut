@@ -1,3 +1,6 @@
+import {TeamResources} from './Home';
+import {resView} from './home-view';
+import {StudioMeter} from './Studio';
 import {ShowDesk} from './ShowDesk';
 import {CareerDesk,CompanyDesk,ranks} from './OfficeDesk';
 import {upkeepPerMonth} from '../core/company-growth';
@@ -49,9 +52,12 @@ const pct = (v:number,max:number) => Math.max(0,Math.min(100,100*v/Math.max(1,ma
 function Rail({value,max=100}:{value:number;max?:number}) {
   return <span class="tm-rail" aria-hidden="true"><i style={{width:pct(value,max)+'%'}}/></span>;
 }
-export function MePane({s,run,load,dev,reset,goMember,goHome,openWeek}:{openWeek:()=>void;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
+export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goMember,goHome,openWeek}:{resourceFrom?:object|null;leaveResources?:()=>void;openWeek:()=>void;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goMember:PickMember;goHome:()=>void}) {
   const [tab,select]=useState<Page>('그룹');
-  const teamTabs=useTabs<Page>(tabs,tab,select);
+  const [resources,display]=useState(!!resourceFrom);
+  const change=(page:Page)=>{display(false);select(page)};
+  const teamTabs=useTabs<Page>(tabs,tab,change);
+  const backResources=()=>{display(false);if(resourceFrom)leaveResources?.()};
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState(0);
   const groups=['소리와 진동','화면과 연출','기타'];
@@ -63,9 +69,12 @@ export function MePane({s,run,load,dev,reset,goMember,goHome,openWeek}:{openWeek
   const position=useRef(0);
   const current=s.members.find(m=>m.id===detail);
   useLayoutEffect(()=>{
+    if(resourceFrom){show(false);verify(false);open(null);select('그룹');display(true)}
+  },[resourceFrom]);
+  useLayoutEffect(()=>{
     if(!detail && tab==='멤버' && body.current)body.current.scrollTop=position.current;
   },[detail,tab]);
-  useBack('me', current ? ()=>{pick(current.id);open(null)} : age ? ()=>verify(false) : settings ? ()=>show(false) : undefined);
+  useBack('me', current ? ()=>{pick(current.id);open(null)} : age ? ()=>verify(false) : settings ? ()=>show(false) : resources ? backResources : undefined);
   if(current)return <MemberTakes s={s} m={current} note={goMember} home={goHome} pick={open}
     back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
@@ -100,14 +109,14 @@ export function MePane({s,run,load,dev,reset,goMember,goHome,openWeek}:{openWeek
               <details class="restart"><summary>처음부터 다시</summary><ResetBox reset={reset}/></details>
             </>}
           </div>
-        </> : tab==='그룹'?<Group s={s} run={run} goMember={id=>{pick(id);select('멤버')}} compare={()=>select('멤버')}/>:
+        </> : tab==='그룹'&&resources?<><TeamResources s={s} res={resView(s,R)} back={backResources} company={()=>change('회사')} members={()=>change('멤버')} manager={()=>change('매니저')}/>{available(s,R)&&<StudioMeter s={s}/>}</>:tab==='그룹'?<Group resources={()=>display(true)} s={s} run={run} goMember={id=>{pick(id);select('멤버')}} compare={()=>select('멤버')}/>:
           tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus} choose={pick}
             pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} run={run} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
       </div>
     </>}
   </section>;
 }
-function Group({s,goMember,compare,run}:{s:GameState;run:Run;goMember:PickMember;compare:()=>void}) {
+function Group({s,goMember,compare,run,resources}:{resources:()=>void;s:GameState;run:Run;goMember:PickMember;compare:()=>void}) {
   const g=todayGoal(s,R), debuted=isDebuted(s);
   const rank=tierNow(s,R), next=R.recognition.gates[rank+1];
   const goals=goalViews(s,R), visible=goals.filter(x=>!x.locked);
@@ -118,7 +127,7 @@ function Group({s,goMember,compare,run}:{s:GameState;run:Run;goMember:PickMember
       <div class="tm-cast">{s.members.map(m=><button key={m.id} onClick={()=>goMember(m.id)} aria-label={m.name+' 멤버 비교'}><BodySprite id={m.id} fallback={<FaceCrop id={m.id} size={44} round/>}/><b>{m.name}</b></button>)}</div>
     </div>
     <div>
-    <div class="tm-line tm-heading"><b>그룹 현황</b><button onClick={compare}>멤버 비교　›</button></div>
+    <div class="tm-line tm-heading"><b>그룹 현황</b><button onClick={resources}>재화와 능력치 ›</button><button onClick={compare}>멤버 비교　›</button></div>
     <div class="tm-data">
       <span>인기<b>{Math.round(s.group.popularity)}</b></span>
       <span>팬덤<b>{Math.round(s.group.fandom)}</b></span>

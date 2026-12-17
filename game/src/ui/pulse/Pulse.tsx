@@ -100,10 +100,11 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
 
   // 메일 「검수하러 가기」 → 이 탭의 피드 카드로(겹친 화면은 닫음)
   const [hl, setHl] = useState<string | null>(null);
+  const [draftId,chooseDraft]=useState<string|null>(null);
   const tasksRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (!focus) return;
-    setStack([]); filter('all'); setTab('pulse'); setHl(focus.uid);
+    setStack([]); filter('all'); setTab('pulse'); setHl(focus.uid);chooseDraft(focus.uid);
     const w = setTimeout(() => { if(tasksRef.current) tasksRef.current.open=true; document.querySelector<HTMLElement>(`[data-task="${focus.uid}"]`)?.scrollIntoView({ block: 'center' }); }, 30);
     const t = setTimeout(() => setHl(null), 2400);
     return () => { clearTimeout(w); clearTimeout(t); };
@@ -147,6 +148,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
 
   const list=open&&tab==='pulse'?(scope==='saved'?scraps(s):feedView(s,R,scope)):[];
   const [picked, pick] = useState<Partial<Record<typeof scope,string>>>({});
+  const selectedDraft=scope==='all'&&wide?tasks.find(t=>t.kind==='draft'&&(draftId===null||t.uid===draftId)):undefined;
   const current = list.find(p=>p.id===picked[scope]) ?? list[0];
   const inReader=top?.t==='buzz'||top?.t==='article';
 
@@ -208,15 +210,15 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
                   {intro && <Pulse08 s={s} run={run}/>}
 
                   <ul class="feed-list pu-list">
-                    {scope==='all'&&tasks.length>0&&<li><details class="pl-tasks" ref={tasksRef} open={notice?.kind==='response'||!list.length}>
+                    {scope==='all'&&tasks.length>0&&<li><details class="pl-tasks" ref={tasksRef} open={tasks.some(t=>t.kind==='draft')||notice?.kind==='response'||!list.length}>
                       <summary>처리할 업무 {tasks.length}건　·　{tasks[0]?.kind==='draft'?'멤버 글 검수':'응답 대기'}</summary>
-                      <ul>{tasks.map((t) => <TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}</ul></details></li>}
-                    <PostList list={list} selected={current?.id} select={id=>pick({...picked,[scope]:id})} empty={scope==='saved'?'게시물에서 스크랩한 글이 여기에 모여요.':scope==='fav'?P.empty.fav:scope==='all'&&(intro||tasks.length)?'':P.empty.feed} nav={nav} />
+                      <ul>{tasks.map((t) => wide&&t.kind==='draft'?<DraftPick key={t.uid} t={t} s={s} selected={selectedDraft===t} choose={()=>chooseDraft(t.uid)}/>:<TaskRow key={t.uid} t={t} s={s} run={run} focused={hl === t.uid} open={() => push({ t: 'review', uid: t.uid })} />)}</ul></details></li>}
+                    <PostList list={list} selected={selectedDraft?undefined:current?.id} select={id=>{chooseDraft('');pick({...picked,[scope]:id})}} empty={scope==='saved'?'게시물에서 스크랩한 글이 여기에 모여요.':scope==='fav'?P.empty.fav:scope==='all'&&(intro||tasks.length)?'':P.empty.feed} nav={nav} />
                   </ul>
                 </div>
               </div>
               <div class="pl-detail">
-                {current ? <PostScreen key={current.id} s={s} run={run} id={current.id} nav={nav} /> :
+                {selectedDraft?<ul class="review-reader"><TaskRow t={selectedDraft} s={s} run={run} focused={false} open={()=>push({t:'review',uid:selectedDraft.uid})}/></ul>:current ? <PostScreen key={current.id} s={s} run={run} id={current.id} nav={nav} /> :
                   <p class="pu-empty">{scope==='fav'?'관심 팬의 글이 여기에 표시돼요.':P.empty.feed}</p>}
               </div>
             </div>
@@ -376,6 +378,15 @@ function QuoteBox({ q, open }: { q: NonNullable<PostView['quote']>; open: () => 
 }
 
 /** 피드 맨 위 검수 · 대응 카드. 검수는 눌러서 전체 화면으로, 댓글 대응은 두 단계 그대로. */
+function DraftPick({s,t,selected,choose}:{s:GameState;t:TaskView;selected:boolean;choose:()=>void}){
+  const d=reviewPlan(s,t.uid);
+  if(!d)return null;
+  return <li><button class="draft-pick" data-task={t.uid} aria-pressed={selected} onClick={choose}>
+    <Pfp who={d.memberId} name={d.member} size={32}/><b>{d.member}</b>
+    <small>{d.deadlineDay===s.day?'오늘':'DAY '+(d.deadlineDay+1)} 밤까지</small>
+  </button></li>;
+}
+
 function TaskRow({ t, s, run, focused, open }: { t: TaskView; s: GameState; run: Run; focused: boolean; open: () => void }) {
   const draft = t.kind === 'draft' ? reviewPlan(s,t.uid) : null;
   const held = draft && s.feed?.tasks.find(task => task.uid === t.uid)?.heldReview;

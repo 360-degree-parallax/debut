@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { unlockDay } from '../core/opening';
-import { available } from '../core/studio';
 import { R } from '../game';
 import { GiftIcon } from './GiftIcon';
-import { HomeHeader, ResSheet, Sheet } from './Home';
+import { HomeHeader, Sheet } from './Home';
 import { resView } from './home-view';
 import { useShellRequest, menuItems, rewardAlertsOn, type MenuId } from './shell-nav';
-import { StudioMeter } from './Studio';
 import { TutorialLock } from './TutorialLock';
 import { attendBadge, useWallet } from './wallet-store';
 import './statusbar.css';
 
 interface Props {
-  s: GameState;
+  s: GameState; resources:()=>void;
   onNote: () => void;
   inNote: boolean;
   storeOpen: boolean;
@@ -22,19 +20,17 @@ interface Props {
 }
 
 // 본문과 독립적으로 유지해 탭과 일정 단계가 바뀌어도 같은 위치에서 연다.
-export function StatusBar({ s, onNote, inNote, storeOpen, go }: Props) {
-  const [open, setOpen] = useState(false);
+export function StatusBar({ resources,s, onNote, inNote, storeOpen, go }: Props) {
+
   const [menu, setMenu] = useState(false);
-  useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : setOpen(true));
+  useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : resources());
   const res = resView(s, R);
   const reward = rewardAlertsOn(s) && !!attendBadge(useWallet());
   useEffect(() => {
-    if (storeOpen) { setOpen(false); setMenu(false); }
+    if (storeOpen) {  setMenu(false); }
   }, [storeOpen]);
   return <>
-    <HomeHeader s={s} res={res} onNote={onNote} inNote={inNote} onRes={() => setOpen(true)} onMenu={() => setMenu(true)} />
-    {open && !storeOpen && <ResSheet s={s} res={res} onClose={() => setOpen(false)}
-      extra={available(s, R) ? <StudioMeter s={s} /> : null} />}
+    <HomeHeader s={s} res={res} onNote={onNote} inNote={inNote} onRes={() => resources()} onMenu={() => setMenu(true)} />
     {menu && !storeOpen && <Sheet label="전체 메뉴" onClose={() => setMenu(false)}>
       <ul class="hm-menu-list" data-full-menu>
         {menuItems(s).map((m) => (

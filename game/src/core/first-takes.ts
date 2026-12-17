@@ -4,7 +4,7 @@ import type { Rules } from './config';
 import { gradeOfScore } from './grade';
 import { points } from './points';
 
-import { acquire } from './gallery';
+import { acquire,collectPractice } from './gallery';
 export const RECORD_PHOTO='record:T01';
 
 interface Stamp { event: string; day: number; minute: number; task: string }
@@ -37,6 +37,7 @@ export function captureTakes(s: GameState, ev: GameEvent, R: Rules) {
   const stamp = { event:ev.id, day:ev.day, minute:ev.minute, task:ev.kind };
   const actors = new Set(ev.actors?.length ? ev.actors : ev.deltas.flatMap(d=>'member' in d?[d.member]:[]));
   return () => {
+    collectPractice(s,ev.kind,ev.day*1440+ev.minute);
     if (recording) acquire(s, RECORD_PHOTO, ev.day*1440+ev.minute);
     for (const member of s.members) {
       const id = member.id;

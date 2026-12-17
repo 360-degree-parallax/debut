@@ -119,7 +119,7 @@ export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
         </button>
       </div>
       <div class="hm-stats">
-        <button type="button" class="hm-res" data-home-res aria-haspopup="dialog" aria-label={HT.header.resTitle + " · " + HT.header.resHint} title={HT.header.resHint} onClick={onRes}>
+        <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={onRes}>
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
@@ -145,25 +145,26 @@ function GoalLines({ s }: { s: GameState }) {
   );
 }
 
-/** 재화 · 능력치 보기 시트: 목표 · 팬덤 · 자금 · 행동력 · 대화권 · 기력 · 멤버 실력. 보기만(값을 바꾸는 단추는 행동력 · 대화권 칩이 원래 하던 것뿐). */
-export function ResSheet({ s, res, onClose, extra }: { s: GameState; res: ResView; onClose: () => void; extra?: ComponentChildren }) {
-  const cells = Math.ceil(res.energy / 25);
-  return (
-    <Sheet label={HT.header.resTitle} onClose={onClose}>
-      <dl class="hm-res-list" data-res-sheet>
-        <div><dt>{HT.res.goal}</dt><dd><DDayText r={res.dday} />{res.dday.kind === 'goal' ? <small>{res.dday.name}</small> : <small>{s.checkpoint.name}</small>}</dd></div>
-        <div><dt>{HT.res.fans}</dt><dd><Num value={res.fans} /></dd></div>
-        <div><dt>{HT.res.balance}</dt><dd>{exactWon(res.balance)}</dd></div>
-        <div><dt>{HT.res.vigor}</dt><dd><VigorChip /></dd></div>
-        <div><dt>{HT.res.chat}</dt><dd>{!linkOpen(s,R)&&<small>LINK 잠김</small>}<button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('shop')}><ChatChip /></button></dd></div>
-        <div><dt>{HT.res.energy}</dt><dd><span class="hm-bars" aria-label={`${HT.res.energy} ${res.energy}`}>{[0, 1, 2, 3].map((i) => <i key={i} class={i < cells ? 'on' : ''} />)}</span><small>{HT.res.energyNote}</small></dd></div>
-      </dl>
-      <h3 class="hm-sub">{HT.res.team}</h3>
-      <StatusBand s={s} />
-      <GoalLines s={s} />
-      {extra}
-    </Sheet>
-  );
+export function TeamResources({s,res,back,company,members,manager}:{s:GameState;res:ResView;back:()=>void;company:()=>void;members:()=>void;manager:()=>void}){
+  return <div class="team-resources">
+    <section>
+      <div><b>{res.dday.kind==='goal'?res.dday.name:s.checkpoint.name}</b><DDayText r={res.dday}/></div>
+      <GoalLines s={s}/>
+      <div>팬덤 <b><Num value={res.fans}/></b></div>
+      <div class="res-people">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></span>)}</div>
+    </section>
+    <section>
+      <div><b>재화와 능력치</b><button onClick={back}>‹ 돌아가기</button></div>
+      <div class="res-links">
+        <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
+        <div>행동력 <VigorChip/></div>
+        <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button>
+        <button onClick={manager}>매니저 기력 ›<b>{Math.round(res.energy)}</b></button>
+      </div>
+      <button onClick={members}>멤버 실력　›</button>
+      <StatusBand s={s}/>
+    </section>
+  </div>
 }
 
 // ── 대표 사건 ────────────────────────────────────────────
@@ -300,16 +301,16 @@ export interface HomeScreenProps {
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
   const photo = !!p.room && !!p.weekly;
-  const [board,showBoard] = useState(false);
+
 
   const weekFirst=!!p.weekly&&!!p.openWeek;
-  useBack('today',board?()=>showBoard(false):undefined,0);
+
   const [view, setView] = useState<HomeView>(()=>weekFirst?{t:'weekly'}:null);
   const [sheet, setSheet] = useState<null | 'put' | 'am' | 'pm'>(null);
   const [err, setErr] = useState('');
   // 처음 들어올 때만 연다. 직접 HOME으로 돌아간 뒤에는 편성 변경으로 다시 열지 않는다.
   useLayoutEffect(() => {
-    showBoard(false);
+
     setView(weekFirst?{t:'weekly'}:null);
     setSheet(null);
     setErr('');
@@ -317,7 +318,7 @@ export function HomeScreen(p: HomeScreenProps) {
   useEffect(()=>{if(p.editRequest)setView({t:'weekly'})},[p.editRequest]);
   useShellRequest(['home'],()=>{
     if(!photo || p.editRequest || sheet)return;
-    showBoard(false);
+
     setView(null);
   });
   useShellRequest(['weekly'],()=>{ if(p.weekly) { setSheet(null); setView({t:'weekly'}); } }); // 전체 메뉴 「주간표」
@@ -376,16 +377,17 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.pulse} onBack={back}>{post ? <article class="hm-post bf"><PostBody p={post} setAlbum={() => undefined} /></article> : <p class="hm-empty">{HT.news.empty}</p>}</Detail>;
   } else if (view?.t === 'brief') {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
-  } else if (photo && !board) {
+  } else if (photo) {
     const weekly=()=>setView({t:'weekly'});
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} note={()=>p.onNote()} overview={()=>showBoard(true)}
-      alert={!!p.cameraRequest||hero.kind==='offer'||hero.kind==='incident'||!!news.length}
+    body=<PhotoHome s={s} slots={slots} weekly={weekly} note={()=>p.onNote()} run={run} month={()=>p.onNote(true)}
+      urgent={p.cameraRequest?{label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
+        hero.kind==='offer'||hero.kind==='incident'?{label:[hero.stamp,hero.title].filter(Boolean).join(' · '),open:openHero}:undefined}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {
     body = (
       <>
-        {photo&&<button class="ph-return" onClick={()=>showBoard(false)}>‹　홈으로</button>}
+
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.room&&<div class="op-quick"><button onClick={()=>p.onNote(true)}>월간 목표　›</button>
             {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}
