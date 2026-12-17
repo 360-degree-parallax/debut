@@ -19,11 +19,11 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
 // 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
-const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1363, 800]];
+const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [844, 390], [1363, 800]];
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
-// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
+// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 일곱 결과를 모두 남긴 뒤 실패한다.
 // 실제 터치 기기는 항상 가로 뷰포트를 사용한다. 회전·터치 검사는 한 번만 실행한다.
-// 아래 고정 폭 회귀 검사는 좁은 데스크톱 창까지 포함해 기존 6개 크기를 유지한다.
+// 아래 고정 폭 회귀 검사는 좁은 데스크톱 창까지 포함해 기존 6개 크기와 PC·가로폰 기준 844×390을 검사한다.
 if (!process.env.LAYOUT_SIZE) {
   const result = await new Promise((resolve, reject) => {
     const mobile = spawn(process.execPath, ['tools/mobile-landscape.mjs', URL_], { stdio: 'inherit' });
@@ -144,7 +144,7 @@ async function fixedBars(page) {
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
     if (!bar || !hb.height) probs.push('공통 상단바 없음');
     if (bar) {
-      if (hb.height !== 88) probs.push('상단바 높이 변경 '+hb.height);
+      if (hb.height !== (matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches ? 44 : 88)) probs.push('상단바 높이 변경 '+hb.height);
       for (const key of ['menu','note','res']) {
         const box = bar.querySelector('[data-home-'+key+']')?.getBoundingClientRect();
         if (!box || box.height<44 || box.width<44 || box.right>hb.right+1 || box.bottom>hb.bottom+1) probs.push('상단바 버튼 확인 '+key);
@@ -867,7 +867,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const start = await selected();
       if (start < 0) { errs.push(t + ' 활성 탭 없음'); continue; }
       const rect = await tabs.first().boundingBox();
-      if (!rect || Math.abs(rect.height-44)>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-140)>0.5))
+      const compact = w>=600 && w>h && h<=540;
+      const compactLink = compact && t==='LINK';
+      const tabY = compactLink ? 44 : compact ? 96 : 140;
+      if (!rect || Math.abs(rect.height-(compactLink?46:44))>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
