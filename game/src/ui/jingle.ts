@@ -4,6 +4,7 @@
 import list from 'virtual:bgm';
 import { RULES } from '../core/config';
 import { formatOrder, indexTracks } from './audio-files';
+import { guardAudio } from './audio-wake';
 import { duckBgm } from './bgm';
 import { createJingleGate, jingleLevel, type JingleName } from './jingle-map';
 import { sfxOn, sfxVol } from './sfx';
@@ -19,6 +20,24 @@ export const jingleRecent = (ms: number): boolean => (typeof performance === 'un
 
 let ctx: AudioContext | null = null;
 let cur: { el: HTMLAudioElement; stop: () => void } | null = null;
+
+// 화면이 가려지면 징글을 끊고 멈춤, 돌아오면 깨움. 돌아온 뒤 컨텍스트가 고장 나 있으면(audio-wake.ts) 다음 탭 안에서 새로 만든다
+// (징글 요소는 한 번 쓰고 놓으므로 새 컨텍스트에 그대로 이어짐).
+guardAudio({
+  ctx: () => ctx,
+  wanted: () => !!ctx && sfxOn(),
+  rebuild: () => {
+    cur?.stop();
+    const old = ctx;
+    ctx = null;
+    try { void old?.close().catch(() => {}); } catch { /* 무시 */ }
+    try { if (typeof AudioContext !== 'undefined') ctx = new AudioContext(); } catch { ctx = null; }
+  },
+  hide: () => {
+    cur?.stop();
+    if (ctx?.state === 'running') void ctx.suspend().catch(() => {});
+  },
+});
 
 /** 징글 하나. 시작했으면 true(호출한 쪽은 같은 몫의 효과음을 내지 않음), 못 내면 false(효과음으로 대신). */
 export function playJingle(name: JingleName, scene?: AbortSignal): boolean {

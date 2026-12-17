@@ -6,7 +6,7 @@ import {throughIntro} from './intro-check.mjs';
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
-// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음).
+// 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음). CI는 844×390 그림을 layout-shots-844x390 아티팩트로 올린다.
 // Playwright가 필요(전역 설치도 찾음). 결과: 테마 × 화면 × 크기 표(가로 OK · 세로 OK · 안에서 스크롤하는 칸).
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
@@ -159,7 +159,7 @@ async function fixedBars(page) {
 
 async function dev(page, label) {
   const dock = page.locator('details.devdock');
-  if (!(await dock.evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
+  await dock.evaluate((e) => { e.open = true; }); // 닫힌 DEV 단추는 누르지 않고 연다(아래 init 스타일로 클릭이 통과함)
   await page.getByRole('button', { name: label }).first().click();
   // 전화가 top layer로 열리면 뒤쪽 메뉴를 누르지 않고 검사 도구 자체를 접는다.
   await dock.evaluate(el=>{ el.open=false; });
@@ -232,6 +232,12 @@ const tapAll = new Map(); // key → { n, min, screens:Set, strict }
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 for (const theme of THEMES) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  // 닫힌 DEV 단추(고정 위치)가 아래 버튼을 가려 클릭이 시간 초과되는 일을 막음 — 검사 중에는 클릭이 그대로 통과. 열기 · 닫기는 open 속성으로.
+  await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '.devdock:not([open]){pointer-events:none!important}';
+    document.head.append(st);
+  }));
   const page = await ctx.newPage();
   // 답장 칩은 초안만 바꾸고 「보내기」로 한 번 보냄. 아래 오래된 흐름 검사는 칩을 누르면 바로 답하는 걸 가정하므로, 칩 클릭 직후 보내기까지 눌러 줌(칩 → 초안 → 보내기 자체는 LINK 검사에서 따로 봄).
   {
@@ -2031,9 +2037,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
-  if (!(await page.locator('details.devdock').evaluate((e) => e.open))) await page.locator('.devdock > summary').click();
+  await page.locator('details.devdock').evaluate((e) => { e.open = true; });
   const exitOk = await page.getByRole('button', { name: '탈퇴 대화 시험' }).first().isEnabled();
-  await page.locator('.devdock > summary').click();
+  await page.locator('details.devdock').evaluate((e) => { e.open = false; });
   if (exitOk) {
   await dev(page, '탈퇴 대화 시험');
   await rec(await page.locator('.modal .life-exit').count() ? '탈퇴 대화' : '탈퇴 대화(안 열림)');

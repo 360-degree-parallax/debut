@@ -368,8 +368,6 @@ dialog.bz-detail header button {text-align:center;width:44px;font-size:24px}
 .bz-reply+.bz-reply {border-top:1px solid var(--rule)}
 .bz-reply b {font-size:13px;color:var(--weak)}
 .bz-reply p {margin-top:3px}
-.bz-body aside {font-size:12px;color:var(--weak);background:#27272e;border-radius:10px;padding:10px 12px;margin-top:8px}
-.bz-body aside strong {display:block;margin-top:3px;color:#dedee7;font-size:14px}
 .wrap.app .pu .bz-board {background:none;border:none;border-radius:0;box-shadow:none}
 dialog.bz-detail .bz-body h2 {color:#f5f5f7;font-weight:750}
 dialog.bz-detail .bz-body h3 {color:#dedee7}
