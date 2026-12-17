@@ -82,12 +82,11 @@ try {
     await page.locator('.sh-got').waitFor();
     await click(".op-ok"); await page.locator(".op-ok").waitFor({state:"detached"});
     const now=await wallet();
-    await click('.op-replay'); await page.locator('.op-ok').waitFor();
-    await page.keyboard.press('Escape'); await page.locator('.op-ok').waitFor({state:'detached'});
+    assert.equal(await page.locator('.op-replay,.atthead .wallet,.sh-go').count(),0);
     assert.equal(await wallet(),now);
     assert.ok(now>was);
-    assert.equal(Number((await page.locator('.atthead .wallet strong').innerText()).replace(/,/g,'')),now); // 화면 잔액 = 저장 잔액
-    assert.equal(await page.locator('.sh-go').isDisabled(),true);
+    assert.equal(Number((await page.locator('.hm-stats .ticket-count b').innerText()).replace(/,/g,'')),now); // 화면 잔액 = 저장 잔액
+    assert.ok(await page.locator('.sh-day.on.now').isVisible());
     await click('.office-store .sh-back');
     await page.locator('.pane-store').waitFor({state:'hidden'});
     assert.equal(await storeDot.count(),0);

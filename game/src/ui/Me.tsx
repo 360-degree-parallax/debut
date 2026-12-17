@@ -51,6 +51,8 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
   const [tab,select]=useState<Page>('그룹');
   const teamTabs=useTabs<Page>(tabs,tab,select);
   const [settings,show]=useState(false);
+  const [section,chooseSection]=useState(0);
+  const groups=['소리와 진동','화면과 연출','기타'];
   const [age,verify]=useState(false);
   const [mode,setMode]=useState('컨디션');
   const [detail,open]=useState<string|null>(null);
@@ -66,25 +68,35 @@ export function MePane({s,run,load,dev,reset,goMember,goHome}:{s:GameState;run:R
     back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
     {age ? <AgeGate back={()=>verify(false)}/> : <>
-      <div class="office-brand">{settings?'설정':'TEAM'}<small>{s.company.name}</small>
-        <button class="tm-gear" aria-label={settings?'설정 닫기':'설정'} onClick={()=>show(!settings)}>
+      <div class={settings?"office-brand pref-head":"office-brand"}>{settings?'설정':'TEAM'}<small>{s.company.name}</small>
+        <button class="tm-gear" aria-label={settings?'설정 닫기':'설정'} onClick={()=>{chooseSection(0);show(!settings)}}>
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
-            {settings?<path d="M5 5L19 19M5 19L19 5"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
+            {settings?<path d="M15 4L7 12L15 20"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
           </svg>
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label="TEAM">{tabs.map(t=><button key={t} {...teamTabs.button(t)} class={tab===t?'on':''}>{t}</button>)}</nav>}
-      <div {...(!settings && teamTabs.panel())} ref={body} class="nb-body" key={settings?'settings':tab}>
+      <div {...(!settings && teamTabs.panel())} ref={body} class={settings?"nb-body pref-layout":"nb-body"} key={settings?'settings':tab}>
         {settings ? <>
-          <AgeEntry open={()=>verify(true)}/><ThemeSwitch/>
-          <SaveBox s={s} load={load} dev={dev}/>
+          <nav aria-label="설정 분류">
+            {groups.map((name,i)=><button key={name} aria-pressed={i===section} onClick={()=>chooseSection(i)}>{name}<span aria-hidden="true">›</span></button>)}
+            <small>✓　자동 저장</small>
+          </nav>
+          <div class="pref-panel" key={section}>
+            <h2>{groups[section]}</h2>
+            {section!==2?<ThemeSwitch audio={section===0}/>:<>
+              <AgeEntry open={()=>verify(true)}/>
+              <details class="transfer"><summary>데이터 이전</summary><SaveBox s={s} load={load} dev={dev}/></details>
           {/iPhone|iPod/.test(navigator.userAgent) && <details class="savebox">
             <summary>아이폰 홈 화면에서 플레이하기</summary>
             <p>기존 기록은 브라우저에서 ‘파일로 받기’로 먼저 저장해 주세요.</p>
             <p>Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기를 켜고 추가하세요.</p>
             <p>홈 화면의 표승재 아이콘으로 실행한 뒤 이곳에서 ‘파일 불러오기’를 선택하세요.</p>
           </details>}
-          <PlayLogBox s={s} dev={dev}/><ResetBox reset={reset}/>
+              {dev&&<details class="diagnostics"><summary>테스트 기록</summary><PlayLogBox s={s} dev={dev}/></details>}
+              <details class="restart"><summary>처음부터 다시</summary><ResetBox reset={reset}/></details>
+            </>}
+          </div>
         </> : tab==='그룹'?<Group s={s} run={run} goMember={goMember} compare={()=>select('멤버')}/>:
           tab==='멤버'?<Members s={s} run={run} goMember={goMember} mode={mode} setMode={setMode} focus={focus}
             pick={id=>{position.current=body.current?.scrollTop??0;open(id)}}/>:tab==='매니저'?<Manager s={s} run={run} goHome={goHome}/>:<CompanyPage s={s} run={run}/>}
@@ -229,8 +241,8 @@ function ResetBox({ reset }: { reset: () => void }) {
   const [ask, setAsk] = useState(false);
   return (
     <section class="savebox resetbox">
-      <h2>처음부터 다시</h2>
-      <p class="small muted">지금 판을 지우고 첫날부터 새로 시작한다. 이어 하고 싶으면 위에서 저장을 먼저 내보낸다.</p>
+
+      <p class="small muted">지금까지의 진행 기록이 삭제돼요. 보관하려면 먼저 데이터 이전에서 파일을 받아 주세요.</p>
       {ask
         ? <div class="row">
             <button class="danger" onClick={() => { setAsk(false); reset(); }}>지우고 새로 시작</button>
