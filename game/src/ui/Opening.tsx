@@ -1,6 +1,6 @@
 import { submitOnEnter } from './start-form';
 import { FirstCounts } from './Review';
-import {shortIntro} from '../core/tutorial-b';
+import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 
 import { points } from '../core/points';
 import { promoPoint } from '../core/signpost';
@@ -16,10 +16,10 @@ import {
   OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, teamSize, minutesLeft, routeBlock, selectViews, teamIntroView, weekReportText,
   type CastBlock,
 } from '../core/opening';
-import { act, R } from '../game';
+import { act, R, F as calendarFixture, enterMain } from '../game';
 import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
 import { StartForm } from './StartForm';
-import { managerNamed, tutScene, tutView, type TutView } from '../core/tutscene';
+import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
 import { Face, MemberFace } from './Face';
@@ -466,7 +466,12 @@ const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapt
 
 /** 본편 시작 전 등록. 기존 그룹명은 다시 묻지 않는다. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
-  return <StartForm key={s.opening?.stage} run={run} group={s.opening?.stage==='play'} />;
+  if (s.opening?.stage==='play') return <StartForm run={run} group/>;
+  const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
+  const second = fixedOf(s)?.reading?.scene === 'd1.pro-b' || !!tutFlags(s)[PRO_ANSWER];
+  if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
+  if (!second) return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => run(x => { fixedOf(x)!.reading = { scene: 'd1.pro-b', page: 0, furthest: 0 }; })} />;
+  return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
 
 function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
@@ -522,7 +527,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
           extra={(
             <ol class="choices">
               <li><button class="choice k-go" onClick={() => enterCall('d1.call')}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
-              <li><button class="choice k-back" onClick={() => (named ? run((x) => act.t4.done(x, true)) : setSkipName(true))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
+              <li><button class="choice k-back" onClick={() => (named ? run(x => {act.t4.done(x,true); enterMain(x)}) : setSkipName(true))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
             </ol>
           )} />
       );
@@ -531,7 +536,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     } else if (sub === 'callb') {
       stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call-b')} run={run} keep onEnd={() => run((x) => act.t4.next(x))} />;
     } else {
-      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={BLANK} run={run} keep controls={false} hideEnd extra={managerField(() => run((x) => act.t4.done(x, true)))} />;
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={BLANK} run={run} keep controls={false} hideEnd extra={managerField(() => run(x => {act.t4.done(x,true); enterMain(x)}))} />;
     }
   } else if (v.step === 'greet') {
     stage = (
@@ -540,7 +545,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
           <>
             <TeamCards v={v} meet={meet} />
             <ol class="choices">
-              <li><button class="choice k-go" onClick={() => run((x) => act.t4.done(x, false))}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+              <li><button class="choice k-go" onClick={() => run(x => {act.t4.done(x,false); enterMain(x)})}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
             </ol>
           </>
         )}>

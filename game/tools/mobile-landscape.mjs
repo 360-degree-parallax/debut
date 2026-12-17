@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {throughIntro} from './intro-check.mjs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -40,6 +41,7 @@ try {
     await check();
     assert.equal(await input.inputValue(),'Test');
     await game.locator('.start-go').tap();
+    await throughIntro(game);
     await game.getByPlaceholder('그룹 이름').waitFor();
     await input.fill('여름소년');
     await game.locator('.start-go').tap();

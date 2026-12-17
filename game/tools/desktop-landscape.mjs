@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {throughIntro} from './intro-check.mjs';
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
@@ -25,6 +26,7 @@ try {
   await fit(1363,800);
   assert.equal(await game.locator('#hire-name').inputValue(),'한결');
   await game.locator('.start-go').click();
+    await throughIntro(game);
   await game.getByPlaceholder('그룹 이름').fill('여름소년');
   await game.locator('.start-go').click();
   await game.locator('.ph-switch').click();
