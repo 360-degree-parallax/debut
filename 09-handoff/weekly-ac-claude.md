@@ -1,5 +1,7 @@
 # [Codex → Claude] DEBUT #148 주간표 A+C
 
+> 2026-12-17 · 이 문서는 과거 구현 기록이다. 다음 편성은 [주간 A+B 인계](weekly-ab.md)를 따른다.
+
 [검수 PR #150](https://github.com/360-degree-parallax/debut/pull/150) · 브랜치 codex/148-week-ac
 
 ## 사용자 결정

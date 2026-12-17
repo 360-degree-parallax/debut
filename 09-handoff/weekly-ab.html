@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>데뷔만 시키고 퇴사하겠습니다  ·  주간 일정</title><link rel="stylesheet" href="../game/node_modules/@fontsource-variable/noto-sans-kr/index.css"><style>
+@font-face{font-family:DM;src:url('../game/node_modules/@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2')}
+*{box-sizing:border-box}body{margin:0;background:#231738;overflow:hidden;color:#36235d}body,button{font:500 16px/1.38 'Noto Sans KR Variable',sans-serif;letter-spacing:-.035em}button{cursor:pointer;border:0;background:transparent;color:inherit;padding:0;transition:background-color .16s,transform .14s}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #8d54fc;outline-offset:1px}b,strong{font-weight:800}h1,h2,p{margin:0}svg{width:1.28em;height:1.28em;flex-shrink:0}small{font-size:14px}#app{position:absolute;top:50%;left:50%;width:1024px;transform-origin:center;background:radial-gradient(ellipse at 5% 105%,#bafffc99,transparent 45%),radial-gradient(ellipse at 89% 0%,#dbb6ff99,transparent 60%),linear-gradient(135deg,#fff3fd,#f8f5ff);overflow:hidden;isolation:isolate;--v:#7142ca;--m:#bafffc;--p:#36235d;--line:#e6ddf4}
+#app:before{content:"";position:absolute;inset:0;background:linear-gradient(#fff6 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#fff6 1px,transparent 1px) 0 0/36px 36px;z-index:-1}
+.flex,.chip,.go,.bar,.tabs,.badge,.row,.tag,.dots,.faceband,.action,.foot,.round,.meta,.mark,.pill,.stat,.pair,.period,.tiny,.ok{display:flex;align-items:center;gap:9px}
+.bar,.foot,.row,.action,.period{justify-content:space-between}
+.bar{height:54px;flex:none}.bar h1{font-size:25px;letter-spacing:-1.2px}.round,.ok{justify-content:center;border-radius:50%;width:42px;height:42px;background:white;box-shadow:0 2px 9px #36235d10}
+.round svg{width:24px;height:24px}.chip,.pill{background:#ffffffcf;border:1px solid #e6ddf4;border-radius:25px;padding:0 17px;height:41px;font-weight:700;font-size:15px}
+.mono,.tiny,.num{font-family:DM,monospace;letter-spacing:0;font-weight:500}.tiny{font-size:13px;letter-spacing:1.5px;color:var(--v)}.muted{color:#66567f}.go{background:linear-gradient(110deg,#8253df 0%,#6431c2 96%);box-shadow:inset 0 1px 1px #fff4,0 5px 10px #6233b327;font-weight:800;justify-content:center;color:white;min-height:50px;border-radius:15px;gap:15px;font-size:18px;padding:0 28px}.go:hover{filter:brightness(1.07)}.shell{height:100%;padding:11px 30px 18px;display:flex;flex-direction:column;gap:12px}.mark{color:var(--v)}.mark svg{width:29px;height:29px}
+.tabs{background:#ffffffb8;border-radius:28px;gap:0;padding:4px;border:1px solid white}.tabs button{font-weight:700;height:36px;border-radius:23px;min-width:90px;font-size:16px}.tabs button.on{background:var(--p);color:white}
+.goal{display:flex;align-items:center;gap:12px;font-size:16px}.badge{font-size:14px;font-weight:800;color:var(--v);background:#ede1ff;border-radius:9px;padding:5px 10px;gap:6px}.badge svg{width:16px}.plans{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:17px;min-height:0;flex:1}.plan,.hero,.art,.portrait{position:relative;overflow:hidden;isolation:isolate}.plan{border-radius:22px;text-align:left;color:white;box-shadow:0 5px 14px #36235d1a;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;background:#392658}
+.art{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .35s}.plan:hover .art{transform:scale(1.04)}.plan:after,.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#190f315c,transparent 35%,#160b2c22 41%,#15092ee8 96%)}
+.period{width:100%}.tag,.edit{background:#2116359e;backdrop-filter:blur(13px);border-radius:22px;padding:7px 14px;font-weight:800;font-size:16px;color:white}.edit{padding:8px;display:grid;place-items:center;background:#fff;color:#36235d}.edit svg{width:18px;height:18px}.plan h2{font-size:27px;letter-spacing:-1.2px;margin:1px 0 6px}.plan .tiny,.hero .tiny{color:var(--m);font-size:14px}.meta{gap:12px;font-size:15px}.meta b{color:var(--m)}.foot{min-height:54px}.foot .go{min-width:245px}.foot p{font-size:15px}.faceband{gap:4px}.faceband img,.ava{height:34px;width:34px;object-fit:cover;border-radius:50%;background:#e9dcff;border:1.5px solid white;image-rendering:pixelated}.faceband img+img{margin-left:-10px}.foot .flex{gap:13px}.foot .chip{background:none;border-color:#ad96db}.room{background-image:linear-gradient(90deg,#170e29a8,#28133f3b),var(--room);background-size:cover;background-position:center;color:white}.room .tabs,.room .chip,.room .round{color:#36235d}.room .mark,.room .tiny{color:var(--m)}.room .plan{border:1px solid #fff7}.room .foot .chip{color:white;border-color:white}.room .goal{padding:0}.room .badge{background:#36235dba;color:#bafffc}
+.split{height:100%;display:grid;grid-template-columns:53% 47%}.hero{color:white;padding:22px 27px;display:flex;flex-direction:column;justify-content:space-between;background:#36235d}.hero:after{background:linear-gradient(180deg,#180c32aa,transparent 31%,transparent 40%,#180a30c7 78%,#190c32f5)}.hero .round{color:#36235d}.hero .bar{height:40px;font-weight:800;font-size:20px}.hero h1{font-size:40px;line-height:1.22;letter-spacing:-2px;margin:5px 0 9px}.hero p{font-size:17px;line-height:1.45;text-shadow:0 1px 4px #130520}.hero .tiny{font-size:15px}.hero .meta{margin-top:14px}.hero .meta span,.hero .chip{background:#20123899;color:#fff;border:1px solid #ffffff65;backdrop-filter:blur(10px);font-weight:700;font-size:15px;border-radius:10px;padding:7px 12px}.hero .meta span:first-child{color:var(--m);background:#bafffc25;border-color:#bafffc55}.hero .chip{border-radius:25px;min-height:44px}.hero .bar .flex{gap:13px}.hero .tag{font-size:15px}.hero .art{animation:show .28s ease-out}
+.side{padding:14px 22px 18px;background:linear-gradient(160deg,#fffaff 20%,#f3f1ff 80%,#e8fbff);display:flex;flex-direction:column;gap:12px;min-height:0}.nav{display:flex;border-bottom:1px solid var(--line);gap:6px;justify-content:space-between}.nav button{height:43px;position:relative;flex:1;font-weight:700;font-size:16px;color:#72668a;white-space:nowrap;letter-spacing:-.06em}.nav button.on{color:var(--v);font-weight:900}.nav .on:after{content:'';position:absolute;bottom:-1px;height:3px;left:2px;right:2px;border-radius:3px;background:var(--v)}
+.list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));flex:1;gap:8px;min-height:0}.row{position:relative;padding:6px 13px 6px 6px;border-radius:15px;background:#fff;border:1px solid #e6ddf4;gap:14px;text-align:left}.row:hover,.stat:hover{background:#f6efff}.row.on{background:#f2eaff;border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v)}.thumb{width:90px;align-self:stretch;position:relative;isolation:isolate;overflow:hidden;border-radius:10px;background:#dad1eb}.info{flex:1}.info b{font-size:18px;display:block}.info small{display:block;color:#645578;margin-top:2px;font-size:14px}.ok{width:24px;height:24px;border:1.5px solid #d9cdea;box-shadow:none}.ok svg{width:17px;stroke-width:3px}.on .ok{background:var(--v);border-color:var(--v);color:white}.side .go{width:100%}.action{gap:12px}.action .go{flex:1}.action .chip{font-size:16px;min-height:50px;border-radius:15px}.settings{margin-top:13px;display:flex;align-items:center;background:#2115369c;border:1px solid #ffffff47;border-radius:14px;padding:9px 13px;gap:8px;backdrop-filter:blur(8px);width:100%}.settings .pair{flex:1;gap:5px;font-size:14px}.settings .pair img{width:30px;height:30px}.settings .link{display:flex;align-items:center;font-size:14px;gap:2px;color:#bafffc;font-weight:800}.settings svg{width:16px}
+.practice{gap:10px}.person{background:#ffffffdf;border:1px solid white;border-radius:19px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px #48295712;padding:0 8px 8px;min-height:0}
+.portrait{background:linear-gradient(155deg,var(--c),#fff9);flex:1;min-height:0;margin:0 -8px 6px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px 14px}.portrait img{height:117%;position:absolute;top:2%;right:-6%;image-rendering:pixelated;z-index:-1}.portrait:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#271245df,transparent 39%);z-index:0}.portrait b,.portrait em{position:relative;color:white;font-size:19px}.portrait em{font-size:14px;font-style:normal;color:var(--m);font-weight:700}.stat{display:flex;gap:8px;width:100%;align-items:center;min-height:35px;padding:0 10px;border-radius:10px;font-size:15px;font-weight:650}.stat .track{flex:1;height:5px;border-radius:6px;background:#eae5f4}.track i{display:block;height:100%;border-radius:6px;background:#bcaddb}.stat.on{background:#ede3ff;color:#5725ab;font-weight:800}.stat.on i{background:var(--v)}.stat .num{width:23px;text-align:right}.stat .ok{width:18px;height:18px}.stat .ok svg{width:13px}.practice .foot{min-height:48px}.practice .foot .go{min-height:47px}
+.toast{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);background:#281742f5;color:white;padding:13px 23px;border-radius:30px;font-size:16px;z-index:20;box-shadow:0 3px 16px #22123636;pointer-events:none}.fade{animation:show .25s ease-out}@keyframes show{from{opacity:.52}to{opacity:1}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.portrait{align-items:flex-start;justify-content:flex-end;flex-direction:column;gap:2px}
+.portrait:before{background:linear-gradient(45deg,#291145d9,transparent 55%)}.portrait img{height:101%;top:1%;right:-1%}.portrait b,.portrait em{text-shadow:0 1px 4px #28174270}
+.art.quad{container-type:size;background:#d2c7c2}.quad i{position:absolute;inset:0;background-repeat:no-repeat;background-size:max(201cqw,301.5cqh) auto;background-position:calc(50% + var(--x)*max(50.25cqw,75.375cqh)) calc(50% + var(--y)*max(33.5cqw,50.25cqh))}
+.quad.people i{background-size:202cqh 202cqh;background-position:calc(50% + var(--x)*50.5cqh) calc(50% + var(--y)*50.5cqh);width:100cqh;left:auto;right:calc(50% - 50cqh)}.plan .people i{right:7%}.plan:has(.people):after{background:linear-gradient(35deg,#170931fa,transparent 74%),linear-gradient(0deg,#2912459e,transparent 36%)}
+.room .tiny{color:#bafffc}.room .bar .tiny{background:#2912457d;padding:4px 10px;border-radius:8px}.room .goal,.room .foot p,.room .foot b{text-shadow:0 1px 3px #211535,0 1px 8px #211535}
+.stat{min-height:37px}.hero .settings{padding:9px 11px}.plan:has(.people) .period{z-index:1}
+</style></head><body><main id="app"></main><script>
+const A={"w1-01": "../game/public/art/story/w1-01.webp", "T08": "../game/public/activity-cards/T08.webp", "T05": "../game/public/activity-cards/T05.webp", "eval1_before": "../game/public/art/story/eval1_before.webp", "C03": "../game/public/activity-cards/C03.webp", "T07": "../game/public/activity-cards/T07.webp", "T01": "../game/public/activity-cards/T01.webp", "w1-16": "../game/public/art/story/w1-16.webp", "C01": "../game/public/activity-cards/C01.webp", "C02": "../game/public/activity-cards/C02.webp", "S05": "../game/public/activity-cards/S05.webp", "C08": "../game/public/activity-cards/C08.webp", "S02": "../game/public/activity-cards/S02.webp", "S06": "../game/public/activity-cards/S06.webp", "M04": "../game/public/activity-cards/M04.webp", "first_video": "../game/public/art/story/first_video.webp", "H04": "../game/public/activity-cards/H04.webp", "H05": "../game/public/activity-cards/H05.webp", "H03": "../game/public/activity-cards/H03.webp", "S09": "../game/public/activity-cards/S09.webp", "S10": "../game/public/activity-cards/S10.webp", "H06": "../game/public/activity-cards/H06.webp", "S03": "../game/public/activity-cards/S03.webp", "M07": "../game/public/activity-cards/M07.webp", "M08": "../game/public/activity-cards/M08.webp", "M03": "../game/public/activity-cards/M03.webp", "M05": "../game/public/activity-cards/M05.webp", "S08": "../game/public/activity-cards/S08.webp", "room": "../game/public/weekend/room.webp", "places": "../game/public/weekend/places.webp", "people": "../game/public/weekend/people.webp", "av0": "../game/public/roster/pixel/portrait/T01.webp", "bust0": "../game/public/roster/pixel/member-bust/T01/neutral.webp", "av1": "../game/public/roster/pixel/portrait/T02.webp", "bust1": "../game/public/roster/pixel/member-bust/T02/neutral.webp", "av2": "../game/public/roster/pixel/portrait/T03.webp", "bust2": "../game/public/roster/pixel/member-bust/T03/neutral.webp", "av3": "../game/public/roster/pixel/portrait/T20.webp", "bust3": "../game/public/roster/pixel/member-bust/T20/neutral.webp"},root=document.querySelector('#app'),icons={back:'M20 12H4m7-7-7 7 7 7',arrow:'M4 12h16m-7-7 7 7-7 7',check:'m5 12 5 5L20 7',next:'m9 5 7 7-7 7',edit:'m15 5 4 4M4 20l4-1L21 6l-4-4L4 15z',calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',moon:'M21 14A9 9 0 1 1 10 3a8 8 0 0 0 11 11Z',tune:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',spark:'M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z',target:'M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4 8-8m-3 0v3h3',reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6'}
+const I=n=>'<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[n]+'"/></svg>'
+const db=[
+[
+['연습','개인 실력 향상','체력 −8','w1-01','각자 정해 둔 종목을 연습해요. 종목은 바꿀 때까지 유지돼요.'],
+['집중 레슨','개인 실력 크게 향상','강사비 30만 원','T08','외부 선생님과 함께 각자의 연습 종목을 집중적으로 배워요.'],
+['특기 훈련','가장 높은 능력 강화','체력 −12','T05','지금 가장 잘하는 종목을 더 깊게 파고들어요.'],
+['모의 평가','멤버별 약점 확인','체력 −6','eval1_before','카메라 앞에서 한 곡을 마치고, 각자 놓친 부분을 짚어 봐요.']],
+[
+['합동 연습','팀워크 향상','체력 −10','C03','넷이 한 곡을 처음부터 끝까지 맞춰요. 월말 평가를 앞두고 합을 다지기 좋아요.'],
+['안무 합 맞추기','퍼포먼스 완성도 향상','체력 −12','T07','거울 앞에서 동선과 손끝까지 맞춰요. 다음 단체 무대에 반영돼요.'],
+['라이브 연습','라이브 실수 감소','체력 −10','T01','안무를 추면서 노래해요. 다음 무대에서 호흡이 흔들릴 확률이 줄어요.'],
+['무대 리허설','무대 실수 감소','체력 −8','w1-16','실전처럼 카메라 위치와 무대 진입 순서를 확인해요.']],
+[
+['자체 콘텐츠','기존 팬 만족도 향상','체력 −6','C01','연습실에 카메라를 켜 두고 네 사람의 평소 모습을 담아요.'],
+['숏폼 촬영','신규 팬 유입','체력 −5','C02','짧은 챌린지 영상을 찍어요. 공개 후 PULSE에서 반응을 볼 수 있어요.'],
+['화보 촬영','개인 인지도 향상','촬영비 20만 원','S05','처음 보는 사람도 멤버 한 명 한 명을 기억할 수 있도록 개인 컷을 찍어요.'],
+['라이브 방송','팬과의 친밀도 향상','체력 −5','C08','팬들의 댓글을 직접 읽고 그동안 쌓인 질문에 답해요.']],
+[
+['버스킹','대중 인지도 향상','체력 −12','S02','사람이 많은 거리에서 첫 관객을 만나요.'],
+['외부 오디션','개인 활동 기회','체력 −8','S06','다음 작품의 배역을 놓고 카메라 테스트를 봐요.'],
+['모델 지원','광고 계약 기회','체력 −4','M04','멤버별 프로필을 골라 브랜드 담당자에게 보내요.'],
+['공개 연습','팬 유입과 무대 경험','체력 −8','first_video','연습실에 작은 객석을 마련하고 관객 앞에서 한 곡을 선보여요.']],
+[
+['숙소 휴식','전원 체력 회복','체력 +25','H04','알람은 꺼 두고 모처럼 푹 쉬어요.'],
+['자유 시간','스트레스 완화','체력 +12','H05','각자 보고 싶었던 사람을 만나거나 혼자만의 시간을 보내요.'],
+['단체 회식','팀워크 향상','식비 12만 원','H03','저녁은 다 같이 고기를 먹으러 가요.'],
+['근교 여행','컨디션과 관계 개선','경비 40만 원','S09','잠시 연습실을 벗어나 네 사람만의 추억을 만들어요.']],
+[
+['음반점','기획 감각 향상','기획 +0.2','places0','이번 주에 나온 신보들을 천천히 들어 본다.'],
+['독립 서점','관찰력 향상','관찰 +0.2','places1','잡지 코너에서 눈에 띄는 인터뷰를 찾아본다.'],
+['영화관','감지 능력 향상','감지 +0.2','places2','엔딩 크레딧이 끝날 때까지 앉아 화면의 색을 눈에 담는다.'],
+['동네 빵집','마음 돌봄 향상','마음 +0.2','places3','따끈한 빵을 몇 개 골라 연습실에 가져다준다.']],
+[
+['공연장 답사','동선 관리 향상','동선 +0.5','S10','대기실부터 무대까지 직접 걸어 보고 시간을 잰다.'],
+['건강 관리 세미나','건강 관리 향상','건강 +0.5','H06','공연 전후에 피로를 관리하는 법을 배운다.'],
+['보컬 수업 참관','연습 지도 향상','지도 +0.5','S03','어떤 말에 연습생의 발성이 바뀌는지 귀를 기울인다.'],
+['계약 실무 공부','협상 능력 향상','협상 +0.5','M07','자주 쓰는 계약 조항부터 차근차근 살펴본다.']],
+[
+['한유리 작가','방송 섭외 인맥','인맥 +0.3','people0','성수동 카페에서 다음 프로그램 얘기를 듣는다.'],
+['강재욱 안무가','연습 지도 향상','지도 +0.3','people1','연습 영상을 보며 네 사람의 동선을 같이 짚어 본다.'],
+['윤세진 디자이너','현장 조율 향상','조율 +0.3','people2','프로필 촬영 때 준희의 앞머리를 어떻게 할지 의논한다.'],
+['최현우 감독','콘텐츠 기획 향상','기획 +0.3','people3','가편집 영상을 보며 첫 장면으로 쓸 컷을 고른다.']],
+[
+['멤버 자료','프로필 사실 확인','단서 탐색','M08','공개 전 프로필과 과거 출연 기록을 대조한다.'],
+['업계 동향','활동 시기 파악','단서 탐색','M03','같은 시기에 나올 신보와 방송 일정을 찾아본다.'],
+['팬 반응','관심사 파악','단서 탐색','M05','유독 댓글이 많이 달린 장면을 찾아 수첩에 남긴다.'],
+['섭외 정보','제안 내용 확인','단서 탐색','S08','보내온 기획서의 촬영 조건과 일정을 살핀다.']]
+]
+const groups=['연습','단체 훈련','콘텐츠','외부 활동','휴식','외출','자기계발','약속','조사'],names=['표승재','진태건','남도하','안준희'],skills=['보컬','댄스','랩','매력'],stats=[[54,78,42,61],[72,46,38,64],[51,31,37,68],[48,55,65,60]],colors=['#bfa4ea','#9aa3e7','#ffc7bc','#eaa2dc'],days=['월 · 화','수 · 목','금','토요일','일요일']
+let plan=[[0,0],[1,0],[2,1],[5,0],[7,2]],train=[1,0,3,2],draft=[],idx=0,cat=0,choice=0,screen='home',last='home',weekend=false,done=[false,false],timer
+const art=k=>{let a=k.match(/^(places|people)(\d)$/),x=a?+a[2]:0;if(a)return '<div class="art quad '+a[1]+'"><i style="--x:'+(x%2?-1:1)+';--y:'+(x>1?-1:1)+';background-image:url('+A[a[1]]+')"></i></div>';return '<div class="art" style="background-image:url('+A[a?a[1]:k]+');'+(a?'background-size:200% 200%;background-position:'+(x%2*100)+'% '+(Math.floor(x/2)*100)+'%;':'')+'"></div>'}
+const check=a=>'<span class="ok">'+(a?I('check'):'')+'</span>'
+const btn=(code,content,cls='',label='')=>'<button class="'+cls+'" onclick="'+code+'" '+(label?'aria-label="'+label+'"':'')+'>'+content+'</button>'
+const back=code=>btn(code,I('back'),'round','뒤로')
+function fit(){let w=innerWidth,h=innerHeight,r=h>w; if(r)[w,h]=[h,w];let height=Math.max(458,Math.min(590,1024*h/w));root.style.height=height+'px';root.style.transform='translate(-50%,-50%) rotate('+(r?90:0)+'deg) scale('+Math.min(w/1024,h/height)+')'}
+onresize=fit;fit()
+function toast(s){clearTimeout(timer);root.querySelector('.toast')?.remove();root.insertAdjacentHTML('beforeend','<div class="toast" role="status">'+s+'</div>');timer=setTimeout(()=>root.querySelector('.toast')?.remove(),2000)}
+function show(s){screen=s;root.innerHTML=s==='home'?home():s==='pick'?pick():practice()}
+function switchTo(w){weekend=w;show('home')}
+function openSlot(i){idx=i;weekend=i>=3;[cat,choice]=plan[i]??[5,0];show('pick')}
+function change(c,j){cat=c;choice=j;show('pick')}
+function clearDay(){plan[idx]=null;done[1]=false;show('home');toast(days[idx]+' 일정을 비웠어요.')}
+function assign(){plan[idx]=[cat,choice];done[+weekend]=false;show('home');toast(days[idx]+'에 '+db[cat][choice][0]+' 배정 완료')}
+function setup(){last=screen;draft=train.slice();show('practice')}
+function save(){train=draft.slice();done[0]=false;show(last);toast('개인 연습 종목을 저장했어요.')}
+function confirmPlan(){done[+weekend]=true;show('home');toast((weekend?'주말':'평일')+' 일정이 확정됐어요.')}
+function home(){
+let w=weekend,slots=w?[3,4]:[0,1,2],title=w?'매니저의 방':'주간 일정'
+return `<section class="shell ${w?'room':''}" style="--room:url(${A.room})">
+<div class="bar"><div class="flex"><span class="mark">${I(w?'moon':'calendar')}</span><h1>${title}</h1><span class="tiny" style="margin-left:6px">WEEK 03</span></div>
+<div class="tabs">${btn('switchTo(false)','평일',w?'':'on')}${btn('switchTo(true)','주말',w?'on':'')}</div>
+${w?'<span style="width:155px"></span>':btn('setup()',I('tune')+'개인 연습 설정','chip')}</div>
+<div class="goal"><span class="badge">${I(w?'moon':'target')}${w?'개인 시간':'월말 평가 D−12'}</span>${w?'토요일과 일요일에 한 가지씩 고를 수 있어요.':'월말 평가 전까지 댄스와 무대 합을 보완해요.'}</div>
+<div class="plans">${slots.map(i=>{if(!plan[i])return btn('openSlot('+i+')','<span class="tag">'+days[i]+'</span><h2>＋ 일정 선택</h2>','plan fade');let [c,j]=plan[i],a=db[c][j];return btn('openSlot('+i+')',art(a[3])+`<div class="period"><span class="tag">${days[i]}</span><span class="edit">${I('edit')}</span></div><div><span class="tiny">${a[0]===groups[c]?"개인별 설정":groups[c]}</span><h2>${a[0]}</h2><div class="meta"><b>${a[1]}</b><span>${a[2]}</span></div></div>`,'plan fade')}).join('')}</div>
+<div class="foot"><div class="flex">${w?'<b>나의 주말</b><p>일정이 없는 날은 비워 둬도 돼요.</p>':'<div class="faceband">'+names.map((n,i)=>'<img src="'+A['av'+i]+'" alt="'+n+'">').join('')+'</div><div><b>개인 연습</b><p class="muted">'+train.map((v,i)=>names[i].slice(1)+' '+skills[v]).join('　')+'</p></div>'}</div>
+${done[+w]?btn('switchTo('+!w+')',w?'평일 일정 보기':'주말 일정 보기'+I('arrow'),'go'):btn('confirmPlan()',(w?'주말':'평일')+' 일정 확정'+I('check'),'go')}</div></section>`}
+function pick(){
+let a=db[cat][choice],w=weekend,base=w?5:0,canSet=cat===0&&choice<=1
+return `<section class="split"><div class="hero">${art(a[3])}<div class="bar"><div class="flex">${back("show('home')")}${w?'매니저의 방':'주간 일정'}</div><span class="tag">3주차　${days[idx]}</span></div>
+<div class="fade"><div class="tiny">${I('spark')}${w?'나의 주말':'그룹 일정'}　/　${groups[cat]}</div><h1>${a[0]}</h1><p>${a[4]}</p>
+${canSet?btn('setup()',train.map((v,i)=>'<span class="pair"><img class="ava" src="'+A['av'+i]+'" alt="'+names[i]+'">'+skills[v]+'</span>').join('')+'<span class="link">연습 설정'+I('next')+'</span>','settings'):'<div class="meta"><span>'+a[1]+'</span><span>'+a[2]+'</span></div>'}</div></div>
+<div class="side"><div class="nav">${groups.slice(base,w?9:5).map((v,i)=>btn('change('+(i+base)+','+(plan[idx]?.[0]===i+base?plan[idx][1]:0)+')',v,cat===i+base?'on':'')).join('')}</div>
+<div class="list">${db[cat].map((b,i)=>btn('change('+cat+','+i+')','<div class="thumb">'+art(b[3])+'</div><div class="info"><b>'+b[0]+'</b><small>'+ (b[1]+(w?'':'　·　'+b[2]))+'</small></div>'+check(i===choice),'row '+(i===choice?'on':''))).join('')}</div>
+<div class="action">${w&&plan[idx]?btn('clearDay()','비워 두기','chip'):''}${btn('assign()',days[idx]+(w?' 일정으로 배정':'에 배정하기')+I('arrow'),'go')}</div></div></section>`}
+function practice(){return `<section class="shell practice"><div class="bar"><div class="flex">${back('show(last)')}<h1>개인 연습 설정</h1></div>${btn('draft=[1,0,3,2];show(screen)',I('reset')+'기본 설정','chip')}</div>
+<div class="goal"><span class="badge">${I('target')}월말 평가 D−12</span>${draft[2]===1?"도하가 댄스를 연습해요. 다른 멤버의 종목도 하나씩 고를 수 있어요.":"도하의 댄스가 가장 낮아요. 이번 주에는 댄스를 연습해 볼까요?"}</div>
+<div class="plans">${names.map((n,i)=>`<div class="person"><div class="portrait" style="--c:${colors[i]}"><img src="${A['bust'+i]}" alt=""><b>${n}</b><em>${skills[draft[i]]} 연습</em></div>
+${skills.map((s,j)=>btn('draft['+i+']='+j+';show(screen)',check(draft[i]===j)+s+'<span class="track"><i style="width:'+stats[i][j]+'%"></i></span><span class="num">'+stats[i][j]+'</span>','stat '+(draft[i]===j?'on':''),n+' '+s+' '+stats[i][j])).join('')}</div>`).join('')}</div>
+<div class="foot"><p>‘연습’과 ‘집중 레슨’에 적용돼요. 다음 주에도 그대로 유지돼요.</p>${btn("save()",'설정 저장'+I('check'),'go')}</div></section>`}
+function start(){let h=location.hash.slice(1);if(h==='group')openSlot(1);else if(h==='weekend')openSlot(3);else if(h==='practice'){screen='home';setup()}else if(h==='week')openSlot(0);else switchTo(h==='room')}
+onhashchange=start;start()
+</script></body></html>
