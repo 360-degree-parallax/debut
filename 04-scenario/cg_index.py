@@ -46,10 +46,14 @@ def inventory(game, index):
 
     # The archive contains completed art, including scenes not yet approved for play.
     pack = json.loads((base / 'cg-bond-inventory.json').read_text(encoding='utf8'))
+    # 관계 장면(data/bond-scenes.json)이 부르는 컷은 그 장면 ID로 연결한다.
+    called = {cut: k for k, r in index.items() if k.startswith('BOND/') for cut in r.get('cut', '').split()}
     for c in pack['cuts']:
         have = (root / c['file']).is_file()
-        add('VN', c['id'], c['title'], c['file'], state='미연동' if have else '파일 누락',
-            note=c['moment'] + (' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
+        event = called.get(c['id'], '')
+        add('VN', c['id'], c['title'], c['file'], event,
+            state=('연결' if event else '미연동') if have else '파일 누락',
+            note=c['moment'] + (' · 관계 장면에서 호출' if event else ' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
             member=c['member'], size=(pack['width'], pack['height']))
     story = source('StoryArt.ts')
     for scene, line, key in re.findall(r"\['(d\d[^|]+)\|([^']+)', '([^']+)'\]", story):

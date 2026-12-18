@@ -273,6 +273,34 @@ system('POST/check','게시 전 검수','wordReview','원고·검수 대상과 �
 ann=rules['idol']['monthDays']['value']*rules['groupLevel']['value']['months']
 system('END/show','졸업 공연','group-level','기념일 도달 · 공연 미확정 · 최고 레벨이면 대형',['소형','대형'],f'데뷔 +{ann}일 이후',group='졸업')
 rows[-1]['offset']=ann
+# 관계 장면 B01~B18(DEC-176 단계 · 원화 25장). 그날 그 멤버가 함께한 업무 뒤 다음 아침, 하루 한 장면.
+bond=read('bond-scenes')
+names={'practice':'연습','record':'녹음','outside':'외부 일정','shoot':'촬영','broadcast':'방송','meeting':'미팅'}
+NAMES={'T01':'승재','T02':'태건','T03':'도하','T20':'준희'}
+def bond_when(w,member,cg=True):
+    out=[' 또는 '.join(names[t[1:]] if t.startswith('@') else t for t in w.get('tasks',[]))+' 업무에 '+NAMES[member]+(' · '+'·'.join(NAMES[x] for x in w['with']) if w.get('with') else '')+' 참여']
+    if w.get('stage'):out.append(f"관계 {w['stage']}단계 이상")
+    if w.get('debut'):out.append('데뷔 후')
+    if w.get('minDays'):out.append(f"주문 {w['minDays']}일 뒤")
+    out.append(f"DAY {bond['rules']['firstDay']+1} 이후")
+    if cg:out.append(f"원화 장면 사이 {bond['rules']['cgGap']}일")
+    return ' · '.join(out)
+for x in bond['scenes']:
+    add('관계 장면','BOND/'+x['id'],NAMES[x['member']]+' · '+x['title'],data('bond-scenes'),core('bond-scenes'),bond_when(x['when'],x['member']),
+        cast=[x['member']],paths=[c['label'] for c in x.get('choices',[])],refs=['BOND/'+a for a in x['when'].get('after',[])],cut=x['cut'],draft=x['status'])
+o=bond['order'];k=bond['drink']
+add('관계 장면','BOND/B16-P',NAMES[o['member']]+' · '+o['title'],data('bond-scenes'),core('bond-scenes'),bond_when(o['when'],o['member'],False)+' · 원화 없음',
+    cast=[o['member']],paths=[c['label'] for c in o['choices']],draft=o['status'])
+add('관계 장면','BOND/B16',NAMES[k['member']]+' · '+k['title'],data('bond-scenes'),core('bond-scenes'),bond_when(k['when'],k['member'])+' · B16-P에서 고른 음료로 분기',
+    cast=[k['member']],paths=[c['label']+' → '+k['branches'][c['id']]['cut'] for c in o['choices']],refs=['BOND/B16-P'],cut='B16-drinks B16-water',draft='확정·초안')
+for m in NAMES:
+    c=bond['chains'][m]
+    gate=' · '.join(c['gate'])
+    add('관계 장면','BOND/B17-'+m,NAMES[m]+' · '+c['topic']+' · 거리감',data('bond-scenes'),core('bond-scenes'),
+        f"LINK {c['from']} 약속 뒤({gate}) · 약속이 꼬이는 날 미루는 답 → 재확인에서 또 미룸 → {bond['rules']['stepGap']}일 뒤 B17",
+        cast=[m],paths=[y['label'] for y in c['start']['choices']],refs=['LINK/'+c['from']],cut='B17-'+m,draft='초안')
+    add('관계 장면','BOND/B18-'+m,NAMES[m]+' · '+c['topic']+' · 회복',data('bond-scenes'),core('bond-scenes'),
+        f"B17에서 수습 행동을 고른 뒤 원화 간격 지나 같은 업무",cast=[m],refs=['BOND/B17-'+m],cut='B18-'+m,draft='초안')
 index={r['id']:r for r in rows}
 assert len(index)==len(rows)
 index['END/one-song']['refs']=['END/show']
@@ -320,7 +348,7 @@ for r in rows:
     if r['group']=='첫 주':r['route']='도입·첫 주'
     elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
     elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
-    elif r['group'] in ['야간','조합극','개인 연습','주간 미션','성장 기록']:r['route']='육성·일상'
+    elif r['group'] in ['야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
     elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
     elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
     elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름']:r['route']='도입·첫 주'
