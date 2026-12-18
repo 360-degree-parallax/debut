@@ -164,7 +164,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
   if(contact)return <button class="mainbtn go first-contact" onClick={()=>go({tab:'chat',room:null,focus:null})}>LINK · {v.id==='d1.dm'?'준희에게 답장하기':'단체 톡 열기'}</button>;
   const optional=shortIntro(s)&&v.id==='d4.morning';
   return <TutScene s={s} v={v} run={run} go={go} modal={modal}
-    endLabel={shortIntro(s)&&v.id==='d1.leave'?'LINK 열기':undefined}
+    endLabel={s.firstWeek08&&v.id==='d1.leave'?'LINK 열기':undefined}
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */

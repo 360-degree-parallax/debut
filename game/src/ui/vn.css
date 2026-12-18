@@ -361,6 +361,8 @@
     font:700 clamp(14px,1.7vw,21px)/1.5 var(--font-ko);text-align:left;justify-content:flex-start;
     text-shadow:none;box-shadow:0 .5vw 1.4vw #69289e31;overflow-wrap:anywhere;word-break:keep-all
   }
+  /* 답변 열이 길어 스크롤될 때 결정 버튼(확인 · 이 곡으로 결정 등)이 아래로 숨으면 진행이 막힌 것처럼 보임 → 열 아래에 붙여 둠 */
+  .vn.sl.vn-cinema .vn-choices .primary.wide{position:sticky;bottom:0;z-index:1}
   .vn.sl.vn-cinema .vn-choices :is(.choices .choice .c-label,.song-opt b){font:inherit;color:inherit}
   .vn.sl.vn-cinema .vn-choices .choices .choice .c-label::before{content:none}
   .vn.sl.vn-cinema .vn-choices :is(.choice,.opts .opt,.life-acts button,.song-choices button,.song-opt,.wm-routes button,.primary.wide)::before{

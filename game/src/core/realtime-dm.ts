@@ -3,8 +3,9 @@
 // 난수는 쓰지 않는다 — 도착 시각 · 멤버 · 글 고르기는 모두 「나간 시각」 해시(같은 기록 = 같은 결과).
 // 하루 1통 · 튜토리얼 첫 7일은 안 옴 · 빨리 답하면(선톡이 온 시각부터 2시간 안, 실제 시간) 그 멤버 호감도 +1, 늦어도 손해 없음.
 // 값은 config/rules.json의 returnLoop · vigor.tutorialDays. 글은 data/return-loop.json(모두 자리글 → Codex).
+// 글마다 시기 꼬리표(phase: p1 · p2 · p3 · any)가 있어 지금 이야기 단계에 맞는 글만 고름(story-phase.ts).
 import rlJson from '../../data/return-loop.json';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import type { ChatLine, ChatThread } from './chat-model';
 import { absNow, ensureChat, linkOpen, voice } from './chat';
 import type { Tpl } from './chat';
@@ -12,6 +13,7 @@ import { applyEvent } from './events';
 import { REL_LABEL } from './labels';
 import type { GameState } from './model';
 import { hashStr } from './rng';
+import { phaseFits } from './story-phase';
 import { isTutorialDay } from './vigor';
 
 export interface ReturnLoopRules {
@@ -23,7 +25,7 @@ export interface ReturnLoopRules {
 }
 
 export interface Slot { text: string; _todo?: string }
-interface PoolItem { id: string; open: Slot; replies: { id: string; label: Slot; say?: Slot }[] }
+interface PoolItem { id: string; phase?: string; open: Slot; replies: { id: string; label: Slot; say?: Slot }[] }
 const D = rlJson as unknown as { dm: { pools: Record<string, PoolItem[]> } };
 
 const HOUR = 3600000;
@@ -84,9 +86,14 @@ export function markDelivered(rec: RtRecord, localDate: string): void {
 }
 
 // ── LINK로 건네기 ────────────────────────────────────
-/** 이 기록으로 오는 멤버(내 멤버 중, 이 판의 글이 있는 사람). 나간 시각 해시로 돌려 고름. */
-export function dmMember(st: GameState, leftAt: number): string | null {
-  const ids = st.members.map((m) => m.id).filter((id) => (D.dm.pools[id]?.length ?? 0) > 0);
+/** 그 멤버 풀에서 지금 시기에 맞는 글의 순번(풀 원래 순번 그대로 — 답 틀 rtTpl이 순번으로 찾음). */
+export function dmChoices(st: GameState, who: string, R: Rules): number[] {
+  return (D.dm.pools[who] ?? []).flatMap((x, i) => (phaseFits(x.phase, st, R) ? [i] : []));
+}
+
+/** 이 기록으로 오는 멤버(내 멤버 중, 지금 시기에 맞는 글이 있는 사람). 나간 시각 해시로 돌려 고름. */
+export function dmMember(st: GameState, leftAt: number, R: Rules = RULES): string | null {
+  const ids = st.members.map((m) => m.id).filter((id) => dmChoices(st, id, R).length > 0);
   return ids.length ? ids[hashStr(`rt:who:${leftAt}`) % ids.length]! : null;
 }
 
@@ -98,13 +105,14 @@ const rtOf = (t: ChatThread): { arrivedMs: number; bonus: boolean } | undefined 
  */
 export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }, R: Rules): ChatThread | null {
   if (!linkOpen(st, R)) return null;
-  const who = dmMember(st, plan.leftAt);
+  const who = dmMember(st, plan.leftAt, R);
   const m = who ? st.members.find((x) => x.id === who) : undefined;
   if (!who || !m) return null;
   const ch = ensureChat(st);
   if (ch.closed[who] !== undefined) return null;
   const pool = D.dm.pools[who]!;
-  const idx = hashStr(`rt:pick:${plan.leftAt}`) % pool.length;
+  const choices = dmChoices(st, who, R);
+  const idx = choices[hashStr(`rt:pick:${plan.leftAt}`) % choices.length]!;
   const id = `c${st.day}.${ch.seq++}:rt:${who}:${idx}`;
   const at = absNow(st);
   const lines: ChatLine[] = voice(st, who, pool[idx]!.open.text, { 이름: m.name }, id, R).map((text, i) => ({ at: at + i, from: who, text }));

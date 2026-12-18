@@ -46,11 +46,11 @@ describe('관찰 노트', () => {
     applyEvent(st, { id: 'x', day: st.day, minute: st.minute, kind: 'chat', deltas: [], contacts: [], memories: [{ owner: 'T02', targets: ['manager'], targetType: 'manager', tag: '고민_공감', importance: 2 }] }, R);
     expect(noteViews(st, 'T02')).toHaveLength(1);
   });
-  it('글에 숨김 값 이름 · 내부 이름이 없고, 자리글은 _todo로 표시됨', () => {
+  it('글에 숨김 값 이름 · 내부 이름이 없고, 검수를 마쳐 _todo 표시가 없음', () => {
     const words = ['기질', '화법', '포텐', '콤비', '크랙', '충성', '성공 확률', '신임', '성향', '케미', '라포', '가드'];
     for (const n of NOTES.notes) for (const w of words) expect(n.text).not.toContain(w);
     expect(JSON.stringify(NOTES.ui)).not.toMatch(/케미|라포|가드/);
-    expect((NOTES as unknown as { _todo: string })._todo).toBe('codex');
+    expect((NOTES as unknown as { _todo?: string })._todo).toBeUndefined();
   });
   it('장면이 가리키는 노트 키는 모두 데이터에 있음', () => {
     for (const sc of TS.scenes) for (const k of sc.book?.note ?? []) expect(noteDef(k), `${sc.id}:${k}`).toBeDefined();

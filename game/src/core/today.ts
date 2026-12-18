@@ -40,6 +40,8 @@ export interface GoalView {
   /** DEC-128: 데뷔 평가 둘째 기준(공개 값 「인기」와 기준). 새 저장 데뷔 평가만, 아니면 null */
   pop: number | null;
   popTarget: number | null;
+  /** 인기 기준이 다음 데뷔 평가 것인가(지금 목표가 월말 평가라 데뷔 평가는 그 뒤) — 화면 이름표를 「데뷔 평가 인기」로 */
+  popLater: boolean;
 }
 export function todayGoal(st: GameState, R: Rules): GoalView {
   const cp = st.checkpoint;
@@ -54,8 +56,9 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     }
   }
   const def = o && o.stage === 'play' ? R.opening.checkpoints[Math.min(o.step, R.opening.checkpoints.length - 1)] : undefined;
-  const sn = def?.debut && !cp.done ? stageNeed(st, R) : null;
-  return { name: cp.name, left: cp.day - st.day, done: cp.done, avg, target, pop: sn ? sn.value : null, popTarget: sn ? sn.target : null };
+  // 2026-12-18 플레이 검수: 첫 두 달 화면에 인기 기준이 없어 데뷔 평가에서야 인기가 모자란 걸 알았음 → 데뷔 전이면 월말 평가 때도 다음 데뷔 평가 인기 기준을 같이 보임
+  const sn = def && !cp.done && st.company.debutDay == null ? stageNeed(st, R) : null;
+  return { name: cp.name, left: cp.day - st.day, done: cp.done, avg, target, pop: sn ? sn.value : null, popTarget: sn ? sn.target : null, popLater: !!sn && !def?.debut };
 }
 
 export type StateKey = 'stamina' | 'mental' | 'motivation';

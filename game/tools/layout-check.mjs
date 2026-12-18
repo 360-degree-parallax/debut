@@ -545,7 +545,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 주간 A+B(DEC-173): 본편 · 자유 첫 주는 블록 3장(월·화 / 수·목 / 금) 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
   await page.locator('.wb-overview').waitFor();
   await rec('첫 주 블록 편성');
-  if(await page.locator('.wb-overview .wb-card:enabled').count()!==3) errs.push('첫 주 평일 블록 3장 편성 불가');
+  if(await page.locator('.wb-overview .wb-card[data-block]:enabled').count()!==3) errs.push('첫 주 평일 블록 3장 편성 불가');
+  if(await page.locator('.wb-overview .wb-wcard').count()!==2) errs.push('주간 일정 화면에 주말 토 · 일 카드가 없음');
   if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
   await page.locator('.wb-overview .wb-link').click();
   await page.locator('.wa-grid').waitFor();
@@ -839,12 +840,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(250);
     }
   };
-  // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화)이 저절로 뜨면 쉼 · 확인으로 닫음
+  // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화) · 관계 장면(B01~B18)이 저절로 뜨면 쉼 · 확인으로 닫음
   const closeLife = async () => {
     for (let i = 0; i < 8; i++) {
       await adv(); // 비주얼 노벨: 마지막 줄 뒤에야 선택지가 뜸
-      if (!(await page.locator('.modal :is(.life-exit, .life-annual)').count())) break;
-      const opt = page.locator('.modal .life-exit .opt:not([disabled])');
+      if (!(await page.locator('.modal :is(.life-exit, .life-annual, .life-bond)').count())) break;
+      const opt = page.locator('.modal :is(.life-exit, .life-bond) .opt:not([disabled])');
       if (await opt.count()) await opt.first().click(); // 붙잡는 쪽(멤버가 줄지 않게)
       else if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
       else await page.locator('.modal .life-acts button:not([disabled])').last().click();

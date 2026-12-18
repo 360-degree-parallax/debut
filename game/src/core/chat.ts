@@ -30,6 +30,7 @@ import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMisse
 import { isFirstTeam, groupBanmalOk, groupAgreement } from '../text/link-voice';
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
+import { phaseFits } from './story-phase';
 
 // ── 데이터 타입 ─────────────────────────────────────
 export type Style = 'f' | 'd' | 'e' | 'p'; // 격식 · 직설 · 표현 · 유희 변형(화법 축, 이름은 화면에 안 나옴)
@@ -60,6 +61,8 @@ export interface Tpl {
 }
 export interface GroupTpl {
   id: string; cast: number; when?: Cond; time?: 'day' | 'night' | 'any'; w?: number;
+  /** 시기 꼬리표(p1 · p2 · p3 · any, story-phase.ts). 없으면 언제나 */
+  phase?: string;
   // 배역, 반말, 존대, 청자 배역(*는 참여 멤버 전체)
   lines: [string, string, string, string][];
   join: { label: string; good: { lines: [string, string][]; eff?: Record<string, number> }; bad: { lines: [string, string][]; eff?: Record<string, number> } };
@@ -383,7 +386,7 @@ function gather(st: GameState, ch: ChatState, now: 'day' | 'night', when: 'morni
   }
   if (featureOpen(st, 'social', R) && st.members.length >= 2) {
     for (const g of CHAT.group) {
-      if (rest(g.id) || !timeOk(g.time, now) || st.members.length < Math.min(g.cast, 2)) continue;
+      if (rest(g.id) || !timeOk(g.time, now) || st.members.length < Math.min(g.cast, 2) || !phaseFits(g.phase, st, R)) continue;
       const vars = groupCond(st, g.when, R);
       if (!vars) continue;
       // 배역: 조건 쌍이 있으면 A · B, 나머지는 시드 순서로
