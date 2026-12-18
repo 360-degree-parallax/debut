@@ -28,6 +28,8 @@ export interface ChatThread {
   turn: number; // 답을 기다리는 줄기 번호. 끝나면 -1
   status: ThreadStatus;
   read: boolean;
+  /** 같은 방 앞선 답장을 기다리는 동안 미수신인 일상 선톡. */
+  heldForReply?: true;
   chosen: string[]; // 고른 답 id(다시 읽기만, 바꿀 수 없음)
   vars: Record<string, string>;
   arc?: { id: string; part: number };

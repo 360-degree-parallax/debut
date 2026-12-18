@@ -572,6 +572,7 @@ export function drawChat(st: GameState, when: 'morning' | 'slot' | 'night', R: R
     }
     if (when === 'morning') for (const at of ch.junkPlan) out.push(junk(st, ch, rng, at));
     if (when === 'night' || when === 'slot') { const c = maybeCall(st, ch, rng, R, when); if (c) out.push(...c); }
+    paceCasualChat(st,out);
     refreshProfiles(st, R);
     return out;
   });
@@ -705,7 +706,11 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const o = opts.find((x) => x.id === optId);
   if (!o) return false;
   t.read = true;
-  if (t.tpl.startsWith('lk:')) return lkReply(st, t, optId, R); // LINK 관계 사건: 응답 줄 · 다른 방 줄 · 장면 정리는 link-events.ts
+  if (t.tpl.startsWith('lk:')) { // LINK 관계 사건: 응답 줄 · 다른 방 줄 · 장면 정리는 link-events.ts
+    const replied=lkReply(st,t,optId,R);
+    if(replied)paceCasualChat(st);
+    return replied;
+  }
   const at = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0, roomTail(st, t.room)) + 1;
   const scale = C(R).effectScale;
   const evId = `chat:${t.id}:${t.turn}:${optId}`;
@@ -749,6 +754,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   if (t.arc && ch.arc && ch.arc.id === t.arc.id) ch.arc.score += r.arc ?? (r.tone === 'hurt' ? -2 : o.line ? -1 : 1);
   t.turn += 1;
   if (t.turn >= tp.turns!.length) finishThread(st, t, R);
+  paceCasualChat(st);
   return true;
 }
 
@@ -777,8 +783,38 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 // 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
 const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
-export const arrived = (st: GameState, t: { at: number }) => !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
+export const arrived = (st: GameState, t: { at: number; heldForReply?: true }) => !t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
+// 답을 요구하지 않는 생활 선톡만 뒤로 미룬다. 업무·사연·전화·다른 방에는 손대지 않는다.
+const casualTemplates = new Set(CHAT.templates.filter(t=>t.trig==='life'&&!t.turns?.length&&!t.heard).map(t=>t.id));
+export function paceCasualChat(st: GameState, fresh: readonly ChatThread[] = []): void {
+  const ch=st.chat;
+  if(!ch)return;
+  const blocked=new Map<string,number>();
+  for(const t of ch.threads)if(t.status==='wait'&&(t.kind==='member'||t.kind==='arc'||t.kind==='first')){
+    blocked.set(t.room,Math.min(t.at,blocked.get(t.room)??Infinity));
+  }
+  const newIds=new Set(fresh.map(t=>t.id));
+  const now=absNow(st),released=new Map<string,number>();
+  for(const t of ch.threads){
+    if(t.kind!=='member'||t.status!=='read'||t.read||!casualTemplates.has(t.tpl))continue;
+    if(t.heldForReply){
+      // 지난날 점심·안부를 오늘 새 메시지로 보내거나 오늘 발송 몫에 얹지 않는다.
+      if(dayOf(t.at)<st.day||blocked.has(t.room)||pendingInvite(st))continue;
+      const at=Math.max(now+2,(released.get(t.room)??roomTail(st,t.room))+2,t.at);
+      if(dayOf(at)!==dayOf(t.at))continue;
+      const shift=at-t.at;
+      t.at=at;
+      t.lines.forEach(line=>{line.at+=shift});
+      released.set(t.room,t.lines.at(-1)?.at??at);
+      delete t.heldForReply;
+    }else if((blocked.get(t.room)??Infinity)<=t.at&&(newIds.has(t.id)||!arrived(st,t))){
+      // 이미 도착해 보일 수 있었던 연락은 기록에서 소급 제거하지 않음.
+      t.heldForReply=true;
+    }
+  }
+}
+
 /** 그 방에서 이미 보이는 마지막 줄의 시각(도착한 대화 · 방 메시지). 새로 쓰는 줄은 이것보다 뒤에 둬야 화면에서 예전 대화 위로 안 올라감. */
 export function roomTail(st: GameState, room: string): number {
   let tail = -1;
@@ -1185,6 +1221,7 @@ export function chatPulse(st: GameState, R: Rules): void {
   lkDraw(st, R, 'morning'); // LINK 관계 사건: 이어지는 장면 · 새 사건 한 통(link-events.ts)
   if (st.phase === 'night') { lkDraw(st, R, 'night'); drawChat(st, 'night', R); } // 밤 전화는 일반 전화보다 먼저(하루 1통)
   settleOverdue(st, R);
+  paceCasualChat(st);
   lkSync(st, R);
 }
 
