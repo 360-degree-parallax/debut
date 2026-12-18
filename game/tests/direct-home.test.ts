@@ -56,6 +56,18 @@ describe('첫날부터 본편',()=>{
    expect(plan.error).toBe('');
    expect(launch(s,plan.next!,R,true)).toBe(true);
    act.start(s);act.finishAll(s);
+   // 라이브 제안이 남아 있는 시드의 금요일에는 모니터링 사건이 실제로 끼어든다.
+   // 급한 사건을 건너뛰지 않고 회신한 후에도 합동 연습 없이 같은 날을 끝낼 수 있어야 한다.
+   const blocked=s.incidents.find(x=>x.blocking&&x.status==='open');
+   if(blocked){
+    expect(blocked.id).toBe('opinion_drop');
+    expect(s.day).toBe(4);
+    expect(s.phase).toBe('running');
+    const stopped=s.minute;
+    act.finishAll(s);expect(s.minute).toBe(stopped);
+    expect(act.choose(s,blocked.uid,'wait')).toBeTruthy();
+    act.finishAll(s);
+   }
    expect(s.phase).toBe('night');
    act.endDay(s);
   }

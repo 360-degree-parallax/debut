@@ -254,6 +254,22 @@ export function blockOfferExpires(day: number, uid: string, base: number, R: Rul
   return Math.max(base, Math.floor(day / 7) * 7 + 4 + 7 * weeks);
 }
 
+// 방송은 직접 편성도 가능하지만 POST로 들어온 라이브 제안은 다른 주간 제안과 같은 회신 기한을 쓴다.
+const weeklyFanMail = (st: GameState, c: HandCard) =>
+  st.opening?.flow==='fixed4' && (!!st.firstWeek08?.free||st.day>=7) && c.kind==='chance' &&
+  c.task==='pr_fan' && c.approach==='live' && !c.follow && !c.song;
+
+/** 이미 받은 살아 있는 메일도 같은 UID와 읽음 상태로 정정한다. 완료·만료 건은 되살리지 않는다. */
+export function normalizeWeeklyFanMail(st: GameState, R: Rules): void {
+  for(const c of st.hand?.cards??[]){
+    if(c.expires<st.day||!weeklyFanMail(st,c))continue;
+    const rec=st.post?.cases[c.uid];
+    if(rec&&rec.status!=='open'&&rec.status!=='hold')continue;
+    c.expires=blockOfferExpires(c.day,c.uid,c.expires,R);
+    if(rec)rec.expires=c.expires;
+  }
+}
+
 function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   const uid = `h${st.day}.${h.seq++}`;
   const base = st.day + Math.max(1, c.days) - 1;
@@ -320,7 +336,9 @@ export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgen
       }
       if (!picked) break;
       if (picked.kind === 'urgent' && h.cards.length >= R.hand.draw.max && h.cards.every((c) => c.kind === 'urgent')) break;
-      out.push(addCard(st, h, picked, R));
+      const card=addCard(st,h,picked,R);
+      if(weeklyFanMail(st,card))card.expires=blockOfferExpires(card.day,card.uid,card.expires,R);
+      out.push(card);
     }
   });
   return out;
@@ -334,6 +352,7 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   const note: MorningNote = { lines: [], news: [] };
   if (firstWeekend(st) || !handActive(st, R)) return note;
   const h = handOf(st);
+  normalizeWeeklyFanMail(st,R);
   if (h.day === st.day) return note;
   // DAY 1에 미리 뽑은 제안은 첫 배치 가능일로 이월. 기존 저장의 열람 기록도 같은 UID로 유지.
   if (postLock(st) === 'joint') {
