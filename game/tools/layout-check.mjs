@@ -614,7 +614,18 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await inView('압박 연장 안내 열기', '.eval-cinema .evs-primary');
     await evaluation.getByRole('button', { name: '연장 안내', exact: true }).click();
     await page.locator('.eval-cinema[data-eval-phase="extension"]').waitFor({ state: 'visible' });
-    if (!(await evaluation.locator('[data-cut="extend"] .sl-insert img').isVisible())) errs.push('압박: 연장 안내 그림이 안 보임');
+    // 장면 속성은 VN의 마지막 대사와 CG가 적용되기 전에 바뀔 수 있다.
+    const extensionArt = '.eval-cinema[data-eval-phase="extension"] [data-cut="extend"] .sl-insert img';
+    try {
+      await page.locator(extensionArt).waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForFunction(css => {
+        const img = document.querySelector(css);
+        if (!img?.complete || !img.naturalHeight || img.naturalWidth !== img.naturalHeight * 2) return false;
+        return img.decode().then(() => true, () => false);
+      }, extensionArt, { polling: 50, timeout: 5000 });
+    } catch {
+      errs.push('압박: 연장 안내 그림이 없거나 2:1 원본을 읽지 못함');
+    }
     await rec('압박 인기 부족 평가 연장 안내');
     await inView('압박 연장 안내 확인', '.eval-cinema .evs-primary');
     await evaluation.getByRole('button', { name: '확인', exact: true }).click();
