@@ -17,6 +17,7 @@ import { readWork, type WorkValues } from './work-receipt';
 import { activityNight, resolveOrder } from './activity';
 import { lifeNight } from './life-night';
 import { teamNight } from './concept';
+import { memberWorkNight } from './member-work';
 import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
@@ -218,6 +219,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
   teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
   lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
+  memberWorkNight(st, R, F); // DEC-180 공백기 멤버 프로듀싱: 씨앗 만료 · 발매 · 음원 수입 · 새 씨앗
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // DEC-179: 공백기도 하루 모드로 돌므로 밤 회복은 늘 같음
   for (const m of st.members) {

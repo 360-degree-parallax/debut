@@ -1,5 +1,6 @@
 import { startProduction } from './album-producing';
 import { startTeaserPlan } from './teaser-plan';
+import { bSideCandidates } from './member-work';
 import {approvedAlbum,look,makeBoard,matches,summary} from './album-board';
 // 컴백 콘셉트 회의 · 곡마다 센터 · 서브 「분량」 톡(DEC-095 B · C, 08-spec/systems/con-05-debut-album.md §1-3 · §2).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json team(가안), 글은 data/concepts.json(가안).
@@ -328,6 +329,8 @@ export interface ConceptMeetingView {
   titles: { id: TitleId; name: string; line: string }[];
   lines: string[];
   chosen: string | null;
+  /** DEC-180 공백기에 낸 멤버 곡(수록곡 후보 줄). 타이틀은 여전히 대표가 정한다 */
+  selfSongs: string[];
 }
 export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
   const mt = conceptMeetingOpen(st);
@@ -350,6 +353,7 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),
     lines: [...mt.lines],
     chosen: mt.chosen ? nameOfConcept(mt.chosen) : null,
+    selfSongs: bSideCandidates(st).map((x) => x.text),
   };
 }
 

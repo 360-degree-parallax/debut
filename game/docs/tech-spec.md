@@ -784,3 +784,20 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 설정 | `rules.offseason`은 `calendar`만 남음. 새 값 `chat.offseasonQuotaBonus` |
 | 돈 균형 | 공백기 평일에도 돈 버는 업무가 돌아 470일 중앙값이 오름(혼합 약 4,504만 · 현장 약 8,240만). 돈 규칙은 그대로 두고 `tests/money-balance.test.ts` 기준을 올림(혼합 5,000만 · 현장 9,000만 · 연습 흑자 비율 0.9). 공백기 수입을 줄일지는 사용자 결정 대기 |
 
+## 59. 공백기 멤버 프로듀싱 — `src/core/member-work.ts` · `data/member-work.json` (DEC-180)
+공백기에 멤버가 먼저 연락해 자작곡 한 곡을 만든다. 기획 원문 [07-ideation/member-producing-offseason.md](../../07-ideation/member-producing-offseason.md), 값은 `rules.memberWork`(모두 가안), 시험 `tests/member-work.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 상태 | `GameState.memberWorks`(`MemberWorkState`: `works[]` · `seq`). 곡 하나 = `MemberWork`(`stage` seed → meet → work → done → released, 또는 rested · expired, `thread` · `partner` · `budget` · `sessions[]` · `block` · `finishDay` · `releaseDay` · `tier` · `streamPaid`). 새 칸이라 옛 저장은 빈 값으로 시작(`ensureWorks`) |
+| 씨앗 | `memberWorkNight`(밤 정산, `day.ts lifeNight` 뒤) → `trySeed`: `st.mode==='offseason' && linkOpen(st,R)`일 때만. 남은 공백기 `offseasonDaysLeft ≥ rules.memberWork.seed.minDaysLeft`(21), 열린 곡 없음, 관계 단계 ≥ `minStage`(2), 이번 공백기 곡 없음. `seedCandidates` 순서: 아직 차례가 안 온 멤버 → 점수(−지난 팀 앨범 몫 + 외부 캐스팅 10 + 의욕 × 0.2). 태건(T02)은 `tipper` 승재(T01)가 대신 연락(`vars._tip`) |
+| LINK | 대화 템플릿 `mw:<seed · block>:<곡 id>`. `chat.ts tplOf`가 `mwTpl`로 템플릿을 만들고, `replyChat`이 턴을 올린 뒤 `mwAfterReply`를 부른다(1턴 씨앗 · 2턴 형태 · 3턴 예산 · 막힘 답). 기본 「line」 답은 붙이지 않음. 짝 선택지는 콤비 · 배틀 짝이 있을 때만(`partners`) |
+| 예산 | `room` 0 · `studio` 40만 · `arranger` 120만(덤 0 · 6 · 12). 돈 드는 쪽은 `ceoApprove`, 보류 · 반려면 `room`으로 두고 대표 한마디를 방에 넣음 |
+| 만료 | seed · meet 단계에서 `seed.expireDays`(14)일 답이 없으면 `expired`, 대화 닫힘 |
+| 작업실 카드 | `week-blocks.ts ACTS` `studio`(콘텐츠 분류, 그림 `activity-cards/S03`). `workCardShown`: 공백기 + work 단계. `workCardLock`: 이번 주 2번(`session.perWeek`) · 모두 3번(`session.total`). `workJob`: 곡 주인 `prod_session/lead`, 짝 `prod_session/partner`, 나머지 각자 `train_solo` |
+| 업무 | `tasks.json prod_session`(240분, 체력 −16/−18, 의욕 ±1), `hand.json kindOf` `producing`. `game.ts onTask` → `recordMemberWork`: 블록(월·화 / 수·목 / 금)마다 한 번만 세고 점수 = 등급 점수 + 실력 × 0.3 + 감각 × 0.2 + 의욕 × 0.1(`sessionScore`) |
+| 막힘 | 두 번째 작업 뒤 `block.chance` + 짝 보정(콤비 −0.004 · 배틀 +0.004). 답 `listen` · `rest` · `push`가 품질 덤과 멘탈 · 의욕 변화 |
+| 발매 | 세 번째 작업 → `finishDay`, `releaseDay = finishDay − finishDay % 7 + 11`(다음 주 금요일). 그날 밤 `releaseWork`: `workQuality`(평균 + 예산 덤 + 막힘 덤) → `tierOf`(60 hit · 40 solid · quiet). 코어팬 · 대중 · 팀 팬덤 · 신뢰도, `albumShelf`에 `{kind:'member', credit, cycle:-1}`, `newsLine`, 7일마다 4주 음원 수입 |
+| 팀 앨범과 구분 | `AlbumEntry.kind==='member'`는 `concert.ownedSongs` · `ShowDesk` 곡 이름 · `feed` 앨범 찾기에서 뺀다 |
+| 다음 컴백 | `bSideCandidates` → `ConceptMeetingView.selfSongs`. `Team.tsx` 컨셉 회의와 `AlbumBoard.tsx`에 한 줄씩. 타이틀 결정 방식은 그대로 |
+- 공백기 LINK와 블록 주간표는 §58(DEC-179)이 연다. 이 기능은 그 위에 얹힌다.
+- 넣지 않은 것: 공백기 주말(매니저 개인 일정 날, §58)의 「작업실 들르기」 · 「레퍼런스 찾기」. 다음 작업으로 미룸.

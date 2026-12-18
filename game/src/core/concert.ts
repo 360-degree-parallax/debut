@@ -65,7 +65,7 @@ export function ownedSongs(s: GameState): OwnedSong[] {
   if (rec) out.push({ id: `debut:${rec.song}`, kind: 'debut', day: rec.day });
   const seen = new Set<number>();
   for (const p of s.team?.plans ?? []) if (p.comeback <= s.day && !seen.has(p.comeback)) { seen.add(p.comeback); out.push({ id: `title:${p.comeback}`, kind: 'title', day: p.comeback }); }
-  for(const a of s.albumShelf??[])if(a.day<=s.day&&!seen.has(a.day)){seen.add(a.day);out.push({id:'title:'+a.day,kind:'title',day:a.day})}
+  for(const a of s.albumShelf??[])if(a.kind!=='member'&&a.day<=s.day&&!seen.has(a.day)){seen.add(a.day);out.push({id:'title:'+a.day,kind:'title',day:a.day})}
   for (const r of s.activity?.records ?? []) if (r.comeback <= s.day && !seen.has(r.comeback)) { seen.add(r.comeback); out.push({ id: `title:${r.comeback}`, kind: 'title', day: r.comeback }); }
   return out.sort((a, b) => a.day - b.day);
 }

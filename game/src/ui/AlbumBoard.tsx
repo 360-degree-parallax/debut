@@ -72,6 +72,7 @@ export function AlbumBoard({s,v,call,err}:Props){
         <dl><dt>착장</dt><dd>{visual.outfit}</dd><dt>사운드</dt><dd>{sounds[a.sound]}</dd>
         <dt>확인</dt><dd>{matches(a)?conceptDef(visual.family)!.risk:'음악과 동선이 잘 맞는지 편곡 회의에서 한 번 더 확인해야 해요.'}</dd></dl>
         {previous&&<p>전작 〈{previous.name}〉와 {previous.visual===a.visual?'같은 이미지예요.':'이미지가 달라요.'}</p>}
+        {v.selfSongs.map((l,i)=><p key={'self'+i}>{l}</p>)}
         {!edit&&<>
           <p>{base.visual} 원안 선호　{[card.ceo?'대표':'',...card.wantedBy].filter(Boolean).join(' · ')||'아직 없음'}</p>
           {rec>=0&&<span class="tm-tag rec">{String.fromCharCode(65+rec)}안 · {v.recommendText}</span>}

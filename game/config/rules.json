@@ -3403,6 +3403,14 @@
   "albumShelf": {
     "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 실제 발매(활동 첫날)에 등록하고 결산 때 성적만 갱신. 엔진은 src/core/album-shelf.ts."
   },
+  "memberWork": {
+    "_about": "공백기 멤버 프로듀싱(DEC-180). 공백기에 멤버가 먼저 LINK 음성 메모로 곡 이야기를 꺼내고, 작업실 블록 3번 뒤 다음 주 금요일에 낸다. 엔진은 src/core/member-work.ts, 글은 data/member-work.json.",
+    "seed": { "value": {"minDaysLeft":21,"minStage":2,"expireDays":14,"tipper":{"T02":"T01"},"weights":{"share":-1,"casting":10,"motivation":0.2}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, DEC-180) §1 씨앗: 남은 공백기(준비 시작 전) 21일 이상 · 공백기마다 한 곡 · 관계 단계 2 이상 · 14일 무응답이면 사라짐 · 태건은 다른 멤버가 대신 알려 줌(tipper). weights = 후보 점수(지난 팀 앨범 파트 몫이 작을수록 · 바깥 작사 · 작곡 캐스팅 경험 · 의욕). 1부 안에 넷이 한 번씩 돌아가게 아직 안 한 멤버 먼저" },
+    "session": { "value": {"count":3,"perWeek":2,"grade":{"great":30,"success":22,"fail":12,"botch":6},"skill":0.3,"sense":0.2,"motivation":0.1}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, DEC-180) §3 작업실 블록: 데모 · 가이드 녹음 · 마무리 3번, 한 주 2번까지. 한 번의 점수 = 판정 점수 + 멤버 대표 실력 × 0.3 + 센스 × 0.2 + 의욕 × 0.1" },
+    "budget": { "value": {"room":{"cost":0,"bonus":0},"studio":{"cost":400000,"bonus":6},"arranger":{"cost":1200000,"bonus":12}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, DEC-180) §2 녹음 예산: 연습실 0원 · 스튜디오 대여 40만 · 바깥 편곡 120만. 돈 드는 둘은 대표 결재 한 줄(budget.ts ceoApprove), 반려면 연습실" },
+    "block": { "value": {"afterSession":2,"chance":0.6,"combi":-0.004,"battle":0.004,"replies":{"listen":{"bonus":6,"mental":2,"motivation":0},"rest":{"bonus":2,"mental":5,"motivation":0},"push":{"bonus":4,"mental":0,"motivation":-3}}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, DEC-180) §3 막힘 밤 메시지: 2번째 작업 뒤 한 번. 확률 = 0.6 + 둘이 할 때 콤비 × −0.004 + 배틀 × 0.004. 답 셋의 품질 덤 · 상태" },
+    "release": { "value": {"delayWeeks":1,"weekday":4,"solidAt":40,"hitAt":60,"duoHitBattle":0.005,"gain":{"quiet":2,"solid":4,"hit":7},"publicWeight":0.2,"fandom":{"quiet":0,"solid":1,"hit":2},"rapport":{"quiet":1,"solid":2,"hit":3},"streamWeeks":4,"stream":{"quiet":100000,"solid":300000,"hit":800000}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, DEC-180) §4 발매: 마무리 다음 주 금요일. 등급 문턱 40 · 60은 개인 활동 공개(project-release)와 같게. 멤버 코어팬 크게 · 대중 인지 조금(publicWeight), 팀 팬덤 조금 · 여론 벌 없음, 음원 수입 4주(주마다 한 번). 둘이 한 곡이 대박이면 배틀 × 0.005만큼 더" }
+  },
   "showOperations": {
     "value": {
       "recordMinutes": 60,
