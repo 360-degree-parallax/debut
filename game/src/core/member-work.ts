@@ -74,7 +74,7 @@ const roomOf = (w: MemberWork) => w.tipper ?? w.member;
 const fill = (t: string, v: Record<string, string>) => render(t, v) ?? t.replace(/\{[^}]*\}/g, '');
 const varsOf = (st: GameState, w: MemberWork): Record<string, string> => {
   const v: Record<string, string> = { 이름: nameOf(st, w.member), 곡: w.title };
-  for (const [k, id] of [['짝', w.partner], ['콤비', w.cands?.combi], ['배틀', w.cands?.battle]] as const) if (id) v[k] = nameOf(st, id);
+  for (const [k, id] of [['상대', w.partner], ['이름A', w.cands?.combi], ['이름B', w.cands?.battle]] as const) if (id) v[k] = nameOf(st, id);
   return v;
 };
 const weekOf = (day: number) => Math.floor(day / 7);
@@ -160,7 +160,7 @@ export function mwTpl(t: ChatThread): Tpl | undefined {
   const tip = t.tpl.split(':')[2] && t.vars['_tip'] === '1';
   return { id: t.tpl, trig: 'life', topic: 'mw', open: '', turns: [
     { replies: (tip ? R.tip : R.seed).map((r) => ({ ...r })) },
-    { replies: R.form.filter((r) => r.id === 'solo' || !!t.vars[r.id === 'combi' ? '콤비' : '배틀']).map((r) => ({ ...r })) },
+    { replies: R.form.filter((r) => r.id === 'solo' || !!t.vars[r.id === 'combi' ? '이름A' : '이름B']).map((r) => ({ ...r })) },
     { replies: R.budget.map((r) => ({ ...r })) },
   ] };
 }
