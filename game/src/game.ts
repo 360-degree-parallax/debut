@@ -69,13 +69,14 @@ import { FAN_TASK, openFanEvent, upgradeDorm, type FanId } from './core/dorm';
 import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
-import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songWaitsRoles, syncSong, type Arrange, type PartDraft } from './core/song';
+import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songRolesDue, syncSong, type Arrange, type PartDraft } from './core/song';
 import { sjNote } from './core/seungjae';
 import { closeMock } from './core/signpost';
 
 /** 아침: 데뷔 역할 회의 · 컴백 콘셉트 회의를 열어야 하면 엶(DEC-095, 창업 판). */
 function teamMorning(st: GameState) {
   songMorning(st, R); // 데뷔곡 제작: 데모 · 편곡이 먼저, 그 뒤 역할 회의(새 저장만 — 곡 상태가 없으면 현행 그대로)
+  if (songRolesDue(st, R)) openRoleMeeting(st); // 데뷔 전 곡 흐름: 편곡 다음 주가 아니라 역할 회의 주 월요일에(rules song.steps)
   if (roleMeetingDue(st) && !songHoldsRoles(st)) openRoleMeeting(st);
   if (conceptDue(st, R)) openConceptMeeting(st, R);
 }
@@ -451,7 +452,7 @@ export const act = logged({
     demo: (st: GameState, id: string) => pickDemo(st, id, R),
     arrange: (st: GameState, how: Arrange) => {
       const e = chooseArrange(st, how, R);
-      if (!e && songWaitsRoles(st)) openRoleMeeting(st); // 이어서 기존 역할 회의(리더 · 센터 · 파트)
+      if (!e && songRolesDue(st, R)) openRoleMeeting(st); // 역할 회의 날이 이미 됐으면(데뷔 뒤 · 늦게 연 판) 이어서 기존 역할 회의. 아니면 그 주 월요일 아침에(teamMorning)
       return e;
     },
     parts: (st: GameState, d: PartDraft) => setParts(st, d, R),
@@ -471,7 +472,7 @@ export const act = logged({
     keep: (st: GameState, id: string) => keepOne(st, id, R),
     devOpen: (st: GameState) => devOpenSong(st, R),
     devReview: (st: GameState) => devOpenReview(st, R),
-    devTake: (st: GameState) => devOpenTake(st),
+    devTake: (st: GameState) => devOpenTake(st, R),
   },
   // ── LINK 채팅(DEC-084 · 086 · 088, core/chat.ts) ──
   chat: {

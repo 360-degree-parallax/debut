@@ -1,6 +1,7 @@
 // 데뷔곡 제작(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json song(가안), 글은 data/songs.json(곡 설명은 기획 문서 원고, 나머지 자리글).
 // 시기(DEC-125 ①): 셋째 달 첫 아침(rules song.openDay) — 데뷔 평가 전. 평가는 곡을 채점하지 않아 고른 곡은 기록만 하고, 공개 기록 · 첫 결산은 데뷔 뒤 첫 활동(live)에 붙는다.
+// 간격(DEC-117 ④ · rules song.steps): 데뷔 전에는 한 주에 한 단계씩 월요일 아침에 엶 — ① 데모(곡을 연 날) → ② 편곡(다음 주) → ③ 역할 회의 + ④ 곡 파트(그다음 주) → ④b 녹음 + ⑤ 정리(셋째 주).
 // 흐름(새 저장 · 셋째 달): ① 데모 회의 — 후보 둘 중 한 곡(후보는 한 번 정하면 다시 뽑지 않음)
 //   ② 편곡 확인 — 원안 그대로 / 수정안 한 번(남은 일정이 모자라면 수정만 잠김) ③ 기존 역할 회의(리더 · 센터 · 파트, team.ts) ④ 곡 파트 — 첫 소절 · 엔딩 센터(+ 수정안이 화음이면 함께 부르는 사람)
 //   ④b 녹음 · 테이크(DEC-125 ④) — T01 테이크 → 표승재 센터 테이크 이벤트(game.ts) · 그대로 / 한 번 더
@@ -27,6 +28,8 @@ export interface SongRules {
   keepIds: string[];
   /** 곡 제작을 여는 날(내부 day, 셋째 달 첫날, 가안) */
   openDay: number;
+  /** 단계 간격(DEC-117 ④): 곡을 연 주 다음 몇째 주 월요일 아침에 편곡 · 역할 회의(+곡 파트) · 녹음이 열리나(데뷔 전만, 가안) */
+  steps: { arrange: number; roles: number; take: number };
   /** 수정안 리허설 카드(업무 · 방식 · 평가 며칠 전까지 쓸 수 있나) */
   rehearsal: { task: string; approach: string; lastDayBeforeEval: number };
   /** 녹음 · 테이크 단계: 한 번 더가 열리는 최소 남은 날 · 엔딩 멤버 체력 · 공개 무대 계산 보너스 */
@@ -130,10 +133,27 @@ export function openSong(st: GameState, R: Rules): SongState {
   return st.song;
 }
 
-/** 지금 회의 창으로 보일 곡 단계인가: 데모 · 편곡 · 곡 파트 · 정리 · 첫 결산. 역할 회의 중(roles)은 기존 역할 창이 맡음. */
-export function songMeetingOpen(st: GameState): boolean {
+/**
+ * 이 단계 회의가 열리는 날(내부 day). 데뷔 전에는 한 주에 한 단계씩(rules song.steps): 곡을 연 주의 다음 n째 주 첫날(월요일) 아침.
+ * 곡 파트는 역할 회의와 같은 날, 정리는 녹음과 같은 날. 데뷔 뒤(옛 저장 · 평가를 먼저 넘긴 판)는 기다리지 않음(-Infinity).
+ */
+export function songStepDay(st: GameState, R: Rules = RULES): number {
   const g = st.song;
-  if (!g || !st.members.length) return false;
+  if (!g || typeof st.company.debutDay === 'number') return -Infinity;
+  const w = S(R).steps;
+  const weeks = g.stage === 'arrange' ? w.arrange : g.stage === 'roles' || g.stage === 'parts' ? w.roles : g.stage === 'take' || g.stage === 'summary' ? w.take : 0;
+  if (!weeks) return -Infinity;
+  const day = (Math.floor(g.openedDay / 7) + weeks) * 7;
+  const cp = st.checkpoint;
+  return cp && !cp.done ? Math.min(day, cp.day - 1) : day; // 평가 날짜가 당겨진 판에서도 평가 전 날까지는 열림
+}
+/** 지금 단계가 열릴 날이 됐나. */
+export const songStepReady = (st: GameState, R: Rules = RULES): boolean => st.day >= songStepDay(st, R);
+
+/** 지금 회의 창으로 보일 곡 단계인가: 데모 · 편곡 · 곡 파트 · 녹음 · 정리 · 첫 결산(데뷔 전엔 그 단계 날부터). 역할 회의 중(roles)은 기존 역할 창이 맡음. */
+export function songMeetingOpen(st: GameState, R: Rules = RULES): boolean {
+  const g = st.song;
+  if (!g || !st.members.length || !songStepReady(st, R)) return false;
   return g.stage === 'demo' || g.stage === 'arrange' || g.stage === 'parts' || g.stage === 'take' || g.stage === 'summary' || g.stage === 'review';
 }
 /** 곡 단계가 역할 회의를 붙잡고 있나(데모 · 편곡을 마칠 때까지 역할 회의는 안 엶). */
@@ -210,8 +230,10 @@ export function syncSong(st: GameState): void {
   const g = st.song;
   if (g && g.stage === 'roles' && st.team?.set) g.stage = 'parts';
 }
-/** 곡 파트 단계가 역할 회의를 기다리는 중인가(역할 창이 열려 있어야 함). */
+/** 곡 파트 단계가 역할 회의를 기다리는 중인가(역할 회의 날이 되면 역할 창이 열려 있어야 함). */
 export const songWaitsRoles = (st: GameState): boolean => !!st.song && st.song.stage === 'roles' && !st.team?.set;
+/** 오늘 아침 기존 역할 회의를 열어야 하나: 곡이 역할을 기다리고 · 역할 회의 날이 됐고 · 아직 안 열림. */
+export const songRolesDue = (st: GameState, R: Rules = RULES): boolean => songWaitsRoles(st) && !st.team?.roleOpen && songStepReady(st, R);
 
 // ── ④ 곡 파트 ────────────────────────────────────────
 /** 화음처럼 둘이 맡는 수정안을 골랐나. */
@@ -354,7 +376,7 @@ export function syncReview(st: GameState): void {
   g.stage = 'review';
 }
 
-/** 한 아침에 곡 쪽이 할 일(역할 → 파트, 공개 기록, 결산 단계). */
+/** 한 아침에 곡 쪽이 할 일(역할 → 파트, 공개 기록, 결산 단계). 역할 회의 날이 된 기존 역할 창은 game.ts teamMorning이 엶. */
 export function songMorning(st: GameState, R: Rules): void {
   if (songDue(st, R)) openSong(st, R);
   syncSong(st);
@@ -461,10 +483,12 @@ export function devOpenSong(st: GameState, R: Rules): void {
   }
   openSong(st, R);
 }
-/** 개발자 도구: 곡 파트가 정해져 있으면 녹음 단계로 되돌림(시험). */
-export function devOpenTake(st: GameState): void {
+/** 개발자 도구: 곡 파트가 정해져 있으면 녹음 단계로 되돌림(시험). 녹음 주를 기다리지 않게 곡을 연 날을 앞으로 당김. */
+export function devOpenTake(st: GameState, R: Rules = RULES): void {
   const g = st.song;
-  if (g?.firstVerse && g.ending) g.stage = 'take';
+  if (!g?.firstVerse || !g.ending) return;
+  g.stage = 'take';
+  g.openedDay = Math.min(g.openedDay, (Math.floor(st.day / 7) - S(R).steps.take) * 7);
 }
 /** 개발자 도구: 첫 결산 단계를 바로 엶(기록 · 맞음은 지금 팀으로 계산). */
 export function devOpenReview(st: GameState, R: Rules, landed: boolean | null = null): void {
