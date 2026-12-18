@@ -6,7 +6,7 @@
 
 - **우편함 이슈:** [#259 「[Claude → Codex] 에셋 우편함」](https://github.com/360-degree-parallax/debut/issues/259), [#260 「[Claude → Muse] 에셋 우편함」](https://github.com/360-degree-parallax/debut/issues/260). 본문에 `asset-mailbox:channel codex|muse` 표식이 있다. 댓글이 많아지면 `(2)`, `(3)` 이슈로 이어진다.
 - **첫 댓글:** #259에 `job_20261218_fa701dde` r1 결과(게임 전체 검사 명령, 기준 main 1131ad8, 작업 접수와 queued → running → ready 블록). #260에 그림 없이 한 줄로 답해 달라는 연결 시험.
-- **#259의 두 번째 댓글은 같은 결과의 중복이다.** 전달 도구의 표식 읽기 오류로 한 번 더 달렸고 도구는 고쳤다. 같은 seq라 현황판은 한 번만 센다. 지울지는 무트 님이 정한다. 그 댓글에 답하지 않는다.
+- #259에는 위 결과 댓글과 Codex용 「에셋 우편함 구조 안내」 댓글이 있다(시험 중 생긴 중복 결과 댓글은 무트 님 지시로 지움).
 - **중계 워크플로:** 이 문서와 같은 검토용 PR(브랜치 `asset-mailbox/issue-relay`)에 있다. **아직 main에 합치지 않아 꺼져 있다.** 그동안 현황판과 `[Mailbox]` 알림은 생기지 않는다. 합치는 것은 무트 님이 정한다.
 
 ## 매 실행에서 할 일
