@@ -15,7 +15,23 @@ describe('사건 장면 선택지 실제 변화', () => {
   };
   test('보통 값이면 정의된 방향 그대로', () => {
     const { s, inc, opt } = open();
-    expect(choiceInfo(liveEffects(s, opt('cover').effects, inc.members), '', '', null)).toBe('멘탈 ↑  ·  호감도 ↑  ·  여론 ↓');
+    expect(choiceInfo(liveEffects(s, opt('cover').effects, inc.members), '', '', null)).toBe('멘탈 ↑  ·  신뢰도 ↑  ·  여론 ↓');
+  });
+  test('멤버 관계의 공개 이름만 쓰고 회사 신임과 구분한다', () => {
+    expect(choiceInfo({'m.chemi':2,'m.rapport':1,'all.guard':-1}, '', '', null))
+      .toBe('호감도 ↑  ·  신뢰도 ↑  ·  전원 경계심 ↓');
+    expect(choiceInfo({'co.trust':1,'group.popularity':2,'co.balance':-1}, '', '', null))
+      .toBe('신임 ↑  ·  인지도 ↑  ·  자금 ↓');
+  });
+  test('숨김 축은 읽거나 표시하지 않고 상한으로 오인하지 않는다', () => {
+    const { s, m } = open();
+    Object.defineProperty(s.rel, 'loyal', { get: () => { throw Error('read hidden effect'); } });
+    const effects = {
+      'me.conscience':1,'m.loyal':1,'all.loyal':1,'pair.crack':-1,'opair.battle':1,
+      'team.combi':1,'pair.chemi':1,'other.rapport':1,'me.trust':1,'m.guard.extra':1,
+    };
+    expect(liveEffects(s, effects, [m.id])).toEqual(effects);
+    expect(choiceInfo(effects, '', '', null)).toBe('');
   });
   test('상한에 닿은 값은 ↑에서 빠짐', () => {
     const { s, m, inc, opt } = open();
