@@ -6,7 +6,7 @@ import fxUi from '../../data/fx-ui.json'; // 자리글 — _todo: codex
 import type { GameState } from '../core/model';
 import '../fx/fx.css';
 import { CONFETTI_MS, cardColors, confettiPieces, fxEnabled, fxPlan, prefersReduced, stepPiece, type FxEvent, type FxPlan } from './fx-core';
-import { FirstShow } from './FirstShow';
+import { FirstShow, preloadFirstShow } from './FirstShow';
 import { subscribeFx } from './fx-bus';
 import { useMomentWatch } from './moment-watch';
 
@@ -49,6 +49,16 @@ export function FxStage({ s }: { s: GameState }) {
     document.addEventListener('keydown', stop, { capture: true, passive: true });
     return () => { off(); document.removeEventListener('pointerdown', stop, true); document.removeEventListener('keydown', stop, true); for (const t of timers.current.values()) clearTimeout(t); timers.current.clear(); };
   }, []);
+
+  // 데뷔 · 첫 1위 연출 사진과 글꼴을 미리 받아 둠(연출이 열릴 때 검은 화면으로 기다리지 않게). 날이 바뀔 때만 봄.
+  const near = !!s.naming?.group && (s.company.debutDay != null || s.day >= s.checkpoint.day - 1);
+  useEffect(() => {
+    if (!near || !fxEnabled()) return;
+    try {
+      preloadFirstShow('debut', s.group.name);
+      if (s.company.debutDay != null) preloadFirstShow('win', s.group.name);
+    } catch { /* 미리 받기 실패는 연출 때 다시 받음 */ }
+  }, [near, s.group.name, s.company.debutDay != null]);
 
   const show = shows[0];
   if (show) return <FirstShow key={show.id} kind={show.kind} title={show.title}
