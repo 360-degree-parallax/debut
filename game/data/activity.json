@@ -188,8 +188,7 @@
       "id": "act_card_teaser", "area": "활동", "name": "티저 반응 보기", "arity": 0, "minutes": 240, "skill": "press", "apt": "head", "success": { "all.motivation": 3 }, "fail": { "all.mental": -3 },
       "text": { "success": "PULSE 댓글을 같이 봤다. 좋은 말이 먼저 눈에 들어왔다.", "great": "티저 조회수 글이 커뮤니티에 올라왔다.", "fail": "나쁜 댓글 하나가 오래 남았다.", "botch": "누군가 몰래 악플을 끝까지 읽고 있었다." },
       "approaches": [
-        { "id": "together", "label": "다 같이 본다", "mod": 0 },
-        { "id": "filter", "label": "매니저가 먼저 골라서 보여 준다", "mod": 10, "always": {} }
+        { "id": "together", "label": "다 같이 본다", "mod": 0 }
       ],
       "act": { "pub": 1 }
     },

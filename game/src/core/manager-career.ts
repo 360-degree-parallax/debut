@@ -1,9 +1,8 @@
-// 14 매니저 커리어: 자리(매니저 → 선임 → 실장) · 월급 · 영향력 · 맡기기. 화면 · 브라우저 API 없음.
+// 14 매니저 커리어: 자리(매니저 → 선임 → 실장) · 월급 · 영향력. 화면 · 브라우저 API 없음.
 // 숨김 값 규칙: 회사 신임 숫자는 구간 번호로만 읽고, 판정 함수는 단계(결과)만 돌려준다. 성공 확률 · 영향력 점수는 밖으로 내지 않음.
 // 기존 흐름에서 부르지 않는다(화면이 붙을 때 부름). 실장 자리는 con-05-manager-company §15-4 체급 3(중견)부터. 숫자는 rules.json managerCareer(가안).
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
-import { staffCount } from './company-growth';
 import { skillLevel } from './manager';
 import type { GameState } from './model';
 
@@ -12,17 +11,14 @@ export type Rank = 'manager' | 'senior' | 'chief';
 export interface CareerEntry { day: number; kind: 'start' | 'promote' | 'raise'; rank: Rank; salary: number }
 /** 월말 승진 자격 확인 기록. 있어야 승진 · 연봉 협상이 열림. */
 export interface CareerReview { month: number; to: Rank; promoted: boolean; negotiated: boolean }
-/**
- * delegated = ⑦ 스태프 업무 맡기기(로드 · 트레이너 · 홍보 · 법무). DEC-104 「현장 매니저 고용」(못 가는 현장의 칸을 대신 맡는 새 직원)과는 별개 —
- * 그 상태는 여기 없고(단계 7에서 따로), 맡기기는 멤버 일정 · 손패 칸을 바꾸지 않는다.
- */
-export interface CareerState { authority?: boolean; rank: Rank; salary: number; influence: number; delegated: string[]; history: CareerEntry[]; review?: CareerReview }
+/** 업무 맡기기(⑦ delegated · 위임 한도 authority)는 2026-12-17 삭제 — 매니저 기력 폐지로 효과가 없어짐. 옛 저장의 값은 save.ts 16 → 17에서 버림. */
+export interface CareerState { rank: Rank; salary: number; influence: number; history: CareerEntry[]; review?: CareerReview }
 const RANKS = C.ranks.value as Rank[];
 
 export function ensureCareer(s: GameState): CareerState {
   if (!s.career) {
     const salary = C.salary.value.manager;
-    s.career = { rank: 'manager', salary, influence: 0, delegated: [], history: [{ day: 0, kind: 'start', rank: 'manager', salary }] };
+    s.career = { rank: 'manager', salary, influence: 0, history: [{ day: 0, kind: 'start', rank: 'manager', salary }] };
   }
   return s.career;
 }
@@ -108,34 +104,4 @@ export function raiseSalary(s: GameState, askPercent: number, R: Rules = RULES):
   const pct = stage === 'accepted' ? askPercent : stage === 'partial' ? Math.floor(influenceScore(s, R) * C.negotiation.value.percentPerInfluence) : 0;
   if (pct > 0) { c.salary = Math.round(c.salary * (1 + pct / 100)); c.history.push({ day: s.day, kind: 'raise', rank: c.rank, salary: c.salary }); }
   return stage;
-}
-
-// ── 맡기기(⑦) ─────────────────────────────────────
-const MIN = C.delegation.value.minutes as Record<string, number>;
-export const delegableKinds = () => Object.keys(MIN);
-/** 스태프 업무 맡기기(DEC-104 현장 매니저와 별개, 멤버 일정은 안 바뀜). 맡길 수 있는 만큼(스태프 수)만 맡김. 이미 맡겼거나 모르는 일 · 자리 없음이면 false. */
-export function delegate(s: GameState, kind: string, R: Rules = RULES): boolean {
-  const c = ensureCareer(s);
-  if (!(kind in MIN) || c.delegated.includes(kind) || c.delegated.length >= staffCount(s)) return false;
-  void R;
-  c.delegated.push(kind);
-  return true;
-}
-export function takeBack(s: GameState, kind: string): boolean {
-  const c = ensureCareer(s);
-  const i = c.delegated.indexOf(kind);
-  if (i < 0) return false;
-  c.delegated.splice(i, 1);
-  return true;
-}
-/** 맡겨서 하루에 확보되는 매니저 시간(분). 스태프가 줄어 모자란 몫은 앞에서부터만 셈. */
-export function freedMinutes(s: GameState): number {
-  return ensureCareer(s).delegated.slice(0, staffCount(s)).reduce((a, k) => a + (MIN[k] ?? 0), 0);
-}
-/** 맡긴 일은 매니저 역량이 안 자람(⑦): 경험치 배수 0, 직접 하면 1. */
-export const skillGainMult = (s: GameState, kind: string): number => (ensureCareer(s).delegated.includes(kind) ? 0 : 1);
-/** 맡긴 일 결과의 기준 = 스태프 능력(매니저 역량이 아님). */
-export function staffAbility(s: GameState, R: Rules = RULES): number {
-  const D = C.delegation.value;
-  return D.abilityBase + tierIndex(s, R) * D.abilityPerTier;
 }

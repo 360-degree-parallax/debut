@@ -112,7 +112,7 @@ const nameOf = (st: GameState, id: string) => st.members.find((m) => m.id === id
 const lastDay = (w: WeekState) => w.days[w.days.length - 1]!;
 
 // ── 칸 수 · 달력 ────────────────────────────────────
-/** 기본 칸(§11-1). 매니저 개인 기력이 없어졌으므로(2026-12-17) 늘 고정값. 5칸 조건(체급 · 신임 · 스태프)은 아직 없음. */
+/** 기본 칸(§11-1). 매니저 개인 기력이 없어졌으므로(2026-12-17) 늘 고정값. 5칸 조건(체급 · 신임)은 아직 없음(스태프는 2026-12-17 삭제). */
 export const baseSlots = (R: Rules): number => R.offseason.managerSlots.slots;
 
 /** 부분 주 = ceil(칸 × 공백기 일수 / 7), 최소 1, 날짜 수를 넘지 않음(§3 · §11-1). */

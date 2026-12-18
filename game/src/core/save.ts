@@ -48,6 +48,20 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   },
   // 15 → 16: 주간 일정 A+B(practiceFocus · studio.runLog)는 선택 칸 — 판 번호만 올림(호환은 배포 전까지 풀어 둠)
   15: (s) => ({ ...s, version: 16 }),
+  // 16 → 17: 매니저 기력 폐지로 효과가 없어진 것 삭제(2026-12-17) — 공백기 휴식 · 가족 행동 칸, 스태프 시설, 업무 맡기기 값을 버림
+  16: (s) => {
+    const gone = new Set(['p_rest', 'p_family']);
+    const week = isObj(s.week) && Array.isArray(s.week.slots)
+      ? { ...s.week, slots: s.week.slots.filter((x: any) => !gone.has(x?.action)) }
+      : s.week;
+    const facilities = Array.isArray(s.facilities) ? s.facilities.filter((f: any) => f?.id !== 'staff') : s.facilities;
+    let career = s.career;
+    if (isObj(career)) {
+      const { delegated: _d, authority: _a, ...rest } = career;
+      career = rest;
+    }
+    return { ...s, version: 17, week, facilities, career };
+  },
 };
 
 export function serialize(st: GameState): string {

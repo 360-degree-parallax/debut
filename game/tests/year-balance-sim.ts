@@ -564,12 +564,12 @@ const WEEK_PLAN: Record<Strat, string[]> = {
   random: [],
   goal: ['c_report', 'c_negotiate', 'c_pr_meeting', 'p_edu_coach', 'p_edu_media'],
   train: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
-  care: ['p_rest', 's_walk', 's_meal', 'p_edu_health', 'p_edu_mind'],
-  balanced: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
-  asks: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+  care: ['s_walk', 's_meal', 'p_edu_health', 'p_edu_mind'],
+  balanced: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
+  asks: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
   spam: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
-  combo: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
-  bfirst: ['c_report', 's_meal', 'p_edu_coach', 'p_rest', 'c_pr_meeting'],
+  combo: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
+  bfirst: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
   trainad: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
 };
 function targetsFor(ctx: Ctx, id: string): string[] | null {

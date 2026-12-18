@@ -1,34 +1,8 @@
 {
-  "_about": "공백기 주간 모드(DEC-059) 가안 데이터. 매니저 행동 카드(네 갈래, con-05-offseason-rules §11-2)와 공백기 사건 14종(§13). 효과 키는 src/core/effects.ts 규칙. 숫자 · 확률(p)은 모두 가안(B-05 검증 전). major = 그날 하루 모드로 펼쳐 선택을 받음. hard = 조건이 맞으면 확률 없이 열림. 교육비 · 개인 돈은 기능 전이라 받지 않음(§14).",
+  "_about": "공백기 주간 모드(DEC-059) 가안 데이터. 매니저 행동 카드(네 갈래, con-05-offseason-rules §11-2 — 휴식 · 가족 · 친구 만나기는 2026-12-17 매니저 기력 폐지로 효과가 없어 삭제)와 공백기 사건 13종(§13, 번아웃 OFF-EVT-05 삭제). 효과 키는 src/core/effects.ts 규칙. 숫자 · 확률(p)은 모두 가안(B-05 검증 전). major = 그날 하루 모드로 펼쳐 선택을 받음. hard = 조건이 맞으면 확률 없이 열림. 교육비 · 개인 돈은 기능 전이라 받지 않음(§14).",
   "status": "가안",
   "source": "08-spec/systems/con-05-offseason-rules.md §11 · §13",
   "actions": [
-    {
-      "id": "p_rest",
-      "branch": "personal",
-      "name": "휴식",
-      "slots": 1,
-      "target": "none",
-      "desc": "하루 푹 쉰다. 성장 기회는 없다.",
-      "effects": {},
-      "text": {
-        "success": "전화를 꺼 두고 하루 쉬었다.",
-        "fail": "쉬었다."
-      }
-    },
-    {
-      "id": "p_family",
-      "branch": "personal",
-      "name": "가족 · 친구 만나기",
-      "slots": 1,
-      "target": "none",
-      "desc": "오랜만에 사람을 만나 숨을 돌린다.",
-      "effects": {},
-      "text": {
-        "success": "오랜만에 편한 사람들과 밥을 먹었다.",
-        "fail": "잠깐 얼굴만 보고 왔다."
-      }
-    },
     {
       "id": "p_edu_media",
       "branch": "personal",

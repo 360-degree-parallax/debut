@@ -1,4 +1,4 @@
-// 15 회사 경영: 시설(연습실 · 녹음 부스 · 스태프) 구입 · 유지비 · 효과, 사옥 단계, 회사 장부 요약. 화면 · 브라우저 API 없음.
+// 15 회사 경영: 시설(연습실 · 녹음 부스) 구입 · 유지비 · 효과, 사옥 단계, 회사 장부 요약. 화면 · 브라우저 API 없음.
 // 값은 rules.json companyGrowth(08-spec/systems/late-game-spending.md B, 가안). 구입 · 유지비 청구만 잔고를 바꾸고(기존 applyEvent · 장부 그대로 씀),
 // 나머지는 순수 조회. 기존 흐름에서 부르지 않는다. 장부 요약은 ledger · ops.history · CycleRecord를 읽기만 하고 새 장부를 만들지 않는다.
 import rules from '../../config/rules.json';
@@ -14,13 +14,13 @@ export interface Facility { id: FacilityId; bought: number; upkeep: number }
 
 export const facilitiesOf = (s: GameState): Facility[] => s.facilities ?? [];
 export const facilityCount = (s: GameState, id: FacilityId): number => facilitiesOf(s).filter((f) => f.id === id).length;
-export const staffCount = (s: GameState): number => facilityCount(s, 'staff');
-const limitOf = (s: GameState, id: FacilityId): number => id === 'staff' ? C.staffSlots.value[s.company.tier as keyof typeof C.staffSlots.value] ?? 0 : C.facilities.value[id].max;
+// 스태프(staff) 시설은 2026-12-17 삭제 — 매니저 기력 폐지로 효과(하루 기력 · 업무 위임)가 없어짐. 옛 저장의 스태프는 save.ts 16 → 17에서 버림.
+const limitOf = (id: FacilityId): number => (C.facilities.value as Record<string, { max: number } | undefined>)[id]?.max ?? 0; // 없는 시설 id(옛 staff 등)는 살 수 없음
 
 export type BuyBlock = 'full' | 'money';
 /** 못 사는 까닭(없으면 null). full = 칸이 다 참, money = 산 뒤 잔고가 모자람. */
 export function buyBlock(s: GameState, id: FacilityId): BuyBlock | null {
-  if (facilityCount(s, id) >= limitOf(s, id)) return 'full';
+  if (facilityCount(s, id) >= limitOf(id)) return 'full';
   return s.company.balance - C.facilities.value[id].price < C.buyMinBalance.value ? 'money' : null;
 }
 export function buyFacility(s: GameState, id: FacilityId, R: Rules = RULES): boolean {

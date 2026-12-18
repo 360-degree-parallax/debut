@@ -3,7 +3,7 @@ import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
 import { serialize, deserialize } from '../src/core/save';
 import {
-  buyBlock, buyFacility, chargeUpkeep, companySummary, officeStage, practiceMult, staffCount, studioTimeMult, upkeepPerMonth,
+  buyBlock, buyFacility, chargeUpkeep, companySummary, officeStage, practiceMult, studioTimeMult, upkeepPerMonth,
 } from '../src/core/company-growth';
 import * as companyGrowth from '../src/core/company-growth';
 
@@ -18,15 +18,13 @@ describe('15 회사 시설', () => {
     expect(buyFacility(s, 'booth')).toBe(true);
     expect(s.company.balance).toBe(20_000_000 - 11_000_000);
   });
-  it('연습실 · 부스는 하나만, 스태프는 체급 칸까지', () => {
+  it('연습실 · 부스는 하나만(스태프 채용은 2026-12-17 삭제)', () => {
     const s = game();
     buyFacility(s, 'practice');
     expect(buyBlock(s, 'practice')).toBe('full');
     expect(buyFacility(s, 'practice')).toBe(false);
-    const slots = 2; // 신생 2칸
-    for (let i = 0; i < slots; i++) expect(buyFacility(s, 'staff')).toBe(true);
-    expect(buyFacility(s, 'staff')).toBe(false);
-    expect(staffCount(s)).toBe(2);
+    expect(buyFacility(s, 'staff' as any)).toBe(false);
+    expect('staffCount' in companyGrowth).toBe(false);
   });
   it('잔고가 모자라면 못 산다(잔고는 그대로)', () => {
     const s = game(); s.company.balance = 5_999_999;
@@ -36,25 +34,25 @@ describe('15 회사 시설', () => {
   });
   it('유지비는 달마다 한 번만 청구된다', () => {
     const s = game();
-    buyFacility(s, 'practice'); buyFacility(s, 'staff'); buyFacility(s, 'booth');
-    expect(upkeepPerMonth(s)).toBe(300_000 + 600_000);
+    buyFacility(s, 'practice'); buyFacility(s, 'booth');
+    expect(upkeepPerMonth(s)).toBe(300_000);
     const before = s.company.balance;
-    expect(chargeUpkeep(s, 3)).toBe(900_000);
+    expect(chargeUpkeep(s, 3)).toBe(300_000);
     expect(chargeUpkeep(s, 3)).toBe(0);
-    expect(s.company.balance).toBe(before - 900_000);
+    expect(s.company.balance).toBe(before - 300_000);
   });
   it('효과 배수', () => {
     const s = game();
     expect([practiceMult(s), studioTimeMult(s)]).toEqual([1, 1]);
-    buyFacility(s, 'practice'); buyFacility(s, 'booth'); buyFacility(s, 'staff');
+    buyFacility(s, 'practice'); buyFacility(s, 'booth');
     expect(practiceMult(s)).toBeCloseTo(1.1);
     expect(studioTimeMult(s)).toBeCloseTo(0.8);
-    expect('energyBonus' in companyGrowth).toBe(false); // 스태프가 매니저 기력을 올려 주지 않음(기력 폐지)
+    expect('energyBonus' in companyGrowth).toBe(false); // 매니저 기력 폐지
   });
   it('사옥 단계: 회사 체급으로만 오른다(시설을 사도 안 바뀜)', () => {
     const s = game();
     expect(officeStage(s)).toBe('s1');
-    buyFacility(s, 'practice'); buyFacility(s, 'booth'); buyFacility(s, 'staff');
+    buyFacility(s, 'practice'); buyFacility(s, 'booth');
     expect(officeStage(s)).toBe('s1');
     s.company.tier = R.company.tiers[1]!;
     expect(officeStage(s)).toBe('s2');
