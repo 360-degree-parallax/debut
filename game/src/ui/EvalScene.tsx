@@ -8,7 +8,7 @@ import { useEffect } from 'preact/hooks';
 import openingJson from '../../data/opening.json';
 import { MORNING, evalView } from '../core/morning';
 import type { GameState } from '../core/model';
-import { openEval } from '../core/opening';
+import { openEval, stageNeed } from '../core/opening';
 import { PRESSURE_TEXT } from '../core/pressure-state';
 import { act, R } from '../game';
 import { hasArt } from '../art';
@@ -34,6 +34,9 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const reaction=ST.exam[((e?.step??0)+(v.pass?0:1))%ST.exam.length];
   const speaker=s.members.find(m=>m.id===reaction?.id);
   const scene = 'scene/ceo-office.webp';
+  // 2026-12-18 플레이 검수: 월말 평가에는 인기 기준이 안 보여 데뷔 평가에서야 인기가 모자란 걸 알았음. 데뷔 전 월말 평가면 다음 데뷔 평가 인기를, 모자라면 올리는 길을 한 줄로
+  const later = e && !e.debut && s.company.debutDay == null ? stageNeed(s, R) : null;
+  const how = (later && !later.pass) || (e?.debut && e.stage && !e.stage.pass) ? PRESSURE_TEXT.evalStage.how : '';
   return (
     <VnStage state={s}
       attrs={e && !e.debut ? {"data-monthly":String(e.step)} : undefined}
@@ -56,7 +59,9 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
           </div>
           <dl class="evs-rows">
             {v.rows.map((r,i) => <div key={r.label}><dt>{r.label}</dt><dd>{i<2?points(Number(r.value), R):r.value}</dd></div>)}
+            {later && <div key="later"><dt>{PRESSURE_TEXT.evalStage.later}</dt><dd>{later.value} / {later.target}</dd></div>}
           </dl>
+          {how && <p class="evs-ext evs-how">{how}</p>}
           {ext && <p class="evs-ext"><b>{ext.head}</b> <span class="muted">{ext.days}</span></p>}
           {v.drill && <p class="evs-ext evs-drill"><b>{v.drill.head}</b> <span class="muted">{v.drill.text}</span></p>}
           {speaker&&reaction&&<p class="evs-ext"><b>{speaker.name}</b>　{v.pass?reaction.pass:reaction.fail}</p>}

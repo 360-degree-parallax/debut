@@ -445,6 +445,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
+    // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
+    : urgent && !urgent.blocking ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>

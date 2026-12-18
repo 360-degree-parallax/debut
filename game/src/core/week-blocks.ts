@@ -14,6 +14,7 @@ import {project} from './plan-tools';
 import {arrange,board} from './week-ac';
 import {bundle,dayJobs} from './week-grid';
 import {jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
+import {preDebutKey} from './effects';
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
 export const FOCI:Focus[]=['vocal','dance','rap','charm'];
@@ -163,12 +164,13 @@ export function effectOf(s:GameState,R:Rules,j:Job|null){
     const a=approachOf(t,x.approach);
     const eff={...t.success,...(a?.always??{})} as Record<string,number>;
     if(a?.grow&&eff['m.grow'])gains.push(growName(a.grow)+' 성장');
-    for(const [k,v] of Object.entries(eff)){
+    for(const [k0,v] of Object.entries(eff)){
+      const k=preDebutKey(s,k0);if(k===null)continue; // pre.: 데뷔 전에만 듣는 효과(DEC-180)
+      if(/group\.popularity$/.test(k)&&v>0){gains.unshift('인기');continue} // 데뷔 평가 기준이라 칩 맨 앞(「외 N」에 숨지 않게, 2026-12-18 플레이 검수)
       const grow=/grow@(\w+)/.exec(k);
       if(grow&&v>0)gains.push(growName(grow[1]!)+' 성장');
       if(/(combi)$/.test(k)&&v>0)gains.push('팀워크');
       if(/group\.fandom$/.test(k)&&v>0)gains.push('팬덤');
-      if(/group\.popularity$/.test(k)&&v>0)gains.push('인지도');
       if(/chemi$/.test(k)&&v>0)gains.push('호감도');
       if(/mental$/.test(k)&&v>0)gains.push('멘탈 회복');
     }
