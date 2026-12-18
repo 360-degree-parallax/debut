@@ -19,9 +19,13 @@ export function nightFrame(v: TutView, count: number) {
 // 초대 전 멤버와 정정되기 전 연락처를 먼저 보여 주지 않는다.
 export function firstNightContacts(frame: ReturnType<typeof nightFrame>): string[] {
   if(frame.title!=='안준희')return [];
-  const sent=new Set(frame.shown.filter(l=>l.who==='T20').map(l=>l.text));
-  return ['T20',...([['태건이형','T02'],['도하형','T03'],['승재형','T01']] as const)
-    .filter(([label])=>sent.has('연락처 · '+label)).map(([,id])=>id)];
+  const received=new Set(['T20']);
+  const contacts:Record<string,string>={'연락처 · 태건이형':'T02','연락처 · 도하형':'T03','연락처 · 승재형':'T01'};
+  for(const line of frame.shown){
+    const id=line.who==='T20'?contacts[line.text]:undefined;
+    if(id)received.add(id);
+  }
+  return [...received];
 }
 
 // 한 문장씩 드러내되 긴 기다림을 피한다. 연락처 연달아 보내기와 삭제 개그는 짧은 호흡을 쓴다.

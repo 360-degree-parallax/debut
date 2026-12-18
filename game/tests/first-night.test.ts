@@ -60,3 +60,15 @@ it('첫 LINK 왼쪽에는 이미 읽은 실제 연락처만 뜬다',()=>{
  expect(firstNightContacts(nightFrame(dm,wrong+1))).toEqual(['T20','T02','T03']);
  expect(firstNightContacts(nightFrame(dm,dm.lines.length))).toEqual(['T20','T02','T03','T01']);
 });
+
+it('받은 연락처는 대화에 도착한 순서를 유지하고 중복 표시하지 않는다',()=>{
+ const dm=view('d1.dm');
+ const frame=nightFrame(dm,dm.lines.length);
+ const intro=frame.shown.find(l=>l.who==='system'&&l.text.includes('연락처에 추가'))!;
+ expect(firstNightContacts({...frame,shown:[intro,
+  {who:'T20',name:'안준희',text:'연락처 · 도하형'},
+  {who:'T20',name:'안준희',text:'연락처 · ㅗ승재형ㅗ'},
+  {who:'T20',name:'안준희',text:'연락처 · 태건이형'},
+  {who:'T20',name:'안준희',text:'연락처 · 도하형'},
+ ]})).toEqual(['T20','T03','T02']);
+});

@@ -49,14 +49,19 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
   );
 }
 
+/** 연락처 이름·프로필은 친구 목록과 첫날 수신 목록에서 같은 요소를 쓴다. */
+export function FriendIdentity({ id, name, kind='member', photo, changed, stage }: Pick<RoomItem,'id'|'name'> & Partial<Pick<RoomItem,'kind'|'photo'|'changed'|'stage'>>) {
+  return <><Pfp link who={id} photo={photo} kind={kind} ring={kind==='member'&&changed} name={name}/>
+    <span class="lk-fname">{kind==='member'&&stage!==undefined&&<StageIcon stage={stage}/>}<b>{name}</b></span></>;
+}
+
 /** 친구 줄: 프사 · 단계 아이콘 · 이름 · 오른쪽 상태 말풍선 */
 function FriendRow({ r, open, picked }: { r: RoomItem; open: () => void; picked?: boolean }) {
   const member = r.kind === 'member';
   return (
     <li>
       <button class="lk-friend" data-room={r.id} data-friend={r.id} aria-current={picked ? 'true' : undefined} onClick={open}>
-        <Pfp link who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
-        <span class="lk-fname">{member && <StageIcon stage={r.stage} />}<b>{r.name}</b></span>
+        <FriendIdentity {...r}/>
         {member && r.status ? <span class="lk-say"><span>{r.status}</span></span> : null}
       </button>
     </li>

@@ -147,12 +147,6 @@
 }
 .lk-first-contact .lk-intro-heading {padding:10px 12px 7px}
 .lk-first-contact .lk-intro-heading small {color:#615079;font-size:11px;font-weight:500}
-.lk-first-contact .lk-intro-contacts {
-  margin:2px 8px 8px;padding:10px 9px;border:1px solid #e6ddf4;border-radius:12px;
-  background:#f9f4ff;color:#554372;line-height:1.45;
-}
-.lk-first-contact .lk-intro-contacts p {margin:5px 0 8px;font-size:12px}
-.lk-first-contact .lk-intro-contacts>small {display:block;margin-top:6px;font-size:11px;color:#615079}
-.lk-first-contact .lk-intro-contacts ul {list-style:none;margin:4px 0 2px;padding:0}
-.lk-first-contact .lk-intro-contacts li {display:flex;align-items:center;gap:5px;min-height:30px;font-size:12px}
-.lk-first-contact .lk-intro-contacts li small {margin-left:auto;font-size:10px}
+.lk-first-contact .lk-intro-contacts h3 {padding:9px 12px 6px}
+.lk-first-contact .lk-intro-contacts .lk-received-contact {cursor:default}
+.lk-first-contact .lk-intro-contacts .lk-received-contact:hover {background:transparent}

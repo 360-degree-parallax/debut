@@ -41,7 +41,7 @@ import { act, R } from '../game';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
-import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
+import { FriendIdentity, LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
 import { LinkCard, LinkWork } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
@@ -115,6 +115,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const savedIntro=nightProgress.get(session);
   const introCount=savedIntro?.scene===intro?.id?savedIntro?.count??0:0;
   const frame=intro?nightFrame(intro,introCount):null;
+  const introContacts=introSidebar&&frame?firstNightContacts(frame):[];
   const introRow=frame&&intro?{
     room:{id:introRoom,name:frame.title,preview:frame.shown.filter(l=>!!l.who&&l.who!=='system').at(-1)?.text
       ?? (introRoom==='group'?'단체 대화 초대':'첫 개인 메시지'),
@@ -169,11 +170,11 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
         </p>
       )}
         {list}
-        {introSidebar&&frame&&<section class="lk-intro-contacts" aria-label="대화에서 받은 연락처">
+        {introContacts.length>0&&<section class="lk-intro-contacts" aria-label="대화에서 받은 연락처">
           <h3>받은 연락처</h3>
-          {firstNightContacts(frame).length===0?<p>대화에서 받은 연락처가 여기에 보여요.</p>:
-            <ul>{firstNightContacts(frame).map(id=><li key={id}><Pfp link who={id} size={28}/><b>{roomName(s,id)}</b>{id==='T20'&&<small>연락처 추가됨</small>}</li>)}</ul>}
-          <small>첫 개인 메시지가 끝나면 단체 톡이 이어져요.</small>
+          <ul class="chat-rooms lk-list">{introContacts.map(id=><li key={id}>
+            <div class="lk-friend lk-received-contact"><FriendIdentity id={id} name={roomName(s,id)}/></div>
+          </li>)}</ul>
         </section>}
         </div>
         {split && <div class="lk-detail" data-lk-detail>{detail}</div>}
