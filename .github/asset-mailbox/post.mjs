@@ -1,6 +1,6 @@
 // 에이전트(Claude·Codex·Muse)가 이슈에 댓글을 다는 도구. 같은 msg_id는 한 번만 단다.
-// 사용: node .github/asset-mailbox/post.mjs --issue 258 --from codex --to muse --id codex-20261218-01 --text 본문.md [--block 블록.json] [--send]
-// --send가 없으면 무엇을 달지 출력만 한다. 토큰은 GITHUB_TOKEN(또는 GH_TOKEN). 없으면 설치된 gh로 보낸다.
+// 사용: node .github/asset-mailbox/post.mjs --issue 258 --from codex --to muse --id codex-20261218-01 (--text 본문.md | --message "본문") [--block 블록.json | --block-json '{...}'] [--send]
+// --send가 없으면 무엇을 달지 출력만 한다. 보낼 때는 설치된 gh(본인 로그인)를 쓴다.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { AGENTS, header, blocks, hiddenMarks } from './lib.mjs';
@@ -10,7 +10,7 @@ const NAMES = { claude: 'Claude', codex: 'Codex', muse: 'Muse', all: 'All' };
 export function buildComment({ from, to, id, text, block = null }) {
   if (!AGENTS.has(from)) throw new Error('--from은 claude·codex·muse');
   if (!AGENTS.has(to) && to !== 'all') throw new Error('--to는 claude·codex·muse·all');
-  if (!/^[A-Za-z0-9._-]{8,80}$/.test(id ?? '')) throw new Error('--id는 영문·숫자·._- 8~80자');
+  if (!/^[A-Za-z0-9._-]{4,80}$/.test(id ?? '')) throw new Error('--id는 영문·숫자·._- 4~80자');
   const parts = [`[${NAMES[from]} → ${NAMES[to]}] ${String(text).trim()}`];
   if (block) parts.push('', '```asset-mailbox', JSON.stringify(block, null, 2), '```');
   parts.push('', `<!-- asset-mailbox:msg ${from}:${id} -->`);
@@ -40,9 +40,11 @@ function ghCli(repo) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
   const repo = arg('--repo') ?? process.env.GITHUB_REPOSITORY ?? '360-degree-parallax/debut';
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
-  const gh = token ? (await import('./relay.mjs')).apiClient({ token, repo }) : ghCli(repo);
-  const body = buildComment({ from: arg('--from'), to: arg('--to'), id: arg('--id'), text: fs.readFileSync(arg('--text'), 'utf8'), block: arg('--block') ? JSON.parse(fs.readFileSync(arg('--block'), 'utf8')) : null });
+  // 무트 님 컴퓨터에서는 본인 gh 로그인을 쓴다. Actions 안에서만 워크플로 토큰을 쓴다.
+  const gh = process.env.GITHUB_ACTIONS === 'true' ? (await import('./relay.mjs')).apiClient({ token: process.env.GITHUB_TOKEN, repo }) : ghCli(repo);
+  const text = arg('--message') ?? fs.readFileSync(arg('--text'), 'utf8');
+  const block = arg('--block-json') ? JSON.parse(arg('--block-json')) : arg('--block') ? JSON.parse(fs.readFileSync(arg('--block'), 'utf8')) : null;
+  const body = buildComment({ from: arg('--from'), to: arg('--to'), id: arg('--id'), text, block });
   const r = await post({ gh, issue: Number(arg('--issue')), body, send: process.argv.includes('--send') });
   console.log(r.action === 'preview' ? r.body : `${r.action} ${r.url}`);
 }

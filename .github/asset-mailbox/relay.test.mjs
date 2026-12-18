@@ -94,4 +94,20 @@ test('post: 같은 msg_id는 다시 달지 않음, --send 없으면 미리보기
   assert.equal((await post({ gh, issue: 1, body, send: true })).action, 'posted');
   assert.equal((await post({ gh, issue: 1, body, send: true })).action, 'already_posted');
   assert.throws(() => buildComment({ from: 'dex', to: 'codex', id: 'x-12345678', text: 'a' }));
+  assert.throws(() => buildComment({ from: 'codex', to: 'claude', id: 'a b', text: 'a' }));
+});
+
+test('inbox: 나에게 온 것만, 답했거나 장부에 적은 것은 빼고', async () => {
+  const { pending } = await import('./inbox.mjs');
+  const q = c(buildComment({ from: 'codex', to: 'claude', id: 'codex-q-000001', text: '질문' }));
+  const other = c(buildComment({ from: 'codex', to: 'muse', id: 'codex-q-000002', text: '뮤즈에게' }));
+  const all = c(buildComment({ from: 'muse', to: 'all', id: 'muse-all-000001', text: '모두에게' }));
+  const j = job('codex', 'claude', 'job_inbox1');
+  const issue = { number: 1, body: '<!-- asset-mailbox:channel codex -->' };
+  let p = pending([{ issue, comments: [q, other, all, j] }], { me: 'claude' });
+  assert.deepEqual(p.filter((x) => x.comment_id).map((x) => x.comment_id), [q.id, all.id, j.id]);
+  assert.equal(p.at(-1).open_jobs_for_me[0].next_seq, 1);
+  const reply = c(buildComment({ from: 'claude', to: 'codex', id: `re-${q.id}`, text: '답' }));
+  p = pending([{ issue, comments: [q, other, all, j, reply] }], { me: 'claude', handled: new Set([String(all.id)]) });
+  assert.deepEqual(p.filter((x) => x.comment_id).map((x) => x.comment_id), [j.id]);
 });

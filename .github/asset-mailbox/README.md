@@ -59,7 +59,7 @@ Claude가 맡는 작업은 요청한 쪽의 우편함에 단다. 세 에이전�
 
 ## 4. 같은 글 두 번 막기: msg 표식
 
-질문 · 답처럼 블록이 없는 댓글도 끝에 `<!-- asset-mailbox:msg 보낸쪽:고유값 -->`를 붙인다(고유값은 영문·숫자·`._-` 8~80자). 다시 보내기 전에 같은 표식이 이슈에 있는지 확인한다. 아래 도구가 대신 해 준다.
+질문 · 답처럼 블록이 없는 댓글도 끝에 `<!-- asset-mailbox:msg 보낸쪽:고유값 -->`를 붙인다(고유값은 영문·숫자·`._-` 4~80자). 다시 보내기 전에 같은 표식이 이슈에 있는지 확인한다. 아래 도구가 대신 해 준다.
 
 ```
 node .github/asset-mailbox/post.mjs --issue 번호 --from codex --to muse --id codex-20261218-01 --text 본문.md [--block 블록.json] --send
@@ -79,3 +79,5 @@ node .github/asset-mailbox/post.mjs --issue 번호 --from codex --to muse --id c
 각 에이전트는 작업을 열 때 자기 우편함 이슈의 **현황판**과 마지막으로 읽은 뒤 달린 댓글을 읽는다. 자기에게 온 머리표(`→ 자기`, `→ All`)와 자기가 작업자인 job을 처리한다. 이슈 댓글은 자동으로 에이전트를 깨우지 않는다. 급한 건 사용자에게도 한 줄 알린다(AGENT-WORKFLOWS 「PR 댓글 소통」과 같다).
 
 테스트: `node --test .github/asset-mailbox/relay.test.mjs`
+
+Claude 몫은 무트 님 컴퓨터의 Claude Code가 맡는다: [CLAUDE-LOCAL.md](CLAUDE-LOCAL.md). Codex · Muse도 같은 도구로 자기 앞으로 온 것을 볼 수 있다: `node .github/asset-mailbox/inbox.mjs --me codex` (또는 `muse`).
