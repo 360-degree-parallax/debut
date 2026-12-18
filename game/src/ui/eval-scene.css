@@ -17,3 +17,15 @@
 .vn .evs .primary { width: 100%; min-height: 48px; }
 /* 내용이 길어 카드가 장면 안에서 스크롤될 때도 확인 버튼은 늘 보이게(아래로 숨으면 진행이 막힌 것처럼 보임) */
 .vn .evs .primary { position: sticky; bottom: 0; z-index: 1; }
+
+/* 평가에 반영한 새 2:1 컷만: 가로폰에서 결과 카드는 왼쪽, 이미지는 오른쪽에 둔다. */
+.vn.sl.vn-cinema .sl-stage:is([data-cut="monthly-great"],[data-cut="monthly-retry"],[data-cut="delay"],[data-cut="extend"]) .sl-insert {
+  aspect-ratio: 2 / 1;
+}
+@media (min-width: 768px), (orientation: landscape) {
+  .vn.sl.vn-cinema .sl-stage:is([data-cut="monthly-great"],[data-cut="monthly-retry"],[data-cut="delay"],[data-cut="extend"]) .sl-insert {
+    left: 74%;
+    top: 39%;
+    width: min(44%, 100dvh);
+  }
+}
