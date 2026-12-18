@@ -114,7 +114,13 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
     <ul class="chat-rooms lk-list" data-lk-list="chats">
       {intro&&<ChatRow r={intro.room} picked={intro.picked} open={intro.open}/>}
       {intro?.received?.map(contact=><li key={contact.id} data-received-contact={contact.id}>
-        <div class="lk-friend lk-received-contact"><FriendIdentity {...contact}/></div>
+        <div class="chat-room lk-chat lk-received-contact">
+          <Pfp link who={contact.id} kind="member" name={contact.name}/>
+          <span class="chat-meta">
+            <span class="chat-name">{contact.name}</span>
+            <span class="chat-prev">준희가 보냄</span>
+          </span>
+        </div>
       </li>)}
       {groupLock}
       {L.fresh.length > 0 && <FreshGroup rows={L.fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
