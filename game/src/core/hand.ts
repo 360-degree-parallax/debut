@@ -102,7 +102,7 @@ const keyOf = (task: string, members: string[]) => `${task}:${[...members].sort(
 
 /** 쓸 수 있는 손패 모드인가: 첫 주에 업무 큐가 열린 뒤 · 활동기 하루 모드. 공백기 주간(DEC-059)은 그대로 둠. 셀렉 전엔 닫힘(featureOpen). */
 export function handActive(st: GameState, R: Rules): boolean {
-  return featureOpen(st, 'queue', R) && st.mode === 'active' && !st.week;
+  return featureOpen(st, 'queue', R); // DEC-179: 공백기도 하루 모드 주간표로 돈다
 }
 
 function emptyHand(): HandState {

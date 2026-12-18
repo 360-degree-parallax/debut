@@ -335,17 +335,13 @@ describe('⑥ 주간 요청', () => {
     expect(askResults(st).map((x) => x.outcomeKey)).toEqual(['ask.miss.member']);
   });
 
-  it('공백기 주간 모드가 끼면 그 주 요청은 없던 일 · 떠난 멤버 요청은 건너뜀', () => {
-    const { st, a } = setup([{ who: 'ceo', kind: 'rest', need: 1, done: 0 }]);
-    const bal = st.company.balance;
+  it('공백기에도 그 주 요청은 그대로 이어짐(DEC-179) · 떠난 멤버 요청은 건너뜀', () => {
+    const { st } = setup([{ who: 'ceo', kind: 'rest', need: 1, done: 0 }]);
+    const before = weeklyAsks(st);
     st.mode = 'offseason';
     asksNight(st, R, F);
-    expect(weeklyAsks(st)).toEqual([]);
-    st.mode = 'active';
-    a.end = st.day;
-    asksNight(st, R, F);
-    expect(askResults(st)).toEqual([]);
-    expect(st.company.balance).toBe(bal);
+    expect(weeklyAsks(st)).toEqual(before);
+    expect(before.length).toBeGreaterThan(0);
     const { st: s2, a: a2 } = setup([{ who: 'gone', kind: 'talk', need: 1, done: 0 }]);
     a2.end = s2.day;
     asksNight(s2, R, F);

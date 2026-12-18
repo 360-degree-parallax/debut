@@ -4,7 +4,7 @@ import { expect,it } from 'vitest';
 import { act } from '../src/game';
 import { RULES as R,TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
-import { openWeek } from '../src/core/week';
+import { needsChoice } from '../src/core/week-auto';
 import { ensureActivity } from '../src/core/activity';
 import { serialize,deserialize } from '../src/core/save';
 import { scheduleFollowup,deliverFollowups } from '../src/core/fandom-followup';
@@ -128,18 +128,25 @@ it('동시 취소 · 멤버별 순서와 이탈',()=>{
   s.members=s.members.filter(x=>x.id!==a!.p.id);
   expect(currentRepair(s)?.key).toBe(b!.key);
 });
-it('공백기 실행 중 이월 후 취소 · 대화 선택 전후에만 주간 진행 정지 및 재개',()=>{
+it('공백기 하루 모드 · 이월 후 취소하면 사과 대화가 끝날 때까지 진행을 멈춘다',()=>{
   const s=setup();s.day=27;send(s,'T02','team',1);
-  s.mode='offseason';openWeek(s,R,F);act.weekRun(s,true);
+  s.mode='offseason'; // DEC-179: 공백기도 하루 모드. 평일 자동 진행은 needsChoice에서 멈춘다
+  const run=()=>{for(let i=0;i<9&&needsChoice(s)!=='scene';i++)act.endDay(s);};
+  run();
   const p=currentPromise(s)!;
   decidePromise(s,p.key,'move');act.promiseDone(s,p.key);
+  run();
+  expect(s.day).toBe(29);
+  expect(currentPromise(s)?.shifted).toBe(true);
   decidePromise(s,p.key,'cancel');act.promiseDone(s,p.key);
-  expect(s.day).toBe(30);
+  run();
   const r=currentRepair(s)!;
   chooseRepair(s,r.key,'apologize');act.repairDone(s,r.key);
-  expect(s.day).toBe(30);
+  expect(needsChoice(s)).toBe('scene');
+  const day=s.day;
   chooseRepair(s,r.key,'act');act.repairDone(s,r.key);
-  expect(s.week?.phase).toBe('summary');
+  expect(s.day).toBe(day);
+  expect(currentRepair(s)).toBeUndefined();
 });
 it('다른 활동에서 한 번 떠올린 사과가 이전 취소 대사로 되돌아가지 않는다',()=>{
   const s=setup();

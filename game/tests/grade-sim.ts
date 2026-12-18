@@ -13,7 +13,7 @@ import { closeExit, exitMoney, exitTalk } from '../src/core/exit';
 import { growthTag } from '../src/ui/practice-result';
 import { points } from '../src/core/points';
 import { answer, pickSlot, type Style } from './debut-sim';
-import { companyAnswers, playWeek, type YearRun } from './year-sim';
+import { companyAnswers, type YearRun } from './year-sim';
 import { startRun } from '../src/core/day';
 import { tutIntroMark, tutMarkNamed, tutSetMarker } from '../src/core/tutscene';
 import { beginTutorialB } from '../src/core/tutorial-b';
@@ -193,11 +193,7 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
       handleExit(st, run);
       companyAnswers(st, sty, stub);
       answer(st, policy, errors, true);
-      if (st.mode === 'offseason' && st.opening?.stage !== 'play') {
-        playWeek(st, sty, () => {});
-        if (st.day === day0) { st.week = null; st.phase = 'night'; nightEnd(); }
-      } else if (style === 'neglect') {
-        if (st.week) st.week = null;
+      if (style === 'neglect') {
         ensureHand(st, R);
         if (social) socialMorning(st, style, socialRng, social, errors);
         for (const slot of SLOTS) if (!st.hand!.slots[slot]) placeFixed(st, slot, { type: 'practice' });
@@ -206,8 +202,8 @@ export function simulateGrade(style: SimStyle, seed: number, maxDay = 140, until
         answer(st, policy, errors, true);
         if (st.phase !== 'night') st.phase = 'night';
         nightEnd();
-      } else if (restDay(st)) { if (st.week) st.week = null; if (FLAGS.tutb) weekend(st, weekendN++); if (social) socialMorning(st, style, socialRng, social, errors); st.phase = 'night'; nightEnd();
-      } else { if (st.week) st.week = null; const b = snap(), d0 = st.day; playDay(); planBonus(st, planRng, b, d0); }
+      } else if (restDay(st)) { if (FLAGS.tutb) weekend(st, weekendN++); if (social) socialMorning(st, style, socialRng, social, errors); st.phase = 'night'; nightEnd();
+      } else { const b = snap(), d0 = st.day; playDay(); planBonus(st, planRng, b, d0); }
       noteRanks(st, run);
       if (run.firstWin === null) { const w = run.ranks.find((r) => r.win); if (w) run.firstWin = w.day; }
       track.tick();

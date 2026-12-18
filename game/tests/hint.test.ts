@@ -9,7 +9,6 @@ import { HINTS, effectHint, firstChoices, firstHint, optionHint, replyHint, task
 import { INCIDENTS } from '../src/core/incidents';
 import type { GameState } from '../src/core/model';
 import { ACT_TASKS, FIXED_TASKS, TASKS } from '../src/core/tasks';
-import { OFF_INCIDENTS } from '../src/core/week';
 import { newTestGame } from '../src/game';
 
 const BAD = /[0-9０-９]|라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|말수|근성|기복|고집|센스|undefined|NaN|\{|\}/;
@@ -84,9 +83,9 @@ describe('효과 한 줄 — 예시', () => {
 describe('효과 한 줄 — 훑기(숫자 · 숨김 값 이름 없음)', () => {
   const st = newTestGame(3);
   const ids = st.members.map((m) => m.id);
-  it('모든 사건 · 공백기 사건 선택지', () => {
+  it('모든 사건 선택지', () => {
     let n = 0;
-    for (const d of [...INCIDENTS, ...OFF_INCIDENTS]) for (const o of d.options) for (const mem of [[], ids.slice(0, 1), ids.slice(0, 2)]) {
+    for (const d of INCIDENTS) for (const o of d.options) for (const mem of [[], ids.slice(0, 1), ids.slice(0, 2)]) {
       const h = optionHint(st, o, mem, R);
       clean(h, `${d.id}/${o.id}`);
       if (h) n++;
@@ -119,7 +118,7 @@ describe('효과 한 줄 — 훑기(숫자 · 숨김 값 이름 없음)', () => 
   });
   it('데이터에 나오는 효과 키 · 부호마다 조각이 있다(없으면 그 조각만 조용히 빠짐)', () => {
     const keys = new Map<string, Set<'+' | '-'>>();
-    for (const d of [...INCIDENTS, ...OFF_INCIDENTS]) for (const o of d.options) for (const e of [o.effects, o.success]) keysOf(e, keys);
+    for (const d of INCIDENTS) for (const o of d.options) for (const e of [o.effects, o.success]) keysOf(e, keys);
     for (const t of [...TASKS, ...FIXED_TASKS, ...ACT_TASKS]) { keysOf(t.success, keys); for (const a of t.approaches) keysOf(a.always, keys); }
     for (const r of chatReplies()) keysOf(toEffects(r.eff, 1), keys);
     for (const k of CHAT.first.kinds) keysOf(toEffects(k.eff, 1), keys);

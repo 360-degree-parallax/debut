@@ -20,7 +20,7 @@ export function fieldScore(s:GameState,day:number) {
 
 export function fieldScene(s:GameState,job:Job|undefined){
   if(!job || job.day!==s.day || s.processed.includes(finished(s.day)) ||
-     s.processed.includes('personal:work:'+s.day) || (s.week && s.week.phase!=='running')) return;
+     s.processed.includes('personal:work:'+s.day)) return;
   const id=job.id as keyof typeof scripts;
   const script=scripts[id];
   if(!script || !Object.hasOwn(script.members,job.member)) return;

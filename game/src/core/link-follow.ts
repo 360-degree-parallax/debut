@@ -4,7 +4,7 @@ import {arrived} from './chat';
 
 const isLink=(channel:string)=>channel==='dm'||channel==='group';
 export function dueLink(s:GameState){
- if(s.day<7||s.mode!=='active')return;
+ if(s.day<7)return;
  const ids=new Set(s.inbox.filter(m=>m.incident&&isLink(m.channel)).map(m=>m.incident));
  return s.incidents.filter(i=>ids.has(i.uid)&&i.status==='open'&&!i.blocking).sort((a,b)=>a.deadline-b.deadline)[0];
 }

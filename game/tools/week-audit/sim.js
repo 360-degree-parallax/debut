@@ -12,11 +12,10 @@ import {endDay,finishAll} from '../../src/core/day'
 import {pickSlot} from '../../tests/debut-sim'
 import {companyAnswers} from '../../tests/year-sim'
 import {openIncidents,incidentDef,optionOpen,chooseIncident} from '../../src/core/incidents'
-import {ensureWeek,setPreset,startWeek,stepWeekDay,chooseOffIncident,offIncidentDef,nextWeek} from '../../src/core/week'
 import {exitTalk,exitMoney,closeExit} from '../../src/core/exit'
 import {appointments} from '../../src/core/fandom-promise'
 import {draft} from '../../src/core/studio'
-import {finishPersonalDay,studies} from '../../src/core/week-plan'
+import {finishPersonalDay,personalDay,studies} from '../../src/core/week-plan'
 import {firstWeekend} from '../../src/core/first-week08'
 import {financeOptions} from '../../src/core/company'
 
@@ -31,7 +30,7 @@ function* day(s,p,log){
       s.rng=r.state
     }
   }
-  if(!s.week || s.week.phase==='plan'){
+  {
     if(openWeekReport(s)){yield 'report';closeWeekReport(s)}
     if(openReport(s)){yield 'report';closeNotebook(s,R)}
     if(s.life?.exit?.step==='talk'){yield 'exit';exitTalk(s,'rest',R)}
@@ -41,24 +40,7 @@ function* day(s,p,log){
     companyAnswers(s,'mixed',{money:{tierUps:[],cuts:0,invest:0}})
     yield* answer()
   }
-  if(s.mode==='offseason'&&s.opening?.stage!=='play'){
-    ensureWeek(s,R,F)
-    if(s.week.phase==='plan'){
-      setPreset(s,s.members.some(m=>m.state.stamina<35||m.state.mental<30)?'recover':'balance')
-      startWeek(s,R,true)
-    }
-    stepWeekDay(s,R,F)
-    if(s.week.phase==='paused'){
-      const i=s.week.incidents.find(x=>x.uid===s.week.pending)
-      yield 'off'
-      assert(chooseOffIncident(s,i.uid,offIncidentDef(i.id).options[0].id,R))
-      stepWeekDay(s,R,F)
-    }
-    if(s.week.phase==='summary'){nextWeek(s,R,F);if(s.week?.phase==='summary')s.week=null}
-    return
-  }
-  s.week=null
-  if(firstWeekend(s)||s.company.debutDay==null&&d%7>=5){
+  if(firstWeekend(s)||personalDay(s)){
     const a=studies[(d*2)%studies.length].label,b=studies[(d*2+1)%studies.length].label
     if(firstWeekend(s))s.firstWeek08.personal=[a,b,a,b]
     else {

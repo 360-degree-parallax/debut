@@ -148,9 +148,9 @@ describe('14 맡기기 삭제(2026-12-17, 매니저 기력 폐지로 효과 없�
     old.facilities = [{ id: 'staff', bought: 1, upkeep: 600_000 }, { id: 'practice', bought: 1, upkeep: 300_000 }];
     old.week = { slots: [{ uid: 'a', action: 'p_rest' }, { uid: 'b', action: 'p_family' }, { uid: 'c', action: 'p_selfstudy' }] };
     const back = deserialize(JSON.stringify(old)) as any;
-    expect(back.version).toBe(17);
+    expect(back.version).toBe(18);
     expect(Object.keys(back.career).sort()).toEqual(['history', 'influence', 'rank', 'salary']);
     expect(back.facilities.map((f: any) => f.id)).toEqual(['practice']);
-    expect(back.week.slots.map((x: any) => x.action)).toEqual(['p_selfstudy']);
+    expect('week' in back).toBe(false); // 17 → 18: 공백기 주간 칸 자체가 없어짐(DEC-179)
   });
 });
