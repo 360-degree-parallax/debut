@@ -1,0 +1,19 @@
+name = "debut-feedback-intake"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+# Replace with the exact approved Cloudflare-managed hostname before deployment.
+routes = [{ pattern = "feedback.example.com", custom_domain = true }]
+
+[observability]
+enabled = false
+
+[vars]
+# Origin, without path, trailing slash, or wildcard. Add local HTTP only in local practice.
+FEEDBACK_ORIGINS = "https://360-degree-parallax.github.io"
+
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "debut-feedback"
+database_id = "00000000-0000-0000-0000-000000000000"

@@ -1,1 +1,5 @@
 /play/
+
+# Feedback Worker instance-specific configuration and Wrangler local state.
+game/infra/feedback/wrangler.toml
+game/infra/feedback/.wrangler/
