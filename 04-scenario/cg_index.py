@@ -76,8 +76,8 @@ def inventory(game, index):
         event = 'WEEK/'+mission
         add('VN', key, index[event]['title'], 'art/story/week2/'+key+'.webp', event,
             note='2주 차 · 고정 팀 및 대사 조건')
-    for key, name in zip(['monthly-great','monthly-pass','monthly-retry','delay','extend'],
-                         ['월말 우수','월말 통과','월말 재도전','데뷔 연기','기간 연장']):
+    for key, name in zip(['monthly-great','monthly-close-pass','monthly-retry','delay','extend'],
+                         ['월말 우수','월말 근소 통과','월말 재도전','데뷔 연기','기간 연장']):
         add('VN', key, name, 'art/story/'+key+'.webp', note='EvalScene · 평가 결과별 분기')
     for k, beats in re.findall(r"^\s+([WH]\d\d):\[([^\]]+)\]", source('DormStoryArt.tsx'), re.M):
         for i, beat in enumerate(re.findall(r"'([^']+)'", beats)):

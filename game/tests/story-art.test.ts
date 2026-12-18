@@ -10,8 +10,8 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 73장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(73);
+it('신규 원화 74장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(74);
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));
@@ -91,7 +91,9 @@ it('깜짝 파티의 답장에만 생일 당사자의 사진을 붙인다',()=>{
 });
 it('월말 통과·근소 통과·미달, 데뷔 연기와 확정 라인업을 구분한다',()=>{
   expect(evaluationCut(ids,false,true,true)).toBe('monthly-great');
-  expect(evaluationCut(ids,false,true,false)).toBe('monthly-pass');
+  expect(evaluationCut(ids,false,true,false)).toBe('monthly-close-pass');
+  exists(storyPath('monthly-close-pass'));
+  exists(storyPath('monthly-pass')); // 무대 인사 화면의 기존 컷
   expect(evaluationCut(ids,false,false,false)).toBe('monthly-retry');
   expect(evaluationCut(ids,true,false,false)).toBe('delay');
   expect(evaluationCut(ids,true,true,true)).toBeUndefined();
