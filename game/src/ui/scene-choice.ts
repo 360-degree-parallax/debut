@@ -44,7 +44,7 @@ const difficulty = {high:'유리',fair:'해볼 만함',shaky:'불리',hard:'어�
 export function choiceInfo(effects:Record<string,number>|undefined, reward:string, skill:string, p:number|null){
   const changes:string[]=[];
   for(const [key,value] of Object.entries(effects??{})){
-    const [scope,stat='',extra]=key.split('.');
+    const [scope='',stat='',extra]=key.split('.');
     const label=visibleLabel(scope,stat);
     if(!value||!Number.isFinite(value)||extra!==undefined||!label)continue;
     const who=scope==='all'?'전원 ':scope==='others'?'다른 멤버 ':'';
