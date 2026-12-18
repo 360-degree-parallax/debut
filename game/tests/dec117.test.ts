@@ -176,14 +176,26 @@ describe('2. 월말 평가 장면(새 저장)', () => {
     expect(st.checkpoint.day).toBe(O.checkpoints[2]!.day + O.extension.days);
   });
 
-  it('데뷔 평가 통과는 카드 없이 데뷔 흐름이 이어짐', () => {
+  it('데뷔 통과는 판정을 먼저 확정하고, 완료 확인을 기다리는 평가를 한 번만 연다', () => {
     const st = newSave();
     rig(st, 90);
-    st.group.popularity = 60; // DEC-128: 데뷔 평가 둘째 기준(인기)
+    st.group.popularity = 60;
     skipTo(st, O.checkpoints[2]!.day);
     expect(st.opening!.stage).toBe('done');
-    expect(st.opening!.evals!.filter((e) => e.debut && !e.seen)).toEqual([]);
-    expect(st.opening!.evals!.at(-1)).toMatchObject({ debut: true, pass: true, seen: true });
+    expect(st.company.debutDay).toBe(O.checkpoints[2]!.day);
+    const pending = st.opening!.evals!.filter(e => e.debut);
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({ debut: true, pass: true, seen: false, extension: null });
+    // 지난 월말 평가를 읽은 저장처럼 만든 후 데뷔 확인만 남긴다.
+    for (const e of st.opening!.evals!) if (!e.debut) e.seen = true;
+    const back = deserialize(serialize(st));
+    expect(openEval(back)).toMatchObject({ debut: true, pass: true, seen: false });
+    const before = { day: back.company.debutDay, trust: back.company.trust, balance: back.company.balance };
+    expect(closeEval(back)).toBe(true);
+    expect(closeEval(back)).toBe(false);
+    const saved = deserialize(serialize(back));
+    expect(openEval(saved)).toBeNull();
+    expect({ day: saved.company.debutDay, trust: saved.company.trust, balance: saved.company.balance }).toEqual(before);
   });
 
   it('옛 저장은 평가 카드가 없고 한 줄 그대로', () => {

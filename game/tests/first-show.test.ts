@@ -4,6 +4,7 @@ import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { ensureNaming } from '../src/core/naming';
 import { serialize, deserialize } from '../src/core/save';
 import { momentSnapOf, momentsForChange } from '../src/ui/moment-watch';
+import { newStoryGame } from '../src/game';
 import { quickGame } from './activity-sim';
 
 it('데뷔일과 그룹명 중 나중 조건이 채워질 때만 데뷔 연출', () => {
@@ -21,6 +22,23 @@ it('데뷔일과 그룹명 중 나중 조건이 채워질 때만 데뷔 연출',
     expect(momentsForChange(after, momentSnapOf(s)).fx).toEqual([]);
     expect(momentsForChange(null, momentSnapOf(deserialize(serialize(s)))).fx).toEqual([]);
   }
+});
+
+it('성공한 데뷔 평가를 확인한 뒤에만 첫 무대 연출을 재생한다', () => {
+  const s = newStoryGame(4);
+  ensureNaming(s).group = true;
+  s.company.debutDay = null;
+  const before = momentSnapOf(s);
+  s.company.debutDay = s.day;
+  s.opening!.evals = [{ day: s.day, step: 2, name: '데뷔 평가', debut: true, pass: true, seen: false, avg: 90, target: 80, extension: null }];
+  const pending = momentSnapOf(s);
+  expect(pending.base.debuted).toBe(false);
+  expect(momentsForChange(before, pending).fx).toEqual([]);
+  s.opening!.evals![0]!.seen = true;
+  const after = momentSnapOf(s);
+  expect(momentsForChange(pending, after).fx).toMatchObject([{ card: 'debut' }]);
+  expect(momentsForChange(after, momentSnapOf(s)).fx).toEqual([]);
+  expect(momentsForChange(null, momentSnapOf(deserialize(serialize(s)))).fx).toEqual([]);
 });
 
 it('첫 승리 당시 후보와 가산 점수를 저장하고 이후 승리에 덮어쓰지 않는다', () => {

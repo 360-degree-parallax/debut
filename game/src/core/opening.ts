@@ -635,7 +635,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const fixed = isFixed4(st);
   if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
-    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null, ...(stage ? { stage } : {}) }, true); // 통과는 데뷔 흐름이 이어 보여 줌(카드 없음)
+    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null, ...(stage ? { stage } : {}) }); // 통과 판정은 그대로, 새 결과는 평가 확인 뒤 첫 무대가 이어진다.
     finishDebut(st, R, F);
     lines.push(L.debutPass.replace('{n}', String(need)), L.debutDone);
     return lines;
@@ -669,11 +669,11 @@ export const drillOn = (st: GameState): boolean => {
 };
 
 /** 평가 장면 기록(새 저장만, DEC-117). 같은 평가(step · 연장 차수 · 날)는 한 번만. 숫자는 공개 값(팀 본업 평균 · 기준). */
-function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>, seen = false): void {
+function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>): void {
   const o = st.opening!;
   const list = (o.evals ??= []);
   if (list.some((x) => x.step === e.step && x.day === e.day)) return;
-  list.push({ ...e, avg: Math.round(e.avg * 10) / 10, seen });
+  list.push({ ...e, avg: Math.round(e.avg * 10) / 10, seen: false });
 }
 
 /** 아직 안 본 평가 장면(가장 오래된 것). 새 저장만 — 옛 저장 · 기록 없음 = null. */

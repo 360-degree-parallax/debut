@@ -61,7 +61,7 @@ if (process.env.CI && !process.env.LAYOUT_SIZE) {
 }
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-reward, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .chat-ai-btn, .chat-ai-input, .ai-report';
+const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-reward, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .chat-ai-btn, .chat-ai-input, .ai-report, .evs-primary, .evs-secondary';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -591,15 +591,34 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await room('압박 지루함 톡', '.chat-room[data-room]:not([data-room=ceo]):not([data-room=group])');
     await dev(page, '압박: 인기 부족 평가');
     await page.waitForTimeout(80);
-    await rec(await page.locator('.vn').count() ? '압박 인기 부족 평가(대표 한마디)' : '압박 인기 부족 평가(안 열림)'); // rec이 끝에 대사를 끝까지 넘김
-    const evOpen = await page.locator('.evs').count();
-    if (!evOpen) errs.push('압박: 평가 도장 화면이 안 열림');
-    else {
-      await rec('압박 인기 부족 평가 도장');
-      if (!(await page.locator('.evs-rows').innerText()).trim()) errs.push('압박: 평가 줄이 비어 있음');
-      await page.locator('.evs button.primary, .vn .choice').first().click().catch(() => {});
-      await page.waitForTimeout(60);
-    }
+    const evaluation = page.getByRole('dialog', { name: '데뷔 평가', exact: true });
+    await evaluation.waitFor({ state: 'visible' });
+    await rec('압박 인기 부족 평가(대표 한마디)');
+    if ((await evaluation.getAttribute('data-eval-phase')) !== 'intro' || (await evaluation.locator('.evs-stamp').count())) errs.push('압박: 대표 첫 대사 전에 평가 결과가 공개됨');
+    await inView('압박 평가 결과 열기', '.eval-cinema .evs-intro button');
+    await evaluation.getByRole('button', { name: '결과 보기', exact: true }).click();
+    await evaluation.locator('.evs-stamp').waitFor({ state: 'visible' });
+    if ((await evaluation.getAttribute('data-eval-phase')) !== 'result' || (await evaluation.locator('.evs-stamp').innerText()).trim() !== '미달') errs.push('압박: 평가 미달 도장이 안 열림');
+    await rec('압박 인기 부족 평가 도장');
+
+    await evaluation.getByRole('button', { name: '근거 보기', exact: true }).click();
+    await evaluation.locator('.evs-rows').waitFor({ state: 'visible' });
+    const rows = await evaluation.locator('.evs-rows').innerText();
+    if (!rows.trim()) errs.push('압박: 평가 줄이 비어 있음');
+    if (!rows.includes('인기') || !rows.includes('기준')) errs.push('압박: 평가 근거에서 인기와 기준을 확인할 수 없음');
+    await rec('압박 인기 부족 평가 근거');
+    await evaluation.getByRole('button', { name: '근거 닫기', exact: true }).click();
+    await evaluation.locator('.evs-rows').waitFor({ state: 'hidden' });
+
+    if (await evaluation.getByRole('button', { name: '확인', exact: true }).count()) errs.push('압박: 연장 안내 전에 평가 확인 버튼이 노출됨');
+    await inView('압박 연장 안내 열기', '.eval-cinema .evs-primary');
+    await evaluation.getByRole('button', { name: '연장 안내', exact: true }).click();
+    await page.locator('.eval-cinema[data-eval-phase="extension"]').waitFor({ state: 'visible' });
+    if (!(await evaluation.locator('[data-cut="extend"] .sl-insert img').isVisible())) errs.push('압박: 연장 안내 그림이 안 보임');
+    await rec('압박 인기 부족 평가 연장 안내');
+    await inView('압박 연장 안내 확인', '.eval-cinema .evs-primary');
+    await evaluation.getByRole('button', { name: '확인', exact: true }).click();
+    await evaluation.waitFor({ state: 'hidden' });
   }
   // ── DEC-131 목표 미리 알기(새 저장): 홈 예보 꼬리표(↓) · 모의 평가 장면 ──
   {

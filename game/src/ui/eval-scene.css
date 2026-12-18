@@ -1,31 +1,95 @@
-/* 평가 장면 카드(DEC-117): 도장은 wf2.css .stamp(2px) 재사용 — 통과만 은박 틀(silver.css .foil-frame), 미달은 경고색 글자. */
-.evs { display: grid; gap: 14px; }
-.evs-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
-.evs-stamp { align-items: center; padding: 18px 22px; }
-.evs-stamp.is-fail .st-grade { color: var(--t-warn); }
-.evs-stamp.foil-frame .st-grade { color: var(--t-accent); }
-.evs-rows { display: grid; gap: 6px; margin: 0; }
-.evs-rows > div { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--t-line); }
-.evs-rows dt { color: var(--t-muted); }
-.evs-rows dd { margin: 0; font-variant-numeric: tabular-nums; }
-.evs-ext { padding: 12px 14px; border: 1px solid var(--t-line-strong); border-radius: 12px; }
-.evs-ext p { margin: 6px 0 0; }
-
-/* VnStage 안: 카드는 장면 위 어두운 막 위에 뜸 */
-.vn .evs { padding: var(--sp-4); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); }
-.vn .evs-ext { padding: 0; border: 0; margin: 0; }
-.vn .evs .primary { width: 100%; min-height: 48px; }
-/* 내용이 길어 카드가 장면 안에서 스크롤될 때도 확인 버튼은 늘 보이게(아래로 숨으면 진행이 막힌 것처럼 보임) */
-.vn .evs .primary { position: sticky; bottom: 0; z-index: 1; }
-
-/* 평가에 반영한 새 2:1 컷만: 가로폰에서 결과 카드는 왼쪽, 이미지는 오른쪽에 둔다. */
-.vn.sl.vn-cinema .sl-stage:is([data-cut="monthly-great"],[data-cut="monthly-retry"],[data-cut="delay"],[data-cut="extend"]) .sl-insert {
-  aspect-ratio: 2 / 1;
+/* 평가 두 장면만: 컷은 원본 2:1을 자르지 않고, 확인은 본문 스크롤과 분리한다. */
+.vn.sl.vn-cinema.eval-cinema {
+  --eval-gutter: max(clamp(8px, 2.4vw, 28px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --eval-foot: max(8px, env(safe-area-inset-bottom));
+  --eval-bar: 60px;
+  --eval-rail: calc(var(--eval-foot) + var(--eval-bar) + 8px);
+  --eval-surface: var(--fl-surface, #f7f0fc);
+  --eval-ink: var(--fl-plum, #32204e);
 }
-@media (min-width: 768px), (orientation: landscape) {
-  .vn.sl.vn-cinema .sl-stage:is([data-cut="monthly-great"],[data-cut="monthly-retry"],[data-cut="delay"],[data-cut="extend"]) .sl-insert {
-    left: 74%;
-    top: 39%;
-    width: min(44%, 100dvh);
-  }
+.vn.sl.vn-cinema.eval-cinema .sl-stage { inset: 0; width: 100%; height: 100%; mask-image: none; }
+.vn.sl.vn-cinema.eval-cinema .sl-stage:has(.sl-insert) { background: #1b1529; }
+.vn.sl.vn-cinema.eval-cinema .sl-stage[data-cut] .sl-insert {
+  inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; mask-image: none;
 }
+.vn.sl.vn-cinema.eval-cinema .sl-insert .sl-bust { object-fit: contain; object-position: center; }
+.vn.sl.vn-cinema.eval-cinema .sl-stage[data-cut] .sl-veil {
+  background: linear-gradient(#161126b8, transparent 27%, transparent 72%, #1611264d);
+}
+
+.vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap {
+  inset: auto var(--eval-gutter) var(--eval-foot); width: auto; max-width: none;
+  z-index: 3; overflow: visible; padding: 0;
+}
+.vn.sl.vn-cinema.eval-cinema .sl-base .sl-col .sl-reading {
+  inset: auto var(--eval-gutter) var(--eval-rail); height: auto; max-height: min(28dvh, 160px);
+  margin: 0; padding: 8px 12px 9px; border: 1px solid #fffffff2; border-radius: 14px;
+  background: var(--eval-surface); color: var(--eval-ink); white-space: normal;
+}
+.vn.sl.vn-cinema.eval-cinema .sl-col .sl-text { font-size: clamp(14px, 1.8vw, 20px); line-height: 1.42; text-shadow: none; }
+.vn.sl.vn-cinema.eval-cinema .sl-reading .sl-name { height: auto; margin-bottom: 3px; }
+.vn.sl.vn-cinema.eval-cinema .sl-past,
+.vn.sl.vn-cinema.eval-cinema[data-eval-phase="result"] .sl-reading { display: none; }
+
+/* VN 보조 조작을 하단 확인·대사 데이터에서 분리한다. */
+.vn.sl.vn-cinema.eval-cinema .sl-base .sl-controls {
+  inset: max(48px, calc(env(safe-area-inset-top) + 44px)) var(--eval-gutter) auto auto;
+  z-index: 3; display: flex; gap: 4px;
+}
+.vn.sl.vn-cinema.eval-cinema .sl-controls button {
+  min-height: 44px; min-width: 44px; padding: 0 7px; color: #fff;
+  background: #211832d9; border: 1px solid #fffc; border-radius: 12px;
+}
+.vn.sl.vn-cinema.eval-cinema .sl-controls :is(.vn-prev:disabled, [aria-pressed], .sl-progress) { display: none; }
+
+.eval-cinema .evs-intro { display: flex; justify-content: flex-end; min-height: 52px; }
+.eval-cinema .evs { position: relative; }
+.eval-cinema .evs-bar {
+  display: flex; align-items: center; gap: clamp(5px, 1vw, 14px);
+  min-height: var(--eval-bar); box-sizing: border-box; padding: 5px 7px 5px 10px;
+  border: 1px solid #fff; border-radius: 15px; background: var(--eval-surface); color: var(--eval-ink);
+}
+.eval-cinema .evs-summary { display: flex; align-items: center; gap: clamp(5px, 1.4vw, 14px); flex: 1 1 auto; min-width: 0; }
+.eval-cinema .evs-stamp {
+  flex: none; padding: 4px 8px; border: 1px solid currentColor; border-radius: 8px;
+  color: var(--t-accent, #6435ad); font-size: clamp(14px, 2.4vw, 24px); line-height: 1.1; white-space: nowrap;
+}
+.eval-cinema .evs-stamp.is-fail { color: var(--t-warn, #a53936); }
+.eval-cinema .evs-values { display: grid; row-gap: 1px; min-width: 0; font: 550 clamp(12px, 1.6vw, 16px)/1.33 var(--font-ko, sans-serif); }
+.eval-cinema .evs-values small { color: inherit; font-size: .94em; }
+.eval-cinema .evs-values b, .eval-cinema .evs-rows dd { font-variant-numeric: tabular-nums; }
+
+.eval-cinema .evs-primary, .eval-cinema .evs-secondary {
+  min-height: 44px; flex: none; padding: 0 clamp(7px, 1.45vw, 20px);
+  color: #fff; border: 1px solid transparent; border-radius: 11px; background: #6637b5;
+  font: 700 clamp(12px, 1.65vw, 17px)/1.2 var(--font-ko, sans-serif); white-space: nowrap;
+}
+.eval-cinema .evs-primary span { margin-inline-start: 4px; }
+.eval-cinema .evs-secondary { color: var(--eval-ink); border-color: #d7c8ed; background: #fffc; }
+.eval-cinema .evs-primary:hover { background: #512b90; }
+.eval-cinema .evs-secondary:hover { background: #efe4ff; }
+.eval-cinema .evs-primary:focus-visible, .eval-cinema .evs-secondary:focus-visible {
+  outline: 2px solid #3f1c7a; outline-offset: 2px;
+}
+
+.eval-cinema .evs-details {
+  position: absolute; inset: auto 0 calc(100% + 7px); z-index: 2;
+  max-height: min(50dvh, 265px); overflow: auto; overscroll-behavior: contain;
+  padding: 9px clamp(12px, 2vw, 21px); border: 1px solid #fff; border-radius: 13px;
+  color: var(--eval-ink); background: #faf5ff; text-align: left; font-size: clamp(13px, 1.7vw, 17px);
+}
+.eval-cinema .evs-rows { display: grid; gap: 5px; margin: 0; }
+.eval-cinema .evs-rows > div { display: flex; justify-content: space-between; gap: 9px; padding: 3px 0; }
+.eval-cinema .evs-rows > div + div { border-top: 1px solid #e6dcf2; }
+.eval-cinema .evs-rows dd { margin: 0; text-align: right; font-weight: 700; }
+.eval-cinema .evs-ext { margin: 5px 0 0; }
+
+@media (max-width: 620px) {
+  .vn.sl.vn-cinema.eval-cinema { --eval-bar: 55px; }
+  .eval-cinema .evs-intro { min-height: 44px; }
+  .eval-cinema .evs-primary span { margin-inline-start: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eval-cinema, .eval-cinema .vn-choices, .eval-cinema .sl-world { animation: none; transition: none; }
+}
+
