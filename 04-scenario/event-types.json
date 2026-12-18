@@ -563,6 +563,7 @@
     "TASK/lesson_ext": "TRAINING-PROGRESS",
     "TASK/care_leave": "CRISIS-HEALTH",
     "TASK/care_dinner": "DAILY-FOOD",
+    "TASK/train_open":"TRAINING-PROGRESS",
     "TASK/train_solo": "TRAINING-PROGRESS",
     "TASK/train_joint": "TRAINING-PROGRESS",
     "TASK/train_team4": "TRAINING-PROGRESS",

@@ -146,6 +146,26 @@ for x in chat['memberArcs']['list']:
         paths=[{'step':str(i+1),'label':excerpt(z['status'])} for i,z in enumerate(x['stages'])],keys=x.get('keys'))
 for x in read('weekly-missions'):
     add('주간 미션','WEEK/'+x['id'],x['name'],data('weekly-missions'),core('weekly-missions'),x['category']+' · '+str(x.get('gate') or '선정 조건 확인'),'주간',follow=x['condition'],unit='미션')
+# 주간 블록 카드(week-blocks.ts ACTS · DEC-178)가 열리는 시기. 모르는 show 식은 맵을 멈춰 고치게 한다.
+wb=rules['weekBlocks']
+offer_acts=wb['offers']['value']['acts']
+blocks={}
+acts=(game/core('week-blocks')).read_text().split('export const ACTS')[1].split('\n];')[0]
+for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
+    show=re.search(r"show:(.*?),(?:lock|\n|build)",body)
+    if not show:continue
+    show=show.group(1).strip()
+    if m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
+    elif show=='()=>false':when='목록에서 숨김'
+    elif show=="(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid')":when='데뷔 후 · 중견 이상'
+    else:raise ValueError('주간 블록 show 식 확인 '+act+' '+show)
+    jobs=re.findall(r"'(\w+)','(\w+)'\)|task:'(\w+)',approach:'(\w+)'",body)
+    jobs=[(a or c,b or d) for a,b,c,d in jobs]
+    if act in offer_acts:jobs=[(offer_acts[act],'')]
+    for task,approach in jobs:
+        text='주간 블록 '+name+(f'({approach})' if approach else '')+' · '+when+(' · 들어온 제안으로 열림' if act in offer_acts else '')
+        blocks.setdefault(task,[]).append(text)
+assert set(offer_acts.values())<=set(blocks) and 'train_open' in blocks,blocks
 activity=read('activity')
 prep={t:(p['weeks'],kind) for p in activity['prepWeeks'] for kind in ['fixed','cards'] for t in p[kind]}
 for f in ['tasks','activity']:
@@ -156,6 +176,7 @@ for f in ['tasks','activity']:
             gate+=f" · 준비 {min(weeks)+1}~{max(weeks)+1}주차 "+('고정' if kind=='fixed' else '카드')
         elif f=='activity':p='활동기'
         elif k=='ext_fee':p='데뷔 후'
+        if k in blocks:gate+=' · '+' / '.join(blocks[k])
         add('업무','TASK/'+k,x['name'],data(f),core('activity' if f=='activity' else 'tasks'),gate,p,paths=options(x.get('approaches',[])),unit='업무',**subset(x,'minutes arity skill apt nocheck'))
 for x in read('studio-scenes'):
     add('개인 연습','STUDIO/'+x['id'],x['mode']+' · 개인 연습',data('studio-scenes'),core('studio-scenes'),'개인 연습 및 재회 원고',cast=[x['id']],paths=[k for k in ['ask','lesson','talk','later','returnScene'] if x.get(k)])
@@ -341,6 +362,23 @@ for r in rows:
     r.update(type=primary,subtype=code)
 print({t:sum(r['type']==t for r in rows) for t in types})
 db=dict(version=3,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+# 검토 중인 원고와 확정된 편성은 실플레이 원본 수에 합산하지 않는다.
+plan=json.loads((base/'bond-plan.json').read_text(),object_pairs_hook=unique_keys)
+for key,item in plan.items():
+    if key!='B16-P': assert item['type'].removeprefix('BOND-') in types['BOND']['subtypes']
+    if 'requires' in item: assert item['requires'] in plan
+assert plan['B17']['routes'].keys()==plan['B18']['routes'].keys()=={'T01','T02','T03','T20'}
+for member,route in plan['B17']['routes'].items():
+    assert member in index[route['from']]['cast']
+b16=plan['B16']
+assert b16['branches'].keys()==plan['B16-P']['choices'].keys()
+for choice,v in b16['branches'].items():
+    assert v['cg']==('water' if choice=='water' else 'drinks')
+    assert (game/'public'/b16['art'][v['cg']]).is_file()
+db['bondPlan']=plan
+sys.dont_write_bytecode = True
+from cg_index import inventory
+db['cg'] = inventory(game, index)
 raw=(dump({k:v for k,v in db.items() if k!='live'})[:-1]+',\n"live":[\n'+',\n'.join(map(dump,rows))+'\n]}').replace('</','<\\/')
 template=(base/'event-map-view.html.in').read_text().rstrip()
 assert template.count('DATAHERE')==1
