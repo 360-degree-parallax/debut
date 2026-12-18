@@ -61,7 +61,7 @@ const shellPages: Record<string, string> = {
 };
 
 export function topReportDialog(root: ParentNode = document): HTMLDialogElement | undefined {
-  // Native dialogs close the rest of the document to pointer and keyboard input.
+  // A native dialog confines pointer and keyboard input to its own layer.
   // Mount the quiet trigger within the most recently opened native top layer.
   return Array.from(root.querySelectorAll<HTMLDialogElement>('dialog[open]:not(.feedback-sheet)')).reverse()
     .find(d => d.getClientRects().length > 0 && !d.closest('[hidden]'));
