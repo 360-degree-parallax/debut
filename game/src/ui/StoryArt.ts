@@ -59,7 +59,7 @@ export function birthdayPhoto(s:GameState,msg?:GameState['inbox'][number]){
 export function evaluationCut(ids:string[],debut:boolean,pass:boolean,clearPass:boolean){
   if(!firstTeam(ids))return;
   if(debut)return pass?undefined:'delay';
-  return pass?(clearPass?'monthly-great':'monthly-pass'):'monthly-retry';
+  return pass?(clearPass?'monthly-great':'monthly-close-pass'):'monthly-retry';
 }
 // DAY 3 재촬영, 첫 합동 연습 사진첩, HOME에서 공유하는 승인 원화.
 export const PRACTICE_GROUP_VN_ART=storyPath('w1-10-vn');
