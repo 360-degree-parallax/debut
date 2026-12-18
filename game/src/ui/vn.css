@@ -480,3 +480,15 @@
   .vn.sl.vn-cinema .sl-base:has(.choices li:nth-child(3)) .sl-world:has(.sl-fig:only-child){translate:17% 0}
 }
 }
+
+/* DAY 1 퇴근의 단독 LINK 이동은 선택지 열을 다 채우지 않는다. */
+@media (min-width:768px), (orientation:landscape) {
+  .vn.sl.vn-cinema[data-scene="d1.leave"] .sl-base .vn-choices .fw-acts li:only-child .choice.fw-go {
+    width:min(100%,14rem);min-height:44px;flex-direction:row;align-items:center;justify-content:space-between;
+    padding:6px clamp(14px,2.6vw,48px);gap:8px;
+  }
+  .vn.sl.vn-cinema[data-scene="d1.leave"] .vn-choices .fw-acts li:only-child .choice.fw-go .c-body {text-align:left}
+  .vn.sl.vn-cinema[data-scene="d1.leave"] .vn-choices .fw-acts li:only-child .choice.fw-go::before {
+    position:static;order:1;flex:none;transform:rotate(45deg);
+  }
+}
