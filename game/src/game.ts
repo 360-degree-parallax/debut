@@ -382,7 +382,11 @@ export const act = logged({
       const w = st.studio;
       // 같은 주에 이어 가면(사건 · 연락에 답한 뒤, 이미 결과 카드를 본 뒤에도) 한 주 기록으로 이어 붙임 — 카드는 늘 이번 주 합계
       const old = w?.runLog, prev = old && Math.floor(old.from / 7) === Math.floor(from / 7) && old.from <= from ? old : undefined;
-      if (w && (r.days > 0 || (prev && !prev.seen))) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      // 첫날 중간에 멈추면 아직 넘어간 날은 0일이다. 진행 기록이 있어야 LINK 뒤 자동 재개가 되고,
+      // 첫날 업무·비용 이전의 스냅샷도 주간 결과 카드에 그대로 남는다.
+      const firstDayPause = from === 0 && !!st.firstWeek08?.free && !!w?.plan &&
+        (st.phase === 'running' || st.phase === 'night') && (r.stop === 'choice' || r.stop === 'event');
+      if (w && (r.days > 0 || (prev && !prev.seen) || firstDayPause)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
       return r;
     },
     /** 주간 결과 카드를 봄. 그 기간 업무 결과도 본 것으로 둬서 하루 단위 결과 카드가 다시 뜨지 않게 함 */

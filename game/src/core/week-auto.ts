@@ -17,6 +17,8 @@ import {preflight} from './preflight';
 import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay} from './studio';
 import {personalDay} from './week-plan';
 import {weekendInvite} from './weekend';
+import {firstContact} from './tutorial-b';
+import {tutPick} from './tutscene';
 
 export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit';
 export interface AutoHooks{
@@ -36,6 +38,9 @@ export function snap(st:GameState):Snap{
 export function needsChoice(st:GameState,R?:Rules){
   if(R&&weekendInvite(st,R))return 'invite'; // 금요일 아침 주말 약속 제안: 답하기 전에는 금요일을 시작하지 않는다
   if(morningKinds(st,true).length)return 'morning';
+  // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
+  if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
+     (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'))return 'scene';
   if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
   if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
   return '';
@@ -60,7 +65,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
       if(st.phase==='running')return {stop:pendingCheckIn(st)?'choice':'event',days};
     }
     if(st.phase==='night'){
-      if(needsChoice(st))return {stop:'choice',days};
+      if(needsChoice(st,R))return {stop:'choice',days};
       const before=st.day;
       if(!h.endDay(st)||st.day===before)return {stop:'vigor',days};
       days++;
