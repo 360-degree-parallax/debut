@@ -1,6 +1,6 @@
 import { ChipBtn,ChoiceComposer } from './LinkReply';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
-import { nightFrame, nightProgress, useLinkLines, weekendLines } from './first-night';
+import { firstNightContacts, nightFrame, nightProgress, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
 import { LinkPhoto } from './LinkPhoto';
@@ -110,6 +110,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
   const introRoom=intro?.id==='d1.group'?'group':'T20';
   const introOpen=!!intro&&closedIntro!==intro.id;
+  const introSidebar=intro?.id==='d1.dm'&&tab==='chats';
   const session=s.opening??s;
   const savedIntro=nightProgress.get(session);
   const introCount=savedIntro?.scene===intro?.id?savedIntro?.count??0:0;
@@ -143,14 +144,14 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const split = wide && tab !== 'gallery';
   const list = (
     <LinkList s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
-      groupLock={groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
+      groupLock={!intro && groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'
     ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
-    <section class={`phone pane pane-chat chat${split ? ' lk-wide' : tab==='gallery' ? ' lk-album' : ''}`}>
+    <section class={`phone pane pane-chat chat${split ? ' lk-wide' : tab==='gallery' ? ' lk-album' : ''}${introSidebar?' lk-first-contact':''}`}>
       <div class="chat-top">
         <h2>LINK</h2>
         {tab!=='gallery' && <LinkTickets s={s}/>}
@@ -158,6 +159,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
         <div class="lk-listpane">
+        {introSidebar&&<h3 class="lk-intro-heading">대화 중 <small>첫날 밤</small></h3>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && !intro && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
@@ -167,6 +169,12 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
         </p>
       )}
         {list}
+        {introSidebar&&frame&&<section class="lk-intro-contacts" aria-label="대화에서 받은 연락처">
+          <h3>받은 연락처</h3>
+          {firstNightContacts(frame).length===0?<p>대화에서 받은 연락처가 여기에 보여요.</p>:
+            <ul>{firstNightContacts(frame).map(id=><li key={id}><Pfp link who={id} size={28}/><b>{roomName(s,id)}</b>{id==='T20'&&<small>연락처 추가됨</small>}</li>)}</ul>}
+          <small>첫 개인 메시지가 끝나면 단체 톡이 이어져요.</small>
+        </section>}
         </div>
         {split && <div class="lk-detail" data-lk-detail>{detail}</div>}
       </div>

@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {newStoryGame,R} from '../src/game';
 import {tutScene,tutView} from '../src/core/tutscene';
-import {firstDmDelay,nightFrame} from '../src/ui/first-night';
+import {firstDmDelay,firstNightContacts,nightFrame} from '../src/ui/first-night';
 
 const view=(id:string)=>tutView(newStoryGame(123),R,tutScene(id)!);
 
@@ -51,4 +51,12 @@ it('첫 개인톡만 자동, 답장 선택과 종료에서는 멈추며 입력 �
   expect(firstDmDelay(dm,dm.lines.length+1,true)).toBeGreaterThan(0);
   expect(firstDmDelay(dm,end,true)).toBeNull();
   expect(firstDmDelay(view('d1.group'),1,true)).toBeNull();
+});
+
+it('첫 LINK 왼쪽에는 이미 읽은 실제 연락처만 뜬다',()=>{
+ const dm=view('d1.dm');
+ const wrong=dm.lines.findIndex(l=>l.text==='연락처 · ㅗ승재형ㅗ');
+ expect(firstNightContacts(nightFrame(dm,3))).toHaveLength(0);
+ expect(firstNightContacts(nightFrame(dm,wrong+1))).toEqual(['T20','T02','T03']);
+ expect(firstNightContacts(nightFrame(dm,dm.lines.length))).toEqual(['T20','T02','T03','T01']);
 });

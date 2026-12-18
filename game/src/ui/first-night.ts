@@ -16,6 +16,14 @@ export function nightFrame(v: TutView, count: number) {
   return { shown, title, answer, incoming, pending, last: !pending };
 }
 
+// 초대 전 멤버와 정정되기 전 연락처를 먼저 보여 주지 않는다.
+export function firstNightContacts(frame: ReturnType<typeof nightFrame>): string[] {
+  if(frame.title!=='안준희')return [];
+  const sent=new Set(frame.shown.filter(l=>l.who==='T20').map(l=>l.text));
+  return ['T20',...([['태건이형','T02'],['도하형','T03'],['승재형','T01']] as const)
+    .filter(([label])=>sent.has('연락처 · '+label)).map(([,id])=>id)];
+}
+
 // 한 문장씩 드러내되 긴 기다림을 피한다. 연락처 연달아 보내기와 삭제 개그는 짧은 호흡을 쓴다.
 export function firstDmDelay(v: TutView, count: number, showTyping: boolean): number | null {
   if (v.id !== 'd1.dm') return null;
