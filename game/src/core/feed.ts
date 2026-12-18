@@ -270,7 +270,7 @@ export function feedOnTask(st: GameState, R: Rules, r: TaskResult): void {
   const extra = { 업무: r.def.name };
   const src: FeedSrc = { kind: 'task', id: r.event.id, label: r.def.name }; // 실제 근원(후속 기록 sourceEventId와 같은 id)
   if (id === 'sched_rest' || id.startsWith('rest')) { addSignal(st, R, 'rest', [], null, extra, src); return; }
-  if (id === 'train_team4' && (g === 'great' || g === 'success')) { feedTeam(st, R, who, extra, src); return; } // 네 명 합동 연습 팀 반응(DEC-119)
+  if ((id === 'train_team4' || id === 'train_open') && (g === 'great' || g === 'success')) { feedTeam(st, R, who, extra, src); return; } // 네 명 합동 연습 · 공개 연습(DEC-178) 팀 반응(DEC-119)
   if ((id === 'rel_meal' || id === 'train_joint') && (g === 'great' || g === 'success') && who.length === 2) { addSignal(st, R, 'combi', who, null, extra, src); return; }
   if (id === 'rel_mediate' && (g === 'fail' || g === 'botch') && who.length === 2) { addSignal(st, R, 'crack', who, null, extra, src); return; }
   const pub = PUBLIC_AREAS.has(r.def.area) || VARIETY.has(id);

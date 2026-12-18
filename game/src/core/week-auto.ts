@@ -40,9 +40,8 @@ export function needsChoice(st:GameState,R?:Rules){
   if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
   return '';
 }
-/** 이번 주가 자동 진행 대상인가: 첫 주 안내(DAY 1~7)가 끝났고 · 평일 계획을 확정했고 · 평일이다. */
+/** 이번 주가 자동 진행 대상인가: 평일 계획을 확정했고 · 평일이다. 첫 주도 같다(DEC-178 — 첫 주 안내가 없어져 첫 주도 확정하면 금요일까지 이어 감, 사용자 2026-12-17). */
 export function autoReason(st:GameState,R:Rules):AutoStop|''{
-  if(st.day<7&&!st.firstWeek08?.free)return 'tutorial';
   if(firstWeekend(st)||personalDay(st)||studioDay(st)>=5)return 'weekend';
   const w=st.studio;
   if(!w||w.week!==Math.floor(st.day/7)||!w.plan)return 'unconfirmed';

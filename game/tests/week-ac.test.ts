@@ -116,7 +116,7 @@ for(const [task,arity] of [['train_variety',1],['pr_fan',1],['care_talk',1],['sc
 }
 it('제안 중복과 해금되지 않은 방식은 거절한다',()=>{
  const s=setup(),w=draft(s,R);
- const job={task:'pr_fan',approach:'live',members:[s.members[0]!.id]};
+ const job={task:'pr_fan',approach:'concept',members:[s.members[0]!.id]}; // 자유 라이브(live)는 DEC-178부터 주간 기본, 질문 골라 주기(qna)는 DEC-177로 삭제, 영상 편지(letter)는 기본 → 아직 안 열린 콘셉트(concept)
  expect(arrange(s,w,R,[0],job.members[0]!,job).error).toBeTruthy();
  expect(arrange(s,w,R,[0,5],job.members[0]!,{...job,card:'sample'}).error).toContain('오늘 한 칸');
  expect(scheduleOptions({...s,day:0},0,R).some(x=>!x.card&&x.task==='pr_fan')).toBe(false);

@@ -835,7 +835,7 @@ describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하�
     expect(v.lines.map((l) => l.text)).toEqual(['오늘도 오셨네요?', '왜, 안 올까 봐?', '아뇨. 그럼 잠깐 저 좀 봐 주세요.']);
     // 정상으로 통화를 마친 판에는 이 장면이 없다
     const seen2: Record<string, string[]> = {};
-    const st2 = toDay7(o, seen2, 'time', undefined, 8); // 시드 8: 이 시드에서 통화가 열림(시드 민감, 2026-12-14)
+    const st2 = toDay7(o, seen2, 'time', undefined, 9); // 시드 9: 이 시드에서 통화가 열림(시드 민감, 2026-12-14 시드 8 → 2026-12-17 블록 제안 수명 변경으로 9)
     drain(st2, 'night', o, seen2);
     expect(seen2['d7.call']?.length).toBeGreaterThan(0);
     next(st2);

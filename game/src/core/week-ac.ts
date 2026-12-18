@@ -4,7 +4,7 @@ import type {Rules} from './config';
 import {bundle,dayJobs,jobName,timetable,replaceJob,type Half} from './week-grid';
 import {project} from './plan-tools';
 import {editCost} from './week-plan';
-import {programsFor} from './hand';
+import {blockOfferTask,programsFor} from './hand';
 import {taskDef,approachOpen} from './tasks';
 import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,rest,routine,type StudioState,type Job} from './studio';
 
@@ -19,7 +19,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(!!job.card||!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','song_rehearsal','rest_out'].includes(job.task)||
+    !!job&&(job.card?!blockOfferTask(R,job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -84,7 +84,8 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:stri
   if(keys.length!==1||board(s,w,R).some(c=>c.key!==keys[0]&&c.job?.ending&&sameAir(c.job.ending,e)))
     return fail('같은 방송에는 한 번만 준비할 수 있어요.');
  }
- if(typeof choice!=='string'&&choice.card&&(keys.length!==1||keys[0]!%5!==s.day%7))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
+ // 제안 카드는 한 칸에만. 보통은 오늘 칸만, 블록용 제안(DEC-178)은 이번 주 남은 날 칸에도 넣을 수 있다.
+ if(typeof choice!=='string'&&choice.card&&(keys.length!==1||(blockOfferTask(R,choice.task)?keys[0]!%5<s.day%7:keys[0]!%5!==s.day%7)))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
  for(const cell of board(s,w,R)){
   const {day,half,job,label}=cell;
   if(!keys.includes(cell.key))continue;
@@ -98,6 +99,13 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:stri
   edits.push(label+'　'+from+' → '+to);
  }
  if(!edits.length)return fail(skipped[0]??'시간대를 골라 주세요.');
+ // 같은 제안을 이번 주 두 날에 넣지 않는다(실행하는 날 손패에서 빠지므로 둘째 날은 막힘).
+ const seen=new Set<string>();
+ for(let day=s.day%7;day<5;day++)for(const j of dayJobs(next,day)){
+  if(!j.card)continue;
+  if(seen.has(j.card))return fail(R.weekBlocks.text.offerUsed);
+  seen.add(j.card);
+ }
  const c=editCost(s,w,next,R);
  if(c.error)return fail(c.error);
  let cash=s.company.balance-c.fee;

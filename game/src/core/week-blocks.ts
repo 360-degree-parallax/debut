@@ -7,7 +7,9 @@ import type {Rules} from './config';
 import {SKILL_LABEL} from './labels';
 import {won} from './ledger';
 import {taskDef,approachOf,approachOpen,approachLock} from './tasks';
-import {programsFor} from './hand';
+import {blockOfferTask,programsFor} from './hand';
+import {debutedNow} from './life';
+import {tierAtLeast} from './recognition-state';
 import {project} from './plan-tools';
 import {arrange,board} from './week-ac';
 import {bundle,dayJobs} from './week-grid';
@@ -62,6 +64,8 @@ export interface BlockAct{
   /** 이 칸에 들어갈 일. null이면 이 활동은 지금 고를 수 없음(lock이 이유) */
   build:(c:Ctx)=>Job|null;
   lock?:(s:GameState,R:Rules,day:number)=>string;
+  /** 블록 목록에 보이는가(DEC-178: 열릴 시기에만 보임). 없으면 늘 보임 */
+  show?:(s:GameState,R:Rules)=>boolean;
 }
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
   const [main,...rest]=s.members.map(m=>f(m.id));
@@ -78,6 +82,12 @@ const programLock=(task:string)=>(s:GameState,R:Rules,day:number)=>{
   const p=programsFor(t,R).find(x=>x.task===task);
   if(!p)return R.weekBlocks.text.closed;
   return p.why==='money'?R.weekBlocks.text.money:p.why==='limit'?R.weekBlocks.text.limit:p.why==='member'?R.weekBlocks.text.member:'';
+};
+const fromDay=(k:keyof Rules['weekBlocks']['fromDay'])=>(s:GameState,R:Rules)=>s.day>=R.weekBlocks.fromDay[k];
+/** 블록 첫날(요일 번호)에 쓸 수 있는 제안이 손패에 있는가(DEC-178). 이미 다른 날에 넣었는지는 assignBlock이 본다. */
+const offerLock=(id:string)=>(s:GameState,R:Rules,day:number)=>{
+  const task=R.weekBlocks.offers.acts[id],abs=s.day-s.day%7+day;
+  return proposals(s,R).some(o=>o.job.task===task&&s.day+o.days>=abs)?'':R.weekBlocks.text.offer;
 };
 /** 시안 순서(왼쪽부터). 기존 판정에 없는 효과는 문구로 약속하지 않는다 — 연결할 일이 없는 카드는 이유와 함께 잠근다. */
 export const ACTS:BlockAct[]=[
@@ -103,12 +113,16 @@ export const ACTS:BlockAct[]=[
   {id:'rehearsal',cat:1,name:'무대 리허설',art:'activity-cards/T09.webp',lock:(s,R,day)=>proposals(project(s,day,R),R).some(x=>x.job.task==='song_rehearsal')?'':R.weekBlocks.text.song,build:({s})=>four(s,'song_rehearsal','order')},
   {id:'letter',cat:2,name:'자체 콘텐츠',art:'activity-cards/C01.webp',build:({s})=>each(s,id=>({task:'pr_fan',approach:'letter',members:[id]}))},
   {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id]}))},
-  {id:'photo',cat:2,name:'화보 촬영',art:'activity-cards/C03.webp',lock:(_s,R)=>R.weekBlocks.text.card,build:()=>null},
-  {id:'fanlive',cat:2,name:'라이브 방송',art:'activity-cards/C04.webp',lock:(_s,R)=>R.weekBlocks.text.card,build:()=>null},
-  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/E01.webp',lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
-  {id:'audition',cat:3,name:'외부 오디션',art:'activity-cards/E02.webp',lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
-  {id:'model',cat:3,name:'모델 지원',art:'activity-cards/E03.webp',lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
-  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/E04.webp',lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
+  // DEC-178: 제안으로 여는 카드(화보 · 방송국 동행 · 광고 촬영)는 build가 null — 들어온 제안을 assignBlock이 블록 첫 칸에 넣는다.
+  {id:'photo',cat:2,name:'화보 촬영',art:'activity-cards/C03.webp',show:fromDay('offer'),lock:offerLock('photo'),build:()=>null},
+  {id:'fanlive',cat:2,name:'라이브 방송',art:'activity-cards/C04.webp',show:fromDay('fanlive'),
+    build:({s})=>each(s,id=>({task:'pr_fan',approach:'live',members:[id]}))},
+  // 버스킹은 연결할 업무가 없어 목록에서 뺀다(DEC-178). 그림 · id는 남겨 둔다.
+  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/E01.webp',show:()=>false,lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
+  {id:'escort',cat:3,name:'방송국 동행',art:'activity-cards/E02.webp',show:fromDay('offer'),lock:offerLock('escort'),build:()=>null},
+  {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/E03.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
+  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/E04.webp',show:fromDay('open'),
+    lock:(s,R)=>s.day>=R.weekBlocks.fromDay.open?'':R.weekBlocks.text.closed,build:({s})=>four(s,'train_open','open')},
   {id:'dorm',cat:4,name:'숙소 휴식',art:'activity-cards/H04.webp',build:()=>rest()},
   {id:'free',cat:4,name:'자유 시간',art:'activity-cards/H05.webp',build:({s})=>each(s,id=>({task:'sched_rest',approach:'half',members:[id]}))},
   {id:'dinner',cat:4,name:'단체 회식',art:'activity-cards/H03.webp',lock:programLock('care_dinner'),build:()=>all('care_dinner','team')},
@@ -119,6 +133,10 @@ export const actOf=(id:string)=>ACTS.find(a=>a.id===id);
 /** 칸의 일에서 어떤 블록 활동인지 거꾸로 찾는다(화면 표시용). 못 찾으면 ''. */
 export function actFor(s:GameState,R:Rules,j?:Job):string{
   if(!j)return '';
+  if(j.card){
+    const id=Object.entries(R.weekBlocks.offers.acts).find(([,t])=>t===j.task)?.[0];
+    return id??'';
+  }
   const focus=practiceFocus(s,R);
   const jobs=bundle(j);
   if(j.task==='lesson_ext')return 'lesson';
@@ -175,6 +193,9 @@ export function blockView(s:GameState,w:StudioState,R:Rules,b:number):BlockView{
   const cells=blockCells(s,w,R,b);
   const open=cells.filter(c=>!c.past);
   const acts=[...new Set(open.map(c=>actFor(s,R,c.job)))];
+  // DEC-178: 제안 한 칸 + 나머지 각자 연습 블록은 그 제안 활동 하나로 보인다.
+  const offer=open.find(c=>c.job?.card&&blockOfferTask(R,c.job.task));
+  if(offer)return {index:b,label:BLOCKS[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false};
   const first=open.find(c=>c.job)??cells.find(c=>c.job);
   return {index:b,label:BLOCKS[b]!.label,act:acts.length===1?acts[0]!:acts.find(Boolean)??'',job:first?.job,
     fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:acts.filter(Boolean).length>1};
@@ -191,6 +212,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   const lockText=act.lock?.(s,R,cells[0]!.day)??'';
   if(lockText)return {next:w,error:lockText,skipped:[]};
   const focus=practiceFocus(s,R);
+  if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);
   let next=w;const skipped:string[]=[];let nth=0,changed=0;
   const days=[...new Set(cells.map(c=>c.day))];
   for(const day of days){
@@ -212,14 +234,50 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   if(!changed&&!cells.some(c=>!c.fixed))return {next:w,error:R.weekBlocks.text.fixed,skipped};
   return {next,error:'',skipped};
 }
+/**
+ * DEC-178 제안 블록: 들어온 제안(시한이 가장 가까운 것부터)을 블록에서 쓸 수 있는 첫 칸에 넣고, 나머지 칸은 각자 연습.
+ * 같은 제안이 이번 주 다른 날에 이미 들어 있으면 그 제안은 건너뛴다.
+ */
+function assignOffer(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof blockCells>,task:string,focus:Record<string,Focus>):{next:StudioState;error:string;skipped:string[]}{
+  const skipped:string[]=[];
+  const keys=new Set(cells.map(c=>c.key));
+  const elsewhere=new Set(board(s,w,R).filter(c=>!keys.has(c.key)&&c.job?.card).map(c=>c.job!.card!));
+  const offers=proposals(s,R).filter(o=>o.job.task===task).sort((a,b)=>a.days-b.days);
+  if(!offers.length)return {next:w,error:R.weekBlocks.text.offer,skipped};
+  const usable=offers.filter(o=>!elsewhere.has(o.job.card!));
+  if(!usable.length)return {next:w,error:R.weekBlocks.text.offerUsed,skipped};
+  const base=s.day-s.day%7,free=cells.filter(c=>!c.fixed);
+  for(const c of cells)if(c.fixed)skipped.push(c.label+' 고정');
+  if(!free.length)return {next:w,error:R.weekBlocks.text.fixed,skipped};
+  let last='';
+  for(const o of usable){
+    const slot=free.find(c=>base+c.day<=s.day+o.days);
+    if(!slot){last=R.weekBlocks.text.offer;continue}
+    let next=w;
+    // 먼저 나머지 칸을 각자 연습으로 채우고(이전 활동을 비움), 마지막에 제안을 넣는다.
+    let error='';
+    for(const c of free){
+      if(c===slot)continue;
+      const r=arrange(s,next,R,[c.key],'all',each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))!,false);
+      if(r.error){if(r.skipped.some(x=>x.endsWith('동일')))continue;error=r.error;break}
+      next=r.next;
+    }
+    if(error){last=error;continue}
+    const r=arrange(s,next,R,[slot.key],'all',o.job,false);
+    if(r.error&&!r.skipped.some(x=>x.endsWith('동일'))){last=r.error;continue}
+    return {next:r.error?next:r.next,error:'',skipped};
+  }
+  return {next:w,error:last||R.weekBlocks.text.offer,skipped};
+}
 /** 활동별로 지금 이 블록에 넣을 수 있는지와 실제 효과(편성만 해 보고 저장 · 시간 · 보상은 없음). */
 export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number){
   const focus=practiceFocus(s,R);
   const cells=blockCells(s,w,R,b).filter(c=>!c.past);
   const day=cells[0]?.day??BLOCKS[b]!.days[0];
-  return ACTS.map(a=>{
+  return ACTS.filter(a=>!a.show||a.show(s,R)).map(a=>{
     const r=assignBlock(s,w,R,b,a.id);
-    const job=a.build({s,R,day,half:'am',focus,nth:0});
+    const task=R.weekBlocks.offers.acts[a.id];
+    const job=a.build({s,R,day,half:'am',focus,nth:0})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
     const days=new Set(cells.filter(c=>!c.fixed).map(c=>c.day)).size;
     const e=effectOf(s,R,job);
     return {act:a,error:r.error,job,...e,days};

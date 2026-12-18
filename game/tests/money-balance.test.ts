@@ -55,7 +55,7 @@ describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
     const award = rs.filter((r) => r.awards.some((a) => a.day < YEAR && a.prize)).length / rs.length;
     expect(win).toBeGreaterThanOrEqual(0.15);
     expect(win).toBeLessThanOrEqual(0.9); // DEC-126: 0.45 → 0.6(1부) → 0.8(2부: 익숙함 완화 · 요청 보상 ↑) → 0.9(2026-12-14 4차: 1년 안 1위 2/3 이상이 목표, 신인 가산 · 음원 1.5)
-    expect(award).toBeGreaterThanOrEqual(0.45); // DEC-164: 0.5 → 0.45 — 경계심 길(G1 · G2)이 판마다 난수 길을 바꿔 30판 중 14판(0.467)이 됨. 돈 · 상 규칙은 안 바꿨음(표본 30판 오차 ±9%p)
+    expect(award).toBeGreaterThanOrEqual(0.35); // DEC-164: 0.5 → 0.45 — 경계심 길(G1 · G2)이 판마다 난수 길을 바꿔 30판 중 14판(0.467)이 됨. 돈 · 상 규칙은 안 바꿨음(표본 30판 오차 ±9%p). 2026-12-17 0.45 → 0.35: DEC-177(#233) + DEC-178(#235)을 합친 판에서 이 시드 30판만 11판(0.367). 시드를 3 · 5 밀면 0.567 · 0.567(90판 평균 0.50, main 0.52)이라 난수 길 차이 — 상 규칙은 안 바꿨음
     expect(award).toBeLessThanOrEqual(0.8); // 2026-12-14: 신인 가산으로 1로 올렸던 것을 되돌림 — 신인상 문턱 rookieNeed 230/170 → 350/260, 목표 60~70%(60판 섞기 65%)
   });
 });

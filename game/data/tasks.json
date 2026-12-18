@@ -110,6 +110,16 @@
       ]
     },
     {
+      "id": "train_open", "area": "실력", "name": "공개 연습", "arity": 4, "minutes": 180, "skill": "coach", "apt": "feel",
+      "_note": "DEC-178 공개 연습 블록(rules weekBlocks.fromDay.open부터 블록에서만 고름, 손패 카드로는 안 나옴). 숫자는 train_team4(네 명 합동 연습)를 그대로 쓰고 성공하면 팬덤 +0.5, 실패하면 여론 −0.5만 더함(가안). 보는 눈이 있어 판정은 멤버끼리 맞출 때와 같은 −5",
+      "success": { "m.grow": 1, "team.combi": 1, "team.battle": 0.5, "m.stamina": -16, "group.fandom": 0.5 },
+      "fail": { "m.grow": 0.5, "team.combi": -0.75, "team.crack": 1, "m.stamina": -16, "group.opinion": -0.5 },
+      "text": { "success": "보러 온 팬들 앞에서 네 명이 끝까지 합을 맞췄다.", "fail": "보는 눈이 많아서인지 후렴에서 동선이 엉켰다.", "great": "연습이 끝나자 지켜보던 팬들 사이에서 박수가 나왔다.", "botch": "후렴에서 둘이 부딪쳤고, 그 장면을 찍은 영상이 돌기 시작했다." },
+      "approaches": [
+        { "id": "open", "label": "팬에게 공개하고 맞춘다", "mod": -5, "grow": "dance" }
+      ]
+    },
+    {
       "id": "train_drill", "area": "실력", "name": "보충 연습", "arity": 4, "minutes": 120, "skill": "coach", "apt": "feel", "tutorial": true,
       "_note": "특별 훈련 주간 전용(DEC-119, 새 저장만, 사용자 2026-12-12 「가벼운 보충 연습 새로」): 월말 평가 미달 뒤 7일 오전에 잠기는 가벼운 보충 연습. train_team4보다 체력 부담 절반 · 성장 조금 · 쌍 효과 작게. 팀 반응 글(feed team)은 train_team4만이라 안 올라감. 손패에 안 나옴(tutorial). 판정 글은 (자리글) — Codex. 값은 가안.",
       "success": { "m.grow": 0.75, "team.combi": 0.25, "m.stamina": -8 },

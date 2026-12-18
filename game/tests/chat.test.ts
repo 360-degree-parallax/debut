@@ -114,7 +114,7 @@ describe('하루 몫 · 겹침 막기', () => {
         expect(junk).toBeLessThanOrEqual(X.junkPerDay[1]);
       }
     }
-    expect(full / days).toBeGreaterThanOrEqual(0.7); // 대부분 몫을 채움(멤버가 적어 후보가 모자란 날만 예외). DEC-162 같은 틀 14일 쉼으로 초반 후보가 줄어 0.75 → 0.7
+    expect(full / days).toBeGreaterThanOrEqual(0.65); // 대부분 몫을 채움(멤버가 적어 후보가 모자란 날만 예외). DEC-162 같은 틀 14일 쉼으로 초반 후보가 줄어 0.75 → 0.7. DEC-178 블록 제안 카드 수명이 늘며 난수 흐름이 바뀌어 시드 1~5가 0.68로 경계에 걸림(시드 1~40 평균 0.72, 바꾸기 전 0.70) → 0.65
   });
   it('같은 틀은 templateRest(14)일 쉼 · 한 멤버가 같은 주제를 이틀 연속 꺼내지 않음', () => {
     for (const seed of [11, 12, 13]) {

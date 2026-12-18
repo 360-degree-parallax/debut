@@ -94,7 +94,7 @@ function BlockPicker({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioSt
       </div>
     </section>
     <section class="wb-list">
-      <div class="wb-tabs" role="tablist">{BLOCK_CATS.map((c,i)=><button role="tab" aria-selected={cat===i} onClick={()=>{setCat(i);const f=options.find(o=>o.act.cat===i&&!o.error)??options.find(o=>o.act.cat===i);if(f)choose(f.act.id)}}>{c}</button>)}</div>
+      <div class="wb-tabs" role="tablist">{BLOCK_CATS.map((c,i)=><button role="tab" aria-selected={cat===i} disabled={!options.some(o=>o.act.cat===i)} onClick={()=>{setCat(i);const f=options.find(o=>o.act.cat===i&&!o.error)??options.find(o=>o.act.cat===i);if(f)choose(f.act.id)}}>{c}</button>)}</div>
       {rows.map(o=><button key={o.act.id} class="wb-row" aria-pressed={chosen===o.act.id} onClick={()=>{setError('');choose(o.act.id)}}>
         <img alt="" src={portraitUrl(o.act.art,.33)}/><span><b>{o.act.name}</b><small>{o.error?'🔒 '+o.error:[o.gain,o.cost].filter(Boolean).join('　·　')}</small></span>
         <i aria-hidden="true">{chosen===o.act.id?'✓':''}</i></button>)}
