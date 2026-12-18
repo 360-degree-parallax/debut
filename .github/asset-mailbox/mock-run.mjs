@@ -65,9 +65,9 @@ export async function runMock({ log = () => {} } = {}) {
   const ev = (rev, seq, status, extra = {}) => ({ kind: 'event', job_id: 'job_mock_0001', revision: rev, seq, status, message: `${status} (모의)`, ...extra });
   const museInbox = async () => pending([{ issue: { ...fake.st.issues.get(260) }, comments: await agent.comments(260) }], { me: 'muse' });
 
-  // 1. 등록: 덱스 → 뮤즈 한 건. 같은 이슈에 클로드 앞 질문도 하나 섞는다.
+  // 1. 등록: 덱스 → 뮤즈 한 건. 같은 이슈에 듀(Claude) 앞 질문도 하나 섞는다.
   await say('codex', 'muse', 'codex-mock-r1', '연습실 배경 후보 부탁해요', job(1));
-  await say('codex', 'claude', 'codex-mock-q1', '클로드에게 묻는 질문 (뮤즈는 가져가면 안 됨)');
+  await say('codex', 'claude', 'codex-mock-q1', '듀에게 묻는 질문 (뮤즈는 가져가면 안 됨)');
   await relay('등록: 덱스 지시 → 뮤즈 확인 대기', () => row(...cur).includes('뮤즈 확인 대기') && row(...cur).includes('안 읽음') && firstLine().includes('뮤즈 1건'));
   // 2. 중복 재전송: 같은 job_id·revision을 다른 msg로 다시
   await say('codex', 'muse', 'codex-mock-r1-again', '혹시 못 받았을까 봐 다시', job(1));

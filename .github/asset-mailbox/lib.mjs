@@ -6,7 +6,8 @@ export const AGENTS = new Set(['claude', 'codex', 'muse']);
 export const BOT_LOGIN = 'github-actions[bot]';
 export const ROLLOVER_AT = 2400; // 이슈당 댓글 약 2,500개에서 더 못 단다는 보고가 있어 여유를 둔다
 export const NAMES = { claude: 'Claude', codex: 'Codex', muse: 'Muse', mailbox: 'Mailbox', all: 'All' };
-export const KO = { claude: '클로드', codex: '덱스', muse: '뮤즈', mutt: '무트 님' };
+export const KO = { claude: '듀', codex: '덱스', muse: '뮤즈', mutt: '무트 님' }; // 무트 님이 부르는 이름: 덱스 = Codex, 듀 = Claude, 뮤즈 = Muse
+const ALIAS = { claude: 'claude', '듀': 'claude', codex: 'codex', dex: 'codex', '덱스': 'codex', muse: 'muse', '뮤즈': 'muse', mailbox: 'mailbox', all: 'all', '모두': 'all' };
 // 각자 언제 우편함을 읽는지(사용자 결정 2026-12-18). 「세션이 열린 동안만」은 그 에이전트 작업이 열려 있을 때만 읽는다는 뜻.
 export const READS = { codex: '세션이 열린 동안만', muse: '세션이 열린 동안만', claude: '클라우드 예약 실행, 1시간마다' };
 const NEXT = { null: ['queued', 'blocked', 'failed'], queued: ['running', 'blocked', 'failed'], running: ['ready', 'blocked', 'failed'] };
@@ -15,10 +16,10 @@ const JOB_ID = /^job_[A-Za-z0-9_-]{4,64}$/;
 const SHA = /^[0-9a-f]{7,40}$/;
 const REF_KEYS = ['sha256', 'width', 'height', 'mime', 'bytes']; // 공개 이슈에는 파일 확인값만
 
-// 첫 줄 머리표: [Claude → Codex] / [Muse → Claude] / [Mailbox → Codex]
+// 첫 줄 머리표: [Claude → Codex] / [덱스 → 뮤즈] / [Mailbox → Codex]. 영어 · 한국어 이름 둘 다 읽는다.
 export function header(body) {
-  const m = /^\s*\[(Claude|Codex|Muse|Mailbox)\s*(?:→|->)\s*(Claude|Codex|Muse|All)\]/i.exec(String(body ?? ''));
-  return m ? { from: m[1].toLowerCase(), to: m[2].toLowerCase() } : null;
+  const m = /^\s*\[\s*(Claude|Codex|Dex|Muse|Mailbox|듀|덱스|뮤즈)\s*(?:→|->)\s*(Claude|Codex|Dex|Muse|All|듀|덱스|뮤즈|모두)\s*\]/i.exec(String(body ?? ''));
+  return m ? { from: ALIAS[m[1].toLowerCase()], to: ALIAS[m[2].toLowerCase()] } : null;
 }
 
 // ```asset-mailbox ... ``` 안의 JSON 하나씩. 깨진 블록은 오류로 돌려준다.
@@ -75,7 +76,7 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
     for (const b of blocks(c.body)) {
       if (!b.ok) { problems.push({ url, why: b.error }); continue; }
       const v = b.value;
-      const kind = v.kind ?? (v.status ? 'event' : v.brief ? 'job' : null);
+      const kind = v.kind === 'status' ? 'event' : v.kind ?? (v.status ? 'event' : v.brief ? 'job' : null); // 뮤즈가 실제로 kind:"status"로 보냄(#260) → 상태로 읽음
       const key = `${v.job_id}#${v.revision}`;
       if (!JOB_ID.test(String(v.job_id ?? '')) || !Number.isInteger(v.revision) || v.revision < 1) { problems.push({ url, why: 'job_id 또는 revision 형식이 맞지 않음' }); continue; }
       const j = jobs.get(key);
@@ -87,7 +88,9 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
         if (!requester) { problems.push({ url, why: '자기 자신에게 맡긴 작업은 받지 않음' }); continue; }
         const baseSha = text(v.base_sha, 40).toLowerCase();
         if (baseSha && !SHA.test(baseSha)) problems.push({ url, why: 'base_sha는 7~40자리 커밋 해시' });
-        jobs.set(key, { job_id: v.job_id, revision: v.revision, worker: v.worker, requested_by: requester, brief: text(v.brief, 200), base_sha: SHA.test(baseSha) ? baseSha : '', done: text(v.done ?? v.output_spec?.done, 200),
+        // 수정은 새 revision: 끝나지 않은 옛 revision은 「새 revision으로 교체」가 되고 담당은 새 것만 가져간다.
+        for (const old of jobs.values()) if (old.job_id === v.job_id && old.revision < v.revision && !old.canceled && !old.superseded && !['ready', 'blocked', 'failed'].includes(old.status)) Object.assign(old, { superseded: { by: v.revision, url, at: c.created_at }, updated_url: url, updated_at: c.created_at });
+        jobs.set(key, { job_id: v.job_id, revision: v.revision, worker: v.worker, requested_by: requester, mock: v.mock === true, brief: text(v.brief, 200), base_sha: SHA.test(baseSha) ? baseSha : '', done: text(v.done ?? v.output_spec?.done, 200),
           status: null, seq: 0, message: '', cause: '', next_action: '', artifact_refs: [], verified: null, canceled: null,
           request_url: url, posted_at: c.created_at, read_at: null, updated_url: url, updated_at: c.created_at });
         lastAt = c.created_at;
@@ -95,6 +98,7 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
       }
       if (!j) { problems.push({ url, why: `${key} 지시가 없는데 온 ${kind ?? '블록'}` }); continue; }
       if (j.canceled) { problems.push({ url, why: `${key}는 취소된 작업` }); continue; }
+      if (j.superseded && kind !== 'verify') { problems.push({ url, why: `${key}는 r${j.superseded.by}로 교체됨. 새 revision으로 보내요` }); continue; }
       if (kind === 'event') {
         const sk = `${key}#${v.seq}`;
         if (!Number.isInteger(v.seq) || v.seq < 1) { problems.push({ url, why: 'seq는 1 이상 정수' }); continue; }
@@ -111,7 +115,11 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
         // 뮤즈 결과 파일은 공개 이슈에 올리지 않는다. 요청한 쪽이 비공개 경로로 받은 파일을 열어 본 뒤에만 검토 가능.
         if (h.from === j.worker) { problems.push({ url, why: '파일 확인은 담당이 아닌 쪽이 남김' }); continue; }
         if (j.status !== 'ready' || v.seq !== j.seq) { problems.push({ url, why: `확인 기록의 seq ${v.seq}가 지금 ready seq ${j.seq}와 다름` }); continue; }
-        j.verified = { by: h.from, ok: v.ok === true, sha256: text(v.sha256, 64), note: text(v.note, 200), url, at: c.created_at };
+        // 확인값이 담당이 적은 sha256과 다르면 열었어도 검토 가능으로 올리지 않는다.
+        const want = j.artifact_refs.map((a) => a.sha256).filter(Boolean); const got = text(v.sha256, 64).toLowerCase();
+        const mismatch = v.ok === true && want.length > 0 && !want.includes(got);
+        if (mismatch) problems.push({ url, why: `${key} 파일 확인값(sha256)이 담당이 적은 값과 다름` });
+        j.verified = { by: h.from, ok: v.ok === true && !mismatch, sha256: got, note: mismatch ? '확인값(sha256)이 다름' : text(v.note, 200), url, at: c.created_at };
         Object.assign(j, { updated_url: url, updated_at: c.created_at });
         lastAt = c.created_at;
       } else if (kind === 'cancel') {
@@ -130,6 +138,7 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
 export function stage(j) {
   const w = j.worker;
   if (j.canceled) return { key: 'canceled', label: '취소됨', next: null };
+  if (j.superseded) return { key: 'superseded', label: `r${j.superseded.by}로 교체됨`, next: null };
   if (j.status === null) return { key: 'requested', label: `${KO[w]} 확인 대기`, next: w };
   if (j.status === 'queued') return { key: 'queued', label: '접수됨, 제작 대기', next: w };
   if (j.status === 'running') return { key: 'running', label: '제작 중', next: w };
@@ -146,7 +155,7 @@ export function chain(j) {
   const steps = [['requested', `${KO[j.requested_by]} 지시 등록`], ['requested', `${KO[j.worker]} 확인 대기`], ['queued', '접수됨'], ['running', '제작 중']];
   if (j.worker === 'muse') steps.push(['checking', '파일 확인 대기']);
   steps.push(['ready', '검토 가능']);
-  if (['blocked', 'failed', 'canceled'].includes(s)) return `${steps.slice(0, 2).map((x) => x[1]).join(' → ')} → … → **${stage(j).label}**`;
+  if (['blocked', 'failed', 'canceled', 'superseded'].includes(s)) return `${steps.slice(0, 2).map((x) => x[1]).join(' → ')} → … → **${stage(j).label}**`;
   const at = steps.findIndex((x, i) => x[0] === s && i > 0);
   return steps.map((x, i) => (i === at ? `**${x[1]}**` : x[1])).join(' → ');
 }
@@ -190,17 +199,20 @@ export function renderBoard(state, { channel, prev = null, next = null } = {}) {
   const rows = sorted.map((j) => {
     const st = stage(j);
     const shaCell = j.base_sha ? j.base_sha.slice(0, 7) : '—';
-    return `| ${j.job_id} r${j.revision} | ${KO[j.worker]} | ${st.label} | ${st.next ? KO[st.next] : '—'} | ${kst(j.posted_at)} / ${j.read_at ? kst(j.read_at) : '안 읽음'} | ${shaCell} | [요청](${j.request_url}) · [최근](${j.updated_url}) |`;
+    return `| ${j.job_id} r${j.revision}${j.mock ? ' (모의)' : ''} | ${KO[j.worker]} | ${st.label} | ${st.next ? KO[st.next] : '—'} | ${kst(j.posted_at)} / ${j.read_at ? kst(j.read_at) : '안 읽음'} | ${shaCell} | [요청](${j.request_url}) · [최근](${j.updated_url}) |`;
   });
-  const details = sorted.filter((j) => stage(j).next).slice(0, 10).map((j) => {
+  // 첫 줄들: 작업마다 다음 차례 · 단계 줄 · 원래 요청 링크(무트 님 지시 2026-12-18). 검토 가능(다음 차례 무트 님)은 맨 뒤.
+  const rank = (j) => (stage(j).next === 'mutt' ? 1 : 0);
+  const details = sorted.filter((j) => stage(j).next).sort((a, b) => rank(a) - rank(b) || String(a.updated_at).localeCompare(String(b.updated_at))).slice(0, 10).map((j) => {
     const st = stage(j);
-    const extra = ['blocked', 'failed'].includes(st.key) ? ` · 원인: ${cell(j.cause) || '안 적힘'} · 다음 행동: ${cell(j.next_action) || '안 적힘'}` : st.key === 'checking' && j.verified ? ` · ${cell(j.verified.note) || '파일을 열지 못함'}` : '';
-    return `- ${j.job_id} r${j.revision}: ${chain(j)}${j.done ? ` · 완료 조건: ${cell(j.done)}` : ''}${extra}`;
+    const extra = ['blocked', 'failed'].includes(st.key) ? ` · 원인: ${cell(j.cause) || '안 적힘'} · 다음 행동: ${cell(j.next_action) || '안 적힘'}` : st.key === 'checking' && j.verified ? ` · 열지 못함: ${cell(j.verified.note) || '이유 안 적힘'}` : '';
+    return `- **${KO[st.next]} 차례** · ${j.job_id} r${j.revision}${j.mock ? ' (모의)' : ''}: ${chain(j)} · [원래 요청](${j.request_url})${j.done ? ` · 완료 조건: ${cell(j.done)}` : ''}${extra}`;
   });
-  const carry = { jobs: state.jobs.filter((j) => !TERMINAL.has(j.canceled ? 'canceled' : j.status) || shown(j) === 'checking'), notices: [...state.notices], last_at: state.lastAt };
+  const carry = { jobs: state.jobs.filter((j) => !j.superseded && (!TERMINAL.has(j.canceled ? 'canceled' : j.status) || shown(j) === 'checking')), notices: [...state.notices], last_at: state.lastAt };
   return [
     '<!-- asset-mailbox:board:start -->',
     `**다음 차례: ${turnLine}** · 마지막 갱신 ${kst(state.lastAt)} KST`,
+    ...details,
     '',
     `### 작업 현황 (${NAMES[channel] ?? channel} 우편함, 워크플로가 자동으로 고침)`,
     prev ? `이전 이슈: #${prev}` : '',
@@ -210,9 +222,7 @@ export function renderBoard(state, { channel, prev = null, next = null } = {}) {
     '|---|---|---|---|---|---|---|',
     ...(rows.length ? rows : ['| (없음) | | | | | | |']),
     '',
-    ...details,
-    details.length ? '' : '',
-    `「올라감」은 지시 댓글이 GitHub에 달린 시각, 「담당이 읽음」은 담당이 접수(queued) 댓글을 단 시각이에요. 읽는 때: 덱스 ${READS.codex} · 뮤즈 ${READS.muse} · 클로드 ${READS.claude}.`,
+    `「올라감」은 지시 댓글이 GitHub에 달린 시각, 「담당이 읽음」은 담당이 접수(queued) 댓글을 단 시각이에요. 읽는 때: 덱스 ${READS.codex} · 뮤즈 ${READS.muse} · 듀 ${READS.claude}.`,
     '「검토 가능」은 채택이나 게임 반영이 아니에요. 결과 파일은 이 이슈에 올리지 않고 비공개 공유 폴더나 채팅으로 전달해요.',
     `중복 무시 ${state.duplicates}건 · 읽지 않은 블록 ${state.problems.length}건${state.problems.length ? `: ${state.problems.slice(-5).map((p) => `${p.url} (${cell(p.why)})`).join(' · ')}` : ''}`,
     `<!-- asset-mailbox:carry ${Buffer.from(JSON.stringify(carry)).toString('base64')} -->`,

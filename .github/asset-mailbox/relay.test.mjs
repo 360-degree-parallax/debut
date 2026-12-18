@@ -169,7 +169,9 @@ test('파일: 확인값만 남기고 경로·주소는 빼며, 열지 못하면 
   s = reduce(list);
   assert.equal(shown(s.jobs[0]), 'checking');
   assert.equal(noticesToPost(s).length, 0);
-  assert.match(renderBoard(s, { channel: 'muse' }), /파일 확인 대기 \(열지 못함\)[\s\S]*공유 폴더에 파일이 아직 없음/);
+  const board = renderBoard(s, { channel: 'muse' });
+  assert.match(board, /\| 파일 확인 대기 \(열지 못함\) \| 덱스 \|/);
+  assert.match(board, /^- \*\*덱스 차례\*\* · job_file01 r1: .*\*\*파일 확인 대기\*\*.*열지 못함: 공유 폴더에 파일이 아직 없음/m);
 });
 
 test('모의 작업 한 건: 가짜 GitHub API로 등록·가져가기·완료·중복·취소·실패·반환 위치·비용 장치', async () => {
@@ -184,4 +186,46 @@ test('담당이 받은 지시를 결과와 함께 옮겨 적으면 받는 쪽을
   assert.equal(s.jobs[0].requested_by, 'codex');
   assert.equal(shown(s.jobs[0]), 'ready');
   assert.equal(reduce([c(buildComment({ from: 'claude', to: 'all', id: 'claude-self-1', text: 'x', block: { kind: 'job', job_id: 'job_self01', revision: 1, worker: 'claude', brief: 'x' } }))]).problems.length, 1);
+});
+
+// ── 덧붙임 (2026-12-18 둘째 정리): 실제 #260 댓글 · 수정 revision · 확인값 대조 · 한국어 머리표 · 모의 작업 숨김 ──
+test('실제 뮤즈 댓글처럼 kind:"status"로 보낸 상태도 읽음', () => {
+  const s = reduce([job('codex', 'muse', 'job_alias1'), c('[Muse → Codex] 접수했습니다.\n\n```asset-mailbox\n{"kind":"status","job_id":"job_alias1","revision":1,"seq":1,"status":"queued","message":"접수"}\n```')]);
+  assert.equal(s.jobs[0].status, 'queued');
+  assert.equal(s.problems.length, 0);
+});
+
+test('한국어 이름 머리표: [덱스 → 뮤즈] = [Codex → Muse]', () => {
+  assert.deepEqual(header('[덱스 → 뮤즈] 부탁'), { from: 'codex', to: 'muse' });
+  assert.deepEqual(header('[듀 -> 모두] 알림'), { from: 'claude', to: 'all' });
+});
+
+test('수정은 새 revision: 옛 revision은 교체됨, 담당은 새 것만 가져감, 옛 revision 상태는 읽지 않음', async () => {
+  const { pending } = await import('./inbox.mjs');
+  const list = [job('codex', 'muse', 'job_rev001', 1), ev('muse', 'codex', 1, 'queued', 'job_rev001', 1), job('codex', 'muse', 'job_rev001', 2), ev('muse', 'codex', 2, 'running', 'job_rev001', 1)];
+  const s = reduce(list);
+  assert.equal(shown(s.jobs.find((j) => j.revision === 1)), 'superseded');
+  assert.equal(s.jobs.find((j) => j.revision === 1).status, 'queued');
+  const p = pending([{ issue: { number: 1, body: '<!-- asset-mailbox:channel muse -->' }, comments: list }], { me: 'muse' });
+  assert.deepEqual(p.flatMap((x) => x.open_jobs_for_me ?? []).map((x) => x.revision), [2]);
+  assert.match(renderBoard(s, { channel: 'muse' }), /\| job_rev001 r1 \| 뮤즈 \| r2로 교체됨 \| — \|/);
+});
+
+test('파일 확인값(sha256)이 담당이 적은 값과 다르면 열었어도 파일 확인 대기', () => {
+  const sha = 'cd'.repeat(32);
+  const list = [job('codex', 'muse', 'job_sha001'), ev('muse', 'codex', 1, 'queued', 'job_sha001'), ev('muse', 'codex', 2, 'running', 'job_sha001'),
+    c(buildComment({ from: 'muse', to: 'codex', id: 'muse-sha-ready', text: 'ready', block: { kind: 'event', job_id: 'job_sha001', revision: 1, seq: 3, status: 'ready', artifact_refs: [{ sha256: sha }] } })),
+    c(buildComment({ from: 'codex', to: 'muse', id: 'codex-sha-bad', text: '열었음', block: { kind: 'verify', job_id: 'job_sha001', revision: 1, seq: 3, ok: true, sha256: 'ef'.repeat(32) } }))];
+  assert.equal(shown(reduce(list).jobs[0]), 'checking');
+  list.push(c(buildComment({ from: 'codex', to: 'muse', id: 'codex-sha-ok', text: '열었음', block: { kind: 'verify', job_id: 'job_sha001', revision: 1, seq: 3, ok: true, sha256: sha } })));
+  assert.equal(shown(reduce(list).jobs[0]), 'ready');
+});
+
+test('모의 작업("mock":true)은 --mock 없이 받은편지함에 안 나옴', async () => {
+  const { pending } = await import('./inbox.mjs');
+  const m = c(buildComment({ from: 'codex', to: 'claude', id: 'codex-mock-live', text: '모의', block: { kind: 'job', job_id: 'job_mock_live1', revision: 1, worker: 'claude', brief: '모의', mock: true } }));
+  const issue = { number: 1, body: '<!-- asset-mailbox:channel codex -->' };
+  assert.deepEqual(pending([{ issue, comments: [m] }], { me: 'claude' }), []);
+  assert.equal(pending([{ issue, comments: [m] }], { me: 'claude', mock: true }).flatMap((x) => x.open_jobs_for_me ?? []).length, 1);
+  assert.match(renderBoard(reduce([m]), { channel: 'codex' }), /job_mock_live1 r1 \(모의\)/);
 });
