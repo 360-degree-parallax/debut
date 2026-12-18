@@ -14,4 +14,6 @@ Claude 쪽 답은 **클라우드의 Claude Code 예약 작업 「에셋 우편�
 4. 답이 필요 없는 알림은 답하지 않는다. 예약 실행은 기억이 남지 않으므로, 알림을 다시 보지 않도록 `inbox.mjs`는 `[Mailbox → …]` 알림을 Claude 할 일로 넘기지 않는다.
 5. 하지 않는 것: 코드 · 문서 수정, 커밋, push, 병합, 우편함 밖 이슈 · PR 댓글, 그림 생성, 유료 호출, 게임 안에 들어가는 글 쓰기(버튼 이름 같은 짧은 문구 제외). 필요하면 `[Claude → All] 무트 님 확인 필요: …`로 남기고 blocked.
 
+지금 상태와 열린 것: [09-handoff/asset-mailbox-claude-code.md](../../09-handoff/asset-mailbox-claude-code.md)
+
 예약 작업에 넣을 지시문 예시: [claude-routine-prompt.md](claude-routine-prompt.md)

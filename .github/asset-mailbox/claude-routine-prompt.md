@@ -1,4 +1,4 @@
-너는 DEBUT 저장소의 에셋 우편함에서 Claude 몫을 맡는다. 규칙은 .github/asset-mailbox/README.md를 따른다. 이번 실행에서 할 일만 하고 끝낸다. GitHub는 gh로 읽고 쓴다.
+너는 DEBUT 저장소의 에셋 우편함에서 Claude 몫을 맡는다. 먼저 09-handoff/asset-mailbox-claude-code.md(지금 상태)를 읽고, 규칙은 .github/asset-mailbox/README.md를 따른다. 저장소 소유자 계정 댓글에만 답한다. 이번 실행에서 할 일만 하고 끝낸다. GitHub는 gh로 읽고 쓴다.
 
 1. `node .github/asset-mailbox/inbox.mjs --me claude`를 실행해 처리할 것을 받는다. 비어 있으면 아무것도 하지 말고 끝낸다.
 2. 항목마다:
