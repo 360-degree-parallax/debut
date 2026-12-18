@@ -15,12 +15,17 @@
 ## 돌리기
 ```bash
 cd game
-npm install
+npm ci
 npm run dev          # http://localhost:5173  (주소 뒤에 ?dev 를 붙이면 개발자 도구)
 npm run check        # 타입 검사 + 테스트 + config 검사(커밋 전에)
 npm run build        # dist/ 정적 파일
 npm run sync-data    # 07-ideation/data의 글 데이터 원본 → game/data 복사
 ```
+
+### 검증 순서
+- 수정 중에는 `npm test -- tests/해당파일.test.ts`로 좁혀 확인하고, 커밋 전 `npm run check`로 타입·전체 테스트·설정을 검사한다.
+- Playwright와 Chromium을 준비한 뒤 `npm run check-layout`으로 빌드·화면을 검사한다. 전체 검사와 화면을 한 번에 보려면 `npm run check-all`을 사용한다. 같은 검사 흐름에서 타입 검사를 다시 하지 않는다. `check-layout:built`는 같은 수정본의 `dist/`를 방금 빌드한 경우에만 사용한다.
+- [game check](../.github/workflows/game-check.yml)는 관련 파일을 건드린 PR과 main 푸시를 각각 검증한다. PR 없는 작업 브랜치는 수동 실행을 사용한다. 같은 PR의 새 커밋은 이전 검사를 대체한다. Pages 배포 절차는 그대로다.
 
 ## 배경음
 `public/audio/`(하위 폴더 가능)에 `곡이름.ogg`와 `곡이름.mp3`를 넣으면 빌드 때 목록에 자동으로 잡힘(지금은 장면별 12곡: title · home · practice · rest · field · meeting · report · night · call · tense · evaluation · stage, 출처 · 라이선스는 `public/audio/README.md`). 곡 이름 → 상황 연결, 기본 크기(0.25)는 `data/bgm.json`. 재생은 곡 하나당 `<audio loop>`를 스트리밍(디코드한 버퍼 없음, 곡당 약 40 MB 절약) — 반복 이음새에 10 ms 안팎 끊김이 있음(설명은 `src/ui/bgm.ts` 머리 주석).
