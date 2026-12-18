@@ -97,7 +97,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free)&&run&&!cellMode)return <WeekBlocks s={s} w={w} put={put} blocked={blocked}
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
-    confirm={()=>runWeek(run)} confirmLabel={w.plan?'평일 일정 이어 가기':'평일 일정 확정'}
+    confirm={()=>runWeek(run)} confirmLabel={w.plan?'이번 주 평일 진행하기':'평일 일정 확정'}
     detail={()=>setCellMode(true)} weekend={<WeekendPlanFor s={s} run={run}/>}
     notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/></>;

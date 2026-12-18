@@ -135,3 +135,48 @@ it('확정한 평일은 하루씩 다시 누르지 않고 금요일 밤을 지�
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
 });
+
+it('주간 결과 카드: 사건에 답하고 이어 가도(카드를 본 뒤에도) 같은 주 기록 하나로 합치고, 본 기간 업무 결과는 다시 뜨지 않는다',()=>{
+  const s=setup(5);
+  plan(s,['practice','joint','dorm']);
+  expect(confirmWeek(s,s.studio!,R)).toBe(true);
+  const balance=s.company.balance;
+  let guard=0,r;
+  do{
+    r=act.week.run(s);
+    act.week.seen(s); // 카드 버튼을 누름
+    for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
+    if(s.chat?.call)declineCall(s,R);
+    if(pendingCheckIn(s))answerCheckIn(s,R,false);
+    if(weekendInvite(s,R))answerWeekend(s,R,s.day,true);
+    if(s.phase==='morning'&&dilemma(s,draft(s,R),R)&&route(draft(s,R))<0){const w=draft(s,R);chooseRoute(s,w,1,R);s.studio=w;}
+    if(s.opening?.weekReport&&!s.opening.weekReport.closed)act.closeWeekReport(s);
+    while(openEval(s))act.closeEval(s);
+  }while(r.stop!=='weekend'&&++guard<12&&s.day%7<5);
+  const log=s.studio!.runLog!;
+  expect(log.from).toBe(7);
+  expect(log.before.balance).toBe(balance);
+  expect(log.stop).toBe('weekend');
+  expect(log.seen).toBe(true);
+  expect(s.results.filter(c=>c.work&&c.day>=7&&c.day<=log.to&&!c.work.viewed)).toEqual([]);
+  // 주말에서 다시 눌러도(진행 0일) 본 카드가 다시 뜨지 않는다
+  expect(act.week.run(s).days).toBe(0);
+  expect(s.studio!.runLog!.seen).toBe(true);
+});
+
+it('평일 진행: 연락 · 사건 멈춤은 카드 없이 답한 뒤 스스로 이어 가고, 카드는 평일이 끝나야 뜬다',async()=>{
+  const {weekCard,paused,canResume}=await import('../src/ui/week-run');
+  const {snap,needsChoice}=await import('../src/core/week-auto');
+  const s=setup(5);
+  plan(s,['practice','joint','dorm']);
+  expect(confirmWeek(s,s.studio!,R)).toBe(true);
+  s.studio!.runLog={from:7,to:8,stop:'choice',before:snap(s)};
+  expect(weekCard(s)).toBeUndefined();
+  expect(paused(s)).toBeTruthy();
+  expect(canResume(s)).toBe(!needsChoice(s,R));
+  s.studio!.runLog.stop='weekend';
+  expect(paused(s)).toBeUndefined();
+  expect(weekCard(s)).toBeTruthy();
+  act.week.seen(s);
+  expect(weekCard(s)).toBeUndefined();
+});
