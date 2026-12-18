@@ -465,7 +465,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       }}/>}
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Keep active={tab === 'chat'}><Chat s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat'}><Chat active={tab==='chat'} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
         {(!pulseGate || tab === 'mail') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />

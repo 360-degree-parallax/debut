@@ -1,5 +1,6 @@
+import { ChipBtn,ChoiceComposer } from './LinkReply';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
-import { useLinkLines, weekendLines } from './first-night';
+import { nightFrame, nightProgress, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
 import { LinkPhoto } from './LinkPhoto';
@@ -68,7 +69,7 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 목록으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
   const [tab, setTab] = useState<LinkTab>(s.day===0||saturdayMorning(s)||sundayEvening(s)||fridayThread(s)?.read===false?'chats':'friends'); // 첫 화면 위 탭: 친구 · 대화 · 사진첩(새 연락은 대화 탭 위쪽 묶음)
   const [preview, setPreview] = useState<string | null>(null); // 새 연락 미리보기(읽음 처리 없음)
@@ -105,12 +106,24 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const wide=useWide();
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
   const [closedIntro,closeIntro]=useState('');
+  const [,refreshIntro]=useState(0);
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
   const introRoom=intro?.id==='d1.group'?'group':'T20';
   const introOpen=!!intro&&closedIntro!==intro.id;
+  const session=s.opening??s;
+  const savedIntro=nightProgress.get(session);
+  const introCount=savedIntro?.scene===intro?.id?savedIntro?.count??0:0;
+  const frame=intro?nightFrame(intro,introCount):null;
+  const introRow=frame&&intro?{
+    room:{id:introRoom,name:frame.title,preview:frame.shown.filter(l=>!!l.who&&l.who!=='system').at(-1)?.text
+      ?? (introRoom==='group'?'단체 대화 초대':'첫 개인 메시지'),
+      kind:introRoom==='group'?'group' as const:frame.title==='안준희'?'member' as const:'outsider' as const,
+      last:-1,unread:!introOpen&&!introCount?1:0,status:null,photo:'',stage:0,changed:false,badge:null,closed:false},
+    picked:introOpen,open:()=>{setRoom(null);setPreview(null);closeIntro('')},
+  }:undefined;
   // 넓은 화면은 LINK 목록 옆 대화 칸에서 읽는다(좁은 화면은 방에 들어간 것처럼 LINK 화면 전체).
   useEffect(()=>{if(introOpen&&wide){setTab('chats');setCard(null);setPreview(null);setRoom(null)}},[intro?.id,introOpen,wide]);
-  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
+  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline active={active&&tab==='chats'} session={session} onProgress={()=>refreshIntro(n=>n+1)} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>:null;
@@ -129,7 +142,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const picked = tab === 'friends' ? card : roomOk ? room : preview;
   const split = wide && tab !== 'gallery';
   const list = (
-    <LinkList s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked}
+    <LinkList s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
       groupLock={groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'
@@ -145,12 +158,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
         <div class="lk-listpane">
-        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} aria-current={introOpen?'true':undefined} onClick={()=>{setRoom(null);setPreview(null);closeIntro('')}}>
-          <span class="chat-name">{introRoom==='group'?intro.chapter:'첫 개인 메시지'}</span>
-          <span class="chat-prev">이어서 읽기</span>
-        </button>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
-      {open && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
+      {open && !intro && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)} · 다음 일정 시작 전까지
@@ -467,25 +476,6 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       {!seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={first && opts.length === 0 && incs.length === 0 ? { left: first.left, onOpen: () => setFirstOpen(true) } : null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
     </section>
-  );
-}
-
-/** 답장 칩 하나(눌러도 보내지지 않고 초안만 바뀜). */
-function ChipBtn({ c, on, pick, disabled, line, extra }: { c: Choice; on: boolean; pick: (c: Choice) => void; disabled?: boolean; line?: boolean; extra?: preact.ComponentChildren }) {
-  return <button type="button" class={`chat-opt lk-chip ${line ? 'line' : ''}`} aria-pressed={on} disabled={disabled} data-chip={c.key} onClick={() => pick(c)}>{c.label}{extra}</button>;
-}
-
-/** 초안 칸 + 보내기. 초안은 고른 답 그대로(고칠 수 없음 — 고치면 그 답의 효과가 붙은 말이 아니게 됨). */
-function ChoiceComposer({ cur, clear, send }: { cur?: Choice; clear: () => void; send: () => void }) {
-  const U = CHAT.profiles.ui as unknown as Record<string, string>;
-  return (
-    <form class="lk-compose chat-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
-      <div class="lk-compose-row">
-        <input class="lk-draft-input" type="text" readOnly value={cur?.label ?? ''} placeholder={U.talkPlaceholder} aria-label={U.talkPlaceholder} data-draft={cur ? 'on' : 'off'} />
-        {cur && <button type="button" class="lk-compose-btn" onClick={clear}>{U.talkClear}</button>}
-        <button class="lk-compose-btn primary" type="submit" disabled={!cur} data-lk-send>{U.talkSend}</button>
-      </div>
-    </form>
   );
 }
 

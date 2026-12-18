@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {newStoryGame,R} from '../src/game';
 import {tutScene,tutView} from '../src/core/tutscene';
-import {nightFrame} from '../src/ui/first-night';
+import {firstDmDelay,nightFrame} from '../src/ui/first-night';
 
 const view=(id:string)=>tutView(newStoryGame(123),R,tutScene(id)!);
 
@@ -37,4 +37,18 @@ it('각 답장부터 해당 분기와 마지막 지문까지 한 줄씩 공개�
   expect(nightFrame(group,1)).toMatchObject({title:group.chapter,last:false,incoming:true,shown:[{who:'system'}]});
   expect(nightFrame(group,group.lines.length-1).last).toBe(false);
   expect(nightFrame(group,group.lines.length).last).toBe(true);
+});
+
+it('첫 개인톡만 자동, 답장 선택과 종료에서는 멈추며 입력 효과를 꺼도 이어진다',()=>{
+  const dm=view('d1.dm');
+  const greeting=dm.lines.findIndex(l=>l.who==='T20');
+  const clipped=dm.lines.findIndex(l=>l.text==='연락처 · 태건이형');
+  expect(firstDmDelay(dm,greeting,true)).toBeGreaterThan(firstDmDelay(dm,greeting,false)!);
+  expect(firstDmDelay(dm,clipped,true)).toBeLessThan(firstDmDelay(dm,greeting,true)!);
+  expect(firstDmDelay(dm,dm.lines.length,true)).toBeNull();
+  dm.choice!.picked=dm.choice!.options[0]!.id;
+  const end=dm.lines.length+1+dm.choice!.options[0]!.lines.length+dm.after.length;
+  expect(firstDmDelay(dm,dm.lines.length+1,true)).toBeGreaterThan(0);
+  expect(firstDmDelay(dm,end,true)).toBeNull();
+  expect(firstDmDelay(view('d1.group'),1,true)).toBeNull();
 });
