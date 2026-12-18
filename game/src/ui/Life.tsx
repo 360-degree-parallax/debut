@@ -27,6 +27,20 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
+/** 탈퇴 대화 줄: 「…」 또는 「이름: 「…」」로 시작하면 그 멤버의 말, 그 밖(「{이름}은 고개를 저었다」 같은 서술)은 이름표 없이 서술로. */
+export const exitLines = (texts: string[], member: string, name: string): VnLine[] =>
+  texts.map((text) => {
+    const t = text.trim();
+    const said = t.startsWith('「') || (!!name && t.startsWith(`${name}:`) && t.slice(name.length + 1).trim().startsWith('「'));
+    return said ? { who: member, name, text } : { who: '', name: '', text, focus: member };
+  });
+
+/** 탈퇴 대화 배경: 낮(보통 아침에 뜸)은 대관 연습실, 저녁 · 밤은 숙소 옥상(그림이 저녁 하늘). */
+export const exitArt = (step: string, minute: number): string => {
+  const h = Math.floor((((minute % 1440) + 1440) % 1440) / 60);
+  return h >= 18 || h < 6 ? `exit/${step}-night` : `exit/${step}`;
+};
+
 const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
 
 const BOND_NAMES: Record<string, string> = { T01: '승재', T02: '태건', T03: '도하', T20: '준희' };
@@ -70,12 +84,12 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
   if (!v) return null;
   const member = s.life?.exit?.member ?? '';
   // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
-  const lines = [v.open, ...v.reasons, ...v.lines].map((text) => ({ who: member, name: v.name, text }));
+  const lines = exitLines([v.open, ...v.reasons, ...v.lines], member, v.name);
   return (
     <VnStage state={s}
       label={v.title}
       modal="wide"
-      art={`exit/${v.step}`}
+      art={exitArt(v.step, s.minute)}
       chapter={v.title}
       clock={vnClock(s)}
       cast={member ? [{ id: member, kind: 'member' }] : []}

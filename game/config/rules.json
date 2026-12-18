@@ -2039,6 +2039,8 @@
         "recoverPerDay": 2,
         "weakFactor": 0.6,
         "minDays": 7,
+        "cooldown": 28,
+        "teamGap": 14,
         "talk": {
           "fit": 0.8,
           "near": 0.4,
@@ -2090,7 +2092,7 @@
         }
       },
       "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 — bottom 25 → 35, days 21 → 10. DEC-093 · 08-spec/systems/con-05-activity.md §5-1 탈퇴 장치: 의욕 또는 멘탈이 bottom 미만 + 라포 rapportBelow 미만인 날이 days일 쌓이면(바닥이 아닌 날은 recoverPerDay씩 줄어듦) 「할 얘기 있어요」. 그 전에 신호 세 번(days × signalAt: 채팅 조용 · 연습 빠짐 · BUZZ 표정). 약속을 어기거나 돈으로 잡으면 다음 위기는 days × weakFactor(최소 minDays). 대화 성공률 = 맞는 답 fit · 다른 맞는 답 near · 틀린 답 wrong + (말발 − 50) × perAptPoint + 마음 단계 × perMindLevel(최대 max). 약속 = days일 뒤 의욕 · 멘탈이 bottom + margin 이상이면 지킴. 돈 = 계약 조건(월 cost, months달, 장부 「계약 조건」), 받아들일 확률 chance − 전에 돈으로 잡은 횟수 × perHold. 나가면 leave(그룹 · 남은 멤버). 숫자 근거 없음(R086-069 구조만, RES-089 계약 구조) · DEC-159 가안: promise.keepGuard −2 = 약속을 지키면 그 멤버 경계심도 내려감(경계심이 좋은 플레이로 내려가는 길 ②)"
+      "source": "사용자 2026-12-14 밸런스 결정 — bottom 25 → 35, days 21 → 10. DEC-093 · 08-spec/systems/con-05-activity.md §5-1 탈퇴 장치: 의욕 또는 멘탈이 bottom 미만 + 라포 rapportBelow 미만인 날이 days일 쌓이면(바닥이 아닌 날은 recoverPerDay씩 줄어듦) 「할 얘기 있어요」. 그 전에 신호 세 번(days × signalAt: 채팅 조용 · 연습 빠짐 · BUZZ 표정). 약속을 어기거나 돈으로 잡으면 다음 위기는 days × weakFactor(최소 minDays). 대화 성공률 = 맞는 답 fit · 다른 맞는 답 near · 틀린 답 wrong + (말발 − 50) × perAptPoint + 마음 단계 × perMindLevel(최대 max). 약속 = days일 뒤 의욕 · 멘탈이 bottom + margin 이상이면 지킴. 돈 = 계약 조건(월 cost, months달, 장부 「계약 조건」), 받아들일 확률 chance − 전에 돈으로 잡은 횟수 × perHold. 나가면 leave(그룹 · 남은 멤버). 숫자 근거 없음(R086-069 구조만, RES-089 계약 구조) · DEC-159 가안: promise.keepGuard −2 = 약속을 지키면 그 멤버 경계심도 내려감(경계심이 좋은 플레이로 내려가는 길 ②) · 2026-12-18 검토안: cooldown = 붙잡은 뒤(대화 · 돈) 그 멤버를 세지 않는 날, teamGap = 「할 얘기 있어요」 사이 팀 전체 최소 날. 계약 조건은 한 사람에 하나(시뮬 근거 con-05-activity §5-1)"
     },
     "press": {
       "value": {

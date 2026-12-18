@@ -62,12 +62,21 @@
       "bg": "ilshin-office"
     },
     "exit/talk": {
-      "bg": "dorm-rooftop"
+      "bg": "practice-small"
     },
     "exit/money": {
-      "bg": "dorm-rooftop"
+      "bg": "practice-small"
     },
     "exit/done": {
+      "bg": "practice-small"
+    },
+    "exit/talk-night": {
+      "bg": "dorm-rooftop"
+    },
+    "exit/money-night": {
+      "bg": "dorm-rooftop"
+    },
+    "exit/done-night": {
       "bg": "dorm-rooftop"
     },
     "annual/sportsInvite": {
