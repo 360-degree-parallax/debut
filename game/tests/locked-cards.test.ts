@@ -1,4 +1,5 @@
 // DEC-178 잠긴 활동 카드(화보 · 라이브 방송 · 외부 활동) 살리기.
+import {bondView} from '../src/core/bond-scenes';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {blockOfferExpires,blockOfferTask,ensureHand,plannedCards} from '../src/core/hand';
@@ -109,6 +110,7 @@ it('블록에 넣은 제안은 평일 자동 진행에서 그날 실제로 쓰�
     for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
     if(s.chat?.call)declineCall(s,R);
     if(pendingCheckIn(s))answerCheckIn(s,R,false);
+    const bv=bondView(s);if(bv){if(!bv.done)act.life.bondPick(s,bv.choices[0]!.id);act.life.bondClose(s);}
     if(weekendInvite(s,R))answerWeekend(s,R,s.day,true);
     if(s.opening?.weekReport&&!s.opening.weekReport.closed)act.closeWeekReport(s);
     while(openEval(s))act.closeEval(s);

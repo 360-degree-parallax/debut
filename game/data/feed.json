@@ -265,20 +265,18 @@
       "member": "T01",
       "phase": "p1",
       "topic": "draft:T01:7",
-      "text": "첫 연습 영상 편집 끝! 편집은 제가 했어요",
-      "fixed": "첫 연습 영상 편집을 맡았어요. 다 같이 맞춘 동선이 잘 보이게 정리했어요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "첫 연습 영상 다 만들었어요. 편집은 제가 했어요",
+      "fixed": "첫 연습 영상 편집을 맡았어요. 넷이 다 보이게 잘랐어요",
+      "risky": false
     },
     {
       "member": "T01",
       "phase": "p1",
       "topic": "draft:T01:8",
-      "text": "연습실 앞 현상소에 필름 맡겼는데 사장님이 벌써 저 알아보세요ㅎㅎ",
+      "text": "연습실 앞 현상소에 필름 맡겼는데 사장님이 벌써 제 얼굴 기억하세요 📷",
       "fixed": "필름 한 롤 맡겼어요. 나오면 좋은 컷만 골라 올릴게요",
       "risky": true,
       "why": "현상소 위치 · 연습실 근처가 드러남",
-      "_todo": "codex",
       "evidence": "place",
       "words": [
         "연습실",
@@ -291,10 +289,9 @@
       "phase": "p2",
       "topic": "draft:T01:9",
       "text": "콘셉트 사진 시안 중에 1번이 제일 좋은데… 아직 비밀이에요",
-      "fixed": "요즘 사진 고르는 일에 푹 빠져 있어요. 공개될 때 같이 봐요",
+      "fixed": "요즘 사진 고르느라 하루가 다 가요. 공개되면 같이 봐요",
       "risky": true,
       "why": "공개 전 콘셉트 시안을 흘림",
-      "_todo": "codex",
       "evidence": "concept",
       "words": [
         "콘셉트",
@@ -307,20 +304,18 @@
       "member": "T01",
       "phase": "p2",
       "topic": "draft:T01:10",
-      "text": "녹음하는 동안 부스 밖에서 오래 기다렸어요. 그래도 좋았어요",
+      "text": "녹음 순서 기다리느라 부스 밖에 오래 있었어요. 밖에서 들어도 좋던데요",
       "fixed": "오늘은 녹음하는 멤버들을 기다렸어요. 좋은 소리 많이 들었어요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T01",
       "phase": "p3",
       "topic": "draft:T01:11",
       "text": "티저 편집 마지막 확인 중. 내일 열두 시에 올라가요",
-      "fixed": "티저 편집 마무리 중이에요. 공개되면 같이 봐요",
+      "fixed": "티저 편집 마무리하고 있어요. 조금만 기다려 주세요",
       "risky": true,
       "why": "확정 전 공개 시각을 알림",
-      "_todo": "codex",
       "evidence": "schedule",
       "words": [
         "내일",
@@ -334,18 +329,16 @@
       "phase": "any",
       "topic": "draft:T01:12",
       "text": "편집하다 보면 같은 컷을 서른 번쯤 보게 돼요",
-      "fixed": "같은 컷을 몇 번이고 돌려 보는 하루였어요. 그래도 재밌어요",
-      "risky": false,
-      "_todo": "codex"
+      "fixed": "오늘은 같은 컷만 계속 봤어요. 아직 고르는 중이에요",
+      "risky": false
     },
     {
       "member": "T02",
       "phase": "p1",
       "topic": "draft:T02:13",
-      "text": "오늘 연습실 바닥 먼저 닦았어요. 첫 달이니까요",
-      "fixed": "오늘도 연습실에 제일 먼저 왔어요. 다들 천천히 와도 돼요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "오늘은 연습실에서 아무도 안 미끄러졌어요. 바닥 제가 닦았거든요 👍",
+      "fixed": "오늘도 연습실 청소하고 시작했어요. 다들 좋은 하루 보내세요",
+      "risky": false
     },
     {
       "member": "T02",
@@ -355,7 +348,6 @@
       "fixed": "요즘 매일 연습하고 있어요. 일정은 공지로 알려드릴게요",
       "risky": true,
       "why": "확정 전 일정을 먼저 알림",
-      "_todo": "codex",
       "evidence": "schedule",
       "words": [
         "다음",
@@ -368,10 +360,9 @@
       "member": "T02",
       "phase": "p2",
       "topic": "draft:T02:15",
-      "text": "오늘 저녁은 제가 했어요. 간이 좀 셌지만 다 먹었어요ㅎㅎ",
-      "fixed": "오늘은 제가 저녁을 했어요. 간은 다음에 더 맞춰 볼게요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "찌개 간이 좀 셌는데 동생들이 물 마셔 가면서 다 먹었어요",
+      "fixed": "오늘 저녁은 찌개였어요. 다음엔 간을 좀 약하게 해 볼게요",
+      "risky": false
     },
     {
       "member": "T02",
@@ -381,7 +372,6 @@
       "fixed": "오늘은 일찍 잘게요. 내일도 좋은 하루 보내요",
       "risky": true,
       "why": "녹음 일정과 이동 정보가 드러남",
-      "_todo": "codex",
       "evidence": "schedule",
       "words": [
         "내일",
@@ -394,38 +384,34 @@
       "member": "T02",
       "phase": "p3",
       "topic": "draft:T02:17",
-      "text": "연습실 예약표가 가득 찼네요. 끝까지 같이 가요",
-      "fixed": "연습실이 빌 틈이 없네요. 마지막까지 같이 갈게요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "연습실 예약표가 저희 이름으로 꽉 찼어요. 밥은 중간에 꼭 먹을게요",
+      "fixed": "요즘 연습 시간이 길어요. 밥은 잘 챙겨 먹고 있어요",
+      "risky": false
     },
     {
       "member": "T02",
       "phase": "any",
       "topic": "draft:T02:18",
-      "text": "운동 먼저 하고 연습했더니 오늘 몸이 가벼워요",
-      "fixed": "오늘은 몸이 가벼웠어요. 다들 스트레칭 잊지 말아요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "운동 먼저 하고 연습했더니 오늘 몸이 가벼워요 💪",
+      "fixed": "오늘은 몸이 가벼웠어요. 다들 스트레칭 하고 주무세요",
+      "risky": false
     },
     {
       "member": "T03",
       "phase": "p1",
       "topic": "draft:T03:19",
-      "text": "드라마 보고 와 주신 분들 반가워요. 오늘은 연습한 얘기를 할게요",
-      "fixed": "드라마로 알아봐 주신 분들 반가워요. 오늘은 연습 이야기를 해 볼게요",
-      "risky": false,
-      "_todo": "codex"
+      "text": "드라마 보고 오신 분들 반가워요. 저 요즘은 춤 배워요",
+      "fixed": "드라마로 알아봐 주셔서 반가워요. 요즘은 연습실에 있어요",
+      "risky": false
     },
     {
       "member": "T03",
       "phase": "p1",
       "topic": "draft:T03:20",
-      "text": "방송국 건물 앞 카페에서 대기 중~ 한 장 찍었어요",
-      "fixed": "대기 시간에 한 장. 오늘은 이만 인사드려요",
+      "text": "방송국 건물 앞 카페에서 대기 중이에요. 한 장 찍었어요",
+      "fixed": "기다리는 동안 한 장 찍었어요",
       "risky": true,
       "why": "촬영 장소 · 대기 위치가 드러남",
-      "_todo": "codex",
       "evidence": "place",
       "words": [
         "방송국",
@@ -440,10 +426,9 @@
       "phase": "p2",
       "topic": "draft:T03:21",
       "text": "이번에 파트를 받았어요. 연습하러 갑니다",
-      "fixed": "새 파트 연습하러 가요. 아직은 비밀로 할게요",
+      "fixed": "오늘은 노래 연습하러 가요",
       "risky": true,
       "why": "미공개 곡의 파트 배정을 흘림",
-      "_todo": "codex",
       "evidence": "song",
       "words": [
         "파트를"
@@ -455,8 +440,7 @@
       "topic": "draft:T03:22",
       "text": "재하 대사요? 아직 기억나요. 오늘은 춤 좀 봐 주세요",
       "fixed": "재하 기억해 주셔서 고마워요. 오늘은 춤 좀 봐 주세요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T03",
@@ -464,17 +448,15 @@
       "topic": "draft:T03:23",
       "text": "리허설 끝. 무대에서 인사하는 연습을 백 번쯤 했어요",
       "fixed": "리허설을 마쳤어요. 인사까지 잘 준비해 갈게요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T03",
       "phase": "any",
       "topic": "draft:T03:24",
-      "text": "멤버가 제 흉내를 내서 웃다가 연습이 조금 늦었어요",
+      "text": "누가 제 흉내를 내서 웃다가 연습 시작이 늦어졌어요. 누군지는 말 안 할게요",
       "fixed": "오늘 연습은 웃음으로 시작했어요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
@@ -482,18 +464,16 @@
       "topic": "draft:T20:25",
       "text": "첫 평가 전날이에요. 떨리는 건 아니고 배고픈 거예요",
       "fixed": "내일은 평가가 있는 날이에요. 든든하게 먹고 갈게요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
       "phase": "p1",
       "topic": "draft:T20:26",
       "text": "오늘 형들이랑 한바탕하고 국밥 먹었어요. 평화로워요",
-      "fixed": "오늘은 형들이랑 국밥 먹었어요. 맛있었어요",
+      "fixed": "오늘은 형들이랑 국밥 먹었어요. 제가 제일 빨리 먹었어요",
       "risky": true,
       "why": "팀 내 다툼으로 읽힘",
-      "_todo": "codex",
       "evidence": "conflict",
       "words": [
         "형들이랑",
@@ -504,28 +484,25 @@
       "member": "T20",
       "phase": "p2",
       "topic": "draft:T20:27",
-      "text": "첫 소절 맡았어요. 못하면 바로 빼 주세요",
+      "text": "첫 소절 연습 중이에요. 다음에 들으시면 놀라실 거예요",
       "fixed": "첫 소절에 도전하고 있어요. 지켜봐 주세요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
       "phase": "p2",
       "topic": "draft:T20:28",
-      "text": "녹음한 거 다시 들어 봤어요. 제 숨소리가 제일 컸어요ㅎㅎ",
+      "text": "녹음한 거 다시 들어 봤어요. 제 숨소리가 노래보다 컸어요",
       "fixed": "녹음을 다시 들으며 숨 쉬는 곳을 고치고 있어요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
       "phase": "p3",
       "topic": "draft:T20:29",
-      "text": "티저 보고 우리 팀 맞나 싶었어요. 멋있었어요",
+      "text": "티저 보고 우리 팀 맞나 했어요. 저 멋있죠? 😎",
       "fixed": "티저 봤어요. 우리가 이렇게 나오는구나 싶었어요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
@@ -533,26 +510,23 @@
       "topic": "draft:T20:30",
       "text": "쇼케이스까지 얼마 안 남았어요. 목 관리 시작해요",
       "fixed": "쇼케이스까지 컨디션 잘 챙길게요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T20",
       "phase": "any",
       "topic": "draft:T20:31",
-      "text": "꿀물 마시면서 쉬는 중이에요. 추천받은 거예요",
+      "text": "꿀물 마시는 중인데 너무 달아요. 타 준 사람한테는 비밀이요",
       "fixed": "오늘은 따뜻한 걸 마시며 쉬어요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T01",
       "phase": "any",
       "topic": "draft:T01:32",
-      "text": "형들 밥 먹을 때 저는 영상 정리하고 있었어요",
+      "text": "다들 밥 먹을 때 저는 영상 정리하고 있었어요",
       "fixed": "밥 먹는 사이 영상 정리를 했어요. 곧 올릴게요",
-      "risky": false,
-      "_todo": "codex"
+      "risky": false
     },
     {
       "member": "T01",
@@ -867,7 +841,6 @@
     {
       "id": "fan_core",
       "bio": "준희야 자니 난 아직",
-      "_todo": "codex",
       "type": "코어팬",
       "nick": "먀",
       "handle": "myaaaa_021",
@@ -897,12 +870,11 @@
     {
       "id": "fan_photo",
       "bio": "표승재 / 링크 공유만 · 크롭 재업 X",
-      "_todo": "codex",
       "type": "홈마",
       "nick": "AFTERGLOW",
       "handle": "afterglow_cam",
       "posts": [
-        "{이름} PREVIEW ✶ 오늘은 여기까지",
+        "{이름} PREVIEW ✶ 나머지는 내일 올릴게요",
         "{이름} 직캠 올렸습니다. 재업로드는 삼가 주세요."
       ],
       "quietLine": "{닉} 계정이 한동안 사진을 안 올린다.",
@@ -925,7 +897,6 @@
     {
       "id": "fan_skill",
       "bio": "도하 노래 듣는 출근길",
-      "_todo": "codex",
       "type": "실력팬",
       "nick": "김숨",
       "handle": "soooom_k",
@@ -938,7 +909,7 @@
       "awayLine": "{닉} 계정이 '이제 볼 게 없다'고 적고 떠났다.",
       "coreLine": "{닉} 계정이 무대마다 정리 글을 쓴다.",
       "life": [
-        "과제가 몰려 길게 못 쓴다고 한다"
+        "야근이 이어져 길게 못 쓴다고 한다"
       ],
       "moods": {
         "great": 4,
@@ -951,7 +922,6 @@
     {
       "id": "fan_pair",
       "bio": "도하 준희 / 둘이서 머라구요",
-      "_todo": "codex",
       "type": "관계성팬",
       "nick": "도준광인",
       "handle": "dojun2nd_acc",
@@ -976,7 +946,6 @@
     {
       "id": "fan_all",
       "bio": "넷 다 나온 거 찾습니다",
-      "_todo": "codex",
       "type": "올팬",
       "nick": "모과",
       "handle": "moguamogu",
@@ -1002,7 +971,6 @@
     {
       "id": "fan_edit",
       "bio": "태건 위주 / 타임코드는 아래",
-      "_todo": "codex",
       "type": "편집계",
       "nick": "새벽한시",
       "handle": "1am__tk",
@@ -1028,7 +996,6 @@
     {
       "id": "fan_critic",
       "bio": "—",
-      "_todo": "codex",
       "type": "비판적 팬",
       "nick": ".",
       "handle": "o0O0o_17",
@@ -1057,7 +1024,6 @@
     {
       "id": "fan_light",
       "bio": "여덟 번째 레인 보는 중 스포 X",
-      "_todo": "codex",
       "type": "관찰자",
       "nick": "유자",
       "handle": "yuza_dayo",
@@ -1070,7 +1036,7 @@
       "awayLine": "{닉} 계정이 더는 {그룹} 이야기를 안 한다.",
       "coreLine": "{닉} 계정 소개에 '입덕' 한 줄이 생겼다.",
       "life": [
-        "원래 가끔 들르는 계정이다"
+        "다른 드라마를 정주행하느라 뜸하다"
       ],
       "moods": {
         "great": 3,
@@ -1373,160 +1339,140 @@
       "tag": "응원",
       "title": "오늘 연습 끝나고 {그룹}한테 한마디 남기는 곳",
       "phase": "p1",
-      "topic": "idle:say",
-      "_todo": "codex"
+      "topic": "idle:say"
     },
     {
       "on": "idle",
       "tag": "정보",
       "title": "{그룹} 공식 계정 지금까지 올라온 글 정리",
       "phase": "p1",
-      "topic": "idle:archive",
-      "_todo": "codex"
+      "topic": "idle:archive"
     },
     {
       "on": "idle",
       "tag": "밈",
       "title": "{그룹} 사진 아래 댓글 모음 모음",
       "phase": "p1",
-      "topic": "idle:comments",
-      "_todo": "codex"
+      "topic": "idle:comments"
     },
     {
       "on": "idle",
       "tag": "분석",
       "title": "{이름} 첫 영상이랑 지금 영상 비교해 봤는데 표정이 다름",
       "phase": "p1",
-      "topic": "idle:compare",
-      "_todo": "codex"
+      "topic": "idle:compare"
     },
     {
       "on": "idle",
       "tag": "응원",
       "title": "{그룹} 입문한 지 얼마 안 됐는데 환영해 주세요",
       "phase": "any",
-      "topic": "idle:welcome",
-      "_todo": "codex"
+      "topic": "idle:welcome"
     },
     {
       "on": "idle",
       "tag": "정보",
       "title": "{이름} 말투 정리: 존댓말 쓰는 순간 모음",
       "phase": "any",
-      "topic": "idle:speech",
-      "_todo": "codex"
+      "topic": "idle:speech"
     },
     {
       "on": "idle",
       "tag": "밈",
       "title": "{그룹} 연습실 거울 뒤에 찍힌 소품 정체 아는 사람",
       "phase": "any",
-      "topic": "idle:mirror",
-      "_todo": "codex"
+      "topic": "idle:mirror"
     },
     {
       "on": "idle",
       "tag": "분석",
       "title": "{그룹} 멤버별 연습 영상 길이 비교(진지)",
       "phase": "any",
-      "topic": "idle:length",
-      "_todo": "codex"
+      "topic": "idle:length"
     },
     {
       "on": "idle",
       "tag": "응원",
       "title": "오늘 하루 힘들었던 사람 {그룹} 영상 보고 가요",
       "phase": "any",
-      "topic": "idle:tired",
-      "_todo": "codex"
+      "topic": "idle:tired"
     },
     {
       "on": "idle",
       "tag": "정보",
       "title": "{그룹} 영상 자막 번역 자원봉사 구함",
       "phase": "any",
-      "topic": "idle:subs",
-      "_todo": "codex"
+      "topic": "idle:subs"
     },
     {
       "on": "idle",
       "tag": "밈",
       "title": "{이름} 표정 변화 한 컷씩 나눠 봄",
       "phase": "any",
-      "topic": "idle:faces",
-      "_todo": "codex"
+      "topic": "idle:faces"
     },
     {
       "on": "idle",
       "tag": "분석",
       "title": "{그룹} 지금 활동 속도 괜찮은 건지 얘기해 봐요",
       "phase": "any",
-      "topic": "idle:pace",
-      "_todo": "codex"
+      "topic": "idle:pace"
     },
     {
       "on": "idle",
       "tag": "응원",
       "title": "{이름} 목소리 좋다는 말만 계속 쓰고 있음",
       "phase": "any",
-      "topic": "idle:voice",
-      "_todo": "codex"
+      "topic": "idle:voice"
     },
     {
       "on": "idle",
       "tag": "정보",
       "title": "{그룹} 공식 사진 속 소품 목록 정리",
       "phase": "any",
-      "topic": "idle:props",
-      "_todo": "codex"
+      "topic": "idle:props"
     },
     {
       "on": "idle",
       "tag": "밈",
       "title": "{그룹} 단체 사진에서 눈 감은 사람 찾기",
       "phase": "any",
-      "topic": "idle:eyes",
-      "_todo": "codex"
+      "topic": "idle:eyes"
     },
     {
       "on": "idle",
       "tag": "분석",
       "title": "{그룹} 연습 영상 속 동선 변화 정리",
       "phase": "p2",
-      "topic": "idle:route",
-      "_todo": "codex"
+      "topic": "idle:route"
     },
     {
       "on": "idle",
       "tag": "응원",
       "title": "{그룹} 다음 소식 기다리는 사람 손",
       "phase": "p2",
-      "topic": "idle:wait",
-      "_todo": "codex"
+      "topic": "idle:wait"
     },
     {
       "on": "idle",
       "tag": "정보",
       "title": "{이름} 인터뷰 때 쓴 단어 모음",
       "phase": "p2",
-      "topic": "idle:words",
-      "_todo": "codex"
+      "topic": "idle:words"
     },
     {
       "on": "idle",
       "tag": "밈",
       "title": "{그룹} 연습실 간식 서열 정리",
       "phase": "any",
-      "topic": "idle:snack",
-      "_todo": "codex"
+      "topic": "idle:snack"
     },
     {
       "on": "idle",
       "tag": "분석",
       "title": "{그룹} 영상 조회 흐름이 어떤 날 올라가는지 봤음",
       "phase": "any",
-      "topic": "idle:flow",
-      "_todo": "codex"
+      "topic": "idle:flow"
     },
     {
       "on": "idle",
@@ -1534,8 +1480,7 @@
       "title": "{그룹} 월말 평가 앞두고 지금까지 기록 정리해 봄",
       "phase": "p1",
       "topic": "eval1:record",
-      "milestone": "eval_month1",
-      "_todo": "codex"
+      "milestone": "eval_month1"
     },
     {
       "on": "idle",
@@ -1543,8 +1488,7 @@
       "title": "{그룹} 월말 평가 잘 보게 응원 글 모읍니다",
       "phase": "p1",
       "topic": "eval1:cheer",
-      "milestone": "eval_month1",
-      "_todo": "codex"
+      "milestone": "eval_month1"
     },
     {
       "on": "idle",

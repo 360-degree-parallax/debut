@@ -2,7 +2,6 @@
   "status": "가안",
   "source": "DEC-153 N1",
   "_about": "매니저 수첩 장(DEC-153). 장면 줄은 page 키만 가리키고, 장의 글은 여기. 새 글은 「(자리글)」 + _todo codex, 기존 DAY 2 글은 승인된 현재 값. 색: 멤버 장은 member 키로 member-colors를 쓰고, 그 밖 장의 color만 여기에 둠.",
-  "_todo": "codex",
   "ui": {
     "title": "매니저 수첩",
     "close": "닫기 ×",
@@ -117,7 +116,6 @@
       "text": "약속 지키기"
     }
   ],
-  "_todo_ui": "codex",
   "replay": {
     "skip": [
       "d1.dm",

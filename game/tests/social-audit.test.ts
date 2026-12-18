@@ -330,8 +330,8 @@ describe('P1 · 검수 시한과 바로가기', () => {
     while (openTasks(st).some((x) => x.uid === t.uid)) day(st);
     expect(reviewMail(st, st.inbox.find((m) => m.id === `feed:${t.uid}`)!)).toMatchObject({ open: false, result: 'auto' });
   });
-  it('화면 글(feed-ui)은 _todo codex · 숨김 값 낱말이 없음', () => {
-    expect((feedUi.review as { _todo?: string })._todo).toBe('codex');
+  it('화면 글(feed-ui)은 검수를 마쳐 _todo가 없고 · 숨김 값 낱말이 없음', () => {
+    expect((feedUi.review as { _todo?: string })._todo).toBeUndefined();
     expect(JSON.stringify(feedUi.review)).not.toMatch(/케미|라포|가드|콤비|크랙|충성|기질|화법|포텐/);
   });
 });

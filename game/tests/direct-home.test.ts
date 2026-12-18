@@ -9,9 +9,10 @@ import {draft,launch,firstJoint} from '../src/core/studio';
 import {postLock,pulseLock} from '../src/core/first-week08';
 import {featureOpen} from '../src/core/opening';
 import {serialize,deserialize} from '../src/core/save';
-import {beginTutorialB} from '../src/core/tutorial-b';
+import {beginTutorialB,firstContact} from '../src/core/tutorial-b';
 import {F} from '../src/game';
 import {tutPick} from '../src/core/tutscene';
+import {linkOpen} from '../src/core/chat';
 
 function fresh(){
  const s=newStoryGame(12345);
@@ -71,6 +72,29 @@ describe('첫날부터 본편',()=>{
   const resumed=enterMain(deserialize(serialize(s)));
   expect(tutPick(resumed,R,'night')?.id).toBe('d1.dm');
   expect(act.tut.done(resumed,'d1.leave')).toBe(false);
+ });
+ it('자유 편성 첫날 밤 준희 첫 연락과 단톡 초대는 LINK 안에서 읽고, 읽기 전에는 날을 넘기지 않는다',()=>{
+  const s=fresh();
+  const plan=arrange(s,draft(s,R),R,[0],'T01','vocal');
+  launch(s,plan.next!,R,true);
+  act.start(s);act.finishAll(s);
+  expect(firstContact(s)).toBe(false);
+  expect(act.tut.done(s,'d1.leave')).toBe(true);
+  expect(firstContact(s)).toBe(true);
+  expect(linkOpen(s,R)).toBe(true);
+  expect(tutPick(s,R,'night')?.id).toBe('d1.dm');
+  act.endDay(s);
+  expect(s.day).toBe(0);
+  act.tut.choose(s,'d1.dm','heart');act.tut.done(s,'d1.dm');
+  const b=deserialize(serialize(s));
+  expect(firstContact(b)).toBe(true);
+  expect(tutPick(b,R,'night')?.id).toBe('d1.group');
+  expect(b.chat!.threads.find(t=>t.id==='intro:d1.dm')?.chosen).toEqual(['heart']);
+  expect(act.tut.done(b,'d1.group')).toBe(true);
+  expect(firstContact(b)).toBe(false);
+  expect(b.chat!.threads.filter(t=>t.id==='intro:d1.group')).toHaveLength(1);
+  act.endDay(b);
+  expect(b.day).toBe(1);
  });
  it('기존 오전 완료와 재촬영 저장 전환 시 멤버와 기록 보존',()=>{
   for(const day of [1,2]){
