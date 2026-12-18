@@ -3,7 +3,43 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#29243e;font:15px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1280px;padding:clamp(14px,3vw,44px);margin:auto}header{background:linear-gradient(110deg,#ede2ff,#fff5fa 52%,#d3f8fb);padding:26px;border-radius:24px}small,.key{font:600 12px/1.6 ui-monospace,monospace;color:#694b9b}h1,h2,p{margin:4px 0}h1{letter-spacing:-.05em;font-size:clamp(26px,4vw,46px)}h2{font-size:21px}nav,section{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}input,button,select{background:white;border:1px solid #e1dcee;padding:10px 13px;font:inherit;color:inherit;border-radius:12px;max-width:100%;min-width:0}select,input{flex:1 1 145px}button,summary,select{cursor:pointer}button:hover,button.on{background:#533695;color:white}#bar{display:flex;align-items:center;justify-content:space-between}article,details{background:white;border-radius:16px;padding:16px;margin:9px 0}summary{font-weight:650}p{color:#5c546f}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:10px}article{margin:0;display:flex;flex-direction:column;gap:6px}article button{text-align:left;padding:0;border:0;font-size:17px;font-weight:700;color:#392864}article button:hover{background:none;color:#6c4fc0;text-decoration:underline}article footer{margin-top:auto;font-size:13px;color:#676176}dialog{width:min(680px,96vw);max-height:90dvh;border:0;border-radius:22px;padding:20px;background:#f8f7fc;color:inherit}dialog::backdrop{background:#18102b96}dialog nav{margin-top:0;position:sticky;top:-20px;padding:10px 0;background:#f8f7fc;justify-content:space-between}dialog a{color:#5c429b}ol{padding-left:24px}li{padding:5px}pre{font:13px/1.6 monospace;white-space:pre-wrap;word-break:break-all}strong{color:#6246ab}#units button{font-size:14px}#more{margin:18px auto;width:100%}#notice{font-size:13px}label{display:flex;gap:6px;align-items:center}label input{flex:none}
 </style>
-<main><header><small>DEBUT　 /　 EVENT INDEX　 03</small><h1>이벤트 편성 DB</h1><p id="total"></p><p id="notice">원고와 업무, 결과를 각각 센 수치야. 각 항목에서 조건과 연결 기록을 확인할 수 있어.</p></header>
+<main><header><small>DEBUT　 /　 EVENT INDEX　 04</small><h1>이벤트 편성 DB</h1><p id="total"></p><p id="notice">원고와 업무, 결과를 각각 센 수치야. 각 항목에서 조건과 연결 기록을 확인할 수 있어.</p></header>
+<nav aria-label="지도 보기"><button id="eventsTab" class="on" aria-pressed="true">이벤트</button><button id="cgTab" aria-pressed="false">CG</button></nav>
+<style>
+[hidden]{display:none!important}
+#cgPanel{overflow-wrap:anywhere}
+#cgPanel nav{margin:9px 0}
+#cgPanel .hint{padding:16px;background:linear-gradient(115deg,#fff,#f4eeff 65%,#e2faf9);border:1px solid #e7dff5;border-radius:16px}
+#cgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr));gap:14px}
+#cgCards article{min-width:0;border:1px solid #ebe7f3;gap:9px}
+#cgCards img,.cgMissing{display:grid;place-items:center;width:100%;aspect-ratio:2;object-fit:contain;background:#201e30;border-radius:10px}
+.cgMissing{background:#f4f1fa;color:#736a8b;font-size:14px}
+#cgCards h3{margin:0;font-size:17px}
+#cgCards p{font-size:14px;margin:0}
+#cgCards .flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags span{background:#e6f6f2;color:#1f6457;font-size:12px;font-weight:bold;border-radius:6px;padding:3px 8px}
+.flags .warn{background:#fff0e5;color:#973d16}
+.flags .todo{background:#ede7ff;color:#5732a7}
+#cgCards footer{font-size:12px;color:#74698b}
+#cgCards button{font-size:14px;color:#7040bd}
+#cgPanel nav button{font-size:14px;padding:8px 12px}
+#cgPanel input{background:white;width:100%}
+#cgPanel summary{font-size:14px}
+#cgPanel details{font-size:14px}
+</style>
+<div id="cgPanel" hidden>
+<div class="hint"><small>CG　 /　 원화와 연결 경로</small><h2 id="cgTitle"></h2>
+<p>‘미연동’은 원화가 있지만 게임에서 호출하지 않는 경우, ‘파일 누락’은 계획만 있고 저장소에 그림이 없는 경우, ‘미연결’은 그림은 있는데 화면 코드 어디에서도 쓰지 않는 경우야. ‘개선 필요’는 규격 표시라서 두 목록에 같은 컷이 나올 수 있어.</p>
+<details><summary>화면별 제작 기준과 집계 범위</summary>
+<p><b>비주얼노벨</b>　원본 너비가 높이의 정확히 두 배여야 해. 관계 원화 25장은 1560×780이고 모두 저장소에 있어. 아직 게임에서 부르지 않아서 미연동이야. 교체 시 기존 정사각형 삽화 영역도 함께 확인해. 배경(VN 배경)과 육성 화면 그림은 사용처만 표시하고 규격 판정에서 뺐어. 인물 스프라이트·활동 카드는 제외했어.</p>
+<p><b>LINK</b>　채팅 사진은 1:1 권장. 말풍선은 화면 너비의 49%까지, 최대 202px이고 확대하면 최대 540px로 열려. 390×844에서는 말풍선 최대 191px, 확대 390px이고 844×390에서는 각각 202px, 256px야. 사진첩은 가로 카드 1.9:1, 세로 화면 카드 1:1로 일부를 자르고 원본 보기에서 전체를 보여 줘. 인물 원화는 별도 분류야.</p>
+<p><b>PULSE</b>　개인 글은 1:1로 전체 표시해. 확대창 너비는 화면 너비 96%, 높이 78%, 768px 중 가장 작은 값이야. 390×844에서는 374px, 844×390에서는 304px야. 소장함 4:5 미리보기는 양옆이 잘릴 수 있어. 영상·음성·투표는 신규 사진에서 제외했어.</p>
+<p>그림 수와 사용 경로 수는 달라. 연결은 코드에서 찾은 표시 경로 기준이며 실플레이 도달이나 사진첩 해금을 보장하지 않아. 관계 그림은 DEBUT-Bond-2x1.zip 원화 장부와 대조했어. 원고의 보류 상태는 유지해.</p></details></div>
+<nav id="cgMedia" aria-label="매체"></nav><nav id="cgState" aria-label="작업 상태"></nav>
+<input type="search" id="cgSearch" aria-label="CG 검색" placeholder="멤버 · 장면명 · 파일명 · 이벤트 ID">
+<section><strong id="cgCount" role="status"></strong><button id="cgReset">필터 초기화</button><button id="cgExport">목록 CSV 저장</button></section>
+<div id="cgCards"></div></div><div id="eventPanel">
+<details style="padding:14px;background:white;border-radius:16px;margin:14px 0"><summary style="cursor:pointer;font-weight:bold">관계 편성안 · B09 / B15–18　(실플레이 집계 제외)</summary><div id="bondPlan"></div></details>
 <nav id="units" aria-label="자료 종류"></nav>
 <div id="types" aria-label="대표 유형"></div>
 <style>
@@ -17,7 +53,7 @@
 <section><input id="q" type="search" placeholder="ID · 제목 · 조건" aria-label="검색"><select id="subtype" aria-label="세부 유형"></select><select id="route" aria-label="진행 경로"></select><select id="group" aria-label="원본 분류"></select><select id="cast" aria-label="인물"></select><select id="period" aria-label="시기"></select><button id="reset">초기화</button></section>
 <details><summary>분류와 경로를 읽는 법</summary><p>대표 유형은 사건의 핵심 경험을 기준으로 하나씩 정했어. 같은 유형을 다시 누르면 선택이 풀려. 숫자는 다른 필터에 맞는 항목 수야. 원본 분류는 기존 자료의 구분이야.</p><p>입사 첫날은 DAY 1, 실제 데뷔일은 +0일이야. 데뷔 월별 필터는 날짜가 명시된 첫 후보일만 보여 줘. 일정·재적·선택·성공 여부에 따라 실제 발생은 달라져.</p><p>진행 경로는 탐색용 분류야. 관련 ID는 조건과 소재를 함께 살펴볼 때 사용해. 모든 연결을 완료해야 한다는 의미는 없어. 인물 필터는 데이터에 명시된 멤버를 기준으로 해. 상황에 따라 배정되는 배역은 원본에서 확인해.</p><p>선택지, 지연과 조건식은 원본에 명시된 범위까지 표시해. 미확정 개인 서사와 CG 후보는 집계에서 제외했어.</p></details>
 <section id="bar"><strong id="count" role="status"></strong><label><input type="checkbox" id="only">연결 있는 항목만</label></section>
-<div id="grid"></div><button id="more">더 보기</button></main>
+<div id="grid"></div><button id="more">더 보기</button></div></main>
 <dialog id="dlg"><nav><button id="back">← 이전 항목</button><button id="close">닫기</button></nav><div id="body"></div></dialog>
 <script type="application/json" id="data">DATAHERE</script>
 <script>
@@ -54,6 +90,22 @@ function render(){
  $('more').hidden=limit>=rows.length
 }
 const source=(p,line)=>'<a target="_blank" rel="noopener" href="https://github.com/360-degree-parallax/debut/blob/main/game/'+esc(p)+(line?'#L'+line:'')+'">'+esc(p)+'</a>'
+const bond=db.bondPlan
+$('bondPlan').innerHTML=Object.entries(bond).map(([id,v])=>{
+ const lines=arr=>(arr||[]).map(t=>'<div>'+esc(t)+'</div>').join('')
+ let content=lines([v.scene,...(v.lines||[])])
+ if(v.choices) content+='<p>'+Object.values(v.choices).map(esc).join(' ／ ')+'</p>'
+ if(v.end||v.hold) content+=lines([v.end||v.hold])
+ if(v.branches) {
+   for(const [key,b] of Object.entries(v.branches)) content+='<p><b>'+esc(bond[v.requires].choices[key])+'</b> '+esc(b.reaction)+'</p>'+lines(b.lines)
+   for(const [key,file] of Object.entries(v.art)) content+='<img loading="lazy" style="width:100%;max-width:844px;display:block;margin:8px auto" alt="'+(key==='water'?'생수':'음료 두 잔')+'" src="../game/public/'+esc(file)+'">'
+ }
+ for(const [m,r] of Object.entries(v.routes||{})) {
+   content+='<p><b>'+names[m]+'</b> '+(r.from?'<button data-row="'+esc(r.from)+'">'+esc(r.from)+'</button> '+esc(r.gate):'')+'</p>'
+   content+=lines([r.start,r.choices?.join(' ／ '),r.loss,r.act,r.next,r.line].filter(Boolean))
+ }
+ return '<details style="margin:12px 0"><summary style="cursor:pointer">'+esc([id,names[v.member],v.title,v.series,v.status].filter(Boolean).join(' · '))+'</summary>'+content+'</details>'
+}).join('')
 function path(v){
  if(typeof v==='string')return esc(v)
  const {id,ch,label,options,delay,expire,step,...conditions}=v
@@ -63,6 +115,8 @@ function detail(id){
  let x=idx.get(id);if(!x)return
  const links=(caption,ids)=>ids.length?'<b>'+caption+'</b><section>'+ids.map(k=>btn(k,k+' · '+idx.get(k).title)).join('')+'</section>':''
  $('body').innerHTML=tags(x)+'<h2>'+esc(x.title)+'</h2><strong>'+when(x)+'</strong><p>'+esc(x.route+'　'+cast(x))+'</p><article>'+esc(human(x.condition))+(x.follow?'<p>'+esc(x.follow)+'</p>':'')+'</article>'+(x.paths.length?'<h3>진행과 선택</h3><ol>'+x.paths.map(z=>'<li>'+path(z)+'</li>').join('')+'</ol>':'')+links('참조하는 항목',x.refs)+links('여기서 이어서 볼 항목',reverse.get(id))+'<details><summary>전체 조건과 원본 키</summary><pre>'+esc(JSON.stringify(x,null,2))+'</pre></details>'+[...new Set([x.src,x.engine,x.related,x.calendar].filter(Boolean))].map(p=>source(p,p===x.engine?x.line:null)).join('<br>')
+ const matches=db.cg.filter(c=>c.event===id)
+ if(matches.length)$('body').innerHTML+='<h3>연결 CG</h3>'+matches.map(c=>'<button data-picture="'+esc(c.file||c.key)+'">'+esc(c.name)+(c.improve?' · 개선 필요':'')+'</button>').join(' ')
  $('back').disabled=stack.length<2;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0
 }
 document.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.type;if(t){primary=primary===t?'':t;subs();limit=48;render();return}let {unit:k,row:id}=e.target.dataset;if(k!==undefined){unit=k;limit=48;render()}if(id){stack.push(id);detail(id)}})
@@ -71,4 +125,51 @@ $('close').onclick=()=>$('dlg').close();$('dlg').onclose=()=>stack=[]
 for(const k of ['q','subtype','group','route','period','cast','only'])$(k).oninput=()=>{limit=48;render()}
 $('reset').onclick=()=>{for(const k of ['q','subtype','group','route','period','cast'])$(k).value='';$('only').checked=false;unit='';primary='';subs();limit=48;render()}
 $('more').onclick=()=>{limit+=48;render()};render()
+</script>
+<script>
+const art=db.cg
+let channel='',status='',visible=[]
+const fits=(c,t)=>!t||(t==='개선 필요'?c.improve:c.state===t)
+const matchMediaCG=c=>!channel||c.channel===channel
+function controls(values,active,items,test){
+ return values.map(k=>'<button data-value="'+esc(k)+'" aria-pressed="'+(k===active)+'" class="'+(k===active?'on':'')+'">'+esc(k||'전체')+' '+items.filter(c=>test(c,k)).length+'</button>').join('')
+}
+function cgRender(){
+ const q=$('cgSearch').value.trim().toLowerCase()
+ const pool=art.filter(c=>Object.values(c).join(' ').concat(' ',human(c.member)).toLowerCase().includes(q))
+ const channels=['',...new Set(art.map(c=>c.channel))]
+ const states=['','미연결','파일 누락','미연동','신규 제작','개선 필요','재사용 검토','기획 확인','연결']
+ $('cgMedia').innerHTML=controls(channels,channel,pool,(c,k)=>!k||c.channel===k)
+ $('cgState').innerHTML=controls(states,status,pool.filter(matchMediaCG),fits)
+ visible=pool.filter(c=>matchMediaCG(c)&&fits(c,status))
+ const n=new Set(visible.map(c=>c.file).filter(Boolean)).size
+ $('cgCount').textContent='경로 '+visible.length+'건　·　원화 '+n+'장'
+ $('cgCards').innerHTML=visible.map(c=>{
+  const url=c.local?'../game/public/'+c.file:''
+  const label=c.file?'보관 원화 · 저장소 미등록':c.state
+  const preview=url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(c.name)+'">':'<div class="cgMissing">'+esc(label)+'</div>'
+  return '<article><small>'+esc(c.channel)+'　/　'+esc(c.key)+'</small>'+preview+
+  '<div class="flags"><span class="'+(c.state==='연결'?'':'todo')+'">'+esc(c.state)+'</span>'+(c.improve?'<span class="warn">개선 필요</span>':'')+(c.w?'<span>'+c.w+' × '+c.h+'</span>':'')+'</div>'+
+  '<h3>'+esc((c.member?human(c.member)+' · ':'')+c.name)+'</h3><p>'+esc(c.note)+'</p><footer>'+esc(c.file||'원화 미지정')+'</footer>'+
+  (c.event?btn(c.event,'이벤트 열기 ↗ '+c.event):'')+'</article>'
+ }).join('')||'<p>일치하는 항목이 없어. 필터를 초기화해 봐.</p>'
+}
+function cgTab(open){
+ $('cgPanel').hidden=!open;$('eventPanel').hidden=open
+ for(const [id,v] of [['cgTab',open],['eventsTab',!open]]){$(id).classList.toggle('on',v);$(id).setAttribute('aria-pressed',String(v))}
+ if(open)cgRender()
+}
+$('cgTitle').textContent='미연결 '+art.filter(c=>c.state==='미연결').length+'　 파일 누락 '+art.filter(c=>c.state==='파일 누락').length+'　 미연동 '+art.filter(c=>c.state==='미연동').length+'　 신규 제작 '+art.filter(c=>c.state==='신규 제작').length+'　 개선 필요 '+art.filter(c=>c.improve).length
+$('cgTab').onclick=()=>cgTab(true);$('eventsTab').onclick=()=>cgTab(false)
+$('cgMedia').onclick=e=>{if(e.target.dataset.value!==undefined){channel=e.target.dataset.value;status='';cgRender()}}
+$('cgState').onclick=e=>{if(e.target.dataset.value!==undefined){status=e.target.dataset.value;cgRender()}}
+$('cgSearch').oninput=cgRender
+$('cgReset').onclick=()=>{channel=status=$('cgSearch').value='';cgRender()}
+$('body').addEventListener('click',e=>{if(e.target.dataset.picture){$('dlg').close();channel=status='';$('cgSearch').value=e.target.dataset.picture;cgTab(true);$('cgPanel').scrollIntoView()}})
+$('cgExport').onclick=()=>{
+ const lines=[['매체','ID','멤버','장면','연동','규격 판정','너비','높이','파일','이벤트','메모'],...visible.map(c=>[c.channel,c.key,human(c.member),c.name,c.state,c.improve?'개선 필요':'',c.w,c.h,c.file,c.event,c.note])]
+ const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='DEBUT-CG.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+if(location.hash==='#cg')cgTab(true)
 </script></html>
