@@ -167,7 +167,7 @@
  display:block;min-height:44px;justify-self:start;background:transparent;color:var(--fl-violet);padding:3px 8px;margin:0
 }
 
-@media (orientation:landscape) and (max-height:510px){
+@media (orientation:landscape) and (max-height:560px){
  .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead{min-height:36px;height:36px;padding-inline:0}
  .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead .pickback{min-height:36px;height:36px}
  .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead h2{font-size:16px}
