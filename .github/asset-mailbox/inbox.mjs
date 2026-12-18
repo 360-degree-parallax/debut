@@ -22,11 +22,12 @@ export function pending(issues, { me, handled = new Set(), mock = false }) {
       for (const m of String(c.body).matchAll(/^re:\s*\S*#issuecomment-(\d+)/gim)) answered.add(m[1]);
     }
     const state = reduce(comments, { carry: readIssueMeta(issue.body).inherit });
+    const mockIds = new Set(state.jobs.filter((j) => j.mock).map((j) => j.job_id));
     for (const c of comments) {
       const who = trusted(c); const h = header(c.body);
-      if (!who || who === 'bot' || !h || h.from === me) continue; // [Mailbox] 알림은 현황판에 이미 있으므로 할 일로 넘기지 않음
+      if (!who || who === 'bot' || !h || h.from === me || h.from === 'mailbox') continue; // [Mailbox] 알림은 현황판에 이미 있으므로 할 일로 넘기지 않음
       const bs = blocks(c.body).filter((b) => b.ok);
-      if (!mock && bs.some((b) => b.value.mock === true)) continue; // 모의 작업 댓글
+      if (!mock && bs.some((b) => b.value.mock === true || mockIds.has(b.value.job_id))) continue; // 모의 작업 댓글(지시 · 상태 · 확인 · 취소 모두)
       const mine = h.to === me || h.to === 'all' || bs.some((b) => b.value.kind === 'job' && b.value.worker === me);
       if (!mine || answered.has(String(c.id)) || handled.has(String(c.id))) continue;
       out.push({ issue: issue.number, comment_id: c.id, url: c.html_url, from: h.from, at: c.created_at, untrusted_body: c.body.slice(0, 4000) });

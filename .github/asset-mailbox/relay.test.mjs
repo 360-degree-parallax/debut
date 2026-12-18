@@ -239,3 +239,9 @@ test('담당이 확인값을 적은 작업은 뮤즈가 아니어도 파일 확�
   assert.ok(reduce(local).notices.has('job_file02#1#3'));
   assert.ok(!reduce([...list, c('[Codex → Claude] 가짜\n<!-- asset-mailbox:notice job_file02#1#3 -->')]).notices.has('job_file02#1#3'));
 });
+
+test('inbox: [Mailbox] 알림은 소유자 계정으로 달렸어도(로컬 실행) 할 일로 넘기지 않음', async () => {
+  const { pending } = await import('./inbox.mjs');
+  const n = c('[Mailbox → Claude] job_x r2: 취소됨\n\n<!-- asset-mailbox:notice job_x#2#cancel -->');
+  assert.deepEqual(pending([{ issue: { number: 1, body: '<!-- asset-mailbox:channel codex -->' }, comments: [n] }], { me: 'claude' }), []);
+});
