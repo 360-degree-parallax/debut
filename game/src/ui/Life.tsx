@@ -27,6 +27,12 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
+/** 탈퇴 대화 배경: 낮(보통 아침에 뜸)은 대관 연습실, 저녁 · 밤은 숙소 옥상(그림이 저녁 하늘). */
+export const exitArt = (step: string, minute: number): string => {
+  const h = Math.floor((((minute % 1440) + 1440) % 1440) / 60);
+  return h >= 18 || h < 6 ? `exit/${step}-night` : `exit/${step}`;
+};
+
 const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
 
 const BOND_NAMES: Record<string, string> = { T01: '승재', T02: '태건', T03: '도하', T20: '준희' };
@@ -75,7 +81,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
     <VnStage state={s}
       label={v.title}
       modal="wide"
-      art={`exit/${v.step}`}
+      art={exitArt(v.step, s.minute)}
       chapter={v.title}
       clock={vnClock(s)}
       cast={member ? [{ id: member, kind: 'member' }] : []}

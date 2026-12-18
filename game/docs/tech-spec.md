@@ -271,11 +271,11 @@ game/
 기준: 08-spec/systems/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤, 공백기 주간도 같은 길). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
 | 항목 | 내용 |
 |---|---|
-| 탈퇴 조건 | 밤마다 멤버별 `low` +1(의욕 또는 멘탈 < bottom 25 · 라포 < 45), 아니면 −2. `exitNeedDays` = 21 × 0.6^약한 고리(최소 7) |
+| 탈퇴 조건 | 밤마다 멤버별 `low` +1(의욕 또는 멘탈 < bottom 35 · 라포 < 45), 아니면 −2. `exitNeedDays` = 10 × 0.6^약한 고리(최소 7). 붙잡은 뒤(대화 · 돈) `cooldown` 28일은 그 멤버를 세지 않음(`life.calm`), 「할 얘기 있어요」 사이 팀 간격 `teamGap` 14일(`life.lastExit`, 그 안엔 다음 신호 바로 앞에서 멈춤). 둘 다 저장 선택 칸 |
 | 신호 | need × 0.33 · 0.6 · 0.85에 하나씩: ① 채팅방에 짧은 답 + 읽음 표시만(`ChatThread` tpl `life_quiet`, `chat.sulk`) ② 브리핑 「연습에 안 나왔다」 ③ 피드 신호 `exit_face`(BUZZ). 세 신호 뒤 need일이면 `life.exit`(「할 얘기 있어요」, 한 번에 한 명) |
 | 붙잡기 | `exitTalk`: 이유 2개(`exitReasons`, 상태 · 라포 · 가드 · 본업 꼴찌) → 첫 이유에 맞는 답 0.8 · 다른 맞는 답 0.4 · 틀린 답 0.1 + 말발 · 마음 단계. 성공 = 라포 · 의욕 · 멘탈 ↑, 약속이면 `promises`(21일 뒤 바닥 + 10 이상이면 지킴, 아니면 깨짐 → 기억 「약속_깨짐」 · 약한 고리 +1). 실패 → `exitMoney`(share · rest · solo, 월 비용 · 6달, 받아들일 확률 0.85 − 전에 돈으로 잡은 횟수 × 0.35, 가드 · 라포 안 바뀜, 약한 고리 +1) 또는 `let` |
 | 나감 | `removeMember` + 손패 · 큐 · 열린 사건 · 글 검수 · 공백 주 계획 정리, 그룹 팬덤 · 인기 · 여론 −, 남은 멤버 의욕 · 멘탈 −, 기사 · `exit_leave` 신호, 사건 `exit_after`(빈자리), `life.refill` |
-| 계약 조건 | `chargeContracts`: 날마다 월 비용 ÷ 28을 장부 「계약 조건」으로 |
+| 계약 조건 | `chargeContracts`: 날마다 월 비용 ÷ 28을 장부 「계약 조건」으로. 한 사람에 하나: 같은 멤버를 다시 돈으로 잡으면 앞 계약은 그날 끝남 |
 | 기사 대응 | 사건 정의 `press`(scandal · past · slip) 3종은 선택지 `cover · reveal · wait`, 기본 wait. `game.ts onIncident` → `pressOnIncident`: 사실 여부 `truth`(숨김) → 표 효과. 덮기 돈 300만 원(모자라면 신임 −3 · 기력 −10) · 가드 +4 → 10일 뒤 120일 안 하루 2%로 `resurface`(여론 −12 · 팬덤 −3 · 가드 · 멘탈, 「덮었다」 기사). 기다리기 = 3일 `waitDrift` |
 | 운동대회 | `sportsDaysOf(year)` = 해(364일)마다 35 · 263일째. 10일 전 밤 초대(데뷔 뒤 · 2명 이상, 15%는 안 열림). `answerSports` 1~2명 · 빈 배열 = 쉼. 대회 날 밤 `runSports`: 3판 max(체력 × 0.5 + 의욕 × 0.5 + 운 ±15) ≥ 45 · 55 · 65. 메달 → 팬덤 · 인기 · 의욕, 꼴찌 → 의욕 −. 체력 35 미만이면 45%(아니면 3%) 다침 → `sports_injury` 사건 |
 | 시상식 | `activity.ts judgeAwards`: 상 3종(`prizes`): 첫 해 신인상(`rookieNeed`) · 인기상(팬 1000명당 3 + 인기, `popNeed`) · 그 뒤 본상(`mainNeed`). `prize` = 첫 상(옛 화면 호환), `lines` = 멤버 반응 |

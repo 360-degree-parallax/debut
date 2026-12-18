@@ -14,6 +14,10 @@ import { render } from '../text/josa';
 export interface LifeRules {
   exit: {
     bottom: number; rapportBelow: number; days: number; signalAt: number[]; recoverPerDay: number; weakFactor: number; minDays: number;
+    /** 붙잡은 뒤(대화 · 돈) 그 멤버의 바닥 날을 세지 않는 날수. 없으면 0(옛 동작). */
+    cooldown?: number;
+    /** 「할 얘기 있어요」 사이 팀 전체 최소 간격(날). 이 안에서는 신호도 첫 번째 앞에서 멈춤. 없으면 0. */
+    teamGap?: number;
     talk: { fit: number; near: number; wrong: number; perAptPoint: number; perMindLevel: number; max: number };
     talkWin: { rapport: number; motivation: number; mental: number };
     promise: { days: number; margin: number; breakRapport: number; keepRapport: number; keepGuard?: number };
@@ -94,6 +98,8 @@ export interface LifeState {
   signals: Record<string, number>; // 멤버 → 이번 위기에 보낸 신호 수
   weak: Record<string, number>; // 멤버 → 다음 위기가 빨라지는 원인 수(약속 깸 · 돈으로 잡음)
   holds: Record<string, number>; // 멤버 → 돈으로 잡은 횟수
+  calm?: Record<string, number>; // 멤버 → 이 날 전까지 바닥 날을 세지 않음(붙잡은 뒤 쉬는 기간, 저장 선택 칸)
+  lastExit?: number; // 마지막 「할 얘기 있어요」를 끝낸 날(팀 간격, 저장 선택 칸)
   exit: ExitCase | null;
   exits: { member: string; name: string; day: number; result: ExitCase['result'] }[];
   promises: PromiseRec[];

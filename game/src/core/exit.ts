@@ -59,14 +59,22 @@ export function exitNight(st: GameState, R: Rules): void {
   const life = ensureLife(st);
   const E = L(R).exit;
   if (!debutOrPlay(st)) return;
+  const gap = life.lastExit !== undefined && st.day < life.lastExit + (E.teamGap ?? 0);
   for (const m of st.members) {
     const id = m.id;
+    if (st.day < (life.calm?.[id] ?? 0)) { life.low[id] = 0; life.signals[id] = 0; continue; } // 붙잡은 뒤 쉬는 기간: 세지 않음
     if (atBottom(st, m, R)) life.low[id] = (life.low[id] ?? 0) + 1;
     else life.low[id] = Math.max(0, (life.low[id] ?? 0) - E.recoverPerDay);
     if (!life.low[id]) { life.signals[id] = 0; continue; }
     if (life.exit) continue; // 한 번에 한 명
     const need = exitNeedDays(st, id, R);
     const n = life.signals[id] ?? 0;
+    // 팀 간격 안: 다음 신호(다 보냈으면 대화) 바로 앞에서 멈춤 — 간격이 끝나면 그 자리부터 이어짐
+    if (gap) {
+      const next = n < E.signalAt.length ? need * E.signalAt[n]! : need;
+      life.low[id] = Math.min(life.low[id]!, Math.max(0, Math.ceil(next) - 1));
+      continue;
+    }
     if (n < E.signalAt.length && life.low[id]! >= need * E.signalAt[n]!) { sendSignal(st, life, m, n, R); continue; }
     // 신호를 다 보냈는데도 그대로면(놓침) → 「할 얘기 있어요」
     if (n >= E.signalAt.length && life.low[id]! >= need && st.members.length > 1) openExit(st, life, m, R);
@@ -150,7 +158,7 @@ export function exitTalk(st: GameState, answer: string, R: Rules): ExitError | n
     if (answer === 'promise') life.promises.push({ member: id, day: st.day, due: st.day + E.promise.days, status: 'open' });
     addMemory(st, `life:exit:${ex.day}:${id}`, st.day, { owner: id, targets: ['manager'], targetType: 'manager', tag: '붙잡아_줌', importance: 3 });
     ex.lines.push(say(st, T().talkWin, id));
-    finish(st, life, ex, 'stay');
+    finish(st, life, ex, 'stay', R);
     if (feedOpen(st, R)) addSignal(st, R, 'exit_stay', [id]);
   } else {
     ex.lines.push(say(st, T().talkLose, id));
@@ -184,6 +192,8 @@ export function exitMoney(st: GameState, kind: string, R: Rules): ExitError | nu
     return null;
   }
   const k = kind as MoneyKind;
+  // 계약 조건은 한 사람에 하나: 다시 바꾸면 앞 조건은 오늘로 끝나고 새 조건으로(겹쳐 빠지지 않음)
+  for (const c of life.contracts) if (c.member === id && c.until > st.day) c.until = st.day;
   life.contracts.push({ member: id, kind: k, perMonth: M.cost[k], from: st.day, until: st.day + M.months * R.idol.monthDays });
   const stay = M.stay[k] ?? {};
   apply(st, R, `life:exit:${ex.day}:${id}:money`, 'exit_money', (Object.entries(stay) as [keyof typeof stay, number][]).map(([stat, by]) => ({ kind: 'state', member: id, stat, by })));
@@ -191,15 +201,17 @@ export function exitMoney(st: GameState, kind: string, R: Rules): ExitError | nu
   life.holds[id] = (life.holds[id] ?? 0) + 1;
   life.weak[id] = (life.weak[id] ?? 0) + 1;
   ex.lines.push(say(st, T().moneyWin, id));
-  finish(st, life, ex, 'money');
+  finish(st, life, ex, 'money', R);
   return null;
 }
 
-function finish(st: GameState, life: LifeState, ex: ExitCase, result: NonNullable<ExitCase['result']>): void {
+function finish(st: GameState, life: LifeState, ex: ExitCase, result: NonNullable<ExitCase['result']>, R: Rules): void {
   ex.result = result;
   ex.step = 'done';
   life.low[ex.member] = 0;
   life.signals[ex.member] = 0;
+  life.lastExit = st.day;
+  if (result !== 'leave') (life.calm ??= {})[ex.member] = st.day + (L(R).exit.cooldown ?? 0);
   life.exits.push({ member: ex.member, name: ex.name, day: st.day, result });
 }
 
@@ -221,7 +233,7 @@ function leave(st: GameState, life: LifeState, ex: ExitCase, R: Rules): void {
   dropMember(st, id);
   life.left.push({ member: id, name, day: st.day });
   life.refill = true;
-  finish(st, life, ex, 'leave');
+  finish(st, life, ex, 'leave', R);
   forceIncident(st, 'exit_after', []);
   brief(st, T().afterBrief);
 }
