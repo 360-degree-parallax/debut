@@ -123,3 +123,163 @@ dialog.we-sheet[open]{display:flex;flex-direction:column}
 .we-invite-sheet{max-width:420px;padding:16px}
 .we-invite-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .we-invite-head button{background:none;border:0;font-size:20px;color:inherit;cursor:pointer}
+
+/* Room B / activity A: illustration from edge to edge, agenda in the dock. */
+.wrap.app.tab-today:has(.we-room-dock) > main.tabbed {display:flex;flex-direction:column;padding:0}
+.wrap.app.tab-today main.tabbed .pane-today:has(.we-room-dock) {display:flex;flex-direction:column;flex:1;min-height:0;height:auto;margin:0;padding:0;border:0;border-radius:0;overflow:hidden}
+.wrap.app .scene.wf2:has(> .we-room-dock) {flex:1;min-height:0;gap:0}
+.wrap.app .we-room.we-room-dock {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;
+  width:100%;height:auto;min-height:0;flex:1 1 0;overflow:auto;padding:clamp(8px,2vw,18px);background:#291e32;color:white;
+}
+.wrap.app .we-room-dock .we-room-art {
+  position:absolute;inset:0;z-index:-1;width:auto;max-height:none;aspect-ratio:auto;background-position:center 52%;background-size:cover;
+}
+.we-room-dock .we-room-art::after {position:absolute;inset:0;content:'';background:linear-gradient(180deg,#20142b91,transparent 35%,transparent 58%,#21172c8a)}
+.wrap.app .we-room-dock .we-room-head {border:0;padding:0;background:none;box-shadow:none}
+.we-room-head {display:flex;justify-content:space-between;align-items:start;gap:10px;flex:none}
+.we-room-head div {padding:6px 12px;border:1px solid #fff6;border-radius:12px;background:#281c3ddd}
+.wrap.app .we-room-dock .we-room-head em {font-size:12px;color:#eadaff;display:block}
+.wrap.app .we-room-dock .we-room-head h2 {font-size:clamp(17px,2.4vw,23px);line-height:1.15;color:white;margin:2px 0 0}
+.wrap.app .we-room-dock .we-room-week {padding:0 12px;min-height:44px;border-radius:12px;background:#fff9ff;color:var(--fl-plum);border:var(--fl-surface-edge)}
+.we-room-context {margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-width:0}
+.wrap.app .we-room-dock .we-room-context>p {margin:0;max-width:63%;padding:6px 10px;border-radius:9px;background:#281c3de8;color:white;font-size:13px}
+.wrap.app .we-room-dock .we-room-context>.we-lunch {width:auto;max-width:60%;margin:0 0 0 auto;min-height:44px;padding:5px 8px}
+.wrap.app .we-room-dock .we-room-context>.we-lunch :is(b,em,span,small) {font-size:12px}
+.wrap.app .we-room-dock .we-room-context>.we-lunch b {display:flex;flex-direction:column;gap:2px}
+.we-dock {display:flex;gap:10px;align-items:center;justify-content:space-between;flex:none;padding:7px;min-width:0;border:1px solid #ffffffca;border-radius:14px;background:#fffaf7f6;color:var(--fl-plum);box-shadow:0 2px 14px #20142b65}
+.we-dock-slots,.we-dock-actions {display:flex;gap:6px;min-width:0}
+.we-dock-slots {flex:1}
+.we-dock-actions {align-items:center;flex:none}
+.wrap.app .we-room-dock .we-dock .we-time {min-width:0;min-height:44px;flex:1;justify-content:flex-start;align-items:center;gap:4px;padding:5px 8px;border:1px solid #d8caec;border-radius:8px;background:white;color:var(--fl-plum);font-size:13px}
+.wrap.app .we-room-dock .we-dock .we-time:disabled {background:#f6f1fb;color:#5d5272;cursor:default}
+.we-dock .we-time span:first-child {color:var(--fl-violet);font-weight:750;flex:none}
+.we-dock .we-time b {font-size:13px;overflow-wrap:anywhere}
+.we-dock .we-time small {font-size:11px;flex:none;margin:0;color:var(--fl-plum-2)}
+.wrap.app .we-room-dock .we-dock .we-room-idle {min-width:44px;font-size:12px;color:var(--fl-plum-2);text-align:center;padding:0 5px}
+.wrap.app .we-room-dock .we-dock .we-go {width:auto;min-height:44px;justify-content:center;gap:6px;white-space:nowrap;margin:0;padding:0 12px;border-radius:9px;font-size:14px}
+.wrap.app .we-room-dock .we-dock .we-evidence-entry {border:0}
+.wrap.app .we-room-dock .we-dock .we-evidence-entry>button {display:flex;gap:4px;align-items:center;white-space:nowrap;padding:0 8px;min-height:44px;background:white;border:1px solid #d8caec;border-radius:8px;color:var(--fl-plum);font-size:13px}
+.we-dock .we-evidence-entry button strong {font-weight:780}
+.we-dock .we-evidence-entry button span {font-variant-numeric:tabular-nums;color:var(--fl-violet)}
+
+dialog.we-sheet.we-focus {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(calc(100vw - 24px),1000px);
+  height:min(calc(100dvh - 24px),640px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--fl-line);
+  border-radius:14px;overflow:hidden;color-scheme:light;color:var(--fl-plum);background:#faf9ff;
+}
+dialog.we-focus::before {display:none}
+.we-focus-head {display:flex;align-items:center;gap:8px;flex:none;padding:1px clamp(8px,1.8vw,14px);min-height:46px;border-bottom:1px solid var(--fl-line);background:white;font-size:18px}
+.wrap.app .we-room-dock .we-focus-head button {min-width:44px;text-align:center;font-size:26px;border-radius:8px;color:var(--fl-plum)}
+.wrap.app .we-room-dock .we-focus nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 clamp(8px,1.8vw,14px);background:white}
+.wrap.app .we-room-dock .we-focus nav button {min-width:0;padding-inline:2px;font-size:14px}
+.we-focus .we-pick-columns {display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:0;flex:1}
+.we-focus :is(.we-pick-list,.we-pick-preview,.we-scroll) {min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:8px clamp(8px,2vw,16px)}
+.we-focus .we-scroll {flex:1}
+.we-focus .we-pick-list {border-right:1px solid var(--fl-line)}
+.we-focus .we-pick-preview {background:#fff;overflow-wrap:anywhere}
+.wrap.app .we-room-dock .we-focus .we-choice {min-height:44px;padding:5px 8px;gap:8px;border-radius:8px;border:1px solid transparent}
+.wrap.app .we-room-dock .we-focus .we-choice[aria-pressed=true] {background:#f1e8ff;border-color:#9b76dd;color:var(--fl-plum);font-weight:700}
+.we-focus .we-choice span {color:var(--fl-violet);font-size:12px;flex:none}
+.we-focus .we-choice b {font-size:14px;overflow-wrap:anywhere}
+.we-focus .we-info {justify-content:flex-start;padding:0;gap:8px;flex-wrap:wrap}
+.we-focus .we-info .we-shot {width:100%;aspect-ratio:2.65;max-height:108px;border-radius:8px}
+.we-focus .we-info em {margin-left:auto}
+.we-focus .we-info strong {font-size:18px;color:var(--fl-plum)}
+.we-focus .we-info small {display:block;margin:0}
+.we-focus .we-info-meter {display:flex;gap:8px;align-items:center}
+.we-focus .we-info-meter .we-rail {width:min(80%,180px);margin:0}
+.we-focus .we-info-meter .we-rail i.lit {background:var(--fl-violet)}
+.we-focus .we-study-note {background:#f1e8ff;border-radius:8px;padding:6px 10px;color:var(--fl-plum)}
+.we-focus .we-focus-actions {display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:55px;flex:none;padding:5px clamp(8px,1.8vw,14px) max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--fl-line);background:#fff}
+.wrap.app .we-room-dock .we-focus-actions .we-go {width:auto;min-width:min(172px,50%);min-height:44px;padding:0 12px;margin:0;border-radius:9px;text-align:center}
+.wrap.app .we-room-dock .we-focus-actions .we-go:disabled {background:#ece7f2;color:#6a6177;cursor:default}
+.we-focus [role="alert"] {margin:0;color:#a0344b}
+.wrap.app .we-room-dock button:focus-visible {outline:2px solid var(--fl-violet);outline-offset:2px}
+@media (max-width:680px) {
+  .wrap.app .we-room.we-room-dock {padding:8px;gap:5px}
+  .we-dock {gap:4px;padding:4px}
+  .we-dock-slots,.we-dock-actions {gap:3px}
+  .wrap.app .we-room-dock .we-dock .we-time {padding-inline:5px;gap:3px}
+  .wrap.app .we-room-dock .we-dock .we-go {padding-inline:7px;font-size:13px}
+  .wrap.app .we-room-dock .we-dock .we-evidence-entry>button {padding-inline:6px;font-size:12px}
+  dialog.we-sheet.we-focus {width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:11px}
+}
+@media (max-width:505px) {
+  .we-dock {display:grid;grid-template-columns:minmax(0,1fr)}
+  .we-dock-actions {justify-content:flex-end}
+}
+
+/* Weekend evidence A: archive and source together; the POST comparator is unchanged. */
+dialog.wr-weekend {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  display:none;flex-direction:column;gap:0;width:min(calc(100vw - 24px),1000px);max-width:100%;
+  height:min(calc(100dvh - 24px),640px);max-height:calc(100dvh - 24px);
+  padding:0;border:1px solid var(--fl-line);border-radius:14px;overflow:hidden;
+  background:#faf9ff;color:var(--fl-plum);color-scheme:light;
+  font:500 14px/1.45 var(--font-ko, sans-serif);word-break:keep-all;overflow-wrap:anywhere;
+}
+dialog.wr-weekend[open] {display:flex}
+.wr-weekend::backdrop {background:#261c3b82}
+.wrap.app dialog.wr-weekend button {
+  box-sizing:border-box;min-height:44px;min-width:44px;padding:4px 8px;margin:0;border:1px solid transparent;
+  border-radius:8px;background:none;color:var(--fl-plum);font:inherit;line-height:1.4;
+  letter-spacing:normal;text-align:left;cursor:pointer;white-space:normal;
+}
+.wrap.app dialog.wr-weekend button:focus-visible {outline:2px solid var(--fl-violet);outline-offset:2px}
+.wr-weekend :is(.wr-weekend-head,.wr-weekend-nav,.wr-weekend-footer) {
+  display:flex;align-items:center;gap:8px;flex:none;padding:2px clamp(8px,1.8vw,14px);background:white;
+}
+.wr-weekend .wr-weekend-head {min-height:46px;border-bottom:1px solid var(--fl-line)}
+.wr-weekend-head h2 {font-size:18px;line-height:1.2;margin:0}
+.wr-weekend-head span {margin-left:auto;font-size:13px;color:var(--fl-violet);font-weight:750;font-variant-numeric:tabular-nums}
+.wrap.app dialog.wr-weekend .wr-weekend-back {font-size:26px;text-align:center}
+.wr-weekend .wr-weekend-nav {border-bottom:1px solid var(--fl-line)}
+.wr-weekend-nav button:last-child {margin-left:auto}
+.wrap.app dialog.wr-weekend button[aria-pressed="true"] {background:#f1e8ff;border-color:#9b76dd;font-weight:750}
+.wr-weekend-columns {
+  display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr);flex:1;min-height:0;min-width:0;
+}
+.wr-weekend :is(.wr-weekend-index,.wr-weekend-reading) {
+  min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;
+  padding:8px clamp(8px,2vw,16px);
+}
+.wr-weekend-index {border-right:1px solid var(--fl-line)}
+.wr-weekend-reading {background:white}
+.wr-weekend :is(p,h3) {margin:0 0 7px;color:var(--fl-plum)}
+.wr-weekend h3 {font-size:17px}
+.wr-weekend :is(small,.wr-weekend-quote span,.wr-weekend-index button span) {font-size:12px;color:var(--fl-plum-2)}
+.wr-weekend-index>small {display:block;margin:2px 3px 6px}
+.wrap.app dialog.wr-weekend :is(.wr-weekend-index button,.wr-weekend-quote) {
+  width:100%;display:flex;align-items:center;gap:7px;min-height:44px;margin:0 0 4px;
+}
+.wr-weekend-index button b {font-size:13px;flex:1}
+.wr-weekend-index button small,.wr-weekend-quote span {flex:none}
+.wr-weekend-reading p {font-size:13px}
+.wrap.app dialog.wr-weekend .wr-weekend-quote {border-color:#dcd0ed}
+.wr-weekend .wr-weekend-saved {padding:8px 10px;border:1px solid #b4a1dc;border-radius:8px;background:#f7f0ff}
+.wr-weekend-saved strong {display:block;margin-bottom:4px;color:#4e2690}
+.wrap.app dialog.wr-weekend .wr-weekend-index-back {display:none}
+.wr-weekend .wr-weekend-footer {
+  min-height:55px;justify-content:flex-end;padding-block:5px max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--fl-line);
+}
+.wr-weekend .wr-weekend-footer p {margin:0;color:#a0344b}
+.wrap.app dialog.wr-weekend .wr-weekend-primary {
+  flex:none;padding:0 12px;min-width:min(172px,56%);text-align:center;font-weight:750;
+  background:var(--fl-violet);color:white;
+}
+.wrap.app dialog.wr-weekend .wr-weekend-primary:disabled {background:#ece7f2;color:#6a6177;cursor:default}
+@media (max-width:680px) {
+  dialog.wr-weekend {
+    width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:11px;
+  }
+}
+@media (max-width:610px) {
+  .wr-weekend-columns {display:block}
+  .wr-weekend :is(.wr-weekend-index,.wr-weekend-reading) {height:100%;box-sizing:border-box}
+  .wr-weekend-index {border:0}
+  .wr-weekend .wr-weekend-reading,.wr-weekend[data-wr-reading=true] .wr-weekend-index {display:none}
+  .wr-weekend[data-wr-reading=true] .wr-weekend-reading {display:block}
+  .wrap.app dialog.wr-weekend .wr-weekend-index-back {display:inline-flex;align-items:center}
+  .wr-weekend-reading h3 {display:inline-block;margin-inline-start:6px}
+}
