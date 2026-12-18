@@ -52,8 +52,10 @@ function liveComeback(s: GameState): number | null {
 const floatCache = new WeakMap<object, FloatItem[]>(); // 결과 카드마다 한 번만 계산(그릴 때마다 다시 하지 않음)
 export function momentSnapOf(s: GameState): MomentSnap {
   const last = s.results.length ? s.results[s.results.length - 1]! : null;
+  // 데뷔 자체는 이미 확정됐다. 첫 무대 연출만 평가 결과를 확인할 때까지 기다린다.
+  const awaitingDebutEval = s.opening?.evals?.some(e => e.debut && e.pass && e.day === s.company.debutDay && !e.seen);
   return {
-    base: { ...snapOf(s), debuted: s.company.debutDay != null && s.day >= s.company.debutDay && !!s.naming?.group },
+    base: { ...snapOf(s), debuted: s.company.debutDay != null && s.day >= s.company.debutDay && !!s.naming?.group && !awaitingDebutEval },
     wins: s.activity?.stats?.wins ?? 0,
     exits: s.life?.exits?.length ?? 0,
     incs: s.incidents.filter((i) => i.status === 'open').map((i) => i.uid),
