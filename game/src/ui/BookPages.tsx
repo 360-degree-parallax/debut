@@ -16,6 +16,7 @@ import {reviewHistory} from '../core/wordReview';
 import {knownSources,dueToday,pastScenes} from '../core/book-pages';
 import {noteViews} from '../core/notes';
 import {todayGoal} from '../core/today';
+import {PRESSURE_TEXT} from '../core/pressure-state';
 import {dayJobs,jobName,timetable} from '../core/week-grid';
 import {draft,ST,weekNo,weeklyProgress,participants,available} from '../core/studio';
 import {tutScene,tutView} from '../core/tutscene';
@@ -72,7 +73,8 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
     <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
       {targets?<><header><small>본업 평균</small><em>{goal.avg} / {goal.target}</em></header>
         <progress max={goal.target!} value={goal.avg!} aria-label="본업 평균"/>
-        {goal.popTarget!==null&&<><header><small>인기</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/></>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}
+        {goal.popTarget!==null&&<><header><small>{goal.popLater?PRESSURE_TEXT.evalStage.later:PRESSURE_TEXT.evalStage.label}</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/>
+          {(goal.pop??0)<goal.popTarget&&PRESSURE_TEXT.evalStage.how&&<small>{PRESSURE_TEXT.evalStage.how}</small>}</>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}
     </div>
     {due[0]&&open&&<button class="bk-cta" onClick={()=>open(due[0]!.id)}>{due[0].title}　›</button>}
   </div>

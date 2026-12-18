@@ -15,3 +15,5 @@
 .vn .evs { padding: var(--sp-4); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); }
 .vn .evs-ext { padding: 0; border: 0; margin: 0; }
 .vn .evs .primary { width: 100%; min-height: 48px; }
+/* 내용이 길어 카드가 장면 안에서 스크롤될 때도 확인 버튼은 늘 보이게(아래로 숨으면 진행이 막힌 것처럼 보임) */
+.vn .evs .primary { position: sticky; bottom: 0; z-index: 1; }

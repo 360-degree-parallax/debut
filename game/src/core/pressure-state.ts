@@ -14,7 +14,7 @@ export const PRESSURE_TEXT = pressureJson as unknown as {
   card: { title: string; reason: string[] };
   bored: string[];
   goal: { pop: string };
-  evalStage: { label: string; fail: string };
+  evalStage: { label: string; fail: string; later: string; how?: string };
 };
 
 /** 새 저장(opening.flow 'fixed4')만. */

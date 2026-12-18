@@ -1,15 +1,15 @@
 // 주간 일정 A+B(09-handoff/weekly-ab.md §5 인수 검사 중 엔진으로 재현할 수 있는 것).
 import {expect,it} from 'vitest';
-import {act,newStoryGame,R} from '../src/game';
+import {act,newStoryGame,R,enterMain} from '../src/game';
 import {blockOfferTask,ensureHand} from '../src/core/hand';
 import {draft,pendingCheckIn,answerCheckIn,dilemma,route,chooseRoute} from '../src/core/studio';
 
-import {weekendInvite,answerWeekend,meeting} from '../src/core/weekend';
+import {weekendInvite,answerWeekend,meeting,planWeekend,weekendOptions} from '../src/core/weekend';
 import {serialize,deserialize} from '../src/core/save';
 import {saveEdit,confirmWeek} from '../src/core/week-plan';
 import {board} from '../src/core/week-ac';
 import {bundle} from '../src/core/week-grid';
-import {BLOCKS,ACTS,assignBlock,blockOptions,blockView,blocksFilled,practiceFocus,savePracticeFocus,actFor,effectOf,FOCUS_SKILL} from '../src/core/week-blocks';
+import {BLOCKS,ACTS,assignBlock,blockOptions,blockView,blocksFilled,blockGaps,practiceFocus,savePracticeFocus,actFor,effectOf,FOCUS_SKILL} from '../src/core/week-blocks';
 import {runWeekdays,autoReason} from '../src/core/week-auto';
 import {taskDef} from '../src/core/tasks';
 import {openIncidents,incidentDef,optionOpen} from '../src/core/incidents';
@@ -183,4 +183,57 @@ it('평일 진행: 연락 · 사건 멈춤은 카드 없이 답한 뒤 스스로
   expect(weekCard(s)).toBeTruthy();
   act.week.seen(s);
   expect(weekCard(s)).toBeUndefined();
+});
+
+// 2026-12-18 무트: 「평일 일정 확정 안되는 이유?」 — 자유 첫 주는 월요일 오전만 미리 차 있어 월 · 화 카드에 「라이브 연습」이 보여도
+// 나머지 세 칸이 비어 확정이 꺼져 있었다. 빈칸 수와 이유를 엔진이 돌려주고, 같은 활동을 다시 배정하면 빈칸만 채워진다.
+function freeFirstWeek(){
+  const s=newStoryGame(3);
+  act.nameCompany(s,'일신기획');
+  act.prologue(s,'한결','f','nerve');
+  act.t4.done(s,true);
+  act.t4.nameGroup(s,'테스트');
+  act.t4.done(s,true);
+  enterMain(s);
+  return s;
+}
+it('일부 칸만 찬 블록은 빈칸 수와 확정이 막힌 이유를 보이고, 같은 활동을 다시 배정하면 빈칸만 채운다',()=>{
+  const s=freeFirstWeek();
+  expect(s.day).toBe(0);
+  let w=draft(s,R);
+  for(const [b,id] of [[1,'letter'],[2,'dorm']] as const){const r=assignBlock(s,w,R,b,id);expect(r.error).toBe('');w=r.next}
+  expect(saveEdit(s,draft(s,R),w,R)).toBe('');
+  w=draft(s,R);
+  const mt=blockView(s,w,R,0);
+  expect(mt.act).toBe('live'); // 카드에는 활동 이름이 보이지만
+  expect(mt.empty).toBe(3);    // 월 오후 · 화 오전 · 화 오후가 비어 있다
+  expect(blocksFilled(s,w,R)).toBe(false);
+  const g=blockGaps(s,w,R);
+  expect(g.gaps.map(v=>v.index)).toEqual([0]);
+  expect(g.reason).toContain('월 · 화 3칸');
+  const r=assignBlock(s,w,R,0,mt.act);
+  expect(r.error).toBe('');
+  expect(blocksFilled(s,r.next,R)).toBe(true);
+  expect(blockGaps(s,r.next,R).reason).toBe('');
+  expect(blockView(s,r.next,R,0).act).toBe('live');
+});
+
+it('주간 일정 화면에서 첫 주 주말 오전을 정하면 매니저의 방이 그 활동으로 열리고, 오후 두 시 칸은 지우지 않는다',()=>{
+  const s=freeFirstWeek();
+  const sat=5,opts=weekendOptions(s);
+  const out=opts.find(a=>a.tab===0)!;
+  // 금요일 LINK에서 잡힌 것처럼 토요일 오후 두 시 약속을 넣어 둔다
+  const w=draft(s,R);
+  expect(saveEdit(s,w,{...w,personal:{...(w.personal??{}),'5-pm':'한유리'}},R)).toBe('');
+  expect(planWeekend(s,R,sat,out.id)).toBe('');
+  expect(draft(s,R).personal?.['5-am']).toBe(out.name);
+  expect(draft(s,R).personal?.['5-pm']).toBe('한유리');
+  expect(s.firstWeek08!.personal[0]).toBe(out.name);
+  expect(s.firstWeek08!.personal.every(x=>typeof x==='string')).toBe(true);
+  // 비워 두면 둘 다 지운다
+  expect(planWeekend(s,R,sat,null)).toBe('');
+  expect(draft(s,R).personal?.['5-am']).toBeUndefined();
+  expect(s.firstWeek08!.personal[0]).toBe('');
+  // 지난 주의 주말 · 평일 날은 못 고른다
+  expect(planWeekend(s,R,2,out.id)).not.toBe('');
 });

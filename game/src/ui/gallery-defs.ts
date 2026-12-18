@@ -4,6 +4,8 @@
 import { absNow, arrived, roomName } from '../core/chat';
 import { RECORD_PHOTO } from '../core/first-takes';
 import { acquire, GROUP_SHOT, restorePractice } from '../core/gallery';
+import { BOND, bondShots, CHAIN_MEMBERS } from '../core/bond-scenes';
+import { bondPath } from './StoryArt';
 import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
 import { photos } from './link-frames';
@@ -15,7 +17,15 @@ export interface GalleryDef {
 const M = ['T01', 'T02', 'T03', 'T20'] as const;
 const live = (key: string) => 'art/link-live/' + key + '.webp';
 const story = (key: string) => 'art/story/' + key + '.webp';
-const SRC = { photo: '받은 사진', hobby: '취미 사진', party: '깜짝 생일 파티', cast: 'LINK 원화' } as const;
+const SRC = { photo: '받은 사진', hobby: '취미 사진', party: '깜짝 생일 파티', cast: 'LINK 원화', bond: '관계 장면' } as const;
+
+/** 관계 장면 원화 25장(core/bond-scenes.ts): 장면을 다 본 날 얻음. */
+const bondDef = (cut: string, who: string, title: string): GalleryDef => ({ id: 'bond:' + cut, image: bondPath(cut), who, title, source: SRC.bond, group: false });
+const BOND_DEFS: GalleryDef[] = [
+  ...BOND.scenes.flatMap((x) => (x.cut ? [bondDef(x.cut, x.member, x.title)] : [])),
+  ...[...new Set(Object.values(BOND.drink.branches).map((b) => b.cut))].map((cut) => bondDef(cut, BOND.drink.member, BOND.drink.title)),
+  ...CHAIN_MEMBERS.flatMap((m) => [bondDef(BOND.chains[m]!.distance.cut, m, BOND.chains[m]!.topic + ' · 거리감'), bondDef(BOND.chains[m]!.repair.cut, m, BOND.chains[m]!.topic + ' · 회복')]),
+];
 
 /** 받은 사진 말풍선 템플릿 → 그림(link-frames.attachment와 같은 짝) */
 const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_window: 'bus', mem_rest: 'tea' };
@@ -29,6 +39,7 @@ export const GALLERY: GalleryDef[] = [
   ...M.flatMap((m) => (hobbies.get(m) ?? []).map((h, i) => ({ id: `hobby:${m}:${i}`, image: story(`${m}-${i}`), who: m, title: h, source: SRC.hobby, group: false }))),
   ...M.map((m) => ({ id: `party:${m}`, image: story(`bday-${m}`), who: m, title: '깜짝 생일 파티', source: SRC.party, group: true })),
   ...castArt.map(([key, who, label]) => ({ id: `cast:${key}`, image: 'art/link-cast/' + key + '.webp', who, title: label, source: SRC.cast, group: false })),
+  ...BOND_DEFS,
 ];
 const BY_ID = new Map(GALLERY.map((d) => [d.id, d]));
 export const galleryDef = (id: string): GalleryDef | undefined => BY_ID.get(id);
@@ -63,6 +74,7 @@ export function syncGallery(st: GameState): number {
     const inc = st.incidents.find((i) => i.uid + '#reply' === m.id);
     if (inc?.id === 'birthday' && inc.status === 'done' && inc.chosen === 'party' && inc.members[0] === m.from && acquire(st, `party:${m.from}`, m.day * 1440 + m.minute)) n++;
   }
+  for (const x of bondShots(st)) if (acquire(st, 'bond:' + x.cut, x.day * 1440)) n++; // 관계 장면을 본 기록(옛 사진첩 복원)
   if (st.day >= 7) for (const [key, who] of castArt) if (castMet(st, who) && acquire(st, `cast:${key}`, now)) n++; // 원화 모음은 현행대로 DAY 8부터, 만난 인물만
   return n;
 }

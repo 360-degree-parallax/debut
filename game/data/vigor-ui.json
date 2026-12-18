@@ -1,17 +1,16 @@
 {
   "status": "가안",
-  "_todo": "codex",
   "_about": "DEC-147 실시간 재화 화면 글. 이름은 아직 정하지 않음 — 「기력」은 예전 매니저 개인 수치 이름이라(2026-12-17 폐지) 쓰지 않음. 값이 「(자리글)」인 칸을 Codex가 채우고, 다 채우면 _todo를 지움. {n} {time} {left} {cap} {max} 자리는 화면이 채움. 실제 광고가 아님(대역).",
-  "chip": { "name": "활력", "_todo_name": "codex", "full": "가득", "_todo_full": "codex", "next": "{time} 뒤 충전", "_todo_next": "codex", "label": "활력 {n}/{max}", "_todo_label": "codex" },
+  "chip": { "name": "활력", "full": "가득", "next": "{time} 뒤 충전", "label": "활력 {n}/{max}" },
   "modal": {
-    "title": "오늘은 여기까지", "_todo_title": "codex",
-    "body": "다음 주 일정을 시작하려면 활력이 1 필요해요.", "_todo_body": "codex",
-    "wait": "다음 충전까지 {time}", "_todo_wait": "codex",
+    "title": "활력이 다 떨어졌어요",
+    "body": "다음 주는 활력이 차면 시작할 수 있어요.",
+    "wait": "다음 충전까지 {time}",
     "ad": "광고 보고 채우기", "_todo_ad": "codex",
     "adLeft": "오늘 {left}번 남음", "_todo_adLeft": "codex",
     "adNone": "오늘 광고는 다 봤어요", "_todo_adNone": "codex",
     "pass": "골드 매니저 패스가 있으면 더 많이 모아 둘 수 있어요", "_todo_pass": "codex",
-    "close": "닫기", "_todo_close": "codex"
+    "close": "닫기"
   },
   "ad": {
     "title": "광고", "_todo_title": "codex",

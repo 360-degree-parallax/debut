@@ -34,10 +34,10 @@ describe('returnLoop 값', () => {
 });
 
 describe('② 내일 예고', () => {
-  it('데이터 우선순위 목록이 있고 틀이 모두 _todo + 숨김 낱말 없음', () => {
+  it('데이터 우선순위 목록이 있고 틀에 숨김 낱말 없음 · 첫 14일에 보이는 틀은 검수 끝(_todo 없음), 평가 틀만 남음', () => {
     const pv = (rlJson as any).preview;
     expect(pv.priority.length).toBeGreaterThan(3);
-    for (const k of [...pv.priority, 'fallback']) { expect(pv.templates[k].text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(pv.templates[k]._todo).toBe('codex'); }
+    for (const k of [...pv.priority, 'fallback']) { expect(pv.templates[k].text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(pv.templates[k]._todo).toBe(k === 'checkpoint' ? 'codex' : undefined); }
   });
   it('내일이 평가일이면 평가가 먼저(우선순위 1)', () => {
     const st = late();
@@ -78,9 +78,9 @@ describe('⑥ 오늘의 멤버', () => {
     expect(dayNumber('2026-12-14') - dayNumber('2026-12-13')).toBe(1);
     expect(dayNumber('2027-01-01') - dayNumber('2026-12-31')).toBe(1); // 달 · 해가 넘어가도 하루씩
   });
-  it('멤버마다 말 · 받은 뒤 한마디가 _todo + 숨김 낱말 없음', () => {
+  it('멤버마다 말 · 받은 뒤 한마디가 검수 끝(_todo 없음) + 숨김 낱말 없음', () => {
     for (const id of ATTEND_MEMBERS) { expect(attendLine(id).length).toBeGreaterThan(0); expect(attendThanks(id).length).toBeGreaterThan(0); expect(attendLine(id) + attendThanks(id)).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); }
-    for (const id of ATTEND_MEMBERS) { expect((rlJson as any).attend.lines[id]._todo).toBe('codex'); }
+    for (const id of ATTEND_MEMBERS) { expect((rlJson as any).attend.lines[id]._todo).toBeUndefined(); }
   });
 });
 
@@ -172,14 +172,14 @@ describe('① 실시간 선톡: LINK에 넣기', () => {
     t.members = []; // 멤버 없음
     expect(deliverDm(t, plan, R)).toBeNull();
   });
-  it('모든 선톡 글이 _todo + 숨김 낱말 없음, 답 2~3개', () => {
+  it('모든 선톡 글이 검수 끝(_todo 없음) + 숨김 낱말 없음, 답 2~3개', () => {
     const pools = (rlJson as any).dm.pools as Record<string, any[]>;
     for (const id of IDS) {
       expect(pools[id]!.length).toBeGreaterThanOrEqual(2);
       for (const it of pools[id]!) {
-        expect(it.open.text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(it.open._todo).toBe('codex');
+        expect(it.open.text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(it.open._todo).toBeUndefined();
         expect(it.replies.length).toBeGreaterThanOrEqual(2); expect(it.replies.length).toBeLessThanOrEqual(3);
-        for (const r of it.replies) { expect(r.label.text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(r.label._todo).toBe('codex'); }
+        for (const r of it.replies) { expect(r.label.text).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); expect(r.label._todo).toBeUndefined(); }
       }
     }
   });
