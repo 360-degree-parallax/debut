@@ -5,7 +5,9 @@ import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {firstWeekend} from '../core/first-week08';
 import {finishPersonalDay} from '../core/week-plan';
-import {weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,IDLE_ID,type Activity} from '../core/weekend';
+import {weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,weekendScene,IDLE_ID,type Activity} from '../core/weekend';
+import {VnStage} from './VnStage';
+import {vnClock} from './vn-logic';
 import {availableSources} from '../core/wordReview';
 import {jobName,timetable} from '../core/week-grid';
 import {skillLevel} from '../core/manager';
@@ -40,10 +42,13 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
   const chosen=fixed??list.find(a=>a.id===w.selected)??list.find(a=>!!old&&(a.hint===old||a.name===old));
   const [page,set]=useState<'pick'|'detail'|'week'|'research'|null>(null);
   const [tab,change]=useState(0),[focus,view]=useState<Activity>(),[error,warn]=useState('');
+  // 활동을 마치면 비주얼노벨 장면으로 보여 준다(2026-12-18 무트). 조사(문장 고르기)와 비워 두기는 장면 없이.
+  const [scene,showScene]=useState<{a:Activity;day:number;result:string}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
-    const d=dialog.current!;
+    const d=dialog.current;
+    if(!d)return; // 주말 장면(VnStage)을 보이는 동안은 방 화면 · 시트가 없다
     if(page&&!d.open)d.showModal();
     if(!page&&d.open)d.close();
     if(body.current)body.current.scrollTop=0;
@@ -62,7 +67,10 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
     if(!chosen)return;
     run(x=>{
       if(!fixed&&!w.selected)selectActivity(x,day,half,chosen!.id);
-      if(doActivity(x,R,day,half,chosen!.id,line))set(null);
+      if(doActivity(x,R,day,half,chosen!.id,line)){
+        set(null);
+        if(line===undefined&&chosen!.tab!==3)showScene({a:chosen!,day,result:weekendInfo(x).result??chosen!.name});
+      }
       else warn(line===undefined?'일정을 다시 확인해 주세요.':'기억해 둘 문장을 다시 골라 보세요.');
     });
   }
@@ -79,6 +87,12 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
     <em>{reward(later,R)}</em>›</button>;
   const options=list.filter(a=>a.tab===tab);
   const locked=focus&&(later?.id===focus.id||fixed?.id===focus.id);
+  if(scene){
+    const v=weekendScene(scene.a,scene.day);
+    return <VnStage state={s} label={v.title} modal="wide" bg="weekend/room.webp" chapter={v.title} clock={vnClock(s)}
+      cast={[]} lines={v.lines} attrs={{'data-weekend-scene':scene.a.id}}
+      choices={<div class="we-scene-end"><p>{scene.result}</p><button class="we-go" onClick={()=>showScene(null)}>매니저의 방으로<span>→</span></button></div>}/>;
+  }
   return <div class="we-room">
     <div class="we-room-art" style={{backgroundImage:art('room')}}>
       {!fixed&&!w.pm&&<button class="we-bed" onClick={leaveEmpty}>☾　비워 두기</button>}
