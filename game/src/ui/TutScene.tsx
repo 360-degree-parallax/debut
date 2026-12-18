@@ -1,11 +1,14 @@
+import { ChipBtn,ChoiceComposer } from './LinkReply';
+import type { Choice } from './link-drafts';
 import {tutorialPages} from './tutorial-brief';
 import { Pfp } from './Pfp';
-import { nightFrame, nightProgress } from './first-night';
+import { firstDmDelay, nightFrame, nightProgress } from './first-night';
+import { typingOn } from './typing';
 import { dialogueCut } from './StoryArt';
 import {shortIntro,firstContact} from '../core/tutorial-b';
 import {pendingWork} from './work-summary';
 import {takeDohaStory} from '../core/tutscene';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { enterIntroMusic, introCue, leadMember, memberSituation } from './bgm';
 import { SignalIcon } from './SignalIcon';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
@@ -174,7 +177,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-export function FirstNight({ v, run, finish, inline, session, back }: { back?:()=>void; session: object; inline?:boolean; v: TutView; run: Run; finish: () => void }) {
+export function FirstNight({ v, run, finish, inline, session, back, active = true, onProgress }: { back?:()=>void; session: object; inline?:boolean; v: TutView; run: Run; finish: () => void; active?:boolean; onProgress?:(count:number)=>void }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     if(inline)return;
@@ -191,13 +194,32 @@ export function FirstNight({ v, run, finish, inline, session, back }: { back?:()
     return saved?.scene === v.id ? Math.max(start, saved.count) : start;
   });
   const { shown, title, answer, incoming, last } = nightFrame(v, count);
-  const next = () => {
-    if (last) return;
-    if (incoming) playAlert('receive'); else play('pop');
+  const advancing = useRef(-1);
+  const [dots] = useState(typingOn);
+  const [draft,setDraft] = useState<Choice>();
+  const sending = useRef(false);
+  const auto = v.id === 'd1.dm';
+  const delay = firstDmDelay(v, count, dots);
+  const next = (sound = true) => {
+    if (last || !active || advancing.current === count) return;
+    advancing.current = count;
+    if (incoming) playAlert('receive'); else if (sound) play('pop');
     setCount(count + 1);
   };
+  useEffect(() => {
+    if (!active || delay === null) return;
+    let timer:number|undefined;
+    const arm = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer=window.setTimeout(()=>next(false),delay);
+    };
+    arm();
+    document.addEventListener('visibilitychange',arm);
+    return () => {window.clearTimeout(timer);document.removeEventListener('visibilitychange',arm)};
+  }, [active, v.id, count, delay]);
   useLayoutEffect(() => {
     nightProgress.set(session, { scene: v.id, count });
+    onProgress?.(count);
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [session, v.id, count, last]);
   const content=<>
@@ -206,7 +228,7 @@ export function FirstNight({ v, run, finish, inline, session, back }: { back?:()
           {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp link who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
           <span class="chat-title"><b>{title}</b></span></header>
         <div class="chat-log" ref={log} aria-live="polite" data-step={!last?'manual':undefined} tabIndex={last?undefined:0}
-          aria-label={last?title:'대화를 누르면 한 줄씩 읽습니다'} onClick={last ? undefined : next}
+          aria-label={last ? title : auto ? '첫 메시지 · 자동으로 이어 읽는 중' : '대화를 누르면 한 줄씩 읽습니다'} onClick={last ? undefined : () => next()}
           onKeyDown={e=>{if(!last&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}}}>
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
@@ -222,15 +244,32 @@ export function FirstNight({ v, run, finish, inline, session, back }: { back?:()
               </div>
             </div>;
           })}
+          {auto&&active&&dots&&incoming&&<div class="brow them night-typing">
+            <span class="bav gap" aria-hidden="true"/>
+            <span class="bub them night-dots" role="status" aria-label="상대가 입력 중"><i/><i/><i/></span>
+          </div>}
         </div>
-        {last&&<div class="chat-opts">
-          {choice && !answer ? choice.options.map(o =>
-              <button class="chat-opt" key={o.id} onClick={() => {
+        {auto&&!last&&<div class="chat-opts night-auto-controls">
+          <small>자동으로 이어 읽는 중</small>
+          <button class="chat-opt" onClick={()=>next()} aria-label="다음 메시지 바로 보기">바로 보기 ›</button>
+        </div>}
+        {last && choice && !answer && <>
+          <div class="chat-opts lk-chips" role="group" aria-label="답장 고르기">
+            {choice.options.map(o => {
+              const c:Choice={key:o.id,label:o.label,run:()=>{
+                if(sending.current)return;
+                sending.current=true;
                 play('choice');
                 run(x => act.tut.choose(x,v.id,o.id));
                 setCount(v.lines.length + 1);
-              }}>{o.label}</button>)
-            : <button class="chat-opt" onClick={finish}>{v.end?.label}</button>}
+              }};
+              return <ChipBtn key={c.key} c={c} on={draft?.key===c.key} pick={setDraft}/>;
+            })}
+          </div>
+          <ChoiceComposer cur={draft} clear={()=>setDraft(undefined)} send={()=>{draft?.run();setDraft(undefined)}}/>
+        </>}
+        {last && (!choice || answer) && <div class="chat-opts">
+          <button class="chat-opt" onClick={finish}>{v.end?.label}</button>
         </div>}
     </>;
   if(inline)return <section class="phone pane pane-chat chat chat-in" data-scene={v.id}>{content}</section>;

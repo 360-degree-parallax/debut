@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {newStoryGame,R} from '../src/game';
 import {tutScene,tutView} from '../src/core/tutscene';
-import {nightFrame} from '../src/ui/first-night';
+import {firstDmDelay,firstNightContacts,nightFrame} from '../src/ui/first-night';
 
 const view=(id:string)=>tutView(newStoryGame(123),R,tutScene(id)!);
 
@@ -37,4 +37,38 @@ it('각 답장부터 해당 분기와 마지막 지문까지 한 줄씩 공개�
   expect(nightFrame(group,1)).toMatchObject({title:group.chapter,last:false,incoming:true,shown:[{who:'system'}]});
   expect(nightFrame(group,group.lines.length-1).last).toBe(false);
   expect(nightFrame(group,group.lines.length).last).toBe(true);
+});
+
+it('첫 개인톡만 자동, 답장 선택과 종료에서는 멈추며 입력 효과를 꺼도 이어진다',()=>{
+  const dm=view('d1.dm');
+  const greeting=dm.lines.findIndex(l=>l.who==='T20');
+  const clipped=dm.lines.findIndex(l=>l.text==='연락처 · 태건이형');
+  expect(firstDmDelay(dm,greeting,true)).toBeGreaterThan(firstDmDelay(dm,greeting,false)!);
+  expect(firstDmDelay(dm,clipped,true)).toBeLessThan(firstDmDelay(dm,greeting,true)!);
+  expect(firstDmDelay(dm,dm.lines.length,true)).toBeNull();
+  dm.choice!.picked=dm.choice!.options[0]!.id;
+  const end=dm.lines.length+1+dm.choice!.options[0]!.lines.length+dm.after.length;
+  expect(firstDmDelay(dm,dm.lines.length+1,true)).toBeGreaterThan(0);
+  expect(firstDmDelay(dm,end,true)).toBeNull();
+  expect(firstDmDelay(view('d1.group'),1,true)).toBeNull();
+});
+
+it('첫 LINK 왼쪽에는 이미 읽은 실제 연락처만 뜬다',()=>{
+ const dm=view('d1.dm');
+ const wrong=dm.lines.findIndex(l=>l.text==='연락처 · ㅗ승재형ㅗ');
+ expect(firstNightContacts(nightFrame(dm,3))).toHaveLength(0);
+ expect(firstNightContacts(nightFrame(dm,wrong+1))).toEqual(['T20','T02','T03']);
+ expect(firstNightContacts(nightFrame(dm,dm.lines.length))).toEqual(['T20','T02','T03','T01']);
+});
+
+it('받은 연락처는 대화에 도착한 순서를 유지하고 중복 표시하지 않는다',()=>{
+ const dm=view('d1.dm');
+ const frame=nightFrame(dm,dm.lines.length);
+ const intro=frame.shown.find(l=>l.who==='system'&&l.text.includes('연락처에 추가'))!;
+ expect(firstNightContacts({...frame,shown:[intro,
+  {who:'T20',name:'안준희',text:'연락처 · 도하형'},
+  {who:'T20',name:'안준희',text:'연락처 · ㅗ승재형ㅗ'},
+  {who:'T20',name:'안준희',text:'연락처 · 태건이형'},
+  {who:'T20',name:'안준희',text:'연락처 · 도하형'},
+ ]})).toEqual(['T20','T03','T02']);
 });

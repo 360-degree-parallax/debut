@@ -49,14 +49,19 @@ export function LinkTabs({ s, tabProps }: { s: GameState; tabProps: ReturnType<t
   );
 }
 
+/** 연락처 이름·프로필은 친구 목록과 첫날 수신 목록에서 같은 요소를 쓴다. */
+export function FriendIdentity({ id, name, kind='member', photo, changed, stage }: Pick<RoomItem,'id'|'name'> & Partial<Pick<RoomItem,'kind'|'photo'|'changed'|'stage'>>) {
+  return <><Pfp link who={id} photo={photo} kind={kind} ring={kind==='member'&&changed} name={name}/>
+    <span class="lk-fname">{kind==='member'&&stage!==undefined&&<StageIcon stage={stage}/>}<b>{name}</b></span></>;
+}
+
 /** 친구 줄: 프사 · 단계 아이콘 · 이름 · 오른쪽 상태 말풍선 */
 function FriendRow({ r, open, picked }: { r: RoomItem; open: () => void; picked?: boolean }) {
   const member = r.kind === 'member';
   return (
     <li>
       <button class="lk-friend" data-room={r.id} data-friend={r.id} aria-current={picked ? 'true' : undefined} onClick={open}>
-        <Pfp link who={r.id} photo={r.photo} kind={r.kind} ring={member && r.changed} name={r.name} />
-        <span class="lk-fname">{member && <StageIcon stage={r.stage} />}<b>{r.name}</b></span>
+        <FriendIdentity {...r}/>
         {member && r.status ? <span class="lk-say"><span>{r.status}</span></span> : null}
       </button>
     </li>
@@ -93,7 +98,7 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren }) {
+export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
   const L = linkLists(s);
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
@@ -104,13 +109,23 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
       </ul>
     );
   }
-  const empty = L.chats.length === 0 && L.fresh.length === 0 && !groupLock;
+  const empty = L.chats.length === 0 && L.fresh.length === 0 && !groupLock && !intro;
   return (
     <ul class="chat-rooms lk-list" data-lk-list="chats">
+      {intro&&<ChatRow r={intro.room} picked={intro.picked} open={intro.open}/>}
+      {intro?.received?.map(contact=><li key={contact.id} data-received-contact={contact.id}>
+        <div class="chat-room lk-chat lk-received-contact">
+          <Pfp link who={contact.id} kind="member" name={contact.name}/>
+          <span class="chat-meta">
+            <span class="chat-name">{contact.name}</span>
+            <span class="chat-prev">준희가 보냄</span>
+          </span>
+        </div>
+      </li>)}
       {groupLock}
       {L.fresh.length > 0 && <FreshGroup rows={L.fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
       {empty && <li class="muted small chat-empty">{UI.empty as string}</li>}
-      {L.chats.map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
+      {L.chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
     </ul>
   );
 }

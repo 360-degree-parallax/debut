@@ -13,7 +13,32 @@ export function nightFrame(v: TutView, count: number) {
   const incoming = !!pending?.who && pending.who !== 'system' && pending.who !== 'manager';
   const registered = shown.some(l => l.who === 'system' && l.text.includes('연락처에 추가'));
   const title = v.id === 'd1.group' ? v.chapter : registered ? '안준희' : '알 수 없는 번호';
-  return { shown, title, answer, incoming, last: !pending };
+  return { shown, title, answer, incoming, pending, last: !pending };
+}
+
+// 초대 전 멤버와 정정되기 전 연락처를 먼저 보여 주지 않는다.
+export function firstNightContacts(frame: ReturnType<typeof nightFrame>): string[] {
+  if(frame.title!=='안준희')return [];
+  const received=new Set(['T20']);
+  const contacts:Record<string,string>={'연락처 · 태건이형':'T02','연락처 · 도하형':'T03','연락처 · 승재형':'T01'};
+  for(const line of frame.shown){
+    const id=line.who==='T20'?contacts[line.text]:undefined;
+    if(id)received.add(id);
+  }
+  return [...received];
+}
+
+// 한 문장씩 드러내되 긴 기다림을 피한다. 연락처 연달아 보내기와 삭제 개그는 짧은 호흡을 쓴다.
+export function firstDmDelay(v: TutView, count: number, showTyping: boolean): number | null {
+  if (v.id !== 'd1.dm') return null;
+  const { pending, incoming, shown } = nightFrame(v, count);
+  if (!pending) return null; // 유저 답장/단체 톡 열기는 자동 실행하지 않는다.
+  const previous = shown.at(-1);
+  const read = Math.min(180, (previous?.text.length ?? 0) * 5);
+  if (!incoming) return pending.who === 'manager' ? 240 + read : 280 + read;
+  if (!showTyping) return 180 + read;
+  const brief = pending.text.startsWith('연락처 ·') || pending.text.length <= 5;
+  return (brief ? 260 : 440) + Math.min(140, pending.text.length * 5) + read;
 }
 
 // 첫 주 LINK의 이미 도착한 대화와 이번에 읽을 대화를 분리한다.
