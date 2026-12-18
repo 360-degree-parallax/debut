@@ -839,12 +839,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(250);
     }
   };
-  // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화)이 저절로 뜨면 쉼 · 확인으로 닫음
+  // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화) · 관계 장면(B01~B18)이 저절로 뜨면 쉼 · 확인으로 닫음
   const closeLife = async () => {
     for (let i = 0; i < 8; i++) {
       await adv(); // 비주얼 노벨: 마지막 줄 뒤에야 선택지가 뜸
-      if (!(await page.locator('.modal :is(.life-exit, .life-annual)').count())) break;
-      const opt = page.locator('.modal .life-exit .opt:not([disabled])');
+      if (!(await page.locator('.modal :is(.life-exit, .life-annual, .life-bond)').count())) break;
+      const opt = page.locator('.modal :is(.life-exit, .life-bond) .opt:not([disabled])');
       if (await opt.count()) await opt.first().click(); // 붙잡는 쪽(멤버가 줄지 않게)
       else if (await page.locator('.modal .life-ok').count()) await page.locator('.modal .life-ok').click();
       else await page.locator('.modal .life-acts button:not([disabled])').last().click();

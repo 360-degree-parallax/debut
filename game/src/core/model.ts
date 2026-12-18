@@ -394,6 +394,8 @@ export interface GameState {
   addr?: Record<string, import('../text/link-voice').AddrPref>;
   /** 활동기 순환(DEC-085, activity.ts). 없으면 데뷔 뒤 처음 쓸 때 만듦(저장 5판 선택 칸) */
   activity?: ActivityState | null;
+  /** 관계 장면 B01~B18(bond-scenes.ts): 본 장면 · 지금 띄울 장면 · B16 음료 · B17/B18 줄기 단계(선택 칸 — 판 번호 그대로) */
+  bondScenes?: import('./bond-scenes').BondSceneState | null;
   /** 멤버 프로필 놀이(DEC-092, bonds.ts): 알아낸 좋아함 · 싫어함 · 생일 챙긴 해 · 선물 기록(선택 칸 — 판 번호 그대로) */
   bonds?: BondState | null;
   /** 회사명 · 그룹명 짓기(DEC-091, naming.ts)(선택 칸 — 판 번호 그대로) */

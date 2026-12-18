@@ -1,6 +1,7 @@
 // 1년 전체 밸런스 시뮬(시험 전용, 측정만 — 규칙 · 값을 바꾸지 않음). 새 저장(fixed4) → 소개 → 데뷔 평가 → 데뷔 뒤 활동기 · 공백기 → 364일.
 // 화면과 같은 길(src/game.ts act)로 돌린다. 엔진 난수(st.rng)와 플레이어 흉내 난수(policy)는 따로 → 시드가 같으면 같은 판.
 // 전략 6개: random · goal · train · care · balanced(요청 무시) · asks(요청 챙김). 읽는 법은 07-ideation/year-balance-sim-2026-12-12.md.
+import { bondView } from '../src/core/bond-scenes';
 import { act, F, newStoryGame, R } from '../src/game';
 import { fansOf } from '../src/core/activity';
 import { PRESSURE_TEXT, debtStage } from '../src/core/pressure';
@@ -483,6 +484,8 @@ function housekeeping(ctx: Ctx): void {
       else act.life.seen(st, an);
       did = true;
     }
+    const bv = bondView(st); // 관계 장면 B01~B18: 첫 답으로 넘김(수치 영향 없음)
+    if (bv) { if (!bv.done) act.life.bondPick(st, bv.choices[0]!.id); act.life.bondClose(st); did = true; }
     const pa = pendingActivity(st);
     if (pa) { markSeen(st, pa.kind); did = true; }
     const bestParts = () => {

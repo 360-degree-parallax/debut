@@ -13,6 +13,8 @@ import './life.css';
 import { leakHint } from '../core/hint';
 import { Fx } from './Fx';
 import { VnStage } from './VnStage';
+import { bondView } from '../core/bond-scenes';
+import type { VnLine } from './vn-logic';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -20,10 +22,48 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingLife(s);
   if (!p) return null;
-  return p.kind === 'exit' ? <ExitScene s={s} run={run} /> : <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
+  if (p.kind === 'exit') return <ExitScene s={s} run={run} />;
+  if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
+  return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
 const sceneKey = (p: AnnualScene) => `${p.kind}:${'e' in p ? p.e.key : p.s.id}`;
+
+const BOND_NAMES: Record<string, string> = { T01: '승재', T02: '태건', T03: '도하', T20: '준희' };
+
+/** 관계 장면(B01~B18, core/bond-scenes.ts): 원화가 붙은 줄부터 컷을 띄움. 관계 수치는 보여 주지 않음. */
+function BondScene({ s, run }: { s: GameState; run: Run }) {
+  const v = bondView(s);
+  if (!v) return null;
+  const lines: VnLine[] = v.lines.map(({ line: [who, text], cut }) => {
+    const base = who === 'N' ? { who: '', text } : who === 'M' ? { who: 'manager', name: '나', text } : { who, name: BOND_NAMES[who] ?? who, text };
+    return cut ? { ...base, bondCut: cut } : base;
+  });
+  const name = BOND_NAMES[v.member] ?? '';
+  return (
+    <VnStage state={s}
+      label={v.title}
+      modal="wide"
+      art={`bond/${v.id}`}
+      chapter={v.title}
+      clock={vnClock(s)}
+      cast={[{ id: v.member, kind: 'member' }]}
+      lines={lines}
+      banner={<><p class="life-kicker">{name} · {v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
+      choices={(
+        <div class="life-bond">
+          {v.done
+            ? <button class="primary wide life-ok" onClick={() => run((x) => act.life.bondClose(x))}>확인</button>
+            : (
+              <div class="opts life-opts">
+                {v.choices.map((c) => <button key={c.id} class="opt" onClick={() => run((x) => act.life.bondPick(x, c.id))}><span>{c.label}</span></button>)}
+              </div>
+            )}
+        </div>
+      )}
+    />
+  );
+}
 
 function ExitScene({ s, run }: { s: GameState; run: Run }) {
   const v = exitView(s, R);

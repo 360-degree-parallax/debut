@@ -62,6 +62,7 @@ import { closeExit, exitMoney, exitTalk } from './core/exit';
 import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
+import { bondClose, bondPick } from './core/bond-scenes';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import { submitBudget, type BudgetLevel } from './core/budget';
@@ -497,6 +498,9 @@ export const act = logged({
     masked: (st: GameState, id: string, members: string[]) => answerMasked(st, id, members, R),
     leak: (st: GameState, id: string, choice: 'hush' | 'ignore' | 'tease') => answerLeak(st, id, choice, R),
     seen: (st: GameState, sc: AnnualScene) => seenAnnual(st, sc),
+    /** 관계 장면(B01~B18): 답 고르기 · 다 읽고 닫기(bond-scenes.ts) */
+    bondPick: (st: GameState, choice: string) => bondPick(st, choice),
+    bondClose: (st: GameState) => bondClose(st),
   },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
