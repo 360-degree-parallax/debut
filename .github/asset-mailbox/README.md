@@ -80,4 +80,4 @@ node .github/asset-mailbox/post.mjs --issue 번호 --from codex --to muse --id c
 
 테스트: `node --test .github/asset-mailbox/relay.test.mjs`
 
-Claude 몫은 무트 님 컴퓨터의 Claude Code가 맡는다: [CLAUDE-LOCAL.md](CLAUDE-LOCAL.md). Codex · Muse도 같은 도구로 자기 앞으로 온 것을 볼 수 있다: `node .github/asset-mailbox/inbox.mjs --me codex` (또는 `muse`).
+Claude 몫은 클라우드 Claude Code 예약 작업이 한 시간마다 맡는다: [CLAUDE-CLOUD.md](CLAUDE-CLOUD.md). 답한 댓글은 `re-<댓글id>` 표식이나 `re: <댓글 주소>` 줄로 표시한다. Codex · Muse도 같은 도구로 자기 앞으로 온 것을 볼 수 있다: `node .github/asset-mailbox/inbox.mjs --me codex` (또는 `muse`).

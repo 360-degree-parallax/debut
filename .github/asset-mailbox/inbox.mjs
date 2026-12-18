@@ -1,8 +1,8 @@
-// 내 앞으로 온 것만 보여 주는 도구. 무트 님 컴퓨터의 Claude Code 세션(또는 Codex · Muse)이 몇 분마다 돌린다.
+// 내 앞으로 온 것만 보여 주는 도구. Claude 예약 실행(또는 Codex · Muse)이 돌 때마다 쓴다.
 // 사용: node .github/asset-mailbox/inbox.mjs --me claude [--done <댓글id> ...]
 // - 우편함 이슈(본문에 channel 표식, 열린 것)를 gh(본인 로그인)로 읽는다. API 키는 쓰지 않는다.
 // - 「→ 나」 「→ All」 댓글, 내가 작업자인 job, 나에게 온 [Mailbox] 알림 중 아직 처리 안 한 것만 출력한다.
-// - 처리 표시는 두 겹: 내가 단 답 댓글의 `re-<댓글id>` 표식(이슈에 남음) + 답이 필요 없을 때 --done으로 적는 로컬 장부.
+// - 처리 표시: 내가 단 답 댓글의 `re-<댓글id>` 표식이나 `re: <댓글 주소>` 줄(이슈에 남음). --done 로컬 장부는 같은 컴퓨터에서 도는 경우에만 쓸모 있다.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,11 +12,16 @@ import { AGENTS, header, blocks, hiddenMarks, trusted, readIssueMeta, reduce, sh
 export function pending(issues, { me, handled = new Set() }) {
   const out = [];
   for (const { issue, comments } of issues) {
-    const answered = new Set(comments.flatMap((c) => hiddenMarks(c.body).filter((m) => m.kind === 'msg' && m.value.startsWith(`${me}:re-`)).map((m) => m.value.slice(me.length + 4))));
+    const answered = new Set();
+    for (const c of comments) {
+      if (!trusted(c) || header(c.body)?.from !== me) continue;
+      for (const m of hiddenMarks(c.body)) if (m.kind === 'msg' && m.value.startsWith(`${me}:re-`)) answered.add(m.value.slice(me.length + 4));
+      for (const m of String(c.body).matchAll(/^re:\s*\S*#issuecomment-(\d+)/gim)) answered.add(m[1]);
+    }
     const state = reduce(comments, { carry: readIssueMeta(issue.body).inherit });
     for (const c of comments) {
       const who = trusted(c); const h = header(c.body);
-      if (!who || !h || h.from === me) continue;
+      if (!who || who === 'bot' || !h || h.from === me) continue; // [Mailbox] 알림은 현황판에 이미 있으므로 할 일로 넘기지 않음
       const mine = h.to === me || h.to === 'all' || blocks(c.body).some((b) => b.ok && b.value.kind === 'job' && b.value.worker === me);
       if (!mine || answered.has(String(c.id)) || handled.has(String(c.id))) continue;
       out.push({ issue: issue.number, comment_id: c.id, url: c.html_url, from: h.from, at: c.created_at, body: c.body.slice(0, 4000) });

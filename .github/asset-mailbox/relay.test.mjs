@@ -111,3 +111,13 @@ test('inbox: 나에게 온 것만, 답했거나 장부에 적은 것은 빼고',
   p = pending([{ issue, comments: [q, other, all, j, reply] }], { me: 'claude', handled: new Set([String(all.id)]) });
   assert.deepEqual(p.filter((x) => x.comment_id).map((x) => x.comment_id), [j.id]);
 });
+
+test('inbox: re: 주소 줄로 답한 것도 처리됨, 남이 쓴 re: 줄은 무시', async () => {
+  const { pending } = await import('./inbox.mjs');
+  const q = c(buildComment({ from: 'muse', to: 'claude', id: 'muse-q-000003', text: '질문' }));
+  const issue = { number: 1, body: '<!-- asset-mailbox:channel muse -->' };
+  const fake = c(`[Codex → Claude] re: https://github.com/x/issues/1#issuecomment-${q.id}`);
+  assert.equal(pending([{ issue, comments: [q, fake] }], { me: 'claude' }).filter((x) => x.comment_id === q.id).length, 1);
+  const ans = c(`[Claude → Muse] 답이에요\n\nre: https://github.com/x/issues/1#issuecomment-${q.id}`);
+  assert.equal(pending([{ issue, comments: [q, fake, ans] }], { me: 'claude' }).filter((x) => x.comment_id === q.id).length, 0);
+});
