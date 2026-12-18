@@ -22,6 +22,7 @@ import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
 import { pendingWork } from './work-summary';
+import { choiceInfo } from './scene-choice';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -77,7 +78,7 @@ import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
 import { conceptMeetingOpen } from '../core/concept';
-import { Clock, Dur, Num } from './num';
+import { Clock, Dur, Num, money } from './num';
 import { postLock, pulseLock } from '../core/first-week08';
 import { postTabBadge } from './badges';
 import { companyOffer } from '../core/company';
@@ -580,13 +581,22 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
   );
 }
 
-function Options({ s, inc, choose, compact }: { s: GameState; inc: Incident; choose: Choose; compact?: boolean }) {
+function Options({ s, inc, choose, compact, scene }: { s: GameState; inc: Incident; choose: Choose; compact?: boolean; scene?: boolean }) {
   const def = incidentDef(inc.id)!;
+  const press=scene?pressHint(s,inc.id,R):null;
   return (
     <div class={`opts ${compact ? 'compact' : ''}`}>
       {def.options.map((o) => {
         const open = optionOpen(s, o, R);
         const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
+        if(scene){
+          const hint=press?.lines.find(line=>line.id===o.id)?.text??optionHint(s,o,inc.members,R);
+          const summary=press&&({cover:(press.money?money(press.cost):'인맥 소모')+' · 재확산 시 피해 ↑',reveal:'팬 이탈 위험 · 신뢰 ↑',wait:'대응 없이 여론을 지켜본다'} as Record<string,string>)[o.id];
+          const info=open?choiceInfo(o.check?o.success:o.effects,rewardHint(o),o.check?(SKILL_NAME[o.check.skill]??o.check.skill):'',p):needText(o.need);
+          return <button key={o.id} class="opt" disabled={!open} title={hint} aria-description={hint} onClick={()=>choose(inc,o.id)}>
+            <span>{press?o.label.split(' — ')[0]:o.label}</span><small>{(open&&summary)||info||hint}</small>
+          </button>;
+        }
         return (
           <button key={o.id} class="opt" disabled={!open} onClick={() => choose(inc, o.id)}>
             <span class="opt-main"><span>{o.label}</span><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</span>
@@ -683,13 +693,14 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         label={def.title}
         modal="urgent"
         class="inc-vn"
+        bg={def.side==='현장'?'scene/portrait/backstage.webp':def.side==='회사'||def.side==='기사'?'scene/ceo-office.webp':'scene/practice-room.webp'}
         art={`incident/${inc.id}`}
         chapter={def.title}
         clock={vnClock(s)}
         cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
         lines={lines}
         banner={head}
-        choices={<><PressNote s={s} inc={inc} /><Options s={s} inc={inc} choose={choose} /></>}
+        choices={<Options scene s={s} inc={inc} choose={choose} />}
       />
     );
   }
@@ -857,8 +868,8 @@ const CardBody = ResultBody;
 
 /** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
 function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
-  if(c.roll&&!REDUCED) return <DiceFX card={c} s={s} roll={c.roll} ms={c.work?.task==='ext_fee'&&!c.strong?DICE_SHORT_MS:DICE_MS} onDone={onClose}/>;
-  return <div class={`rcard reveal g-${c.roll?.grade??'none'}`}>
+  if(c.roll) return <DiceFX card={c} s={s} roll={c.roll} ms={c.work?.task==='ext_fee'&&!c.strong?DICE_SHORT_MS:DICE_MS} onDone={onClose}/>;
+  return <div class="rcard reveal g-none">
     <div class="rc-head"><b>{c.title}</b>{c.approach&&<span class="chip">{c.approach}</span>}</div>
     <CardBody c={c} s={s}/>
     <button class="primary wide" onClick={onClose}>확인</button>

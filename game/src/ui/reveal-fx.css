@@ -161,3 +161,29 @@ dialog.dbx-stage button,.dbx-die button{font:inherit;font-weight:700;cursor:poin
 .dbx-die button.dbx-jump{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;padding:0;background:transparent}
 .dbx-idol.dbx-skip *,.dbx-idol.dbx-skip .cardFace:after{animation:none}
 .dbx-idol:is(.dbx-skip,.compare) .cardFace:after,.dbx-idol:is(.dbx-skip,.compare) .wash{display:none}
+
+/* 판정 요약과 확인 버튼은 항상 함께 보인다. */
+.dbx-die.major{grid-template-columns:43% 53%;font-size:clamp(12px,3.5dvh,22px);--s:28dvh}
+.dbx-die.major .scene{font-size:4dvh}
+.dbx-die.major article{padding:0;display:flex;flex-direction:column;gap:1.5dvh;min-width:0;max-height:90dvh}
+.dbx-die.major article :is(h1,h2,p,button){margin:0;line-height:1.2}
+.dbx-die.major article h2{font-size:1.18em;padding-bottom:.5em}
+.dbx-die.major article h1{font-size:2.75em}
+.dbx-die.major article footer{display:flex;gap:1em;margin-top:1dvh}
+.dbx-die.major article button{flex:1;padding:.5em;font-size:1em;color:#251949;font-weight:700}
+.dbx-die.major article .die-more{background:#ffffff12;color:white;border:1px solid #ffffff66}
+.dbx-die.major .rs-stamp{display:none}
+.dbx-die.major article>.rs{display:flex;flex-direction:column;gap:.45em;margin:0;padding:0;background:none}
+.dbx-die.major article :is(.rs-faces,.rs-face,.rs-others,.rs-chips,.rs-pic){display:flex;align-items:center;gap:.5em;position:static;width:auto;height:auto;margin:0;padding:0;background:none;transform:none;aspect-ratio:auto;justify-content:flex-start}
+.dbx-die.major article .rs-faces{flex-wrap:wrap}
+.dbx-die.major article .rs-face{flex-direction:row-reverse}
+.dbx-die.major .rs-pic>:not(.rs-chips){display:none}
+.dbx-die.major article .rs-face figcaption{color:white;font-size:.95em;margin:0}
+.dbx-die.major article .rs-chip{display:inline-flex;flex-direction:row-reverse;align-items:center;border-radius:.55em;background:#ffffff14;color:white;gap:.35em;padding:.35em .6em}
+.dbx-die.major article .rs-chip small{font-size:.88em;color:white;letter-spacing:0}
+.dbx-die.major article .rs-chip b{color:#85f5d8;font-size:1em}
+.dbx-die.major article .rs-chip.down b{color:#ffa6bb}
+.dbx-die.major .die-detail{overflow:auto;min-height:0;padding:.5em 0}
+.dbx-die.major .die-detail details{color:#fff}
+.dbx-die.major article>.rs{align-items:flex-start}
+.dbx-die.major article button:focus-visible{outline:2px solid #b3a2ff;outline-offset:-4px}

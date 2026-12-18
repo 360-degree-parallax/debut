@@ -996,7 +996,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
     await rec('LINK 대화 탭');
     // 새 연락 묶음: 줄을 눌러도 읽음 처리 없이 미리보기만 열림 → 「대화 열기」로 방에 들어감 → 배지가 하나 줄어듦
-    const tabN = async () => Number((await page.locator('.mtabs button', { hasText: 'LINK' }).locator('.bn').first().textContent().catch(() => '0')) || 0); // 하단 LINK 탭 숫자(미리보기 중에는 위 탭이 안 보임)
+    // 숫자 표시는 9+에서 멈추므로 실제 개수와 보이는 글자를 함께 비교한다.
+    const tabN = async () => page.locator('.mtabs button', { hasText: 'LINK' }).locator('.bn')
+      .evaluateAll(nodes => nodes.map(n => [n.getAttribute('aria-label'), n.textContent].join('/')).join(',') || '0');
     if (await page.locator('[data-lk-fresh] .chat-room').count()) {
       const before = await tabN();
       const head = page.locator('[data-lk-fresh-toggle]');
