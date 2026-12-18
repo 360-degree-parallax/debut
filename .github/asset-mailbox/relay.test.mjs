@@ -229,3 +229,13 @@ test('모의 작업("mock":true)은 --mock 없이 받은편지함에 안 나옴'
   assert.equal(pending([{ issue, comments: [m] }], { me: 'claude', mock: true }).flatMap((x) => x.open_jobs_for_me ?? []).length, 1);
   assert.match(renderBoard(reduce([m]), { channel: 'codex' }), /job_mock_live1 r1 \(모의\)/);
 });
+
+test('담당이 확인값을 적은 작업은 뮤즈가 아니어도 파일 확인 대기, 로컬에서 단 알림도 한 번만', async () => {
+  const sha = '12'.repeat(32);
+  const list = [job('codex', 'claude', 'job_file02'), ev('claude', 'codex', 1, 'queued', 'job_file02'), ev('claude', 'codex', 2, 'running', 'job_file02'),
+    c(buildComment({ from: 'claude', to: 'codex', id: 'claude-file02-ready', text: 'ready', block: { kind: 'event', job_id: 'job_file02', revision: 1, seq: 3, status: 'ready', artifact_refs: [{ sha256: sha }] } }))];
+  assert.equal(shown(reduce(list).jobs[0]), 'checking');
+  const local = [...list, c('[Mailbox → Codex] job_file02 r1: 파일 확인 대기\n\n<!-- asset-mailbox:notice job_file02#1#3 -->')];
+  assert.ok(reduce(local).notices.has('job_file02#1#3'));
+  assert.ok(!reduce([...list, c('[Codex → Claude] 가짜\n<!-- asset-mailbox:notice job_file02#1#3 -->')]).notices.has('job_file02#1#3'));
+});

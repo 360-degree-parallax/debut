@@ -68,7 +68,7 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
     const url = c.html_url;
     const h = header(c.body);
     for (const mk of hiddenMarks(c.body)) {
-      if (who === 'bot' && mk.kind === 'notice') notices.add(mk.value);
+      if (mk.kind === 'notice' && (who === 'bot' || h?.from === 'mailbox')) notices.add(mk.value); // 로컬 시험에서는 알림이 소유자 계정으로 달림
       if (who === 'agent' && mk.kind === 'msg') { if (messages.has(mk.value)) duplicates++; else messages.set(mk.value, url); }
     }
     if (who !== 'agent') continue;
@@ -124,7 +124,7 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
         lastAt = c.created_at;
       } else if (kind === 'cancel') {
         if (h.from !== j.requested_by) { problems.push({ url, why: '취소는 지시한 쪽만' }); continue; }
-        if (j.status === 'ready' && (j.worker !== 'muse' || j.verified?.ok)) { problems.push({ url, why: '이미 검토 가능한 작업은 취소 대신 무트 님이 채택하지 않으면 됨' }); continue; }
+        if (j.status === 'ready' && (!needsFile(j) || j.verified?.ok)) { problems.push({ url, why: '이미 검토 가능한 작업은 취소 대신 무트 님이 채택하지 않으면 됨' }); continue; }
         j.canceled = { reason: text(v.reason, 200), url, at: c.created_at };
         Object.assign(j, { updated_url: url, updated_at: c.created_at });
         lastAt = c.created_at;
@@ -135,6 +135,9 @@ export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
 }
 
 // 지금 단계와 다음 차례. ready는 「검토 가능」일 뿐 채택·게임 반영이 아니다.
+// 결과 파일이 있는 작업: 뮤즈 작업 전부, 또는 담당이 artifact_refs(확인값)를 적은 작업. 요청한 쪽이 열어 봐야 검토 가능.
+export const needsFile = (j) => j.worker === 'muse' || (j.artifact_refs ?? []).length > 0;
+
 export function stage(j) {
   const w = j.worker;
   if (j.canceled) return { key: 'canceled', label: '취소됨', next: null };
@@ -143,7 +146,7 @@ export function stage(j) {
   if (j.status === 'queued') return { key: 'queued', label: '접수됨, 제작 대기', next: w };
   if (j.status === 'running') return { key: 'running', label: '제작 중', next: w };
   if (j.status === 'ready') {
-    if (w === 'muse' && !j.verified?.ok) return { key: 'checking', label: j.verified ? '파일 확인 대기 (열지 못함)' : '파일 확인 대기', next: j.requested_by };
+    if (needsFile(j) && !j.verified?.ok) return { key: 'checking', label: j.verified ? '파일 확인 대기 (열지 못함)' : '파일 확인 대기', next: j.requested_by };
     return { key: 'ready', label: '검토 가능', next: 'mutt' };
   }
   return { key: j.status, label: j.status === 'blocked' ? '막힘' : '실패', next: j.requested_by };
@@ -153,7 +156,7 @@ export const shown = (j) => stage(j).key;
 export function chain(j) {
   const s = stage(j).key;
   const steps = [['requested', `${KO[j.requested_by]} 지시 등록`], ['requested', `${KO[j.worker]} 확인 대기`], ['queued', '접수됨'], ['running', '제작 중']];
-  if (j.worker === 'muse') steps.push(['checking', '파일 확인 대기']);
+  if (needsFile(j)) steps.push(['checking', '파일 확인 대기']);
   steps.push(['ready', '검토 가능']);
   if (['blocked', 'failed', 'canceled', 'superseded'].includes(s)) return `${steps.slice(0, 2).map((x) => x[1]).join(' → ')} → … → **${stage(j).label}**`;
   const at = steps.findIndex((x, i) => x[0] === s && i > 0);
