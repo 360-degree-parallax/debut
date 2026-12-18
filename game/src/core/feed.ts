@@ -25,6 +25,7 @@ import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, Fee
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
 import { fixedRival } from './rival';
+import { phaseFits } from './story-phase';
 import { taskDef, type TaskResult } from './tasks';
 import { chooseCut, cutById, cuts } from './pulsePhotos';
 import { render } from '../text/josa';
@@ -856,6 +857,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
         if (day < 7 && (d.topic?.startsWith('word:') || d.topic?.startsWith('PULSE-V1-'))) return [];
         const partner=feedJson.drafts[i]?.partner;
         if(partner&&!st.members.some(x=>x.id===partner))return [];
+        if(!phaseFits(feedJson.drafts[i]?.phase,st,R))return []; // 시기 꼬리표(story-phase.ts): 녹음 · 티저 · 쇼케이스 글이 그 전에 안 나오게
         if (feedJson.drafts[i]?.evidence === 'sleep' && !st.members.some(x => x.id === 'T20')) return [];
         return day < 7 || !d.member || d.member === m.id ? [i] : [];
       });
