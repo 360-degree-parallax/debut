@@ -212,7 +212,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
 
   if (review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
   const reviewLinks = due.map(t=><button class="ws-link" key={t.uid} onClick={()=>{close();openReview(t.uid)}}>
-    <small class="ws-accent">오늘 마감 · PULSE{t.heldReview?' · 보류 중':''}</small>
+    <small class="ws-accent"><span>오늘 마감 · PULSE</span>{t.heldReview?' · 보류 중':''}</small>
     {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
   </button>);
   const growth=s.members.map(m=>{
@@ -308,7 +308,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
       <span class="ra-finish-note">내일　{personalDay(s,s.day+1)?personal(s.day+1,'am'):night.goal.text}</span>
       <button onClick={()=>showDetails?setShowDetails(false):setSheet('records')}>{showDetails?'정산으로 돌아가기':'업무 기록'}</button>
       <button class="ws-go mainbtn go" onClick={()=>{if(individual)finish();else if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":friday?"주간 성적표":"하루 마치기"}　›</button></div>
-    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='trend'?'최근 7일':sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):due.length?'오늘 마감인 검수가 남아 있어요':'답하지 않은 연락이 남아 있어요'} close={close}>
+    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='trend'?'최근 7일':sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):'하루를 마치기 전에'} close={close}>
       {sheet==='trend'?<NightAudience s={s}/>:sheet==='cash'?<>
         <CashFlow s={s}/>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
@@ -321,10 +321,16 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
         {last&&<p>{last.relationNotes[0]??last.title}</p>}
         {off?<p>{dayLog}</p>:cards.length?records:<p>오늘은 진행한 업무가 없어요.</p>}
       </>:<>
-        {due.length>0&&<><p>하루를 마치면 검수하지 않은 글 {due.length}건이 원문으로 공개돼요.</p>{reviewLinks}</>}
-        {pending>0&&<p>{waiting?'지금 하루를 마치면 답하지 않은 연락은 밤에 멤버가 직접 결정해요.':'아직 처리하지 않은 사건이 있어요. 그대로 하루를 마칠까요?'}</p>}
-        <button class="ws-link" onClick={()=>{close();nextPage();}}>그대로 하루 마치기　›</button>
-        <button class="ws-go" onClick={()=>{close();if(waiting)room(waiting);}}>{waiting?'답장하러 가기':'돌아가기'}　›</button>
+        <div class="night-check">
+          {due.length>0&&<section><b>PULSE · 검수 {due.length}건</b>
+            <p>그대로 마치면 원문으로 공개돼요.</p>{reviewLinks}</section>}
+          {waiting?<section><b>LINK · 답장 대기</b>
+            <p>답하지 않으면 멤버가 직접 결정해요.</p>
+            <button class="ws-link" onClick={()=>{close();room(waiting)}}>{who?.name}에게 답장하기　›</button>
+          </section>:pending>0&&<section><b>미처리 사건</b><p>아직 처리하지 않은 사건이 있어요.</p>
+            <button class="ws-link" onClick={close}>돌아가기　›</button></section>}
+        </div>
+        <button class="end-anyway" onClick={()=>{close();nextPage();}}>그대로 하루 마치기　›</button>
       </>}
     </Sheet>}
   </div>;
