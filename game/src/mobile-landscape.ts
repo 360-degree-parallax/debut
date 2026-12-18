@@ -1,3 +1,4 @@
+import { reportEndpoint } from './feedback';
 import { FEEDBACK_CHANNEL, feedbackRailGeometry, feedbackKeyboardBox } from './feedback-rail';
 
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
@@ -29,7 +30,9 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.src = url.href;
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-  const feedback = import.meta.env.MODE === 'release' || !params.has('pulseDemo');
+  // A build that is not connected to an intake remains a full-width game. Do
+  // not reserve space for a control that cannot fulfill its job.
+  const feedback = !!reportEndpoint() && (import.meta.env.MODE === 'release' || !params.has('pulseDemo'));
   const rail = document.createElement('aside');
   rail.className = 'feedback-rail';
   rail.setAttribute('aria-label', '게임 도구');
