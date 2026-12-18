@@ -79,11 +79,16 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
   }
   return out;
 }
-/** 손패 칸(slotPlans) → 오전 · 오후 칸. */
+/** 고정 일정(활동기 음방 · 쇼케이스 · 팬싸 등)의 시각: 일정 글 「09:00 쇼케이스 리허설」의 앞 시각. 없으면 null. */
+const fixedTime = (s: GameState, slot: 'am' | 'pm'): string | null => {
+  const p = s.hand?.slots[slot];
+  return p?.type === 'fixed' ? /^(\d{2}:\d{2})/.exec(p.time)?.[1] ?? null : null;
+};
+/** 손패 칸(slotPlans) → 오전 · 오후 칸. 고정 일정 칸은 칸 시작 시각 대신 그 일정의 시각(머리 띠 · 활동 줄과 같은 값). */
 export function slotsFromPlans(s: GameState, R: Rules, plans: SlotPlan[], titleOf: (p: SlotPlan) => string, idsOf: (p: SlotPlan) => string[]): SchedSlot[] {
   const st = slotStarts(R);
   return plans.map((p) => {
-    const time = hhmm(p.slot === 'am' ? st.am : st.pm);
+    const time = (p.kind === 'fixed' ? fixedTime(s, p.slot) : null) ?? hhmm(p.slot === 'am' ? st.am : st.pm);
     if (p.kind === 'empty' || !p.order) return emptySlot(p.slot, time);
     const ids = idsOf(p);
     return { slot: p.slot, name: SLOT_NAME[p.slot], time, title: titleOf(p), focus: focusOf(s, R, p.order, p.slot), ids, who: whoOf(s, ids), locked: p.locked };

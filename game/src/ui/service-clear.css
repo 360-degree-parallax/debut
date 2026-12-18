@@ -9,6 +9,11 @@
   --t-accent-soft:#eee6ff; --t-urgent:#bf2355; --t-danger:#b21d51;
   --t-grow:#5d3bae; --t-chance:#246477; --t-good:#146958; --t-bad:#b21d51;
   --t-down:#715f86; --t-warn:#915113; --t-warn-soft:#fff0d9;
+  /* 이름표 색(--p-good 등)은 :root에서 어두운 판 값(흰색)으로 굳어 있어 밝은 면에서 거의 안 보였다. 밝은 판 값을 다시 가리킨다. */
+  --p-good:var(--t-good); --p-good-bg:#e3f4ef; --p-good-line:#9fd2c3;
+  --p-warn:var(--t-warn); --p-warn-bg:var(--t-warn-soft); --p-warn-line:#e8c594;
+  --p-member:var(--t-grow); --p-member-bg:var(--t-accent-soft); --p-member-line:#cdbbf0;
+  --p-official:var(--fl-violet); --p-official-bg:var(--t-accent-soft); --p-official-line:#cdbbf0;
   --p-bg:var(--t-bg); --p-surface:white; --p-surface-2:var(--t-surface-2);
   --p-text:var(--t-text); --p-text-2:var(--t-text-2); --p-muted:var(--t-muted);
   --p-line:var(--t-line); --p-line-strong:var(--t-line-strong);
