@@ -1,16 +1,29 @@
 // GitHub Actions에서 도는 우편함 중계. 이슈 댓글 → 상태 재계산 → 현황판(이슈 본문) 고침 → 필요한 알림만 댓글 → 댓글이 많으면 다음 이슈로 넘김.
 // 실행: GITHUB_TOKEN, GITHUB_REPOSITORY 필요. ISSUE_NUMBER가 있으면 그 이슈만, 없으면 채널 표식이 있는 열린 이슈 전부.
 // DRY_RUN=1이면 아무것도 쓰지 않고 할 일만 출력한다.
+// 추가 비용 0원 장치: 공개 저장소가 아니면(사설 저장소는 Actions 분 단위 과금) 아무것도 안 하고 끝낸다.
+// API 남은 횟수가 MIN_REMAINING보다 적으면 그 자리에서 멈춘다(GITHUB_TOKEN 한도 저장소당 시간당 1,000회).
+// 댓글 본문은 JSON으로만 읽고, 셸에 넘기거나 실행하지 않는다.
 import { reduce, noticesToPost, noticeBody, renderBoard, readIssueMeta, withBoard, ROLLOVER_AT } from './lib.mjs';
 
-export function apiClient({ token, repo, fetchImpl = fetch }) {
-  const base = `https://api.github.com/repos/${repo}`;
+export const MIN_REMAINING = 100;
+export class Stop extends Error {}
+
+export function apiClient({ token, repo, fetchImpl = fetch, apiUrl = 'https://api.github.com', minRemaining = MIN_REMAINING }) {
+  const root = apiUrl.replace(/\/$/, '');
+  const base = `${root}/repos/${repo}`;
+  const stats = { calls: 0, writes: 0, remaining: null };
   const call = async (method, path, body) => {
+    if (stats.remaining !== null && stats.remaining < minRemaining) throw new Stop(`API 남은 횟수 ${stats.remaining}회로 기준 ${minRemaining}회 아래라 멈춤`);
     const r = await fetchImpl(`${base}${path}`, { method, headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    stats.calls++; if (method !== 'GET') stats.writes++;
+    const left = r.headers?.get?.('x-ratelimit-remaining'); if (left !== null && left !== undefined && left !== '') stats.remaining = Number(left);
     if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
     return r.status === 204 ? null : r.json();
   };
   return {
+    stats,
+    repoInfo: () => call('GET', ''),
     issue: (n) => call('GET', `/issues/${n}`),
     openIssues: async () => { const all = []; for (let p = 1; p <= 10; p++) { const l = await call('GET', `/issues?state=open&per_page=100&page=${p}`); all.push(...l); if (l.length < 100) break; } return all.filter((i) => !i.pull_request); },
     comments: async (n) => { const all = []; for (let p = 1; p <= 30; p++) { const l = await call('GET', `/issues/${n}/comments?per_page=100&page=${p}`); all.push(...l); if (l.length < 100) break; } return all; },
@@ -30,9 +43,8 @@ export async function relayIssue(gh, number, { dryRun = false, extraLogins = [],
   const state = reduce(comments, { carry: meta.inherit, extraLogins });
   const actions = [];
   for (const n of noticesToPost(state)) {
-    const to = n.job.requested_by === n.job.worker ? 'all' : n.job.requested_by;
     actions.push({ do: 'notice', key: n.key });
-    if (!dryRun) { await gh.comment(number, noticeBody(n, to)); state.notices.add(n.key); }
+    if (!dryRun) { await gh.comment(number, noticeBody(n)); state.notices.add(n.key); }
   }
   let board = renderBoard(state, { channel: meta.channel, prev: meta.prev });
   const total = (issue.comments ?? comments.length) + actions.length;
@@ -58,12 +70,22 @@ export async function relayIssue(gh, number, { dryRun = false, extraLogins = [],
   return { number, actions, state };
 }
 
-export async function main(env = process.env) {
-  const gh = apiClient({ token: env.GITHUB_TOKEN, repo: env.GITHUB_REPOSITORY });
+export async function main(env = process.env, { fetchImpl = fetch, log = console.log } = {}) {
+  const gh = apiClient({ token: env.GITHUB_TOKEN, repo: env.GITHUB_REPOSITORY, fetchImpl, apiUrl: env.GITHUB_API_URL || 'https://api.github.com', minRemaining: Number(env.ASSET_MAILBOX_MIN_REMAINING) || MIN_REMAINING });
   const extraLogins = String(env.ASSET_MAILBOX_LOGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const dryRun = env.DRY_RUN === '1';
-  const targets = env.ISSUE_NUMBER ? [Number(env.ISSUE_NUMBER)] : (await gh.openIssues()).filter((i) => readIssueMeta(i.body).channel).map((i) => i.number);
-  for (const n of targets) await relayIssue(gh, n, { dryRun, extraLogins });
+  const results = [];
+  try {
+    const repo = await gh.repoInfo();
+    if (repo.private || repo.visibility !== undefined && repo.visibility !== 'public') { log('공개 저장소가 아니라 멈춤(사설 저장소 Actions는 유료 분 단위라 추가 비용 0원 원칙에 어긋남)'); return { stopped: 'private', stats: gh.stats }; }
+    const targets = env.ISSUE_NUMBER ? [Number(env.ISSUE_NUMBER)] : (await gh.openIssues()).filter((i) => readIssueMeta(i.body).channel).map((i) => i.number);
+    for (const n of targets) results.push(await relayIssue(gh, n, { dryRun, extraLogins, log }));
+  } catch (e) {
+    if (e instanceof Stop) { log(e.message); return { stopped: 'rate', results, stats: gh.stats }; }
+    throw e;
+  }
+  log(JSON.stringify({ api_calls: gh.stats.calls, writes: gh.stats.writes, remaining: gh.stats.remaining }));
+  return { results, stats: gh.stats };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });

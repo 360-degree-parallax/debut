@@ -41,7 +41,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
   const repo = arg('--repo') ?? process.env.GITHUB_REPOSITORY ?? '360-degree-parallax/debut';
   // 무트 님 컴퓨터에서는 본인 gh 로그인을 쓴다. Actions 안에서만 워크플로 토큰을 쓴다.
-  const gh = process.env.GITHUB_ACTIONS === 'true' ? (await import('./relay.mjs')).apiClient({ token: process.env.GITHUB_TOKEN, repo }) : ghCli(repo);
+  const gh = process.env.GITHUB_ACTIONS === 'true' ? (await import('./relay.mjs')).apiClient({ token: process.env.GITHUB_TOKEN, repo, apiUrl: process.env.GITHUB_API_URL || 'https://api.github.com' }) : ghCli(repo);
   const text = arg('--message') ?? fs.readFileSync(arg('--text'), 'utf8');
   const block = arg('--block-json') ? JSON.parse(arg('--block-json')) : arg('--block') ? JSON.parse(fs.readFileSync(arg('--block'), 'utf8')) : null;
   const body = buildComment({ from: arg('--from'), to: arg('--to'), id: arg('--id'), text, block });

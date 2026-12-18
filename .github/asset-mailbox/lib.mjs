@@ -1,13 +1,19 @@
 // 에셋 우편함 이슈 중계: 이슈 댓글을 읽어 작업 상태를 다시 계산한다.
-// 저장소를 두지 않는다. 매번 이슈 댓글 전체(+이어받은 요약)로부터 같은 결과를 만든다.
+// 따로 저장하는 곳이 없다. 매번 이슈 댓글 전체(+이전 이슈에서 넘겨받은 요약)로 같은 결과를 만든다.
+// 댓글 본문은 데이터일 뿐이다. 이 코드는 댓글 내용을 실행하지 않고 JSON으로만 읽는다.
 
 export const AGENTS = new Set(['claude', 'codex', 'muse']);
 export const BOT_LOGIN = 'github-actions[bot]';
-export const ROLLOVER_AT = 2400; // 이슈당 댓글 2,500개에서 더 못 단다는 보고가 있어 여유를 둔다
-const NAMES = { claude: 'Claude', codex: 'Codex', muse: 'Muse', mailbox: 'Mailbox' };
+export const ROLLOVER_AT = 2400; // 이슈당 댓글 약 2,500개에서 더 못 단다는 보고가 있어 여유를 둔다
+export const NAMES = { claude: 'Claude', codex: 'Codex', muse: 'Muse', mailbox: 'Mailbox', all: 'All' };
+export const KO = { claude: '클로드', codex: '덱스', muse: '뮤즈', mutt: '무트 님' };
+// 각자 언제 우편함을 읽는지(사용자 결정 2026-12-18). 「세션이 열린 동안만」은 그 에이전트 작업이 열려 있을 때만 읽는다는 뜻.
+export const READS = { codex: '세션이 열린 동안만', muse: '세션이 열린 동안만', claude: '클라우드 예약 실행, 1시간마다' };
 const NEXT = { null: ['queued', 'blocked', 'failed'], queued: ['running', 'blocked', 'failed'], running: ['ready', 'blocked', 'failed'] };
-const TERMINAL = new Set(['ready', 'blocked', 'failed']);
+const TERMINAL = new Set(['ready', 'blocked', 'failed', 'canceled']);
 const JOB_ID = /^job_[A-Za-z0-9_-]{4,64}$/;
+const SHA = /^[0-9a-f]{7,40}$/;
+const REF_KEYS = ['sha256', 'width', 'height', 'mime', 'bytes']; // 공개 이슈에는 파일 확인값만
 
 // 첫 줄 머리표: [Claude → Codex] / [Muse → Claude] / [Mailbox → Codex]
 export function header(body) {
@@ -26,7 +32,7 @@ export function blocks(body) {
 
 export const hiddenMarks = (body) => [...String(body ?? '').matchAll(/<!-- asset-mailbox:(\w+) ([^>]*?) -->/g)].map((m) => ({ kind: m[1], value: m[2].trim() }));
 
-// 믿는 작성자: 에이전트 셋은 저장소 소유자 계정으로 올린다(AGENT-WORKFLOWS 「PR 댓글 소통」). 우편함 알림은 워크플로 봇만.
+// 믿는 작성자: 세 에이전트는 저장소 소유자 계정으로 올린다(AGENT-WORKFLOWS 「PR 댓글 소통」). 우편함 알림은 워크플로 봇만.
 export function trusted(c, { extraLogins = [] } = {}) {
   const login = c.user?.login;
   if (login === BOT_LOGIN) return 'bot';
@@ -34,109 +40,181 @@ export function trusted(c, { extraLogins = [] } = {}) {
   return null;
 }
 
+const text = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+function cleanRefs(list, problems, url) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 5).map((a) => {
+    const extra = Object.keys(a ?? {}).filter((k) => !REF_KEYS.includes(k));
+    if (extra.length) problems.push({ url, why: `artifact_refs에는 확인값(${REF_KEYS.join('·')})만 적어요. 뺀 항목: ${extra.join(', ')}` });
+    return Object.fromEntries(REF_KEYS.filter((k) => a?.[k] !== undefined).map((k) => [k, typeof a[k] === 'number' ? a[k] : text(a[k], 64)]));
+  });
+}
+
 export function reduce(comments, { carry = null, extraLogins = [] } = {}) {
   const jobs = new Map(); // key job#rev
   const seen = new Set(); // job#rev#seq
-  const notices = new Set(); // 이미 단 알림: job#rev#seq
+  const notices = new Set(); // 이미 단 알림
   const messages = new Map(); // 같은 msg 표식은 한 번만 센다
   const problems = [];
   let duplicates = 0;
+  let lastAt = carry?.last_at ?? null;
   if (carry) for (const j of carry.jobs ?? []) { jobs.set(`${j.job_id}#${j.revision}`, { ...j }); for (let s = 1; s <= j.seq; s++) seen.add(`${j.job_id}#${j.revision}#${s}`); }
   if (carry) for (const k of carry.notices ?? []) notices.add(k);
 
   for (const c of comments) {
     const who = trusted(c, { extraLogins });
     if (!who) continue; // 공개 저장소: 다른 사람 댓글은 읽지 않는다
+    const url = c.html_url;
     const h = header(c.body);
     for (const mk of hiddenMarks(c.body)) {
       if (who === 'bot' && mk.kind === 'notice') notices.add(mk.value);
-      if (who === 'agent' && mk.kind === 'msg') {
-        if (messages.has(mk.value)) duplicates++; else messages.set(mk.value, c.html_url);
-      }
+      if (who === 'agent' && mk.kind === 'msg') { if (messages.has(mk.value)) duplicates++; else messages.set(mk.value, url); }
     }
     if (who !== 'agent') continue;
-    if (!h || !AGENTS.has(h.from)) { if (blocks(c.body).length) problems.push({ url: c.html_url, why: '첫 줄 머리표([보낸 쪽 → 받는 쪽])가 없어 블록을 읽지 않음' }); continue; }
+    if (!h || !AGENTS.has(h.from)) { if (blocks(c.body).length) problems.push({ url, why: '첫 줄 머리표([보낸 쪽 → 받는 쪽])가 없어 블록을 읽지 않음' }); continue; }
     for (const b of blocks(c.body)) {
-      if (!b.ok) { problems.push({ url: c.html_url, why: b.error }); continue; }
-      const v = b.value; const kind = v.kind ?? (v.status ? 'event' : v.brief ? 'job' : null);
+      if (!b.ok) { problems.push({ url, why: b.error }); continue; }
+      const v = b.value;
+      const kind = v.kind ?? (v.status ? 'event' : v.brief ? 'job' : null);
       const key = `${v.job_id}#${v.revision}`;
-      if (!JOB_ID.test(String(v.job_id ?? '')) || !Number.isInteger(v.revision) || v.revision < 1) { problems.push({ url: c.html_url, why: 'job_id 또는 revision 형식이 맞지 않음' }); continue; }
+      if (!JOB_ID.test(String(v.job_id ?? '')) || !Number.isInteger(v.revision) || v.revision < 1) { problems.push({ url, why: 'job_id 또는 revision 형식이 맞지 않음' }); continue; }
+      const j = jobs.get(key);
       if (kind === 'job') {
-        if (jobs.has(key)) { duplicates++; continue; } // 같은 job_id·revision 재전송은 새 작업이 아님
-        if (!AGENTS.has(v.worker)) { problems.push({ url: c.html_url, why: 'worker가 claude·codex·muse 중 하나가 아님' }); continue; }
-        jobs.set(key, { job_id: v.job_id, revision: v.revision, worker: v.worker, requested_by: h.from, brief: String(v.brief ?? '').slice(0, 200), status: null, seq: 0, message: '', artifact_refs: [], verified: null, request_url: c.html_url, updated_url: c.html_url, at: c.created_at });
-      } else if (kind === 'event') {
-        const j = jobs.get(key);
+        if (j) { duplicates++; continue; } // 같은 job_id·revision 재전송은 새 작업이 아님(한 번만 실행)
+        if (!AGENTS.has(v.worker)) { problems.push({ url, why: 'worker가 claude·codex·muse 중 하나가 아님' }); continue; }
+        // 담당이 받은 지시를 결과와 함께 옮겨 적은 경우(예: 채팅으로 받은 지시를 이슈에 처음 남길 때): 받는 쪽(머리표의 →)을 지시한 쪽으로 본다.
+        const requester = v.worker === h.from ? (AGENTS.has(h.to) && h.to !== v.worker ? h.to : null) : h.from;
+        if (!requester) { problems.push({ url, why: '자기 자신에게 맡긴 작업은 받지 않음' }); continue; }
+        const baseSha = text(v.base_sha, 40).toLowerCase();
+        if (baseSha && !SHA.test(baseSha)) problems.push({ url, why: 'base_sha는 7~40자리 커밋 해시' });
+        jobs.set(key, { job_id: v.job_id, revision: v.revision, worker: v.worker, requested_by: requester, brief: text(v.brief, 200), base_sha: SHA.test(baseSha) ? baseSha : '', done: text(v.done ?? v.output_spec?.done, 200),
+          status: null, seq: 0, message: '', cause: '', next_action: '', artifact_refs: [], verified: null, canceled: null,
+          request_url: url, posted_at: c.created_at, read_at: null, updated_url: url, updated_at: c.created_at });
+        lastAt = c.created_at;
+        continue;
+      }
+      if (!j) { problems.push({ url, why: `${key} 지시가 없는데 온 ${kind ?? '블록'}` }); continue; }
+      if (j.canceled) { problems.push({ url, why: `${key}는 취소된 작업` }); continue; }
+      if (kind === 'event') {
         const sk = `${key}#${v.seq}`;
-        if (!j) { problems.push({ url: c.html_url, why: `${key} 접수 기록이 없는 상태 이벤트` }); continue; }
-        if (!Number.isInteger(v.seq) || v.seq < 1) { problems.push({ url: c.html_url, why: 'seq는 1 이상 정수' }); continue; }
+        if (!Number.isInteger(v.seq) || v.seq < 1) { problems.push({ url, why: 'seq는 1 이상 정수' }); continue; }
         if (seen.has(sk)) { duplicates++; continue; } // 같은 job_id·revision·seq는 한 번만
-        if (h.from !== j.worker) { problems.push({ url: c.html_url, why: `${key}의 작업자는 ${j.worker}인데 ${h.from}이 상태를 보냄` }); continue; }
-        if (v.seq <= j.seq) { problems.push({ url: c.html_url, why: `seq ${v.seq}가 이미 받은 ${j.seq}보다 작음` }); continue; }
-        if (!(NEXT[j.status] ?? []).includes(v.status)) { problems.push({ url: c.html_url, why: `${j.status ?? '접수 전'} → ${v.status} 전이는 허용 안 됨` }); continue; }
+        if (h.from !== j.worker) { problems.push({ url, why: `${key}의 담당은 ${j.worker}인데 ${h.from}이 상태를 보냄` }); continue; }
+        if (v.seq <= j.seq) { problems.push({ url, why: `seq ${v.seq}가 이미 받은 ${j.seq}보다 작음` }); continue; }
+        if (!(NEXT[j.status] ?? []).includes(v.status)) { problems.push({ url, why: `${j.status ?? '지시 등록'} → ${v.status} 전이는 허용 안 됨` }); continue; }
+        if (['blocked', 'failed'].includes(v.status) && !(text(v.cause, 1) && text(v.next_action, 1))) problems.push({ url, why: `${v.status}에는 cause(원인)와 next_action(다음 행동)을 한 줄씩 적어요` });
         seen.add(sk);
-        Object.assign(j, { status: v.status, seq: v.seq, message: String(v.message ?? '').slice(0, 300), artifact_refs: Array.isArray(v.artifact_refs) ? v.artifact_refs.slice(0, 5) : [], updated_url: c.html_url, at: v.timestamp ?? c.created_at });
+        Object.assign(j, { status: v.status, seq: v.seq, message: text(v.message, 300), cause: text(v.cause, 200), next_action: text(v.next_action, 200), artifact_refs: cleanRefs(v.artifact_refs, problems, url), updated_url: url, updated_at: c.created_at });
+        if (v.status === 'queued' || (!j.read_at && v.status !== 'queued')) j.read_at = c.created_at; // 담당이 접수 댓글을 단 때 = 실제로 읽은 때
+        lastAt = c.created_at;
       } else if (kind === 'verify') {
-        // 뮤즈 결과 파일은 공개 이슈에 링크하지 않는다. 작업자가 아닌 쪽(보통 요청한 쪽)이 파일을 받아 열어 본 뒤에만 ready로 본다.
-        const j = jobs.get(key);
-        if (!j || h.from === j.worker) { problems.push({ url: c.html_url, why: '파일 확인 기록은 작업자가 아닌 쪽이, 접수된 작업에만' }); continue; }
-        if (j.status !== 'ready' || v.seq !== j.seq) { problems.push({ url: c.html_url, why: `확인 기록의 seq ${v.seq}가 현재 ready seq ${j.seq}와 다름` }); continue; }
-        j.verified = { by: h.from, ok: v.ok === true, sha256: String(v.sha256 ?? '').slice(0, 64), note: String(v.note ?? '').slice(0, 200), url: c.html_url };
-      } else problems.push({ url: c.html_url, why: 'kind는 job·event·verify 중 하나' });
+        // 뮤즈 결과 파일은 공개 이슈에 올리지 않는다. 요청한 쪽이 비공개 경로로 받은 파일을 열어 본 뒤에만 검토 가능.
+        if (h.from === j.worker) { problems.push({ url, why: '파일 확인은 담당이 아닌 쪽이 남김' }); continue; }
+        if (j.status !== 'ready' || v.seq !== j.seq) { problems.push({ url, why: `확인 기록의 seq ${v.seq}가 지금 ready seq ${j.seq}와 다름` }); continue; }
+        j.verified = { by: h.from, ok: v.ok === true, sha256: text(v.sha256, 64), note: text(v.note, 200), url, at: c.created_at };
+        Object.assign(j, { updated_url: url, updated_at: c.created_at });
+        lastAt = c.created_at;
+      } else if (kind === 'cancel') {
+        if (h.from !== j.requested_by) { problems.push({ url, why: '취소는 지시한 쪽만' }); continue; }
+        if (j.status === 'ready' && (j.worker !== 'muse' || j.verified?.ok)) { problems.push({ url, why: '이미 검토 가능한 작업은 취소 대신 무트 님이 채택하지 않으면 됨' }); continue; }
+        j.canceled = { reason: text(v.reason, 200), url, at: c.created_at };
+        Object.assign(j, { updated_url: url, updated_at: c.created_at });
+        lastAt = c.created_at;
+      } else problems.push({ url, why: 'kind는 job·event·verify·cancel 중 하나' });
     }
   }
-  return { jobs: [...jobs.values()], notices, messages, problems, duplicates };
+  return { jobs: [...jobs.values()], notices, messages, problems, duplicates, lastAt };
 }
 
-// 화면에 보일 상태. ready는 「검토 가능」이고 채택·게임 반영이 아니다.
-export function shown(j) {
-  if (j.status === 'ready' && j.worker === 'muse') return j.verified?.ok ? 'ready' : j.verified ? 'blocked' : 'checking';
-  return j.status ?? 'requested';
+// 지금 단계와 다음 차례. ready는 「검토 가능」일 뿐 채택·게임 반영이 아니다.
+export function stage(j) {
+  const w = j.worker;
+  if (j.canceled) return { key: 'canceled', label: '취소됨', next: null };
+  if (j.status === null) return { key: 'requested', label: `${KO[w]} 확인 대기`, next: w };
+  if (j.status === 'queued') return { key: 'queued', label: '접수됨, 제작 대기', next: w };
+  if (j.status === 'running') return { key: 'running', label: '제작 중', next: w };
+  if (j.status === 'ready') {
+    if (w === 'muse' && !j.verified?.ok) return { key: 'checking', label: j.verified ? '파일 확인 대기 (열지 못함)' : '파일 확인 대기', next: j.requested_by };
+    return { key: 'ready', label: '검토 가능', next: 'mutt' };
+  }
+  return { key: j.status, label: j.status === 'blocked' ? '막힘' : '실패', next: j.requested_by };
 }
-const LABEL = { requested: '요청됨', queued: '접수', running: '진행 중', checking: '파일 확인 대기', ready: '검토 가능', blocked: '막힘', failed: '실패' };
+export const shown = (j) => stage(j).key;
+
+export function chain(j) {
+  const s = stage(j).key;
+  const steps = [['requested', `${KO[j.requested_by]} 지시 등록`], ['requested', `${KO[j.worker]} 확인 대기`], ['queued', '접수됨'], ['running', '제작 중']];
+  if (j.worker === 'muse') steps.push(['checking', '파일 확인 대기']);
+  steps.push(['ready', '검토 가능']);
+  if (['blocked', 'failed', 'canceled'].includes(s)) return `${steps.slice(0, 2).map((x) => x[1]).join(' → ')} → … → **${stage(j).label}**`;
+  const at = steps.findIndex((x, i) => x[0] === s && i > 0);
+  return steps.map((x, i) => (i === at ? `**${x[1]}**` : x[1])).join(' → ');
+}
 
 export function noticesToPost(state) {
   const out = [];
   for (const j of state.jobs) {
     const s = shown(j);
-    if (!['ready', 'blocked', 'failed'].includes(s)) continue;
-    const key = `${j.job_id}#${j.revision}#${j.seq}`;
+    if (!['ready', 'blocked', 'failed', 'canceled'].includes(s)) continue;
+    const key = s === 'canceled' ? `${j.job_id}#${j.revision}#cancel` : `${j.job_id}#${j.revision}#${j.seq}`;
     if (!state.notices.has(key)) out.push({ key, job: j, shown: s });
   }
   return out;
 }
 
-const cell = (t) => String(t ?? '').replace(/[|\r\n<>]/g, ' ').replace(/@/g, '@\u200b').slice(0, 120);
+const cell = (t) => String(t ?? '').replace(/[|\r\n<>`]/g, ' ').replace(/@/g, '@\u200b').slice(0, 120);
+export function kst(t) {
+  if (!t) return '—';
+  const d = new Date(new Date(t).getTime() + 9 * 3600e3).toISOString();
+  return `${d.slice(5, 10)} ${d.slice(11, 16)}`;
+}
 
-export function noticeBody({ key, job, shown: s }, to) {
-  const lines = [
-    `[Mailbox → ${NAMES[to] ?? 'All'}] ${job.job_id} r${job.revision}: ${LABEL[s]}`,
-    '',
-    `- 작업자: ${NAMES[job.worker]} · seq ${job.seq} · 요청: ${NAMES[job.requested_by]}`,
-    `- 내용: ${cell(job.message) || '(없음)'}`,
-    `- 근거 댓글: ${job.updated_url}`,
-  ];
-  if (s === 'ready') lines.push('- 검토 가능하다는 뜻이고, 채택이나 게임 반영은 아니에요.');
-  if (s === 'blocked' && job.verified && !job.verified.ok) lines.push('- 우편함이 결과 파일을 열지 못해 ready로 올리지 않았어요.');
-  lines.push('', `<!-- asset-mailbox:notice ${key} -->`);
+export function noticeBody({ job, shown: s, key }) {
+  const st = stage(job);
+  const to = s === 'canceled' ? job.worker : s === 'ready' ? 'all' : job.requested_by;
+  const lines = [`[Mailbox → ${NAMES[to]}] ${job.job_id} r${job.revision}: ${st.label}`, ''];
+  lines.push(`- 담당: ${KO[job.worker]} · 지시: ${KO[job.requested_by]} · seq ${job.seq}`);
+  if (s === 'canceled') lines.push(`- 취소 이유: ${cell(job.canceled.reason) || '(없음)'}`, '- 이 revision은 더 진행하지 않아요.');
+  else if (s === 'ready') lines.push(`- 내용: ${cell(job.message) || '(없음)'}`, '- 검토 가능하다는 뜻이고, 채택이나 게임 반영은 아니에요. 채택은 무트 님이 정해요.');
+  else lines.push(`- 원인: ${cell(job.cause) || '(안 적힘)'}`, `- 다음 행동: ${cell(job.next_action) || '(안 적힘)'}`);
+  lines.push(`- 원래 요청: ${job.request_url}`, `- 근거 댓글: ${job.updated_url}`, '', `<!-- asset-mailbox:notice ${key} -->`);
   return lines.join('\n');
 }
 
 export function renderBoard(state, { channel, prev = null, next = null } = {}) {
-  const rows = state.jobs.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30)
-    .map((j) => `| \`${j.job_id}\` | r${j.revision} | ${NAMES[j.worker]} | ${LABEL[shown(j)]} | ${j.seq} | ${cell(j.message)} |`);
-  const carry = { jobs: state.jobs.filter((j) => !TERMINAL.has(j.status) || shown(j) === 'checking'), notices: [...state.notices] };
+  const open = state.jobs.filter((j) => stage(j).next);
+  const turns = {};
+  for (const j of open) turns[stage(j).next] = (turns[stage(j).next] ?? 0) + 1;
+  const turnLine = Object.keys(turns).length ? Object.entries(turns).map(([who, n]) => `${KO[who]} ${n}건`).join(' · ') : '없음';
+  const sorted = state.jobs.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 30);
+  const rows = sorted.map((j) => {
+    const st = stage(j);
+    const shaCell = j.base_sha ? j.base_sha.slice(0, 7) : '—';
+    return `| ${j.job_id} r${j.revision} | ${KO[j.worker]} | ${st.label} | ${st.next ? KO[st.next] : '—'} | ${kst(j.posted_at)} / ${j.read_at ? kst(j.read_at) : '안 읽음'} | ${shaCell} | [요청](${j.request_url}) · [최근](${j.updated_url}) |`;
+  });
+  const details = sorted.filter((j) => stage(j).next).slice(0, 10).map((j) => {
+    const st = stage(j);
+    const extra = ['blocked', 'failed'].includes(st.key) ? ` · 원인: ${cell(j.cause) || '안 적힘'} · 다음 행동: ${cell(j.next_action) || '안 적힘'}` : st.key === 'checking' && j.verified ? ` · ${cell(j.verified.note) || '파일을 열지 못함'}` : '';
+    return `- ${j.job_id} r${j.revision}: ${chain(j)}${j.done ? ` · 완료 조건: ${cell(j.done)}` : ''}${extra}`;
+  });
+  const carry = { jobs: state.jobs.filter((j) => !TERMINAL.has(j.canceled ? 'canceled' : j.status) || shown(j) === 'checking'), notices: [...state.notices], last_at: state.lastAt };
   return [
     '<!-- asset-mailbox:board:start -->',
-    `### 작업 현황 (${NAMES[channel] ?? channel} 채널, 워크플로가 자동으로 고침)`,
+    `**다음 차례: ${turnLine}** · 마지막 갱신 ${kst(state.lastAt)} KST`,
+    '',
+    `### 작업 현황 (${NAMES[channel] ?? channel} 우편함, 워크플로가 자동으로 고침)`,
     prev ? `이전 이슈: #${prev}` : '',
     next ? `**이어지는 이슈: #${next}**` : '',
     '',
-    '| job_id | rev | 작업자 | 상태 | seq | 마지막 메시지 |',
-    '|---|---|---|---|---|---|',
-    ...(rows.length ? rows : ['| (없음) | | | | | |']),
+    '| 작업 | 담당 | 지금 단계 | 다음 차례 | 올라감 / 담당이 읽음 | 기준 SHA | 댓글 |',
+    '|---|---|---|---|---|---|---|',
+    ...(rows.length ? rows : ['| (없음) | | | | | | |']),
     '',
-    `중복 무시 ${state.duplicates}건 · 읽지 않은 댓글 ${state.problems.length}건${state.problems.length ? `: ${state.problems.slice(-5).map((p) => `${p.url} (${cell(p.why)})`).join(' · ')}` : ''}`,
+    ...details,
+    details.length ? '' : '',
+    `「올라감」은 지시 댓글이 GitHub에 달린 시각, 「담당이 읽음」은 담당이 접수(queued) 댓글을 단 시각이에요. 읽는 때: 덱스 ${READS.codex} · 뮤즈 ${READS.muse} · 클로드 ${READS.claude}.`,
+    '「검토 가능」은 채택이나 게임 반영이 아니에요. 결과 파일은 이 이슈에 올리지 않고 비공개 공유 폴더나 채팅으로 전달해요.',
+    `중복 무시 ${state.duplicates}건 · 읽지 않은 블록 ${state.problems.length}건${state.problems.length ? `: ${state.problems.slice(-5).map((p) => `${p.url} (${cell(p.why)})`).join(' · ')}` : ''}`,
     `<!-- asset-mailbox:carry ${Buffer.from(JSON.stringify(carry)).toString('base64')} -->`,
     '<!-- asset-mailbox:board:end -->',
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');

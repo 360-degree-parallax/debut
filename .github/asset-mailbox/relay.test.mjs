@@ -1,7 +1,7 @@
 // 실행: node --test .github/asset-mailbox/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reduce, shown, header } from './lib.mjs';
+import { reduce, shown, header, renderBoard, noticesToPost, noticeBody } from './lib.mjs';
 import { relayIssue } from './relay.mjs';
 import { buildComment, post } from './post.mjs';
 
@@ -63,8 +63,10 @@ test('중계: 알림은 한 번만, 다시 돌려도 그대로', async () => {
   assert.deepEqual(a.actions.map((x) => x.do), ['notice', 'board']);
   const b = await relayIssue(gh, 1, quiet);
   assert.deepEqual(b.actions, []);
-  assert.match(gh.store.get(1).at(-1).body, /^\[Mailbox → Claude\] job_relay1 r1: 검토 가능/);
-  assert.match(gh.issues.get(1).body, /\| `job_relay1` \| r1 \| Codex \| 검토 가능 \|/);
+  assert.match(gh.store.get(1).at(-1).body, /^\[Mailbox → All\] job_relay1 r1: 검토 가능/);
+  assert.match(gh.store.get(1).at(-1).body, /채택이나 게임 반영은 아니에요/);
+  assert.match(gh.issues.get(1).body, /\| job_relay1 r1 \| 덱스 \| 검토 가능 \| 무트 님 \|/);
+  assert.match(gh.issues.get(1).body, /^\*\*다음 차례: 무트 님 1건\*\* · 마지막 갱신 12-18 09:00 KST/m);
 });
 
 test('미리보기(DRY_RUN)는 아무것도 쓰지 않음', async () => {
@@ -83,7 +85,7 @@ test('댓글이 한도에 가까우면 다음 이슈를 열고 진행 중 작업
   assert.match(gh.issues.get(1).body, /이어지는 이슈: #2/);
   gh.store.get(2).push(ev('muse', 'codex', 2, 'running', 'job_roll01'), ev('muse', 'codex', 2, 'running', 'job_roll01'));
   await relayIssue(gh, 2, quiet);
-  assert.match(gh.issues.get(2).body, /\| `job_roll01` \| r1 \| Muse \| 진행 중 \| 2 \|/);
+  assert.match(gh.issues.get(2).body, /\| job_roll01 r1 \| 뮤즈 \| 제작 중 \| 뮤즈 \|/);
   assert.match(gh.issues.get(2).body, /중복 무시 2건/); // 같은 댓글이 두 번: seq 중복 1 + msg 표식 중복 1
 });
 
@@ -120,4 +122,66 @@ test('inbox: re: 주소 줄로 답한 것도 처리됨, 남이 쓴 re: 줄은 �
   assert.equal(pending([{ issue, comments: [q, fake] }], { me: 'claude' }).filter((x) => x.comment_id === q.id).length, 1);
   const ans = c(`[Claude → Muse] 답이에요\n\nre: https://github.com/x/issues/1#issuecomment-${q.id}`);
   assert.equal(pending([{ issue, comments: [q, fake, ans] }], { me: 'claude' }).filter((x) => x.comment_id === q.id).length, 0);
+});
+
+test('한 건 지시: base_sha·완료 조건이 현황판에, 없어도 예전 지시는 그대로 읽힘', () => {
+  const full = c(buildComment({ from: 'codex', to: 'muse', id: 'codex-full-r1', text: '요청', block: { kind: 'job', job_id: 'job_full01', revision: 1, worker: 'muse', brief: '연습실 후보', base_sha: '73a10c6', done: '1024x576 webp 한 장, 사람 없음' } }));
+  const s = reduce([full, job('claude', 'codex', 'job_old001')]);
+  assert.equal(s.jobs.length, 2);
+  assert.equal(s.jobs[0].base_sha, '73a10c6');
+  assert.equal(s.jobs[1].base_sha, '');
+  const board = renderBoard(s, { channel: 'muse' });
+  assert.match(board, /완료 조건: 1024x576 webp 한 장, 사람 없음/);
+  assert.match(board, /\| 73a10c6 \|/);
+  assert.match(board, /뮤즈 1건 · 덱스 1건|덱스 1건 · 뮤즈 1건/);
+});
+
+test('취소는 지시한 쪽만, 취소 뒤 상태는 거절, 담당에게 알림', () => {
+  const list = [job('codex', 'muse', 'job_cncl01'), ev('muse', 'codex', 1, 'queued', 'job_cncl01'),
+    c(buildComment({ from: 'muse', to: 'codex', id: 'muse-cancel-x', text: '취소', block: { kind: 'cancel', job_id: 'job_cncl01', revision: 1, reason: '내가 취소' } })),
+    c(buildComment({ from: 'codex', to: 'muse', id: 'codex-cancel-1', text: '취소', block: { kind: 'cancel', job_id: 'job_cncl01', revision: 1, reason: '방향이 바뀜' } })),
+    ev('muse', 'codex', 2, 'running', 'job_cncl01')];
+  const s = reduce(list);
+  assert.equal(shown(s.jobs[0]), 'canceled');
+  assert.equal(s.problems.length, 2);
+  const n = noticesToPost(s);
+  assert.equal(n.length, 1);
+  assert.match(noticeBody(n[0]), /^\[Mailbox → Muse\] job_cncl01 r1: 취소됨/);
+});
+
+test('막힘·실패는 원인과 다음 행동 한 줄, 빠지면 표시', () => {
+  const bad = c(buildComment({ from: 'muse', to: 'codex', id: 'muse-fail-1', text: '실패', block: { kind: 'event', job_id: 'job_fail01', revision: 1, seq: 1, status: 'failed', message: '실패' } }));
+  const good = c(buildComment({ from: 'muse', to: 'codex', id: 'muse-fail-2', text: '실패', block: { kind: 'event', job_id: 'job_fail02', revision: 1, seq: 1, status: 'failed', cause: '참조 이미지를 못 찾음', next_action: '덱스가 참조 ID를 다시 보내기' } }));
+  const s = reduce([job('codex', 'muse', 'job_fail01'), bad, job('codex', 'muse', 'job_fail02'), good]);
+  assert.equal(s.problems.length, 1);
+  const board = renderBoard(s, { channel: 'muse' });
+  assert.match(board, /원인: 참조 이미지를 못 찾음 · 다음 행동: 덱스가 참조 ID를 다시 보내기/);
+  assert.match(board, /다음 차례: 덱스 2건/);
+});
+
+test('파일: 확인값만 남기고 경로·주소는 빼며, 열지 못하면 계속 파일 확인 대기', () => {
+  const ready = c(buildComment({ from: 'muse', to: 'codex', id: 'muse-ready-f', text: 'ready', block: { kind: 'event', job_id: 'job_file01', revision: 1, seq: 3, status: 'ready', artifact_refs: [{ sha256: 'ab'.repeat(32), width: 1024, height: 576, mime: 'image/webp', bytes: 12345, ref: 'https://drive.example/secret' }] } }));
+  const list = [job('codex', 'muse', 'job_file01'), ev('muse', 'codex', 1, 'queued', 'job_file01'), ev('muse', 'codex', 2, 'running', 'job_file01'), ready];
+  let s = reduce(list);
+  assert.deepEqual(Object.keys(s.jobs[0].artifact_refs[0]), ['sha256', 'width', 'height', 'mime', 'bytes']);
+  assert.equal(s.problems.length, 1);
+  list.push(c(buildComment({ from: 'codex', to: 'muse', id: 'codex-vfy-no', text: '못 염', block: { kind: 'verify', job_id: 'job_file01', revision: 1, seq: 3, ok: false, note: '공유 폴더에 파일이 아직 없음' } })));
+  s = reduce(list);
+  assert.equal(shown(s.jobs[0]), 'checking');
+  assert.equal(noticesToPost(s).length, 0);
+  assert.match(renderBoard(s, { channel: 'muse' }), /파일 확인 대기 \(열지 못함\)[\s\S]*공유 폴더에 파일이 아직 없음/);
+});
+
+test('모의 작업 한 건: 가짜 GitHub API로 등록·가져가기·완료·중복·취소·실패·반환 위치·비용 장치', async () => {
+  const { runMock } = await import('./mock-run.mjs');
+  const r = await runMock();
+  for (const s of r.steps) assert.ok(s.ok, s.step);
+});
+
+test('담당이 받은 지시를 결과와 함께 옮겨 적으면 받는 쪽을 지시한 쪽으로 읽음', () => {
+  const body = buildComment({ from: 'claude', to: 'codex', id: 'claude-echo-r1', text: '결과', block: { kind: 'job', job_id: 'job_echo01', revision: 1, worker: 'claude', brief: '검사 명령 한 줄' } }) + '\n\n```asset-mailbox\n' + JSON.stringify({ kind: 'event', job_id: 'job_echo01', revision: 1, seq: 1, status: 'queued' }) + '\n```\n```asset-mailbox\n' + JSON.stringify({ kind: 'event', job_id: 'job_echo01', revision: 1, seq: 2, status: 'running' }) + '\n```\n```asset-mailbox\n' + JSON.stringify({ kind: 'event', job_id: 'job_echo01', revision: 1, seq: 3, status: 'ready', message: '한 줄' }) + '\n```';
+  const s = reduce([c(body)]);
+  assert.equal(s.jobs[0].requested_by, 'codex');
+  assert.equal(shown(s.jobs[0]), 'ready');
+  assert.equal(reduce([c(buildComment({ from: 'claude', to: 'all', id: 'claude-self-1', text: 'x', block: { kind: 'job', job_id: 'job_self01', revision: 1, worker: 'claude', brief: 'x' } }))]).problems.length, 1);
 });
