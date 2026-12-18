@@ -129,3 +129,107 @@
  .wb .wb-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .wb-back-blocks{margin:4px 0}
+
+/* 편성 본문이 부족할 때만 스크롤한다. 카드와 하단 조작부가 같은 줄을 차지하지 않도록
+   블록 개요는 카드의 실제 높이만큼 자라고, 상세 화면은 목록에만 스크롤을 준다. */
+.wrap.app .hm-detail-body:has(>.studio>.wb){padding:4px clamp(8px,1.2vw,16px) 6px;min-height:0}
+.wrap.app .studio:has(>.wb){display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;padding:0;gap:0}
+.wrap.app .studio>.wb{flex:1 1 auto;min-height:0;min-width:0}
+.wrap.app .studio:has(>.wb-overview){flex-shrink:0}
+.wrap.app .studio>.wb-overview>.wb-cards{flex:1 0 auto;min-height:auto}
+.wb-overview .wb-weekend-col{padding:0;border:0;background:none;min-height:auto;align-items:stretch}
+.wb-overview .wb-weekend-col .wb-wcard{flex:1 0 auto;min-height:max-content}
+.wrap.app .studio .wb>.wb-head{position:static;margin:0;padding:0;border:0;background:none;min-height:0;flex:none}
+.wb-overview .wb-head{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+.wb-overview .wb-head .wb-ghost{grid-column:2;grid-row:1 / span 2;white-space:nowrap}
+.wb-overview .wb-head .wb-notice{grid-column:1;margin:0;line-height:1.3;overflow-wrap:anywhere;justify-self:start}
+.wb-overview .wb-focus span>small{overflow-wrap:anywhere;white-space:normal}
+.wb-overview .wb-bottom>button{flex:none;white-space:nowrap;min-height:44px}
+.wb-overview .wb-foot strong{overflow-wrap:anywhere}
+.wb-overview .wb-foot :is(em,small){overflow-wrap:anywhere;line-height:1.25}
+.wb.wb-pick .wb-art{min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.wb.wb-pick .wb-art header{position:static;margin:0;border:0;background:none;flex:none;min-height:0}
+.wb.wb-pick .wb-art header .fl-time{white-space:nowrap}
+.wb.wb-pick .wb-desc{flex:none}
+.wb.wb-pick .wb-list{min-height:0;overflow:hidden;overscroll-behavior:contain}
+.wb .wb-list>.wb-tabs{flex:none}
+.wb .wb-list>.wb-list-rows{display:grid;flex:1 1 auto;align-content:start;gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.wb .wb-list>.wb-cta,.wb .wb-list>.wb-bottom{margin-top:0;position:static;flex:none;min-height:44px}
+.wb .wb-list>.wb-bottom>button{min-height:44px}
+.wb .wb-list>.wb-error{flex:none;overflow-wrap:anywhere}
+.wrap.app .studio .wb-focus-edit .wb-cols{padding-bottom:2px}
+.wb-focus-edit .wb-col button{min-width:0;min-height:44px;grid-template-columns:20px minmax(min-content,max-content) minmax(0,1fr) auto}
+.wb-focus-edit .wb-col button>span:last-child{white-space:nowrap}
+
+/* 칸별 편집은 같은 주의 블록 화면으로 돌아가는 기존 버튼을 보존한다. */
+.wrap.app .studio:has(>.week-a-overview):has(>.wb-back-blocks){grid-template-rows:auto minmax(0,1fr)}
+.wrap.app .studio:has(>.week-a-overview)>.wb-back-blocks{
+ display:block;min-height:44px;justify-self:start;background:transparent;color:var(--fl-violet);padding:3px 8px;margin:0
+}
+
+@media (orientation:landscape) and (max-height:560px){
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead{min-height:44px;height:44px;padding-inline:0}
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead .pickback{min-height:44px;min-width:44px;height:44px}
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead h2{font-size:16px}
+ .wrap.app .studio .wb-overview{gap:4px;padding:6px}
+ .wb-overview .wb-cards{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wb-overview .wb-cards-week{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}
+ .wb-overview .wb-weekend-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:3px}
+ .wb-overview :is(.wb-weekend-col>.wb-col-head,.wb-weekend-col>.wb-closed){grid-column:1 / -1}
+ .wb-overview .wb-weekend-col>.wb-col-head{line-height:1.15}
+ .wb-overview .wb-card{min-height:88px;border-radius:12px}
+ .wb-overview .wb-card .wb-day{margin:5px;padding:2px 6px;font-size:12px;line-height:1.3}
+ .wb-overview .wb-card .wb-foot{padding:4px 6px;gap:1px}
+ .wb-overview .wb-card .wb-foot strong{font-size:clamp(12px,1.8cqw,17px);line-height:1.18}
+ .wb-overview .wb-card .wb-foot :is(em,small){font-size:11px}
+ .wb-overview .wb-card :is(.wb-edit,.wb-lock){top:5px;right:5px;min-width:20px;height:20px;padding:0 3px;font-size:11px}
+ .wb-overview .wb-head .wb-notice{font-size:12px;padding:3px 6px}
+ .wb-overview .wb-head h2{gap:4px;font-size:15px}
+ .wb-overview .wb-bottom{gap:4px}
+ .wb-overview .wb-bottom .wb-focus{flex-basis:150px}
+ .wb-overview .wb-bottom .wb-focus img{width:25px;height:25px;margin-right:-6px}
+ .wb-overview .wb-focus span{font-size:12px;margin-left:6px;line-height:1.25}
+ .wb-overview .wb-focus small{font-size:11px;line-height:1.25}
+ .wb-overview .wb-bottom>button{padding:3px 8px;font-size:12px}
+ .wb-overview .wb-error,.wb-overview .wb-weekend-note{font-size:11px;line-height:1.25;margin:0}
+ .wb.wb-pick{flex-direction:row}
+ .wb.wb-pick .wb-art{flex-basis:47%}
+ .wb.wb-pick .wb-art header{padding:6px;gap:5px}
+ .wb.wb-pick .wb-art header .fl-time{padding-inline:5px}
+ .wb.wb-pick .wb-desc{padding:6px;gap:3px}
+ .wb.wb-pick .wb-desc h2{font-size:20px}
+ .wb.wb-pick .wb-list{padding:5px;gap:4px}
+ .wb.wb-pick .wb-list .wb-row{gap:5px;padding:2px 4px}
+ .wb.wb-pick .wb-list .wb-row :is(img,.wb-thumb){width:36px}
+ .wb.wb-pick .wb-list .wb-row small{line-height:1.2;overflow-wrap:anywhere}
+ .wb.wb-pick .wb-list .wb-tabs button{font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:2px;min-height:44px}
+ .wb.wb-pick .wb-list>.wb-bottom{gap:4px}
+ .wb.wb-pick .wb-list>.wb-bottom>button{font-size:12px;padding-inline:6px}
+ .wb-focus-edit .wb-cols{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .wb-focus-edit .wb-col button{margin:0 2px;padding:2px;gap:3px;font-size:12px}
+}
+@media (orientation:landscape) and (max-width:640px){
+ /* 기존 칸별 편집처럼 작은 가로폰의 상태바만 한 줄로, 하단 탭은 그대로. */
+ body:not(.in-meeting) .wrap.app.tab-today:has(.studio>.wb)>header.sbar.hm-head.ux-head{
+  height:36px;grid-template:36px / 1fr 39%;padding-inline:5px;column-gap:5px
+ }
+ body:not(.in-meeting) .wrap.app.tab-today:has(.studio>.wb) .hm-head :is(.hm-top,.hm-stats){grid-template-rows:36px;height:36px}
+ body:not(.in-meeting) .wrap.app.tab-today:has(.studio>.wb) .hm-head .hm-top{grid-template-columns:1fr 62px 60px}
+ body:not(.in-meeting) .wrap.app.tab-today:has(.studio>.wb) .hm-head :is(.hm-top,.hm-stats)>button{height:36px;min-height:0}
+ /* 칸별 편집이 이미 쓰는 가로형 탭 높이를 블록 보기에서도 사용한다. */
+ .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs{padding:0 0 var(--game-bottom,env(safe-area-inset-bottom))}
+ .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs button{flex-direction:row;gap:3px;padding:0;min-height:34px;font-size:11px}
+ .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs button :is(.bd,.bn){position:static}
+ .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs .mt-ico{width:14px;height:14px;margin:0}
+ .wrap.app .hm-detail-body:has(>.studio>.wb-overview){padding-block:0}
+ .wrap.app .studio .wb-overview{gap:2px;padding-block:3px}
+ .wb-overview .wb-head{grid-template-columns:max-content minmax(0,1fr) auto;column-gap:4px}
+ .wb-overview .wb-head .wb-ghost{grid-column:3;grid-row:1}
+ .wb-overview .wb-head .wb-notice{grid-column:2;grid-row:1;white-space:normal}
+
+ .wb-overview .wb-bottom .wb-focus{flex-basis:110px}
+ .wb-overview .wb-focus img{display:none}
+ .wb-overview .wb-focus span{margin-left:0}
+ .wb-overview .wb-foot :is(em,small){font-size:10px}
+ .wb-pick .wb-art .wb-members{gap:4px;padding:3px}
+}

@@ -57,8 +57,8 @@ export function WeekBlocks(p:WeekBlocksProps){
     <header class="wb-head">
       <h2><span aria-hidden="true">▦</span> 주간 일정 <small class="fl-time">WEEK {String(w.week+1).padStart(2,'0')}</small></h2>
       <button class="wb-ghost" onClick={()=>editFocus(true)}>개인 연습 설정</button>
+      {p.notice&&<p class="wb-notice">{p.notice}</p>}
     </header>
-    {p.notice&&<p class="wb-notice">{p.notice}</p>}
     <div class={'wb-cards'+(we?' wb-cards-week':'')}>{views.map(v=>{
       const a=actOf(v.act);
       const e=effectOf(s,R,v.job??null);
@@ -116,9 +116,9 @@ function BlockPicker({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioSt
     </section>
     <section class="wb-list">
       <div class="wb-tabs" role="tablist">{BLOCK_CATS.map((c,i)=><button role="tab" aria-selected={cat===i} disabled={!options.some(o=>o.act.cat===i)} onClick={()=>{setCat(i);const f=options.find(o=>o.act.cat===i&&!o.error)??options.find(o=>o.act.cat===i);if(f)choose(f.act.id)}}>{c}</button>)}</div>
-      {rows.map(o=><button key={o.act.id} class="wb-row" aria-pressed={chosen===o.act.id} onClick={()=>{setError('');choose(o.act.id)}}>
+      <div class="wb-list-rows">{rows.map(o=><button key={o.act.id} class="wb-row" aria-pressed={chosen===o.act.id} onClick={()=>{setError('');choose(o.act.id)}}>
         <img alt="" src={portraitUrl(o.act.art,.33)}/><span><b>{o.act.name}</b><small>{o.error?'🔒 '+o.error:[o.gain,o.cost].filter(Boolean).join('　·　')}</small></span>
-        <i aria-hidden="true">{chosen===o.act.id?'✓':''}</i></button>)}
+        <i aria-hidden="true">{chosen===o.act.id?'✓':''}</i></button>)}</div>
       <button class="wb-cta" disabled={!!pick.error} onClick={()=>setError(assign(pick.act.id))}>{BLOCKS[b]!.label}에 배정하기　→</button>
       {error&&<p class="wb-error" role="alert">{error}</p>}
     </section>
@@ -162,9 +162,9 @@ function WeekendPicker({slot,options:list,plan,back}:{slot:WeekendSlot;options:W
     </section>
     <section class="wb-list">
       <div class="wb-tabs" role="tablist">{WEEKEND_TABS.map((t,i)=><button role="tab" aria-selected={tab===i} onClick={()=>{setTab(i);choose(list.find(o=>o.tab===i)?.id??'')}}>{t}</button>)}</div>
-      {list.filter(o=>o.tab===tab).map(o=><button key={o.id} class="wb-row" aria-pressed={pick?.id===o.id} onClick={()=>{setError('');choose(o.id)}}>
+      <div class="wb-list-rows">{list.filter(o=>o.tab===tab).map(o=><button key={o.id} class="wb-row" aria-pressed={pick?.id===o.id} onClick={()=>{setError('');choose(o.id)}}>
         <em class="wb-thumb" aria-hidden="true" style={bg(o.art,o.pos)}/><span><b>{o.name}</b><small>{o.gain}</small></span><i aria-hidden="true">{pick?.id===o.id?'✓':''}</i></button>)}
-      {!list.some(o=>o.tab===tab)&&<p class="wb-notice">{tab===3?'지금 확인할 수 있는 자료를 모두 수첩에 기록했어요.':tab===2?'약속은 금요일 LINK로 온 제안을 수락하면 토요일에 잡혀요.':'지금 고를 수 있는 일정이 없어요.'}</p>}
+      {!list.some(o=>o.tab===tab)&&<p class="wb-notice">{tab===3?'지금 확인할 수 있는 자료를 모두 수첩에 기록했어요.':tab===2?'약속은 금요일 LINK로 온 제안을 수락하면 토요일에 잡혀요.':'지금 고를 수 있는 일정이 없어요.'}</p>}</div>
       <div class="wb-bottom"><button class="wb-ghost" onClick={()=>go(null)}>비워 두기</button>
         <button class="wb-cta" disabled={!pick} onClick={()=>pick&&go(pick.id)}>{slot.label} 일정으로 배정　→</button></div>
       {error&&<p class="wb-error" role="alert">{error}</p>}
