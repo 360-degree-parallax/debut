@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEBUT · 첫 주 측정</title>
+<style>
+body{background:#101012;color:white;font:16px/1.7 system-ui;margin:0}
+main{max-width:32rem;margin:10vh auto;padding:24px}
+pre{font:inherit;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#101012}
+a,button{color:white;background:#d32639;padding:12px 20px;border:0;border-radius:8px;font:inherit}
+</style>
+<main><h1>DEBUT.　첫 주 측정</h1>
+<pre>새 시크릿 창에서 1배속으로 진행해 주세요. 다른 탭을 보는 동안에는 측정이 멈춰요. 새로고침하면 측정이 끝나요. DAY 8 주간표가 열리면 결과를 받을 수 있어요.</pre>
+<button>측정 시작</button><a download="first-week.json" hidden>결과 저장</a></main>
+<iframe hidden title="DEBUT"></iframe>
+<script type="module">
+import {mount} from './tutorial-timer.mjs'
+const get=s=>document.querySelector(s)
+get('button').onclick=()=>{get('button').hidden=true;mount(get('iframe'),get('pre'),get('a'))}
+</script></html>
