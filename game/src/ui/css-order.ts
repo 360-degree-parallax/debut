@@ -100,3 +100,4 @@ import './team-board.css';
 import './social-reader.css';
 import './home-a.css';
 import './fullscreen-edges.css';
+import './feedback.css';
