@@ -187,5 +187,5 @@ describe('색종이', () => {
 });
 
 describe('연출 글(자리글)', () => {
-  it('데이터에 _todo: codex 표시가 있음', () => { expect((fxUi as { _todo: string })._todo).toBe('codex'); });
+  it('맨 위 _todo는 지우고, 데뷔 뒤에만 나오는 card에만 _todo: codex가 남음', () => { expect((fxUi as Record<string, unknown>)._todo).toBeUndefined(); expect((fxUi.card as Record<string, unknown>)._todo).toBe('codex'); });
 });

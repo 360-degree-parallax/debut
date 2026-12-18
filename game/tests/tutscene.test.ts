@@ -84,13 +84,13 @@ const next = (st: GameState) => { clearUrgent(st); act.endDay(st); };
 const SEEDS = [1, 2, 3, 5, 8, 13];
 
 describe('대본 글: 자리글이 남지 않음', () => {
-  it('tutorial.json에는 「(자리글)」 · _todo가 없고, tutorial-scenes.json에는 Codex 글이 없는 버튼 이름 5곳만 남는다', () => {
+  it('tutorial.json에는 「(자리글)」 · _todo가 없고, tutorial-scenes.json 버튼 이름에도 _todo: codex가 남지 않는다', () => {
     const a = JSON.stringify(tutorial);
     expect(a).not.toContain('(자리글)');
     expect(a).not.toContain('_todo');
-    // 대본에 이름이 없던 버튼 5곳은 Claude 초안 글이 들어 있고 _todo: codex를 남김(자리글 없음)
+    // 대본에 이름이 없던 버튼 5곳(d3.reshoot 둘 · d5.react-honest.keep · d6.doha.later · d7.call.ask)은 검수를 마쳐 표시를 지움
     const drafts = TS.scenes.flatMap((sc) => (sc.choice?.options ?? []).filter((o) => o._todo === 'codex').map((o) => `${sc.id}.${o.id}`));
-    expect(drafts.sort()).toEqual(['d3.reshoot.no', 'd3.reshoot.yes', 'd5.react-honest.keep', 'd6.doha.later', 'd7.call.ask']);
+    expect(drafts).toEqual([]);
     for (const sc of TS.scenes) for (const o of sc.choice?.options ?? []) { expect(o.label.length).toBeGreaterThan(0); expect(o.label).not.toContain('(자리글)'); expect(o.label).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/); }
     const b = JSON.stringify(TS, (k, v) => (k === 'label' && typeof v === 'string' ? v.replace('(자리글)', '') : k === '_todo' ? undefined : v));
     expect(b).not.toContain('(자리글)');

@@ -1,4 +1,4 @@
-import { storyPath } from './StoryArt';
+import { bondPath, storyPath } from './StoryArt';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
@@ -232,11 +232,12 @@ export function VnStage(p: VnStageProps) {
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
-  const story = cur?.storyCut;
+  const bond = cur?.bondCut;
+  const story = bond ? 'bond/' + bond : cur?.storyCut;
   const cut = story ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const shot = bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
   const insert = !!story || cut === '02-door' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
