@@ -1,3 +1,4 @@
+import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
 import {availableSong,bookmark,newReading} from './core/one-song';
 import {annualDue} from './core/career-history';
@@ -618,6 +619,7 @@ export const act = logged({
 
 /** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
 export function enterMain(st: GameState): GameState {
+  normalizeWeeklyFanMail(st,R);
   const o=st.opening, fixed=o?.t4;
   if (!fixed || !o || o.flow!=='fixed4' || st.day>=7) return st;
   // 면접·전화·첫 만남 도중 재접속하면 마지막 대사에서 이어 간다.
@@ -636,6 +638,7 @@ export function enterMain(st: GameState): GameState {
   st.calendar??={...structuredClone(F.calendar),day0Weekday:0};
   const week=st.firstWeek08??={personal:[]};
   week.free=true;
+  normalizeWeeklyFanMail(st,R);
   delete week.day3;
   // 이미 끝난 오전은 유지하고 오후 편성으로 이어간다.
   if (week.day2==='result'||week.day2==='junhee') week.day2='plan';
