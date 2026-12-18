@@ -20,7 +20,8 @@ const clean = (h: string, where: string) => {
 
 /** 효과 키를 모두 모음(멤버 축은 member.<값>으로). 기억 태그 · 풀기는 숨김이라 뺌. */
 function keysOf(eff: Effects | undefined, out: Map<string, Set<'+' | '-'>>) {
-  for (const [k, v] of Object.entries(eff ?? {})) {
+  for (const [k0, v] of Object.entries(eff ?? {})) {
+    const k = k0.replace(/^pre\./, ''); // pre.<키>(데뷔 전에만, DEC-180)는 <키>와 같은 조각
     if (k.includes(':') || !v || k === 'forecast') continue;
     const [scope, stat] = k.split('.');
     const key = ['m', 'all', 'others'].includes(scope!) ? `member.${stat}` : k;

@@ -6,7 +6,7 @@
 import hintsJson from '../../data/hints.json';
 import type { Rules } from './config';
 import type { Effects } from './effects';
-import { mergeEffects } from './effects';
+import { mergeEffects, preDebutKey } from './effects';
 import { skillHint } from './talk';
 import { rewardOf } from './talk';
 import { CHAT, arrived, replyReward, callOpen, chatOpen, firstLeft, firstReplyRepeats, firstStreak, isClosed, liveCall, sentFirstToday, choiceEffects, tplOf } from './chat';
@@ -118,7 +118,9 @@ const needWords = (need: Record<string, number> | undefined) =>
 /** 효과 사전 → 한 줄. 없으면 ''. */
 export function effectHint(st: GameState, eff: Effects | undefined, R: Rules, o: HintOpts = {}): string {
   const members = o.members ?? [];
-  const all = pieces(eff ?? {}, members, R);
+  const now: Effects = {}; // pre.<키>(데뷔 전에만)는 데뷔 전엔 <키>로, 데뷔 뒤엔 뺌 — 실제 적용(effects.ts)과 같게
+  for (const [k0, v] of Object.entries(eff ?? {})) { const k = preDebutKey(st, k0); if (k !== null) now[k] = (now[k] ?? 0) + v; }
+  const all = pieces(now, members, R);
   const rank = (a: Piece, b: Piece) => b.w - a.w || a.order - b.order;
   const max = Math.max(1, R.hint.maxClauses);
   // 앞 문장: 큰 것부터 max개 고른 뒤 주어끼리 모이게(대상 멤버 → 멤버들 → 쌍 · 팬 → 대표) 다시 줄 세움

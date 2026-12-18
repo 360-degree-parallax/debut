@@ -2,6 +2,7 @@ import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
 // 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<conscience>
 //     mem:태그:중요도[:u](대상 → 매니저) · pmem:…(쌍 서로) · cmem:…(→ 회사) · resolve:태그 · rival(1 한쪽 · 2 서로) · m.grow(연습 칸)
+//     pre.<키>: 데뷔 전에만 듣는 효과(데뷔한 날부터는 없음, preDebutKey). 예: pre.group.popularity
 // 기질(DEC-061): 근성이 높을수록 의욕이 덜 깎이고, 기복이 클수록 멘탈이 크게 흔들림.
 import type { Rules } from './config';
 import type { Contact, Delta, GameEvent } from './events';
@@ -10,6 +11,13 @@ import { SKILLS, type GameState, type SkillId } from './model';
 import { prepSeason } from './first-week08';
 
 export type Effects = Record<string, number>;
+
+/** pre.<키>(데뷔 전에만 듣는 효과)를 읽음: 데뷔 전이면 앞의 pre.를 뗀 키, 데뷔한 날부터는 null(효과 없음). 다른 키는 그대로. */
+export function preDebutKey(st: GameState, k: string): string | null {
+  if (!k.startsWith('pre.')) return k;
+  const debuted = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
+  return debuted ? null : k.slice(4);
+}
 
 export interface EffectCtx {
   members: string[]; // 대상 멤버(0~4)
@@ -65,7 +73,9 @@ export function buildEvent(
     }
   };
 
-  for (const [k, raw] of Object.entries(eff)) {
+  for (const [k0, raw] of Object.entries(eff)) {
+    const k = preDebutKey(st, k0);
+    if (k === null) continue;
     const v = raw * ctx.scale;
     const [head, ...rest] = k.split(':');
     if (head === 'mem' || head === 'pmem' || head === 'cmem') {

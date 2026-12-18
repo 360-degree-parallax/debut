@@ -170,7 +170,7 @@ describe('② 대표 · 멤버 알림', () => {
   it('쉬는 날수 안에서는 다시 안 보내고, 연장하면 같은 간격이어도 더 오래 쉼', () => {
     const st = newSave();
     st.day = 60;
-    const down = () => { goalAt(st, 40, 10, 0); st.phase = 'night'; signpostNight(st, R); st.day += 1; };
+    const down = () => { goalAt(st, 40, 2, 0); st.phase = 'night'; signpostNight(st, R); st.day += 1; }; // 인기 2: 연장 2번 기준(DEC-180 18 − 12 = 6)보다도 낮음
     for (let i = 0; i < S.ceoDown.days; i++) down();
     expect(ceoThreads(st, 'forecast-down')).toHaveLength(1);
     const first = ensureSignpost(st).ceoDay!;

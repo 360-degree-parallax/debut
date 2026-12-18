@@ -4,7 +4,7 @@ import tasksJson from '../../data/tasks.json';
 import handJson from '../../data/hand.json';
 import activityJson from '../../data/activity.json';
 import { RULES, type Rules } from './config';
-import { buildEvent, growthAmount, mergeEffects, type Effects } from './effects';
+import { buildEvent, growthAmount, mergeEffects, preDebutKey, type Effects } from './effects';
 export { growthAmount };
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
@@ -238,7 +238,9 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
     return []; // 가장 약한 축(포텐 기준이라 숨김) → 축 이름 없이
   };
   const add = (i: number, eff: Effects, f: number) => {
-    for (const [k, raw] of Object.entries(eff)) {
+    for (const [k0, raw] of Object.entries(eff)) {
+      const k = preDebutKey(st, k0); // pre.<키>: 데뷔 전에만
+      if (k === null) continue;
       const g = growOf(k);
       if (g) { g.forEach((x) => grows.add(x)); continue; }
       if (BOND.test(k)) { bond = true; continue; }
