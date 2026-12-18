@@ -50,7 +50,7 @@ describe('멤버별 상태 문구 풀', () => {
       const p = pools[id]![band]!;
       expect(p.lines.length, `${id}.${band}`).toBeGreaterThanOrEqual(3);
       expect(p.lines.every((x) => x.length > 0 && !/자리글/.test(x) && !/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/.test(x))).toBe(true);
-      expect(p._todo).toBe('codex');
+      expect(p._todo).toBeUndefined();
       expect(p._hint!.length).toBeGreaterThan(3);
     }
   });
@@ -469,7 +469,7 @@ describe('데이터 점검', () => {
         expect(v.length).toBeGreaterThan(0);
         expect(v).not.toMatch(/자리글/);
         expect(v).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/);
-        expect(p._todo).toBe('codex');
+        expect(p._todo).toBeUndefined();
         expect(String(p._hint).length).toBeGreaterThan(5);
         expect(String(p._hint)).not.toMatch(/케미|라포|가드/);
       });
@@ -491,7 +491,7 @@ describe('데이터 점검', () => {
     const k = CHAT.first.kinds.find((x) => x.id === 'status_ask')!;
     expect(k.label.length).toBeGreaterThan(0);
     expect(k.label).not.toMatch(/자리글/);
-    expect((k as unknown as Record<string, unknown>)._todo).toBe('codex');
+    expect((k as unknown as Record<string, unknown>)._todo).toBeUndefined();
     expect(R.chat.first.perDay).toBe(2);
   });
 });

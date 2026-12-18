@@ -42,7 +42,7 @@ describe('단서 모으기', () => {
     expect(tutCond(st, R, 'clue:junhee.worry')).toBe(true);
     expect(ids()).toEqual(['1', '2', 'ask']);
     const ask = sc.choice!.options.find((o) => o.id === 'ask')!;
-    expect(ask._todo).toBe('codex');
+    expect(ask._todo).toBeUndefined();
     expect(ask.label).toContain('혹시');
   });
 });
