@@ -5,7 +5,8 @@ import { ensureHand } from '../src/core/hand';
 import { draft, offerList } from '../src/core/studio';
 import { taskMinutes } from '../src/core/tasks';
 import type { GameState } from '../src/core/model';
-import { HT, ctaLabel, homeHero, homeNews, nextIncident, resView, slotsFromJobs, stampOf } from '../src/ui/home-view';
+import { HT, ctaLabel, homeHero, homeNews, nextIncident, resView, slotsFromJobs, slotsFromPlans, stampOf } from '../src/ui/home-view';
+import type { SlotPlan } from '../src/core/hand';
 
 function setup(day = 7, seed = 3) {
   const s = newStoryGame(seed);
@@ -123,5 +124,20 @@ describe('도착한 소식', () => {
 describe('홈 글: 숨김 값 이름이 없음', () => {
   it('data/home-a.json에 케미 · 라포 · 가드 · 기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성 · 성공 확률이 없다', () => {
     expect(JSON.stringify(HT)).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성|성공 ?확률/);
+  });
+});
+
+describe('slotsFromPlans: 고정 일정 칸의 시각(활동기)', () => {
+  const plan = (slot: 'am' | 'pm', kind: SlotPlan['kind']): SlotPlan => ({ slot, kind, locked: kind === 'fixed', order: { task: 'act_showcase', approach: 'go', members: [] }, preview: null, conflicts: [] } as unknown as SlotPlan);
+  it('고정 일정은 그 일정 글의 시각(머리 띠와 같은 값), 아니면 칸 시작 시각', () => {
+    const s = setup(7);
+    s.hand!.slots.am = { type: 'fixed', task: 'act_showcase', approach: 'go', members: [], time: '09:00 쇼케이스 리허설', label: '쇼케이스 리허설' };
+    s.hand!.slots.pm = { type: 'fixed', task: 'act_showcase', approach: 'go', members: [], time: '15:00 쇼케이스 본무대', label: '쇼케이스' };
+    const rows = slotsFromPlans(s, R, [plan('am', 'fixed'), plan('pm', 'fixed')], () => '쇼케이스', () => []);
+    expect(rows.map((r) => r.time)).toEqual(['09:00', '15:00']);
+    s.hand!.slots.pm = null;
+    const pmStart = R.dayStartMinute + R.hand.slotMinutes.am;
+    const hh = `${String(Math.floor(pmStart / 60)).padStart(2, '0')}:${String(pmStart % 60).padStart(2, '0')}`;
+    expect(slotsFromPlans(s, R, [plan('am', 'fixed'), plan('pm', 'card')], () => 'x', () => [])[1]!.time).toBe(hh);
   });
 });
