@@ -1,3 +1,5 @@
+import { FEEDBACK_CHANNEL, feedbackRailGeometry, feedbackKeyboardBox } from './feedback-rail';
+
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
 // iOS 홈 화면 웹 앱이 가로로 돌 때 레이아웃 뷰포트를 화면보다 짧게(상태 막대 높이만큼) 잡아
@@ -27,7 +29,28 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.src = url.href;
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  const feedback = import.meta.env.MODE === 'release' || !params.has('pulseDemo');
+  const rail = document.createElement('aside');
+  rail.className = 'feedback-rail';
+  rail.setAttribute('aria-label', '게임 도구');
+  const report = document.createElement('button');
+  report.type = 'button';
+  report.className = 'feedback-trigger';
+  report.setAttribute('aria-label', '화면 제보');
+  report.setAttribute('aria-haspopup', 'dialog');
+  report.disabled = true;
+  const label = document.createElement('span');
+  label.textContent = '제보';
+  report.append(label);
+  rail.append(report);
   root.append(frame);
+  if (feedback) {
+    root.append(rail);
+    report.addEventListener('click', () => frame.contentWindow?.dispatchEvent(new Event(FEEDBACK_CHANNEL.open)));
+    window.addEventListener(FEEDBACK_CHANNEL.ready, () => { report.disabled = false; });
+    window.addEventListener(FEEDBACK_CHANNEL.opened, () => { report.disabled = true; });
+    window.addEventListener(FEEDBACK_CHANNEL.closed, () => { report.disabled = false; report.focus({ preventScroll: true }); });
+  }
   // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
@@ -48,7 +71,18 @@ export function mountLandscape(root: HTMLElement): boolean {
     const scale = touch && short <= 540
       ? Math.min(1, long / 720, short / 360, Math.max(.85, base))
       : Math.max(short / 540, base);
-    frame.style.width = long / scale + 'px';
+    const edges = ['top','right','bottom','left'];
+    const inset = [css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft];
+    const gameEndInset = Math.ceil(parseFloat(inset[(1 + Number(turn)) % 4]!) || 0);
+    const lane = feedback ? feedbackRailGeometry(w, h, turn, gameEndInset) : undefined;
+    frame.style.width = (lane?.playWidth ?? long) / scale + 'px';
+    if (lane) {
+      rail.style.left = lane.left + 'px';
+      rail.style.top = lane.top + 'px';
+      rail.style.width = lane.railWidth + 'px';
+      rail.style.height = short + 'px';
+      rail.style.transform = turn ? 'rotate(90deg)' : 'none';
+    }
     frame.style.height = short / scale + 'px';
     frame.style.left = (turn ? w : 0) + 'px';
     frame.style.top = '0px';
@@ -57,16 +91,29 @@ export function mountLandscape(root: HTMLElement): boolean {
     // 안전 영역은 바깥 화면에서 한 번만 측정하고 회전한 게임 좌표계에 맞춘다.
     const doc = frame.contentDocument?.documentElement;
     if (doc) {
-      const edges = ['top','right','bottom','left'];
-      const inset = [css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft];
       edges.forEach((edge,i)=>doc.style.setProperty('--game-'+edge,
-        Math.ceil(parseFloat(inset[(i+Number(turn))%4]!)/scale)+'px'));
+        (lane && i === 1 ? 0 : Math.ceil(parseFloat(inset[(i+Number(turn))%4]!)/scale))+'px'));
       doc.dataset.fitted = 'true';
+      if (feedback) doc.style.setProperty('--feedback-tap-size', Math.ceil(44 / scale)+'px');
     }
     // 키보드가 입력란을 덮으면 화면 크기를 바꾸지 않고 입력란까지 이동한다.
     const view = window.visualViewport;
     const active = frame.contentDocument?.activeElement;
-    if (view && view.scale === 1 && active?.matches('input, textarea, [contenteditable=true]')) {
+    const inputActive = active?.matches('input, textarea, [contenteditable=true]');
+    // Keep the dock in the visual viewport through pointer-down and the keyboard's
+    // closing animation, even when focus moves from the textarea to Submit.
+    const reportOpen = !!frame.contentDocument?.querySelector('.feedback-sheet[open]');
+    const visual = view && view.scale === 1 && reportOpen
+      ? feedbackKeyboardBox({ width: lane?.playWidth ?? long, height: short }, { top: view.offsetTop, height: view.height }, scale, turn)
+      : undefined;
+    if (doc) {
+      for (const key of ['width', 'height', 'left', 'top'] as const) {
+        const prop = '--feedback-visible-' + key;
+        if (visual) doc.style.setProperty(prop, visual[key] + 'px');
+        else doc.style.removeProperty(prop);
+      }
+    }
+    if (view && view.scale === 1 && active && inputActive && !reportOpen) {
       const rect = active.getBoundingClientRect();
       const bottom = (turn ? rect.right : rect.bottom) * scale;
       const shift = Math.max(0, bottom + 12 - view.height - view.offsetTop);
@@ -79,6 +126,7 @@ export function mountLandscape(root: HTMLElement): boolean {
   window.addEventListener('pageshow', fit);
   window.addEventListener('resize', fit);
   window.visualViewport?.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', fit);
   frame.addEventListener('load', () => {
     frame.contentDocument?.addEventListener('focusin', fit);
     frame.contentDocument?.addEventListener('focusout', () => requestAnimationFrame(fit));

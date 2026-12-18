@@ -1,8 +1,8 @@
-import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import {
   DEVICE_MAX, REPORT_CATEGORIES, REPORT_MAX, REPORT_PAGES, editedDevice, readReportContext, readReportDevice,
-  ReportSendError, reportEndpoint, sendReport, topReportDialog,
+  ReportSendError, reportEndpoint, sendReport,
   type Report, type ReportCategory, type ReportContext, type ReportDevice,
 } from '../feedback';
 import { Sheet } from './kit';
@@ -16,44 +16,6 @@ const failure = {
 };
 const unknown: ReportDevice = { model: null, source: 'unavailable' };
 
-function useReportHost() {
-  const [host, setHost] = useState<HTMLElement | undefined>();
-  useLayoutEffect(() => {
-    let pending = 0;
-    // Track only native dialogs; no page content is read or collected here.
-    const refresh = () => setHost(topReportDialog());
-    const observer = new MutationObserver(changes => {
-      const dialogChange = changes.some(change => change.type === 'attributes'
-        ? change.target instanceof HTMLDialogElement
-        : [...change.addedNodes, ...change.removedNodes].some(n => n instanceof Element &&
-          (n.matches('dialog') || n.querySelector('dialog[open]'))));
-      if (dialogChange && !pending) pending = requestAnimationFrame(() => { pending = 0; refresh(); });
-    });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
-    refresh();
-    return () => { observer.disconnect(); cancelAnimationFrame(pending); };
-  }, []);
-  return host;
-}
-
-function FeedbackTrigger({ host, show }: { host?: HTMLElement; show: () => void }) {
-  const lift = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = lift.current;
-    if (!node || !host || typeof node.showPopover !== 'function') return;
-    try { node.showPopover(); }
-    catch { node.removeAttribute('popover'); }
-    return () => { if (node.matches(':popover-open')) node.hidePopover(); };
-  }, [host]);
-  const button = <button type="button" class="feedback-trigger" onClick={show} aria-label="화면 제보" aria-haspopup="dialog">
-    <span>제보</span>
-  </button>;
-  if (!host) return button;
-  return createPortal(typeof HTMLElement.prototype.showPopover === 'function'
-    ? <div ref={lift} popover="manual" class="feedback-lift">{button}</div>
-    : button, host);
-}
-
 export function Feedback() {
   const [open, setOpen] = useState(false);
   const [context, setContext] = useState<ReportContext>();
@@ -66,7 +28,7 @@ export function Feedback() {
   const reportRef = useRef<Report | undefined>(undefined);
   const inFlight = useRef(false);
   const endpoint = reportEndpoint();
-  const host = useReportHost();
+
   const show = () => {
     if (!text.trim() || result === 'sent') {
       setContext(readReportContext());
@@ -76,8 +38,17 @@ export function Feedback() {
       if (!inFlight.current) { setModel(''); reportRef.current = undefined; }
       void readReportDevice().then(setDevice);
     }
+    signalFeedbackHost(FEEDBACK_CHANNEL.opened);
     setOpen(true);
   };
+  const showRef = useRef(show);
+  showRef.current = show;
+  useLayoutEffect(() => {
+    const showFromRail = () => showRef.current();
+    window.addEventListener(FEEDBACK_CHANNEL.open, showFromRail);
+    signalFeedbackHost(FEEDBACK_CHANNEL.ready);
+    return () => window.removeEventListener(FEEDBACK_CHANNEL.open, showFromRail);
+  }, []);
   const submit = async (event: Event) => {
     event.preventDefault();
     if (!endpoint || !context || !text.trim() || inFlight.current || result === 'sent') return;
@@ -101,9 +72,11 @@ export function Feedback() {
       setError(err instanceof ReportSendError ? failure[err.kind] : failure.unconfirmed);
     } finally { inFlight.current = false; }
   };
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    requestAnimationFrame(() => signalFeedbackHost(FEEDBACK_CHANNEL.closed));
+  };
   return <>
-    <FeedbackTrigger host={host} show={show}/>
     {open && context && <Sheet label="화면 제보" onDismiss={close} class="feedback-sheet">
       <form class="feedback-inner" onSubmit={submit} aria-busy={result === 'sending'}>
         <header class="feedback-head">
