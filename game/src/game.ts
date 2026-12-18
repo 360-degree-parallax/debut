@@ -9,7 +9,7 @@ import { currentPromise, dismissPromise } from './core/fandom-promise';
 import { currentResponse, dismissResponse } from './core/fandom-response';
 import { currentField } from './core/personal-settlement';
 import { dismissField } from './core/project-field';
-import {shortIntro} from './core/tutorial-b';
+import {firstContact,shortIntro} from './core/tutorial-b';
 import {countOrder,settlePlan} from './core/week-plan';
 import { readWork, type WorkValues } from './core/work-receipt';
 import { displayChange } from './core/points';
@@ -21,7 +21,7 @@ import { fwMark } from './core/firstweek';
 import { sjOnCenterTake, sjOnShootPlaced, sjSync } from './core/seungjae';
 import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManager, openLink, recordJoint, syncFixed } from './core/fixed4';
 import {ticketThread} from './core/day7';
-import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask } from './core/tutscene';
+import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask, tutPick } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
 import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
@@ -414,6 +414,7 @@ export const act = logged({
     if(st.day===2&&st.firstWeek08?.day3==='retry')return;
     if(st.day===1&&st.firstWeek08?.day2&&st.firstWeek08.day2!=='afternoon')return;
     if(shortIntro(st)&&st.day===0&&!st.opening?.t4?.flags?.['s:d1.group'])return;
+    if(firstContact(st)&&tutPick(st,R,'night'))return; // 첫날 밤 LINK(준희 첫 연락 · 단톡 초대)를 읽기 전에는 날을 넘기지 않음
     endDayWithBriefing(st); ensureWeek(st, R, F);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
