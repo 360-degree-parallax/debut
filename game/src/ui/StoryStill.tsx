@@ -22,5 +22,7 @@ const cues=[
 ] as const;
 export function PracticeStill({day,text}:{day:number;text:string}){
   const cue=cues.find(([line,id])=>day===(id==='w1-09'?1:0) && line===text);
-  return cue?<Still src={storyPath(cue[1])}/>:null;
+  if(!cue)return null;
+  if(cue[1]==='w1-09')return <div style={{width:'min(100%, 96dvh, 520px)',margin:'0 auto'}}><Still wide src={storyPath(cue[1])}/></div>;
+  return <Still src={storyPath(cue[1])}/>;
 }
