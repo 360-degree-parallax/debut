@@ -1,5 +1,4 @@
 import { scheduleConflict, isHard } from './solo-career';
-import { weekday } from './calendar';
 import { activeBrand, brandOffer, issueBrand, renewalCandidate, signBrand } from './project-brand';
 import { queueRelease, publishDue } from './project-release';
 import { fieldScene, fieldScore, respondField, type FieldChoice } from './project-field';
@@ -76,10 +75,7 @@ export function projectAvailability(st:GameState, month:number, member:string, d
   const reserved = !!other && bookedDate(st,month,!extra) === date;
   const conflicts = scheduleConflict(st,member,[day]);
   const hard = reserved ? 'booked' : conflicts.find(c => isHard(c.kind))?.kind;
-  const w = st.week;
-  const routine = w?.days.includes(day) && st.calendar &&
-    RULES.offseason.routinePresets[w.preset].pattern[weekday(day,st.calendar)] === 'P';
-  const practice = !hard && (!!routine || conflicts.some(c=>c.kind==='practice'));
+  const practice = !hard && conflicts.some(c=>c.kind==='practice');
   return { day, hard, practice };
 }
 

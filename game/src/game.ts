@@ -1,13 +1,12 @@
 import {editAlbum} from './core/album-board';
 import {availableSong,bookmark,newReading} from './core/one-song';
 import {annualDue} from './core/career-history';
-import { graduationDue, confirmGraduation, recordPerformance } from './core/group-level';
+import { confirmGraduation, recordPerformance } from './core/group-level';
 import { actMeta as performanceMeta } from './core/activity';
 
-import { currentRepair, dismissRepair } from './core/fandom-repair';
-import { currentPromise, dismissPromise } from './core/fandom-promise';
-import { currentResponse, dismissResponse } from './core/fandom-response';
-import { currentField } from './core/personal-settlement';
+import { dismissRepair } from './core/fandom-repair';
+import { dismissPromise } from './core/fandom-promise';
+import { dismissResponse } from './core/fandom-response';
 import { dismissField } from './core/project-field';
 import {shortIntro} from './core/tutorial-b';
 import {countOrder,settlePlan} from './core/week-plan';
@@ -44,10 +43,6 @@ import {
 import { coachOff } from './core/coach';
 import { markAskResultsSeen } from './core/raising';
 import type { ReportPick, SlotId, SlotPick } from './core/model';
-import {
-  addSlot, chooseOffIncident, continueWeek, ensureWeek, nextWeek, removeSlot, setPreset, shiftMix, startWeek, type WeekHooks,
-} from './core/week';
-import type { RoutinePreset, SkillId } from './core/model';
 import { render } from './text/josa';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
@@ -233,13 +228,16 @@ function endDayWithBriefing(st: GameState) {
   const yLine = yesterdayLine(st); // 칸 결과 요약(DEC-100) — 없으면 예전 「업무 n건」
   const doneToday = st.log.filter((l) => l.day === st.day && !l.eventId.startsWith('cast:') && !l.eventId.startsWith('select:')).length;
   const cpWas = st.checkpoint.done;
+  const modeWas = st.mode;
   settlePlan(st,R);
   const feedLines = feedNight(st, R); // PULSE · BUZZ 밤 글 · 팬 계정(즐겨찾기 변화 줄)
   const sundayMessage=st.day===6?ticketThread(st):undefined;
   endDay(st, R, F, hooks);
   if(st.firstWeek08&&st.day>=R.feed.personal.start)feedRelease(st,R);
   if(sundayMessage&&st.day===7)sundayMessage.read=true;
-  const lines: string[] = [...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];
+  const turn = st.company.debutDay != null && modeWas !== st.mode // DEC-179: 공백기 ↔ 컴백 준비가 바뀌는 아침 한 줄
+    ? [st.mode === 'active' ? '공백기가 끝났다. 오늘부터 컴백 준비 기간이다.' : '활동이 끝나고 공백기가 시작됐다. 주말 이틀은 매니저 개인 일정이다.'] : [];
+  const lines: string[] = [...turn, ...dayScene(st), ...monthNews, ...openingNews, ...idolNews, ...feedLines, ...takeLifeBrief(st)];
   idolNews = [];
   openingNews = [];
   monthNews = [];
@@ -255,22 +253,6 @@ function endDayWithBriefing(st: GameState) {
   if (!st.checkpoint.done) lines.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
   if (st.opening?.stage === 'play' && st.members.length < teamSize(st, R)) lines.push(`데뷔조에 빈자리가 ${teamSize(st, R) - st.members.length}개 있다. 캐스팅으로 채운다.`);
   st.briefing = lines;
-  for (const { s } of subjects(st)) pickOneLiner(st, s, R);
-}
-
-// ── 공백기 주간 모드(DEC-059) ──
-const weekHooks: WeekHooks = {
-  waitForField: s=>graduationDue(s,R) || !!currentResponse(s) || !!currentField(s) || !!currentPromise(s) || !!currentRepair(s),
-  card: (st, card, members) => pushCard(st, { ...card, relationNotes: relationNotes(st, members.length ? members : null) }),
-  waitForReport: st => !!st.encoreOpen || annualDue(st) || !!openReport(st),
-  relationLines: (st, w) => st.results.filter((c) => w.days.includes(c.day)).flatMap((c) => c.relationNotes),
-};
-
-function weekDoneBriefing(st: GameState) {
-  if (st.mode === 'active') {
-    st.briefing = ['공백기가 끝났다. 오늘부터 컴백 준비 — 다시 하루 단위로 돌아간다.', ...takeLifeBrief(st)];
-    if (!st.checkpoint.done) st.briefing.push(`${st.checkpoint.name}까지 ${st.checkpoint.day - st.day}일.`);
-  }
   for (const { s } of subjects(st)) pickOneLiner(st, s, R);
 }
 
@@ -291,7 +273,6 @@ function logged<T extends object>(obj: T, pre = ''): T {
         const nRes = st.results.length, before = new Set(st.incidents.map((i) => i.uid));
         const extra: PlayLogCall['extra'] = {};
         if (path === 'choose' && typeof rest[0] === 'string') { const inc = st.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
-        if (path === 'weekChoose' && typeof rest[0] === 'string') { const inc = st.week?.incidents.find((i) => i.uid === rest[0]); if (inc) extra.inc = inc.id; }
         if (path === 'hand.place' && typeof rest[1] === 'string') { const c = st.hand?.cards.find((x) => x.uid === rest[1]); if (c) { extra.card = c.task; extra.cardKind = c.kind; } }
         if (path === 'hand.program' && typeof rest[1] === 'string') extra.program = rest[1];
         const ret = (v as (...a: unknown[]) => unknown)(st, ...rest);
@@ -413,7 +394,7 @@ export const act = logged({
     if(st.day===2&&st.firstWeek08?.day3==='retry')return;
     if(st.day===1&&st.firstWeek08?.day2&&st.firstWeek08.day2!=='afternoon')return;
     if(shortIntro(st)&&st.day===0&&!st.opening?.t4?.flags?.['s:d1.group'])return;
-    endDayWithBriefing(st); ensureWeek(st, R, F);
+    endDayWithBriefing(st);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
     // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
@@ -518,14 +499,9 @@ export const act = logged({
   },
   /** 첫 곡 센터 테스트에서 표승재 테이크가 찍힌 직후(데뷔곡 제작 화면이 부름, seungjae.ts) */
   seungjae: { centerTake: (st: GameState, opts: { canRetake?: boolean } = {}) => sjOnCenterTake(st, R, opts) },
-  weekPreset: (st: GameState, p: RoutinePreset) => setPreset(st, p),
-  weekMix: (st: GameState, skill: SkillId, dir: 1 | -1) => shiftMix(st, skill, dir),
-  weekAdd: (st: GameState, action: string, target: string[]) => addSlot(st, action, target, R),
-  weekRemove: (st: GameState, uid: string) => removeSlot(st, uid),
   finishYear: (st:GameState)=>{
     if(!annualDue(st))return;
     st.annual!.read=true;
-    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
   },
   graduate: (st: GameState, read=false) => {
     if(!confirmGraduation(st,R))return;
@@ -533,37 +509,23 @@ export const act = logged({
       if(!bookmark(st))st.oneSong=newReading(st,st.groupLevel!.graduation!.venue);
       if(read && !st.oneSong?.done){st.encoreOpen=true;return;}
     }
-    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
   },
   leaveEncore: (st:GameState)=>{
     if(!st.encoreOpen)return;
     delete st.encoreOpen;
-    if(st.week?.phase==='running')continueWeek(st,R,F,weekHooks);
-  },
-  /** 계획 확정 → 날짜 순서로 하루씩. 중요 사건이면 멈춤. force = 회사 의무 경고를 보고도 실행. */
-  weekRun: (st: GameState, force = false) => {
-    const err = startWeek(st, R, force);
-    if (!err) continueWeek(st, R, F, weekHooks);
-    return err;
-  },
-  weekChoose: (st: GameState, uid: string, opt: string) => {
-    const ok = chooseOffIncident(st, uid, opt, R, weekHooks);
-    if (ok) continueWeek(st, R, F, weekHooks);
-    return ok;
   },
   repairDone: (st:GameState,key:string) => {
-    if(dismissRepair(st,key) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
+    dismissRepair(st,key);
   },
   promiseDone: (st:GameState,key:string) => {
-    if(dismissPromise(st,key) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
+    dismissPromise(st,key);
   },
   responseDone: (st: GameState,key:string) => {
-    if(dismissResponse(st,key) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
+    dismissResponse(st,key);
   },
   fieldDone: (st: GameState,day:number) => {
-    if(dismissField(st,day) && st.week?.phase==='running') continueWeek(st,R,F,weekHooks);
+    dismissField(st,day);
   },
-  weekNext: (st: GameState) => { nextWeek(st, R, F); if (!st.week) { weekDoneBriefing(st); teamMorning(st); } },
   /** 월말 노트북: 정산서 바로잡기 · 덮기, 닫기(답 안 한 정산서는 덮기로). */
   settle: (st: GameState, member: string, choice: 'fix' | 'cover') => chooseSettle(st, member, choice, R),
   /** 월말 결재 보고서(DEC-137): 꼭지 셋을 올림 */
@@ -571,7 +533,6 @@ export const act = logged({
   closeNotebook: (st: GameState) => {
     if (!openReport(st)) return;
     closeNotebook(st, R);
-    if (st.week?.phase === 'running') continueWeek(st,R,F,weekHooks);
   },
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),

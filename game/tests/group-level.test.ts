@@ -3,7 +3,6 @@ import { act, newStoryGame, newTestGame, R, F } from '../src/game';
 import { closeLevelDay, concert, confirmGraduation, graduationDue, levelView, recordPerformance } from '../src/core/group-level';
 import { deserialize, serialize } from '../src/core/save';
 import { endDay } from '../src/core/day';
-import { openWeek } from '../src/core/week';
 
 const span = R.groupLevel.months*R.idol.monthDays;
 
@@ -91,19 +90,17 @@ describe('그룹 레벨과 1부 졸업',()=>{
     s.day++;
     expect(concert(s,rules)).toMatchObject({level:2,venue:'large'});
   });
-  it('공백기 주중에는 공연일에 멈추고 저장 후 확인하면 남은 날만 이어 간다',()=>{
-    const s=team(span+1,3);
+  it('공백기 하루 모드에서 공연일 밤을 넘기면 공연이 열리고 저장 후 확인은 한 번만 처리한다',()=>{
+    const s=team(span+2,3);
     s.calendar={comebacks:[],day0Weekday:0};
-    s.mode='offseason';
-    openWeek(s,R,F);
-    s.week!.drawn=[...s.week!.days];
-    expect(act.weekRun(s,true)).toBeFalsy();
+    s.mode='offseason'; // DEC-179: 공백기도 하루 모드
+    expect(concert(s,R)).toBeUndefined();
+    act.endDay(s);
     expect(s.day).toBe(span+3);
-    expect(s.week?.phase).toBe('running');
+    expect(concert(s,R)?.day).toBe(span+3);
     const resumed=deserialize(serialize(s));
     act.graduate(resumed);
-    expect(resumed.day).toBe(span+7);
-    expect(resumed.week?.phase).toBe('summary');
+    expect(resumed.day).toBe(span+3);
     expect(resumed.groupLevel?.graduation?.day).toBe(span+3);
     const done=serialize(resumed);
     act.graduate(resumed);

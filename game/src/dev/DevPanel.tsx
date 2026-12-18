@@ -51,8 +51,7 @@ function actUntil(x: GameState, stop: (x: GameState) => boolean, max = 200) {
   for (let i = 0; i < max && !stop(x); i++) {
     answerUrgent(x);
     if (openReport(x)) act.closeNotebook(x);
-    if (x.mode === 'offseason') { x.week = null; if (x.phase !== 'morning' && x.phase !== 'queue') runOut(x); act.endDay(x); }
-    else nextDay(x);
+    nextDay(x);
   }
   answerUrgent(x);
   if (openReport(x)) act.closeNotebook(x);

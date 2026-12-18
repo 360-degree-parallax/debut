@@ -39,7 +39,6 @@ describe('매니저 개인 기력 폐지', () => {
     ].join('\n');
     // 키만 검사한다(source · 설명 문장의 「기력」 언급은 폐지 이력).
     expect(text).not.toMatch(/"(me\.energy|energy|energyMax|energyToday|energyTomorrow|freeToday|watchEnergy|restEnergy|specialEnergy|lowEnergy|energyRecovery|managerDailyEnergy|reportEnergy|legalEnergy|energyPerStaff|managerEnergy)"\s*:/);
-    expect(R.offseason.managerSlots.slots).toBeGreaterThan(0);
     expect(R.weekPlan.cancelWon.length).toBeGreaterThan(0); // 취소 위약금 · 거래처 손실은 유지
     expect(R.weekPlan.clientLoss.length).toBeGreaterThan(0);
   });

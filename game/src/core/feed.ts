@@ -783,7 +783,7 @@ function fanPosts(st: GameState, R: Rules, n: number) {
 // ── 밤: 팬 글 · BUZZ 채우기 · 팬 계정 마음 · 검수 · 악플 · 라이벌 ─────
 /** 하루 끝(game.ts, endDay 전에). 같은 날 두 번 불러도 한 번만. 돌려주는 줄 = 즐겨찾기 계정 변화(아침 브리핑용). */
 export function feedNight(st: GameState, R: Rules): string[] {
-  if (!feedOpen(st, R) || st.mode !== 'active' || st.phase === 'running') return [];
+  if (!feedOpen(st, R) || st.phase === 'running') return [];
   const fs = ensureFeed(st, R);
   feedRelease(st, R, (st.day + 1) * 1440 - 1); // 밤 건너뛰기: 오늘 예약 글은 원래 공개 시각으로 모두 푼다
   if (fs.lastNight === st.day) return [];

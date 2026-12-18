@@ -158,16 +158,16 @@ export function ensureChat(st: GameState): ChatState {
   return st.chat;
 }
 
-/** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086), 공백기 주간 모드는 쉼. */
+/** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086). 공백기도 열림(DEC-179). */
 export function chatOpen(st: GameState, R: Rules): boolean {
-  return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'incident', R);
+  return st.members.length > 0 && featureOpen(st, 'incident', R);
 }
 /** LINK 탭 · 방이 열렸나. 새 저장(DEC-114)은 연락 뽑기(chatOpen)보다 먼저 — 첫 이틀에 안준희 첫 연락만 들어옴. 옛 저장은 chatOpen과 같음. */
 export function invitedGroup(st: GameState) {
   return !!st.chat?.threads.some(t=>t.id==='intro:d1.group');
 }
 export function linkOpen(st: GameState, R: Rules): boolean {
-  return st.members.length > 0 && st.mode === 'active' && (featureOpen(st, 'link', R)
+  return st.members.length > 0 && (featureOpen(st, 'link', R)
     || invitedGroup(st) || firstContact(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
@@ -345,7 +345,9 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   }
   for (const id of Object.keys(ch.strain)) ch.strain[id] = Math.max(0, ch.strain[id]! - X.bond.nightRelief);
   ch.day = st.day;
-  ch.quota = rng.int(X.quota[0], X.quota[1]);
+  // DEC-179: 공백기에는 멤버 선연락이 더 자주(하루 몫 + offseasonQuotaBonus)
+  const bonus = st.mode === 'offseason' && st.company.debutDay != null ? X.offseasonQuotaBonus : 0;
+  ch.quota = rng.int(X.quota[0], X.quota[1]) + bonus;
   ch.maxReply = rng.int(X.replyable[0], X.replyable[1]);
   ch.count = 0; ch.replyable = 0; ch.per = {}; ch.draws = []; ch.firstLeft = X.first.perDay;
   const nj = rng.int(X.junkPerDay[0], X.junkPerDay[1]);

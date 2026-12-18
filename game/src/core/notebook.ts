@@ -290,7 +290,7 @@ export function goalMet(st: GameState, g: GoalDef, R: Rules): boolean {
   switch (g.kind) {
     case 'debut': return debuted;
     case 'trainees': return st.members.length >= teamSize(st, R);
-    case 'incident': return st.incidents.some((i) => i.status === 'done') || !!st.week?.incidents.some((i) => i.status === 'done');
+    case 'incident': return st.incidents.some((i) => i.status === 'done');
     case 'black': return Object.values(st.settle ?? {}).some((t) => t.black);
     case 'stat': {
       const keys = ['popularity', 'fandom', 'opinion'] as const;

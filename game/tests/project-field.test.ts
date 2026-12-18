@@ -6,7 +6,7 @@ import {serialize,deserialize} from '../src/core/save';
 import {chooseField,currentField,completeAssignment,issueOffers,offersFor} from '../src/core/personal-settlement';
 import {dismissField,fieldChoices,fieldScore} from '../src/core/project-field';
 import {castingBrief} from '../src/core/project-casting';
-import {openWeek,startWeek,continueWeek} from '../src/core/week';
+import {advanceDays} from '../src/core/day';
 import scripts from '../data/project-field.json';
 
 const ids=['T01','T02','T03','T20'];
@@ -77,24 +77,19 @@ it('체력 부족, 실력 상한, 날짜 오류와 완료된 계약',()=>{
   completeAssignment(s);
   expect(currentField(s)).toBeUndefined();
 });
-it.each([false,true])('공백기 당일 정지 및 재개 · 추가 계약 %s',extra=>{
+it.each([false,true])('공백기 하루 모드 당일 현장에서 멈추고 한 번만 처리 · 추가 계약 %s',extra=>{
   const {s}=setup(1,'T01',extra);
   const day=s.day;
   s.day-=2;s.mode='offseason';
-  const quiet={...R,offseason:{...R.offseason,incidents:{...R.offseason.incidents,rateScale:0}}};
-  const hooks={waitForField:(x:typeof s)=>!!currentField(x)};
-  openWeek(s,quiet,F);
   expect(currentField(s)).toBeUndefined();
-  startWeek(s,quiet,true);
-  continueWeek(s,quiet,F,hooks);
+  // DEC-179: 공백기도 하루 모드. 현장이 열린 날 아침에 평일 자동 진행이 멈춘다(needsChoice 'scene')
+  for(let i=0;i<9&&!currentField(s);i++)advanceDays(s,1,R,F);
   expect(s.day).toBe(day);
   expect(currentField(s)?.job.id).toBe(extra?'music':'advert');
   expect(chooseField(s,day,'trust')).toBe(true);
   const saved=deserialize(serialize(s));
-  continueWeek(saved,quiet,F,hooks);
   expect(saved.day).toBe(day);
   dismissField(saved,day);
-  continueWeek(saved,quiet,F,hooks);
-  expect(saved.week?.phase).toBe('summary');
+  advanceDays(saved,2,R,F);
   expect(saved.processed.filter(k=>k==='personal:work:'+day)).toHaveLength(1);
 });

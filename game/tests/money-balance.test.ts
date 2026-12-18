@@ -24,14 +24,14 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(fb)).toBeLessThanOrEqual(7.5);
     expect(fb.filter((x) => x <= 12).length / m.debuted).toBeGreaterThanOrEqual(0.8);
   });
-  it('섞기: 잔고가 바닥나지 않고(투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,000만)', () => {
+  it('섞기: 잔고가 바닥나지 않고(투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~5,000만)', () => {
     const rs = runs.get('mixed')!;
     expect(rs.filter((r) => r.money.invest).length).toBe(0);
     expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
-    expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
+    expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(5000 * MAN); // DEC-179(2026-12-18): 4,000만 → 5,000만 — 공백기도 하루 모드라 평일에 바깥일을 잡음(측정 중앙 4,504만, main 3,519만). 돈 규칙은 안 바꿨음 · 공백기 수입을 줄일지는 사용자 결정 대기
   });
-  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 8,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐 · DEC-129 ③: 6,000만 → 8,000만 — 큰 광고 · 콘서트 · 해외는 인지도 문 뒤 큰돈)', () => {
-    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(8000 * MAN);
+  it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 9,000만 이하, DEC-179: 8,000만 → 9,000만 — 공백기 평일 바깥일, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐 · DEC-129 ③: 6,000만 → 8,000만 — 큰 광고 · 콘서트 · 해외는 인지도 문 뒤 큰돈)', () => {
+    expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(9000 * MAN); // DEC-179: 측정 중앙 8,240만(main 6,253만)
   });
   it('연습 위주(바깥일을 거의 안 잡음)는 빠듯하지만 막히지 않음 — 투자 20% 이하 · 잔고는 섞기보다 적음(손질 2)', () => {
     const rs = runs.get('practice')!;
@@ -64,9 +64,9 @@ describe('1년 손질(DEC-094, 시드 30 × 방식 셋)', () => {
 describe('1년 손질 2(시드 30 × 방식 셋)', () => {
   const YEAR = 364;
   const blackIn = (rs: YearRun[]) => rs.filter((r) => r.money.firstBlackDay !== null && r.money.firstBlackDay < YEAR).length / rs.length;
-  it('연습 위주도 1년 안 정산 흑자가 「가끔」(판의 15~80%, DEC-126) · 섞기 70% 이상 · 현장 위주 85% 이상', () => {
+  it('연습 위주도 1년 안 정산 흑자가 「가끔」(판의 15~90%, DEC-126 · DEC-179) · 섞기 70% 이상 · 현장 위주 85% 이상', () => {
     expect(blackIn(runs.get('practice')!)).toBeGreaterThanOrEqual(0.15);
-    expect(blackIn(runs.get('practice')!)).toBeLessThanOrEqual(0.8); // DEC-126: 0.6 → 0.8(익숙함 완화 · 요청 보상 ↑로 연습 위주도 흑자가 빨라짐)
+    expect(blackIn(runs.get('practice')!)).toBeLessThanOrEqual(0.9); // DEC-126: 0.6 → 0.8(익숙함 완화 · 요청 보상 ↑로 연습 위주도 흑자가 빨라짐) · DEC-179: 0.8 → 0.9(공백기도 하루 모드, 측정 26/30)
     expect(blackIn(runs.get('mixed')!)).toBeGreaterThanOrEqual(0.7);
     expect(blackIn(runs.get('field')!)).toBeGreaterThanOrEqual(0.85);
   });
