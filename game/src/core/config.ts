@@ -135,7 +135,7 @@ export interface Rules {
     offers: { acts: Record<string,string>; longShare: number };
     /** DEC-178 블록 목록에 보이기 시작하는 날(내부 day). */
     fromDay: { fanlive: number; offer: number; open: number };
-    text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; desc: Record<string,string> } };
+    text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;

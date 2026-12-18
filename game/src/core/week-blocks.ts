@@ -188,17 +188,19 @@ export function blockCells(s:GameState,w:StudioState,R:Rules,b:number){
   const days=(BLOCKS[b]?.days??[]) as readonly number[];
   return board(s,w,R).filter(c=>days.includes(c.day));
 }
-export interface BlockView{index:number;label:string;act:string;job?:Job;fixed:boolean;past:boolean;mixed:boolean}
+/** empty = 남은 날 중 고정이 아닌데 일이 비어 있는 칸 수. 활동 이름이 보여도 empty가 있으면 확정이 막힌다(blockGaps). */
+export interface BlockView{index:number;label:string;act:string;job?:Job;fixed:boolean;past:boolean;mixed:boolean;empty:number}
 export function blockView(s:GameState,w:StudioState,R:Rules,b:number):BlockView{
   const cells=blockCells(s,w,R,b);
   const open=cells.filter(c=>!c.past);
+  const empty=open.filter(c=>!c.job&&!c.fixed).length;
   const acts=[...new Set(open.map(c=>actFor(s,R,c.job)))];
   // DEC-178: 제안 한 칸 + 나머지 각자 연습 블록은 그 제안 활동 하나로 보인다.
   const offer=open.find(c=>c.job?.card&&blockOfferTask(R,c.job.task));
-  if(offer)return {index:b,label:BLOCKS[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false};
+  if(offer)return {index:b,label:BLOCKS[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false,empty};
   const first=open.find(c=>c.job)??cells.find(c=>c.job);
   return {index:b,label:BLOCKS[b]!.label,act:acts.length===1?acts[0]!:acts.find(Boolean)??'',job:first?.job,
-    fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:acts.filter(Boolean).length>1};
+    fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:acts.filter(Boolean).length>1,empty};
 }
 /**
  * 블록에 활동을 넣는다(저장 전 편집본). 블록 안의 남은 날 오전 · 오후를 같은 활동으로 채우고, 고정 칸(약속 · 방송 · 사건)은 건너뛴다.
@@ -289,6 +291,15 @@ export function defaultActs(R:Rules):string[]{return R.weekBlocks.defaults}
 /** 평일 블록 칸이 모두 일로 찼는지(빈 블록 없이 확정할 수 있는지). 지난 날은 셈하지 않는다. */
 export function blocksFilled(s:GameState,w:StudioState,R:Rules){
   return BLOCKS.every((_,b)=>blockCells(s,w,R,b).filter(c=>!c.past).every(c=>!!c.job||c.fixed));
+}
+/**
+ * 평일 확정을 막는 빈칸(2026-12-18 무트: 「평일 일정 확정 안되는 이유?」). 첫 주처럼 월요일 오전만 미리 차 있으면
+ * 월 · 화 카드에 활동 이름이 보여도 나머지 칸이 비어 확정이 꺼진다. 막힌 블록과 이유 한 줄을 돌려준다. 다 찼으면 빈 문자열.
+ */
+export function blockGaps(s:GameState,w:StudioState,R:Rules){
+  const gaps=BLOCKS.map((_,b)=>blockView(s,w,R,b)).filter(v=>v.empty>0);
+  const reason=gaps.length?R.weekBlocks.text.gap.replace('{blocks}',gaps.map(v=>v.label+' '+v.empty+'칸').join(', ')):'';
+  return {gaps,reason};
 }
 /** 블록의 날마다 참여자 수(예상 = 실제 실행 때 다시 확정). 화면의 얼굴 줄에 쓴다. */
 export function blockPeople(s:GameState,j?:Job){return j?[...new Set(bundle(j).flatMap(x=>participants(s,x)))]:[]}
