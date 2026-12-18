@@ -1,0 +1,36 @@
+name: asset mailbox
+# 에셋 우편함 중계: Claude · Codex · Muse가 우편함 이슈에 단 댓글을 읽어 작업 현황판을 고치고,
+# 검토 가능 · 막힘 · 실패만 알림 댓글로 남긴다. 규칙은 .github/asset-mailbox/README.md.
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '7,22,37,52 * * * *' # 놓친 댓글을 15분마다 다시 훑는다(봇 댓글은 워크플로를 깨우지 않음)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: asset-mailbox
+  cancel-in-progress: false
+jobs:
+  relay:
+    if: >-
+      github.event_name != 'issue_comment' || (
+        !github.event.issue.pull_request &&
+        contains(github.event.issue.body, '<!-- asset-mailbox:channel ') &&
+        github.event.comment.user.login != 'github-actions[bot]' &&
+        (github.event.comment.author_association == 'OWNER' || contains(format(',{0},', vars.ASSET_MAILBOX_LOGINS), format(',{0},', github.event.comment.user.login)))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/asset-mailbox
+          persist-credentials: false
+      - run: node .github/asset-mailbox/relay.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ASSET_MAILBOX_LOGINS: ${{ vars.ASSET_MAILBOX_LOGINS }}
