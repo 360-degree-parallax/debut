@@ -167,7 +167,7 @@ describe('데이터 모양', () => {
     for (const h of ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐']) expect(all.includes(h)).toBe(false);
     const guide = JSON.stringify(personaJson, (k, v) => (k.startsWith('_') ? undefined : v)); // PR #33 모델용 첫 팀 지시문도 같은 기준
     for (const h of ['라포', '가드', '케미', '콤비', '크랙', '충성', '기질', '화법', '포텐']) expect(guide.includes(h)).toBe(false);
-    expect((uiJson as { _todo_mock?: string })._todo_mock).toBe('codex');
+    expect((uiJson as { _todo_mock?: string })._todo_mock).toBeUndefined();
     expect(uiJson.mockLines.every((t) => t.length > 0 && !t.includes('(자리글)'))).toBe(true);
   });
   it('rules aiChat 새 값이 있다', () => {

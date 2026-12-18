@@ -2,7 +2,6 @@
   "_about": "연출(fx-stage)에 잠깐 보이는 글. 값은 모두 자리글 — 확정은 Codex가 정함.",
   "status": "가안",
   "source": "motion-fx-plan-2026-12-14",
-  "_todo": "codex",
-  "card": { "debut": "DEBUT", "win": "1st", "exit": "" },
+  "card": { "_todo": "codex", "debut": "DEBUT", "win": "1st", "exit": "" },
   "day": "DAY {n}"
 }

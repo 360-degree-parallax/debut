@@ -144,7 +144,7 @@ describe('관계 지도 · 값', () => {
     for (const w of HIDDEN_WORDS) expect(txt).not.toContain(w);
     for (const t of Object.values(relmap.text)) { expect(t.length).toBeGreaterThan(0); expect(t).not.toMatch(/자리글/); expect(t).not.toMatch(/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성/); }
     expect(relmap.status).toBe('가안');
-    expect((relmap as Record<string, unknown>)._todo).toBe('codex');
+    expect((relmap as Record<string, unknown>)._todo).toBeUndefined();
   });
   it('조합 선 열쇠가 상세와 같다', () => {
     for (const e of v.edges.filter((x) => x.kind === 'pair')) expect(e.sel).toBe(pairKey(e.members[0]!, e.members[1]!));
