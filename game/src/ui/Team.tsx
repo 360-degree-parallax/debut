@@ -95,7 +95,9 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
     <MeetingScene kind="role" lineup={debutIds(s)} label="역할 회의" name={FW.roles.ceo} line={v.open} cardClass="tm-card tm-roles">
       <>
         <h2>데뷔 역할 회의</h2>
-        <Still src={lineupArt(debutIds(s),'debut')}/>
+        <div style={{width:'min(100%, 96dvh, 520px)',margin:'0 auto'}}>
+          <Still wide src={lineupArt(debutIds(s),'debut')}/>
+        </div>
         <ul class="tm-hints">{v.hints.map((h, i) => <li key={i}>{h}</li>)}</ul>
         <PickRow s={s} label="리더" value={leader} set={(id) => { setLeader(id); setErr(null); }} />
         <PickRow s={s} label="센터" value={center} set={(id) => { setCenter(id); setErr(null); }} />
