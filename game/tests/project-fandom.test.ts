@@ -5,7 +5,7 @@ import { ensureActivity } from '../src/core/activity';
 import { completeAssignment, currentField } from '../src/core/personal-settlement';
 import { hotView, pulseView, ensureFeed } from '../src/core/feed';
 import { serialize, deserialize } from '../src/core/save';
-import { openWeek, startWeek, continueWeek } from '../src/core/week';
+import { advanceDays } from '../src/core/day';
 import copy from '../data/project-fandom.json';
 
 const jobs = ['advert','acting','editing','lyrics','music'] as const;
@@ -85,15 +85,12 @@ it('팬 계정이 쉬는 날 · BUZZ 유지와 코어 상한',()=>{
   expect(pulseView(s,R)).toHaveLength(1);
   expect(hotView(s,R)).toHaveLength(2);
 });
-it('공백기 한 주에 실제 광고 공개와 다음 날 팬 반응을 한 번씩 처리',()=>{
+it('공백기 하루 모드 한 주에 실제 광고 공개와 다음 날 팬 반응을 한 번씩 처리',()=>{
   const s = setup(1,40);
   s.day = 28;
   s.mode = 'offseason';
   s.members.find(m=>m.id==='T01')!.skills.allure = 85;
-  const quiet = {...R,offseason:{...R.offseason,incidents:{...R.offseason.incidents,rateScale:0}}};
-  openWeek(s,quiet,F);
-  startWeek(s,quiet,true);
-  continueWeek(s,quiet,F);
+  advanceDays(s,7,R,F); // DEC-181: 공백기도 하루 모드
   expect(s.processed.filter(k=>k.startsWith('published:personal:fandom:')))
     .toEqual(['published:personal:fandom:33:advert:T01:solo']);
 });

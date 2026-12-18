@@ -35,12 +35,12 @@
 game/
   docs/            기술 사양 · 작업 표시(claims) · text-handoff/ · assets/ · plans/ (README 참고)
   config/          rules.json: 값마다 status(확정|가안|…) · source
-  data/            글 · 틀 데이터(한줄평 · 업무 · 사건 · 손패 · 셀렉 · 노트북 · 유형 · 시즌오프 · 후보 씨앗)
+  data/            글 · 틀 데이터(한줄평 · 업무 · 사건 · 손패 · 셀렉 · 노트북 · 유형 · 후보 씨앗)
   src/core/        엔진(화면 · 브라우저 API 사용 금지)
     model.ts       타입 · SAVE_VERSION       rng.ts        시드 난수
     config.ts      규칙 · 시험 fixture 불러오기
     calendar.ts    게임 날짜 · 활동기/공백기    day.ts        하루 루프(큐 · 진행 · 밤)
-    week.ts        공백기 주간                 tasks.ts      업무 · 방식 · 판정 입력
+    week-plan.ts   주간 계획 · 개인 일정 날     tasks.ts      업무 · 방식 · 판정 입력
     judge.ts       d100 판정                  effects.ts    효과 문자열 → 변화
     events.ts      사건 처리 파이프라인        incidents.ts  사건 · 연락(§13)
     relations.ts   관계 · 유형 · 꼬리표         memory.ts     기억 태그
@@ -76,7 +76,7 @@ game/
 3. **스냅샷 판정**: 사건 판정은 처리 전 관계 값으로. 효과가 같은 사건 안에서 다시 효과를 부르지 않는다(후속 사건은 큐로).
 4. **값 범위**: 모든 축은 반영 직후 0~100으로 자름. 소수점은 안에서 보존.
 5. **자연 변동**: 축마다 '마지막 접점일'을 저장. 무접점 기간이 지나면 하루씩 줄이고, 하한 아래로는 줄지도 오르지도 않음.
-6. **하루와 주**: 공백기 한 주는 내부에서 7일을 하루씩 돈다. 그래서 「7일 한 번에」와 「하루씩 7번」 결과가 같다(테스트로 지킴).
+6. **하루 단위**: 활동기와 공백기 모두 하루씩 돈다(DEC-181). 주는 화면에서 묶는 단위일 뿐(§57 · §58).
 7. **숨김**: 관계 숫자 · 꼬리표 이름 · 포텐/센스/기질/화법은 플레이어 화면에 나가지 않는다. 화면 층은 글 엔진의 결과 문장만 받는다. 개발자 도구만 예외.
 8. **하트**: 대상이 아니거나 미정이면 `null`(0이 아님). 일반 계산에 넣지 않음.
 9. **AI 층은 나중**: 엔진 결과(사실 · 문장 조건)를 받아 표현만 바꾼다.
@@ -118,7 +118,7 @@ game/
 |---|---|
 | 입력 | `GameState`(`st.hand`: day · seq · cards · rerolls · slots · played), `Rules` |
 | 출력 | 손패 카드(`HandCard`: kind 급한 일/키우기/기회 · task · approach · members · reason · need · expires), 칸 채움, 큐에 걸린 업무, 아침 알림(`MorningNote` lines · news) |
-| 쓸 수 있나 | `handActive`: 첫 주에 업무 큐가 열린 뒤(`featureOpen('queue')`) · 활동기 하루 모드. 공백기 주간(DEC-059)은 안 씀 |
+| 쓸 수 있나 | `handActive`: 첫 주에 업무 큐가 열린 뒤(`featureOpen('queue')`) · 하루 모드. DEC-181부터 공백기도 하루 모드라 같은 손패를 씀 |
 | 아침 | `ensureHand`: 그날 처음이면 시한 지난 카드 정리 → 새 카드. 첫날 3장 · 이후 하루 2장 · 최대 5장. 같은 날 다시 불러도 새로 안 받음 |
 | 급한 일 | `urgentNeeds`: 지표가 사건 문턱 + 여유(`urgentMargin`) 안이면 카드. 정산은 데뷔 뒤 손익 마이너스 멤버. 시한은 틀마다 1~2일 |
 | 키우기 · 기회 | 키우기 = 약한 축 · 유형 직전(`nearGap`) · 포텐까지 남은 폭(`gapMin`) · 짝 연습(`pairMin`). 기회 = 5틀. 시한 키우기 3일 · 기회 2일 |
@@ -262,13 +262,13 @@ game/
 | 요약 | `node tools/playlog-report.mjs 기록.json [--idle 초]`: 기록 요약 · 어디서 멈췄나 · 단계별 시간(손 뗀 틈은 300초까지만) · 화면별 방문 · 고른 것 분포 · 행동 종류(막힘) · 본 사건. 시험 `tests/playlog.test.ts`(fixture `fixtures/playlog-sample.json`, 다시 만들기 `PLAYLOG_FIXTURE=1`) |
 
 ## 21. 회사 돈 균형 · 1년 시뮬 (2026-12-11)
-- `tests/year-sim.ts`: debut-sim(셀렉 → 데뷔 평가) 뒤 같은 판을 활동 순환으로 이어 돌림(하루 = 손패, 공백기 = 주 루틴). 회사 제안 · 대출 · 투자에 정해진 규칙으로 답함. 표: `tests/year-sim.print.test.ts`(`YEAR_SIM` · `YEAR_SIM_DAYS` · `YEAR_SIM_OUT`) → `tools/year-report.mjs`.
+- `tests/year-sim.ts`: debut-sim(셀렉 → 데뷔 평가) 뒤 같은 판을 활동 순환으로 이어 돌림(하루 = 손패, 데뷔 뒤 공백기 주말 = 매니저 개인 일정 날로 밤만 넘김, DEC-181). 회사 제안 · 대출 · 투자에 정해진 규칙으로 답함. 표: `tests/year-sim.print.test.ts`(`YEAR_SIM` · `YEAR_SIM_DAYS` · `YEAR_SIM_OUT`) → `tools/year-report.mjs`.
 - 새 값 둘: `company.workIncome`(업무 · 사건 · 공백기 행동이 버는 돈 배율, `events.ts`에서 분류 없는 + 잔고 변화에 곱함) · `activity.settle.debutProduction`(데뷔 앨범 제작비 배율, `activity.ts` 쇼케이스). 나머지는 값만 바꿈(활동비 · 앨범 단가 · 제작비 · 데뷔 앨범 공제).
 - 지킴이 `tests/money-balance.test.ts`(시드 30 × 방식 셋 · 470일). 결과 · 남은 문제: `docs/balance-report-2026-12-11.md` (지움 — git 기록).
 - 2026-12-12 손질(DEC-094, 값은 모두 가안): ① 연장한 데뷔 평가 기준 낮추기 `opening.extension.ease` · `easeMax`(`opening.ts` `debutTarget`, 연장 한 번마다 −2 · 최대 −8) ② 사건 그룹 쉼 `incidents.limits.restById`(`incidents.ts` `idResting`, 그 사건이 누구에게든 열리면 n일 동안 다시 안 열림, 미룬 급한 일 포함. `guard_check` 14일) ③ 1위 · 시상 값만(`activity.ranking.rivalComebackChance` 0.3 · `life.awards` 2 · 0.35) ④ 흑자 두 가지: 목표 장부 「회사 첫 월 흑자」(`first_plus`, `company.goalNeeds` plusMonths 1)와 「첫 정산 흑자(멤버 몫)」를 따로, 노트북 정산서 탭 · 회사 손익 탭에 한 줄(`notebook.ts` `blackPair`, 보이는 돈 숫자와 흑자 멤버 수만). 저장 판 그대로 6(새 저장 칸 없음). `year-sim`의 첫 1위 날은 활동마다 순위 기록이 비워지므로 그날그날 적게 고침. 지킴이 `tests/dec094.test.ts` · `money-balance.test.ts` 「1년 손질」.
 - 2026-12-12 손질 2(값은 모두 가안): ① 코어팬 바닥 `company.coreFloor`(`company.ts incomeGroup`: 월 수입 계산에만 인기 · 팬덤 = max(그 값, 코어팬 1000명당 15). 코어팬 = `activity.core` 합 × `fans.perCore`. 화면 값은 안 바뀜) ② 데뷔 앨범 제작비를 첫 결산 날로 `activity.settle.debutPayAtSettle`(`activity.ts`: 쇼케이스 때 `ActivityState.productionDue` 표시 → `settleCycle`에서 앨범 수입과 함께 냄. 선택 칸이라 저장 판 6 그대로, 옛 저장은 표시가 없어 두 번 안 냄. 컴백 앨범은 그대로 쇼케이스 날) ③ `incidents.limits.restById` settle_q 21일. 까닭 · 전후 표: `docs/balance-report-2026-12-11.md` (지움 — git 기록) 「2026-12-12 손질 2」. 지킴이 `money-balance.test.ts` 「1년 손질 2」.
 ## 22. 탈퇴 · 기사 대응 · 연례 행사 — `src/core/life.ts` · `exit.ts` · `press.ts` · `annual.ts` (DEC-093)
-기준: 08-spec/systems/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤, 공백기 주간도 같은 길). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
+기준: 08-spec/systems/con-05-activity.md §5-1 · §5-2 · §8-1. 값: `config/rules.json` life · `data/life.json`(모두 가안). 상태: `GameState.life`(저장 6판 선택 칸, 옛 판은 처음 쓸 때 만듦). 밤: `day.ts endDay` → `lifeNight`(활동 밤 바로 뒤). 난수는 `life.seed` + 날짜 · id(게임 난수 안 건드림).
 | 항목 | 내용 |
 |---|---|
 | 탈퇴 조건 | 밤마다 멤버별 `low` +1(의욕 또는 멘탈 < bottom 25 · 라포 < 45), 아니면 −2. `exitNeedDays` = 21 × 0.6^약한 고리(최소 7) |
@@ -307,7 +307,7 @@ game/
 - 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기.
 
 ## 24. 떠난 멤버 근황 — `src/core/alumni.ts` · `alumni-night.ts` · `alumni-chat.ts` (DEC-098)
-기준: 08-spec/systems/con-05-next-gen.md §3(DEC-098은 「떠난 멤버 근황」만 확정). 값: `config/rules.json` alumni · 글: `data/alumni.json`(모두 가안). 상태: `GameState.alumni`(선택 칸 — 저장 판 6 그대로, 옛 판은 처음 쓸 때 `otherCompany` · `life.left`에서 이름만으로 채움). 밤: `life-night.ts lifeNight` 끝에 `alumniNight`(공백기 주간도 같은 길). 난수는 `alumni.seed` + id · 날짜(게임 난수 안 건드림).
+기준: 08-spec/systems/con-05-next-gen.md §3(DEC-098은 「떠난 멤버 근황」만 확정). 값: `config/rules.json` alumni · 글: `data/alumni.json`(모두 가안). 상태: `GameState.alumni`(선택 칸 — 저장 판 6 그대로, 옛 판은 처음 쓸 때 `otherCompany` · `life.left`에서 이름만으로 채움). 밤: `life-night.ts lifeNight` 끝에 `alumniNight`(공백기도 같은 하루 밤). 난수는 `alumni.seed` + id · 날짜(게임 난수 안 건드림).
 | 항목 | 내용 |
 |---|---|
 | 기록 | 떠나는 순간 `noteAlumni(st, R, members, why, met)`: `exit.ts leave`(탈퇴, met = 남은 멤버) · `opening.ts confirmTeam`(셀렉에서 안 뽑음, met = 고른 5명) · `passCandidate`(보낸 후보) · `openingNight`(놓친 후보) · `finishDebut`(데뷔조에서 빠짐, met = 남는 멤버). 보낸 · 놓친 후보는 `track.others`(4)명까지만. 같은 id는 한 번만 |
@@ -328,7 +328,7 @@ game/
 | 만드는 법 | `effectHint(st, effects, R, opts)`: 효과 키 · 부호 · 크기 띠(`hint.bands`, \|값\| < small = 「조금」, ≥ big = 「꽤」)로 조각을 고름. 앞 문장(멤버 · 쌍 · 팬 · 대표, 짐작 「~것 같다」)은 큰 것부터 `maxClauses`(2)개, 뒤 문장(나 · 돈, 사실 꼴)도 2개까지. 주어(이름 · 멤버들 · 대표 · 나)는 바뀔 때만. 기억 태그 · 모르는 키 · 효과 없음 → 빈 글(줄 안 그림) |
 | 덧붙임 | 판정 → 성공 쪽만 + 앞에 「잘되면 」 · 매니저 기술 필요 → 「 · 필요: 협상」(이름만) · 먼저 보내기 연달아 → 「어제도 보내서 덜 …」 · 전화 걸기 → 「 · 밤에만」 |
 | 숨김 규칙 | 숫자 · 숨김 값 이름(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐) 없음. 관계는 느낌말(가까워진다 · 마음을 연다 · 벽이 생긴다), 실력은 축 느낌말(예능 감이 붙는다). 반응 차이(가드가 높으면 반쯤) · 기질 배율 같은 숨은 보정은 반영하지 않음 |
-| 쓰는 곳 | `optionHint`(사건 · 공백기 사건: `App.tsx` 카드 · 메일 · 급한 창, `Chat.tsx` 방 안 사건, `Week.tsx`) · `replyHint` · `callReplyHint`(채팅 답 · 단톡 끼어들기 · 통화 중) · `firstChoices` · `firstHint`(멤버 방 안 먼저 보내기) · `taskHint`(`DayHand.tsx` 손패 카드 · 방식 · 활동 고정 일정 방식, 성공 효과 × 방식 배율 + 늘 붙는 효과 + 기력) · `conceptHint`(`Team.tsx`) · `groupNameHint`(`Naming.tsx`, 효과는 `naming.ts groupNameEffects`와 같은 식) · `leakHint`(`Life.tsx` 비밀 유지) · `shiftHint`(`Activity.tsx` 컴백 날짜, 예전 「신임 −n」 대신) |
+| 쓰는 곳 | `optionHint`(사건 · 공백기 사건: `App.tsx` 카드 · 메일 · 급한 창, `Chat.tsx` 방 안 사건) · `replyHint` · `callReplyHint`(채팅 답 · 단톡 끼어들기 · 통화 중) · `firstChoices` · `firstHint`(멤버 방 안 먼저 보내기) · `taskHint`(`DayHand.tsx` 손패 카드 · 방식 · 활동 고정 일정 방식, 성공 효과 × 방식 배율 + 늘 붙는 효과 + 기력) · `conceptHint`(`Team.tsx`) · `groupNameHint`(`Naming.tsx`, 효과는 `naming.ts groupNameEffects`와 같은 식) · `leakHint`(`Life.tsx` 비밀 유지) · `shiftHint`(`Activity.tsx` 컴백 날짜, 예전 「신임 −n」 대신) |
 | 화면 | `src/ui/Fx.tsx` → `<span class="fx">`(style.css: `--fs-xs` · `--t-muted` · 굵기 보통, 두 테마 같은 토큰). 손패 선택지에서 낮은 화면(≤760px)은 한 줄로 자름 |
 | 먼저 보내기 자리 | 방 목록의 버튼 · 시트를 없앰 → 목록 위 흐린 줄 「먼저 보내기 · 오늘 남은 n번」. 멤버 방 안에서 답할 톡 · 사건이 없고 · 남은 횟수가 있고 · 방이 안 닫혔으면 종류 다섯이 선택지(효과 한 줄)로(`firstChoices`). 전화 걸기는 `callOpen`이고 오늘 안 걸었고 다른 통화가 없을 때만 누를 수 있음. 보내면 답 줄은 입력 중 연출 뒤 보임. 엔진 `sendFirst`는 그대로(연달아 반감은 `firstStreak`로 따로 뺌) |
 | 시험 | `tests/hint.test.ts`: 예시 문장 · 덜 · 밤에만 · 빈 글 · 결정성, 훑기(모든 사건 · 공백기 사건 · 채팅 틀 답 · 통화 · 단톡 · 먼저 보내기 · 업무 방식에 숫자 · 숨김 이름 없음, 데이터의 효과 키 · 부호마다 조각 있음), 방 안 먼저 보내기 흐름(보이기 · 줄기 · 닫힘 · 다 씀 · 전화 막힘). 화면 검사 `tools/layout-check.mjs`: 채팅 방 안 먼저 보내기 · 보낸 뒤 · 사건 창(효과 한 줄), 모든 화면의 `.fx`에 숫자가 있으면 오류 |
@@ -394,7 +394,7 @@ game/
 기준: 05-validation/codex-card-system-manager-renaming-handoff-2026-12-12.md (지움 — git 기록) §1~§4(카드 부분). DEC-078의 고정 메뉴(연습 맡기기 · 쉬게 하기)를 대체. 엔진 `src/core/hand.ts`, 값 `config/rules.json hand.programs · hand.when`(가안), 글 · 표 `data/hand.json`(글 인계 `docs/text-handoff/dec-101-cards.md`), 시험 `tests/cards.test.ts`.
 | 항목 | 내용 |
 |---|---|
-| 칸 | 오전 · 오후 두 칸 그대로. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램 하나. 안 고른 칸 = 연습 맡기기(그대로). 활동기 고정 일정(잠금) · 공백기 주간(DEC-059) · 첫 주 해금 차례(`featureOpen`)는 그대로 |
+| 칸 | 오전 · 오후 두 칸 그대로. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램 하나. 안 고른 칸 = 연습 맡기기(그대로). 활동기 고정 일정(잠금) · 첫 주 해금 차례(`featureOpen`)는 그대로 |
 | 직접 일정 잡기 | 목록 맨 아래 한 줄. 누르면 이 시기의 기본 프로그램 5개(`programsFor`). 시기 = `programPeriod`: 데뷔 전 `debutPrep` · 데뷔 뒤 활동기 `activity` · 공백기(`mode=offseason` 또는 활동 순환 gap) `offseason`. 늘 고를 수 있음 — 멤버가 모자란 것만 못 고름(`ok=false`). 목록은 rules `hand.programs`(`{id, task, approach}`), 코드에 박지 않음 |
 | 시기별 목록(가안) | 데뷔 준비 = 연습 맡기기 · 개인 연습(보컬 위주) · 식사 자리 · 면담 · 쉬게 하기 / 활동기 = 연습 맡기기 · 예능 · 무대 연습(카메라) · 식사 자리 · 면담 · 쉬게 하기 / 공백기 = 연습 맡기기 · 합동 연습 · 식사 자리 · 면담 · 쉬게 하기 |
 | 칸에 넣기 | `placeProgram(st, slot, id, members, R)`(`act.hand.program`). 연습 · 쉬게 하기는 예전 칸 모양(`{type:'practice'}` · `{type:'rest'}`)으로 둠 → 쉬게 하기 세 방식 · 시험 · 옛 저장 그대로. 나머지는 새 칸 모양 `{type:'program', id, task, approach, members}`(선택 칸이 아니라 칸의 새 종류, 옛 저장에는 안 나옴). 대상 수(`arity`)와 멤버 수가 맞아야 함. 방식은 첫 주 방식 해금 뒤에 고름(`setApproach`), 그 전엔 프로그램의 기본 방식 |
@@ -536,7 +536,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 ## 41. A1 옛 카드 방식 정리 — 손패에 넣던 것을 주간표(Studio)로 (DEC-131 · DEC-133 · DEC-134, 2026-12-13)
 기준: `07-ideation/weekly-everywhere-plan-2026-12-13.md` A1. 시험 `tests/a1-studio.test.ts` · `tests/dec131.test.ts`. 저장 형식 변화 없음(`SAVE_VERSION` 6 그대로: `SignpostState.promo` · `mock[].card`만 뺌, 옛 값은 무시).
 
-**주간표가 화면인 때** = `available(s,R)`: 새 저장(fixed4) · `handActive`(하루 단위 · `mode 'active'` · 공백기 주간 모드 `st.week` 아님 = 연습생 기간 + 데뷔 뒤 준비 · 활동기의 날) · 아침 · 손패 칸이 비어 있음 · 큐 · 실행 없음. 그 밖은 옛 손패 화면(`DayHand.tsx` 카드 · 칸 · 방식 화면)이 남음: ① 활동기 고정 일정 · 특별 훈련 주간(`activityMorning` · `drillMorning`이 칸을 잠근 날) ② 공백기 주간 모드(A2) ③ 개발자 도구 판(옛 셀렉 · 빠른 시작). 이 화면은 A2가 끝날 때까지 지우지 않음. 「기존 편성 열기」 · 「주간 운영으로 돌아가기」 버튼은 없앰(주간표가 화면인 날엔 옛 화면으로 못 나감).
+**주간표가 화면인 때** = `available(s,R)`: 새 저장(fixed4) · `handActive`(첫 주 큐가 열린 뒤 모든 날. DEC-181로 공백기 주간 모드가 없어져 데뷔 뒤 공백기도 포함) · 아침 · 손패 칸이 비어 있음 · 큐 · 실행 없음. 그 밖은 옛 손패 화면(`DayHand.tsx` 카드 · 칸 · 방식 화면)이 남음: ① 활동기 고정 일정 · 특별 훈련 주간(`activityMorning` · `drillMorning`이 칸을 잠근 날) ② 개발자 도구 판(옛 셀렉 · 빠른 시작). 이 화면은 A2가 끝날 때까지 지우지 않음. 「기존 편성 열기」 · 「주간 운영으로 돌아가기」 버튼은 없앰(주간표가 화면인 날엔 옛 화면으로 못 나감).
 
 | 기능 | 주간표에서 | 엔진 |
 |---|---|---|
@@ -545,7 +545,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | DEC-131 튜토리얼 홍보 일 | 첫 주 일정표 DAY 5 칸에 홍보 일 예약(바꿀 수 있음). DAY 7 시작 잠금 · 손패 보장 카드 · 홈 안내 줄 없음. DAY 7 보고 장면에서 안 했으면 대표 한 줄 | `initialCalendar` · `promoReserve` · `promoJob`(issue 예외) · `promoPoint`(`Opening.tsx WeekBook`). `ensurePromoCard` · `promoGate` · `promoNudge` 삭제 |
 | DEC-131 예보 꼬리표 | 주간표 머리(이번 주 목표 옆) 한 곳. 홈 목표 줄에서는 뺌(옛 손패 홈은 그대로) | `Studio.tsx` `<ForecastTag/>` |
 | DEC-129 ③ | 「들어온 일」 순서: 급함 → 문이 여는 섭외 → 단골 일 → 나머지. 문이 오늘 열리면 알림 상자(`recognition.json open`) | `offerList`(`door` = 카드 틀에 `tier` 있음 · `client` = 단골 등급) · `doorNotices`(`recog.doors[문] === 오늘`) |
-| DEC-129 ④ 팬 행사 | 일정 한 칸: 날짜 칸 예약 · 직접 일정 잡기에서 고름. 하루 하나 · 문 · 쉬는 날 · 보류 · 잔고 검사. 효과 · 돈 · 대표 결재는 업무를 마친 뒤 `openFanEvent`가 한 번(결과 글 끝에 행사 결과 줄). 「나」 탭 팬 행사 버튼은 하루 단위 때 잠기고 안내(공백기 주간 모드는 A2 전까지 그대로) | 업무 `fan_host`(`data/hand.json fixed`, 방식 id = 행사 id, 자리글) · `dorm.ts fanBlock` · `FAN_TASK` · `fanOffers` · `jobCost(s,j,R)` · `game.ts onTask` |
+| DEC-129 ④ 팬 행사 | 일정 한 칸: 날짜 칸 예약 · 직접 일정 잡기에서 고름. 하루 하나 · 문 · 쉬는 날 · 보류 · 잔고 검사. 효과 · 돈 · 대표 결재는 업무를 마친 뒤 `openFanEvent`가 한 번(결과 글 끝에 행사 결과 줄). 「나」 탭 팬 행사 버튼은 하루 단위 때 잠기고 안내 | 업무 `fan_host`(`data/hand.json fixed`, 방식 id = 행사 id, 자리글) · `dorm.ts fanBlock` · `FAN_TASK` · `fanOffers` · `jobCost(s,j,R)` · `game.ts onTask` |
 | DEC-129 ① 레슨 · 케어 | 「직접 일정 잡기」(`programsFor`)에 이미 있음 — 시험으로 고정 | 변경 없음 |
 
 **DEC-133 4인 넘는 판**: 새 판은 `newStoryGame` 기본 fixed4뿐. 불러오기(앱 시작 · 「나」 탭 저장 불러오기)는 `closedFlowError`(fixed4 · 멤버 ≤ 4가 아니면 이유 글)로 막음. 개발자 모드(`?dev`)만 예외 — `DevPanel`의 「옛 셀렉 흐름」(`newStoryGame(…, 'select')`) · 「빠른 시작」(`newTestGame`)과 셀렉 화면(`Opening.tsx`)은 남김(시험 · `tools/layout-check.mjs`가 씀).
@@ -770,3 +770,17 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 첫 주(튜토리얼, DAY 0~6)는 승인 원고 때문에 기존 칸별 표(WeekAC)와 주말 오전 · 오후를 유지한다. 블록 화면의 「칸별 편집」은 같은 10칸 편집기(WeekAC)로 간다.
 - **DEC-178 잠긴 카드 열기**(시험 `tests/locked-cards.test.ts`): `rules.weekBlocks.offers.acts`(photo → `field_shoot` · escort → `field_escort` · adshoot → `ad_small`)는 제안 카드로만 여는 활동. `hand.ts blockOfferTask` · `blockOfferExpires`(다음 주 금요일 `floor(day/7)*7+11`, 카드 번호 해시가 `longShare` 미만이면 +7) · `plannedCards`(주간표에 넣은 카드는 넘침 정리에서 남김). `week-blocks.ts assignOffer`: 쓸 수 있는 제안 중 가장 먼저 끝나는 것을 블록의 첫 빈 날 한 칸에 넣고 나머지 날은 각자 개인 연습. `week-ac.ts arrange`는 블록 제안 카드를 앞날 한 칸에 허용하고 다른 날에 같은 카드가 있으면 `text.offerUsed`로 막음. `plan-tools.ts project`는 앞날로 투영할 때 블록 제안 카드를 남김. 보이기 조건은 `BlockAct.show`와 `weekBlocks.fromDay`(공개 연습 28). 팬 라이브는 `weeklyBasics`와 `SOLO_GROUP`에 `pr_fan live` 추가. 공개 연습은 새 업무 `train_open`(`extraTasks`에 추가). 첫 주 자동 진행: `autoReason`의 `day < 7` 멈춤을 없앰. 첫 주도 평일은 확정하면 금요일까지 자동 진행하고 주말만 오전 · 오후를 유지(앱 판은 `enterMain`이 `firstWeek08.free`를 켜므로 첫 주도 블록 화면).
 - 화면: `WeekGrid`가 `run`을 받으면 블록 개요(`WeekBlocks`) → 고르기(`BlockPicker`, 왼쪽 약 53% 그림 · 오른쪽 분류 탭 · 4행 · 배정 버튼) / `FocusEditor`(네 명 × 네 종목) / `WeekendPlan`(토 · 일 카드). CSS `week-blocks.css`(FANLIGHT 토큰, `css-order.ts` 등록).
+
+## 58. 데뷔 뒤 주간표 하나로 — 공백기 주간 화면 삭제 (DEC-181)
+데뷔 뒤 공백기도 활동기처럼 평일 3블록 · 주말 2일 주간표(§57)로 돈다. 옛 공백기 주간 엔진(DEC-059: `GameState.week` · `core/week.ts` · `ui/Week.tsx` · `data/offseason.json` · 공백기 사건 OFF-EVT · 매니저 행동 4칸 · 단체 루틴 · 일정 미이행 벌점 · 주간 요약 · 주간 이야기 · `routineDuo`)은 지웠다. `st.mode`는 활동기 / 공백기 구분으로만 남는다. 시험 `tests/offseason-weekgrid.test.ts`.
+| 항목 | 내용 |
+|---|---|
+| 손패 · 채팅 | `hand.ts handActive` = `featureOpen('queue')`. `chat.ts chatOpen` · `linkOpen`에서 공백기 검사 없앰 → 공백기에도 LINK · 채팅이 열림 |
+| 주말 | `week-plan.ts personalDay`: 데뷔 뒤 공백기의 토 · 일은 매니저 개인 일정 날(멤버 업무 없음). 활동기 주말 · 데뷔 전은 그대로 |
+| 선연락 | `chat.newDay`: 데뷔 뒤 공백기면 멤버 먼저 연락 한도 + `chat.offseasonQuotaBonus`(2, 가안) |
+| 밤 · 사건 | `day.ts`: 공백기에도 밤 회복 · 하루 사건(`checkIncidents`) · 피드 · 요청(`raising asksNight`, 공백기에 요청을 없애던 `void` 삭제)이 돈다 |
+| 알림 | `game.ts`: 날이 바뀌며 `mode`가 바뀌면 브리핑 한 줄(공백기 끝 / 공백기 시작) |
+| 저장 | `SAVE_VERSION` 18. 17 → 18 마이그레이션이 `week`를 버림 |
+| 설정 | `rules.offseason`은 `calendar`만 남음. 새 값 `chat.offseasonQuotaBonus` |
+| 돈 균형 | 공백기 평일에도 돈 버는 업무가 돌아 470일 중앙값이 오름(혼합 약 4,504만 · 현장 약 8,240만). 돈 규칙은 그대로 두고 `tests/money-balance.test.ts` 기준을 올림(혼합 5,000만 · 현장 9,000만 · 연습 흑자 비율 0.9). 공백기 수입을 줄일지는 사용자 결정 대기 |
+

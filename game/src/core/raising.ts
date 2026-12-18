@@ -332,11 +332,10 @@ function settle(st: GameState, R: Rules, a: AsksState): void {
 export function asksNight(st: GameState, R: Rules, F: Fixture): void {
   const A = RR(R).asks;
   let a = st.raising?.asks ?? null;
-  if (a && a.list.length && st.day < a.end && st.mode !== 'active') a.void = true;
   if (a && a.list.length && st.day >= a.end) settle(st, R, a);
   a = st.raising?.asks ?? null;
   if (a && a.list.length) return; // 아직 이번 주
-  if (st.mode !== 'active' || st.week || !st.members.length || !featureOpen(st, 'queue', R)) return;
+  if (!st.members.length || !featureOpen(st, 'queue', R)) return;
   const fixed = isFixed4(st);
   if (fixed && st.day < A.newSaveStartDay) return;
   const wd = weekday(st.day, calOf(st, F));

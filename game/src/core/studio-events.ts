@@ -1,6 +1,4 @@
 import {nightDays,unlocked} from './career-scenes';
-import {assignmentAt} from './personal-settlement';
-import {weekday} from './calendar';
 import {personalDay} from './week-plan';
 import {drillOn} from './opening';
 import {dueReviews} from './wordReview';
@@ -135,9 +133,8 @@ export function openStory(s:GameState,R:Rules){
   return e;
 }
 export function answerStory(s:GameState,id:string,source:string,index:number){
-  const weekly=s.week?.phase==='summary';
-  const e=weekly?weekStory(s):tonight(s);
-  if((!weekly&&s.phase!=='night')||!e||e.id!==id||e.source!==source||e.answer!==undefined||
+  const e=tonight(s);
+  if(s.phase!=='night'||!e||e.id!==id||e.source!==source||e.answer!==undefined||
     !Number.isInteger(index)||!e.options?.[index])return false;
   e.answer=index;
   return true;
@@ -198,63 +195,3 @@ export function openEvening(s:GameState,R:Rules){
   return e;
 }
 
-// 공백기에는 주간 결산에서 한 번만 읽는다. 주간 행동을 업무 영수증으로 바꾸지 않는다.
-export function weekStory(s:GameState){
-  const w=s.week;
-  return w?.phase==='summary'?s.studio?.stories?.find(e=>e.source.startsWith('week/')&&w.days.includes(e.day)):undefined;
-}
-
-export function selectWeekStory(s:GameState):Entry|undefined{
-  const w=s.week,log=s.studio?.stories??[];
-  if(!w||w.phase!=='summary'||!s.studio||weekStory(s)||s.company.debutDay==null||
-    s.opening?.flow!=='fixed4'||currentPromise(s)||dueReviews(s).length||
-    s.incidents.some(i=>i.status==='open'&&i.blocking))return;
-  const team=s.members.map(m=>m.id);
-  if(!team.length||team.some(id=>!['T01','T02','T03','T20'].includes(id)))return;
-  const pool:Entry[]=[];
-  for(const def of catalog){
-    const offset=nightDays[def.id];
-    if(offset===undefined||def.id==='W15')continue;
-    const parent=log.find(e=>e.id===def.id);
-    const answer=parent?.answer===undefined?undefined:parent.options?.[parent.answer];
-    if(parent&&(!answer||log.some(e=>e.parent===def.id)))continue;
-    for(const {day,done} of w.routine){
-      if(!w.days.includes(day)||day>=s.day||(s.calendar?weekday(day,s.calendar):day%7)>=5||
-        !unlocked(s,offset,day)||w.incidents.some(i=>i.day===day&&i.major)||
-        log.some(e=>Math.abs(day-e.day)<=limits.cooldownDays)||
-        parent&&(day-parent.day>limits.followDays||day-parent.day<Math.max(1,answer?.delay??0)))continue;
-      const field=assignmentAt(s,day);
-      const action=w.slots.find(r=>r.status==='done'&&r.days.at(-1)===day&&
-        r.grade!=='fail'&&r.grade!=='botch'&&r.target.length===1&&
-        (def.id==='W14'?r.action==='s_promise':r.action==='s_walk'||r.action==='r_talk'));
-      let cast:string[];
-      if(def.approach==='dorm'){
-        if(!team.every(id=>done[id])||!team.some(id=>done[id]!=='P'))continue;
-        cast=team;
-      }else if(def.id==='W05'){
-        if(!field||!['acting','advert'].includes(field.id)||!s.processed.includes('personal:work:'+day))continue;
-        cast=[field.member];
-      }else{
-        if(!action)continue;
-        cast=action.target;
-      }
-      if(!cast.every(id=>team.includes(id))||def.cast?.some(id=>!cast.includes(id))||
-        def.lead&&!cast.includes(def.lead)||parent&&!same(parent.cast,cast))continue;
-      pool.push({id:parent?def.id+'/after':def.id,source:'week/'+day,day,lead:def.lead??def.id,
-        cast:[...cast],title:def.title,body:answer?.later??def.body,parent:parent?.id,
-        options:parent?undefined:def.options});
-      break;
-    }
-  }
-  // 실제로 완료한 개인 촬영·면담은 숙소보다 기회가 적다. 재회는 기한 순이다.
-  const due=(e:Entry)=>log.find(p=>p.id===e.parent)?.day??Number.MAX_SAFE_INTEGER;
-  const dorm=(e:Entry)=>Number(catalog.find(d=>d.id===(e.parent??e.id))?.approach==='dorm');
-  return pool.sort((a,b)=>due(a)-due(b)||dorm(a)-dorm(b)||
-    nightDays[a.parent??a.id]!-nightDays[b.parent??b.id]!)[0];
-}
-export function openWeekStory(s:GameState,id:string,source:string){
-  const e=selectWeekStory(s);
-  if(e?.id!==id||e.source!==source)return;
-  (s.studio!.stories??=[]).push(structuredClone(e));
-  return e;
-}

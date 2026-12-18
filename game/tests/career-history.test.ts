@@ -1,27 +1,25 @@
 import {it,expect} from 'vitest';
 import {act,newTestGame,R,F} from '../src/game';
 import {openReport} from '../src/core/notebook';
-import {openWeek} from '../src/core/week';
 import {concert} from '../src/core/group-level';
 import {careerCalendar} from '../src/core/calendar';
 import {serialize,deserialize} from '../src/core/save';
+// DEC-181: 공백기도 하루 모드다. 그날 밤을 넘기면 결재 · 공연이 함께 열리고, 닫는 순서와 무관하게 한 번만 처리한다.
 for(const extension of [0,28,56]) for(const first of ['ledger','concert']) it(first+' +'+extension,()=>{
  const s=newTestGame(7);
  const debut=83+extension, date=debut+672;
  s.day=date-1;s.company.debutDay=debut;
  s.calendar={comebacks:[],day0Weekday:2};s.mode='offseason';
- openWeek(s,R,F);
- const w=s.week!;w.drawn=[...w.days];
  expect(concert(s,R)).toBeUndefined();
- expect(act.weekRun(s,true)).toBeFalsy();
+ act.endDay(s);
  expect(s.day).toBe(date);expect(openReport(s)?.day).toBe(date);
  expect(concert(s,R)?.day).toBe(careerCalendar(s,R).graduation);
  const a=deserialize(serialize(s));
  if(first==='ledger') act.closeNotebook(a);else act.graduate(a);
- expect(a.day).toBe(date);expect(a.week?.phase).toBe('running');
+ expect(a.day).toBe(date);
  const b=deserialize(serialize(a));
  if(first==='ledger') act.graduate(b);else act.closeNotebook(b);
- expect(b.day).toBe(w.days.at(-1)!+1);expect(b.week?.phase).toBe('summary');
+ expect(b.day).toBe(date);
  expect(b.groupLevel?.graduation?.day).toBe(date);
  expect(concert(b,R)).toBeUndefined();expect(openReport(b)).toBeUndefined();
  const before=serialize(b);act.graduate(b);act.closeNotebook(b);expect(serialize(b)).toBe(before);
@@ -90,16 +88,15 @@ it('1주년은 실제 데뷔일 기준이며 준비 중 첫 연습은 연간 성
  const a=ensureActivity(s,R)!;
  const m=s.members[0]!;
  s.firstTakes={[m.id]:{promotions:[],practice:{day:7,event:'old',minute:300,task:'train_solo'},stage:{day:112,event:'debut',minute:780,task:'act_showcase'}}};
- s.day=445;s.mode='offseason';openWeek(s,R,F);s.week!.drawn=[...s.week!.days];
- const end=s.week!.days.at(-1)!;
- act.weekRun(s,true);
+ s.day=445;s.mode='offseason';
+ act.endDay(s);act.endDay(s);
  expect(s.day).toBe(447);expect(annualDue(s)).toBe(true);
  expect(s.annual!.firsts.map(p=>p.day)).toEqual([112]);
  expect(s.annual!.best).toBeNull();expect(s.annual!.prizes).toEqual([]);
  expect(a.debutFans).toBeDefined();
  const loaded=deserialize(serialize(s));
  act.closeNotebook(loaded);act.finishYear(loaded);
- expect(loaded.day).toBe(end+1);
+ expect(loaded.day).toBe(447);expect(annualDue(loaded)).toBe(false);
  const done=serialize(loaded);act.finishYear(loaded);expect(serialize(loaded)).toBe(done);
 });
 
@@ -115,14 +112,13 @@ for(const memory of ['yes','no',undefined] as const)for(const level of [28000,28
    const s=cast();s.company.debutDay=83;s.day=755;
    s.groupLevel={turns:280,closed:754,bonus:level-28000,pending:0};
    s.firstWeek08={practiceAnswer:memory,personal:[]};
-   s.calendar={comebacks:[],day0Weekday:2};s.mode='offseason';openWeek(s,R,F);
-   const w=s.week!;w.drawn=[...w.days];act.weekRun(s,true);
+   s.calendar={comebacks:[],day0Weekday:2};s.mode='offseason';
    act.graduate(s,true);
    expect(s.encoreOpen).toBe(true);expect(s.day).toBe(755);
    const loaded=deserialize(serialize(s));
    expect(bookmark(loaded)).toMatchObject({memory:memory??'unknown',venue:level===28000?'small':'large'});
    act.leaveEncore(loaded);
-   expect(loaded.day).toBe(w.days.at(-1)!+1);
+   expect(loaded.day).toBe(755);expect(loaded.encoreOpen).toBeUndefined();
    const done=serialize(loaded);act.graduate(loaded,true);act.leaveEncore(loaded);
    expect(serialize(loaded)).toBe(done);
  });

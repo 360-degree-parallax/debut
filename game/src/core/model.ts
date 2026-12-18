@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 17; // 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 18; // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(DEC-181, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -186,46 +186,6 @@ export interface IdolTrack {
 /** 활동 한 번: 날 · 등급 점수(대성공 3 · 성공 2 · 실패 1 · 대실패 0) · 그 판정의 기대 점수. */
 export interface IdolAct { d: number; g: number; x: number }
 
-/** 공백기 한 주(DEC-059). 계획 → 실행(날짜 순서로 하루씩) → 주말 묶음. 엔진은 week.ts. */
-export type RoutinePreset = 'recover' | 'balance' | 'focus';
-export type ActionBranch = 'personal' | 'social' | 'romance' | 'company';
-export interface WeekSlot {
-  uid: string;
-  action: string; // data/offseason.json actions id
-  target: string[]; // 멤버 id 0~2
-  days: number[]; // 배정된 날짜(2칸 행동은 2일, 결과는 마지막 날 한 번)
-  status: 'planned' | 'done' | 'cancelled';
-  grade: Grade | null;
-}
-export interface OffIncident {
-  uid: string;
-  id: string; // data/offseason.json incidents id
-  members: string[];
-  day: number;
-  major: boolean;
-  status: 'open' | 'done' | 'auto';
-  chosen: string | null;
-}
-export interface WeekSection { key: string; title: string; lines: string[] }
-export interface WeekState {
-  start: number; // 그 주 월요일(게임 날짜)
-  days: number[]; // 이번 주 공백기 날짜(부분 주면 일부)
-  budget: number; // 매니저 행동 칸
-  dutyRequired: boolean; // 회사 1칸 의무
-  dutyExcused: boolean; // 사건 대응으로 회사 일정이 취소됨(불가항력)
-  preset: RoutinePreset;
-  mix: Record<SkillId, number>; // 연습 비중 %(10 단위, 합 100)
-  slots: WeekSlot[];
-  seq: number;
-  phase: 'plan' | 'running' | 'paused' | 'summary';
-  drawn: number[]; // 사건 추첨을 마친 날짜
-  incidents: OffIncident[];
-  pending: string | null; // 답을 기다리는 중요 사건 uid
-  routine: { day: number; done: Record<string, 'P' | 'R' | 'r'> }[]; // r = 체력이 낮아 연습 대신 휴식
-  before: { skills: Record<string, Record<SkillId, number>>; stamina: Record<string, number>; mental: Record<string, number>; trust: number } | null;
-  summary: WeekSection[] | null;
-}
-
 /** 월말 노트북(con-05-opening §4). 엔진은 notebook.ts. 새 칸은 모두 선택(저장 4판, 3판도 그대로 읽힘). */
 export type CeoStyle = '실리' | '인정' | '명분'; // DEC-058, 숨김
 export type ReportLineKey = 'money' | 'people' | 'face'; // 돈 · 사람 · 체면(§15-1)
@@ -347,7 +307,6 @@ export interface GameState {
   queue: TaskOrder[];
   running: { order: TaskOrder; startedAt: number; endsAt: number } | null;
   incidents: Incident[];
-  week: WeekState | null; // 공백기 주간 모드일 때만(활동기 null)
   idol: Record<string, IdolTrack>; // 멤버 id → 유형 추적
   cooldown: Record<string, number>; // 사건 id:대상 → 다시 열릴 수 있는 날
   results: ResultCard[];

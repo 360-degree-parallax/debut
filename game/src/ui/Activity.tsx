@@ -33,13 +33,6 @@ export function ActivityHead({ s }: { s: GameState }) {
   );
 }
 
-/** 컴백까지 남은 날 한 줄(공백 주 계획). 날짜 당기기 · 미루기 제안은 없앰(DEC-113). */
-export function ComebackPlan({ s }: { s: GameState }) {
-  const v = activityView(s, R, F);
-  if (!v || v.phase === 'live' || v.comebackIn === null) return null;
-  return <div class="act-plan"><p class="act-plan-line">{v.line}</p></div>;
-}
-
 /** 수첩 멤버 카드 밑: 세 겹(공개 이미지 · 실제 · 팬덤 이미지) 글 세 줄. */
 export function MemberLayers({ s, id }: { s: GameState; id: string }) {
   const l = memberLayers(s, id);

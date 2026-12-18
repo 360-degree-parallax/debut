@@ -575,78 +575,7 @@
         "activeDays": 28
       },
       "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 하루 모드, 나머지 = 주간 모드. 주는 월~일(DEC-059 확정은 '공백기 = 주 단위'뿐)"
-    },
-    "routinePresets": {
-      "value": {
-        "recover": {
-          "practice": 2,
-          "pattern": "RPRRPRR"
-        },
-        "balance": {
-          "practice": 4,
-          "pattern": "PPRPPRR"
-        },
-        "focus": {
-          "practice": 5,
-          "pattern": "PPPRPPR"
-        }
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-1 프리셋 회복 2/5 · 균형 4/3 · 집중 5/2. 요일 배치(pattern, 월~일, P 연습 · R 휴식)는 게임 가안"
-    },
-    "practiceMix": {
-      "value": {
-        "vocal": 30,
-        "dance": 20,
-        "rap": 10,
-        "stage": 10,
-        "variety": 10,
-        "allure": 10,
-        "comm": 10
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-1 4축 30/30/20/20을 7축(DEC-074)으로 넓힌 게임 가안. 합 100, 10% 단위 · DEC-126 (2026-12-12) 시뮬 조정: vocal 20 → 30, stage 20 → 10, 한 축도 30 이상이 없어 OFF-EVT-11(gapMax 5)이 못 터지던 것(합 100 유지)"
-    },
-    "practice": {
-      "value": {
-        "slotsPerDay": 0.25,
-        "stamina": -5,
-        "minStamina": 25,
-        "staminaRef": 50
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-2 — 연습 1일 = growthAmount(basePerSlot 4) × 0.25 = 기초량 1 × 비중 × 상태효율. 상태효율 = min(1, 체력/50). 의욕은 growth.motivationFactor가 growthAmount 안에서 곱함(2026-12-11 합칠 때 두 번 곱하던 것 고침). 체력 25 미만은 연습 대신 휴식, 연습일 체력 -5"
-    },
-    "rest": {
-      "value": {
-        "stamina": 12,
-        "mentalPerDay": 1,
-        "mentalWeekCap": 5
-      },
-      "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 — 휴식 1일 체력 +9 → +12(숙소에서 쉬게 하기 hand.json rest_dorm도 같이). 08-spec/systems/con-05-offseason-rules.md §10-2 휴식 1일 체력 +9 · 주말 멘탈 +1/휴식일, 주간 기본 기여 최대 +5"
-    },
-    "managerSlots": {
-      "value": {
-        "slots": 4,
-        "dutyMinDays": 4,
-        "dutyPenalty": -2
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §11-1 매니저 개인 기력 폐지(2026-12-17)로 기본 4칸 고정(옛 표: 기력 0~24 2칸 · 25~49 3칸 · 50 이상 4칸. 5칸 조건은 아직 안 넣음). 부분 주 ceil(칸 × 공백기 일수/7). 공백기 4일 이상인 주는 회사 1칸 의무, 어기면 신임 -2"
-    },
-    "incidents": {
-      "value": {
-        "perWeek": {
-          "normal": 1,
-          "major": 1
-        },
-        "sameTargetDays": 28,
-        "rateScale": 1
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §13 주당 일반 1 · 중요 1 상한 · 같은 대상 28일 재발 금지. 확률은 data/offseason.json p(B-05 검증 전 가안), rateScale은 시험용 배율"
+      "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 활동기(컴백 준비 · 활동), 나머지 = 공백기. 주는 월~일. DEC-181(2026-12-18): 두 구간 모두 하루 모드 주간표(평일 3블록 · 주말 2일)로 돌고, 이 값은 공백기 · 활동기 구분(데뷔 뒤 공백기 주말 = 매니저 개인 일정, 선연락 몫 등)에만 씀"
     }
   },
   "opening": {
@@ -1508,6 +1437,11 @@
   },
   "chat": {
     "_about": "LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, con-05-chat.md). 엔진은 src/core/chat.ts, 글은 data/chat.json. 값은 모두 가안",
+    "offseasonQuotaBonus": {
+      "value": 2,
+      "status": "가안",
+      "source": "DEC-181(2026-12-18 사용자: 공백기에 다른 멤버들이 먼저 연락하는 건 공백기에 좀 더 넣어 주기) — 데뷔 뒤 공백기 날은 하루 선연락 몫(quota)에 +2. 한 사람 하루 최대(perPerson)는 그대로"
+    },
     "quota": {
       "value": [
         4,

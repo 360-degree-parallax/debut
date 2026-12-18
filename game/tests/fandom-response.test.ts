@@ -7,7 +7,7 @@ import { completeAssignment, currentField } from '../src/core/personal-settlemen
 import { feedView, officialLeft } from '../src/core/feed';
 import { actions, currentResponse, dismissResponse, respond } from '../src/core/fandom-response';
 import { serialize, deserialize } from '../src/core/save';
-import { openWeek } from '../src/core/week';
+import { needsChoice } from '../src/core/week-auto';
 import { pairKey } from '../src/core/model';
 import copy from '../data/fandom-response.json';
 
@@ -87,14 +87,14 @@ it('실제 광고 흥행부터 논쟁, 대응까지',()=>{
   for(;s.day<34;s.day++) completeAssignment(s);
   expect(currentResponse(s)?.ask).toBe(copy.topics.advert.ask.T01);
 });
-it('주간 중단 및 같은 날 현장 우선순위 · 저장 후 이어서 진행',()=>{
+it('공백기 하루 모드 · 대응에서 멈추고 같은 날 현장이 그다음, 저장 후 이어서 진행',()=>{
   const s=setup('T02','acting');
   s.processed=['personal:fandom:29:acting:T02:split','personal:book:1:T01','personal:date:1:3'];
   s.day=28;
-  s.mode='offseason';
-  openWeek(s,R,F);
-  act.weekRun(s,true);
+  s.mode='offseason'; // DEC-181: 공백기도 하루 모드. 평일 자동 진행은 needsChoice에서 멈춘다
+  for(let i=0;i<9&&!currentResponse(s);i++)act.endDay(s);
   expect(s.day).toBe(30);
+  expect(needsChoice(s)).not.toBe(''); // 평일 자동 진행은 여기서 멈춘다
   const key=currentResponse(s)!.key;
   expect(respond(s,key,'team')).toBe(true);
   const back=deserialize(serialize(s));
@@ -103,17 +103,17 @@ it('주간 중단 및 같은 날 현장 우선순위 · 저장 후 이어서 진
   expect(back.day).toBe(30);
   expect(currentField(back)?.job.id).toBe('advert');
 });
-it('주간 실행이 대응을 기다린 뒤 주간 결산까지 진행',()=>{
+it('공백기 하루 모드 · 대응을 고르기 전에는 닫아도 멈춘 채로 둔다',()=>{
   const s=setup('T03','lyrics');
   s.day=28;
-  s.mode='offseason';
-  openWeek(s,R,F);
-  act.weekRun(s,true);
+  s.mode='offseason'; // DEC-181
+  for(let i=0;i<9&&!currentResponse(s);i++)act.endDay(s);
   expect(s.day).toBe(34);
+  expect(needsChoice(s)).not.toBe('');
   const key=currentResponse(s)!.key;
   act.responseDone(s,key);
-  expect(s.day).toBe(34);
+  expect(currentResponse(s)?.key).toBe(key);
   respond(s,key,'protect');
   act.responseDone(s,key);
-  expect(s.week?.phase).toBe('summary');
+  expect(currentResponse(s)).toBeUndefined();
 });

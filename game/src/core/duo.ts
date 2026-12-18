@@ -34,26 +34,6 @@ export function planDuo(s:GameState,jobs:Job[],R:Rules){
   return chooseDuo(s,jobs.map(location),R);
 }
 
-// 주간 루틴은 업무를 만든 것으로 기록하지 않는다. 연습한 날은 자체 촬영·편집,
-// 쉬는 날은 장보기·귀가 장면이 가능하다. 일정으로 빠진 멤버가 있으면 보류한다.
-export function routineDuo(s:GameState,R:Rules){
-  const w=s.week,row=w?.routine.at(-1);
-  if(s.company.debutDay==null||!w||w.phase!=='running'||row?.day!==s.day||
-    w.incidents.some(i=>i.day===s.day&&i.major)||
-    !s.members.every(m=>row.done[m.id]&&row.done[m.id]!=='r'))return;
-  const training=s.members.every(m=>row.done[m.id]==='P');
-  const events=new Set(s.duo?.filter(e=>w.days.includes(e.day)).map(e=>e.event));
-  if(events.size>=R.duo.trainingWeekly)return;
-  const pick=chooseDuo(s,[training?['practice','photo','field','drive','lounge']:['outing']],R);
-  if(!pick)return;
-  const id='week/duo/'+s.day+'/'+pick.scene.id;
-  const ev:GameEvent={id,kind:'duo',day:s.day,minute:s.minute,deltas:[],contacts:[],memories:[]};
-  if(!s.processed.includes(id)){
-    recordSet(s,pick.scene,ev,R);
-    return ev;
-  }
-}
-
 function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   const log=s.duo??[];
   const full=cast.every(id=>s.members.some(m=>m.id===id));

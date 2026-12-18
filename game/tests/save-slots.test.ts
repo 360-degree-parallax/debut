@@ -93,8 +93,6 @@ describe('06 saveMeta · resumePoint', () => {
   });
   it('위에서부터 첫 번째로 맞는 칸', () => {
     const s = game(2);
-    s.week = { phase: 'plan' } as any;
-    expect(resumePoint(s)).toEqual({ kind: 'week', phase: 'plan' });
     (s as any).activity = { ranks: [{ seen: false }], records: [], awards: [] };
     expect(resumePoint(s)).toEqual({ kind: 'pending', what: 'rank' });
     s.team = { roles: {}, set: true, roleOpen: false, setDay: 0, meeting: { step: 'concept' } as any, plans: [], subTold: [] };
@@ -116,7 +114,7 @@ describe('06 saveMeta · resumePoint', () => {
   });
   it('슬롯 왕복 뒤에도 같은 열 곳', () => {
     const { db } = fake();
-    const s = game(2); s.week = { phase: 'summary' } as any;
+    const s = game(2);
     const st = slotStore(() => db); st.write(1, s);
     expect(resumePoint(st.read(1).state!)).toEqual(resumePoint(s));
   });

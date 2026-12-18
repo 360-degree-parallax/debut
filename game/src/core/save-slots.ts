@@ -23,7 +23,6 @@ export type ResumePoint =
   | { kind: 'oneSong'; page: number }
   | { kind: 'meeting'; step: string }
   | { kind: 'pending'; what: 'rank' | 'settle' | 'award' }
-  | { kind: 'week'; phase: string }
   | { kind: 'day'; phase: string };
 
 /** 불러온 뒤 다시 열 곳. 위에서부터 첫 번째로 맞는 것(첫 주 책갈피 → 한 곡 책갈피 → 회의 → 안 본 결과 → 주간 → 그날 단계). */
@@ -35,7 +34,6 @@ export function resumePoint(s: GameState): ResumePoint {
   if (step && step !== 'done') return { kind: 'meeting', step };
   const pend = pendingActivity(s);
   if (pend) return { kind: 'pending', what: pend.kind };
-  if (s.week) return { kind: 'week', phase: s.week.phase };
   return { kind: 'day', phase: s.phase };
 }
 

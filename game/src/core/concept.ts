@@ -41,7 +41,7 @@ function apply(st: GameState, id: string, deltas: Delta[], R: Rules) {
 // ── 열기 ─────────────────────────────────────────────
 /** 열어야 하나: 창업 판 · 데뷔 뒤 컴백 준비(하루 모드) · 이번 컴백 콘셉트를 아직 안 정함 · 다른 회의가 안 열림. */
 export function conceptDue(st: GameState, R: Rules): boolean {
-  if (!st.opening || typeof st.company.debutDay !== 'number' || !st.members.length || st.mode !== 'active' || st.week) return false;
+  if (!st.opening || typeof st.company.debutDay !== 'number' || !st.members.length || st.mode !== 'active') return false;
   if (st.team?.meeting || st.team?.roleOpen) return false;
   const a = ensureActivity(st, R);
   if (!a || a.phase !== 'prep' || a.comeback === null) return false;

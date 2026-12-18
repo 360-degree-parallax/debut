@@ -105,7 +105,6 @@ const WeekBook = lazyComp(() => import('./Opening').then((m) => m.WeekBook));
 const TutPlay = lazyComp(() => import('./TutScene').then((m) => m.TutPlay));
 const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek));
 const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
-const Week = lazyComp(() => import('./Week').then((m) => m.Week));
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
@@ -411,7 +410,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
   const field = currentField(s);
   const response = currentResponse(s);
-  const showAppointments = tab==='today' || s.week?.phase==='running';
+  const showAppointments = tab==='today';
   const promise = showAppointments ? currentPromise(s) : undefined;
   const repair = showAppointments && !promise ? currentRepair(s) : undefined;
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
@@ -470,8 +469,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
-        <Keep active={tab === 'today'} kind={s.week ? 'week' : 'today'}>
-        {s.week ? <Week s={s} run={run} /> : <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />}
+        <Keep active={tab === 'today'} kind="today">
+        <Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} />
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane resourceFrom={resourceFrom} leaveResources={leaveResources} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
