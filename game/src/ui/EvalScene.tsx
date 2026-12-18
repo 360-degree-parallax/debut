@@ -36,7 +36,7 @@ export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const scene = 'scene/ceo-office.webp';
   // 2026-12-18 플레이 검수: 월말 평가에는 인기 기준이 안 보여 데뷔 평가에서야 인기가 모자란 걸 알았음. 데뷔 전 월말 평가면 다음 데뷔 평가 인기를, 모자라면 올리는 길을 한 줄로
   const later = e && !e.debut && s.company.debutDay == null ? stageNeed(s, R) : null;
-  const how = (later && !later.pass) || (e?.debut && e.stage && !e.stage.pass) ? PRESSURE_TEXT.evalStage.how : '';
+  const how = (later && !later.pass) || (e?.debut && e.stage && !e.stage.pass) ? PRESSURE_TEXT.evalStage.how ?? '' : '';
   return (
     <VnStage state={s}
       attrs={e && !e.debut ? {"data-monthly":String(e.step)} : undefined}
