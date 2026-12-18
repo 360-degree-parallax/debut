@@ -5,7 +5,7 @@ import { absNow, arrived, roomName } from '../core/chat';
 import { RECORD_PHOTO } from '../core/first-takes';
 import { acquire, GROUP_SHOT, restorePractice } from '../core/gallery';
 import { BOND, bondShots, CHAIN_MEMBERS } from '../core/bond-scenes';
-import { bondPath, PRACTICE_GROUP_VN_ART, storyPath } from './StoryArt';
+import { bondPath, PRACTICE_GROUP_VN_ART } from './StoryArt';
 import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
 import { photos } from './link-frames';
@@ -97,8 +97,7 @@ export function galleryItems(st: GameState, f: GalleryFilter = { kind: 'all' }):
 
 export function homePhoto(s:GameState){
   const chosen=Object.keys(s.gallery??{}).find(id=>s.gallery?.[id]?.home&&BY_ID.has(id));
-  const photo=BY_ID.get(chosen??GROUP_SHOT)!;
-  return photo.id===GROUP_SHOT?{...photo,image:storyPath('w1-10')}:photo;
+  return BY_ID.get(chosen??GROUP_SHOT)!;
 }
 export function setHomePhoto(s:GameState,id:string){
   const entry=s.gallery?.[id];

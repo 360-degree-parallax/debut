@@ -61,7 +61,7 @@ export function evaluationCut(ids:string[],debut:boolean,pass:boolean,clearPass:
   if(debut)return pass?undefined:'delay';
   return pass?(clearPass?'monthly-great':'monthly-pass'):'monthly-retry';
 }
-// DAY 3 재촬영과 사진첩에만 쓰는 가로 원화. HOME은 기존 정사각 컷을 쓴다.
+// DAY 3 재촬영, 첫 합동 연습 사진첩, HOME에서 공유하는 승인 원화.
 export const PRACTICE_GROUP_VN_ART=storyPath('w1-10-vn');
 export const lineupArt=(ids:string[],key:'w1-10'|'w1-11'|'debut')=>
   firstTeam(ids)?(key==='w1-10'?PRACTICE_GROUP_VN_ART:storyPath(key)):undefined;

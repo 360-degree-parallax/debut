@@ -20,7 +20,7 @@ it('네 명 합동 연습부터 단체 사진을 한 번 소장하고, 선택은
   expect(collectPractice(s,'practice_group',3)).toBe(false);
   expect(galleryItems(s,{kind:'group'})[0]).toMatchObject({id:GROUP_SHOT,at:2,image:'art/story/w1-10-vn.webp'});
   expect(setHomePhoto(s,GROUP_SHOT)).toBe(true);
-  expect(homePhoto(s).image).toBe('art/story/w1-10.webp');
+  expect(homePhoto(s).image).toBe('art/story/w1-10-vn.webp');
   acquire(s,'record:T01',4);
   toggleHeart(s,GROUP_SHOT);
   expect(setHomePhoto(s,'record:T01')).toBe(true);
@@ -28,7 +28,7 @@ it('네 명 합동 연습부터 단체 사진을 한 번 소장하고, 선택은
   acquire(back,'live:T20',5);
   expect(homePhoto(back).id).toBe('record:T01');
   expect(back.gallery?.[GROUP_SHOT]?.heart).toBe(true);
-  expect(homePhoto(team())).toMatchObject({id:GROUP_SHOT,image:'art/story/w1-10.webp'});
+  expect(homePhoto(team())).toMatchObject({id:GROUP_SHOT,image:'art/story/w1-10-vn.webp'});
 });
 it('기존 첫 연습 기록이 있을 때만 복구',()=>{
   const s=team();

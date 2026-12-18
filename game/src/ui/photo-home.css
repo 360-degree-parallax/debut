@@ -5,7 +5,7 @@
 }
 .wrap.app .home-a .photo-home{
   position:relative;flex:1;min-height:0;overflow:hidden;container-type:size;
-  background:linear-gradient(90deg,#17102655,transparent 52%),linear-gradient(transparent 50%,#18152e88),var(--ph-art) center 42%/cover;
+  background:linear-gradient(90deg,#17102655,transparent 52%),linear-gradient(transparent 50%,#18152e88),var(--ph-art) center var(--ph-y,42%)/cover;
   color:var(--fl-plum);font-family:var(--font-ko);
   --glass:linear-gradient(115deg,#fff6fff5,#f1effff2 58%,#e4fafff2);
   --shadow:0 4px 18px #48247622;
