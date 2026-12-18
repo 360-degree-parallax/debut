@@ -16,6 +16,7 @@ const D = dataJson as unknown as {
   ui: Record<string, string>;
   stamp: Record<ReportStamp, string>;
   carryHead: string;
+  moneyBudget: Record<TopicTone, string>;
   topics: Record<TopicKind, TopicText>;
   memo: Record<ReportStamp | 'found', string[]>;
 };
@@ -48,7 +49,9 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
   // 늘 있는 것
   const always: TopicCand[] = [];
   const m = line('money'), p = line('people'), f = line('face');
-  always.push(mk('money', toneOf(m?.score ?? 0), m?.text ?? null));
+  const money = mk('money', toneOf(m?.score ?? 0), m?.text ?? null);
+  if (!isDebuted(st)) money.budget = true; // 데뷔 전 돈 점수는 고정비 예산 기준(notebook.ts ceoLines) → 글도 예산 기준
+  always.push(money);
   always.push(mk('practice', (L.out['레슨'] ?? 0) > 0 ? 'good' : 'flat'));
   always.push(mk('member', toneOf(p?.score ?? 0)));
   if (isDebuted(st)) always.push(mk('fan', toneOf(f?.score ?? 0), f?.text ?? null));
@@ -74,11 +77,15 @@ export function checkSpinFound(st: GameState, R: Rules, month: number): TopicKin
 
 export type SubmitResult = { ok: true; stamp: ReportStamp } | { ok: false; error: string };
 
-/** 고른 꼭지를 올린다. 정확히 count개 · 서로 다른 후보 · 포장은 포장할 수 있는 꼭지만. */
+/** 보류 · 반려를 받은 보고서는 한 번 더 고쳐 올릴 수 있다(2026-12-18 사용자 확인). 두 번째 도장이 마지막. */
+export const canResubmit = (rep: MonthReport): boolean => !!rep.submit && rep.submit.stamp !== 'ok' && !rep.submit.retried;
+
+/** 고른 꼭지를 올린다. 정확히 count개 · 서로 다른 후보 · 포장은 포장할 수 있는 꼭지만. 보류 · 반려 뒤엔 한 번 다시 올림. */
 export function submitReport(st: GameState, R: Rules, picks: ReportPick[]): SubmitResult {
   const rep = st.reports?.find((r) => !r.closed);
   if (!rep?.topics) return { ok: false, error: 'no-report' };
-  if (rep.submit) return { ok: false, error: 'already' };
+  if (rep.submit && !canResubmit(rep)) return { ok: false, error: 'already' };
+  const retry = !!rep.submit;
   const P = R.notebook.reportPick, S = R.notebook.reportSpin, C = R.notebook.reportScore;
   if (picks.length !== P.count) return { ok: false, error: 'count' };
   if (new Set(picks.map((x) => x.kind)).size !== picks.length) return { ok: false, error: 'dup' };
@@ -95,9 +102,12 @@ export function submitReport(st: GameState, R: Rules, picks: ReportPick[]): Subm
   const found = rep.carry?.found.length ? rep.carry.found : [];
   let stamp: ReportStamp = total >= C.stampOk ? 'ok' : total <= C.stampNo ? 'no' : 'hold';
   if (found.length && S.foundCapHold && stamp === 'ok') stamp = 'hold';
-  const memo = pick(found.length ? D.memo.found : D.memo[stamp], `memo:${rep.month}:${rep.day}:${stamp}:${found.length}`);
-  if (spun && S.nowTrust) applyEvent(st, { id: `m${rep.month}:spinnow`, day: st.day, minute: st.minute, kind: 'ceo_report', deltas: [{ kind: 'company', key: 'trust', by: S.nowTrust * spun }], contacts: [], memories: [] }, R);
-  rep.submit = { picks: picks.map((x) => ({ kind: x.kind, way: x.way })), stamp, memo };
+  const memo = pick(found.length ? D.memo.found : D.memo[stamp], `memo:${rep.month}:${rep.day}:${stamp}:${found.length}${retry ? ':re' : ''}`);
+  // 포장 신임은 마지막에 낸 보고서 기준: 다시 올리면 첫 보고서의 포장 몫을 빼고 새로 셈
+  const before = retry ? rep.submit!.picks.filter((x) => x.way === 'spin').length : 0;
+  const by = S.nowTrust * (spun - before);
+  if (by) applyEvent(st, { id: `m${rep.month}:spinnow${retry ? ':re' : ''}`, day: st.day, minute: st.minute, kind: 'ceo_report', deltas: [{ kind: 'company', key: 'trust', by }], contacts: [], memories: [] }, R);
+  rep.submit = { picks: picks.map((x) => ({ kind: x.kind, way: x.way })), stamp, memo, ...(retry ? { retried: true } : {}) };
   return { ok: true, stamp };
 }
 
@@ -132,19 +142,20 @@ export interface ReportView {
   topics: TopicView[];
   count: number;
   carryHead: string | null; // 지난달 포장이 들통났을 때만
-  submitted: null | { stamp: ReportStamp; stampLabel: string; memo: string; lines: { kind: TopicKind; name: string; text: string; way: ReportWay }[] };
+  submitted: null | { stamp: ReportStamp; stampLabel: string; memo: string; canRetry: boolean; picks: ReportPick[]; lines: { kind: TopicKind; name: string; text: string; way: ReportWay }[] };
 }
-const textOf = (c: TopicCand, way: ReportWay) => (way === 'spin' && c.spinnable ? D.topics[c.kind].spin : D.topics[c.kind][c.tone]);
+const plainText = (c: TopicCand) => (c.kind === 'money' && c.budget ? D.moneyBudget[c.tone] : D.topics[c.kind][c.tone]);
+const textOf = (c: TopicCand, way: ReportWay) => (way === 'spin' && c.spinnable ? D.topics[c.kind].spin : plainText(c));
 
 export function reportView(rep: MonthReport, R: Rules): ReportView | null {
   if (!rep.topics) return null;
-  const topics = rep.topics.map((c) => ({ kind: c.kind, name: D.topics[c.kind].name, text: D.topics[c.kind][c.tone], spinText: textOf(c, 'spin'), spinnable: c.spinnable, fact: c.fact }));
+  const topics = rep.topics.map((c) => ({ kind: c.kind, name: D.topics[c.kind].name, text: plainText(c), spinText: textOf(c, 'spin'), spinnable: c.spinnable, fact: c.fact }));
   const sub = rep.submit;
   return {
     topics, count: R.notebook.reportPick.count,
     carryHead: rep.carry?.found.length ? D.carryHead : null,
     submitted: sub ? {
-      stamp: sub.stamp, stampLabel: D.stamp[sub.stamp], memo: sub.memo,
+      stamp: sub.stamp, stampLabel: D.stamp[sub.stamp], memo: sub.memo, canRetry: canResubmit(rep), picks: sub.picks.map((x) => ({ ...x })),
       lines: sub.picks.map((pk) => { const c = rep.topics!.find((t) => t.kind === pk.kind)!; return { kind: pk.kind, name: D.topics[pk.kind].name, text: textOf(c, pk.way), way: pk.way }; }),
     } : null,
   };

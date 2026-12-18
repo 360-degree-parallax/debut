@@ -264,7 +264,7 @@ function ceoLines(st: GameState, R: Rules, book: MonthReport['book'], L: NonNull
   const f1 = (v: number) => { const r = Math.round(v * 10) / 10; return r === 0 ? '그대로' : `${r > 0 ? '+' : '−'}${Math.abs(r)}`; };
   const mood = avg >= C.peopleHigh ? '다들 버틸 만하다.' : avg < C.peopleLow ? '다들 지쳐 있다.' : '그럭저럭 버틴다.';
   return [
-    { key: 'money', title: NB.lineTitle.money, text: `잔고 ${won(book.end)} · 이달 ${won(net, true)}`, score: money },
+    { key: 'money', title: NB.lineTitle.money, text: `잔고 ${won(book.end)} · 이달 ${won(net, true)}` + (budget ? ` · 예산 ${won(budget, true)}` : ''), score: money },
     { key: 'people', title: NB.lineTitle.people, text: mood + (danger ? ' 한 명은 많이 위태롭다.' : ''), score: people },
     { key: 'face', title: NB.lineTitle.face, text: `인기 ${f1(dp)} · 팬덤 ${f1(df)} · 여론 ${f1(dop)}`, score: face },
   ];

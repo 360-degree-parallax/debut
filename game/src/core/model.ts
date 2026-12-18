@@ -270,10 +270,12 @@ export interface MonthReport {
 export type TopicKind = 'money' | 'practice' | 'member' | 'fan' | 'incident' | 'activity' | 'goal' | 'growth';
 export type TopicTone = 'good' | 'flat' | 'bad';
 export type ReportWay = 'plain' | 'spin'; // 있는 그대로 · 좋게 포장
-export interface TopicCand { kind: TopicKind; tone: TopicTone; spinnable: boolean; fact: string | null }
+/** budget: 돈 꼭지를 예산(데뷔 전 고정비) 기준으로 판정했나 — 글도 예산 기준(moneyBudget)으로 */
+export interface TopicCand { kind: TopicKind; tone: TopicTone; spinnable: boolean; fact: string | null; budget?: boolean }
 export interface ReportPick { kind: TopicKind; way: ReportWay }
 export type ReportStamp = 'ok' | 'hold' | 'no';
-export interface ReportSubmit { picks: ReportPick[]; stamp: ReportStamp; memo: string; checked?: boolean }
+/** retried: 보류 · 반려 뒤 한 번 고쳐 올린 보고서(이 도장이 마지막) */
+export interface ReportSubmit { picks: ReportPick[]; stamp: ReportStamp; memo: string; checked?: boolean; retried?: boolean }
 export interface ReportCarry { found: TopicKind[] }
 /** 멤버 손익(두 주머니 중 멤버 쪽, §15-2). pnl 음수 = 못 갚은 돈. fuse = 덮은 횟수(뇌관). */
 export interface SettleTrack { pnl: number; months: number; minus: number; black: boolean; fuse: number }
