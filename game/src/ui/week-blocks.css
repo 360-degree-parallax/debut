@@ -168,8 +168,8 @@
 }
 
 @media (orientation:landscape) and (max-height:560px){
- .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead{min-height:36px;height:36px;padding-inline:0}
- .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead .pickback{min-height:36px;height:36px}
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead{min-height:44px;height:44px;padding-inline:0}
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead .pickback{min-height:44px;min-width:44px;height:44px}
  .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead h2{font-size:16px}
  .wrap.app .studio .wb-overview{gap:4px;padding:6px}
  .wb-overview .wb-cards{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -221,8 +221,8 @@
  .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs button{flex-direction:row;gap:3px;padding:0;min-height:34px;font-size:11px}
  .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs button :is(.bd,.bn){position:static}
  .wrap.app.tab-today:has(.studio>.wb)>nav.mtabs .mt-ico{width:14px;height:14px;margin:0}
- .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)> .pickhead,
- .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb)>.pickhead .pickback{min-height:30px;height:30px}
+ .wrap.app .hm-detail-body:has(>.studio>.wb-overview){padding-block:0}
+ .wrap.app .studio .wb-overview{gap:2px;padding-block:3px}
  .wb-overview .wb-head{grid-template-columns:max-content minmax(0,1fr) auto;column-gap:4px}
  .wb-overview .wb-head .wb-ghost{grid-column:3;grid-row:1}
  .wb-overview .wb-head .wb-notice{grid-column:2;grid-row:1;white-space:normal}
