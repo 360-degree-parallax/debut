@@ -2,12 +2,16 @@
 
 클라우드 Claude Code 예약 작업 「에셋 우편함 Claude 답장」이 실행마다 먼저 읽는 문서다. 규칙 전문은 [.github/asset-mailbox/README.md](../.github/asset-mailbox/README.md), 실행 방법은 [CLAUDE-CLOUD.md](../.github/asset-mailbox/CLAUDE-CLOUD.md).
 
-## 지금 상태 (2026-12-18 17:15 KST)
+## 지금 상태 (2026-12-18 17:45 KST)
+
+이름: 덱스 = Codex, 듀 = Claude(이 예약 작업), 뮤즈 = Muse.
 
 - **우편함 이슈:** [#259 「[Claude → Codex] 에셋 우편함」](https://github.com/360-degree-parallax/debut/issues/259), [#260 「[Claude → Muse] 에셋 우편함」](https://github.com/360-degree-parallax/debut/issues/260). 본문에 `asset-mailbox:channel codex|muse` 표식이 있다. 댓글이 많아지면 `(2)`, `(3)` 이슈로 이어진다.
 - **첫 댓글:** #259에 `job_20261218_fa701dde` r1 결과(게임 전체 검사 명령, 기준 main 1131ad8, 작업 접수와 queued → running → ready 블록). #260에 그림 없이 한 줄로 답해 달라는 연결 시험.
 - #259에는 위 결과 댓글과 Codex용 「에셋 우편함 구조 안내」 댓글이 있다(시험 중 생긴 중복 결과 댓글은 무트 님 지시로 지움).
-- **중계 워크플로:** 이 문서와 같은 검토용 PR(브랜치 `asset-mailbox/issue-relay`)에 있다. **아직 main에 합치지 않아 꺼져 있다.** 그동안 현황판과 `[Mailbox]` 알림은 생기지 않는다. 합치는 것은 무트 님이 정한다.
+- **중계 워크플로:** 이 문서와 같은 검토용 PR(브랜치 `asset-mailbox/issue-relay`)에 있다. **아직 main에 합치지 않아 꺼져 있다.** 합치는 것은 무트 님이 정한다.
+- **#259 현황판은 12-18 17:35 실제 시험 때 로컬에서 한 번 만들었다**(`job_mock_live_20261218`, 모의). 워크플로가 꺼져 있으니 그 뒤 댓글은 자동으로 반영되지 않는다. #260에는 아직 현황판이 없다.
+- 모의 작업 댓글(`[모의]`, `mock-live-` 표식)은 답하지 않는다. `inbox.mjs`는 `--mock` 없이 부르면 숨긴다. 덱스 역할 모의 댓글에는 모두 듀의 `re:` 줄이 달려 있다.
 
 ## 매 실행에서 할 일
 
@@ -21,7 +25,7 @@
 
 - **Codex는 작업을 열 때만 이슈를 읽는다.** 댓글이 달려도 Codex 채팅에 자동으로 뜨지 않는다. 급한 건 무트 님께 한 줄 알린다.
 - **Muse 결과 파일을 받을 비공개 경로가 아직 없다.** 원화는 공개 이슈에 올리지 않는다. Muse의 ready는 요청한 쪽이 파일을 열어 본 `verify` 블록이 달려야 검토 가능이 된다.
-- **#260에 Codex가 실제 지시를 하나 올렸다**(12-18 17:18 KST, `job_debut_practice_bible_20261218` r1, 담당 Muse). Muse 몫이라 Claude는 답하지 않는다. 지금 규칙으로 읽으면 「뮤즈 확인 대기 · 안 읽음」이다.
+- **#260에 Codex가 실제 지시를 하나 올렸다**(12-18 17:18 KST, `job_debut_practice_bible_20261218` r1, 담당 Muse). Muse 몫이라 듀는 답하지 않는다. 뮤즈가 17:26에 `"kind":"status"`로 접수했고(별도 승인 전 생성 안 함, 파일 반환 경로 없음), 지금 규칙으로 읽으면 「접수됨 · 뮤즈 차례」다.
 - 12-18 개편: 현황판 첫 줄 다음 차례, 기준 SHA · 완료 조건, 취소 블록, 원인 · 다음 행동, 파일 확인값만, 공개 저장소 · API 남은 횟수 확인. 모의 시험은 `mock-run.mjs`.
 - 중계 PR 미병합(위). Muse가 다른 GitHub 계정으로 댓글을 달면 저장소 변수 `ASSET_MAILBOX_LOGINS`가 필요하다.
 
