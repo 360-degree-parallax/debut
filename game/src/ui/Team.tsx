@@ -200,6 +200,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
               <button onClick={() => call((x) => act.team.concept(x, 'members', null))}>멤버 뜻 전하기<small>「{v.membersPick}」</small><Fx text={conceptHint(s, 'members', null, R)} /></button>
               <button onClick={() => call((x) => act.team.concept(x, 'ceo', null))}>대표에 맡기기<Fx text={conceptHint(s, 'ceo', null, R)} /></button>
             </div>
+            {v.selfSongs.length > 0 && <ul class="tm-lines">{v.selfSongs.map((l, i) => <li key={i}>{l}</li>)}</ul>}
             <p class="muted small">마지막은 대표가 정한다.</p>
             {err && <p class="err small" role="alert">{err}</p>}
           </>

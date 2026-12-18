@@ -13,6 +13,7 @@ import {countOrder,settlePlan} from './core/week-plan';
 import { readWork, type WorkValues } from './core/work-receipt';
 import { displayChange } from './core/points';
 import { recordStudio } from './core/studio';
+import { recordMemberWork } from './core/member-work';
 // 엔진 + 글을 묶는 얇은 층. 화면은 이것만 부른다.
 import { ensureFixedOffer } from './core/fixed-offer';
 import { RULES, TEST_FIXTURE } from './core/config';
@@ -149,6 +150,7 @@ const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find(
 
 function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) {
   recordStudio(st, r, R);
+  recordMemberWork(st, r, R); // DEC-180 작업실 블록 횟수 · 점수
   countOrder(st,r,before);
   const changes=diff(before,snapshot(st,R),R);
   const contact=st.studio?.checkIn;

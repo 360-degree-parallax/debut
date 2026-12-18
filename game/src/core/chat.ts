@@ -25,6 +25,7 @@ import { afterLinkReply, tutTpl, LEGACY_LINK, TUT } from './fixed4';
 import { isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
+import { mwAfterReply, mwTpl } from './member-work';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { isFirstTeam, groupBanmalOk, groupAgreement } from '../text/link-voice';
@@ -599,7 +600,7 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return [];
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
-  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('rt:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
+  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('rt:') && !t.tpl.startsWith('mw:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
     list.push({ id: 'line', label: t.tpl === LEGACY_LINK ? TUT.link.decline : d.label, line: true });
   }
@@ -616,6 +617,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.tpl.startsWith('ma:')) return maTpl(t); // 멤버 상태 사연 풀림 선택(link-status.ts)
   if (t.tpl.startsWith('rt:')) return rtTpl(t); // 실시간 선톡(realtime-dm.ts, DEC-152)
+  if (t.tpl.startsWith('mw:')) return mwTpl(t); // 공백기 멤버 프로듀싱(member-work.ts, DEC-180)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }
@@ -748,6 +750,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   if (t.arc && ch.arc && ch.arc.id === t.arc.id) ch.arc.score += r.arc ?? (r.tone === 'hurt' ? -2 : o.line ? -1 : 1);
   t.turn += 1;
   if (t.turn >= tp.turns!.length) finishThread(st, t, R);
+  mwAfterReply(st, t, optId, R); // 공백기 멤버 프로듀싱: 씨앗 · 작업 미팅 · 막힘 답(member-work.ts). 줄기 번호를 올린 뒤에(쉬자 = 대화 끝)
   return true;
 }
 

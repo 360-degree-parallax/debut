@@ -336,6 +336,8 @@ export interface GameState {
   studio?: import("./studio").StudioState;
   /** 주간 일정 A+B: 멤버 id → 개인 연습 종목(보컬 · 댄스 · 랩 · 매력). 바꿀 때까지 유지. 없으면 rules weekBlocks.defaultFocus */
   practiceFocus?: Record<string, import("./week-blocks").Focus>;
+  /** 공백기 멤버 프로듀싱(DEC-180): 씨앗 · 작업 · 발매한 멤버 곡. 선택 칸 — 없으면 아직 없음 */
+  memberWorks?: import('./member-work').MemberWorkState;
   hand?: HandState | null;
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
   ops?: CompanyOps;

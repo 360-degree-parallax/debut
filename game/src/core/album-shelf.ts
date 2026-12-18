@@ -18,6 +18,8 @@ export interface AlbumEntry {
   /** 발매 때 센터(포지션) · 앨범 전체 파트 몫(곡 평균) · 곡마다의 배분 사본 */
   center?: string; parts?: Record<string, number>; tracks?: AlbumEntryTrack[];
   sales?: number; bestRank?: number; win?: boolean;
+  /** 'member' = 공백기 멤버 작업물(DEC-180, 「멤버 작업물」). cycle은 -1, credit = 곡 주인. 없으면 팀 앨범 */
+  kind?: 'member'; credit?: string;
 }
 
 export const ensureShelf = (s: GameState): AlbumEntry[] => (s.albumShelf ??= []);

@@ -486,7 +486,7 @@ export function publishTeasers(st: GameState, R: Rules): number {
   for (const item of dueTeasers(st, st.day)) {
     const { comeback, step, combined } = item;
     const plan = planFor(st, comeback);
-    const archive = st.albumShelf?.find(a => a.day === comeback);
+    const archive = st.albumShelf?.find(a => a.day === comeback && a.kind !== 'member');
     if (!plan && !archive) continue;
     const album = plan?.album ?? archive;
     const tracks = st.producing?.[String(comeback)]?.tracks ?? archive?.tracks;
