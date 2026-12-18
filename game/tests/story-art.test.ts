@@ -10,8 +10,8 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 72장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(72);
+it('신규 원화 73장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(73);
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));
@@ -97,6 +97,8 @@ it('월말 통과·근소 통과·미달, 데뷔 연기와 확정 라인업을 �
   expect(evaluationCut(ids,true,true,true)).toBeUndefined();
   expect(evaluationCut(ids.slice(1),false,true,true)).toBeUndefined();
   for(const k of ['monthly-great','monthly-pass','monthly-retry','delay','extend','ceo-pay','w1-36'])exists(storyPath(k));
+  expect(lineupArt(ids,'w1-10')).toBe('art/story/w1-10-vn.webp');
+  expect(lineupArt(ids,'w1-11')).toBe('art/story/w1-11.webp');
   for(const k of ['w1-10','w1-11','debut'] as const){
     exists(lineupArt(ids,k));expect(lineupArt([...ids.slice(1),'T04'],k)).toBeUndefined();
   }

@@ -5,7 +5,7 @@ import { absNow, arrived, roomName } from '../core/chat';
 import { RECORD_PHOTO } from '../core/first-takes';
 import { acquire, GROUP_SHOT, restorePractice } from '../core/gallery';
 import { BOND, bondShots, CHAIN_MEMBERS } from '../core/bond-scenes';
-import { bondPath } from './StoryArt';
+import { bondPath, PRACTICE_GROUP_VN_ART } from './StoryArt';
 import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
 import { photos } from './link-frames';
@@ -31,7 +31,7 @@ const BOND_DEFS: GalleryDef[] = [
 const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_window: 'bus', mem_rest: 'tea' };
 
 export const GALLERY: GalleryDef[] = [
-  {id:GROUP_SHOT,image:'art/story/w1-10.webp',who:'단체',title:'첫 합동 연습',source:'스토리',group:true},
+  {id:GROUP_SHOT,image:PRACTICE_GROUP_VN_ART,who:'단체',title:'첫 합동 연습',source:'스토리',group:true},
   {id:RECORD_PHOTO,image:'first-takes/T01.webp',who:'T01',title:'첫 녹음',source:'스토리',group:false},
   ...(Object.entries(TPL_LIVE).flatMap(([tpl, key]) => M.map((m) => ({ id: `live:${key}:${m}`, image: live(key), who: m, title: photos[key][0], source: SRC.photo, group: false, tpl })))),
   ...M.map((m) => ({ id: `live:${m}`, image: live(m), who: m, title: photos[m][0], source: SRC.photo, group: false })),
