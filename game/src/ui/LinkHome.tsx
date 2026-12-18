@@ -98,7 +98,7 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean} }) {
+export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
   const L = linkLists(s);
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
@@ -113,6 +113,9 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
   return (
     <ul class="chat-rooms lk-list" data-lk-list="chats">
       {intro&&<ChatRow r={intro.room} picked={intro.picked} open={intro.open}/>}
+      {intro?.received?.map(contact=><li key={contact.id} data-received-contact={contact.id}>
+        <div class="lk-friend lk-received-contact"><FriendIdentity {...contact}/></div>
+      </li>)}
       {groupLock}
       {L.fresh.length > 0 && <FreshGroup rows={L.fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
       {empty && <li class="muted small chat-empty">{UI.empty as string}</li>}

@@ -41,7 +41,7 @@ import { act, R } from '../game';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
-import { FriendIdentity, LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
+import { LinkList, LinkTabs, LinkTickets, type LinkTab } from './LinkHome';
 import { LinkCard, LinkWork } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
@@ -115,13 +115,13 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const savedIntro=nightProgress.get(session);
   const introCount=savedIntro?.scene===intro?.id?savedIntro?.count??0:0;
   const frame=intro?nightFrame(intro,introCount):null;
-  const introContacts=introSidebar&&frame?firstNightContacts(frame):[];
+  const introContacts=introSidebar&&frame?firstNightContacts(frame).filter(id=>id!==introRoom).map(id=>({id,name:roomName(s,id)})):[];
   const introRow=frame&&intro?{
     room:{id:introRoom,name:frame.title,preview:frame.shown.filter(l=>!!l.who&&l.who!=='system').at(-1)?.text
       ?? (introRoom==='group'?'단체 대화 초대':'첫 개인 메시지'),
       kind:introRoom==='group'?'group' as const:frame.title==='안준희'?'member' as const:'outsider' as const,
       last:-1,unread:!introOpen&&!introCount?1:0,status:null,photo:'',stage:0,changed:false,badge:null,closed:false},
-    picked:introOpen,open:()=>{setRoom(null);setPreview(null);closeIntro('')},
+    picked:introOpen,received:introContacts,open:()=>{setRoom(null);setPreview(null);closeIntro('')},
   }:undefined;
   // 넓은 화면은 LINK 목록 옆 대화 칸에서 읽는다(좁은 화면은 방에 들어간 것처럼 LINK 화면 전체).
   useEffect(()=>{if(introOpen&&wide){setTab('chats');setCard(null);setPreview(null);setRoom(null)}},[intro?.id,introOpen,wide]);
@@ -170,12 +170,6 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
         </p>
       )}
         {list}
-        {introContacts.length>0&&<section class="lk-intro-contacts" aria-label="대화에서 받은 연락처">
-          <h3>받은 연락처</h3>
-          <ul class="chat-rooms lk-list">{introContacts.map(id=><li key={id}>
-            <div class="lk-friend lk-received-contact"><FriendIdentity id={id} name={roomName(s,id)}/></div>
-          </li>)}</ul>
-        </section>}
         </div>
         {split && <div class="lk-detail" data-lk-detail>{detail}</div>}
       </div>
