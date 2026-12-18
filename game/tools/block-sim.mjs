@@ -1,0 +1,300 @@
+// 주간표(블록) 길 시뮬 — 실제 화면과 같은 길로 데뷔 전부터 1년까지 돈다(2026-12-18, balance-plan §2.11).
+// 월요일마다 평일 3블록을 assignBlock으로 고르고 confirmWeek → runWeekdays(화면 runWeek와 같은 길). 카드 보이기(show) · 이틀 묶음 · 블록당 제안 하나가 그대로 걸린다.
+// 데뷔 뒤: 활동기 평일은 같은 블록 길, 활동 고정 일정 날은 손패 길(빈 칸 연습), 데뷔 뒤 주말은 그날 편성(없으면 숙소 휴식), 공백기는 year-sim과 같은 주 프리셋.
+// 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
+// 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
+// 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
+// 게임 계산은 건드리지 않는다(정책만).
+// 쓰는 법: node tools/block-sim.mjs STYLE N OUTFILE [UNTIL=470] [OFFER_FROM]
+//   OFFER_FROM을 주면 rules weekBlocks.fromDay.offer만 그 값으로 바꿔 잰다(비교용, 파일은 안 바꿈).
+//   SIM_OUT=<tsc로 CommonJS로 옮긴 폴더>를 주면 vite 없이 그 폴더의 .js를 require로 읽는다(virtual:art 등은 따로 막아 둬야 함).
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+const [styleArg, nArg, outFile, untilArg, offerArg] = process.argv.slice(2);
+let server = null;
+const OUT = process.env.SIM_OUT;
+const require_ = createRequire(import.meta.url);
+if (!OUT) { const {createServer} = await import('vite'); server = await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); }
+const load = async (p) => OUT ? require_(OUT + p.replace(/\.ts$/, '.js')) : server.ssrLoadModule(p);
+try {
+const { act, newStoryGame, R } = await load('/src/game.ts');
+const { scheduleFocus, focusPrompt, resolveFocus, rememberShoot } = await load('/src/core/week-choice.ts');
+const { ensureHand } = await load('/src/core/hand.ts');
+const { serialize, deserialize } = await load('/src/core/save.ts');
+const { openEval, closeWeekReport } = await load('/src/core/opening.ts');
+const { openIncidents, incidentDef, optionOpen } = await load('/src/core/incidents.ts');
+const { declineCall } = await load('/src/core/chat.ts');
+const { finishPersonalDay, personalDay, saveEdit, confirmWeek } = await load('/src/core/week-plan.ts');
+const { prepareMissions, chooseMission, finishIntro } = await load('/src/core/mission-flow.ts');
+const { draft, available, chooseRoute, dilemma, route, answerCheckIn, pendingCheckIn } = await load('/src/core/studio.ts');
+const { openStory, answerStory } = await load('/src/core/studio-events.ts');
+const { dueReviews } = await load('/src/core/wordReview.ts');
+const { closeNotebook, openReport } = await load('/src/core/notebook.ts');
+const { morningKinds } = await load('/src/core/morning.ts');
+const { mockOpen } = await load('/src/core/signpost.ts');
+const { memberChips } = await load('/src/core/today.ts');
+const { issue, launch, rest: restJob } = await load('/src/core/studio.ts');
+const { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } = await load('/src/core/company.ts');
+const { pendingLife } = await load('/src/core/life-night.ts');
+const { LIFE_TEXT } = await load('/src/core/life.ts');
+const { moneyBlock } = await load('/src/core/exit.ts');
+const { recommendParts, songMeetingOpen } = await load('/src/core/song.ts');
+const { roleMeetingOpen, PART_AXES } = await load('/src/core/team.ts');
+const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept.ts');
+const { groupVoteOpen } = await load('/src/core/naming.ts');
+const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
+const { assignBlock, blockOptions, BLOCKS } = await load('/src/core/week-blocks.ts');
+const { runWeekdays } = await load('/src/core/week-auto.ts');
+const { chooseOffIncident, continueWeek, ensureWeek, nextWeek, offIncidentDef, setPreset, startWeek } = await load('/src/core/week.ts');
+const { pendingActivity, markSeen } = await load('/src/core/activity.ts');
+const { placeFixed, SLOTS } = await load('/src/core/hand.ts');
+const { RULES, TEST_FIXTURE: F } = await load('/src/core/config.ts');
+const { board } = await load('/src/core/week-ac.ts');
+const { bundle } = await load('/src/core/week-grid.ts');
+const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
+if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
+const snap = (s) => ({ day: s.day, money: s.company?.balance ?? null, pop: s.group?.popularity, fandom: s.group?.fandom, trust: s.company?.trust,
+  mem: s.members.map((m) => ({ id: m.id, sk: Object.fromEntries(['vocal', 'dance', 'rap', 'stage', 'variety', 'allure', 'comm'].map((k) => [k, Math.round((m.skills?.[k] ?? 0) * 10) / 10])),
+    st: { stamina: m.state?.stamina, mental: m.state?.mental, motivation: m.state?.motivation }, rel: s.rel?.mgr?.[m.id] ? { chemi: s.rel.mgr[m.id].chemi, rapport: s.rel.mgr[m.id].rapport, guard: s.rel.mgr[m.id].guard } : null })) });
+function run(seed) {
+  let s = newStoryGame(seed);
+  act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
+  s.day = 7; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning';
+  s.calendar = { comebacks: [], day0Weekday: 0 }; s.firstWeek08 = { personal: [] };
+  const out = { seed, style, error: null, evals: [], snaps: [], debutDay: null, weeks: 0, stops: {}, blocks: {}, jobs: {}, fieldM1: 0, weekendDays: 0 };
+  const respond = () => {
+    for (const i of openIncidents(s)) { const o = incidentDef(i.id)?.options.find((x) => optionOpen(s, x, R)); if (o) act.choose(s, i.uid, o.id); }
+    if (s.chat?.call) declineCall(s, R);
+  };
+  const housekeeping = () => {
+    respond();
+    if (s.opening?.weekReport && !s.opening.weekReport.closed) closeWeekReport(s);
+    while (openEval(s)) act.closeEval(s);
+    if (openReport(s)) closeNotebook(s, R);
+    if (mockOpen(s, R)) act.closeMock(s);
+    const ops = s.company?.ops ?? s.ops;
+    if (s.ops?.offer?.kind === 'tier') answerTier(s, R, true);
+    if (s.ops?.offer?.kind === 'restructure') chooseCut(s, R, cutOptions(R)[0].id);
+    if (s.ops?.offer?.kind === 'invest' || financeOptions(s, R).some((f) => f.id === 'invest')) takeFinance(s, R, 'invest');
+    if (s.ops?.offer) { out.opsLeft = (out.opsLeft ?? 0) + 1; s.ops.offer = null; }
+    meetings();
+    for (let i = 0, pa; i < 6 && (pa = pendingActivity(s)); i++) markSeen(s, pa.kind);
+    // 연례 행사(운동회 · 복면 무대 초대)는 거절 — 옛 하루 길 시뮬이 건드리지 않던 것과 같게 둔다.
+    for (let i = 0, sc; i < 6 && (sc = pendingLife(s)); i++) {
+      if (sc.kind === 'exit') {
+        // 「할 얘기 있어요」: 첫 이유에 맞는 답 → 실패하면 가장 싼 계약 조건 → 못 걸면 보냄. 실제 화면에서는 주간 진행이 여기서 멈춘다.
+        const ex = s.life.exit, T = LIFE_TEXT.exit;
+        if (ex.step === 'talk') { const fit = T.reasons[ex.reasons[0]]?.fit; const o = T.talk.find((x) => x.id === fit) ?? T.talk.find((x) => x.right) ?? T.talk[0]; act.life.talk(s, o.id); out.exits = (out.exits ?? 0) + 1; }
+        else if (ex.step === 'money') { const c = R.life.exit.money.cost; const k = ['share', 'rest', 'solo'].filter((x) => !moneyBlock(s, x, R)).sort((a, b) => (c[a] ?? 0) - (c[b] ?? 0))[0] ?? 'let'; act.life.money(s, k); out.exitMoney = (out.exitMoney ?? 0) + 1; if (k === 'let') out.exitLeft = (out.exitLeft ?? 0) + 1; }
+        else act.life.closeExit(s);
+        continue;
+      }
+      if (sc.kind === 'sportsInvite') act.life.sports(s, sc.e.key, []);
+      else if (sc.kind === 'maskedOffer') act.life.masked(s, sc.s.id, []);
+      else if (sc.kind === 'maskedLeak') act.life.leak(s, sc.s.id, 'ignore');
+      else act.life.seen(s, sc);
+      out.life = (out.life ?? 0) + 1;
+    }
+  };
+  const night = (x) => {
+    respond();
+    if (!personalDay(x) && !dueReviews(x).length && x.studio?.mission) { const e = openStory(x, R); if (e?.options) answerStory(x, e.id, e.source, (seed + x.day) % 2); }
+    rememberShoot(x);
+    if (x.day % 28 === 27 || x.day === 83) out.snaps.push(snap(x));
+  };
+
+  // 데뷔 준비 회의(데뷔곡 · 역할 · 콘셉트 · 그룹명 투표): year-balance-sim의 균형 전략과 같은 답. 옛 하루 길 시뮬은 이 회의를 안 풀었음.
+  const meetings = () => {
+    for (let k = 0; k < 12; k++) {
+      let did = false;
+      const bestParts = () => Object.fromEntries(PART_AXES.map((ax) => { const best = [...s.members].sort((a, b) => b.skills[ax] - a.skills[ax])[0]; return [ax, Object.fromEntries(s.members.map((m) => [m.id, m.id === best.id ? '메인' : '서브']))]; }));
+      const sg = s.song;
+      if (sg) {
+        let e = 'x';
+        if (sg.stage === 'demo' && sg.cands[0]) e = act.song.demo(s, sg.cands[0]);
+        else if (sg.stage === 'arrange') e = act.song.arrange(s, 'original');
+        else if (sg.stage === 'parts') e = act.song.parts(s, recommendParts(s));
+        else if (sg.stage === 'take') e = act.song.take(s, 'keep');
+        else if (sg.stage === 'summary') e = act.song.summary(s) ? null : 'x';
+        else if (sg.stage === 'review') e = act.song.keep(s, R.song.keepIds[0]);
+        if (e === null) did = true;
+      }
+      if (roleMeetingOpen(s)) {
+        const center = [...s.members].sort((a, b) => b.skills.allure + b.skills.stage - (a.skills.allure + a.skills.stage))[0];
+        act.team.roles(s, { leader: s.members[0].id, center: center.id, parts: bestParts() }); did = true;
+      }
+      const cm = conceptMeetingOpen(s);
+      if (cm) {
+        const v = conceptMeetingView(s); let e = null;
+        if (cm.step === 'center') { const cid = v?.members.find((m) => m.center)?.id ?? s.members[0].id; e = act.team.center(s, cid, null); if (e && e.includes('메인')) e = act.team.center(s, cid, bestParts()); }
+        else if (cm.step === 'budget') { const want = s.company.balance > 12000000 ? 'normal' : 'basic'; e = act.team.budget(s, want); if (!e && s.team?.meeting?.step === 'budget') { e = act.team.budget(s, 'basic'); } }
+        else if (cm.step === 'concept') e = act.team.concept(s, 'members', v?.cards[0]?.id ?? null);
+        else if (cm.step === 'title') e = act.team.title(s, v?.titles[0]?.id ?? 'ballad');
+        else act.team.close(s);
+        if (e) { out.meetErr = (out.meetErr ?? 0) + 1; act.team.close(s); if (cm.step !== 'done' && s.team) s.team.meeting = null; }
+        did = true;
+      }
+      if (groupVoteOpen(s)) { act.nameGroup(s, 0); did = true; }
+      if (!did) break;
+    }
+  };
+  const PRESET = { 0: 'focus', 2: 'focus', 3: 'balance', 4: 'balance' };
+  const offWeek = () => {
+    ensureWeek(s, R, F);
+    const w = s.week; if (!w) return;
+    if (w.phase === 'plan') {
+      const tired = s.members.some((m) => m.state.stamina < 35 || m.state.mental < 30);
+      setPreset(s, tired && style !== 2 ? 'recover' : PRESET[style]);
+      startWeek(s, R, true); continueWeek(s, R, F);
+    }
+    for (let g = 0; g < 8 && s.week?.phase === 'paused'; g++) { const inc = s.week.incidents.find((i) => i.uid === s.week.pending); chooseOffIncident(s, inc.uid, offIncidentDef(inc.id).options[0].id, R); continueWeek(s, R, F); }
+    if (s.week?.phase === 'summary') nextWeek(s, R, F);
+    if (s.week && s.week.phase === 'summary') s.week = null;
+  };
+  const Y = out.year = { months: [], negDays: 0, minBal: Infinity, atDebut: null, firstWinDay: null, tierUps: [] };
+  let lastDay = s.day;
+  const yearTick = () => {
+    const d = s.company?.debutDay;
+    if (typeof d === 'number' && s.day >= d) {
+      if (Y.atDebut === null) Y.atDebut = s.company.balance;
+      if (s.company.balance < 0) Y.negDays += s.day - lastDay;
+      Y.minBal = Math.min(Y.minBal, s.company.balance);
+    }
+    lastDay = s.day;
+    const last = s.ops?.history.at(-1);
+    if (last && !Y.months.some((x) => x.day === last.day)) Y.months.push({ day: last.day, net: last.net, bal: s.company.balance });
+    if (Y.firstWinDay === null) { const w = s.activity?.ranks.find((r) => r.win); if (w) Y.firstWinDay = w.day; }
+    if (s.ops?.offer?.kind === 'tier') Y.tierUps.push(s.day + ':' + s.ops.offer.to);
+  };
+  const hooks = {
+    start: (x) => { act.start(x); scheduleFocus(x, R); },
+    finish: (x) => {
+      for (let i = 0; i < 25 && x.phase === 'running'; i++) {
+        respond();
+        const f = focusPrompt(x, R);
+        if (f) resolveFocus(x, R, f.options[0]?.id);
+        else if (pendingCheckIn(x)) answerCheckIn(x, R, false);
+        act.finishAll(x);
+      }
+    },
+    endDay: (x) => { night(x); act.endDay(x); return true; },
+  };
+  const debuted = () => s.company?.debutDay != null || s.phase === 'debut' || s.mode === 'activity';
+  const planWeek = () => {
+    prepareMissions(s, R);
+    const m = s.studio?.mission;
+    if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
+    const base = draft(s, R);
+    let w = base;
+    for (let b = 0; b < BLOCKS.length; b++) {
+      const opts = blockOptions(s, w, R, b);
+      const ok = (id) => opts.some((o) => o.act.id === id && !o.error);
+      const content = ['fanlive', 'camera', 'letter'][Math.floor(s.day / 7) % 3];
+      const want = style === 2 ? ['photo', 'escort'].find(ok)
+        : style === 3 ? (['photo', 'escort'].find(ok) ?? (b === 1 && ok(content) ? content : undefined))
+        : style === 4 ? (b === 1 && ok(content) ? content : undefined) : undefined;
+      // 쉬는 블록: 월요일 멤버 상태 띠에 「낮음」이 하나라도 있으면 금요일은 숙소 휴식, 둘 이상이면 수·목도 자유 시간(화면에서 보이는 것만 보고 고름).
+      const low = memberChips(s, R).filter((m) => m.low).length;
+      const rest = b === 2 && low >= 1 ? 'dorm' : b === 1 && low >= 2 ? 'free' : undefined;
+      const id = (want && !(b === 2 && low >= 1) ? want : undefined) ?? rest ?? want ?? R.weekBlocks.defaults[b];
+      const r = assignBlock(s, w, R, b, id);
+      if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
+      else out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1;
+    }
+    const e = saveEdit(s, draft(s, R), w, R);
+    if (e) out.blocks['saveEdit:' + e.slice(0, 20)] = (out.blocks['saveEdit:' + e.slice(0, 20)] ?? 0) + 1;
+    for (const c of board(s, s.studio, R)) if (c.job && !c.past) for (const j of bundle(c.job)) {
+      out.jobs[j.task] = (out.jobs[j.task] ?? 0) + 1;
+      if (s.day < 28 && ['field_shoot', 'field_escort'].includes(j.task)) out.fieldM1++;
+    }
+    if (!confirmWeek(s, s.studio, R)) throw Error('confirm ' + s.day);
+    out.weeks++;
+  };
+  try {
+    while (s.day < UNTIL) {
+      if (debuted() && out.debutDay === null) out.debutDay = s.day;
+      yearTick();
+      if (s.mode === 'offseason' && s.opening?.stage !== 'play') { const d0 = s.day; offWeek(); if (s.day === d0) { s.week = null; s.phase = 'night'; act.endDay(s); } continue; }
+      if (s.week) s.week = null;
+      housekeeping();
+      ensureHand(s, R);
+      if (personalDay(s)) {
+        out.weekendDays++;
+        const day = s.day;
+        if (!finishPersonalDay(s, R, day)) throw Error('weekend ' + day);
+        hooks.finish(s);
+        if (s.phase !== 'night') throw Error('wphase ' + day + ' ' + s.phase);
+        night(s); act.endDay(s);
+        if (day % 7 === 6) s = deserialize(serialize(s));
+        continue;
+      }
+      if (s.phase === 'morning' && !available(s, R)) {
+        // 특별 훈련 주간 등 스튜디오가 닫힌 날: 옛 시뮬처럼 하루 손패 길
+        out.handDays = (out.handDays ?? 0) + 1;
+        for (const slot of SLOTS) if (!s.hand.slots[slot]) placeFixed(s, slot, { type: 'practice' });
+        if (!act.hand.start(s)) throw Error('hand ' + s.day + ' ' + s.mode);
+        hooks.finish(s);
+        if (s.phase !== 'night') throw Error('hphase ' + s.day + ' ' + s.phase);
+        night(s); act.endDay(s);
+        continue;
+      }
+      if (s.phase === 'morning' && s.day % 7 >= 5) {
+        // 데뷔 뒤 주말: 블록 없이 그날 칸 편성(화면 「자세히」) — 짜인 게 없으면 숙소 휴식
+        out.wkendStudio = (out.wkendStudio ?? 0) + 1;
+        const w = draft(s, R);
+        if (!w.jobs.length || issue(s, w, R)) w.jobs = [restJob()];
+        if (!launch(s, w, R, true)) throw Error('wkend launch ' + s.day + ' ' + issue(s, w, R));
+        hooks.start(s); hooks.finish(s);
+        if (s.phase !== 'night') throw Error('kphase ' + s.day + ' ' + s.phase);
+        night(s); act.endDay(s);
+        continue;
+      }
+      if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
+      const from = s.day;
+      let guard = 0, r, fixes = 0;
+      do {
+        r = runWeekdays(s, R, hooks);
+        out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
+        housekeeping();
+        if (pendingCheckIn(s)) answerCheckIn(s, R, false);
+        if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
+        if (s.phase === 'morning' && dilemma(s, draft(s, R), R) && route(draft(s, R)) < 0) { const w = draft(s, R); chooseRoute(s, w, seed % 3, R); s.studio = w; }
+        if (r.stop === 'mission') { const m = s.studio?.mission; const ids = m?.slate.ids.filter((x) => !m.blocked.includes(x)) ?? []; if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); if (s.studio) finishIntro(s.studio); }
+        if ((r.stop === 'blocked' || r.stop === 'empty') && s.phase === 'morning' && !available(s, R)) { out.handHandoff = (out.handHandoff ?? 0) + 1; break; } // 활동 고정 일정 날 → 손패 길
+        if (r.stop === 'blocked' || r.stop === 'empty') {
+          // 그날이 막히면(돈 · 체력 등) 그날 블록을 숙소 휴식으로 바꿔 다시 확정 — 화면에서 플레이어가 고치는 것과 같은 길.
+          const why = issue(s, draft(s, R), R) || r.stop;
+          out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
+          const b = [0, 0, 1, 1, 2][s.day % 7];
+          const x = assignBlock(s, draft(s, R), R, b, 'dorm');
+          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop + ' ' + s.day + ' ' + why);
+          continue;
+        }
+      } while (r.stop !== 'weekend' && ++guard < 15 && s.day % 7 < 5);
+      if (s.day === from && available(s, R)) throw Error('stuck ' + s.day + ' ' + r.stop + ' ' + s.phase + ' ' + morningKinds(s, true).join(','));
+    }
+  } catch (e) { out.error = String(e.message || e).slice(0, 200); }
+  out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
+  out.end = snap(s);
+  const a = s.activity;
+  if (a) { Y.cycles = a.records.map((r) => ({ cycle: r.cycle, bestRank: r.bestRank, nominee: r.nominee, win: r.win, revenue: r.revenue })); Y.awards = a.awards.map((x) => ({ day: x.day, award: x.award, prize: x.prize })); }
+  Y.end = s.company.balance; Y.tier = s.company.tier; out.lastDay = s.day; out.mode = s.mode; out.debutFlag = s.company?.debutDay ?? null;
+  return out;
+}
+const rows = [];
+for (let i = 0; i < N; i++) rows.push(run(100 + 7 * i));
+fs.writeFileSync(outFile, JSON.stringify(rows));
+console.log('done', rows.length, 'errors', rows.filter((r) => r.error).length, JSON.stringify(rows.filter((r) => r.error).slice(0, 3).map((r) => r.error)));
+// 요약(글): 첫 월말 통과 · 27일차 잔고 · 데뷔 평가 첫 시도 · 데뷔한 판의 상 · 데뷔 뒤 잔고가 0 밑으로 간 판
+{
+  const med = (x) => { const v = x.filter((n) => n != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+  const ev = (r, p) => r.evals.filter((e) => e.name.startsWith(p));
+  const m1 = rows.map((r) => ev(r, '첫 월말')[0]).filter(Boolean);
+  const d1 = rows.map((r) => ev(r, '데뷔 평가')[0]).filter(Boolean);
+  const deb = rows.filter((r) => !r.error && r.debutFlag != null);
+  const man = (v) => (v == null ? '-' : Math.round(v / 1e4) + '만');
+  console.log(`첫 월말 통과 ${m1.filter((e) => e.pass).length}/${rows.length} · 27일차 잔고 ${man(med(rows.map((r) => r.snaps.find((x) => x.day === 27)?.money)))} · 첫 달 화보 · 동행 ${(rows.reduce((a, r) => a + r.fieldM1, 0) / rows.length).toFixed(1)}회`);
+  console.log(`데뷔 평가 첫 시도 ${d1.filter((e) => e.pass).length}/${d1.length} (인기 중앙 ${med(d1.map((e) => e.stage?.value))}) · 데뷔 ${deb.length}판, 데뷔일 중앙 ${med(deb.map((r) => r.debutFlag))}`);
+  if (UNTIL > 200 && deb.length) console.log(`상 받음 ${deb.filter((r) => (r.year.awards ?? []).some((a) => a.prize)).length}/${deb.length} · 데뷔 뒤 잔고 0 밑 ${deb.filter((r) => r.year.negDays > 0).length}/${deb.length} · 끝 잔고 중앙 ${man(med(deb.map((r) => r.year.end)))}`);
+}
+} finally { await server?.close(); }

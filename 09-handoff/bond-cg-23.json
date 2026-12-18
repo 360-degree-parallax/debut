@@ -1,0 +1,236 @@
+{
+  "width": 1560,
+  "height": 780,
+  "cuts": [
+    {
+      "id": "B01",
+      "event": "B01",
+      "member": "T01",
+      "title": "그거 올리시게요?",
+      "moment": "내 휴대폰으로 기록을 깬 승재가 화면을 돌려 보여 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B01.webp",
+      "sha256": "c8094eb194c152c7f644388d22717e0bae308c5bf46f2a254f43ed9af4dc98ee"
+    },
+    {
+      "id": "B02",
+      "event": "B02",
+      "member": "T01",
+      "title": "제가 제일 잘 나온 거요",
+      "moment": "승재가 편집 화면에서 태건 뒤에 있는 자신을 가리킨다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B02.webp",
+      "sha256": "c6a7581295ed8d5ece052c6bd433534393152d055c1454457d9746351ccd6a68"
+    },
+    {
+      "id": "B03",
+      "event": "B03",
+      "member": "T01",
+      "title": "이거 누가 찍었어요?",
+      "moment": "운동화 끈을 묶는 자기 사진에서 손을 멈추고 누가 찍었는지 묻는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B03.webp",
+      "sha256": "a77cf8f90b648639449a23c91add2dbb11d688b16439394ac6acc96f783593ca"
+    },
+    {
+      "id": "B04",
+      "event": "B04",
+      "member": "T01",
+      "title": "매니저님도 한 장",
+      "moment": "이번에는 렌즈를 내 쪽으로 돌린다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B04.webp",
+      "sha256": "ec7aae7b726b934ac39dbe51fc49ed5e7cffb1c27ad3ab58e438c14130d73792"
+    },
+    {
+      "id": "B05",
+      "event": "B05",
+      "member": "T02",
+      "title": "저희 집에서 드시고 가세요",
+      "moment": "마트에서 태건이 라면을 골라 들고 매니저에게 파와 계란 취향을 묻는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B05.webp",
+      "sha256": "bd315ca6beb10599eeee8c0146bd42a6509d117871ba5fa32bcd75ecf8cad9b9"
+    },
+    {
+      "id": "B06",
+      "event": "B06",
+      "member": "T02",
+      "title": "조수석",
+      "moment": "주차를 마친 뒤, 안전벨트에 볼을 누르고 잠든 태건을 본다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B06.webp",
+      "sha256": "61b8964f0a43ae49e070b582ae560f9c7375571b46d5cdebaa3ec76fd324e7c7"
+    },
+    {
+      "id": "B07",
+      "event": "B07",
+      "member": "T02",
+      "title": "저 여기서 한 번만 찍어 주세요",
+      "moment": "첫 단독 대기실 문에 붙은 종이 귀퉁이를 누른 태건이 카메라를 본다. 팀명은 화면 밖에 둔다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B07.webp",
+      "sha256": "ad75781b2ea7da1e57a58716ca442921a2b99ae9ee047c0729f726840f06b099"
+    },
+    {
+      "id": "B08",
+      "event": "B08",
+      "member": "T02",
+      "title": "저 오늘 약속 있어요",
+      "moment": "태건이가 통화 중인 휴대폰을 건네고 옆에서 입 모양으로 내일을 강조한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B08.webp",
+      "sha256": "83f0090bf48ac4e905e5e507422b61a0c87fb4e5b9177a22f5dd2769f62011a6"
+    },
+    {
+      "id": "B09",
+      "event": "B09",
+      "member": "T03",
+      "title": "한 입만 드셔 보세요",
+      "moment": "도하가 디저트 세 접시를 받아 온다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B09.webp",
+      "sha256": "cc7c712697a0531deb0f9ebbc43d98d9d93451b176759f0101ee4cddb7e4a19b"
+    },
+    {
+      "id": "B10",
+      "event": "B10",
+      "member": "T03",
+      "title": "뭐라고 들렸어요?",
+      "moment": "녹음실 앞에서 이어폰을 나눠 낀 도하가 내 대답을 듣는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B10.webp",
+      "sha256": "12c491174c1b7d28d490098d99a21b610e8e26282a6931a17ac5c13744dbaee7"
+    },
+    {
+      "id": "B11",
+      "event": "B11",
+      "member": "T03",
+      "title": "이거 어디서 찾으셨어요?",
+      "moment": "차 뒷자리에서 옛 인터뷰 영상을 발견한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B11.webp",
+      "sha256": "dededc8ff250202509b45cb0025fa1f985efbbc8b515909a76c2adf44818ebe6"
+    },
+    {
+      "id": "B12",
+      "event": "B12",
+      "member": "T03",
+      "title": "저 이거 같이 보고 싶었는데",
+      "moment": "도하가 영화관에서 나란히 두 자리를 골라 둔 휴대폰을 보여 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B12.webp",
+      "sha256": "a7973f339ac0c64e99ce73f5ca92a24c8c046301df0c08fb259a386f7cb232bb"
+    },
+    {
+      "id": "B13",
+      "event": "B13",
+      "member": "T20",
+      "title": "이거 사도 돼요?",
+      "moment": "촬영 대기 중 옆자리에서 형광 연두색 운동화를 결제한 준희.",
+      "scope": "장면 원화",
+      "file": "art/bond/B13.webp",
+      "sha256": "0872aa5a147c57f5f4d6aa7eaf3ffbfe15ff9253e17b5345279d2b895e4f101c"
+    },
+    {
+      "id": "B14",
+      "event": "B14",
+      "member": "T20",
+      "title": "저 두 번째 거요",
+      "moment": "첫 소절을 다른 사람에게 맡긴 이유를 묻는다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B14.webp",
+      "sha256": "8c277fc298048eb5ffd308002d5d64041755a4c441900faefaaabb1dc1028639"
+    },
+    {
+      "id": "B15",
+      "event": "B15",
+      "member": "T20",
+      "title": "저 이거 맞아요?",
+      "moment": "소파에서 성격 검사를 하다 내게 질문한다.",
+      "scope": "도입 한정",
+      "file": "art/bond/B15.webp",
+      "sha256": "ed953e343c4f75efeb705a89ee4c097d2aa8fd141a61614f3b089efa5c5a8c56"
+    },
+    {
+      "id": "B17-T01",
+      "event": "B17",
+      "member": "T01",
+      "title": "거리감",
+      "moment": "편집 중간본을 생략하고 완성본만 건넨다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T01.webp",
+      "sha256": "9f7fdaf268c867f901d53974e9f1a5503d4abc54a5c058352d3b1d349408999d"
+    },
+    {
+      "id": "B17-T02",
+      "event": "B17",
+      "member": "T02",
+      "title": "거리감",
+      "moment": "연습실을 나서다 자기 가능 시간만 알려 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T02.webp",
+      "sha256": "f59719b4a268c644ac7a55445ce7013821581dae0c3ae71c56550ce1cf5cd693"
+    },
+    {
+      "id": "B17-T03",
+      "event": "B17",
+      "member": "T03",
+      "title": "거리감",
+      "moment": "방송 작가에게 직접 연락한다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T03.webp",
+      "sha256": "484d9aecd4710ceceacf500b18bd827976c941f17151e6517ef77e992428ec6d"
+    },
+    {
+      "id": "B17-T20",
+      "event": "B17",
+      "member": "T20",
+      "title": "거리감",
+      "moment": "승재에게 영상을 보여 주며 밝게 나를 돌려보낸다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B17-T20.webp",
+      "sha256": "fd88ff44d8afd7865614dc167bf0d38adf58d5b921ba0071263d9ac6b297fc05"
+    },
+    {
+      "id": "B18-T01",
+      "event": "B18",
+      "member": "T01",
+      "title": "관계 회복",
+      "moment": "편집 중인 영상을 나에게 먼저 보여 준다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T01.webp",
+      "sha256": "172fcb075632117fb7cf9bf002feaf97de21a73ff7f01a3d15b69707d78fd3bf"
+    },
+    {
+      "id": "B18-T02",
+      "event": "B18",
+      "member": "T02",
+      "title": "관계 회복",
+      "moment": "빈 연습실을 발견하고 먼저 나를 부른다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T02.webp",
+      "sha256": "55ca0237b0f02ef72ca9a93fcd7d5826e2af621a34caedd777624e815e5b876a"
+    },
+    {
+      "id": "B18-T03",
+      "event": "B18",
+      "member": "T03",
+      "title": "관계 회복",
+      "moment": "새 질문지를 들고 나를 찾아온다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T03.webp",
+      "sha256": "3f9754782afe381425c75d60818cdcd17ee941e60daef165cbd901b8cfea11d0"
+    },
+    {
+      "id": "B18-T20",
+      "event": "B18",
+      "member": "T20",
+      "title": "관계 회복",
+      "moment": "새로 찍은 연습 영상을 가장 먼저 내민다.",
+      "scope": "장면 원화",
+      "file": "art/bond/B18-T20.webp",
+      "sha256": "64a9c864c2c16769599285c7f26fe346b10e110d756d64a2a84a1a84fe2c4ab3"
+    }
+  ]
+}

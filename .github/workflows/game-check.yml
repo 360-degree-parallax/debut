@@ -1,9 +1,9 @@
 name: game check
 on:
   push:
-    paths: ['game/**', '.github/workflows/game-check.yml']
+    paths: ['game/**', '04-scenario/**', '.github/workflows/game-check.yml']
   pull_request:
-    paths: ['game/**']
+    paths: ['game/**', '04-scenario/**']
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -12,6 +12,8 @@ jobs:
         working-directory: game
     steps:
       - uses: actions/checkout@v4
+      # 게임 원본(업무 · 장면 · 그림 연결)이 바뀌면 이벤트맵 · CG맵도 같이 다시 만들어야 한다(AGENTS.md). python3 04-scenario/event-map.py로 갱신.
+      - run: python3 ../04-scenario/event-map.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: 22
