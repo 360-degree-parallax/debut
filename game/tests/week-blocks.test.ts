@@ -95,12 +95,7 @@ it('효과 문구는 실제 업무 정의에서 읽고, 열릴 시기가 아닌 
   expect(dorm.error).toBe('');
   expect(dorm.cost).toMatch(/체력 \+/);
   for(const id of ['busking','open','adshoot'])expect(ids).not.toContain(id);
-  // 화보 · 동행 제안 카드는 fromDay.offer(DEC-179: DAY 22, 4주차)부터 보인다. 그 전(DAY 8)에는 목록에 없고, 열린 뒤에는 제안이 없으면 잠긴다.
-  expect(s.day).toBeLessThan(R.weekBlocks.fromDay.offer);
-  for(const id of ['photo','escort'])expect(ids).not.toContain(id);
-  const open={...R,weekBlocks:{...R.weekBlocks,fromDay:{...R.weekBlocks.fromDay,offer:s.day}}};
-  const later=blockOptions(s,draft(s,open),open,0);
-  for(const id of ['photo','escort'])expect(later.find(o=>o.act.id===id)!.error).toBe(R.weekBlocks.text.offer);
+  for(const id of ['photo','escort'])expect(opts.find(o=>o.act.id===id)!.error).toBe(R.weekBlocks.text.offer);
   expect(opts.find(o=>o.act.id==='fanlive')!.error).toBe('');
   expect(effectOf(s,R,null)).toEqual({gain:'',cost:''});
 });
