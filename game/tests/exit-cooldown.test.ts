@@ -7,7 +7,9 @@ import { lifeNight } from '../src/core/life-night';
 import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
-import { exitArt } from '../src/ui/Life';
+import { exitArt, exitLines } from '../src/ui/Life';
+import { LIFE_TEXT } from '../src/core/life';
+import { render } from '../src/text/josa';
 import art from '../data/vn-art.json';
 
 const R = RULES;
@@ -99,5 +101,15 @@ describe('탈퇴 대화 배경', () => {
     expect(scenes[exitArt('money', 13 * 60)]?.bg).toBe('practice-small');
     expect(scenes[exitArt('talk', 22 * 60)]?.bg).toBe('dorm-rooftop');
     expect(scenes[exitArt('done', 3 * 60 + 1440 * 5)]?.bg).toBe('dorm-rooftop');
+  });
+});
+
+describe('탈퇴 대화 줄: 서술은 이름표 아래로 가지 않음', () => {
+  it('첫 마디 · 이유는 멤버 말, 「…은 고개를 저었다」 같은 결과 줄은 서술', () => {
+    const X = LIFE_TEXT.exit;
+    const fill = (t: string) => render(t, { 이름: '남도하' }) ?? t;
+    const out = exitLines([fill(X.open), X.reasons.empty!.text, fill(X.talkLose), fill(X.leave)], 'T03', '남도하');
+    expect(out.map((l) => l.who)).toEqual(['T03', 'T03', '', '']);
+    expect(out[2]!.focus).toBe('T03');
   });
 });

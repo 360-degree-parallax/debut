@@ -1,6 +1,6 @@
 // 탈퇴 대화 · 기사 대응 안내 · 명절 운동대회 · 복면 노래 예능 장면(DEC-093).
 // 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
-import { vnClock } from './vn-logic';
+import { vnClock, type VnLine } from './vn-logic';
 import { useState } from 'preact/hooks';
 import { annualView, type AnnualScene } from '../core/annual';
 import { exitView } from '../core/exit';
@@ -26,6 +26,14 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
   return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
+
+/** 탈퇴 대화 줄: 「…」 또는 「이름: 「…」」로 시작하면 그 멤버의 말, 그 밖(「{이름}은 고개를 저었다」 같은 서술)은 이름표 없이 서술로. */
+export const exitLines = (texts: string[], member: string, name: string): VnLine[] =>
+  texts.map((text) => {
+    const t = text.trim();
+    const said = t.startsWith('「') || (!!name && t.startsWith(`${name}:`) && t.slice(name.length + 1).trim().startsWith('「'));
+    return said ? { who: member, name, text } : { who: '', name: '', text, focus: member };
+  });
 
 /** 탈퇴 대화 배경: 낮(보통 아침에 뜸)은 대관 연습실, 저녁 · 밤은 숙소 옥상(그림이 저녁 하늘). */
 export const exitArt = (step: string, minute: number): string => {
@@ -76,7 +84,7 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
   if (!v) return null;
   const member = s.life?.exit?.member ?? '';
   // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
-  const lines = [v.open, ...v.reasons, ...v.lines].map((text) => ({ who: member, name: v.name, text }));
+  const lines = exitLines([v.open, ...v.reasons, ...v.lines], member, v.name);
   return (
     <VnStage state={s}
       label={v.title}
