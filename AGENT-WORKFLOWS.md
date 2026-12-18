@@ -89,7 +89,7 @@ Codex와 Claude는 기획·시안·구현·검수 전에 [통합 바이블 §04]
 | PULSE 팬 계정과 팬덤 서사 | [팬덤 캐릭터 제작 바이블](04-scenario/pulse-fandom-bible.md) | 표시명·아이디, 첫 등장, 인용 관계, 휴식과 복귀, 공개 범위를 확인한다. |
 | 멤버 공개 게시물 | [PULSE 확정 1판](04-scenario/first-team-pulse-bible.md) | 회사 공지·팬 댓글·익명 글과 구분한다. |
 | 세계관·시즌 | [매니저판 v2](04-scenario/scenario-baseline-v2-manager.md) · [세계관과 고유명사](04-scenario/world-baseline.md) · [시즌 연속성](04-scenario/season-continuity-baseline.md) | 본편은 매니저 시점이다. [PROJECT : BLOOM](04-scenario/bloom-archive/side-content.md)은 추후 출시할 사이드 기능이다. 본편 초안 정리 시 블룸 전용 기획과 원문을 삭제하지 않는다. 공유 설정은 인물 ID와 현행 바이블을 대조한다. |
-| 픽셀 이미지·모션·CG | [픽셀 에셋 제작 바이블](game/docs/assets/asset-plan-pixel-bible.md) | 작업 브랜치에 `game/docs/assets/asset-plan-pixel-bible.md`가 있으면 그 파일을 우선한다. §1 원본·화풍과 §4 연결·검수를 적용하고 §3 신규 컷은 제안으로 구분한다. |
+| 픽셀 이미지·모션·CG | [유형별 생성·인수 제작편](game/docs/assets/asset-generation-playbook.md) · [픽셀 에셋 제작 바이블](game/docs/assets/asset-plan-pixel-bible.md) | 작업 브랜치에 `game/docs/assets/asset-plan-pixel-bible.md`가 있으면 그 파일을 우선한다. §1 원본·화풍과 §4 연결·검수를 적용하고 §3 신규 컷은 제안으로 구분한다. |
 
 최신 사용자 지시와 [결정 기록](06-decisions/decision-log.md)을 우선한다. 날짜나 판 번호만으로 검토안이 확정본을 대체하지 않는다. 새 판이 채택되면 이 표와 아래 절차에서 해당 링크를 함께 교체하고 README에는 판별 목록을 복제하지 않는다.
 

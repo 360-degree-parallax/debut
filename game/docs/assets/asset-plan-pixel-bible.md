@@ -6,6 +6,8 @@
 
 매니저가 **언제, 누구의 시선으로, 무엇을 처음 알게 되는지** 한 줄로 적고 그린다. 대표가 어디 있는지 알려 주는 그림은 웃음의 출처를 알아차린 뒤에, 준희가 찍은 승재의 사진은 준희가 셔터를 누른 뒤에 보여 준다. 똑같은 사건이라도 LINK는 보낸 사람이 골라 준 범위, PULSE는 게시를 허락한 범위, SCOOP은 공개된 사실까지만 보여 준다.
 
+새 이미지 생성·수정·뮤즈 인계는 [유형별 생성·인수 제작편](asset-generation-playbook.md)에서 공통 규칙과 필요한 유형을 먼저 본다. 기존 승인 기준과 실제 연결은 이 문서의 해당 절을 유지한다.
+
 ## 1. 원본과 화풍
 
 [픽셀 기준](pixel-production.md) · [얼굴 기준](pixel-face-source.md) · [모션 기준](asset-plan-member-motion.md) · [인물 설정](../../../04-scenario/first-team-character-bible.md) · [게시물 설정](../../../04-scenario/first-team-pulse-bible.md) · [집필 바이블](../../../04-scenario/scenario-writing-bible.md)
