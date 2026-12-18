@@ -1,5 +1,5 @@
 // 관계 장면 B01~B18(bond-scenes.ts): 원화가 실제로 불리는지, 조건 · 순서 · 저장 · 사진첩.
-// B09(기획과 다른 원화 → 새 원화 요청)와 B15(편성표대로 원화 연동 보류)는 원화를 부르지 않는다.
+// B09는 승인된 대기실 원화를 사용한다. B15는 원화 연동 보류.
 import { describe, expect, it } from 'vitest';
 import { BOND, bondClose, bondCutOf, bondNight, bondPick, bondView, ensureBond, todayJobs } from '../src/core/bond-scenes';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -12,7 +12,7 @@ import cutsJson from '../../04-scenario/cg-bond-inventory.json';
 
 const IDS = ['T01', 'T02', 'T03', 'T20'];
 const ALL_CUTS = (cutsJson as { cuts: { id: string; file: string }[] }).cuts;
-const HELD = ['B09', 'B15'];
+const HELD = ['B15'];
 const CUTS = ALL_CUTS.filter((c) => !HELD.includes(c.id));
 const FILES = new Set(Object.keys(import.meta.glob('../public/art/bond/*.webp')).map((f) => f.replace('../public/', '')));
 
@@ -98,7 +98,7 @@ describe('관계 장면 판정', () => {
     st.day += 1;
     did(st, 'train_team4');
     bondNight(st, R);
-    // B16-P · B09 · B15(원화 없음)는 간격과 상관없이 나올 수 있으니 그건 넘김
+    // B16-P · B15(원화 없음)는 간격과 상관없이 나올 수 있으니 그건 넘김
     const p = ensureBond(st).pending;
     expect(p === null || p.id === 'B16-P' || !bondCutOf(p.id)).toBe(true);
   });
@@ -143,21 +143,45 @@ describe('관계 장면 판정', () => {
 });
 
 describe('편성표대로 둔 B09 · B15', () => {
-  it('B09는 대기실(방송 · 촬영) 업무 뒤 편성표 대사로 나오고 원화 없이 끝난다', () => {
+  it('B09는 대기실(방송 · 촬영) 업무 뒤 대기실 CG를 띄우고 사진첩에 남는다', () => {
     const st = game();
     const b = ensureBond(st);
     for (const s of BOND.scenes) if (s.id !== 'B09') b.seen[s.id] = { day: 0 };
     b.order = { pick: 'water', day: 0 }; b.seen['B16-P'] = { day: 0 }; b.seen['B16'] = { day: 0 };
-    b.lastCg = st.day; // 원화 간격 안이어도 나온다
+    b.lastCg = st.day;
     did(st, 'field_shoot', ['T03']);
+    bondNight(st, R);
+    expect(b.pending).toBeNull();
+    b.lastCg = 0;
     bondNight(st, R);
     expect(b.pending?.id).toBe('B09');
     const v = bondView(st)!;
-    expect(v.lines[0]!.line).toEqual(['T03', '저 사람이 범인이에요.']);
-    expect(v.lines.some((x) => x.cut)).toBe(false);
+    expect(v.lines[0]).toEqual({ line: ['T03', '저 사람이 범인이에요.', 'cg'], cut: 'B09' });
+    expect(v.lines.every((x) => x.cut === 'B09')).toBe(true);
+    const restored = deserialize(serialize(st))!;
+    expect(bondView(restored)?.lines[0]?.cut).toBe('B09');
+    expect(st.gallery?.['bond:B09']).toBeFalsy();
     expect(v.choices.map((c) => c.label)).toEqual(['그럼 아까 죽은 사람은 누구야?', '처음부터 다시 봐야겠다.', '너 진짜 얄밉다.']);
     finish(st);
+    expect(st.gallery?.['bond:B09']).toBeTruthy();
+    expect(GALLERY.find((x) => x.id === 'bond:B09')?.image).toBe('art/bond/B09.webp');
+  });
+  it('이전 저장에서 읽은 B09는 재생하지 않고 사진만 한 번 복원한다', () => {
+    const st = game();
+    const b = ensureBond(st);
+    for (const s of BOND.scenes) b.seen[s.id] = { day: 12 };
+    b.order = { pick: 'water', day: 0 }; b.seen['B16-P'] = { day: 0 }; b.seen['B16'] = { day: 0 };
+    b.seen.B09 = { day: 12, pick: 'b' };
+    did(st, 'field_shoot', ['T03']);
+    bondNight(st, R);
+    expect(b.pending).toBeNull();
     expect(st.gallery?.['bond:B09']).toBeFalsy();
+    syncGallery(st);
+    const art = st.gallery?.['bond:B09'];
+    expect(art).toBeTruthy();
+    syncGallery(st);
+    expect(st.gallery?.['bond:B09']).toEqual(art);
+    expect(b.seen.B09).toEqual({ day: 12, pick: 'b' });
   });
   it('B15는 도입만, 원화 없이 확인으로 닫는다', () => {
     const st = game();

@@ -49,8 +49,7 @@ def inventory(game, index):
     # 관계 장면(data/bond-scenes.json)이 부르는 컷은 그 장면 ID로 연결한다.
     called = {cut: k for k, r in index.items() if k.startswith('BOND/') for cut in r.get('cut', '').split()}
     # 장면은 편성표대로 두고 원화를 부르지 않는 컷. 새로 그릴 컷은 09-handoff/bond-cg-request.md.
-    held = {'B09': ('신규 제작', '편성표(대기실 드라마)와 그림이 달라 새 원화 요청 · 09-handoff/bond-cg-request.md'),
-            'B15': ('미연동', '편성표대로 도입 이후와 원화 연동 보류')}
+    held = {'B15': ('미연동', '편성표대로 도입 이후와 원화 연동 보류')}
     for c in pack['cuts']:
         have = (root / c['file']).is_file()
         event = called.get(c['id'], '')
