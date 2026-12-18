@@ -1,4 +1,5 @@
-// 관계 장면 B01~B18(bond-scenes.ts): 원화 25장이 실제로 불리는지, 조건 · 순서 · 저장 · 사진첩.
+// 관계 장면 B01~B18(bond-scenes.ts): 원화가 실제로 불리는지, 조건 · 순서 · 저장 · 사진첩.
+// B09(기획과 다른 원화 → 새 원화 요청)와 B15(편성표대로 원화 연동 보류)는 원화를 부르지 않는다.
 import { describe, expect, it } from 'vitest';
 import { BOND, bondClose, bondCutOf, bondNight, bondPick, bondView, ensureBond, todayJobs } from '../src/core/bond-scenes';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -10,7 +11,9 @@ import { GALLERY, syncGallery } from '../src/ui/gallery-defs';
 import cutsJson from '../../04-scenario/cg-bond-inventory.json';
 
 const IDS = ['T01', 'T02', 'T03', 'T20'];
-const CUTS = (cutsJson as { cuts: { id: string; file: string }[] }).cuts;
+const ALL_CUTS = (cutsJson as { cuts: { id: string; file: string }[] }).cuts;
+const HELD = ['B09', 'B15'];
+const CUTS = ALL_CUTS.filter((c) => !HELD.includes(c.id));
 const FILES = new Set(Object.keys(import.meta.glob('../public/art/bond/*.webp')).map((f) => f.replace('../public/', '')));
 
 function game(day = 20): GameState {
@@ -32,19 +35,20 @@ function finish(st: GameState, pick?: string): string {
 }
 
 describe('관계 장면 데이터', () => {
-  it('원화 25장이 전부 어떤 장면에서 불린다', () => {
+  it('보류한 두 장을 뺀 원화 23장이 전부 어떤 장면에서 불린다', () => {
     const used = new Set<string>();
     for (const s of BOND.scenes) if (s.cut) used.add(s.cut);
     for (const b of Object.values(BOND.drink.branches)) used.add(b.cut);
     for (const m of IDS) { used.add(BOND.chains[m]!.distance.cut); used.add(BOND.chains[m]!.repair.cut); }
     expect([...used].sort()).toEqual(CUTS.map((c) => c.id).sort());
-    for (const c of CUTS) expect(FILES.has(c.file), c.file).toBe(true);
+    for (const c of ALL_CUTS) expect(FILES.has(c.file), c.file).toBe(true);
+    for (const id of HELD) expect(BOND.scenes.find((x) => x.id === id)?.cut).toBeUndefined();
   });
   it('원화가 있는 장면은 cg 표시 줄이 있고, 업무 묶음 이름은 모두 정의돼 있다', () => {
     const groups = new Set(Object.keys(BOND.rules.groups));
     const lines = (l: [string, string, string?][]) => l.some((x) => x[2] === 'cg');
     for (const s of BOND.scenes) {
-      expect(lines(s.lines), s.id).toBe(true);
+      expect(lines(s.lines), s.id).toBe(!!s.cut);
       for (const t of s.when.tasks ?? []) if (t.startsWith('@')) expect(groups.has(t.slice(1)), t).toBe(true);
     }
     for (const b of Object.values(BOND.drink.branches)) expect(lines(b.lines)).toBe(true);
@@ -94,9 +98,9 @@ describe('관계 장면 판정', () => {
     st.day += 1;
     did(st, 'train_team4');
     bondNight(st, R);
-    // B16-P(원화 없음)는 간격과 상관없이 나올 수 있으니 그건 넘김
+    // B16-P · B09 · B15(원화 없음)는 간격과 상관없이 나올 수 있으니 그건 넘김
     const p = ensureBond(st).pending;
-    expect(p === null || p.id === 'B16-P').toBe(true);
+    expect(p === null || p.id === 'B16-P' || !bondCutOf(p.id)).toBe(true);
   });
   it('선택지를 고르면 반응 줄이 이어지고, 닫으면 사진첩에 원화가 남는다', () => {
     const st = game();
@@ -135,6 +139,39 @@ describe('관계 장면 판정', () => {
     st.company.debutDay = 0;
     bondNight(st, R);
     expect(b.pending?.id).toBe('B07');
+  });
+});
+
+describe('편성표대로 둔 B09 · B15', () => {
+  it('B09는 대기실(방송 · 촬영) 업무 뒤 편성표 대사로 나오고 원화 없이 끝난다', () => {
+    const st = game();
+    const b = ensureBond(st);
+    for (const s of BOND.scenes) if (s.id !== 'B09') b.seen[s.id] = { day: 0 };
+    b.order = { pick: 'water', day: 0 }; b.seen['B16-P'] = { day: 0 }; b.seen['B16'] = { day: 0 };
+    b.lastCg = st.day; // 원화 간격 안이어도 나온다
+    did(st, 'field_shoot', ['T03']);
+    bondNight(st, R);
+    expect(b.pending?.id).toBe('B09');
+    const v = bondView(st)!;
+    expect(v.lines[0]!.line).toEqual(['T03', '저 사람이 범인이에요.']);
+    expect(v.lines.some((x) => x.cut)).toBe(false);
+    expect(v.choices.map((c) => c.label)).toEqual(['그럼 아까 죽은 사람은 누구야?', '처음부터 다시 봐야겠다.', '너 진짜 얄밉다.']);
+    finish(st);
+    expect(st.gallery?.['bond:B09']).toBeFalsy();
+  });
+  it('B15는 도입만, 원화 없이 확인으로 닫는다', () => {
+    const st = game();
+    const b = ensureBond(st);
+    for (const s of BOND.scenes) if (s.id !== 'B15') b.seen[s.id] = { day: 0 };
+    b.order = { pick: 'water', day: 0 }; b.seen['B16-P'] = { day: 0 }; b.seen['B16'] = { day: 0 };
+    did(st, 'train_team4');
+    bondNight(st, R);
+    expect(b.pending?.id).toBe('B15');
+    const v = bondView(st)!;
+    expect(v.done).toBe(true);
+    expect(v.lines.some((x) => x.cut)).toBe(false);
+    finish(st);
+    expect(st.gallery?.['bond:B15']).toBeFalsy();
   });
 });
 
@@ -233,7 +270,7 @@ describe('저장 · 사진첩', () => {
     expect(syncGallery(back)).toBeGreaterThan(0);
     expect(back.gallery?.['bond:B01']).toBeTruthy();
   });
-  it('사진첩 정의에 원화 25장이 모두 있다', () => {
+  it('사진첩 정의에 부르는 원화 23장이 모두 있다', () => {
     const ids = new Set(GALLERY.filter((d) => d.id.startsWith('bond:')).map((d) => d.id.slice(5)));
     expect([...ids].sort()).toEqual(CUTS.map((c) => c.id).sort());
   });

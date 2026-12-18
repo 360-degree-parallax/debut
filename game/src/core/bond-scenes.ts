@@ -139,8 +139,9 @@ export function bondNight(st: GameState, R: Rules): void {
     pick({ id: O.id, member: O.member, day: st.day });
     return;
   }
-  if (!cgReady(st, b)) return;
-  const ready = BOND.scenes.filter((s) => !b.seen[s.id] && whenOk(st, b, s.member, s.when, R));
+  const cg = cgReady(st, b);
+  // 원화를 부르지 않는 장면(B09 · B15, 편성표대로 원화 보류)은 원화 간격과 상관없이 나올 수 있음
+  const ready = BOND.scenes.filter((s) => !b.seen[s.id] && (!s.cut || cg) && whenOk(st, b, s.member, s.when, R));
   ready.sort((x, y) => seenCount(b, x.member) - seenCount(b, y.member));
   const s = ready[0];
   if (s) pick({ id: s.id, member: s.member, day: st.day });

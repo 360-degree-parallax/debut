@@ -286,8 +286,8 @@ def bond_when(w,member,cg=True):
     if cg:out.append(f"원화 장면 사이 {bond['rules']['cgGap']}일")
     return ' · '.join(out)
 for x in bond['scenes']:
-    add('관계 장면','BOND/'+x['id'],NAMES[x['member']]+' · '+x['title'],data('bond-scenes'),core('bond-scenes'),bond_when(x['when'],x['member']),
-        cast=[x['member']],paths=[c['label'] for c in x.get('choices',[])],refs=['BOND/'+a for a in x['when'].get('after',[])],cut=x['cut'],draft=x['status'])
+    add('관계 장면','BOND/'+x['id'],NAMES[x['member']]+' · '+x['title'],data('bond-scenes'),core('bond-scenes'),bond_when(x['when'],x['member'],'cut' in x)+('' if 'cut' in x else ' · 원화 없음(편성표대로)'),
+        cast=[x['member']],paths=[c['label'] for c in x.get('choices',[])],refs=['BOND/'+a for a in x['when'].get('after',[])],cut=x.get('cut',''),draft=x['status'])
 o=bond['order'];k=bond['drink']
 add('관계 장면','BOND/B16-P',NAMES[o['member']]+' · '+o['title'],data('bond-scenes'),core('bond-scenes'),bond_when(o['when'],o['member'],False)+' · 원화 없음',
     cast=[o['member']],paths=[c['label'] for c in o['choices']],draft=o['status'])
