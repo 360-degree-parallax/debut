@@ -88,7 +88,10 @@ describe('1. 데뷔 평가 둘째 기준(인기)', () => {
     expect(base).toBe(O.debutStage.popularity);
     expect(stageNeed(st, R, 1)!.target).toBe(base - O.debutStage.ease);
     expect(stageNeed(st, R, 99)!.target).toBe(base - O.debutStage.easeMax);
-    expect(todayGoal(st, R).pop).toBeNull(); // 첫 월말 평가 때는 보이지 않음
+    // 2026-12-18 플레이 검수: 첫 월말 평가 때도 다음 데뷔 평가 인기 기준을 미리 보임(판정에는 안 씀)
+    const g = todayGoal(st, R);
+    expect(g.popTarget).toBe(base);
+    expect(g.popLater).toBe(true);
   });
 
   it('홈 목표 줄: 데뷔 평가가 목표일 때만 인기 · 기준이 보임', () => {
@@ -98,6 +101,7 @@ describe('1. 데뷔 평가 둘째 기준(인기)', () => {
     const g = todayGoal(st, R);
     expect(g.pop).toBe(12);
     expect(g.popTarget).toBe(O.debutStage.popularity);
+    expect(g.popLater).toBe(false);
   });
 
   it('옛 저장(셀렉 흐름)은 둘째 기준 없음', () => {

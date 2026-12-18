@@ -72,8 +72,8 @@ describe('값 · 글', () => {
     expect(O.debutStage.popularity).toBe(18);
     expect(R.pressure).toMatchObject({ boredomDays: 5, boredomDrop: 1, boredomEvery: 5, debtDaysWarn: 2, debtDaysLimitTraining: 10, trainFeeMult: 6 });
   });
-  it('글: _todo codex 표시 + 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
-    expect((signpostJson as { _todo?: string })._todo).toBe('codex');
+  it('글: 첫 14일 구역(promo)은 검수 끝, 빈칸 없음, 숨김 낱말 · 숫자 · 퍼센트 없음', () => {
+    expect((signpostJson as { _todo?: string })._todo).toBeUndefined();
     const texts: string[] = [];
     const walk = (o: unknown, key = ''): void => {
       if (typeof o === 'string') { if (!key.startsWith('_') && key !== 'status') texts.push(o); }

@@ -9,6 +9,7 @@ import {draft} from './studio';
 import {SKILL_NAME} from './manager';
 import {availableSources,recordSource,recorded} from './wordReview';
 import type {Half} from './week-grid';
+import scenesJson from '../../data/weekend-scenes.json';
 
 export interface WeekendState {
   day:number;
@@ -129,8 +130,17 @@ export function planWeekend(s:GameState,R:Rules,day:number,id:string|null):strin
   if(a?.tab===2&&!(day%7===5&&now===a.name))return '약속은 금요일 LINK에서 상대가 제안할 때 잡을 수 있어요.';
   const personal={...(w.personal??{})};
   if(a)personal[slot]=storeLabel(a);else delete personal[slot];
-  delete personal[day%7+'-pm'];
-  return saveEdit(s,w,{...w,personal},R);
+  // 첫 주 주말(DAY 6 · 7)은 승인 원고대로 오전 · 오후 두 칸이고 오후 두 시 약속이 따로 있다.
+  // 주간표에서는 오전 칸만 정하고, 매니저의 방이 읽는 첫 주 기록(firstWeek08.personal)에도 같이 적는다.
+  const first=firstWeekend(s,day);
+  if(!first)delete personal[day%7+'-pm'];
+  const e=saveEdit(s,w,{...w,personal},R);
+  if(!e&&first){
+    const list=s.firstWeek08!.personal,i=(day%7-5)*2;
+    while(list.length<i)list.push(''); // 저장(JSON)에 빈 구멍이 null로 남지 않게
+    if(a)list[i]=storeLabel(a);else if(list[i])list[i]='';
+  }
+  return e;
 }
 
 // 금요일 LINK의 제안은 수락할 때만 주간표에 넣는다. 이미 잡힌 약속은 덮어쓰지 않는다.
@@ -161,4 +171,19 @@ export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace
   }
   s.processed.push('weekend-invite:'+day);
   return true;
+}
+
+// ── 주말 진행 장면(비주얼노벨, 2026-12-18) ─────────────────────────
+export interface WeekendLine{who:string;name?:string;text:string}
+const SCENES=(scenesJson as {scenes:Record<string,WeekendLine[]>}).scenes;
+/**
+ * 주말 활동을 마친 뒤 보여 줄 장면. data/weekend-scenes.json에 원고가 있으면 그것을, 없으면 지금 있는 글
+ * (장소 설명 hint · 약속 상대의 첫마디 line)만 쓴다. 새 문장을 지어내지 않는다. 결과 줄(result)은 doActivity가 만든 것.
+ */
+export function weekendScene(a:Activity,day:number){
+  const title=(day%7===5?'토요일':'일요일')+' · '+a.name+(a.tab===2&&a.hint?' · '+a.hint:'');
+  const written=SCENES[a.id];
+  if(written?.length)return {title,lines:written,written:true};
+  const lines:WeekendLine[]=a.tab===0?[{who:'',text:a.hint}]:a.tab===2&&a.line?[{who:a.id,name:a.name,text:a.line}]:[];
+  return {title,lines,written:false};
 }

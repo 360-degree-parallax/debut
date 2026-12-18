@@ -7,9 +7,6 @@
 .wb .wb-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wb .wb-head h2{margin:0;font-size:clamp(18px,2.4cqw,26px);font-weight:800;display:flex;align-items:baseline;gap:10px;flex:1 1 auto}
 .wb .wb-head h2 small{font-size:12px;color:var(--fl-violet);letter-spacing:.12em}
-.wb .wb-toggle{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px #7142ca1a}
-.wb .wb-toggle button{border:0;background:none;border-radius:999px;padding:6px 22px;font-weight:700;min-height:34px}
-.wb .wb-toggle button[aria-selected=true]{background:var(--fl-plum);color:#fff}
 .wb .wb-ghost,.wb .wb-link{background:#fff;border:var(--fl-surface-edge);border-radius:999px;padding:7px 16px;font-weight:700;min-height:34px}
 .wb .wb-link{background:none;border:0;text-decoration:underline;color:var(--fl-plum-2)}
 .wb .wb-notice{margin:0;font-size:13px;color:var(--fl-plum-2);background:#f2eaff;border-radius:10px;padding:6px 10px;align-self:flex-start}
@@ -43,7 +40,6 @@
 .wb .wb-thumb{display:block}
 .wb .wb-list>.wb-bottom{margin-top:auto;position:sticky;bottom:0;background:#fbf7ff;padding-top:6px;flex-wrap:nowrap;justify-content:flex-end}
 .wb.wb-overview>.wb-pick{height:auto;flex:1 1 0;min-height:0}
-.wb.wb-overview>.wb-weekend{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--wb-gap)}
 .wb .wb-art{flex:0 0 53%;position:relative;background:var(--wb-art) var(--wb-pos,center)/var(--wb-size,cover) no-repeat,#3a2a5c;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
 .wb .wb-art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#1d123855,#0000 30%,#1d1238e6 75%)}
 .wb .wb-art>*{position:relative;z-index:1}
@@ -88,8 +84,19 @@
 .wb .wb-bar{height:5px;background:#ece6f5;border-radius:9px;overflow:hidden}
 .wb .wb-bar span{display:block;height:100%;background:#b9a3e8}
 .wb .wb-col button[aria-checked=true] .wb-bar span{background:var(--fl-violet)}
-/* 주말 */
-.wb .wb-weekend .wb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 주말: 평일 블록 오른쪽 열에 토 · 일 두 장(2026-12-18 무트 「주말 편성도 여기서」) */
+.wb .wb-cards-week{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.72fr)}
+.wb .wb-weekend-col{display:flex;flex-direction:column;gap:calc(var(--wb-gap)*.6);min-height:0;min-width:0}
+.wb .wb-col-head{font-size:12px;font-weight:700;color:var(--fl-plum-2);letter-spacing:.02em}
+.wb .wb-wcard{flex:1 1 0;min-height:0}
+.wb .wb-wcard .wb-foot strong{font-size:clamp(15px,1.8cqw,21px)}
+.wb .wb-wcard .wb-foot{padding:8px 12px}
+.wb .wb-wcard .wb-day{margin:8px;padding:2px 10px}
+.wb .wb-closed{margin:0;flex:1;font-size:12px;color:var(--fl-plum-2);background:#ffffffaa;border:2px dashed var(--fl-lilac);border-radius:18px;padding:12px;display:grid;place-items:center;text-align:center}
+.wb .wb-weekend-note{margin-top:calc(var(--wb-gap)*-.4)}
+/* 일부 칸만 찬 블록: 활동 이름은 그대로, 빈칸 수를 눈에 띄게 */
+.wb .wb-partial{box-shadow:0 0 0 3px var(--fl-mint),0 0 0 5px var(--fl-violet),0 6px 18px #36235d26}
+.wb .wb-foot em.wb-gap{color:var(--fl-mint);font-weight:700}
 .wb .wb-empty{background:#ffffffaa;border:2px dashed var(--fl-lilac)}
 .wb .wb-empty::after{display:none}
 .wb .wb-empty .wb-foot{color:var(--fl-plum)}
@@ -97,7 +104,7 @@
 @media (max-height:520px){
 .wb{gap:6px;padding:8px}
  .wb .wb-head h2{font-size:16px}
- .wb .wb-toggle button,.wb .wb-ghost{min-height:30px;padding:4px 14px}
+ .wb .wb-ghost{min-height:30px;padding:4px 14px}
  .wb .wb-card{min-height:96px}
  .wb .wb-day{margin:8px}
  .wb .wb-foot{padding:8px 10px}
@@ -113,7 +120,10 @@
  .wb .wb-desc{padding:8px}
 }
 @container (max-width:560px){
-.wb .wb-cards{grid-template-columns:1fr;flex:none}
+.wb .wb-cards,.wb .wb-cards-week{grid-template-columns:1fr;flex:none}
+ .wb .wb-weekend-col{flex-direction:row;flex-wrap:wrap}
+ .wb .wb-col-head{flex:1 0 100%}
+ .wb .wb-wcard{flex:1 1 0;min-height:96px}
  .wb .wb-card{min-height:110px}
  .wb.wb-pick{flex-direction:column}
  .wb .wb-cols{grid-template-columns:repeat(2,minmax(0,1fr))}

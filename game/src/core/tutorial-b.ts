@@ -11,9 +11,11 @@ export function beginTutorialB(s:GameState,F:Fixture){
 export const editionB=(s:GameState)=>s.firstWeek08?.edition==='B';
 export const shortIntro=(s:GameState)=>editionB(s)&&!s.opening?.t4?.skipped&&!s.opening?.skipTips;
 
+// 첫날 밤 준희의 첫 연락과 단톡 초대는 LINK 탭 안에서 읽는다. 짧은 도입과 「첫 일정 잡기」 뒤 자유 편성(안내 꺼짐) 모두 같은 길.
+// 새 저장(첫 주 상태가 있는 판)만 해당하고, 그 전 저장은 예전처럼 장면 창에서 읽는다.
 export function firstContact(s:GameState){
   const flags=s.opening?.t4?.flags;
-  return shortIntro(s)&&s.day===0&&s.phase==='night'&&!!flags?.['s:d1.leave']&&!flags['s:d1.group'];
+  return !!s.firstWeek08&&s.day===0&&s.phase==='night'&&!!flags?.['s:d1.leave']&&!flags['s:d1.group'];
 }
 
 export const extras = [
