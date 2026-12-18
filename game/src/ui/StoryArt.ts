@@ -61,7 +61,10 @@ export function evaluationCut(ids:string[],debut:boolean,pass:boolean,clearPass:
   if(debut)return pass?undefined:'delay';
   return pass?(clearPass?'monthly-great':'monthly-pass'):'monthly-retry';
 }
-export const lineupArt=(ids:string[],key:'w1-10'|'w1-11'|'debut')=>firstTeam(ids)?storyPath(key):undefined;
+// DAY 3 재촬영과 사진첩에만 쓰는 가로 원화. HOME은 기존 정사각 컷을 쓴다.
+export const PRACTICE_GROUP_VN_ART=storyPath('w1-10-vn');
+export const lineupArt=(ids:string[],key:'w1-10'|'w1-11'|'debut')=>
+  firstTeam(ids)?(key==='w1-10'?PRACTICE_GROUP_VN_ART:storyPath(key)):undefined;
 
 const jobs=new Map([['co_report','prop-notes'],['field_escort','prop-card'],['song_rehearsal','prop-cue']]);
 export function taskStill(task?:string){

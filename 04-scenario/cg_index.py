@@ -62,6 +62,9 @@ def inventory(game, index):
             note=c['moment'] + (' · ' + hold[1] if hold else ' · 관계 장면에서 호출' if event else ' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
             member=c['member'], size=(pack['width'], pack['height']))
     story = source('StoryArt.ts')
+    practice_cg = re.search(r"PRACTICE_GROUP_VN_ART=storyPath\('([^']+)'\)", story).group(1)
+    add('VN', practice_cg, '첫 합동 연습 · 재촬영', 'art/story/'+practice_cg+'.webp',
+        'TUT/d3.reshoot', note='DAY 3 재촬영 질문 및 첫 합동 연습 사진첩 · HOME 기존 컷 유지')
     for scene, line, key in re.findall(r"\['(d\d[^|]+)\|([^']+)', '([^']+)'\]", story):
         add('VN', key, index['TUT/'+scene]['title'], 'art/story/'+key+'.webp',
             'TUT/'+scene, note='대사 기준 · '+line)
