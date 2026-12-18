@@ -688,7 +688,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 항목 | 내용 |
 |---|---|
 | 시작 | 프롤로그 마지막(`Opening.tsx`) → `act.tut.finishPrologue(x)`가 참이면 `beginTutorialB` → `beginWeek08(s, F, 'B')`: DAY 1(`s.day === 0`)이고 대본이 있을 때만, `calendar`를 `day0Weekday: 0`(월요일 시작)으로 세움. 두 번 시작 안 됨 |
-| 짧은 소개 | `shortIntro(s)` = 판 B이고 건너뛰기 · 팁 끔이 아닐 때. `firstContact`: 첫날 밤에 `s:d1.leave`는 했고 `s:d1.group`은 안 한 경우 |
+| 짧은 소개 | `shortIntro(s)` = 판 B이고 건너뛰기 · 팁 끔이 아닐 때. `firstContact`: 새 저장(`firstWeek08`)의 첫날 밤에 `s:d1.leave`는 했고 `s:d1.group`은 안 한 경우. 짧은 소개와 「첫 일정 잡기」 뒤 자유 편성 모두 준희 첫 연락 · 단톡 초대를 LINK 탭 안에서 읽고, 그동안 `endDay`는 막힘 |
 | 부분 장면 | `extras` 5개(`b.age` · `b.handover` · `b.ticket` · `b.mirror` · `b.drama`)는 원본 장면(`source`)의 줄 구간(`from`~`until`)을 잘라 만든 곁가지(`sideScene`). `editScene(sc, scenes, practiceV2, day2)`가 id별로 B판용 줄 · 날 · 시각 · 끝 버튼을 바꿈(예 `d1.meet`은 26줄까지, `d2.office`는 07:55 시작, `d2.doha`는 DAY 4로 옮기고 끝 버튼 「LINK 열기」) |
 | 둘째 날 | 오전 합동 연습을 주간표에 넣어야 외부 제안을 받음. `postLock(s)`: `day 0` → `'day2'`, `day 1`에 오전 칸이 합동 연습(`opening.fixed4.jointTask`)이 아니면 `'joint'`, 아니면 `null`(건너뛰기 · 코치 끔이면 잠금 없음). `afterJoint`: 합동 연습이 3시간 만에 끝나도 다음 제안은 오후 칸에 표시. `placeJoint`: 첫날 두 칸 고정 · 오후 합동은 추가 제안을 소비하지 않음 |
 | 공개 글 단계 | 팀 소개 글 흐름(`draft` `team`/`profile` · `review` · `decision` `keep`/`posted`)을 `introReady`가 「4일차 이후 · 주말 아님 · 아직 안 올림」일 때 열음. `materialLabel`(단체 연습 영상 / 프로필 4장) · `introCopy`(「`그룹명`입니다!」 또는 이름 줄) |

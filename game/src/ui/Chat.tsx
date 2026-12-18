@@ -107,18 +107,22 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
   const [closedIntro,closeIntro]=useState('');
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
   const introRoom=intro?.id==='d1.group'?'group':'T20';
-  if(intro&&closedIntro!==intro.id)return <FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
+  const introOpen=!!intro&&closedIntro!==intro.id;
+  // 넓은 화면은 LINK 목록 옆 대화 칸에서 읽는다(좁은 화면은 방에 들어간 것처럼 LINK 화면 전체).
+  useEffect(()=>{if(introOpen&&wide){setTab('chats');setCard(null);setPreview(null);setRoom(null)}},[intro?.id,introOpen,wide]);
+  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline session={s.opening ?? s} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
-  }}/>;
+  }}/>:null;
+  if(introEl&&!wide)return introEl;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
   const roomOk = !!room && (room !== 'group' || !groupLocked);
   if (roomOk && !wide) return <><Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
-  const openPreview = (id: string) => { setPreview(id); setRoom(null); };
-  const enter = (id: string) => { setPreview(null); setRoom(id); }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
+  const openPreview = (id: string) => { setPreview(id); setRoom(null); if (intro) closeIntro(intro.id); };
+  const enter = (id: string) => { setPreview(null); setRoom(id); if (intro) closeIntro(intro.id); }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
   const drop = () => { run((x) => act.chat.dismissJunk(x)); setPreview(null); };
   const previewEl = preview ? <LinkPreview s={s} id={preview} embedded={wide} onClose={() => setPreview(null)} onOpen={() => enter(preview)} onDelete={drop} /> : null;
   if (previewEl && !wide) return <section class="phone pane pane-chat chat chat-in">{previewEl}</section>;
@@ -129,7 +133,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       groupLock={groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'
-    ? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
+    ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
   return (
@@ -141,7 +145,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset }: { s
       <LinkTabs s={s} tabProps={linkTabs.button} />
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
         <div class="lk-listpane">
-        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} onClick={()=>closeIntro('')}>
+        {intro&&tab==='chats'&&<button class="chat-room lk-chat has-new" data-room={introRoom} aria-current={introOpen?'true':undefined} onClick={()=>{setRoom(null);setPreview(null);closeIntro('')}}>
           <span class="chat-name">{introRoom==='group'?intro.chapter:'첫 개인 메시지'}</span>
           <span class="chat-prev">이어서 읽기</span>
         </button>}

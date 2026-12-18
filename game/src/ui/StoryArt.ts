@@ -2,6 +2,8 @@ import type { GameState } from '../core/model';
 
 // Static illustrations never select a different sender or infer an event from the caption.
 export const storyPath=(key:string)=>'art/story/'+key+'.webp';
+/** 관계 장면 원화(public/art/bond, 관계 장면 B01~B18) */
+export const bondPath=(key:string)=>'art/bond/'+key+'.webp';
 const members=['T01','T02','T03','T20'];
 export const linkHeader=(id:string,photo:string,arc?:boolean)=>
   members.includes(id) && !arc && (!photo || photo.startsWith('plain-')) ? storyPath('header-'+id) : undefined;
