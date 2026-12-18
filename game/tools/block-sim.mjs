@@ -1,11 +1,13 @@
 // 주간표(블록) 길 시뮬 — 실제 화면과 같은 길로 데뷔 전부터 1년까지 돈다(2026-12-18, balance-plan §2.11).
 // 월요일마다 평일 3블록을 assignBlock으로 고르고 confirmWeek → runWeekdays(화면 runWeek와 같은 길). 카드 보이기(show) · 이틀 묶음 · 블록당 제안 하나가 그대로 걸린다.
 // 데뷔 뒤: 활동기 평일은 같은 블록 길, 활동 고정 일정 날은 손패 길(빈 칸 연습), 데뷔 뒤 주말은 그날 편성(없으면 숙소 휴식), 공백기는 year-sim과 같은 주 프리셋.
+// 사건 답: 열린 선택지 중 무작위(year-sim과 같은 규칙), 기사 사건은 덮기(300만)를 빼고. PULSE 멤버 글 검수: 단서 · 사진 있으면 고쳐서, 아니면 승인. 옛 정책은 POLICY=first(늘 첫 선택지 · 검수 안 함).
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
 // 게임 계산은 건드리지 않는다(정책만).
 // 쓰는 법: node tools/block-sim.mjs STYLE N OUTFILE [UNTIL=470] [OFFER_FROM]
+//   POLICY=first면 옛 정책, SET='키=값;…'이면 rules 값을 바꿔 잼(파일은 안 바꿈).
 //   OFFER_FROM을 주면 rules weekBlocks.fromDay.offer만 그 값으로 바꿔 잰다(비교용, 파일은 안 바꿈).
 //   SIM_OUT=<tsc로 CommonJS로 옮긴 폴더>를 주면 vite 없이 그 폴더의 .js를 require로 읽는다(virtual:art 등은 따로 막아 둬야 함).
 import {createRequire} from 'node:module';
@@ -51,8 +53,17 @@ const { placeFixed, SLOTS } = await load('/src/core/hand.ts');
 const { RULES, TEST_FIXTURE: F } = await load('/src/core/config.ts');
 const { board } = await load('/src/core/week-ac.ts');
 const { bundle } = await load('/src/core/week-grid.ts');
+const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
+const POLICY = process.env.POLICY ?? 'player'; // player(기본: 기사는 안 덮음 · 검수함) · random(year-sim처럼 덮기도 무작위 · 검수함) · first(2026-12-18 첫 판 정책: 늘 첫 선택지 · 검수 안 함)
 if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
+// SET='a.b.c=값;…'이면 그 rules 값만 바꿔 잰다(후보 비교용, 파일은 안 바꿈). 예: SET='company.activityPerMonth.신생=250000'
+for (const kv of (process.env.SET ?? '').split(';').filter(Boolean)) {
+  const [path, v] = kv.split('='); const keys = path.split('.'); let o = R;
+  for (const k of keys.slice(0, -1)) o = o[k];
+  if (!(keys.at(-1) in o)) throw Error('SET 키 없음: ' + path);
+  o[keys.at(-1)] = Number(v);
+}
 const snap = (s) => ({ day: s.day, money: s.company?.balance ?? null, pop: s.group?.popularity, fandom: s.group?.fandom, trust: s.company?.trust,
   mem: s.members.map((m) => ({ id: m.id, sk: Object.fromEntries(['vocal', 'dance', 'rap', 'stage', 'variety', 'allure', 'comm'].map((k) => [k, Math.round((m.skills?.[k] ?? 0) * 10) / 10])),
     st: { stamina: m.state?.stamina, mental: m.state?.mental, motivation: m.state?.motivation }, rel: s.rel?.mgr?.[m.id] ? { chemi: s.rel.mgr[m.id].chemi, rapport: s.rel.mgr[m.id].rapport, guard: s.rel.mgr[m.id].guard } : null })) });
@@ -62,9 +73,29 @@ function run(seed) {
   s.day = 7; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning';
   s.calendar = { comebacks: [], day0Weekday: 0 }; s.firstWeek08 = { personal: [] };
   const out = { seed, style, error: null, evals: [], snaps: [], debutDay: null, weeks: 0, stops: {}, blocks: {}, jobs: {}, fieldM1: 0, weekendDays: 0 };
+  // 사건 답: year-sim(debut-sim answer)처럼 열린 선택지 중 무작위(판마다 같은 난수). POLICY=first면 옛 정책(늘 첫 선택지 — 기사는 늘 300만 들여 덮음).
+  let rs = (seed * 2654435761) % 2147483647 || 1;
+  const pick = (n) => { rs = (rs * 48271) % 2147483647; return rs % n; };
   const respond = () => {
-    for (const i of openIncidents(s)) { const o = incidentDef(i.id)?.options.find((x) => optionOpen(s, x, R)); if (o) act.choose(s, i.uid, o.id); }
+    for (const i of openIncidents(s)) {
+      const def = incidentDef(i.id);
+      let opts = def?.options.filter((x) => optionOpen(s, x, R)) ?? [];
+      // 기사(press) 사건은 덮기(300만 · 다시 터짐)를 빼고 밝히기 · 기다리기 중에서(POLICY=random이면 덮기도 섞음, year-sim과 같음)
+      if (POLICY === 'player' && def?.press) opts = opts.filter((x) => x.id !== 'cover');
+      const o = POLICY === 'first' ? opts[0] : opts[pick(opts.length || 1)];
+      if (o) act.choose(s, i.uid, o.id);
+    }
     if (s.chat?.call) declineCall(s, R);
+    // PULSE 멤버 글 검수: 단서(위험 이유)나 사진 첨부가 있으면 고쳐서 올리기, 아니면 그대로 승인. 비공개 사진 원고는 사진 빼고 고침.
+    // POLICY=first면 옛 정책(검수 안 함 → 기한이 지나 원문 자동 공개, 위험 글은 여론 −1씩).
+    if (POLICY !== 'first') for (const t of openTasks(s)) {
+      if (t.kind !== 'draft') continue;
+      const p = reviewPlan(s, t.uid); if (!p) continue;
+      const priv = privateDraft(t), want = priv || p.clues.length || p.cutId ? 'fix' : 'ok';
+      const e = reviewDraft(s, R, t.uid, want, false, priv ? 'omit' : undefined);
+      if (e && want === 'fix') reviewDraft(s, R, t.uid, 'ok');
+      out.reviews = (out.reviews ?? 0) + 1;
+    }
   };
   const housekeeping = () => {
     respond();
@@ -158,11 +189,11 @@ function run(seed) {
     if (typeof d === 'number' && s.day >= d) {
       if (Y.atDebut === null) Y.atDebut = s.company.balance;
       if (s.company.balance < 0) Y.negDays += s.day - lastDay;
-      Y.minBal = Math.min(Y.minBal, s.company.balance);
+      if (s.company.balance < Y.minBal) { Y.minBal = s.company.balance; Y.minDay = s.day; }
     }
     lastDay = s.day;
     const last = s.ops?.history.at(-1);
-    if (last && !Y.months.some((x) => x.day === last.day)) Y.months.push({ day: last.day, net: last.net, bal: s.company.balance });
+    if (last && !Y.months.some((x) => x.day === last.day)) Y.months.push({ day: last.day, net: last.net, bal: s.company.balance, inc: last.income, sp: last.spend, mode: s.mode, tier: last.tier, pop: s.group.popularity, fandom: s.group.fandom, opinion: s.group.opinion });
     if (Y.firstWinDay === null) { const w = s.activity?.ranks.find((r) => r.win); if (w) Y.firstWinDay = w.day; }
     if (s.ops?.offer?.kind === 'tier') Y.tierUps.push(s.day + ':' + s.ops.offer.to);
   };
@@ -295,6 +326,6 @@ console.log('done', rows.length, 'errors', rows.filter((r) => r.error).length, J
   const man = (v) => (v == null ? '-' : Math.round(v / 1e4) + '만');
   console.log(`첫 월말 통과 ${m1.filter((e) => e.pass).length}/${rows.length} · 27일차 잔고 ${man(med(rows.map((r) => r.snaps.find((x) => x.day === 27)?.money)))} · 첫 달 화보 · 동행 ${(rows.reduce((a, r) => a + r.fieldM1, 0) / rows.length).toFixed(1)}회`);
   console.log(`데뷔 평가 첫 시도 ${d1.filter((e) => e.pass).length}/${d1.length} (인기 중앙 ${med(d1.map((e) => e.stage?.value))}) · 데뷔 ${deb.length}판, 데뷔일 중앙 ${med(deb.map((r) => r.debutFlag))}`);
-  if (UNTIL > 200 && deb.length) console.log(`상 받음 ${deb.filter((r) => (r.year.awards ?? []).some((a) => a.prize)).length}/${deb.length} · 데뷔 뒤 잔고 0 밑 ${deb.filter((r) => r.year.negDays > 0).length}/${deb.length} · 끝 잔고 중앙 ${man(med(deb.map((r) => r.year.end)))}`);
+  if (UNTIL > 200 && deb.length) console.log(`상 받음 ${deb.filter((r) => (r.year.awards ?? []).some((a) => a.prize)).length}/${deb.length} · 1위 ${deb.filter((r) => r.year.firstWinDay != null).length}/${deb.length} · 데뷔 뒤 잔고 0 밑 ${deb.filter((r) => r.year.negDays > 0).length}/${deb.length} · 끝 잔고 중앙 ${man(med(deb.map((r) => r.year.end)))} · 최저 잔고 중앙 ${man(med(deb.map((r) => r.year.minBal)))} · 0 밑 날 중앙 ${med(deb.map((r) => r.year.negDays))}`);
 }
 } finally { await server?.close(); }
