@@ -195,6 +195,8 @@
 .wrap.app .studio .wg.wk-flow .wk-activity[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;top:5px;display:grid;place-items:center;width:17px;height:17px;color:#fff;background:var(--fl-violet);font-size:11px;border-radius:100%;line-height:1}
 .wrap.app .studio .wg.wk-flow .wk-activity>i,.wrap.app .studio .wg.wk-flow .wk-activity>img,.wrap.app .studio .wg.wk-flow .wk-activity>.wg-frame{display:block;width:100%;height:clamp(42px,16dvh,124px);margin:0;background-size:cover;background-position:center 38%;overflow:hidden;border-radius:0}
 .wrap.app .studio .wg.wk-flow .wk-activity>.wg-frame img{display:block;width:100%;height:100%;object-fit:cover}
+/* 첫 합동 연습의 가로 카드에서 네 명의 눈높이를 맞춘다. */
+.wk-activity>.wg-frame img:is([src$="/T11.webp"],[src$="/T11.sm.webp"]){object-position:50% 18%}
 .wrap.app .studio .wg.wk-flow .wk-activity>span:not(.wg-frame){display:flex;flex-wrap:wrap;align-items:center;gap:1px 5px;padding:1px 6px;min-width:0}
 .wrap.app .studio .wg.wk-flow .wk-activity>b,.wrap.app .studio .wg.wk-flow .wk-activity>strong{padding-inline:6px;text-align:left;letter-spacing:0}
 .wrap.app .studio .wg.wk-flow .wk-activity :is(b,em,strong,small){font-size:11px;line-height:1.2;overflow-wrap:anywhere;text-indent:0;margin:0}

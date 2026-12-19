@@ -394,5 +394,261 @@
     "prototypeId": 46,
     "width": 612,
     "height": 408
+  },
+  {
+    "code": "T11",
+    "name": "4인 합동 연습",
+    "category": "연습",
+    "src": "T11.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "T12",
+    "name": "약점 보완",
+    "category": "연습",
+    "src": "T12.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "T13",
+    "name": "외부 레슨",
+    "category": "연습",
+    "src": "T13.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C09",
+    "name": "영상 편지",
+    "category": "콘텐츠",
+    "src": "C09.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "M09",
+    "name": "보고서 작성",
+    "category": "매니저",
+    "src": "M09.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "M12",
+    "name": "연습 참관",
+    "category": "매니저",
+    "src": "M12.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "T14",
+    "name": "곡 리허설",
+    "category": "연습",
+    "src": "T14.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "M10",
+    "name": "섭외 미팅",
+    "category": "매니저",
+    "src": "M10.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "M11",
+    "name": "대응 문안",
+    "category": "매니저",
+    "src": "M11.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C10",
+    "name": "제품 광고",
+    "category": "콘텐츠",
+    "src": "C10.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C11",
+    "name": "팬미팅",
+    "category": "콘텐츠",
+    "src": "C11.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C12",
+    "name": "단독 예능",
+    "category": "콘텐츠",
+    "src": "C12.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C13",
+    "name": "단독 공연",
+    "category": "콘텐츠",
+    "src": "C13.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "C14",
+    "name": "해외 일정",
+    "category": "콘텐츠",
+    "src": "C14.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "S11",
+    "name": "팬 행사",
+    "category": "특별",
+    "src": "S11.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A01",
+    "name": "곡 고르기 의견",
+    "category": "컴백 준비",
+    "src": "A01.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A02",
+    "name": "안무 보충",
+    "category": "컴백 준비",
+    "src": "A02.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A03",
+    "name": "외모 관리 지시",
+    "category": "컴백 준비",
+    "src": "A03.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A04",
+    "name": "쇼케이스 리허설",
+    "category": "컴백 준비",
+    "src": "A04.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "T15",
+    "name": "보충 연습",
+    "category": "연습",
+    "src": "T15.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "M13",
+    "name": "대표 면담",
+    "category": "매니저",
+    "src": "M13.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "H09",
+    "name": "한 명 빼 주기",
+    "category": "케어",
+    "src": "H09.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "H10",
+    "name": "다 같이 외출",
+    "category": "케어",
+    "src": "H10.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A05",
+    "name": "콘셉트 회의",
+    "category": "컴백 준비",
+    "src": "A05.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A06",
+    "name": "녹음",
+    "category": "컴백 준비",
+    "src": "A06.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A07",
+    "name": "안무 연습",
+    "category": "컴백 준비",
+    "src": "A07.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A08",
+    "name": "재킷 · 뮤비 · 티저 촬영",
+    "category": "컴백 준비",
+    "src": "A08.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A09",
+    "name": "쇼케이스",
+    "category": "활동기",
+    "src": "A09.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A10",
+    "name": "음방 사전녹화",
+    "category": "활동기",
+    "src": "A10.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A11",
+    "name": "음방 생방송",
+    "category": "활동기",
+    "src": "A11.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A12",
+    "name": "팬사인회",
+    "category": "활동기",
+    "src": "A12.webp",
+    "width": 768,
+    "height": 512
+  },
+  {
+    "code": "A13",
+    "name": "예능 · 라디오 · 자컨",
+    "category": "활동기",
+    "src": "A13.webp",
+    "width": 768,
+    "height": 512
   }
 ]
