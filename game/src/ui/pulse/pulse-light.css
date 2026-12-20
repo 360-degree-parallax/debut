@@ -99,7 +99,7 @@
   & .pl-filter {display:flex;gap:.4em;overflow:auto;padding:.65em 0;scrollbar-width:none}
   & .pl-filter button {min-height:44px;min-width:44px;padding:0 .8em;font-size:.9em;flex:none;border-radius:2em;background:#f6f4fb}
   & .pl-filter button[aria-pressed=true],& .pu-switch.on {background:var(--pu-ac);color:white}
-  & .pl-search {width:100%;border-radius:.75em;padding:.65em 1em;font:inherit;color:var(--pu-tx);border:1px solid var(--pu-line);background:#fbfaff}
+  & .pl-search {min-height:44px;width:100%;border-radius:.75em;padding:.65em 1em;font:inherit;color:var(--pu-tx);border:1px solid var(--pu-line);background:#fbfaff}
   & .fp-row {border-color:var(--pu-line);padding:0 .6em}
   & .fp-summary {margin:0;padding:.6em 0}
   & .fp-star {color:var(--pu-ac);background:transparent}
