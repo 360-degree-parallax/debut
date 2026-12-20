@@ -44,7 +44,35 @@ export function validReport(x) {
     && typeof x.dpr === 'number' && Number.isFinite(x.dpr) && x.dpr >= .25 && x.dpr <= 16;
 }
 
-async function readBounded(request) {
+// Canvas encoders emit a lossy VP8 frame, sometimes with a color profile.
+// Reject animation, metadata, trailing bytes and oversized decoded frames.
+function validCapture(value) {
+  if (typeof value !== 'string' || value.length > 262144 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
+  try {
+    const raw = atob(value);
+    const view = new DataView(Uint8Array.from(raw, c => c.charCodeAt(0)).buffer);
+    const size = i => view.getUint32(i, true);
+    if (raw.slice(0,4) !== 'RIFF' || size(4)+8 !== raw.length || raw.slice(8,12) !== 'WEBP') return false;
+    let i = 12;
+    if (raw.slice(i,i+4) === 'VP8X') {
+      if (size(16)!==10 || (size(20) & ~32) || (size(24)&0xffffff)>=1440 || (size(27)&0xffffff)>=1440) return false;
+      i = 30;
+      if (raw.slice(i,i+4)==='ICCP') {
+        const n = size(i+4);
+        if (n > 4096) return false;
+        i += 8+n+(n%2);
+      }
+    }
+    if (raw.slice(i,i+4)!=='VP8 ' || raw.slice(i+11,i+14)!=='\x9d\x01\x2a') return false;
+    const n = size(i+4);
+    return i+8+n+(n%2)===raw.length && [14,16].every(offset=>{
+      const d = view.getUint16(i+offset,true) & 0x3fff;
+      return d>0 && d<=1440;
+    });
+  } catch { return false; }
+}
+
+async function readBounded(request, limit) {
   if (!request.body) return null;
   const reader = request.body.getReader();
   const parts = [];
@@ -54,7 +82,7 @@ async function readBounded(request) {
       const {done, value} = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > REQUEST_MAX) { await reader.cancel(); return 'oversize'; }
+      if (bytes > limit) { await reader.cancel(); return 'oversize'; }
       parts.push(value);
     }
     const all = new Uint8Array(bytes);
@@ -65,10 +93,10 @@ async function readBounded(request) {
   finally { reader.releaseLock(); }
 }
 
-const INSERT = `INSERT INTO feedback_reports
+const insert = capture => `INSERT INTO feedback_reports
   (id,created_at,body,category,page,scene,model,model_source,screen_width,screen_height,
-   viewport_width,viewport_height,game_width,game_height,orientation,dpr,build)
-  SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+   viewport_width,viewport_height,game_width,game_height,orientation,dpr,build${capture ? ",screenshot" : ""})
+  SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?${capture ? ",?" : ""}
   WHERE (SELECT COUNT(*) FROM feedback_reports WHERE created_at > ?) < ?
   ON CONFLICT(id) DO NOTHING`;
 export default {
@@ -83,15 +111,22 @@ export default {
     if (request.method !== 'POST') return json(405, { error: 'method' }, origin, {Allow:'POST, OPTIONS'});
     if (!env.FEEDBACK_DB) return json(503, { error: 'not_configured' }, origin);
     if (!/^application\/json(?:\s*;.*)?$/i.test(request.headers.get('Content-Type') ?? '')) return json(415, { error: 'content_type' }, origin);
-    if (Number(request.headers.get('Content-Length') ?? 0) > REQUEST_MAX) return json(413, { error: 'too_large' }, origin);
-    const r = await readBounded(request);
+    const capture = request.headers.get('Content-Type') === 'application/json; capture=webp';
+    const limit = REQUEST_MAX + (capture ? 262144 : 0);
+    if (Number(request.headers.get('Content-Length') ?? 0) > limit) return json(413, { error: 'too_large' }, origin);
+    const r = await readBounded(request, limit);
     if (r === 'oversize') return json(413, { error: 'too_large' }, origin);
+    const screenshot = capture ? r?.screenshot : undefined;
+    if (capture) {
+      if (!validCapture(screenshot)) return json(400, { error: 'invalid_capture' }, origin);
+      delete r.screenshot;
+    }
     if (!validReport(r)) return json(400, { error: 'invalid' }, origin);
     try {
       const now = Date.now();
-      const result = await env.FEEDBACK_DB.prepare(INSERT).bind(
+      const result = await env.FEEDBACK_DB.prepare(insert(capture)).bind(
         r.reportId,now,r.message,r.category,r.page,r.scene,r.device.model,r.device.source,r.screen.width,r.screen.height,
-        r.viewport.width,r.viewport.height,r.gameViewport.width,r.gameViewport.height,r.orientation,r.dpr,r.build,
+        r.viewport.width,r.viewport.height,r.gameViewport.width,r.gameViewport.height,r.orientation,r.dpr,r.build,...(capture ? [screenshot] : []),
         now-60_000,MAX_PER_MINUTE).run();
       if (result.success !== true) return json(503, { error: 'unconfirmed' }, origin);
       if (result.meta.changes > 0 || await env.FEEDBACK_DB.prepare('SELECT id FROM feedback_reports WHERE id = ?').bind(r.reportId).first('id')) {

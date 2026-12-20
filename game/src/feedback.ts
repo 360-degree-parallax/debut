@@ -24,6 +24,7 @@ export interface ReportContext {
   build: string | null;
 }
 export interface Report extends ReportContext {
+  screenshot?: string;
   reportId: string;
   message: string;
   category: ReportCategory;
@@ -194,7 +195,7 @@ export async function sendReport(endpoint: URL, report: Report, fetcher: typeof 
   const id = setTimeout(() => controller.abort(), SEND_TIMEOUT);
   try {
     const response = await fetcher(endpoint, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
+      method: 'POST', headers: { 'Content-Type': report.screenshot ? 'application/json; capture=webp' : 'application/json' }, redirect: 'error',
       credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
       body: JSON.stringify(report), signal: controller.signal,
     });

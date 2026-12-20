@@ -4,7 +4,7 @@ import { INDEX, CSS, JS } from './ui.mjs';
 
 const common = {
   'Cache-Control':'private, no-store, max-age=0',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'Referrer-Policy':'no-referrer',
   'Permissions-Policy':'geolocation=(), camera=(), microphone=()',
   'X-Content-Type-Options':'nosniff',
@@ -21,7 +21,7 @@ const sqlSlots = a => a.map(() => '?').join(',');
 const scopedStatuses = Object.fromEntries(statusGroups.map(g => [g.id,g.statuses.map(x => x.id)]));
 const selection = `id, created_at, body, category, operator_category, operator_detail, page, scene,
   model, model_source, screen_width, screen_height, viewport_width, viewport_height, game_width, game_height,
-  orientation, dpr, build, status, resolved_at, workflow_version, duplicate_of`;
+  orientation, dpr, build, status, resolved_at, workflow_version, duplicate_of, screenshot IS NOT NULL AS has_capture`;
 const enrich = row => ({...row, route:reportRoute(row.page,row.scene)});
 
 function queryParams(url) {
@@ -146,6 +146,13 @@ export async function handleFeedbackAdmin(request, env, fetcher = fetch) {
   if (!env.FEEDBACK_DB) return fail('not_configured',503);
   try {
     if (method === 'GET' && api === '/api/reports') return await list(url,env.FEEDBACK_DB);
+    const image = api.match(/^\/api\/reports\/([^/]+)\/image$/);
+    if (method === 'GET' && image && uid.test(image[1])) {
+      const data = await env.FEEDBACK_DB.prepare('SELECT screenshot FROM feedback_reports WHERE id = ?').bind(image[1]).first('screenshot');
+      if (!data) return notFound();
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      return reply(bytes,200,'image/webp');
+    }
     const id = api.startsWith('/api/reports/') ? api.slice('/api/reports/'.length) : '';
     if (!uid.test(id)) return notFound();
     if (method === 'PATCH') return await update(request,env.FEEDBACK_DB,id);

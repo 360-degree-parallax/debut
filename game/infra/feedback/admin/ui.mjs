@@ -9,6 +9,8 @@ export const INDEX = `<!doctype html>
 </body></html>`;
 
 export const CSS = `
+.report-shot{display:block;margin:12px 0;cursor:zoom-in}
+.report-shot img{display:block;width:100%;border-radius:8px;margin-top:6px}
 :root{font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;color:#241e32;background:#f6f3fc;line-height:1.5;--muted:#665b76;--violet:#6138a0;--shade:#ede4fa;--line:#e5dcef;--white:#fff;--dark:#2c203e}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8b57cf;outline-offset:2px}
@@ -169,6 +171,12 @@ function renderDetail(){
       ['게임 화면',media(x.game_width,x.game_height)],['방향·DPR',[(x.orientation??'기록 없음'),x.dpr??'—'].join(' / ')],
       ['게임 빌드',x.build??'기록 없음'],['해결 기록',dt(x.resolved_at)],
     ].flatMap(([a,b])=>[H('dt',{},a),H('dd',{},b)])));
+  if(x.has_capture){
+    const url='/api/reports/'+encodeURIComponent(x.id)+'/image';
+    const link=H('a',{class:'report-shot',href:url,target:'_blank',rel:'noopener noreferrer'},'첨부 화면 크게 보기 ↗');
+    link.append(H('img',{src:url,alt:'제보 당시 게임 화면',onerror:()=>{link.textContent='이미지 다시 열기 ↗'}}));
+    body.append(link);
+  }
   const form=H('form',{class:'editor',onsubmit:e=>{e.preventDefault();confirmSave(x)}});
   const status=Pick('edit-status',statuses(),x.status,()=>showDuplicate());
   const category=Pick('edit-category',[{id:'',label:'제보자 분류 그대로'},...st.meta.categories],x.operator_category??'',()=>loadDetails(''));
