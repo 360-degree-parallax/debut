@@ -1,0 +1,134 @@
+[
+  {
+    "domain": "01-game",
+    "name": "경제·성장·저장 규칙",
+    "path": "game/config/rules.json",
+    "kind": "source"
+  },
+  {
+    "domain": "01-game",
+    "name": "활동과 시상",
+    "path": "game/data/activity.json",
+    "kind": "source"
+  },
+  {
+    "domain": "02-character",
+    "name": "인물·관계",
+    "path": "04-scenario/first-team-character-bible.json",
+    "kind": "source"
+  },
+  {
+    "domain": "02-character",
+    "name": "캐스트 배정",
+    "path": "game/data/first-cast.json",
+    "kind": "source"
+  },
+  {
+    "domain": "02-character",
+    "name": "프로필·인장",
+    "path": "game/data/roster-profile.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "대표·세부 유형",
+    "path": "04-scenario/event-types.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "관계 사건 편성",
+    "path": "04-scenario/bond-plan.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "관계 장면",
+    "path": "game/data/bond-scenes.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "사건 색인",
+    "path": "04-scenario/event-map.json",
+    "kind": "generated"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "사건 지도",
+    "path": "04-scenario/event-map.html",
+    "kind": "generated"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "사건 색인 생성기",
+    "path": "04-scenario/event-map.py",
+    "kind": "generator"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "첫 출근",
+    "path": "game/data/tutorial-scenes.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "첫날 연습",
+    "path": "game/data/day1-practice.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "둘째 날 연습",
+    "path": "game/data/day2-practice.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
+    "name": "연락방·메시지",
+    "path": "game/data/chat.json",
+    "kind": "source"
+  },
+  {
+    "domain": "04-ux-bx",
+    "name": "제보 화면 분류",
+    "path": "game/infra/feedback/admin/map.mjs",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "대사별 그림",
+    "path": "game/data/dialogue-art.json",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "장면 이미지",
+    "path": "game/data/scene-map.json",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "공간과 스튜디오",
+    "path": "game/data/studio-map.json",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "표정 대응",
+    "path": "game/data/expression-alias.json",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "공개 사진",
+    "path": "game/data/pulse-photos.json",
+    "kind": "source"
+  },
+  {
+    "domain": "05-art",
+    "name": "활동 카드",
+    "path": "game/data/activity-art.json",
+    "kind": "source"
+  }
+]
