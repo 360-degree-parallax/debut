@@ -20,14 +20,16 @@
 
 ## 작업별 바이블
 
+[제작 기준 5종](00-bible/README.md) · [DB](01-database/README.md) · [레퍼런스](02-reference/README.md)
+
 | 작업 | 필요한 절·원문 |
 |---|---|
 | 기획·문제 분석·시안 | [요청별 실무 기준](AGENT-WORKFLOWS.md#요청별-실무-기준) · [후속 기획 선택 기준](AGENT-WORKFLOWS.md#planning) · [상세 바이블 색인](AGENT-WORKFLOWS.md#bible-index) |
-| UX·UI·BX·모션 | [공식 BX 규칙](AGENT-WORKFLOWS.md#ux-bx) · [통합 바이블 §04](game/docs/plans/ux-bx-bible.md#fanlight) · [FANLIGHT 토큰](game/src/ui/fanlight-tokens.css). 채택된 BX를 보존하고 모션만 요청하면 다른 요소는 바꾸지 않는다. |
+| UX·UI·BX·모션 | [공식 BX 규칙](AGENT-WORKFLOWS.md#ux-bx) · [통합 바이블 §04](00-bible/04-ux-bx.md#fanlight) · [FANLIGHT 토큰](game/src/ui/fanlight-tokens.css). 채택된 BX를 보존하고 모션만 요청하면 다른 요소는 바꾸지 않는다. |
 | 대사·LINK·PULSE·선택지·게임 안 글 | 초고·예시부터 [집필 필수 참조와 문체 검수](AGENT-WORKFLOWS.md#writing) · [문장 다듬기 5원칙](AGENT-WORKFLOWS.md#polish5-check). 기존 승인 원고를 보호하고 미검수 초안의 `_todo`는 유지한다. |
-| 픽셀 이미지 생성·수정(뮤즈 포함) | [유형별 제작 바이블](game/docs/assets/asset-generation-playbook.md)에서 공통 규칙과 해당 유형만 읽고, 승인 원화·실제 쓰임·규격을 확인한다. 후보 제출과 게임 반영은 구분한다. |
+| 픽셀 이미지 생성·수정(뮤즈 포함) | [유형별 제작 바이블](00-bible/05-art.md)에서 공통 규칙과 해당 유형만 읽고, 승인 원화·실제 쓰임·규격을 확인한다. 후보 제출과 게임 반영은 구분한다. |
 | 사건·분기·CG/에셋 | [바이블 색인](AGENT-WORKFLOWS.md#bible-index) · [이벤트맵 갱신](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신). 발생 조건, 실제 이행, 불발·이월, 보상, CG 연결을 대조한다. |
-| 엔진·저장·UI 구현·밸런스 | [게임 개발·검사 기준](AGENT-WORKFLOWS.md#game-dev) · [밸런싱 기획](08-spec/systems/balance-plan.md). 변경한 영역의 실제 진입점과 테스트부터 본다. |
+| 엔진·저장·UI 구현·밸런스 | [게임 개발·검사 기준](AGENT-WORKFLOWS.md#game-dev) · [GAME](00-bible/01-game.md) · [밸런싱 실측](08-spec/systems/balance-plan.md). 변경한 영역의 실제 진입점과 테스트부터 본다. |
 | 시장조사·모델 분담·보고 | [조사 DB·RES 규칙](AGENT-WORKFLOWS.md#research) · [품질 기준](AGENT-WORKFLOWS.md#research-quality) · [모델 분담](AGENT-WORKFLOWS.md#model-roles) · [답변 형식](AGENT-WORKFLOWS.md#reporting). 최신 사용자 지시가 우선이다. |
 | 기존 기준 갱신·문서 배치 | [바이블 갱신 절차](AGENT-WORKFLOWS.md#bible-maintenance) · [폴더 지도](AGENT-WORKFLOWS.md#folders). 바뀐 공통 기준은 기존 원문 한 곳을 고치고, 개별 수정은 바이블에 복제하지 않는다. |
 
