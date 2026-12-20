@@ -7,7 +7,7 @@
  & .ph-top{gap:.68cqw;flex-wrap:nowrap}
  & .ph-date{margin-right:auto;font-weight:700;font-size:clamp(12px,1.6cqw,17px);text-shadow:0 1px 5px #20192a}
  & .ph-date small{font-size:.92em}
- & .ph-top .ph-glass{min-height:40px;color:#392956;border:0;border-radius:10px}
+ & .ph-top .ph-glass{min-height:44px;color:#392956;border:0;border-radius:10px}
  & .ph-top button:is(button){padding-inline:1cqw;min-height:44px;min-width:44px}
  & .ph-top .ph-icon{width:40px}
  & .ph-top .ph-switch{background:#231939a6;color:white;border-radius:10px}
@@ -46,13 +46,14 @@ dialog.ds-sheet.ph-album{margin:auto;width:min(90vw,860px);max-height:90dvh;padd
  & section>div:first-child,& .res-people{display:flex;align-items:center;justify-content:space-between}
  & .hm-goal{background:#f8f6ff;border:none;box-shadow:none;padding:5px;margin:0}
  & p{font-size:inherit;margin:2px}
- & button{min-height:34px;padding:2px 6px;background:none;color:#6541bf;font-size:inherit;border:0}
+ & button{min-height:44px;padding:2px 6px;background:none;color:#6541bf;font-size:inherit;border:0}
  & .res-people span{width:23%;font-size:.95em}
  & progress{display:block;width:100%;height:6px;accent-color:#926bdb}
  & .res-links{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ & .res-links>div:has(.sb-vg){flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding-block:0}
  & .res-links>*{background:#f5f2ff;padding:5px 10px;text-align:left;border-radius:9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;font-size:inherit;color:#514277}
  & .res-links b{font-size:1.2em;color:#392957}
- & .sb-vg{display:flex;min-height:22px;align-items:center;padding:0;gap:4px}
+ & .sb-vg{display:flex;min-width:44px;min-height:44px;align-items:center;padding:0;gap:4px}
  & .ticket-count svg{width:16px}
  & .sband{margin:0;min-height:0;padding:0}
 }

@@ -1,4 +1,6 @@
 // From game/: node tests/feedback-routes.mjs. Uses isolated storage and never sends feedback.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -17,6 +19,9 @@ try {
   for (const [width, height] of [[1024,480],[844,390]]) {
     const p = await browser.newPage({ viewport: {width,height}, reducedMotion:'reduce' });
     const errors = [];
+    const dir = process.env.LAYOUT_SHOTS && join(process.env.LAYOUT_SHOTS,'routes',width+'x'+height);
+    const shots = new Map();
+    if (dir) mkdirSync(dir,{recursive:true});
     p.on('pageerror', e => errors.push(e.message));
     p.setDefaultTimeout(10000);
     const url = new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
@@ -36,6 +41,12 @@ try {
         await p.waitForTimeout(50);
       }
       assert.equal(locatePage(actual.page,actual.scene)?.id,id,JSON.stringify({width,id,actual}));
+      if (dir && !shots.has(id)) {
+        const file = id+'.png';
+        await p.evaluate(() => document.fonts.ready.then(() => true));
+        await p.screenshot({path:join(dir,file), animations:'disabled'});
+        shots.set(id,{id,...actual,file});
+      }
       console.log(width, id, actual.page, actual.scene);
     }
     async function start(mode) {
@@ -125,6 +136,9 @@ try {
     await p.keyboard.press('Escape');
     await check('weekend-room');
     assert.deepEqual(errors,[]);
+    if (dir) writeFileSync(join(dir,'index.json'),JSON.stringify({
+      revision:process.env.GITHUB_SHA ?? null,width,height,screens:[...shots.values()]
+    },null,2)+'\n');
     await p.close();
   }
 } finally {

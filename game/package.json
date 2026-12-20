@@ -8,14 +8,14 @@
     "build": "tsc --noEmit && npm run build:assets",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && vitest run && node tools/check-config.mjs",
+    "check": "tsc --noEmit && vitest run && node tools/check-config.mjs && node tests/screen-db.mjs",
     "sync-data": "node tools/sync-data.mjs",
     "build-play": "tsc --noEmit && vite build --outDir ../play --emptyOutDir",
     "build-release": "tsc --noEmit && vite build --mode release",
     "check-layout": "npm run build && npm run check-layout:built",
     "check-all": "npm run check && npm run build:assets && npm run check-layout:built",
     "build:assets": "vite build",
-    "check-layout:built": "node tools/check-layout.mjs"
+    "check-layout:built": "node tools/check-layout.mjs && node tests/feedback-routes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-kr": "^5.3.2",

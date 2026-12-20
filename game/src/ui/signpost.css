@@ -8,3 +8,4 @@
 .fc-down { color: var(--t-warn); }
 .fc-hint { font-size: var(--fs-xs); color: var(--t-muted); text-align: right; max-width: 24ch; overflow-wrap: anywhere; }
 
+.wrap.app .team-resources button.fc-tag {min-height:44px}
