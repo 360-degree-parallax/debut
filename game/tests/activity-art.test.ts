@@ -9,22 +9,27 @@ import { act, newStoryGame, R } from '../src/game';
 import { ensureHand } from '../src/core/hand';
 import { changeLoss } from '../src/core/studio-loss';
 import { draft, routine, rest, solo } from '../src/core/studio';
-import { taskDef } from '../src/core/tasks';
+import { taskDef, TASKS, FIXED_TASKS, ACT_TASKS } from '../src/core/tasks';
 
 const FILES = Object.keys(import.meta.glob(['../public/activity-cards/*.webp', '!../public/activity-cards/*.sm.webp'])).map((f) => f.replace('../public/', ''));
 const all = hasArt;
 
 describe('활동 카드 그림 대응표', () => {
-  it('그림 44장 + 대응표의 번호가 실제 파일 · 이름표(manifest)와 맞음', () => {
+  it('그림 76장 + 대응표의 번호가 실제 파일 · 이름표(manifest)와 맞음', () => {
     const codes = new Set(manifest.map((m) => m.code));
-    expect(codes.size).toBe(44);
-    expect(FILES.length).toBe(44);
+    expect(codes.size).toBe(76);
+    expect(FILES.length).toBe(76);
+    const small = import.meta.glob('../public/activity-cards/*.sm.webp');
+    for (const m of manifest) {
+      expect(FILES).toContain(table.dir + '/' + m.src);
+      expect(small).toHaveProperty(['../public/activity-cards/' + m.code + '.sm.webp']);
+    }
     for (const e of table.entries) {
       expect(codes.has(e.code), e.code).toBe(true);
       expect(FILES.includes(`${table.dir}/${e.code}.webp`), e.code).toBe(true);
     }
   });
-  it('대응된 업무 · 방식은 실제 업무 틀에 있음, 같은 그림 · 같은 줄을 두 번 쓰지 않음', () => {
+  it('대응된 업무 · 방식은 실제 업무 틀에 있음, 같은 줄 중복 금지 · 표정 · 파트 · 합동 연습과 리허설만 그림 공유', () => {
     const seen = new Set<string>(), codes = new Set<string>();
     for (const e of table.entries as { code: string; task: string; approach?: string }[]) {
       const t = taskDef(e.task);
@@ -32,17 +37,28 @@ describe('활동 카드 그림 대응표', () => {
       if (e.approach) expect(t!.approaches.some((a) => a.id === e.approach), `${e.task}:${e.approach}`).toBe(true);
       const key = e.task + ':' + (e.approach ?? '');
       expect(seen.has(key)).toBe(false); seen.add(key);
-      expect(codes.has(e.code)).toBe(false); codes.add(e.code);
+      if (e.code !== 'T04' && e.code !== 'T08' && e.code !== 'T11' && e.code !== 'A04') expect(codes.has(e.code)).toBe(false);
+      codes.add(e.code);
+    }
+  });
+  it('일반 · 고정 · 활동기 업무의 모든 방식에 카드 그림이 연결된다', () => {
+    for (const task of [...TASKS, ...FIXED_TASKS, ...ACT_TASKS]) {
+      for (const a of task.approaches) expect(activityArt(task.id, a.id, all), task.id + ':' + a.id).toBeTruthy();
     }
   });
   it('방식 줄이 먼저, 없으면 업무 줄, 표에 없으면 null · 파일이 없으면 null', () => {
     expect(activityArt('train_solo', 'vocal', all)).toBe('activity-cards/T01.webp');
     expect(activityArt('train_solo', 'rap', all)).toBe('activity-cards/T03.webp');
-    expect(activityArt('train_solo', 'weak', all)).toBeNull();
+    expect(activityArt('train_solo', 'weak', all)).toBe('activity-cards/T12.webp');
     expect(activityArt('care_clinic', 'phone', all)).toBe('activity-cards/H06.webp');
-    expect(activityArt('lesson_ext', 'dance', all)).toBeNull();
-    expect(activityArt('practice_group', 'routine', all)).toBeNull(); // 연습 맡기기에는 다른 카드 그림을 쓰지 않음
-    expect(activityArt('pr_statement', 'apology', all)).toBeNull(); // 여론 대응도 마찬가지
+    expect(activityArt('lesson_ext', 'dance', all)).toBe('activity-cards/T13.webp');
+    expect(activityArt('practice_group', 'routine', all)).toBe('activity-cards/T11.webp');
+    expect(activityArt('pr_statement', 'apology', all)).toBe('activity-cards/M11.webp');
+    expect(activityArt('train_team4', null, all)).toBe('activity-cards/T11.webp');
+    expect(activityArt('lesson_ext', 'vocal', all)).toBe('activity-cards/T10.webp');
+    expect(activityArt('pr_fan', 'letter', all)).toBe('activity-cards/C09.webp');
+    expect(activityArt('pr_fan', null, all)).toBe('activity-cards/C08.webp');
+    expect(activityArt('unknown', null, all)).toBeNull();
     expect(activityArt('train_solo', 'vocal', () => false)).toBeNull();
   });
   it('카드판 그림 길: 표 그림 → 없으면 예전 길(업무 그림 → 영역 그림 → null)', () => {
@@ -51,7 +67,7 @@ describe('활동 카드 그림 대응표', () => {
     expect(cardArtPath('ext_fee', '대외', () => false, 'accept')).toBeNull();
   });
   it('그림 폴더가 그림 목록(virtual:art 같은 규칙)에 들어감', () => {
-    expect(artList().filter((p) => p.startsWith('activity-cards/')).length).toBe(44);
+    expect(artList().filter((p) => p.startsWith('activity-cards/')).length).toBe(76);
   });
 });
 

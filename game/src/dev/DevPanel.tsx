@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 // 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
 import { SKILLS, type GameState } from '../core/model';
@@ -61,19 +62,119 @@ const liveDay = (x: GameState) => x.activity?.phase === 'live' && x.mode !== 'of
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
+// 도구 위치와 필터는 게임 저장과 분리한다.
+const dockCss = `
+details.devdock[data-tools] {position:fixed!important;z-index:9999;display:block!important;margin:0!important;padding:0!important}
+details.devdock[data-tools]:not([open]) {inset:var(--dy,43%) auto auto var(--dx,calc(100% - 49px))!important;width:46px!important;height:44px!important;overflow:visible!important;background:none!important;border:0!important}
+details.devdock[data-tools]>summary{list-style:none;display:grid!important;place-items:center;background:#332855!important;color:#fff!important;border-radius:12px!important;width:46px!important;height:44px!important;padding:0!important;cursor:grab;touch-action:none;user-select:none;font:bold 12px monospace!important}
+details.devdock[data-tools]>summary::-webkit-details-marker{display:none}
+details.devdock[data-tools][open]{inset:6px 6px auto auto!important;width:min(660px,calc(100vw - 12px))!important;height:calc(100dvh - 12px)!important;max-height:none!important;max-width:none!important;background:#faf9ff!important;color:#30274a!important;box-shadow:0 10px 45px #110b3060;border-radius:14px;overflow:hidden!important}
+details.devdock[data-tools][open]>summary{position:absolute;right:8px;top:6px;z-index:3;cursor:pointer;font-size:0!important}
+details.devdock[data-tools][open]>summary:after{content:'×';font-size:22px}
+details.devdock[data-tools] .dev{position:static!important;box-sizing:border-box;width:100%!important;height:100%!important;max-height:none!important;overflow:auto!important;background:#faf9ff!important;color:#30274a!important;padding:0 14px 16px!important;font:14px/1.5 var(--font-body);overscroll-behavior:contain}
+.devdock[data-tools] .dev-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 50px 6px 0;background:#faf9ff;border-bottom:1px solid #d9d4e7}
+.devdock[data-tools] .dev-head input{flex:1;min-width:0;background:white;color:#30274a;border:1px solid #b6a6df;border-radius:9px;height:44px;padding:0 10px}
+.devdock[data-tools] .dev .row.dev-actions{display:flex;flex-wrap:wrap;gap:6px}
+.devdock[data-tools] .dev .dev-actions button{background:#ebe6fa;color:#392860;min-height:44px;border:0;border-radius:8px;padding:6px 10px;font-size:14px}
+.devdock[data-tools] .dev .dev-actions button:disabled{opacity:.48}
+.devdock[data-tools] .dev .dev-actions .on{background:#6946b7;color:white}
+.devdock[data-tools] .dev b[data-group]{width:100%;text-align:left;color:#6744ab;margin:10px 0 2px}
+.devdock[data-tools] .dev .dev-actions .ghost{background:#fce9eb;color:#85253b}
+.devdock[data-tools] [data-skip]{display:none!important}
+`;
+
+function bindDock(panel:HTMLElement){
+  const dock=panel.closest('details')!;
+  const handle=dock.querySelector('summary')!;
+  const input=panel.querySelector('input')!;
+  dock.dataset.tools='true';
+  let grab:{x:number;y:number;id:number}|undefined;
+  let moved=false;
+  function place(x:number,y:number){
+    dock.style.setProperty('--dx',Math.max(0,Math.min(innerWidth-46,x))+'px');
+    dock.style.setProperty('--dy',Math.max(0,Math.min(innerHeight-44,y))+'px');
+  }
+  function down(e:PointerEvent){
+    moved=false;
+    if(dock.open||!e.isPrimary)return;
+    grab={x:e.clientX,y:e.clientY,id:e.pointerId};
+    handle.setPointerCapture(e.pointerId);
+  }
+  function move(e:PointerEvent){
+    if(!grab||grab.id!==e.pointerId)return;
+    if(!moved && Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<6)return;
+    moved=true;
+    place(e.clientX-23,e.clientY-22);
+  }
+  function up(){grab=undefined}
+  function click(e:MouseEvent){
+    if(moved&&e.detail){e.preventDefault();moved=false}
+  }
+  function resize(){dock.style.removeProperty('--dx');dock.style.removeProperty('--dy')}
+  function filter(){
+    const term=input.value.trim().toLowerCase();
+    const items=panel.querySelectorAll<HTMLElement>('.dev-actions>*');
+    let title:HTMLElement|undefined;
+    let count=0;
+    items.forEach(el=>{
+      if(el.hasAttribute('data-group')){title=el;el.toggleAttribute('data-skip',!!term);return}
+      const hit=((title?.textContent??'')+' '+el.textContent).toLowerCase().includes(term);
+      el.toggleAttribute('data-skip',!hit);
+      if(hit){title?.removeAttribute('data-skip');count++}
+    });
+    panel.querySelector('output')!.textContent=count?'':'일치하는 실행 버튼이 없어요.';
+    panel.scrollTop=0;
+  }
+  function toggle(){
+    handle.title=dock.open?'도구 닫기':'개발자 도구 · 끌어서 이동';
+    if(!dock.open){input.value='';filter()}
+  }
+  function escape(e:KeyboardEvent){
+    if(e.key!=='Escape'||!dock.open||document.querySelector('dialog[open]'))return;
+    e.stopPropagation();
+    if(input.value){input.value='';filter()}else{dock.open=false;handle.focus()}
+  }
+  toggle();
+  handle.addEventListener('pointerdown',down);
+  handle.addEventListener('pointermove',move);
+  handle.addEventListener('pointerup',up);
+  handle.addEventListener('pointercancel',up);
+  handle.addEventListener('click',click);
+  input.addEventListener('input',filter);
+  dock.addEventListener('toggle',toggle);
+  window.addEventListener('resize',resize);
+  window.addEventListener('keydown',escape,true);
+  return ()=>{
+    handle.removeEventListener('pointerdown',down);
+    handle.removeEventListener('pointermove',move);
+    handle.removeEventListener('pointerup',up);
+    handle.removeEventListener('pointercancel',up);
+    handle.removeEventListener('click',click);
+    input.removeEventListener('input',filter);
+    dock.removeEventListener('toggle',toggle);
+    window.removeEventListener('resize',resize);
+    window.removeEventListener('keydown',escape,true);
+  };
+}
+
 export function DevPanel(p: {
   s: GameState; run: (f: (s: GameState) => unknown) => void;
   speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void; oldFlow: () => void;
 }) {
+  const panel=useRef<HTMLElement>(null);
+  useLayoutEffect(()=>bindDock(panel.current!),[]);
   const { s, run } = p;
   const name = (id: string) => s.members.find((m) => m.id === id)?.name ?? id;
   return (
-    <section class="dev">
-      <h2>개발자 도구 <span class="muted">(플레이어에게 안 보임)</span></h2>
+    <section class="dev" ref={panel}>
+      <style>{dockCss}</style>
+      <div class="dev-head"><b>개발 도구</b><input aria-label="실행 버튼 검색" type="search" placeholder="실행 버튼 검색 · 전화, 월말, 예보"/></div>
+      <output aria-live="polite"/>
       <details class="row"><summary>효과음 미리 듣기 ({SFX_NAMES.length})</summary>
         {SFX_NAMES.map((n) => <button key={n} onClick={() => play(n)}>{SFX_LABEL[n]}</button>)}
       </details>
-      <div class="row">
+      <div class="row dev-actions">
+        <b data-group="">시간 · 진행</b>
         <button onClick={() => run((x) => act.finishAll(x))} disabled={s.phase !== 'running'}>즉시 진행</button>
         <button disabled={!handActive(s, R)} onClick={() => run((x) => act.hand.devRedraw(x))}>손패 새로 뽑기</button>
         <button disabled={!handActive(s, R)} onClick={() => run((x) => act.hand.devUrgent(x))}>급한 일 만들기</button>
@@ -85,9 +186,11 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { markSeen(x, 'rank'); const d = x.day; actUntil(x, (y) => y.day >= d + 7 || (y.day > d && pendingActivity(y)?.kind === 'rank'), 8); })}>활동 한 주 넘기기</button>
         <button onClick={() => run((x) => { const n = x.activity?.records.length ?? 0; actUntil(x, (y) => (y.activity?.records.length ?? 0) > n); markSeen(x, 'rank'); })}>활동 끝까지(결산)</button>
         <button onClick={() => run((x) => { x.company.debutDay = x.day; })}>{typeof s.company.debutDay === 'number' ? `데뷔일 DAY ${s.company.debutDay + 1}(다시: 오늘로)` : '데뷔일 = 오늘(정산서 시험)'}</button>
+        <b data-group="">능력 · 상태</b>
         <button onClick={() => run((x) => { x.manager.xp.negotiate = (x.manager.xp.negotiate ?? 0) + 6; })}>협상 경험 +6</button>
         <button onClick={() => run((x) => { for (const k of Object.keys(x.manager.xp)) x.manager.xp[k] = (x.manager.xp[k] ?? 0) + 6; })}>기술 경험 +6</button>
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
+        <b data-group="">연락 · 회의 · 제작</b>
         <button disabled={!s.members.length} onClick={() => run((x) => devCall(x, R))}>전화 걸려 오게(채팅 시험)</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { x.naming = { company: x.naming?.company ?? false, group: false, vote: null }; act.openGroupVote(x); })}>그룹명 투표 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => act.team.devRoles(x))}>역할 회의 시험</button>
@@ -95,6 +198,7 @@ export function DevPanel(p: {
         <button disabled={!s.members.length} onClick={() => run((x) => act.song.devOpen(x))}>데뷔곡 제작 시험</button>
         <button disabled={!s.song || !s.song.firstVerse} onClick={() => run((x) => act.song.devTake(x))}>데뷔곡 녹음 시험</button>
         <button disabled={!s.song || !s.song.firstVerse} onClick={() => run((x) => act.song.devReview(x))}>데뷔곡 첫 결산 시험</button>
+        <b data-group="">성장 · 회사 · 예보</b>
         <button onClick={() => run((x) => { for (const m of x.members) for (const k of SKILLS) m.skills[k] = Math.min(100, m.skills[k] + 10); })}>멤버 실력 +10(유형 시험)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'tier', to: nextTier(x.company.tier, R.company) ?? '중소' }; })}>회사 제안: 승급</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'restructure' }; })}>회사 제안: 구조조정</button>
@@ -109,6 +213,7 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => devSignpost(x, R, 'full'))}>예보: 막대 채우기</button>
         <button onClick={() => run((x) => devSignpost(x, R, 'poor'))}>예보: 잔고 줄이기(크게 잠금)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
+        <b data-group="">사건 · 방송</b>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
           if (x.members.length >= teamSize(x, R)) removeMember(x, x.members[x.members.length - 1]!.id);
@@ -122,9 +227,10 @@ export function DevPanel(p: {
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'sports', R))}>운동대회 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAnnual(x, 'masked', R))}>복면 예능 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devAlumni(x, R))}>떠난 멤버 근황 시험</button>
-        <span>시계 배속:</span>
+        <b data-group="">시계 배속</b>
         {[1, 10, 60].map((n) => <button class={p.speed === n ? 'on' : ''} onClick={() => p.setSpeed(n)}>{n}×</button>)}
         <button class="ghost" onClick={p.reset}>새 판(새 시드)</button>
+        <b data-group="">새 게임 · 현재 진행 교체</b>
         <button class="ghost" onClick={p.oldFlow}>옛 셀렉 흐름(후보 8명 · 5인)</button>
         <button class="ghost" onClick={p.quick}>빠른 시작(시험 멤버)</button>
       </div>

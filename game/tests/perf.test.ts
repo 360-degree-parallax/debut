@@ -1,4 +1,5 @@
 // 폰에서 가볍게: 작은 그림 고르기(art-size) · 지연 로딩 기본값(perf) · 작은 판 목록(art-plugin).
+import activityCards from '../public/activity-cards/manifest.json';
 import { describe, expect, it } from 'vitest';
 import smallWidths from 'virtual:art-sm';
 import list from 'virtual:art';
@@ -37,7 +38,7 @@ describe('작은 그림 고르기', () => {
       expect(smallWidths[k]!, k).toBeGreaterThanOrEqual(480);
     }
     expect(list.some((p) => p.endsWith('.sm.webp'))).toBe(false);
-    expect(list.filter((p) => p.startsWith('activity-cards/')).length).toBe(44);
+    expect(list.filter((p) => p.startsWith('activity-cards/')).length).toBe(activityCards.length);
   });
 });
 
