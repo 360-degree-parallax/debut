@@ -23,15 +23,14 @@ import './week-ac.css';
 
 const cards={
  vocal:['보컬 연습','T01'],dance:['댄스 연습','T02'],rap:['랩 연습','T03'],
- watch:['연습 참관','M01'],report:['보고서 작성','M04'],clear:['배정 해제','M07'],
- group:['그룹 연습','T07'],rest:['함께 휴식','H04']
+ watch:['연습 참관','M12'],report:['보고서 작성','M09'],clear:['배정 해제','M07'],
+ group:['그룹 연습','T11'],rest:['함께 휴식','H04']
 } as const;
-const background=(path:string)=>'url("'+portraitUrl(path)+'")';
-const picture=(j:Job)=>artOf(j)??(j.task==='practice_group'?'activity-cards/T07.webp':j.task==='rest_dorm'?'activity-cards/H04.webp':
- j.task==='sched_rest'?'activity-cards/H05.webp':['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!);
+const background=(path:string)=>'url("'+new URL(portraitUrl(path,.33),document.baseURI).href+'")';
+const picture=(j:Job)=>artOf(j)??['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!;
 // 첫 주와 본편의 배정 칸은 같은 활동 그림과 대체 배경을 쓴다.
 export function slotArt(job?:Job){
- return job?{'--week-art':'url("'+new URL(portraitUrl(picture(job),.33),document.baseURI).href+'")'}:undefined;
+ return job?{'--week-art':background(picture(job))}:undefined;
 }
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
