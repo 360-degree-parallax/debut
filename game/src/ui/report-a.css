@@ -198,7 +198,7 @@
    & .ra-money{flex:1.65;min-height:45px}
    & .ra-money>*{background:#f8f6ff;border-radius:9px;padding:4px 9px;min-height:44px}
    & .ra-money b{font-size:clamp(16px,2.55vw,30px)}
-   & .ra-line{flex:1;min-height:30px;font-size:clamp(12px,1.4vw,16px)}
+   & .ra-line{flex:1;font-size:clamp(12px,1.4vw,16px)}
    & >.ra-actions{padding:0;background:none;position:static}
    & >.ra-actions .ra-finish-note{order:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
    & >.ra-actions button{background:none;border:0;font-size:13px;color:#65577f;min-height:44px;padding:0 8px;box-shadow:none}
@@ -211,7 +211,7 @@
    & >.ra-header,& >.ra-header .ra-tab{min-height:44px;padding-block:0}
    & >.ra-grid>.ra-panel{padding-block:0}
    & .ra-money,& .ra-money>*{min-height:39px;padding-block:0}
-   & .ra-line{min-height:26px;padding:0}
+   & .ra-line{padding:0}
  }
 }
 
