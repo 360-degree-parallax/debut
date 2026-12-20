@@ -6,6 +6,24 @@
 
 [시험판](https://360-degree-parallax.github.io/debut/play/) · [제작 기준 5종](00-bible/README.md) · [데이터](01-database/README.md) · [결정 기록](06-decisions/decision-log.md) · [담당 범위](game/docs/claims.md) · [인계](09-handoff/README.md)
 
+## 제작 진행판
+
+**선정한 산출물 33건 중 16건 완료 확인 · 3건 진행 또는 보류 · 14건 미확인**  
+2026-12-21 · [main b3da723f](https://github.com/360-degree-parallax/debut/commit/b3da723f1703b1586d6929906d5985af22ee5fb2) 기준 · [관리 방식 도입 #283](https://github.com/360-degree-parallax/debut/pull/283)
+
+아래 6개 묶음은 13개 제작 분야의 대표 산출물을 집계한다. 한 항목은 한 번만 센다. 첫 집계에서는 문서는 기준 파일 존재, 기능과 화면은 main 반영, 검수는 결과 기록을 완료 근거로 삼았다. ‘미확인’은 근거를 아직 확보하지 못한 항목이다. 항목마다 작업량이 다르므로 이 비율을 전체 공수나 출시 완성률로 환산하지 않는다.
+
+| 분야 | 완료 확인 | 완료한 산출물 | 진행·보류 | 미확인 |
+|---|---|---|---|---|
+| 기획 | **2/5** | 주간 편성 규칙·데뷔 후 24개월 범위 [GAME](00-bible/01-game.md) · 평가·경제 수치 [규칙](game/config/rules.json) | 공백기 주간표 통합안 [#237](https://github.com/360-degree-parallax/debut/pull/237) | 최신 3전략 비교표 · 평가 연장 후 재도전 검수표 |
+| 개발 | **4/6** | 주간 편성·주말 [#230](https://github.com/360-degree-parallax/debut/pull/230)·[#242](https://github.com/360-degree-parallax/debut/pull/242) · LINK 답장 제어 [#272](https://github.com/360-degree-parallax/debut/pull/272) · POST 회신 기한 [#273](https://github.com/360-degree-parallax/debut/pull/273) · 제보 이미지 선택 첨부 [#281](https://github.com/360-degree-parallax/debut/pull/281) | DEV 이동·검색 [#280](https://github.com/360-degree-parallax/debut/pull/280) | 이전 저장 복원 비교표 |
+| 디자인 | **4/6** | [UX/BX 기준서](00-bible/04-ux-bx.md) · [화면 지도와 실화면 39장](game/docs/plans/user-flow.md) · 전체 메뉴 개편 [#274](https://github.com/360-degree-parallax/debut/pull/274) · 평가 화면 개편 [#276](https://github.com/360-degree-parallax/debut/pull/276) | — | 가로 화면 4규격 비교 시트 · 연출 중 입력·건너뛰기 검수표 |
+| 시나리오·아트 | **3/6** | [인물 기준서](00-bible/02-character.md) · [집필 기준서](00-bible/03-scenario.md) · [업무 배경 매핑](game/data/scene-map.json) | B15 후속 원고·원화 연결 보류 | 네 멤버별 약속 후속 대사 비교표 · B09 실제 노출·해금 확인 |
+| 사운드·운영 | **2/5** | [상황별 음원 운용 문서](game/README.md) · 비공개 제보 관리자 [#278](https://github.com/360-degree-parallax/debut/pull/278) | — | 음원별 출시 권리 확인표 · 통화·VN 복귀 음량 검수표 · 운영 이미지 조회 증빙 |
+| BM·출시 | **1/5** | [출시 빌드 명령](game/package.json) | — | 상품별 권한표 · 계정·구매 복원 결과 · 출시 빌드 DEV 차단 확인 · 스토어 제출 기록 |
+
+완료한 일은 근거와 함께 왼쪽으로 옮긴다. 새 산출물을 추가하거나 범위를 제외할 때는 분모와 변경 사유를 함께 갱신한다. 아래 운영 점검표는 별도 작업 목록이므로 합계에 더하지 않는다.
+
 ## 1. 관리 범위
 
 **이 문서**에서 13개 제작 분야의 현황, 다음 산출물, 담당자와 운영 이슈를 갱신한다. **[MILESTONES.md](MILESTONES.md)**에서 첫 출근부터 2주년 공연까지의 통과 여부, 저장 조건과 재검수 기록을 관리한다. 구간별 통과 수는 그 문서에만 기록한다.
