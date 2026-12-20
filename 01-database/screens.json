@@ -1,0 +1,831 @@
+{
+  "source": "8be1c679f44f9fe9e89f524656883458383aa83b",
+  "viewport": {
+    "width": 1024,
+    "height": 480
+  },
+  "screens": [
+    {
+      "id": "onboarding",
+      "label": "시작·튜토리얼",
+      "parent": null,
+      "page": "onboarding",
+      "scene": null,
+      "route": "App / FirstWeek",
+      "entry": "새 게임 → 사원증",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/onboarding.webp",
+      "observed": {
+        "page": "onboarding",
+        "scene": null
+      },
+      "observedId": "onboarding",
+      "note": null
+    },
+    {
+      "id": "save-recovery",
+      "label": "저장 복구",
+      "parent": null,
+      "page": "save-recovery",
+      "scene": null,
+      "route": "App / SaveRecovery",
+      "entry": "손상된 테스트 저장 · 백업 없음",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/save-recovery.webp",
+      "observed": {
+        "page": "save-recovery",
+        "scene": null
+      },
+      "observedId": "save-recovery",
+      "note": null
+    },
+    {
+      "id": "home",
+      "label": "HOME",
+      "parent": null,
+      "page": "home",
+      "scene": null,
+      "route": "App → Today",
+      "entry": "자유 편성 → 월요일",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/home.webp",
+      "observed": {
+        "page": "home",
+        "scene": null
+      },
+      "observedId": "home",
+      "note": null
+    },
+    {
+      "id": "home-review",
+      "label": "글 검수",
+      "parent": "home",
+      "page": "home",
+      "scene": "review",
+      "route": "Today → WordReview",
+      "entry": "정산 → 오늘 마감 → 검수 요청",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/home-review.webp",
+      "observed": {
+        "page": "home",
+        "scene": "review"
+      },
+      "observedId": "home-review",
+      "note": null
+    },
+    {
+      "id": "home-compare",
+      "label": "단서 대조",
+      "parent": "home-review",
+      "page": "home",
+      "scene": "compare",
+      "route": "WordReview → 단서 대조",
+      "entry": "구절 선택 → 준희의 부탁",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/home-compare.webp",
+      "observed": {
+        "page": "home",
+        "scene": "review"
+      },
+      "observedId": "home-review",
+      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+    },
+    {
+      "id": "weekly-planner",
+      "label": "주간표",
+      "parent": "home",
+      "page": "weekly-planner",
+      "scene": null,
+      "route": "Today → Week / WeekBlocks",
+      "entry": "HOME → 주간표",
+      "status": "group",
+      "representative": "weekly-blocks",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "weekly-blocks",
+      "label": "블록 편성",
+      "parent": "weekly-planner",
+      "page": "weekly-planner",
+      "scene": "blocks",
+      "route": "WeekBlocks",
+      "entry": "주간표 → 주간 일정",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekly-blocks.webp",
+      "observed": {
+        "page": "weekly-planner",
+        "scene": "blocks"
+      },
+      "observedId": "weekly-blocks",
+      "note": null
+    },
+    {
+      "id": "weekly-activity",
+      "label": "활동 고르기",
+      "parent": "weekly-planner",
+      "page": "weekly-planner",
+      "scene": "activity",
+      "route": "WeekBlocks → 활동 선택",
+      "entry": "수·목 빈칸 선택",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekly-activity.webp",
+      "observed": {
+        "page": "weekly-planner",
+        "scene": "activity"
+      },
+      "observedId": "weekly-activity",
+      "note": null
+    },
+    {
+      "id": "weekly-grid",
+      "label": "칸별 편집",
+      "parent": "weekly-planner",
+      "page": "weekly-planner",
+      "scene": "grid",
+      "route": "WeekBlocks → 주간 일정 상세",
+      "entry": "주간표 → 칸별 편집",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekly-grid.webp",
+      "observed": {
+        "page": "weekly-planner",
+        "scene": "grid"
+      },
+      "observedId": "weekly-grid",
+      "note": null
+    },
+    {
+      "id": "weekend",
+      "label": "매니저의 방",
+      "parent": "home",
+      "page": "weekend",
+      "scene": null,
+      "route": "Today → PersonalWeekend",
+      "entry": "평일 종료 → 토요일",
+      "status": "group",
+      "representative": "weekend-room",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "weekend-room",
+      "label": "방 메인",
+      "parent": "weekend",
+      "page": "weekend",
+      "scene": "room",
+      "route": "PersonalWeekend",
+      "entry": "토요일 → 매니저의 방",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekend-room.webp",
+      "observed": {
+        "page": "weekend",
+        "scene": "room"
+      },
+      "observedId": "weekend-room",
+      "note": null
+    },
+    {
+      "id": "weekend-activity",
+      "label": "개인 일정 선택",
+      "parent": "weekend",
+      "page": "weekend",
+      "scene": "activity",
+      "route": "PersonalWeekend → 활동",
+      "entry": "오늘 활동 고르기",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekend-activity.webp",
+      "observed": {
+        "page": "weekend",
+        "scene": "activity"
+      },
+      "observedId": "weekend-activity",
+      "note": null
+    },
+    {
+      "id": "weekend-evidence",
+      "label": "검수 자료",
+      "parent": "weekend",
+      "page": "weekend",
+      "scene": "evidence",
+      "route": "PersonalWeekend → 검수 자료",
+      "entry": "검수 자료 → 자료 목록",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/weekend-evidence.webp",
+      "observed": {
+        "page": "overlay",
+        "scene": null
+      },
+      "observedId": "overlay",
+      "note": "검수 자료 창은 .wr-weekend로 열려 공통 팝업으로 기록된다."
+    },
+    {
+      "id": "evaluation",
+      "label": "평가",
+      "parent": "home",
+      "page": "evaluation",
+      "scene": null,
+      "route": "App → EvalScene",
+      "entry": "평가 사건 열기",
+      "status": "group",
+      "representative": "evaluation-monthly",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "evaluation-monthly",
+      "label": "월말 평가",
+      "parent": "evaluation",
+      "page": "evaluation",
+      "scene": "monthly",
+      "route": "EvalScene → 월말",
+      "entry": "월말 평가 시작",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/evaluation-monthly.webp",
+      "observed": {
+        "page": "evaluation",
+        "scene": "monthly"
+      },
+      "observedId": "evaluation-monthly",
+      "note": null
+    },
+    {
+      "id": "evaluation-result",
+      "label": "평가 결과",
+      "parent": "evaluation",
+      "page": "evaluation",
+      "scene": "result",
+      "route": "EvalScene → 공개된 판정",
+      "entry": "데뷔 평가 → 결과 보기",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/evaluation-result.webp",
+      "observed": {
+        "page": "evaluation",
+        "scene": "result"
+      },
+      "observedId": "evaluation-result",
+      "note": null
+    },
+    {
+      "id": "visual-novel",
+      "label": "비주얼노벨",
+      "parent": "home",
+      "page": "visual-novel",
+      "scene": null,
+      "route": "App / Today → VnStage",
+      "entry": "사원증 발급 → 프롤로그",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/visual-novel.webp",
+      "observed": {
+        "page": "visual-novel",
+        "scene": "d1.pro-a"
+      },
+      "observedId": "visual-novel",
+      "note": "장면별 ID가 붙는다. 상위 분류로 연결한다."
+    },
+    {
+      "id": "call",
+      "label": "전화",
+      "parent": "home",
+      "page": "call",
+      "scene": null,
+      "route": "App → Call",
+      "entry": "승재의 전화 수신",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/call.webp",
+      "observed": {
+        "page": "call",
+        "scene": null
+      },
+      "observedId": "call",
+      "note": null
+    },
+    {
+      "id": "overlay",
+      "label": "공통 팝업",
+      "parent": "home",
+      "page": "overlay",
+      "scene": null,
+      "route": "App → 활성 팝업",
+      "entry": "오늘의 정산 → 게시물 검수하기",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/overlay.webp",
+      "observed": {
+        "page": "overlay",
+        "scene": null
+      },
+      "observedId": "overlay",
+      "note": null
+    },
+    {
+      "id": "link",
+      "label": "LINK",
+      "parent": null,
+      "page": "link",
+      "scene": null,
+      "route": "App → Chat",
+      "entry": "하단 LINK",
+      "status": "group",
+      "representative": "link-friends",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "link-chats",
+      "label": "대화 목록",
+      "parent": "link",
+      "page": "link",
+      "scene": "chats",
+      "route": "Chat → 대화",
+      "entry": "LINK → 대화",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/link-chats.webp",
+      "observed": {
+        "page": "link",
+        "scene": "chats"
+      },
+      "observedId": "link-chats",
+      "note": null
+    },
+    {
+      "id": "link-room",
+      "label": "대화방",
+      "parent": "link",
+      "page": "link",
+      "scene": "room",
+      "route": "Chat → 대화 상세",
+      "entry": "대화 → 표승재",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/link-room.webp",
+      "observed": {
+        "page": "link",
+        "scene": "room"
+      },
+      "observedId": "link-room",
+      "note": null
+    },
+    {
+      "id": "link-friends",
+      "label": "친구",
+      "parent": "link",
+      "page": "link",
+      "scene": "friends",
+      "route": "Chat → 친구",
+      "entry": "친구 → 표승재",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/link-friends.webp",
+      "observed": {
+        "page": "link",
+        "scene": "friends"
+      },
+      "observedId": "link-friends",
+      "note": null
+    },
+    {
+      "id": "link-gallery",
+      "label": "사진첩",
+      "parent": "link",
+      "page": "link",
+      "scene": "gallery",
+      "route": "Chat → 사진첩",
+      "entry": "사진첩 → 첫 합동 연습",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/link-gallery.webp",
+      "observed": {
+        "page": "link",
+        "scene": "gallery"
+      },
+      "observedId": "link-gallery",
+      "note": null
+    },
+    {
+      "id": "pulse",
+      "label": "PULSE",
+      "parent": null,
+      "page": "pulse",
+      "scene": null,
+      "route": "App → Feed",
+      "entry": "하단 PULSE",
+      "status": "group",
+      "representative": "pulse-feed",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "pulse-feed",
+      "label": "피드",
+      "parent": "pulse",
+      "page": "pulse",
+      "scene": "feed",
+      "route": "PULSE → 피드",
+      "entry": "피드 → 남도하 글",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/pulse-feed.webp",
+      "observed": {
+        "page": "pulse",
+        "scene": "feed"
+      },
+      "observedId": "pulse-feed",
+      "note": null
+    },
+    {
+      "id": "pulse-buzz",
+      "label": "BUZZ",
+      "parent": "pulse",
+      "page": "pulse",
+      "scene": "buzz",
+      "route": "PULSE → BUZZ",
+      "entry": "PULSE → BUZZ",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/pulse-buzz.webp",
+      "observed": {
+        "page": "pulse",
+        "scene": "feed"
+      },
+      "observedId": "pulse-feed",
+      "note": "BUZZ 탭에서도 피드로 기록된다."
+    },
+    {
+      "id": "pulse-scoop",
+      "label": "SCOOP",
+      "parent": "pulse",
+      "page": "pulse",
+      "scene": "scoop",
+      "route": "PULSE → SCOOP",
+      "entry": "PULSE → SCOOP",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/pulse-scoop.webp",
+      "observed": {
+        "page": "pulse",
+        "scene": "feed"
+      },
+      "observedId": "pulse-feed",
+      "note": "SCOOP 탭에서도 피드로 기록된다."
+    },
+    {
+      "id": "pulse-review",
+      "label": "글 검수",
+      "parent": "pulse",
+      "page": "pulse",
+      "scene": "review",
+      "route": "PULSE → WordReview",
+      "entry": "멤버 글 검수 → 남도하",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/pulse-review.webp",
+      "observed": {
+        "page": "pulse",
+        "scene": "review"
+      },
+      "observedId": "pulse-review",
+      "note": null
+    },
+    {
+      "id": "pulse-compare",
+      "label": "단서 대조",
+      "parent": "pulse-review",
+      "page": "pulse",
+      "scene": "compare",
+      "route": "WordReview → 단서 대조",
+      "entry": "구절 선택 → 준희의 부탁",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/pulse-compare.webp",
+      "observed": {
+        "page": "pulse",
+        "scene": "review"
+      },
+      "observedId": "pulse-review",
+      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+    },
+    {
+      "id": "post",
+      "label": "POST",
+      "parent": null,
+      "page": "post",
+      "scene": null,
+      "route": "App → POST",
+      "entry": "하단 POST",
+      "status": "group",
+      "representative": "post-inbox",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "post-inbox",
+      "label": "업무 메일함",
+      "parent": "post",
+      "page": "post",
+      "scene": "inbox",
+      "route": "POST → 목록",
+      "entry": "검수 요청 메일 선택",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/post-inbox.webp",
+      "observed": {
+        "page": "post",
+        "scene": "inbox"
+      },
+      "observedId": "post-inbox",
+      "note": null
+    },
+    {
+      "id": "post-detail",
+      "label": "메일 본문",
+      "parent": "post",
+      "page": "post",
+      "scene": "detail",
+      "route": "POST → 본문",
+      "entry": "메일 선택 → 본문 확대",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/post-detail.webp",
+      "observed": {
+        "page": "post",
+        "scene": "detail"
+      },
+      "observedId": "post-detail",
+      "note": null
+    },
+    {
+      "id": "post-review",
+      "label": "글 검수",
+      "parent": "post",
+      "page": "post",
+      "scene": "review",
+      "route": "POST → WordReview",
+      "entry": "검수 요청 → 원문 검수하기",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/post-review.webp",
+      "observed": {
+        "page": "post",
+        "scene": "review"
+      },
+      "observedId": "post-review",
+      "note": null
+    },
+    {
+      "id": "post-compare",
+      "label": "단서 대조",
+      "parent": "post-review",
+      "page": "post",
+      "scene": "compare",
+      "route": "WordReview → 단서 대조",
+      "entry": "구절 선택 → 준희의 부탁",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/post-compare.webp",
+      "observed": {
+        "page": "post",
+        "scene": "review"
+      },
+      "observedId": "post-review",
+      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+    },
+    {
+      "id": "team",
+      "label": "TEAM",
+      "parent": null,
+      "page": "team",
+      "scene": null,
+      "route": "App → MePane",
+      "entry": "하단 TEAM → 그룹",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/team.webp",
+      "observed": {
+        "page": "team",
+        "scene": null
+      },
+      "observedId": "team",
+      "note": null
+    },
+    {
+      "id": "settings",
+      "label": "설정",
+      "parent": "team",
+      "page": "settings",
+      "scene": null,
+      "route": "TEAM → 설정",
+      "entry": "TEAM → 설정",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/settings.webp",
+      "observed": {
+        "page": "settings",
+        "scene": null
+      },
+      "observedId": "settings",
+      "note": null
+    },
+    {
+      "id": "store",
+      "label": "STORE",
+      "parent": null,
+      "page": "store",
+      "scene": null,
+      "route": "App → Storefront",
+      "entry": "하단 STORE",
+      "status": "group",
+      "representative": "store-shop",
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": null
+    },
+    {
+      "id": "store-shop",
+      "label": "상품 목록",
+      "parent": "store",
+      "page": "store",
+      "scene": "shop",
+      "route": "STORE → shop",
+      "entry": "STORE → 매니저 패스",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-shop.webp",
+      "observed": {
+        "page": "store",
+        "scene": "shop"
+      },
+      "observedId": "store-shop",
+      "note": null
+    },
+    {
+      "id": "store-attend",
+      "label": "출석 달력",
+      "parent": "store",
+      "page": "store",
+      "scene": "attend",
+      "route": "STORE → attend",
+      "entry": "STORE → 출석 달력",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-attend.webp",
+      "observed": {
+        "page": "store",
+        "scene": "attend"
+      },
+      "observedId": "store-attend",
+      "note": null
+    },
+    {
+      "id": "store-gacha",
+      "label": "뽑기",
+      "parent": "store",
+      "page": "store",
+      "scene": "gacha",
+      "route": "STORE → gacha",
+      "entry": "진입 경로 없음",
+      "status": "unavailable",
+      "representative": null,
+      "capture": null,
+      "observed": null,
+      "observedId": null,
+      "note": "관리자 분류에만 등록. 현재 STORE에 뽑기 진입 버튼이 없다."
+    },
+    {
+      "id": "store-pass",
+      "label": "매니저 패스",
+      "parent": "store",
+      "page": "store",
+      "scene": "pass",
+      "route": "STORE → pass",
+      "entry": "실버 매니저 패스 선택",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-pass.webp",
+      "observed": {
+        "page": "overlay",
+        "scene": null
+      },
+      "observedId": "overlay",
+      "note": "실버 패스 확인창을 열면 공통 팝업으로 기록된다."
+    },
+    {
+      "id": "store-costume",
+      "label": "코스튬",
+      "parent": "store",
+      "page": "store",
+      "scene": "costume",
+      "route": "STORE → costume",
+      "entry": "STORE → 코스튬 상점",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-costume.webp",
+      "observed": {
+        "page": "store",
+        "scene": "shop"
+      },
+      "observedId": "store-shop",
+      "note": "코스튬을 열어도 상품 목록으로 기록된다."
+    },
+    {
+      "id": "store-tickets",
+      "label": "대화권",
+      "parent": "store",
+      "page": "store",
+      "scene": "tickets",
+      "route": "STORE → tickets",
+      "entry": "LINK → 대화권 잔액",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-tickets.webp",
+      "observed": {
+        "page": "store",
+        "scene": "tickets"
+      },
+      "observedId": "store-tickets",
+      "note": null
+    },
+    {
+      "id": "store-topup",
+      "label": "충전",
+      "parent": "store",
+      "page": "store",
+      "scene": "topup",
+      "route": "STORE → topup",
+      "entry": "STORE → LINK 대화권 → 40장 팩",
+      "status": "mismatch",
+      "representative": null,
+      "capture": "game/docs/plans/screens/store-topup.webp",
+      "observed": {
+        "page": "overlay",
+        "scene": null
+      },
+      "observedId": "overlay",
+      "note": "대화권 팩을 누른 구매 확인창이다. 독립 충전 탭은 없다."
+    },
+    {
+      "id": "notebook",
+      "label": "수첩",
+      "parent": null,
+      "page": "notebook",
+      "scene": null,
+      "route": "App → Notebook",
+      "entry": "상단 수첩 → 업무",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/notebook.webp",
+      "observed": {
+        "page": "notebook",
+        "scene": null
+      },
+      "observedId": "notebook",
+      "note": null
+    },
+    {
+      "id": "menu",
+      "label": "전체 메뉴",
+      "parent": null,
+      "page": "menu",
+      "scene": null,
+      "route": "App → StatusBar",
+      "entry": "상단 메뉴 → 전체 메뉴",
+      "status": "matched",
+      "representative": null,
+      "capture": "game/docs/plans/screens/menu.webp",
+      "observed": {
+        "page": "menu",
+        "scene": null
+      },
+      "observedId": "menu",
+      "note": null
+    }
+  ]
+}
