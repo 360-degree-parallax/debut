@@ -1,3 +1,5 @@
+> **레퍼런스 전용** · 현행 기준은 [03-scenario](../00-bible/03-scenario.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#03-scenario)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+
 # DEBUT · LINK 캐릭터 스토리 제작 바이블
 
 2026-12-15 · 검토안 · [작업별 바이블](../AGENTS.md#작업별-바이블) · [인물 기획과 분기 원고](../07-ideation/link-supporting-cast.md)

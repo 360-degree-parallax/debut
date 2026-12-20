@@ -1,0 +1,133 @@
+// From game/: node tests/feedback-routes.mjs. Uses isolated storage and never sends feedback.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { createServer } from 'vite';
+import { locatePage } from '../infra/feedback/admin/map.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(require.resolve('playwright', {
+  paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'],
+}));
+const server = await createServer({ server: { host: '127.0.0.1', port: 5188 } });
+await server.listen();
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  for (const [width, height] of [[1024,480],[844,390]]) {
+    const p = await browser.newPage({ viewport: {width,height}, reducedMotion:'reduce' });
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    p.setDefaultTimeout(10000);
+    const url = new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
+    await p.goto(url.href, {timeout:60000});
+    await p.locator('#hire-name').waitFor({timeout:60000});
+    const button = label => p.locator('button:visible').filter({hasText:label}).first().click();
+    const tab = name => p.locator('.mtabs button').filter({hasText:name}).click();
+    async function check(id) {
+      const read = () => p.evaluate(async () => {
+        const {page,scene} = (await import('/src/feedback.ts')).readReportContext();
+        return {page,scene};
+      });
+      let actual;
+      for (let attempt=0; attempt<40; attempt++) {
+        actual = await read();
+        if (locatePage(actual.page,actual.scene)?.id === id) break;
+        await p.waitForTimeout(50);
+      }
+      assert.equal(locatePage(actual.page,actual.scene)?.id,id,JSON.stringify({width,id,actual}));
+      console.log(width, id, actual.page, actual.scene);
+    }
+    async function start(mode) {
+      await p.evaluate(async mode => {
+        localStorage.clear();
+        const {act,newStoryGame,R} = await import('/src/game.ts');
+        const {serialize} = await import('/src/core/save.ts');
+        const {ensureHand} = await import('/src/core/hand.ts');
+        const {prepareMissions,chooseMission} = await import('/src/core/mission-flow.ts');
+        const {ensureFeed} = await import('/src/core/feed.ts');
+        const {default:data} = await import('/data/feed.json');
+        const s = newStoryGame(3);
+        act.nameCompany(s,'일신기획');
+        act.prologue(s,'매니저','f','nerve');
+        act.t4.done(s,true);
+        act.t4.nameGroup(s,'OVERTIME');
+        act.t4.done(s,false);
+        s.day=7; s.hand=null; s.minute=R.dayStartMinute; s.phase='morning';
+        ensureHand(s,R);
+        prepareMissions(s,R);
+        chooseMission(s,s.studio.mission.slate.ids[0],R);
+        s.studio.mission.intro=null;
+        s.calendar={comebacks:[],day0Weekday:0};
+        s.firstWeek08={personal:[]};
+        s.mode='active';
+        if (mode==='weekend') s.day=12;
+        if (mode==='night') { s.phase='night'; s.minute=1260; }
+        const uid='draft:d7:T03';
+        ensureFeed(s,R).tasks=[{uid,member:'T03',item:data.drafts.findIndex(d=>d.topic==='word:2'),
+          day:7,kind:'draft',status:'open',chosen:null}];
+        s.inbox.push({id:'feed:'+uid,day:7,minute:480,channel:'mail',from:'T03',to:'manager',text:'PULSE에서 검수',read:false});
+        localStorage.setItem('debut-save',serialize(s));
+      },mode);
+      await p.reload({timeout:30000});
+      await p.addStyleTag({content:'.devdock{display:none!important}'});
+      await p.locator('.mtabs').waitFor();
+    }
+    async function compare(origin) {
+      await check(origin+'-review');
+      await button('낮잠 자는 사진을');
+      await button('준희의 부탁');
+      await check(origin+'-compare');
+      await button('수첩 목록');
+      await check(origin+'-review');
+    }
+    await start('day');
+    await tab('PULSE');
+    await check('pulse-feed');
+    await button('BUZZ');
+    await check('pulse-buzz');
+    await button('SCOOP');
+    await check('pulse-scoop');
+    await tab('STORE');
+    await check('store-shop');
+    await button('실버 매');
+    await check('store-pass');
+    await p.keyboard.press('Escape');
+    await check('store-shop');
+    await button('코스튬 상점');
+    await check('store-costume');
+    await button('LINK 대화권');
+    await check('store-tickets');
+    await button('3,000원');
+    await check('store-topup');
+    await p.keyboard.press('Escape');
+    await check('store-tickets');
+    await button('출석 달력');
+    await check('store-attend');
+    await start('day');
+    await tab('POST');
+    await p.locator('[data-case^="rv:"]').first().click();
+    await button('원문 검수');
+    await compare('post');
+    await start('day');
+    await tab('PULSE');
+    await button('멤버 글 검수');
+    await compare('pulse');
+    await start('night');
+    await button('게시물 검수');
+    await check('overlay');
+    await p.locator('.wf-line').first().click();
+    await compare('home');
+    await start('weekend');
+    await check('weekend-room');
+    await button('검수 자료');
+    await check('weekend-evidence');
+    await p.keyboard.press('Escape');
+    await check('weekend-room');
+    assert.deepEqual(errors,[]);
+    await p.close();
+  }
+} finally {
+  await browser?.close();
+  await server.close();
+}

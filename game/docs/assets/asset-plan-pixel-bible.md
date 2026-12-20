@@ -1,3 +1,5 @@
+> **레퍼런스 전용** · 현행 기준은 [05-art](../../../00-bible/05-art.md)에서 관리한다. [자료별 사용 범위](../../../02-reference/README.md#05-art)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+
 # DEBUT 픽셀 에셋 제작 바이블
 
 **적용 범위**　신규 게임 이미지 전반 · 기준판 [main 907a1c6](https://github.com/360-degree-parallax/debut/tree/907a1c66f33dce408dd7cb849ce2b0156b98e6e5/game) · 2026-12-15
