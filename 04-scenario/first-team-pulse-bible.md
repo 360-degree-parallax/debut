@@ -1,3 +1,5 @@
+> **레퍼런스 전용** · 현행 기준은 [03-scenario](../00-bible/03-scenario.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#03-scenario)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+
 # DEBUT · 첫 담당 4인 PULSE 바이블
 
 [시나리오 집필 바이블 · 4일차 B안 〈남도하 목격담〉](scenario-writing-bible.md) — 새 장면을 쓸 때 1~2화 원고와 준익 DB를 함께 참고한다.

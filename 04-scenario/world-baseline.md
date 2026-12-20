@@ -1,3 +1,5 @@
+> **레퍼런스 전용** · 현행 기준은 [01-game](../00-bible/01-game.md)에서 관리한다. [자료별 사용 범위](../02-reference/README.md#01-game)를 확인한다. 아래 원문의 과거 지시·수치·검토안은 현행 규칙에 우선하지 않는다.
+
 # DEBUT 세계관 및 고유명사 — 확정 기준안
 2026-12-11 KST | 사용자 확정. [기본 시나리오](bloom-archive/scenario-baseline.md)의 확장. 새 RES/DEC 번호는 발급하지 않음.
 
