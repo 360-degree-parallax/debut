@@ -1,3 +1,4 @@
+import { captureGame } from '../feedback-capture';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import {
@@ -29,9 +30,28 @@ export function Feedback() {
   const inFlight = useRef(false);
   const endpoint = reportEndpoint();
 
+  const [preview, setPreview] = useState<string | null>(null);
+  const [attach, setAttach] = useState(false);
+  const generation = useRef(0);
+  const clearCapture = () => {
+    generation.current++;
+    setPreview(null);
+    setAttach(false);
+  };
   const show = () => {
+    if (open || inFlight.current) return;
+    clearCapture();
+    const ticket = generation.current;
+    setContext(readReportContext());
+    const finish = (image: string) => {
+      if (ticket !== generation.current) return;
+      generation.current++;
+      setPreview(image);
+    };
+    const timer = window.setTimeout(() => finish(''), 5000);
+    void captureGame().then(finish, () => finish('')).finally(() => clearTimeout(timer));
     if (!text.trim() || result === 'sent') {
-      setContext(readReportContext());
+
       setResult(null);
       setDevice(unknown);
       setCategory('');
@@ -59,13 +79,16 @@ export function Feedback() {
     const old = reportRef.current;
     const type = category || 'other';
     // When an answer was lost after the write, the same report can be safely retried.
-    const retry = old?.message === text.trim() && old.category === type && old.device.model === details.model && old.device.source === details.source;
-    const report: Report = retry ? old : { ...context, reportId: crypto.randomUUID(), message: text.trim(), category: type, device: details };
+    const screenshot = attach && preview ? preview.slice(preview.indexOf(',') + 1) : undefined;
+    const retry = old?.screenshot === screenshot && old?.message === text.trim() && old.category === type && old.device.model === details.model && old.device.source === details.source;
+    const report: Report = retry ? old : { ...context, screenshot, reportId: crypto.randomUUID(), message: text.trim(), category: type, device: details };
     reportRef.current = report;
     try {
       await sendReport(endpoint, report);
       setText('');
       setModel('');
+      clearCapture();
+      reportRef.current = undefined;
       setResult('sent');
     } catch (err) {
       setResult(null);
@@ -73,6 +96,8 @@ export function Feedback() {
     } finally { inFlight.current = false; }
   };
   const close = () => {
+    clearCapture();
+    if (reportRef.current?.screenshot) reportRef.current = undefined;
     setOpen(false);
     requestAnimationFrame(() => signalFeedbackHost(FEEDBACK_CHANNEL.closed));
   };
@@ -112,7 +137,12 @@ export function Feedback() {
               <label class="feedback-model"><span>기종 (선택)</span><input type="text" value={model} maxLength={DEVICE_MAX}
                 placeholder={device.model ?? '자동 확인 안 됨 · 직접 입력'} disabled={result === 'sending'}
                 onInput={e => setModel(e.currentTarget.value)}/></label>
-              <small>게임 기록·계정·스크린샷은 보내지 않아요.</small>
+              {preview ? <label class="feedback-shot">
+                <img src={preview} alt="제보 직전 게임 화면"/>
+                <span><input type="checkbox" checked={attach} disabled={result === 'sending'}
+                  onChange={e => setAttach(e.currentTarget.checked)}/> 화면 첨부</span>
+                <small>이름이나 대화가 보일 수 있어요.</small>
+              </label> : <small role="status">{preview === null ? '화면 준비 중 · 글만 보내도 돼요.' : '캡처하지 못했어요. 글만 보낼 수 있어요.'}</small>}
             </div>
           </div>
           <footer class="feedback-actions">

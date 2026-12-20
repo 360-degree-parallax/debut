@@ -129,3 +129,28 @@ test('admin presents a private no-store shell, denies cross-origin methods, and 
   assert.doesNotMatch(app,/innerHTML/);
   assert.equal((await get('/api/reports',env)).status,503);
 });
+
+test('optional screenshot is immutable on retry and only readable through authenticated image route', async t => {
+  const {env,db}=await sample();
+  t.after(()=>db.close());
+  const raw=await intakeHandler();
+  const screenshot='UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAgAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=';
+  const send=image=>{
+    const req=fakeIntakeRequest(feedback(6,{screenshot:image}));
+    req.headers.set('Content-Type','application/json; capture=webp');
+    return raw(req,{FEEDBACK_DB:env.FEEDBACK_DB,FEEDBACK_ORIGINS:testOrigin});
+  };
+  assert.equal((await send('invalid')).status,400);
+  assert.equal((await send('A'.repeat(280000))).status,413);
+  assert.equal((await send(screenshot)).status,201);
+  assert.equal((await send(screenshot)).status,200);
+  const path='/api/reports/'+fixtureId(6);
+  assert.equal((await get(path+'/image',env,{jwt:null})).status,401);
+  assert.equal((await get('/api/reports/'+fixtureId(1)+'/image',env)).status,404);
+  assert.equal((await (await get(path,env)).json()).item.has_capture,1);
+  assert.equal((await (await get('/api/reports',env)).text()).includes(screenshot),false);
+  const img=await get(path+'/image',env);
+  assert.match(img.headers.get('cache-control'),/no-store/);
+  assert.equal(img.headers.get('content-type'),'image/webp');
+  assert.equal(Buffer.from(await img.arrayBuffer()).toString('base64'),screenshot);
+});

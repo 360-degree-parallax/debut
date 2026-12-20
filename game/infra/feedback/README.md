@@ -20,7 +20,7 @@ D1에는 이 정보와 접수 시각, 운영자가 처리할 상태가 남는다
 
 ### 화면 첨부 배포 순서
 
-1. schema.sql과 관리자 0002_workflow.sql 적용 후 같은 D1에 admin/migrations/0003_screenshot.sql을 한 번 적용한다.
+1. schema.sql 적용 후 [관리자 설치 절차](admin/README.md)에 따라 같은 D1에 `npx wrangler d1 migrations apply debut-feedback --remote`로 0003_screenshot.sql까지 적용한다.
 2. 관리자 Worker → 접수 Worker → 게임 순서로 갱신한다. 관리자 Access 인증과 이메일 허용 목록을 유지한다. 공개 Worker에는 조회 기능이 없다.
 3. 제보창을 열 때 게임 DOM만 기기에서 이미지로 만든다. 입력란과 비공개 표시 영역은 제외한다. 화면에 표시된 이름과 대사는 포함될 수 있어 사용자가 미리 보고 선택한 경우에만 전송한다. 캡처 실패 시 글만 보낼 수 있다.
 4. WebP 한 장을 최대 192 KiB까지 제보 행에 저장한다. 재시도는 기존 ID를 유지한다. 목록에는 이미지 본문을 포함하지 않는다. 보관 기한에 맞춰 screenshot을 NULL로 갱신하거나 제보 행을 삭제하면 된다.

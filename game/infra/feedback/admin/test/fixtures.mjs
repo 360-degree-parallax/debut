@@ -50,7 +50,7 @@ export async function createDB(installAdmin=true) {
       } catch(e) {db.exec('ROLLBACK');throw e;}
     },
   };
-  async function install() { db.exec(await readFile(adminMigration,'utf8')); }
+  async function install() { db.exec(await readFile(adminMigration,'utf8')); db.exec(await readFile(new URL('0003_screenshot.sql',adminMigration),'utf8')); }
   if (installAdmin) await install();
   return {db,install,binding};
 }
