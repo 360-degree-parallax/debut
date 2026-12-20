@@ -85,7 +85,7 @@ export function ProofDesk({s,uid,version,run,back,origin='PULSE'}:Props) {
     });
   }
   const edit=page==='edit';
-  return <div class="wr pd" data-review={uid}>
+  return <div class="wr pd" data-review={uid} data-comparing={edit && !!selected && !!source}>
     <div class="wr-top"><button onClick={()=>edit?back():show('edit')}>‹ {edit?origin:'원고'}</button>
       <b>PULSE · {edit?'멤버 글 검수':page==='reject'?'게시 반려':'공개 미리보기'}</b>
       <button disabled={!edit} onClick={()=>expand(!expanded)}>수첩</button></div>

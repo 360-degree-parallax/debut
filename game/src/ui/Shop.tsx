@@ -10,14 +10,14 @@ import { VR, touch } from './vigor-store';
 const T = SHOP_UI.shop;
 const won = (n:number) => n.toLocaleString('ko-KR')+'원';
 /** 상품 확인창(공통): 대화권 · 패스가 같은 모양. 확인창만 팝업이고 닫으면(취소 · 뒤로 가기 한 번 · Esc) 상품 목록과 위치가 그대로. */
-function ProductConfirm({title,close,children}:{title:string;close:()=>void;children:ComponentChildren}) {
+function ProductConfirm({title,close,children,scene}:{scene:'pass'|'topup';title:string;close:()=>void;children:ComponentChildren}) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=ref.current!;
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog class="ds-info ticket-detail product-confirm" aria-label={title} ref={ref} onClose={close}>
+  return <dialog class="ds-info ticket-detail product-confirm" data-store-confirm={scene} aria-label={title} ref={ref} onClose={close}>
     <strong>{title}</strong>
     {children}
     <button onClick={()=>ref.current?.close()}>닫기</button>
@@ -75,7 +75,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
         const n = commit(x => claimPass(x,todayStr(),WR));
         if (n) setNotice('패스 대화권 '+n+'장을 받았어요.');
       }}>{daily?'오늘 대화권 '+daily+'장 받기':'오늘 패스 대화권 수령 완료'}</button>}
-      {panel===tier && <ProductConfirm title={(gold?'골드':'실버')+' 매니저 패스'} close={()=>setPanel('')}>
+      {panel===tier && <ProductConfirm scene="pass" title={(gold?'골드':'실버')+' 매니저 패스'} close={()=>setPanel('')}>
         <p>{WR.passDays}일 · {won(price)}</p>
         <p>구매 즉시 무상 대화권 {buy}장을 받아요. 구매일부터 {WR.passDays}일 동안 매일 {perDay}장씩 모두 받으면 총 {maximum}장이에요.</p>
         <p>출석할 때 일일분도 함께 받아요. 스토어에서 먼저 받았다면 출석 보상만 지급돼요.</p>
@@ -89,7 +89,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
       </ProductConfirm>}
     </div>;
   };
-  return <div class="sh-page sh-shop store146">
+  return <div class="sh-page sh-shop store146" data-store-shelf={shelf}>
     <header>
       <button class="sh-back" onClick={back} aria-label="닫기">‹</button>
       <strong data-store-title tabIndex={-1} autoFocus={!!attend}>STORE</strong>
@@ -121,7 +121,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
             <span class="mut">{pack.bonus?<>{pack.amount}장 + <em>보너스 {pack.bonus}장</em></>:'기본 '+pack.amount+'장'}</span>
             <span class="line">{won(pack.price)}<span class="arrow">›</span></span>
           </button>)}</div>
-        {WR.chatPacks.filter(p => p.id===panel).map(p => <ProductConfirm title="LINK 대화권" key={p.id} close={()=>setPanel('')}>
+        {WR.chatPacks.filter(p => p.id===panel).map(p => <ProductConfirm scene="topup" title="LINK 대화권" key={p.id} close={()=>setPanel('')}>
           <p>{p.amount+p.bonus}장 · {won(p.price)}</p>{pending}
           {dev && <button class="collect" onClick={() => {
             commit(x => grant(x,'chat',p.amount+p.bonus,'시험 지급 '+p.id,todayStr(),WR));

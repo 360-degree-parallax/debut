@@ -75,19 +75,7 @@ flowchart LR
 
 ## 제보 키 점검
 
-실화면 39개 중 30개는 관리자 분류와 일치했다. 아래 9개는 화면과 다른 키로 기록됐다. 이 표는 캡처 시점의 관측 결과다.
-
-| 화면 | 실제 분류 | 확인 사항 |
-|---|---|---|
-| [home-compare](#view-home-compare) | home-review | 좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다. |
-| [weekend-evidence](#view-weekend-evidence) | overlay | 검수 자료 창은 .wr-weekend로 열려 공통 팝업으로 기록된다. |
-| [pulse-buzz](#view-pulse-buzz) | pulse-feed | BUZZ 탭에서도 피드로 기록된다. |
-| [pulse-scoop](#view-pulse-scoop) | pulse-feed | SCOOP 탭에서도 피드로 기록된다. |
-| [pulse-compare](#view-pulse-compare) | pulse-review | 좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다. |
-| [post-compare](#view-post-compare) | post-review | 좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다. |
-| [store-pass](#view-store-pass) | overlay | 실버 패스 확인창을 열면 공통 팝업으로 기록된다. |
-| [store-costume](#view-store-costume) | store-shop | 코스튬을 열어도 상품 목록으로 기록된다. |
-| [store-topup](#view-store-topup) | overlay | 대화권 팩을 누른 구매 확인창이다. 독립 충전 탭은 없다. |
+실화면 39개의 제보 키가 관리자 분류와 일치한다. 초기 캡처에서 달랐던 9개는 [회귀 검사](../../tests/feedback-routes.mjs)로 수정 후 1024×480과 844×390에서 재검증했다. 이미지는 초기 캡처를 유지한다.
 
 [STORE 뽑기](#view-store-gacha)는 관리자 지도에만 남아 있다. [상점](../../src/ui/Shop.tsx)과 [진입 요청](../../src/ui/me-nav.ts)에 뽑기 경로가 없어 이미지를 비워 뒀다.
 
@@ -151,7 +139,7 @@ flowchart LR
 
 [![단서 대조 · home-compare](screens/home-compare.webp)](screens/home-compare.webp)
 
-좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다.
+검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다.
 
 <a id="view-weekly-planner"></a>
 
@@ -205,7 +193,7 @@ flowchart LR
 
 [![검수 자료 · weekend-evidence](screens/weekend-evidence.webp)](screens/weekend-evidence.webp)
 
-검수 자료 창은 .wr-weekend로 열려 공통 팝업으로 기록된다.
+주말 검수 자료 창을 열면 evidence로 기록한다.
 
 <a id="view-evaluation"></a>
 
@@ -301,7 +289,7 @@ flowchart LR
 
 [![BUZZ · pulse-buzz](screens/pulse-buzz.webp)](screens/pulse-buzz.webp)
 
-BUZZ 탭에서도 피드로 기록된다.
+상단에서 선택한 BUZZ 탭을 기록한다.
 
 <a id="view-pulse-scoop"></a>
 
@@ -309,7 +297,7 @@ BUZZ 탭에서도 피드로 기록된다.
 
 [![SCOOP · pulse-scoop](screens/pulse-scoop.webp)](screens/pulse-scoop.webp)
 
-SCOOP 탭에서도 피드로 기록된다.
+상단에서 선택한 SCOOP 탭을 기록한다.
 
 <a id="view-pulse-review"></a>
 
@@ -323,7 +311,7 @@ SCOOP 탭에서도 피드로 기록된다.
 
 [![단서 대조 · pulse-compare](screens/pulse-compare.webp)](screens/pulse-compare.webp)
 
-좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다.
+검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다.
 
 <a id="view-post"></a>
 
@@ -357,7 +345,7 @@ SCOOP 탭에서도 피드로 기록된다.
 
 [![단서 대조 · post-compare](screens/post-compare.webp)](screens/post-compare.webp)
 
-좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다.
+검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다.
 
 <a id="view-team"></a>
 
@@ -407,7 +395,7 @@ SCOOP 탭에서도 피드로 기록된다.
 
 [![매니저 패스 · store-pass](screens/store-pass.webp)](screens/store-pass.webp)
 
-실버 패스 확인창을 열면 공통 팝업으로 기록된다.
+매니저 패스 확인창을 닫으면 상품 목록으로 돌아간다.
 
 <a id="view-store-costume"></a>
 
@@ -415,7 +403,7 @@ SCOOP 탭에서도 피드로 기록된다.
 
 [![코스튬 · store-costume](screens/store-costume.webp)](screens/store-costume.webp)
 
-코스튬을 열어도 상품 목록으로 기록된다.
+코스튬 상점 진입 시 costume으로 기록한다.
 
 <a id="view-store-tickets"></a>
 
@@ -429,7 +417,7 @@ SCOOP 탭에서도 피드로 기록된다.
 
 [![충전 · store-topup](screens/store-topup.webp)](screens/store-topup.webp)
 
-대화권 팩을 누른 구매 확인창이다. 독립 충전 탭은 없다.
+대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다.
 
 <a id="view-notebook"></a>
 

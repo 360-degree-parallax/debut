@@ -76,6 +76,12 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   const containing = (selector: string) => (zone instanceof HTMLElement && zone.matches(selector) ? zone : newestVisible(zone, selector));
   const shell = app && Object.keys(shellPages).find(name => app.classList.contains(name));
   const shellPage = shell ? shellPages[shell]! : null;
+  // Only the active dialog can override the underlying tab.
+  if (native?.matches('.wr-weekend')) return { page: 'weekend', scene: 'evidence' };
+  const product = native?.dataset.storeConfirm;
+  if (shellPage === 'store' && (product === 'pass' || product === 'topup')) {
+    return { page: 'store', scene: product };
+  }
   if (native?.matches('.wr-sheet')) {
     if (app && newestVisible(app, '.we-room') && !newestVisible(app, '.wr[data-review], .proof-desk')) {
       return { page: 'weekend', scene: 'evidence' };
@@ -83,8 +89,10 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     const from = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page: from, scene: containing('.wr-token') ? 'compare' : 'review' };
   }
-  if (containing('.wr[data-review], .proof-desk')) {
-    return { page: shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse', scene: 'review' };
+  const review = containing('.wr[data-review], .proof-desk');
+  if (review) {
+    const page = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
+    return { page, scene: review.dataset.comparing === 'true' ? 'compare' : 'review' };
   }
   const authoredScene = containing('[data-scene]')?.dataset.scene;
   if (authoredScene && /^d[1-9][0-9]?\.[a-z][a-z0-9.-]{0,39}$/i.test(authoredScene)) {
@@ -109,11 +117,16 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     return { page, scene: containing('.chat-in') ? 'room' : selected === 'gallery' ? 'gallery' : selected === 'friends' ? 'friends' : 'chats' };
   }
   if (page === 'pulse') {
-    const mode = containing('.pane-news[data-news]')?.dataset.news;
+    const news = containing('.pane-news[data-news]')?.dataset;
+    const mode = news?.pulseTab ?? news?.news;
     return { page, scene: mode === 'buzz' || mode === 'scoop' ? mode : 'feed' };
   }
   if (page === 'post') return { page, scene: containing('.reading-full, .post[data-post="screen"]') ? 'detail' : 'inbox' };
   if (page === 'store') {
+    const shelf = containing('[data-store-shelf]')?.dataset.storeShelf;
+    if (shelf === 'look') return { page, scene: 'costume' };
+    if (shelf === 'packs') return { page, scene: 'tickets' };
+    if (shelf === 'pass') return { page, scene: 'shop' };
     const sub = containing('[data-store-page]')?.dataset.storePage;
     return { page, scene: sub && ['shop', 'attend', 'gacha', 'pass', 'costume', 'tickets', 'topup'].includes(sub) ? sub : null };
   }

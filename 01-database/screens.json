@@ -85,15 +85,15 @@
       "scene": "compare",
       "route": "WordReview → 단서 대조",
       "entry": "구절 선택 → 준희의 부탁",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/home-compare.webp",
       "observed": {
         "page": "home",
-        "scene": "review"
+        "scene": "compare"
       },
-      "observedId": "home-review",
-      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+      "observedId": "home-compare",
+      "note": "검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다."
     },
     {
       "id": "weekly-planner",
@@ -223,15 +223,15 @@
       "scene": "evidence",
       "route": "PersonalWeekend → 검수 자료",
       "entry": "검수 자료 → 자료 목록",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/weekend-evidence.webp",
       "observed": {
-        "page": "overlay",
-        "scene": null
+        "page": "weekend",
+        "scene": "evidence"
       },
-      "observedId": "overlay",
-      "note": "검수 자료 창은 .wr-weekend로 열려 공통 팝업으로 기록된다."
+      "observedId": "weekend-evidence",
+      "note": "주말 검수 자료 창을 열면 evidence로 기록한다."
     },
     {
       "id": "evaluation",
@@ -466,15 +466,15 @@
       "scene": "buzz",
       "route": "PULSE → BUZZ",
       "entry": "PULSE → BUZZ",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/pulse-buzz.webp",
       "observed": {
         "page": "pulse",
-        "scene": "feed"
+        "scene": "buzz"
       },
-      "observedId": "pulse-feed",
-      "note": "BUZZ 탭에서도 피드로 기록된다."
+      "observedId": "pulse-buzz",
+      "note": "상단에서 선택한 BUZZ 탭을 기록한다."
     },
     {
       "id": "pulse-scoop",
@@ -484,15 +484,15 @@
       "scene": "scoop",
       "route": "PULSE → SCOOP",
       "entry": "PULSE → SCOOP",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/pulse-scoop.webp",
       "observed": {
         "page": "pulse",
-        "scene": "feed"
+        "scene": "scoop"
       },
-      "observedId": "pulse-feed",
-      "note": "SCOOP 탭에서도 피드로 기록된다."
+      "observedId": "pulse-scoop",
+      "note": "상단에서 선택한 SCOOP 탭을 기록한다."
     },
     {
       "id": "pulse-review",
@@ -520,15 +520,15 @@
       "scene": "compare",
       "route": "WordReview → 단서 대조",
       "entry": "구절 선택 → 준희의 부탁",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/pulse-compare.webp",
       "observed": {
         "page": "pulse",
-        "scene": "review"
+        "scene": "compare"
       },
-      "observedId": "pulse-review",
-      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+      "observedId": "pulse-compare",
+      "note": "검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다."
     },
     {
       "id": "post",
@@ -607,15 +607,15 @@
       "scene": "compare",
       "route": "WordReview → 단서 대조",
       "entry": "구절 선택 → 준희의 부탁",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/post-compare.webp",
       "observed": {
         "page": "post",
-        "scene": "review"
+        "scene": "compare"
       },
-      "observedId": "post-review",
-      "note": "좌우 교정 화면에서 단서를 선택해도 글 검수로 기록된다."
+      "observedId": "post-compare",
+      "note": "검수에서 구절과 근거를 함께 선택하면 compare, 수첩 목록으로 돌아가면 review로 기록한다."
     },
     {
       "id": "team",
@@ -727,15 +727,15 @@
       "scene": "pass",
       "route": "STORE → pass",
       "entry": "실버 매니저 패스 선택",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/store-pass.webp",
       "observed": {
-        "page": "overlay",
-        "scene": null
+        "page": "store",
+        "scene": "pass"
       },
-      "observedId": "overlay",
-      "note": "실버 패스 확인창을 열면 공통 팝업으로 기록된다."
+      "observedId": "store-pass",
+      "note": "매니저 패스 확인창을 닫으면 상품 목록으로 돌아간다."
     },
     {
       "id": "store-costume",
@@ -745,15 +745,15 @@
       "scene": "costume",
       "route": "STORE → costume",
       "entry": "STORE → 코스튬 상점",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/store-costume.webp",
       "observed": {
         "page": "store",
-        "scene": "shop"
+        "scene": "costume"
       },
-      "observedId": "store-shop",
-      "note": "코스튬을 열어도 상품 목록으로 기록된다."
+      "observedId": "store-costume",
+      "note": "코스튬 상점 진입 시 costume으로 기록한다."
     },
     {
       "id": "store-tickets",
@@ -781,15 +781,15 @@
       "scene": "topup",
       "route": "STORE → topup",
       "entry": "STORE → LINK 대화권 → 40장 팩",
-      "status": "mismatch",
+      "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/store-topup.webp",
       "observed": {
-        "page": "overlay",
-        "scene": null
+        "page": "store",
+        "scene": "topup"
       },
-      "observedId": "overlay",
-      "note": "대화권 팩을 누른 구매 확인창이다. 독립 충전 탭은 없다."
+      "observedId": "store-topup",
+      "note": "대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다."
     },
     {
       "id": "notebook",
@@ -827,5 +827,30 @@
       "observedId": "menu",
       "note": null
     }
-  ]
+  ],
+  "captureSource": "8be1c679f44f9fe9e89f524656883458383aa83b",
+  "recheck": {
+    "test": "game/tests/feedback-routes.mjs",
+    "viewports": [
+      [
+        1024,
+        480
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "ids": [
+      "home-compare",
+      "weekend-evidence",
+      "pulse-buzz",
+      "pulse-scoop",
+      "pulse-compare",
+      "post-compare",
+      "store-pass",
+      "store-costume",
+      "store-topup"
+    ]
+  }
 }
