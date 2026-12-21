@@ -145,13 +145,13 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
         <div class="ft-line">{page==='강점'?<b>지금의 강점</b>:<div class="ft-tabs">
           <button aria-pressed={!showGrowth} onClick={()=>toggle(false)}>실력</button>
           {compare&&<button aria-pressed={showGrowth} onClick={()=>toggle(true)}>성장</button>}</div>}
-          <small>{showGrowth?day(base.day)+' → '+day(s.day):'1,000점 기준'}</small></div>
+          <small>{showGrowth?day(base.day)+' → '+day(s.day):'10,000점 기준'}</small></div>
         {showGrowth&&top.gain>0&&<div class="tm-paper ft-paper"><div class="ft-line"><b>{SKILL_LABEL[top.id]}　{top.old.grade===top.grade?top.grade:top.old.grade+' → '+top.grade}</b><b class="ft-speaker">+{top.gain}점</b></div><strong>{top.old.score} → {top.score}</strong></div>}
         {(page==='강점'?best.slice(0,3):skills).map(d=>
           <button key={d.id} class="ft-row ft-skill pr-track" data-grade={d.grade} onClick={()=>setSkill(d.id)}>
             <b>{SKILL_LABEL[d.id]}</b>
             {showGrowth?<><Bar value={Math.abs(d.gain)*100/max}/><small>{d.old.score} → {d.score}</small><b class="ft-speaker">{signed(d.gain)}</b></>:
-              <><b style={{color:'var(--skill)'}}>{d.grade}</b><Bar value={d.score/10}/><b>{d.score}</b></>}<small>›</small>
+              <><b style={{color:'var(--skill)'}}>{d.grade}</b><Bar value={d.score/100}/><b>{d.score}</b></>}<small>›</small>
           </button>)}
         {page==='강점'&&near.next&&<button class="tm-paper ft-paper ft-near" onClick={()=>setSkill(near.id)}>
           <small>다음 등급이 가장 가까워요</small><span class="ft-line"><b>{SKILL_LABEL[near.id]}　{near.grade} → {near.next}</b><em>{near.gap}점 남음</em></span><Bar value={100*near.progress}/></button>}
@@ -162,7 +162,7 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
     <dialog ref={dialog} class="ft-dialog" onClose={()=>setSkill(null)}>
       {chosen&&<>
         <div class="ft-line"><b>{m.name}　/　{SKILL_LABEL[chosen.id]}</b><button aria-label="닫기" onClick={()=>dialog.current?.close()}>×</button></div>
-        <strong class="ft-title">{chosen.grade}　{chosen.score} <small>/ 1,000점</small></strong>
+        <strong class="ft-title">{chosen.grade}　{chosen.score} <small>/ 10,000점</small></strong>
         <em>{chosen.next?'다음 등급까지 '+chosen.gap+'점':'최고 등급'}</em><Bar value={chosen.progress*100}/>
         <div class="ft-line"><small>{chosen.grade}　{floors[chosen.grade]}</small><small>{chosen.next&&chosen.target+'　'+chosen.next}</small></div>
         {compare&&<div class="ft-row">{day(base.day)} → {day(s.day)}<b>{chosen.old.score} → {chosen.score}</b><b class="ft-speaker">{signed(chosen.gain)}</b></div>}

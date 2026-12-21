@@ -102,3 +102,7 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## #305 재편성 후 실측
 
 [재편성 실측](05-validation/series-234.md) · 기존 모수 234건 유지. 앨범 경로 24판의 첫 3개월 평균 114.75→28.79건, 마지막 6개월 2.42→48.58건. [276건 시안](07-ideation/series-276-preview.md)은 편성 수량에서 제외한다.
+
+## #308 조건부 원고 276건
+
+[집필·실측표와 통독본](05-validation/conditional-276.md) · game/data 직속 JSON 119개. 신규 conditional-276.json의 글 80건과 대본 196편을 더해 총 510건이다. 댓글 80개와 선택 후속 44개는 별도 편수로 합산하지 않았다. 24판에서 신규 252종 관측.

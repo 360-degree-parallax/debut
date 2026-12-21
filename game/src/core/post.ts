@@ -1,5 +1,5 @@
 import {prepBlock,prepName} from "./ending";
-import { timetable as weekTimes } from './week-grid';
+import { bundle, timetable as weekTimes } from './week-grid';
 import { afterJoint, postLock } from './first-week08';
 import {personalDay,editCost,saveEdit} from './week-plan';
 // POST(메일) 화면의 엔진 값: 메일함 목록(건 ID로 묶음) · 제안 상세 정산 · 일정 조정(기존 시간표와 같은 제안 UID로 연결) · 회신 적용(검사 → 한 번에 바꿈).
@@ -288,7 +288,20 @@ export function timetable(s: GameState, jobs: Job[], tagOf: (j: Job) => TimeRow[
   }));
 }
 
-export interface MoveOpt { jobIndex: number; day: number; jobName: string }
+type Adjustment={jobIndex:number;day:number;split?:boolean};
+export interface MoveOpt extends Adjustment {jobName:string}
+function splitPractice(s:GameState,w:StudioState,job:Job,index:number,R:Rules){
+  const old=w.jobs[index],id=job.members[0];
+  if(!old||!id||job.task!=='field_escort'||old.card||old.watch||old.ending||w.week===0||
+    !['train_team4','train_solo'].includes(old.task)||w.pinned?.includes((s.day%7)+'-'+weekTimes(w.jobs,R)[index]!.half))return;
+  const parts=bundle(old);
+  if(!parts.some(j=>j.members.includes(id))||parts.some(j=>j.task!==old.task))return;
+  const alongside=parts.map(({task,approach,members})=>({task,approach,members:members.filter(m=>m!==id)})).filter(j=>j.members.length);
+  if(!alongside.length)return;
+  const jobs=w.jobs.map((j,i)=>i===index?{...job,half:old.half,alongside}:j);
+  const next={...w,jobs};
+  if(!issue(s,next,R))return next;
+}
 export type PlanState = 'ok' | 'gone' | 'booked' | 'blocked';
 export interface Plan {
   state: PlanState;
@@ -335,17 +348,20 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
   const moves: MoveOpt[] = fix.flatMap(({ j, i }) => days
     .filter(day=>!j.ending||(!prepBlock({...s,day},j)&&!w.pinned?.includes((day-w.week*7)+'-am')))
     .map(day=>({jobIndex:i,day,jobName:j.ending?prepName[j.ending.kind]:taskName(j.task)})));
-  const first = fix[0];
+  if(!locked)w.jobs.forEach((j,jobIndex)=>{
+    if(splitPractice(s,w,job,jobIndex,R))moves.push({jobIndex,day:s.day,split:true,jobName:nameOf(s,job.members[0]!)+'만 불참 · 나머지 연습 유지'});
+  });
+  const first = fix.find(f=>f.i===moves[0]?.jobIndex)??(moves[0]?{i:moves[0].jobIndex}:undefined);
   const overlap = first ? { row: timetable(s, w.jobs, undefined, R)[first.i]!, index: first.i } : null;
   return { state: 'ok', job, w, skip, conflict: true, overlap, moves, hard: moves.length ? '' : err };
 }
 
 // ── 회신 ───────────────────────────────────────────────────
-export type Reply = { kind: 'accept'; move?: { jobIndex: number; day: number } | null } | { kind: 'hold' } | { kind: 'decline' };
+export type Reply = { kind: 'accept'; move?: Adjustment | null } | { kind: 'hold' } | { kind: 'decline' };
 
 /** 회신으로 바뀌는 일정(수락만): 합친 뒤 시간표 · 옮긴 일정. 막히면 이유. */
 export interface Applied { changeText:string; next: StudioState; before: TimeRow[]; after: TimeRow[]; moved: { name: string; day: number } | null }
-export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex: number; day: number } | null): Applied | { error: string } {
+export function applyPlan(s: GameState, R: Rules, uid: string, move?: Adjustment | null): Applied | { error: string } {
   const plan = planOffer(s, R, uid);
   if (plan.state === 'gone') return { error: PT.detail.gone };
   if (plan.state === 'booked') return { error: PT.detail.booked };
@@ -355,18 +371,28 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: { jobIndex
   let next: StudioState = { ...w, jobs: [...w.jobs, job] };
   let moved: Applied['moved'] = null;
   if (plan.conflict) {
-    const opt = move ? plan.moves.find((m) => m.jobIndex === move.jobIndex && m.day === move.day) : undefined;
+    const opt = move ? plan.moves.find((m) => m.jobIndex === move.jobIndex && m.day === move.day && !!m.split===!!move.split) : undefined;
     if (!opt) return { error: plan.hard || PT.adjust.none };
     const mv = w.jobs[opt.jobIndex]!;
+    if(opt.split){
+      const partial=splitPractice(s,w,job,opt.jobIndex,R);
+      if(!partial)return {error:PT.adjust.none};
+      next=partial;
+    }else{
     next = { ...w, jobs: [...w.jobs.filter((_, n) => n !== opt.jobIndex), job], calendar: { ...w.calendar, [opt.day - w.week * 7]: mv.ending?{...mv,half:"am"}:mv } };
     moved = { name: opt.jobName, day: opt.day };
+    }
   }
   const err = issue(s, next, R); // 마감 · 가능 시간 · 참여자 · 자금 · 중복을 한 번 더 본다
   if (err) return { error: err };
   const tag = (j: Job): TimeRow['tag'] => (j.card === uid ? 'new' : 'kept');
   const change=editCost(s,w,next,R);
   if(change.error)return {error:change.error};
-  return { next, changeText:change.text, before: timetable(s, w.jobs, undefined, R), after: timetable(s, next.jobs, tag, R), moved };
+  return { next, changeText:change.text, before: timetable(s, w.jobs, undefined, R), after: timetable(s, next.jobs, tag, R).flatMap((row,i)=>{
+    const j=next.jobs[i]!;
+    if(!j.card||!j.alongside?.length)return [row];
+    return [row,{...row,tag:'kept' as const,name:'연습 유지',who:j.alongside.flatMap(a=>a.members).map(id=>nameOf(s,id)).join(' · '),minutes:taskMinutes(j.alongside[0]!)}];
+  }), moved };
 }
 
 /** 보낼 회신 글(미리 보기에도 같은 글을 씀). */

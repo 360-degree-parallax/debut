@@ -98,7 +98,7 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
+export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { unreadOnly?:boolean;s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
   const L = linkLists(s);
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
@@ -109,7 +109,9 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
       </ul>
     );
   }
-  const empty = L.chats.length === 0 && L.fresh.length === 0 && !groupLock && !intro;
+  const chats=L.chats.filter(r=>!unreadOnly||redN(r)>0);
+  const fresh=L.fresh.filter(r=>!unreadOnly||redN(r)>0);
+  const empty=!chats.length&&!fresh.length&&(unreadOnly||!groupLock)&&!intro;
   return (
     <ul class="chat-rooms lk-list" data-lk-list="chats">
       {intro&&<ChatRow r={intro.room} picked={intro.picked} open={intro.open}/>}
@@ -122,10 +124,10 @@ export function LinkList({ s, run, tab, openRoom, previewRoom, openCard, picked,
           </span>
         </div>
       </li>)}
-      {groupLock}
-      {L.fresh.length > 0 && <FreshGroup rows={L.fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
-      {empty && <li class="muted small chat-empty">{UI.empty as string}</li>}
-      {L.chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
+      {!unreadOnly&&groupLock}
+      {fresh.length > 0 && <FreshGroup rows={fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
+      {empty && <li class="muted small chat-empty">{unreadOnly?'안 읽은 대화가 없어요.':UI.empty as string}</li>}
+      {chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
     </ul>
   );
 }

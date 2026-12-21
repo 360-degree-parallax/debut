@@ -8,11 +8,11 @@ import {gradeMeter,previewPractice} from '../src/ui/live-practice';
 import {practiceRows} from '../src/ui/practice-result';
 
 it('승급 경계에서 다음 구간으로 넘어가며 최고 등급은 가득 찬다',()=>{
- expect(gradeMeter(340,20,0)).toMatchObject({grade:'D',left:10});
- expect(gradeMeter(340,20,.49)).toMatchObject({grade:'D',left:1});
- expect(gradeMeter(340,20,.5)).toMatchObject({start:'D',grade:'C',width:0,left:150});
- expect(gradeMeter(340,20,1).width).toBeCloseTo(100/15);
- expect(gradeMeter(990,10,1)).toMatchObject({grade:'SSS',width:100,next:null});
+ expect(gradeMeter(3400,200,0)).toMatchObject({grade:'D',left:100});
+ expect(gradeMeter(3400,200,.49)).toMatchObject({grade:'D',left:2});
+ expect(gradeMeter(3400,200,.5)).toMatchObject({start:'D',grade:'C',width:0,left:1500});
+ expect(gradeMeter(3400,200,1).width).toBeCloseTo(100/15);
+ expect(gradeMeter(9900,100,1)).toMatchObject({grade:'SSS',width:100,next:null});
  expect(gradeMeter(210,0,1).base).toBe(gradeMeter(210,0,1).width);
 });
 it.each([true,false])('첫 합동 연습 예상치와 완료 기록 대조 · 촬영 %s',film=>{

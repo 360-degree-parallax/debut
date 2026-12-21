@@ -281,3 +281,38 @@ describe('숨김 값 · 예시값', () => {
     for (const w of ['신임', '성향', '기질', '화법', '포텐', '콤비', '크랙', '충성', '성공 확률']) expect(text).not.toContain(w);
   });
 });
+
+it('POST 방송 동행과 세 명의 합동 연습을 같은 시간에 저장한다',async()=>{
+  const s=setup(7,3);
+  const c=offers(s).find(x=>x.task==='field_escort')!;
+  const w=s.studio=draft(s,R);
+  w.jobs=[{task:'train_team4',approach:'order',members:s.members.map(m=>m.id)},{task:'train_team4',approach:'order',members:s.members.map(m=>m.id),half:'pm'}];
+  const move=planOffer(s,R,c.uid).moves.find(m=>m.split&&m.jobIndex===1);
+  expect(move).toBeDefined();
+  expect(sendReply(s,R,c.uid,{kind:'accept',move}).ok).toBe(true);
+  const j=s.studio!.jobs.find(j=>j.card===c.uid)!;
+  expect(j.alongside?.[0]?.members).toEqual(s.members.map(m=>m.id).filter(id=>!c.members.includes(id)));
+  const {serialize,deserialize}=await import('../src/core/save');
+  const restored=deserialize(serialize(s));
+  expect(launch(restored,restored.studio!,R)).toBe(true);
+  const {advance,startRun}=await import('../src/core/day');
+  startRun(restored);
+  const rows=advance(restored,720,R);
+  const side=rows.find(r=>r.order.concurrent&&r.order.task==='train_team4');
+  expect(side?.order.members).toEqual(j.alongside![0]!.members);
+  expect(side!.event.deltas.filter(d=>d.kind==='skill').map(d=>'member' in d?d.member:'')).not.toContain(c.members[0]);
+});
+
+it('먼저 확정한 방송 동행을 유지한 채 나머지 멤버에게만 안무 연습을 배정한다',async()=>{
+  const s=setup(7,3);
+  const c=offers(s).find(x=>x.task==='field_escort')!;
+  const w=s.studio=draft(s,R);
+  w.jobs=[];
+  expect(sendReply(s,R,c.uid,{kind:'accept'}).ok).toBe(true);
+  const {assignBlock}=await import('../src/core/week-blocks');
+  const result=assignBlock(s,s.studio!,R,0,'choreo');
+  expect(result.error).toBe('');
+  const job=result.next.jobs.find(j=>j.card===c.uid)!;
+  expect(job.members).toEqual(c.members);
+  expect(job.alongside?.[0]?.members).toEqual(s.members.map(m=>m.id).filter(id=>!c.members.includes(id)));
+});

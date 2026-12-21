@@ -214,10 +214,11 @@ it('같은 시간에 보컬을 맞춘 두 사람의 기록은 한 번만 남는�
 import {points as pts,gain as gn,rewardHint,displayChange as dc} from '../src/core/points';
 const points=(v:number)=>pts(v,R),gain=(a:number,b:number)=>gn(a,b,R),displayChange=(c:{from?:number;by:number})=>dc(c,R);
 import {activity,ST} from '../src/core/studio';
-it('실력은 천 점 단위, 체력과 비용은 기존 단위',()=>{
- expect(points(100)).toBe(1000);
- expect(gain(32.7,34.4)).toBe(17);
- expect(displayChange({from:32.7,by:1.7})).toBe(17);
+it('실력은 만 점 단위, 체력과 비용은 기존 단위',()=>{
+ expect(points(100)).toBe(10000);
+ expect(gain(32.7,34.4)).toBe(170);
+ expect(displayChange({from:32.7,by:1.7})).toBe(170);
+ expect(displayChange({from:32.7,by:0.6})).toBe(60);
  expect(displayChange({by:-8})).toBe(-8);
  expect(displayChange({by:-150000})).toBe(-150000);
 });

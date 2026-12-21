@@ -192,7 +192,7 @@ describe('seungjae_center_take', () => {
 
 describe('저장', () => {
   it('판 번호 7(DEC-138) · seungjae 칸이 없는 옛 저장도 불러와져 이벤트가 정상으로 나온다', () => {
-    expect(SAVE_VERSION).toBe(18);
+    expect(SAVE_VERSION).toBe(19);
     const st = started();
     expect(st.seungjae ?? null).toBeNull();
     const old = deserialize(serialize(st));

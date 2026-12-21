@@ -113,7 +113,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
 export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number; month?:boolean;work?:boolean } | null; scene?: SceneBook; start?: NbTab }) {
-  const [pickedTab, setTab] = useState<NbTab>(start ?? (scene ? 'task' : 'rec'));
+  const [pickedTab, setTab] = useState<NbTab>(start ?? ('task'));
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
   const [person, selectPerson] = useState('');
   const [utility, openUtility] = useState<'save' | 'settings' | null>(null);
@@ -122,7 +122,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
     if (scene) return;
     openUtility(null);
     selectPerson('');
-    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'rec');
+    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'task');
     setPick(want?.id || null);
   }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);

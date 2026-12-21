@@ -49,7 +49,7 @@ export function skillDetail(value: number) {
   };
 }
 
-/** 전체 실력은 1000점 척도, 이번 증가는 끝부분에만 표시. */
+/** 전체 실력은 10000점 척도, 이번 증가는 끝부분에만 표시. */
 export function practiceMeter(score: number, gain: number) {
   const max = points(100, RULES);
   const before = Math.max(0, score - Math.max(0, gain));

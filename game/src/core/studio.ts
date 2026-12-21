@@ -313,6 +313,17 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   for(const j of jobs){
     if(!j.alongside?.length&&!j.watch)continue;
     const parts=bundle(j), ids=parts.flatMap(x=>x.members);
+    // POST 현장 동행 중 같은 시간에 나머지 멤버만 연습. 일반 주문의 인원 규칙은 유지한다.
+    if(j.card&&j.task==='field_escort'&&j.alongside?.length&&!j.watch&&j.members.length===1&&w.week>0&&studioDay(s)<5&&!dilemma(s,w,R)){
+      const rest=parts.slice(1);
+      const team=rest.length===1&&rest[0]!.task==='train_team4'&&rest[0]!.members.length===3;
+      if(new Set(ids).size===ids.length&&ids.every(id=>group(s).includes(id)&&!leave.some(l=>l.members.includes(id)))&&
+        rest.every(x=>{
+          const def=taskDef(x.task),a=def&&approachOf(def,x.approach);
+          return a&&approachOpen(s,a,R)&&taskMinutes(x)<=taskMinutes(j)&&
+            (team||x.task==='train_solo'&&x.members.length===1);
+        }))continue;
+    }
     // 주간 일정 A+B: 네 명이 같은 시간에 각자 하는 일(개인 연습 · 레슨 + 연습 · 영상 편지 · 카메라 연습 · 반나절 휴식)도 한 칸에 묶는다.
     // 함께 도는 일은 주 업무보다 길 수 없다(주 업무가 끝날 때 함께 정산).
     const together=(x:Job)=>x.task===WORK_TASK?j.task===WORK_TASK:x.task==='train_solo'?['vocal','dance','rap','charm','weak'].includes(x.approach):

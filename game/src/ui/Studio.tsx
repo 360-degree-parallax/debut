@@ -3,6 +3,7 @@ import {DormStoryBody} from './DormStoryArt';
 import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
 import {Button,Sheet} from './kit';
+import {offerCards} from '../core/post';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
@@ -131,7 +132,7 @@ export function StudioCall({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string
 function Growth({s,w}:{s:GameState;w:StudioState}){
   if(!w.baseline||!w.receipts.length)return null;
   const labels={vocal:'보컬',dance:'안무',rap:'랩'};
-  return <section class="st-growth"><b>이번 주 실력 변화</b><small>첫 일정부터 지금까지 · 실력 1,000점 만점</small>
+  return <section class="st-growth"><b>이번 주 실력 변화</b><small>첫 일정부터 지금까지 · 실력 10,000점 만점</small>
     {s.members.map(m=>{
       const start=w.baseline?.[m.id];if(!start)return null;
       const changes=(Object.keys(labels) as (keyof typeof labels)[]).map(k=>({k,v:gain(start[k],m.skills[k], R)})).filter(x=>x.v!==0);
@@ -212,14 +213,20 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const joint=firstJoint(s,R);
   const intro=w.week===0&&!s.firstWeek08?.free;
   const first=jobs[selected]??jobs[0]??joint?.job;
-  const put=(next:StudioState)=>run(x=>setError(saveEdit(x,w,next,R)));
+  const put=(next:StudioState)=>run(x=>{
+    const before=w.jobs.filter(j=>j.card&&x.post?.cases[j.card]?.status==='booked');
+    if(before.some(j=>!next.jobs.some(n=>n.card===j.card&&n.task===j.task&&n.approach===j.approach&&n.members.join()===j.members.join()&&(!j.alongside?.length||JSON.stringify(n.alongside)===JSON.stringify(j.alongside))))){
+      setError('확정한 섭외는 POST에서 확인해 주세요.');return;
+    }
+    setError(saveEdit(x,w,next,R));
+  });
   const reviewFriday=fridayReview(s,w,R),friday=reviewFriday?.jobs;
   const [adding,askFriday]=useState(false);
   const showTools=useCallback((opened:boolean)=>{setLegacyOpen(opened);if(!opened){setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}},[]);
   const removal={...w,jobs:jobs.filter((_,i)=>i!==drop)};
   const removeCost=drop>=0?editCost(s,w,removal,R):null;
   const use=(j:Job)=>{setError('');setEdit(j);setAdd(true)};
-  const options=offerList(s,R),programs=programsFor(s,R),fans=fanOffers(s,R),doors=doorNotices(s,R),rec=intro?null:mockRecommend(s,R),promo=R.signpost.tutPromo.task;
+  const options=offerList(s,R).filter(o=>!offerCards(s).some(c=>c.uid===o.job.card)),programs=programsFor(s,R),fans=fanOffers(s,R),doors=doorNotices(s,R),rec=intro?null:mockRecommend(s,R),promo=R.signpost.tutPromo.task;
   const need=dilemma(s,w,R),cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
   const review=route(w)===0?w.receipts.some(x=>x.note==='준희가 잘린 영상'):route(w)===1?w.receipts.some(x=>x.note==='넷이 끝까지 나온 영상'):w.receipts.some(x=>x.note==='세 명 연습본');
   const target=edit&&taskDef(edit.task);

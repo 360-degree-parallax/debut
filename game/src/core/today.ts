@@ -181,14 +181,14 @@ export const gainDays = (R: Rules) => V(R).gainDays;
 export function recentGain(st: GameState, label: string, R: Rules): number {
   const from = st.day - V(R).gainDays + 1;
   const sum = st.results.filter((c) => c.day >= from).reduce((a, c) => a + c.changes.filter((x) => x.label === label).reduce((b, x) => b + x.by, 0), 0);
-  return Math.round(sum * 10) / 10;
+  return Math.round(sum * R.studio.pointScale) / R.studio.pointScale;
 }
 
 /** 멤버 실력 7축과 최근 누적(멤버 상세 · 결과 카드). */
 export function memberSkills(st: GameState, id: string, R: Rules): { skill: SkillId; label: string; v: number; gain: number }[] {
   const m = st.members.find((x) => x.id === id);
   if (!m) return [];
-  return SKILLS.map((k) => ({ skill: k, label: SKILL_LABEL[k], v: Math.round(m.skills[k] * 10) / 10, gain: recentGain(st, `${m.name} ${SKILL_LABEL[k]}`, R) }));
+  return SKILLS.map((k) => ({ skill: k, label: SKILL_LABEL[k], v: m.skills[k], gain: recentGain(st, `${m.name} ${SKILL_LABEL[k]}`, R) }));
 }
 
 // ── 밤 요약 · 내일 목표 ─────────────────────────────────
