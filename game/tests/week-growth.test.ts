@@ -20,8 +20,8 @@ it('선택한 멤버·축을 기준으로 판정 범위를 표시하고 저장�
  expect(r.min).toBeGreaterThanOrEqual(r.now);
  expect(practiceRange(s,{...j,approach:'weak'},m.id,R)).toBeUndefined();
  expect(JSON.stringify(s)).toBe(before);
- expect(rankBand(649,R).next).toBe('A');
- expect(rankBand(650,R).grade).toBe('A');
+ expect(rankBand(6499,R).next).toBe('A');
+ expect(rankBand(6500,R).grade).toBe('A');
  expect(rankBand(R.notebook.skillGrade.SSS,R).next).toBeUndefined();
 });
 it('오늘 이후 평일 훈련만 집계하고 결산에는 예상치를 넣지 않는다',()=>{
@@ -106,15 +106,15 @@ function recover(s:ReturnType<typeof setup>, task='rest_dorm', approach='dorm', 
   expect(result).toBeDefined();
   return result!;
 }
-it('3주 정체 뒤 단체 휴식은 각자 성장 여력이 있는 가장 낮은 본업에 표시 1점만 더한다',()=>{
+it('3주 정체 뒤 단체 휴식은 각자 성장 여력이 있는 가장 낮은 본업에 표시 10점만 더한다',()=>{
   const s=plateau(), [one,two]=s.members;
   one!.potential.ceiling.dance=25;
   for (const k of CORE_SKILLS) two!.potential.ceiling[k]=two!.skills[k];
   const result=recover(s);
   expect(result.note).toContain('회복 효과');
-  expect(points(one!.skills.rap,R)).toBe(301);
+  expect(points(one!.skills.rap,R)).toBe(3010);
   expect(two!.skills.rap).toBe(30);
-  expect(points(s.members[2]!.skills.dance,R)).toBe(251);
+  expect(points(s.members[2]!.skills.dance,R)).toBe(2510);
   expect(result.event.deltas.filter(d=>d.kind==='skill')).toHaveLength(s.members.length-1);
 });
 it('개인 휴식은 해당 멤버만 적용하고 저장 후 같은 주의 재지급을 막는다',()=>{

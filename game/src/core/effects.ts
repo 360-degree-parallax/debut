@@ -134,7 +134,12 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const m = st.members.find((x) => x.id === memberId);
   if (!m) return 0;
   const G = R.growth;
-  const gap = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
+  const remaining = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
+  // 같은 누적 성장에 같은 보상. 천장에 가까워지면 보정 폭을 줄여 도달 가능한 상한은 보존한다.
+  const start = st.opening?.flow==='fixed4' ? st.opening.baseline?.skills[memberId]?.[skill] : undefined;
+  const ref = R.opening.fixed4GrowthStart?.[memberId]?.[skill];
+  const offset = start!=null&&ref!=null&&start===R.opening.fixed4Start[memberId]?.[skill] ? Math.max(0,ref-start) : 0;
+  const gap = remaining - Math.min(offset, remaining * 0.2);
   const f = (field ? G.fieldFactor?.[skill] : undefined) ?? G.innateFactor[skill] ?? 1; // 현장 성장은 fieldFactor가 있으면 그것(매혹은 활동으로 큼)
   const mf = G.motivationFactor;
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;

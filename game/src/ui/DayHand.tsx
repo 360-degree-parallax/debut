@@ -15,7 +15,7 @@ import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
-import { displayChange } from '../core/points';
+import { displayChange, points } from '../core/points';
 import { StudioCall, StudioScene, StudioLog } from './Studio';
 import { HandHome, StudioHome } from './HomeStudio';
 import { slotsFromPlans } from './home-view';
@@ -147,8 +147,8 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
       </div>
       <ul class="peek-skills">
         {memberSkills(s, id, R).map((k) => (
-          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={k.v} /></em></span>
-            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${k.gain}` : ''}</small></li>
+          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={points(k.v,R)} /></em></span>
+            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${points(k.gain,R)}` : ''}</small></li>
         ))}
       </ul>
       <Choices list={[{ key: 'back', kind: 'back', label: '돌아가기', on: onBack }]} />

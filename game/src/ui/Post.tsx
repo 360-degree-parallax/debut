@@ -16,7 +16,7 @@ import { reviewPlan, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
 import { backdropOf } from '../core/offer-card';
 import {
-  PT, applyPlan, deadlineGroups, filterRows, markRowRead, minutesText, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, syncPost,
+  PT, timetable as offerTimes, applyPlan, deadlineGroups, filterRows, markRowRead, minutesText, needsSync, offerDetail, planOffer, postCounts, postRows, replyText, sendReply, syncPost,
   type Applied, type MoveOpt, type PostFilter, type PostRow, type Reply, type SenderKind, type SettleLines, type TimeRow,
 } from '../core/post';
 import { participants } from '../core/studio';
@@ -90,7 +90,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   useBack('mail',searching && view.t==='list' ? ()=>{setSearching(false); setQ('');} : undefined);
-  const [pick, setPick] = useState<{ jobIndex: number; day: number } | null>(null);
+  const [pick, setPick] = useState<MoveOpt | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [err, setErr] = useState('');
   const dn = (d: number) => `${PT.time.dayN.replace('{n}', String(d + 1))} (${DAYS[weekday(d, calOf(s, F))]})`;
@@ -117,13 +117,13 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   },[request]);
 
   // ── 화면 ② 제안 · 메일 상세 ──
-  const detail = (view:Exclude<View,{t:'list'}>,preview=false) => {
+  const detail = (view:Exclude<View,{t:'list'}>,preview=false,embedded=false) => {
     const row = rows.find((r) => r.id === view.id);
     const id = view.id;
     const w=question(s);
     if(id===questionId&&row&&w){
       const phase=planOf(s,w);
-      return <Shell preview={preview} title={row.title} onBack={toList} foot={
+      return <Shell embedded={embedded} preview={preview} title={row.title} onBack={toList} foot={
         phase==='draft'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
         phase==='declined'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
         <section class="op-book"><article><small>남도하　/　촬영 질문지</small><h3>{workLine(s,w)}</h3>
@@ -138,9 +138,9 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (row?.state === 'need' && id.startsWith('rv:')) {
       return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
     }
-    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell preview={preview} onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell embedded={embedded} preview={preview} onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
     const d = offerDetail(s, R, id, dn);
-    if (!d) return <Shell preview={preview} onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
+    if (!d) return <Shell embedded={embedded} preview={preview} onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
     const open_ = d.state === 'need' || d.state === 'hold';
 
     if (view.t === 'detail') {
@@ -152,11 +152,11 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
         if (p.state === 'gone') return setErr(PT.detail.gone);
         if (p.state === 'booked') return setErr(PT.detail.booked);
         if (p.state === 'blocked') return setErr(PT.detail.blocked);
-        if (p.conflict) { setPick(p.moves[0] ? { jobIndex: p.moves[0].jobIndex, day: p.moves[0].day } : null); return go({ t: 'adjust', id }); }
+        if (p.conflict) { setPick(p.moves[0]??null); return go({ t: 'adjust', id }); }
         go({ t: 'confirm', id, mode: 'accept' });
       };
       return (
-        <Shell preview={preview} onBack={toList} title={wide?d.senderName+'　→　담당 매니저':PT.top.title}
+        <Shell embedded={embedded} preview={preview} onBack={toList} title={wide?d.senderName+'　→　담당 매니저':PT.top.title}
           foot={open_ ? (
             <div class="po-acts">
               <button type="button" class="po-btn main" disabled={plan?.state === 'blocked' || plan?.state === 'booked'} onClick={startAccept}>{PT.detail.accept}</button>
@@ -188,23 +188,27 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     // ── 화면 ③ 일정 조정 ──
     if (view.t === 'adjust') {
       const plan = planOffer(s, R, id);
-      if (plan.state !== 'ok' || !plan.conflict) return <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
-      const moves = plan.moves.filter((m) => m.jobIndex === (plan.overlap?.index ?? -1));
+      if (plan.state !== 'ok' || !plan.conflict) return <Shell embedded={embedded} preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
+      const moves = plan.moves;
       const sel = pick && moves.find((m) => m.jobIndex === pick.jobIndex && m.day === pick.day) ? pick : null;
-      const offerRow: TimeRow = { time: plan.overlap?.row.time ?? '', name: d.title, who: d.everyone ? PT.detail.everyone : d.who.join(' · '), minutes: d.minutes, tag: 'new' };
+      const times=plan.w?offerTimes(s,plan.w.jobs,undefined,R):[];
+      const overlap=sel?times[sel.jobIndex]:plan.overlap?.row;
+      const proposed=sel?applyPlan(s,R,id,sel):null;
+      const start=proposed&&!('error' in proposed)?proposed.after.find(t=>t.tag==='new')?.time:'';
+      const offerRow: TimeRow = { time: start??'', name: d.title, who: d.everyone ? PT.detail.everyone : d.who.join(' · '), minutes: d.minutes, tag: 'new' };
       return (
-        <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
+        <Shell embedded={embedded} preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
           foot={
             <div class="po-acts">
-              {moves.length > 0 && <button type="button" class="po-btn main" disabled={!sel} onClick={() => go({ t: 'confirm', id, mode: 'accept' })}>{PT.adjust.go}</button>}
+              {moves.length > 0 && <button type="button" class="po-btn main" disabled={!sel} onClick={() => go({ t: 'confirm', id, mode: 'accept' })}>{sel?.split?'불참 반영하고 수락':PT.adjust.go}</button>}
               <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'hold' })}>{PT.detail.hold}</button>
               <button type="button" class="po-btn" onClick={() => go({ t: 'confirm', id, mode: 'decline' })}>{PT.detail.decline}</button>
             </div>
           }>
-          <p class="po-small">{PT.adjust.hint}</p>
+          <p class="po-small">{moves.some(m=>m.split)?'개인 불참을 선택하면 다른 멤버는 연습을 계속해요.':PT.adjust.hint}</p>
           <section class="po-sec"><h3>{PT.adjust.overlap}</h3>
             <ol class="po-rows" aria-label={PT.adjust.overlap}>
-              {plan.overlap && <li data-tag="kept"><time>{plan.overlap.row.time}</time><span><i class="po-lab">{PT.adjust.existing}</i><b>{plan.overlap.row.name}</b><small>{[plan.overlap.row.who, minutesText(plan.overlap.row.minutes)].filter(Boolean).join(' · ')}</small></span></li>}
+              {overlap && <li data-tag="kept"><time>{overlap.time}</time><span><i class="po-lab">{PT.adjust.existing}</i><b>{overlap.name}</b><small>{[overlap.who, minutesText(overlap.minutes)].filter(Boolean).join(' · ')}</small></span></li>}
               <li data-tag="new"><time>{offerRow.time}</time><span><i class="po-lab">{PT.adjust.offer}</i><b>{offerRow.name}</b><small>{[offerRow.who, minutesText(offerRow.minutes)].filter(Boolean).join(' · ')}</small></span></li>
             </ol>
           </section>
@@ -213,7 +217,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
               <ul class="po-moves" role="radiogroup" aria-label={PT.adjust.move}>
                 {moves.map((m: MoveOpt) => {
                   const on = !!sel && sel.day === m.day && sel.jobIndex === m.jobIndex;
-                  return <li key={`${m.jobIndex}:${m.day}`}><button type="button" role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => setPick({ jobIndex: m.jobIndex, day: m.day })}><span>{fill(PT.adjust.pick, { 날: dn(m.day) })}</span><small>{m.jobName}</small></button></li>;
+                  return <li key={`${m.jobIndex}:${m.day}`}><button type="button" role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => setPick(m)}><span>{m.split?'개인 불참':fill(PT.adjust.pick, { 날: dn(m.day) })}</span><small>{times[m.jobIndex]?.time} · {m.jobName}</small></button></li>;
                 })}
               </ul>
             )}
@@ -242,7 +246,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
     const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : d.history;
     return (
-      <Shell preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
+      <Shell embedded={embedded} preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
         foot={done ? <div class="po-acts"><button type="button" class="po-btn" onClick={()=>go({t:'detail',id})}>원문 보기</button><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
           <div class="po-acts">
             <button type="button" class="po-btn main" disabled={!!planErr} onClick={submit}>{mode === 'accept' ? C.confirm : C.send}</button>
@@ -340,17 +344,17 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
             <p class="po-due">{current.summary}</p>
             {plan&&<div>{photo&&<img src={photo.preview} alt={photo.alt}/>}{plan.original}</div>}
             <button class="po-btn main" onClick={()=>{expand(false);go({t:'detail',id:current.id});setReviewing(true)}}>원문 검수하기</button>
-          </article>:detail({t:'detail',id:current.id},view.t==='list')}
+          </article>:detail({t:'detail',id:current.id},view.t==='list',true)}
       </div>}
       </div>
     </section>
   );
 }
 
-function Shell({ preview,onBack, title, foot, children }: { preview?:boolean;onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
+function Shell({ embedded,preview,onBack, title, foot, children }: { embedded?:boolean;preview?:boolean;onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
   useBack('mail',preview?undefined:onBack);
   return (
-    <section class="pane pane-news post" data-post="screen">
+    <section class={embedded?'pane-news post':'pane pane-news post'} data-post="screen">
       <header class="po-bar">{!preview&&<Back onClick={onBack} label={PT.top.back} />}<b>{title}</b></header>
       <div class="po-scroll">{children}</div>
       {foot && <footer class="po-foot">{foot}</footer>}

@@ -62,6 +62,21 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     return { ...s, version: 17, week, facilities, career };
   },
+  // 저장된 표시 점수만 변환한다. 실력 원값 · 잠재력 · 실제 보상은 그대로 둔다.
+  18: (s:GameState) => {
+    for(const book of Object.values(s.firstTakes??{})){
+      for(const p of [...book.promotions,...(book.later??[])]){p.before*=10;p.after*=10}
+    }
+    for(const entry of s.duo??[])for(const g of entry.gains){
+      g.before*=10;g.regular*=10;g.bonus*=10;
+    }
+    for(const range of Object.values(s.studio?.expectedGrowth??{})){range.low*=10;range.high*=10}
+    const record=s.weeklyRecord;
+    if(record)for(const snap of [record.start,...record.rows.flatMap(row=>[row.before,row.after])]){
+      for(const m of snap?.members??[])m.score*=10;
+    }
+    return {...s,version:19};
+  },
   // 17 → 18: 공백기 주간 화면 삭제(PR #237) — 진행 중이던 공백기 한 주(week)는 버리고 그날부터 하루 모드 주간표로 이어 감
   17: (s) => {
     const { week: _gone, ...rest } = s;
