@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-21 · Codex · [#316](https://github.com/360-degree-parallax/debut/pull/316) VN 배경 8종·경량본 4장 교체. 대화 배경 11종 가로 전환. 기존 장소의 그림만 교체해 제작 합계와 M1~M5 판정 유지.
+
 2026-12-21 · Codex · [#314](https://github.com/360-degree-parallax/debut/pull/314) 매니저의 방 배경 및 경량본 교체. 기존 주말 연결과 규격 유지. 제작 합계 및 M2 판정 유지.
 
 2026-12-21 · Codex · codex/vn-practice-wide-1221 · VN 일반 연습실과 작은 연습실 낮·밤 가로 배경 3종 교체 진행. M1~M5 판정 유지. 경로와 16:9 파일 규격 확인. 실제 대사창 합성은 별도 검수.
