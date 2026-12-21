@@ -56,7 +56,7 @@
 
 ## 판정 방법
 
-이미지 기준은 8be1c67이다. 관측 키는 최초 검사와 수정 후 재검사를 합친 결과다. 기존 불일치 9건은 `game/`에서 Playwright와 Chromium을 준비하고 `node tests/feedback-routes.mjs`로 확인한다. [검사 원본](../game/tests/feedback-routes.mjs)은 1024×480과 844×390에서 이동·복귀까지 검증한다.
+이미지 기준은 5e01b1b이다. 다시 찍기: `cd game && node tests/map-captures.mjs [id,id]`. 관측 키는 최초 검사와 수정 후 재검사를 합친 결과다. 기존 불일치 9건은 `game/`에서 Playwright와 Chromium을 준비하고 `node tests/feedback-routes.mjs`로 확인한다. [검사 원본](../game/tests/feedback-routes.mjs)은 1024×480과 844×390에서 이동·복귀까지 검증한다.
 
 1024×480 Chromium 개발판에서 격리된 테스트 저장으로 화면을 열었다. 각 캡처 직전 reportPage()의 반환값을 읽고 관리자 locatePage()의 상세 우선·상위 대체 규칙으로 대조했다. 비주얼노벨의 d1.pro-a는 visual-novel에 귀속된다. 제보 전송과 실제 결제는 실행하지 않았다.
 
