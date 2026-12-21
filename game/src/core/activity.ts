@@ -1,6 +1,6 @@
 import {closeYear} from './career-history';
 import { syncTrophies } from './trophies';
-import { closeLevelDay } from './group-level';
+import { closeLevelDay, recordPerformance } from './group-level';
 // 활동기 순환(DEC-085 · DEC-090, 08-spec/systems/con-05-activity.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 공백(주 모드) → 대표가 컴백 날짜 → 준비 6주(하루) → 쇼케이스 → 활동 4주(하루) → 결산 → 공백.
 // - 준비: 주마다 고정 일정이 칸 하나를 잠그고, 손패에 준비 카드가 더해짐. 앨범 완성도(숨김)가 쌓임 → 보이는 건 프로듀서 한 줄.
@@ -51,6 +51,14 @@ interface ActData {
 export const ACT_DATA = actJson as unknown as ActData;
 export const SHOWS = ACT_DATA.shows;
 export const actMeta = (task: string): ActMeta | undefined => ACT_DATA.tasks.find((t) => t.id === task)?.act;
+
+// 실제 플레이와 장기 시뮬레이션에서 같은 업무에만 그룹 레벨 덤을 준다.
+export function recordTaskPerformance(st: GameState, R: Rules, task: string, grade: Grade) {
+  const meta = actMeta(task);
+  if (meta?.stage || meta?.fansign || task === 'fan_meeting' || task === 'concert_door')
+    recordPerformance(st, R, grade);
+}
+
 
 // ── 상태 ──────────────────────────────────────────
 export type ActPhase = 'gap' | 'prep' | 'live';
