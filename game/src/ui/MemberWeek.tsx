@@ -76,14 +76,32 @@ export function MemberWeek({s,w,run,pick}:Props){
         <p>{offer.reason}</p><small>{offer.deadlineText}　{offer.settle?.net?.text??offer.settle?.note}</small>
         {offer.job&&<p>{benefits(s,offer.job)}</p>}
       </div>
-      <div class="mw-adjust">{reply?<><b>회신 확인</b><p>{replyText(s,R,uid,reply,dayLabel)}</p></>:<>
-        <b>{dayLabel(s.day)} · {plan.conflict?'일정 겹침':'수락 후 일정'}</b>
-        {plan.moves.length>0&&<select aria-label="옮길 일정과 날짜" value={opt?.jobIndex+':'+opt?.day} onChange={e=>choose(e.currentTarget.value)}>
-          {plan.moves.map(o=><option value={o.jobIndex+':'+o.day}>{o.jobName} {s.members.filter(m=>blockPeople(s,plan.w?.jobs[o.jobIndex]).includes(m.id)).map(m=>m.name).join(' · ')} → {dayLabel(o.day)}</option>)}</select>}
-        {'error' in preview?<p role="alert">{preview.error}</p>:preview.after.map((row,i)=><div key={i} class={'mw-time '+row.tag}><b>{row.time}</b> {row.name}　{row.who}</div>)}
-      </>}
-      {!('error' in preview)&&<small>{preview.changeText}</small>}
-      {status}
+      <div class="mw-adjust">
+        <div class="mw-review">
+          {reply?<><b>회신 확인</b><p>{replyText(s,R,uid,reply,dayLabel)}</p></>:<>
+            {opt&&<div class="mw-move">
+              <b>일정 겹침</b>
+              <strong>{jobName(plan.w!.jobs[opt.jobIndex]!)}</strong>
+              <span>{s.members.filter(m=>blockPeople(s,plan.w?.jobs[opt.jobIndex]).includes(m.id)).map(m=>m.name).join(' · ')}</span>
+              <div>{dayLabel(s.day)}　→　<strong>{dayLabel(opt.day)}</strong></div>
+              <label>일정 변경 ▾
+                <select aria-label="옮길 일정과 날짜" value={opt.jobIndex+':'+opt.day} onChange={e=>choose(e.currentTarget.value)}>
+                  {plan.moves.map(o=><option value={o.jobIndex+':'+o.day}>{o.jobName} {s.members.filter(m=>blockPeople(s,plan.w?.jobs[o.jobIndex]).includes(m.id)).map(m=>m.name).join(' · ')} → {dayLabel(o.day)}</option>)}
+                </select>
+              </label>
+            </div>}
+            <div class="mw-after" aria-live="polite">
+              <b>{dayLabel(s.day)} · 수락 후 일정</b>
+              {'error' in preview?<p role="alert">{preview.error}</p>:preview.after.map((row,i)=>
+                <div key={i} class={'mw-time '+row.tag}>
+                  <time>{row.time}</time><strong>{row.name}</strong><span>{row.who}</span>
+                  <small>{row.tag==='new'?'추가':'유지'}</small>
+                </div>)}
+            </div>
+          </>}
+          {!('error' in preview)&&preview.changeText&&<small>{preview.changeText}</small>}
+          {status}
+        </div>
       <div class="mw-actions">{reply?<><button onClick={()=>confirm(undefined)}>취소</button><button onClick={()=>send(reply)}>회신 보내기</button></>:<>
         <button onClick={()=>confirm({kind:'decline'})}>거절</button>
         <button onClick={()=>confirm({kind:'hold'})}>보류</button>

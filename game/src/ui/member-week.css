@@ -104,3 +104,45 @@
 .wrap.app .studio .wb.wb-overview .mw-letter,.wrap.app .studio .wb.wb-overview .mw-adjust{padding:6px 10px;font-size:clamp(12px,1.3cqw,15px)}
 .wrap.app .studio .wb.wb-overview .mw-adjust :is(.mw-time,select){padding:4px 7px;margin:2px 0}
 .wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{position:sticky;bottom:0;background:white;padding-top:3px}
+
+/* POST 일정 조정 */
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{
+ display:flex;flex-direction:column;gap:5px;overflow:hidden;padding:8px;min-width:0
+}
+.mw-adjust .mw-review{flex:1;min-height:0;overflow:auto;display:grid;gap:5px 10px;align-content:start}
+.mw-adjust .mw-review:has(.mw-move){grid-template-columns:34% minmax(0,1fr)}
+.mw-review>:is(p,small){grid-column:1/-1;margin:0}
+.mw-move{background:#fff5e1;border:1px solid #f4d194;border-radius:10px;padding:8px 10px;color:#532f0c;display:grid;gap:4px;align-content:start}
+.mw-move>b{color:#9b450a;font-size:.92em}
+.mw-move>strong{font-size:1.12em}
+.mw-move>span{font-weight:600}
+.mw-move label{position:relative;display:block;cursor:pointer;background:white;color:#7b4008;border:1px solid #ebc88e;border-radius:7px;text-align:center;font-weight:700;padding:6px}
+.mw-move label:focus-within{outline:2px solid #164acf}
+.mw-move label select{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.mw-after{min-width:0;padding-top:4px}
+.mw-after>b{display:block;font-size:1.08em;margin:0 0 6px}
+.wrap.app .studio .wb.wb-overview .mw-after .mw-time{
+ display:grid;align-items:center;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;
+ gap:7px;border-radius:8px;padding:10px;margin:4px 0;font-size:1.03em
+}
+.mw-time time{font-variant-numeric:tabular-nums;font-weight:700}
+.mw-time small{padding:3px 7px;background:#e4e4ed;border-radius:6px;font-weight:700}
+.mw-time.new small{background:#164acf;color:white}
+.wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{position:static;margin:0;border-top:1px solid #e8eaf3;padding-top:5px}
+.wb .mw-adjust .mw-actions button{padding:8px 15px;font-size:14px}
+.wb .mw-adjust .mw-actions button:first-child:not(:last-child){margin-right:auto}
+@media(max-height:450px){
+ .mw-adjust .mw-review:has(.mw-move){gap:3px 6px}
+ .mw-move{padding:4px 6px;gap:2px;grid-template-columns:1fr auto}
+ .mw-move>b,.mw-move>div,.mw-move label{grid-column:1/-1}
+ .mw-move label{padding:4px}
+ .wrap.app .studio .wb.wb-overview .mw-after .mw-time{padding:5px 6px;gap:4px}
+ .wb .mw-adjust .mw-actions button{padding:5px 12px;font-size:13px}
+}
+@media(max-height:450px){
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{padding:4px 6px;gap:2px}
+ .mw-adjust .mw-after{padding-top:0}
+ .mw-adjust .mw-after>b{margin-bottom:2px}
+ .wrap.app .studio .wb.wb-overview .mw-after .mw-time{padding:3px 5px;margin:2px 0}
+ .wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{padding-top:3px}
+}
