@@ -108,3 +108,7 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## 2026-12-21 · #315 [주차별 프롤로그](05-validation/weekly-prologue.md)
 
 기존 대본에 주차별 편성과 7주차 회상 17줄, LINK 독백을 추가했다. 사건 색인 980건·42개 그룹·참조 319개. 기본 대본과 주차별 교정문을 장면 두 개로 합산하지 않는다.
+
+## #308 조건부 원고 276건
+
+[집필·실측표와 통독본](05-validation/conditional-276.md) · game/data 직속 JSON 119개. 신규 conditional-276.json의 글 80건과 대본 196편을 더해 총 510건이다. 댓글 80개와 선택 후속 44개는 별도 편수로 합산하지 않았다. 24판에서 신규 252종 관측.

@@ -1,3 +1,4 @@
+import {followPosts,nextPublication} from './conditional';
 import {posts,firstTeam} from './series';
 import {hashStr} from "./rng";
 import type {Rules} from "./config";
@@ -168,7 +169,7 @@ export function reviewPersonal(s:GameState,R:Rules,id:string,approve:boolean,sen
 
 // Keep this pool separate from the legacy ranking and its story priorities.
 export const postChecks:typeof checks={...checks};
-for(const p of posts){
+for(const p of [...posts,...followPosts]){
   stories[p.id]={member:p.member,category:'일상',text:p.text};
   if(p.attachment)media[p.id]=p.attachment;
   if(p.parent)parents[p.id]=p.parent;
@@ -257,7 +258,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const recording=recent.includes('song_rehearsal');
   const policy=R.feed.personal;
   const eligible=(id:string)=>{
-    if(id.startsWith('PP80-'))return false;
+    if(id.startsWith('PP80-')||id.startsWith('P2-'))return false;
     const parent=parents[id];
     if(posted[id]||state.private[id]||chained.has(id)||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
     switch(id){
@@ -310,7 +311,14 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
     remember(state,id,p);
     for(const [i,l] of prompts[id]!.entries())append(p,l,p.at+10+i*3);
   }
-  if(state.day!==s.day){plan(s,R,state);planExtra(s,state);}
+  if(state.day!==s.day){
+    plan(s,R,state);planExtra(s,state);
+    const p=nextPublication(s);
+    if(p){
+      if(p.review.length)contact(s,p.id,now(s));
+      else state.queue.push({id:p.id,at:s.day*1440+1080});
+    }
+  }
   while(state.queue.length){
     state.queue.sort((a,b)=>a.at-b.at);
     if(state.queue[0]!.at>until)break;
