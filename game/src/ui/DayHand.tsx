@@ -1,3 +1,4 @@
+import {weeklyGrowth} from '../core/effects';
 import { CurrentWork, FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
 import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
 import { weekReview } from '../core/week-review';
@@ -588,7 +589,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         return {
           uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
           cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
-          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
+          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line,weeklyGrowth(s,R)), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
         };
       });
       extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });

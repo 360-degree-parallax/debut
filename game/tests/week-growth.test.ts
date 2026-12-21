@@ -151,3 +151,17 @@ it('면담은 성공한 대상에게만 회복 효과를 준다',()=>{
   }
   expect(seen.size).toBe(2);
 });
+
+it('고정 4인 주간 편성부터 연습과 현장 성장만 두 배로 적용한다',async()=>{
+ const {growthAmount}=await import('../src/core/effects');
+ const s=setup(7,4);
+ const base={...R,growth:{...R.growth,weeklyMultiplier:1}};
+ for(const day of [6,7,120]){
+  s.day=day;
+  for(const field of [false,true]){
+   const gain=growthAmount(s,s.members[0]!.id,'dance',1,base,field);
+   expect(gain).toBeGreaterThan(0);
+   expect(growthAmount(s,s.members[0]!.id,'dance',1,R,field)).toBeCloseTo(gain*(day<7?1:2),8);
+  }
+ }
+});

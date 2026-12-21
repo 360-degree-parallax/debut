@@ -168,3 +168,18 @@
  .wb.wb-pick .wb-art,.wb .mw-feature,.wb .mw-letter{animation:debut-week-art .22s ease-out}
  .wb .mw-table [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
 }
+
+.wrap.app .studio .wb.wb-overview .week-tickets{display:flex;flex-flow:row nowrap;gap:8px;flex:1 0 auto;min-height:135px}
+.week-tickets .week-pass{display:flex;flex-direction:column;min-width:0;flex:1;background:white;border-radius:14px;overflow:hidden;border:1px solid #dfdef0}
+.wb .mw.week-tickets button.week-art{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;flex:1;min-height:74px;background:#473795 center/cover;color:white;padding:8px;text-align:left}
+.week-art b{background:#1a143cbb;border-radius:6px;padding:4px 8px}
+.week-art strong{font-size:clamp(13px,1.8cqw,20px);text-shadow:0 1px 4px #140d39}
+.week-cast{display:flex;align-items:center;flex-wrap:wrap;padding:4px 5px;gap:2px;font-size:12px;color:#5030ab;font-weight:750}
+.week-cast img{width:clamp(20px,3cqw,36px);border-radius:50%;background:#efebff}
+.week-cast>span{margin-left:auto}
+.week-pass small{padding:3px 6px}
+@media(prefers-reduced-motion:no-preference){
+ .week-tickets .week-art{animation:debut-week-art .22s ease-out}
+ .week-cast [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
+}
+.wb .mw-tools .week-progress{align-self:center;white-space:nowrap;padding:0 8px;color:#433298}

@@ -53,7 +53,7 @@ const GROW_KEY = /^(m|all|others)\.grow(@\w+)?$/;
  * 그 자리에 rules hand.homeView.growRef의 기준값(남은 거리 · 의욕)을 넣어 계산 — 멤버마다의 숨김 값은 안 새어 나감.
  * 대성공 ~ 대실패 네 결과 중 가장 작은 값 ~ 큰 값. 성장이 없는 업무는 null.
  */
-export function growRange(taskId: string, approachId: string, R: Rules): [number, number] | null {
+export function growRange(taskId: string, approachId: string, R: Rules, mult=1): [number, number] | null {
   const def = taskDef(taskId);
   const appr = def && approachOf(def, approachId);
   if (!def || !appr) return null;
@@ -73,7 +73,7 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        total += G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top;
+        total += G.basePerSlot * mult * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top;
       }
     };
     add(good ? def.success : def.fail, f);
@@ -106,10 +106,10 @@ export interface LineWords { skill: string; money: string }
  * 실력(growRange) · 돈(balance)만 — 체력 · 멘탈 · 의욕 · 인기 등은 칩이 따로 보여 주고, 관계 · 판정 확률은 안 넣음.
  * 보일 것이 없으면 null.
  */
-export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords): string | null {
+export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords, mult=1): string | null {
   if (!pv) return null;
   const parts: string[] = [];
-  const gr = growRange(pv.task, pv.approach, R);
+  const gr = growRange(pv.task, pv.approach, R,mult);
   if (gr) parts.push(`${W.skill} +${gr[0] === gr[1] ? gr[0] : `${gr[0]}~${gr[1]}`}`);
   const bal = pv.effects.find((e) => e.key === 'balance' && e.who === 'company');
   if (bal) parts.push(`${W.money} ${span(bal.lo, bal.hi, moneyText)}`);

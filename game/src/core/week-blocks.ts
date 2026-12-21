@@ -15,7 +15,7 @@ import {arrange,board} from './week-ac';
 import {WORK_TASK,workCardLock,workCardShown,workJob} from './member-work';
 import MW_TEXT from '../../data/member-work.json';
 import {bundle,dayJobs} from './week-grid';
-import {jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
+import {issue,jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
 import {preDebutKey} from './effects';
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
@@ -231,7 +231,19 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
     for(const half of ['am','pm'] as const){
       const cell=cells.find(c=>c.day===day&&c.half===half);
       if(!cell)continue;
-      if(cell.fixed){skipped.push(cell.label+' 고정');continue}
+      if(cell.fixed){
+        const card=cell.job;
+        if(day===s.day%7&&w.week>0&&card?.card&&card.task==='field_escort'&&s.post?.cases[card.card]?.status==='booked'
+          &&!w.pinned?.includes(day+'-'+half)&&!card.alongside?.length){
+          const team=act.build({s,R,day,half,focus,nth});
+          if(team&&['train_team4','train_solo'].includes(team.task)){
+            const alongside=bundle(team).map(({task,approach,members})=>({task,approach,members:members.filter(id=>!card.members.includes(id))})).filter(j=>j.members.length);
+            const candidate={...next,jobs:next.jobs.map(j=>j.card===card.card?{...j,alongside}:j)};
+            if(alongside.length&&!issue(s,candidate,R)){next=candidate;changed++;continue}
+          }
+        }
+        skipped.push(cell.label+' 고정');continue
+      }
       const job=act.build({s,R,day,half,focus,nth});
       if(!job)return {next:w,error:act.lock?.(s,R,day)||R.weekBlocks.text.closed,skipped};
       const r=arrange(s,next,R,[cell.key],'all',job,false);

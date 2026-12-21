@@ -59,14 +59,14 @@ describe('팀 등급(비율, 실력 등급과 별개)', () => {
 });
 
 describe('첫 주 성장 배율', () => {
-  it('내부 날 0~6만 growth.firstWeek.factor를 곱하고 7일째부터는 1', () => {
+  it('고정 4인은 첫 주 보정 후 2주차부터 주간 성장 배율 적용', () => {
     const st = newOpeningGame(5, R, F, 'fixed4');
     finishPrologue(st, 'x', 'f', 'nerve', R, F);
     const f = R.growth.firstWeek!;
     st.day = 0; const a = growthAmount(st, 'T01', 'vocal', 1, R);
     st.day = f.days - 1; expect(growthAmount(st, 'T01', 'vocal', 1, R)).toBeCloseTo(a, 10);
     st.day = f.days; const b = growthAmount(st, 'T01', 'vocal', 1, R);
-    expect(a / b).toBeCloseTo(f.factor, 10);
+    expect(a / b).toBeCloseTo(f.factor / (R.growth.weeklyMultiplier ?? 1), 10);
   });
 });
 

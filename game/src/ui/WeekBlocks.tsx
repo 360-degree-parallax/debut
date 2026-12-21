@@ -74,10 +74,9 @@ export function WeekBlocks(p:WeekBlocksProps){
       </>}
       {p.notice&&<p class="wb-notice">{p.notice}</p>}
     </header>
-    <MemberWeek placed={placed} s={s} w={w} run={p.run} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
+    <MemberWeek placed={placed} s={s} w={w} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
     <div class="mw-tools">
-    {views.map(v=><button class="wb-card mw-edit" key={v.index} data-block={v.index} disabled={v.past||v.fixed}
-      onClick={()=>{setError('');openBlock(v.index)}}>{v.label}　{actOf(v.act)?.name??(v.job?'기존 일정':'일정 추가')}{v.past?' · 완료':v.fixed?' · 고정':''}{!!v.empty&&!!v.job&&<small> · 빈칸 {v.empty}칸</small>}</button>)}
+      {gap&&<b class="week-progress">평일 편성　{10-views.reduce((n,v)=>n+v.empty,0)} / 10칸</b>}
       {we&&<section class="wb-weekend-col" aria-label="주말">
         <small class="wb-col-head">☾ 주말 · 나의 시간</small>
         {we.closed?<p class="wb-closed">{we.closed}</p>:we.slots.map(x=><button key={x.day} class={'wb-card wb-wcard'+(x.item?'':' wb-empty')} disabled={x.done}
@@ -103,8 +102,9 @@ export function WeekBlocks(p:WeekBlocksProps){
 }
 
 function BlockPicker({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioState;b:number;focus:Record<string,Focus>;back:()=>void;assign:(id:string)=>string;openFocus:()=>void}){
-  const options=blockOptions(s,w,R,b);
-  const current=blockView(s,w,R,b).act;
+  const options=blockOptions(s,w,R,b).filter(o=>!R.weekBlocks.offers.acts[o.act.id]);
+  const prev=blockView(s,w,R,b).act;
+  const current=options.some(o=>o.act.id===prev)?prev:'';
   const [cat,setCat]=useState(actOf(current)?.cat??0);
   const [chosen,choose]=useState(current||options.find(o=>o.act.cat===cat&&!o.error)?.act.id||'practice');
   const [error,setError]=useState('');

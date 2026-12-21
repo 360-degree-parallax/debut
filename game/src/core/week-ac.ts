@@ -1,3 +1,4 @@
+import {offerCards} from './post';
 import {prepName,sameAir,type Air,type Prep} from './ending';
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -17,7 +18,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const {day,half}=p,t=project(s,day,R),past=t.day<s.day;
   const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
-  const fixed=past||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
+  const fixed=past||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
     !!job&&(job.card?!blockOfferTask(R,job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
@@ -48,7 +49,7 @@ export function scheduleOptions(s:GameState,day:number,R:Rules):Job[]{
   return taskDef(p.task)!.approaches.filter(a=>approachOpen(t,a,R)).map(a=>({task:p.task,approach:a.id,members:[]} as Job));
  });
  return [...standard,...weeklyPrograms(t,R).map(p=>({...p,members:[]})),
-  ...(t.day===s.day?offerList(s,R).map(o=>o.job):[]),...fanOffers(t,R).filter(o=>!o.block).map(o=>o.job)];
+  ...(t.day===s.day?offerList(s,R).filter(o=>!offerCards(s).some(c=>c.uid===o.job.card)).map(o=>o.job):[]),...fanOffers(t,R).filter(o=>!o.block).map(o=>o.job)];
 }
 export function describe(s:GameState,j?:Job){
  return j?bundle(j).map(x=>[s.members.find(m=>m.id===x.members[0])?.name,scheduleName(x)].filter(Boolean).join(' ')).join(' · ')+(j.watch?' · 참관':''):'빈칸';
