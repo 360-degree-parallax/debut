@@ -239,7 +239,7 @@ export function VnStage(p: VnStageProps) {
   const available = (path: string) => hasArt(path) && !failed.includes(path);
   const shot = bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
-  const insert = !!story || cut === '02-door' || cut === '03-cafe' || cut === '04-tape';
+  const insert = !!story || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
@@ -310,7 +310,6 @@ export function VnStage(p: VnStageProps) {
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
-                {cut === '02-door' && <span>일신기획</span>}
               </div>
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>

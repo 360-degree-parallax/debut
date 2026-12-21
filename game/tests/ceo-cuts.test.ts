@@ -10,7 +10,6 @@ it('첫 출근에서 대표가 보이는 시점과 회상·소품 전환을 원�
   expect(transitions('d1.pro-a')).toEqual([
     ['stairs', expect.stringContaining('주소를 잘못')],
     ['01-phone', expect.stringContaining('뒤를 돌아보니')],
-    ['02-door', expect.stringContaining('A4 용지')],
   ]);
   expect(transitions('d1.pro-b')).toEqual([
     ['03-cafe', expect.stringContaining('면접 때만')],
@@ -21,8 +20,8 @@ it('첫 출근에서 대표가 보이는 시점과 회상·소품 전환을 원�
   expect(firstCeoCut('d3.files', 0)).toBeUndefined();
 });
 
-it('카페와 첫 출근 네 컷을 빌드 목록에서 찾는다', () => {
-  for (const key of ['cafe', 'ceo-01-phone', 'ceo-02-door', 'ceo-03-cafe', 'ceo-04-tape']) {
+it('카페와 첫 출근 세 컷을 빌드 목록에서 찾는다', () => {
+  for (const key of ['cafe', 'ceo-01-phone', 'ceo-03-cafe', 'ceo-04-tape']) {
     expect(hasArt(`scene/ceo/${key}.webp`), key).toBe(true);
   }
 });

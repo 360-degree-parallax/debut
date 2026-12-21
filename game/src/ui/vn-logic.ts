@@ -82,7 +82,7 @@ export function vnClock(st: { day: number; minute: number }): string {
 export function firstCeoCut(scene: string, line: number) {
   if (scene === 'd1.pro-a') {
     if (line < 13) return 'stairs';
-    return line < 16 ? '01-phone' : '02-door';
+    return '01-phone';
   }
   if (scene === 'd1.pro-b') {
     if (line < 3) return '03-cafe';
