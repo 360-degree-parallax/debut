@@ -40,7 +40,7 @@ export function thirdAfternoon(s:GameState,j:Job,start:number){
   const film=tutFlags(s)['d1.greet']==='B',sj=j.members.includes('T01');
   const lines=sj&&j.task==='train_solo'?['표승재:매니저님.','나:응?',film?'표승재:이번에도 찍어 주실 거예요?':'표승재:이번엔 찍어 주실 거예요?','그러면서 이미 내 옆에 휴대폰을 내려놓고 있었다.']
     :j.task==='rest_dorm'&&film?['안준희:형, 아까 찍은 거 보내 줘요.','표승재:어떤 거.','안준희:매니저님도 인사하는 거요.','표승재:그건 안 돼.']
-    :j.task.startsWith('co_')?['승재가 보내 준 파일을 정리했다.','열한 개였던 파일이 열네 개가 되어 있었다.','정리하는 사이에 세 개가 더 왔다.']
-    :sj&&j.task==='care_talk'?['나:너 원래 사진 찍는 거 좋아해?','표승재:네.','나:찍히는 건?','승재가 잠깐 생각했다.',film?'표승재:오늘 보니까 그것도 괜찮던데요.':'표승재:다음엔 저도 찍어 주실래요?']:[];
+    :j.task.startsWith('co_')?['표승재가 보내 준 파일을 정리했다.','열한 개였던 파일이 열네 개가 되어 있었다.','정리하는 사이에 세 개가 더 왔다.']
+    :sj&&j.task==='care_talk'?['나:너 원래 사진 찍는 거 좋아해?','표승재:네.','나:찍히는 건?','표승재가 잠깐 생각했다.',film?'표승재:오늘 보니까 그것도 괜찮던데요.':'표승재:다음엔 저도 찍어 주실래요?']:[];
   return timedLines(start,s.manager.name,[{at:0,lines}],12);
 }

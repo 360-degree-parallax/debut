@@ -2,6 +2,7 @@
 // 플레이 방식 셋: 연습 위주 · 섞기 · 현장 위주(바깥일 카드 위주 = 덜 챙기는 플레이). 평가 기준 retune 근거(config/rules.json opening.checkpoints).
 // 엔진 난수(st.rng)와 플레이어 흉내 난수(policy)는 따로 → 시드가 같으면 같은 판.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
+import { recordTaskPerformance } from '../src/core/activity';
 import { endDay, finishAll } from '../src/core/day';
 import { ensureHand, placeCard, placeFixed, slotTakenByIncident, startHandDay } from '../src/core/hand';
 import { chooseIncident, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
@@ -87,7 +88,7 @@ export function simulateDebut(style: Style, seed: number, maxDay = 140, keep = f
     const used = new Set<string>();
     for (const slot of ['am', 'pm'] as const) pickSlot(st, style, slot, used, policy);
     startHandDay(st, R);
-    for (let g = 0; g < 30 && (st.phase as string) === 'running'; g++) { finishAll(st, R); slotTakenByIncident(st, R); answer(st, policy, errors, style !== 'field'); }
+    for (let g = 0; g < 30 && (st.phase as string) === 'running'; g++) { finishAll(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) }); slotTakenByIncident(st, R); answer(st, policy, errors, style !== 'field'); }
     if (st.phase !== 'night') st.phase = 'night';
     const lines: string[] = [];
     endDay(st, R, F, { onOpening: (_s, l) => lines.push(...l) });

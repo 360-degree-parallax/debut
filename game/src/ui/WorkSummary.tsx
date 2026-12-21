@@ -325,8 +325,8 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
           {due.length>0&&<section><b>PULSE · 검수 {due.length}건</b>
             <p>그대로 마치면 원문으로 공개돼요.</p>{reviewLinks}</section>}
           {waiting?<section><b>LINK · 답장 대기</b>
-            <p>답하지 않으면 멤버가 직접 결정해요.</p>
-            <button class="ws-link" onClick={()=>{close();room(waiting)}}>{who?.name}에게 답장하기　›</button>
+            {who?.name && <p>답하지 않으면 멤버가 직접 결정해요.</p>}
+            <button class="ws-link" onClick={()=>{close();room(waiting)}}>{who?.name ? `${who.name}에게 답장하기` : 'LINK에서 답장하기'}　›</button>
           </section>:pending>0&&<section><b>미처리 사건</b><p>아직 처리하지 않은 사건이 있어요.</p>
             <button class="ws-link" onClick={close}>돌아가기　›</button></section>}
         </div>

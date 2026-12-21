@@ -39,12 +39,12 @@ export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=fa
     case 'd1.meet': return {...sc,lines:[...sc.lines.slice(0,26),...sc.lines.slice(51)]};
     case 'd1.night':
       if(practiceV2)return {...sc,lines:[
-        {...sc.lines[0]!,text:'준희가 내 쪽으로 휴대폰을 기울였다.'},
+        {...sc.lines[0]!,text:'안준희가 내 쪽으로 휴대폰을 기울였다.'},
         {...sc.lines[2]!,text:'분명 조금 전까지만 해도 제 발이 나오네 마네 하던 애가 제 차례가 되자 카메라라도 있는 양 거울을 향해 웃어 보였다.'},
         ...sc.lines.slice(3)
       ]};
       return {...sc,lines:sc.lines.map(l=>({...l,text:l.text.replace('내 옆에 앉아 진태건이 잘 보이네 마네 하던','벽에 바짝 붙어 제 발이 나오네 마네 하던')}))};
-    case 'b.drama': return {...sc,lines:[{...sc.lines[0]!,text:'사실 도하는 프로필을 받기 전부터 알고 있었다.'},...sc.lines.slice(1)]};
+    case 'b.drama': return {...sc,lines:[{...sc.lines[0]!,text:'사실 남도하는 프로필을 받기 전부터 알고 있었다.'},...sc.lines.slice(1)]};
     case 'd1.name': return {...sc,lines:[{...sc.lines[0]!,text:'자, 다들 연습 끝났지? 그럼 우리 오늘 하나만 정하고 가자.'},...sc.lines.slice(1)]};
     case 'd3.files':return {...sc,lines:sc.lines.filter(l=>l.when!=='f:d1.greet=B')};
     case 'd1.greet': {
@@ -54,7 +54,7 @@ export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=fa
       return {...sc,day:2,after:[...(sc.after??[]),...playback],chapter:'DAY 3 · 첫 단체 인사',
         lines:[{...sc.lines[0]!,text:'야, 그럼 우리 다 같이 하나 찍자.'},...sc.lines.slice(1)]};
     }
-    case 'd2.office': return {...sc,time:'07:55',lines:[{...sc.lines[61]!,text:'사무실에 들어와 자리에 앉은 지 얼마 지나지 않아 준희가 들어왔다.'},...sc.lines.slice(62)]};
+    case 'd2.office': return {...sc,time:'07:55',lines:[{...sc.lines[61]!,text:'사무실에 들어와 자리에 앉은 지 얼마 지나지 않아 안준희가 들어왔다.'},...sc.lines.slice(62)]};
     case 'd2.practice': return day2
       ? {...sc,slot:'morning',time:'11:00',lines:sc.lines.slice(54),end:{label:'오후 일정 확인하기'}}
       : {...sc,lines:sc.lines.slice(21)};

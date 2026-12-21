@@ -1,3 +1,4 @@
+import { narrationName } from '../text/narration-name';
 // 이야기 화면 「대본 로그」(DEC-150)의 순수 계산: 줄 종류 · 한 번 탭 분량 묶기 · 이름 줄 합치기 · 결과 줄 글 · 자동 넘김 시간.
 // 화면 · 브라우저 API 없음 — 시험(tests/script-log.test.ts)이 직접 부른다.
 import { REL_LABEL } from '../core/labels';
@@ -72,7 +73,8 @@ export function buildRows(steps: readonly (readonly VnLine[])[], idx: number, o:
         for (const r of l.rel ?? []) { const text = resultText(r); if (text) rows.push({ t: 'result', text, cur }); }
         prev = '';
       } else {
-        rows.push(k === 'note' ? { t: 'note', text: l.text, cur } : { t: 'inner', text: l.text, cur });
+        const text = narrationName(l.text);
+        rows.push(k === 'note' ? { t: 'note', text, cur } : { t: 'inner', text, cur });
         prev = '';
       }
     }

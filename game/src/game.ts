@@ -2,8 +2,8 @@ import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
 import {availableSong,bookmark,newReading} from './core/one-song';
 import {annualDue} from './core/career-history';
-import { confirmGraduation, recordPerformance } from './core/group-level';
-import { actMeta as performanceMeta } from './core/activity';
+import { confirmGraduation } from './core/group-level';
+import { recordTaskPerformance } from './core/activity';
 
 import { dismissRepair } from './core/fandom-repair';
 import { dismissPromise } from './core/fandom-promise';
@@ -166,9 +166,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
   }
   const strong = runStrong(st, r.order, R); // 로그에 넣기 전에(첫 업무 판단)
   const fan = r.order.task === FAN_TASK ? openFanEvent(st, r.order.approach as FanId, R) : null; // A1: 주간표에 잡은 팬 행사 — 돈 · 효과 · 대표 결재는 여기서(DEC-129 ④), 결재 말은 결과 글 끝에
-  const meta = performanceMeta(r.order.task);
-  if (meta?.stage || meta?.fansign || ['fan_meeting','concert_door'].includes(r.order.task))
-    recordPerformance(st, R, r.roll.grade);
+  recordTaskPerformance(st, R, r.order.task, r.roll.grade);
   const text = resultText(st, r) + (r.note ? ` ${r.note}` : '') + (fan ? ` ${fan.lines.join(' ')}` : '');
   st.log.push({ day: st.day, minute: st.minute, eventId: r.event.id, text });
   for (const msg of memberMessages(st, r, R)) if (!st.inbox.some((x) => x.id === msg.id)) st.inbox.push(msg);
