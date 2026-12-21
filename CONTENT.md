@@ -94,3 +94,7 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## 2026-12-21 · [출시 전 점검 #306](05-validation/local-release-1221.md)
 
 인물 6명 기준과 LINK 173개 정의 중 교정 48개를 반영했다. 음원 고지와 빌드 대조를 마쳤다. 제작판은 87/99, 전체 완료 27/33을 유지한다.
+
+## #305 첫 팀 원고 추가
+
+95cb455c의 직속 JSON 116개에 series-80과 series-154를 더해 118개다. 공개 글 80건과 대본 154편에 고유 ID를 부여했다. 댓글·분기 후속은 모수에서 제외한다. [234건 검수표](05-validation/series-234.md) 참조.

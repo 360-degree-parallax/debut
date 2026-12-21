@@ -5,7 +5,7 @@ import pulse from '../../data/series-80.json';
 export type Line = [string,string];
 export type Episode = {
   id:string; title:string; gate:string; lines:Line[];
-  options:{label:string;lines:Line[]}[]; end:Line[];
+  options:{label:string;narration?:boolean;lines:Line[]}[]; end:Line[];
 };
 export type Reading = {day:number; choice?:number; done?:boolean};
 export type SeriesState = Record<string,Reading>;
@@ -27,7 +27,7 @@ export const allScripts:Episode[] = [...scripts,...posts.map((p):Episode=>({
 export const scriptById = new Map(allScripts.map(x=>[x.id,x]));
 export function seriesLines(e:Episode,choice?:number):Line[]{
   const opt=choice==null?undefined:e.options[choice];
-  return opt?[...e.lines,['나',opt.label],...opt.lines,...e.end]:e.lines;
+  return opt?[...e.lines,[opt.narration?'':'나',opt.label],...opt.lines,...e.end]:e.lines;
 }
 export function reportLabel(e:Episode,choice?:number,line?:number){
   const branch=choice!=null&&e.options[choice]?' · 선택 '+(choice+1):'';

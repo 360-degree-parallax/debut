@@ -30,12 +30,13 @@ it('검수 목록 234건과 144개 선택 후속, 제목·행 번호',()=>{
  expect(new Set(allScripts.map(e=>e.id)).size).toBe(234);
  expect(new Set(posts.map(e=>e.text)).size).toBe(80);
  expect(scripts.flatMap(e=>e.options)).toHaveLength(144);
+ expect(scripts.flatMap(e=>e.options).filter(o=>o.narration)).toHaveLength(25);
  for(const e of allScripts){
    expect(e.lines.length,e.id).toBeGreaterThan(0);
    expect(reportLabel(e)).toContain(e.id);
    e.options.forEach((opt,i)=>{
      const branch=seriesLines(e,i);
-     expect(branch[e.lines.length]).toEqual(['나',opt.label]);
+     expect(branch[e.lines.length]).toEqual([opt.narration?'':'나',opt.label]);
      expect(branch.slice(e.lines.length+1)).toEqual([...opt.lines,...e.end]);
      expect(reportLabel(e,i,2)).toContain('선택 '+(i+1)+' · 2행');
    });
