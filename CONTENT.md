@@ -98,3 +98,7 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## #305 첫 팀 원고 추가
 
 95cb455c의 직속 JSON 116개에 series-80과 series-154를 더해 118개다. 공개 글 80건과 대본 154편에 고유 ID를 부여했다. 댓글·분기 후속은 모수에서 제외한다. [234건 검수표](05-validation/series-234.md) 참조.
+
+## #305 재편성 후 실측
+
+[재편성 실측](05-validation/series-234.md) · 기존 모수 234건 유지. 앨범 경로 24판의 첫 3개월 평균 114.75→28.79건, 마지막 6개월 2.42→48.58건. [276건 시안](07-ideation/series-276-preview.md)은 편성 수량에서 제외한다.

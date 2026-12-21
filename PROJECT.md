@@ -12,7 +12,7 @@
 
 ## 제작 진행판
 
-#305 · 첫 팀 원고 80건과 대본 154편을 연결했다. [234건 검수표](05-validation/series-234.md)에서 제보 동선과 재현 조건을 확인한다. 첫 이용자 관찰 판정은 유지한다.
+#305 · 첫 팀 원고 80건과 대본 154편을 연결했다. [234건 검수표](05-validation/series-234.md)에서 제보 동선과 재현 조건을 확인한다. [재편성 실측](05-validation/series-234.md)에서 전후 각 48판을 비교했다. [276건 시안](07-ideation/series-276-preview.md)은 검토 중이다. 첫 이용자 관찰 판정은 유지한다.
 
 [24건 직접 점검과 증빙](05-validation/production-1221/README.md) · [#287](https://github.com/360-degree-parallax/debut/pull/287) · 기존 71건에 14건을 추가했고, [#289](https://github.com/360-degree-parallax/debut/pull/289) 병합 기준으로 주간표 2건을 더 확인했다. 10건은 외부 환경이나 증빙이 더 필요하다. 각 기준은 동일 비중이며 세 칸을 모두 확인하면 산출물 한 건으로 센다.
 
