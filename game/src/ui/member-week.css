@@ -183,3 +183,4 @@
  .week-cast [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
 }
 .wb .mw-tools .week-progress{align-self:center;white-space:nowrap;padding:0 8px;color:#433298}
+.wb .week-pass .week-art::after{content:none}
