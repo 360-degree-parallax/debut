@@ -121,3 +121,9 @@
 .wrap.app .pane-chat.chat .bub .txt,.wrap.app .pane-chat.chat .chat-log .bub{color:#261d12!important}
 .wrap.app .pane-chat.chat .chat-log .bub.me{background:#ffcd32!important}
 .wrap.app .pane-chat.chat .chat-log .bub.them{background:white!important}
+@media (orientation:landscape) and (min-width:600px){
+ .wrap.app .pane-chat.lk-wide .lk-split:has(.bx-inbox){grid-template-columns:38% minmax(0,1fr)}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){
+ .wrap.app .pane-chat.chat .lk-tabs button{box-sizing:border-box;min-height:46px;height:46px;max-height:46px}
+}
