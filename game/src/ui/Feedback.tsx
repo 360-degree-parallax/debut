@@ -12,6 +12,7 @@ const sizeLabel = (v: ReportContext['viewport']) => `${v.width} × ${v.height}`;
 const failure = {
   busy: '제보가 한꺼번에 들어오고 있어요. 잠시 뒤 다시 보내 주세요.',
   offline: '연결이 끊겼어요. 작성한 내용은 그대로 있으니 연결을 확인하고 다시 보내 주세요.',
+  attachment: '화면을 첨부한 제보가 접수되지 않았어요. 글만 보내려면 화면 첨부를 해제하고 다시 보내 주세요.',
   invalid: '내용을 받지 못했어요. 글자 수나 기종을 확인하고 다시 보내 주세요.',
   unconfirmed: '접수됐는지 확인하지 못했어요. 작성한 내용은 그대로 있으니 다시 시도해 주세요.',
 };
@@ -140,7 +141,7 @@ export function Feedback() {
               {preview ? <label class="feedback-shot">
                 <img src={preview} alt="제보 직전 게임 화면"/>
                 <span><input type="checkbox" checked={attach} disabled={result === 'sending'}
-                  onChange={e => setAttach(e.currentTarget.checked)}/> 화면 첨부</span>
+                  onChange={e => { setAttach(e.currentTarget.checked); if (error === failure.attachment) setError(''); }}/> 화면 첨부</span>
                 <small>이름이나 대화가 보일 수 있어요.</small>
               </label> : <small role="status">{preview === null ? '화면 준비 중 · 글만 보내도 돼요.' : '캡처하지 못했어요. 글만 보낼 수 있어요.'}</small>}
             </div>

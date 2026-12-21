@@ -2,7 +2,7 @@
 
 《데뷔만 시키고 퇴사하겠습니다》 · 2026-12-21 KST · [main 055a7b0f](https://github.com/360-degree-parallax/debut/commit/055a7b0fa57b0214f05fd859076c31a2429117b6)
 
-**현재 단계는 웹 시험판의 핵심 경험을 처음부터 끝까지 검증하는 단계로 본다.** 주간 편성·메신저·평가 화면은 main에서 함께 다룰 수 있다. 첫 주말은 두 경로로 통과했다. 일반 앨범은 준비부터 결산까지 화면으로 확인했다. 첫 이용자의 목표 이해와 자작곡 전 구간 검증이 남았다. 그동안 내 선택이 팀과 멤버에게 남았다고 느낄 수 있는지가 다음 제작 판단의 기준이다.
+**현재 단계는 웹 시험판의 핵심 경험을 처음부터 끝까지 검증하는 단계로 본다.** 주간 편성·메신저·평가 화면은 main에서 함께 다룰 수 있다. 첫 주말은 두 경로로 통과했다. 일반 앨범은 준비부터 결산까지 화면으로 확인했다. 자작곡도 다음 앨범 결산까지 확인했다. 첫 이용자 관찰과 운영 이미지 접수 복구가 남았다. 그동안 내 선택이 팀과 멤버에게 남았다고 느낄 수 있는지가 다음 제작 판단의 기준이다.
 
 [시험판](https://360-degree-parallax.github.io/debut/play/) · [제작 기준 5종](00-bible/README.md) · [데이터](01-database/README.md) · [결정 기록](06-decisions/decision-log.md) · [담당 범위](game/docs/claims.md) · [인계](09-handoff/README.md)
 
@@ -91,7 +91,7 @@
 | 25 비공개 관리자 | ✓ 접수 목록·상세 | ✓ 상태 관리 | ✓ Access 접근 제한 구성 | 3/3 | [README.md](game/infra/feedback/admin/README.md) · [#278](https://github.com/360-degree-parallax/debut/pull/278) |
 | 26 출시 권리표 | ✓ 곡별 파일 목록 | ✓ 작곡·사용 샘플 출처 기재 | ? 곡별 사용 조건·출시 크레딧 대조 | 2/3 | [README.md](game/public/audio/README.md) · [검증](05-validation/production-1221/README.md) |
 | 27 음량 복귀 검수 | ✓ 통화 상황 분기 | ✓ 저장 볼륨 읽기 | ? 통화·VN·홈 실기기 음량 대조 | 2/3 | [bgm.ts](game/src/ui/bgm.ts) · [검증](05-validation/production-1221/README.md) |
-| 28 운영 이미지 검증 | ? 운영 DB·Worker 적용 이력 | ? 선택·미선택 제보 조회 증빙 | ? 외부 비인증 차단 결과 | 0/3 | [#281](https://github.com/360-degree-parallax/debut/pull/281) · [README.md](game/infra/feedback/admin/README.md) · [검증](05-validation/production-1221/README.md) |
+| 28 운영 이미지 검증 | ? 운영 DB·Worker 적용 이력 | ? 선택·미선택 제보 조회 증빙 | ? 외부 비인증 차단 결과 | 0/3 | #301 [자작곡·제보 실측](05-validation/field-1221.md) 첨부 거부 · [#281](https://github.com/360-degree-parallax/debut/pull/281) · [README.md](game/infra/feedback/admin/README.md) · [검증](05-validation/production-1221/README.md) |
 
 <a id="work-6"></a>
 
@@ -179,7 +179,7 @@
 
 ## 6. 기능별 제작 근거와 1부 범위
 
-2026-12-21 · [컴백·공연 재검](05-validation/season-1221.md) 기준 제작 87/99, [본편](MILESTONES.md) 19/20, 통과 4/5. [첫 팀 32판](05-validation/play-1221.md)에서 연습 위주 첫 평가 미달은 인기 부족으로 확인했다. 공연 점수 검사를 수정했다. 첫 평가 미달 후 한 달 현장 전환 시 적자 주가 55→2로 줄었다. 게임 수치는 유지한다.
+2026-12-21 · #301 [자작곡·제보 실측](05-validation/field-1221.md)에서 Q02 종료, Q03 운영 첨부 실패로 28번 유지. [컴백·공연 재검](05-validation/season-1221.md) 기준 제작 87/99, [본편](MILESTONES.md) 19/20, 통과 4/5. [첫 팀 32판](05-validation/play-1221.md)에서 연습 위주 첫 평가 미달은 인기 부족으로 확인했다. 공연 점수 검사를 수정했다. 첫 평가 미달 후 한 달 현장 전환 시 적자 주가 55→2로 줄었다. 게임 수치는 유지한다.
 
 숫자는 위 산출물 번호, C는 [실측 원고](CONTENT.md), G는 [게임 기준](00-bible/01-game.md)이다. 각 칸에 해당 기능의 구체적인 근거가 하나 이상 있으면 1, ?는 해당 단계의 통합 근거 부족으로 0이다. QA는 해당 구간 전체 통과나 운영 증빙이 필요하다. 8개 대표 흐름의 근거 분포이며 작업 공수나 출시 확률로 환산하지 않는다.
 

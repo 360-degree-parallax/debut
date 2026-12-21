@@ -185,7 +185,7 @@ export function reportEndpoint(raw = import.meta.env?.VITE_FEEDBACK_ENDPOINT, ba
 }
 
 export class ReportSendError extends Error {
-  constructor(readonly kind: 'busy' | 'offline' | 'invalid' | 'unconfirmed') {
+  constructor(readonly kind: 'busy' | 'offline' | 'invalid' | 'attachment' | 'unconfirmed') {
     super(kind);
   }
 }
@@ -200,7 +200,7 @@ export async function sendReport(endpoint: URL, report: Report, fetcher: typeof 
       body: JSON.stringify(report), signal: controller.signal,
     });
     if (response.status === 429) throw new ReportSendError('busy');
-    if (response.status === 400 || response.status === 413) throw new ReportSendError('invalid');
+    if (response.status === 400 || response.status === 413) throw new ReportSendError(report.screenshot ? 'attachment' : 'invalid');
     if (!response.ok) throw new ReportSendError('unconfirmed');
     const receipt = await response.json().catch(() => null) as { accepted?: boolean; id?: string } | null;
     if (receipt?.accepted !== true || receipt.id !== report.reportId) throw new ReportSendError('unconfirmed');
