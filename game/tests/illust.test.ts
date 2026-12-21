@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { commonExpr, expressionFile, illustFor } from '../src/ui/illust';
 
-const P = 'roster/pixel/member-bust/';
+const P = 'roster/pixel/vn-1221/';
 describe('일러스트 표정 이름표', () => {
   it('얼굴 기분 → 공통 이름표', () => {
     expect(commonExpr('flat')).toBe('neutral');
@@ -28,9 +28,9 @@ describe('일러스트 표정 이름표', () => {
   });
   it('파일이 목록에 없으면 null, 표정 파일만 없으면 neutral로', () => {
     expect(illustFor('T01', 'smile', () => false)).toBeNull();
-    const only = new Set([`${P}T01/neutral.webp`]);
-    expect(illustFor('T01', 'focus', (p) => only.has(p))).toBe(`${P}T01/neutral.webp`);
-    const both = new Set([`${P}T01/neutral.webp`, `${P}T01/focus.webp`]);
-    expect(illustFor('T01', 'focus', (p) => both.has(p))).toBe(`${P}T01/focus.webp`);
+    const only = new Set([`${P}T01.png`]);
+    expect(illustFor('T01', 'focus', (p) => only.has(p))).toBe(`${P}T01.png`);
+    const both = new Set([`${P}T01.png`, `${P}T01/focus.webp`]);
+    expect(illustFor('T01', 'focus', (p) => both.has(p))).toBe(`${P}T01.png`);
   });
 });

@@ -18,9 +18,9 @@ describe('줄 mood 검사', () => {
     expect(e[0]).toContain('scenes[0].lines[2].mood');
     expect(e[1]).toContain('lines[3]');
   });
-  it('줄의 mood가 상반신 표정을 바꿈, 없으면 neutral', () => {
+  it('줄의 mood와 무관하게 승인 기본컷 사용', () => {
     const has = (p: string) => p.startsWith('roster/pixel/');
-    expect(vnBust('T01', 'surprise', has)?.src).toMatch(/surprised\.webp$/);
-    expect(vnBust('T01', undefined, has)?.src).toMatch(/neutral\.webp$/);
+    expect(vnBust('T01', 'surprise', has)?.src).toBe('roster/pixel/vn-1221/T01.png');
+    expect(vnBust('T01', undefined, has)?.src).toBe('roster/pixel/vn-1221/T01.png');
   });
 });

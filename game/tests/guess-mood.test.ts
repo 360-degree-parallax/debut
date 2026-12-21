@@ -19,10 +19,10 @@ describe('guessMood', () => {
     expect(guessMood('오늘 일정 알려 드릴게요.')).toBeUndefined();
     expect(guessMood(undefined)).toBeUndefined();
   });
-  it('짐작한 표정은 그 사람 파일로 이어짐(없으면 neutral)', () => {
+  it('기분을 짐작해도 승인 기본컷을 유지', () => {
     const has = () => true;
-    expect(illustFor('T01', guessMood('네?'), has)).toContain('/surprised.webp');
-    expect(illustFor('T03', guessMood('네?'), has)).toContain('/surprised.webp');
-    expect(illustFor('T02', guessMood('네?'), has)).toContain('/surprised.webp');
+    expect(illustFor('T01', guessMood('네?'), has)).toBe('roster/pixel/vn-1221/T01.png');
+    expect(illustFor('T03', guessMood('네?'), has)).toBe('roster/pixel/vn-1221/T03.png');
+    expect(illustFor('T02', guessMood('네?'), has)).toBe('roster/pixel/vn-1221/T02.png');
   });
 });

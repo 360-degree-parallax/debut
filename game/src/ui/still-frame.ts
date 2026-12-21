@@ -4,6 +4,7 @@ import { portraitUrl } from './Face';
 
 type Has = (p: string) => boolean;
 export function stillSibling(path: string, has: Has = hasArt): string | null {
+  if (path.startsWith('roster/pixel/vn-1221/') && path.endsWith('.png') && has(path)) return path;
   if (!/\.webp$/i.test(path) || /\.still\.webp$/i.test(path)) return null;
   if (/^roster\/pixel\/(member|npc)-bust\//.test(path) && has(path)) return path;
   const p = path.replace(/\.webp$/i, '.still.webp');
