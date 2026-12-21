@@ -11,6 +11,9 @@ export function beginTutorialB(s:GameState,F:Fixture){
 export const editionB=(s:GameState)=>s.firstWeek08?.edition==='B';
 export const shortIntro=(s:GameState)=>editionB(s)&&!s.opening?.t4?.skipped&&!s.opening?.skipTips;
 
+// 본편 자유 편성은 안내만 끈다. 금요일 본문과 다음날 도착하는 댓글은 유지한다.
+export const fridayStory=(s:GameState)=>!!s.firstWeek08?.free||shortIntro(s);
+
 // 첫날 밤 준희의 첫 연락과 단톡 초대는 LINK 탭 안에서 읽는다. 짧은 도입과 「첫 일정 잡기」 뒤 자유 편성(안내 꺼짐) 모두 같은 길.
 // 새 저장(첫 주 상태가 있는 판)만 해당하고, 그 전 저장은 예전처럼 장면 창에서 읽는다.
 export function firstContact(s:GameState){

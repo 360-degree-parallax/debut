@@ -1,5 +1,5 @@
 import speechEdits from '../../data/speech-edits.json';
-import {editScene,shortIntro,sideScene,extras} from './tutorial-b';
+import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
 import {firstWeekend,introCopy,materialLabel} from './first-week08';
 import week08 from '../../data/first-week08.json';
 // 첫 주(DAY 1~7) 대본 장면(Codex 대본 2026-12-12, docs/text-handoff/codex-day1~7-*.md). 화면 · 브라우저 API · 난수 없음 — 상태를 읽어 「어느 장면 · 어느 분기」만 고르고, 고른 답 · 장면 끝 기록만 저장한다.
@@ -350,7 +350,8 @@ function spoken(scene: string, rows: TutLine[] | undefined) {
   });
 }
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
-  if(shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
+  const friday = sc.id==='d5.office'||sc.id==='d5.held';
+  if(friday ? fridayStory(st) : shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   const out = { rec: false };
