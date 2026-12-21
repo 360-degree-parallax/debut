@@ -89,6 +89,12 @@ try {
       await button('낮잠 자는 사진을');
       await button('준희의 부탁');
       await check(origin+'-compare');
+      // 아래 버튼 줄이 탭 바에 가리면 안 된다(2026-12-21 HOME에서 가렸던 일).
+      const covered=await p.locator('.pd-foot button').evaluateAll(list=>list.filter(b=>{
+        const r=b.getBoundingClientRect();
+        return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      }).map(b=>b.textContent));
+      if(covered.length)throw new Error(origin+' 검수 버튼이 가림: '+covered.join(', '));
       await button('수첩 목록');
       await check(origin+'-review');
     }
