@@ -4,6 +4,7 @@
 // 관계 수치는 바꾸지 않는다(DEC-176: 가까워진 건 행동으로 보임). 원화를 본 장면은 LINK 사진첩에 남는다(bond:<컷>).
 // B17 · B18은 멤버마다 한 줄기: 약속이 꼬이는 날(start) → 다시 묻는 날(recheck) → 부탁이 사라짐(distance, B17 컷) → 먼저 다가옴(repair, B18 컷).
 import json from '../../data/bond-scenes.json';
+import { narrationName } from '../text/narration-name';
 import type { Rules } from './config';
 import type { GameState } from './model';
 import { absNow } from './chat';
@@ -161,7 +162,9 @@ export interface BondView {
 
 function withCut(lines: BLine[], cut: string | undefined, from = false): { line: BLine; cut?: string }[] {
   let on = from;
-  return lines.map((line) => {
+  return lines.map((raw) => {
+    const line: BLine = [...raw];
+    if (line[0] === 'N') line[1] = narrationName(line[1]);
     if (line[2] === 'cg') on = true;
     return on && cut ? { line, cut } : { line };
   });

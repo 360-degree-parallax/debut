@@ -26,7 +26,7 @@ it.each([true,false])('첫날 영상 경로 %s와 이튿날 회수',film=>{
  const raw=practiceLog(480,'나',answer),copy=structuredClone(raw);
  const lines=firstHighlights(raw,480,answer);
  expect(lines.slice(-5).map(l=>l.at)).toEqual([732,766,790,818,846]);
- expect(lines.slice(-5).map(l=>l.text)).toEqual(['저 나와요?','응.','발도요?','발도.','준희가 만족스럽게 고개를 끄덕였다.']);
+ expect(lines.slice(-5).map(l=>l.text)).toEqual(['저 나와요?','응.','발도요?','발도.','안준희가 만족스럽게 고개를 끄덕였다.']);
  expect(lines[5]?.text).toBe(film?'한 번만 더요.':'잘했다고 한번 해 주시라고요.');
  expect(raw).toEqual(copy);
  s.firstWeek08!.practiceAnswer=answer;

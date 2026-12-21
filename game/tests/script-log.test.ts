@@ -124,7 +124,7 @@ describe('고정 대사와 수첩', () => {
   it('독백을 괄호로 한 줄씩 쌓고 다음 지문은 화자 없이 분리', () => {
     const steps = groupSteps([{who:'',kind:'inner',text:'아'}, {who:'',kind:'inner',text:'그건 그렇네...'},S('','준희가 들어왔다.')]);
     expect(readingBlocks(buildRows(steps,2,O))).toMatchObject([
-      {name:'나',text:'(아)\n(그건 그렇네...)'}, {name:'',note:true,text:'준희가 들어왔다.'}
+      {name:'나',text:'(아)\n(그건 그렇네...)'}, {name:'',note:true,text:'안준희가 들어왔다.'}
     ]);
   });
 });

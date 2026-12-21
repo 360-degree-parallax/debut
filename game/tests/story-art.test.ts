@@ -45,7 +45,7 @@ it('대화가 나올 때만 의자, 삼각대, 앞머리 컷을 연다',()=>{
     expect(cue).toContain(word);expect(log.some(l=>l.text===cue)).toBe(true);
   }
   const cue=second.start[1]!.lines[9];
-  expect(cue).toContain('승재가 준희의 앞머리');
+  expect(cue).toContain('표승재가 안준희의 앞머리');
   expect(secondPracticeLog(newTestGame(),480).some(l=>!l.who && l.text===cue)).toBe(true);
 });
 
