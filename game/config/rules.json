@@ -313,11 +313,11 @@
         "recentPenalty": 1,
         "restById": {
           "guard_check": 14,
-          "settle_q": 21
+          "settle_q": 26
         }
       },
       "status": "확정",
-      "source": "사용자 확정 2026-12-18(DEC-179) — 주간 개편 뒤 1년 시뮬 180판 × 방식 셋에서 돈 · 사건 지표가 시험 기준 안(balance-plan §2.10). 사용자 2026-12-14 밸런스 결정 — perDay 4 → 3 · softPerDay 2 → 1. day-loop §1-5 양 조절(같은 종류는 묶음) — 하루 새 사건 최대 perDay, 가벼운(확률) 사건 최대 softPerDay, 같은 사건은 하루 sameIdPerDay번. 문턱 사건이 먼저, 같은 무리 안에서는 최근 recentDays일 안에 열린 횟수 n마다 가중치 1/(1+recentPenalty×n). 2026-12-11 밸런스 시뮬로 맞춤. restById(DEC-094, 2026-12-12) = 그 사건이 누구에게든 한 번 열리면 그룹 전체가 쉬는 날 수(멤버마다 cooldown과 따로, 미룬 급한 일이 커지는 것도 포함). 「일정 근거를 묻는 톡」(guard_check)은 가드 높은 멤버마다 6일 쿨다운이라 1년 50~70번 → 14일 쉼이면 판 하나 중앙 12~15번(최대 21). settle_q(정산 질문, 2026-12-12 손질 2) 21일: 멤버마다 쿨다운 10일이라 마이너스 멤버가 여럿이면 1년 약 21번(연습 위주 약 30번) → 21일 쉼이면 판 하나 중앙 8~10번(최대 11). 28일이면 6~7번, 14일이면 약 13번"
+      "source": "PR #289 정산 질문은 공백기에 최소 한 달 간격, 기본 간격 21일 → 26일. 사용자 확정 2026-12-18(DEC-179) — 주간 개편 뒤 1년 시뮬 180판 × 방식 셋에서 돈 · 사건 지표가 시험 기준 안(balance-plan §2.10). 사용자 2026-12-14 밸런스 결정 — perDay 4 → 3 · softPerDay 2 → 1. day-loop §1-5 양 조절(같은 종류는 묶음) — 하루 새 사건 최대 perDay, 가벼운(확률) 사건 최대 softPerDay, 같은 사건은 하루 sameIdPerDay번. 문턱 사건이 먼저, 같은 무리 안에서는 최근 recentDays일 안에 열린 횟수 n마다 가중치 1/(1+recentPenalty×n). 2026-12-11 밸런스 시뮬로 맞춤. restById(DEC-094, 2026-12-12) = 그 사건이 누구에게든 한 번 열리면 그룹 전체가 쉬는 날 수(멤버마다 cooldown과 따로, 미룬 급한 일이 커지는 것도 포함). 「일정 근거를 묻는 톡」(guard_check)은 가드 높은 멤버마다 6일 쿨다운이라 1년 50~70번 → 14일 쉼이면 판 하나 중앙 12~15번(최대 21). settle_q(정산 질문, 2026-12-12 손질 2) 21일: 멤버마다 쿨다운 10일이라 마이너스 멤버가 여럿이면 1년 약 21번(연습 위주 약 30번) → 21일 쉼이면 판 하나 중앙 8~10번(최대 11). 28일이면 6~7번, 14일이면 약 13번"
     }
   },
   "idol": {
@@ -1176,9 +1176,9 @@
       "source": "회사 월 기록은 최근 12달만 저장(저장 크기)"
     },
     "workIncome": {
-      "value": 0.35,
+      "value": 0.24,
       "status": "가안",
-      "source": "회사 돈 균형(2026-12-11). 업무 · 사건 · 공백기 행동이 버는 돈(분류 없는 + 잔고 변화, src/core/events.ts)에 곱함. 1이면 현장 위주 플레이가 데뷔 전에 4천만 넘게 모음(tests/year-sim.ts 시드 30 × 방식 셋: 데뷔 날 잔고 중앙 연습 75만 · 섞기 779만 · 현장 4,268만, 데뷔 1년 뒤 섞기 5,287만). 0.35로 섞기 데뷔 날 약 200만대 · 1년 뒤 약 2천만대로. 재는 법: YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false"
+      "source": "PR #289 공백기 주간표 통합 후 470일 잔고 조정(0.35 → 0.24). 아래는 종전 산정 근거. 회사 돈 균형(2026-12-11). 업무 · 사건 · 공백기 행동이 버는 돈(분류 없는 + 잔고 변화, src/core/events.ts)에 곱함. 1이면 현장 위주 플레이가 데뷔 전에 4천만 넘게 모음(tests/year-sim.ts 시드 30 × 방식 셋: 데뷔 날 잔고 중앙 연습 75만 · 섞기 779만 · 현장 4,268만, 데뷔 1년 뒤 섞기 5,287만). 0.35로 섞기 데뷔 날 약 200만대 · 1년 뒤 약 2천만대로. 재는 법: YEAR_SIM=30 npx vitest run tests/year-sim.print.test.ts --silent=false"
     },
     "coreFloor": {
       "value": {
@@ -1828,15 +1828,15 @@
         "rookieYears": 1,
         "spread": 0.12,
         "score": {
-          "nominee": 25,
-          "win": 45,
-          "perShow": 1,
-          "per1000Fans": 2,
-          "bestRankTop10": 5
+          "nominee": 23,
+          "win": 41,
+          "perShow": 0.9,
+          "per1000Fans": 1.8,
+          "bestRankTop10": 4.5
         }
       },
       "status": "가안",
-      "source": "08-spec/systems/con-05-activity.md §8 연말 시상식(큰 판정): 게임 해마다 day(yearDays 안) 밤에 시상식(data awards). 올해 활동 점수 = 1위 후보 주 × nominee + 1위 주 × win + 음방 출연 × perShow + 올해 늘어난 팬 1000명마다 per1000Fans + 순위 10위 안에 든 주 × bestRankTop10, × (1 ± spread) 주사위. 데뷔 첫 해(rookieYears)는 신인상 문턱(rookieNeed), 아니면 본상 문턱(mainNeed)"
+      "source": "PR #289 주간표 통합 후 연간 활동 점수 약 10% 조정. 신인상 문턱과 인기상 산식 유지. 08-spec/systems/con-05-activity.md §8 연말 시상식(큰 판정): 게임 해마다 day(yearDays 안) 밤에 시상식(data awards). 올해 활동 점수 = 1위 후보 주 × nominee + 1위 주 × win + 음방 출연 × perShow + 올해 늘어난 팬 1000명마다 per1000Fans + 순위 10위 안에 든 주 × bestRankTop10, × (1 ± spread) 주사위. 데뷔 첫 해(rookieYears)는 신인상 문턱(rookieNeed), 아니면 본상 문턱(mainNeed)"
     },
     "incidents": {
       "value": {

@@ -139,7 +139,9 @@ export function familyResting(st: GameState, def: IncidentDef): boolean {
 }
 /** 그룹 전체 쉼(DEC-094): rules incidents.restById의 사건은 누구에게든 한 번 열리면 그 날 수 동안 다시 안 열림(멤버마다 쿨다운과 따로). */
 export function idResting(st: GameState, id: string, R: Rules = RULES): boolean {
-  const rest = R.incidents.restById?.[id];
+  // 공백기에는 정산 질문 사이에 최소 한 달을 둔다. 개별 제한을 끈 설정은 그대로 둔다.
+  const base = R.incidents.restById?.[id];
+  const rest = id === 'settle_q' && st.mode === 'offseason' && base ? Math.max(base, R.idol.monthDays) : base;
   return !!rest && st.incidents.some((i) => i.id === id && i.day > st.day - rest);
 }
 /** 시기 · 대표 성향을 반영한 발생 조건(p만 바뀜). 안 열리면 null. */

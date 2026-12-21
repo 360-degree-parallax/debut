@@ -782,7 +782,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 알림 | `game.ts`: 날이 바뀌며 `mode`가 바뀌면 브리핑 한 줄(공백기 끝 / 공백기 시작) |
 | 저장 | `SAVE_VERSION` 18. 17 → 18 마이그레이션이 `week`를 버림 |
 | 설정 | `rules.offseason`은 `calendar`만 남음. 새 값 `chat.offseasonQuotaBonus` |
-| 돈 균형 | 470일 × 30시드 × 3전략에서 혼합 잔고 중앙값 4,432.7만 원, 현장 8,570.5만 원. 기존 상한 4,000만 · 8,000만 원 유지. 혼합 연말 수상률 90%와 연습 정산 질문 연환산 12.39회도 기존 범위를 넘는다. 조정 전 병합 보류. |
+| 돈 균형 | #289 · 470일 × 30시드 × 3전략. 혼합·현장 잔고 중앙값 39,699,991원·77,179,952원, 혼합 첫해 수상 15/30(50%), 연습 정산 질문 중앙값 13회(연 10.07회). 기존 잔고 상한 4,000만·8,000만 원, 수상률 50~80%, 질문 연 6~12회 유지. |
 
 ## 59. 공백기 멤버 프로듀싱 — `src/core/member-work.ts` · `data/member-work.json` (PR #238)
 공백기에 멤버가 먼저 연락해 자작곡 한 곡을 만든다. 기획 원문 [07-ideation/member-producing-offseason.md](../../07-ideation/member-producing-offseason.md), 값은 `rules.memberWork`(모두 가안), 시험 `tests/member-work.test.ts`.
