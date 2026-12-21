@@ -1,3 +1,4 @@
+import {posts,firstTeam} from './series';
 import {hashStr} from "./rng";
 import type {Rules} from "./config";
 import type {FeedPost,GameState} from './model';
@@ -123,7 +124,7 @@ function contact(s:GameState,id:string,at:number){
   if(state.private[id])return;
   const key='personal:'+id,room=story.member,day=Math.floor(at/1440);
   state.private[id]={day};
-  if(checks[id]){
+  if(postChecks[id]){
     s.inbox.push({id:key,day,minute:at%1440,from:room,to:'manager',channel:'mail',read:false,text:story.text});
     return;
   }
@@ -157,11 +158,61 @@ export function respond(s:GameState,id:string,index:number){
   }
 }
 export function reviewPersonal(s:GameState,R:Rules,id:string,approve:boolean,send:Publish){
-  const check=checks[id],msg=s.inbox.find(x=>x.id==='personal:'+id);
+  const check=postChecks[id],msg=s.inbox.find(x=>x.id==='personal:'+id);
   if(!pending(s,id)||!check||!msg||msg.day*1440+msg.minute>now(s)||approve&&!check[2])return;
   msg.read=true;
   s.feed!.personal!.private[id]!.answer=approve?1:0;
   if(approve)publish(s,id,now(s),send,R.feed.personal,check[3],check[2]);
+}
+
+
+// Keep this pool separate from the legacy ranking and its story priorities.
+export const postChecks:typeof checks={...checks};
+for(const p of posts){
+  stories[p.id]={member:p.member,category:'일상',text:p.text};
+  if(p.attachment)media[p.id]=p.attachment;
+  if(p.parent)parents[p.id]=p.parent;
+  prompts[p.id]=p.comments;
+  if(p.review.length)postChecks[p.id]=[p.review[0]!,p.review[1]!,p.attachment,p.text];
+}
+export function planExtra(s:GameState,state:PersonalState){
+  const debut=s.company.debutDay,a=s.activity;
+  if(debut==null||debut>s.day||!a||!firstTeam(s))return;
+  const day=s.day, start=day*1440;
+  const history=Object.entries(state.public).filter(([key])=>key.startsWith('PP80-'));
+  const recent=s.results.filter(x=>x.day>=day-2).map(x=>x.work?.task??'');
+  const stage=a.shows>0||recent.some(x=>x==='concert_door'||x==='fan_meeting');
+  const candidates=posts.filter(p=>{
+    if(state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id))return false;
+    if(p.parent){
+      const prev=state.public[p.parent],source=prev&&state.archive?.[prev.post];
+      if(!source||!prev||prev.at>=start||!source.lines.length||
+         (source.replyAt?.at(-1)??prev.at)>start)return false;
+    }
+    const k=p.id.slice(-3),n=Number(k.slice(1));
+    if(n>=13&&n<=16&&a.phase!=='gap')return false;
+    if(k==='T01'&&a.phase!=='gap')return false;
+    if(['S18','T19','D12','J11'].includes(k)&&!a.fansigns)return false;
+    if(['S09','S11','S12','T09','T10','T11','D09','D11','J09','J12'].includes(k)&&!stage)return false;
+    if(['S10','T12','D10'].includes(k)&&!s.albumShelf?.some(x=>x.kind!=='member'))return false;
+    if(['S01','S03','T05','T06','T07','D05','D08','J05','J08'].includes(k)&&!recent.some(t=>t.startsWith('train_')))return false;
+    if(['T08','D07','J07'].includes(k)&&!recent.some(t=>t==='song_rehearsal'||t.startsWith('train_')))return false;
+    const interval=p.parent?1:({T20:3,T01:6,T02:5,T03:10}[p.member]??5);
+    return !history.some(([key,h])=>stories[key]?.member===p.member&&day-Math.floor(h.at/1440)<interval);
+  });
+  const rank=(id:string)=>hashStr(s.feed!.salt+'|extra|'+day+'|'+id);
+  candidates.sort((x,y)=>Number(!!y.parent)-Number(!!x.parent)||rank(x.id)-rank(y.id));
+  const post=candidates.find(p=>p.review.length);
+  const direct=candidates.find(p=>!p.review.length);
+  const busy=Object.values(state.private).some(x=>x.day===day);
+  if(post&&!busy&&(day-debut)%2===0){
+    contact(s,post.id,now(s));
+  }else if(direct&&(direct.parent||(day-debut)%3===0)){
+    const k=direct.id.slice(-3);
+    const minute=k==='T20'?390:['D18','T03','J03','T13'].includes(k)?510:
+      ['S07','S16','S20','J04','J20','D02','T04'].includes(k)?1290:990;
+    state.queue.push({id:direct.id,at:start+minute});
+  }
 }
 
 const chained=new Set([...Object.values(immediate),'J41','T13','S29','S25','T33','J51','J59','J60']);
@@ -176,6 +227,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const recording=recent.includes('song_rehearsal');
   const policy=R.feed.personal;
   const eligible=(id:string)=>{
+    if(id.startsWith('PP80-'))return false;
     const parent=parents[id];
     if(posted[id]||state.private[id]||chained.has(id)||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
     switch(id){
@@ -228,7 +280,7 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
     remember(state,id,p);
     for(const [i,l] of prompts[id]!.entries())append(p,l,p.at+10+i*3);
   }
-  if(state.day!==s.day)plan(s,R,state);
+  if(state.day!==s.day){plan(s,R,state);planExtra(s,state);}
   while(state.queue.length){
     state.queue.sort((a,b)=>a.at-b.at);
     if(state.queue[0]!.at>until)break;
@@ -246,6 +298,6 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
       remember(state,id,send({at,personalId:id,kind:'official',author:'official',photo:null,text:'오늘 준희의 라이브는 밤 10시 30분에 시작합니다.',lines:[],signal:null}));
     }else if(id.startsWith('F'))fanQuote(s,id,at,send);
     else if(choices[id])contact(s,id,at);
-    else if(stories[id]&&!checks[id])publish(s,id,at,send,R.feed.personal);
+    else if(stories[id]&&!postChecks[id])publish(s,id,at,send,R.feed.personal);
   }
 }

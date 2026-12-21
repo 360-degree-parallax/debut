@@ -1,3 +1,4 @@
+import {SeriesDoor} from './Series';
 import { ChipBtn,ChoiceComposer } from './LinkReply';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
 import { firstNightContacts, nightFrame, nightCount, useLinkLines, weekendLines } from './first-night';
@@ -152,6 +153,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     <section class={`phone pane pane-chat chat${split ? ' lk-wide' : tab==='gallery' ? ' lk-album' : ''}${introSidebar?' lk-first-contact':''}`}>
       <div class="chat-top">
         <h2>LINK</h2>
+        {open&&tab!=='gallery'&&<SeriesDoor s={s} run={run} channel="L"/>}
         {tab!=='gallery' && <LinkTickets s={s}/>}
       </div>
       <LinkTabs s={s} tabProps={linkTabs.button} />

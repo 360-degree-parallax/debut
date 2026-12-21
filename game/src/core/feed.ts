@@ -867,7 +867,12 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const eligibleDrafts = owner && owner !== m.id
         ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
         : pool;
-      const item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
+      // Don't offer the same member's original or edited copy again within a week.
+      const recentCopy=new Set(fs.tasks.filter(t=>t.kind==='draft'&&!t.cutId&&t.member===m.id&&day-(t.day-1)<7)
+        .flatMap(t=>[D.drafts[t.item]?.text,D.drafts[t.item]?.fixed]).filter(Boolean));
+      const fresh=eligibleDrafts.filter(i=>!recentCopy.has(D.drafts[i]!.text)&&!recentCopy.has(D.drafts[i]!.fixed));
+      const candidates=fresh.length?fresh:eligibleDrafts;
+      const item = cut ? 0 : candidates[roll % candidates.length]!;
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',

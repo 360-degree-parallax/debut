@@ -1,0 +1,127 @@
+import type { GameState } from './model';
+import episodes from '../../data/series-154.json';
+import pulse from '../../data/series-80.json';
+
+export type Line = [string,string];
+export type Episode = {
+  id:string; title:string; gate:string; lines:Line[];
+  options:{label:string;lines:Line[]}[]; end:Line[];
+};
+export type Reading = {day:number; choice?:number; done?:boolean};
+export type SeriesState = Record<string,Reading>;
+export const scripts = episodes as Episode[];
+export const posts = pulse;
+export const groups:Record<string,string> = {
+  P:'PULSE · POST', A:'앨범 활동', L:'개인 LINK', H:'공백기', F:'팬덤',
+  E:'평가', R:'관계', G:'2년 차', C:'대표', Z:'2주년'
+};
+const team = ['T01','T02','T03','T20'];
+const people:Record<string,string> = {T01:'표승재',T02:'진태건',T03:'남도하',T20:'안준희'};
+export const allScripts:Episode[] = [...scripts,...posts.map((p):Episode=>({
+  id:p.id, title:people[p.member]+' · '+(p.review.length?'POST':'PULSE')+' '+p.id.slice(-2),
+  gate:p.gate, options:[], end:[],
+  lines:[...p.review.map((text,i):Line=>[i?'대조 자료':'검토 전',text]),
+    [people[p.member]!,p.text] as Line,...(p.attachment?[['첨부',p.attachment] as Line]:[]),
+    ...p.comments.map((c):Line=>c.includes('　')?[c.split('　')[0]!,c.split('　')[1]!]:['댓글',c])]
+}))];
+export const scriptById = new Map(allScripts.map(x=>[x.id,x]));
+export function seriesLines(e:Episode,choice?:number):Line[]{
+  const opt=choice==null?undefined:e.options[choice];
+  return opt?[...e.lines,['나',opt.label],...opt.lines,...e.end]:e.lines;
+}
+export function reportLabel(e:Episode,choice?:number,line?:number){
+  const branch=choice!=null&&e.options[choice]?' · 선택 '+(choice+1):'';
+  return '[콘텐츠 검수 · '+e.id+' · '+e.title+branch+(line?' · '+line+'행':'')+']';
+}
+export function firstTeam(s:GameState){
+  return s.members.length===4 && team.every(id=>s.members.some(m=>m.id===id));
+}
+function conditions(s:GameState){
+  const day=s.day, debut=s.company.debutDay, age=debut==null?-1:day-debut;
+  const act=s.activity, records=act?.records??[], recent=records.at(-1);
+  const live=act?.phase==='live', gap=age>=0&&act?.phase==='gap';
+  const fans=(live?act?.fansigns??0:0)+records.reduce((v,r)=>v+r.fansigns,0);
+  const shows=(live?act?.shows??0:0)+records.reduce((v,r)=>v+r.shows,0);
+  const albums=(s.albumShelf??[]).filter(x=>x.kind!=='member');
+  const album=albums.at(-1),previous=albums.at(-2);
+  const tests=(s.opening?.evals??[]).filter(x=>x.debut&&x.seen);
+  const failed=tests.filter(x=>!x.pass),test=failed.at(-1);
+  const done=(id:string)=>!!s.series?.[id]?.done;
+  const elapsed=(id:string)=>day-(s.series?.[id]?.day??day);
+  const work=(task:string)=>s.results.some(x=>x.work?.task===task);
+  const concert=work('concert_door')||work('fan_meeting');
+  const stage=concert||shows>0, shoot=work('field_shoot'), record=work('song_rehearsal');
+  const reports=s.reports?.filter(x=>x.closed)??[];
+  return (e:Episode)=>{
+    const id=e.id, n=Number(id.slice(1));
+    if(id.startsWith('Z')){
+      const b=s.oneSong;
+      if(!b?.done||!b.seat)return false;
+      return n===1||n===2&&b.venue==='small'||n===3&&b.venue==='large'||
+        n===4&&b.memory==='yes'||n===5&&b.memory==='no'||n===6&&b.memory==='unknown'||
+        n===7&&b.seat==='seat'||n===8&&b.seat==='wing';
+    }
+    if(id[0]==='E'){
+      if(!test)return false;
+      if(n===8)return age>=0&&debut!=null&&debut>=test.day;
+      if(age>=0)return false;
+      return [false, test.avg>=test.target&&test.stage?.pass===false&&s.firstWeek08?.decision==='posted',
+        test.avg<test.target&&test.stage?.pass===true,failed.length===1,
+        test.stage?.pass===false&&!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day),done('L02'),day>test.day,!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day)][n];
+    }
+    if(id==='L02')return day>=21;
+    if(id[0]==='R')return day>=10+(n-1)*5 && (n===2?stage:n===4?shoot:n===12?shows>0:true);
+    if(age<0)return false;
+    switch(id[0]){
+      case 'A':
+        if(n<=4)return [false,album?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',album?.theme==='편지',album?.theme==='우정'][n];
+        if(n<=8)return (record||!!album)&&(n===5?album?.sound==='댄스 팝':n===6?album?.sound==='팝록':true);
+        if(n<=16)return (shoot||!!album)&&(n!==9||albums.length>=2);
+        if(n<=20)return shows>0;
+        if(n<=24)return fans>0;
+        if(n<=28)return !!recent && [false,albums.length>=2&&shows>0,true,recent.opinion==='up',recent.opinion==='down'][n-24];
+        return gap&&!!recent;
+      case 'H':return gap&&age>=n*3&&(n!==3||reports.some(r=>r.sheets?.some(x=>x.member==='T02'&&x.done&&x.paid>0)));
+      case 'L':{
+        if(n===18)return done('L13')&&elapsed('L13')>=7;
+        if(n===3)return previous?.center==='T01'&&album?.center!=='T01'&&!!album?.center;
+        if([6,21].includes(n)&&!stage||n===15&&!fans||n===7&&!reports.length)return false;
+        const rel=s.rel.mgr[team[Math.floor((n-1)/6)]!]?.rapport??0;
+        return age>=((n-1)%6)*24+Math.floor((n-1)/6)*4 && (n===13?rel>=25:n%6!==0||rel>=40);
+      }
+      case 'F':
+        if(n%2===0&&(!done('F'+String(n-1).padStart(2,'0'))||elapsed('F'+String(n-1).padStart(2,'0'))<1))return false;
+        if(n<=2)return fans>=n;
+        if(n<=4)return stage;
+        if(n<=6||n===10)return shows>0;
+        if(n<=9)return age>=21;
+        if(n<=12)return age>=120;
+        if(n<=14)return age>=336;
+        return n===15?age>=644:!!s.oneSong?.done;
+      case 'G':return age>=336+((n-1)%4)*42+Math.floor((n-1)/4)*7 &&
+        (n===2?!!s.memberWorks||albums.length>1:n===13?record||!!album:true);
+      case 'C':return [false,true,s.company.balance<0,age>=42,age>=21,
+        s.albumShelf?.some(a=>a.kind==='member'),age>=56,
+        reports.filter(r=>r.book.end>r.book.start).length>=2,age>=644&&age<672][n];
+    }
+    return false;
+  };
+}
+export function libraryFor(s:GameState){
+  if(!firstTeam(s))return [];
+  const match=conditions(s);
+  return scripts.filter(e=>(e.id[0]!=='Z'&&s.series?.[e.id])||match(e));
+}
+// Snapshot optional unlocked scenes when active play advances, including short windows.
+export function retainSeries(s:GameState){
+  if(!firstTeam(s)||s.day<7)return;
+  for(const e of libraryFor(s)){
+    (s.series??={})[e.id]??={day:s.day};
+  }
+}
+export function readSeries(s:GameState,id:string,choice?:number){
+  const e=libraryFor(s).find(x=>x.id===id);
+  if(!e||s.series?.[id]?.done)return;
+  if(e.options.length&&(choice===undefined||!e.options[choice]))return;
+  (s.series??={})[id]={day:s.day,done:true,...(e.options.length?{choice}:{})};
+}
