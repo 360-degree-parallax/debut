@@ -87,7 +87,7 @@
 |---|---|---|---|---:|---|
 | 24 음원 운용 | ✓ 상황별 목록 | ✓ 반복 재생 정보 | ✓ 볼륨·페이드 설정 | 3/3 | [bgm.json](game/data/bgm.json) · [bgm.ts](game/src/ui/bgm.ts) |
 | 25 비공개 관리자 | ✓ 접수 목록·상세 | ✓ 상태 관리 | ✓ Access 접근 제한 구성 | 3/3 | [README.md](game/infra/feedback/admin/README.md) · [#278](https://github.com/360-degree-parallax/debut/pull/278) |
-| 26 출시 권리표 | ✓ 곡별 파일 목록 | ✓ 작곡·사용 샘플 출처 기재 | ? 곡별 사용 조건·출시 크레딧 대조 | 2/3 | [README.md](game/public/audio/README.md) · [검증](05-validation/production-1221/README.md) |
+| 26 출시 권리표 | ✓ 곡별 파일 목록 | ✓ 작곡·사용 샘플 출처 기재 | ? 곡별 사용 조건·출시 크레딧 대조 | 2/3 | [README.md](game/public/audio/README.md) · [검증](05-validation/production-1221/README.md) · [출시 후 점검](game/docs/audio-post-release.md) |
 | 27 음량 복귀 검수 | ✓ 통화 상황 분기 | ✓ 저장 볼륨 읽기 | ? 통화·VN·홈 실기기 음량 대조 | 2/3 | [bgm.ts](game/src/ui/bgm.ts) · [검증](05-validation/production-1221/README.md) |
 | 28 운영 이미지 검증 | ? 운영 DB·Worker 적용 이력 | ? 선택·미선택 제보 조회 증빙 | ? 외부 비인증 차단 결과 | 0/3 | [#281](https://github.com/360-degree-parallax/debut/pull/281) · [README.md](game/infra/feedback/admin/README.md) · [검증](05-validation/production-1221/README.md) |
 
@@ -123,7 +123,7 @@
 | <a id="area-6"></a>UX·정보 구조 | [화면 지도](game/docs/plans/user-flow.md)와 [화면 DB](01-database/screens.md) 연결 | 첫 주·본편 동일 과업의 탭 수, 되돌아간 위치, 저장 복귀 지점 비교. 마감 전 보류 원고를 다시 찾을 수 있어야 함 | 미배정 |
 | <a id="area-7"></a>BX·UI·모션 | [FANLIGHT / CLEAR](00-bible/04-ux-bx.md) 기준과 HOME·메뉴·평가 개편 확인 | HOME·주간표·VN·결산 4장면 비교 시트. 버튼 위계, 긴 이름과 대사, 연출 중 중복 입력과 건너뛰기 확인 | 미배정 |
 | <a id="area-8"></a>원화·도트·배경 | [ART](00-bible/05-art.md)와 [업무 배경 매핑](game/data/scene-map.json) 존재. B09 대본은 대기실 컷을 호출하며 B15는 원화 연동 보류 | 장면 ID별 승인본·실제 표시·저장 복귀·LINK 해금 대조표. B09는 이전 인계와 현행 지시가 달라 화면 확인 후 재제작 여부 결정 | 미배정 |
-| <a id="area-9"></a>사운드 | [개발 안내](game/README.md)에 상황별 BGM 전환과 음원 관리 방식 기재 | 홈 → 통화 → VN → 홈에서 곡 겹침·복귀 음량 확인. 사용 음원별 출처 및 출시 사용 범위 기록 | 미배정 |
+| <a id="area-9"></a>사운드 | [개발 안내](game/README.md)에 상황별 BGM 전환과 음원 관리 방식 기재 | 홈 → 통화 → VN → 홈에서 곡 겹침·복귀 음량 확인. 테마·징글 18개 출처, 기본 12곡 악기 배정과 출시 고지 확인 | [Codex #290](https://github.com/360-degree-parallax/debut/pull/290) |
 | <a id="area-10"></a>엔진·세이브 | [검사·빌드 명령](game/package.json)과 제보 통합 검사 기록 존재 | v16 → v17 초기 저장 비교 완료. 장기 저장으로 확대. 진행일, 잔액, 선택, 해금과 보상 횟수가 같아야 함 | 미배정 |
 | <a id="area-11"></a>플랫폼·운영 | 웹 시험판과 iPhone 홈 화면 실행 안내 존재. 제보 이미지 코드 병합 | 브라우저와 설치 실행에서 저장 이전·화면 회전·키보드 복귀 확인. 운영 제보 증빙은 하단 표에 연결 | 미배정 |
 | <a id="area-12"></a>BM·계정 | STORE 출석·상품 기준 존재. 실결제·계정 연동·구매 복원은 미확인 | 권한표 작성 완료. 로그인 전후와 재설치 때 소유권·잔여량·중복 지급을 대조 | 미배정 |
