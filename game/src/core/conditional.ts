@@ -32,6 +32,7 @@ export function eligibleStories(s:GameState){
   const age=ageOf(s);
   if(age<0||age>=672)return [];
   const {records,latest,live,gap,prep,show,signing,album,concert,trained}=context(s);
+
   const rapport=(i:number)=>s.rel.mgr[team[i]!]?.rapport??0;
   const finished=(i:number)=>s.memberWorks?.works.some(w=>w.member===team[i]&&w.stage==='done');
   const stage=show||concert;
@@ -82,7 +83,11 @@ export function eligibleStories(s:GameState){
         return [show,show,show,true,concert,signing][row];
       case 'H':
         if(n===1&&!s.team?.roles.T02?.leader)return false;
+        // Prefer the current outing over a backlog of missed holidays.
+        if(age-e.after>150)return false;
         if(n===13&&!spent(s,'L2-16'))return false;
+        if(n===14&&s.series?.['L2-20']?.choice!==0)return false;
+        if(n===15&&s.series?.['L2-20']?.choice!==1)return false;
         if(n===19&&!spent(s,'L2-06'))return false;
         return gap;
       case 'C':return [records.some(r=>r.gain.core>0||r.win),s.company.balance<0||latest?.opinion==='down',
@@ -106,12 +111,16 @@ export function nextStory(s:GameState,allowHome=true){
   const score=(e:typeof pack.episodes[number])=>{
     const k=e.id[0]!;
     if(k==='Z'){
-      const focus=Math.max(0,team.indexOf(s.albumShelf?.at(-1)?.center??'T01'));
+      const focus=(Math.max(0,team.indexOf(s.albumShelf?.at(-1)?.center??'T01'))+(s.series?.['L2-48']?.choice??0))%4;
       // The final four days allow two scenes. The family branch gets its payoff first.
       if(e.id==='Z2-16'||e.id==='Z2-12')return -3100;
       return -3000+(no(e.id)-1+4-focus)%4;
     }
     if(e.ref)return -2000+e.after;
+    if(k==='H'){
+      const member=team.indexOf(s.albumShelf?.at(-1)?.center??'T01');
+      return (groupDay[k]??-1000)-e.after/9+((no(e.id)+4-member)%4)*12;
+    }
     if(k==='A'){
       const center=team.indexOf(s.albumShelf?.at(-1)?.center??'T01');
       return (groupDay[k]??-1000)+((no(e.id)-1-center+4)%4)*18+e.after/10;

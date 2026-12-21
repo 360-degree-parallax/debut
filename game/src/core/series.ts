@@ -19,7 +19,14 @@ export const groups:Record<string,string> = {
 };
 const team = ['T01','T02','T03','T20'];
 const people:Record<string,string> = {T01:'표승재',T02:'진태건',T03:'남도하',T20:'안준희'};
-export const followScripts=extra.episodes as Episode[];
+function asLine(row:string[]):Line {
+  if(row.length!==2||!row[1]?.trim())throw new Error('Invalid conditional dialogue');
+  return [row[0]!,row[1]];
+}
+export const followScripts:Episode[]=extra.episodes.map(e=>({
+  ...e,lines:e.lines.map(asLine),end:e.end.map(asLine),
+  options:e.options.map(o=>({...o,lines:o.lines.map(asLine)})),
+}));
 export const allScripts:Episode[] = [...scripts,...followScripts,...[...posts,...followPosts].map((p):Episode=>({
   id:p.id, title:people[p.member]+' · '+(p.review.length?'POST':'PULSE')+' '+('title' in p?p.title:p.id.slice(-2)),
   gate:p.gate, options:[], end:[],
