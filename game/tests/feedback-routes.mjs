@@ -140,7 +140,7 @@ try {
     const sheet=p.locator('.feedback-sheet');
     await sheet.locator('.sr-pick').first().click();
     const library=p.locator('.sr-sheet');
-    assert.equal(await library.locator('.sr-items button').count(),234);
+    assert.equal(await library.locator('.sr-items button').count(),510);
     await library.locator('input').fill('L13');
     await library.locator('.sr-items button').filter({hasText:'스포일러'}).click();
     await library.locator('.sr-options button').nth(1).click();

@@ -317,6 +317,18 @@ for story in read('series-154'):
 for item in read('series-80'):
     sid=item['id']
     add('POST' if item['review'] else 'PULSE 대화','SERIES/'+sid,sid+' · '+item['text'].splitlines()[0],data('series-80'),core('personal-pulse'),item['gate'],'데뷔 후',[item['member']],refs=['SERIES/'+item['parent']] if item['parent'] else [])
+conditional=read('conditional-276')
+for story in conditional['episodes']+conditional['posts']:
+    sid=story['id']
+    part=sid[0]
+    if part=='P':
+        group='POST' if story['review'] else 'PULSE 대화'
+        cast=[story['member']]
+    else:
+        group='공연 준비' if part=='Z' else series_groups[part]
+        cast=[v for k,v in series_names.items() if k in dump(story)]
+    refs=['SERIES/'+story['ref']] if story.get('ref') else []
+    add(group,'SERIES/'+sid,story['title'],data('conditional-276'),core('conditional'),story['gate'],'데뷔 후',cast=cast,paths=options(story.get('options',[])),refs=refs,offset=story['after'])
 index={r['id']:r for r in rows}
 assert len(index)==len(rows)
 index['END/one-song']['refs']=['END/show']
@@ -364,7 +376,7 @@ for r in rows:
     if r['group']=='첫 주':r['route']='도입·첫 주'
     elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
     elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
-    elif r['group']=='공연 후일담':r['route']='결산·수상·졸업'
+    elif r['group'] in ['공연 후일담','공연 준비']:r['route']='결산·수상·졸업'
     elif r['group'] in ['공백기 생활','재평가','야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
     elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
     elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
