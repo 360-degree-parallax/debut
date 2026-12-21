@@ -117,13 +117,13 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   },[request]);
 
   // ── 화면 ② 제안 · 메일 상세 ──
-  const detail = (view:Exclude<View,{t:'list'}>,preview=false) => {
+  const detail = (view:Exclude<View,{t:'list'}>,preview=false,embedded=false) => {
     const row = rows.find((r) => r.id === view.id);
     const id = view.id;
     const w=question(s);
     if(id===questionId&&row&&w){
       const phase=planOf(s,w);
-      return <Shell preview={preview} title={row.title} onBack={toList} foot={
+      return <Shell embedded={embedded} preview={preview} title={row.title} onBack={toList} foot={
         phase==='draft'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'send'))}>요청 보내기</button>:
         phase==='declined'?<button class="po-btn main ph-post" onClick={()=>run(x=>workAction(x,'relay'))}>도하에게 현장 소개 맡기기</button>:undefined}>
         <section class="op-book"><article><small>남도하　/　촬영 질문지</small><h3>{workLine(s,w)}</h3>
@@ -138,9 +138,9 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     if (row?.state === 'need' && id.startsWith('rv:')) {
       return <WordReview s={s} run={run} uid={id.slice(3)} origin="POST" back={toList} />;
     }
-    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell preview={preview} onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
+    if (view.t === 'detail' && (!row || row.kind !== 'offer')) return <Shell embedded={embedded} preview={preview} onBack={toList} title={row?.title ?? ''}>{row ? <MailDetail run={run} s={s} row={row} item={item} /> : <p class="po-empty">{PT.detail.gone}</p>}</Shell>;
     const d = offerDetail(s, R, id, dn);
-    if (!d) return <Shell preview={preview} onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
+    if (!d) return <Shell embedded={embedded} preview={preview} onBack={toList} title=""><p class="po-empty">{PT.detail.gone}</p></Shell>;
     const open_ = d.state === 'need' || d.state === 'hold';
 
     if (view.t === 'detail') {
@@ -156,7 +156,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
         go({ t: 'confirm', id, mode: 'accept' });
       };
       return (
-        <Shell preview={preview} onBack={toList} title={wide?d.senderName+'　→　담당 매니저':PT.top.title}
+        <Shell embedded={embedded} preview={preview} onBack={toList} title={wide?d.senderName+'　→　담당 매니저':PT.top.title}
           foot={open_ ? (
             <div class="po-acts">
               <button type="button" class="po-btn main" disabled={plan?.state === 'blocked' || plan?.state === 'booked'} onClick={startAccept}>{PT.detail.accept}</button>
@@ -188,12 +188,12 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     // ── 화면 ③ 일정 조정 ──
     if (view.t === 'adjust') {
       const plan = planOffer(s, R, id);
-      if (plan.state !== 'ok' || !plan.conflict) return <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
+      if (plan.state !== 'ok' || !plan.conflict) return <Shell embedded={embedded} preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}><p class="po-empty">{plan.state === 'ok' ? PT.detail.answered : PT.detail.gone}</p></Shell>;
       const moves = plan.moves.filter((m) => m.jobIndex === (plan.overlap?.index ?? -1));
       const sel = pick && moves.find((m) => m.jobIndex === pick.jobIndex && m.day === pick.day) ? pick : null;
       const offerRow: TimeRow = { time: plan.overlap?.row.time ?? '', name: d.title, who: d.everyone ? PT.detail.everyone : d.who.join(' · '), minutes: d.minutes, tag: 'new' };
       return (
-        <Shell preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
+        <Shell embedded={embedded} preview={preview} onBack={() => go({ t: 'detail', id })} title={PT.adjust.title}
           foot={
             <div class="po-acts">
               {moves.length > 0 && <button type="button" class="po-btn main" disabled={!sel} onClick={() => go({ t: 'confirm', id, mode: 'accept' })}>{PT.adjust.go}</button>}
@@ -242,7 +242,7 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
     const heading = mode === 'accept' ? C.sheetTitle : mode === 'hold' ? C.holdTitle : C.declineTitle;
     const hist = done ? (offerDetail(s, R, id, dn)?.history ?? d.history) : d.history;
     return (
-      <Shell preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
+      <Shell embedded={embedded} preview={preview} onBack={done ? () => go({t:'detail',id}) : () => go(mode === 'accept' && planOffer(s, R, id).conflict ? { t: 'adjust', id } : { t: 'detail', id })} title={C.title}
         foot={done ? <div class="po-acts"><button type="button" class="po-btn" onClick={()=>go({t:'detail',id})}>원문 보기</button><button type="button" class="po-btn main" onClick={toList}>{C.toList}</button></div> : (
           <div class="po-acts">
             <button type="button" class="po-btn main" disabled={!!planErr} onClick={submit}>{mode === 'accept' ? C.confirm : C.send}</button>
@@ -340,17 +340,17 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
             <p class="po-due">{current.summary}</p>
             {plan&&<div>{photo&&<img src={photo.preview} alt={photo.alt}/>}{plan.original}</div>}
             <button class="po-btn main" onClick={()=>{expand(false);go({t:'detail',id:current.id});setReviewing(true)}}>원문 검수하기</button>
-          </article>:detail({t:'detail',id:current.id},view.t==='list')}
+          </article>:detail({t:'detail',id:current.id},view.t==='list',true)}
       </div>}
       </div>
     </section>
   );
 }
 
-function Shell({ preview,onBack, title, foot, children }: { preview?:boolean;onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
+function Shell({ embedded,preview,onBack, title, foot, children }: { embedded?:boolean;preview?:boolean;onBack: () => void; title: string; foot?: ComponentChildren; children: ComponentChildren }) {
   useBack('mail',preview?undefined:onBack);
   return (
-    <section class="pane pane-news post" data-post="screen">
+    <section class={embedded?'pane-news post':'pane pane-news post'} data-post="screen">
       <header class="po-bar">{!preview&&<Back onClick={onBack} label={PT.top.back} />}<b>{title}</b></header>
       <div class="po-scroll">{children}</div>
       {foot && <footer class="po-foot">{foot}</footer>}
