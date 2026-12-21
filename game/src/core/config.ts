@@ -56,7 +56,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; weeklyMultiplier?: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
@@ -235,7 +235,7 @@ export interface ActivityRules {
 }
 
 export interface NotebookRules {
-  skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 1,000점 기준)
+  skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;

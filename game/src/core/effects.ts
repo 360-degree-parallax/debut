@@ -130,7 +130,6 @@ export function buildEvent(
 
 /** 연습 성장: 기본 × 센스 × 포텐까지 남은 거리 × 의욕(manager-company §8-1). 매혹은 타고남 쪽(DEC-063 · 074) 계수. */
 import {practiceMult} from './company-growth';
-export const weeklyGrowth=(s:GameState,R:Rules)=>s.opening?.flow==="fixed4"&&s.day>=7?(R.growth.weeklyMultiplier??1):1;
 export function growthAmount(st: GameState, memberId: string, skill: SkillId, slots: number, R: Rules, field = false): number {
   const m = st.members.find((x) => x.id === memberId);
   if (!m) return 0;
@@ -144,5 +143,5 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const prep = G.prepWeekday && prepSeason(st) ? G.prepWeekday : 1; // 데뷔 준비 주간: 주말 휴무만큼 평일 성장 보전
   const career = st.company.debutDay != null && st.day >= st.company.debutDay && st.day - st.company.debutDay < gameYearDays(R) &&
     (skill === 'vocal' || skill === 'dance' || skill === 'rap') ? G.firstCareerYear ?? 1 : 1;
-  return (field ? 1 : practiceMult(st)) * career * weeklyGrowth(st,R) * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
+  return (field ? 1 : practiceMult(st)) * career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
 }

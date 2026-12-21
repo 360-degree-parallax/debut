@@ -1,6 +1,6 @@
 // 실력 → 등급 글자. 화면 없는 순수 함수.
-// 실력 등급(수첩 · 연습 결과): 표시 점수(1,000점, 내부 실력 × pointScale)를 반올림한 값으로 가름(DEC-108, 2026-12-14 9단).
-// 반올림한 표시 점수로 가르므로 650으로 보이면 늘 A — 경계에서 점수와 등급이 어긋나지 않음. 경계 = config notebook.skillGrade.
+// 실력 등급(수첩 · 연습 결과): 표시 점수(10,000점, 내부 실력 × pointScale)를 반올림한 값으로 가름(DEC-108, 2026-12-14 9단).
+// 반올림한 표시 점수로 가르므로 6500으로 보이면 늘 A — 경계에서 점수와 등급이 어긋나지 않음. 경계 = config notebook.skillGrade.
 export const SKILL_GRADES = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'] as const;
 export type SkillGradeLetter = (typeof SKILL_GRADES)[number];
 export type SkillGradeFloors = Record<SkillGradeLetter, number>;

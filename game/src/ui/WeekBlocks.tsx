@@ -143,7 +143,7 @@ function FocusEditor({s,initial,back,save}:{s:GameState;initial:Record<string,Fo
     <div class="wb-cols">{s.members.map(m=><section key={m.id} class="wb-col">
       <div class="wb-face" style={{'--wb-art':art('roster/pixel/portrait/'+m.id+'.webp')}}><b>{m.name}</b><small>{FOCUS_LABEL[draft[m.id]!]} 연습</small></div>
       {FOCI.map(f=>{const v=points(m.skills[FOCUS_SKILL[f]],R);return <button key={f} role="radio" aria-checked={draft[m.id]===f} onClick={()=>set({...draft,[m.id]:f})}>
-        <i aria-hidden="true">{draft[m.id]===f?'✓':''}</i><b>{FOCUS_LABEL[f]}</b><span class="wb-bar"><span style={{width:Math.min(100,v/10)+'%'}}/></span><span class="fl-time">{v}</span></button>})}
+        <i aria-hidden="true">{draft[m.id]===f?'✓':''}</i><b>{FOCUS_LABEL[f]}</b><span class="wb-bar"><span style={{width:Math.min(100,v/100)+'%'}}/></span><span class="fl-time">{v}</span></button>})}
     </section>)}</div>
     {error&&<p class="wb-error" role="alert">{error}</p>}
   </div>;

@@ -10,10 +10,10 @@ import { TEST_FIXTURE as F } from '../src/core/config';
 const FL = R.notebook.skillGrade;
 const SC = R.studio.pointScale;
 
-describe('실력 등급 9단(표시 1,000점)', () => {
+describe('실력 등급 9단(표시 10,000점)', () => {
   it('경계는 사용자 확정 값', () => {
-    expect(FL).toEqual({ F: 0, E: 100, D: 200, C: 350, B: 500, A: 650, S: 800, SS: 900, SSS: 1000 });
-    expect(SKILL_GRADES.map((g) => FL[g])).toEqual([0, 100, 200, 350, 500, 650, 800, 900, 1000]);
+    expect(FL).toEqual({ F: 0, E: 1000, D: 2000, C: 3500, B: 5000, A: 6500, S: 8000, SS: 9000, SSS: 10000 });
+    expect(SKILL_GRADES.map((g) => FL[g])).toEqual([0, 1000, 2000, 3500, 5000, 6500, 8000, 9000, 10000]);
   });
   it('경계 점수가 그 등급, 1점 아래는 바로 아래 등급', () => {
     SKILL_GRADES.forEach((g, i) => {
@@ -27,12 +27,12 @@ describe('실력 등급 9단(표시 1,000점)', () => {
     for (const g of SKILL_GRADES.slice(1)) {
       const edge = FL[g] / SC;
       expect(skillGrade(edge, FL, SC)).toBe(g);
-      expect(skillGrade(edge - 0.04, FL, SC)).toBe(g); // 64.96 → 650점으로 보임
-      expect(points(edge - 0.04, R)).toBe(FL[g]);
-      expect(skillGrade(edge - 0.06, FL, SC)).not.toBe(g); // 64.94 → 649점으로 보임
-      expect(points(edge - 0.06, R)).toBe(FL[g] - 1);
+      expect(skillGrade(edge - 0.004, FL, SC)).toBe(g); // 64.996 → 650점으로 보임
+      expect(points(edge - 0.004, R)).toBe(FL[g]);
+      expect(skillGrade(edge - 0.006, FL, SC)).not.toBe(g); // 64.994 → 649점으로 보임
+      expect(points(edge - 0.006, R)).toBe(FL[g] - 1);
     }
-    expect(skillGrade(99.96, FL, SC)).toBe('SSS');
+    expect(skillGrade(99.996, FL, SC)).toBe('SSS');
     expect(skillGrade(100, FL, SC)).toBe('SSS');
   });
   it('어느 값에서도 보이는 점수와 등급이 같은 칸', () => {
@@ -59,49 +59,49 @@ describe('팀 등급(비율, 실력 등급과 별개)', () => {
 });
 
 describe('첫 주 성장 배율', () => {
-  it('고정 4인은 첫 주 보정 후 2주차부터 주간 성장 배율 적용', () => {
+  it('내부 날 0~6만 growth.firstWeek.factor를 곱하고 7일째부터는 1', () => {
     const st = newOpeningGame(5, R, F, 'fixed4');
     finishPrologue(st, 'x', 'f', 'nerve', R, F);
     const f = R.growth.firstWeek!;
     st.day = 0; const a = growthAmount(st, 'T01', 'vocal', 1, R);
     st.day = f.days - 1; expect(growthAmount(st, 'T01', 'vocal', 1, R)).toBeCloseTo(a, 10);
     st.day = f.days; const b = growthAmount(st, 'T01', 'vocal', 1, R);
-    expect(a / b).toBeCloseTo(f.factor / (R.growth.weeklyMultiplier ?? 1), 10);
+    expect(a / b).toBeCloseTo(f.factor, 10);
   });
 });
 
 describe('고정 4인 시작 실력(opening.fixed4Start)', () => {
-  const bands = { weak: [30, 80], lacking: [80, 150], avg: [150, 230], strong: [250, 350], sign: [400, 450] } as const;
+  const bands = { weak: [300, 800], lacking: [800, 1500], avg: [1500, 2300], strong: [2500, 3500], sign: [4000, 4500] } as const;
   const vals = Object.entries(R.opening.fixed4Start).flatMap(([id, row]) => SKILLS.map((k) => ({ id, k, p: points(row[k]!, R) })));
   it('네 명 × 7개 = 28개', () => {
     expect(Object.keys(R.opening.fixed4Start)).toEqual(['T01', 'T02', 'T03', 'T20']);
     expect(vals).toHaveLength(28);
   });
-  it('모두 약점 ~ 대표 강점 띠(30~450) 안, 띠 사이 빈 값(230~250 · 350~400)은 없음', () => {
+  it('모두 약점 ~ 대표 강점 띠(300~4500) 안, 띠 사이 빈 값(2300~2500 · 3500~4000)은 없음', () => {
     for (const v of vals) {
-      expect(v.p, `${v.id} ${v.k}`).toBeGreaterThanOrEqual(30);
-      expect(v.p, `${v.id} ${v.k}`).toBeLessThanOrEqual(450);
-      expect(v.p > 230 && v.p < 250, `${v.id} ${v.k} ${v.p}`).toBe(false);
-      expect(v.p > 350 && v.p < 400, `${v.id} ${v.k} ${v.p}`).toBe(false);
+      expect(v.p, `${v.id} ${v.k}`).toBeGreaterThanOrEqual(300);
+      expect(v.p, `${v.id} ${v.k}`).toBeLessThanOrEqual(4500);
+      expect(v.p > 2300 && v.p < 2500, `${v.id} ${v.k} ${v.p}`).toBe(false);
+      expect(v.p > 3500 && v.p < 4000, `${v.id} ${v.k} ${v.p}`).toBe(false);
     }
   });
   it('띠마다 하나 이상 있고 대부분이 D 이하(내려간 척도)', () => {
     const inBand = ([a, b]: readonly [number, number]) => vals.filter((v) => v.p >= a && v.p <= b).length;
     for (const b of Object.values(bands)) expect(inBand(b)).toBeGreaterThan(0);
     const sorted = vals.map((v) => v.p).sort((a, b) => a - b);
-    expect(sorted[13]!).toBeLessThanOrEqual(200); // 중앙값 D 이하
-    expect(sorted[13]!).toBeGreaterThanOrEqual(150);
+    expect(sorted[13]!).toBeLessThanOrEqual(2000); // 중앙값 D 이하
+    expect(sorted[13]!).toBeGreaterThanOrEqual(1500);
   });
   it('시그니처: 진태건 댄스 · 남도하 매혹 · 안준희 래핑이 각자 가장 높은 값(대표 강점 띠), 래핑은 나머지 둘이 약함', () => {
     const S = R.opening.fixed4Start;
     const top = (id: string) => Object.entries(S[id]!).sort((a, b) => b[1] - a[1])[0]![0];
-    expect(points(S.T02!.dance!, R)).toBeGreaterThanOrEqual(400);
-    expect(points(S.T03!.allure!, R)).toBeGreaterThanOrEqual(400);
-    expect(points(S.T20!.rap!, R)).toBeGreaterThanOrEqual(400);
-    expect(points(S.T20!.rap!, R)).toBeLessThanOrEqual(420);
+    expect(points(S.T02!.dance!, R)).toBeGreaterThanOrEqual(4000);
+    expect(points(S.T03!.allure!, R)).toBeGreaterThanOrEqual(4000);
+    expect(points(S.T20!.rap!, R)).toBeGreaterThanOrEqual(4000);
+    expect(points(S.T20!.rap!, R)).toBeLessThanOrEqual(4200);
     expect([top('T02'), top('T03'), top('T20')]).toEqual(['dance', 'allure', 'rap']);
-    for (const id of ['T01', 'T02', 'T03']) expect(points(S[id]!.rap!, R)).toBeLessThanOrEqual(100);
-    expect(vals.filter((v) => v.p >= 400)).toHaveLength(3);
+    for (const id of ['T01', 'T02', 'T03']) expect(points(S[id]!.rap!, R)).toBeLessThanOrEqual(1000);
+    expect(vals.filter((v) => v.p >= 4000)).toHaveLength(3);
   });
   it('시작 값이 포텐 천장에 막히지 않음(새 저장 시드 여러 개) · 안준희 래핑 천장은 시작 값보다 높음', () => {
     for (let seed = 1; seed <= 30; seed++) {

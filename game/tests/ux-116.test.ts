@@ -12,7 +12,7 @@ import {growth,recordGrowth,trainingChoices} from '../src/core/team-growth';
 it('마감 시점 차이만 표시하고 누락된 주를 만들지 않는다',()=>{
  const s=setup(13),m=s.members[0]!;
  recordGrowth(s);s.day++;m.skills.vocal+=2;
- expect(growth(s,m.id,'vocal',R)).toEqual([20,null,null,null]);
+ expect(growth(s,m.id,'vocal',R)).toEqual([200,null,null,null]);
 });
 it('주간표에서 멤버와 실력을 선택해도 확정 전에는 저장하지 않는다',()=>{
  const s=setup(21),id=s.members[0]!.id,old=JSON.stringify(s);

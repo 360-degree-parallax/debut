@@ -1,4 +1,3 @@
-import {weeklyGrowth} from '../core/effects';
 import { CurrentWork, FocusChoice, WeekSheet, WeekStrip } from './WeeklyFlow';
 import { focusPrompt, rememberShoot, scheduleFocus } from '../core/week-choice';
 import { weekReview } from '../core/week-review';
@@ -16,7 +15,7 @@ import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
-import { displayChange } from '../core/points';
+import { displayChange, points } from '../core/points';
 import { StudioCall, StudioScene, StudioLog } from './Studio';
 import { HandHome, StudioHome } from './HomeStudio';
 import { slotsFromPlans } from './home-view';
@@ -148,8 +147,8 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
       </div>
       <ul class="peek-skills">
         {memberSkills(s, id, R).map((k) => (
-          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={k.v} /></em></span>
-            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${k.gain}` : ''}</small></li>
+          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={points(k.v,R)} /></em></span>
+            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${points(k.gain,R)}` : ''}</small></li>
         ))}
       </ul>
       <Choices list={[{ key: 'back', kind: 'back', label: '돌아가기', on: onBack }]} />
@@ -589,7 +588,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         return {
           uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
           cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
-          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line,weeklyGrowth(s,R)), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
+          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
         };
       });
       extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });

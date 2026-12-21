@@ -109,9 +109,9 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
     return <div class="grow-line" key={v.axis}>
      <div><b>{SKILL_LABEL[v.axis]}　{original.grade}{final&&original.grade!==grade.grade&&' → '+grade.grade}</b>
       <span>{v.start??'—'} → <strong>{final?v.now:span(v.min,v.max)}</strong></span></div>
-     <div class="grow-bar"><i style={{width:Math.max(0,Math.min(100,Math.min(from,to)/10))+'%'}}/><b style={{width:Math.max(0,(final?to:v.min)-from)/10+'%'}}/>
-      {!final&&<em style={{width:(v.max-v.min)/10+'%'}}/>}
-      {grade.next&&<u style={{left:grade.end/10+'%'}}/>}</div>
+     <div class="grow-bar"><i style={{width:Math.max(0,Math.min(100,Math.min(from,to)/100))+'%'}}/><b style={{width:Math.max(0,(final?to:v.min)-from)/100+'%'}}/>
+      {!final&&<em style={{width:(v.max-v.min)/100+'%'}}/>}
+      {grade.next&&<u style={{left:grade.end/100+'%'}}/>}</div>
      <small>{!grade.next?'최고 등급':to>=grade.end?grade.next+' 진입 가능':grade.next+'까지 '+(grade.end-(final?v.now:from))+'점'}{final&&v.start!=null?'　'+signed(v.now-from)+'점':''}</small>
     </div>;
    })}

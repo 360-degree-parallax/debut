@@ -348,6 +348,6 @@ describe('평가일', () => {
     const st = fresh();
     for (let d = 0; d < F.checkpoint.day; d++) endDay(st, R, F);
     expect(st.checkpoint.done).toBe(true);
-    expect(st.checkpoint.result).toContain(String(Math.round(skillAverage(st)*10)));
+    expect(st.checkpoint.result).toContain(String(Math.round(skillAverage(st)*100)));
   });
 });

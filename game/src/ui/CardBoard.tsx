@@ -1,4 +1,3 @@
-import {weeklyGrowth} from '../core/effects';
 // DEC-120 ① ~ ⑥ 카드 판: 2×2 큰 카드 · 옆으로 넘기는 면 · 종류 색 · 익숙함(점 + 한마디 + 바램) · 조합 배지 · 주간 요청 띠.
 // 엔진은 core/raising.ts · core/cardboard.ts(순수). 화면은 받은 값만 그림. 숨김 값 · 성공 확률 숫자는 안 냄(감 막대 + 한마디만).
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -168,7 +167,7 @@ export function CardBoard({ s, rows, sel, setSel, filterKey, am, run }: { s: Gam
               const bk = boardKind(r.kind, r.catId);
               const fam = taskFamiliarity(s, r.task, r.members, R, r.approach);
               const lv = fam?.level ?? 0;
-              const gain = bigGain(r.pv, R, { skill: H.line.skill }, FX_NAMES,weeklyGrowth(s,R));
+              const gain = bigGain(r.pv, R, { skill: H.line.skill }, FX_NAMES);
               const mark = tutCardMark(s, R, r.task, r.uid); // 첫 주 대본: 「준희가 먼저 세기로 한 부분」(약속을 이행하기 전)
               const combo = am ? comboPreview(s, am.approach ? { task: am.task, approach: am.approach } : am.task, { task: r.task, approach: r.approach }, R) : null;
               const pin = cardAsks(asks, kinds, r.task, r.approach, r.members.length ? r.members : s.members.map((m) => m.id)).length > 0;

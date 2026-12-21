@@ -784,15 +784,15 @@ export function buildWeekReport(st: GameState, R: Rules): WeekReport | null {
   return o.weekReport;
 }
 
-/** 셀렉 때 적어 둔 기준 → 지금 공개 실력. 기준이 없으면 null(옛 저장 — 지금 값으로 지어내지 않음). 0.05 미만 변화는 뺌. */
+/** 셀렉 때 적어 둔 기준 → 지금 공개 실력. 기준이 없으면 null(옛 저장 — 지금 값으로 지어내지 않음). 표시 1점 미만 변화는 뺌. */
 export function weekGrowth(st: GameState, top = 3): WeekGrowth[] | null {
   const base = st.opening?.baseline;
   if (!base) return null;
   return st.members.filter((m) => base.skills[m.id]).map((m) => {
     const b = base.skills[m.id]!;
     const items = SKILLS
-      .map((k) => ({ skill: k, before: Math.round(b[k] * 10) / 10, after: Math.round(m.skills[k] * 10) / 10 }))
-      .filter((x) => Math.abs(x.after - x.before) >= 0.05)
+      .map((k) => ({ skill: k, before: Math.round(b[k] * 100) / 100, after: Math.round(m.skills[k] * 100) / 100 }))
+      .filter((x) => x.after !== x.before)
       .sort((x, y) => (y.after - y.before) - (x.after - x.before) || SKILLS.indexOf(x.skill) - SKILLS.indexOf(y.skill))
       .slice(0, top);
     return { member: m.id, items };
@@ -840,7 +840,7 @@ export function weekReportText(st: GameState, rep: WeekReport, R: Rules): WeekRe
     growth: rep.growth
       ? rep.growth.map((g) => ({
           name: nameOf(g.member),
-          items: g.items.map((x) => ({ label: SKILL_LABEL[x.skill], before: x.before, after: x.after, by: Math.round((x.after - x.before) * 10) / 10 })),
+          items: g.items.map((x) => ({ label: SKILL_LABEL[x.skill], before: x.before, after: x.after, by: Math.round((x.after - x.before) * 100) / 100 })),
         })).filter((g) => g.name)
       : null,
     goal,

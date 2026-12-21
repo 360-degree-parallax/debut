@@ -132,7 +132,7 @@ export function StudioCall({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string
 function Growth({s,w}:{s:GameState;w:StudioState}){
   if(!w.baseline||!w.receipts.length)return null;
   const labels={vocal:'보컬',dance:'안무',rap:'랩'};
-  return <section class="st-growth"><b>이번 주 실력 변화</b><small>첫 일정부터 지금까지 · 실력 1,000점 만점</small>
+  return <section class="st-growth"><b>이번 주 실력 변화</b><small>첫 일정부터 지금까지 · 실력 10,000점 만점</small>
     {s.members.map(m=>{
       const start=w.baseline?.[m.id];if(!start)return null;
       const changes=(Object.keys(labels) as (keyof typeof labels)[]).map(k=>({k,v:gain(start[k],m.skills[k], R)})).filter(x=>x.v!==0);
