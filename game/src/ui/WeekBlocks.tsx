@@ -11,6 +11,7 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {points} from '../core/points';
 import './week-blocks.css';
+import {incidentDef,nowAbs} from '../core/incidents';
 import {MemberWeek} from './MemberWeek';
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
@@ -34,6 +35,8 @@ export interface WeekBlocksProps{
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
+  const [placed,setPlaced]=useState(-1);
+  const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
   const [weekendDay,openWeekend]=useState<number|null>(null);
   const [focusEdit,editFocus]=useState(false);
@@ -42,7 +45,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const focus=practiceFocus(s,R);
   if(focusEdit)return <FocusEditor s={s} initial={focus} back={()=>editFocus(false)} save={f=>{const e=p.saveFocus(f);if(!e)editFocus(false);return e}}/>;
   if(block>=0)return <BlockPicker s={s} w={w} b={block} focus={focus} back={()=>openBlock(-1)} openFocus={()=>editFocus(true)}
-    assign={id=>{const r=assignBlock(s,w,R,block,id);if(r.error)return r.error;put(r.next);openBlock(-1);return ''}}/>;
+    assign={id=>{const r=assignBlock(s,w,R,block,id);if(r.error)return r.error;setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
   const we=p.weekend,slot=we?.slots.find(x=>x.day===weekendDay);
   if(we&&slot)return <WeekendPicker slot={slot} options={we.options(slot.day)} plan={id=>we.plan(slot.day,id)} back={()=>openWeekend(null)}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
@@ -53,15 +56,25 @@ export function WeekBlocks(p:WeekBlocksProps){
   const fill=()=>{
     let next=w;
     for(const v of fillable){const r=assignBlock(s,next,R,v.index,v.act);if(r.error){setError(v.label+' · '+r.error);return}next=r.next}
-    setError('');put(next);
+    setError('');setPlaced(-2);put(next);
   };
   return <div class="wb wb-overview">
     <header class="wb-head">
       <h2><span aria-hidden="true">▦</span> 주간 일정 <small class="fl-time">WEEK {String(w.week+1).padStart(2,'0')}</small></h2>
       <button class="wb-ghost" onClick={()=>editFocus(true)}>개인 연습 설정</button>
+      {incidents.length>0&&<>
+        <button class="wb-event" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>⚡ 돌발 {incidents.length}</button>
+        <dialog class="wb-events" aria-label="진행 중인 돌발 이벤트">
+          <form method="dialog"><b>진행 중인 돌발 이벤트</b><button autoFocus>닫기</button></form>
+          {incidents.map(i=><article key={i.uid}>
+            <strong>{incidentDef(i.id)?.title??'돌발 이벤트'}</strong>
+            <p>{s.members.filter(m=>i.members.includes(m.id)).map(m=>m.name).join(' · ')||'팀 전체'}　·　{Math.ceil(i.deadline-nowAbs(s))}분 남음</p>
+          </article>)}
+        </dialog>
+      </>}
       {p.notice&&<p class="wb-notice">{p.notice}</p>}
     </header>
-    <MemberWeek s={s} w={w} run={p.run} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
+    <MemberWeek placed={placed} s={s} w={w} run={p.run} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
     <div class="mw-tools">
     {views.map(v=><button class="wb-card mw-edit" key={v.index} data-block={v.index} disabled={v.past||v.fixed}
       onClick={()=>{setError('');openBlock(v.index)}}>{v.label}　{actOf(v.act)?.name??(v.job?'기존 일정':'일정 추가')}{v.past?' · 완료':v.fixed?' · 고정':''}{!!v.empty&&!!v.job&&<small> · 빈칸 {v.empty}칸</small>}</button>)}
@@ -98,7 +111,7 @@ function BlockPicker({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioSt
   const pick=options.find(o=>o.act.id===chosen)??options[0]!;
   const rows=options.filter(o=>o.act.cat===cat);
   return <div class="wb wb-pick">
-    <section class="wb-art" style={{'--wb-art':art(pick.act.art)}}>
+    <section class="wb-art" key={pick.act.id} style={{'--wb-art':art(pick.act.art)}}>
       <header><button class="wb-back" aria-label="주간 일정" onClick={back}>←</button><b>주간 일정</b><span class="fl-time">{w.week+1}주차　{BLOCKS[b]!.label}</span></header>
       <div class="wb-desc"><small>✧ 그룹 일정 / {BLOCK_CATS[pick.act.cat]}</small><h2>{pick.act.name}</h2>
         <p>{R.weekBlocks.text.desc[pick.act.id]??''}</p>

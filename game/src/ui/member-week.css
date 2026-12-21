@@ -146,3 +146,25 @@
  .wrap.app .studio .wb.wb-overview .mw-after .mw-time{padding:3px 5px;margin:2px 0}
  .wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{padding-top:3px}
 }
+
+/* POST ticket and week feedback */
+.wb .mw .mw-letter{
+ background:repeating-linear-gradient(125deg,transparent 0 8px,#ffffff09 8px 9px),linear-gradient(120deg,#123994,#2357da);
+ color:white;border:0;border-radius:14px
+}
+.wb .mw .mw-letter :is(b,h3,p,small,strong){color:white}
+.wb .mw .mw-letter b{display:block;border-bottom:1px dashed #ffffff85;padding-bottom:4px}
+.wb .mw .mw-letter small{display:block;background:#ffffffed;color:#143993;border-radius:6px;padding:4px 6px}
+.wb .wb-head button.wb-event{background:#ffebc2;color:#743904;border:1px solid #efbd65;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.wb dialog.wb-events{width:min(420px,80vw);max-height:78dvh;overflow:auto;margin:auto;border:none;border-radius:18px;background:white;color:#201b3b;padding:18px}
+.wb-events::backdrop{background:#120d375c}
+.wb-events form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wb-events article{padding-top:12px;border-top:1px solid #e1e2ed;margin-top:12px}
+.wb-events p{margin:5px 0}
+.wb-events button{background:#eae5ff;color:#4823a9;padding:9px 18px;border-radius:10px}
+@keyframes debut-week-art{from{opacity:.68;transform:translateX(-5px)}to{opacity:1;transform:none}}
+@keyframes debut-week-score{0%{transform:translateY(5px);opacity:.55}50%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .wb.wb-pick .wb-art,.wb .mw-feature,.wb .mw-letter{animation:debut-week-art .22s ease-out}
+ .wb .mw-table [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
+}

@@ -15,7 +15,7 @@ import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
 import './member-week.css';
 
-type Props={s:GameState;w:StudioState;run?:(f:(x:GameState)=>void)=>void;pick:(b:number)=>void};
+type Props={placed:number;s:GameState;w:StudioState;run?:(f:(x:GameState)=>void)=>void;pick:(b:number)=>void};
 const days='월화수목금토일';
 
 function growth(s:GameState,j:Job,id:string){
@@ -34,7 +34,7 @@ function benefits(s:GameState,j:Job){
   const {gain,cost}=effectOf(s,R,j);
   return [gains.length?'성공 시 기본 점수 '+gains.join(' · '):gain,cost].filter(Boolean).join(' / ');
 }
-export function MemberWeek({s,w,run,pick}:Props){
+export function MemberWeek({s,w,run,pick,placed}:Props){
   const dayLabel=(d:number)=>days[weekday(d,calOf(s,F))]+'요일';
   const [view,setView]=useState<{key:string;id:string}>();
   const [selected,select]=useState<{day:number;member:string}>();
@@ -71,7 +71,7 @@ export function MemberWeek({s,w,run,pick}:Props){
       });
     }
     return <div class="mw">{nav}<div class="mw-grid">
-      <div class="mw-letter"><b>POST　/　{offer.senderName}</b><h3>{offer.title}</h3>
+      <div class="mw-letter" key={uid}><b>POST　/　{offer.senderName}</b><h3>{offer.title}</h3>
         <strong>{offer.who.join(' · ')}{offer.task==='field_escort'?' + 매니저':''}　{offer.minutes}분</strong>
         <p>{offer.reason}</p><small>{offer.deadlineText}　{offer.settle?.net?.text??offer.settle?.note}</small>
         {offer.job&&<p>{benefits(s,offer.job)}</p>}
@@ -130,7 +130,7 @@ export function MemberWeek({s,w,run,pick}:Props){
   const job=own.find(j=>j.card)??own[0]??(selected?undefined:focus.jobs.find(j=>j.card)??focus.jobs[0]);
   const picture=artOf(job)??actOf(actFor(s,R,job))?.art??'studio/day.webp';
   return <div class="mw">{nav}{status}<div class="mw-grid">
-    <div class="mw-feature" style={{backgroundImage:'linear-gradient(transparent,#17102ae8),url("'+portraitUrl(picture)+'")'}}>
+    <div class="mw-feature" key={picture} style={{backgroundImage:'linear-gradient(transparent,#17102ae8),url("'+portraitUrl(picture)+'")'}}>
       <b>{dayLabel(w.week*7+focus.day)} {job?.card?' · POST':''}</b>
       <div><h3>{job?jobName(job):selected&&focus.jobs.length?'참여 일정 없음':'일정 추가'}</h3>
       {s.members.filter(m=>job?.task==='train_solo'?job.members.includes(m.id):blockPeople(s,job).includes(m.id)).map(m=>m.name).join(' · ')}{job?.task==='field_escort'?' + 매니저':''}
@@ -146,10 +146,10 @@ export function MemberWeek({s,w,run,pick}:Props){
           const item=list.find(t=>t.card)??list[0];
           const value=booked||item?.gain||item?.name;
           const post=list.some(t=>t.card);
-          return <button aria-pressed={selected?.day===date.day&&selected.member===m.id} class={post?'mw-post':booked?'mw-booked':value?.startsWith('보컬')?'mw-vocal':value?'mw-job':''}
+          return <button data-gain={!!item?.gain&&!date.past&&(placed===index||placed===-2)?'yes':undefined} aria-pressed={selected?.day===date.day&&selected.member===m.id} class={post?'mw-post':booked?'mw-booked':value?.startsWith('보컬')?'mw-vocal':value?'mw-job':''}
             aria-label={m.name+' '+label+' '+(booked+' '+list.map(x=>x.name+' '+x.gain).join(', ')||'')}
             onClick={()=>{select({day:date.day,member:m.id});if(!value&&!date.past&&!date.jobs.length)pick(index)}}>
-            {post&&<small>POST </small>}{value||'—'}{list.length+Number(!!booked)>1?' 외 '+(list.length+Number(!!booked)-1):''}
+            {post&&<small>POST </small>}<span>{value||'—'}</span>{list.length+Number(!!booked)>1?' 외 '+(list.length+Number(!!booked)-1):''}
           </button>
         })}</>)}
     </div></div></div>;

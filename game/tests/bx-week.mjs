@@ -40,6 +40,8 @@ try {
       s.studio.mission.intro=null;
       s.calendar={day0Weekday:0,comebacks:[]};
       s.studio.jobs.push({task:'train_solo',approach:'dance',members:['T01'],half:'pm'});
+      const {INCIDENTS}=await import('/src/core/incidents.ts');
+      s.incidents.push({uid:'weekly-test',id:INCIDENTS[0].id,members:['T01'],day:s.day,minute:s.minute,deadline:s.day*1440+s.minute+70,blocking:false,status:'open',chosen:null});
       localStorage.setItem('debut-save',serialize(s));
     });
     const open=async()=>{
@@ -59,6 +61,10 @@ try {
     await open();
     await p.locator('.mw-letter').waitFor();
     assert.match(await p.locator('.mw-letter').innerText(),/표승재/);
+    await p.locator('.wb-event').click();
+    assert.match(await p.locator('.wb-events').innerText(),/표승재.*70분/);
+    await p.locator('.wb-events button').click();
+    await p.emulateMedia({reducedMotion:'no-preference'});
     const select=p.locator('.mw-adjust select');
     const opt=select.locator('option').filter({hasText:/개인 연습.*화요일/}).first();
     await select.selectOption(await opt.getAttribute('value'));
@@ -73,6 +79,13 @@ try {
     await check();
     await open();
     await check();
+    await p.locator('.mw-edit[data-block="1"]').click();
+    await p.locator('.wb-row').first().click();
+    assert.equal(await p.locator('.wb-art').evaluate(e=>getComputedStyle(e).animationName),'debut-week-art');
+    await p.locator('.wb-pick .wb-cta').click();
+    await p.locator('[data-gain=yes] span').first().waitFor();
+    await p.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await p.locator('[data-gain=yes] span').first().evaluate(e=>getComputedStyle(e).animationName),'none');
     await click('칸별 편집');
     await p.locator('.wa-grid').waitFor();
     assert.deepEqual(errors,[]);
