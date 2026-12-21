@@ -15,9 +15,9 @@ describe('첫 팀과 대표의 픽셀 얼굴', () => {
   for (const id of Object.keys(dialogue.standing) as (keyof typeof dialogue.standing)[]) {
     it(id+' 대화와 채팅에서 같은 표정을 사용한다', () => {
       const expressions: Record<string,string> = dialogue.standing[id].expressions;
-      for (const [mood, key] of Object.entries(alias.people[id])) {
-        const path = expressions[key]!;
-        expect(path).toMatch(/^roster\/pixel\/(npc|member)-bust\//);
+      for (const mood of Object.keys(alias.people[id])) {
+        const path = expressions.neutral!;
+        expect(path).toBe(`roster/pixel/vn-1221/${id}.png`);
         expect(has(path)).toBe(true);
         expect(vnBust(id,mood,has)).toEqual({src:path,pixel:true});
         expect(illustFor(id,mood,has)).toBe(path);
@@ -50,6 +50,6 @@ it('LINK 공용 및 사연 프로필 36개를 실제 픽셀 사진으로 표시�
   expect(ids).toHaveLength(36);
   for (const key of ids) expect(has('art/link-pfp/'+key+'.webp'),key).toBe(true);
 });
-it('인물별로 기본 포함 8개 표정 경로가 다르다', () => {
-  for (const actor of Object.values(dialogue.standing)) expect(new Set(Object.values(actor.expressions)).size).toBe(8);
+it('인물별로 승인 기본컷 한 장만 등록한다', () => {
+  for (const actor of Object.values(dialogue.standing)) expect(new Set(Object.values(actor.expressions)).size).toBe(1);
 });
