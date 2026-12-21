@@ -2,7 +2,7 @@ import { ChipBtn,ChoiceComposer } from './LinkReply';
 import type { Choice } from './link-drafts';
 import {tutorialPages} from './tutorial-brief';
 import { Pfp } from './Pfp';
-import { firstDmDelay, nightFrame, nightProgress } from './first-night';
+import { firstDmDelay, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
 import { dialogueCut } from './StoryArt';
 import {shortIntro,firstContact} from '../core/tutorial-b';
@@ -89,7 +89,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
     onEnd?.();
     if (t && go) go(t);
   };
-  if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} session={s.opening ?? s} v={v} run={run} finish={finish} />;
+  if (!replay && (v.id === 'd1.dm' || v.id === 'd1.group')) return <FirstNight key={v.id} initial={nightCount(v,s.opening?.t4?.reading)} v={v} run={run} finish={finish} />;
   const mark = replay ? undefined : s.opening?.t4?.reading;
   const resume = mark?.scene === v.id ? mark : undefined;
   const art = artFor(v);
@@ -177,7 +177,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-export function FirstNight({ v, run, finish, inline, session, back, active = true, onProgress }: { back?:()=>void; session: object; inline?:boolean; v: TutView; run: Run; finish: () => void; active?:boolean; onProgress?:(count:number)=>void }) {
+export function FirstNight({ v, run, finish, inline, initial, back, active = true }: { back?:()=>void; initial: number; inline?:boolean; v: TutView; run: Run; finish: () => void; active?:boolean; }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     if(inline)return;
@@ -188,11 +188,7 @@ export function FirstNight({ v, run, finish, inline, session, back, active = tru
   const choice = v.choice;
   const log = useRef<HTMLDivElement>(null);
 
-  const [count, setCount] = useState(() => {
-    const saved = nightProgress.get(session);
-    const start = choice?.picked ? v.lines.length + 1 : 1;
-    return saved?.scene === v.id ? Math.max(start, saved.count) : start;
-  });
+  const [count, setCount] = useState(initial);
   const { shown, title, answer, incoming, last } = nightFrame(v, count);
   const advancing = useRef(-1);
   const [dots] = useState(typingOn);
@@ -204,6 +200,10 @@ export function FirstNight({ v, run, finish, inline, session, back, active = tru
     if (last || !active || advancing.current === count) return;
     advancing.current = count;
     if (incoming) playAlert('receive'); else if (sound) play('pop');
+    run(s => {
+      const t = s.opening?.t4;
+      if (t) t.reading = { scene: v.id, page: count, furthest: count };
+    });
     setCount(count + 1);
   };
   useEffect(() => {
@@ -218,10 +218,8 @@ export function FirstNight({ v, run, finish, inline, session, back, active = tru
     return () => {window.clearTimeout(timer);document.removeEventListener('visibilitychange',arm)};
   }, [active, v.id, count, delay]);
   useLayoutEffect(() => {
-    nightProgress.set(session, { scene: v.id, count });
-    onProgress?.(count);
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [session, v.id, count, last]);
+  }, [v.id, count, last]);
   const content=<>
         <header class="chat-bar">
           {back&&<button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>}
@@ -249,6 +247,9 @@ export function FirstNight({ v, run, finish, inline, session, back, active = tru
             <span class="bub them night-dots" role="status" aria-label="상대가 입력 중"><i/><i/><i/></span>
           </div>}
         </div>
+        {!auto&&!last&&<div class="chat-opts night-auto-controls">
+          <button class="chat-opt" onClick={()=>next()}>다음 메시지 보기 ›</button>
+        </div>}
         {auto&&!last&&<div class="chat-opts night-auto-controls">
           <small>자동으로 이어 읽는 중</small>
           <button class="chat-opt" onClick={()=>next()} aria-label="다음 메시지 바로 보기">바로 보기 ›</button>

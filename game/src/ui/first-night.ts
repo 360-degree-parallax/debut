@@ -1,8 +1,15 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
 import type { TutView } from '../core/tutscene';
 
-// 방을 오갈 때 읽은 줄을 유지하되 새 게임의 연락처로 넘어가지 않도록 한다.
-export const nightProgress = new WeakMap<object, { scene: string; count: number }>();
+// 본편 VN과 같은 저장 책갈피를 쓴다. page는 0부터, 화면의 count는 1부터 센다.
+export function nightCount(v: TutView, mark?: { scene: string; page: number }) {
+  const answer = v.choice?.options.find(o => o.id === v.choice?.picked);
+  const start = answer ? v.lines.length + 1 : 1;
+  const end = v.lines.length + (answer ? 1 + answer.lines.length : 0)
+    + (v.choice && !answer ? 0 : v.after.length);
+  if (!mark || mark.scene !== v.id || !Number.isSafeInteger(mark.page)) return start;
+  return Math.max(start, Math.min(end, mark.page + 1));
+}
 
 export function nightFrame(v: TutView, count: number) {
   const answer = v.choice?.options.find(o => o.id === v.choice?.picked);

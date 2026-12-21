@@ -1,6 +1,6 @@
 import { ChipBtn,ChoiceComposer } from './LinkReply';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
-import { firstNightContacts, nightFrame, nightProgress, useLinkLines, weekendLines } from './first-night';
+import { firstNightContacts, nightFrame, nightCount, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
 import { LinkPhoto } from './LinkPhoto';
@@ -106,14 +106,11 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const wide=useWide();
   const intro=firstContact(s)?tutPick(s,R,'night'):null;
   const [closedIntro,closeIntro]=useState('');
-  const [,refreshIntro]=useState(0);
   useEffect(()=>{if(reset&&intro){setTab('chats');closeIntro(intro.id)}},[reset]);
   const introRoom=intro?.id==='d1.group'?'group':'T20';
   const introOpen=!!intro&&closedIntro!==intro.id;
   const introSidebar=intro?.id==='d1.dm'&&tab==='chats';
-  const session=s.opening??s;
-  const savedIntro=nightProgress.get(session);
-  const introCount=savedIntro?.scene===intro?.id?savedIntro?.count??0:0;
+  const introCount=intro?nightCount(intro,s.opening?.t4?.reading):0;
   const frame=intro?nightFrame(intro,introCount):null;
   const introContacts=introSidebar&&frame?firstNightContacts(frame).filter(id=>id!==introRoom).map(id=>({id,name:roomName(s,id)})):[];
   const introRow=frame&&intro?{
@@ -125,7 +122,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   }:undefined;
   // 넓은 화면은 LINK 목록 옆 대화 칸에서 읽는다(좁은 화면은 방에 들어간 것처럼 LINK 화면 전체).
   useEffect(()=>{if(introOpen&&wide){setTab('chats');setCard(null);setPreview(null);setRoom(null)}},[intro?.id,introOpen,wide]);
-  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline active={active&&tab==='chats'} session={session} onProgress={()=>refreshIntro(n=>n+1)} v={intro} run={run} finish={()=>{
+  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);setTab('chats');closeIntro(intro.id)}} key={intro.id} inline active={active&&tab==='chats'} initial={introCount} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>:null;
