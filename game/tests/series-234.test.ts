@@ -15,7 +15,7 @@ function story(){
 import {allScripts,libraryFor,posts,readSeries,reportLabel,retainSeries,scripts,seriesLines} from '../src/core/series';
 import {ensureFeed} from '../src/core/feed';
 import {ensureActivity} from '../src/core/activity';
-import {postChecks,releasePersonal,reviewPersonal,type Publish} from '../src/core/personal-pulse';
+import {postMonths,postChecks,releasePersonal,reviewPersonal,type Publish} from '../src/core/personal-pulse';
 import type {FeedPost,GameState} from '../src/core/model';
 
 function ready(){
@@ -83,7 +83,7 @@ function simulate(approve:boolean){
    published.push(post);return post;
  };
  s.albumShelf=[{cycle:1,day:15,sound:'팝록',visual:'여름',theme:'우정',name:'여름',title:null}];
- for(let day=20;day<400;day++){
+ for(let day=20;day<740;day++){
    s.day=day;s.minute=540;
    a.phase=day%10<5?'gap':'live';a.shows=1;a.fansigns=1;
    s.results=[{day,minute:510,work:{task:'train_dance'}} as GameState['results'][number]];
@@ -112,4 +112,23 @@ it('공개 글 80건, 검토 20건, 부모 글과 댓글이 앞선 11건, 거절
  const no=simulate(false);
  expect(no.ids).not.toContain('PP80-T01');
  expect(no.ids).not.toContain('PP80-T02');
+});
+
+it('24개월 독립 글 69건을 한 번씩 배치하고 후속은 원글 시점을 따른다',()=>{
+ expect(postMonths).toHaveLength(24);
+ expect(postMonths.flatMap(row=>row.split(' ')).sort()).toEqual(posts.filter(p=>!p.parent).map(p=>p.id.slice(-3)).sort());
+ const {hist}=simulate(true);
+ postMonths.forEach((row,m)=>row.split(' ').forEach((key,j)=>{
+   expect(hist.public['PP80-'+key]!.at).toBeGreaterThanOrEqual((15+28*m+9*j)*1440);
+ }));
+});
+it('첫 공백기 몰림 방지, 읽기 지연과 복원 뒤에도 최초 해금일 기준',()=>{
+ const s=ready();s.activity!.phase='gap';s.day=115;
+ const homes=()=>libraryFor(s).filter(e=>e.id.startsWith('H')).map(e=>e.id);
+ retainSeries(s);expect(homes()).toEqual(['H01']);
+ s.day+=4;readSeries(s,'H01');retainSeries(s);expect(homes()).toEqual(['H01']);
+ const b=deserialize(serialize(s));b.day++;
+ expect(libraryFor(b).some(e=>e.id==='H02')).toBe(true);
+ expect(libraryFor(b).some(e=>e.id==='L24')).toBe(false);
+ b.activity!.phase='live';expect(libraryFor(b).some(e=>e.id==='H01')).toBe(true);
 });

@@ -175,6 +175,34 @@ for(const p of posts){
   prompts[p.id]=p.comments;
   if(p.review.length)postChecks[p.id]=[p.review[0]!,p.review[1]!,p.attachment,p.text];
 }
+// Publication windows for independent stories only. Replies follow their actual parent.
+export const postMonths=[
+  'T09 J01 D03',
+  'S13 T01 J03',
+  'D05 S02 T05',
+  'J09 D02 S08',
+  'T03 J13 D09',
+  'S01 J05 T13',
+  'D13 S10 J04',
+  'T19 D08 S05',
+  'J02 T06 D12',
+  'S09 J14 T04',
+  'D01 S03 J07',
+  'T12 D10 S14',
+  'J11 T14 D07',
+  'S18 J08 T07',
+  'D14 S12 J12',
+  'T10 D17 S15',
+  'J15 T08 D11',
+  'S11 J17 T15',
+  'D15 S07 J16',
+  'T11 D04 S16',
+  'J20 T16 D16',
+  'S17 T17',
+  'D19 T20',
+  'S20 D20',
+];
+const postDay=new Map(postMonths.flatMap((row,i)=>row.split(' ').map((key,j)=>[key,28*i+9*j] as const)));
 export function planExtra(s:GameState,state:PersonalState){
   const debut=s.company.debutDay,a=s.activity;
   if(debut==null||debut>s.day||!a||!firstTeam(s))return;
@@ -191,6 +219,7 @@ export function planExtra(s:GameState,state:PersonalState){
          (source.replyAt?.at(-1)??prev.at)>start)return false;
     }
     const k=p.id.slice(-3),n=Number(k.slice(1));
+    if(!p.parent&&day-debut<(postDay.get(k)??0))return false;
     if(n>=13&&n<=16&&a.phase!=='gap')return false;
     if(k==='T01'&&a.phase!=='gap')return false;
     if(['S18','T19','D12','J11'].includes(k)&&!a.fansigns)return false;

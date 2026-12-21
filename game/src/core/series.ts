@@ -7,7 +7,7 @@ export type Episode = {
   id:string; title:string; gate:string; lines:Line[];
   options:{label:string;narration?:boolean;lines:Line[]}[]; end:Line[];
 };
-export type Reading = {day:number; choice?:number; done?:boolean};
+export type Reading = {day:number; unlocked?:number; choice?:number; done?:boolean};
 export type SeriesState = Record<string,Reading>;
 export const scripts = episodes as Episode[];
 export const posts = pulse;
@@ -36,6 +36,17 @@ export function reportLabel(e:Episode,choice?:number,line?:number){
 export function firstTeam(s:GameState){
   return s.members.length===4 && team.every(id=>s.members.some(m=>m.id===id));
 }
+// Days since debut. Milestones and recorded outcomes still take precedence.
+const earliest:Record<string,number[]> = {
+  A:[0,0,0,0,0,0,133,286,0,167,317,488,152,252,362,534,
+     0,102,271,460,1,190,372,568,0,0,0,0,8,165,380,558],
+  L:[4,0,0,273,462,600,0,138,250,403,523,650,
+     24,177,320,444,587,0,61,212,338,492,556,630],
+  F:[0,0,68,68,157,157,234,234,322,322,427,427,550,550,644,644],
+  C:[10,0,98,182,0,367,504,644],
+};
+const pairDays=[-1,34,379,0,84,412,-1,151,481,-1,210,525,-1,264,579,-1,313,623];
+
 function conditions(s:GameState){
   const day=s.day, debut=s.company.debutDay, age=debut==null?-1:day-debut;
   const act=s.activity, records=act?.records??[], recent=records.at(-1);
@@ -71,8 +82,11 @@ function conditions(s:GameState){
         test.stage?.pass===false&&!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day),done('L02'),day>test.day,!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day)][n];
     }
     if(id==='L02')return day>=21;
-    if(id[0]==='R')return day>=10+(n-1)*5 && (n===2?stage:n===4?shoot:n===12?shows>0:true);
-    if(age<0)return false;
+    if(id[0]==='R'){
+      const after=pairDays[n-1]!;
+      return (after<0?day>=10+(n-1)*4:age>=after) && (n===2?stage:n===4?shoot:n===12?shows>0:true);
+    }
+    if(age<(earliest[id[0]!]?.[n-1]??0))return false;
     switch(id[0]){
       case 'A':
         if(n<=4)return [false,concept?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',concept?.theme==='편지',concept?.theme==='우정'][n];
@@ -82,7 +96,11 @@ function conditions(s:GameState){
         if(n<=24)return fans>0;
         if(n<=28)return !!recent && [false,albums.length>=2&&shows>0,true,recent.opinion==='up',recent.opinion==='down'][n-24];
         return gap&&!!recent;
-      case 'H':return gap&&age>=n*3&&(n!==3||reports.some(r=>r.sheets?.some(x=>x.member==='T02'&&x.done&&x.paid>0)));
+      case 'H':{
+        // Keep the final two inside the last gap even after a delayed debut. H03 waits for payment.
+        if(!gap||age<(n===24?578:n===23?570:12+(n-1)*26))return false;
+        return (n!==3||reports.some(r=>r.sheets?.some(x=>x.member==='T02'&&x.done&&x.paid>0)));
+      }
       case 'L':{
         if(n===7&&!s.team?.roles.T02?.leader)return false;
         if(n===18)return done('L13')&&elapsed('L13')>=7;
@@ -100,7 +118,7 @@ function conditions(s:GameState){
         if(n<=12)return age>=120;
         if(n<=14)return age>=336;
         return n===15?age>=644:!!s.oneSong?.done;
-      case 'G':return age>=336+((n-1)%4)*42+Math.floor((n-1)/4)*7 &&
+      case 'G':return age>=336+((n-1)%4)*84+Math.floor((n-1)/4)*21 &&
         (n===2?albums.length>1:n===13?record||!!album:true);
       case 'C':return [false,true,s.company.balance<0,age>=42,age>=21,
         s.memberWorks?.works.some(w=>w.stage==='done')||s.albumShelf?.some(a=>a.kind==='member'),age>=56,
@@ -112,7 +130,16 @@ function conditions(s:GameState){
 export function libraryFor(s:GameState){
   if(!firstTeam(s))return [];
   const match=conditions(s);
-  return scripts.filter(e=>(e.id[0]!=='Z'&&s.series?.[e.id])||match(e));
+  const lastHome=Math.max(-Infinity,...Object.entries(s.series??{}).filter(([id])=>id.startsWith('H')).map(([,r])=>r.unlocked??r.day));
+  let homeAvailable=s.day-lastHome>=5;
+  return scripts.filter(e=>{
+    if(e.id[0]!=='Z'&&s.series?.[e.id])return true;
+    if(!match(e))return false;
+    if(e.id[0]!=='H')return true;
+    if(!homeAvailable)return false;
+    homeAvailable=false;
+    return true;
+  });
 }
 // Snapshot optional unlocked scenes when active play advances, including short windows.
 export function retainSeries(s:GameState){
@@ -125,5 +152,5 @@ export function readSeries(s:GameState,id:string,choice?:number){
   const e=libraryFor(s).find(x=>x.id===id);
   if(!e||s.series?.[id]?.done)return;
   if(e.options.length&&(choice===undefined||!e.options[choice]))return;
-  (s.series??={})[id]={day:s.day,done:true,...(e.options.length?{choice}:{})};
+  (s.series??={})[id]={day:s.day,unlocked:s.series?.[id]?.day??s.day,done:true,...(e.options.length?{choice}:{})};
 }
