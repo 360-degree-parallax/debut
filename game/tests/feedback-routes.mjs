@@ -135,6 +135,23 @@ try {
     await check('weekend-evidence');
     await p.keyboard.press('Escape');
     await check('weekend-room');
+    // Existing feedback sheet, real preview and branch selection. Never submit a report.
+    await p.evaluate(()=>window.dispatchEvent(new Event('debut:feedback-open')));
+    const sheet=p.locator('.feedback-sheet');
+    await sheet.locator('.sr-pick').first().click();
+    const library=p.locator('.sr-sheet');
+    assert.equal(await library.locator('.sr-items button').count(),234);
+    await library.locator('input').fill('L13');
+    await library.locator('.sr-items button').filter({hasText:'스포일러'}).click();
+    await library.locator('.sr-options button').nth(1).click();
+    await library.locator('.sr-line').last().click();
+    await library.locator('.sr-target').click();
+    await library.waitFor({state:'hidden'});
+    assert.equal(await sheet.locator('select').inputValue(),'writing');
+    assert.match(await sheet.locator('.sr-tag').innerText(),/L13.*선택 2.*행/);
+    await sheet.locator('textarea').fill('검수 미리보기');
+    await sheet.locator('.feedback-close').click();
+    await sheet.waitFor({state:'hidden'});
     assert.deepEqual(errors,[]);
     if (dir) writeFileSync(join(dir,'index.json'),JSON.stringify({
       revision:process.env.GITHUB_SHA ?? null,width,height,screens:[...shots.values()]

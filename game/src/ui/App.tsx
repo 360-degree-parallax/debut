@@ -1,4 +1,5 @@
 import {WeekPost} from './MemberWeek';
+import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
 import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
@@ -218,6 +219,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setWarning(issue === limited && muted.current ? '' : issue);
   };
   const redraw = (now = true) => {
+    retainSeries(st.current);
     fans.observe(st.current);
     st.current.lastReal = Date.now();
     if (now) save(); else dirty.current = true;

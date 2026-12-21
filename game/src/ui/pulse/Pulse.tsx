@@ -1,3 +1,4 @@
+import {SeriesDoor} from '../Series';
 import { useWide } from '../link-wide';
 import '../social-reader.css';
 import {footage} from '../../core/ending';
@@ -206,7 +207,8 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
                 </div>
                 {scope==='all' && notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
                 <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { positions.current[scope] = scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
-                  {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
+                  {open&&!intro&&<SeriesDoor s={s} run={run} channel="F"/>}
+        {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
                   {intro && <Pulse08 s={s} run={run}/>}
 
                   <ul class="feed-list pu-list">

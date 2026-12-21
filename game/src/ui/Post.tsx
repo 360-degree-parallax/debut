@@ -1,5 +1,5 @@
 import {postGroups,labels,type Focus} from "../core/post-filter";
-import {checks,pending,stories} from '../core/personal-pulse';
+import {postChecks as checks,pending,stories} from '../core/personal-pulse';
 import {decidePersonal} from '../core/feed';
 import { useBack } from './navigation';
 import { useTabs, Field } from './kit';

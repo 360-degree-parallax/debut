@@ -1,3 +1,4 @@
+import {SeriesDoor} from './Series';
 import { MonthRecap, YearRecap, CareerTimeline } from './CareerHistory';
 import {availableSong} from '../core/one-song';
 import {OneSong} from './OneSong';
@@ -165,6 +166,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} open={scene?undefined:openPost} archive={<>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}</>}/>}
+        {!scene&&run&&tab==='script'&&<SeriesDoor s={s} run={run}/>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
       </div>}
