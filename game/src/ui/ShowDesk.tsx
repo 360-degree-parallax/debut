@@ -16,7 +16,7 @@ const prices={cheap:'할인가',normal:'일반가',high:'프리미엄'};
 const concert=(p:ConcertPlan|ConcertResult)=>p.kind==='concert'?'콘서트':'팬미팅';
 function song(s:GameState,id:string){
   const day=Number(id.split(':')[1]);
-  return id.startsWith('debut:')?'데뷔곡':s.albumShelf?.find(a=>a.day===day)?.name??'DAY '+(day+1)+' 타이틀곡';
+  return id.startsWith('debut:')?'데뷔곡':s.albumShelf?.find(a=>a.day===day&&a.kind!=='member')?.name??'DAY '+(day+1)+' 타이틀곡';
 }
 function Seats({ratio}:{ratio:number}){
   return <div class="od-seats" aria-hidden="true"><b>STAGE</b>

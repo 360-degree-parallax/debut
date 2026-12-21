@@ -252,7 +252,6 @@ function dropMember(st: GameState, id: string): void {
   st.queue = st.queue.filter((o) => !o.members.includes(id));
   for (const i of st.incidents) if (i.status === 'open' && i.members.includes(id)) { i.status = 'done'; i.chosen = null; }
   for (const t of st.feed?.tasks ?? []) if (t.status === 'open' && t.member === id) t.status = 'done';
-  if (st.week) for (const s of st.week.slots) if (s.status === 'planned' && s.target.includes(id)) s.status = 'cancelled';
 }
 
 /** 탈퇴 장면을 닫음(결과를 본 뒤). */

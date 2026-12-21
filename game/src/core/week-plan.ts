@@ -1,6 +1,6 @@
 import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
-import {weekday} from './calendar';
+import {modeOn, weekday} from './calendar';
 import type { GameState } from './model';
 import { RULES, type Rules } from './config';
 import type { TaskResult } from './tasks';
@@ -28,9 +28,12 @@ export interface WeekPlan {
   gains?: Delta[];
   closed?: boolean;
 }
-// 첫 주 안내가 끝난 뒤의 데뷔 준비 주간. 활동기·공백기 및 기존 플레이 중인 판은 건드리지 않는다.
+// 주말 이틀 = 매니저 개인 일정(A+B, DEC-173). 첫 주 안내가 끝난 뒤의 데뷔 준비 주간, 그리고 데뷔 뒤 공백기(PR #237).
+// 데뷔 뒤 활동기 주말은 음악방송 · 현장 일정이 있어 팀 일정 그대로.
 export function personalDay(s:GameState,day=s.day) {
-  return day>=7 && !!s.firstWeek08 && !!s.calendar && s.company.debutDay==null && s.mode==='active' && weekday(day,s.calendar)>=5;
+  if (day<7 || !s.firstWeek08 || !s.calendar || weekday(day,s.calendar)<5) return false;
+  if (s.company.debutDay==null) return s.mode==='active';
+  return day>s.company.debutDay && modeOn(day,s.calendar,RULES)==='offseason';
 }
 export const studySkills = ['route','health','coach','negotiate','observe'] as const;
 // 주말 학습 한 칸 경험(rules weekPlan.studyXp, 사용자 2026-12-14: 조금 느리게 0.5 — 한 능력 3레벨까지 약 10주)

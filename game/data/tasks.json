@@ -44,6 +44,23 @@
       ]
     },
     {
+      "id": "prod_session", "area": "실력", "name": "작업실",
+      "arity": 1, "minutes": 240, "skill": "coach", "apt": "head",
+      "_note": "PR #238 공백기 멤버 프로듀싱 작업실 블록(src/core/member-work.ts). 곡 주인은 lead, 같이 하는 짝은 partner. 그 블록은 개인 연습 성장 없음(grow 없음), 체력은 연습만큼. 점수는 판정 등급 + 멤버 실력 · 센스 · 의욕(rules memberWork.session).",
+      "success": { "m.stamina": -16, "m.motivation": 1 },
+      "fail": { "m.stamina": -18, "m.motivation": -1 },
+      "text": {
+        "success": "{이름:은/는} 작업실에서 한 구간을 끝까지 녹음했다. 처음보다 숨이 덜 걸린다.",
+        "fail": "{이름:은/는} 같은 줄을 몇 번이나 다시 불렀다. 오늘 녹음본은 다 지웠다.",
+        "great": "{이름:은/는} 한 번에 들어간 테이크를 두 번 돌려 들었다. 이건 남기자고 했다.",
+        "botch": "{이름:은/는} 헤드폰을 벗고 한참 앉아 있었다. 오늘은 한 줄도 남지 않았다."
+      },
+      "approaches": [
+        { "id": "lead", "label": "곡 주인", "mod": 0 },
+        { "id": "partner", "label": "같이 작업", "mod": 0 }
+      ]
+    },
+    {
       "id": "lesson_ext", "area": "실력", "name": "외부 레슨", "arity": 1, "minutes": 240, "skill": "coach", "apt": "head", "nocheck": true, "paid": "lesson",
       "_note": "DEC-129 ② 돈으로 사는 외부 레슨(매니저 재량). 효과 숫자 · 돈은 rules.json support.lesson이 불러올 때 채움(tasks.ts) — 이 파일에는 틀만. 판정 없이 성공, 익숙함 벌 없음(rules raising.familiarity.skip). 축마다 방식 하나.",
       "success": {}, "fail": {},

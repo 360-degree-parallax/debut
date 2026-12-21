@@ -575,78 +575,7 @@
         "activeDays": 28
       },
       "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 하루 모드, 나머지 = 주간 모드. 주는 월~일(DEC-059 확정은 '공백기 = 주 단위'뿐)"
-    },
-    "routinePresets": {
-      "value": {
-        "recover": {
-          "practice": 2,
-          "pattern": "RPRRPRR"
-        },
-        "balance": {
-          "practice": 4,
-          "pattern": "PPRPPRR"
-        },
-        "focus": {
-          "practice": 5,
-          "pattern": "PPPRPPR"
-        }
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-1 프리셋 회복 2/5 · 균형 4/3 · 집중 5/2. 요일 배치(pattern, 월~일, P 연습 · R 휴식)는 게임 가안"
-    },
-    "practiceMix": {
-      "value": {
-        "vocal": 30,
-        "dance": 20,
-        "rap": 10,
-        "stage": 10,
-        "variety": 10,
-        "allure": 10,
-        "comm": 10
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-1 4축 30/30/20/20을 7축(DEC-074)으로 넓힌 게임 가안. 합 100, 10% 단위 · DEC-126 (2026-12-12) 시뮬 조정: vocal 20 → 30, stage 20 → 10, 한 축도 30 이상이 없어 OFF-EVT-11(gapMax 5)이 못 터지던 것(합 100 유지)"
-    },
-    "practice": {
-      "value": {
-        "slotsPerDay": 0.25,
-        "stamina": -5,
-        "minStamina": 25,
-        "staminaRef": 50
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §10-2 — 연습 1일 = growthAmount(basePerSlot 4) × 0.25 = 기초량 1 × 비중 × 상태효율. 상태효율 = min(1, 체력/50). 의욕은 growth.motivationFactor가 growthAmount 안에서 곱함(2026-12-11 합칠 때 두 번 곱하던 것 고침). 체력 25 미만은 연습 대신 휴식, 연습일 체력 -5"
-    },
-    "rest": {
-      "value": {
-        "stamina": 12,
-        "mentalPerDay": 1,
-        "mentalWeekCap": 5
-      },
-      "status": "가안",
-      "source": "사용자 2026-12-14 밸런스 결정 — 휴식 1일 체력 +9 → +12(숙소에서 쉬게 하기 hand.json rest_dorm도 같이). 08-spec/systems/con-05-offseason-rules.md §10-2 휴식 1일 체력 +9 · 주말 멘탈 +1/휴식일, 주간 기본 기여 최대 +5"
-    },
-    "managerSlots": {
-      "value": {
-        "slots": 4,
-        "dutyMinDays": 4,
-        "dutyPenalty": -2
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §11-1 매니저 개인 기력 폐지(2026-12-17)로 기본 4칸 고정(옛 표: 기력 0~24 2칸 · 25~49 3칸 · 50 이상 4칸. 5칸 조건은 아직 안 넣음). 부분 주 ceil(칸 × 공백기 일수/7). 공백기 4일 이상인 주는 회사 1칸 의무, 어기면 신임 -2"
-    },
-    "incidents": {
-      "value": {
-        "perWeek": {
-          "normal": 1,
-          "major": 1
-        },
-        "sameTargetDays": 28,
-        "rateScale": 1
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-offseason-rules.md §13 주당 일반 1 · 중요 1 상한 · 같은 대상 28일 재발 금지. 확률은 data/offseason.json p(B-05 검증 전 가안), rateScale은 시험용 배율"
+      "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 활동기(컴백 준비 · 활동), 나머지 = 공백기. 주는 월~일. PR #237(2026-12-18): 두 구간 모두 하루 모드 주간표(평일 3블록 · 주말 2일)로 돌고, 이 값은 공백기 · 활동기 구분(데뷔 뒤 공백기 주말 = 매니저 개인 일정, 선연락 몫 등)에만 씀"
     }
   },
   "opening": {
@@ -1508,6 +1437,11 @@
   },
   "chat": {
     "_about": "LINK 채팅 선연락 엔진(DEC-084 · 086 · 088, con-05-chat.md). 엔진은 src/core/chat.ts, 글은 data/chat.json. 값은 모두 가안",
+    "offseasonQuotaBonus": {
+      "value": 2,
+      "status": "가안",
+      "source": "PR #237(2026-12-18 사용자: 공백기에 다른 멤버들이 먼저 연락하는 건 공백기에 좀 더 넣어 주기) — 데뷔 뒤 공백기 날은 하루 선연락 몫(quota)에 +2. 한 사람 하루 최대(perPerson)는 그대로"
+    },
     "quota": {
       "value": [
         4,
@@ -3479,6 +3413,14 @@
   },
   "albumShelf": {
     "_about": "앨범 컬렉션(24). 새 숫자 없음(개수 제한 없음 · 기록만). 실제 발매(활동 첫날)에 등록하고 결산 때 성적만 갱신. 엔진은 src/core/album-shelf.ts."
+  },
+  "memberWork": {
+    "_about": "공백기 멤버 프로듀싱(PR #238). 공백기에 멤버가 먼저 LINK 음성 메모로 곡 이야기를 꺼내고, 작업실 블록 3번 뒤 다음 주 금요일에 낸다. 엔진은 src/core/member-work.ts, 글은 data/member-work.json.",
+    "seed": { "value": {"minDaysLeft":21,"minStage":2,"expireDays":14,"tipper":{"T02":"T01"},"weights":{"share":-1,"casting":10,"motivation":0.2}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, PR #238) §1 씨앗: 남은 공백기(준비 시작 전) 21일 이상 · 공백기마다 한 곡 · 관계 단계 2 이상 · 14일 무응답이면 사라짐 · 태건은 다른 멤버가 대신 알려 줌(tipper). weights = 후보 점수(지난 팀 앨범 파트 몫이 작을수록 · 바깥 작사 · 작곡 캐스팅 경험 · 의욕). 1부 안에 넷이 한 번씩 돌아가게 아직 안 한 멤버 먼저" },
+    "session": { "value": {"count":3,"perWeek":2,"grade":{"great":30,"success":22,"fail":12,"botch":6},"skill":0.3,"sense":0.2,"motivation":0.1}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, PR #238) §3 작업실 블록: 데모 · 가이드 녹음 · 마무리 3번, 한 주 2번까지. 한 번의 점수 = 판정 점수 + 멤버 대표 실력 × 0.3 + 센스 × 0.2 + 의욕 × 0.1" },
+    "budget": { "value": {"room":{"cost":0,"bonus":0},"studio":{"cost":400000,"bonus":6},"arranger":{"cost":1200000,"bonus":12}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, PR #238) §2 녹음 예산: 연습실 0원 · 스튜디오 대여 40만 · 바깥 편곡 120만. 돈 드는 둘은 대표 결재 한 줄(budget.ts ceoApprove), 반려면 연습실" },
+    "block": { "value": {"afterSession":2,"chance":0.6,"combi":-0.004,"battle":0.004,"replies":{"listen":{"bonus":6,"mental":2,"motivation":0},"rest":{"bonus":2,"mental":5,"motivation":0},"push":{"bonus":4,"mental":0,"motivation":-3}}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, PR #238) §3 막힘 밤 메시지: 2번째 작업 뒤 한 번. 확률 = 0.6 + 둘이 할 때 콤비 × −0.004 + 배틀 × 0.004. 답 셋의 품질 덤 · 상태" },
+    "release": { "value": {"delayWeeks":1,"weekday":4,"solidAt":40,"hitAt":60,"duoHitBattle":0.005,"gain":{"quiet":2,"solid":4,"hit":7},"publicWeight":0.2,"fandom":{"quiet":0,"solid":1,"hit":2},"rapport":{"quiet":1,"solid":2,"hit":3},"streamWeeks":4,"stream":{"quiet":100000,"solid":300000,"hit":800000}}, "status": "가안", "source": "07-ideation/member-producing-offseason.md(2026-12-18 사용자 「권하는 안대로」, PR #238) §4 발매: 마무리 다음 주 금요일. 등급 문턱 40 · 60은 개인 활동 공개(project-release)와 같게. 멤버 코어팬 크게 · 대중 인지 조금(publicWeight), 팀 팬덤 조금 · 여론 벌 없음, 음원 수입 4주(주마다 한 번). 둘이 한 곡이 대박이면 배틀 × 0.005만큼 더" }
   },
   "showOperations": {
     "value": {

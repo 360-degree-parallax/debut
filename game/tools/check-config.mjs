@@ -18,8 +18,11 @@ function walk(o, path) {
 walk(rules, '');
 const fx = JSON.parse(readFileSync(new URL('../fixtures/test-start.json', import.meta.url), 'utf8'));
 if (fx.status !== '시험전용') errs.push('fixtures/test-start.json: status가 시험전용이 아님');
-const off = JSON.parse(readFileSync(new URL('../data/offseason.json', import.meta.url), 'utf8'));
-if (!ok.has(off.status)) errs.push('data/offseason.json: status 없음/틀림');
+const memberWork = JSON.parse(readFileSync(new URL('../data/member-work.json', import.meta.url), 'utf8'));
+if (!ok.has(memberWork.status)) errs.push('data/member-work.json: status 없음/틀림');
+for (const key of ['seed','session','budget','block','release']) {
+  if (!rules.memberWork?.[key]?.value) errs.push('memberWork.' + key + ': 설정 없음');
+}
 const nb = JSON.parse(readFileSync(new URL('../data/notebook.json', import.meta.url), 'utf8'));
 if (!ok.has(nb.status)) errs.push('data/notebook.json: status 없음/틀림');
 const nbui = JSON.parse(readFileSync(new URL('../data/notebook-ui.json', import.meta.url), 'utf8'));

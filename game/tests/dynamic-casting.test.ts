@@ -6,11 +6,10 @@ import { castingBrief, recordRequest, castingPlan } from '../src/core/project-ca
 import { assignmentAt, bookProject } from '../src/core/personal-settlement';
 import { buildMonthReport, closeNotebook, chooseSettle } from '../src/core/notebook';
 import { autoSubmit } from '../src/core/month-report';
-import { openWeek, addSlot, startWeek, continueWeek, planIssues } from '../src/core/week';
+import { advanceDays } from '../src/core/day';
 import { serialize, deserialize } from '../src/core/save';
 
 const ids=['T01','T02','T03','T20'];
-const quiet={...R,offseason:{...R.offseason,incidents:{...R.offseason.incidents,rateScale:0}}};
 function setup(){
   const s=newGame(9,ids,R,F);
   s.company.debutDay=0;
@@ -75,34 +74,17 @@ function booked(){
   for(const sh of rep.sheets!) if(!sh.done) chooseSettle(s,sh.member,'fix',R);
   expect(bookProject(s,1,'T02',3)).toBe(true);
   closeNotebook(s,R);
-  s.day=28;s.mode='offseason';
-  openWeek(s,quiet,F);
+  s.day=28;s.mode='offseason'; // PR #237: 공백기도 하루 모드
   return s;
 }
-it('선택한 날에 한 명만 루틴에서 빠지고 주말 정산과 개인 톡에 한 번씩 남는다',()=>{
+it('선택한 날에 개인 일정이 한 번만 끝나고 개인 톡과 기록에 한 번씩 남는다',()=>{
   const s=booked();
   expect(assignmentAt(s,30)?.name).toBe('진태건');
   expect(assignmentAt(s,37)).toBeUndefined();
-  expect(startWeek(s,quiet,true)).toBeNull();
-  continueWeek(s,quiet,F);
-  expect(s.week?.phase).toBe('summary');
-  const row=s.week!.routine.find(x=>x.day===30)!;
-  expect(Object.keys(row.done).sort()).toEqual(['T01','T03','T20']);
+  advanceDays(s,7,R,F);
   expect(s.inbox.filter(m=>m.id==='personal:work:30')).toHaveLength(1);
-  expect(JSON.stringify(s.week?.summary)).toContain('진태건 · 개인 광고 · 룩북 모델 완료');
-});
-it('해당 멤버와의 업무만 다음 가능한 날로 이동하며 부분 주에 빈 날이 없으면 진행을 막는다',()=>{
-  const s=booked();
-  s.week!.days=[30,31];
-  expect(addSlot(s,'s_meal',['T02'],R)).toBeNull();
-  expect(s.week!.slots[0]?.days).toEqual([31]);
-  const same=booked();
-  same.week!.days=[30];
-  expect(addSlot(same,'s_meal',['T02'],R)).toBeNull();
-  expect(planIssues(same,R).some(x=>x.kind==='days')).toBe(true);
-  expect(startWeek(same,R,true)).toBe('날짜');
-  const other=booked();
-  other.week!.days=[30];
-  expect(addSlot(other,'s_meal',['T03'],R)).toBeNull();
-  expect(other.week!.slots[0]?.days).toEqual([30]);
+  expect(s.log.filter(l=>l.text==='진태건 · 개인 광고 · 룩북 모델 완료')).toHaveLength(1);
+  const again=deserialize(serialize(s));
+  advanceDays(again,1,R,F);
+  expect(again.inbox.filter(m=>m.id==='personal:work:30')).toHaveLength(1);
 });

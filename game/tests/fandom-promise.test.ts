@@ -2,7 +2,7 @@ import { expect,it } from 'vitest';
 import { act } from '../src/game';
 import { RULES as R,TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
-import { openWeek } from '../src/core/week';
+import { needsChoice } from '../src/core/week-auto';
 import { ensureActivity } from '../src/core/activity';
 import { serialize,deserialize } from '../src/core/save';
 import { scheduleFollowup,deliverFollowups } from '../src/core/fandom-followup';
@@ -100,16 +100,19 @@ it('같은 날 두 건 · 이월 저장과 재개 · 재이월 금지',()=>{
   expect(decidePromise(back,first.key,'move')).toBe(false);
   expect(decidePromise(back,first.key,'keep')).toBe(true);
 });
-it('공백기 자동 실행 · 도하와 약속한 다음 날 중단, 이월 후 한 번 더 중단',()=>{
+it('공백기 하루 모드 · 도하와 약속한 다음 날 멈추고, 이월하면 그다음 날 한 번 더 멈춘다',()=>{
   const s=setup();
   s.day=25;
   send(s,'T03','music',0);
-  s.mode='offseason';openWeek(s,R,F);act.weekRun(s,true);
+  s.mode='offseason'; // PR #237: 공백기도 하루 모드. 평일 자동 진행은 needsChoice에서 멈춘다
+  for(let i=0;i<9&&needsChoice(s)!=='scene';i++)act.endDay(s);
   expect(s.day).toBe(29);
   const p=currentPromise(s)!;
   decidePromise(s,p.key,'move');act.promiseDone(s,p.key);
+  expect(needsChoice(s)).not.toBe('scene');
+  act.endDay(s);
   expect(s.day).toBe(30);
   expect(currentPromise(s)?.shifted).toBe(true);
   decidePromise(s,p.key,'keep');act.promiseDone(s,p.key);
-  expect(s.week?.phase).toBe('summary');
+  expect(currentPromise(s)).toBeUndefined();
 });

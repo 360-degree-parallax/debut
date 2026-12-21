@@ -4,6 +4,7 @@
   "source": "game/docs/assets/asset-plan-activity44.md · 주간표 B 및 상세 편성 03",
   "dir": "activity-cards",
   "entries": [
+    { "code": "S03", "task": "prod_session" },
     { "code": "T04", "task": "train_solo", "approach": "charm" },
     { "code": "T08", "task": "train_open" },
     { "code": "T01", "task": "train_solo", "approach": "vocal" },

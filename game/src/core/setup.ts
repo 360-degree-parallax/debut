@@ -85,7 +85,7 @@ export function newGame(seed: number, memberIds: string[], R: Rules, F: Fixture)
     group: { ...F.group }, company: { ...F.company, ceoStyle: seedCeoStyle(seed), debutDay: 0 }, // 대표 성향은 시드로(숨김) · 빠른 시작 = 이미 데뷔한 시험 팀
     members, rel: { mgr: {}, pairs: {}, loyal: {} },
     memories: [], tags: [], rivalry: [], processed: [], queue: [], running: null,
-    incidents: [], week: null, cooldown: {}, results: [], idol: {},
+    incidents: [], cooldown: {}, results: [], idol: {},
     checkpoint: { day: F.checkpoint.day, name: F.checkpoint.name, done: false, result: null },
     inbox: [], log: [], textPicks: {}, briefing: [], lastReal: null,
     reports: [], settle: {}, goals: {},

@@ -145,10 +145,10 @@
 |---|---|---|---|
 | P0-1 | 운영 미확인 | [#281](https://github.com/360-degree-parallax/debut/pull/281) 운영 D1의 0003_screenshot.sql 적용 이력 → 접수·관리자 Worker 버전 → 게임 배포 버전 순으로 확인 | 시험용 제보 2건에서 선택한 건만 이미지가 보이고 권한 없는 조회는 거부됨. 배포 버전과 결과 기록 |
 | P1-1 | 구현 반영 | [#284](https://github.com/360-degree-parallax/debut/pull/284)의 이동·검색을 실기기에서 확인 | 탭과 끌기 구분, 화면 경계와 필터 초기화 확인 |
-| P1-2 | 보류 | [#237](https://github.com/360-degree-parallax/debut/pull/237)에서 데뷔 전후 주간표 전환을 최신 코드로 재현. 인계 당시 실패한 밸런스 기준 1건 재측정 | 같은 시드·기간·판수의 전략별 결과와 실패 원인, 채택 여부 기록 |
+| P1-2 | 통합 검증 중 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 공백기 주간표 전환과 저장 이관을 bda118e에서 검증. 기존 잔고 상한 2건·수상률·정산 질문 빈도 미충족 | 경제 기준을 유지하고 470일 × 30시드 × 3전략 재검사 |
 | P1-3 | 결정 대기 | 관리자 전용 store-gacha 분류를 유지할지 정리할지 결정 | 유지 시 진입 불가 사유 명시, 제거 시 관리자 지도와 DB·화면 지도 건수 일치 |
-| P2-1 | 선행 작업 대기 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 방향 결정 후 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 변경만 분리 검토 | 공백기 진입·제작·활동 복귀·저장 복원에서 곡과 참여자 기록 확인 |
-| P2-2 | 대조 대기 | 남은 과거 PR을 담당 파일별로 대조 | 각 건에 반영 근거, 남은 변경, 보류 사유 중 해당 내용 기록. 종료는 별도 판단 |
+| P2-1 | 통합 검증 중 | [#238](https://github.com/360-degree-parallax/debut/pull/238) 멤버 자작곡과 작업실 카드 S03 연결. 주간표·자작곡 전용 테스트 21건 통과 | 공백기 제안부터 발매·다음 컴백 반영까지 화면 확인 |
+| P2-2 | 정리 완료 | 기존 17건 중 7건은 대체 구현, 4건은 #284 반영, 4건은 사용자 요청으로 종료 | 남은 #237과 #238은 P1-2와 P2-1에서 추적 |
 
 ### main에 들어온 범위
 
@@ -168,7 +168,7 @@
 
 ### 검토 대기열
 
-[실시간 열린 PR](https://github.com/360-degree-parallax/debut/pulls)을 우선 확인한다. 집계 시점의 검토 대상은 [#237](https://github.com/360-degree-parallax/debut/pull/237) 주간표 통합과 그 위에 쌓인 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡, [#128](https://github.com/360-degree-parallax/debut/pull/128) 첫 주 타이머, [#160](https://github.com/360-degree-parallax/debut/pull/160) 관계, [#186](https://github.com/360-degree-parallax/debut/pull/186) 정산·주말, [#220](https://github.com/360-degree-parallax/debut/pull/220) POST 대조다. [인계 이슈 #256](https://github.com/360-degree-parallax/debut/issues/256)과 최신 변경을 함께 본다.
+[실시간 열린 PR](https://github.com/360-degree-parallax/debut/pulls)을 우선 확인한다. 기존 대기열에서 [#237](https://github.com/360-degree-parallax/debut/pull/237) 주간표와 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡만 통합 검증 중이다. #128·#160·#186·#220은 브랜치를 보존하고 닫았다.
 
 [열린 이슈](https://github.com/360-degree-parallax/debut/issues) 4건은 작업 인계 [#256](https://github.com/360-degree-parallax/debut/issues/256), 에셋 우편함 [#259](https://github.com/360-degree-parallax/debut/issues/259)·[#260](https://github.com/360-degree-parallax/debut/issues/260), 협업 테스트 [#252](https://github.com/360-degree-parallax/debut/issues/252)다. 버그 수 집계에는 사용하지 않는다.
 

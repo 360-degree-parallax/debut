@@ -5,7 +5,7 @@ import { ensureActivity, fansOf } from '../src/core/activity';
 import { serialize, deserialize } from '../src/core/save';
 import { chooseField, completeAssignment, currentField } from '../src/core/personal-settlement';
 import { ensureFeed, hotView, pulseView } from '../src/core/feed';
-import { openWeek, startWeek, continueWeek } from '../src/core/week';
+import { advanceDays } from '../src/core/day';
 import scripts from '../data/project-release.json';
 
 function setup(month = 1, score = 60) {
@@ -73,17 +73,11 @@ it('현장 선택으로 흥행 기준 도달 · 상한과 쉬는 계정 보호',
   expect(news(s)).toHaveLength(1);
   expect(hotView(s,R)).toHaveLength(1);
 });
-it('공백기 주간 진행 중 기본과 추가 계약의 공개일 분리', () => {
+it('공백기 하루 모드로 세 주를 지나도 기본과 추가 계약의 공개일 분리', () => {
   const s = setup();
   s.processed.push('personal:second:1:music','personal:extra:1:T02','personal:extraDate:1:10');
   s.day = 28;
   s.mode = 'offseason';
-  const quiet = {...R,offseason:{...R.offseason,incidents:{...R.offseason.incidents,rateScale:0}}};
-  for(let i=0;i<3;i++) {
-    openWeek(s,quiet,F);
-    startWeek(s,quiet,true);
-    continueWeek(s,quiet,F);
-    expect(s.week?.phase).toBe('summary');
-  }
+  advanceDays(s,21,R,F); // PR #237: 공백기도 하루 모드
   expect(news(s).map(m => m.day)).toEqual([32,44]);
 });

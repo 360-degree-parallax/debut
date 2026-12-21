@@ -717,10 +717,7 @@ export function shiftBlock(st: GameState, dir: ShiftDir, R: Rules, F: Fixture = 
   if (dir === 'pull') {
     const nc = c - S.days;
     if (nc - st.day < S.minDaysBeforeComeback) return '너무 가깝다';
-    if (a.phase === 'gap') {
-      const lastWeekDay = st.week ? Math.max(st.day, ...st.week.days) : st.day;
-      if (nc - prepDaysOf(R) <= lastWeekDay) return '이번 주 계획이 이미 잡혔다';
-    }
+    if (a.phase === 'gap' && nc - prepDaysOf(R) <= st.day) return '이번 주 계획이 이미 잡혔다';
   }
   const target = c + (dir === 'pull' ? -S.days : S.days);
   const show=st.concert?.plan?.day;

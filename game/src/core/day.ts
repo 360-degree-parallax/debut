@@ -17,6 +17,7 @@ import { readWork, type WorkValues } from './work-receipt';
 import { activityNight, resolveOrder } from './activity';
 import { lifeNight } from './life-night';
 import { teamNight } from './concept';
+import { memberWorkNight } from './member-work';
 import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
@@ -218,10 +219,10 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
   teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
   lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
+  memberWorkNight(st, R, F); // PR #238 공백기 멤버 프로듀싱: 씨앗 만료 · 발매 · 음원 수입 · 새 씨앗
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
-  // 공백기 날은 그룹 루틴(week.ts)이 체력 · 멘탈을 정함 — 밤 회복을 겹쳐 주지 않음(§3 중복 금지)
-  const off = st.mode === 'offseason';
-  if (!off) for (const m of st.members) {
+  // PR #237: 공백기도 하루 모드로 돌므로 밤 회복은 늘 같음
+  for (const m of st.members) {
     m.state.stamina = clamp(m.state.stamina + F.dailyRecovery.stamina);
     m.state.mental = clamp(m.state.mental + F.dailyRecovery.mental);
     for (const k of ['mental', 'motivation'] as const) {
@@ -278,7 +279,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     if (rep) hooks.onMonth?.(st, rep);
   }
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
-  if (!firstWeekend(st) && st.mode === 'active' && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // 공백기 사건은 week.ts가 따로
+  if (!firstWeekend(st) && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // PR #237: 공백기도 같은 하루 사건
   recordMorning(st,R);
 }
 
