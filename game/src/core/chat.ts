@@ -235,7 +235,10 @@ function variant(v: Variants, style: Style, seed: string): string {
 export function voice(st: GameState, who: string | null, v: Variants, vars: Record<string, string>, seed: string, R: Rules): string[] {
   const m = who ? member(st, who) : undefined;
   const style = m ? styleOf(st, m, R) : 'd';
-  const raw = variant(v, style, seed);
+  // 첫 팀 전용 말투가 빠진 경우에도 격식체를 무작위로 섞지 않는다.
+  const fallback = m && isFirstTeam(m.id, R) && typeof v !== 'string' && !v[style]
+    ? v.d ?? v.e ?? v.p : undefined;
+  const raw = fallback ?? variant(v, style, seed);
   const all = { 그룹: st.group.name, 회사: st.company.name, ...vars };
   const text = render(raw, all) ?? raw.replace(/\{[^}]*\}/g, '');
   let parts = text.split('|').map((x) => x.trim()).filter(Boolean);
