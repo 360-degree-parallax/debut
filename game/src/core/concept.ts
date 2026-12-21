@@ -1,5 +1,6 @@
 import { startProduction } from './album-producing';
 import { startTeaserPlan } from './teaser-plan';
+import { bSideCandidates } from './member-work';
 import {approvedAlbum,look,makeBoard,matches,summary} from './album-board';
 // 컴백 콘셉트 회의 · 곡마다 센터 · 서브 「분량」 톡(DEC-095 B · C, 08-spec/systems/con-05-debut-album.md §1-3 · §2).
 // 화면 · 브라우저 API를 쓰지 않는다. 값은 config/rules.json team(가안), 글은 data/concepts.json(가안).
@@ -41,7 +42,7 @@ function apply(st: GameState, id: string, deltas: Delta[], R: Rules) {
 // ── 열기 ─────────────────────────────────────────────
 /** 열어야 하나: 창업 판 · 데뷔 뒤 컴백 준비(하루 모드) · 이번 컴백 콘셉트를 아직 안 정함 · 다른 회의가 안 열림. */
 export function conceptDue(st: GameState, R: Rules): boolean {
-  if (!st.opening || typeof st.company.debutDay !== 'number' || !st.members.length || st.mode !== 'active' || st.week) return false;
+  if (!st.opening || typeof st.company.debutDay !== 'number' || !st.members.length || st.mode !== 'active') return false;
   if (st.team?.meeting || st.team?.roleOpen) return false;
   const a = ensureActivity(st, R);
   if (!a || a.phase !== 'prep' || a.comeback === null) return false;
@@ -328,6 +329,8 @@ export interface ConceptMeetingView {
   titles: { id: TitleId; name: string; line: string }[];
   lines: string[];
   chosen: string | null;
+  /** PR #238 공백기에 낸 멤버 곡(수록곡 후보 줄). 타이틀은 여전히 대표가 정한다 */
+  selfSongs: string[];
 }
 export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
   const mt = conceptMeetingOpen(st);
@@ -350,6 +353,7 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),
     lines: [...mt.lines],
     chosen: mt.chosen ? nameOfConcept(mt.chosen) : null,
+    selfSongs: bSideCandidates(st).map((x) => x.text),
   };
 }
 

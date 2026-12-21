@@ -79,7 +79,7 @@ function todayKinds(st: GameState): Record<string, 'train' | 'fed'> {
  * boredomDays 이상이면 의욕 −boredomDrop(보이는 변화 줄로 나옴) + 불만 톡(처음 한 번, 이후 boredomEvery일마다).
  */
 export function boredomNight(st: GameState, R: Rules): void {
-  if (!pressureOn(st) || st.mode !== 'active') return;
+  if (!pressureOn(st)) return;
   const P = R.pressure, s = ensurePressure(st);
   const kinds = todayKinds(st);
   const deltas: Delta[] = [];

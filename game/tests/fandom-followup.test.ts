@@ -8,7 +8,6 @@ import { actions, currentResponse, dismissResponse, respond } from '../src/core/
 import { deliverFollowups } from '../src/core/fandom-followup';
 import { publishFandom } from '../src/core/project-fandom';
 import { deserialize, serialize } from '../src/core/save';
-import { openWeek, startWeek, continueWeek } from '../src/core/week';
 import type { GameState } from '../src/core/model';
 
 const members = ['T01','T02','T03','T20'] as const;
@@ -53,17 +52,13 @@ it('대응하지 않은 사건은 무대응 선택과 구분',()=>{
   advanceDays(s,3,R,F);
   expect(mail(s)).toHaveLength(0);
 });
-it('주간 결산까지 진행해도 도하가 사흘째 보낸 순서와 날짜를 유지',()=>{
+it('공백기 하루 모드로 며칠 지나도 도하가 사흘째 보낸 순서와 날짜를 유지',()=>{
   const s=scene('T03','editing',27);
   const key=currentResponse(s)!.key;
   respond(s,key,'wait');
   dismissResponse(s,key);
-  s.mode='offseason';
-  const quiet={...R,offseason:{...R.offseason,incidents:{...R.offseason.incidents,rateScale:0}}};
-  openWeek(s,quiet,F);
-  startWeek(s,quiet,true);
-  continueWeek(s,quiet,F);
-  expect(s.week?.phase).toBe('summary');
+  s.mode='offseason'; // PR #237: 공백기도 하루 모드
+  advanceDays(s,7,R,F);
   expect(mail(s).map(m=>m.text)).toEqual(scripts.T03.wait.editing);
   expect(mail(s).every(m=>m.day===31)).toBe(true);
 });

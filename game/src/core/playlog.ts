@@ -39,8 +39,8 @@ export function phaseOf(st: GameState): string {
   const o = st.opening?.stage;
   if (o === 'prologue' || o === 'select') return o;
   const debuted = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
-  if (!debuted) return st.week ? 'trainee-week' : 'trainee';
-  if (st.week || st.mode === 'offseason') return 'gap-week';
+  if (!debuted) return 'trainee';
+  if (st.mode === 'offseason') return 'gap-week';
   const a = st.activity?.phase;
   return a === 'prep' ? 'prep' : a === 'live' ? 'live' : 'gap';
 }

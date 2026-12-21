@@ -44,7 +44,7 @@ it.skipIf(!output)('데뷔 후 24개월 성장 경로 비교', async () => {
           const age = s.day - debut;
           if (age >= last + 7 || last < 0) {
             samples.push({
-              age, scores, mode: s.mode, preset: s.week?.preset,
+              age, scores, mode: s.mode,
               raw: s.members.flatMap(m => axes.map(k => m.skills[k])),
               stamina: s.members.map(m => m.state.stamina),
               roster: s.members.map(m => m.id),

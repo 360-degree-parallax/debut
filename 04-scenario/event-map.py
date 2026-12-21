@@ -151,16 +151,20 @@ wb=rules['weekBlocks']
 offer_acts=wb['offers']['value']['acts']
 blocks={}
 acts=(game/core('week-blocks')).read_text().split('export const ACTS')[1].split('\n];')[0]
+acts=acts.replace('name:MW_TEXT.card.name', "name:'"+read('member-work')['card']['name']+"'")
 for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
     show=re.search(r"show:(.*?),(?:lock|\n|build)",body)
     if not show:continue
     show=show.group(1).strip()
     if m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
+    elif show=='workCardShown':when='공백기 · 작업 중인 곡이 있을 때'
     elif show=='()=>false':when='목록에서 숨김'
     elif show=="(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid')":when='데뷔 후 · 중견 이상'
     else:raise ValueError('주간 블록 show 식 확인 '+act+' '+show)
     jobs=re.findall(r"'(\w+)','(\w+)'\)|task:'(\w+)',approach:'(\w+)'",body)
     jobs=[(a or c,b or d) for a,b,c,d in jobs]
+    if act=='studio' and show=='workCardShown':
+        jobs=[('prod_session',a['id']) for a in next(t for t in read('tasks')['tasks'] if t['id']=='prod_session')['approaches']]
     if act in offer_acts:jobs=[(offer_acts[act],'')]
     for task,approach in jobs:
         text='주간 블록 '+name+(f'({approach})' if approach else '')+' · '+when+(' · 들어온 제안으로 열림' if act in offer_acts else '')

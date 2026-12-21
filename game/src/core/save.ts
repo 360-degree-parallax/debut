@@ -62,6 +62,11 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     return { ...s, version: 17, week, facilities, career };
   },
+  // 17 → 18: 공백기 주간 화면 삭제(PR #237) — 진행 중이던 공백기 한 주(week)는 버리고 그날부터 하루 모드 주간표로 이어 감
+  17: (s) => {
+    const { week: _gone, ...rest } = s;
+    return { ...rest, version: 18 };
+  },
 };
 
 export function serialize(st: GameState): string {

@@ -219,7 +219,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
 }
 export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
   const fs=s.feed,w=s.firstWeek08;
-  if(!fs||!w||s.mode!=='active'||s.day<R.feed.personal.start||!['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))return;
+  if(!fs||!w||s.day<R.feed.personal.start||!['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))return;
   if(!fs.personal&&(s.company.debutDay==null||s.company.debutDay>s.day)&&(w.decision!=='posted'||fs.posts.some(p=>p.rx?.pending&&['단체 연습 영상','프로필 4장'].includes(p.photo??''))))return;
   const state:PersonalState=fs.personal??={day:-1,public:{},private:{},queue:[]};
   for(const p of fs.posts){

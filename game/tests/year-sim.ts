@@ -1,5 +1,5 @@
 // 1년 · 회사 돈 시뮬(시험 전용): 창업 판 → 셀렉 → 데뷔 평가(tests/debut-sim.ts) → 데뷔 뒤 활동 순환을 until 날까지 자동 진행.
-// 플레이 방식 셋은 debut-sim과 같음(연습 위주 · 섞기 · 현장 위주). 하루 모드 = 손패(pickSlot), 공백기 = 주간 루틴(방식별 프리셋).
+// 플레이 방식 셋은 debut-sim과 같음(연습 위주 · 섞기 · 현장 위주). 하루 모드 = 손패(pickSlot). 공백기도 같은 손패 하루(PR #237).
 // 회사 제안: 승급은 받음 · 구조조정은 첫 안 · 투자는 받음 · 대출은 없음(DEC-128 뒤).
 // 돈 · 팬 · 순위 · 시상 · 멤버 바닥 · 사건 · 돈 사건을 모아 docs/balance-report (지움 — git 기록)와 회사 돈 균형 시험(tests/money-balance.test.ts)에 씀.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -11,7 +11,7 @@ import type { GameState } from '../src/core/model';
 import { closeNotebook, openReport } from '../src/core/notebook';
 import { closeWeekReport, openWeekReport } from '../src/core/opening';
 import { Rng } from '../src/core/rng';
-import { chooseOffIncident, continueWeek, ensureWeek, nextWeek, offIncidentDef, setPreset, startWeek } from '../src/core/week';
+import { weekday } from '../src/core/calendar';
 import { answer, pickSlot, simulateDebut, type Style } from './debut-sim';
 
 export interface MonthRow { month: number; day: number; net: number; balance: number; income: Record<string, number>; spend: Record<string, number> }
@@ -44,28 +44,6 @@ export function companyAnswers(st: GameState, style: Style, run: YearRun): void 
   if (fin.some((f) => f.id === 'invest') && takeFinance(st, R, 'invest')) run.money.invest++;
 }
 
-const PRESET: Record<Style, 'recover' | 'balance' | 'focus'> = { practice: 'focus', mixed: 'balance', field: 'focus' };
-
-export function playWeek(st: GameState, style: Style, seen: () => void): void {
-  ensureWeek(st, R, F);
-  const w = st.week;
-  if (!w) return;
-  if (w.phase === 'plan') {
-    const tired = st.members.some((m) => m.state.stamina < 35 || m.state.mental < 30);
-    setPreset(st, tired && style !== 'field' ? 'recover' : PRESET[style]);
-    startWeek(st, R, true);
-    continueWeek(st, R, F);
-  }
-  for (let g = 0; g < 8 && st.week?.phase === 'paused'; g++) {
-    const inc = st.week.incidents.find((i) => i.uid === st.week!.pending)!;
-    chooseOffIncident(st, inc.uid, offIncidentDef(inc.id)!.options[0]!.id, R);
-    continueWeek(st, R, F);
-  }
-  seen(); // 공백기 주 사건은 nextWeek 전에 셈
-  if (st.week?.phase === 'summary') nextWeek(st, R, F);
-  if (st.week && st.week.phase === 'summary') st.week = null;
-}
-
 export function playHandDay(st: GameState, style: Style, policy: Rng, errors: string[]): void {
   ensureHand(st, R);
   const used = new Set<string>();
@@ -94,7 +72,6 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
   const seen = new Set<string>();
   const countIncidents = () => {
     for (const i of st.incidents) if (!seen.has(i.uid)) { seen.add(i.uid); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; }
-    for (const i of st.week?.incidents ?? []) { const k = `w:${st.week!.start}:${st.week!.days[0]}:${i.uid}`; if (!seen.has(k)) { seen.add(k); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; } }
   };
   const fuSeen = new Set<string>();
   const countFollow = () => {
@@ -111,13 +88,10 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
     if (openReport(st)) closeNotebook(st, R);
     companyAnswers(st, style, run);
     answer(st, policy, run.errors, true);
-    if (st.mode === 'offseason' && st.opening?.stage !== 'play') {
-      playWeek(st, style, countIncidents);
-      if (st.day === day0) { st.week = null; st.phase = 'night'; endDay(st, R, F); }
-    } else {
-      if (st.week) st.week = null;
-      playHandDay(st, style, policy, run.errors);
-    }
+    // PR #237: 데뷔 뒤 공백기 주말 이틀은 매니저 개인 일정(personalDay) — 바깥일 · 팀 업무 없이 하루를 넘긴다
+    const debuted = st.company.debutDay;
+    if (st.mode === 'offseason' && typeof debuted === 'number' && st.day > debuted && st.calendar && weekday(st.day, st.calendar) >= 5) { st.phase = 'night'; endDay(st, R, F); }
+    else playHandDay(st, style, policy, run.errors);
     countIncidents();
     countFollow();
     for (let dd = day0; dd < st.day; dd++) monthEnd(dd);

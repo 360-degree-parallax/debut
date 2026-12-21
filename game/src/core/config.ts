@@ -172,6 +172,8 @@ export interface ChatRules {
   /** 관계 단계(DEC-176, 가안): 점수 = (호감도 + 신뢰도 + (100 − 경계심)) / 3, 경계 값마다 한 단계 오름. 내려갈 때는 경계보다 downMargin 넘게 떨어져야 */
   relStage: { cuts: number[]; downMargin: number };
   quota: [number, number];
+  /** PR #237: 데뷔 뒤 공백기 날 하루 선연락 몫에 더하는 수(가안) */
+  offseasonQuotaBonus: number;
   replyable: [number, number];
   perPerson: number;
   groupPerDay: number;
@@ -326,15 +328,9 @@ export interface OpeningRules {
   weekReport: { day: number; trustScale: number; trustMax: number; busyCards: number; stateBands: { low: number; high: number } };
 }
 
-/** 공백기 주간 모드(DEC-059, con-05-offseason-rules 가안). */
+/** 공백기 · 활동기 달력(con-05-offseason-rules §1 가안). PR #237부터 두 구간 모두 하루 모드 주간표로 돈다. */
 export interface OffseasonRules {
   calendar: { prepDays: number; activeDays: number };
-  routinePresets: Record<'recover' | 'balance' | 'focus', { practice: number; pattern: string }>;
-  practiceMix: Record<string, number>;
-  practice: { slotsPerDay: number; stamina: number; minStamina: number; staminaRef: number };
-  rest: { stamina: number; mentalPerDay: number; mentalWeekCap: number };
-  managerSlots: { slots: number; dutyMinDays: number; dutyPenalty: number };
-  incidents: { perWeek: { normal: number; major: number }; sameTargetDays: number; rateScale: number };
 }
 
 /** 주간 운영 값(rules.json studio). leadByGoal = 주간 목표마다 중심 멤버 id(빈 칸 = 없음). */

@@ -12,6 +12,8 @@ import {debutedNow} from './life';
 import {tierAtLeast} from './recognition-state';
 import {project} from './plan-tools';
 import {arrange,board} from './week-ac';
+import {WORK_TASK,workCardLock,workCardShown,workJob} from './member-work';
+import MW_TEXT from '../../data/member-work.json';
 import {bundle,dayJobs} from './week-grid';
 import {jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
 import {preDebutKey} from './effects';
@@ -116,6 +118,9 @@ export const ACTS:BlockAct[]=[
   {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id]}))},
   // DEC-178: 제안으로 여는 카드(화보 · 방송국 동행 · 광고 촬영)는 build가 null — 들어온 제안을 assignBlock이 블록 첫 칸에 넣는다.
   {id:'photo',cat:2,name:'화보 촬영',art:'activity-cards/C03.webp',show:fromDay('offer'),lock:offerLock('photo'),build:()=>null},
+  // PR #238 공백기 멤버 프로듀싱: 작업 중인 곡이 있는 공백기에만 보임. 곡 주인(+ 짝)은 작업실, 나머지는 정해 둔 연습(집중 레슨 모양). 한 주 두 번까지.
+  {id:'studio',cat:2,name:MW_TEXT.card.name,art:'activity-cards/S03.webp',show:workCardShown,lock:(s,_R,day)=>workCardLock(s,day),
+    build:({s,focus})=>workJob(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))},
   {id:'fanlive',cat:2,name:'라이브 방송',art:'activity-cards/C04.webp',show:fromDay('fanlive'),
     build:({s})=>each(s,id=>({task:'pr_fan',approach:'live',members:[id]}))},
   // 버스킹은 연결할 업무가 없어 목록에서 뺀다(DEC-178). 그림 · id는 남겨 둔다.
@@ -213,7 +218,10 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
   const cells=blockCells(s,w,R,b).filter(c=>!c.past);
   if(!cells.length)return {next:w,error:R.weekBlocks.text.past,skipped:[]};
-  const lockText=act.lock?.(s,R,cells[0]!.day)??'';
+  const lockText=id==='studio'
+    ? workCardLock(s,cells[0]!.day,BLOCKS.flatMap((part,i)=>part.days.some(day=>
+        day>=s.day%7 && dayJobs(w,day).some(job=>job.task===WORK_TASK))?[i]:[]))
+    : act.lock?.(s,R,cells[0]!.day)??'';
   if(lockText)return {next:w,error:lockText,skipped:[]};
   const focus=practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);

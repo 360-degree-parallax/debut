@@ -1,6 +1,6 @@
 // 주간표(블록) 길 시뮬 — 실제 화면과 같은 길로 데뷔 전부터 1년까지 돈다(2026-12-18, balance-plan §2.11).
 // 월요일마다 평일 3블록을 assignBlock으로 고르고 confirmWeek → runWeekdays(화면 runWeek와 같은 길). 카드 보이기(show) · 이틀 묶음 · 블록당 제안 하나가 그대로 걸린다.
-// 데뷔 뒤: 활동기 평일은 같은 블록 길, 활동 고정 일정 날은 손패 길(빈 칸 연습), 데뷔 뒤 주말은 그날 편성(없으면 숙소 휴식), 공백기는 year-sim과 같은 주 프리셋.
+// 데뷔 뒤 공백기도 주간표를 쓰고 주말은 개인 일정으로 진행한다. 관계 장면은 첫 답을 고르고 닫는다.
 // 사건 답: 열린 선택지 중 무작위(year-sim과 같은 규칙), 기사 사건은 덮기(300만)를 빼고. PULSE 멤버 글 검수: 단서 · 사진 있으면 고쳐서, 아니면 승인. 옛 정책은 POLICY=first(늘 첫 선택지 · 검수 안 함).
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
@@ -46,8 +46,12 @@ const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept
 const { groupVoteOpen } = await load('/src/core/naming.ts');
 const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
 const { assignBlock, blockOptions, BLOCKS } = await load('/src/core/week-blocks.ts');
-const { runWeekdays } = await load('/src/core/week-auto.ts');
-const { chooseOffIncident, continueWeek, ensureWeek, nextWeek, offIncidentDef, setPreset, startWeek } = await load('/src/core/week.ts');
+const {bondView}=await load('/src/core/bond-scenes.ts');
+const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
+const { currentResponse, respond: respondFandom, dismissResponse } = await load('/src/core/fandom-response.ts');
+const { currentPromise, decidePromise, dismissPromise } = await load('/src/core/fandom-promise.ts');
+const { currentRepair, chooseRepair, dismissRepair } = await load('/src/core/fandom-repair.ts');
+const {runWeekdays,needsChoice} = await load('/src/core/week-auto.ts');
 const { pendingActivity, markSeen } = await load('/src/core/activity.ts');
 const { placeFixed, SLOTS } = await load('/src/core/hand.ts');
 const { RULES, TEST_FIXTURE: F } = await load('/src/core/config.ts');
@@ -98,6 +102,24 @@ function run(seed) {
     }
   };
   const housekeeping = () => {
+    // 검증용 선택 정책. 결과 화면도 실제 명령으로 닫아 다음 날로 넘긴다.
+    if (currentField(s)) chooseField(s, s.day, 'learn');
+    const response = currentResponse(s);
+    if (response) {
+      if (!response.choice) respondFandom(s, response.key, 'protect');
+      dismissResponse(s, response.key);
+    }
+    const promise = currentPromise(s);
+    if (promise) {
+      if (!promise.result && !promise.moving) decidePromise(s, promise.key, 'keep');
+      dismissPromise(s, promise.key);
+    }
+    const repair = currentRepair(s);
+    if (repair) {
+      if (repair.stage === 'open') chooseRepair(s, repair.key, 'skip');
+      else if (repair.stage === 'asked') chooseRepair(s, repair.key, 'act');
+      dismissRepair(s, repair.key);
+    }
     respond();
     if (s.opening?.weekReport && !s.opening.weekReport.closed) closeWeekReport(s);
     while (openEval(s)) act.closeEval(s);
@@ -112,6 +134,12 @@ function run(seed) {
     for (let i = 0, pa; i < 6 && (pa = pendingActivity(s)); i++) markSeen(s, pa.kind);
     // 연례 행사(운동회 · 복면 무대 초대)는 거절 — 옛 하루 길 시뮬이 건드리지 않던 것과 같게 둔다.
     for (let i = 0, sc; i < 6 && (sc = pendingLife(s)); i++) {
+      if (sc.kind === 'bond') {
+        const view = bondView(s);
+        if (!view.done) act.life.bondPick(s, view.choices[0].id);
+        act.life.bondClose(s);
+        continue;
+      }
       if (sc.kind === 'exit') {
         // 「할 얘기 있어요」: 첫 이유에 맞는 답 → 실패하면 가장 싼 계약 조건 → 못 걸면 보냄. 실제 화면에서는 주간 진행이 여기서 멈춘다.
         const ex = s.life.exit, T = LIFE_TEXT.exit;
@@ -168,19 +196,6 @@ function run(seed) {
       if (groupVoteOpen(s)) { act.nameGroup(s, 0); did = true; }
       if (!did) break;
     }
-  };
-  const PRESET = { 0: 'focus', 2: 'focus', 3: 'balance', 4: 'balance' };
-  const offWeek = () => {
-    ensureWeek(s, R, F);
-    const w = s.week; if (!w) return;
-    if (w.phase === 'plan') {
-      const tired = s.members.some((m) => m.state.stamina < 35 || m.state.mental < 30);
-      setPreset(s, tired && style !== 2 ? 'recover' : PRESET[style]);
-      startWeek(s, R, true); continueWeek(s, R, F);
-    }
-    for (let g = 0; g < 8 && s.week?.phase === 'paused'; g++) { const inc = s.week.incidents.find((i) => i.uid === s.week.pending); chooseOffIncident(s, inc.uid, offIncidentDef(inc.id).options[0].id, R); continueWeek(s, R, F); }
-    if (s.week?.phase === 'summary') nextWeek(s, R, F);
-    if (s.week && s.week.phase === 'summary') s.week = null;
   };
   const Y = out.year = { months: [], negDays: 0, minBal: Infinity, atDebut: null, firstWinDay: null, tierUps: [] };
   let lastDay = s.day;
@@ -242,11 +257,12 @@ function run(seed) {
     out.weeks++;
   };
   try {
+    let previousDay = -1;
     while (s.day < UNTIL) {
+      if (s.day <= previousDay) throw Error('day did not advance: ' + s.day + ' ' + s.phase);
+      previousDay = s.day;
       if (debuted() && out.debutDay === null) out.debutDay = s.day;
       yearTick();
-      if (s.mode === 'offseason' && s.opening?.stage !== 'play') { const d0 = s.day; offWeek(); if (s.day === d0) { s.week = null; s.phase = 'night'; act.endDay(s); } continue; }
-      if (s.week) s.week = null;
       housekeeping();
       ensureHand(s, R);
       if (personalDay(s)) {
@@ -298,11 +314,11 @@ function run(seed) {
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
           const b = [0, 0, 1, 1, 2][s.day % 7];
           const x = assignBlock(s, draft(s, R), R, b, 'dorm');
-          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop + ' ' + s.day + ' ' + why);
+          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }
       } while (r.stop !== 'weekend' && ++guard < 15 && s.day % 7 < 5);
-      if (s.day === from && available(s, R)) throw Error('stuck ' + s.day + ' ' + r.stop + ' ' + s.phase + ' ' + morningKinds(s, true).join(','));
+      if (s.day === from && available(s, R)) throw Error(['stuck', s.day, r.stop, s.phase, needsChoice(s,R), pendingLife(s)?.kind, pendingActivity(s)?.kind, ...morningKinds(s,true)].filter(Boolean).join(' '));
     }
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));

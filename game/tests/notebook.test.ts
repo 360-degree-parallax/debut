@@ -1,4 +1,5 @@
 // 월말 노트북(con-05-opening §4 · manager-company §15-1 · §15-2).
+import { moneyCategory } from '../src/core/ledger';
 import { describe, expect, it } from 'vitest';
 import nbJson from '../data/notebook.json';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -198,9 +199,11 @@ describe('정산서(§15-2)', () => {
     const id = st.members[0]!.id;
     expect(st.settle![id]!.minus).toBeGreaterThan(R.notebook.settleReact.longMinusMonths);
     expect(st.memories.filter((m) => m.owner === id && m.tag === '정산_마이너스')).toHaveLength(1);
-    // 큰 매출 달(장부는 사건으로만 적힘) → 모두 흑자
+    // 이미 확정한 매출 5천만 원으로 이월 적자를 청산한다. 업무 예상액 배율과 분리한다.
     days(st, 1);
-    applyEvent(st, { id: 'big', day: st.day, minute: 0, kind: 'ext_fee', deltas: [{ kind: 'company', key: 'balance', by: 50_000_000 }], contacts: [], memories: [] }, R);
+    const beforeSale = st.company.balance;
+    applyEvent(st, { id: 'big', day: st.day, minute: 0, kind: 'ext_fee', deltas: [{ kind: 'company', key: 'balance', by: 50_000_000, cat: moneyCategory('ext_fee', 50_000_000) }], contacts: [], memories: [] }, R);
+    expect(st.company.balance - beforeSale).toBe(50_000_000);
     toMonthEnd(st);
     closeNotebook(st, R);
     const rep = st.reports!.at(-1)!;

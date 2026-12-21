@@ -32,7 +32,6 @@ import { previewOrder, slotOrder } from '../src/core/hand';
 import { approachOpen, taskDef } from '../src/core/tasks';
 import { paidKindCost } from '../src/core/support-state';
 import { clientLevel, tierId } from '../src/core/recognition-state';
-import { ACTIONS, actionDef, actionLock, offIncidentDef, offOptionOpen, targetCount } from '../src/core/week';
 
 const ENV_MOCK_OFF = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env?.SIGNPOST_MOCK === 'off';
 export type Strat = 'random' | 'goal' | 'train' | 'care' | 'balanced' | 'asks' | 'spam' | 'combo' | 'bfirst' | 'trainad';
@@ -562,72 +561,10 @@ function housekeeping(ctx: Ctx): void {
   void run;
 }
 
-// ── 공백기 주 ─────────────────────────────────────────────
-const WEEK_PLAN: Record<Strat, string[]> = {
-  random: [],
-  goal: ['c_report', 'c_negotiate', 'c_pr_meeting', 'p_edu_coach', 'p_edu_media'],
-  train: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
-  care: ['s_walk', 's_meal', 'p_edu_health', 'p_edu_mind'],
-  balanced: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
-  asks: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
-  spam: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
-  combo: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
-  bfirst: ['c_report', 's_meal', 'p_edu_coach', 'c_pr_meeting'],
-  trainad: ['p_edu_coach', 'p_edu_theory', 'p_selfstudy', 'p_edu_long'],
-};
-function targetsFor(ctx: Ctx, id: string): string[] | null {
-  const def = actionDef(id)!;
-  const n = targetCount(def);
-  const ids = ctx.st.members.map((m) => m.id);
-  if (n === 0) return [];
-  if (def.target === 'heart') return null;
-  if (n > ids.length) return null;
-  if (ctx.policy==='focus')return ids.slice(0,n);
-  if (ctx.strat === 'random') { const pool = [...ids]; const out: string[] = []; for (let i = 0; i < n; i++) out.push(pool.splice(ctx.pol.int(0, pool.length - 1), 1)[0]!); return out; }
-  return [...ctx.st.members].sort((a, b) => a.state.mental - b.state.mental).slice(0, n).map((m) => m.id);
-}
 const bump = (rec: Record<string, GradeCount>, k: string, grade: string | null) => {
   const c = (rec[k] ??= g0());
   if (grade === 'great' || grade === 'success' || grade === 'fail' || grade === 'botch') c[grade]++; else c.none++;
 };
-
-function playWeek(ctx: Ctx): boolean {
-  const { st, strat, pol, run } = ctx;
-  if (!st.week) return false;
-  if (st.week.phase === 'plan') {
-    const tired = tiredNow(st);
-    const preset = strat === 'random' ? (['recover', 'balance', 'focus'] as const)[pol.int(0, 2)]! : strat === 'train' || strat === 'spam' || strat === 'goal' ? (tired && strat === 'goal' ? 'recover' : 'focus') : strat === 'care' ? 'recover' : tired ? 'recover' : 'balance';
-    act.weekPreset(st, preset);
-    bump(run.tasks, `w:preset_${preset}`, null);
-    const list = ctx.policy==='field'?WEEK_PLAN.goal:ctx.policy==='focus'?WEEK_PLAN.train:strat === 'random' ? ACTIONS.map((a) => a.id).sort(() => pol.next() - 0.5) : WEEK_PLAN[strat];
-    for (const id of list) {
-      const def = actionDef(id);
-      if (!def || actionLock(st, def, R)) continue;
-      const t = targetsFor(ctx, id);
-      if (t) act.weekAdd(st, id, t);
-    }
-    const e = act.weekRun(st, true);
-    if (e) { run.anomalies.push(`주 시작 실패 ${e}`); return false; }
-  }
-  for (let g = 0; g < 12 && st.week?.phase === 'paused'; g++) {
-    const inc = st.week.incidents.find((i) => i.uid === st.week!.pending);
-    if (!inc) { run.anomalies.push('주 사건 pending 없음'); return false; }
-    const def = offIncidentDef(inc.id);
-    if (!def) { run.anomalies.push(`없는 주 사건 ${inc.id}`); return false; }
-    run.offIncidents[inc.id] = (run.offIncidents[inc.id] ?? 0) + 1;
-    const opts = def.options.filter((o) => offOptionOpen(st, o, R));
-    const o = (ctx.firstOpt ? opts[0] : opts[ctx.polInc.int(0, Math.max(0, opts.length - 1))]) ?? def.options[0]!;
-    if (!act.weekChoose(st, inc.uid, o.id)) { run.anomalies.push(`주 사건 답 실패 ${inc.id}/${o.id}`); return false; }
-  }
-  if (st.week?.phase === 'summary') {
-    for (const s of st.week.slots) if (s.status === 'done') bump(run.tasks, `w:${s.action}`, s.grade);
-    // 가벼운 공백기 사건은 멈추지 않고 자동 처리돼 위 paused 루프엔 안 걸림 → 주 요약에서 따로 셈(major는 위에서 이미 셈)
-    for (const i of st.week.incidents) if (!i.major) run.offIncidents[i.id] = (run.offIncidents[i.id] ?? 0) + 1;
-    run.days.week += st.week.days.length;
-    act.weekNext(st);
-  }
-  return true;
-}
 
 // ── 판 하나 ───────────────────────────────────────────────
 const freshRun = (seed: number, strat: Strat): YearRun => ({
@@ -674,18 +611,8 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
       }
       const day0 = st.day;
       housekeeping(ctx);
-      if (st.mode === 'offseason' && st.opening?.stage !== 'play') {
-        act.hand.ensure(st);
-        if (!st.week) act.weekNext(st); // ensureWeek는 endDay 안에서 열림
-        const wk = st.week;
-        if (!wk) { /* 주 없음 → 하루로 */ }
-        else {
-          if (!playWeek(ctx)) { run.softlock = `주 진행 실패 day ${st.day}`; break; }
-        }
-      }
       if (st.day === day0) {
-        // 하루 모드(또는 주 진행이 날을 못 넘김)
-        if (st.week) st.week = null;
+        // 하루 모드(공백기도 같음, PR #237)
         pickHandDay(ctx);
         run.days.total++;
         act.hand.start(st);
@@ -754,7 +681,7 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
         scanRanges(st, run.anomalies);
         if (st.day % 7 === 0) scanNumbers(st, 'st', run.anomalies);
       }
-      if (st.day === day0) { stuck++; run.stuckDays++; if (stuck >= 4) { run.softlock = `날이 안 넘어감 day ${st.day} phase ${st.phase} mode ${st.mode} week ${st.week?.phase ?? '-'}`; break; } } else stuck = 0;
+      if (st.day === day0) { stuck++; run.stuckDays++; if (stuck >= 4) { run.softlock = `날이 안 넘어감 day ${st.day} phase ${st.phase} mode ${st.mode}`; break; } } else stuck = 0;
     }
   } catch (e) {
     run.crash = `day ${st.day}: ${(e as Error).stack?.split('\n').slice(0, 5).join(' | ')}`;

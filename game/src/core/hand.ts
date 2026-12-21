@@ -100,9 +100,9 @@ function fill(st: GameState, tpl: string, members: string[], extra: Record<strin
 const pickText = (rng: Rng, xs: string[]) => xs[rng.int(0, xs.length - 1)] ?? '';
 const keyOf = (task: string, members: string[]) => `${task}:${[...members].sort().join('+')}`;
 
-/** 쓸 수 있는 손패 모드인가: 첫 주에 업무 큐가 열린 뒤 · 활동기 하루 모드. 공백기 주간(DEC-059)은 그대로 둠. 셀렉 전엔 닫힘(featureOpen). */
+/** 첫 주 업무 큐 해금 뒤 활동기와 공백기 모두 일 단위 손패를 쓴다. */
 export function handActive(st: GameState, R: Rules): boolean {
-  return featureOpen(st, 'queue', R) && st.mode === 'active' && !st.week;
+  return featureOpen(st, 'queue', R); // PR #237: 공백기도 하루 모드 주간표로 돈다
 }
 
 function emptyHand(): HandState {

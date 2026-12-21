@@ -25,6 +25,7 @@ import { afterLinkReply, tutTpl, LEGACY_LINK, TUT } from './fixed4';
 import { isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
+import { mwAfterReply, mwTpl } from './member-work';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
 import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { isFirstTeam, groupBanmalOk, groupAgreement } from '../text/link-voice';
@@ -161,16 +162,16 @@ export function ensureChat(st: GameState): ChatState {
   return st.chat;
 }
 
-/** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086), 공백기 주간 모드는 쉼. */
+/** 채팅이 열렸나: 창업 첫 주는 '연락'이 열리는 날부터(DEC-077 · 086). 공백기도 열림(PR #237). */
 export function chatOpen(st: GameState, R: Rules): boolean {
-  return st.members.length > 0 && st.mode === 'active' && featureOpen(st, 'incident', R);
+  return st.members.length > 0 && featureOpen(st, 'incident', R);
 }
 /** LINK 탭 · 방이 열렸나. 새 저장(DEC-114)은 연락 뽑기(chatOpen)보다 먼저 — 첫 이틀에 안준희 첫 연락만 들어옴. 옛 저장은 chatOpen과 같음. */
 export function invitedGroup(st: GameState) {
   return !!st.chat?.threads.some(t=>t.id==='intro:d1.group');
 }
 export function linkOpen(st: GameState, R: Rules): boolean {
-  return st.members.length > 0 && st.mode === 'active' && (featureOpen(st, 'link', R)
+  return st.members.length > 0 && (featureOpen(st, 'link', R)
     || invitedGroup(st) || firstContact(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
@@ -348,7 +349,9 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   }
   for (const id of Object.keys(ch.strain)) ch.strain[id] = Math.max(0, ch.strain[id]! - X.bond.nightRelief);
   ch.day = st.day;
-  ch.quota = rng.int(X.quota[0], X.quota[1]);
+  // PR #237: 공백기에는 멤버 선연락이 더 자주(하루 몫 + offseasonQuotaBonus)
+  const bonus = st.mode === 'offseason' && st.company.debutDay != null ? X.offseasonQuotaBonus : 0;
+  ch.quota = rng.int(X.quota[0], X.quota[1]) + bonus;
   ch.maxReply = rng.int(X.replyable[0], X.replyable[1]);
   ch.count = 0; ch.replyable = 0; ch.per = {}; ch.draws = []; ch.firstLeft = X.first.perDay;
   const nj = rng.int(X.junkPerDay[0], X.junkPerDay[1]);
@@ -601,7 +604,7 @@ export function threadOptions(st: GameState, t: ChatThread): { id: string; label
   const turn = tplOf(t)?.turns?.[t.turn];
   if (!turn) return [];
   const list = turn.replies.map((r, i) => ({ id: r.id ?? `r${i}`, label: fill(st, r.label, t.vars), line: r.tone === 'line' }));
-  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('rt:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
+  if (!list.some((x) => x.line) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('rt:') && !t.tpl.startsWith('mw:') && !isTutLink(t.tpl)) { // LINK 관계 사건(link-events.ts)은 선 긋기 답을 따로 안 붙임
     const d = CHAT.lineDefault[hashStr(t.id + t.turn) % CHAT.lineDefault.length]!;
     list.push({ id: 'line', label: t.tpl === LEGACY_LINK ? TUT.link.decline : d.label, line: true });
   }
@@ -618,6 +621,7 @@ export function tplOf(t: ChatThread): Tpl | undefined {
   if (t.tpl.startsWith('tut:')) return tutTpl(t); // 첫 이틀 튜토리얼 LINK(DEC-114, fixed4.ts)
   if (t.tpl.startsWith('ma:')) return maTpl(t); // 멤버 상태 사연 풀림 선택(link-status.ts)
   if (t.tpl.startsWith('rt:')) return rtTpl(t); // 실시간 선톡(realtime-dm.ts, DEC-152)
+  if (t.tpl.startsWith('mw:')) return mwTpl(t); // 공백기 멤버 프로듀싱(member-work.ts, PR #238)
   if (t.kind === 'outsider') return CHAT.outsiders.find((x) => x.id === t.tpl);
   return CHAT.templates.find((x) => x.id === t.tpl);
 }
@@ -754,6 +758,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   if (t.arc && ch.arc && ch.arc.id === t.arc.id) ch.arc.score += r.arc ?? (r.tone === 'hurt' ? -2 : o.line ? -1 : 1);
   t.turn += 1;
   if (t.turn >= tp.turns!.length) finishThread(st, t, R);
+  mwAfterReply(st, t, optId, R);
   paceCasualChat(st);
   return true;
 }

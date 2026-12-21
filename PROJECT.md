@@ -8,23 +8,23 @@
 
 ## 제작 진행판
 
-[24건 직접 점검과 증빙](05-validation/production-1221/README.md) · [#287](https://github.com/360-degree-parallax/debut/pull/287) · 기존 71건에 14건을 추가했다. 10건은 외부 환경이나 증빙이 더 필요하다. 각 기준은 동일 비중이며 세 칸을 모두 확인하면 산출물 한 건으로 센다.
+[24건 직접 점검과 증빙](05-validation/production-1221/README.md) · [#287](https://github.com/360-degree-parallax/debut/pull/287) · 기존 71건에 14건을 추가했고, [#289](https://github.com/360-degree-parallax/debut/pull/289) 병합 기준으로 주간표 2건을 더 확인했다. 10건은 외부 환경이나 증빙이 더 필요하다. 각 기준은 동일 비중이며 세 칸을 모두 확인하면 산출물 한 건으로 센다.
 
 | 분야 | 확인/전체 | 확인율 | 보류·진행 | 미확인 | 산출물 충족 |
 |---|---:|---:|---:|---:|---:|
-| [기획](#work-1) | 13/15 | 86.7% | 2 | 0 | 4/5 |
+| [기획](#work-1) | 15/15 | 100.0% | 0 | 0 | 5/5 |
 | [개발](#work-2) | 18/18 | 100.0% | 0 | 0 | 6/6 |
 | [디자인](#work-3) | 18/18 | 100.0% | 0 | 0 | 6/6 |
 | [시나리오·아트](#work-4) | 16/18 | 88.9% | 2 | 0 | 5/6 |
 | [사운드·운영](#work-5) | 10/15 | 66.7% | 0 | 5 | 2/5 |
 | [BM·출시](#work-6) | 10/15 | 66.7% | 0 | 5 | 3/5 |
-| **전체** | 85/99 | 85.9% | 4 | 10 | 26/33 |
+| **전체** | 87/99 | 87.9% | 2 | 10 | 27/33 |
 
 **읽는 법** · ✓는 명시한 규칙·구현·검사 코드 또는 결과가 main에 있다. △는 보류 또는 진행 중이다. ?는 해당 범위의 결과를 확인하지 못했다. 검사 코드를 작성한 것과 그 검사를 실행해 통과한 것은 별도로 본다. 마지막 열은 확인한 근거 또는 미확인 항목의 관련 경로다.
 
-제작 근거 확인율은 71.7%에서 85.9%로 바뀌었다. 이번에 확인한 항목에는 검수 결과표 작성도 포함한다. 결함 수정, 전체 개발 공수, 실기기 완주율은 별도로 추적한다.
+제작 근거 확인율은 85.9%에서 87.9%로 바뀌었다. 이번에 확인한 항목에는 검수 결과표 작성도 포함한다. 결함 수정, 전체 개발 공수, 실기기 완주율은 별도로 추적한다.
 
-**남은 미확인 10건** · 음원별 권리와 실기기 음량 2건, 운영 DB·첨부 조회·외부 차단 3건, 계정·구매 복원 2건, 스토어 최종 소재·양대 마켓 제출 3건이다. 기존 진행·보류 4건은 공백기 주간표 2건과 B15 2건이다.
+**남은 미확인 10건** · 음원별 권리와 실기기 음량 2건, 운영 DB·첨부 조회·외부 차단 3건, 계정·구매 복원 2건, 스토어 최종 소재·양대 마켓 제출 3건이다. 진행·보류는 B15 2건이다.
 
 **검수에서 발견한 문제** · DEV 실행 시 작은 가로 화면의 제안 문구가 넘쳤다. 출시 빌드 4규격에서는 재현되지 않았다. 기본 도구는 관계 선택에서 멈춰 검증용 복사본으로 측정했다. [조건과 결과](05-validation/production-1221/README.md)를 참고한다.
 
@@ -36,7 +36,7 @@
 |---|---|---|---|---:|---|
 | 01 주간·커리어 범위 | ✓ 평일 세 블록 | ✓ 개인 연습 유지 | ✓ 데뷔 뒤 24개월 | 3/3 | [01-game.md](00-bible/01-game.md) |
 | 02 평가·경제 수치 | ✓ 데뷔 평가 기준 | ✓ 연장 완화값 | ✓ 회사 수입·비용 값 | 3/3 | [rules.json](game/config/rules.json) |
-| 03 공백기 주간표 통합 | ✓ 통합안 작성 | △ 기존 주간표로 통합 | △ 잔여 밸런스 기준 해소 | 1/3 | [README.md](09-handoff/README.md) · [#237](https://github.com/360-degree-parallax/debut/pull/237) |
+| 03 공백기 주간표 통합 | ✓ 통합안 작성 | ✓ 기존 주간표로 통합 | ✓ 경제 검증 11건 통과 | 3/3 | [#289](https://github.com/360-degree-parallax/debut/pull/289) · [검사](game/tests/money-balance.test.ts) |
 | 04 최신 3전략 비교 | ✓ 전략·시드·분모 기준 | ✓ 현행 버전 3전략 실측 | ✓ 자금·수상·실패 비교표 | 3/3 | [01-game.md](00-bible/01-game.md) · [balance-plan.md](08-spec/systems/balance-plan.md) · [검증](05-validation/production-1221/README.md) |
 | 05 평가 재도전 | ✓ 미달·연장 테스트 작성 | ✓ 재평가 날짜 산식 | ✓ 재편성부터 재평가까지 실행 기록 | 3/3 | [dec117.test.ts](game/tests/dec117.test.ts) · [opening.ts](game/src/core/opening.ts) · [검증](05-validation/production-1221/README.md) |
 
@@ -145,10 +145,10 @@
 |---|---|---|---|
 | P0-1 | 운영 미확인 | [#281](https://github.com/360-degree-parallax/debut/pull/281) 운영 D1의 0003_screenshot.sql 적용 이력 → 접수·관리자 Worker 버전 → 게임 배포 버전 순으로 확인 | 시험용 제보 2건에서 선택한 건만 이미지가 보이고 권한 없는 조회는 거부됨. 배포 버전과 결과 기록 |
 | P1-1 | 구현 반영 | [#284](https://github.com/360-degree-parallax/debut/pull/284)의 이동·검색을 실기기에서 확인 | 탭과 끌기 구분, 화면 경계와 필터 초기화 확인 |
-| P1-2 | 보류 | [#237](https://github.com/360-degree-parallax/debut/pull/237)에서 데뷔 전후 주간표 전환을 최신 코드로 재현. 인계 당시 실패한 밸런스 기준 1건 재측정 | 같은 시드·기간·판수의 전략별 결과와 실패 원인, 채택 여부 기록 |
+| P1-2 | [#289 병합 기준](https://github.com/360-degree-parallax/debut/pull/289) | 공백기 주간표·저장 이관 검증. 혼합·현장 잔고 중앙값 39,699,991원·77,179,952원, 혼합 첫해 수상 15/30(50%), 연습 정산 질문 중앙값 13회(연 10.07회). | [측정 조건](game/docs/tech-spec.md) 유지, 다음 경제 변경 때 재검사 |
 | P1-3 | 결정 대기 | 관리자 전용 store-gacha 분류를 유지할지 정리할지 결정 | 유지 시 진입 불가 사유 명시, 제거 시 관리자 지도와 DB·화면 지도 건수 일치 |
-| P2-1 | 선행 작업 대기 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 방향 결정 후 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 변경만 분리 검토 | 공백기 진입·제작·활동 복귀·저장 복원에서 곡과 참여자 기록 확인 |
-| P2-2 | 대조 대기 | 남은 과거 PR을 담당 파일별로 대조 | 각 건에 반영 근거, 남은 변경, 보류 사유 중 해당 내용 기록. 종료는 별도 판단 |
+| P2-1 | #289 구현 반영 | [#238](https://github.com/360-degree-parallax/debut/pull/238) 멤버 자작곡과 작업실 카드 S03 연결. 주간표·자작곡 전용 테스트 23건 통과 | 공백기 제안부터 발매·다음 컴백 반영까지 화면 확인 |
+| P2-2 | 정리 완료 | 기존 17건 중 7건은 대체 구현, 4건은 #284 반영, 4건은 사용자 요청으로 종료 | #237과 #238은 #289로 통합 |
 
 ### main에 들어온 범위
 
@@ -168,7 +168,7 @@
 
 ### 검토 대기열
 
-[실시간 열린 PR](https://github.com/360-degree-parallax/debut/pulls)을 우선 확인한다. 집계 시점의 검토 대상은 [#237](https://github.com/360-degree-parallax/debut/pull/237) 주간표 통합과 그 위에 쌓인 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡, [#128](https://github.com/360-degree-parallax/debut/pull/128) 첫 주 타이머, [#160](https://github.com/360-degree-parallax/debut/pull/160) 관계, [#186](https://github.com/360-degree-parallax/debut/pull/186) 정산·주말, [#220](https://github.com/360-degree-parallax/debut/pull/220) POST 대조다. [인계 이슈 #256](https://github.com/360-degree-parallax/debut/issues/256)과 최신 변경을 함께 본다.
+[실시간 열린 PR](https://github.com/360-degree-parallax/debut/pulls)을 우선 확인한다. 기존 대기열에서 [#237](https://github.com/360-degree-parallax/debut/pull/237) 주간표와 [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡은 #289로 통합했다. #128·#160·#186·#220은 브랜치를 보존하고 닫았다.
 
 [열린 이슈](https://github.com/360-degree-parallax/debut/issues) 4건은 작업 인계 [#256](https://github.com/360-degree-parallax/debut/issues/256), 에셋 우편함 [#259](https://github.com/360-degree-parallax/debut/issues/259)·[#260](https://github.com/360-degree-parallax/debut/issues/260), 협업 테스트 [#252](https://github.com/360-degree-parallax/debut/issues/252)다. 버그 수 집계에는 사용하지 않는다.
 

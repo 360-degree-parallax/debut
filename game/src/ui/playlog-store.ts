@@ -38,7 +38,7 @@ export function startPlayLog(st: GameState, dev: boolean, fresh: boolean): void 
   save();
   setPlayLogSink((s, c) => {
     if (!log || !playLogOn()) return;
-    const k = c.path === 'endDay' || c.path === 'weekNext' ? 'day' : 'act';
+    const k = c.path === 'endDay' ? 'day' : 'act';
     logState(log, s, Date.now(), k, c.path, c.args, c.extra, devMode);
     save();
   });
@@ -75,7 +75,6 @@ export function screenOf(s: GameState, tab: string): string {
   if (urgent) return `incident:${urgent.id}`;
   const p = pendingActivity(s);
   if (p) return `activity:${p.kind}`;
-  if (s.week) return `${tab}:week`;
   return `tab:${tab}`;
 }
 

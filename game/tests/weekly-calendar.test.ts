@@ -6,7 +6,6 @@ import {CORE_SKILLS} from '../src/core/model';
 import {newGame} from '../src/core/setup';
 import {newOpeningGame,finishPrologue,togglePick,confirmTeam,openingNight} from '../src/core/opening';
 import {openReport} from '../src/core/notebook';
-import {openWeek} from '../src/core/week';
 import {availableSong} from '../src/core/one-song';
 import {serialize,deserialize} from '../src/core/save';
 
@@ -61,22 +60,17 @@ it('수첩의 공연은 연장 이전 기념일에 열리지 않는다',()=>{
   }
 });
 
-it('주중 월말에 멈추고 저장 후 결재를 닫으면 남은 일정만 한 번 처리한다',()=>{
+it('월말 밤을 넘기면 결재가 열리고 저장 후 닫으면 한 번만 처리한다',()=>{
   const s=newTestGame(7);
   s.calendar={comebacks:[],day0Weekday:2};
   s.day=26;
-  s.mode='offseason';
-  openWeek(s,R,F);
-  const w=s.week!;
-  w.drawn=[...w.days];
-  expect(act.weekRun(s,true)).toBeFalsy();
+  s.mode='offseason'; // PR #237: 공백기도 하루 모드
+  act.endDay(s);
   expect(s.day).toBe(27);
-  expect(w.phase).toBe('running');
   expect(openReport(s)?.day).toBe(27);
   const resumed=deserialize(serialize(s));
   act.closeNotebook(resumed);
-  expect(resumed.day).toBe(w.days.at(-1)!+1);
-  expect(resumed.week?.phase).toBe('summary');
+  expect(resumed.day).toBe(27);
   expect(openReport(resumed)).toBeUndefined();
   expect(resumed.reports?.filter(r=>r.day===27)).toHaveLength(1);
   const done=serialize(resumed);

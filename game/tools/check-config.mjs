@@ -1,5 +1,6 @@
 // config 값마다 status · source가 있는지, fixtures가 시험전용인지, 데이터 사본이 원본과 같은지 검사.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { badMoods } from './mood-check.mjs';
 const ok = new Set(['확정', '승인대기', '가안']);
@@ -18,8 +19,11 @@ function walk(o, path) {
 walk(rules, '');
 const fx = JSON.parse(readFileSync(new URL('../fixtures/test-start.json', import.meta.url), 'utf8'));
 if (fx.status !== '시험전용') errs.push('fixtures/test-start.json: status가 시험전용이 아님');
-const off = JSON.parse(readFileSync(new URL('../data/offseason.json', import.meta.url), 'utf8'));
-if (!ok.has(off.status)) errs.push('data/offseason.json: status 없음/틀림');
+const memberWork = JSON.parse(readFileSync(new URL('../data/member-work.json', import.meta.url), 'utf8'));
+if (!ok.has(memberWork.status)) errs.push('data/member-work.json: status 없음/틀림');
+for (const key of ['seed','session','budget','block','release']) {
+  if (!rules.memberWork?.[key]?.value) errs.push('memberWork.' + key + ': 설정 없음');
+}
 const nb = JSON.parse(readFileSync(new URL('../data/notebook.json', import.meta.url), 'utf8'));
 if (!ok.has(nb.status)) errs.push('data/notebook.json: status 없음/틀림');
 const nbui = JSON.parse(readFileSync(new URL('../data/notebook-ui.json', import.meta.url), 'utf8'));
@@ -37,7 +41,7 @@ for (const f of ['member-colors', 'asks', 'raising', 'bgm', 'bonds', 'naming', '
   if (!ok.has(j.status)) errs.push(`data/${f}.json: status 없음/틀림`);
 }
 errs.push(...badMoods());
-try { execFileSync('node', [new URL('./sync-data.mjs', import.meta.url).pathname, '--check'], { stdio: 'inherit' }); }
+try { execFileSync('node', [fileURLToPath(new URL('./sync-data.mjs', import.meta.url)), '--check'], { stdio: 'inherit' }); }
 catch { errs.push('데이터 사본이 원본과 다름'); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log('config 검사 통과');
