@@ -69,7 +69,7 @@ def inventory(game, index):
         add('VN', key, index['TUT/'+scene]['title'], 'art/story/'+key+'.webp',
             'TUT/'+scene, note='대사 기준 · '+line)
     for key, name in zip(re.findall(r"'(\d\d-[a-z]+)'", source('vn-logic.ts').split('function firstCeoCut')[1].split('return undefined')[0]),
-                         ['전화', '일신기획 문', '카페', '테이프'], strict=True):
+                         ['전화', '카페', '테이프'], strict=True):
         add('VN', key, '대표 · '+name, 'scene/ceo/ceo-'+key+'.webp',
             'TUT/d1.pro-'+('a' if key[:2] < '03' else 'b'), note='firstCeoCut · 줄 순서 기준')
     for mission, key in dict.fromkeys(re.findall(r"\['([^|]+)\|[^']+', '([^']+)'\]", source('WeekTwoArt.ts'))):

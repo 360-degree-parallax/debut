@@ -6,9 +6,7 @@ import { vnBust } from '../src/ui/vn-art';
 import { autoDelay } from '../src/ui/script-log';
 import { tutScene } from '../src/core/tutscene';
 
-it('준희 기본·놀람 원화를 대상으로 삼고 지문·통화·타인·침묵은 말하지 않는다', () => {
-  expect(vnBust('T20')?.src).toBe(junheeBase);
-  expect(vnBust('T20','surprised')?.src).toBe(junheeSurprised);
+it('지문·통화·타인·침묵은 말하지 않는다', () => {
   const line = {who:'T20',text:'아! 안준희입니다!'};
   expect(speechOf(line, 'T20')).toBe(line.text);
   expect(speechOf({...line,who:'manager'}, 'T20')).toBe('');
@@ -37,23 +35,18 @@ it('첫 만남에서 자동 넘김 직전에는 발화가 끝난다', () => {
   }
 });
 
-it('실제 40개 스탠딩에 표정별 좌표가 있고 화면의 화자만 말한다', () => {
-  const all = new Set<string>();
+it('VN 5인은 대사 감정과 관계없이 승인 기본컷만 표시한다', () => {
+  expect(Object.keys(art.standing).sort()).toEqual(['T01','T02','T03','T20','ceo']);
   for (const [who, cast] of Object.entries(art.standing)) {
     expect(speechOf({who, text:'네?'}, who)).toBe('네?');
     expect(speechOf({who, text:'네?'}, 'other')).toBe('');
-    for (const src of Object.values(cast.expressions)) {
-      all.add(src);
-      if (src === junheeBase || src === junheeSurprised) continue;
-      const rig = faceRig(src);
-      expect(rig?.id, src).toBe(who);
-      for (const [x,y,w,h] of rig!.eyes) {
-        expect(x+w <= 128 && y+h <= 128).toBe(true);
-      }
+    const src = `roster/pixel/vn-1221/${who}.png`;
+    expect(cast.expressions).toEqual({neutral: src});
+    for (const mood of [undefined, 'smile', 'surprised', 'wink', 'stern', 'focus', 'angry']) {
+      expect(vnBust(who, mood)).toEqual({src, pixel:true});
     }
+    expect([junheeBase, junheeSurprised]).not.toContain(src);
+    expect(faceRig(src)).toBeUndefined();
   }
-  expect(all.size).toBe(40);
-  expect(faceRig(vnBust('T03','wink')!.src)?.eyes).toHaveLength(1);
-  expect(faceRig(vnBust('T02','smile')!.src)?.eyes).toHaveLength(0);
   expect(faceRig('scene/ceo/ceo-03-cafe.webp')).toBeUndefined();
 });

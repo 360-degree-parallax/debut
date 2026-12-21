@@ -427,10 +427,10 @@
 }
 
 /* 첫 출근 회상과 양말 장면은 배경까지 포함한 2:1 원화. */
-.vn.sl.vn-cinema .sl-stage:is([data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert {
-  width:100%; aspect-ratio:2/1; top:50%;
+.vn.sl.vn-cinema .sl-stage:is([data-cut="01-phone"],[data-cut="w1-01"],[data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert {
+  width:100%; aspect-ratio:2/1; top:50%; mask-image:none;
 }
-.vn.sl.vn-cinema .sl-stage:is([data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert .sl-bust {
+.vn.sl.vn-cinema .sl-stage:is([data-cut="01-phone"],[data-cut="w1-01"],[data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert .sl-bust {
   width:100%; height:100%; object-fit:contain;
 }
 
