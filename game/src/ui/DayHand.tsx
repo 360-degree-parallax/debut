@@ -693,7 +693,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
       {after}</div>;
   } else if (homeView && available(s,R) && personalDay(s)) {
-    body=<PersonalWeekend s={s} run={run}/>;
+    body=<PersonalWeekend s={s} run={run} openRoom={home.goRoom}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{

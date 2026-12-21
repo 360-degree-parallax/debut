@@ -1,3 +1,4 @@
+import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
 import speechEdits from '../../data/speech-edits.json';
 import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
 import {firstWeekend,introCopy,materialLabel} from './first-week08';
@@ -68,7 +69,7 @@ export const tutSeen = (st: GameState, id: string): boolean => !!tutFlags(st)[`s
 export function scenesOn(st: GameState): boolean {
   const f = fixedOfT(st);
   // 자유 편성은 조작 안내만 끈다. 도입부를 생략했던 기존 저장도 오늘부터 사건을 받는다.
-  if (st.firstWeek08?.free && st.day<5) return !!f;
+  if (weekly(st) && st.day<=48) return !!f;
   return !!f && !!f.script && !f.skipped && !st.opening?.skipTips;
 }
 
@@ -113,15 +114,15 @@ const tkKeys = (fl: Record<string, string>, day: number, task: string, member?: 
 function tkAtom(st: GameState, fl: Record<string, string>, spec: string, okOnly: boolean): boolean {
   const [head, dayS] = spec.split('@');
   const [task, member] = head!.split(':');
-  const keys = tkKeys(fl, dayS === undefined ? st.day : Number(dayS), task!, member);
+  const keys = tkKeys(fl, dayS === undefined ? st.day : weekly(st)&&dayS==='2' ? 8 : Number(dayS), task!, member);
   return okOnly ? keys.some((k) => okGrade(fl[k])) : keys.length > 0;
 }
 const T2 = (R: Rules) => R.opening.fixed4Tut2;
-const STATE_DAY5 = 4;
+
 /** DAY 5에 올린 공식 글(올린 사실이 칸에 있고 글이 실제로 있을 때만). */
 function officialPost(st: GameState) {
   if (!tutFlags(st)['d5.photo']) return undefined;
-  return st.feed?.posts.find((p) => p.kind === 'official' && Math.floor(p.at / 1440) === STATE_DAY5 && !!p.signal?.startsWith('official_'));
+  return st.feed?.posts.find((p) => p.kind === 'official' && Math.floor(p.at / 1440) === greetingDay(st) && !!p.signal?.startsWith('official_'));
 }
 /** 공식 글에 실제로 보인 반응: 게시 시각이 지났고 댓글이 실제로 보일 때만(없으면 null — 반응을 지어내지 않음). tired 걱정 · honest 응원 · good 그 밖. */
 export function officialReaction(st: GameState, R: Rules): 'tired' | 'honest' | 'good' | null {
@@ -132,7 +133,7 @@ export function officialReaction(st: GameState, R: Rules): 'tired' | 'honest' | 
   return p.signal === 'official_tired' ? 'tired' : p.signal === 'official_honest' ? 'honest' : 'good';
 }
 /** 걱정 반응이 달린 글 속 멤버(DAY 5 공식 글 신호). */
-const tiredMember = (st: GameState): string | null => tutFlags(st)['d5.tired.who'] ?? st.feed?.signals.find((x) => x.kind === 'official_tired' && x.day === STATE_DAY5)?.members[0] ?? null;
+const tiredMember = (st: GameState): string | null => tutFlags(st)['d5.tired.who'] ?? st.feed?.signals.find((x) => x.kind === 'official_tired' && x.day === greetingDay(st))?.members[0] ?? null;
 /** 지금 그 멤버에게 먼저 연락할 수 있나(LINK 먼저 연락 횟수 · 방 · 오늘 같은 말 중복). */
 const canAsk = (st: GameState, R: Rules): boolean => {
   const w = tiredMember(st);
@@ -177,7 +178,7 @@ function atom(st: GameState, R: Rules, a: string): boolean {
     case 'ansD': return ans === 'read' || ans === 'none';
     case 'roomok': return !!st.firstWeek08 || roomOk(st, R);
     case 'plannerKnows': return plannerKnows(st, R);
-    case 'official:posted': return st.feed?.officialDay === st.day;
+    case 'official:posted': return weekly(st) ? st.firstWeek08?.decision==='posted' : st.feed?.officialDay === st.day;
     case 'official:any': return st.feed?.officialDay != null && st.feed.officialDay < st.day;
     case 'fan:team': {
       const sig = st.feed?.signals ?? [];
@@ -354,6 +355,7 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   if(friday ? fridayStory(st) : shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
+  if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
@@ -383,6 +385,19 @@ export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
 const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined ? st.day >= sc.dayMin && (sc.dayMax === undefined || st.day <= sc.dayMax) : sc.day === st.day);
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
+  if(weekly(st)&&st.day>0){
+    if(st.mode!=='active'||!fixedOfT(st)||busy(st))return null;
+    const sequence=weeklyScenes(st,slot);
+    for(const id of sequence){
+      if((id==='b.drama'||id==='d2.doha')&&tutFlags(st)['b.doha']!=='yes')continue;
+      if(tutSeen(st,id))continue;
+      const sc=tutScene(id)!;
+      if(id==='d3.front' ? !tutCond(st,R,'ans:front&!done') :
+         id!=='d7.exit'&&id!=='d2.doha'&&!tutCond(st,R,sc.when))continue;
+      return tutView(st,R,sc);
+    }
+    return null;
+  }
   if (st.firstWeek08 && st.day>=5 && (!shortIntro(st)||st.day>7)) return null;
   if (!scenesOn(st) || st.opening?.stage !== 'play' || fixedOfT(st)?.intro !== 'done' || busy(st)) return null;
   // 첫 주 주말은 오전/오후 개인 일정으로 진행한다. 회사 업무나 손패를 만들지 않는다.
@@ -472,6 +487,7 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   }
   setFlag(st, key, opt.id);
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
+  if(weekly(st)&&sc.id==='d2.junhee')setFlag(st,'junhee.ansday',String(st.day));
   // 대본 효과표(DAY 2 15:10 · 18:12): 고른 답 하나의 관계 · 기술 경험을 한 번만(같은 키는 다시 안 줌 — 다시 읽기 · 불러오기에도)
   const meta = R ? optMeta(sc, opt, R) : null;
   if (R && meta && sc.choice.to) {
@@ -485,7 +501,7 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
 }
 /** 장면 끝: 장면의 set · 봤음 · (통화 장면이면) 오늘 통화 사용 · (기록 줄이 보였으면) 오늘 기록 상자 접기. 두 번 불러도 한 번. */
 export function takeDohaStory(st:GameState,R:Rules){
-  if(shortIntro(st)&&tutPick(st,R,'morning')?.id==='d4.morning'&&tutDone(st,R,'d4.morning'))setFlag(st,'b.doha','yes');
+  if((weekly(st)||shortIntro(st))&&tutPick(st,R,'morning')?.id==='d4.morning'&&tutDone(st,R,'d4.morning'))setFlag(st,'b.doha','yes');
 }
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
@@ -513,6 +529,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
+  if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[]}, st.day*1440+543);
   if(st.firstWeek08 && id==='d3.files')introLog(st,'intro:files','T01',[['T01',`영상 11개 · 내부 공유　${st.group.name}_표승재.mp4`]]);
   if(st.firstWeek08 && (id==='d3.shoot'||id==='d3.reshoot')){
@@ -562,7 +579,7 @@ export function tutMarkNamed(st: GameState): void { setFlag(st, 'named', '1'); }
 /** 매니저가 먼저 연락한 멤버(DAY 4만, 처음 한 명) — chat.sendFirst가 부름. 6일째 자료 검토 · 4일째 저녁 짧은 장면이 읽음. */
 export function tutFirst(st: GameState, to: string): void {
   const f = fixedOfT(st);
-  if (!f || !f.script || st.day !== 3 || f.flags?.['d4.first']) return;
+  if (!f || !f.script || st.day !== (weekly(st)?21:3) || f.flags?.['d4.first']) return;
   setFlag(st, 'd4.first', to);
 }
 /** 업무를 끝낸 뒤 호출: 지역 행사 미팅을 열었다 · 첫 7일에 마친 업무(날 · 업무 · 멤버 · 판정)를 칸에 남김(대본 판만). */
@@ -582,7 +599,7 @@ export function tutIntroMark(st: GameState, ids: string[]): void {
 /** 공식 글을 올렸다(대본 판 DAY 5만): 사진 · 예약 여부를 칸에 남김. 반응 장면 · 예약 대화가 이 칸과 실제 글을 함께 읽음. */
 export function tutPosted(st: GameState, R: Rules, photo: string, time: string, minuteBefore: number): void {
   const f = fixedOfT(st);
-  if (!f?.script || st.day !== STATE_DAY5) return;
+  if (!f?.script || st.day !== greetingDay(st)) return;
   setFlag(st, 'd5.photo', photo === 'group' ? 'group' : photo.replace(/^m:/, ''));
   const at = (R.feed.times as Record<string, { minute: number }>)[time]?.minute ?? 0;
   if (at > minuteBefore) setFlag(st, 'd5.sched', '1');
@@ -598,7 +615,7 @@ export function tutPostThought(st: GameState, kind: 'group' | 'task' | 'member')
 export function tutCardMark(st: GameState, R: Rules, task: string, uid: string): string | null {
   if (!scenesOn(st) || task !== 'train_team4') return null;
   const T = T2(R);
-  if (st.day < T.joinMarkFrom || st.day > T.joinMarkTo) return null;
+  if (weekly(st)?st.day!==8:st.day < T.joinMarkFrom || st.day > T.joinMarkTo) return null;
   if (junheeAns(st) !== 'front' || tutFlags(st)['junhee.done']) return null;
   return st.hand?.cards.find((c) => c.task === 'train_team4')?.uid === uid ? TS.marks.front ?? null : null;
 }
@@ -742,7 +759,7 @@ export function tutCardGreet(st: GameState, id: string): string | null {
 // 공식 검수 요청과 별개인 첫 팀 소개. 승인 전까지 검색·게시·보상 대상이 아니다.
 export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'group'|'keep'){
  const w=s.firstWeek08;
- if(!w||s.day<2||firstWeekend(s)||w.decision==='posted')return;
+ if(!w||s.day<(weekly(s)?32:2)||firstWeekend(s)||w.decision==='posted')return;
  if(action==='keep'){
   if(s.day>=4&&w.draft)w.decision='keep';
   return;

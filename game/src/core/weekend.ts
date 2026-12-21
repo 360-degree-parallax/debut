@@ -1,3 +1,4 @@
+import {ticketDay} from './weekly-prologue';
 import {deliverTicket} from './day7';
 import {lunchThread} from './day6';
 import type {GameState} from './model';
@@ -104,7 +105,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   // 첫 주 주말(DAY 6 · 7)은 승인된 튜토리얼 원고가 오전 · 오후 장면에 묶여 있어 두 칸을 그대로 둔다.
   const single=half==='am'&&!firstWeekend(s);
   s.firstWeek08!.weekend={...w,[half]:a.name,...(single?{pm:a.name}:{}),selected:undefined,result:a.name+' · '+result};
-  if(day===6&&half==='pm')deliverTicket(s);
+  if(day===ticketDay(s))deliverTicket(s);
   return true;
 }
 /** 하루를 비우고 끝낸다(활동 · 보상 없음). 일요일 정기권 같은 필수 사건은 그대로 받는다. */

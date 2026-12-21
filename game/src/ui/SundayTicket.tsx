@@ -14,7 +14,7 @@ export function SundayTicket(){
     <dialog ref={ref} class="sunday-view" aria-label="준희의 연습실 정기권" onClick={e=>{
       if(e.target===ref.current)ref.current?.close();
     }}>
-      <div><a href={ticket} download="DEBUT-WEEK02.png">사진 저장</a>
+      <div><a href={ticket} download="DEBUT-JUNHEE-TICKET.png">사진 저장</a>
       <button aria-label="정기권 닫기" onClick={()=>ref.current?.close()}>×</button></div>
       <img src={ticket} width="990" height="520" alt="연습실 정기권 · 매니저님 전용 · 다음 주 월요일부터 금요일까지 · 1열 1번 접이식 의자 · 본인 외 양도 불가 · 발행 안준희"/>
     </dialog>

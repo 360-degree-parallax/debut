@@ -1,3 +1,4 @@
+import {greetingDay} from '../core/weekly-prologue';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {shortIntro} from '../core/tutorial-b';
@@ -67,7 +68,7 @@ export function Pulse08({s,run}:SceneProps){
  const post=(time:'morning'|'evening')=>run(x=>act.feed.post(x,'intro08','plain',time));
  const assets=w.reference==='face'?['profile','team'] as const:['team','profile'] as const;
  const role=introRole(w,'T03');
- const saved=w.decision==='keep'&&s.day===4;
+ const saved=w.decision==='keep'&&s.day===greetingDay(s);
  const [changing,setChanging]=useState(false);
  const panel=useRef<HTMLElement>(null);
  // 좁은 화면에서 검수 요청과 답변이 같은 화면에 오도록 피드 안에서만 이동한다.
@@ -93,7 +94,7 @@ export function Pulse08({s,run}:SceneProps){
     <div><small>{s.company.name}　·　{phase}</small>
       <h2>{s.group.name} <span>{s.day<2?'연습실 공지':'첫 인사'}</span></h2>
     </div>
-    {s.day===4&&w.draft&&!saved&&<button class="pi-keep" onClick={()=>edit('keep')}>
+    {s.day===greetingDay(s)&&w.draft&&!saved&&<button class="pi-keep" onClick={()=>edit('keep')}>
       <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 3h12v14l-6-4-6 4Z"/></svg>일단 보관</button>}
   </div>
   <div class="pi-cast">{s.members.map(m=>{

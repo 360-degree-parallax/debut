@@ -1,3 +1,4 @@
+import {weekly} from './weekly-prologue';
 // 주간 확정 뒤 평일을 하루씩 다시 누르지 않고 이어 간다(09-handoff/weekly-ab.md §2-5).
 // 실제 판정 · 사건 · 정산은 기존 일 단위 명령(시작 → 진행 → 하루 마치기)을 그대로 부른다. 여기서는 멈출 때만 정한다.
 // 실제 선택이 필요한 순간(급한 사건 · 전화 · 평가 · 보고 · 회의 · 제안 · 목표 고르기 · 단체 인사 촬영 여부)에서 멈추고,
@@ -41,9 +42,9 @@ export function needsChoice(st:GameState,R?:Rules){
   // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
   if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
      (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'))return 'scene';
-  if(R&&st.day===4&&st.firstWeek08?.free){
+  if(R&&st.day>0&&st.day<=48&&weekly(st)){
     const scene=tutPick(st,R,st.phase==='night'?'night':'morning');
-    if(scene?.id==='d5.office'||scene?.id==='d5.held')return 'scene';
+    if(scene)return 'scene';
   }
   if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
   if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';

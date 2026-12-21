@@ -141,7 +141,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       <button class="we-room-week" onClick={()=>set('week')}>주간표 <span aria-hidden="true">›</span></button>
     </header>
     <div class="we-room-context">
-      <p aria-live="polite">{w.result??(morning?saturday.wake:firstSunday(s)?sunday.wake:'오랜만에 알람 없이 눈을 떴다.')}</p>
+      <p aria-live="polite">{w.result??(morning&&one?'토요일 아침부터 단톡방에 점심 투표가 올라왔다.':morning?saturday.wake:firstSunday(s)?sunday.wake:'오랜만에 알람 없이 눈을 떴다.')}</p>
       {quickLink}
       {error&&!page&&<p role="alert">{error}</p>}
     </div>

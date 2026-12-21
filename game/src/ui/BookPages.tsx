@@ -1,3 +1,4 @@
+import {episode,weekLabel} from '../core/weekly-prologue';
 import {targets,markReference,sameAir} from '../core/ending';
 import { buzzRecords, sourceName } from '../core/buzzNotes';
 import { BuzzClip } from './PublicMotion';
@@ -145,7 +146,7 @@ export function SharedScenes({s,pair}:{s:GameState;pair:string}){
   if(!scenes.length)return null;
   return <div class="bk-shared"><h3>함께 본 장면</h3>
     {scenes.map(x=><button key={x.id} class="bk-row" onClick={()=>select(x.id)}>
-      <span><em>{padDay(x.day)}</em>　{x.title}<small>{x.quote}</small></span>대본　›</button>)}
+      <span><em>{weekLabel(episode(x.id))}</em>　{x.title}<small>{x.quote}</small></span>대본　›</button>)}
     {sc&&<TutScene modal s={s} v={tutView(s,R,sc)} run={()=>{}} replay={()=>select('')}/>}
   </div>
 }
@@ -154,8 +155,8 @@ export function ScriptIndex({s,select}:{s:GameState;select:(id:string)=>void}){
   const last=scenes[0];
   if(!last)return null;
   const bonus=shortIntro(s)?extras.filter(p=>p.id!=='b.drama'&&s.day>=p.day):[];
-  return <article class="bk-paper"><header><b>최근에 읽은 장면</b><small>{padDay(last.day)}</small></header>
+  return <article class="bk-paper"><header><b>최근에 읽은 장면</b><small>{weekLabel(episode(last.id))}</small></header>
     <button class="bk-row nb-replay-btn" data-replay={last.id} onClick={()=>select(last.id)}>
-      <span>{dayTitle(last.day+1)??last.title}<small>{last.quote}</small></span>›</button>
+      <span>{dayTitle(episode(last.id))??last.title}<small>{last.quote}</small></span>›</button>
     {!!bonus.length&&<><header><b>첫 주 번외</b></header>{bonus.map(p=><button class="bk-row" key={p.id} onClick={()=>select(p.id)}>{p.title}　›</button>)}</>}</article>
 }

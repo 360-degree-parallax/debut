@@ -85,6 +85,6 @@ export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, 
     f(x);
     if(x.day===day+1)tryStartDay(x.day);
   });
-  if (s.opening?.flow === 'fixed4') turnPage(day,advance);
+  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free);
   else advance();
 }
