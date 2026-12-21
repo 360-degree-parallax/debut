@@ -2,6 +2,8 @@
 
 [제작 기준](README.md) · [DB](../01-database/README.md) · [분야별 원문](../02-reference/README.md#02-character)
 
+[여섯 인물 집필·검수 기준](#cast-review) · [인물 식별](#인물-식별)
+
 ## 인물 식별
 
 | ID | 이름 | 나이 | 말높이 |
