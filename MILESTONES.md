@@ -13,6 +13,7 @@
 
 | 날짜 | 작업 | 영향 구간 | 판정 변화와 다음 검수 |
 |---|---|---|---|
+| 2026-12-21 | [#298](https://github.com/360-degree-parallax/debut/pull/298) 서술 성명 | M1~M5 | 표기 변경으로 판정 유지. 첫 주·둘째 주 원화와 긴 지문 줄바꿈 재검. |
 | 2026-12-21 | [#296](https://github.com/360-degree-parallax/debut/pull/296) 첫 LINK 복구 및 평가·컴백 검증 | M1·3·4 | [시험 기록](05-validation/play-1221.md) 기준 9항목 추가. M1.1·M4.1 보류 |
 | 2026-12-21 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 공백기 주간표 · [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 | M4·M5 | 통합 [#289](https://github.com/360-degree-parallax/debut/pull/289)에서 저장 이관·제안·작업실 테스트 확인. 470일 × 90판 경제 기준 11건 통과. 제작 근거 87/99. 후속 검수에서 작업실 진입 누락 발견. 제작 중인 곡이 있으면 블록 편성을 열도록 수정하고 저장 재진입 화면 검사 추가. 전 구간 수동 완주 전까지 본편 판정 유지 |
 | 2026-12-21 | [#287 미확인 24건](05-validation/production-1221/README.md) | M1~M5 | 제작 근거 14건 추가. M3 일부 실측, 구간 통과 유지 0/5 |

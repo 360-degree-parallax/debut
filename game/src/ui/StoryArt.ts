@@ -40,6 +40,7 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
+  ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
   ['d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
   ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],

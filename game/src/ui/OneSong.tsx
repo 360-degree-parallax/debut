@@ -26,7 +26,7 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
   };
   if(!reading)return <article class="bk-paper one-song-card">
     <header><b>데뷔 2주년 콘서트</b><small>특별편</small></header>
-    <button class="bk-row" data-song="open" onClick={open}><span>{title}<small>{saved?.seat?(saved.seat==='seat'?'객석':'무대 옆'):'태건이가 부탁한 초대권 한 장'}</small></span>{saved?.done?'다시 읽기':saved?'이어 읽기':'읽기'}　›</button>
+    <button class="bk-row" data-song="open" onClick={open}><span>{title}<small>{saved?.seat?(saved.seat==='seat'?'객석':'무대 옆'):'진태건이 부탁한 초대권 한 장'}</small></span>{saved?.done?'다시 읽기':saved?'이어 읽기':'읽기'}　›</button>
     {saved?.done&&!s.groupLevel?.graduation&&!choose&&<button class="bk-row" onClick={()=>setChoose(true)}>다른 공연장에서 읽기　›</button>}
     {choose&&<div><p>이야기를 읽을 배경을 골라 주세요.</p>
       <button data-song="small" onClick={()=>begin('small')}>소극장</button>
