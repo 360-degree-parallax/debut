@@ -225,11 +225,17 @@ export const sessionsThisWeek = (w: MemberWork, day: number) => w.sessions.filte
 /** 「작업실」 카드가 목록에 보이나: 공백기 · 작업 중인 곡이 있을 때. */
 export const workCardShown = (st: GameState) => st.mode === 'offseason' && !!workingNow(st);
 /** 잠금 이유(없으면 ''). weekday = 블록 첫날 요일(0 = 월). */
-export function workCardLock(st: GameState, weekday: number): string {
+export function workCardLock(st: GameState, weekday: number, planned: number[] = []): string {
   const w = workingNow(st);
   if (!w) return copy.card.lockDone;
   const day = st.day - (st.day % 7) + weekday;
-  return sessionsThisWeek(w, day) >= SESSION.perWeek ? copy.card.lockWeek : '';
+  const used = new Set<number>(w.sessions.filter(x => weekOf(x.day) === weekOf(day)).map(x => blockOfDay(x.day)));
+  const block = blockOfDay(day);
+  for (const b of planned) used.add(b);
+  if (used.has(block)) return '';
+  if (used.size >= SESSION.perWeek) return copy.card.lockWeek;
+  const earlier = w.sessions.length - sessionsThisWeek(w, day);
+  return earlier + used.size >= SESSION.count ? copy.card.lockDone : '';
 }
 /** 작업실 블록의 일: 곡 주인(+ 짝)은 작업실, 나머지는 정해 둔 개인 연습(집중 레슨과 같은 모양). 곡이 없으면 null. */
 export function workJob(st: GameState, solo: (id: string) => Job): Job | null {
@@ -255,7 +261,7 @@ export function sessionScore(st: GameState, member: string, grade: string): numb
 export function recordMemberWork(st: GameState, r: TaskResult, R: Rules): void {
   if (r.order.task !== WORK_TASK || r.order.approach !== 'lead') return;
   const w = workingNow(st);
-  if (!w || !r.order.members.includes(w.member)) return;
+  if (!w || !r.order.members.includes(w.member) || st.mode !== 'offseason' || blockOfDay(st.day) < 0) return;
   const key = `${weekOf(st.day)}:${blockOfDay(st.day)}`;
   if (w.sessions.some((x) => x.key === key) || w.sessions.length >= SESSION.count) return;
   w.sessions.push({ key, day: st.day, score: sessionScore(st, w.member, r.roll.grade) });

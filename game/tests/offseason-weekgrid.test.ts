@@ -1,3 +1,7 @@
+import { trySeed } from '../src/core/member-work';
+import { replyChat } from '../src/core/chat';
+import { assignBlock } from '../src/core/week-blocks';
+import { ensureHand } from '../src/core/hand';
 // PR #237(2026-12-18 사용자: 주간표 하나로 합쳐): 데뷔 뒤 공백기도 하루 모드 주간표(평일 3블록 · 주말 2일)로 돈다.
 // 옛 공백기 주간 화면(GameState.week · 그룹 루틴 · 매니저 4칸)은 없어졌고, 공백기 주말 이틀은 매니저 개인 일정이다.
 import { expect, it } from 'vitest';
@@ -90,4 +94,35 @@ it('공백기 ↔ 활동기가 바뀐 아침에 한 줄로 알린다', () => {
   act.endDay(s);
   expect(s.mode).toBe('active');
   expect(s.briefing.join('\n')).toContain('공백기가 끝났다');
+});
+
+it('공백기 주간표에서도 숏폼과 개인 연습을 실제로 배정한다',()=>{
+  const s=debuted();
+  ensureHand(s,R);
+  for (const id of ['camera','practice']) {
+    const result=assignBlock(s,draft(s,R),R,0,id);
+    expect(result.error,id).toBe('');
+  }
+});
+
+it('공백기 LINK 제안을 수락하면 실제 주간표에서 작업실을 배정할 수 있다',()=>{
+  const s=debuted();
+  ensureHand(s,R);
+  for (const m of s.members) {
+    const r=s.rel.mgr[m.id]!;
+    r.rapport=85; r.chemi=85; r.guard=10; delete r.stage;
+  }
+  const song=trySeed(s,R,s.calendar!)!;
+  for (const answer of ['go','solo','room']) {
+    s.minute+=30;
+    expect(replyChat(s,song.thread,answer,R)).toBe(true);
+  }
+  s.minute=R.dayStartMinute; // 다음 편성 시작 시각
+  const first=assignBlock(s,draft(s,R),R,0,'studio');
+  expect(first.error).toBe('');
+  expect(first.next.jobs[0]?.task).toBe('prod_session');
+  expect(first.next.jobs[0]?.members).toEqual([song.member]);
+  const second=assignBlock(s,first.next,R,1,'studio');
+  expect(second.error).toBe('');
+  expect(assignBlock(s,second.next,R,2,'studio').error).not.toBe('');
 });

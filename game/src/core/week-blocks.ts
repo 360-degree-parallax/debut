@@ -12,7 +12,7 @@ import {debutedNow} from './life';
 import {tierAtLeast} from './recognition-state';
 import {project} from './plan-tools';
 import {arrange,board} from './week-ac';
-import {workCardLock,workCardShown,workJob} from './member-work';
+import {WORK_TASK,workCardLock,workCardShown,workJob} from './member-work';
 import MW_TEXT from '../../data/member-work.json';
 import {bundle,dayJobs} from './week-grid';
 import {jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
@@ -218,7 +218,10 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
   const cells=blockCells(s,w,R,b).filter(c=>!c.past);
   if(!cells.length)return {next:w,error:R.weekBlocks.text.past,skipped:[]};
-  const lockText=act.lock?.(s,R,cells[0]!.day)??'';
+  const lockText=id==='studio'
+    ? workCardLock(s,cells[0]!.day,BLOCKS.flatMap((part,i)=>part.days.some(day=>
+        day>=s.day%7 && dayJobs(w,day).some(job=>job.task===WORK_TASK))?[i]:[]))
+    : act.lock?.(s,R,cells[0]!.day)??'';
   if(lockText)return {next:w,error:lockText,skipped:[]};
   const focus=practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);

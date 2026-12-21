@@ -13,7 +13,7 @@
 
 | 날짜 | 작업 | 영향 구간 | 판정 변화와 다음 검수 |
 |---|---|---|---|
-| 2026-12-21 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 공백기 주간표 · [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 | M4·M5 | 통합 작업본에서 저장 이관·제안·작업실 테스트 확인. 본편 판정 유지. 경제 기준과 공백기 저장 후 발매 흐름 재검수 필요 |
+| 2026-12-21 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 공백기 주간표 · [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 | M4·M5 | 통합 [#289](https://github.com/360-degree-parallax/debut/pull/289)에서 저장 이관·제안·작업실 테스트 확인. 본편 판정 유지. 경제 기준과 공백기 저장 후 발매 흐름 재검수 필요 |
 | 2026-12-21 | [#287 미확인 24건](05-validation/production-1221/README.md) | M1~M5 | 제작 근거 14건 추가. M3 일부 실측, 구간 통과 유지 0/5 |
 | 2026-12-21 | [#285 제작 진행판 33건 세분화](https://github.com/360-degree-parallax/debut/pull/285) | M1~M5 | 16450773 기준 제작 근거 71/99 확인. 플레이 판정 유지, M1 새 저장부터 검수 |
 | 2026-12-21 | [#283 관리 문서 분리](https://github.com/360-degree-parallax/debut/pull/283) | M1~M5 기준 등록 | 게임 변경 없음. 판정 유지. M1 새 저장부터 검수 |

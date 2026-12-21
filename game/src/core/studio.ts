@@ -1,3 +1,4 @@
+import { WORK_TASK, openWork, workCardLock } from './member-work';
 import { collectPractice } from './gallery';
 import {weekRanges} from './week-growth';
 import {reached} from './weekly-missions';
@@ -222,7 +223,7 @@ export const weeklyBasics=[
   {task:'co_report',approach:'plain'},
 ];
 export function weeklyPrograms(s:GameState,R:Rules){
-  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&programsFor(s,R).some(p=>p.task==='train_solo')?weeklyBasics:[];
+  return (s.day>=7||s.firstWeek08?.free)&&studioDay(s)<5&&(s.company.debutDay!=null||programsFor(s,R).some(p=>p.task==='train_solo'))?weeklyBasics:[];
 }
 const SOLO_GROUP:[string,string][]=[['train_solo',''],['lesson_ext',''],['pr_fan','letter'],['pr_fan','live'],['train_variety','camera'],['sched_rest','half']];
 export function issue(s:GameState,w:StudioState,R:Rules){
@@ -292,15 +293,31 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
   const free=programsFor(s,R).map(p=>p.task);
   // A+C: same duration, one explicit assignment per member and at most one manager.
   const basics=weeklyPrograms(s,R);
+  // 데뷔 후에도 같은 주간표를 쓴다. 활동기와 공백기의 손패에는 개인 연습이 없다.
+  if (s.company.debutDay!=null && basics.length) free.push('train_solo');
+  if (jobs.some(j=>j.task===WORK_TASK)) {
+    const song=openWork(s);
+    const used=song?.sessions.some(x=>Math.floor(x.day/7)===w.week && Math.floor((x.day%7)/2)===Math.floor(studioDay(s)/2));
+    if (!song || s.mode!=='offseason' || !basics.length || (!used && workCardLock(s,studioDay(s))))
+      return '지금은 작업실을 예약할 수 없어요.';
+    for (const j of jobs.filter(x=>x.task===WORK_TASK)) {
+      const crew=bundle(j).filter(x=>x.task===WORK_TASK);
+      const partner=song.partner && group(s).includes(song.partner) ? song.partner : undefined;
+      if (j.card || j.approach!=='lead' || j.members[0]!==song.member ||
+          crew.length!==(partner?2:1) || (partner && (crew[1]?.approach!=='partner'||crew[1]?.members[0]!==partner)))
+        return '곡을 함께 만들 멤버를 확인해 주세요.';
+    }
+    free.push(WORK_TASK);
+  }
   const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5;
   for(const j of jobs){
     if(!j.alongside?.length&&!j.watch)continue;
     const parts=bundle(j), ids=parts.flatMap(x=>x.members);
     // 주간 일정 A+B: 네 명이 같은 시간에 각자 하는 일(개인 연습 · 레슨 + 연습 · 영상 편지 · 카메라 연습 · 반나절 휴식)도 한 칸에 묶는다.
     // 함께 도는 일은 주 업무보다 길 수 없다(주 업무가 끝날 때 함께 정산).
-    const together=(x:Job)=>x.task==='train_solo'?['vocal','dance','rap','charm','weak'].includes(x.approach):
+    const together=(x:Job)=>x.task===WORK_TASK?j.task===WORK_TASK:x.task==='train_solo'?['vocal','dance','rap','charm','weak'].includes(x.approach):
       j.task!=='train_solo'&&(x.task===j.task||j.task==='lesson_ext'&&x.task==='train_solo')&&SOLO_GROUP.some(([t,a])=>t===x.task&&(a===''||a===x.approach));
-    if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||!SOLO_GROUP.some(([t])=>t===j.task)||(j.task!=='train_solo'&&!basics.some(b=>b.task===j.task)&&!free.includes(j.task))||
+    if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||(j.task!==WORK_TASK&&!SOLO_GROUP.some(([t])=>t===j.task))||(j.task!=='train_solo'&&!basics.some(b=>b.task===j.task)&&!free.includes(j.task))||
       new Set(ids).size!==ids.length||parts.filter(report).length+Number(!!j.watch)>1||
       parts.some(x=>!report(x)&&(!together(x)||x.members.length!==1))||
       parts.some(x=>x.card||(j.task==='train_solo'?taskMinutes(x)!==taskMinutes(j):taskMinutes(x)>taskMinutes(j))||report(x)&&x.members.length!==0)||

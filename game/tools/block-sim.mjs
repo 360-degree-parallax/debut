@@ -314,7 +314,7 @@ function run(seed) {
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
           const b = [0, 0, 1, 1, 2][s.day % 7];
           const x = assignBlock(s, draft(s, R), R, b, 'dorm');
-          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop + ' ' + s.day + ' ' + why);
+          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }
       } while (r.stop !== 'weekend' && ++guard < 15 && s.day % 7 < 5);
