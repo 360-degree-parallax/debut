@@ -10,6 +10,8 @@
 
 2026-12-21 · Codex #302 · [가상 OTT](00-bible/01-game.md#ott)와 [시안 10종](04-scenario/content-series-1221.md) 채택 기록. 원고 연결과 화면 검수 전으로 제작 진행판 수량·판정 유지.
 
+2026-12-21 · Codex #303 [공개 원고 80건](04-scenario/pulse-post-80.md) 집필. 게시 조건·첨부 검수와 연결이 남아 제작판 완료 수와 분모는 유지한다.
+
 ## 제작 진행판
 
 [24건 직접 점검과 증빙](05-validation/production-1221/README.md) · [#287](https://github.com/360-degree-parallax/debut/pull/287) · 기존 71건에 14건을 추가했고, [#289](https://github.com/360-degree-parallax/debut/pull/289) 병합 기준으로 주간표 2건을 더 확인했다. 10건은 외부 환경이나 증빙이 더 필요하다. 각 기준은 동일 비중이며 세 칸을 모두 확인하면 산출물 한 건으로 센다.
