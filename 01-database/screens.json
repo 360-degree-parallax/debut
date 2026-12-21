@@ -101,7 +101,7 @@
       "parent": "home",
       "page": "weekly-planner",
       "scene": null,
-      "route": "Today → Week / WeekBlocks",
+      "route": "Today → WeekBlocks",
       "entry": "HOME → 주간표",
       "status": "group",
       "representative": "weekly-blocks",

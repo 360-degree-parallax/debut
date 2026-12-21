@@ -7,7 +7,7 @@ export const pages = Object.freeze([
   r('home','HOME',null,'home',null,'App → Today'),
   r('home-review','글 검수','home','home','review','Today → WordReview'),
   r('home-compare','단서 대조','home-review','home','compare','WordReview → 단서 대조'),
-  r('weekly-planner','주간표','home','weekly-planner',null,'Today → Week / WeekBlocks'),
+  r('weekly-planner','주간표','home','weekly-planner',null,'Today → WeekBlocks'),
   r('weekly-blocks','블록 편성','weekly-planner','weekly-planner','blocks','WeekBlocks'),
   r('weekly-activity','활동 고르기','weekly-planner','weekly-planner','activity','WeekBlocks → 활동 선택'),
   r('weekly-grid','칸별 편집','weekly-planner','weekly-planner','grid','WeekBlocks → 주간 일정 상세'),

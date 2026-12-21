@@ -11,7 +11,7 @@
 | [home](../game/docs/plans/user-flow.md#view-home) | HOME | — | home / — | home / — | 일치 | App → Today |
 | [home-review](../game/docs/plans/user-flow.md#view-home-review) | 글 검수 | home | home / review | home / review | 일치 | Today → WordReview |
 | [home-compare](../game/docs/plans/user-flow.md#view-home-compare) | 단서 대조 | home-review | home / compare | home / compare | 일치 | WordReview → 단서 대조 |
-| [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → Week / WeekBlocks |
+| [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → WeekBlocks |
 | [weekly-blocks](../game/docs/plans/user-flow.md#view-weekly-blocks) | 블록 편성 | weekly-planner | weekly-planner / blocks | weekly-planner / blocks | 일치 | WeekBlocks |
 | [weekly-activity](../game/docs/plans/user-flow.md#view-weekly-activity) | 활동 고르기 | weekly-planner | weekly-planner / activity | weekly-planner / activity | 일치 | WeekBlocks → 활동 선택 |
 | [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 칸별 편집 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → 주간 일정 상세 |
