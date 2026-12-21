@@ -15,7 +15,7 @@
 | 멤버 테마·징글 | 자체 작곡 기록만으로 악기와 샘플의 이용 조건을 확정할 수 없다. | 제작 세션이나 렌더링 기록에서 각 음원의 악기명·버전·출처를 확인한다. 직접 합성한 경우에도 그 근거를 남긴다. |
 | [UI 효과음](../src/ui/sfx.ts) | 현행 구현은 Web Audio로 파형과 노이즈를 합성한다. | 파일형 징글과 분리해 관리한다. 외부 녹음을 도입하면 해당 출처를 추가한다. |
 
-**원문** · [피아노 저작자·라이선스](https://github.com/sfzinstruments/SalamanderGrandPiano/blob/master/README.md) · [CC BY 3.0 제3·4조](https://creativecommons.org/licenses/by/3.0/legalcode.en) · [FluidR3 배포 고지](https://metadata.ftp-master.debian.org/changelogs/main/f/fluid-soundfont/fluid-soundfont_3.1-5.3_copyright) · [MIT 본문](https://opensource.org/license/mit)
+**원문** · [피아노 저작자·라이선스](https://github.com/Tonejs/audio/blob/efd8296360f9526e379bfbe5c1698ff54d6a1d34/salamander/README) · [CC BY 3.0 제3·4조](https://creativecommons.org/licenses/by/3.0/legalcode.en) · [FluidR3 배포 고지](https://metadata.ftp-master.debian.org/changelogs/main/f/fluid-soundfont/fluid-soundfont_3.1-5.3_copyright) · [MIT 본문](https://opensource.org/license/mit)
 
 FluidR3의 Debian 배포 기록은 대조용이다. 프로젝트에서 사용한 정확한 패키지를 확인해 함께 온 저작권 고지를 우선한다. 별도 패키징에 붙은 조건을 완성곡에 일괄 적용하지 않는다. CC BY 표기는 해당 샘플에 한정한다.
 
@@ -27,7 +27,7 @@ FluidR3의 Debian 배포 기록은 대조용이다. 프로젝트에서 사용한
 > DEBUT 오리지널 음악\
 >
 > **Salamander Grand Piano** — Alexander Holm\
-> [원본](https://archive.org/details/SalamanderGrandPianoV3) · [사용한 샘플 배포처](https://tonejs.github.io/audio/salamander/) · [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/)\
+> [샘플 배포본 설명](https://github.com/Tonejs/audio/blob/efd8296360f9526e379bfbe5c1698ff54d6a1d34/salamander/README) · [사용한 샘플 배포처](https://tonejs.github.io/audio/salamander/) · [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/)\
 > 피아노 샘플을 리샘플링하고 게임 음악에 믹싱했습니다.
 >
 > **FluidR3 GM** — Frank Wen and contributors\
@@ -65,6 +65,55 @@ Salamander와 FluidR3 사용을 묶음 단위로 확인했다. 곡별 악기 배
 `jingle/j-chapter` · `jingle/j-comeback` · `jingle/j-contract` · `jingle/j-day-end` · `jingle/j-day-start` · `jingle/j-debut-fanfare` · `jingle/j-eval-reveal` · `jingle/j-first-place` · `jingle/j-memory` · `jingle/j-news` · `jingle/j-small-win` · `jingle/j-soft-fail` · `jingle/j-suspense` · `jingle/j-week-start`
 
 [삭제된 환경음 8종](https://github.com/360-degree-parallax/debut/commit/6022e8bb232660cb358a2fd5d26e2d076cf21f5c)은 현재 수량에서 제외했다. 이전 앱, CDN 또는 서비스 워커 캐시에서 계속 제공한다면 해당 버전은 별도로 검토한다.
+
+### 추가 조사 · 기본 12곡과 테마·징글 18개
+
+**판정** — 기본 12곡은 당시 OST 묶음의 저작자 고지와 현재 녹음의 대응을 확인했다. 테마와 징글은 제작 기록에 악기명이 없어 사용 재료 확정을 보류한다. 아래 음향 비교만으로 특정 샘플의 권리나 다른 소스의 부재를 단정하지 않는다.
+
+- [기본곡 적용 PR #16](https://github.com/360-degree-parallax/debut/pull/16)과 제작 당시 DEBUT-OST.zip의 Credits.txt에 피아노는 Tone.js가 배포한 Alexander Holm의 Salamander, 합주는 Frank Wen과 기여자들의 FluidR3 GM으로 기록돼 있다. 이 고지는 앨범 단위다. 제목별 악기표는 없다.
+- [Tone.js에 포함된 설명](https://github.com/Tonejs/audio/blob/efd8296360f9526e379bfbe5c1698ff54d6a1d34/salamander/README)은 V2라고 명시한다. 종전 초안의 V3 링크를 배포처 기록으로 교체했다. 실제 사용한 샘플의 개별 버전은 제작 세션이 확보될 때까지 크레딧에서 생략한다.
+- [테마·징글 도입 당시 README](https://github.com/360-degree-parallax/debut/blob/489926fea6061678e927949a5e372b85fa5ca647/game/public/audio/README.md)에는 승인과 작곡 방식이 기록돼 있다. 당시부터 기준 커밋까지 테마·징글 36개 파일의 Git 객체는 그대로다. main 이력 2,180개 커밋에서 MIDI·SF2·SFZ·WAV·주요 작업 세션 확장자를 경로로 검색했으나 개별 배정 근거는 발견하지 못했다.
+
+#### 파일별 비교 기록
+
+OST 열은 보관본과 현재 MP3를 8kHz 모노로 디코딩한 뒤 구한 전체 파형의 정규화 상관 최댓값이다. 기본 12곡 모두 지연 0에서 0.9961 이상이었다. 바이트는 다르지만 같은 녹음의 재인코딩 기록과 부합한다.
+
+나머지 두 점수는 **출처 추적용 후보**다. 8kHz 모노에서 단시간 스펙트럼을 평탄화한 뒤 정규화 상관의 최댓값을 구했다. Salamander는 배포처 MP3 30개를 원음과 ±1반음으로 바꿔 0.30초씩 곡 전체에서 탐색했다. FluidR3는 Debian 3.1-5.3의 악기·타악기 후보 1,735개를 0.20초씩 각 곡의 처음 10초 이내에서 탐색했다. 검색 수와 구간이 달라 두 열을 서로 비교하거나 확률로 해석하지 않는다. 일치하지 않아도 최고 후보가 하나씩 나온다. 마지막 열은 FluidR3의 샘플 이름, 반음 이동량과 곡 내 비교 위치다.
+
+| 파일 | OST | Salamander | FluidR3 | 재확인 위치 |
+|---|---:|---:|---:|---|
+| call | 0.9996 | 0.677 | 0.651 | Rhodes G4(L):0 · 5.675초 |
+| evaluation | 0.9982 | 0.534 | 0.363 | Rhodes E3(L):0 · 8.299초 |
+| field | 0.9968 | 0.272 | 0.446 | Finger Bass D3:1 · 7.461초 |
+| home | 0.9981 | 0.327 | 0.736 | Acoustic Bass C3:-1 · 0.007초 |
+| j-chapter | — | 0.226 | 0.444 | Harp C#4(L):-1 · 0.005초 |
+| j-comeback | — | 0.148 | 0.243 | Harp G#3(L):1 · 0.172초 |
+| j-contract | — | 0.221 | 0.317 | Glocken C9:0 · 3.974초 |
+| j-day-end | — | 0.24 | 0.51 | Rhodes C6(L):0 · 0.756초 |
+| j-day-start | — | 0.292 | 0.396 | Marimba C 7(L):0 · 2.732초 |
+| j-debut-fanfare | — | 0.19 | 0.385 | Brass Section F5:0 · 0.005초 |
+| j-eval-reveal | — | 0.158 | 0.269 | Brass Section C4:0 · 1.806초 |
+| j-first-place | — | 0.161 | 0.393 | Brass Section C5:0 · 0.005초 |
+| j-memory | — | 0.199 | 0.463 | Music Box G8:0 · 1.79초 |
+| j-news | — | 0.175 | 0.349 | Brass Section F5:-1 · 0.005초 |
+| j-small-win | — | 0.145 | 0.731 | Pizz D6(L):-2 · 0.005초 |
+| j-soft-fail | — | 0.258 | 0.446 | Finger Bass G5:2 · 1.556초 |
+| j-suspense | — | 0.182 | 0.286 | Strings C#4L:2 · 0.005초 |
+| j-week-start | — | 0.185 | 0.359 | Std Kick 5(L):0 · 4.188초 |
+| meeting | 0.9987 | 0.24 | 0.584 | Acoustic Bass C3:0 · 3.939초 |
+| night | 0.9982 | 0.661 | 0.408 | Harp C#4(L):-1 · 4.546초 |
+| practice | 0.9987 | 0.266 | 0.497 | Rhodes C5(L):2 · 5.961초 |
+| report | 0.999 | 0.342 | 0.618 | Rhodes C5(L):0 · 4.157초 |
+| rest | 0.9981 | 0.313 | 0.56 | Rhodes C5(L):0 · 7.708초 |
+| stage | 0.9961 | 0.415 | 0.392 | Steel B4:2 · 4.786초 |
+| tense | 0.9988 | 0.439 | 0.456 | Pizz E4(L):-1 · 2.392초 |
+| theme-doha | — | 0.246 | 0.315 | Finger Bass GO:-2 · 8.344초 |
+| theme-junhee | — | 0.237 | 0.485 | Clap(L):0 · 8.105초 |
+| theme-seungjae | — | 0.303 | 0.499 | Finger Bass GO:2 · 0.005초 |
+| theme-taegeon | — | 0.247 | 0.305 | Finger Bass GO:-2 · 1.633초 |
+| title | 0.9983 | 0.631 | 0.373 | Finger Bass GO:2 · 4.92초 |
+
+**다음 확인** — 원본 렌더링 작업에서 참조한 사운드폰트 경로·버전, 악기별 프로그램 번호, 직접 합성 여부를 파일명에 맞춰 기록한다. 예컨대 j-small-win은 위 위치에서 피치카토 후보를 먼저 대조한다. 후보명이 실제 사용 기록과 일치하기 전까지 출시 크레딧에 곡별 악기명을 추가하지 않는다.
 
 ## 4. 출시 후 점검 순서
 
