@@ -3,14 +3,20 @@ export const FEEDBACK_CHANNEL = {
   open: 'debut:feedback-open', ready: 'debut:feedback-ready',
   opened: 'debut:feedback-opened', closed: 'debut:feedback-closed',
 };
-export const FEEDBACK_RAIL_TAP = 44;
+export const FEEDBACK_TAP = 44;
 
-/** Browser-layout CSS px. Rotation maps the dedicated right rail to the physical bottom edge. */
-export function feedbackRailGeometry(w: number, h: number, turned: boolean, rightInset: number) {
-  const long = turned ? h : w;
-  const railWidth = Math.min(long - 1, FEEDBACK_RAIL_TAP + Math.max(0, rightInset));
-  const playWidth = long - railWidth;
-  return { railWidth, playWidth, left: turned ? w : playWidth, top: turned ? playWidth : 0 };
+/** 게임 좌표에서 버튼만 안전 영역 안으로 제한하고, 세로 기기에서는 화면 좌표로 회전한다. */
+export function feedbackPosition(w: number, h: number, turned: boolean, safe: number[], point?: {x:number; y:number}) {
+  const long = turned ? h : w, short = turned ? w : h;
+  const edge = (i: number) => safe[(i + Number(turned)) % 4] ?? 0;
+  const clamp = (value: number, start: number, end: number, span: number) => {
+    const max = Math.max(0, span - FEEDBACK_TAP);
+    const gap = Math.min(8, Math.max(0, (max - start - end) / 2));
+    return Math.min(max, Math.max(start + gap, Math.min(value, max - end - gap)));
+  };
+  const x = clamp(point?.x ?? long, edge(3), edge(1), long);
+  const y = clamp(point?.y ?? short * .32 - FEEDBACK_TAP / 2, edge(0), edge(2), short);
+  return { x, y, left: turned ? w - y : x, top: turned ? x : y };
 }
 
 /** Region of the game frame still visible when the keyboard occludes the parent viewport. */
