@@ -1,3 +1,4 @@
+import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
 import {firstContact} from './tutorial-b';
 import {RULES} from './config';
@@ -1225,7 +1226,7 @@ export function chatPulse(st: GameState, R: Rules): void {
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
   drawChat(st, 'morning', R);
-  if (st.day === 5) startLunch(st);
+  if (st.day === lunchDay(st)) startLunch(st);
   lkDraw(st, R, 'morning'); // LINK 관계 사건: 이어지는 장면 · 새 사건 한 통(link-events.ts)
   if (st.phase === 'night') { lkDraw(st, R, 'night'); drawChat(st, 'night', R); } // 밤 전화는 일반 전화보다 먼저(하루 1통)
   settleOverdue(st, R);
