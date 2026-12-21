@@ -298,7 +298,7 @@ export function VnStage(p: VnStageProps) {
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
   const showCtl = p.controls !== false && steps.length > 0;
-  const chapterDay = header[0]?.match(/^DAY (\d+)$/)?.[1];
+  const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
     <div ref={root} class={`${modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>

@@ -1,4 +1,5 @@
 // DEC-178 잠긴 활동 카드(화보 · 라이브 방송 · 외부 활동) 살리기.
+import {tutPick} from '../src/core/tutscene';
 import {bondView} from '../src/core/bond-scenes';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
@@ -107,6 +108,12 @@ it('블록에 넣은 제안은 평일 자동 진행에서 그날 실제로 쓰�
   let guard=0,r;
   do{
     r=runWeekdays(s,R,hooks);
+    // 2주차 인수인계와 준희의 요청도 플레이어가 읽어야 자동 편성이 이어진다.
+    const v=tutPick(s,R,s.phase==='night'?'night':'morning');
+    if(v){
+      if(v.choice&&!v.choice.picked)expect(act.tut.choose(s,v.id,v.choice.options[0]!.id)).toBe(true);
+      expect(act.tut.done(s,v.id)).toBe(true);
+    }
     for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
     if(s.chat?.call)declineCall(s,R);
     if(pendingCheckIn(s))answerCheckIn(s,R,false);

@@ -10,7 +10,7 @@ import { useBack } from './navigation';
 import { useTabs } from './kit';
 import {promiseStory} from '../core/fandom-promise';
 import {answerFandom, fandomReplies, replyHints} from '../core/fandom-reply';
-import {openTicket,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
+import {openTicket,ticketNarration,sunday,sundayEvening,ticketId,ticketThread} from '../core/day7';
 import {SundayTicket,TicketAnswers} from './SundayTicket';
 import {lunchThread,pollId,saturday,saturdayMorning,startLunch} from '../core/day6';
 import {SaturdayPoll} from './SaturdayPoll';
@@ -276,8 +276,8 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   if(poll && (votedHere || !poll.chosen.length)) notes.set(saturday.before.length+1,saturday.inner);
   const photoIndex=sunThread?.lines.findIndex(l=>l.kind==='photo') ?? -1;
   if(sunThread && inTicket){
-    if(!sunThread.vars.follow) notes.set(0,[sunday.thought]);
-    if(photoIndex>=0) notes.set(photoIndex,sunday.after);
+    if(!sunThread.vars.follow) notes.set(0,[ticketNarration(s).thought]);
+    if(photoIndex>=0) notes.set(photoIndex,ticketNarration(s).after);
   }
   const {text,positions}=weekendLines(sequence?.lines??[],notes);
   // 투표·정기권은 보낸 순서대로 노출한다. 기존 기록의 키와 시각은 그대로 둔다.
@@ -419,7 +419,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
               {b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
               <BubbleView s={s} b={b} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />}
               {b.msg && choicesFor(b.key)}
-              {pendingTicket&&visibleNotes(0).length>0&&b.key===ticketId+'#0'&&<p class="sunday-inner">{sunday.thought}</p>}
+              {pendingTicket&&visibleNotes(0).length>0&&b.key===ticketId+'#0'&&<p class="sunday-inner">{ticketNarration(s).thought}</p>}
               {pendingTicket&&b.thread?.id===ticketId&&b.kind==='photo'&&<>
                 <div class="sunday-inner">{visibleNotes(photoIndex).map(line=><p key={line}>{line}</p>)}</div>
                 {!seq.more && <TicketAnswers run={run}/>}

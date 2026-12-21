@@ -1,3 +1,4 @@
+import {weekly,lunchDay} from './weekly-prologue';
 import lunch from '../../data/day6.json';
 import type { GameState } from './model';
 import { firstWeekend } from './first-week08';
@@ -9,8 +10,7 @@ export const lunchThread = (s: GameState) => s.chat?.threads.find(t => t.id === 
 
 export function saturdayMorning(s: GameState) {
   const w = s.firstWeek08?.weekend;
-  return s.day === 5 && s.phase === 'morning' && s.mode === 'active' && shortIntro(s)
-    && firstWeekend(s) && !(w?.day === s.day && w.am);
+  return s.day === lunchDay(s) && s.phase === 'morning' && s.mode === 'active' && (weekly(s)||(shortIntro(s)&&firstWeekend(s))) && !(w?.day === s.day && w.am);
 }
 
 // 일반 답장 대기열에 넣지 않는다. 오전을 그냥 보내도 미응답 처리나 보상이 없다.
