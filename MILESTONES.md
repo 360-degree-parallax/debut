@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-21 · Codex · [#317](https://github.com/360-degree-parallax/debut/pull/317) · 주말 선택과 약속 진입. 844×390 격리 저장에서 조사 선택·취소 및 한유리 약속 VN 진입 확인. 실기기 금요일부터 월요일까지 검수 전으로 판정·합계 유지.
 2026-12-21 · Codex · [#316](https://github.com/360-degree-parallax/debut/pull/316) VN 배경 8종·경량본 4장 교체. 대화 배경 11종 가로 전환. 기존 장소의 그림만 교체해 제작 합계와 M1~M5 판정 유지.
 
 2026-12-21 · Codex · [#314](https://github.com/360-degree-parallax/debut/pull/314) 매니저의 방 배경 및 경량본 교체. 기존 주말 연결과 규격 유지. 제작 합계 및 M2 판정 유지.

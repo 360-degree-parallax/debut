@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-21 · Codex · [#317](https://github.com/360-degree-parallax/debut/pull/317) · 주말 일정 B형 카드, 약속 확정 C형과 4인 CG 연결. 기존 주말 화면 교체로 산출물 분모·완료 수 유지. 메인 병합 전.
 2026-12-21 · Codex · [#316](https://github.com/360-degree-parallax/debut/pull/316) VN 배경 8종·경량본 4장 교체. 대화 배경 11종 가로 전환. 기존 장소의 그림만 교체해 제작 합계와 M1~M5 판정 유지.
 
 2026-12-21 · Codex · [#314](https://github.com/360-degree-parallax/debut/pull/314) 매니저의 방 배경 및 경량본 교체. 기존 주말 연결과 규격 유지. 제작 합계 및 M2 판정 유지.

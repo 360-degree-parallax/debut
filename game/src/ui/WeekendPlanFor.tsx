@@ -39,5 +39,5 @@ export function weekendModel(s:GameState,run:(f:(x:GameState)=>void)=>void):Week
   return {slots,options,
     plan:(d,id)=>{let e='';run(x=>{e=planWeekend(x,R,d,id)});return e},
     closed:days.some(open)?undefined:'이번 주말은 매니저 개인 시간이 없어요. 활동기 · 데뷔 뒤 주말은 기존 일정표를 따라요.',
-    note:slots.some(x=>x.meeting)?'금요일에 잡은 약속은 그 날짜에 고정돼요.':first?'첫 주말은 오전 일정만 여기서 정해요. 오후는 그날 매니저의 방에서 이어져요.':undefined};
+    note:slots.some(x=>x.meeting)?'금요일에 잡은 약속은 그 날짜에 고정돼요.':first?'첫 주말은 오전 일정만 여기서 정해요. 오후는 그날 주말 일정에서 이어져요.':undefined};
 }

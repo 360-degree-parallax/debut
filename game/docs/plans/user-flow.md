@@ -36,7 +36,7 @@ flowchart TD
   R -->|보류 또는 처리| F
   F -->|하루 마치기| N[정산과 밤 연락]
   N -->|평일| H
-  N -->|주말| S[매니저의 방]
+  N -->|주말| S[주말 일정]
   S --> T[주말 활동과 정산]
   T --> H
 ```
@@ -171,21 +171,21 @@ flowchart LR
 
 ### 주말
 
-**매니저의 방** · `weekend` · 평일 종료 → 토요일
+**주말 일정** · `weekend` · 평일 종료 → 토요일
 
 [대표 화면 보기](#view-weekend-room)
 
 <a id="view-weekend-room"></a>
 
-**방 메인** · `weekend-room` · 토요일 → 매니저의 방
+**주말 일정 메인** · `weekend-room` · 토요일 → 주말 일정
 
-[![방 메인 · weekend-room](screens/weekend-room.webp)](screens/weekend-room.webp)
+[![주말 일정 메인 · weekend-room](screens/weekend-room.webp)](screens/weekend-room.webp)
 
 <a id="view-weekend-activity"></a>
 
-**개인 일정 선택** · `weekend-activity` · 오늘 활동 고르기
+**주말 일정 상세** · `weekend-activity` · 주간표 또는 조사 열기
 
-[![개인 일정 선택 · weekend-activity](screens/weekend-activity.webp)](screens/weekend-activity.webp)
+[![주말 일정 상세 · weekend-activity](screens/weekend-activity.webp)](screens/weekend-activity.webp)
 
 <a id="view-weekend-evidence"></a>
 
