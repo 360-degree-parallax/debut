@@ -2,7 +2,7 @@ import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from
 import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
 import {friday,notifyFriday} from './day5';
-import {shortIntro} from './tutorial-b';
+import {fridayStory} from './tutorial-b';
 import {ensureChat} from './chat';
 import {RULES} from './config';
 import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
@@ -437,7 +437,7 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
-  if(photo==='intro08' && st.day===4 && shortIntro(st))
+  if(photo==='intro08' && st.day===4 && fridayStory(st))
     lines.splice(0,2,...friday.comments);
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
@@ -531,7 +531,7 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
     releasePersonal(st,R,until,send);
     releaseStories(st,until,send);
   }
-  if(st.day>=4 && st.day<=5 && shortIntro(st) && st.firstWeek08?.decision==='posted'){
+  if(st.day>=4 && st.day<=5 && fridayStory(st) && st.firstWeek08?.decision==='posted'){
     const first=fs.posts.find(p=>p.kind==='official' && Math.floor(p.at/1440)===4);
     if(first && !first.rx?.pending){
       const shownLines=visibleLines(first,until,R);

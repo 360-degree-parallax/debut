@@ -102,3 +102,5 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## #305 재편성 후 실측
 
 [재편성 실측](05-validation/series-234.md) · 기존 모수 234건 유지. 앨범 경로 24판의 첫 3개월 평균 114.75→28.79건, 마지막 6개월 2.42→48.58건. [276건 시안](07-ideation/series-276-preview.md)은 편성 수량에서 제외한다.
+
+- 2026-12-21 · #313 [DAY 5](05-validation/friday-main.md) 사무실 뒤 현수막 8줄과 보관 4줄, 공개 후 태건 LINK 연결 복구. 원문 수량 변화 없음.
