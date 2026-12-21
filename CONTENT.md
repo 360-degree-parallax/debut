@@ -86,3 +86,7 @@ for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')
 ## 첫 팀 서술 표기
 
 2026-12-21 · [#298](https://github.com/360-degree-parallax/debut/pull/298) [서술 실측](05-validation/narration-1221.md). 게임 데이터 116개를 점검했다. 원본 25개 파일의 지문 712개를 교정하고 관계 장면은 출력 시 변환한다. 장면 수, 화자, 원화 해금과 승인 상태는 유지한다.
+
+## 12월 21일 후속 실측
+
+[5건 검증](05-validation/finale-1221.md)에서 약속 20건의 이행·취소 후속 대사 40경로와 공연 12조합을 확인했다. 같은 원고를 여러 화면에서 재생한 횟수는 콘텐츠 수량에 더하지 않는다. 태건의 반복 게시물 Q08은 별도 추적한다.
