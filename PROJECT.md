@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-21 · Codex · [#314](https://github.com/360-degree-parallax/debut/pull/314) 매니저의 방 배경 및 경량본 교체. 기존 주말 연결과 규격 유지. 제작 합계 및 M2 판정 유지.
+
 2026-12-21 · Codex · codex/vn-practice-wide-1221 · VN 일반 연습실과 작은 연습실 낮·밤 가로 배경 3종 교체 진행. 기존 장소 3종 및 경량본 2장 교체로 제작 수와 분모 유지.
 
 2026-12-21 · Codex · [#309](https://github.com/360-degree-parallax/debut/pull/309) · VN 장소 배경을 가로 16:9 제작 기준으로 정정. [5인 외형 승인본](00-bible/02-character.md#vn-1221) 등록 완료. 18 인물 기준의 작화 근거 갱신. 기존 항목으로 제작 합계와 분모 유지.

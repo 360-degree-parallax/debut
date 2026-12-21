@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-21 · Codex · [#314](https://github.com/360-degree-parallax/debut/pull/314) 매니저의 방 배경 및 경량본 교체. 기존 주말 연결과 규격 유지. 제작 합계 및 M2 판정 유지.
+
 2026-12-21 · Codex · codex/vn-practice-wide-1221 · VN 일반 연습실과 작은 연습실 낮·밤 가로 배경 3종 교체 진행. M1~M5 판정 유지. 경로와 16:9 파일 규격 확인. 실제 대사창 합성은 별도 검수.
 
 2026-12-21 · Codex · [#309](https://github.com/360-degree-parallax/debut/pull/309) · VN 장소 배경을 가로 16:9 제작 기준으로 정정. [5인 외형 승인본](00-bible/02-character.md#vn-1221) 등록 완료. M1~M5 판정 유지. 게임 파일 변경 없음. 다음 검수는 VN 적용 후 어깨선과 표정 전환 정렬 확인.
