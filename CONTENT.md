@@ -1,0 +1,79 @@
+# DEBUT 콘텐츠 실측
+
+2026-12-21 · main bda73e8e · [제작판](PROJECT.md) · [검수](QA.md) · [후속 작업](BACKLOG.md)
+
+game/data 직속 JSON 116개 중 아래 원고 묶음을 집계했다. 한 플레이에서 만나는 양과 최종 승인량은 별도로 잰다. 분기와 중복 때문에 채널 합계를 전체 에피소드 수로 사용하지 않는다.
+
+| 원본 | 실측 단위 | 다음 확인 |
+|---|---|---|
+| tutorial-scenes | 장면 65개, lines 1,008행, choice 키가 있는 장면 17개 | DAY별 진행 조건과 분기 복귀 |
+| incidents | 사건 50개, 응답 161개, blocking 11개 | 기한 만료와 기본 응답의 결과 |
+| link-events | 이벤트 28개, beats 97개 | 수신·읽음·답장 및 저장 복귀 |
+| chat / pulse-stories | 템플릿 76개, 팬 스레드 5개 | 반복 노출과 인용 중복 |
+| bond-scenes | 기본 장면 15개 중 데이터상 확정 2·초안 13, 선택지 29개 | 편성표 승인 상태와 대조. drink·chains 별도 |
+| vn-art | 장면 키 35개 | 배경 재사용과 실제 로딩 대조 |
+
+| 지표 | 승재 | 태건 | 도하 | 준희 |
+|---|---:|---:|---:|---:|
+| 기본 관계 장면 | 4 | 4 | 4 | 3 |
+| LINK 참여 이벤트, 공동 출연 중복 포함 | 10 | 12 | 10 | 13 |
+| LINK beats.lines 첫 값이 화자 ID인 행 | 54 | 57 | 51 | 107 |
+
+준희의 LINK 발화 행은 도하의 약 2.1배다. 실제 노출 차이는 조건에 따라 달라진다. C2에서 단체방과 개인방, 선택 가능 여부를 나눠 비교한 뒤 추가 집필을 판단한다.
+
+## 파일과 연결
+
+game/public에는 WebP 717개, PNG 4개, SVG 26개, WOFF 1개, OGG·MP3 각 44개가 있다. 오디오 포맷 두 벌은 [음원 목록](game/public/audio/README.md)과 대조한다. 출시 고지 검토는 #290에서 관리한다.
+
+- WebP 인물 171, 활동 카드 152, PULSE 134, 스토리 100, LINK 85(캐스팅 38·프로필 36·라이브 7·개인 4), 배경 27, 관계 25, first-takes 8, 주말 8, 작업실 7.
+- 관계 원고 전체의 고유 cut 24개 모두 파일 존재. 원화 25개 중 직접 참조 24개(96%). B15.webp는 이미 있어 재제작 요청을 보류한다. B15 선택·결과 승인 뒤 연결한다. B09는 원화 적합성과 해금 동작을 따로 확인한다.
+
+## 노출 검수
+
+M1~M5에서 준비기와 데뷔 후 1~24개월을 분리한다. 월별로 저장 ID, 주차, 선택 경로, 멤버, 채널, 원고 ID, 최초·반복, 직전 노출일, 결과 반영을 기록한다. 미관측 월은 공란으로 두고 관측한 월에 한해 0건을 표시한다. 같은 저장에서 다른 선택으로 한 번 더 진행해 같은 대사가 연속되거나 한 멤버의 신규 반응이 없는 달을 C2에 등록한다. 전체 월별 실측은 대기 중이다.
+
+## 다시 세기
+
+저장소 루트에서 python3로 실행한다. 버전과 결과가 바뀌면 위 표와 관련 QA를 같이 갱신한다.
+
+```python
+from pathlib import Path
+from collections import Counter
+import json
+def get(f,k):return json.loads(Path('game/data/'+f+'.json').read_text())[k]
+b=get('bond-scenes','scenes')
+l=get('link-events','events')
+t=get('tutorial-scenes','scenes')
+i=get('incidents','incidents')
+p=Path('game/public')
+print('관계',len(b),Counter(x['member'] for x in b),Counter(x['status'] for x in b),sum(len(x.get('choices',[])) for x in b))
+print('컷',Counter(str(x.get('cut')) for x in b))
+print('LINK',len(l),Counter(m for x in l for m in x['members']),sum(len(x['beats']) for x in l), Counter(y[0] for x in l for z in x['beats'] for y in z.get('lines',[]) if y[0] in ('T01','T02','T03','T20')))
+print('튜토리얼',len(t),sum(len(x['lines']) for x in t),sum('choice'in x for x in t))
+print('사건',len(i),sum(len(x['options']) for x in i),sum(x['blocking'] for x in i))
+print(Counter(x.suffix for x in p.rglob('*') if x.is_file()))
+print(Counter(x.parts[2]+'/'+x.parts[3] if x.parts[2]=='art' else x.parts[2] for x in p.rglob('*.webp')))
+print('JSON',len(list(Path('game/data').glob('*.json'))))
+import re
+cuts=set(re.findall(r'"cut"\s*:\s*"([^"]+)"',Path('game/data/bond-scenes.json').read_text()))
+files={x.stem for x in (p/'art/bond').glob('*.webp')}
+print(len(cuts&files),files-cuts,cuts-files)
+for f,k in [('pulse-stories','threads'),('chat','templates'),('vn-art','scenes')]:print(f,k,len(get(f,k)))
+```
+
+## 첫 팀 24개월 실측
+
+2026-12-21 · main 101c0681 · 브라우저에서 첫 주를 마친 승재·태건·도하·준희의 월요일 저장 두 개를 사용했다. [장기 시뮬레이터](game/tests/year-sim.ts)의 무작위 선발 대신 W1A(약속 수락·정책 시드 100), W1B(거절·107)에서 진행했다. 두 판은 선택 정책도 달라 약속만의 효과를 추정할 수 없다. 각 판을 연속 진행과 데뷔 후 336일에 한 번 복원한 진행으로 반복했다. 28일 × 24개월을 채우면 멈췄다.
+
+| 전략·저장 | 데뷔일→공연 접근일 | 음수 잔고 일수 | 마지막 잔고(원) | 월별 신규 사건 ID 최소~최대 |
+|---|---|---:|---:|---:|
+| 연습 W1A | 167→839 | 27 | 79,594,006 | 11~35 |
+| 연습 W1B | 167→839 | 31 | 79,977,332 | 16~34 |
+| 혼합 W1A | 83→755 | 0 | 155,405,822 | 14~25 |
+| 혼합 W1B | 83→755 | 2 | 239,592,680 | 12~22 |
+| 현장 W1A | 83→755 | 0 | 300,454,720 | 15~23 |
+| 현장 W1B | 83→755 | 0 | 213,021,918 | 15~27 |
+
+6쌍 모두 최종 멤버·관계·앨범 진열장과 시뮬레이션 결과가 같았고 공연 접근 조건이 열렸다. 확정 공연장 기록은 없었다. 144개 관측 월에서 사건 ID가 없던 달은 없었다. 사건 ID는 발생 건수여서 같은 원고의 반복도 포함한다. 멤버별 실제 읽은 원고와 엔딩별 연출은 추가 확인한다.
+
+연습 위주 두 판 모두 데뷔가 84일 늦었고 데뷔 후 음수 잔고가 27~31일이었다. 기획은 첫 정산 전후 수입·고정비와 회복 수단을 먼저 확인한다. 무작위 선발 비교군 9쌍에서는 연습·현장 기말 중앙값이 각각 131,056,639원·454,077,775원이었다. 첫 팀 결과와 합산하지 않는다.
