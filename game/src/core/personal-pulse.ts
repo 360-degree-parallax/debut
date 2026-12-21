@@ -181,6 +181,7 @@ export function planExtra(s:GameState,state:PersonalState){
   const day=s.day, start=day*1440;
   const history=Object.entries(state.public).filter(([key])=>key.startsWith('PP80-'));
   const recent=s.results.filter(x=>x.day>=day-2).map(x=>x.work?.task??'');
+  for(const r of s.studio?.receipts??[])if(r.day>=day-2&&r.day<=day)recent.push(r.task);
   const stage=a.shows>0||recent.some(x=>x==='concert_door'||x==='fan_meeting');
   const candidates=posts.filter(p=>{
     if(state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id))return false;
@@ -195,8 +196,8 @@ export function planExtra(s:GameState,state:PersonalState){
     if(['S18','T19','D12','J11'].includes(k)&&!a.fansigns)return false;
     if(['S09','S11','S12','T09','T10','T11','D09','D11','J09','J12'].includes(k)&&!stage)return false;
     if(['S10','T12','D10'].includes(k)&&!s.albumShelf?.some(x=>x.kind!=='member'))return false;
-    if(['S01','S03','T05','T06','T07','D05','D08','J05','J08'].includes(k)&&!recent.some(t=>t.startsWith('train_')))return false;
-    if(['T08','D07','J07'].includes(k)&&!recent.some(t=>t==='song_rehearsal'||t.startsWith('train_')))return false;
+    if(['S01','S03','T05','T06','T07','D05','D08','J05','J08'].includes(k)&&!recent.some(t=>(t.startsWith('train_')||t.startsWith('practice_'))))return false;
+    if(['T08','D07','J07'].includes(k)&&!recent.some(t=>t==='song_rehearsal'||(t.startsWith('train_')||t.startsWith('practice_'))))return false;
     const interval=p.parent?1:({T20:3,T01:6,T02:5,T03:10}[p.member]??5);
     return !history.some(([key,h])=>stories[key]?.member===p.member&&day-Math.floor(h.at/1440)<interval);
   });
@@ -205,7 +206,7 @@ export function planExtra(s:GameState,state:PersonalState){
   const post=candidates.find(p=>p.review.length);
   const direct=candidates.find(p=>!p.review.length);
   const busy=Object.values(state.private).some(x=>x.day===day);
-  if(post&&!busy&&(day-debut)%2===0){
+  if(post&&!busy&&!direct?.parent&&(day-debut)%2===0){
     contact(s,post.id,now(s));
   }else if(direct&&(direct.parent||(day-debut)%3===0)){
     const k=direct.id.slice(-3);

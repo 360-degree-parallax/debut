@@ -48,7 +48,8 @@ function conditions(s:GameState){
   const failed=tests.filter(x=>!x.pass),test=failed.at(-1);
   const done=(id:string)=>!!s.series?.[id]?.done;
   const elapsed=(id:string)=>day-(s.series?.[id]?.day??day);
-  const work=(task:string)=>s.results.some(x=>x.work?.task===task);
+  const work=(task:string)=>s.results.some(x=>x.work?.task===task)||!!s.studio?.receipts.some(x=>x.task===task);
+  const concept=s.team?.plans.at(-1)?.album??album;
   const concert=work('concert_door')||work('fan_meeting');
   const stage=concert||shows>0, shoot=work('field_shoot'), record=work('song_rehearsal');
   const reports=s.reports?.filter(x=>x.closed)??[];
@@ -74,8 +75,8 @@ function conditions(s:GameState){
     if(age<0)return false;
     switch(id[0]){
       case 'A':
-        if(n<=4)return [false,album?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',album?.theme==='편지',album?.theme==='우정'][n];
-        if(n<=8)return (record||!!album)&&(n===5?album?.sound==='댄스 팝':n===6?album?.sound==='팝록':true);
+        if(n<=4)return [false,concept?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',concept?.theme==='편지',concept?.theme==='우정'][n];
+        if(n<=8)return (record||!!album)&&(n===5?concept?.sound==='댄스 팝':n===6?concept?.sound==='팝록':true);
         if(n<=16)return (shoot||!!album)&&(n!==9||albums.length>=2);
         if(n<=20)return shows>0;
         if(n<=24)return fans>0;
@@ -83,6 +84,7 @@ function conditions(s:GameState){
         return gap&&!!recent;
       case 'H':return gap&&age>=n*3&&(n!==3||reports.some(r=>r.sheets?.some(x=>x.member==='T02'&&x.done&&x.paid>0)));
       case 'L':{
+        if(n===7&&!s.team?.roles.T02?.leader)return false;
         if(n===18)return done('L13')&&elapsed('L13')>=7;
         if(n===3)return previous?.center==='T01'&&album?.center!=='T01'&&!!album?.center;
         if([6,21].includes(n)&&!stage||n===15&&!fans||n===7&&!reports.length)return false;
@@ -99,9 +101,9 @@ function conditions(s:GameState){
         if(n<=14)return age>=336;
         return n===15?age>=644:!!s.oneSong?.done;
       case 'G':return age>=336+((n-1)%4)*42+Math.floor((n-1)/4)*7 &&
-        (n===2?!!s.memberWorks||albums.length>1:n===13?record||!!album:true);
+        (n===2?albums.length>1:n===13?record||!!album:true);
       case 'C':return [false,true,s.company.balance<0,age>=42,age>=21,
-        s.albumShelf?.some(a=>a.kind==='member'),age>=56,
+        s.memberWorks?.works.some(w=>w.stage==='done')||s.albumShelf?.some(a=>a.kind==='member'),age>=56,
         reports.filter(r=>r.book.end>r.book.start).length>=2,age>=644&&age<672][n];
     }
     return false;

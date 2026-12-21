@@ -37,6 +37,18 @@ export function ThemeSwitch({audio=true}:{audio?:boolean}) {
     {control('효과음',sfx,v=>{setSfx(v);setSfxState(v);if(v)play('tap')},vol,v=>{setVol(v);setSfxVol(v)})}
     {control('배경음',bgm,v=>{setBgm(v);setBgmState(v)},bvol,v=>{setBvol(v);setBgmVol(v)})}
     {control('진동',vib,v=>{setHaptic(v);setVib(v);if(v)haptic('tok')})}
+    <details class="music-credits" style={{display:'block',height:'auto',padding:'10px 0',lineHeight:1.6}}>
+      <summary style={{cursor:'pointer'}}>음악 제작진과 라이선스</summary>
+      <p>DEBUT 오리지널 음악</p>
+      <p>Salamander Grand Piano V2 · Alexander Holm<br/>
+        <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener noreferrer">피아노 샘플</a>을 리샘플링하고 게임 음악에 믹싱했습니다.{' '}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>
+      </p>
+      <p>FluidR3 GM · Frank Wen and contributors<br/>
+        Copyright © 2000–2002, 2008 Frank Wen ·{' '}
+        <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </p>
+    </details>
   </>:<>
     {control('대화 타이핑 효과',typing,v=>{saveTyping(v);setTyping(v)})}
     {control(STILL_LABEL,still,v=>{saveStillArt(v);setStill(v)})}

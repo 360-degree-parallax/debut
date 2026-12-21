@@ -867,12 +867,20 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const eligibleDrafts = owner && owner !== m.id
         ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
         : pool;
-      // Don't offer the same member's original or edited copy again within a week.
-      const recentCopy=new Set(fs.tasks.filter(t=>t.kind==='draft'&&!t.cutId&&t.member===m.id&&day-(t.day-1)<7)
-        .flatMap(t=>[D.drafts[t.item]?.text,D.drafts[t.item]?.fixed]).filter(Boolean));
-      const fresh=eligibleDrafts.filter(i=>!recentCopy.has(D.drafts[i]!.text)&&!recentCopy.has(D.drafts[i]!.fixed));
-      const candidates=fresh.length?fresh:eligibleDrafts;
-      const item = cut ? 0 : candidates[roll % candidates.length]!;
+      // 이전 추첨이 겹칠 때만 다시 고른다. 사진 글의 item 0은 원고 번호가 아니다.
+      let item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
+      if (!cut) {
+        const recent = new Set(fs.tasks.flatMap(t =>
+          t.kind === 'draft' && !t.cutId && t.member === m.id && day + 1 - t.day <= 7
+            ? [D.drafts[t.item]?.text] : []));
+        if (recent.has(D.drafts[item]?.text)) {
+          const fresh = eligibleDrafts.filter(i => {
+            const d = D.drafts[i]!;
+            return (!d.member || d.member === m.id) && !recent.has(d.text);
+          });
+          if (fresh.length) item = fresh[roll % fresh.length]!;
+        }
+      }
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
