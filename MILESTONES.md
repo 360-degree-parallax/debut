@@ -13,6 +13,7 @@
 
 | 날짜 | 작업 | 영향 구간 | 판정 변화와 다음 검수 |
 |---|---|---|---|
+| 2026-12-21 | [#295](https://github.com/360-degree-parallax/debut/pull/295) 관계 25편 | M2~M5 | 원고·조건 대조로 판정 유지. 멤버별 재확인·방치 후 재시도·회복을 저장별로 확인한다. |
 | 2026-12-21 | [#237](https://github.com/360-degree-parallax/debut/pull/237) 공백기 주간표 · [#238](https://github.com/360-degree-parallax/debut/pull/238) 자작곡 | M4·M5 | 통합 [#289](https://github.com/360-degree-parallax/debut/pull/289)에서 저장 이관·제안·작업실 테스트 확인. 470일 × 90판 경제 기준 11건 통과. 제작 근거 87/99. 후속 검수에서 작업실 진입 누락 발견. 제작 중인 곡이 있으면 블록 편성을 열도록 수정하고 저장 재진입 화면 검사 추가. 전 구간 수동 완주 전까지 본편 판정 유지 |
 | 2026-12-21 | [#287 미확인 24건](05-validation/production-1221/README.md) | M1~M5 | 제작 근거 14건 추가. M3 일부 실측, 구간 통과 유지 0/5 |
 | 2026-12-21 | [#285 제작 진행판 33건 세분화](https://github.com/360-degree-parallax/debut/pull/285) | M1~M5 | 16450773 기준 제작 근거 71/99 확인. 플레이 판정 유지, M1 새 저장부터 검수 |
