@@ -305,6 +305,18 @@ for m in NAMES:
         cast=[m],paths=[y['label'] for y in c['start']['choices']],refs=['LINK/'+c['from']],cut='B17-'+m,draft='초안')
     add('관계 장면','BOND/B18-'+m,NAMES[m]+' · '+c['topic']+' · 회복',data('bond-scenes'),core('bond-scenes'),
         f"B17에서 수습 행동을 고른 뒤 원화 간격 지나 같은 업무",cast=[m],refs=['BOND/B17-'+m],cut='B18-'+m,draft='초안')
+# First-team series: source IDs are scoped to keep old LINK and PULSE keys independent.
+series_names={'표승재':'T01','진태건':'T02','남도하':'T03','안준희':'T20'}
+series_groups={'A':'앨범 비하인드','L':'LINK 개인','H':'공백기 생활','F':'팬덤','E':'재평가','R':'관계 장면','G':'성장 기록','C':'회사 운영','Z':'공연 후일담'}
+for story in read('series-154'):
+    sid=story['id']
+    part=sid[0]
+    cast=[v for k,v in series_names.items() if k in dump(story)]
+    refs=['END/one-song'] if part=='Z' else ['SERIES/L13'] if sid=='L18' else ['SERIES/L02'] if sid=='E05' else ['SERIES/F%02d'%(int(sid[1:])-1)] if part=='F' and int(sid[1:])%2==0 else []
+    add(series_groups[part],'SERIES/'+sid,story['title'],data('series-154'),core('series'),story['gate'],cast=cast,paths=options(story['options']),refs=refs)
+for item in read('series-80'):
+    sid=item['id']
+    add('POST' if item['review'] else 'PULSE 대화','SERIES/'+sid,sid+' · '+item['text'].splitlines()[0],data('series-80'),core('personal-pulse'),item['gate'],'데뷔 후',[item['member']],refs=['SERIES/'+item['parent']] if item['parent'] else [])
 index={r['id']:r for r in rows}
 assert len(index)==len(rows)
 index['END/one-song']['refs']=['END/show']
@@ -352,7 +364,8 @@ for r in rows:
     if r['group']=='첫 주':r['route']='도입·첫 주'
     elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
     elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
-    elif r['group'] in ['야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
+    elif r['group']=='공연 후일담':r['route']='결산·수상·졸업'
+    elif r['group'] in ['공백기 생활','재평가','야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
     elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
     elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
     elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름']:r['route']='도입·첫 주'

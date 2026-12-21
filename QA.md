@@ -63,3 +63,11 @@ Q09 · S3 종료. day 233 밤 답장 대상이 멤버 목록에 없으면 “에
 ## 2026-12-21 · [출시 전 점검 #306](05-validation/local-release-1221.md)
 
 빌드 성공. 자동 검사 3,236 통과·8 제외, 화면 DB 47개와 사건 746개 확인. 점심 두 분기와 첫 LINK 복귀는 가로 네 규격에서 통과했다.
+
+## #305 콘텐츠 검수
+
+[234건 검수표](05-validation/series-234.md) · game에서 npm run check 이후 npm run check-layout 실행. 기존 제보창에서 234건 조회, L13 두 번째 선택의 행 지정, 글 분류와 태그 복원을 검사한다. 실제 제보는 보내지 않는다.
+
+[재편성 실측](05-validation/series-234.md) · 독립 게시물 69건의 중복·최초 허용일, 공백기 지연 열람·저장 복원, 전후 각 48판의 월별 분포를 확인한다. [96행 원자료](05-validation/series-234-runs.csv).
+
+게임 변경 [e922e23c 검사](https://github.com/360-degree-parallax/debut/actions/runs/50773519479) 통과. 3,243개 통과, 8개 건너뜀. 빌드·레이아웃·제보 동선 포함.

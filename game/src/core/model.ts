@@ -252,6 +252,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  series?: import('./series').SeriesState;
   /** 앨범 프로듀싱(08, album-producing.ts): 컴백 번호 → 트랙 · 파트 몫 · 잠금. 선택 칸. */
   producing?: Record<string, import('./album-producing').AlbumProduction>;
   /** 컴백 티저 일정(09, teaser-plan.ts): 컴백 번호 → 단계 날짜. 선택 칸. */
