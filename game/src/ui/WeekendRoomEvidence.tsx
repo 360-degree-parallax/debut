@@ -64,7 +64,7 @@ function WeekendEvidence({s,run,close}:{s:GameState;run:Run;close:()=>void}) {
   return <dialog class="wr-weekend" aria-label="검수 자료" ref={ref} data-wr-reading={!!source&&!indexOpen}
     onCancel={e=>{e.preventDefault();close()}}>
     <header class="wr-weekend-head">
-      <button class="wr-weekend-back" aria-label="매니저의 방으로 돌아가기" onClick={close}>‹</button>
+      <button class="wr-weekend-back" aria-label="주말 일정으로 돌아가기" onClick={close}>‹</button>
       <h2>검수 자료</h2>
       {progress&&<span aria-live="polite">기록 {progress.found}/{progress.total}</span>}
     </header>
@@ -99,7 +99,7 @@ function WeekendEvidence({s,run,close}:{s:GameState;run:Run;close:()=>void}) {
     </div>
     <footer class="wr-weekend-footer">
       {error&&<p role="alert">{error}</p>}
-      {saved&&source?<button class="wr-weekend-primary" onClick={close}>매니저의 방으로 <span aria-hidden="true">›</span></button>
+      {saved&&source?<button class="wr-weekend-primary" onClick={close}>주말 일정으로 <span aria-hidden="true">›</span></button>
         :<button class="wr-weekend-primary" disabled={!source||line===undefined} onClick={record}>선택한 구절 기록하기</button>}
     </footer>
   </dialog>;
