@@ -41,6 +41,10 @@ export function needsChoice(st:GameState,R?:Rules){
   // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
   if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
      (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'))return 'scene';
+  if(R&&st.day===4&&st.firstWeek08?.free){
+    const scene=tutPick(st,R,st.phase==='night'?'night':'morning');
+    if(scene?.id==='d5.office'||scene?.id==='d5.held')return 'scene';
+  }
   if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
   if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
   return '';

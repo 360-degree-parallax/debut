@@ -1,6 +1,6 @@
 import {introRole,introCopy} from '../src/core/first-week08';
 import {it,expect} from 'vitest';
-import {act,newStoryGame,F,R} from '../src/game';
+import {act,newStoryGame,enterMain,F,R} from '../src/game';
 import {beginTutorialB} from '../src/core/tutorial-b';
 import {tutPick,editIntro} from '../src/core/tutscene';
 import {ensureHand} from '../src/core/hand';
@@ -107,4 +107,36 @@ it.each(['group','name'] as const)('도하가 지적한 배역명은 검수 뒤 
  editIntro(s,answer);
  expect(introRole(w,'T03')).toBeNull();
  expect(introCopy(s)).toBe(answer==='group'?`안녕하세요, ${s.group.name}입니다!`:`${s.group.name} 남도하입니다.`);
+});
+
+import {needsChoice} from '../src/core/week-auto';
+it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 첫 금요일 복원 %s',mode=>{
+ const start=newStoryGame(12345);
+ act.tut.nameManager(start,'한결');act.tut.gender(start,'m');
+ act.tut.choose(start,'d1.pro-b','nerve');act.tut.finishPrologue(start);
+ beginTutorialB(start,F);act.t4.next(start);act.t4.done(start,false);
+ enterMain(start);act.nameGroup(start,'여름소년');
+ start.day=4;ensureHand(start,R);
+ const s=enterMain(deserialize(serialize(start)));
+ expect(s.opening?.skipTips).toBe(true);
+ const v=tutPick(s,R,'morning')!;
+ expect(v.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
+ expect(needsChoice(s,R)).toBeTruthy();
+ act.tut.done(s,v.id);
+ expect(tutPick(s,R,'morning')).toBeNull();
+ editIntro(s,'profile');editIntro(s,'ask');editIntro(s,'group');
+ if(mode==='keep'){
+  editIntro(s,'keep');s.phase='night';
+  expect(tutPick(s,R,'night')?.lines.at(-1)?.text).toContain('사장님');
+  expect(fridayThread(s)).toBeUndefined();
+  return;
+ }
+ expect(act.feed.post(s,'intro08','plain',mode)).toBeNull();
+ const post=s.feed!.posts.find(p=>p.kind==='official')!;
+ expect(post.lines.slice(0,2)).toEqual(friday.comments);
+ expect(fridayThread(s)).toBeUndefined();
+ s.day=5;s.minute=1000;feedRelease(s,R);
+ const resumed=enterMain(deserialize(serialize(s)));
+ feedRelease(resumed,R);
+ expect(resumed.chat?.threads.filter(t=>t.id==='intro:d5.taegun')).toHaveLength(1);
 });
