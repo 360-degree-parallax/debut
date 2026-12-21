@@ -101,3 +101,5 @@ import './social-reader.css';
 import './home-a.css';
 import './fullscreen-edges.css';
 import './feedback.css';
+import './bx-channels.css';
+import './member-week.css';

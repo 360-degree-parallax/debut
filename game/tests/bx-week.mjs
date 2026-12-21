@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { createServer } from 'vite';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(require.resolve('playwright', {
+  paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'],
+}));
+const server = await createServer({ server: { host: '127.0.0.1', port: 5217 } });
+await server.listen();
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  for (const [width, height] of [[1024,480],[844,390]]) {
+    const p = await browser.newPage({ viewport: {width,height}, reducedMotion:'reduce' });
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(new URL('?dev&layoutProbe&freeze&seed=3',server.resolvedUrls.local[0]).href,{timeout:60000});
+    p.setDefaultTimeout(15000);
+    await p.locator('#hire-name').waitFor({timeout:60000});
+    await p.evaluate(async()=>{
+      const {act,newStoryGame,R}=await import('/src/game.ts');
+      const {serialize}=await import('/src/core/save.ts');
+      const {ensureHand}=await import('/src/core/hand.ts');
+      const {prepareMissions,chooseMission}=await import('/src/core/mission-flow.ts');
+      const s=newStoryGame(3);
+      act.nameCompany(s,'일신기획');
+      act.prologue(s,'매니저','f','nerve');
+      act.t4.done(s,true);
+      act.t4.nameGroup(s,'OVERTIME');
+      act.t4.done(s,false);
+      s.day=7;
+      s.hand=null;
+      s.minute=R.dayStartMinute;
+      s.phase='morning';
+      ensureHand(s,R);
+      prepareMissions(s,R);
+      chooseMission(s,s.studio.mission.slate.ids[0],R);
+      s.studio.mission.intro=null;
+      s.calendar={day0Weekday:0,comebacks:[]};
+      s.studio.jobs.push({task:'train_solo',approach:'dance',members:['T01'],half:'pm'});
+      localStorage.setItem('debut-save',serialize(s));
+    });
+    const open=async()=>{
+      await p.reload({timeout:60000});
+      await p.addStyleTag({content:'.devdock{display:none!important}'});
+      await p.locator('[data-home-weekly]').click();
+    };
+    const click=name=>p.getByRole('button',{name,exact:true}).click();
+    const check=async()=>{
+      await p.locator('.mw-post').first().waitFor();
+      assert.equal(await p.locator('.mw-post').count(),1);
+      assert.match(await p.locator('.mw-post').getAttribute('aria-label'),/표승재 월.*현장 동행/);
+      assert.match(await p.locator('.mw-table').innerText(),/댄스/);
+      assert.equal(await p.locator('.mw-table img').count(),4);
+      assert.ok(await p.locator('.wb-cta').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1));
+    };
+    await open();
+    await p.locator('.mw-letter').waitFor();
+    assert.match(await p.locator('.mw-letter').innerText(),/표승재/);
+    const select=p.locator('.mw-adjust select');
+    const opt=select.locator('option').filter({hasText:/개인 연습.*화요일/}).first();
+    await select.selectOption(await opt.getAttribute('value'));
+    await click('옮기고 수락');
+    await click('취소');
+    await click('멤버별 일정');
+    assert.equal(await p.locator('.mw-post').count(),0);
+    await p.locator('.mw-nav button').filter({hasText:'표승재'}).click();
+    await select.selectOption(await opt.getAttribute('value'));
+    await click('옮기고 수락');
+    await click('회신 보내기');
+    await check();
+    await open();
+    await check();
+    await click('칸별 편집');
+    await p.locator('.wa-grid').waitFor();
+    assert.deepEqual(errors,[]);
+    console.log(width,height,'POST 충돌 조정, 취소, 수락, 저장 복원, 칸별 편집 통과');
+    await p.close();
+  }
+} finally {
+  await browser?.close();
+  await server.close();
+}

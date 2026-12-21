@@ -11,6 +11,7 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {points} from '../core/points';
 import './week-blocks.css';
+import {MemberWeek} from './MemberWeek';
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
 const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
@@ -20,6 +21,7 @@ const bg=(p:string,pos?:string)=>({'--wb-art':art(p),...(pos?{'--wb-pos':pos,'--
 const face=(id:string)=>portraitUrl('roster/pixel/portrait/'+id+'.webp');
 
 export interface WeekBlocksProps{
+  run?:(f:(x:GameState)=>void)=>void;
   s:GameState;w:StudioState;put:(next:StudioState)=>void;
   saveFocus:(f:Record<string,Focus>)=>string;
   /** 평일 확정 · 진행(확정 전이면 확정 후 진행). 막힌 이유는 blocked */
@@ -59,19 +61,10 @@ export function WeekBlocks(p:WeekBlocksProps){
       <button class="wb-ghost" onClick={()=>editFocus(true)}>개인 연습 설정</button>
       {p.notice&&<p class="wb-notice">{p.notice}</p>}
     </header>
-    <div class={'wb-cards'+(we?' wb-cards-week':'')}>{views.map(v=>{
-      const a=actOf(v.act);
-      const e=effectOf(s,R,v.job??null);
-      const part=!v.past&&!v.fixed&&v.empty>0&&!!v.job;
-      return <button class={'wb-card'+(v.past?' past':'')+(v.fixed?' fixed':'')+(part?' wb-partial':'')} key={v.index} data-block={v.index} disabled={v.past||v.fixed}
-        style={{'--wb-art':art(a?.art??'studio/day.webp')}} aria-label={v.label+' '+(a?.name??'빈칸')+(part?' · 빈칸 '+v.empty+'칸':'')} onClick={()=>{setError('');openBlock(v.index)}}>
-        <span class="wb-day">{v.label}</span>{!v.past&&!v.fixed&&<span class="wb-edit" aria-hidden="true">✎</span>}
-        {(v.past||v.fixed)&&<span class="wb-lock">{v.past?'완료':'고정'}</span>}
-        <span class="wb-foot"><small>{a?BLOCK_CATS[a.cat]:''}{v.mixed?' · 일부 다른 일정':''}</small>
-          <strong>{a?.name??(v.job?'기존 일정':'일정 추가')}</strong>
-          {part?<em class="wb-gap">빈칸 {v.empty}칸 · 눌러서 채우기</em>:(e.gain||e.cost)&&<em><b>{e.gain}</b> {e.cost}</em>}</span>
-      </button>;
-    })}
+    <MemberWeek s={s} w={w} run={p.run} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
+    <div class="mw-tools">
+    {views.map(v=><button class="wb-card mw-edit" key={v.index} data-block={v.index} disabled={v.past||v.fixed}
+      onClick={()=>{setError('');openBlock(v.index)}}>{v.label}　{actOf(v.act)?.name??(v.job?'기존 일정':'일정 추가')}{v.past?' · 완료':v.fixed?' · 고정':''}{!!v.empty&&!!v.job&&<small> · 빈칸 {v.empty}칸</small>}</button>)}
       {we&&<section class="wb-weekend-col" aria-label="주말">
         <small class="wb-col-head">☾ 주말 · 나의 시간</small>
         {we.closed?<p class="wb-closed">{we.closed}</p>:we.slots.map(x=><button key={x.day} class={'wb-card wb-wcard'+(x.item?'':' wb-empty')} disabled={x.done}

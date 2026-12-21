@@ -54,6 +54,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     const owned = active && (w.pass.tier??'silver')===tier;
     return <div key={tier} class="pass-group">
       <button class={'sh-buy '+tier} aria-expanded={panel===tier} onClick={() => toggle(tier)}>
+        <span class="bx-stock" aria-hidden="true"><small>DEBUT!　MANAGER PASS</small>{gold?'GOLD':'SILVER'}</span>
         <span class="days">{WR.passDays}<small>DAYS</small></span>
         <span class="benefits">
           <b>{gold?'골드':'실버'} 매니저 패스 <strong>최대 {maximum}장</strong></b>

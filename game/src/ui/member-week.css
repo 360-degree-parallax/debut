@@ -1,0 +1,106 @@
+.wrap.app .studio .wb.wb-overview:has(.mw){
+ display:flex;flex-direction:column;gap:5px;overflow:auto;background:#f7f7fb;padding:5px 1.4%;color:#252039
+}
+.wb .mw{flex:1 0 auto;display:flex;flex-direction:column;font-size:clamp(12px,1.45cqw,16px);gap:4px}
+.wb .mw p{margin:4px 0;line-height:1.4}
+.wb .mw-grid{display:grid;grid-template-columns:32% minmax(0,1fr);gap:12px;flex:1}
+.wb .mw-feature{color:white;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;padding:12px;text-shadow:0 1px 4px #120926;font-weight:650}
+.wb .mw-feature>b{background:#221833bb;width:fit-content;padding:4px 9px;border-radius:7px}
+.wb .mw h3{font-size:1.35em;margin:3px 0}
+.wb .mw-table{display:grid;gap:4px;align-content:stretch;overflow-x:auto;grid-template-rows:30px;grid-auto-rows:minmax(32px,1fr)}
+.wb .mw-table b{display:flex;align-items:center;gap:5px;padding-right:5px}
+.wb .mw-table img{width:clamp(23px,3.2cqw,38px);aspect-ratio:1;object-fit:cover;background:#ebe7ff;border-radius:50%}
+.wb .mw button,.wb .mw-tools button.wb-card{font:inherit;font-weight:690;border:0;border-radius:8px;background:#ecebf2;color:#524966;padding:4px;line-height:1.18;min-height:30px}
+.wb .mw .mw-day{background:white;color:#4a376c}
+.wb .mw .mw-vocal{background:#d3f5ec;color:#075d53}
+.wb .mw .mw-job,.wb .mw-tools button.mw-edit{color:#5426bb;background:#eae3ff}
+.wb .mw .mw-post,.wb .mw button[aria-pressed=true],.wb .mw-actions button:last-child{background:#164acf;color:white}
+.wb .mw .mw-booked{background:#ffe3aa;color:#694301}
+.wb .mw button:disabled{opacity:.6}
+.wb .mw button:hover:enabled{box-shadow:inset 0 0 0 2px #6943dc}
+.wb .mw-nav,.wb .mw-actions,.wb .mw-tools,.wb .mw-tools .wb-weekend-col{display:flex;align-items:stretch;gap:5px;flex:none}
+.wb .mw-nav{overflow-x:auto;white-space:nowrap}
+.wb .mw-nav button,.wb .mw-actions button{padding:6px 12px}
+.wb .mw-letter,.wb .mw-adjust{background:white;border-radius:12px;padding:10px;border:1px solid #d5dff9;line-height:1.35}
+.wb .mw-letter b,.wb .mw-adjust>b{color:#164acf}
+.wb .mw-adjust select,.wb .mw-time{width:100%;color:inherit;font:inherit;padding:7px;background:#f5f5fa;border-radius:8px;margin:3px 0}
+.wb .mw-adjust select{background:#fff2db;border:1px solid #ca8533}
+.wb .mw-time.new{background:#e6eeff;color:#164acf}
+.wb .mw-actions{margin-top:6px;justify-content:flex-end}
+.wb .mw-tools{font-size:clamp(12px,1.4cqw,16px)}
+.wb .mw-tools .wb-weekend-col{flex:1 1 36%;flex-direction:row;min-width:0}
+.wb .mw-tools button.wb-card{flex:1 1 20%;height:auto;max-width:none;aspect-ratio:auto;align-items:center;justify-content:center;flex-direction:row;gap:3px;box-shadow:none;text-shadow:none}
+.wb .mw-tools .wb-card:after,.wb .mw-tools .wb-col-head,.wb .mw-tools .wb-edit,.wb .mw-tools .wb-foot small,.wb .mw-tools .wb-foot em{display:none}
+.wb .mw-tools .wb-card :is(.wb-day,.wb-foot,.wb-foot strong){font:inherit;padding:0;margin:0;color:inherit;background:none;align-self:auto}
+.wb .mw-tools .wb-closed{margin:0;font-size:12px}
+@container (max-width:760px){
+ .wb .mw-grid{grid-template-columns:28% minmax(0,1fr);gap:6px}
+ .wb .mw-feature,.wb .mw-letter{padding:6px}
+ .wb .mw-table{gap:2px;grid-auto-rows:minmax(27px,1fr)}
+ .wb .mw-table b{gap:2px;padding:0}
+ .wb .mw-tools .wb-wcard .wb-foot{display:none}
+}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) :is(.wb-error,.wb-weekend-note,.wb-notice){display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-head h2{flex:none;font-size:16px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-notice{margin:0;padding:3px 6px;font-size:12px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-ghost{min-height:30px;font-size:13px;padding:3px 10px}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-card{min-height:32px;height:auto;border:0;background:#ebe6fb;flex-direction:row;align-items:center;padding:3px}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-weekend-col .wb-card{background:#e9eaf1}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-closed{font-size:11px;line-height:1.2;padding:2px;border:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-focus{display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-bottom{justify-content:flex-end;margin:0;min-height:34px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-bottom button{min-height:33px;height:auto;padding-block:4px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-error{margin:0}
+.wb .mw .mw-feature{font-size:clamp(12px,1.33cqw,15px)}
+.wrap.app .studio .wb.wb-overview .mw{min-height:0;flex:1 1 0;overflow:auto}
+.wrap.app .studio .wb.wb-overview .mw-grid{min-height:0;flex:1 0 auto}
+.wrap.app .studio .wb.wb-overview .mw-table{grid-auto-rows:minmax(25px,1fr);grid-template-rows:26px;gap:3px}
+.wrap.app .studio .wb.wb-overview .mw-table img{width:clamp(22px,2.8cqw,34px)}
+.wrap.app .studio .wb.wb-overview .mw-table button{min-height:25px;padding:2px;font-size:13px}
+.wrap.app .studio .wb.wb-overview .mw-nav{min-height:30px}
+.wrap.app .studio .wb.wb-overview .mw-feature{padding:7px 11px}
+.wrap.app .studio .wb.wb-overview .mw-feature h3{font-size:16px}
+.wrap.app .studio .wb.wb-overview .mw-feature p{margin:1px 0}
+.wrap.app .studio .wb.wb-overview .mw>p{margin:0;font-size:12px}
+.wrap.app .studio .wb.wb-overview .wb-bottom{flex-shrink:0}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) .wb-bottom :is(.wb-fill){display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) .wb-bottom .wb-link{position:relative}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table{grid-auto-rows:minmax(26px,1fr)}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table b{line-height:1.1}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table img{width:25px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table small{font-size:10px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-grid{grid-template-columns:31% minmax(0,1fr)}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table button.mw-post{line-height:1.05}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-letter,.wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{overflow:auto}
+@media (max-height:450px){
+ .wrap.app .studio .wb.wb-overview:has(.mw){gap:2px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .wb-head h2{display:none}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-grid{gap:5px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-feature{padding:6px;font-size:11px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-table button{font-size:12px}
+}
+
+/* Share one header line with the HOME back button. */
+.wrap.app .hm-detail:has(.wb-overview .mw)>.pickhead{margin-bottom:-44px;width:145px;position:relative;z-index:1}
+.wrap.app .hm-detail .studio .wb.wb-overview:has(.mw) .wb-head{padding-left:140px;min-height:34px;justify-content:flex-end}
+.wrap.app .hm-detail .wb.wb-overview:has(.mw) .wb-head h2{display:none}
+.wrap.app .studio .wb.wb-overview .mw-table{grid-template-rows:26px;grid-auto-rows:minmax(27px,1fr);align-items:stretch}
+.wrap.app .studio .wb.wb-overview .mw-table b{font-size:13px}
+.wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-table){flex:1 1 0;min-height:145px}
+.wrap.app .studio .wb.wb-overview .mw-feature{overflow:auto}
+.wrap.app .wb.wb-overview .mw-table button[aria-pressed=true]{outline:2px solid #6734dd;outline-offset:-2px}
+@media (max-height:450px){
+ .wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-table){min-height:137px}
+ .wrap.app .studio .wb.wb-overview .mw-table{grid-template-rows:23px;grid-auto-rows:minmax(25px,1fr)}
+ .wrap.app .studio .wb.wb-overview .mw-table img{max-width:22px}
+ .wrap.app .studio .wb.wb-overview .mw>p{font-size:11px}
+ .wrap.app .studio .wb.wb-overview:has(.mw){padding-block:1px}
+}
+.wrap.app .studio .wb.wb-overview .mw-feature h3{color:white;text-shadow:0 1px 5px #140c25}
+.wrap.app .studio .wb.wb-overview .mw-table button.mw-post[aria-pressed=true]{outline-color:white}
+.wrap.app .studio .wb.wb-overview .mw-table button:focus-visible{outline:2px solid #2d1168}
+.wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-letter){flex:1 1 0;min-height:140px}
+.wrap.app .studio .wb.wb-overview .mw-letter,.wrap.app .studio .wb.wb-overview .mw-adjust{padding:6px 10px;font-size:clamp(12px,1.3cqw,15px)}
+.wrap.app .studio .wb.wb-overview .mw-adjust :is(.mw-time,select){padding:4px 7px;margin:2px 0}
+.wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{position:sticky;bottom:0;background:white;padding-top:3px}

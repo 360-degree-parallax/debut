@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-21 · [#307](https://github.com/360-degree-parallax/debut/pull/307) 1024×480·844×390에서 POST 충돌 취소, 수락, 저장 복원, 칸별 편집 통과([검사](game/tests/bx-week.mjs)). 플레이 판정과 합계 유지.
 [프로젝트 관리](PROJECT.md) · [게임 기준](00-bible/01-game.md) · [화면 DB](01-database/screens.md) · [검수 환경](00-bible/04-ux-bx.md)
 
 2026-12-21 KST · 설계 대조 기준 [b3da723f](https://github.com/360-degree-parallax/debut/commit/b3da723f1703b1586d6929906d5985af22ee5fb2)

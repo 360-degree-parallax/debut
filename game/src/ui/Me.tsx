@@ -34,7 +34,7 @@ import { firstWeekend } from '../core/first-week08';
 import { studies, personalDay } from '../core/week-plan';
 import { fixedPerMonth } from '../core/company';
 import { FaceCrop } from './DayParts';
-import { BodySprite } from './BodySprite';
+
 import { portraitUrl } from './Face';
 import {available} from '../core/studio';
 import {growth} from '../core/team-growth';
@@ -124,7 +124,9 @@ function Group({s,goMember,compare,run,resources}:{resources:()=>void;s:GameStat
     <div class="tm-overview group-board">
     <div class="group-stage">
       <div><small>{debuted?'활동 중':'데뷔 준비 중'}　·　{s.members.length}명</small><strong>{s.group.name||'담당 그룹'}</strong></div>
-      <div class="tm-cast">{s.members.map(m=><button key={m.id} onClick={()=>goMember(m.id)} aria-label={m.name+' 멤버 비교'}><BodySprite id={m.id} fallback={<FaceCrop id={m.id} size={44} round/>}/><b>{m.name}</b></button>)}</div>
+      <div class="tm-cast">{s.members.map(m=><button key={m.id} onClick={()=>goMember(m.id)} aria-label={m.name+' 멤버 비교'}><img src={portraitUrl('roster/pixel/portrait/'+m.id+'.webp')} alt=""/>
+          <b>{m.name}</b><small>체력　{Math.round(m.state.stamina)}</small>
+          <progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></button>)}</div>
     </div>
     <div>
     <div class="tm-line tm-heading"><b>그룹 현황</b><button onClick={resources}>재화와 능력치 ›</button><button onClick={compare}>멤버 비교　›</button></div>

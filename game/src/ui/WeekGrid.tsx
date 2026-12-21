@@ -101,7 +101,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     setPick({day,half,index});
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
-  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free)&&run&&!cellMode)return <><WeekBlocks s={s} w={w} put={put} blocked={blocked}
+  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free)&&run&&!cellMode)return <><WeekBlocks run={run} s={s} w={w} put={put} blocked={blocked}
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
     confirm={()=>{if(needsChoice(s,R)==='invite'){openInvite(true);return}runWeek(run)}} confirmLabel={w.plan?'이번 주 평일 진행하기':'이번 주 일정 확정'}
     detail={()=>setCellMode(true)} weekend={weekendModel(s,run)}
