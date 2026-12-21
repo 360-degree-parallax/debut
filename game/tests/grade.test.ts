@@ -71,37 +71,37 @@ describe('첫 주 성장 배율', () => {
 });
 
 describe('고정 4인 시작 실력(opening.fixed4Start)', () => {
-  const bands = { weak: [300, 800], lacking: [800, 1500], avg: [1500, 2300], strong: [2500, 3500], sign: [4000, 4500] } as const;
+  const bands = { weak: [300, 500], lacking: [500, 1200], avg: [1200, 2000], strong: [2200, 3200], sign: [3700, 4200] } as const;
   const vals = Object.entries(R.opening.fixed4Start).flatMap(([id, row]) => SKILLS.map((k) => ({ id, k, p: points(row[k]!, R) })));
   it('네 명 × 7개 = 28개', () => {
     expect(Object.keys(R.opening.fixed4Start)).toEqual(['T01', 'T02', 'T03', 'T20']);
     expect(vals).toHaveLength(28);
   });
-  it('모두 약점 ~ 대표 강점 띠(300~4500) 안, 띠 사이 빈 값(2300~2500 · 3500~4000)은 없음', () => {
+  it('모두 약점 ~ 대표 강점 띠(300~4200) 안, 띠 사이 빈 값(2000~2200 · 3200~3700)은 없음', () => {
     for (const v of vals) {
       expect(v.p, `${v.id} ${v.k}`).toBeGreaterThanOrEqual(300);
-      expect(v.p, `${v.id} ${v.k}`).toBeLessThanOrEqual(4500);
-      expect(v.p > 2300 && v.p < 2500, `${v.id} ${v.k} ${v.p}`).toBe(false);
-      expect(v.p > 3500 && v.p < 4000, `${v.id} ${v.k} ${v.p}`).toBe(false);
+      expect(v.p, `${v.id} ${v.k}`).toBeLessThanOrEqual(4200);
+      expect(v.p > 2000 && v.p < 2200, `${v.id} ${v.k} ${v.p}`).toBe(false);
+      expect(v.p > 3200 && v.p < 3700, `${v.id} ${v.k} ${v.p}`).toBe(false);
     }
   });
   it('띠마다 하나 이상 있고 대부분이 D 이하(내려간 척도)', () => {
     const inBand = ([a, b]: readonly [number, number]) => vals.filter((v) => v.p >= a && v.p <= b).length;
     for (const b of Object.values(bands)) expect(inBand(b)).toBeGreaterThan(0);
     const sorted = vals.map((v) => v.p).sort((a, b) => a - b);
-    expect(sorted[13]!).toBeLessThanOrEqual(2000); // 중앙값 D 이하
-    expect(sorted[13]!).toBeGreaterThanOrEqual(1500);
+    expect(sorted[13]!).toBeLessThanOrEqual(1700); // 중앙값 D 이하
+    expect(sorted[13]!).toBeGreaterThanOrEqual(1200);
   });
   it('시그니처: 진태건 댄스 · 남도하 매혹 · 안준희 래핑이 각자 가장 높은 값(대표 강점 띠), 래핑은 나머지 둘이 약함', () => {
     const S = R.opening.fixed4Start;
     const top = (id: string) => Object.entries(S[id]!).sort((a, b) => b[1] - a[1])[0]![0];
-    expect(points(S.T02!.dance!, R)).toBeGreaterThanOrEqual(4000);
-    expect(points(S.T03!.allure!, R)).toBeGreaterThanOrEqual(4000);
-    expect(points(S.T20!.rap!, R)).toBeGreaterThanOrEqual(4000);
-    expect(points(S.T20!.rap!, R)).toBeLessThanOrEqual(4200);
+    expect(points(S.T02!.dance!, R)).toBeGreaterThanOrEqual(3700);
+    expect(points(S.T03!.allure!, R)).toBeGreaterThanOrEqual(3700);
+    expect(points(S.T20!.rap!, R)).toBeGreaterThanOrEqual(3700);
+    expect(points(S.T20!.rap!, R)).toBeLessThanOrEqual(3900);
     expect([top('T02'), top('T03'), top('T20')]).toEqual(['dance', 'allure', 'rap']);
-    for (const id of ['T01', 'T02', 'T03']) expect(points(S[id]!.rap!, R)).toBeLessThanOrEqual(1000);
-    expect(vals.filter((v) => v.p >= 4000)).toHaveLength(3);
+    for (const id of ['T01', 'T02', 'T03']) expect(points(S[id]!.rap!, R)).toBeLessThanOrEqual(700);
+    expect(vals.filter((v) => v.p >= 3700)).toHaveLength(3);
   });
   it('시작 값이 포텐 천장에 막히지 않음(새 저장 시드 여러 개) · 안준희 래핑 천장은 시작 값보다 높음', () => {
     for (let seed = 1; seed <= 30; seed++) {
@@ -139,4 +139,18 @@ describe('사용자 2026-12-14 밸런스: 매력 현장 성장 · 900점 위 둔
     const c = m.potential.ceiling.vocal;
     expect(hi / lo).toBeCloseTo(0.7 * ((c - 90) / (c - 89.9)), 6);
   });
+});
+
+it('새 팀의 28축을 각각 300점 낮추고 동일 조건에서 연습과 현장 최초 성장량은 유지한다',()=>{
+  for(let seed=1;seed<=30;seed++){
+    const s=newOpeningGame(seed,R,F,'fixed4');
+    finishPrologue(s,'x','f','nerve',R,F);
+    const prior=structuredClone(s);
+    for(const m of prior.members)for(const k of SKILLS){
+      const old=R.opening.fixed4GrowthStart![m.id]![k]!;
+      expect(points(old-m.skills[k],R)).toBe(300);
+      prior.opening!.baseline!.skills[m.id]![k]=m.skills[k]=old;
+      for(const field of [false,true])expect(growthAmount(s,m.id,k,1,R,field)).toBeCloseTo(growthAmount(prior,m.id,k,1,R,field),10);
+    }
+  }
 });

@@ -641,7 +641,7 @@
       "status": "가안",
       "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
     },
-    "fixed4Start": {
+    "fixed4GrowthStart": {
       "value": {
         "T01": { "vocal": 22, "dance": 21, "rap": 9, "stage": 26, "variety": 17, "comm": 19, "allure": 25 },
         "T02": { "vocal": 33, "dance": 44, "rap": 7, "stage": 22, "variety": 15, "comm": 26, "allure": 18 },
@@ -649,7 +649,17 @@
         "T20": { "vocal": 9, "dance": 16, "rap": 41, "stage": 15, "variety": 20, "comm": 23, "allure": 14 }
       },
       "status": "가안",
-      "source": "사용자 확정 2026-12-14(PR #31 Codex 인계) — 새 저장 고정 4인(T01 · T02 · T03 · T20)의 시작 실력 28개, 내부 단위(표시 점수 = × studio.pointScale 100). 띠(표시 점수): 약점 300~800 · 모자람 800~1500 · 보통 1500~2300 · 강점 2500~3500 · 대표 강점 4000~4500. 멤버마다 상대 프로필로 다시 배분(일괄 차감 아님): 진태건 댄스 · 남도하 매혹 · 안준희 래핑이 대표 강점(준희는 포텐 씨앗 랩 2 → 4로 올려 천장이 값을 막지 않게 함, 2026-12-14 사용자 「한 명은 래핑 특기」), 래핑은 나머지 둘이 약함. 포텐 천장을 넘으면 천장으로 깎음. 이전엔 천장 − 25~45 무작위(평균 약 320점)"
+      "source": "2026-12-21 · 시작 실력 조정 전 성장량을 계산하는 기준. 저장된 실제 시작값과의 차이만 반영."
+    },
+    "fixed4Start": {
+      "value": {
+        "T01": { "vocal": 19, "dance": 18, "rap": 6, "stage": 23, "variety": 14, "comm": 16, "allure": 22 },
+        "T02": { "vocal": 30, "dance": 41, "rap": 4, "stage": 19, "variety": 12, "comm": 23, "allure": 15 },
+        "T03": { "vocal": 9, "dance": 24, "rap": 3, "stage": 22, "variety": 17, "comm": 12, "allure": 40 },
+        "T20": { "vocal": 6, "dance": 13, "rap": 38, "stage": 12, "variety": 17, "comm": 20, "allure": 11 }
+      },
+      "status": "가안",
+      "source": "2026-12-21 · 고정 4인의 실력 7축 시작값을 300점씩 낮춤. 개인 강약점과 멤버 간 차이 유지."
     },
     "drill": {
       "value": {
