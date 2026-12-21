@@ -31,6 +31,7 @@ import type {GameState} from '../core/model';
 import {jobName as title,dayJobs,timetable,replaceJob,type Half} from '../core/week-grid';
 import {studioDay,issue,participants,route,dilemma,firstJoint,ST,weeklyPrograms,type Job,type StudioState} from '../core/studio';
 import {programsFor} from '../core/hand';
+import {workCardShown} from '../core/member-work';
 import {taskDef,taskMinutes,approachOpen} from '../core/tasks';
 import {backdropOf,durationText,effectLines,settleView} from '../core/offer-card';
 import {FaceCrop} from './DayParts';
@@ -90,7 +91,9 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
      <button class="wg-cta" onClick={()=>{if(ask&&confirmPlan&&!score){confirmPlan();setAsk(false)}showReport(false)}}>{ask&&confirmPlan&&!score?'이대로 확정':'확인'}　›</button>
     </footer>
   </div>;
-  const direct=!guide&&!pm&&today<5&&s.members.length>0&&programsFor(s,R).some(p=>p.task==='train_solo');
+  // 공백기 기본 프로그램에 개인 연습이 없어도 제작 중인 곡은 작업실 블록으로 편성한다.
+  const direct=!guide&&!pm&&today<5&&s.members.length>0&&
+    (workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
   function edit(day:number,half:Half,index:number,j?:Job){
     saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
     filter(guided&&day===today?category(guide):j?category(j):0);
