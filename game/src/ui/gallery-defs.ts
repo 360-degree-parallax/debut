@@ -1,3 +1,4 @@
+import { extraPhoto, extraPhotos } from './link-extra';
 // LINK 사진첩 그림 정의(정적) + 얻은 것 찾기(회차 상태는 core/gallery.ts). DOM 없음.
 // 얻는 때 = 받은 사진 말풍선이 실제로 도착했을 때 · 깜짝 생일 파티 답을 받았을 때. 기존 영구 기록(chat.threads · incidents)에서 도출하므로 따로 저장하지 않고,
 // 최초 시점과 하트만 GameState.gallery에 둠. 아직 못 만난 인물의 그림은 얻은 것이 아니라 목록에 없음.
@@ -39,6 +40,7 @@ export const GALLERY: GalleryDef[] = [
   ...M.flatMap((m) => (hobbies.get(m) ?? []).map((h, i) => ({ id: `hobby:${m}:${i}`, image: story(`${m}-${i}`), who: m, title: h, source: SRC.hobby, group: false }))),
   ...M.map((m) => ({ id: `party:${m}`, image: story(`bday-${m}`), who: m, title: '깜짝 생일 파티', source: SRC.party, group: true })),
   ...castArt.map(([key, who, label]) => ({ id: `cast:${key}`, image: 'art/link-cast/' + key + '.webp', who, title: label, source: SRC.cast, group: false })),
+  ...extraPhotos.map(d => ({...d, source:SRC.photo, group:false})),
   ...BOND_DEFS,
 ];
 const BY_ID = new Map(GALLERY.map((d) => [d.id, d]));
@@ -65,7 +67,7 @@ export function syncGallery(st: GameState): number {
     if (!arrived(st, t) || t.room === 'junk') continue;
     t.lines.forEach((l) => {
       if (l.kind !== 'photo' || l.from === 'manager' || l.at > now) return;
-      const id = photoId(t.tpl, l.from, t.vars?.['취미']);
+      const id = extraPhoto(t.tpl,l.from,l.meta)?.id ?? photoId(t.tpl, l.from, t.vars?.['취미']);
       if (id && acquire(st, id, l.at)) n++;
     });
   }

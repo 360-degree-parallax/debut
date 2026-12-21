@@ -109,6 +109,8 @@ def inventory(game, index):
             add('LINK', k, title, 'art/'+file+'.webp', event, note='사진 도착 후 LINK 사진첩 동기화', member=who)
         if k in live:
             photo('link-live/'+live[k], {'cat':'숙소 앞 고양이','tea':'복숭아 아이스티','bus':'비 오는 밤 버스'}[live[k]])
+        elif k == 'lf_capture':
+            add('LINK', k, '팬 반응 캡처', 'art/link-extra/lf_capture.webp', event, note='LINK 대화에 도착하면 사진첩에 저장')
         elif k in general:
             photo('story/'+k, general[k])
         elif k == 'sl_great_photo':
@@ -119,20 +121,18 @@ def inventory(game, index):
                 for n, title in enumerate([a,b]):
                     photo('story/'+m+'-'+str(n), title, m)
         else:
-            add('LINK', k, '팬 반응 캡처' if k=='lf_capture' else t.get('meta',k),
+            add('LINK', k, t.get('meta',k),
                 event=event, state='신규 제작', note='사진 형식만 있고 첨부 경로 없음')
     for m, obj in chat['profiles']['habitText']['photoMeta'].items():
         if read('config/rules.json')['linkStory']['habit']['value'][m]['fmt'].get('photo',0):
-            reuse = m == 'T20'
-            add('LINK', 'habit:'+m, obj['text'], 'art/link-pfp/fired-floor.webp' if reuse else '',
-                state='재사용 검토' if reuse else '신규 제작', member=m,
-                note='연락 습관 · '+('기존 인장 후보, 채팅에는 미연결' if reuse else '사진 설명만 존재'))
+            add('LINK', 'habit:'+m, obj['text'], 'art/link-extra/habit-'+m+'.webp', member=m,
+                note='LINK 대화에 도착하면 사진첩에 저장')
         add('LINK', 'party:'+m, '깜짝 생일 파티', 'art/story/bday-'+m+'.webp',
             'INC/birthday', note='파티 선택 후 본인 단체방 답장 · 사진첩 저장', member=m)
     for path, defs in read('data/alumni.json')['link'].items():
         for i, t in enumerate(defs):
             if t.get('fmt') == 'photo':
-                add('LINK', f'alumni:{path}:{i}', t['meta'], state='신규 제작', note='퇴소 후 연락 · 사진 설명만 존재')
+                add('LINK', f'alumni:{path}:{i}', t['meta'], f'art/link-extra/alumni-{path}-{i}.webp', note='LINK 대화에 도착하면 사진첩에 저장')
     for key, name in re.findall(r"frame\('([A-Z]\d+-\d+)','([^']+)'\)", source('Chat.tsx')):
         add('LINK', key, name, 'art/link-personal/'+key+'.webp', note='개인 대화 표시 · 사진첩 별도 등록 없음')
     add('LINK','S41-1','정면을 본 승재','art/pulse/personal/portrait-1.webp',note='개인 대화 · PULSE와 공유 · 사진첩 별도 등록 없음')

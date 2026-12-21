@@ -1,0 +1,28 @@
+import chat from '../../data/chat.json';
+
+const habits = new Map(Object.entries(chat.profiles.habitText.photoMeta).map(([id, slot]) => [id, slot.text]));
+const titles = new Map([
+  ['lf_capture','팬 반응 캡처'],
+  ['alumni:retire:0','노을 진 동네 사진'],
+  ['alumni:retire:1','아침 식탁 사진'],
+]);
+const image = (key:string) => 'art/link-extra/'+key.replace(/:/g,'-')+'.webp';
+
+export function extraPhoto(tpl:string|undefined, from:string, meta?:string) {
+  if (!tpl) return;
+  const key = meta && habits.get(from) === meta ? 'habit:'+from : tpl;
+  const alt = key === tpl ? titles.get(key) : meta;
+  if (!alt) return;
+  if (key.startsWith('alumni:')) {
+    if (!from.startsWith('alumni:')) return;
+    return { id:key, src:image(key), alt };
+  }
+  if (!habits.has(from)) return;
+  return { id:key==='lf_capture' ? key+':'+from : key, src:image(key), alt };
+}
+
+export const extraPhotos = [
+  ...Array.from(habits, ([who,title]) => ({id:'habit:'+who, who, image:image('habit:'+who), title})),
+  ...Array.from(titles, ([key,title]) => (key==='lf_capture' ? [...habits.keys()] : ['퇴소 후 근황'])
+    .map(who => ({id:key==='lf_capture' ? key+':'+who : key, who, image:image(key), title}))).flat(),
+];
