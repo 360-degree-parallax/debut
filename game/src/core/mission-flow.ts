@@ -34,7 +34,8 @@ export function missionHint(w:StudioState){
 
 export function missionPending(w:StudioState){
   const m=w.mission;
-  return !!m && !!(m.intro||m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id))));
+  // DEC-210: 주간 목표 네 장 화면이 없어져 고르지 않아도 한 주를 시작함(고르기는 일정 메뉴에서)
+  return !!m && !!(m.intro||m.editing);
 }
 
 // 평가와 주간표 모두 업무 종료 기록만 읽는다. 같은 날의 휴식 두 건은 한 번만 표시한다.

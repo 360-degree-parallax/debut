@@ -4,6 +4,7 @@
 // 화면 · 브라우저 API를 쓰지 않는다.
 import type {GameState,SkillId} from './model';
 import type {Rules} from './config';
+import {bestFocus} from './recommend';
 import {SKILL_LABEL} from './labels';
 import {won} from './ledger';
 import {taskDef,approachOf,approachOpen,approachLock} from './tasks';
@@ -27,8 +28,9 @@ export const FOCUS_SKILL:Record<Focus,SkillId>={vocal:'vocal',dance:'dance',rap:
 const soloApproach=(f:Focus)=>f;
 const lessonApproach=(f:Focus)=>f==='charm'?'allure':f;
 
-export const BLOCKS=[{id:'mt',days:[0,1],label:'월 · 화'},{id:'wt',days:[2,3],label:'수 · 목'},{id:'fr',days:[4],label:'금'}] as const;
-export const blockOf=(day:number)=>day<2?0:day<4?1:day===4?2:-1;
+/** DEC-210: 평일은 하루씩 고른다. */
+export const BLOCKS=Array.from('월화수목금',(label,day)=>({id:'d'+day,label,days:[day] as const}));
+export const blockOf=(day:number)=>day<5?day:-1;
 
 // ── 개인 연습 설정 ─────────────────────────────────────────
 /** 멤버별 기본 종목: rules weekBlocks.defaultFocus(시안 초깃값, 가안) → 없으면 지금 가장 높은 종목(동률은 보컬 · 댄스 · 랩 · 매력 순). */
@@ -41,11 +43,11 @@ export function defaultFocus(s:GameState,R:Rules,id:string):Focus{
   const f=R.weekBlocks.defaultFocus[id] as Focus|undefined;
   return f&&FOCI.includes(f)?f:strongest(s,id);
 }
-/** 저장된 종목(바꿀 때까지 유지). 저장이 없거나 잘못된 값이면 기본값. */
+/** 저장된 종목(바꿀 때까지 유지). 저장이 없거나 잘못된 값이면 그때의 추천 종목(DEC-210, recommend.ts). */
 export function practiceFocus(s:GameState,R:Rules):Record<string,Focus>{
   return Object.fromEntries(s.members.map(m=>{
     const f=s.practiceFocus?.[m.id];
-    return [m.id,f&&FOCI.includes(f)?f:defaultFocus(s,R,m.id)];
+    return [m.id,f&&FOCI.includes(f)?f:bestFocus(s,R,m.id)];
   }));
 }
 /** 설정 저장. 멤버 id → 종목만 받는다. 이미 끝난 일정 기록은 바꾸지 않고, 앞으로 남은 연습 블록의 종목만 새 설정으로 다시 짠다. */
@@ -130,7 +132,7 @@ export const ACTS:BlockAct[]=[
   {id:'rehearsal',cat:1,name:'무대 리허설',art:'activity-cards/T09.webp',lock:(s,R,day)=>proposals(project(s,day,R),R).some(x=>x.job.task==='song_rehearsal')?'':R.weekBlocks.text.song,build:({s})=>four(s,'song_rehearsal','order')},
   // DEC-210 둘이 연습 · 듀엣 영상(duo-practice.ts). 그림은 화면 작업 전까지 빌려 씀.
   {id:'duo',cat:1,name:'둘이 연습',art:'activity-cards/T07.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,lock:s=>duoLock(s),
-    build:({s,R,focus,duo})=>{const plan=duo??recommendDuo(s,R,focus);return plan&&duoJob(s,plan)}},
+    build:({s,R,duo})=>{const plan=duo??recommendDuo(s,R);return plan&&duoJob(s,plan)}},
   {id:'duovideo',cat:2,name:'둘의 듀엣 영상',art:'activity-cards/C01.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,show:s=>videoPairs(s).length>0,
     lock:s=>videoPairs(s).length?'':DUO_PRACTICE_TEXT.lock.video,build:({s})=>videoJob(s)},
   {id:'letter',cat:2,name:'자체 콘텐츠',art:'activity-cards/C01.webp',build:({s})=>each(s,id=>({task:'pr_fan',approach:'letter',members:[id]}))},
@@ -211,8 +213,7 @@ export function effectOf(s:GameState,R:Rules,j:Job|null){
 
 // ── 블록 배정 ────────────────────────────────────────────
 /** 블록의 칸 키(week-ac board 키: 오전 = 요일, 오후 = 요일 + 5)와 남은 날. 지난 날 · 고정 칸은 그대로 둔다. */
-// Keep bulk presets and the studio's weekly session accounting separate from the five editable cards.
-export const WEEKDAYS=Array.from('월화수목금',(label,day)=>({label,days:[day] as const}));
+export const WEEKDAYS=BLOCKS;
 type Parts=readonly {label:string;days:readonly number[]}[];
 export function blockCells(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
   const days=(parts[b]?.days??[]) as readonly number[];
@@ -236,7 +237,7 @@ export function blockView(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts
  * 블록에 활동을 넣는다(저장 전 편집본). 블록 안의 남은 날 오전 · 오후를 같은 활동으로 채우고, 고정 칸(약속 · 방송 · 사건)은 건너뛴다.
  * 비용 · 마감 · 잔고 검사는 기존 arrange(주간표 편집)와 같다. 바뀐 칸이 없으면 그대로 돌려준다.
  */
-export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS,duo?:DuoPlan):{next:StudioState;error:string;skipped:string[]}{
+export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS,duo?:DuoPlan,pick?:Record<string,Focus>):{next:StudioState;error:string;skipped:string[]}{
   const act=actOf(id);
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
   const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
@@ -246,10 +247,11 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
         day>=s.day%7 && dayJobs(w,day).some(job=>job.task===WORK_TASK))?[i]:[]))
     : (act.whole&&cells.some(c=>c.fixed)?act.whole:act.lock?.(s,R,cells[0]!.day)??'');
   if(lockText)return {next:w,error:lockText,skipped:[]};
-  const focus=practiceFocus(s,R);
+  const focus=pick??practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);
-  duo??=id==='duo'?recommendDuo(s,R,focus)??undefined:undefined;
-  let next=w;const skipped:string[]=[];let nth=parts===WEEKDAYS?b%2:0,changed=0;
+  duo??=id==='duo'?recommendDuo(s,R)??undefined:undefined;
+  // 집중 레슨은 요일마다 다음 멤버(약한 순)
+  let next=w;const skipped:string[]=[];let nth=b,changed=0;
   const days=[...new Set(cells.map(c=>c.day))];
   for(const day of days){
     for(const half of ['am','pm'] as const){
@@ -325,7 +327,7 @@ export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number,parts:Pa
   return ACTS.filter(a=>!a.show||a.show(s,R)).map(a=>{
     const r=assignBlock(s,w,R,b,a.id,parts);
     const task=R.weekBlocks.offers.acts[a.id];
-    const job=a.build({s,R,day,half:'am',focus,nth:parts===WEEKDAYS?b%2:0})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
+    const job=a.build({s,R,day,half:'am',focus,nth:b})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
     const days=new Set(cells.filter(c=>!c.fixed).map(c=>c.day)).size;
     const e=effectOf(s,R,job);
     return {act:a,error:r.error,job,...e,days};

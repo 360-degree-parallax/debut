@@ -5,7 +5,7 @@ import {pairKey} from './model';
 import type {Rules} from './config';
 import type {GameEvent} from './events';
 import {approachOf,taskDef} from './tasks';
-import {growthAmount} from './effects';
+import {focusScore,REC_FOCI,type RecFocus} from './recommend';
 import {incidentDef} from './incidents';
 import {render} from '../text/josa';
 import {bundle} from './week-grid';
@@ -92,25 +92,26 @@ export function duoDone(s:GameState,R:Rules,order:TaskOrder){
   if(e.n>=R.duoPractice.max){e.n=0;e.full=s.day;e.opened=true}
 }
 
-/** 추천: 나누는 방법 3 × 짝마다 종목(두 사람의 연습 종목 중 하나) 가운데 예상 성장 합이 가장 큰 것. 같으면 호흡이 더 찬 쪽. */
-export function recommendDuo(s:GameState,R:Rules,focus:Record<string,Focus>):DuoPlan|null{
+/** 추천: 나누는 방법 3 × 짝마다 종목(보컬 · 댄스 · 랩, 개인 연습과 같은 점수) 가운데 예상 성장 합이 가장 큰 것. 같으면 호흡이 더 찬 쪽. */
+export function recommendDuo(s:GameState,R:Rules):DuoPlan|null{
   let best:{plan:DuoPlan;gain:number;sync:number}|null=null;
   duoSplits(s).forEach((pairs,split)=>{
     let gain=0,sync=0;
     const chosen=pairs.map(([a,b])=>{
-      const burst=burstToday(s,R,a,b)?R.duoPractice.burstMult:1;
+      const f=pairFocus(s,R,a,b);
+      gain+=(burstToday(s,R,a,b)?R.duoPractice.burstMult:1)*pairScore(s,R,a,b,f);
       sync+=syncOf(s,R,a,b);
-      const score=(f:Focus)=>burst*[a,b].reduce((n,id)=>{
-        const low=skillOf(s,id,f)<skillOf(s,id===a?b:a,f)?1+R.duoPractice.lowBonus:1;
-        return n+low*growthAmount(s,id,growOf(f)!,1,R);
-      },0);
-      const f=score(focus[b]!)>score(focus[a]!)?focus[b]!:focus[a]!;
-      gain+=score(f);
       return f;
     }) as [Focus,Focus];
     if(!best||gain>best.gain+1e-9||Math.abs(gain-best.gain)<=1e-9&&sync>best.sync)best={plan:{split,focus:chosen},gain,sync};
   });
   return (best as {plan:DuoPlan}|null)?.plan??null;
+}
+const pairScore=(s:GameState,R:Rules,a:string,b:string,f:RecFocus)=>[a,b].reduce((n,id)=>
+  n+(skillOf(s,id,f)<skillOf(s,id===a?b:a,f)?1+R.duoPractice.lowBonus:1)*focusScore(s,R,id,f),0);
+/** 이 짝에게 추천하는 종목. */
+export function pairFocus(s:GameState,R:Rules,a:string,b:string):RecFocus{
+  return REC_FOCI.reduce<RecFocus>((x,y)=>pairScore(s,R,a,b,y)>pairScore(s,R,a,b,x)?y:x,'vocal');
 }
 const soloJob=(id:string,f:Focus,other:string):Job=>({task:'train_solo',approach:f,members:[id],duoSync:{with:other}});
 const bundled=([main,...rest]:Job[]):Job=>({...main!,alongside:rest});

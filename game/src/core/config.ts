@@ -149,7 +149,7 @@ export interface Rules {
   /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
   weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number} };
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
-  weekDaily: { goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  weekDaily: { recommend: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */

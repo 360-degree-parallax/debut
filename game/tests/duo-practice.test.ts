@@ -3,7 +3,7 @@ import {act,newStoryGame,R} from '../src/game';
 import {pairKey} from '../src/core/model';
 import {resolveTask} from '../src/core/tasks';
 import {burstToday,duoDone,duoJob,duoOrder,duoSplits,recommendDuo,syncOf,videoJob} from '../src/core/duo-practice';
-import {actFor,assignBlock,blockOptions,practiceFocus,WEEKDAYS} from '../src/core/week-blocks';
+import {actFor,assignBlock,blocksFilled,blockView,blockOptions,practiceFocus,WEEKDAYS} from '../src/core/week-blocks';
 import {draft} from '../src/core/studio';
 import {ensureHand} from '../src/core/hand';
 import {bundle} from '../src/core/week-grid';
@@ -61,8 +61,23 @@ describe('둘이 연습(DEC-210)',()=>{
     expect(actFor(s,R,day)).toBe('duo');
     previewWeek(s,r.next,R,TEST_FIXTURE);
     expect(JSON.stringify(s)).toBe(before);
-    expect(recommendDuo(s,R,practiceFocus(s,R))).not.toBeNull();
+    expect(recommendDuo(s,R)).not.toBeNull();
     s.members[0]!.state.stamina=1;
     expect(blockOptions(s,w,R,0,WEEKDAYS).find(x=>x.act.id==='duo')!.error).toContain(s.members[0]!.name);
+  });
+});
+
+describe('DEC-210 추천',()=>{
+  it('추천으로 채우기는 빈 날만 채우고 저장 상태를 바꾸지 않으며, 종목은 평가에 드는 셋에서 고른다',async()=>{
+    const {recommendWeek,recommendDay}=await import('../src/core/week-recommend');
+    const s=game(),w=draft(s,R),before=JSON.stringify(s);
+    const mine=assignBlock(s,w,R,1,'dorm');
+    const out=recommendWeek(s,mine.next,R,TEST_FIXTURE);
+    expect(out.error).toBe('');
+    expect(blocksFilled(s,out.next,R)).toBe(true);
+    expect(blockView(s,out.next,R,1).act).toBe('dorm');
+    const day=recommendDay(s,w,R,TEST_FIXTURE,0).pick!;
+    expect(Object.values(day.focus).every(f=>f!=='charm')).toBe(true);
+    expect(JSON.stringify(s)).toBe(before);
   });
 });

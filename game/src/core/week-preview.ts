@@ -59,6 +59,13 @@ function applyUncapped(st:GameState,ev:Parameters<typeof applyEvent>[1],R:Rules)
 }
 
 export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview{
+  return simulate(s,w,R,F,5).out;
+}
+/** 편집본대로 앞 요일을 마쳤다고 본 그날 아침 상태(복사본). 추천(익숙함 · 호흡 · 체력)이 앞 요일을 반영하게 함. */
+export function previewBefore(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>,day:number):GameState{
+  return simulate(s,w,R,F,day).st;
+}
+function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>,until:number):{out:WeekPreview;st:GameState}{
   const st=structuredClone(s),week=structuredClone(w);
   st.studio=week;
   const now=snapOf(st,R);
@@ -70,6 +77,7 @@ export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'da
   const todayDone=first===today&&s.phase==='night';
   for(let day=first;day<5;day++){
     if(day>first){nightRecovery(st,R,F);familiarNight(st,R);st.day++;}
+    if(day>=until)break;
     if(day===first&&todayDone)continue;
     const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(day));
     const before=blocks[b]?.before??snapOf(st,R);
@@ -91,5 +99,5 @@ export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'da
     });
     blocks[b]={before,after:snapOf(st,R)};
   }
-  return {now,after:snapOf(st,R),blocks};
+  return {out:{now,after:snapOf(st,R),blocks},st};
 }

@@ -78,8 +78,8 @@ const varsOf = (st: GameState, w: MemberWork): Record<string, string> => {
   return v;
 };
 const weekOf = (day: number) => Math.floor(day / 7);
-/** 주간표 블록 번호(월·화 0 / 수·목 1 / 금 2). 요일은 주간표와 같이 day % 7(0 = 월). */
-const blockOfDay = (day: number) => { const d = day % 7; return d < 2 ? 0 : d < 4 ? 1 : d === 4 ? 2 : -1; };
+/** 주간표의 요일 칸(월 0 ~ 금 4, DEC-210 하루씩). */
+const blockOfDay = (day: number) => { const d = day % 7; return d < 5 ? d : -1; };
 
 // ── 씨앗 ─────────────────────────────────────────────
 /** 이번 공백기에 남은 날(다음 컴백 준비 시작 전까지). 다음 컴백이 없으면 Infinity. */

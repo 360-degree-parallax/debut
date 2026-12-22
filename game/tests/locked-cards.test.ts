@@ -54,7 +54,7 @@ it('라이브 방송은 멤버마다 자유 라이브를 같은 칸에서 한다
   const s=setup();
   const r=assignBlock(s,draft(s,R),R,0,'fanlive');
   expect(r.error).toBe('');
-  const cells=board(s,r.next,R).filter(c=>c.day<2&&!c.fixed);
+  const cells=board(s,r.next,R).filter(c=>c.day<1&&!c.fixed);
   expect(cells.length).toBeGreaterThan(0);
   for(const c of cells){
     const jobs=bundle(c.job!);
@@ -72,7 +72,7 @@ it('화보 촬영 제안은 블록의 첫 칸 하나에 들어가고 나머지�
   const r=assignBlock(s,w,R,1,'photo');
   expect(r.error).toBe('');
   w=r.next;
-  const cells=board(s,w,R).filter(x=>x.day===2||x.day===3);
+  const cells=board(s,w,R).filter(x=>x.day===1);
   const withCard=cells.filter(x=>x.job?.card===c.uid);
   expect(withCard).toHaveLength(1);
   expect(withCard[0]!.fixed).toBe(false);
@@ -93,8 +93,8 @@ it('시한이 블록 전에 끝나는 제안은 그 블록에 못 넣는다',()=
   const s=setup();
   offer(s,'field_shoot',8); // 화요일까지
   const w=draft(s,R);
-  expect(assignBlock(s,w,R,0,'photo').error).toBe('');
-  expect(assignBlock(s,w,R,1,'photo').error).toBe(R.weekBlocks.text.offer);
+  expect(assignBlock(s,w,R,1,'photo').error).toBe('');
+  expect(assignBlock(s,w,R,2,'photo').error).toBe(R.weekBlocks.text.offer);
 });
 
 it('블록에 넣은 제안은 평일 자동 진행에서 그날 실제로 쓰이고 손패에서 빠진다',()=>{
