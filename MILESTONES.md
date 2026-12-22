@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현(로컬 커밋, 미배포). 합치고 배포하기 전이라 단계 판정 유지.
+
 2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
 
 2026-12-22 · Claude · 음악방송 날 화면 [DEC-204](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.

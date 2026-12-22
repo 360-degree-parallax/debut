@@ -1,0 +1,87 @@
+// 월말 평가 화면(DEC-205, 첫째 · 둘째 월말 평가만): 화면이 보여 줄 값과 진행 단계. 순수 함수 — 판정(통과 · 평균 · 기준)은 opening.ts가 이미 했고 여기서 다시 하지 않음.
+// 저장 = EvalScene.month(선택 칸). 숨김 값은 담지 않음(공개 실력 셋 · 의욕 변화만).
+import type { Rules } from './config';
+import type { EvalScene, GameState, MonthEval, MonthEvalSkills } from './model';
+import { clamp } from './model';
+
+export const EVAL_CORE = ['vocal', 'dance', 'rap'] as const;
+/** 첫 순서 다음에 이어지는 순서(그 밖의 멤버는 팀에 있는 순서로 뒤에) */
+const TURN = ['T01', 'T02', 'T03', 'T20'];
+
+const pick = (s: Record<string, number>): MonthEvalSkills => ({ vocal: s.vocal!, dance: s.dance!, rap: s.rap! });
+export const coreAverage = (s: MonthEvalSkills): number => (s.vocal + s.dance + s.rap) / 3;
+
+/** 평가를 판정한 아침에 화면용 값을 적음. from = 첫 평가는 첫 주 기준(TEAM과 같은 opening.baseline), 둘째는 지난 평가 때의 값. */
+export function monthEvalRecord(st: GameState): MonthEval {
+  const o = st.opening!;
+  const prior = [...(o.evals ?? [])].reverse().find((x) => !x.debut && x.step < o.step && x.month);
+  const members = st.members.map((m) => {
+    const now = pick(m.skills);
+    const before = prior?.month!.members.find((x) => x.id === m.id)?.now ?? o.baseline?.skills[m.id];
+    return { id: m.id, from: before ? pick(before) : now, now };
+  });
+  const mean = members.reduce((a, m) => a + coreAverage(m.from), 0) / Math.max(1, members.length);
+  return {
+    members,
+    fromAvg: prior ? prior.avg : Math.round(mean * 10) / 10,
+    prev: prior ? { pass: prior.pass } : null,
+    first: null, boost: 0, stage: 'compare', at: 0,
+  };
+}
+
+const rank = (id: string) => { const i = TURN.indexOf(id); return i < 0 ? TURN.length : i; };
+/** 카드 · 얼굴 순서(고르기 전) */
+export const lineup = (m: MonthEval): string[] => m.members.map((x) => x.id).sort((a, b) => rank(a) - rank(b));
+/** 나가는 순서: 고른 멤버 먼저, 나머지는 lineup 순서 */
+export const turnOrder = (m: MonthEval): string[] => (m.first ? [m.first, ...lineup(m).filter((id) => id !== m.first)] : lineup(m));
+
+/** 끝난 멤버 done명까지의 팀 점수(내부 단위). 모두 끝나면 판정에 쓴 평균 그대로. */
+export function teamSoFar(e: Pick<EvalScene, 'avg' | 'month'>, done: number): number {
+  const m = e.month!;
+  if (done >= m.members.length) return e.avg;
+  return turnOrder(m).slice(0, Math.max(0, done))
+    .reduce((a, id) => a + coreAverage(m.members.find((x) => x.id === id)!.now), 0) / m.members.length;
+}
+
+const open = (st: GameState): MonthEval | null => st.opening?.evals?.find((e) => !e.seen)?.month ?? null;
+
+/** 첫 화면(첫날과 오늘) → 순서 고르기 */
+export function monthEvalStart(st: GameState): boolean {
+  const m = open(st);
+  if (!m || m.stage !== 'compare') return false;
+  m.stage = 'order';
+  return true;
+}
+
+/** 누가 먼저 나갈지 고름. 의욕은 이때 한 번만 오름(rules opening.evalFirst, 가안). 평가 점수는 바뀌지 않음. */
+export function monthEvalFirst(st: GameState, id: string, R: Rules): boolean {
+  const m = open(st);
+  if (!m || m.first || m.stage !== 'order' || !m.members.some((x) => x.id === id)) return false;
+  const member = st.members.find((x) => x.id === id);
+  if (member) {
+    const before = member.state.motivation;
+    member.state.motivation = clamp(before + R.opening.evalFirst.motivation);
+    m.boost = member.state.motivation - before;
+  }
+  m.first = id;
+  m.stage = 'grow';
+  m.at = 0;
+  return true;
+}
+
+/** 지금 보이는 차례(at)에서 다음 멤버로. 마지막이면 결과. at이 다르면(연타) 아무것도 안 함. */
+export function monthEvalNext(st: GameState, at: number): boolean {
+  const m = open(st);
+  if (!m || m.stage !== 'grow' || m.at !== at) return false;
+  if (at + 1 < m.members.length) m.at = at + 1;
+  else m.stage = 'result';
+  return true;
+}
+
+/** 「결과만 보기」 */
+export function monthEvalSkip(st: GameState): boolean {
+  const m = open(st);
+  if (!m || m.stage !== 'grow') return false;
+  m.stage = 'result';
+  return true;
+}
