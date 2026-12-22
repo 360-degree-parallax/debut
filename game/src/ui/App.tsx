@@ -21,6 +21,7 @@ import {currentPromise} from '../core/fandom-promise';
 import {FandomPromise} from './FandomPromise';
 import {currentResponse} from '../core/fandom-response';
 import {FandomResponse} from './FandomResponse';
+import { ReviewResultHost } from './pulse/ReviewResult';
 import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {Weekend08} from './FirstWeek08';
@@ -369,7 +370,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setTab('me');
     scrollTo(0, 0);
   };
-  /** 전체 메뉴: 주간표 · BUZZ · SCOOP · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
+  /** 전체 메뉴: 주간표 · PULSE · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   const goMenu = (id: MenuId) => {
     if (id === 'attend') { openStore('attend'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
@@ -483,6 +484,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
+      <ReviewResultHost />
       <StatusBar resources={viewResources} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?'scene/practice-room.webp':'scene/ceo-office.webp'}
@@ -513,7 +515,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {(!pulseGate || tab === 'mail') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
-          : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
+          : <NewsPane s={s} run={run} mode="pulse" choose={choose} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind="today">
         <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => openTeam(month===true?'goals':'work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>

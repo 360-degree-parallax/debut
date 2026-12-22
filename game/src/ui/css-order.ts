@@ -20,7 +20,8 @@ import './feed.css';
 import './pulse/pulse.css';
 import './pulse/buzz-note.css';
 import './pulse/word-review.css';
-import './pulse/proof-desk.css';
+import './pulse/review-cards.css';
+import './pulse/choice-cards.css';
 import './npc.css';
 import './wf2.css';
 import './people.css';
@@ -91,7 +92,7 @@ import './office-desk.css';
 import './shell.css';
 import './operations.css';
 import './service-clear.css';
-import './pulse/pulse-light.css';
+import './pulse/pulse-dark.css';
 import './call.css';
 
 import './preflight-a.css';

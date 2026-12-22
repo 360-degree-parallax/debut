@@ -117,7 +117,7 @@ try {
   await game.locator('.pane-store').waitFor({state:'hidden'});
   // 전체 메뉴: 직접 이동 · 윗줄 중복 입구 없음
   await click('[data-home-menu]');
-  for(const id of ['weekly','buzz','scoop','attend']) await game.locator('[data-full-menu] [data-menu='+id+']').waitFor();
+  for(const id of ['weekly','pulse','attend']) await game.locator('[data-full-menu] [data-menu='+id+']').waitFor();
   await click('[data-full-menu] [data-menu=attend]');
   await game.locator('.sh-att').waitFor();
   await click('.office-store .sh-back');
